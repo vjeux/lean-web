@@ -1,0 +1,8 @@
+# Nobody can say where the content of a request ends that is not in chunks at last (RFC 9112 §6.3).
+
+requests "PUT / HTTP/1.1\r\nHost: a.test\r\nTransfer-Encoding: gzip\r\n\r\nabc"
+
+standard:
+refused with 400
+node:
+PUT / 1.1 [Host: a.test; Transfer-Encoding: gzip]; refused

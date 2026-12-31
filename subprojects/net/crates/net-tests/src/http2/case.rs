@@ -296,7 +296,21 @@ fn some_fields(random: &mut Random) -> Vec<(String, String)> {
 
 /// A field block in as many frames as it is cut into, with padding and a priority at times.
 fn headers(random: &mut Random, stream: u32, fields: &[(String, String)], is_end: bool) -> Vec<Frame> {
-    let block = block(random, fields);
+    let mut block = block(random, fields);
+    if random.percent(1) {
+        // More fields than Node takes, or nearly so.
+        for _ in 0..120 + random.below(16) {
+            block.extend(b"\0\x01a\x01b");
+        }
+    }
+    if random.percent(1) {
+        // And longer ones, together or alone.
+        for size in random.pick(&[&[65_000][..], &[65_536], &[65_537], &[30_000, 40_000], &[60_000]]) {
+            block.extend(b"\0\x01c");
+            block.extend(integer(0, 7, *size));
+            block.extend(std::iter::repeat_n(b'd', *size));
+        }
+    }
     let mut flags = if is_end { END_STREAM } else { 0 };
     let cut = if random.percent(8) { random.below(block.len() + 1) } else { block.len() };
     let (first, rest) = block.split_at(cut);
@@ -312,6 +326,13 @@ fn headers(random: &mut Random, stream: u32, fields: &[(String, String)], is_end
         let own = if random.percent(8) { 255 } else { size };
         payload = [&[own], &payload[..], &vec![random.pick(&[0, 0, 1]); usize::from(size)]].concat();
     }
+    // The largest frame that everybody takes has 16,384 bytes.
+    let is_long = block.len() > 16_000;
+    let (first, rest) = if is_long { block.split_at(16_000) } else { (first, rest) };
+    if is_long {
+        payload = first.to_vec();
+        flags &= END_STREAM;
+    }
     let is_whole = rest.is_empty() && !random.percent(3);
     let mut out = vec![Frame {
         kind: HEADERS,
@@ -320,7 +341,16 @@ fn headers(random: &mut Random, stream: u32, fields: &[(String, String)], is_end
         payload,
     }];
     if !is_whole {
-        out.push(Frame { kind: CONTINUATION, flags: END_HEADERS, stream, payload: rest.to_vec() });
+        // In several frames, some of them empty: Node takes eight.
+        let mut left = rest;
+        while left.len() > 16_000 {
+            out.push(Frame { kind: CONTINUATION, flags: 0, stream, payload: left[..16_000].to_vec() });
+            left = &left[16_000..];
+        }
+        for _ in 0..if random.percent(20) { random.below(12) } else { 0 } {
+            out.push(Frame { kind: CONTINUATION, flags: 0, stream, payload: Vec::new() });
+        }
+        out.push(Frame { kind: CONTINUATION, flags: END_HEADERS, stream, payload: left.to_vec() });
     }
     out
 }
@@ -436,7 +466,9 @@ fn other(random: &mut Random, last: u32) -> Vec<Frame> {
                 (8, 2),
             ]);
             let (id, value): (u16, u32) = one;
-            frame(SETTINGS, 0, 0, [&id.to_be_bytes()[..], &value.to_be_bytes()].concat())
+            // Node takes 32 of them.
+            let times = if random.percent(10) { 30 + random.below(5) } else { 1 };
+            frame(SETTINGS, 0, 0, [&id.to_be_bytes()[..], &value.to_be_bytes()].concat().repeat(times))
         }
         7 => frame(SETTINGS, ACK, 0, Vec::new()),
         8 => frame(RST_STREAM, 0, last, code),
@@ -524,7 +556,7 @@ impl Case {
         self.steps.iter().any(|step| matches!(step, Step::Frames(all) if all.iter().any(is_twice)))
     }
 
-    /// Whether something else stands behind a part of a block than the next one.
+    /// Whether something else stands behind a part of a block than the next one, or there are so many parts that Node takes no more, nine behind the first one.
     pub fn is_interrupted(&self) -> bool {
         let frames: Vec<&Frame> = self
             .steps
@@ -538,9 +570,10 @@ impl Case {
         let is_part = |own: &Frame| {
             [HEADERS, PUSH_PROMISE, CONTINUATION].contains(&own.kind) && own.flags & END_HEADERS == 0
         };
-        frames
+        let is_other = frames
             .windows(2)
-            .any(|two| is_part(two[0]) && (two[1].kind != CONTINUATION || two[1].stream != two[0].stream))
+            .any(|two| is_part(two[0]) && (two[1].kind != CONTINUATION || two[1].stream != two[0].stream));
+        is_other || frames.windows(9).any(|all| all.iter().all(|own| own.kind == CONTINUATION))
     }
 
     pub fn random(random: &mut Random) -> Case {

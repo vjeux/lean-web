@@ -6,7 +6,7 @@ use crate::random::Random;
 use crate::sides::{show_hex, unhex};
 
 /// Pieces of bytes, as digits in a file.
-mod pieces {
+pub mod pieces {
     use serde::{Deserialize as _, Deserializer, Serialize as _, Serializer, de::Error as _};
 
     pub fn serialize<S: Serializer>(own: &[Vec<u8>], to: S) -> Result<S::Ok, S::Error> {
@@ -115,7 +115,7 @@ const CONNECTIONS: [&str; 12] = [
 ];
 
 /// Pieces that a message can have in the wrong place.
-const ODD: [&[u8]; 26] = [
+pub const ODD: [&[u8]; 26] = [
     b"\r",
     b"\n",
     b"\r\n",
@@ -230,7 +230,7 @@ impl Exchange {
 }
 
 /// A field in any of the ways in which one can write it.
-fn field(random: &mut Random, name: &str, value: &str) -> Vec<u8> {
+pub fn field(random: &mut Random, name: &str, value: &str) -> Vec<u8> {
     let name = match random.below(6) {
         0 => name.to_lowercase(),
         1 => name.to_uppercase(),
@@ -244,7 +244,7 @@ fn field(random: &mut Random, name: &str, value: &str) -> Vec<u8> {
 }
 
 /// A list of a few of these words, with what can stand between the items of one and around them, or cannot.
-fn list(random: &mut Random, words: &[&str]) -> String {
+pub fn list(random: &mut Random, words: &[&str]) -> String {
     let mut out = random.pick(&["", "", "", "", ",", " , "]).to_string();
     for i in 0..1 + random.below(3) {
         if i > 0 {
@@ -263,7 +263,7 @@ fn list(random: &mut Random, words: &[&str]) -> String {
 const OPTIONS: [&str; 8] = ["close", "keep-alive", "upgrade", "close", "keep-alive", "x", "keep", "te"];
 const CODINGS: [&str; 7] = ["chunked", "chunked", "gzip", "identity", "x-gzip", "chunke", "x"];
 
-fn chunks(random: &mut Random, content: &[u8]) -> Vec<u8> {
+pub fn chunks(random: &mut Random, content: &[u8]) -> Vec<u8> {
     let mut out = Vec::new();
     for piece in random.pieces(content) {
         let size = piece.len();
@@ -285,6 +285,9 @@ fn chunks(random: &mut Random, content: &[u8]) -> Vec<u8> {
             ("Content-Length", "5"),
             ("Transfer-Encoding", "x"),
             ("X-Fold", "a\r\n b"),
+            ("Connection", "x, close"),
+            ("Connection", "keep-alive"),
+            ("Proxy-Connection", "close"),
         ]);
         out.extend(field(random, own.0, own.1));
     }
@@ -293,7 +296,7 @@ fn chunks(random: &mut Random, content: &[u8]) -> Vec<u8> {
 }
 
 /// What a server says, and whether it ends the connection behind that.
-fn answer(random: &mut Random, method: &str, is_last: bool) -> (Vec<u8>, bool) {
+pub fn answer(random: &mut Random, method: &str, is_last: bool) -> (Vec<u8>, bool) {
     let mut out = Vec::new();
     while random.percent(12) {
         let (status, reason) =

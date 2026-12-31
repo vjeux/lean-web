@@ -1,0 +1,10 @@
+# And how long a value may be (RFC 9113 §10.5.1).
+
+SETTINGS; GET /; HEADERS 1 {:status: 200}; CONTINUATION 1 0x0001617ff1a104 "a" *16000; CONTINUATION 1 "a" *16000; CONTINUATION 1 "a" *16000; CONTINUATION 1 "a" *16000; CONTINUATION+END_HEADERS 1 "a" *6000
+
+standard:
+1: final [:status: 200; a: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa… (70000 bytes)], open
+the connection goes on
+node:
+1: not done
+the connection fails with COMPRESSION_ERROR

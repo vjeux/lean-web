@@ -1,8 +1,8 @@
-# A list can be empty for who reads it (RFC 9110 §5.6.1.2).
+# A list can be empty for who reads it, and then its last coding is not chunked (RFC 9110 §5.6.1.2, RFC 9112 §6.3).
 
-GET / "HTTP/1.1 200 OK\r\nTransfer-Encoding:\r\nContent-Length: 1\r\n\r\na"
+GET / "HTTP/1.1 200 OK\r\nTransfer-Encoding:\r\nContent-Length: 1\r\n\r\nabc" end
 
 standard:
-response 1.1 200 "OK" [Transfer-Encoding: ; Content-Length: 1] with "a" (kept)
+response 1.1 200 "OK" [Transfer-Encoding: ; Content-Length: 1] with "abc"
 node:
 failed

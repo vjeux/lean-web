@@ -95,6 +95,7 @@ pub fn check_present(repo: &Repo) -> Result<Verdict> {
 fn check(repo: &Repo, modules: &[Module], external: bool) -> Result<Verdict> {
     let tree = Tree::load(repo)?;
     let mut findings = check_imports(modules);
+    findings.extend(check_switches(modules));
     findings.extend(check_there(modules));
     findings.extend(check_lakefile(&tree, &generate::made_by_hand(repo, &tree, &modules::load(repo)?)?)?);
     if external {
@@ -117,6 +118,98 @@ pub fn is_library(name: &str) -> bool {
 
 /// Modules that are there for a comparison alone, and who may import them beside tests. Node does what the standards say, and has nothing of what the pinned one does otherwise (spec 021 DEC-12, spec 069 DEC-15).
 const COMPARED: &[(&str, &[&str])] = &[("Net.Profile.Node", &["Net.Run.Connections"])];
+
+/// The structures with what a stack does against a text (spec 069 DEC-15). Each extends another one with what the texts leave open, which is for everybody.
+const AGAINST_A_TEXT: [&str; 2] = ["Departures", "Served"];
+
+/// Where the library has them.
+const OF_THE_STACKS: &str = "Net.Http.";
+
+/// What the library has of them, as it stands there.
+#[derive(Default)]
+struct Switches<'a> {
+    /// The fields that only these structures have.
+    fields: BTreeSet<String>,
+    /// The modules that have the structures.
+    homes: Vec<&'a str>,
+    /// The structures that have one of them, `Parser`, and in which field, `departs`.
+    holders: BTreeSet<String>,
+    places: BTreeSet<String>,
+}
+
+fn switches(modules: &[Module]) -> Switches<'_> {
+    let mut found = Switches::default();
+    for module in modules.iter().filter(|module| module.name.starts_with(OF_THE_STACKS)) {
+        // The structure that a line is in.
+        let mut inside = String::new();
+        for line in lean::split(&module.text).code.lines() {
+            if let Some(rest) = line.strip_prefix("structure ") {
+                inside = rest.split_whitespace().next().unwrap_or_default().to_string();
+                if AGAINST_A_TEXT.contains(&inside.as_str()) {
+                    found.homes.push(&module.name);
+                }
+            } else if !line.starts_with(' ') && !line.is_empty() {
+                inside.clear();
+            } else if !inside.is_empty()
+                && let Some(field) = line.strip_prefix("  ").filter(|rest| !rest.starts_with(' '))
+                && let Some((names, kind)) = field.split_once(" : ")
+            {
+                let names = names.split_whitespace().map(str::to_string);
+                let kind = kind.split_whitespace().next().unwrap_or_default();
+                if AGAINST_A_TEXT.contains(&inside.as_str()) {
+                    found.fields.extend(names);
+                } else if AGAINST_A_TEXT.contains(&kind.rsplit('.').next().unwrap_or_default()) {
+                    found.holders.insert(inside.clone());
+                    found.places.extend(names);
+                }
+            }
+        }
+    }
+    found
+}
+
+/// What goes against a text is switched on by a profile, by the comparison with that stack and by the tests, and by nobody else, one by one either: no other module that can reach these
+/// structures names them or a field that only they have, and the library itself, which goes by them, sets none. Nor is one made without the names of its fields, by their places alone:
+/// what has one gets it as `{ … }`, and is itself never made with `.mk` or `⟨…⟩`. Without the types of Lean that is seen only where the name stands beside it.
+fn check_switches(modules: &[Module]) -> Vec<Finding> {
+    let Switches { fields, homes, holders, places } = switches(modules);
+    let reached = modules::reached(modules, &homes);
+    let is_of_a_name = |c: char| c.is_alphanumeric() || "_'?!".contains(c);
+    let mut findings = Vec::new();
+    for module in modules.iter().filter(|module| reached.contains(module.name.as_str())) {
+        let name = module.name.as_str();
+        if name.starts_with("Net.Profile.")
+            || is_test(name)
+            || COMPARED.iter().any(|(_, by)| by.contains(&name))
+        {
+            continue;
+        }
+        let is_own = name.starts_with(OF_THE_STACKS);
+        let code = lean::split(&module.text).code;
+        // The word before this one, when nothing but a point is between them.
+        let (mut at, mut last) = (0, "");
+        while let Some(start) = code[at..].find(is_of_a_name).map(|n| at + n) {
+            let before = if &code[at..start] == "." { last } else { "" };
+            let end = code[start..].find(|c| !is_of_a_name(c)).map_or(code.len(), |n| start + n);
+            let word = &code[start..end];
+            (at, last) = (end, word);
+            // What it is set to.
+            let value = code[end..].trim_start().strip_prefix(":=").map(str::trim_start);
+            let is_named = fields.contains(word) || AGAINST_A_TEXT.contains(&word);
+            let is_by_place = word == "mk" && holders.contains(before)
+                || holders.contains(word) && value.is_some_and(|own| own.starts_with('⟨'))
+                || places.contains(word) && value.is_some_and(|own| !own.starts_with('{'));
+            if if is_own { fields.contains(word) && value.is_some() } else { is_named || is_by_place } {
+                let what = if is_named { "names" } else { "sets without the names of its fields" };
+                let message = format!(
+                    "{what} `{word}`, with which a stack goes against a text: that is for the profiles, the comparison and the tests (spec 069 DEC-15)"
+                );
+                findings.push(Finding::new(&module.path, code[..start].matches('\n').count() + 1, message));
+            }
+        }
+    }
+    findings
+}
 
 /// Every library a library may import.
 fn allowed(library: &str) -> BTreeSet<&'static str> {
@@ -445,6 +538,70 @@ mod tests {
                 assert!(repo.path(&path).is_file(), "{path}");
             }
         }
+    }
+
+    /// spec 069 FR22, spec 021 FR25: nobody but a profile, the comparison and the tests can switch on what goes against a text, one by one either, however it is written; what the
+    /// texts leave open is for everybody. The fields are read from the structures, so that a new one counts at once.
+    #[test]
+    fn nobody_switches_on_what_goes_against_a_text() {
+        let home = "structure Leeway where\n  takesOtherNames : Bool := false\n\n/-- Of `takesTe`. -/\nstructure Departures extends Leeway where\n  \
+             /-- One. -/\n  takesTe : Bool := false\n  takesBoth dropsBoth : Option Nat :=\n    none\nderiving Repr\n\nstructure Parser where\n  departs : Departures := {}\n";
+        let found = |path: &str, line: &str| {
+            let modules = [
+                Module::new("subprojects/net/lean/Net/Http/Home.lean", home),
+                Module::new("lean/Node/Between.lean", "import Net.Http.Home\n"),
+                Module::new(path, &format!("import Node.Between\n{line}\n")),
+            ];
+            check_switches(&modules).len()
+        };
+        let node = "lean/Node/Http.lean";
+        for line in [
+            "  let own : Http1.Parser := { isServer := true, departs := { takesTe := true } }",
+            "  departs := {\n    takesTe := true }",
+            "  departs := { toLeeway := {}, takesTe := true }",
+            "  { own with departs.takesTe := true }",
+            "  { own with departs.dropsBoth := some 1 }",
+            "def own : Net.Http1.Departures := {}",
+            "def own := Http1.Departures.lenient",
+            "  { own with departs := .mk {} true none none }",
+            "  { own with departs :=\n      ⟨{}, true, none, none⟩ }",
+            "def own := Http1.Parser.mk ⟨{}, true, none, none⟩",
+            "def own : Http1.Parser := ⟨⟨{}, true, none, none⟩⟩",
+        ] {
+            assert_eq!(found(node, line), 1, "{line}");
+            assert_eq!(found("subprojects/net/lean/Net/Run/Main.lean", line), 1, "{line}");
+            for path in ["Profile/Chromium.lean", "Run/Connections.lean", "Test/Http1.lean"] {
+                assert_eq!(found(&format!("subprojects/net/lean/Net/{path}"), line), 0, "{path}: {line}");
+            }
+        }
+        for line in [
+            "{ isServer, departs := { toLeeway := { takesOtherNames := true } } }",
+            "-- `takesTe` is for the profiles\ndef own := \"takesTe\"",
+            "def takesTea := dropsBoths",
+            "def own : Http1.Parser := { departs := {} }\ndef other := Offer.mk 1\ndef third : Pair := ⟨own.departs, 2⟩",
+        ] {
+            assert_eq!(found(node, line), 0, "{line}");
+        }
+        // The library goes by them, and sets none.
+        let library = "subprojects/net/lean/Net/Http/Http1.lean";
+        assert_eq!(found(library, "def isGood (departs : Departures) := !departs.takesTe"), 0);
+        assert_eq!(found(library, "  let own := { departs with takesTe := true }"), 1);
+        // Another library can have such a name.
+        assert!(
+            check_switches(&[Module::new(node, "import Node.Buffer\ndef Served := takesTe\n")]).is_empty()
+        );
+        // And the structures are where they are read from.
+        let repo = Repo::find().unwrap();
+        let there = modules::load(&repo).unwrap();
+        let Switches { fields, homes, holders, places } = switches(&there);
+        assert_eq!(homes, ["Net.Http.Departures", "Net.Http.Http1Messages", "Net.Http.Http2Departures"]);
+        assert_eq!(holders.into_iter().collect::<Vec<_>>(), ["Connection", "Parser", "Stack"]);
+        assert_eq!(places.into_iter().collect::<Vec<_>>(), ["departs", "served"]);
+        assert!(
+            ["onlyVersions", "takesAnyHost", "takesTe"].iter().all(|own| fields.contains(*own)),
+            "{fields:?}"
+        );
+        assert!(["mostHead", "needsHost"].iter().all(|own| !fields.contains(*own)), "{fields:?}");
     }
 
     /// spec 003 FR2, spec 060 FR2: no library imports one above it: the machine names neither a concrete model

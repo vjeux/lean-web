@@ -3,7 +3,7 @@
 //! A case is a few requests on one connection, each with the bytes that a server answers: a message that somebody could have written, some with a few bytes changed. Both clients
 //! have to read the same responses in them, and to go on or to stop alike. What the client here sends goes to Node's server, which has to read the request that was asked for.
 
-mod case;
+pub mod case;
 
 use std::path::Path;
 
@@ -18,7 +18,7 @@ use case::ABOUT;
 pub use case::{Case, Exchange};
 
 /// A field with the bytes of its name and of its value.
-type Field = (Vec<u8>, Vec<u8>);
+pub type Field = (Vec<u8>, Vec<u8>);
 
 /// What a client gets to know.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -48,14 +48,14 @@ pub struct Head {
     fields: Vec<Field>,
 }
 
-fn text(own: &[u8]) -> String {
+pub fn text(own: &[u8]) -> String {
     if own.len() > 6_000 {
         return format!("{} bytes", own.len());
     }
     String::from_utf8_lossy(own).escape_debug().to_string()
 }
 
-fn show_fields(own: &[Field]) -> String {
+pub fn show_fields(own: &[Field]) -> String {
     if own.len() > 100 {
         return format!("{} fields", own.len());
     }
@@ -128,7 +128,7 @@ pub struct Ran {
     crash: Option<String>,
 }
 
-fn bytes_of(own: &Value) -> Result<Vec<u8>> {
+pub fn bytes_of(own: &Value) -> Result<Vec<u8>> {
     Ok(match own {
         Value::String(text) => text.clone().into_bytes(),
         Value::Array(all) => {
@@ -138,7 +138,7 @@ fn bytes_of(own: &Value) -> Result<Vec<u8>> {
     })
 }
 
-fn fields_of(own: &Value) -> Result<Vec<Field>> {
+pub fn fields_of(own: &Value) -> Result<Vec<Field>> {
     own.as_array().into_iter().flatten().map(|pair| Ok((bytes_of(&pair[0])?, bytes_of(&pair[1])?))).collect()
 }
 

@@ -1,0 +1,8 @@
+# An address of the web has a host (RFC 9110 §4.2.1).
+
+requests "GET http:///a HTTP/1.1\r\nHost: a.test\r\n\r\n"
+
+standard:
+refused with 400
+node:
+GET http:///a 1.1 [Host: a.test]; ends

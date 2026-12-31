@@ -1,4 +1,4 @@
-import Net.Gen.Grammar.Uri
+import Net.Gen.Grammar.Http1
 import Net.Http.Fields
 
 /-!
@@ -216,6 +216,56 @@ def Uri.isSame (a b : Uri) : Bool :=
 7.1). -/
 def targetOf (base reference : Uri) : Uri :=
   { base.resolve reference with fragment := none }
+
+/-! ## The addresses of the URL Standard
+
+What stands in a request has the form of a grammar, and that is RFC 3986's (RFC 9112, 3.2). But a browser and a program in Node have
+the addresses of the URL Standard, which means to "[a]lign RFC 3986 and RFC 3987 with contemporary implementations and obsolete the
+RFCs in the process" (URL, Goals), and it keeps a few characters that RFC 3986 does not have. Those that Chromium, Firefox and WebKit
+all send as they are are sent, and so they are read (spec 069 DEC-17; `DIFFERENCES.md`). -/
+
+/-- Some bytes of a path or a query, with `_` for a `%` that has something else than two digits behind it, and for each of these. -/
+def likeRfc3986 (kept : List UInt8) : List UInt8 → List UInt8
+  | 0x25 :: a :: b :: more =>
+    if (hexValue? a).isSome && (hexValue? b).isSome then 0x25 :: a :: b :: likeRfc3986 kept more
+    else 0x5f :: likeRfc3986 kept (a :: b :: more)
+  | b :: more => (if b == 0x25 || kept.contains b then 0x5f else b) :: likeRfc3986 kept more
+  | [] => []
+
+/-- What stands in a request, with `_` for what is there beside the grammar. In a path that is `[` and `]`, and in a query also `|`, `\`,
+`^`, `` ` ``, `{` and `}`: all others are in the percent-encode set of their part (URL, 1.3), but for `|` in a path, which Chromium
+sends as `%7C`. A host has none, for Chromium and Firefox send no request to one with `"`, `` ` ``, `{` or `}` in it. -/
+def targetLikeRfc3986 (own : Bytes) : Bytes :=
+  let (before, query) := cut [0x3f] own.toList
+  let inPath := "[]".toUTF8.toList
+  let before := if before.head? == some 0x2f then likeRfc3986 inPath before else
+    let own := Uri.parse (pack before)
+    (Uri.write { own with path := pack (likeRfc3986 inPath own.path.toList) }).toList
+  pack (before ++ likeRfc3986 (inPath ++ "|\\^`{}".toUTF8.toList) query)
+
+/-- Whether some bytes are a path with its query: `origin-form` (RFC 9112, 3.2.1). -/
+def isOriginForm (own : Bytes) : Bool :=
+  (Grammar.Http1.origin_form.find (targetLikeRfc3986 own)).isSome
+
+/-- Whether they are a whole address without a fragment: `absolute-form` (RFC 9112, 3.2.2). -/
+def isAbsoluteForm (own : Bytes) : Bool :=
+  (Grammar.Http1.absolute_form.find (targetLikeRfc3986 own)).isSome
+
+/-- Whether a target has a form that its method can have. "The "authority-form" of request-target is only used for CONNECT
+requests" (RFC 9112, 3.2.3), and "[a] server MUST reject a CONNECT request that targets an empty or invalid port number" (RFC
+9110, 9.3.6). "The "asterisk-form" of request-target is only used for a server-wide OPTIONS request" (RFC 9112, 3.2.4). All others have
+a path or a whole address: "A server MUST accept the absolute-form in requests even though most HTTP/1.1 clients will only send the
+absolute-form to a proxy" (RFC 9112, 3.2.2). A tunnel leads to a host, and an address of `http` or `https` has one: "A recipient that
+processes such a URI reference MUST reject it as invalid" (RFC 9110, 4.2.1 and 4.2.2), of one without. -/
+def isTarget (method target : Bytes) : Bool :=
+  if method == "CONNECT".toUTF8 then
+    let parts := Authority.parse target
+    (Grammar.Http1.authority_form.find target).isSome && parts.host.size != 0 &&
+      ((decimal? (parts.port.getD .empty)).any fun port => 0 < port && port < 65536)
+  else
+    let own := Uri.parse target
+    let isWhole := (own.scheme.bind defaultPort).isNone || (Authority.parse (own.authority.getD .empty)).host.size != 0
+    isOriginForm target || isAbsoluteForm target && isWhole || target == "*".toUTF8 && method == "OPTIONS".toUTF8
 
 /-! ## What can be asked for -/
 

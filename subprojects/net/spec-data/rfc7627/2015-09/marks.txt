@@ -114,5 +114,5 @@
   The countermeasure described in this document relies on a TLS extension
 6.4/4 Net.Tls13.Client.older
   Clients and servers implementing this document SHOULD refuse SSL 3.0
-6.4/5 out nothing that a browser or Node does reaches it
+6.4/5 Net.Tls13.Client.older
   If they choose to support SSL 3.0, the resulting sessions MUST use the

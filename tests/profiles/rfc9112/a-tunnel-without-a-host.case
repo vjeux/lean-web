@@ -1,0 +1,8 @@
+# A tunnel leads to a host with a port (RFC 9112 §3.2.3, RFC 9110 §9.3.6).
+
+requests "CONNECT :80 HTTP/1.1\r\nHost: a.test\r\n\r\n"
+
+standard:
+refused with 400
+node:
+CONNECT :80 1.1 [Host: a.test] switches; ends; stops with 0 left

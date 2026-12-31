@@ -85,7 +85,7 @@ def requests_that_nobody_sends : Bool :=
 of the connection (7.6.1); and `Trailer` and `Keep-Alive` with their names (6.6.2, 7.6.1). -/
 def messages_that_rfc9110_refuses : Bool :=
   let own (target : Target) (host : String) (fields : Fields := []) (body : Option Sending := none) : Asked :=
-    { method := "GET".toUTF8, target, host := host.toUTF8, fields, body }
+    { method := (if target = .asterisk then "OPTIONS" else "GET").toUTF8, target, host := host.toUTF8, fields, body }
   let isSent (own : Asked) (known : Knowledge := {}) : Bool := own.isValid new known
   isSent (own (.origin "/a".toUTF8 none) "b.c:80") && !isSent (own (.origin "/ä\"<>".toUTF8 none) "b.c") &&
     !isSent (own (.origin "/a".toUTF8 none) "a b/c") && isSent (own .asterisk "") &&
@@ -106,6 +106,39 @@ def messages_that_rfc9110_refuses : Bool :=
     (heardFields [field "Keep-Alive" "5", field "Connection" "keep-alive"]).length == 2
 
 #guard messages_that_rfc9110_refuses
+
+/-- spec 069 FR5, FR7, FR8: a request goes out for an address of the URL Standard with the characters that RFC 3986 has not and all
+three browsers send as they are, in a path and a query (URL, 1.3). What it writes as an escape is refused where it stands as it is, and
+so are `|` in a path and the characters of a host, on which the browsers do not agree. -/
+def addresses_of_the_url_standard : Bool :=
+  let isSent (address : String) : Bool := asked "GET" address false false [] none new ==
+    some s!"GET {((address.drop 8).dropWhile (· != '/')).toString} HTTP/1.1\r\nHost: {((address.drop 7).takeWhile (· != '/')).toString}\r\n\r\n"
+  let isSent2 (path : String) : Bool :=
+    (Http2.Head.of "GET".toUTF8 (Uri.parse ("https://a" ++ path).toUTF8) false []).any fun own => own.isValid
+  let paths := ["/?a[]=1&b=x|y", "/a[1]b", "/%zz%", "/?%", "/?\\^`{}"]
+  paths.all (fun path => isSent ("http://a.b" ++ path) && isSent2 path) && isSent "http://[::1]:81/[" &&
+    ["/a\"", "/<", "/?<", "/{", "/a^", "/a|b", "/?é"].all (fun path => !isSent ("http://a.b" ++ path) && !isSent2 path) &&
+    ["\"", "`", "{", "}"].all (fun own => !isSent s!"http://a{own}b/") &&
+  -- The brackets of an address of IPv6 are those of the grammar, in each form.
+  isTarget "CONNECT".toUTF8 "[::1]:80".toUTF8 && isTarget "GET".toUTF8 "http://[::1]:80/a[1]".toUTF8 &&
+    Http2.isTunnelTarget "[::1]:80".toUTF8 && !isTarget "CONNECT".toUTF8 "[::1:80".toUTF8
+
+#guard addresses_of_the_url_standard
+
+/-- spec 069 FR7: a request does not go out with a target of a form that only another method has, whoever put it there (RFC 9112, 3.2.3 and
+3.2.4), to a tunnel without a host or a port (RFC 9110, 9.3.6), or for an address of the web without a host (RFC 9110, 4.2.1). -/
+def targets_of_another_method : Bool :=
+  let isSent (method : String) (target : Target) : Bool :=
+    ({ method := method.toUTF8, target, host := "a".toUTF8, fields := [] } : Asked).isValid new
+  let origin : Target := .origin "/".toUTF8 none
+  let whole (own : String) : Target := .absolute own.toUTF8
+  isSent "GET" origin && isSent "GET" (whole "http://a/") && isSent "OPTIONS" .asterisk && isSent "OPTIONS" origin &&
+    isSent "CONNECT" (.authority "a".toUTF8 80) && !isSent "GET" .asterisk && !isSent "GET" (.authority "a.test".toUTF8 80) &&
+    !isSent "CONNECT" origin && !isSent "CONNECT" (whole "http://a/") && !isSent "CONNECT" .asterisk &&
+    !isSent "CONNECT" (.authority .empty 80) && !isSent "CONNECT" (.authority "a".toUTF8 0) &&
+    !isSent "CONNECT" (.authority "a".toUTF8 65536) && !isSent "GET" (whole "http:///a") && !isSent "GET" (whole "https://:443/")
+
+#guard targets_of_another_method
 
 /-- spec 069 FR7: what a client says of the connection: `close` in every request when it keeps none open, and `keep-alive` to a
 server that has only HTTP/1.0 and no proxy before it (RFC 9112, 9.3 and C.2.2). -/

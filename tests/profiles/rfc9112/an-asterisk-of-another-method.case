@@ -1,0 +1,8 @@
+# Only a request with the method `OPTIONS` can be for the whole server (RFC 9112 §3.2.4).
+
+requests "GET * HTTP/1.1\r\nHost: a.test\r\n\r\n"
+
+standard:
+refused with 400
+node:
+GET * 1.1 [Host: a.test]; ends

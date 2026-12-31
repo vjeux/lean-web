@@ -1,0 +1,8 @@
+# The first line of a request ends with its version (RFC 9112 §3).
+
+requests "GET /\r\n\r\n"
+
+standard:
+refused with 400
+node:
+GET / 0.9 [] last; ends

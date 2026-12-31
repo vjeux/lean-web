@@ -129,7 +129,7 @@ def tunnels_of_rfc9113 : Bool :=
   let extended (protocol : String) : Bool := isGood [(":method", "CONNECT"), (":protocol", protocol), (":scheme", "https"),
     (":authority", "a.test"), (":path", "/")]
   to "a.test:80" && to "[::1]:443" && to "a.test:65535" &&
-    ["a.test", "a.test:", ":80", "", "a b/..", "a@b.test:80", "a.test:65536"].all (!to ·) &&
+    ["a.test", "a.test:", ":80", "", "a b/..", "a@b.test:80", "a.test:0", "a.test:65536"].all (!to ·) &&
     !to "a.test:80" [(":scheme", "https")] && !isGood [(":method", "CONNECT")] &&
   extended "websocket" && !extended "" && !extended "a b" &&
   serverName? "a.test".toUTF8 == some "a.test".toUTF8 && ["[v7.a]", "[::1]", "127.0.0.1"].all fun host =>
@@ -568,6 +568,30 @@ def departures_of_node : Bool :=
     both [head [(":status", "103")], data 0] [1] [] &&
     both [head [(":status", "200"), ("te", "trailers")]] [1] [] && both [head [(":status", "200"), ("a b", "c")]] [1] [] &&
     both [head [(":status", "103"), ("content-length", "1")]] [] [1] { checksLengths := true } &&
+  -- As many as nghttp2 and Node take, and one more.
+  let settings (n : Nat) : List Frame := [.settings { setting := List.replicate n { identifier := 0xaa, value := 1 } }]
+  let fields (n : Nat) : List Frame := [head ((":status", "200") :: List.replicate n ("a", "b"))]
+  let next (isLast : Bool) : Frame :=
+    .continuation { stream_identifier := 1, field_block_fragment := .empty, end_headers_flag := isLast }
+  let frames (n : Nat) : List Frame := .headers { stream_identifier := 1, field_block_fragment := block [(":status", "200")] } ::
+    (List.replicate n (next false) ++ [next true])
+  both (settings 32) [] [] && both (settings 33) [] [1011] { mostSettings := some 32 } &&
+    both (fields 127) [] [] && both (fields 128) [] [11] { mostFields := some 128 } &&
+    both (frames 7) [] [] && both (frames 8) [] [1002] { mostContinuations := some 8 } &&
+  -- They are counted before anybody looks at their stream, also in the first frame.
+  let onStream (own : Connection) (departs : Departures) (n : Nat) : List Nat :=
+    let start : FrameStart := { length := 6 * n, type := 0x04, flags := 0, id := 3 }
+    let (_, out, _) := ({ own, departs } : Stack).receive (fun _ => true) (.error (.connection ErrorCode.PROTOCOL_ERROR, start))
+    out.filterMap fun
+      | .goaway frame => some frame.error_code
+      | _ => none
+  [begun, { begun with theirs := none }].all (fun own => onStream own {} 33 == [1] && onStream own Node.departures2 32 == [1] &&
+    onStream own Node.departures2 33 == [11] && onStream own { mostSettings := some 32 } 33 == [11]) &&
+  -- A length in trailers behind one in the head is wrong at once. One alone is only looked at when there are not too many fields.
+  let trailers (n : Nat) : Frame := head (("content-length", "5") :: List.replicate n ("a", "b")) true
+  both [head [(":status", "200"), ("content-length", "0")], trailers 128] [] [1] { checksLengths := true, mostFields := some 128 } &&
+    both [ok, trailers 128] [] [11] { checksLengths := true, mostFields := some 128 } &&
+    both [ok, trailers 127] [] [1] { checksLengths := true, mostFields := some 128 } &&
   -- The path of a promise, for a scheme of the web and for another one.
   let promise (scheme path : String) : Frame := .push_promise {
     stream_identifier := 1, promised_stream_id := 2, end_headers_flag := true

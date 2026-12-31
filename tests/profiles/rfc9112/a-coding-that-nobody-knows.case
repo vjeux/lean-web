@@ -1,0 +1,8 @@
+# A server says of a transfer coding that it does not understand it (RFC 9112 §6.1).
+
+requests "PUT / HTTP/1.1\r\nHost: a.test\r\nTransfer-Encoding: foo, chunked\r\n\r\n1\r\na\r\n0\r\n\r\n"
+
+standard:
+refused with 501
+node:
+PUT / 1.1 [Host: a.test; Transfer-Encoding: foo, chunked]; "a"; ends

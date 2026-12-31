@@ -1,0 +1,8 @@
+# A server can refuse a request with both, or go by the chunks and be done with the connection (RFC 9112 §6.1).
+
+requests "PUT / HTTP/1.1\r\nHost: a.test\r\nContent-Length: 5\r\nTransfer-Encoding: chunked\r\n\r\n1\r\na\r\n0\r\n\r\n"
+
+standard:
+PUT / 1.1 [Host: a.test; Content-Length: 5; Transfer-Encoding: chunked] last; "a"; ends
+node:
+refused

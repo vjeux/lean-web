@@ -19,6 +19,10 @@ inputs = ["node"]
 runner = "lean-web-net"
 inputs = ["node"]
 
+[package.metadata.comparisons.messages]
+runner = "lean-web-net"
+inputs = ["node"]
+
 [package.metadata.comparisons.http2]
 runner = "lean-web-net"
 inputs = ["node"]

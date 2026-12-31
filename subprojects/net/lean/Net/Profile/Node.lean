@@ -1,4 +1,4 @@
-import Net.Http.Http1
+import Net.Http.Http1Messages
 import Net.Http.Http2Departures
 
 /-!
@@ -28,10 +28,30 @@ def leeway : Leeway := {
 /-- Where they do not go by the text. -/
 def departures : Departures := {
   leeway with
-  versions := some [⟨0, 9⟩, ⟨1, 0⟩, ⟨1, 1⟩, ⟨2, 0⟩]
+  onlyVersions := some [⟨0, 9⟩, ⟨1, 0⟩, ⟨1, 1⟩, ⟨2, 0⟩]
   refusesFolds := true, refusesBadSpace := true, refusesNoCoding := true, splitsAnywhere := true, countsEmptyCoding := true
   readsOldChunks := true, prefersKeepAlive := true, takesProxyConnection := true, endsBehindInterim := true
   forgetsVersion := true, forgetsClose := true, alwaysTunnels := true }
+
+/-- The methods that it has: `http.METHODS`. -/
+def methods : List String := ["ACL", "BIND", "CHECKOUT", "CONNECT", "COPY", "DELETE", "GET", "HEAD", "LINK", "LOCK", "M-SEARCH",
+  "MERGE", "MKACTIVITY", "MKCALENDAR", "MKCOL", "MOVE", "NOTIFY", "OPTIONS", "PATCH", "POST", "PROPFIND", "PROPPATCH", "PURGE",
+  "PUT", "QUERY", "REBIND", "REPORT", "SEARCH", "SOURCE", "SUBSCRIBE", "TRACE", "UNBIND", "UNLINK", "UNLOCK", "UNSUBSCRIBE"]
+
+/-- What its server does where the texts let it choose. -/
+def serving : Serving := {
+  methods := some (methods.map String.toUTF8), mostExtensions := none, majors := [0, 1, 2], takesSpaces := true, needsHost := false
+  asksWithoutName := true
+  otherNames := [
+    ("RTSP", ["ANNOUNCE", "DESCRIBE", "FLUSH", "GET", "GET_PARAMETER", "OPTIONS", "PAUSE", "PLAY", "POST", "RECORD", "REDIRECT",
+      "SETUP", "SET_PARAMETER", "TEARDOWN"].map String.toUTF8),
+    ("ICE", ["SOURCE".toUTF8])] }
+
+/-- Where it does not go by the text. -/
+def served : Served := {
+  serving with
+  takesAnyTarget := true, takesNoVersion := true, takesAnyHost := true, takesUnknownCodings := true, switchesOld := true
+  tellsUnreadable := true, stopsForUpgrade := true, refusesLate := true, countsTrailers := true }
 
 /-- What a request of an agent that keeps connections says of its connection. -/
 def habit : Habit := { alwaysSaysKeepAlive := true }
@@ -39,13 +59,13 @@ def habit : Habit := { alwaysSaysKeepAlive := true }
 /-! ## HTTP/2 -/
 
 /-- What nghttp2 does where RFC 9113 lets it choose. -/
-def choices : Http2.Choices := { takesPushes := true, checksPadding := false, mostReserved := 200 }
+def choices : Http2.Choices := { takesPushes := true, checksPadding := false, mostReserved := 200, hpack := { string := 65536 } }
 
 /-- What it, or Node behind it, does where the texts leave it open. -/
 def leeway2 : Http2.Leeway := {
   dropsBehindEnd := true, checksEveryScheme := true, endsForOrder := true, endsForWindows := true, endsForSizes := true
   endsForNoPadding := true, endsForLength := true, endsForPongs := true, endsWithPeer := true, checksLast := true
-  keepsCodes := true, checksLengths := true }
+  keepsCodes := true, checksLengths := true, mostContinuations := some 8, mostSettings := some 32, mostFields := some 128 }
 
 /-- Where they do not go by the text. -/
 def departures2 : Http2.Departures := {

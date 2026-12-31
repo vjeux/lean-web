@@ -1,0 +1,9 @@
+# What stands in trailers says nothing of the connection (RFC 9110 §6.5.1).
+
+requests "POST /a HTTP/1.1\r\nHost: a.test\r\nTransfer-Encoding: chunked\r\n\r\n0\r\nConnection: close\r\n\r\nGET /b HTTP/1.1\r\nHost: a.test\r\n\r\n"
+
+standard:
+POST /a 1.1 [Host: a.test; Transfer-Encoding: chunked]; trailers [Connection: close]; ends
+GET /b 1.1 [Host: a.test]; ends
+node:
+POST /a 1.1 [Host: a.test; Transfer-Encoding: chunked]; trailers [Connection: close]; ends; refused

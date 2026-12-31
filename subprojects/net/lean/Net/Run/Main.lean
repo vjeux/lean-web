@@ -11,11 +11,11 @@ import Net.Run.Tls
 
 - values that stand for themselves, with one answer each: `Net.Run.Values`;
 - what a client does, and a cache that lasts from one line to the next: `Net.Run.Client`;
-- a connection of HTTP/1.1 or HTTP/2, which lasts until the next one: `Net.Run.Connections`;
+- a connection of HTTP/1.1 or HTTP/2, or messages of the first, which last until the next one: `Net.Run.Connections`;
 - a connection of TLS, which has its own lines, `Net.Run.Tls`, and what else TLS has, `Net.Run.Secured`;
 - every structure, rule, table and range of codes by the name that its text gives it: `Net.Run.Named`.
 
-So a program that is asked for a TLS connection has a `connect`, and one for HTTP an `http1` or `http2`; `over` hands what comes
+So a program that is asked for a TLS connection has a `connect`, and one for HTTP an `http1`, `messages` or `http2`; `over` hands what comes
 next to TLS or to HTTP, by the names `tls` and `http`, when there are both.
 -/
 
@@ -38,7 +38,7 @@ def alone : List (String × (Json → Answer)) := readings ++ meanings ++ conten
 def respondAll (own : All) (r : Json) : Except String (IO (Json × All)) := do
   let ask ← r.get "ask" Json.str?
   let isHttp ← match r.field? "over" with
-    | none => pure (own.isHttp || ask == "http1" || ask == "http2")
+    | none => pure (own.isHttp || ["http1", "messages", "http2"].contains ask)
     | some _ => oneOf [("http", true), ("tls", false)] r "over"
   if let some answer := alone.lookup ask then
     let said ← answer r

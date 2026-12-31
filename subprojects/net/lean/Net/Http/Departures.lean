@@ -68,15 +68,15 @@ structure Departures extends Leeway where
   /-- No other versions can be read. "A recipient that receives a message with a major version number that it implements and a
   minor version number higher than what it implements SHOULD process the message as if it were in the highest minor version
   within that major version" (RFC 9110, 6.2), but llhttp refuses 1.2. -/
-  versions : Option (List Version) := none
+  onlyVersions : Option (List Version) := none
   /-- A line that begins with white space is an error, where a user agent "MUST replace each received obs-fold with one or more
   SP octets" (RFC 9112, 5.2): llhttp. -/
   refusesFolds : Bool := false
   /-- White space between the parts of a chunk's extension, which "[a] recipient MUST parse" and take away (RFC 9110, 5.6.3), is an
   error: llhttp. -/
   refusesBadSpace : Bool := false
-  /-- A `Transfer-Encoding` with nothing in it is an error, though a list can be empty for who reads it (RFC 9110, 5.6.1.2):
-  llhttp. -/
+  /-- A `Transfer-Encoding` with nothing in it is an error in a response too, though a list can be empty for who reads it (RFC 9110,
+  5.6.1.2), and the response then goes to the end of the connection (RFC 9112, 6.3): llhttp. -/
   refusesNoCoding : Bool := false
   /-- What stands between two commas of `Transfer-Encoding` is an item, also inside of a quoted string (RFC 9110, 5.6.1), and a
   coding with parameters is another one than that without, where these "SHOULD be treated as an error" (RFC 9112, 7.1):

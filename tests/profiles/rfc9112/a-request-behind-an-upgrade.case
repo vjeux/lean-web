@@ -1,0 +1,9 @@
+# A server can go on with HTTP/1.1 (RFC 9110 §7.8), and then the next request comes.
+
+requests "GET /a HTTP/1.1\r\nHost: a.test\r\nConnection: upgrade\r\nUpgrade: x/1\r\n\r\nGET /b HTTP/1.1\r\nHost: a.test\r\n\r\n"
+
+standard:
+GET /a 1.1 [Host: a.test; Connection: upgrade; Upgrade: x/1] switches; ends
+GET /b 1.1 [Host: a.test]; ends
+node:
+GET /a 1.1 [Host: a.test; Connection: upgrade; Upgrade: x/1] switches; ends; stops with 33 left

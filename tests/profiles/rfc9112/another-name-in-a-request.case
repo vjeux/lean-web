@@ -1,0 +1,8 @@
+# The name in a version is `HTTP`, and one may try to make something of another one (RFC 9110 §2.4).
+
+requests "GET / RTSP/1.0\r\nHost: a.test\r\n\r\n"
+
+standard:
+refused with 400
+node:
+GET / 1.0 [Host: a.test] last; ends

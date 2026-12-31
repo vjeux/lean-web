@@ -1,0 +1,9 @@
+# `Upgrade` counts for nothing in HTTP/1.0 (RFC 9110 §7.8).
+
+requests "GET / HTTP/1.0\r\nConnection: upgrade, keep-alive\r\nUpgrade: websocket\r\n\r\nGET /b HTTP/1.0\r\n\r\n"
+
+standard:
+GET / 1.0 [Connection: upgrade, keep-alive; Upgrade: websocket]; ends
+GET /b 1.0 [] last; ends
+node:
+GET / 1.0 [Connection: upgrade, keep-alive; Upgrade: websocket] switches; ends; stops with 19 left

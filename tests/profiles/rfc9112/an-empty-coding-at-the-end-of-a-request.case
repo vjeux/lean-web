@@ -1,0 +1,8 @@
+# An item of a list with nothing in it counts for nothing (RFC 9110 §5.6.1.2), also behind `chunked` in a request.
+
+requests "PUT / HTTP/1.1\r\nHost: a.test\r\nTransfer-Encoding: chunked,\r\n\r\n1\r\na\r\n0\r\n\r\n"
+
+standard:
+PUT / 1.1 [Host: a.test; Transfer-Encoding: chunked,]; "a"; ends
+node:
+refused

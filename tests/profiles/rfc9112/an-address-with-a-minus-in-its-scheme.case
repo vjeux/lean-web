@@ -1,0 +1,8 @@
+# A server takes every absolute-form (RFC 9112 §3.2.2), and a scheme can have more than letters.
+
+requests "GET x-y://a.test/ HTTP/1.1\r\nHost: a.test\r\n\r\n"
+
+standard:
+GET x-y://a.test/ 1.1 [Host: a.test]; ends
+node:
+refused

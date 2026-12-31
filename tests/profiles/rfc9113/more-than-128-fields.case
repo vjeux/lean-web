@@ -1,0 +1,10 @@
+# And how many fields a head may have (RFC 9113 §10.5.1).
+
+SETTINGS; GET /; HEADERS+END_HEADERS+END_STREAM 1 0x88 "\0\x01a\x01b" *128
+
+standard:
+1: final [:status: 200; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b; a: b], done
+the connection goes on
+node:
+1: reset with ENHANCE_YOUR_CALM, refused with ENHANCE_YOUR_CALM
+the connection goes on

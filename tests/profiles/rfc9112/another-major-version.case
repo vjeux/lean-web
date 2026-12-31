@@ -1,0 +1,8 @@
+# A server can take a request of another major version, or say that it does not serve it (RFC 9110 §6.2).
+
+requests "GET / HTTP/2.0\r\nHost: a.test\r\n\r\n"
+
+standard:
+refused with 505
+node:
+GET / 2.0 [Host: a.test] last; ends

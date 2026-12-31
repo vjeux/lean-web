@@ -3,11 +3,12 @@
 //!
 //! A case is one line. For HTTP/1.1 it has requests, each with the bytes that come back for it, in quotes as in Rust, `*` behind a string for how often it comes, and `end` when the
 //! server ends the connection then: `GET / "HTTP/1.1 200 OK\r\n\r\nabc" end; GET /b "…"`. `then` stands between bytes that come one after the other, and a string behind `+` is a piece of the
-//! request's own content, which goes out in chunks. For HTTP/2 a case has requests and the frames of the server, by their names in RFC 9113 with
-//! their flags, their stream and what is in them: a number, some numbers, bytes in quotes or in digits behind `0x`, or fields: `SETTINGS; GET /; HEADERS+END_HEADERS 1 {:status: 200}`.
+//! request's own content, which goes out in chunks. What a server reads stands behind `requests`, `requests "GET / HTTP/1.1\r\n\r\n"`, and behind `answers` where the case is about the status codes
+//! with which it answers: a server that has the methods of RFC 9110, and Node's own. For HTTP/2 a case has requests and the frames of the server, by their names in RFC 9113 with
+//! their flags, their stream and what is in them: a number, some numbers, bytes in quotes or in digits behind `0x`, each with `*` behind it for how often it comes, or fields: `SETTINGS; GET /; HEADERS+END_HEADERS 1 {:status: 200}`.
 //!
-//! A profile gives a line for each request of HTTP/1.1, and for HTTP/2 one for each stream and one for the connection. A case of TLS is an offer, `1.0 c013 ECDHE-RSA-AES128-SHA`, and says
-//! what becomes of it.
+//! A profile gives a line for each request of HTTP/1.1, or for each message that a server reads, and for HTTP/2 one for each stream and one for the connection. A case of TLS is an offer, `1.0 c013 ECDHE-RSA-AES128-SHA`, and says
+//! what becomes of it; with `1024` behind it, the server's group for Diffie-Hellman has so few bits.
 
 use std::path::Path;
 use std::sync::{Mutex, PoisonError};
@@ -18,17 +19,20 @@ use serde_json::{Value, json};
 
 use crate::compare::Options;
 use crate::sides::Side;
-use crate::{http1, http2, openssl};
+use crate::{http1, http2, messages, openssl};
 
 /// The profile that does what the text says, and the one of Node.
 const STANDARD: &str = "standard";
 const NODE: &str = "node";
 
 /// What Node does against a text and its profile here has nothing for, since that is for the comparison alone and these would be Lean for nobody (spec 069 DEC-15): only Node itself is held to them.
-const ONLY_IN_NODE: [&str; 4] = [
+const ONLY_IN_NODE: [&str; 7] = [
     "rfc8996/tls-1-0",
     "rfc8996/tls-1-1",
+    "rfc9112/a-method-that-nobody-has",
+    "rfc9112/a-target-of-70-kib",
     "rfc9112/the-beginning-of-another-response",
+    "rfc9325/a-prime-of-1024-bits",
     "rfc9325/a-suite-that-encrypts-nothing",
 ];
 
@@ -38,6 +42,8 @@ const TEXTS: [&str; 4] = ["rfc8996", "rfc9112", "rfc9113", "rfc9325"];
 /// What a case is about.
 enum Input {
     Http1(http1::Case),
+    Requests(messages::Case),
+    Answers(messages::Case),
     Http2(http2::Case),
     Tls(openssl::Offer),
 }
@@ -139,6 +145,19 @@ fn exchange(words: &[String]) -> Result<http1::Exchange> {
     Ok(own)
 }
 
+/// The bytes that a server reads, in the same words as those of a server's answer.
+fn requests(words: &[String]) -> Result<messages::Case> {
+    let own = exchange(&[&["-".to_string(), "-".to_string()], words].concat())?;
+    ensure!(own.fields.is_empty() && own.parts.is_empty(), "requests are their bytes");
+    Ok(messages::Case {
+        is_server: true,
+        answers: vec![0],
+        pieces: own.pieces,
+        is_ended: own.is_ended,
+        is_changed: false,
+    })
+}
+
 /// Fields as `name: value, name: value}`.
 fn fields(block: &str) -> Result<Vec<(String, String)>> {
     let own = block.trim_end_matches('}').trim();
@@ -188,20 +207,24 @@ fn frame(words: &[String]) -> Result<http2::Frame> {
         None => name.strip_prefix("TYPE_").with_context(|| format!("no frame `{name}`"))?.parse()?,
     };
     let mut own = http2::Frame { kind, flags: 0, stream: 0, payload: Vec::new() };
+    let mut last = 0;
     for name in names {
         own.flags |=
             FLAGS.iter().find(|(own, _)| *own == name).with_context(|| format!("no flag `{name}`"))?.1;
     }
     for (i, word) in words[1..].iter().enumerate() {
+        if let Some(times) = word.strip_prefix('*') {
+            let one = own.payload[last..].to_vec();
+            own.payload.extend(one.repeat(times.parse::<usize>()?.saturating_sub(1)));
+            continue;
+        }
+        last = own.payload.len();
         if i == 0 && word.bytes().all(|b| b.is_ascii_digit()) {
             own.stream = word.parse()?;
         } else if let Some(fields) = word.strip_prefix('{') {
             own.payload.extend(block(&self::fields(fields)?)?);
         } else if let Some(digits) = word.strip_prefix("0x") {
             own.payload.extend(crate::sides::unhex(digits)?);
-        } else if let Some(times) = word.strip_prefix('*') {
-            let one = own.payload.clone();
-            own.payload = one.repeat(times.parse()?);
         } else if word.starts_with('"') {
             own.payload.extend(string(word)?);
         } else {
@@ -219,6 +242,13 @@ impl Input {
             return Ok(Input::Tls(openssl::Offer::read(line)?));
         }
         let statements = statements(line)?;
+        if let [words] = &statements[..]
+            && let Some((kind, words)) = words.split_first()
+            && ["requests", "answers"].contains(&kind.as_str())
+        {
+            let case = requests(words)?;
+            return Ok(if kind == "answers" { Input::Answers(case) } else { Input::Requests(case) });
+        }
         if text == "rfc9112" {
             let exchanges = statements.iter().map(|words| exchange(words)).collect::<Result<_>>()?;
             return Ok(Input::Http1(http1::Case { exchanges, is_changed: false }));
@@ -249,6 +279,7 @@ impl Input {
 /// What Node gives, from its own client.
 struct Nodes {
     http1: Side,
+    messages: Side,
     http2: Side,
     tls: Side,
 }
@@ -257,6 +288,7 @@ impl Nodes {
     fn new(directory: &Path) -> Result<Nodes> {
         Ok(Nodes {
             http1: http1::node(directory)?,
+            messages: messages::node(directory)?,
             http2: http2::node(directory)?,
             tls: openssl::node(directory)?,
         })
@@ -265,6 +297,8 @@ impl Nodes {
     fn lines(&mut self, input: &Input) -> Result<Vec<String>> {
         match input {
             Input::Http1(case) => http1::lines_there(&mut self.http1, case),
+            Input::Requests(case) => messages::lines_there(&mut self.messages, case),
+            Input::Answers(case) => messages::answers_there(&mut self.messages, case),
             Input::Http2(case) => http2::lines_there(&mut self.http2, case),
             Input::Tls(offer) => openssl::lines_there(&mut self.tls, offer),
         }
@@ -275,6 +309,8 @@ impl Nodes {
 pub struct Profiles {
     /// What is read once, by the names of the cases.
     inputs: Mutex<std::collections::BTreeMap<String, Input>>,
+    /// Node's server of TLS, for the cases in which the client here has to meet it.
+    server: Mutex<Option<Side>>,
 }
 
 impl Suite for Profiles {
@@ -285,6 +321,8 @@ impl Suite for Profiles {
     /// A case for each profile of each file. What Node gives is asked of Node when they are read, so that no file says anything else.
     fn cases(&self, inputs: &Inputs) -> Result<Vec<Case>> {
         let mut nodes = Nodes::new(inputs.directory("node")?)?;
+        *self.server.lock().unwrap_or_else(PoisonError::into_inner) =
+            Some(openssl::node(inputs.directory("node")?)?);
         let mut known = self.inputs.lock().unwrap_or_else(PoisonError::into_inner);
         let mut cases = Vec::new();
         for text in TEXTS {
@@ -343,8 +381,13 @@ impl Suite for Profiles {
         let mut ask = |request: &Value| program.ask(request);
         let ours = match input {
             Input::Http1(case) => http1::lines(&mut ask, case, profile)?,
+            Input::Requests(case) => messages::lines(&mut ask, case, profile)?,
+            Input::Answers(case) => messages::answers(&mut ask, case)?,
             Input::Http2(case) => http2::lines(&mut ask, case, profile)?,
-            Input::Tls(offer) => openssl::lines(&mut ask, offer)?,
+            Input::Tls(offer) => {
+                let mut server = self.server.lock().unwrap_or_else(PoisonError::into_inner);
+                openssl::lines(&mut ask, server.as_mut().context("Node was started")?, offer)?
+            }
         };
         Ok(match (json!(ours) == case.expected["gives"], case.expected["notYet"] == true) {
             (true, false) | (false, true) => Verdict::pass(),
@@ -367,8 +410,12 @@ pub fn given(options: &Options, whom: &str, text: &str, line: &str) -> Result<()
     let lines = match (whom, &input) {
         (NODE, _) => Nodes::new(&options.node)?.lines(&input)?,
         (_, Input::Http1(case)) => http1::lines(&mut ask, case, if whom == STANDARD { "" } else { NODE })?,
+        (_, Input::Requests(case)) => {
+            messages::lines(&mut ask, case, if whom == STANDARD { "" } else { NODE })?
+        }
+        (_, Input::Answers(case)) => messages::answers(&mut ask, case)?,
         (_, Input::Http2(case)) => http2::lines(&mut ask, case, if whom == STANDARD { "" } else { NODE })?,
-        (_, Input::Tls(offer)) => openssl::lines(&mut ask, offer)?,
+        (_, Input::Tls(offer)) => openssl::lines(&mut ask, &mut openssl::node(&options.node)?, offer)?,
     };
     lines.iter().for_each(|line| println!("{line}"));
     Ok(())
@@ -401,6 +448,19 @@ mod tests {
         }
     }
 
+    /// spec 069 FR22, spec 004 FR20: what a server reads is its bytes, in pieces, and how they end.
+    #[test]
+    fn lines_of_requests() {
+        let Input::Requests(own) = Input::read("rfc9112", r#"requests "GET" *2 then " /" end"#).unwrap()
+        else {
+            panic!()
+        };
+        assert_eq!((own.pieces.concat(), own.pieces.len()), (b"GETGET /".to_vec(), 2));
+        assert!(own.is_ended && own.is_server);
+        assert!(matches!(Input::read("rfc9112", r#"answers "GET""#), Ok(Input::Answers(_))));
+        assert!(Input::read("rfc9112", r#"requests {A: b} "GET""#).is_err());
+    }
+
     /// spec 069 FR22, spec 004 FR20: and one of HTTP/2 its requests and frames.
     #[test]
     fn lines_of_http2() {
@@ -421,6 +481,8 @@ mod tests {
         );
         assert_eq!((frames[2].flags, &frames[2].payload[..]), (8, &b"\x01ab\0"[..]));
         assert_eq!((frames[3].kind, &frames[3].payload[..]), (7, &[0, 0, 0, 1, 0, 0, 0, 2][..]));
+        let frame = |line: &str| frame(&words(line).unwrap()).unwrap().payload;
+        assert_eq!(frame(r#"DATA 1 0x01 "ab" *3 "c""#), b"\x01abababc");
         for wrong in ["TYPE_X 1", "DATA+MORE 1", "DATA 1 x", "GET"] {
             assert!(Input::read("rfc9113", wrong).is_err(), "{wrong}");
         }

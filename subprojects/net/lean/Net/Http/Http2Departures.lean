@@ -56,6 +56,15 @@ structure Leeway where
   interim response, and one of 0 is left out of a 204, where any other is an error. "A server MUST NOT send" these (RFC 9110,
   8.6), but no text says what who receives them does: nghttp2. -/
   checksLengths : Bool := false
+  /-- A head has no more `CONTINUATION` frames than this, or the connection ends with INTERNAL_ERROR. "An endpoint MAY treat activity
+  that is suspicious as a connection error (Section 5.4.1) of type ENHANCE_YOUR_CALM" (RFC 9113, 10.5), and a general code can stand
+  for that one (RFC 9113, 5.4): nghttp2. -/
+  mostContinuations : Option Nat := none
+  /-- A `SETTINGS` frame has no more settings than this, or the connection ends with ENHANCE_YOUR_CALM (RFC 9113, 10.5): nghttp2. -/
+  mostSettings : Option Nat := none
+  /-- A head has no more fields than this, those with a colon among them, or its stream is reset with ENHANCE_YOUR_CALM: "A client can
+  discard responses that it cannot process" (RFC 9113, 10.5.1): Node, by its option `maxHeaderListPairs`. -/
+  mostFields : Option Nat := none
 deriving DecidableEq, Repr
 
 /-- What a stack does although a text says something else. The profile of a browser has these, for it does what its browser does;
@@ -95,6 +104,8 @@ structure Stack where
   measured : List Nat := []
   /-- How many pings of ours have no answer yet. -/
   pings : Nat := 0
+  /-- How many `CONTINUATION` frames the head has that is being read. -/
+  continuations : Nat := 0
 deriving DecidableEq, Repr
 
 /-- The fields of a block as a stack hands them on, or `none` when it does not take the message for something that the text lets
@@ -107,10 +118,11 @@ def Departures.told? (departs : Departures) (isRequest : Bool) (trailing : Optio
   let kept : Fields := all.filter (!isLeftOut ·)
   -- One that is left out still ends the pseudo-fields.
   guard (!(all.dropWhile isPseudo).any isPseudo)
-  if isRequest || !departs.checksLengths then return kept
+  if !departs.checksLengths then return kept
   let lengths := kept.values "content-length"
   let isPlain (own : Bytes) : Bool := (decimal? own).any (· < 2 ^ 63)
   guard (lengths.length ≤ 1 && lengths.all isPlain)
+  if isRequest then return kept
   if let some received := trailing then
     guard (lengths.all fun own => received.isSome && decimal? own == received)
   match kept.value? ":status" with
@@ -138,6 +150,26 @@ def isAnyRequest (all : Fields) : Bool :=
     path == "*".toUTF8)) &&
     (all.value? ":authority").any isHost
 
+/-- Whether a head has more fields than a stack takes (`mostFields`). They are counted without those that it leaves out, and one that
+is wrong among the first ones, as `isRight` says, is found before. So is a length in trailers where there can be none, `trailing` as
+for `told?`; whether it is that of the content shows only at the end. -/
+def Departures.isTooLong (departs : Departures) (isRequest : Bool) (trailing : Option (Option Nat)) (isRight : Fields → Bool)
+    (all : Fields) : Bool :=
+  let kept (n : Nat) : Fields := (departs.told? isRequest (trailing.filter (·.isNone)) (all.take n)).getD []
+  let isTooMuch (own : Fields) : Bool := departs.mostFields.any (· < own.length)
+  isTooMuch all && ((List.range (all.length + 1)).find? fun n => isTooMuch (kept n)).any fun n => isRight (kept n)
+
+/-- A head that is too long: its stream is reset with ENHANCE_YOUR_CALM, or the one that it promises, which is there only for that, so
+that its method says nothing. -/
+def Connection.takeTooLong (own : Connection) (block : Block) : Outcome :=
+  match block.promised with
+  | none => own.reset block.id ErrorCode.ENHANCE_YOUR_CALM
+  | some promised =>
+    let stream : Stream :=
+      { id := promised, state := .reservedRemote, sendWindow := own.peer.initialWindowSize
+        receiveWindow := own.ours.initialWindowSize, inbound := { method := "GET".toUTF8 } }
+    { own with lastPromised := promised, streams := own.streams ++ [stream] }.reset promised ErrorCode.ENHANCE_YOUR_CALM
+
 /-- A block that is whole, on a stream that can have one: the machine gets what the stack hands on, written once more without
 the table, which has moved already. -/
 def Stack.takeBlock (isAuthoritative : Head → Bool) (stack : Stack) (block : Block) : Outcome :=
@@ -145,13 +177,23 @@ def Stack.takeBlock (isAuthoritative : Head → Bool) (stack : Stack) (block : B
   | none => stack.own.fail ErrorCode.COMPRESSION_ERROR
   | some (own, fields) =>
     let own := { own with block := none }
-    let trailing := (own.stream? block.id).bind fun stream => stream.inbound.status.map fun status =>
-      if stack.measured.contains block.id || !hasContent stream.inbound.method status then none
-        else some stream.inbound.received
-    let told := (stack.departs.told? block.promised.isSome (if block.promised.isSome then none
-      else trailing) fields).filter fun told =>
+    let trailing := if block.promised.isSome then none else (own.stream? block.id).bind fun stream =>
+      stream.inbound.status.map fun status =>
+        if stack.measured.contains block.id || !hasContent stream.inbound.method status then none
+          else some stream.inbound.received
+    let told := (stack.departs.told? block.promised.isSome trailing fields).filter fun told =>
       block.promised.isNone || isAnyRequest told ||
         !(if isOfWeb told then stack.departs.takesAnyPath else stack.departs.checksEveryScheme)
+    let isStrict := own.choices.isStrict
+    let isTaken (one : Field) : Bool := stack.departs.takesTe && block.promised.isNone && one.name == "te".toUTF8 &&
+      lower one.value == "trailers".toUTF8
+    -- That one is missing shows at the end only.
+    let isTrailing := block.promised.isNone && ((own.stream? block.id).bind (·.inbound.status)).isSome
+    let isRight (first : Fields) : Bool :=
+      let names := if block.promised.isSome then requestNames else if isTrailing then [] else [":status"]
+      (splitFields names block.promised.isSome isStrict (first.filter (!isTaken ·))).isOk &&
+        (first.filter (·.name == ":status".toUTF8)).all fun status => (readResponse isStrict [status]).isOk
+    if stack.departs.isTooLong block.promised.isSome trailing isRight fields then own.takeTooLong block else
     match told, block.promised with
     | none, none => own.failed (.stream block.id ErrorCode.PROTOCOL_ERROR)
     -- A promise of nothing, for the machine to refuse.
@@ -160,8 +202,6 @@ def Stack.takeBlock (isAuthoritative : Head → Bool) (stack : Stack) (block : B
           field_block_fragment := .empty }))
     | some told, _ =>
       let method := told.value? ":method"
-      let isTaken (one : Field) : Bool := stack.departs.takesTe && block.promised.isNone && one.name == "te".toUTF8 &&
-        lower one.value == "trailers".toUTF8
       let isAny := stack.departs.takesAnyPromise && block.promised.isSome
       let forMachine := (told.filter fun one => !isTaken one && !(isAny && one.name == "content-length".toUTF8)).map fun one =>
         if isAny && one.name == ":method".toUTF8 && isToken one.value then { one with value := "GET".toUTF8 }
@@ -205,6 +245,8 @@ def Stack.look (isAuthoritative : Head → Bool) (stack : Stack) (frame : Frame)
     else none
   match frame with
   | .priority_update _ => if departs.ignoresPriorities then some (own, [], []) else none
+  | .settings settings => if departs.mostSettings.any (· < settings.setting.length) then
+      some (own.fail ErrorCode.ENHANCE_YOUR_CALM) else none
   | .headers head => isTooLate head.stream_identifier
   | .push_promise promise =>
     let promised := promise.promised_stream_id
@@ -255,7 +297,10 @@ def Stack.lookAtWrong (stack : Stack) (start : FrameStart) : Option Outcome :=
     | 0x04 => start.length % 6 != 0 || start.flags.testBit 0 && start.length != 0
     | 0x06 => start.length != 8
     | _ => start.length < leastLength start.type start.flags
-  if departs.ignoresPriorities && (start.type = 0x10 && start.length ≤ own.ours.maxFrameSize ||
+  -- The settings are counted by the length of their frame, before anybody looks at its stream.
+  if start.type = 0x04 && !isWrongSize && departs.mostSettings.any (· < start.length / 6) then
+    some (own.fail ErrorCode.ENHANCE_YOUR_CALM)
+  else if departs.ignoresPriorities && (start.type = 0x10 && start.length ≤ own.ours.maxFrameSize ||
     start.type = 0x02 && start.id = 0 && start.length = 5) then some (own, [], [])
   else if departs.dropsBehindEnd && start.type = 0x00 && start.id != 0 && (own.stateOf start.id).1 = .closed &&
     start.length ≤ own.ours.maxFrameSize then some (own.countData start.length)
@@ -286,7 +331,18 @@ def Stack.receive (isAuthoritative : Head → Bool) (stack : Stack) (frame : Rec
   let own := stack.own
   let asUsual := own.receive isAuthoritative frame
   let isReady (id : Nat) : Bool := (own.stateOf id).1 matches .open | .halfClosedLocal | .reservedRemote
-  let (own, frames, events) := if own.isClosed || own.theirs.isNone then asUsual else match own.block, frame with
+  let continuations := match own.block, frame with
+    | some block, .ok (.continuation next) => if next.stream_identifier = block.id then stack.continuations + 1 else 0
+    | some block, .error (_, start) => if start.type = 0x09 && start.id = block.id then stack.continuations + 1 else 0
+    | _, _ => 0
+  -- What comes first is settings too, before the machine has any.
+  let isFirst : Bool := own.theirs.isNone && match frame with
+    | .ok (.settings _) => false
+    | .error (_, start) => start.type != 0x04
+    | _ => true
+  let (own, frames, events) := if own.isClosed || isFirst then asUsual
+    else if stack.departs.mostContinuations.any (· < continuations) then own.fail ErrorCode.INTERNAL_ERROR
+    else match own.block, frame with
     | some block, .ok (.continuation next) =>
       if next.stream_identifier = block.id && next.end_headers_flag && !block.isDropped then
         stack.takeBlock isAuthoritative { block with bytes := block.bytes ++ next.field_block_fragment }
@@ -316,7 +372,8 @@ def Stack.receive (isAuthoritative : Head → Bool) (stack : Stack) (frame : Rec
     | .part id (.final _ headers) => if headers.has "content-length" then some id else none
     | _ => none
   let pongs := (events.filter fun | .pong _ => true | _ => false).length
-  ({ stack with own, begun := stack.begun ++ heads, measured := stack.measured ++ measured, pings := stack.pings - pongs },
+  ({ stack with own, begun := stack.begun ++ heads, measured := stack.measured ++ measured, pings := stack.pings - pongs
+                continuations },
     frames, events.map (stack.departs.tell frame))
 
 /-- With more bytes of the peer: as `Connection.received` reads them, or frame by frame with the stack in front of the

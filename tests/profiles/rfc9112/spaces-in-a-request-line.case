@@ -1,0 +1,10 @@
+# White space of any kind can separate the parts of the first line, or one space only (RFC 9112 §3).
+
+requests "GET  / HTTP/1.1\r\nHost: a.test\r\n\r\n" "GET\t/ HTTP/1.1\r\nHost: a.test\r\n\r\n"
+
+standard:
+GET / 1.1 [Host: a.test]; ends
+GET / 1.1 [Host: a.test]; ends
+node:
+GET / 1.1 [Host: a.test]; ends
+refused

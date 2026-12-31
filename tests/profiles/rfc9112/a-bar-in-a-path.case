@@ -1,0 +1,8 @@
+# The grammar has no such character in a path, and browsers do not agree on it (RFC 9112 §3.2).
+
+requests "GET /a|b HTTP/1.1\r\nHost: a.test\r\n\r\n"
+
+standard:
+refused with 400
+node:
+GET /a|b 1.1 [Host: a.test]; ends

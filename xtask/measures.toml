@@ -582,6 +582,7 @@ lean = ["Net.Http", "Net.Profile", "Net.Grammar", "Net.Gen.Grammar"]
 
 [http.comparisons]
 "net/http1" = "connections of HTTP/1.1 that a program makes up, some with bytes changed, with Node's client, which reads with llhttp, and requests for Node's server"
+"net/messages" = "requests and responses of HTTP/1.1 one after the other that a program makes up, some with bytes changed, with Node's own parser, which is llhttp's"
 "net/http2" = "connections of HTTP/2 with frames that a program makes up, right and wrong, with Node's client, which reads with nghttp2, and connections with Node's server"
 
 [tls]

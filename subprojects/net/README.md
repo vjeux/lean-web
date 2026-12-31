@@ -2,7 +2,7 @@
 
 The network below Fetch: the bytes that a browser sends, and how it reads what comes back. HTTP/1.1, 2 and 3, QUIC, TLS, DNS, WebSocket, the transports of WebRTC, and cookies.
 
-**What is here so far:** the messages of TLS and DTLS, 1.2 and 1.3, with those of the RFCs that add to them, Encrypted Client Hello and Certificate Transparency among them; and the packets and frames of QUIC, HTTP/2 and HTTP/3, with the streams and capsules of WebTransport; and the packets of SCTP that carry the data channels of WebRTC. The grammars of what is written as text: the fields of HTTP, addresses, the description of a session for WebRTC. And all of HTTP but version 3, as a client has it: requests and responses, HTTP/1.1, HTTP/2 with HPACK, structured fields, and the cache. And a client of TLS, 1.3 and 1.2, with its records. All of it is made from the RFCs' own definitions when you build. Nothing connects to anything yet.
+**What is here so far:** the messages of TLS and DTLS, 1.2 and 1.3, with those of the RFCs that add to them, Encrypted Client Hello and Certificate Transparency among them; and the packets and frames of QUIC, HTTP/2 and HTTP/3, with the streams and capsules of WebTransport; and the packets of SCTP that carry the data channels of WebRTC. The grammars of what is written as text: the fields of HTTP, addresses, the description of a session for WebRTC. And all of HTTP but version 3, as a client has it: requests and responses, HTTP/1.1, HTTP/2 with HPACK, structured fields, and the cache; and what a server of HTTP/1.1 reads. And a client of TLS, 1.3 and 1.2, with its records. All of it is made from the RFCs' own definitions when you build. Nothing connects to anything yet.
 
 This is a sub-project of lean-web: it uses nothing of JavaScript, and everything of it is in this folder ([spec 060](../../specs/060-sub-projects/spec.md)).
 
@@ -192,6 +192,52 @@ open Net Net.Http
 -- some (57, [":method=GET", ":scheme=http", ":path=/", ":authority=www.example.com"])
 ```
 
+**A server reads messages one after the other,** and so does whoever keeps the books of its own requests. `Net.Http1.Parser` takes bytes and tells what is in them, one thing at a time: that a message begins, its head, pieces of its content, its trailers, its end. Behind each head it waits until you say what follows, for only who has asked knows whether a response has content, and only a server whether it goes on with another protocol. A server that does not read the content of a request says so there, and then nothing behind it is taken for another request, which is proved for all bytes that can come. Everything that it tells has the reader behind it and the bytes that are left, so you can stop anywhere and go on from there:
+
+```lean
+import Net.Http.Http1Messages
+open Net Net.Http Net.Http1
+
+/-- A piece of a message, in short. -/
+def shown : Piece → String
+  | .head { start := .request method target, .. } => s!"{String.fromUTF8! method} {String.fromUTF8! target}"
+  | .content bytes => String.fromUTF8! bytes
+  | .failed why => s!"answered with {why.status}"
+  | other => ((toString (repr other)).splitOn ".").getLast!
+
+/-- A server with the bytes that have come. -/
+def first := ({ isServer := true } : Parser).read
+  "POST /a HTTP/1.1\r\nHost: example.org\r\nContent-Length: 2\r\n\r\nhiFOO".toUTF8.toList
+
+-- it stops behind the head, and has not read the content yet
+#eval (first.2.1.map (shown ·.piece), first.2.2.length)
+-- (["begins", "POST /a"], 5)
+
+-- until somebody says what follows; then it reads on
+#eval ((first.1.answer {}).read first.2.2).2.1.map (shown ·.piece)
+-- ["hi", "ends true", "begins"]
+
+-- a method that this server does not have
+#eval (({ isServer := true, served := { methods := some ["GET".toUTF8] } } : Parser).read "FOO / HTTP/1.1\r\n".toUTF8.toList).2.1.map (shown ·.piece)
+-- ["begins", "answered with 501"]
+```
+
+What can be wrong is an `Error`, and `Error.status` is what a server answers to it. An error has the bytes of the line that is wrong left, as far as they are of the last call, and behind it the reader says the same for ever:
+
+| `Error` | What is wrong | Status |
+|---|---|---|
+| `statusLine` | the first line, or a method that is no token | 400 |
+| `method` | a method that this server does not have (`methods`) | 501 |
+| `target`, `longTarget` | what stands behind the method; or it is too long (`mostTarget`) | 400, 414 |
+| `version`, `major` | what stands there is no version of HTTP; or this server does not speak it (`majors`) | 400, 505 |
+| `host` | no `Host`, several, or one that is no host | 400 |
+| `field`, `space`, `bareCr` | a name, a value or a folded line; white space before the first field; a CR alone | 400 |
+| `tooLong` | a line, a head or trailers that are too long | 400 |
+| `length` | a length that is none, or stands beside a transfer coding | 400 |
+| `coding`, `unknownCoding` | codings that do not say where the content ends; or one that nobody knows | 400, 501 |
+| `chunk`, `extension`, `chunkEnd` | the size of a chunk; what stands behind that, or too much of it in one request (`mostExtensions`); the end of a chunk | 400 |
+| `late`, `cut` | bytes behind the last response of a connection, where a server only passes over those behind the last request; the end of the connection in the middle of a message | 400 |
+
 **A connection of TLS 1.3** is a value too. It gives the bytes to send, and takes those that came, together with what somebody found out about the server's certificates. Every random byte comes from you:
 
 ```lean
@@ -214,7 +260,7 @@ What comes from the server goes into `received`. It gives the client's answers a
 
 `Net.Tls.Connection.start` begins one for TLS 1.3 and 1.2, and goes on with what the server picks.
 
-**The same by a program.** `lean-web-net` offers all of this, asked line by line with JSON; `Net.Run.Main` says where each part tells what there is to ask for. `cargo xtask differential net/openssl` holds its client of TLS to OpenSSL's server, `net/http1` its HTTP/1.1 to Node's client and server, and `net/http2` its HTTP/2 to nghttp2 in Node. Our Node does what the texts say. Where the pinned one does not, [DIFFERENCES.md](../../DIFFERENCES.md#node) has an entry, and where they leave it open, [open-points.md](../../docs/open-points.md#network-protocols) has a row; `cargo xtask conformance net/profiles` runs a case for each, here and in Node. `Net.Node` has all of it as one profile, for the comparison alone.
+**The same by a program.** `lean-web-net` offers all of this, asked line by line with JSON; `Net.Run.Main` says where each part tells what there is to ask for. `cargo xtask differential net/openssl` holds its client of TLS to OpenSSL's server, `net/http1` its HTTP/1.1 to Node's client and server, `net/messages` what it reads of messages to Node's own parser, and `net/http2` its HTTP/2 to nghttp2 in Node. Our Node does what the texts say. Where the pinned one does not, [DIFFERENCES.md](../../DIFFERENCES.md#node) has an entry, and where they leave it open, [open-points.md](../../docs/open-points.md#network-protocols) has a row; `cargo xtask conformance net/profiles` runs a case for each, here and in Node. `Net.Node` has all of it as one profile, for the comparison alone.
 
 **Not there yet:** the rest: DTLS, QUIC's connection, HTTP/3, names, cookies, and the other protocols. The [plan](specs/069-network-protocols/plan.md) says in which order they come.
 

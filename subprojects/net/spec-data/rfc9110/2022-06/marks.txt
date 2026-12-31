@@ -688,7 +688,7 @@
   HTTP does not place a predefined limit on the length of each field line,
 5.4/2 reader
   Various ad hoc limitations on individual lengths are found in practice,
-5.4/3 out what a server does is a choice
+5.4/3 Net.Http1.Lines.add, Net.Http1.Parser.next, Net.Http1.Error.status
   A server that receives a request header field line, field value, or set
 5.4/4 reader
   Ignoring such header fields would increase the server's vulnerability to
@@ -1016,7 +1016,7 @@
   A server SHOULD send a response version equal to the highest version to
 6.2/15 out what a server does is a choice
   A server MUST NOT send a version to which it is not conformant.
-6.2/16 out what a server does is a choice
+6.2/16 Net.Http1.requestLine, Net.Http1.Serving, Net.Http1.Error.status
   A server can send a 505 (HTTP Version Not Supported) response if it
 6.2/17 Net.Http.Version.processed
   A recipient that receives a message with a major version number that it
@@ -1466,7 +1466,7 @@
   The "Upgrade" header field is intended to provide a simple mechanism for
 7.8/2 Net.Http.withConnectionOptions
   A client MAY send a list of protocol names in the Upgrade header field of
-7.8/3 out what a server does is a choice
+7.8/3 Net.Http1.Parser.answer, Net.Http1.Follows
   A server MAY ignore a received Upgrade header field if it wishes to
 7.8/4 reader
   Upgrade cannot be used to insist on a protocol change.
@@ -1508,7 +1508,7 @@
   [... data stream switches to websocket with an appropriate response (as
 7.8/23 Net.Http.withConnectionOptions
   A sender of Upgrade MUST also send an "Upgrade" connection option in the
-7.8/24 out what a server does is a choice
+7.8/24 Net.Http1.Parser.whole
   A server that receives an Upgrade header field in an HTTP/1.0 request
 7.8/25 Net.Http1.Connection.answered
   A client cannot begin using an upgraded protocol on the connection until
@@ -2044,7 +2044,7 @@
   The set of methods allowed by a target resource can be listed in an Allow
 9.1/17 reader
   However, the set of allowed methods can change dynamically.
-9.1/18 out what a server does is a choice
+9.1/18 Net.Http1.requestLine, Net.Http1.Serving, Net.Http1.Error.status
   An origin server that receives a request method that is unrecognized or
 9.1/19 out what a server does is a choice
   An origin server that receives a request method that is recognized and
@@ -2316,7 +2316,7 @@
   For example,
 9.3.6/6 Net.Examples.Shown9110.messages
   CONNECT server.example.com:80 HTTP/1.1 Host: server.example.com
-9.3.6/7 out what a server does is a choice
+9.3.6/7 Net.Http.isTarget, Net.Http1.requestLine, Net.Http1.Error.status
   A server MUST reject a CONNECT request that targets an empty or invalid
 9.3.6/8 reader
   Because CONNECT changes the request/response nature of an HTTP

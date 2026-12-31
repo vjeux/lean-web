@@ -1,0 +1,8 @@
+# A key of Diffie-Hellman has 2,048 bits at least (RFC 9325 §4.1).
+
+1.2 009e DHE-RSA-AES128-GCM-SHA256 1024
+
+standard:
+the client says that this is not safe enough
+node:
+both ends speak TLS 1.2 with DHE-RSA-AES128-GCM-SHA256

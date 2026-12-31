@@ -4,7 +4,8 @@
 //! `net-tests compare <comparison> …` runs a comparison, as `cargo xtask differential net/<comparison>` calls it:
 //! - `openssl` is that of TLS: its client here against the server that Node has from OpenSSL, and beside Node's own client;
 //! - `http1` is that of HTTP/1.1: its client here beside Node's, and what it sends given to Node's server;
-//! - `http2` is that of HTTP/2, in the same way.
+//! - `messages` is that of its messages alone, requests and responses, which a reader here and Node's own parser take apart;
+//! - `http2` is that of HTTP/2, as the second one.
 //!
 //! `net-tests <suite> …` runs a suite, as `cargo xtask conformance net/<suite>` calls it: `profiles` has the cases of `tests/profiles/` about HTTP. `net-tests given --input
 //! node=<directory> <text> <line>` says what Node gives for such a line.
@@ -12,6 +13,7 @@
 mod compare;
 mod http1;
 mod http2;
+mod messages;
 mod openssl;
 mod profiles;
 mod random;
@@ -27,8 +29,9 @@ fn compared(mut arguments: impl Iterator<Item = String>) -> Result<bool> {
     match name.as_str() {
         "openssl" => compare::run::<openssl::OpenSsl>(&options),
         "http1" => compare::run::<http1::Http1>(&options),
+        "messages" => compare::run::<messages::Messages>(&options),
         "http2" => compare::run::<http2::Http2>(&options),
-        _ => bail!("no comparison `{name}`: there are `openssl`, `http1` and `http2`"),
+        _ => bail!("no comparison `{name}`: there are `openssl`, `http1`, `messages` and `http2`"),
     }
 }
 

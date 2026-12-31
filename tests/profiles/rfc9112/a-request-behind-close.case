@@ -1,0 +1,8 @@
+# Behind a request with `close` a server takes no other one (RFC 9112 §9.6).
+
+requests "GET /a HTTP/1.1\r\nHost: a.test\r\nConnection: close\r\n\r\nGET /b HTTP/1.1\r\nHost: a.test\r\n\r\n"
+
+standard:
+GET /a 1.1 [Host: a.test; Connection: close] last; ends
+node:
+GET /a 1.1 [Host: a.test; Connection: close] last; ends; refused

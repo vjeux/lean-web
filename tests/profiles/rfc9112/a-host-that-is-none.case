@@ -1,0 +1,8 @@
+# And it is a host with its port, or empty (RFC 9112 §3.2).
+
+requests "GET / HTTP/1.1\r\nHost: a.test/b\r\n\r\n"
+
+standard:
+refused with 400
+node:
+GET / 1.1 [Host: a.test/b]; ends

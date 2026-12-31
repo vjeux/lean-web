@@ -1384,6 +1384,15 @@ The references are the RFCs and drafts of spec 069. Each difference with a page 
 - **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md". Coordinator's decision that it covers this case, Dec 30 2026.
 - **Tests**: `Net.Test.messages_of_dtls_are_those_of_tls`, `Net.Test.OpenSsl.messages_of_openssl`, `Net.Test.Browsers.hellos_have_extensions`, `Net.Test.Browsers.handshakes_of_dtls12`; `corrections_of_network_protocols_have_a_page_and_an_entry`.
 
+### A target has a few characters of the URL Standard that the grammar of an address does not have (RFC 9110 §2.2, RFC 9112 §3.2)
+
+- **The reference**: what stands behind the method of a request has the grammar of RFC 3986, and “A sender MUST NOT generate protocol elements that do not match the grammar defined by the corresponding ABNF rules.” (RFC 9110 §2.2) A server should answer 400 to a first line that does not match it (RFC 9112 §3.2).
+- **Here**: `[` and `]` in a path, `[`, `]`, `|`, `\`, `^`, `` ` ``, `{` and `}` in a query, and in both a `%` that begins no escape are sent as they are, and a server takes them, in HTTP/1.1 and in HTTP/2. Others are refused, `|` in a path and `"`, `` ` ``, `{` and `}` in a host among them.
+- **Why**: two standards contradict each other. The URL Standard keeps these characters in an address (URL §1.3), and its addresses are those that a page loads and that `URL` in Node gives. By the RFCs alone no request for `http://a.test/?b[]=c` could go out.
+- **Who does so**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, asked for each of them by itself with `fetch` over HTTP/1.1, and the client of Node 26.15.1, whose server takes them too. They were run on Dec 31 2026. Nobody was asked over HTTP/2. About those that are refused here the browsers do not agree: Chromium writes `%7C` for `|` in a path, and Chromium and Firefox send no request to such a host, where WebKit does.
+- **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md". Coordinator's decision that it covers two standards that contradict each other, Dec 31 2026.
+- **Tests**: `Net.Test.Http1.addresses_of_the_url_standard`, `tests/profiles/rfc9112/a-target-of-the-url-standard.case`.
+
 ## WebAssembly
 
 The reference is the source of the core specification in SpecTec, at the commit of the W3C draft of Dec 11 2026. Where it leaves a function to the document, the reference is the document's chapter on numerics at the same commit, `document/core/exec/numerics.rst`. Each difference here is a correction in `subprojects/wasm/spec-data/wasm/20261211/corrections.txt`, with the name in brackets: the reader reads the source as it is, byte for byte what the official tool reads, and the generated Lean is from the source and the document with these changes. The first one is in the binary format. The next sixteen are in the text format, and none of them changes what a module in the binary format means; the ten after them are in the chapter on numerics, and the last one is about the form that the official tool prints. V8 and JavaScriptCore have no parser of the text format. The two that there are, the reference interpreter of the same commit and SpiderMonkey's shell of 162.0.2, read the modules of each page on Dec 29 2026 and agree with what is here; where we found that they differ from each other, the page says so. The interpreter passes all 260 files of the core suite.
@@ -2278,13 +2287,13 @@ The reference is the W3C Candidate Recommendation Draft of Nov 28 2026. A correc
 
 Where the pinned Node does something else than a standard that the semantics goes by (spec 021 DEC-12): the semantics does what the standard says, in Node too, and each entry here says what Node does instead. **Approval** for all of them: vjeux, Dec 31 2026, 10:02 Paris: "I specifically asked you to implement things by the spec. We should be using the spec and write down the differences with node's implementation". What a standard leaves open, and what Node does there, is in [open-points.md](docs/open-points.md).
 
-Those about the network were seen with Node 26.15.1 (llhttp 9.5.0, nghttp2 1.71.0, OpenSSL 3.5.10) on Dec 31 2026, by running it beside `Net` on connections that a search makes (`cargo xtask differential net/http1`, `net/http2`, `net/openssl`). Each has a case with what both give, and `cargo xtask conformance net/profiles` asks Node itself each time. Where an entry says that Node's own client does it, that is Node's JavaScript, which runs here as it is (spec 021 DEC-6): a program in Node sees it here too, and only the client of `Net` does not do it.
+Those about the network were seen with Node 26.15.1 (llhttp 9.5.0, nghttp2 1.71.0, OpenSSL 3.5.10) on Dec 31 2026, by running it beside `Net` on connections that a search makes (`cargo xtask differential net/http1`, `net/messages`, `net/http2`, `net/openssl`). Each has a case with what both give, and `cargo xtask conformance net/profiles` asks Node itself each time. Where an entry says that Node's own client or its own server does it, that is Node's JavaScript, which runs here as it is (spec 021 DEC-6): a program in Node sees it here too, and only `Net` does not do it.
 
 ### A later minor version of HTTP/1 is read like the last one that one knows (RFC 9110 §6.2)
 
 - **The standard**: “A recipient that receives a message with a major version number that it implements and a minor version number higher than what it implements SHOULD process the message as if it were in the highest minor version within that major version to which the recipient is conformant.”
-- **Node** refuses `HTTP/1.2` with the error `HPE_INVALID_VERSION`. It takes 0.9, 1.0, 1.1 and 2.0.
-- **Tests**: `tests/profiles/rfc9112/a-later-minor-version.case`.
+- **Node** refuses `HTTP/1.2` with the error `HPE_INVALID_VERSION`, in a response and in a request. It takes 0.9, 1.0, 1.1 and 2.0.
+- **Tests**: `tests/profiles/rfc9112/a-later-minor-version.case`, `tests/profiles/rfc9112/a-later-minor-version-of-a-request.case`.
 
 ### A folded line is one line (RFC 9112 §5.2)
 
@@ -2300,9 +2309,9 @@ Those about the network were seen with Node 26.15.1 (llhttp 9.5.0, nghttp2 1.71.
 
 ### Empty items of `Transfer-Encoding` count for nothing (RFC 9110 §5.6.1.2)
 
-- **The standard**: “A recipient MUST parse and ignore a reasonable number of empty list elements”, and a list can have no other ones.
-- **Node** refuses a `Transfer-Encoding` with nothing in it, with the error `HPE_INVALID_TRANSFER_ENCODING`. It takes `chunked,` for a list that ends with another coding than `chunked`, so it reads to the end of the connection and gives the chunks as they came.
-- **Tests**: `tests/profiles/rfc9112/a-coding-of-nothing.case`, `tests/profiles/rfc9112/an-empty-coding-at-the-end.case`.
+- **The standard**: “A recipient MUST parse and ignore a reasonable number of empty list elements”, and a list can have no other ones. The content of a response goes to the end of the connection then, for `chunked` is not its last coding (RFC 9112 §6.3), and a request is refused.
+- **Node** refuses a response, too, with the error `HPE_INVALID_TRANSFER_ENCODING`, when its `Transfer-Encoding` has nothing in it. It takes `chunked,` for a list that ends with another coding than `chunked`, so it reads a response to the end of the connection and gives the chunks as they came, and refuses a request with that error.
+- **Tests**: `tests/profiles/rfc9112/a-coding-of-nothing.case`, `tests/profiles/rfc9112/an-empty-coding-at-the-end.case`, `tests/profiles/rfc9112/an-empty-coding-at-the-end-of-a-request.case`.
 
 ### Parameters of `chunked` are an error (RFC 9112 §7.1)
 
@@ -2312,9 +2321,9 @@ Those about the network were seen with Node 26.15.1 (llhttp 9.5.0, nghttp2 1.71.
 
 ### Chunks in a message of HTTP/1.0 are a faulty framing (RFC 9112 §6.1)
 
-- **The standard**: “A server or client that receives an HTTP/1.0 message containing a Transfer-Encoding header field MUST treat the message as if the framing is faulty, even if a Content-Length is present, and close the connection after processing the message.” So its content goes to the end of the connection.
+- **The standard**: “A server or client that receives an HTTP/1.0 message containing a Transfer-Encoding header field MUST treat the message as if the framing is faulty, even if a Content-Length is present, and close the connection after processing the message.” So the content of a response goes to the end of the connection, and a request is refused.
 - **Node** reads the chunks and gives what is in them.
-- **Tests**: `tests/profiles/rfc9112/chunks-in-http-1-0.case`.
+- **Tests**: `tests/profiles/rfc9112/chunks-in-http-1-0.case`, `tests/profiles/rfc9112/chunks-in-a-request-of-http-1-0.case`.
 
 ### `close` ends a connection of HTTP/1.0 too (RFC 9112 §9.3)
 
@@ -2357,6 +2366,90 @@ Those about the network were seen with Node 26.15.1 (llhttp 9.5.0, nghttp2 1.71.
 - **The standard**: “A client MUST NOT send a request containing Transfer-Encoding unless it knows the server will handle HTTP/1.1 requests (or later minor revisions); such knowledge might be in the form of specific user configuration or by remembering the version of a prior received response.”
 - **Node's own client** does not remember the version, and sends chunks to a server that has answered with HTTP/1.0 on the same connection.
 - **Tests**: `tests/profiles/rfc9112/chunks-for-a-server-of-http-1-0.case`.
+
+### The target of a request has the form of the grammar (RFC 9112 §3.2)
+
+- **The standard**: “Recipients of an invalid request-line SHOULD respond with either a 400 (Bad Request) error or a 301 (Moved Permanently) redirect with the request-target properly encoded.” A few characters more than the grammar has are taken here too, those of the URL Standard that browsers send ([Network protocols](#network-protocols)).
+- **Node** takes any visible character of ASCII behind a `/` or a `*`, and with `CONNECT` also what is no host with a port. Its own client sends `|` in a path as it is, which its server takes and that of `Net` refuses.
+- **Tests**: `tests/profiles/rfc9112/a-wrong-target.case`, `tests/profiles/rfc9112/a-bar-in-a-path.case`.
+
+### Only `OPTIONS` can be for a whole server (RFC 9112 §3.2.4)
+
+- **The standard**: “The "asterisk-form" of request-target is only used for a server-wide OPTIONS request (Section 9.3.7 of [HTTP]).”
+- **Node** takes `*` with every method.
+- **Tests**: `tests/profiles/rfc9112/an-asterisk-of-another-method.case`.
+
+### An address of the web has a host (RFC 9110 §4.2.1)
+
+- **The standard**: “A recipient that processes such a URI reference MUST reject it as invalid”, one with `http` or `https` and an empty host. And what stands behind `CONNECT` is the host and the port that the tunnel leads to (RFC 9112 §3.2.3).
+- **Node** takes `http:///a` and `http://:80/a`, and `CONNECT :80`.
+- **Tests**: `tests/profiles/rfc9112/an-address-without-a-host.case`, `tests/profiles/rfc9112/an-address-with-a-port-alone.case`, `tests/profiles/rfc9112/a-tunnel-without-a-host.case`.
+
+### An address in a request can have any scheme (RFC 9112 §3.2.2)
+
+- **The standard**: “A server MUST accept the absolute-form in requests even though most HTTP/1.1 clients will only send the absolute-form to a proxy.”
+- **Node** takes it when its scheme has letters only and `//` stands behind it, and refuses any other one with the error `HPE_INVALID_URL`.
+- **Tests**: `tests/profiles/rfc9112/an-address-with-a-minus-in-its-scheme.case`.
+
+### A request has a version (RFC 9112 §3)
+
+- **The standard**: “A request-line begins with a method token, followed by a single space (SP), the request-target, and another single space (SP), and ends with the protocol version.”
+- **Node** takes a first line that ends behind the target for one of HTTP/0.9, also with fields behind it.
+- **Tests**: `tests/profiles/rfc9112/a-request-without-a-version.case`.
+
+### `Host` is there once, and is a host (RFC 9112 §3.2)
+
+- **The standard**: “A server MUST respond with a 400 (Bad Request) status code to any HTTP/1.1 request message that lacks a Host header field and to any request message that contains more than one Host header field line or a Host header field with an invalid field value.”
+- **Node** only refuses a request of HTTP/1.1 without one, in its own JavaScript. Of several it gives a program the first one, and it gives any value.
+- **Tests**: `tests/profiles/rfc9112/two-hosts.case`, `tests/profiles/rfc9112/a-host-that-is-none.case`.
+
+### A server refuses a transfer coding that it does not know (RFC 9112 §6.1)
+
+- **The standard**: “A server that receives a request message with a transfer coding it does not understand SHOULD respond with 501 (Not Implemented).”
+- **Node** takes any name before `chunked`, and gives the content as if there were only chunks.
+- **Tests**: `tests/profiles/rfc9112/a-coding-that-nobody-knows.case`.
+
+### Nobody is told of a request whose end is not known (RFC 9112 §6.3)
+
+- **The standard**: “If a Transfer-Encoding header field is present in a request and the chunked transfer coding is not the final encoding, the message body length cannot be determined reliably; the server MUST respond with the 400 (Bad Request) status code and then close the connection.”
+- **Node** gives a request without `chunked` to the program first, and fails behind its fields. A program that answers at once answers with what it likes, and then Node closes the connection.
+- **Tests**: `tests/profiles/rfc9112/a-request-that-does-not-end-in-chunks.case`.
+
+### A server says nothing to what comes behind the last request (RFC 9112 §9.6)
+
+- **The standard**: “The server MUST NOT process any further requests received on that connection.” The last one is that with `Connection: close`.
+- **Node** takes what comes behind it for an error. When the last response has not gone out by then, the client gets a 400 and never the response. When it has, Node closes the connection and says nothing more.
+- **Tests**: `tests/profiles/rfc9112/a-request-behind-close.case`.
+
+### `Connection` in trailers says nothing (RFC 9110 §6.5.1)
+
+- **The standard**: “A recipient MUST NOT merge a trailer field into a header section unless the recipient understands the corresponding header field definition and that definition explicitly permits and defines how trailer field values can be safely merged.” What RFC 9110 §7.6.1 and RFC 9112 §9.6 say of `Connection` does not permit it.
+- **Node** goes by `Connection: close` in the trailers of a request as if it stood in its head: the next request on that connection gets a 400, and the program is not told of it. `Proxy-Connection: close` does the same there.
+- **Tests**: `tests/profiles/rfc9112/close-in-the-trailers.case`.
+
+### `Upgrade` counts for nothing in HTTP/1.0 (RFC 9110 §7.8)
+
+- **The standard**: “A server that receives an Upgrade header field in an HTTP/1.0 request MUST ignore that Upgrade field.”
+- **Node** gives such a request to whoever listens for `upgrade`, as one of HTTP/1.1.
+- **Tests**: `tests/profiles/rfc9112/an-upgrade-of-http-1-0.case`.
+
+### A server that ignores `Upgrade` goes on with the next request (RFC 9110 §7.8)
+
+- **The standard**: “A server MAY ignore a received Upgrade header field if it wishes to continue using the current protocol on that connection.”
+- **Node** goes on, but what came together with such a request is gone: the next request in it gets no response.
+- **Tests**: `tests/profiles/rfc9112/a-request-behind-an-upgrade.case`.
+
+### A method that a server does not have gets a 501 (RFC 9110 §9.1)
+
+- **The standard**: “An origin server that receives a request method that is unrecognized or not implemented SHOULD respond with the 501 (Not Implemented) status code.”
+- **Node's own server** answers 400 to a method that is not in `http.METHODS`.
+- **Tests**: `tests/profiles/rfc9112/a-method-that-nobody-has.case`.
+
+### A target that is too long gets a 414 (RFC 9112 §3)
+
+- **The standard**: “A server that receives a request-target longer than any URI it wishes to parse MUST respond with a 414 (URI Too Long) status code (see Section 15.5.15 of [HTTP]).”
+- **Node's own server** answers 431 to a head of more than 16 KiB, whatever makes it so long.
+- **Tests**: `tests/profiles/rfc9112/a-target-of-70-kib.case`.
 
 ### `PRIORITY` on stream 0 is an error (RFC 9113 §6.3)
 
@@ -2419,6 +2512,13 @@ Those about the network were seen with Node 26.15.1 (llhttp 9.5.0, nghttp2 1.71.
 - **Here** nothing offers or takes them, as above.
 - **Node** does for a program that names one with `@SECLEVEL=0`, as a client and as a server.
 - **Tests**: `tests/profiles/rfc9325/a-suite-that-encrypts-nothing.case`.
+
+### Diffie-Hellman needs 2,048 bits (RFC 9325 §4.1)
+
+- **The standard**: “With a key exchange based on modular exponential (MODP) Diffie-Hellman groups ("DHE" cipher suites), DH key lengths of at least 2048 bits are REQUIRED.”
+- **Here** a client ends such a handshake with the alert `insufficient_security`. A program can ask for more bits (`leastField` of `Net.Tls12.Choices`).
+- **Node** takes a prime of 1,024 bits for a program that names suites with `@SECLEVEL=1`. At its own level, 2, it refuses that too, with the error `ERR_SSL_DH_KEY_TOO_SMALL` and the alert `handshake_failure`.
+- **Tests**: `tests/profiles/rfc9325/a-prime-of-1024-bits.case`.
 
 Those about the compressed formats were seen with Node 26.15.1 (zlib 1.4, Brotli 1.2.1, Zstandard 1.6.0) on Dec 31 2026. The rules `standard` of `Compression` are the RFCs with their corrections ([compression formats](#compression-formats)), and they are what a library in Node goes by. Browsers have the same decoders, so where a browser does as Node, the case has its line in [disagreements.md](docs/disagreements.md#rfc-1951-deflate), and `Compression` has rules for the browsers that do it. By these rules Node's decoders are known as well: `cargo xtask differential compression/node` finds no stream in which they do something else, and `cargo xtask conformance compression/vectors` and `compression/shared` ask Node itself about each case each time.
 

@@ -129,14 +129,21 @@ function follow(socket, events, exported) {
 
 tls.CLIENT_RENEG_LIMIT = 1000;
 
+// The parameters of a group whose prime has 1,024 bits, the second one of RFC 2409, as PEM.
+function smallField() {
+  const group = crypto.getDiffieHellman("modp2");
+  const number = (bytes) => der(2, bytes[0] & 128 ? [0] : [], bytes);
+  return pem(der(0x30, number(group.getPrime()), number(group.getGenerator()))).replaceAll("CERTIFICATE", "DH PARAMETERS");
+}
+
 let server;
-// `certificate` is `none`, `asked` or `needed`: whether it wants one of the client. `dh` has how many bits the prime of Diffie-Hellman has.
+// `certificate` is `none`, `asked` or `needed`: whether it wants one of the client. `hasSmallField` says that its group for Diffie-Hellman is the small one.
 function serve(own) {
   const chosen = own.kinds.map((kind) => key(kind, "server"));
   const wants = own.certificate !== "none";
   const options = {
     key: chosen.map((one) => one.key), cert: chosen.map((one) => one.cert), ...versions(own.versions), ciphers: own.ciphers,
-    ecdhCurve: own.groups, dhparam: "auto", ALPNProtocols: own.protocols.length ? own.protocols : undefined,
+    ecdhCurve: own.groups, dhparam: own.hasSmallField ? smallField() : "auto", ALPNProtocols: own.protocols.length ? own.protocols : undefined,
     honorCipherOrder: own.prefers, sessionIdContext: "one", requestCert: wants, rejectUnauthorized: own.certificate === "needed",
     ca: wants ? [pem(ANCHOR)] : undefined, secureOptions: own.hasTickets ? 0 : OPTIONS.SSL_OP_NO_TICKET,
   };

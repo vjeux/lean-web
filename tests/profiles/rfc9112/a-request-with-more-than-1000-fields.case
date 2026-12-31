@@ -1,0 +1,8 @@
+# How many fields a request may have is the server's choice (RFC 9110 §5.4).
+
+requests "GET / HTTP/1.1\r\nHost: a.test\r\n" "a: b\r\n" *1000 "\r\n"
+
+standard:
+GET / 1.1 [1001 fields]; ends
+node:
+refused

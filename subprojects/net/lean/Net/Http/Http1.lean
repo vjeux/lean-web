@@ -51,9 +51,11 @@ structure Reader where
   fields : Nat := 262144
 deriving DecidableEq, Repr
 
-/-- What can be wrong with a message. -/
+/-- What can be wrong with a message. Of the last ones a client is not told: the parts of a request, what is wrong around a chunk,
+a message behind the last one, and one that is cut off (`Net.Http1.Parser`). -/
 inductive Error where
   | statusLine | version | field | bareCr | space | length | coding | chunk | tooLong
+  | method | target | longTarget | major | host | unknownCoding | extension | chunkEnd | late | cut
 deriving DecidableEq, Repr
 
 /-- A step of reading: something with the bytes behind it, or that more bytes are needed. -/
@@ -65,19 +67,20 @@ deriving Repr
 
 /-! ## Lines -/
 
+/-- The rest of a line that has room for so many bytes more and these before them, the last one first. -/
+def restOfLine (reader : Reader) : (room : Nat) → (now : List UInt8) → List UInt8 → Step (List UInt8)
+  | 0, _, _ => .wrong .tooLong
+  | _ + 1, _, [] => .more
+  | n + 1, now, b :: more =>
+    if b == 0x0a then
+      match now with
+      | 0x0d :: now => .done now.reverse more
+      | _ => if reader.takesLf then .done now.reverse more else restOfLine reader n (b :: now) more
+    else restOfLine reader n (b :: now) more
+
 /-- The first line of some bytes, without its end. A CR that no LF follows stays in it. -/
 def line (reader : Reader) (bytes : List UInt8) : Step (List UInt8) :=
-  go reader.line [] bytes
-where
-  go : Nat → List UInt8 → List UInt8 → Step (List UInt8)
-    | 0, _, _ => .wrong .tooLong
-    | _ + 1, _, [] => .more
-    | n + 1, now, b :: more =>
-      if b == 0x0a then
-        match now with
-        | 0x0d :: now => .done now.reverse more
-        | _ => if reader.takesLf then .done now.reverse more else go n (b :: now) more
-      else go n (b :: now) more
+  restOfLine reader reader.line [] bytes
 
 /-- A line without a CR in it, or an error (RFC 9112, 2.2). An LF that has not ended it is one in any case. -/
 def withoutCr (reader : Reader) (own : List UInt8) : Option (List UInt8) :=
@@ -349,7 +352,7 @@ deriving DecidableEq, Repr
 3. "If a message is received with both a Transfer-Encoding and a Content-Length header field, the Transfer-Encoding overrides
    the Content-Length."
 4. With chunks as the last coding, "the message body length is determined by reading and decoding the chunked data", and with
-   another one "by reading the connection until it is closed by the server".
+   another one, or a field without any, "by reading the connection until it is closed by the server".
 5. "If a message is received without Transfer-Encoding and with an invalid Content-Length header field, then the message framing
    is invalid and the recipient MUST treat it as an unrecoverable error": "the user agent MUST close the connection to the
    server and discard the received response."
@@ -363,7 +366,7 @@ def lengthOf (reader : Reader) (method : Bytes) (own : Head) : Except Error Leng
   if isTunnel method own.status then return .tunnel
   if !hasContent method own.status then return .none
   let codings := codings own.headers
-  if !codings.isEmpty then
+  if own.headers.has "Transfer-Encoding" then
     -- "A server or client that receives an HTTP/1.0 message containing a Transfer-Encoding header field MUST treat the message
     -- as if the framing is faulty" (RFC 9112, 6.1).
     if own.version.major = 1 && own.version.minor = 0 then return .untilClose
@@ -449,7 +452,7 @@ def Departures.seen (departs : Departures) (own : Head) : Head :=
 /-- How long the body of a response is for a stack, or what it does not take in its head; `bytes` are those of the head. -/
 def Departures.length (departs : Departures) (reader : Reader) (method : Bytes) (own : Head) (bytes : List UInt8) :
     Except Error Length := do
-  if !departs.versions.all (·.contains own.version) then throw .version
+  if !departs.onlyVersions.all (·.contains own.version) then throw .version
   if let some why := departs.refusedFields? false own.headers bytes then throw why
   let seen := departs.seen own
   let isCounted : Length → Bool
@@ -630,15 +633,19 @@ def Sending.isValid (known : Knowledge) (server : Server) : Sending → Bool
       trailers.all fun own => isToken own.name && isValue own.value && known.trailers.any (sameName own.name ·.toUTF8)
 
 /-- Whether a request can be sent to this server: its method is a token, its target and its host have the form that the grammar
-asks for, so that there is no white space in them (RFC 9112, 3.2), its fields have the form of fields, so that there is no CR,
-LF or line folding in them (RFC 9112, 2.2 and 5.2) and each stands there once if it is no list, its body is one that the server
-can read, and a request that has no content of its own says so: "A client MUST NOT send content in a TRACE request" (RFC 9110,
+asks for, so that there is no white space in them (RFC 9112, 3.2), and the target is one that the method can have, with a few
+characters of the URL Standard that the grammar does not have (`isTarget`), for only `CONNECT` has a host and a port alone, which could
+be read as an address with a scheme; its fields have the form of fields, so that there is no CR, LF or line folding in them (RFC 9112,
+2.2 and 5.2) and each stands there once if it is no list, its body is one that the server can read, and a request that has no content
+of its own says so: "A client MUST NOT send content in a TRACE request" (RFC 9110,
 9.3.8), and "[a] CONNECT request message does not have content" (RFC 9110, 9.3.6). Codings are part of its body and no field of
 its own. "A client MUST NOT send the chunked transfer coding name in TE" (RFC 9112, 7.4), and `Proxy-Connection` does not go
 out: "clients are encouraged not to send the Proxy-Connection header field in any requests" (RFC 9112, C.2.2). "A sender MUST
-NOT generate protocol elements that do not match the grammar defined by the corresponding ABNF rules" (RFC 9110, 2.2). -/
+NOT generate protocol elements that do not match the grammar defined by the corresponding ABNF rules" (RFC 9110, 2.2), and does so
+here for these characters alone (spec 069 DEC-17). -/
 def Asked.isValid (own : Asked) (server : Server) (known : Knowledge := {}) : Bool :=
-  isToken own.method && (Grammar.Http1.request_target.find own.target.write).isSome &&
+  isToken own.method && isTarget own.method own.target.write &&
+    (own.target matches .authority ..) == (own.method == "CONNECT".toUTF8) &&
     (own.host.size = 0 || (Grammar.Http.Host.find own.host).isSome) &&
   own.headers.all (fun own => isToken own.name && isValue own.value) &&
   isOnceEach known own.headers (match own.body with | some (.parts _ trailers _) => trailers | _ => []) &&

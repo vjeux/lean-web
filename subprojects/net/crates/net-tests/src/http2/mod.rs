@@ -597,7 +597,10 @@ fn seen_there(said: &Value) -> Result<Seen> {
                 // tells the server INTERNAL_ERROR then (`onSessionInternalError`).
                 let codes = match own[2].as_i64() {
                     None => vec![],
-                    Some(-505) => vec![1, 2],
+                    // And with ENHANCE_YOUR_CALM for a frame with too many settings.
+                    Some(-505) => vec![1, 2, 11],
+                    // Too many frames for a head: Node says INTERNAL_ERROR for all of these numbers below -900.
+                    Some(-905) => vec![2],
                     Some(-524) => vec![3],
                     Some(-510) => vec![5],
                     Some(-522) => vec![6],

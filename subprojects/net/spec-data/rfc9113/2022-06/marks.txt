@@ -1874,7 +1874,7 @@
   An HTTP request that omits mandatory pseudo-header fields is malformed
 8.3.1/30 reader
   Individual HTTP/2 requests do not carry an explicit indicator of protocol
-8.3.1/31 Net.Http2.Head.parse
+8.3.1/31 Net.Http2.Head.fields
   All HTTP/2 requests implicitly have a protocol version of "2.0" (see
 8.3.2/1 Net.Http2.readResponse
   For HTTP/2 responses, a single ":status" pseudo-header field is defined

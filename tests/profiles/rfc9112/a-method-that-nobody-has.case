@@ -1,0 +1,8 @@
+# What a server answers to a method that it does not have (RFC 9110 §9.1).
+
+answers "FOO / HTTP/1.1\r\nHost: a.test\r\n\r\n"
+
+standard:
+501
+node:
+400

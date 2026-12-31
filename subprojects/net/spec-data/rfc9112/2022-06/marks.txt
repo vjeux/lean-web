@@ -84,12 +84,16 @@
   An HTTP/1.1 user agent MUST NOT preface or follow a request with an extra
 2.2/11 Net.Http1.Asked.headers
   If terminating the request message body with a line-ending is desired,
+2.2/12 Net.Http1.Parser.next, Net.Http1.withoutEmptyLines
+  In the interest of robustness, a server that is expecting to receive and
 2.2/13 Net.Http1.Asked.write
   A sender MUST NOT send whitespace between the start-line and the first
 2.2/14 Net.Http1.fieldLines, Net.Http1.Reader
   A recipient that receives whitespace between the start-line and the first
 2.2/15 reader
   Rejection or removal of invalid whitespace-preceded lines is necessary to
+2.2/16 Net.Http1.Parser.next, Net.Http1.requestLine, Net.Http1.Error.status
+  When a server listening only for HTTP request messages, or processing
 2.3/1 reader
   HTTP uses a "<major>.<minor>" numbering scheme to indicate versions of
 2.3/2 reader
@@ -126,7 +130,9 @@
   However, lenient parsing can result in request smuggling security
 3/5 reader
   HTTP does not place a predefined limit on the length of a request- line,
-3/7 out what a server does is a choice
+3/6 Net.Http1.requestLine, Net.Http1.Parser.next, Net.Http1.Error.status
+  A server that receives a method longer than any that it implements SHOULD
+3/7 Net.Http1.requestLine, Net.Http1.Serving, Net.Http1.Parser.next, Net.Http1.Error.status
   A server that receives a request- target longer than any URI it wishes to
 3/8 reader
   Various ad hoc limitations on request-line length are found in practice.
@@ -152,13 +158,17 @@
   No whitespace is allowed in the request-target.
 3.2/6 reader
   Unfortunately, some user agents fail to properly encode or exclude
+3.2/7 Net.Http1.requestLine, Net.Http.isTarget, Net.Http1.Error.status
+  Recipients of an invalid request-line SHOULD respond with either a 400
+3.2/8 Net.Http1.requestLine
+  A recipient SHOULD NOT attempt to autocorrect and then process the
 3.2/9 Net.Http1.Asked.headers
   A client MUST send a Host header field (Section 7.2 of [HTTP]) in all
 3.2/10 Net.Http.hostOf
   If the target URI includes an authority component, then a client MUST
 3.2/11 Net.Http.hostOf
   If the authority component is missing or undefined for the target URI,
-3.2/12 out what a server does is a choice
+3.2/12 Net.Http1.isHostRight, Net.Http1.Parser.whole, Net.Http1.Error.status
   A server MUST respond with a 400 (Bad Request) status code to any
 3.2.1/1 reader
   The most common form of request-target is the "origin-form".
@@ -202,7 +212,9 @@
   When an origin server receives a request with an absolute-form of
 3.2.2/11 Net.Http1.Asked.headers
   Note that if the request-target does not have an authority component, an
-3.2.3/1 Net.Http.targetFor
+3.2.2/12 Net.Http.isTarget, Net.Http1.requestLine
+  A server MUST accept the absolute-form in requests even though most
+3.2.3/1 Net.Http.targetFor, Net.Http.isTarget
   The "authority-form" of request-target is only used for CONNECT requests
 3.2.3/2 Net.Http.targetFor
   It consists of only the uri-host and port number of the tunnel
@@ -216,7 +228,7 @@
   For example, a CONNECT request to "http://www.example.com" looks like the
 3.2.3/7 Net.Examples.Rfc9112.requests
   CONNECT www.example.com:80 HTTP/1.1 Host: www.example.com
-3.2.4/1 reader
+3.2.4/1 Net.Http.targetFor, Net.Http.isTarget
   The "asterisk-form" of request-target is only used for a server-wide
 3.2.4/2 Net.Grammar.Http1.asterisk_form
   asterisk-form = "*"
@@ -334,6 +346,8 @@
   No whitespace is allowed between the field name and colon.
 5.1/4 reader
   In the past, differences in the handling of such whitespace have led to
+5.1/5 Net.Http1.Parser.ofFields, Net.Http1.Lines.add, Net.Http1.Error.status
+  A server MUST reject, with a response status code of 400 (Bad Request),
 5.1/6 out what an intermediary does is outside of the browser
   A proxy MUST remove any such whitespace from a response message before
 5.1/7 reader
@@ -348,6 +362,8 @@
   obs-fold = OWS CRLF RWS ; obsolete line folding
 5.2/4 Net.Http1.Asked.isValid
   A sender MUST NOT generate a message that includes line folding (i.e.,
+5.2/5 Net.Http1.Lines.add, Net.Http1.Serving, Net.Http1.Error.status
+  A server that receives an obs-fold in a request message that is not
 5.2/6 out what an intermediary does is outside of the browser
   A proxy or gateway that receives an obs-fold in a response message that
 5.2/7 Net.Http1.fieldLines
@@ -410,6 +426,8 @@
   A server MUST NOT send a Transfer-Encoding header field in any response
 6.1/21 out what a server does is a choice
   A server MUST NOT send a Transfer-Encoding header field in any 2xx
+6.1/22 Net.Http1.requestLength, Net.Http1.Error.status
+  A server that receives a request message with a transfer coding it does
 6.1/23 reader
   Transfer-Encoding was added in HTTP/1.1.
 6.1/24 reader
@@ -424,6 +442,10 @@
   This is why Transfer-Encoding is defined as overriding Content-Length, as
 6.1/29 reader
   Unfortunately, forwarding such a message can lead to vulnerabilities
+6.1/30 Net.Http1.requestLength, Net.Http1.Reader
+  A server MAY reject a request that contains both Content-Length and
+6.1/31 Net.Http1.Parser.whole
+  Regardless, the server MUST close the connection after responding to such
 6.1/32 Net.Http1.lengthOf, Net.Http1.leftCodings, Net.Http1.persists
   A server or client that receives an HTTP/1.0 message containing a
 6.1/33 reader
@@ -464,10 +486,14 @@
   If a Transfer-Encoding header field is present and the chunked transfer
 6.3/13 Net.Http1.lengthOf
   If a Transfer-Encoding header field is present in a response and the
+6.3/14 Net.Http1.requestLength, Net.Http1.Error.status
+  If a Transfer-Encoding header field is present in a request and the
 6.3/15 head
   5.
 6.3/16 Net.Http1.lengthOf
   If a message is received without Transfer-Encoding and with an invalid
+6.3/17 Net.Http1.requestLength, Net.Http1.Error.status
+  If the unrecoverable error is in a request message, the server MUST
 6.3/18 out what an intermediary does is outside of the browser
   If it is in a response message received by a proxy, the proxy MUST close
 6.3/19 Net.Http1.Connection.read
@@ -480,7 +506,7 @@
   If the sender closes the connection or the recipient times out before the
 6.3/23 head
   7.
-6.3/24 Net.Http1.Asked.headers, Net.Http1.Sending
+6.3/24 Net.Http1.requestLength, Net.Http1.Asked.headers, Net.Http1.Sending
   If this is a request message and none of the above are true, then the
 6.3/25 head
   8.
@@ -552,7 +578,7 @@
   Hence, the use of chunk extensions is generally limited to specialized
 7.1.1/6 Net.Http1.chunkSize
   A recipient MUST ignore unrecognized chunk extensions.
-7.1.1/7 out what a server does is a choice
+7.1.1/7 Net.Http1.Parser.next, Net.Http1.Serving, Net.Http1.Error.status
   A server ought to limit the total length of chunk extensions received in
 7.1.2/1 reader
   A trailer section allows the sender to include additional fields at the
@@ -624,7 +650,7 @@
   The keyword "trailers" indicates that the sender will not discard trailer
 7.4/10 Net.Http.transferCodings, Net.Http.withConnectionOptions
   Since the TE header field only applies to the immediate connection, a
-8/1 out what a server does is a choice
+8/1 Net.Http1.Parser.finish, Net.Http1.Error.status
   A server that receives an incomplete request message, usually due to a
 8/2 Net.Http1.Reading.response
   A client that receives an incomplete response message, which can occur
@@ -690,7 +716,7 @@
   A client MAY send additional requests on a persistent connection until it
 9.3/11 Net.Http1.persists
   In order to remain persistent, all messages on a connection need to have
-9.3/12 out what a server does is a choice
+9.3/12 Net.Http1.Parser.next, Net.Http1.Parser.answer
   A server MUST read the entire request message body or close the
 9.3/13 Net.Http1.persists
   Likewise, a client MUST read the entire response message body if it
@@ -778,8 +804,12 @@
   A server that receives a "close" connection option MUST initiate closure
 9.6/9 out what a server does is a choice
   The server SHOULD send a "close" connection option in its final response
+9.6/10 Net.Http1.Parser.whole, Net.Http1.Parser.next
+  The server MUST NOT process any further requests received on that
 9.6/11 out what a server does is a choice
   A server that sends a "close" connection option MUST initiate closure of
+9.6/12 Net.Http1.Parser.closes, Net.Http1.Parser.next
+  The server MUST NOT process any further requests received on that
 9.6/13 Net.Http1.Connection.read, Net.Http1.Connection.canSend
   A client that receives a "close" connection option MUST cease sending
 9.6/14 reader

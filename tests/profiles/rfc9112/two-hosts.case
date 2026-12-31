@@ -1,0 +1,8 @@
+# There is one `Host` in a request (RFC 9112 §3.2).
+
+requests "GET / HTTP/1.1\r\nHost: a.test\r\nHost: b.test\r\n\r\n"
+
+standard:
+refused with 400
+node:
+GET / 1.1 [Host: a.test; Host: b.test]; ends

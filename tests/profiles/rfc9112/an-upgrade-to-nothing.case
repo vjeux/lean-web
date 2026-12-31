@@ -1,0 +1,8 @@
+# An `Upgrade` with nothing but commas names no protocol (RFC 9110 §7.8).
+
+requests "GET / HTTP/1.1\r\nHost: a.test\r\nConnection: upgrade\r\nUpgrade: ,\r\n\r\n"
+
+standard:
+GET / 1.1 [Host: a.test; Connection: upgrade; Upgrade: ,]; ends
+node:
+GET / 1.1 [Host: a.test; Connection: upgrade; Upgrade: ,] switches; ends; stops with 0 left

@@ -1,0 +1,8 @@
+# What a server answers to a target that is too long for it (RFC 9112 §3).
+
+answers "GET /" "a" *70000 " HTTP/1.1\r\nHost: a.test\r\n\r\n"
+
+standard:
+414
+node:
+431

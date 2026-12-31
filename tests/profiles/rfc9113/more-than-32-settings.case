@@ -1,0 +1,9 @@
+# And so is how many settings one frame may have (RFC 9113 §10.5).
+
+SETTINGS 0 0x00aa00000001 *33; GET /; HEADERS+END_HEADERS+END_STREAM 1 {:status: 200}
+
+standard:
+1: final [:status: 200], done
+the connection goes on
+node:
+the connection fails with ENHANCE_YOUR_CALM

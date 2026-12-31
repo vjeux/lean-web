@@ -1,0 +1,8 @@
+# A minor version that is not known is read like the last one that is (RFC 9110 §6.2), also by a server.
+
+requests "GET / HTTP/1.2\r\nHost: a.test\r\n\r\n"
+
+standard:
+GET / 1.2 [Host: a.test]; ends
+node:
+refused

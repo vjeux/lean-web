@@ -1,0 +1,8 @@
+# A server ought to limit all extensions of a request together (RFC 9112 §7.1.1).
+
+requests "POST / HTTP/1.1\r\nHost: a.test\r\nTransfer-Encoding: chunked\r\n\r\n1;" "a" *16000 "\r\nx\r\n1;" "a" *16000 "\r\nx\r\n1;" "a" *16000 "\r\nx\r\n1;" "a" *16000 "\r\nx\r\n1;" "a" *16000 "\r\nx\r\n0\r\n\r\n"
+
+standard:
+POST / 1.1 [Host: a.test; Transfer-Encoding: chunked]; "xxxx"; refused with 400
+node:
+POST / 1.1 [Host: a.test; Transfer-Encoding: chunked]; "xxxxx"; ends

@@ -1,0 +1,8 @@
+# Nothing is said of an answer to settings that nobody has sent (RFC 9113 §6.5.3).
+
+SETTINGS; SETTINGS+ACK; SETTINGS+ACK; SETTINGS+ACK; GET /; HEADERS+END_HEADERS+END_STREAM 1 {:status: 200}
+
+standard:
+the connection fails with PROTOCOL_ERROR
+node:
+the connection fails with PROTOCOL_ERROR

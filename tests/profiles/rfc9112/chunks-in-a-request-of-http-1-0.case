@@ -1,0 +1,8 @@
+# HTTP/1.0 has no transfer codings, so a request that has one has a faulty framing (RFC 9112 §6.1).
+
+requests "PUT / HTTP/1.0\r\nHost: a.test\r\nTransfer-Encoding: chunked\r\n\r\n1\r\na\r\n0\r\n\r\n"
+
+standard:
+refused with 400
+node:
+PUT / 1.0 [Host: a.test; Transfer-Encoding: chunked] last; "a"; ends
