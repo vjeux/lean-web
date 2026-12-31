@@ -33,6 +33,7 @@ named: passes with its limit in tests/long-runs.toml, and not with the release's
   intl402/Temporal/PlainDate/prototype/until/era-boundary-japanese.js [non-strict, strict]
   intl402/Temporal/PlainDateTime/prototype/since/era-boundary-japanese.js [non-strict, strict]
   intl402/Temporal/PlainDateTime/prototype/until/era-boundary-japanese.js [non-strict, strict]
+  intl402/Temporal/ZonedDateTime/prototype/equals/canonical-not-equal.js [non-strict, strict]
   language/literals/regexp/S7.8.5_A2.1_T2.js [non-strict, strict]
   staging/sm/Array/toSpliced-dense.js [non-strict, strict]
   staging/sm/Date/dst-offset-caching-1-of-8.js [non-strict, strict]
@@ -811,9 +812,6 @@ fail (after 13): Test262Error: 'ar' has numbering system 'arab' (runtime)
 crash-release: out of memory
   staging/sm/RegExp/unicode-braced.js [non-strict, strict]
   staging/sm/RegExp/unicode-class-braced.js [non-strict, strict]
-
-timeout: out of steps
-  intl402/Temporal/ZonedDateTime/prototype/equals/canonical-not-equal.js [non-strict, strict]
 
 skip (spec 017 FR11): unsupported: %Intl.Collator%.[[SearchLocaleData]]
   intl402/Collator/prototype/compare/non-normative-sensitivity.js [non-strict, strict]
