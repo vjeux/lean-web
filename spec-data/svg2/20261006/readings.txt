@@ -20,8 +20,8 @@ Introduction/requirement-4 eca258fcf3d36b37 machine
 LineElement/prose-25 365b29ceabc39fa7 machine
 LineElement/prose-28 b10d1c756d40438b machine
 PathDataBNF/requirement-1 906b76fa60bea5dd machine
-PathDataClosePathCommand/prose-1 806d03aef997ec4c machine
-PathDataClosePathCommand/requirement-1 ecdad202f273f2a3 machine
+PathDataClosePathCommand/prose-1 a2da231c2fe7ae52 machine
+PathDataClosePathCommand/requirement-1 b65da4e913d21f01 machine
 PathDataClosePathCommand/requirement-2 836525dab16a66f9 machine
 PathDataCubicBezierCommands/prose-2 9a74a3c10bd8bdf4 machine
 PathDataEllipticalArcCommands/prose-10 c267d7dc1827c2e3 machine
@@ -66,7 +66,7 @@ TermEquivalentPath 5e4a800f98654176 machine
 TermInitialPoint 6d7caaab01c6e505 machine
 TermLineJoinShape 2b783fb95413b331 machine
 TermPathDirection cb5f285f06481a2d machine
-TermPathSegment 5aa7316de4747919 machine
+TermPathSegment 96c3a2ab8d79285f machine
 TermPathSegmentEndDirection d2b1fc3dc27f4280 machine
 TermPathSegmentStartDirection e3a1b1cbc3ba06fa machine
 TheDProperty/prose-1 1181558bbe06142a machine
@@ -74,7 +74,7 @@ TheDProperty/requirement-2 e9389d93d14d2e93 machine
 TheDProperty/requirement-3 b774eb03475b1f12 machine
 TheDProperty/requirement-4 78a4377380d1dfb4 machine
 TheDProperty/requirement-5 c37f8882d197a194 machine
-ZeroLengthSegments/prose-2 9bd1b04d086dbf8e machine
+ZeroLengthSegments/prose-2 676a6621d334421f machine
 __svg__SVGGeometryElement__getPointAtLength a0955438909ea7ff machine
 helper:AnEmptyShape 44b812afd4c6bfcf machine
 helper:AreOppositeDirections 056171b3739e56ee machine
@@ -95,6 +95,7 @@ helper:InTheHostCoordinateSpace b1a28f74cca097b5 machine
 helper:InTheSystemBefore b99367117c70b0df machine
 helper:InUnitLength 96e9912a151879c1 machine
 helper:IsALinkWithinATextContentElement 61f7e97a270d054a machine
+helper:IsAVertex a4fa9278b4dc427a machine
 helper:IsAmongTheLines a3d6de11d80a2c1b machine
 helper:IsBesideABox 329c80a7b1b50051 machine
 helper:IsInOrOnTheShape 7d70577928116d29 machine
@@ -176,7 +177,7 @@ helper:TheRectangleBeside cb68713a4c83ad8f machine
 helper:TheSegmentAfter dde38872a2a7af63 machine
 helper:TheSegmentAfterAVertex f41a3c6feb4b6b35 machine
 helper:TheSegmentBefore b6c3b9b5c9175ddc machine
-helper:TheSegmentBeforeAVertex 38fa003a8f72cfae machine
+helper:TheSegmentBeforeAVertex dfec4ac18ca96a66 machine
 helper:TheSegmentNumbered f041dcc11f5ae8a0 machine
 helper:TheSegmentsWithALengthOf c05b501f81de47c4 machine
 helper:TheSemicircleAtTheEndOf 547cdaec93e7e928 machine
