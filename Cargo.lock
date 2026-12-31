@@ -494,7 +494,9 @@ dependencies = [
  "generated",
  "notation",
  "processors",
+ "serde",
  "serde_json",
+ "sha2",
  "units",
  "versions",
 ]

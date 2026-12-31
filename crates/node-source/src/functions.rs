@@ -6,6 +6,7 @@ use std::path::Path;
 
 use anyhow::{Context, Result, bail, ensure};
 use processors::in_parallel;
+use serde::{Deserialize, Serialize};
 
 use crate::clang::Clang;
 use crate::config::{self, LIBRARIES};
@@ -29,7 +30,7 @@ struct Entry {
 }
 
 /// A place at which a function stands, and what is there: one of a template has a name for each thing that it is filled in with.
-#[derive(Default)]
+#[derive(Default, Serialize, Deserialize)]
 pub struct Reached {
     pub names: BTreeSet<String>,
     /// The places of the functions that these need.
@@ -134,7 +135,7 @@ fn read(text: &str) -> BTreeMap<String, Entry> {
 type One<'t> = (usize, &'t str);
 
 /// What a program reaches.
-#[derive(Default)]
+#[derive(Default, Serialize, Deserialize)]
 pub struct Program {
     /// By the place of each function.
     pub functions: BTreeMap<String, Reached>,

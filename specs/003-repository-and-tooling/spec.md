@@ -430,6 +430,7 @@ Git ignores all of them, and all of them can be deleted: the next command makes 
 | Place | What it has | Who writes it | Who reads it |
 |---|---|---|---|
 | `external/<input>/<version>/` | a version of an input; beside it, `<version>.sha256` with the hash that it had when it came | `fetch` | every command that needs the input |
+| `external/node-source/.reached-<number>.json` | which functions of Node's source a program reaches, by a number for the source, the package with clang, what is refused and the modules of `crates/node-source` that find it (spec 021 FR25); the newest twelve | `node-source coverage` | the same |
 | the directories of `Gen/` that `.gitignore` names | generated Lean that is not committed yet (FR8) | `gen` | Lake |
 | `.lake/build/` | built modules and executables: slean's, which run | `build` | `compare-builds`, the suites |
 | `target/stock/build/` | the same modules, built by stock Lean: what the theorems are judged by | `build --stock`, `axioms`, `replay`, `compare-builds` | the last three |

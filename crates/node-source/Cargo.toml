@@ -20,7 +20,9 @@ inputs = ["node-source", "zig"]
 seconds = 60
 
 [dependencies]
+serde.workspace = true
 serde_json.workspace = true
+sha2.workspace = true
 anyhow.workspace = true
 generated.workspace = true
 notation = { path = "../notation" }

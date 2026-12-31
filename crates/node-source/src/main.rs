@@ -32,6 +32,7 @@ mod config;
 mod files;
 mod functions;
 mod js;
+mod kept;
 mod lean;
 mod libraries;
 mod list;
@@ -82,9 +83,11 @@ fn run(args: &[String]) -> Result<bool> {
         // Whoever counts can write nothing in the repository.
         let scratch = std::env::temp_dir().join(format!("node-source-{}", std::process::id()));
         let lines = || -> Result<Vec<String>> {
-            let clang = Clang::new(of(clang::PACKAGE)?, source, &scratch)?;
-            let list = List::read(source)?;
-            let program = functions::reached(&clang, source, &units::refused(&list))?;
+            let (package, list) = (of(clang::PACKAGE)?, List::read(source)?);
+            let refused = units::refused(&list);
+            let program = kept::reached(package, source, &refused, || {
+                functions::reached(&Clang::new(package, source, &scratch)?, source, &refused)
+            })?;
             units::lines(&list, source, &program)
         };
         let lines = lines();
