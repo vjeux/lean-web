@@ -32,6 +32,20 @@ def literals_that_are_left_over : Bool :=
 
 #guard literals_that_are_left_over
 
+/-- spec 062 FR1, FR13: a stream of literals can have fewer bytes than a jump table, and what comes before a skippable frame's end fewer than its head. Nothing is read of what isn't there, by
+the text's rules and by the reference decoder's: `cargo xtask mutate` runs this where a read behind the end stops the program. -/
+def short_inputs_are_not_read_beyond : Bool :=
+  (Huffman.of 11 #[4, 3, 2, 0, 1]).toOption.any (fun tree =>
+    -- The code of the symbol 0 is a bit of 1. With five symbols and a bit that ends them, there's one left over for four.
+    (List.range 6).all fun size =>
+      let own : ByteArray := ⟨Array.replicate size 0xFF⟩
+      (readStreams .standard tree own true (8 * size - 1)).toOption == (if size = 0 then none else some ⟨Array.replicate (8 * size - 1) 0⟩) &&
+      [Rules.standard, .reference].all fun rules => (readStreams rules tree own true (8 * size)).toOption.isNone) &&
+  let frame := hex "502a4d1803000000010203"
+  (List.range 11).all (fun size => (skippableAt? (frame.extract 0 size) 0).isNone) && (skippableAt? frame 0).any (·.2 = 11)
+
+#guard short_inputs_are_not_read_beyond
+
 /-- spec 062 FR13: a tree that is right gives the same with the reference decoder's loops as by the text, in one stream and in four, with one symbol at a time and two. -/
 def loops_give_what_the_text_does : Bool :=
   (Huffman.of 11 #[4, 3, 2, 0, 1]).toOption.any fun tree =>

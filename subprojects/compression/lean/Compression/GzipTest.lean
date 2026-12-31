@@ -48,6 +48,13 @@ theorem headers_that_say_nothing :
     extra [3, 0, 1, 2, 3] = some none ∧ extra [5, 0, 1, 2, 2, 0, 3] = some none ∧ extra [0, 0] = some (some []) := by
   decide +kernel
 
+/-- spec 062 FR1, FR8: an extra field that ends within the head of a subfield, or within its data, has none, however many bytes are there. -/
+theorem cut_subfields_are_none :
+    let whole : ByteArray := ⟨#[0x41, 0x70, 1, 0, 7, 0x78, 0x79, 2, 0, 8, 9]⟩
+    (List.range 12).map (fun size => (subfieldsFrom (whole.extract 0 size) 12 0).map (·.length)) =
+      [some 0, none, none, none, none, some 1, none, none, none, none, none, some 2] := by
+  decide +kernel
+
 /-- spec 062 FR8: decoding depends on none of what the fields say. -/
 theorem fields_do_not_change_the_output :
     let body : ByteArray := ⟨#[0xF3, 0x48, 0xCD, 0xC9, 0xC9, 0x07, 0x00, 0x82, 0x89, 0xD1, 0xF7, 5, 0, 0, 0]⟩

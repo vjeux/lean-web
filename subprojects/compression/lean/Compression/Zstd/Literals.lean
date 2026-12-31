@@ -52,10 +52,11 @@ def readFourStreams (tree : Huffman) (streams : ByteArray) (count : Nat) : Excep
 def readStreams (rules : Rules) (tree : Huffman) (streams : ByteArray) (isOne : Bool) (count : Nat) : Except Error ByteArray :=
   match if isOne then readStream tree streams count (.emptyWithCapacity count) else readFourStreams tree streams count, rules.looseLiterals with
   | .error .literalsStream, some isFast =>
-    let table := Gen.Zstd.jumpTableBytes
-    let sizes := [little streams 0 2, little streams 2 2, little streams 4 2]
     match if isOne then looseStream tree streams 0 streams.size count .empty
-      else looseStreams isFast tree streams table (sizes ++ [streams.size - table - sizes.sum]) count with
+      else
+        let table := Gen.Zstd.jumpTableBytes
+        let sizes := [little streams 0 2, little streams 2 2, little streams 4 2]
+        looseStreams isFast tree streams table (sizes ++ [streams.size - table - sizes.sum]) count with
     | some bytes => .ok bytes
     | none => .error .literalsStream
   | read, _ => read

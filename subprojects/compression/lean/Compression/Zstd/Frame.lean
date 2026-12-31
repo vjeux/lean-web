@@ -345,11 +345,13 @@ deriving DecidableEq
 following User_Data (without including the magic number nor the size field itself). This field is represented using 4 bytes,
 little-endian format, unsigned 32 bits. This means User_Data can't be bigger than (2^(32) -1) bytes" (§3.1.2) -/
 def skippableAt? (data : ByteArray) (start : Nat) : Option (Skippable × Nat) :=
-  let magic := little data start Gen.Zstd.magicBytes
   let content := start + Gen.Zstd.magicBytes + Gen.Zstd.frameSizeBytes
-  let stop := content + little data (start + Gen.Zstd.magicBytes) Gen.Zstd.frameSizeBytes
-  if data.size < content || magic / 16 ≠ Gen.Zstd.skippableMagic / 16 || data.size < stop then none
-  else some (⟨magic % 16, data.extract content stop⟩, stop - start)
+  if data.size < content then none
+  else
+    let magic := little data start Gen.Zstd.magicBytes
+    let stop := content + little data (start + Gen.Zstd.magicBytes) Gen.Zstd.frameSizeBytes
+    if magic / 16 ≠ Gen.Zstd.skippableMagic / 16 || data.size < stop then none
+    else some (⟨magic % 16, data.extract content stop⟩, stop - start)
 
 /-- The skippable frames of a file from `start` on, as far as its frames are whole: `fuel` of them at most. -/
 def skippablesFrom (rules : Rules) (dictionary : Dictionary) (data : ByteArray) : (fuel start : Nat) → List Skippable

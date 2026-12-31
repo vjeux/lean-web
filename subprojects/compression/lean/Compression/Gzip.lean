@@ -256,14 +256,16 @@ series. -/
 def subfieldsFrom (extra : ByteArray) : (fuel i : Nat) → Option (List Subfield)
   | 0, _ => none
   | fuel + 1, i =>
-    let head := bytesFrom extra i Gen.Gzip.subfieldBytes
     let start := i + Gen.Gzip.subfieldBytes
-    let stop := start + Gen.Gzip.LEN.of head
     if i = extra.size then some []
-    else if extra.size < stop then none
-    else do
-      let rest ← subfieldsFrom extra fuel stop
-      return ⟨(Gen.Gzip.SI1.of head, Gen.Gzip.SI2.of head), extra.extract start stop⟩ :: rest
+    else if extra.size < start then none
+    else
+      let head := bytesFrom extra i Gen.Gzip.subfieldBytes
+      let stop := start + Gen.Gzip.LEN.of head
+      if extra.size < stop then none
+      else do
+        let rest ← subfieldsFrom extra fuel stop
+        return ⟨(Gen.Gzip.SI1.of head, Gen.Gzip.SI2.of head), extra.extract start stop⟩ :: rest
 
 /-- What a subfield is, when its ID is one of those that "are currently defined". "Subfield IDs with SI2 = 0 are reserved for
 future use" (§2.3.1.1). The second letter of Apollo's is a small one: 0x70, by its code and by erratum 7517. -/
