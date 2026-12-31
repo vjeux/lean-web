@@ -93,7 +93,7 @@ fn algorithm(entry: &Entry) -> Option<(&Header, &[Line])> {
 }
 
 /// What the modules of the host have, all in one: the operations stand in lists there, `(n%"NextWork", nextWork)`. A test has none.
-fn of_the_host(root: &Path) -> Result<String> {
+pub fn of_the_host(root: &Path) -> Result<String> {
     let mut out = String::new();
     for directory in
         ["lean/Web", "lean/Web/Assembly", "lean/Web/Gpu", "lean/Web/Idl"].map(|name| root.join(name))

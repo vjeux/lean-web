@@ -249,7 +249,7 @@ fn idl_in(blocks: &[String]) -> (String, Vec<String>) {
 
 /// The names that the steps of a member have when nothing else is said (`lean/Web/Idl/Records.lean`, `memberRecord`), where another algorithm can have them. `n` is the number of
 /// declarations with the same name in front of it, in the same definition.
-fn own_names(member: &idl::Member, n: usize) -> Vec<String> {
+pub fn own_names(member: &idl::Member, n: usize) -> Vec<String> {
     let of = &member.of;
     let numbered = |name: String| if n == 0 { name } else { format!("{name}#{}", n + 1) };
     match &member.kind {

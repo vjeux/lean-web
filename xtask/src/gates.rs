@@ -21,7 +21,7 @@ use crate::suites::{self, Settings};
 use crate::tree::{self, Tree};
 use crate::{
     commits, counts, coverage, cycle, deps, fetch, files, generate, going, lake, large, layout, processes,
-    public_check, readmes, spec_check, specs, units_first, words,
+    public_check, readmes, spec_check, specs, stops, units_first, words,
 };
 
 /// `cargo xtask pre-push`: everything fast, and a type check of every target. What a landing refuses in the words of a commit and in what was written for it is refused here: a landing has the commits of
@@ -75,6 +75,7 @@ fn files_and_specs(repo: &Repo, base: &str, steps: &mut Steps) {
         findings.extend(spec_check::check_renamed(repo, base, &tree, &messages.join("\n"))?);
         findings.extend(large::check(repo, base, &tree)?);
         findings.extend(going::check(repo, base, &tree, &commits)?);
+        findings.extend(stops::check(repo, base, &tree, &commits)?);
         findings.extend(commits::check_read(&commits, &Lanes::of(repo)?.names()));
         findings.extend(commits::check_requirements(&commits, &specs));
         let verdict = tree::report("files and commits", &mut findings);

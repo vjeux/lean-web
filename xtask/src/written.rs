@@ -11,7 +11,7 @@ use crate::measures::Measures;
 use crate::modules::Module;
 use crate::repo::Repo;
 use crate::tree::Tree;
-use crate::{deps, generate, layout};
+use crate::{deps, generate, layout, stops};
 
 /// What a unit of a text waits for that no crate reads begins with this.
 const READER: &str = "a reader of ";
@@ -28,7 +28,7 @@ pub fn by_name<'a>(units: impl IntoIterator<Item = &'a Listed>) -> Units<'a> {
 }
 
 /// The text that a file is work on: `css-values-4` for `spec-data/css-values-4/20240312/marks.txt`, in any part of the project. Who has read a text, what it is and its
-/// license are no work on it, and neither is what a program writes about every text at once (`notation web lists`, `coverage --rules`).
+/// license are no work on it, and neither is what a program writes about every text at once (`notation web lists`, `coverage --rules`), nor that a step that stopped does so no more.
 pub fn text_of(path: &str) -> Option<&str> {
     let (text, rest) = layout::inside(path, "spec-data/")?.split_once('/')?;
     let file = rest.rsplit('/').next()?;
@@ -36,7 +36,8 @@ pub fn text_of(path: &str) -> Option<&str> {
     (!is_about).then_some(text)
 }
 
-const ABOUT: [&str; 5] = ["readings.txt", "about.txt", "missing.txt", "dictionary.txt", "rules.txt"];
+const ABOUT: [&str; 6] =
+    ["readings.txt", "about.txt", "missing.txt", stops::LIST, "dictionary.txt", "rules.txt"];
 
 /// Where the Lean of each text is: below the modules that its entry in `xtask/measures.toml` names, or without one anywhere in the part of the project that the text is in.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]

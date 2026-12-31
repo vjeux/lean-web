@@ -52,12 +52,21 @@ pub fn member_of(entry: &Entry) -> Option<(&str, &str, &Term)> {
 
 /// Everything that an entry says that something has, each with whose it is. One of our own can have several, where a text lists them: “Each `Module` object has the following internal slots:”.
 pub fn members_of(entry: &Entry) -> Vec<(&str, &str)> {
+    all_members_of(entry).into_iter().map(|(of, name, _)| (of, name)).collect()
+}
+
+/// The same, with what each holds.
+pub fn all_members_of(entry: &Entry) -> Vec<(&str, &str, &Term)> {
     let mut out = Vec::new();
     for item in &entry.clause.items {
         let Item::Members(members) = item else { continue };
-        let names =
-            members.all.iter().filter_map(|member| Some(member.parts().first()?.parts().first()?.text()));
-        out.extend(names.map(|name| (members.of.as_str(), name)));
+        for member in &members.all {
+            if let [name, kind, ..] = member.parts()
+                && let Some(name) = name.parts().first()
+            {
+                out.push((members.of.as_str(), name.text(), kind));
+            }
+        }
     }
     out
 }

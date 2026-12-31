@@ -12,6 +12,8 @@
 //! notation web check                      every committed file against its standard
 //! notation web left                       the same, with the steps that are left out
 //! notation web lists                      the same, and write `missing.txt`
+//! notation web stops [<standard> …]       which steps no run gets past, as far as they show it, and what comes there;
+//!                                         `web stops values <operation> …`: what an operation gets and gives
 //! notation web passed <standard> …       the wordings with a link that nothing in their meaning calls, for
 //!                                         `passed-over.txt`
 //! notation web beside <standard> <file> …  committed files with the standard's words beside every step, for
@@ -70,6 +72,7 @@ mod back;
 mod declared;
 mod ends;
 mod fields;
+mod kinds;
 mod names;
 mod outside;
 mod passed;
@@ -659,6 +662,9 @@ fn execute(library: &Library, command: &str, names: &[&str]) -> Result<bool> {
         [("check", Show::Wrong), ("left", Show::LeftOut), ("lists", Show::Lists), ("passed", Show::Passed)];
     if let Some((_, show)) = shows.iter().find(|(name, _)| name == command) {
         return check(library, names, *show);
+    }
+    if *command == "stops" {
+        return kinds::stops(library, names);
     }
     if *command == "loose" {
         return loose(library, names).map(|()| true);
@@ -3517,8 +3523,18 @@ fn check(library: &Library, names: &[&str], what: Show) -> Result<bool> {
     let texts: Vec<&Web> = texts.into_iter().filter(|web| library::is_transcribed(&web.data)).collect();
     // Beside each other: whoever asks for one text waits for the reading of all, and with this for no more when they ask for all.
     let read = Compared { library, words, defined, uncalled, calls, slots, idl };
-    for said in library::few_at_once(&texts, |web| read.check(web, what)) {
-        let (said, own) = said?;
+    // Which steps no run gets past is one question about all texts together, and goes beside those about each.
+    let held = std::thread::scope(|scope| -> Result<_> {
+        let is_asked = matches!(what, Show::Wrong | Show::Lists);
+        let held = is_asked.then(|| scope.spawn(|| kinds::hold(library, &texts, what == Show::Lists)));
+        for said in library::few_at_once(&texts, |web| read.check(web, what)) {
+            let (said, own) = said?;
+            print!("{said}");
+            wrong += own;
+        }
+        held.map(|held| held.join().expect("no thread ends early")).transpose()
+    })?;
+    if let Some((said, own)) = held {
         print!("{said}");
         wrong += own;
     }

@@ -1,0 +1,25 @@
+# At 622c192b8, where this list began: 13 of 1311 algorithms have a step that stops every run that comes to it, 6 others have one that stops some, and 15 let no run through (by a step of their own or of what they call). The list had 15 lines `stops` and 6 `may stop`.
+# `stops`: every run that comes to this step stops there, but one can go another way in the same algorithm. `may stop`: it stops only what those behind `from` give. What hangs on a condition in front of a step isn't here,
+# and much the rules can't see (docs/notation.md): a text without a list can stop too. `gen --check` refuses what isn't here (spec 020 FR1), and nobody writes a line in (`xtask/src/stops.rs`): `notation web lists` takes one
+# out when its step is repaired. `notation web stops <text>` says at which step each is, and what comes there.
+CorrespondsToATypographicCharacter: stops: nothing gives: [[global index]]
+DoesAStyleRuleApplyTo: stops: nothing gives: [[selectors]]
+DoesAStyleRuleApplyTo: stops: nothing gives: [[style sheet]]
+EvokesSpecialControls: stops: nothing gives: [[ctrlKey]]
+IsALaterCharacterOfATypographicCharacter: stops: nothing gives: [[global index]]
+IsAtTheBeginningOfALine: stops: nothing gives: [[starts a line]]
+IsParsed: may stop: nothing gives: [[current document readiness]], from ProcessAURLReference, TheReferencedElementOf
+ReachesTheHostOfAShadowTree: stops: nothing gives: [[style sheet]]
+SelectText: stops: nothing gives: [[clientX]]
+SelectText: stops: nothing gives: [[clientY]]
+TheAngleInDegreesOfTheAdvanceOf: stops: nothing gives: [[global index]]
+TheDecodedImageOf: may stop: nothing gives: [[response URL]], from IsInTheMaskPaintingArea, TheBackgroundOf, TheClipOfAPartOfAClipPath, TheColorOfTheTileAt, TheContainingBlockOfAForeignObject, TheEffectOfAPrimitive, TheExtentsOfTheObjectBoundingBox, TheImageOfAFilterFunction, TheLayersBefore, TheLayersOfAMarker, TheMaskPositioningAreaOf, TheMaskValueAt, TheMotionPathOf, TheReferenceRectangleOf, TheRegionOfAMask, TheRootElementGroup, TheScaleOfThePatternsContent, TheShapeOfAChildOfAClipPath, TheShapeOfAClipPath, TheShapeOfATextInAClipPath, TheSystemInsideAMarker, TheValueOfAMaskElementAt
+TheEmbeddingElementOf: may stop: nothing gives: [[node navigable]], from LinkIntoAView, TheBackdropOfAnSVGDocument, TheBackgroundOf, TheColorOfTheTileAt, ThePictureInARectangle, TheRootElementGroup, TheShapeOfAChildOfAClipPath, TheSystemInsideAMarker, TheValueOfAMaskElementAt
+TheGlyphCellOf: stops: nothing gives: [[global index]]
+TheGlyphsOfAChunk: stops: nothing gives: [[global index]]
+TheLanguagePreferencesOfTheUser: may stop: nothing gives: [[navigator]], from BeginTheAnimationsOf, CanAnAnimationElementPlay, ContributesToAClippingPathOrMask, HasAnAncestorWithinTheMarkerThatHidesIt, IsANonRenderedElement, IsAddressable, IsDrawn, IsLeftOutOfTheBoxOf, IsOfSemanticImportance, TheChildThatASwitchRenders, TheShapeOfAChildOfAClipPath, TheShapeOfAClipPath, TheTextsForTheNameAndTheDescriptionOf, TheUsedDisplayOfText
+TheObjectKeptFor: may stop: nothing gives: [[kept objects]], from get SVGFitToViewBox.preserveAspectRatio, get SVGFitToViewBox.viewBox
+TheStyleSheetOfAProcessingInstruction: stops: nothing gives: [[associated CSS style sheet]]
+TheStyleSheetsOfTheDocument: may stop: nothing gives: [[associated CSS style sheet]], from TheStyleSheetsForTheElement, WhenAReferencedDocumentSubtreeChanges, WhenTheReferenceOfAUseElementIsSet
+TheTimelineOfAnimationsIn: stops: nothing gives: [[default document timeline]]
+TheTypographicCharacterAt: stops: nothing gives: [[global index]]

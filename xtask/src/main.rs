@@ -61,6 +61,7 @@ mod spec_check;
 mod specs;
 mod steps;
 mod stock;
+mod stops;
 mod suites;
 mod test_knowledge;
 mod text;

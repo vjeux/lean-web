@@ -609,18 +609,32 @@ pub fn calls(
     book: &Phrasebook,
     parts: &[&Transcribed],
 ) -> Result<BTreeMap<String, BTreeSet<Name>>> {
+    let mut out = BTreeMap::new();
+    for (header, code) in codes(target, book, parts)? {
+        let mut called = BTreeSet::new();
+        calls::of_lean(&code, &mut called);
+        out.insert(alg_id(&header)?, called);
+    }
+    Ok(out)
+}
+
+/// The steps of each algorithm of some parts as they are in the Lean that is generated for it, with its header.
+pub fn codes(target: &Target, book: &Phrasebook, parts: &[&Transcribed]) -> Result<Vec<(Header, Code)>> {
     let parts = readied(target, book, parts)?;
     let parts: Vec<&Transcribed> = parts.iter().collect();
     let writer = writer(target, book, &parts)?;
-    let mut out = BTreeMap::new();
+    let mut out = Vec::new();
     for item in parts.iter().flat_map(|part| &part.clauses).flat_map(|clause| &clause.items) {
         let Item::Algorithm(header, lines) = item else { continue };
         let code = writer.body_of(&header.name, lines).with_context(|| format!("in {}", header.name))?;
-        let mut called = BTreeSet::new();
-        calls::of_lean(&code, &mut called);
-        out.insert(alg_id(header)?, called);
+        out.push((header.clone(), code));
     }
     Ok(out)
+}
+
+/// A type that a text of the web says, as it is in generated Lean.
+pub fn type_of(book: &Phrasebook, ty: &Term) -> Result<Code> {
+    writer(&Target { namespace: "Web.", title: "" }, book, &[])?.ty(ty)
 }
 
 /// What a program is made of beside its parts.

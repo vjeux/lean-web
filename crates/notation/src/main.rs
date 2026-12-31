@@ -45,6 +45,7 @@ mod dictionary;
 mod draft;
 mod edition;
 mod file;
+mod flow;
 mod given;
 mod idl_grammar;
 mod indexes;

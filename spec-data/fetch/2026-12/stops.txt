@@ -1,0 +1,13 @@
+# At 622c192b8, where this list began: 9 of 348 algorithms have a step that stops every run that comes to it, 0 others have one that stops some, and 6 let no run through (by a step of their own or of what they call). The list had 9 lines `stops` and 0 `may stop`.
+# `stops`: every run that comes to this step stops there, but one can go another way in the same algorithm. `may stop`: it stops only what those behind `from` give. What hangs on a condition in front of a step isn't here,
+# and much the rules can't see (docs/notation.md): a text without a list can stop too. `gen --check` refuses what isn't here (spec 020 FR1), and nobody writes a line in (`xtask/src/stops.rs`): `notation web lists` takes one
+# out when its step is repaired. `notation web stops <text>` says at which step each is, and what comes there.
+CrossOriginEmbedderPolicyAllowsCredentials: stops: nothing gives: [[embedder policy]]
+CrossOriginResourcePolicyCheck: stops: nothing gives: [[embedder policy]]
+DetermineTheNetworkPartitionKey: stops: nothing gives: [[top-level origin]]
+DetermineTheSameSiteMode: stops: nothing gives: [[has cross-site ancestor]]
+QueueACrossOriginEmbedderPolicyCORPViolationReport: stops: nothing gives: [[embedder policy]]
+SchemeFetch: stops: nothing gives: [[creation URL]]
+SupportsUnreliableTransport: stops: nothing gives: [[HTTP version]]
+WithoutTheEscapesOfForms: stops: another kind: #replaceAll
+static Response.redirect: stops: nothing gives: [[API base URL]]

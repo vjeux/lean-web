@@ -84,6 +84,18 @@ const GENERATORS: &[(&str, &[&str], bool, &[&str])] = &[
     ("node-source", &["lean/Node/Gen/"], false, &["node-source", "zig"]),
 ];
 
+/// What the check of one of these reads besides its data and its inputs. The notation's holds the steps of the web's texts to what their host defines, and to what the machine takes (`crates/notation/src/web/{names,kinds}.rs`).
+const CHECKS: &[(&str, &[&str])] = &[(
+    "notation",
+    &[
+        "lean/Web/*.lean",
+        "lean/Web/Assembly/*.lean",
+        "lean/Web/Gpu/*.lean",
+        "lean/Web/Idl/*.lean",
+        "lean/Run/Interfaces.lean",
+    ],
+)];
+
 /// Every generator: those above, and the crates of the main project and of the sub-projects that say so in their `Cargo.toml`.
 fn generators(tree: &Tree) -> Result<Vec<Generator>> {
     let of_main = GENERATORS.iter().map(|&(package, writes, transcribes, reads)| Generator {
@@ -91,7 +103,12 @@ fn generators(tree: &Tree) -> Result<Vec<Generator>> {
         writes: writes.iter().map(|directory| directory.to_string()).collect(),
         transcribes,
         reads: reads.iter().map(|input| input.to_string()).collect(),
-        checks: Vec::new(),
+        checks: CHECKS
+            .iter()
+            .filter(|(of, _)| *of == package)
+            .flat_map(|(_, all)| *all)
+            .map(|one| one.to_string())
+            .collect(),
         // It has all texts of the web at once, and makes everything twice when it checks.
         needs: if package == "notation" { Needs { megabytes: 6_500, of_each: 0 } } else { Needs::default() },
     });
@@ -1542,6 +1559,21 @@ mod tests {
             }
         }
         assert!(count > 3, "{count}");
+    }
+
+    /// spec 020 FR1: what the host of a page defines and gives, and what the machine takes, decides whether a run gets past a step of a text. So another one of these modules has the notation's check run.
+    #[test]
+    fn the_notation_is_held_to_the_host() {
+        let tree = Tree::load(&Repo::find().unwrap()).unwrap();
+        for path in ["lean/Web/Takes.lean", "lean/Web/Idl/Bindings.lean", "lean/Run/Interfaces.lean"] {
+            assert!(tree.files.contains_key(path), "{path}");
+            assert_eq!(
+                holding(&tree, &[path.to_string()]).unwrap(),
+                ["notation".to_string()].into(),
+                "{path}"
+            );
+        }
+        assert!(holding(&tree, &["lean/Run/Input.lean".to_string()]).unwrap().is_empty());
     }
 
     /// spec 010 FR10, spec 003 FR8: the programs with later texts go where the notation's generator says that it writes, and it says which texts it

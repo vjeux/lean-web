@@ -90,9 +90,14 @@ fn table_of(parts: &[Code]) -> Option<String> {
 }
 
 /// `n%"X"`, as `code::name` writes it.
-fn name_of(code: &Code) -> Option<String> {
+pub fn name_of(code: &Code) -> Option<String> {
     let Code::Atom(text) = code else { return None };
-    let text = text.strip_prefix("n%\"")?.strip_suffix('"')?;
+    unquoted(text, "n%")
+}
+
+/// The text of a string of Lean with a mark in front, as `code::quoted` writes it.
+pub fn unquoted(text: &str, mark: &str) -> Option<String> {
+    let text = text.strip_prefix(mark)?.strip_prefix('"')?.strip_suffix('"')?;
     let mut out = String::new();
     let mut chars = text.chars();
     while let Some(c) = chars.next() {

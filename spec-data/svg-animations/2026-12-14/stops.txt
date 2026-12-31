@@ -1,0 +1,11 @@
+# At 622c192b8, where this list began: 4 of 68 algorithms have a step that stops every run that comes to it, 0 others have one that stops some, and 3 let no run through (by a step of their own or of what they call). The list had 6 lines `stops` and 1 `may stop`.
+# `stops`: every run that comes to this step stops there, but one can go another way in the same algorithm. `may stop`: it stops only what those behind `from` give. What hangs on a condition in front of a step isn't here,
+# and much the rules can't see (docs/notation.md): a text without a list can stop too. `gen --check` refuses what isn't here (spec 020 FR1), and nobody writes a line in (`xtask/src/stops.rs`): `notation web lists` takes one
+# out when its step is repaired. `notation web stops <text>` says at which step each is, and what comes there.
+FireATimeEvent: may stop: nothing gives: [[browsing context]], from FollowALinkToAnAnimation, SVGSVGElement.setCurrentTime, SetTheCurrentTimeOf, WhenTheClockMoves
+FireATimeEvent: stops: nothing gives: [[detail]]
+FireATimeEvent: stops: nothing gives: [[view]]
+TimeEvent.initTimeEvent: stops: nothing gives: [[detail]]
+TimeEvent.initTimeEvent: stops: nothing gives: [[view]]
+get TimeEvent.detail: stops: nothing gives: [[detail]]
+get TimeEvent.view: stops: nothing gives: [[view]]
