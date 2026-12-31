@@ -1,0 +1,15 @@
+# Written by `cargo xtask measure temporal` (spec 006 FR16), and by nobody else.
+lean = "822fc0e4fd851789f48c5b78ccb97318"
+seed = "1798748122204"
+seconds = 600
+cases = 385920
+differ = 0
+known = 5
+kinds = 2
+time = 1798748854
+
+[inputs]
+javascriptcore = "331672 sha256:8255cf8e71f6a095c0565eb9d23c0a037e36764cdcbd3ef3a4e83c6087a23f07"
+node = "26.15.1 sha256:36138a209ce00d206d2b38891781e137638a9fb41fda8fd546fccdd876eaa8f1"
+spidermonkey = "162.0.2 sha256:b90dd00f536d4c830b36121d4d5fb842e1fa07d73a3616b6781b265900a8fb09"
+tzdb = "2025c sha256:57c2a1d55591fdfacd9e4869cb2b60578f0ae99106b0a3b755fcb6158cd64614"
