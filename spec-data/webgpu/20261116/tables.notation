@@ -1,0 +1,27 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data webgpu-constants: what the text says of each in its table
+
+  table webgpu-constants ("Id", "Interface", "Name", "Meaning")
+    "dom-gpubufferusage-map_read" => "GPUBufferUsage" => "MAP_READ" => "The buffer can be mapped for reading. (Example: calling mapAsync() with GPUMapMode.READ) May only be combined with COPY_DST."
+    "dom-gpubufferusage-map_write" => "GPUBufferUsage" => "MAP_WRITE" => "The buffer can be mapped for writing. (Example: calling mapAsync() with GPUMapMode.WRITE) May only be combined with COPY_SRC."
+    "dom-gpubufferusage-copy_src" => "GPUBufferUsage" => "COPY_SRC" => "The buffer can be used as the source of a copy operation. (Examples: as the source argument of a copyBufferToBuffer() or copyBufferToTexture() call.)"
+    "dom-gpubufferusage-copy_dst" => "GPUBufferUsage" => "COPY_DST" => "The buffer can be used as the destination of a copy or write operation. (Examples: as the destination argument of a copyBufferToBuffer() or copyTextureToBuffer() call, or as the target of a writeBuffer() call.)"
+    "dom-gpubufferusage-index" => "GPUBufferUsage" => "INDEX" => "The buffer can be used as an index buffer. (Example: passed to setIndexBuffer().)"
+    "dom-gpubufferusage-vertex" => "GPUBufferUsage" => "VERTEX" => "The buffer can be used as a vertex buffer. (Example: passed to setVertexBuffer().)"
+    "dom-gpubufferusage-uniform" => "GPUBufferUsage" => "UNIFORM" => "The buffer can be used as a uniform buffer. (Example: as a bind group entry for a GPUBufferBindingLayout with a buffer.type of \"uniform\".)"
+    "dom-gpubufferusage-storage" => "GPUBufferUsage" => "STORAGE" => "The buffer can be used as a storage buffer. (Example: as a bind group entry for a GPUBufferBindingLayout with a buffer.type of \"storage\" or \"read-only-storage\".)"
+    "dom-gpubufferusage-indirect" => "GPUBufferUsage" => "INDIRECT" => "The buffer can be used as to store indirect command arguments. (Examples: as the indirectBuffer argument of a drawIndirect() or dispatchWorkgroupsIndirect() call.)"
+    "dom-gpubufferusage-query_resolve" => "GPUBufferUsage" => "QUERY_RESOLVE" => "The buffer can be used to capture query results. (Example: as the destination argument of a resolveQuerySet() call.)"
+    "dom-gpumapmode-read" => "GPUMapMode" => "READ" => "Only valid with buffers created with the MAP_READ usage. Once the buffer is mapped, calls to getMappedRange() will return an ArrayBuffer containing the buffer’s current values. Changes to the returned ArrayBuffer will be discarded after unmap() is called."
+    "dom-gpumapmode-write" => "GPUMapMode" => "WRITE" => "Only valid with buffers created with the MAP_WRITE usage. Once the buffer is mapped, calls to getMappedRange() will return an ArrayBuffer containing the buffer’s current values. Changes to the returned ArrayBuffer will be stored in the GPUBuffer after unmap() is called. Note: Since the MAP_WRITE buffer usage may only be combined with the COPY_SRC buffer usage, mapping for writing can never return values produced by the GPU, and the returned ArrayBuffer will only ever contain the default initialized data (zeros) or data written by the webpage during a previous mapping."
+    "dom-gputextureusage-copy_src" => "GPUTextureUsage" => "COPY_SRC" => "The texture can be used as the source of a copy operation. (Examples: as the source argument of a copyTextureToTexture() or copyTextureToBuffer() call.)"
+    "dom-gputextureusage-copy_dst" => "GPUTextureUsage" => "COPY_DST" => "The texture can be used as the destination of a copy or write operation. (Examples: as the destination argument of a copyTextureToTexture() or copyBufferToTexture() call, or as the target of a writeTexture() call.)"
+    "dom-gputextureusage-texture_binding" => "GPUTextureUsage" => "TEXTURE_BINDING" => "The texture can be bound for use as a sampled texture in a shader (Example: as a bind group entry for a GPUTextureBindingLayout.)"
+    "dom-gputextureusage-storage_binding" => "GPUTextureUsage" => "STORAGE_BINDING" => "The texture can be bound for use as a storage texture in a shader (Example: as a bind group entry for a GPUStorageTextureBindingLayout.)"
+    "dom-gputextureusage-render_attachment" => "GPUTextureUsage" => "RENDER_ATTACHMENT" => "The texture can be used as a color or depth/stencil attachment in a render pass. (Example: as a GPURenderPassColorAttachment.view or GPURenderPassDepthStencilAttachment.view.)"
+    "dom-gputextureusage-transient_attachment" => "GPUTextureUsage" => "TRANSIENT_ATTACHMENT" => "The texture is intended to be temporary (a hint for optimization), as it is only used within a render pass."
+    "dom-gpushaderstage-vertex" => "GPUShaderStage" => "VERTEX" => "The bind group entry will be accessible to vertex shaders."
+    "dom-gpushaderstage-fragment" => "GPUShaderStage" => "FRAGMENT" => "The bind group entry will be accessible to fragment shaders."
+    "dom-gpushaderstage-compute" => "GPUShaderStage" => "COMPUTE" => "The bind group entry will be accessible to compute shaders."

@@ -1299,6 +1299,7 @@ mod tests {
                 "ecma402",
                 "ecma404",
                 "encoding",
+                "khronos-data-format",
                 "node-source",
                 "public-suffix-list",
                 "tc39-await-dictionary",
@@ -1314,9 +1315,11 @@ mod tests {
                 "tc39-temporal",
                 "tzdb",
                 "unicode",
+                "unicode-identifiers",
                 "uts35",
                 "wasm",
                 "webidl",
+                "wgsl",
                 "zig"
             ])
         );

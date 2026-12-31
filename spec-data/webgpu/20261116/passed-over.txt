@@ -1,0 +1,61 @@
+# Why a meaning here does not call what a link in its words leads to (spec 020 FR1): each reason stands before the meanings that it is true of. `notation web passed webgpu` lists those without one, and
+# `gen --check` refuses them, and a reason that is about nothing any more.
+
+ConvertToJavaScript: the value of a member of a dictionary is a number here already, and `ConvertToAnECMAScriptValue` is this conversion for one
+  let $b = ! ConvertToAnECMAScriptValue($a)
+CreateAnArrayBufferFromAByteSequence: “with its pointer mutably referencing the content” is no copy of a sequence of bytes: the buffer has the memory of the mapping itself
+  let $d = ! CreateAnArrayBufferReferencing(thisObject.[[mapping]], $b, $c - thisObject.[[mapping]].[[range]][0], $a)
+DefinedBindingMember: the cases under this line say which member it is, each by itself
+  in parts
+Emptied: the link leads to the operation that empties a list, and these words ask whether one is empty
+  if $a is not null and HasEntries($a) is true then
+  let $b = GreatestEndOfTheAttributes($a)
+FeaturesOf: the words name the slot, and what has it is known: the device of this object
+  if thisObject.[[device]].[[features]] does not contain "core-features-and-limits" then
+FeaturesOf: the slot is set and not asked for
+  set $a.[[features]] = $b
+GenerateAValidationError: the link leads to the steps that generate an error, and these words ask whether the one that is there is of this kind
+  if IsInvalid($a) is true and IsAValidationError($b) is true then perform IssueSteps($c, closure()); return ~unused~
+GenerateAnInternalError: the link leads to the steps that generate an error, and these words ask whether the one that is there is of this kind
+  if IsInvalid($a) is true and IsAnInternalError($b) is true then perform IssueSteps($c, closure()); return ~unused~
+GetACopyOfTheBytesHeldByTheBufferSource: what is copied here are elements of a typed array or of a buffer, by their number and not by bytes
+  let $d = ElementsOfTheRange($c, $a, $b)
+IndicesOf: each index comes with its value, and only those of values that are not null
+  for each tuple ($b, $c) in NonNullValuesByTheirIndex($a["targets"])
+IsAFeatureLevelString: a type says that the slot holds a String; which ones there are is asked where one is given
+  String
+IsAnItemOf: “[0] must exist” is that the list has an item, and not that it has a certain one
+  if #isEmpty($a["fragment"]["targets"]) or $a["fragment"]["targets"][0] is null then return false
+IsAnItemOf: `IsASupportedContextFormat` asks for the item in the list of the section
+  if IsASupportedContextFormat($a["format"]) is false then throw TypeError
+IsStaticallyUsedBy: all things of a kind that a stage uses are asked for at once, and `IsStaticallyUsedBy` is about one thing
+  for each $b in ConstantsStaticallyUsedBy($a)
+  for each $b in ResourcesStaticallyUsedBy($a)
+  for each entryPoint in EntryPointsWithImmediateData($a)
+  if ImmediateDataVariableOf($a) is not null and $b.[[immediateSize]] < SizeOfTheType(StoreTypeOf(ImmediateDataVariableOf($a))) then return false
+  if ImmediateDataVariableOf($a) is not null then
+  if some declaration in VertexAttributesStaticallyUsedBy($a) satisfies (NumberOfAttributesWithTheLocation($b["buffers"], LocationOf(declaration)) is not 1) then return false
+LimitsOf: the slot is set and not asked for
+  set $a.[[limits]] = $b
+MapHas: the cases under this line ask which members are there, each for its own
+  in parts
+MapOf: a type says that the slot holds a map, and `MapOf` makes one
+  ordered map
+SizeOf: `AListOfNulls` makes a list of this size, and asks none for its size
+  let $b = AListOfNulls($a["maxBindGroups"])
+SubresourcesOfATexture: the list has nothing in it at first: the words say what its items will be
+  let $a = « »
+SubresourcesOfATextureView: the text asserts that the aspect is only read, and what stays unchanged is no step
+  assert $a["depthReadOnly"] is true
+  assert $a["stencilReadOnly"] is true
+SubresourcesOfATextureView: a view of an attachment has one level and one layer, so “the depth subresource” and “the stencil subresource” of it is that aspect of its one image (`AspectOfAView`)
+  assert $a["depthReadOnly"] is true; perform LoadIntoTheFramebufferMemoryOf(AspectOfAView($b, "depth"))
+  assert $a["stencilReadOnly"] is true; perform LoadIntoTheFramebufferMemoryOf(AspectOfAView($b, "stencil"))
+  perform LoadIntoTheFramebufferMemoryOf(AspectOfAView($a, "depth"))
+  perform LoadIntoTheFramebufferMemoryOf(AspectOfAView($a, "stencil"))
+  perform SetEveryTexelOfTheFramebufferMemory(AspectOfAView($a, "depth"), $b["depthClearValue"])
+  perform SetEveryTexelOfTheFramebufferMemory(AspectOfAView($a, "stencil"), $b["stencilClearValue"])
+  perform SetEveryTexelToZero(AspectOfAView($a, "depth"))
+  perform SetEveryTexelToZero(AspectOfAView($a, "stencil"))
+  perform StoreTheFramebufferMemoryOf(AspectOfAView($a, "depth"))
+  perform StoreTheFramebufferMemoryOf(AspectOfAView($a, "stencil"))

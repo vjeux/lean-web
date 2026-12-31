@@ -1,0 +1,64 @@
+clause dom-gpurenderpassencoder-command_encoder-slot: `GPURenderPassEncoder` has the following device timeline properties:
+
+  fields GPURenderPassEncoder
+    [[command_encoder]]: Object with slot [[GPUCommandEncoder]]
+
+clause dom-gpurenderpassencoder-attachment_size-slot: `GPURenderPassEncoder` has the following device timeline properties:
+
+  fields GPURenderPassEncoder
+    [[attachment_size]]
+
+clause dom-gpurenderpassencoder-occlusion_query_set-slot: `GPURenderPassEncoder` has the following device timeline properties:
+
+  fields GPURenderPassEncoder
+    [[occlusion_query_set]]: Object with slot [[GPUQuerySet]]
+
+clause dom-gpurenderpassencoder-endtimestampwrite-slot: `GPURenderPassEncoder` has the following device timeline properties:
+
+  fields GPURenderPassEncoder
+    [[endTimestampWrite]]: (null | GPU command) default null
+
+clause dom-gpurenderpassencoder-maxdrawcount-slot: `GPURenderPassEncoder` has the following device timeline properties:
+
+  fields GPURenderPassEncoder
+    [[maxDrawCount]]: integer
+
+clause dom-gpurenderpassencoder-occlusion_query_active-slot: `GPURenderPassEncoder` has the following device timeline properties:
+
+  fields GPURenderPassEncoder
+    [[occlusion_query_active]]: Boolean
+
+clause dom-renderstate-occlusionqueryindex-slot: RenderState has the following queue timeline properties:
+
+  fields RenderState
+    [[occlusionQueryIndex]]: integer
+
+clause dom-renderstate-viewport-slot: RenderState has the following queue timeline properties:
+
+  fields RenderState
+    [[viewport]]: Record
+
+clause dom-renderstate-scissorrect-slot: RenderState has the following queue timeline properties:
+
+  fields RenderState
+    [[scissorRect]]: Record
+
+clause dom-renderstate-blendconstant-slot: RenderState has the following queue timeline properties:
+
+  fields RenderState
+    [[blendConstant]]: List of Number | ordered map
+
+clause dom-renderstate-stencilreference-slot: RenderState has the following queue timeline properties:
+
+  fields RenderState
+    [[stencilReference]]: integer
+
+clause dom-renderstate-colorattachments-slot: RenderState has the following queue timeline properties:
+
+  fields RenderState
+    [[colorAttachments]]: List of (null | ordered map)
+
+clause dom-renderstate-depthstencilattachment-slot: RenderState has the following queue timeline properties:
+
+  fields RenderState
+    [[depthStencilAttachment]]: null | ordered map

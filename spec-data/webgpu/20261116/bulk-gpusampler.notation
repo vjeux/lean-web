@@ -1,0 +1,19 @@
+clause dom-gpudevice-createsampler: Content timeline steps:
+
+  operation GPUDevice.createSampler(thisObject, descriptor)
+    let s = CreateANewWebGPUObject(thisObject, TheInterface("GPUSampler"), descriptor)
+    let initializationSteps = closure()
+      let it = RequirementsAreMet(closure()); if it is false then perform GenerateAValidationError(TheGPUDeviceOf(thisObject)); perform Invalidate(s); return ~unused~
+        if IsLost(thisObject) is not false then return false
+        if not descriptor["lodMinClamp"] >= 0 then return false
+        if not descriptor["lodMaxClamp"] >= descriptor["lodMinClamp"] then return false
+        if not descriptor["maxAnisotropy"] >= 1 then return false
+        if descriptor["maxAnisotropy"] > 1 then
+          if not (descriptor["magFilter"] is "linear" and descriptor["minFilter"] is "linear" and descriptor["mipmapFilter"] is "linear") then return false
+      set s.[[descriptor]] = descriptor
+      if ItsValueOrNull(s.[[descriptor]], "compare") is null then set s.[[isComparison]] = false else set s.[[isComparison]] = true
+      in one step
+        if descriptor["minFilter"] is not "linear" and descriptor["magFilter"] is not "linear" and descriptor["mipmapFilter"] is not "linear" then set s.[[isFiltering]] = false
+        else set #target() = true
+    perform IssueSteps(TheDeviceTimelineOf(thisObject), initializationSteps)
+    return s

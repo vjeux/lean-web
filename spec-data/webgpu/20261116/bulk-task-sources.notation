@@ -1,0 +1,9 @@
+clause abstract-opdef-queue-a-global-task-for-gpudevice: To queue a global task for `GPUDevice` _device_, with a series of steps _steps_ on the content timeline:
+
+  operation QueueAGlobalTaskForGPUDevice(device, steps)
+    perform QueueAGlobalTask(~WebGPU task source~, GlobalObjectUsedToCreate(device), steps)
+
+clause abstract-opdef-queue-an-automatic-expiry-task: To queue an automatic expiry task with `GPUDevice` _device_ and a series of steps _steps_ on the content timeline:
+
+  operation QueueAnAutomaticExpiryTask(device, steps)
+    perform QueueAGlobalTask(~automatic expiry task source~, GlobalObjectUsedToCreate(device), steps)

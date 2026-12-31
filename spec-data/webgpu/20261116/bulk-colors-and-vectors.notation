@@ -1,0 +1,19 @@
+clause abstract-opdef-validate-gpucolor-shape: validate GPUColor shape(color) Arguments: • _color_: The `GPUColor` to validate. Returns: `undefined` Content timeline steps:
+
+  operation ValidateGPUColorShape(color): normal | throw
+    if IsASequence(color) is true and #listLength(color) is not 4 then throw TypeError
+
+clause abstract-opdef-validate-gpuorigin2d-shape: validate GPUOrigin2D shape(origin) Arguments: • _origin_: The `GPUOrigin2D` to validate. Returns: `undefined` Content timeline steps:
+
+  operation ValidateGPUOrigin2DShape(origin): normal | throw
+    if IsASequence(origin) is true and #listLength(origin) > 2 then throw TypeError
+
+clause abstract-opdef-validate-gpuorigin3d-shape: validate GPUOrigin3D shape(origin) Arguments: • _origin_: The `GPUOrigin3D` to validate. Returns: `undefined` Content timeline steps:
+
+  operation ValidateGPUOrigin3DShape(origin): normal | throw
+    if IsASequence(origin) is true and #listLength(origin) > 3 then throw TypeError
+
+clause abstract-opdef-validate-gpuextent3d-shape: validate GPUExtent3D shape(extent) Arguments: • _extent_: The `GPUExtent3D` to validate. Returns: `undefined` Content timeline steps:
+
+  operation ValidateGPUExtent3DShape(extent): normal | throw
+    if IsASequence(extent) is true and (#listLength(extent) < 1 or #listLength(extent) > 3) then throw TypeError

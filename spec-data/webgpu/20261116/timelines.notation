@@ -1,0 +1,704 @@
+# What WebGPU's steps ask of timelines, commands, memory, adapters, canvases and errors (spec 010 FR2, spec 026).
+#
+# “Implementing WebGPU does not require timelines to execute in parallel” (§3.4.1): the steps of a device and of a queue run where they are issued, one after
+# the other, and steps for the content timeline are a task. So whatever was issued before has completed.
+
+# Timelines (§3.4.1).
+
+helper content-timeline: “the current Content timeline”, by the global object that its tasks belong to
+
+  operation TheCurrentContentTimeline()
+    return timeline { [[global]]: #currentRealm().[[GlobalObject]] }
+
+helper lose-the-device: “_device_ is lost”, where _device_ is the `GPUDevice` or the device that it encapsulates: “To lose the device” invalidates that one
+
+  operation IsLost(object)
+    if object is a device then return IsInvalid(object)
+    return IsInvalid(object.[[device]])
+
+helper abstract-opdef-current-error-scope: “the last item of” a stack, or undefined when it is empty
+
+  operation TheLastItemOf(stack)
+    if #isEmpty(stack) then return undefined
+    return stack[#listLength(stack) - 1]
+
+helper content-timeline: “the content timeline of _device_”; a device that is lost before its `GPUDevice` is made has null there, and its steps go to who asked for it
+
+  operation TheContentTimelineOf(device)
+    if device is null then return TheCurrentContentTimeline()
+    return timeline { [[global]]: GlobalObjectUsedToCreate(device) }
+
+helper abstract-opdef-queue-a-global-task-for-gpudevice: “the global object that was used to create _device_”
+
+  operation GlobalObjectUsedToCreate(device)
+    return device.[[Realm]].[[GlobalObject]]
+
+helper content-timeline: “To issue steps to the content timeline from an operation on GPUDevice device, queue a global task for GPUDevice device with those steps.”
+
+  operation IssueSteps(timeline, steps)
+    if timeline has field [[is]] then perform steps.()
+    else perform QueueAGlobalTask(~WebGPU task source~, timeline.[[global]], steps)
+
+helper dom-gpudevice-poperrorscope: “At an unspecified point now or in the future, issue the subsequent steps on …”: here now
+
+  operation IssueStepsAtAnUnspecifiedPoint(timeline, steps)
+    perform IssueSteps(timeline, steps)
+
+helper dom-gpubuffer-mapasync: “the completion of currently-enqueued operations that use _this_”, which is over when the steps ask for it
+  ignores buffer: nothing that uses it is left
+
+  operation IssueStepsWhenTheBufferIsNoLongerUsedOrTheDeviceIsLost(buffer, timeline, steps)
+    perform IssueSteps(timeline, steps)
+
+helper abstract-opdef-listen-for-timeline-event: “If or when the device timeline has been informed of the completion of _event_”, or “If _device_ is lost already, or when it becomes lost”: until then the steps wait with the device
+
+  operation WhenInformedOrLost(event, device, steps)
+    if event.[[has completed]] is true or IsInvalid(device) is true then perform steps.()
+    else #append(steps, device.[[steps that wait]])
+
+helper lose-the-device: “Complete any outstanding steps that are waiting until _device_ becomes lost.”
+
+  operation CompleteStepsWaitingUntilLost(device)
+    let waiting = device.[[steps that wait]]
+    set device.[[steps that wait]] = « »
+    for each steps in waiting
+      perform steps.()
+
+# Commands (§12, §13). A GPU command is “blocks of queue timeline steps”.
+
+helper gpu-command: “a GPU command with the following steps”, in the list that extends the commands of an encoder
+
+  operation ACommandWith(steps)
+    return « GPU command { [[steps]]: steps, [[takes the buffer]]: false } »
+
+helper gpu-command: “append a GPU command to _commands_ with the following steps”
+
+  operation AppendACommand(commands, steps)
+    #appendAll(ACommandWith(steps), commands)
+
+helper abstract-opdef-enqueue-a-command: “When _command_ is executed as part of a `GPUCommandBuffer`”: the steps that were just appended are kept with what is done then
+
+  operation WhenExecutedAsPartOfACommandBuffer(encoder, steps)
+    #removeLast(encoder.[[commands]])
+    #append(GPU command { [[steps]]: steps, [[takes the buffer]]: true }, encoder.[[commands]])
+
+helper abstract-opdef-enqueue-a-render-command: “Issue the steps of _command_ with _commandBuffer_.[[renderState]] as _renderState_.”
+
+  operation IssueTheStepsOf(command, optional renderState)
+    if renderState is present then perform command.(renderState)
+    else perform command.()
+
+helper dom-gpuqueue-submit: “Execute each command in _commandBuffer_.[[command_list]].” The device keeps which command buffer is executing
+
+  operation ExecuteACommand(command, commandBuffer)
+    set commandBuffer.[[device]].[[executing]] = commandBuffer
+    if command.[[takes the buffer]] is true then perform command.[[steps]].(commandBuffer)
+    else perform command.[[steps]].()
+
+helper dom-gpurenderpassencoder-executebundles: “Execute each command in _bundle_.[[command_list]] with _renderState_.”
+
+  operation ExecuteACommandOfABundle(command, renderState)
+    perform command.[[steps]].(Record { [[renderState]]: renderState })
+
+helper dom-gpucommandencoder-beginrenderpass: “the currently executing `GPUCommandBuffer`”
+
+  operation TheExecutingCommandBuffer(object)
+    return object.[[device]].[[executing]]
+
+helper renderstate: “a new RenderState”, with what its members are “initially set to”: “the dimensions of the pass's render targets” (§17.2)
+
+  operation ANewRenderState(descriptor)
+    let extent = ExtentOfTheAttachments(descriptor)
+    let width = extent.[[width]]
+    let height = extent.[[height]]
+    let state = RenderState { [[occlusionQueryIndex]]: null, [[passed]]: MapOf(), [[stencilReference]]: 0 }
+    set state.[[viewport]] = Record { [[x]]: 0, [[y]]: 0, [[width]]: width, [[height]]: height, [[minDepth]]: 0, [[maxDepth]]: 1 }
+    set state.[[scissorRect]] = Record { [[x]]: 0, [[y]]: 0, [[width]]: width, [[height]]: height }
+    set state.[[blendConstant]] = « 0, 0, 0, 0 »
+    return state
+
+helper dom-gpurendercommandsmixin-draw: “a snapshot of _encoder_'s current state”
+
+  operation SnapshotOfTheStateOf(encoder)
+    let state = Record { [[pipeline]]: encoder.[[pipeline]], [[immediate_data]]: #copy(encoder.[[immediate_data]]) }
+    set state.[[bind_groups]] = CloneAMap(encoder.[[bind_groups]])
+    set state.[[dynamic_offsets]] = CloneAMap(encoder.[[dynamic_offsets]])
+    if encoder has slot [[vertex_buffers]] then
+      set state.[[vertex_buffers]] = CloneAMap(encoder.[[vertex_buffers]])
+      set state.[[vertex_buffer_sizes]] = CloneAMap(encoder.[[vertex_buffer_sizes]])
+      set state.[[vertex_buffer_offsets]] = CloneAMap(encoder.[[vertex_buffer_offsets]])
+      set state.[[index_buffer]] = encoder.[[index_buffer]]
+      set state.[[index_format]] = encoder.[[index_format]]
+      set state.[[index_buffer_offset]] = encoder.[[index_buffer_offset]]
+      set state.[[index_buffer_size]] = encoder.[[index_buffer_size]]
+    return state
+
+helper dom-gpuqueue-submit: “invalidate each `GPUCommandBuffer` in _commandBuffers_”
+
+  operation InvalidateEachOf(objects)
+    for each object in objects
+      perform Invalidate(object)
+
+helper dom-gpuqueue-submit: “For each _bindGroup_ in _commandBuffer_.[[used_bind_groups]]”: what a command uses without a bind group stands there too, by itself (docs/spec-issues/webgpu-names.md, row 30)
+
+  operation UseResources(encoder, resources)
+    #append(used resources { [[resources]]: resources }, encoder.[[used_bind_groups]])
+
+helper dom-gpuqueue-submit: the textures and the query sets that a pass begins with
+
+  operation ResourcesOfAPass(descriptor)
+    let resources = « »
+    for each attachment in NonNullValuesOf(ItsValueOrNoItems(descriptor, "colorAttachments"))
+      #append(attachment["view"].[[texture]], resources)
+      if ItsValueOrNull(attachment, "resolveTarget") is not null then #append(attachment["resolveTarget"].[[texture]], resources)
+    if ItsValueOrNull(descriptor, "depthStencilAttachment") is not null then #append(descriptor["depthStencilAttachment"]["view"].[[texture]], resources)
+    if ItsValueOrNull(descriptor, "occlusionQuerySet") is not null then #append(descriptor["occlusionQuerySet"], resources)
+    if ItsValueOrNull(descriptor, "timestampWrites") is not null then #append(descriptor["timestampWrites"]["querySet"], resources)
+    return resources
+
+helper dom-gpurenderpasscolorattachment-view: “The subresource is determined by calling get as texture view(`view`).”, and so for `resolveTarget` and the `view` of the depth and stencil: a descriptor whose attachments have views only
+
+  operation WithViewsAsItsAttachments(descriptor)
+    let own = CloneAMap(descriptor)
+    let attachments = « »
+    for each attachment in descriptor["colorAttachments"]
+      if attachment is null then #append(null, attachments) else #append(AnAttachmentWithViews(attachment), attachments)
+    set own["colorAttachments"] = attachments
+    if MapHas(own, "depthStencilAttachment") is true then set own["depthStencilAttachment"] = AnAttachmentWithViews(own["depthStencilAttachment"])
+    return own
+
+helper dom-gpurenderpasscolorattachment-view: a copy of one attachment, with views
+
+  operation AnAttachmentWithViews(attachment)
+    let own = CloneAMap(attachment)
+    set own["view"] = GetAsTextureView(own["view"])
+    if ItsValueOrNull(own, "resolveTarget") is not null then set own["resolveTarget"] = GetAsTextureView(own["resolveTarget"])
+    return own
+
+# Memory. The device keeps an allocation for each buffer, texture and query set that it has made: a memory for a buffer, a number for each query, and for a texture an image
+# for each subresource, with a memory of its own. `BytesOfMemory` and `WriteToMemory` are operations of the host (`lean/Web/Gpu/Memory.lean`): a memory has its size and pages, which
+# are made when something else than zeros is written to them.
+
+helper dom-gpudevice-createbuffer: “Create a device allocation for _b_ where each byte is zero.”, for a texture “where each block has an equivalent texel representation to a block with a bit representation of zero”, and for a query set “where each entry in the query set is zero”
+
+  operation CreateADeviceAllocationOfZeros(object)
+    let allocation = AnAllocationOfZeros(object)
+    if allocation is ~failure~ then return ~failure~
+    set object.[[device]].[[allocations]][object] = allocation
+
+helper dom-gpudevice-createbuffer: the zeros of a new allocation
+
+  operation AnAllocationOfZeros(object)
+    if object is an Object with slot [[GPUBuffer]] then return MemoryOfZeros(object.[[size]])
+    if object is an Object with slot [[GPUQuerySet]] then return #replicate(0, object.[[count]])
+    let images = « »
+    for each subresource in SubresourcesOfATexture(object)
+      let format = FormatOfTheAspect(object.[[format]], subresource.[[aspect]])
+      let width = #max(1, #floor(object.[[width]] / 2 ^ subresource.[[mipLevel]]))
+      let height = #max(1, #floor(object.[[height]] / 2 ^ subresource.[[mipLevel]]))
+      let columns = RoundedUpToAMultipleOf(width, TexelBlockWidth(object.[[format]])) / TexelBlockWidth(object.[[format]])
+      let rows = RoundedUpToAMultipleOf(height, TexelBlockHeight(object.[[format]])) / TexelBlockHeight(object.[[format]])
+      let slices = 1
+      if object.[[dimension]] is "3d" then set slices = #max(1, #floor(object.[[depthOrArrayLayers]] / 2 ^ subresource.[[mipLevel]]))
+      let size = BytesOfATexelBlock(format) * object.[[sampleCount]]
+      let data = MemoryOfZeros(columns * rows * slices * size)
+      if data is ~failure~ or TheAllocationFails(#listLength(images) * data.[[size]]) is true then return ~failure~
+      let image = texture image { [[subresource]]: subresource, [[format]]: format, [[columns]]: columns, [[rows]]: rows, [[slices]]: slices, [[size]]: size, [[data]]: data }
+      set image.[[width]] = width
+      set image.[[height]] = height
+      #append(image, images)
+    return images
+
+helper dom-gpudevice-createbuffer: “where each byte is zero”: a memory without a page that somebody has written to
+
+  operation MemoryOfZeros(size)
+    if TheAllocationFails(size) is true then return ~failure~
+    return memory { [[size]]: size, [[pages]]: #replicate(null, RoundedUpToAMultipleOf(size, 65536) / 65536) }
+
+helper texel-block-copy-footprint: the bytes that a texel block has here: its copy footprint, and 4 for a depth format without one, whose memory cost is up to the implementation
+
+  operation BytesOfATexelBlock(format)
+    let bytes = TexelBlockCopyFootprint(format)
+    if bytes is ~not applicable~ then return 4
+    return bytes
+
+helper gpubuffer: the allocation of a buffer, a texture or a query set
+
+  operation AllocationOf(object)
+    return object.[[device]].[[allocations]][object]
+
+helper dom-gpubuffer-mapasync: “the contents of _this_ starting at offset _offset_, for _rangeSize_ bytes”
+
+  operation ContentsOfTheBuffer(buffer, offset, size)
+    return BytesOfMemory(AllocationOf(buffer), offset, size)
+
+helper dom-gpubuffer-mapasync: “Set the content of _mapping_.data to _dataForMappedRegion_.”
+
+  operation SetTheContentOf(block, bytes)
+    #storeBytes(bytes, block, 0)
+
+helper dom-gpubuffer-unmap: “Update the contents of _this_ at offset _bufferUpdate_.`offset` with the data _bufferUpdate_.`data`.”
+
+  operation UpdateTheContentsOfTheBuffer(buffer, offset, data)
+    perform WriteToMemory(AllocationOf(buffer), offset, #bytesAt(data, 0, #byteCount(data)))
+
+helper dom-gpucommandencoder-copybuffertobuffer: “Copy _size_ bytes of _source_, beginning at _sourceOffset_, into _destination_, beginning at _destinationOffset_.”
+
+  operation CopyBytes(source, sourceOffset, destination, destinationOffset, size)
+    perform WriteToMemory(AllocationOf(destination), destinationOffset, ContentsOfTheBuffer(source, sourceOffset, size))
+
+helper dom-gpucommandencoder-clearbuffer: “Set _size_ bytes of _buffer_ to 0 starting at _offset_.”
+
+  operation SetBytesToZero(buffer, offset, size)
+    perform WriteToMemory(AllocationOf(buffer), offset, #replicate(0, size))
+
+helper dom-gpuqueue-writebuffer: “Write _contents_ into _buffer_ starting at _bufferOffset_.”
+
+  operation WriteBytes(contents, buffer, offset)
+    perform WriteToMemory(AllocationOf(buffer), offset, contents)
+
+helper dom-gpurendercommandsmixin-drawindirect: “an unsigned 32-bit integer read from _buffer_ at _offset_ bytes”
+
+  operation Integer32At(buffer, offset)
+    return #unsignedFromBytes(ContentsOfTheBuffer(buffer, offset, 4))
+
+helper dom-gpurendercommandsmixin-drawindexedindirect: “a signed 32-bit integer read from _buffer_ at _offset_ bytes”
+
+  operation SignedInteger32At(buffer, offset)
+    return #signedFromBytes(ContentsOfTheBuffer(buffer, offset, 4))
+
+# Data of a page (§15.4, §19.2).
+
+helper dom-gpuqueue-writebuffer: “If _data_ is an `ArrayBuffer` or `DataView`, let the element type be "byte". Otherwise, _data_ is a TypedArray; let the element type be the type of the TypedArray.”
+
+  operation ElementTypeOf(data)
+    if data has slot [[TypedArrayName]] then return TypedArrayElementType(data)
+    return ~uint8~
+
+helper dom-gpuqueue-writebuffer: the size of an element of that type, by ECMA-262's table of the typed arrays (§23.2)
+
+  operation SizeOfTheElementType(elementType)
+    return #tableValue(~table-the-typedarray-constructors~, 2, elementType, 3)
+
+helper dom-gpuqueue-writebuffer: “the size of _data_, in elements”
+
+  operation NumberOfElementsOf(data, elementType)
+    return ByteSequenceLength(! GetACopyOfTheBytesHeldByTheBufferSource(data)) / SizeOfTheElementType(elementType)
+
+helper dom-gpuqueue-writebuffer: “the _contentsSize_ elements of _dataContents_ starting at an offset of _dataOffset_ elements”, as the bytes that they are
+
+  operation BytesOfTheElements(sequence, offset, count, elementType)
+    let size = SizeOfTheElementType(elementType)
+    return #listPrefix(#listFrom(BytesOf(sequence), offset * size), count * size)
+
+# Parts of a texture (§11.2, §17.1).
+
+helper abstract-opdef-texture-copy-sub-region: “array layer _index_ of _texture_”
+
+  operation ArrayLayerOf(texture, index)
+    return texture region { [[texture]]: texture, [[arrayLayer]]: index, [[slice]]: 0 }
+
+helper abstract-opdef-texture-copy-sub-region: “depth slice _index_ of _texture_”
+
+  operation DepthSliceOf(texture, index)
+    return texture region { [[texture]]: texture, [[arrayLayer]]: 0, [[slice]]: index }
+
+helper abstract-opdef-texture-copy-sub-region: “mip level … of _depthSliceOrLayer_”, which is the texture itself when that has one dimension
+
+  operation MipLevelOf(region, mipLevel)
+    if region is an Object then set region = ArrayLayerOf(region, 0)
+    set region.[[mipLevel]] = mipLevel
+    return region
+
+helper abstract-opdef-texture-copy-sub-region: “aspect … of _textureMip_”: those that the texture has of the ones that the value means. A region has the last of them, and the others in [[more aspects]]
+
+  operation AspectOf(region, aspect)
+    let found = « »
+    for each own in AspectsOfTheFormat(region.[[texture]].[[format]])
+      if SetOfAspects(aspect) contains own then #append(own, found)
+    if #isEmpty(found) then return region
+    set region.[[aspect]] = #last(found)
+    set region.[[more aspects]] = #listPrefix(found, #listLength(found) - 1)
+    return region
+
+helper dom-gpucommandencoder-beginrenderpass: “_depthSlice_ of _colorView_”
+
+  operation DepthSliceOfAView(attached, slice)
+    let view = GetAsTextureView(attached)
+    let descriptor = view.[[descriptor]]
+    let region = ArrayLayerOf(view.[[texture]], descriptor["baseArrayLayer"])
+    set region.[[slice]] = slice
+    return AspectOf(MipLevelOf(region, descriptor["baseMipLevel"]), descriptor["aspect"])
+
+helper dom-gpucommandencoder-beginrenderpass: “the depth subresource of _depthStencilView_”
+
+  operation AspectOfAView(view, aspect)
+    let region = DepthSliceOfAView(view, 0)
+    set region.[[aspect]] = aspect
+    return region
+
+helper dom-gpucommandencoder-beginrenderpass: the image that a region is a part of, where a view without a slice is its first one. A region that has been asked keeps the answer, for each of its texel blocks asks again
+
+  operation ImageOf(region)
+    if region is an Object then set region = DepthSliceOfAView(region, 0)
+    if region has field [[image]] then return region.[[image]]
+    for each image in AllocationOf(region.[[texture]])
+      let own = image.[[subresource]]
+      if own.[[mipLevel]] is region.[[mipLevel]] and own.[[arrayLayer]] is region.[[arrayLayer]] and own.[[aspect]] is region.[[aspect]] then
+        set region.[[image]] = image
+        return image
+    return ~none~
+
+helper texel-block: where a texel block of a region begins in its image
+
+  operation PlaceOfATexelBlock(region, x, y)
+    let image = ImageOf(region)
+    if region is an Object then let slice = 0 else let slice = region.[[slice]]
+    return ((slice * image.[[rows]] + y) * image.[[columns]] + x) * image.[[size]]
+
+helper dom-gpucommandencoder-copybuffertotexture: “the texel block described by _source_ at offset _blockOffset_”: how many bytes it has says the texture that it goes to
+
+  operation TexelBlockAt(source, offset)
+    return texel block { [[source]]: source, [[offset]]: offset }
+
+helper dom-gpucommandencoder-copytexturetotexture: “texel block (_x_, _y_) of _region_”, as its bytes. With both aspects of a depth/stencil texture it has those of each
+
+  operation TexelBlockOf(region, x, y)
+    let others = RegionsOfTheOtherAspects(region)
+    if not #isEmpty(others) then
+      let parts = « BytesOfTheTexelBlock(region, x, y) »
+      for each other in others
+        #append(BytesOfTheTexelBlock(other, x, y), parts)
+      return texel block { [[parts]]: parts }
+    return BytesOfTheTexelBlock(region, x, y)
+
+helper dom-gpucommandencoder-copytexturetotexture: the bytes of one aspect
+
+  operation BytesOfTheTexelBlock(region, x, y)
+    let image = ImageOf(region)
+    return BytesOfMemory(image.[[data]], PlaceOfATexelBlock(region, x, y), image.[[size]])
+
+helper abstract-opdef-texture-copy-sub-region: a region for each of the other aspects that it has
+
+  operation RegionsOfTheOtherAspects(region)
+    let regions = « »
+    if region is an Object then return regions
+    if region has no field [[more aspects]] then return regions
+    for each aspect in region.[[more aspects]]
+      let other = ArrayLayerOf(region.[[texture]], region.[[arrayLayer]])
+      set other.[[slice]] = region.[[slice]]
+      set other.[[mipLevel]] = region.[[mipLevel]]
+      set other.[[aspect]] = aspect
+      #append(other, regions)
+    return regions
+
+helper equivalent-texel-representation: “Set texel block (_x_, _y_) of _region_ to be an equivalent texel representation to …”: here the same bytes
+
+  operation SetTexelBlock(region, x, y, block)
+    let image = ImageOf(region)
+    if block is a texel block then
+      if block has field [[parts]] then
+        let parts = block.[[parts]]
+        let index = 1
+        for each other in RegionsOfTheOtherAspects(region)
+          perform WriteToMemory(ImageOf(other).[[data]], PlaceOfATexelBlock(other, x, y), parts[index])
+          set index = index + 1
+        set block = parts[0]
+    if block is a texel block and block.[[source]] is an Object then
+      set block = ContentsOfTheBuffer(block.[[source]], block.[[offset]], image.[[size]])
+    else if block is a texel block then
+      set block = #listPrefix(#listFrom(BytesOf(block.[[source]]), block.[[offset]]), image.[[size]])
+    perform WriteToMemory(image.[[data]], PlaceOfATexelBlock(region, x, y), block)
+
+helper equivalent-texel-representation: “Set _buffer_ at offset _blockOffset_ to be an equivalent texel representation to texel block …”: here the same bytes
+
+  operation WriteTexelBlockAt(buffer, offset, block)
+    perform WriteToMemory(AllocationOf(buffer), offset, block)
+
+# “Depending on the GPU hardware, framebuffer memory may be the memory allocated by the attachment textures” (§17.1), and here it is.
+
+helper dom-gpurenderpassencoder-end: “Set every texel of _region_ to zero.”
+
+  operation SetEveryTexelToZero(region)
+    perform FillARegion(region, #replicate(0, ImageOf(region).[[size]]))
+
+helper dom-gpurenderpassencoder-end: each texel of one slice of an image
+
+  operation FillARegion(region, bytes)
+    let image = ImageOf(region)
+    for each y in IntegersBetween(0, image.[[rows]] - 1)
+      for each x in IntegersBetween(0, image.[[columns]] - 1)
+        perform WriteToMemory(image.[[data]], PlaceOfATexelBlock(region, x, y), bytes)
+
+# Queries (§20).
+
+helper dom-gpucommandencoder-resolvequeryset: “Set 8 bytes of _destination_, beginning at _offset_, to be the value of _querySet_ at _queryIndex_.”
+
+  operation WriteTheQueryResult(destination, offset, querySet, index)
+    perform WriteToMemory(AllocationOf(destination), offset, #integerToBytes(AllocationOf(querySet)[index], 8))
+
+helper dom-gpurenderpassencoder-endocclusionquery: “Write _passingFragments_ into _querySet_ at index …”
+
+  operation WriteTheQueryValue(querySet, index, value)
+    let values = AllocationOf(querySet)
+    set values[index] = value
+
+helper dom-gpucommandencoder-begincomputepass: “write the current queue timestamp into index … of _querySet_”
+
+  operation WriteTheCurrentQueueTimestamp(querySet, index, timestamp)
+    perform WriteTheQueryValue(querySet, index, timestamp)
+
+helper dom-gpurenderpassencoder-endocclusionquery: “non-zero if any fragment samples passed all per-fragment tests since the corresponding `beginOcclusionQuery()` command was executed, and zero otherwise”: the draws count them in the state
+
+  operation PassingFragmentsSinceTheQueryBegan(renderState)
+    return ItsValueOrZero(renderState.[[passed]], renderState.[[occlusionQueryIndex]])
+
+# Adapters (§3.5.1, §4.2). Which there are, and what they can do, is up to the implementation: here one, which no fallback adapter stands beside, and of which
+# nothing is told (docs/open-points.md).
+
+helper dom-adapter-fallback-slot: “meets the criteria of a fallback adapter”
+
+  operation IsAFallbackAdapter(adapter)
+    return adapter.[[fallback]]
+
+helper abstract-opdef-new-adapter-info: “If "subgroups" is supported”
+
+  operation IsSupportedByTheAdapter(feature, adapter)
+    if adapter.[[features]] contains feature then return true
+    return false
+
+# Devices (§3.5.2, §4.4).
+
+helper device: “_device_.[[limits]]”, also where _device_ is the `GPUDevice`, or another object of the device
+
+  operation LimitsOf(object)
+    if object is a device then return object.[[limits]]
+    return object.[[device]].[[limits]]
+
+helper device: “_device_.[[features]]”, also where _device_ is the `GPUDevice`, or another object of the device
+
+  operation FeaturesOf(object)
+    if object is a device then return object.[[features]]
+    return object.[[device]].[[features]]
+
+helper device: “a new device”, “a device object”: with the promise that is “created with the device” (§22.1), and with what it keeps for its objects
+
+  operation ADeviceObject()
+    let device = device { [[valid]]: true, [[executing]]: null, [[content device]]: null, [[allocations]]: MapOf(), [[subresources]]: MapOf(), [[modules]]: MapOf(), [[descriptors]]: MapOf(), [[drawing buffers]]: MapOf(), [[queries]]: MapOf(), [[imports]]: MapOf(), [[external images]]: MapOf(), [[steps that wait]]: « », [[Realm]]: #currentRealm(), [[features]]: « », [[limits]]: NewSupportedLimitsWithTheDefaultsOf("core"), [[lost]]: ! ANewPromise(#currentRealm()) }
+    set device.[[device]] = device
+    return device
+
+helper dom-gpuadapter-requestdevice: “a new `GPUDevice` instance” has “The primary `GPUQueue` for this device”, whose descriptor is `defaultQueue`, the promise that is “created with the device” (§22.1), and an empty stack of error scopes
+
+  operation EncapsulateADevice(gpuDevice, device, descriptor)
+    set device.[[Realm]] = gpuDevice.[[Realm]]
+    set gpuDevice.[[lost]] = device.[[lost]]
+    set gpuDevice.[[errorScopeStack]] = « »
+    let queue = NewObject(TheInterface("GPUQueue"))
+    set queue.[[device]] = device
+    let label = OptionalEntry(descriptor, "defaultQueue", "label")
+    if label is undefined then set queue.[[label]] = "" else set queue.[[label]] = label
+    set gpuDevice.[[queue]] = queue
+
+# What an encoder has at first (§12 to §17). The page says it in the descriptions of the slots, and no step does it (docs/spec-issues/webgpu-names.md, rows 18 and 23).
+
+helper dom-gpurenderpassencoder-command_encoder-slot: “The `GPUCommandEncoder` that created this render pass encoder.” It is of the same device, and has the label that it is made with
+
+  operation PrepareAPassEncoder(pass, commandEncoder, descriptor)
+    perform MakeItOfTheDeviceOf(pass, commandEncoder, descriptor)
+    set pass.[[command_encoder]] = commandEncoder
+    perform GiveTheFirstValuesOfTheirDescriptions(pass)
+    if pass has slot [[occlusion_query_set]] then
+      set pass.[[occlusion_query_set]] = null
+      set pass.[[attachment_size]] = Record { [[width]]: 0, [[height]]: 0 }
+
+helper abstract-opdef-create-a-new-webgpu-object: “Set _object_.[[device]] to _device_.” “Set _object_.`label` to _descriptor_.`label`.”, for an object that is made without this algorithm
+
+  operation MakeItOfTheDeviceOf(object, parent, descriptor)
+    set object.[[device]] = parent.[[device]]
+    set object.[[label]] = descriptor["label"]
+
+helper dom-gpubindingcommandsmixin-immediate_data-slot: “Initially a byte sequence of length equal to the device's `maxImmediateSize`, with all bytes set to zero.” “Initially a list of length equal to the device's `maxImmediateSize` divided by 4, with all entries set to `false`.” Beside these an empty stack of debug groups, no occlusion query, and “The size in bytes of the section of [[index_buffer]] currently set, initially 0.”
+
+  operation GiveTheFirstValuesOfTheirDescriptions(encoder)
+    set encoder.[[debug_group_stack]] = « »
+    if encoder has slot [[immediate_data]] then
+      let size = LimitsOf(encoder)["maxImmediateSize"]
+      set encoder.[[immediate_data]] = #replicate(0, size)
+      set encoder.[[immediate_slots_set]] = #replicate(false, size / 4)
+    if encoder has slot [[index_buffer_size]] then
+      set encoder.[[index_buffer_size]] = 0
+      set encoder.[[index_buffer_offset]] = 0
+    if encoder has slot [[occlusion_query_active]] then set encoder.[[occlusion_query_active]] = false
+
+# The offset of each vertex buffer, beside its size: no step keeps it, and each draw needs it (docs/spec-issues/webgpu-names.md, row 12).
+
+prose dom-gpurendercommandsmixin-setvertexbuffer: Offset in bytes into _buffer_ where the vertex data begins. Defaults to `0`.
+
+  fields GPURenderCommandsMixin
+    [[vertex_buffer_offsets]]: ordered map default MapOf()
+
+helper dom-gpurenderpassencoder-attachment_size-slot: “Set to the following extents: `width, height` = the dimensions of the pass's render attachments”
+
+  operation ExtentOfTheAttachments(descriptor)
+    let views = ViewsOfTheAttachments(descriptor["colorAttachments"], ItsValueOrNull(descriptor, "depthStencilAttachment"))
+    let extent = views[0].[[renderExtent]]
+    return Record { [[width]]: WidthOfAnExtent(extent), [[height]]: HeightOfAnExtent(extent) }
+
+# Errors (§22).
+
+helper abstract-opdef-generate-a-validation-error: “for `GPUDevice` _device_”, where a step names none: the device that owns the object that it is about, or that the context is configured with
+
+  operation TheGPUDeviceOf(object)
+    if object is an Object with slot [[GPUCanvasContext]] then return object.[[configuration]]["device"]
+    return object.[[device]].[[content device]]
+
+helper abstract-opdef-generate-a-validation-error: “a new `GPUValidationError` with an appropriate error message”
+
+  operation NewErrorWithAnAppropriateMessage(name)
+    let error = NewObject(TheInterface(name))
+    set error.[[message]] = AnImplementationDefinedMessage()
+    return error
+
+helper dom-gpudevice-createcomputepipelineasync: “_error_ is an internal error”
+
+  operation IsAnInternalError(error)
+    if error is an Object with slot [[GPUInternalError]] then return true
+    return false
+
+helper dom-gpudevice-createcomputepipelineasync: “_error_ is a validation error”
+
+  operation IsAValidationError(error)
+    if error is an Object with slot [[GPUValidationError]] then return true
+    return false
+
+helper dom-gpudevice-createcomputepipelineasync: “a `GPUPipelineError` with `reason` …”
+
+  operation NewGPUPipelineErrorWithTheReason(reason)
+    let error = NewObject(TheInterface("GPUPipelineError"))
+    perform algorithm "new GPUPipelineError".(error, "", MapOf(« "reason", reason »))
+    return error
+
+helper lose-the-device: “a new `GPUDeviceLostInfo` with `reason` set to _reason_ and `message` set to an implementation-defined value”
+
+  operation NewGPUDeviceLostInfo(reason, message)
+    let info = NewObject(TheInterface("GPUDeviceLostInfo"))
+    set info.[[reason]] = reason
+    set info.[[message]] = message
+    return info
+
+helper dom-gpu-requestadapter: “a new `GPUAdapter` encapsulating _adapter_”
+
+  operation NewGPUAdapterEncapsulating(adapter)
+    let gpuAdapter = NewObject(TheInterface("GPUAdapter"))
+    set gpuAdapter.[[adapter]] = adapter
+    return gpuAdapter
+
+helper dom-gpudevice-importexternaltexture: “Return an invalidated `GPUExternalTexture`.”
+
+  operation AnInvalidated(device, name)
+    let object = NewObject(TheInterface(name))
+    set object.[[device]] = device.[[device]]
+    perform Invalidate(object)
+    return object
+
+helper dom-gpupipelinebase-getbindgrouplayout: “Initialize _layout_ so it is a copy of …”: its slots; where the pipeline has no layout, one without entries
+
+  operation MakeItACopyOf(layout, other)
+    if other is one of (null, undefined) then
+      set layout.[[descriptor]] = NewDictionary("GPUBindGroupLayoutDescriptor", MapOf(« "entries", « » »))
+      set layout.[[entryMap]] = MapOf()
+      set layout.[[dynamicOffsetCount]] = 0
+      set layout.[[exclusivePipeline]] = null
+    else
+      set layout.[[descriptor]] = other.[[descriptor]]
+      set layout.[[entryMap]] = other.[[entryMap]]
+      set layout.[[dynamicOffsetCount]] = other.[[dynamicOffsetCount]]
+      set layout.[[exclusivePipeline]] = other.[[exclusivePipeline]]
+
+helper abstract-opdef-default-pipeline-layout: “the descriptor used to create _pipeline_”, which its device keeps (docs/spec-issues/webgpu-names.md, row 69)
+
+  operation DescriptorOf(object)
+    return object.[[device]].[[descriptors]][object]
+# What the steps wait for is over when they ask. Each of these says what it was.
+
+helper device-timeline: “the Device timeline of _object_”: the steps of every device run where they are issued
+
+  operation TheDeviceTimelineOf(object)
+    return timeline { [[is]]: ~device timeline~, [[of]]: object }
+
+helper queue-timeline: “the Queue timeline of _object_”: the steps of every queue run where they are issued
+
+  operation TheQueueTimelineOf(object)
+    return timeline { [[is]]: ~queue timeline~, [[of]]: object }
+
+helper dom-gpuqueue-onsubmittedworkdone: “occur upon the completion of all currently-enqueued operations”
+
+  operation CompletionOfAllCurrentlyEnqueuedOperations(queue)
+    return timeline event { [[of]]: queue, [[has completed]]: true }
+
+helper async-pipeline-creation: “occur upon the (successful or unsuccessful) completion of pipeline creation for _pipeline_”
+
+  operation CompletionOfPipelineCreation(pipeline)
+    return timeline event { [[of]]: pipeline, [[has completed]]: true }
+
+helper dom-gpushadermodule-getcompilationinfo: “occur upon the (successful or unsuccessful) completion of shader module creation”
+
+  operation CompletionOfShaderModuleCreation(module)
+    return timeline event { [[of]]: module, [[has completed]]: true }
+
+# What is known of an adapter (§3.6.2.4): “if available”, which the adapter says itself.
+
+helper abstract-opdef-new-adapter-info: “If the vendor is known”
+
+  operation IsTheVendorKnown(adapter)
+    if adapter has field [[vendor]] then return true
+    return false
+
+helper abstract-opdef-new-adapter-info: “the name of _adapter_'s vendor as a normalized identifier string”
+
+  operation VendorAsANormalizedIdentifierString(adapter)
+    return adapter.[[vendor]]
+
+helper abstract-opdef-new-adapter-info: “If the architecture is known”
+
+  operation IsTheArchitectureKnown(adapter)
+    if adapter has field [[architecture]] then return true
+    return false
+
+helper abstract-opdef-new-adapter-info: “a normalized identifier string representing the family or class of adapters to which _adapter_ belongs”
+
+  operation ArchitectureAsANormalizedIdentifierString(adapter)
+    return adapter.[[architecture]]
+
+helper abstract-opdef-new-adapter-info: “If the device is known”
+
+  operation IsTheAdaptersDeviceKnown(adapter)
+    if adapter has field [[device]] then return true
+    return false
+
+helper abstract-opdef-new-adapter-info: “a normalized identifier string representing a vendor-specific identifier for _adapter_”
+
+  operation DeviceAsANormalizedIdentifierString(adapter)
+    return adapter.[[device]]
+
+helper abstract-opdef-new-adapter-info: “If a description is known”
+
+  operation IsADescriptionKnown(adapter)
+    if adapter has field [[description]] then return true
+    return false
+
+helper abstract-opdef-new-adapter-info: “a description of the _adapter_ as reported by the driver”
+
+  operation DescriptionReportedByTheDriver(adapter)
+    return adapter.[[description]]
+
+helper dom-gpuadapterinfo-subgroupminsize: “the smallest supported subgroup size”, which an adapter with "subgroups" has
+
+  operation SmallestSupportedSubgroupSize(adapter)
+    return adapter.[[smallest subgroup size]]
+
+helper dom-gpuadapterinfo-subgroupmaxsize: “the largest supported subgroup size”, which an adapter with "subgroups" has
+
+  operation LargestSupportedSubgroupSize(adapter)
+    return adapter.[[largest subgroup size]]

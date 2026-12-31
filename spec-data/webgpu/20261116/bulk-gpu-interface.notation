@@ -1,0 +1,34 @@
+clause dom-gpu-requestadapter: Content timeline steps:
+
+  operation GPU.requestAdapter(thisObject, options)
+    let contentTimeline = TheCurrentContentTimeline()
+    let promise = ? ANewPromise(#currentRealm())
+    let initializationSteps = closure()
+      let resolutionSteps = closure()
+        if adapter is not null then
+          perform Resolve(promise, NewGPUAdapterEncapsulating(adapter))
+        else
+          perform Resolve(promise, null)
+      perform RequirementsAreMet(closure())
+        if IsAFeatureLevelString(options["featureLevel"]) is false then return false
+      if #result() is false then
+        let adapter = null; perform IssueSteps(contentTimeline, resolutionSteps); return ~unused~
+      if options["featureLevel"] is "compatibility" then
+        if TheUserAgentChoosesToSupportCompatibilityMode() is true then set options["featureLevel"] = "compatibility" else set options["featureLevel"] = "core"
+      in one step
+        set adapter = ANewAdapterOrNull(options)
+        if adapter is not null then
+          set adapter.[[limits]] = SupportedLimitsOf(adapter); set adapter.[[features]] = SupportedFeaturesOf(adapter)
+          in one step
+            if IsAFallbackAdapter(adapter) is true then set adapter.[[fallback]] = true
+            else set #target() = false
+          set adapter.[[xrCompatible]] = options["xrCompatible"]
+          set adapter.[[default feature level]] = options["featureLevel"]
+      perform IssueSteps(contentTimeline, resolutionSteps)
+    perform IssueSteps(TheDeviceTimelineOf(thisObject), initializationSteps)
+    return promise
+
+clause dom-gpu-getpreferredcanvasformat: Content timeline steps:
+
+  operation GPU.getPreferredCanvasFormat(thisObject)
+    return TheOptimalFormatForDisplayingCanvases()

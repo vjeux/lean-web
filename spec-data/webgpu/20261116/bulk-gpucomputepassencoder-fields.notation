@@ -1,0 +1,14 @@
+clause dom-gpucomputepassencoder-command_encoder-slot: `GPUComputePassEncoder` has the following device timeline properties:
+
+  fields GPUComputePassEncoder
+    [[command_encoder]]: Object with slot [[GPUCommandEncoder]]
+
+clause dom-gpucomputepassencoder-endtimestampwrite-slot: `GPUComputePassEncoder` has the following device timeline properties:
+
+  fields GPUComputePassEncoder
+    [[endTimestampWrite]]: (null | GPU command) default null
+
+clause dom-gpucomputepassencoder-pipeline-slot: `GPUComputePassEncoder` has the following device timeline properties:
+
+  fields GPUComputePassEncoder
+    [[pipeline]]: Object with slot [[GPUComputePipeline]] default null

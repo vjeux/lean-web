@@ -1,0 +1,8 @@
+clause abstract-opdef-create-a-new-webgpu-object: To create a new WebGPU object(`GPUObjectBase` _parent_, interface _T_, `GPUObjectDescriptorBase` _descriptor_) (where _T_ extends `GPUObjectBase`), run the following content timeline steps:
+
+  operation CreateANewWebGPUObject(parent, T, descriptor)
+    let device = parent.[[device]]
+    let object = NewObject(T)
+    set object.[[device]] = device
+    set object.[[label]] = descriptor["label"]
+    return object

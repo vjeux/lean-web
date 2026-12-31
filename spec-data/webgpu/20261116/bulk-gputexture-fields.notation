@@ -1,0 +1,54 @@
+clause dom-gputexture-width: `GPUTexture` has the following immutable properties:
+
+  fields GPUTexture
+    [[width]]: integer
+
+clause dom-gputexture-height: `GPUTexture` has the following immutable properties:
+
+  fields GPUTexture
+    [[height]]: integer
+
+clause dom-gputexture-depthorarraylayers: `GPUTexture` has the following immutable properties:
+
+  fields GPUTexture
+    [[depthOrArrayLayers]]: integer
+
+clause dom-gputexture-miplevelcount: `GPUTexture` has the following immutable properties:
+
+  fields GPUTexture
+    [[mipLevelCount]]: integer
+
+clause dom-gputexture-samplecount: `GPUTexture` has the following immutable properties:
+
+  fields GPUTexture
+    [[sampleCount]]: integer
+
+clause dom-gputexture-dimension: `GPUTexture` has the following immutable properties:
+
+  fields GPUTexture
+    [[dimension]]: String
+
+clause dom-gputexture-format: `GPUTexture` has the following immutable properties:
+
+  fields GPUTexture
+    [[format]]: String
+
+clause dom-gputexture-usage: `GPUTexture` has the following immutable properties:
+
+  fields GPUTexture
+    [[usage]]: integer
+
+clause dom-gputexture-viewformats-slot: `GPUTexture` has the following immutable properties:
+
+  fields GPUTexture
+    [[viewFormats]]: List of String
+
+clause dom-gputexture-texturebindingviewdimension: `GPUTexture` has the following immutable properties:
+
+  fields GPUTexture
+    [[textureBindingViewDimension]]: String | undefined
+
+clause dom-gputexture-destroyed-slot: `GPUTexture` has the following device timeline properties:
+
+  fields GPUTexture
+    [[destroyed]]: Boolean default false

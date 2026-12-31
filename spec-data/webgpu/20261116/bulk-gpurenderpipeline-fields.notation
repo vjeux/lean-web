@@ -1,0 +1,14 @@
+clause dom-gpurenderpipeline-descriptor-slot: `GPURenderPipeline` has the following device timeline properties:
+
+  fields GPURenderPipeline
+    [[descriptor]]: ordered map
+
+clause dom-gpurenderpipeline-writesdepth-slot: `GPURenderPipeline` has the following device timeline properties:
+
+  fields GPURenderPipeline
+    [[writesDepth]]: Boolean
+
+clause dom-gpurenderpipeline-writesstencil-slot: `GPURenderPipeline` has the following device timeline properties:
+
+  fields GPURenderPipeline
+    [[writesStencil]]: Boolean

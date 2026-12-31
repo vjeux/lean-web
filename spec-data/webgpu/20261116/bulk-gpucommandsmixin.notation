@@ -1,0 +1,17 @@
+clause abstract-opdef-validate-the-encoder-state: To Validate the encoder state of `GPUCommandsMixin` _encoder_ run the following device timeline steps:
+
+  operation ValidateTheEncoderState(encoder)
+    in parts
+      if encoder.[[state]] is "open" then
+        return true
+      else if encoder.[[state]] is "locked" then
+        perform Invalidate(encoder); return false
+      else if encoder.[[state]] is "ended" then
+        perform GenerateAValidationError(TheGPUDeviceOf(encoder)); return false
+
+clause abstract-opdef-enqueue-a-command: To Enqueue a command on `GPUCommandsMixin` _encoder_ which issues the steps of a GPU Command _command_, run the following device timeline steps:
+
+  operation EnqueueACommand(encoder, command)
+    #append(command, encoder.[[commands]])
+    perform WhenExecutedAsPartOfACommandBuffer(encoder, closure(commandBuffer))
+      perform IssueTheStepsOf(command)

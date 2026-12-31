@@ -1,0 +1,14 @@
+clause dom-gpu-error-scope-errors-slot: GPU error scope has the following device timeline properties:
+
+  fields GPU error scope
+    [[errors]]: List of Object with slot [[GPUError]] default « »
+
+clause dom-gpu-error-scope-filter-slot: GPU error scope has the following device timeline properties:
+
+  fields GPU error scope
+    [[filter]]: String
+
+clause dom-gpudevice-errorscopestack-slot: `GPUDevice` has the following device timeline properties:
+
+  fields GPUDevice
+    [[errorScopeStack]]: List of GPU error scope

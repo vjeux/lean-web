@@ -1,0 +1,16 @@
+clause dom-gpupipelineerror-constructor: Content timeline steps:
+
+  operation new GPUPipelineError(thisObject, message, options)
+    set thisObject.[[name]] = "GPUPipelineError"
+    set thisObject.[[message]] = message
+    set thisObject.[[reason]] = options["reason"]
+
+clause pipelines/2: Pipelines
+
+  operation SerializeAGPUPipelineError(value, serialized)
+    perform DOMExceptionSerializationSteps(value, serialized)
+
+clause pipelines/3: Pipelines
+
+  operation DeserializeAGPUPipelineError(value, serialized)
+    perform DOMExceptionDeserializationSteps(value, serialized)

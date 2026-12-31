@@ -1,0 +1,9 @@
+clause dom-gpudevice-createcommandencoder: Content timeline steps:
+
+  operation GPUDevice.createCommandEncoder(thisObject, descriptor)
+    let e = CreateANewWebGPUObject(thisObject, TheInterface("GPUCommandEncoder"), descriptor)
+    let initializationSteps = closure()
+      let it = RequirementsAreMet(closure()); if it is false then perform GenerateAValidationError(TheGPUDeviceOf(thisObject)); perform Invalidate(e); return ~unused~
+        if IsLost(thisObject) is not false then return false
+    perform IssueSteps(TheDeviceTimelineOf(thisObject), initializationSteps)
+    return e

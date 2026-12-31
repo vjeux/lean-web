@@ -44,6 +44,8 @@
 "4d6f6e2c203231204f63742032303133" = "a date in the header blocks of RFC 7541 §C.5, which has it in groups of two bytes"
 "P/1.1 500 Internal Server Error\r\n" = "of the example in RFC 5861 §4.1, with the line ends of RFC 9112 §2.1"
 "\r\nConnection: upgrade\r\nUpgrade: w" = "of the examples in RFC 9110 §7.8, with the line ends of RFC 9112 §2.1"
+"^[a-z0-9]+(-[a-z0-9]+)*$" = "WebGPU §3.6.2.4: the pattern of a normalized identifier string, held to all of the string"
+"or dispatchWorkgroupsIndirect() " = "WebGPU §5.1.2: what the page says of `INDIRECT`, over the end of a line"
 "cofactored" = "a key of the requests of `lean-web-crypto`: the name of a choice of `Ed25519.Rule` (spec 063 FR16)"
 "data-view-out-of-bounds" = "the name of one of our corrections (spec 010 FR7), which its page in `docs/spec-issues/` and its program in `tests/profiles/` have too"
 "%TypedArray.prototype.copyWithin" = "an intrinsic of ECMA-262 (§23.2.3.6), by the name that its algorithm has here"

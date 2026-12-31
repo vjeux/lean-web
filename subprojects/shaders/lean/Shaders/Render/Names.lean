@@ -32,6 +32,9 @@ def topologies : List (String × Topology) := [("point-list", .pointList), ("lin
 /-- `GPUCullMode` (§10.3.2). -/
 def cullModes : List (String × Cull) := [("none", .none), ("front", .front), ("back", .back)]
 
+/-- `GPUFrontFace` (§10.3.2): whether a triangle whose corners go counterclockwise is seen from the front. -/
+def frontFaces : List (String × Bool) := [("ccw", true), ("cw", false)]
+
 /-- `GPUIndexFormat` (§10.3.7). -/
 def indexFormats : List (String × IndexFormat) := [("uint16", .uint16), ("uint32", .uint32)]
 

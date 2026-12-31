@@ -1,0 +1,27 @@
+clause dom-gpudebugcommandsmixin-pushdebuggroup: Content timeline steps:
+
+  operation GPUDebugCommandsMixin.pushDebugGroup(thisObject, groupLabel)
+    perform IssueSteps(TheDeviceTimelineOf(thisObject.[[device]]), closure())
+      in one step
+        perform ValidateTheEncoderState(thisObject)
+        if #result() is false then return ~unused~
+      perform PushOnto(groupLabel, thisObject.[[debug_group_stack]])
+
+clause dom-gpudebugcommandsmixin-popdebuggroup: Content timeline steps:
+
+  operation GPUDebugCommandsMixin.popDebugGroup(thisObject)
+    perform IssueSteps(TheDeviceTimelineOf(thisObject.[[device]]), closure())
+      in one step
+        perform ValidateTheEncoderState(thisObject)
+        if #result() is false then return ~unused~
+      let it = RequirementsAreMet(closure()); if it is false then perform Invalidate(thisObject); return ~unused~
+        if #isEmpty(thisObject.[[debug_group_stack]]) then return false
+      perform PopFrom(thisObject.[[debug_group_stack]])
+
+clause dom-gpudebugcommandsmixin-insertdebugmarker: Content timeline steps:
+
+  operation GPUDebugCommandsMixin.insertDebugMarker(thisObject, markerLabel)
+    perform IssueSteps(TheDeviceTimelineOf(thisObject.[[device]]), closure())
+      in one step
+        perform ValidateTheEncoderState(thisObject)
+        if #result() is false then return ~unused~

@@ -1,0 +1,22 @@
+clause dom-gpucommandencoder-resolvequeryset: Content timeline steps:
+
+  operation GPUCommandEncoder.resolveQuerySet(thisObject, querySet, firstQuery, queryCount, destination, destinationOffset)
+    perform IssueSteps(TheDeviceTimelineOf(thisObject.[[device]]), closure())
+      in one step
+        perform ValidateTheEncoderState(thisObject)
+        if #result() is false then return ~unused~
+      let it = RequirementsAreMet(closure()); if it is false then perform Invalidate(thisObject); return ~unused~
+        if IsValidToUseWith(querySet, thisObject) is not true then return false
+        if IsValidToUseWith(destination, thisObject) is not true then return false
+        if IncludesTheBits(destination.[[usage]], 512) is not true then return false
+        if firstQuery >= querySet.[[count]] then return false
+        if firstQuery + queryCount > querySet.[[count]] then return false
+        if IsAMultipleOf(destinationOffset, 256) is not true then return false
+        if not destinationOffset + 8 * queryCount <= destination.[[size]] then return false
+      perform EnqueueACommand(thisObject, closure())
+        let queryIndex = firstQuery
+        let offset = destinationOffset
+        while queryIndex < firstQuery + queryCount
+          perform WriteTheQueryResult(destination, offset, querySet, queryIndex)
+          set queryIndex = queryIndex + 1
+          set offset = offset + 8

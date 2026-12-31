@@ -1,0 +1,18 @@
+# What is missing here (spec 004 FR17, FR25): the steps that are left out, by algorithm and place, the operations that the algorithms
+# call and nothing defines, and the words of the text that neither a step nor a unit has. A run that gets to such a step or
+# operation stops and names it. `notation web lists` writes this list, and `gen --check` compares it.
+
+[operations]
+QueueAGlobalTask: IssueSteps, QueueAGlobalTaskForGPUDevice, QueueAnAutomaticExpiryTask
+SetAnEventHandlerIDLAttribute: set GPUDevice.onuncapturederror
+TheColorConvertedBetween: WithTheColorEncodingOf
+TheValueOfAnEventHandlerIDLAttribute: get GPUDevice.onuncapturederror
+
+# The slots that the steps of a member read of its object, and those that a definition names and steps read, that no text gives: they need an entry `fields X`, or a run stops there.
+[slots]
+GPUBindingCommandsMixin.[[usage scope]]: GPUBindingCommandsMixin.setBindGroup
+GPUComputePassEncoder.[[usage scope]]: GPUComputePassEncoder.dispatchWorkgroups, GPUComputePassEncoder.dispatchWorkgroupsIndirect
+
+# The aliases that the text begins with “Set” and not with “Let”: whoever reads the steps sees here that no name is one with a mistake.
+[begun with set]
+GPUBuffer.mapAsync: deviceLost

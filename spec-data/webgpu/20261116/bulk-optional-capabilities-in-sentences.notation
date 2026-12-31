@@ -1,0 +1,4 @@
+clause enabled-for: A `GPUFeatureName` _feature_ is enabled for a `GPUObjectBase` _object_ if and only if
+
+  operation IsEnabledFor(feature, object)
+    if FeaturesOf(object.[[device]]) contains feature then return true else return false

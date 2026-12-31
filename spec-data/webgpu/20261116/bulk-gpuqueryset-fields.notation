@@ -1,0 +1,14 @@
+clause dom-gpuqueryset-type: `GPUQuerySet` has the following immutable properties:
+
+  fields GPUQuerySet
+    [[type]]: String
+
+clause dom-gpuqueryset-count: `GPUQuerySet` has the following immutable properties:
+
+  fields GPUQuerySet
+    [[count]]: integer
+
+clause dom-gpuqueryset-destroyed-slot: `GPUQuerySet` has the following device timeline properties:
+
+  fields GPUQuerySet
+    [[destroyed]]: Boolean default false

@@ -1,0 +1,4 @@
+clause dom-gpudevice-queue: `GPUDevice` has the following immutable properties:
+
+  fields GPUDevice
+    [[queue]]: Object with slot [[GPUQueue]]

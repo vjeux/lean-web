@@ -1,0 +1,34 @@
+clause dom-gpurenderbundle-command_list-slot: [[command_list]]
+
+  fields GPURenderBundle
+    [[command_list]]: List of GPU command
+
+clause dom-gpurenderbundle-used_bind_groups-slot: [[used_bind_groups]]
+
+  fields GPURenderBundle
+    [[used_bind_groups]]: List of Object with slot [[GPUBindGroup]]
+
+clause dom-gpurenderbundle-usage-scope-slot: [[usage scope]]
+
+  fields GPURenderBundle
+    [[usage scope]]: ordered map default MapOf()
+
+clause dom-gpurenderbundle-layout-slot: [[layout]]
+
+  fields GPURenderBundle
+    [[layout]]: ordered map
+
+clause dom-gpurenderbundle-depthreadonly-slot: [[depthReadOnly]]
+
+  fields GPURenderBundle
+    [[depthReadOnly]]: Boolean
+
+clause dom-gpurenderbundle-stencilreadonly-slot: [[stencilReadOnly]]
+
+  fields GPURenderBundle
+    [[stencilReadOnly]]: Boolean
+
+clause dom-gpurenderbundle-drawcount-slot: [[drawCount]]
+
+  fields GPURenderBundle
+    [[drawCount]]: integer

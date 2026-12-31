@@ -1,0 +1,4 @@
+clause dom-gpudevice-lost: `GPUDevice` has the following additional attributes:
+
+  fields GPUDevice
+    [[lost]]: Object

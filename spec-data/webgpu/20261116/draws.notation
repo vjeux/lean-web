@@ -1,0 +1,265 @@
+# What a draw and a dispatch work with (spec 010 FR2, spec 026 FR3; §16.1, §17.2.1, §23).
+#
+# `TheSamplesThatADrawPasses` and `RunTheWorkgroups` are operations of the host over `Shaders.Render.draw` and `Shaders.Wgsl.dispatch` (`lean/Web/Gpu/Draw.lean`). They get a Record with
+# plain data: the bytes of buffers and images, the descriptor of the pipeline, and the numbers of the state. No GPU object is in it.
+
+helper dom-gpurendercommandsmixin-draw: “Draw _instanceCount_ instances, starting with instance _firstInstance_, of primitives consisting of _vertexCount_ vertices, starting with vertex _firstVertex_, with the states from _bindingState_ and _renderState_.”
+
+  operation Draw(bindingState, renderState, call)
+    perform DrawWithTheStates(bindingState, renderState, Record { [[count]]: call.[[vertexCount]], [[instance count]]: call.[[instanceCount]], [[first]]: call.[[firstVertex]], [[baseVertex]]: 0, [[first instance]]: call.[[firstInstance]], [[is indexed]]: false })
+
+helper dom-gpurendercommandsmixin-drawindexed: “… of primitives consisting of _indexCount_ indexed vertices, starting with index _firstIndex_ from vertex _baseVertex_, with the states from _bindingState_ and _renderState_”
+
+  operation DrawIndexed(bindingState, renderState, call)
+    perform DrawWithTheStates(bindingState, renderState, Record { [[count]]: call.[[indexCount]], [[instance count]]: call.[[instanceCount]], [[first]]: call.[[firstIndex]], [[baseVertex]]: call.[[baseVertex]], [[first instance]]: call.[[firstInstance]], [[is indexed]]: true })
+
+helper dom-gpurendercommandsmixin-draw: “the main rendering algorithm” (§23.2). The samples that passed all tests are counted for the occlusion query that is the last one that has begun
+
+  operation DrawWithTheStates(bindingState, renderState, call)
+    let descriptor = DescriptorOf(bindingState.[[pipeline]])
+    let job = Record { [[call]]: call, [[descriptor]]: descriptor, [[vertex]]: StageToRun(1, descriptor["vertex"]), [[fragment]]: null, [[index buffer]]: null }
+    if MapHas(descriptor, "fragment") is true then set job.[[fragment]] = StageToRun(2, descriptor["fragment"])
+    set job.[[bindings]] = ResourcesToRunWith(bindingState)
+    set job.[[immediates]] = bindingState.[[immediate_data]]
+    set job.[[vertex buffers]] = VertexBuffersToDrawWith(bindingState, descriptor["vertex"])
+    let indexBuffer = bindingState.[[index_buffer]]
+    if indexBuffer is not null then
+      set job.[[index buffer]] = Record { [[block]]: AllocationOf(indexBuffer), [[format]]: bindingState.[[index_format]], [[offset]]: bindingState.[[index_buffer_offset]], [[size]]: bindingState.[[index_buffer_size]] }
+    let color = renderState.[[blendConstant]]
+    set job.[[viewport]] = renderState.[[viewport]]
+    set job.[[scissor]] = renderState.[[scissorRect]]
+    set job.[[blend constant]] = « RedOfAColor(color), GreenOfAColor(color), BlueOfAColor(color), AlphaOfAColor(color) »
+    set job.[[stencil reference]] = renderState.[[stencilReference]]
+    set job.[[colors]] = ImagesOfTheColorAttachments(renderState.[[colorAttachments]])
+    set job.[[depth]] = ImageOfTheAspect(renderState.[[depthStencilAttachment]], "depth")
+    set job.[[stencil]] = ImageOfTheAspect(renderState.[[depthStencilAttachment]], "stencil")
+    let index = renderState.[[occlusionQueryIndex]]
+    let passed = TheSamplesThatADrawPasses(job)
+    set renderState.[[passed]][index] = ItsValueOrZero(renderState.[[passed]], index) + passed
+
+helper dom-gpucomputepassencoder-dispatchworkgroups: “Execute a grid of workgroups with dimensions [_workgroupCountX_, _workgroupCountY_, _workgroupCountZ_] with _bindingState_.[[pipeline]] using _bindingState_.[[bind_groups]].”
+
+  operation ExecuteAGridOfWorkgroups(bindingState, count)
+    let descriptor = DescriptorOf(bindingState.[[pipeline]])
+    let job = Record { [[compute]]: StageToRun(4, descriptor["compute"]), [[count]]: count }
+    set job.[[bindings]] = ResourcesToRunWith(bindingState)
+    set job.[[immediates]] = bindingState.[[immediate_data]]
+    perform RunTheWorkgroups(job)
+
+helper abstract-opdef-get-the-entry-point: a stage as it is run: the source of its module, the entry point, and its constants
+
+  operation StageToRun(stage, stageDescriptor)
+    let code = DescriptorOf(stageDescriptor["module"])["code"]
+    return Record { [[code]]: code, [[name]]: GetTheEntryPoint(stage, stageDescriptor).[[name]], [[constants]]: ConstantsOf(stageDescriptor) }
+
+# Resources (§8.2, §14.1): each entry of each bind group that is set, a buffer with its dynamic offset.
+
+helper gpubindgroup-bound-buffer-ranges: the resources “under group index and binding `GPUBindGroupLayoutEntry.binding`”; the dynamic offsets go to the buffers that have one “sorted by _bindGroupEntry_.`binding`”
+
+  operation ResourcesToRunWith(bindingState)
+    let resources = « »
+    for each (group, bindGroup) in bindingState.[[bind_groups]]
+      let dynamicOffsets = ItsValueOrNull(bindingState.[[dynamic_offsets]], group)
+      let used = 0
+      for each entry in SortedByTheirBinding(bindGroup.[[entries]])
+        let dynamicOffset = 0
+        if OptionalEntry(bindGroup.[[layout]].[[entryMap]][entry["binding"]], "buffer", "hasDynamicOffset") is true then
+          set dynamicOffset = dynamicOffsets[used]
+          set used = used + 1
+        #append(Record { [[group]]: group, [[binding]]: entry["binding"], [[resource]]: ResourceToRunWith(entry["resource"], dynamicOffset) }, resources)
+    return resources
+
+helper gpubindgroup-bound-buffer-ranges: a buffer as its bytes from an offset on, a texture as the images of its view, a sampler as its descriptor; a run with an external texture stops there
+
+  operation ResourceToRunWith(resource, dynamicOffset)
+    if resource is an Object with slot [[GPUSampler]] then return shader sampler { [[descriptor]]: resource.[[descriptor]] }
+    if resource is an Object with slot [[GPUExternalTexture]] then return ~an external texture~
+    if resource is an Object with slot [[GPUTexture]] or resource is an Object with slot [[GPUTextureView]] then return TextureToRunWith(GetAsTextureView(resource))
+    let bound = CloneAMap(GetAsBufferBinding(resource))
+    set bound["offset"] = bound["offset"] + dynamicOffset
+    return shader buffer { [[block]]: AllocationOf(bound["buffer"]), [[offset]]: bound["offset"], [[size]]: EffectiveBufferBindingSize(bound) }
+
+helper gputextureview-subresources: the images of a view, by its mip levels and in each by its layers
+
+  operation TextureToRunWith(view)
+    let descriptor = view.[[descriptor]]
+    let levels = « »
+    for each mipLevel in IntegersBetween(descriptor["baseMipLevel"], descriptor["baseMipLevel"] + descriptor["mipLevelCount"] - 1)
+      let layers = « »
+      for each arrayLayer in IntegersBetween(descriptor["baseArrayLayer"], descriptor["baseArrayLayer"] + descriptor["arrayLayerCount"] - 1)
+        #append(ImageOf(AspectOf(MipLevelOf(ArrayLayerOf(view.[[texture]], arrayLayer), mipLevel), descriptor["aspect"])), layers)
+      #append(layers, levels)
+    let isFilterable = IsFilterable(descriptor["format"], view)
+    let texture = shader texture { [[levels]]: levels, [[format]]: descriptor["format"], [[samples]]: view.[[texture]].[[sampleCount]], [[is filterable]]: isFilterable }
+    set texture.[[dimension]] = descriptor["dimension"]
+    set texture.[[swizzle]] = descriptor["swizzle"]
+    return texture
+
+helper dom-gpurendercommandsmixin-setvertexbuffer: each vertex buffer layout of a pipeline with “the buffer, offset, and size at slot _i_” (§23.2.2)
+
+  operation VertexBuffersToDrawWith(bindingState, vertex)
+    let buffers = « »
+    for each tuple (slot, layout) in ByTheirIndex(ItsValueOrNoItems(vertex, "buffers"))
+      if layout is not one of (null, undefined) and MapHas(bindingState.[[vertex_buffers]], slot) is true then
+        let block = AllocationOf(bindingState.[[vertex_buffers]][slot])
+        #append(Record { [[layout]]: layout, [[block]]: block, [[offset]]: bindingState.[[vertex_buffer_offsets]][slot], [[size]]: bindingState.[[vertex_buffer_sizes]][slot] }, buffers)
+    return buffers
+
+helper dom-gpurendercommandsmixin-setvertexbuffer: a member that is a sequence, and an empty one where it isn't there
+
+  operation ItsValueOrNoItems(map, key)
+    if ItsValueOrNull(map, key) is null then return « »
+    return map[key]
+
+# Attachments (§17.1.1): the image that is drawn into, the slice of it, and the format that the view gives it.
+
+helper dom-gpucommandencoder-beginrenderpass: “_descriptor_.`colorAttachments`”, null where there is none
+
+  operation ImagesOfTheColorAttachments(attachments)
+    let images = « »
+    for each attachment in attachments
+      if attachment is one of (null, undefined) then #append(null, images)
+      else #append(ImageToDrawInto(DepthSliceOfAView(attachment["view"], ItsValueOrZero(attachment, "depthSlice")), GetAsTextureView(attachment["view"])), images)
+    return images
+
+helper dom-gpucommandencoder-beginrenderpass: “the depth subresource of _depthStencilView_”, “the stencil subresource”, if there is one
+
+  operation ImageOfTheAspect(attachment, aspect)
+    if attachment is one of (null, undefined) then return null
+    let view = GetAsTextureView(attachment["view"])
+    if AspectsOfTheFormat(view.[[texture]].[[format]]) does not contain aspect then return null
+    return ImageToDrawInto(AspectOfAView(view, aspect), view)
+
+helper dom-gpucommandencoder-beginrenderpass: a region that is drawn into
+
+  operation ImageToDrawInto(region, view)
+    return Record { [[image]]: ImageOf(region), [[slice]]: region.[[slice]], [[format]]: FormatOfTheAspect(view.[[descriptor]]["format"], region.[[aspect]]) }
+
+helper depth-formats: “Aspect-specific format” of the aspect of a subresource; the format itself for a color
+
+  operation FormatOfTheAspect(format, aspect)
+    if aspect is "color" then return format
+    return AspectSpecificFormat(format, #stringConcat(aspect, "-only"))
+
+# The canvas (§21). A bitmap has four components in rows from the top, each a byte or an `f16`.
+
+helper abstract-opdef-get-a-copy-of-the-image-contents-of-a-context: what the texture holds goes to the drawing buffer, which is “the `GPUTexture`'s underlying storage”
+
+  operation WriteTheTextureToItsDrawingBuffer(texture)
+    let drawingBuffer = texture.[[device]].[[drawing buffers]][texture]
+    let data = AllocationOf(texture)[0].[[data]]
+    let bytes = BytesOfMemory(data, 0, data.[[size]])
+    if texture.[[format]] is not "bgra8unorm" then #storeBytes(bytes, drawingBuffer.[[data]], 0)
+    else
+      for each i in IntegersBetween(0, #listLength(bytes) / 4 - 1)
+        #storeBytes(« bytes[4 * i + 2], bytes[4 * i + 1], bytes[4 * i], bytes[4 * i + 3] », drawingBuffer.[[data]], 4 * i)
+
+helper dom-gpuqueue-copyexternalimagetotexture: the format whose texels the pixels of a bitmap are
+
+  operation FormatOfABitmap(image)
+    if image.[[color type]] is "float16" then return "rgba16float"
+    return "rgba8unorm"
+
+helper dom-gpuqueue-copyexternalimagetotexture: “the color-managed color value of the pixel at (_srcOrigin_.x + _x_, _srcOrigin_.y + _srcY_) of _source_.`source`”: its numbers, with what they mean
+
+  operation ColorManagedColorOfThePixel(source, x, y)
+    if source is an Object with slot [[ImageData]] then
+      if source.[[pixelFormat]] is "rgba-float16" then let format = "rgba16float" else let format = "rgba8unorm"
+      let size = BytesOfATexelBlock(format)
+      let array = source.[[data]]
+      let bytes = #bytesAt(array.[[ViewedArrayBuffer]].[[ArrayBufferData]], array.[[ByteOffset]] + (y * source.[[width]] + x) * size, size)
+      return color-managed color { [[components]]: ComponentsOfATexel(bytes, format), [[color space]]: source.[[colorSpace]], [[premultiplied]]: false }
+    let image = TheSourceImageOf(source)
+    let format = FormatOfABitmap(image)
+    let size = BytesOfATexelBlock(format)
+    let components = ComponentsOfATexel(#bytesAt(image.[[data]], (y * image.[[width]] + x) * size, size), format)
+    return color-managed color { [[components]]: components, [[color space]]: image.[[color space]], [[premultiplied]]: image.[[premultiplied]] }
+
+helper dom-gpuqueue-copyexternalimagetotexture: “the numeric RGBA value resulting from applying any color encoding required by _destination_.`colorSpace` and _destination_.`premultipliedAlpha` to _srcColor_”
+
+  operation WithTheColorEncodingOf(color, colorSpace, premultipliedAlpha)
+    let components = color.[[components]]
+    if color.[[color space]] is colorSpace and color.[[premultiplied]] is premultipliedAlpha then return components
+    if color.[[premultiplied]] is true then set components = DividedByTheAlpha(components)
+    if color.[[color space]] is not colorSpace then set components = TheColorConvertedBetween(components, color.[[color space]], colorSpace)
+    if premultipliedAlpha is true then set components = MultipliedByTheAlpha(components)
+    return components
+
+helper dom-gpuqueue-copyexternalimagetotexture: “RGB channels premultiplied by the alpha channel”
+
+  operation MultipliedByTheAlpha(components)
+    let (red, green, blue, alpha) = components
+    return « red * alpha, green * alpha, blue * alpha, alpha »
+
+helper dom-gpuqueue-copyexternalimagetotexture: the other way round, where a pixel without alpha stays as it is
+
+  operation DividedByTheAlpha(components)
+    let (red, green, blue, alpha) = components
+    if alpha is 0 then return components
+    return « red / alpha, green / alpha, blue / alpha, alpha »
+
+helper dom-gpuqueue-copyexternalimagetotexture: “the sRGB non-linear-to-linear conversion” of the color; the alpha stays as it is
+
+  operation SRGBNonLinearToLinear(components)
+    let (red, green, blue, alpha) = components
+    return « LinearFromSRGBOfAnySize(red), LinearFromSRGBOfAnySize(green), LinearFromSRGBOfAnySize(blue), alpha »
+
+helper dom-gpuqueue-copyexternalimagetotexture: “an equivalent texel representation of _dstColor_”
+
+  operation TexelBlockOfTheColor(components, format)
+    return TexelOfTheValue(WGSL value { [[type]]: "f32", [[components]]: components }, format)
+
+# External textures (§6.3). The device keeps the last import of each source, and the image of each external texture that has not expired.
+
+helper dom-gpudevice-importexternaltexture: “the current image contents of _source_ are the same as the most recent `importExternalTexture()` call with the same _descriptor_ (ignoring `label`)”
+
+  operation IsTheImageOfTheMostRecentImport(device, source, descriptor)
+    let imports = device.[[device]].[[imports]]
+    if MapHas(imports, source) is false or imports[source].[[color space]] is not descriptor["colorSpace"] then return false
+    let previous = imports[source].[[contents]]
+    let image = TheSourceImageOf(source)
+    if image.[[width]] is not previous.[[width]] or image.[[height]] is not previous.[[height]] then return false
+    return AreTheSame(#bytesAt(image.[[data]], 0, #byteCount(image.[[data]])), #bytesAt(previous.[[data]], 0, #byteCount(previous.[[data]])))
+
+helper dom-gpudevice-importexternaltexture: “the `GPUExternalTexture` returned previously”
+
+  operation TheGPUExternalTextureReturnedPreviously(device, source)
+    return device.[[device]].[[imports]][source].[[result]]
+
+helper dom-gpudevice-importexternaltexture: “converting the current image contents of _source_ into the color space _descriptor_.`colorSpace` with unpremultiplied alpha”
+
+  operation CurrentImageContentsConvertedTo(source, colorSpace)
+    let image = CopyOfABitmap(TheSourceImageOf(source))
+    let format = FormatOfABitmap(image)
+    let size = BytesOfATexelBlock(format)
+    for each i in IntegersBetween(0, image.[[width]] * image.[[height]] - 1)
+      let color = ColorManagedColorOfThePixel(image, i modulo image.[[width]], #floor(i / image.[[width]]))
+      #storeBytes(TexelBlockOfTheColor(WithTheColorEncodingOf(color, colorSpace, false), format), image.[[data]], i * size)
+    set image.[[color space]] = colorSpace
+    set image.[[premultiplied]] = false
+    return image
+
+helper dom-gpudevice-importexternaltexture: “a new `GPUExternalTexture` object wrapping _data_”
+
+  operation NewGPUExternalTextureWrapping(data, device, source)
+    let result = NewObject(TheInterface("GPUExternalTexture"))
+    set result.[[device]] = device.[[device]]
+    set device.[[device]].[[external images]][result] = data
+    set device.[[device]].[[imports]][source] = Record { [[contents]]: CopyOfABitmap(TheSourceImageOf(source)), [[color space]]: data.[[color space]], [[image]]: data, [[result]]: result }
+    return result
+
+helper dom-gpudevice-importexternaltexture: “when _source_ is closed, run the following steps”: the frame keeps them, for the steps of WebCodecs that close it (its §9.4.5, “Close VideoFrame”)
+
+  operation WhenClosed(frame, steps)
+    #append(steps, frame.[[steps when it is closed]])
+
+helper dom-gpudevice-importexternaltexture: “releasing ownership of the underlying resource”
+
+  operation ReleaseOwnershipOfTheResourceOf(texture)
+    perform MapRemove(texture.[[device]].[[external images]], texture)
+
+helper dom-gpudevice-importexternaltexture: “renewing ownership of the underlying resource”
+
+  operation RenewOwnershipOfTheResourceOf(texture)
+    for each (source, import) in texture.[[device]].[[imports]]
+      if import.[[result]] is texture then set texture.[[device]].[[external images]][texture] = import.[[image]]

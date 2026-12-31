@@ -21,6 +21,7 @@ import Web.Gen.Uts35.R49.Program
 import Web.Gen.Uts46.R1800.Program
 import Web.Gen.WasmJsApi.R20261211.Program
 import Web.Gen.WasmWebApi.R20261211.Program
+import Web.Gen.Webgpu.R20261116.Program
 import Web.Gen.Woff.R20121213.Program
 import Web.Gen.Woff2.R20240808.Program
 import Web.Gen.Webidl.R202609.Declared
@@ -33,6 +34,7 @@ import Web.Gen.FilterEffects.R20181218.Declared
 import Web.Gen.Svg2.R20261006.Declared
 import Web.Gen.WasmJsApi.R20261211.Declared
 import Web.Gen.WasmWebApi.R20261211.Declared
+import Web.Gen.Webgpu.R20261116.Declared
 
 /-! The web standards at the versions of the default set. -/
 
@@ -65,6 +67,7 @@ def programs : List Program :=
     Web.Gen.Uts46.R1800.program,
     Web.Gen.WasmJsApi.R20261211.program,
     Web.Gen.WasmWebApi.R20261211.program,
+    Web.Gen.Webgpu.R20261116.program,
     Web.Gen.Woff.R20121213.program,
     Web.Gen.Woff2.R20240808.program]
 
@@ -80,7 +83,8 @@ def declared : List (List Web.Idl.Definition) :=
     Web.Gen.FilterEffects.R20181218.Declared.declarations,
     Web.Gen.Svg2.R20261006.Declared.declarations,
     Web.Gen.WasmJsApi.R20261211.Declared.declarations,
-    Web.Gen.WasmWebApi.R20261211.Declared.declarations]
+    Web.Gen.WasmWebApi.R20261211.Declared.declarations,
+    Web.Gen.Webgpu.R20261116.Declared.declarations]
 
 /-- The algorithms that have the steps of a member and another name than the member's own. -/
 def otherNames : List (List (Name × Name)) :=
@@ -94,7 +98,8 @@ def otherNames : List (List (Name × Name)) :=
     Web.Gen.FilterEffects.R20181218.Declared.otherNames,
     Web.Gen.Svg2.R20261006.Declared.otherNames,
     Web.Gen.WasmJsApi.R20261211.Declared.otherNames,
-    Web.Gen.WasmWebApi.R20261211.Declared.otherNames]
+    Web.Gen.WasmWebApi.R20261211.Declared.otherNames,
+    Web.Gen.Webgpu.R20261116.Declared.otherNames]
 
 /-- The algorithms that give the objects of an interface their first state, each with the slots that it sets. -/
 def firstStates : List (List (Name × Name × List Name)) :=
@@ -108,6 +113,7 @@ def firstStates : List (List (Name × Name × List Name)) :=
     Web.Gen.FilterEffects.R20181218.Declared.firstStates,
     Web.Gen.Svg2.R20261006.Declared.firstStates,
     Web.Gen.WasmJsApi.R20261211.Declared.firstStates,
-    Web.Gen.WasmWebApi.R20261211.Declared.firstStates]
+    Web.Gen.WasmWebApi.R20261211.Declared.firstStates,
+    Web.Gen.Webgpu.R20261116.Declared.firstStates]
 
 end Web.Gen.Latest

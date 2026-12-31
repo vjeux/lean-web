@@ -1,0 +1,17 @@
+clause dom-gpucommandencoder-finish: Content timeline steps:
+
+  operation GPUCommandEncoder.finish(thisObject, descriptor)
+    let commandBuffer = NewObject(TheInterface("GPUCommandBuffer"))
+    let finishSteps = closure()
+      let validationSucceeded = RequirementsAreMet(closure())
+        if IsValid(thisObject) is not true then return false
+        if thisObject.[[state]] is not "open" then return false
+        if not #isEmpty(thisObject.[[debug_group_stack]]) then return false
+      set thisObject.[[state]] = "ended"
+      if validationSucceeded is false then
+        perform GenerateAValidationError(TheGPUDeviceOf(thisObject))
+        return AnInvalidated(thisObject, "GPUCommandBuffer")
+      set commandBuffer.[[command_list]] = thisObject.[[commands]]
+      set commandBuffer.[[used_bind_groups]] = thisObject.[[used_bind_groups]]
+    perform IssueSteps(TheDeviceTimelineOf(thisObject.[[device]]), finishSteps)
+    return commandBuffer

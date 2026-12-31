@@ -1,0 +1,19 @@
+clause dom-gpubindgroup-layout-slot: `GPUBindGroup` has the following device timeline properties:
+
+  fields GPUBindGroup
+    [[layout]]: Object with slot [[GPUBindGroupLayout]]
+
+clause dom-gpubindgroup-entries-slot: `GPUBindGroup` has the following device timeline properties:
+
+  fields GPUBindGroup
+    [[entries]]: List of ordered map
+
+clause dom-gpubindgroup-usedresources-slot: `GPUBindGroup` has the following device timeline properties:
+
+  fields GPUBindGroup
+    [[usedResources]]: usage scope
+
+clause dom-gpubindgroupentry-prevalidatedsize-slot: `GPUBindGroupEntry` has the following device timeline properties:
+
+  fields GPUBindGroupEntry
+    [[prevalidatedSize]]: Boolean

@@ -1,0 +1,379 @@
+# What WebGPU's steps ask of images, canvases and numbers (spec 010 FR2, spec 026). A bitmap is the one of HTML's canvas (spec-data/html/), RGBA in rows from the top.
+
+# Conversions (§3.12).
+
+helper abstract-opdef-to-wgsl-type: “Assert _idlValue_ is a finite value”
+
+  operation IsAFiniteValue(value)
+    if value is one of (NaN𝔽, +∞𝔽, -∞𝔽) then return false
+    return true
+
+helper abstract-opdef-to-wgsl-type: “the ECMAScript Number resulting from ! converting _idlValue_ to an ECMAScript value”
+
+  operation ConvertToAnECMAScriptValue(value): normal | throw
+    return ConvertAnyToJavaScript(value)
+
+helper abstract-opdef-to-wgsl-type: “the WGSL … value corresponding to” an IDL value
+
+  operation WGSLValueOf(type, value)
+    return WGSL value { [[type]]: type, [[components]]: « value » }
+
+helper abstract-opdef-to-wgsl-type: “the result of ! converting the WGSL `f32` value to `f16` as defined in WGSL floating point conversion”: the nearest number that `f16` has
+
+  operation F32ConvertedToF16(value)
+    let number = #floatFromBytes(#floatToBytes(value.[[components]][0], ~binary16~), ~binary16~)
+    return WGSLValueOf("f16", number)
+
+helper abstract-opdef-to-a-texel-value-of-texture-format: “a WGSL value of type `vec4<_T_>`, where the 4 components are the RGBA channels of _color_”
+
+  operation WGSLVec4Of(type, values)
+    let components = « »
+    for each value in values
+      #append(value.[[components]][0], components)
+    return WGSL value { [[type]]: type, [[components]]: components }
+
+# Promises.
+
+helper dom-gpubuffer-mapasync: “Assert _p_ is pending.”
+
+  operation IsPending(promise)
+    if promise.[[Promise]].[[PromiseState]] is ~pending~ then return true
+    return false
+
+helper dom-gpubuffer-mapasync: “Assert _p_ is rejected.”
+
+  operation IsRejected(promise)
+    if promise.[[Promise]].[[PromiseState]] is ~rejected~ then return true
+    return false
+
+# Mapped ranges (§5.3).
+
+helper dom-gpubuffer-getmappedrange: “create an ArrayBuffer of size _rangeSize_, but with its pointer mutably referencing the content of _data_ at offset …”: it has the bytes, and `unmap()` takes them back from it, since nothing can see them in between. The mapping keeps which part each view is
+
+  operation CreateAnArrayBufferReferencing(mapping, data, offset, size): normal | throw
+    let view = ? AllocateArrayBuffer(%ArrayBuffer%, size)
+    #storeBytes(#bytesAt(data, offset, size), view.[[ArrayBufferData]], 0)
+    if mapping has no field [[parts]] then set mapping.[[parts]] = « »
+    #append(Record { [[view]]: view, [[offset]]: offset, [[size]]: size }, mapping.[[parts]])
+    return view
+
+helper dom-gpubuffer-unmap: what was written to a view is in the data that it references
+
+  operation TakeTheBytesOfAView(mapping, view)
+    for each part in mapping.[[parts]] satisfying (part.[[view]] is view)
+      if IsDetachedBuffer(view) is false then #storeBytes(#bytesAt(view.[[ArrayBufferData]], 0, part.[[size]]), mapping.[[data]], part.[[offset]])
+
+helper dom-gpubuffer-getmappedrange: “does not overlap another range”, by the place that each view has in the mapping
+
+  operation OverlapsAnotherRangeIn(range, mapping)
+    if mapping has no field [[parts]] then return false
+    for each part in mapping.[[parts]]
+      let start = mapping.[[range]][0] + part.[[offset]]
+      if range[0] < start + part.[[size]] and start < range[1] then return true
+    return false
+
+helper dom-gpubindingcommandsmixin-setbindgroup: “_dynamicOffsetsData_.`length`”, as the getter of ECMA-262 says it (§23.2.3.21): 0 for an array that is out of the bounds of its buffer
+
+  operation LengthOfATypedArray(array)
+    let record = MakeTypedArrayWithBufferWitnessRecord(array, ~seq-cst~)
+    if IsTypedArrayOutOfBounds(record) is true then return 0
+    return TypedArrayLength(record)
+
+helper dom-gpubindingcommandsmixin-setbindgroup: “a list containing the range, starting at index _start_, of _length_ elements of a copy of _data_”
+
+  operation ElementsOfTheRange(data, start, length)
+    let elements = « »
+    for each i in IntegersBetween(start, start + length - 1)
+      #append(#toMath(! Get(data, ! ToString(#toNumber(i)))), elements)
+    return elements
+
+# Canvases (§21).
+
+helper abstract-opdef-get-a-copy-of-the-image-contents-of-a-context: “a transparent black image of the same size as _canvas_”
+
+  operation ATransparentBlackImageOfTheSizeOf(canvas)
+    return NewTransparentBlackBitmap(canvas.[[width]], canvas.[[height]], "unorm8", "srgb")
+
+helper abstract-opdef-replace-the-drawing-buffer: “a transparent black image of the same size as _context_.`canvas`”, tagged with the color space of the configuration, and with "srgb" without one
+
+  operation ADrawingBufferFor(canvas, configuration)
+    let image = ATransparentBlackImageOfTheSizeOf(canvas)
+    if configuration is not null and configuration["format"] is "rgba16float" then
+      set image.[[color type]] = "float16"
+      set image.[[data]] = #newDataBlock(8 * image.[[width]] * image.[[height]])
+    if configuration is null then set image.[[color space]] = "srgb" else set image.[[color space]] = configuration["colorSpace"]
+    return image
+
+helper abstract-opdef-get-a-copy-of-the-image-contents-of-a-context: “a copy of” an image
+
+  operation CopyOfTheImage(image)
+    return CopyOfABitmap(image)
+
+helper abstract-opdef-get-a-copy-of-the-image-contents-of-a-context: “Clear the alpha channel of _snapshot_ to 1.0.”
+
+  operation ClearTheAlphaChannelToOne(image)
+    if image.[[color type]] is "float16" then let one = #floatToBytes(1𝔽, ~binary16~) else let one = « 255 »
+    let size = #listLength(one)
+    for each i in IntegersBetween(0, image.[[width]] * image.[[height]] - 1)
+      #storeBytes(one, image.[[data]], (4 * i + 3) * size)
+
+helper abstract-opdef-get-a-copy-of-the-image-contents-of-a-context: “Tag _snapshot_ as being opaque.” With an alpha of 1 the colors are the same premultiplied
+
+  operation TagAsOpaque(image)
+    set image.[[premultiplied]] = false
+
+helper abstract-opdef-get-a-copy-of-the-image-contents-of-a-context: “Tag _snapshot_ with _alphaMode_.”, which is "premultiplied" where it isn't "opaque"
+
+  operation TagWithTheAlphaMode(image, alphaMode)
+    if alphaMode is "premultiplied" then set image.[[premultiplied]] = true
+
+helper abstract-opdef-get-a-copy-of-the-image-contents-of-a-context: “Tag _snapshot_ with the `colorSpace` and `toneMapping` of _configuration_.”
+
+  operation TagWithTheColorSpace(image, colorSpace, toneMapping)
+    set image.[[color space]] = colorSpace
+    set image.[[tone mapping]] = toneMapping
+
+helper abstract-opdef-get-a-copy-of-the-image-contents-of-a-context: “Ensure that all submitted work items … have completed writing to the image”: they have, and what the texture holds becomes the drawing buffer
+
+  operation EnsureThatSubmittedWorkHasWritten(texture)
+    if texture is not null then perform WriteTheTextureToItsDrawingBuffer(texture)
+
+helper dom-gpucanvascontext-getcurrenttexture: “calling _device_.`createTexture()` …, except with the `GPUTexture`'s underlying storage pointing to _drawingBuffer_”
+
+  operation CreateATextureOverTheDrawingBuffer(device, descriptor, drawingBuffer)
+    let texture = ! algorithm "GPUDevice.createTexture".(device, descriptor)
+    set device.[[device]].[[drawing buffers]][texture] = drawingBuffer
+    return texture
+
+helper abstract-opdef-expire-the-current-texture: “Call _texture_.`destroy()` (without destroying _drawingBuffer_) to terminate write access to the image.”
+
+  operation DestroyWithoutTheDrawingBuffer(texture, drawingBuffer)
+    assert texture.[[device]].[[drawing buffers]][texture] is drawingBuffer
+    perform WriteTheTextureToItsDrawingBuffer(texture)
+    perform ! algorithm "GPUTexture.destroy".(texture)
+
+# Copies of external images (§19.2).
+
+helper dom-gpuqueue-copyexternalimagetotexture: “the width of _sourceImage_”
+
+  operation WidthOfTheSource(source)
+    if source is an Object with slot [[ImageData]] then return source.[[width]]
+    return TheSourceImageOf(source).[[width]]
+
+helper dom-gpuqueue-copyexternalimagetotexture: “check the usability of the image argument”, and what both browsers do with an `ImageData` whose buffer was detached (docs/spec-issues/webgpu-names.md, row 65)
+
+  operation CheckTheUsabilityOfTheSource(source): normal | throw
+    let usability = ? CheckTheUsabilityOfTheImageArgument(source)
+    if source is an Object with slot [[ImageData]] then
+      if IsDetachedBuffer(source.[[data]].[[ViewedArrayBuffer]]) is true then throw TypeError
+    return usability
+
+helper dom-gpuqueue-copyexternalimagetotexture: whether a source is a canvas that no context was asked of (docs/spec-issues/webgpu-names.md, row 66)
+
+  operation IsACanvasWithoutAContext(source)
+    if source is an Object with slot [[canvas context mode]] then
+      if source.[[canvas context mode]] is ~none~ then return true
+    if source is an Object with slot [[OffscreenCanvas]] then
+      if source.[[context mode]] is ~none~ then return true
+    return false
+
+helper dom-gpuqueue-copyexternalimagetotexture: “the height of _sourceImage_”
+
+  operation HeightOfTheSource(source)
+    if source is an Object with slot [[ImageData]] then return source.[[height]]
+    return TheSourceImageOf(source).[[height]]
+
+# Passes.
+
+helper dom-gpurenderpassencoder-beginocclusionquery: “must not have been previously written to in this pass”: the pass keeps the queries that it has begun with its device
+
+  operation WasWrittenToInThisPass(pass, index)
+    let begun = pass.[[device]].[[queries]]
+    if MapHas(begun, pass) is false then set begun[pass] = « »
+    if begun[pass] contains index then return true
+    #append(index, begun[pass])
+    return false
+
+# Pipelines (§10.2, §10.3).
+
+helper dom-gpudevice-createcomputepipeline: “the sum of roundUp(16, SizeOf(_T_)) over each type _T_ of all variables with address space "workgroup" statically used by _entryPoint_”
+
+  operation WorkgroupStorageUsedBy(module, entryPoint, constants)
+    let sum = 0
+    for each size in TheSizesOfWorkgroupVariables(DescriptorOf(module)["code"], entryPoint.[[name]], constants)
+      set sum = sum + RoundedUpToAMultipleOf(size, 16)
+    return sum
+
+helper lose-the-device: “`unmap()` all `GPUBuffer`s from this device.”
+
+  operation UnmapAllBuffersOf(device)
+    for each (object, allocation) in device.[[device]].[[allocations]]
+      if object is an Object with slot [[GPUBuffer]] then perform ! algorithm "GPUBuffer.unmap".(object)
+
+helper abstract-opdef-default-pipeline-layout: “roundUp(_k_, SizeOf(_T_))” (WGSL §14.4.1)
+
+  operation RoundUp(k, n)
+    return RoundedUpToAMultipleOf(n, k)
+
+# What an entry point of a compute stage has (§10.2, §16.1). Overrides can be in its `workgroup_size`, so the sizes are those of the stage that a pipeline has made.
+
+helper dom-gpucomputepassencoder-dispatchworkgroups: “the entry point uses the … built-in value”
+
+  operation UsesTheBuiltinValue(pipeline, name)
+    if some input in EntryPointOfTheComputeStageOf(pipeline).[[inputs]] satisfies (input.[[builtin]] is name) then return true
+    return false
+
+helper dom-gpudevice-createcomputepipeline: the entry point of a compute pipeline
+
+  operation EntryPointOfTheComputeStageOf(pipeline)
+    return GetTheEntryPoint(4, DescriptorOf(pipeline)["compute"])
+
+helper dom-gpucomputepassencoder-dispatchworkgroups: “the computed workgroup size for” a pipeline: how many invocations a workgroup has, which is what the steps multiply by
+
+  operation ComputedWorkgroupSizeOf(pipeline)
+    let stage = DescriptorOf(pipeline)["compute"]
+    let size = TheWorkgroupSizeOf(DescriptorOf(stage["module"])["code"], EntryPointOfTheComputeStageOf(pipeline).[[name]], ConstantsOf(stage))
+    return size[0] * size[1] * size[2]
+
+helper dom-gpudevice-createcomputepipeline: “must use ≤ … per workgroup”
+
+  operation InvocationsPerWorkgroupOf(module, entryPoint, constants)
+    let size = TheWorkgroupSizeOf(DescriptorOf(module)["code"], entryPoint.[[name]], constants)
+    if size is ~none~ then return 0
+    return size[0] * size[1] * size[2]
+
+helper dom-gpudevice-createcomputepipeline: “Each component of _entryPoint_'s `workgroup_size` attribute must be ≤ the corresponding component”
+
+  operation IsTheWorkgroupSizeWithinTheLimits(module, entryPoint, constants, limits)
+    let size = TheWorkgroupSizeOf(DescriptorOf(module)["code"], entryPoint.[[name]], constants)
+    if size is ~none~ then return false
+    if size[0] > limits[0] or size[1] > limits[1] or size[2] > limits[2] then return false
+    return true
+
+helper abstract-opdef-validating-gpuprogrammablestage: “the constants” of a stage: each key with the number that it has in the type of its constant
+
+  operation ConstantsOf(stageDescriptor)
+    let found = « »
+    for each (key, value) in stageDescriptor["constants"]
+      let type = TypeOfTheConstant(ConstantWithTheIdentifierString(stageDescriptor["module"], key))
+      #append(« key, ! ToWGSLType(value, type) », found)
+    return found
+
+helper abstract-opdef-validating-gpuprogrammablestage: “Pipeline-creation program errors must not result from the rules of the [WGSL] specification.”
+
+  operation HasPipelineCreationErrors(module, entryPoint, stageDescriptor)
+    let constants = ConstantsOf(stageDescriptor)
+    note "“A pipeline-creation error results if any override-expression of floating-point type overflows” (WGSL §15.7.2): a number that `f32` has can be too great for `f16`."
+    if some constant in constants satisfies (IsAFiniteValue(constant[1].[[components]][0]) is false) then return true
+    if TheErrorOfAStage(DescriptorOf(module)["code"], entryPoint.[[name]], constants) is ~none~ then return false
+    return true
+
+# Time (§20.4).
+
+helper abstract-opdef-current-queue-timestamp: “the current timestamp value of the current queue timeline, in nanoseconds, relative to an implementation-defined point in the past”: the clock of the page
+
+  operation TheCurrentTimestampOfTheQueueTimeline()
+    return #currentTimeInNanoseconds()
+
+helper abstract-opdef-current-queue-timestamp: “calling coarsen time on _fineTimestamp_ with crossOriginIsolatedCapability set to false”: to 100 microseconds, as High Resolution Time says for a context that is not isolated (§5)
+
+  operation CoarsenTime(timestamp, crossOriginIsolatedCapability)
+    if crossOriginIsolatedCapability is true then let grain = 5000 else let grain = 100000
+    return #floor(timestamp / grain) * grain
+
+# Capturing errors (§10.2.1, §10.3.1).
+
+helper dom-gpudevice-createcomputepipelineasync: “created as if _device_.`createComputePipeline()` was called with _descriptor_, except capturing any errors as _error_, rather than dispatching them to the device”: an error scope of its own takes them
+
+  operation CreateAComputePipelineCapturingErrors(device, descriptor)
+    let scope = CaptureTheErrorsOf(device)
+    let pipeline = ! algorithm "GPUDevice.createComputePipeline".(device, descriptor)
+    return « pipeline, TheErrorThatWasCaptured(device, scope) »
+
+helper dom-gpudevice-createrenderpipelineasync: “created as if _device_.`createRenderPipeline()` was called with _descriptor_, except capturing any errors”
+
+  operation CreateARenderPipelineCapturingErrors(device, descriptor)
+    let scope = CaptureTheErrorsOf(device)
+    let pipeline = ! algorithm "GPUDevice.createRenderPipeline".(device, descriptor)
+    return « pipeline, TheErrorThatWasCaptured(device, scope) »
+
+helper dom-gpudevice-createrenderpipelineasync: “created as if _device_.`createRenderPipeline()` was called with _descriptor_”: the content timeline steps of that call, which can throw (docs/spec-issues/webgpu-names.md, row 64)
+
+  operation ValidateTheFormatsOfARenderPipeline(device, descriptor): normal | throw
+    if MapHas(descriptor, "fragment") is true then
+      for each colorState in descriptor["fragment"]["targets"] satisfying (colorState is not null)
+        perform ? ValidateTextureFormatRequiredFeatures(colorState["format"], device.[[device]])
+    if MapHas(descriptor, "depthStencil") is true then
+      perform ? ValidateTextureFormatRequiredFeatures(descriptor["depthStencil"]["format"], device.[[device]])
+
+helper dom-gpudevice-createcomputepipelineasync: a scope for each kind of error, with one list for all of them
+
+  operation CaptureTheErrorsOf(device)
+    let errors = « »
+    for each filter in « "validation", "internal", "out-of-memory" »
+      #append(GPU error scope { [[errors]]: errors, [[filter]]: filter }, device.[[errorScopeStack]])
+    return errors
+
+helper dom-gpudevice-createcomputepipelineasync: the first error of these scopes, or null, when they are taken away
+
+  operation TheErrorThatWasCaptured(device, errors)
+    for each filter in « "validation", "internal", "out-of-memory" »
+      #removeLast(device.[[errorScopeStack]])
+    if #isEmpty(errors) then return null
+    return errors[0]
+
+# Texels (§17.1, §24.2). `TexelOfTheValue` gives the bytes of a color in a format, and `ComponentsOfATexel` the numbers of a texel (`lean/Web/Gpu/Texel.lean`).
+
+helper abstract-opdef-to-a-texel-value-of-texture-format: “Convert _wgslColor_ to _format_ using the same conversion rules as the § 23.2.7 Output Merging step”
+
+  operation ConvertedToTheFormat(color, format)
+    return TexelOfTheValue(color, format)
+
+helper dom-gpucommandencoder-beginrenderpass: “Set every texel of the framebuffer memory associated with _region_ to” a color, a depth or a stencil value
+
+  operation SetEveryTexelOfTheFramebufferMemory(region, value)
+    let image = ImageOf(region)
+    if region is an Object and value is not a Number and value is not a mathematical value then
+      let texel = ! ToATexelValueOfTextureFormat(value, GetAsTextureView(region).[[descriptor]]["format"])
+    else if region is not an Object and region.[[aspect]] is "color" then
+      let texel = ! ToATexelValueOfTextureFormat(value, image.[[format]])
+    else if region is not an Object and region.[[aspect]] is "stencil" then
+      let texel = « value modulo 256 »
+    else
+      let texel = TexelOfTheValue(WGSLVec4Of("f32", « WGSLValueOf("f32", value), WGSLValueOf("f32", 0), WGSLValueOf("f32", 0), WGSLValueOf("f32", 1) »), image.[[format]])
+    perform FillARegion(region, Repeated(texel, image.[[size]] / #listLength(texel)))
+
+helper dom-gpucommandencoder-beginrenderpass: a texel for each sample of a pixel
+
+  operation Repeated(texel, times)
+    let bytes = « »
+    for each i in IntegersBetween(1, times)
+      #appendAll(texel, bytes)
+    return bytes
+
+helper dom-gpurenderpassencoder-end: “Resolve the multiple samples of every texel of _region_ to a single sample and copy to _resolveTarget_.”: their average, as for each format that can be resolved
+
+  operation ResolveTheSamplesOf(region, target)
+    let image = ImageOf(region)
+    let resolved = ImageOf(target)
+    let format = image.[[format]]
+    let samples = image.[[size]] / resolved.[[size]]
+    for each y in IntegersBetween(0, resolved.[[rows]] - 1)
+      for each x in IntegersBetween(0, resolved.[[columns]] - 1)
+        let all = TexelBlockOf(region, x, y)
+        let sum = « 0, 0, 0, 0 »
+        for each i in IntegersBetween(0, samples - 1)
+          let components = ComponentsOfATexel(#listPrefix(#listFrom(all, i * resolved.[[size]]), resolved.[[size]]), format)
+          for each tuple (k, component) in ByTheirIndex(components)
+            set sum[k] = sum[k] + component / samples
+        let average = « »
+        for each component in sum
+          #append(WGSLValueOf("f32", component), average)
+        perform SetTexelBlock(target, x, y, TexelOfTheValue(WGSLVec4Of("f32", average), format))
+
+helper abstract-opdef-validate-swizzle-string: “does not match the [ECMAScript] regexp”
+
+  operation MatchesTheRegularExpression(string, pattern)
+    let regexp = ! RegExpCreate(pattern, "")
+    if ! RegExpBuiltinExec(regexp, string) is null then return false
+    return true

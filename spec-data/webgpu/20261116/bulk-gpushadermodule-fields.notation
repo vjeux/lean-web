@@ -1,0 +1,29 @@
+clause dom-gpucompilationmessage-message: `GPUCompilationMessage` has the following attributes:
+
+  fields GPUCompilationMessage
+    [[message]]: String
+
+clause dom-gpucompilationmessage-type: `GPUCompilationMessage` has the following attributes:
+
+  fields GPUCompilationMessage
+    [[type]]: String
+
+clause dom-gpucompilationmessage-linenum: `GPUCompilationMessage` has the following attributes:
+
+  fields GPUCompilationMessage
+    [[lineNum]]: integer
+
+clause dom-gpucompilationmessage-linepos: `GPUCompilationMessage` has the following attributes:
+
+  fields GPUCompilationMessage
+    [[linePos]]: integer
+
+clause dom-gpucompilationmessage-offset: `GPUCompilationMessage` has the following attributes:
+
+  fields GPUCompilationMessage
+    [[offset]]: integer
+
+clause dom-gpucompilationmessage-length: `GPUCompilationMessage` has the following attributes:
+
+  fields GPUCompilationMessage
+    [[length]]: integer

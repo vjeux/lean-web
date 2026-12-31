@@ -1,0 +1,15 @@
+clause canvas-hooks: When the *"bitmap"* is read from an `HTMLCanvasElement` or `OffscreenCanvas` with a `GPUCanvasContext` _context_, run the following content timeline steps:
+
+  operation HTMLSpecificationHooks(context)
+    return GetACopyOfTheImageContentsOfAContext(context)
+
+clause abstract-opdef-updating-the-rendering-of-a-webgpu-canvas: When updating the rendering of a WebGPU canvas (an `HTMLCanvasElement` or an `OffscreenCanvas` with a placeholder canvas element) with a `GPUCanvasContext` _context_, which occurs before getting the canvas's image contents, in the following sub-steps of the event loop processing model: • *"update the rendering or user interface of that `Document"* • *"update the rendering of that dedicated worker"* Run the following content timeline steps:
+
+  operation UpdatingTheRenderingOfAWebGPUCanvas(context)
+    perform ExpireTheCurrentTexture(context)
+    set context.[[lastPresentedImage]] = context.[[drawingBuffer]]
+
+clause abstract-opdef-transfertoimagebitmap-from-webgpu: transferToImageBitmap from WebGPU: When `transferToImageBitmap()` is called on a canvas with `GPUCanvasContext` _context_, after creating an `ImageBitmap` from the canvas's bitmap, run the following content timeline steps:
+
+  operation TransferToImageBitmapFromWebGPU(context)
+    perform ReplaceTheDrawingBuffer(context)

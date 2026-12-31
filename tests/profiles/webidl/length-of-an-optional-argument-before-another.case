@@ -1,0 +1,11 @@
+# not yet: chromium
+# The constructor of `GPUPipelineError` has an optional argument in front of one that has to be there (WebGPU §10, `GPUPipelineError`). Its `length` is that of the shortest argument list in its
+# effective overload set (Web IDL §3.7.1), and only arguments that are optional up to the end can be left out of one (§2.5.8), so it is 2. Chromium counts the arguments that are not optional.
+# Chromium 159.0.8154.112 and Firefox 162.0.2, Dec 31 2026. WebKit's build for Linux has no WebGPU.
+
+GPUPipelineError.length
+
+standard, firefox:
+2
+chromium:
+1

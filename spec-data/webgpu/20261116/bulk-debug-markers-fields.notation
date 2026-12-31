@@ -1,0 +1,4 @@
+clause dom-gpudebugcommandsmixin-debug_group_stack-slot: `GPUDebugCommandsMixin` has the following device timeline properties:
+
+  fields GPUDebugCommandsMixin
+    [[debug_group_stack]]: List of String

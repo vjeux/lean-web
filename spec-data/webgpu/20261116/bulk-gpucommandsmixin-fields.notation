@@ -1,0 +1,14 @@
+clause dom-gpucommandsmixin-state-slot: `GPUCommandsMixin` has the following device timeline properties:
+
+  fields GPUCommandsMixin
+    [[state]]: String default "open"
+
+clause dom-gpucommandsmixin-commands-slot: `GPUCommandsMixin` has the following device timeline properties:
+
+  fields GPUCommandsMixin
+    [[commands]]: List of GPU command default « »
+
+clause dom-gpucommandsmixin-used_bind_groups-slot: `GPUCommandsMixin` has the following device timeline properties:
+
+  fields GPUCommandsMixin
+    [[used_bind_groups]]: List of Object with slot [[GPUBindGroup]] default « »

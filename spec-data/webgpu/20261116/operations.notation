@@ -1,0 +1,766 @@
+# What WebGPU's steps ask in words that no definition has: sizes, bits, lists, formats and descriptors (spec 010 FR2, spec 026). Each entry stands beside the
+# definition that asks for it.
+
+# Requirements. A list of them is a closure that ends with false where one is not met, and any other end means that all are.
+
+helper invalidity: “If any of the following conditions are unsatisfied”: the conditions are a closure, which returns false at the first that is not met. In a method, whose steps can throw, that is a completion
+
+  operation RequirementsAreMet(conditions)
+    let answer = conditions.()
+    if answer is a normal then set answer = ! answer
+    if answer is one of (false, ~failure~) then return false
+    return true
+
+helper invalidity: “_x_ must succeed”: a validation that says neither false nor failure
+
+  operation Succeeds(answer)
+    if answer is one of (false, ~failure~) then return false
+    return true
+
+# Numbers and bits.
+
+helper invalidity: “_n_ is a multiple of _m_”
+
+  operation IsAMultipleOf(n, m)
+    if n modulo m is 0 then return true
+    return false
+
+helper limit-class-alignment: “a power of 2”
+
+  operation IsAPowerOf2(n)
+    if n < 1 then return false
+    let rest = n
+    while rest modulo 2 is 0
+      set rest = rest / 2
+    if rest is 1 then return true
+    return false
+
+helper abstract-opdef-physical-miplevel-specific-texture-extent: “_n_ rounded up to the nearest multiple of _m_”
+
+  operation RoundedUpToAMultipleOf(n, m)
+    if n modulo m is 0 then return n
+    return n - (n modulo m) + m
+
+helper abstract-opdef-maximum-miplevel-count: the base 2 logarithm of _m_, of which the text only takes the floor: the largest integer whose power of 2 is at most _m_
+
+  operation BaseTwoLogarithmOf(m)
+    let exponent = 0
+    while 2 ^ (exponent + 1) <= m
+      set exponent = exponent + 1
+    return exponent
+
+helper abstract-opdef-texel-block-byte-offset: “Assert that … are integers”
+
+  operation AreIntegers(numbers)
+    if every n in numbers satisfies (n = #floor(n)) then return true
+    return false
+
+helper abstract-opdef-default-pipeline-layout: “from _a_ to _b_, inclusive”, none when _b_ is less
+
+  operation IntegersBetween(a, b)
+    return #integersFromTo(a, b)
+
+helper dom-gpubufferusage-map_read: whether some bits include that of `MAP_READ`
+
+  operation IncludesTheBits(flags, bits)
+    if #bitAnd(flags, bits) is bits then return true
+    return false
+
+helper allowed-texture-usages: “must contain only bits present in …”
+
+  operation IsASubsetOfTheBits(flags, allowed)
+    if #bitAnd(flags, allowed) is flags then return true
+    return false
+
+helper dom-gpudevice-createbuffer: “must contain no other flags except COPY_DST”, for a usage of which MAP_READ or MAP_WRITE is known to be a part
+
+  operation ContainsNoOtherFlagsExcept(usage, other)
+    if other is 8 then let own = 1 else let own = 2
+    return IsASubsetOfTheBits(usage, own + other)
+
+helper dom-gpubuffer-mapasync: “_mode_ contains only bits defined in `GPUMapMode`”
+
+  operation ContainsOnlyBitsDefinedIn(flags, namespace)
+    if namespace is "GPUMapMode" then return IsASubsetOfTheBits(flags, 3)
+    return IsASubsetOfTheBits(flags, 7)
+
+helper dom-gpubuffer-mapasync: “_mode_ contains exactly one of READ or WRITE”
+
+  operation ContainsExactlyOneOf(flags, bits)
+    let found = 0
+    for each bit in bits
+      if IncludesTheBits(flags, bit) is true then set found = found + 1
+    if found is 1 then return true
+    return false
+
+helper abstract-opdef-default-pipeline-layout: “Add the bits set in _a_ into _b_”
+
+  operation UnionOfTheBits(a, b)
+    return #bitOr(a, b)
+
+# “must be a subset of”: usages are flags, and features are a set.
+
+helper invalidity: “_a_ must be a subset of _b_”, for flags and for sets
+
+  operation IsASubsetOf(a, b)
+    if a is a List then return IsASubset(a, b)
+    return IsASubsetOfTheBits(a, b)
+
+# Lists and maps.
+
+helper invalidity: “the set of values in _list_”
+
+  operation SetOfValuesIn(list)
+    return CreateASet(list)
+
+helper dom-gpudevice-createbindgrouplayout: “The binding of each entry in _descriptor_ is unique.”
+
+  operation AreTheBindingsUnique(entries)
+    let seen = « »
+    for each entry in entries
+      if seen contains entry["binding"] then return false
+      #append(entry["binding"], seen)
+    return true
+
+helper dom-gpuqueue-submit: “Every GPUCommandBuffer in _commandBuffers_ must be unique.”
+
+  operation AreUnique(things)
+    if HasDuplicates(things) is true then return false
+    return true
+
+helper dom-gpucommandencoder-copytexturetotexture: “are disjoint”
+
+  operation AreDisjoint(a, b)
+    for each one in a
+      if some other in b satisfies (AreTheSame(one, other) is true) then return false
+    return true
+
+helper dom-gpupipelinelayoutdescriptor-bindgrouplayouts: “For each _x_ at index _i_ in _list_”: the pairs of both
+
+  operation ByTheirIndex(list)
+    let pairs = « »
+    let index = 0
+    for each x in list
+      #append(« index, x », pairs)
+      set index = index + 1
+    return pairs
+
+helper dom-gpufragmentstate-targets: “the indices of _list_ containing a non-null value”, with the values
+
+  operation NonNullValuesByTheirIndex(list)
+    let pairs = « »
+    for each tuple (index, x) in ByTheirIndex(list)
+      if x is not one of (null, undefined) then #append(« index, x », pairs)
+    return pairs
+
+helper dom-gpurenderpasslayout-colorformats: “each non-null element of _list_”
+
+  operation NonNullValuesOf(list)
+    let found = « »
+    for each x in list
+      if x is not one of (null, undefined) then #append(x, found)
+    return found
+
+helper dom-gpurenderpasslayout-colorformats: “A non-null value in _list_”; without a list there is none
+
+  operation HasANonNullValue(list)
+    if list is undefined then return false
+    if #isEmpty(NonNullValuesOf(list)) then return false
+    return true
+
+helper dom-gpudevice-createrenderpipeline: “the index of the last non-null entry in _list_, plus 1; or 0 if there are none”
+
+  operation OnePastTheLastNonNullEntry(list)
+    let found = 0
+    for each tuple (index, x) in NonNullValuesByTheirIndex(list)
+      set found = index + 1
+    return found
+
+helper dom-gpudevice-createpipelinelayout: “a list of null `GPUBindGroupLayout`s with size equal to …”
+
+  operation AListOfNulls(size)
+    return #replicate(null, size)
+
+helper abstract-opdef-default-pipeline-layout: “a sequence of … new `GPUBindGroupLayoutDescriptor` objects”
+
+  operation AListOfNewDescriptors(size)
+    let descriptors = « »
+    for each i in IntegersBetween(1, size)
+      #append(ANewDictionary("GPUBindGroupLayoutDescriptor"), descriptors)
+    return descriptors
+
+helper abstract-opdef-reset-the-render-pass-binding-state: “Set each entry of _list_ to false.”
+
+  operation WithEachEntryFalse(list)
+    return #replicate(false, #listLength(list))
+
+helper abstract-opdef-valid-to-draw: “the maximum key in _map_”, which is one less than the space that it takes: −1 without any
+
+  operation MaximumKeyIn(map)
+    let found = -1
+    for each (key, value) in map
+      set found = #max(found, key)
+    return found
+
+helper dom-gpudevicedescriptor-requiredlimits: “For each [_key_, _value_] … for which _value_ is not undefined”
+
+  operation EntriesWithADefinedValue(map)
+    let found = « »
+    for each (key, value) in map
+      if value is not undefined then #append(« key, value », found)
+    return found
+
+helper abstract-opdef-current-error-scope: “the previous item of _stack_”, or undefined for the first one
+
+  operation ThePreviousItemOf(stack, item)
+    let index = #indexOf(stack, item)
+    if index is 0 then return undefined
+    return stack[index - 1]
+
+# “_x_?.`y`” and “_x_ ?? _y_” (§3.1.1), with members of dictionaries.
+
+helper shorthands: “_map_.`key`?.`name`”: “if Foo is null or undefined or Bar does not exist in Foo, undefined; otherwise, Foo.Bar”
+
+  operation OptionalEntry(map, key, name)
+    if MapHas(map, key) is false then return undefined
+    let inner = map[key]
+    if inner is one of (null, undefined) then return undefined
+    if MapHas(inner, name) is false then return undefined
+    return inner[name]
+
+helper shorthands: “_map_.`key` ?? null”: “x, if x is not null or undefined, and y otherwise”
+
+  operation ItsValueOrNull(map, key)
+    if MapHas(map, key) is false or map[key] is undefined then return null
+    return map[key]
+
+helper shorthands: “_map_.`key` ?? 0”
+
+  operation ItsValueOrZero(map, key)
+    if ItsValueOrNull(map, key) is null then return 0
+    return map[key]
+
+# Colors, origins and extents are a sequence or a dictionary (§24.1).
+
+helper gpucolor-r: “if _color_ is a sequence”
+
+  operation IsASequence(value)
+    if value is a List then return true
+    return false
+
+helper abstract-opdef-validating-gputexelcopytextureinfo: “is equal to _copySize_”, where a subresource is one layer of a mip level (docs/spec-issues/webgpu-names.md, row 50)
+
+  operation HasTheWidthAndTheHeightOf(extent, other)
+    if WidthOfAnExtent(extent) is not WidthOfAnExtent(other) then return false
+    if HeightOfAnExtent(extent) is not HeightOfAnExtent(other) then return false
+    return true
+
+helper abstract-opdef-validating-gputexelcopytextureinfo: “is equal to _copySize_”, “must match”: the same width, height and depth or layers
+
+  operation IsTheExtent(extent, other)
+    if WidthOfAnExtent(extent) is not WidthOfAnExtent(other) then return false
+    if HeightOfAnExtent(extent) is not HeightOfAnExtent(other) then return false
+    if DepthOrArrayLayersOfAnExtent(extent) is not DepthOrArrayLayersOfAnExtent(other) then return false
+    return true
+
+# Limits (§3.6.2).
+
+helper supported-limits: “must be the name of a member of supported limits”
+
+  operation IsTheNameOfASupportedLimit(name)
+    if some row in #tableRows(~limits/table-1~) satisfies (row.[[Limit name]] is name) then return true
+    return false
+
+helper feature-level-string: “any default `GPUFeatureName`s as defined by the _adapter_.[[default feature level]]”: "core" has "core-features-and-limits", and "compatibility" none (§4.2)
+
+  operation DefaultFeatureNamesOf(level)
+    if level is "core" then return « "core-features-and-limits" »
+    return « »
+
+# What entries of a bind group layout take of the limits (§8.1.1). A buffer that a vertex or a fragment stage sees counts for the limit of that stage, and
+# the steps say so by naming the limit.
+
+helper exceeds-the-binding-slot-limits: “exceeds the binding slot limits of supported limits _limits_ if the number of slots used toward a limit exceeds the supported value in _limits_”
+
+  operation ConsiderSlotsToBeUsed(used, count, limit)
+    let counted = used.[[counted]]
+    if MapHas(counted, limit) is false then set counted[limit] = 0
+    set counted[limit] = counted[limit] + count
+
+helper exceeds-the-binding-slot-limits: “For each possible `GPUShaderStage` _stage_, the maximum number” (§3.6.2.1): the slots of a stage are counted by themselves, and those of the stage that uses most are held against the limit (docs/spec-issues/webgpu-names.md, row 48)
+
+  operation TheSlotsOfTheStageAreCounted(used)
+    let most = used.[[most]]
+    for each (limit, count) in used.[[counted]]
+      if MapHas(most, limit) is false or most[limit] < count then set most[limit] = count
+    set used.[[counted]] = MapOf()
+
+prose exceeds-the-binding-slot-limits: The list of `GPUBindGroupLayoutEntry` values _entries_ exceeds the binding slot limits of supported limits _limits_ if the number of slots used toward a limit exceeds the supported value in _limits_.
+
+  operation ExceedsTheBindingSlotLimits(entries, limits)
+    let used = slots { [[counted]]: MapOf(), [[most]]: MapOf() }
+    perform CountTheSlotsUsedBy(entries, used)
+    for each (limit, count) in used.[[most]]
+      if count > limits[limit] then return true
+    return false
+
+# Bind groups and their layouts (§8).
+
+prose binding-member: Binding member
+
+  operation DefinedBindingMember(entry)
+    for each member in « "buffer", "sampler", "texture", "storageTexture", "externalTexture" »
+      if MapHas(entry, member) is true then return member
+    return ~none~
+
+helper dom-gpudevice-createbindgrouplayout: “Exactly one of _entry_.`buffer`, … and _entry_.`externalTexture` is provided.”
+
+  operation ProvidesExactlyOneBindingMember(entry)
+    let found = 0
+    for each member in « "buffer", "sampler", "texture", "storageTexture", "externalTexture" »
+      if MapHas(entry, member) is true then set found = found + 1
+    if found is 1 then return true
+    return false
+
+helper dom-gpudevice-createbindgrouplayout: “the number of entries in _descriptor_ where `buffer` is provided and `buffer`.`hasDynamicOffset` is true”
+
+  operation NumberOfEntriesWithADynamicOffset(descriptor)
+    let found = 0
+    for each entry in descriptor["entries"]
+      if OptionalEntry(entry, "buffer", "hasDynamicOffset") is true then set found = found + 1
+    return found
+
+helper dom-gpudevice-createpipelinelayout: “concatenating _bgl_.[[descriptor]].`entries` for all non-null _bgl_ in _bindGroupLayouts_”
+
+  operation EntriesOfAllLayouts(bindGroupLayouts)
+    let all = « »
+    for each layout in NonNullValuesOf(bindGroupLayouts)
+      if IsValid(layout) is true then #appendAll(layout.[[descriptor]]["entries"], all)
+    return all
+
+helper dom-gpudevice-createpipelinelayout: “_bindGroupLayout_.[[descriptor]].`entries` is not empty”: an invalid layout has no descriptor, and is kept, so that the requirement that each one is valid finds it
+
+  operation HasEntries(layout)
+    if IsValid(layout) is false then return true
+    if #isEmpty(layout.[[descriptor]]["entries"]) then return false
+    return true
+
+helper dom-gpubindingcommandsmixin-setbindgroup: “0 if `bindGroup` is `null`, or _bindGroup_.[[layout]].[[dynamicOffsetCount]] if not”: an invalid bind group has no layout, and what follows refuses it
+
+  operation DynamicOffsetCountOf(bindGroup)
+    if bindGroup is null or IsValid(bindGroup) is false then return 0
+    return bindGroup.[[layout]].[[dynamicOffsetCount]]
+
+helper dom-gpudevice-createbindgroup: “There is exactly one `GPUBindGroupLayoutEntry` … such that _layoutBinding_.`binding` equals to …”: that one, and null when there is none or more
+
+  operation TheOnlyEntryWithTheBinding(entries, binding)
+    let found = EntriesWithTheBinding(Record { [[entries]]: entries }, binding)
+    if #listLength(found) is 1 then return found[0]
+    return null
+
+helper abstract-opdef-default-pipeline-layout: “has an entry _previousEntry_ with `binding` equal to _binding_”
+
+  operation EntriesWithTheBinding(layout, binding)
+    let found = « »
+    if layout is an ordered map then let entries = layout["entries"] else let entries = layout.[[entries]]
+    for each entry in entries
+      if entry["binding"] is binding then #append(entry, found)
+    return found
+
+helper gpubindgroup-bound-buffer-ranges: “ordered in increasing values of _entry_.`binding`”: all bindings of a bind group are different
+
+  operation SortedByTheirBinding(entries)
+    let sorted = « »
+    for each entry in entries
+      let place = 0
+      for each other in sorted
+        if other["binding"] < entry["binding"] then set place = place + 1
+      #insertAt(entry, sorted, place)
+    return sorted
+
+helper dom-gpudevice-createbindgroup: “The bound part designated by _bufferBinding_.`offset` and _bufferBinding_.`size` resides inside the buffer and has non-zero size.”
+
+  operation ResidesInsideTheBuffer(binding)
+    let size = EffectiveBufferBindingSize(binding)
+    if size is 0 or binding["offset"] + size > binding["buffer"].[[size]] then return false
+    return true
+
+helper dom-gpudevice-createbindgroup: “Each subresource seen by _resource_”: those of a texture view, or the buffer
+
+  operation SubresourcesSeenBy(resource)
+    if resource is an Object with slot [[GPUSampler]] or resource is an Object with slot [[GPUExternalTexture]] then return « »
+    if resource is an ordered map then return « resource["buffer"] »
+    if resource is an Object with slot [[GPUBuffer]] then return « resource »
+    if resource is an Object with slot [[GPUTexture]] then return SubresourcesOfATexture(resource)
+    if resource is an Object with slot [[GPUTextureView]] then return SubresourcesOfATextureView(resource)
+    return « »
+
+helper programmable-passes-bind-groups: “in which _bindGroupLayoutEntry_.`visibility` contains _stage_”
+
+  operation RangesVisibleTo(ranges, stage)
+    let found = « »
+    for each range in ranges
+      if IncludesTheBits(range[0]["visibility"], stage) is true then #append(range, found)
+    return found
+
+helper programmable-passes-bind-groups: “For each `GPUBindGroupLayoutEntry` … and corresponding `GPUTextureView` _resource_ in _bindGroup_, in which … `visibility` contains _stage_”
+
+  operation TextureViewsVisibleTo(entries, bindGroup, stage)
+    let found = « »
+    for each entry in entries satisfying (IncludesTheBits(entry["visibility"], stage) is true)
+      for each own in bindGroup.[[entries]] satisfying (own["binding"] is entry["binding"])
+        if own["resource"] is an Object with slot [[GPUTexture]] or own["resource"] is an Object with slot [[GPUTextureView]] then
+          #append(« entry, GetAsTextureView(own["resource"]) », found)
+    return found
+
+helper enumdef-gpustoragetextureaccess: “a writable access mode”
+
+  operation IsAWritableAccessMode(access)
+    if access is one of ("write-only", "read-write") then return true
+    return false
+
+helper dom-gpurenderpasscolorattachment-clearvalue: “If not provided, defaults to {r: 0, g: 0, b: 0, a: 0}.”
+
+  operation ClearValueOf(attachment)
+    if MapHas(attachment, "clearValue") is true then return attachment["clearValue"]
+    return « 0, 0, 0, 0 »
+
+helper dom-gpucanvascontext-getconfiguration: “a copy of _this_.[[configuration]]”, which is null where the context has none
+
+  operation CopyOfADictionaryOrNull(dictionary)
+    if dictionary is null then return null
+    return #copy(dictionary)
+
+helper dom-gpuqueue-submit: “For each `GPUBindingResource` in _bindGroup_”: a buffer that is bound with its range is the buffer, and a view stands for its texture. What a command uses without a bind group is held in one that has nothing else (`UsesOf`)
+
+  operation ResourcesIn(bindGroup)
+    if bindGroup is a used resources then return bindGroup.[[resources]]
+    let found = « »
+    for each entry in bindGroup.[[entries]]
+      let resource = entry["resource"]
+      if resource is an ordered map then #append(resource["buffer"], found)
+      else if resource is an Object with slot [[GPUTextureView]] then #append(resource.[[texture]], found)
+      else #append(resource, found)
+    return found
+
+# Formats (§26.1), by the tables of the page.
+
+helper plain-color-formats: “must be listed in § 26.1.1 Plain color formats with RENDER_ATTACHMENT capability”
+
+  operation SupportsRenderAttachment(format, device)
+    return IsAColorRenderableFormat(format, device)
+
+helper plain-color-formats: “must support resolve according to § 26.1.1 Plain color formats”
+
+  operation SupportsResolve(format, device)
+    if some row in #tableRows(~plain-color-formats/table-1~) satisfies (row.[[Format]] is format and AllowsTheUse(row.[[resolve]], device) is true) then return true
+    return false
+
+helper texture-format-caps: “must support multisampling according to § 26.1 Texture Format Capabilities”: of the depth-or-stencil formats “All of these formats support multisampling.” (§26.1.2)
+
+  operation SupportsMultisampling(format, device)
+    if IsADepthOrStencilFormat(format) is true then return true
+    if some row in #tableRows(~plain-color-formats/table-1~) satisfies (row.[[Format]] is format and AllowsTheUse(row.[[multisampling]], device) is true) then return true
+    return false
+
+helper plain-color-formats: “listed … with STORAGE_BINDING capability for at least one access mode”
+
+  operation SupportsStorageBinding(format, device)
+    if some access in « "write-only", "read-only", "read-write" » satisfies (SupportsStorageUsage(format, access, device) is true) then return true
+    return false
+
+helper plain-color-formats: “a format which can support storage usage for the given … `access` according to the § 26.1.1 Plain color formats table”
+
+  operation SupportsStorageUsage(format, access, device)
+    for each row in #tableRows(~plain-color-formats/table-1~)
+      if row.[[Format]] is format then
+        if access is "write-only" then return AllowsTheUse(row.[[STORAGE_BINDING write-only]], device)
+        if access is "read-only" then return AllowsTheUse(row.[[STORAGE_BINDING read-only]], device)
+        return AllowsTheUse(row.[[STORAGE_BINDING read-write]], device)
+    return false
+
+helper texture-format-caps: “must support "3d" textures according to § 26.1 Texture Format Capabilities”: plain color formats do, depth-or-stencil formats don't, and packed ones by their table
+
+  operation Supports3DTextures(format, device)
+    if IsADepthOrStencilFormat(format) is true then return false
+    for each row in #tableRows(~packed-formats/table-1~)
+      if row.[[Format]] is format then
+        return AllowsTheUse(row.[[3d]], device)
+    return true
+
+helper plain-color-formats: “_format_ requires a feature and _device_.[[features]] does not contain the feature”, for the format of a texture and for a `GPUBlendFactor`, whose table asks for "dual-source-blending" where the name has “src1”
+
+  operation RequiresAFeatureThatIsNotIn(name, features)
+    let feature = ~empty~
+    if name is one of ("src1", "one-minus-src1", "src1-alpha", "one-minus-src1-alpha") then set feature = "dual-source-blending"
+    if name is "depth32float-stencil8" then set feature = "depth32float-stencil8"
+    for each row in #tableRows(~plain-color-formats/table-1~)
+      if row.[[Format]] is name then set feature = row.[[Required Feature]]
+    for each row in #tableRows(~packed-formats/table-1~)
+      if row.[[Format]] is name then set feature = row.[[Feature]]
+    if feature is ~empty~ or features contains feature then return false
+    return true
+
+helper dom-gpudevice-createbindgroup: “is compatible with _textureView_'s `format`”
+
+  operation IsCompatibleWithTheSampleType(format, sampleType, device)
+    for each type in SampleTypesOf(format)
+      if type is sampleType then return true
+      if type is a Record and type.[[Value]] is sampleType and AllowsTheUse(type.[[Feature]], device) is true then return true
+    return false
+
+helper depth-formats: “must be a valid texel copy source according to § 26.1.2 Depth-stencil formats”
+
+  operation IsAValidTexelCopySource(format, aspect)
+    if some row in #tableRows(~depth-formats/table-1~) satisfies (row.[[Format]] is format and SetOfAspects(aspect) contains row.[[Aspect]] and row.[[Valid texel copy source]] is ~yes~) then return true
+    return false
+
+helper depth-formats: “must be a valid texel copy destination according to § 26.1.2 Depth-stencil formats”
+
+  operation IsAValidTexelCopyDestination(format, aspect)
+    if some row in #tableRows(~depth-formats/table-1~) satisfies (row.[[Format]] is format and SetOfAspects(aspect) contains row.[[Aspect]] and row.[[Valid texel copy destination]] is ~yes~) then return true
+    return false
+
+helper gputextureaspect-set-of-aspects: “must be present in _this_.`format`”
+
+  operation IsAnAspectOfTheFormat(aspect, format)
+    if some own in SetOfAspects(aspect) satisfies (AspectsOfTheFormat(format) contains own) then return true
+    return false
+
+helper gputextureaspect-set-of-aspects: “must refer to all aspects of _format_”
+
+  operation RefersToAllAspects(aspect, format)
+    return IsASubset(AspectsOfTheFormat(format), SetOfAspects(aspect))
+
+helper gputextureaspect-set-of-aspects: “must refer to a single aspect of _format_”
+
+  operation RefersToASingleAspect(aspect, format)
+    let found = 0
+    for each own in AspectsOfTheFormat(format)
+      if SetOfAspects(aspect) contains own then set found = found + 1
+    if found is 1 then return true
+    return false
+
+helper texture-view-format-compatible: “an `-srgb` format”
+
+  operation IsAnSRGBFormat(format)
+    return EndsWith(format, "-srgb")
+
+helper dom-gpuqueue-copyexternalimagetotexture: “a plain color format supporting RENDER_ATTACHMENT and … a `unorm`/`unorm-srgb` or `float`/`ufloat` format (not `snorm`, `uint`, or `sint`)”
+
+  operation IsAnUnormOrFloatColorFormatForRendering(format, device)
+    if SupportsRenderAttachment(format, device) is false then return false
+    if some suffix in « "unorm", "unorm-srgb", "float" » satisfies (EndsWith(format, suffix) is true) then return true
+    return false
+
+helper dom-gputextureformat-r8unorm: the components that a color format's name begins with: `r`, `rg`, `rgb`, `rgba` and `bgra`
+
+  operation NumberOfComponentsOfTheFormat(format)
+    if some start in « "rgba", "bgra", "rgb10a2" » satisfies (StartsWith(format, start) is true) then return 4
+    if some start in « "rgb9e5", "rg11b10" » satisfies (StartsWith(format, start) is true) then return 3
+    if StartsWith(format, "rg") is true then return 2
+    return 1
+
+helper dom-gputextureformat-r8unorm: “has an alpha channel”
+
+  operation HasAnAlphaChannel(format)
+    if NumberOfComponentsOfTheFormat(format) is 4 then return true
+    return false
+
+helper abstract-opdef-to-a-texel-value-of-texture-format: “the components of _format_ (assert they all have the same type)”, by the suffix of its name
+
+  operation ComponentTypeOf(format)
+    if EndsWith(format, "uint") is true then return ~unsigned integer~
+    if EndsWith(format, "sint") is true then return ~signed integer~
+    if EndsWith(format, "float") is true then return ~floating-point~
+    return ~normalized~
+
+# Render passes (§17.1).
+
+helper dom-gpucommandencoder-beginrenderpass: “with usage attachment-read if … is true, or attachment otherwise”
+
+  operation AttachmentUsageOf(isReadOnly)
+    if isReadOnly is true then return ~attachment-read~
+    return ~attachment~
+
+helper dom-gpucommandencoder-beginrenderpass: “the depth subresource of _view_, if any”
+
+  operation SubresourcesWithTheAspect(view, aspect)
+    let found = « »
+    for each s in SubresourcesOfATextureView(GetAsTextureView(view))
+      if s.[[aspect]] is aspect then #append(s, found)
+    return found
+
+helper dom-gpucommandencoder-beginrenderpass: “each texture subresource in _attachmentRegions_”
+
+  operation SubresourcesOfTheRegions(regions)
+    let found = « »
+    for each region in regions
+      for each s in SubresourcesOfATextureView(GetAsTextureView(region[0]))
+        if every other in found satisfies (AreTheSame(s, other) is false) then #append(s, found)
+    return found
+
+helper dom-gpucommandencoder-beginrenderpass: “must be pairwise disjoint. That is, no two texture regions may overlap.” Two depth slices of one image are two regions
+
+  operation ArePairwiseDisjoint(regions)
+    for each tuple (i, a) in ByTheirIndex(regions)
+      for each tuple (j, b) in ByTheirIndex(regions)
+        if i < j and (a[1] is b[1] or a[1] is null or b[1] is null) and AreTextureViewAliasing(GetAsTextureView(a[0]), GetAsTextureView(b[0])) is true then return false
+    return true
+
+helper abstract-opdef-gpurenderpassdescriptor-valid-usage: the `view`s of the “non-null members of _colorAttachments_, and _depthStencilAttachment_.`view` if present”
+
+  operation ViewsOfTheAttachments(colorAttachments, depthStencilAttachment)
+    let views = « »
+    for each attachment in NonNullValuesOf(colorAttachments)
+      #append(GetAsTextureView(attachment["view"]), views)
+    if depthStencilAttachment is not one of (null, undefined) then #append(GetAsTextureView(depthStencilAttachment["view"]), views)
+    return views
+
+helper abstract-opdef-gpurenderpassdescriptor-valid-usage: “must have equal `sampleCount`s”
+
+  operation HaveTheSameSampleCount(colorAttachments, depthStencilAttachment)
+    let views = ViewsOfTheAttachments(colorAttachments, depthStencilAttachment)
+    if every view in views satisfies (view.[[texture]].[[sampleCount]] is views[0].[[texture]].[[sampleCount]]) then return true
+    return false
+
+helper abstract-opdef-gpurenderpassdescriptor-valid-usage: “the [[renderExtent]] must match”
+
+  operation HaveTheSameRenderExtent(colorAttachments, depthStencilAttachment)
+    let views = ViewsOfTheAttachments(colorAttachments, depthStencilAttachment)
+    if every view in views satisfies (IsTheExtent(view.[[renderExtent]], views[0].[[renderExtent]]) is true) then return true
+    return false
+
+helper abstract-opdef-gpurenderpasscolorattachment-gpurenderpasscolorattachment-valid-usage: “must be a non-3d renderable texture view”
+
+  operation IsANon3DRenderableTextureView(attached)
+    let view = GetAsTextureView(attached)
+    if view.[[descriptor]]["dimension"] is "3d" then return false
+    return IsRenderableTextureView(view)
+
+helper abstract-opdef-gpurenderpasscolorattachment-gpurenderpasscolorattachment-valid-usage: “Converting the IDL value … to a texel value of texture format … must not throw a TypeError.”
+
+  operation CanBeConvertedToATexelValue(color, format)
+    if ToATexelValueOfTextureFormat(color, format) is a throw then return false
+    return true
+
+helper dom-gpudevice-createrenderbundleencoder: “a copy of _descriptor_'s included `GPURenderPassLayout` interface”: its members, which the descriptor inherits
+
+  operation RenderPassLayoutOf(descriptor)
+    let layout = ANewDictionary("GPURenderPassLayout")
+    for each member in « "colorFormats", "depthStencilFormat", "sampleCount" »
+      if MapHas(descriptor, member) is true then set layout[member] = descriptor[member]
+    return layout
+
+helper abstract-opdef-validate-timestampwrites: “Of the write index members in _timestampWrites_”
+
+  operation WriteIndicesOf(timestampWrites)
+    let found = « »
+    for each member in « "beginningOfPassWriteIndex", "endOfPassWriteIndex" »
+      if MapHas(timestampWrites, member) is true then #append(timestampWrites[member], found)
+    return found
+
+# Pipelines (§10).
+
+helper abstract-opdef-validating-gpudepthstencilstate: “are not the default values”: those of `GPUStencilFaceState` (§10.3.6)
+
+  operation IsTheDefaultStencilFaceState(state)
+    if state["compare"] is not "always" then return false
+    if every member in « "failOp", "depthFailOp", "passOp" » satisfies (state[member] is "keep") then return true
+    return false
+
+helper abstract-opdef-validating-gpufragmentstate: “must have equal values for each of the following members”
+
+  operation HasTheSameValueInAll(targets, value, member)
+    for each target in NonNullValuesOf(targets)
+      if member is "writeMask" then
+        let own = target[member]
+      else
+        let own = OptionalEntry(target, "blend", member)
+      if AreTheSameValue(own, value) is false then return false
+    return true
+
+helper abstract-opdef-validating-gpufragmentstate: equal values, of which two maps are such with equal entries
+
+  operation AreTheSameValue(one, other)
+    if one is other then return true
+    if one is not an ordered map or other is not an ordered map then return false
+    if #listLength(one.[[entries]]) is not #listLength(other.[[entries]]) then return false
+    for each (key, value) in one
+      if MapHas(other, key) is false or AreTheSameValue(value, other[key]) is false then return false
+    return true
+
+# Vertex formats and buffers (§10.3.7).
+
+prose abstract-opdef-gpuvertexformat-bytesize: byteSize
+
+  operation ByteSizeOf(format)
+    if format is "unorm10-10-10-2" or format is "unorm8x4-bgra" then return 4
+    let (bytes, components) = « 4, 1 »
+    if EndsWith(format, "x2") is true then set components = 2
+    if EndsWith(format, "x3") is true then set components = 3
+    if EndsWith(format, "x4") is true then set components = 4
+    let prefix = PrefixOfTheVertexFormat(format)
+    if EndsWith(prefix, "8") is true then set bytes = 1
+    if EndsWith(prefix, "16") is true then set bytes = 2
+    return bytes * components
+
+helper vertex-formats: “The multi-component formats specify the number of components after "x".”: what stands in front of it
+
+  operation PrefixOfTheVertexFormat(format)
+    let length = #stringLength(format)
+    if some suffix in « "x2", "x3", "x4" » satisfies (EndsWith(format, suffix) is true) then return #substring(format, 0, length - 2)
+    return format
+
+helper vertex-formats: “Vertex data type”, by the prefix of the format
+
+  operation VertexDataTypeOf(format)
+    for each type in « "unorm", "snorm", "uint", "sint", "float" »
+      if StartsWith(format, type) is true then return type
+    return ~none~
+
+helper enumdef-gpuindexformat: “Byte size”, by the table of index formats
+
+  operation ByteSizeOfTheIndexFormat(format)
+    if format is "uint16" then return 2
+    return 4
+
+helper dom-gpurendercommandsmixin-draw: “the maximum value of (_attribute_.`offset` + byteSize(_attribute_.`format`)) over each _attribute_ …, or 0 if _attributes_ is empty”
+
+  operation GreatestEndOfTheAttributes(attributes)
+    let found = 0
+    for each attribute in attributes
+      set found = #max(found, attribute["offset"] + ByteSizeOf(attribute["format"]))
+    return found
+
+helper abstract-opdef-validating-gpuvertexstate: “the sum of _vertexBuffer_.`attributes`.size, over every _vertexBuffer_”
+
+  operation NumberOfAllAttributes(buffers)
+    let sum = 0
+    for each buffer in NonNullValuesOf(buffers)
+      set sum = sum + #listLength(buffer["attributes"])
+    return sum
+
+helper abstract-opdef-validating-gpuvertexstate: the pairs (_i_, _j_) for which “_descriptor_.`buffers`[_i_]?.`attributes`[_j_].`shaderLocation` == _location_”
+
+  operation AttributesWithTheLocation(buffers, location)
+    let found = « »
+    for each buffer in NonNullValuesOf(buffers)
+      for each attribute in buffer["attributes"]
+        if attribute["shaderLocation"] is location then #append(attribute, found)
+    return found
+
+prose vertex-formats: Every location must be unique within the `GPUVertexState`.
+
+  operation IsEveryLocationUnique(buffers)
+    let locations = « »
+    for each buffer in NonNullValuesOf(buffers)
+      for each attribute in buffer["attributes"]
+        if locations contains attribute["shaderLocation"] then return false
+        #append(attribute["shaderLocation"], locations)
+    return true
+
+helper abstract-opdef-validating-gpuvertexstate: “there must be exactly one pair”
+
+  operation NumberOfAttributesWithTheLocation(buffers, location)
+    return #listLength(AttributesWithTheLocation(buffers, location))

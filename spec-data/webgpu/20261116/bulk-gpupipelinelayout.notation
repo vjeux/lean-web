@@ -1,0 +1,21 @@
+clause dom-gpudevice-createpipelinelayout: Content timeline steps:
+
+  operation GPUDevice.createPipelineLayout(thisObject, descriptor)
+    let pl = CreateANewWebGPUObject(thisObject, TheInterface("GPUPipelineLayout"), descriptor)
+    let initializationSteps = closure()
+      let limits = LimitsOf(thisObject.[[device]])
+      let bindGroupLayouts = AListOfNulls(limits["maxBindGroups"])
+      for each tuple (i, bindGroupLayout) in ByTheirIndex(descriptor["bindGroupLayouts"])
+        if bindGroupLayout is not null and HasEntries(bindGroupLayout) is true then
+          set bindGroupLayouts[i] = bindGroupLayout
+      let allEntries = EntriesOfAllLayouts(bindGroupLayouts)
+      let it = RequirementsAreMet(closure()); if it is false then perform GenerateAValidationError(TheGPUDeviceOf(thisObject)); perform Invalidate(pl); return ~unused~
+        if some b in bindGroupLayouts satisfies (b is not null and (IsValidToUseWith(b, thisObject) is false or b.[[exclusivePipeline]] is not null)) then return false
+        if #listLength(descriptor["bindGroupLayouts"]) > limits["maxBindGroups"] then return false
+        if ExceedsTheBindingSlotLimits(allEntries, limits) is true then return false
+        if not descriptor["immediateSize"] <= limits["maxImmediateSize"] then return false
+        if IsAMultipleOf(descriptor["immediateSize"], 4) is not true then return false
+      set pl.[[bindGroupLayouts]] = bindGroupLayouts
+      set pl.[[immediateSize]] = descriptor["immediateSize"]
+    perform IssueSteps(TheDeviceTimelineOf(thisObject), initializationSteps)
+    return pl

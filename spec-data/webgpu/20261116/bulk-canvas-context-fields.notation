@@ -1,0 +1,29 @@
+clause dom-gpucanvascontext-canvas: `GPUCanvasContext` has the following content timeline properties:
+
+  fields GPUCanvasContext
+    [[canvas]]: Object with slot [[HTMLCanvasElement]] | Object with slot [[OffscreenCanvas]]
+
+clause dom-gpucanvascontext-configuration-slot: `GPUCanvasContext` has the following content timeline properties:
+
+  fields GPUCanvasContext
+    [[configuration]]: (null | ordered map) default null
+
+clause dom-gpucanvascontext-texturedescriptor-slot: `GPUCanvasContext` has the following content timeline properties:
+
+  fields GPUCanvasContext
+    [[textureDescriptor]]: (null | ordered map) default null
+
+clause dom-gpucanvascontext-drawingbuffer-slot: `GPUCanvasContext` has the following content timeline properties:
+
+  fields GPUCanvasContext
+    [[drawingBuffer]]: bitmap
+
+clause dom-gpucanvascontext-currenttexture-slot: `GPUCanvasContext` has the following content timeline properties:
+
+  fields GPUCanvasContext
+    [[currentTexture]]: (null | Object with slot [[GPUTexture]]) default null
+
+clause dom-gpucanvascontext-lastpresentedimage-slot: `GPUCanvasContext` has the following content timeline properties:
+
+  fields GPUCanvasContext
+    [[lastPresentedImage]]: (null | bitmap) default null

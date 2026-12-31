@@ -1,0 +1,130 @@
+# What WebGPU leaves to the user agent, with what is chosen here (spec 010 FR2, spec 026; docs/open-points.md has the same rows). There is one adapter, SwiftShader's
+# kind: no fallback adapter stands beside it, nobody has made it as a device, and it can do what each adapter has to.
+
+open dom-gpu-requestadapter#3.4.1: Set _options_.`featureLevel` to *"compatibility"* if the user agent chooses to support it, or *"core"* if not.
+  chosen: it supports the compatibility mode
+
+  operation TheUserAgentChoosesToSupportCompatibilityMode()
+    return true
+
+open dom-gpu-requestadapter#3.5: with the capabilities determined in an implementation-defined way by the user agent.
+  chosen: the one adapter, and null for who asks for a fallback adapter
+
+  operation ANewAdapterOrNull(options)
+    if options["forceFallbackAdapter"] is true then return null
+    return adapter { [[state]]: "valid", [[fallback]]: false, [[xrCompatible]]: false, [[smallest subgroup size]]: 4, [[largest subgroup size]]: 128 }
+
+open dom-gpu-getpreferredcanvasformat#1: Return either *"rgba8unorm"* or *"bgra8unorm"*, depending on which format is optimal for displaying WebGPU canvases on this system.
+  chosen: "rgba8unorm", which is how a bitmap of a page is kept here
+
+  operation TheOptimalFormatForDisplayingCanvases()
+    return "rgba8unorm"
+
+open dom-gpuadapter-requestdevice#4.5: or the user agent otherwise cannot fulfill the request:
+  chosen: it can
+  ignores adapter: there is one
+
+  operation TheUserAgentCannotFulfillTheRequest(adapter)
+    return false
+
+open error-scopes/2#3.1: If the user agent chooses, queue a global task for GPUDevice _device_ with the following steps:
+  chosen: it reports each error, until the device is lost: “popErrorScope() and uncapturederror stop reporting errors.” (§22)
+
+  operation TheUserAgentChoosesToReportTheError(device)
+    if IsLost(device) is true then return false
+    return true
+
+open dom-gpucanvascontext-getcurrenttexture#5: Optionally, queue an automatic expiry task with device _device_ and the following steps:
+  chosen: it does not. The texture expires when the canvas is shown, or when it is configured or resized
+  ignores device: it does so for each
+
+  operation TheUserAgentExpiresTheCurrentTextureByItself(device)
+    return false
+
+open abstract-opdef-get-a-copy-of-the-image-contents-of-a-context#6.1: Optionally, set _snapshot_ to a copy of _context_.[[lastPresentedImage]].
+  chosen: it does
+
+  operation TheUserAgentKeepsTheLastPresentedImage(context)
+    if context.[[lastPresentedImage]] is null then return false
+    return true
+
+open dom-gpurenderpassencoder-setviewport#1.4.1: Round _x_, _y_, _width_, and _height_ to some uniform precision, no less precise than integer rounding.
+  chosen: they keep the precision of a `float`, which their type is
+
+  operation AUniformPrecisionForViewports()
+    return ~that of the type~
+
+helper dom-gpurenderpassencoder-setviewport: “no less precise than integer rounding”
+
+  operation RoundedToThePrecision(number, precision)
+    if precision is ~that of the type~ then return number
+    return #floor(number / precision) * precision
+
+open dom-gpudevice-importexternaltexture#2: and the user agent chooses to reuse it:
+  chosen: it does not, and imports the image again
+  ignores source: it does so for each
+
+  operation TheUserAgentChoosesToReuseTheImport(source)
+    return false
+
+open abstract-opdef-new-adapter-info#2: To preserve privacy, the user agent may instead set _adapterInfo_.`vendor` to the empty string or a reasonable approximation of the vendor as a normalized identifier string.
+  chosen: it says nothing of the adapter: its vendor, its architecture, its device and its description are the empty string
+  ignores adapterInfo, member: it does so for each
+
+  operation TheUserAgentPreservesPrivacyOf(adapterInfo, member)
+    return true
+
+open abstract-opdef-new-adapter-info#3: To preserve privacy, the user agent may instead set _adapterInfo_.`architecture` to the empty string or a reasonable approximation of the architecture as a normalized identifier string.
+  chosen: the empty string, for each of the four
+  ignores adapterInfo, member: it does so for each
+
+  operation TheEmptyStringOrAnApproximationOf(adapterInfo, member)
+    return ""
+
+open dom-gpudevice-poperrorscope#3.5: Let _error_ be any one of the items in _scope_.[[errors]], or `null` if there are none.
+  chosen: the first one, which no other of the list can have caused
+
+  operation AnyOneOfTheItemsOrNull(errors)
+    if #isEmpty(errors) then return null
+    return errors[0]
+
+open dom-gpudevice-createcomputepipeline#2.3: If any pipeline-creation uncategorized errors result from the implementation of pipeline creation,
+  chosen: there are none. What this implementation cannot do stops a run as unsupported, and is no error of the page
+  ignores pipeline: it does so for each
+
+  operation HasUncategorizedErrorsOfPipelineCreation(pipeline)
+    return false
+
+helper dom-gpudevice-createbuffer: “If the allocation fails without side-effects”: one of more than 4 GiB does, and there is always room for the others (docs/open-points.md)
+
+  operation TheAllocationFails(size)
+    if size > 2 ^ 32 then return true
+    return false
+
+open framebuffer-memory: framebuffer memory may be the memory allocated by the attachment textures
+  chosen: it is, so nothing has to be loaded into it
+  ignores region: it does so for each
+
+  operation LoadIntoTheFramebufferMemoryOf(region)
+    return ~unused~
+
+open framebuffer-memory: framebuffer memory may be the memory allocated by the attachment textures
+  chosen: it is, so nothing has to be stored from it
+  ignores region: it does so for each
+
+  operation StoreTheFramebufferMemoryOf(region)
+    return ~unused~
+
+open dom-gpu-requestadapter#3.5: with the capabilities determined in an implementation-defined way by the user agent.
+  chosen: each limit has the default of the core level, which is the least that an adapter supports, but for the bytes of all color attachments of a sample: they are 128 as in Chromium and Firefox, which eight attachments of any format fit in. The level that a page asks for decides what a device has at first, not what the adapter can do
+
+  operation SupportedLimitsOf(adapter)
+    let limits = NewSupportedLimitsWithTheDefaultsOf("core")
+    set limits["maxColorAttachmentBytesPerSample"] = 128
+    return limits
+
+open dom-gpu-requestadapter#3.5: with the capabilities determined in an implementation-defined way by the user agent.
+  chosen: every feature that the text has (docs/open-points.md)
+
+  operation SupportedFeaturesOf(adapter)
+    return « "core-features-and-limits", "depth-clip-control", "depth32float-stencil8", "texture-compression-bc", "texture-compression-bc-sliced-3d", "texture-compression-etc2", "texture-compression-astc", "texture-compression-astc-sliced-3d", "timestamp-query", "indirect-first-instance", "shader-f16", "rg11b10ufloat-renderable", "bgra8unorm-storage", "float32-filterable", "float32-blendable", "clip-distances", "dual-source-blending", "subgroups", "texture-formats-tier1", "texture-formats-tier2", "primitive-index", "texture-component-swizzle", "subgroup-size-control", "texture-compression-unaligned", "atomic-vec2u-min-max" »

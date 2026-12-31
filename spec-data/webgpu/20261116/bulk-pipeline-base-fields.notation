@@ -1,0 +1,4 @@
+clause dom-gpupipelinebase-layout-slot: `GPUPipelineBase` has the following device timeline properties:
+
+  fields GPUPipelineBase
+    [[layout]]: Object with slot [[GPUPipelineLayout]]

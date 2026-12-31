@@ -1,0 +1,11 @@
+clause abstract-opdef-usage-scope-add: To add a subresource _subresource_ to usage scope _usageScope_ with usage (internal usage or set of internal usages) _usage_:
+
+  operation AddASubresource(subresource, usageScope, usage)
+    if Exists(usageScope, subresource) is false then set usageScope[subresource] = « »
+    if usage is a List then #appendAll(usage, usageScope[subresource]) else #append(usage, usageScope[subresource])
+
+clause abstract-opdef-usage-scope-merge: To merge usage scope _A_ into usage scope _B_:
+
+  operation MergeUsageScope(A, B)
+    for each (subresource, usage) in A
+      perform AddASubresource(subresource, B, usage)

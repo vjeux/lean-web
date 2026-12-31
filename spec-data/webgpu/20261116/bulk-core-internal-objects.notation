@@ -1,0 +1,34 @@
+clause abstract-opdef-expire: To expire a `GPUAdapter` _adapter_, run the following device timeline steps:
+
+  operation ExpireAGPUAdapter(adapter)
+    set adapter.[[adapter]].[[state]] = "expired"
+
+clause a-new-device: To create a new device from adapter _adapter_ with `GPUDeviceDescriptor` _descriptor_, run the following device timeline steps:
+
+  operation ANewDevice(adapter, descriptor)
+    let features = SetOfValuesIn(descriptor["requiredFeatures"])
+    perform ExtendASet(features, DefaultFeatureNamesOf(adapter.[[default feature level]]))
+    for each feature in features
+      perform ExtendASet(features, FeaturesRequiredBy(feature))
+    let limits = NewSupportedLimitsWithTheDefaultsOf(adapter.[[default feature level]])
+    for each (key, value) in descriptor["requiredLimits"]
+      if value is not undefined and IsBetterThan(key, value, limits[key]) is true then
+        set limits[key] = value
+    set limits["maxStorageBuffersPerShaderStage"] = #max(#max(limits["maxStorageBuffersPerShaderStage"], limits["maxStorageBuffersInVertexStage"]), limits["maxStorageBuffersInFragmentStage"])
+    set limits["maxStorageTexturesPerShaderStage"] = #max(#max(limits["maxStorageTexturesPerShaderStage"], limits["maxStorageTexturesInVertexStage"]), limits["maxStorageTexturesInFragmentStage"])
+    if features contains "core-features-and-limits" then
+      set limits["maxStorageBuffersInVertexStage"] = limits["maxStorageBuffersPerShaderStage"]; set limits["maxStorageBuffersInFragmentStage"] = limits["maxStorageBuffersPerShaderStage"]
+      set limits["maxStorageTexturesInVertexStage"] = limits["maxStorageTexturesPerShaderStage"]; set limits["maxStorageTexturesInFragmentStage"] = limits["maxStorageTexturesPerShaderStage"]
+    let device = ADeviceObject()
+    set device.[[adapter]] = adapter
+    set device.[[features]] = features
+    set device.[[limits]] = limits
+    return device
+
+clause lose-the-device: To lose the device(_device_, _reason_) run the following device timeline steps:
+
+  operation LoseTheDevice(device, reason)
+    perform Invalidate(device)
+    perform IssueSteps(TheContentTimelineOf(device.[[content device]]), closure())
+      perform Resolve(device.[[lost]], NewGPUDeviceLostInfo(reason, AnImplementationDefinedMessage()))
+    perform CompleteStepsWaitingUntilLost(device)

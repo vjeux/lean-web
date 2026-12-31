@@ -1,0 +1,19 @@
+clause dom-gpubindgrouplayout-descriptor-slot: [[descriptor]]
+
+  fields GPUBindGroupLayout
+    [[descriptor]]: ordered map
+
+clause dom-gpubindgrouplayout-entrymap-slot: A `GPUBindGroupLayout` object has the following device timeline properties:
+
+  fields GPUBindGroupLayout
+    [[entryMap]]: ordered map
+
+clause dom-gpubindgrouplayout-dynamicoffsetcount-slot: A `GPUBindGroupLayout` object has the following device timeline properties:
+
+  fields GPUBindGroupLayout
+    [[dynamicOffsetCount]]: integer
+
+clause dom-gpubindgrouplayout-exclusivepipeline-slot: A `GPUBindGroupLayout` object has the following device timeline properties:
+
+  fields GPUBindGroupLayout
+    [[exclusivePipeline]]: null | Object with slot [[GPUPipelineBase]]

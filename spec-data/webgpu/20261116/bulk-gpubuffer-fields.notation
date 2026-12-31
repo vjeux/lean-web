@@ -1,0 +1,44 @@
+clause dom-gpubuffer-size: `GPUBuffer` has the following immutable properties:
+
+  fields GPUBuffer
+    [[size]]: integer
+
+clause dom-gpubuffer-usage: `GPUBuffer` has the following immutable properties:
+
+  fields GPUBuffer
+    [[usage]]: integer
+
+clause dom-gpubuffer-pending_map-slot: `GPUBuffer` has the following content timeline properties:
+
+  fields GPUBuffer
+    [[pending_map]]: (null | Object) default null
+
+clause dom-gpubuffer-mapping-slot: `GPUBuffer` has the following content timeline properties:
+
+  fields GPUBuffer
+    [[mapping]]: (null | active buffer mapping) default null
+
+clause active-buffer-mapping-data: An active buffer mapping is a structure with the following fields:
+
+  fields active buffer mapping
+    [[data]]: Data Block
+
+clause active-buffer-mapping-mode: An active buffer mapping is a structure with the following fields:
+
+  fields active buffer mapping
+    [[mode]]: integer
+
+clause active-buffer-mapping-range: An active buffer mapping is a structure with the following fields:
+
+  fields active buffer mapping
+    [[range]]: List of integer
+
+clause active-buffer-mapping-views: An active buffer mapping is a structure with the following fields:
+
+  fields active buffer mapping
+    [[views]]: List of Object
+
+clause dom-gpubuffer-internal-state-slot: `GPUBuffer` has the following device timeline properties:
+
+  fields GPUBuffer
+    [[internal state]]: "available" | "unavailable" | "destroyed"

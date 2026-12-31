@@ -1,0 +1,76 @@
+clause dom-gpucanvascontext-configure: Content timeline steps:
+
+  operation GPUCanvasContext.configure(thisObject, configuration)
+    let device = configuration["device"]
+    perform ? ValidateTextureFormatRequiredFeatures(configuration["format"], device.[[device]])
+    for each format in configuration["viewFormats"] do perform ? ValidateTextureFormatRequiredFeatures(format, device.[[device]])
+    if IsASupportedContextFormat(configuration["format"]) is false then throw TypeError
+    if IncludesTheBits(configuration["usage"], 32) is true then throw TypeError
+    let descriptor = GPUTextureDescriptorForTheCanvasAndConfiguration(thisObject.[[canvas]], configuration)
+    set thisObject.[[configuration]] = configuration
+    set thisObject.[[textureDescriptor]] = descriptor
+    perform ReplaceTheDrawingBuffer(thisObject)
+    perform IssueSteps(TheDeviceTimelineOf(device), closure())
+      let it = RequirementsAreMet(closure()); if it is false then perform GenerateAValidationError(TheGPUDeviceOf(thisObject)); return ~unused~
+        if ValidatingGPUTextureDescriptor(device, descriptor) is not true then return false
+
+clause dom-gpucanvascontext-unconfigure: Content timeline steps:
+
+  operation GPUCanvasContext.unconfigure(thisObject)
+    set thisObject.[[configuration]] = null
+    set thisObject.[[textureDescriptor]] = null
+    perform ReplaceTheDrawingBuffer(thisObject)
+
+clause dom-gpucanvascontext-getconfiguration: Content timeline steps:
+
+  operation GPUCanvasContext.getConfiguration(thisObject)
+    let configuration = CopyOfADictionaryOrNull(thisObject.[[configuration]])
+    return configuration
+
+clause dom-gpucanvascontext-getcurrenttexture: Content timeline steps:
+
+  operation GPUCanvasContext.getCurrentTexture(thisObject)
+    if thisObject.[[configuration]] is null then return ThrowCompletion(NewDOMException("InvalidStateError"))
+    assert thisObject.[[textureDescriptor]] is not null
+    let device = thisObject.[[configuration]]["device"]
+    if thisObject.[[currentTexture]] is null then
+      perform ReplaceTheDrawingBuffer(thisObject)
+      set thisObject.[[currentTexture]] = CreateATextureOverTheDrawingBuffer(device, thisObject.[[textureDescriptor]], thisObject.[[drawingBuffer]])
+    if TheUserAgentExpiresTheCurrentTextureByItself(device) is true then perform QueueAnAutomaticExpiryTask(device, closure())
+      perform ExpireTheCurrentTexture(thisObject)
+    return thisObject.[[currentTexture]]
+
+clause abstract-opdef-get-a-copy-of-the-image-contents-of-a-context: To get a copy of the image contents of a context: Arguments: • _context_: the `GPUCanvasContext` Returns: image contents Content timeline steps:
+
+  operation GetACopyOfTheImageContentsOfAContext(context)
+    let snapshot = ATransparentBlackImageOfTheSizeOf(context.[[canvas]])
+    let configuration = context.[[configuration]]
+    if configuration is null then
+      return snapshot
+    perform EnsureThatSubmittedWorkHasWritten(context.[[currentTexture]])
+    if IsLost(configuration["device"]) is false then
+      set snapshot = CopyOfTheImage(context.[[drawingBuffer]])
+    else if context.[[lastPresentedImage]] is not null then
+      if TheUserAgentKeepsTheLastPresentedImage(context) is true then set snapshot = CopyOfTheImage(context.[[lastPresentedImage]])
+    let alphaMode = configuration["alphaMode"]
+    if alphaMode is "opaque" then
+      perform ClearTheAlphaChannelToOne(snapshot)
+      perform TagAsOpaque(snapshot)
+    else
+      perform TagWithTheAlphaMode(snapshot, alphaMode)
+    perform TagWithTheColorSpace(snapshot, configuration["colorSpace"], configuration["toneMapping"])
+    return snapshot
+
+clause abstract-opdef-replace-the-drawing-buffer: To Replace the drawing buffer of a `GPUCanvasContext` _context_, run the following content timeline steps:
+
+  operation ReplaceTheDrawingBuffer(context)
+    perform ExpireTheCurrentTexture(context)
+    let configuration = context.[[configuration]]
+    set context.[[drawingBuffer]] = ADrawingBufferFor(context.[[canvas]], configuration)
+
+clause abstract-opdef-expire-the-current-texture: To Expire the current texture of a `GPUCanvasContext` _context_, run the following content timeline steps:
+
+  operation ExpireTheCurrentTexture(context)
+    if context.[[currentTexture]] is not null then
+      perform DestroyWithoutTheDrawingBuffer(context.[[currentTexture]], context.[[drawingBuffer]])
+      set context.[[currentTexture]] = null

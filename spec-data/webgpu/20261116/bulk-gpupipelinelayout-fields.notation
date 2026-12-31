@@ -1,0 +1,9 @@
+clause dom-gpupipelinelayout-bindgrouplayouts-slot: `GPUPipelineLayout` has the following device timeline properties:
+
+  fields GPUPipelineLayout
+    [[bindGroupLayouts]]: List of Object with slot [[GPUBindGroupLayout]]
+
+clause dom-gpupipelinelayout-immediatesize-slot: `GPUPipelineLayout` has the following device timeline properties:
+
+  fields GPUPipelineLayout
+    [[immediateSize]]: integer

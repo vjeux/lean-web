@@ -2656,7 +2656,7 @@ The reference is the text's sources at commit abe23d00, of Dec 29 2026. A correc
 
 ## WebGPU
 
-The reference is the W3C Candidate Recommendation Draft of Nov 16 2026.
+The reference is the W3C Candidate Recommendation Draft of Nov 16 2026. The corrections are in `spec-data/webgpu/20261116/corrections.txt`, with the name in brackets, and hold in every profile.
 
 ### A depth is not written where the stencil test fails (§23.2.7)
 
@@ -2666,3 +2666,30 @@ The reference is the W3C Candidate Recommendation Draft of Nov 16 2026.
 - **Who does so**: Chromium and Firefox, run on Dec 31 2026 on SwiftShader. WebKit's build for Linux has no WebGPU.
 - **Approval**: the rule for the web at the top of this page: "the standards profile does what WPT asserts, and follows the text where WPT is silent". Coordinator's decision that the conformance suite of WebGPU is what counts here, Dec 30 2026.
 - **Tests**: `Shaders.Test.Render.tests_decide_what_is_written`.
+
+### What no step gives an object though others ask for it, an object that is made twice, and a usage scope that a pass has not (§4.3, §6.2.1, §8.2.1, §10.1, §10.3, §13.3, §13.7, §14, §15, §16.1, §17, §18.1.3, §19.2, §22.2)
+
+- **The reference**: `beginRenderPass()` and `beginComputePass()` make an encoder without its device, its label and the slots that only their descriptions explain; `finish()` returns one object and invalidates another; `getBindGroupLayout()` gives a layout without a device; a `GPUDevice` has no queue; `createView()` makes a second view, which is lost; `dispatchWorkgroups()` puts what the bind groups use into a scope that a compute pass has not, and asks about an empty one; `requestDevice()` marks the adapter of the adapter as consumed; the second loop of `createBindGroup()` uses names of the first; a default layout gives the access of a storage texture to a sampled one, and forgets each first entry of a binding; a render bundle has no layout; two assertions can be broken with the name of an entry point; and `submit()` asks only bind groups whether something was destroyed.
+- **Here** ([webgpu-names](docs/spec-issues/webgpu-names.md), rows 6, 7 and 14 to 44): each object has what its descriptions say when it is made, and each step uses the object that is meant. A blend factor whose feature is not enabled is a requirement that is not met.
+- **Why**: read as written, every command of a pass stops a run, a buffer could be read and written in one dispatch, and an adapter would give any number of devices.
+- **Who does so**: Chromium 159.0.8154.112 and Firefox 162.0.2, run on SwiftShader on Dec 30 and 31 2026, but for two things: Chromium throws a *TypeError* for the blend factor, and Firefox reports a validation error; and only Chromium refuses a submit whose pass has a query set that was destroyed. WebKit was not run.
+- **Approval**: vjeux's rule above, Dec 28 2026, which the decisions inbox applied to the web the same day. Nobody has decided on these by themselves, and which of the two the standards profile should do for the blend factor is open.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`.
+
+### Names that no step defines, and a value that is changed where it is kept (§8.2, §10.1.1, §10.2.1, §14.1, §17.1.2, §17.2.1, §19.2)
+
+- **The reference**: five algorithms use a name that none of their steps defines: _device_ in the default pipeline layout and in `createComputePipeline()`, _copySize_ in `writeTexture()`, _depthStencilView_ in `end()`, and _dynamicOffset_ in `setBindGroup()`. `setVertexBuffer()` keeps no offset, which drawing reads. And the steps for the bound buffer ranges add a dynamic offset to the binding that the bind group keeps.
+- **Here** ([webgpu-names](docs/spec-issues/webgpu-names.md), rows 1 to 5, 12 and 13): each name is what the page says it is meant to be, the offset of a vertex buffer is kept beside its size, and the offset is added to a copy of the binding.
+- **Why**: read as written, the first six stop a run, and with the last one each `setBindGroup()` would move the binding further.
+- **Who does so**: Chromium 159.0.8154.112 and Firefox 162.0.2, both run on SwiftShader on Dec 30 2026 with one page that asks for each of the seven. WebKit was not run.
+- **Approval**: vjeux's rule above, Dec 28 2026, which the decisions inbox applied to the web the same day. Nobody has decided on these seven by themselves.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`.
+
+### Requirements that no step asks for, and what is counted, compared or thrown in the wrong place (§3.4.3, §3.6.1.2, §5.2, §8.1.1, §8.3.1, §10.1.2, §10.3.1, §10.3.7.1, §11.2.3, §13.5, §14.1, §16.1, §17.1.2, §19.2)
+
+- **The reference**: a buffer whose request to map was taken back stays unavailable. No requirement asks whether the textures and buffers of a copy are of the same device, whether a format has the aspect that is copied, whether a binding is visible to the stage that uses it, whether two attributes have one location, or which of two open passes has locked the encoder. The slots of a stage are added to those of the stages before it. One layer of a texture with a depth can't be copied, a stencil has the bytes of its whole format, and no layout with *"depth"* fits a depth texture that has a dimension. `createRenderPipelineAsync()` lets an exception out on the device timeline, and `copyExternalImageToTexture()` asks a closed image for its size.
+- **Here** ([webgpu-names](docs/spec-issues/webgpu-names.md), rows 45 to 53, 55 to 57, 60 to 62 and 64 to 69): what the descriptions of the text say, or what the conformance suite asks for.
+- **Why**: read as written, valid programs would be refused (45, 48, 50, 60 and 62), and wrong ones taken (46, 47, 49, 52, 53, 55 to 57, 61 and 67). The suite of WebGPU has cases for most of them: `unmap,state,mappingPending`, `texture,device_mismatch`, `bind_group_layouts,device_mismatch`, `max_resources_per_stage,in_bind_group_layout`, `copy_aspects`, `depth_stencil_copy_restrictions`, `max_dynamic_buffers`, `buffer_dynamic_offsets`, `bgl_visibility_mismatch`, `pass_end_invalid_order`, `subresources,multiple_bind_groups`, `unused_bindings_in_pipeline`, `vertex_shader_input_location_in_vertex_state`, `source_canvas,state` and `texture_compression_bc_sliced_3d`.
+- **Who does so**: Chromium 159.0.8154.112 and Firefox 162.0.2, run on SwiftShader on Dec 31 2026, but for a canvas without a context, from which Firefox copies when it is not empty, and *"bc1-rgba-unorm"* without its feature, for which Firefox has no *TypeError*. WebKit's build for Linux has no WebGPU.
+- **Approval**: the rule for the web at the top of this page: "the standards profile does what WPT asserts, and follows the text where WPT is silent". Coordinator's decision that the conformance suite of WebGPU is what counts here, Dec 30 2026.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`.

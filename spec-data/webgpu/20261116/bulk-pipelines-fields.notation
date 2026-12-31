@@ -1,0 +1,4 @@
+clause dom-gpupipelineerror-reason: `GPUPipelineError` has the following attributes:
+
+  fields GPUPipelineError
+    [[reason]]: String

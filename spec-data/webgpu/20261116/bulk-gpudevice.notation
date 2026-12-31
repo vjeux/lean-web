@@ -1,0 +1,11 @@
+clause dom-gpudevice-adapterinfo: Content timeline steps:
+
+  operation CreateTheAdapterInfoOfADevice(thisObject)
+    return NewAdapterInfo(thisObject.[[device]].[[adapter]])
+
+clause dom-gpudevice-destroy: Content timeline steps:
+
+  operation GPUDevice.destroy(thisObject)
+    perform UnmapAllBuffersOf(thisObject)
+    perform IssueSteps(TheDeviceTimelineOf(thisObject), closure())
+      perform LoseTheDevice(thisObject.[[device]], "destroyed")

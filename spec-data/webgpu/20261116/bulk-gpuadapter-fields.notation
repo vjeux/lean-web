@@ -1,0 +1,4 @@
+clause dom-gpuadapter-adapter-slot: `GPUAdapter` has the following immutable properties
+
+  fields GPUAdapter
+    [[adapter]]: adapter

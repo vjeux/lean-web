@@ -1,0 +1,9 @@
+clause abstract-opdef-valid: A given `GPUObjectBase` _object_ is valid if
+
+  operation IsValid(object)
+    if object.[[valid]] is true then return true else return false
+
+clause abstract-opdef-invalid: A given `GPUObjectBase` _object_ is invalid if
+
+  operation IsInvalid(object)
+    if object.[[valid]] is false then return true else return false

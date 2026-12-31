@@ -1,0 +1,41 @@
+clause dom-gpudevice-createcomputepipeline: Content timeline steps:
+
+  operation GPUDevice.createComputePipeline(thisObject, descriptor)
+    let pipeline = CreateANewWebGPUObject(thisObject, TheInterface("GPUComputePipeline"), descriptor)
+    let initializationSteps = closure()
+      if descriptor["layout"] is "auto" then let layout = DefaultPipelineLayout(pipeline) else let layout = descriptor["layout"]
+      let it = RequirementsAreMet(closure()); if it is false then perform GenerateAValidationError(TheGPUDeviceOf(thisObject)); perform Invalidate(pipeline); return ~unused~
+        if IsValidToUseWith(layout, thisObject) is not true then return false
+        if Succeeds(ValidatingGPUProgrammableStage(4, descriptor["compute"], layout, thisObject)) is not true then return false
+        in one step
+          let entryPoint = GetTheEntryPoint(4, descriptor["compute"])
+          assert entryPoint is not null
+        in one step
+          let workgroupStorageUsed = WorkgroupStorageUsedBy(descriptor["compute"]["module"], entryPoint, ConstantsOf(descriptor["compute"]))
+          if not workgroupStorageUsed <= LimitsOf(device)["maxComputeWorkgroupStorageSize"] then return false
+        if InvocationsPerWorkgroupOf(descriptor["compute"]["module"], entryPoint, ConstantsOf(descriptor["compute"])) > LimitsOf(device)["maxComputeInvocationsPerWorkgroup"] then return false
+        if IsTheWorkgroupSizeWithinTheLimits(descriptor["compute"]["module"], entryPoint, ConstantsOf(descriptor["compute"]), « LimitsOf(device)["maxComputeWorkgroupSizeX"], LimitsOf(device)["maxComputeWorkgroupSizeY"], LimitsOf(device)["maxComputeWorkgroupSizeZ"] ») is false then return false
+      if HasUncategorizedErrorsOfPipelineCreation(pipeline) is true then perform GenerateAnInternalError(TheGPUDeviceOf(thisObject)); perform Invalidate(pipeline); return ~unused~
+      set pipeline.[[layout]] = layout
+    perform IssueSteps(TheDeviceTimelineOf(thisObject), initializationSteps)
+    return pipeline
+
+clause dom-gpudevice-createcomputepipelineasync: Content timeline steps:
+
+  operation GPUDevice.createComputePipelineAsync(thisObject, descriptor)
+    let contentTimeline = TheCurrentContentTimeline()
+    let promise = ? ANewPromise(#currentRealm())
+    let initializationSteps = closure()
+      let (pipeline, error) = CreateAComputePipelineCapturingErrors(thisObject, descriptor)
+      let event = CompletionOfPipelineCreation(pipeline)
+      perform ListenForTimelineEvent(event, thisObject.[[device]], closure(), TheDeviceTimelineOf(thisObject))
+        if IsValid(pipeline) is true or IsLost(thisObject) is true then
+          perform IssueSteps(contentTimeline, closure())
+            perform Resolve(promise, pipeline)
+          return ~unused~
+        if IsInvalid(pipeline) is true and IsAnInternalError(error) is true then perform IssueSteps(contentTimeline, closure()); return ~unused~
+          perform Reject(promise, NewGPUPipelineErrorWithTheReason("internal"))
+        if IsInvalid(pipeline) is true and IsAValidationError(error) is true then perform IssueSteps(contentTimeline, closure()); return ~unused~
+          perform Reject(promise, NewGPUPipelineErrorWithTheReason("validation"))
+    perform IssueSteps(TheDeviceTimelineOf(thisObject), initializationSteps)
+    return promise

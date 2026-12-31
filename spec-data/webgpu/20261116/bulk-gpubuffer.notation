@@ -1,0 +1,49 @@
+clause gpubuffer/1: `GPUBuffer`
+
+  operation MapStateOf(thisObject)
+    if thisObject.[[mapping]] is not null then return "mapped"
+    if thisObject.[[pending_map]] is not null then return "pending"
+    return "unmapped"
+
+clause abstract-opdef-initialize-an-active-buffer-mapping: To initialize an active buffer mapping with mode _mode_ and range _range_, run the following content timeline steps:
+
+  operation InitializeAnActiveBufferMapping(mode, range): normal | throw
+    let size = range[1] - range[0]
+    let data = ? CreateByteDataBlock(size)
+    return active buffer mapping { [[data]]: data, [[mode]]: mode, [[range]]: range, [[views]]: « » }
+
+clause dom-gpudevice-createbuffer: Content timeline steps:
+
+  operation GPUDevice.createBuffer(thisObject, descriptor)
+    let b = CreateANewWebGPUObject(thisObject, TheInterface("GPUBuffer"), descriptor)
+    set b.[[size]] = descriptor["size"]
+    set b.[[usage]] = descriptor["usage"]
+    if descriptor["mappedAtCreation"] is true then
+      if IsAMultipleOf(descriptor["size"], 4) is false then throw RangeError
+      set b.[[mapping]] = ? InitializeAnActiveBufferMapping(2, « 0, descriptor["size"] »)
+    let initializationSteps = closure()
+      let it = RequirementsAreMet(closure()); if it is false then perform GenerateAValidationError(TheGPUDeviceOf(thisObject)); perform Invalidate(b); return ~unused~
+        if IsLost(thisObject) is not false then return false
+        if not descriptor["usage"] is not 0 then return false
+        if IsASubsetOf(descriptor["usage"], AllowedBufferUsages(thisObject)) is not true then return false
+        if IncludesTheBits(descriptor["usage"], 1) is true then
+          if ContainsNoOtherFlagsExcept(descriptor["usage"], 8) is false then return false
+        if IncludesTheBits(descriptor["usage"], 2) is true then
+          if ContainsNoOtherFlagsExcept(descriptor["usage"], 4) is false then return false
+        if not descriptor["size"] <= LimitsOf(thisObject.[[device]])["maxBufferSize"] then return false
+      if descriptor["mappedAtCreation"] is true then
+        set b.[[internal state]] = "unavailable"
+      else
+        set b.[[internal state]] = "available"
+      in one step
+        perform CreateADeviceAllocationOfZeros(b)
+        if #result() is ~failure~ then perform GenerateAnOutOfMemoryError(TheGPUDeviceOf(thisObject)); perform Invalidate(b); return ~unused~
+    perform IssueSteps(TheDeviceTimelineOf(thisObject), initializationSteps)
+    return b
+
+clause dom-gpubuffer-destroy: Content timeline steps:
+
+  operation GPUBuffer.destroy(thisObject)
+    perform ? algorithm "GPUBuffer.unmap".(thisObject)
+    perform IssueSteps(TheDeviceTimelineOf(thisObject.[[device]]), closure())
+      set thisObject.[[internal state]] = "destroyed"

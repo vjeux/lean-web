@@ -1,0 +1,764 @@
+# What is generated differently from how WebGPU writes it, because the text names something that nothing defines, or contradicts itself (spec 010 FR7).
+# The pages docs/spec-issues/webgpu-names.md and webgpu-rasterization.md have each. The transcription itself says what the text says.
+
+correction webgpu-names
+  in abstract-opdef-default-pipeline-layout DefaultPipelineLayout
+  step 3
+    let groupDescs = AListOfNewDescriptors(LimitsOf(device)["maxBindGroups"])
+  becomes
+    let device = pipeline.[[device]]
+    let groupDescs = AListOfNewDescriptors(LimitsOf(device)["maxBindGroups"])
+
+correction webgpu-names
+  in dom-gpudevice-createcomputepipeline GPUDevice.createComputePipeline
+  step 1
+    let pipeline = CreateANewWebGPUObject(thisObject, TheInterface("GPUComputePipeline"), descriptor)
+  becomes
+    let pipeline = CreateANewWebGPUObject(thisObject, TheInterface("GPUComputePipeline"), descriptor)
+    let device = thisObject.[[device]]
+
+correction webgpu-names
+  in dom-gpurendercommandsmixin-setvertexbuffer GPURenderCommandsMixin.setVertexBuffer
+  step 1.6.4
+    set thisObject.[[vertex_buffer_sizes]][slot] = size
+  becomes
+    set thisObject.[[vertex_buffer_sizes]][slot] = size
+    set thisObject.[[vertex_buffer_offsets]][slot] = offset
+
+correction webgpu-names
+  in gpubindgroup-bound-buffer-ranges BoundBufferRanges
+  step 3.3
+    let bound = GetAsBufferBinding(bindGroupEntry["resource"])
+  becomes
+    let bound = CloneAMap(GetAsBufferBinding(bindGroupEntry["resource"]))
+
+correction webgpu-names
+  in dom-gpuqueue-writetexture GPUQueue.writeTexture
+  step 2
+    perform ? ValidateGPUExtent3DShape(size)
+  becomes
+    perform ? ValidateGPUExtent3DShape(size)
+    let copySize = size
+
+correction webgpu-names
+  in dom-gpurenderpassencoder-end GPURenderPassEncoder.end
+  step 1.9.2
+    let depthStencilAttachment = renderState.[[depthStencilAttachment]]
+  becomes
+    let depthStencilAttachment = renderState.[[depthStencilAttachment]]
+    if depthStencilAttachment is not null then let depthStencilView = depthStencilAttachment["view"]
+
+correction webgpu-names
+  in dom-gpubindingcommandsmixin-setbindgroup-index-bindgroup-dynamicoffsets-index+2 GPUBindingCommandsMixin.setBindGroup
+  step 1.5.1.2.1
+    let (bufferBinding, bufferLayout, dynamicOffsetIndex) = dynamicBinding; if bufferBinding["offset"] + dynamicOffsets[dynamicOffsetIndex] + bufferLayout["minBindingSize"] > bufferBinding["buffer"].[[size]] then return false
+  becomes
+    let (bufferBinding, bufferLayout, dynamicOffsetIndex) = dynamicBinding
+    let dynamicOffset = dynamicOffsets[dynamicOffsetIndex]
+    if bufferBinding["offset"] + dynamicOffset + #max(bufferLayout["minBindingSize"], EffectiveBufferBindingSize(bufferBinding)) > bufferBinding["buffer"].[[size]] then return false
+
+# The names of a loop that is over, an object that is made twice, what is returned where nobody gets it, and what no step gives an object that others ask for (rows 14 to 23).
+
+correction webgpu-names
+  in dom-gpudevice-createbindgroup GPUDevice.createBindGroup
+  step 2.6.1
+    let internalUsage = BindingUsage(layoutBinding)
+  becomes
+    let resource = bindingDescriptor["resource"]
+    let layoutBinding = TheOnlyEntryWithTheBinding(descriptor["layout"].[[descriptor]]["entries"], bindingDescriptor["binding"])
+    let internalUsage = BindingUsage(layoutBinding)
+
+# Which of the bind groups count for a dispatch: §3.4.4 has those “in slots used by the current `GPUComputePipeline`'s [[layout]]”, and the steps have all (row 62).
+correction webgpu-names
+  in dom-gpucomputepassencoder-dispatchworkgroups GPUComputePassEncoder.dispatchWorkgroups
+  step 1.3
+    perform MergeTheUsedResourcesOf(thisObject.[[bind_groups]], thisObject.[[usage scope]])
+  becomes
+    perform MergeTheUsedResourcesOf(BindGroupsInSlotsUsedByTheLayoutOf(thisObject.[[pipeline]], thisObject.[[bind_groups]]), usageScope)
+    let bindingState = SnapshotOfTheStateOf(thisObject)
+
+correction webgpu-names
+  in dom-gpucomputepassencoder-dispatchworkgroupsindirect GPUComputePassEncoder.dispatchWorkgroupsIndirect
+  step 1.3
+    perform MergeTheUsedResourcesOf(thisObject.[[bind_groups]], thisObject.[[usage scope]])
+  becomes
+    perform MergeTheUsedResourcesOf(BindGroupsInSlotsUsedByTheLayoutOf(thisObject.[[pipeline]], thisObject.[[bind_groups]]), usageScope)
+
+correction webgpu-names
+  in dom-gputexture-createview GPUTexture.createView
+  step 4.3
+    let view = NewObject(TheInterface("GPUTextureView"))
+  becomes
+    note "it is there since step 3, and this one would be lost"
+
+correction webgpu-names
+  in dom-gpucommandencoder-beginrenderpass GPUCommandEncoder.beginRenderPass
+  step 2
+    let pass = NewObject(TheInterface("GPURenderPassEncoder"))
+  becomes
+    let pass = NewObject(TheInterface("GPURenderPassEncoder"))
+    perform PrepareAPassEncoder(pass, thisObject, descriptor)
+
+correction webgpu-names
+  in dom-gpucommandencoder-beginrenderpass GPUCommandEncoder.beginRenderPass
+  step 3.9
+    set pass.[[layout]] = DeriveRenderTargetsLayoutFromPass(descriptor)
+  becomes
+    set pass.[[layout]] = DeriveRenderTargetsLayoutFromPass(descriptor)
+    set pass.[[occlusion_query_set]] = ItsValueOrNull(descriptor, "occlusionQuerySet")
+    set pass.[[attachment_size]] = ExtentOfTheAttachments(descriptor)
+    perform UseResources(pass, ResourcesOfAPass(descriptor))
+
+correction webgpu-names
+  in dom-gpucommandencoder-begincomputepass GPUCommandEncoder.beginComputePass
+  step 1
+    let pass = NewObject(TheInterface("GPUComputePassEncoder"))
+  becomes
+    let pass = NewObject(TheInterface("GPUComputePassEncoder"))
+    perform PrepareAPassEncoder(pass, thisObject, descriptor)
+
+correction webgpu-names
+  in dom-gpudevice-createrenderbundleencoder GPUDevice.createRenderBundleEncoder
+  step 3
+    let e = CreateANewWebGPUObject(thisObject, TheInterface("GPURenderBundleEncoder"), descriptor)
+  becomes
+    let e = CreateANewWebGPUObject(thisObject, TheInterface("GPURenderBundleEncoder"), descriptor)
+    perform GiveTheFirstValuesOfTheirDescriptions(e)
+
+correction webgpu-names
+  in dom-gpudevice-createcommandencoder GPUDevice.createCommandEncoder
+  step 1
+    let e = CreateANewWebGPUObject(thisObject, TheInterface("GPUCommandEncoder"), descriptor)
+  becomes
+    let e = CreateANewWebGPUObject(thisObject, TheInterface("GPUCommandEncoder"), descriptor)
+    perform GiveTheFirstValuesOfTheirDescriptions(e)
+
+correction webgpu-names
+  in dom-gpucommandencoder-finish GPUCommandEncoder.finish
+  step 1
+    let commandBuffer = NewObject(TheInterface("GPUCommandBuffer"))
+  becomes
+    let commandBuffer = NewObject(TheInterface("GPUCommandBuffer"))
+    perform MakeItOfTheDeviceOf(commandBuffer, thisObject, descriptor)
+
+correction webgpu-names
+  in dom-gpucommandencoder-finish GPUCommandEncoder.finish
+  step 2.3.2
+    return AnInvalidated(thisObject, "GPUCommandBuffer")
+  becomes
+    perform Invalidate(commandBuffer); return ~unused~
+
+correction webgpu-names
+  in dom-gpurenderbundleencoder-finish GPURenderBundleEncoder.finish
+  step 1
+    let renderBundle = NewObject(TheInterface("GPURenderBundle"))
+  becomes
+    let renderBundle = NewObject(TheInterface("GPURenderBundle"))
+    perform MakeItOfTheDeviceOf(renderBundle, thisObject, descriptor)
+
+correction webgpu-names
+  in dom-gpurenderbundleencoder-finish GPURenderBundleEncoder.finish
+  step 2.3.2
+    return AnInvalidated(thisObject, "GPURenderBundle")
+  becomes
+    perform Invalidate(renderBundle); return ~unused~
+
+correction webgpu-names
+  in dom-gpupipelinebase-getbindgrouplayout GPUPipelineBase.getBindGroupLayout
+  step 1
+    let layout = NewObject(TheInterface("GPUBindGroupLayout"))
+  becomes
+    let layout = NewObject(TheInterface("GPUBindGroupLayout"))
+    set layout.[[device]] = thisObject.[[device]]
+    set layout.[[label]] = ""
+
+correction webgpu-names
+  in dom-gpuadapter-requestdevice GPUAdapter.requestDevice
+  step 4.6.2
+    set adapter.[[adapter]].[[state]] = "consumed"
+  becomes
+    set adapter.[[state]] = "consumed"
+
+correction webgpu-names
+  in dom-gpuadapter-requestdevice GPUAdapter.requestDevice
+  step 4.7.2
+    set gpuDevice.[[device]] = device
+  becomes
+    set gpuDevice.[[device]] = device
+    perform EncapsulateADevice(gpuDevice, device, descriptor)
+
+correction webgpu-names
+  in fragment-state/3 IsValidGPUBlendComponent
+  step 2.1
+    throw TypeError
+  becomes
+    return false
+
+# A name that gets another meaning in a loop, what stands under the wrong case, assertions that a page can break, and what is asked of objects that nobody has recorded (rows 6, 7 and 25 to 33).
+
+correction webgpu-names
+  in dom-gpudevice-createbindgroup GPUDevice.createBindGroup
+  step 2.2.3.4.1.1.2
+    let descriptor = textureView.[[descriptor]]
+  becomes
+    let viewDescriptor = textureView.[[descriptor]]
+
+correction webgpu-names
+  in dom-gpudevice-createbindgroup GPUDevice.createBindGroup
+  step 2.2.3.4.1.1.3
+    if descriptor["baseArrayLayer"] is not 0 then return false
+  becomes
+    if viewDescriptor["baseArrayLayer"] is not 0 then return false
+
+correction webgpu-names
+  in dom-gpudevice-createbindgroup GPUDevice.createBindGroup
+  step 2.2.3.4.1.1.4
+    if descriptor["arrayLayerCount"] is not textureView.[[texture]].[[depthOrArrayLayers]] then return false
+  becomes
+    if viewDescriptor["arrayLayerCount"] is not textureView.[[texture]].[[depthOrArrayLayers]] then return false
+
+correction webgpu-names
+  in abstract-opdef-default-pipeline-layout DefaultPipelineLayout
+  step 5.2.2
+    assert entryPoint is not null
+  becomes
+    if entryPoint is null then return null
+
+correction webgpu-names
+  in abstract-opdef-default-pipeline-layout DefaultPipelineLayout
+  step 5.3.1
+    let group = DecorationOf(resource, "group")
+  becomes
+    let group = DecorationOf(resource, "group")
+    if group >= #listLength(groupDescs) then return null
+
+correction webgpu-names
+  in abstract-opdef-default-pipeline-layout DefaultPipelineLayout
+  step 5.3.10.4.1.1
+    set textureLayout["access"] = "read-only"
+  becomes
+    set storageTextureLayout["access"] = "read-only"
+
+correction webgpu-names
+  in abstract-opdef-default-pipeline-layout DefaultPipelineLayout
+  step 5.3.10.4.2.1
+    set textureLayout["access"] = "write-only"
+  becomes
+    set storageTextureLayout["access"] = "write-only"
+
+correction webgpu-names
+  in abstract-opdef-default-pipeline-layout DefaultPipelineLayout
+  step 5.3.10.4.3.1
+    set textureLayout["access"] = "read-write"
+  becomes
+    set storageTextureLayout["access"] = "read-write"
+
+correction webgpu-names
+  in abstract-opdef-default-pipeline-layout DefaultPipelineLayout
+  step 5.3.11
+    set groupCount = #max(groupCount, group + 1)
+  becomes
+    if IsDeclaredWithTheType(resource, "texture_external") is true then set entry["externalTexture"] = ANewDictionary("GPUExternalTextureBindingLayout")
+    set groupCount = #max(groupCount, group + 1)
+
+correction webgpu-names
+  in abstract-opdef-default-pipeline-layout DefaultPipelineLayout
+  step 5.3.12.6
+    else
+      #append(entry, groupDescs[group]["entries"])
+  becomes
+    note "it is appended where there is no entry before it"
+
+correction webgpu-names
+  in abstract-opdef-default-pipeline-layout DefaultPipelineLayout
+  step 5.3.12
+    if some previousEntry in EntriesWithTheBinding(groupDescs[group], binding) satisfies (previousEntry is not null) then …
+  becomes
+    if some previousEntry in EntriesWithTheBinding(groupDescs[group], binding) satisfies (previousEntry is not null) then …
+    else #append(entry, groupDescs[group]["entries"])
+
+correction webgpu-names
+  in abstract-opdef-validating-gpuvertexstate ValidatingGPUVertexState
+  step 2
+    assert entryPoint is not null
+  becomes
+    if entryPoint is null then return false
+
+correction webgpu-names
+  in programmable-passes-bind-groups/4 ValidateEncoderBindGroups
+  step 1.1
+    let bindGroupLayouts = pipeline.[[layout]].[[bindGroupLayouts]]
+  becomes
+    if pipeline is null then return false
+    let bindGroupLayouts = pipeline.[[layout]].[[bindGroupLayouts]]
+
+correction webgpu-names
+  in render-pass-encoder-creation/2 ValidatingGPURenderPassDescriptorsColorAttachmentBytesPerSample
+  step 2.1
+    if colorAttachment is undefined then continue
+  becomes
+    if colorAttachment is one of (null, undefined) then continue
+
+correction webgpu-names
+  in fragment-state/2 ValidatingGPUFragmentStatesColorAttachmentBytesPerSample
+  step 2.1
+    if target is undefined then continue
+  becomes
+    if target is one of (null, undefined) then continue
+
+correction webgpu-names
+  in dom-gpucommandencoder-beginrenderpass GPUCommandEncoder.beginRenderPass
+  step 3.2
+    set thisObject.[[state]] = "locked"
+  becomes
+    set thisObject.[[state]] = "locked"; set thisObject.[[pass that locks it]] = pass
+    set descriptor = WithViewsAsItsAttachments(descriptor)
+
+correction webgpu-names
+  in dom-gpurenderbundleencoder-finish GPURenderBundleEncoder.finish
+  step 2.7
+    set renderBundle.[[drawCount]] = thisObject.[[drawCount]]
+  becomes
+    set renderBundle.[[drawCount]] = thisObject.[[drawCount]]
+    set renderBundle.[[layout]] = thisObject.[[layout]]
+    set renderBundle.[[depthReadOnly]] = thisObject.[[depthReadOnly]]
+    set renderBundle.[[stencilReadOnly]] = thisObject.[[stencilReadOnly]]
+
+correction webgpu-names
+  in dom-gpucommandencoder-copybuffertobuffer-source-sourceoffset-destination-destinationoffset-size GPUCommandEncoder.copyBufferToBufferAtOffsets
+  step 1.4
+    perform EnqueueACommand(thisObject, closure()) …
+  becomes
+    perform EnqueueACommand(thisObject, closure()) …
+    perform UseResources(thisObject, « source, destination »)
+
+correction webgpu-names
+  in dom-gpucommandencoder-clearbuffer GPUCommandEncoder.clearBuffer
+  step 1.4
+    perform EnqueueACommand(thisObject, closure()) …
+  becomes
+    perform EnqueueACommand(thisObject, closure()) …
+    perform UseResources(thisObject, « buffer »)
+
+correction webgpu-names
+  in dom-gpucommandencoder-copybuffertotexture GPUCommandEncoder.copyBufferToTexture
+  step 3.5.9.2.1.1
+    let blockOffset = TexelBlockByteOffset(source, x, y, z, destination["texture"])
+  becomes
+    let blockOffset = TexelBlockByteOffset(source, x, y, z, destination)
+
+correction webgpu-names
+  in dom-gpucommandencoder-copytexturetobuffer GPUCommandEncoder.copyTextureToBuffer
+  step 3.5.9.2.1.1
+    let blockOffset = TexelBlockByteOffset(destination, x, y, z, source["texture"])
+  becomes
+    let blockOffset = TexelBlockByteOffset(destination, x, y, z, source)
+
+correction webgpu-names
+  in dom-gpucommandencoder-copybuffertotexture GPUCommandEncoder.copyBufferToTexture
+  step 3.5
+    perform EnqueueACommand(thisObject, closure()) …
+  becomes
+    perform EnqueueACommand(thisObject, closure()) …
+    perform UseResources(thisObject, « source["buffer"], destination["texture"] »)
+
+correction webgpu-names
+  in dom-gpucommandencoder-copytexturetobuffer GPUCommandEncoder.copyTextureToBuffer
+  step 3.5
+    perform EnqueueACommand(thisObject, closure()) …
+  becomes
+    perform EnqueueACommand(thisObject, closure()) …
+    perform UseResources(thisObject, « source["texture"], destination["buffer"] »)
+
+correction webgpu-names
+  in dom-gpucommandencoder-copytexturetotexture GPUCommandEncoder.copyTextureToTexture
+  step 4.3
+    perform EnqueueACommand(thisObject, closure()) …
+  becomes
+    perform EnqueueACommand(thisObject, closure()) …
+    perform UseResources(thisObject, « source["texture"], destination["texture"] »)
+
+correction webgpu-names
+  in dom-gpucommandencoder-resolvequeryset GPUCommandEncoder.resolveQuerySet
+  step 1.3
+    perform EnqueueACommand(thisObject, closure()) …
+  becomes
+    perform EnqueueACommand(thisObject, closure()) …
+    perform UseResources(thisObject, « querySet, destination »)
+
+correction webgpu-names
+  in dom-gpurendercommandsmixin-setindexbuffer GPURenderCommandsMixin.setIndexBuffer
+  step 1.4
+    perform AddASubresource(buffer, thisObject.[[usage scope]], ~input~)
+  becomes
+    perform AddASubresource(buffer, thisObject.[[usage scope]], ~input~)
+    perform UseResources(thisObject, « buffer »)
+
+correction webgpu-names
+  in dom-gpurendercommandsmixin-setvertexbuffer GPURenderCommandsMixin.setVertexBuffer
+  step 1.6.2
+    perform AddASubresource(buffer, thisObject.[[usage scope]], ~input~)
+  becomes
+    perform AddASubresource(buffer, thisObject.[[usage scope]], ~input~)
+    perform UseResources(thisObject, « buffer »)
+
+correction webgpu-names
+  in dom-gpurendercommandsmixin-drawindirect GPURenderCommandsMixin.drawIndirect
+  step 1.3
+    perform AddASubresource(indirectBuffer, thisObject.[[usage scope]], ~input~)
+  becomes
+    perform AddASubresource(indirectBuffer, thisObject.[[usage scope]], ~input~)
+    perform UseResources(thisObject, « indirectBuffer »)
+
+correction webgpu-names
+  in dom-gpurendercommandsmixin-drawindexedindirect GPURenderCommandsMixin.drawIndexedIndirect
+  step 1.3
+    perform AddASubresource(indirectBuffer, thisObject.[[usage scope]], ~input~)
+  becomes
+    perform AddASubresource(indirectBuffer, thisObject.[[usage scope]], ~input~)
+    perform UseResources(thisObject, « indirectBuffer »)
+
+correction webgpu-names
+  in dom-gpucomputepassencoder-dispatchworkgroupsindirect GPUComputePassEncoder.dispatchWorkgroupsIndirect
+  step 1.4
+    perform AddASubresource(indirectBuffer, usageScope, ~input~)
+  becomes
+    perform AddASubresource(indirectBuffer, usageScope, ~input~)
+    perform UseResources(thisObject, « indirectBuffer »)
+
+correction webgpu-names
+  in dom-gpucommandencoder-begincomputepass GPUCommandEncoder.beginComputePass
+  step 2.4.1
+    let timestampWrites = descriptor["timestampWrites"]
+  becomes
+    let timestampWrites = descriptor["timestampWrites"]
+    perform UseResources(pass, « timestampWrites["querySet"] »)
+
+correction webgpu-names
+  in dom-gpudevice-createbindgrouplayout GPUDevice.createBindGroupLayout
+  step 3.4
+    set layout.[[exclusivePipeline]] = null
+  becomes
+    set layout.[[exclusivePipeline]] = null
+    set layout.[[entryMap]] = MapOf()
+
+correction webgpu-names
+  in abstract-opdef-default-pipeline-layout DefaultPipelineLayout
+  step 7.3
+    set bindGroupLayout.[[exclusivePipeline]] = pipeline
+  becomes
+    note "This is done once the pipeline layout is there, which takes no layout with a pipeline of its own."
+
+correction webgpu-names
+  in abstract-opdef-default-pipeline-layout DefaultPipelineLayout
+  step 11
+    return CreateAPipelineLayoutFor(device, desc)
+  becomes
+    let pipelineLayout = CreateAPipelineLayoutFor(device, desc)
+    for each groupLayout in groupLayouts
+      set groupLayout.[[exclusivePipeline]] = pipeline
+    return pipelineLayout
+
+correction webgpu-names
+  in abstract-opdef-derive-render-targets-layout-from-pass DeriveRenderTargetsLayoutFromPass
+  step 1
+    let layout = ANewDictionary("GPURenderPassLayout")
+  becomes
+    let layout = ANewDictionary("GPURenderPassLayout")
+    set layout["colorFormats"] = « »
+
+correction webgpu-names
+  in abstract-opdef-derive-render-targets-layout-from-pipeline DeriveRenderTargetsLayoutFromPipeline
+  step 1
+    let layout = ANewDictionary("GPURenderPassLayout")
+  becomes
+    let layout = ANewDictionary("GPURenderPassLayout")
+    set layout["colorFormats"] = « »
+
+correction webgpu-names
+  in dom-gpucommandencoder-beginrenderpass GPUCommandEncoder.beginRenderPass
+  step 3.14.5.1.1.1
+    assert depthStencilAttachment["depthReadOnly"] is true; perform LoadIntoTheFramebufferMemoryOf(AspectOfAView(depthStencilView, "depth"))
+  becomes
+    if HasADepthAspect(depthStencilView.[[descriptor]]["format"]) is true then
+      assert depthStencilAttachment["depthReadOnly"] is true
+      perform LoadIntoTheFramebufferMemoryOf(AspectOfAView(depthStencilView, "depth"))
+
+correction webgpu-names
+  in dom-gpucommandencoder-beginrenderpass GPUCommandEncoder.beginRenderPass
+  step 3.14.5.2.1.1
+    assert depthStencilAttachment["stencilReadOnly"] is true; perform LoadIntoTheFramebufferMemoryOf(AspectOfAView(depthStencilView, "stencil"))
+  becomes
+    if HasAStencilAspect(depthStencilView.[[descriptor]]["format"]) is true then
+      assert depthStencilAttachment["stencilReadOnly"] is true
+      perform LoadIntoTheFramebufferMemoryOf(AspectOfAView(depthStencilView, "stencil"))
+
+correction webgpu-names
+  in dom-gpurenderpassencoder-end GPURenderPassEncoder.end
+  step 1.9.3.1.1.1
+    assert depthStencilAttachment["depthReadOnly"] is true
+  becomes
+    assert HasADepthAspect(depthStencilView.[[descriptor]]["format"]) is false or depthStencilAttachment["depthReadOnly"] is true
+
+correction webgpu-names
+  in dom-gpurenderpassencoder-end GPURenderPassEncoder.end
+  step 1.9.3.2.1.1
+    assert depthStencilAttachment["stencilReadOnly"] is true
+  becomes
+    assert HasAStencilAspect(depthStencilView.[[descriptor]]["format"]) is false or depthStencilAttachment["stencilReadOnly"] is true
+
+correction webgpu-names
+  in dom-gpurenderpassencoder-end GPURenderPassEncoder.end
+  step 1.7
+    #appendAll(thisObject.[[commands]], parentEncoder.[[commands]])
+  becomes
+    note "This is done once the command that resolves and stores the attachments is one of them."
+
+correction webgpu-names
+  in dom-gpurenderpassencoder-end GPURenderPassEncoder.end
+  step 1.8
+    if thisObject.[[endTimestampWrite]] is not null then
+      #appendAll(thisObject.[[endTimestampWrite]], parentEncoder.[[commands]])
+  becomes
+    note "So is this."
+
+correction webgpu-names
+  in dom-gpurenderpassencoder-end GPURenderPassEncoder.end
+  step 1.9
+    perform EnqueueARenderCommand(thisObject, closure(renderState)) …
+  becomes
+    perform EnqueueARenderCommand(thisObject, closure(renderState)) …
+    #appendAll(thisObject.[[commands]], parentEncoder.[[commands]])
+    if thisObject.[[endTimestampWrite]] is not null then #appendAll(thisObject.[[endTimestampWrite]], parentEncoder.[[commands]])
+
+correction webgpu-names
+  in dom-gpudevice-createpipelinelayout GPUDevice.createPipelineLayout
+  step 2.3.1.1
+    set bindGroupLayouts[i] = bindGroupLayout
+  becomes
+    if i < #listLength(bindGroupLayouts) then set bindGroupLayouts[i] = bindGroupLayout
+
+correction webgpu-names
+  in programmable-passes-bind-groups/4 ValidateEncoderBindGroups
+  step 1.3.7.4.1
+    set bound["offset"] = bound["offset"] + dynamicOffsets[dynamicOffsetIndex]
+  becomes
+    set bound = CloneAMap(bound)
+    set bound["offset"] = bound["offset"] + dynamicOffsets[dynamicOffsetIndex]
+
+correction webgpu-names
+  in dom-gpubuffer-unmap GPUBuffer.unmap
+  step 7.3.1
+    perform IssueSteps(TheQueueTimelineOf(thisObject.[[device]].[[queue]]), closure()) …
+  becomes
+    perform IssueSteps(TheQueueTimelineOf(TheGPUDeviceOf(thisObject).[[queue]]), closure()) …
+
+correction webgpu-names
+  in dom-gpubuffer-unmap GPUBuffer.unmap
+  step 1.2
+    set thisObject.[[pending_map]] = null
+  becomes
+    set thisObject.[[pending_map]] = null
+    perform IssueSteps(TheDeviceTimelineOf(thisObject.[[device]]), closure())
+      if thisObject.[[internal state]] is "unavailable" then set thisObject.[[internal state]] = "available"
+
+correction webgpu-names
+  in dom-gpucommandencoder-copybuffertotexture GPUCommandEncoder.copyBufferToTexture
+  step 3.4.1
+    if ValidatingGPUTexelCopyBufferInfo(source) is not true then return false
+  becomes
+    if IsValidToUseWith(source["buffer"], thisObject) is false or IsValidToUseWith(destination["texture"], thisObject) is false then return false
+    if ValidatingGPUTexelCopyBufferInfo(source) is not true then return false
+
+correction webgpu-names
+  in dom-gpucommandencoder-copytexturetobuffer GPUCommandEncoder.copyTextureToBuffer
+  step 3.4.1
+    if ValidatingGPUTexelCopyBufferInfo(destination) is not true then return false
+  becomes
+    if IsValidToUseWith(source["texture"], thisObject) is false or IsValidToUseWith(destination["buffer"], thisObject) is false then return false
+    if ValidatingGPUTexelCopyBufferInfo(destination) is not true then return false
+
+correction webgpu-names
+  in dom-gpucommandencoder-copytexturetotexture GPUCommandEncoder.copyTextureToTexture
+  step 4.2.2
+    let dstTexture = destination["texture"]
+  becomes
+    let dstTexture = destination["texture"]
+    if IsValidToUseWith(srcTexture, thisObject) is false or IsValidToUseWith(dstTexture, thisObject) is false then return false
+
+correction webgpu-names
+  in dom-gpuqueue-writetexture GPUQueue.writeTexture
+  step 4.3.1
+    if destination["texture"].[[destroyed]] is not false then return false
+  becomes
+    if IsValidToUseWith(destination["texture"], thisObject) is false then return false
+    if destination["texture"].[[destroyed]] is not false then return false
+
+correction webgpu-names
+  in dom-gpudevice-createpipelinelayout GPUDevice.createPipelineLayout
+  step 2.5.1
+    if some b in bindGroupLayouts satisfies (b is not null and (IsValidToUseWith(b, thisObject) is false or b.[[exclusivePipeline]] is not null)) then return false
+  becomes
+    if some b in descriptor["bindGroupLayouts"] satisfies (b is not null and (IsValidToUseWith(b, thisObject) is false or b.[[exclusivePipeline]] is not null)) then return false
+
+correction webgpu-names
+  in exceeds-the-binding-slot-limits CountTheSlotsUsedBy
+  step 2.1
+    for each entry in entries satisfying (IncludesTheBits(entry["visibility"], stage) is true) …
+  becomes
+    for each entry in entries satisfying (IncludesTheBits(entry["visibility"], stage) is true) …
+    perform TheSlotsOfTheStageAreCounted(used)
+
+correction webgpu-names
+  in abstract-opdef-validating-gputexelcopytextureinfo ValidatingGPUTexelCopyTextureInfo
+  step 3.3
+    if not texelCopyTextureInfo["mipLevel"] < texelCopyTextureInfo["texture"].[[mipLevelCount]] then return false
+  becomes
+    if not texelCopyTextureInfo["mipLevel"] < texelCopyTextureInfo["texture"].[[mipLevelCount]] then return false
+    if IsAnAspectOfTheFormat(texelCopyTextureInfo["aspect"], texelCopyTextureInfo["texture"].[[format]]) is false then return false
+
+correction webgpu-names
+  in abstract-opdef-validating-gputexelcopytextureinfo ValidatingGPUTexelCopyTextureInfo
+  step 3.6
+    if (IsADepthOrStencilFormat(texelCopyTextureInfo["texture"].[[format]]) is true or texelCopyTextureInfo["texture"].[[sampleCount]] > 1) and IsTheExtent(PhysicalSubresourceSize(texelCopyTextureInfo), copySize) is false then return false
+  becomes
+    if (IsADepthOrStencilFormat(texelCopyTextureInfo["texture"].[[format]]) is true or texelCopyTextureInfo["texture"].[[sampleCount]] > 1) and HasTheWidthAndTheHeightOf(PhysicalSubresourceSize(texelCopyTextureInfo), copySize) is false then return false
+
+correction webgpu-names
+  in dom-gpucommandencoder-begincomputepass GPUCommandEncoder.beginComputePass
+  step 2.2
+    set thisObject.[[state]] = "locked"
+  becomes
+    set thisObject.[[state]] = "locked"; set thisObject.[[pass that locks it]] = pass
+
+correction webgpu-names
+  in dom-gpucomputepassencoder-end GPUComputePassEncoder.end
+  step 1.2.2
+    if parentEncoder.[[state]] is not "locked" then return false
+  becomes
+    if parentEncoder.[[state]] is not "locked" or parentEncoder.[[pass that locks it]] is not thisObject then return false
+
+correction webgpu-names
+  in dom-gpurenderpassencoder-end GPURenderPassEncoder.end
+  step 1.2.2
+    if parentEncoder.[[state]] is not "locked" then return false
+  becomes
+    if parentEncoder.[[state]] is not "locked" or parentEncoder.[[pass that locks it]] is not thisObject then return false
+
+correction webgpu-names
+  in exceeds-the-binding-slot-limits CountTheSlotsUsedBy
+  step 1.2
+    else if OptionalEntry(entry, "buffer", "type") is "storage" and OptionalEntry(entry, "buffer", "hasDynamicOffset") is true then …
+  becomes
+    else if OptionalEntry(entry, "buffer", "type") is one of ("storage", "read-only-storage") and OptionalEntry(entry, "buffer", "hasDynamicOffset") is true then …
+
+correction webgpu-names
+  in abstract-opdef-validating-gpuprogrammablestage ValidatingGPUProgrammableStage
+  step 4.1
+    if ValidatingShaderBinding(binding, layout) is false then return false
+  becomes
+    if ValidatingShaderBinding(binding, layout) is false then return false
+    if IsAccessibleFromTheStage(binding, layout, stage) is false then return false
+
+correction webgpu-names
+  in abstract-opdef-texel-block-byte-offset TexelBlockByteOffset
+  step 1
+    let blockBytes = TexelBlockCopyFootprint(texture.[[format]])
+  becomes
+    let blockBytes = TexelBlockCopyFootprint(AspectSpecificFormat(texture["texture"].[[format]], texture["aspect"]))
+
+correction webgpu-names
+  in dom-gpuqueue-writetexture GPUQueue.writeTexture
+  step 4.4.9.2.1.1
+    let blockOffset = TexelBlockByteOffset(dataLayout, x, y, z, destination["texture"])
+  becomes
+    let blockOffset = TexelBlockByteOffset(dataLayout, x, y, z, destination)
+
+# A layout for a depth texture has the dimensions of its view, and the lists of types for these have no type of a depth texture (row 60). A texture that isn't one of depth can't be bound where the layout says depth (row 61).
+
+correction webgpu-names
+  in gpuprogrammablestage/3 IsCompatibleWithTheEntry
+  step 3.3.2.1
+    if IsDeclaredWithOneOfTheTypes(variable, « "texture_2d", "texture_multisampled_2d" ») is false then return false
+  becomes
+    if IsDeclaredWithOneOfTheTypes(variable, « "texture_2d", "texture_multisampled_2d", "texture_depth_2d", "texture_depth_multisampled_2d" ») is false then return false
+
+correction webgpu-names
+  in gpuprogrammablestage/3 IsCompatibleWithTheEntry
+  step 3.3.3.1
+    if IsDeclaredWithTheType(variable, "texture_2d_array") is false then return false
+  becomes
+    if IsDeclaredWithOneOfTheTypes(variable, « "texture_2d_array", "texture_depth_2d_array" ») is false then return false
+
+correction webgpu-names
+  in gpuprogrammablestage/3 IsCompatibleWithTheEntry
+  step 3.3.4.1
+    if IsDeclaredWithTheType(variable, "texture_cube") is false then return false
+  becomes
+    if IsDeclaredWithOneOfTheTypes(variable, « "texture_cube", "texture_depth_cube" ») is false then return false
+
+correction webgpu-names
+  in gpuprogrammablestage/3 IsCompatibleWithTheEntry
+  step 3.3.5.1
+    if IsDeclaredWithTheType(variable, "texture_cube_array") is false then return false
+  becomes
+    if IsDeclaredWithOneOfTheTypes(variable, « "texture_cube_array", "texture_depth_cube_array" ») is false then return false
+
+correction webgpu-names
+  in gpuprogrammablestage/3 IsCompatibleWithTheEntry
+  step 3.2.2.1
+    if IsDeclaredWithOneOfTheTypes(variable, « "texture_2d", "texture_2d_array", "texture_cube", "texture_cube_array", "texture_multisampled_2d", "texture_depth_2d", "texture_depth_2d_array", "texture_depth_cube", "texture_depth_cube_array", "texture_depth_multisampled_2d" ») is false or HasASampledType(variable) is true and SampledTypeOf(variable) is not "f32" then return false
+  becomes
+    if IsDeclaredWithOneOfTheTypes(variable, « "texture_depth_2d", "texture_depth_2d_array", "texture_depth_cube", "texture_depth_cube_array", "texture_depth_multisampled_2d" ») is false then return false
+
+# §10.3.7 says of a location: “Every location must be unique within the `GPUVertexState`.” No requirement asks for it (row 67).
+correction webgpu-names
+  in abstract-opdef-validating-gpuvertexstate ValidatingGPUVertexState
+  step 3.6
+    if not totalEffectiveVertexAttributes <= LimitsOf(device.[[device]])["maxVertexAttributes"] then return false
+  becomes
+    if not totalEffectiveVertexAttributes <= LimitsOf(device.[[device]])["maxVertexAttributes"] then return false
+    if IsEveryLocationUnique(descriptor["buffers"]) is false then return false
+
+# What the content timeline steps of `createRenderPipeline()` throw, `createRenderPipelineAsync()` rejects its promise with (row 64).
+correction webgpu-names
+  in dom-gpudevice-createrenderpipelineasync GPUDevice.createRenderPipelineAsync
+  step 1
+    let contentTimeline = TheCurrentContentTimeline()
+  becomes
+    perform ? ValidateTheFormatsOfARenderPipeline(thisObject, descriptor)
+    let contentTimeline = TheCurrentContentTimeline()
+
+# Whether an image can be used is asked of the image, before its size (row 65), and a canvas needs a context (row 66).
+correction webgpu-names
+  in dom-gpuqueue-copyexternalimagetotexture GPUQueue.copyExternalImageToTexture
+  step 5
+    if IsNotOriginClean(sourceImage) is true then return ThrowCompletion(NewDOMException("SecurityError"))
+  becomes
+    let usability = ? CheckTheUsabilityOfTheSource(sourceImage)
+    if IsNotOriginClean(sourceImage) is true then return ThrowCompletion(NewDOMException("SecurityError"))
+
+correction webgpu-names
+  in dom-gpuqueue-copyexternalimagetotexture GPUQueue.copyExternalImageToTexture
+  step 6.1
+    if XOfAnOrigin(source["origin"]) + WidthOfAnExtent(copySize) > WidthOfTheSource(sourceImage) then return false
+  becomes
+    if IsACanvasWithoutAContext(sourceImage) is true then return false
+    if XOfAnOrigin(source["origin"]) + WidthOfAnExtent(copySize) > WidthOfTheSource(sourceImage) then return false
+
+correction webgpu-names
+  in dom-gpuqueue-copyexternalimagetotexture GPUQueue.copyExternalImageToTexture
+  step 7
+    let usability = ? CheckTheUsabilityOfTheImageArgument(source)
+  becomes
+    note "This is asked before the size."
+
+# Some steps ask for “the descriptor used to create” an object, and none keeps it (row 69).
+
+correction webgpu-names
+  in abstract-opdef-create-a-new-webgpu-object CreateANewWebGPUObject
+  step 3
+    set object.[[device]] = device
+  becomes
+    set object.[[device]] = device
+    set device.[[descriptors]][object] = descriptor

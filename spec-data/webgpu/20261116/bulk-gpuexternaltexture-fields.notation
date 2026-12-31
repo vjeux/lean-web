@@ -1,0 +1,9 @@
+clause dom-gpuexternaltexture-descriptor-slot: `GPUExternalTexture` has the following immutable properties:
+
+  fields GPUExternalTexture
+    [[descriptor]]: ordered map
+
+clause dom-gpuexternaltexture-expired-slot: `GPUExternalTexture` has the following immutable properties:
+
+  fields GPUExternalTexture
+    [[expired]]: Boolean default false

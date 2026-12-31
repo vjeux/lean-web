@@ -1,0 +1,379 @@
+# The attributes whose description is all that WebGPU says of them: “`size`, of type GPUSize64Out, readonly. The length of the `GPUBuffer` allocation in bytes.” (§5.1) Each has the slot of its
+# name, which the entry of its description declares, and its getter returns what is there.
+
+# `GPUObjectBase`.
+
+helper dom-gpuobjectbase-label: what its description says that it holds
+
+  operation get GPUObjectBase.label(thisObject)
+    return thisObject.[[label]]
+
+# `GPUSupportedLimits`.
+
+helper dom-gpusupportedlimits-maxtexturedimension1d: the limit with its name
+
+  operation get GPUSupportedLimits.maxTextureDimension1D(thisObject)
+    return TheLimitOf(thisObject, "maxTextureDimension1D")
+
+helper dom-gpusupportedlimits-maxtexturedimension2d: the limit with its name
+
+  operation get GPUSupportedLimits.maxTextureDimension2D(thisObject)
+    return TheLimitOf(thisObject, "maxTextureDimension2D")
+
+helper dom-gpusupportedlimits-maxtexturedimension3d: the limit with its name
+
+  operation get GPUSupportedLimits.maxTextureDimension3D(thisObject)
+    return TheLimitOf(thisObject, "maxTextureDimension3D")
+
+helper dom-gpusupportedlimits-maxtexturearraylayers: the limit with its name
+
+  operation get GPUSupportedLimits.maxTextureArrayLayers(thisObject)
+    return TheLimitOf(thisObject, "maxTextureArrayLayers")
+
+helper dom-gpusupportedlimits-maxbindgroups: the limit with its name
+
+  operation get GPUSupportedLimits.maxBindGroups(thisObject)
+    return TheLimitOf(thisObject, "maxBindGroups")
+
+helper dom-gpusupportedlimits-maxbindgroupsplusvertexbuffers: the limit with its name
+
+  operation get GPUSupportedLimits.maxBindGroupsPlusVertexBuffers(thisObject)
+    return TheLimitOf(thisObject, "maxBindGroupsPlusVertexBuffers")
+
+helper dom-gpusupportedlimits-maximmediatesize: the limit with its name
+
+  operation get GPUSupportedLimits.maxImmediateSize(thisObject)
+    return TheLimitOf(thisObject, "maxImmediateSize")
+
+helper dom-gpusupportedlimits-maxbindingsperbindgroup: the limit with its name
+
+  operation get GPUSupportedLimits.maxBindingsPerBindGroup(thisObject)
+    return TheLimitOf(thisObject, "maxBindingsPerBindGroup")
+
+helper dom-gpusupportedlimits-maxdynamicuniformbuffersperpipelinelayout: the limit with its name
+
+  operation get GPUSupportedLimits.maxDynamicUniformBuffersPerPipelineLayout(thisObject)
+    return TheLimitOf(thisObject, "maxDynamicUniformBuffersPerPipelineLayout")
+
+helper dom-gpusupportedlimits-maxdynamicstoragebuffersperpipelinelayout: the limit with its name
+
+  operation get GPUSupportedLimits.maxDynamicStorageBuffersPerPipelineLayout(thisObject)
+    return TheLimitOf(thisObject, "maxDynamicStorageBuffersPerPipelineLayout")
+
+helper dom-gpusupportedlimits-maxsampledtexturespershaderstage: the limit with its name
+
+  operation get GPUSupportedLimits.maxSampledTexturesPerShaderStage(thisObject)
+    return TheLimitOf(thisObject, "maxSampledTexturesPerShaderStage")
+
+helper dom-gpusupportedlimits-maxsamplerspershaderstage: the limit with its name
+
+  operation get GPUSupportedLimits.maxSamplersPerShaderStage(thisObject)
+    return TheLimitOf(thisObject, "maxSamplersPerShaderStage")
+
+helper dom-gpusupportedlimits-maxstoragebufferspershaderstage: the limit with its name
+
+  operation get GPUSupportedLimits.maxStorageBuffersPerShaderStage(thisObject)
+    return TheLimitOf(thisObject, "maxStorageBuffersPerShaderStage")
+
+helper dom-gpusupportedlimits-maxstoragebuffersinvertexstage: the limit with its name
+
+  operation get GPUSupportedLimits.maxStorageBuffersInVertexStage(thisObject)
+    return TheLimitOf(thisObject, "maxStorageBuffersInVertexStage")
+
+helper dom-gpusupportedlimits-maxstoragebuffersinfragmentstage: the limit with its name
+
+  operation get GPUSupportedLimits.maxStorageBuffersInFragmentStage(thisObject)
+    return TheLimitOf(thisObject, "maxStorageBuffersInFragmentStage")
+
+helper dom-gpusupportedlimits-maxstoragetexturespershaderstage: the limit with its name
+
+  operation get GPUSupportedLimits.maxStorageTexturesPerShaderStage(thisObject)
+    return TheLimitOf(thisObject, "maxStorageTexturesPerShaderStage")
+
+helper dom-gpusupportedlimits-maxstoragetexturesinvertexstage: the limit with its name
+
+  operation get GPUSupportedLimits.maxStorageTexturesInVertexStage(thisObject)
+    return TheLimitOf(thisObject, "maxStorageTexturesInVertexStage")
+
+helper dom-gpusupportedlimits-maxstoragetexturesinfragmentstage: the limit with its name
+
+  operation get GPUSupportedLimits.maxStorageTexturesInFragmentStage(thisObject)
+    return TheLimitOf(thisObject, "maxStorageTexturesInFragmentStage")
+
+helper dom-gpusupportedlimits-maxuniformbufferspershaderstage: the limit with its name
+
+  operation get GPUSupportedLimits.maxUniformBuffersPerShaderStage(thisObject)
+    return TheLimitOf(thisObject, "maxUniformBuffersPerShaderStage")
+
+helper dom-gpusupportedlimits-maxuniformbufferbindingsize: the limit with its name
+
+  operation get GPUSupportedLimits.maxUniformBufferBindingSize(thisObject)
+    return TheLimitOf(thisObject, "maxUniformBufferBindingSize")
+
+helper dom-gpusupportedlimits-maxstoragebufferbindingsize: the limit with its name
+
+  operation get GPUSupportedLimits.maxStorageBufferBindingSize(thisObject)
+    return TheLimitOf(thisObject, "maxStorageBufferBindingSize")
+
+helper dom-gpusupportedlimits-minuniformbufferoffsetalignment: the limit with its name
+
+  operation get GPUSupportedLimits.minUniformBufferOffsetAlignment(thisObject)
+    return TheLimitOf(thisObject, "minUniformBufferOffsetAlignment")
+
+helper dom-gpusupportedlimits-minstoragebufferoffsetalignment: the limit with its name
+
+  operation get GPUSupportedLimits.minStorageBufferOffsetAlignment(thisObject)
+    return TheLimitOf(thisObject, "minStorageBufferOffsetAlignment")
+
+helper dom-gpusupportedlimits-maxvertexbuffers: the limit with its name
+
+  operation get GPUSupportedLimits.maxVertexBuffers(thisObject)
+    return TheLimitOf(thisObject, "maxVertexBuffers")
+
+helper dom-gpusupportedlimits-maxbuffersize: the limit with its name
+
+  operation get GPUSupportedLimits.maxBufferSize(thisObject)
+    return TheLimitOf(thisObject, "maxBufferSize")
+
+helper dom-gpusupportedlimits-maxvertexattributes: the limit with its name
+
+  operation get GPUSupportedLimits.maxVertexAttributes(thisObject)
+    return TheLimitOf(thisObject, "maxVertexAttributes")
+
+helper dom-gpusupportedlimits-maxvertexbufferarraystride: the limit with its name
+
+  operation get GPUSupportedLimits.maxVertexBufferArrayStride(thisObject)
+    return TheLimitOf(thisObject, "maxVertexBufferArrayStride")
+
+helper dom-gpusupportedlimits-maxinterstageshadervariables: the limit with its name
+
+  operation get GPUSupportedLimits.maxInterStageShaderVariables(thisObject)
+    return TheLimitOf(thisObject, "maxInterStageShaderVariables")
+
+helper dom-gpusupportedlimits-maxcolorattachments: the limit with its name
+
+  operation get GPUSupportedLimits.maxColorAttachments(thisObject)
+    return TheLimitOf(thisObject, "maxColorAttachments")
+
+helper dom-gpusupportedlimits-maxcolorattachmentbytespersample: the limit with its name
+
+  operation get GPUSupportedLimits.maxColorAttachmentBytesPerSample(thisObject)
+    return TheLimitOf(thisObject, "maxColorAttachmentBytesPerSample")
+
+helper dom-gpusupportedlimits-maxcomputeworkgroupstoragesize: the limit with its name
+
+  operation get GPUSupportedLimits.maxComputeWorkgroupStorageSize(thisObject)
+    return TheLimitOf(thisObject, "maxComputeWorkgroupStorageSize")
+
+helper dom-gpusupportedlimits-maxcomputeinvocationsperworkgroup: the limit with its name
+
+  operation get GPUSupportedLimits.maxComputeInvocationsPerWorkgroup(thisObject)
+    return TheLimitOf(thisObject, "maxComputeInvocationsPerWorkgroup")
+
+helper dom-gpusupportedlimits-maxcomputeworkgroupsizex: the limit with its name
+
+  operation get GPUSupportedLimits.maxComputeWorkgroupSizeX(thisObject)
+    return TheLimitOf(thisObject, "maxComputeWorkgroupSizeX")
+
+helper dom-gpusupportedlimits-maxcomputeworkgroupsizey: the limit with its name
+
+  operation get GPUSupportedLimits.maxComputeWorkgroupSizeY(thisObject)
+    return TheLimitOf(thisObject, "maxComputeWorkgroupSizeY")
+
+helper dom-gpusupportedlimits-maxcomputeworkgroupsizez: the limit with its name
+
+  operation get GPUSupportedLimits.maxComputeWorkgroupSizeZ(thisObject)
+    return TheLimitOf(thisObject, "maxComputeWorkgroupSizeZ")
+
+helper dom-gpusupportedlimits-maxcomputeworkgroupsperdimension: the limit with its name
+
+  operation get GPUSupportedLimits.maxComputeWorkgroupsPerDimension(thisObject)
+    return TheLimitOf(thisObject, "maxComputeWorkgroupsPerDimension")
+
+# `GPUAdapterInfo`.
+
+helper dom-gpuadapterinfo-vendor: what its description says that it holds
+
+  operation get GPUAdapterInfo.vendor(thisObject)
+    return thisObject.[[vendor]]
+
+helper dom-gpuadapterinfo-architecture: what its description says that it holds
+
+  operation get GPUAdapterInfo.architecture(thisObject)
+    return thisObject.[[architecture]]
+
+helper dom-gpuadapterinfo-device: what its description says that it holds
+
+  operation get GPUAdapterInfo.device(thisObject)
+    return thisObject.[[device]]
+
+helper dom-gpuadapterinfo-description: what its description says that it holds
+
+  operation get GPUAdapterInfo.description(thisObject)
+    return thisObject.[[description]]
+
+helper dom-gpuadapterinfo-subgroupminsize: what its description says that it holds
+
+  operation get GPUAdapterInfo.subgroupMinSize(thisObject)
+    return thisObject.[[subgroupMinSize]]
+
+helper dom-gpuadapterinfo-subgroupmaxsize: what its description says that it holds
+
+  operation get GPUAdapterInfo.subgroupMaxSize(thisObject)
+    return thisObject.[[subgroupMaxSize]]
+
+helper dom-gpuadapterinfo-isfallbackadapter: what its description says that it holds
+
+  operation get GPUAdapterInfo.isFallbackAdapter(thisObject)
+    return thisObject.[[isFallbackAdapter]]
+
+# `GPUDevice`.
+
+helper dom-gpudevice-queue: what its description says that it holds
+
+  operation get GPUDevice.queue(thisObject)
+    return thisObject.[[queue]]
+
+# `GPUBuffer`.
+
+helper dom-gpubuffer-size: what its description says that it holds
+
+  operation get GPUBuffer.size(thisObject)
+    return thisObject.[[size]]
+
+helper dom-gpubuffer-usage: what its description says that it holds
+
+  operation get GPUBuffer.usage(thisObject)
+    return thisObject.[[usage]]
+
+# `GPUTexture`.
+
+helper dom-gputexture-width: what its description says that it holds
+
+  operation get GPUTexture.width(thisObject)
+    return thisObject.[[width]]
+
+helper dom-gputexture-height: what its description says that it holds
+
+  operation get GPUTexture.height(thisObject)
+    return thisObject.[[height]]
+
+helper dom-gputexture-depthorarraylayers: what its description says that it holds
+
+  operation get GPUTexture.depthOrArrayLayers(thisObject)
+    return thisObject.[[depthOrArrayLayers]]
+
+helper dom-gputexture-miplevelcount: what its description says that it holds
+
+  operation get GPUTexture.mipLevelCount(thisObject)
+    return thisObject.[[mipLevelCount]]
+
+helper dom-gputexture-samplecount: what its description says that it holds
+
+  operation get GPUTexture.sampleCount(thisObject)
+    return thisObject.[[sampleCount]]
+
+helper dom-gputexture-dimension: what its description says that it holds
+
+  operation get GPUTexture.dimension(thisObject)
+    return thisObject.[[dimension]]
+
+helper dom-gputexture-format: what its description says that it holds
+
+  operation get GPUTexture.format(thisObject)
+    return thisObject.[[format]]
+
+helper dom-gputexture-usage: what its description says that it holds
+
+  operation get GPUTexture.usage(thisObject)
+    return thisObject.[[usage]]
+
+helper dom-gputexture-texturebindingviewdimension: what its description says that it holds
+
+  operation get GPUTexture.textureBindingViewDimension(thisObject)
+    return thisObject.[[textureBindingViewDimension]]
+
+# `GPUCompilationMessage`.
+
+helper dom-gpucompilationmessage-message: what its description says that it holds
+
+  operation get GPUCompilationMessage.message(thisObject)
+    return thisObject.[[message]]
+
+helper dom-gpucompilationmessage-type: what its description says that it holds
+
+  operation get GPUCompilationMessage.type(thisObject)
+    return thisObject.[[type]]
+
+helper dom-gpucompilationmessage-linenum: what its description says that it holds
+
+  operation get GPUCompilationMessage.lineNum(thisObject)
+    return thisObject.[[lineNum]]
+
+helper dom-gpucompilationmessage-linepos: what its description says that it holds
+
+  operation get GPUCompilationMessage.linePos(thisObject)
+    return thisObject.[[linePos]]
+
+helper dom-gpucompilationmessage-offset: what its description says that it holds
+
+  operation get GPUCompilationMessage.offset(thisObject)
+    return thisObject.[[offset]]
+
+helper dom-gpucompilationmessage-length: what its description says that it holds
+
+  operation get GPUCompilationMessage.length(thisObject)
+    return thisObject.[[length]]
+
+# `GPUPipelineError`.
+
+helper dom-gpupipelineerror-reason: what its description says that it holds
+
+  operation get GPUPipelineError.reason(thisObject)
+    return thisObject.[[reason]]
+
+# `GPUQuerySet`.
+
+helper dom-gpuqueryset-type: what its description says that it holds
+
+  operation get GPUQuerySet.type(thisObject)
+    return thisObject.[[type]]
+
+helper dom-gpuqueryset-count: what its description says that it holds
+
+  operation get GPUQuerySet.count(thisObject)
+    return thisObject.[[count]]
+
+# `GPUCanvasContext`.
+
+helper dom-gpucanvascontext-canvas: what its description says that it holds
+
+  operation get GPUCanvasContext.canvas(thisObject)
+    return thisObject.[[canvas]]
+
+# `GPUDeviceLostInfo`.
+
+helper dom-gpudevicelostinfo-reason: what its description says that it holds
+
+  operation get GPUDeviceLostInfo.reason(thisObject)
+    return thisObject.[[reason]]
+
+helper dom-gpudevicelostinfo-message: what its description says that it holds
+
+  operation get GPUDeviceLostInfo.message(thisObject)
+    return thisObject.[[message]]
+
+# `GPUDevice`.
+
+helper dom-gpudevice-lost: what its description says that it holds
+
+  operation get GPUDevice.lost(thisObject)
+    return thisObject.[[lost]]
+
+# `GPUError`.
+
+helper dom-gpuerror-message: what its description says that it holds
+
+  operation get GPUError.message(thisObject)
+    return thisObject.[[message]]
+

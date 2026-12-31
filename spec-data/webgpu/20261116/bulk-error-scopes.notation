@@ -1,0 +1,57 @@
+clause abstract-opdef-current-error-scope: The current error scope for a `GPUError` _error_ and `GPUDevice` _device_ is determined by issuing the following steps to the device timeline of _device_: Device timeline steps:
+
+  operation CurrentErrorScope(error, device)
+    in parts
+      if error is an Object with slot [[GPUValidationError]] then
+        let type = "validation"
+      else if error is an Object with slot [[GPUOutOfMemoryError]] then
+        let type = "out-of-memory"
+      else if error is an Object with slot [[GPUInternalError]] then
+        let type = "internal"
+    let scope = TheLastItemOf(device.[[errorScopeStack]])
+    while scope is not undefined
+      if scope.[[filter]] is type then return scope
+      set scope = ThePreviousItemOf(device.[[errorScopeStack]], scope)
+    return undefined
+
+clause error-scopes/2: Error Scopes
+
+  operation DispatchAGPUError(error, device)
+    let scope = CurrentErrorScope(error, device)
+    if scope is not undefined then
+      #append(error, scope.[[errors]])
+      return ~unused~
+    else perform IssueSteps(TheContentTimelineOf(device), closure())
+      if TheUserAgentChoosesToReportTheError(device) is true then perform QueueAGlobalTaskForGPUDevice(device, closure())
+        perform FireAnEvent("uncapturederror", device, TheInterface("GPUUncapturedErrorEvent"), Record { [[error]]: error })
+
+clause dom-gpudevice-pusherrorscope: Content timeline steps:
+
+  operation GPUDevice.pushErrorScope(thisObject, filter)
+    perform IssueSteps(TheDeviceTimelineOf(thisObject), closure())
+      let scope = GPU error scope { [[errors]]: « » }
+      set scope.[[filter]] = filter
+      perform PushOnto(scope, thisObject.[[errorScopeStack]])
+
+clause dom-gpudevice-poperrorscope: Content timeline steps:
+
+  operation GPUDevice.popErrorScope(thisObject)
+    let contentTimeline = TheCurrentContentTimeline()
+    let promise = ? ANewPromise(#currentRealm())
+    let checkSteps = closure()
+      if IsLost(thisObject) is true then
+        perform IssueSteps(contentTimeline, closure())
+          perform Resolve(promise, null)
+        return ~unused~
+      perform RequirementsAreMet(closure())
+        if not #listLength(thisObject.[[errorScopeStack]]) > 0 then return false
+      if #result() is false then perform IssueSteps(contentTimeline, closure()); return ~unused~
+        perform Reject(promise, NewDOMException("OperationError"))
+      let scope = PopFrom(thisObject.[[errorScopeStack]])
+      in one step
+        let error = AnyOneOfTheItemsOrNull(scope.[[errors]])
+        note "For any two errors E1 and E2 in the list, if E2 was caused by E1, E2 should not be the one selected."
+      perform IssueStepsAtAnUnspecifiedPoint(contentTimeline, closure())
+        perform Resolve(promise, error)
+    perform IssueSteps(TheDeviceTimelineOf(thisObject), checkSteps)
+    return promise

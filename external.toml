@@ -7329,7 +7329,7 @@ license = "MIT (LICENSE.txt; the README says \"This repository is licensed under
 
 [webgpu]
 title = "WebGPU"
-used-by = ["coverage"]
+used-by = ["gen", "coverage"]
 latest = { page = "https://www.w3.org/standards/history/webgpu/", pattern = "-webgpu-{version}/" }
 
 [webgpu.versions.20261116]

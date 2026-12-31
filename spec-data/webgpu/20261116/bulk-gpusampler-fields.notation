@@ -1,0 +1,14 @@
+clause dom-gpusampler-descriptor-slot: `GPUSampler` has the following immutable properties:
+
+  fields GPUSampler
+    [[descriptor]]: ordered map
+
+clause dom-gpusampler-iscomparison-slot: `GPUSampler` has the following immutable properties:
+
+  fields GPUSampler
+    [[isComparison]]: Boolean
+
+clause dom-gpusampler-isfiltering-slot: `GPUSampler` has the following immutable properties:
+
+  fields GPUSampler
+    [[isFiltering]]: Boolean

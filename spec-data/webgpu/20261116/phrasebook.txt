@@ -1,0 +1,704 @@
+# The words of WebGPU.
+#
+# A list of requirements is a closure: each of its items is a condition, and one that doesn't hold ends it with false (`RequirementsAreMet`). The steps
+# of a timeline are a closure too, which another one is given (`IssueSteps`): a device or a queue runs the steps that it was issued in their order.
+#
+# `usage`, `visibility` and `mode` are numbers whose bits are flags (Web IDL's `GPUFlagsConstant`), so that one "contains" or "includes" another says
+# something of their bits, and not of a list.
+
+[host]
+shader-module-creation: host operation TheInterfaceOfAModule(code)
+abstract-opdef-validating-gpuprogrammablestage: host operation TheErrorOfAStage(code, name, constants)
+dom-gpudevice-createcomputepipeline: host operation TheWorkgroupSizeOf(code, name, constants)
+dom-gpudevice-createcomputepipeline: host operation TheSizesOfWorkgroupVariables(code, name, constants)
+gpuwgsllanguagefeatures: host operation TheLanguageExtensionsOfWGSL()
+abstract-opdef-to-a-texel-value-of-texture-format: host operation TexelOfTheValue(value, format)
+dom-gpurenderpassencoder-end: host operation ComponentsOfATexel(bytes, format)
+dom-gpuqueue-copyexternalimagetotexture: host operation LinearFromSRGBOfAnySize(component)
+dom-gpurendercommandsmixin-draw: host operation TheSamplesThatADrawPasses(job)
+dom-gpucomputepassencoder-dispatchworkgroups: host operation RunTheWorkgroups(job)
+dom-gpubuffer-mapasync: host operation BytesOfMemory(memory, offset, size)
+dom-gpuqueue-writebuffer: host operation WriteToMemory(memory, offset, bytes)
+
+[definitions]
+content-timeline: nothing
+device-timeline: nothing
+queue-timeline: nothing
+webgpu-platform: no steps
+gpupipelinelayout: no steps
+gpucomputepipeline: no steps
+abstract-opdef-compute: no steps
+abstract-opdef-render: no steps
+abstract-opdef-resolve-indices: no steps
+abstract-opdef-fetch-index: no steps
+abstract-opdef-process-vertices: no steps
+abstract-opdef-assemble-primitives: no steps
+primitive-clipping/1: no steps
+abstract-opdef-rasterize: no steps
+abstract-opdef-rasterize-polygon: no steps
+abstract-opdef-process-fragment: no steps
+abstract-opdef-process-depth-stencil: no steps
+abstract-opdef-process-color-attachments: no steps
+abstract-opdef-biased-fragment-depth: no steps
+abstract-opdef-create-a-new-webgpu-object: operation CreateANewWebGPUObject(parent, T, descriptor)
+abstract-opdef-valid: condition IsValid(object)
+abstract-opdef-valid-to-use-with: condition IsValidToUseWith(object, targetObject)
+abstract-opdef-invalidate: operation Invalidate(object)
+abstract-opdef-invalid: condition IsInvalid(object)
+abstract-opdef-generate-a-validation-error: operation GenerateAValidationError(device)
+abstract-opdef-generate-an-out-of-memory-error: operation GenerateAnOutOfMemoryError(device)
+abstract-opdef-generate-an-internal-error: operation GenerateAnInternalError(device)
+abstract-opdef-listen-for-timeline-event: operation ListenForTimelineEvent(event, device, steps, timeline)
+abstract-opdef-to-wgsl-type: operation ToWGSLType(idlValue, T): normal(anything) | throw
+abstract-opdef-to-a-texel-value-of-texture-format: operation ToATexelValueOfTextureFormat(color, format): normal(anything) | throw
+abstract-opdef-initialize-an-active-buffer-mapping: operation InitializeAnActiveBufferMapping(mode, range): normal(anything) | throw
+abstract-opdef-compute-render-extent: operation ComputeRenderExtent(baseSize, mipLevel)
+logical-miplevel-specific-texture-extent: operation LogicalMiplevelSpecificTextureExtent(descriptor, mipLevel)
+abstract-opdef-logical-miplevel-specific-texture-extent: operation LogicalMiplevelSpecificTextureExtent(descriptor, mipLevel)
+physical-miplevel-specific-texture-extent: operation PhysicalMiplevelSpecificTextureExtent(descriptor, mipLevel)
+abstract-opdef-physical-miplevel-specific-texture-extent: operation PhysicalMiplevelSpecificTextureExtent(descriptor, mipLevel)
+abstract-opdef-maximum-miplevel-count: operation MaximumMipLevelCount(dimension, size)
+abstract-opdef-validating-gputexturedescriptor: operation ValidatingGPUTextureDescriptor(thisObject, descriptor)
+abstract-opdef-resolving-gputextureaspect: operation ResolvingGPUTextureAspect(format, aspect)
+abstract-opdef-validate-texture-format-required-features: operation ValidateTextureFormatRequiredFeatures(format, device): normal(anything) | throw
+abstract-opdef-get-as-texture-view: operation GetAsTextureView(resource)
+abstract-opdef-get-as-buffer-binding: operation GetAsBufferBinding(resource)
+abstract-opdef-effective-buffer-binding-size: operation EffectiveBufferBindingSize(binding)
+abstract-opdef-default-pipeline-layout: operation DefaultPipelineLayout(pipeline)
+abstract-opdef-get-the-entry-point: operation GetTheEntryPoint(stage, descriptor)
+abstract-opdef-validating-gpuprogrammablestage: operation ValidatingGPUProgrammableStage(stage, descriptor, layout, device)
+abstract-opdef-validating-shader-binding: operation ValidatingShaderBinding(variable, layout)
+abstract-opdef-validating-gpurenderpipelinedescriptor: operation ValidatingGPURenderPipelineDescriptor(descriptor, layout, device)
+abstract-opdef-validating-compatibility-mode-shader-binding: operation ValidatingCompatibilityModeShaderBinding(variable)
+abstract-opdef-validating-inter-stage-interfaces: operation ValidatingInterStageInterfaces(device, descriptor)
+abstract-opdef-validating-gpuprimitivestate: operation ValidatingGPUPrimitiveState(descriptor, device)
+abstract-opdef-validating-gpumultisamplestate: operation ValidatingGPUMultisampleState(descriptor)
+abstract-opdef-validating-gpufragmentstate: operation ValidatingGPUFragmentState(device, descriptor, layout)
+abstract-opdef-validating-gpufragmentstates-color-attachment-bytes-per-sample: operation ValidatingGPUFragmentStatesColorAttachmentBytesPerSample(device, targets)
+abstract-opdef-validating-gpudepthstencilstate: operation ValidatingGPUDepthStencilState(device, descriptor, topology)
+abstract-opdef-validating-gpuvertexbufferlayout: operation ValidatingGPUVertexBufferLayout(device, descriptor)
+abstract-opdef-validating-gpuvertexstate: operation ValidatingGPUVertexState(device, descriptor, layout)
+abstract-opdef-validating-gputexelcopybufferinfo: operation ValidatingGPUTexelCopyBufferInfo(imageCopyBuffer)
+abstract-opdef-validating-gputexelcopytextureinfo: operation ValidatingGPUTexelCopyTextureInfo(texelCopyTextureInfo, copySize)
+abstract-opdef-validating-texture-buffer-copy: operation ValidatingTextureBufferCopy(texelCopyTextureInfo, bufferLayout, dataLength, copySize, textureUsage, aligned)
+abstract-opdef-validating-linear-texture-data: operation ValidatingLinearTextureData(layout, byteSize, format, copyExtent)
+abstract-opdef-validating-texture-copy-range: operation ValidatingTextureCopyRange(texelCopyTextureInfo, copySize)
+abstract-opdef-set-of-subresources-for-texture-copy: operation SetOfSubresourcesForTextureCopy(texelCopyTextureInfo, copySize)
+abstract-opdef-validate-encoder-bind-groups: operation ValidateEncoderBindGroups(encoder, pipeline)
+abstract-opdef-validate-immediate-data: operation ValidateImmediateData(encoder, pipeline)
+abstract-opdef-encoder-bind-groups-alias-a-writable-resource: operation EncoderBindGroupsAliasAWritableResource(encoder, pipeline)
+abstract-opdef-gpurenderpassdescriptor-valid-usage: operation GPURenderPassDescriptorValidUsage(device, thisObject)
+abstract-opdef-validating-gpurenderpassdescriptors-color-attachment-bytes-per-sample: operation ValidatingGPURenderPassDescriptorsColorAttachmentBytesPerSample(device, colorAttachments)
+abstract-opdef-gpurenderpasscolorattachment-gpurenderpasscolorattachment-valid-usage: operation GPURenderPassColorAttachmentValidUsage(thisObject)
+abstract-opdef-gpurenderpassdepthstencilattachment-gpurenderpassdepthstencilattachment-valid-usage: operation GPURenderPassDepthStencilAttachmentValidUsage(thisObject)
+abstract-opdef-calculating-color-attachment-bytes-per-sample: operation CalculatingColorAttachmentBytesPerSample(formats)
+abstract-opdef-derive-render-targets-layout-from-pass: operation DeriveRenderTargetsLayoutFromPass(descriptor)
+abstract-opdef-derive-render-targets-layout-from-pipeline: operation DeriveRenderTargetsLayoutFromPipeline(descriptor)
+abstract-opdef-enqueue-a-render-command: operation EnqueueARenderCommand(encoder, command)
+abstract-opdef-valid-to-draw: operation ValidToDraw(encoder)
+abstract-opdef-valid-to-draw-indexed: operation ValidToDrawIndexed(encoder)
+abstract-opdef-current-queue-timestamp: operation CurrentQueueTimestamp()
+abstract-opdef-validate-timestampwrites: operation ValidateTimestampWrites(device, timestampWrites)
+abstract-opdef-get-a-copy-of-the-image-contents-of-a-context: operation GetACopyOfTheImageContentsOfAContext(context)
+abstract-opdef-gputexturedescriptor-for-the-canvas-and-configuration: operation GPUTextureDescriptorForTheCanvasAndConfiguration(canvas, configuration)
+abstract-opdef-validate-gpucolor-shape: operation ValidateGPUColorShape(color): normal(anything) | throw
+abstract-opdef-validate-gpuorigin2d-shape: operation ValidateGPUOrigin2DShape(origin): normal(anything) | throw
+abstract-opdef-validate-gpuorigin3d-shape: operation ValidateGPUOrigin3DShape(origin): normal(anything) | throw
+abstract-opdef-validate-gpuextent3d-shape: operation ValidateGPUExtent3DShape(extent): normal(anything) | throw
+abstract-opdef-renderable-texture-view: condition IsRenderableTextureView(view)
+abstract-opdef-gpuvertexformat-bytesize: operation ByteSizeOf(format)
+gpuextent3d-width: operation WidthOfAnExtent(extent)
+gpuextent3d-height: operation HeightOfAnExtent(extent)
+gpuextent3d-depthorarraylayers: operation DepthOrArrayLayersOfAnExtent(extent)
+gpuorigin3d-x: operation XOfAnOrigin(origin)
+gpuorigin3d-y: operation YOfAnOrigin(origin)
+gpuorigin3d-z: operation ZOfAnOrigin(origin)
+gpuorigin2d-x: operation XOfAnOrigin(origin)
+gpuorigin2d-y: operation YOfAnOrigin(origin)
+gpucolor-r: operation RedOfAColor(color)
+gpucolor-g: operation GreenOfAColor(color)
+gpucolor-b: operation BlueOfAColor(color)
+gpucolor-a: operation AlphaOfAColor(color)
+texel-block-width: operation TexelBlockWidth(format)
+texel-block-height: operation TexelBlockHeight(format)
+texel-block-copy-footprint: operation TexelBlockCopyFootprint(format)
+binding-member: operation DefinedBindingMember(entry)
+binding-usage: operation BindingUsage(entry)
+gputextureview-subresources: operation SubresourcesOfATextureView(view)
+minimum-buffer-binding-size: operation MinimumBufferBindingSize(var)
+limit-better: condition IsBetterThan(limit, value, other)
+limit-class: operation LimitClass(limit)
+limit-class-alignment: value ~alignment~
+limit-class-maximum: value ~maximum~
+aspect-specific-format: operation AspectSpecificFormat(format, aspect)
+render-target-pixel-byte-cost: operation RenderTargetPixelByteCost(format)
+render-target-component-alignment: operation RenderTargetComponentAlignment(format)
+color-renderable-format: kind color renderable format
+renderable: condition IsRenderable(format, device)
+blendable: condition IsBlendable(format, device)
+depth-or-stencil-format: kind depth-or-stencil format
+compressed-format: kind compressed format
+plain-color-formats: kind plain color format
+group-equivalent: condition IsGroupEquivalent(a, b)
+buffer-binding-aliasing: condition AreBufferBindingAliasing(a, b)
+texture-view-aliasing: condition AreTextureViewAliasing(a, b)
+render-pass-layout-equals: condition EqualsTheLayout(a, b)
+copy-compatible: condition AreCopyCompatible(format1, format2)
+statically-used: condition IsStaticallyUsedBy(resource, entryPoint)
+usage-scope-validation: condition SatisfiesUsageScopeValidation(usageScope)
+enabled-for: condition IsEnabledFor(feature, object)
+exceeds-the-binding-slot-limits: operation CountTheSlotsUsedBy(entries, used)
+texture-view-format-compatible: condition AreTextureViewFormatCompatible(format, viewFormat, device)
+gputexelcopytextureinfo-physical-subresource-size: operation PhysicalSubresourceSize(texelCopyTextureInfo)
+gpubindgroup-bound-buffer-ranges: operation BoundBufferRanges(bindGroup, dynamicOffsets)
+gpubuffer-internal-state-available: value "available"
+gpubuffer-internal-state-unavailable: value "unavailable"
+gpubuffer-internal-state-destroyed: value "destroyed"
+feature-level-string-core: value "core"
+feature-level-string-compatibility: value "compatibility"
+encoder-state-open: value "open"
+encoder-state-locked: value "locked"
+encoder-state-ended: value "ended"
+aspect-color: value "color"
+aspect-depth: value "depth"
+aspect-stencil: value "stencil"
+internal-usage-input: value ~input~
+internal-usage-constant: value ~constant~
+internal-usage-storage: value ~storage~
+internal-usage-storage-read: value ~storage-read~
+internal-usage-attachment: value ~attachment~
+internal-usage-attachment-read: value ~attachment-read~
+adapter: thing adapter
+device: thing device
+dom-device-limits-slot: operation LimitsOf(device)
+dom-device-features-slot: operation FeaturesOf(device)
+supported-limits: thing supported limits
+dom-supported-limits-maxtexturedimension1d: entry maxTextureDimension1D
+dom-supported-limits-maxtexturedimension2d: entry maxTextureDimension2D
+dom-supported-limits-maxtexturedimension3d: entry maxTextureDimension3D
+dom-supported-limits-maxtexturearraylayers: entry maxTextureArrayLayers
+dom-supported-limits-maxbindgroups: entry maxBindGroups
+dom-supported-limits-maxbindgroupsplusvertexbuffers: entry maxBindGroupsPlusVertexBuffers
+dom-supported-limits-maximmediatesize: entry maxImmediateSize
+dom-supported-limits-maxbindingsperbindgroup: entry maxBindingsPerBindGroup
+dom-supported-limits-maxdynamicuniformbuffersperpipelinelayout: entry maxDynamicUniformBuffersPerPipelineLayout
+dom-supported-limits-maxdynamicstoragebuffersperpipelinelayout: entry maxDynamicStorageBuffersPerPipelineLayout
+dom-supported-limits-maxsampledtexturespershaderstage: entry maxSampledTexturesPerShaderStage
+dom-supported-limits-maxsamplerspershaderstage: entry maxSamplersPerShaderStage
+dom-supported-limits-maxstoragebufferspershaderstage: entry maxStorageBuffersPerShaderStage
+dom-supported-limits-maxstoragebuffersinvertexstage: entry maxStorageBuffersInVertexStage
+dom-supported-limits-maxstoragebuffersinfragmentstage: entry maxStorageBuffersInFragmentStage
+dom-supported-limits-maxstoragetexturespershaderstage: entry maxStorageTexturesPerShaderStage
+dom-supported-limits-maxstoragetexturesinvertexstage: entry maxStorageTexturesInVertexStage
+dom-supported-limits-maxstoragetexturesinfragmentstage: entry maxStorageTexturesInFragmentStage
+dom-supported-limits-maxuniformbufferspershaderstage: entry maxUniformBuffersPerShaderStage
+dom-supported-limits-maxuniformbufferbindingsize: entry maxUniformBufferBindingSize
+dom-supported-limits-maxstoragebufferbindingsize: entry maxStorageBufferBindingSize
+dom-supported-limits-minuniformbufferoffsetalignment: entry minUniformBufferOffsetAlignment
+dom-supported-limits-minstoragebufferoffsetalignment: entry minStorageBufferOffsetAlignment
+dom-supported-limits-maxvertexbuffers: entry maxVertexBuffers
+dom-supported-limits-maxbuffersize: entry maxBufferSize
+dom-supported-limits-maxvertexattributes: entry maxVertexAttributes
+dom-supported-limits-maxvertexbufferarraystride: entry maxVertexBufferArrayStride
+dom-supported-limits-maxinterstageshadervariables: entry maxInterStageShaderVariables
+dom-supported-limits-maxcolorattachments: entry maxColorAttachments
+dom-supported-limits-maxcolorattachmentbytespersample: entry maxColorAttachmentBytesPerSample
+dom-supported-limits-maxcomputeworkgroupstoragesize: entry maxComputeWorkgroupStorageSize
+dom-supported-limits-maxcomputeinvocationsperworkgroup: entry maxComputeInvocationsPerWorkgroup
+dom-supported-limits-maxcomputeworkgroupsizex: entry maxComputeWorkgroupSizeX
+dom-supported-limits-maxcomputeworkgroupsizey: entry maxComputeWorkgroupSizeY
+dom-supported-limits-maxcomputeworkgroupsizez: entry maxComputeWorkgroupSizeZ
+dom-supported-limits-maxcomputeworkgroupsperdimension: entry maxComputeWorkgroupsPerDimension
+dom-gpusupportedlimits-maxtexturedimension1d: entry maxTextureDimension1D
+dom-gpusupportedlimits-maxtexturedimension2d: entry maxTextureDimension2D
+dom-gpusupportedlimits-maxtexturedimension3d: entry maxTextureDimension3D
+dom-gpusupportedlimits-maxtexturearraylayers: entry maxTextureArrayLayers
+dom-gpusupportedlimits-maxbindgroups: entry maxBindGroups
+dom-gpusupportedlimits-maxbindgroupsplusvertexbuffers: entry maxBindGroupsPlusVertexBuffers
+dom-gpusupportedlimits-maximmediatesize: entry maxImmediateSize
+dom-gpusupportedlimits-maxbindingsperbindgroup: entry maxBindingsPerBindGroup
+dom-gpusupportedlimits-maxdynamicuniformbuffersperpipelinelayout: entry maxDynamicUniformBuffersPerPipelineLayout
+dom-gpusupportedlimits-maxdynamicstoragebuffersperpipelinelayout: entry maxDynamicStorageBuffersPerPipelineLayout
+dom-gpusupportedlimits-maxsampledtexturespershaderstage: entry maxSampledTexturesPerShaderStage
+dom-gpusupportedlimits-maxsamplerspershaderstage: entry maxSamplersPerShaderStage
+dom-gpusupportedlimits-maxstoragebufferspershaderstage: entry maxStorageBuffersPerShaderStage
+dom-gpusupportedlimits-maxstoragebuffersinvertexstage: entry maxStorageBuffersInVertexStage
+dom-gpusupportedlimits-maxstoragebuffersinfragmentstage: entry maxStorageBuffersInFragmentStage
+dom-gpusupportedlimits-maxstoragetexturespershaderstage: entry maxStorageTexturesPerShaderStage
+dom-gpusupportedlimits-maxstoragetexturesinvertexstage: entry maxStorageTexturesInVertexStage
+dom-gpusupportedlimits-maxstoragetexturesinfragmentstage: entry maxStorageTexturesInFragmentStage
+dom-gpusupportedlimits-maxuniformbufferspershaderstage: entry maxUniformBuffersPerShaderStage
+dom-gpusupportedlimits-maxuniformbufferbindingsize: entry maxUniformBufferBindingSize
+dom-gpusupportedlimits-maxstoragebufferbindingsize: entry maxStorageBufferBindingSize
+dom-gpusupportedlimits-minuniformbufferoffsetalignment: entry minUniformBufferOffsetAlignment
+dom-gpusupportedlimits-minstoragebufferoffsetalignment: entry minStorageBufferOffsetAlignment
+dom-gpusupportedlimits-maxvertexbuffers: entry maxVertexBuffers
+dom-gpusupportedlimits-maxbuffersize: entry maxBufferSize
+dom-gpusupportedlimits-maxvertexattributes: entry maxVertexAttributes
+dom-gpusupportedlimits-maxvertexbufferarraystride: entry maxVertexBufferArrayStride
+dom-gpusupportedlimits-maxinterstageshadervariables: entry maxInterStageShaderVariables
+dom-gpusupportedlimits-maxcolorattachments: entry maxColorAttachments
+dom-gpusupportedlimits-maxcolorattachmentbytespersample: entry maxColorAttachmentBytesPerSample
+dom-gpusupportedlimits-maxcomputeworkgroupstoragesize: entry maxComputeWorkgroupStorageSize
+dom-gpusupportedlimits-maxcomputeinvocationsperworkgroup: entry maxComputeInvocationsPerWorkgroup
+dom-gpusupportedlimits-maxcomputeworkgroupsizex: entry maxComputeWorkgroupSizeX
+dom-gpusupportedlimits-maxcomputeworkgroupsizey: entry maxComputeWorkgroupSizeY
+dom-gpusupportedlimits-maxcomputeworkgroupsizez: entry maxComputeWorkgroupSizeZ
+dom-gpusupportedlimits-maxcomputeworkgroupsperdimension: entry maxComputeWorkgroupsPerDimension
+usage-scope: thing usage scope
+active-buffer-mapping: thing active buffer mapping
+active-buffer-mapping-data: field data
+active-buffer-mapping-mode: field mode
+active-buffer-mapping-range: field range
+active-buffer-mapping-views: field views
+gpu-error-scope: thing GPU error scope
+renderstate: thing RenderState
+rasterizationpoint: thing RasterizationPoint
+fragment: thing Fragment
+fragmentdestination: thing FragmentDestination
+dom-gpubuffer-pending_map-slot: field pending_map
+dom-gpubuffer-mapping-slot: field mapping
+dom-gpucommandsmixin-used_bind_groups-slot: field used_bind_groups
+dom-gpucommandbuffer-used_bind_groups-slot: field used_bind_groups
+dom-gpucommandbuffer-command_list-slot: field command_list
+dom-gpurenderbundle-used_bind_groups-slot: field used_bind_groups
+dom-gpurenderbundle-command_list-slot: field command_list
+dom-gpubindingcommandsmixin-bind_groups-slot: field bind_groups
+dom-gpubindingcommandsmixin-dynamic_offsets-slot: field dynamic_offsets
+dom-gpubindingcommandsmixin-immediate_data-slot: field immediate_data
+dom-gpubindingcommandsmixin-immediate_slots_set-slot: field immediate_slots_set
+dom-gpudebugcommandsmixin-debug_group_stack-slot: field debug_group_stack
+dom-gpurenderpassencoder-command_encoder-slot: field command_encoder
+dom-gpurenderpassencoder-attachment_size-slot: field attachment_size
+dom-gpurenderpassencoder-occlusion_query_set-slot: field occlusion_query_set
+dom-gpurenderpassencoder-occlusion_query_active-slot: field occlusion_query_active
+dom-gpurendercommandsmixin-index_buffer-slot: field index_buffer
+dom-gpurendercommandsmixin-index_format-slot: field index_format
+dom-gpurendercommandsmixin-index_buffer_offset-slot: field index_buffer_offset
+dom-gpurendercommandsmixin-index_buffer_size-slot: field index_buffer_size
+dom-gpurendercommandsmixin-vertex_buffers-slot: field vertex_buffers
+dom-gpurendercommandsmixin-vertex_buffer_sizes-slot: field vertex_buffer_sizes
+
+error-scopes/2: operation DispatchAGPUError(error, device)
+abstract-opdef-dispatch-error: operation DispatchAGPUError(error, device)
+bind-group-compatibility/1: operation IsGroupEquivalent(a, b)
+gpubuffer/1: operation MapStateOf(thisObject)
+dom-gpubuffer-mapstate: operation MapStateOf(buffer)
+dom-gpuadapter-info: operation CreateTheInfoOfAnAdapter(thisObject)
+dom-gpudevice-adapterinfo: operation CreateTheAdapterInfoOfADevice(thisObject)
+render-pass-encoder-creation/2: operation ValidatingGPURenderPassDescriptorsColorAttachmentBytesPerSample(device, colorAttachments)
+color-attachments/2: operation IsRenderableTextureView(view)
+render-pipeline-creation/4: operation ValidatingCompatibilityModeShaderBinding(variable)
+render-pipeline-creation/5: operation ValidatingInterStageInterfaces(device, descriptor)
+fragment-state/2: operation ValidatingGPUFragmentStatesColorAttachmentBytesPerSample(device, targets)
+fragment-state/3: operation IsValidGPUBlendComponent(component, device)
+gpuprogrammablestage/3: operation IsCompatibleWithTheEntry(variable, entry)
+pipelines/2: operation SerializeAGPUPipelineError(value, serialized)
+pipelines/3: operation DeserializeAGPUPipelineError(value, serialized)
+programmable-passes-bind-groups/4: operation ValidateEncoderBindGroups(encoder, pipeline)
+programmable-passes-bind-groups/5: operation ValidateImmediateData(encoder, pipeline)
+programmable-passes-bind-groups/6: operation EncoderBindGroupsAliasAWritableResource(encoder, pipeline)
+primitive-clipping/1: operation ClippedShaderOutput(a, b, qualifier)
+image-copies-subroutines: operation ValidatingLinearTextureData(layout, byteSize, format, copyExtent)
+image-copies-subroutines/2: operation ValidatingTextureCopyRange(texelCopyTextureInfo, copySize)
+dom-gpucommandencoder-copybuffertobuffer-source-sourceoffset-destination-destinationoffset-size: operation GPUCommandEncoder.copyBufferToBufferAtOffsets(thisObject, source, sourceOffset, destination, destinationOffset, optional size)
+dom-gpubindingcommandsmixin-setbindgroup-index-bindgroup-dynamicoffsets-index+2: operation GPUBindingCommandsMixin.setBindGroup(thisObject, index, bindGroup, dynamicOffsets)
+
+[atom]
+0
+  `0.0` {code-point}
+  zero {zero}
+  0.0 {plain-point}
+"true"
+  'true' {quotes}
+1
+  `1.0` {code-point}
+« »
+  `[]` {code}
+MapOf()
+  {} {braces}
+
+LimitsOf($x)
+  $x:atom.limits {plain}
+$x.[[device]]
+  $x:atom.device {plain}
+
+[single]
+TheCurrentContentTimeline()
+  the current ⟦Content timeline⟧(webgpu#content-timeline)
+TheDeviceTimelineOf($x)
+  the ⟦Device timeline⟧(webgpu#device-timeline) of $x:single
+  the ⟦device timeline⟧(webgpu#device-timeline) of $x:single {small}
+TheDeviceTimelineOf(thisObject)
+  the ⟦device timeline⟧(webgpu#device-timeline) {own}
+TheQueueTimelineOf($x)
+  the ⟦Queue timeline⟧(webgpu#queue-timeline) of $x:single
+TheContentTimelineOf(device)
+  the ⟦content timeline⟧(webgpu#content-timeline) {of-the-device}
+TheContentTimelineOf($x)
+  the ⟦content timeline⟧(webgpu#content-timeline) of $x:single
+#max($a, $b)
+  max($a, $b) {call}
+  `max`($a, $b) {code}
+#max(#max($a, $b), $c)
+  max($a, $b, $c) {three}
+0 - #floor(0 - $a)
+  ceil($a) {ceil}
+#min($a, $b)
+  `min`($a, $b) {code}
+#floor($a / (2 ^ $b))
+  $a:single ≫ $b:atom {shifted}
+« $a, $b »
+  [$a, $b] {square}
+« $a, $b, $c »
+  [$a, $b, $c] {square}
+OptionalEntry($m, "$k", "$n")
+  $m:atom.`$k`?.`$n`
+$x
+  ($x) {parentheses}
+Integer32At($b, $o)
+  an unsigned 32-bit integer read from $b at $o bytes
+SignedInteger32At($b, $o)
+  a signed 32-bit integer read from $b at $o bytes
+MaximumKeyIn($m)
+  the maximum key in $m:single
+
+#listLength($xs)
+  $xs:atom.⟦size⟧(infra#list-size)
+
+[test]
+$x is $y
+  $x must be $y {must}
+  $x must equal $y {must-equal}
+  $x must be equal to $y {must-be-equal}
+  $x must be exactly $y {must-be-exactly}
+  $x == $y {signs}
+$x is not $y
+  $x must not be $y {must-not}
+  $x != $y {signs}
+  $x ≠ $y {sign}
+$x is one of ($ys...)
+  $x must be $ys{,or} {must}
+  $x must be either $ys{,or} {must-either}
+$a > $b
+  $a must be > $b {must}
+IsASubsetOf($a, $b) is true
+  $a must be a subset of $b {must}
+$x is present
+  $x is ⟦provided⟧(infra#map-exists) {provided}
+  $x must ⟦be provided⟧(infra#map-exists) {must}
+  $x must be ⟦provided⟧(infra#map-exists) {must-short}
+$x is not present
+  $x is Not ⟦provided⟧(infra#map-exists) {not-provided-capital}
+  $x is not ⟦provided⟧(infra#map-exists) {not-provided}
+  $x must not ⟦be provided⟧(infra#map-exists) {must-not}
+  $x must not be ⟦provided⟧(infra#map-exists) {must-not-short}
+IsLost($x) is true
+  $x is ⟦lost⟧(webgpu#abstract-opdef-invalid) {lost}
+IsLost($x) is false
+  $x must not be ⟦lost⟧(webgpu#abstract-opdef-invalid) {must-not-lost}
+DefinedBindingMember($x) is "$n"
+  the defined ⟦binding member⟧(webgpu#binding-member) for $x is `$n`
+SatisfiesUsageScopeValidation($x) is true
+  $x must satisfy ⟦usage scope validation⟧(webgpu#usage-scope-validation)
+$x is $y
+  $x returns $y {returns}
+$a >= $b
+  $a must be ≥ $b {must}
+$a < $b
+  $a must be < $b {must}
+  $a is < $b {is}
+$a <= $b
+  $a must be ≤ $b {must}
+$a > $b
+  $a is > $b {is}
+IsAMultipleOf($a, $b) is true
+  $a is a multiple of $b
+  $a must be a multiple of $b {must}
+  $a must be multiple of $b {must-short}
+IncludesTheBits($x, $y) is true
+  $x includes the $y bit
+  $x must include the $y bit {must}
+  $x contains $y {contains}
+  $x includes $y {includes}
+  $x must contain $y {must-contain}
+  $x must include $y {must-include}
+IncludesTheBits($x, $y) is false
+  $x must not include the $y bit {must-not}
+# “If _deviceLost_:”, a boolean that is a condition by itself.
+deviceLost is true
+  _deviceLost_
+$xs contains $x
+  $xs ⟦contains⟧(infra#list-contain) $x {linked}
+  $xs must ⟦contain⟧(infra#list-contain) $x {must}
+$xs does not contain $x
+  $xs does not ⟦contain⟧(infra#list-contain) $x {linked}
+MapHas($m, $k) is true
+  $m must ⟦contain⟧(infra#map-exists) $k {must}
+$x is true
+  $x must return `true` {must-return}
+  $x must return true {must-return-plain}
+  $x returns `true` {returns}
+Succeeds($x) is true
+  $x succeeds
+  $x must succeed {must}
+Succeeds($x) is false
+  $x fails
+#isEmpty($xs)
+  $xs must be ⟦empty⟧(infra#list-empty) {must}
+not #isEmpty($xs)
+  $xs must not be ⟦empty⟧(infra#list-empty) {must-not}
+$x is an Object with slot [[GPUTexture]] or $x is an Object with slot [[GPUTextureView]]
+  $x is either a `GPUTexture` or a `GPUTextureView`
+$x is an Object with slot [[GPUBuffer]] or $x is a ordered map
+  $x is either a `GPUBuffer` or a `GPUBufferBinding`
+
+[both]
+$a <= $b and $b <= $c
+  $a ≤ $b ≤ $c {range}
+
+[step]
+perform GenerateAValidationError(TheGPUDeviceOf(thisObject))
+  ⟦generate a validation error⟧(webgpu#abstract-opdef-generate-a-validation-error)
+perform GenerateAValidationError(TheGPUDeviceOf(thisObject)); perform Invalidate($x); return ~unused~
+  ⟦generate a validation error⟧(webgpu#abstract-opdef-generate-a-validation-error), ⟦invalidate⟧(webgpu#abstract-opdef-invalidate) $x and return
+  ⟦generate a validation error⟧(webgpu#abstract-opdef-generate-a-validation-error), ⟦invalidate⟧(webgpu#abstract-opdef-invalidate) $x, and return {comma}
+perform GenerateAValidationError(TheGPUDeviceOf(thisObject)); return ~unused~
+  ⟦generate a validation error⟧(webgpu#abstract-opdef-generate-a-validation-error) and return
+
+[line]
+let $x = closure()
+  Device timeline _$x_:
+  Content timeline _$x_: {content}
+perform IssueSteps($t, @var($x))
+  Issue the _$x_ on $t.
+  Issue the _$x_ to $t. {to}
+  Issue the _$x_ on the $t. {the}
+perform IssueSteps($t, closure())
+  Issue the subsequent steps on $t. Device timeline steps: {device}
+  Issue the subsequent steps on $t: Device timeline steps: {device-colon}
+  Issue the subsequent steps on $t. Queue timeline steps: {queue}
+  Issue the subsequent steps on $t: Queue timeline steps: {queue-colon}
+  Issue the following steps on $t: Queue timeline steps: {following-queue}
+  Issue the subsequent steps on $t. Content timeline steps: {content}
+  Issue the following steps on $t: Content timeline steps: {following-content}
+  Issue the following steps on $t: {following}
+else perform IssueSteps($t, closure())
+  Otherwise, issue the following steps to $t: Content timeline steps:
+if $x is not present then let $x = $e
+  If $x is missing, set $x to $e.
+perform EnqueueACommand($x, closure())
+  ⟦Enqueue a command⟧(webgpu#abstract-opdef-enqueue-a-command) on $x which issues the subsequent steps on the ⟦Queue timeline⟧(webgpu#queue-timeline) when executed. Queue timeline steps:
+  ⟦Enqueue a command⟧(webgpu#abstract-opdef-enqueue-a-command) on $x which issues the subsequent steps on the ⟦Queue timeline⟧(webgpu#queue-timeline). Queue timeline steps: {plain}
+perform EnqueueARenderCommand($x, closure(renderState))
+  ⟦Enqueue a render command⟧(webgpu#abstract-opdef-enqueue-a-render-command) on $x which issues the subsequent steps on the ⟦Queue timeline⟧(webgpu#queue-timeline) with _renderState_ when executed. Queue timeline steps:
+  ⟦Enqueue a render command⟧(webgpu#abstract-opdef-enqueue-a-render-command) on $x which issues the following steps on the ⟦Queue timeline⟧(webgpu#queue-timeline) with _renderState_ when executed: Queue timeline steps: {following}
+let it = RequirementsAreMet(closure()); if it is false then $s
+  If any of the following conditions are unsatisfied, $s.
+  If any of the following conditions are unsatisfied $s. {no-comma}
+  If any of the following requirements are unmet, $s. {unmet}
+  If any of the following conditions are unsatisfied, $s: {colon}
+  All of the requirements in the following steps must be met. If any are unmet, $s. {all}
+perform RequirementsAreMet(closure())
+  If any of the following conditions are unsatisfied:
+  If any of the following requirements are unmet: {unmet}
+  All of the requirements in the following steps must be met. {all}
+if #result() is false then
+  Then:
+  If any are unmet: {any}
+if #result() is false then perform IssueSteps($t, closure()); return ~unused~
+  Then issue the following steps on $t and return: Content timeline steps:
+  If any are unmet, issue the following steps on $t and return: Content timeline steps: {any}
+return RequirementsAreMet(closure())
+  Return `true` if all of the following conditions are satisfied:
+  Return `true` if all of the following requirements are met: {met}
+  Return `true` if all of the following requirements are met, and `false` otherwise: {otherwise}
+  Return `true` if the following requirements are met, and `false` if not: {if-not}
+  Return `true` if and only if all of the following conditions are satisfied: {iff}
+  Return `true` if and only if all of the following conditions apply: {iff-apply}
+  Return `true`, if and only if, all of the following conditions are satisfied: {iff-comma}
+  Return `true` if, and only if, all of the following conditions are satisfied: {iff-commas}
+  Return whether all the conditions below are satisfied: {whether}
+perform ListenForTimelineEvent($e, $d, closure(), $t)
+  ⟦Listen for timeline event⟧(webgpu#abstract-opdef-listen-for-timeline-event) $e on $d, handled by the subsequent steps on $t. Content timeline steps:
+  ⟦Listen for timeline event⟧(webgpu#abstract-opdef-listen-for-timeline-event) $e on $d, handled by the subsequent steps on $t. Device timeline steps: {device}
+if $c then perform IssueSteps($t, closure()); return ~unused~
+  If $c, issue the following steps on $t, and return. Content timeline steps:
+if $c then perform IssueSteps($t, closure())
+  If $c, issue the subsequent steps on $t. Queue timeline steps:
+perform ? algorithm "GPUBuffer.unmap".(thisObject)
+  Call _thisObject_.⟦`unmap()`⟧(webgpu#dom-gpubuffer-unmap).
+perform ? ValidateTextureFormatRequiredFeatures($f, $d)
+  ? ⟦Validate texture format required features⟧(webgpu#abstract-opdef-validate-texture-format-required-features) of $f with $d.
+  ? ⟦Validate texture format required features⟧(webgpu#abstract-opdef-validate-texture-format-required-features) for $f with $d. {for}
+for each format in $xs do perform ? ValidateTextureFormatRequiredFeatures(format, $d)
+  ? ⟦Validate texture format required features⟧(webgpu#abstract-opdef-validate-texture-format-required-features) of each element of $xs with $d.
+let it = RequirementsAreMet(closure()); if it is false then return false
+  Return `false` if any of the following requirements are unmet:
+let it = RequirementsAreMet(closure()); if it is false then return ~failure~
+  Fail if the following input validation requirements are not met:
+  Fail if the following condition is not satisfied: {condition}
+let $x = RequirementsAreMet(closure())
+  Let _$x_ be `true` if all of the following requirements are met, and `false` otherwise.
+# What has to be so is a point with its mark (`crates/notation/src/timelines.rs`).
+if not $c then return false
+  • $c.
+  • $c; {semicolon}
+  • $c {no-stop}
+if $c then return true
+  • $c, or
+if $c and not $d then return false
+  • If $c, $d.
+  • If $c then $d. {then}
+perform $x
+  $x:prefix.
+perform ? ValidateGPUColorShape($x)
+  ? ⟦validate GPUColor shape⟧(webgpu#abstract-opdef-validate-gpucolor-shape)($x).
+perform ? ValidateGPUOrigin2DShape($x)
+  ? ⟦validate GPUOrigin2D shape⟧(webgpu#abstract-opdef-validate-gpuorigin2d-shape)($x).
+perform ? ValidateGPUOrigin3DShape($x)
+  ? ⟦validate GPUOrigin3D shape⟧(webgpu#abstract-opdef-validate-gpuorigin3d-shape)($x).
+perform ? ValidateGPUExtent3DShape($x)
+  ? ⟦validate GPUExtent3D shape⟧(webgpu#abstract-opdef-validate-gpuextent3d-shape)($x).
+
+for each $x in $xs satisfying (@var($x) is not null)
+  For each non-`null` _$x_ in $xs:
+  For each non-null _$x_ of $xs: {of-plain}
+  For each non-`null` _$x_ of $xs: {of}
+for each $x in $xs
+  For each `GPUBindGroupLayoutEntry` _$x_ in $xs: {layout-entry}
+  For each `GPUBindGroupEntry` _$x_ in $xs: {bind-group-entry}
+for each $x in IntegersBetween($a, $b)
+  For each _$x_ in the range [$a, $b]:
+perform AddASubresource($x, thisObject.[[usage scope]], $u)
+  ⟦Add⟧(webgpu#abstract-opdef-usage-scope-add) $x to [[usage scope]] with usage $u.
+set $t = $e
+  Set $t to be $e. {to-be}
+  Set the $t to $e. {the}
+let $x = $e
+  Let _$x_ = $e. {sign}
+  Let _$x_ be $e; {semicolon}
+assert $c
+  Assert $c.
+  Assert that $c. {that}
+perform ConsiderSlotsToBeUsed(used, $n, "$l")
+  Consider $n:atom `$l` slot to be used.
+
+# Lists of cases, whose question is in front of them.
+
+in parts
+  Proceed with a specific rasterization algorithm, depending on `primitive`.`topology`:
+  Cull based on `primitive`.`cullMode`:
+perform DetermineTheFragmentsInside(polygon)
+  Determine a set of fragments inside the polygon in framebuffer space - these are locations scheduled for the per-fragment operations. This operation is known as *"point sampling"*. The logic is based on _descriptor_.`multisample`:
+let area = SignedAreaOf(v)
+  Determine if the polygon is front-facing, which depends on the sign of the _area_ occupied by the polygon in framebuffer coordinates: _area_ = 0.5 × ((_v_<sub>1</sub>.x × _v_<sub>_n_</sub>.y − _v_<sub>_n_</sub>.x × _v_<sub>1</sub>.y) + ∑ (_v_<sub>_i_+1</sub>.x × _v_<sub>_i_</sub>.y − _v_<sub>_i_</sub>.x × _v_<sub>_i_+1</sub>.y)) The sign of _area_ is interpreted based on the `primitive`.`frontFace`:
+
+# The tables that steps look something up in, with all of their columns.
+
+# What the slots and the attributes hold (§3.2): “[[state]], of type encoder state, initially "open"”. The term of a definition says it, `, readonly` with it where no step
+# changes it. A type of IDL is what its values are here: an integer type has integers, an enumeration Strings, a dictionary is an ordered map.
+
+[bare]
+Boolean
+  boolean {plain}
+  `boolean` {code}
+integer
+  unsigned long long {plain}
+  unsigned long {short}
+String
+  feature level string {level}
+  encoder state {state}
+  DOMString {dom}
+  USVString {usv}
+  `USVString` {usv-code}
+Object
+  Promise<GPUDeviceLostInfo> {promise}
+null | Record
+  EventHandler {handler}
+Object with slot [[GPUPipelineLayout]]
+  `GPUPipelineLayout` {pipeline-layout}
+GPU command
+  GPU command {command}
+Data Block
+  Data Block {block}
+List of byte value
+  byte sequence {bytes-that-change}
+List of $k
+  list<$k:bare> {list}
+  sequence<$k:bare> {sequence}
+  set<$k:bare> {set}
+  ordered set<$k:bare> {ordered-set}
+  stack<$k:bare> {stack}
+List of (null | $k)
+  sequence<$k:bare?> {sequence-of-nullable}
+List of GPU command
+  list<GPU command> {commands}
+List of GPU error scope
+  stack<GPU error scope> {scopes}
+List of Object
+  list<`ArrayBuffer`> {array-buffers}
+List of integer
+  tuple [`unsigned long long`, `unsigned long long`] {two}
+ordered map
+  ordered map<slot, `GPUSize64`> {sizes}
+  ordered map<slot, `GPUBuffer`> {buffers}
+  ordered map<`GPUSize32`, `GPUBindGroupLayoutEntry`> {entries}
+  ordered map<`GPUIndex32`, list<`GPUBufferDynamicOffset`>> {offsets}
+  ordered map<`GPUIndex32`, `GPUBindGroup`> {groups}
+  usage scope {scope}
+  supported limits {limits}
+
+[holds]
+$t
+  , of type $t:bare
+  , of type $t:bare, readonly {readonly}
+  of type $t:bare, readonly {no-comma}
+null | $t
+  , of type $t:bare? {nullable}
+  , of type $t:bare?, readonly {nullable-readonly}
+$t default $v
+  , of type $t:bare, initially $v:single {first}
+  , of type $t:bare, initially $v:single. {first-stop}
+(null | $t) default null
+  , of type $t:bare?, initially `null` {null-first}
+  , of type $t:bare?, readonly, defaulting to `null` {null-default}
+  , of type $t:bare or `null`, initially `null` {or-null}
+List of $t default « »
+  , of type list<$t:bare>, initially [] {list-first}
+  , of type list<$t:bare>, initially `[]` {list-first-code}
+  , of type set<$t:bare>, initially empty; {set-first}
+List of GPU command default « »
+  , of type list<GPU command>, initially `[]` {commands-first}
+ordered map default MapOf()
+  , of type ordered map<slot, `GPUSize64`>, initially empty {sizes-first}
+  , of type ordered map<slot, `GPUBuffer`>, initially empty {buffers-first}
+  , of type ordered map<`GPUIndex32`, list<`GPUBufferDynamicOffset`>>, initially empty {offsets-first}
+  , of type ordered map<`GPUIndex32`, `GPUBindGroup`>, initially empty {groups-first}
+  , of type usage scope, initially empty {scope-first}
+anything
+  , readonly {only-readonly}
+anything default $v
+  , initially $v:single {only-first}
+(null | Object) default null
+  , of type `Promise`<void> or `null`, initially `null` {promise-first}
+Object with slot [[HTMLCanvasElement]] | Object with slot [[OffscreenCanvas]]
+  , of type `(HTMLCanvasElement or OffscreenCanvas)`, readonly {canvas}
+String | undefined
+  , of type `(GPUTextureViewDimension or undefined)`, readonly {dimension}
+(null | bitmap) default null
+  , of type `(readonly image)?`, initially `null` {image}
+bitmap
+  , an image, initially a transparent black image with the same size as the canvas {drawing-buffer}
+"available" | "unavailable" | "destroyed"
+  The current internal state of the buffer: {internal-state}
+Record
+  Current viewport rectangle and depth range. Initially set to the following values: • `x, y` = `0.0, 0.0` • `width, height` = the dimensions of the pass's render targets • `minDepth, maxDepth` = `0.0, 1.0` {viewport}
+  Current scissor rectangle. Initially set to the following values: • `x, y` = `0, 0` • `width, height` = the dimensions of the pass's render targets {scissor-rectangle}
+[tables]
+feature-dependencies/table-1: all
+limits/table-1: all
+bind-group-layout-creation/table-1: all
+plain-color-formats/table-1: all
+depth-formats/table-1: all
+packed-formats/table-1: all

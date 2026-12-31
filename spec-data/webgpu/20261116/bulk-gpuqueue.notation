@@ -1,0 +1,123 @@
+clause dom-gpuqueue-writebuffer: Content timeline steps:
+
+  operation GPUQueue.writeBuffer(thisObject, buffer, bufferOffset, data, dataOffset, optional size)
+    let elementType = ElementTypeOf(data)
+    let dataSize = NumberOfElementsOf(data, elementType)
+    if size is not present then let contentsSize = dataSize - dataOffset else let contentsSize = size
+    let it = RequirementsAreMet(closure()); if it is false then return ThrowCompletion(NewDOMException("OperationError"))
+      if not contentsSize >= 0 then return false
+      if not dataOffset + contentsSize <= dataSize then return false
+      if IsAMultipleOf(contentsSize * SizeOfTheElementType(elementType), 4) is false then return false
+    let dataContents = ! GetACopyOfTheBytesHeldByTheBufferSource(data)
+    let contents = BytesOfTheElements(dataContents, dataOffset, contentsSize, elementType)
+    perform IssueSteps(TheDeviceTimelineOf(thisObject), closure())
+      let it = RequirementsAreMet(closure()); if it is false then perform GenerateAValidationError(TheGPUDeviceOf(thisObject)); return ~unused~
+        if IsValidToUseWith(buffer, thisObject) is not true then return false
+        if buffer.[[internal state]] is not "available" then return false
+        if IncludesTheBits(buffer.[[usage]], 8) is not true then return false
+        if IsAMultipleOf(bufferOffset, 4) is false then return false
+        if bufferOffset + contentsSize * SizeOfTheElementType(elementType) > buffer.[[size]] then return false
+      perform IssueSteps(TheQueueTimelineOf(thisObject), closure())
+        perform WriteBytes(contents, buffer, bufferOffset)
+
+clause dom-gpuqueue-writetexture: Content timeline steps:
+
+  operation GPUQueue.writeTexture(thisObject, destination, data, dataLayout, size)
+    perform ? ValidateGPUOrigin3DShape(destination["origin"])
+    perform ? ValidateGPUExtent3DShape(size)
+    let dataBytes = ! GetACopyOfTheBytesHeldByTheBufferSource(data)
+    perform IssueSteps(TheDeviceTimelineOf(thisObject), closure())
+      let aligned = false
+      let dataLength = ByteSequenceLength(dataBytes)
+      let it = RequirementsAreMet(closure()); if it is false then perform GenerateAValidationError(TheGPUDeviceOf(thisObject)); return ~unused~
+        if destination["texture"].[[destroyed]] is not false then return false
+        if ValidatingTextureBufferCopy(destination, dataLayout, dataLength, size, 2, aligned) is not true then return false
+      perform IssueSteps(TheQueueTimelineOf(thisObject), closure())
+        let blockWidth = TexelBlockWidth(destination["texture"].[[format]])
+        let blockHeight = TexelBlockHeight(destination["texture"].[[format]])
+        let dstOrigin = destination["origin"]
+        let dstBlockOriginX = XOfAnOrigin(dstOrigin) / blockWidth
+        let dstBlockOriginY = YOfAnOrigin(dstOrigin) / blockHeight
+        let blockColumns = WidthOfAnExtent(copySize) / blockWidth
+        let blockRows = HeightOfAnExtent(copySize) / blockHeight
+        assert AreIntegers(« dstBlockOriginX, dstBlockOriginY, blockColumns, blockRows ») is true
+        for each z in IntegersBetween(0, DepthOrArrayLayersOfAnExtent(copySize) - 1)
+          let dstSubregion = TextureCopySubRegion(z + ZOfAnOrigin(dstOrigin), destination)
+          for each y in IntegersBetween(0, blockRows - 1)
+            for each x in IntegersBetween(0, blockColumns - 1)
+              let blockOffset = TexelBlockByteOffset(dataLayout, x, y, z, destination["texture"])
+              perform SetTexelBlock(dstSubregion, dstBlockOriginX + x, dstBlockOriginY + y, TexelBlockAt(dataBytes, blockOffset))
+
+clause dom-gpuqueue-copyexternalimagetotexture: Content timeline steps:
+
+  operation GPUQueue.copyExternalImageToTexture(thisObject, source, destination, copySize)
+    perform ? ValidateGPUOrigin2DShape(source["origin"])
+    perform ? ValidateGPUOrigin3DShape(destination["origin"])
+    perform ? ValidateGPUExtent3DShape(copySize)
+    let sourceImage = source["source"]
+    if IsNotOriginClean(sourceImage) is true then return ThrowCompletion(NewDOMException("SecurityError"))
+    let it = RequirementsAreMet(closure()); if it is false then return ThrowCompletion(NewDOMException("OperationError"))
+      if XOfAnOrigin(source["origin"]) + WidthOfAnExtent(copySize) > WidthOfTheSource(sourceImage) then return false
+      if YOfAnOrigin(source["origin"]) + HeightOfAnExtent(copySize) > HeightOfTheSource(sourceImage) then return false
+      if not DepthOrArrayLayersOfAnExtent(copySize) <= 1 then return false
+    let usability = ? CheckTheUsabilityOfTheImageArgument(source)
+    perform IssueSteps(TheDeviceTimelineOf(thisObject), closure())
+      let texture = destination["texture"]
+      let it = RequirementsAreMet(closure()); if it is false then perform GenerateAValidationError(TheGPUDeviceOf(thisObject)); return ~unused~
+        if usability is not ~good~ then return false
+        if texture.[[destroyed]] is not false then return false
+        if IsValidToUseWith(texture, thisObject) is not true then return false
+        if ValidatingGPUTexelCopyTextureInfo(destination, copySize) is false then return false
+        if IncludesTheBits(texture.[[usage]], 16) is false or IncludesTheBits(texture.[[usage]], 2) is false then return false
+        if texture.[[dimension]] is not "2d" then return false
+        if texture.[[sampleCount]] is not 1 then return false
+        if IsAnUnormOrFloatColorFormatForRendering(texture.[[format]], texture) is false then return false
+      if DepthOrArrayLayersOfAnExtent(copySize) > 0 then perform IssueSteps(TheQueueTimelineOf(thisObject), closure())
+        assert TexelBlockWidth(destination["texture"].[[format]]) is 1 and TexelBlockHeight(destination["texture"].[[format]]) is 1 and DepthOrArrayLayersOfAnExtent(copySize) is 1
+        let srcOrigin = source["origin"]
+        let dstOrigin = destination["origin"]
+        let dstSubregion = TextureCopySubRegion(ZOfAnOrigin(dstOrigin), destination)
+        for each y in IntegersBetween(0, HeightOfAnExtent(copySize) - 1)
+          if source["flipY"] is false then let srcY = y else let srcY = HeightOfAnExtent(copySize) - 1 - y
+          for each x in IntegersBetween(0, WidthOfAnExtent(copySize) - 1)
+            let srcColor = ColorManagedColorOfThePixel(source["source"], XOfAnOrigin(srcOrigin) + x, YOfAnOrigin(srcOrigin) + srcY)
+            let dstColor = WithTheColorEncodingOf(srcColor, destination["colorSpace"], destination["premultipliedAlpha"])
+            if IsAnSRGBFormat(texture.[[format]]) is true then
+              set dstColor = SRGBNonLinearToLinear(dstColor)
+            perform SetTexelBlock(dstSubregion, XOfAnOrigin(dstOrigin) + x, YOfAnOrigin(dstOrigin) + y, TexelBlockOfTheColor(dstColor, texture.[[format]]))
+
+clause dom-gpuqueue-submit: Content timeline steps:
+
+  operation GPUQueue.submit(thisObject, commandBuffers)
+    perform IssueSteps(TheDeviceTimelineOf(thisObject), closure())
+      let it = RequirementsAreMet(closure()); if it is false then perform GenerateAValidationError(TheGPUDeviceOf(thisObject)); perform InvalidateEachOf(commandBuffers); return ~unused~
+        if AreUnique(commandBuffers) is false then return false
+        for each commandBuffer in commandBuffers
+          if IsValidToUseWith(commandBuffer, thisObject) is not true then return false
+          for each bindGroup in commandBuffer.[[used_bind_groups]]
+            for each resource in ResourcesIn(bindGroup)
+              if some b in « resource » satisfies (b is an Object with slot [[GPUBuffer]]) then
+                if b.[[internal state]] is not "available" then return false
+              if some t in « resource » satisfies (t is an Object with slot [[GPUTexture]]) then
+                if t.[[destroyed]] is not false then return false
+              if some et in « resource » satisfies (et is an Object with slot [[GPUExternalTexture]]) then
+                if et.[[expired]] is not false then return false
+              if some qs in « resource » satisfies (qs is an Object with slot [[GPUQuerySet]]) then
+                if qs.[[destroyed]] is not false then return false
+      for each commandBuffer in commandBuffers
+        perform Invalidate(commandBuffer)
+      perform IssueSteps(TheQueueTimelineOf(thisObject), closure())
+        for each commandBuffer in commandBuffers
+          for each command in commandBuffer.[[command_list]] do perform ExecuteACommand(command, commandBuffer)
+
+clause dom-gpuqueue-onsubmittedworkdone: Content timeline steps:
+
+  operation GPUQueue.onSubmittedWorkDone(thisObject)
+    let contentTimeline = TheCurrentContentTimeline()
+    let promise = ? ANewPromise(#currentRealm())
+    let synchronizationSteps = closure()
+      let event = CompletionOfAllCurrentlyEnqueuedOperations(thisObject)
+      perform ListenForTimelineEvent(event, thisObject.[[device]], closure(), contentTimeline)
+        perform Resolve(promise)
+    perform IssueSteps(TheDeviceTimelineOf(thisObject), synchronizationSteps)
+    return promise

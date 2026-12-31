@@ -1,0 +1,100 @@
+clause dom-gputexture-createview: Content timeline steps:
+
+  operation GPUTexture.createView(thisObject, descriptor)
+    perform ? ValidateTextureFormatRequiredFeatures(ItsValueOrNull(descriptor, "format"), thisObject.[[device]])
+    perform ? ValidateSwizzleString(descriptor["swizzle"])
+    let view = CreateANewWebGPUObject(thisObject, TheInterface("GPUTextureView"), descriptor)
+    let initializationSteps = closure()
+      set descriptor = ResolvingGPUTextureViewDescriptorDefaults(thisObject, descriptor)
+      let it = RequirementsAreMet(closure()); if it is false then perform GenerateAValidationError(TheGPUDeviceOf(thisObject)); perform Invalidate(view); return ~unused~
+        if IsValidToUseWith(thisObject, thisObject.[[device]]) is not true then return false
+        if IsAnAspectOfTheFormat(descriptor["aspect"], thisObject.[[format]]) is false then return false
+        if descriptor["aspect"] is "all" then
+          if not (descriptor["format"] is thisObject.[[format]] or thisObject.[[viewFormats]] contains descriptor["format"]) then return false
+        else
+          if descriptor["format"] is not ResolvingGPUTextureAspect(thisObject.[[format]], descriptor["aspect"]) then return false
+        if descriptor["swizzle"] is not "rgba" and IsEnabledFor("texture-component-swizzle", thisObject.[[device]]) is not true then return false
+        if IsASubsetOf(descriptor["usage"], thisObject.[[usage]]) is not true then return false
+        if IncludesTheBits(thisObject.[[usage]], 32) is true then
+          if descriptor["usage"] is not thisObject.[[usage]] then return false
+        if IncludesTheBits(descriptor["usage"], 16) is true then
+          if IsRenderable(descriptor["format"], thisObject) is not true then return false
+        if IncludesTheBits(descriptor["usage"], 8) is true then
+          if SupportsStorageBinding(descriptor["format"], thisObject) is false then return false
+        if not descriptor["mipLevelCount"] > 0 then return false
+        if not descriptor["baseMipLevel"] + descriptor["mipLevelCount"] <= thisObject.[[mipLevelCount]] then return false
+        if not descriptor["arrayLayerCount"] > 0 then return false
+        if not descriptor["baseArrayLayer"] + descriptor["arrayLayerCount"] <= ArrayLayerCount(thisObject) then return false
+        if thisObject.[[sampleCount]] > 1 and descriptor["dimension"] is not "2d" then return false
+        in parts
+          if descriptor["dimension"] is "1d" then
+            if thisObject.[[dimension]] is not "1d" then return false
+            if descriptor["arrayLayerCount"] is not 1 then return false
+          else if descriptor["dimension"] is "2d" then
+            if thisObject.[[dimension]] is not "2d" then return false
+            if descriptor["arrayLayerCount"] is not 1 then return false
+          else if descriptor["dimension"] is "2d-array" then
+            if thisObject.[[dimension]] is not "2d" then return false
+          else if descriptor["dimension"] is "cube" then
+            if thisObject.[[dimension]] is not "2d" then return false
+            if descriptor["arrayLayerCount"] is not 6 then return false
+            if thisObject.[[width]] is not thisObject.[[height]] then return false
+          else if descriptor["dimension"] is "cube-array" then
+            if thisObject.[[dimension]] is not "2d" then return false
+            if IsAMultipleOf(descriptor["arrayLayerCount"], 6) is not true then return false
+            if thisObject.[[width]] is not thisObject.[[height]] then return false
+            if FeaturesOf(thisObject.[[device]]) does not contain "core-features-and-limits" then return false
+          else if descriptor["dimension"] is "3d" then
+            if thisObject.[[dimension]] is not "3d" then return false
+            if descriptor["arrayLayerCount"] is not 1 then return false
+      let view = NewObject(TheInterface("GPUTextureView"))
+      set view.[[texture]] = thisObject
+      set view.[[descriptor]] = descriptor
+      if IncludesTheBits(descriptor["usage"], 16) is true then
+        let renderExtent = ComputeRenderExtent(« thisObject.[[width]], thisObject.[[height]], thisObject.[[depthOrArrayLayers]] », descriptor["baseMipLevel"])
+        set view.[[renderExtent]] = renderExtent
+    perform IssueSteps(TheDeviceTimelineOf(thisObject), initializationSteps)
+    return view
+
+clause abstract-opdef-resolving-gputextureviewdescriptor-defaults: When resolving GPUTextureViewDescriptor defaults for `GPUTextureView` _texture_ with a `GPUTextureViewDescriptor` _descriptor_, run the following device timeline steps:
+
+  operation ResolvingGPUTextureViewDescriptorDefaults(texture, descriptor)
+    let resolved = #copy(descriptor)
+    if MapHas(resolved, "format") is false then
+      let format = ResolvingGPUTextureAspect(texture.[[format]], descriptor["aspect"])
+      if format is null then
+        set resolved["format"] = texture.[[format]]
+      else
+        set resolved["format"] = format
+    if MapHas(resolved, "mipLevelCount") is false then set resolved["mipLevelCount"] = texture.[[mipLevelCount]] - resolved["baseMipLevel"]
+    if MapHas(resolved, "dimension") is false then
+      if texture.[[dimension]] is "1d" then
+        set resolved["dimension"] = "1d"
+      else if texture.[[dimension]] is "2d" then
+        if ArrayLayerCount(texture) is 1 then set resolved["dimension"] = "2d" else set resolved["dimension"] = "2d-array"
+      else if texture.[[dimension]] is "3d" then
+        set resolved["dimension"] = "3d"
+    if MapHas(resolved, "arrayLayerCount") is false then
+      if resolved["dimension"] is one of ("1d", "2d", "3d") then
+        set resolved["arrayLayerCount"] = 1
+      else if resolved["dimension"] is "cube" then
+        set resolved["arrayLayerCount"] = 6
+      else if resolved["dimension"] is one of ("2d-array", "cube-array") then
+        set resolved["arrayLayerCount"] = ArrayLayerCount(texture) - resolved["baseArrayLayer"]
+    if resolved["usage"] is 0 then set resolved["usage"] = texture.[[usage]]
+    return resolved
+
+clause abstract-opdef-array-layer-count: To determine the array layer count of `GPUTexture` _texture_, run the following steps:
+
+  operation ArrayLayerCount(texture)
+    in parts
+      if texture.[[dimension]] is one of ("1d", "3d") then
+        return 1
+      else if texture.[[dimension]] is "2d" then
+        return texture.[[depthOrArrayLayers]]
+
+clause abstract-opdef-validate-swizzle-string: To Validate swizzle string of a `DOMString` _swizzle_, run the following content timeline steps:
+
+  operation ValidateSwizzleString(swizzle): normal | throw
+    if MatchesTheRegularExpression(swizzle, "^[rgba01]{4}$") is false then
+      throw TypeError

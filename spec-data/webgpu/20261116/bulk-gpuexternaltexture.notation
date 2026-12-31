@@ -1,0 +1,22 @@
+clause dom-gpudevice-importexternaltexture: Content timeline steps:
+
+  operation GPUDevice.importExternalTexture(thisObject, descriptor)
+    let source = descriptor["source"]
+    if IsTheImageOfTheMostRecentImport(thisObject, source, descriptor) is true and TheUserAgentChoosesToReuseTheImport(source) is true then
+      let previousResult = TheGPUExternalTextureReturnedPreviously(thisObject, source)
+      set previousResult.[[expired]] = false; perform RenewOwnershipOfTheResourceOf(previousResult)
+      let result = previousResult
+    else
+      if IsNotOriginClean(source) is true then return ThrowCompletion(NewDOMException("SecurityError"))
+      let usability = ? CheckTheUsabilityOfTheImageArgument(source)
+      if usability is not ~good~ then
+        perform GenerateAValidationError(TheGPUDeviceOf(thisObject))
+        return AnInvalidated(thisObject, "GPUExternalTexture")
+      let data = CurrentImageContentsConvertedTo(source, descriptor["colorSpace"])
+      let result = NewGPUExternalTextureWrapping(data, thisObject, source)
+    if source is an Object with slot [[HTMLVideoElement]] then perform QueueAnAutomaticExpiryTask(thisObject, closure())
+      set result.[[expired]] = true; perform ReleaseOwnershipOfTheResourceOf(result)
+    if source is an Object with slot [[VideoFrame]] then perform WhenClosed(source, closure())
+      set result.[[expired]] = true
+    set result.[[label]] = descriptor["label"]
+    return result

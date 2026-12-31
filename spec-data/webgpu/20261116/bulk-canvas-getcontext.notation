@@ -1,0 +1,7 @@
+clause abstract-opdef-create-a-webgpu-context-on-a-canvas: To create a 'webgpu' context on a canvas (`HTMLCanvasElement` or `OffscreenCanvas`) _canvas_, run the following content timeline steps:
+
+  operation CreateAWebgpuContextOnACanvas(canvas)
+    let context = NewObject(TheInterface("GPUCanvasContext"))
+    set context.[[canvas]] = canvas
+    perform ReplaceTheDrawingBuffer(context)
+    return context

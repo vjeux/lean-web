@@ -1,0 +1,14 @@
+clause dom-gputextureview-texture-slot: `GPUTextureView` has the following immutable properties:
+
+  fields GPUTextureView
+    [[texture]]
+
+clause dom-gputextureview-descriptor-slot: `GPUTextureView` has the following immutable properties:
+
+  fields GPUTextureView
+    [[descriptor]]
+
+clause dom-gputextureview-renderextent-slot: `GPUTextureView` has the following immutable properties:
+
+  fields GPUTextureView
+    [[renderExtent]]

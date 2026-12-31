@@ -1,0 +1,4 @@
+clause dom-gpuuncapturederrorevent-error: `GPUUncapturedErrorEvent` has the following attributes:
+
+  fields GPUUncapturedErrorEvent
+    [[error]]: Object with slot [[GPUError]]

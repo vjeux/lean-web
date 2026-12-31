@@ -1,0 +1,78 @@
+clause dom-gpucomputepassencoder-setpipeline: Content timeline steps:
+
+  operation GPUComputePassEncoder.setPipeline(thisObject, pipeline)
+    perform IssueSteps(TheDeviceTimelineOf(thisObject.[[device]]), closure())
+      in one step
+        perform ValidateTheEncoderState(thisObject)
+        if #result() is false then return ~unused~
+      let it = RequirementsAreMet(closure()); if it is false then perform Invalidate(thisObject); return ~unused~
+        if IsValidToUseWith(pipeline, thisObject) is not true then return false
+      set thisObject.[[pipeline]] = pipeline
+
+clause dom-gpucomputepassencoder-dispatchworkgroups: Content timeline steps:
+
+  operation GPUComputePassEncoder.dispatchWorkgroups(thisObject, workgroupCountX, workgroupCountY, workgroupCountZ)
+    perform IssueSteps(TheDeviceTimelineOf(thisObject.[[device]]), closure())
+      in one step
+        perform ValidateTheEncoderState(thisObject)
+        if #result() is false then return ~unused~
+      let usageScope = MapOf()
+      perform MergeTheUsedResourcesOf(thisObject.[[bind_groups]], thisObject.[[usage scope]])
+      let it = RequirementsAreMet(closure()); if it is false then perform Invalidate(thisObject); return ~unused~
+        if SatisfiesUsageScopeValidation(usageScope) is not true then return false
+        if ValidateEncoderBindGroups(thisObject, thisObject.[[pipeline]]) is not true then return false
+        if ValidateImmediateData(thisObject, thisObject.[[pipeline]]) is not true then return false
+        if not (workgroupCountX <= LimitsOf(thisObject)["maxComputeWorkgroupsPerDimension"] and workgroupCountY <= LimitsOf(thisObject)["maxComputeWorkgroupsPerDimension"] and workgroupCountZ <= LimitsOf(thisObject)["maxComputeWorkgroupsPerDimension"]) then return false
+        let workgroupSize = ComputedWorkgroupSizeOf(bindingState.[[pipeline]])
+        if UsesTheBuiltinValue(bindingState.[[pipeline]], "workgroup_index") is true and workgroupCountX * workgroupCountY * workgroupCountZ >= 2 ^ 32 then return false
+        if UsesTheBuiltinValue(bindingState.[[pipeline]], "global_invocation_index") is true and workgroupCountX * workgroupCountY * workgroupCountZ * workgroupSize >= 2 ^ 32 then return false
+      let bindingState = SnapshotOfTheStateOf(thisObject)
+      perform EnqueueACommand(thisObject, closure())
+        perform ExecuteAGridOfWorkgroups(bindingState, « workgroupCountX, workgroupCountY, workgroupCountZ »)
+
+clause dom-gpucomputepassencoder-dispatchworkgroupsindirect: Content timeline steps:
+
+  operation GPUComputePassEncoder.dispatchWorkgroupsIndirect(thisObject, indirectBuffer, indirectOffset)
+    perform IssueSteps(TheDeviceTimelineOf(thisObject.[[device]]), closure())
+      in one step
+        perform ValidateTheEncoderState(thisObject)
+        if #result() is false then return ~unused~
+      let usageScope = MapOf()
+      perform MergeTheUsedResourcesOf(thisObject.[[bind_groups]], thisObject.[[usage scope]])
+      perform AddASubresource(indirectBuffer, usageScope, ~input~)
+      let it = RequirementsAreMet(closure()); if it is false then perform Invalidate(thisObject); return ~unused~
+        if SatisfiesUsageScopeValidation(usageScope) is not true then return false
+        if ValidateEncoderBindGroups(thisObject, thisObject.[[pipeline]]) is not true then return false
+        if ValidateImmediateData(thisObject, thisObject.[[pipeline]]) is not true then return false
+        if IsValidToUseWith(indirectBuffer, thisObject) is not true then return false
+        if IncludesTheBits(indirectBuffer.[[usage]], 256) is not true then return false
+        if indirectOffset + 12 > indirectBuffer.[[size]] then return false
+        if IsAMultipleOf(indirectOffset, 4) is not true then return false
+      let bindingState = SnapshotOfTheStateOf(thisObject)
+      perform EnqueueACommand(thisObject, closure())
+        let workgroupCountX = Integer32At(indirectBuffer, indirectOffset)
+        let workgroupCountY = Integer32At(indirectBuffer, indirectOffset + 4)
+        let workgroupCountZ = Integer32At(indirectBuffer, indirectOffset + 8)
+        let workgroupSize = ComputedWorkgroupSizeOf(bindingState.[[pipeline]])
+        if workgroupCountX > LimitsOf(thisObject.[[device]])["maxComputeWorkgroupsPerDimension"] or workgroupCountY > LimitsOf(thisObject.[[device]])["maxComputeWorkgroupsPerDimension"] or workgroupCountZ > LimitsOf(thisObject.[[device]])["maxComputeWorkgroupsPerDimension"] then return ~unused~
+        if UsesTheBuiltinValue(bindingState.[[pipeline]], "workgroup_index") is true and workgroupCountX * workgroupCountY * workgroupCountZ >= 2 ^ 32 then return ~unused~
+        if UsesTheBuiltinValue(bindingState.[[pipeline]], "global_invocation_index") is true and workgroupCountX * workgroupCountY * workgroupCountZ * workgroupSize >= 2 ^ 32 then return ~unused~
+        perform ExecuteAGridOfWorkgroups(bindingState, « workgroupCountX, workgroupCountY, workgroupCountZ »)
+
+clause dom-gpucomputepassencoder-end: Content timeline steps:
+
+  operation GPUComputePassEncoder.end(thisObject)
+    perform IssueSteps(TheDeviceTimelineOf(thisObject.[[device]]), closure())
+      let parentEncoder = thisObject.[[command_encoder]]
+      let it = RequirementsAreMet(closure()); if it is false then perform GenerateAValidationError(TheGPUDeviceOf(thisObject)); return ~unused~
+        if thisObject.[[state]] is not "open" then return false
+        if parentEncoder.[[state]] is not "locked" then return false
+      set thisObject.[[state]] = "ended"
+      set parentEncoder.[[state]] = "open"
+      perform ExtendASet(parentEncoder.[[used_bind_groups]], thisObject.[[used_bind_groups]])
+      let it = RequirementsAreMet(closure()); if it is false then perform Invalidate(parentEncoder); return ~unused~
+        if IsValid(thisObject) is not true then return false
+        if not #isEmpty(thisObject.[[debug_group_stack]]) then return false
+      #appendAll(thisObject.[[commands]], parentEncoder.[[commands]])
+      if thisObject.[[endTimestampWrite]] is not null then
+        #appendAll(thisObject.[[endTimestampWrite]], parentEncoder.[[commands]])

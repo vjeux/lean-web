@@ -1,0 +1,137 @@
+clause gpubindgroup-bound-buffer-ranges: The bound buffer ranges of a `GPUBindGroup` _bindGroup_, given list<GPUBufferDynamicOffset> _dynamicOffsets_, are computed as follows:
+
+  operation BoundBufferRanges(bindGroup, dynamicOffsets)
+    let result = « »
+    let dynamicOffsetIndex = 0
+    for each bindGroupEntry in SortedByTheirBinding(bindGroup.[[entries]])
+      let bindGroupLayoutEntry = bindGroup.[[layout]].[[entryMap]][bindGroupEntry["binding"]]
+      if MapHas(bindGroupLayoutEntry, "buffer") is false then continue
+      let bound = GetAsBufferBinding(bindGroupEntry["resource"])
+      if bindGroupLayoutEntry["buffer"]["hasDynamicOffset"] is true then
+        set bound["offset"] = bound["offset"] + dynamicOffsets[dynamicOffsetIndex]
+        set dynamicOffsetIndex = dynamicOffsetIndex + 1
+      perform AddToSet(« bindGroupLayoutEntry, bound », result)
+    return result
+
+clause dom-gpudevice-createbindgroup: Content timeline steps:
+
+  operation GPUDevice.createBindGroup(thisObject, descriptor)
+    let bindGroup = CreateANewWebGPUObject(thisObject, TheInterface("GPUBindGroup"), descriptor)
+    let initializationSteps = closure()
+      let limits = LimitsOf(thisObject.[[device]])
+      let it = RequirementsAreMet(closure()); if it is false then perform GenerateAValidationError(TheGPUDeviceOf(thisObject)); perform Invalidate(bindGroup); return ~unused~
+        if IsValidToUseWith(descriptor["layout"], thisObject) is not true then return false
+        if #listLength(descriptor["layout"].[[descriptor]]["entries"]) is not #listLength(descriptor["entries"]) then return false
+        for each bindingDescriptor in descriptor["entries"]
+          let resource = bindingDescriptor["resource"]
+          let layoutBinding = TheOnlyEntryWithTheBinding(descriptor["layout"].[[descriptor]]["entries"], bindingDescriptor["binding"]); if layoutBinding is null then return false
+          in parts
+            if DefinedBindingMember(layoutBinding) is "sampler" then
+              if resource is not an Object with slot [[GPUSampler]] then return false
+              if IsValidToUseWith(resource, thisObject) is not true then return false
+              in parts
+                if layoutBinding["sampler"]["type"] is "filtering" then
+                  if resource.[[isComparison]] is not false then return false
+                else if layoutBinding["sampler"]["type"] is "non-filtering" then
+                  in one step
+                    if resource.[[isFiltering]] is not false then return false
+                    if resource.[[isComparison]] is not false then return false
+                else if layoutBinding["sampler"]["type"] is "comparison" then
+                  if resource.[[isComparison]] is not true then return false
+            else if DefinedBindingMember(layoutBinding) is "texture" then
+              if not (resource is an Object with slot [[GPUTexture]] or resource is an Object with slot [[GPUTextureView]]) then return false
+              if IsValidToUseWith(resource, thisObject) is not true then return false
+              let textureView = GetAsTextureView(resource)
+              let texture = textureView.[[texture]]
+              if layoutBinding["texture"]["viewDimension"] is not textureView.[[descriptor]]["dimension"] then return false
+              if IsCompatibleWithTheSampleType(textureView.[[descriptor]]["format"], layoutBinding["texture"]["sampleType"], thisObject) is false then return false
+              if IncludesTheBits(textureView.[[descriptor]]["usage"], 4) is not true then return false
+              if layoutBinding["texture"]["multisampled"] is true and texture.[[sampleCount]] <= 1 or layoutBinding["texture"]["multisampled"] is not true and texture.[[sampleCount]] is not 1 then return false
+              if texture.[[textureBindingViewDimension]] is not undefined then
+                assert FeaturesOf(thisObject.[[device]]) does not contain "core-features-and-limits"
+                if texture.[[textureBindingViewDimension]] is not textureView.[[descriptor]]["dimension"] then return false
+            else if DefinedBindingMember(layoutBinding) is "storageTexture" then
+              if not (resource is an Object with slot [[GPUTexture]] or resource is an Object with slot [[GPUTextureView]]) then return false
+              if IsValidToUseWith(resource, thisObject) is not true then return false
+              let storageTextureView = GetAsTextureView(resource)
+              let texture = storageTextureView.[[texture]]
+              if layoutBinding["storageTexture"]["viewDimension"] is not storageTextureView.[[descriptor]]["dimension"] then return false
+              if layoutBinding["storageTexture"]["format"] is not storageTextureView.[[descriptor]]["format"] then return false
+              if IncludesTheBits(storageTextureView.[[descriptor]]["usage"], 8) is not true then return false
+              if storageTextureView.[[descriptor]]["mipLevelCount"] is not 1 then return false
+              if storageTextureView.[[descriptor]]["swizzle"] is not "rgba" then return false
+              if texture.[[textureBindingViewDimension]] is not undefined then
+                assert FeaturesOf(thisObject.[[device]]) does not contain "core-features-and-limits"
+                if texture.[[textureBindingViewDimension]] is not storageTextureView.[[descriptor]]["dimension"] then return false
+            else if DefinedBindingMember(layoutBinding) is "buffer" then
+              if not (resource is an Object with slot [[GPUBuffer]] or resource is an ordered map) then return false
+              let bufferBinding = GetAsBufferBinding(resource)
+              if IsValidToUseWith(bufferBinding["buffer"], thisObject) is not true then return false
+              if ResidesInsideTheBuffer(bufferBinding) is false then return false
+              if not EffectiveBufferBindingSize(bufferBinding) >= layoutBinding["buffer"]["minBindingSize"] then return false
+              in parts
+                if layoutBinding["buffer"]["type"] is "uniform" then
+                  if IncludesTheBits(bufferBinding["buffer"].[[usage]], 64) is not true then return false
+                  if not EffectiveBufferBindingSize(bufferBinding) <= limits["maxUniformBufferBindingSize"] then return false
+                  if IsAMultipleOf(bufferBinding["offset"], limits["minUniformBufferOffsetAlignment"]) is not true then return false
+                else if layoutBinding["buffer"]["type"] is one of ("storage", "read-only-storage") then
+                  if IncludesTheBits(bufferBinding["buffer"].[[usage]], 128) is not true then return false
+                  if not EffectiveBufferBindingSize(bufferBinding) <= limits["maxStorageBufferBindingSize"] then return false
+                  if IsAMultipleOf(EffectiveBufferBindingSize(bufferBinding), 4) is not true then return false
+                  if IsAMultipleOf(bufferBinding["offset"], limits["minStorageBufferOffsetAlignment"]) is not true then return false
+            else if DefinedBindingMember(layoutBinding) is "externalTexture" then
+              if not (resource is an Object with slot [[GPUExternalTexture]] or resource is an Object with slot [[GPUTexture]] or resource is an Object with slot [[GPUTextureView]]) then return false
+              if IsValidToUseWith(resource, thisObject) is not true then return false
+              in parts
+                if resource is an Object with slot [[GPUTexture]] or resource is an Object with slot [[GPUTextureView]] then
+                  let view = GetAsTextureView(resource)
+                  if IncludesTheBits(view.[[descriptor]]["usage"], 4) is not true then return false
+                  if view.[[descriptor]]["dimension"] is not "2d" then return false
+                  if view.[[descriptor]]["mipLevelCount"] is not 1 then return false
+                  if view.[[descriptor]]["format"] is not one of ("rgba8unorm", "bgra8unorm", "rgba16float") then return false
+                  if view.[[texture]].[[sampleCount]] is not 1 then return false
+          if FeaturesOf(thisObject.[[device]]) does not contain "core-features-and-limits" then
+            for each bindGroupEntry in descriptor["entries"]
+              if bindGroupEntry["resource"] is an Object with slot [[GPUTextureView]] then
+                let textureView = bindGroupEntry["resource"]
+                let descriptor = textureView.[[descriptor]]
+                if descriptor["baseArrayLayer"] is not 0 then return false
+                if descriptor["arrayLayerCount"] is not textureView.[[texture]].[[depthOrArrayLayers]] then return false
+      set bindGroup.[[layout]] = descriptor["layout"]
+      set bindGroup.[[entries]] = descriptor["entries"]
+      set bindGroup.[[usedResources]] = MapOf()
+      for each bindingDescriptor in descriptor["entries"]
+        let internalUsage = BindingUsage(layoutBinding)
+        for each subresource in SubresourcesSeenBy(resource) do perform AddASubresource(subresource, bindGroup.[[usedResources]], internalUsage)
+        if DefinedBindingMember(layoutBinding) is "buffer" and layoutBinding["buffer"]["minBindingSize"] is 0 then set bindingDescriptor.[[prevalidatedSize]] = false else set bindingDescriptor.[[prevalidatedSize]] = true
+    perform IssueSteps(TheDeviceTimelineOf(thisObject), initializationSteps)
+    return bindGroup
+
+clause abstract-opdef-get-as-texture-view: get as texture view(_resource_) Arguments: • `GPUBindingResource` _resource_ Returns: `GPUTextureView`
+
+  operation GetAsTextureView(resource)
+    assert resource is an Object with slot [[GPUTexture]] or resource is an Object with slot [[GPUTextureView]]
+    in parts
+      if resource is an Object with slot [[GPUTexture]] then
+        return ! algorithm "GPUTexture.createView".(resource, ANewDictionary("GPUTextureViewDescriptor"))
+      else if resource is an Object with slot [[GPUTextureView]] then
+        return resource
+
+clause abstract-opdef-get-as-buffer-binding: get as buffer binding(_resource_) Arguments: • `GPUBindingResource` _resource_ Returns: `GPUBufferBinding`
+
+  operation GetAsBufferBinding(resource)
+    assert resource is an Object with slot [[GPUBuffer]] or resource is an ordered map
+    in parts
+      if resource is an Object with slot [[GPUBuffer]] then
+        let bufferBinding = ANewDictionary("GPUBufferBinding")
+        set bufferBinding["buffer"] = resource
+        return bufferBinding
+      else if IsAValueOfTheIDLType(resource, TheIDLType("GPUBufferBinding")) is true then
+        return resource
+
+clause abstract-opdef-effective-buffer-binding-size: effective buffer binding size(_binding_) Arguments: • `GPUBufferBinding` _binding_ Returns: `GPUSize64`
+
+  operation EffectiveBufferBindingSize(binding)
+    if MapHas(binding, "size") is false then
+      return #max(0, binding["buffer"].[[size]] - binding["offset"])
+    return binding["size"]

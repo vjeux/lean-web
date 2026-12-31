@@ -1,0 +1,305 @@
+clause abstract-opdef-enqueue-a-render-command: To Enqueue a render command on `GPURenderCommandsMixin` _encoder_ which issues the steps of a GPU Command _command_ with RenderState _renderState_, run the following device timeline steps:
+
+  operation EnqueueARenderCommand(encoder, command)
+    #append(command, encoder.[[commands]])
+    perform WhenExecutedAsPartOfACommandBuffer(encoder, closure(commandBuffer))
+      perform IssueTheStepsOf(command, commandBuffer.[[renderState]])
+
+clause dom-gpurendercommandsmixin-setpipeline: Content timeline steps:
+
+  operation GPURenderCommandsMixin.setPipeline(thisObject, pipeline)
+    perform IssueSteps(TheDeviceTimelineOf(thisObject.[[device]]), closure())
+      in one step
+        perform ValidateTheEncoderState(thisObject)
+        if #result() is false then return ~unused~
+      let pipelineTargetsLayout = DeriveRenderTargetsLayoutFromPipeline(DescriptorOf(pipeline))
+      let it = RequirementsAreMet(closure()); if it is false then perform Invalidate(thisObject); return ~unused~
+        if IsValidToUseWith(pipeline, thisObject) is not true then return false
+        if EqualsTheLayout(thisObject.[[layout]], pipelineTargetsLayout) is not true then return false
+        if pipeline.[[writesDepth]] is true and thisObject.[[depthReadOnly]] is not false then return false
+        if pipeline.[[writesStencil]] is true and thisObject.[[stencilReadOnly]] is not false then return false
+      set thisObject.[[pipeline]] = pipeline
+
+clause dom-gpurendercommandsmixin-setindexbuffer: Content timeline steps:
+
+  operation GPURenderCommandsMixin.setIndexBuffer(thisObject, buffer, indexFormat, offset, optional size)
+    perform IssueSteps(TheDeviceTimelineOf(thisObject.[[device]]), closure())
+      in one step
+        perform ValidateTheEncoderState(thisObject)
+        if #result() is false then return ~unused~
+      if size is not present then set size = #max(0, buffer.[[size]] - offset)
+      let it = RequirementsAreMet(closure()); if it is false then perform Invalidate(thisObject); return ~unused~
+        if IsValidToUseWith(buffer, thisObject) is not true then return false
+        if IncludesTheBits(buffer.[[usage]], 16) is not true then return false
+        if IsAMultipleOf(offset, ByteSizeOfTheIndexFormat(indexFormat)) is false then return false
+        if not offset + size <= buffer.[[size]] then return false
+      perform AddASubresource(buffer, thisObject.[[usage scope]], ~input~)
+      set thisObject.[[index_buffer]] = buffer
+      set thisObject.[[index_format]] = indexFormat
+      set thisObject.[[index_buffer_offset]] = offset
+      set thisObject.[[index_buffer_size]] = size
+
+clause dom-gpurendercommandsmixin-setvertexbuffer: Content timeline steps:
+
+  operation GPURenderCommandsMixin.setVertexBuffer(thisObject, slot, buffer, offset, optional size)
+    perform IssueSteps(TheDeviceTimelineOf(thisObject.[[device]]), closure())
+      in one step
+        perform ValidateTheEncoderState(thisObject)
+        if #result() is false then return ~unused~
+      if buffer is null then let bufferSize = 0 else let bufferSize = buffer.[[size]]
+      if size is not present then set size = #max(0, bufferSize - offset)
+      let it = RequirementsAreMet(closure()); if it is false then perform Invalidate(thisObject); return ~unused~
+        if not slot < LimitsOf(thisObject.[[device]])["maxVertexBuffers"] then return false
+        if IsAMultipleOf(offset, 4) is not true then return false
+        if not offset + size <= bufferSize then return false
+      if buffer is null then
+        perform MapRemove(thisObject.[[vertex_buffers]], slot)
+        perform MapRemove(thisObject.[[vertex_buffer_sizes]], slot)
+      else
+        let it = RequirementsAreMet(closure()); if it is false then perform Invalidate(thisObject); return ~unused~
+          if IsValidToUseWith(buffer, thisObject) is not true then return false
+          if IncludesTheBits(buffer.[[usage]], 32) is not true then return false
+        perform AddASubresource(buffer, thisObject.[[usage scope]], ~input~)
+        set thisObject.[[vertex_buffers]][slot] = buffer
+        set thisObject.[[vertex_buffer_sizes]][slot] = size
+
+clause dom-gpurendercommandsmixin-draw: Content timeline steps:
+
+  operation GPURenderCommandsMixin.draw(thisObject, vertexCount, instanceCount, firstVertex, firstInstance)
+    perform IssueSteps(TheDeviceTimelineOf(thisObject.[[device]]), closure())
+      in one step
+        perform ValidateTheEncoderState(thisObject)
+        if #result() is false then return ~unused~
+      let it = RequirementsAreMet(closure()); if it is false then perform Invalidate(thisObject); return ~unused~
+        if ValidToDraw(thisObject) is false then return false
+        let buffers = thisObject.[[pipeline]].[[descriptor]]["vertex"]["buffers"]
+        for each slot in IntegersBetween(0, #listLength(buffers) - 1)
+          if buffers[slot] is null then continue
+          let bufferSize = thisObject.[[vertex_buffer_sizes]][slot]
+          let stride = buffers[slot]["arrayStride"]
+          let attributes = buffers[slot]["attributes"]
+          let lastStride = GreatestEndOfTheAttributes(attributes)
+          in parts
+            if buffers[slot]["stepMode"] is "vertex" then
+              let strideCount = firstVertex + vertexCount
+            else if buffers[slot]["stepMode"] is "instance" then
+              let strideCount = firstInstance + instanceCount
+          if strideCount is not 0 then
+            if not (strideCount - 1) * stride + lastStride <= bufferSize then return false
+      set thisObject.[[drawCount]] = thisObject.[[drawCount]] + 1
+      let bindingState = SnapshotOfTheStateOf(thisObject)
+      perform EnqueueARenderCommand(thisObject, closure(renderState))
+        perform Draw(bindingState, renderState, DrawCall { [[vertexCount]]: vertexCount, [[instanceCount]]: instanceCount, [[firstVertex]]: firstVertex, [[firstInstance]]: firstInstance })
+
+clause dom-gpurendercommandsmixin-drawindexed: Content timeline steps:
+
+  operation GPURenderCommandsMixin.drawIndexed(thisObject, indexCount, instanceCount, firstIndex, baseVertex, firstInstance)
+    perform IssueSteps(TheDeviceTimelineOf(thisObject.[[device]]), closure())
+      in one step
+        perform ValidateTheEncoderState(thisObject)
+        if #result() is false then return ~unused~
+      let it = RequirementsAreMet(closure()); if it is false then perform Invalidate(thisObject); return ~unused~
+        if ValidToDrawIndexed(thisObject) is false then return false
+        if firstIndex + indexCount > thisObject.[[index_buffer_size]] / ByteSizeOfTheIndexFormat(thisObject.[[index_format]]) then return false
+        let buffers = thisObject.[[pipeline]].[[descriptor]]["vertex"]["buffers"]
+        for each slot in IntegersBetween(0, #listLength(buffers) - 1)
+          if buffers[slot] is null then continue
+          let bufferSize = thisObject.[[vertex_buffer_sizes]][slot]
+          let stride = buffers[slot]["arrayStride"]
+          let lastStride = GreatestEndOfTheAttributes(buffers[slot]["attributes"])
+          let strideCount = firstInstance + instanceCount
+          if buffers[slot]["stepMode"] is "instance" and strideCount is not 0 then
+            if (strideCount - 1) * stride + lastStride > bufferSize then return false
+      set thisObject.[[drawCount]] = thisObject.[[drawCount]] + 1
+      let bindingState = SnapshotOfTheStateOf(thisObject)
+      perform EnqueueARenderCommand(thisObject, closure(renderState))
+        perform DrawIndexed(bindingState, renderState, DrawCall { [[indexCount]]: indexCount, [[instanceCount]]: instanceCount, [[firstIndex]]: firstIndex, [[baseVertex]]: baseVertex, [[firstInstance]]: firstInstance })
+
+clause dom-gpurendercommandsmixin-drawindirect: Content timeline steps:
+
+  operation GPURenderCommandsMixin.drawIndirect(thisObject, indirectBuffer, indirectOffset)
+    perform IssueSteps(TheDeviceTimelineOf(thisObject.[[device]]), closure())
+      in one step
+        perform ValidateTheEncoderState(thisObject)
+        if #result() is false then return ~unused~
+      let it = RequirementsAreMet(closure()); if it is false then perform Invalidate(thisObject); return ~unused~
+        if ValidToDraw(thisObject) is false then return false
+        if IsValidToUseWith(indirectBuffer, thisObject) is not true then return false
+        if IncludesTheBits(indirectBuffer.[[usage]], 256) is not true then return false
+        if indirectOffset + 16 > indirectBuffer.[[size]] then return false
+        if IsAMultipleOf(indirectOffset, 4) is not true then return false
+      perform AddASubresource(indirectBuffer, thisObject.[[usage scope]], ~input~)
+      set thisObject.[[drawCount]] = thisObject.[[drawCount]] + 1
+      let bindingState = SnapshotOfTheStateOf(thisObject)
+      perform EnqueueARenderCommand(thisObject, closure(renderState))
+        let vertexCount = Integer32At(indirectBuffer, indirectOffset)
+        let instanceCount = Integer32At(indirectBuffer, indirectOffset + 4)
+        let firstVertex = Integer32At(indirectBuffer, indirectOffset + 8)
+        let firstInstance = Integer32At(indirectBuffer, indirectOffset + 12)
+        perform Draw(bindingState, renderState, DrawCall { [[vertexCount]]: vertexCount, [[instanceCount]]: instanceCount, [[firstVertex]]: firstVertex, [[firstInstance]]: firstInstance })
+
+clause dom-gpurendercommandsmixin-drawindexedindirect: Content timeline steps:
+
+  operation GPURenderCommandsMixin.drawIndexedIndirect(thisObject, indirectBuffer, indirectOffset)
+    perform IssueSteps(TheDeviceTimelineOf(thisObject.[[device]]), closure())
+      in one step
+        perform ValidateTheEncoderState(thisObject)
+        if #result() is false then return ~unused~
+      let it = RequirementsAreMet(closure()); if it is false then perform Invalidate(thisObject); return ~unused~
+        if ValidToDrawIndexed(thisObject) is false then return false
+        if IsValidToUseWith(indirectBuffer, thisObject) is not true then return false
+        if IncludesTheBits(indirectBuffer.[[usage]], 256) is not true then return false
+        if indirectOffset + 20 > indirectBuffer.[[size]] then return false
+        if IsAMultipleOf(indirectOffset, 4) is not true then return false
+      perform AddASubresource(indirectBuffer, thisObject.[[usage scope]], ~input~)
+      set thisObject.[[drawCount]] = thisObject.[[drawCount]] + 1
+      let bindingState = SnapshotOfTheStateOf(thisObject)
+      perform EnqueueARenderCommand(thisObject, closure(renderState))
+        let indexCount = Integer32At(indirectBuffer, indirectOffset)
+        let instanceCount = Integer32At(indirectBuffer, indirectOffset + 4)
+        let firstIndex = Integer32At(indirectBuffer, indirectOffset + 8)
+        let baseVertex = SignedInteger32At(indirectBuffer, indirectOffset + 12)
+        let firstInstance = Integer32At(indirectBuffer, indirectOffset + 16)
+        perform DrawIndexed(bindingState, renderState, DrawCall { [[indexCount]]: indexCount, [[instanceCount]]: instanceCount, [[firstIndex]]: firstIndex, [[baseVertex]]: baseVertex, [[firstInstance]]: firstInstance })
+
+clause abstract-opdef-valid-to-draw: To determine if it's valid to draw with `GPURenderCommandsMixin` _encoder_, run the following device timeline steps:
+
+  operation ValidToDraw(encoder)
+    let it = RequirementsAreMet(closure()); if it is false then return false
+      if ValidateEncoderBindGroups(encoder, encoder.[[pipeline]]) is not true then return false
+      if ValidateImmediateData(encoder, encoder.[[pipeline]]) is not true then return false
+      let pipelineDescriptor = encoder.[[pipeline]].[[descriptor]]
+      for each slot in IntegersBetween(0, #listLength(pipelineDescriptor["vertex"]["buffers"]) - 1)
+        if pipelineDescriptor["vertex"]["buffers"][slot] is not null and MapHas(encoder.[[vertex_buffers]], slot) is not true then return false
+      in parts
+        let bindGroupSpaceUsed = MaximumKeyIn(encoder.[[bind_groups]]) + 1
+        let vertexBufferSpaceUsed = MaximumKeyIn(encoder.[[vertex_buffers]]) + 1
+        if not bindGroupSpaceUsed + vertexBufferSpaceUsed <= LimitsOf(encoder.[[device]])["maxBindGroupsPlusVertexBuffers"] then return false
+    return true
+
+clause abstract-opdef-valid-to-draw-indexed: To determine if it's valid to draw indexed with `GPURenderCommandsMixin` _encoder_, run the following device timeline steps:
+
+  operation ValidToDrawIndexed(encoder)
+    let it = RequirementsAreMet(closure()); if it is false then return false
+      if ValidToDraw(encoder) is false then return false
+      if not encoder.[[index_buffer]] is not null then return false
+      let topology = encoder.[[pipeline]].[[descriptor]]["primitive"]["topology"]
+      if topology is one of ("line-strip", "triangle-strip") then
+        if encoder.[[index_format]] is not OptionalEntry(encoder.[[pipeline]].[[descriptor]], "primitive", "stripIndexFormat") then return false
+    return true
+
+clause dom-gpurenderpassencoder-setviewport: Content timeline steps:
+
+  operation GPURenderPassEncoder.setViewport(thisObject, x, y, width, height, minDepth, maxDepth)
+    perform IssueSteps(TheDeviceTimelineOf(thisObject.[[device]]), closure())
+      in one step
+        perform ValidateTheEncoderState(thisObject)
+        if #result() is false then return ~unused~
+      let maxViewportRange = LimitsOf(thisObject)["maxTextureDimension2D"] * 2
+      let it = RequirementsAreMet(closure()); if it is false then perform Invalidate(thisObject); return ~unused~
+        if not x >= - maxViewportRange then return false
+        if not y >= - maxViewportRange then return false
+        if not (0 <= width and width <= LimitsOf(thisObject)["maxTextureDimension2D"]) then return false
+        if not (0 <= height and height <= LimitsOf(thisObject)["maxTextureDimension2D"]) then return false
+        if not x + width <= maxViewportRange - 1 then return false
+        if not y + height <= maxViewportRange - 1 then return false
+        if not (0 <= minDepth and minDepth <= 1) then return false
+        if not (0 <= maxDepth and maxDepth <= 1) then return false
+        if not minDepth <= maxDepth then return false
+      perform EnqueueARenderCommand(thisObject, closure(renderState))
+        let precision = AUniformPrecisionForViewports(); set x = RoundedToThePrecision(x, precision); set y = RoundedToThePrecision(y, precision); set width = RoundedToThePrecision(width, precision); set height = RoundedToThePrecision(height, precision)
+        set renderState.[[viewport]] = Record { [[x]]: x, [[y]]: y, [[width]]: width, [[height]]: height, [[minDepth]]: minDepth, [[maxDepth]]: maxDepth }
+
+clause dom-gpurenderpassencoder-setscissorrect: Content timeline steps:
+
+  operation GPURenderPassEncoder.setScissorRect(thisObject, x, y, width, height)
+    perform IssueSteps(TheDeviceTimelineOf(thisObject.[[device]]), closure())
+      in one step
+        perform ValidateTheEncoderState(thisObject)
+        if #result() is false then return ~unused~
+      let it = RequirementsAreMet(closure()); if it is false then perform Invalidate(thisObject); return ~unused~
+        if x + width > thisObject.[[attachment_size]].[[width]] then return false
+        if y + height > thisObject.[[attachment_size]].[[height]] then return false
+      perform EnqueueARenderCommand(thisObject, closure(renderState))
+        set renderState.[[scissorRect]] = Record { [[x]]: x, [[y]]: y, [[width]]: width, [[height]]: height }
+
+clause dom-gpurenderpassencoder-setblendconstant: Content timeline steps:
+
+  operation GPURenderPassEncoder.setBlendConstant(thisObject, color)
+    perform ? ValidateGPUColorShape(color)
+    perform IssueSteps(TheDeviceTimelineOf(thisObject.[[device]]), closure())
+      in one step
+        perform ValidateTheEncoderState(thisObject)
+        if #result() is false then return ~unused~
+      perform EnqueueARenderCommand(thisObject, closure(renderState))
+        set renderState.[[blendConstant]] = color
+
+clause dom-gpurenderpassencoder-setstencilreference: Content timeline steps:
+
+  operation GPURenderPassEncoder.setStencilReference(thisObject, reference)
+    perform IssueSteps(TheDeviceTimelineOf(thisObject.[[device]]), closure())
+      in one step
+        perform ValidateTheEncoderState(thisObject)
+        if #result() is false then return ~unused~
+      perform EnqueueARenderCommand(thisObject, closure(renderState))
+        set renderState.[[stencilReference]] = reference
+
+clause dom-gpurenderpassencoder-beginocclusionquery: Content timeline steps:
+
+  operation GPURenderPassEncoder.beginOcclusionQuery(thisObject, queryIndex)
+    perform IssueSteps(TheDeviceTimelineOf(thisObject.[[device]]), closure())
+      in one step
+        perform ValidateTheEncoderState(thisObject)
+        if #result() is false then return ~unused~
+      let it = RequirementsAreMet(closure()); if it is false then perform Invalidate(thisObject); return ~unused~
+        if not thisObject.[[occlusion_query_set]] is not null then return false
+        if queryIndex >= thisObject.[[occlusion_query_set]].[[count]] then return false
+        if WasWrittenToInThisPass(thisObject, queryIndex) is true then return false
+        if thisObject.[[occlusion_query_active]] is not false then return false
+      set thisObject.[[occlusion_query_active]] = true
+      perform EnqueueARenderCommand(thisObject, closure(renderState))
+        set renderState.[[occlusionQueryIndex]] = queryIndex
+
+clause dom-gpurenderpassencoder-endocclusionquery: Content timeline steps:
+
+  operation GPURenderPassEncoder.endOcclusionQuery(thisObject)
+    perform IssueSteps(TheDeviceTimelineOf(thisObject.[[device]]), closure())
+      in one step
+        perform ValidateTheEncoderState(thisObject)
+        if #result() is false then return ~unused~
+      let it = RequirementsAreMet(closure()); if it is false then perform Invalidate(thisObject); return ~unused~
+        if thisObject.[[occlusion_query_active]] is not true then return false
+      set thisObject.[[occlusion_query_active]] = false
+      perform EnqueueARenderCommand(thisObject, closure(renderState))
+        let passingFragments = PassingFragmentsSinceTheQueryBegan(renderState)
+        perform WriteTheQueryValue(thisObject.[[occlusion_query_set]], renderState.[[occlusionQueryIndex]], passingFragments)
+
+clause dom-gpurenderpassencoder-executebundles: Content timeline steps:
+
+  operation GPURenderPassEncoder.executeBundles(thisObject, bundles)
+    perform IssueSteps(TheDeviceTimelineOf(thisObject.[[device]]), closure())
+      in one step
+        perform ValidateTheEncoderState(thisObject)
+        if #result() is false then return ~unused~
+      let it = RequirementsAreMet(closure()); if it is false then perform Invalidate(thisObject); return ~unused~
+        for each bundle in bundles
+          if IsValidToUseWith(bundle, thisObject) is not true then return false
+          if EqualsTheLayout(thisObject.[[layout]], bundle.[[layout]]) is not true then return false
+          if thisObject.[[depthReadOnly]] is true and bundle.[[depthReadOnly]] is not true then return false
+          if thisObject.[[stencilReadOnly]] is true and bundle.[[stencilReadOnly]] is not true then return false
+      for each bundle in bundles
+        set thisObject.[[drawCount]] = thisObject.[[drawCount]] + bundle.[[drawCount]]
+        perform MergeUsageScope(bundle.[[usage scope]], thisObject.[[usage scope]])
+        perform ExtendASet(thisObject.[[used_bind_groups]], bundle.[[used_bind_groups]])
+        perform EnqueueARenderCommand(thisObject, closure(renderState))
+          for each command in bundle.[[command_list]] do perform ExecuteACommandOfABundle(command, renderState)
+      perform ResetTheRenderPassBindingState(thisObject)
+
+clause abstract-opdef-reset-the-render-pass-binding-state: To Reset the render pass binding state of `GPURenderPassEncoder` _encoder_ run the following device timeline steps:
+
+  operation ResetTheRenderPassBindingState(encoder)
+    perform ClearAMap(encoder.[[bind_groups]])
+    set encoder.[[immediate_slots_set]] = WithEachEntryFalse(encoder.[[immediate_slots_set]])
+    set encoder.[[pipeline]] = null
+    set encoder.[[index_buffer]] = null
+    perform ClearAMap(encoder.[[vertex_buffers]])

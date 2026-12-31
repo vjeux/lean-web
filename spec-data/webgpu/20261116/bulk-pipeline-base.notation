@@ -1,0 +1,229 @@
+clause dom-gpupipelinebase-getbindgrouplayout: Content timeline steps:
+
+  operation GPUPipelineBase.getBindGroupLayout(thisObject, index)
+    let layout = NewObject(TheInterface("GPUBindGroupLayout"))
+    let initializationSteps = closure()
+      let limits = LimitsOf(thisObject.[[device]])
+      let it = RequirementsAreMet(closure()); if it is false then perform GenerateAValidationError(TheGPUDeviceOf(thisObject)); perform Invalidate(layout); return ~unused~
+        if IsValid(thisObject) is not true then return false
+        if not index < limits["maxBindGroups"] then return false
+      perform MakeItACopyOf(layout, thisObject.[[layout]].[[bindGroupLayouts]][index])
+    perform IssueSteps(TheDeviceTimelineOf(thisObject), initializationSteps)
+    return layout
+
+clause abstract-opdef-default-pipeline-layout: To create a default pipeline layout for `GPUPipelineBase` _pipeline_, run the following device timeline steps:
+
+  operation DefaultPipelineLayout(pipeline)
+    let groupCount = 0
+    let immediateSize = 0
+    let groupDescs = AListOfNewDescriptors(LimitsOf(device)["maxBindGroups"])
+    for each groupDesc in groupDescs
+      set groupDesc["entries"] = « »
+    for each stageDesc in StagesOfTheDescriptorOf(DescriptorOf(pipeline))
+      let shaderStage = ShaderStageAtWhichItIsUsed(stageDesc, DescriptorOf(pipeline))
+      in one step
+        let entryPoint = GetTheEntryPoint(shaderStage, stageDesc)
+        assert entryPoint is not null
+      for each resource in ResourcesStaticallyUsedBy(entryPoint)
+        let group = DecorationOf(resource, "group")
+        let binding = DecorationOf(resource, "binding")
+        let entry = ANewDictionary("GPUBindGroupLayoutEntry")
+        set entry["binding"] = binding
+        set entry["visibility"] = shaderStage
+        if IsForASamplerBinding(resource) is true then
+          let samplerLayout = ANewDictionary("GPUSamplerBindingLayout")
+          set entry["sampler"] = samplerLayout
+        if IsForAComparisonSamplerBinding(resource) is true then
+          let samplerLayout = ANewDictionary("GPUSamplerBindingLayout")
+          set samplerLayout["type"] = "comparison"
+          set entry["sampler"] = samplerLayout
+        if IsForABufferBinding(resource) is true then
+          let bufferLayout = ANewDictionary("GPUBufferBindingLayout")
+          set bufferLayout["minBindingSize"] = MinimumBufferBindingSize(resource)
+          if IsForAReadOnlyStorageBuffer(resource) is true then
+            set bufferLayout["type"] = "read-only-storage"
+          if IsForAStorageBuffer(resource) is true then
+            set bufferLayout["type"] = "storage"
+          set entry["buffer"] = bufferLayout
+        if IsForASampledTextureBinding(resource) is true then
+          let textureLayout = ANewDictionary("GPUTextureBindingLayout")
+          if IsADepthTexture(resource) is true then
+            set textureLayout["sampleType"] = "depth"
+          else
+            if SampledTypeOf(resource) is "f32" and IsUsedWithASampler(resource, entryPoint) is true then
+              set textureLayout["sampleType"] = "float"
+            else if SampledTypeOf(resource) is "f32" then
+              set textureLayout["sampleType"] = "unfilterable-float"
+            else if SampledTypeOf(resource) is "i32" then
+              set textureLayout["sampleType"] = "sint"
+            else if SampledTypeOf(resource) is "u32" then
+              set textureLayout["sampleType"] = "uint"
+          set textureLayout["viewDimension"] = resource.[[dimension]]
+          if IsForAMultisampledTexture(resource) is true then
+            set textureLayout["multisampled"] = true
+          set entry["texture"] = textureLayout
+        if IsForAStorageTextureBinding(resource) is true then
+          let storageTextureLayout = ANewDictionary("GPUStorageTextureBindingLayout")
+          set storageTextureLayout["format"] = resource.[[format]]
+          set storageTextureLayout["viewDimension"] = resource.[[dimension]]
+          in parts
+            if AccessModeOf(resource) is "read" then
+              set textureLayout["access"] = "read-only"
+            else if AccessModeOf(resource) is "write" then
+              set textureLayout["access"] = "write-only"
+            else if AccessModeOf(resource) is "read_write" then
+              set textureLayout["access"] = "read-write"
+          set entry["storageTexture"] = storageTextureLayout
+        set groupCount = #max(groupCount, group + 1)
+        if some previousEntry in EntriesWithTheBinding(groupDescs[group], binding) satisfies (previousEntry is not null) then
+          if entry["visibility"] is not previousEntry["visibility"] then
+            set previousEntry["visibility"] = UnionOfTheBits(previousEntry["visibility"], entry["visibility"])
+          if IsForABufferBinding(resource) is true and entry["buffer"]["minBindingSize"] > previousEntry["buffer"]["minBindingSize"] then
+            set previousEntry["buffer"]["minBindingSize"] = entry["buffer"]["minBindingSize"]
+          if IsForASampledTextureBinding(resource) is true and entry["texture"]["sampleType"] is not previousEntry["texture"]["sampleType"] and entry["texture"]["sampleType"] is one of ("float", "unfilterable-float") and previousEntry["texture"]["sampleType"] is one of ("float", "unfilterable-float") then
+            set previousEntry["texture"]["sampleType"] = "float"
+          if IsAnyOtherPropertyUnequal(entry, previousEntry) is true then
+            return null
+          if IsForAStorageTextureBinding(resource) is true and entry["storageTexture"]["access"] is "read-write" and previousEntry["storageTexture"]["access"] is "write-only" and SupportsStorageUsage(previousEntry["storageTexture"]["format"], "read-write", device) is true then
+            set previousEntry["storageTexture"]["access"] = "read-write"
+          else
+            #append(entry, groupDescs[group]["entries"])
+      if ImmediateDataVariableOf(entryPoint) is not null then
+        let T = StoreTypeOf(ImmediateDataVariableOf(entryPoint))
+        set immediateSize = #max(immediateSize, RoundUp(4, SizeOfTheType(T)))
+    let groupLayouts = « »
+    for each i in IntegersBetween(0, groupCount - 1)
+      let groupDesc = groupDescs[i]
+      let bindGroupLayout = CreateABindGroupLayoutFor(device, groupDesc)
+      set bindGroupLayout.[[exclusivePipeline]] = pipeline
+      set groupLayouts = Appended(groupLayouts, bindGroupLayout)
+    let desc = ANewDictionary("GPUPipelineLayoutDescriptor")
+    set desc["bindGroupLayouts"] = groupLayouts
+    set desc["immediateSize"] = immediateSize
+    return CreateAPipelineLayoutFor(device, desc)
+
+clause abstract-opdef-get-the-entry-point: To get the entry point(`GPUShaderStage` _stage_, `GPUProgrammableStage` _descriptor_), run the following device timeline steps:
+
+  operation GetTheEntryPoint(stage, descriptor)
+    if MapHas(descriptor, "entryPoint") is true then
+      in one step
+        if EntryPointWithTheName(descriptor["module"], descriptor["entryPoint"], stage) is not null then return EntryPointWithTheName(descriptor["module"], descriptor["entryPoint"], stage)
+        else return null
+    else
+      in one step
+        if OnlyEntryPointOfTheStage(descriptor["module"], stage) is not null then return OnlyEntryPointOfTheStage(descriptor["module"], stage)
+        else return null
+
+clause abstract-opdef-validating-gpuprogrammablestage: validating GPUProgrammableStage(_stage_, _descriptor_, _layout_, _device_) Arguments: • `GPUShaderStage` _stage_ • `GPUProgrammableStage` _descriptor_ • `GPUPipelineLayout` _layout_ • `GPUDevice` _device_ All of the requirements in the following steps must be met. If any are unmet, return `false`; otherwise, return `true`.
+
+  operation ValidatingGPUProgrammableStage(stage, descriptor, layout, device)
+    if IsValidToUseWith(descriptor["module"], device) is not true then return false
+    let entryPoint = GetTheEntryPoint(stage, descriptor)
+    if not entryPoint is not null then return false
+    for each binding in ResourcesStaticallyUsedBy(entryPoint)
+      if ValidatingShaderBinding(binding, layout) is false then return false
+    for each call in CallsToTextureBuiltinFunctionsOf(entryPoint)
+      let textureBinding = TextureBindingUsedIn(call)
+      if some samplerBinding in NonComparisonSamplerBindingsUsedIn(call) satisfies (IsASampledOrDepthTexture(textureBinding) is true) then
+        let texture = EntryCorrespondingTo(textureBinding, layout)
+        let sampler = EntryCorrespondingTo(samplerBinding, layout)
+        if sampler["type"] is "filtering" and texture["sampleType"] is not "float" then return false
+      if FeaturesOf(device) does not contain "core-features-and-limits" then
+        if IsACallToTextureLoad(call) is true and IsADepthTexture(textureBinding) is true then return false
+        if SamplerBindingUsedIn(call) is not null and IsADepthTexture(textureBinding) is true and IsOfTheComparisonSamplerType(SamplerBindingUsedIn(call)) is false then return false
+    for each (key, value) in descriptor["constants"]
+      in one step
+        if ConstantWithTheIdentifierString(descriptor["module"], key) is null then return false
+        note "The pipeline-overridable constant is not required to be statically used by _entryPoint_."
+        let T = TypeOfTheConstant(ConstantWithTheIdentifierString(descriptor["module"], key))
+      if CanBeConvertedToWGSLType(value, T) is false then return false
+    for each key in ConstantsStaticallyUsedBy(entryPoint)
+      if TheConstantHasADefaultValue(key, descriptor["module"]) is false and MapHas(descriptor["constants"], key) is false then return false
+    if ImmediateDataVariableOf(entryPoint) is not null and layout.[[immediateSize]] < SizeOfTheType(StoreTypeOf(ImmediateDataVariableOf(entryPoint))) then return false
+    if HasPipelineCreationErrors(descriptor["module"], entryPoint, descriptor) is true then return false
+    if FeaturesOf(device) does not contain "core-features-and-limits" then
+      let sum = 0
+      for each textureBinding in TextureBindingsUsedInCallsOf(entryPoint)
+        let samplerBindings = SamplerBindingsUsedTogetherWith(textureBinding, entryPoint)
+        let numPairs = #max(1, #listLength(samplerBindings))
+        if IsAnExternalTextureBinding(textureBinding) is true then
+          let numPairs = 1 + 3 * numPairs
+        let sum = sum + numPairs
+      if not sum <= LimitsOf(device)["maxSampledTexturesPerShaderStage"] then return false
+      if not sum <= LimitsOf(device)["maxSamplersPerShaderStage"] then return false
+
+clause gpuprogrammablestage/3: If the defined binding member for _entry_ is:
+
+  operation IsCompatibleWithTheEntry(variable, entry)
+    if DefinedBindingMember(entry) is "buffer" then
+      in parts
+        if entry["buffer"]["type"] is "uniform" then
+          if AddressSpaceOf(variable) is not "uniform" then return false
+        else if entry["buffer"]["type"] is "storage" then
+          if AddressSpaceOf(variable) is not "storage" or AccessModeOf(variable) is not "read_write" then return false
+        else if entry["buffer"]["type"] is "read-only-storage" then
+          if AddressSpaceOf(variable) is not "storage" or AccessModeOf(variable) is not "read" then return false
+      if entry["buffer"]["minBindingSize"] is not 0 and entry["buffer"]["minBindingSize"] < MinimumBufferBindingSize(variable) then return false
+    else if DefinedBindingMember(entry) is "sampler" then
+      in parts
+        if entry["sampler"]["type"] is one of ("filtering", "non-filtering") then
+          if IsDeclaredWithTheType(variable, "sampler") is false then return false
+        else if entry["sampler"]["type"] is "comparison" then
+          if IsDeclaredWithTheType(variable, "sampler_comparison") is false then return false
+    else if DefinedBindingMember(entry) is "texture" then
+      if entry["texture"]["multisampled"] is not IsDeclaredWithOneOfTheTypes(variable, « "texture_multisampled_2d", "texture_depth_multisampled_2d" ») then return false
+      in parts
+        if entry["texture"]["sampleType"] is one of ("float", "unfilterable-float", "sint", "uint") then
+          if IsDeclaredWithOneOfTheTypes(variable, « "texture_1d", "texture_2d", "texture_2d_array", "texture_cube", "texture_cube_array", "texture_3d", "texture_multisampled_2d" ») is false then return false
+          in parts
+            if entry["texture"]["sampleType"] is one of ("float", "unfilterable-float") then
+              if SampledTypeOf(variable) is not "f32" then return false
+            else if entry["texture"]["sampleType"] is "sint" then
+              if SampledTypeOf(variable) is not "i32" then return false
+            else if entry["texture"]["sampleType"] is "uint" then
+              if SampledTypeOf(variable) is not "u32" then return false
+        else if entry["texture"]["sampleType"] is "depth" then
+          if IsDeclaredWithOneOfTheTypes(variable, « "texture_2d", "texture_2d_array", "texture_cube", "texture_cube_array", "texture_multisampled_2d", "texture_depth_2d", "texture_depth_2d_array", "texture_depth_cube", "texture_depth_cube_array", "texture_depth_multisampled_2d" ») is false or HasASampledType(variable) is true and SampledTypeOf(variable) is not "f32" then return false
+      in parts
+        if entry["texture"]["viewDimension"] is "1d" then
+          if IsDeclaredWithTheType(variable, "texture_1d") is false then return false
+        else if entry["texture"]["viewDimension"] is "2d" then
+          if IsDeclaredWithOneOfTheTypes(variable, « "texture_2d", "texture_multisampled_2d" ») is false then return false
+        else if entry["texture"]["viewDimension"] is "2d-array" then
+          if IsDeclaredWithTheType(variable, "texture_2d_array") is false then return false
+        else if entry["texture"]["viewDimension"] is "cube" then
+          if IsDeclaredWithTheType(variable, "texture_cube") is false then return false
+        else if entry["texture"]["viewDimension"] is "cube-array" then
+          if IsDeclaredWithTheType(variable, "texture_cube_array") is false then return false
+        else if entry["texture"]["viewDimension"] is "3d" then
+          if IsDeclaredWithTheType(variable, "texture_3d") is false then return false
+    else if DefinedBindingMember(entry) is "storageTexture" then
+      in parts
+        if entry["storageTexture"]["viewDimension"] is "1d" then
+          if IsDeclaredWithTheType(variable, "texture_storage_1d") is false then return false
+        else if entry["storageTexture"]["viewDimension"] is "2d" then
+          if IsDeclaredWithTheType(variable, "texture_storage_2d") is false then return false
+        else if entry["storageTexture"]["viewDimension"] is "2d-array" then
+          if IsDeclaredWithTheType(variable, "texture_storage_2d_array") is false then return false
+        else if entry["storageTexture"]["viewDimension"] is "3d" then
+          if IsDeclaredWithTheType(variable, "texture_storage_3d") is false then return false
+      in parts
+        if entry["storageTexture"]["access"] is "write-only" then
+          if AccessModeOf(variable) is not "write" then return false
+        else if entry["storageTexture"]["access"] is "read-only" then
+          if AccessModeOf(variable) is not "read" then return false
+        else if entry["storageTexture"]["access"] is "read-write" then
+          if AccessModeOf(variable) is not one of ("read_write", "write") then return false
+      if TexelFormatOf(variable) is not entry["storageTexture"]["format"] then return false
+
+clause minimum-buffer-binding-size: The minimum buffer binding size for a buffer binding variable _var_ is computed as follows:
+
+  operation MinimumBufferBindingSize(var)
+    let T = StoreTypeOf(var)
+    set T = WithRuntimeSizedArraysOfOneElement(T)
+    if IsARuntimeSizedBuffer(T) is true then
+      in one step
+        let types = TypesOfTheBufferViewCallsOriginatingFrom(var)
+        note "each call is already its _RT_"
+      return MaximumOfTheMinimumTypeSizes(types)
+    return SizeOfTheType(T)

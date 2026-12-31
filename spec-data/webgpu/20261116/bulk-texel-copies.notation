@@ -1,0 +1,97 @@
+clause abstract-opdef-validating-gputexelcopybufferinfo: validating GPUTexelCopyBufferInfo Arguments: • `GPUTexelCopyBufferInfo` _imageCopyBuffer_ Returns: `boolean` Device timeline steps:
+
+  operation ValidatingGPUTexelCopyBufferInfo(imageCopyBuffer)
+    return RequirementsAreMet(closure())
+      if IsValid(imageCopyBuffer["buffer"]) is false then return false
+      if IsAMultipleOf(ItsValueOrZero(imageCopyBuffer, "bytesPerRow"), 256) is not true then return false
+
+clause abstract-opdef-texture-copy-sub-region: The texture copy sub-region for depth slice or array layer _index_ of `GPUTexelCopyTextureInfo` _copyTexture_ is determined by running the following steps:
+
+  operation TextureCopySubRegion(index, copyTexture)
+    let texture = copyTexture["texture"]
+    in parts
+      if texture.[[dimension]] is "1d" then
+        assert index is 0
+        let depthSliceOrLayer = texture
+      else if texture.[[dimension]] is "2d" then
+        let depthSliceOrLayer = ArrayLayerOf(texture, index)
+      else if texture.[[dimension]] is "3d" then
+        let depthSliceOrLayer = DepthSliceOf(texture, index)
+    let textureMip = MipLevelOf(depthSliceOrLayer, copyTexture["mipLevel"])
+    return AspectOf(textureMip, copyTexture["aspect"])
+
+clause abstract-opdef-texel-block-byte-offset: The texel block byte offset of data described by `GPUTexelCopyBufferLayout` _bufferLayout_ corresponding to texel block _x_, _y_ of depth slice or array layer _z_ of a `GPUTexture` _texture_ is determined by running the following steps:
+
+  operation TexelBlockByteOffset(bufferLayout, x, y, z, texture)
+    let blockBytes = TexelBlockCopyFootprint(texture.[[format]])
+    let imageOffset = z * ItsValueOrZero(bufferLayout, "rowsPerImage") * ItsValueOrZero(bufferLayout, "bytesPerRow") + bufferLayout["offset"]
+    let rowOffset = y * ItsValueOrZero(bufferLayout, "bytesPerRow") + imageOffset
+    let blockOffset = x * blockBytes + rowOffset
+    return blockOffset
+
+clause abstract-opdef-validating-gputexelcopytextureinfo: validating GPUTexelCopyTextureInfo(_texelCopyTextureInfo_, _copySize_) Arguments: • `GPUTexelCopyTextureInfo` _texelCopyTextureInfo_ • `GPUExtent3D` _copySize_ Returns: `boolean` Device timeline steps:
+
+  operation ValidatingGPUTexelCopyTextureInfo(texelCopyTextureInfo, copySize)
+    let blockWidth = TexelBlockWidth(texelCopyTextureInfo["texture"].[[format]])
+    let blockHeight = TexelBlockHeight(texelCopyTextureInfo["texture"].[[format]])
+    return RequirementsAreMet(closure())
+      if ValidatingTextureCopyRange(texelCopyTextureInfo, copySize) is not true then return false
+      if IsValid(texelCopyTextureInfo["texture"]) is false then return false
+      if not texelCopyTextureInfo["mipLevel"] < texelCopyTextureInfo["texture"].[[mipLevelCount]] then return false
+      if IsAMultipleOf(XOfAnOrigin(texelCopyTextureInfo["origin"]), blockWidth) is not true then return false
+      if IsAMultipleOf(YOfAnOrigin(texelCopyTextureInfo["origin"]), blockHeight) is not true then return false
+      if (IsADepthOrStencilFormat(texelCopyTextureInfo["texture"].[[format]]) is true or texelCopyTextureInfo["texture"].[[sampleCount]] > 1) and IsTheExtent(PhysicalSubresourceSize(texelCopyTextureInfo), copySize) is false then return false
+
+clause abstract-opdef-validating-texture-buffer-copy: validating texture buffer copy(_texelCopyTextureInfo_, _bufferLayout_, _dataLength_, _copySize_, _textureUsage_, _aligned_) Arguments: • `GPUTexelCopyTextureInfo` _texelCopyTextureInfo_ • `GPUTexelCopyBufferLayout` _bufferLayout_ • `GPUSize64Out` _dataLength_ • `GPUExtent3D` _copySize_ • `GPUTextureUsage` _textureUsage_ • `boolean` _aligned_ Returns: `boolean` Device timeline steps:
+
+  operation ValidatingTextureBufferCopy(texelCopyTextureInfo, bufferLayout, dataLength, copySize, textureUsage, aligned)
+    let texture = texelCopyTextureInfo["texture"]
+    let aspectSpecificFormat = texture.[[format]]
+    let offsetAlignment = TexelBlockCopyFootprint(texture.[[format]])
+    return RequirementsAreMet(closure())
+      if ValidatingGPUTexelCopyTextureInfo(texelCopyTextureInfo, copySize) is not true then return false
+      if texture.[[sampleCount]] is not 1 then return false
+      if IncludesTheBits(texture.[[usage]], textureUsage) is not true then return false
+      if IsADepthOrStencilFormat(texture.[[format]]) is true then
+        if RefersToASingleAspect(texelCopyTextureInfo["aspect"], texture.[[format]]) is false then return false
+        in parts
+          if textureUsage is 1 then
+            if IsAValidTexelCopySource(texture.[[format]], texelCopyTextureInfo["aspect"]) is false then return false
+          else if textureUsage is 2 then
+            if IsAValidTexelCopyDestination(texture.[[format]], texelCopyTextureInfo["aspect"]) is false then return false
+        set aspectSpecificFormat = AspectSpecificFormat(texture.[[format]], texelCopyTextureInfo["aspect"])
+        set offsetAlignment = 4
+      if aligned is true then
+        if IsAMultipleOf(bufferLayout["offset"], offsetAlignment) is not true then return false
+      if Succeeds(ValidatingLinearTextureData(bufferLayout, dataLength, aspectSpecificFormat, copySize)) is not true then return false
+
+clause image-copies-subroutines: validating linear texture data(layout, byteSize, format, copyExtent) Arguments: ↪ Device timeline steps:
+
+  operation ValidatingLinearTextureData(layout, byteSize, format, copyExtent)
+    let widthInBlocks = WidthOfAnExtent(copyExtent) / TexelBlockWidth(format); assert AreIntegers(« widthInBlocks ») is true; let heightInBlocks = HeightOfAnExtent(copyExtent) / TexelBlockHeight(format); assert AreIntegers(« heightInBlocks ») is true; let bytesInLastRow = widthInBlocks * TexelBlockCopyFootprint(format)
+    let it = RequirementsAreMet(closure()); if it is false then return ~failure~
+      if heightInBlocks > 1 and MapHas(layout, "bytesPerRow") is false then return false
+      if DepthOrArrayLayersOfAnExtent(copyExtent) > 1 and (MapHas(layout, "bytesPerRow") is false or MapHas(layout, "rowsPerImage") is false) then return false
+      if MapHas(layout, "bytesPerRow") is true and layout["bytesPerRow"] < bytesInLastRow then return false
+      if MapHas(layout, "rowsPerImage") is true and layout["rowsPerImage"] < heightInBlocks then return false
+    let bytesPerRow = ItsValueOrZero(layout, "bytesPerRow"); let rowsPerImage = ItsValueOrZero(layout, "rowsPerImage")
+    let requiredBytesInCopy = 0
+    if DepthOrArrayLayersOfAnExtent(copyExtent) > 0 then
+      set requiredBytesInCopy = requiredBytesInCopy + bytesPerRow * rowsPerImage * (DepthOrArrayLayersOfAnExtent(copyExtent) - 1)
+      if heightInBlocks > 0 then
+        set requiredBytesInCopy = requiredBytesInCopy + (bytesPerRow * (heightInBlocks - 1) + bytesInLastRow)
+    let it = RequirementsAreMet(closure()); if it is false then return ~failure~
+      if layout["offset"] + requiredBytesInCopy > byteSize then return false
+
+clause image-copies-subroutines/2: Device timeline steps:
+
+  operation ValidatingTextureCopyRange(texelCopyTextureInfo, copySize)
+    let blockWidth = TexelBlockWidth(texelCopyTextureInfo["texture"].[[format]])
+    let blockHeight = TexelBlockHeight(texelCopyTextureInfo["texture"].[[format]])
+    let subresourceSize = PhysicalSubresourceSize(texelCopyTextureInfo)
+    return RequirementsAreMet(closure())
+      if not XOfAnOrigin(texelCopyTextureInfo["origin"]) + WidthOfAnExtent(copySize) <= WidthOfAnExtent(subresourceSize) then return false
+      if not YOfAnOrigin(texelCopyTextureInfo["origin"]) + HeightOfAnExtent(copySize) <= HeightOfAnExtent(subresourceSize) then return false
+      if not ZOfAnOrigin(texelCopyTextureInfo["origin"]) + DepthOrArrayLayersOfAnExtent(copySize) <= DepthOrArrayLayersOfAnExtent(subresourceSize) then return false
+      if IsAMultipleOf(WidthOfAnExtent(copySize), blockWidth) is not true then return false
+      if IsAMultipleOf(HeightOfAnExtent(copySize), blockHeight) is not true then return false

@@ -1,0 +1,7 @@
+clause abstract-opdef-update-the-canvas-size: When an `HTMLCanvasElement` or `OffscreenCanvas` _canvas_ with a `GPUCanvasContext` _context_ has its `width` or `height` attributes set, update the canvas size by running the following content timeline steps:
+
+  operation UpdateTheCanvasSize(canvas, context)
+    perform ReplaceTheDrawingBuffer(context)
+    let configuration = context.[[configuration]]
+    if configuration is not null then
+      set context.[[textureDescriptor]] = GPUTextureDescriptorForTheCanvasAndConfiguration(canvas, configuration)

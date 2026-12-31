@@ -1,0 +1,12 @@
+clause abstract-opdef-validate-timestampwrites: Validate timestampWrites(_device_, _timestampWrites_) Arguments: • `GPUDevice` _device_ • `(`GPUComputePassTimestampWrites` or `GPURenderPassTimestampWrites`)` _timestampWrites_ Device timeline steps:
+
+  operation ValidateTimestampWrites(device, timestampWrites)
+    return RequirementsAreMet(closure())
+      if IsEnabledFor("timestamp-query", device) is not true then return false
+      if IsValidToUseWith(timestampWrites["querySet"], device) is not true then return false
+      if timestampWrites["querySet"].[[type]] is not "timestamp" then return false
+      in parts
+        if MapHas(timestampWrites, "beginningOfPassWriteIndex") is false and MapHas(timestampWrites, "endOfPassWriteIndex") is false then return false
+        in parts
+          if MapHas(timestampWrites, "beginningOfPassWriteIndex") is true and MapHas(timestampWrites, "endOfPassWriteIndex") is true and timestampWrites["beginningOfPassWriteIndex"] is timestampWrites["endOfPassWriteIndex"] then return false
+          if some index in WriteIndicesOf(timestampWrites) satisfies (index >= timestampWrites["querySet"].[[count]]) then return false

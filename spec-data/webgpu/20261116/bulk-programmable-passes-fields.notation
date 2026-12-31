@@ -1,0 +1,19 @@
+clause dom-gpubindingcommandsmixin-bind_groups-slot: `GPUBindingCommandsMixin` has the following device timeline properties:
+
+  fields GPUBindingCommandsMixin
+    [[bind_groups]]: ordered map default MapOf()
+
+clause dom-gpubindingcommandsmixin-dynamic_offsets-slot: `GPUBindingCommandsMixin` has the following device timeline properties:
+
+  fields GPUBindingCommandsMixin
+    [[dynamic_offsets]]: ordered map default MapOf()
+
+clause dom-gpubindingcommandsmixin-immediate_data-slot: `GPUBindingCommandsMixin` has the following device timeline properties:
+
+  fields GPUBindingCommandsMixin
+    [[immediate_data]]: List of byte value
+
+clause dom-gpubindingcommandsmixin-immediate_slots_set-slot: `GPUBindingCommandsMixin` has the following device timeline properties:
+
+  fields GPUBindingCommandsMixin
+    [[immediate_slots_set]]: List of Boolean

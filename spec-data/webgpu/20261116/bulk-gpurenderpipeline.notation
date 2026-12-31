@@ -1,0 +1,260 @@
+clause dom-gpudevice-createrenderpipeline: Content timeline steps:
+
+  operation GPUDevice.createRenderPipeline(thisObject, descriptor)
+    if MapHas(descriptor, "fragment") is true then
+      for each colorState in descriptor["fragment"]["targets"] satisfying (colorState is not null)
+        perform ? ValidateTextureFormatRequiredFeatures(colorState["format"], thisObject.[[device]])
+    if MapHas(descriptor, "depthStencil") is true then
+      perform ? ValidateTextureFormatRequiredFeatures(descriptor["depthStencil"]["format"], thisObject.[[device]])
+    let pipeline = CreateANewWebGPUObject(thisObject, TheInterface("GPURenderPipeline"), descriptor)
+    let initializationSteps = closure()
+      if descriptor["layout"] is "auto" then let layout = DefaultPipelineLayout(pipeline) else let layout = descriptor["layout"]
+      let it = RequirementsAreMet(closure()); if it is false then perform GenerateAValidationError(TheGPUDeviceOf(thisObject)); perform Invalidate(pipeline); return ~unused~
+        if IsValidToUseWith(layout, thisObject) is not true then return false
+        if Succeeds(ValidatingGPURenderPipelineDescriptor(descriptor, layout, thisObject)) is not true then return false
+        let vertexBufferCount = OnePastTheLastNonNullEntry(descriptor["vertex"]["buffers"])
+        if not #listLength(layout.[[bindGroupLayouts]]) + vertexBufferCount <= LimitsOf(thisObject.[[device]])["maxBindGroupsPlusVertexBuffers"] then return false
+      if HasUncategorizedErrorsOfPipelineCreation(pipeline) is true then perform GenerateAnInternalError(TheGPUDeviceOf(thisObject)); perform Invalidate(pipeline); return ~unused~
+      set pipeline.[[descriptor]] = descriptor
+      set pipeline.[[writesDepth]] = false
+      set pipeline.[[writesStencil]] = false
+      let depthStencil = ItsValueOrNull(descriptor, "depthStencil")
+      if depthStencil is not null then
+        if MapHas(depthStencil, "depthWriteEnabled") is true then
+          set pipeline.[[writesDepth]] = depthStencil["depthWriteEnabled"]
+        if depthStencil["stencilWriteMask"] is not 0 then
+          let stencilFront = depthStencil["stencilFront"]
+          let stencilBack = depthStencil["stencilBack"]
+          let cullMode = descriptor["primitive"]["cullMode"]
+          if cullMode is not "front" and (stencilFront["passOp"] is not "keep" or stencilFront["depthFailOp"] is not "keep" or stencilFront["failOp"] is not "keep") then
+            set pipeline.[[writesStencil]] = true
+          if cullMode is not "back" and (stencilBack["passOp"] is not "keep" or stencilBack["depthFailOp"] is not "keep" or stencilBack["failOp"] is not "keep") then
+            set pipeline.[[writesStencil]] = true
+      set pipeline.[[layout]] = layout
+    perform IssueSteps(TheDeviceTimelineOf(thisObject), initializationSteps)
+    return pipeline
+
+clause dom-gpudevice-createrenderpipelineasync: Content timeline steps:
+
+  operation GPUDevice.createRenderPipelineAsync(thisObject, descriptor)
+    let contentTimeline = TheCurrentContentTimeline()
+    let promise = ? ANewPromise(#currentRealm())
+    let initializationSteps = closure()
+      let (pipeline, error) = CreateARenderPipelineCapturingErrors(thisObject, descriptor)
+      let event = CompletionOfPipelineCreation(pipeline)
+      perform ListenForTimelineEvent(event, thisObject.[[device]], closure(), TheDeviceTimelineOf(thisObject))
+        if IsValid(pipeline) is true or IsLost(thisObject) is true then
+          perform IssueSteps(contentTimeline, closure())
+            perform Resolve(promise, pipeline)
+          return ~unused~
+        if IsInvalid(pipeline) is true and IsAnInternalError(error) is true then perform IssueSteps(contentTimeline, closure()); return ~unused~
+          perform Reject(promise, NewGPUPipelineErrorWithTheReason("internal"))
+        if IsInvalid(pipeline) is true and IsAValidationError(error) is true then perform IssueSteps(contentTimeline, closure()); return ~unused~
+          perform Reject(promise, NewGPUPipelineErrorWithTheReason("validation"))
+    perform IssueSteps(TheDeviceTimelineOf(thisObject), initializationSteps)
+    return promise
+
+clause abstract-opdef-validating-gpurenderpipelinedescriptor: validating GPURenderPipelineDescriptor(descriptor, layout, device) Arguments: • `GPURenderPipelineDescriptor` _descriptor_ • `GPUPipelineLayout` _layout_ • `GPUDevice` _device_ Device timeline steps:
+
+  operation ValidatingGPURenderPipelineDescriptor(descriptor, layout, device)
+    return RequirementsAreMet(closure())
+      if Succeeds(ValidatingGPUVertexState(device, descriptor["vertex"], layout)) is not true then return false
+      if MapHas(descriptor, "fragment") is true then
+        if Succeeds(ValidatingGPUFragmentState(device, descriptor["fragment"], layout)) is not true then return false
+        if IsAShaderStageOutputOf("sample_mask", descriptor["fragment"]) is true then
+          if descriptor["multisample"]["alphaToCoverageEnabled"] is not false then return false
+        if IsAShaderStageOutputOf("frag_depth", descriptor["fragment"]) is true then
+          if MapHas(descriptor, "depthStencil") is false or HasADepthAspect(descriptor["depthStencil"]["format"]) is false then return false
+        if FeaturesOf(device) does not contain "core-features-and-limits" then
+          if IsAShaderStageInputOf("sample_mask", descriptor["fragment"]) is true or IsAShaderStageOutputOf("sample_mask", descriptor["fragment"]) is true then return false
+          if IsAShaderStageInputOf("sample_index", descriptor["fragment"]) is true then return false
+      if Succeeds(ValidatingGPUPrimitiveState(descriptor["primitive"], device)) is not true then return false
+      if MapHas(descriptor, "depthStencil") is true then
+        if Succeeds(ValidatingGPUDepthStencilState(device, descriptor["depthStencil"], descriptor["primitive"]["topology"])) is not true then return false
+      if Succeeds(ValidatingGPUMultisampleState(descriptor["multisample"])) is not true then return false
+      if descriptor["multisample"]["alphaToCoverageEnabled"] is true then
+        if MapHas(descriptor, "fragment") is false then return false
+        if #isEmpty(descriptor["fragment"]["targets"]) or descriptor["fragment"]["targets"][0] is null then return false
+        if IsBlendable(descriptor["fragment"]["targets"][0]["format"], device) is false or HasAnAlphaChannel(descriptor["fragment"]["targets"][0]["format"]) is false then return false
+      if HasANonNullValue(OptionalEntry(descriptor, "fragment", "targets")) is false and MapHas(descriptor, "depthStencil") is false then return false
+      if ValidatingInterStageInterfaces(device, descriptor) is not true then return false
+
+clause render-pipeline-creation/4: Device timeline steps:
+
+  operation ValidatingCompatibilityModeShaderBinding(variable)
+    if InterpolationTypeOf(variable) is ~linear~ then return false
+    if InterpolationTypeOf(variable) is ~flat~ and InterpolationSamplingOf(variable) is not ~either~ then return false
+    if InterpolationSamplingOf(variable) is ~sample~ then return false
+    return true
+
+clause render-pipeline-creation/5: Device timeline steps:
+
+  operation ValidatingInterStageInterfaces(device, descriptor)
+    let maxVertexShaderOutputVariables = LimitsOf(device)["maxInterStageShaderVariables"]
+    let maxVertexShaderOutputLocation = LimitsOf(device)["maxInterStageShaderVariables"] - 1
+    if descriptor["primitive"]["topology"] is "point-list" then
+      set maxVertexShaderOutputVariables = maxVertexShaderOutputVariables - 1
+    if IsAShaderStageOutputOf("clip_distances", descriptor["vertex"]) is true then
+      let clipDistancesSize = ArraySizeOfTheClipDistancesOf(descriptor["vertex"])
+      set maxVertexShaderOutputVariables = maxVertexShaderOutputVariables - (0 - #floor(0 - clipDistancesSize / 4))
+      set maxVertexShaderOutputLocation = maxVertexShaderOutputLocation - (0 - #floor(0 - clipDistancesSize / 4))
+    let it = RequirementsAreMet(closure()); if it is false then return false
+      if #listLength(UserDefinedOutputsOf(descriptor["vertex"])) > maxVertexShaderOutputVariables then return false
+      if some output in UserDefinedOutputsOf(descriptor["vertex"]) satisfies (LocationOf(output) > maxVertexShaderOutputLocation) then return false
+    if FeaturesOf(device) does not contain "core-features-and-limits" then
+      for each output in UserDefinedOutputsOf(descriptor["vertex"])
+        if Succeeds(ValidatingCompatibilityModeShaderBinding(output)) is false then return false
+    if MapHas(descriptor, "fragment") is true then
+      let maxFragmentShaderInputVariables = LimitsOf(device)["maxInterStageShaderVariables"]
+      for each builtin in InterStageBuiltinsOf(descriptor["fragment"])
+        set maxFragmentShaderInputVariables = maxFragmentShaderInputVariables - 1
+      let it = RequirementsAreMet(closure()); if it is false then return false
+        if some input in UserDefinedInputsOf(descriptor["fragment"]) satisfies (HasAMatchingOutput(input, UserDefinedOutputsOf(descriptor["vertex"])) is false) then return false
+        if #listLength(UserDefinedInputsOf(descriptor["fragment"])) > maxFragmentShaderInputVariables then return false
+      in one step
+        assert every input in UserDefinedInputsOf(descriptor["fragment"]) satisfies (LocationOf(input) < LimitsOf(device)["maxInterStageShaderVariables"])
+        note "nothing"
+      if FeaturesOf(device) does not contain "core-features-and-limits" then
+        for each input in UserDefinedInputsOf(descriptor["fragment"])
+          if Succeeds(ValidatingCompatibilityModeShaderBinding(input)) is false then return false
+    return true
+
+clause abstract-opdef-validating-gpuprimitivestate: validating GPUPrimitiveState(_descriptor_, _device_) Arguments: • `GPUPrimitiveState` _descriptor_ • `GPUDevice` _device_ Device timeline steps:
+
+  operation ValidatingGPUPrimitiveState(descriptor, device)
+    return RequirementsAreMet(closure())
+      if descriptor["topology"] is not one of ("line-strip", "triangle-strip") then
+        if MapHas(descriptor, "stripIndexFormat") is not false then return false
+      if descriptor["unclippedDepth"] is true then
+        if IsEnabledFor("depth-clip-control", device) is not true then return false
+
+clause abstract-opdef-validating-gpumultisamplestate: validating GPUMultisampleState(_descriptor_) Arguments: • `GPUMultisampleState` _descriptor_ Device timeline steps:
+
+  operation ValidatingGPUMultisampleState(descriptor)
+    return RequirementsAreMet(closure())
+      if descriptor["count"] is not one of (1, 4) then return false
+      if descriptor["alphaToCoverageEnabled"] is true then
+        if not descriptor["count"] > 1 then return false
+
+clause abstract-opdef-validating-gpufragmentstate: validating GPUFragmentState(_device_, _descriptor_, _layout_) Arguments: • `GPUDevice` _device_ • `GPUFragmentState` _descriptor_ • `GPUPipelineLayout` _layout_ Device timeline steps:
+
+  operation ValidatingGPUFragmentState(device, descriptor, layout)
+    return RequirementsAreMet(closure())
+      if Succeeds(ValidatingGPUProgrammableStage(2, descriptor, layout, device)) is not true then return false
+      if not #listLength(descriptor["targets"]) <= LimitsOf(device)["maxColorAttachments"] then return false
+      for each output in ShaderStageOutputsOf(descriptor)
+        if not output.[[location]] < LimitsOf(device)["maxColorAttachments"] then return false
+      let entryPoint = GetTheEntryPoint(2, descriptor)
+      let usesDualSourceBlending = false
+      for each tuple (index, colorState) in NonNullValuesByTheirIndex(descriptor["targets"])
+        if SupportsRenderAttachment(colorState["format"], device) is false then return false
+        if not colorState["writeMask"] < 16 then return false
+        if MapHas(colorState, "blend") is true then
+          if IsBlendable(colorState["format"], device) is false then return false
+          if IsValidGPUBlendComponent(colorState["blend"]["color"], device) is false then return false
+          if IsValidGPUBlendComponent(colorState["blend"]["alpha"], device) is false then return false
+          if colorState["blend"]["color"]["srcFactor"] is one of ("src1", "one-minus-src1", "src1-alpha", "one-minus-src1-alpha") or colorState["blend"]["color"]["dstFactor"] is one of ("src1", "one-minus-src1", "src1-alpha", "one-minus-src1-alpha") or colorState["blend"]["alpha"]["srcFactor"] is one of ("src1", "one-minus-src1", "src1-alpha", "one-minus-src1-alpha") or colorState["blend"]["alpha"]["dstFactor"] is one of ("src1", "one-minus-src1", "src1-alpha", "one-minus-src1-alpha") then
+            set usesDualSourceBlending = true
+        for each output in OutputsWithTheLocation(entryPoint, index)
+          in one step
+            if NumberOfComponentsOf(output) < NumberOfComponentsOfTheFormat(colorState["format"]) then return false
+            note "(That is, RGBA requires vec4, RGB requires vec3 or vec4, RG requires vec2 or vec3 or vec4.)"
+          in parts
+            if SampleTypesOf(colorState["format"]) contains "float" or SampleTypesOf(colorState["format"]) contains "unfilterable-float" then
+              if ScalarKindOf(output) is not ~floating-point~ then return false
+            else if SampleTypesOf(colorState["format"]) contains "sint" then
+              if ScalarKindOf(output) is not ~signed integer~ then return false
+            else if SampleTypesOf(colorState["format"]) contains "uint" then
+              if ScalarKindOf(output) is not ~unsigned integer~ then return false
+          if MapHas(colorState, "blend") is true and (colorState["blend"]["color"]["srcFactor"] is one of ("src-alpha", "one-minus-src-alpha", "src-alpha-saturated", "src1-alpha", "one-minus-src1-alpha") or colorState["blend"]["color"]["dstFactor"] is one of ("src-alpha", "one-minus-src-alpha", "src-alpha-saturated", "src1-alpha", "one-minus-src1-alpha")) then
+            if NumberOfComponentsOf(output) is not 4 then return false
+        if colorState["writeMask"] is not 0 then
+          if HasAnOutputWithBlendSourceZero(entryPoint, index) is false then return false
+      if usesDualSourceBlending is true then
+        if #listLength(descriptor["targets"]) is not 1 then return false
+        if UseDualSourceBlending(entryPoint) is false then return false
+      if Succeeds(ValidatingGPUFragmentStatesColorAttachmentBytesPerSample(device, descriptor["targets"])) is not true then return false
+      if FeaturesOf(device) does not contain "core-features-and-limits" then
+        for each colorState in NonNullValuesOf(descriptor["targets"])
+          if HasTheSameValueInAll(descriptor["targets"], OptionalEntry(colorState, "blend", "color"), "color") is false then return false
+          if HasTheSameValueInAll(descriptor["targets"], OptionalEntry(colorState, "blend", "alpha"), "alpha") is false then return false
+          if HasTheSameValueInAll(descriptor["targets"], colorState["writeMask"], "writeMask") is false then return false
+        for each function in FunctionsInTheShaderStage(entryPoint)
+          if function is one of ("dpdxFine", "dpdyFine", "fwidthFine") then return false
+
+clause fragment-state/2: Device timeline steps:
+
+  operation ValidatingGPUFragmentStatesColorAttachmentBytesPerSample(device, targets)
+    let formats = « »
+    for each target in targets
+      if target is undefined then continue
+      #append(target["format"], formats)
+    if not CalculatingColorAttachmentBytesPerSample(formats) <= LimitsOf(device)["maxColorAttachmentBytesPerSample"] then return false
+
+clause fragment-state/3: Fragment State
+
+  operation IsValidGPUBlendComponent(component, device)
+    if component["operation"] is one of ("min", "max") then
+      if not (component["srcFactor"] is "one" and component["dstFactor"] is "one") then return false
+    if RequiresAFeatureThatIsNotIn(component["srcFactor"], FeaturesOf(device)) is true or RequiresAFeatureThatIsNotIn(component["dstFactor"], FeaturesOf(device)) is true then
+      throw TypeError
+
+clause abstract-opdef-validating-gpudepthstencilstate: validating GPUDepthStencilState(_device_, _descriptor_, _topology_) Arguments: • `GPUDevice` _device_ • `GPUDepthStencilState` _descriptor_ • `GPUPrimitiveTopology` _topology_ Device timeline steps:
+
+  operation ValidatingGPUDepthStencilState(device, descriptor, topology)
+    return RequirementsAreMet(closure())
+      if IsADepthOrStencilFormat(descriptor["format"]) is not true then return false
+      if ItsValueOrNull(descriptor, "depthWriteEnabled") is true or MapHas(descriptor, "depthCompare") is true and descriptor["depthCompare"] is not "always" then
+        if HasADepthAspect(descriptor["format"]) is false then return false
+      if IsTheDefaultStencilFaceState(descriptor["stencilFront"]) is false or IsTheDefaultStencilFaceState(descriptor["stencilBack"]) is false then
+        if HasAStencilAspect(descriptor["format"]) is false then return false
+      if HasADepthAspect(descriptor["format"]) is true then
+        if MapHas(descriptor, "depthWriteEnabled") is false then return false
+        if (ItsValueOrNull(descriptor, "depthWriteEnabled") is true or descriptor["stencilFront"]["depthFailOp"] is not "keep" or descriptor["stencilBack"]["depthFailOp"] is not "keep") and MapHas(descriptor, "depthCompare") is false then return false
+      if topology is one of ("point-list", "line-list", "line-strip") then
+        if descriptor["depthBias"] is not 0 then return false
+        if descriptor["depthBiasSlopeScale"] is not 0 then return false
+        if descriptor["depthBiasClamp"] is not 0 then return false
+      if FeaturesOf(device) does not contain "core-features-and-limits" then
+        if descriptor["depthBiasClamp"] is not 0 then return false
+
+clause abstract-opdef-validating-gpuvertexbufferlayout: validating GPUVertexBufferLayout(device, descriptor) Arguments: • `GPUDevice` _device_ • `GPUVertexBufferLayout` _descriptor_ Device timeline steps:
+
+  operation ValidatingGPUVertexBufferLayout(device, descriptor)
+    return RequirementsAreMet(closure())
+      if not descriptor["arrayStride"] <= LimitsOf(device.[[device]])["maxVertexBufferArrayStride"] then return false
+      if IsAMultipleOf(descriptor["arrayStride"], 4) is not true then return false
+      for each attrib in descriptor["attributes"]
+        if descriptor["arrayStride"] is 0 then
+          if not attrib["offset"] + ByteSizeOf(attrib["format"]) <= LimitsOf(device.[[device]])["maxVertexBufferArrayStride"] then return false
+        else
+          if not attrib["offset"] + ByteSizeOf(attrib["format"]) <= descriptor["arrayStride"] then return false
+        if IsAMultipleOf(attrib["offset"], #min(4, ByteSizeOf(attrib["format"]))) is not true then return false
+        if not attrib["shaderLocation"] < LimitsOf(device.[[device]])["maxVertexAttributes"] then return false
+
+clause abstract-opdef-validating-gpuvertexstate: validating GPUVertexState(device, descriptor, layout) Arguments: • `GPUDevice` _device_ • `GPUVertexState` _descriptor_ • `GPUPipelineLayout` _layout_ Device timeline steps:
+
+  operation ValidatingGPUVertexState(device, descriptor, layout)
+    let entryPoint = GetTheEntryPoint(1, descriptor)
+    assert entryPoint is not null
+    perform RequirementsAreMet(closure())
+      if Succeeds(ValidatingGPUProgrammableStage(1, descriptor, layout, device)) is not true then return false
+      if not #listLength(descriptor["buffers"]) <= LimitsOf(device.[[device]])["maxVertexBuffers"] then return false
+      for each vertexBuffer in NonNullValuesOf(descriptor["buffers"]) do if ValidatingGPUVertexBufferLayout(device, vertexBuffer) is false then return false
+      let totalEffectiveVertexAttributes = NumberOfAllAttributes(descriptor["buffers"])
+      if FeaturesOf(device) does not contain "core-features-and-limits" then
+        if IsAShaderStageInputOf("vertex_index", descriptor["vertex"]) is true then
+          set totalEffectiveVertexAttributes = totalEffectiveVertexAttributes + 1
+        if IsAShaderStageInputOf("instance_index", descriptor["vertex"]) is true then
+          set totalEffectiveVertexAttributes = totalEffectiveVertexAttributes + 1
+      if not totalEffectiveVertexAttributes <= LimitsOf(device.[[device]])["maxVertexAttributes"] then return false
+      in one step
+        if some declaration in VertexAttributesStaticallyUsedBy(entryPoint) satisfies (NumberOfAttributesWithTheLocation(descriptor["buffers"], LocationOf(declaration)) is not 1) then return false
+        let attributes = AttributesOfTheDeclarations(entryPoint, descriptor["buffers"])
+      for each tuple (T, attrib) in attributes
+        if VertexDataTypeOf(attrib["format"]) is one of ("unorm", "snorm", "float") then
+          if ScalarTypeOf(T) is not "f32" then return false
+        if VertexDataTypeOf(attrib["format"]) is "uint" then
+          if ScalarTypeOf(T) is not "u32" then return false
+        if VertexDataTypeOf(attrib["format"]) is "sint" then
+          if ScalarTypeOf(T) is not "i32" then return false

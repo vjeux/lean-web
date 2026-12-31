@@ -1,0 +1,48 @@
+clause dom-gpudevice-createshadermodule: Content timeline steps:
+
+  operation GPUDevice.createShaderModule(thisObject, descriptor)
+    let sm = CreateANewWebGPUObject(thisObject, TheInterface("GPUShaderModule"), descriptor)
+    let initializationSteps = closure()
+      let error = ErrorOfShaderModuleCreation(descriptor["code"])
+      let it = RequirementsAreMet(closure()); if it is false then perform GenerateAValidationError(TheGPUDeviceOf(thisObject)); perform Invalidate(sm); return ~unused~
+        if IsLost(thisObject) is not false then return false
+        if IsAShaderCreationError(error) is true then return false
+        if AreTheFeaturesOfItsExtensionsEnabled(descriptor["code"], thisObject) is false then return false
+    perform IssueSteps(TheDeviceTimelineOf(thisObject), initializationSteps)
+    return sm
+
+clause dom-gpushadermodule-getcompilationinfo: Content timeline steps:
+
+  operation GPUShaderModule.getCompilationInfo(thisObject)
+    let contentTimeline = TheCurrentContentTimeline()
+    let promise = ? ANewPromise(#currentRealm())
+    let synchronizationSteps = closure()
+      let event = CompletionOfShaderModuleCreation(thisObject)
+      perform ListenForTimelineEvent(event, thisObject.[[device]], closure(), contentTimeline)
+        let info = NewObject(TheInterface("GPUCompilationInfo"))
+        let messages = MessagesOfShaderModuleCreation(thisObject)
+        for each message in messages
+          let m = NewObject(TheInterface("GPUCompilationMessage"))
+          set m.[[message]] = TextOfTheMessage(message)
+          in parts
+            if IsAShaderCreationError(message) is true then
+              set m.[[type]] = "error"
+            else if IsAWarning(message) is true then
+              set m.[[type]] = "warning"
+            else
+              set m.[[type]] = "info"
+          in parts
+            if IsAssociatedWithAPosition(message) is true then
+              set m.[[lineNum]] = LineNumberOf(message)
+              set m.[[linePos]] = LinePositionOf(message)
+              set m.[[offset]] = OffsetOfTheMessage(message)
+              set m.[[length]] = LengthOfTheMessage(message)
+            else
+              set m.[[lineNum]] = 0
+              set m.[[linePos]] = 0
+              set m.[[offset]] = 0
+              set m.[[length]] = 0
+          #append(m, info.[[messages]])
+        perform Resolve(promise, info)
+    perform IssueSteps(TheDeviceTimelineOf(thisObject), synchronizationSteps)
+    return promise

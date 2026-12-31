@@ -1,0 +1,39 @@
+clause dom-gpuadapter-info: Content timeline steps:
+
+  operation CreateTheInfoOfAnAdapter(thisObject)
+    return NewAdapterInfo(thisObject.[[adapter]])
+
+clause dom-gpuadapter-requestdevice: Content timeline steps:
+
+  operation GPUAdapter.requestDevice(thisObject, descriptor)
+    let contentTimeline = TheCurrentContentTimeline()
+    let promise = ? ANewPromise(#currentRealm())
+    let adapter = thisObject.[[adapter]]
+    let initializationSteps = closure()
+      perform RequirementsAreMet(closure())
+        if IsASubsetOf(SetOfValuesIn(descriptor["requiredFeatures"]), adapter.[[features]]) is false then return false
+      if #result() is false then perform IssueSteps(contentTimeline, closure()); return ~unused~
+        perform Reject(promise, #newError(~TypeError~))
+      perform RequirementsAreMet(closure())
+        if not adapter.[[state]] is not "consumed" then return false
+        for each tuple (key, value) in EntriesWithADefinedValue(descriptor["requiredLimits"])
+          if IsTheNameOfASupportedLimit(key) is false then return false
+          if IsBetterThan(key, value, adapter.[[limits]][key]) is true then return false
+          if LimitClass(key) is ~alignment~ and (IsAPowerOf2(value) is false or value >= 2 ^ 32) then return false
+      if #result() is false then perform IssueSteps(contentTimeline, closure()); return ~unused~
+        perform Reject(promise, NewDOMException("OperationError"))
+      if adapter.[[state]] is "expired" or TheUserAgentCannotFulfillTheRequest(adapter) is true then
+        let device = ADeviceObject()
+        perform LoseTheDevice(device, "unknown")
+        assert adapter.[[state]] is "expired"
+      else
+        let device = ANewDevice(adapter, descriptor)
+        set adapter.[[adapter]].[[state]] = "consumed"
+      perform IssueSteps(contentTimeline, closure())
+        let gpuDevice = NewObject(TheInterface("GPUDevice"))
+        set gpuDevice.[[device]] = device
+        set device.[[content device]] = gpuDevice
+        set gpuDevice.[[label]] = descriptor["label"]
+        perform Resolve(promise, gpuDevice)
+    perform IssueSteps(TheDeviceTimelineOf(thisObject), initializationSteps)
+    return promise

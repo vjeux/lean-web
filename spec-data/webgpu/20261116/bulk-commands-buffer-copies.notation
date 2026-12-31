@@ -1,0 +1,38 @@
+clause dom-gpucommandencoder-copybuffertobuffer-source-sourceoffset-destination-destinationoffset-size: Content timeline steps:
+
+  operation GPUCommandEncoder.copyBufferToBufferAtOffsets(thisObject, source, sourceOffset, destination, destinationOffset, optional size)
+    perform IssueSteps(TheDeviceTimelineOf(thisObject.[[device]]), closure())
+      in one step
+        perform ValidateTheEncoderState(thisObject)
+        if #result() is false then return ~unused~
+      if size is not present then set size = source.[[size]] - sourceOffset
+      let it = RequirementsAreMet(closure()); if it is false then perform Invalidate(thisObject); return ~unused~
+        if IsValidToUseWith(source, thisObject) is not true then return false
+        if IsValidToUseWith(destination, thisObject) is not true then return false
+        if IncludesTheBits(source.[[usage]], 4) is not true then return false
+        if IncludesTheBits(destination.[[usage]], 8) is not true then return false
+        if IsAMultipleOf(size, 4) is not true then return false
+        if IsAMultipleOf(sourceOffset, 4) is not true then return false
+        if IsAMultipleOf(destinationOffset, 4) is not true then return false
+        if not source.[[size]] >= sourceOffset + size then return false
+        if not destination.[[size]] >= destinationOffset + size then return false
+        if source is destination then return false
+      perform EnqueueACommand(thisObject, closure())
+        perform CopyBytes(source, sourceOffset, destination, destinationOffset, size)
+
+clause dom-gpucommandencoder-clearbuffer: Content timeline steps:
+
+  operation GPUCommandEncoder.clearBuffer(thisObject, buffer, offset, optional size)
+    perform IssueSteps(TheDeviceTimelineOf(thisObject.[[device]]), closure())
+      in one step
+        perform ValidateTheEncoderState(thisObject)
+        if #result() is false then return ~unused~
+      if size is not present then set size = #max(0, buffer.[[size]] - offset)
+      let it = RequirementsAreMet(closure()); if it is false then perform Invalidate(thisObject); return ~unused~
+        if IsValidToUseWith(buffer, thisObject) is not true then return false
+        if IncludesTheBits(buffer.[[usage]], 8) is not true then return false
+        if IsAMultipleOf(size, 4) is not true then return false
+        if IsAMultipleOf(offset, 4) is not true then return false
+        if not buffer.[[size]] >= offset + size then return false
+      perform EnqueueACommand(thisObject, closure())
+        perform SetBytesToZero(buffer, offset, size)

@@ -1,0 +1,74 @@
+clause exceeds-the-binding-slot-limits: The list of `GPUBindGroupLayoutEntry` values _entries_ exceeds the binding slot limits of supported limits _limits_ if the number of slots used toward a limit exceeds the supported value in _limits_. Each entry may use multiple slots toward multiple limits. Device timeline steps:
+
+  operation CountTheSlotsUsedBy(entries, used)
+    for each entry in entries
+      if OptionalEntry(entry, "buffer", "type") is "uniform" and OptionalEntry(entry, "buffer", "hasDynamicOffset") is true then
+        perform ConsiderSlotsToBeUsed(used, 1, "maxDynamicUniformBuffersPerPipelineLayout")
+      else if OptionalEntry(entry, "buffer", "type") is "storage" and OptionalEntry(entry, "buffer", "hasDynamicOffset") is true then
+        perform ConsiderSlotsToBeUsed(used, 1, "maxDynamicStorageBuffersPerPipelineLayout")
+    for each stage in « 1, 2, 4 »
+      for each entry in entries satisfying (IncludesTheBits(entry["visibility"], stage) is true)
+        if OptionalEntry(entry, "buffer", "type") is "uniform" then
+          perform ConsiderSlotsToBeUsed(used, 1, "maxUniformBuffersPerShaderStage")
+        else if OptionalEntry(entry, "buffer", "type") is one of ("storage", "read-only-storage") then
+          in parts
+            if stage is 1 then
+              perform ConsiderSlotsToBeUsed(used, 1, "maxStorageBuffersInVertexStage")
+            else if stage is 2 then
+              perform ConsiderSlotsToBeUsed(used, 1, "maxStorageBuffersInFragmentStage")
+            else if stage is 4 then
+              perform ConsiderSlotsToBeUsed(used, 1, "maxStorageBuffersPerShaderStage")
+        else if MapHas(entry, "sampler") is true then
+          perform ConsiderSlotsToBeUsed(used, 1, "maxSamplersPerShaderStage")
+        else if MapHas(entry, "texture") is true then
+          perform ConsiderSlotsToBeUsed(used, 1, "maxSampledTexturesPerShaderStage")
+        else if MapHas(entry, "storageTexture") is true then
+          in parts
+            if stage is 1 then
+              perform ConsiderSlotsToBeUsed(used, 1, "maxStorageTexturesInVertexStage")
+            else if stage is 2 then
+              perform ConsiderSlotsToBeUsed(used, 1, "maxStorageTexturesInFragmentStage")
+            else if stage is 4 then
+              perform ConsiderSlotsToBeUsed(used, 1, "maxStorageTexturesPerShaderStage")
+        else if MapHas(entry, "externalTexture") is true then
+          perform ConsiderSlotsToBeUsed(used, 4, "maxSampledTexturesPerShaderStage"); perform ConsiderSlotsToBeUsed(used, 1, "maxSamplersPerShaderStage"); perform ConsiderSlotsToBeUsed(used, 1, "maxUniformBuffersPerShaderStage")
+
+clause dom-gpudevice-createbindgrouplayout: Content timeline steps:
+
+  operation GPUDevice.createBindGroupLayout(thisObject, descriptor)
+    for each entry in descriptor["entries"]
+      if MapHas(entry, "storageTexture") is true then
+        perform ? ValidateTextureFormatRequiredFeatures(entry["storageTexture"]["format"], thisObject.[[device]])
+    let layout = CreateANewWebGPUObject(thisObject, TheInterface("GPUBindGroupLayout"), descriptor)
+    let initializationSteps = closure()
+      let it = RequirementsAreMet(closure()); if it is false then perform GenerateAValidationError(TheGPUDeviceOf(thisObject)); perform Invalidate(layout); return ~unused~
+        if IsLost(thisObject) is not false then return false
+        let limits = LimitsOf(thisObject.[[device]])
+        if AreTheBindingsUnique(descriptor["entries"]) is false then return false
+        if some e in descriptor["entries"] satisfies (e["binding"] >= limits["maxBindingsPerBindGroup"]) then return false
+        if ExceedsTheBindingSlotLimits(descriptor["entries"], limits) is true then return false
+        for each entry in descriptor["entries"]
+          if ProvidesExactlyOneBindingMember(entry) is false then return false
+          if ContainsOnlyBitsDefinedIn(entry["visibility"], "GPUShaderStage") is false then return false
+          if IncludesTheBits(entry["visibility"], 1) is true then
+            if MapHas(entry, "buffer") is true and entry["buffer"]["type"] is not one of ("uniform", "read-only-storage") then return false
+            if MapHas(entry, "storageTexture") is true and entry["storageTexture"]["access"] is not "read-only" then return false
+          if OptionalEntry(entry, "texture", "multisampled") is true then
+            if entry["texture"]["viewDimension"] is not "2d" then return false
+            if not entry["texture"]["sampleType"] is not "float" then return false
+          if MapHas(entry, "storageTexture") is true then
+            if not entry["storageTexture"]["viewDimension"] is not one of ("cube", "cube-array") then return false
+            if SupportsStorageUsage(entry["storageTexture"]["format"], entry["storageTexture"]["access"], thisObject) is false then return false
+      set layout.[[descriptor]] = descriptor
+      set layout.[[dynamicOffsetCount]] = NumberOfEntriesWithADynamicOffset(descriptor)
+      set layout.[[exclusivePipeline]] = null
+      for each entry in descriptor["entries"]
+        set layout.[[entryMap]][entry["binding"]] = entry
+    perform IssueSteps(TheDeviceTimelineOf(thisObject), initializationSteps)
+    return layout
+
+clause bind-group-compatibility/1: Compatibility
+
+  operation IsGroupEquivalent(a, b)
+    if a.[[exclusivePipeline]] is not b.[[exclusivePipeline]] then return false
+    if AreTheEntryMapsEqual(a.[[entryMap]], b.[[entryMap]]) is false then return false

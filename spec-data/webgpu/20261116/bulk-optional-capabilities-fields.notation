@@ -1,0 +1,34 @@
+clause dom-gpuadapterinfo-vendor: `GPUAdapterInfo` has the following attributes:
+
+  fields GPUAdapterInfo
+    [[vendor]]: String
+
+clause dom-gpuadapterinfo-architecture: `GPUAdapterInfo` has the following attributes:
+
+  fields GPUAdapterInfo
+    [[architecture]]: String
+
+clause dom-gpuadapterinfo-device: `GPUAdapterInfo` has the following attributes:
+
+  fields GPUAdapterInfo
+    [[device]]: String
+
+clause dom-gpuadapterinfo-description: `GPUAdapterInfo` has the following attributes:
+
+  fields GPUAdapterInfo
+    [[description]]: String
+
+clause dom-gpuadapterinfo-subgroupminsize: `GPUAdapterInfo` has the following attributes:
+
+  fields GPUAdapterInfo
+    [[subgroupMinSize]]: integer
+
+clause dom-gpuadapterinfo-subgroupmaxsize: `GPUAdapterInfo` has the following attributes:
+
+  fields GPUAdapterInfo
+    [[subgroupMaxSize]]: integer
+
+clause dom-gpuadapterinfo-isfallbackadapter: `GPUAdapterInfo` has the following attributes:
+
+  fields GPUAdapterInfo
+    [[isFallbackAdapter]]: Boolean

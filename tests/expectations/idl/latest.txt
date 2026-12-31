@@ -18,6 +18,10 @@ run profiles
 run window
 run worker
 
+fail (docs/disagreements.md, webidl/length-of-an-optional-argument-before-another): `.length` is 2 c, and 1 c in chromium
+  window/GPUPipelineError
+  worker/GPUPipelineError
+
 fail (docs/disagreements.md, webidl/cross-origin-of-an-fe-image): `.prototype.crossOrigin` is get "get crossOrigin"/0 ec, and get "get crossOrigin"/0, set "set crossOrigin"/1 ec in firefox
   window/SVGFEImageElement
 
@@ -96,6 +100,10 @@ skip: no text here declares `createObjectURL`, `revokeObjectURL`
 skip: no text here declares `decode`
   window/SVGImageElement
 
+skip: no text here declares `drawElementImageToTexture`
+  window/GPUQueue
+  worker/GPUQueue
+
 skip: no text here declares `getBoundingClientRect`, `getClientRects`
   window/Range
 
@@ -136,6 +144,12 @@ skip: no text here declares `webkitEntries`, `webkitdirectory`
 
 skip: no text here declares `webkitGetAsEntry`
   window/DataTransferItem
+
+skip: no text here declares `writeTimestamp`
+  window/GPUComputePassEncoder
+  window/GPURenderPassEncoder
+  worker/GPUComputePassEncoder
+  worker/GPURenderPassEncoder
 
 skip: no text here declares it yet
   window/AbsoluteOrientationSensor
@@ -331,46 +345,6 @@ skip: no text here declares it yet
   window/FontFaceSetLoadEvent
   window/FormData
   window/FragmentDirective
-  window/GPU
-  window/GPUAdapter
-  window/GPUAdapterInfo
-  window/GPUBindGroup
-  window/GPUBindGroupLayout
-  window/GPUBuffer
-  window/GPUBufferUsage
-  window/GPUCanvasContext
-  window/GPUColorWrite
-  window/GPUCommandBuffer
-  window/GPUCommandEncoder
-  window/GPUCompilationInfo
-  window/GPUCompilationMessage
-  window/GPUComputePassEncoder
-  window/GPUComputePipeline
-  window/GPUDevice
-  window/GPUDeviceLostInfo
-  window/GPUError
-  window/GPUExternalTexture
-  window/GPUInternalError
-  window/GPUMapMode
-  window/GPUOutOfMemoryError
-  window/GPUPipelineError
-  window/GPUPipelineLayout
-  window/GPUQuerySet
-  window/GPUQueue
-  window/GPURenderBundle
-  window/GPURenderBundleEncoder
-  window/GPURenderPassEncoder
-  window/GPURenderPipeline
-  window/GPUSampler
-  window/GPUShaderModule
-  window/GPUShaderStage
-  window/GPUSupportedFeatures
-  window/GPUSupportedLimits
-  window/GPUTexture
-  window/GPUTextureUsage
-  window/GPUTextureView
-  window/GPUUncapturedErrorEvent
-  window/GPUValidationError
   window/GainNode
   window/Gamepad
   window/GamepadButton
@@ -715,7 +689,6 @@ skip: no text here declares it yet
   window/VirtualKeyboard
   window/VirtualKeyboardGeometryChangeEvent
   window/VisualViewport
-  window/WGSLLanguageFeatures
   window/WakeLock
   window/WakeLockSentinel
   window/WaveShaperNode
@@ -884,46 +857,6 @@ skip: no text here declares it yet
   worker/FontFaceSet
   worker/FontFaceSetLoadEvent
   worker/FormData
-  worker/GPU
-  worker/GPUAdapter
-  worker/GPUAdapterInfo
-  worker/GPUBindGroup
-  worker/GPUBindGroupLayout
-  worker/GPUBuffer
-  worker/GPUBufferUsage
-  worker/GPUCanvasContext
-  worker/GPUColorWrite
-  worker/GPUCommandBuffer
-  worker/GPUCommandEncoder
-  worker/GPUCompilationInfo
-  worker/GPUCompilationMessage
-  worker/GPUComputePassEncoder
-  worker/GPUComputePipeline
-  worker/GPUDevice
-  worker/GPUDeviceLostInfo
-  worker/GPUError
-  worker/GPUExternalTexture
-  worker/GPUInternalError
-  worker/GPUMapMode
-  worker/GPUOutOfMemoryError
-  worker/GPUPipelineError
-  worker/GPUPipelineLayout
-  worker/GPUQuerySet
-  worker/GPUQueue
-  worker/GPURenderBundle
-  worker/GPURenderBundleEncoder
-  worker/GPURenderPassEncoder
-  worker/GPURenderPipeline
-  worker/GPUSampler
-  worker/GPUShaderModule
-  worker/GPUShaderStage
-  worker/GPUSupportedFeatures
-  worker/GPUSupportedLimits
-  worker/GPUTexture
-  worker/GPUTextureUsage
-  worker/GPUTextureView
-  worker/GPUUncapturedErrorEvent
-  worker/GPUValidationError
   worker/HID
   worker/HIDConnectionEvent
   worker/HIDDevice
@@ -1037,7 +970,6 @@ skip: no text here declares it yet
   worker/VideoEncoder
   worker/VideoFrame
   worker/VideoTrackConfiguration
-  worker/WGSLLanguageFeatures
   worker/WebGL2RenderingContext
   worker/WebGLActiveInfo
   worker/WebGLBuffer

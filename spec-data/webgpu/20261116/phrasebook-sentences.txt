@@ -1,0 +1,1698 @@
+# What sentences of `webgpu` say, one by one.
+
+# “!” stands in front of an operation that returns no Completion Record: nothing in its steps can throw.
+[single]
+CreateANewWebGPUObject($a, $b, $c)
+  ! ⟦create a new WebGPU object⟧(webgpu#abstract-opdef-create-a-new-webgpu-object)($a:expr, $b:expr, $c:expr)
+
+[line]
+if size is not present then set size = source.[[size]] - sourceOffset
+  If _size_ is `undefined`, set it to _source_.`size` − _sourceOffset_.
+if size is not present then
+  If _size_ is `undefined`:
+set device.[[limits]] = limits
+  Set _device_.[[limits]] to _limits_.
+set device.[[features]] = features
+  Set _device_.[[features]] to _features_.
+assert IsColorRenderableOnSomeDevice(format) is true
+  Assert: _format_ is a color renderable format.
+#append(entry, groupDescs[group]["entries"])
+  Append _entry_ to _groupDescs_[_group_].
+let pipelineTargetsLayout = DeriveRenderTargetsLayoutFromPipeline(DescriptorOf(pipeline))
+  Let _pipelineTargetsLayout_ be derive render targets layout from pipeline(_pipeline_.[[descriptor]]).
+perform ? ValidateTextureFormatRequiredFeatures(ItsValueOrNull(descriptor, "format"), thisObject.[[device]])
+  ? Validate texture format required features of _descriptor_.`format` with _thisObject_.[[device]].
+if IsAColorRenderableFormat(renderViewDescriptor["format"], renderTexture) is not true then return false
+  • _renderViewDescriptor_.`format` must be a color renderable format.
+if IsAColorRenderableFormat(colorFormat, thisObject) is not true then return false
+  • _colorFormat_ must be a color renderable format.
+if IsRenderable(descriptor["format"], thisObject) is not true then return false
+  • _descriptor_.`format` must be a renderable format.
+return SizeOfTheType(T)
+  Return SizeOf(_T_).
+if not ItsValueOrNull(descriptor, "textureBindingViewDimension") is not "cube-array" then return false
+  • _descriptor_.`textureBindingViewDimension` must not be *"cube-array"*.
+if ItsValueOrNull(thisObject, "stencilStoreOp") is not "discard" then return false
+  • _thisObject_.`stencilStoreOp` must be *"discard"*.
+if ItsValueOrNull(thisObject, "depthStoreOp") is not "discard" then return false
+  • _thisObject_.`depthStoreOp` must be *"discard"*.
+if ItsValueOrNull(thisObject, "stencilLoadOp") is not "clear" then return false
+  • _thisObject_.`stencilLoadOp` must be *"clear"*.
+if ItsValueOrNull(thisObject, "depthLoadOp") is not "clear" then return false
+  • _thisObject_.`depthLoadOp` must be *"clear"*.
+let T = StoreTypeOf(var)
+  Let _T_ be the store type of _var_.
+let configuration = CopyOfADictionaryOrNull(thisObject.[[configuration]])
+  Let _configuration_ be a copy of _thisObject_.[[configuration]].
+let dynamicOffsets = ItsValueOrNull(encoder.[[dynamic_offsets]], index)
+  Let _dynamicOffsets_ be _encoder_.[[dynamic_offsets]][_index_].
+let bindGroup = ItsValueOrNull(encoder.[[bind_groups]], index)
+  Let _bindGroup_ be _encoder_.[[bind_groups]][_index_].
+let bindGroup = ItsValueOrNull(encoder.[[bind_groups]], bindGroupIndex)
+  Let _bindGroup_ be _encoder_.[[bind_groups]][_bindGroupIndex_].
+if EqualsTheLayout(thisObject.[[layout]], bundle.[[layout]]) is not true then return false
+  • _thisObject_.[[layout]] must equal _bundle_.[[layout]].
+if IsAMultipleOf(ItsValueOrZero(imageCopyBuffer, "bytesPerRow"), 256) is not true then return false
+  • _imageCopyBuffer_.`bytesPerRow` must be a multiple of 256.
+let rowOffset = y * ItsValueOrZero(bufferLayout, "bytesPerRow") + imageOffset
+  Let _rowOffset_ be (_y_ × _bufferLayout_.`bytesPerRow`) + _imageOffset_.
+let imageOffset = z * ItsValueOrZero(bufferLayout, "rowsPerImage") * ItsValueOrZero(bufferLayout, "bytesPerRow") + bufferLayout["offset"]
+  Let _imageOffset_ be (_z_ × _bufferLayout_.`rowsPerImage` × _bufferLayout_.`bytesPerRow`) + _bufferLayout_.`offset`.
+if encoder.[[index_format]] is not OptionalEntry(encoder.[[pipeline]].[[descriptor]], "primitive", "stripIndexFormat") then return false
+  • _encoder_.[[index_format]] must equal _encoder_.[[pipeline]].[[descriptor]].`primitive`.`stripIndexFormat`.
+let depthStencil = ItsValueOrNull(descriptor, "depthStencil")
+  Let _depthStencil_ be _descriptor_.`depthStencil`.
+return ? APromiseRejectedWith(NewDOMException("OperationError"), #currentRealm())
+  Return a promise rejected with *"OperationError"*.
+let scope = TheLastItemOf(device.[[errorScopeStack]])
+  Let _scope_ be the last item of _device_.[[errorScopeStack]].
+if usage is a List then #appendAll(usage, usageScope[subresource]) else #append(usage, usageScope[subresource])
+  Append _usage_ to _usageScope_[_subresource_].
+if not (0 <= height and height <= LimitsOf(thisObject)["maxTextureDimension2D"]) then return false
+  • 0 ≤ _height_ ≤ _thisObject_.`limits`.`maxTextureDimension2D`
+if not (0 <= width and width <= LimitsOf(thisObject)["maxTextureDimension2D"]) then return false
+  • 0 ≤ _width_ ≤ _thisObject_.`limits`.`maxTextureDimension2D`
+let maxViewportRange = LimitsOf(thisObject)["maxTextureDimension2D"] * 2
+  Let _maxViewportRange_ be _thisObject_.`limits`.`maxTextureDimension2D` × 2.
+if timestampWrites["querySet"].[[type]] is not "timestamp" then return false
+  • _timestampWrites_.`querySet`.`type` must be *"timestamp"*.
+if IsValidToUseWith(timestampWrites["querySet"], device) is not true then return false
+  • _timestampWrites_.`querySet` must be valid to use with _device_.
+return true
+  Return 'true'.
+perform algorithm "GPUBindingCommandsMixin.setBindGroup".(thisObject, index, bindGroup, dynamicOffsets)
+  Call _thisObject_.`setBindGroup`(_index_, _bindGroup_, _dynamicOffsets_).
+set resolved["arrayLayerCount"] = ArrayLayerCount(texture) - resolved["baseArrayLayer"]
+  Set _resolved_.`arrayLayerCount` to the array layer count of _texture_ − _resolved_.`baseArrayLayer`.
+if resolveTexture.[[format]] is not renderTexture.[[format]] then return false
+  • _resolveTexture_.`format` must equal _renderTexture_.`format`.
+if ItsValueOrNull(descriptor, "textureBindingViewDimension") is "cube" and DepthOrArrayLayersOfAnExtent(descriptor["size"]) is not 6 then return false
+  • If _descriptor_.`textureBindingViewDimension` is *"cube"*, _thisObject_.`size`.depthOrArrayLayers must be 6.
+if ItsValueOrNull(descriptor, "textureBindingViewDimension") is "2d" and DepthOrArrayLayersOfAnExtent(descriptor["size"]) is not 1 then return false
+  • If _descriptor_.`textureBindingViewDimension` is *"2d"*, _thisObject_.`size`.depthOrArrayLayers must be 1.
+else if descriptor["dimension"] is "3d" then
+  Otherwise, if _descriptor_.`dimension` is *"3d"*:
+else if descriptor["dimension"] is "2d" then
+  Otherwise, if _descriptor_.`dimension` is *"2d"*:
+if descriptor["dimension"] is "1d" then
+  If _descriptor_.`dimension` is *"1d"*:
+if ItsValueOrNull(s.[[descriptor]], "compare") is null then set s.[[isComparison]] = false else set s.[[isComparison]] = true
+  Set _s_.[[isComparison]] to `false` if the `compare` attribute of _s_.[[descriptor]] is `null` or undefined. Otherwise, set it to `true`.
+if not CalculatingColorAttachmentBytesPerSample(descriptor["colorFormats"]) <= LimitsOf(thisObject)["maxColorAttachmentBytesPerSample"] then return false
+  • Calculating color attachment bytes per sample(_descriptor_.`colorFormats`) must be ≤ _thisObject_.[[limits]].`maxColorAttachmentBytesPerSample`.
+if not #listLength(descriptor["colorFormats"]) <= LimitsOf(thisObject)["maxColorAttachments"] then return false
+  • _descriptor_.`colorFormats`.size must be ≤ _thisObject_.[[limits]].`maxColorAttachments`.
+return ! algorithm "GPUTexture.createView".(resource, ANewDictionary("GPUTextureViewDescriptor"))
+  Return _resource_.`createView()`.
+if resource is an Object with slot [[GPUTexture]] or resource is an Object with slot [[GPUTextureView]] then
+  If _resource_ is `GPUTexture` or `GPUTextureView`:
+if IncludesTheBits(bufferBinding["buffer"].[[usage]], 128) is not true then return false
+  • _bufferBinding_.`buffer`.`usage` includes `STORAGE`.
+if IncludesTheBits(bufferBinding["buffer"].[[usage]], 64) is not true then return false
+  • _bufferBinding_.`buffer`.`usage` includes `UNIFORM`.
+if texture.[[textureBindingViewDimension]] is not storageTextureView.[[descriptor]]["dimension"] then return false
+  • _texture_.`textureBindingViewDimension` must be equal to _storageTextureView_.`dimension`.
+if texture.[[textureBindingViewDimension]] is not textureView.[[descriptor]]["dimension"] then return false
+  • _texture_.`textureBindingViewDimension` must be equal to _textureView_.`dimension`.
+if layoutBinding["storageTexture"]["viewDimension"] is not storageTextureView.[[descriptor]]["dimension"] then return false
+  • _layoutBinding_.`storageTexture`.`viewDimension` is equal to _storageTextureView_'s `dimension`.
+if layoutBinding["texture"]["viewDimension"] is not textureView.[[descriptor]]["dimension"] then return false
+  • _layoutBinding_.`texture`.`viewDimension` is equal to _textureView_'s `dimension`.
+set TheExecutingCommandBuffer(thisObject).[[renderState]].[[depthStencilAttachment]] = ItsValueOrNull(descriptor, "depthStencilAttachment")
+  Set [[renderState]].[[depthStencilAttachment]] to _descriptor_.`depthStencilAttachment`.
+set TheExecutingCommandBuffer(thisObject).[[renderState]].[[colorAttachments]] = descriptor["colorAttachments"]
+  Set [[renderState]].[[colorAttachments]] to _descriptor_.`colorAttachments`.
+let depthStencilAttachment = ItsValueOrNull(descriptor, "depthStencilAttachment")
+  Let _depthStencilAttachment_ be _descriptor_.`depthStencilAttachment`.
+if ItsValueOrNull(colorAttachment, "resolveTarget") is not null then
+  If _colorAttachment_.`resolveTarget` is not `null`:
+#append(« colorAttachment["resolveTarget"], undefined », attachmentRegions)
+  Add [_colorAttachment_.`resolveTarget`, `undefined`] to _attachmentRegions_.
+return AnInvalidated(thisObject, "GPUExternalTexture")
+  Return an invalidated `GPUExternalTexture`.
+return AnInvalidated(thisObject, "GPURenderBundle")
+  Return an invalidated `GPURenderBundle`.
+return AnInvalidated(thisObject, "GPUCommandBuffer")
+  Return an invalidated `GPUCommandBuffer`.
+let scope = GPU error scope { [[errors]]: « » }
+  Let _scope_ be a new GPU error scope.
+let device = ADeviceObject()
+  Let _device_ be a new device.
+set immediateSize = #max(immediateSize, RoundUp(4, SizeOfTheType(T)))
+  Set _immediateSize_ to max(_immediateSize_, roundUp(4, SizeOf(_T_))).
+perform GenerateAValidationError(TheGPUDeviceOf(encoder)); return false
+  • Generate a validation error, and return `false`.
+let object = NewObject(T)
+  Let _object_ be a new instance of _T_.
+if Exists(usageScope, subresource) is false then set usageScope[subresource] = « »
+  If _usageScope_[_subresource_] does not exist, set it to `[]`.
+for each (subresource, usage) in A
+  For each [_subresource_, _usage_] in _A_:
+perform AddASubresource(subresource, B, usage)
+  Add _subresource_ to _B_ with usage _usage_.
+let features = SetOfValuesIn(descriptor["requiredFeatures"])
+  Let _features_ be the set of values in _descriptor_.`requiredFeatures`.
+perform ExtendASet(features, DefaultFeatureNamesOf(adapter.[[default feature level]]))
+  Extend _features_ with any default `GPUFeatureName`s as defined by the _adapter_.[[default feature level]].
+perform ExtendASet(features, FeaturesRequiredBy(feature))
+  Extend _features_ with the set of features required (directly or indirectly) by _feature_, as defined in § 3.6.1.2 Feature Dependencies.
+let limits = NewSupportedLimitsWithTheDefaultsOf(adapter.[[default feature level]])
+  Let _limits_ be a new supported limits object with the default limits as defined by the _adapter_.[[default feature level]].
+for each (key, value) in descriptor["requiredLimits"]
+  For each (_key_, _value_) pair in _descriptor_.`requiredLimits`:
+let device = ADeviceObject()
+  Let _device_ be a device object.
+perform Resolve(device.[[lost]], NewGPUDeviceLostInfo(reason, AnImplementationDefinedMessage()))
+  Resolve _device_.`lost` with a new `GPUDeviceLostInfo` with `reason` set to _reason_ and `message` set to an implementation-defined value.
+perform CompleteStepsWaitingUntilLost(device)
+  Complete any outstanding steps that are waiting until _device_ becomes lost.
+if IsTheVendorKnown(adapter) is true then set adapterInfo.[[vendor]] = VendorAsANormalizedIdentifierString(adapter)
+  If the vendor is known, set _adapterInfo_.`vendor` to the name of _adapter_'s vendor as a normalized identifier string.
+if TheUserAgentPreservesPrivacyOf(adapterInfo, "vendor") is true then set adapterInfo.[[vendor]] = TheEmptyStringOrAnApproximationOf(adapterInfo, "vendor")
+  To preserve privacy, the user agent may instead set _adapterInfo_.`vendor` to the empty string or a reasonable approximation of the vendor as a normalized identifier string.
+if IsTheArchitectureKnown(adapter) is true then set adapterInfo.[[architecture]] = ArchitectureAsANormalizedIdentifierString(adapter)
+  If the architecture is known, set _adapterInfo_.`architecture` to a normalized identifier string representing the family or class of adapters to which _adapter_ belongs.
+if TheUserAgentPreservesPrivacyOf(adapterInfo, "architecture") is true then set adapterInfo.[[architecture]] = TheEmptyStringOrAnApproximationOf(adapterInfo, "architecture")
+  To preserve privacy, the user agent may instead set _adapterInfo_.`architecture` to the empty string or a reasonable approximation of the architecture as a normalized identifier string.
+if IsTheAdaptersDeviceKnown(adapter) is true then set adapterInfo.[[device]] = DeviceAsANormalizedIdentifierString(adapter)
+  If the device is known, set _adapterInfo_.`device` to a normalized identifier string representing a vendor-specific identifier for _adapter_.
+if TheUserAgentPreservesPrivacyOf(adapterInfo, "device") is true then set adapterInfo.[[device]] = TheEmptyStringOrAnApproximationOf(adapterInfo, "device")
+  To preserve privacy, the user agent may instead set _adapterInfo_.`device` to the empty string or a reasonable approximation of a vendor-specific identifier as a normalized identifier string.
+if IsADescriptionKnown(adapter) is true then set adapterInfo.[[description]] = DescriptionReportedByTheDriver(adapter)
+  If a description is known, set _adapterInfo_.`description` to a description of the _adapter_ as reported by the driver.
+if TheUserAgentPreservesPrivacyOf(adapterInfo, "description") is true then set adapterInfo.[[description]] = TheEmptyStringOrAnApproximationOf(adapterInfo, "description")
+  To preserve privacy, the user agent may instead set _adapterInfo_.`description` to the empty string or a reasonable approximation of a description.
+if IsSupportedByTheAdapter("subgroups", adapter) is true then set adapterInfo.[[subgroupMinSize]] = SmallestSupportedSubgroupSize(adapter)
+  If *"subgroups"* is supported, set `subgroupMinSize` to the smallest supported subgroup size.
+else set adapterInfo.[[subgroupMinSize]] = 4
+  Otherwise, set this value to 4.
+if IsSupportedByTheAdapter("subgroups", adapter) is true then set adapterInfo.[[subgroupMaxSize]] = LargestSupportedSubgroupSize(adapter)
+  If *"subgroups"* is supported, set `subgroupMaxSize` to the largest supported subgroup size.
+else set adapterInfo.[[subgroupMaxSize]] = 128
+  Otherwise, set this value to 128.
+perform QueueAGlobalTask(~WebGPU task source~, GlobalObjectUsedToCreate(device), steps)
+  Queue a global task on the WebGPU task source, with the global object that was used to create _device_, and the steps _steps_.
+perform QueueAGlobalTask(~automatic expiry task source~, GlobalObjectUsedToCreate(device), steps)
+  Queue a global task on the automatic expiry task source, with the global object that was used to create _device_, and the steps _steps_.
+assert IsAFiniteValue(idlValue) is true
+  Assert _idlValue_ is a finite value, since it is not `unrestricted double` or `unrestricted float`.
+let v = ! ConvertToAnECMAScriptValue(idlValue)
+  Let _v_ be the ECMAScript Number resulting from ! converting _idlValue_ to an ECMAScript value.
+if T is "bool" then
+  If _T_ is `bool`:
+return WGSLValueOf("bool", ! ConvertToIDL(v, TheIDLType("boolean")))
+  Return the WGSL `bool` value corresponding to the result of ! converting _v_ to an IDL value of type `boolean`.
+else if T is "i32" then
+  Otherwise, if _T_ is `i32`:
+return WGSLValueOf("i32", ? ConvertToIDL(v, TheIDLType("[EnforceRange] long")))
+  Return the WGSL `i32` value corresponding to the result of ? converting _v_ to an IDL value of type [`EnforceRange`] `long`.
+else if T is "u32" then
+  Otherwise, if _T_ is `u32`:
+return WGSLValueOf("u32", ? ConvertToIDL(v, TheIDLType("[EnforceRange] unsigned long")))
+  Return the WGSL `u32` value corresponding to the result of ? converting _v_ to an IDL value of type [`EnforceRange`] `unsigned long`.
+else if T is "f32" then
+  Otherwise, if _T_ is `f32`:
+return WGSLValueOf("f32", ? ConvertToIDL(v, TheIDLType("float")))
+  Return the WGSL `f32` value corresponding to the result of ? converting _v_ to an IDL value of type `float`.
+else if T is "f16" then
+  Otherwise, if _T_ is `f16`:
+let wgslF32 = WGSLValueOf("f32", ? ConvertToIDL(v, TheIDLType("float")))
+  Let _wgslF32_ be the WGSL `f32` value corresponding to the result of ? converting _v_ to an IDL value of type `float`.
+return F32ConvertedToF16(wgslF32)
+  Return `f16`(_wgslF32_), the result of ! converting the WGSL `f32` value to `f16` as defined in WGSL floating point conversion.
+if ComponentTypeOf(format) is one of (~floating-point~, ~normalized~) then
+  If the components of _format_ (assert they all have the same type) is floating-point types or normalized types:
+let T = "f32"
+  Let _T_ be `f32`.
+else if ComponentTypeOf(format) is ~signed integer~ then
+  Otherwise, if the components of _format_ (assert they all have the same type) is signed integer types:
+let T = "i32"
+  Let _T_ be `i32`.
+else if ComponentTypeOf(format) is ~unsigned integer~ then
+  Otherwise, if the components of _format_ (assert they all have the same type) is unsigned integer types:
+let T = "u32"
+  Let _T_ be `u32`.
+let wgslColor = WGSLVec4Of(T, « ? ToWGSLType(RedOfAColor(color), T), ? ToWGSLType(GreenOfAColor(color), T), ? ToWGSLType(BlueOfAColor(color), T), ? ToWGSLType(AlphaOfAColor(color), T) »)
+  Let _wgslColor_ be a WGSL value of type `vec4<_T_>`, where the 4 components are the RGBA channels of _color_, each ? converted to WGSL type _T_.
+return ConvertedToTheFormat(wgslColor, format)
+  Convert _wgslColor_ to _format_ using the same conversion rules as the § 23.2.7 Output Merging step, and return the result.
+perform Resolve(promise, NewGPUAdapterEncapsulating(adapter))
+  Resolve _promise_ with a new `GPUAdapter` encapsulating _adapter_.
+let adapter = null; perform IssueSteps(contentTimeline, resolutionSteps); return ~unused~
+  Let _adapter_ be `null`, issue the _resolutionSteps_ on _contentTimeline_, and return.
+if TheUserAgentChoosesToSupportCompatibilityMode() is true then set options["featureLevel"] = "compatibility" else set options["featureLevel"] = "core"
+  Set _options_.`featureLevel` to *"compatibility"* if the user agent chooses to support it, or *"core"* if not.
+set adapter = ANewAdapterOrNull(options)
+  Set _adapter_ to either: • A new adapter object chosen according to the rules in § 4.2.2 Adapter Selection and the criteria in _options_, adhering to § 4.2.1 Adapter Capability Guarantees, with the capabilities determined in an implementation-defined way by the user agent. • `null`, if the user agent is unable to return an adapter, or makes an implementation-defined choice not to return an adapter.
+if adapter is not null then
+  If an _adapter_ is returned, initialize its properties according to their definitions.
+set adapter.[[limits]] = SupportedLimitsOf(adapter); set adapter.[[features]] = SupportedFeaturesOf(adapter)
+  Set _adapter_.[[limits]] and _adapter_.[[features]] according to the supported capabilities of the adapter.
+if IsAFallbackAdapter(adapter) is true then set adapter.[[fallback]] = true
+  If _adapter_ meets the criteria of a fallback adapter set _adapter_.[[fallback]] to `true`.
+return TheOptimalFormatForDisplayingCanvases()
+  Return either *"rgba8unorm"* or *"bgra8unorm"*, depending on which format is optimal for displaying WebGPU canvases on this system.
+return NewAdapterInfo(thisObject.[[adapter]])
+  Return a new adapter info for _thisObject_.[[adapter]].
+if IsASubsetOf(SetOfValuesIn(descriptor["requiredFeatures"]), adapter.[[features]]) is false then return false
+  • The set of values in _descriptor_.`requiredFeatures` must be a subset of those in _adapter_.[[features]].
+for each tuple (key, value) in EntriesWithADefinedValue(descriptor["requiredLimits"])
+  For each [_key_, _value_] in _descriptor_.`requiredLimits` for which _value_ is not `undefined`:
+if IsTheNameOfASupportedLimit(key) is false then return false
+  • _key_ must be the name of a member of supported limits.
+if IsBetterThan(key, value, adapter.[[limits]][key]) is true then return false
+  • _value_ must be no better than _adapter_.[[limits]][_key_].
+if LimitClass(key) is ~alignment~ and (IsAPowerOf2(value) is false or value >= 2 ^ 32) then return false
+  • If _key_'s class is alignment, _value_ must be a power of 2 less than 2<sup>32</sup>.
+if adapter.[[state]] is "expired" or TheUserAgentCannotFulfillTheRequest(adapter) is true then
+  If _adapter_.[[state]] is *"expired"* or the user agent otherwise cannot fulfill the request:
+perform LoseTheDevice(device, "unknown")
+  Lose the device(_device_, *"unknown"*).
+let device = ANewDevice(adapter, descriptor)
+  Let _device_ be the result of creating a new device from _adapter_ with _descriptor_.
+let gpuDevice = NewObject(TheInterface("GPUDevice"))
+  Let _gpuDevice_ be a new `GPUDevice` instance.
+return NewAdapterInfo(thisObject.[[device]].[[adapter]])
+  Return a new adapter info for _thisObject_.[[device]].[[adapter]].
+perform UnmapAllBuffersOf(thisObject)
+  `unmap()` all `GPUBuffer`s from this device.
+perform IssueSteps(TheDeviceTimelineOf(thisObject), closure())
+  Issue the subsequent steps on the Device timeline of _thisObject_.
+perform LoseTheDevice(thisObject.[[device]], "destroyed")
+  Lose the device(_thisObject_.[[device]], *"destroyed"*).
+return active buffer mapping { [[data]]: data, [[mode]]: mode, [[range]]: range, [[views]]: « » }
+  Return an active buffer mapping with: • data set to _data_. • mode set to _mode_. • range set to _range_. • views set to `[]`.
+if IsAMultipleOf(descriptor["size"], 4) is false then throw RangeError
+  If _descriptor_.`size` is not a multiple of 4, throw a `RangeError`.
+set b.[[mapping]] = ? InitializeAnActiveBufferMapping(2, « 0, descriptor["size"] »)
+  Set _b_.[[mapping]] to ? initialize an active buffer mapping with mode `WRITE` and range [0, _descriptor_.`size`].
+if ContainsNoOtherFlagsExcept(descriptor["usage"], 8) is false then return false
+  • _descriptor_.`usage` must contain no other flags except `COPY_DST`.
+if ContainsNoOtherFlagsExcept(descriptor["usage"], 4) is false then return false
+  • _descriptor_.`usage` must contain no other flags except `COPY_SRC`.
+perform CreateADeviceAllocationOfZeros(b)
+  Create a device allocation for _b_ where each byte is zero.
+if #result() is ~failure~ then perform GenerateAnOutOfMemoryError(TheGPUDeviceOf(thisObject)); perform Invalidate(b); return ~unused~
+  If the allocation fails without side-effects, generate an out-of-memory error, invalidate _b_, and return.
+assert IsRejected(p) is true
+  Assert _p_ is already rejected.
+assert IsPending(p) is true
+  Assert _p_ is still pending.
+if IsValid(thisObject.[[device]]) is false then
+  If any of the following conditions are unsatisfied: • _thisObject_.[[device]] must be valid.
+if ContainsOnlyBitsDefinedIn(mode, "GPUMapMode") is false then return false
+  • _mode_ contains only bits defined in `GPUMapMode`.
+if ContainsExactlyOneOf(mode, « 1, 2 ») is false then return false
+  • _mode_ contains exactly one of `READ` or `WRITE`.
+perform IssueStepsWhenTheBufferIsNoLongerUsedOrTheDeviceIsLost(thisObject, TheDeviceTimelineOf(thisObject.[[device]]), closure())
+  When either of the following events occur (whichever comes first), or if either has already occurred: • The device timeline becomes informed of the completion of an unspecified queue timeline point: • after the completion of currently-enqueued operations that use _thisObject_ • and no later than the completion of all currently-enqueued operations (regardless of whether they use _thisObject_). • _thisObject_.[[device]] becomes lost. Then issue the subsequent steps on the device timeline of _thisObject_.[[device]]. Device timeline steps:
+if IsLost(thisObject) is true then set deviceLost = true else set deviceLost = false
+  Set _deviceLost_ to `true` if _thisObject_.[[device]] is lost, and `false` otherwise.
+let dataForMappedRegion = ContentsOfTheBuffer(thisObject, offset, rangeSize)
+  Let _dataForMappedRegion_ be the contents of _thisObject_ starting at offset _offset_, for _rangeSize_ bytes.
+assert IsRejected(p) is true
+  Assert _p_ is rejected.
+assert IsPending(p) is true
+  Assert _p_ is pending.
+let mapping = InitializeAnActiveBufferMapping(mode, « offset, offset + rangeSize »)
+  Let _mapping_ be initialize an active buffer mapping with mode _mode_ and range [_offset_, _offset_ + _rangeSize_].
+if mapping is a throw then
+  If this allocation fails:
+set mapping = ! mapping; perform SetTheContentOf(mapping.[[data]], dataForMappedRegion)
+  Set the content of _mapping_.data to _dataForMappedRegion_.
+if OverlapsAnotherRangeIn(« offset, offset + rangeSize », thisObject.[[mapping]]) is true then return false
+  • [_offset_, _offset_ + _rangeSize_) does not overlap another range in _thisObject_.[[mapping]].views.
+let view = ! CreateAnArrayBufferReferencing(thisObject.[[mapping]], data, offset - thisObject.[[mapping]].[[range]][0], rangeSize)
+  Let _view_ be ! create an ArrayBuffer of size _rangeSize_, but with its pointer mutably referencing the content of _data_ at offset (_offset_ - [[mapping]].range[0]).
+for each ab in thisObject.[[mapping]].[[views]]
+  For each `ArrayBuffer` _ab_ in _thisObject_.[[mapping]].views:
+set bufferUpdate = Record { [[data]]: thisObject.[[mapping]].[[data]], [[offset]]: thisObject.[[mapping]].[[range]][0] }
+  Set _bufferUpdate_ to { `data`: _thisObject_.[[mapping]].data, `offset`: _thisObject_.[[mapping]].range[0] }.
+perform UpdateTheContentsOfTheBuffer(thisObject, bufferUpdate.[[offset]], bufferUpdate.[[data]])
+  Update the contents of _thisObject_ at offset _bufferUpdate_.`offset` with the data _bufferUpdate_.`data`.
+set extent["width"] = #max(1, #floor(WidthOfAnExtent(descriptor["size"]) / (2 ^ mipLevel))); set extent["height"] = 1; set extent["depthOrArrayLayers"] = 1
+  • Set _extent_.`width` to max(1, _descriptor_.`size`.width ≫ _mipLevel_). • Set _extent_.`height` to 1. • Set _extent_.`depthOrArrayLayers` to 1.
+set extent["width"] = #max(1, #floor(WidthOfAnExtent(descriptor["size"]) / (2 ^ mipLevel))); set extent["height"] = #max(1, #floor(HeightOfAnExtent(descriptor["size"]) / (2 ^ mipLevel))); set extent["depthOrArrayLayers"] = DepthOrArrayLayersOfAnExtent(descriptor["size"])
+  • Set _extent_.`width` to max(1, _descriptor_.`size`.width ≫ _mipLevel_). • Set _extent_.`height` to max(1, _descriptor_.`size`.height ≫ _mipLevel_). • Set _extent_.`depthOrArrayLayers` to _descriptor_.`size`.depthOrArrayLayers.
+set extent["width"] = #max(1, #floor(WidthOfAnExtent(descriptor["size"]) / (2 ^ mipLevel))); set extent["height"] = #max(1, #floor(HeightOfAnExtent(descriptor["size"]) / (2 ^ mipLevel))); set extent["depthOrArrayLayers"] = #max(1, #floor(DepthOrArrayLayersOfAnExtent(descriptor["size"]) / (2 ^ mipLevel)))
+  • Set _extent_.`width` to max(1, _descriptor_.`size`.width ≫ _mipLevel_). • Set _extent_.`height` to max(1, _descriptor_.`size`.height ≫ _mipLevel_). • Set _extent_.`depthOrArrayLayers` to max(1, _descriptor_.`size`.depthOrArrayLayers ≫ _mipLevel_).
+set extent["width"] = RoundedUpToAMultipleOf(WidthOfAnExtent(logicalExtent), TexelBlockWidth(descriptor["format"])); set extent["height"] = 1; set extent["depthOrArrayLayers"] = 1
+  • Set _extent_.`width` to _logicalExtent_.width rounded up to the nearest multiple of _descriptor_'s texel block width. • Set _extent_.`height` to 1. • Set _extent_.`depthOrArrayLayers` to 1.
+set extent["width"] = RoundedUpToAMultipleOf(WidthOfAnExtent(logicalExtent), TexelBlockWidth(descriptor["format"])); set extent["height"] = RoundedUpToAMultipleOf(HeightOfAnExtent(logicalExtent), TexelBlockHeight(descriptor["format"])); set extent["depthOrArrayLayers"] = DepthOrArrayLayersOfAnExtent(logicalExtent)
+  • Set _extent_.`width` to _logicalExtent_.width rounded up to the nearest multiple of _descriptor_'s texel block width. • Set _extent_.`height` to _logicalExtent_.height rounded up to the nearest multiple of _descriptor_'s texel block height. • Set _extent_.`depthOrArrayLayers` to _logicalExtent_.depthOrArrayLayers.
+in parts
+  Calculate the max dimension value _m_:
+return #floor(BaseTwoLogarithmOf(m)) + 1
+  Return floor(log<sub>2</sub>(_m_)) + 1.
+if ArrayLayerCount(t) is 1 then set t.[[textureBindingViewDimension]] = "2d" else set t.[[textureBindingViewDimension]] = "2d-array"
+  If the array layer count of _t_ is 1: • Set _t_.`textureBindingViewDimension` to *"2d"*. Otherwise: • Set _t_.`textureBindingViewDimension` to *"2d-array"*.
+perform CreateADeviceAllocationOfZeros(t)
+  Create a device allocation for _t_ where each block has an equivalent texel representation to a block with a bit representation of zero.
+if #result() is ~failure~ then perform GenerateAnOutOfMemoryError(TheGPUDeviceOf(thisObject)); perform Invalidate(t); return ~unused~
+  If the allocation fails without side-effects, generate an out-of-memory error, invalidate _t_, and return.
+if IsASubsetOfTheBits(descriptor["usage"], AllowedTextureUsages(thisObject)) is false then return false
+  • _descriptor_.`usage` must contain only bits present in _thisObject_'s allowed texture usages.
+if not (WidthOfAnExtent(descriptor["size"]) > 0 and HeightOfAnExtent(descriptor["size"]) > 0 and DepthOrArrayLayersOfAnExtent(descriptor["size"]) > 0) then return false
+  • _descriptor_.`size`.width, _descriptor_.`size`.height, and _descriptor_.`size`.depthOrArrayLayers must be > zero.
+if IsACompressedFormat(descriptor["format"]) is true or IsADepthOrStencilFormat(descriptor["format"]) is true then return false
+  • _descriptor_.`format` must not be a compressed format or depth-or-stencil format.
+if Supports3DTextures(descriptor["format"], thisObject) is false then return false
+  • _descriptor_.`format` must support *"3d"* textures according to § 26.1 Texture Format Capabilities.
+if IsAMultipleOf(WidthOfAnExtent(descriptor["size"]), TexelBlockWidth(descriptor["format"])) is false then return false
+  • _descriptor_.`size`.width must be multiple of texel block width.
+if IsAMultipleOf(HeightOfAnExtent(descriptor["size"]), TexelBlockHeight(descriptor["format"])) is false then return false
+  • _descriptor_.`size`.height must be multiple of texel block height.
+if SupportsMultisampling(descriptor["format"], thisObject) is false then return false
+  • _descriptor_.`format` must support multisampling according to § 26.1 Texture Format Capabilities.
+if SupportsStorageBinding(descriptor["format"], thisObject) is false then return false
+  • _descriptor_.`format` must be listed in § 26.1.1 Plain color formats table with `STORAGE_BINDING` capability for at least one access mode.
+if not #isEmpty(descriptor["viewFormats"]) then return false
+  • _descriptor_.`viewFormats` must be equal to its default value of `[]`.
+for each viewFormat in descriptor["viewFormats"] do if AreTextureViewFormatCompatible(descriptor["format"], viewFormat, thisObject) is false then return false
+  • For each _viewFormat_ in _descriptor_.`viewFormats`, _descriptor_.`format` and _viewFormat_ must be texture view format compatible on device _thisObject_.
+perform ? ValidateSwizzleString(descriptor["swizzle"])
+  ? Validate swizzle string of _descriptor_.`swizzle`.
+if IsAnAspectOfTheFormat(descriptor["aspect"], thisObject.[[format]]) is false then return false
+  • _descriptor_.`aspect` must be present in _thisObject_.`format`.
+if descriptor["aspect"] is "all" then
+  If the _descriptor_.`aspect` is *"all"*:
+if not (descriptor["format"] is thisObject.[[format]] or thisObject.[[viewFormats]] contains descriptor["format"]) then return false
+  • _descriptor_.`format` must equal either _thisObject_.`format` or one of the formats in _thisObject_.[[viewFormats]].
+let format = ResolvingGPUTextureAspect(texture.[[format]], descriptor["aspect"])
+  Let _format_ be the result of resolving GPUTextureAspect( `format`, _descriptor_.`aspect`).
+if format is null then set resolved["format"] = texture.[[format]] else set resolved["format"] = format
+  If _format_ is `null`: • Set _resolved_.`format` to _texture_.`format`. Otherwise: • Set _resolved_.`format` to _format_.
+if ArrayLayerCount(texture) is 1 then set resolved["dimension"] = "2d" else set resolved["dimension"] = "2d-array"
+  If the array layer count of _texture_ is 1: • Set _resolved_.`dimension` to *"2d"*. Otherwise: • Set _resolved_.`dimension` to *"2d-array"*.
+if MatchesTheRegularExpression(swizzle, "^[rgba01]{4}$") is false then
+  If _swizzle_ does not match the regexp `^[rgba01]{4}$`:
+if IsADepthOrStencilFormat(format) is true then return AspectSpecificFormat(format, aspect)
+  If _format_ is a depth-stencil-format: Return the aspect-specific format of _format_ according to § 26.1.2 Depth-stencil formats or `null` if the aspect is not present in _format_.
+if RequiresAFeatureThatIsNotIn(format, FeaturesOf(device)) is true then
+  If _format_ requires a feature and _device_.[[features]] does not contain the feature:
+if IsTheImageOfTheMostRecentImport(thisObject, source, descriptor) is true and TheUserAgentChoosesToReuseTheImport(source) is true then
+  If the current image contents of _source_ are the same as the most recent `importExternalTexture()` call with the same _descriptor_ (ignoring `label`), and the user agent chooses to reuse it:
+let previousResult = TheGPUExternalTextureReturnedPreviously(thisObject, source)
+  Let _previousResult_ be the `GPUExternalTexture` returned previously.
+set previousResult.[[expired]] = false; perform RenewOwnershipOfTheResourceOf(previousResult)
+  Set _previousResult_.[[expired]] to `false`, renewing ownership of the underlying resource.
+if usability is not ~good~ then
+  If _usability_ is not `good`:
+let data = CurrentImageContentsConvertedTo(source, descriptor["colorSpace"])
+  Let _data_ be the result of converting the current image contents of _source_ into the color space _descriptor_.`colorSpace` with unpremultiplied alpha. This may result in values outside of the range [0, 1]. If clamping is desired, it may be performed after sampling.
+let result = NewGPUExternalTextureWrapping(data, thisObject, source)
+  Let _result_ be a new `GPUExternalTexture` object wrapping _data_.
+if source is an Object with slot [[HTMLVideoElement]] then perform QueueAnAutomaticExpiryTask(thisObject, closure())
+  If _source_ is an `HTMLVideoElement`, queue an automatic expiry task with device _thisObject_ and the following steps:
+set result.[[expired]] = true; perform ReleaseOwnershipOfTheResourceOf(result)
+  Set _result_.[[expired]] to `true`, releasing ownership of the underlying resource.
+if source is an Object with slot [[VideoFrame]] then perform WhenClosed(source, closure())
+  If _source_ is a `VideoFrame`, then when _source_ is closed:
+if not (descriptor["magFilter"] is "linear" and descriptor["minFilter"] is "linear" and descriptor["mipmapFilter"] is "linear") then return false
+  • _descriptor_.`magFilter`, _descriptor_.`minFilter`, and _descriptor_.`mipmapFilter` must be *"linear"*.
+if descriptor["minFilter"] is not "linear" and descriptor["magFilter"] is not "linear" and descriptor["mipmapFilter"] is not "linear" then set s.[[isFiltering]] = false
+  Set _s_.[[isFiltering]] to `false` if none of `minFilter`, `magFilter`, or `mipmapFilter` has the value of *"linear"*.
+for each entry in entries
+  For each _entry_ in _entries_, if:
+for each stage in « 1, 2, 4 »
+  For each shader stage _stage_ in « `VERTEX`, `FRAGMENT`, `COMPUTE` »:
+for each entry in entries satisfying (IncludesTheBits(entry["visibility"], stage) is true)
+  For each _entry_ in _entries_ for which _entry_.`visibility` contains _stage_, if:
+perform ConsiderSlotsToBeUsed(used, 4, "maxSampledTexturesPerShaderStage"); perform ConsiderSlotsToBeUsed(used, 1, "maxSamplersPerShaderStage"); perform ConsiderSlotsToBeUsed(used, 1, "maxUniformBuffersPerShaderStage")
+  Consider 4 `maxSampledTexturesPerShaderStage` slot, 1 `maxSamplersPerShaderStage` slot, and 1 `maxUniformBuffersPerShaderStage` slot to be used.
+if AreTheBindingsUnique(descriptor["entries"]) is false then return false
+  • The `binding` of each entry in _descriptor_ is unique.
+if some e in descriptor["entries"] satisfies (e["binding"] >= limits["maxBindingsPerBindGroup"]) then return false
+  • The `binding` of each entry in _descriptor_ must be < _limits_.`maxBindingsPerBindGroup`.
+if ExceedsTheBindingSlotLimits(descriptor["entries"], limits) is true then return false
+  • _descriptor_.`entries` must not exceed the binding slot limits of _limits_.
+if ProvidesExactlyOneBindingMember(entry) is false then return false
+  • Exactly one of _entry_.`buffer`, _entry_.`sampler`, _entry_.`texture`, _entry_.`storageTexture`, and _entry_.`externalTexture` is provided.
+if ContainsOnlyBitsDefinedIn(entry["visibility"], "GPUShaderStage") is false then return false
+  • _entry_.`visibility` contains only bits defined in `GPUShaderStage`.
+if SupportsStorageUsage(entry["storageTexture"]["format"], entry["storageTexture"]["access"], thisObject) is false then return false
+  • _entry_.`storageTexture`.`format` must be a format which can support storage usage for the given _entry_.`storageTexture`.`access` according to the § 26.1.1 Plain color formats table.
+set layout.[[dynamicOffsetCount]] = NumberOfEntriesWithADynamicOffset(descriptor)
+  Set _layout_.[[dynamicOffsetCount]] to the number of entries in _descriptor_ where `buffer` is provided and `buffer`.`hasDynamicOffset` is `true`.
+set layout.[[entryMap]][entry["binding"]] = entry
+  Insert _entry_ into _layout_.[[entryMap]] with the key of _entry_.`binding`.
+if AreTheEntryMapsEqual(a.[[entryMap]], b.[[entryMap]]) is false then return false
+  • For any binding number _binding_, one of the following conditions is satisfied: • it's missing from both _a_.[[entryMap]] and _b_.[[entryMap]]. • _a_.[[entryMap]][_binding_] == _b_.[[entryMap]][_binding_].
+let result = « »
+  Let _result_ be a new set<(`GPUBindGroupLayoutEntry`, `GPUBufferBinding`)>.
+for each bindGroupEntry in SortedByTheirBinding(bindGroup.[[entries]])
+  For each `GPUBindGroupEntry` _bindGroupEntry_ in _bindGroup_.[[entries]], sorted by _bindGroupEntry_.`binding`:
+if bindGroupLayoutEntry["buffer"]["hasDynamicOffset"] is true then
+  If _bindGroupLayoutEntry_.`buffer`.`hasDynamicOffset`:
+if #listLength(descriptor["layout"].[[descriptor]]["entries"]) is not #listLength(descriptor["entries"]) then return false
+  • The number of `entries` of _descriptor_.`layout` is exactly equal to the number of _descriptor_.`entries`.
+let layoutBinding = TheOnlyEntryWithTheBinding(descriptor["layout"].[[descriptor]]["entries"], bindingDescriptor["binding"]); if layoutBinding is null then return false
+  • There is exactly one `GPUBindGroupLayoutEntry` _layoutBinding_ in _descriptor_.`layout`.`entries` such that _layoutBinding_.`binding` equals to _bindingDescriptor_.`binding`.
+if IsCompatibleWithTheSampleType(textureView.[[descriptor]]["format"], layoutBinding["texture"]["sampleType"], thisObject) is false then return false
+  • _layoutBinding_.`texture`.`sampleType` is compatible with _textureView_'s `format`.
+if layoutBinding["texture"]["multisampled"] is true and texture.[[sampleCount]] <= 1 or layoutBinding["texture"]["multisampled"] is not true and texture.[[sampleCount]] is not 1 then return false
+  • If _layoutBinding_.`texture`.`multisampled` is `true`, _texture_'s `sampleCount` > 1, Otherwise _texture_'s `sampleCount` is 1.
+if ResidesInsideTheBuffer(bufferBinding) is false then return false
+  • The bound part designated by _bufferBinding_.`offset` and _bufferBinding_.`size` resides inside the buffer and has non-zero size.
+if not (resource is an Object with slot [[GPUExternalTexture]] or resource is an Object with slot [[GPUTexture]] or resource is an Object with slot [[GPUTextureView]]) then return false
+  • _resource_ is either a `GPUExternalTexture`, a `GPUTexture`, or a `GPUTextureView`.
+set bindGroup.[[layout]] = descriptor["layout"]
+  Let _bindGroup_.[[layout]] = _descriptor_.`layout`.
+set bindGroup.[[entries]] = descriptor["entries"]
+  Let _bindGroup_.[[entries]] = _descriptor_.`entries`.
+set bindGroup.[[usedResources]] = MapOf()
+  Let _bindGroup_.[[usedResources]] = {}.
+for each subresource in SubresourcesSeenBy(resource) do perform AddASubresource(subresource, bindGroup.[[usedResources]], internalUsage)
+  Each subresource seen by _resource_ is added to [[usedResources]] as _internalUsage_.
+if DefinedBindingMember(layoutBinding) is "buffer" and layoutBinding["buffer"]["minBindingSize"] is 0 then set bindingDescriptor.[[prevalidatedSize]] = false else set bindingDescriptor.[[prevalidatedSize]] = true
+  Let _bindingDescriptor_.[[prevalidatedSize]] be `false` if the defined binding member for _layoutBinding_ is `buffer` and _layoutBinding_.`buffer`.`minBindingSize` is 0, and `true` otherwise.
+let bufferBinding = ANewDictionary("GPUBufferBinding")
+  Let _bufferBinding_ a new `GPUBufferBinding`.
+return #max(0, binding["buffer"].[[size]] - binding["offset"])
+  Return max(0, _binding_.`buffer`.`size` - _binding_.`offset`);
+let bindGroupLayouts = AListOfNulls(limits["maxBindGroups"])
+  Let _bindGroupLayouts_ be a list of `null` `GPUBindGroupLayout`s with size equal to _limits_.`maxBindGroups`.
+for each tuple (i, bindGroupLayout) in ByTheirIndex(descriptor["bindGroupLayouts"])
+  For each _bindGroupLayout_ at index _i_ in _descriptor_.`bindGroupLayouts`:
+if bindGroupLayout is not null and HasEntries(bindGroupLayout) is true then
+  If _bindGroupLayout_ is not `null` and _bindGroupLayout_.[[descriptor]].`entries` is not empty:
+let allEntries = EntriesOfAllLayouts(bindGroupLayouts)
+  Let _allEntries_ be the result of concatenating _bgl_.[[descriptor]].`entries` for all non-`null` _bgl_ in _bindGroupLayouts_.
+if some b in bindGroupLayouts satisfies (b is not null and (IsValidToUseWith(b, thisObject) is false or b.[[exclusivePipeline]] is not null)) then return false
+  • Every non-`null` `GPUBindGroupLayout` in _bindGroupLayouts_ must be valid to use with _thisObject_ and have a [[exclusivePipeline]] of `null`.
+if #listLength(descriptor["bindGroupLayouts"]) > limits["maxBindGroups"] then return false
+  • The size of _descriptor_.`bindGroupLayouts` must be ≤ _limits_.`maxBindGroups`.
+if ExceedsTheBindingSlotLimits(allEntries, limits) is true then return false
+  • _allEntries_ must not exceed the binding slot limits of _limits_.
+let error = ErrorOfShaderModuleCreation(descriptor["code"])
+  Let _error_ be any error that results from shader module creation with the WGSL source _descriptor_.`code`, or `null` if no errors occurred.
+if IsAShaderCreationError(error) is true then return false
+  • _error_ must not be a shader-creation program error.
+if AreTheFeaturesOfItsExtensionsEnabled(descriptor["code"], thisObject) is false then return false
+  • For each `enable` extension in _descriptor_.`code`, the corresponding `GPUFeatureName` must be enabled (see the Feature Index).
+let event = CompletionOfShaderModuleCreation(thisObject)
+  Let _event_ occur upon the (successful or unsuccessful) completion of shader module creation for _thisObject_.
+let messages = MessagesOfShaderModuleCreation(thisObject)
+  Let _messages_ be a list of any errors, warnings, or informational messages generated during shader module creation for _thisObject_, or the empty list `[]` if the device was lost.
+set m.[[message]] = TextOfTheMessage(message)
+  Set _m_.`message` to be the text of _message_.
+if IsAShaderCreationError(message) is true then
+  If _message_ is a shader-creation error:
+else if IsAWarning(message) is true then
+  Otherwise, if _message_ is a warning:
+if IsAssociatedWithAPosition(message) is true then
+  If _message_ is associated with a specific substring or position within the shader `code`:
+set m.[[lineNum]] = LineNumberOf(message)
+  Set _m_.`lineNum` to the one-based number of the first line that the message refers to.
+set m.[[linePos]] = LinePositionOf(message)
+  Set _m_.`linePos` to the one-based number of the first UTF-16 code units on _m_.`lineNum` that the message refers to, or 1 if the _message_ refers to the entire line.
+set m.[[offset]] = OffsetOfTheMessage(message)
+  Set _m_.`offset` to the number of UTF-16 code units from the beginning of the shader to beginning of the substring or position that _message_ refers to.
+set m.[[length]] = LengthOfTheMessage(message)
+  Set _m_.`length` the length of the substring in UTF-16 code units that _message_ refers to, or 0 if _message_ refers to a position.
+perform DOMExceptionSerializationSteps(value, serialized)
+  Run the `DOMException` serialization steps given _value_ and _serialized_.
+perform DOMExceptionDeserializationSteps(value, serialized)
+  Run the `DOMException` deserialization steps given _value_ and _serialized_.
+perform MakeItACopyOf(layout, thisObject.[[layout]].[[bindGroupLayouts]][index])
+  Initialize _layout_ so it is a copy of _thisObject_.[[layout]].[[bindGroupLayouts]][_index_].
+let groupDescs = AListOfNewDescriptors(LimitsOf(device)["maxBindGroups"])
+  Let _groupDescs_ be a sequence of _device_.[[limits]].`maxBindGroups` new `GPUBindGroupLayoutDescriptor` objects.
+for each stageDesc in StagesOfTheDescriptorOf(DescriptorOf(pipeline))
+  For each `GPUProgrammableStage` _stageDesc_ in the descriptor used to create _pipeline_:
+
+[line]
+let shaderStage = ShaderStageAtWhichItIsUsed(stageDesc, DescriptorOf(pipeline))
+  Let _shaderStage_ be the `GPUShaderStageFlags` for the shader stage at which _stageDesc_ is used in _pipeline_.
+for each resource in ResourcesStaticallyUsedBy(entryPoint)
+  For each resource _resource_ statically used by _entryPoint_:
+let group = DecorationOf(resource, "group")
+  Let _group_ be _resource_'s *"group"* decoration.
+let binding = DecorationOf(resource, "binding")
+  Let _binding_ be _resource_'s *"binding"* decoration.
+if IsForASamplerBinding(resource) is true then
+  If _resource_ is for a sampler binding:
+if IsForAComparisonSamplerBinding(resource) is true then
+  If _resource_ is for a comparison sampler binding:
+if IsForABufferBinding(resource) is true then
+  If _resource_ is for a buffer binding:
+if IsForAReadOnlyStorageBuffer(resource) is true then
+  If _resource_ is for a read-only storage buffer:
+if IsForAStorageBuffer(resource) is true then
+  If _resource_ is for a storage buffer:
+if IsForASampledTextureBinding(resource) is true then
+  If _resource_ is for a sampled texture binding:
+if SampledTypeOf(resource) is "f32" and IsUsedWithASampler(resource, entryPoint) is true then
+  If the sampled type of _resource_ is `f32` and there exists a static use of _resource_ by _stageDesc_ in a texture builtin function call that also uses a sampler:
+else if SampledTypeOf(resource) is "f32" then
+  Otherwise, if the sampled type of _resource_ is `f32` otherwise:
+else if SampledTypeOf(resource) is "i32" then
+  Otherwise, if the sampled type of _resource_ is `i32`:
+else if SampledTypeOf(resource) is "u32" then
+  Otherwise, if the sampled type of _resource_ is `u32`:
+if IsForAMultisampledTexture(resource) is true then
+  If _resource_ is for a multisampled texture:
+if IsForAStorageTextureBinding(resource) is true then
+  If _resource_ is for a storage texture binding:
+if AccessModeOf(resource) is "read" then
+  If the access mode is `read`:
+else if AccessModeOf(resource) is "write" then
+  Otherwise, if the access mode is `write`:
+else if AccessModeOf(resource) is "read_write" then
+  Otherwise, if the access mode is `read_write`:
+if entry["visibility"] is not previousEntry["visibility"] then
+  If _entry_ has different `visibility` than _previousEntry_:
+set previousEntry["visibility"] = UnionOfTheBits(previousEntry["visibility"], entry["visibility"])
+  Add the bits set in _entry_.`visibility` into _previousEntry_.`visibility`.
+if IsForABufferBinding(resource) is true and entry["buffer"]["minBindingSize"] > previousEntry["buffer"]["minBindingSize"] then
+  If _resource_ is for a buffer binding and _entry_ has greater `buffer`.`minBindingSize` than _previousEntry_:
+if IsForASampledTextureBinding(resource) is true and entry["texture"]["sampleType"] is not previousEntry["texture"]["sampleType"] and entry["texture"]["sampleType"] is one of ("float", "unfilterable-float") and previousEntry["texture"]["sampleType"] is one of ("float", "unfilterable-float") then
+  If _resource_ is a sampled texture binding and _entry_ has different `texture`.`sampleType` than _previousEntry_ and both _entry_ and _previousEntry_ have `texture`.`sampleType` of either *"float"* or *"unfilterable-float"*:
+if IsAnyOtherPropertyUnequal(entry, previousEntry) is true then
+  If any other property is unequal between _entry_ and _previousEntry_:
+return null
+  Return `null` (which will cause the creation of the pipeline to fail).
+if IsForAStorageTextureBinding(resource) is true and entry["storageTexture"]["access"] is "read-write" and previousEntry["storageTexture"]["access"] is "write-only" and SupportsStorageUsage(previousEntry["storageTexture"]["format"], "read-write", device) is true then
+  If _resource_ is a storage texture binding, _entry_._storageTexture_.`access` is *"read-write"*, _previousEntry_._storageTexture_.`access` is *"write-only"*, and _previousEntry_._storageTexture_.`format` is compatible with `STORAGE_BINDING` and *"read-write"* according to the § 26.1.1 Plain color formats table:
+set previousEntry["storageTexture"]["access"] = "read-write"
+  Set _previousEntry_._storageTexture_.`access` to *"read-write"*.
+if ImmediateDataVariableOf(entryPoint) is not null then
+  If there is an immediate data variable that is statically used by _entryPoint_ (assert there is at most one):
+let T = StoreTypeOf(ImmediateDataVariableOf(entryPoint))
+  Let _T_ be the store type of the immediate data variable.
+for each i in IntegersBetween(0, groupCount - 1)
+  For each _i_ from 0 to _groupCount_ - 1, inclusive:
+let bindGroupLayout = CreateABindGroupLayoutFor(device, groupDesc)
+  Let _bindGroupLayout_ be the result of calling _device_.`createBindGroupLayout()`(_groupDesc_).
+if EntryPointWithTheName(descriptor["module"], descriptor["entryPoint"], stage) is not null then return EntryPointWithTheName(descriptor["module"], descriptor["entryPoint"], stage)
+  If _descriptor_.`module` contains an entry point whose name equals _descriptor_.`entryPoint`, and whose shader stage equals _stage_, return that entry point.
+if OnlyEntryPointOfTheStage(descriptor["module"], stage) is not null then return OnlyEntryPointOfTheStage(descriptor["module"], stage)
+  If there is exactly one entry point in _descriptor_.`module` whose shader stage equals _stage_, return that entry point.
+for each binding in ResourcesStaticallyUsedBy(entryPoint)
+  For each _binding_ that is statically used by _entryPoint_:
+if ValidatingShaderBinding(binding, layout) is false then return false
+  • validating shader binding(_binding_, _layout_) must return `true`.
+for each call in CallsToTextureBuiltinFunctionsOf(entryPoint)
+  For each call _call_ to a texture builtin function in any of the functions in the shader stage rooted at _entryPoint_:
+let textureBinding = TextureBindingUsedIn(call)
+  Let _textureBinding_ be the texture binding used in _call_.
+let texture = EntryCorrespondingTo(textureBinding, layout)
+  Let _texture_ be the `GPUBindGroupLayoutEntry` corresponding to _textureBinding_.
+let sampler = EntryCorrespondingTo(samplerBinding, layout)
+  Let _sampler_ be the `GPUBindGroupLayoutEntry` corresponding to _samplerBinding_.
+if sampler["type"] is "filtering" and texture["sampleType"] is not "float" then return false
+  • If _sampler_.`type` is *"filtering"*, then _texture_.`sampleType` must be *"float"*.
+if IsACallToTextureLoad(call) is true and IsADepthTexture(textureBinding) is true then return false
+  • If _call_ is a call to `textureLoad`, _textureBinding_ must not be of type depth texture.
+if SamplerBindingUsedIn(call) is not null and IsADepthTexture(textureBinding) is true and IsOfTheComparisonSamplerType(SamplerBindingUsedIn(call)) is false then return false
+  • If _call_ uses a sampler binding _samplerBinding_ and _textureBinding_ is of type depth texture, _samplerBinding_ must be of `sampler_comparison` type.
+for each (key, value) in descriptor["constants"]
+  For each _key_ → _value_ in _descriptor_.`constants`:
+if ConstantWithTheIdentifierString(descriptor["module"], key) is null then return false
+  • _key_ must equal the pipeline-overridable constant identifier string of some pipeline-overridable constant defined in the shader module _descriptor_.`module` by the rules defined in WGSL identifier comparison.
+note "The pipeline-overridable constant is not required to be statically used by _entryPoint_."
+  The pipeline-overridable constant is not required to be statically used by _entryPoint_.
+let T = TypeOfTheConstant(ConstantWithTheIdentifierString(descriptor["module"], key))
+  Let the type of that constant be _T_.
+if CanBeConvertedToWGSLType(value, T) is false then return false
+  • Converting the IDL value _value_ to WGSL type _T_ must not throw a `TypeError`.
+for each key in ConstantsStaticallyUsedBy(entryPoint)
+  For each pipeline-overridable constant identifier string _key_ which is statically used by _entryPoint_:
+if TheConstantHasADefaultValue(key, descriptor["module"]) is false and MapHas(descriptor["constants"], key) is false then return false
+  • If the pipeline-overridable constant identified by _key_ does not have a default value, _descriptor_.`constants` must contain _key_.
+if ImmediateDataVariableOf(entryPoint) is not null and layout.[[immediateSize]] < SizeOfTheType(StoreTypeOf(ImmediateDataVariableOf(entryPoint))) then return false
+  If there is an immediate data variable that is statically used by _entryPoint_ (assert there is at most one): • Let _T_ be the store type of the immediate data variable. • Let _requiredSize_ be SizeOf(_T_). • _layout_.[[immediateSize]] must be ≥ _requiredSize_.
+if HasPipelineCreationErrors(descriptor["module"], entryPoint, descriptor) is true then return false
+  • Pipeline-creation program errors must not result from the rules of the specification.
+for each textureBinding in TextureBindingsUsedInCallsOf(entryPoint)
+  For each unique texture or external texture binding _textureBinding_ that is used in any call to a texture builtin in any of the functions in the shader stage rooted at _entryPoint_:
+let samplerBindings = SamplerBindingsUsedTogetherWith(textureBinding, entryPoint)
+  Let _samplerBindings_ be the set of sampler bindings used together with _textureBinding_ in any call to a texture builtin in any of the functions in the shader stage rooted at _entryPoint_.
+let numPairs = #max(1, #listLength(samplerBindings))
+  Let _numPairs_ be `max`(1, `number` `of` `elements` `of` _samplerBindings_).
+if IsAnExternalTextureBinding(textureBinding) is true then
+  If _textureBinding_ is an external texture binding:
+if AddressSpaceOf(variable) is not "uniform" then return false
+  _variable_ is declared with address space `uniform`.
+if AddressSpaceOf(variable) is not "storage" or AccessModeOf(variable) is not "read_write" then return false
+  _variable_ is declared with address space `storage` and access mode `read_write`.
+if AddressSpaceOf(variable) is not "storage" or AccessModeOf(variable) is not "read" then return false
+  _variable_ is declared with address space `storage` and access mode `read`.
+if entry["buffer"]["minBindingSize"] is not 0 and entry["buffer"]["minBindingSize"] < MinimumBufferBindingSize(variable) then return false
+  If _entry_.`buffer`.`minBindingSize` is not 0, then it must be at least the minimum buffer binding size for the associated buffer binding variable in the shader.
+if IsDeclaredWithTheType(variable, "sampler") is false then return false
+  _variable_ has type `sampler`.
+if IsDeclaredWithTheType(variable, "sampler_comparison") is false then return false
+  _variable_ has type `sampler_comparison`.
+if entry["texture"]["multisampled"] is not IsDeclaredWithOneOfTheTypes(variable, « "texture_multisampled_2d", "texture_depth_multisampled_2d" ») then return false
+  If, and only if, _entry_.`texture`.`multisampled` is `true`, _variable_ has type `texture_multisampled_2d<T>` or `texture_depth_multisampled_2d<T>`.
+if entry["texture"]["sampleType"] is one of ("float", "unfilterable-float", "sint", "uint") then
+  If _entry_.`texture`.`sampleType` is *"float"*, *"unfilterable-float"*, *"sint"* or *"uint"*:
+if IsDeclaredWithOneOfTheTypes(variable, « "texture_1d", "texture_2d", "texture_2d_array", "texture_cube", "texture_cube_array", "texture_3d", "texture_multisampled_2d" ») is false then return false
+  _variable_ has one of the types: • `texture_1d<T>` • `texture_2d<T>` • `texture_2d_array<T>` • `texture_cube<T>` • `texture_cube_array<T>` • `texture_3d<T>` • `texture_multisampled_2d<T>`
+if SampledTypeOf(variable) is not "f32" then return false
+  The sampled type `T` is `f32`.
+if SampledTypeOf(variable) is not "i32" then return false
+  The sampled type `T` is `i32`.
+if SampledTypeOf(variable) is not "u32" then return false
+  The sampled type `T` is `u32`.
+if IsDeclaredWithOneOfTheTypes(variable, « "texture_2d", "texture_2d_array", "texture_cube", "texture_cube_array", "texture_multisampled_2d", "texture_depth_2d", "texture_depth_2d_array", "texture_depth_cube", "texture_depth_cube_array", "texture_depth_multisampled_2d" ») is false or (HasASampledType(variable) is true and SampledTypeOf(variable) is not "f32") then return false
+  _variable_ has one of the types: • `texture_2d<T>` • `texture_2d_array<T>` • `texture_cube<T>` • `texture_cube_array<T>` • `texture_multisampled_2d<T>` • `texture_depth_2d` • `texture_depth_2d_array` • `texture_depth_cube` • `texture_depth_cube_array` • `texture_depth_multisampled_2d` where the sampled type `T` is `f32`.
+if IsDeclaredWithTheType(variable, "texture_1d") is false then return false
+  _variable_ has type `texture_1d<T>`.
+if IsDeclaredWithOneOfTheTypes(variable, « "texture_2d", "texture_multisampled_2d" ») is false then return false
+  _variable_ has type `texture_2d<T>` or `texture_multisampled_2d<T>`.
+if IsDeclaredWithTheType(variable, "texture_2d_array") is false then return false
+  _variable_ has type `texture_2d_array<T>`.
+if IsDeclaredWithTheType(variable, "texture_cube") is false then return false
+  _variable_ has type `texture_cube<T>`.
+if IsDeclaredWithTheType(variable, "texture_cube_array") is false then return false
+  _variable_ has type `texture_cube_array<T>`.
+if IsDeclaredWithTheType(variable, "texture_3d") is false then return false
+  _variable_ has type `texture_3d<T>`.
+if IsDeclaredWithTheType(variable, "texture_storage_1d") is false then return false
+  _variable_ has type `texture_storage_1d<T, A>`.
+if IsDeclaredWithTheType(variable, "texture_storage_2d") is false then return false
+  _variable_ has type `texture_storage_2d<T, A>`.
+if IsDeclaredWithTheType(variable, "texture_storage_2d_array") is false then return false
+  _variable_ has type `texture_storage_2d_array<T, A>`.
+if IsDeclaredWithTheType(variable, "texture_storage_3d") is false then return false
+  _variable_ has type `texture_storage_3d<T, A>`.
+if AccessModeOf(variable) is not "write" then return false
+  The access mode `A` is `write`.
+if AccessModeOf(variable) is not "read" then return false
+  The access mode `A` is `read`.
+if AccessModeOf(variable) is not one of ("read_write", "write") then return false
+  The access mode `A` is `read_write` or `write`.
+if TexelFormatOf(variable) is not entry["storageTexture"]["format"] then return false
+  The texel format `T` equals _entry_.`storageTexture`.`format`.
+set T = WithRuntimeSizedArraysOfOneElement(T)
+  If _T_ is a runtime-sized array, or contains a runtime-sized array, replace that `array<E>` with `array<E, 1>`.
+if IsARuntimeSizedBuffer(T) is true then
+  If _T_ is a runtime-sized buffer, then
+let types = TypesOfTheBufferViewCallsOriginatingFrom(var)
+  Find all `bufferView` and `bufferArrayView` built-in function calls where the buffer variable is the originating variable for the pointer argument.
+note "each call is already its _RT_"
+  Let the template parameter be _RT_.
+return MaximumOfTheMinimumTypeSizes(types)
+  Return the maximum value of MinTypeSize(_RT_) among all the calls.
+if descriptor["layout"] is "auto" then let layout = DefaultPipelineLayout(pipeline) else let layout = descriptor["layout"]
+  Let _layout_ be a new default pipeline layout for _pipeline_ if _descriptor_.`layout` is *"auto"*, and _descriptor_.`layout` otherwise.
+# These two are one point, which begins with what is asked in its second sentence.
+if not workgroupStorageUsed <= LimitsOf(device)["maxComputeWorkgroupStorageSize"] then return false
+  _workgroupStorageUsed_ must be ≤ _device_.limits.`maxComputeWorkgroupStorageSize`.
+if resource.[[isComparison]] is not false then return false
+  _resource_.[[isComparison]] is `false`.
+# “If” is a slip here: docs/spec-issues/webgpu-names.md, row 58.
+if not descriptor["size"] <= LimitsOf(thisObject.[[device]])["maxBufferSize"] then return false
+  • If _descriptor_.`size` must be ≤ _thisObject_.[[device]].[[limits]].`maxBufferSize`.
+let workgroupStorageUsed = WorkgroupStorageUsedBy(descriptor["compute"]["module"], entryPoint, ConstantsOf(descriptor["compute"]))
+  Let _workgroupStorageUsed_ be the sum of roundUp(16, SizeOf(_T_)) over each type _T_ of all variables with address space *"workgroup"* statically used by _entryPoint_.
+if InvocationsPerWorkgroupOf(descriptor["compute"]["module"], entryPoint, ConstantsOf(descriptor["compute"])) > LimitsOf(device)["maxComputeInvocationsPerWorkgroup"] then return false
+  • _entryPoint_ must use ≤ _device_.limits.`maxComputeInvocationsPerWorkgroup` per workgroup.
+if IsTheWorkgroupSizeWithinTheLimits(descriptor["compute"]["module"], entryPoint, ConstantsOf(descriptor["compute"]), « LimitsOf(device)["maxComputeWorkgroupSizeX"], LimitsOf(device)["maxComputeWorkgroupSizeY"], LimitsOf(device)["maxComputeWorkgroupSizeZ"] ») is false then return false
+  • Each component of _entryPoint_'s `workgroup_size` attribute must be ≤ the corresponding component in [_device_.limits.`maxComputeWorkgroupSizeX`, _device_.limits.`maxComputeWorkgroupSizeY`, _device_.limits.`maxComputeWorkgroupSizeZ`].
+if HasUncategorizedErrorsOfPipelineCreation(pipeline) is true then perform GenerateAnInternalError(TheGPUDeviceOf(thisObject)); perform Invalidate(pipeline); return ~unused~
+  If any pipeline-creation uncategorized errors result from the implementation of pipeline creation, generate an internal error, invalidate _pipeline_ and return.
+let (pipeline, error) = CreateAComputePipelineCapturingErrors(thisObject, descriptor)
+  Let _pipeline_ be a new `GPUComputePipeline` created as if _thisObject_.`createComputePipeline()` was called with _descriptor_, except capturing any errors as _error_, rather than dispatching them to the device.
+let event = CompletionOfPipelineCreation(pipeline)
+  Let _event_ occur upon the (successful or unsuccessful) completion of pipeline creation for _pipeline_.
+if IsInvalid(pipeline) is true and IsAnInternalError(error) is true then perform IssueSteps(contentTimeline, closure()); return ~unused~
+  If _pipeline_ is invalid and _error_ is an internal error, issue the following steps on _contentTimeline_, and return. Content timeline steps:
+perform Reject(promise, NewGPUPipelineErrorWithTheReason("internal"))
+  Reject _promise_ with a `GPUPipelineError` with `reason` *"internal"*.
+if IsInvalid(pipeline) is true and IsAValidationError(error) is true then perform IssueSteps(contentTimeline, closure()); return ~unused~
+  If _pipeline_ is invalid and _error_ is a validation error, issue the following steps on _contentTimeline_, and return. Content timeline steps:
+perform Reject(promise, NewGPUPipelineErrorWithTheReason("validation"))
+  Reject _promise_ with a `GPUPipelineError` with `reason` *"validation"*.
+let vertexBufferCount = OnePastTheLastNonNullEntry(descriptor["vertex"]["buffers"])
+  Let _vertexBufferCount_ be the index of the last non-null entry in _descriptor_.`vertex`.`buffers`, plus 1; or 0 if there are none.
+let (pipeline, error) = CreateARenderPipelineCapturingErrors(thisObject, descriptor)
+  Let _pipeline_ be a new `GPURenderPipeline` created as if _thisObject_.`createRenderPipeline()` was called with _descriptor_, except capturing any errors as _error_, rather than dispatching them to the device.
+if IsAShaderStageOutputOf("sample_mask", descriptor["fragment"]) is true then
+  If the sample_mask builtin is a shader stage output of _descriptor_.`fragment`:
+if IsAShaderStageOutputOf("frag_depth", descriptor["fragment"]) is true then
+  If the frag_depth builtin is a shader stage output of _descriptor_.`fragment`:
+if descriptor["depthStencil"] is not present or HasADepthAspect(descriptor["depthStencil"]["format"]) is false then return false
+  • _descriptor_.`depthStencil` must be provided, and _descriptor_.`depthStencil`.`format` must have a depth aspect.
+if IsAShaderStageInputOf("sample_mask", descriptor["fragment"]) is true or IsAShaderStageOutputOf("sample_mask", descriptor["fragment"]) is true then return false
+  • The sample_mask builtin must not be a shader stage input or shader stage output of _descriptor_.`fragment`.
+if IsAShaderStageInputOf("sample_index", descriptor["fragment"]) is true then return false
+  • The sample_index builtin must not be a shader stage input of _descriptor_.`fragment`.
+if #isEmpty(descriptor["fragment"]["targets"]) or descriptor["fragment"]["targets"][0] is null then return false
+  • _descriptor_.`fragment`.`targets`[0] must exist and be non-null.
+if IsBlendable(descriptor["fragment"]["targets"][0]["format"], device) is false or HasAnAlphaChannel(descriptor["fragment"]["targets"][0]["format"]) is false then return false
+  • _descriptor_.`fragment`.`targets`[0].`format` must be a `GPUTextureFormat` which is blendable and has an alpha channel.
+if HasANonNullValue(OptionalEntry(descriptor, "fragment", "targets")) is false and descriptor["depthStencil"] is not present then return false
+  • There must exist at least one attachment, either: • A non-`null` value in _descriptor_.`fragment`.`targets`, or • A _descriptor_.`depthStencil`.
+if InterpolationTypeOf(variable) is ~linear~ then return false
+  If the interpolation of the _variable_ is linear, return `false`.
+if InterpolationTypeOf(variable) is ~flat~ and InterpolationSamplingOf(variable) is not ~either~ then return false
+  If the interpolation of the _variable_ is flat and the interpolation sampling is not either, return `false`.
+if InterpolationSamplingOf(variable) is ~sample~ then return false
+  If the interpolation sampling of the _variable_ is sample, return `false`.
+if IsAShaderStageOutputOf("clip_distances", descriptor["vertex"]) is true then
+  If clip_distances is declared in the output of _descriptor_.`vertex`:
+let clipDistancesSize = ArraySizeOfTheClipDistancesOf(descriptor["vertex"])
+  Let _clipDistancesSize_ be the array size of clip_distances.
+if #listLength(UserDefinedOutputsOf(descriptor["vertex"])) > maxVertexShaderOutputVariables then return false
+  • There must be no more than _maxVertexShaderOutputVariables_ user-defined outputs for _descriptor_.`vertex`.
+if some output in UserDefinedOutputsOf(descriptor["vertex"]) satisfies (LocationOf(output) > maxVertexShaderOutputLocation) then return false
+  • The location of each user-defined output of _descriptor_.`vertex` must be ≤ _maxVertexShaderOutputLocation_.
+for each output in UserDefinedOutputsOf(descriptor["vertex"])
+  For each user-defined _output_ of _descriptor_.`vertex`:
+for each builtin in InterStageBuiltinsOf(descriptor["fragment"])
+  For each of the Inter-Stage Builtins that are an input of _descriptor_.`fragment`:
+if some input in UserDefinedInputsOf(descriptor["fragment"]) satisfies (HasAMatchingOutput(input, UserDefinedOutputsOf(descriptor["vertex"])) is false) then return false
+  • For each user-defined input of _descriptor_.`fragment` there must be a user-defined output of _descriptor_.`vertex` that location, type, and interpolation of the input.
+if #listLength(UserDefinedInputsOf(descriptor["fragment"])) > maxFragmentShaderInputVariables then return false
+  • There must be no more than _maxFragmentShaderInputVariables_ user-defined inputs for _descriptor_.`fragment`.
+assert every input in UserDefinedInputsOf(descriptor["fragment"]) satisfies (LocationOf(input) < LimitsOf(device)["maxInterStageShaderVariables"])
+  Assert that the location of each user-defined input of _descriptor_.`fragment` is less than _device_.limits.`maxInterStageShaderVariables`.
+note "nothing"
+  (This follows from the above rules.)
+for each input in UserDefinedInputsOf(descriptor["fragment"])
+  For each user-defined _input_ of _descriptor_.`fragment`:
+for each output in ShaderStageOutputsOf(descriptor)
+  For each shader stage output _output_:
+for each tuple (index, colorState) in NonNullValuesByTheirIndex(descriptor["targets"])
+  For each _index_ of the indices of _descriptor_.`targets` containing a non-`null` value _colorState_:
+if SupportsRenderAttachment(colorState["format"], device) is false then return false
+  • _colorState_.`format` must be listed in § 26.1.1 Plain color formats with `RENDER_ATTACHMENT` capability.
+if IsBlendable(colorState["format"], device) is false then return false
+  • The _colorState_.`format` must be blendable.
+if IsValidGPUBlendComponent(colorState["blend"]["color"], device) is false then return false
+  • _colorState_.`blend`.`color` must be a valid GPUBlendComponent.
+if IsValidGPUBlendComponent(colorState["blend"]["alpha"], device) is false then return false
+  • _colorState_.`blend`.`alpha` must be a valid GPUBlendComponent.
+if colorState["blend"]["color"]["srcFactor"] is one of ("src1", "one-minus-src1", "src1-alpha", "one-minus-src1-alpha") or colorState["blend"]["color"]["dstFactor"] is one of ("src1", "one-minus-src1", "src1-alpha", "one-minus-src1-alpha") or colorState["blend"]["alpha"]["srcFactor"] is one of ("src1", "one-minus-src1", "src1-alpha", "one-minus-src1-alpha") or colorState["blend"]["alpha"]["dstFactor"] is one of ("src1", "one-minus-src1", "src1-alpha", "one-minus-src1-alpha") then
+  If _colorState_.`blend`.`color`.`srcFactor` or _colorState_.`blend`.`color`.`dstFactor` or _colorState_.`blend`.`alpha`.`srcFactor` or _colorState_.`blend`.`alpha`.`dstFactor` uses the second input of the corresponding blending unit (is any of *"src1"*, *"one-minus-src1"*, *"src1-alpha"*, *"one-minus-src1-alpha"*), then:
+for each output in OutputsWithTheLocation(entryPoint, index)
+  For each shader stage output value _output_ with location attribute equal to _index_ in _entryPoint_:
+if NumberOfComponentsOf(output) < NumberOfComponentsOfTheFormat(colorState["format"]) then return false
+  • For each component in _colorState_.`format`, there must be a corresponding component in _output_.
+note "(That is, RGBA requires vec4, RGB requires vec3 or vec4, RG requires vec2 or vec3 or vec4.)"
+  (That is, RGBA requires vec4, RGB requires vec3 or vec4, RG requires vec2 or vec3 or vec4.)
+if SampleTypesOf(colorState["format"]) contains "float" or SampleTypesOf(colorState["format"]) contains "unfilterable-float" then
+  If the `GPUTextureSampleType`s for _colorState_.`format` (defined in § 26.1 Texture Format Capabilities) is *"float"* and/or *"unfilterable-float"*:
+if ScalarKindOf(output) is not ~floating-point~ then return false
+  • _output_ must have a floating-point scalar type.
+else if SampleTypesOf(colorState["format"]) contains "sint" then
+  Otherwise, if the `GPUTextureSampleType`s for _colorState_.`format` (defined in § 26.1 Texture Format Capabilities) is *"sint"*:
+if ScalarKindOf(output) is not ~signed integer~ then return false
+  • _output_ must have a signed integer scalar type.
+else if SampleTypesOf(colorState["format"]) contains "uint" then
+  Otherwise, if the `GPUTextureSampleType`s for _colorState_.`format` (defined in § 26.1 Texture Format Capabilities) is *"uint"*:
+if ScalarKindOf(output) is not ~unsigned integer~ then return false
+  • _output_ must have an unsigned integer scalar type.
+if colorState["blend"] is present and (colorState["blend"]["color"]["srcFactor"] is one of ("src-alpha", "one-minus-src-alpha", "src-alpha-saturated", "src1-alpha", "one-minus-src1-alpha") or colorState["blend"]["color"]["dstFactor"] is one of ("src-alpha", "one-minus-src-alpha", "src-alpha-saturated", "src1-alpha", "one-minus-src1-alpha")) then
+  If _colorState_.`blend` is provided and _colorState_.`blend`.`color`.`srcFactor` or.`dstFactor` uses the source alpha (is any of *"src-alpha"*, *"one-minus-src-alpha"*, *"src-alpha-saturated"*, *"src1-alpha"* or *"one-minus-src1-alpha"*), then:
+if NumberOfComponentsOf(output) is not 4 then return false
+  • _output_ must have an alpha channel (that is, it must be a vec4).
+if HasAnOutputWithBlendSourceZero(entryPoint, index) is false then return false
+  • _entryPoint_ must have a shader stage output with location equal to _index_ and blend_src omitted or equal to 0.
+if UseDualSourceBlending(entryPoint) is false then return false
+  • All the shader stage outputs with location in _entryPoint_ must be in one struct and use dual source blending.
+for each function in FunctionsInTheShaderStage(entryPoint)
+  For each _function_ in the functions in the shader stage rooted at _entryPoint_:
+if function is one of ("dpdxFine", "dpdyFine", "fwidthFine") then return false
+  • _function_ must not be dpdxFine, dpdyFine, or fwidthFine.
+let formats = « »
+  Let _formats_ be an empty list<`GPUTextureFormat`?>.
+if not (component["srcFactor"] is "one" and component["dstFactor"] is "one") then return false
+  • _component_.`srcFactor` and _component_.`dstFactor` must both be *"one"*.
+if RequiresAFeatureThatIsNotIn(component["srcFactor"], FeaturesOf(device)) is true or RequiresAFeatureThatIsNotIn(component["dstFactor"], FeaturesOf(device)) is true then
+  If _component_.`srcFactor` or _component_.`dstFactor` requires a feature according to the `GPUBlendFactor` table and _device_.[[features]] does not contain the feature:
+let r = MinimumPositiveRepresentableValueOf(format)
+  Let _r_ be the minimum positive representable value > 0 in the _format_ converted to a 32-bit float.
+let maxDepthSlope = MaximumDepthSlopeOf(fragment)
+  Let _maxDepthSlope_ be the maximum of the horizontal and vertical slopes of the fragment's depth value.
+if IsAUnormFormat(format) is true then
+  If _format_ is a unorm format:
+let bias = state["depthBias"] * r + state["depthBiasSlopeScale"] * maxDepthSlope
+  Let _bias_ be (`float`)_state_.`depthBias` * _r_ + _state_.`depthBiasSlopeScale` * _maxDepthSlope_.
+else if IsAFloatFormat(format) is true then
+  Otherwise, if _format_ is a float format:
+let bias = state["depthBias"] * 2 ^ (ExponentOf(MaximumDepthInThePrimitiveOf(fragment)) - r) + state["depthBiasSlopeScale"] * maxDepthSlope
+  Let _bias_ be (`float`)_state_.`depthBias` * 2^(`exp`(`max` `depth` `in` `primitive`) - _r_) + _state_.`depthBiasSlopeScale` * _maxDepthSlope_.
+set fragment.[[depth]] = fragment.[[depth]] + bias
+  Set the fragment depth value to `fragment` `depth` `value` + _bias_.
+if ItsValueOrNull(descriptor, "depthWriteEnabled") is true or (descriptor["depthCompare"] is present and descriptor["depthCompare"] is not "always") then
+  If _descriptor_.`depthWriteEnabled` is `true` or _descriptor_.`depthCompare` is provided and not *"always"*:
+if HasADepthAspect(descriptor["format"]) is false then return false
+  • _descriptor_.`format` must have a depth component.
+if IsTheDefaultStencilFaceState(descriptor["stencilFront"]) is false or IsTheDefaultStencilFaceState(descriptor["stencilBack"]) is false then
+  If _descriptor_.`stencilFront` or _descriptor_.`stencilBack` are not the default values:
+if HasAStencilAspect(descriptor["format"]) is false then return false
+  • _descriptor_.`format` must have a stencil component.
+if HasADepthAspect(descriptor["format"]) is true then
+  If _descriptor_.`format` has a depth component:
+for each attrib in descriptor["attributes"]
+  For each attribute _attrib_ in the list _descriptor_.`attributes`:
+for each vertexBuffer in NonNullValuesOf(descriptor["buffers"]) do if ValidatingGPUVertexBufferLayout(device, vertexBuffer) is false then return false
+  • Each _vertexBuffer_ layout descriptor in the list _descriptor_.`buffers` must pass validating GPUVertexBufferLayout(_device_, _vertexBuffer_).
+let totalEffectiveVertexAttributes = NumberOfAllAttributes(descriptor["buffers"])
+  Let _totalEffectiveVertexAttributes_ be the sum of _vertexBuffer_.`attributes`.size, over every _vertexBuffer_ in _descriptor_.`buffers`.
+if IsAShaderStageInputOf("vertex_index", descriptor["vertex"]) is true then
+  If the vertex_index builtin is a shader stage input of _descriptor_.`vertex`:
+if IsAShaderStageInputOf("instance_index", descriptor["vertex"]) is true then
+  If the instance_index builtin is a shader stage input of _descriptor_.`vertex`:
+for each tuple (T, attrib) in attributes
+  _T_ must be compatible with _attrib_.`format`'s vertex data type: ↪
+if ScalarTypeOf(T) is not "f32" then return false
+  • _T_ must be `f32` or `vecN<f32>`.
+if ScalarTypeOf(T) is not "u32" then return false
+  • _T_ must be `u32` or `vecN<u32>`.
+if ScalarTypeOf(T) is not "i32" then return false
+  • _T_ must be `i32` or `vecN<i32>`.
+if IsValid(imageCopyBuffer["buffer"]) is false then return false
+  • _imageCopyBuffer_.`buffer` must be a valid `GPUBuffer`.
+let depthSliceOrLayer = ArrayLayerOf(texture, index)
+  Let _depthSliceOrLayer_ be array layer _index_ of _texture_.
+let depthSliceOrLayer = DepthSliceOf(texture, index)
+  Let _depthSliceOrLayer_ be depth slice _index_ of _texture_.
+let textureMip = MipLevelOf(depthSliceOrLayer, copyTexture["mipLevel"])
+  Let _textureMip_ be mip level _copyTexture_.`mipLevel` of _depthSliceOrLayer_.
+return AspectOf(textureMip, copyTexture["aspect"])
+  Return aspect _copyTexture_.`aspect` of _textureMip_.
+if IsValid(texelCopyTextureInfo["texture"]) is false then return false
+  • _texelCopyTextureInfo_.`texture` must be a valid `GPUTexture`.
+if (IsADepthOrStencilFormat(texelCopyTextureInfo["texture"].[[format]]) is true or texelCopyTextureInfo["texture"].[[sampleCount]] > 1) and IsTheExtent(PhysicalSubresourceSize(texelCopyTextureInfo), copySize) is false then return false
+  • The GPUTexelCopyTextureInfo physical subresource size of _texelCopyTextureInfo_ is equal to _copySize_ if either of the following conditions is true: • _texelCopyTextureInfo_.`texture`.`format` is a depth-stencil format. • _texelCopyTextureInfo_.`texture`.`sampleCount` > 1.
+
+[line]
+if some previousEntry in EntriesWithTheBinding(groupDescs[group], binding) satisfies (previousEntry is not null) then
+  If _groupDescs_[_group_] has an entry _previousEntry_ with `binding` equal to _binding_:
+if some samplerBinding in NonComparisonSamplerBindingsUsedIn(call) satisfies (IsASampledOrDepthTexture(textureBinding) is true) then
+  If _textureBinding_ is of type sampled texture or depth texture and _call_ uses a sampler binding _samplerBinding_ of type `sampler` (excluding `sampler_comparison`):
+for each colorState in NonNullValuesOf(descriptor["targets"])
+  All non-null `GPUColorTargetState`s _colorState_ in _descriptor_.`targets` must have equal values for each of the following members:
+if HasTheSameValueInAll(descriptor["targets"], OptionalEntry(colorState, "blend", "color"), "color") is false then return false
+  • _colorState_.`blend`.`color`
+if HasTheSameValueInAll(descriptor["targets"], OptionalEntry(colorState, "blend", "alpha"), "alpha") is false then return false
+  • _colorState_.`blend`.`alpha`
+if HasTheSameValueInAll(descriptor["targets"], colorState["writeMask"], "writeMask") is false then return false
+  • _colorState_.`writeMask`
+if IsADepthOrStencilFormat(texture.[[format]]) is true then
+  If _texture_.`format` is a depth-or-stencil format format:
+if RefersToASingleAspect(texelCopyTextureInfo["aspect"], texture.[[format]]) is false then return false
+  • _texelCopyTextureInfo_.`aspect` must refer to a single aspect of _texture_.`format`.
+if IsAValidTexelCopySource(texture.[[format]], texelCopyTextureInfo["aspect"]) is false then return false
+  • That aspect must be a valid texel copy source according to § 26.1.2 Depth-stencil formats.
+if IsAValidTexelCopyDestination(texture.[[format]], texelCopyTextureInfo["aspect"]) is false then return false
+  • That aspect must be a valid texel copy destination according to § 26.1.2 Depth-stencil formats.
+set aspectSpecificFormat = AspectSpecificFormat(texture.[[format]], texelCopyTextureInfo["aspect"])
+  Set _aspectSpecificFormat_ to the aspect-specific format according to § 26.1.2 Depth-stencil formats.
+if heightInBlocks > 1 and layout["bytesPerRow"] is not present then return false
+  • If _heightInBlocks_ > 1, _layout_.`bytesPerRow` must be specified.
+if DepthOrArrayLayersOfAnExtent(copyExtent) > 1 and (layout["bytesPerRow"] is not present or layout["rowsPerImage"] is not present) then return false
+  • If _copyExtent_.depthOrArrayLayers > 1, _layout_.`bytesPerRow` and _layout_.`rowsPerImage` must be specified.
+if layout["bytesPerRow"] is present and layout["bytesPerRow"] < bytesInLastRow then return false
+  • If specified, _layout_.`bytesPerRow` must be ≥ _bytesInLastRow_.
+if layout["rowsPerImage"] is present and layout["rowsPerImage"] < heightInBlocks then return false
+  • If specified, _layout_.`rowsPerImage` must be ≥ _heightInBlocks_.
+let bytesPerRow = ItsValueOrZero(layout, "bytesPerRow"); let rowsPerImage = ItsValueOrZero(layout, "rowsPerImage")
+  Let: • _bytesPerRow_ be _layout_.`bytesPerRow` ?? 0. • _rowsPerImage_ be _layout_.`rowsPerImage` ?? 0.
+if layout["offset"] + requiredBytesInCopy > byteSize then return false
+  • The layout fits inside the linear data: _layout_.`offset` + _requiredBytesInCopy_ ≤ _byteSize_.
+perform WhenExecutedAsPartOfACommandBuffer(encoder, closure(commandBuffer))
+  When _command_ is executed as part of a `GPUCommandBuffer`:
+perform IssueTheStepsOf(command)
+  Issue the steps of _command_.
+let attachmentRegions = « »
+  Let _attachmentRegions_ be a list of [texture subresource, `depthSlice`?] pairs, initially empty.
+note "Each pair describes the region of the texture to be rendered to, which includes a single depth slice for *\"3d\"* textures only."
+  Each pair describes the region of the texture to be rendered to, which includes a single depth slice for *"3d"* textures only.
+#append(« colorAttachment["view"], ItsValueOrNull(colorAttachment, "depthSlice") », attachmentRegions)
+  Add [_colorAttachment_.`view`, _colorAttachment_.`depthSlice` ?? `null`] to _attachmentRegions_.
+if GPURenderPassDescriptorValidUsage(thisObject.[[device]], descriptor) is false then return false
+  • _descriptor_ must meet the Valid Usage rules given device _thisObject_.[[device]].
+if ArePairwiseDisjoint(attachmentRegions) is false then return false
+  • The set of texture regions in _attachmentRegions_ must be pairwise disjoint.
+note "That is, no two texture regions may overlap."
+  That is, no two texture regions may overlap.
+for each subresource in SubresourcesOfTheRegions(attachmentRegions) do perform AddASubresource(subresource, pass.[[usage scope]], ~attachment~)
+  Add each texture subresource in _attachmentRegions_ to _pass_.[[usage scope]] with usage attachment.
+for each subresource in SubresourcesWithTheAspect(depthStencilView, "depth") do perform AddASubresource(subresource, pass.[[usage scope]], AttachmentUsageOf(depthStencilAttachment["depthReadOnly"]))
+  Add the depth subresource of _depthStencilView_, if any, to _pass_.[[usage scope]] with usage attachment-read if _depthStencilAttachment_.`depthReadOnly` is true, or attachment otherwise.
+for each subresource in SubresourcesWithTheAspect(depthStencilView, "stencil") do perform AddASubresource(subresource, pass.[[usage scope]], AttachmentUsageOf(depthStencilAttachment["stencilReadOnly"]))
+  Add the stencil subresource of _depthStencilView_, if any, to _pass_.[[usage scope]] with usage attachment-read if _depthStencilAttachment_.`stencilReadOnly` is true, or attachment otherwise.
+if timestampWrites["beginningOfPassWriteIndex"] is present then perform AppendACommand(thisObject.[[commands]], closure())
+  If _timestampWrites_.`beginningOfPassWriteIndex` is provided, append a GPU command to _thisObject_.[[commands]] with the following steps:
+perform WriteTheCurrentQueueTimestamp(timestampWrites["querySet"], timestampWrites["beginningOfPassWriteIndex"], CurrentQueueTimestamp())
+  Before the pass commands begin executing, write the current queue timestamp into index _timestampWrites_.`beginningOfPassWriteIndex` of _timestampWrites_.`querySet`.
+if timestampWrites["endOfPassWriteIndex"] is present then set pass.[[endTimestampWrite]] = ACommandWith(closure())
+  If _timestampWrites_.`endOfPassWriteIndex` is provided, set _pass_.[[endTimestampWrite]] to a GPU command with the following steps:
+perform WriteTheCurrentQueueTimestamp(timestampWrites["querySet"], timestampWrites["endOfPassWriteIndex"], CurrentQueueTimestamp())
+  After the pass commands finish executing, write the current queue timestamp into index _timestampWrites_.`endOfPassWriteIndex` of _timestampWrites_.`querySet`.
+set TheExecutingCommandBuffer(thisObject).[[renderState]] = ANewRenderState(descriptor)
+  Let the [[renderState]] of the currently executing `GPUCommandBuffer` be a new RenderState.
+let colorSubregion = DepthSliceOfAView(colorView, colorAttachment["depthSlice"])
+  Let _colorSubregion_ be _colorAttachment_.`depthSlice` of _colorView_.
+perform LoadIntoTheFramebufferMemoryOf(colorSubregion)
+  Ensure the contents of _colorSubregion_ are loaded into the framebuffer memory associated with _colorSubregion_.
+perform SetEveryTexelOfTheFramebufferMemory(colorSubregion, ClearValueOf(colorAttachment))
+  Set every texel of the framebuffer memory associated with _colorSubregion_ to _colorAttachment_.`clearValue`.
+assert depthStencilAttachment["depthReadOnly"] is true; perform LoadIntoTheFramebufferMemoryOf(AspectOfAView(depthStencilView, "depth"))
+  Assert that _depthStencilAttachment_.`depthReadOnly` is `true` and ensure the contents of the depth subresource of _depthStencilView_ are loaded into the framebuffer memory associated with _depthStencilView_.
+perform LoadIntoTheFramebufferMemoryOf(AspectOfAView(depthStencilView, "depth"))
+  Ensure the contents of the depth subresource of _depthStencilView_ are loaded into the framebuffer memory associated with _depthStencilView_.
+perform SetEveryTexelOfTheFramebufferMemory(AspectOfAView(depthStencilView, "depth"), depthStencilAttachment["depthClearValue"])
+  Set every texel of the framebuffer memory associated with the depth subresource of _depthStencilView_ to _depthStencilAttachment_.`depthClearValue`.
+assert depthStencilAttachment["stencilReadOnly"] is true; perform LoadIntoTheFramebufferMemoryOf(AspectOfAView(depthStencilView, "stencil"))
+  Assert that _depthStencilAttachment_.`stencilReadOnly` is `true` and ensure the contents of the stencil subresource of _depthStencilView_ are loaded into the framebuffer memory associated with _depthStencilView_.
+perform LoadIntoTheFramebufferMemoryOf(AspectOfAView(depthStencilView, "stencil"))
+  Ensure the contents of the stencil subresource of _depthStencilView_ are loaded into the framebuffer memory associated with _depthStencilView_.
+perform SetEveryTexelOfTheFramebufferMemory(AspectOfAView(depthStencilView, "stencil"), depthStencilAttachment["stencilClearValue"])
+  Set every texel of the framebuffer memory associated with the stencil subresource _depthStencilView_ to _depthStencilAttachment_.`stencilClearValue`.
+if source is destination then return false
+  • _source_ and _destination_ are not the same `GPUBuffer`.
+perform CopyBytes(source, sourceOffset, destination, destinationOffset, size)
+  Copy _size_ bytes of _source_, beginning at _sourceOffset_, into _destination_, beginning at _destinationOffset_.
+perform SetBytesToZero(buffer, offset, size)
+  Set _size_ bytes of _buffer_ to 0 starting at _offset_.
+assert AreIntegers(« dstBlockOriginX, dstBlockOriginY, blockColumns, blockRows ») is true
+  Assert that _dstBlockOriginX_, _dstBlockOriginY_, _blockColumns_, and _blockRows_ are integers.
+let blockOffset = TexelBlockByteOffset(source, x, y, z, destination["texture"])
+  Let _blockOffset_ be the texel block byte offset of _source_ for (_x_, _y_, _z_) of _destination_.`texture`.
+perform SetTexelBlock(dstSubregion, dstBlockOriginX + x, dstBlockOriginY + y, TexelBlockAt(source["buffer"], blockOffset))
+  Set texel block (_dstBlockOriginX_ + _x_, _dstBlockOriginY_ + _y_) of _dstSubregion_ to be an equivalent texel representation to the texel block described by _source_.`buffer` at offset _blockOffset_.
+if thisObject.[[device]].[[features]] does not contain "core-features-and-limits" then
+  If device.[[features]] does not contain *"core-features-and-limits"*:
+assert AreIntegers(« srcBlockOriginX, srcBlockOriginY, blockColumns, blockRows ») is true
+  Assert that _srcBlockOriginX_, _srcBlockOriginY_, _blockColumns_, and _blockRows_ are integers.
+let blockOffset = TexelBlockByteOffset(destination, x, y, z, source["texture"])
+  Let _blockOffset_ be the texel block byte offset of _destination_ for (_x_, _y_, _z_) of _source_.`texture`.
+perform WriteTexelBlockAt(destination["buffer"], blockOffset, TexelBlockOf(srcSubregion, srcBlockOriginX + x, srcBlockOriginY + y))
+  Set _destination_.`buffer` at offset _blockOffset_ to be an equivalent texel representation to texel block (_srcBlockOriginX_ + _x_, _srcBlockOriginY_ + _y_) of _srcSubregion_.
+if AreCopyCompatible(srcTexture.[[format]], dstTexture.[[format]]) is false then return false
+  • _srcTexture_.`format` and _dstTexture_.`format` must be copy-compatible.
+if IsADepthOrStencilFormat(srcTexture.[[format]]) is true then
+  If _srcTexture_.`format` is a depth-stencil format:
+if RefersToAllAspects(source["aspect"], srcTexture.[[format]]) is false or RefersToAllAspects(destination["aspect"], dstTexture.[[format]]) is false then return false
+  • _source_.`aspect` and _destination_.`aspect` must both refer to all aspects of _srcTexture_.`format` and _dstTexture_.`format`, respectively.
+if AreDisjoint(SetOfSubresourcesForTextureCopy(source, copySize), SetOfSubresourcesForTextureCopy(destination, copySize)) is false then return false
+  • The set of subresources for texture copy(_source_, _copySize_) and the set of subresources for texture copy(_destination_, _copySize_) are disjoint.
+if source["texture"].[[sampleCount]] is not 1 or destination["texture"].[[sampleCount]] is not 1 then return false
+  • _source_.`texture`.`sampleCount` and _destination_.`texture`.`sampleCount` must be 1.
+assert AreIntegers(« srcBlockOriginX, srcBlockOriginY, dstBlockOriginX, dstBlockOriginY, blockColumns, blockRows ») is true
+  Assert that _srcBlockOriginX_, _srcBlockOriginY_, _dstBlockOriginX_, _dstBlockOriginY_, _blockColumns_, and _blockRows_ are integers.
+perform SetTexelBlock(dstSubregion, dstBlockOriginX + x, dstBlockOriginY + y, TexelBlockOf(srcSubregion, srcBlockOriginX + x, srcBlockOriginY + y))
+  Set texel block (_dstBlockOriginX_ + _x_, _dstBlockOriginY_ + _y_) of _dstSubregion_ to be an equivalent texel representation to texel block (_srcBlockOriginX_ + _x_, _srcBlockOriginY_ + _y_) of _srcSubregion_.
+if firstQuery >= querySet.[[count]] then return false
+  • _firstQuery_ < the number of queries in _querySet_.
+if firstQuery + queryCount > querySet.[[count]] then return false
+  • (_firstQuery_ + _queryCount_) ≤ the number of queries in _querySet_.
+perform WriteTheQueryResult(destination, offset, querySet, queryIndex)
+  Set 8 bytes of _destination_, beginning at _offset_, to be the value of _querySet_ at _queryIndex_.
+let dynamicOffsetCount = DynamicOffsetCountOf(bindGroup)
+  Let _dynamicOffsetCount_ be 0 if _bindGroup_ is `null`, or _bindGroup_.[[layout]].[[dynamicOffsetCount]] if not.
+if IsAMultipleOf(dynamicOffset, LimitsOf(thisObject)["minUniformBufferOffsetAlignment"]) is false then return false
+  • _dynamicOffset_ must be a multiple of `minUniformBufferOffsetAlignment`.
+if IsAMultipleOf(dynamicOffset, LimitsOf(thisObject)["minStorageBufferOffsetAlignment"]) is false then return false
+  • _dynamicOffset_ must be a multiple of `minStorageBufferOffsetAlignment`.
+if not dynamicOffsetsDataStart + dynamicOffsetsDataLength <= LengthOfATypedArray(dynamicOffsetsData) then return false
+  • _dynamicOffsetsDataStart_ + _dynamicOffsetsDataLength_ must be ≤ _dynamicOffsetsData_.`length`.
+let dynamicOffsets = ElementsOfTheRange(dynamicOffsetsData, dynamicOffsetsDataStart, dynamicOffsetsDataLength)
+  Let _dynamicOffsets_ be a list containing the range, starting at index _dynamicOffsetsDataStart_, of _dynamicOffsetsDataLength_ elements of a copy of _dynamicOffsetsData_.
+for each entry in SortedByTheirBinding(bindGroup.[[entries]])
+  For each `GPUBindGroupEntry` _entry_ in _bindGroup_.[[entries]] ordered in increasing values of _entry_.`binding`:
+let bindingDescriptor = layout.[[entryMap]][entry["binding"]]
+  Let _bindingDescriptor_ be the `GPUBindGroupLayoutEntry` at _layout_.[[entryMap]][_entry_.`binding`]:
+for each tuple (index, bindGroupLayout) in NonNullValuesByTheirIndex(bindGroupLayouts)
+  All bind groups used by the pipeline must be set and compatible with the pipeline layout, determined as follows: For each pair of (`GPUIndex32` _index_, `GPUBindGroupLayout` _bindGroupLayout_) in _bindGroupLayouts_:
+if EffectiveBufferBindingSize(bound) < MinimumBufferBindingSizeInTheShader(pipeline, index, bindGroupEntry["binding"]) then return false
+  • effective buffer binding size(_bound_) must be ≥ minimum buffer binding size of the binding variable in _pipeline_'s shader that corresponds to _bindGroupEntry_.
+for each tuple (index1, bindGroupLayout1) in NonNullValuesByTheirIndex(bindGroupLayouts)
+  All bindings referring to the same `GPUTexture` must have compatible `GPUTextureView`s, determined as follows: For each pair of (`GPUIndex32` _index1_, `GPUBindGroupLayout` _bindGroupLayout1_) in _bindGroupLayouts_:
+for each tuple (index2, bindGroupLayout2) in NonNullValuesByTheirIndex(bindGroupLayouts)
+  For each pair of (`GPUIndex32` _index2_, `GPUBindGroupLayout` _bindGroupLayout2_) in _bindGroupLayouts_:
+for each entryPoint in EntryPointsWithImmediateData(pipeline)
+  For each immediate data variable that is statically used by any entry point in _pipeline_:
+let accessibleSlots = AccessibleSlotsOfTheType(T)
+  Let _accessibleSlots_ be AccessibleSlots(_T_) as defined in.
+let bufferBindings = « »
+  Let _bufferBindings_ be a list of (`GPUBufferBinding`, `boolean`) pairs, where the latter indicates whether the resource was used as writable.
+let textureViews = « »
+  Let _textureViews_ be a list of (`GPUTextureView`, `boolean`) pairs, where the latter indicates whether the resource was used as writable.
+for each tuple (bindGroupIndex, bindGroupLayout) in NonNullValuesByTheirIndex(pipeline.[[layout]].[[bindGroupLayouts]])
+  For each pair of (`GPUIndex32` _bindGroupIndex_, `GPUBindGroupLayout` _bindGroupLayout_) in _pipeline_.[[layout]].[[bindGroupLayouts]]:
+for each tuple (bindGroupLayoutEntry, resource) in RangesVisibleTo(bufferRanges, stage)
+  For each (`GPUBindGroupLayoutEntry` _bindGroupLayoutEntry_, `GPUBufferBinding` _resource_) in _bufferRanges_, in which _bindGroupLayoutEntry_.`visibility` contains _stage_:
+if bindGroupLayoutEntry["buffer"]["type"] is "storage" then let resourceWritable = true else let resourceWritable = false
+  Let _resourceWritable_ be (_bindGroupLayoutEntry_.`buffer`.`type` == *"storage"*).
+for each tuple (pastResource, pastResourceWritable) in bufferBindings
+  For each pair (`GPUBufferBinding` _pastResource_, `boolean` _pastResourceWritable_) in _bufferBindings_:
+if (resourceWritable is true or pastResourceWritable is true) and AreBufferBindingAliasing(pastResource, resource) is true then return true
+  If (_resourceWritable_ or _pastResourceWritable_) is true, and _pastResource_ and _resource_ are buffer-binding-aliasing, return `true`.
+for each tuple (bindGroupLayoutEntry, resource) in TextureViewsVisibleTo(bindGroupLayoutEntries, bindGroup, stage)
+  For each `GPUBindGroupLayoutEntry` _bindGroupLayoutEntry_ in _bindGroupLayoutEntries_, and corresponding `GPUTextureView` _resource_ in _bindGroup_, in which _bindGroupLayoutEntry_.`visibility` contains _stage_:
+let resourceWritable = IsAWritableAccessMode(bindGroupLayoutEntry["storageTexture"]["access"])
+  Let _resourceWritable_ be whether _bindGroupLayoutEntry_.`storageTexture`.`access` is a writable access mode.
+for each tuple (pastResource, pastResourceWritable) in textureViews
+  For each pair (`GPUTextureView` _pastResource_, `boolean` _pastResourceWritable_) in _textureViews_,
+if (resourceWritable is true or pastResourceWritable is true) and AreTextureViewAliasing(pastResource, resource) is true then return true
+  If (_resourceWritable_ or _pastResourceWritable_) is true, and _pastResource_ and _resource_ is texture-view-aliasing, return `true`.
+let elementType = ElementTypeOf(data)
+  If _data_ is an `ArrayBuffer` or `DataView`, let the element type be *"byte"*. Otherwise, _data_ is a TypedArray; let the element type be the type of the TypedArray.
+let dataElementCount = NumberOfElementsOf(data, elementType)
+  Let _dataElementCount_ be the size of _data_, in elements.
+if IsAMultipleOf(contentsSize * SizeOfTheElementType(elementType), 4) is false then return false
+  • _contentsSize_, converted to bytes, is a multiple of 4.
+let dataContents = ! GetACopyOfTheBytesHeldByTheBufferSource(data)
+  Let _dataContents_ be a copy of the bytes held by the buffer source _data_.
+let contents = BytesOfTheElements(dataContents, dataOffset, contentsSize, elementType)
+  Let _contents_ be the _contentsSize_ elements of _dataContents_ starting at an offset of _dataOffset_ elements.
+let contentsBytes = contentsSize * SizeOfTheElementType(elementType)
+  Let _contentsBytes_ be _contentsSize_ converted to bytes.
+for each tuple (i, b) in ByTheirIndex(contents)
+  For each byte _b_ at index _i_ in _contents_:
+let usageScope = MapOf()
+  Let _usageScope_ be an empty usage scope.
+if not (workgroupCountX <= LimitsOf(thisObject)["maxComputeWorkgroupsPerDimension"] and workgroupCountY <= LimitsOf(thisObject)["maxComputeWorkgroupsPerDimension"] and workgroupCountZ <= LimitsOf(thisObject)["maxComputeWorkgroupsPerDimension"]) then return false
+  • all of _workgroupCountX_, _workgroupCountY_ and _workgroupCountZ_ are ≤ _thisObject_.device.limits.`maxComputeWorkgroupsPerDimension`.
+let workgroupSize = ComputedWorkgroupSizeOf(bindingState.[[pipeline]])
+  Let _workgroupSize_ be the computed workgroup size for _bindingState_.[[pipeline]].
+if UsesTheBuiltinValue(bindingState.[[pipeline]], "workgroup_index") is true and workgroupCountX * workgroupCountY * workgroupCountZ >= 2 ^ 32 then return false
+  • the entry point uses the workgroup_index built-in value and _workgroupCountX_ × _workgroupCountY_ × _workgroupCountZ_ is out of range of an unsigned 32-bit integer.
+if UsesTheBuiltinValue(bindingState.[[pipeline]], "global_invocation_index") is true and workgroupCountX * workgroupCountY * workgroupCountZ * workgroupSize >= 2 ^ 32 then return false
+  • the entry point uses the global_invocation_index built-in value and _workgroupCountX_ × _workgroupCountY_ × _workgroupCountZ_ × _workgroupSize_ is out of range of an unsigned 32-bit integer.
+let bindingState = SnapshotOfTheStateOf(thisObject)
+  Let _bindingState_ be a snapshot of _thisObject_'s current state.
+perform AddASubresource(indirectBuffer, usageScope, ~input~)
+  Add _indirectBuffer_ to _usageScope_ with usage input.
+if indirectOffset + 12 > indirectBuffer.[[size]] then return false
+  • _indirectOffset_ + sizeof(indirect dispatch parameters) ≤ _indirectBuffer_.`size`.
+if UsesTheBuiltinValue(bindingState.[[pipeline]], "workgroup_index") is true and workgroupCountX * workgroupCountY * workgroupCountZ >= 2 ^ 32 then return ~unused~
+  If the entry point uses the workgroup_index built-in value and _workgroupCountX_ × _workgroupCountY_ × _workgroupCountZ_ is out of range of an unsigned 32-bit integer return.
+if UsesTheBuiltinValue(bindingState.[[pipeline]], "global_invocation_index") is true and workgroupCountX * workgroupCountY * workgroupCountZ * workgroupSize >= 2 ^ 32 then return ~unused~
+  If the entry point uses the global_invocation_index built-in value and _workgroupCountX_ × _workgroupCountY_ × _workgroupCountZ_ × _workgroupSize_ is out of range of an unsigned 32-bit integer return.
+if GPURenderPassColorAttachmentValidUsage(colorAttachment) is false then return false
+  • _colorAttachment_ must meet the GPURenderPassColorAttachment Valid Usage rules.
+if GPURenderPassDepthStencilAttachmentValidUsage(thisObject["depthStencilAttachment"]) is false then return false
+  • _thisObject_.`depthStencilAttachment` must meet the GPURenderPassDepthStencilAttachment Valid Usage rules.
+if HasANonNullValue(thisObject["colorAttachments"]) is false and thisObject["depthStencilAttachment"] is not present then return false
+  • There must exist at least one attachment, either: • A non-`null` value in _thisObject_.`colorAttachments`, or • A _thisObject_.`depthStencilAttachment`.
+if HaveTheSameSampleCount(thisObject["colorAttachments"], ItsValueOrNull(thisObject, "depthStencilAttachment")) is false then return false
+  • All `view`s in non-`null` members of _thisObject_.`colorAttachments`, and _thisObject_.`depthStencilAttachment`.`view` if present, must have equal `sampleCount`s.
+if HaveTheSameRenderExtent(thisObject["colorAttachments"], ItsValueOrNull(thisObject, "depthStencilAttachment")) is false then return false
+  • For each `view` in non-`null` members of _thisObject_.`colorAttachments` and _thisObject_.`depthStencilAttachment`.`view`, if present, the [[renderExtent]] must match.
+if thisObject["depthSlice"] is not present or thisObject["depthSlice"] >= DepthOrArrayLayersOfAnExtent(LogicalMiplevelSpecificTextureExtent(DescriptorOf(renderTexture), renderViewDescriptor["baseMipLevel"])) then return false
+  • _thisObject_.`depthSlice` must be provided and must be < the depthOrArrayLayers of the logical miplevel-specific texture extent of the _renderTexture_ subresource at mipmap level _renderViewDescriptor_.`baseMipLevel`.
+if CanBeConvertedToATexelValue(ClearValueOf(thisObject), renderViewDescriptor["format"]) is false then return false
+  • Converting the IDL value _thisObject_.`clearValue` to a texel value of texture format _renderViewDescriptor_.`format` must not throw a `TypeError`.
+if IsANon3DRenderableTextureView(thisObject["resolveTarget"]) is false then return false
+  • _thisObject_.`resolveTarget` must be a non-3d renderable texture view.
+if IsTheExtent(thisObject["resolveTarget"].[[renderExtent]], thisObject["view"].[[renderExtent]]) is false then return false
+  • _thisObject_.`resolveTarget`.[[renderExtent]] and _thisObject_.`view`.[[renderExtent]] must match.
+if SupportsResolve(resolveViewDescriptor["format"], resolveTexture) is false then return false
+  • _resolveViewDescriptor_.`format` must support resolve according to § 26.1.1 Plain color formats.
+if descriptor["dimension"] is not one of ("2d", "2d-array", "3d") then return false
+  • _descriptor_.`dimension` must be *"2d"* or *"2d-array"* or *"3d"*.
+if RefersToAllAspects(descriptor["aspect"], view.[[texture]].[[format]]) is false then return false
+  • _descriptor_.`aspect` must refer to all aspects of _view_.[[texture]].
+for each format in NonNullValuesOf(formats)
+  For each non-null _format_ in _formats_.
+set total = RoundedUpToAMultipleOf(total, renderTargetComponentAlignment)
+  Round _total_ up to the smallest multiple of _renderTargetComponentAlignment_ greater than or equal to _total_.
+if IsADepthOrStencilFormat(thisObject["view"].[[descriptor]]["format"]) is false then return false
+  • _thisObject_.`view` must have a depth-or-stencil format.
+if ItsValueOrNull(thisObject, "depthLoadOp") is "clear" and (thisObject["depthClearValue"] is not present or thisObject["depthClearValue"] < 0 or thisObject["depthClearValue"] > 1) then return false
+  • If _thisObject_.`depthLoadOp` is *"clear"*, _thisObject_.`depthClearValue` must be provided and must be between 0.0 and 1.0, inclusive.
+if HasADepthAspect(format) is true and thisObject["depthReadOnly"] is false then
+  If _format_ has a depth aspect and _thisObject_.`depthReadOnly` is `false`:
+if HasAStencilAspect(format) is true and thisObject["stencilReadOnly"] is false then
+  If _format_ has a stencil aspect and _thisObject_.`stencilReadOnly` is `false`:
+if HasADepthAspect(format) is true then
+  If _format_ has a depth aspect:
+if HasAStencilAspect(format) is true then
+  If _format_ has a stencil aspect:
+if colorTarget is not null then #append(colorTarget["format"], layout["colorFormats"]) else #append(null, layout["colorFormats"])
+  Append _colorTarget_.`format` to _layout_.`colorFormats` if _colorTarget_ is not `null`, or append `null` otherwise.
+perform ResolveTheSamplesOf(colorSubregion, colorAttachment["resolveTarget"])
+  Resolve the multiple samples of every texel of _colorSubregion_ to a single sample and copy to _colorAttachment_.`resolveTarget`.
+perform StoreTheFramebufferMemoryOf(colorSubregion)
+  Ensure the contents of the framebuffer memory associated with _colorSubregion_ are stored in _colorSubregion_.
+perform SetEveryTexelToZero(colorSubregion)
+  Set every texel of _colorSubregion_ to zero.
+assert depthStencilAttachment["depthReadOnly"] is true
+  Assert that _depthStencilAttachment_.`depthReadOnly` is `true` and leave the depth subresource of _depthStencilView_ unchanged.
+perform StoreTheFramebufferMemoryOf(AspectOfAView(depthStencilView, "depth"))
+  Ensure the contents of the framebuffer memory associated with the depth subresource of _depthStencilView_ are stored in _depthStencilView_.
+perform SetEveryTexelToZero(AspectOfAView(depthStencilView, "depth"))
+  Set every texel in the depth subresource of _depthStencilView_ to zero.
+assert depthStencilAttachment["stencilReadOnly"] is true
+  Assert that _depthStencilAttachment_.`stencilReadOnly` is `true` and leave the stencil subresource of _depthStencilView_ unchanged.
+perform StoreTheFramebufferMemoryOf(AspectOfAView(depthStencilView, "stencil"))
+  Ensure the contents of the framebuffer memory associated with the stencil subresource of _depthStencilView_ are stored in _depthStencilView_.
+perform SetEveryTexelToZero(AspectOfAView(depthStencilView, "stencil"))
+  Set every texel in the stencil subresource _depthStencilView_ to zero.
+perform WhenExecutedAsPartOfACommandBuffer(encoder, closure(commandBuffer))
+  When _command_ is executed as part of a `GPUCommandBuffer` _commandBuffer_:
+perform IssueTheStepsOf(command, commandBuffer.[[renderState]])
+  Issue the steps of _command_ with _commandBuffer_.[[renderState]] as _renderState_.
+if pipeline.[[writesDepth]] is true and thisObject.[[depthReadOnly]] is not false then return false
+  • If _pipeline_.[[writesDepth]]: _thisObject_.[[depthReadOnly]] must be `false`.
+if pipeline.[[writesStencil]] is true and thisObject.[[stencilReadOnly]] is not false then return false
+  • If _pipeline_.[[writesStencil]]: _thisObject_.[[stencilReadOnly]] must be `false`.
+if IsAMultipleOf(offset, ByteSizeOfTheIndexFormat(indexFormat)) is false then return false
+  • _offset_ is a multiple of _indexFormat_'s byte size.
+if buffer is null then let bufferSize = 0 else let bufferSize = buffer.[[size]]
+  Let _bufferSize_ be 0 if _buffer_ is `null`, or _buffer_.`size` if not.
+if ValidToDraw(thisObject) is false then return false
+  • It must be valid to draw with _thisObject_.
+for each slot in IntegersBetween(0, #listLength(buffers) - 1)
+  For each `GPUIndex32` _slot_ from 0 to _buffers_.size (non-inclusive):
+let lastStride = GreatestEndOfTheAttributes(attributes)
+  Let _lastStride_ be the maximum value of (_attribute_.`offset` + byteSize(_attribute_.`format`)) over each _attribute_ in _attributes_, or 0 if _attributes_ is empty.
+perform Draw(bindingState, renderState, DrawCall { [[vertexCount]]: vertexCount, [[instanceCount]]: instanceCount, [[firstVertex]]: firstVertex, [[firstInstance]]: firstInstance })
+  Draw _instanceCount_ instances, starting with instance _firstInstance_, of primitives consisting of _vertexCount_ vertices, starting with vertex _firstVertex_, with the states from _bindingState_ and _renderState_.
+if ValidToDrawIndexed(thisObject) is false then return false
+  • It is valid to draw indexed with _thisObject_.
+let lastStride = GreatestEndOfTheAttributes(buffers[slot]["attributes"])
+  Let _lastStride_ be max(_attribute_.`offset` + byteSize(_attribute_.`format`)) for each _attribute_ in _buffers_[_slot_].`attributes`.
+if (strideCount - 1) * stride + lastStride > bufferSize then return false
+  • Ensure (_strideCount_ − 1) × _stride_ + _lastStride_ ≤ _bufferSize_.
+perform DrawIndexed(bindingState, renderState, DrawCall { [[indexCount]]: indexCount, [[instanceCount]]: instanceCount, [[firstIndex]]: firstIndex, [[baseVertex]]: baseVertex, [[firstInstance]]: firstInstance })
+  Draw _instanceCount_ instances, starting with instance _firstInstance_, of primitives consisting of _indexCount_ indexed vertices, starting with index _firstIndex_ from vertex _baseVertex_, with the states from _bindingState_ and _renderState_.
+if ValidToDraw(thisObject) is false then return false
+  • It is valid to draw with _thisObject_.
+if indirectOffset + 16 > indirectBuffer.[[size]] then return false
+  • _indirectOffset_ + sizeof(indirect draw parameters) ≤ _indirectBuffer_.`size`.
+if indirectOffset + 20 > indirectBuffer.[[size]] then return false
+  • _indirectOffset_ + sizeof(indirect drawIndexed parameters) ≤ _indirectBuffer_.`size`.
+for each slot in IntegersBetween(0, #listLength(pipelineDescriptor["vertex"]["buffers"]) - 1)
+  For each `GPUIndex32` _slot_ 0 to _pipelineDescriptor_.`vertex`.`buffers`.size:
+in parts
+  Validate `maxBindGroupsPlusVertexBuffers`:
+if ValidToDraw(encoder) is false then return false
+  • It must be valid to draw with _encoder_.
+set renderState.[[viewport]] = Record { [[x]]: x, [[y]]: y, [[width]]: width, [[height]]: height, [[minDepth]]: minDepth, [[maxDepth]]: maxDepth }
+  Set _renderState_.[[viewport]] to the extents _x_, _y_, _width_, _height_, _minDepth_, and _maxDepth_.
+set renderState.[[scissorRect]] = Record { [[x]]: x, [[y]]: y, [[width]]: width, [[height]]: height }
+  Set _renderState_.[[scissorRect]] to the extents _x_, _y_, _width_, and _height_.
+if WasWrittenToInThisPass(thisObject, queryIndex) is true then return false
+  • The query at same _queryIndex_ must not have been previously written to in this pass.
+let passingFragments = PassingFragmentsSinceTheQueryBegan(renderState)
+  Let _passingFragments_ be non-zero if any fragment samples passed all per-fragment tests since the corresponding `beginOcclusionQuery()` command was executed, and zero otherwise.
+for each format in NonNullValuesOf(descriptor["colorFormats"]) do perform ? ValidateTextureFormatRequiredFeatures(format, thisObject.[[device]])
+  ? Validate texture format required features of each non-`null` element of _descriptor_.`colorFormats` with _thisObject_.[[device]].
+if HasANonNullValue(descriptor["colorFormats"]) is false and descriptor["depthStencilFormat"] is not present then return false
+  • There must exist at least one attachment, either: • A non-`null` value in _descriptor_.`colorFormats`, or • A _descriptor_.`depthStencilFormat`.
+set e.[[layout]] = RenderPassLayoutOf(descriptor)
+  Set _e_.[[layout]] to a copy of _descriptor_'s included `GPURenderPassLayout` interface.
+let dataSize = NumberOfElementsOf(data, elementType)
+  Let _dataSize_ be the size of _data_, in elements.
+if IsAMultipleOf(contentsSize * SizeOfTheElementType(elementType), 4) is false then return false
+  • _contentsSize_, converted to bytes, is a multiple of 4 bytes.
+if IsAMultipleOf(bufferOffset, 4) is false then return false
+  • _bufferOffset_, converted to bytes, is a multiple of 4 bytes.
+if bufferOffset + contentsSize * SizeOfTheElementType(elementType) > buffer.[[size]] then return false
+  • _bufferOffset_ + _contentsSize_, converted to bytes, ≤ _buffer_.`size` bytes.
+perform WriteBytes(contents, buffer, bufferOffset)
+  Write _contents_ into _buffer_ starting at _bufferOffset_.
+let dataBytes = ! GetACopyOfTheBytesHeldByTheBufferSource(data)
+  Let _dataBytes_ be a copy of the bytes held by the buffer source _data_.
+let blockOffset = TexelBlockByteOffset(dataLayout, x, y, z, destination["texture"])
+  Let _blockOffset_ be the texel block byte offset of _dataLayout_ for (_x_, _y_, _z_) of _destination_.`texture`.
+perform SetTexelBlock(dstSubregion, dstBlockOriginX + x, dstBlockOriginY + y, TexelBlockAt(dataBytes, blockOffset))
+  Set texel block (_dstBlockOriginX_ + _x_, _dstBlockOriginY_ + _y_) of _dstSubregion_ to be an equivalent texel representation to the texel block described by _dataBytes_ at offset _blockOffset_.
+if XOfAnOrigin(source["origin"]) + WidthOfAnExtent(copySize) > WidthOfTheSource(sourceImage) then return false
+  • _source_._origin_.x + _copySize_.width must be ≤ the width of _sourceImage_.
+if YOfAnOrigin(source["origin"]) + HeightOfAnExtent(copySize) > HeightOfTheSource(sourceImage) then return false
+  • _source_._origin_.y + _copySize_.height must be ≤ the height of _sourceImage_.
+if usability is not ~good~ then return false
+  • _usability_ must be `good`.
+if ValidatingGPUTexelCopyTextureInfo(destination, copySize) is false then return false
+  • validating GPUTexelCopyTextureInfo(destination, copySize) must return `true`.
+if IncludesTheBits(texture.[[usage]], 16) is false or IncludesTheBits(texture.[[usage]], 2) is false then return false
+  • _texture_.`usage` must include both `RENDER_ATTACHMENT` and `COPY_DST`.
+if IsAnUnormOrFloatColorFormatForRendering(texture.[[format]], texture) is false then return false
+  • _texture_.`format` must be a plain color format supporting `RENDER_ATTACHMENT` and be a `unorm`/`unorm-srgb` or `float`/`ufloat` format (not `snorm`, `uint`, or `sint`).
+assert TexelBlockWidth(destination["texture"].[[format]]) is 1 and TexelBlockHeight(destination["texture"].[[format]]) is 1 and DepthOrArrayLayersOfAnExtent(copySize) is 1
+  Assert that the texel block width of _destination_.`texture` is 1, the texel block height of _destination_.`texture` is 1, and that _copySize_.depthOrArrayLayers is 1.
+if source["flipY"] is false then let srcY = y else let srcY = HeightOfAnExtent(copySize) - 1 - y
+  Let _srcY_ be _y_ if _source_.`flipY` is `false` and (_copySize_.height − 1 − _y_) otherwise.
+let srcColor = ColorManagedColorOfThePixel(source["source"], XOfAnOrigin(srcOrigin) + x, YOfAnOrigin(srcOrigin) + srcY)
+  Let _srcColor_ be the color-managed color value of the pixel at (_srcOrigin_.x + _x_, _srcOrigin_.y + _srcY_) of _source_.`source`.
+let dstColor = WithTheColorEncodingOf(srcColor, destination["colorSpace"], destination["premultipliedAlpha"])
+  Let _dstColor_ be the numeric RGBA value resulting from applying any color encoding required by _destination_.`colorSpace` and _destination_.`premultipliedAlpha` to _srcColor_.
+if IsAnSRGBFormat(texture.[[format]]) is true then
+  If _texture_.`format` is an `-srgb` format:
+set dstColor = SRGBNonLinearToLinear(dstColor)
+  Set _dstColor_ to the result of applying the sRGB non-linear-to-linear conversion to it.
+perform SetTexelBlock(dstSubregion, XOfAnOrigin(dstOrigin) + x, YOfAnOrigin(dstOrigin) + y, TexelBlockOfTheColor(dstColor, texture.[[format]]))
+  Set texel block (_dstOrigin_.x + _x_, _dstOrigin_.y + _y_) of _dstSubregion_ to an equivalent texel representation of _dstColor_.
+let it = RequirementsAreMet(closure()); if it is false then perform GenerateAValidationError(TheGPUDeviceOf(thisObject)); perform InvalidateEachOf(commandBuffers); return ~unused~
+  If any of the following requirements are unmet, generate a validation error, invalidate each `GPUCommandBuffer` in _commandBuffers_ and return.
+if AreUnique(commandBuffers) is false then return false
+  • Every `GPUCommandBuffer` in _commandBuffers_ must be unique.
+let event = CompletionOfAllCurrentlyEnqueuedOperations(thisObject)
+  Let _event_ occur upon the completion of all currently-enqueued operations.
+if descriptor["type"] is "timestamp" and IsEnabledFor("timestamp-query", thisObject) is false then
+  If _descriptor_.`type` is *"timestamp"*, but *"timestamp-query"* is not enabled for _thisObject_:
+perform CreateADeviceAllocationOfZeros(q)
+  Create a device allocation for _q_ where each entry in the query set is zero.
+if #result() is ~failure~ then perform GenerateAnOutOfMemoryError(TheGPUDeviceOf(thisObject)); perform Invalidate(q); return ~unused~
+  If the allocation fails without side-effects, generate an out-of-memory error, invalidate _q_, and return.
+in parts
+  Of the write index members in _timestampWrites_ (`beginningOfPassWriteIndex`, `endOfPassWriteIndex`):
+if timestampWrites["beginningOfPassWriteIndex"] is not present and timestampWrites["endOfPassWriteIndex"] is not present then return false
+  • At least one must be provided.
+in parts
+  Of those which are provided:
+if timestampWrites["beginningOfPassWriteIndex"] is present and timestampWrites["endOfPassWriteIndex"] is present and timestampWrites["beginningOfPassWriteIndex"] is timestampWrites["endOfPassWriteIndex"] then return false
+  • No two may be equal.
+if some index in WriteIndicesOf(timestampWrites) satisfies (index >= timestampWrites["querySet"].[[count]]) then return false
+  • Each must be < _timestampWrites_.`querySet`.`count`.
+if IsASupportedContextFormat(configuration["format"]) is false then throw TypeError
+  If Supported context formats does not contain _configuration_.`format`, throw a `TypeError`.
+set thisObject.[[currentTexture]] = CreateATextureOverTheDrawingBuffer(device, thisObject.[[textureDescriptor]], thisObject.[[drawingBuffer]])
+  Set _thisObject_.[[currentTexture]] to the result of calling _device_.`createTexture()` with _thisObject_.[[textureDescriptor]], except with the `GPUTexture`'s underlying storage pointing to _thisObject_.[[drawingBuffer]].
+if TheUserAgentExpiresTheCurrentTextureByItself(device) is true then perform QueueAnAutomaticExpiryTask(device, closure())
+  Optionally, queue an automatic expiry task with device _device_ and the following steps:
+let snapshot = ATransparentBlackImageOfTheSizeOf(context.[[canvas]])
+  Let _snapshot_ be a transparent black image of the same size as _context_.`canvas`.
+perform EnsureThatSubmittedWorkHasWritten(context.[[currentTexture]])
+  Ensure that all submitted work items (e.g. queue submissions) have completed writing to the image (via _context_.[[currentTexture]]).
+if IsLost(configuration["device"]) is false then
+  If _configuration_.`device` is found to be valid:
+set snapshot = CopyOfTheImage(context.[[drawingBuffer]])
+  Set _snapshot_ to a copy of the _context_.[[drawingBuffer]].
+if TheUserAgentKeepsTheLastPresentedImage(context) is true then set snapshot = CopyOfTheImage(context.[[lastPresentedImage]])
+  Optionally, set _snapshot_ to a copy of _context_.[[lastPresentedImage]].
+perform ClearTheAlphaChannelToOne(snapshot)
+  Clear the alpha channel of _snapshot_ to 1.0.
+perform TagAsOpaque(snapshot)
+  Tag _snapshot_ as being opaque.
+perform TagWithTheAlphaMode(snapshot, alphaMode)
+  Tag _snapshot_ with _alphaMode_.
+perform TagWithTheColorSpace(snapshot, configuration["colorSpace"], configuration["toneMapping"])
+  Tag _snapshot_ with the `colorSpace` and `toneMapping` of _configuration_.
+set context.[[drawingBuffer]] = ADrawingBufferFor(context.[[canvas]], configuration)
+  Set _context_.[[drawingBuffer]] to a transparent black image of the same size as _context_.`canvas`. • If _configuration_ is null, the drawing buffer is tagged with the color space *"srgb"*. In this case, the drawing buffer will remain blank until the context is configured. • If not, the drawing buffer has the specified _configuration_.`format` and is tagged with the specified _configuration_.`colorSpace` and _configuration_.`toneMapping`.
+perform DestroyWithoutTheDrawingBuffer(context.[[currentTexture]], context.[[drawingBuffer]])
+  Call _context_.[[currentTexture]].`destroy()` (without destroying _context_.[[drawingBuffer]]) to terminate write access to the image.
+return GetACopyOfTheImageContentsOfAContext(context)
+  Return a copy of the image contents of _context_.
+let error = NewErrorWithAnAppropriateMessage("GPUValidationError")
+  Let _error_ be a new `GPUValidationError` with an appropriate error message.
+let error = NewErrorWithAnAppropriateMessage("GPUOutOfMemoryError")
+  Let _error_ be a new `GPUOutOfMemoryError` with an appropriate error message.
+let error = NewErrorWithAnAppropriateMessage("GPUInternalError")
+  Let _error_ be a new `GPUInternalError` with an appropriate error message.
+set scope = ThePreviousItemOf(device.[[errorScopeStack]], scope)
+  Set _scope_ to the previous item of _device_.[[errorScopeStack]].
+if TheUserAgentChoosesToReportTheError(device) is true then perform QueueAGlobalTaskForGPUDevice(device, closure())
+  If the user agent chooses, queue a global task for GPUDevice _device_ with the following steps:
+perform FireAnEvent("uncapturederror", device, TheInterface("GPUUncapturedErrorEvent"), Record { [[error]]: error })
+  Fire a `GPUUncapturedErrorEvent` named *"uncapturederror"* on _device_, with an `error` of _error_.
+let error = AnyOneOfTheItemsOrNull(scope.[[errors]])
+  Let _error_ be any one of the items in _scope_.[[errors]], or `null` if there are none.
+note "For any two errors E1 and E2 in the list, if E2 was caused by E1, E2 should not be the one selected."
+  For any two errors E1 and E2 in the list, if E2 was caused by E1, E2 should not be the one selected.
+perform IssueStepsAtAnUnspecifiedPoint(contentTimeline, closure())
+  At an unspecified point now or in the future, issue the subsequent steps on _contentTimeline_. Content timeline steps:
+
+[line]
+if not #isEmpty(thisObject.[[debug_group_stack]]) then return false
+  • _thisObject_.[[debug_group_stack]] must be empty.
+let bufferRanges = BoundBufferRanges(bindGroup, encoder.[[dynamic_offsets]][bindGroupIndex])
+  Let _bufferRanges_ be the bound buffer ranges of _bindGroup_, given dynamic offsets _encoder_.[[dynamic_offsets]][_bindGroupIndex_].
+if #isEmpty(thisObject.[[debug_group_stack]]) then return false
+  • _thisObject_.[[debug_group_stack]] must not be empty.
+perform ExecuteAGridOfWorkgroups(bindingState, « workgroupCountX, workgroupCountY, workgroupCountZ »)
+  Execute a grid of workgroups with dimensions [_workgroupCountX_, _workgroupCountY_, _workgroupCountZ_] with _bindingState_.[[pipeline]] using _bindingState_.[[bind_groups]].
+if firstIndex + indexCount > thisObject.[[index_buffer_size]] / ByteSizeOfTheIndexFormat(thisObject.[[index_format]]) then return false
+  • _firstIndex_ + _indexCount_ ≤ _thisObject_.[[index_buffer_size]] ÷ _thisObject_.[[index_format]]'s byte size;
+if x + width > thisObject.[[attachment_size]].[[width]] then return false
+  • _x_+_width_ ≤ _thisObject_.[[attachment_size]].width.
+if y + height > thisObject.[[attachment_size]].[[height]] then return false
+  • _y_+_height_ ≤ _thisObject_.[[attachment_size]].height.
+if queryIndex >= thisObject.[[occlusion_query_set]].[[count]] then return false
+  • _queryIndex_ < _thisObject_.[[occlusion_query_set]].`count`.
+perform WriteTheQueryValue(thisObject.[[occlusion_query_set]], renderState.[[occlusionQueryIndex]], passingFragments)
+  Write _passingFragments_ into _thisObject_.[[occlusion_query_set]] at index _renderState_.[[occlusionQueryIndex]].
+for each command in bundle.[[command_list]] do perform ExecuteACommandOfABundle(command, renderState)
+  Execute each command in _bundle_.[[command_list]] with _renderState_.
+set encoder.[[immediate_slots_set]] = WithEachEntryFalse(encoder.[[immediate_slots_set]])
+  Set each entry of _encoder_.[[immediate_slots_set]] to `false`.
+for each command in commandBuffer.[[command_list]] do perform ExecuteACommand(command, commandBuffer)
+  Execute each command in _commandBuffer_.[[command_list]].
+
+[line]
+let computeInvocations = « »
+  Let _computeInvocations_ be an empty list.
+let workgroupSize = ComputedWorkgroupSize(computeStage["entryPoint"], computeStage["constants"], computeStage["module"])
+  Let _workgroupSize_ be the computed workgroup size for _computeStage_.`entryPoint` after applying _computeStage_.`constants` to _computeStage_.`module`.
+for each workgroupX in IntegersBetween(0, dispatchCall.[[workgroupCountX]] - 1)
+  For _workgroupX_ in range [0, _dispatchCall_.`workgroupCountX`]:
+for each workgroupY in IntegersBetween(0, dispatchCall.[[workgroupCountY]] - 1)
+  For _workgroupY_ in range [0, _dispatchCall_.`workgroupCountY`]:
+for each workgroupZ in IntegersBetween(0, dispatchCall.[[workgroupCountZ]] - 1)
+  For _workgroupZ_ in range [0, _dispatchCall_.`workgroupCountZ`]:
+for each localX in IntegersBetween(0, workgroupSize.[[x]] - 1)
+  For _localX_ in range [0, _workgroupSize_.`x`]:
+for each localY in IntegersBetween(0, workgroupSize.[[y]] - 1)
+  For _localY_ in range [0, _workgroupSize_.`y`]:
+for each localZ in IntegersBetween(0, workgroupSize.[[z]] - 1)
+  For _localZ_ in range [0, _workgroupSize_.`y`]:
+let invocation = Record { [[computeStage]]: computeStage, [[workgroupX]]: workgroupX, [[workgroupY]]: workgroupY, [[workgroupZ]]: workgroupZ, [[localX]]: localX, [[localY]]: localY, [[localZ]]: localZ }
+  Let _invocation_ be `{ _computeStage_, _workgroupX_, _workgroupY_, _workgroupZ_, _localX_, _localY_, _localZ_ }`.
+for each invocation in InAnyOrderTheDeviceChooses(computeInvocations)
+  For every _invocation_ in _computeInvocations_, in any order the device chooses, including in parallel:
+perform SetTheComputeBuiltins(invocation, dispatchCall, workgroupSize)
+  Set the shader builtins: • Set the num_workgroups builtin, if any, to (` ` _dispatchCall_.`workgroupCountX`,` ` _dispatchCall_.`workgroupCountY`,` ` _dispatchCall_.`workgroupCountZ`` ` ). • Set the workgroup_id builtin, if any, to (` ` _invocation_._workgroupX_,` ` _invocation_._workgroupY_,` ` _invocation_._workgroupZ_` ` ). • Set the local_invocation_id builtin, if any, to (` ` _invocation_._localX_,` ` _invocation_._localY_,` ` _invocation_._localZ_` ` ). • Set the global_invocation_id builtin, if any, to (` ` _invocation_._workgroupX_ * _workgroupSize_.`x` + _invocation_._localX_,` ` _invocation_._workgroupY_ * _workgroupSize_.`y` + _invocation_._localY_,` ` _invocation_._workgroupZ_ * _workgroupSize_.`z` + _invocation_._localZ_` ` ). • Set the local_invocation_index builtin, if any, to _invocation_._localX_ + (_invocation_._localY_ * _workgroupSize_.`x`) + (_invocation_._localZ_ * _workgroupSize_.`x` * _workgroupSize_.`y`).
+perform InvokeTheComputeEntryPoint(invocation)
+  Invoke the compute shader entry point described by _invocation_._computeStage_.
+note "Resolve indices."
+  Resolve indices.
+note "See § 23.2.1 Index Resolution."
+  See § 23.2.1 Index Resolution.
+note "Process vertices."
+  Process vertices.
+note "See § 23.2.2 Vertex Processing."
+  See § 23.2.2 Vertex Processing.
+note "Assemble primitives."
+  Assemble primitives.
+note "See § 23.2.3 Primitive Assembly."
+  See § 23.2.3 Primitive Assembly.
+note "Clip primitives."
+  Clip primitives.
+note "See § 23.2.4 Primitive Clipping."
+  See § 23.2.4 Primitive Clipping.
+let primitiveList = ClipPrimitives(vertexList, drawCall, descriptor, state)
+  Let _primitiveList_ be the result of this stage.
+note "Rasterize."
+  Rasterize.
+note "See § 23.2.5 Rasterization."
+  See § 23.2.5 Rasterization.
+note "Process fragments."
+  Process fragments.
+note "See § 23.2.6 Fragment Processing."
+  See § 23.2.6 Fragment Processing.
+let fragments = FragmentsOf(rasterizationList, descriptor, state)
+  Gather a list of _fragments_, resulting from executing process fragment(_rasterPoint_, _descriptor_, _state_) for each _rasterPoint_ in _rasterizationList_.
+note "Write pixels."
+  Write pixels.
+note "See § 23.2.7 Output Merging."
+  See § 23.2.7 Output Merging.
+if IsAnIndexedDrawCall(drawCall) is true then
+  If _drawCall_ is an indexed draw call:
+set vertexIndexList = AListOfIntegers(drawCall.[[indexCount]])
+  Initialize the _vertexIndexList_ with _drawCall_.indexCount integers.
+for each i in IntegersBetween(0, drawCall.[[indexCount]] - 1)
+  For _i_ in range 0.. _drawCall_.indexCount (non-inclusive):
+if relativeVertexIndex is "out of bounds" then return « »
+  If _relativeVertexIndex_ has the special value *"out of bounds"*, return the empty list.
+#append(drawCall.[[baseVertex]] + relativeVertexIndex, vertexIndexList)
+  Append _drawCall_.`baseVertex` + _relativeVertexIndex_ to the _vertexIndexList_.
+set vertexIndexList = AListOfIntegers(drawCall.[[vertexCount]])
+  Initialize the _vertexIndexList_ with _drawCall_.vertexCount integers.
+for each i in IntegersBetween(0, #listLength(vertexIndexList) - 1) do set vertexIndexList[i] = drawCall.[[firstVertex]] + i
+  Set each _vertexIndexList_ item _i_ to the value _drawCall_.firstVertex + _i_.
+return UnsignedIntegerAt(state.[[index_buffer]], state.[[index_buffer_offset]] + i * indexSize, indexSize)
+  Interpret the data in _state_.[[index_buffer]], starting at offset _state_.[[index_buffer_offset]] + _i_ × _indexSize_, of size _indexSize_ bytes, as an unsigned integer and return it.
+for each vertexBufferLayout in NonNullValuesOf(desc["buffers"])
+  For each non-`null` _vertexBufferLayout_ in the list of _desc_.`buffers`:
+let i = IndexIn(desc["buffers"], vertexBufferLayout)
+  Let _i_ be the index of the buffer layout in this list.
+let (vertexBuffer, vertexBufferOffset, vertexBufferBindingSize) = VertexBufferAtTheSlot(state, i)
+  Let _vertexBuffer_, _vertexBufferOffset_, and _vertexBufferBindingSize_ be the buffer, offset, and size at slot _i_ of _state_.[[vertex_buffers]].
+if TheUserAgentCancelsTheDrawCall(vertexIndexList) is true then set vertexIndexList = « »; return ~unused~
+  Optionally (implementation-defined), empty _vertexIndexList_ and return, cancelling the draw call.
+let data = LoadByTheInvalidMemoryBehavior(vertexBuffer)
+  Load the attribute _data_ according to WGSL's invalid memory reference behavior, from _vertexBuffer_.
+let data = LoadTheAttribute(vertexBuffer, attributeOffset, attributeDesc["format"])
+  Load the attribute _data_ of format _attributeDesc_.`format` from _vertexBuffer_ starting at offset _attributeOffset_.
+note "The components are loaded in the order `x`, `y`, `z`, `w` from buffer memory."
+  The components are loaded in the order `x`, `y`, `z`, `w` from buffer memory.
+set data = ConvertedToAShaderVisibleFormat(data)
+  Convert the _data_ into a shader-visible format, according to channel formats rules.
+set data = AdjustedToTheShaderType(data)
+  Adjust the _data_ size to the shader type: • If both are scalar, or both are vectors of the same dimensionality, no adjustment is needed. • If _data_ is vector but the shader type is scalar, then only the first component is extracted. • If both are vectors, and _data_ has a higher dimension, the extra components are dropped. • If the shader type is a vector of higher dimensionality, or the _data_ is a scalar, then the missing components are filled from `vec4<*>(0, 0, 0, 1)` value.
+perform BindToTheVertexInput(data, attributeDesc["shaderLocation"])
+  Bind the _data_ to vertex shader input location _attributeDesc_.`shaderLocation`.
+for each (index, bindGroup) in state.[[bind_groups]]
+  For each `GPUBindGroup` group at _index_ in _state_.[[bind_groups]]:
+for each resource in ResourcesIn(bindGroup)
+  For each resource `GPUBindingResource` in the bind group:
+let entry = LayoutEntryOf(resource)
+  Let _entry_ be the corresponding `GPUBindGroupLayoutEntry` for this resource.
+if IncludesTheBits(entry["visibility"], 1) is true then perform BindToTheShader(resource, index, entry["binding"])
+  If _entry_.`visibility` includes `VERTEX`: • Bind the resource to the shader under group _index_ and binding `GPUBindGroupLayoutEntry.binding`.
+perform SetTheVertexBuiltins(vertexIndex, instanceIndex)
+  Set the shader builtins: • Set the `vertex_index` builtin, if any, to _vertexIndex_. • Set the `instance_index` builtin, if any, to _instanceIndex_.
+perform InvokeTheVertexEntryPoint(desc)
+  Invoke the vertex shader entry point described by _desc_.
+note "The device may become lost if shader execution does not end in a reasonable amount of time, as determined by the user agent."
+  The device may become lost if shader execution does not end in a reasonable amount of time, as determined by the user agent.
+let subLists = SplitAtTheRestartValue(vertexIndexList, drawCall, desc)
+  First, if the primitive topology is a strip, (which means that _desc_.`stripIndexFormat` is not undefined) and the _drawCall_ is indexed, the _vertexIndexList_ is split into sub-lists using the maximum value of _desc_.`stripIndexFormat` as a separator.
+note "Example: a _vertexIndexList_ with values `[1, 2, 65535, 4, 5, 6]` of type *\"uint16\"* will be split in sub-lists `[1, 2]` and `[4, 5, 6]`."
+  Example: a _vertexIndexList_ with values `[1, 2, 65535, 4, 5, 6]` of type *"uint16"* will be split in sub-lists `[1, 2]` and `[4, 5, 6]`.
+for each vl in subLists
+  For each of the sub-lists _vl_, primitive generation is done according to the _desc_.`topology`:
+perform ComposeLines(vl, 2)
+  Line primitives are composed from (_vl_.0, _vl_.1), then (_vl_.2, _vl_.3), then (_vl_.4 to _vl_.5), etc. Each subsequent primitive takes 2 vertices.
+perform ComposeLines(vl, 1)
+  Line primitives are composed from (_vl_.0, _vl_.1), then (_vl_.1, _vl_.2), then (_vl_.2, _vl_.3), etc. Each subsequent primitive takes 1 vertex.
+perform ComposeTriangles(vl, 3)
+  Triangle primitives are composed from (_vl_.0, _vl_.1, _vl_.2), then (_vl_.3, _vl_.4, _vl_.5), then (_vl_.6, _vl_.7, _vl_.8), etc. Each subsequent primitive takes 3 vertices.
+perform ComposeTriangles(vl, 1)
+  Triangle primitives are composed from (_vl_.0, _vl_.1, _vl_.2), then (_vl_.2, _vl_.1, _vl_.3), then (_vl_.2, _vl_.3, _vl_.4), then (_vl_.4, _vl_.3, _vl_.5), etc. Each subsequent primitive takes 1 vertices.
+perform DropIncompletePrimitives()
+  Any incomplete primitives are dropped.
+if qualifier is ~flat~ then
+  If the interpolation qualifier is flat:
+return OutputOfTheProvokingVertex(a, b)
+  Flat interpolation is unaffected, and is based on the provoking vertex, which is determined by the interpolation sampling mode declared in the shader.
+note "The output value is the same for the whole primitive, and matches the vertex output of the provoking vertex."
+  The output value is the same for the whole primitive, and matches the vertex output of the provoking vertex.
+else if qualifier is ~linear~ then
+  Otherwise, if the interpolation qualifier is linear:
+return InterpolatedInScreenSpace(a, b)
+  The interpolation ratio gets adjusted against the perspective coordinates of the clip positions, so that the result of interpolation is linear in screen space.
+else if qualifier is ~perspective~ then
+  Otherwise, if the interpolation qualifier is perspective:
+return InterpolatedInClipSpace(a, b)
+  The value is linearly interpolated in clip space, producing perspective-correct values.
+set rasterizationPoints = PointsInsideTheScissor(rasterizationPoints, state.[[scissorRect]])
+  Remove all the points _rp_ from _rasterizationPoints_ that have _rp_.destination.position outside of _state_.[[scissorRect]].
+let v = FramebufferCoordinatesOfTheVertices(polygon)
+  Let _v_(_i_) be the framebuffer coordinates for the clipped vertex number _i_ (starting with 1) in a rasterized polygon of _n_ vertices.
+perform DiscardTheFrontFacingPolygons()
+  The front-facing polygons are discarded, and do not process in later stages of the render pipeline.
+perform DiscardTheBackFacingPolygons()
+  The back-facing polygons are discarded.
+note "nothing"
+  All polygons pass this test.
+for each fragment in producedFragments
+  For each produced fragment of type FragmentDestination:
+let rp = NewRasterizationPoint()
+  Let _rp_ be a new RasterizationPoint object.
+let b = BarycentricCoordinatesOf(fragment)
+  Compute the list _b_ as § 23.2.5.3 Barycentric coordinates of that fragment.
+set rp.[[depth]] = SumOfTheProducts(b, d)
+  Set _rp_.depth to ∑ (_b_<sub>_i_</sub> × _d_<sub>_i_</sub>).
+let fragment = NewFragment()
+  Let _fragment_ be a new Fragment object.
+if rp.[[frontFacing]] is true then set stencilState = OptionalEntryOf(depthStencilDesc, "stencilFront") else set stencilState = OptionalEntryOf(depthStencilDesc, "stencilBack")
+  Set _stencilState_ to _depthStencilDesc_?.`stencilFront` if _rp_.frontFacing is `true` and _depthStencilDesc_?.`stencilBack` otherwise.
+set fragment.[[depthPassed]] = CompareFragment(fragment.[[destination]], fragment.[[depth]], "depth", state.[[depthStencilAttachment]], OptionalEntryOf(depthStencilDesc, "depthCompare"))
+  Set _fragment_.depthPassed to the result of compare fragment(_fragment_.destination, _fragment_.depth, *"depth"*, _state_.[[depthStencilAttachment]], _depthStencilDesc_?.`depthCompare`).
+set fragment.[[stencilPassed]] = CompareFragment(fragment.[[destination]], state.[[stencilReference]], "stencil", state.[[depthStencilAttachment]], OptionalEntryOf(stencilState, "compare"))
+  Set _fragment_.stencilPassed to the result of compare fragment(_fragment_.destination, _state_.[[stencilReference]], *"stencil"*, _state_.[[depthStencilAttachment]], _stencilState_?.`compare`).
+if fragment.[[depthPassed]] is false and ProducesTheBuiltin(fragmentDesc, "frag_depth") is false and WritesToStorageBindings(fragmentDesc) is false and ChoosesToSkipTheShader() is true then return fragment
+  If _fragment_.depthPassed is `false`, the `frag_depth` builtin is not produced by the shader entry point, and the shader entry point does not write to any storage bindings, the following steps may be skipped.
+for each input in UserDefinedInputsOf(fragmentDesc)
+  For each user-specified shader stage input of the fragment stage:
+perform SetAnInputOf(fragment, input, value)
+  Set the corresponding fragment shader location input to _value_.
+let dynamicOffsetCount = DynamicOffsetCountOf(bindGroup)
+  Let _dynamicOffsetCount_ be 0 if `bindGroup` is `null`, or _bindGroup_.[[layout]].[[dynamicOffsetCount]] if not.
+if state.[[index_buffer_offset]] + (i + 1) * indexSize > state.[[index_buffer_size]] then return "out of bounds"
+  If _state_.[[index_buffer_offset]] + |i + 1| × _indexSize_ > _state_.[[index_buffer_size]], return the special value *"out of bounds"*.
+if (ItsValueOrNull(descriptor, "depthWriteEnabled") is true or descriptor["stencilFront"]["depthFailOp"] is not "keep" or descriptor["stencilBack"]["depthFailOp"] is not "keep") and descriptor["depthCompare"] is not present then return false
+  • _descriptor_.`depthCompare` must be provided if: • _descriptor_.`depthWriteEnabled` is `true`, or • _descriptor_.`stencilFront`.`depthFailOp` is not *"keep"*, or • _descriptor_.`stencilBack`.`depthFailOp` is not *"keep"*.
+let blockWidth = TexelBlockWidth(source["texture"].[[format]])
+  Let _blockWidth_ be the texel block width of _source_.`texture`.
+let blockHeight = TexelBlockHeight(source["texture"].[[format]])
+  Let _blockHeight_ be the texel block height of _source_.`texture`.
+let blockWidth = TexelBlockWidth(destination["texture"].[[format]])
+  Let _blockWidth_ be the texel block width of _destination_.`texture`.
+let blockHeight = TexelBlockHeight(destination["texture"].[[format]])
+  Let _blockHeight_ be the texel block height of _destination_.`texture`.
+return CreateAPipelineLayoutFor(device, desc)
+  Return _device_.`createPipelineLayout()`(_desc_).
+return true
+  Otherwise, return `true`.
+return true
+  Otherwise return `true`.
+perform ProcessEveryVertex(vertexList, drawCall, descriptor["vertex"], state)
+  Execute process vertices(_vertexList_, _drawCall_, _descriptor_.`vertex`, _state_).
+let outputs = InvokeTheFragmentEntryPoint(fragmentDesc, fragment)
+  Invoke the fragment shader entry point described by _fragmentDesc_.
+note "The device may become lost if shader execution does not end in a reasonable amount of time, as determined by the user agent."
+  The device may become lost if shader execution does not end in a reasonable amount of time, as determined by the user agent.
+if IsDiscarded(outputs) is true then return null
+  If the fragment issued `discard`, return `null`.
+set fragment.[[colors]] = UserDefinedValuesIn(outputs)
+  Set _fragment_.colors to the user-specified shader stage output values from the shader.
+in parts
+  Take the shader output builtins:
+set fragment.[[coverageMask]] = IntersectionOfTheMasks(fragment.[[coverageMask]], BuiltinValueIn(outputs, "sample_mask"))
+  Set _fragment_.coverageMask to _fragment_.coverageMask ∧ _value_.
+else set fragment.[[colors]] = « »
+  Otherwise we are in § 23.2.8 No Color Output mode, and _fragment_.colors is empty.
+perform SetTheAspectAt(state.[[depthStencilAttachment]], fragment.[[destination]], "depth", fragment.[[depth]])
+  Set the value of the depth aspect of _state_.[[depthStencilAttachment]] at _fragment_.destination to _fragment_.depth.
+if fragment.[[frontFacing]] is true then set stencilState = depthStencilDesc["stencilFront"] else set stencilState = depthStencilDesc["stencilBack"]
+  Set _stencilState_ to _depthStencilDesc_.`stencilFront` if _fragment_.frontFacing is `true` and _depthStencilDesc_.`stencilBack` otherwise.
+perform UpdateTheStencilAt(state.[[depthStencilAttachment]], fragment.[[destination]], stencilOp)
+  Update the value of the stencil aspect of _state_.[[depthStencilAttachment]] at _fragment_.destination by performing the operation described by _stencilOp_.
+let color = ColorFor(fragment.[[colors]], attachment)
+  Let _color_ be the value from _fragment_.colors that corresponds with _attachment_.
+let targetDesc = TargetFor(targets, attachment)
+  Let _targetDesc_ be the _targets_ entry that corresponds with _attachment_.
+perform SetTheRGBComponentsOf(color, Blended(colorBlend["operation"], colorBlend["srcFactor"], colorBlend["dstFactor"]))
+  Set the RGB components of _color_ to the value computed by performing the operation described by _colorBlend_.`operation` with the values described by _colorBlend_.`srcFactor` and _colorBlend_.`dstFactor`.
+perform SetTheAlphaComponentOf(color, Blended(alphaBlend["operation"], alphaBlend["srcFactor"], alphaBlend["dstFactor"]))
+  Set the alpha component of _color_ to the value computed by performing the operation described by _alphaBlend_.`operation` with the values described by _alphaBlend_.`srcFactor` and _alphaBlend_.`dstFactor`.
+perform SetTheValueAt(attachment, fragment.[[destination]], color)
+  Set the value of _attachment_ at _fragment_.destination to _color_.
+if IsASequence(color) is true and #listLength(color) is not 4 then throw TypeError
+  Throw a `TypeError` if _color_ is a sequence and _color_.size ≠ 4.
+if IsASequence(origin) is true and #listLength(origin) > 2 then throw TypeError
+  Throw a `TypeError` if _origin_ is a sequence and _origin_.size > 2.
+if IsASequence(origin) is true and #listLength(origin) > 3 then throw TypeError
+  Throw a `TypeError` if _origin_ is a sequence and _origin_.size > 3.
+
+[line]
+if IsADepthTexture(resource) is true then
+  If _resource_ is a depth texture binding:
+perform TakeTheBytesOfAView(thisObject.[[mapping]], ab); perform ! DetachArrayBuffer(ab, "WebGPUBufferMapping")
+  Perform DetachArrayBuffer(_ab_, *"WebGPUBufferMapping"*).
+if IsAFeatureLevelString(options["featureLevel"]) is false then return false
+  • _options_.`featureLevel` must be a feature level string.
+for each dynamicBinding in DynamicBindingsOf(bindGroup)
+  For each dynamic binding (_bufferBinding_, _bufferLayout_, _dynamicOffsetIndex_) in _bindGroup_:
+let (bufferBinding, bufferLayout, dynamicOffsetIndex) = dynamicBinding; if bufferBinding["offset"] + dynamicOffsets[dynamicOffsetIndex] + bufferLayout["minBindingSize"] > bufferBinding["buffer"].[[size]] then return false
+  • _bufferBinding_.`offset` + _dynamicOffsets_[_dynamicOffsetIndex_] + _bufferLayout_.`minBindingSize` must be ≤ _bufferBinding_.`buffer`.`size`.
+set fragment.[[depth]] = #clamp(BuiltinValueIn(outputs, "frag_depth"), vp.[[minDepth]], vp.[[maxDepth]])
+  Set _fragment_.depth to clamp(_value_, _vp_.`minDepth`, _vp_.`maxDepth`).
+if value is not undefined and IsBetterThan(key, value, limits[key]) is true then
+  If _value_ is not `undefined` and _value_ is better than _limits_[_key_]:
+if descriptor["fragment"] is present then
+  If _descriptor_.`fragment` is provided:
+if some declaration in VertexAttributesStaticallyUsedBy(entryPoint) satisfies (NumberOfAttributesWithTheLocation(descriptor["buffers"], LocationOf(declaration)) is not 1) then return false
+  • For every vertex attribute declaration (at location _location_ with type _T_) that is statically used by _entryPoint_, there must be exactly one pair (_i_, _j_) for which _descriptor_.`buffers`[_i_]?.`attributes`[_j_].`shaderLocation` == _location_.
+let attributes = AttributesOfTheDeclarations(entryPoint, descriptor["buffers"])
+  Let _attrib_ be that `GPUVertexAttribute`.
+if VertexDataTypeOf(attrib["format"]) is one of ("unorm", "snorm", "float") then
+  ↪ *"unorm"*, *"snorm"*, or *"float"*
+if VertexDataTypeOf(attrib["format"]) is "uint" then
+  ↪ *"uint"*
+if VertexDataTypeOf(attrib["format"]) is "sint" then
+  ↪ *"sint"*
+let widthInBlocks = WidthOfAnExtent(copyExtent) / TexelBlockWidth(format); assert AreIntegers(« widthInBlocks ») is true; let heightInBlocks = HeightOfAnExtent(copyExtent) / TexelBlockHeight(format); assert AreIntegers(« heightInBlocks ») is true; let bytesInLastRow = widthInBlocks * TexelBlockCopyFootprint(format)
+  Let: • _widthInBlocks_ be _copyExtent_.width ÷ the texel block width of _format_. Assert this is an integer. • _heightInBlocks_ be _copyExtent_.height ÷ the texel block height of _format_. Assert this is an integer. • _bytesInLastRow_ be _widthInBlocks_ × the texel block copy footprint of _format_.
+let precision = AUniformPrecisionForViewports(); set x = RoundedToThePrecision(x, precision); set y = RoundedToThePrecision(y, precision); set width = RoundedToThePrecision(width, precision); set height = RoundedToThePrecision(height, precision)
+  Round _x_, _y_, _width_, and _height_ to some uniform precision, no less precise than integer rounding.
+for each resource in ResourcesIn(bindGroup)
+  For each `GPUBindingResource` in _bindGroup_, if the resource type is:
+if some b in « resource » satisfies (b is an Object with slot [[GPUBuffer]]) then
+  ↪ `GPUBuffer` _b_
+if some t in « resource » satisfies (t is an Object with slot [[GPUTexture]]) then
+  ↪ `GPUTexture` _t_
+if some et in « resource » satisfies (et is an Object with slot [[GPUExternalTexture]]) then
+  ↪ `GPUExternalTexture` _et_
+if some qs in « resource » satisfies (qs is an Object with slot [[GPUQuerySet]]) then
+  ↪ `GPUQuerySet` _qs_
+if desc["topology"] is "line-list" then
+  ↪ *"line-list"*
+if desc["topology"] is "line-strip" then
+  ↪ *"line-strip"*
+if desc["topology"] is "triangle-list" then
+  ↪ *"triangle-list"*
+if desc["topology"] is "triangle-strip" then
+  ↪ *"triangle-strip"*
+set primitiveList = InNormalizedDeviceCoordinates(primitiveList)
+  First, the clipped vertices are transformed into NDC - normalized device coordinates. Given the output position _p_, the NDC position and perspective divisor are: ndc(_p_) = vector(_p_.x ÷ _p_.w, _p_.y ÷ _p_.w, _p_.z ÷ _p_.w) divisor(_p_) = 1.0 ÷ _p_.w.
+set primitiveList = InViewportCoordinates(primitiveList, vp)
+  Map the NDC position _n_ into viewport coordinates: • Compute framebuffer coordinates from the render target offset and size: framebufferCoords(_n_) = vector(_vp_.`x` + 0.5 × (_n_.x + 1) × _vp_.`width`, _vp_.`y` + 0.5 × (−_n_.y + 1) × _vp_.`height`). • Compute depth by linearly mapping [0,1] to the viewport depth range: depth(_n_) = _vp_.`minDepth` + _n_.`z` × ( _vp_.`maxDepth` - _vp_.`minDepth` ).
+let rasterizationPoints = PointsWithInterpolatedAttributes(primitiveList)
+  Let _rasterizationPoints_ be the list of points, each having its attributes (`divisor(p)`, `framebufferCoords(n)`, `depth(n)`, etc.) interpolated according to its position on the primitive, using the same interpolation as § 23.2.4 Primitive Clipping.
+set rasterizationPoints = WithTheInterpolationTypesOfTheShader(rasterizationPoints)
+  If the attribute is user-defined (not a built-in output value) then the interpolation type specified by the @interpolate WGSL attribute is used.
+if PrimitiveStateOf(state)["topology"] is "point-list" then
+  If `primitive`.`topology` is *"point-list"*:
+set rasterizationPoints = PointRasterization(primitiveList, rasterizationPoints)
+  The point, if not filtered by § 23.2.4 Primitive Clipping, goes into § 23.2.5.1 Point Rasterization.
+else if PrimitiveStateOf(state)["topology"] is one of ("line-list", "line-strip") then
+  Otherwise, if `primitive`.`topology` is *"line-list"* or *"line-strip"*:
+set rasterizationPoints = LineRasterization(primitiveList, rasterizationPoints)
+  The line cut by § 23.2.4 Primitive Clipping goes into § 23.2.5.2 Line Rasterization.
+else if PrimitiveStateOf(state)["topology"] is one of ("triangle-list", "triangle-strip") then
+  Otherwise, if `primitive`.`topology` is *"triangle-list"* or *"triangle-strip"*:
+set rasterizationPoints = PolygonRasterization(primitiveList, rasterizationPoints)
+  The polygon produced in § 23.2.4 Primitive Clipping goes into § 23.2.5.4 Polygon Rasterization.
+if descriptor["primitive"]["frontFace"] is "ccw" then
+  If the `primitive`.`frontFace` is *"ccw"*:
+let isFrontFacing = IsPositive(area)
+  _area_ > 0 is considered front-facing, otherwise back-facing
+else if descriptor["primitive"]["frontFace"] is "cw" then
+  Otherwise, if the `primitive`.`frontFace` is *"cw"*:
+let isFrontFacing = IsNegative(area)
+  _area_ < 0 is considered front-facing, otherwise back-facing
+if descriptor["primitive"]["cullMode"] is "none" then
+  If `primitive`.`cullMode` is *"none"*:
+else if descriptor["primitive"]["cullMode"] is "front" then
+  Otherwise, if `primitive`.`cullMode` is *"front"*:
+else if descriptor["primitive"]["cullMode"] is "back" then
+  Otherwise, if `primitive`.`cullMode` is *"back"*:
+let d = DepthsOfTheVertices(v)
+  Let _d_<sub>_i_</sub> be the depth value of _v_<sub>_i_</sub>.
+if ProducesTheBuiltin(descriptor["fragment"], "frag_depth") is false then
+  If `frag_depth` builtin is not produced by the shader:
+if builtin is "position" then
+  If the annotation is `position`:
+perform SetAnInputOf(fragment, "position", « rp.[[destination]].[[position]], rp.[[depth]], rp.[[perspectiveDivisor]] »)
+  `vec4<f32>`(_rp_.destination.position, _rp_.depth, _rp_.perspectiveDivisor)
+else if builtin is "front_facing" then
+  Otherwise, if the annotation is `front_facing`:
+perform SetAnInputOf(fragment, "front_facing", rp.[[frontFacing]])
+  _rp_.frontFacing
+else if builtin is "sample_index" then
+  Otherwise, if the annotation is `sample_index`:
+perform SetAnInputOf(fragment, "sample_index", rp.[[destination]].[[sampleIndex]])
+  _rp_.destination.sampleIndex
+else if builtin is "sample_mask" then
+  Otherwise, if the annotation is `sample_mask`:
+perform SetAnInputOf(fragment, "sample_mask", rp.[[coverageMask]])
+  _rp_.coverageMask
+for each builtin in BuiltinInputsOf(fragmentDesc)
+  Set the shader input builtins. For each non-composite argument of the entry point, annotated as a builtin, set its value:
+perform MergeTheUsedResourcesOf(thisObject.[[bind_groups]], thisObject.[[usage scope]])
+  For each _bindGroup_ in _thisObject_.[[bind_groups]], merge _bindGroup_.[[usedResources]] into _thisObject_.[[usage scope]].
+let value = InterpolatedInput(rp.[[barycentricCoordinates]], rp.[[primitiveVertices]], input)
+  Let _value_ be the interpolated fragment input, based on _rp_.barycentricCoordinates, _rp_.primitiveVertices, and the interpolation qualifier on the input.
+if ProducesTheBuiltin(fragmentDesc, "frag_depth") is true then
+  If `frag_depth` builtin is produced by the shader as _value_:
+if ProducesTheBuiltin(fragmentDesc, "sample_mask") is true then
+  If `sample_mask` builtin is produced by the shader as _value_:
+if IsASequence(extent) is true and (#listLength(extent) < 1 or #listLength(extent) > 3) then throw TypeError
+  Throw a `TypeError` if:
+if descriptor["multisample"]["count"] is 1 then
+  If _descriptor_.`multisample` is disabled:
+else if descriptor["multisample"]["count"] > 1 then
+  Otherwise, if _descriptor_.`multisample` is enabled:
+let producedFragments = FragmentsAtThePixelCentersIn(polygon)
+  Fragments are associated with pixel centers. That is, all the points with coordinates _C_, where fract(_C_) = vector2(0.5, 0.5) in the framebuffer space, enclosed into the polygon, are included. If a pixel center is on the edge of the polygon, whether or not it's included is not defined.
+let producedFragments = FragmentsAtTheSampleLocationsIn(polygon, descriptor["multisample"]["count"])
+  Each pixel is associated with _descriptor_.`multisample`.`count` locations, which are implementation-defined. The locations are ordered, and the list is the same for each pixel of the framebuffer. Each location corresponds to one fragment in the multisampled framebuffer. The rasterizer builds a mask of locations being hit inside each pixel and provides is as *"sample-mask"* built-in to the fragment shader.
+for each tuple (T, attrib) in attributes
+  _T_ must be compatible with _attrib_.`format`'s vertex data type:
+let instanceIndex = rawInstanceIndex + drawCall.[[firstInstance]]
+  Let _instanceIndex_ be _rawInstanceIndex_ + _drawCall_.firstInstance.

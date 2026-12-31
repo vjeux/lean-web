@@ -1,0 +1,113 @@
+clause dom-gpubuffer-mapasync: Content timeline steps:
+
+  operation GPUBuffer.mapAsync(thisObject, mode, offset, optional size)
+    let contentTimeline = TheCurrentContentTimeline()
+    if MapStateOf(thisObject) is not "unmapped" then
+      let earlyRejectSteps = closure()
+        perform GenerateAValidationError(TheGPUDeviceOf(thisObject))
+        return ~unused~
+      perform IssueSteps(TheDeviceTimelineOf(thisObject.[[device]]), earlyRejectSteps)
+      return ? APromiseRejectedWith(NewDOMException("OperationError"), #currentRealm())
+    let p = ? ANewPromise(#currentRealm())
+    set thisObject.[[pending_map]] = p
+    let validationSteps = closure()
+      if size is not present then
+        let rangeSize = #max(0, thisObject.[[size]] - offset)
+      else
+        let rangeSize = size
+      let mapFailureSteps = closure()
+        if thisObject.[[pending_map]] is not p then
+          assert IsRejected(p) is true
+          return ~unused~
+        assert IsPending(p) is true
+        set thisObject.[[pending_map]] = null
+        if deviceLost is true then
+          perform Reject(p, NewDOMException("AbortError"))
+        else
+          perform Reject(p, NewDOMException("OperationError"))
+      if IsValid(thisObject.[[device]]) is false then
+        set deviceLost = true
+        perform IssueSteps(contentTimeline, mapFailureSteps)
+        return ~unused~
+      perform RequirementsAreMet(closure())
+        if IsValid(thisObject) is not true then return false
+        if thisObject.[[internal state]] is not "available" then return false
+        if IsAMultipleOf(offset, 8) is not true then return false
+        if IsAMultipleOf(rangeSize, 4) is not true then return false
+        if not offset + rangeSize <= thisObject.[[size]] then return false
+        if ContainsOnlyBitsDefinedIn(mode, "GPUMapMode") is false then return false
+        if ContainsExactlyOneOf(mode, « 1, 2 ») is false then return false
+        if IncludesTheBits(mode, 1) is true and IncludesTheBits(thisObject.[[usage]], 1) is not true then return false
+        if IncludesTheBits(mode, 2) is true and IncludesTheBits(thisObject.[[usage]], 2) is not true then return false
+      if #result() is false then
+        set deviceLost = false
+        perform IssueSteps(contentTimeline, mapFailureSteps)
+        perform GenerateAValidationError(TheGPUDeviceOf(thisObject))
+        return ~unused~
+      set thisObject.[[internal state]] = "unavailable"
+      perform IssueStepsWhenTheBufferIsNoLongerUsedOrTheDeviceIsLost(thisObject, TheDeviceTimelineOf(thisObject.[[device]]), closure())
+        if IsLost(thisObject) is true then set deviceLost = true else set deviceLost = false
+        if deviceLost is true then
+          perform IssueSteps(contentTimeline, mapFailureSteps)
+        else
+          let internalStateAtCompletion = thisObject.[[internal state]]
+          let dataForMappedRegion = ContentsOfTheBuffer(thisObject, offset, rangeSize)
+          let mapSuccessSteps = closure()
+            if thisObject.[[pending_map]] is not p then
+              assert IsRejected(p) is true
+              return ~unused~
+            assert IsPending(p) is true
+            assert internalStateAtCompletion is "unavailable"
+            in one step
+              let mapping = InitializeAnActiveBufferMapping(mode, « offset, offset + rangeSize »)
+              if mapping is a throw then
+                set thisObject.[[pending_map]] = null; perform Reject(p, #newError(~RangeError~))
+                return ~unused~
+            set mapping = ! mapping; perform SetTheContentOf(mapping.[[data]], dataForMappedRegion)
+            set thisObject.[[mapping]] = mapping
+            set thisObject.[[pending_map]] = null; perform Resolve(p)
+          perform IssueSteps(contentTimeline, mapSuccessSteps)
+    perform IssueSteps(TheDeviceTimelineOf(thisObject.[[device]]), validationSteps)
+    return p
+
+clause dom-gpubuffer-getmappedrange: Content timeline steps:
+
+  operation GPUBuffer.getMappedRange(thisObject, offset, optional size)
+    if size is not present then
+      let rangeSize = #max(0, thisObject.[[size]] - offset)
+    else let rangeSize = size
+    let it = RequirementsAreMet(closure()); if it is false then return ThrowCompletion(NewDOMException("OperationError"))
+      if not thisObject.[[mapping]] is not null then return false
+      if IsAMultipleOf(offset, 8) is not true then return false
+      if IsAMultipleOf(rangeSize, 4) is not true then return false
+      if not offset >= thisObject.[[mapping]].[[range]][0] then return false
+      if not offset + rangeSize <= thisObject.[[mapping]].[[range]][1] then return false
+      if OverlapsAnotherRangeIn(« offset, offset + rangeSize », thisObject.[[mapping]]) is true then return false
+    let data = thisObject.[[mapping]].[[data]]
+    let view = ! CreateAnArrayBufferReferencing(thisObject.[[mapping]], data, offset - thisObject.[[mapping]].[[range]][0], rangeSize)
+    set view.[[ArrayBufferDetachKey]] = "WebGPUBufferMapping"
+    #append(view, thisObject.[[mapping]].[[views]])
+    return view
+
+clause dom-gpubuffer-unmap: Content timeline steps:
+
+  operation GPUBuffer.unmap(thisObject)
+    if thisObject.[[pending_map]] is not null then
+      perform Reject(thisObject.[[pending_map]], NewDOMException("AbortError"))
+      set thisObject.[[pending_map]] = null
+    if thisObject.[[mapping]] is null then
+      return ~unused~
+    for each ab in thisObject.[[mapping]].[[views]]
+      perform TakeTheBytesOfAView(thisObject.[[mapping]], ab); perform ! DetachArrayBuffer(ab, "WebGPUBufferMapping")
+    let bufferUpdate = null
+    if IncludesTheBits(thisObject.[[mapping]].[[mode]], 2) is true then
+      set bufferUpdate = Record { [[data]]: thisObject.[[mapping]].[[data]], [[offset]]: thisObject.[[mapping]].[[range]][0] }
+    set thisObject.[[mapping]] = null
+    perform IssueSteps(TheDeviceTimelineOf(thisObject.[[device]]), closure())
+      let it = RequirementsAreMet(closure()); if it is false then return ~unused~
+        if IsValidToUseWith(thisObject, thisObject.[[device]]) is not true then return false
+      assert thisObject.[[internal state]] is "unavailable"
+      if bufferUpdate is not null then
+        perform IssueSteps(TheQueueTimelineOf(thisObject.[[device]].[[queue]]), closure())
+          perform UpdateTheContentsOfTheBuffer(thisObject, bufferUpdate.[[offset]], bufferUpdate.[[data]])
+      set thisObject.[[internal state]] = "available"

@@ -1,0 +1,182 @@
+clause feature-dependencies/table-1: This feature..., requires these features and their dependencies.
+
+  table feature-dependencies/table-1 ("This feature...", "requires these features and their dependencies.")
+    "texture-formats-tier2" => « "texture-formats-tier1" »
+    "texture-formats-tier1" => « "rg11b10ufloat-renderable" »
+    "texture-compression-bc-sliced-3d" => « "texture-compression-bc" »
+    "texture-compression-astc-sliced-3d" => « "texture-compression-astc" »
+    "subgroup-size-control" => « "subgroups" »
+
+clause limits/table-1: Limit name, Type, Limit class, Default, Compatibility Mode Default
+
+  table limits/table-1 ("Limit name", "Type", "Limit class", "Default", "Compatibility Mode Default")
+    "maxTextureDimension1D" => "GPUSize32" => "maximum" => 8192 => 4096
+    "maxTextureDimension2D" => "GPUSize32" => "maximum" => 8192 => 4096
+    "maxTextureDimension3D" => "GPUSize32" => "maximum" => 2048 => 2048
+    "maxTextureArrayLayers" => "GPUSize32" => "maximum" => 256 => 256
+    "maxBindGroups" => "GPUSize32" => "maximum" => 4 => 4
+    "maxBindGroupsPlusVertexBuffers" => "GPUSize32" => "maximum" => 24 => 24
+    "maxImmediateSize" => "GPUSize32" => "maximum" => 64 => 64
+    "maxBindingsPerBindGroup" => "GPUSize32" => "maximum" => 1000 => 1000
+    "maxDynamicUniformBuffersPerPipelineLayout" => "GPUSize32" => "maximum" => 8 => 8
+    "maxDynamicStorageBuffersPerPipelineLayout" => "GPUSize32" => "maximum" => 4 => 4
+    "maxSampledTexturesPerShaderStage" => "GPUSize32" => "maximum" => 16 => 16
+    "maxSamplersPerShaderStage" => "GPUSize32" => "maximum" => 16 => 16
+    "maxStorageBuffersPerShaderStage" => "GPUSize32" => "maximum" => 8 => 8
+    "maxStorageBuffersInVertexStage" => "GPUSize32" => "maximum" => 8 => 0
+    "maxStorageBuffersInFragmentStage" => "GPUSize32" => "maximum" => 8 => 4
+    "maxStorageTexturesPerShaderStage" => "GPUSize32" => "maximum" => 4 => 4
+    "maxStorageTexturesInVertexStage" => "GPUSize32" => "maximum" => 4 => 0
+    "maxStorageTexturesInFragmentStage" => "GPUSize32" => "maximum" => 4 => 4
+    "maxUniformBuffersPerShaderStage" => "GPUSize32" => "maximum" => 12 => 12
+    "maxUniformBufferBindingSize" => "GPUSize64" => "maximum" => 65536 => 16384
+    "maxStorageBufferBindingSize" => "GPUSize64" => "maximum" => 134217728 => 134217728
+    "minUniformBufferOffsetAlignment" => "GPUSize32" => "alignment" => 256 => 256
+    "minStorageBufferOffsetAlignment" => "GPUSize32" => "alignment" => 256 => 256
+    "maxVertexBuffers" => "GPUSize32" => "maximum" => 8 => 8
+    "maxBufferSize" => "GPUSize64" => "maximum" => 268435456 => 268435456
+    "maxVertexAttributes" => "GPUSize32" => "maximum" => 16 => 16
+    "maxVertexBufferArrayStride" => "GPUSize32" => "maximum" => 2048 => 2048
+    "maxInterStageShaderVariables" => "GPUSize32" => "maximum" => 16 => 15
+    "maxColorAttachments" => "GPUSize32" => "maximum" => 8 => 4
+    "maxColorAttachmentBytesPerSample" => "GPUSize32" => "maximum" => 32 => 32
+    "maxComputeWorkgroupStorageSize" => "GPUSize32" => "maximum" => 16384 => 16384
+    "maxComputeInvocationsPerWorkgroup" => "GPUSize32" => "maximum" => 256 => 128
+    "maxComputeWorkgroupSizeX" => "GPUSize32" => "maximum" => 256 => 128
+    "maxComputeWorkgroupSizeY" => "GPUSize32" => "maximum" => 256 => 128
+    "maxComputeWorkgroupSizeZ" => "GPUSize32" => "maximum" => 64 => 64
+    "maxComputeWorkgroupsPerDimension" => "GPUSize32" => "maximum" => 65535 => 65535
+
+clause bind-group-layout-creation/table-1: Binding member, Resource type, Binding type, Binding usage
+
+  table bind-group-layout-creation/table-1 ("Binding member", "Resource type", "Binding type", "Binding usage")
+    "buffer" => « "GPUBufferBinding", "GPUBuffer" » => "uniform" => "constant"
+    "buffer" => « "GPUBufferBinding", "GPUBuffer" » => "storage" => "storage"
+    "buffer" => « "GPUBufferBinding", "GPUBuffer" » => "read-only-storage" => "storage-read"
+    "sampler" => « "GPUSampler" » => "filtering" => "constant"
+    "sampler" => « "GPUSampler" » => "non-filtering" => "constant"
+    "sampler" => « "GPUSampler" » => "comparison" => "constant"
+    "texture" => « "GPUTextureView", "GPUTexture" » => "float" => "constant"
+    "texture" => « "GPUTextureView", "GPUTexture" » => "unfilterable-float" => "constant"
+    "texture" => « "GPUTextureView", "GPUTexture" » => "depth" => "constant"
+    "texture" => « "GPUTextureView", "GPUTexture" » => "sint" => "constant"
+    "texture" => « "GPUTextureView", "GPUTexture" » => "uint" => "constant"
+    "storageTexture" => « "GPUTextureView", "GPUTexture" » => "write-only" => "storage"
+    "storageTexture" => « "GPUTextureView", "GPUTexture" » => "read-write" => "storage"
+    "storageTexture" => « "GPUTextureView", "GPUTexture" » => "read-only" => "storage-read"
+    "externalTexture" => « "GPUExternalTexture", "GPUTextureView", "GPUTexture" » => ~empty~ => "constant"
+
+clause plain-color-formats/table-1: Format, Required Feature, GPUTextureSampleType, RENDER_ATTACHMENT, blendable, multisampling, resolve, STORAGE_BINDING write-only, STORAGE_BINDING read-only, STORAGE_BINDING read-write, Texel block copy footprint (Bytes), Render target pixel byte cost (Bytes), bits per texel, byte render target component alignment
+
+  table plain-color-formats/table-1 ("Format", "Required Feature", "GPUTextureSampleType", "RENDER_ATTACHMENT", "blendable", "multisampling", "resolve", "STORAGE_BINDING write-only", "STORAGE_BINDING read-only", "STORAGE_BINDING read-write", "Texel block copy footprint (Bytes)", "Render target pixel byte cost (Bytes)", "bits per texel", "byte render target component alignment")
+    "r8unorm" => ~empty~ => « "float", "unfilterable-float" » => ~yes~ => ~yes~ => ~yes~ => ~yes~ => "texture-formats-tier1" => "texture-formats-tier1" => "texture-formats-tier2" => 1 => 1 => 8 => 1
+    "r8snorm" => ~empty~ => « "float", "unfilterable-float" » => "texture-formats-tier1" => "texture-formats-tier1" => "texture-formats-tier1" => "texture-formats-tier1" => "texture-formats-tier1" => "texture-formats-tier1" => ~empty~ => 1 => 1 => 8 => 1
+    "r8uint" => ~empty~ => « "uint" » => ~yes~ => ~empty~ => "core-features-and-limits" => ~empty~ => "texture-formats-tier1" => "texture-formats-tier1" => "texture-formats-tier2" => 1 => 1 => 8 => 1
+    "r8sint" => ~empty~ => « "sint" » => ~yes~ => ~empty~ => "core-features-and-limits" => ~empty~ => "texture-formats-tier1" => "texture-formats-tier1" => "texture-formats-tier2" => 1 => 1 => 8 => 1
+    "rg8unorm" => ~empty~ => « "float", "unfilterable-float" » => ~yes~ => ~yes~ => ~yes~ => ~yes~ => "texture-formats-tier1" => "texture-formats-tier1" => ~empty~ => 2 => 2 => 8 => 1
+    "rg8snorm" => ~empty~ => « "float", "unfilterable-float" » => "texture-formats-tier1" => "texture-formats-tier1" => "texture-formats-tier1" => "texture-formats-tier1" => "texture-formats-tier1" => "texture-formats-tier1" => ~empty~ => 2 => 2 => 8 => 1
+    "rg8uint" => ~empty~ => « "uint" » => ~yes~ => ~empty~ => "core-features-and-limits" => ~empty~ => "texture-formats-tier1" => "texture-formats-tier1" => ~empty~ => 2 => 2 => 8 => 1
+    "rg8sint" => ~empty~ => « "sint" » => ~yes~ => ~empty~ => "core-features-and-limits" => ~empty~ => "texture-formats-tier1" => "texture-formats-tier1" => ~empty~ => 2 => 2 => 8 => 1
+    "rgba8unorm" => ~empty~ => « "float", "unfilterable-float" » => ~yes~ => ~yes~ => ~yes~ => ~yes~ => ~yes~ => ~yes~ => "texture-formats-tier2" => 4 => 8 => 8 => 1
+    "rgba8unorm-srgb" => ~empty~ => « "float", "unfilterable-float" » => ~yes~ => ~yes~ => ~yes~ => ~yes~ => ~empty~ => ~empty~ => ~empty~ => 4 => 8 => 8 => 1
+    "rgba8snorm" => ~empty~ => « "float", "unfilterable-float" » => "texture-formats-tier1" => "texture-formats-tier1" => "texture-formats-tier1" => "texture-formats-tier1" => ~yes~ => ~yes~ => ~empty~ => 4 => 8 => 8 => 1
+    "rgba8uint" => ~empty~ => « "uint" » => ~yes~ => ~empty~ => "core-features-and-limits" => ~empty~ => ~yes~ => ~yes~ => "texture-formats-tier2" => 4 => 4 => 8 => 1
+    "rgba8sint" => ~empty~ => « "sint" » => ~yes~ => ~empty~ => "core-features-and-limits" => ~empty~ => ~yes~ => ~yes~ => "texture-formats-tier2" => 4 => 4 => 8 => 1
+    "bgra8unorm" => ~empty~ => « "float", "unfilterable-float" » => ~yes~ => ~yes~ => ~yes~ => ~yes~ => "bgra8unorm-storage" => ~empty~ => ~empty~ => 4 => 8 => 8 => 1
+    "bgra8unorm-srgb" => "core-features-and-limits" => « "float", "unfilterable-float" » => ~yes~ => ~yes~ => ~yes~ => ~yes~ => ~empty~ => ~empty~ => ~empty~ => 4 => 8 => 8 => 1
+    "r16unorm" => "texture-formats-tier1" => « "unfilterable-float" » => ~yes~ => ~yes~ => ~yes~ => ~empty~ => ~yes~ => ~yes~ => ~empty~ => 2 => 2 => 16 => 2
+    "r16snorm" => "texture-formats-tier1" => « "unfilterable-float" » => ~yes~ => ~yes~ => ~yes~ => ~empty~ => ~yes~ => ~yes~ => ~empty~ => 2 => 2 => 16 => 2
+    "r16uint" => ~empty~ => « "uint" » => ~yes~ => ~empty~ => "core-features-and-limits" => ~empty~ => "texture-formats-tier1" => "texture-formats-tier1" => "texture-formats-tier2" => 2 => 2 => 16 => 2
+    "r16sint" => ~empty~ => « "sint" » => ~yes~ => ~empty~ => "core-features-and-limits" => ~empty~ => "texture-formats-tier1" => "texture-formats-tier1" => "texture-formats-tier2" => 2 => 2 => 16 => 2
+    "r16float" => ~empty~ => « "float", "unfilterable-float" » => ~yes~ => ~yes~ => ~yes~ => ~yes~ => "texture-formats-tier1" => "texture-formats-tier1" => "texture-formats-tier2" => 2 => 2 => 16 => 2
+    "rg16unorm" => "texture-formats-tier1" => « "unfilterable-float" » => ~yes~ => ~yes~ => ~yes~ => ~empty~ => ~yes~ => ~yes~ => ~empty~ => 4 => 4 => 16 => 2
+    "rg16snorm" => "texture-formats-tier1" => « "unfilterable-float" » => ~yes~ => ~yes~ => ~yes~ => ~empty~ => ~yes~ => ~yes~ => ~empty~ => 4 => 4 => 16 => 2
+    "rg16uint" => ~empty~ => « "uint" » => ~yes~ => ~empty~ => "core-features-and-limits" => ~empty~ => "texture-formats-tier1" => "texture-formats-tier1" => ~empty~ => 4 => 4 => 16 => 2
+    "rg16sint" => ~empty~ => « "sint" » => ~yes~ => ~empty~ => "core-features-and-limits" => ~empty~ => "texture-formats-tier1" => "texture-formats-tier1" => ~empty~ => 4 => 4 => 16 => 2
+    "rg16float" => ~empty~ => « "float", "unfilterable-float" » => ~yes~ => ~yes~ => ~yes~ => ~yes~ => "texture-formats-tier1" => "texture-formats-tier1" => ~empty~ => 4 => 4 => 16 => 2
+    "rgba16unorm" => "texture-formats-tier1" => « "unfilterable-float" » => ~yes~ => ~yes~ => ~yes~ => ~empty~ => ~yes~ => ~yes~ => ~empty~ => 8 => 8 => 16 => 2
+    "rgba16snorm" => "texture-formats-tier1" => « "unfilterable-float" » => ~yes~ => ~yes~ => ~yes~ => ~empty~ => ~yes~ => ~yes~ => ~empty~ => 8 => 8 => 16 => 2
+    "rgba16uint" => ~empty~ => « "uint" » => ~yes~ => ~empty~ => "core-features-and-limits" => ~empty~ => ~yes~ => ~yes~ => "texture-formats-tier2" => 8 => 8 => 16 => 2
+    "rgba16sint" => ~empty~ => « "sint" » => ~yes~ => ~empty~ => "core-features-and-limits" => ~empty~ => ~yes~ => ~yes~ => "texture-formats-tier2" => 8 => 8 => 16 => 2
+    "rgba16float" => ~empty~ => « "float", "unfilterable-float" » => ~yes~ => ~yes~ => "core-features-and-limits" => "core-features-and-limits" => ~yes~ => ~yes~ => "texture-formats-tier2" => 8 => 8 => 16 => 2
+    "r32uint" => ~empty~ => « "uint" » => ~yes~ => ~empty~ => ~empty~ => ~empty~ => ~yes~ => ~yes~ => ~yes~ => 4 => 4 => 32 => 4
+    "r32sint" => ~empty~ => « "sint" » => ~yes~ => ~empty~ => ~empty~ => ~empty~ => ~yes~ => ~yes~ => ~yes~ => 4 => 4 => 32 => 4
+    "r32float" => ~empty~ => « Record { [[Value]]: "float", [[Feature]]: "float32-filterable" }, "unfilterable-float" » => ~yes~ => "float32-blendable" => "core-features-and-limits" => ~empty~ => ~yes~ => ~yes~ => ~yes~ => 4 => 4 => 32 => 4
+    "rg32uint" => ~empty~ => « "uint" » => ~yes~ => ~empty~ => ~empty~ => ~empty~ => "core-features-and-limits" => "core-features-and-limits" => ~empty~ => 8 => 8 => 32 => 4
+    "rg32sint" => ~empty~ => « "sint" » => ~yes~ => ~empty~ => ~empty~ => ~empty~ => "core-features-and-limits" => "core-features-and-limits" => ~empty~ => 8 => 8 => 32 => 4
+    "rg32float" => ~empty~ => « Record { [[Value]]: "float", [[Feature]]: "float32-filterable" }, "unfilterable-float" » => ~yes~ => "float32-blendable" => ~empty~ => ~empty~ => "core-features-and-limits" => "core-features-and-limits" => ~empty~ => 8 => 8 => 32 => 4
+    "rgba32uint" => ~empty~ => « "uint" » => ~yes~ => ~empty~ => ~empty~ => ~empty~ => ~yes~ => ~yes~ => "texture-formats-tier2" => 16 => 16 => 32 => 4
+    "rgba32sint" => ~empty~ => « "sint" » => ~yes~ => ~empty~ => ~empty~ => ~empty~ => ~yes~ => ~yes~ => "texture-formats-tier2" => 16 => 16 => 32 => 4
+    "rgba32float" => ~empty~ => « Record { [[Value]]: "float", [[Feature]]: "float32-filterable" }, "unfilterable-float" » => ~yes~ => "float32-blendable" => ~empty~ => ~empty~ => ~yes~ => ~yes~ => "texture-formats-tier2" => 16 => 16 => 32 => 4
+    "rgb10a2uint" => ~empty~ => « "uint" » => ~yes~ => ~empty~ => "core-features-and-limits" => ~empty~ => "texture-formats-tier1" => "texture-formats-tier1" => ~empty~ => 4 => 8 => 32 => 4
+    "rgb10a2unorm" => ~empty~ => « "float", "unfilterable-float" » => ~yes~ => ~yes~ => ~yes~ => ~yes~ => "texture-formats-tier1" => "texture-formats-tier1" => ~empty~ => 4 => 8 => 32 => 4
+    "rg11b10ufloat" => ~empty~ => « "float", "unfilterable-float" » => "rg11b10ufloat-renderable" => "rg11b10ufloat-renderable" => "rg11b10ufloat-renderable" => "rg11b10ufloat-renderable" => "texture-formats-tier1" => "texture-formats-tier1" => ~empty~ => 4 => 8 => 32 => 4
+
+clause depth-formats/table-1: Format, NOTE: Texel block memory cost (Bytes), Aspect, GPUTextureSampleType, Valid texel copy source, Valid texel copy destination, Texel block copy footprint (Bytes), Aspect-specific format
+
+  table depth-formats/table-1 ("Format", "NOTE: Texel block memory cost (Bytes)", "Aspect", "GPUTextureSampleType", "Valid texel copy source", "Valid texel copy destination", "Texel block copy footprint (Bytes)", "Aspect-specific format")
+    "stencil8" => « 1, 4 » => "stencil" => « "uint" » => ~yes~ => ~yes~ => 1 => "stencil8"
+    "depth16unorm" => « 2 » => "depth" => « "depth", "unfilterable-float" » => ~yes~ => ~yes~ => 2 => "depth16unorm"
+    "depth24plus" => « 4 » => "depth" => « "depth", "unfilterable-float" » => ~no~ => ~no~ => ~not applicable~ => "depth24plus"
+    "depth24plus-stencil8" => « 4, 8 » => "depth" => « "depth", "unfilterable-float" » => ~no~ => ~no~ => ~not applicable~ => "depth24plus"
+    "depth24plus-stencil8" => « 4, 8 » => "stencil" => « "uint" » => ~yes~ => ~yes~ => 1 => "stencil8"
+    "depth32float" => « 4 » => "depth" => « "depth", "unfilterable-float" » => ~yes~ => ~no~ => 4 => "depth32float"
+    "depth32float-stencil8" => « 5, 8 » => "depth" => « "depth", "unfilterable-float" » => ~yes~ => ~no~ => 4 => "depth32float"
+    "depth32float-stencil8" => « 5, 8 » => "stencil" => « "uint" » => ~yes~ => ~yes~ => 1 => "stencil8"
+
+clause packed-formats/table-1: Format, Texel block copy footprint (Bytes), GPUTextureSampleType, Texel block width/height, 3d, Feature
+
+  table packed-formats/table-1 ("Format", "Texel block copy footprint (Bytes)", "GPUTextureSampleType", "Texel block width/height", "3d", "Feature")
+    "rgb9e5ufloat" => 4 => « "float", "unfilterable-float" » => « 1, 1 » => ~yes~ => ~empty~
+    "bc1-rgba-unorm" => 8 => « "float", "unfilterable-float" » => « 4, 4 » => "texture-compression-bc-sliced-3d" => "texture-compression-bc"
+    "bc1-rgba-unorm-srgb" => 8 => « "float", "unfilterable-float" » => « 4, 4 » => "texture-compression-bc-sliced-3d" => "texture-compression-bc"
+    "bc2-rgba-unorm" => 16 => « "float", "unfilterable-float" » => « 4, 4 » => "texture-compression-bc-sliced-3d" => "texture-compression-bc"
+    "bc2-rgba-unorm-srgb" => 16 => « "float", "unfilterable-float" » => « 4, 4 » => "texture-compression-bc-sliced-3d" => "texture-compression-bc"
+    "bc3-rgba-unorm" => 16 => « "float", "unfilterable-float" » => « 4, 4 » => "texture-compression-bc-sliced-3d" => "texture-compression-bc"
+    "bc3-rgba-unorm-srgb" => 16 => « "float", "unfilterable-float" » => « 4, 4 » => "texture-compression-bc-sliced-3d" => "texture-compression-bc"
+    "bc4-r-unorm" => 8 => « "float", "unfilterable-float" » => « 4, 4 » => "texture-compression-bc-sliced-3d" => "texture-compression-bc"
+    "bc4-r-snorm" => 8 => « "float", "unfilterable-float" » => « 4, 4 » => "texture-compression-bc-sliced-3d" => "texture-compression-bc"
+    "bc5-rg-unorm" => 16 => « "float", "unfilterable-float" » => « 4, 4 » => "texture-compression-bc-sliced-3d" => "texture-compression-bc"
+    "bc5-rg-snorm" => 16 => « "float", "unfilterable-float" » => « 4, 4 » => "texture-compression-bc-sliced-3d" => "texture-compression-bc"
+    "bc6h-rgb-ufloat" => 16 => « "float", "unfilterable-float" » => « 4, 4 » => "texture-compression-bc-sliced-3d" => "texture-compression-bc"
+    "bc6h-rgb-float" => 16 => « "float", "unfilterable-float" » => « 4, 4 » => "texture-compression-bc-sliced-3d" => "texture-compression-bc"
+    "bc7-rgba-unorm" => 16 => « "float", "unfilterable-float" » => « 4, 4 » => "texture-compression-bc-sliced-3d" => "texture-compression-bc"
+    "bc7-rgba-unorm-srgb" => 16 => « "float", "unfilterable-float" » => « 4, 4 » => "texture-compression-bc-sliced-3d" => "texture-compression-bc"
+    "etc2-rgb8unorm" => 8 => « "float", "unfilterable-float" » => « 4, 4 » => ~empty~ => "texture-compression-etc2"
+    "etc2-rgb8unorm-srgb" => 8 => « "float", "unfilterable-float" » => « 4, 4 » => ~empty~ => "texture-compression-etc2"
+    "etc2-rgb8a1unorm" => 8 => « "float", "unfilterable-float" » => « 4, 4 » => ~empty~ => "texture-compression-etc2"
+    "etc2-rgb8a1unorm-srgb" => 8 => « "float", "unfilterable-float" » => « 4, 4 » => ~empty~ => "texture-compression-etc2"
+    "etc2-rgba8unorm" => 16 => « "float", "unfilterable-float" » => « 4, 4 » => ~empty~ => "texture-compression-etc2"
+    "etc2-rgba8unorm-srgb" => 16 => « "float", "unfilterable-float" » => « 4, 4 » => ~empty~ => "texture-compression-etc2"
+    "eac-r11unorm" => 8 => « "float", "unfilterable-float" » => « 4, 4 » => ~empty~ => "texture-compression-etc2"
+    "eac-r11snorm" => 8 => « "float", "unfilterable-float" » => « 4, 4 » => ~empty~ => "texture-compression-etc2"
+    "eac-rg11unorm" => 16 => « "float", "unfilterable-float" » => « 4, 4 » => ~empty~ => "texture-compression-etc2"
+    "eac-rg11snorm" => 16 => « "float", "unfilterable-float" » => « 4, 4 » => ~empty~ => "texture-compression-etc2"
+    "astc-4x4-unorm" => 16 => « "float", "unfilterable-float" » => « 4, 4 » => "texture-compression-astc-sliced-3d" => "texture-compression-astc"
+    "astc-4x4-unorm-srgb" => 16 => « "float", "unfilterable-float" » => « 4, 4 » => "texture-compression-astc-sliced-3d" => "texture-compression-astc"
+    "astc-5x4-unorm" => 16 => « "float", "unfilterable-float" » => « 5, 4 » => "texture-compression-astc-sliced-3d" => "texture-compression-astc"
+    "astc-5x4-unorm-srgb" => 16 => « "float", "unfilterable-float" » => « 5, 4 » => "texture-compression-astc-sliced-3d" => "texture-compression-astc"
+    "astc-5x5-unorm" => 16 => « "float", "unfilterable-float" » => « 5, 5 » => "texture-compression-astc-sliced-3d" => "texture-compression-astc"
+    "astc-5x5-unorm-srgb" => 16 => « "float", "unfilterable-float" » => « 5, 5 » => "texture-compression-astc-sliced-3d" => "texture-compression-astc"
+    "astc-6x5-unorm" => 16 => « "float", "unfilterable-float" » => « 6, 5 » => "texture-compression-astc-sliced-3d" => "texture-compression-astc"
+    "astc-6x5-unorm-srgb" => 16 => « "float", "unfilterable-float" » => « 6, 5 » => "texture-compression-astc-sliced-3d" => "texture-compression-astc"
+    "astc-6x6-unorm" => 16 => « "float", "unfilterable-float" » => « 6, 6 » => "texture-compression-astc-sliced-3d" => "texture-compression-astc"
+    "astc-6x6-unorm-srgb" => 16 => « "float", "unfilterable-float" » => « 6, 6 » => "texture-compression-astc-sliced-3d" => "texture-compression-astc"
+    "astc-8x5-unorm" => 16 => « "float", "unfilterable-float" » => « 8, 5 » => "texture-compression-astc-sliced-3d" => "texture-compression-astc"
+    "astc-8x5-unorm-srgb" => 16 => « "float", "unfilterable-float" » => « 8, 5 » => "texture-compression-astc-sliced-3d" => "texture-compression-astc"
+    "astc-8x6-unorm" => 16 => « "float", "unfilterable-float" » => « 8, 6 » => "texture-compression-astc-sliced-3d" => "texture-compression-astc"
+    "astc-8x6-unorm-srgb" => 16 => « "float", "unfilterable-float" » => « 8, 6 » => "texture-compression-astc-sliced-3d" => "texture-compression-astc"
+    "astc-8x8-unorm" => 16 => « "float", "unfilterable-float" » => « 8, 8 » => "texture-compression-astc-sliced-3d" => "texture-compression-astc"
+    "astc-8x8-unorm-srgb" => 16 => « "float", "unfilterable-float" » => « 8, 8 » => "texture-compression-astc-sliced-3d" => "texture-compression-astc"
+    "astc-10x5-unorm" => 16 => « "float", "unfilterable-float" » => « 10, 5 » => "texture-compression-astc-sliced-3d" => "texture-compression-astc"
+    "astc-10x5-unorm-srgb" => 16 => « "float", "unfilterable-float" » => « 10, 5 » => "texture-compression-astc-sliced-3d" => "texture-compression-astc"
+    "astc-10x6-unorm" => 16 => « "float", "unfilterable-float" » => « 10, 6 » => "texture-compression-astc-sliced-3d" => "texture-compression-astc"
+    "astc-10x6-unorm-srgb" => 16 => « "float", "unfilterable-float" » => « 10, 6 » => "texture-compression-astc-sliced-3d" => "texture-compression-astc"
+    "astc-10x8-unorm" => 16 => « "float", "unfilterable-float" » => « 10, 8 » => "texture-compression-astc-sliced-3d" => "texture-compression-astc"
+    "astc-10x8-unorm-srgb" => 16 => « "float", "unfilterable-float" » => « 10, 8 » => "texture-compression-astc-sliced-3d" => "texture-compression-astc"
+    "astc-10x10-unorm" => 16 => « "float", "unfilterable-float" » => « 10, 10 » => "texture-compression-astc-sliced-3d" => "texture-compression-astc"
+    "astc-10x10-unorm-srgb" => 16 => « "float", "unfilterable-float" » => « 10, 10 » => "texture-compression-astc-sliced-3d" => "texture-compression-astc"
+    "astc-12x10-unorm" => 16 => « "float", "unfilterable-float" » => « 12, 10 » => "texture-compression-astc-sliced-3d" => "texture-compression-astc"
+    "astc-12x10-unorm-srgb" => 16 => « "float", "unfilterable-float" » => « 12, 10 » => "texture-compression-astc-sliced-3d" => "texture-compression-astc"
+    "astc-12x12-unorm" => 16 => « "float", "unfilterable-float" » => « 12, 12 » => "texture-compression-astc-sliced-3d" => "texture-compression-astc"
+    "astc-12x12-unorm-srgb" => 16 => « "float", "unfilterable-float" » => « 12, 12 » => "texture-compression-astc-sliced-3d" => "texture-compression-astc"

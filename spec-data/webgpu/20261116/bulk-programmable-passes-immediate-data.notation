@@ -1,0 +1,25 @@
+clause dom-gpubindingcommandsmixin-setimmediates: Content timeline steps:
+
+  operation GPUBindingCommandsMixin.setImmediates(thisObject, rangeOffset, data, dataOffset, optional dataSize)
+    let elementType = ElementTypeOf(data)
+    let dataElementCount = NumberOfElementsOf(data, elementType)
+    if dataSize is not present then let contentsSize = dataElementCount - dataOffset else let contentsSize = dataSize
+    let it = RequirementsAreMet(closure()); if it is false then return ThrowCompletion(NewDOMException("OperationError"))
+      if not contentsSize >= 0 then return false
+      if not dataOffset + contentsSize <= dataElementCount then return false
+      if IsAMultipleOf(contentsSize * SizeOfTheElementType(elementType), 4) is false then return false
+    let dataContents = ! GetACopyOfTheBytesHeldByTheBufferSource(data)
+    let contents = BytesOfTheElements(dataContents, dataOffset, contentsSize, elementType)
+    let contentsBytes = contentsSize * SizeOfTheElementType(elementType)
+    perform IssueSteps(TheDeviceTimelineOf(thisObject.[[device]]), closure())
+      in one step
+        perform ValidateTheEncoderState(thisObject)
+        if #result() is false then return ~unused~
+      let it = RequirementsAreMet(closure()); if it is false then perform Invalidate(thisObject); return ~unused~
+        if IsAMultipleOf(rangeOffset, 4) is not true then return false
+        if not rangeOffset + contentsBytes <= LimitsOf(thisObject.[[device]])["maxImmediateSize"] then return false
+      for each tuple (i, b) in ByTheirIndex(contents)
+        let byteIndex = rangeOffset + i
+        let slotIndex = #floor(byteIndex / 4)
+        set thisObject.[[immediate_data]][byteIndex] = b
+        set thisObject.[[immediate_slots_set]][slotIndex] = true

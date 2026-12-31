@@ -1,0 +1,589 @@
+# What WebGPU's steps ask of a shader (spec 010 FR2, spec 026): entry points, resources, inputs and outputs, constants (§10.1, WGSL §13).
+#
+# `TheInterfaceOfAModule` has all of it, an operation of the host over `Shaders.Wgsl.describe`. A module keeps it in the device's list, so it is made once.
+
+helper shader-module-creation: “shader module creation” with a WGSL source (WGSL §2.1): what is asked of the module is made once and kept
+
+  operation ModuleOf(module)
+    let device = module.[[device]]
+    if MapHas(device.[[modules]], module) is false then set device.[[modules]][module] = TheInterfaceOfAModule(DescriptorOf(module)["code"])
+    return device.[[modules]][module]
+
+helper dom-gpudevice-createshadermodule: “any error that results from shader module creation with the WGSL source _code_, or null if no errors occurred”
+
+  operation ErrorOfShaderModuleCreation(code)
+    let module = TheInterfaceOfAModule(code)
+    if module.[[is valid]] is true then return null
+    return module.[[messages]][0]
+
+helper dom-gpudevice-createshadermodule: “must not be a shader-creation program error”, and “If _message_ is a shader-creation error”
+
+  operation IsAShaderCreationError(message)
+    if message is a WGSL message and message.[[severity]] is "error" then return true
+    return false
+
+helper dom-gpudevice-createshadermodule: “For each `enable` extension in _code_, the corresponding `GPUFeatureName` must be enabled (see the Feature Index).”: the feature has the name of the extension with hyphens, and “f16” belongs to “shader-f16” (§25)
+
+  operation AreTheFeaturesOfItsExtensionsEnabled(code, device)
+    for each extension in TheInterfaceOfAModule(code).[[extensions]]
+      if extension is "f16" then let feature = "shader-f16" else let feature = WithHyphens(extension)
+      if IsEnabledFor(feature, device) is false then return false
+    return true
+
+helper feature-index: “clip_distances” of WGSL is “clip-distances” here
+
+  operation WithHyphens(name)
+    return #replaceAll(name, <0x005F LOW LINE>, "-")
+
+# Messages (§9.1.1).
+
+helper dom-gpushadermodule-getcompilationinfo: “a list of any errors, warnings, or informational messages generated during shader module creation for _module_, or the empty list [] if the device was lost”
+
+  operation MessagesOfShaderModuleCreation(module)
+    if IsInvalid(module.[[device]]) is true then return « »
+    return ModuleOf(module).[[messages]]
+
+helper dom-gpushadermodule-getcompilationinfo: “the text of _message_”
+
+  operation TextOfTheMessage(message)
+    return message.[[text]]
+
+helper dom-gpushadermodule-getcompilationinfo: “_message_ is a warning”
+
+  operation IsAWarning(message)
+    if message.[[severity]] is "warning" then return true
+    return false
+
+helper dom-gpushadermodule-getcompilationinfo: “If _message_ is associated with a specific substring or position within the shader `code`”: it has a line then
+
+  operation IsAssociatedWithAPosition(message)
+    if message.[[line]] > 0 then return true
+    return false
+
+helper dom-gpushadermodule-getcompilationinfo: “the one-based number of the first line that the message refers to”
+
+  operation LineNumberOf(message)
+    return message.[[line]]
+
+helper dom-gpushadermodule-getcompilationinfo: “the one-based number of the first UTF-16 code units on _m_.`lineNum` that the message refers to”
+
+  operation LinePositionOf(message)
+    return message.[[column]]
+
+helper dom-gpushadermodule-getcompilationinfo: “the number of UTF-16 code units from the beginning of the shader to beginning of the substring or position that _message_ refers to”
+
+  operation OffsetOfTheMessage(message)
+    return message.[[offset]]
+
+helper dom-gpushadermodule-getcompilationinfo: “the length of the substring in UTF-16 code units that _message_ refers to, or 0 if _message_ refers to a position”
+
+  operation LengthOfTheMessage(message)
+    return message.[[length]]
+
+# Entry points (§10.1.2). A stage is a flag of `GPUShaderStage`, and an entry point has its module with it.
+
+helper abstract-opdef-get-the-entry-point: the shader stage of a flag
+
+  operation NameOfTheStage(stage)
+    if stage is 1 then return "vertex"
+    if stage is 2 then return "fragment"
+    return "compute"
+
+helper abstract-opdef-get-the-entry-point: “contains an entry point whose name equals _descriptor_.`entryPoint`, and whose shader stage equals _stage_”
+
+  operation EntryPointWithTheName(module, name, stage)
+    for each entryPoint in ModuleOf(module).[[entry points]]
+      if entryPoint.[[name]] is name and entryPoint.[[stage]] is NameOfTheStage(stage) then return entryPoint
+    return null
+
+helper abstract-opdef-get-the-entry-point: “exactly one entry point in _descriptor_.`module` whose shader stage equals _stage_”
+
+  operation OnlyEntryPointOfTheStage(module, stage)
+    let found = « »
+    for each entryPoint in ModuleOf(module).[[entry points]]
+      if entryPoint.[[stage]] is NameOfTheStage(stage) then #append(entryPoint, found)
+    if #listLength(found) is 1 then return found[0]
+    return null
+
+helper abstract-opdef-validating-gpurenderpipelinedescriptor: the entry point that “_descriptor_.`vertex`” or “_descriptor_.`fragment`” means
+
+  operation EntryPointOf(stageDescriptor)
+    if stageDescriptor is an entry point of WGSL then return stageDescriptor
+    if MapHas(stageDescriptor, "targets") is true then return GetTheEntryPoint(2, stageDescriptor)
+    return GetTheEntryPoint(1, stageDescriptor)
+
+# Resources (§10.1.1, §8.1.1).
+
+helper statically-used: “present in the interface of the shader stage for that entry point”
+
+  operation InterfaceOfTheShaderStage(entryPoint)
+    let all = #copy(entryPoint.[[variables]])
+    #appendAll(entryPoint.[[constants]], all)
+    #appendAll(entryPoint.[[inputs]], all)
+    #appendAll(entryPoint.[[outputs]], all)
+    return all
+
+helper statically-used: “For each resource _resource_ statically used by _entryPoint_”: a variable with a group and a binding
+
+  operation ResourcesStaticallyUsedBy(entryPoint)
+    let found = « »
+    for each variable in entryPoint.[[variables]]
+      if variable.[[binding]] is not ~none~ then #append(variable, found)
+    return found
+
+helper abstract-opdef-validating-shader-binding: “the bind group index” and “the binding index, of the shader binding declaration”
+
+  operation DecorationOf(variable, name)
+    if name is "group" then return variable.[[group]]
+    return variable.[[binding]]
+
+helper gpuprogrammablestage: “declared with address space …”
+
+  operation AddressSpaceOf(variable)
+    return variable.[[space]]
+
+helper gpuprogrammablestage: “access mode …”
+
+  operation AccessModeOf(variable)
+    return variable.[[access]]
+
+helper gpuprogrammablestage: “_variable_ has type …”
+
+  operation IsDeclaredWithTheType(variable, name)
+    if variable.[[type]].[[name]] is name then return true
+    return false
+
+helper gpuprogrammablestage: “_variable_ has one of the types”
+
+  operation IsDeclaredWithOneOfTheTypes(variable, names)
+    if names contains variable.[[type]].[[name]] then return true
+    return false
+
+helper gpuprogrammablestage: “where the sampled type T is …”: whether a texture's type names one, which a depth texture's does not
+
+  operation HasASampledType(variable)
+    return variable.[[is sampled]]
+
+helper abstract-opdef-default-pipeline-layout: “the sampled type of _resource_”
+
+  operation SampledTypeOf(variable)
+    return variable.[[type]].[[scalar]]
+
+helper gpuprogrammablestage: “The texel format T”
+
+  operation TexelFormatOf(variable)
+    return variable.[[format]]
+
+helper abstract-opdef-default-pipeline-layout: “the store type of” a variable
+
+  operation StoreTypeOf(variable)
+    return variable.[[type]]
+
+helper abstract-opdef-default-pipeline-layout: “SizeOf(_T_)”
+
+  operation SizeOfTheType(type)
+    return type.[[size]]
+
+helper abstract-opdef-default-pipeline-layout: “_resource_ is for a sampler binding”
+
+  operation IsForASamplerBinding(variable)
+    return IsDeclaredWithTheType(variable, "sampler")
+
+helper abstract-opdef-default-pipeline-layout: “_resource_ is for a comparison sampler binding”
+
+  operation IsForAComparisonSamplerBinding(variable)
+    return IsDeclaredWithTheType(variable, "sampler_comparison")
+
+helper abstract-opdef-default-pipeline-layout: “_resource_ is for a buffer binding”
+
+  operation IsForABufferBinding(variable)
+    if variable.[[space]] is one of ("uniform", "storage") then return true
+    return false
+
+helper abstract-opdef-default-pipeline-layout: “_resource_ is for a read-only storage buffer”
+
+  operation IsForAReadOnlyStorageBuffer(variable)
+    if variable.[[space]] is "storage" and variable.[[access]] is "read" then return true
+    return false
+
+helper abstract-opdef-default-pipeline-layout: “_resource_ is for a storage buffer”
+
+  operation IsForAStorageBuffer(variable)
+    if variable.[[space]] is "storage" and variable.[[access]] is "read_write" then return true
+    return false
+
+helper abstract-opdef-default-pipeline-layout: “_resource_ is for a sampled texture binding”, of which depth textures are some
+
+  operation IsForASampledTextureBinding(variable)
+    if variable.[[is sampled]] is true or variable.[[is depth]] is true then return true
+    return false
+
+helper abstract-opdef-default-pipeline-layout: “_resource_ is a depth texture binding”
+
+  operation IsADepthTexture(variable)
+    return variable.[[is depth]]
+
+helper abstract-opdef-default-pipeline-layout: “_resource_ is for a multisampled texture”
+
+  operation IsForAMultisampledTexture(variable)
+    return variable.[[is multisampled]]
+
+helper abstract-opdef-default-pipeline-layout: “_resource_ is for a storage texture binding”
+
+  operation IsForAStorageTextureBinding(variable)
+    return variable.[[is a storage texture]]
+
+helper abstract-opdef-default-pipeline-layout: “any other property is unequal between _entry_ and _previousEntry_”: all but the visibility, the smallest size of a buffer, the sample type of a texture and the access of a storage texture, which the steps before have dealt with
+
+  operation IsAnyOtherPropertyUnequal(entry, previous)
+    for each member in « "buffer", "sampler", "texture", "storageTexture", "externalTexture" »
+      if MapHas(entry, member) is not MapHas(previous, member) then return true
+      if MapHas(entry, member) is true then
+        for each (name, value) in entry[member]
+          if name is not one of ("minBindingSize", "sampleType", "access") and previous[member][name] is not value then return true
+    if AreSampleTypesUnequal(entry, previous) is true then return true
+    return false
+
+helper abstract-opdef-default-pipeline-layout: "float" and "unfilterable-float" are the pair of sample types that a step before has dealt with
+
+  operation AreSampleTypesUnequal(entry, previous)
+    let one = OptionalEntry(entry, "texture", "sampleType")
+    let other = OptionalEntry(previous, "texture", "sampleType")
+    if one is other then return false
+    if one is one of ("float", "unfilterable-float") and other is one of ("float", "unfilterable-float") then return false
+    return true
+
+helper abstract-opdef-default-pipeline-layout: “there exists a static use of _resource_ by _stageDesc_ in a texture builtin function call that also uses a sampler”
+
+  operation IsUsedWithASampler(variable, entryPoint)
+    for each call in entryPoint.[[calls]]
+      if call.[[texture]] is variable.[[name]] and call.[[sampler]] is not ~none~ then return true
+    return false
+
+helper abstract-opdef-default-pipeline-layout: “For each `GPUProgrammableStage` _stageDesc_ in the descriptor used to create _pipeline_”
+
+  operation StagesOfTheDescriptorOf(descriptor)
+    let stages = « »
+    for each member in « "vertex", "fragment", "compute" »
+      if MapHas(descriptor, member) is true then #append(descriptor[member], stages)
+    return stages
+
+helper abstract-opdef-default-pipeline-layout: “the `GPUShaderStageFlags` for the shader stage at which _stageDesc_ is used in _pipeline_”
+
+  operation ShaderStageAtWhichItIsUsed(stageDescriptor, descriptor)
+    if MapHas(descriptor, "vertex") is true and descriptor["vertex"] is stageDescriptor then return 1
+    if MapHas(descriptor, "fragment") is true and descriptor["fragment"] is stageDescriptor then return 2
+    return 4
+
+helper abstract-opdef-default-pipeline-layout: “calling _device_.`createBindGroupLayout()`(_groupDesc_)”
+
+  operation CreateABindGroupLayoutFor(device, descriptor)
+    return ! algorithm "GPUDevice.createBindGroupLayout".(device.[[content device]], descriptor)
+
+helper abstract-opdef-default-pipeline-layout: “_device_.`createPipelineLayout()`(_desc_)”
+
+  operation CreateAPipelineLayoutFor(device, descriptor)
+    return ! algorithm "GPUDevice.createPipelineLayout".(device.[[content device]], descriptor)
+
+# Buffers without a size (§8.1.1).
+
+helper minimum-buffer-binding-size: “If _T_ is a runtime-sized array, or contains a runtime-sized array, replace that `array<E>` with `array<E, 1>`.”: `SizeOf` has that for such a type already
+
+  operation WithRuntimeSizedArraysOfOneElement(type)
+    return type
+
+helper minimum-buffer-binding-size: “_T_ is a runtime-sized buffer”
+
+  operation IsARuntimeSizedBuffer(type)
+    if type.[[name]] is "buffer" and type.[[size]] is 0 then return true
+    return false
+
+helper minimum-buffer-binding-size: “all `bufferView` and `bufferArrayView` built-in function calls where the buffer variable is the originating variable for the pointer argument”, by the `MinTypeSize` of the type that each sees, of which the greatest is all that is asked
+
+  operation TypesOfTheBufferViewCallsOriginatingFrom(variable)
+    return « variable.[[view size]] »
+
+helper minimum-buffer-binding-size: “the maximum value of MinTypeSize(_RT_) among all the calls”
+
+  operation MaximumOfTheMinimumTypeSizes(sizes)
+    let found = 0
+    for each size in sizes
+      set found = #max(found, size)
+    return found
+
+helper programmable-passes-bind-groups: “minimum buffer binding size of the binding variable in _pipeline_'s shader that corresponds to _bindGroupEntry_”, the greatest one where several stages have it
+
+  operation MinimumBufferBindingSizeInTheShader(pipeline, group, binding)
+    let found = 0
+    let descriptor = DescriptorOf(pipeline)
+    for each stageDescriptor in StagesOfTheDescriptorOf(descriptor)
+      for each variable in ResourcesStaticallyUsedBy(EntryPointOfAStageOf(descriptor, stageDescriptor))
+        if variable.[[group]] is group and variable.[[binding]] is binding then set found = #max(found, MinimumBufferBindingSize(variable))
+    return found
+
+helper programmable-passes-bind-groups: the entry point of a stage of a pipeline
+
+  operation EntryPointOfAStageOf(descriptor, stageDescriptor)
+    return GetTheEntryPoint(ShaderStageAtWhichItIsUsed(stageDescriptor, descriptor), stageDescriptor)
+
+# Immediate data (§15.4).
+
+helper dom-gpubindingcommandsmixin-setimmediates: “an immediate data variable that is statically used by _entryPoint_ (assert there is at most one)”, or null
+
+  operation ImmediateDataVariableOf(entryPoint)
+    for each variable in entryPoint.[[variables]]
+      if variable.[[space]] is "immediate" then return variable
+    return null
+
+helper dom-gpubindingcommandsmixin-setimmediates: “AccessibleSlots(_T_)”
+
+  operation AccessibleSlotsOfTheType(type)
+    return type.[[slots]]
+
+helper dom-gpubindingcommandsmixin-setimmediates: “each immediate data variable that is statically used by any entry point in _pipeline_”
+
+  operation EntryPointsWithImmediateData(pipeline)
+    let found = « »
+    let descriptor = DescriptorOf(pipeline)
+    for each stageDescriptor in StagesOfTheDescriptorOf(descriptor)
+      let entryPoint = EntryPointOfAStageOf(descriptor, stageDescriptor)
+      if ImmediateDataVariableOf(entryPoint) is not null then #append(entryPoint, found)
+    return found
+
+# Calls of texture functions (§10.1.2).
+
+helper abstract-opdef-validating-gpuprogrammablestage: “each call _call_ to a texture builtin function in any of the functions in the shader stage rooted at _entryPoint_”, with that entry point
+
+  operation CallsToTextureBuiltinFunctionsOf(entryPoint)
+    let found = « »
+    for each call in entryPoint.[[calls]]
+      #append(Record { [[entry point]]: entryPoint, [[call]]: call }, found)
+    return found
+
+helper abstract-opdef-validating-gpuprogrammablestage: the variable of an entry point with a name, or null
+
+  operation VariableWithTheName(entryPoint, name)
+    for each variable in entryPoint.[[variables]]
+      if variable.[[name]] is name then return variable
+    return null
+
+helper abstract-opdef-validating-gpuprogrammablestage: “the texture binding used in _call_”
+
+  operation TextureBindingUsedIn(call)
+    return VariableWithTheName(call.[[entry point]], call.[[call]].[[texture]])
+
+helper abstract-opdef-validating-gpuprogrammablestage: “_call_ uses a sampler binding _samplerBinding_”, or null
+
+  operation SamplerBindingUsedIn(call)
+    if call.[[call]].[[sampler]] is ~none~ then return null
+    return VariableWithTheName(call.[[entry point]], call.[[call]].[[sampler]])
+
+helper abstract-opdef-validating-gpuprogrammablestage: “a sampler binding _samplerBinding_ of type `sampler` (excluding `sampler_comparison`)”
+
+  operation NonComparisonSamplerBindingsUsedIn(call)
+    let sampler = SamplerBindingUsedIn(call)
+    if sampler is null or IsForASamplerBinding(sampler) is false then return « »
+    return « sampler »
+
+helper abstract-opdef-validating-gpuprogrammablestage: “_textureBinding_ is of type sampled texture or depth texture”
+
+  operation IsASampledOrDepthTexture(variable)
+    return IsForASampledTextureBinding(variable)
+
+helper abstract-opdef-validating-gpuprogrammablestage: “_samplerBinding_ must be of `sampler_comparison` type”
+
+  operation IsOfTheComparisonSamplerType(variable)
+    return IsForAComparisonSamplerBinding(variable)
+
+helper abstract-opdef-validating-gpuprogrammablestage: “the `GPUBindGroupLayoutEntry` corresponding to _binding_”: its member for the texture or the sampler
+
+  operation EntryCorrespondingTo(variable, layout)
+    let entry = layout.[[bindGroupLayouts]][variable.[[group]]].[[entryMap]][variable.[[binding]]]
+    return entry[DefinedBindingMember(entry)]
+
+helper abstract-opdef-validating-gpuprogrammablestage: “_call_ is a call to `textureLoad`”
+
+  operation IsACallToTextureLoad(call)
+    if call.[[call]].[[function]] is "textureLoad" then return true
+    return false
+
+helper abstract-opdef-validating-gpuprogrammablestage: “each unique texture or external texture binding _textureBinding_ that is used in any call to a texture builtin”
+
+  operation TextureBindingsUsedInCallsOf(entryPoint)
+    let names = « »
+    let found = « »
+    for each call in entryPoint.[[calls]]
+      if names does not contain call.[[texture]] then
+        #append(call.[[texture]], names)
+        #append(VariableWithTheName(entryPoint, call.[[texture]]), found)
+    return found
+
+helper abstract-opdef-validating-gpuprogrammablestage: “_textureBinding_ is an external texture binding”
+
+  operation IsAnExternalTextureBinding(variable)
+    return IsDeclaredWithTheType(variable, "texture_external")
+
+helper abstract-opdef-validating-gpuprogrammablestage: “the set of sampler bindings used together with _textureBinding_ in any call to a texture builtin”
+
+  operation SamplerBindingsUsedTogetherWith(texture, entryPoint)
+    let names = « »
+    for each call in entryPoint.[[calls]]
+      if call.[[texture]] is texture.[[name]] and call.[[sampler]] is not ~none~ then perform AddToSet(call.[[sampler]], names)
+    return names
+
+helper abstract-opdef-validating-gpufragmentstate: “each _function_ in the functions in the shader stage rooted at _entryPoint_”, by the built-in functions that it calls
+
+  operation FunctionsInTheShaderStage(entryPoint)
+    return entryPoint.[[functions]]
+
+# Constants (§10.1.2).
+
+helper abstract-opdef-validating-gpuprogrammablestage: “_key_ must equal the pipeline-overridable constant identifier string of some pipeline-overridable constant defined in the shader module”, or null
+
+  operation ConstantWithTheIdentifierString(module, key)
+    for each constant in ModuleOf(module).[[constants]]
+      if constant.[[key]] is key then return constant
+    return null
+
+helper abstract-opdef-validating-gpuprogrammablestage: “the type of that constant”
+
+  operation TypeOfTheConstant(constant)
+    return constant.[[type]]
+
+helper abstract-opdef-validating-gpuprogrammablestage: “each pipeline-overridable constant identifier string _key_ which is statically used by _entryPoint_”
+
+  operation ConstantsStaticallyUsedBy(entryPoint)
+    return entryPoint.[[constants]]
+
+helper abstract-opdef-validating-gpuprogrammablestage: whether the constant with an identifier “does not have a default value”
+
+  operation TheConstantHasADefaultValue(key, module)
+    return ConstantWithTheIdentifierString(module, key).[[has a default]]
+
+helper abstract-opdef-validating-gpuprogrammablestage: “Converting the IDL value _value_ to WGSL type _T_ must not throw a TypeError.”
+
+  operation CanBeConvertedToWGSLType(value, type)
+    if ToWGSLType(value, type) is a throw then return false
+    return true
+
+# Inputs and outputs (§10.3.1, §10.3.5).
+
+helper abstract-opdef-validating-gpurenderpipelinedescriptor: “The … builtin must … be a shader stage input of …”
+
+  operation IsAShaderStageInputOf(builtin, stageDescriptor)
+    if some input in EntryPointOf(stageDescriptor).[[inputs]] satisfies (input.[[builtin]] is builtin) then return true
+    return false
+
+helper abstract-opdef-validating-gpurenderpipelinedescriptor: “the … builtin is a shader stage output of …”
+
+  operation IsAShaderStageOutputOf(builtin, stageDescriptor)
+    if some output in EntryPointOf(stageDescriptor).[[outputs]] satisfies (output.[[builtin]] is builtin) then return true
+    return false
+
+helper abstract-opdef-validating-gpufragmentstate: “each shader stage output _output_”: the ones with a location, since only these have one that can be compared
+
+  operation ShaderStageOutputsOf(stageDescriptor)
+    return LocatedOnes(EntryPointOf(stageDescriptor).[[outputs]])
+
+helper abstract-opdef-validating-gpufragmentstate: what has a location: “user-defined” inputs and outputs (WGSL §13.3.1.2)
+
+  operation LocatedOnes(data)
+    let found = « »
+    for each datum in data
+      if datum.[[location]] is not ~none~ then #append(datum, found)
+    return found
+
+helper render-pipeline-creation: “each user-defined output of _descriptor_.`vertex`”
+
+  operation UserDefinedOutputsOf(stageDescriptor)
+    return LocatedOnes(EntryPointOf(stageDescriptor).[[outputs]])
+
+helper render-pipeline-creation: “each user-defined input of _descriptor_.`fragment`”
+
+  operation UserDefinedInputsOf(stageDescriptor)
+    return LocatedOnes(EntryPointOf(stageDescriptor).[[inputs]])
+
+helper render-pipeline-creation: “The location of” an input or an output
+
+  operation LocationOf(datum)
+    return datum.[[location]]
+
+helper render-pipeline-creation: “there must be a user-defined output … that” has the “location, type, and interpolation of the input”
+
+  operation HasAMatchingOutput(input, outputs)
+    for each output in outputs
+      if output.[[location]] is input.[[location]] and output.[[type]].[[name]] is input.[[type]].[[name]] and output.[[type]].[[scalar]] is input.[[type]].[[scalar]] then
+        if output.[[interpolation]] is input.[[interpolation]] and output.[[sampling]] is input.[[sampling]] then return true
+    return false
+
+helper render-pipeline-creation: “the array size of clip_distances”
+
+  operation ArraySizeOfTheClipDistancesOf(stageDescriptor)
+    for each output in EntryPointOf(stageDescriptor).[[outputs]]
+      if output.[[builtin]] is "clip_distances" then return output.[[type]].[[count]]
+    return 0
+
+helper render-pipeline-creation: “the interpolation of _variable_”: ~flat~, ~linear~ or ~perspective~
+
+  operation InterpolationTypeOf(datum)
+    if datum.[[interpolation]] is "flat" then return ~flat~
+    if datum.[[interpolation]] is "linear" then return ~linear~
+    return ~perspective~
+
+helper render-pipeline-creation: “the interpolation sampling of _variable_”
+
+  operation InterpolationSamplingOf(datum)
+    if datum.[[sampling]] is "either" then return ~either~
+    if datum.[[sampling]] is "sample" then return ~sample~
+    if datum.[[sampling]] is "centroid" then return ~centroid~
+    if datum.[[sampling]] is "first" then return ~first~
+    return ~center~
+
+helper abstract-opdef-validating-gpufragmentstate: “each shader stage output value _output_ with location attribute equal to _index_ in _entryPoint_”
+
+  operation OutputsWithTheLocation(entryPoint, location)
+    let found = « »
+    for each output in entryPoint.[[outputs]]
+      if output.[[location]] is location then #append(output, found)
+    return found
+
+helper abstract-opdef-validating-gpufragmentstate: “a shader stage output with location equal to _index_ and blend_src omitted or equal to 0”
+
+  operation HasAnOutputWithBlendSourceZero(entryPoint, location)
+    if some output in OutputsWithTheLocation(entryPoint, location) satisfies (output.[[blend_src]] is one of (~none~, 0)) then return true
+    return false
+
+helper abstract-opdef-validating-gpufragmentstate: “must be in one struct and use dual source blending”
+
+  operation UseDualSourceBlending(entryPoint)
+    return entryPoint.[[has a dual source]]
+
+helper abstract-opdef-validating-gpufragmentstate: “each component in _colorState_.`format`, there must be a corresponding component in _output_”
+
+  operation NumberOfComponentsOf(datum)
+    return datum.[[type]].[[components]]
+
+helper abstract-opdef-validating-gpufragmentstate: “a floating-point scalar type”, “a signed integer scalar type”, “an unsigned integer scalar type”
+
+  operation ScalarKindOf(datum)
+    if datum.[[type]].[[scalar]] is "i32" then return ~signed integer~
+    if datum.[[type]].[[scalar]] is "u32" then return ~unsigned integer~
+    return ~floating-point~
+
+helper abstract-opdef-validating-gpuvertexstate: “_T_ must be `f32` or `vecN<f32>`”
+
+  operation ScalarTypeOf(type)
+    return type.[[scalar]]
+
+helper abstract-opdef-validating-gpuvertexstate: “every vertex attribute declaration (at location _location_ with type _T_) that is statically used by _entryPoint_”
+
+  operation VertexAttributesStaticallyUsedBy(entryPoint)
+    return LocatedOnes(entryPoint.[[inputs]])
+
+helper abstract-opdef-validating-gpuvertexstate: “Let _attrib_ be that `GPUVertexAttribute`”: each declaration's type with its attribute
+
+  operation AttributesOfTheDeclarations(entryPoint, buffers)
+    let pairs = « »
+    for each declaration in VertexAttributesStaticallyUsedBy(entryPoint)
+      #append(« declaration.[[type]], AttributesWithTheLocation(buffers, declaration.[[location]])[0] », pairs)
+    return pairs

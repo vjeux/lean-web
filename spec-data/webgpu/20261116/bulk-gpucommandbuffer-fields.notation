@@ -1,0 +1,14 @@
+clause dom-gpucommandbuffer-command_list-slot: `GPUCommandBuffer` has the following device timeline properties:
+
+  fields GPUCommandBuffer
+    [[command_list]]: List of GPU command
+
+clause dom-gpucommandbuffer-renderstate-slot: `GPUCommandBuffer` has the following device timeline properties:
+
+  fields GPUCommandBuffer
+    [[renderState]]: RenderState default null
+
+clause dom-gpucommandbuffer-used_bind_groups-slot: `GPUCommandBuffer` has the following device timeline properties:
+
+  fields GPUCommandBuffer
+    [[used_bind_groups]]: List of Object with slot [[GPUBindGroup]]

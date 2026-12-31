@@ -1,0 +1,23 @@
+clause dom-gpudevice-createqueryset: Content timeline steps:
+
+  operation GPUDevice.createQuerySet(thisObject, descriptor)
+    if descriptor["type"] is "timestamp" and IsEnabledFor("timestamp-query", thisObject) is false then
+      throw TypeError
+    let q = CreateANewWebGPUObject(thisObject, TheInterface("GPUQuerySet"), descriptor)
+    set q.[[type]] = descriptor["type"]
+    set q.[[count]] = descriptor["count"]
+    let initializationSteps = closure()
+      let it = RequirementsAreMet(closure()); if it is false then perform GenerateAValidationError(TheGPUDeviceOf(thisObject)); perform Invalidate(q); return ~unused~
+        if IsLost(thisObject) is not false then return false
+        if not descriptor["count"] <= 4096 then return false
+      in one step
+        perform CreateADeviceAllocationOfZeros(q)
+        if #result() is ~failure~ then perform GenerateAnOutOfMemoryError(TheGPUDeviceOf(thisObject)); perform Invalidate(q); return ~unused~
+    perform IssueSteps(TheDeviceTimelineOf(thisObject), initializationSteps)
+    return q
+
+clause dom-gpuqueryset-destroy: Content timeline steps:
+
+  operation GPUQuerySet.destroy(thisObject)
+    perform IssueSteps(TheDeviceTimelineOf(thisObject), closure())
+      set thisObject.[[destroyed]] = true

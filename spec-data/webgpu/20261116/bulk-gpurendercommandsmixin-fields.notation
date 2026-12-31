@@ -1,0 +1,59 @@
+clause dom-gpurendercommandsmixin-layout-slot: `GPURenderCommandsMixin` has the following device timeline properties:
+
+  fields GPURenderCommandsMixin
+    [[layout]]: ordered map
+
+clause dom-gpurendercommandsmixin-depthreadonly-slot: `GPURenderCommandsMixin` has the following device timeline properties:
+
+  fields GPURenderCommandsMixin
+    [[depthReadOnly]]: Boolean
+
+clause dom-gpurendercommandsmixin-stencilreadonly-slot: `GPURenderCommandsMixin` has the following device timeline properties:
+
+  fields GPURenderCommandsMixin
+    [[stencilReadOnly]]: Boolean
+
+clause dom-gpurendercommandsmixin-usage-scope-slot: `GPURenderCommandsMixin` has the following device timeline properties:
+
+  fields GPURenderCommandsMixin
+    [[usage scope]]: ordered map default MapOf()
+
+clause dom-gpurendercommandsmixin-pipeline-slot: `GPURenderCommandsMixin` has the following device timeline properties:
+
+  fields GPURenderCommandsMixin
+    [[pipeline]]: Object with slot [[GPURenderPipeline]] default null
+
+clause dom-gpurendercommandsmixin-index_buffer-slot: `GPURenderCommandsMixin` has the following device timeline properties:
+
+  fields GPURenderCommandsMixin
+    [[index_buffer]]: Object with slot [[GPUBuffer]] default null
+
+clause dom-gpurendercommandsmixin-index_format-slot: `GPURenderCommandsMixin` has the following device timeline properties:
+
+  fields GPURenderCommandsMixin
+    [[index_format]]: String
+
+clause dom-gpurendercommandsmixin-index_buffer_offset-slot: `GPURenderCommandsMixin` has the following device timeline properties:
+
+  fields GPURenderCommandsMixin
+    [[index_buffer_offset]]: integer
+
+clause dom-gpurendercommandsmixin-index_buffer_size-slot: `GPURenderCommandsMixin` has the following device timeline properties:
+
+  fields GPURenderCommandsMixin
+    [[index_buffer_size]]: integer
+
+clause dom-gpurendercommandsmixin-vertex_buffers-slot: `GPURenderCommandsMixin` has the following device timeline properties:
+
+  fields GPURenderCommandsMixin
+    [[vertex_buffers]]: ordered map default MapOf()
+
+clause dom-gpurendercommandsmixin-vertex_buffer_sizes-slot: `GPURenderCommandsMixin` has the following device timeline properties:
+
+  fields GPURenderCommandsMixin
+    [[vertex_buffer_sizes]]: ordered map default MapOf()
+
+clause dom-gpurendercommandsmixin-drawcount-slot: `GPURenderCommandsMixin` has the following device timeline properties:
+
+  fields GPURenderCommandsMixin
+    [[drawCount]]: integer

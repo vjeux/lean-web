@@ -1,0 +1,17 @@
+clause abstract-opdef-generate-a-validation-error: To generate a validation error for `GPUDevice` _device_, run the following steps: Device timeline steps:
+
+  operation GenerateAValidationError(device)
+    let error = NewErrorWithAnAppropriateMessage("GPUValidationError")
+    perform DispatchAGPUError(error, device)
+
+clause abstract-opdef-generate-an-out-of-memory-error: To generate an out-of-memory error for `GPUDevice` _device_, run the following steps: Device timeline steps:
+
+  operation GenerateAnOutOfMemoryError(device)
+    let error = NewErrorWithAnAppropriateMessage("GPUOutOfMemoryError")
+    perform DispatchAGPUError(error, device)
+
+clause abstract-opdef-generate-an-internal-error: To generate an internal error for `GPUDevice` _device_, run the following steps: Device timeline steps:
+
+  operation GenerateAnInternalError(device)
+    let error = NewErrorWithAnAppropriateMessage("GPUInternalError")
+    perform DispatchAGPUError(error, device)

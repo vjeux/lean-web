@@ -1,0 +1,786 @@
+# What WebGPU defines in sentences and in lists without an order, and what the steps ask of it (spec 010 FR2, spec 026).
+#
+# A subresource is a Record: a whole buffer, or one image of a texture, with its mip level, its array layer and its aspect.
+
+# Objects (§3.2.1).
+
+prose abstract-opdef-valid-to-use-with: A given `GPUObjectBase` _object_ is valid to use with a _targetObject_ if the all of the requirements in the following device timeline steps are met:
+
+  operation IsValidToUseWith(object, targetObject)
+    if object is null then return false
+    if object.[[valid]] is false then return false
+    if object.[[device]].[[valid]] is false then return false
+    if object.[[device]] is not targetObject.[[device]] then return false
+    return true
+
+# “_object_.[[valid]] to `false`.” lacks its verb: docs/spec-issues/webgpu-names.md.
+
+prose abstract-opdef-invalidate: To invalidate a `GPUObjectBase` _object_, run the following device timeline steps:
+
+  operation Invalidate(object)
+    set object.[[valid]] = false
+
+# Usages (§3.4.3, §3.4.4).
+
+prose compatible-usage-list: We consider a list _U_ to be a compatible usage list if (and only if) it satisfies any of the following rules:
+
+  operation IsACompatibleUsageList(U)
+    if every usage in U satisfies (usage is one of (~input~, ~constant~, ~storage-read~, ~attachment-read~)) then return true
+    if every usage in U satisfies (usage is ~storage~) then return true
+    note "A texture that is bound for reading and writing and for writing alone is one usage by the text, and no browser takes it (docs/spec-issues/webgpu-names.md, row 57)."
+    if every usage in U satisfies (usage is ~storage that is read and written~) then return true
+    if every usage in U satisfies (usage is ~attachment~) then return true
+    return false
+
+prose usage-scope-validation: A usage scope _scope_ passes usage scope validation if, for each [`subresource`, _usageList_] in _scope_, _usageList_ is a compatible usage list.
+
+  operation SatisfiesUsageScopeValidation(scope)
+    for each (subresource, usageList) in scope
+      if IsACompatibleUsageList(usageList) is false then return false
+    return true
+
+# Events of a timeline (§3.5). “If or when” and “already, or when it becomes” are one thing for whoever keeps the list of what waits: `WhenInformedOrLost` runs the
+# steps at once when either has happened.
+
+prose abstract-opdef-listen-for-timeline-event: To listen for timeline event _event_ on device _device_, handled by _steps_ on timeline _timeline_:
+
+  operation ListenForTimelineEvent(event, device, steps, timeline)
+    perform WhenInformedOrLost(event, device, closure())
+      perform IssueSteps(timeline, steps)
+
+# Limits (§3.6.2).
+
+helper usage-scope: “For each _bindGroup_ in _this_.[[bind_groups]], merge _bindGroup_.[[usedResources]] into _this_.[[usage scope]].”
+
+  operation MergeTheUsedResourcesOf(bindGroups, usageScope)
+    for each (index, bindGroup) in bindGroups
+      perform MergeUsageScope(bindGroup.[[usedResources]], usageScope)
+
+prose programming-model-synchronization: All subresources referenced by bind groups in slots used by the current `GPUComputePipeline`'s [[layout]]
+
+  operation BindGroupsInSlotsUsedByTheLayoutOf(pipeline, bindGroups)
+    let used = MapOf()
+    if pipeline is null then return used
+    let layouts = pipeline.[[layout]].[[bindGroupLayouts]]
+    for each (index, bindGroup) in bindGroups
+      if index < #listLength(layouts) then
+        if layouts[index] is not null then set used[index] = bindGroup
+    return used
+
+helper abstract-opdef-iterate-over-each-dynamic-binding-offset: “For each dynamic binding (_bufferBinding_, _bufferLayout_, _dynamicOffsetIndex_) in _bindGroup_”: what the steps of this operation get, in their order
+
+  operation DynamicBindingsOf(bindGroup)
+    let found = « »
+    perform IterateOverEachDynamicBindingOffset(bindGroup, closure(bufferBinding, bufferLayout, dynamicOffsetIndex))
+      #append(« bufferBinding, bufferLayout, dynamicOffsetIndex », found)
+    return found
+
+prose limit-better: For any given limit, some values are better than others. A better limit value always relaxes validation, enabling strictly more programs to be valid.
+
+  operation IsBetterThan(limit, value, other)
+    if LimitClass(limit) is ~maximum~ then
+      if value > other then return true
+    else if value < other then return true
+    return false
+
+prose limit-class: Different limits have different limit classes:
+
+  operation LimitClass(limit)
+    if #tableValue(~limits/table-1~, "Limit name", limit, "Limit class") is "alignment" then return ~alignment~
+    return ~maximum~
+
+prose limit-default: Each limit has a default value and a compatibility mode default.
+
+  operation NewSupportedLimitsWithTheDefaultsOf(featureLevel)
+    let limits = MapOf()
+    for each row in #tableRows(~limits/table-1~)
+      if featureLevel is "compatibility" then set limits[row.[[Limit name]]] = row.[[Compatibility Mode Default]] else set limits[row.[[Limit name]]] = row.[[Default]]
+    return limits
+
+helper feature-dependencies: *"texture-compression-bc-sliced-3d"* and *"texture-compression-astc-sliced-3d"*, which only add the dimension to formats of another feature (§25.5, §25.8)
+
+  operation IsForSlicedTexturesOnly(feature)
+    if feature is one of ("texture-compression-bc-sliced-3d", "texture-compression-astc-sliced-3d") then return true
+    return false
+
+helper feature-dependencies: “This feature... requires these features and their dependencies.”
+
+  operation FeaturesRequiredBy(feature)
+    let required = « »
+    for each row in #tableRows(~feature-dependencies/table-1~)
+      if row.[[This feature...]] is feature then
+        note "Neither browser enables the 2D formats with *\"texture-compression-bc-sliced-3d\"* or *\"texture-compression-astc-sliced-3d\"*, and the suite asks for that (docs/spec-issues/webgpu-names.md, row 68)."
+        for each other in row.[[requires these features and their dependencies.]] satisfying (IsForSlicedTexturesOnly(feature) is false)
+          #append(other, required)
+          #appendAll(FeaturesRequiredBy(other), required)
+    return required
+
+# Identifiers and levels (§3.6.2.4, §4.2.2).
+
+prose normalized-identifier-string: A normalized identifier string is one that follows the following pattern:
+
+  operation IsANormalizedIdentifierString(string)
+    return MatchesTheRegularExpression(string, "^[a-z0-9]+(-[a-z0-9]+)*$")
+
+prose feature-level-string: The allowed feature level string values are:
+
+  operation IsAFeatureLevelString(value)
+    if value is one of ("core", "compatibility") then return true
+    return false
+
+# Usages that a device allows (§4.4): the numbers of `GPUBufferUsage` and `GPUTextureUsage`, each a bit of its own: ten and six of them. Each is always allowed.
+
+prose allowed-buffer-usages: A `GPUDevice`'s allowed buffer usages are:
+  ignores device: every one is “Always allowed”
+
+  operation AllowedBufferUsages(device)
+    return 2 ^ 10 - 1
+
+prose allowed-texture-usages: A `GPUDevice`'s allowed texture usages are:
+  ignores device: every one is “Always allowed”
+
+  operation AllowedTextureUsages(device)
+    return 2 ^ 6 - 1
+
+# Textures (§6.1 to §6.3).
+
+prose texture-subresources: One texture consists of one or more texture subresources, each uniquely identified by a mipmap level and, for `2d` textures only, array layer and aspect.
+
+  operation SubresourcesOfATexture(texture)
+    let kept = texture.[[device]].[[subresources]]
+    if MapHas(kept, texture) is true then return kept[texture]
+    let subresources = « »
+    for each mipLevel in IntegersBetween(0, texture.[[mipLevelCount]] - 1)
+      for each arrayLayer in IntegersBetween(0, ArrayLayerCount(texture) - 1)
+        for each aspect in AspectsOfTheFormat(texture.[[format]])
+          #append(texture subresource { [[texture]]: texture, [[mipLevel]]: mipLevel, [[arrayLayer]]: arrayLayer, [[aspect]]: aspect }, subresources)
+    set kept[texture] = subresources
+    return subresources
+
+prose aspect: Each subresource has an aspect. Color textures have just one aspect: color. Depth-or-stencil format textures may have multiple aspects: a depth aspect, a stencil aspect, or both, and may be used in special ways, such as in `depthStencilAttachment` and in *"depth"* bindings.
+
+  operation AspectsOfTheFormat(format)
+    let aspects = « »
+    if HasADepthAspect(format) is true then #append("depth", aspects)
+    if HasAStencilAspect(format) is true then #append("stencil", aspects)
+    if #isEmpty(aspects) then return « "color" »
+    return aspects
+
+prose aspect-depth: Each subresource has an aspect. Color textures have just one aspect: color. Depth-or-stencil format textures may have multiple aspects: a depth aspect, a stencil aspect, or both, and may be used in special ways, such as in `depthStencilAttachment` and in *"depth"* bindings.
+
+  operation HasADepthAspect(format)
+    if some row in #tableRows(~depth-formats/table-1~) satisfies (row.[[Format]] is format and row.[[Aspect]] is "depth") then return true
+    return false
+
+prose aspect-stencil: Each subresource has an aspect. Color textures have just one aspect: color. Depth-or-stencil format textures may have multiple aspects: a depth aspect, a stencil aspect, or both, and may be used in special ways, such as in `depthStencilAttachment` and in *"depth"* bindings.
+
+  operation HasAStencilAspect(format)
+    if some row in #tableRows(~depth-formats/table-1~) satisfies (row.[[Format]] is format and row.[[Aspect]] is "stencil") then return true
+    return false
+
+prose gputextureaspect-set-of-aspects: Each `GPUTextureAspect` value corresponds to a set of aspects. The set of aspects are defined for each value below.
+
+  operation SetOfAspects(aspect)
+    if aspect is "all" then return « "color", "depth", "stencil" »
+    if aspect is "stencil-only" then return « "stencil" »
+    return « "depth" »
+
+prose texture-view-format-compatible: Two `GPUTextureFormat`s _format_ and _viewFormat_ are texture view format compatible on a given _device_ if:
+
+  operation AreTextureViewFormatCompatible(format, viewFormat, device)
+    if format is viewFormat then return true
+    if DifferOnlyInTheSRGBSuffix(format, viewFormat) is true and FeaturesOf(device) contains "core-features-and-limits" then return true
+    return false
+
+helper texture-view-format-compatible: “_format_ and _viewFormat_ differ only in whether they are `srgb` formats (have the `-srgb` suffix)”
+
+  operation DifferOnlyInTheSRGBSuffix(format, other)
+    if format is #stringConcat(other, "-srgb") or other is #stringConcat(format, "-srgb") then return true
+    return false
+
+prose gputextureview-subresources: The set of subresources of a texture view _view_, with [[descriptor]] _desc_, is the subset of the subresources of _view_.[[texture]] for which each subresource _s_ satisfies the following:
+
+  operation SubresourcesOfATextureView(view)
+    let desc = view.[[descriptor]]
+    let found = « »
+    for each s in SubresourcesOfATexture(view.[[texture]])
+      let isOfTheLevels = IsWithin(s.[[mipLevel]], desc["baseMipLevel"], desc["mipLevelCount"])
+      let isOfTheLayers = IsWithin(s.[[arrayLayer]], desc["baseArrayLayer"], desc["arrayLayerCount"])
+      if isOfTheLevels is true and isOfTheLayers is true and SetOfAspects(desc["aspect"]) contains s.[[aspect]] then #append(s, found)
+    return found
+
+helper gputextureview-subresources: “is ≥ _first_ and < _first_ + _count_”
+
+  operation IsWithin(number, first, count)
+    if number >= first and number < first + count then return true
+    return false
+
+prose texture-view-aliasing: Two `GPUTextureView` objects are texture-view-aliasing if and only if their sets of subresources intersect.
+
+  operation AreTextureViewAliasing(a, b)
+    let others = SubresourcesOfATextureView(b)
+    for each s in SubresourcesOfATextureView(a)
+      if some other in others satisfies (AreTheSame(s, other) is true) then return true
+    return false
+
+prose texel-block-width: The texel block width and texel block height specifies the dimension of one texel block.
+
+  operation TexelBlockWidth(format)
+    for each row in #tableRows(~packed-formats/table-1~)
+      if row.[[Format]] is format then return row.[[Texel block width/height]][0]
+    return 1
+
+prose texel-block-height: The texel block width and texel block height specifies the dimension of one texel block.
+
+  operation TexelBlockHeight(format)
+    for each row in #tableRows(~packed-formats/table-1~)
+      if row.[[Format]] is format then return row.[[Texel block width/height]][1]
+    return 1
+
+prose texel-block-copy-footprint: The texel block copy footprint of an aspect of a `GPUTextureFormat` is the number of bytes one texel block occupies during a texel copy, if applicable.
+
+  operation TexelBlockCopyFootprint(format)
+    for each row in #tableRows(~packed-formats/table-1~)
+      if row.[[Format]] is format then return row.[[Texel block copy footprint (Bytes)]]
+    for each row in #tableRows(~plain-color-formats/table-1~)
+      if row.[[Format]] is format then return row.[[Texel block copy footprint (Bytes)]]
+    for each row in #tableRows(~depth-formats/table-1~)
+      if row.[[Format]] is format and row.[[Aspect-specific format]] is format then return row.[[Texel block copy footprint (Bytes)]]
+    return ~not applicable~
+
+prose renderable: A format is renderable if it is either a color renderable format, or a depth-or-stencil format.
+
+  operation IsRenderable(format, device)
+    if IsAColorRenderableFormat(format, device) is true or IsADepthOrStencilFormat(format) is true then return true
+    return false
+
+# “If "texture-formats-tier1" is enabled” in a cell asks for a feature of the device. The definitions name no device, though what a format can do depends on it, so
+# each of them gets the device, or an object of it.
+
+prose color-renderable-format: If a format is listed in § 26.1.1 Plain color formats with `RENDER_ATTACHMENT` capability, it is a color renderable format. Any other format is not a color renderable format.
+
+  operation IsAColorRenderableFormat(format, device)
+    if some row in #tableRows(~plain-color-formats/table-1~) satisfies (row.[[Format]] is format and AllowsTheUse(row.[[RENDER_ATTACHMENT]], device) is true) then return true
+    return false
+
+helper color-renderable-format: “Assert: _format_ is a color renderable format.”, where no device is given (§17.1.1.1): whoever asks has held it against the device before
+
+  operation IsColorRenderableOnSomeDevice(format)
+    if some row in #tableRows(~plain-color-formats/table-1~) satisfies (row.[[Format]] is format and row.[[RENDER_ATTACHMENT]] is not ~empty~) then return true
+    return false
+
+prose blendable: A renderable format is also blendable if it can be used with render pipeline blending. See § 26.1 Texture Format Capabilities.
+
+  operation IsBlendable(format, device)
+    if some row in #tableRows(~plain-color-formats/table-1~) satisfies (row.[[Format]] is format and AllowsTheUse(row.[[blendable]], device) is true) then return true
+    return false
+
+helper plain-color-formats: what a cell of the table says of a capability: “✓”, nothing, or “If *"texture-formats-tier1"* is enabled”, which is the name of the feature here
+
+  operation AllowsTheUse(cell, device)
+    if cell is ~empty~ then return false
+    if cell is ~yes~ or FeaturesOf(device) contains cell then return true
+    return false
+
+# The usage of a binding (§8.1.1), by the table that has a row for each value of its member. A buffer has a `type`, a texture a `sampleType` and a storage texture its `access`.
+
+prose binding-usage: Binding usage
+  operation BindingUsage(entry)
+    let member = DefinedBindingMember(entry)
+    let type = ~empty~
+    if member is one of ("buffer", "sampler") then set type = entry[member]["type"]
+    if member is "texture" then set type = entry[member]["sampleType"]
+    if member is "storageTexture" then set type = entry[member]["access"]
+    if type is "read-write" then return ~storage that is read and written~
+    for each row in #tableRows(~bind-group-layout-creation/table-1~)
+      if row.[[Binding member]] is member and row.[[Binding type]] is type then return TheInternalUsage(row.[[Binding usage]])
+    return ~empty~
+
+helper internal-usage: the usage that a word of that table names
+
+  operation TheInternalUsage(word)
+    if word is "constant" then return ~constant~
+    if word is "storage" then return ~storage~
+    assert word is "storage-read"
+    return ~storage-read~
+
+prose filterable: A format is filterable if it supports the `GPUTextureSampleType` *"float"* (not just *"unfilterable-float"*); that is, it can be used with *"filtering"* `GPUSampler`s.
+
+  operation IsFilterable(format, device)
+    return IsCompatibleWithTheSampleType(format, "float", device)
+
+helper filterable: “the `GPUTextureSampleType`s for _format_ (defined in § 26.1 Texture Format Capabilities)”
+
+  operation SampleTypesOf(format)
+    for each row in #tableRows(~plain-color-formats/table-1~)
+      if row.[[Format]] is format then return row.[[GPUTextureSampleType]]
+    for each row in #tableRows(~packed-formats/table-1~)
+      if row.[[Format]] is format then return row.[[GPUTextureSampleType]]
+    for each row in #tableRows(~depth-formats/table-1~)
+      if row.[[Format]] is format then return row.[[GPUTextureSampleType]]
+    return « »
+
+# Bindings (§8.1, §8.2).
+
+helper group-equivalent: “for any binding number _binding_, one of the following conditions is satisfied:” “it's missing from both _a_.[[entryMap]] and _b_.[[entryMap]].” “_a_.[[entryMap]][_binding_] == _b_.[[entryMap]][_binding_]”
+
+  operation AreTheEntryMapsEqual(map, other)
+    if #listLength(map) is not #listLength(other) then return false
+    for each (binding, entry) in map
+      if MapHas(other, binding) is false then return false
+      if AreTheSameValue(entry, other[binding]) is false then return false
+    return true
+
+prose buffer-binding-aliasing: Two `GPUBufferBinding` objects _a_ and _b_ are considered buffer-binding-aliasing if and only if all of the following are true:
+
+  operation AreBufferBindingAliasing(a, b)
+    if a["buffer"] is not b["buffer"] then return false
+    if a["offset"] < EndOfABinding(b) and b["offset"] < EndOfABinding(a) then return true
+    return false
+
+helper buffer-binding-aliasing: “where if a `size` is unspecified, the range goes to the end of the buffer”
+
+  operation EndOfABinding(binding)
+    if MapHas(binding, "size") is true then return binding["offset"] + binding["size"]
+    return binding["buffer"].[[size]]
+
+# Shaders (§10.1, §10.3).
+
+prose statically-used: A resource binding, pipeline-overridable constant, shader stage input, or shader stage output is considered to be statically used by an entry point if it is present in the interface of the shader stage for that entry point.
+
+  operation IsStaticallyUsedBy(resource, entryPoint)
+    if InterfaceOfTheShaderStage(entryPoint) contains resource then return true
+    return false
+
+# The list of what each member asks of the variable has no case for `externalTexture` (docs/spec-issues/webgpu-names.md, row 29).
+
+prose abstract-opdef-validating-shader-binding: Let _bindGroup_ be the bind group index, and _bindIndex_ be the binding index, of the shader binding declaration _variable_.
+
+  operation ValidatingShaderBinding(variable, layout)
+    let bindGroup = DecorationOf(variable, "group")
+    let bindIndex = DecorationOf(variable, "binding")
+    let bindGroupLayouts = layout.[[bindGroupLayouts]]
+    if bindGroup >= #listLength(bindGroupLayouts) then return false
+    if bindGroupLayouts[bindGroup] is null or MapHas(bindGroupLayouts[bindGroup].[[entryMap]], bindIndex) is false then return false
+    let entry = bindGroupLayouts[bindGroup].[[entryMap]][bindIndex]
+    if DefinedBindingMember(entry) is "externalTexture" and IsDeclaredWithTheType(variable, "texture_external") is false then return false
+    if IsCompatibleWithTheEntry(variable, entry) is false then return false
+    return true
+
+helper abstract-opdef-validating-gpuprogrammablestage: “Each set bit indicates that a `GPUBindGroupLayoutEntry`'s resource will be accessible from the associated shader stage.” (§8.1.1), which no requirement asks for (docs/spec-issues/webgpu-names.md, row 55)
+
+  operation IsAccessibleFromTheStage(variable, layout, stage)
+    let entry = layout.[[bindGroupLayouts]][DecorationOf(variable, "group")].[[entryMap]][DecorationOf(variable, "binding")]
+    if IncludesTheBits(entry["visibility"], stage) is true then return true
+    return false
+
+prose inter-stage-builtins: The following builtins are Inter-Stage Builtins, and count towards the `maxInterStageShaderVariables` limit when used in a fragment shader:
+
+  operation InterStageBuiltinsOf(fragment)
+    let used = « »
+    for each builtin in « "front_facing", "sample_index", "sample_mask", "primitive_index", "subgroup_invocation_id", "subgroup_size" »
+      if IsAShaderStageInputOf(builtin, fragment) is true then #append(builtin, used)
+    return used
+
+# Copies (§11.2).
+
+prose gputexelcopytextureinfo-physical-subresource-size: GPUTexelCopyTextureInfo physical subresource size
+
+  operation PhysicalSubresourceSize(texelCopyTextureInfo)
+    return PhysicalMiplevelSpecificTextureExtent(DescriptorOf(texelCopyTextureInfo["texture"]), texelCopyTextureInfo["mipLevel"])
+
+prose copy-compatible: Two `GPUTextureFormat`s _format1_ and _format2_ are copy-compatible if:
+
+  operation AreCopyCompatible(format1, format2)
+    if format1 is format2 or DifferOnlyInTheSRGBSuffix(format1, format2) is true then return true
+    return false
+
+prose abstract-opdef-set-of-subresources-for-texture-copy: The set of subresources for texture copy(_texelCopyTextureInfo_, _copySize_) is the subset of subresources of _texture_ = _texelCopyTextureInfo_.`texture` for which each subresource _s_ satisfies the following:
+
+  operation SetOfSubresourcesForTextureCopy(texelCopyTextureInfo, copySize)
+    let texture = texelCopyTextureInfo["texture"]
+    let found = « »
+    for each s in SubresourcesOfATexture(texture)
+      let isOfTheLayers = IsWithin(s.[[arrayLayer]], ZOfAnOrigin(texelCopyTextureInfo["origin"]), DepthOrArrayLayersOfAnExtent(copySize))
+      let isMeant = true
+      if s.[[mipLevel]] is not texelCopyTextureInfo["mipLevel"] then set isMeant = false
+      if SetOfAspects(texelCopyTextureInfo["aspect"]) does not contain s.[[aspect]] then set isMeant = false
+      if texture.[[dimension]] is "2d" and isOfTheLayers is false then set isMeant = false
+      if isMeant is true then #append(s, found)
+    return found
+
+# Passes (§17.1).
+
+prose render-pass-layout-equals: Two `GPURenderPassLayout` values are equal if:
+
+  operation EqualsTheLayout(a, b)
+    if a is not an ordered map or b is not an ordered map then return false
+    if ItsValueOrNull(a, "depthStencilFormat") is not ItsValueOrNull(b, "depthStencilFormat") then return false
+    if a["sampleCount"] is not b["sampleCount"] then return false
+    return AreTheSame(WithoutTrailingNulls(a["colorFormats"]), WithoutTrailingNulls(b["colorFormats"]))
+
+helper render-pass-layout-equals: “ignoring any trailing `null`s”
+
+  operation WithoutTrailingNulls(formats)
+    let kept = « »
+    let nulls = « »
+    for each format in formats
+      #append(format, nulls)
+      if format is not null then
+        #appendAll(nulls, kept)
+        set nulls = « »
+    return kept
+
+# Time (§20.4).
+
+prose abstract-opdef-current-queue-timestamp: To get the current queue timestamp, run the following queue timeline steps:
+
+  operation CurrentQueueTimestamp()
+    let fineTimestamp = TheCurrentTimestampOfTheQueueTimeline()
+    return CoarsenTime(fineTimestamp, false)
+
+# Canvases (§21.3, §21.4).
+
+prose supported-context-formats: The supported context formats are the set of `GPUTextureFormat`s: «*"bgra8unorm"*, *"rgba8unorm"*, *"rgba16float"*».
+
+  operation IsASupportedContextFormat(format)
+    if format is one of ("bgra8unorm", "rgba8unorm", "rgba16float") then return true
+    return false
+prose abstract-opdef-gputexturedescriptor-for-the-canvas-and-configuration: The GPUTextureDescriptor for the canvas and configuration( (`HTMLCanvasElement` or `OffscreenCanvas`) _canvas_, `GPUCanvasConfiguration` _configuration_) is a `GPUTextureDescriptor` with the following members:
+
+  operation GPUTextureDescriptorForTheCanvasAndConfiguration(canvas, configuration)
+    let descriptor = ANewDictionary("GPUTextureDescriptor")
+    set descriptor["size"] = « canvas.[[width]], canvas.[[height]], 1 »
+    set descriptor["format"] = configuration["format"]
+    set descriptor["usage"] = configuration["usage"]
+    set descriptor["viewFormats"] = configuration["viewFormats"]
+    return descriptor
+
+# Colors and vectors (§24.1). “_color_.r refers to either `GPUColorDict`.`r` or the first item of the sequence (asserting there is such an item).”
+
+prose gpucolor-r: _color_.r refers to either `GPUColorDict`.`r` or the first item of the sequence (asserting there is such an item).
+
+  operation RedOfAColor(color)
+    if IsASequence(color) is false then return color["r"]
+    assert #listLength(color) > 0
+    return color[0]
+
+prose gpucolor-g: _color_.g refers to either `GPUColorDict`.`g` or the second item of the sequence (asserting there is such an item).
+
+  operation GreenOfAColor(color)
+    if IsASequence(color) is false then return color["g"]
+    assert #listLength(color) > 1
+    return color[1]
+
+prose gpucolor-b: _color_.b refers to either `GPUColorDict`.`b` or the third item of the sequence (asserting there is such an item).
+
+  operation BlueOfAColor(color)
+    if IsASequence(color) is false then return color["b"]
+    assert #listLength(color) > 2
+    return color[2]
+
+prose gpucolor-a: _color_.a refers to either `GPUColorDict`.`a` or the fourth item of the sequence (asserting there is such an item).
+
+  operation AlphaOfAColor(color)
+    if IsASequence(color) is false then return color["a"]
+    assert #listLength(color) > 3
+    return color[3]
+
+prose gpuorigin3d-x: _origin_.x refers to either `GPUOrigin3DDict`.`x` or the first item of the sequence (0 if not present).
+
+  operation XOfAnOrigin(origin)
+    if IsASequence(origin) is false then return origin["x"]
+    return ItemOr(origin, 0, 0)
+
+prose gpuorigin3d-y: _origin_.y refers to either `GPUOrigin3DDict`.`y` or the second item of the sequence (0 if not present).
+
+  operation YOfAnOrigin(origin)
+    if IsASequence(origin) is false then return origin["y"]
+    return ItemOr(origin, 1, 0)
+
+prose gpuorigin3d-z: _origin_.z refers to either `GPUOrigin3DDict`.`z` or the third item of the sequence (0 if not present).
+
+  operation ZOfAnOrigin(origin)
+    if IsASequence(origin) is false then return origin["z"]
+    return ItemOr(origin, 2, 0)
+
+helper gpuorigin3d-z: “the third item of the sequence (0 if not present)”
+
+  operation ItemOr(sequence, index, otherwise)
+    if #listLength(sequence) > index then return sequence[index]
+    return otherwise
+
+prose gpuextent3d-width: _extent_.width refers to either `GPUExtent3DDict`.`width` or the first item of the sequence (asserting there is such an item).
+
+  operation WidthOfAnExtent(extent)
+    if IsASequence(extent) is false then return extent["width"]
+    assert #listLength(extent) > 0
+    return extent[0]
+
+prose gpuextent3d-height: _extent_.height refers to either `GPUExtent3DDict`.`height` or the second item of the sequence (1 if not present).
+
+  operation HeightOfAnExtent(extent)
+    if IsASequence(extent) is false then return extent["height"]
+    return ItemOr(extent, 1, 1)
+
+prose gpuextent3d-depthorarraylayers: _extent_.depthOrArrayLayers refers to either `GPUExtent3DDict`.`depthOrArrayLayers` or the third item of the sequence (1 if not present).
+
+  operation DepthOrArrayLayersOfAnExtent(extent)
+    if IsASequence(extent) is false then return extent["depthOrArrayLayers"]
+    return ItemOr(extent, 2, 1)
+
+# Formats (§26.1).
+
+prose render-target-pixel-byte-cost: The render target pixel byte cost and render target component alignment are used to validate the `maxColorAttachmentBytesPerSample` limit.
+
+  operation RenderTargetPixelByteCost(format)
+    return #tableValue(~plain-color-formats/table-1~, "Format", format, "Render target pixel byte cost (Bytes)")
+
+prose render-target-component-alignment: The render target pixel byte cost and render target component alignment are used to validate the `maxColorAttachmentBytesPerSample` limit.
+
+  operation RenderTargetComponentAlignment(format)
+    return #tableValue(~plain-color-formats/table-1~, "Format", format, "byte render target component alignment")
+
+prose depth-or-stencil-format: A depth-or-stencil format is any format with depth and/or stencil aspects.
+
+  operation IsADepthOrStencilFormat(format)
+    if HasADepthAspect(format) is true or HasAStencilAspect(format) is true then return true
+    return false
+
+prose combined-depth-stencil-format: A combined depth-stencil format is a depth-or-stencil format that has both depth and stencil aspects.
+
+  operation IsACombinedDepthStencilFormat(format)
+    if HasADepthAspect(format) is true and HasAStencilAspect(format) is true then return true
+    return false
+
+prose compressed-format: A compressed format is any format with a block size greater than 1×1.
+
+  operation IsACompressedFormat(format)
+    if TexelBlockWidth(format) > 1 or TexelBlockHeight(format) > 1 then return true
+    return false
+
+prose aspect-specific-format: Aspect-specific format
+
+  operation AspectSpecificFormat(format, aspect)
+    let meant = SetOfAspects(aspect)
+    for each row in #tableRows(~depth-formats/table-1~)
+      if row.[[Format]] is format and meant contains row.[[Aspect]] then return row.[[Aspect-specific format]]
+    if aspect is "all" then return format
+    return null
+
+# Attributes. Most are “A WebIDL attribute which is backed by an internal slot of the same name.” (§3.1.1), and have an entry of the kind `fields`: their getter gives that slot. These
+# are computed, or are made “for the first time” when they are asked for.
+
+prose dom-gpuadapter-features: The set of values in `this`.[[adapter]].[[features]].
+
+  fields GPUAdapter
+    [[features]]: (null | Object) default null
+
+prose dom-gpuadapter-limits: The limits in `this`.[[adapter]].[[limits]].
+
+  fields GPUAdapter
+    [[limits]]: (null | Object) default null
+
+prose dom-gpudevice-features: A set containing the `GPUFeatureName` values of the features supported by the device ([[device]].[[features]]).
+
+  fields GPUDevice
+    [[features]]: (null | Object) default null
+
+prose dom-gpudevice-limits: The limits supported by the device ([[device]].[[limits]]).
+
+  fields GPUDevice
+    [[limits]]: (null | Object) default null
+
+prose gpusupportedlimits: `GPUSupportedLimits` exposes an adapter or device's supported limits. See `GPUAdapter.limits` and `GPUDevice.limits`.
+
+  fields GPUSupportedLimits
+    [[supported limits]]: ordered map
+
+prose dom-gpuadapter-features: The set of values in `this`.[[adapter]].[[features]].
+
+  operation get GPUAdapter.features(thisObject)
+    return TheSetObjectOf(thisObject, "features", "GPUSupportedFeatures", thisObject.[[adapter]].[[features]])
+
+prose dom-gpuadapter-limits: The limits in `this`.[[adapter]].[[limits]].
+
+  operation get GPUAdapter.limits(thisObject)
+    return TheLimitsObjectOf(thisObject, thisObject.[[adapter]].[[limits]])
+
+prose dom-gpudevice-features: A set containing the `GPUFeatureName` values of the features supported by the device ([[device]].[[features]]).
+
+  operation get GPUDevice.features(thisObject)
+    return TheSetObjectOf(thisObject, "features", "GPUSupportedFeatures", thisObject.[[device]].[[features]])
+
+prose dom-gpudevice-limits: The limits supported by the device ([[device]].[[limits]]).
+
+  operation get GPUDevice.limits(thisObject)
+    return TheLimitsObjectOf(thisObject, thisObject.[[device]].[[limits]])
+
+prose dom-gpu-wgsllanguagefeatures: The names of supported WGSL language extensions. Supported language extensions are automatically enabled.
+
+  operation get GPU.wgslLanguageFeatures(thisObject)
+    return TheSetObjectOf(thisObject, "wgslLanguageFeatures", "WGSLLanguageFeatures", TheLanguageExtensionsOfWGSL())
+
+# Each of the attributes of `GPUSupportedLimits` is a limit with its name (§3.6.2.1). They are not written out: `web missing` has them by the names of the interface.
+
+prose gpusupportedlimits: `GPUSupportedLimits` exposes an adapter or device's supported limits. See `GPUAdapter.limits` and `GPUDevice.limits`.
+
+  operation TheLimitOf(thisObject, name)
+    return thisObject.[[supported limits]][name]
+
+prose gpucompilationinfo: readonly attribute FrozenArray<GPUCompilationMessage> `messages`;
+
+  fields GPUCompilationInfo
+    [[messages]]: List of Object with slot [[GPUCompilationMessage]] default « »
+
+# Which pass locks an encoder: only the end of that one opens it again (docs/spec-issues/webgpu-names.md, row 56).
+
+prose encoder-state-locked: The encoder cannot be used, because it is locked by a child encoder: it is a `GPUCommandEncoder`, and a `GPURenderPassEncoder` or `GPUComputePassEncoder` is active.
+
+  fields GPUCommandEncoder
+    [[pass that locks it]]: (null | Object) default null
+
+prose dom-gpu-wgsllanguagefeatures: The names of supported WGSL language extensions. Supported language extensions are automatically enabled.
+
+  fields GPU
+    [[wgslLanguageFeatures]]: (null | Object) default null
+
+prose dom-navigatorgpu-gpu: A global singleton providing top-level entry points like `requestAdapter()`.
+
+  fields NavigatorGPU
+    [[gpu]]: Object with slot [[GPU]]
+
+prose dom-gpuadapter-info: The same object is returned each time.
+
+  fields GPUAdapter
+    [[info]]: Object with slot [[GPUAdapterInfo]]
+
+prose dom-gpudevice-adapterinfo: The same object is returned each time.
+
+  fields GPUDevice
+    [[adapterInfo]]: Object with slot [[GPUAdapterInfo]]
+
+prose gpudevicelostinfo: readonly attribute GPUDeviceLostReason `reason`;
+
+  fields GPUDeviceLostInfo
+    [[reason]]: String
+
+prose gpudevicelostinfo: readonly attribute DOMString `message`;
+
+  fields GPUDeviceLostInfo
+    [[message]]: String
+
+prose dom-gpuobjectbase-label: A developer-provided label which is used in an implementation-defined way.
+
+  fields GPUObjectBase
+    [[label]]: String
+
+prose dom-navigatorgpu-gpu: A global singleton providing top-level entry points like `requestAdapter()`.
+
+  operation get NavigatorGPU.gpu(thisObject)
+    if thisObject.[[gpu]] is undefined then set thisObject.[[gpu]] = NewObject(TheInterface("GPU"))
+    return thisObject.[[gpu]]
+
+# Both say “The same object is returned each time.”, and their steps are “To create that object for the first time:”.
+
+prose dom-gpuadapter-info: The same object is returned each time.
+
+  operation get GPUAdapter.info(thisObject)
+    if thisObject.[[info]] is undefined then set thisObject.[[info]] = CreateTheInfoOfAnAdapter(thisObject)
+    return thisObject.[[info]]
+
+prose dom-gpudevice-adapterinfo: The same object is returned each time.
+
+  operation get GPUDevice.adapterInfo(thisObject)
+    if thisObject.[[adapterInfo]] is undefined then set thisObject.[[adapterInfo]] = CreateTheAdapterInfoOfADevice(thisObject)
+    return thisObject.[[adapterInfo]]
+
+prose dom-gpudevice-onuncapturederror: An event handler IDL attribute for the `uncapturederror` event type.
+
+  operation get GPUDevice.onuncapturederror(thisObject)
+    return TheValueOfAnEventHandlerIDLAttribute(thisObject, "onuncapturederror")
+
+prose dom-gpudevice-onuncapturederror: An event handler IDL attribute for the `uncapturederror` event type.
+
+  operation set GPUDevice.onuncapturederror(thisObject, givenValue)
+    perform SetAnEventHandlerIDLAttribute(thisObject, "onuncapturederror", "uncapturederror", givenValue)
+
+prose dom-gpuobjectbase-label: A developer-provided label which is used in an implementation-defined way.
+
+  operation set GPUObjectBase.label(thisObject, givenValue)
+    set thisObject.[[label]] = givenValue
+
+prose gpucompilationinfo: readonly attribute FrozenArray<GPUCompilationMessage> `messages`;
+
+  fields GPUCompilationInfo
+    [[array of messages]]: Object
+
+prose gpucompilationinfo: readonly attribute FrozenArray<GPUCompilationMessage> `messages`;
+
+  operation get GPUCompilationInfo.messages(thisObject)
+    if thisObject.[[array of messages]] is undefined then
+      set thisObject.[[array of messages]] = ! CreateAFrozenArray(thisObject.[[messages]], TheIDLType("GPUCompilationMessage"))
+    return thisObject.[[array of messages]]
+
+# An event of WebGPU is made as DOM has it for every interface that inherits from `Event` (§2.5): “For each _member_ → _value_ in _dictionary_” gives it its `error`.
+
+prose gpuuncapturederrorevent: `constructor`( DOMString `type`, GPUUncapturedErrorEventInit `gpuUncapturedErrorEventInitDict` );
+
+  operation new GPUUncapturedErrorEvent(thisObject, type, gpuUncapturedErrorEventInitDict)
+    perform ConstructEvent(thisObject, type, gpuUncapturedErrorEventInitDict)
+
+prose gpuuncapturederrorevent: [SameObject] readonly attribute GPUError error;
+
+  operation get GPUUncapturedErrorEvent.error(thisObject)
+    return thisObject.[[error]]
+
+# The constructors of errors have no steps (docs/spec-issues/webgpu-names.md, row 33). “A human-readable, localizable text message providing information about the
+# error” is what each is given.
+
+prose dom-gpuerror-message: A human-readable, localizable text message providing information about the error that occurred.
+
+  fields GPUError
+    [[message]]: String
+
+prose dom-gpuerror-message: A human-readable, localizable text message providing information about the error that occurred.
+
+  operation new GPUValidationError(thisObject, message)
+    set thisObject.[[message]] = message
+
+prose dom-gpuerror-message: A human-readable, localizable text message providing information about the error that occurred.
+
+  operation new GPUOutOfMemoryError(thisObject, message)
+    set thisObject.[[message]] = message
+
+prose dom-gpuerror-message: A human-readable, localizable text message providing information about the error that occurred.
+
+  operation new GPUInternalError(thisObject, message)
+    set thisObject.[[message]] = message
+
+prose dom-gpucommandencoder-copybuffertobuffer: Shorthand, equivalent to `copyBufferToBuffer(source, 0, destination, 0, size)`.
+
+  operation GPUCommandEncoder.copyBufferToBuffer(thisObject, source, destination, optional size)
+    perform algorithm "GPUCommandEncoder.copyBufferToBufferAtOffsets".(thisObject, source, 0, destination, 0, size)
+
+helper gpusupportedfeatures: “Its set entries are the `GPUFeatureName` values of the features supported by an adapter or device.” The attribute has [SameObject], so the object is made once
+
+  operation TheSetObjectOf(object, attribute, interface, values)
+    if #fieldNamed(object, attribute) is an Object then return #fieldNamed(object, attribute)
+    let set = NewObject(TheInterface(interface))
+    set set.[[set entries]] = #copy(values)
+    set #fieldNamed(object, attribute) = set
+    return set
+
+helper gpusupportedlimits: “`GPUSupportedLimits` exposes an adapter or device's supported limits.” Each attribute is one of them, by its name; the object is made once, for [SameObject]
+
+  operation TheLimitsObjectOf(object, limits)
+    if object.[[limits]] is an Object then return object.[[limits]]
+    let exposed = NewObject(TheInterface("GPUSupportedLimits"))
+    set exposed.[[supported limits]] = limits
+    set object.[[limits]] = exposed
+    return exposed
+
+prose dom-gpubuffer-mapstate: The current `GPUBufferMapState` of the buffer:
+
+  operation get GPUBuffer.mapState(thisObject)
+    return MapStateOf(thisObject)

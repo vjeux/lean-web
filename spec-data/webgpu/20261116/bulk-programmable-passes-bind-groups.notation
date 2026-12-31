@@ -1,0 +1,127 @@
+clause dom-gpubindingcommandsmixin-setbindgroup-index-bindgroup-dynamicoffsets-index+2: Content timeline steps:
+
+  operation GPUBindingCommandsMixin.setBindGroup(thisObject, index, bindGroup, dynamicOffsets)
+    perform IssueSteps(TheDeviceTimelineOf(thisObject.[[device]]), closure())
+      in one step
+        perform ValidateTheEncoderState(thisObject)
+        if #result() is false then return ~unused~
+      let dynamicOffsetCount = DynamicOffsetCountOf(bindGroup)
+      let it = RequirementsAreMet(closure()); if it is false then perform Invalidate(thisObject); return ~unused~
+        if not index < LimitsOf(thisObject.[[device]])["maxBindGroups"] then return false
+        if #listLength(dynamicOffsets) is not dynamicOffsetCount then return false
+      if bindGroup is null then
+        perform MapRemove(thisObject.[[bind_groups]], index)
+        perform MapRemove(thisObject.[[dynamic_offsets]], index)
+      else
+        let it = RequirementsAreMet(closure()); if it is false then perform Invalidate(thisObject); return ~unused~
+          if IsValidToUseWith(bindGroup, thisObject) is not true then return false
+          for each dynamicBinding in DynamicBindingsOf(bindGroup)
+            let (bufferBinding, bufferLayout, dynamicOffsetIndex) = dynamicBinding; if bufferBinding["offset"] + dynamicOffsets[dynamicOffsetIndex] + bufferLayout["minBindingSize"] > bufferBinding["buffer"].[[size]] then return false
+            if bufferLayout["type"] is "uniform" then
+              if IsAMultipleOf(dynamicOffset, LimitsOf(thisObject)["minUniformBufferOffsetAlignment"]) is false then return false
+            if bufferLayout["type"] is one of ("storage", "read-only-storage") then
+              if IsAMultipleOf(dynamicOffset, LimitsOf(thisObject)["minStorageBufferOffsetAlignment"]) is false then return false
+        set thisObject.[[bind_groups]][index] = bindGroup
+        set thisObject.[[dynamic_offsets]][index] = #copy(dynamicOffsets)
+        perform AddToSet(bindGroup, thisObject.[[used_bind_groups]])
+        if thisObject is an Object with slot [[GPURenderCommandsMixin]] then
+          perform MergeTheUsedResourcesOf(thisObject.[[bind_groups]], thisObject.[[usage scope]])
+
+clause dom-gpubindingcommandsmixin-setbindgroup-index-bindgroup-dynamicoffsetsdata-dynamicoffsetsdatastart-dynamicoffsetsdatalength: Content timeline steps:
+
+  operation GPUBindingCommandsMixin.setBindGroupOfDomGpubindingcommandsmixinSetbindgroupIndexBindgroupDynamicoffsetsdataDynamicoffsetsdatastartDynamicoffsetsdatalength(thisObject, index, bindGroup, dynamicOffsetsData, dynamicOffsetsDataStart, dynamicOffsetsDataLength)
+    let it = RequirementsAreMet(closure()); if it is false then throw RangeError
+      if not dynamicOffsetsDataStart >= 0 then return false
+      if not dynamicOffsetsDataStart + dynamicOffsetsDataLength <= LengthOfATypedArray(dynamicOffsetsData) then return false
+    let dynamicOffsets = ElementsOfTheRange(dynamicOffsetsData, dynamicOffsetsDataStart, dynamicOffsetsDataLength)
+    perform algorithm "GPUBindingCommandsMixin.setBindGroup".(thisObject, index, bindGroup, dynamicOffsets)
+
+clause abstract-opdef-iterate-over-each-dynamic-binding-offset: To Iterate over each dynamic binding offset in a given `GPUBindGroup` _bindGroup_ with a given list of _steps_ to be executed for each dynamic offset, run the following device timeline steps:
+
+  operation IterateOverEachDynamicBindingOffset(bindGroup, steps)
+    let dynamicOffsetIndex = 0
+    let layout = bindGroup.[[layout]]
+    for each entry in SortedByTheirBinding(bindGroup.[[entries]])
+      let bindingDescriptor = layout.[[entryMap]][entry["binding"]]
+      if OptionalEntry(bindingDescriptor, "buffer", "hasDynamicOffset") is true then
+        let bufferBinding = GetAsBufferBinding(entry["resource"])
+        let bufferLayout = bindingDescriptor["buffer"]
+        perform steps.(bufferBinding, bufferLayout, dynamicOffsetIndex)
+        let dynamicOffsetIndex = dynamicOffsetIndex + 1
+
+clause programmable-passes-bind-groups/4: Device timeline steps:
+
+  operation ValidateEncoderBindGroups(encoder, pipeline)
+    let it = RequirementsAreMet(closure()); if it is false then return false
+      let bindGroupLayouts = pipeline.[[layout]].[[bindGroupLayouts]]
+      if not pipeline is not null then return false
+      for each tuple (index, bindGroupLayout) in NonNullValuesByTheirIndex(bindGroupLayouts)
+        if bindGroupLayout is null then continue
+        let bindGroup = ItsValueOrNull(encoder.[[bind_groups]], index)
+        let dynamicOffsets = ItsValueOrNull(encoder.[[dynamic_offsets]], index)
+        if not bindGroup is not null then return false
+        if IsGroupEquivalent(bindGroup.[[layout]], bindGroupLayout) is not true then return false
+        let dynamicOffsetIndex = 0
+        for each bindGroupEntry in SortedByTheirBinding(bindGroup.[[entries]])
+          let bindGroupLayoutEntry = bindGroup.[[layout]].[[entryMap]][bindGroupEntry["binding"]]
+          if MapHas(bindGroupLayoutEntry, "buffer") is false then continue
+          let bound = GetAsBufferBinding(bindGroupEntry["resource"])
+          if bindGroupLayoutEntry["buffer"]["hasDynamicOffset"] is true then
+            set bound["offset"] = bound["offset"] + dynamicOffsets[dynamicOffsetIndex]
+            set dynamicOffsetIndex = dynamicOffsetIndex + 1
+          if bindGroupEntry.[[prevalidatedSize]] is false then
+            if EffectiveBufferBindingSize(bound) < MinimumBufferBindingSizeInTheShader(pipeline, index, bindGroupEntry["binding"]) then return false
+      if EncoderBindGroupsAliasAWritableResource(encoder, pipeline) is not false then return false
+      if FeaturesOf(encoder.[[device]]) does not contain "core-features-and-limits" then
+        for each tuple (index1, bindGroupLayout1) in NonNullValuesByTheirIndex(bindGroupLayouts)
+          if bindGroupLayout1 is null then continue
+          let bindGroup1 = encoder.[[bind_groups]][index1]
+          for each bindGroupEntry1 in bindGroup1.[[entries]]
+            if bindGroupEntry1["resource"] is not an Object with slot [[GPUTextureView]] then continue
+            let descriptor1 = bindGroupEntry1["resource"].[[descriptor]]
+            for each tuple (index2, bindGroupLayout2) in NonNullValuesByTheirIndex(bindGroupLayouts)
+              if bindGroupLayout2 is null then continue
+              let bindGroup2 = encoder.[[bind_groups]][index2]
+              for each bindGroupEntry2 in bindGroup2.[[entries]]
+                if bindGroupEntry2["resource"] is not an Object with slot [[GPUTextureView]] then continue
+                if bindGroupEntry1["resource"].[[texture]] is not bindGroupEntry2["resource"].[[texture]] then continue
+                let descriptor2 = bindGroupEntry2["resource"].[[descriptor]]
+                if descriptor2["baseMipLevel"] is not descriptor1["baseMipLevel"] then return false
+                if descriptor2["mipLevelCount"] is not descriptor1["mipLevelCount"] then return false
+                if descriptor2["aspect"] is not descriptor1["aspect"] then return false
+                if descriptor2["swizzle"] is not descriptor1["swizzle"] then return false
+
+clause programmable-passes-bind-groups/5: Device timeline steps:
+
+  operation ValidateImmediateData(encoder, pipeline)
+    let it = RequirementsAreMet(closure()); if it is false then return false
+      if not pipeline is not null then return false
+      for each entryPoint in EntryPointsWithImmediateData(pipeline)
+        let T = StoreTypeOf(ImmediateDataVariableOf(entryPoint))
+        let accessibleSlots = AccessibleSlotsOfTheType(T)
+        for each slotIndex in accessibleSlots
+          if encoder.[[immediate_slots_set]][slotIndex] is not true then return false
+    return true
+
+clause programmable-passes-bind-groups/6: Device timeline steps:
+
+  operation EncoderBindGroupsAliasAWritableResource(encoder, pipeline)
+    for each stage in « 1, 2, 4 »
+      let bufferBindings = « »
+      let textureViews = « »
+      for each tuple (bindGroupIndex, bindGroupLayout) in NonNullValuesByTheirIndex(pipeline.[[layout]].[[bindGroupLayouts]])
+        let bindGroup = ItsValueOrNull(encoder.[[bind_groups]], bindGroupIndex)
+        let bindGroupLayoutEntries = bindGroupLayout.[[descriptor]]["entries"]
+        let bufferRanges = BoundBufferRanges(bindGroup, encoder.[[dynamic_offsets]][bindGroupIndex])
+        for each tuple (bindGroupLayoutEntry, resource) in RangesVisibleTo(bufferRanges, stage)
+          if bindGroupLayoutEntry["buffer"]["type"] is "storage" then let resourceWritable = true else let resourceWritable = false
+          for each tuple (pastResource, pastResourceWritable) in bufferBindings
+            if (resourceWritable is true or pastResourceWritable is true) and AreBufferBindingAliasing(pastResource, resource) is true then return true
+          #append(« resource, resourceWritable », bufferBindings)
+        for each tuple (bindGroupLayoutEntry, resource) in TextureViewsVisibleTo(bindGroupLayoutEntries, bindGroup, stage)
+          if MapHas(bindGroupLayoutEntry, "storageTexture") is false then continue
+          let resourceWritable = IsAWritableAccessMode(bindGroupLayoutEntry["storageTexture"]["access"])
+          for each tuple (pastResource, pastResourceWritable) in textureViews
+            if (resourceWritable is true or pastResourceWritable is true) and AreTextureViewAliasing(pastResource, resource) is true then return true
+          #append(« resource, resourceWritable », textureViews)
+    return false

@@ -1,0 +1,15 @@
+clause abstract-opdef-resolving-gputextureaspect: resolving GPUTextureAspect(format, aspect) Arguments: • `GPUTextureFormat` _format_ • `GPUTextureAspect` _aspect_ Returns: `GPUTextureFormat` or `null`
+
+  operation ResolvingGPUTextureAspect(format, aspect)
+    in parts
+      if aspect is "all" then
+        return format
+      else if aspect is one of ("depth-only", "stencil-only") then
+        if IsADepthOrStencilFormat(format) is true then return AspectSpecificFormat(format, aspect)
+    return null
+
+clause abstract-opdef-validate-texture-format-required-features: To Validate texture format required features of a `GPUTextureFormat` _format_ with logical device _device_, run the following content timeline steps:
+
+  operation ValidateTextureFormatRequiredFeatures(format, device): normal | throw
+    if RequiresAFeatureThatIsNotIn(format, FeaturesOf(device)) is true then
+      throw TypeError

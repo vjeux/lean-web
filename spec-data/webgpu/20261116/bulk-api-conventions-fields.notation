@@ -1,0 +1,9 @@
+clause dom-gpuobjectbase-device-slot: `GPUObjectBase` has the following immutable properties:
+
+  fields GPUObjectBase
+    [[device]]: device
+
+clause dom-gpuobjectbase-valid-slot: `GPUObjectBase` has the following device timeline properties:
+
+  fields GPUObjectBase
+    [[valid]]: Boolean default true

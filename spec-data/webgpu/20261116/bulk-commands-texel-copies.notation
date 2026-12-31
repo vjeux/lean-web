@@ -1,0 +1,108 @@
+clause dom-gpucommandencoder-copybuffertotexture: Content timeline steps:
+
+  operation GPUCommandEncoder.copyBufferToTexture(thisObject, source, destination, copySize)
+    perform ? ValidateGPUOrigin3DShape(destination["origin"])
+    perform ? ValidateGPUExtent3DShape(copySize)
+    perform IssueSteps(TheDeviceTimelineOf(thisObject.[[device]]), closure())
+      in one step
+        perform ValidateTheEncoderState(thisObject)
+        if #result() is false then return ~unused~
+      let aligned = true
+      let dataLength = source["buffer"].[[size]]
+      let it = RequirementsAreMet(closure()); if it is false then perform Invalidate(thisObject); return ~unused~
+        if ValidatingGPUTexelCopyBufferInfo(source) is not true then return false
+        if IncludesTheBits(source["buffer"].[[usage]], 4) is not true then return false
+        if ValidatingTextureBufferCopy(destination, source, dataLength, copySize, 2, aligned) is not true then return false
+      perform EnqueueACommand(thisObject, closure())
+        let blockWidth = TexelBlockWidth(destination["texture"].[[format]])
+        let blockHeight = TexelBlockHeight(destination["texture"].[[format]])
+        let dstOrigin = destination["origin"]
+        let dstBlockOriginX = XOfAnOrigin(dstOrigin) / blockWidth
+        let dstBlockOriginY = YOfAnOrigin(dstOrigin) / blockHeight
+        let blockColumns = WidthOfAnExtent(copySize) / blockWidth
+        let blockRows = HeightOfAnExtent(copySize) / blockHeight
+        assert AreIntegers(« dstBlockOriginX, dstBlockOriginY, blockColumns, blockRows ») is true
+        for each z in IntegersBetween(0, DepthOrArrayLayersOfAnExtent(copySize) - 1)
+          let dstSubregion = TextureCopySubRegion(z + ZOfAnOrigin(dstOrigin), destination)
+          for each y in IntegersBetween(0, blockRows - 1)
+            for each x in IntegersBetween(0, blockColumns - 1)
+              let blockOffset = TexelBlockByteOffset(source, x, y, z, destination["texture"])
+              perform SetTexelBlock(dstSubregion, dstBlockOriginX + x, dstBlockOriginY + y, TexelBlockAt(source["buffer"], blockOffset))
+
+clause dom-gpucommandencoder-copytexturetobuffer: Content timeline steps:
+
+  operation GPUCommandEncoder.copyTextureToBuffer(thisObject, source, destination, copySize)
+    perform ? ValidateGPUOrigin3DShape(source["origin"])
+    perform ? ValidateGPUExtent3DShape(copySize)
+    perform IssueSteps(TheDeviceTimelineOf(thisObject.[[device]]), closure())
+      in one step
+        perform ValidateTheEncoderState(thisObject)
+        if #result() is false then return ~unused~
+      let aligned = true
+      let dataLength = destination["buffer"].[[size]]
+      let it = RequirementsAreMet(closure()); if it is false then perform Invalidate(thisObject); return ~unused~
+        if ValidatingGPUTexelCopyBufferInfo(destination) is not true then return false
+        if IncludesTheBits(destination["buffer"].[[usage]], 8) is not true then return false
+        if ValidatingTextureBufferCopy(source, destination, dataLength, copySize, 1, aligned) is not true then return false
+        if thisObject.[[device]].[[features]] does not contain "core-features-and-limits" then
+          if IsACompressedFormat(source["texture"].[[format]]) is not false then return false
+      perform EnqueueACommand(thisObject, closure())
+        let blockWidth = TexelBlockWidth(source["texture"].[[format]])
+        let blockHeight = TexelBlockHeight(source["texture"].[[format]])
+        let srcOrigin = source["origin"]
+        let srcBlockOriginX = XOfAnOrigin(srcOrigin) / blockWidth
+        let srcBlockOriginY = YOfAnOrigin(srcOrigin) / blockHeight
+        let blockColumns = WidthOfAnExtent(copySize) / blockWidth
+        let blockRows = HeightOfAnExtent(copySize) / blockHeight
+        assert AreIntegers(« srcBlockOriginX, srcBlockOriginY, blockColumns, blockRows ») is true
+        for each z in IntegersBetween(0, DepthOrArrayLayersOfAnExtent(copySize) - 1)
+          let srcSubregion = TextureCopySubRegion(z + ZOfAnOrigin(srcOrigin), source)
+          for each y in IntegersBetween(0, blockRows - 1)
+            for each x in IntegersBetween(0, blockColumns - 1)
+              let blockOffset = TexelBlockByteOffset(destination, x, y, z, source["texture"])
+              perform WriteTexelBlockAt(destination["buffer"], blockOffset, TexelBlockOf(srcSubregion, srcBlockOriginX + x, srcBlockOriginY + y))
+
+clause dom-gpucommandencoder-copytexturetotexture: Content timeline steps:
+
+  operation GPUCommandEncoder.copyTextureToTexture(thisObject, source, destination, copySize)
+    perform ? ValidateGPUOrigin3DShape(source["origin"])
+    perform ? ValidateGPUOrigin3DShape(destination["origin"])
+    perform ? ValidateGPUExtent3DShape(copySize)
+    perform IssueSteps(TheDeviceTimelineOf(thisObject.[[device]]), closure())
+      in one step
+        perform ValidateTheEncoderState(thisObject)
+        if #result() is false then return ~unused~
+      let it = RequirementsAreMet(closure()); if it is false then perform Invalidate(thisObject); return ~unused~
+        let srcTexture = source["texture"]
+        let dstTexture = destination["texture"]
+        if ValidatingGPUTexelCopyTextureInfo(source, copySize) is not true then return false
+        if IncludesTheBits(srcTexture.[[usage]], 1) is not true then return false
+        if ValidatingGPUTexelCopyTextureInfo(destination, copySize) is not true then return false
+        if IncludesTheBits(dstTexture.[[usage]], 2) is not true then return false
+        if srcTexture.[[sampleCount]] is not dstTexture.[[sampleCount]] then return false
+        if AreCopyCompatible(srcTexture.[[format]], dstTexture.[[format]]) is false then return false
+        if IsADepthOrStencilFormat(srcTexture.[[format]]) is true then
+          if RefersToAllAspects(source["aspect"], srcTexture.[[format]]) is false or RefersToAllAspects(destination["aspect"], dstTexture.[[format]]) is false then return false
+        if AreDisjoint(SetOfSubresourcesForTextureCopy(source, copySize), SetOfSubresourcesForTextureCopy(destination, copySize)) is false then return false
+        if thisObject.[[device]].[[features]] does not contain "core-features-and-limits" then
+          if IsACompressedFormat(source["texture"].[[format]]) is not false then return false
+          if IsACompressedFormat(destination["texture"].[[format]]) is not false then return false
+          if source["texture"].[[sampleCount]] is not 1 or destination["texture"].[[sampleCount]] is not 1 then return false
+      perform EnqueueACommand(thisObject, closure())
+        let blockWidth = TexelBlockWidth(source["texture"].[[format]])
+        let blockHeight = TexelBlockHeight(source["texture"].[[format]])
+        let srcOrigin = source["origin"]
+        let srcBlockOriginX = XOfAnOrigin(srcOrigin) / blockWidth
+        let srcBlockOriginY = YOfAnOrigin(srcOrigin) / blockHeight
+        let dstOrigin = destination["origin"]
+        let dstBlockOriginX = XOfAnOrigin(dstOrigin) / blockWidth
+        let dstBlockOriginY = YOfAnOrigin(dstOrigin) / blockHeight
+        let blockColumns = WidthOfAnExtent(copySize) / blockWidth
+        let blockRows = HeightOfAnExtent(copySize) / blockHeight
+        assert AreIntegers(« srcBlockOriginX, srcBlockOriginY, dstBlockOriginX, dstBlockOriginY, blockColumns, blockRows ») is true
+        for each z in IntegersBetween(0, DepthOrArrayLayersOfAnExtent(copySize) - 1)
+          let srcSubregion = TextureCopySubRegion(z + ZOfAnOrigin(srcOrigin), source)
+          let dstSubregion = TextureCopySubRegion(z + ZOfAnOrigin(dstOrigin), destination)
+          for each y in IntegersBetween(0, blockRows - 1)
+            for each x in IntegersBetween(0, blockColumns - 1)
+              perform SetTexelBlock(dstSubregion, dstBlockOriginX + x, dstBlockOriginY + y, TexelBlockOf(srcSubregion, srcBlockOriginX + x, srcBlockOriginY + y))

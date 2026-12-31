@@ -1,0 +1,193 @@
+clause abstract-opdef-gpurenderpassdescriptor-valid-usage: Valid Usage Given a `GPUDevice` _device_ and `GPURenderPassDescriptor` _thisObject_, the following validation rules apply:
+
+  operation GPURenderPassDescriptorValidUsage(device, thisObject)
+    if not #listLength(thisObject["colorAttachments"]) <= LimitsOf(device)["maxColorAttachments"] then return false
+    for each colorAttachment in thisObject["colorAttachments"] satisfying (colorAttachment is not null)
+      if IsValidToUseWith(colorAttachment["view"], device) is not true then return false
+      if MapHas(colorAttachment, "resolveTarget") is true then
+        if IsValidToUseWith(colorAttachment["resolveTarget"], device) is not true then return false
+      if GPURenderPassColorAttachmentValidUsage(colorAttachment) is false then return false
+    if MapHas(thisObject, "depthStencilAttachment") is true then
+      if IsValidToUseWith(thisObject["depthStencilAttachment"]["view"], device) is not true then return false
+      if GPURenderPassDepthStencilAttachmentValidUsage(thisObject["depthStencilAttachment"]) is false then return false
+    if HasANonNullValue(thisObject["colorAttachments"]) is false and MapHas(thisObject, "depthStencilAttachment") is false then return false
+    if Succeeds(ValidatingGPURenderPassDescriptorsColorAttachmentBytesPerSample(device, thisObject["colorAttachments"])) is not true then return false
+    if HaveTheSameSampleCount(thisObject["colorAttachments"], ItsValueOrNull(thisObject, "depthStencilAttachment")) is false then return false
+    if HaveTheSameRenderExtent(thisObject["colorAttachments"], ItsValueOrNull(thisObject, "depthStencilAttachment")) is false then return false
+    if MapHas(thisObject, "occlusionQuerySet") is true then
+      if IsValidToUseWith(thisObject["occlusionQuerySet"], device) is not true then return false
+      if thisObject["occlusionQuerySet"].[[type]] is not "occlusion" then return false
+    if MapHas(thisObject, "timestampWrites") is true then
+      if ValidateTimestampWrites(device, thisObject["timestampWrites"]) is not true then return false
+
+clause render-pass-encoder-creation/2: Device timeline steps:
+
+  operation ValidatingGPURenderPassDescriptorsColorAttachmentBytesPerSample(device, colorAttachments)
+    let formats = « »
+    for each colorAttachment in colorAttachments
+      if colorAttachment is undefined then continue
+      #append(colorAttachment["view"].[[descriptor]]["format"], formats)
+    if not CalculatingColorAttachmentBytesPerSample(formats) <= LimitsOf(device)["maxColorAttachmentBytesPerSample"] then return false
+
+clause abstract-opdef-gpurenderpasscolorattachment-gpurenderpasscolorattachment-valid-usage: GPURenderPassColorAttachment Valid Usage Given a `GPURenderPassColorAttachment` _thisObject_:
+
+  operation GPURenderPassColorAttachmentValidUsage(thisObject)
+    let renderViewDescriptor = thisObject["view"].[[descriptor]]
+    let renderTexture = thisObject["view"].[[texture]]
+    perform RequirementsAreMet(closure())
+      if IsAColorRenderableFormat(renderViewDescriptor["format"], renderTexture) is not true then return false
+      if IsRenderableTextureView(thisObject["view"]) is not true then return false
+      if renderViewDescriptor["dimension"] is "3d" then
+        if MapHas(thisObject, "depthSlice") is false or thisObject["depthSlice"] >= DepthOrArrayLayersOfAnExtent(LogicalMiplevelSpecificTextureExtent(DescriptorOf(renderTexture), renderViewDescriptor["baseMipLevel"])) then return false
+      else
+        if MapHas(thisObject, "depthSlice") is not false then return false
+      if IncludesTheBits(renderViewDescriptor["usage"], 32) is true then
+        if thisObject["loadOp"] is not "clear" then return false
+        if thisObject["storeOp"] is not "discard" then return false
+      if thisObject["loadOp"] is "clear" then
+        if CanBeConvertedToATexelValue(ClearValueOf(thisObject), renderViewDescriptor["format"]) is false then return false
+      if MapHas(thisObject, "resolveTarget") is true then
+        let resolveViewDescriptor = thisObject["resolveTarget"].[[descriptor]]
+        let resolveTexture = thisObject["resolveTarget"].[[texture]]
+        if not renderTexture.[[sampleCount]] > 1 then return false
+        if resolveTexture.[[sampleCount]] is not 1 then return false
+        if IsANon3DRenderableTextureView(thisObject["resolveTarget"]) is false then return false
+        if IsTheExtent(thisObject["resolveTarget"].[[renderExtent]], thisObject["view"].[[renderExtent]]) is false then return false
+        if resolveViewDescriptor["format"] is not renderViewDescriptor["format"] then return false
+        if resolveTexture.[[format]] is not renderTexture.[[format]] then return false
+        if SupportsResolve(resolveViewDescriptor["format"], resolveTexture) is false then return false
+        if IncludesTheBits(resolveViewDescriptor["usage"], 32) is not false then return false
+
+clause color-attachments/2: Color Attachments
+
+  operation IsRenderableTextureView(view)
+    let descriptor = view.[[descriptor]]
+    if IncludesTheBits(descriptor["usage"], 16) is not true then return false
+    if descriptor["dimension"] is not one of ("2d", "2d-array", "3d") then return false
+    if descriptor["mipLevelCount"] is not 1 then return false
+    if descriptor["arrayLayerCount"] is not 1 then return false
+    if RefersToAllAspects(descriptor["aspect"], view.[[texture]].[[format]]) is false then return false
+    if descriptor["swizzle"] is not "rgba" then return false
+
+clause abstract-opdef-calculating-color-attachment-bytes-per-sample: Calculating color attachment bytes per sample(_formats_) Arguments: • sequence<`GPUTextureFormat`?> _formats_ Returns: `GPUSize32`.
+
+  operation CalculatingColorAttachmentBytesPerSample(formats)
+    let total = 0
+    for each format in NonNullValuesOf(formats)
+      assert IsColorRenderableOnSomeDevice(format) is true
+      let renderTargetPixelByteCost = RenderTargetPixelByteCost(format)
+      let renderTargetComponentAlignment = RenderTargetComponentAlignment(format)
+      set total = RoundedUpToAMultipleOf(total, renderTargetComponentAlignment)
+      set total = total + renderTargetPixelByteCost
+    return total
+
+clause abstract-opdef-gpurenderpassdepthstencilattachment-gpurenderpassdepthstencilattachment-valid-usage: GPURenderPassDepthStencilAttachment Valid Usage Given a `GPURenderPassDepthStencilAttachment` _thisObject_:
+
+  operation GPURenderPassDepthStencilAttachmentValidUsage(thisObject)
+    let format = thisObject["view"].[[descriptor]]["format"]
+    let usage = thisObject["view"].[[descriptor]]["usage"]
+    perform RequirementsAreMet(closure())
+      if IsADepthOrStencilFormat(thisObject["view"].[[descriptor]]["format"]) is false then return false
+      if IsRenderableTextureView(thisObject["view"]) is not true then return false
+      if ItsValueOrNull(thisObject, "depthLoadOp") is "clear" and (MapHas(thisObject, "depthClearValue") is false or thisObject["depthClearValue"] < 0 or thisObject["depthClearValue"] > 1) then return false
+      if HasADepthAspect(format) is true and thisObject["depthReadOnly"] is false then
+        if MapHas(thisObject, "depthLoadOp") is false then return false
+        if MapHas(thisObject, "depthStoreOp") is false then return false
+      else
+        if MapHas(thisObject, "depthLoadOp") is not false then return false
+        if MapHas(thisObject, "depthStoreOp") is not false then return false
+      if HasAStencilAspect(format) is true and thisObject["stencilReadOnly"] is false then
+        if MapHas(thisObject, "stencilLoadOp") is false then return false
+        if MapHas(thisObject, "stencilStoreOp") is false then return false
+      else
+        if MapHas(thisObject, "stencilLoadOp") is not false then return false
+        if MapHas(thisObject, "stencilStoreOp") is not false then return false
+      if IncludesTheBits(usage, 32) is true then
+        if HasADepthAspect(format) is true then
+          if ItsValueOrNull(thisObject, "depthLoadOp") is not "clear" then return false
+          if ItsValueOrNull(thisObject, "depthStoreOp") is not "discard" then return false
+        if HasAStencilAspect(format) is true then
+          if ItsValueOrNull(thisObject, "stencilLoadOp") is not "clear" then return false
+          if ItsValueOrNull(thisObject, "stencilStoreOp") is not "discard" then return false
+
+clause abstract-opdef-derive-render-targets-layout-from-pass: derive render targets layout from pass Arguments: • `GPURenderPassDescriptor` _descriptor_ Returns: `GPURenderPassLayout` Device timeline steps:
+
+  operation DeriveRenderTargetsLayoutFromPass(descriptor)
+    let layout = ANewDictionary("GPURenderPassLayout")
+    for each colorAttachment in descriptor["colorAttachments"]
+      if colorAttachment is not null then
+        set layout["sampleCount"] = colorAttachment["view"].[[texture]].[[sampleCount]]
+        set layout["colorFormats"] = Appended(layout["colorFormats"], colorAttachment["view"].[[descriptor]]["format"])
+      else
+        set layout["colorFormats"] = Appended(layout["colorFormats"], null)
+    let depthStencilAttachment = ItsValueOrNull(descriptor, "depthStencilAttachment")
+    if depthStencilAttachment is not null then
+      let view = depthStencilAttachment["view"]
+      set layout["sampleCount"] = view.[[texture]].[[sampleCount]]
+      set layout["depthStencilFormat"] = view.[[descriptor]]["format"]
+    return layout
+
+clause abstract-opdef-derive-render-targets-layout-from-pipeline: derive render targets layout from pipeline Arguments: • `GPURenderPipelineDescriptor` _descriptor_ Returns: `GPURenderPassLayout` Device timeline steps:
+
+  operation DeriveRenderTargetsLayoutFromPipeline(descriptor)
+    let layout = ANewDictionary("GPURenderPassLayout")
+    set layout["sampleCount"] = descriptor["multisample"]["count"]
+    if MapHas(descriptor, "depthStencil") is true then
+      set layout["depthStencilFormat"] = descriptor["depthStencil"]["format"]
+    if MapHas(descriptor, "fragment") is true then
+      for each colorTarget in descriptor["fragment"]["targets"]
+        if colorTarget is not null then #append(colorTarget["format"], layout["colorFormats"]) else #append(null, layout["colorFormats"])
+    return layout
+
+clause dom-gpurenderpassencoder-end: Content timeline steps:
+
+  operation GPURenderPassEncoder.end(thisObject)
+    perform IssueSteps(TheDeviceTimelineOf(thisObject.[[device]]), closure())
+      let parentEncoder = thisObject.[[command_encoder]]
+      let it = RequirementsAreMet(closure()); if it is false then perform GenerateAValidationError(TheGPUDeviceOf(thisObject)); return ~unused~
+        if thisObject.[[state]] is not "open" then return false
+        if parentEncoder.[[state]] is not "locked" then return false
+      set thisObject.[[state]] = "ended"
+      set parentEncoder.[[state]] = "open"
+      perform ExtendASet(parentEncoder.[[used_bind_groups]], thisObject.[[used_bind_groups]])
+      let it = RequirementsAreMet(closure()); if it is false then perform Invalidate(parentEncoder); return ~unused~
+        if IsValid(thisObject) is not true then return false
+        if SatisfiesUsageScopeValidation(thisObject.[[usage scope]]) is not true then return false
+        if not #isEmpty(thisObject.[[debug_group_stack]]) then return false
+        if thisObject.[[occlusion_query_active]] is not false then return false
+        if not thisObject.[[drawCount]] <= thisObject.[[maxDrawCount]] then return false
+      #appendAll(thisObject.[[commands]], parentEncoder.[[commands]])
+      if thisObject.[[endTimestampWrite]] is not null then
+        #appendAll(thisObject.[[endTimestampWrite]], parentEncoder.[[commands]])
+      perform EnqueueARenderCommand(thisObject, closure(renderState))
+        for each colorAttachment in renderState.[[colorAttachments]] satisfying (colorAttachment is not null)
+          let colorView = colorAttachment["view"]
+          in parts
+            if colorView.[[descriptor]]["dimension"] is "3d" then
+              let colorSubregion = DepthSliceOfAView(colorView, colorAttachment["depthSlice"])
+            else
+              let colorSubregion = colorView
+          if ItsValueOrNull(colorAttachment, "resolveTarget") is not null then
+            perform ResolveTheSamplesOf(colorSubregion, colorAttachment["resolveTarget"])
+          in parts
+            if colorAttachment["storeOp"] is "store" then
+              perform StoreTheFramebufferMemoryOf(colorSubregion)
+            else if colorAttachment["storeOp"] is "discard" then
+              perform SetEveryTexelToZero(colorSubregion)
+        let depthStencilAttachment = renderState.[[depthStencilAttachment]]
+        if depthStencilAttachment is not null then
+          in parts
+            if MapHas(depthStencilAttachment, "depthStoreOp") is false then
+              assert depthStencilAttachment["depthReadOnly"] is true
+            else if depthStencilAttachment["depthStoreOp"] is "store" then
+              perform StoreTheFramebufferMemoryOf(AspectOfAView(depthStencilView, "depth"))
+            else if depthStencilAttachment["depthStoreOp"] is "discard" then
+              perform SetEveryTexelToZero(AspectOfAView(depthStencilView, "depth"))
+          in parts
+            if MapHas(depthStencilAttachment, "stencilStoreOp") is false then
+              assert depthStencilAttachment["stencilReadOnly"] is true
+            else if depthStencilAttachment["stencilStoreOp"] is "store" then
+              perform StoreTheFramebufferMemoryOf(AspectOfAView(depthStencilView, "stencil"))
+            else if depthStencilAttachment["stencilStoreOp"] is "discard" then
+              perform SetEveryTexelToZero(AspectOfAView(depthStencilView, "stencil"))
+        let renderState = null

@@ -1,0 +1,24 @@
+clause abstract-opdef-new-adapter-info: To create a new adapter info for a given adapter _adapter_, run the following content timeline steps:
+
+  operation NewAdapterInfo(adapter)
+    let adapterInfo = NewObject(TheInterface("GPUAdapterInfo"))
+    in one step
+      if IsTheVendorKnown(adapter) is true then set adapterInfo.[[vendor]] = VendorAsANormalizedIdentifierString(adapter)
+      if TheUserAgentPreservesPrivacyOf(adapterInfo, "vendor") is true then set adapterInfo.[[vendor]] = TheEmptyStringOrAnApproximationOf(adapterInfo, "vendor")
+    in one step
+      if IsTheArchitectureKnown(adapter) is true then set adapterInfo.[[architecture]] = ArchitectureAsANormalizedIdentifierString(adapter)
+      if TheUserAgentPreservesPrivacyOf(adapterInfo, "architecture") is true then set adapterInfo.[[architecture]] = TheEmptyStringOrAnApproximationOf(adapterInfo, "architecture")
+    in one step
+      if IsTheAdaptersDeviceKnown(adapter) is true then set adapterInfo.[[device]] = DeviceAsANormalizedIdentifierString(adapter)
+      if TheUserAgentPreservesPrivacyOf(adapterInfo, "device") is true then set adapterInfo.[[device]] = TheEmptyStringOrAnApproximationOf(adapterInfo, "device")
+    in one step
+      if IsADescriptionKnown(adapter) is true then set adapterInfo.[[description]] = DescriptionReportedByTheDriver(adapter)
+      if TheUserAgentPreservesPrivacyOf(adapterInfo, "description") is true then set adapterInfo.[[description]] = TheEmptyStringOrAnApproximationOf(adapterInfo, "description")
+    in one step
+      if IsSupportedByTheAdapter("subgroups", adapter) is true then set adapterInfo.[[subgroupMinSize]] = SmallestSupportedSubgroupSize(adapter)
+      else set adapterInfo.[[subgroupMinSize]] = 4
+    in one step
+      if IsSupportedByTheAdapter("subgroups", adapter) is true then set adapterInfo.[[subgroupMaxSize]] = LargestSupportedSubgroupSize(adapter)
+      else set adapterInfo.[[subgroupMaxSize]] = 128
+    set adapterInfo.[[isFallbackAdapter]] = adapter.[[fallback]]
+    return adapterInfo

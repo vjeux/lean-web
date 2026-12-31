@@ -1,0 +1,49 @@
+clause dom-adapter-features-slot: adapter has the following immutable properties:
+
+  fields adapter
+    [[features]]: List of String
+
+clause dom-adapter-limits-slot: adapter has the following immutable properties:
+
+  fields adapter
+    [[limits]]: supported limits
+
+clause dom-adapter-fallback-slot: adapter has the following immutable properties:
+
+  fields adapter
+    [[fallback]]: Boolean
+
+clause dom-adapter-xrcompatible-slot: adapter has the following immutable properties:
+
+  fields adapter
+    [[xrCompatible]]: Boolean
+
+clause dom-adapter-default-feature-level-slot: adapter has the following immutable properties:
+
+  fields adapter
+    [[default feature level]]: String
+
+clause dom-adapter-state-slot: [[state]]
+
+  fields adapter
+    [[state]]: anything default "valid"
+
+clause dom-device-adapter-slot: device has the following immutable properties:
+
+  fields device
+    [[adapter]]: adapter
+
+clause dom-device-features-slot: device has the following immutable properties:
+
+  fields device
+    [[features]]: List of String
+
+clause dom-device-limits-slot: device has the following immutable properties:
+
+  fields device
+    [[limits]]: supported limits
+
+clause dom-device-content-device-slot: device has the following content timeline properties:
+
+  fields device
+    [[content device]]: Object with slot [[GPUDevice]]

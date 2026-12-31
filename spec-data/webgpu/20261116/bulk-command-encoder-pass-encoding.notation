@@ -1,0 +1,96 @@
+clause dom-gpucommandencoder-beginrenderpass: Content timeline steps:
+
+  operation GPUCommandEncoder.beginRenderPass(thisObject, descriptor)
+    for each colorAttachment in descriptor["colorAttachments"] satisfying (colorAttachment is not null)
+      if MapHas(colorAttachment, "clearValue") is true then
+        perform ? ValidateGPUColorShape(colorAttachment["clearValue"])
+    let pass = NewObject(TheInterface("GPURenderPassEncoder"))
+    let initializationSteps = closure()
+      in one step
+        perform ValidateTheEncoderState(thisObject)
+        if #result() is false then perform Invalidate(pass); return ~unused~
+      set thisObject.[[state]] = "locked"
+      in one step
+        let attachmentRegions = « »
+        note "Each pair describes the region of the texture to be rendered to, which includes a single depth slice for *\"3d\"* textures only."
+      for each colorAttachment in descriptor["colorAttachments"] satisfying (colorAttachment is not null)
+        #append(« colorAttachment["view"], ItsValueOrNull(colorAttachment, "depthSlice") », attachmentRegions)
+        if ItsValueOrNull(colorAttachment, "resolveTarget") is not null then
+          #append(« colorAttachment["resolveTarget"], undefined », attachmentRegions)
+      let it = RequirementsAreMet(closure()); if it is false then perform Invalidate(pass); return ~unused~
+        if GPURenderPassDescriptorValidUsage(thisObject.[[device]], descriptor) is false then return false
+        in one step
+          if ArePairwiseDisjoint(attachmentRegions) is false then return false
+          note "That is, no two texture regions may overlap."
+      for each subresource in SubresourcesOfTheRegions(attachmentRegions) do perform AddASubresource(subresource, pass.[[usage scope]], ~attachment~)
+      let depthStencilAttachment = ItsValueOrNull(descriptor, "depthStencilAttachment")
+      if depthStencilAttachment is not null then
+        let depthStencilView = depthStencilAttachment["view"]
+        for each subresource in SubresourcesWithTheAspect(depthStencilView, "depth") do perform AddASubresource(subresource, pass.[[usage scope]], AttachmentUsageOf(depthStencilAttachment["depthReadOnly"]))
+        for each subresource in SubresourcesWithTheAspect(depthStencilView, "stencil") do perform AddASubresource(subresource, pass.[[usage scope]], AttachmentUsageOf(depthStencilAttachment["stencilReadOnly"]))
+        set pass.[[depthReadOnly]] = depthStencilAttachment["depthReadOnly"]
+        set pass.[[stencilReadOnly]] = depthStencilAttachment["stencilReadOnly"]
+      set pass.[[layout]] = DeriveRenderTargetsLayoutFromPass(descriptor)
+      if MapHas(descriptor, "timestampWrites") is true then
+        let timestampWrites = descriptor["timestampWrites"]
+        if MapHas(timestampWrites, "beginningOfPassWriteIndex") is true then perform AppendACommand(thisObject.[[commands]], closure())
+          perform WriteTheCurrentQueueTimestamp(timestampWrites["querySet"], timestampWrites["beginningOfPassWriteIndex"], CurrentQueueTimestamp())
+        if MapHas(timestampWrites, "endOfPassWriteIndex") is true then set pass.[[endTimestampWrite]] = ACommandWith(closure())
+          perform WriteTheCurrentQueueTimestamp(timestampWrites["querySet"], timestampWrites["endOfPassWriteIndex"], CurrentQueueTimestamp())
+      set pass.[[drawCount]] = 0
+      set pass.[[maxDrawCount]] = descriptor["maxDrawCount"]
+      set pass.[[maxDrawCount]] = descriptor["maxDrawCount"]
+      perform EnqueueACommand(thisObject, closure())
+        set TheExecutingCommandBuffer(thisObject).[[renderState]] = ANewRenderState(descriptor)
+        set TheExecutingCommandBuffer(thisObject).[[renderState]].[[colorAttachments]] = descriptor["colorAttachments"]
+        set TheExecutingCommandBuffer(thisObject).[[renderState]].[[depthStencilAttachment]] = ItsValueOrNull(descriptor, "depthStencilAttachment")
+        for each colorAttachment in descriptor["colorAttachments"] satisfying (colorAttachment is not null)
+          let colorView = colorAttachment["view"]
+          in parts
+            if colorView.[[descriptor]]["dimension"] is "3d" then
+              let colorSubregion = DepthSliceOfAView(colorView, colorAttachment["depthSlice"])
+            else
+              let colorSubregion = colorView
+          in parts
+            if colorAttachment["loadOp"] is "load" then
+              perform LoadIntoTheFramebufferMemoryOf(colorSubregion)
+            else if colorAttachment["loadOp"] is "clear" then
+              perform SetEveryTexelOfTheFramebufferMemory(colorSubregion, ClearValueOf(colorAttachment))
+        if depthStencilAttachment is not null then
+          in parts
+            if MapHas(depthStencilAttachment, "depthLoadOp") is false then
+              assert depthStencilAttachment["depthReadOnly"] is true; perform LoadIntoTheFramebufferMemoryOf(AspectOfAView(depthStencilView, "depth"))
+            else if depthStencilAttachment["depthLoadOp"] is "load" then
+              perform LoadIntoTheFramebufferMemoryOf(AspectOfAView(depthStencilView, "depth"))
+            else if depthStencilAttachment["depthLoadOp"] is "clear" then
+              perform SetEveryTexelOfTheFramebufferMemory(AspectOfAView(depthStencilView, "depth"), depthStencilAttachment["depthClearValue"])
+          in parts
+            if MapHas(depthStencilAttachment, "stencilLoadOp") is false then
+              assert depthStencilAttachment["stencilReadOnly"] is true; perform LoadIntoTheFramebufferMemoryOf(AspectOfAView(depthStencilView, "stencil"))
+            else if depthStencilAttachment["stencilLoadOp"] is "load" then
+              perform LoadIntoTheFramebufferMemoryOf(AspectOfAView(depthStencilView, "stencil"))
+            else if depthStencilAttachment["stencilLoadOp"] is "clear" then
+              perform SetEveryTexelOfTheFramebufferMemory(AspectOfAView(depthStencilView, "stencil"), depthStencilAttachment["stencilClearValue"])
+    perform IssueSteps(TheDeviceTimelineOf(thisObject), initializationSteps)
+    return pass
+
+clause dom-gpucommandencoder-begincomputepass: Content timeline steps:
+
+  operation GPUCommandEncoder.beginComputePass(thisObject, descriptor)
+    let pass = NewObject(TheInterface("GPUComputePassEncoder"))
+    let initializationSteps = closure()
+      in one step
+        perform ValidateTheEncoderState(thisObject)
+        if #result() is false then perform Invalidate(pass); return ~unused~
+      set thisObject.[[state]] = "locked"
+      let it = RequirementsAreMet(closure()); if it is false then perform Invalidate(pass); return ~unused~
+        if MapHas(descriptor, "timestampWrites") is true then
+          if ValidateTimestampWrites(thisObject.[[device]], descriptor["timestampWrites"]) is not true then return false
+      if MapHas(descriptor, "timestampWrites") is true then
+        let timestampWrites = descriptor["timestampWrites"]
+        if MapHas(timestampWrites, "beginningOfPassWriteIndex") is true then perform AppendACommand(thisObject.[[commands]], closure())
+          perform WriteTheCurrentQueueTimestamp(timestampWrites["querySet"], timestampWrites["beginningOfPassWriteIndex"], CurrentQueueTimestamp())
+        if MapHas(timestampWrites, "endOfPassWriteIndex") is true then set pass.[[endTimestampWrite]] = ACommandWith(closure())
+          perform WriteTheCurrentQueueTimestamp(timestampWrites["querySet"], timestampWrites["endOfPassWriteIndex"], CurrentQueueTimestamp())
+    perform IssueSteps(TheDeviceTimelineOf(thisObject), initializationSteps)
+    return pass

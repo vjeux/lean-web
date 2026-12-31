@@ -1,0 +1,30 @@
+clause abstract-opdef-to-wgsl-type: To convert an IDL value _idlValue_ of type `double` or `float` to WGSL type _T_, possibly throwing a `TypeError`, run the following device timeline steps:
+
+  operation ToWGSLType(idlValue, T): normal | throw
+    assert IsAFiniteValue(idlValue) is true
+    let v = ! ConvertToAnECMAScriptValue(idlValue)
+    in parts
+      if T is "bool" then
+        return WGSLValueOf("bool", ! ConvertToIDL(v, TheIDLType("boolean")))
+      else if T is "i32" then
+        return WGSLValueOf("i32", ? ConvertToIDL(v, TheIDLType("[EnforceRange] long")))
+      else if T is "u32" then
+        return WGSLValueOf("u32", ? ConvertToIDL(v, TheIDLType("[EnforceRange] unsigned long")))
+      else if T is "f32" then
+        return WGSLValueOf("f32", ? ConvertToIDL(v, TheIDLType("float")))
+      else if T is "f16" then
+        let wgslF32 = WGSLValueOf("f32", ? ConvertToIDL(v, TheIDLType("float")))
+        return F32ConvertedToF16(wgslF32)
+
+clause abstract-opdef-to-a-texel-value-of-texture-format: To convert a `GPUColor` _color_ to a texel value of texture format _format_, possibly throwing a `TypeError`, run the following device timeline steps:
+
+  operation ToATexelValueOfTextureFormat(color, format): normal | throw
+    in parts
+      if ComponentTypeOf(format) is one of (~floating-point~, ~normalized~) then
+        let T = "f32"
+      else if ComponentTypeOf(format) is ~signed integer~ then
+        let T = "i32"
+      else if ComponentTypeOf(format) is ~unsigned integer~ then
+        let T = "u32"
+    let wgslColor = WGSLVec4Of(T, « ? ToWGSLType(RedOfAColor(color), T), ? ToWGSLType(GreenOfAColor(color), T), ? ToWGSLType(BlueOfAColor(color), T), ? ToWGSLType(AlphaOfAColor(color), T) »)
+    return ConvertedToTheFormat(wgslColor, format)
