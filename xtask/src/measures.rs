@@ -443,9 +443,10 @@ pub struct Measured {
 }
 
 impl Measured {
-    /// How far everything is that is lacking, by its name.
+    /// How far everything is that is lacking, by its name, the mutations too: they hold no lane, and who builds what tries them says so like the one who builds a suite.
     pub fn by_name(&self) -> BTreeMap<&str, Progress> {
-        self.lacks.iter().map(|lack| (lack.name().unwrap_or_default(), lack.progress())).collect()
+        let lacks = self.lacks.iter().map(|lack| (lack.name().unwrap_or_default(), lack.progress()));
+        lacks.chain(self.mutations.iter().map(|lack| (MUTATIONS, lack.progress()))).collect()
     }
 
     /// What a lane has to do of it, and what it lacks that others do, each with these. Runs of a suite that end at the limit of their steps are one lane's; the others of
@@ -1426,9 +1427,9 @@ pub mod tests {
         assert!(before.contains("| Codecs | 1 | 1 | 1 | 1 | 0 |"), "{before}");
         assert!(before.contains("- av1: mutations: nobody has tried one"), "{before}");
         assert!(shown(&[of(0, 0)]).contains("| Codecs | 1 | 1 | 1 | 1 | 1 |"));
-        // No lane waits for it.
+        // No lane waits for it, and it can come further.
         let measured = gate(&[]).measured(("av1", "Codecs"), &|_| true);
-        assert_eq!((measured.by_name().len(), measured.of_lane("media").0.len()), (0, 0));
+        assert_eq!((measured.by_name().len(), measured.of_lane("media").0.len()), (1, 0));
     }
 
     /// spec 006 FR16: a suite has run when all that is published of it has: what no slice of the expectations has is open, and so are tests that the suite does not know.

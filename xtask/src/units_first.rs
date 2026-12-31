@@ -1157,7 +1157,7 @@ mod tests {
             found[0].contains("measures av1") && found[0].contains("codecs/av1: it is to be built"),
             "{found:?}"
         );
-        assert!(says[0].contains("nothing that measures it has come further; 2 things are left"), "{says:?}");
+        assert!(says[0].contains("nothing that measures it has come further; 3 things are left"), "{says:?}");
         // What brings a suite or a comparison further does, with all commits that belong to it. Whoever runs more brings more, also when more goes wrong then.
         for further in [(&nothing, &two), (&two, &one), (&one, &more), (&two, &through)] {
             assert_eq!(judged(&written, further, &["Run the suite", "And repair"], None).0, [""; 0]);
@@ -1197,6 +1197,10 @@ mod tests {
         let again = judged(&written, (&two, &two), &builds, Some(&two)).0;
         assert!(again.len() == 1 && again[0].contains("again: abc did"), "{again:?}");
         assert_eq!(judged(&written, (&two, &two), &["B\n\nUnlocks: av1: codecs/other"], None).0.len(), 1);
+        // So does what builds the program that tries mutations, though they hold no lane.
+        let tries = ["Change each step\n\nUnlocks: av1: mutations"];
+        assert_eq!(judged(&written, (&two, &two), &tries, None).0, [""; 0]);
+        assert_eq!(judged(&written, (&two, &two), &tries, Some(&two)).0.len(), 1);
         // A text that lacks only its second reader stops nobody: the lane writes the next one.
         assert_eq!(judged(&next, (&through, &through), &["Write VP8"], None).0, [""; 0]);
         // Whoever brings the last of what measures it can begin the next one with that.
