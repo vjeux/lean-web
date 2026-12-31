@@ -187,6 +187,15 @@ Each entry gives: the reference and the clause or API, what the reference does, 
 - **Approval**: vjeux's rule above, Dec 28 2026, as the decisions inbox applied it to the web the same day. Coordinator's decision that it covers this place: Dec 31 2026.
 - **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`.
 
+### An attribute of a processing instruction has a name and a value of XML (DOM §4.13, `setAttribute` and `toggleAttribute`, step 1)
+
+- **The reference**: the Review Draft of December 2026 takes every valid attribute local name, `a$b` and `0` too, and every value.
+- **Here** ([names-of-processing-instruction-attributes](docs/spec-issues/names-of-processing-instruction-attributes.md)): a name that doesn't match XML's `Name` is an *"InvalidCharacterError"*, and so is a value with a character that is no `Char`. The correction is in `spec-data/dom/2026-12/corrections.txt`, and holds in every profile but that of Chromium once there is one.
+- **Why**: WPT asserts it in 42 subtests of `dom/nodes/processing-instruction-attributes.html`, for the standard as it changed since.
+- **Who does so**: nobody yet. Chromium does what the Review Draft says, and Firefox and WebKit have no such methods. Run on Dec 31 2026.
+- **Approval**: the rule for the web at the top of this page: "the standards profile does what WPT asserts, and follows the text where WPT is silent".
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`, and the case `webidl/names-of-attributes-in-a-processing-instruction`.
+
 ## ECMA-262
 
 Each difference here is a correction in `spec-data/ecma262/es2026/corrections.txt`, with the name in brackets: the transcription says what the standard says, and the generated Lean has another step in its place. A page in `docs/spec-issues/` has the steps, a small program and what is known about it upstream. “All three engines” are V8 (Node 26.15.1), SpiderMonkey 164.0a1 and JavaScriptCore 331672@main, which ran the page's program on Dec 28 2026. Each entry holds in every profile unless it says otherwise.

@@ -21,3 +21,18 @@ correction pre-remove-steps-of-an-iterator
     perform RunTheNodeIteratorPreRemoveSteps(node, iterator)
   becomes
     perform RunTheNodeIteratorPreRemoveSteps(iterator, node)
+
+correction names-of-processing-instruction-attributes
+  in dom-processinginstruction-setattribute ProcessingInstruction.setAttribute
+  step 1
+    if IsAValidAttributeLocalName(name) is false then return ThrowCompletion(NewDOMException("InvalidCharacterError"))
+  becomes
+    if MatchesTheXMLNameProduction(name) is false then return ThrowCompletion(NewDOMException("InvalidCharacterError"))
+    if some c in StringToCodePoints(value) satisfies (IsAnXMLChar(c) is false) then return ThrowCompletion(NewDOMException("InvalidCharacterError"))
+
+correction names-of-processing-instruction-attributes
+  in dom-processinginstruction-toggleattribute ProcessingInstruction.toggleAttribute
+  step 1
+    if IsAValidAttributeLocalName(name) is false then return ThrowCompletion(NewDOMException("InvalidCharacterError"))
+  becomes
+    if MatchesTheXMLNameProduction(name) is false then return ThrowCompletion(NewDOMException("InvalidCharacterError"))

@@ -155,7 +155,14 @@ def «ProcessingInstruction.setAttribute» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01 (.is (.call n%"IsAValidAttributeLocalName" [.var n%"name"]) (.lit (.bool false)))
+        .if_ 0x01 (.is (.call n%"MatchesTheXMLNameProduction" [.var n%"name"]) (.lit (.bool false)))
+          [
+            .return_ 0x0100
+              (.call n%"ThrowCompletion"
+                [.call n%"NewDOMException" [.lit (.string u%"InvalidCharacterError")]])] [],
+        .if_ 0x01
+          (.exists_ n%"c" (.call n%"StringToCodePoints" [.var n%"value"])
+            (.is (.call n%"IsAnXMLChar" [.var n%"c"]) (.lit (.bool false))))
           [
             .return_ 0x0100
               (.call n%"ThrowCompletion"
@@ -193,7 +200,7 @@ def «ProcessingInstruction.toggleAttribute» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01 (.is (.call n%"IsAValidAttributeLocalName" [.var n%"name"]) (.lit (.bool false)))
+        .if_ 0x01 (.is (.call n%"MatchesTheXMLNameProduction" [.var n%"name"]) (.lit (.bool false)))
           [
             .return_ 0x0100
               (.call n%"ThrowCompletion"

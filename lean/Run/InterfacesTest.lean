@@ -65,4 +65,22 @@ def a_page_keeps_the_functions_of_a_table : Bool := functionsOfATable matches .o
 
 #guard a_page_keeps_the_functions_of_a_table
 
+/-- What an expression gives in a new window, when that is *true*. -/
+def isTrueInAWindow (source : String) : Except String Bool := do
+  let R ← ready
+  let r ← (Live.new R "Window").mapError (·.why)
+  let (value, _) ← gives R r source
+  return value matches .bool true
+
+/-- spec 020 FR1, spec 002 FR1 (DOM §4.13, `setAttribute`, step 1, as web-platform-tests asserts it): the name of an attribute of a processing instruction matches XML's `Name`, and its value is made of XML's `Char`. The other names and
+values are an *"InvalidCharacterError"*, and leave the node's data as it was; an element takes the same names. -/
+def names_of_attributes_in_a_processing_instruction : Bool := isTrueInAWindow "
+  const answer = (name, value) => { const pi = document.createProcessingInstruction('t', ''); try { pi.setAttribute(name, value); return pi.data; } catch (error) { return error.name + pi.data; } };
+  const refused = [['a$b', '1'], ['0', '1'], ['-a', '1'], ['a×', '1'], ['', '1'], ['a', '\\f'], ['a', 'x\\u0000'], ['a', '\\ufffe']];
+  const element = document.createElementNS(null, 'e');
+  element.setAttribute('a$b', '\\f');
+  refused.every(([name, value]) => answer(name, value) === 'InvalidCharacterError') && answer('é', '<') === 'é=\"&lt;\"' && answer('a:b', '\\t') === 'a:b=\"\\t\"' && element.getAttribute('a$b') === '\\f'" matches .ok true
+
+#guard names_of_attributes_in_a_processing_instruction
+
 end Run.InterfacesTest

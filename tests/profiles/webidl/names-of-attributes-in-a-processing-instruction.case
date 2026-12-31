@@ -1,0 +1,12 @@
+# not yet: chromium, firefox, webkit
+# `setAttribute` of a processing instruction refuses a name that doesn't match XML's `Name`, and a value with a character that is no `Char`, as web-platform-tests asserts
+# (`dom/nodes/processing-instruction-attributes.html`); DOM's Review Draft of December 2026 takes both (§4.13). Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, Dec 31 2026.
+
+(({ setAttribute: set, data }, does) => set ? [["a", "1"], ["a$b", "1"], ["0", "1"], ["é", "1"], ["a", "\f"], ["a b", "1"]].map(([name, value]) => does(name, value)).join() : "no attributes")(document.createProcessingInstruction("t", ""), (name, value) => { const pi = document.createProcessingInstruction("t", ""); try { pi.setAttribute(name, value); return pi.data; } catch (error) { return error.name; } })
+
+standard:
+"a=\"1\",InvalidCharacterError,InvalidCharacterError,é=\"1\",InvalidCharacterError,InvalidCharacterError"
+chromium:
+"a=\"1\",a$b=\"1\",0=\"1\",é=\"1\",a=\"\f\",InvalidCharacterError"
+firefox, webkit:
+"no attributes"
