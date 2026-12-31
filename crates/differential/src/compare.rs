@@ -408,6 +408,48 @@ mod tests {
         assert_eq!(ours.args, ["--host", "test262", "--profile", "spidermonkey", "--batch"]);
     }
 
+    /// spec 015 FR7, spec 004 FR6: a text of which one engine alone says something else than the semantics with its profile is a difference, whichever engine it is, and one of which all say the same is none.
+    /// Each side is a program that answers whatever it is asked with one line.
+    #[test]
+    fn a_wrong_answer_about_a_text_is_found() {
+        let takes_it = r#"{"completion":"normal","printed":[],"steps":1,"recomputed":0}"#;
+        let refuses_it = r#"{"completion":"early-error","error":{"name":"SyntaxError","message":""},"printed":[],"steps":1,"recomputed":0}"#;
+        let limits = Limits { steps: 1, time: std::time::Duration::from_secs(20), memory: 512 };
+        let says = |answer: &str| Program {
+            path: "sh".into(),
+            args: vec!["-c".into(), format!("while read -r _; do echo '{answer}'; done")],
+        };
+        let compare = |answers: [(&str, &str); 3]| {
+            let names =
+                [("V8", "v8"), ("SpiderMonkey", "spidermonkey"), ("JavaScriptCore", "javascriptcore")];
+            let side =
+                |((name, profile), (ours, theirs)): ((&'static str, &'static str), (&str, &str))| Side {
+                    engine: Engine { name, profile },
+                    program: says(theirs),
+                    theirs: Worker::new(says(theirs), limits),
+                    ours: Worker::new(says(ours), limits),
+                };
+            let engines = names.into_iter().zip(answers).map(side).collect();
+            let file = std::env::temp_dir().join(format!("differential-text-{}.js", std::process::id()));
+            let mut sides = Sides { engines, limits, prelude: String::new(), file };
+            sides.compare("a", Way { mode: "strict", parse: true }).unwrap()
+        };
+        let (yes, no) = ((takes_it, takes_it), (refuses_it, refuses_it));
+        assert_eq!(compare([yes, yes, yes]), Found::Same);
+        assert_eq!(compare([no, no, no]), Found::Refused);
+        assert_eq!(compare([yes, no, yes]), Found::Same, "each does as its engine");
+        for (at, name) in ["V8", "SpiderMonkey", "JavaScriptCore"].into_iter().enumerate() {
+            for wrong in [(takes_it, refuses_it), (refuses_it, takes_it)] {
+                let mut answers = [yes, yes, yes];
+                answers[at] = wrong;
+                let Found::Different(found) = compare(answers) else {
+                    panic!("{name} with {wrong:?} is no difference")
+                };
+                assert_eq!((found.engine.as_str(), found.ours == found.theirs), (name, false));
+            }
+        }
+    }
+
     /// spec 015 FR7: only what ends normally is taken for a program, and what is refused is a SyntaxError. A run that stops
     /// says so: it agrees with nobody.
     #[test]

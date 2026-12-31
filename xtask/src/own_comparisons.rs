@@ -98,8 +98,6 @@ const OWED: &[&str] = &[
     "libraries",
     "net/http2",
     "net/openssl",
-    "numbers",
-    "parse",
     "raster/chromium",
     "shaders/second-decoder",
 ];

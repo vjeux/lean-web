@@ -67,6 +67,11 @@ pub fn compare(node: &Path, lean: &Path, lines: Vec<String>) -> Result<BTreeMap<
     // It ends at a panic, and does not go on with a default value (`conformance::Program::command`).
     let ours = ask(Command::new(lean).env("LEAN_ABORT_ON_PANIC", "1"), &lines)?;
     let theirs = ask(Command::new(node).args(["-e", SCRIPT]), &lines)?;
+    Ok(judge(lines, ours, theirs))
+}
+
+/// What two lists of results say about the calculations, by operation.
+fn judge(lines: Vec<String>, ours: Vec<String>, theirs: Vec<String>) -> BTreeMap<String, Tally> {
     let mut tallies: BTreeMap<String, Tally> = BTreeMap::new();
     for ((line, ours), theirs) in lines.into_iter().zip(ours).zip(theirs) {
         let operation = line.split(' ').next().unwrap_or("").to_string();
@@ -79,12 +84,52 @@ pub fn compare(node: &Path, lean: &Path, lines: Vec<String>) -> Result<BTreeMap<
             tally.different.push((line, ours, theirs));
         }
     }
-    Ok(tallies)
+    tallies
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// spec 012 FR10: a result that is another one in a single bit is a difference, also the sign of zero and what is no number, and one that the model leaves open is counted apart.
+    #[test]
+    fn a_wrong_result_is_found() {
+        let lines = || ["add 1", "add 2", "add 3", "mul 1", "pow 1"].map(str::to_string).to_vec();
+        let right = [
+            "3ff0000000000000",
+            "0000000000000000",
+            "7ff8000000000000",
+            "4000000000000000",
+            "3ff8000000000000",
+        ]
+        .map(str::to_string)
+        .to_vec();
+        let found = |ours: Vec<String>| {
+            let tallies = judge(lines(), ours, right.clone());
+            let count = |of: fn(&Tally) -> usize| tallies.values().map(of).sum::<usize>();
+            let lines: Vec<String> =
+                tallies.values().flat_map(|tally| &tally.different).map(|(line, ..)| line.clone()).collect();
+            (count(|tally| tally.same), count(|tally| tally.unknown), lines)
+        };
+        assert_eq!(found(right.clone()), (5, 0, vec![]));
+        for (at, wrong) in [
+            "3ff0000000000001",
+            "8000000000000000",
+            "7ff0000000000000",
+            "4000000000000001",
+            "3ff8000000000001",
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let mut ours = right.clone();
+            ours[at] = wrong.to_string();
+            assert_eq!(found(ours), (4, 0, vec![lines()[at].clone()]));
+        }
+        let mut ours = right.clone();
+        ours[4] = "unknown".to_string();
+        assert_eq!(found(ours), (4, 1, vec![]));
+    }
 
     /// spec 012 FR10, spec 002 FR13: a program answers every calculation, and one that does not is an error that
     /// says how it ended, also when it did not read them all.
