@@ -87,7 +87,8 @@ prose concept-event-initialize: To initialize _event_, given _type_, _bubbles_, 
 
   operation InitializeAttributes(event, attributes)
     for each (name, value) in attributes
-      perform InitializeTheAttribute(event, name, value)
+      if name is ~composed~ then set event.[[composed flag]] = value
+      else #setFieldNamed(event, name, value)
 
 prose create-a-document: To create a document that implements _interface_ (an interface), given _realm_ (a realm):
 

@@ -108,27 +108,71 @@ def walkers_and_imports (R : Ready) : Bool := isTrueInAWindow R "
   const a = document.createAttribute('a'), b = document.createAttribute('b'), other = (x, y) => (x.compareDocumentPosition(y) & 33) === 33 && ((x.compareDocumentPosition(y) ^ y.compareDocumentPosition(x)) & 6) === 6;
   names.join() === 'a,b,c,,,b' && last === 'c' && whole.childNodes.length === 3 && whole.ownerDocument === document && own.childNodes.length === 0 && other(a, b) && other(a, r) && other(document, a)" matches .ok true
 
-/-- What dispatching an event at a new object without a tree gives, and the Record that was given for the flag which the steps set, afterwards, when its listener is what an expression gives. -/
-def dispatched (R : Ready) (listener : String) : Except String (Bool × Bool) := do
-  let r ← (Live.new R "Window").mapError (·.why)
-  let (.obj target, r) ← gives R r s!"var target = new EventTarget; target.addEventListener('a', {listener}); target" | .error "no target"
-  let (.obj event, r) ← gives R r "new Event('a')" | .error "no event"
+/-- What some steps give in a realm where a script has run, and the realm after them. -/
+def after (R : Ready) (r : Live) (steps : AlgId) (args : List (Value M)) : Except String (Value M × Live) := do
   let .record context := r.context | .error "no context"
-  let (flag, σ) := M.alloc r.store n%"Record" [(n%"value", .bool false)]
-  match activate R.program n%"Dispatch" [.obj event, .obj target, .absent, .record flag] σ with
+  match activate R.program steps args r.store with
   | .error why => .error (shown why)
   | .ok (frame, σ) => match Machine.run budget R.program (host R.source r.agent) ⟨[frame], [context], r.agent, σ, r.state, 0⟩ [] with
-    | .done v c _ => return (v matches .bool true, M.field c.store flag n%"value" matches .bool true)
+    | .done v c _ => return (v, { r with store := c.store, state := c.host })
     | .stop why c _ => .error (shown why ++ whereItWas c.frames)
     | _ => .error "the steps don't end"
 
+/-- A new object without a tree, with a listener for the event `a` that an expression gives. -/
+def listening (R : Ready) (listener : String) : Except String (Value M × Live) := do
+  gives R (← (Live.new R "Window").mapError (·.why)) s!"var target = new EventTarget; target.addEventListener('a', {listener}); target"
+
+/-- What dispatching an event at such an object gives, and the Record that was given for the flag which the steps set, afterwards. -/
+def dispatched (R : Ready) (listener : String) : Except String (Bool × Bool) := do
+  let (target, r) ← listening R listener
+  let (event, r) ← gives R r "new Event('a')"
+  let (flag, σ) := M.alloc r.store n%"Record" [(n%"value", .bool false)]
+  let (v, r) ← after R { r with store := σ } n%"Dispatch" [event, target, .absent, .record flag]
+  return (v matches .bool true, M.field r.store flag n%"value" matches .bool true)
+
+/-- Whether an event `a` that is fired at such an object with these attributes goes on: its listener has not canceled it. -/
+def fired (R : Ready) (listener : String) (attributes : List Name) : Except String Bool := do
+  let (target, r) ← listening R listener
+  let (given, σ) := M.alloc r.store n%"Record" (attributes.map fun name => (name, .bool true))
+  return (← after R { r with store := σ } n%"FireAnEvent" [.str (M.strLit u%"a"), target, .absent, .record given]).1 matches .bool true
+
 /-- spec 020 FR1 (DOM §2.9, inner invoke, step 2.13.2): whoever dispatches an event can ask afterwards whether a listener has thrown, as Indexed Database does (“If _legacyOutputDidListenersThrowFlag_ is true, then run abort a transaction”). -/
 def a_listener_that_throws_is_told (R : Ready) : Bool := dispatched R "() => { throw 1; }" matches .ok (true, true) && dispatched R "() => {}" matches .ok (true, false)
+
+/-- spec 020 FR1, spec 002 FR7 (DOM §2.10, “fire an event … with a description of how IDL attributes are to be initialized”): a listener finds each attribute as whoever fires the event has it, `composed` too, which is a flag of the event
+and none of its slots. A listener that cancels an event with all three makes it give *false*; without one of them it gives *true*. -/
+def a_fired_event_has_its_attributes (R : Ready) : Bool :=
+  let cancels := "(event) => { if (event.bubbles && event.composed) event.preventDefault(); }"
+  fired R cancels [n%"bubbles", n%"cancelable", n%"composed"] matches .ok false && fired R cancels [n%"bubbles", n%"cancelable"] matches .ok true && fired R cancels [n%"cancelable", n%"composed"] matches .ok true &&
+    fired R cancels [n%"bubbles", n%"composed"] matches .ok true
+
+/-- spec 020 FR1, spec 002 FR7 (DOM §4.3, notify mutation observers, step 7: “Fire an event named `slotchange`, with its `bubbles` attribute set to true, at _slot_”): it comes to the parent of what is in the agent's signal slots. -/
+def a_slotchange_bubbles (R : Ready) : Bool :=
+  let seen : Except String Bool := do
+    let r ← (Live.new R "Window").mapError (·.why)
+    let (child, r) ← gives R r "var seen = '', make = () => document.createElementNS('urn:x', 'x'), parent = make(), child = make();
+      parent.append(child); parent.addEventListener('slotchange', (event) => { seen += event.type + event.bubbles + event.composed + (event.target === child); }); child"
+    let (slots, σ) := M.alloc r.store n%"List" []
+    let (_, r) ← after R { r with store := M.setField (M.setElems σ slots [child]) r.agent n%"signal slots" (.list slots) } n%"NotifyMutationObservers" []
+    return (← gives R r "seen === 'slotchangetruefalsetrue'").1 matches .bool true
+  seen matches .ok true
+
+/-- spec 020 FR1, spec 002 FR7, spec 067 FR1 (WebGPU §22.3, dispatch error, step 3.1.1: “Fire an event named `uncapturederror` … with its `error` attribute initialized to _error_”): a listener finds the error in an event of that text's own interface. -/
+def an_uncaptured_error_is_in_its_event (R : Ready) : Bool :=
+  let seen : Except String Bool := do
+    let (target, r) ← listening R "(event) => { target.seen = event instanceof GPUUncapturedErrorEvent && event.error === target.error && event.error.message; }"
+    let (error, r) ← gives R r "target.error = new GPUValidationError('a limit')"
+    let (.obj another, r) ← gives R r "new GPUUncapturedErrorEvent('b', { error: new GPUValidationError('another') })" | .error "no event"
+    let (given, σ) := M.alloc r.store n%"Record" [(n%"error", error)]
+    let (_, r) ← after R { r with store := σ } n%"FireAnEvent" [.str (M.strLit u%"a"), target, M.field σ another n%"PrimaryInterface", .record given]
+    return (← gives R r "target.seen === 'a limit'").1 matches .bool true
+  seen matches .ok true
 
 /-- What has to be so of a realm, each by its name. The compiled program answers them for the suite `idl` (`held/<name>`), and no `#guard` asks here: Lean would have to interpret what links every
 algorithm of ECMA-262 and of the web, which takes stock Lean four minutes and the program a second. -/
 def all : List (String × (Ready → Bool)) :=
   [("a_page_keeps_the_functions_of_a_table", a_page_keeps_the_functions_of_a_table), ("names_of_attributes_in_a_processing_instruction", names_of_attributes_in_a_processing_instruction),
-    ("equal_nodes", equal_nodes), ("headers_and_responses", headers_and_responses), ("walkers_and_imports", walkers_and_imports), ("a_listener_that_throws_is_told", a_listener_that_throws_is_told)]
+    ("equal_nodes", equal_nodes), ("headers_and_responses", headers_and_responses), ("walkers_and_imports", walkers_and_imports), ("a_listener_that_throws_is_told", a_listener_that_throws_is_told),
+    ("a_fired_event_has_its_attributes", a_fired_event_has_its_attributes), ("a_slotchange_bubbles", a_slotchange_bubbles), ("an_uncaptured_error_is_in_its_event", an_uncaptured_error_is_in_its_event)]
 
 end Run.InterfacesTest

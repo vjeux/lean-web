@@ -30,13 +30,16 @@ const STANDARD: &str = "standard";
 
 /// What no browser is asked, and has to be so of a realm: the names in `Run.InterfacesTest`. The program refuses one that it doesn't have.
 /// spec 013 FR5, spec 016 FR5: the functions that only a table of WebAssembly refers to; spec 020 FR1, spec 002 FR1: what DOM was corrected for; spec 020 FR1: headers and responses that a script makes.
-const HELD: [&str; 6] = [
+const HELD: [&str; 9] = [
     "a_page_keeps_the_functions_of_a_table",
     "names_of_attributes_in_a_processing_instruction",
     "equal_nodes",
     "headers_and_responses",
     "walkers_and_imports",
     "a_listener_that_throws_is_told",
+    "a_fired_event_has_its_attributes",
+    "a_slotchange_bubbles",
+    "an_uncaptured_error_is_in_its_event",
 ];
 
 pub struct Idl;
