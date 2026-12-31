@@ -321,7 +321,7 @@ theorem close_ends (hC : C.Ok) (tame : C.Tame) {cols : Tab Col} {i : Nat} (hcols
         · rename_i seen hm
           have lt := Item.org_lt hC hθ hr
           have wait : ∀ c, cols.get? θ.org = some c → ∀ x ∈ c.wait, Tame C x := fun c hc x hx => by
-            obtain ⟨c', hc', right⟩ := hcols θ.org lt
+            obtain ⟨c', hc', right⟩ := hcols θ hθ hr
             rw [hc] at hc'; cases hc'
             exact (right.wait x hx).1.tame tame
           refine ih _ _ (fun x hx => ?_) closed ?_
@@ -406,7 +406,7 @@ theorem total_le {n : Nat} : ∀ {θs : List Thread}, (∀ θ ∈ θs, steps C �
 
 /-- `fuel` is more than the steps that are left at the beginning. -/
 theorem left_lt (tame : C.Tame) {cols : Tab Col} {i load mask : Nat} {todo : List Thread} (item : ∀ θ ∈ todo, Item C I goals i θ)
-    (hload : load = sumTo (weight C cols) i) : left C cols i todo mask [] < fuel C load todo.length := by
+    (hload : sumTo (weight C cols) i ≤ load) : left C cols i todo mask [] < fuel C load todo.length := by
   have h₁ := total_le fun θ hm => ((item θ hm).tame tame).steps_le
   have h₂ := Nat.mul_le_mul_left (C.most * C.most) (free_le_size C.size mask)
   have h₃ : ∀ n, sumTo (fun j => free C.size (seenAt j []) * (C.most * weight C cols j)) n ≤
@@ -418,8 +418,7 @@ theorem left_lt (tame : C.Tame) {cols : Tab Col} {i load mask : Nat} {todo : Lis
       have := Nat.mul_le_mul_right (C.most * weight C cols n) (free_le_size C.size (seenAt n []))
       have e : C.size * (C.most * weight C cols n) = C.most * (C.size * weight C cols n) := Nat.mul_left_comm _ _ _
       simp only [sumTo, Nat.mul_add]; omega
-  have h₃ := h₃ i
-  rw [← hload] at h₃
+  have h₃ := Nat.le_trans (h₃ i) (Nat.mul_le_mul_left C.most (Nat.mul_le_mul_left C.size hload))
   have e : C.most * C.most * C.size = C.most * (C.size * C.most) := by rw [Nat.mul_assoc, Nat.mul_comm C.size]
   simp only [left, fuel, Nat.mul_add]; omega
 
@@ -437,12 +436,12 @@ theorem init_ends (hC : C.Ok) (tame : C.Tame) {zw : Nat → List Kid → Bool}
     obtain ⟨A, hA, q, hq, rfl⟩ := g₂ θ h
     obtain ⟨h₁, h₂, _⟩ := (hC.spec _ _).mp hq
     exact goal_items hC hA _ h₁ q h₂
-  have ends := close_ends hC tame (cols := .nil) (fun j hj => absurd hj (Nat.not_lt_zero j)) hzw _ (St.goals C goals).1
+  have ends := close_ends hC tame (cols := .nil) (fun θ hi hr => absurd (Item.org_lt hC hi hr) (Nat.not_lt_zero _)) hzw _ (St.goals C goals).1
     (.start (St.goals C goals).2) item
     (fun B hB q hq D hD => by
       obtain ⟨A, hA, hB⟩ := (g₁ B).mp hB
       exact (g₁ D).mpr ⟨A, hA, hC.pre_step A B hB q hq D hD⟩)
-    (left_lt tame item rfl)
+    (left_lt tame item (Nat.le_refl _))
   simp only [init, initFrom]
   split
   · exact nofun
@@ -461,7 +460,7 @@ theorem feed_ends (hC : C.Ok) (tame : C.Tame) {s : St} (right : s.Right C I goal
     simp only [hfit, ite_true]
     have item : ∀ x ∈ θ :: θs, Item C I goals (s.i + 1) x := fun x hx => shift_item hC right.cur hk (by rw [hs]; exact hx)
     have fit : s.i + 1 < 2 ^ Tab.depth := by simp only [Tab.depth]; omega
-    have ends := close_ends hC tame (right.cols_set fit) hzw _ (θ :: θs) (.start 0) item (by simp [Cur.start])
+    have ends := close_ends hC tame (right.cols_set hC fit) hzw _ (θ :: θs) (.start 0) item (by simp [Cur.start])
       (left_lt tame item (right.load_set fit))
     split
     · exact nofun

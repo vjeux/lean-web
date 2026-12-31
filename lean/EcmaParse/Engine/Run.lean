@@ -9,6 +9,9 @@ except the ones that a production has when nothing of it is matched yet: those a
 of a set of nonterminals (`mask`), which `CG.preOf` adds in one step. `Exact.lean` proves that the
 items kept are the right ones.
 
+An item goes back to the boundary where it began, and from there to those where what waits there began. The others are dropped now and then
+(`St.tidy`, `St.tidy_right`): a text of a million digits has a million boundaries, and a number in it goes back to two.
+
 Everything is a structural recursion on lists, or on fuel (spec 011 FR14). `close` has as much fuel as the
 work at its boundary can take (`fuel`), so it never runs out: `St.feed_ends` in `Ends.lean` says that the engine
 only stops when the input is longer than the tables can index.
@@ -153,6 +156,25 @@ def shift (C : CG) (i : Nat) (s : Cur) : List (Nat × Raw) → List Thread
   | (a, t) :: ts =>
     pastT a (.raw t) s.scan (pastFirst s.mask i (.raw t) (C.startsT a) (shift C i s ts))
 
+/-- The boundaries where the items of a list began, without `i`, in front of `acc`. -/
+def orgs (i : Nat) : List Thread → List Nat → List Nat
+  | [], acc => acc
+  | θ :: θs, acc => match Nat.beq θ.org i with
+    | true => orgs i θs acc
+    | false => orgs i θs (θ.org :: acc)
+
+/-- Put the boundaries `todo` of `cols` into `kept`, which has `n` of them, with those where what waits there began, and so on. `none`: the
+fuel is used up, or one of them is not there. -/
+def keep (cols : Tab Col) : Nat → List Nat → Tab Col → Nat → Option (Tab Col × Nat)
+  | _, [], kept, n => some (kept, n)
+  | 0, _ :: _, _, _ => none
+  | f + 1, j :: todo, kept, n =>
+    match kept.get? j with
+    | some _ => keep cols f todo kept n
+    | none => match Tab.fits j, cols.get? j with
+      | true, some c => keep cols f (orgs j c.wait todo) (kept.set j c) (n + 1)
+      | _, _ => none
+
 /-- The sum of `f` over the numbers below `n`. -/
 def sumTo (f : Nat → Nat) : (n : Nat) → Nat
   | 0 => 0
@@ -173,14 +195,31 @@ end Engine
 /-- The state of a parse after some input: the current boundary, the earlier ones and the items. -/
 structure St where
   i    : Nat
+  /-- The boundaries before this one that an item can go back to, and others that `tidy` has not dropped yet. -/
   cols : Tab Col
-  /-- The sum of `Engine.weight` over the boundaries before this one. -/
+  /-- At least the sum of `Engine.weight` over the boundaries before this one. -/
   load : Nat
   cur  : Cur
+  /-- The boundary where `tidy` drops some of `cols` the next time. -/
+  next : Nat
 deriving Repr, Inhabited
 
 namespace St
 open Engine
+
+/-- How many boundaries there can be that nothing goes back to any more, at least. -/
+def period : Nat := 1024
+
+/-- Drop the boundaries that no item can go back to any more, now and then. A text of a million digits has as many boundaries, and at each
+position a number goes back to two of them. It takes as many steps as boundaries are left, so it is done again when as many more are there. -/
+def tidy (s : St) : St :=
+  match Nat.blt s.i s.next with
+  | true => s
+  | false =>
+    let todo := orgs s.i s.cur.scan (orgs s.i s.cur.wait [])
+    match keep s.cols (todo.length + s.load) todo .nil 0 with
+    | some (cols, n) => { s with cols, next := s.i + n + period }
+    | none => { s with next := s.i + s.i + period }
 
 /-- The first items for the goals. -/
 def goals (C : CG) : List Nat → List Thread × Nat
@@ -192,7 +231,7 @@ def goals (C : CG) : List Nat → List Thread × Nat
 /-- Begin a parse from the first items `r` for its goals. `zw` answers the checks at the first boundary. -/
 def initFrom (C : CG) (r : List Thread × Nat) (zw : Nat → List Kid → Bool) : Res St :=
   match close C .nil zw 0 (fuel C 0 r.1.length) r.1 (.start r.2) with
-  | .ok cur => .ok { i := 0, cols := .nil, load := 0, cur }
+  | .ok cur => .ok { i := 0, cols := .nil, load := 0, cur, next := period }
   | .ambiguous => .ambiguous
   | .limit => .limit
 
@@ -209,7 +248,7 @@ def feed (C : CG) (s : St) (k : Tok) (zw : Nat → List Kid → Bool) : Option (
       let cols := s.cols.set s.i s.cur.toCol
       let load := s.load + (s.cur.wait.length + C.most)
       match close C cols zw (s.i + 1) (fuel C load (θ :: θs).length) (θ :: θs) (.start 0) with
-      | .ok cur => some (.ok { i := s.i + 1, cols, load, cur })
+      | .ok cur => some (.ok (tidy { i := s.i + 1, cols, load, cur, next := s.next }))
       | .ambiguous => some .ambiguous
       | .limit => some .limit
     else some .limit

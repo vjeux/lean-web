@@ -77,6 +77,27 @@ def kept (tail n : Nat) : Option Nat :=
 of items does not grow with the length of the input, without them it does. -/
 example : kept 1 40 = kept 1 4 ∧ kept 0 40 ≠ kept 0 4 := by decide +kernel
 
+/-- The boundaries before the last one that are there after `n` elements of the list grammar, when `tidy` drops what it can, and what the
+parse gives then after one more element. -/
+def boundaries (tail n : Nat) : Option (List Nat × Bool) :=
+  match list tail with
+  | none => none
+  | some C => match St.init C [0] fun _ _ => true with
+    | .ok s => match St.feedAll C (fun _ _ _ => true) (List.replicate n (tok 5)) s with
+      | some (.ok s) =>
+        let t := St.tidy { s with next := 0 }
+        let more : St → Option (List Nat) := fun s => match St.feedAll C (fun _ _ _ => true) [tok 6] s with
+          | some (.ok s) => (s.result 0).map shape
+          | _ => none
+        some ((List.range n).filter fun j => (t.cols.get? j).isSome, more t == more s && (more s).isSome)
+      | _ => none
+    | _ => none
+
+/-- spec 015 FR17: with tail calls an item goes back to the start only, and no other boundary is kept, whatever the length of the input. Without
+them something waits at each one, and all are kept. The parse goes on as if nothing had been dropped. -/
+example : boundaries 1 4 = some ([0], true) ∧ boundaries 1 40 = some ([0], true) ∧ boundaries 0 6 = some ([0, 1, 2, 3, 4, 5], true) := by
+  decide +kernel
+
 /-- `S : 1 L` with the `L` of `list`: a nonterminal that is not recursive ends with one that is. -/
 def before : Option CG := CG.build [
   ⟨0, 0, 0, [.t 5, .n 0]⟩, ⟨0, 1, 0, [.t 5]⟩, ⟨0, 2, 0, [.t 6, .n 0]⟩, ⟨0, 3, 0, [.t 6]⟩, ⟨1, 4, 0, [.t 1, .n 0]⟩] 1

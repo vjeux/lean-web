@@ -48,6 +48,36 @@ theorem Kid.fullAll_eq (ks : List Kid) : Kid.fullAll ks = ks.map Kid.full := by
   | nil => rfl
   | cons k ks ih => rw [Kid.fullAll, ih]; rfl
 
+/-- The trees of a list whose latest is first, in front of `acc` in the order of the text; `none` when one of them is not closed yet. -/
+def Kid.raws : List Kid → List Raw → Option (List Raw)
+  | [], acc => some acc
+  | .raw r :: ks, acc => Kid.raws ks (r :: acc)
+  | _ :: _, _ => none
+
+theorem Kid.raws_eq : ∀ {ks : List Kid} {acc rs : List Raw}, Kid.raws ks acc = some rs → rs = (ks.map Kid.full).reverse ++ acc := by
+  intro ks
+  induction ks with
+  | nil => intro acc rs h; cases h; rfl
+  | cons k ks ih =>
+    intro acc rs h
+    cases k with
+    | raw r => rw [ih h]; simp [Kid.full]
+    | node | chain => cases h
+
+/-- The tree of a production whose children are `kids`, latest first. Where they are all closed it is a tree at once: nothing holds it twice
+then, once here and once as what the parse gives. -/
+def Kid.made (alt args : Nat) (kids : List Kid) : Kid :=
+  match Kid.raws kids [] with
+  | some rs => .raw (.node alt args rs)
+  | none => .node alt args kids.reverse
+
+/-- spec 015 FR17: a tree that is made at once is the one that the children say. -/
+theorem Kid.made_full (alt args : Nat) (kids : List Kid) : (Kid.made alt args kids).full = .node alt args (kids.map Kid.full).reverse := by
+  unfold Kid.made
+  split
+  · rename_i rs h; rw [Kid.raws_eq h, List.append_nil]; rfl
+  · simp only [Kid.full, Kid.fullAll_eq, List.map_reverse]
+
 /-- A production being matched. When `rest` is empty and the tail calls in `frames` are closed
 around it, it completes an instance of `nt` that began at boundary `org`. -/
 structure Thread where
@@ -67,8 +97,8 @@ namespace Thread
 /-- The tree of a finished item. -/
 def tree (θ : Thread) : Kid :=
   match θ.frames with
-  | [] => .node θ.alt θ.args θ.kids.reverse
-  | fs => .chain fs (.node θ.alt θ.args θ.kids.reverse)
+  | [] => .made θ.alt θ.args θ.kids
+  | fs => .chain fs (.made θ.alt θ.args θ.kids)
 
 /-- The first symbol is matched: `r` is its tree. -/
 def step (θ : Thread) (rest : List Sym) (r : Kid) : Thread := { θ with rest, kids := r :: θ.kids }
@@ -86,9 +116,8 @@ theorem tree_full (θ : Thread) :
       (.node θ.alt θ.args (θ.kids.map Kid.full).reverse) := by
   unfold tree
   split
-  · rename_i h; rw [h]
-    simp only [Kid.full, Kid.fullFrames, closeFrames, Kid.fullAll_eq, List.map_reverse]
-  · simp only [Kid.full, Kid.fullAll_eq, List.map_reverse]
+  · rename_i h; rw [h, Kid.made_full]; rfl
+  · simp only [Kid.full, Kid.made_full]
 
 end Thread
 

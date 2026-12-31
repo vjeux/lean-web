@@ -197,9 +197,19 @@ structure CurRight (C : CG) (I : Input) (goals : List Nat) (i : Nat) (s : Cur) :
   uniq : ∀ d ∈ s.done, ∀ d' ∈ s.done, d.org = d'.org → d.nt = d'.nt → d = d'
   seen : ∀ o A, (seenAt o s.seen).testBit A = true ↔ ∃ d ∈ s.done, d.org = o ∧ d.nt = A
 
-/-- The columns of the boundaries before `i` are right. -/
+/-- The columns of the boundaries that a complete item at `i` goes back to are there and right. -/
 def ColsRight (C : CG) (I : Input) (goals : List Nat) (i : Nat) (cols : Tab Col) : Prop :=
-  ∀ j, j < i → ∃ c, cols.get? j = some c ∧ ColRight C I goals j c
+  ∀ θ, Item C I goals i θ → θ.rest = [] → ∃ c, cols.get? θ.org = some c ∧ ColRight C I goals θ.org c
+
+/-- Boundary `j` is there with its column, and so is each one where something that waits there began: whoever goes back to `j` can go on from
+there. -/
+inductive Kept (C : CG) (I : Input) (goals : List Nat) (cols : Tab Col) : Nat → Prop where
+  | mk {j : Nat} {c : Col} : cols.get? j = some c → ColRight C I goals j c →
+      (∀ θ ∈ c.wait, θ.org < j → Kept C I goals cols θ.org) → Kept C I goals cols j
+
+/-- An item that something is still to come for: it reads an input element, or waits for a nonterminal. -/
+def Goes (C : CG) (θ : Thread) : Prop :=
+  (∃ a rest, θ.rest = .t a :: rest) ∨ ∃ A rest, θ.rest = .n A :: rest ∧ θ.isTail C A rest = false
 
 /-- The state of `close`: `P` are the items worked off so far. -/
 structure Inv (C : CG) (I : Input) (goals : List Nat) (cols : Tab Col) (i : Nat)
@@ -245,6 +255,170 @@ theorem Der.lt {A j i : Nat} {t : Raw} (hC : C.Ok) (h : Der C I A j i t) : j < i
 theorem Item.org_lt {i : Nat} {θ : Thread} (hC : C.Ok) (h : Item C I goals i θ)
     (hr : θ.rest = []) : θ.org < i := Der.lt hC (h.der hr)
 
+/-- An item begins at its boundary or before it. -/
+theorem Item.org_le {i : Nat} {θ : Thread} (hC : C.Ok) (h : Item C I goals i θ) : θ.org ≤ i := by
+  induction h with
+  | goal => exact Nat.le_refl _
+  | t _ _ _ ih => exact Nat.le_succ_of_le ih
+  | e _ _ ih => exact ih
+  | z _ _ _ ih => exact ih
+  | call => exact Nat.le_refl _
+  | tcall _ _ _ _ ih => exact ih
+  | ret h hr _ _ _ _ ih' => exact Nat.le_trans ih' (Nat.le_of_lt (Item.org_lt hC h hr))
+
+/-- What is kept stays so when the column of a later boundary is stored. -/
+theorem Kept.set {cols : Tab Col} {i : Nat} {c : Col} (fit : i + 1 < 2 ^ Tab.depth) {j : Nat} (h : Kept C I goals cols j) :
+    j < i → Kept C I goals (cols.set i c) j := by
+  induction h with
+  | @mk j c' hc right _ ih =>
+    intro hj
+    exact .mk (by rw [Tab.get?_set _ _ _ _ fit]; simp [Nat.ne_of_lt hj, hc]) right
+      fun θ hθ hlt => ih θ hθ hlt (Nat.lt_trans hlt hj)
+
+/-- With the current column stored, everything is there that an item at the next boundary can go back to. -/
+theorem kept_step (hC : C.Ok) {cols : Tab Col} {i : Nat} {c : Col} (fit : i + 1 < 2 ^ Tab.depth) (right : ColRight C I goals i c)
+    (h : ∀ θ, Item C I goals i θ → Goes C θ → θ.org < i → Kept C I goals cols θ.org) :
+    ∀ θ, Item C I goals (i + 1) θ → θ.org < i + 1 → Kept C I goals (cols.set i c) θ.org := by
+  have old : ∀ θ, Item C I goals i θ → Goes C θ → θ.org < i → Kept C I goals (cols.set i c) θ.org :=
+    fun θ hi hg hlt => (h θ hi hg hlt).set fit hlt
+  have own : Kept C I goals (cols.set i c) i :=
+    .mk (by rw [Tab.get?_set _ _ _ _ fit]; simp) right fun θ hθ hlt => old θ (right.wait θ hθ).1 (.inr (right.wait θ hθ).2) hlt
+  suffices key : ∀ n θ, Item C I goals n θ → n = i + 1 → θ.org < i + 1 → Kept C I goals (cols.set i c) θ.org from
+    fun θ hi => key _ θ hi rfl
+  intro n θ hi
+  induction hi with
+  | goal => intro e; omega
+  | @t n θ a r rest hi hr _ _ =>
+    intro e _
+    obtain rfl : n = i := by omega
+    rcases Nat.lt_or_eq_of_le (Item.org_le hC hi) with hlt | he
+    · exact old θ hi (.inl ⟨a, rest, hr⟩) hlt
+    · show Kept C I goals _ θ.org; rw [he]; exact own
+  | e _ _ ih => exact ih
+  | z _ _ _ ih => exact ih
+  | call => intro e hlt; exact absurd (e ▸ hlt) (Nat.lt_irrefl _)
+  | tcall _ _ _ _ ih => exact ih
+  | @ret n θ θ' rest hi hr hi' hr' ht ih _ =>
+    intro e _
+    have hlt : θ.org < i + 1 := e ▸ Item.org_lt hC hi hr
+    cases ih e hlt with
+    | @mk _ c' hc right' kept =>
+      rcases Nat.lt_or_eq_of_le (Item.org_le hC hi') with hlt' | he
+      · rcases right'.all θ' _ rest hi' hr' ht with hw | ⟨q, _, _, _, rfl⟩
+        · exact kept θ' hw hlt'
+        · exact absurd hlt' (Nat.lt_irrefl _)
+      · show Kept C I goals _ θ'.org; rw [he]; exact .mk hc right' kept
+
+/-- `close` finds what it needs. -/
+theorem colsRight_of_kept (hC : C.Ok) {cols : Tab Col} {i : Nat}
+    (h : ∀ θ, Item C I goals i θ → θ.org < i → Kept C I goals cols θ.org) : ColsRight C I goals i cols := by
+  intro θ hi hr
+  cases h θ hi (Item.org_lt hC hi hr) with
+  | mk hc right _ => exact ⟨_, hc, right⟩
+
+theorem mem_orgs {i j : Nat} : ∀ {θs : List Thread} {acc : List Nat}, j ∈ orgs i θs acc ↔ j ∈ acc ∨ ∃ θ ∈ θs, θ.org ≠ i ∧ θ.org = j := by
+  intro θs
+  induction θs with
+  | nil => simp [orgs]
+  | cons θ θs ih =>
+    intro acc
+    unfold orgs
+    split
+    · rename_i h
+      have := Nat.eq_of_beq_eq_true h
+      rw [ih]; simp [this]
+    · rename_i h
+      have : θ.org ≠ i := fun e => by rw [e, Nat.beq_refl] at h; cases h
+      rw [ih]; simp only [List.mem_cons, exists_eq_or_imp, this, ne_eq, not_false_eq_true, true_and]
+      constructor
+      · rintro ((rfl | h) | h)
+        · exact .inr (.inl rfl)
+        · exact .inl h
+        · exact .inr (.inr h)
+      · rintro (h | rfl | h)
+        · exact .inl (.inr h)
+        · exact .inl (.inl rfl)
+        · exact .inr h
+
+/-- What `keep` gives is some of what there was: the boundaries that it was asked for, and with each one those where what waits there began. -/
+theorem keep_spec {cols : Tab Col} : ∀ {f : Nat} {todo : List Nat} {kept kept' : Tab Col} {n n' : Nat},
+    keep cols f todo kept n = some (kept', n') →
+    (∀ j c, kept.get? j = some c → cols.get? j = some c) →
+    (∀ j c, kept.get? j = some c → ∀ θ ∈ c.wait, θ.org ≠ j → (∃ c', kept.get? θ.org = some c') ∨ θ.org ∈ todo) →
+    (∀ j c, kept'.get? j = some c → cols.get? j = some c) ∧
+    (∀ j c, kept'.get? j = some c → ∀ θ ∈ c.wait, θ.org ≠ j → ∃ c', kept'.get? θ.org = some c') ∧
+    (∀ j, (∃ c, kept.get? j = some c) ∨ j ∈ todo → ∃ c, kept'.get? j = some c) := by
+  intro f
+  induction f with
+  | zero =>
+    intro todo kept kept' n n' h sub closed
+    cases todo with
+    | nil =>
+      simp only [keep, Option.some.injEq] at h
+      cases h
+      exact ⟨sub, fun j c hj θ hθ hn => (closed j c hj θ hθ hn).resolve_right (by simp), fun j hj => hj.resolve_right (by simp)⟩
+    | cons j todo => simp [keep] at h
+  | succ f ih =>
+    intro todo kept kept' n n' h sub closed
+    cases todo with
+    | nil =>
+      simp only [keep, Option.some.injEq] at h
+      cases h
+      exact ⟨sub, fun j c hj θ hθ hn => (closed j c hj θ hθ hn).resolve_right (by simp), fun j hj => hj.resolve_right (by simp)⟩
+    | cons j todo =>
+      simp only [keep] at h
+      split at h
+      · rename_i c hc
+        obtain ⟨h₁, h₂, h₃⟩ := ih h sub fun j' c' hj' θ hθ hn => by
+          rcases closed j' c' hj' θ hθ hn with h | h
+          · exact .inl h
+          · rcases List.mem_cons.mp h with h | h
+            · exact .inl ⟨c, by rw [h]; exact hc⟩
+            · exact .inr h
+        refine ⟨h₁, h₂, fun j' hj' => h₃ j' ?_⟩
+        rcases hj' with h | h
+        · exact .inl h
+        · rcases List.mem_cons.mp h with rfl | h
+          · exact .inl ⟨c, hc⟩
+          · exact .inr h
+      · split at h
+        · rename_i c hfit hc
+          have fit : j + 1 < 2 ^ Tab.depth := by
+            simp only [Tab.fits, Nat.blt_eq] at hfit; simp only [Tab.depth]; omega
+          have get : ∀ m, (kept.set j c).get? m = if m = j then some c else kept.get? m := fun m => Tab.get?_set _ _ _ _ fit
+          obtain ⟨h₁, h₂, h₃⟩ := ih h (fun j' c' hj' => by
+            rw [get] at hj'
+            split at hj'
+            · rename_i e; cases hj'; rw [e]; exact hc
+            · exact sub j' c' hj') (fun j' c' hj' θ hθ hn => by
+            rw [get] at hj'
+            split at hj'
+            · rename_i e; cases hj'; subst e
+              exact .inr (mem_orgs.mpr (.inr ⟨θ, hθ, hn, rfl⟩))
+            · by_cases e : θ.org = j
+              · exact .inl ⟨c, by rw [get, e]; simp⟩
+              · rcases closed j' c' hj' θ hθ hn with ⟨c'', h⟩ | h
+                · exact .inl ⟨c'', by rw [get]; simp [e, h]⟩
+                · exact .inr (mem_orgs.mpr (.inl ((List.mem_cons.mp h).resolve_left e))))
+          refine ⟨h₁, h₂, fun j' hj' => h₃ j' ?_⟩
+          by_cases e : j' = j
+          · exact .inl ⟨c, by rw [get, e]; simp⟩
+          · rcases hj' with ⟨c', h⟩ | h
+            · exact .inl ⟨c', by rw [get]; simp [e, h]⟩
+            · exact .inr (mem_orgs.mpr (.inl ((List.mem_cons.mp h).resolve_left e)))
+        · cases h
+
+/-- What was there and is still there with all that it needs, is kept. -/
+theorem Kept.of_keep {cols kept : Tab Col} (sub : ∀ j c, kept.get? j = some c → cols.get? j = some c)
+    (closed : ∀ j c, kept.get? j = some c → ∀ θ ∈ c.wait, θ.org ≠ j → ∃ c', kept.get? θ.org = some c') {j : Nat}
+    (h : Kept C I goals cols j) : (∃ c, kept.get? j = some c) → Kept C I goals kept j := by
+  induction h with
+  | @mk j c hc right _ ih =>
+    rintro ⟨c', hc'⟩
+    have := sub j c' hc'
+    rw [hc] at this; cases this
+    exact .mk hc' right fun θ hθ hlt => ih θ hθ hlt (closed j c hc' θ hθ (Nat.ne_of_lt hlt))
+
 theorem firstN_iff {q : Prod} {A : Nat} : CG.firstN q = some A ↔ ∃ rest, q.rhs = .n A :: rest := by
   unfold CG.firstN
   split
@@ -283,7 +457,7 @@ theorem mem_returns {cols : Tab Col} {org A : Nat} {t : Kid} {acc : List Thread}
 theorem returns_item (hC : C.Ok) {cols : Tab Col} {i : Nat} (hcols : ColsRight C I goals i cols)
     {θ θ' : Thread} (h : Item C I goals i θ) (hr : θ.rest = [])
     (hm : θ' ∈ returns C cols θ.org θ.nt θ.tree []) : Item C I goals i θ' := by
-  obtain ⟨c, hc, right⟩ := hcols θ.org (Item.org_lt hC h hr)
+  obtain ⟨c, hc, right⟩ := hcols θ h hr
   simp only [returns, hc, mem_pastN, mem_pastFirst, List.not_mem_nil, false_or] at hm
   rcases hm with ⟨q, hq, hb, rfl⟩ | ⟨θ'', hw, rest, hr', rfl⟩
   · obtain ⟨hq, hf⟩ := (hC.startN _ _).mp hq
@@ -300,7 +474,7 @@ theorem returns_all (hC : C.Ok) {cols : Tab Col} {i : Nat} (hcols : ColsRight C 
     (h' : Item C I goals θ.org θ') (hr' : θ'.rest = .n θ.nt :: rest)
     (ht : θ'.isTail C θ.nt rest = false) :
     θ'.step rest θ.tree ∈ returns C cols θ.org θ.nt θ.tree [] := by
-  obtain ⟨c, hc, right⟩ := hcols θ.org (Item.org_lt hC h hr)
+  obtain ⟨c, hc, right⟩ := hcols θ h hr
   simp only [returns, hc, mem_pastN, mem_pastFirst, List.not_mem_nil, false_or]
   rcases right.all θ' _ rest h' hr' ht with hw | ⟨q, hb, hq, _, rfl⟩
   · exact .inr ⟨θ', hw, rest, hr', rfl⟩
@@ -824,9 +998,9 @@ variable {C : CG} {I : Input} {goals : List Nat}
 
 /-- The state is right: it holds exactly the items after the input up to its boundary. -/
 structure Right (C : CG) (I : Input) (goals : List Nat) (s : St) : Prop where
-  cols : ColsRight C I goals s.i s.cols
+  cols : ∀ θ, Item C I goals s.i θ → Goes C θ → θ.org < s.i → Kept C I goals s.cols θ.org
   cur  : CurRight C I goals s.i s.cur
-  load : s.load = sumTo (weight C s.cols) s.i
+  load : sumTo (weight C s.cols) s.i ≤ s.load
 
 /-- What the goals predict are items. -/
 theorem goal_items (hC : C.Ok) {A : Nat} (hA : A ∈ goals) : ∀ B, (C.preOf A).testBit B = true → ∀ q ∈ C.prodsOf B,
@@ -837,17 +1011,13 @@ theorem goal_items (hC : C.Ok) {A : Nat} (hA : A ∈ goals) : ∀ B, (C.preOf A)
   exact .call (hB q hq) hrhs fresh_isTail hq'
 
 /-- The columns with the current one stored are right. -/
-theorem Right.cols_set {s : St} (right : s.Right C I goals) (fit : s.i + 1 < 2 ^ Tab.depth) :
-    ColsRight C I goals (s.i + 1) (s.cols.set s.i s.cur.toCol) := by
-  intro j hj
-  by_cases e : j = s.i
-  · subst e; exact ⟨_, by rw [Tab.get?_set _ _ _ _ fit]; simp, right.cur.col⟩
-  · obtain ⟨c, hc, hr⟩ := right.cols j (by omega)
-    exact ⟨c, by rw [Tab.get?_set _ _ _ _ fit]; simp [e, hc], hr⟩
+theorem Right.cols_set (hC : C.Ok) {s : St} (right : s.Right C I goals) (fit : s.i + 1 < 2 ^ Tab.depth) :
+    ColsRight C I goals (s.i + 1) (s.cols.set s.i s.cur.toCol) :=
+  colsRight_of_kept hC (kept_step hC fit right.cur.col right.cols)
 
 /-- The sum of the weights with the current boundary. -/
 theorem Right.load_set {s : St} (right : s.Right C I goals) (fit : s.i + 1 < 2 ^ Tab.depth) :
-    s.load + (s.cur.wait.length + C.most) = sumTo (weight C (s.cols.set s.i s.cur.toCol)) (s.i + 1) := by
+    sumTo (weight C (s.cols.set s.i s.cur.toCol)) (s.i + 1) ≤ s.load + (s.cur.wait.length + C.most) := by
   -- those of the boundaries before are as they were
   have old : ∀ n, n ≤ s.i → sumTo (weight C (s.cols.set s.i s.cur.toCol)) n = sumTo (weight C s.cols) n := by
     intro n
@@ -856,7 +1026,42 @@ theorem Right.load_set {s : St} (right : s.Right C I goals) (fit : s.i + 1 < 2 ^
     | succ n ih =>
       intro hn
       simp only [sumTo, ih (by omega), weight, Tab.get?_set _ _ _ _ fit, show n ≠ s.i by omega, ite_false]
-  simp only [sumTo, old _ (Nat.le_refl _), ← right.load, weight, Tab.get?_set _ _ _ _ fit, ite_true]
+  have := right.load
+  simp only [sumTo, old _ (Nat.le_refl _), weight, Tab.get?_set _ _ _ _ fit, ite_true]
+  exact Nat.add_le_add_right this _
+
+/-- The sum of the weights of some of the boundaries is not larger. -/
+theorem _root_.EcmaParse.Engine.sumTo_weight_le {cols kept : Tab Col} (sub : ∀ j c, kept.get? j = some c → cols.get? j = some c) :
+    ∀ n, sumTo (weight C kept) n ≤ sumTo (weight C cols) n := by
+  intro n
+  induction n with
+  | zero => exact Nat.le_refl _
+  | succ n ih =>
+    refine Nat.add_le_add ih ?_
+    simp only [weight]
+    split
+    · exact Nat.zero_le _
+    · rename_i c hc; rw [sub n c hc]; exact Nat.le_refl _
+
+/-- spec 015 FR17: dropping what no item can go back to keeps the state right, at the same boundary: `tidy` changes nothing that a parse gives. -/
+theorem tidy_right {s : St} (right : s.Right C I goals) : (tidy s).Right C I goals ∧ (tidy s).i = s.i := by
+  -- an item that began before and still goes on is one that reads or waits
+  have asked : ∀ θ, Item C I goals s.i θ → Goes C θ → θ.org < s.i → θ.org ∈ orgs s.i s.cur.scan (orgs s.i s.cur.wait []) := by
+    intro θ hi hg hlt
+    have late : ∀ {mask : Nat}, ¬ Plain C s.i mask θ := by
+      rintro mask ⟨q, _, _, _, rfl⟩; exact Nat.lt_irrefl _ hlt
+    rcases hg with ⟨a, rest, hr⟩ | ⟨A, rest, hr, ht⟩
+    · exact mem_orgs.mpr (.inr ⟨θ, (right.cur.scan_all θ a rest hi hr).resolve_right late, Nat.ne_of_lt hlt, rfl⟩)
+    · exact mem_orgs.mpr (.inl (mem_orgs.mpr (.inr ⟨θ, (right.cur.col.all θ A rest hi hr ht).resolve_right late, Nat.ne_of_lt hlt, rfl⟩)))
+  simp only [tidy]
+  split
+  · exact ⟨right, rfl⟩
+  · split
+    · rename_i cols n hk
+      obtain ⟨sub, closed, all⟩ := keep_spec hk (fun j c h => by rw [Tab.get?_nil] at h; cases h) (fun j c h => by rw [Tab.get?_nil] at h; cases h)
+      exact ⟨⟨fun θ hi hg hlt => (right.cols θ hi hg hlt).of_keep sub closed (all θ.org (.inr (asked θ hi hg hlt))), right.cur,
+        Nat.le_trans (sumTo_weight_le sub s.i) right.load⟩, rfl⟩
+    · exact ⟨⟨right.cols, right.cur, right.load⟩, rfl⟩
 
 /-- The first state is right. -/
 theorem init_right (hC : C.Ok) {zw : Nat → List Kid → Bool}
@@ -866,7 +1071,7 @@ theorem init_right (hC : C.Ok) {zw : Nat → List Kid → Bool}
   split at h
   · rename_i cur hc
     cases h
-    have hcols : ColsRight C I goals 0 .nil := fun j hj => by omega
+    have hcols : ColsRight C I goals 0 .nil := fun θ hi hr => absurd (Item.org_lt hC hi hr) (Nat.not_lt_zero _)
     obtain ⟨g₁, g₂, g₃⟩ := goals_spec hC goals
     have pre : ∀ A ∈ goals, _ := fun A hA => goal_items (I := I) hC hA
     have inv : Inv C I goals .nil 0 (fun _ => False) (St.goals C goals).1
@@ -879,7 +1084,8 @@ theorem init_right (hC : C.Ok) {zw : Nat → List Kid → Bool}
       · obtain ⟨A, hA, hB⟩ := (g₁ B).mp hB
         exact (g₁ D).mpr ⟨A, hA, hC.pre_step A B hB q hq D hD⟩
     obtain ⟨P, inv', _, hm⟩ := close_inv hC hcols hzw _ _ _ _ _ inv hc
-    refine ⟨⟨hcols, inv'.right hC hcols (fun _ A hA => ?_) (fun j _ _ _ _ e => by omega), rfl⟩, rfl⟩
+    refine ⟨⟨fun _ _ _ hlt => absurd hlt (Nat.not_lt_zero _), inv'.right hC hcols (fun _ A hA => ?_) (fun j _ _ _ _ e => by omega),
+      Nat.le_refl _⟩, rfl⟩
     exact hm A ((g₁ A).mpr ⟨A, hA, hC.pre_self A⟩)
   · cases h
   · cases h
@@ -900,13 +1106,14 @@ theorem feed_right (hC : C.Ok) {s s' : St} (right : s.Right C I goals) {k : Tok}
         cases h
         have fit : s.i + 1 < 2 ^ Tab.depth := by
           simp only [Tab.fits, Nat.blt_eq] at hfit; simp only [Tab.depth]; omega
-        have hcols := right.cols_set fit
+        have hcols := right.cols_set hC fit
         have inv : Inv C I goals (s.cols.set s.i s.cur.toCol) (s.i + 1) (fun _ => False) (θ :: θs)
             (.start 0) := by
           rw [← hs]
           exact Inv.start (fun θ h => shift_item hC right.cur hk h) (by simp) (by simp) (by simp)
         obtain ⟨P, inv', hP, _⟩ := close_inv hC hcols hzw _ _ _ _ _ inv hc
-        refine ⟨⟨hcols, inv'.right hC hcols (fun e => by omega) ?_, right.load_set fit⟩, rfl⟩
+        refine tidy_right ⟨fun θ hi _ hlt => kept_step hC fit right.cur.col right.cols θ hi hlt, inv'.right hC hcols (fun e => by omega) ?_,
+          right.load_set fit⟩
         intro j θ' a r rest e hi hr hm
         obtain rfl : j = s.i := by omega
         have := hk.all a r hm (EcmaParse.permits_iff.mpr ⟨θ', rest, hi, hr⟩)
@@ -1099,12 +1306,13 @@ theorem Right.congr (hC : C.Ok) {I' : Input} {s : St} (right : s.Right C I goals
     wait := fun θ hθ => ⟨(to hi).mp (h.wait θ hθ).1, (h.wait θ hθ).2⟩
     mask := fun A hA q hq => (to hi).mp (h.mask A hA q hq)
     all := fun θ A rest hθ => h.all θ A rest ((to hi).mpr hθ) }
+  have kept : ∀ {j}, Kept C I goals s.cols j → j ≤ s.i → Kept C I' goals s.cols j := fun h => by
+    induction h with
+    | mk hc right _ ih => intro hj; exact .mk hc (col hj right) fun θ hθ hlt => ih θ hθ hlt (Nat.le_trans (Nat.le_of_lt hlt) hj)
   have le := Nat.le_refl s.i
   exact {
     load := right.load
-    cols := fun j hj => by
-      obtain ⟨c, hc, h⟩ := right.cols j hj
-      exact ⟨c, hc, col (Nat.le_of_lt hj) h⟩
+    cols := fun θ hi hg hlt => kept (right.cols θ ((to le).mpr hi) hg hlt) (Nat.le_of_lt hlt)
     cur := {
       col := col le right.cur.col
       scan := fun θ hθ => ⟨(to le).mp (right.cur.scan θ hθ).1, (right.cur.scan θ hθ).2⟩
