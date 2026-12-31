@@ -1,6 +1,6 @@
 //! What the pages of OpenType list besides structures and numbers: the registries of tags, the registered features, and for each script the
 //! features that are applied, the classes of its characters and the tags of its languages. `take` writes the rows into `lists.txt`, cell by
-//! cell, and `gen` makes the module of the registries from them. A cell that has another form than those that are known here stops both.
+//! cell, and `gen` makes two modules from them. A cell that has another form than those that are known here stops both.
 //!
 //! ```text
 //! script-khmer#features | features
@@ -9,6 +9,7 @@
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
+use std::path::Path;
 
 use anyhow::{Context as _, Result, bail, ensure};
 use fonts_pages::{Block, Page, Section, Table};
@@ -33,6 +34,9 @@ pub fn of_pages(pages: &[Page]) -> Result<Lists> {
                 add("feature", feature(section).with_context(|| place.clone())?);
             }
             for block in &section.blocks {
+                if let (Block::Code { lines, .. }, "ompl") = (block, page.name.as_str()) {
+                    add("pairs", pairs(lines).with_context(|| place.clone())?);
+                }
                 let Block::Table(at) = block else { continue };
                 if let Some((what, rows)) = list(page, &page.tables[*at]).with_context(|| place.clone())? {
                     add(what, rows);
@@ -98,6 +102,36 @@ fn tags(text: &str) -> Vec<String> {
     quoted(text).into_iter().filter(|tag| is_tag(tag)).collect()
 }
 
+/// The tags of a list in a sentence, where a comma can stand in the place of the second mark: `'chws, 'fwid'`.
+fn tags_in(sentence: &str) -> Vec<String> {
+    let mut found = Vec::new();
+    let mut rest = sentence;
+    while let Some(at) = rest.find(['\'', '‘', '"', '“']) {
+        rest = &rest[at + rest[at..].chars().next().map_or(1, char::len_utf8)..];
+        let Some(tag) = rest.get(..4).filter(|tag| is_tag(tag)) else { continue };
+        let is_closed = rest[4..].starts_with(['\'', '’', '"', '”']);
+        if is_closed || rest[4..].starts_with(',') && !tag.contains(' ') {
+            found.push(tag.to_string());
+            rest = &rest[4 + rest[4..].chars().next().map_or(0, char::len_utf8)..];
+        }
+    }
+    found
+}
+
+/// The pairs of the list of mirrored characters, `0028; 0029 # LEFT PARENTHESIS`.
+fn pairs(lines: &[String]) -> Result<Vec<Vec<String>>> {
+    let mut rows = Vec::new();
+    for line in lines.iter().map(|line| line.split('#').next().unwrap_or_default().trim()) {
+        if line.is_empty() {
+            continue;
+        }
+        let (one, other) = line.split_once(';').with_context(|| format!("`{line}` is no pair"))?;
+        let code = |code: &str| u32::from_str_radix(code.trim(), 16).map(|code| format!("{code:04X}"));
+        rows.push(vec![code(one)?, code(other)?]);
+    }
+    Ok(rows)
+}
+
 /// The tags in a cell: those between marks, or the cell itself.
 fn tags_of(cell: &str) -> Result<Vec<String>> {
     let own = tags(cell);
@@ -109,6 +143,16 @@ fn one_tag(cell: &str) -> Result<String> {
     let tag = format!("{bare:<4}");
     ensure!(is_tag(&tag), "`{cell}` is no tag");
     Ok(tag)
+}
+
+/// Which jamo a table of Hangul's page has, by its heading.
+fn jamo_kind(heading: &str) -> Option<&'static str> {
+    match heading.trim_matches(['*', '\\']) {
+        "Leading Consonants" => Some("leading"),
+        "Vowels" => Some("vowel"),
+        "Trailing Consonants" => Some("trailing"),
+        _ => None,
+    }
 }
 
 /// What the rows of a table are, and the rows.
@@ -176,20 +220,17 @@ fn list(page: &Page, table: &Table) -> Result<Option<Listed>> {
         [first, ..] if first.starts_with("Registered tags for") => {
             ("languages of scripts", registered(table)?)
         }
-        ["Leading Consonants", ..] => {
+        [name, ..] if page.name == "script-hangul" && jamo_kind(name).is_some() => {
+            let kind = jamo_kind(name).unwrap_or_default();
             let mut rows = Vec::new();
-            let mut kind = "leading".to_string();
             for row in &table.rows {
                 let words = row.join(" ");
                 let codes = code_points(&words)?;
-                match () {
-                    () if words.contains("Vowels") => kind = "vowel".to_string(),
-                    () if words.contains("Trailing") => kind = "trailing".to_string(),
-                    () if words.contains("Code point") || codes.is_empty() => {}
-                    () => rows.push(vec![kind.clone(), written(&codes)]),
+                if !words.contains("Code point") && !codes.is_empty() {
+                    rows.push(vec![kind.to_string(), written(&codes)]);
                 }
             }
-            ("jamos", rows)
+            (if kind == "leading" { "jamos" } else { "more jamos" }, rows)
         }
         ["Class", "Description", "Code points"] => {
             let row = |row: &Vec<String>| {
@@ -432,17 +473,29 @@ fn feature(section: &Section) -> Result<Vec<Vec<String>>> {
         }
     }
     let mut others = BTreeSet::new();
+    let mut exceptions = BTreeSet::new();
+    // a sentence goes on behind `e.g. `
+    let words: Vec<String> = words.iter().map(|words| words.replace("e.g. ", "e.g., ")).collect();
     for sentence in words.iter().flat_map(|words| words.split(". ")) {
         let is_off = ["mutually exclusive to", "should be disabled", "should be deactivated for that run"];
         if is_off.iter().any(|say| sentence.contains(say)) && !sentence.starts_with("If any of those") {
-            others.extend(tags(sentence).into_iter().filter(|tag| !own.contains(tag)));
-            if sentence.contains("most other features") || sentence.contains("all other substitution") {
+            others.extend(tags_in(sentence).into_iter().filter(|tag| !own.contains(tag)));
+            if sentence.contains("most other features") {
                 others.insert("*".to_string());
             }
+            if sentence.contains("all other substitution") {
+                others.insert("GSUB".to_string());
+            }
+        }
+        if sentence.starts_with("Exceptions include") {
+            exceptions.extend(tags_in(sentence));
         }
     }
     if !others.is_empty() {
         rows.push(vec!["excludes".into(), others.into_iter().collect::<Vec<_>>().join(" ")]);
+    }
+    if !exceptions.is_empty() {
+        rows.push(vec!["exceptions".into(), exceptions.into_iter().collect::<Vec<_>>().join(" ")]);
     }
     Ok(rows)
 }
@@ -507,6 +560,12 @@ fn lookup_types(text: &str, table: &str) -> Vec<u8> {
     found.into_iter().filter(|number| (1..=9).contains(number)).collect()
 }
 
+/// `script-khmer` as a name of Lean.
+fn script_name(page: &str) -> String {
+    let word = page.trim_start_matches("script-");
+    word[..1].to_uppercase() + &word[1..]
+}
+
 fn string(text: &str) -> String {
     format!("\"{}\"", text.replace('\\', "\\\\").replace('"', "\\\""))
 }
@@ -515,8 +574,17 @@ fn strings<'a>(words: impl Iterator<Item = &'a str>) -> String {
     format!("[{}]", words.map(string).collect::<Vec<_>>().join(", "))
 }
 
+/// `09B0 09F0-09F3` as `[(0x09B0, 0x09B0), (0x09F0, 0x09F3)]`.
+fn ranges(codes: &str) -> String {
+    let one = |range: &str| {
+        let (first, last) = range.split_once('-').unwrap_or((range, range));
+        format!("(0x{first}, 0x{last})")
+    };
+    format!("[{}]", codes.split_whitespace().map(one).collect::<Vec<_>>().join(", "))
+}
+
 /// Rows of a list of Lean, as many on a line as there is room for.
-fn filled(items: &[String]) -> String {
+pub fn filled(items: &[String]) -> String {
     let mut out = String::from("[");
     let mut width = 1;
     for (at, item) in items.iter().enumerate() {
@@ -541,59 +609,222 @@ const REGISTRY: &str = "-- Written by `fonts-tables gen` from the pages of the O
     import Fonts.Layout.Registry\n\n/-!\n# The registries of tags\n\nWhat the pages of the OpenType specification register: scripts, languages, \
     baselines, axes, metadata, metrics that change, and\nfeatures with what their pages say of them.\n-/\n\nnamespace Fonts.Registry\n";
 
-/// The module of the registries. The rows about scripts and those about instructions have none yet: their modules come with the Lean that uses them.
-pub fn registry(lists: &Lists) -> Result<String> {
+const SCRIPTS: &str = "-- Written by `fonts-tables gen` from the pages of the OpenType specification, and not by hand.\n\
+    import Fonts.Layout.Registry\n\n/-!\n# What the pages about scripts list\n\nFor each script the features in their order, the stages in which they \
+    are applied, the classes of characters, where some of them\nare put, its languages, and characters that a font is to have.\n-/\n\n\
+    namespace Fonts.Scripts\n";
+
+/// The two modules.
+pub fn modules(lists: &Lists) -> Result<Vec<(String, String)>> {
     let mut registry = REGISTRY.to_string();
     let mut features: Vec<String> = Vec::new();
+    let mut scripts = SCRIPTS.to_string();
+    let mut open = String::new();
     let mut given: BTreeSet<String> = BTreeSet::new();
     for (place, what, rows) in lists {
+        let cell = |row: &[String], at: usize| row.get(at).cloned().unwrap_or_default();
         let page = place.split('#').next().unwrap_or_default();
         if what == "feature" {
             features.push(registered_feature(place, rows, &mut registry)?);
             continue;
         }
-        if what == "instruction" || page.starts_with("script-") {
+        // the program of the interpreter reads these
+        if what == "instruction" {
             continue;
         }
-        let (name, says) = match what.as_str() {
-            "scripts" => ("scripts".to_string(), "The tag of each script, and its name."),
-            "languages" => (
-                "languages".to_string(),
-                "The tag of each language system, its name, and the languages of ISO 639 that it is for, or what else the page says of it.",
-            ),
-            "baselines" => ("baselines".to_string(), "The tags of baselines."),
-            "axes" => ("axes".to_string(), "The registered axes and their names."),
-            "metadata" => {
-                ("metadata".to_string(), "The tags of metadata, with their names and what their data is.")
+        if what == "pairs" {
+            let pair = |row: &Vec<String>| format!("(0x{}, 0x{})", cell(row, 0), cell(row, 1));
+            let pairs: Vec<String> = rows.iter().map(pair).collect();
+            let _ = write!(
+                registry,
+                "\n/-- The characters whose glyph is the mirror image of that of another character. (`{place}`) -/\ndef mirrored : List (Nat × Nat) :=\n  {}\n",
+                filled(&pairs)
+            );
+            continue;
+        }
+        if !page.starts_with("script-") {
+            let (name, says) = match what.as_str() {
+                "scripts" => ("scripts".to_string(), "The tag of each script, and its name."),
+                "languages" => (
+                    "languages".to_string(),
+                    "The tag of each language system, its name, and the languages of ISO 639 that it is for, or what else the page says of it.",
+                ),
+                "baselines" => ("baselines".to_string(), "The tags of baselines."),
+                "axes" => ("axes".to_string(), "The registered axes and their names."),
+                "metadata" => {
+                    ("metadata".to_string(), "The tags of metadata, with their names and what their data is.")
+                }
+                "values" if given.insert(format!("{place} values")) => (
+                    "metrics".to_string(),
+                    "The tags of the values that `MVAR` can change, in the order of the values that they stand for.",
+                ),
+                "values" => ("metricsByTag".to_string(), "The same in the order of the tags."),
+                "entries" => (
+                    format!("{page}Metrics"),
+                    "The fields of the table that `MVAR` can change, each with its tag.",
+                ),
+                other => bail!("nothing is made of `{other}`"),
+            };
+            let row = |row: &Vec<String>| {
+                format!("({})", row.iter().map(|cell| string(cell)).collect::<Vec<_>>().join(", "))
+            };
+            let types = vec!["String"; rows.first().map_or(1, Vec::len)].join(" × ");
+            let rows: Vec<String> = rows.iter().map(row).collect();
+            let _ = write!(
+                registry,
+                "\n/-- {says} (`{place}`) -/\ndef {name} : List ({types}) :=\n  {}\n",
+                filled(&rows)
+            );
+            continue;
+        }
+        let script = script_name(page);
+        if open != script {
+            if !open.is_empty() {
+                let _ = writeln!(scripts, "\nend {open}");
             }
-            "values" if given.insert(format!("{place} values")) => (
-                "metrics".to_string(),
-                "The tags of the values that `MVAR` can change, in the order of the values that they stand for.",
-            ),
-            "values" => ("metricsByTag".to_string(), "The same in the order of the tags."),
-            "entries" => (
-                format!("{page}Metrics"),
-                "The fields of the table that `MVAR` can change, each with its tag.",
-            ),
+            let _ = writeln!(scripts, "\nnamespace {script}");
+            open = script;
+        }
+        let (name, type_, says, items): (&str, &str, &str, Vec<String>) = match what.as_str() {
+            "features" => {
+                let row = |row: &Vec<String>| {
+                    format!("⟨{}, {}, .{}⟩", string(&cell(row, 0)), cell(row, 2) == "GPOS", cell(row, 3))
+                };
+                (
+                    "features",
+                    "List ScriptFeature",
+                    "The features in the order in which they are applied.",
+                    rows.iter().map(row).collect(),
+                )
+            }
+            "steps" => {
+                let mut stages: Vec<(String, Vec<String>)> = Vec::new();
+                for row in rows {
+                    let (stage, tag) = (cell(row, 0), cell(row, 1));
+                    match stages.last_mut().filter(|(name, _)| *name == stage) {
+                        Some((_, tags)) => tags.push(tag),
+                        None => stages.push((stage, vec![tag])),
+                    }
+                }
+                let row = |(name, tags): &(String, Vec<String>)| {
+                    format!("({}, {})", string(name), strings(tags.iter().map(String::as_str)))
+                };
+                let has = |tag: &str| rows.iter().any(|row| cell(row, 1) == tag);
+                let name = match () {
+                    () if ["kern", "mark", "abvm", "dist", "blwm"].iter().any(|tag| has(tag)) => {
+                        "positioning"
+                    }
+                    () if given.contains(&format!("{page} substitution")) => "presentation",
+                    () => "substitution",
+                };
+                given.insert(format!("{page} {name}"));
+                let says = "The stages in which features are applied, each with its features in their order.";
+                (name, "List (String × List String)", says, stages.iter().map(row).collect())
+            }
+            "classes" => {
+                let row =
+                    |row: &Vec<String>| format!("({}, {})", string(&cell(row, 0)), ranges(&cell(row, 1)));
+                ("classes", "NamedClasses", "The classes of its characters.", rows.iter().map(row).collect())
+            }
+            "classes of two names" => {
+                let row = |row: &Vec<String>| {
+                    let name = format!("{} {}", cell(row, 0), cell(row, 1));
+                    format!("({}, {})", string(name.trim()), ranges(&cell(row, 2)))
+                };
+                (
+                    "classes",
+                    "NamedClasses",
+                    "The classes of its characters, each with the class inside of it.",
+                    rows.iter().map(row).collect(),
+                )
+            }
+            "reorder" => {
+                let row = |row: &Vec<String>| {
+                    let is_reph = if cell(row, 2) == "reph" { ", true" } else { "" };
+                    format!(
+                        "⟨.{}, {}{}⟩",
+                        cell(row, 0),
+                        ranges(&cell(row, 1)),
+                        if is_reph.is_empty() { ", false" } else { is_reph }
+                    )
+                };
+                (
+                    "reordered",
+                    "List Reordered",
+                    "Where characters are put in a syllable.",
+                    rows.iter().map(row).collect(),
+                )
+            }
+            "languages of scripts" => {
+                let row = |row: &Vec<String>| {
+                    format!("({})", row.iter().map(|cell| string(cell)).collect::<Vec<_>>().join(", "))
+                };
+                (
+                    "languages",
+                    "List (String × String × String)",
+                    "The tags of its script and languages, and their names.",
+                    rows.iter().map(row).collect(),
+                )
+            }
+            "recommended" => {
+                let row = |row: &Vec<String>| format!("(0x{}, {})", cell(row, 0), string(&cell(row, 1)));
+                (
+                    "recommended",
+                    "List (Nat × String)",
+                    "Characters that a font is to have.",
+                    rows.iter().map(row).collect(),
+                )
+            }
+            "jamos" | "more jamos" => {
+                // the page has a table for each kind
+                if what == "more jamos" {
+                    continue;
+                }
+                let rows: Vec<&Vec<String>> = lists
+                    .iter()
+                    .filter(|(own, what, _)| own == place && what.ends_with("jamos"))
+                    .flat_map(|(_, _, rows)| rows)
+                    .collect();
+                let row = |row: &&Vec<String>| {
+                    let codes = cell(row, 1)
+                        .split(' ')
+                        .map(|code| format!("0x{code}"))
+                        .collect::<Vec<_>>()
+                        .join(", ");
+                    format!("({}, [{codes}])", string(&cell(row, 0)))
+                };
+                (
+                    "jamos",
+                    "List (String × List Nat)",
+                    "The letters and the sequences of them that make one jamo.",
+                    rows.iter().map(row).collect(),
+                )
+            }
+            "derived" | "derived by position" => {
+                let row = |row: &Vec<String>| -> Result<String> {
+                    let all: Vec<String> = cell(row, 2)
+                        .split("; ")
+                        .filter_map(|says| condition(says).transpose())
+                        .collect::<Result<_>>()?;
+                    Ok(format!("({}, [{}])", string(&cell(row, 0)), all.join(", ")))
+                };
+                let name = if what == "derived" { "derivations" } else { "positions" };
+                let says = "Classes by the properties of Unicode that they follow from: one of the conditions of a row holds.";
+                (name, "List (String × List Condition)", says, rows.iter().map(row).collect::<Result<_>>()?)
+            }
             other => bail!("nothing is made of `{other}`"),
         };
-        let row = |row: &Vec<String>| {
-            format!("({})", row.iter().map(|cell| string(cell)).collect::<Vec<_>>().join(", "))
-        };
-        let types = vec!["String"; rows.first().map_or(1, Vec::len)].join(" × ");
-        let rows: Vec<String> = rows.iter().map(row).collect();
-        let _ = write!(
-            registry,
-            "\n/-- {says} (`{place}`) -/\ndef {name} : List ({types}) :=\n  {}\n",
-            filled(&rows)
-        );
+        ensure!(given.insert(format!("{page} made {name}")), "{page} has `{name}` twice");
+        let _ =
+            write!(scripts, "\n/-- {says} (`{place}`) -/\ndef {name} : {type_} :=\n  {}\n", filled(&items));
     }
     let _ = write!(
         registry,
         "\n/-- All registered features, in the order of their tags. -/\ndef features : List RegisteredFeature :=\n  {}\n\nend Fonts.Registry\n",
         filled(&features)
     );
-    Ok(registry)
+    let _ = writeln!(scripts, "\nend {open}\n\nend Fonts.Scripts");
+    Ok(vec![("Registry.lean".to_string(), registry), ("Scripts.lean".to_string(), scripts)])
 }
 
 /// A feature as a definition, whose name comes back.
@@ -615,11 +846,90 @@ fn registered_feature(place: &str, rows: &[Vec<String>], out: &mut String) -> Re
     fields.extend(numbers("GSUB").map(|types| format!("gsub := {types}")));
     fields.extend(numbers("GPOS").map(|types| format!("gpos := {types}")));
     fields.extend(of("excludes").map(|others| format!("excludes := {}", strings(others.split(' ')))));
+    fields.extend(of("exceptions").map(|others| format!("exceptions := {}", strings(others.split(' ')))));
     let _ = write!(out, "\n/-- `{place}` -/\ndef {name} : RegisteredFeature where\n");
     for field in fields {
         let _ = writeln!(out, "  {field}");
     }
     Ok(name)
+}
+
+/// `UISC = Bindu & UGC != Lo` or `U+2015, U+2022` as a condition of `Fonts.Layout.Registry`. A row that says it in words has none: it is what
+/// all others leave.
+fn condition(says: &str) -> Result<Option<String>> {
+    if says.starts_with("Any ") || says.starts_with("White space") {
+        return Ok(None);
+    }
+    let (says, except) = match says.split_once("except") {
+        Some((says, codes)) => (says.trim().trim_end_matches(','), code_points(codes)?),
+        None => (says, Vec::new()),
+    };
+    let mut fields = Vec::new();
+    if says.starts_with("U+") {
+        fields.push(format!("characters := {}", ranges(&written(&code_points(says)?))));
+    } else {
+        for part in says.split(" & ") {
+            let (name, value) = part.split_once('=').with_context(|| format!("`{says}` is no condition"))?;
+            let (name, is_not) =
+                name.trim().strip_suffix('!').map_or((name.trim(), false), |name| (name.trim(), true));
+            let value = value.split('(').next().unwrap_or_default().replace(", or ", ", ");
+            let values = strings(value.split(", ").map(str::trim));
+            let field = match (name, is_not) {
+                ("UISC" | "ESC", false) => "syllabic",
+                ("UIPC", false) => "positional",
+                ("AJT", false) => "joining",
+                ("UGC", false) => "category",
+                ("UGC", true) => "notCategory",
+                _ => bail!("`{says}` is about no property that is known"),
+            };
+            fields.push(format!("{field} := {values}"));
+        }
+    }
+    if !except.is_empty() {
+        fields.push(format!("except_ := {}", ranges(&written(&except))));
+    }
+    Ok(Some(format!("{{ {} }}", fields.join(", "))))
+}
+
+/// The files that Microsoft publishes beside the page of its Universal Shaping Engine, as they are: values of two properties of Unicode in
+/// the place of its own, and sequences that are no clusters.
+pub const OVERRIDES: [(&str, &str); 3] = [
+    ("IndicSyllabicCategory-Additional.txt", "syllabic"),
+    ("IndicPositionalCategory-Additional.txt", "positional"),
+    ("IndicShapingInvalidCluster.txt", "invalid"),
+];
+
+/// The module of these files.
+pub fn overrides(directory: &Path) -> Result<(String, String)> {
+    let mut out = "-- Written by `fonts-tables gen` from the data files of the Universal Shaping Engine, and not by hand.\n\
+        import Fonts.Layout.Registry\n\n/-!\n# The data files of the Universal Shaping Engine\n\nWhat takes the place of Unicode's values for \
+        two properties, and the sequences that are no clusters\n(`script-use#overrides-to-unicode-categories`,\n\
+        `script-use#independent-vowel-iv-plus-dependent-vowel-constraints-dv:2`).\n-/\n\nnamespace Fonts.Scripts.Use\n"
+        .to_string();
+    for (file, name) in OVERRIDES {
+        let path = directory.join(file);
+        let text = std::fs::read_to_string(&path).with_context(|| format!("reading {}", path.display()))?;
+        let mut rows = Vec::new();
+        for line in text
+            .lines()
+            .map(|line| line.split('#').next().unwrap_or_default().trim())
+            .filter(|line| !line.is_empty())
+        {
+            let (codes, value) = line.split_once(';').with_context(|| format!("`{line}` of {file}"))?;
+            let code = |code: &str| u32::from_str_radix(code, 16).map(|code| format!("0x{code:04X}"));
+            if name == "invalid" {
+                let codes = codes.split_whitespace().map(code).collect::<Result<Vec<_>, _>>()?;
+                rows.push(format!("[{}]", codes.join(", ")));
+            } else {
+                let codes = codes.trim();
+                let (first, last) = codes.split_once("..").unwrap_or((codes, codes));
+                rows.push(format!("({}, {}, {})", code(first)?, code(last)?, string(value.trim())));
+            }
+        }
+        let type_ = if name == "invalid" { "List (List Nat)" } else { "List (Nat × Nat × String)" };
+        let _ = write!(out, "\n/-- `{file}` -/\ndef {name} : {type_} :=\n  {}\n", filled(&rows));
+    }
+    Ok(("Overrides.lean".to_string(), out + "\nend Fonts.Scripts.Use\n"))
 }
 
 #[cfg(test)]
@@ -638,12 +948,12 @@ mod tests {
             "scripttags# | scripts\n  arab | Arabic |\n  beng | Bangla | two\n  bng2 | Bangla | two\n  yi   | Yi |\n\nscripttags# | baselines\n  hang\n"
         ), "{shown}");
         assert_eq!(self::lists(&shown).unwrap(), lists);
-        let module = registry(&lists).unwrap();
+        let module = modules(&lists).unwrap().swap_remove(0).1;
         assert!(module.contains("def scripts : List (String × String × String) :=\n  [(\"arab\", \"Arabic\", \"\"), (\"beng\", \"Bangla\", \"two\"),"), "{module}");
         assert!(module.contains("def baselines : List (String) :=\n  [(\"hang\")]"), "{module}");
         assert!(of_pages(&[page(&text.replace("'arab'", "'arabic'"))]).is_err());
         assert!(self::lists("  a row\n").is_err() && self::lists("no list\n").is_err());
-        assert!(registry(&vec![("page#a".into(), "something".into(), vec![])]).is_err());
+        assert!(modules(&vec![("page#a".into(), "something".into(), vec![])]).is_err());
     }
 
     /// spec 064 FR23: a registered feature has its tags, its name, whether it is on, the lookups that make it and the features that it excludes.
@@ -653,7 +963,7 @@ mod tests {
                     **UI suggestion:** This feature should be off by default.\n\n**Feature interaction:** This feature is mutually exclusive to 'fwid' and 'halt'.\n";
         let page = fonts_pages::page("features_fj", &text.replace("**", ""));
         let lists = of_pages(&[page]).unwrap();
-        let module = registry(&lists).unwrap();
+        let module = modules(&lists).unwrap().swap_remove(0).1;
         for says in [
             "def Feature.halt : RegisteredFeature where",
             "tags := [\"halt\"]",

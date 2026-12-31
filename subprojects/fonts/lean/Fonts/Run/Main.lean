@@ -1,4 +1,5 @@
 import Fonts.Run.Glyphs
+import Fonts.Run.Shaping
 import Fonts.Run.Structures
 import Fonts.Run.Tables
 
@@ -40,6 +41,14 @@ def answer (request : Json) : Except String (IO Json) := do
       | .error why => throw (.userError why)
   if let some (.str tag) := request.field? "whole" then return ← ofFont tag wholeTable
   if let some (.str tag) := request.field? "table" then return ← ofFont tag tableLines
+  if (request.field? "shape").isSome || (request.field? "described").isSome then
+    let some (.str path) := request.field? "of" | throw "a text has a font"
+    return do
+      match Font.ofFile (← IO.FS.readBinFile path) (((request.field? "index").bind Json.nat?).getD 0) with
+      | .error fault => return .obj [("fault", .str (words fault))]
+      | .ok font => match (if (request.field? "shape").isSome then shape else described) font request with
+        | .ok answer => return answer
+        | .error why => throw (.userError why)
   let asks (name : String) : Bool := (request.field? name).isSome
   if ["rules", "metrics", "characters", "merged", "glyphs"].any asks then
     let some (.str path) := request.field? "of" | throw "the request is about a font"

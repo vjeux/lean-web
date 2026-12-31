@@ -125,6 +125,12 @@
 # Of WebAssembly (spec 016).
 
 [numbers]
+"1599,1601,1610,1646,1647,1649,1749,1774,1775,1786,1788,1791,1791,1808,1808,1810,1839,1869" = "letters of Arabic and Syriac, from U+0620 to U+074D, as HarfBuzz 15.2.0 has them in the Universal engine"
+"3760,3762,3763,3773,3780,3792,3801,3804,3807" = "letters, digits and vowels of Lao, from U+0EB0 to U+0EDF, as HarfBuzz 15.2.0 has them in the Universal engine"
+"2631,2632,2635,2636" = "the signs of vowels U+0A47, U+0A48, U+0A4B and U+0A4C of Gurmukhi, by the place where HarfBuzz 15.2.0 puts them"
+"2662,2671,2790,2799,2918,2927,3046,3055,3174,3183" = "the digits of five scripts of India, U+0A66 to U+0C6F: HarfBuzz 15.2.0 lets them carry signs, which it was asked for each character of Unicode"
+"3632,3634,3635,3648,3653" = "vowels of Thai, U+0E30, U+0E32, U+0E33 and U+0E40 to U+0E45, as HarfBuzz 15.2.0 has them in the Universal engine"
+"7401,7404,7406,7409" = "U+1CE9 to U+1CEC and U+1CEE to U+1CF1, signs of the Vedas that stand alone: HarfBuzz 15.2.0 was asked the same"
 "999999999999999" = "RFC 9651 §3.3.1 and §4.1.4, which write it with commas: the largest Integer of a structured field"
 "0x100000001b3" = "the prime of FNV-1a in 64 bits, by which the shapes of a PDF are told apart"
 "0xcbf29ce484222325" = "the offset basis of FNV-1a in 64 bits"

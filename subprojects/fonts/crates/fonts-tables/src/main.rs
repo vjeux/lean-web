@@ -11,6 +11,7 @@
 
 mod data;
 mod ift;
+mod languages;
 mod lean;
 mod lists;
 mod model;
@@ -44,6 +45,12 @@ const WOFF2_ROWS: &str = "woff2.txt";
 const IFT: &str = "subprojects/fonts/spec-data/ift";
 const IFT_ROWS: &str = "ift.txt";
 
+/// The codes of languages, by the version of Unicode's locale data.
+const CLDR: &str = "subprojects/fonts/spec-data/cldr";
+const LANGUAGES: &str = "languages.txt";
+/// The data files of the Universal Shaping Engine.
+const OVERRIDES: &str = "subprojects/fonts/spec-data/use/18.0";
+
 const PROSE: &str = include_str!("prose.txt");
 
 fn main() -> ExitCode {
@@ -69,14 +76,22 @@ fn run(root: &Path, arguments: &[&str]) -> Result<bool> {
     let notes = root.join(NOTES).join(set.version("cff")?);
     let woff_rows = root.join(WOFF2).join(set.version("woff2")?);
     let ift_rows = root.join(IFT).join(set.version("ift")?);
+    let cldr_rows = root.join(CLDR).join(set.version("cldr")?);
+    let cldr_taken = || -> Result<Option<Files>> {
+        let Some(cldr) = set.if_there("cldr")? else { return Ok(None) };
+        let rows =
+            languages::take(&text_of(&cldr, languages::METADATA)?, &text_of(&cldr, languages::LIKELY)?)?;
+        Ok(Some(vec![(LANGUAGES.to_string(), rows)]))
+    };
     let made = || -> Result<Files> {
         let mut modules = modules(&read(&rows, STRUCTURES)?, &read(&rows, NUMBERS)?, PROSE)?;
         let of = |name: &str| read(&notes, &format!("{name}.txt"));
         modules.push(("CffNotes.lean".to_string(), notes::module(&of(notes::CFF)?, &of(notes::TYPE_2)?)?));
-        let lists = rows.join(LISTS);
-        let lists =
-            std::fs::read_to_string(&lists).with_context(|| format!("reading {}", lists.display()))?;
-        modules.push(("Registry.lean".to_string(), lists::registry(&lists::lists(&lists)?)?));
+        let path = rows.join(LISTS);
+        let text = std::fs::read_to_string(&path).with_context(|| format!("reading {}", path.display()))?;
+        modules.extend(lists::modules(&lists::lists(&text)?)?);
+        modules.push(lists::overrides(&root.join(OVERRIDES))?);
+        modules.push(("Languages.lean".to_string(), languages::module(&text_of(&cldr_rows, LANGUAGES)?)?));
         let woff = woff_rows.join(WOFF2_ROWS);
         let woff = std::fs::read_to_string(&woff).with_context(|| format!("reading {}", woff.display()))?;
         modules.push(("Woff.lean".to_string(), woff::module(&woff)?));
@@ -93,6 +108,9 @@ fn run(root: &Path, arguments: &[&str]) -> Result<bool> {
             }
             if let Some(ift) = set.if_there("ift")? {
                 write(&ift_rows, &page_taken(&ift, IFT_ROWS, ift::take)?)?;
+            }
+            if let Some(rows) = cldr_taken()? {
+                write(&cldr_rows, &rows)?;
             }
             Ok(true)
         }
@@ -113,6 +131,9 @@ fn run(root: &Path, arguments: &[&str]) -> Result<bool> {
             }
             if let Some(ift) = set.if_there("ift")? {
                 is_good &= is_written(&ift_rows, &page_taken(&ift, IFT_ROWS, ift::take)?);
+            }
+            if let Some(rows) = cldr_taken()? {
+                is_good &= is_written(&cldr_rows, &rows);
             }
             Ok(is_good)
         }
@@ -153,9 +174,12 @@ fn is_written(directory: &Path, files: &Files) -> bool {
 }
 
 fn read(directory: &Path, name: &str) -> Result<Tables> {
+    tables(&text_of(directory, name)?).with_context(|| directory.join(name).display().to_string())
+}
+
+fn text_of(directory: &Path, name: &str) -> Result<String> {
     let path = directory.join(name);
-    let text = std::fs::read_to_string(&path).with_context(|| format!("reading {}", path.display()))?;
-    tables(&text).with_context(|| path.display().to_string())
+    std::fs::read_to_string(&path).with_context(|| format!("reading {}", path.display()))
 }
 
 /// The files with the rows of the pages.
@@ -210,6 +234,8 @@ mod tests {
             (Path::new(NOTES).join(set.version("cff").unwrap()), &["5176.txt", "5177.txt"]),
             (Path::new(WOFF2).join(set.version("woff2").unwrap()), &[WOFF2_ROWS]),
             (Path::new(IFT).join(set.version("ift").unwrap()), &[IFT_ROWS]),
+            (Path::new(OVERRIDES).to_path_buf(), &lists::OVERRIDES.map(|(file, _)| file)),
+            (Path::new(CLDR).join(set.version("cldr").unwrap()), &[LANGUAGES]),
         ] {
             files.iter().for_each(|file| copy(&rows.join(file)));
         }

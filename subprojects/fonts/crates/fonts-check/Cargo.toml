@@ -48,3 +48,9 @@ inputs = ["opentype"]
 runner = "lean-web-fonts"
 inputs = ["font-corpus", "harfbuzz"]
 seconds = 30
+
+# HarfBuzz's own tests of shaping, Adobe's and Unicode's: texts with what each font makes of them.
+[package.metadata.suites.shaping]
+runner = "lean-web-fonts"
+inputs = ["harfbuzz"]
+seconds = 60

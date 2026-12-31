@@ -6,14 +6,16 @@
 //! fonts-check coverage --input opentype=<directory> [--sentences]
 //! fonts-check units [<page or unit> …]
 //! fonts-check mark <file>
+//! fonts-check shape [<beginning of a test's name> …] [--all]
 //! ```
 //!
-//! `units` prints what units say for people, with what ties them to the library, and `mark` puts marks into `marks.txt` (`marks.rs`).
+//! `units` prints what units say for people, with what ties them to the library, and `mark` puts marks into `marks.txt` (`marks.rs`). `shape` prints tests of `fonts/shaping` with what the library makes of them.
 
 mod corpus;
 mod coverage;
 mod examples;
 mod marks;
+mod shaping;
 mod structures;
 mod tables;
 
@@ -26,6 +28,7 @@ fn main() -> ExitCode {
         Some(("show" | "sign", _)) => coverage::print(&arguments),
         Some(("units", names)) => coverage::show(names),
         Some(("mark", [file])) => coverage::mark(file),
+        Some(("shape", rest)) => shaping::show(rest),
         _ => return suites(),
     };
     match ran {
@@ -38,5 +41,11 @@ fn main() -> ExitCode {
 }
 
 fn suites() -> ExitCode {
-    conformance::main(&[&examples::Examples, &structures::Structures, &structures::Values, &tables::Tables])
+    conformance::main(&[
+        &examples::Examples,
+        &structures::Structures,
+        &structures::Values,
+        &tables::Tables,
+        &shaping::Shaping,
+    ])
 }

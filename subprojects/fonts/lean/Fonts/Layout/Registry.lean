@@ -30,8 +30,10 @@ structure RegisteredFeature where
   /-- The types of the lookups that it is made with, in each of the two tables. -/
   gsub : List Nat := []
   gpos : List Nat := []
-  /-- The features that are turned off for a text for which it is on. `*` stands for all others. -/
+  /-- The features that are turned off for a text for which it is on. `*` stands for all others, and `GSUB` for all others of that table. -/
   excludes : List String := []
+  /-- Those that `*` doesn't stand for. -/
+  exceptions : List String := []
 deriving Repr, Inhabited
 
 /-- Whether a script needs a feature. -/
