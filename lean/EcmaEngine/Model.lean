@@ -187,6 +187,12 @@ theorem laws : Laws (ops p) where
     rw [contents_eq]
     rw [show (ops p).empty.cell? r = none from Memory.get?_none _ (Nat.zero_le _)]
     rfl
+  contents_none σ r h := by
+    rw [contents_eq]
+    have h : (match σ.cell? r with | some c => some c.kind | none => none) = none := h
+    cases hc : σ.cell? r with
+    | none => rfl
+    | some c => rw [hc] at h; cases h
   alloc_new σ k fs := by
     rw [contents_eq]
     show contentsOf (σ.cell? (σ.add _).1) = _

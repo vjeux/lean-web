@@ -347,6 +347,8 @@ structure Laws (O : Ops) : Prop where
   -- ## The store: creating values with identity (§5.2.8)
 
   contents_empty : ∀ r, O.contents O.empty r = .none O.toSorts
+  /-- Where nothing was created there is nothing. -/
+  contents_none : ∀ σ r, O.kind σ r = none → O.contents σ r = .none O.toSorts
   /-- "each value with identity is unique and therefore only equal to itself" (§5.2.8): a new value is
   none of the values there are. -/
   alloc_new : ∀ σ k fs, O.contents σ (O.alloc σ k fs).1 = .none O.toSorts

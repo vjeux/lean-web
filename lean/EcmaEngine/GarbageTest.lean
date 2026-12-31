@@ -90,6 +90,57 @@ theorem collects_what_is_not_alive :
         members := [.obj 2, gone], registries := [16] } := by
   decide +kernel
 
+/-- What a collection has to do with what is chosen: after it nothing that is alive holds it weakly, but for what is alive itself or can be reached from something that is held weakly and not chosen. -/
+def Takes (f : (home : Name) → M.Store → (roots : List Ref) → List (Value M) → Option (List Ref × M.Store)) : Prop :=
+  ∀ home σ roots chosen registries σ', f home σ roots chosen = some (registries, σ') → ∀ v ∈ chosen,
+    (∀ ws : List (Value M), (∀ w ∈ ws, w ∉ chosen ∧ ∃ r, Garbage.Alive home σ roots r ∧ w ∈ Garbage.held σ r) →
+      ∀ o ∈ v.refs, ¬Garbage.Alive home σ (Val.refsOfList ws ++ roots) o) →
+    ∀ r, Garbage.Alive home σ roots r → v ∉ Garbage.held σ' r
+
+/-- spec 013 FR5 (§9.9.3): a collection takes what was chosen. -/
+theorem collections_take : Takes Garbage.collect := fun _ _ _ _ _ _ h _ hv hn _ hr => Garbage.collect_takes h hv hn hr
+
+/-- A WeakRef (0) whose target (1) nothing else refers to. -/
+def aWeakRef : M.Store := match M.alloc M.empty n%"Object" [(n%"WeakRefTarget", .obj 1)] with | (_, σ) => (M.alloc σ n%"Object" []).2
+
+/-- spec 005 FR13, spec 013 FR5: `Takes` refuses a collection that takes nothing. `together_spec` and `collect_spec` say only what may go, so they hold for that one as well. -/
+theorem not_takes : ¬ Takes fun home σ roots _ => Garbage.collect home σ roots [] := by
+  intro h
+  have hc : (Garbage.collect 0 aWeakRef [0] []).isSome = true ∧ ((Garbage.collect 0 aWeakRef [0] []).map fun c => M.field c.2 0 n%"WeakRefTarget") = some (.obj 1) := by decide +kernel
+  obtain ⟨⟨registries, σ'⟩, hc'⟩ := Option.isSome_iff_exists.1 hc.1
+  rw [hc'] at hc
+  have hd : (Garbage.reached 0 aWeakRef [0]).isSome = true ∧ ((Garbage.reached 0 aWeakRef [0]).map fun F => F.marks.has 1) = some false := by decide +kernel
+  obtain ⟨F, hF⟩ := Option.isSome_iff_exists.1 hd.1
+  rw [hF] at hd
+  have held_one : ∀ r w, w ∈ Garbage.held aWeakRef r → w = .obj 1 := by
+    intro r w hw
+    match r with
+    | 0 => have : Garbage.held aWeakRef 0 = [.obj 1] := by decide +kernel
+           rw [this] at hw; exact List.mem_singleton.1 hw
+    | 1 => have : Garbage.held aWeakRef 1 = [] := by decide +kernel
+           rw [this] at hw; cases hw
+    | r + 2 =>
+      have hk : M.kind aWeakRef (r + 2) = none := by
+        have hc : Store.cell? aWeakRef (r + 2) = none := Memory.get?_none _ (Nat.le_add_left 2 r)
+        show Store.kind aWeakRef (r + 2) = none
+        unfold Store.kind
+        rw [hc]
+      have hh := Garbage.isHolder_of_held hw
+      unfold Garbage.isHolder at hh
+      rw [show M.fields aWeakRef (r + 2) = [] from congrArg Contents.fields (M.laws.contents_none _ _ hk)] at hh
+      cases hh
+  refine h 0 aWeakRef [0] [.obj 1] registries σ' hc' (.obj 1) (.head _) (fun ws hws o ho ha => ?_) 0 (.root (.head _)) ?_
+  · have : ws = [] := by
+      cases ws with
+      | nil => rfl
+      | cons w ws => obtain ⟨hn, r, _, hw⟩ := hws w (.head _); exact absurd (held_one r w hw ▸ .head _) hn
+    subst this
+    rw [show o = 1 from List.mem_singleton.1 ho] at ha
+    have hf : F.marks.has 1 = false := Option.some.inj hd.2
+    rw [(Garbage.reached_iff hF 1).2 ha] at hf; cases hf
+  · have hf : M.field σ' 0 n%"WeakRefTarget" = .obj 1 := Option.some.inj hc.2
+    exact List.mem_filter.2 ⟨List.mem_append_left _ (hf ▸ .head _), rfl⟩
+
 /-! ## The search -/
 
 /-- What a search has to find: exactly what is alive. -/

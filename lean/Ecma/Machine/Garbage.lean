@@ -1180,6 +1180,271 @@ theorem field_of_alive {roots : List Ref} {chosen : List (Value M)} {registries 
   · exact absurd ha (((together_spec ht).1 _ h).2 o ho)
   · exact absurd h hf
 
+/-! ## That it takes them -/
+
+/-- `σ'` holds no more than `σ`: a field is what it was, or it is one of the three that §9.9.3 sets to ~empty~, and so is each element of a List. -/
+structure HoldsLess (σ σ' : M.Store) : Prop where
+  field : ∀ r f, M.field σ' r f = M.field σ r f ∨ M.field σ' r f = empty ∧ (f = n%"WeakRefTarget" ∨ f = n%"Key" ∨ f = n%"Value")
+  elems : ∀ r, ∀ v ∈ M.elems σ' r, v ∈ M.elems σ r ∨ v = empty
+
+theorem HoldsLess.refl : HoldsLess σ σ := ⟨fun _ _ => .inl rfl, fun _ _ h => .inl h⟩
+
+theorem HoldsLess.trans {σ₁ σ₂ σ₃ : M.Store} (h : HoldsLess σ₁ σ₂) (h' : HoldsLess σ₂ σ₃) : HoldsLess σ₁ σ₃ where
+  field r f := by
+    rcases h'.field r f with h₂ | h₂
+    · rw [h₂]; exact h.field r f
+    · exact .inr h₂
+  elems r v hv := (h'.elems r v hv).elim (h.elems r v) .inr
+
+theorem HoldsLess.elemsOf {σ' : M.Store} (h : HoldsLess σ σ') {v w : Value M} (hv : v ∈ elemsOf σ' w) : v ∈ elemsOf σ w ∨ v = empty := by
+  cases w with
+  | list l => exact h.elems l v hv
+  | _ => cases hv
+
+theorem HoldsLess.entriesOf {σ' : M.Store} (h : HoldsLess σ σ') {r p : Ref} (hp : p ∈ entriesOf σ' r) : p ∈ entriesOf σ r := by
+  unfold Garbage.entriesOf at hp ⊢
+  rcases h.field r n%"WeakMapData" with hf | ⟨_, hf | hf | hf⟩
+  · rw [hf] at hp
+    split at hp
+    · obtain ⟨v, hv, ho⟩ := Val.mem_refsOfList.1 hp
+      rcases h.elems _ v hv with hv | rfl
+      · exact Val.mem_refsOfList.2 ⟨v, hv, ho⟩
+      · cases ho
+    · cases hp
+  all_goals exact absurd hf (by decide)
+
+/-- What holds less holds nothing weakly that the other does not. -/
+theorem HoldsLess.held {σ' : M.Store} (h : HoldsLess σ σ') {r : Ref} {v : Value M} (hv : v ∈ held σ' r) : v ∈ held σ r := by
+  have hne : isTarget (empty : Value M) = false := rfl
+  obtain ⟨hv, ht⟩ := List.mem_filter.1 hv
+  refine List.mem_filter.2 ⟨?_, ht⟩
+  rcases List.mem_append.1 hv with hv | hv
+  · refine List.mem_append_left _ ?_
+    rcases List.mem_cons.1 hv with rfl | hv
+    · rcases h.field r n%"WeakRefTarget" with hf | ⟨hf, _⟩
+      · rw [hf]; exact .head _
+      · rw [hf, hne] at ht; cases ht
+    · rcases h.field r n%"WeakSetData" with hf | ⟨_, hf | hf | hf⟩
+      · rw [hf] at hv
+        rcases h.elemsOf hv with hv | rfl
+        · exact .tail _ hv
+        · rw [hne] at ht; cases ht
+      all_goals exact absurd hf (by decide)
+  · obtain ⟨p, hp, rfl⟩ := List.mem_map.1 hv
+    refine List.mem_append_right _ (List.mem_map.2 ⟨p, h.entriesOf hp, ?_⟩)
+    rcases h.field p n%"Key" with hf | ⟨hf, _⟩
+    · exact hf.symm
+    · rw [hf, hne] at ht; cases ht
+
+theorem elems_of_fields {σ' : M.Store} (h : ∀ r, M.elems σ' r = M.elems σ r) : ∀ r, ∀ v ∈ M.elems σ' r, v ∈ M.elems σ r ∨ v = empty :=
+  fun r _ hv => .inl (h r ▸ hv)
+
+theorem holdsLess_emptyField {p : Ref} {f : Name} (hf : f = n%"WeakRefTarget" ∨ f = n%"Key" ∨ f = n%"Value") : HoldsLess σ (emptyField p f σ) where
+  field r g := (field_emptyField (σ := σ) (r := p) (s := r) (f := f) (g := g)).imp id fun ⟨_, hg, h⟩ => ⟨h, hg ▸ hf⟩
+  elems := elems_of_fields fun _ => elems_emptyField
+
+theorem mem_emptyMembers {isTaken : Value M → Bool} {v : Value M} : ∀ {vs : List (Value M)}, v ∈ emptyMembers isTaken vs → v ∈ vs ∧ isTaken v = false ∨ v = empty
+  | w :: vs, h => by
+    rw [emptyMembers] at h
+    rcases List.mem_cons.1 h with h | h
+    · cases hw : isTaken w with
+      | true => rw [hw] at h; exact .inr h
+      | false => rw [hw] at h; cases h; exact .inl ⟨.head _, hw⟩
+    · exact (mem_emptyMembers h).imp (fun h => ⟨.tail _ h.1, h.2⟩) id
+
+theorem holdsLess_emptyTarget {isTaken : Value M → Bool} (r : Ref) (σ : M.Store) : HoldsLess σ (emptyTarget isTaken r σ) := by
+  unfold emptyTarget
+  split
+  · exact holdsLess_emptyField (.inl rfl)
+  · exact .refl
+
+/-- The elements of the List of a WeakSet after `emptySet`, and all other values as they were. -/
+theorem emptySet_eq {isTaken : Value M → Bool} (r : Ref) (σ : M.Store) : (∀ s, M.fields (emptySet isTaken r σ) s = M.fields σ s) ∧
+    ∀ s, M.elems (emptySet isTaken r σ) s = M.elems σ s ∨ M.elems (emptySet isTaken r σ) s = emptyMembers isTaken (M.elems σ s) := by
+  obtain ⟨_, he, hs⟩ := emptied_emptySet (isTaken := isTaken) r σ
+  refine ⟨fun s => ?_, he⟩
+  unfold emptySet
+  split
+  · next l _ =>
+    split
+    · next k _ hk =>
+      refine (congrArg Contents.fields (M.laws.setElems_eq σ l (emptyMembers isTaken (M.elems σ l)) (by rw [hk]; simp) s)).trans ?_
+      split
+      · next hs => rw [hs]; rfl
+      · rfl
+    · rfl
+  · rfl
+
+theorem holdsLess_emptySet {isTaken : Value M → Bool} (r : Ref) (σ : M.Store) : HoldsLess σ (emptySet isTaken r σ) where
+  field s f := .inl (by rw [M.laws.fields_eq, M.laws.fields_eq, (emptySet_eq r σ).1 s])
+  elems s v hv := by
+    rcases (emptySet_eq (isTaken := isTaken) r σ).2 s with h | h
+    · exact .inl (h ▸ hv)
+    · rw [h] at hv; exact (mem_emptyMembers hv).imp (·.1) id
+
+theorem holdsLess_entry {isTaken : Value M → Bool} (p : Ref) (σ : M.Store) : HoldsLess σ (match isTaken (M.field σ p n%"Key") with
+    | true => emptyField p n%"Value" (emptyField p n%"Key" σ)
+    | false => σ) := by
+  split
+  · exact (holdsLess_emptyField (.inr (.inl rfl))).trans (holdsLess_emptyField (.inr (.inr rfl)))
+  · exact .refl
+
+theorem holdsLess_emptyEntries {isTaken : Value M → Bool} : ∀ (ps : List Ref) (σ : M.Store), HoldsLess σ (emptyEntries isTaken ps σ)
+  | [], _ => .refl
+  | p :: ps, σ => (holdsLess_entry p σ).trans (holdsLess_emptyEntries ps _)
+
+theorem holdsLess_take {isTaken : Value M → Bool} : ∀ (rs : List Ref) (σ : M.Store), HoldsLess σ (take isTaken rs σ)
+  | [], _ => .refl
+  | r :: rs, σ => (((holdsLess_emptyTarget r σ).trans (holdsLess_emptySet r _)).trans (holdsLess_emptyEntries _ _)).trans (holdsLess_take rs _)
+
+/-- After `emptyField` the field has nothing that is taken: it is ~empty~, or there was nothing at the address. -/
+theorem emptyField_same {p : Ref} {f : Name} : M.field (emptyField p f σ) p f = empty ∨ M.field (emptyField p f σ) p f = .absent := by
+  unfold emptyField
+  split
+  · next k hk => rw [field_setField (by rw [hk]; simp), ite_eq_left ⟨rfl, rfl⟩]; exact .inl rfl
+  · next hk =>
+    refine .inr ?_
+    rw [M.laws.fields_eq, show M.fields σ p = [] from congrArg Contents.fields (M.laws.contents_none σ p hk)]
+    rfl
+
+theorem key_of_emptyEntries {isTaken : Value M → Bool} (he : isTaken empty = false) (ha : isTaken .absent = false) : ∀ (ps : List Ref) (σ : M.Store),
+    ∀ p ∈ ps, isTaken (M.field (emptyEntries isTaken ps σ) p n%"Key") = false
+  | q :: ps, σ, p, hp => by
+    rw [emptyEntries]
+    -- What is not taken once is not taken later: it stays, or is ~empty~.
+    have later : ∀ {σ₁ : M.Store}, isTaken (M.field σ₁ p n%"Key") = false → isTaken (M.field (emptyEntries isTaken ps σ₁) p n%"Key") = false := by
+      intro σ₁ h
+      rcases (holdsLess_emptyEntries (isTaken := isTaken) ps σ₁).field p n%"Key" with h' | ⟨h', _⟩
+      · rw [h']; exact h
+      · rw [h']; exact he
+    rcases List.mem_cons.1 hp with rfl | hp
+    · refine later ?_
+      split
+      · have hk : isTaken (M.field (emptyField p n%"Key" σ) p n%"Key") = false := by
+          rcases emptyField_same (σ := σ) (p := p) (f := n%"Key") with h | h <;> rw [h] <;> assumption
+        rcases (holdsLess_emptyField (σ := emptyField p n%"Key" σ) (p := p) (.inr (.inr rfl))).field p n%"Key" with h | ⟨h, _⟩
+        · rw [h]; exact hk
+        · rw [h]; exact he
+      · next h => exact h
+    · exact key_of_emptyEntries he ha ps _ p hp
+
+/-- The steps of §9.9.3 at an address leave nothing there that is taken. -/
+theorem take_one {isTaken : Value M → Bool} (he : isTaken empty = false) (ha : isTaken .absent = false) (r : Ref) (σ : M.Store) :
+    ∀ v ∈ held (emptyEntries isTaken (entriesOf σ r) (emptySet isTaken r (emptyTarget isTaken r σ))) r, isTaken v = false := by
+  intro v hv
+  have h₁ : isTaken (M.field (emptyTarget isTaken r σ) r n%"WeakRefTarget") = false := by
+    unfold emptyTarget
+    split
+    · rcases emptyField_same (σ := σ) (p := r) (f := n%"WeakRefTarget") with h | h <;> rw [h] <;> assumption
+    · next h => exact h
+  have h₂ : ∀ w ∈ elemsOf (emptySet isTaken r (emptyTarget isTaken r σ)) (M.field (emptyTarget isTaken r σ) r n%"WeakSetData"), isTaken w = false := by
+    intro w hw
+    cases hf : M.field (emptyTarget isTaken r σ) r n%"WeakSetData" with
+    | list l =>
+      rw [hf] at hw
+      unfold emptySet at hw
+      rw [hf] at hw
+      simp only [elemsOf] at hw
+      split at hw
+      · next k _ hk =>
+        have := congrArg Contents.elems (M.laws.setElems_eq (emptyTarget isTaken r σ) l (emptyMembers isTaken (M.elems (emptyTarget isTaken r σ) l)) (by rw [hk]; simp) l)
+        rw [ite_eq_left rfl] at this
+        rw [show M.elems _ l = _ from this] at hw
+        rcases mem_emptyMembers hw with ⟨_, h⟩ | rfl
+        · exact h
+        · exact he
+      · next h =>
+        cases hk : M.kind (emptyTarget isTaken r σ) l with
+        | none => rw [show M.elems (emptyTarget isTaken r σ) l = [] from congrArg Contents.elems (M.laws.contents_none _ l hk)] at hw; cases hw
+        | some k =>
+          cases hany : (M.elems (emptyTarget isTaken r σ) l).any isTaken with
+          | true => exact absurd hk (h k hany)
+          | false =>
+            cases ht : isTaken w with
+            | false => rfl
+            | true => rw [List.any_eq_true.2 ⟨w, hw, ht⟩] at hany; cases hany
+    | _ => rw [hf] at hw; cases hw
+  have less₁ := holdsLess_emptyTarget (isTaken := isTaken) r σ
+  have less₂ := holdsLess_emptySet (isTaken := isTaken) r (emptyTarget isTaken r σ)
+  have less₃ := holdsLess_emptyEntries (isTaken := isTaken) (entriesOf σ r) (emptySet isTaken r (emptyTarget isTaken r σ))
+  obtain ⟨hv, ht⟩ := List.mem_filter.1 hv
+  rcases List.mem_append.1 hv with hv | hv
+  · rcases List.mem_cons.1 hv with rfl | hv
+    · rcases (less₂.trans less₃).field r n%"WeakRefTarget" with h | ⟨h, _⟩
+      · rw [h]; exact h₁
+      · rw [h]; exact he
+    · rcases (less₂.trans less₃).field r n%"WeakSetData" with h | ⟨_, h | h | h⟩
+      · rw [h] at hv
+        rcases less₃.elemsOf hv with hv | rfl
+        · exact h₂ v hv
+        · exact he
+      all_goals exact absurd h (by decide)
+  · obtain ⟨p, hp, rfl⟩ := List.mem_map.1 hv
+    exact key_of_emptyEntries he ha _ _ p ((less₁.trans (less₂.trans less₃)).entriesOf hp)
+
+theorem take_all {isTaken : Value M → Bool} (he : isTaken empty = false) (ha : isTaken .absent = false) : ∀ (rs : List Ref) (σ : M.Store),
+    ∀ r ∈ rs, ∀ v ∈ held (take isTaken rs σ) r, isTaken v = false
+  | s :: rs, σ, r, hr, v, hv => by
+    rw [take] at hv
+    rcases List.mem_cons.1 hr with rfl | hr
+    ·
+      exact take_one he ha r σ v ((holdsLess_take (isTaken := isTaken) rs _).held hv)
+    · exact take_all he ha rs _ r hr v hv
+
+/-- spec 013 FR5, §9.9.3: a collection takes what was chosen: after it nothing that is alive holds such a value weakly. But for one that is alive itself, and one that something leads to which is held weakly and was not
+chosen (`ws` are any such values): for "it is not conformant for an implementation to empty a WeakRef pointing to a value _v_ without emptying out other WeakRefs that, if not emptied, could result in an execution
+that observes the value of _v_". What else changes, `collect_spec` says: nothing. -/
+theorem collect_takes {roots : List Ref} {chosen : List (Value M)} {registries : List Ref} {σ' : M.Store}
+    (h : collect home σ roots chosen = some (registries, σ')) {v : Value M} (hv : v ∈ chosen)
+    (hn : ∀ ws : List (Value M), (∀ w ∈ ws, w ∉ chosen ∧ ∃ r, Alive home σ roots r ∧ w ∈ held σ r) → ∀ o ∈ v.refs, ¬Alive home σ (Val.refsOfList ws ++ roots) o)
+    {r : Ref} (hr : Alive home σ roots r) : v ∉ held σ' r := fun hh => by
+  unfold collect at h
+  cases ht : together home σ roots chosen with
+  | none => rw [ht] at h; cases h
+  | some t =>
+    rw [ht] at h
+    cases h
+    have none_taken : ∀ w : Value M, w.refs = [] → t.isTaken w = false := fun w hw => by
+      cases hi : t.isTaken w with
+      | false => rfl
+      | true => obtain ⟨⟨o, ho, _⟩, _⟩ := (together_spec ht).1 _ hi; rw [hw] at ho; cases ho
+    have hv' := (holdsLess_take (isTaken := t.isTaken) t.holders σ).held hh
+    have hf := take_all (none_taken _ rfl) (none_taken _ rfl) t.holders σ r ((together_spec ht).2.2 r hr (isHolder_of_held hv')) v hh
+    obtain ⟨k, hk⟩ := refs_of_isTarget (isTarget_of_held hv')
+    unfold together at ht
+    split at ht
+    · cases ht
+    · next vs hvs =>
+      unfold garbage at hvs
+      cases hF₁ : reached home σ roots with
+      | none => rw [hF₁] at hvs; cases hvs
+      | some F₁ =>
+        rw [hF₁] at hvs
+        cases hvs
+        simp only at ht
+        split at ht
+        · cases ht
+        · next F hF =>
+          cases ht
+          obtain ⟨hnew, _⟩ := Marks.new_spec (M := M) σ
+          obtain ⟨_, hasked⟩ := Marks.addAll_spec (Val.refsOfList chosen) hnew
+          have asked : ∀ {w : Value M} {o : Ref}, w ∈ chosen → o ∈ w.refs → (Marks.addAll (Val.refsOfList chosen) (.new σ)).hasAny w = true := fun hw ho =>
+            Marks.hasAny_iff.2 ⟨_, ho, (hasked _).2 (.inl (Val.mem_refsOfList.2 ⟨_, hw, ho⟩))⟩
+          rw [Bool.and_eq_false_iff, Bool.not_eq_false'] at hf
+          rcases hf with hf | hf
+          · rw [asked hv (by rw [hk]; exact .head _)] at hf; cases hf
+          · obtain ⟨o, ho, ho'⟩ := Marks.hasAny_iff.1 hf
+            refine hn ((others (F₁.holders.reverse.flatMap (held σ)) F₁.marks).filter fun v => !(Marks.addAll (Val.refsOfList chosen) (.new σ)).hasAny v) (fun w hw => ?_) o ho
+              (((reached_iff hF o).1 ho').mono fun s hs => ?_)
+            · obtain ⟨hw, hna⟩ := List.mem_filter.1 hw
+              obtain ⟨q, hq, hw⟩ := List.mem_flatMap.1 (others_subset hw)
+              refine ⟨fun hc => ?_, q, (reached_from hF₁).aliveHolders q (List.mem_reverse.1 hq), hw⟩
+              obtain ⟨j, hj⟩ := refs_of_isTarget (isTarget_of_held hw)
+              rw [asked hc (by rw [hj]; exact .head _)] at hna; cases hna
+            · rcases Val.mem_addRefsOfList.1 hs with hs | hs
+              · exact List.mem_append_left _ (Val.mem_refsOfList.2 hs)
+              · exact List.mem_append_right _ hs
+
 /-- §9.9.2: everything in `S` is out of reach. "In practice, engines use conservative approximations such as reachability" for the second condition of liveness, "There exists a valid
 future hypothetical WeakRef-oblivious execution with respect to _S_ that observes the identity of any value in _S_." `taken_is_out_of_reach` says that a collection takes such values only.
 That no execution (`Liveness.ObliviousReaches`) gets to one of them again is not proved, so the sentences about liveness are open. A proof needs
