@@ -46,6 +46,11 @@ const READ: &[(&str, Reader)] = &[
     ("ML-DSA-sigGen-FIPS204", ml_dsa_sign),
     ("ML-DSA-sigGen-FIPS204-tr1", ml_dsa_sign),
     ("ML-DSA-sigVer-FIPS204", ml_dsa_verify),
+    ("SLH-DSA-keyGen-FIPS205", slh_dsa_key_pair),
+    ("SLH-DSA-sigGen-FIPS205", slh_dsa_sign),
+    ("SLH-DSA-sigGen-FIPS205-tr1", slh_dsa_sign),
+    ("SLH-DSA-sigVer-FIPS205", slh_dsa_verify),
+    ("SLH-DSA-sigVer-FIPS205-tr1", slh_dsa_verify),
 ];
 
 /// The algorithms that spec 063 has, and the library not yet, by the beginnings of their names.
@@ -74,8 +79,14 @@ fn what(name: &str) -> Option<Use<Reader>> {
     NOT_YET.iter().find(|(start, _)| algorithm.starts_with(start)).map(|(_, why)| Use::LeftOut(why, None))
 }
 
+/// The files of the two inputs that there are of the server.
 fn sorted(inputs: &Inputs) -> Result<Sorted<Reader>> {
-    files::sort(inputs.directory("acvp")?, what)
+    let mut all = files::sort(inputs.directory("acvp")?, what)?;
+    let more = files::sort(inputs.directory("acvp-slh-dsa")?, what)?;
+    all.read.extend(more.read);
+    // Both have the same README.
+    all.left_out.extend(more.left_out.into_iter().filter(|(name, _)| name != "README.md"));
+    Ok(all)
 }
 
 impl Suite for Acvp {
@@ -87,7 +98,13 @@ impl Suite for Acvp {
         let mut cases = Vec::new();
         for found in sorted(inputs)?.read {
             let name = algorithm(&found.name).context("a file of no algorithm")?;
-            cases.extend(json::cases(&found.path, name, found.reader)?);
+            let mut own = json::cases(&found.path, name, found.reader)?;
+            // A signature of SLH-DSA takes from 0.2 to 8 seconds, by its parameter set: so a landing can run the quick ones.
+            for case in own.iter_mut().filter(|_| name.starts_with("SLH-DSA-")) {
+                let (_, number) = case.id.rsplit_once('/').context("a case without a number")?;
+                case.id = format!("{name}/{}/{number}", text(&case.request, "set")?);
+            }
+            cases.extend(own);
         }
         Ok(cases)
     }
@@ -500,9 +517,70 @@ fn ml_dsa_verify(group: &Value, test: &Value) -> Result<Asked> {
     Ok(vec![("", request, json!({ "valid": is_right(test)? }))])
 }
 
+/// The keys of SLH-DSA from its three random strings (FIPS 205, Algorithm 21).
+fn slh_dsa_key_pair(group: &Value, test: &Value) -> Result<Asked> {
+    let request = json!({ "op": "slh-dsa key pair", "set": text(group, "parameterSet")?, "secret": hex(test, "skSeed")?,
+                          "prf": hex(test, "skPrf")?, "seed": hex(test, "pkSeed")? });
+    Ok(vec![("", request, json!({ "pk": hex(test, "pk")?, "sk": hex(test, "sk")? }))])
+}
+
+/// What a test of SLH-DSA signs or verifies: a message with its context through the external interface, and through the internal one the formatted message. HashSLH-DSA, which
+/// nothing in scope signs with (spec 063 DEC-3), has a name of its own, which the runner answers as unsupported, as it answers the parameter sets of SP 800-230's draft.
+fn slh_dsa(group: &Value, test: &Value, what: &str) -> Result<Value> {
+    let op = |name: &str| json!({ "op": format!("{name} {what}"), "set": group["parameterSet"] });
+    let (mut request, fields) = match (text(group, "signatureInterface")?, text(group, "preHash")?) {
+        ("external", "pure") => (op("slh-dsa"), &[("message", "message"), ("context", "context")][..]),
+        ("external", "preHash") => (op("hash-slh-dsa"), &[][..]),
+        ("internal", "none") => (op("slh-dsa"), &[("formatted message", "message")][..]),
+        other => bail!("the interface {other:?}"),
+    };
+    for (field, from) in fields {
+        request[*field] = json!(hex(test, from)?);
+    }
+    Ok(request)
+}
+
+fn slh_dsa_sign(group: &Value, test: &Value) -> Result<Asked> {
+    let mut request = slh_dsa(group, test, "sign")?;
+    match group["deterministic"].as_bool() {
+        Some(true) => {}
+        Some(false) => request["random"] = json!(hex(test, "additionalRandomness")?),
+        None => bail!("no `deterministic`"),
+    }
+    request["sk"] = json!(hex(test, "sk")?);
+    Ok(vec![("", request, json!({ "signature": hex(test, "signature")? }))])
+}
+
+fn slh_dsa_verify(group: &Value, test: &Value) -> Result<Asked> {
+    let mut request = slh_dsa(group, test, "verify")?;
+    request["pk"] = json!(hex(test, "pk")?);
+    request["signature"] = json!(hex(test, "signature")?);
+    Ok(vec![("", request, json!({ "valid": is_right(test)? }))])
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// spec 063 FR7: a group of SLH-DSA's signatures is asked by its interface, with the random string of the file or without one for the deterministic variant.
+    #[test]
+    fn slh_dsa_is_asked_by_its_interface() {
+        let test = json!({ "message": "AA", "context": "BB", "additionalRandomness": "DD", "sk": "EE", "signature": "11" });
+        let asked = |interface: &str, pre: &str, deterministic: bool| {
+            let group = json!({ "parameterSet": "SLH-DSA-SHA2-128s", "signatureInterface": interface, "preHash": pre, "deterministic": deterministic });
+            slh_dsa_sign(&group, &test).map(|own| own[0].1.clone())
+        };
+        let external = asked("external", "pure", false).unwrap();
+        assert_eq!(
+            (&external["op"], &external["message"], &external["context"], &external["random"]),
+            (&json!("slh-dsa sign"), &json!("aa"), &json!("bb"), &json!("dd"))
+        );
+        assert_eq!(asked("external", "pure", true).unwrap().get("random"), None);
+        let formatted = asked("internal", "none", true).unwrap();
+        assert_eq!((&formatted["formatted message"], formatted.get("context")), (&json!("aa"), None));
+        assert_eq!(asked("external", "preHash", false).unwrap()["op"], "hash-slh-dsa sign");
+        assert!(asked("external", "none", false).is_err());
+    }
 
     /// spec 063 FR6: a file of an algorithm that nobody knows is neither read nor left out, and the files whose names only begin
     /// like those of an algorithm that is read are not read as it.

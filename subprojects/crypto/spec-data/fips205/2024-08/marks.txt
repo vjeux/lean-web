@@ -108,6 +108,8 @@ announcement_9/1 reader
   9.
 announcement_9/2 reader
   Other Approved Security Functions.
+announcement_9/3 Crypto.SlhDsa.shake, Crypto.SlhDsa.sha2, Crypto.SlhDsa.hMsg, Crypto.SlhDsa.prfMsg
+  Digital signature implementations that comply with this standard shall
 announcement_9/4 reader
   Approved cryptographic algorithms and techniques include those that are
 announcement_9/5 reader
@@ -504,16 +506,38 @@ announcement_18/6 reader
   The authentication information is created using XMSS signatures.
 3/7 reader
   XMSS is a multi-time signature scheme that is created using a combination
+3/8 Crypto.SlhDsa.treeNode
+  An XMSS key consists of 2^{ℎ^′} WOTS^+ keys and can sign 2^{ℎ^′}
+3/9 Crypto.SlhDsa.treeNode
+  The WOTS^+ public keys are formed into a Merkle hash tree, and the root
 3/10 reader
   (The Merkle hash tree formed from the WOTS^+ keys is also referred to as
+3/11 Crypto.SlhDsa.treeSign
+  An XMSS signature consists of a WOTS^+ signature and an authentication
 3/12 reader
   In Figure 1, triangles represent XMSS trees, squares represent the WOTS^+
 3/13 reader
   Within an XMSS tree, the square and circles that are filled in represent
 3/14 reader
   The authentication information for a FORS public key is a hypertree
+3/15 Crypto.SlhDsa.hypertreeSign, Crypto.SlhDsa.hypertreeRecover
+  A hypertree is a tree of XMSS trees, as depicted in Figure 1.
+3/16 Crypto.SlhDsa.hypertreeSign, Crypto.SlhDsa.hypertreeRecover
+  The tree consists of d layers^4 in which the top layer (layer d − 1)
+3/17 Crypto.SlhDsa.hypertreeSign, Crypto.SlhDsa.hypertreeRecover
+  The public key of each XMSS key at layers 0 through d − 2 is signed by
+3/18 Crypto.SlhDsa.hypertreeSign, Crypto.SlhDsa.hypertreeRecover
+  The XMSS keys at layer 0 collectively have 2^{dℎ^′} = 2^ℎ WOTS^+
+3/19 Crypto.SlhDsa.hypertreeSign, Crypto.SlhDsa.hypertreeRecover
+  The sequence of d XMSS signatures needed to authenticate a FORS public
 3/20 reader
   An SLH-DSA signature consists of a FORS signature along with a hypertree
+3/21 Crypto.SlhDsa.PublicKey, Crypto.SlhDsa.keyGenInternal, Crypto.SlhDsa.rootOf, Crypto.SlhDsa.prf, Crypto.SlhDsa.hashF, Crypto.SlhDsa.hashT
+  An SLH-DSA public key (Figure 16) contains two n-byte components: (1)
+3/22 Crypto.SlhDsa.PrivateKey, Crypto.SlhDsa.wotsSecret, Crypto.SlhDsa.forsSecret, Crypto.SlhDsa.prfMsg
+  An SLH-DSA private key (Figure 15) consists of an n-byte seed SK.seed
+3/23 Crypto.SlhDsa.PrivateKey, Crypto.SlhDsa.keyGenInternal
+  An SLH-DSA private key also includes copies of PK.root and PK.seed, as
 3/24 reader
   ^2The WOTS^+ and XMSS schemes that are used as components of SLH-DSA are
 3/25 reader
@@ -550,6 +574,22 @@ announcement_18/6 reader
   The FORS few-time signature scheme is specified in Section 8.
 3/41 head
   Finally, Section 9 specifies the SLH-DSA key generation, signature, and
+3/42 reader
+  As the WOTS^+ , XMSS, hypertree, and FORS schemes described in this
+3/43 reader
+  In particular, these sections do not include functions for key pair
+3/44 Crypto.SlhDsa.verifyInternal, Crypto.SlhDsa.hypertreeRecover, Crypto.SlhDsa.treeRecover, Crypto.SlhDsa.forsRecover, Crypto.SlhDsa.wotsRecover
+  When used in this standard, WOTS^+ , XMSS, and FORS signatures are
+3/45 Crypto.SlhDsa.verifyInternal, Crypto.SlhDsa.hypertreeRecover, Crypto.SlhDsa.treeRecover, Crypto.SlhDsa.forsRecover, Crypto.SlhDsa.wotsRecover
+  When verifying an SLH-DSA signature, the randomized hash of the message
+3/46 Crypto.SlhDsa.verifyInternal, Crypto.SlhDsa.hypertreeRecover, Crypto.SlhDsa.treeRecover, Crypto.SlhDsa.forsRecover, Crypto.SlhDsa.wotsRecover
+  The candidate FORS public key and the WOTS^+ signature from the layer 0
+3/47 Crypto.SlhDsa.verifyInternal, Crypto.SlhDsa.hypertreeRecover, Crypto.SlhDsa.treeRecover, Crypto.SlhDsa.forsRecover, Crypto.SlhDsa.wotsRecover
+  The candidate layer 0 XMSS public key is used along with the layer 1 XMSS
+3/48 Crypto.SlhDsa.verifyInternal, Crypto.SlhDsa.hypertreeRecover, Crypto.SlhDsa.treeRecover, Crypto.SlhDsa.forsRecover, Crypto.SlhDsa.wotsRecover
+  This process is repeated until a candidate layer d − 1 public key has
+3/49 Crypto.SlhDsa.verifyInternal, Crypto.SlhDsa.hypertreeRecover, Crypto.SlhDsa.treeRecover, Crypto.SlhDsa.forsRecover, Crypto.SlhDsa.wotsRecover
+  SLH-DSA signature verification succeeds if the computed candidate layer d
 3.1/1 reader
   This section specifies requirements for cryptographic modules that
 3.1/2 reader
@@ -558,6 +598,14 @@ announcement_18/6 reader
   SP 800-89, Recommendation for Obtaining Assurances for Digital Signature
 3.1/4 reader
   Randomness generation.
+3.1/5 Crypto.SlhDsa.keyGen
+  SLH-DSA key generation (Algorithm 21) requires the generation of three
+3.1/6 Crypto.SlhDsa.keyGen
+  For each invocation of key generation, each of these values shall be a
+3.1/7 Crypto.SlhDsa.keyGen
+  Moreover, the RBG used shall have a security strength of at least 8n
+3.1/8 Crypto.SlhDsa.keyGen
+  See Table 2 for the value of n for each parameter set.
 3.1/9 head
   Destruction of sensitive data.
 3.1/10 reader
@@ -566,12 +614,56 @@ announcement_18/6 reader
   The data used internally by verification algorithms is similarly
 3.1/12 reader
   Intermediate values of the verification algorithm may reveal information
+3.1/13 Crypto.SlhDsa.keyGen, Crypto.SlhDsa.sign, Crypto.SlhDsa.verify; choice
+  Therefore, implementations of SLH-DSA shall ensure that any local copies
 3.1/14 head
   Key checks.
 3.1/15 head
   SP 800-89 imposes requirements for the assurance of public-key validity
+3.1/16 Crypto.SlhDsa.PublicKey.read?
+  In the case of SLH-DSA, where public-key validation is required,
+3.1/17 Crypto.SlhDsa.isPrivateKey
+  When the assurance of private key possession is obtained via
 3.1/18 head
   Floating-point arithmetic.
+3.1/19 Crypto.SlhDsa.Params.len2, Crypto.SlhDsa.genLen2, Crypto.SlhDsa.sets_eq
+  Implementations of SLH-DSA shall not use floating-point arithmetic, as
+3.1/20 Crypto.SlhDsa.Params.len2, Crypto.SlhDsa.genLen2, Crypto.SlhDsa.sets_eq
+  In all pseudocode in this standard in which division is performed (e.g.,
+3.1/21 Crypto.SlhDsa.Params.len2, Crypto.SlhDsa.genLen2, Crypto.SlhDsa.sets_eq
+  Both of these can be computed without floating-point arithmetic, as
+3.1/22 Crypto.SlhDsa.Params.len2, Crypto.SlhDsa.genLen2, Crypto.SlhDsa.sets_eq
+  While the value of len_2 (see Equation 5.3) may be computed without using
+3.1/23 Crypto.SlhDsa.Params.len2, Crypto.SlhDsa.genLen2, Crypto.SlhDsa.sets_eq
+  For all parameter sets in this standard, len_2 is 3.
+Algorithm_1/1 Crypto.SlhDsa.genLen2, Crypto.SlhDsa.sets_eq
+  Algorithm 1 gen_len_2(n, lg_w)
+Algorithm_1/2 Crypto.SlhDsa.genLen2, Crypto.SlhDsa.sets_eq
+  Computes len_2 (Equation 5.3).
+Algorithm_1/3 Crypto.SlhDsa.genLen2, Crypto.SlhDsa.sets_eq
+  Input: Security parameter n, bits per hash chain lg_w.
+Algorithm_1/4 Crypto.SlhDsa.genLen2, Crypto.SlhDsa.sets_eq
+  Output: len_2.
+Algorithm_1/5 Crypto.SlhDsa.genLen2, Crypto.SlhDsa.sets_eq
+  1: w ← 2^{lg_w} ▷ Equation 5.1
+Algorithm_1/6 Crypto.SlhDsa.genLen2, Crypto.SlhDsa.sets_eq
+  2: len_1 ← ⌊(8⋅n+lg_w−1)/lg_w⌋ ▷ Equation 5.2
+Algorithm_1/7 Crypto.SlhDsa.genLen2, Crypto.SlhDsa.sets_eq
+  3: max_cℎecksum = len_1 ⋅ (w − 1) ▷ maximum possible checksum
+Algorithm_1/8 Crypto.SlhDsa.genLen2, Crypto.SlhDsa.sets_eq
+  4: len_2 ← 1 ▷ maximum value that may be signed using
+Algorithm_1/9 Crypto.SlhDsa.genLen2, Crypto.SlhDsa.sets_eq
+  5: capacity ← w ▷ len_2 hash chains is w^{len_2} − 1 = capacity −
+Algorithm_1/10 Crypto.SlhDsa.genLen2, Crypto.SlhDsa.sets_eq
+  6: while capacity ≤ max_cℎecksum do
+Algorithm_1/11 Crypto.SlhDsa.genLen2, Crypto.SlhDsa.sets_eq
+  7: len_2 ← len_2 + 1
+Algorithm_1/12 Crypto.SlhDsa.genLen2, Crypto.SlhDsa.sets_eq
+  8: capacity ← capacity ⋅ w
+Algorithm_1/13 Crypto.SlhDsa.genLen2, Crypto.SlhDsa.sets_eq
+  9: end while
+Algorithm_1/14 Crypto.SlhDsa.genLen2, Crypto.SlhDsa.sets_eq
+  10: return len_2
 3.2/1 reader
   This section discusses some implementation considerations for SLH-DSA.
 3.2/2 reader
@@ -588,10 +680,198 @@ announcement_18/6 reader
   Care must be taken to protect implementations against attacks, such as
 3.2/8 reader
   A cryptographic device may leak critical information with side-channel
+4.1/1 Crypto.SlhDsa.prfMsg, Crypto.SlhDsa.hMsg, Crypto.SlhDsa.prf, Crypto.SlhDsa.hashT, Crypto.SlhDsa.hashF
+  The specification of SLH-DSA makes use of six functions — PRF_{msg},
+4.1/2 Crypto.SlhDsa.prfMsg, Crypto.SlhDsa.hMsg, Crypto.SlhDsa.prf, Crypto.SlhDsa.hashT, Crypto.SlhDsa.hashF
+  The inputs and output of each function are byte strings.
 4.1/3 reader
   In the following definitions, B = {0, … , 255} denotes the set of all
+4.1/4 Crypto.SlhDsa.Address
+  The ADRS input is described in Section 4.2.
+4.1/5 Crypto.SlhDsa.prfMsg
+  • PRF_{msg}(SK.prf, opt_rand, M) (B^n × B^n × B^∗ → B^n) is a
+4.1/6 Crypto.SlhDsa.hMsg
+  • H_{msg}(R, PK.seed, PK.root, M) (B^n × B^n × B^n × B^∗ → B^m)
+4.1/7 Crypto.SlhDsa.prf
+  • PRF(PK.seed, SK.seed, ADRS) (B^n × B^n × B^{32} → B^n) is a PRF
+4.1/8 Crypto.SlhDsa.hashT
+  • T_ℓ(PK.seed, ADRS, M_ℓ) (B^n × B^{32} × B^{ℓn} → B^n) is a
+4.1/9 Crypto.SlhDsa.hashT
+  • H(PK.seed, ADRS, M_2) (B^n × B^{32} × B^{2n} → B^n) is a special
+4.1/10 Crypto.SlhDsa.hashF
+  • F(PK.seed, ADRS, M_1) (B^n × B^{32} × B^n → B^n) is a hash
 4.1/11 head
   The specific instantiations for these functions differ for different
+4.2/1 Crypto.SlhDsa.Address
+  Four of the functions described in Section 4.1 take a 32-byte address
+4.2/2 Crypto.SlhDsa.Address
+  An ADRS consists of public values that indicate the position of the value
+4.2/3 Crypto.SlhDsa.Address
+  A different ADRS value is used for each call to each function.
+4.2/4 Crypto.SlhDsa.Address
+  In the case of PRF, this is used to generate a large number of different
+4.2/5 Crypto.SlhDsa.Address
+  In the case of T_ℓ, H, and F, it is used to mitigate multi-target
+4.2/6 reader
+  In the pseudocode, where addresses are passed as parameters, they may be
+4.2/7 Crypto.SlhDsa.Address, Crypto.SlhDsa.Address.bytes
+  The structure of an ADRS conforms to word boundaries, with each word
+4.2/8 Crypto.SlhDsa.Address, Crypto.SlhDsa.Address.bytes
+  The first word of ADRS specifies the layer address, which is the height
+4.2/9 Crypto.SlhDsa.Address, Crypto.SlhDsa.Address.bytes
+  Trees on the bottom layer have a height of zero, and the single XMSS tree
+4.2/10 Crypto.SlhDsa.Address, Crypto.SlhDsa.Address.bytes
+  The next three words of ADRS specify the tree address, which is the
+4.2/11 Crypto.SlhDsa.Address, Crypto.SlhDsa.Address.bytes
+  The leftmost XMSS tree in a layer has a tree address of zero, and the
+4.2/12 Crypto.SlhDsa.Address, Crypto.SlhDsa.Address.bytes
+  The next word is used to specify the type of the address, which differs
+4.2/13 Crypto.SlhDsa.Kind, Crypto.SlhDsa.Address
+  There are seven different types of address used in SLH-DSA, as described
+4.2/14 Crypto.SlhDsa.Address.withKind
+  The algorithms in this standard are written based on the assumption that
+4.2/15 Crypto.SlhDsa.Address, Crypto.SlhDsa.Address.bytes
+  layer address 4 bytes
+4.2/16 Crypto.SlhDsa.Address, Crypto.SlhDsa.Address.bytes
+  tree address 12 bytes
+4.2/17 Crypto.SlhDsa.Address, Crypto.SlhDsa.Address.bytes
+  type 4 bytes
+4.2/18 Crypto.SlhDsa.Address, Crypto.SlhDsa.Address.bytes
+  12 bytes
+4.2/19 Crypto.SlhDsa.Address, Crypto.SlhDsa.Address.bytes
+  Figure 2. Address (ADRS)
+4.2/20 Crypto.SlhDsa.Kind, Crypto.SlhDsa.Kind.number, Crypto.SlhDsa.chain
+  The type is set to WOTS_HASH (i.e., type = 0) for a WOTS^+ hash address
+4.2/21 Crypto.SlhDsa.Kind, Crypto.SlhDsa.Kind.number, Crypto.SlhDsa.chain
+  When type is WOTS_HASH, the next word encodes the key pair address, which
+4.2/22 Crypto.SlhDsa.Kind, Crypto.SlhDsa.Kind.number, Crypto.SlhDsa.chain
+  Next is the chain address, which encodes the index of the chain within
+4.2/23 Crypto.SlhDsa.Kind, Crypto.SlhDsa.Kind.number, Crypto.SlhDsa.chain
+  layer address layer address
+4.2/24 Crypto.SlhDsa.Kind, Crypto.SlhDsa.Kind.number, Crypto.SlhDsa.chain
+  tree address tree address
+4.2/25 Crypto.SlhDsa.Kind, Crypto.SlhDsa.Kind.number, Crypto.SlhDsa.chain
+  type = 0 (WOTS_HASH) type = 1 (WOTS_PK) key pair address 4 bytes key pair
+4.2/26 Crypto.SlhDsa.Kind, Crypto.SlhDsa.Kind.number, Crypto.SlhDsa.chain
+  padding = 0 8 bytes hash address 4 bytes
+4.2/27 Crypto.SlhDsa.Kind, Crypto.SlhDsa.Kind.number, Crypto.SlhDsa.chain
+  Figure 3.
+4.2/28 Crypto.SlhDsa.Kind, Crypto.SlhDsa.Kind.number, Crypto.SlhDsa.chain
+  WOTS^+ hash address Figure 4.
+4.2/29 Crypto.SlhDsa.Kind, Crypto.SlhDsa.Kind.number, Crypto.SlhDsa.chain
+  WOTS^+ public-key compression address
+4.2/30 Crypto.SlhDsa.wotsCompress
+  The type is set to WOTS_PK (i.e., type = 1) when compressing WOTS^+
+4.2/31 Crypto.SlhDsa.wotsCompress
+  As when the type is WOTS_HASH, the next word encodes the index of the
+4.2/32 Crypto.SlhDsa.wotsCompress
+  The remaining two words of ADRS are not needed and are set to zero.
+4.2/33 Crypto.SlhDsa.treeNode, Crypto.SlhDsa.treeRecover, Crypto.SlhDsa.climb
+  The type is set to TREE (i.e., type = 2) when computing the hashes within
+4.2/34 Crypto.SlhDsa.treeNode, Crypto.SlhDsa.treeRecover, Crypto.SlhDsa.climb
+  For this type of address, the next word is always set to zero.
+4.2/35 Crypto.SlhDsa.treeNode, Crypto.SlhDsa.treeRecover, Crypto.SlhDsa.climb
+  The following word
+4.2/36 Crypto.SlhDsa.Kind.number
+  ^5The type word will have a value of 0, 1, 2, 3, 4, 5, or 6.
+4.2/37 Crypto.SlhDsa.Kind, Crypto.SlhDsa.Kind.number
+  In order to improve readability, these values will be referred to in this
+4.2/38 Crypto.SlhDsa.treeNode, Crypto.SlhDsa.treeRecover, Crypto.SlhDsa.climb
+  encodes the height of the node within the tree that is being computed,
+4.2/39 Crypto.SlhDsa.treeNode, Crypto.SlhDsa.treeRecover, Crypto.SlhDsa.climb
+  layer address
+4.2/40 Crypto.SlhDsa.treeNode, Crypto.SlhDsa.treeRecover, Crypto.SlhDsa.climb
+  tree address
+4.2/41 Crypto.SlhDsa.treeNode, Crypto.SlhDsa.treeRecover, Crypto.SlhDsa.climb
+  type = 2 (TREE) padding = 0 4 bytes tree height 4 bytes tree index 4
+4.2/42 Crypto.SlhDsa.treeNode, Crypto.SlhDsa.treeRecover, Crypto.SlhDsa.climb
+  Figure 5.
+4.2/43 Crypto.SlhDsa.treeNode, Crypto.SlhDsa.treeRecover, Crypto.SlhDsa.climb
+  Hash tree address
+4.2/44 Crypto.SlhDsa.forsNode, Crypto.SlhDsa.forsRecover
+  The type is set to FORS_TREE (i.e., type = 3) when computing hashes
+4.2/45 Crypto.SlhDsa.forsNode, Crypto.SlhDsa.forsRecover
+  The next word is the key pair address, which encodes the FORS key that is
+4.2/46 Crypto.SlhDsa.forsNode, Crypto.SlhDsa.forsRecover
+  The value is the same as the key pair address for the WOTS^+ key used to
+4.2/47 Crypto.SlhDsa.forsNode, Crypto.SlhDsa.forsRecover
+  The next two words — the tree height and tree index — encode the node
+4.2/48 Crypto.SlhDsa.forsNode, Crypto.SlhDsa.forsRecover
+  The tree height starts with zero for the leaf nodes.
+4.2/49 Crypto.SlhDsa.forsNode, Crypto.SlhDsa.forsRecover
+  The tree index is counted continuously across the k different FORS trees.
+4.2/50 Crypto.SlhDsa.forsNode, Crypto.SlhDsa.forsRecover
+  The leftmost node in the leftmost tree has an index of zero, and the
+4.2/51 Crypto.SlhDsa.forsNode, Crypto.SlhDsa.forsRecover
+  layer address = 0 layer address = 0
+4.2/52 Crypto.SlhDsa.forsNode, Crypto.SlhDsa.forsRecover
+  tree address tree address
+4.2/53 Crypto.SlhDsa.forsNode, Crypto.SlhDsa.forsRecover
+  type = 3 (FORS_TREE) type = 4 (FORS_ROOTS) key pair address 4 bytes key
+4.2/54 Crypto.SlhDsa.forsNode, Crypto.SlhDsa.forsRecover
+  padding = 0 8 bytes tree index 4 bytes
+4.2/55 Crypto.SlhDsa.forsNode, Crypto.SlhDsa.forsRecover
+  Figure 6.
+4.2/56 Crypto.SlhDsa.forsNode, Crypto.SlhDsa.forsRecover
+  FORS tree address Figure 7.
+4.2/57 Crypto.SlhDsa.forsNode, Crypto.SlhDsa.forsRecover
+  FORS tree roots compression address
+4.2/58 Crypto.SlhDsa.forsRecover
+  The type is set to FORS_ROOTS (i.e., type = 4) when compressing the k
+4.2/59 Crypto.SlhDsa.forsRecover
+  The next word is the key pair address, which has the same meaning as it
+4.2/60 Crypto.SlhDsa.forsRecover
+  The remaining two words of ADRS are not needed and are set to zero.
+4.2/61 Crypto.SlhDsa.wotsSecret
+  The type is set to WOTS_PRF (i.e., type = 5) when generating secret
+4.2/62 Crypto.SlhDsa.wotsSecret
+  The values for the other words in the address are set to the same values
+4.2/63 Crypto.SlhDsa.wotsSecret
+  The hash address is always set to zero.
+4.2/64 Crypto.SlhDsa.wotsSecret, Crypto.SlhDsa.forsSecret
+  layer address layer address = 0
+4.2/65 Crypto.SlhDsa.wotsSecret, Crypto.SlhDsa.forsSecret
+  tree address tree address
+4.2/66 Crypto.SlhDsa.wotsSecret, Crypto.SlhDsa.forsSecret
+  type = 5 (WOTS_PRF) type = 6 (FORS_PRF) key pair address 4 bytes key pair
+4.2/67 Crypto.SlhDsa.wotsSecret, Crypto.SlhDsa.forsSecret
+  Figure 8.
+4.2/68 Crypto.SlhDsa.wotsSecret, Crypto.SlhDsa.forsSecret
+  WOTS^+ key generation address Figure 9.
+4.2/69 Crypto.SlhDsa.wotsSecret, Crypto.SlhDsa.forsSecret
+  FORS key generation address
+4.2/70 Crypto.SlhDsa.forsSecret
+  The type is set to FORS_PRF (i.e., type = 6) when generating secret
+4.2/71 Crypto.SlhDsa.forsSecret
+  The values for the other words in the address are set to the same values
+4.3/1 reader
+  The algorithms in this standard make use of member functions.
+4.3/2 Crypto.SlhDsa.Address, Crypto.Lattice.part
+  If a complex data structure (e.g., an ADRS) contains a component X, then
+4.3/3 Crypto.SlhDsa.Address.withKind
+  Whenever the type in an address changes, the final 12 bytes of the
+4.3/4 Crypto.SlhDsa.Address.withKind
+  The member function ADRS.setTypeAndClear(Y) for addresses sets the type
+4.3/5 Crypto.SlhDsa.Address.bytes, Crypto.SlhDsa.Address.withKind
+  Table 1 shows alternative notation for each of the member functions that
+4.3/6 Crypto.SlhDsa.Address.bytes, Crypto.SlhDsa.Address.withKind
+  Table 1.
+4.3/7 Crypto.SlhDsa.Address.bytes, Crypto.SlhDsa.Address.withKind
+  Member functions for addresses
+4.3/8 Crypto.SlhDsa.Address.bytes, Crypto.SlhDsa.Address.withKind
+  Member function Expanded notation
+4.3/9 Crypto.SlhDsa.Address.bytes, Crypto.SlhDsa.Address.withKind
+  ADRS.setLayerAddress(l) ADRS ← toByte(l, 4) ∥ ADRS[4 ∶ 32]
+4.3/10 Crypto.SlhDsa.Address.bytes, Crypto.SlhDsa.Address.withKind
+  ADRS ← ADRS[0 ∶ 24] ∥ toByte(i, 4) ∥ ADRS[28 ∶ 32]
+4.3/11 Crypto.SlhDsa.Address.bytes, Crypto.SlhDsa.Address.withKind
+  ADRS ← ADRS[0 ∶ 28] ∥ toByte(i, 4) ADRS.setTreeIndex(i) i ←
+4.3/12 Crypto.SlhDsa.Address.bytes, Crypto.SlhDsa.Address.withKind
+  ^6As noted in Section 4.2, the type (Y) is an integer.
+4.3/13 Crypto.SlhDsa.Address.bytes, Crypto.SlhDsa.Address.withKind
+  However, in the pseudocode, the constants WOTS_HASH, WOTS_PK, TREE,
+4.4/1 Crypto.Lattice.part, Crypto.SlhDsa.join
+  If X is a byte string of length n, then X[i] for i ∈ {0, … , n − 1}
 4.4/2 Crypto.toNatBE, Crypto.ofNatBE
   A byte string may be interpreted as the big-endian representation of an
 4.4/3 Crypto.toNatBE, Crypto.ofNatBE
@@ -606,6 +886,18 @@ announcement_18/6 reader
   and then setting the byte string to be x_0x_1 … x_{n−2}x_{n−1}.
 4.4/8 Crypto.toNatBE, Crypto.ofNatBE
   Algorithm 2 is a function that converts a byte string X of length n to an
+4.4/9 Crypto.SlhDsa.base2b
+  For the WOTS^+ and FORS schemes, the messages to be signed need to be
+4.4/10 Crypto.SlhDsa.base2b
+  The base_2^b function (Algorithm 4) takes a byte string X, a bit string
+4.4/11 Crypto.SlhDsa.base2b
+  X must be at least ⌈out_len ⋅ b/8⌉ bytes in length.
+4.4/12 Crypto.SlhDsa.base2b
+  As the value of bits will never exceed b + 7, a b + 7-bit unsigned
+4.4/13 Crypto.SlhDsa.base2b
+  ^7b will be the value of lg_w when the base_2^b function is used in
+4.4/14 Crypto.SlhDsa.sets
+  For the parameter sets in this standard, lg_w is 4, and a is 6, 8, 9, 12,
 Algorithm_2/1 Crypto.toNatBE
   Algorithm 2 toInt(X, n)
 Algorithm_2/2 Crypto.toNatBE
@@ -640,8 +932,482 @@ Algorithm_3/8 Crypto.ofNatBE
   5: end for
 Algorithm_3/9 Crypto.ofNatBE
   6: return S
+Algorithm_4/1 Crypto.SlhDsa.base2b
+  Algorithm 4 base_2^b(X, b, out_len)
+Algorithm_4/2 Crypto.SlhDsa.base2b
+  Computes the base 2^b representation of X.
+Algorithm_4/3 Crypto.SlhDsa.base2b
+  Input: Byte string X of length at least ⌈(out_len⋅b)/8⌉, integer b,
+Algorithm_4/4 Crypto.SlhDsa.base2b
+  Output: Array of out_len integers in the range [0, … , 2^b − 1].
+Algorithm_4/5 Crypto.SlhDsa.base2b
+  1: in ← 0
+Algorithm_4/6 Crypto.SlhDsa.base2b
+  2: bits ← 0
+Algorithm_4/7 Crypto.SlhDsa.base2b
+  3: total ← 0
+Algorithm_4/8 Crypto.SlhDsa.base2b
+  4: for out from 0 to out_len − 1 do
+Algorithm_4/9 Crypto.SlhDsa.base2b
+  5: while bits < b do
+Algorithm_4/10 Crypto.SlhDsa.base2b
+  6: total ← (total ≪ 8) + X[in]
+Algorithm_4/11 Crypto.SlhDsa.base2b
+  7: in ← in + 1
+Algorithm_4/12 Crypto.SlhDsa.base2b
+  8: bits ← bits + 8
+Algorithm_4/13 Crypto.SlhDsa.base2b
+  9: end while
+Algorithm_4/14 Crypto.SlhDsa.base2b
+  10: bits ← bits − b
+Algorithm_4/15 Crypto.SlhDsa.base2b
+  11: baseb[out] ← (total ≫ bits) mod 2^b
+Algorithm_4/16 Crypto.SlhDsa.base2b
+  12: end for
+Algorithm_4/17 Crypto.SlhDsa.base2b
+  13: return baseb
 5/1 head
   This section describes the WOTS^+ one-time signature scheme that is a
+5/2 Crypto.SlhDsa.Params, Crypto.SlhDsa.Params.w, Crypto.SlhDsa.Params.len1, Crypto.SlhDsa.Params.len2, Crypto.SlhDsa.Params.len, Crypto.SlhDsa.sets_eq
+  WOTS^+ uses two parameters.
+5/3 Crypto.SlhDsa.Params, Crypto.SlhDsa.Params.w, Crypto.SlhDsa.Params.len1, Crypto.SlhDsa.Params.len2, Crypto.SlhDsa.Params.len, Crypto.SlhDsa.sets_eq
+  The security parameter n is the length in bytes of the messages that may
+5/4 Crypto.SlhDsa.Params, Crypto.SlhDsa.Params.w, Crypto.SlhDsa.Params.len1, Crypto.SlhDsa.Params.len2, Crypto.SlhDsa.Params.len, Crypto.SlhDsa.sets_eq
+  For the parameter sets specified in this standard, n may be 16, 24, or 32
+5/5 Crypto.SlhDsa.Params, Crypto.SlhDsa.Params.w, Crypto.SlhDsa.Params.len1, Crypto.SlhDsa.Params.len2, Crypto.SlhDsa.Params.len, Crypto.SlhDsa.sets_eq
+  The second parameter lg_w indicates the number of bits that are encoded
+5/6 Crypto.SlhDsa.Params, Crypto.SlhDsa.Params.w, Crypto.SlhDsa.Params.len1, Crypto.SlhDsa.Params.len2, Crypto.SlhDsa.Params.len, Crypto.SlhDsa.sets_eq
+  These parameters are used to compute four additional values:
+5/7 Crypto.SlhDsa.Params, Crypto.SlhDsa.Params.w, Crypto.SlhDsa.Params.len1, Crypto.SlhDsa.Params.len2, Crypto.SlhDsa.Params.len, Crypto.SlhDsa.sets_eq
+  w = 2^{lg_w} (5.1)
+5/8 Crypto.SlhDsa.Params, Crypto.SlhDsa.Params.w, Crypto.SlhDsa.Params.len1, Crypto.SlhDsa.Params.len2, Crypto.SlhDsa.Params.len, Crypto.SlhDsa.sets_eq
+  len_1 = ⌈8n/lg_w⌉ (5.2)
+5/9 Crypto.SlhDsa.Params, Crypto.SlhDsa.Params.w, Crypto.SlhDsa.Params.len1, Crypto.SlhDsa.Params.len2, Crypto.SlhDsa.Params.len, Crypto.SlhDsa.sets_eq
+  len_2 = ⌊(log_2(len_1 ⋅ (w − 1)))/lg_w⌋ + 1 (5.3)
+5/10 Crypto.SlhDsa.Params, Crypto.SlhDsa.Params.w, Crypto.SlhDsa.Params.len1, Crypto.SlhDsa.Params.len2, Crypto.SlhDsa.Params.len, Crypto.SlhDsa.sets_eq
+  len = len_1 + len_2 (5.4)
+5/11 Crypto.SlhDsa.Params, Crypto.SlhDsa.Params.w, Crypto.SlhDsa.Params.len1, Crypto.SlhDsa.Params.len2, Crypto.SlhDsa.Params.len, Crypto.SlhDsa.sets_eq
+  When lg_w = 4, w = 16, len_1 = 2n, len_2 = 3, and len = 2n + 3.
+5/12 Crypto.SlhDsa.wotsSecret, Crypto.SlhDsa.wotsPublic, Crypto.SlhDsa.wotsCompress
+  A WOTS^+ private key consists of len secret values of length n. In
+5/13 Crypto.SlhDsa.wotsSecret, Crypto.SlhDsa.wotsPublic, Crypto.SlhDsa.wotsCompress
+  Chains of length w are then created from the secret values using a
+5/14 Crypto.SlhDsa.wotsSecret, Crypto.SlhDsa.wotsPublic, Crypto.SlhDsa.wotsCompress
+  The WOTS^+ public key is computed as the hash of these public values.
+5/15 Crypto.SlhDsa.places, Crypto.SlhDsa.wotsSign
+  In order to create a signature, the 8n-bit message is first converted
+5/16 Crypto.SlhDsa.places, Crypto.SlhDsa.wotsSign
+  A checksum is then computed for this string, and the checksum is
+5/17 Crypto.SlhDsa.places, Crypto.SlhDsa.wotsSign
+  The signature consists of the appropriate entries from the chains for
+5/18 Crypto.SlhDsa.chain, Crypto.SlhDsa.base2b
+  The WOTS^+ functions make use of two helper functions: base_2^b and
+5/19 Crypto.SlhDsa.chain, Crypto.SlhDsa.base2b
+  The base_2^b function (Section 4.4) is used to break the message to be
+5/20 Crypto.SlhDsa.chain, Crypto.SlhDsa.base2b
+  The chain function (Algorithm 5) is used to compute the hash chains.
+5/21 Crypto.SlhDsa.chain, Crypto.SlhDsa.base2b
+  The chain function takes an n-byte string X and integers s and i (where i
+5/22 Crypto.SlhDsa.wotsPublic, Crypto.SlhDsa.wotsSign, Crypto.SlhDsa.wotsRecover, Crypto.SlhDsa.treeNode, Crypto.SlhDsa.treeSign, Crypto.SlhDsa.treeRecover
+  The type in ADRS must be set to WOTS_HASH, and the layer address, tree
+5/23 Crypto.SlhDsa.chain, Crypto.SlhDsa.base2b
+  The chain function updates the hash address in ADRS with each iteration
+5/24 reader
+  ^8In [10], the Winternitz parameter w is used as the second WOTS^+
+5/25 Crypto.SlhDsa.Params.w
+  This standard uses the parameter lg_w = log_2(w) to simplify notation.
+5/26 Crypto.SlhDsa.chain, Crypto.SlhDsa.base2b
+  ^9A start index of 0 indicates the beginning of the chain.
+Algorithm_5/1 Crypto.SlhDsa.chain
+  Algorithm 5 chain(X, i, s, PK.seed, ADRS)
+Algorithm_5/2 Crypto.SlhDsa.chain
+  Chaining function used in WOTS^+ .
+Algorithm_5/3 Crypto.SlhDsa.chain
+  Input: Input string X, start index i, number of steps s, public seed
+Algorithm_5/4 Crypto.SlhDsa.chain
+  Output: Value of F iterated s times on X.
+Algorithm_5/5 Crypto.SlhDsa.chain
+  1: tmp ← X
+Algorithm_5/6 Crypto.SlhDsa.chain
+  2: for j from i to i + s − 1 do
+Algorithm_5/7 Crypto.SlhDsa.chain
+  3: ADRS.setHashAddress(j)
+Algorithm_5/8 Crypto.SlhDsa.chain
+  4: tmp ← F(PK.seed, ADRS, tmp)
+Algorithm_5/9 Crypto.SlhDsa.chain
+  5: end for
+Algorithm_5/10 Crypto.SlhDsa.chain
+  6: return tmp
+5.1/1 Crypto.SlhDsa.wotsPublic, Crypto.SlhDsa.wotsSecret, Crypto.SlhDsa.wotsCompress
+  The wots_pkGen function (Algorithm 6) generates WOTS^+ public keys.
+5.1/2 Crypto.SlhDsa.wotsPublic, Crypto.SlhDsa.wotsSecret, Crypto.SlhDsa.wotsCompress
+  It takes SK.seed and PK.seed from the SLH-DSA private key and an address
+5.1/3 Crypto.SlhDsa.treeNode, Crypto.SlhDsa.hypertreeSign, Crypto.SlhDsa.rootOf
+  The type in the address ADRS must be set to WOTS_HASH, and the layer
+5.1/4 Crypto.SlhDsa.wotsPublic, Crypto.SlhDsa.wotsSecret, Crypto.SlhDsa.wotsCompress
+  Lines 4 through 9 in Algorithm 6 generate the public values, as described
+5.1/5 Crypto.SlhDsa.wotsPublic, Crypto.SlhDsa.wotsSecret, Crypto.SlhDsa.wotsCompress
+  For each of the len public values, the corresponding secret value is
+Algorithm_6/1 Crypto.SlhDsa.wotsPublic, Crypto.SlhDsa.wotsSecret, Crypto.SlhDsa.wotsCompress
+  Algorithm 6 wots_pkGen(SK.seed, PK.seed, ADRS)
+Algorithm_6/2 Crypto.SlhDsa.wotsPublic, Crypto.SlhDsa.wotsSecret, Crypto.SlhDsa.wotsCompress
+  Generates a WOTS^+ public key.
+Algorithm_6/3 Crypto.SlhDsa.wotsPublic, Crypto.SlhDsa.wotsSecret, Crypto.SlhDsa.wotsCompress
+  Input: Secret seed SK.seed, public seed PK.seed, address ADRS.
+Algorithm_6/4 Crypto.SlhDsa.wotsPublic, Crypto.SlhDsa.wotsSecret, Crypto.SlhDsa.wotsCompress
+  Output: WOTS^+ public key pk.
+Algorithm_6/5 Crypto.SlhDsa.wotsPublic, Crypto.SlhDsa.wotsSecret, Crypto.SlhDsa.wotsCompress
+  1: skADRS ← ADRS ▷ copy address to create key generation key address
+Algorithm_6/6 Crypto.SlhDsa.wotsPublic, Crypto.SlhDsa.wotsSecret, Crypto.SlhDsa.wotsCompress
+  2: skADRS.setTypeAndClear(WOTS_PRF)
+Algorithm_6/7 Crypto.SlhDsa.wotsPublic, Crypto.SlhDsa.wotsSecret, Crypto.SlhDsa.wotsCompress
+  3: skADRS.setKeyPairAddress(ADRS.getKeyPairAddress())
+Algorithm_6/8 Crypto.SlhDsa.wotsPublic, Crypto.SlhDsa.wotsSecret, Crypto.SlhDsa.wotsCompress
+  4: for i from 0 to len − 1 do
+Algorithm_6/9 Crypto.SlhDsa.wotsPublic, Crypto.SlhDsa.wotsSecret, Crypto.SlhDsa.wotsCompress
+  5: skADRS.setChainAddress(i)
+Algorithm_6/10 Crypto.SlhDsa.wotsPublic, Crypto.SlhDsa.wotsSecret, Crypto.SlhDsa.wotsCompress
+  6: sk ← PRF(PK.seed, SK.seed, skADRS) ▷ compute secret value for
+Algorithm_6/11 Crypto.SlhDsa.wotsPublic, Crypto.SlhDsa.wotsSecret, Crypto.SlhDsa.wotsCompress
+  7: ADRS.setChainAddress(i)
+Algorithm_6/12 Crypto.SlhDsa.wotsPublic, Crypto.SlhDsa.wotsSecret, Crypto.SlhDsa.wotsCompress
+  8: tmp[i] ← chain(sk, 0, w − 1, PK.seed, ADRS) ▷ compute public
+Algorithm_6/13 Crypto.SlhDsa.wotsPublic, Crypto.SlhDsa.wotsSecret, Crypto.SlhDsa.wotsCompress
+  9: end for
+Algorithm_6/14 Crypto.SlhDsa.wotsPublic, Crypto.SlhDsa.wotsSecret, Crypto.SlhDsa.wotsCompress
+  10: wotspkADRS ← ADRS ▷ copy address to create WOTS^+public key
+Algorithm_6/15 Crypto.SlhDsa.wotsPublic, Crypto.SlhDsa.wotsSecret, Crypto.SlhDsa.wotsCompress
+  11: wotspkADRS.setTypeAndClear(WOTS_PK)
+Algorithm_6/16 Crypto.SlhDsa.wotsPublic, Crypto.SlhDsa.wotsSecret, Crypto.SlhDsa.wotsCompress
+  12: wotspkADRS.setKeyPairAddress(ADRS.getKeyPairAddress())
+Algorithm_6/17 Crypto.SlhDsa.wotsPublic, Crypto.SlhDsa.wotsSecret, Crypto.SlhDsa.wotsCompress
+  13: pk ← T_{len}(PK.seed, wotspkADRS, tmp) ▷ compress public key
+Algorithm_6/18 Crypto.SlhDsa.wotsPublic, Crypto.SlhDsa.wotsSecret, Crypto.SlhDsa.wotsCompress
+  14: return pk
+5.2/1 Crypto.SlhDsa.wotsSign, Crypto.SlhDsa.places
+  A WOTS^+ signature is an array of len byte strings of length n, as shown
+5.2/2 Crypto.SlhDsa.wotsSign, Crypto.SlhDsa.places
+  The wots_sign function (Algorithm 7) generates the signature by
+5.2/3 Crypto.SlhDsa.wotsSign, Crypto.SlhDsa.places
+  A checksum is computed over M (lines 3 through 5).
+5.2/4 Crypto.SlhDsa.wotsSign, Crypto.SlhDsa.places
+  The checksum is converted to a byte string, which is then converted into
+5.2/5 Crypto.SlhDsa.wotsSign, Crypto.SlhDsa.places
+  The len_2 integers that represent the checksum are appended to the len_1
+5.2/6 Crypto.SlhDsa.wotsSign, Crypto.SlhDsa.wotsSecret, Crypto.SlhDsa.chain
+  For each of these integers, lines 12 and 13 compute the secret value for
+5.2/7 Crypto.SlhDsa.wotsSign, Crypto.SlhDsa.places
+  The selected nodes are concatenated to form the WOTS^+ signature.
+5.2/8 Crypto.SlhDsa.wotsSign, Crypto.SlhDsa.places
+  sig_{ots}[0] n bytes
+5.2/9 Crypto.SlhDsa.wotsSign, Crypto.SlhDsa.places
+  ⋯ sig_{ots}[len − 1] n bytes
+5.2/10 Crypto.SlhDsa.wotsSign, Crypto.SlhDsa.places
+  Figure 10.
+5.2/11 Crypto.SlhDsa.wotsSign, Crypto.SlhDsa.places
+  WOTS^+ signature data format
+5.2/12 Crypto.SlhDsa.wotsSign, Crypto.SlhDsa.places
+  In addition to the n-byte message to be signed, wots_sign takes SK.seed
+5.2/13 Crypto.SlhDsa.treeSign, Crypto.SlhDsa.hypertreeSign
+  The type in the address ADRS must be set to WOTS_HASH, and the layer
+5.2/14 Crypto.SlhDsa.wotsSign, Crypto.SlhDsa.places
+  ^{10}In SLH-DSA, the message M that is signed using WOTS^+ is either an
+5.2/15 Crypto.SlhDsa.wotsSign, Crypto.SlhDsa.places
+  ^{11}In the case that lg_w = 4, the n-byte message is converted into an
+5.2/16 Crypto.SlhDsa.wotsSign, Crypto.SlhDsa.places
+  The checksum is encoded as two bytes with the least significant four bits
+Algorithm_7/1 Crypto.SlhDsa.wotsSign, Crypto.SlhDsa.places, Crypto.SlhDsa.wotsSecret
+  Algorithm 7 wots_sign(M, SK.seed, PK.seed, ADRS)
+Algorithm_7/2 Crypto.SlhDsa.wotsSign, Crypto.SlhDsa.places, Crypto.SlhDsa.wotsSecret
+  Generates a WOTS^+ signature on an n-byte message.
+Algorithm_7/3 Crypto.SlhDsa.wotsSign, Crypto.SlhDsa.places, Crypto.SlhDsa.wotsSecret
+  Input: Message M, secret seed SK.seed, public seed PK.seed, address ADRS.
+Algorithm_7/4 Crypto.SlhDsa.wotsSign, Crypto.SlhDsa.places, Crypto.SlhDsa.wotsSecret
+  Output: WOTS^+ signature sig.
+Algorithm_7/5 Crypto.SlhDsa.wotsSign, Crypto.SlhDsa.places, Crypto.SlhDsa.wotsSecret
+  1: csum ← 0
+Algorithm_7/6 Crypto.SlhDsa.wotsSign, Crypto.SlhDsa.places, Crypto.SlhDsa.wotsSecret
+  2: msg ← base_2^b(M, lg_w, len_1) ▷ convert message to base w
+Algorithm_7/7 Crypto.SlhDsa.wotsSign, Crypto.SlhDsa.places, Crypto.SlhDsa.wotsSecret
+  3: for i from 0 to len_1 − 1 do ▷ compute checksum
+Algorithm_7/8 Crypto.SlhDsa.wotsSign, Crypto.SlhDsa.places, Crypto.SlhDsa.wotsSecret
+  4: csum ← csum + w − 1 − msg[i]
+Algorithm_7/9 Crypto.SlhDsa.wotsSign, Crypto.SlhDsa.places, Crypto.SlhDsa.wotsSecret
+  5: end for
+Algorithm_7/10 Crypto.SlhDsa.wotsSign, Crypto.SlhDsa.places, Crypto.SlhDsa.wotsSecret
+  6: csum ← csum ≪ ((8 − ((len_2 ⋅ lg_w) mod 8)) mod 8) ▷ for
+Algorithm_7/11 Crypto.SlhDsa.wotsSign, Crypto.SlhDsa.places, Crypto.SlhDsa.wotsSecret
+  7: msg ← msg ∥ base_2^b (toByte (csum, ⌈(len_2⋅lg_w)/8⌉) ,
+Algorithm_7/12 Crypto.SlhDsa.wotsSign, Crypto.SlhDsa.places, Crypto.SlhDsa.wotsSecret
+  8: skADRS ← ADRS ▷ copy address to create key generation key address
+Algorithm_7/13 Crypto.SlhDsa.wotsSign, Crypto.SlhDsa.places, Crypto.SlhDsa.wotsSecret
+  9: skADRS.setTypeAndClear(WOTS_PRF)
+Algorithm_7/14 Crypto.SlhDsa.wotsSign, Crypto.SlhDsa.places, Crypto.SlhDsa.wotsSecret
+  10: skADRS.setKeyPairAddress(ADRS.getKeyPairAddress())
+Algorithm_7/15 Crypto.SlhDsa.wotsSign, Crypto.SlhDsa.places, Crypto.SlhDsa.wotsSecret
+  11: for i from 0 to len − 1 do
+Algorithm_7/16 Crypto.SlhDsa.wotsSign, Crypto.SlhDsa.places, Crypto.SlhDsa.wotsSecret
+  12: skADRS.setChainAddress(i)
+Algorithm_7/17 Crypto.SlhDsa.wotsSign, Crypto.SlhDsa.places, Crypto.SlhDsa.wotsSecret
+  13: sk ← PRF(PK.seed, SK.seed, skADRS) ▷ compute chain i secret value
+Algorithm_7/18 Crypto.SlhDsa.wotsSign, Crypto.SlhDsa.places, Crypto.SlhDsa.wotsSecret
+  14: ADRS.setChainAddress(i)
+Algorithm_7/19 Crypto.SlhDsa.wotsSign, Crypto.SlhDsa.places, Crypto.SlhDsa.wotsSecret
+  15: sig[i] ← chain(sk, 0, msg[i], PK.seed, ADRS) ▷ compute chain i
+Algorithm_7/20 Crypto.SlhDsa.wotsSign, Crypto.SlhDsa.places, Crypto.SlhDsa.wotsSecret
+  16: end for
+Algorithm_7/21 Crypto.SlhDsa.wotsSign, Crypto.SlhDsa.places, Crypto.SlhDsa.wotsSecret
+  17: return sig
+5.3/1 Crypto.SlhDsa.wotsRecover, Crypto.SlhDsa.places
+  Verifying a WOTS^+ signature involves computing a public-key value from a
+5.3/2 Crypto.SlhDsa.hypertreeRecover, Crypto.SlhDsa.hypertreeVerify
+  Verification succeeds if the correct public-key value is computed, which
+5.3/3 Crypto.SlhDsa.wotsRecover, Crypto.SlhDsa.places
+  This section describes wots_pkFromSig (Algorithm 8), a function that
+5.3/4 Crypto.SlhDsa.wotsRecover, Crypto.SlhDsa.places
+  In addition to an n-byte message M and a len ⋅ n-byte signature sig,
+5.3/5 Crypto.SlhDsa.treeRecover, Crypto.SlhDsa.hypertreeRecover
+  The type of the address ADRS must be set to WOTS_HASH, and the layer
+5.3/6 Crypto.SlhDsa.wotsRecover, Crypto.SlhDsa.places
+  Lines 1 through 7 of wots_pkFromSig are the same as lines 1 through 7 of
+5.3/7 Crypto.SlhDsa.wotsRecover, Crypto.SlhDsa.places
+  Lines 8 through 11 of wots_pkFromSig compute the end nodes for each of
+5.3/8 Crypto.SlhDsa.wotsRecover, Crypto.SlhDsa.wotsCompress
+  Finally, as with lines 10 through 13 of Algorithm 6, the computed
+Algorithm_8/1 Crypto.SlhDsa.wotsRecover, Crypto.SlhDsa.places, Crypto.SlhDsa.wotsCompress
+  Algorithm 8 wots_pkFromSig(sig, M, PK.seed, ADRS)
+Algorithm_8/2 Crypto.SlhDsa.wotsRecover, Crypto.SlhDsa.places, Crypto.SlhDsa.wotsCompress
+  Computes a WOTS^+ public key from a message and its signature.
+Algorithm_8/3 Crypto.SlhDsa.wotsRecover, Crypto.SlhDsa.places, Crypto.SlhDsa.wotsCompress
+  Input: WOTS^+ signature sig, message M, public seed PK.seed, address
+Algorithm_8/4 Crypto.SlhDsa.wotsRecover, Crypto.SlhDsa.places, Crypto.SlhDsa.wotsCompress
+  Output: WOTS^+ public key pk_{sig} derived from sig.
+Algorithm_8/5 Crypto.SlhDsa.wotsRecover, Crypto.SlhDsa.places, Crypto.SlhDsa.wotsCompress
+  1: csum ← 0
+Algorithm_8/6 Crypto.SlhDsa.wotsRecover, Crypto.SlhDsa.places, Crypto.SlhDsa.wotsCompress
+  2: msg ← base_2^b(M, lg_w, len_1) ▷ convert message to base w
+Algorithm_8/7 Crypto.SlhDsa.wotsRecover, Crypto.SlhDsa.places, Crypto.SlhDsa.wotsCompress
+  3: for i from 0 to len_1 − 1 do ▷ compute checksum
+Algorithm_8/8 Crypto.SlhDsa.wotsRecover, Crypto.SlhDsa.places, Crypto.SlhDsa.wotsCompress
+  4: csum ← csum + w − 1 − msg[i]
+Algorithm_8/9 Crypto.SlhDsa.wotsRecover, Crypto.SlhDsa.places, Crypto.SlhDsa.wotsCompress
+  5: end for
+Algorithm_8/10 Crypto.SlhDsa.wotsRecover, Crypto.SlhDsa.places, Crypto.SlhDsa.wotsCompress
+  6: csum ← csum ≪ ((8 − ((len_2 ⋅ lg_w) mod 8)) mod 8) ▷ for
+Algorithm_8/11 Crypto.SlhDsa.wotsRecover, Crypto.SlhDsa.places, Crypto.SlhDsa.wotsCompress
+  7: msg ← msg ∥ base_2^b (toByte (csum, ⌈(len_2⋅lg_w)/8⌉) ,
+Algorithm_8/12 Crypto.SlhDsa.wotsRecover, Crypto.SlhDsa.places, Crypto.SlhDsa.wotsCompress
+  8: for i from 0 to len − 1 do
+Algorithm_8/13 Crypto.SlhDsa.wotsRecover, Crypto.SlhDsa.places, Crypto.SlhDsa.wotsCompress
+  9: ADRS.setChainAddress(i)
+Algorithm_8/14 Crypto.SlhDsa.wotsRecover, Crypto.SlhDsa.places, Crypto.SlhDsa.wotsCompress
+  10: tmp[i] ← chain(sig[i], msg[i], w − 1 − msg[i], PK.seed, ADRS)
+Algorithm_8/15 Crypto.SlhDsa.wotsRecover, Crypto.SlhDsa.places, Crypto.SlhDsa.wotsCompress
+  11: end for
+Algorithm_8/16 Crypto.SlhDsa.wotsRecover, Crypto.SlhDsa.places, Crypto.SlhDsa.wotsCompress
+  12: wotspkADRS ← ADRS ▷ copy address to create WOTS^+ public key
+Algorithm_8/17 Crypto.SlhDsa.wotsRecover, Crypto.SlhDsa.places, Crypto.SlhDsa.wotsCompress
+  13: wotspkADRS.setTypeAndClear(WOTS_PK)
+Algorithm_8/18 Crypto.SlhDsa.wotsRecover, Crypto.SlhDsa.places, Crypto.SlhDsa.wotsCompress
+  14: wotspkADRS.setKeyPairAddress(ADRS.getKeyPairAddress())
+Algorithm_8/19 Crypto.SlhDsa.wotsRecover, Crypto.SlhDsa.places, Crypto.SlhDsa.wotsCompress
+  15: pk_{sig} ← T_{len}(PK.seed, wotspkADRS, tmp)
+Algorithm_8/20 Crypto.SlhDsa.wotsRecover, Crypto.SlhDsa.places, Crypto.SlhDsa.wotsCompress
+  16: return pk_{sig}
+6/1 Crypto.SlhDsa.treeSign, Crypto.SlhDsa.treeNode, Crypto.SlhDsa.Params.treeSignatureSize
+  XMSS extends the WOTS^+ signature scheme into one that can sign multiple
+6/2 Crypto.SlhDsa.treeSign, Crypto.SlhDsa.treeNode, Crypto.SlhDsa.Params.treeSignatureSize
+  A Merkle tree [13] of height ℎ^′ is used to allow 2^{ℎ^′} WOTS^+
+6/3 Crypto.SlhDsa.treeSign, Crypto.SlhDsa.treeNode, Crypto.SlhDsa.Params.treeSignatureSize
+  An XMSS signature is (ℎ^′ + len) ⋅ n bytes in length and consists
+6/4 Crypto.SlhDsa.treeSign, Crypto.SlhDsa.treeNode, Crypto.SlhDsa.Params.treeSignatureSize
+  The authentication path is an array of nodes from the Merkle tree — one
+6/5 Crypto.SlhDsa.treeSign, Crypto.SlhDsa.treeNode, Crypto.SlhDsa.Params.treeSignatureSize
+  len ⋅ n
+6/6 Crypto.SlhDsa.treeSign, Crypto.SlhDsa.treeNode, Crypto.SlhDsa.Params.treeSignatureSize
+  SIG_{WOTS^+}
+6/7 Crypto.SlhDsa.treeSign, Crypto.SlhDsa.treeNode, Crypto.SlhDsa.Params.treeSignatureSize
+  bytes AUTH[0] n bytes
+6/8 Crypto.SlhDsa.treeSign, Crypto.SlhDsa.treeNode, Crypto.SlhDsa.Params.treeSignatureSize
+  ⋯ AUTH[ℎ^′ − 1] n bytes
+6/9 Crypto.SlhDsa.treeSign, Crypto.SlhDsa.treeNode, Crypto.SlhDsa.Params.treeSignatureSize
+  Figure 11.
+6/10 Crypto.SlhDsa.treeSign, Crypto.SlhDsa.treeNode, Crypto.SlhDsa.Params.treeSignatureSize
+  XMSS signature data format
+6.1/1 Crypto.SlhDsa.treeNode
+  The xmss_node function (Algorithm 9) computes the nodes of an XMSS tree.
+6.1/2 Crypto.SlhDsa.treeNode
+  The xmss_node function takes as input SK.seed and PK.seed from the
+6.1/3 Crypto.SlhDsa.hypertreeSign, Crypto.SlhDsa.rootOf
+  The address ADRS must have the layer address and tree address set to the
+6.1/4 Crypto.SlhDsa.treeNode, Crypto.SlhDsa.treeSign, Crypto.SlhDsa.rootOf
+  The target node height and index must satisfy z ≤ ℎ^′ and i <
+6.1/5 Crypto.SlhDsa.treeNode
+  Each node in an XMSS tree is the root of a subtree, and Algorithm 9
+6.1/6 Crypto.SlhDsa.treeNode
+  If the subtree consists of a single leaf node, then the function simply
+6.1/7 Crypto.SlhDsa.treeNode
+  Otherwise, the function computes the roots of the left subtree (line 6)
+6.1/8 Crypto.SlhDsa.treeNode
+  ^{12}The Merkle tree formed from the 2^{ℎ^′} WOTS^+ keys of an XMSS
+Algorithm_9/1 Crypto.SlhDsa.treeNode
+  Algorithm 9 xmss_node(SK.seed, i, z, PK.seed, ADRS)
+Algorithm_9/2 Crypto.SlhDsa.treeNode
+  Computes the root of a Merkle subtree of WOTS^+ public keys.
+Algorithm_9/3 Crypto.SlhDsa.treeNode
+  Input: Secret seed SK.seed, target node index i, target node height z,
+Algorithm_9/4 Crypto.SlhDsa.treeNode
+  Output: n-byte root node.
+Algorithm_9/5 Crypto.SlhDsa.treeNode
+  1: if z = 0 then
+Algorithm_9/6 Crypto.SlhDsa.treeNode
+  2: ADRS.setTypeAndClear(WOTS_HASH)
+Algorithm_9/7 Crypto.SlhDsa.treeNode
+  3: ADRS.setKeyPairAddress(i)
+Algorithm_9/8 Crypto.SlhDsa.treeNode
+  4: node ← wots_pkGen(SK.seed, PK.seed, ADRS)
+Algorithm_9/9 Crypto.SlhDsa.treeNode
+  5: else
+Algorithm_9/10 Crypto.SlhDsa.treeNode
+  6: lnode ← xmss_node(SK.seed, 2i, z − 1, PK.seed, ADRS)
+Algorithm_9/11 Crypto.SlhDsa.treeNode
+  7: rnode ← xmss_node(SK.seed, 2i + 1, z − 1, PK.seed, ADRS)
+Algorithm_9/12 Crypto.SlhDsa.treeNode
+  8: ADRS.setTypeAndClear(TREE)
+Algorithm_9/13 Crypto.SlhDsa.treeNode
+  9: ADRS.setTreeHeight(z)
+Algorithm_9/14 Crypto.SlhDsa.treeNode
+  10: ADRS.setTreeIndex(i)
+Algorithm_9/15 Crypto.SlhDsa.treeNode
+  11: node ← H(PK.seed, ADRS, lnode ∥ rnode)
+Algorithm_9/16 Crypto.SlhDsa.treeNode
+  12: end if
+Algorithm_9/17 Crypto.SlhDsa.treeNode
+  13: return node
+6.2/1 Crypto.SlhDsa.treeSign
+  The xmss_sign function (Algorithm 10) creates an XMSS signature on an
+6.2/2 Crypto.SlhDsa.treeSign
+  In addition to M, xmss_sign takes SK.seed and PK.seed from the SLH-DSA
+6.2/3 Crypto.SlhDsa.hypertreeSign
+  The address ADRS must have the layer address and tree address set to the
+6.2/4 Crypto.SlhDsa.treeSign
+  The authentication path consists of the sibling nodes of each node that
+6.2/5 Crypto.SlhDsa.treeSign
+  For example, in Figure 12, if the message is signed with K_2, then K_2,
+6.2/6 Crypto.SlhDsa.treeSign
+  In line 2 of Algorithm 10, ⌊idx/2^j⌋ is the on path node, and
+6.2/7 Crypto.SlhDsa.treeSign
+  Line 3 computes the value of the authentication path node.
+6.2/8 Crypto.SlhDsa.treeSign
+  ^{13}In SLH-DSA, the message M that is signed using XMSS is either an
+Algorithm_10/1 Crypto.SlhDsa.treeSign
+  Algorithm 10 xmss_sign(M, SK.seed, idx, PK.seed, ADRS)
+Algorithm_10/2 Crypto.SlhDsa.treeSign
+  Generates an XMSS signature.
+Algorithm_10/3 Crypto.SlhDsa.treeSign
+  Input: n-byte message M, secret seed SK.seed, index idx, public seed
+Algorithm_10/4 Crypto.SlhDsa.treeSign
+  address ADRS.
+Algorithm_10/5 Crypto.SlhDsa.treeSign
+  Output: XMSS signature SIG_{XMSS} = (sig ∥ AUTH).
+Algorithm_10/6 Crypto.SlhDsa.treeSign
+  1: for j from 0 to ℎ^′ − 1 do ▷ build authentication path
+Algorithm_10/7 Crypto.SlhDsa.treeSign
+  2: k ← ⌊idx/2^j⌋ ⊕ 1
+Algorithm_10/8 Crypto.SlhDsa.treeSign
+  3: AUTH[j] ← xmss_node(SK.seed, k, j, PK.seed, ADRS)
+Algorithm_10/9 Crypto.SlhDsa.treeSign
+  4: end for
+Algorithm_10/10 Crypto.SlhDsa.treeSign
+  5: ADRS.setTypeAndClear(WOTS_HASH)
+Algorithm_10/11 Crypto.SlhDsa.treeSign
+  6: ADRS.setKeyPairAddress(idx)
+Algorithm_10/12 Crypto.SlhDsa.treeSign
+  7: sig ← wots_sign(M, SK.seed, PK.seed, ADRS)
+Algorithm_10/13 Crypto.SlhDsa.treeSign
+  8: SIG_{XMSS} ← sig ∥ AUTH
+Algorithm_10/14 Crypto.SlhDsa.treeSign
+  9: return SIG_{XMSS}
+Algorithm_10/15 Crypto.SlhDsa.treeNode
+  n_{3,0} = H(n_{2,0} ∥ n_{2,1})
+Algorithm_10/16 Crypto.SlhDsa.treeNode
+  P P P P P P
+Algorithm_10/17 Crypto.SlhDsa.treeNode
+  n_{2,0} = H(n_{1,0} ∥ n_{1,1}) n_{2,1} = H(n_{1,2} ∥ n_{1,3})
+Algorithm_10/18 Crypto.SlhDsa.treeNode
+  n_{1,0} = H(K_0 ∥ K_1) n_{1,1} = H(K_2 ∥ K_3) n_{1,2} = H(K_4 ∥
+Algorithm_10/19 Crypto.SlhDsa.treeNode
+  K_0 K_1 K_2 K_3 K_4 K_5 K_6 K_7
+Algorithm_10/20 Crypto.SlhDsa.treeNode
+  Figure 12.
+Algorithm_10/21 Crypto.SlhDsa.treeNode
+  Merkle hash tree
+6.3/1 Crypto.SlhDsa.treeRecover, Crypto.SlhDsa.climb
+  Verifying an XMSS signature involves computing a public-key value from a
+6.3/2 Crypto.SlhDsa.hypertreeRecover, Crypto.SlhDsa.hypertreeVerify
+  Verification succeeds if the correct public-key value is computed, which
+6.3/3 Crypto.SlhDsa.treeRecover, Crypto.SlhDsa.climb
+  This section describes xmss_pkFromSig (Algorithm 11), a function that
+6.3/4 Crypto.SlhDsa.treeRecover, Crypto.SlhDsa.climb
+  In addition to an n-byte message M and an (len+ℎ^′)⋅n-byte
+6.3/5 Crypto.SlhDsa.hypertreeRecover, Crypto.SlhDsa.hypertreeSign
+  The address ADRS must be set to the layer address and tree address of the
+6.3/6 Crypto.SlhDsa.treeRecover, Crypto.SlhDsa.climb
+  Algorithm 11 begins by computing the WOTS^+ public key in lines 1 through
+6.3/7 Crypto.SlhDsa.treeRecover, Crypto.SlhDsa.climb
+  The root is then computed in lines 6 through 18.
+6.3/8 Crypto.SlhDsa.treeRecover, Crypto.SlhDsa.climb
+  Starting with the leaf node (i.e., the WOTS^+ public key), a node at each
+6.3/9 Crypto.SlhDsa.treeRecover, Crypto.SlhDsa.climb
+  In lines 12 and 15, AUTH is interpreted as an array of ℎ^′ n-byte
+Algorithm_11/1 Crypto.SlhDsa.treeRecover, Crypto.SlhDsa.climb
+  Algorithm 11 xmss_pkFromSig(idx, SIG_{XMSS}, M, PK.seed, ADRS)
+Algorithm_11/2 Crypto.SlhDsa.treeRecover, Crypto.SlhDsa.climb
+  Computes an XMSS public key from an XMSS signature.
+Algorithm_11/3 Crypto.SlhDsa.treeRecover, Crypto.SlhDsa.climb
+  Input: Index idx, XMSS signature SIG_{XMSS} = (sig ∥ AUTH), n-byte
+Algorithm_11/4 Crypto.SlhDsa.treeRecover, Crypto.SlhDsa.climb
+  public seed PK.seed, address ADRS.
+Algorithm_11/5 Crypto.SlhDsa.treeRecover, Crypto.SlhDsa.climb
+  Output: n-byte root value node[0].
+Algorithm_11/6 Crypto.SlhDsa.treeRecover, Crypto.SlhDsa.climb
+  1: ADRS.setTypeAndClear(WOTS_HASH) ▷ compute WOTS^+ pk from WOTS^+ sig
+Algorithm_11/7 Crypto.SlhDsa.treeRecover, Crypto.SlhDsa.climb
+  2: ADRS.setKeyPairAddress(idx)
+Algorithm_11/8 Crypto.SlhDsa.treeRecover, Crypto.SlhDsa.climb
+  3: sig ← SIG_{XMSS}.getWOTSSig() ▷ SIG_{XMSS}[0 ∶ len ⋅ n]
+Algorithm_11/9 Crypto.SlhDsa.treeRecover, Crypto.SlhDsa.climb
+  4: AUTH ← SIG_{XMSS}.getXMSSAUTH() ▷ SIG_{XMSS}[len ⋅ n ∶ (len +
+Algorithm_11/10 Crypto.SlhDsa.treeRecover, Crypto.SlhDsa.climb
+  5: node[0] ← wots_pkFromSig(sig, M, PK.seed, ADRS)
+Algorithm_11/11 Crypto.SlhDsa.treeRecover, Crypto.SlhDsa.climb
+  6: ADRS.setTypeAndClear(TREE) ▷ compute root from WOTS^+ pk and AUTH
+Algorithm_11/12 Crypto.SlhDsa.treeRecover, Crypto.SlhDsa.climb
+  7: ADRS.setTreeIndex(idx)
+Algorithm_11/13 Crypto.SlhDsa.treeRecover, Crypto.SlhDsa.climb
+  8: for k from 0 to ℎ^′ − 1 do
+Algorithm_11/14 Crypto.SlhDsa.treeRecover, Crypto.SlhDsa.climb
+  9: ADRS.setTreeHeight(k + 1)
+Algorithm_11/15 Crypto.SlhDsa.treeRecover, Crypto.SlhDsa.climb
+  10: if ⌊idx/2^k⌋ is even then
+Algorithm_11/16 Crypto.SlhDsa.treeRecover, Crypto.SlhDsa.climb
+  11: ADRS.setTreeIndex(ADRS.getTreeIndex()/2)
+Algorithm_11/17 Crypto.SlhDsa.treeRecover, Crypto.SlhDsa.climb
+  12: node[1] ← H(PK.seed, ADRS, node[0] ∥ AUTH[k])
+Algorithm_11/18 Crypto.SlhDsa.treeRecover, Crypto.SlhDsa.climb
+  13: else
+Algorithm_11/19 Crypto.SlhDsa.treeRecover, Crypto.SlhDsa.climb
+  14: ADRS.setTreeIndex((ADRS.getTreeIndex() − 1)/2)
+Algorithm_11/20 Crypto.SlhDsa.treeRecover, Crypto.SlhDsa.climb
+  15: node[1] ← H(PK.seed, ADRS, AUTH[k] ∥ node[0])
+Algorithm_11/21 Crypto.SlhDsa.treeRecover, Crypto.SlhDsa.climb
+  16: end if
+Algorithm_11/22 Crypto.SlhDsa.treeRecover, Crypto.SlhDsa.climb
+  17: node[0] ← node[1]
+Algorithm_11/23 Crypto.SlhDsa.treeRecover, Crypto.SlhDsa.climb
+  18: end for
+Algorithm_11/24 Crypto.SlhDsa.treeRecover, Crypto.SlhDsa.climb
+  19: return node[0]
 7/1 reader
   SLH-DSA requires a very large number of WOTS^+ keys to sign FORS public
 7/2 reader
@@ -650,10 +1416,354 @@ Algorithm_3/9 Crypto.ofNatBE
   As depicted in Figure 1, a hypertree is a tree of XMSS trees.
 7/4 reader
   The XMSS keys at the lowest layer are used to sign FORS public keys
+7/5 Crypto.SlhDsa.Params, Crypto.SlhDsa.sets_eq, Crypto.SlhDsa.hypertreeSign
+  The hypertree has d layers of XMSS trees with each XMSS tree being a
+7/6 Crypto.SlhDsa.Params, Crypto.SlhDsa.sets_eq, Crypto.SlhDsa.hypertreeSign
+  The top layer (layer d − 1) is a single XMSS tree, and the public key
+7/7 Crypto.SlhDsa.Params, Crypto.SlhDsa.sets_eq, Crypto.SlhDsa.hypertreeSign
+  The next layer down has 2^{ℎ^′} XMSS trees, and the public key of
+7/8 Crypto.SlhDsa.Params, Crypto.SlhDsa.sets_eq, Crypto.SlhDsa.hypertreeSign
+  The lowest layer has 2^{ℎ−ℎ^′} XMSS trees, providing 2^ℎ WOTS^+
+7.1/1 Crypto.SlhDsa.hypertreeSign, Crypto.SlhDsa.Params.treeSignatureSize
+  A hypertree signature is (ℎ + d ⋅ len) ⋅ n bytes in length and
+7.1/2 Crypto.SlhDsa.hypertreeSign, Crypto.SlhDsa.Params.treeSignatureSize
+  XMSS signature SIG_{XMSS} (layer 0) (ℎ^′ + len) ⋅ n bytes XMSS
+7.1/3 Crypto.SlhDsa.hypertreeSign, Crypto.SlhDsa.Params.treeSignatureSize
+  ⋯ XMSS signature SIG_{XMSS} (layer d − 1) (ℎ^′ + len) ⋅ n bytes
+7.1/4 Crypto.SlhDsa.hypertreeSign, Crypto.SlhDsa.Params.treeSignatureSize
+  Figure 13.
+7.1/5 Crypto.SlhDsa.hypertreeSign, Crypto.SlhDsa.Params.treeSignatureSize
+  HT signature data format
+7.1/6 Crypto.SlhDsa.hypertreeSign, Crypto.SlhDsa.Params.treeSignatureSize
+  In addition to the n-byte message M,^{14} the ht_sign function (Algorithm
+7.1/7 Crypto.SlhDsa.hypertreeSign, Crypto.SlhDsa.Params.treeSignatureSize
+  Algorithm 12 begins in lines 1 through 3 by signing M with the specified
+7.1/8 Crypto.SlhDsa.hypertreeSign, Crypto.SlhDsa.Params.treeSignatureSize
+  The XMSS public key is obtained (line 5 or
+7.1/9 Crypto.SlhDsa.hypertreeSign, Crypto.SlhDsa.Params.treeSignatureSize
+  14) for each successive layer and signed by the appropriate key at the
+7.1/10 Crypto.SlhDsa.hypertreeSign, Crypto.SlhDsa.Params.treeSignatureSize
+  ^{14}In SLH-DSA, the message M that is provided to ht_sign is a FORS
+Algorithm_12/1 Crypto.SlhDsa.hypertreeSign
+  Algorithm 12 ht_sign(M, SK.seed, PK.seed, idx_{tree}, idx_{leaf})
+Algorithm_12/2 Crypto.SlhDsa.hypertreeSign
+  Generates a hypertree signature.
+Algorithm_12/3 Crypto.SlhDsa.hypertreeSign
+  Input: Message M, private seed SK.seed, public seed PK.seed, tree index
+Algorithm_12/4 Crypto.SlhDsa.hypertreeSign
+  leaf index idx_{leaf}.
+Algorithm_12/5 Crypto.SlhDsa.hypertreeSign
+  Output: HT signature SIG_{HT}.
+Algorithm_12/6 Crypto.SlhDsa.hypertreeSign
+  1: ADRS ← toByte(0, 32)
+Algorithm_12/7 Crypto.SlhDsa.hypertreeSign
+  2: ADRS.setTreeAddress(idx_{tree})
+Algorithm_12/8 Crypto.SlhDsa.hypertreeSign
+  3: SIG_{tmp} ← xmss_sign(M, SK.seed, idx_{leaf}, PK.seed, ADRS)
+Algorithm_12/9 Crypto.SlhDsa.hypertreeSign
+  4: SIG_{HT} ← SIG_{tmp}
+Algorithm_12/10 Crypto.SlhDsa.hypertreeSign
+  5: root ← xmss_pkFromSig(idx_{leaf}, SIG_{tmp}, M, PK.seed, ADRS)
+Algorithm_12/11 Crypto.SlhDsa.hypertreeSign
+  6: for j from 1 to d − 1 do
+Algorithm_12/12 Crypto.SlhDsa.hypertreeSign
+  7: idx_{leaf} ← idx_{tree} mod 2^{ℎ^′} ▷ ℎ^′ least
+Algorithm_12/13 Crypto.SlhDsa.hypertreeSign
+  8: idx_{tree} ← idx_{tree} ≫ ℎ^′ ▷ remove least significant
+Algorithm_12/14 Crypto.SlhDsa.hypertreeSign
+  9: ADRS.setLayerAddress(j)
+Algorithm_12/15 Crypto.SlhDsa.hypertreeSign
+  10: ADRS.setTreeAddress(idx_{tree})
+Algorithm_12/16 Crypto.SlhDsa.hypertreeSign
+  11: SIG_{tmp} ← xmss_sign(root, SK.seed, idx_{leaf}, PK.seed, ADRS)
+Algorithm_12/17 Crypto.SlhDsa.hypertreeSign
+  12: SIG_{HT} ← SIG_{HT} ∥ SIG_{tmp}
+Algorithm_12/18 Crypto.SlhDsa.hypertreeSign
+  13: if j < d − 1 then
+Algorithm_12/19 Crypto.SlhDsa.hypertreeSign
+  14: root ← xmss_pkFromSig(idx_{leaf}, SIG_{tmp}, root, PK.seed, ADRS)
+Algorithm_12/20 Crypto.SlhDsa.hypertreeSign
+  15: end if
+Algorithm_12/21 Crypto.SlhDsa.hypertreeSign
+  16: end for
+Algorithm_12/22 Crypto.SlhDsa.hypertreeSign
+  17: return SIG_{HT}
+7.2/1 Crypto.SlhDsa.hypertreeVerify, Crypto.SlhDsa.hypertreeRecover
+  Hypertree signature verification works by making d calls to
+7.2/2 Crypto.SlhDsa.hypertreeVerify, Crypto.SlhDsa.hypertreeRecover
+  In addition to the n-byte message M and the (ℎ + d ⋅ len) ⋅ n-byte
+7.2/3 Crypto.SlhDsa.hypertreeVerify, Crypto.SlhDsa.hypertreeRecover
+  At each layer, either the message M or the computed public key of the
+7.2/4 Crypto.SlhDsa.hypertreeVerify, Crypto.SlhDsa.hypertreeRecover
+  If the computed XMSS public key of the top layer tree is the same as the
+Algorithm_13/1 Crypto.SlhDsa.hypertreeVerify, Crypto.SlhDsa.hypertreeRecover
+  Algorithm 13 ht_verify(M, SIG_{HT}, PK.seed, idx_{tree}, idx_{leaf},
+Algorithm_13/2 Crypto.SlhDsa.hypertreeVerify, Crypto.SlhDsa.hypertreeRecover
+  Verifies a hypertree signature.
+Algorithm_13/3 Crypto.SlhDsa.hypertreeVerify, Crypto.SlhDsa.hypertreeRecover
+  Input: Message M, signature SIG_{HT}, public seed PK.seed, tree index
+Algorithm_13/4 Crypto.SlhDsa.hypertreeVerify, Crypto.SlhDsa.hypertreeRecover
+  Output: Boolean.
+Algorithm_13/5 Crypto.SlhDsa.hypertreeVerify, Crypto.SlhDsa.hypertreeRecover
+  1: ADRS ← toByte(0, 32)
+Algorithm_13/6 Crypto.SlhDsa.hypertreeVerify, Crypto.SlhDsa.hypertreeRecover
+  2: ADRS.setTreeAddress(idx_{tree})
+Algorithm_13/7 Crypto.SlhDsa.hypertreeVerify, Crypto.SlhDsa.hypertreeRecover
+  3: SIG_{tmp} ← SIG_{HT}.getXMSSSignature(0) ▷ SIG_{HT}[0 ∶ (ℎ^′
+Algorithm_13/8 Crypto.SlhDsa.hypertreeVerify, Crypto.SlhDsa.hypertreeRecover
+  4: node ← xmss_pkFromSig(idx_{leaf}, SIG_{tmp}, M, PK.seed, ADRS)
+Algorithm_13/9 Crypto.SlhDsa.hypertreeVerify, Crypto.SlhDsa.hypertreeRecover
+  5: for j from 1 to d − 1 do
+Algorithm_13/10 Crypto.SlhDsa.hypertreeVerify, Crypto.SlhDsa.hypertreeRecover
+  6: idx_{leaf} ← idx_{tree} mod 2^{ℎ^′} ▷ ℎ^′ least
+Algorithm_13/11 Crypto.SlhDsa.hypertreeVerify, Crypto.SlhDsa.hypertreeRecover
+  7: idx_{tree} ← idx_{tree} ≫ ℎ^′ ▷ remove least significant
+Algorithm_13/12 Crypto.SlhDsa.hypertreeVerify, Crypto.SlhDsa.hypertreeRecover
+  8: ADRS.setLayerAddress(j)
+Algorithm_13/13 Crypto.SlhDsa.hypertreeVerify, Crypto.SlhDsa.hypertreeRecover
+  9: ADRS.setTreeAddress(idx_{tree})
+Algorithm_13/14 Crypto.SlhDsa.hypertreeVerify, Crypto.SlhDsa.hypertreeRecover
+  10: SIG_{tmp} ← SIG_{HT}.getXMSSSignature(j) ▷ SIG_{HT}[j ⋅
+Algorithm_13/15 Crypto.SlhDsa.hypertreeVerify, Crypto.SlhDsa.hypertreeRecover
+  11: node ← xmss_pkFromSig(idx_{leaf}, SIG_{tmp}, node, PK.seed, ADRS)
+Algorithm_13/16 Crypto.SlhDsa.hypertreeVerify, Crypto.SlhDsa.hypertreeRecover
+  12: end for
+Algorithm_13/17 Crypto.SlhDsa.hypertreeVerify, Crypto.SlhDsa.hypertreeRecover
+  13: if node = PK.root then
+Algorithm_13/18 Crypto.SlhDsa.hypertreeVerify, Crypto.SlhDsa.hypertreeRecover
+  14: return true
+Algorithm_13/19 Crypto.SlhDsa.hypertreeVerify, Crypto.SlhDsa.hypertreeRecover
+  15: else
+Algorithm_13/20 Crypto.SlhDsa.hypertreeVerify, Crypto.SlhDsa.hypertreeRecover
+  16: return false
+Algorithm_13/21 Crypto.SlhDsa.hypertreeVerify, Crypto.SlhDsa.hypertreeRecover
+  17: end if
 8/1 reader
   FORS is a few-time signature scheme that is used to sign the digests of
 8/2 reader
   Unlike WOTS^+ , for which forgeries become feasible if a key is used
+8/3 Crypto.SlhDsa.Params, Crypto.SlhDsa.forsNode
+  FORS uses two parameters: k and t = 2^a (see Table 2).
+8/4 Crypto.SlhDsa.forsNode, Crypto.SlhDsa.forsSecret, Crypto.SlhDsa.forsRecover
+  A FORS private key consists of k sets of t n-byte strings, all of which
+8/5 Crypto.SlhDsa.forsNode, Crypto.SlhDsa.forsSecret, Crypto.SlhDsa.forsRecover
+  Each of the k sets is formed into a Merkle tree, and the roots of the
+8/6 Crypto.SlhDsa.forsSign
+  A signature on a k ⋅ a-bit message digest consists of k elements from
+8/7 Crypto.SlhDsa.forsSign
+  private key value (tree 0) n bytes
+8/8 Crypto.SlhDsa.forsSign
+  AUTH (tree 0) a ⋅ n bytes
+8/9 Crypto.SlhDsa.forsSign
+  ⋯ private key value (tree k − 1) n bytes
+8/10 Crypto.SlhDsa.forsSign
+  AUTH (tree k − 1) a ⋅ n bytes
+8/11 Crypto.SlhDsa.forsSign
+  Figure 14.
+8/12 Crypto.SlhDsa.forsSign
+  FORS signature data format
+8.1/1 Crypto.SlhDsa.forsSecret
+  The fors_skGen function (Algorithm 14) generates the n-byte strings of
+8.1/2 Crypto.SlhDsa.forsSecret
+  The function takes SK.seed and PK.seed from the SLH-DSA private key, an
+8.1/3 Crypto.SlhDsa.Selection.address
+  The type in the address ADRS must be set to FORS_TREE, and the tree
+8.1/4 Crypto.SlhDsa.Selection.address
+  The layer address must be set to zero.
+8.1/5 Crypto.SlhDsa.forsSecret
+  The index idx is the index of the FORS secret value within the sets of
+Algorithm_14/1 Crypto.SlhDsa.forsSecret
+  Algorithm 14 fors_skGen(SK.seed, PK.seed, ADRS, idx)
+Algorithm_14/2 Crypto.SlhDsa.forsSecret
+  Generates a FORS private-key value.
+Algorithm_14/3 Crypto.SlhDsa.forsSecret
+  Input: Secret seed SK.seed, public seed PK.seed, address ADRS, secret key
+Algorithm_14/4 Crypto.SlhDsa.forsSecret
+  Output: n-byte FORS private-key value.
+Algorithm_14/5 Crypto.SlhDsa.forsSecret
+  1: skADRS ← ADRS ▷ copy address to create key generation address
+Algorithm_14/6 Crypto.SlhDsa.forsSecret
+  2: skADRS.setTypeAndClear(FORS_PRF)
+Algorithm_14/7 Crypto.SlhDsa.forsSecret
+  3: skADRS.setKeyPairAddress(ADRS.getKeyPairAddress())
+Algorithm_14/8 Crypto.SlhDsa.forsSecret
+  4: skADRS.setTreeIndex(idx)
+Algorithm_14/9 Crypto.SlhDsa.forsSecret
+  5: return PRF(PK.seed, SK.seed, skADRS)
+8.2/1 Crypto.SlhDsa.forsNode
+  The fors_node function (Algorithm 15) computes the nodes of a Merkle
+8.2/2 Crypto.SlhDsa.forsNode
+  It is the same as xmss_node, except that the leaf nodes are the hashes of
+8.2/3 Crypto.SlhDsa.forsNode
+  The fors_node function takes as input SK.seed and PK.seed from the
+8.2/4 Crypto.SlhDsa.Selection.address
+  The address ADRS must have the layer address set to zero (since the XMSS
+8.2/5 Crypto.SlhDsa.forsNode, Crypto.SlhDsa.forsSign
+  The target node height and index must satisfy z ≤ a and i < k ⋅
+8.2/6 Crypto.SlhDsa.forsNode
+  Each node in the Merkle tree is the root of a subtree, and Algorithm 15
+8.2/7 Crypto.SlhDsa.forsNode
+  If the subtree consists of a single leaf node, then the function simply
+8.2/8 Crypto.SlhDsa.forsNode
+  Otherwise, the function computes the roots of the left subtree (line 7)
+Algorithm_15/1 Crypto.SlhDsa.forsNode
+  Algorithm 15 fors_node(SK.seed, i, z, PK.seed, ADRS)
+Algorithm_15/2 Crypto.SlhDsa.forsNode
+  Computes the root of a Merkle subtree of FORS public values.
+Algorithm_15/3 Crypto.SlhDsa.forsNode
+  Input: Secret seed SK.seed, target node index i, target node height z,
+Algorithm_15/4 Crypto.SlhDsa.forsNode
+  Output: n-byte root node.
+Algorithm_15/5 Crypto.SlhDsa.forsNode
+  1: if z = 0 then
+Algorithm_15/6 Crypto.SlhDsa.forsNode
+  2: sk ← fors_skGen(SK.seed, PK.seed, ADRS, i)
+Algorithm_15/7 Crypto.SlhDsa.forsNode
+  3: ADRS.setTreeHeight(0)
+Algorithm_15/8 Crypto.SlhDsa.forsNode
+  4: ADRS.setTreeIndex(i)
+Algorithm_15/9 Crypto.SlhDsa.forsNode
+  5: node ← F(PK.seed, ADRS, sk)
+Algorithm_15/10 Crypto.SlhDsa.forsNode
+  6: else
+Algorithm_15/11 Crypto.SlhDsa.forsNode
+  7: lnode ← fors_node(SK.seed, 2i, z − 1, PK.seed, ADRS)
+Algorithm_15/12 Crypto.SlhDsa.forsNode
+  8: rnode ← fors_node(SK.seed, 2i + 1, z − 1, PK.seed, ADRS)
+Algorithm_15/13 Crypto.SlhDsa.forsNode
+  9: ADRS.setTreeHeight(z)
+Algorithm_15/14 Crypto.SlhDsa.forsNode
+  10: ADRS.setTreeIndex(i)
+Algorithm_15/15 Crypto.SlhDsa.forsNode
+  11: node ← H(PK.seed, ADRS, lnode ∥ rnode)
+Algorithm_15/16 Crypto.SlhDsa.forsNode
+  12: end if
+Algorithm_15/17 Crypto.SlhDsa.forsNode
+  13: return node
+8.3/1 Crypto.SlhDsa.forsSign, Crypto.SlhDsa.base2b
+  The fors_sign function (Algorithm 16) signs a k ⋅ a-bit message digest
+8.3/2 Crypto.SlhDsa.Selection.address
+  The address ADRS must have the layer address set to zero (since the XMSS
+8.3/3 Crypto.SlhDsa.forsSign, Crypto.SlhDsa.base2b
+  ^{15}For convenience, fors_sign takes a ⌈(k⋅a)/8⌉ byte message
+8.3/4 Crypto.SlhDsa.Selection.address
+  tree that signs a FORS key is always at layer 0), the tree address set to
+8.3/5 Crypto.SlhDsa.forsSign, Crypto.SlhDsa.base2b
+  The fors_sign function splits k⋅a bits of md into k a-bit strings (line
+8.3/6 Crypto.SlhDsa.forsSign, Crypto.SlhDsa.base2b
+  Each of these integers is used to select a secret value from one of the k
+8.3/7 Crypto.SlhDsa.forsSign, Crypto.SlhDsa.base2b
+  For each secret value selected, an authentication path is computed and
+Algorithm_16/1 Crypto.SlhDsa.forsSign
+  Algorithm 16 fors_sign(md, SK.seed, PK.seed, ADRS)
+Algorithm_16/2 Crypto.SlhDsa.forsSign
+  Generates a FORS signature.
+Algorithm_16/3 Crypto.SlhDsa.forsSign
+  Input: Message digest md, secret seed SK.seed, address ADRS, public seed
+Algorithm_16/4 Crypto.SlhDsa.forsSign
+  Output: FORS signature SIG_{FORS}.
+Algorithm_16/5 Crypto.SlhDsa.forsSign
+  1: SIG_{FORS} = NULL ▷ initialize SIG_{FORS} as a zero-length byte
+Algorithm_16/6 Crypto.SlhDsa.forsSign
+  2: indices ← base_2^b(md, a, k)
+Algorithm_16/7 Crypto.SlhDsa.forsSign
+  3: for i from 0 to k − 1 do ▷ compute signature elements
+Algorithm_16/8 Crypto.SlhDsa.forsSign
+  4: SIG_{FORS} ← SIG_{FORS} ∥ fors_skGen(SK.seed, PK.seed, ADRS, i ⋅
+Algorithm_16/9 Crypto.SlhDsa.forsSign
+  5: for j from 0 to a − 1 do ▷ compute auth path
+Algorithm_16/10 Crypto.SlhDsa.forsSign
+  6: s ← ⌊indices[i]/2^j⌋ ⊕ 1
+Algorithm_16/11 Crypto.SlhDsa.forsSign
+  7: AUTH[j] ← fors_node(SK.seed, i ⋅ 2^{a−j} + s, j, PK.seed, ADRS)
+Algorithm_16/12 Crypto.SlhDsa.forsSign
+  8: end for
+Algorithm_16/13 Crypto.SlhDsa.forsSign
+  9: SIG_{FORS} ← SIG_{FORS} ∥ AUTH
+Algorithm_16/14 Crypto.SlhDsa.forsSign
+  10: end for
+Algorithm_16/15 Crypto.SlhDsa.forsSign
+  11: return SIG_{FORS}
+8.4/1 Crypto.SlhDsa.forsRecover, Crypto.SlhDsa.climb
+  Verifying a FORS signature involves computing a public-key value from a
+8.4/2 Crypto.SlhDsa.verifyInternal, Crypto.SlhDsa.hypertreeVerify
+  Verification succeeds if the correct public-key value is computed, which
+8.4/3 Crypto.SlhDsa.forsRecover, Crypto.SlhDsa.climb
+  This section describes fors_pkFromSig (Algorithm 17), a function that
+8.4/4 Crypto.SlhDsa.forsRecover, Crypto.SlhDsa.Selection.address
+  In addition to a message digest md and a k ⋅ (a + 1) ⋅ n-byte
+8.4/5 Crypto.SlhDsa.forsRecover, Crypto.SlhDsa.climb
+  The fors_pkFromSig function begins by computing the roots of each of the
+8.4/6 Crypto.SlhDsa.forsRecover, Crypto.SlhDsa.climb
+  As in fors_sign, k ⋅ a bits of the message digest are split into k
+8.4/7 Crypto.SlhDsa.forsRecover, Crypto.SlhDsa.climb
+  The integers are used to determine the locations in the Merkle trees of
+8.4/8 Crypto.SlhDsa.forsRecover, Crypto.SlhDsa.climb
+  ^{16}As with fors_sign, fors_pkFromSig takes a ⌈(k⋅a)/8⌉ byte
+8.4/9 Crypto.SlhDsa.forsRecover, Crypto.SlhDsa.climb
+  through 5).
+8.4/10 Crypto.SlhDsa.forsRecover, Crypto.SlhDsa.climb
+  The hashes of the secret values are computed (line 6), and the hash
+8.4/11 Crypto.SlhDsa.forsRecover, Crypto.SlhDsa.climb
+  Once all of the Merkle tree roots have been computed, they are hashed
+Algorithm_17/1 Crypto.SlhDsa.forsRecover, Crypto.SlhDsa.climb
+  Algorithm 17 fors_pkFromSig(SIG_{FORS}, md, PK.seed, ADRS)
+Algorithm_17/2 Crypto.SlhDsa.forsRecover, Crypto.SlhDsa.climb
+  Computes a FORS public key from a FORS signature.
+Algorithm_17/3 Crypto.SlhDsa.forsRecover, Crypto.SlhDsa.climb
+  Input: FORS signature SIG_{FORS}, message digest md, public seed PK.seed,
+Algorithm_17/4 Crypto.SlhDsa.forsRecover, Crypto.SlhDsa.climb
+  Output: FORS public key.
+Algorithm_17/5 Crypto.SlhDsa.forsRecover, Crypto.SlhDsa.climb
+  1: indices ← base_2^b(md, a, k)
+Algorithm_17/6 Crypto.SlhDsa.forsRecover, Crypto.SlhDsa.climb
+  2: for i from 0 to k − 1 do
+Algorithm_17/7 Crypto.SlhDsa.forsRecover, Crypto.SlhDsa.climb
+  3: sk ← SIG_{FORS}.getSK(i) ▷ SIG_{FORS}[i ⋅ (a + 1) ⋅ n ∶ (i
+Algorithm_17/8 Crypto.SlhDsa.forsRecover, Crypto.SlhDsa.climb
+  4: ADRS.setTreeHeight(0) ▷ compute leaf
+Algorithm_17/9 Crypto.SlhDsa.forsRecover, Crypto.SlhDsa.climb
+  5: ADRS.setTreeIndex(i ⋅ 2^a + indices[i])
+Algorithm_17/10 Crypto.SlhDsa.forsRecover, Crypto.SlhDsa.climb
+  6: node[0] ← F(PK.seed, ADRS, sk)
+Algorithm_17/11 Crypto.SlhDsa.forsRecover, Crypto.SlhDsa.climb
+  7: autℎ ← SIG_{FORS}.getAUTH(i) ▷ SIG_{FORS}[(i ⋅ (a + 1) + 1)
+Algorithm_17/12 Crypto.SlhDsa.forsRecover, Crypto.SlhDsa.climb
+  8: for j from 0 to a − 1 do ▷ compute root from leaf and AUTH
+Algorithm_17/13 Crypto.SlhDsa.forsRecover, Crypto.SlhDsa.climb
+  9: ADRS.setTreeHeight(j + 1)
+Algorithm_17/14 Crypto.SlhDsa.forsRecover, Crypto.SlhDsa.climb
+  10: if ⌊indices[i]/2^j⌋ is even then
+Algorithm_17/15 Crypto.SlhDsa.forsRecover, Crypto.SlhDsa.climb
+  11: ADRS.setTreeIndex(ADRS.getTreeIndex()/2)
+Algorithm_17/16 Crypto.SlhDsa.forsRecover, Crypto.SlhDsa.climb
+  12: node[1] ← H(PK.seed, ADRS, node[0] ∥ autℎ[j])
+Algorithm_17/17 Crypto.SlhDsa.forsRecover, Crypto.SlhDsa.climb
+  13: else
+Algorithm_17/18 Crypto.SlhDsa.forsRecover, Crypto.SlhDsa.climb
+  14: ADRS.setTreeIndex((ADRS.getTreeIndex() − 1)/2)
+Algorithm_17/19 Crypto.SlhDsa.forsRecover, Crypto.SlhDsa.climb
+  15: node[1] ← H(PK.seed, ADRS, autℎ[j] ∥ node[0])
+Algorithm_17/20 Crypto.SlhDsa.forsRecover, Crypto.SlhDsa.climb
+  16: end if
+Algorithm_17/21 Crypto.SlhDsa.forsRecover, Crypto.SlhDsa.climb
+  17: node[0] ← node[1]
+Algorithm_17/22 Crypto.SlhDsa.forsRecover, Crypto.SlhDsa.climb
+  18: end for
+Algorithm_17/23 Crypto.SlhDsa.forsRecover, Crypto.SlhDsa.climb
+  19: root[i] ← node[0]
+Algorithm_17/24 Crypto.SlhDsa.forsRecover, Crypto.SlhDsa.climb
+  20: end for
+Algorithm_17/25 Crypto.SlhDsa.forsRecover, Crypto.SlhDsa.climb
+  21: forspkADRS ← ADRS ▷ copy address to create a FORS public-key
+Algorithm_17/26 Crypto.SlhDsa.forsRecover, Crypto.SlhDsa.climb
+  22: forspkADRS.setTypeAndClear(FORS_ROOTS)
+Algorithm_17/27 Crypto.SlhDsa.forsRecover, Crypto.SlhDsa.climb
+  23: forspkADRS.setKeyPairAddress(ADRS.getKeyPairAddress())
+Algorithm_17/28 Crypto.SlhDsa.forsRecover, Crypto.SlhDsa.climb
+  24: pk ← T_k(PK.seed, forspkADRS, root) ▷ compute the FORS public key
+Algorithm_17/29 Crypto.SlhDsa.forsRecover, Crypto.SlhDsa.climb
+  25: return pk
 9/1 reader
   SLH-DSA uses the hypertree and the FORS keys to create a stateless
 9/2 reader
@@ -664,24 +1774,238 @@ Algorithm_3/9 Crypto.ofNatBE
   A signature is created by hashing the message, using part of the message
 9/5 reader
   The parameters for SLH-DSA are those specified previously for WOTS^+ ,
+9/6 Crypto.SlhDsa.Params, Crypto.SlhDsa.Params.m, Crypto.SlhDsa.select, Crypto.SlhDsa.sets_eq
+  SLH-DSA uses one additional parameter m, which is the length in bytes of
+9/7 Crypto.SlhDsa.Params, Crypto.SlhDsa.Params.m, Crypto.SlhDsa.select, Crypto.SlhDsa.sets_eq
+  It is computed as:
+9/8 Crypto.SlhDsa.Params, Crypto.SlhDsa.Params.m, Crypto.SlhDsa.select, Crypto.SlhDsa.sets_eq
+  m = ⌈(ℎ − ℎ^′)/8⌉ + ⌈ℎ^′/8⌉ + ⌈(k ⋅ a)/8⌉
+9/9 Crypto.SlhDsa.Params, Crypto.SlhDsa.Params.m, Crypto.SlhDsa.select, Crypto.SlhDsa.sets_eq
+  SLH-DSA uses ℎ bits of the message digest to select a FORS key: ℎ −
+9/10 Crypto.SlhDsa.Params, Crypto.SlhDsa.Params.m, Crypto.SlhDsa.select, Crypto.SlhDsa.sets_eq
+  While only ℎ + k ⋅ a bits of the message digest are used,
 9/11 head
   This section describes the functions for SLH-DSA key generation,
+9/12 Crypto.SlhDsa.keyGenInternal, Crypto.SlhDsa.signInternal
+  In the functions in this section, where randomness is required, the
 9/13 reader
   The interfaces specified in this section will be used when testing of
+9/14 Crypto.SlhDsa.isPrivateKey
+  The key generation function in this section may also be used to obtain
+9/15 Crypto.SlhDsa.keyGen, Crypto.SlhDsa.sign
+  Other than for testing purposes, the interfaces for key generation and
 9/16 reader
   Section 10 provides guidance on the interfaces to be made available to
+9.1/1 Crypto.SlhDsa.PublicKey, Crypto.SlhDsa.PrivateKey
+  SLH-DSA public keys contain two elements (see Figure 16).
+9.1/2 Crypto.SlhDsa.PublicKey, Crypto.SlhDsa.PrivateKey
+  The first is an n-byte public seed PK.seed, which is used in many hash
+9.1/3 Crypto.SlhDsa.PublicKey, Crypto.SlhDsa.PrivateKey
+  The second value is the hypertree public key (i.e., the root of the top
+9.1/4 Crypto.SlhDsa.keyGen, Crypto.SlhDsa.PrivateKey
+  PK.seed shall be generated using an approved random bit generator (see
+9.1/5 Crypto.SlhDsa.PublicKey, Crypto.SlhDsa.PrivateKey
+  SK.seed n bytes SK.prf n bytes PK.seed n bytes PK.seed n bytes PK.root n
+9.1/6 Crypto.SlhDsa.PublicKey, Crypto.SlhDsa.PrivateKey
+  Figure 15.
+9.1/7 Crypto.SlhDsa.PublicKey, Crypto.SlhDsa.PrivateKey
+  SLH-DSA private key Figure 16.
+9.1/8 Crypto.SlhDsa.PublicKey, Crypto.SlhDsa.PrivateKey
+  SLH-DSA public key
+9.1/9 Crypto.SlhDsa.keyGen, Crypto.SlhDsa.PrivateKey
+  [14, 15, 16]), where the instantiation of the random bit generator
+9.1/10 Crypto.SlhDsa.keyGen, Crypto.SlhDsa.PrivateKey
+  The SLH-DSA private key contains two random, secret n-byte values (see
+9.1/11 Crypto.SlhDsa.keyGen, Crypto.SlhDsa.PrivateKey
+  SK.seed is used to generate all of the WOTS^+ and FORS private key
+9.1/12 Crypto.SlhDsa.keyGen, Crypto.SlhDsa.PrivateKey
+  SK.prf is used to generate a randomization value for the randomized
+9.1/13 Crypto.SlhDsa.keyGen, Crypto.SlhDsa.PrivateKey
+  The private key also includes a copy of the public key.
+9.1/14 Crypto.SlhDsa.keyGen, Crypto.SlhDsa.PrivateKey
+  Both SK.seed and SK.prf shall be generated using an approved random bit
+9.1/15 Crypto.SlhDsa.keyGen, Crypto.SlhDsa.PrivateKey
+  Algorithm 18 generates an SLH-DSA key pair.
+9.1/16 Crypto.SlhDsa.keyGenInternal, Crypto.SlhDsa.rootOf
+  Lines 1 through 3 compute the root of the top layer XMSS tree.
+9.1/17 Crypto.SlhDsa.keyGenInternal, Crypto.SlhDsa.rootOf
+  Line 4 bundles the three inputs and the computed PK.seed into the private
 9.1/18 out it says what others may consider
   SLH-DSA signing has two variants — “hedged” and deterministic (see
+Algorithm_18/1 Crypto.SlhDsa.keyGenInternal, Crypto.SlhDsa.rootOf
+  Algorithm 18 slh_keygen_internal(SK.seed, SK.prf, PK.seed)
+Algorithm_18/2 Crypto.SlhDsa.keyGenInternal, Crypto.SlhDsa.rootOf
+  Generates an SLH-DSA key pair.
+Algorithm_18/3 Crypto.SlhDsa.keyGenInternal, Crypto.SlhDsa.rootOf
+  Input: Secret seed SK.seed, PRF key SK.prf, public seed PK.seed Output:
+Algorithm_18/4 Crypto.SlhDsa.keyGenInternal, Crypto.SlhDsa.rootOf
+  1: ADRS ← toByte(0, 32) ▷ generate the public key for the top-level
+Algorithm_18/5 Crypto.SlhDsa.keyGenInternal, Crypto.SlhDsa.rootOf
+  2: ADRS.setLayerAddress(d − 1)
+Algorithm_18/6 Crypto.SlhDsa.keyGenInternal, Crypto.SlhDsa.rootOf
+  3: PK.root ← xmss_node(SK.seed, 0, ℎ^′, PK.seed, ADRS)
+Algorithm_18/7 Crypto.SlhDsa.keyGenInternal, Crypto.SlhDsa.rootOf
+  4: return ( (SK.seed, SK.prf, PK.seed, PK.root), (PK.seed, PK.root) )
+9.2/1 Crypto.SlhDsa.signInternal, Crypto.SlhDsa.Params.signatureSize
+  An SLH-DSA signature consists of a randomization string, a FORS
+9.2/2 Crypto.SlhDsa.signInternal, Crypto.SlhDsa.select
+  Generating an SLH-DSA signature (Algorithm 19) begins by creating an
+9.2/3 Crypto.SlhDsa.signInternal, Crypto.SlhDsa.select
+  A PRF is used to create a message randomizer (line 3), and it is hashed
+9.2/4 Crypto.SlhDsa.signInternal, Crypto.SlhDsa.select
+  Bits are then extracted from the message digest to be signed by the FORS
+9.2/5 Crypto.SlhDsa.signInternal, Crypto.SlhDsa.select
+  Next, the FORS signature is computed (lines 11 through 14), and the
+9.2/6 Crypto.SlhDsa.signInternal, Crypto.SlhDsa.select
+  Finally, the FORS public key is signed (line 17).
+9.2/7 Crypto.SlhDsa.signInternal, Crypto.SlhDsa.Params.signatureSize
+  Randomness R n bytes FORS signature SIG_{FORS} k(1 + a) ⋅ n bytes HT
+9.2/8 Crypto.SlhDsa.signInternal, Crypto.SlhDsa.Params.signatureSize
+  Figure 17.
+9.2/9 Crypto.SlhDsa.signInternal, Crypto.SlhDsa.Params.signatureSize
+  SLH-DSA signature data format
+9.2/10 Crypto.SlhDsa.signInternal, Crypto.SlhDsa.prfMsg
+  The message randomizer may be set in either a non-deterministic or
+9.2/11 Crypto.SlhDsa.signInternal, Crypto.SlhDsa.prfMsg
+  For the “hedged” variant, addrnd is provided as an input, and
 9.2/12 out it says what others may consider
   The hedged variant is the default and should be used on platforms where
+9.2/13 Crypto.SlhDsa.signInternal, Crypto.SlhDsa.prfMsg
+  When using the hedged version, addrnd shall be an n-byte random value.
 9.2/14 out it says what others may consider
   While addrnd should ideally be generated by an approved random bit
+9.2/15 Crypto.SlhDsa.signInternal, Crypto.SlhDsa.prfMsg
+  For the deterministic variant, addrnd is not provided as an input, and
 9.2/16 reader
   The deterministic variant is available for platforms where a random bit
+Algorithm_19/1 Crypto.SlhDsa.signInternal, Crypto.SlhDsa.select
+  Algorithm 19 slh_sign_internal(M, SK, addrnd)
+Algorithm_19/2 Crypto.SlhDsa.signInternal, Crypto.SlhDsa.select
+  Generates an SLH-DSA signature.
+Algorithm_19/3 Crypto.SlhDsa.signInternal, Crypto.SlhDsa.select
+  Input: Message M, private key SK = (SK.seed, SK.prf, PK.seed, PK.root),
+Algorithm_19/4 Crypto.SlhDsa.signInternal, Crypto.SlhDsa.select
+  (optional) additional randomness addrnd.
+Algorithm_19/5 Crypto.SlhDsa.signInternal, Crypto.SlhDsa.select
+  Output: SLH-DSA signature SIG.
+Algorithm_19/6 Crypto.SlhDsa.signInternal, Crypto.SlhDsa.select
+  1: ADRS ← toByte(0, 32)
+Algorithm_19/7 Crypto.SlhDsa.signInternal, Crypto.SlhDsa.select
+  2: opt_rand ← addrnd ▷ substitute opt_rand ← PK.seed for the
+Algorithm_19/8 Crypto.SlhDsa.signInternal, Crypto.SlhDsa.select
+  3: R ← PRF_{msg}(SK.prf, opt_rand, M) ▷ generate randomizer
+Algorithm_19/9 Crypto.SlhDsa.signInternal, Crypto.SlhDsa.select
+  4: SIG ← R
+Algorithm_19/10 Crypto.SlhDsa.signInternal, Crypto.SlhDsa.select
+  5: digest ← H_{msg}(R, PK.seed, PK.root, M) ▷ compute message digest
+Algorithm_19/11 Crypto.SlhDsa.signInternal, Crypto.SlhDsa.select
+  6: md ← digest [0 ∶ ⌈(k⋅a)/8⌉] ▷ first ⌈(k⋅a)/8⌉ bytes
+Algorithm_19/12 Crypto.SlhDsa.signInternal, Crypto.SlhDsa.select
+  7: tmp_idx_{tree} ← digest [⌈(k⋅a)/8⌉ ∶ ⌈(k⋅a)/8⌉ +
+Algorithm_19/13 Crypto.SlhDsa.signInternal, Crypto.SlhDsa.select
+  8: tmp_idx_{leaf} ← digest [⌈(k⋅a)/8⌉ + ⌈(ℎ−ℎ/d)/8⌉ ∶
+Algorithm_19/14 Crypto.SlhDsa.signInternal, Crypto.SlhDsa.select
+  9: idx_{tree} ← toInt (tmp_idx_{tree}, ⌈(ℎ−ℎ/d)/8⌉) mod
+Algorithm_19/15 Crypto.SlhDsa.signInternal, Crypto.SlhDsa.select
+  10: idx_{leaf} ← toInt (tmp_idx_{leaf}, ⌈ℎ/8d⌉) mod 2^{ℎ/d}
+Algorithm_19/16 Crypto.SlhDsa.Selection.address
+  11: ADRS.setTreeAddress(idx_{tree})
+Algorithm_19/17 Crypto.SlhDsa.Selection.address
+  12: ADRS.setTypeAndClear(FORS_TREE)
+Algorithm_19/18 Crypto.SlhDsa.Selection.address
+  13: ADRS.setKeyPairAddress(idx_{leaf})
+Algorithm_19/19 Crypto.SlhDsa.signInternal, Crypto.SlhDsa.select
+  14: SIG_{FORS} ← fors_sign(md, SK.seed, PK.seed, ADRS)
+Algorithm_19/20 Crypto.SlhDsa.signInternal, Crypto.SlhDsa.select
+  15: SIG ← SIG ∥ SIG_{FORS}
+Algorithm_19/21 Crypto.SlhDsa.signInternal, Crypto.SlhDsa.select
+  16: PK_{FORS} ← fors_pkFromSig(SIG_{FORS}, md, PK.seed, ADRS) ▷ get
+Algorithm_19/22 Crypto.SlhDsa.signInternal, Crypto.SlhDsa.select
+  17: SIG_{HT} ← ht_sign(PK_{FORS}, SK.seed, PK.seed, idx_{tree},
+Algorithm_19/23 Crypto.SlhDsa.signInternal, Crypto.SlhDsa.select
+  18: SIG ← SIG ∥ SIG_{HT}
+Algorithm_19/24 Crypto.SlhDsa.signInternal, Crypto.SlhDsa.select
+  19: return SIG
+9.3/1 Crypto.SlhDsa.verifyInternal, Crypto.SlhDsa.select
+  As with signature generation, SLH-DSA signature verification (Algorithm
+9.3/2 Crypto.SlhDsa.verifyInternal, Crypto.SlhDsa.select
+  A candidate FORS public key is then computed (line 17), and the signature
+9.3/3 Crypto.SlhDsa.verifyInternal, Crypto.SlhDsa.select
+  If this signature verification succeeds, then the correct FORS public key
+Algorithm_20/1 Crypto.SlhDsa.verifyInternal, Crypto.SlhDsa.select, Crypto.SlhDsa.Params.signatureSize
+  Algorithm 20 slh_verify_internal(M, SIG, PK)
+Algorithm_20/2 Crypto.SlhDsa.verifyInternal, Crypto.SlhDsa.select, Crypto.SlhDsa.Params.signatureSize
+  Verifies an SLH-DSA signature.
+Algorithm_20/3 Crypto.SlhDsa.verifyInternal, Crypto.SlhDsa.select, Crypto.SlhDsa.Params.signatureSize
+  Input: Message M, signature SIG, public key PK = (PK.seed, PK.root).
+Algorithm_20/4 Crypto.SlhDsa.verifyInternal, Crypto.SlhDsa.select, Crypto.SlhDsa.Params.signatureSize
+  Output: Boolean.
+Algorithm_20/5 Crypto.SlhDsa.verifyInternal, Crypto.SlhDsa.select, Crypto.SlhDsa.Params.signatureSize
+  1: if |SIG| ≠ (1 + k(1 + a) + ℎ + d ⋅ len) ⋅ n then
+Algorithm_20/6 Crypto.SlhDsa.verifyInternal, Crypto.SlhDsa.select, Crypto.SlhDsa.Params.signatureSize
+  2: return false
+Algorithm_20/7 Crypto.SlhDsa.verifyInternal, Crypto.SlhDsa.select, Crypto.SlhDsa.Params.signatureSize
+  3: end if
+Algorithm_20/8 Crypto.SlhDsa.verifyInternal, Crypto.SlhDsa.select, Crypto.SlhDsa.Params.signatureSize
+  4: ADRS ← toByte(0, 32)
+Algorithm_20/9 Crypto.SlhDsa.verifyInternal, Crypto.SlhDsa.select, Crypto.SlhDsa.Params.signatureSize
+  5: R ← SIG.getR() ▷ SIG[0 ∶ n]
+Algorithm_20/10 Crypto.SlhDsa.verifyInternal, Crypto.SlhDsa.select, Crypto.SlhDsa.Params.signatureSize
+  6: SIG_{FORS} ← SIG.getSIG_FORS() ▷ SIG[n ∶ (1 + k(1 + a)) ⋅ n]
+Algorithm_20/11 Crypto.SlhDsa.verifyInternal, Crypto.SlhDsa.select, Crypto.SlhDsa.Params.signatureSize
+  7: SIG_{HT} ← SIG.getSIG_HT() ▷ SIG[(1 + k(1 + a)) ⋅ n ∶ (1 + k(1
+Algorithm_20/12 Crypto.SlhDsa.verifyInternal, Crypto.SlhDsa.select, Crypto.SlhDsa.Params.signatureSize
+  8: digest ← H_{msg}(R, PK.seed, PK.root, M) ▷ compute message digest
+Algorithm_20/13 Crypto.SlhDsa.verifyInternal, Crypto.SlhDsa.select, Crypto.SlhDsa.Params.signatureSize
+  9: md ← digest [0 ∶ ⌈(k⋅a)/8⌉] ▷ first ⌈(k⋅a)/8⌉ bytes
+Algorithm_20/14 Crypto.SlhDsa.verifyInternal, Crypto.SlhDsa.select, Crypto.SlhDsa.Params.signatureSize
+  10: tmp_idx_{tree} ← digest [⌈(k⋅a)/8⌉ ∶ ⌈(k⋅a)/8⌉ +
+Algorithm_20/15 Crypto.SlhDsa.verifyInternal, Crypto.SlhDsa.select, Crypto.SlhDsa.Params.signatureSize
+  11: tmp_idx_{leaf} ← digest [⌈(k⋅a)/8⌉ + ⌈(ℎ−ℎ/d)/8⌉
+Algorithm_20/16 Crypto.SlhDsa.verifyInternal, Crypto.SlhDsa.select, Crypto.SlhDsa.Params.signatureSize
+  12: idx_{tree} ← toInt (tmp_idx_{tree}, ⌈(ℎ−ℎ/d)/8⌉) mod
+Algorithm_20/17 Crypto.SlhDsa.verifyInternal, Crypto.SlhDsa.select, Crypto.SlhDsa.Params.signatureSize
+  13: idx_{leaf} ← toInt (tmp_idx_{leaf}, ⌈ℎ/8d⌉) mod 2^{ℎ/d}
+Algorithm_20/18 Crypto.SlhDsa.Selection.address
+  14: ADRS.setTreeAddress(idx_{tree}) ▷ compute FORS public key
+Algorithm_20/19 Crypto.SlhDsa.Selection.address
+  15: ADRS.setTypeAndClear(FORS_TREE)
+Algorithm_20/20 Crypto.SlhDsa.Selection.address
+  16: ADRS.setKeyPairAddress(idx_{leaf})
+Algorithm_20/21 Crypto.SlhDsa.verifyInternal, Crypto.SlhDsa.select, Crypto.SlhDsa.Params.signatureSize
+  17: PK_{FORS} ← fors_pkFromSig(SIG_{FORS}, md, PK.seed, ADRS)
+Algorithm_20/22 Crypto.SlhDsa.verifyInternal, Crypto.SlhDsa.select, Crypto.SlhDsa.Params.signatureSize
+  18: return ht_verify(PK_{FORS}, SIG_{HT}, PK.seed, idx_{tree},
 10/1 reader
   This section provides guidance on the key generation, signature
 10/2 head
   The functions in this section use the functions in Section 9 to implement
+10.1/1 Crypto.SlhDsa.keyGen
+  Algorithm 21 generates an SLH-DSA key pair.
+10.1/2 Crypto.SlhDsa.keyGen
+  Lines 1 through 3 generate the random values for the private and public
+10.1/3 Crypto.SlhDsa.keyGen
+  PK.seed, SK.seed, and SK.prf shall be generated using an approved random
+Algorithm_21/1 Crypto.SlhDsa.keyGen
+  Algorithm 21 slh_keygen()
+Algorithm_21/2 Crypto.SlhDsa.keyGen
+  Generates an SLH-DSA key pair.
+Algorithm_21/3 Crypto.SlhDsa.keyGen
+  Input: (none) Output: SLH-DSA key pair (SK, PK).
+Algorithm_21/4 Crypto.SlhDsa.keyGen
+  1: SK.seed ←^$− B^n ▷ set SK.seed, SK.prf, and PK.seed to random
+Algorithm_21/5 Crypto.SlhDsa.keyGen
+  2: SK.prf ←^$− B^n ▷ strings using an approved random bit generator
+Algorithm_21/6 Crypto.SlhDsa.keyGen
+  3: PK.seed ←^$− B^n
+Algorithm_21/7 Crypto.SlhDsa.keyGen
+  4: if SK.seed = NULL or SK.prf = NULL or PK.seed = NULL then
+Algorithm_21/8 Crypto.SlhDsa.keyGen
+  5: return ⊥ ▷ return an error indication if random bit generation
+Algorithm_21/9 Crypto.SlhDsa.keyGen
+  6: end if
+Algorithm_21/10 Crypto.SlhDsa.keyGen
+  7: return slh_keygen_internal(SK.seed, SK.prf, PK.seed)
 10.2/1 reader
   This section presents two versions of SLH-DSA signature generation: a
 10.2/2 reader
@@ -694,6 +2018,12 @@ Algorithm_3/9 Crypto.ofNatBE
   Both versions take the content to be signed, the private key, and a
 10.2/6 reader
   The pre-hash version also takes as input a hash function or XOF that is
+10.2/7 Crypto.SlhDsa.sign, Crypto.SlhDsa.withContext
+  The context string has a maximum length of 255 bytes.
+10.2/8 reader
+  By default, the context is the empty string.
+10.2/9 Crypto.SlhDsa.sign, Crypto.SlhDsa.withContext
+  However, applications may specify the use of a non-empty context string.
 10.2/10 out it says what others may consider
   The identifier for a signature (e.g., the object identifier [OID]) should
 10.2/11 out it says what others may consider
@@ -704,6 +2034,8 @@ Algorithm_3/9 Crypto.ofNatBE
   a single key pair may be used for both pure and pre-hash signatures, it
 10.2/14 out it says what others may consider
   If a non-empty context string is to be used, this should either be
+10.2/15 Crypto.SlhDsa.sign, Crypto.SlhDsa.signInternal
+  If the default hedged variant of slh_sign_internal is used, the n-byte
 10.2/16 reader
   However, M^′ in Algorithms 22 and 23 may be constructed outside of the
 10.2/17 out it says what others may consider
@@ -728,22 +2060,114 @@ Algorithm_3/9 Crypto.ofNatBE
   To maintain the same level of security strength when the content is
 10.2/27 reader
   Even if it is feasible to compute collisions on the hash functions or XOF
+10.2.1/1 Crypto.SlhDsa.withContext, Crypto.SlhDsa.sign
+  In the pure version, the content to be signed is prepended with a
+10.2.1/2 Crypto.SlhDsa.withContext, Crypto.SlhDsa.sign
+  The domain separator, which has a value of zero for pure signing, is
+10.2.1/3 Crypto.SlhDsa.withContext, Crypto.SlhDsa.sign
+  In the default case in which the context string
 10.2.1/4 reader
   ^{18}Obtaining at least 8n bits of classical security strength against
 10.2.1/5 reader
   ^{19}As noted in Section 11, applications that require message-bound
+10.2.1/6 Crypto.SlhDsa.withContext, Crypto.SlhDsa.sign
+  is empty, pure signing simply involves prepending two zero bytes to the
+Algorithm_22/1 Crypto.SlhDsa.sign, Crypto.SlhDsa.withContext
+  Algorithm 22 slh_sign(M, ctx, SK)
+Algorithm_22/2 Crypto.SlhDsa.sign, Crypto.SlhDsa.withContext
+  Generates a pure SLH-DSA signature.
+Algorithm_22/3 Crypto.SlhDsa.sign, Crypto.SlhDsa.withContext
+  Input: Message M, context string ctx, private key SK.
+Algorithm_22/4 Crypto.SlhDsa.sign, Crypto.SlhDsa.withContext
+  Output: SLH-DSA signature SIG.
+Algorithm_22/5 Crypto.SlhDsa.sign, Crypto.SlhDsa.withContext
+  1: if |ctx| > 255 then
+Algorithm_22/6 Crypto.SlhDsa.sign, Crypto.SlhDsa.withContext
+  2: return ⊥ ▷ return an error indication if the context string is too
+Algorithm_22/7 Crypto.SlhDsa.sign, Crypto.SlhDsa.withContext
+  3: end if
+Algorithm_22/8 Crypto.SlhDsa.sign, Crypto.SlhDsa.withContext
+  4: addrnd ←^$− B^n ▷ skip lines 4 through 7 for the deterministic
+Algorithm_22/9 Crypto.SlhDsa.sign, Crypto.SlhDsa.withContext
+  5: if addrnd = NULL then
+Algorithm_22/10 Crypto.SlhDsa.sign, Crypto.SlhDsa.withContext
+  6: return ⊥ ▷ return an error indication if random bit generation
+Algorithm_22/11 Crypto.SlhDsa.sign, Crypto.SlhDsa.withContext
+  7: end if
+Algorithm_22/12 Crypto.SlhDsa.sign, Crypto.SlhDsa.withContext
+  8: M^′ ← toByte(0, 1) ∥ toByte(|ctx|, 1) ∥ ctx ∥ M
+Algorithm_22/13 Crypto.SlhDsa.sign, Crypto.SlhDsa.withContext
+  9: SIG ← slh_sign_internal(M^′ , SK, addrnd) ▷ omit addrnd for the
+Algorithm_22/14 Crypto.SlhDsa.sign, Crypto.SlhDsa.withContext
+  10: return SIG
+10.3/1 Crypto.SlhDsa.verify, Crypto.SlhDsa.withContext
+  Algorithms 24 and 25 present the pure and pre-hash versions of SLH-DSA
+10.3/2 Crypto.SlhDsa.verify, Crypto.SlhDsa.withContext
+  These functions construct M^′ in the same way as Algorithms 22 and 23,
+10.3/3 Crypto.SlhDsa.verify, Crypto.SlhDsa.withContext
+  As with signature generation, M^′ may be constructed outside of the
 10.3/4 out it says what others may consider
   However, in the case of hash_slh_verify, the hash or XOF of the content
 10.3/5 out it says what others may consider
   The identifier associated with the signature should indicate whether the
 10.3/6 out it says what others may consider
   A non-empty context string should be used in verification if one is
+Algorithm_24/1 Crypto.SlhDsa.verify, Crypto.SlhDsa.withContext
+  Algorithm 24 slh_verify(M, SIG, ctx, PK)
+Algorithm_24/2 Crypto.SlhDsa.verify, Crypto.SlhDsa.withContext
+  Verifies a pure SLH-DSA signature.
+Algorithm_24/3 Crypto.SlhDsa.verify, Crypto.SlhDsa.withContext
+  Input: Message M, signature SIG, context string ctx, public key PK.
+Algorithm_24/4 Crypto.SlhDsa.verify, Crypto.SlhDsa.withContext
+  Output: Boolean.
+Algorithm_24/5 Crypto.SlhDsa.verify, Crypto.SlhDsa.withContext
+  1: if |ctx| > 255 then
+Algorithm_24/6 Crypto.SlhDsa.verify, Crypto.SlhDsa.withContext
+  2: return false
+Algorithm_24/7 Crypto.SlhDsa.verify, Crypto.SlhDsa.withContext
+  3: end if
+Algorithm_24/8 Crypto.SlhDsa.verify, Crypto.SlhDsa.withContext
+  4: M^′ ← toByte(0, 1) ∥ toByte(|ctx|, 1) ∥ ctx ∥ M
+Algorithm_24/9 Crypto.SlhDsa.verify, Crypto.SlhDsa.withContext
+  5: return slh_verify_internal(M^′, SIG, PK)
+11/1 Crypto.SlhDsa.Params, Crypto.SlhDsa.sets, Crypto.SlhDsa.sets_eq
+  This standard approves 12 parameter sets for use with SLH-DSA.
+11/2 Crypto.SlhDsa.Params, Crypto.SlhDsa.sets, Crypto.SlhDsa.sets_eq
+  A parameter set consists of parameters for WOTS^+ (n and lg_w), XMSS and
+11/3 Crypto.SlhDsa.Params, Crypto.SlhDsa.sets, Crypto.SlhDsa.sets_eq
+  Table 2 lists the parameter sets that are approved for use.^{20} Each
+11/4 Crypto.SlhDsa.Params, Crypto.SlhDsa.sets, Crypto.SlhDsa.sets_eq
+  There are six sets of values for n, lg_w, ℎ, d, k, and a that are
+11/5 Crypto.SlhDsa.shake, Crypto.SlhDsa.sha2, Crypto.SlhDsa.Params.hash
+  For the SHAKE parameter sets, the functions shall be instantiated as
+11/6 Crypto.SlhDsa.shake, Crypto.SlhDsa.sha2, Crypto.SlhDsa.Params.hash
+  For the SHA2 parameter sets, the functions shall be instantiated as
+11/7 Crypto.SlhDsa.Params, Crypto.SlhDsa.sets, Crypto.SlhDsa.sets_eq
+  Table 2.
+11/8 Crypto.SlhDsa.Params, Crypto.SlhDsa.sets, Crypto.SlhDsa.sets_eq
+  SLH-DSA parameter sets
+11/9 Crypto.SlhDsa.Params, Crypto.SlhDsa.sets, Crypto.SlhDsa.sets_eq
+  security pk sig n ℎ d ℎ^′ a k lg_w m category bytes bytes
+11/10 Crypto.SlhDsa.Params, Crypto.SlhDsa.sets, Crypto.SlhDsa.sets_eq
+  16 63 7 9 12 14 4 30 1 32 7 856 SLH-DSA-SHAKE-128s SLH-DSA-SHA2-128f
+11/11 Crypto.SlhDsa.Params, Crypto.SlhDsa.sets, Crypto.SlhDsa.sets_eq
+  16 66 22 3 6 33 4 34 1 32 17 088 SLH-DSA-SHAKE-128f SLH-DSA-SHA2-192s
+11/12 Crypto.SlhDsa.Params, Crypto.SlhDsa.sets, Crypto.SlhDsa.sets_eq
+  24 63 7 9 14 17 4 39 3 48 16 224 SLH-DSA-SHAKE-192s SLH-DSA-SHA2-192f
+11/13 Crypto.SlhDsa.Params, Crypto.SlhDsa.sets, Crypto.SlhDsa.sets_eq
+  24 66 22 3 8 33 4 42 3 48 35 664 SLH-DSA-SHAKE-192f SLH-DSA-SHA2-256s
+11/14 Crypto.SlhDsa.Params, Crypto.SlhDsa.sets, Crypto.SlhDsa.sets_eq
+  32 64 8 8 14 22 4 47 5 64 29 792 SLH-DSA-SHAKE-256s SLH-DSA-SHA2-256f
+11/15 Crypto.SlhDsa.Params, Crypto.SlhDsa.sets, Crypto.SlhDsa.sets_eq
+  32 68 17 4 9 35 4 49 5 64 49 856 SLH-DSA-SHAKE-256f
 11/16 reader
   The 12 parameter sets included in Table 2 were designed to meet certain
 11/17 reader
   ^{20}SP 800-230 [24] specifies additional parameter sets that are
 11/18 reader
   While key pairs generated for the parameter sets specified in this
+11/19 Crypto.SlhDsa.Params, Crypto.SlhDsa.sets, Crypto.SlhDsa.sets_eq
+  ^{21}In addition to n, lg_w, ℎ, d, k, and a, Table 2 also lists values
 11/20 reader
   The security category is the security category in which the parameter set
 11/21 reader
@@ -770,12 +2194,74 @@ Algorithm_3/9 Crypto.ofNatBE
   In the case of SLH-DSA, the key pair owner could create two messages with
 11/32 out it says what others may consider
   Due to the length of the output of H_{msg}, finding such a collision
+11.1/1 Crypto.SlhDsa.shake, Crypto.SlhDsa.hMsg, Crypto.SlhDsa.prfMsg, Crypto.SlhDsa.prf, Crypto.SlhDsa.hashF, Crypto.SlhDsa.hashT
+  H_{msg}, PRF, PRF_{msg}, F, H, and T_ℓ shall be instantiated as follows
+11.1/2 Crypto.SlhDsa.shake, Crypto.SlhDsa.hMsg, Crypto.SlhDsa.prfMsg, Crypto.SlhDsa.prf, Crypto.SlhDsa.hashF, Crypto.SlhDsa.hashT
+  H_{msg}(R, PK.seed, PK.root, M) = SHAKE256(R ∥ PK.seed ∥ PK.root ∥
 11.2/1 Crypto.Rsa.mgf1
   In Sections 11.2.1 and 11.2.2, the functions MGF1-SHA-256 and
 11.2/2 reader
   ^{23}Finding a collision would be expected to require computing H_{msg}
 11.2/3 Crypto.hmac
   HMAC-SHA-256 and HMAC-SHA-512 are the HMAC function from FIPS 198-1 [31,
+11.2/4 Crypto.SlhDsa.Address.compressed
+  The functions in Sections 11.2.1 and 11.2.2 make use of a compressed
+11.2/5 Crypto.SlhDsa.Address.compressed
+  A compressed address (ADRS^c ) is a 22-byte string that is the same as an
+11.2/6 Crypto.SlhDsa.Address.compressed
+  For implementations of the SHA2 parameter sets that store addresses in
+11.2/7 Crypto.SlhDsa.Address.compressed
+  layer address 1 byte
+11.2/8 Crypto.SlhDsa.Address.compressed
+  tree address 8 bytes
+11.2/9 Crypto.SlhDsa.Address.compressed
+  type 1 byte
+11.2/10 Crypto.SlhDsa.Address.compressed
+  12 bytes
+11.2/11 Crypto.SlhDsa.Address.compressed
+  Figure 18.
+11.2/12 Crypto.SlhDsa.Address.compressed
+  Compressed address (ADRS^c )
+11.2/13 Crypto.SlhDsa.Address.compressed
+  Table 3.
+11.2/14 Crypto.SlhDsa.Address.compressed
+  Member functions for compressed addresses
+11.2/15 Crypto.SlhDsa.Address.compressed
+  Member function Expanded notation
+11.2/16 Crypto.SlhDsa.Address.compressed
+  ADRS.setLayerAddress(l) ADRS ← toByte(l, 1) ∥ ADRS[1 ∶ 22]
+11.2/17 Crypto.SlhDsa.Address.compressed
+  ADRS ← ADRS[0 ∶ 14] ∥ toByte(i, 4) ∥ ADRS[18 ∶ 22]
+11.2/18 Crypto.SlhDsa.Address.compressed
+  ADRS ← ADRS[0 ∶ 18] ∥ toByte(i, 4) ADRS.setTreeIndex(i) i ←
+11.2.1/1 Crypto.SlhDsa.sha2, Crypto.SlhDsa.hMsg, Crypto.SlhDsa.prfMsg, Crypto.SlhDsa.prf, Crypto.SlhDsa.hashF, Crypto.SlhDsa.hashT, Crypto.SlhDsa.Params.hash
+  H_{msg}, PRF, PRF_{msg}, F, H, and T_ℓ shall be instantiated as follows
+11.2.1/2 Crypto.SlhDsa.sha2, Crypto.SlhDsa.hMsg, Crypto.SlhDsa.prfMsg, Crypto.SlhDsa.prf, Crypto.SlhDsa.hashF, Crypto.SlhDsa.hashT, Crypto.SlhDsa.Params.hash
+  H_{msg}(R, PK.seed, PK.root, M) = MGF1-SHA-256(R ∥ PK.seed ∥
+11.2.1/3 Crypto.SlhDsa.sha2, Crypto.SlhDsa.hMsg, Crypto.SlhDsa.prfMsg, Crypto.SlhDsa.prf, Crypto.SlhDsa.hashF, Crypto.SlhDsa.hashT, Crypto.SlhDsa.Params.hash
+  PRF(PK.seed, SK.seed, ADRS) =
+11.2.1/4 Crypto.SlhDsa.sha2, Crypto.SlhDsa.hMsg, Crypto.SlhDsa.prfMsg, Crypto.SlhDsa.prf, Crypto.SlhDsa.hashF, Crypto.SlhDsa.hashT, Crypto.SlhDsa.Params.hash
+  Trunc_n(SHA-256(PK.seed ∥ toByte(0, 64 − n) ∥ ADRS^c ∥ SK.seed))
+11.2.1/5 Crypto.SlhDsa.sha2, Crypto.SlhDsa.hMsg, Crypto.SlhDsa.prfMsg, Crypto.SlhDsa.prf, Crypto.SlhDsa.hashF, Crypto.SlhDsa.hashT, Crypto.SlhDsa.Params.hash
+  Trunc_n(HMAC-SHA-256(SK.prf, opt_rand ∥ M)) F(PK.seed, ADRS, M_1) =
+11.2.1/6 Crypto.SlhDsa.sha2, Crypto.SlhDsa.hMsg, Crypto.SlhDsa.prfMsg, Crypto.SlhDsa.prf, Crypto.SlhDsa.hashF, Crypto.SlhDsa.hashT, Crypto.SlhDsa.Params.hash
+  Trunc_n(SHA-256(PK.seed ∥ toByte(0, 64 − n) ∥ ADRS^c ∥ M_1))
+11.2.1/7 Crypto.SlhDsa.sha2, Crypto.SlhDsa.hMsg, Crypto.SlhDsa.prfMsg, Crypto.SlhDsa.prf, Crypto.SlhDsa.hashF, Crypto.SlhDsa.hashT, Crypto.SlhDsa.Params.hash
+  Trunc_n(SHA-256(PK.seed ∥ toByte(0, 64 − n) ∥ ADRS^c ∥ M_2))
+11.2.2/1 Crypto.SlhDsa.sha2, Crypto.SlhDsa.hMsg, Crypto.SlhDsa.prfMsg, Crypto.SlhDsa.prf, Crypto.SlhDsa.hashF, Crypto.SlhDsa.hashT, Crypto.SlhDsa.Params.hash
+  H_{msg}, PRF, PRF_{msg}, F, H, and T_ℓ shall be instantiated as follows
+11.2.2/2 Crypto.SlhDsa.sha2, Crypto.SlhDsa.hMsg, Crypto.SlhDsa.prfMsg, Crypto.SlhDsa.prf, Crypto.SlhDsa.hashF, Crypto.SlhDsa.hashT, Crypto.SlhDsa.Params.hash
+  H_{msg}(R, PK.seed, PK.root, M) =
+11.2.2/3 Crypto.SlhDsa.sha2, Crypto.SlhDsa.hMsg, Crypto.SlhDsa.prfMsg, Crypto.SlhDsa.prf, Crypto.SlhDsa.hashF, Crypto.SlhDsa.hashT, Crypto.SlhDsa.Params.hash
+  MGF1-SHA-512(R ∥ PK.seed ∥ SHA-512(R ∥ PK.seed ∥ PK.root ∥ M),
+11.2.2/4 Crypto.SlhDsa.sha2, Crypto.SlhDsa.hMsg, Crypto.SlhDsa.prfMsg, Crypto.SlhDsa.prf, Crypto.SlhDsa.hashF, Crypto.SlhDsa.hashT, Crypto.SlhDsa.Params.hash
+  Trunc_n(SHA-256(PK.seed ∥ toByte(0, 64 − n) ∥ ADRS^c ∥ SK.seed))
+11.2.2/5 Crypto.SlhDsa.sha2, Crypto.SlhDsa.hMsg, Crypto.SlhDsa.prfMsg, Crypto.SlhDsa.prf, Crypto.SlhDsa.hashF, Crypto.SlhDsa.hashT, Crypto.SlhDsa.Params.hash
+  Trunc_n(HMAC-SHA-512(SK.prf, opt_rand ∥ M)) F(PK.seed, ADRS, M_1) =
+11.2.2/6 Crypto.SlhDsa.sha2, Crypto.SlhDsa.hMsg, Crypto.SlhDsa.prfMsg, Crypto.SlhDsa.prf, Crypto.SlhDsa.hashF, Crypto.SlhDsa.hashT, Crypto.SlhDsa.Params.hash
+  Trunc_n(SHA-256(PK.seed ∥ toByte(0, 64 − n) ∥ ADRS^c ∥ M_1))
+11.2.2/7 Crypto.SlhDsa.sha2, Crypto.SlhDsa.hMsg, Crypto.SlhDsa.prfMsg, Crypto.SlhDsa.prf, Crypto.SlhDsa.hashF, Crypto.SlhDsa.hashT, Crypto.SlhDsa.Params.hash
+  Trunc_n(SHA-512(PK.seed ∥ toByte(0, 128 − n) ∥ ADRS^c ∥ M_2))
 A/1 reader
   This standard is based on Version 3.1 of the SPHINCS^+ specification [10]
 A/2 reader

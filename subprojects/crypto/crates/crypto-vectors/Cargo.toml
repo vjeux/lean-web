@@ -18,7 +18,20 @@ workspace = true
 
 [package.metadata.suites.acvp]
 runner = "lean-web-crypto"
-inputs = ["acvp"]
+inputs = ["acvp", "acvp-slh-dsa"]
+# All but the signatures of SLH-DSA with other parameter sets than the quickest two: half an hour of a processor.
+landing = [
+  "ACVP-AES-CTR-1.0", "ACVP-AES-GMAC-1.0", "ACVP-AES-KW-1.0", "DetECDSA-SigGen-FIPS186-5", "ECDSA-KeyGen-FIPS186-5",
+  "ECDSA-KeyVer-FIPS186-5", "ECDSA-SigGen-FIPS186-5", "ECDSA-SigVer-FIPS186-5", "EDDSA-KeyGen-1.0",
+  "EDDSA-KeyVer-1.0", "EDDSA-SigGen-1.0", "EDDSA-SigVer-1.0", "KAS-ECC-CDH-Component-1.0",
+  "KAS-ECC-CDH-Component-Sp800-56Ar3", "KDA-HKDF-Sp800-56Cr1", "KDA-HKDF-Sp800-56Cr2", "ML-DSA-keyGen-FIPS204",
+  "ML-DSA-sigGen-FIPS204", "ML-DSA-sigGen-FIPS204-tr1", "ML-DSA-sigVer-FIPS204", "ML-KEM-encapDecap-FIPS203",
+  "ML-KEM-encapDecap-FIPS203-tr1", "ML-KEM-keyGen-FIPS203", "PBKDF-1.0", "RSA-KeyGen-FIPS186-5",
+  "RSA-SigGen-FIPS186-5", "RSA-SigVer-FIPS186-5", "SLH-DSA-keyGen-FIPS205",
+  "SLH-DSA-sigGen-FIPS205-tr1/SLH-DSA-SHA2-128f", "SLH-DSA-sigGen-FIPS205-tr1/SLH-DSA-SHAKE-128f",
+  "SLH-DSA-sigGen-FIPS205/SLH-DSA-SHA2-128f", "SLH-DSA-sigGen-FIPS205/SLH-DSA-SHAKE-128f", "SLH-DSA-sigVer-FIPS205",
+  "SLH-DSA-sigVer-FIPS205-tr1", "XECDH-SSC-RFC7748", "XECDH-keyGen-RFC7748", "XECDH-keyVer-RFC7748",
+]
 seconds = 60
 megabytes = 2048
 

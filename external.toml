@@ -4406,6 +4406,26 @@ paths = [
 hash = "sha256:8efde971957dfc0b9fbe9edff03cf9f37acd78fc517ab04b3e525b61a6c476d4"
 license = "NIST Software License, and public domain in the United States (README.md)"
 
+# Beside the others, for they are nearly as large as all of these together.
+[acvp-slh-dsa]
+title = "NIST's Automated Cryptographic Validation Protocol: the vectors of SLH-DSA"
+used-by = ["conformance crypto/acvp"]
+latest = { head = "https://github.com/usnistgov/ACVP-Server" }
+
+[acvp-slh-dsa.versions.2026-12-28]
+git = "https://github.com/usnistgov/ACVP-Server"
+commit = "3adf0837732eab0f801b387692b2db2166687208"
+paths = [
+  "README.md",
+  "gen-val/json-files/SLH-DSA-keyGen-FIPS205/internalProjection.json",
+  "gen-val/json-files/SLH-DSA-sigGen-FIPS205/internalProjection.json",
+  "gen-val/json-files/SLH-DSA-sigGen-FIPS205-tr1/internalProjection.json",
+  "gen-val/json-files/SLH-DSA-sigVer-FIPS205/internalProjection.json",
+  "gen-val/json-files/SLH-DSA-sigVer-FIPS205-tr1/internalProjection.json",
+]
+hash = "sha256:d86ffbff6ca30522af1993784e9d3f4bb448b84705e76a7981b67badff3ced0e"
+license = "NIST Software License, and public domain in the United States (README.md)"
+
 [wycheproof]
 title = "Project Wycheproof: test vectors for cryptography"
 used-by = ["conformance crypto/wycheproof"]

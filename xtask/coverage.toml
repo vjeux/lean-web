@@ -435,6 +435,7 @@ wasm-wide-arithmetic = ["wasm", "wasm-content-security-policy", "wasm-custom-pag
 # it. A `*` in the name of an input is any part of a name.
 [no-text]
 acvp = "test vectors"
+acvp-slh-dsa = "test vectors"
 acvp-unread = "test vectors that no suite reads yet"
 adobe-core14-metrics = "how wide letters are, for the reader of PDFs"
 adobe-glyph-list = "what the names of glyphs stand for, for the reader of PDFs"
