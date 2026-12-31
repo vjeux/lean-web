@@ -1383,8 +1383,8 @@ impl Tally {
 /// Where the counts of commits are kept, by the hashes of their trees.
 const COUNTS: &str = "target/coverage/counts";
 
-/// `coverage --check`: every unit that is transcribed or closed at the base still is, whatever else is done, and every reader finds all units
-/// that it found. The base is counted in its own tree by its own program and its own readers, so that nothing of a change is held to itself. A
+/// `coverage --check`: every unit that is transcribed or closed at the base is still written, whatever else is done, and every reader finds all units
+/// that it found. One that waits for its second reader again is named, and holds nothing up: it is read on `main` (spec 006 DEC-23). The base is counted in its own tree by its own program and its own readers, so that nothing of a change is held to itself. A
 /// commit says which units were found wrong, `Undone: <text>:<unit>: <why>`, and a decision can give one up: such units are put back before
 /// the two are compared, with what they take from others. `Recounted: <text>: <change>: <why>` is for a change of a reader, or of this program,
 /// that counts in another way: then the base is counted by this checkout too, and what that changes, with everything else as it was, has to be
@@ -1436,11 +1436,15 @@ pub fn check(repo: &Repo, base: &str) -> Result<Verdict> {
     findings.extend(said.recount(&mut before, &now.done, &again));
     findings.extend(not_known(&before, &now));
     findings.extend(said.wrong(&before.done, &now.done));
-    let put_back = counted.with(&said.undone, &before.done);
+    // What waits for nothing but its second reader again is written as before, and is read on `main`.
+    let put_back = counted.with(&said.undone, &before.done).as_written();
     findings.extend(fewer(&before.done, &Tally { done: put_back.done(&known.versions)?, ..now.clone() }));
     let verdict = tree::report("coverage --check", &mut findings);
     // What is shown is what the base has by itself, whatever a commit says of it.
     let before = at_base;
+    for line in counted.open_again(&before.done) {
+        println!("{line}");
+    }
     for line in counted.given_up(&before.done).into_iter().chain(newer_ones(&before, &now.done)) {
         println!("{line}");
     }
@@ -3036,6 +3040,43 @@ impl Counted {
             }
         }
         let is_closed = closed(&units);
+        self.of_units(units, is_closed)
+    }
+
+    /// The same with every unit done that is written and only waits for a second reader, of itself or of what it calls: who reads does so on `main` (spec 006 DEC-23), so a landing is held to what is
+    /// written.
+    fn as_written(&self) -> Counted {
+        let mut units = self.units.clone();
+        for (_, unit) in units.iter_mut().filter(|(_, unit)| unit.is_read_once()) {
+            unit.waits.clear();
+        }
+        let is_closed = closed(&units);
+        self.of_units(units, is_closed)
+    }
+
+    /// The units of each text that somebody had read at the base and that wait for a second reader again, since they or the Lean that they name have changed.
+    fn open_again(&self, before: &AllDone) -> Vec<String> {
+        const SHOWN: usize = 5;
+        let had = transcribed(before);
+        let mut again: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
+        for (_, unit) in &self.units {
+            if unit.is_read_once() && had.contains(&(unit.text.as_str(), unit.unit.as_str())) {
+                again.entry(&unit.text).or_default().push(&unit.unit);
+            }
+        }
+        let show = |(text, units): (&str, Vec<&str>)| {
+            let more = if units.len() > SHOWN { ", …" } else { "" };
+            let some = units[..units.len().min(SHOWN)].join(", ");
+            format!(
+                "{text}: {} units that somebody had read wait for a second reader again: {some}{more}",
+                grouped(units.len())
+            )
+        };
+        again.into_iter().map(show).collect()
+    }
+
+    /// The same count with these units.
+    fn of_units(&self, units: Vec<(String, Unit)>, is_closed: Vec<bool>) -> Counted {
         Counted {
             rows: self.rows.clone(),
             units,
@@ -4057,6 +4098,20 @@ mod tests {
         let (counted, _) = changed(&[waits, more]);
         let now = counted.done(&versions).unwrap();
         assert_eq!(refused(&now), 2);
+        // One that only waits for its second reader again, since what it names has changed, is written as before, and so is what calls it: that is said, and nothing is refused (spec 006 DEC-23).
+        let again = (
+            r#""unit":"4.1","kind":"production","waits":[]"#,
+            r#""unit":"4.1","kind":"production","waits":["a second reader"]"#,
+        );
+        let (opened, _) = changed(&[again]);
+        assert_eq!(refused(&opened.done(&versions).unwrap()), 2);
+        assert_eq!(refused(&opened.as_written().done(&versions).unwrap()), 0);
+        assert_eq!(
+            opened.open_again(&before),
+            ["one: 1 units that somebody had read wait for a second reader again: 4.1"]
+        );
+        assert_eq!(refused(&counted.as_written().done(&versions).unwrap()), 2);
+        assert!(counted.open_again(&before).is_empty());
         // Another unit of the same text that is done now makes up for nothing.
         let done_now = (r#""waits":["a second reader"]"#, r#""waits":[]"#);
         assert_eq!(refused(&changed(&[waits, done_now]).0.done(&versions).unwrap()), 2);
