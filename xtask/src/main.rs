@@ -322,7 +322,7 @@ pub const COMMANDS: &[Command] = &[
     },
     Command {
         name: "queue",
-        summary: "The hand-offs that somebody has read and that main does not have, and how long each has waited.",
+        summary: "The hand-offs that can land and that main does not have, and how long each has waited.",
         serves: &[Req(7, 1)],
         args: &[
             Arg::Value {

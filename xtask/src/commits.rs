@@ -149,9 +149,22 @@ fn is_generated(commit: &Commit) -> bool {
     !commit.changed.is_empty() && commit.changed.iter().all(|path| generate::is_generated(path))
 }
 
-/// What lands was read by another contributor, and says what ran on exactly this commit and what did not (spec 002
-/// FR11): each commit has `Read-by: <lane>`, which is held to what it changes, and the last one `Ran:` and `Not-run:` too. One that only signs what others wrote is itself the reading, and one that a
-/// program has written needs none.
+/// What a commit says of its reader when there is none yet, or none of all of it: it lands, and somebody reads it on `main` (spec 002 FR11, spec 006 DEC-23).
+const NOBODY_YET: &str = "nobody yet";
+
+/// Whether a line about a reader says that somebody still has to read it. What else is in it is a remark, in brackets.
+fn is_nobody_yet(text: &str) -> bool {
+    without_remarks(text).trim() == NOBODY_YET
+}
+
+/// Whether a commit says itself that somebody still has to read it.
+pub fn waits_for_a_reader(message: &str) -> bool {
+    labelled(message, "Read-by:").iter().any(|text| is_nobody_yet(text))
+}
+
+/// What lands says who else has read it, or that nobody has yet, and what ran on exactly this commit and what did not (spec 002
+/// FR11): each commit has `Read-by: <lane>`, which is held to what it changes, or `Read-by: nobody yet`, and the last one `Ran:` and `Not-run:` too. One that only signs what others wrote is itself the
+/// reading, and one that a program has written needs none.
 pub fn check_read(commits: &[Commit], lanes: &BTreeSet<String>) -> Vec<Finding> {
     let mut findings = Vec::new();
     for (i, commit) in commits.iter().enumerate().filter(|(_, commit)| commit.time >= READ_FROM) {
@@ -160,14 +173,17 @@ pub fn check_read(commits: &[Commit], lanes: &BTreeSet<String>) -> Vec<Finding> 
         let needs_no_reader = is_a_reading(commit) || is_generated(commit);
         let labels: Vec<&&str> =
             labels.iter().filter(|label| !needs_no_reader || **label != "Read-by:").collect();
-        for label in labels.into_iter().filter(|label| !has_line(&commit.message, label)) {
+        let says = |label: &str| {
+            has_line(&commit.message, label) || label == "Read-by:" && waits_for_a_reader(&commit.message)
+        };
+        for label in labels.into_iter().filter(|label| !says(label)) {
             let message = match labelled(&commit.message, label).first() {
                 Some(text) => format!("says `{label} {text}`, which says nothing yet (spec 002 FR11)"),
                 None => format!("has no `{label}` line, and cannot land without it (spec 002 FR11)"),
             };
             findings.push(Finding::new(&format!("commit {}", commit.hash), 0, message));
         }
-        if commit.time >= READERS_FROM && !needs_no_reader && has_line(&commit.message, "Read-by:") {
+        if commit.time >= READERS_FROM && !needs_no_reader && says("Read-by:") {
             let wrong = unread(commit, lanes).into_iter();
             findings.extend(wrong.map(|what| Finding::new(&format!("commit {}", commit.hash), 0, what)));
         }
@@ -245,13 +261,15 @@ pub fn is_a_part(text: &str) -> bool {
 }
 
 /// What is wrong with what a commit says of its readers: a line that no program can hold to it, and the files that no other lane has read. A lane that has written something is no reader of it; but what
-/// somebody from outside has written, who is in no lane, is read by the lane that brings it here. Signatures are readings themselves, and what a generator writes is held to it.
+/// somebody from outside has written, who is in no lane, is read by the lane that brings it here. Signatures are readings themselves, and what a generator writes is held to it. A commit that says itself that
+/// somebody still has to read it can leave files open, and its other lines are held to what it changes all the same.
 pub fn unread(commit: &Commit, lanes: &BTreeSet<String>) -> Vec<String> {
-    const FORMS: &str = "`Read-by: <lane>` says that this lane has read all of it, and `Read-by: <lane>: <path>, <directory>/, …` that it has read these; a remark stands in brackets (spec 002 FR11)";
+    const FORMS: &str = "`Read-by: <lane>` says that this lane has read all of it, `Read-by: <lane>: <path>, <directory>/, …` that it has read these, and `Read-by: nobody yet` that somebody still has to, on `main`; a remark stands in brackets (spec 002 FR11)";
     const SHOWN: usize = 4;
     let mut wrong = Vec::new();
     let mut readers = Vec::new();
-    for line in labelled(&commit.message, "Read-by:").iter().filter(|line| !is_placeholder(line)) {
+    let says_something = |line: &&String| !is_placeholder(line) && !is_nobody_yet(line);
+    for line in labelled(&commit.message, "Read-by:").iter().filter(says_something) {
         if is_a_part(line) {
             wrong.push(format!("says `Read-by: {line}`: somebody has to read the rest. {FORMS}"));
             continue;
@@ -273,6 +291,9 @@ pub fn unread(commit: &Commit, lanes: &BTreeSet<String>) -> Vec<String> {
                 "says that somebody has read `{path}`, and changes no such file (spec 002 FR11)"
             ));
         }
+    }
+    if waits_for_a_reader(&commit.message) {
+        return wrong;
     }
     let own = labelled(&commit.message, "Lane:");
     let is_another = |reader: &&Reader| commit.is_from_outside || !own.contains(&reader.lane);
@@ -586,6 +607,45 @@ mod tests {
             READERS_FROM - 1,
         );
         assert!(check_read(&[old], &lanes()).is_empty());
+    }
+
+    /// spec 002 FR11, spec 006 FR10: what works lands before anybody else has read it, when it says so itself; one that says nothing of its readers does not. What some have read of it is held to what it
+    /// changes as in any other, and nothing else can be left open that way.
+    #[test]
+    fn what_nobody_has_read_says_so() {
+        let of = |lines: &str| -> Vec<String> {
+            let changed = ["docs/a.md", "docs/b.md"].map(str::to_string).into();
+            let message = format!("A\n\nLane: net\n{lines}\nRan: all\nNot-run: nothing");
+            let own = Commit { changed, ..commit(&message, READERS_FROM) };
+            check_read(&[own], &lanes()).into_iter().map(|finding| finding.message).collect()
+        };
+        for lines in [
+            "Read-by: nobody yet",
+            "Read-by: nobody yet (crypto has it beside the RFCs)",
+            "Read-by: crypto: docs/a.md\nRead-by: nobody yet",
+        ] {
+            assert_eq!(of(lines), [""; 0], "{lines}");
+            assert!(waits_for_a_reader(&format!("A\n\n{lines}")), "{lines}");
+        }
+        assert!(!waits_for_a_reader("A\n\nRead-by: crypto (nobody yet of the tests)"));
+        assert_refused(
+            &of("Read-by: crypto: docs/a.md"),
+            "changes 1 files that no other lane has read: docs/b.md",
+        );
+        assert_refused(
+            &of("Read-by: crypto: docs/c.md\nRead-by: nobody yet"),
+            "`docs/c.md`, and changes no such file",
+        );
+        assert_refused(&of("Requirements: spec 002 FR11: complete"), "has no `Read-by:` line");
+        assert_refused(&of("Read-by: nobody"), "says `Read-by: nobody`, which says nothing yet");
+        let open = "B\n\nRead-by: nobody yet\nRan: nobody yet\nNot-run: nothing";
+        assert_refused(
+            &check_read(&[commit(open, READERS_FROM)], &lanes())
+                .into_iter()
+                .map(|finding| finding.message)
+                .collect::<Vec<_>>(),
+            "says `Ran: nobody yet`, which says nothing yet",
+        );
     }
 
     /// spec 002 FR11, FR17, spec 006 FR14: a commit that only signs units of another lane is a reading: nobody has to have read it, and it says nothing of a

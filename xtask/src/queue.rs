@@ -1,4 +1,4 @@
-//! `cargo xtask queue`: the hand-offs that somebody has read and that `main` does not have, and how long each has waited (spec 007 FR1). With
+//! `cargo xtask queue`: the hand-offs that can land and that `main` does not have, and how long each has waited (spec 007 FR1). With
 //! `--take` all of them come onto the newest `main` in this checkout, to be checked and pushed as one batch.
 //!
 //! What generators write is committed with the change that makes them write it, so two hand-offs can have both changed the same file of it. Nobody merges that by hand: where only such files do
@@ -93,7 +93,7 @@ fn changes(repo: &Repo, hash: &str) -> Result<Vec<String>> {
     Ok(diff.lines().filter(is_change).map(str::to_string).collect())
 }
 
-/// A branch that somebody has read, with what `main` does not have of it.
+/// A branch that can land, with what `main` does not have of it.
 #[derive(Debug)]
 struct HandOff {
     branch: String,
@@ -102,7 +102,7 @@ struct HandOff {
     since: u64,
     /// What its messages say of who has read it.
     readers: BTreeSet<String>,
-    /// The commits that nobody has read, by their messages.
+    /// The commits that neither say who has read them nor that nobody has yet.
     unread: Vec<String>,
     /// What the messages say of readers who have read only a part.
     parts: BTreeSet<String>,
@@ -118,7 +118,7 @@ fn waiting(repo: &Repo, refs: &str) -> Result<Vec<HandOff>> {
     let mut found: Vec<HandOff> = Vec::new();
     for entry in list.split('\u{1}').map(str::trim_start).filter(|entry| !entry.is_empty()) {
         let [name, since, message] = entry.splitn(3, '\0').collect::<Vec<_>>()[..] else { continue };
-        if commits::read_by(message).is_empty() {
+        if commits::read_by(message).is_empty() && !commits::waits_for_a_reader(message) {
             continue;
         }
         let commits = Commit::all(repo, &format!("{MAIN}..{name}"))?;
@@ -135,8 +135,9 @@ fn waiting(repo: &Repo, refs: &str) -> Result<Vec<HandOff>> {
         let (mut readers, mut unread) = (BTreeSet::new(), Vec::new());
         for commit in &commits {
             let show = ["show", "--no-patch", "--format=%B", &commit.hash];
-            let own = commits::read_by(&repo::output(repo.command("git").args(show))?);
-            if own.is_empty() {
+            let message = repo::output(repo.command("git").args(show))?;
+            let own = commits::read_by(&message);
+            if own.is_empty() && !commits::waits_for_a_reader(&message) {
                 unread.push(commit.hash.clone());
             }
             readers.extend(own);
@@ -170,7 +171,7 @@ pub fn queue(repo: &Repo, args: &Args) -> Result<Verdict> {
     let waiting = waiting(repo, args.value("refs").unwrap_or(REFS))?;
     let now = SystemTime::now().duration_since(UNIX_EPOCH).context("the clock is wrong")?.as_secs();
     let main = repo::output(repo.command("git").args(["rev-parse", "--short", MAIN]))?;
-    println!("queue: {} hand-offs are read and not on {MAIN} ({}):", waiting.len(), main.trim());
+    println!("queue: {} hand-offs can land and are not on {MAIN} ({}):", waiting.len(), main.trim());
     let mut is_late = false;
     for HandOff { branch, commits, since, readers, unread, parts, named } in &waiting {
         let minutes = now.saturating_sub(*since) / 60;
@@ -183,7 +184,9 @@ pub fn queue(repo: &Repo, args: &Args) -> Result<Verdict> {
             commits.len(),
             last.subject
         );
-        println!("  read by {}", readers.iter().map(|who| short(who)).collect::<Vec<_>>().join("; "));
+        let who: Vec<String> = readers.iter().map(|who| short(who)).collect();
+        let who = if who.is_empty() { "nobody yet".to_string() } else { who.join("; ") };
+        println!("  read by {who}");
         for part in parts {
             println!("  read ONLY IN PART, so `--take` leaves it out unless it is named: {part}");
         }
@@ -193,7 +196,7 @@ pub fn queue(repo: &Repo, args: &Args) -> Result<Verdict> {
             );
         }
         if !unread.is_empty() {
-            println!("  NOBODY has read {}, so it cannot land yet", unread.join(", "));
+            println!("  {} say nothing of a reader, so it cannot land yet", unread.join(", "));
         }
     }
     if !args.flag("take") {
@@ -285,7 +288,7 @@ fn take(repo: &Repo, waiting: Vec<HandOff>, write_again: &dyn Fn(&Repo) -> Resul
     let (mut taken, mut left) = (Vec::new(), Vec::new());
     for own in waiting {
         if !own.unread.is_empty() {
-            left.push(format!("{}: nobody has read {}", own.branch, own.unread.join(", ")));
+            left.push(format!("{}: {} say nothing of a reader", own.branch, own.unread.join(", ")));
             continue;
         }
         match pick(repo, &own.commits)? {
@@ -341,8 +344,8 @@ mod tests {
     use crate::cli;
     use crate::repo::Scratch;
 
-    /// spec 007 FR1: everything that somebody has read, and that is not on `main`, is in the queue, the oldest first, and one batch takes all of it that
-    /// fits. What `main` has under another hash is not, nor what nobody has read, nor a branch that another one has whole.
+    /// spec 007 FR1, spec 006 FR10: everything that says who has read it, or that nobody has yet, and that is not on `main`, is in the queue, the oldest first, and one batch takes all of it that
+    /// fits. What `main` has under another hash is not, nor what says nothing of a reader, nor a branch that another one has whole.
     #[test]
     fn land_queue_batches_what_is_ready() {
         let scratch = Scratch::new("queue");
@@ -402,7 +405,7 @@ mod tests {
         git(&["commit", "--quiet", "--amend", "--message", "Nine, as it is called now\n\nRead-by: gpu"]);
         commit("i", "dev/written-again", "Ten\n\nRead-by: gpu");
         lands();
-        // Two commits, and nobody has read the first.
+        // Two commits, and the first says nothing of a reader.
         commit("j", "i", "Twelve");
         commit("j", "j", "Thirteen\n\nRead-by: net");
         has("dev/half");
@@ -414,6 +417,7 @@ mod tests {
         let all = [
             of("dev/whole", 2, 0),
             of("dev/other", 1, 0),
+            of("wip/open", 1, 0),
             of("dev/against", 1, 0),
             of("dev/same-name", 1, 0),
             of("dev/in-part", 1, 0),
@@ -436,7 +440,7 @@ mod tests {
             (command.run)(repo, &args).unwrap()
         };
         assert_eq!(run(&[]), Verdict::Fail);
-        assert_eq!(git(&["log", "--format=%s", &format!("{MAIN}..HEAD")]), "Four\nThree\nTwo\n");
+        assert_eq!(git(&["log", "--format=%s", &format!("{MAIN}..HEAD")]), "Five\nFour\nThree\nTwo\n");
         assert!(git(&["status", "--porcelain"]).is_empty());
         lands();
         // Who names one has seen what is said of it.
