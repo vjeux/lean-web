@@ -753,11 +753,156 @@ def indexOfPoint : (count : Nat) → List Nat → (done : Nat) → Nat
       | true => indexOfPoint count vs (done + 2)
       | false => indexOfPoint count (v :: vs) (done + 1)
 
+/-! ## The arguments object of a function
+
+A call of a function that is not strict and has simple parameters makes an object of the arguments, and beside it one with a getter and a setter for each parameter that got one, so that
+`arguments[0]` and the parameter are the same variable (§10.4.4.7). The steps define the properties of these objects one by one. When the parameters are names alone, what is in the objects
+in the end is known before. -/
+
+/-- The name that a |BindingIdentifier| is (§8.2.1). -/
+def nameOfBinding (σ : M.Store) (t : Ref) : ParseNode → Option M.Str
+  | .node _ a _ _ _ _ [n] _ => match Nat.beq a n%"BindingIdentifier.1" with
+    | true => nameOfIdentifier σ t n
+    | false => none
+  | _ => none
+
+/-- BoundNames (§8.2.1) of |FormalParameters| that are names alone, without an initializer, in front of `rest`. -/
+def parameterNames (σ : M.Store) (t : Ref) : (rest : List M.Str) → ParseNode → Option (List M.Str)
+  | rest, .node _ a _ _ _ _ ks _ => match ks with
+    | [] => match Nat.beq a n%"FormalParameters.1" with
+      | true => some rest
+      | false => none
+    | [.node i a' p s x y ks' cs'] => match Nat.beq a n%"FormalParameters.3" || Nat.beq a n%"FormalParameterList.1" || Nat.beq a n%"FormalParameter.1" || Nat.beq a n%"BindingElement.1" with
+      | true => parameterNames σ t rest (.node i a' p s x y ks' cs')
+      | false => none
+    | [.node i a' p s x y ks' cs', .absent] => match Nat.beq a n%"SingleNameBinding.1", nameOfBinding σ t (.node i a' p s x y ks' cs') with
+      | true, some name => some (name :: rest)
+      | _, _ => none
+    | [.node i a' p s x y ks' cs', .term _ _] => match Nat.beq a n%"FormalParameters.4" with
+      | true => parameterNames σ t rest (.node i a' p s x y ks' cs')
+      | false => none
+    | [l, .term _ _, m] => match Nat.beq a n%"FormalParameterList.2", parameterNames σ t rest m with
+      | true, some rest => parameterNames σ t rest l
+      | _, _ => none
+    | _ => none
+  | _, _ => none
+
+/-- A text, if it's read as the index `i`. -/
+def readAs (i : Nat) : Option M.Str → Option M.Str
+  | some s => match Prim.arrayIndex? s with
+    | some j => match Nat.beq i j with
+      | true => some s
+      | false => none
+    | none => none
+  | none => none
+
+/-- The key that an index is (§6.1.7), when it is read as the same index again: so two of them have different keys. -/
+def indexText (i : Nat) : Option M.Str := readAs i (textOfNumber (M := M) (M.numOf (.int i)))
+
+/-- A property with a key and a value, in front of others, if there is one. -/
+def argumentFor (v : LanguageValue M.toSorts) (ps : List (Key M.toSorts × Property M.toSorts)) : Option M.Str → Option (List (Key M.toSorts × Property M.toSorts))
+  | some s => some ((.str s, .data v true true true) :: ps)
+  | none => none
+
+/-- The keys "0", "1" and so on, each with an argument: the properties of an array-like object from the index `i` on. -/
+def argumentProps : (i : Nat) → List (Value M) → Option (List (Key M.toSorts × Property M.toSorts))
+  | _, [] => some []
+  | i, v :: vs => match v.language?, argumentProps (i + 1) vs with
+    | some v, some ps => argumentFor v ps (indexText (M := M) i)
+    | _, _ => none
+
+/-- The names that have a parameter behind them that is not of the same name: the last one of each counts, and `behind` are those that come later. Each has its index; the last comes first. -/
+def lastOnes (count : Nat) : (i : Nat) → List M.Str → List (Nat × M.Str)
+  | _, [] => []
+  | i, name :: names => match Nat.blt i count && !names.any (M.strIs name) with
+    | true => lastOnes count (i + 1) names ++ [(i, name)]
+    | false => lastOnes count (i + 1) names
+
+/-- What the objects of CreateMappedArgumentsObject have in them. -/
+structure Mapped (M : Model) where
+  /-- The current Realm Record, and three of its intrinsic objects. -/
+  realm : Ref
+  objectPrototype : Ref
+  functionPrototype : Ref
+  /-- What [[Call]] of a built-in function object does. -/
+  call : AlgId
+  env : Ref
+  /-- The properties of the arguments object. -/
+  props : List (Key M.toSorts × Property M.toSorts)
+  /-- The parameters that are mapped: the key of each, and its name. -/
+  mapped : List (M.Str × M.Str)
+
+/-- A key with its name in front of others, if there is one. -/
+def keyFor (name : M.Str) (ks : List (M.Str × M.Str)) : Option M.Str → Option (List (M.Str × M.Str))
+  | some k => some ((k, name) :: ks)
+  | none => none
+
+/-- The key of each parameter that is mapped. -/
+def keysOfMapped : List (Nat × M.Str) → Option (List (M.Str × M.Str))
+  | [] => some []
+  | (i, name) :: rest => match keysOfMapped rest with
+    | some ks => keyFor name ks (indexText (M := M) i)
+    | none => none
+
+/-- What CreateMappedArgumentsObject makes for these arguments, if that is known. -/
+def mappedOf (P : Program) (context ag : Ref) (σ : M.Store) (func t : Ref) (formals : ParseNode) (values : List (Value M)) (env : Ref) : Option (Mapped M) :=
+  match Nat.ble values.length mostInAStep with
+  | true => match M.field σ context n%"Realm", M.field σ ag n%"Symbol.iterator", parameterNames σ t [] formals, argumentProps 0 values with
+    | .record realm, .sym iterator, some names, some ps => match M.field σ realm n%"Intrinsics" with
+      | .record intrinsics => match M.field σ intrinsics n%"Object.prototype", M.field σ intrinsics n%"Function.prototype", (M.field σ intrinsics n%"Array.prototype.values").language?,
+          (P.objects.find? n%"built-in function object").bind (find? n%"Call"), keysOfMapped (lastOnes values.length 0 names) with
+        | .obj op, .obj fp, some valuesOf, some call, some mapped => some {
+            realm, objectPrototype := op, functionPrototype := fp, call, env, mapped
+            props := ps ++ [(lengthKey (M := M), .data (.num (M.numOf (.int values.length))) true false true), (.sym iterator, .data valuesOf true false true),
+              (.str (M.strLit u%"callee"), .data ⟨.obj func, rfl⟩ true false true)] }
+        | _, _, _, _, _ => none
+      | _ => none
+    | _, _, _, _ => none
+  | false => none
+
+/-- The fields of a getter or setter that MakeArgGetter or MakeArgSetter makes, with the algorithm that is its behaviour. -/
+def Mapped.accessorFields (x : Mapped M) (behaviour : AlgId) (name : M.Str) (elements : Ref) : List (Name × Value M) :=
+  [(n%"Prototype", .obj x.functionPrototype), (n%"Extensible", .bool true), (n%"Realm", .record x.realm), (n%"InitialName", .str (M.strLit u%"")), (n%"Async", .bool false),
+    (n%"Behaviour", .closure behaviour [.str name, .record x.env]), (n%"Call", .alg x.call), (n%"PrivateElements", .list elements)]
+
+/-- Their own properties: a getter takes nothing, and a setter one value. -/
+def accessorProps (count : Nat) : List (Key M.toSorts × Property M.toSorts) :=
+  [(lengthKey (M := M), .data (.num (M.numOf (.int count))) false false true), (.str (M.strLit u%"name"), .data (.str (M.strLit u%"")) false false true)]
+
+/-- A new getter or setter. -/
+def Mapped.makeAccessor (x : Mapped M) (behaviour : AlgId) (count : Nat) (name : M.Str) (σ : M.Store) : Ref × M.Store :=
+  match M.alloc σ n%"List" [] with
+  | (elements, σ) => match M.alloc σ n%"Object" (x.accessorFields behaviour name elements) with
+    | (f, σ) => (f, M.setProps σ f (accessorProps count))
+
+/-- The properties of the [[ParameterMap]], each with a new getter and a new setter. -/
+def Mapped.makeAccessors (x : Mapped M) : List (M.Str × M.Str) → M.Store → List (Key M.toSorts × Property M.toSorts) × M.Store
+  | [], σ => ([], σ)
+  | (k, name) :: rest, σ => match x.makeAccessor n%"MakeArgGetter#01" 0 name σ with
+    | (g, σ) => match x.makeAccessor n%"MakeArgSetter#01" 1 name σ with
+      | (s, σ) => match x.makeAccessors rest σ with
+        | (ps, σ) => ((.str k, .accessor ⟨.obj g, rfl⟩ ⟨.obj s, rfl⟩ false true) :: ps, σ)
+
+/-- The fields of the arguments object, with its [[ParameterMap]] (§10.4.4.7, steps 3 to 11). -/
+def Mapped.fields (x : Mapped M) (map elements : Ref) : List (Name × Value M) :=
+  [(n%"Prototype", .obj x.objectPrototype), (n%"Extensible", .bool true), (n%"ParameterMap", .obj map), (n%"PrivateElements", .list elements),
+    (n%"GetOwnProperty", .alg n%"arguments exotic object.[[GetOwnProperty]]"), (n%"DefineOwnProperty", .alg n%"arguments exotic object.[[DefineOwnProperty]]"),
+    (n%"Get", .alg n%"arguments exotic object.[[Get]]"), (n%"Set", .alg n%"arguments exotic object.[[Set]]"), (n%"Delete", .alg n%"arguments exotic object.[[Delete]]")]
+
+/-- The arguments object, and the objects that it needs. -/
+def Mapped.make (x : Mapped M) (σ : M.Store) : Ref × M.Store :=
+  match x.makeAccessors x.mapped σ with
+  | (ps, σ) => match M.alloc σ n%"List" [] with
+    | (elements, σ) => match M.alloc σ n%"Object" [(n%"Prototype", .null), (n%"Extensible", .bool true), (n%"PrivateElements", .list elements)] with
+      | (map, σ) => match M.alloc (M.setProps σ map ps) n%"List" [] with
+        | (elements, σ) => match M.alloc σ n%"Object" (x.fields map elements) with
+          | (o, σ) => (o, M.setProps σ o x.props)
+
 /-! ## Asking -/
 
 /-- What an algorithm with these arguments returns when the execution context stack is `cx` and the Agent Record is `ag`, if that is known, and the store after it. Without an answer
 the store is as it was. -/
-def Shortcut.answer (s : Shortcut) (P : Program) (cx : List Ref) (_ag : Ref) (args : List (Value M)) (σ : M.Store) : Option (Value M) × M.Store :=
+def Shortcut.answer (s : Shortcut) (P : Program) (cx : List Ref) (ag : Ref) (args : List (Value M)) (σ : M.Store) : Option (Value M) × M.Store :=
   match s with
   -- The rule for |Identifier| has the |IdentifierName| behind its own node.
   | .identifierName => match args with
@@ -839,5 +984,11 @@ def Shortcut.answer (s : Shortcut) (P : Program) (cx : List Ref) (_ag : Ref) (ar
       | true => (some (Prim.nat (indexOfPoint n (M.strUnits s) 0)), σ)
       | false => (none, σ)
     | _ => (none, σ)
+  | .mappedArguments => match args, cx with
+    | [.obj func, .node t n, .list r, .record env], context :: _ => match mappedOf P context ag σ func t n (M.elems σ r) env with
+      | some x => match x.make σ with
+        | (o, σ) => (some (.obj o), σ)
+      | none => (none, σ)
+    | _, _ => (none, σ)
 
 end Ecma.Machine

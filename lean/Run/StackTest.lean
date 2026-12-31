@@ -23,8 +23,11 @@ stack_grows_only_in
   -- the tree of a source text
   Ecma.ParseNode Ecma.Machine.findRule Ecma.Machine.findOnly Ecma.Machine.countNodes Ecma.Machine.Prim.presentKids Ecma.Machine.kidsOf Ecma.Machine.Walk
   Ecma.Machine.legacyFunctions Ecma.Machine.legacyFunctionsIn Ecma.Machine.saysOf Ecma.Machine.bothOfList
+  Ecma.Machine.parameterNames
   -- the digits of an array index, at most ten, and the variables of a loop that are copied in one step, at most 16
   Ecma.Machine.decimalOf Ecma.Machine.valuesIn
+  -- the arguments of a call for which their object is made in one step, at most 1,024, and the parameters that got one
+  Ecma.Machine.argumentProps Ecma.Machine.lastOnes Ecma.Machine.keysOfMapped Ecma.Machine.Mapped.makeAccessors
   -- a tree whose depth is the number of digits of an address, or of a character
   EcmaEngine.Cells EcmaEngine.Trie EcmaEngine.Unicode Ecma.Unicode.decompose
   -- a fixed number of units, bits or parts: 256, 8 and 20

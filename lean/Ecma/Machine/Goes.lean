@@ -139,6 +139,17 @@ theorem goes_put {e e' : Exp} {f : Name} {r : Ref} {v : Value M} (hf : fetch P a
     GoesTo P H cx ag 1 (.alg a pc L dst :: below) σ (.alg a (pc + 1) L dst :: below) (M.setField σ' r f v) :=
   .one fun h m => by rw [step_at hf]; simp only [exec, he]; rfl
 
+/-- `o.[[f]]` gets a value, for an object that has this internal slot (§6.1.7.2). -/
+theorem goes_slot {e e' : Exp} {f : Name} {o : Ref} {v : Value M} (hf : fetch P a pc = some ⟨p, .setField e f e'⟩)
+    (he : evalAll ⟨P, below, cx, ag⟩ L [e, e'] σ = .ok [.obj o, v] σ') (is : isThere (M.field σ' o f) = true) :
+    GoesTo P H cx ag 1 (.alg a pc L dst :: below) σ (.alg a (pc + 1) L dst :: below) (M.setField σ' o f v) :=
+  .one fun h m => by
+    rw [step_at hf]
+    simp only [exec, he]
+    unfold putInField
+    simp only [is]
+    rfl
+
 /-- `!` (§5.2.4.3) of a normal completion. -/
 theorem goes_must {d : Nat} {e : Exp} {v w : Value M} (hf : fetch P a pc = some ⟨p, .mustBeNormal d e⟩)
     (he : eval ⟨P, below, cx, ag⟩ L e σ = .ok (.completion n%"normal" v w) σ') :

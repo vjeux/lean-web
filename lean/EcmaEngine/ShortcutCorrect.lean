@@ -1,3 +1,4 @@
+import EcmaEngine.ArgumentsCorrect
 import EcmaEngine.NameCorrect
 import EcmaEngine.NumberCorrect
 import EcmaEngine.PropertyCorrect
@@ -10,13 +11,14 @@ import EcmaEngine.VariableCorrect
 # What is known without the steps is what the steps return
 
 A call can have its result from a function in place of the steps of the text (`Ecma.Machine.Shortcut.answer`). `EcmaEngine.NameCorrect`, `EcmaEngine.TailCorrect`,
-`EcmaEngine.UntilCorrect`, `EcmaEngine.VariableCorrect`, `EcmaEngine.KeyCorrect`, `EcmaEngine.PropertyCorrect`, `EcmaEngine.NumberCorrect`, `EcmaEngine.PointsCorrect` and
-`EcmaEngine.TurnCorrect` run the steps, in every model, with every host and store: they return what the function answers, and what was in the store is afterwards as the function leaves it.
+`EcmaEngine.UntilCorrect`, `EcmaEngine.VariableCorrect`, `EcmaEngine.KeyCorrect`, `EcmaEngine.PropertyCorrect`, `EcmaEngine.NumberCorrect`, `EcmaEngine.PointsCorrect`,
+`EcmaEngine.TurnCorrect` and `EcmaEngine.ArgumentsCorrect` run the steps, in every model, with every host and store: they return what the function answers, and what was in the store is afterwards as the function leaves it.
 -/
 
 namespace EcmaEngine.ShortcutCorrect
 
 open Ecma Ecma.Machine KernelTest
+open Arguments (HasArguments parameters)
 open Dates (HasDates dates_are_the_steps)
 open Numbers (HasNumbers)
 open Properties (HasProperties)
@@ -34,6 +36,7 @@ structure HasShortcuts (P : Machine.Program) : Prop where
   properties : HasProperties P.plain
   numbers : HasNumbers P.plain
   turns : HasTurns P.plain
+  arguments : HasArguments P.plain
   dates : P.def? n%"CalendarDateUntil" ≠ none → HasDates P.plain
 
 theorem shortcuts_are {a : AlgId} {s : Shortcut} (h : find? a Lower.shortcuts = some s) : (a, s) ∈ Lower.shortcuts := by
@@ -73,7 +76,7 @@ theorem answers_are_the_steps {P : Machine.Program} (has : HasShortcuts P) {a : 
     obtain ⟨q', hq'⟩ : ∃ q', Es2026.def? a = some (.proc q') := by rcases is with rfl | rfl <;> exact ⟨_, rfl⟩
     have hd : P.plain.def? a = (Es2026.def? a).map Def.plain := by rcases is with rfl | rfl <;> exact has.names.steps _ (by decide)
     exact names_are_the_steps has.names is hq' (by rw [hv, params hd hq']) ha
-  rcases which with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  rcases which with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
   · exact names (.inl rfl) rfl
   · exact names (.inr rfl) rfl
   · rw [params (has.tails n%"IsInTailPosition" (by decide)) rfl] at hv
@@ -92,6 +95,7 @@ theorem answers_are_the_steps {P : Machine.Program} (has : HasShortcuts P) {a : 
   · exact Keys.index_numbers_are_the_steps has.numbers.keys rfl ha
   · exact Points.points_are_the_steps has.numbers.keys.points ha
   · exact Points.indices_are_the_steps has.numbers.keys.points ha
+  · exact Arguments.arguments_are_the_steps has.arguments rfl ha
 
 theorem the_standard_has_variables : HasVariables es2026.plain where
   steps a _ := by rw [def?_plain, show es2026 = Es2026 from Es2026.eq_lower]
@@ -108,6 +112,19 @@ theorem the_standard_has_properties : HasProperties es2026.plain where
     points := fun a _ => by rw [def?_plain, show es2026 = Es2026 from Es2026.eq_lower]
     early := by rw [show es2026.plain.earlyErrors = es2026.earlyErrors from rfl, show es2026 = Es2026 from Es2026.eq_lower]; decide +kernel }
 
+/-- A program without its shortcuts has the same rules and the same slots. -/
+theorem rules_and_slots {P Q : Machine.Program} (h : P = Q) : (∀ alt, rulesAt P.plain n%"BoundNames" alt = rulesAt Q n%"BoundNames" alt) ∧
+    P.plain.slots.find? n%"built-in function object" = Q.slots.find? n%"built-in function object" := by subst h; exact ⟨fun _ => rfl, rfl⟩
+
+set_option maxRecDepth 100000 in
+theorem the_standard_has_arguments : HasArguments es2026.plain where
+  steps a _ := by rw [def?_plain, show es2026 = Es2026 from Es2026.eq_lower]
+  rules := by
+    have h := (rules_and_slots (show es2026 = Es2026 from Es2026.eq_lower)).1
+    exact fun alt _ => h alt
+  slots := (rules_and_slots (show es2026 = Es2026 from Es2026.eq_lower)).2
+  properties := the_standard_has_properties
+
 /-- spec 011 FR4, spec 005 FR3: ES2026 as a whole has these steps, as the notation has them and as lowering makes them. What the runner makes of it with a host and
 with the later texts has them, too (`Run.ShortcutsTest`). -/
 theorem the_standard_has_shortcuts : HasShortcuts es2026 where
@@ -117,6 +134,7 @@ theorem the_standard_has_shortcuts : HasShortcuts es2026 where
   properties := the_standard_has_properties
   numbers := ⟨fun a _ => by rw [def?_plain, show es2026 = Es2026 from Es2026.eq_lower], the_standard_has_properties.keys⟩
   turns := ⟨fun a _ => by rw [def?_plain, show es2026 = Es2026 from Es2026.eq_lower], .inl (by rw [def?_plain, show es2026 = Es2026 from Es2026.eq_lower]), the_standard_has_variables⟩
+  arguments := the_standard_has_arguments
   dates h := absurd (by rw [show es2026 = Es2026 from Es2026.eq_lower]; decide +kernel) h
 
 /-- spec 011 FR4, spec 005 FR3: the texts after ES2026 have those about dates, too. -/

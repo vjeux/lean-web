@@ -521,6 +521,9 @@ theorem News.change (h : News τ τ₁ (as ++ (r, c) :: bs)) (hc : M.Changed τ�
 theorem News.these (h : News τ τ₁ ts) (apart : (ts'.map (·.1)).Nodup) (sub : ∀ t ∈ ts', t ∈ ts) : News τ τ₁ ts' :=
   ⟨h.keeps, apart, fun t ht => h.new t (sub t ht), fun t ht => h.has t (sub t ht)⟩
 
+/-- All of them in another order. -/
+theorem News.perm (h : News τ τ₁ ts) (p : ts.Perm ts') : News τ τ₁ ts' := h.these ((p.map (·.1)).nodup_iff.1 h.apart) fun _ ht => p.mem_iff.2 ht
+
 /-- What is made in two parts, the second one after the first. -/
 theorem News.append (h : News τ τ₁ ts) (h' : News τ₁ τ₂ ts') : News τ τ₂ (ts ++ ts') where
   keeps := h.keeps.trans h'.keeps
@@ -801,6 +804,133 @@ theorem Agree.apart (h : Agree σ vs R τ τ') {τ₁ : M.Store} {d : Ref} {c : 
 
 end
 
+/-! ### New objects
+
+What a new object has in it is said by its fields and its properties, one after the other. Two that are made at different addresses are the same when these are. -/
+
+/-- The property with a key, among some. -/
+def propertyIn (ps : List (Key M.toSorts × Property M.toSorts)) (k : Key M.toSorts) : Option (Property M.toSorts) := (ps.find? fun p => M.keyIs k p.1).map (·.2)
+
+/-- What there is where an object with these internal slots and methods and with these own properties was made. -/
+def objectOf (fs : List (Name × Value M)) (ps : List (Key M.toSorts × Property M.toSorts)) : Contents M.toSorts :=
+  { Contents.none M.toSorts with kind := some n%"Object", fields := fs, prop := propertyIn ps, propKeys := ps.map (·.1) }
+
+/-- No two of the properties have the same key. -/
+def Apart (ps : List (Key M.toSorts × Property M.toSorts)) : Prop := ps.Pairwise fun p q => M.keyIs q.1 p.1 = false
+
+section
+variable {fs fs' : List (Name × Value M)} {ps ps' qs : List (Key M.toSorts × Property M.toSorts)} {k : Key M.toSorts} {p : Property M.toSorts} {o : Ref} {R : Ref → Ref → Prop}
+
+theorem propertyIn_none (h : ∀ q ∈ ps, M.keyIs k q.1 = false) : propertyIn ps k = none := by
+  unfold propertyIn
+  rw [List.find?_eq_none.2 fun q hq => by rw [h q hq]; exact Bool.false_ne_true]; rfl
+
+theorem keyIs_eq_iff (k k' : Key M.toSorts) : M.keyIs k k' = true ↔ k = k' := ⟨key_eq, fun h => h ▸ keyIs_self k⟩
+
+/-- One property more, with a key that no other one has. -/
+theorem objectOf_setProp {σ : M.Store} (h : M.contents σ o = objectOf fs ps) (new : ∀ q ∈ ps, M.keyIs k q.1 = false) (p : Property M.toSorts) :
+    M.contents (M.setProp σ o k p) o = objectOf fs (ps ++ [(k, p)]) := by
+  have hk : M.kind σ o ≠ none := by rw [show M.kind σ o = some n%"Object" from congrArg Contents.kind h]; exact nofun
+  have keys : M.propKeys σ o = ps.map (·.1) := congrArg Contents.propKeys h
+  rw [M.laws.setProp_eq σ o k p hk o, ite_eq_left rfl, h]
+  have any : (M.propKeys σ o).any (M.keyIs k) = false := by
+    rw [keys, List.any_eq_false]
+    intro x hx
+    obtain ⟨q, hq, rfl⟩ := List.mem_map.1 hx
+    rw [new q hq]; exact Bool.false_ne_true
+  have prop : (fun k' => if M.keyIs k' k then some p else M.prop σ o k') = propertyIn (ps ++ [(k, p)]) := by
+    funext k'
+    rw [show M.prop σ o k' = propertyIn ps k' from congrFun (congrArg Contents.prop h) k']
+    unfold propertyIn
+    rw [List.find?_append]
+    split
+    · next e =>
+      obtain rfl := key_eq e
+      rw [List.find?_eq_none.2 fun q hq => by rw [new q hq]; exact Bool.false_ne_true, List.find?_cons, keyIs_self]; rfl
+    · next e =>
+      rw [List.find?_cons, show M.keyIs k' (k, p).1 = false from Bool.eq_false_iff.2 e]
+      cases ps.find? fun p => M.keyIs k' p.1 <;> rfl
+  unfold objectOf
+  rw [show M.propKeys σ o = _ from keys] at any ⊢
+  simp only [any, prop, List.map_append, List.map_cons, List.map_nil]; rfl
+
+/-- Several properties more. -/
+theorem objectOf_setProps : ∀ {ps qs : List (Key M.toSorts × Property M.toSorts)} {σ : M.Store}, M.contents σ o = objectOf fs ps → Apart (ps ++ qs) →
+    M.Changed σ (M.setProps σ o qs) o (objectOf fs (ps ++ qs))
+  | ps, [], σ, h, _ => fun r => by
+    rw [M.laws.setProps_eq, List.append_nil]
+    show M.contents σ r = _
+    split
+    · next e => rw [e]; exact h
+    · rfl
+  | ps, (k, p) :: qs, σ, h, apart => fun r => by
+    have hk : M.kind σ o ≠ none := by rw [show M.kind σ o = some n%"Object" from congrArg Contents.kind h]; exact nofun
+    have e : ps ++ (k, p) :: qs = (ps ++ [(k, p)]) ++ qs := by rw [List.append_assoc]; rfl
+    have new : ∀ q ∈ ps, M.keyIs k q.1 = false := fun q hq => (List.pairwise_append.1 apart).2.2 q hq (k, p) (.head _)
+    have ih := objectOf_setProps (objectOf_setProp h new p) (e ▸ apart) r
+    rw [M.laws.setProps_eq] at ih ⊢
+    rw [e]
+    refine ih.trans ?_
+    split
+    · rfl
+    · next ne => rw [M.laws.setProp_eq σ o k p hk r, ite_eq_right ne]
+
+/-- Two new objects are the same when their fields are, and their properties one by one: with the same keys, which are Strings, or Symbols that are related to themselves. -/
+theorem same_object (fields : Pairs (fun p q => p.1 = q.1 ∧ p.2.Same R q.2) fs fs')
+    (props : Pairs (fun p q : Key M.toSorts × Property M.toSorts => p.1 = q.1 ∧ p.1.val.Same R p.1.val ∧ PropertySame R p.2 q.2) ps ps') : (objectOf fs ps).Same R (objectOf fs' ps') where
+  kind := rfl
+  fields := fields
+  elems := .nil
+  binding _ := .none
+  suspended := .nil
+  props := by
+    have at_ (k : Key M.toSorts) : Both (PropertySame R) (propertyIn ps k) (propertyIn ps' k) := by
+      induction props with
+      | nil => exact .none
+      | @cons p q _ _ head _ ih =>
+        unfold propertyIn at ih ⊢
+        rw [List.find?_cons, List.find?_cons, head.1]
+        cases M.keyIs k q.1 with
+        | true => exact .some head.2.2
+        | false => exact ih
+    have own : ps'.map (·.1) = ps.map (·.1) := by
+      clear at_
+      induction props with
+      | nil => rfl
+      | cons head _ ih => rw [List.map_cons, List.map_cons, ih, head.1]
+    show Pairs _ (ps.map (·.1)) (ps'.map (·.1))
+    rw [own]
+    refine .refl fun k hk => ⟨?_, at_ k⟩
+    clear at_ own
+    induction props with
+    | nil => cases hk
+    | cons head _ ih =>
+      rcases List.mem_cons.1 hk with rfl | hk
+      · exact head.2.1
+      · exact ih hk
+
+/-- What there is where a List with these elements was made. -/
+def listOf (es : List (Value M)) : Contents M.toSorts := { Contents.none M.toSorts with kind := some n%"List", elems := es }
+
+theorem same_listOf {es es' : List (Value M)} (h : Pairs (Val.Same R) es es') : (listOf es).Same R (listOf es') where
+  kind := rfl
+  fields := .nil
+  elems := h
+  props := .nil
+  binding _ := .none
+  suspended := .nil
+
+/-- What there is after `alloc`. -/
+theorem alloc_has (σ : M.Store) (k : Name) (fs : List (Name × Value M)) : M.contents (M.alloc σ k fs).2 (M.alloc σ k fs).1 = { Contents.none M.toSorts with kind := some k, fields := present fs } :=
+  (M.laws.alloc_contents ..).trans (ite_eq_left rfl)
+
+/-- Something is made by `alloc`. -/
+theorem News.alloc {k' : Name} {τ τ₁ : M.Store} {ts : List (Ref × Contents M.toSorts)} (h : News τ τ₁ ts) (keeps : Keeps τ₁ (M.alloc τ₁ k' fs).2) :
+    News τ (M.alloc τ₁ k' fs).2 (((M.alloc τ₁ k' fs).1, { Contents.none M.toSorts with kind := some k', fields := present fs }) :: ts) :=
+  h.add (M.laws.alloc_new ..) keeps (alloc_has ..) nofun
+
+end
+
 /-! ## Two answers -/
 
 /-- Two answers to a call with the values `vs` and the store `σ` say the same, `v` with the store `τ` after it and `w` with the store `τ'`: they are the same value and the same store, or they
@@ -893,9 +1023,6 @@ theorem SaySame.record {r r' : Ref} {k : Name} {fs : List (Name × Value M)} (ne
     | key h => exact absurd h List.not_mem_nil
     | binding h => exact absurd h nofun
     | frame h => exact absurd h List.not_mem_nil) (same_record (.inl (.inr .here)))
-
-/-- What there is where a List with these elements was made. -/
-def listOf (es : List (Value M)) : Contents M.toSorts := { Contents.none M.toSorts with kind := some n%"List", elems := es }
 
 /-- The same for a List, by its elements. -/
 theorem SaySame.list {r r' : Ref} {es : List (Value M)} (new : M.contents σ r = .none M.toSorts) (new' : M.contents σ r' = .none M.toSorts) (has : M.contents τ r = listOf es)

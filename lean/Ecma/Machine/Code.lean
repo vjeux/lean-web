@@ -289,6 +289,8 @@ inductive Shortcut where
   | codePoints
   /-- GetStringIndex (§22.2.7.5) -/
   | stringIndex
+  /-- CreateMappedArgumentsObject (§10.4.4.7), for parameters that are names alone -/
+  | mappedArguments
 deriving DecidableEq, Repr, Inhabited
 
 /-- An algorithm as the machine runs it. -/

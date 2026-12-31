@@ -80,8 +80,13 @@ def calculating : List AlgId := [n%"IsLessThan", n%"Number::lessThan", n%"ToNume
 /-- What makes the variables of the next turn of a loop (`EcmaEngine.TurnCorrect`), but for what is in `referring` and NewDeclarativeEnvironment, which has a line more in the texts after ES2026. -/
 def turning : List AlgId := [n%"CreatePerIterationEnvironment", n%"Declarative Environment Record.CreateMutableBinding", n%"Declarative Environment Record.InitializeBinding"]
 
+/-- What makes the arguments object of a function with parameters that are names alone (`EcmaEngine.ArgumentsCorrect`), but for what is in `writing` and `keying`. -/
+def mapping : List AlgId := [n%"CreateMappedArgumentsObject", n%"MakeArgGetter", n%"MakeArgSetter", n%"MakeArgGetter#01", n%"MakeArgSetter#01", n%"CreateBuiltinFunction", n%"SetFunctionLength", n%"SetFunctionName", n%"MakeBasicObject",
+  n%"OrdinaryObjectCreate", n%"DefinePropertyOrThrow", n%"CreateDataPropertyOrThrow", n%"HasOwnProperty", n%"arguments exotic object.[[DefineOwnProperty]]", n%"arguments exotic object.[[GetOwnProperty]]",
+  n%"BoundNames@FormalParameters.1", n%"BoundNames@FormalParameterList.2", n%"BoundNames@SingleNameBinding.1", n%"BoundNames@BindingIdentifier.1"]
+
 /-- The algorithms that proofs speak of. -/
-def named : List AlgId := comparing ++ naming ++ tailing ++ referring ++ pointing ++ keying ++ writing ++ calculating ++ turning
+def named : List AlgId := comparing ++ naming ++ tailing ++ referring ++ pointing ++ keying ++ writing ++ calculating ++ turning ++ mapping
 
 literal_program Es2026 := lower Ecma.Gen.Es2026.program parser for (n%"NewDeclarativeEnvironment" :: named ++ used.filter fun a => !(n%"NewDeclarativeEnvironment" :: named).contains a)
 
