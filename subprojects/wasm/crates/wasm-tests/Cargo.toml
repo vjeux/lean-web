@@ -36,14 +36,17 @@ inputs = ["wasm-threads"]
 [package.metadata.comparisons.node]
 runner = "lean-web-wasm"
 inputs = ["node"]
+refuses = "other_answers_are_differences"
 
 [package.metadata.comparisons.spidermonkey]
 runner = "lean-web-wasm"
 inputs = ["spidermonkey"]
+refuses = "other_answers_are_differences"
 
 [package.metadata.comparisons.javascriptcore]
 runner = "lean-web-wasm"
 inputs = ["javascriptcore"]
+refuses = "other_answers_are_differences"
 
 [dependencies]
 anyhow.workspace = true

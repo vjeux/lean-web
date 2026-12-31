@@ -18,10 +18,12 @@ inputs = ["node"]
 [package.metadata.comparisons.http1]
 runner = "lean-web-net"
 inputs = ["node"]
+refuses = "known_differences_are_only_these"
 
 [package.metadata.comparisons.messages]
 runner = "lean-web-net"
 inputs = ["node"]
+refuses = "known_differences_of_messages_are_only_these"
 
 [package.metadata.comparisons.http2]
 runner = "lean-web-net"

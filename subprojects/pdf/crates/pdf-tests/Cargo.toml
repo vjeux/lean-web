@@ -52,11 +52,13 @@ seconds = 60
 [package.metadata.comparisons.jbig2]
 runner = "lean-web-pdf"
 inputs = ["node", "firefox"]
+refuses = "pixels_are_compared"
 
 # OpenJPEG, which both browsers decode JPEG 2000 with, as Firefox has it.
 [package.metadata.comparisons.jpx]
 runner = "lean-web-pdf"
 inputs = ["node", "firefox"]
+refuses = "samples_are_compared_where_they_stand"
 
 [dependencies]
 anyhow.workspace = true

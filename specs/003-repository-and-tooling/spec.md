@@ -389,6 +389,7 @@ megabytes = 2048                       #   these are the values without the two
 runner = "<Lean executable>"
 inputs = ["<input>", …]
 seconds = 30                           # how long a cycle looks for something new
+refuses = "<test>"                     # the `#[test]` of this crate in which it is given wrong answers and refuses each (spec 004 FR6); `files` asks for it
 
 [package.metadata.gen]                 # its program is a generator (FR8)
 writes = "lean/<Lib>/Gen/"             # from the folder of the sub-project

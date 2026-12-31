@@ -28,6 +28,20 @@ pub const OWN: &[(&str, &[&str])] = &[
     (LINES[2], &["node", "spidermonkey", "javascriptcore", "tzdb"]),
     (LINES[3], &["node", "spidermonkey", "javascriptcore", "ecma404", "json-checker"]),
 ];
+/// The tests in which these are given wrong answers and refuse them, each with the crate that has it; none where a test is owed (`own_comparisons`).
+pub const REFUSES: [(&str, &str, &str); 9] = [
+    (PROFILES[0].0, PROGRAM, "answers_are_compared"),
+    (PROFILES[1].0, PROGRAM, "answers_are_compared"),
+    (PROFILES[2].0, PROGRAM, "answers_are_compared"),
+    (PARSE, PROGRAM, ""),
+    (NUMERIC, "crates/numbers/", ""),
+    (LINES[0], PROGRAM, "a_row_needs_an_engine_that_agrees"),
+    (LINES[1], PROGRAM, "a_row_needs_an_engine_that_agrees"),
+    (LINES[2], PROGRAM, "a_row_needs_an_engine_that_agrees"),
+    (LINES[3], PROGRAM, "a_row_needs_an_engine_that_agrees"),
+];
+const PROGRAM: &str = "crates/differential/";
+
 /// Whether texts are programs, for all engines, and one operation on numbers at a time.
 const PARSE: &str = "parse";
 const NUMERIC: &str = "numbers";

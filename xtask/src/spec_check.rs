@@ -545,8 +545,29 @@ fn first_part(name: &str) -> (&str, Option<&str>) {
     name.split_once('/').map_or((name, None), |(first, rest)| (first, Some(rest)))
 }
 
+/// Every test in Rust, by its file and its name.
+pub fn tests_of_rust(tree: &Tree) -> Vec<(String, String)> {
+    of_rust(tree).into_iter().map(|test| (test.path, test.name)).collect()
+}
+
 /// Every test of the repository.
 fn tests(tree: &Tree) -> Vec<Test> {
+    let mut tests = of_rust(tree);
+    for (path, text) in tree.under("", ".lean") {
+        let is_test = |d: &lean::Declaration| d.kind != lean::Kind::Definition { run_by: None };
+        for declaration in lean::declarations(text).into_iter().filter(is_test) {
+            tests.push(Test {
+                path: path.to_string(),
+                name: declaration.name,
+                is_theorem: declaration.kind == lean::Kind::Theorem,
+                protects: protects(&declaration.comment),
+            });
+        }
+    }
+    tests
+}
+
+fn of_rust(tree: &Tree) -> Vec<Test> {
     let mut tests = Vec::new();
     for (path, text) in tree.under("", ".rs") {
         let mut comment = String::new();
@@ -565,17 +586,6 @@ fn tests(tree: &Tree) -> Vec<Test> {
                 comment.clear();
                 is_test = false;
             }
-        }
-    }
-    for (path, text) in tree.under("", ".lean") {
-        let is_test = |d: &lean::Declaration| d.kind != lean::Kind::Definition { run_by: None };
-        for declaration in lean::declarations(text).into_iter().filter(is_test) {
-            tests.push(Test {
-                path: path.to_string(),
-                name: declaration.name,
-                is_theorem: declaration.kind == lean::Kind::Theorem,
-                protects: protects(&declaration.comment),
-            });
         }
     }
     tests

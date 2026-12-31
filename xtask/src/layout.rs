@@ -159,6 +159,9 @@ pub struct Comparison {
     /// How long a cycle looks for something new.
     #[serde(default = "search")]
     pub seconds: u64,
+    /// The test of the crate in which it is given wrong answers, and refuses each: one with a number changed by one, an error where there is none, an answer that is not there.
+    #[serde(default)]
+    pub refuses: String,
 }
 
 fn search() -> u64 {

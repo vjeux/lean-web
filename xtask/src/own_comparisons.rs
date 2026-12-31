@@ -7,6 +7,7 @@
 //! runner = "lean-web-compression"  # the Lean executable
 //! inputs = ["node"]                # what the crate reads of external.toml
 //! seconds = 30                     # how long a cycle looks for something new
+//! refuses = "wrong_answers_are_refused"  # the test in which it is given wrong answers
 //! ```
 //!
 //! The crate's program is called as `<package> compare <name> --runner <executable> --input <name>=<directory>…
@@ -14,6 +15,7 @@
 //! makes as small as it can, and leaves in the directory, which is empty, in files that `--case` takes. It ends with 0 when all are
 //! alike, 1 when something is not, and 2 when it could not run.
 
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context as _, Result, bail, ensure};
@@ -25,7 +27,7 @@ use crate::layout::{self, Crate};
 use crate::own_suites::{self, check_named, without_inputs};
 use crate::repo::{self, Repo};
 use crate::tree::{Finding, Tree};
-use crate::{differential, lake};
+use crate::{differential, lake, spec_check};
 
 /// A comparison of a crate.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -83,9 +85,65 @@ pub fn find(repo: &Repo, name: &str) -> Result<OwnComparison> {
     })
 }
 
-pub fn check(tree: &Tree, versions: &Versions) -> Result<Vec<Finding>> {
+/// Those from before Dec 31 2026 whose lanes still owe them the test in which they refuse a wrong answer. Whoever writes it takes the line away, and none may come.
+const OWED: &[&str] = &[
+    "compression/brotli",
+    "compression/chromium",
+    "compression/firefox",
+    "compression/mbrotli",
+    "compression/messages",
+    "compression/node",
+    "compression/webkit",
+    "compression/xxhash",
+    "libraries",
+    "net/http2",
+    "net/openssl",
+    "numbers",
+    "parse",
+    "raster/chromium",
+    "shaders/second-decoder",
+];
+
+/// Every comparison is shown answers that it has to refuse, in a test of its crate (spec 004 FR6): one that takes everything finds nothing, and looks the same as one that finds nothing wrong. On Dec 31 2026 that of ASTC took a wrong texel.
+fn check_refuses(tree: &Tree, own: &[OwnComparison]) -> Vec<Finding> {
+    let of_crates =
+        own.iter().map(|own| (own.name.as_str(), own.directory.as_str(), own.entry.refuses.as_str()));
+    let of_main = differential::REFUSES.iter().copied();
+    let tests = spec_check::tests_of_rust(tree);
     let mut findings = Vec::new();
-    for OwnComparison { name, directory, entry, .. } in all(tree)? {
+    let mut owed: BTreeSet<&str> = OWED.iter().copied().collect();
+    for (name, directory, test) in of_main.chain(of_crates) {
+        let is_owed = owed.remove(name);
+        let why = match test {
+            "" if is_owed => continue,
+            "" => "says no test in which it is given wrong answers and refuses them: `refuses = \"<name>\"` (spec 004 FR6)".to_string(),
+            _ if !tests.iter().any(|(path, own)| path.starts_with(directory) && own == test) => {
+                format!("no `#[test]` of {directory} is called `{test}`, in which it is to refuse wrong answers")
+            }
+            _ if is_owed => "has a test in which it refuses wrong answers: its line in `OWED` of xtask/src/own_comparisons.rs goes away".to_string(),
+            _ => continue,
+        };
+        findings.push(Finding::new(&format!("{directory}Cargo.toml"), 0, format!("{name}: {why}")));
+    }
+    findings.extend(owed.iter().map(|name| {
+        Finding::new(
+            "xtask/src/own_comparisons.rs",
+            0,
+            format!("`OWED` has `{name}`, which is no comparison"),
+        )
+    }));
+    findings
+}
+
+pub fn check(tree: &Tree, versions: &Versions) -> Result<Vec<Finding>> {
+    let all = all(tree)?;
+    Ok(check_refuses(tree, &all).into_iter().chain(check_inputs(tree, versions, all)?).collect())
+}
+
+/// What a comparison names has to be there.
+fn check_inputs(tree: &Tree, versions: &Versions, all: Vec<OwnComparison>) -> Result<Vec<Finding>> {
+    let mut findings = Vec::new();
+    for OwnComparison { name, directory, entry, .. } in all {
         findings.extend(check_named(
             tree,
             versions,
@@ -235,7 +293,8 @@ mod tests {
         let messages = |external: &str| -> Vec<String> {
             let versions =
                 Versions::parse(std::path::Path::new("/"), external, "[latest]\nnode = \"1\"\n").unwrap();
-            let findings = check(&tree(MANIFEST), &versions).unwrap();
+            let tree = tree(MANIFEST);
+            let findings = check_inputs(&tree, &versions, all(&tree).unwrap()).unwrap();
             findings.into_iter().map(|finding| finding.message).collect()
         };
         assert_eq!(
@@ -247,6 +306,43 @@ mod tests {
         );
         let says = "\"differential node\", \"differential compression/node\"";
         assert_eq!(messages(&EXTERNAL.replace("\"differential node\"", says)).len(), 1);
+    }
+
+    /// spec 004 FR6: each comparison names a test of its crate in which it is given wrong answers and refuses them. One without is told, but for those that owe it from before; and none of these stays on that list that has it, or
+    /// that is no comparison any more.
+    #[test]
+    fn comparisons_are_shown_wrong_answers() {
+        let own = |refuses: &str| {
+            let line = if refuses.is_empty() { String::new() } else { format!("refuses = \"{refuses}\"\n") };
+            let name = if refuses.is_empty() { "node" } else { "drafts" };
+            let manifest = format!(
+                "[package]\nname = \"compression-tests\"\n[package.metadata.comparisons.{name}]\nrunner = \"x\"\n{line}\
+                 [package.metadata.comparisons.zopfli]\nrunner = \"x\"\n{line}"
+            );
+            let tree = Tree::of(&[
+                ("subprojects/compression/crates/tests/Cargo.toml", &manifest),
+                (
+                    "subprojects/compression/crates/tests/src/main.rs",
+                    "/// spec 062 FR5: a.\n#[test]\nfn wrong_ones() {}\nfn helper() {}\n",
+                ),
+                (
+                    "crates/differential/src/compare.rs",
+                    "#[test]\nfn answers_are_compared() {}\n#[test]\nfn a_row_needs_an_engine_that_agrees() {}\n",
+                ),
+            ]);
+            let found = check_refuses(&tree, &all(&tree).unwrap());
+            let found = found.into_iter().filter(|finding| finding.path.starts_with("subprojects/"));
+            found.map(|finding| finding.message).collect::<Vec<_>>()
+        };
+        // `compression/node` owes it from before, and `compression/zopfli` is new.
+        let found = own("");
+        assert!(found.len() == 1 && found[0].starts_with("compression/zopfli: says no test"), "{found:?}");
+        assert_eq!(own("wrong_ones"), Vec::<String>::new());
+        let found = own("helper");
+        assert!(found.len() == 2 && found[0].contains("is called `helper`"), "{found:?}");
+        // The list is what is owed now: each is a comparison, and none has its test.
+        let tree = Tree::load(&Repo::find().unwrap()).unwrap();
+        assert_eq!(check_refuses(&tree, &all(&tree).unwrap()), []);
     }
 
     /// spec 060 FR3: a search starts with an empty directory, so that an old find is never taken for a new one.
