@@ -1,5 +1,6 @@
 import Ecma.Ops
 import EcmaEngine.Callers
+import EcmaEngine.LocaleChoices
 import EcmaEngine.NativeTexts
 
 /-!
@@ -83,6 +84,8 @@ structure Profile where
   timeZones : TimeZones
   /-- "the host environment's current time zone" (§21.4.1.24), which a run can choose among them. -/
   timeZone : Utf16 := u%"UTC"
+  /-- What it chooses where ECMA-402 leaves the texts of a locale to it (the rows of ECMA-402 in `docs/open-points.md`); ECMA-262 alone reads nothing of it. -/
+  locales : LocaleChoices := {}
 deriving DecidableEq, Repr
 
 namespace Profile
@@ -105,6 +108,9 @@ def v8 : Profile where
   dayLimits := some (1000000, 10000000)
   utcName := u%" (Coordinated Universal Time)"
   timeZones := .v8
+  locales := {
+    scriptNames := .beside, hasFixedBrackets := true, currencyNames := .names, oldRegions := .listed, japaneseEras := .own, beforeHijra := .none, beforeMartyrs := .noName
+    hasJulianDays := true, stylesByFields := true, regionsAsData := true }
 
 /-- SpiderMonkey, as Firefox runs it. It has no proper tail calls either. Where a call does not fit on the stack or a String is too long
 it throws an *InternalError*, which the standard does not have; only repeating and padding throw a *RangeError* for the String. -/
@@ -126,6 +132,9 @@ def spidermonkey : Profile where
   dayLimits := none
   utcName := u%" (Coordinated Universal Time)"
   timeZones := .spidermonkey
+  locales := {
+    scriptNames := .longAlone, hasFixedBrackets := true, currencyNames := .orCode false, oldRegions := .all, japaneseEras := .sinceMeiji, beforeHijra := .none, rangesByRequest := true
+    stylesByFields := true, keepsWidthOfHours := false, hasThinSpaces := false }
 
 /-- JavaScriptCore, as WebKit runs it. -/
 def javascriptcore : Profile where
@@ -145,6 +154,9 @@ def javascriptcore : Profile where
   dayLimits := none
   utcName := u%" (Coordinated Universal Time)"
   timeZones := .javascriptcore
+  locales := {
+    namesStandAlone := true, scriptNames := .beside, hasFixedBrackets := true, currencyNames := .orCode true, oldRegions := .listed, japaneseEras := .own, beforeHijra := .inEnglish
+    beforeMartyrs := .inEnglish, hasJulianDays := true, stylesByFields := true, hasThinSpaces := false, regionsAsData := true }
 
 /-- What test262 asserts: ECMA-262 as it is written, with Annex B (spec 002 FR1). -/
 def test262 : Profile where

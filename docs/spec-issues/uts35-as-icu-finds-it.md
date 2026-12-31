@@ -19,6 +19,11 @@
 | Part 3, `#Plural_Ranges` | A pair of categories that the data do not have has that of the end | `other` |
 | Part 4, `#Time_Zone_Goals`, `#Time_Zone_Format_Terminology` | A form of a name that is not there has another one in its place (type fallback); the generic name of a metazone has a place behind it, unless the zone is the preferred one of the locale's country; countries have their short names | No other form is taken but the standard one, where a zone has no daylight saving time, and then for the generic one also when that is there; a place stands behind it only where the clocks of the zone show something else than those of the preferred one; countries have their full names |
 | Part 4, `#Date_Format_Patterns` | Literal text of a pattern is written as it is | An ordinary space stands for the narrow one, U+202F, that times have in the data since CLDR 42 |
+| Part 2, `#locale_display_name_algorithm` | The longest part of an identifier that has a name gives it, and `und` has one | One with the script or one with the region is looked for, and never one with both; where both are there the language has its own name. `und` has none |
+| Part 2, `#Unit_Elements`, per cent | Every unit has a pattern of its own | Per cent is written as a percentage in its short and its narrow form, where no compact form stands beside it |
+| Part 2, `#durationUnit` | The pattern `hms` says how many digits hours have | They have one at least, in every locale |
+| Part 4, `#Element_dateTimeFormat` | Each length of a calendar inherits its pattern for a certain time by itself | The lengths are one entry, by the first locale that has such a pattern for one of them, and the others have its standard patterns |
+| Part 1, `#Lateral_Inheritance`, and the aliases of `root` for `timeFormats` | The times of a calendar that a locale has nothing of are those of the locale's Gregorian calendar | Dates, times and what joins them are one entry of a calendar, so the times are those of `root` too, where `root` has the dates |
 
 **A program.**
 
@@ -29,10 +34,12 @@ print(new Intl.ListFormat("es", { type: "disjunction" }).format(["10", "11.000"]
 const zone = (timeZone) => new Intl.DateTimeFormat("en", { timeZone, timeZoneName: "longGeneric" }).formatToParts(0).find((part) => part.type === "timeZoneName").value;
 print(zone("America/Phoenix"), "|", zone("America/Vancouver"));
 print(new Intl.DateTimeFormat("en", { timeStyle: "short", timeZone: "UTC" }).format(0).charCodeAt(5));
+print(new Intl.DisplayNames("en", { type: "language" }).of("zh-Hant-HK"), "|", new Intl.NumberFormat("tr", { style: "unit", unit: "percent" }).format(-3), "|", new Intl.DurationFormat("af", { style: "digital" }).format({ hours: 5, minutes: 6 }));
+print(["ak", "be"].map((locale) => new Intl.DateTimeFormat(locale, { calendar: locale === "ak" ? "indian" : "chinese", dateStyle: "medium", timeStyle: "full", timeZone: "UTC" }).format(1e12)).join(" | "));
 ```
 
-**What the transcription does.** `Intl.Locales`, `Intl.Lists` and `Intl.Zones` have both: the rules of the text, which are what they do by themselves, and those of ICU behind the switch `asIcu`, which every profile sets (`Run.implementation`). The space is a function of its own there. [DIFFERENCES.md](../../DIFFERENCES.md) lists all of it, with the numbers of each run.
+**What the transcription does.** `Intl.Locales`, `Intl.Lists`, `Intl.Names`, `Intl.Numbers`, `Intl.Dates` and `Intl.Zones` have both: the rules of the text, which are what they do by themselves, and those of ICU behind the switch `asIcu`, which every profile sets (`Run.implementation`). The space is a function of its own there. [DIFFERENCES.md](../../DIFFERENCES.md) lists all of it, with the numbers of each run, and with what the text gives for five of these inputs.
 
-**What engines do.** All three print `1 7`, `10 o 11.000 | a ו׳`, `Mountain Standard Time | Pacific Time` and `32`: Node 26.15.1 (V8 14.6), SpiderMonkey 162.0.2 and JavaScriptCore 331672@main were run on Dec 31 2026.
+**What engines do.** All three print `1 7`, `10 o 11.000 | a ו׳`, `Mountain Standard Time | Pacific Time`, `32`, `Chinese (Traditional, Hong Kong SAR China) | -%3 | 5:06:00` and `Śaka 1923 Bhadra 18, 1:46:40 AN Amansan Kɔdinatɛde Berɛ | 2001 7 22, 01:46:40 Універсальны каардынаваны час`: Node 26.15.1 (V8 14.6), SpiderMonkey 162.0.2 and JavaScriptCore 331672@main were run on Dec 31 2026.
 
 **Known elsewhere.** No report was looked for.

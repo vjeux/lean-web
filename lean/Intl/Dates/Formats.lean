@@ -125,10 +125,10 @@ def Wanted.read (s : String) : Option Wanted :=
 /-- Whether a pattern has hours up to 12, up to 24, or none. -/
 def isTwelve? (items : List Item) : Option Bool := ((fieldsOf items).find? (·.isKind .hour)).map fun f => f.letter == 'h' || f.letter == 'K'
 
-/-- A pattern of the data with the hours that are asked for: the pattern itself, or the one for its fields with the other hours. -/
+/-- A pattern of the data with the hours that are asked for: the pattern itself, or the one for its fields with the other hours. These are as wide as in the pattern, where the engine keeps their width. -/
 def withHoursOf (d : CalendarData) (isTwelve : Bool) (items : List Item) : List Item :=
   if (isTwelve? items).all (· == isTwelve) then items
-  else d.generator.best (withCycle ((fieldsOf items).filter fun f => !f.isKind .period) isTwelve)
+  else d.generator.best (withCycle ((fieldsOf items).filter fun f => !f.isKind .period) isTwelve) d.keepsWidthOfHours
 
 /-- The pattern that something is there for, with hours up to 12 or up to 24 where it has any. -/
 def Wanted.items (d : CalendarData) (isTwelve : Bool) : Wanted → List Item
@@ -152,6 +152,8 @@ structure Shape where
   components : List (String × (String ⊕ Nat))
   /-- The pattern of the locale data where it matters: `L` and `M` are one thing in the text and two in the data, and so are `c` and `E`. -/
   own : Option String
+  /-- Whether the year of ISO 8601 beside the name of a year in a cycle has two digits, which the options have no word for. -/
+  hasShortRelatedYear : Bool := false
   parts : List (String × String)
 deriving Repr, Inhabited
 
@@ -159,6 +161,7 @@ def Shape.of (d : CalendarData) (sides : Sides) : Shape :=
   let items := sides.flatMap (·.2)
   { components := componentsOf items
     own := if (fieldsOf items).any fun f => "Lc".toList.contains f.letter then some (writePattern items) else none
+    hasShortRelatedYear := (fieldsOf items).any fun f => f.letter == 'r' && f.length == 2
     parts := sides.map fun (side, items) => (patternString d items, sideName side) }
 
 /-- A pattern for one date, and the one for two whole dates. -/
@@ -203,8 +206,19 @@ def rangeRows : List (String × Difference) :=
   [("Era", .era), ("Year", .year), ("Month", .month), ("Day", .day), ("AmPm", .period), ("DayPeriod", .hour), ("Hour", .hour), ("Minute", .minute), ("Second", .second),
     ("FractionalSecondDigits", .fraction)]
 
-/-- The pattern for two dates that differ in the field of a row, if a single date does not say all of it. Intervals are looked for by the skeleton of the pattern for one date. -/
-def rangeShape? (d : CalendarData) (source : Wanted) (isTwelve : Bool) (row : String) : Option Shape := do
-  some (.of d (← d.interval (fieldsOf (source.items d isTwelve)) (← rangeRows.lookup row)))
+/-- The pattern for two dates that differ in the field of a row, if a single date does not say all of it. Intervals are looked for by the skeleton of the pattern for one date. With `byRequest` they are looked for by the fields that a
+program asked for, and the time zone is written as it was asked for, whatever form the interval of the data has. -/
+def rangeShape? (d : CalendarData) (source : Wanted) (isTwelve : Bool) (row : String) (byRequest : Bool := false) : Option Shape := do
+  let difference ← rangeRows.lookup row
+  if byRequest then
+    let request : Skeleton := match source with
+      | .skeleton s => withCycle s isTwelve
+      | _ => fieldsOf (source.items d isTwelve)
+    let sides ← d.interval (request.map fun f => if f.isKind .zone then { letter := 'z', length := 1 } else f) difference
+    let zone := request.find .zone
+    some (.of d (sides.map fun (side, items) => (side, items.map fun
+      | .field f => .field (if f.isKind .zone then zone.getD f else f)
+      | literal => literal)))
+  else some (.of d (← d.interval (fieldsOf (source.items d isTwelve)) difference))
 
 end Intl.Dates

@@ -58,7 +58,7 @@ def withoutTheirScript : Bool :=
 
 /-- spec 017 FR3, spec 003 FR13: the grammars that a version of the locale data is read by; with another version nothing runs. -/
 def versions : Bool :=
-  ["48", "48-2", "49-1"].all (fun version => (Syntax.textsOf? version).isSome) && ["47", "48-1", "480", "50", ""].all fun version => (Syntax.textsOf? version).isNone
+  ["48", "48-1", "48-2", "49-1"].all (fun version => (Syntax.textsOf? version).isSome) && ["47", "48-3", "480", "50", ""].all fun version => (Syntax.textsOf? version).isNone
 
 /-- The languages of Norway with the names of two currencies, and a Japanese calendar that has the eras of the Gregorian one before its own. -/
 def norway : Implementation := Implementation.ofRelease Syntax.latest (IdentifiersTest.releaseOf [
@@ -85,11 +85,82 @@ def erasOfAnotherCalendar : Bool :=
   let w : Dates.Writer := { view := v, manner := { digits := _root_.id, firstDay := 1, minDays := 1, period := fun _ => "" }, daysIn := fun _ => 365, zone := fun _ _ => "" }
   let at_ (y : Int) (m d : Nat) : Option (String × Int) := (ruleOf? "japanese").map fun C =>
     let day := Zones.daysFromCivil y m d
-    let (era, year) := Answers.eraOf (norway.eras "japanese") C day (C.partsOf day).year
+    let (era, year, _) := Answers.eraOf (norway.eras "japanese") C day (C.partsOf day).year
     let (eraOf, number) := Answers.readEra ((era.map Answers.eraText).getD "")
     (w.field { era := number, eraOf, year, extendedYear := year, relatedYear := year, month := 1, day := 1, dayOfYear := 1, weekday := 1, modifiedJulianDay := 0 } 'G' 1, year)
   [at_ 100 6 1, at_ (-1) 6 1, at_ 1868 10 22, at_ 1868 10 23, at_ 1870 1 1] == [some ("AD", 100), some ("BC", -1), some ("AD", 1868), some ("Meiji", 1), some ("Meiji", 3)] &&
     Answers.readEra "BC" == (none, 0) && Answers.readEra "AD" == (none, 1) && Answers.readEra "236" == (none, 236)
+
+/-- The same locales as an engine has them that chooses otherwise, and that finds the data as ICU does. -/
+def chosen (choices : EcmaEngine.LocaleChoices) : Implementation := Implementation.ofRelease Syntax.latest (IdentifiersTest.releaseOf [
+  ("main/nn", ["0|ldml", "1|numbers", "2|currencies", "3|currency|@type=NOK", "4|displayName|\"norske kroner", "4|symbol|\"kr", "3|currency|@type=DKK", "4|symbol|@alt=narrow|\"d", "3|currency|@type=SEK", "4|displayName|@count=one|\"svensk krone",
+    "1|localeDisplayNames", "2|territories", "3|territory|@type=RS|\"Serbia", "3|territory|@type=DE|\"Tyskland"]),
+  ("main/root", ["0|ldml", "1|numbers", "2|currencies", "3|currency|@type=USD", "4|symbol|\"US$"]),
+  ("supplemental/supplementalMetadata", ["0|supplementalData", "1|metadata", "2|alias", "3|territoryAlias|@type=CS|%replacement=RS ME", "3|territoryAlias|@type=276|%replacement=DE"])])
+  (Zones.Database.of { version := "", main := [], backzone := "", zoneTab := "" } { countryOf := fun _ => none }) "nn" id choices (asIcu := true)
+
+/-- spec 017 FR5, FR13 (§12.2.3): what Intl.DisplayNames gives for a currency and for an old region, by the engine. V8 has the whole name for every style; the two others have the code of a currency that the data know without what is
+asked for, SpiderMonkey only where the locale or a parent has it, and JavaScriptCore where `root` has it. `CS` is Serbia in all of them, and `276` Germany in SpiderMonkey. -/
+def choices : Bool :=
+  let currency (choices : EcmaEngine.LocaleChoices) (style code : String) : Option String := Answers.currencyName? (chosen choices) "nn" style code
+  let region (old : EcmaEngine.OldRegions) (code : String) : Option String := let I := chosen { oldRegions := old }; Answers.regionName? I { I, name := "nn", alt := none } code
+  let (none_, names, own, inRoot) : EcmaEngine.LocaleChoices × EcmaEngine.LocaleChoices × EcmaEngine.LocaleChoices × EcmaEngine.LocaleChoices :=
+    ({}, { currencyNames := .names }, { currencyNames := .orCode false }, { currencyNames := .orCode true })
+  [none_, names, own, inRoot].map (currency · "short" "NOK") == [some "kr", some "norske kroner", some "kr", some "kr"] &&
+    [none_, names, own, inRoot].map (currency · "long" "DKK") == [none, none, some "DKK", some "DKK"] && [none_, names, own, inRoot].map (currency · "long" "USD") == [none, none, none, some "USD"] &&
+    -- What stands beside a number is no name.
+    [none_, names, own, inRoot].map (currency · "long" "SEK") == [none, none, none, none] && [none_, own, inRoot].map (currency · "narrow" "DKK") == [some "d", some "d", some "d"] &&
+    [region .none "CS", region .listed "CS", region .all "CS", region .listed "276", region .all "276", region .all "RS"] == [none, some "Serbia", some "Serbia", none, some "Tyskland", some "Serbia"]
+
+/-- spec 017 FR12 (§11.5.12): what the engines have of calendars otherwise. V8 and JavaScriptCore reckon by the Julian calendar before October 15, 1582, so that the day before that one is October 4; and each has its own eras
+before the first one of the Japanese, the Islamic and the Coptic calendar. -/
+def oldYears : Bool :=
+  let julianDays : EcmaEngine.LocaleChoices := { hasJulianDays := true }
+  let day (choices : EcmaEngine.LocaleChoices) (calendar : String) (y : Int) (m d : Nat) : Option (Int × Nat × Nat) := (ruleOf? calendar).map fun rule =>
+    let days := Zones.daysFromCivil y m d
+    let p := (Dates.ruleFor choices calendar days rule).partsOf days
+    (p.year, p.month, p.day)
+  let names (choices : EcmaEngine.LocaleChoices) (calendar : String) (eras : List Dates.Era) : List (Nat × Option String) := (Dates.erasFor choices calendar eras).map fun e => (e.number, e.name)
+  let era (number : Nat) (start : Option Int) (inheritedFrom : Option String := none) : Dates.Era := { number, code := "", start, inheritedFrom }
+  let japanese := [era 0 none "gregorian", era 1 (some (-719162)) "gregorian", era 0 (some (-483000)), era 232 (some (-36960)), era 236 (some 18017)]
+  let islamic := [era 1 none, era 0 (some (-492148))]
+  [day julianDays "japanese" 1582 10 14, day julianDays "japanese" 1582 10 15, day julianDays "buddhist" 1582 10 14, day julianDays "roc" 1582 10 14, day julianDays "japanese" 1 1 1, day {} "japanese" 1582 10 14] ==
+      [some (1582, 10, 4), some (1582, 10, 15), some (2125, 10, 4), some (-329, 10, 4), some (1, 1, 3), some (1582, 10, 14)] &&
+    -- The Coptic calendar has months of its own, and stays.
+    day julianDays "coptic" 1582 10 14 == day {} "coptic" 1582 10 14 &&
+    [({} : EcmaEngine.LocaleChoices), { japaneseEras := .own }, { japaneseEras := .sinceMeiji }].map (fun c => (names c "japanese" japanese).map (·.1)) == [[0, 1, 0, 232, 236], [0, 232, 236], [0, 1, 232, 236]] &&
+    [({} : EcmaEngine.LocaleChoices), { beforeHijra := .none }, { beforeHijra := .inEnglish }].map (names · "islamic-civil" islamic) == [[(1, none), (0, none)], [(0, none)], [(1, some "Before Hijra"), (0, none)]] &&
+    [({} : EcmaEngine.LocaleChoices), { beforeMartyrs := .noName }, { beforeMartyrs := .inEnglish }].map (names · "coptic" [era 1 (some (-615558))]) ==
+      [[(1, none)], [(0, some ""), (1, none)], [(0, some "Anno Martyrum"), (1, none)]]
+
+/-- spec 017 FR12: the Julian calendar that some engines have is one: a year has the days between its first one and that of the next, for a cycle of four years before and behind each epoch. -/
+def julianYears : Bool :=
+  Dates.epochs.all fun (_, epoch) => (List.range 12).all fun k =>
+    let y : Int := (k : Int) * 137 - 800
+    let rule := Dates.julian epoch
+    let length := rule.first (y + 1) - rule.first y
+    rule.yearOf (rule.first y) == y && rule.yearOf (rule.first (y + 1) - 1) == y && (length == 366) == ((y + epoch) % 4 == 0) && (length == 365 || length == 366)
+
+/-- Turkish as the text has it and as ICU finds it, with a sign for per cent in front of a number, and with a unit of the same kind. -/
+def turkish (asIcu : Bool) : Implementation := Implementation.ofRelease Syntax.latest (IdentifiersTest.releaseOf [
+  ("main/tr", ["0|ldml", "1|numbers", "2|defaultNumberingSystem|\"latn", "2|symbols|@numberSystem=latn", "3|minusSign|\"-", "3|percentSign|\"%", "2|decimalFormats|@numberSystem=latn", "3|decimalFormatLength",
+    "4|decimalFormat|@type=standard", "5|pattern|@type=standard|\"#,##0.###", "2|percentFormats|@numberSystem=latn", "3|percentFormatLength", "4|percentFormat|@type=standard", "5|pattern|@type=standard|\"%#,##0",
+    "1|units", "2|unitLength|@type=long", "3|unit|@type=concentr-percent", "4|unitPattern|@count=other|\"yüzde {0}", "2|unitLength|@type=short", "3|unit|@type=concentr-percent", "4|unitPattern|@count=other|\"%{0}"]),
+  ("main/root", ["0|ldml", "1|units", "2|unitLength|@type=short", "3|unit|@type=concentr-percent", "4|displayName|\"%"]),
+  ("supplemental/supplementalMetadata", ["0|supplementalData", "1|metadata", "2|alias"])])
+  (Zones.Database.of { version := "", main := [], backzone := "", zoneTab := "" } { countryOf := fun _ => none }) "tr" id {} asIcu
+
+/-- spec 017 FR17 (UTS #35 Part 2, `#Unit_Elements`; `DIFFERENCES.md`, "Unicode's locale data as every engine reads them"): a unit of per cent is the pattern of the unit around the number, sign and all, and in every
+engine a percentage, with the sign of the number in front of both: `%-3` and `-%3`. By its whole name and beside a compact form it is a unit there, too. The strings are those of a number without a sign, with a plus sign and with a minus
+sign; V8, SpiderMonkey and JavaScriptCore write `%3`, `+%3` and `-%3`, and `%3`, `%+3` and `%-3` beside a compact form. -/
+def percentAsAUnit : Bool :=
+  let signs (asIcu : Bool) (length : String) (compact : Option String) : Option (List String) :=
+    let v := (turkish asIcu).numbers "tr"
+    (v.layout? (Numbers.unitTypes (turkish asIcu).data) (.unit "percent" length) compact false { written := Numbers.Written.read "3" }).map fun l => [l.strings.zero, l.strings.positive, l.strings.negative]
+  let asInTheText := some ["{unitPrefix}{number}", "{unitPrefix}{plusSign}{number}", "{unitPrefix}{minusSign}{number}"]
+  signs false "short" none == asInTheText && signs true "short" none == some ["{unitPrefix}{number}", "{plusSign}{unitPrefix}{number}", "{minusSign}{unitPrefix}{number}"] &&
+    signs true "short" (some "short") == asInTheText &&
+    [false, true].all fun asIcu => signs asIcu "long" none == some ["{unitPrefix} {number}", "{unitPrefix} {plusSign}{number}", "{unitPrefix} {minusSign}{number}"]
 
 end Intl.BehaviourTest
 
@@ -104,3 +175,7 @@ open Intl.BehaviourTest
 #guard namesOfCurrencies
 #guard erasOfAnotherCalendar
 #guard withoutTheirScript
+#guard choices
+#guard oldYears
+#guard julianYears
+#guard percentAsAUnit

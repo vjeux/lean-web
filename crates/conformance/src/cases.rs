@@ -114,25 +114,25 @@ impl Asked<'_> {
 /// Where the cases come from.
 #[derive(Clone, Debug, Default)]
 pub struct Inputs {
-    /// Of each input, and of those with another version for the profiles once more: `unicode@profiles`.
-    directories: BTreeMap<String, PathBuf>,
+    /// Of each input, and of those with other versions for the profiles once more: `unicode@profiles`, which can be several where the engines bring different ones.
+    directories: BTreeMap<String, Vec<PathBuf>>,
     own: PathBuf,
 }
 
-/// What follows an input's name where the version of the profiles is meant.
+/// What follows an input's name where a version of the profiles is meant.
 const OF_PROFILES: &str = "@profiles";
 
 impl Inputs {
     /// The directory of an input of `external.toml`, in the version that the version set has.
     pub fn directory(&self, input: &str) -> Result<&Path> {
-        let found = self.directories.get(input);
+        let found = self.directories.get(input).and_then(|all| all.first());
         Ok(found.with_context(|| format!("the crate's Cargo.toml does not list the input `{input}`"))?)
     }
 
-    /// Every version of an input that the set has, with its name and its directory: its own, and the one that its profiles have
-    /// where the engines bring another one (spec 003 FR12).
+    /// Every version of an input that the set has, with its name and its directory: its own, and those that its profiles have
+    /// where the engines bring others (spec 003 FR12).
     pub fn versions(&self, input: &str) -> Result<Vec<(&str, &Path)>> {
-        let of_profiles = self.directories.get(&format!("{input}{OF_PROFILES}"));
+        let of_profiles = self.directories.get(&format!("{input}{OF_PROFILES}")).into_iter().flatten();
         let all = [self.directory(input)?].into_iter().chain(of_profiles.map(PathBuf::as_path));
         all.map(|directory| {
             let name = directory.file_name().and_then(|name| name.to_str());
@@ -299,7 +299,7 @@ fn run(suites: &[&dyn Suite], arguments: impl Iterator<Item = String>) -> Result
             "--input" => {
                 let given = value()?;
                 let (input, directory) = given.split_once('=').context("--input is <name>=<directory>")?;
-                inputs.directories.insert(input.to_string(), directory.into());
+                inputs.directories.entry(input.to_string()).or_default().push(directory.into());
             }
             "--own" => inputs.own = value()?.into(),
             "--log" => options.log = value()?.into(),
@@ -546,14 +546,17 @@ done
     /// spec 060 FR3, spec 003 FR12: a suite can have cases for each version that the set has: its own, and that of its profiles.
     #[test]
     fn a_suite_has_the_versions_of_the_profiles_too() {
+        let of = |input: &str, all: &[&str]| (input.to_string(), all.iter().map(PathBuf::from).collect());
         let inputs = Inputs {
-            directories: [("ucd", "/in/ucd/2.1"), ("ucd@profiles", "/in/ucd/2.0"), ("idna", "/in/idna/7")]
-                .map(|(input, directory)| (input.to_string(), directory.into()))
-                .into(),
+            directories: BTreeMap::from([
+                of("ucd", &["/in/ucd/2.1"]),
+                of("ucd@profiles", &["/in/ucd/2.0", "/in/ucd/1.9"]),
+                of("idna", &["/in/idna/7"]),
+            ]),
             own: PathBuf::new(),
         };
-        let both = [("2.1", Path::new("/in/ucd/2.1")), ("2.0", Path::new("/in/ucd/2.0"))];
-        assert_eq!(inputs.versions("ucd").unwrap(), both);
+        let all = [("2.1", "/in/ucd/2.1"), ("2.0", "/in/ucd/2.0"), ("1.9", "/in/ucd/1.9")];
+        assert_eq!(inputs.versions("ucd").unwrap(), all.map(|(name, path)| (name, Path::new(path))));
         assert_eq!(inputs.versions("idna").unwrap(), [("7", Path::new("/in/idna/7"))]);
         assert!(inputs.versions("other").is_err());
     }

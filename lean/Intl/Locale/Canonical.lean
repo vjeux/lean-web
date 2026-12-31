@@ -37,6 +37,8 @@ structure Aliases where
   keys : List KeyAliases
   /-- What each subdivision is replaced by: another one, or a region of two letters. -/
   subdivisions : String → Option String
+  /-- The region that has taken the place of one that is not in use any more; where several have, the largest of them, which is the first. Both are in capitals. -/
+  region? : String → Option String := fun _ => none
   likely : LikelySubtags
 
 /-! ## The order of the rules (Preprocessing, step 5) -/

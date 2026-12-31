@@ -160,6 +160,7 @@ def groupingPattern? (I : Implementation) (v : View) (σ : O.Store) (format : Va
   match styleOf I σ format with
   | .currency code display sign => if display == "name" then v.pattern? "decimal" else v.ownCurrencyPattern? code <|> v.currencyPattern? sign (v.currencyText code display)
   | .percent => v.pattern? (if I.asIcu && (compactLength? σ format).isSome then "decimal" else "percent")
+  | .unit "percent" length => v.pattern? (if I.asIcu && length != "long" && (compactLength? σ format).isNone then "percent" else "decimal")
   | _ => v.pattern? "decimal"
 
 /-- `GroupsOf ( _numberFormat_, _integer_ )`: by the pattern of the locale and [[UseGrouping]]. `minimumGroupingDigits` is the locale's own

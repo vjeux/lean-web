@@ -69,6 +69,7 @@ lean = ["Intl"]
 
 [ecma402.comparisons]
 intl = "calls of all ten constructors and of the `toLocale` functions, over the locales and the options of Node, in V8"
+locales = "every name of a currency beside a number of each category, every name of a language, a region and a script, every unit, every calendar with days before and behind its eras, dates and times by all styles and single fields, ranges, lists, durations, numbers and what is known of a region, in each locale that has a document in the locale data, in all three engines, each against its own profile"
 
 [uts10]
 lean = ["Unicode"]

@@ -28,6 +28,8 @@ structure CalendarData where
   glue : String
   /-- What an implementation writes for a character of a pattern. -/
   written : Char → Char
+  /-- Whether a style has its hours as wide as the locale has them, when others than the locale's are asked for. -/
+  keepsWidthOfHours : Bool := true
 
 def View.data (v : View) (written : Char → Char := id) : CalendarData := {
   view := v
@@ -56,13 +58,15 @@ deriving DecidableEq, Repr, Inhabited
 abbrev Sides := List (Side × List Item)
 
 /-- Where the first field is that repeats an earlier one: there the pattern of the second date begins. Forms of one field for a word alone and for a date
-are the same here, and so are the hours of all cycles. -/
+are the same here, and so are the hours of all cycles; but the number of a year and its name in a cycle, `r` and `U`, are two fields. -/
 def splitPlace (items : List Item) : Nat :=
-  let rec go : List Item → (seen : List Kind) → Nat → Nat
+  let rec go : List Item → (seen : List (Kind × Option Char)) → Nat → Nat
     | [], _, i => i
     | .literal _ :: items, seen, i => go items seen (i + 1)
     | .field f :: items, seen, i => match f.kind with
-      | some k => if seen.contains k then i else go items (k :: seen) (i + 1)
+      | some k =>
+        let own := (k, if k == .year then some f.letter else none)
+        if seen.contains own then i else go items (own :: seen) (i + 1)
       | none => go items seen (i + 1)
   go items [] 0
 

@@ -118,6 +118,37 @@ correction intl-leap-month-as-a-number
     if p is "month" and f is one of ("numeric", "2-digit") and #hasFieldNamed(tm, "LeapMonth") then set fv = LeapMonthInLocale(dateTimeFormat, fv)
     #append(Record { [[Type]]: p, [[Value]]: fv }, result)
 
+correction intl-years-before-an-era
+  in sec-formatdatetimepattern FormatDateTimePattern
+  step 16.6.4 #84d83ac91c79e0bf
+  becomes
+    if p is "year" and v <= 0 and not #hasFieldNamed(tm, "YearBeforeEra") then set v = 1 - v
+
+correction intl-years-before-an-era
+  in sec-formatdatetimepattern FormatDateTimePattern
+  step 16.6.9.1 #1fe2b062e27e0bb2
+  becomes
+    let last = v
+    if v < 0 then set last = -(#abs(v) modulo 100)
+    if v < 0 and last = 0 then set last = ~negative-zero~
+    let fv = FormatNumeric(nf2, last)
+
+correction intl-years-before-an-era
+  in sec-formatdatetimepattern FormatDateTimePattern
+  step 16.6.9.4 #c06de5bcc95160a9
+  becomes
+    if count > 2 and v >= 0 then
+      let tens = codePoints[count - 2]
+      let ones = codePoints[count - 1]
+      set fv = CodePointsToString(« tens, ones »)
+
+correction intl-years-before-an-era
+  in sec-formatdatetimepattern FormatDateTimePattern
+  step 16.8.2 #8dc7025be07e69b2
+  becomes
+    let fv = FormatNumeric(nf, v)
+    if #hasFieldNamed(format, "RelatedYearOfTwoDigits") then set fv = FormatNumeric(nf2, v)
+
 correction intl-decimal-of-seconds
   in sec-formatdatetimepattern FormatDateTimePattern
   step 16.3.5 #05d48c32e0878cb9

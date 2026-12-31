@@ -50,8 +50,10 @@ def requestName : Kind → String
   | .fraction => "Fraction"
   | .zone => "Timezone"
 
-/-- A skeleton as it is matched: hours up to 12 have a period of the day, hours up to 24 have none, and a fraction behind minutes has seconds. -/
+/-- A skeleton as it is matched: of two fields of a kind the last one counts, as in `r(U)`, a year with its number and its name in a cycle; hours up to 12 have a period of the day, hours up to 24 have none, and a fraction behind minutes has
+seconds. -/
 def Skeleton.whole (s : Skeleton) : Skeleton :=
+  let s : Skeleton := s.reverse.foldl (init := []) fun all f => if f.kind.isSome && all.any fun g => g.kind == f.kind then all else f :: all
   let isTwelve := (s.find .hour).map fun f => f.letter == 'h' || f.letter == 'K'
   let s := match isTwelve with
     | some true => if (s.find .period).isNone then s ++ [{ letter := 'a', length := 1 }] else s

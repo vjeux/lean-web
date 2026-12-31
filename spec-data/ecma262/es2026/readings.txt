@@ -835,14 +835,14 @@ sec-hostresizearraybuffer/prose-3 6ac8d3b88793f363 machine
 sec-hostresizearraybuffer/prose-4 e5e95feca5d07db5 machine
 sec-hostresizearraybuffer/requirement-1 1c64b7a5b4dcd82e machine
 sec-hostresizearraybuffer/requirement-2 99aa5bc584073b6d machine
-sec-hosts-and-implementations/definition-1 9033d9576804442f parser
+sec-hosts-and-implementations/definition-1 a65086b1c8654d9c machine
 sec-hosts-and-implementations/definition-2 eae26c0667f530a0 machine
 sec-hosts-and-implementations/definition-3 f8f009414a46b48a machine
 sec-hosts-and-implementations/definition-4 eba58fce078b9317 machine
 sec-hosts-and-implementations/definition-5 e428ec23228e5a0a machine
 sec-hosts-and-implementations/definition-6 76a0a8296b9dd5d1 machine
 sec-hosts-and-implementations/prose-1 b0787a99765266af machine
-sec-hosts-and-implementations/prose-2 b56185890b816db4 parser
+sec-hosts-and-implementations/prose-2 aec1ecac7346f2f9 machine
 sec-hosts-and-implementations/requirement-1 da09a4c22eedf09c machine
 sec-hosts-and-implementations/requirement-2 ee80466fae07edb1 machine
 sec-hosts-and-implementations/requirement-3 df405cdfb26044c7 machine
@@ -1868,7 +1868,7 @@ sec-terms-and-definitions-boolean-value/prose-1 e48d31fe9d3d02c2 machine
 sec-terms-and-definitions-function/requirement-1 1a0e818c689c1c6d machine
 sec-terms-and-definitions-host-defined/prose-1 8676b7d7f71dc95b machine
 sec-terms-and-definitions-implementation-approximated/requirement-1 5ef355d00e8447d9 machine
-sec-terms-and-definitions-implementation-defined/prose-1 e95562067c1616aa parser
+sec-terms-and-definitions-implementation-defined/prose-1 17ba0aa89b7d9bd5 machine
 sec-terms-and-definitions-infinity/prose-1 90a5dddff45ed811 machine
 sec-terms-and-definitions-nan/prose-1 af46c5635ddacc51 machine
 sec-terms-and-definitions-null-type/prose-1 bf73f088fddcfc48 machine

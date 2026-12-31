@@ -104,11 +104,25 @@ pub fn write_scripts(program: &str, file: &Path) -> Result<(Vec<String>, String)
     Ok((before.collect::<Result<_>>()?, write(file, &last)?))
 }
 
-/// The semantics' runner with a profile (FR7).
-pub fn with_profile(runner: &Program, profile: &str) -> Program {
-    let mut runner = runner.clone();
-    runner.args.extend(["--profile", profile, "--batch"].map(str::to_string));
-    runner
+/// The semantics' runner, and Unicode's locale data for the profile of each engine: an engine answers by those that it brings.
+#[derive(Clone, Debug)]
+pub struct Ours {
+    pub runner: Program,
+    /// By the profile. One that no engine has, such as test262's, has the first.
+    pub locales: Vec<(&'static str, String)>,
+}
+
+impl Ours {
+    /// The runner with a profile (FR7).
+    pub fn with_profile(&self, profile: &str) -> Program {
+        let own = self.locales.iter().find(|(name, _)| *name == profile).or(self.locales.first());
+        let mut runner = self.runner.clone();
+        if let Some((_, locales)) = own {
+            runner.args.extend(["--locales".to_string(), locales.clone()]);
+        }
+        runner.args.extend(["--profile", profile, "--batch"].map(str::to_string));
+        runner
+    }
 }
 
 /// The runners of spec 004 FR18 for one engine: one around it, and the semantics' with its profile.
@@ -131,7 +145,7 @@ pub struct Sides {
 
 impl Sides {
     pub fn new(
-        ours: &Program,
+        ours: &Ours,
         engines: &[(Engine, Program)],
         limits: Limits,
         prelude: String,
@@ -143,7 +157,7 @@ impl Sides {
                 engine: *engine,
                 program: program.clone(),
                 theirs: worker(program.clone()),
-                ours: worker(with_profile(ours, engine.profile)),
+                ours: worker(ours.with_profile(engine.profile)),
             }
         });
         Sides { engines: engines.collect(), limits, prelude, file }
@@ -400,12 +414,16 @@ mod tests {
         std::fs::remove_dir_all(&directory).unwrap();
     }
 
-    /// spec 004 FR7: an engine is compared with its own profile.
+    /// spec 004 FR7, spec 012 FR8: an engine is compared with its own profile, which has the locale data that the engine brings.
     #[test]
     fn differential_uses_profile() {
         let runner = Program { path: "lean-web-run".into(), args: vec!["--host".into(), "test262".into()] };
-        let ours = with_profile(&runner, "spidermonkey");
-        assert_eq!(ours.args, ["--host", "test262", "--profile", "spidermonkey", "--batch"]);
+        let locales = [("v8", "a"), ("spidermonkey", "b")].map(|(profile, file)| (profile, file.to_string()));
+        let ours = Ours { runner, locales: locales.to_vec() };
+        for (profile, file) in [("spidermonkey", "b"), ("v8", "a"), ("test262", "a")] {
+            let args = ["--host", "test262", "--locales", file, "--profile", profile, "--batch"];
+            assert_eq!(ours.with_profile(profile).args, args);
+        }
     }
 
     /// spec 015 FR7, spec 004 FR6: a text of which one engine alone says something else than the semantics with its profile is a difference, whichever engine it is, and one of which all say the same is none.
@@ -507,7 +525,8 @@ mod tests {
         let limits = Limits { steps: 1, time: std::time::Duration::from_secs(20), memory: 4096 };
         let file = std::env::temp_dir().join(format!("lean-web-alone-{}.js", std::process::id()));
         let sides = |ours: &str| {
-            Sides::new(&runner(ours), &[(engine, runner("N"))], limits, "prelude.js".into(), file.clone())
+            let ours = Ours { runner: runner(ours), locales: Vec::new() };
+            Sides::new(&ours, &[(engine, runner("N"))], limits, "prelude.js".into(), file.clone())
         };
         let way = Way { mode: "strict", parse: false };
         let mut same = sides("1");

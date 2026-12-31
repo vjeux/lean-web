@@ -245,16 +245,14 @@ impl OwnSuite {
         Ok(Verdict::pass_if(summary.unexpected == 0 && summary.stale == 0))
     }
 
-    /// What its crate is told about its inputs: where each is, and where the version of the profiles is when the engines of the
-    /// set bring another one (spec 003 FR12).
+    /// What its crate is told about its inputs: where each is, and where the versions of the profiles are when the engines of the
+    /// set bring others (spec 003 FR12).
     fn given(&self, set: VersionSet) -> Result<Vec<String>> {
         let mut given = Vec::new();
         for input in &self.entry.inputs {
-            let mut all = vec![(input.clone(), set.directory(input)?)];
-            if set.version_of_profiles(input)? != set.version(input)? {
-                all.push((format!("{input}@profiles"), set.directory_of_profiles(input)?));
-            }
-            for (name, directory) in all {
+            let others = set.others_of_profiles(input)?.into_iter();
+            let others = others.map(|directory| (format!("{input}@profiles"), directory));
+            for (name, directory) in [(input.clone(), set.directory(input)?)].into_iter().chain(others) {
                 let directory = directory.to_str().context("not UTF-8")?;
                 given.extend(["--input".to_string(), format!("{name}={directory}")]);
             }

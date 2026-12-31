@@ -26,7 +26,8 @@ def ownPattern : Name := n%"#pattern"
 def componentAnswers (s : Shape) : List (Name × Answer O) :=
   s.components.map (fun (name, value) => (nameOf name, match value with
     | .inl s => .text s
-    | .inr n => .pure (.math (.int n)))) ++ (s.own.map fun own => (ownPattern, .text own)).toList
+    | .inr n => .pure (.math (.int n)))) ++ (s.own.map fun own => (ownPattern, .text own)).toList ++
+    if s.hasShortRelatedYear then [(n%"RelatedYearOfTwoDigits", .bool true)] else []
 
 /-- A DateTime Range Pattern Format Record. -/
 def rangeRecord (s : Shape) : Answer O :=
@@ -81,7 +82,7 @@ def dateTimeFormatField (I : Implementation) (locale name : String) (path : List
       (n%"formats", asked [locale, "formats"]), (n%"styles", asked [locale, "styles"])]
   | ["formats", calendar] => .listOf ((I.formats name calendar).map (formatRecord locale calendar))
   | ["ranges", calendar, source, hours, row] =>
-    ((Wanted.read source).bind fun source => rangeShape? (I.calendarData name calendar) source (hours == hoursName true) row).elim .absent rangeRecord
+    ((Wanted.read source).bind fun source => rangeShape? (I.calendarData name calendar) source (hours == hoursName true) row I.choices.rangesByRequest).elim .absent rangeRecord
   | ["styles", calendar] =>
     let d := I.calendarData name calendar
     let formats (wanted : String → Wanted) : Answer O := .record n%"Record" (styles.map fun (field, style) => (field, formatRecord locale calendar (.of d (wanted style))))
@@ -94,7 +95,8 @@ def dateTimeFormatField (I : Implementation) (locale name : String) (path : List
   | ["both", calendar, date, time] =>
     let f := Format.of (I.calendarData name calendar) (.both date time)
     .record n%"Record" ((n%"rangePatterns", rangesRecord locale calendar f.source false f.own.whole) ::
-      (f.twelve.map fun twelve => (n%"rangePatterns12", rangesRecord locale calendar f.source true twelve.whole)).toList)
+      (f.twelve.map fun twelve => (n%"rangePatterns12", rangesRecord locale calendar f.source true twelve.whole)).toList ++
+      if I.choices.stylesByFields then [(n%"WholeFormat", formatRecord locale calendar f)] else [])
   | _ => .absent
 
 /-- `BestFitFormatMatcher ( _options_, _formats_ )`: the pattern that UTS #35 finds for exactly these options (`#Matching_Skeletons`, `#Missing_Skeleton_Fields`). The formats say which locale and which
@@ -125,14 +127,15 @@ def monthNumber (calendar : String) (m : EcmaEngine.Calendars.Month) : Nat :=
 /-- Whether the month of a year has another name than in most years: the month behind the leap month of the Hebrew year has. -/
 def hasLeapName (calendar : String) (isLeapYear : Bool) (m : EcmaEngine.Calendars.Month) : Bool := calendar == "hebrew" && isLeapYear && !m.isLeap && m.number == 6
 
-/-- The era of a day, and its year there. Years of an era that counts backwards are 0 and less, as the text takes them for the Gregorian calendar (§11.5.5). A day before every era has the first one, whose years go on
-below 1. -/
-def eraOf (eras : List Era) (C : EcmaEngine.Calendars.Rule) (day year : Int) : Option Era × Int :=
-  match eraAt eras day <|> eras.head? with
+/-- The era of a day, its year there, and whether the day is before the era. Years of an era that counts backwards are 0 and less, as the text takes them for the Gregorian calendar (§11.5.5). A day before every era has the
+first one, whose years go on below 1 (`docs/spec-issues/intl-years-before-an-era.md`). -/
+def eraOf (eras : List Era) (C : EcmaEngine.Calendars.Rule) (day year : Int) : Option Era × Int × Bool :=
+  let own := eraAt eras day
+  match own <|> eras.head? with
   | some e => (some e, match e.start with
     | some start => year - C.yearOf start + 1
-    | none => year)
-  | none => (none, year)
+    | none => year, own.isNone)
+  | none => (none, year, false)
 
 /-- An era as a ToLocalTime Record has it: its number in the locale data, and in front of that the calendar whose era it is there, where that is another one. -/
 def eraText (e : Era) : String := (e.inheritedFrom.map (· ++ " ")).getD "" ++ toString e.number
@@ -150,13 +153,13 @@ def readEra (era : String) : Option String × Nat :=
 def localTimeInCalendar (I : Implementation) : Operation O
   | [tz, ns, zone, calendar] => orMissing n%"LocalTimeInCalendar" (do
     let name ← textOf calendar
-    let C ← ruleOf? name
     let ms := (← intOf tz).fdiv 1000000
     let day := ms.fdiv 86400000
+    let C := ruleFor I.choices name day (← ruleOf? name)
     let inDay := (ms.emod 86400000).toNat
     let p := C.partsOf day
     let isCyclic := name == "chinese" || name == "dangi"
-    let (era, year) := eraOf (I.eras name) C day p.year
+    let (era, year, isBefore) := eraOf (I.eras name) C day p.year
     let number (n : Int) : Answer O := .pure (.math (.int n))
     let isDaylight := (momentIn I (← textOf zone) (secondsOf (← wholeOf ns))).any (·.isDaylight)
     some (.record n%"ToLocalTime Record" ([
@@ -169,6 +172,7 @@ def localTimeInCalendar (I : Implementation) : Operation O
       (n%"Millisecond", number (inDay % 1000)), (n%"InDST", .bool isDaylight),
       -- The text has no fields for these.
       (n%"NamedMonth", number (monthNumber name p.named))] ++
+      (if isBefore then [(n%"YearBeforeEra", .bool true)] else []) ++
       (if isCyclic && p.named.isLeap then [(n%"LeapMonth", .bool true)] else []) ++
       if hasLeapName name p.isInLeapYear p.named then [(n%"LeapName", .bool true)] else [])))
   | _ => .missing n%"LocalTimeInCalendar"
@@ -201,6 +205,10 @@ def writerOf (I : Implementation) (σ : O.Store) (format : Val O.toSorts) : Opti
 /-- How many letters a field has for a word of a width. -/
 def lengthOf (style : String) : Nat := if style == "long" then 4 else if style == "narrow" then 5 else 3
 
+/-- The name that an engine has for an era by itself, in every language, where it has one. -/
+def nameOfEra (eras : List Era) (era : Nat) (eraOf : Option String) : Option String :=
+  (eras.find? fun e => e.number == era && e.inheritedFrom == eraOf).bind (·.name)
+
 /-- `DateFieldInLocale ( _dateTimeFormat_, _field_, _value_, _style_, _format_, _time_ )` -/
 def dateFieldInLocale (I : Implementation) : Operation O
   | [dtf, field, _, style, format, time] => fun σ => orMissing n%"DateFieldInLocale" (do
@@ -212,7 +220,13 @@ def dateFieldInLocale (I : Implementation) : Operation O
       | "month" => some (if has 'L' then 'L' else 'M')
       | "era" => some 'G'
       | _ => none
-    some (.text ((w.field (fieldsOfTime σ time) letter (lengthOf (← textOf style))).map d.written))) σ
+    let fields := fieldsOfTime σ time
+    let eras := I.eras (← textField σ dtf n%"Calendar")
+    let named := if letter == 'G' then nameOfEra eras fields.era fields.eraOf else none
+    let style ← textOf style
+    -- SpiderMonkey has the Gregorian eras of the Japanese calendar in their short form where the long one is asked for.
+    let style := if letter == 'G' && fields.eraOf.isSome && I.choices.japaneseEras == .sinceMeiji && style == "long" then "short" else style
+    some (.text (named.getD ((w.field fields letter (lengthOf style)).map d.written)))) σ
   | _ => .missing n%"DateFieldInLocale"
 
 /-- `LeapMonthInLocale ( _dateTimeFormat_, _month_ )`: how a leap month is written whose number is `month`. -/

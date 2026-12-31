@@ -1039,6 +1039,15 @@ Each difference here is a correction in `spec-data/ecma402/13/corrections.txt`, 
 - **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md". Coordinator's decision that it covers this case, Dec 30 2026.
 - **Tests**: `corrections_have_a_page_and_fit`.
 
+### A year before the first one of an era goes on below 1 (§11.5.5, steps 15.6.4, 15.6.9 and 15.8.2)
+
+- **The reference**: a year that is 0 or less is subtracted from 1, in every calendar, so the year before the first one is 1 again. A year of two digits has the last two of its text, so a negative one loses its sign.
+- **Here** ([intl-years-before-an-era](docs/spec-issues/intl-years-before-an-era.md)): that is done for an era that counts backwards, as that before Christ does: one that has an end and no start in Unicode's locale data. The years before any other first era are 0, −1, −2, and with two digits `-01`. The year of ISO 8601 beside the name of a year in a cycle can have two digits, too, as the locale data have it for numbers alone.
+- **Why**: two years would get the same text, `1 AP` for the first one of the Persian calendar and for the one before it.
+- **All three engines** do so: `0 AP` in the year 621, `-621 AP` in the year 0, and the same for the Indian and the Buddhist calendar.
+- **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md". Coordinator's decision that it covers this case, Dec 31 2026: V8 14.6, SpiderMonkey 162.0.2 and JavaScriptCore 331672 write the same for 28 years in these three calendars. The two digits are of the same kind, seen for nine years in eight calendars and ten languages: vjeux's rule above.
+- **Tests**: `tests/profiles/years-before-an-era.js`.
+
 ### The separator between a second and its fraction is that of the numbering system (§11.5.5, step 15.3.5)
 
 - **The reference**: what stands before the fraction is a literal of the pattern.
@@ -1122,7 +1131,7 @@ Each difference here is a correction in `spec-data/ecma402/13/corrections.txt`, 
 
 ## Unicode's locale data as every engine reads them
 
-UTS #35 says how a value is found in the locale data. ICU finds some by other rules, and all three engines have ICU: V8 (Node 26.15.1) with 78.3, JavaScriptCore 331672@main with 78.2 and SpiderMonkey 162.0.2. Nothing of test262 says otherwise. Here the rules of UTS #35 are what `Intl.Locales` has by itself, and every profile sets `asIcu` (`Run.implementation`), with which these are as in ICU:
+UTS #35 says how a value is found in the locale data. ICU finds some by other rules, and all three engines have ICU: V8 (Node 26.15.1) with 78.3, JavaScriptCore 331672@main with 78.2 and SpiderMonkey 162.0.2. Nothing of test262 says otherwise. "By the text" always means by the text with the data that the engine has: where two have CLDR 48.2 and one has 48.1, an engine contradicts the text only if the text gives something else from its own data. Here the rules of UTS #35 are what `Intl.Locales` has by itself, and every profile sets `asIcu` (`Run.implementation`), with which these are as in ICU:
 
 | Where | UTS #35 | ICU, and here in every profile |
 |---|---|---|
@@ -1138,13 +1147,28 @@ UTS #35 says how a value is found in the locale data. ICU finds some by other ru
 | Part 2, `#ListPatterns`, the last two of a list in Spanish and Hebrew | "o" is "u" before each number that begins with eleven; a hyphen stands before all but Hebrew letters | Before 11 alone or with a space behind it; and none before any character of the Hebrew script |
 | Part 4, `#Time_Zone_Goals`, the name of a time zone | A form without a name has another form's; behind the generic name of a metazone stands a place, wherever the zone is not the preferred one of the locale's country; countries have their short names | The standard name stands for the generic one where a zone has no daylight saving time, also when the generic one is there; a place stands behind it only where the clocks show something else than those of the preferred zone; countries have their full names |
 | Part 4, `#Date_Format_Patterns`, the narrow space in a time | It is written as the data have it, U+202F | An ordinary space |
+| Part 2, `#locale_display_name_algorithm`, the name of a language with its script and its region | The longest part of the identifier that has a name gives it: "Traditional Chinese (Hong Kong SAR China)", and "Unknown language" for `und` | Only a name with one of the two is looked for, and where both are there the language's own: "Chinese (Traditional, Hong Kong SAR China)"; `und` has none |
+| Part 2, `#Unit_Elements`, per cent as a unit, in its short and its narrow form | It has the pattern of its unit: `12,5 %` with an ordinary space in German, `%-3` in Turkish | It is written as a percentage: a no-break space, `-%3` |
+| Part 2, `#durationUnit`, the hours of a duration | They have two digits where the pattern `hms` has them, which makes "2-digit" of every style (ECMA-402 §13.5.6, step 8): `05:06:07` where the data have it so, in eleven documents, those of Afrikaans, Belarusian and Lithuanian among them, also where words are asked for | They have in no language |
+| Part 4, `#Element_dateTimeFormat`, what joins a date and a time | A length of a calendar without a pattern for a certain time inherits one from the parents of the locale | The four lengths are one entry: in a locale that has such a pattern for one of them, the others are joined by its standard pattern, `Śaka 1923 Bhadra 18, 1:46 AN` in Akan |
+| Part 1, `#Lateral_Inheritance`, the times of the Chinese calendar | Those of the locale's own Gregorian calendar, by the aliases of `root` | Those of `root`, in a locale that has none of the dates of that calendar |
 
-- **All three engines** do so in each line of the case, and 12 of its 13 lines would be others by the words of UTS #35; the last one, the space, is a function of its own. For the last two rows they were run on more, on Dec 31 2026:
+- **All three engines** do so in each line of the cases. Of the 13 lines of the first one 12 would be others by the words of UTS #35; the last one, the space, is a function of its own. For some rows they were run on more, on Dec 31 2026:
   - Of the names of 33 zones in 30 locales, in January and July and in four forms, 7,308 of 7,920 are the same in the three engines, and here, too. 1,523 of these 7,308 would be others by the words of UTS #35. The rest are the names of `Etc/GMT` and the cities of SpiderMonkey, which have their rows in [disagreements.md](docs/disagreements.md).
   - Of 3,675 texts of dates, times and ranges in 245 languages none has U+202F, in no engine and not here. The data of CLDR 48.2 have it beside an hour in 261 documents.
+- **The last five rows** are what `cargo xtask differential locales` found, which asks every locale for each name and each pattern of its own document. In the inputs below, V8 14.6 (Node 26.15.1, CLDR 48.2), SpiderMonkey 162.0.2 (CLDR 48.2) and JavaScriptCore 331672 (CLDR 48.1) write the same. The column in the middle is what the Lean here gives by the words of UTS #35, without `asIcu`; the data that it comes from are the same in 48.1 and 48.2:
+
+| Input | By the text | In each of the three engines |
+|---|---|---|
+| `new Intl.DisplayNames("en", { type: "language" }).of("zh-Hant-HK")` | `Traditional Chinese (Hong Kong SAR China)` | `Chinese (Traditional, Hong Kong SAR China)` |
+| `new Intl.NumberFormat("de", { style: "unit", unit: "percent" }).format(12.5)` | `12,5 %` with U+0020, by the pattern `{0} %` of the unit | `12,5 %` with U+00A0, by the pattern for percentages |
+| `new Intl.DurationFormat("af", { style: "digital" }).format({ hours: 5, minutes: 6, seconds: 7 })` | `05:06:07`, by the pattern `hh:mm:ss` | `5:06:07` |
+| `new Intl.DateTimeFormat("ak", { calendar: "indian", dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }).format(1e12)` | `Śaka 1923 Bhadra 18 1:46 AN`, joined by `{1} {0}`, with U+202F in front of `AN` (the row about the narrow space) | `Śaka 1923 Bhadra 18, 1:46 AN` |
+| `new Intl.DateTimeFormat("be", { calendar: "chinese", dateStyle: "medium", timeStyle: "full", timeZone: "UTC" }).format(1e12)` | `2001 7 22 01:46:40, Універсальны каардынаваны час`: the time by the Belarusian `HH:mm:ss, zzzz`, joined by `{1} {0}` | `2001 7 22, 01:46:40 Універсальны каардынаваны час`: the time by that of `root`, `HH:mm:ss zzzz`, joined by `{1}, {0}` |
+
 - **Page**: [uts35-as-icu-finds-it](docs/spec-issues/uts35-as-icu-finds-it.md) has the sentences.
-- **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md". Coordinator's decision that it covers these twelve rows, Dec 31 2026, with these numbers: all three engines have ICU and were run, and the rules of UTS #35 stay behind the switch.
-- **Tests**: `tests/profiles/locale-data-as-icu-reads-them.js`, `tests/profiles/large-numbers-of-things.js`; `Intl.IdentifiersTest` has both ways of the lists.
+- **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md". Coordinator's decisions, Dec 31 2026: it covers the first twelve rows, with these numbers, since all three engines have ICU and were run, and the rules of UTS #35 stay behind the switch; and the last five, where all three do the same.
+- **Tests**: `tests/profiles/locale-data-as-icu-reads-them.js`, `tests/profiles/large-numbers-of-things.js`, `tests/profiles/names-of-longest-parts.js`, `tests/profiles/patterns-as-icu-finds-them.js`; `Intl.IdentifiersTest` has both ways of the lists.
 
 ## Temporal's changes to ECMA-402
 

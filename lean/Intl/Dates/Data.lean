@@ -37,17 +37,39 @@ def View.children (v : View) (path : Path) : List Element := v.I.source.children
 /-- `standard` is the type of a pattern that has no other. -/
 def pattern : Step := .of "pattern" [("type", "standard")]
 
-/-- The pattern of a `date` or a `time` of a length, `full` to `short`. -/
-def View.style? (v : View) (sort length : String) : Option String :=
-  v.text? [.of (sort ++ "Formats") [], .of (sort ++ "FormatLength") [("type", length)], .of (sort ++ "Format") [("type", "standard")], pattern]
+/-- The pattern of a length as the data has it: of `dateFormats`, `timeFormats` or `dateTimeFormats`, by what `sort` names. -/
+def stylePath (sort length : String) (type : String := "standard") : Path :=
+  [.of (sort ++ "Formats") [], .of (sort ++ "FormatLength") [("type", length)], .of (sort ++ "Format") [("type", type)], pattern]
 
-/-- The pattern that joins a date and a time, for a date of a length: the one for a certain time of a day (`#Element_dateTimeFormat`), or for an interval the
-standard one. The first one is that of the calendar or of the Gregorian one, by the locale and its parents but not by `root`, as ICU has it. -/
+/-- The locale and its parents, without `root`. -/
+def View.locales (v : View) : List String := (Data.chain v.I.source.parents v.I.source.likely 16 v.name).filter (· != "root")
+
+/-- Where ICU has the patterns of a calendar for a locale. A calendar has its times, its dates and what joins them in one entry there, and a locale without any of them has the entry of a parent, or of the calendar that `root` sends to: its
+times are not those of its own Gregorian calendar then, as they are by the aliases of the data. `fuel` bounds how many calendars one leads to. -/
+def View.withStyles (v : View) : (fuel : Nat) → View
+  | 0 => v
+  | fuel + 1 =>
+    let paths := ["date", "time", "dateTime"].flatMap fun sort => ["full", "long", "medium", "short"].map fun length => v.path (stylePath sort length)
+    match v.locales.find? fun name => paths.any fun path => (Data.firstIn v.I.source path [name]).isSome with
+    | some name => { v with name }
+    | none => match (v.I.source.document "main/root").bind fun root => Data.aliased root [] (v.path ["dateFormats"]) with
+      | some path => match path.findSome? fun step => if step.name == "calendar" then step.key.lookup "type" else none with
+        | some type => View.withStyles { v with type } fuel
+        | none => v
+      | none => { v with name := "root" }
+
+/-- The pattern of a `date` or a `time` of a length, `full` to `short`. -/
+def View.style? (v : View) (sort length : String) : Option String := (if v.I.asIcu then v.withStyles 4 else v).text? (stylePath sort length)
+
+/-- The pattern that joins a date and a time, for a date of a length: the one for a certain time of a day (`#Element_dateTimeFormat`), or for an interval the standard one. ICU has the first one from the calendar or from the Gregorian one,
+by the locale and its parents but not by `root`; and there the four lengths of a calendar are one entry, so that a locale that has a pattern for a certain time for one of them has its standard ones for the others. -/
 def View.glue (v : View) (length : String) (isInterval : Bool := false) : String :=
-  let path (type : String) : Path := ["dateTimeFormats", .of "dateTimeFormatLength" [("type", length)], .of "dateTimeFormat" [("type", type)], pattern]
-  let locales := (Data.chain v.I.source.parents v.I.source.likely 16 v.name).filter (· != "root")
-  let ofTime := [v, { v with type := "gregorian" }].findSome? fun v => (Data.firstIn v.I.source (v.path (path "atTime")) locales).map (·.text)
-  ((if isInterval then none else ofTime) <|> v.text? (path "standard")).getD "{1} {0}"
+  let ofTime (v : View) : Option String := do
+    let text (type length : String) (locales : List String) : Option String := (Data.firstIn v.I.source (v.path (stylePath "dateTime" length type)) locales).map (·.text)
+    let own := v.locales.dropWhile fun name => ["full", "long", "medium", "short"].all fun length => (text "atTime" length [name]).isNone
+    if own.isEmpty then none else text "atTime" length own <|> text "standard" length own
+  let certain := if v.I.asIcu then [v, { v with type := "gregorian" }].findSome? ofTime else v.text? (stylePath "dateTime" length "atTime")
+  ((if isInterval then none else certain) <|> v.text? (stylePath "dateTime" length)).getD "{1} {0}"
 
 /-- An element without the attributes that make it another form of one. -/
 def isPlain (e : Element) (element : String) : Bool := e.name == element && e.key.length == 1

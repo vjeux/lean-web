@@ -644,7 +644,7 @@ pub const COMMANDS: &[Command] = &[
             },
             Arg::Positional {
                 name: "what",
-                help: "`node`, `spidermonkey` or `javascriptcore`, at the version set's version; `temporal`, `calendars`, `zones` or `json` for these in all three; or `compression/node` for a comparison of a sub-project, and one word for that of a crate of `crates/`",
+                help: "`node`, `spidermonkey` or `javascriptcore`, at the version set's version; `temporal`, `calendars`, `zones`, `json` or `locales` for these in all three; or `compression/node` for a comparison of a sub-project, and one word for that of a crate of `crates/`",
                 min: 1,
                 max: 1,
                 one_of: differential::NAMED,

@@ -173,10 +173,12 @@ impl Versions {
         for (set, picks) in &self.sets {
             for (input, own) in &picks.profiles {
                 let all = own.all();
+                // Two engines can bring the same one, and then each has its place in the list; but a list of one version alone is none.
+                let is_list = matches!(own, Own::Several(_));
                 let several = all.iter().collect::<BTreeSet<_>>().len();
                 ensure!(
-                    several == all.len() && several > 0,
-                    "versions.toml: the profiles of {set} have {input} twice, or in no version"
+                    several > usize::from(is_list),
+                    "versions.toml: the profiles of {set} have {input} in no version, or a list where one is enough"
                 );
             }
             let of_profiles =
@@ -363,21 +365,29 @@ impl<'a> VersionSet<'a> {
         self.versions.fetched(input, self.version_of_profiles(input)?)
     }
 
-    /// Where the versions of the profiles are that are not the set's own.
-    pub fn others_of_profiles(&self, input: &str) -> Result<Vec<PathBuf>> {
+    /// The versions of the profiles that are not the set's own, each once, in the order of the engines that bring them.
+    pub fn other_versions_of_profiles(&self, input: &str) -> Result<Vec<&'a str>> {
         let own = self.version(input)?;
-        let others = self.versions_of_profiles(input)?.into_iter().filter(|version| *version != own);
+        let mut seen = BTreeSet::from([own]);
+        let all = self.versions_of_profiles(input)?.into_iter();
+        Ok(all.filter(|version| seen.insert(version)).collect())
+    }
+
+    /// Where these are.
+    pub fn others_of_profiles(&self, input: &str) -> Result<Vec<PathBuf>> {
+        let others = self.other_versions_of_profiles(input)?.into_iter();
         others.map(|version| self.versions.fetched(input, version)).collect()
     }
 
-    /// Every input with the version this set picks, and with those that its profiles have where these are others.
+    /// Every input with the version this set picks, and with those that its profiles have where these are others, each once.
     pub fn picks(&self) -> impl Iterator<Item = (&'a str, &'a str, &'a Version)> {
         asked::note("pins");
         let Picks { inputs: own, profiles } = self.picks;
         let of_profiles =
             profiles.iter().flat_map(|(input, own)| own.all().iter().map(move |one| (input, one)));
-        let of_profiles = of_profiles.filter(|(input, version)| own.get(*input) != Some(*version));
-        self.pins(own.iter().chain(of_profiles))
+        let others: BTreeSet<_> =
+            of_profiles.filter(|(input, version)| own.get(*input) != Some(*version)).collect();
+        self.pins(own.iter().chain(others))
     }
 
     /// Every input once, with the version this set picks for itself.
@@ -545,6 +555,13 @@ mod tests {
         assert_eq!(set.versions_of_profiles("spec").unwrap(), ["es2026", "es2025"]);
         let picked: Vec<_> = set.picks().map(|(input, version, _)| (input, version)).collect();
         assert_eq!(picked, [("spec", "es2026"), ("spec", "es2025")]);
+        // Two of three can bring the same one, which is fetched once.
+        let shared = several.replace("\"es2025\"]", "\"es2025\", \"es2025\"]");
+        let versions = parse(EXTERNAL, &shared).unwrap();
+        let set = versions.set("latest").unwrap();
+        assert_eq!(set.versions_of_profiles("spec").unwrap(), ["es2026", "es2025", "es2025"]);
+        assert_eq!(set.other_versions_of_profiles("spec").unwrap(), ["es2025"]);
+        assert_eq!(set.picks().count(), 2);
         let none =
             ["spec = \"es2024\"", "other = \"es2025\"", "spec = []", "spec = [\"es2025\", \"es2024\"]"];
         for profiles in none.into_iter().chain(["spec = [\"es2025\", \"es2025\"]"]) {

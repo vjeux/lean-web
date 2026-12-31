@@ -20,15 +20,17 @@ def ofRegion (operation : Name) (answer : String → Answer O) : Operation O
     | none => .missing operation
   | _ => .missing operation
 
-/-- `CalendarPreferenceOf ( _region_ )`: those of its calendars that are available. -/
+/-- `CalendarPreferenceOf ( _region_ )`: those of its calendars that are available. V8 and JavaScriptCore give all that the locale data have, the older names of some and `islamic` among them. -/
 def calendarsIn (I : Implementation) (region : String) : List String :=
-  ((calendars? I region <|> calendars? I "001").getD []).filter calendarNames.contains
+  let all := (calendars? I region <|> calendars? I "001").getD []
+  if I.choices.regionsAsData then all else all.filter calendarNames.contains
 
-/-- `HourCyclePreferenceOf ( _locale_, _region_ )`: those of the language of the locale in that region, or else those of the region, or of the world (`#Time_Data`). -/
+/-- `HourCyclePreferenceOf ( _locale_, _region_ )`: those of the language of the locale in that region, or else those of the region, or of the world (`#Time_Data`). V8 and JavaScriptCore give the first of them alone. -/
 def hourCyclesIn (I : Implementation) : Operation O
   | [locale, region] => orMissing n%"HourCyclePreferenceOf" (do
     let id ← Locale.Id.read I.grammars.core (← textOf locale)
-    some (.texts (((Data.regionChain I.aliases.likely id.language (some (← textOf region))).findSome? (cyclesIn? I.data)).getD [])))
+    let all := ((Data.regionChain I.aliases.likely id.language (some (← textOf region))).findSome? (cyclesIn? I.data)).getD []
+    some (.texts (if I.choices.regionsAsData then all.take 1 else all)))
   | _ => .missing n%"HourCyclePreferenceOf"
 
 /-- `LineOrderOf ( _script_ )` -/

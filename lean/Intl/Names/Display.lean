@@ -17,6 +17,8 @@ structure View where
   I : Locales
   name : String
   alt : Option String
+  /-- Whether brackets inside of brackets get their other form by the rule of the engines, and not by the locale data. -/
+  hasFixedBrackets : Bool := false
 
 /-- The text at a path whose last step has a `type`, in the preferred form if there is one. -/
 def View.named? (v : View) (path : Path) (element type : String) (alt : Option String := v.alt) : Option String :=
@@ -48,17 +50,23 @@ def furtherSubtags (id : LanguageId) : List String :=
   (id.script.map Locale.titleCase).toList ++ (id.region.map (·.map Char.toUpper)).toList ++ id.variants.map (·.map Char.toUpper)
 
 /-- The name for the longest part of an identifier that has one, and which of its further subtags it covers. Without `combined`, only the language
-itself is looked for. -/
+itself is looked for. ICU looks for one with the script or with the region where only one of them is there, and else for the name of the language alone; and `und` has no name there. -/
 def View.longest? (v : View) (combined : Bool) (id : LanguageId) : Option (String × List String) :=
   let language := id.language.getD "und"
   let further := if combined then (choices (furtherSubtags id)).mergeSort (fun a b => b.length ≤ a.length) else [[]]
+  let isOne := id.script.isNone || id.region.isNone
+  let further := if v.I.asIcu then further.filter fun subtags => if subtags.isEmpty then language != "und" else isOne && subtags.length == 1 else further
   further.findSome? fun subtags =>
     (v.named? (names ++ (["languages"] : Path)) "language" ("_".intercalate (language :: subtags))).map (·, subtags)
 
-/-- Brackets inside of brackets (`#Nested_Bracket_Replacement`), where the pattern for the whole name has some, too. -/
+/-- Brackets inside of brackets (`#Nested_Bracket_Replacement`), where the pattern for the whole name has some, too. The engines do not ask the data for them: brackets of the kind that the pattern has become square ones, and others stay. -/
 def View.withInnerBrackets (v : View) (s : String) : String :=
   let isBracket (c : Char) : Bool := Unicode.reference.bidiPairedBracketType c.toNat != .None
-  if ((v.I.text? v.name ["localeDisplayNames", "localeDisplayPattern", "localePattern"]).getD "{0} ({1})").toList.any isBracket then
+  let pattern := ((v.I.text? v.name ["localeDisplayNames", "localeDisplayPattern", "localePattern"]).getD "{0} ({1})").toList
+  if v.hasFixedBrackets then
+    let square := if pattern.contains '（' then [('（', '［'), ('）', '］')] else [('(', '['), (')', ']')]
+    String.ofList (s.toList.map fun c => (square.lookup c).getD c)
+  else if pattern.any isBracket then
     String.join (s.toList.map fun c =>
       if isBracket c then (v.I.text? v.name ["characters", .of "nestedBracketReplacement" [("bracket", c.toString)]]).getD c.toString else c.toString)
   else s

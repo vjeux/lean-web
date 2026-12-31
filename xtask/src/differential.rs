@@ -10,7 +10,7 @@ use versions::Versions;
 
 use crate::cli::{Args, Verdict};
 use crate::repo::{self, Repo};
-use crate::{lake, own_comparisons, suites};
+use crate::{lake, own_comparisons, processes, suites};
 
 /// The engines there are, and the profile that has to do as each does.
 const PROFILES: [(&str, &str); 3] =
@@ -27,9 +27,10 @@ pub const OWN: &[(&str, &[&str])] = &[
     (LINES[1], &["node", "spidermonkey", "javascriptcore"]),
     (LINES[2], &["node", "spidermonkey", "javascriptcore", "tzdb"]),
     (LINES[3], &["node", "spidermonkey", "javascriptcore", "ecma404", "json-checker"]),
+    (LINES[4], &["node", "spidermonkey", "javascriptcore"]),
 ];
 /// The tests in which these are given wrong answers and refuse them, each with the crate that has it; none where a test is owed (`own_comparisons`).
-pub const REFUSES: [(&str, &str, &str); 9] = [
+pub const REFUSES: [(&str, &str, &str); 10] = [
     (PROFILES[0].0, PROGRAM, "answers_are_compared"),
     (PROFILES[1].0, PROGRAM, "answers_are_compared"),
     (PROFILES[2].0, PROGRAM, "answers_are_compared"),
@@ -39,16 +40,18 @@ pub const REFUSES: [(&str, &str, &str); 9] = [
     (LINES[1], PROGRAM, "a_row_needs_an_engine_that_agrees"),
     (LINES[2], PROGRAM, "a_row_needs_an_engine_that_agrees"),
     (LINES[3], PROGRAM, "a_row_needs_an_engine_that_agrees"),
+    (LINES[4], PROGRAM, "rows_about_locales_look_at_both_texts"),
 ];
 const PROGRAM: &str = "crates/differential/";
 
 /// Whether texts are programs, for all engines, and one operation on numbers at a time.
 const PARSE: &str = "parse";
 const NUMERIC: &str = "numbers";
-/// Calls of Temporal, every year of its calendars, its time zones, and texts of JSON, in all engines: a line each.
-const LINES: [&str; 4] = ["temporal", "calendars", "zones", "json"];
+/// Calls of Temporal, every year of its calendars, its time zones, texts of JSON, and what is written in every locale, in all engines: a line each.
+const LINES: [&str; 5] = ["temporal", "calendars", "zones", "json", "locales"];
 /// What the command line can name.
-pub const NAMED: &[&str] = &[ENGINES[0], ENGINES[1], ENGINES[2], LINES[0], LINES[1], LINES[2], LINES[3]];
+pub const NAMED: &[&str] =
+    &[ENGINES[0], ENGINES[1], ENGINES[2], LINES[0], LINES[1], LINES[2], LINES[3], LINES[4]];
 
 /// The Lean program that calculates: a Lake executable, and where Lake puts it.
 const NUMBERS: (&str, &str) = ("lean-web-numbers", ".lake/build/bin/lean-web-numbers");
@@ -99,7 +102,19 @@ impl What {
         };
         format!("target/differential/{name}")
     }
+
+    /// How many go at once: one for each processor, as long as they have room.
+    fn jobs(self) -> u64 {
+        match self {
+            What::Lines(4) => processes::jobs(OF_LOCALES),
+            _ => suites::default_jobs(),
+        }
+    }
 }
+
+/// What a job of `locales` takes, in MiB: one runner of ours at a time, which keeps every locale that it has read and is ended after eight lines, and the three engines. In a run of 45 minutes with 100 jobs all of them together had 50 GB after 3 minutes and
+/// 65 GB at the end; a runner had 329 MB at most, and JavaScriptCore, V8 and SpiderMonkey 152, 142 and 101 (Dec 31 2026). `profiles` and other commands beside it ask for the memory that is left, as this does.
+const OF_LOCALES: u64 = 750;
 
 /// How long a search goes on, unless the command line says otherwise.
 const SECONDS: &str = "30";
@@ -189,11 +204,21 @@ fn programs(repo: &Repo, set: &str, what: What, options: Vec<&str>) -> Result<bo
     let runner = suites::built_runner(repo)?;
     let versions = Versions::load(&repo.root)?;
     let picked = versions.set(set)?;
-    // The engines bring their own locale data.
-    let locales = suites::locale_data(repo, picked.version_of_profiles("cldr")?)?;
     let mut command = repo::cargo(repo);
     command.args(["run", "--quiet", "--package", "differential", "--", what.argument()]);
-    command.arg("--lean").arg(runner).arg("--locales").arg(locales).arg("--node").arg(node(repo, set)?);
+    command.arg("--lean").arg(runner).arg("--node").arg(node(repo, set)?);
+    // The engines bring their own locale data: one version for all, or one for each of them in their order.
+    let data = picked.versions_of_profiles("cldr")?;
+    if let What::Lines(4) = what {
+        println!(
+            "the locale data of V8, SpiderMonkey and JavaScriptCore: {}; {} jobs",
+            data.join(", "),
+            what.jobs()
+        );
+    }
+    for version in data {
+        command.arg("--locales").arg(suites::locale_data(repo, version)?);
+    }
     // They say what they do where Node differs. One that is not there is not asked.
     for engine in ["spidermonkey", "javascriptcore"] {
         match picked.if_there(engine)? {
@@ -217,7 +242,7 @@ fn programs(repo: &Repo, set: &str, what: What, options: Vec<&str>) -> Result<bo
             .arg("--texts")
             .arg(picked.directory("json-checker")?.join("jsonchecker/adversarial/issue150"));
     }
-    command.args(["--jobs", &suites::default_jobs().to_string()]).args(options);
+    command.args(["--jobs", &what.jobs().to_string()]).args(options);
     // The time zone is the host's (§21.4.1.19), and the semantics' runner has UTC.
     command.env("TZ", "UTC");
     match command.status().context("running differential")?.code() {

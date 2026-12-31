@@ -1034,6 +1034,12 @@ archives = { data = "https://www.unicode.org/Public/cldr/48.2/cldr-common-48.2.z
 hash = "sha256:06d364af6d17455b09d09f2328931a83cf0861873595bfd378563fa75418e0d4"
 license = "Unicode-3.0 (LICENSE)"
 
+# What JavaScriptCore 331672 has, by ICU 78.2.
+[cldr.versions."48-1"]
+archives = { data = "https://www.unicode.org/Public/cldr/48.1/cldr-common-48.1.zip" }
+hash = "sha256:c27b89d915d817a510245a99a37575f21d79b711ecca45c16f7e73baed3f7b6f"
+license = "Unicode-3.0 (LICENSE)"
+
 [cldr.versions."49-1"]
 archives = { data = "https://www.unicode.org/Public/cldr/49.1/cldr-common-49.1.zip" }
 hash = "sha256:27841830cc9b242edaf5f5a8327b4ce53a2a272aaa1b70e28ad75ab0fc68b3b2"

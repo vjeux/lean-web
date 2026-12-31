@@ -2,8 +2,8 @@
 //! laws they break; that what passes keeps to the text is a theorem, `Intl.Implementation.is_lawful`.
 //!
 //! A case is a service and a document of the data, `NumberFormat/de_AT`, for all locales that have it, or a service and a locale without a document, `NumberFormat/ku-IQ`, for §9.1 asks for less narrow tags with those
-//! that have one. One more, `all`, is about what is there for every locale, and is refused when the others leave a locale out (`Run.Locales.each_is_asked_about`). The version that the engines bring has the same cases
-//! once more, below `profiles/`.
+//! that have one. One more, `all`, is about what is there for every locale, and is refused when the others leave a locale out (`Run.Locales.each_is_asked_about`). A version that the engines bring has the same cases
+//! once more, below `profiles/`, and a second one below `profiles-2/`.
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -47,7 +47,7 @@ impl Suite for Locales {
     fn cases(&self, inputs: &Inputs) -> Result<Vec<Case>> {
         let mut cases = Vec::new();
         for (i, (version, release)) in inputs.versions("cldr")?.into_iter().enumerate() {
-            let below = if i == 0 { "" } else { "profiles/" };
+            let below = below(i);
             let files = data::read(release).with_context(|| format!("version {version}"))?;
             let file = written(version, &data::write(version, &files)?)?;
             let mut add = |id: String, mut request: Value| {
@@ -80,8 +80,8 @@ impl Suite for Locales {
     }
 
     fn left_out(&self, inputs: &Inputs) -> Result<Vec<(String, Cause)>> {
-        let below = ["", "profiles/"].into_iter().zip(inputs.versions("cldr")?);
-        let all = below.flat_map(|(below, _)| {
+        let versions = inputs.versions("cldr")?;
+        let all = (0..versions.len()).map(below).flat_map(|below| {
             LEFT_OUT.map(|(own, why)| (format!("{below}{own}"), Cause::left_out(why, Some("spec 017 FR4"))))
         });
         Ok(all.collect())
@@ -97,6 +97,15 @@ impl Suite for Locales {
                 said(Status::Fail, format!("does not hold: {}", laws.join(", ")))
             }
         }
+    }
+}
+
+/// What the names of the cases for each version begin with: nothing for that of the version set, `profiles/` for the first one that the engines bring, and `profiles-2/` for the next, where they bring different ones.
+fn below(version: usize) -> String {
+    match version {
+        0 => String::new(),
+        1 => "profiles/".to_string(),
+        more => format!("profiles-{more}/"),
     }
 }
 
@@ -140,5 +149,11 @@ mod tests {
     fn locales_without_a_document_have_cases() {
         let documents = ["en", "en_GB", "zh", "zh_Hans_HK", "zh_Hant_HK", "ku_Latn_IQ", "sr_Latn", "sr"];
         assert_eq!(without_documents(&documents).into_iter().collect::<Vec<_>>(), ["ku", "ku-IQ", "zh-HK"]);
+    }
+
+    /// spec 017 FR4, spec 003 FR12: the data of every version that an engine brings are held to the laws, and no two cases have one name.
+    #[test]
+    fn each_version_has_names_of_its_own() {
+        assert_eq!([0, 1, 2, 3].map(below), ["", "profiles/", "profiles-2/", "profiles-3/"]);
     }
 }

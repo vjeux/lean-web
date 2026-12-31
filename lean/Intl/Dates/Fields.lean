@@ -225,6 +225,8 @@ structure Era where
   start : Option Int
   /-- The calendar that has it, by its name in the data, where this one inherits it: the numbers and the names of the two are apart. -/
   inheritedFrom : Option String := none
+  /-- What an engine calls it in every language, where it does not go by the data. -/
+  name : Option String := none
 deriving DecidableEq, Repr, Inhabited
 
 /-- A date such as `1868-10-23` or `-271821-04-20`, as the number of its day. -/

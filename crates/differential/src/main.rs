@@ -20,6 +20,8 @@ mod grammar;
 mod json;
 mod known;
 mod lines;
+mod locale_rows;
+mod locales;
 mod parse;
 mod productions;
 mod profiles;
@@ -37,7 +39,7 @@ use std::time::{Duration, Instant};
 use anyhow::{Context as _, Result, bail};
 use conformance::{Limits, Program};
 
-use compare::{Difference, Engine, Found, Sides, Way};
+use compare::{Difference, Engine, Found, Ours, Sides, Way};
 use grammar::{Grammar, Writer};
 use tree::{Kind, Node};
 
@@ -78,8 +80,8 @@ struct Settings {
     /// The engine that new programs are compared with, by its profile, or `profiles`.
     engine: String,
     lean: PathBuf,
-    /// Unicode's locale data for the semantics' runner.
-    locales: PathBuf,
+    /// Unicode's locale data for the semantics' runner: one file for all, or one for each engine in their order.
+    locales: Vec<PathBuf>,
     node: PathBuf,
     spidermonkey: Option<PathBuf>,
     javascriptcore: Option<PathBuf>,
@@ -115,7 +117,7 @@ fn settings(args: &[String]) -> Result<Settings> {
         match arg.as_str() {
             "--node" => settings.node = value.into(),
             "--lean" => settings.lean = value.into(),
-            "--locales" => settings.locales = value.into(),
+            "--locales" => settings.locales.push(value.into()),
             "--spidermonkey" => settings.spidermonkey = Some(value.into()),
             "--javascriptcore" => settings.javascriptcore = Some(value.into()),
             "--directory" => settings.directory = value.into(),
@@ -133,8 +135,8 @@ fn settings(args: &[String]) -> Result<Settings> {
             _ => bail!("no option {arg}"),
         }
     }
-    let needed = [&settings.node, &settings.lean, &settings.locales, &settings.directory];
-    if needed.into_iter().any(|path| path.as_os_str().is_empty()) {
+    let needed = [&settings.node, &settings.lean, &settings.directory];
+    if settings.locales.is_empty() || needed.into_iter().any(|path| path.as_os_str().is_empty()) {
         bail!("--node, --lean, --locales and --directory have to be there");
     }
     Ok(settings)
@@ -155,10 +157,16 @@ fn run(args: &[String]) -> Result<bool> {
         &if settings.engine == PROFILES { PRELUDE.to_string() } else { format!("{PRELUDE}\n{WRITTEN}") },
     )?;
     let engines = engines(&settings, &adapter)?;
-    let locales = settings.locales.to_str().context("a path is not UTF-8")?;
-    let ours = Program {
-        path: settings.lean.clone(),
-        args: ["--host", "test262", "--locales", locales].map(str::to_string).to_vec(),
+    let locales = |(engine, file): (&Engine, &PathBuf)| -> Result<(&'static str, String)> {
+        Ok((engine.profile, file.to_str().context("a path is not UTF-8")?.to_string()))
+    };
+    let ours = Ours {
+        runner: Program {
+            path: settings.lean.clone(),
+            args: ["--host", "test262"].map(str::to_string).to_vec(),
+        },
+        // One file is there for all.
+        locales: ENGINES.iter().zip(settings.locales.iter().cycle()).map(locales).collect::<Result<_>>()?,
     };
     let sides = |thread: usize, limits: Limits| {
         let file = work.join(format!("{thread}.js"));
@@ -178,7 +186,10 @@ fn run(args: &[String]) -> Result<bool> {
         let zones = settings.zones.as_deref().map_or(Ok(Vec::new()), lines::names_of_zones)?;
         let texts =
             settings.json.as_ref().map(|source| json::Texts::load(source, &settings.texts)).transpose()?;
-        let from = lines::From { zones, texts };
+        // The names of the first one are those that every engine is asked for.
+        let locales = (*about == lines::About::Locales)
+            .then(|| locales::Locales::load(settings.locales.first().context("there is no locale data")?));
+        let from = lines::From { zones, texts, locales: locales.transpose()? };
         return lines::search(*about, (&ours, &engines), (&settings.directory, from), search);
     }
     let programs_of = match &settings.parse {

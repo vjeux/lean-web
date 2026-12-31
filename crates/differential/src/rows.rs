@@ -17,6 +17,7 @@ pub fn known(about: About, engine: &str, line: &str, ours: &str, theirs: &str) -
     }
 }
 
+/// What `rows::known` has instead for a text of a locale is in `locale_rows.rs`.
 const REFUSED: &str = "RangeError";
 
 fn v8(line: &str, texts: &[Text], ours: &str, theirs: &str) -> Option<&'static str> {

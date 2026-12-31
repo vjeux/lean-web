@@ -31,7 +31,7 @@ use conformance::{Answer, Completion, Limits, NOT_YET, OPEN_SINCE, Outcome, Prog
 #[cfg(test)]
 use conformance::{GIVEN, Given};
 
-use crate::compare::{Difference, Engine, REFUSES, TAKES, Way, begins_a_script, ended, write_scripts};
+use crate::compare::{Difference, Engine, Ours, REFUSES, TAKES, Way, begins_a_script, ended, write_scripts};
 use crate::tokens::shape;
 
 /// The profiles, in the order in which a program names them. The one of test262 has no engine: it does what test262
@@ -336,7 +336,7 @@ fn say(
 /// Run every program with every profile, `jobs` at once: what is said, by the profile and then by the program.
 fn say_each(
     cases: &[(PathBuf, Case)],
-    ours: &Program,
+    ours: &Ours,
     engines: &[(Engine, Program)],
     limits: Limits,
     prelude: &str,
@@ -354,7 +354,7 @@ fn say_each(
             let Some(profile) = PROFILES.get(i / cases.len()) else { return Ok(said) };
             let (_, ours) = match own.take() {
                 Some(worker) if worker.0 == *profile => own.insert(worker),
-                _ => own.insert((profile, Worker::new(crate::compare::with_profile(ours, profile), limits))),
+                _ => own.insert((profile, Worker::new(ours.with_profile(profile), limits))),
             };
             let engine = engines.iter().find(|(engine, _)| engine.profile == *profile).map(|(_, p)| p);
             said.push((i, say(&cases[i % cases.len()], ours, engine, limits, prelude, &files)?));
@@ -380,7 +380,7 @@ fn say_each(
 /// profile of test262 what the semantics prints. Whether all is as they say.
 pub fn check(
     paths: &[PathBuf],
-    ours: &Program,
+    ours: &Ours,
     engines: &[(Engine, Program)],
     limits: Limits,
     prelude: &str,
@@ -744,7 +744,8 @@ mod tests {
         let cases = [case("a.js"), case("b.js"), case("c.js")];
         let engine = Engine { name: "V8", profile: "v8" };
         let engines = [(engine, stand_in.clone())];
-        let said = say_each(&cases, &stand_in, &engines, limits, "prelude.js", 1).unwrap();
+        let ours = Ours { runner: stand_in, locales: Vec::new() };
+        let said = say_each(&cases, &ours, &engines, limits, "prelude.js", 1).unwrap();
         let of =
             |lines: fn(&Said) -> &Lines| said[0].iter().map(|said| lines(said).join(" ")).collect::<Vec<_>>();
         assert_eq!(of(|said| said.theirs.as_ref().unwrap()), ["1", "1", "1"]);
@@ -758,7 +759,8 @@ mod tests {
         let script = r#"while read -r line; do name=$(printf '%s' "$line" | sed 's/.*"test":"\([^"]*\)".*/\1/');
             case $name in a.js) sleep 0.2;; esac;
             printf '{"completion":"normal","in":null,"error":null,"printed":["%s %s"],"async":null,"steps":1,"recomputed":0}\n' "$1" "$name"; done"#;
-        let stand_in = Program { path: "sh".into(), args: vec!["-c".into(), script.into()] };
+        let runner = Program { path: "sh".into(), args: vec!["-c".into(), script.into()] };
+        let stand_in = Ours { runner, locales: Vec::new() };
         let limits = Limits { steps: 1, time: std::time::Duration::from_secs(20), memory: 4096 };
         let names = ["a.js", "b.js", "c.js"];
         let cases = names.map(|name| (PathBuf::from(name), Case::read("log(1);\n").unwrap()));

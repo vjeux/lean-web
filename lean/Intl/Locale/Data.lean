@@ -74,14 +74,16 @@ def keyAliases (key : Element) : KeyAliases :=
 /-- Everything that a release says about aliases. -/
 def aliases (g : Grammar) (r : Release) : Aliases :=
   let alias_ := (((r.root "supplemental/supplementalMetadata").path ["metadata", "alias"]).head?).getD (.mk "" [] [] "" [])
-  let subdivisions := (alias_.all "subdivisionAlias").foldl (init := (∅ : Std.HashMap String String)) fun all e =>
-    match e.attribute? "type", (e.attribute? "replacement").bind fun s => (words s).head? with
-    | some type, some to => all.insert (normal type) (normal to)
-    | _, _ => all
+  let replaced (element : String) (to : String → String) : Std.HashMap String String :=
+    (alias_.all element).foldl (init := (∅ : Std.HashMap String String)) fun all e => match e.attribute? "type", (e.attribute? "replacement").bind fun s => (words s).head? with
+      | some type, some other => all.insert (to type) (to other)
+      | _, _ => all
+  let (subdivisions, regions) := (replaced "subdivisionAlias" normal, replaced "territoryAlias" id)
   { rules := sortRules (rulesOf g alias_ "languageAlias" "" ++ rulesOf g alias_ "scriptAlias" "und-" ++
       rulesOf g alias_ "territoryAlias" "und-" ++ rulesOf g alias_ "variantAlias" "und-")
     keys := (r.paths.filter (·.startsWith "bcp47/")).flatMap fun path => ((r.root path).path ["keyword", "key"]).map keyAliases
     subdivisions := fun s => subdivisions[s]?
+    region? := fun s => regions[s]?
     likely := likelySubtags g r }
 
 /-- How many rules one identifier can meet: far more than any does. -/

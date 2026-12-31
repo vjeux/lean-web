@@ -143,19 +143,19 @@ def model (p : EcmaEngine.Profile) (I : Implementation) (zones : EcmaEngine.Answ
 | FR2 | `theorem Intl.TextTest.records_have_fields`, `Intl.TextTest.components_are_the_fields`, `Intl.RoundingTest.modes_round_as_the_table_says`; `suite test262/intl402` (`resolvedOptions` order) | proof, conformance |
 | FR3 | `Intl.IdentifiersTest.confirmed`; `theorem Intl.cut_eq_some`, `theorem Intl.replaceIn_of_cut`, `theorem Intl.readNumber_toString`, `Intl.sayWhatTheLibrarySays` (texts and numbers of the data are read by total functions); `Intl.Zones.database`, `Intl.Zones.palestine`, `Intl.Zones.comesAgain`, `Intl.Zones.neighbours`, `Intl.Zones.countries`; `TODO cldr_round_trip` (every locale's data printed back equals the XML); `TODO tzdata_transitions_match_zic` | unit |
 | FR4 | `theorem Intl.Implementation.is_lawful` (an implementation whose data pass keeps to the laws), `Intl.Regions.weekend_sublist`, `Intl.Regions.firstDayOf_mem`, `Intl.LawsTest.english_is_lawful` and `Intl.LawsTest.english_compares_lawfully` (what these laws ask can be had), `Intl.LawsTest.other_formats_are_refused`, `Intl.LawsTest.other_ranges_are_refused`, `Intl.LawsTest.other_number_patterns_are_refused`, `Intl.LawsTest.other_data_are_refused`, `Intl.LawsTest.names_are_names`, `Intl.TextTest.relevant_keys`; `Intl.BehaviourTest.noticed`, `Intl.BehaviourTest.withoutAnswers`, `Intl.BehaviourTest.calendarsOfTheProgram`, `Intl.BehaviourTest.languagesOfTheDatabase`, `Intl.BehaviourTest.withoutTheirScript`; `theorem Run.Locales.each_is_asked_about` (the suite leaves no locale out), `locales_without_a_document_have_cases`; `suite locales`; `TODO every_annex_a_item_is_a_parameter` | proof, conformance, unit |
-| FR5 | `theorem Run.LaterTest.intl_comes_with_the_locale_data`; `TODO profiles_pin_icu_cldr_tz`; `TODO xtask differential node --intl` | proof, unit, differential |
+| FR5 | `theorem Run.LaterTest.intl_comes_with_the_locale_data`; `Intl.BehaviourTest.choices`; `xtask differential locales`; `TODO profiles_pin_icu_cldr_tz`; `TODO xtask differential node --intl` | proof, unit, differential |
 | FR6 | `review: notices of ICU, CLDR and tzdata in spec-data` | review |
 | FR7 | `theorem Intl.Locale.withoutPosix_has_none`; tests `Intl.Locale.unicodeExtension`, `Intl.Locale.canonicalUnicodeExtension`, `Intl.Locale.transformedExtension`, `Intl.Locale.canonicalTransformedExtension`, `Intl.IdentifiersTest.namesOfTheData`; `suite test262/intl402/Intl`; `TODO suite cldr/localeIdentifiers` | proof, unit, conformance |
 | FR8 | `suite test262/intl402/Intl` (`supportedValuesOf`), `TODO time_zone_identifiers_match_tzdata` | conformance, unit |
 | FR9 | `suite test262/intl402/Intl` | conformance |
 | FR10 | `suite test262/intl402` (read order, getters once) | conformance |
 | FR11 | `TODO suite test262/intl402/Collator`; `TODO suite unicode/collation` (spec 061) | conformance |
-| FR12 | `Intl.BehaviourTest.erasOfAnotherCalendar`; `suite test262/intl402/DateTimeFormat`, `suite test262/intl402/Date` | unit, conformance |
-| FR13 | `suite test262/intl402/DisplayNames` | conformance |
+| FR12 | `Intl.BehaviourTest.erasOfAnotherCalendar`, `Intl.BehaviourTest.oldYears`; `suite test262/intl402/DateTimeFormat`, `suite test262/intl402/Date`; `xtask differential locales` | unit, conformance, differential |
+| FR13 | `Intl.BehaviourTest.choices`; `suite test262/intl402/DisplayNames`; `xtask differential locales` | unit, conformance, differential |
 | FR14 | `suite test262/intl402/DurationFormat` | conformance |
 | FR15 | `suite test262/intl402/ListFormat`; `Intl.IdentifiersTest.spanishWords`, `Intl.IdentifiersTest.hebrewWords`, `Intl.IdentifiersTest.numbersWithEleven` | conformance, unit |
 | FR16 | `suite test262/intl402/Locale`; `Intl.IdentifiersTest.firstDays`, `Intl.IdentifiersTest.hourCycles` | conformance, unit |
-| FR17 | `theorem Intl.Numbers.partsBy_keeps_digits`; `Intl.IdentifiersTest.markOfDirection`, `Intl.BehaviourTest.namesOfCurrencies`; `suite test262/intl402/NumberFormat`, `suite test262/intl402/Number`, `suite test262/intl402/BigInt` | proof, conformance |
+| FR17 | `theorem Intl.Numbers.partsBy_keeps_digits`; `Intl.IdentifiersTest.markOfDirection`, `Intl.BehaviourTest.namesOfCurrencies`, `Intl.BehaviourTest.percentAsAUnit`; `suite test262/intl402/NumberFormat`, `suite test262/intl402/Number`, `suite test262/intl402/BigInt`; `xtask differential locales` | proof, conformance, differential |
 | FR18 | `Intl.IdentifiersTest.relations`; `suite test262/intl402/PluralRules` | unit, conformance |
 | FR19 | `suite test262/intl402/RelativeTimeFormat` | conformance |
 | FR20 | `Intl.BehaviourTest.piecesThatAreWords`; `suite test262/intl402/Segmenter`; `TODO suite unicode/segmentation` (spec 061) | unit, conformance |

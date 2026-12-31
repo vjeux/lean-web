@@ -217,6 +217,12 @@ def «DateTimeStyleFormat» : Alg :=
                 .set 0x040B04
                   (.prim .fieldNamed [.var n%"format", .lit (.string u%"FormatOfTwelveHours")])
                   (.var n%"twelve")] [],
+            .if_ 0x040B
+              (.pred .hasFieldNamed [.var n%"dateTimeRangeFormat", .lit (.string u%"WholeFormat")])
+              [
+                .set 0x040B00 (.var n%"format")
+                  (.prim .fieldNamed [.var n%"dateTimeRangeFormat", .lit (.string u%"WholeFormat")])]
+              [],
             .return_ 0x040B (.var n%"format")] [],
         .if_ 0x05 (.not (.is (.var n%"timeStyle") (.lit .undefined)))
           [.return_ 0x0501 (.var n%"timeFormat")] [],
@@ -787,7 +793,10 @@ def «FormatDateTimePattern» : Alg :=
                                   (.and
                                     [
                                       .is (.var n%"p") (.lit (.string u%"year")),
-                                      .compare .le (.var n%"v") (.lit (.math 0 1))])
+                                      .compare .le (.var n%"v") (.lit (.math 0 1)),
+                                      .not
+                                        (.pred .hasFieldNamed
+                                          [.var n%"tm", .lit (.string u%"YearBeforeEra")])])
                                   [
                                     .set 0x0F060400 (.var n%"v")
                                       (.prim .sub [.lit (.math 1 1), .var n%"v"])] [],
@@ -827,14 +836,35 @@ def «FormatDateTimePattern» : Alg :=
                                   [
                                     .if_ 0x0F0609 (.is (.var n%"f") (.lit (.string u%"2-digit")))
                                       [
+                                        .let_ 0x0F060901 n%"last" (.var n%"v"),
+                                        .if_ 0x0F060901
+                                          (.compare .lt (.var n%"v") (.lit (.math 0 1)))
+                                          [
+                                            .set 0x0F06090100 (.var n%"last")
+                                              (.prim .neg
+                                                [
+                                                  .prim .modulo
+                                                    [.prim .abs [.var n%"v"], .lit (.math 100 1)]])]
+                                          [],
+                                        .if_ 0x0F060901
+                                          (.and
+                                            [
+                                              .compare .lt (.var n%"v") (.lit (.math 0 1)),
+                                              .compare .eq (.var n%"last") (.lit (.math 0 1))])
+                                          [
+                                            .set 0x0F06090100 (.var n%"last")
+                                              (.lit (.enum n%"negative-zero"))] [],
                                         .let_ 0x0F060901 n%"fv"
-                                          (.call n%"FormatNumeric" [.var n%"nf2", .var n%"v"]),
+                                          (.call n%"FormatNumeric" [.var n%"nf2", .var n%"last"]),
                                         .let_ 0x0F060902 n%"codePoints"
                                           (.call n%"StringToCodePoints" [.var n%"fv"]),
                                         .let_ 0x0F060903 n%"count"
                                           (.prim .listLength [.var n%"codePoints"]),
                                         .if_ 0x0F060904
-                                          (.compare .gt (.var n%"count") (.lit (.math 2 1)))
+                                          (.and
+                                            [
+                                              .compare .gt (.var n%"count") (.lit (.math 2 1)),
+                                              .compare .ge (.var n%"v") (.lit (.math 0 1))])
                                           [
                                             .let_ 0x0F06090401 n%"tens"
                                               (.index (.var n%"codePoints")
@@ -907,6 +937,15 @@ def «FormatDateTimePattern» : Alg :=
                                         .let_ 0x0F0801 n%"v" (.field (.var n%"tm") n%"RelatedYear"),
                                         .let_ 0x0F0802 n%"fv"
                                           (.call n%"FormatNumeric" [.var n%"nf", .var n%"v"]),
+                                        .if_ 0x0F0802
+                                          (.pred .hasFieldNamed
+                                            [
+                                              .var n%"format",
+                                              .lit (.string u%"RelatedYearOfTwoDigits")])
+                                          [
+                                            .set 0x0F080200 (.var n%"fv")
+                                              (.call n%"FormatNumeric" [.var n%"nf2", .var n%"v"])]
+                                          [],
                                         .act 0x0F0803 .append
                                           [
                                             .record n%"Record" [n%"Type", n%"Value"]

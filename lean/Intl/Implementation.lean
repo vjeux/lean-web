@@ -1,4 +1,5 @@
 import EcmaEngine.Calendars.Dates
+import Intl.Dates.Choices
 import Intl.Dates.Fields
 import Intl.Dates.Formats
 import Intl.Numbers.Range
@@ -19,8 +20,8 @@ namespace Intl
 structure Implementation extends Locales where
   /-- The host environment's current locale (§6.2.3). -/
   defaultLocale : String
-  /-- Where the names stand that Intl.DisplayNames gives: JavaScriptCore writes them as they stand alone, with a capital where the locale says so. -/
-  names : Numbers.Context := .middle
+  /-- What an engine makes of the locale data where the texts leave it to an implementation. -/
+  choices : EcmaEngine.LocaleChoices := {}
   /-- What a locale of the data has for a calendar, and the formats of §11.2.3 that are made from it, computed when they are asked for the first time. -/
   calendarData : (name calendar : String) → Dates.CalendarData
   formats : (name calendar : String) → List Dates.Format
@@ -44,27 +45,28 @@ def ruleOf? (calendar : String) : Option EcmaEngine.Calendars.Rule :=
   EcmaEngine.Calendars.ruleOf ((if calendar == "iso8601" then "gregory" else calendar).toList.map (·.toNat))
 
 /-- An implementation with the locale data of a release, read by the grammars of its version (`Syntax.textsOf?`), and some time zones. `written` is what it writes for a character of a pattern of dates: some have an ordinary space
-for the narrow ones that came with CLDR 42. -/
-def Implementation.ofRelease (texts : Syntax.Texts) (data : Data.Release) (zones : Zones.Database) (defaultLocale : String) (written : Char → Char := id) : Implementation :=
-  let I := Locales.ofRelease { core := texts.core, sets := texts.sets, numbers := texts.numbers } data
+for the narrow ones that came with CLDR 42. `choices` are those of its engine, and `asIcu` says whether it finds the data as ICU does. -/
+def Implementation.ofRelease (texts : Syntax.Texts) (data : Data.Release) (zones : Zones.Database) (defaultLocale : String) (written : Char → Char := id) (choices : EcmaEngine.LocaleChoices := {}) (asIcu : Bool := false) :
+    Implementation :=
+  let I := { Locales.ofRelease { core := texts.core, sets := texts.sets, numbers := texts.numbers } data with asIcu }
   let directory := Thunk.mk fun _ => Zones.directoryOf I.data
   let names := "root" :: I.locales.map (·.2)
   -- `islamic` is one of the data, too, and stands for another one (§11.1.2 as "Intl era and monthCode" has it).
   let calendars := names.flatMap fun name => ("islamic" :: calendarNames).map (name, ·)
-  let ofCalendar (name calendar : String) : Dates.CalendarData := (I.dates name calendar).data written
+  let ofCalendar (name calendar : String) : Dates.CalendarData := { (I.dates name calendar).data written with keepsWidthOfHours := choices.keepsWidthOfHours }
   let all := Std.HashMap.ofList (calendars.map fun (name, calendar) => ((name, calendar), Thunk.mk fun _ => ofCalendar name calendar))
   let calendarData (name calendar : String) : Dates.CalendarData := (all[(name, calendar)]?).elim (ofCalendar name calendar) Thunk.get
   let formats := Std.HashMap.ofList (calendars.map fun (name, calendar) => ((name, calendar), Thunk.mk fun _ => Dates.requiredFormats (calendarData name calendar)))
   let eras := calendarNames.map fun calendar => (calendar, Thunk.mk fun _ =>
     -- The calendar of ISO 8601 has the eras of the Gregorian one, and the data has a calendar by its name for `-u-ca-` or an older one.
     let name := if calendar == "iso8601" then "gregory" else calendar
-    ((name :: I.oldNames name).map (Dates.erasOf I.data 4)).find? (!·.isEmpty) |>.getD [])
+    Dates.erasFor choices calendar (((name :: I.oldNames name).map (Dates.erasOf I.data 4)).find? (!·.isEmpty) |>.getD []))
   let source : Segments.Source := {
     document := fun name => I.data.document s!"segments/{name}", parents := Data.parentsOf data "segmentations", likely := I.aliases.likely
     known := { sets := texts.sets, database := Unicode.reference } }
   let rules := Std.HashMap.ofList (names.flatMap fun name => ["GraphemeClusterBreak", "WordBreak", "SentenceBreak"].map fun kind => ((name, kind), Thunk.mk fun _ => source.rules name kind))
   { I with
-    defaultLocale, directory, calendarData, zones
+    defaultLocale, choices, directory, calendarData, zones
     formats := fun name calendar => (formats[(name, calendar)]?).elim [] Thunk.get
     eras := fun calendar => (eras.lookup calendar).elim [] Thunk.get
     segments := fun name kind => (rules[(name, kind)]?).elim (source.rules name kind) Thunk.get }

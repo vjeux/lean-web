@@ -3610,6 +3610,30 @@ private def p190 : Trie := (.node
   (.node
   (.node
   (.node
+  p50
+  (.all 0))
+  (.node
+  (.node
+  (.node
+  p92
+  p115)
+  (.node
+  p135
+  p160))
+  (.node
+  (.node
+  p189
+  (.all 0))
+  (.all 0))))
+  (.all 0))
+  (.all 0))
+  (.all 0))
+
+private def p191 : Trie := (.node
+  (.node
+  (.node
+  (.node
+  (.node
   (.node
   (.node
   (.node
@@ -4007,7 +4031,7 @@ private def p190 : Trie := (.node
   (.leaf 0x7a36bd13de89cf44d7a263d0ede84cf425 0x7a49bd249e922f4897a443d211e8e4f471 0x7a52bd291e97ef4a37a513d285e92af494 0x7a62bd311e986f4c27a60bd301e94ef4a6 0x7a81bd409ea02f5007a7fbd399e9caf4e4 0x7aa13d505ea80f53f7a90bd419ea0af504 0x7ad23d68deb12f5887ac3bd56deab4f543 0x7af03d77debb2f5b97adc3d6c1eb4cf5a5)
   (.leaf 0x7b0bbd7e1ebeef5f67afabd7d1ebe6f5f2 0x7b0fbd879ec3af61c7b0dbd869ec32f618 0x7b21bd909ec82f6407b1fbd889ec42f620 0x7b46bda31ece2f6707b37bd919ec8af644 0x7b5abdad1ed66f6927b48bda41ed1ef68e 0x7b723db8ded76f6ba7b5cbdae1ed6ef6b6 0x7b8fbdc31ee16f70a7b84bdc21edccf6e5 0x7ba33dcf5ee78f70d7b91bdc89ee42f720)))))))))
 
-private def p191 : Trie := (.node
+private def p192 : Trie := (.node
   (.node
   (.node
   (.all 0)
@@ -4088,7 +4112,7 @@ private def p191 : Trie := (.node
   (.node
   (.leaf 0x60cc3065d832cc19560ca3064d8324c191 0x60f13078583c0c1df60ef307758334c199 0x6119308c58460c22f61173079583c8c1e3 0x611d308e58470c237611b308d58468c233 0x6150b0a81853ec29e614eb0a718478c23b 0x6183b0c19860ac3046181b0c098546c2a2 0x61b5b0da9861ac30c6185b0c298612c308 0x61b9b0dc986e2c37061b7b0db986dac36c)
   (.leaf 0x61e9b0f4987a2c3d061e7b0f3986eac374 0x6240b120188fec47e623eb107d883cc3d4 0x627f313f589f8c4dd6259312c58960c482 0x62deb16798b0cc53e6294b14a18a38c510 0x6337319458c82c6286313b18258bb6c5da 0x636431ac18d5ec6a3635131a658d20c680 0x6395b1ca98e26c712637bb1bd98dc4c6c9 0x63d6b1eb18f20c78f63c031d958ea0c739)))))))))
-  p190)
+  p191)
   (.node
   (.node
   (.node
@@ -4333,7 +4357,7 @@ private def p191 : Trie := (.node
   (.all 0)))
   (.all 0)))))))
 
-private def p192 : Trie := (.node
+private def p193 : Trie := (.node
   (.node
   (.node
   (.node
@@ -4701,7 +4725,7 @@ private def p192 : Trie := (.node
   (.leaf 0x4fc3a7e193f0a9f844fc1a7e093f029f80 0x4fc7a7e393f1a9f8c4fc5a7e293f129f88 0x4fcba7e593f2a9f944fc9a7e493f229f90 0x4fcfa7e793f3a9f9c4fcda7e693f329f98 0x4fd3a7e993f4a9fa44fd1a7e893f429fa0 0x4fd727eb53f589fab4fd527ea541069fa8 0x4fdb27ed53f689fb34fd927ec53f609faf 0x4fdf27ef53f789fbb4fdd27ee53f709fb7)
   (.leaf 0x50432821541089fc24fe0a7f013f7ea16c 0x5047282354118a08b5045282254110a087 0x504b282554128a0935049282454120a08f 0x504f282754138a09b504d282654130a097 0x5053282954148a0a35051282854140a09f 0x5057282b54158a0ab5055282a54150a0a7 0x505b282d54168a0b35059282c54160a0af 0x505f282f54178a0bb505d282e54170a0b7)))))))))
 
-private def p193 : Trie := (.node
+private def p194 : Trie := (.node
   (.node
   (.node
   (.node
@@ -5133,7 +5157,7 @@ private def p193 : Trie := (.node
   (.leaf 0x9a60cd302697f34be9a5ecd2f2697734ba 0x9a69cd34a69a334c69a62cd312698734c2 0x9a6dcd36a69b334d89a6bcd35a69ab34d4 0x9a74cd3a269cf34e69a72cd39269c734dc 0x9a7a4d3ce69e534f19a784d3be69dd34ea 0x9a804d3fe69fb34fc9a7dcd3ea69f334f8 0x9a85cd4266a1135069a82cd4126a073502 0x9a8bcd45a6a2b35149a89cd44a6a1b350c)
   (.leaf 0x9a94cd4a26a4f35269a92cd4926a473518 0x9a98cd4c26a5f352e9a96cd4b26a57352a 0x9aad4d5666ab135579aab4d5566a673532 0x9ab14d5866ac1355f9aaf4d5766ab9355b 0x9ab54d5a66ad135679ab34d5966ac93563 0x9ab94d5c66ae1356f9ab74d5b66ad9356b 0x9ade4d6ee6b7535b99adc4d6de6ae93573 0x9ae24d70e6b8535c19ae04d6fe6b7d35bd)))))))))
 
-private def p194 : Trie := (.node
+private def p195 : Trie := (.node
   (.node
   (.node
   (.node
@@ -5571,7 +5595,7 @@ private def p194 : Trie := (.node
   (.leaf 0x1b850dc246de636ea1b748daec6d743670 0x1be70df006f52374e1ba68dcc46e283712 0x1c0e8e070701e38041c018df8c6fc437cf 0x1c488e240711e386f1c230e0e070683824 0x1c8f8e47871e838f31c790e324719038c7 0x1cbd8e5e872f239781cbb8e5d872ea394a 0x1ce18e708738239a61cd28e690734639a2 0x1cfa0e7cc73e439e21cf08e78073be39de)))))
   p134))))
 
-private def p195 : Trie := (.node
+private def p196 : Trie := (.node
   (.node
   (.node
   (.node
@@ -5907,7 +5931,7 @@ private def p195 : Trie := (.node
   (.all 0)))))
   (.all 0)))
 
-private def p196 : Trie := (.node
+private def p197 : Trie := (.node
   (.node
   (.node
   (.node
@@ -6296,29 +6320,10 @@ private def p196 : Trie := (.node
   (.all 0))))
 
 /-- Where each ideograph stands in the order by radical and stroke, from 1 on (UTS #35 Part 5, `FractionalUCA.txt`). -/
-def ideographs48_2 : Table := { width := 17, size := 0x20000, digits := 8, half := 0x100000, root := (.node
-  (.node
-  (.node
-  (.node
-  (.node
-  p50
-  (.all 0))
-  (.node
-  (.node
-  (.node
-  p92
-  p115)
-  (.node
-  p135
-  p160))
-  (.node
-  (.node
-  p189
-  (.all 0))
-  (.all 0))))
-  (.all 0))
-  (.all 0))
-  (.all 0)) }
+def ideographs48_1 : Table := { width := 17, size := 0x20000, digits := 8, half := 0x100000, root := p190 }
+
+/-- Where each ideograph stands in the order by radical and stroke, from 1 on (UTS #35 Part 5, `FractionalUCA.txt`). -/
+def ideographs48_2 : Table := { width := 17, size := 0x20000, digits := 8, half := 0x100000, root := p190 }
 
 /-- Where each ideograph stands in the order by radical and stroke, from 1 on (UTS #35 Part 5, `FractionalUCA.txt`). -/
 def ideographs49_1 : Table := { width := 17, size := 0x20000, digits := 8, half := 0x100000, root := (.node
@@ -6326,19 +6331,19 @@ def ideographs49_1 : Table := { width := 17, size := 0x20000, digits := 8, half 
   (.node
   (.node
   (.node
-  p191
+  p192
   (.all 0))
   (.node
   (.node
   (.node
-  p192
-  p193)
+  p193
+  p194)
   (.node
-  p194
-  p195))
+  p195
+  p196))
   (.node
   (.node
-  p196
+  p197
   (.all 0))
   (.all 0))))
   (.all 0))

@@ -1,10 +1,12 @@
 //! Cases that are a line each (spec 004 FR6, spec 006 FR16): calls of Temporal, which `temporal.txt` writes, the years of its calendars,
 //! what it knows of time zones, with calls around the changes of their clocks, which `zones.txt` writes, and texts of JSON (`json.rs`). All engines say what comes of a line,
 //! and so does the semantics, with the profile of each of them in turn: no profile has a Temporal of its own. But each has time zones of its
-//! own, those of its engine's version of the database, so for them every engine is held against its own profile.
+//! own, those of its engine's version of the database, and choices about the texts of a locale (`locales.rs`), so for these every engine is held against its own profile.
 //! Where an engine does something else, a row of `docs/disagreements.md` may say so: which lines that is about is in `rows.rs`.
 
 use std::collections::BTreeMap;
+use std::fs::File;
+use std::io::Write as _;
 use std::path::Path;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -14,9 +16,10 @@ use anyhow::{Context as _, Result};
 use conformance::{Answer, Compared, Completion, Limits, Outcome, Program, Request, Worker};
 use numbers::Random;
 
-use crate::compare::{Engine, with_profile};
+use crate::compare::{Engine, Ours};
 use crate::grammar::{Grammar, Writer};
-use crate::{json, rows};
+use crate::locales::Locales;
+use crate::{json, locale_rows, rows};
 
 const GRAMMAR: &str = include_str!("temporal.txt");
 const ZONES: &str = include_str!("zones.txt");
@@ -24,6 +27,7 @@ const ZONES: &str = include_str!("zones.txt");
 const PRELUDE: &str = include_str!("temporal.js");
 const ZONES_PRELUDE: &str = include_str!("zones.js");
 const JSON_PRELUDE: &str = include_str!("json.js");
+const LOCALES_PRELUDE: &str = include_str!("locales.js");
 
 /// What the lines are about.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -36,20 +40,31 @@ pub enum About {
     Zones,
     /// Texts of JSON, first those of others.
     Json,
+    /// What is written in every locale: each name of its data once, and then others.
+    Locales,
 }
 
 /// Their names, as the command line has them.
-pub const ABOUT: [(&str, About); 4] =
-    [("temporal", About::Calls), ("calendars", About::Years), ("zones", About::Zones), ("json", About::Json)];
+pub const ABOUT: [(&str, About); 5] = [
+    ("temporal", About::Calls),
+    ("calendars", About::Years),
+    ("zones", About::Zones),
+    ("json", About::Json),
+    ("locales", About::Locales),
+];
 
 /// How many lines come from one seed. An engine is asked for all of them at once.
 const LINES: usize = 40;
+/// The same of lines about locales, for each of which the semantics is asked with the profile of each engine, and takes seconds. A new runner takes half a second.
+const LINES_OF_LOCALES: usize = 8;
 
 /// What stops a line of ours. Most take some ten thousand steps. The text counts the days between two dates one by one, so a line about ten
 /// thousand years takes too many, and is told apart.
 const LIMITS: Limits = Limits { steps: 4_000_000, time: Duration::from_secs(120), memory: 4096 };
 /// The same for a line about JSON: the texts of others have up to 36,000 characters.
 const JSON_LIMITS: Limits = Limits { steps: 100_000_000, ..LIMITS };
+/// The same for a line about a locale, which writes a hundred texts and more. What is read of the locale data stays with the runner.
+const LOCALES_LIMITS: Limits = Limits { steps: 40_000_000, ..LIMITS };
 
 /// The calendars but for that of ISO 8601.
 pub const CALENDARS: [&str; 15] = [
@@ -98,28 +113,40 @@ struct Lines {
     /// The names of all time zones.
     zones: Vec<String>,
     texts: Option<json::Texts>,
+    locales: Option<Locales>,
 }
 
-/// What the lines are made from that is not here: the names of the time zones, and the texts of JSON.
+/// What the lines are made from that is not here: the names of the time zones, the texts of JSON, and the locale data.
 #[derive(Default)]
 pub struct From {
     pub zones: Vec<String>,
     pub texts: Option<json::Texts>,
+    pub locales: Option<Locales>,
 }
 
 impl Lines {
     /// The lines of a seed.
     fn of(&self, seed: u64) -> Result<Vec<String>> {
-        Ok(match &self.texts {
-            Some(texts) => self.of_texts(texts, seed)?,
-            None => self.of_calls(seed),
-        })
+        if let Some(texts) = &self.texts {
+            return self.of_texts(texts, seed);
+        }
+        if let Some(locales) = &self.locales {
+            let (mut random, before) = (Random(seed), self.before(seed) / LINES * LINES_OF_LOCALES);
+            let line = |at: usize| locales.line(before.saturating_add(at), &mut random);
+            return Ok((0..LINES_OF_LOCALES).map(line).collect());
+        }
+        Ok(self.of_calls(seed))
+    }
+
+    /// How many lines the seeds before this one have.
+    fn before(&self, seed: u64) -> usize {
+        usize::try_from(seed - self.first).unwrap_or(usize::MAX).saturating_mul(LINES)
     }
 
     /// The lines about JSON: those of others first, and then new ones.
     fn of_texts(&self, texts: &json::Texts, seed: u64) -> Result<Vec<String>> {
         let mut random = Random(seed);
-        let before = usize::try_from(seed - self.first).unwrap_or(usize::MAX).saturating_mul(LINES);
+        let before = self.before(seed);
         let line = |at: usize| match texts.kept(before.saturating_add(at)) {
             Some(text) => Ok(json::line(text)),
             None => Ok(json::line(&texts.text(&mut Random(random.bits()))?)),
@@ -137,7 +164,7 @@ impl Lines {
             return self.of_zones(seed, &mut random);
         }
         let mut below = |n: usize| usize::try_from(random.below(n as u64)).unwrap_or(0);
-        let before = usize::try_from(seed - self.first).unwrap_or(usize::MAX).saturating_mul(LINES);
+        let before = self.before(seed);
         let all = CALENDARS.iter().flat_map(|calendar| YEARS.map(move |year| (*calendar, year)));
         let mut found: Vec<(&str, i64)> = all.skip(before).take(LINES).collect();
         while found.len() < LINES {
@@ -149,7 +176,7 @@ impl Lines {
 
     /// The lines of a seed about time zones: at first what goes through all of them, and then calls, each about one zone or two.
     fn of_zones(&self, seed: u64, random: &mut Random) -> Vec<String> {
-        let before = usize::try_from(seed - self.first).unwrap_or(usize::MAX).saturating_mul(LINES);
+        let before = self.before(seed);
         let changes = self.zones.iter().flat_map(|zone| {
             TIMES.iter().map(move |(from, until)| format!("changes('{zone}', '{from}', '{until}')"))
         });
@@ -255,6 +282,16 @@ pub enum Said {
     Ended(String),
 }
 
+impl Said {
+    /// What it printed, and nothing of one that printed nothing.
+    fn text(&self) -> &str {
+        match self {
+            Said::Line(text) => text,
+            Said::Unsupported(_) | Said::TooLong | Said::Ended(_) => "",
+        }
+    }
+}
+
 /// A runner that is asked for lines.
 struct Asked<'a> {
     worker: Worker,
@@ -322,12 +359,57 @@ impl Asked<'_> {
 /// A line, what the semantics says of it, and what each engine does.
 struct Case {
     line: String,
+    /// Which of its texts this is, by its label, when each of them is a case of its own (`Case::texts`).
+    label: Option<String>,
     /// What it says with one profile, or, where each engine has something of its own, with that of each engine in their order.
     ours: Vec<Said>,
     theirs: Vec<(Engine, Said)>,
 }
 
+/// What an engine says instead of a text when it has not the locale (`locales.js`).
+const WITHOUT: &str = "without this locale";
+
 impl Case {
+    /// A case for each text of a line about a locale, without the engines that have not the locale. Where one says something else than texts with these labels, it stays whole.
+    fn texts(self) -> Vec<Case> {
+        let split = |said: &Said| -> Option<Vec<(String, String)>> {
+            let Said::Line(line) = said else { return None };
+            let owned = |(label, text): (&str, &str)| (label.to_string(), text.to_string());
+            line.split(" ¦ ").map(|text| text.split_once(": ").map(owned)).collect()
+        };
+        let ours: Option<Vec<_>> = self.ours.iter().map(split).collect();
+        let theirs: Option<Vec<_>> = self.theirs.iter().map(|(_, said)| split(said)).collect();
+        let (Some(ours), Some(theirs)) = (ours, theirs) else { return vec![self] };
+        let labels = |texts: &Vec<(String, String)>| -> Vec<String> {
+            texts.iter().map(|(label, _)| label.clone()).collect()
+        };
+        let own = labels(&ours[0]);
+        if ours.len() != theirs.len() || ours.iter().chain(&theirs).any(|texts| labels(texts) != own) {
+            return vec![self];
+        }
+        let text = |at: usize, label: String| -> Case {
+            let has = |engine: &usize| theirs[*engine][at].1 != WITHOUT;
+            let said = |texts: &Vec<(String, String)>| Said::Line(texts[at].1.clone());
+            let engines: Vec<usize> = (0..theirs.len()).filter(has).collect();
+            Case {
+                line: self.line.clone(),
+                label: Some(label),
+                ours: engines.iter().map(|engine| said(&ours[*engine])).collect(),
+                theirs: engines
+                    .iter()
+                    .map(|engine| (self.theirs[*engine].0, said(&theirs[*engine])))
+                    .collect(),
+            }
+        };
+        own.into_iter().enumerate().map(|(at, label)| text(at, label)).collect()
+    }
+
+    /// What was asked for, as far as it is not about one name or one day: the call, and the last word of the label.
+    fn kind(&self) -> String {
+        let label = self.label.as_ref().and_then(|label| label.rsplit(' ').next()).unwrap_or_default();
+        format!("{} {label}", called(&self.line))
+    }
+
     /// What the semantics says with the profile of the engine at this place.
     fn with_profile(&self, at: usize) -> &Said {
         self.ours.get(at).unwrap_or(&self.ours[0])
@@ -342,16 +424,26 @@ impl Case {
 
 impl Case {
     /// The rows that say why engines do something else with it, one for each of them; nothing when none says so of one. At least one engine
-    /// has to do as the semantics does: where none does, the mistake may be ours.
+    /// has to do as the semantics does: where none does, the mistake may be ours. A row about locales says what an engine makes of what the semantics says, so there every engine can have one.
     fn rows(&self, about: About) -> Option<Vec<&'static str>> {
         let differs = self.differ();
-        if differs.len() == self.theirs.len() {
+        if differs.len() == self.theirs.len() && about != About::Locales {
             return None;
         }
         let row = |(ours, (engine, theirs)): &(&Said, &(Engine, Said))| match (ours, theirs) {
-            (Said::Line(ours), Said::Line(theirs)) => {
-                rows::known(about, engine.profile, &self.line, ours, theirs)
-            }
+            (Said::Line(ours), Said::Line(theirs)) => match &self.label {
+                Some(label) => {
+                    let line = &self.line;
+                    locale_rows::known(&locale_rows::Text {
+                        engine: engine.profile,
+                        line,
+                        label,
+                        ours,
+                        theirs,
+                    })
+                }
+                None => rows::known(about, engine.profile, &self.line, ours, theirs),
+            },
             _ => None,
         };
         differs.iter().map(row).collect()
@@ -381,36 +473,102 @@ fn called(line: &str) -> String {
     last
 }
 
-/// What came of all lines.
+/// What came of all lines, and the file that every text of a locale goes to as soon as it is found to differ, so that a run that is stopped has left them.
 #[derive(Default)]
 struct Tally {
     /// Those that all have answered.
     cases: usize,
+    /// Of the texts of a locale, those that none, one, two and all three of the engines have: where none has it, nothing was compared.
+    by_engines: [usize; 4],
+    /// Those of all three engines that these write alike, whatever is said here.
+    alike: usize,
     /// Those that no answer came for in time, by what they call: whatever is said of the others is not said of them.
     too_long: BTreeMap<String, usize>,
     unsupported: BTreeMap<String, usize>,
     /// How often an engine did something else as a row says, by the name of that.
     known: BTreeMap<&'static str, usize>,
+    /// Those that differ and have a row for every engine that does something else.
+    explained: usize,
     different: Vec<Case>,
+    found: Option<Found>,
 }
 
+/// The files of a run about locales: the texts that differ, and the lines that all have answered.
+struct Found {
+    texts: File,
+    asked: File,
+}
+
+impl Found {
+    fn new(directory: &Path) -> Result<Found> {
+        let create = |name: &str| {
+            let file = directory.join(name);
+            File::create(&file).with_context(|| format!("writing {}", file.display()))
+        };
+        Ok(Found { texts: create(TEXTS)?, asked: create("asked.txt")? })
+    }
+
+    /// A text that an engine writes otherwise: what was asked, the row that says why, if one does, the engine, and both texts.
+    fn text(&mut self, case: &Case, row: Option<&str>) -> Result<()> {
+        let label = case.label.as_deref().unwrap_or_default();
+        for (ours, (engine, theirs)) in case.differ() {
+            let row = row.unwrap_or("new");
+            let (ours, theirs) = (ours.text(), theirs.text());
+            writeln!(self.texts, "{}\t{label}\t{row}\t{}\t{ours}\t{theirs}", case.line, engine.name)?;
+        }
+        Ok(())
+    }
+}
+
+/// The file with the texts that differ.
+const TEXTS: &str = "texts.txt";
+
 impl Tally {
-    fn add(&mut self, about: About, case: Case) {
+    /// What came of the texts of some lines.
+    fn add_all(&mut self, about: About, lines: &[String], cases: Vec<Case>) -> Result<()> {
+        cases.into_iter().try_for_each(|case| self.add(about, case))?;
+        if let Some(found) = &mut self.found {
+            lines.iter().try_for_each(|line| writeln!(found.asked, "{line}"))?;
+        }
+        Ok(())
+    }
+
+    fn add(&mut self, about: About, case: Case) -> Result<()> {
         for ours in &case.ours {
             match ours {
-                Said::Unsupported(what) => return *self.unsupported.entry(what.clone()).or_default() += 1,
-                Said::TooLong => return *self.too_long.entry(called(&case.line)).or_default() += 1,
+                Said::Unsupported(what) => {
+                    *self.unsupported.entry(what.clone()).or_default() += 1;
+                    return Ok(());
+                }
+                Said::TooLong => {
+                    *self.too_long.entry(called(&case.line)).or_default() += 1;
+                    return Ok(());
+                }
                 Said::Line(_) | Said::Ended(_) => {}
             }
         }
-        self.cases += 1;
-        if case.differ().is_empty() {
-            return;
+        self.by_engines[case.theirs.len().min(3)] += 1;
+        if case.theirs.is_empty() {
+            return Ok(());
         }
-        match case.rows(about) {
-            Some(rows) => rows.into_iter().for_each(|row| *self.known.entry(row).or_default() += 1),
+        self.cases += 1;
+        let is_alike = case.theirs.iter().all(|(_, said)| *said == case.theirs[0].1);
+        self.alike += usize::from(case.theirs.len() == 3 && is_alike);
+        if case.differ().is_empty() {
+            return Ok(());
+        }
+        let rows = case.rows(about);
+        if let Some(found) = &mut self.found {
+            found.text(&case, rows.as_ref().and_then(|rows| rows.first().copied()))?;
+        }
+        match rows {
+            Some(rows) => {
+                self.explained += 1;
+                rows.into_iter().for_each(|row| *self.known.entry(row).or_default() += 1);
+            }
             None => self.different.push(case),
         }
+        Ok(())
     }
 }
 
@@ -421,20 +579,30 @@ const SHOWN: usize = 30;
 /// `directory`, each as a program by itself.
 pub fn search(
     about: About,
-    (ours, engines): (&Program, &[(Engine, Program)]),
+    (ours, engines): (&Ours, &[(Engine, Program)]),
     (directory, from): (&Path, From),
     (first, seconds, jobs): (u64, u64, usize),
 ) -> Result<bool> {
     let work = directory.join("work");
     let prelude = work.join("temporal.js");
-    let From { zones, texts } = from;
+    let From { zones, texts, locales } = from;
     let text = prelude_of(about, &zones);
     std::fs::write(&prelude, &text).with_context(|| format!("writing {}", prelude.display()))?;
     let prelude = prelude.to_str().context("a path is not UTF-8")?;
     let grammar = Grammar::read(if about == About::Zones { ZONES } else { GRAMMAR })?;
-    let lines = Lines { about, grammar, first, zones, texts };
-    let limits = if about == About::Json { JSON_LIMITS } else { LIMITS };
-    let (next, tally, started) = (AtomicU64::new(first), Mutex::<Tally>::default(), Instant::now());
+    let lines = Lines { about, grammar, first, zones, texts, locales };
+    let limits = match about {
+        About::Json => JSON_LIMITS,
+        About::Locales => LOCALES_LIMITS,
+        _ => LIMITS,
+    };
+    // Each engine brings its own time zones, and what it chooses for a locale.
+    let has_own = matches!(about, About::Zones | About::Locales);
+    // A runner keeps every locale that it has read, so its memory grows as long as it runs. A thread has one at a time for these lines: it asks it for some of them with one profile, ends it, and does so with the next profile.
+    let is_one_at_a_time = about == About::Locales;
+    let found = if is_one_at_a_time { Some(Found::new(directory)?) } else { None };
+    let (next, started) = (AtomicU64::new(first), Instant::now());
+    let tally = Mutex::new(Tally { found, ..Tally::default() });
     let look = |thread: usize| -> Result<()> {
         let file = work.join(format!("{thread}.js"));
         let asked = |program: Program, at_once: usize| Asked {
@@ -444,28 +612,38 @@ pub fn search(
             prelude,
             at_once,
         };
-        let mut ours: Vec<Asked<'_>> =
-            engines.iter().map(|(engine, _)| asked(with_profile(ours, engine.profile), 1)).collect();
+        let new = |engine: &Engine| asked(ours.with_profile(engine.profile), 1);
+        let mut ours: Vec<Asked<'_>> = engines.iter().map(|(engine, _)| new(engine)).collect();
         let mut all: Vec<(Engine, Asked<'_>)> =
             engines.iter().map(|(engine, program)| (*engine, asked(program.clone(), LINES))).collect();
         while started.elapsed() < Duration::from_secs(seconds) {
             let seed = next.fetch_add(1, Ordering::Relaxed);
             let lines = lines.of(seed)?;
-            let case = |line: &String| Case { line: line.clone(), ours: Vec::new(), theirs: Vec::new() };
+            let case = |line: &String| Case {
+                line: line.clone(),
+                label: None,
+                ours: Vec::new(),
+                theirs: Vec::new(),
+            };
             let mut cases: Vec<Case> = lines.iter().map(case).collect();
             let turn = usize::try_from(seed).unwrap_or(0) % ours.len();
             for (at, asked) in ours.iter_mut().enumerate() {
-                if about == About::Zones || at == turn {
+                if has_own || at == turn {
                     let said = asked.say(&lines)?;
                     cases.iter_mut().zip(said).for_each(|(case, said)| case.ours.push(said));
+                    if is_one_at_a_time {
+                        *asked = new(&engines[at].0);
+                    }
                 }
             }
             for (engine, asked) in &mut all {
                 let said = asked.say(&lines)?;
                 cases.iter_mut().zip(said).for_each(|(case, said)| case.theirs.push((*engine, said)));
             }
-            let mut tally = tally.lock().expect("no thread panicked");
-            cases.into_iter().for_each(|case| tally.add(about, case));
+            if about == About::Locales {
+                cases = cases.into_iter().flat_map(Case::texts).collect();
+            }
+            tally.lock().expect("no thread panicked").add_all(about, &lines, cases)?;
         }
         Ok(())
     };
@@ -476,6 +654,15 @@ pub fn search(
     })?;
     let last = next.load(Ordering::Relaxed).saturating_sub(1);
     println!("seeds {first} to {last}, in {} s", started.elapsed().as_secs());
+    if let Some(locales) = &lines.locales {
+        let asked = usize::try_from(last + 1 - first).unwrap_or(usize::MAX).saturating_mul(LINES_OF_LOCALES);
+        let kept = locales.kept();
+        println!(
+            "{} of the {kept} lines that go through every locale of the data were asked, and {} more",
+            asked.min(kept),
+            asked.saturating_sub(kept)
+        );
+    }
     report(tally.into_inner().expect("no thread panicked"), directory, &text)
 }
 
@@ -484,6 +671,7 @@ fn prelude_of(about: About, zones: &[String]) -> String {
     match about {
         About::Calls | About::Years => return PRELUDE.to_string(),
         About::Json => return format!("{PRELUDE}{JSON_PRELUDE}"),
+        About::Locales => return format!("{PRELUDE}{LOCALES_PRELUDE}"),
         About::Zones => {}
     }
     let names: Vec<String> = zones.iter().map(|zone| format!("'{zone}'")).collect();
@@ -503,6 +691,16 @@ fn report(mut tally: Tally, directory: &Path, prelude: &str) -> Result<bool> {
         tally.cases,
         tally.too_long.values().sum::<usize>()
     );
+    if tally.found.is_some() {
+        let [none, one, two, three] = tally.by_engines;
+        println!(
+            "{} of these texts are the same here with the profile of each engine, {} differ with a row for every engine that writes something else, and \
+             {differ} without; {three} are in all three engines, which write {} of them alike, {two} in two, {one} in one, and {none} more in none",
+            tally.cases - tally.explained - differ,
+            tally.explained,
+            tally.alike
+        );
+    }
     for (call, count) in &tally.too_long {
         println!("  {count} of `{call}` took too long");
     }
@@ -511,6 +709,9 @@ fn report(mut tally: Tally, directory: &Path, prelude: &str) -> Result<bool> {
     }
     for (what, count) in &tally.unsupported {
         println!("  {count} need {what}");
+    }
+    if tally.different.iter().any(|case| case.label.is_some()) {
+        return report_texts(&tally.different, (directory, prelude));
     }
     tally.different.sort_by_key(|case| case.line.len());
     for (i, case) in tally.different.iter().enumerate() {
@@ -533,6 +734,31 @@ fn report(mut tally: Tally, directory: &Path, prelude: &str) -> Result<bool> {
     Ok(differ == 0)
 }
 
+/// What is said of texts that differ without a row that says why: how many by what was asked for and by which engines say something else, with one of each kind as a program. All of them are in one file, which was written as they were found, with
+/// those that a row explains.
+fn report_texts(different: &[Case], (directory, prelude): (&Path, &str)) -> Result<bool> {
+    let mut kinds: BTreeMap<(String, Vec<&str>), Vec<&Case>> = BTreeMap::new();
+    for case in different {
+        let engines: Vec<&str> = case.differ().iter().map(|(_, (engine, _))| engine.name).collect();
+        kinds.entry((case.kind(), engines)).or_default().push(case);
+    }
+    println!("all of them, and those that a row explains: {}", directory.join(TEXTS).display());
+    let mut kinds: Vec<_> = kinds.into_iter().collect();
+    kinds.sort_by_key(|(_, cases)| std::cmp::Reverse(cases.len()));
+    for (i, ((kind, engines), cases)) in kinds.iter().enumerate() {
+        let (case, file) = (cases[0], directory.join(format!("{i}.js")));
+        let mut said = String::new();
+        for (ours, (engine, theirs)) in case.differ() {
+            said += &format!("  here {}, {} {}\n", ours.text(), engine.name, theirs.text());
+        }
+        let text = format!("// mode: strict\n{prelude}\nsay(() => {});\n/*\n{said}*/\n", case.line);
+        std::fs::write(&file, text).with_context(|| format!("writing {}", file.display()))?;
+        println!("\n{} of `{kind}`: {}; {}", cases.len(), engines.join(", "), file.display());
+        print!("{} {}\n{said}", case.line, case.label.as_deref().unwrap_or_default());
+    }
+    Ok(false)
+}
+
 #[cfg(test)]
 mod tests {
     use std::collections::BTreeSet;
@@ -542,7 +768,7 @@ mod tests {
     fn lines(about: About) -> Lines {
         let grammar = Grammar::read(if about == About::Zones { ZONES } else { GRAMMAR }).unwrap();
         let zones = ["Asia/Gaza", "Europe/Paris", "UTC"].map(str::to_string).to_vec();
-        Lines { about, grammar, first: 5, zones, texts: None }
+        Lines { about, grammar, first: 5, zones, texts: None, locales: None }
     }
 
     /// spec 004 FR6: the same seed writes the same calls, another seed others, and every kind of call comes up.
@@ -607,6 +833,7 @@ mod tests {
             ["v8", "spidermonkey", "javascriptcore"].map(|profile| Engine { name: profile, profile });
         let case = |theirs: [&str; 3]| Case {
             line: "year('chinese', 1954)".to_string(),
+            label: None,
             ours: vec![Said::Line("a".to_string())],
             theirs: [v8, spidermonkey, javascriptcore]
                 .into_iter()
@@ -616,5 +843,65 @@ mod tests {
         assert_eq!(case(["a", "a", "b"]).rows(About::Years), Some(vec!["temporal-published-years"]));
         assert_eq!(case(["b", "b", "b"]).rows(About::Years), None);
         assert_eq!(case(["b", "a", "b"]).rows(About::Years), None);
+    }
+
+    /// spec 004 FR6, spec 017 FR4: each text of a line about a locale is a case of its own, held against what the semantics says with the profile of its engine; an engine without the locale says nothing about it.
+    #[test]
+    fn a_line_about_a_locale_has_many_texts() {
+        let engines =
+            ["v8", "spidermonkey", "javascriptcore"].map(|profile| Engine { name: profile, profile });
+        let case = |ours: [&str; 3], theirs: [&str; 3]| Case {
+            line: "range('de', 'gregory', 0, 1)".to_string(),
+            label: None,
+            ours: ours.map(|text| Said::Line(text.to_string())).to_vec(),
+            theirs: engines.into_iter().zip(theirs.map(|text| Said::Line(text.to_string()))).collect(),
+        };
+        let own = "full: tammi–touko ¦ day: 1: 2";
+        let without = format!("full: {WITHOUT} ¦ day: {WITHOUT}");
+        let texts = case([own; 3], [own, "full: tammi–toukokuu ¦ day: 1: 3", &without]).texts();
+        assert_eq!(texts.iter().map(Case::kind).collect::<Vec<_>>(), ["range full", "range day"]);
+        assert_eq!(texts.iter().map(|text| text.theirs.len()).collect::<Vec<_>>(), [2, 2]);
+        assert_eq!(texts[0].rows(About::Locales), Some(vec!["two-forms-in-a-range"]));
+        assert_eq!(texts[1].rows(About::Locales), None);
+        assert_eq!(texts[1].differ().len(), 1);
+        // What has other labels, or none, is looked at whole.
+        assert_eq!(case([own; 3], [own, own, "full: a"]).texts().len(), 1);
+        assert_eq!(case([own; 3], [own, own, "TypeError"]).texts().len(), 1);
+    }
+
+    /// spec 004 FR6, spec 002 FR13: what a comparison of locales finds is in its files as soon as it is found, with the row that explains it, so that a run that is stopped has left it.
+    #[test]
+    fn what_is_found_is_written_at_once() {
+        let directory = std::env::temp_dir().join(format!("lean-web-found-{}", std::process::id()));
+        std::fs::create_dir_all(&directory).unwrap();
+        let mut tally = Tally { found: Some(Found::new(&directory).unwrap()), ..Tally::default() };
+        let engine = Engine { name: "SpiderMonkey", profile: "spidermonkey" };
+        let case = |label: &str, ours: &str, theirs: &str| Case {
+            line: "range('fi', 'gregory', 0, 1)".to_string(),
+            label: Some(label.to_string()),
+            ours: vec![Said::Line(ours.to_string())],
+            theirs: vec![(engine, Said::Line(theirs.to_string()))],
+        };
+        let cases = [("full", "a", "a"), ("month", "tammi–touko", "tammi–toukokuu"), ("day", "1", "2")];
+        let cases = cases.map(|(label, ours, theirs)| case(label, ours, theirs)).into_iter().collect();
+        tally.add_all(About::Locales, &["range('fi', 'gregory', 0, 1)".to_string()], cases).unwrap();
+        // The run is not over yet.
+        let read = |name: &str| std::fs::read_to_string(directory.join(name)).unwrap();
+        assert_eq!(
+            read(TEXTS),
+            "range('fi', 'gregory', 0, 1)\tmonth\ttwo-forms-in-a-range\tSpiderMonkey\ttammi–touko\ttammi–toukokuu\n\
+             range('fi', 'gregory', 0, 1)\tday\tnew\tSpiderMonkey\t1\t2\n"
+        );
+        assert_eq!(read("asked.txt"), "range('fi', 'gregory', 0, 1)\n");
+        assert_eq!((tally.cases, tally.different.len(), tally.explained), (3, 1, 1));
+        // A text of a locale that no engine has is no text that is the same, and one engine is not all of them.
+        let there = |engines: usize| Case {
+            theirs: vec![(engine, Said::Line("1".to_string())); engines],
+            ours: vec![Said::Line("1".to_string()); engines],
+            ..case("day", "1", "1")
+        };
+        tally.add_all(About::Locales, &[], vec![there(0), there(3)]).unwrap();
+        assert_eq!((tally.cases, tally.alike, tally.by_engines), (4, 1, [1, 3, 0, 1]));
+        std::fs::remove_dir_all(&directory).unwrap();
     }
 }

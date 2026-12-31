@@ -1,20 +1,13 @@
-// not yet: v8, spidermonkey, javascriptcore
-// The name of a language with its script and its region is that of the longest part that has a name (UTS #35 Part 2, the algorithm for names of locales): "Traditional Chinese (Hong Kong ...)" and "Montenegrin (Latin)". `und` is
-// a language with a name, "Unknown language".
+// The name of a language with its script and its region. By UTS #35 Part 2, the algorithm for names of locales, it is that of the longest part that has a name, "Traditional Chinese (Hong Kong ...)" and "Montenegrin (Latin)", and `und` is a
+// language with a name. All engines look for a name with one of the two only, and with none where both are there (DIFFERENCES.md, "Unicode's locale data as every engine reads them").
 const name = (locale, code) => new Intl.DisplayNames(locale, { type: 'language', fallback: 'none' }).of(code);
 log(name('en', 'zh-Hant-HK'));
 log(name('en', 'sr-Latn-ME'));
 log(name('en', 'und-Latn'));
-// Brackets inside of others are changed only where the pattern around them has some of the same kind.
-log(new Intl.DisplayNames('yue', { type: 'language', languageDisplay: 'standard' }).of('sw-CD'));
-/* v8, spidermonkey, javascriptcore:
+log(name('en', 'zh-Hant'), name('en', 'en-GB'), name('de', 'es-419'), name('en', 'ca-ES-valencia'));
+/* all:
 "Chinese (Traditional, Hong Kong SAR China)"
 "Serbian (Latin, Montenegro)"
 undefined
-"史瓦希里文 (剛果（金夏沙）)"
-test262:
-"Traditional Chinese (Hong Kong SAR China)"
-"Montenegrin (Latin)"
-"Unknown language (Latin)"
-"史瓦希里文 (剛果［金夏沙］)"
+"Traditional Chinese" "British English" "Spanisch (Lateinamerika)" "Catalan (Spain, Valencian)"
 */

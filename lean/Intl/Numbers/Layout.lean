@@ -127,6 +127,8 @@ def Layout.within (signs : Signs) (pattern kind : String) : Layout :=
 /-- What is written for a currency beside digits: the code, or a symbol. -/
 def View.currencyText (v : View) (code display : String) : String := if display == "code" then code else v.currencySymbol code (display == "narrowSymbol")
 
+def View.percentSign (v : View) : String := (v.symbol? "percentSign").getD "%"
+
 /-- Which compact patterns a format has: amounts of money have their own, but where the currency is there by its name. -/
 def View.compactOf (v : View) (style : Style) (length : String) : Compact :=
   match style with
@@ -155,7 +157,14 @@ def View.layout? (v : View) (types : Std.HashMap String String) (style : Style) 
       let spaced := v.withSpacing text s.first s.last
       let currency (isBefore : Bool) : String × String := (text, if display == "code" then "currencyCode" else if isBefore then "currencyPrefix" else "currencySuffix")
       some { signs := v.signs isNear { positive := spaced p.positive, explicitNegative := p.explicitNegative.map spaced } currency power }
-  | .unit unit length => some (.within (← number) (← v.unitPattern? types unit length s.category) "unit")
+  | .unit unit length =>
+    -- A unit of per cent is written as a percentage in all engines, but by its name and beside a compact form.
+    if v.I.asIcu && unit == "percent" && length != "long" && compact.isNone then
+      let asUnit (p : Subpattern) : Subpattern := let all := List.map fun | .percent => .currency 1 | q => q; { p with before := all p.before, after := all p.after }
+      let p ← v.pattern? "percent"
+      let sign (isBefore : Bool) : String × String := (v.percentSign, if isBefore then "unitPrefix" else "unitSuffix")
+      some { signs := v.signs isNear { positive := asUnit p.positive, explicitNegative := p.explicitNegative.map asUnit } sign, kind := "unit" }
+    else some (.within (← number) (← v.unitPattern? types unit length s.category) "unit")
 
 /-! ## Parts -/
 
@@ -182,6 +191,7 @@ def View.textAt (v : View) (style : Style) (compact : Option String) (l : Layout
   | "currency" | "unit" => match l.around, style with
     | some (before, after), _ => middle (if name.endsWith "Prefix" then before else after)
     | none, .currency code display _ => middle (v.currencyText code display)
+    | none, .unit "percent" _ => middle v.percentSign
     | none, _ => ""
   | symbol => middle ((v.symbol? symbol).getD symbol)
 

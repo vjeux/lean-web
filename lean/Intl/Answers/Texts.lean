@@ -18,20 +18,49 @@ variable {O : Ops}
 
 /-! ## DisplayNames -/
 
+/-- Where the names stand that Intl.DisplayNames gives: in a sentence, or alone. -/
+def contextOf (I : Implementation) : Numbers.Context := if I.choices.namesStandAlone then .alone else .middle
+
+/-- The name that Intl.DisplayNames has for a currency. V8 gives the whole name whatever is asked for, and the two others the code where the locale data have the currency without what is asked for. -/
+def currencyName? (I : Implementation) (name style code : String) : Option String :=
+  let path := Numbers.currencyPath code
+  let long : Option String := (I.text? name (path ++ (["displayName"] : Data.Path))).map (Numbers.inContext I name "currencyName" (contextOf I))
+  -- A locale without a narrow symbol has the ordinary one, and ICU asks its parents for a narrow one first, as beside a number.
+  let ordinary := I.text? name (path ++ (["symbol"] : Data.Path))
+  let narrow : Data.Path := path ++ [.of "symbol" [("alt", "narrow")]]
+  let own := match style with
+    | "long" => long
+    | "narrow" => (if I.asIcu then I.source.exactText? name narrow else none) <|> I.text? name narrow
+    | _ => ordinary
+  match I.choices.currencyNames with
+  | .symbols => own
+  | .names => long
+  | .orCode inRoot =>
+    -- What stands beside a number, by its category, is apart from the names and the symbols.
+    let isName (e : Data.Element) : Bool := e.name == "symbol" || e.name == "displayName" && e.key.isEmpty
+    let has (name : String) : Bool := (I.source.document s!"main/{name}").any fun root => (root.find? path).any fun e => e.children.any isName
+    own <|> if ((Data.chain I.source.parents I.source.likely 16 name).filter fun name => inRoot || name != "root").any has then some code else none
+
+/-- The name of a region. That of a code that is not in use any more is the name of the region that has taken its place, in an engine that knows it; those that go by a list have the long one in every style. -/
+def regionName? (I : Implementation) (v : Names.View) (code : String) : Option String :=
+  match v.region? code with
+  | some name => some name
+  | none =>
+    if I.choices.oldRegions.has code then (I.aliases.region? code).bind (if I.choices.oldRegions == .listed then { v with alt := none } else v).region?
+    else none
+
 /-- The name of a code, of a type and in a style of §12.2.3; `none` where the data has none. -/
 def displayName? (I : Implementation) (name type display style code : String) : Option String :=
-  let v : Names.View := { I, name, alt := if style == "long" then none else some "short" }
-  let asItStands (usage : String) : Option String → Option String := Option.map (Numbers.inContext I name usage I.names)
+  let v : Names.View := { I, name, alt := if style == "long" then none else some "short", hasFixedBrackets := I.choices.hasFixedBrackets }
+  let asItStands (usage : String) : Option String → Option String := Option.map (Numbers.inContext I name usage (contextOf I))
   match type with
   | "language" => asItStands "languages" ((Locale.Id.read I.grammars.core code).bind fun id => v.language? (display == "dialect") id.language)
-  | "region" => asItStands "territory" (v.region? code)
-  | "script" => asItStands "script" (v.scriptAlone? code)
-  | "currency" =>
-    let own (last : Step) : Option String := I.text? name (Numbers.currencyPath code ++ [last])
-    match style with
-    | "long" => asItStands "currencyName" (own "displayName")
-    | "narrow" => own (.of "symbol" [("alt", "narrow")])
-    | _ => own "symbol"
+  | "region" => asItStands "territory" (regionName? I v code)
+  | "script" => asItStands "script" (match I.choices.scriptNames with
+    | .alone => v.scriptAlone? code
+    | .longAlone => if style == "long" then v.scriptAlone? code else v.script? code
+    | .beside => v.script? code)
+  | "currency" => currencyName? I name style code
   | "calendar" => asItStands "keyValue" (v.value? "u" "ca" code)
   | "dateTimeField" => v.field? code (if style == "long" then "" else "-" ++ style)
   | _ => none
@@ -109,14 +138,14 @@ def relativeTimeField (I : Implementation) (locale name : String) (path : List S
 /-! ## DurationFormat -/
 
 /-- The [[LocaleData]] of DurationFormat below the field of a locale: how a time of hours, minutes and seconds is written. What stands between them belongs to a numbering system (`#Number_Symbols`, `timeSeparator`), as in the
-engines, and whether hours have two digits to the pattern of a duration (`#durationUnit`). -/
+engines, and whether hours have two digits to the pattern of a duration (`#durationUnit`). They have in no locale of an engine, whatever that pattern says (`docs/spec-issues/uts35-as-icu-finds-it.md`). -/
 def durationFormatField (I : Implementation) (locale name : String) (path : List String) : Answer O :=
   match path with
   | [] => .record n%"Record" [(n%"nu", .texts (systemsOf I name)), (n%"DigitalFormat", .asked "%Intl.DurationFormat%" ["LocaleData", locale, "DigitalFormat"])]
   | ["DigitalFormat", system] =>
     let separator : Answer O := orMissing n%"timeSeparator" (((I.numbers name system).symbol? "timeSeparator").map .text)
     .record n%"Record" [(n%"HourMinuteSeparator", separator), (n%"MinuteSecondSeparator", separator),
-      (n%"TwoDigitHours", .bool ((((Numbers.durationPattern? I name "hms").getD "").toLower.splitOn "hh").length > 1))]
+      (n%"TwoDigitHours", .bool (!I.asIcu && (((Numbers.durationPattern? I name "hms").getD "").toLower.splitOn "hh").length > 1))]
   | _ => .absent
 
 def ofTexts (I : Implementation) : List (Name × Operation O) := [(n%"TemplateIndex", templateIndex I)]
