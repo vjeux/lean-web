@@ -23,7 +23,7 @@ svg11 without InterfaceSVGColor, InterfaceSVGICCColor, InterfaceSVGPaint, Interf
 svg11 without InterfaceSVGElementInstance, InterfaceSVGElementInstanceList: nothing that a browser or Node does reaches it: no engine has `instanceRoot`; the tree of a `use` is SVG 2's
 svg11 without AlternateGlyphs, AltGlyphElement, AlternateGlyphDefinitions, InterfaceSVGAltGlyphElement, InterfaceSVGAltGlyphDefElement, InterfaceSVGAltGlyphItemElement, InterfaceSVGGlyphRefElement: nothing that a browser or Node does reaches it: in every engine `altGlyph` is an element without a meaning, and its text isn't drawn
 svg11 without InterfaceSVGTRefElement, InterfaceSVGFontElement, InterfaceSVGGlyphElement, InterfaceSVGMissingGlyphElement, InterfaceSVGHKernElement, InterfaceSVGVKernElement, InterfaceSVGFontFaceElement, InterfaceSVGFontFaceSrcElement, InterfaceSVGFontFaceUriElement, InterfaceSVGFontFaceFormatElement, InterfaceSVGFontFaceNameElement: nothing that a browser or Node does reaches it: these elements are `SVGElement`s in WebKit, too
-svg11 without GlyphOrientation/prose-16..19, GlyphOrientation/table-3..3, GlyphOrientation/requirement-5..5: nothing that a browser or Node does reaches it: no engine has `glyph-orientation-horizontal`
+svg11 without GlyphOrientation/prose-16..19, GlyphOrientation/table-3..3: nothing that a browser or Node does reaches it: no engine has `glyph-orientation-horizontal`
 svg11 without CursorElement, InterfaceSVGCursorElement: nothing that a browser or Node does reaches it: no engine reads the picture of a `cursor`
 svg11 without AnimateColorElement, InterfaceSVGAnimateColorElement: nothing that a browser or Node does reaches it: `animateColor` changes nothing in any engine
 svg11 without AccessingBackgroundImage: nothing that a browser or Node does reaches it: no engine has `enable-background`, and `BackgroundImage` isn't the background
@@ -79,6 +79,7 @@ filter-effects without conformance: in css-values-4: it asks the same, in older 
 css-masking without w3c-conformance: in css-values-4: it asks the same
 filter-effects-2 without w3c-conformance: in css-values-4: it asks the same
 compositing without w3c-conformance: in css-values-4: it asks the same
+css-color without predefined-to-lab, predefined-to-oklab, lab-to-predefined, oklab-to-predefined, predefined-to-predefined: in css-color: color-convert-algorithm has the same steps for all color spaces at once
 css-color without w3c-conformance: in css-values-4: it asks the same
 css-color-5 without w3c-conformance: in css-values-4: it asks the same
 css-color-hdr without w3c-conformance: in css-values-4: it asks the same
@@ -87,3 +88,13 @@ css-color-hdr without w3c-conformance: in css-values-4: it asks the same
 h273 without 8.3/21-34, 8.3/119-153: nothing that a browser or Node does reaches it: the matrices that need the transfer function itself. Chromium 159 and WebKit show no picture with 10, 11, 13 or 14 and take 15 for 6; Firefox takes 10 for 9, 13 for 1 and the others for 6
 h273 without 8.4, 8.5: nothing that a browser or Node does reaches it: how two pictures for two eyes are packed into one. No engine takes them apart
 h273 without 8.6: in h264: its E.2.1 has the same table, for the streams that have these numbers
+
+# SVG 2: what none of the three engines has (`tests/profiles/svg/svg2-checks`).
+svg2 without mimereg: it only introduces, compares or registers: the media type `image/svg+xml`; which files have it is in HTML and the MIME Sniffing Standard
+svg2 without VectorEffectsCalculation, NestedVectorEffectsCalculation: refused by chromium 159.0.8154.112: `vector-effect: non-scaling-size`, `fixed-position` and `non-scaling-stroke viewport`, by Firefox 162.0.2 and WebKit 27.2 too; `non-scaling-stroke` is in VectorEffects, and counts
+svg2 without InterfaceShadowAnimation: refused by chromium 159.0.8154.112: `ShadowAnimation` isn't there, nor in Firefox 162.0.2 and WebKit 27.2, and `shadowRoot` of a `use` is null in all three
+svg2 without TextLayoutAuto, TextLayoutAutoNotes, TextLayoutContentArea, InlineSize, TextOverflowProperty: refused by chromium 159.0.8154.112: text that breaks its own lines, `inline-size`, `shape-inside` and `text-overflow`: the picture is the same without them, in Firefox 162.0.2 and WebKit 27.2 too
+
+# SVG fonts are in for what WebKit draws of them. It asks its own numbers for these.
+svg11 without FontFaceElement/prose-63..64, FontFaceElement/prose-69..76, FontFaceElement/prose-81..82, FontFaceElement/prose-87..118, GlyphElement/prose-69..69, GlyphElement/prose-72..76: nothing that a browser or Node does reaches it: WebKit draws a glyph's `d` and none of its children, and `font-size`, `panose-1`, `stemv`, `stemh`, `slope`, `accent-height`, `widths`, `bbox`, the baselines, and the lines under, through and over a text change nothing
+svg11 without ColorRenderingProperty/requirement-1..4, SVGEvents/table-1..1: in svg2: a wish about speed and quality that changes no number in any engine, and its table of events

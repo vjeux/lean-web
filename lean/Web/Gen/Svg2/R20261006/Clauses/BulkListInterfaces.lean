@@ -88,7 +88,7 @@ def «DetachAListElementObject» : Alg :=
                   (.lit (.enum n%"unspecified")),
                 .set 0x0201 (.field (.var n%"object") n%"reflects") (.lit (.enum n%"nothing"))]
               [
-                .if_ 0x03 (.isA (.var n%"object") (.withSlot n%"DOMPoint"))
+                .if_ 0x03 (.isA (.var n%"object") (.withSlot n%"SVGPoint"))
                   [
                     .set 0x0301 (.field (.var n%"object") n%"associated element")
                       (.lit (.enum n%"none")),
@@ -130,7 +130,8 @@ def «AttachAListElementObject» : Alg :=
                     .set 0x01010201 (.field (.var n%"object") n%"reflects")
                       (.lit (.enum n%"an element of the base value")),
                     .set 0x01010201 (.field (.var n%"object") n%"reflected attribute")
-                      (.field (.var n%"list") n%"reflected attribute")] []]]
+                      (.field (.var n%"list") n%"reflected attribute"),
+                    .set 0x01010201 (.field (.var n%"object") n%"read only") (.lit (.bool true))] []]]
           [
             .if_ 0x02 (.isA (.var n%"object") (.withSlot n%"SVGLength"))
               [
@@ -157,7 +158,7 @@ def «AttachAListElementObject» : Alg :=
                         .set 0x02010201 (.field (.var n%"object") n%"read only") (.lit (.bool true))]
                       []]]
               [
-                .if_ 0x03 (.isA (.var n%"object") (.withSlot n%"DOMPoint"))
+                .if_ 0x03 (.isA (.var n%"object") (.withSlot n%"SVGPoint"))
                   [
                     .set 0x030100 (.field (.var n%"object") n%"associated element")
                       (.field (.var n%"list") n%"associated element"),
@@ -176,7 +177,9 @@ def «AttachAListElementObject» : Alg :=
                             .set 0x03010201 (.field (.var n%"object") n%"reflects")
                               (.lit (.enum n%"an element of the base value")),
                             .set 0x03010201 (.field (.var n%"object") n%"reflected attribute")
-                              (.field (.var n%"list") n%"reflected attribute")] []]]
+                              (.field (.var n%"list") n%"reflected attribute"),
+                            .set 0x03010201 (.field (.var n%"object") n%"read only")
+                              (.lit (.bool true))] []]]
                   [
                     .if_ 0x04 (.isA (.var n%"object") (.withSlot n%"SVGTransform"))
                       [
@@ -185,7 +188,13 @@ def «AttachAListElementObject» : Alg :=
                         .set 0x0401 (.field (.var n%"object") n%"reflects")
                           (.lit (.enum n%"an element of a presentation attribute value")),
                         .set 0x0401 (.field (.var n%"object") n%"reflected attribute")
-                          (.field (.var n%"list") n%"reflected attribute")]
+                          (.field (.var n%"list") n%"reflected attribute"),
+                        .if_ 0x0401
+                          (.is (.field (.var n%"list") n%"IDL attribute")
+                            (.lit (.string u%"animVal")))
+                          [
+                            .set 0x040100 (.field (.var n%"object") n%"read only")
+                              (.lit (.bool true))] []]
                       [.if_ 0x05 (.isA (.var n%"object") .string) [.note 0x0501] []]]]],
         .return_ 0x06 (.lit (.enum n%"unused"))] }
 

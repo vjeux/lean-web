@@ -1,0 +1,76 @@
+[Exposed=Window]
+interface SVGMatrix {
+  attribute float a;
+  attribute float b;
+  attribute float c;
+  attribute float d;
+  attribute float e;
+  attribute float f;
+  SVGMatrix multiply(SVGMatrix secondMatrix);
+  SVGMatrix inverse();
+  SVGMatrix translate(float x, float y);
+  SVGMatrix scale(float scaleFactor);
+  SVGMatrix scaleNonUniform(float scaleFactorX, float scaleFactorY);
+  SVGMatrix rotate(float angle);
+  SVGMatrix rotateFromVector(float x, float y);
+  SVGMatrix flipX();
+  SVGMatrix flipY();
+  SVGMatrix skewX(float angle);
+  SVGMatrix skewY(float angle);
+};
+
+[Exposed=Window]
+interface SVGPoint {
+  attribute float x;
+  attribute float y;
+  SVGPoint matrixTransform(SVGMatrix matrix);
+};
+
+[Exposed=Window]
+interface SVGRect {
+  attribute float x;
+  attribute float y;
+  attribute float width;
+  attribute float height;
+};
+
+[Exposed=Window]
+interface SVGViewSpec {
+  readonly attribute SVGTransformList transform;
+  readonly attribute SVGElement viewTarget;
+  readonly attribute DOMString viewBoxString;
+  readonly attribute DOMString preserveAspectRatioString;
+  readonly attribute DOMString transformString;
+  readonly attribute DOMString viewTargetString;
+};
+
+interface mixin SVGLocatable {
+  readonly attribute SVGElement nearestViewportElement;
+  readonly attribute SVGElement farthestViewportElement;
+};
+
+interface mixin SVGZoomAndPan {
+  const unsigned short SVG_ZOOMANDPAN_UNKNOWN = 0;
+  const unsigned short SVG_ZOOMANDPAN_DISABLE = 1;
+  const unsigned short SVG_ZOOMANDPAN_MAGNIFY = 2;
+  attribute unsigned short zoomAndPan;
+};
+
+partial interface SVGPathElement {
+  unsigned long getPathSegAtLength(float distance);
+};
+
+partial interface SVGSVGElement {
+  readonly attribute boolean useCurrentView;
+  readonly attribute SVGViewSpec currentView;
+};
+
+SVGGraphicsElement includes SVGLocatable;
+
+SVGSVGElement includes SVGZoomAndPan;
+
+SVGViewElement includes SVGZoomAndPan;
+
+SVGViewSpec includes SVGFitToViewBox;
+
+SVGViewSpec includes SVGZoomAndPan;

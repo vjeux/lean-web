@@ -45,7 +45,7 @@ def «set SVGPreserveAspectRatio.align» : Alg :=
         .let_ 0x03 n%"string" (.call n%"TheKeywordOfTheAlignmentTable" [.var n%"value"]),
         .set 0x04 (.var n%"string") (.call n%"Appended" [.var n%"string", .lit (.codePoint 0x0020)]),
         .let_ 0x05 n%"meetOrSlice"
-          (.returnIfAbrupt
+          (.mustBeNormal
             (.apply (.lit (.algorithm n%"get SVGPreserveAspectRatio.meetOrSlice"))
               [.var n%"thisObject"])),
         .set 0x06 (.var n%"string")
@@ -92,7 +92,7 @@ def «set SVGPreserveAspectRatio.meetOrSlice» : Alg :=
               .is (.call n%"TheKeywordOfTheMeetOrSliceTable" [.var n%"value"])
                 (.lit (.enum n%"none"))]) [.throw_ 0x0200 n%"TypeError"] [],
         .let_ 0x03 n%"align"
-          (.returnIfAbrupt
+          (.mustBeNormal
             (.apply (.lit (.algorithm n%"get SVGPreserveAspectRatio.align")) [.var n%"thisObject"])),
         .let_ 0x04 n%"string" (.call n%"TheKeywordOfTheAlignmentTable" [.var n%"align"]),
         .set 0x05 (.var n%"string") (.call n%"Appended" [.var n%"string", .lit (.codePoint 0x0020)]),

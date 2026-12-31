@@ -73,7 +73,9 @@ def «SVGTransform.setMatrix» : Alg :=
               (.call n%"ThrowCompletion"
                 [.call n%"NewDOMException" [.lit (.string u%"NoModificationAllowedError")]])] [],
         .let_ 0x02 n%"newMatrix"
-          (.returnIfAbrupt (.call n%"CreateADOMMatrixReadOnlyFromADictionary" [.var n%"matrix"])),
+          (.returnIfAbrupt
+            (.call n%"CreateADOMMatrixReadOnlyFromADictionary"
+              [.call n%"WithTheMissingValuesOfDOMMatrixInit" [.var n%"matrix"]])),
         .if_ 0x03 (.is (.field (.var n%"newMatrix") n%"is 2D") (.lit (.bool true)))
           [
             .set 0x0300 (.field (.var n%"thisObject") n%"value")
@@ -84,7 +86,7 @@ def «SVGTransform.setMatrix» : Alg :=
         .perform 0x05 (.call n%"SynchronizeTheMatrixObject" [.var n%"thisObject"]),
         .if_ 0x06
           (.is (.field (.var n%"thisObject") n%"reflects")
-            (.lit (.enum n%"a presentation attribute value")))
+            (.lit (.enum n%"an element of a presentation attribute value")))
           [
             .perform 0x0600
               (.call n%"ReserializeAReflectedContentAttribute"
@@ -105,6 +107,8 @@ def «SetAnSVGTransform» : Alg :=
       { name := n%"angle", mode := .optional },
       { name := n%"cx", mode := .optional },
       { name := n%"cy", mode := .optional }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
     quantities := true,
     body := .steps
       [

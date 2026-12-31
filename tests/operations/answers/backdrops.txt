@@ -1,0 +1,6 @@
+[the picture behind, a blur]
+[the picture behind, inverted]
+[the picture behind, inverted, with opacity]
+[the picture behind, none]
+[the picture behind a group]
+[what isolates the picture behind]

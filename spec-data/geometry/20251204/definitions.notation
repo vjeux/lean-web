@@ -519,6 +519,17 @@ prose immutable-transformation-methods: Returns the serialized 16 elements `m11`
   operation DOMMatrixReadOnly.toFloat64Array(thisObject)
     return ATypedArrayOf("Float64Array", TheElementsInColumnMajorOrder(thisObject))
 
+helper dommatrixreadonly-stringification-behavior: “non-finite values”: an element that a program has set to NaN or an infinity; one that was computed is a number
+
+  operation IsNotFinite(element)
+    if element is one of (NaN𝔽, +∞𝔽, -∞𝔽) then return true
+    if element is one of (+∞, -∞) then return true else return false
+
+helper dommatrixreadonly-stringification-behavior: an element as `ToString` takes it: one that a program has set is a Number, and one that was computed a mathematical value
+
+  operation AsALanguageNumber(element)
+    if element is a Number then return element else return #toNumber(element)
+
 prose nan-safe-minimum: The NaN-safe minimum of a non-empty list of `unrestricted double` values is NaN if any member of the list is NaN, or the minimum of the list otherwise.
 
   operation NaNSafeMinimum(values)
@@ -569,7 +580,7 @@ prose 4x4-abstract-matrix: A 4x4 abstract matrix with items _m11_ to _m44_.
     perform SetTheElementsInColumnMajorOrder(matrix, elements)
     return matrix
 
-helper parse-a-string-into-an-abstract-matrix: “a 4x4 identity matrix”
+helper parse-a-string-into-an-abstract-matrix: a 4x4 identity matrix
 
   operation The4x4IdentityMatrix()
     return AbstractMatrix(« 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 »)
@@ -610,7 +621,7 @@ helper transform-a-point-with-a-matrix: “Set _pointVector_ to _pointVector_ pr
       set row = row + 1
     return result
 
-helper parse-a-string-into-an-abstract-matrix: “the result of post-multiplying all matrices from left to right”
+helper parse-a-string-into-an-abstract-matrix: the result of post-multiplying all matrices from left to right
 
   operation TheProductFromLeftToRight(matrices)
     let product = The4x4IdentityMatrix()
@@ -618,7 +629,7 @@ helper parse-a-string-into-an-abstract-matrix: “the result of post-multiplying
       set product = TheProductOf(product, matrix)
     return product
 
-helper immutable-transformation-methods: “a new `DOMMatrix` object with values set to the values of the current matrix”
+helper immutable-transformation-methods: a new `DOMMatrix` object with values set to the values of the current matrix
 
   operation ANewDOMMatrixWithTheValuesOf(matrix)
     let result = NewObject(TheInterface("DOMMatrix"))
@@ -633,7 +644,7 @@ helper dom-dommatrix-dommatrix: a constructor makes its own object, so it gets t
     set object.[[is 2D]] = matrix.[[is 2D]]
     return object
 
-helper dom-dommatrix-translateself: “a 3D translation transformation”, as CSS Transforms 2 has it (§13.1)
+helper dom-dommatrix-translateself: a 3D translation transformation, as CSS Transforms 2 has it (§13.1)
 
   operation The3DTranslationMatrix(tx, ty, tz)
     return AbstractMatrix(« 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, tx, ty, tz, 1 »)
@@ -678,7 +689,7 @@ helper dom-dommatrix-rotateself: an angle in degrees, in radians
   operation InRadians(angle)
     return angle * Pi() / 180
 
-helper dom-dommatrix-rotateaxisangleself: “a 3D rotation transformation” about a vector by an angle in degrees, as CSS Transforms 2 has it (§13.3). A vector without a length has no direction, and rotates nothing
+helper dom-dommatrix-rotateaxisangleself: a 3D rotation transformation about a vector by an angle in degrees, as CSS Transforms 2 has it (§13.3). A vector without a length has no direction, and rotates nothing
 
   operation The3DRotationMatrix(x, y, z, angle)
     let length = TheSquareRootOf(x * x + y * y + z * z)
@@ -696,15 +707,15 @@ helper dom-dommatrix-skewxself: “a skewX transformation” by an angle in degr
   operation The2DSkewXMatrix(angle)
     return AbstractMatrix(« 1, 0, 0, 0, TheTangentOf(InRadians(angle)), 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 »)
 
-helper dom-dommatrix-skewyself: “a skewY transformation” by an angle in degrees, as CSS Transforms 1 has it (§13)
+helper dom-dommatrix-skewyself: a skewY transformation by an angle in degrees, as CSS Transforms 1 has it (§13)
 
   operation The2DSkewYMatrix(angle)
     return AbstractMatrix(« 1, TheTangentOf(InRadians(angle)), 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 »)
 
-helper dom-dommatrix-rotatefromvectorself: “the angle between the vector (1,0)^T^ and (_x_,_y_)^T^ in the clockwise direction”, in degrees
+helper dom-dommatrix-rotatefromvectorself: the angle between the vector (1,0)^T^ and (_x_,_y_)^T^ in the clockwise direction, in degrees
 
   operation TheClockwiseAngleInDegreesFromTheXAxisTo(x, y)
-    return TheAngleOfTheVector(y, x) * 180 / Pi()
+    return TheAngleOfTheVector(x, y) * 180 / Pi()
 
 helper dom-dommatrix-invertself: the determinant of the matrix without a row and a column
 
@@ -746,3 +757,163 @@ helper dom-dommatrix-invertself: “Invert the current matrix.” The inverse of
         set row = row + 1
       set column = column + 1
     return AbstractMatrix(inverse)
+
+# What a string or an array of a script becomes on the way to a matrix.
+
+helper parse-a-string-into-an-abstract-matrix: “the grammar for the CSS transform property”
+
+  operation TheGrammarOfTheProperty(name)
+    return #stringConcat("<'", name, "'>")
+
+helper parse-a-string-into-an-abstract-matrix: the functions of a value, which is a list of them or a keyword
+
+  operation TheFunctionsOfATransform(value)
+    if value is a List then return value else return « »
+
+helper parse-a-string-into-an-abstract-matrix: “any <transform-function> has <length> values without absolute length units”. An angle has its own units
+
+  operation HasALengthWithoutAnAbsoluteUnit(value)
+    if HasAPercentageOfALength(value) is true then return true
+    for each function in TheFunctionsOfATransform(value)
+      if function is a Record and function has field [[arguments]] then
+        for each argument in function.[[arguments]]
+          if argument is a Record and argument has field [[unit]] and argument.[[unit]] is not "%" and IsAnAbsoluteUnit(argument.[[unit]]) is false then return true
+    return false
+
+helper parse-a-string-into-an-abstract-matrix: a percentage where a length may stand, which needs a box
+
+  operation HasAPercentageOfALength(value)
+    for each function in TheFunctionsOfATransform(value)
+      if function is a Record and function has field [[arguments]] then
+        for each argument in function.[[arguments]]
+          if IsAPercentage(argument) is true then return true
+    return false
+
+helper parse-a-string-into-an-abstract-matrix: “absolute length units” of CSS Values 4 (§6.2), and the units of an angle (§7.1)
+
+  operation IsAnAbsoluteUnit(unit)
+    if unit is one of ("px", "cm", "mm", "q", "in", "pt", "pc", "deg", "grad", "rad", "turn") then return true else return false
+
+helper parse-a-string-into-an-abstract-matrix: “or any keyword other than none is used”
+
+  operation IsAKeywordOtherThanNone(value)
+    if value is a List or value is ~none~ then return false else return true
+
+helper parse-a-string-into-an-abstract-matrix: “any three-dimensional transform functions”, those that CSS Transforms 2 adds (§12)
+
+  operation ConsistsOfAnyThreeDimensionalTransformFunctions(value)
+    for each function in TheFunctionsOfATransform(value)
+      if function is a Record and function has field [[name]] and function.[[name]] is one of (~matrix3d~, ~translate3d~, ~translateZ~, ~scale3d~, ~scaleZ~, ~rotate3d~, ~rotateX~, ~rotateY~, ~rotateZ~, ~perspective~) then return true
+    return false
+
+helper parse-a-string-into-an-abstract-matrix: “Transform all <transform-function>s to 4x4 abstract matrices”
+
+  operation The4x4AbstractMatricesOf(value)
+    let matrices = « »
+    for each function in TheFunctionsOfATransform(value)
+      if function is a Record and function has field [[name]] then #append(The4x4AbstractMatrixOf(function.[[name]], NumbersOfTransformArguments(function.[[arguments]])), matrices)
+      else #append(function, matrices)
+    return matrices
+
+helper parse-a-string-into-an-abstract-matrix: lengths in pixels and angles in degrees
+
+  operation NumbersOfTransformArguments(arguments)
+    let numbers = « »
+    for each argument in arguments
+      if argument is a Record and argument has field [[unit]] then #append(argument.[[value]] * TheFactorOfAnAbsoluteUnit(argument.[[unit]]), numbers) else #append(argument, numbers)
+    return numbers
+
+helper parse-a-string-into-an-abstract-matrix: how many pixels or degrees a unit has
+
+  operation TheFactorOfAnAbsoluteUnit(unit)
+    if unit is one of ("px", "deg") then return 1
+    if unit is "in" then return 96
+    if unit is "cm" then return 96 * 50 / 127
+    if unit is "mm" then return 96 * 5 / 127
+    if unit is "q" then return 96 * 5 / 508
+    if unit is "pt" then return 4 / 3
+    if unit is "pc" then return 16
+    if unit is "grad" then return 9 / 10
+    if unit is "turn" then return 360
+    return 180 / Pi()
+
+helper parse-a-string-into-an-abstract-matrix: the matrix of each function, as CSS Transforms 1 (§13) and 2 (§13) have it
+
+  operation The4x4AbstractMatrixOf(name, given)
+    if name is ~perspective~ and #isEmpty(given) then return The4x4IdentityMatrix()
+    if name is ~matrix3d~ then return AbstractMatrix(given)
+    if name is ~matrix~ then return AbstractMatrix(« given[0], given[1], 0, 0, given[2], given[3], 0, 0, 0, 0, 1, 0, given[4], given[5], 0, 1 »)
+    if name is one of (~translate~, ~translateX~, ~translateY~, ~translateZ~, ~translate3d~) then return TheTranslationOfAFunction(name, given)
+    if name is one of (~scale~, ~scaleX~, ~scaleY~, ~scaleZ~, ~scale3d~) then return TheScaleOfAFunction(name, given)
+    if name is one of (~rotate~, ~rotateZ~) then return The3DRotationMatrix(0, 0, 1, given[0])
+    if name is ~rotateX~ then return The3DRotationMatrix(1, 0, 0, given[0])
+    if name is ~rotateY~ then return The3DRotationMatrix(0, 1, 0, given[0])
+    if name is ~rotate3d~ then return The3DRotationMatrix(given[0], given[1], given[2], given[3])
+    if name is ~skewX~ then return The2DSkewXMatrix(given[0])
+    if name is ~skewY~ then return The2DSkewYMatrix(given[0])
+    if name is ~skew~ then return TheSkewOfAFunction(given)
+    return ThePerspectiveOfADepth(given[0])
+
+helper parse-a-string-into-an-abstract-matrix: translate(), translateX(), …: an argument that is left out is 0
+
+  operation TheTranslationOfAFunction(name, given)
+    let x = 0
+    let y = 0
+    let z = 0
+    if name is one of (~translate~, ~translateX~, ~translate3d~) then set x = given[0]
+    if name is ~translateY~ then set y = given[0]
+    if name is ~translateZ~ then set z = given[0]
+    if name is one of (~translate~, ~translate3d~) and #listLength(given) > 1 then set y = given[1]
+    if name is ~translate3d~ then set z = given[2]
+    return AbstractMatrix(« 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1 »)
+
+helper parse-a-string-into-an-abstract-matrix: scale(), scaleX(), …: a second argument that is left out is the first
+
+  operation TheScaleOfAFunction(name, given)
+    let x = 1
+    let y = 1
+    let z = 1
+    if name is one of (~scale~, ~scaleX~, ~scale3d~) then set x = given[0]
+    if name is one of (~scale~, ~scaleY~) then set y = given[0]
+    if name is ~scaleZ~ then set z = given[0]
+    if name is one of (~scale~, ~scale3d~) and #listLength(given) > 1 then set y = given[1]
+    if name is ~scale3d~ then set z = given[2]
+    return AbstractMatrix(« x, 0, 0, 0, 0, y, 0, 0, 0, 0, z, 0, 0, 0, 0, 1 »)
+
+helper parse-a-string-into-an-abstract-matrix: skew(): a second angle that is left out is 0
+
+  operation TheSkewOfAFunction(given)
+    let second = 0
+    if #listLength(given) > 1 then set second = given[1]
+    let alpha = TheTangentOf(InRadians(given[0]))
+    let beta = TheTangentOf(InRadians(second))
+    return AbstractMatrix(« 1, beta, 0, 0, alpha, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 »)
+
+helper parse-a-string-into-an-abstract-matrix: perspective(): one that is less than a pixel is a pixel, and `none` changes nothing
+
+  operation ThePerspectiveOfADepth(depth)
+    let factor = 0
+    if depth is a mathematical value then set factor = 0 - 1 / #max(1, depth)
+    return AbstractMatrix(« 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, factor, 0, 0, 0, 1 »)
+
+helper dommatrix-create: “current global object”
+
+  operation TheCurrentGlobalObject()
+    return #currentRealm().[[GlobalObject]]
+
+helper dommatrix-create: “taking the values from _array32_ in the provided order”
+
+  operation TheValuesOf(array)
+    let numbers = « »
+    for each index in TheExclusiveRange(0, array.[[ArrayLength]]) do #append(! Get(array, ! ToString(#toNumber(index))), numbers)
+    return numbers
+
+helper immutable-transformation-methods: “the serialized 16 elements … as `Float32Array`”
+
+  operation ATypedArrayOf(name, elements)
+    let array = ! Construct(#intrinsicNamed(#currentRealm(), #stringConcat("%", name, "%")), « #toNumber(#listLength(elements)) »)
+    for each index in TheExclusiveRange(0, #listLength(elements))
+      let element = elements[index]
+      if element is not a Number then set element = #toNumber(element)
+      perform ! Set(array, ! ToString(#toNumber(index)), element, true)
+    return array

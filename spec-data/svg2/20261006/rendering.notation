@@ -1,0 +1,751 @@
+# Coordinate systems (chapter 8), the rendering model (chapter 3) and what the viewers of chapter 2 keep: where an element's coordinates lie, which elements are rendered and in
+# which order, what is a group of its own, and how groups are composited.
+#
+# A matrix is that of the canvas (`Matrix2D` of HTML): [a b c d e f]. A viewport is a Record { [[element]], [[width]], [[height]], [[x]], [[y]] } in user units; its element is
+# ~none~ for a document that is an image. A layer is what is painted, a Record { [[kind]]: ~element~, ~fill~, ~stroke~, ~markers~ or ~group~, … }, from the back to the front.
+
+prose TermSVGViewport: All SVG content is drawn inside SVG viewports. Every SVG viewport defines a drawing region characterized by a size (width, height), and an origin, measured in abstract user units.
+
+  operation ANewSVGViewport(element, x, y, width, height)
+    return Record { [[element]]: element, [[x]]: x, [[y]]: y, [[width]]: width, [[height]]: height }
+
+prose TermUserUnits: All SVG content is drawn inside SVG viewports. Every SVG viewport defines a drawing region characterized by a size (width, height), and an origin, measured in abstract user units.
+
+  operation InUserUnits(length, element, direction)
+    if IsAPercentage(length) is true then return ThePercentageOfTheViewport(length, element, direction)
+    return TheLengthInPixelsOf(length, element)
+
+prose TermInitialViewport: The initial viewport is a top-level SVG viewport that establishes a mapping between the coordinate system used by the containing environment (for example, CSS pixels in web browsers) and user units. Establishing an initial viewport is described in more detail in The initial viewport.
+
+  operation TheInitialViewport(document)
+    let root = DocumentElement(document)
+    return ANewSVGViewport(root, 0, 0, TheWidthOfTheInitialViewport(root), TheHeightOfTheInitialViewport(root))
+
+prose TermViewportCoordinateSystem: Each SVG viewport generates a viewport coordinate system and a user coordinate system, initially identical. Providing a 'viewBox' on a viewport's element transforms the user coordinate system relative to the viewport coordinate system as described in The 'viewBox' attribute. Child elements of a viewport can further modify the user coordinate system, for example by specifying the transform property.
+
+  operation TheMatrixOfAViewportInItsParent(element)
+    if IsTheOutermostSVGElement(element) is true then return Matrix2D(1, 0, 0, 1, 0, 0)
+    let position = TheTranslationOfAnEmbeddedSVGElement(element)
+    return Multiplied(TheTransformPropertyAsAMatrix(element), Matrix2D(1, 0, 0, 1, position[0], position[1]))
+
+prose TermUserCoordinateSystem: Each SVG viewport generates a viewport coordinate system and a user coordinate system, initially identical. Providing a 'viewBox' on a viewport's element transforms the user coordinate system relative to the viewport coordinate system as described in The 'viewBox' attribute. Child elements of a viewport can further modify the user coordinate system, for example by specifying the transform property.
+
+  operation TheMatrixOfTheContentOf(element)
+    if IsAnSVGElementNamed(element, "use") is true then return TheTranslationOfAUseElement(element)
+    if EstablishesANewSVGViewport(element) is true then return TheTransformOfTheViewBoxOf(element)
+    return Matrix2D(1, 0, 0, 1, 0, 0)
+
+prose TermUserCoordinateSystem: Each SVG viewport generates a viewport coordinate system and a user coordinate system, initially identical. Providing a 'viewBox' on a viewport's element transforms the user coordinate system relative to the viewport coordinate system as described in The 'viewBox' attribute. Child elements of a viewport can further modify the user coordinate system, for example by specifying the transform property.
+
+  operation TheMatrixOfAnElementInItsParent(element)
+    if EstablishesANewSVGViewport(element) is true then return TheMatrixOfAViewportInItsParent(element)
+    if IsAReferencedEffect(element) is true then return Matrix2D(1, 0, 0, 1, 0, 0)
+    return Multiplied(TheMotionTransformOf(element), TheTransformPropertyAsAMatrix(element))
+
+helper TermUserCoordinateSystem: the current coordinate system that is active, as a matrix into the system of an element around it, or into that of the canvas for `null`; the contents of a marker go on with the element that shows it
+
+  operation TheMatrixInto(ancestor, element)
+    let matrix = Matrix2D(1, 0, 0, 1, 0, 0)
+    let node = element
+    while node is not ancestor and IsAnSVGElement(node) is true
+      set matrix = Multiplied(TheMatrixOfAnElementInItsParent(node), matrix)
+      if node.[[shown on]] is not ~none~ then
+        set matrix = Multiplied(node.[[system on the shape]], matrix)
+        set node = node.[[shown on]]
+      else
+        set node = TheParentInTheRenderedTreeOf(node)
+        if IsAnSVGElement(node) is true then set matrix = Multiplied(TheMatrixOfTheContentOf(node), matrix)
+    return matrix
+
+helper Rendered-vs-NonRendered: may be referenced and used in rendering other elements: what is drawn in the coordinate system of the element that refers to it
+
+  operation IsAReferencedEffect(element)
+    return IsAnSVGElementNamedOneOf(element, « "clipPath", "marker", "mask", "pattern" »)
+
+helper Rendered-vs-NonRendered: the `clipPath`, `marker`, `mask` or `pattern` that an element is in, `null` when it is in none
+
+  operation TheReferencedEffectAround(element)
+    let node = TheParentInTheRenderedTreeOf(element)
+    while IsAnSVGElement(node) is true
+      if IsAReferencedEffect(node) is true then return node
+      set node = TheParentInTheRenderedTreeOf(node)
+    return null
+
+helper TermUserCoordinateSystem: the user coordinate system of an element, as a matrix into that of the canvas, or of what refers to the `clipPath`, `marker`, `mask` or `pattern` that it is in
+
+  operation TheUserCoordinateSystemOf(element)
+    return TheMatrixInto(TheReferencedEffectAround(element), element)
+
+prose TermFurthestAncestorSVGViewport: SVG viewports can be nested. Percentage units are resolved with reference to the user coordinate system of the nearest ancestral viewport-defining element, as defined in the section on Units. Hence, nesting SVG viewports provides an opportunity to redefine the meaning of percentage units and provide a new reference rectangle for *"fitting"* a graphic relative to a particular rectangular area. The furthest ancestral SVG viewport is the top most root SVG viewport with out leaving the SVG context. An ancestor SVG viewport might not be independent of the DOM tree order. E.g. for 'linearGradient', 'radialGradient', 'pattern', 'mask', 'clipPath' 'symbol' or 'use' elements.
+
+  operation TheFurthestAncestralSVGViewportOf(element)
+    let furthest = null
+    let node = TheParentInTheRenderedTreeOf(element)
+    while node is not null and IsAnElement(node) is true and IsAnSVGElement(node) is true
+      if EstablishesANewSVGViewport(node) is true then set furthest = node
+      set node = TheParentInTheRenderedTreeOf(node)
+    return furthest
+
+prose TermFurthestAncestorSVGViewport: SVG viewports can be nested. Percentage units are resolved with reference to the user coordinate system of the nearest ancestral viewport-defining element, as defined in the section on Units. Hence, nesting SVG viewports provides an opportunity to redefine the meaning of percentage units and provide a new reference rectangle for *"fitting"* a graphic relative to a particular rectangular area. The furthest ancestral SVG viewport is the top most root SVG viewport with out leaving the SVG context. An ancestor SVG viewport might not be independent of the DOM tree order. E.g. for 'linearGradient', 'radialGradient', 'pattern', 'mask', 'clipPath' 'symbol' or 'use' elements.
+
+  operation TheNearestSVGViewportOf(element)
+    let node = TheParentInTheRenderedTreeOf(element)
+    while node is not null and IsAnElement(node) is true
+      if EstablishesANewSVGViewport(node) is true then return node
+      set node = TheParentInTheRenderedTreeOf(node)
+    return null
+
+prose TermCanvas: Abstractly, all SVG viewports are embedded in the canvas, a drawing region that is infinitely large in all relevant dimensions.
+
+  operation IsOnTheCanvas(point)
+    if point[0] is a mathematical value and point[1] is a mathematical value then return true
+    return false
+
+prose ComputingAViewportsTransform: The transform applied to content contained by the element is given by translate(_translateX_, _translateY_) scale(_scaleX_, _scaleY_).
+
+  operation TranslateAndScale(translateX, translateY, scaleX, scaleY)
+    return Matrix2D(scaleX, 0, 0, scaleY, translateX, translateY)
+
+prose ComputingAViewportsTransform: The transform applied to content contained by the element is given by translate(_translateX_, _translateY_) scale(_scaleX_, _scaleY_).
+
+  operation TheTransformOfTheViewBoxOf(element)
+    let document = element.[[node document]]
+    if element is DocumentElement(document) and document.[[view]] is not ~none~ then return TheMatrixOfAnSVGView(element, document.[[view]])
+    if TheViewBoxOf(element) is ~not specified~ then return Matrix2D(1, 0, 0, 1, 0, 0)
+    let (translateX, translateY, scaleX, scaleY) = ComputeTheEquivalentTransformOfAnSVGViewport(element)
+    return TranslateAndScale(translateX, translateY, scaleX, scaleY)
+
+# The initial viewport.
+
+prose ViewportSpace: The initial viewport's width, must be the value of the width presentation attribute on the outermost svg element, unless the following conditions are met:
+
+  operation TheWidthOfTheInitialViewport(root)
+    let established = TheSizeByPositioningProperties(root, "width")
+    if established is not ~not established~ then return established
+    return TheUsedValueInUserUnits(root, "width")
+
+prose ViewportSpace: the SVG content is a separately stored resource that is embedded by reference (such as the 'object' element in HTML), or the SVG content is embedded inline within a containing document;
+
+  operation IsEmbeddedInAnotherDocument(root)
+    if TheEmbeddingElementOf(root) is not null then return true
+    if root.[[parent]] is null or root is DocumentElement(root.[[node document]]) then return false else return true
+
+prose ViewportSpace: Under these conditions, the viewport's width must be established via the positioning properties.
+
+  operation TheSizeByPositioningProperties(root, name)
+    if IsEmbeddedInAnotherDocument(root) is false then return ~not established~
+    let element = TheEmbeddingElementOf(root)
+    if element is null then set element = root
+    let value = TheComputedValueOf(element, name)
+    if value is ~auto~ then return ~not established~
+    return TheLengthInPixelsOf(value, element)
+
+prose ViewportSpace: Similarly, if there are positioning properties specified on the referencing element or on the outermost svg element that are sufficient to establish the height of the viewport, then these positioning properties must establish the viewport's height; otherwise, the initial viewport's height must be the value of the height presentation attribute on the outermost svg element.
+
+  operation TheHeightOfTheInitialViewport(root)
+    let established = TheSizeByPositioningProperties(root, "height")
+    if established is not ~not established~ then return established
+    return TheUsedValueInUserUnits(root, "height")
+
+prose ViewportSpace: If the width or height presentation attributes on the outermost svg element are in user units (i.e., no unit identifier has been provided), then the value is assumed to be equivalent to the same number of *"px"* units (see Units).
+
+  operation TheLengthInPixelsOf(length, element)
+    if length is a mathematical value or length is a Number then return length
+    let unit = AsciiLowercase(length.[[unit]])
+    if unit is "em" then return length.[[value]] * TheComputedFontSizeOf(element)
+    if unit is "ex" then return length.[[value]] * TheComputedFontSizeOf(element) / 2
+    if unit is "rem" then return length.[[value]] * TheComputedFontSizeOf(DocumentElement(element.[[node document]]))
+    if ThePixelsInTheAbsoluteUnit(unit) is ~none~ then return ResolvedToAnAbsoluteLength(length, element)
+    return length.[[value]] * ThePixelsInTheAbsoluteUnit(unit)
+
+prose ViewBoxAttribute: The value of the 'viewBox' attribute is a list of four numbers <min-x>, <min-y>, <width> and <height>, separated by whitespace and/or a comma, that specify a rectangle in user space that should be mapped to the bounds of the SVG viewport established by the given element, taking into account the 'preserveAspectRatio' attribute. The presence of the 'viewBox' attribute results in a transformation being applied to the viewport coordinate system as described in Computing the equivalent transform of an SVG viewport.
+
+  operation TheViewBoxOf(element)
+    let attribute = AttributeWith(element, null, "viewBox")
+    if attribute is null then return ~not specified~
+    let numbers = ParseAnAttributeValue(element, "viewBox", attribute.[[value]])
+    if IsAnInvalidViewBox(numbers) is true then return ~not specified~
+    return Record { [[x]]: numbers[0], [[y]]: numbers[1], [[width]]: numbers[2], [[height]]: numbers[3] }
+
+prose ViewBoxAttribute: A negative value for <width> or <height> is an error: the 'viewBox' attribute is invalid and must be treated as if it had not been specified, so no viewBox transformation is applied. A value of zero for <width> or <height> disables rendering of the element, consistent with the treatment of other zero-sized viewports.
+
+  operation IsAnInvalidViewBox(numbers)
+    if numbers is ~failure~ or #listLength(numbers) is not 4 then return true
+    if numbers[2] < 0 or numbers[3] < 0 then return true
+    return false
+
+prose ViewBoxAttribute: A negative value for <width> or <height> is an error: the 'viewBox' attribute is invalid and must be treated as if it had not been specified, so no viewBox transformation is applied. A value of zero for <width> or <height> disables rendering of the element, consistent with the treatment of other zero-sized viewports.
+
+  operation DoesAViewBoxDisableRendering(element)
+    let box = TheViewBoxOf(element)
+    if box is ~not specified~ then return false
+    if box.[[width]] is 0 or box.[[height]] is 0 then return true
+    return false
+
+prose PreserveAspectRatioAttribute: Indicates whether or not to force uniform scaling. Applies to all elements that establish a new SVG viewport (see elements that establish SVG viewports), plus the 'image', 'marker', 'pattern' and 'view' elements
+
+  operation HasPreserveAspectRatio(element)
+    if EstablishesANewSVGViewport(element) is true then return true
+    return IsAnSVGElementNamedOneOf(element, « "image", "marker", "pattern", "view" »)
+
+prose PreserveAspectRatioAttribute: For elements that establish a new SVG viewport (see elements that establish SVG viewports), plus the 'marker', 'pattern' and 'view' elements, 'preserveAspectRatio' only applies when a value has been provided for 'viewBox' on the same element. For these elements, if attribute 'viewBox' is not provided, then 'preserveAspectRatio' is ignored.
+
+  operation ThePreserveAspectRatioOf(element)
+    let attribute = AttributeWith(element, null, "preserveAspectRatio")
+    if element is DocumentElement(element.[[node document]]) and TheEmbeddingElementOf(element) is not null and IsAnSVGElementNamed(TheEmbeddingElementOf(element), "image") is true then return TheAspectRatioOnTheRootOfAnImage(element, true)
+    if attribute is null or HasPreserveAspectRatio(element) is false then return TheDefaultPreserveAspectRatio()
+    if IsAnSVGElementNamed(element, "image") is false and TheViewBoxOf(element) is ~not specified~ then return TheDefaultPreserveAspectRatio()
+    let value = ParseAnAttributeValue(element, "preserveAspectRatio", attribute.[[value]])
+    if value is ~failure~ then return TheDefaultPreserveAspectRatio()
+    return value
+
+prose PreserveAspectRatioAttribute: For elements that establish a new SVG viewport (see elements that establish SVG viewports), plus the 'marker', 'pattern' and 'view' elements, 'preserveAspectRatio' only applies when a value has been provided for 'viewBox' on the same element. For these elements, if attribute 'viewBox' is not provided, then 'preserveAspectRatio' is ignored.
+
+  operation TheDefaultPreserveAspectRatio()
+    return ParseAnAttributeValue(null, "preserveAspectRatio", #tableValue(~svg2-attributes~, "Id", "TermPreserveAspectRatio", "Initial value"))
+
+prose EstablishingANewSVGViewport: Including an 'svg' element inside SVG content creates a new SVG viewport into which all contained graphics are drawn; this implicitly establishes both a new viewport coordinate system and a new user coordinate system. Additionally, there is a new meaning for percentage units therein, because a new SVG viewport has been established (see Units).
+
+  operation EstablishesANewSVGViewport(element)
+    if IsAnSVGElementNamed(element, "svg") is true then return true
+    return IsASymbolInstancedByAUse(element)
+
+prose EstablishingANewSVGViewport: The bounds of the new SVG viewport are defined by the 'x', 'y', 'width' and 'height' attributes on the element establishing the new SVG viewport, such as an 'svg' element. Both the new viewport coordinate system and the new user coordinate system have their origins at ('x', 'y'), where 'x' and 'y' represent the value of the corresponding attributes on the element establishing the SVG viewport. The orientation of the new viewport coordinate system and the new user coordinate system correspond to the orientation of the current user coordinate system for the element establishing the SVG viewport. A single unit in the new viewport coordinate system and the new user coordinate system are the same size as a single unit in the current user coordinate system for the element establishing the SVG viewport.
+
+  operation TheViewportThatAnElementEstablishes(element)
+    if IsTheOutermostSVGElement(element) is true then return TheInitialViewport(element.[[node document]])
+    return ANewSVGViewport(element, 0, 0, TheUsedValueInUserUnits(element, "width"), TheUsedValueInUserUnits(element, "height"))
+
+prose EstablishingANewSVGViewport: A 'symbol' element that is instanced by a 'use' element.
+
+  operation IsASymbolInstancedByAUse(element)
+    return IsTheInstanceOfADirectlyReferencedSymbol(element)
+
+prose EstablishingANewSVGViewport: Whether a new SVG viewport also establishes a new additional clipping path is determined by the value of the overflow property on the element that establishes the new SVG viewport.
+
+  operation TheClipOfAViewport(element)
+    if TheUsedOverflowOf(element) is one of (~hidden~, ~scroll~) then return TheViewportThatAnElementEstablishes(element)
+    return ~none~
+
+prose Units: For any x-coordinate value or width value expressed as a percentage of the SVG viewport, the value to use must be the percentage, in user units, of the width parameter of the 'viewBox' applied to that viewport. If no 'viewBox' is specified, then the value to use must be the percentage, in user units, of the width of the SVG viewport.
+
+  operation TheWidthForPercentages(element)
+    let viewport = TheNearestSVGViewportOf(element)
+    if viewport is null then return 0
+    let box = TheViewBoxOf(viewport)
+    if box is ~not specified~ then return TheViewportThatAnElementEstablishes(viewport).[[width]] else return box.[[width]]
+
+prose Units: For any y-coordinate value or height value expressed as a percentage of the SVG viewport, the value to use must be the percentage, in user units, of the height parameter of the 'viewBox' applied to that viewport. If no 'viewBox' is specified, then the value to use must be the percentage, in user units, of the height of the SVG viewport.
+
+  operation TheHeightForPercentages(element)
+    let viewport = TheNearestSVGViewportOf(element)
+    if viewport is null then return 0
+    let box = TheViewBoxOf(viewport)
+    if box is ~not specified~ then return TheViewportThatAnElementEstablishes(viewport).[[height]] else return box.[[height]]
+
+prose Units: For any other length value expressed as a percentage of the SVG viewport, the percentage must be calculated as a percentage of the normalized diagonal of the 'viewBox' applied to that viewport. If no 'viewBox' is specified, then the normalized diagonal of the SVG viewport must be used. The normalized diagonal length must be calculated with `sqrt((width)**2 + (height)**2)/sqrt(2)`.
+
+  operation TheNormalizedDiagonal(width, height)
+    return TheSquareRootOf((width * width + height * height) / 2)
+
+prose Units: For any other length value expressed as a percentage of the SVG viewport, the percentage must be calculated as a percentage of the normalized diagonal of the 'viewBox' applied to that viewport. If no 'viewBox' is specified, then the normalized diagonal of the SVG viewport must be used. The normalized diagonal length must be calculated with `sqrt((width)**2 + (height)**2)/sqrt(2)`.
+
+  operation ThePercentageOfTheViewport(percentage, element, direction)
+    let width = TheWidthForPercentages(element)
+    let height = TheHeightForPercentages(element)
+    if direction is ~horizontal~ then return percentage.[[percentage]] * width / 100
+    if direction is ~vertical~ then return percentage.[[percentage]] * height / 100
+    return percentage.[[percentage]] * TheNormalizedDiagonal(width, height) / 100
+
+# Bounding boxes.
+
+prose BoundingBoxes: The bounding box (or *"bbox"*) of an element is the tightest fitting rectangle aligned with the axes of that element's user coordinate system that entirely encloses it and its descendants.
+
+  operation TheBoundingBoxOf(element, kind)
+    if HasABoundingBox(element) is false then return ~none~
+    let stroke = false
+    if kind is one of (~stroke~, ~decorated~) then set stroke = true
+    if kind is ~decorated~ then return ComputeABoundingBox(element, element, true, stroke, true, false)
+    return ComputeABoundingBox(element, element, true, stroke, false, false)
+
+prose TermFullGlyphCell: For text content elements, for the purposes of the bounding box calculation, each glyph must be treated as a separate graphics element. The calculations must assume that all glyphs occupy the full glyph cell. The full glyph cell must have width equal to the horizontal advance and height equal to the EM box for horizontal text. For vertical text that is typeset sideways, the full glyph cell must have width equal to the EM box and height equal to the horizontal advance. For other vertical text, the full glyph cell must have width equal to the EM box and height equal to the vertical advance, or height equal to the height of the EM box if no vertical advance is defined in the font. For example, for horizontal text, the calculations must assume that each glyph extends vertically to the full ascent and descent values for the font.
+
+  operation TheFullGlyphCellOf(glyph, isHorizontal)
+    let em = TheHeightOfTheEMBoxOf(glyph)
+    if isHorizontal is true then return Record { [[width]]: glyph.[[horizontal advance]], [[height]]: em }
+    if glyph.[[orientation]] is ~sideways~ then return Record { [[width]]: em, [[height]]: glyph.[[horizontal advance]] }
+    if glyph.[[vertical advance]] is ~none~ then return Record { [[width]]: em, [[height]]: em }
+    return Record { [[width]]: em, [[height]]: glyph.[[vertical advance]] }
+
+prose BoundingBoxes: An element which has zero width, zero height, or both (such as a vertical or horizontal line, or a 'rect' element with a zero width or height) still has a bounding box, with a positive value for the positive dimension, or with '0' for both the width and height if no positive dimension is specified. Similarly, subpaths segments of a 'path' element with zero width and height must be included in that element's geometry for the sake of the bounding box.
+
+  operation TheBoxAroundPoints(points)
+    if #isEmpty(points) then return TheBoxOfAnElementWithoutAPosition()
+    let left = points[0][0]
+    let top = points[0][1]
+    let right = left
+    let bottom = top
+    for each point in points
+      set left = #min(left, point[0])
+      set top = #min(top, point[1])
+      set right = #max(right, point[0])
+      set bottom = #max(bottom, point[1])
+    return Record { [[x]]: left, [[y]]: top, [[width]]: right - left, [[height]]: bottom - top }
+
+prose BoundingBoxes: An element with no position specified (such as a 'path' element with a value of none for the d property) is positioned at the point (0,0) for the purposes of calculating a bounding box.
+
+  operation TheBoxOfAnElementWithoutAPosition()
+    return TheBoxAroundPoints(« « 0, 0 » »)
+
+prose BoundingBoxes: Note that elements whose DOM object does not derive from SVGGraphicsElement (such as gradient elements) do not have a bounding box, and thus have no interface to request a bounding box.
+
+  operation HasABoundingBox(element)
+    if element is an Object with slot [[SVGGraphicsElement]] then return true
+    return false
+
+prose BoundingBoxes: The union _box_ with a value of (0, 0, 0, 0) and an empty shape is _box_.
+
+  operation TheUnionBoxOf(box, other)
+    if other.[[width]] is 0 and other.[[height]] is 0 and other.[[x]] is 0 and other.[[y]] is 0 then return box
+    if box.[[width]] is 0 and box.[[height]] is 0 and box.[[x]] is 0 and box.[[y]] is 0 then return other
+    let first = « « box.[[x]], box.[[y]] », « box.[[x]] + box.[[width]], box.[[y]] + box.[[height]] » »
+    let second = « « other.[[x]], other.[[y]] », « other.[[x]] + other.[[width]], other.[[y]] + other.[[height]] » »
+    return TheBoxAroundPoints(#listConcat(first, second))
+
+prose BoundingBoxes: The object bounding box, stroke bounding box or decorated bounding box of an element is the result of invoking the bounding box computation algorithm above with the following arguments: _element_ is the element itself; _space_ is the element's user coordinate system; _fill_ is true; _stroke_ is true if we are computing the stroke bounding box or decorated bounding box, and false otherwise; _markers_ is true if we are computing the decorated bounding box, and false otherwise; and _clipped_ is false.
+
+  operation TheObjectBoundingBoxOf(element)
+    return TheBoundingBoxOf(element, ~object~)
+
+# The units of an element's bounding box.
+
+prose ObjectBoundingBoxUnits: In the discussion that follows, the term applicable element is the element to which the given effect applies. For gradients and patterns, the applicable element is the graphics element which has its fill or stroke property referencing the given gradient or pattern. (For special rules concerning text elements, see the discussion of object bounding box units and text elements.) For clipping paths, masks and filters, the applicable element can be either a container element or a graphics element.
+
+  operation TheApplicableElementOf(effect, element)
+    if IsAPaintServerElement(effect) is true and IsWithinATextElement(element) is true then return TheTextElementAround(element)
+    return element
+
+prose ObjectBoundingBoxUnits: First, the (minx,miny) and (maxx,maxy) coordinates are determined by the extends of the object bounding box of the applicable element.
+
+  operation TheExtentsOfTheObjectBoundingBox(element)
+    let box = TheObjectBoundingBoxOf(element)
+    return Record { [[minx]]: box.[[x]], [[miny]]: box.[[y]], [[maxx]]: box.[[x]] + box.[[width]], [[maxy]]: box.[[y]] + box.[[height]] }
+
+prose ObjectBoundingBoxUnits: Then, coordinate (0,0) in the new user coordinate system is mapped to the (minx,miny) corner of the tight bounding box within the user coordinate system of the applicable element and coordinate (1,1) in the new user coordinate system is mapped to the (maxx,maxy) corner of the tight bounding box of the applicable element. In most situations, the following transformation matrix produces the correct effect:
+
+  operation TheMatrixOfObjectBoundingBoxUnits(element)
+    let box = TheExtentsOfTheObjectBoundingBox(element)
+    return Matrix2D(box.[[maxx]] - box.[[minx]], 0, 0, box.[[maxy]] - box.[[miny]], box.[[minx]], box.[[miny]])
+
+prose ObjectBoundingBoxUnits: When keyword objectBoundingBox is used, then the effect is as if a supplemental transformation matrix were inserted into the list of nested transformation matrices to create a new user coordinate system.
+
+  operation TheSystemInUnits(system, units, element)
+    if units is not "objectBoundingBox" then return system
+    return Multiplied(system, TheMatrixOfObjectBoundingBoxUnits(element))
+
+prose ObjectBoundingBoxUnits: When percentages are used with attributes that define the gradient vector, the pattern tile, the filter region or the masking region, a percentage represents the same value as the corresponding decimal value (e.g., 50% means the same as 0.5). If percentages are used within the content of a 'pattern', 'clipPath', 'mask' or 'filter' element, these values are treated according to the processing rules for percentages as defined in Units.
+
+  operation AsAFractionOfTheBox(value)
+    if IsAPercentage(value) is true then return value.[[percentage]] / 100
+    return value
+
+prose ObjectBoundingBoxUnits: Keyword objectBoundingBox should not be used when the geometry of the applicable element has no width or no height, such as the case of a horizontal or vertical line, even when the line has actual thickness when viewed due to having a non-zero stroke width since stroke width is ignored for bounding box calculations. When the geometry of the applicable element has no width or height and objectBoundingBox is specified, then the given effect (e.g., a gradient or a filter) will be ignored.
+
+  operation IsAnEffectIgnoredForItsBox(units, element)
+    if units is not "objectBoundingBox" then return false
+    let box = TheObjectBoundingBoxOf(element)
+    if box.[[width]] is 0 or box.[[height]] is 0 then return true
+    return false
+
+# The size of SVG in CSS.
+
+prose SizingSVGInCSS: To enable inclusion of SVG in host documents formatted with CSS, a concrete object size must be calculated. The concrete object size must be calculated using the Default Sizing Algorithm defined in CSS Images 3 [css-images-3], with the following inputs:
+
+  operation TheConcreteObjectSizeOf(root, defaultWidth, defaultHeight)
+    let size = TheSpecifiedSizeOf(root)
+    let intrinsic = TheIntrinsicDimensionsOf(root)
+    return TheDefaultSizingAlgorithm(size, intrinsic, « defaultWidth, defaultHeight »)
+
+prose SizingSVGInCSS: The specified size must be determined from the used values for the width and height sizing properties of the 'svg' element.
+
+  operation TheSpecifiedSizeOf(root)
+    return Record { [[width]]: TheComputedValueOf(root, "width"), [[height]]: TheComputedValueOf(root, "height") }
+
+prose SizingSVGInCSS: The intrinsic dimensions must also be determined from the width and height sizing properties. If either width or height are not specified, the used value is the initial value 'auto'. 'auto' and percentage lengths must not be used to determine an intrinsic width or intrinsic height.
+
+  operation TheIntrinsicDimensionsOf(root)
+    let dimensions = Record { [[width]]: ~none~, [[height]]: ~none~, [[ratio]]: TheIntrinsicAspectRatioOf(root) }
+    let width = TheComputedValueOf(root, "width")
+    let height = TheComputedValueOf(root, "height")
+    if width is not ~auto~ and IsAPercentage(width) is false then set dimensions.[[width]] = TheLengthInPixelsOf(width, root)
+    if height is not ~auto~ and IsAPercentage(height) is false then set dimensions.[[height]] = TheLengthInPixelsOf(height, root)
+    return dimensions
+
+# Effects on vectors.
+
+prose VectorEffects: These values can be enumerated. Thereby, the effect which has these characteristics simultaneously can be specified.
+
+  operation TheVectorEffectsOf(element)
+    let value = TheComputedValueOf(element, "vector-effect")
+    if value is ~none~ then return « »
+    if value is a List then return value
+    return « value »
+
+prose VectorEffects: The host coordinate space for vector-effect is the viewport coordinate system of the furthest ancestral SVG viewport.
+
+  operation TheHostCoordinateSpaceOf(element)
+    let viewport = TheFurthestAncestralSVGViewportOf(element)
+    if viewport is null then return Matrix2D(1, 0, 0, 1, 0, 0)
+    return TheUserCoordinateSystemOf(viewport)
+
+prose InterfaceSVGTransform: The matrix IDL attribute represents the transform as a 4x4 homogeneous matrix, and on getting returns the SVGTransform's matrix object. When the matrix object is first created, its values are set to match the SVGTransform's transform function value, and is set to reflects the SVGTransform.
+
+  operation get SVGTransform.matrix(thisObject)
+    if thisObject.[[matrix object]] is ~none~ then
+      let matrix = NewObject(TheInterface("SVGMatrix"))
+      set matrix.[[reflects]] = ~an SVGTransform~
+      set matrix.[[reflected SVGTransform]] = thisObject
+      set matrix.[[read only]] = thisObject.[[read only]]
+      set thisObject.[[matrix object]] = matrix
+      perform SynchronizeTheMatrixObject(thisObject)
+    return thisObject.[[matrix object]]
+
+prose InterfaceSVGTransform: A SVGMatrix can be designated as read only, which means that attempts to modify the object will result in an exception being thrown. When assigning to any of a read only SVGMatrix's IDL attributes, or when invoking any of its mutable transform methods, a NoModificationAllowedError exception will be thrown instead of updating the internal value.
+
+  operation CheckThatAMatrixCanBeModified(matrix): normal | throw
+    if matrix is an Object with slot [[SVGMatrix]] and matrix.[[read only]] is true then return ThrowCompletion(NewDOMException("NoModificationAllowedError"))
+    return ~unused~
+
+prose InterfaceSVGAnimatedTransformList: The baseVal and animVal IDL attributes represent the value of the reflected presentation attribute. On getting baseVal or animVal, an SVGTransformList object is returned that reflects the given presentation attribute.
+
+  operation get SVGAnimatedTransformList.baseVal(thisObject)
+    return TheListThatReflects(thisObject, "SVGTransformList", ~base value~)
+
+prose InterfaceSVGAnimatedTransformList: The baseVal and animVal IDL attributes represent the value of the reflected presentation attribute. On getting baseVal or animVal, an SVGTransformList object is returned that reflects the given presentation attribute.
+
+  operation get SVGAnimatedTransformList.animVal(thisObject)
+    return TheListThatReflects(thisObject, "SVGTransformList", ~animated value~)
+
+prose InterfaceSVGAnimatedPreserveAspectRatio: The baseVal and animVal IDL attributes represent the current non-animated value of the reflected 'preserveAspectRatio' attribute. On getting baseVal or animVal, an SVGPreserveAspectRatio object is returned that reflects the base value of the 'preserveAspectRatio' attribute on the SVG element that the object with the reflecting IDL attribute of type SVGAnimatedPreserveAspectRatio was obtained from.
+
+  operation get SVGAnimatedPreserveAspectRatio.baseVal(thisObject)
+    return TheObjectThatReflects(thisObject, "SVGPreserveAspectRatio", ~base value~)
+
+prose InterfaceSVGAnimatedPreserveAspectRatio: The baseVal and animVal IDL attributes represent the current non-animated value of the reflected 'preserveAspectRatio' attribute. On getting baseVal or animVal, an SVGPreserveAspectRatio object is returned that reflects the base value of the 'preserveAspectRatio' attribute on the SVG element that the object with the reflecting IDL attribute of type SVGAnimatedPreserveAspectRatio was obtained from.
+
+  operation get SVGAnimatedPreserveAspectRatio.animVal(thisObject)
+    return TheObjectThatReflects(thisObject, "SVGPreserveAspectRatio", ~animated value~)
+
+# How exact a viewer has to be.
+
+prose ConformingSVGViewers: ( single ) CTM = ( single ) ( ( double ) [ a 1 c 1 e 1 b 1 d 1 f 1 0 0 1 ] ⋅ ( double ) [ a 2 c 2 e 2 b 2 d 2 f 2 0 0 1 ] )
+
+  operation Multiplied(first, second)
+    let a = first.[[a]] * second.[[a]] + first.[[c]] * second.[[b]]
+    let b = first.[[b]] * second.[[a]] + first.[[d]] * second.[[b]]
+    let c = first.[[a]] * second.[[c]] + first.[[c]] * second.[[d]]
+    let d = first.[[b]] * second.[[c]] + first.[[d]] * second.[[d]]
+    let e = first.[[a]] * second.[[e]] + first.[[c]] * second.[[f]] + first.[[e]]
+    let f = first.[[b]] * second.[[e]] + first.[[d]] * second.[[f]] + first.[[f]]
+    return Matrix2D(a, b, c, d, e, f)
+
+# The rendering tree.
+
+prose Definitions: An element that has a direct representation in the rendering tree for the current document. Includes a rendered instance of an element in a use-element shadow tree. Does not include elements that affect rendering as the source definition of re-used graphics but are not directly rendered themselves. See Rendered versus non-rendered elements
+
+  operation IsARenderedElement(element)
+    if IsANonRenderedElement(element) is true then return false else return true
+
+prose Definitions: An element that does not have a direct representation in the rendering tree for the current document. It may nonetheless affect the rendering tree as re-used graphics or graphical effects. See Rendered versus non-rendered elements.
+
+  operation IsANonRenderedElement(element)
+    let node = element
+    while node is not null and IsAnElement(node) is true
+      if IsNotRenderedItself(node) is true then return true
+      set node = TheParentInTheRenderedTreeOf(node)
+    return false
+
+prose Definitions: Any element type that is never directly rendered, regardless of context or display style value. It includes the following elements: 'clipPath', 'defs', 'desc', 'linearGradient', 'marker', 'mask', 'metadata', 'pattern', 'radialGradient', 'script', 'style' and 'title'; it also includes a 'symbol' element that is not the instance root of a use-element shadow tree.
+
+  operation IsANeverRenderedElement(element)
+    if IsAnSVGElementNamedOneOf(element, « "clipPath", "defs", "desc", "linearGradient", "marker", "mask", "metadata", "pattern", "radialGradient", "script", "style", "title" ») is true then return true
+    if IsAnSVGElementNamed(element, "symbol") is false then return false
+    if IsTheInstanceRootOfItsTree(element) is true then return false else return true
+
+prose Definitions: Any element type that is never directly rendered, regardless of context or display style value. It includes the following elements: 'clipPath', 'defs', 'desc', 'linearGradient', 'marker', 'mask', 'metadata', 'pattern', 'radialGradient', 'script', 'style' and 'title'; it also includes a 'symbol' element that is not the instance root of a use-element shadow tree.
+
+  operation IsTheInstanceRootOfItsTree(element)
+    if IsAnElementInstance(element) is false then return false
+    if TheInstanceRootOf(Root(element).[[host]]) is element then return true
+    return false
+
+prose Definitions: Any element type that can have a direct representation in the rendering tree, as a graphic, container, text, audio, or animation. It includes the following elements: 'a', 'circle', 'ellipse', 'foreignObject', 'g', 'image', 'line', 'path', 'polygon', 'polyline', 'rect', 'svg', 'switch', 'text', 'textPath', 'tspan' and 'use'; it also includes a 'symbol' element that is the instance root of a use-element shadow tree.
+
+  operation IsARenderableElement(element)
+    if IsAnSVGElementNamedOneOf(element, « "a", "circle", "ellipse", "foreignObject", "g", "image", "line", "path", "polygon", "polyline", "rect", "svg", "switch", "text", "textPath", "tspan", "use" ») is true then return true
+    if IsAnSVGElementNamed(element, "symbol") is false then return false
+    return IsTheInstanceRootOfItsTree(element)
+
+prose Rendered-vs-NonRendered: never-rendered element types
+
+  operation IsNotRenderedItself(element)
+    if IsShadowIncludingDetached(element) is true then return true
+    return IsLeftOutItself(element)
+
+helper Rendered-vs-NonRendered: what keeps an element from being drawn wherever it is, also in the copy of a marker
+
+  operation IsLeftOutItself(element)
+    if IsANeverRenderedElement(element) is true then return true
+    if IsExcludedByConditionalProcessing(element) is true then return true
+    if TheUsedDisplayOf(element) is ~none~ then return true
+    if IsRenderedInAForeignObject(element) is false then return true
+    return false
+
+helper Rendered-vs-NonRendered: whether an element is drawn: in the rendering tree, or as part of the `clipPath`, `marker`, `mask` or `pattern` that something refers to
+
+  operation IsDrawn(element)
+    let effect = TheReferencedEffectAround(element)
+    if effect is null then return IsARenderedElement(element)
+    let node = element
+    while node is not effect
+      if IsLeftOutItself(node) is true then return false
+      set node = TheParentInTheRenderedTreeOf(node)
+    return true
+
+prose Rendered-vs-NonRendered: detached from the DOM tree
+
+  operation IsShadowIncludingDetached(element)
+    if IsConnected(element) is true then return false else return true
+
+prose Rendered-vs-NonRendered: do not contribute to the net geometry of clipping paths or masks when they are descendants of a 'clipPath' or 'mask'
+
+  operation ContributesToAClippingPathOrMask(element, effect)
+    let node = element
+    while node is not null and node is not effect
+      if IsLeftOutItself(node) is true then return false
+      set node = TheParentInTheRenderedTreeOf(node)
+    return true
+
+prose Rendered-vs-NonRendered: Non-rendered elements are not represented in the document accessibility tree. Nonetheless, they remain part of the document model, and participate in style inheritance and cascade.
+
+  operation IsInTheAccessibilityTree(element)
+    if IsANonRenderedElement(element) is true then return false
+    return IsIncludedInTheAccessibilityTree(element)
+
+prose VisibilityControl: When applied to a graphics element or 'use' element, setting visibility to hidden or collapse results in the element not being painted. It is, however, still part of the rendering tree. It may be sensitive to pointer events (depending on the value of pointer-events), may receive focus (depending on the value of 'tabindex'), contributes to bounding box calculations and clipping paths, and does affect text layout.
+
+  operation IsPainted(element)
+    if IsDrawn(element) is false then return false
+    if IsAffectedByVisibility(element) is false then return true
+    if TheComputedValueOf(element, "visibility") is one of (~hidden~, ~collapse~) then return false
+    return true
+
+prose VisibilityControl: The visibility property only directly affects the rendering of graphics elements, text content elements, and the 'a' element when it is a child of text content element. Since visibility is an inherited property, however, although it has no effect on a 'use' element or container element itself, its inherited value can affect descendant elements.
+
+  operation IsAffectedByVisibility(element)
+    if IsAGraphicsElement(element) is true or IsATextContentElement(element) is true then return true
+    if IsAnSVGElementNamed(element, "a") is false then return false
+    return IsATextContentElement(TheParentInTheRenderedTreeOf(element))
+
+# Graphics that are used again.
+
+prose ReusedGraphics: For blending purposes, the 'use' element forms a non-isolated group.
+
+  operation IsANonIsolatedGroup(element)
+    if IsAnSVGElementNamed(element, "use") is true and IsMadeIsolatedByAnEffect(element) is false then return true
+    if IsAGraphicsElement(element) is true and IsMadeIsolatedByAnEffect(element) is false then return true
+    return false
+
+prose ReusedGraphics: In contrast, graphical effects elements generate a self-contained SVG fragment which is rendered independently as a stacking context and an isolated group. The canvas for this fragment is scaled The graphical effect element's child content is rendered and composited into this canvas. The flattened canvas as a whole is treated as a vector image when compositing and blending with other paint layers
+
+  operation RenderAGraphicalEffect(effect, matrix)
+    let layers = « »
+    for each child in TheChildrenThatContributeTo(effect) do set layers = #listConcat(layers, TheLayersOf(child))
+    return CompositeAGroup(layers, TheTransparentBackdrop(), true, matrix)
+
+prose PaintersModel: SVG uses a *"painters model"* of rendering. Paint is applied in successive operations to the output device such that each operation paints onto some area of the output device, possibly obscuring paint that has previously been laid down. After each object or group is painted, it becomes part of the background for the next painting operation. SVG 2 supports advanced blending modes and compositing operations that control how each painting operation interacts with the background. The rules governing these painting operations are outlined in the Compositing and Blending Specification.
+
+  operation PaintInOrder(layers, backdrop)
+    let count = #listLength(layers)
+    if count = 0 then return backdrop
+    return ThePaintedOver(#last(layers), TheBackdropOf(layers, count - 1, backdrop))
+
+prose TermStackingContext: By default, elements are painted in document order: an element that appears later in the markup is painted on top of an element that appears earlier. Elements are grouped into stacking contexts, which collect a set of elements and paint them as a unit.
+
+  operation TheStackingContextOf(element)
+    let node = TheParentInTheRenderedTreeOf(element)
+    while node is not null and IsAnElement(node) is true
+      if EstablishesAStackingContext(node) is true then return node
+      set node = TheParentInTheRenderedTreeOf(node)
+    return null
+
+prose RenderingOrder: Stacking contexts can contain further stacking contexts. A stacking context is atomic from the point of view of its parent stacking context: when the parent determines paint order, the child stacking context is treated as a single indivisible item. No element from outside can be painted between elements inside it.
+
+  operation TheLayersOf(element)
+    if IsDrawn(element) is false or IsRenderingDisabled(element) is true then return « »
+    if EstablishesAStackingContext(element) is true then
+      let group = Record { [[kind]]: ~group~, [[element]]: element, [[layers]]: TheLayersInAStackingContext(element) }
+      let clip = ~none~
+      if EstablishesANewSVGViewport(element) is true then set clip = TheClipOfAViewport(element)
+      if clip is ~none~ then return « group »
+      return « ClippedToTheRectangle(group, clip, TheUserCoordinateSystemOf(element)) »
+    return #listConcat(TheOwnLayersOf(element), TheLayersOfTheChildrenOf(element))
+
+prose RenderingOrder: the background and borders of the element forming the stacking context, if any
+
+  operation TheLayersInAStackingContext(element)
+    let layers = TheLayersOfTheBackgroundAndTheBordersOf(element)
+    set layers = #listConcat(layers, TheOwnLayersOf(element))
+    return #listConcat(layers, TheLayersOfTheChildrenOf(element))
+
+prose RenderingOrder: descendants, in tree order
+
+  operation TheLayersOfTheChildrenOf(element)
+    let layers = « »
+    if IsAnSVGElementNamed(element, "foreignObject") is true then return layers
+    for each child in TheChildrenToRenderOf(element)
+      if IsAnElement(child) is true and IsAnUnknownElement(child) is false then set layers = #listConcat(layers, TheLayersOf(child))
+    return layers
+
+prose EstablishingStackingContex: A new stacking context must be established at an SVG element for its descendants if any of the following conditions are met. For the property-based conditions, the property must apply to the element and have the given computed value.
+
+  operation EstablishesAStackingContext(element)
+    if IsTheOutermostSVGElement(element) is true then return true
+    if IsAnSVGElementNamedOneOf(element, « "foreignObject", "image", "marker", "mask", "pattern", "symbol", "use" ») is true then return true
+    if IsAnSVGElementNamed(element, "svg") is true and TheComputedValueOf(element, "overflow") is not ~visible~ then return true
+    if TheComputedValueOf(element, "clip") is not ~auto~ and DoesClipApplyTo(element) is true then return true
+    if DoesMaskingEstablishAStackingContext(element) is true or TheComputedValueOf(element, "filter") is not ~none~ then return true
+    if TheComputedValueOf(element, "opacity") is not 1 then return true
+    return EstablishesAStackingContextByAnotherSpecification(element)
+
+# Groups.
+
+prose Grouping: Grouping elements, such as the 'g' element (see container elements ) create a compositing group. Similarly, a 'use' element creates a compositing group for its shadow content. The Compositing and Blending specification normatively describes how to render compositing groups. In SVG, effects may be applied to a group. For example, opacity, filters or masking. These effects are applied to the rendered result of the group immediately before any transforms on the group are applied, which are applied immediately before the group is blended and composited with the group backdrop. Applying any such effects to a group makes that group isolated. Thus, rendering a compositing group follows the following steps: If the group is isolated:
+
+  operation IsMadeIsolatedByAnEffect(element)
+    return HasAFeatureThatIsolates(element)
+
+prose Grouping: The initial backdrop is set to a new buffer initialised with rgba(0,0,0,0)
+
+  operation TheTransparentBackdrop()
+    return Record { [[kind]]: ~backdrop~, [[color]]: TransparentBlack(), [[layers]]: « » }
+
+prose Grouping: The contents of the group that are graphics elements or 'g' elements are rendered in order, onto the initial backdrop
+
+  operation TheContentsOfAnIsolatedGroup(layers)
+    return PaintInOrder(layers, TheTransparentBackdrop())
+
+prose Grouping: filters and other effects that modify the group canvas are applied
+
+  operation TheGroupAfterItsEffects(element, contents)
+    let result = contents
+    if element is ~none~ then return result
+    set result = FilteredBy(TheComputedValueOf(element, "filter"), result, element)
+    set result = ClippedBy(result, element)
+    set result = MaskedBy(result, element)
+    if DoesOpacityApplyTo(element) is false then return result
+    return WithTheOpacity(TheComputedValueOf(element, "opacity"), result)
+
+prose Grouping: Group transforms are applied
+
+  operation TheGroupAfterItsTransform(contents, matrix)
+    return TransformedInto(contents, matrix)
+
+prose Grouping: The group canvas is blended and composited with the group backdrop
+
+  operation CompositeAnIsolatedGroup(element, layers, backdrop, matrix)
+    let contents = TheGroupAfterItsTransform(TheContentsOfAnIsolatedGroup(layers), matrix)
+    if element is ~none~ then return ThePaintedOver(contents, backdrop)
+    return TheElementInItsGroup(element, contents, backdrop)
+
+prose Grouping: The initial backdrop is set to the group backdrop
+
+  operation TheInitialBackdropOfAGroup(isIsolated, backdrop)
+    return TheInitialBackdrop(isIsolated, backdrop)
+
+prose Grouping: The contents of the group that are graphics elements or 'g' elements are rendered in order, onto the initial backdrop. The group transforms are applied to each element as they are rendered.
+
+  operation CompositeAGroup(layers, backdrop, isIsolated, matrix)
+    if isIsolated is true then return CompositeAnIsolatedGroup(~none~, layers, backdrop, matrix)
+    let transformed = « »
+    for each layer in layers do #append(TransformedInto(layer, matrix), transformed)
+    return PaintInOrder(transformed, TheInitialBackdropOfAGroup(isIsolated, backdrop))
+
+prose ObjectAndGroupOpacityProperties: These four opacity properties are involved in intermediate rendering operations. Object and group opacity however can be thought of as a post-processing operation. Conceptually, the object or group to which opacity applies is rendered into an RGBA offscreen image. The offscreen image as whole is then blended into the canvas with the specified opacity value used uniformly across the offscreen image. Thus, the presence of opacity causes the group to be isolated.
+
+  operation WithTheOpacity(opacity, image)
+    if opacity is 1 then return image
+    return Record { [[kind]]: ~group~, [[element]]: ~none~, [[layers]]: « image », [[opacity]]: TheClampedOpacity(opacity) }
+
+prose ObjectAndGroupOpacityProperties: The opacity property applies to the following SVG elements: 'svg', 'g', 'symbol', 'marker', 'a', 'switch', 'use' and graphics elements.
+
+  operation DoesOpacityApplyTo(element)
+    if IsAnSVGElementNamedOneOf(element, « "svg", "g", "symbol", "marker", "a", "switch", "use" ») is true then return true
+    return IsAGraphicsElement(element)
+
+# Shapes, text and images.
+
+prose PaintingShapesAndText: For certain types of shapes, marker symbols (which themselves can consist of any combination of shapes, text and images) can be drawn at positions along the shape boundary. Each marker symbol is painted as if its graphical content were expanded into the SVG document tree just after the shape object which is using the given marker symbol. The graphical contents of a marker symbol are rendered using the same methods as graphics elements. Marker symbols are not applicable to text.
+
+  operation CanHaveMarkers(element)
+    if IsATextContentElement(element) is true then return false
+    return IsAnSVGElementNamedOneOf(element, « "path", "line", "polyline", "polygon", "rect", "circle", "ellipse" »)
+
+prose PaintingShapesAndText: The order in which fill, stroke and markers are painted is determined by the paint-order property. The default is that fill is painted first, then the stroke, and then the marker symbols. The marker symbols are rendered in order along the outline of the shape, from the start of the shape to the end of the shape.
+
+  operation TheOwnLayersOf(element)
+    if IsPainted(element) is false then return « »
+    if IsAGraphicsElement(element) is false then return « »
+    if IsAnSVGElementNamedOneOf(element, « "image", "foreignObject" ») is true then
+      if IsEmbeddedContentRendered(element) is true then return « Record { [[kind]]: ~content~, [[element]]: element } » else return « »
+    if IsATextContentElement(element) is true then return TheLayersOfAText(element)
+    let layers = « »
+    for each kind in ThePaintOrderOf(element)
+      if kind is ~markers~ then set layers = #listConcat(layers, TheLayersOfTheMarkersOf(element))
+      else #append(Record { [[kind]]: kind, [[element]]: element }, layers)
+    return layers
+
+prose PaintingShapesAndText: The fill and stroke operations are entirely independent; for instance, each fill or stroke operation has its own opacity setting.
+
+  operation TheOpacityOfALayer(layer)
+    if layer.[[kind]] is ~fill~ then return TheClampedOpacity(TheComputedValueOf(layer.[[element]], "fill-opacity"))
+    if layer.[[kind]] is ~stroke~ then return TheClampedOpacity(TheComputedValueOf(layer.[[element]], "stroke-opacity"))
+    return 1
+
+prose FilteringPaintRegions: In this case the result must be as though the paint operations had been applied to an intermediate canvas initialized to transparent black, of a size determined by the rules given in Filter Effects then filtered by the processes defined in Filter Effects.
+
+  operation FilteredBy(filter, contents, element)
+    if filter is ~none~ then return contents
+    let region = TheFilterRegionOf(filter, element)
+    let canvas = PaintInOrder(« contents », TheTransparentBackdrop())
+    return TheResultOfAFilter(filter, canvas, region, element)
+
+prose ParentCompositing: In accordance with the Compositing and Blending specification, the 'svg' element always creates an isolated group. When an SVG document is a top-level document, meaning it is not embedded in another document, the root 'svg' element is considered to be the page group and is composited with a backdrop of white with 100% opacity. In all other cases, the SVG document or document fragment is composited into the parent document with opacity preserved.
+
+  operation TheBackdropOfAnSVGDocument(root)
+    if TheEmbeddingElementOf(root) is not null or root is not DocumentElement(root.[[node document]]) then return TheTransparentBackdrop()
+    return Record { [[kind]]: ~backdrop~, [[color]]: AColor("srgb", « 1, 1, 1 », 1, "rgb"), [[layers]]: « » }
+
+# Overflow.
+
+prose OverflowAndClipProperties: If the overflow property has a value of 'visible', the property has no effect (i.e., a clipping rectangle is not created).
+
+  operation DoesOverflowClip(element)
+    if TheUsedOverflowOf(element) is ~visible~ then return false
+    return DoesOverflowApplyTo(element)
+
+prose OverflowAndClipProperties: For those elements to which the overflow property can apply. If the overflow property has the value hidden or scroll, a clip, the exact size of the SVG viewport is applied.
+
+  operation DoesOverflowApplyTo(element)
+    if IsAnSVGElement(element) is false then return false
+    if IsAnSVGElementNamed(element, "svg") is true then return true
+    if #isInTable(~OverflowAndClipProperties/table-1~, "element", element.[[local name]]) then return true else return false
+
+prose OverflowAndClipProperties: Within SVG content, the value auto implies that all rendered content for child elements must be visible, either through a scrolling mechanism, or by rendering with no clip. For elements where the value of scroll results in a scrolling mechanism being used by the user agent, then a value of auto may be treated as scroll. If the user agent has no scrolling mechanism, the content would not be clipped, or the value 'scroll' is treated as hidden, then the value auto must be treated as visible
+
+  operation TheUsedOverflowOf(element)
+    let value = TheComputedValueOf(element, "overflow")
+    if value is ~auto~ then return ~visible~
+    if value is ~scroll~ and CanScroll(element) is false then return ~hidden~
+    return value
+

@@ -1,0 +1,233 @@
+# Times and how attributes write them. A time is a number of seconds from the document begin, `~indefinite~` or `~unresolved~`. What an item of `begin` or `end` says is a
+# `timing condition { [[kind]], [[offset]], … }`.
+
+prose heading-82: Thus the strict definition of the first acceptable interval for the element is the first interval that ends after the document begins. Here is some pseudo-code to get the first interval for an element. It assumes an abstract type *"Time"* that supports a compare function. It can be a resolved numeric value, the special value INDEFINITE (only used with end), and it can be the special value UNRESOLVED. Indefinite compares *"greater than"* all resolved values, and UNRESOLVED is *"greater than"* both resolved values and INDEFINITE. The code uses the instance times lists associated with the begin and end attributes, as described in the previous section.
+
+  operation IsEarlier(a, b)
+    if a is ~unresolved~ then return false
+    if b is ~unresolved~ then return true
+    if a is ~indefinite~ then return false
+    if b is ~indefinite~ then return true
+    if a < b then return true
+    return false
+
+helper 3.3.4: “MIN” of the table
+
+  operation TheEarlierOf(a, b)
+    if IsEarlier(b, a) is true then return b
+    return a
+
+prose heading-70: Clock values have the following syntax:
+
+  operation ParseAClockValue(text)
+    let parts = StrictlySplit(text, <U+003A COLON>)
+    let count = #listLength(parts)
+    if count = 1 then return ParseATimecountValue(text)
+    if count > 3 then return ~failure~
+    let hours = 0
+    if count = 3 then
+      if AreAllDigits(parts[0]) is false then return ~failure~
+      set hours = TheDecimalValueOf(parts[0])
+    let seconds = StrictlySplit(parts[count - 1], <U+002E FULL STOP>)
+    if IsANumberOfTwoDigits(parts[count - 2], 0, 59) is false or IsANumberOfTwoDigits(seconds[0], 0, 59) is false then return ~failure~
+    if #listLength(seconds) > 2 then return ~failure~
+    if #listLength(seconds) = 2 and AreAllDigits(seconds[1]) is false then return ~failure~
+    return hours * 3600 + TheDecimalValueOf(parts[count - 2]) * 60 + TheDecimalValueOf(parts[count - 1])
+
+prose heading-70: For Timecount values, the default metric suffix is *"s"* (for seconds). No embedded white space is allowed in clock values, although leading and trailing white space characters will be ignored.
+
+  operation ParseATimecountValue(text)
+    let number = text
+    let factor = 1
+    for each metric in « « "ms", 1 / 1000 », « "min", 60 », « "h", 3600 », « "s", 1 » »
+      if number is text and EndsWith(text, metric[0]) is true then
+        set number = CodeUnitSubstringByPositions(text, 0, #stringLength(text) - #stringLength(metric[0]))
+        set factor = metric[1]
+    let parts = StrictlySplit(number, <U+002E FULL STOP>)
+    if #listLength(parts) > 2 or AreAllDigits(#last(parts)) is false then return ~failure~
+    if #listLength(parts) = 2 and parts[0] is not "" and AreAllDigits(parts[0]) is false then return ~failure~
+    return TheDecimalValueOf(number) * factor
+
+helper heading-70: `DIGIT+`
+
+  operation AreAllDigits(text)
+    if text is "" then return false
+    for each c in StringToCodePoints(text)
+      if IsAnASCIIDigit(c) is false then return false
+    return true
+
+helper heading-70: `2DIGIT; range from …`
+
+  operation IsANumberOfTwoDigits(text, least, most)
+    if #stringLength(text) is not 2 or AreAllDigits(text) is false then return false
+    let number = TheDecimalValueOf(text)
+    if number < least or number > most then return false
+    return true
+
+prose heading-71: An offset value allows an optional sign on a clock value, and is used to indicate a positive or negative offset.
+
+  operation ParseAnOffsetValue(text)
+    let value = text
+    if HasASign(text) is true then set value = WithoutWhiteSpaceAround(CodeUnitSubstringToTheEnd(text, 1))
+    let clock = ParseAClockValue(value)
+    if clock is ~failure~ then return ~failure~
+    if StartsWith(text, "-") is true then return 0 - clock
+    return clock
+
+helper heading-69: “begins with a … numeric sign indicator”
+
+  operation HasASign(text)
+    if StartsWith(text, "+") is true or StartsWith(text, "-") is true then return true
+    return false
+
+helper 3.6.7: `S ::= (#x20 | #x9 | #xD | #xA)*`
+
+  operation WithoutWhiteSpaceAround(text)
+    return StripLeadingAndTrailingASCIIWhitespace(text)
+
+prose 3.2.1: A semi-colon separated list of begin values. The interpretation of a list of begin times is detailed in the section Evaluation of begin and end time lists.
+
+  operation ParseAListOfTimes(text)
+    let parts = MappedWith(StrictlySplit(text, <U+003B SEMICOLON>), steps(given part: return WithoutWhiteSpaceAround(part)))
+    if #listLength(parts) > 1 and #last(parts) is "" then set parts = #take(parts, #listLength(parts) - 1)
+    return MappedWith(parts, steps(given part: return AConditionOrIndefinite(ParseATimingSpecifier(part))))
+
+prose heading-18: A time value may conform to the defined syntax but still be invalid (e.g. if an unknown element is referenced by ID in a syncbase value). If there is such an evaluation error in an individual value in the list of begin or end values, the individual value will be will be treated as though *"indefinite"* were specified, and the rest of the list will not be processed normally. If no legal value is specified for a begin or end attribute, the element assumes an *"indefinite"* begin or end time (respectively).
+
+  operation AConditionOrIndefinite(condition)
+    if condition is ~failure~ then return timing condition { [[kind]]: ~indefinite~, [[offset]]: 0 }
+    return condition
+
+prose heading-69/1: Several of the timing specification values have a similar syntax. In addition, XML ID attributes are allowed to contain the dot '`.`' separator character. The backslash character '\' can be used to escape the dot separator within identifier and event-name references. To parse an individual item in a value-list, the following approach defines the correct interpretation.
+
+  operation ParseATimingSpecifier(text)
+    if text is "indefinite" then return timing condition { [[kind]]: ~indefinite~, [[offset]]: 0 }
+    if StartsWith(text, "wallclock") is true then return ParseAWallclockValue(text)
+    if HasASign(text) is true or DoesANumberBegin(text) is true then
+      let offset = ParseAnOffsetValue(text)
+      if offset is ~failure~ then return ~failure~
+      return timing condition { [[kind]]: ~offset~, [[offset]]: offset }
+    let at = ThePositionOfTheSignIn(text)
+    let token = WithoutWhiteSpaceAround(CodeUnitSubstringByPositions(text, 0, at))
+    let offset = 0
+    if at < #stringLength(text) then set offset = ParseAnOffsetValue(CodeUnitSubstringToTheEnd(text, at))
+    if offset is ~failure~ then return ~failure~
+    return ParseATokenOfATime(token, offset)
+
+helper heading-69: “If the value begins with a number”
+
+  operation DoesANumberBegin(text)
+    if text is "" then return false
+    if IsAnASCIIDigit(CodePointWithIndex(text, 0)) is true or StartsWith(text, ".") is true then return true
+    return false
+
+helper heading-69: where the first sign is that no backslash is in front of
+
+  operation ThePositionOfTheSignIn(text)
+    let found = #stringLength(text)
+    for each at in TheExclusiveRange(1, #stringLength(text))
+      let one = CodeUnitSubstringByPositions(text, at, at + 1)
+      if one is one of ("+", "-") and CodeUnitSubstringByPositions(text, at - 1, at) is not "\\" and found = #stringLength(text) then set found = at
+    return found
+
+prose heading-69/1: Several of the timing specification values have a similar syntax. In addition, XML ID attributes are allowed to contain the dot '`.`' separator character. The backslash character '\' can be used to escape the dot separator within identifier and event-name references. To parse an individual item in a value-list, the following approach defines the correct interpretation.
+
+  operation ParseATokenOfATime(token, offset)
+    let dot = ThePositionOfTheDotIn(token)
+    let id = ~the target element~
+    let symbol = token
+    if dot is not ~none~ then
+      set id = WithoutTheEscapesIn(CodeUnitSubstringByPositions(token, 0, dot))
+      set symbol = CodeUnitSubstringToTheEnd(token, dot + 1)
+    if symbol is "" or id is "" or IsWhiteSpaceIn(token) is true then return ~failure~
+    if id is not ~the target element~ and symbol is one of ("begin", "end") then return timing condition { [[kind]]: ~syncbase~, [[offset]]: offset, [[id]]: id, [[symbol]]: symbol }
+    if StartsWith(symbol, "repeat(") is true then return ParseARepeatValue(symbol, id, offset)
+    if StartsWith(symbol, "accessKey(") is true and id is ~the target element~ then return ParseAnAccessKeyValue(symbol, offset)
+    return timing condition { [[kind]]: ~event~, [[offset]]: offset, [[id]]: id, [[symbol]]: WithoutTheEscapesIn(symbol) }
+
+helper heading-69: the first “.” separator that no backslash is in front of
+
+  operation ThePositionOfTheDotIn(token)
+    for each at in TheExclusiveRange(0, #stringLength(token))
+      if CodeUnitSubstringByPositions(token, at, at + 1) is "." and (at = 0 or CodeUnitSubstringByPositions(token, at - 1, at) is not "\\") then return at
+    return ~none~
+
+helper heading-69: strip any leading backslash escape character
+
+  operation WithoutTheEscapesIn(text)
+    return Concatenate(StrictlySplit(text, <U+005C REVERSE SOLIDUS>), "")
+
+prose heading-73: No embedded white space is allowed between a syncbase element and a time-symbol.
+
+  operation IsWhiteSpaceIn(token)
+    if #listLength(SplitOnASCIIWhitespace(token)) > 1 then return true
+    return false
+
+prose heading-75: A repeat value has the following syntax:
+
+  operation ParseARepeatValue(symbol, id, offset)
+    if EndsWith(symbol, ")") is false then return ~failure~
+    let iteration = CodeUnitSubstringByPositions(symbol, 7, #stringLength(symbol) - 1)
+    if AreAllDigits(iteration) is false then return ~failure~
+    return timing condition { [[kind]]: ~repeat~, [[offset]]: offset, [[id]]: id, [[iteration]]: TheDecimalValueOf(iteration) }
+
+prose heading-76: An access key value has the following syntax:
+
+  operation ParseAnAccessKeyValue(symbol, offset)
+    if EndsWith(symbol, ")") is false or CodePointLength(symbol) is not 12 then return ~failure~
+    return timing condition { [[kind]]: ~access key~, [[offset]]: offset, [[character]]: CodePointSubstring(symbol, 10, 1) }
+
+prose heading-77: Exactly the components shown here must be present, with exactly this punctuation.
+
+  operation ParseAWallclockValue(text)
+    if StartsWith(text, "wallclock(") is false or EndsWith(text, ")") is false then return ~failure~
+    let inner = WithoutWhiteSpaceAround(CodeUnitSubstringByPositions(text, 10, #stringLength(text) - 1))
+    let parts = StrictlySplit(inner, <U+0054 LATIN CAPITAL LETTER T>)
+    let date = ~today~
+    if #listLength(parts) = 2 then set date = ParseADate(parts[0])
+    if #listLength(parts) > 2 or date is ~failure~ then return ~failure~
+    let zone = TheZoneAtTheEndOf(#last(parts))
+    let time = ParseATimeOfDay(zone.[[time]])
+    if time is ~failure~ or zone.[[offset]] is ~failure~ then return ~failure~
+    return timing condition { [[kind]]: ~wallclock~, [[offset]]: 0, [[date]]: date, [[time]]: time, [[zone]]: zone.[[offset]] }
+
+helper heading-77: `Date ::= Years "-" Months "-" Days`
+
+  operation ParseADate(text)
+    let parts = StrictlySplit(text, <U+002D HYPHEN-MINUS>)
+    if #listLength(parts) is not 3 or #stringLength(parts[0]) is not 4 or AreAllDigits(parts[0]) is false then return ~failure~
+    if IsANumberOfTwoDigits(parts[1], 1, 12) is false or IsANumberOfTwoDigits(parts[2], 1, 31) is false then return ~failure~
+    return « TheDecimalValueOf(parts[0]), TheDecimalValueOf(parts[1]), TheDecimalValueOf(parts[2]) »
+
+helper heading-77: `WallTime ::= (HHMM-Time | HHMMSS-Time)`, in seconds
+
+  operation ParseATimeOfDay(text)
+    let parts = StrictlySplit(text, <U+003A COLON>)
+    if #listLength(parts) is not 2 and #listLength(parts) is not 3 then return ~failure~
+    if IsANumberOfTwoDigits(parts[0], 0, 23) is false or IsANumberOfTwoDigits(parts[1], 0, 59) is false then return ~failure~
+    let minutes = TheDecimalValueOf(parts[0]) * 60 + TheDecimalValueOf(parts[1])
+    if #listLength(parts) = 2 then return minutes * 60
+    let seconds = StrictlySplit(parts[2], <U+002E FULL STOP>)
+    if IsANumberOfTwoDigits(seconds[0], 0, 59) is false or #listLength(seconds) > 2 then return ~failure~
+    if #listLength(seconds) = 2 and AreAllDigits(seconds[1]) is false then return ~failure~
+    return minutes * 60 + TheDecimalValueOf(parts[2])
+
+prose heading-77: Times are expressed in local time, together with a time zone offset in hours and minutes. A time zone offset of *"+hh:mm"* indicates that the date/time uses a local time zone which is *"hh"* hours and *"mm"* minutes ahead of UTC. A time zone offset of *"-hh:mm"* indicates that the date/time uses a local time zone which is *"hh"* hours and *"mm"* minutes behind UTC.
+
+  operation TheZoneAtTheEndOf(text)
+    if EndsWith(text, "Z") is true then return Record { [[time]]: CodeUnitSubstringByPositions(text, 0, #stringLength(text) - 1), [[offset]]: 0 }
+    let at = ThePositionOfTheSignIn(text)
+    if at = #stringLength(text) then return Record { [[time]]: text, [[offset]]: ~local time~ }
+    let offset = ParseATimeOfDay(CodeUnitSubstringToTheEnd(text, at + 1))
+    if offset is not ~failure~ and CodeUnitSubstringByPositions(text, at, at + 1) is "-" then set offset = 0 - offset
+    return Record { [[time]]: CodeUnitSubstringByPositions(text, 0, at), [[offset]]: offset }
+
+prose heading-77: Wallclock values are then converted to a document time by subtracting the document wallclock begin.
+
+  operation TheDocumentTimeOfAWallclockCondition(condition, timeline)
+    let begin = timeline.[[wallclock begin]]
+    let date = condition.[[date]]
+    let offset = condition.[[zone]]
+    if offset is ~local time~ then set offset = timeline.[[time zone offset]]
+    if date is ~today~ then let day = #floor((begin + offset) / 86400) else let day = MakeDay(#toNumber(date[0]), #toNumber(date[1] - 1), #toNumber(date[2]))
+    return #toMath(day) * 86400 + condition.[[time]] - offset - begin

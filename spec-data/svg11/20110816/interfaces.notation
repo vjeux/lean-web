@@ -1,0 +1,517 @@
+# The interfaces that only SVG 1.1 has: `SVGMatrix`, `SVGPoint` and `SVGRect`, which all engines still have as their own, `SVGLocatable` with the viewports around an element, `SVGZoomAndPan`, and
+# `SVGViewSpec`. A matrix keeps its numbers where a `DOMMatrix` does, a point and a rectangle too, so that SVG 2's steps go over both.
+
+helper InterfaceSVGMatrix: what a new one is, the identity
+
+  operation initial SVGMatrix(object)
+    perform SetTheElementsInColumnMajorOrder(object, « 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 »)
+    set object.[[is 2D]] = true
+    set object.[[read only]] = false
+    set object.[[reflects]] = ~nothing~
+    set object.[[reflected SVGTransform]] = ~none~
+
+helper InterfaceSVGPoint: what a new one is
+
+  operation initial SVGPoint(object)
+    set object.[[x coordinate]] = 0
+    set object.[[y coordinate]] = 0
+
+helper InterfaceSVGRect: what a new one is
+
+  operation initial SVGRect(object)
+    set object.[[x coordinate]] = 0
+    set object.[[y coordinate]] = 0
+    set object.[[width dimension]] = 0
+    set object.[[height dimension]] = 0
+    set object.[[read only]] = false
+    set object.[[animated rect]] = ~none~
+
+# The six numbers of a matrix.
+
+prose InterfaceSVGMatrix: The _a_ component of the matrix.
+
+  operation get SVGMatrix.a(thisObject)
+    return thisObject.[[m11 element]]
+
+prose InterfaceSVGMatrix: The _a_ component of the matrix.
+
+  operation set SVGMatrix.a(thisObject, givenValue): normal | throw
+    return ? SetAnElementOfAMatrix(thisObject, 0, givenValue)
+
+prose InterfaceSVGMatrix: The _b_ component of the matrix.
+
+  operation get SVGMatrix.b(thisObject)
+    return thisObject.[[m12 element]]
+
+prose InterfaceSVGMatrix: The _b_ component of the matrix.
+
+  operation set SVGMatrix.b(thisObject, givenValue): normal | throw
+    return ? SetAnElementOfAMatrix(thisObject, 1, givenValue)
+
+prose InterfaceSVGMatrix: The _c_ component of the matrix.
+
+  operation get SVGMatrix.c(thisObject)
+    return thisObject.[[m21 element]]
+
+prose InterfaceSVGMatrix: The _c_ component of the matrix.
+
+  operation set SVGMatrix.c(thisObject, givenValue): normal | throw
+    return ? SetAnElementOfAMatrix(thisObject, 4, givenValue)
+
+prose InterfaceSVGMatrix: The _d_ component of the matrix.
+
+  operation get SVGMatrix.d(thisObject)
+    return thisObject.[[m22 element]]
+
+prose InterfaceSVGMatrix: The _d_ component of the matrix.
+
+  operation set SVGMatrix.d(thisObject, givenValue): normal | throw
+    return ? SetAnElementOfAMatrix(thisObject, 5, givenValue)
+
+prose InterfaceSVGMatrix: The _e_ component of the matrix.
+
+  operation get SVGMatrix.e(thisObject)
+    return thisObject.[[m41 element]]
+
+prose InterfaceSVGMatrix: The _e_ component of the matrix.
+
+  operation set SVGMatrix.e(thisObject, givenValue): normal | throw
+    return ? SetAnElementOfAMatrix(thisObject, 12, givenValue)
+
+prose InterfaceSVGMatrix: The _f_ component of the matrix.
+
+  operation get SVGMatrix.f(thisObject)
+    return thisObject.[[m42 element]]
+
+prose InterfaceSVGMatrix: The _f_ component of the matrix.
+
+  operation set SVGMatrix.f(thisObject, givenValue): normal | throw
+    return ? SetAnElementOfAMatrix(thisObject, 13, givenValue)
+
+prose InterfaceSVGMatrix: Raised on an attempt to change the value of a read only attribute.
+
+  operation SetAnElementOfAMatrix(matrix, place, value): normal | throw
+    perform ? CheckThatAMatrixCanBeModified(matrix)
+    let elements = TheElementsInColumnMajorOrder(matrix)
+    set elements[place] = value
+    perform SetTheElementsInColumnMajorOrder(matrix, elements)
+    perform AfterAssigningToAnAttributeOfAnSVGMatrix(matrix)
+    return ~unused~
+
+# What a matrix gives: a new one each time.
+
+prose InterfaceSVGMatrix: Performs matrix multiplication. This matrix is post-multiplied by another matrix, returning the resulting new matrix.
+
+  operation SVGMatrix.multiply(thisObject, secondMatrix)
+    return ANewDetachedSVGMatrix(Multiplied(TheNumbersOfAMatrix(thisObject), TheNumbersOfAMatrix(secondMatrix)))
+
+helper InterfaceSVGMatrix: 2x3 matrices of the form [a c e; b d f]: the six numbers of an object
+
+  operation TheNumbersOfAMatrix(matrix)
+    return Matrix2D(matrix.[[m11 element]], matrix.[[m12 element]], matrix.[[m21 element]], matrix.[[m22 element]], matrix.[[m41 element]], matrix.[[m42 element]])
+
+prose InterfaceSVGMatrix: Returns the inverse matrix.
+
+  operation SVGMatrix.inverse(thisObject): normal | throw
+    let matrix = TheNumbersOfAMatrix(thisObject)
+    perform ? CheckThatAMatrixCanBeInverted(matrix)
+    return ANewDetachedSVGMatrix(TheInverseOfA2DMatrix(matrix))
+
+prose InterfaceSVGMatrix: Raised if this matrix is not invertable.
+
+  operation CheckThatAMatrixCanBeInverted(matrix): normal | throw
+    if matrix.[[a]] * matrix.[[d]] - matrix.[[b]] * matrix.[[c]] = 0 then return ThrowCompletion(NewDOMException("InvalidStateError"))
+    return ~unused~
+
+prose InterfaceSVGMatrix: Post-multiplies a translation transformation on the current matrix and returns the resulting matrix.
+
+  operation SVGMatrix.translate(thisObject, x, y)
+    return PostMultipliedBy(thisObject, Matrix2D(1, 0, 0, 1, x, y))
+
+helper InterfaceSVGMatrix: “Post-multiplies … on the current matrix and returns the resulting matrix”
+
+  operation PostMultipliedBy(matrix, transformation)
+    return ANewDetachedSVGMatrix(Multiplied(TheNumbersOfAMatrix(matrix), transformation))
+
+prose InterfaceSVGMatrix: Post-multiplies a uniform scale transformation on the current matrix and returns the resulting matrix.
+
+  operation SVGMatrix.scale(thisObject, scaleFactor)
+    return PostMultipliedBy(thisObject, Matrix2D(scaleFactor, 0, 0, scaleFactor, 0, 0))
+
+prose InterfaceSVGMatrix: Post-multiplies a non-uniform scale transformation on the current matrix and returns the resulting matrix.
+
+  operation SVGMatrix.scaleNonUniform(thisObject, scaleFactorX, scaleFactorY)
+    return PostMultipliedBy(thisObject, Matrix2D(scaleFactorX, 0, 0, scaleFactorY, 0, 0))
+
+prose InterfaceSVGMatrix: Post-multiplies a rotation transformation on the current matrix and returns the resulting matrix.
+
+  operation SVGMatrix.rotate(thisObject, angle)
+    return PostMultipliedBy(thisObject, Turned(InRadians(angle), 0, 0))
+
+prose InterfaceSVGMatrix: Post-multiplies a rotation transformation on the current matrix and returns the resulting matrix. The rotation angle is determined by taking (+/-) atan(y/x). The direction of the vector (x, y) determines whether the positive or negative angle value is used.
+
+  operation SVGMatrix.rotateFromVector(thisObject, x, y): normal | throw
+    perform ? CheckThatAVectorHasADirection(x, y)
+    return PostMultipliedBy(thisObject, Turned(TheAngleOfAVector(x, y), 0, 0))
+
+helper InterfaceSVGMatrix: “(+/-) atan(y/x). The direction of the vector (x, y) determines whether the positive or negative angle value is used.”
+
+  operation TheAngleOfAVector(x, y)
+    if x = 0 then
+      if y > 0 then return Pi() / 2 else return 0 - Pi() / 2
+    let angle = TheInverseTangentOf(y / x)
+    if x > 0 then return angle
+    return angle + Pi()
+
+prose InterfaceSVGMatrix: Raised if one of the parameters has an invalid value.
+
+  operation CheckThatAVectorHasADirection(x, y): normal | throw
+    if x = 0 or y = 0 then return ThrowCompletion(NewDOMException("InvalidAccessError"))
+    return ~unused~
+
+prose InterfaceSVGMatrix: Post-multiplies the transformation [-1 0 0 1 0 0] and returns the resulting matrix.
+
+  operation SVGMatrix.flipX(thisObject)
+    return PostMultipliedBy(thisObject, Matrix2D(0 - 1, 0, 0, 1, 0, 0))
+
+prose InterfaceSVGMatrix: Post-multiplies the transformation [1 0 0 -1 0 0] and returns the resulting matrix.
+
+  operation SVGMatrix.flipY(thisObject)
+    return PostMultipliedBy(thisObject, Matrix2D(1, 0, 0, 0 - 1, 0, 0))
+
+prose InterfaceSVGMatrix: Post-multiplies a skewX transformation on the current matrix and returns the resulting matrix.
+
+  operation SVGMatrix.skewX(thisObject, angle)
+    return PostMultipliedBy(thisObject, Matrix2D(1, 0, TheTangentOf(InRadians(angle)), 1, 0, 0))
+
+prose InterfaceSVGMatrix: Post-multiplies a skewY transformation on the current matrix and returns the resulting matrix.
+
+  operation SVGMatrix.skewY(thisObject, angle)
+    return PostMultipliedBy(thisObject, Matrix2D(1, TheTangentOf(InRadians(angle)), 0, 1, 0, 0))
+
+# Points.
+
+prose InterfaceSVGPoint: The x coordinate.
+
+  operation get SVGPoint.x(thisObject)
+    return thisObject.[[x coordinate]]
+
+prose InterfaceSVGPoint: The x coordinate.
+
+  operation set SVGPoint.x(thisObject, givenValue): normal | throw
+    perform ? CheckThatAPointCanBeModified(thisObject)
+    set thisObject.[[x coordinate]] = givenValue
+    perform AfterAssigningToAnAttributeOfAnSVGPoint(thisObject)
+    return ~unused~
+
+prose InterfaceSVGPoint: The y coordinate.
+
+  operation get SVGPoint.y(thisObject)
+    return thisObject.[[y coordinate]]
+
+prose InterfaceSVGPoint: The y coordinate.
+
+  operation set SVGPoint.y(thisObject, givenValue): normal | throw
+    perform ? CheckThatAPointCanBeModified(thisObject)
+    set thisObject.[[y coordinate]] = givenValue
+    perform AfterAssigningToAnAttributeOfAnSVGPoint(thisObject)
+    return ~unused~
+
+prose InterfaceSVGPoint: Applies a 2x3 matrix transformation on this SVGPoint object and returns a new, transformed SVGPoint object:
+
+  operation SVGPoint.matrixTransform(thisObject, matrix)
+    let place = #first(TransformedPoints(« « thisObject.[[x coordinate]], thisObject.[[y coordinate]] » », TheNumbersOfAMatrix(matrix)))
+    return ANewDetachedSVGPoint(place[0], place[1])
+
+# Rectangles.
+
+prose InterfaceSVGRect: The _x_ coordinate of the rectangle, in user units.
+
+  operation get SVGRect.x(thisObject)
+    return thisObject.[[x coordinate]]
+
+prose InterfaceSVGRect: The _x_ coordinate of the rectangle, in user units.
+
+  operation set SVGRect.x(thisObject, givenValue): normal | throw
+    perform ? CheckThatARectangleCanBeModified(thisObject)
+    set thisObject.[[x coordinate]] = givenValue
+    if thisObject.[[animated rect]] is not ~none~ then perform WhenARectangleOfAnSVGAnimatedRectChanges(thisObject.[[animated rect]], thisObject)
+
+prose InterfaceSVGRect: The _y_ coordinate of the rectangle, in user units.
+
+  operation get SVGRect.y(thisObject)
+    return thisObject.[[y coordinate]]
+
+prose InterfaceSVGRect: The _y_ coordinate of the rectangle, in user units.
+
+  operation set SVGRect.y(thisObject, givenValue): normal | throw
+    perform ? CheckThatARectangleCanBeModified(thisObject)
+    set thisObject.[[y coordinate]] = givenValue
+    if thisObject.[[animated rect]] is not ~none~ then perform WhenARectangleOfAnSVGAnimatedRectChanges(thisObject.[[animated rect]], thisObject)
+
+prose InterfaceSVGRect: The _width_ coordinate of the rectangle, in user units.
+
+  operation get SVGRect.width(thisObject)
+    return thisObject.[[width dimension]]
+
+prose InterfaceSVGRect: The _width_ coordinate of the rectangle, in user units.
+
+  operation set SVGRect.width(thisObject, givenValue): normal | throw
+    perform ? CheckThatARectangleCanBeModified(thisObject)
+    set thisObject.[[width dimension]] = givenValue
+    if thisObject.[[animated rect]] is not ~none~ then perform WhenARectangleOfAnSVGAnimatedRectChanges(thisObject.[[animated rect]], thisObject)
+
+prose InterfaceSVGRect: The _height_ coordinate of the rectangle, in user units.
+
+  operation get SVGRect.height(thisObject)
+    return thisObject.[[height dimension]]
+
+prose InterfaceSVGRect: The _height_ coordinate of the rectangle, in user units.
+
+  operation set SVGRect.height(thisObject, givenValue): normal | throw
+    perform ? CheckThatARectangleCanBeModified(thisObject)
+    set thisObject.[[height dimension]] = givenValue
+    if thisObject.[[animated rect]] is not ~none~ then perform WhenARectangleOfAnSVGAnimatedRectChanges(thisObject.[[animated rect]], thisObject)
+
+prose InterfaceSVGRect: Raised when the rectangle corresponds to a read only attribute or when the object itself is read only.
+
+  operation CheckThatARectangleCanBeModified(rect): normal | throw
+    if rect.[[read only]] is true then return ThrowCompletion(NewDOMException("NoModificationAllowedError"))
+    return ~unused~
+
+# The viewports around an element, which only Chromium still gives.
+
+prose InterfaceSVGLocatable: The element which established the current viewport. Often, the nearest ancestor 'svg' element. Null if the current element is the outermost svg element.
+
+  operation get SVGLocatable.nearestViewportElement(thisObject)
+    return TheNearestSVGViewportOf(thisObject)
+
+prose InterfaceSVGLocatable: The farthest ancestor 'svg' element. Null if the current element is the outermost svg element.
+
+  operation get SVGLocatable.farthestViewportElement(thisObject)
+    let farthest = null
+    let node = thisObject
+    while node is not null and IsAnElement(node) is true
+      set node = TheNearestSVGViewportOf(node)
+      if node is not null then set farthest = node
+    return farthest
+
+# Magnifying and panning.
+
+prose EnableZoomAndPanControls: The outermost svg element in an SVG document fragment has attribute 'zoomAndPan', which takes the possible values of disable and magnify, with the default being magnify.
+
+  operation TheZoomAndPanOf(element)
+    let attribute = AttributeWith(element, null, "zoomAndPan")
+    if attribute is not null and attribute.[[value]] is "disable" then return "disable"
+    return "magnify"
+
+prose InterfaceSVGZoomAndPan: Corresponds to attribute 'zoomAndPan' on the given element. The value must be one of the SVG_ZOOMANDPAN_* constants defined on this interface.
+
+  operation get SVGZoomAndPan.zoomAndPan(thisObject)
+    if thisObject is an Object with slot [[SVGViewSpec]] then return TheConstantOfZoomAndPan(thisObject.[[view]].[[zoomAndPan]])
+    let attribute = AttributeWith(thisObject, null, "zoomAndPan")
+    if attribute is null then return 2
+    return TheConstantOfZoomAndPan(attribute.[[value]])
+
+prose InterfaceSVGZoomAndPan: Corresponds to value 'disable'.
+
+  operation TheConstantOfZoomAndPan(value)
+    if value is "disable" then return 1
+    return TheConstantOfAnotherZoomAndPan(value)
+
+prose InterfaceSVGZoomAndPan: Corresponds to value 'magnify'.
+
+  operation TheConstantOfAnotherZoomAndPan(value)
+    if value is "magnify" then return 2 else return 0
+
+prose InterfaceSVGZoomAndPan: Raised on an attempt to change the value of a read only attribute.
+
+  operation set SVGZoomAndPan.zoomAndPan(thisObject, givenValue): normal | throw
+    if thisObject is an Object with slot [[SVGViewSpec]] then return ThrowCompletion(NewDOMException("NoModificationAllowedError"))
+    return ? SetZoomAndPanTo(thisObject, givenValue)
+
+prose InterfaceSVGZoomAndPan: The enumeration was set to a value that is not one of predefined types. It is invalid to attempt to define a new value of this type or to attempt to switch an existing value to this type.
+
+  operation SetZoomAndPanTo(element, value): normal | throw
+    if value = 1 then return SetAnAttributeValue(element, "zoomAndPan", "disable")
+    if value = 2 then return SetAnAttributeValue(element, "zoomAndPan", "magnify")
+    throw RangeError
+
+# The view that a document began with, as an object, which WebKit has. The Record of SVG 2's `TheInitialViewOf` is what it shows.
+
+prose InterfaceSVGSVGElement: The initial view (i.e., before magnification and panning) of the current innermost SVG document fragment can be either the *"standard"* view (i.e., based on attributes on the 'svg' element such as 'viewBox') or to a *"custom"* view (i.e., a hyperlink into a particular 'view' or other element - see Linking into SVG content: IRI fragments and SVG views). If the initial view is the *"standard"* view, then this attribute is false. If the initial view is a *"custom"* view, then this attribute is true.
+
+  operation get SVGSVGElement.useCurrentView(thisObject)
+    if TheKindOfTheViewOf(thisObject) is ~standard~ then return false else return true
+
+helper InterfaceSVGSVGElement: which of the four situations it is
+
+  operation TheKindOfTheViewOf(element)
+    let document = element.[[node document]]
+    if element is not DocumentElement(document) or document.[[URL]] is null then return ~standard~
+    let fragment = document.[[URL]].[[fragment]]
+    if fragment is null or fragment is "" then return ~standard~
+    let form = TheFormOfAFragmentIdentifier(fragment)
+    if form is ~SVG view specification~ then return ~specification~
+    if form is ~media fragment~ then return ~standard~
+    let target = TheElementWithTheID(document, DecodedFragment(fragment))
+    if target is null then return ~standard~
+    if IsAnSVGElementNamed(target, "view") is true then return ~view element~
+    return ~another element~
+
+prose InterfaceSVGSVGElement: The object itself and its contents are both read only.
+
+  operation get SVGSVGElement.currentView(thisObject)
+    if thisObject.[[view object]] is ~none~ then
+      let made = NewObject(TheInterface("SVGViewSpec"))
+      set made.[[view]] = TheViewShownBy(thisObject)
+      set thisObject.[[view object]] = made
+    return thisObject.[[view object]]
+
+helper InterfaceSVGSVGElement: “The definition of the initial view”, by the situation
+
+  operation TheViewShownBy(element)
+    let kind = TheKindOfTheViewOf(element)
+    if kind is ~standard~ then return TheStandardView(element)
+    if kind is ~view element~ then return TheViewOfAViewElement(element, TheTargetOfTheLinkInto(element))
+    if kind is ~another element~ then return TheViewOfAnotherElement(TheTargetOfTheLinkInto(element))
+    return TheViewOfASpecification(element, element.[[node document]].[[url]].[[fragment]])
+
+helper InterfaceSVGSVGElement: the element that the link leads to
+
+  operation TheTargetOfTheLinkInto(element)
+    let document = element.[[node document]]
+    return TheElementWithTheID(document, DecodedFragment(document.[[URL]].[[fragment]]))
+
+prose InterfaceSVGSVGElement: the values for viewBox, preserveAspectRatio and zoomAndPan within currentView will match the values for the corresponding DOM attributes that are on SVGSVGElement directly
+
+  operation TheStandardView(element)
+    return Record { [[viewBox]]: TheTextOfAnAttribute(element, "viewBox"), [[preserveAspectRatio]]: TheTextOfAnAttribute(element, "preserveAspectRatio"), [[zoomAndPan]]: TheZoomAndPanOf(element), [[transform]]: "", [[viewTarget]]: null }
+
+prose InterfaceSVGSVGElement: the values for viewBox, preserveAspectRatio and zoomAndPan within currentView will correspond to the corresponding attributes for the given 'view' element
+
+  operation TheViewOfAViewElement(element, view)
+    let shown = TheStandardView(element)
+    for each name in « "viewBox", "preserveAspectRatio" »
+      if AttributeWith(view, null, name) is not null then perform SetAPartOfAView(shown, name, TheTextOfAnAttribute(view, name))
+    if AttributeWith(view, null, "zoomAndPan") is not null then set shown.[[zoomAndPan]] = TheZoomAndPanOf(view)
+    return shown
+
+helper InterfaceSVGViewSpec: a part of a view, by the name of its attribute
+
+  operation SetAPartOfAView(view, name, text)
+    if name is "viewBox" then set view.[[viewBox]] = text
+    if name is "preserveAspectRatio" then set view.[[preserveAspectRatio]] = text
+    if name is "zoomAndPan" then set view.[[zoomAndPan]] = text
+    if name is "transform" then set view.[[transform]] = text
+
+prose InterfaceSVGSVGElement: the values for viewBox, preserveAspectRatio and zoomAndPan within currentView will match the values for the corresponding DOM attributes that are on SVGSVGElement directly for the closest ancestor 'svg' element
+
+  operation TheViewOfAnotherElement(target)
+    let node = target
+    while IsAnSVGElementNamed(node, "svg") is false and TheParentElementOf(node) is not null do set node = TheParentElementOf(node)
+    let view = TheStandardView(node)
+    set view.[[viewTarget]] = target
+    return view
+
+prose InterfaceSVGSVGElement: the values for viewBox, preserveAspectRatio, zoomAndPan, transform and viewTarget within currentView will correspond to the values from the SVG view specification fragment identifier
+
+  operation TheViewOfASpecification(element, fragment)
+    let view = TheStandardView(element)
+    let given = TheViewSpecificationOf(fragment)
+    if given is ~not correctly formed~ then return view
+    for each name in « "viewBox", "preserveAspectRatio", "transform" »
+      if MapHas(given, name) is true then perform SetAPartOfAView(view, name, given[name])
+    if MapHas(given, "zoomAndPan") is true then perform SetAPartOfAView(view, "zoomAndPan", TheZoomAndPanInAView(given))
+    if MapHas(given, "viewTarget") is true then set view.[[viewTarget]] = TheTargetInAView(element.[[node document]], given)
+    return view
+
+prose SVGFragmentIdentifiers: The five types of SVGViewAttribute may occur in any order, but each type may only occur at most one time in a correctly formed SVGViewSpec.
+
+  operation TheViewSpecificationOf(fragment)
+    let given = MapOf()
+    for each one in TheViewAttributesOf(CodePointsFromTo(fragment, 8, CodePointLength(fragment) - 1))
+      let name = TheTextBefore(one, "(")
+      if MapHas(given, name) is true or IsAnAttributeOfAView(name) is false then return ~not correctly formed~
+      perform MapSet(given, name, TheTextInParentheses(one))
+    return given
+
+helper SVGFragmentIdentifiers: “viewBoxSpec | preserveAspectRatioSpec | transformSpec | zoomAndPanSpec | viewTargetSpec”
+
+  operation IsAnAttributeOfAView(name)
+    if name is one of ("viewBox", "preserveAspectRatio", "transform", "zoomAndPan", "viewTarget") then return true else return false
+
+prose SVGFragmentIdentifiers: ZoomAndPanParams corresponds to the parameter values for the 'zoomAndPan' attribute on the 'view' element. For example, zoomAndPan(magnify).
+
+  operation TheZoomAndPanInAView(given)
+    if given["zoomAndPan"] is "disable" then return "disable" else return "magnify"
+
+prose SVGFragmentIdentifiers: ViewTargetParams corresponds to the parameter values for the 'viewTarget' attribute on the 'view' element. For example, viewTarget(MyElementID).
+
+  operation TheTargetInAView(document, given)
+    return TheElementWithTheID(document, given["viewTarget"])
+
+prose InterfaceSVGViewSpec: Corresponds to the transform setting on the SVG View Specification.
+
+  operation get SVGViewSpec.transform(thisObject)
+    if thisObject.[[transform list]] is ~none~ then set thisObject.[[transform list]] = AReadOnlyListOfTransforms(thisObject.[[view]].[[transform]])
+    return thisObject.[[transform list]]
+
+helper InterfaceSVGViewSpec: a list of transforms that nobody can change
+
+  operation initial SVGViewSpec(object)
+    set object.[[view]] = ~none~
+    set object.[[transform list]] = ~none~
+
+helper InterfaceSVGViewSpec: a list of transforms that nobody can change
+
+  operation AReadOnlyListOfTransforms(text)
+    let list = NewObject(TheInterface("SVGTransformList"))
+    let functions = « »
+    if text is not "" then set functions = ParseAPropertyValue("transform", text)
+    for each function in functions
+      let transform = NewObject(TheInterface("SVGTransform"))
+      set transform.[[value]] = function
+      set transform.[[read only]] = true
+      #append(transform, list.[[list]])
+    set list.[[read only]] = true
+    return list
+
+prose InterfaceSVGViewSpec: Corresponds to the viewTarget setting on the SVG View Specification.
+
+  operation get SVGViewSpec.viewTarget(thisObject)
+    return thisObject.[[view]].[[viewTarget]]
+
+prose InterfaceSVGViewSpec: Corresponds to the viewBox setting on the SVG View Specification.
+
+  operation get SVGViewSpec.viewBoxString(thisObject)
+    return thisObject.[[view]].[[viewBox]]
+
+prose InterfaceSVGViewSpec: Corresponds to the preserveAspectRatio setting on the SVG View Specification.
+
+  operation get SVGViewSpec.preserveAspectRatioString(thisObject)
+    return thisObject.[[view]].[[preserveAspectRatio]]
+
+prose InterfaceSVGViewSpec: Corresponds to the transform setting on the SVG View Specification.
+
+  operation get SVGViewSpec.transformString(thisObject)
+    return thisObject.[[view]].[[transform]]
+
+prose InterfaceSVGViewSpec: Corresponds to the viewTarget setting on the SVG View Specification.
+
+  operation get SVGViewSpec.viewTargetString(thisObject)
+    let target = thisObject.[[view]].[[viewTarget]]
+    if target is null then return "" else return TheTextOfAnAttribute(target, "id")
+
+# Which command of a path is at a distance, which WebKit still says.
+
+prose InterfaceSVGPathElement: Returns the index into pathSegList which is _distance_ units along the path, utilizing the user agent's distance-along-a-path algorithm.
+
+  operation SVGPathElement.getPathSegAtLength(thisObject, distance)
+    return TheNumberOfTheCommandAt(TheCommandsOf(TheTextOfAnAttribute(thisObject, "d")), distance)
+
+prose InterfaceSVGPathElement: The index of the path segment, where the first path segment is number 0.
+
+  operation TheNumberOfTheCommandAt(commands, distance)
+    let index = TheIndexOfTheCommandAt(commands, distance)
+    if index is ~none~ then return #max(0, #listLength(commands) - 1) else return index

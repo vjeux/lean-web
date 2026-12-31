@@ -345,8 +345,70 @@ What HTML leaves open about the canvas (§4.12.5), and what holds here, the same
 | §4.12.5, what a `canvas` represents where scripts don't run | In “non-interactive, static, visual media” it is its bitmap if it had a rendering context, and “in visual media if scripting is disabled” it is its fallback content. A page can be both, when it is printed after its scripts have run | not asked: no program sees it | The first of the two, the bitmap |
 | §4.12.5.1, the greatest size of a bitmap | Nothing is said of it | A canvas that is larger keeps its size, has no pixels, and `toDataURL` gives `data:,`. In Chromium it has at most 65,535 pixels on a side and 2²⁸ in all; in WebKit 27.2 2²⁸ in all; in Firefox at most 65,535 on a side and between 2²⁸ and 2²⁹ in all, where 20,000 × 20,000 has pixels and 23,170 × 23,170 has none. An `OffscreenCanvas` with a side of 2³¹ throws a RangeError in Firefox only | A bitmap has no pixels when there is no room for a block of so many bytes, and nothing that is done to it stops |
 | §4.12.5.1.6, `arcTo` under a matrix without an inverse | “the last point in the subpath, transformed by the inverse of the current transformation matrix”, and nothing for a matrix that has none | Three things: WebKit 27.2 adds nothing, also with `lineTo` and `arc`; the other two add lines, and not to the same points | The point is (_x1_, _y1_), so a straight line goes there |
-| §4.12.5.1.22, a pixel that the edge of a clip crosses | The shape is composited “within the clipping region”, and a region has no pixels. How much of such a pixel is drawn isn't said, as nothing is said of the edges of shapes | All three draw by the covered part: 153 of 255 for 0.6. A second clip by the same path multiplies: 92 | The covered part, and the product of the parts for several clips |
+| §4.12.5.1.22, a pixel that the edge of a clip crosses | The shape is composited “within the clipping region”, and a region has no pixels. How much of such a pixel is drawn isn't said, as nothing is said of the edges of shapes | Firefox and WebKit 27.2 draw by the covered part: 153 of 255 for 0.6. A second clip by the same path multiplies: 64 for a half. Chromium does the same on a `canvas` with `willReadFrequently`, and otherwise in other ways ([disagreements.md](disagreements.md#htmls-canvas)) | The covered part, and the product of the parts for several clips |
 | §4.12.5.1.11, a pixel that the edge of `clearRect` crosses | “Let _pixels_ be the set of pixels in the specified rectangle that also intersect the current clipping region”: a pixel is in it or not, and which ones are when an edge goes through them isn't said | Firefox and WebKit 27.2 clear the covered part of a pixel, of the rectangle and of each clip: a rectangle from 10.25 on leaves 63 of 255. Chromium does the same, but for the cases in [disagreements.md](disagreements.md#htmls-canvas) | The covered part of both, as in the drawing model |
+| §4.12.5.1.19, the greatest blur of a shadow | “User agents may limit values of σ to an implementation-specific maximum value” | not asked: no page here draws one that large | 532 |
+| §4.12.5.1.15, how an image is made larger or smaller | “The user agent may use any filtering algorithm (for example bilinear interpolation or nearest-neighbor)” | A picture twice as large is made by bilinear interpolation for `low` in all three (`tests/profiles/canvas/bitmaps`, scaled low). `medium` and `high` are three different filters | bilinear interpolation for all three |
+
+## Scalable Vector Graphics (SVG) 2
+
+What SVG 2 leaves open, and what holds here, the same everywhere (spec 065). What Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2 do was seen with the pages of `tests/profiles/svg/`.
+
+| Place | What the text leaves open | What the engines do | Here |
+|---|---|---|---|
+| §5.5, `UseElement`, documents that a `use` may take | “User agents may restrict external resource documents for security reasons” | A data URL draws nothing in all three | Another origin and a data URL are refused |
+| §5.7.1, `DescriptionDefinitions`, a title that isn't rendered | It “may be referenced as part of the accessible name or description of a rendered element” | not asked: no program sees it | It counts where a rendered element names it |
+| §9.3.9, `PathDataBNF`, a number that ends in a point | “user agents may continue to accept numbers with trailing decimal points when parsing is unambiguous” | None does: `M0 0L10. 0` has length 0 in all three | It ends the data, as in the grammar |
+| §11.8.2, `TextPathAttributes`, `spacing="auto"` | “the user agent should use text-on-a-path layout algorithms to adjust the spacing” | The same places as with `exact` in all three | The same as `exact` |
+| §11.12.1, `TextSelectionImplementationNotes`, a selection that begins inside of a ligature | “the user agent can either disallow the selection to start in the middle of the glyph set or can attempt to allocate portions of the area” | not asked | It begins at the edge of the ligature |
+| §13.9, `ColorInterpolation`, `color-interpolation: auto` | “the user agent can choose either the sRGB or linearRGB spaces” | sRGB in all three | sRGB |
+| §13.10.1, `ShapeRendering`, which edges are smooth | “the user agent shall make appropriate tradeoffs” | `crispEdges` without smoothing in all three, `optimizeSpeed` in Chromium and Firefox | Both without |
+| §13.10.2, `TextRendering`, hinted glyphs | “the user agent shall make appropriate tradeoffs” | not asked | Hinted unless `geometricPrecision` is asked for |
+| §15.7, `Focus`, `focusable="true"` of SVG Tiny | “user agents should treat an element with a value of true for that attribute as focusable” | None does | None is |
+
+## Filter Effects 1
+
+What the Working Draft of Dec 18 2018 leaves open, and what holds here, the same everywhere (spec 065). What Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2 do was seen with the pages of `tests/profiles/svg/`.
+
+| Place | What the text leaves open | What the engines do | Here |
+|---|---|---|---|
+| §9.14, `feGaussianBlurElement`, a blur with a deviation of 2 or more | “For larger values of "s" (s >= 2.0), an approximation can be used: Three successive box-blurs” | Firefox takes the three box blurs, Chromium and WebKit the Gaussian: 13 and 10 of 255 at one pixel for a deviation of 2 | The box blurs |
+| §10, `ColorInterpolationFiltersProperty`, `auto` | “the user agent can choose either the sRGB or linearRGB spaces” | sRGB in Chromium and WebKit, linearRGB in Firefox | sRGB |
+
+## CSS Color 4
+
+What the Candidate Recommendation Draft of Dec 17 2026 leaves open, and what holds here, the same everywhere (spec 065). The same three were asked with `tests/profiles/svg/colors` and `colors-2`.
+
+| Place | What the text leaves open | What the engines do | Here |
+|---|---|---|---|
+| §6.2, `css-system-colors`, the colors of the system | “User agents may […] elect to return fixed values for the used value of system colors” | Each has its own: `ButtonFace` is `#efefef` in Chromium, `#e9e9ed` in Firefox and `#c0c0c0` in WebKit | Chromium's, of its light and of its dark scheme |
+| §16.2.2, `css-serialization-of-srgb`, the precision of a color in sRGB | It “must at least be sufficient to round-trip eight bit values” | Whole numbers up to 255 in all three | 8 bits, the greater one of two that are as near |
+| §16.3 to §16.5, `serializing-lab-lch`, the digits of other colors | “the number of significant figures in the serialized value, is not defined in this specification” | Six digits that count in Chromium and Firefox, six behind the point in WebKit | Six digits that count |
+
+## SVG Animations 2
+
+What the text of Dec 14 2026 leaves open, and what holds here, the same everywhere (spec 065). The same three were asked with `tests/profiles/svg/animations` and `paced`.
+
+| Place | What the text leaves open | What the engines do | Here |
+|---|---|---|---|
+| `complexDistances`, `calcMode="paced"` for lists and other types | “the animation effect is undefined. SVG user agents may choose to perform the animation as if calcMode="linear"” | As `linear` in Chromium and WebKit. Firefox takes the distance of the lists as vectors | As `linear` |
+| `AnimateTransformElement`, an animation of a transform with `to` alone | It “conflicts mathematically with the requirement for additive transform animations”, and SVG 1.1 left its behavior undefined | All three begin with the numbers of the transform that is there, if it is a single one of the same type, and else with those that change nothing | The same |
+
+## SVG Paths
+
+What the Working Draft of July 9 2015 leaves open, and what holds here (spec 065). Only Firefox 162.0.2 has the methods.
+
+| Place | What the text leaves open | What the engine does | Here |
+|---|---|---|---|
+| §7, `InterfaceSVGPathData`, the attribute `d` after `setPathData` | “Sets the sequence of path segments as the new path data”, without a word on how it is written | A space between each letter and number: `M 1 2 L 3 4 Z` | The same |
+
+## SVG 1.1
+
+What the Second Edition leaves open where SVG 2 has nothing of it, and what holds here (spec 065).
+
+| Place | What the text leaves open | What the engine does | Here |
+|---|---|---|---|
+| §10.7.3, `GlyphOrientation`, which characters `glyph-orientation-vertical: auto` turns | “The determination of which characters should be auto-rotated may vary across user agents” | WebKit alone has the property; it was asked with letters of the Latin alphabet only | Those that aren't wide by East_Asian_Width of UAX #11, which the paragraph names |
 
 ## Web IDL Standard
 

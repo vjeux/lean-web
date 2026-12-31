@@ -1,0 +1,119 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>What a stroke covers</title>
+<pre id="out"></pre>
+<script>
+// Each case: a canvas of 12 by 12 pixels and a stroke in white. What is printed are the alphas of each row, and for some points whether they are in the stroke.
+const path = (c, points, closed) => { c.beginPath(); points.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); if (closed) c.closePath(); };
+const corner = [[2, 9], [6, 3], [10, 9]];
+const cases = {
+  "a line, butt": (c) => { c.lineWidth = 3; path(c, [[2, 6], [10, 6]]); },
+  "a line, round": (c) => { c.lineWidth = 4; c.lineCap = "round"; path(c, [[3, 6], [9, 6]]); },
+  "a line, square": (c) => { c.lineWidth = 4; c.lineCap = "square"; path(c, [[3, 6], [9, 6]]); },
+  "a slanted line": (c) => { c.lineWidth = 2; path(c, [[1, 2], [11, 9]]); },
+  "a slanted line, square": (c) => { c.lineWidth = 2; c.lineCap = "square"; path(c, [[2, 3], [10, 8]]); },
+  "a corner, miter": (c) => { c.lineWidth = 2; path(c, corner); },
+  "a corner, bevel": (c) => { c.lineWidth = 2; c.lineJoin = "bevel"; path(c, corner); },
+  "a corner, round": (c) => { c.lineWidth = 3; c.lineJoin = "round"; path(c, corner); },
+  "a corner beyond the limit": (c) => { c.lineWidth = 2; c.miterLimit = 1.5; path(c, corner); },
+  "a closed triangle": (c) => { c.lineWidth = 2; path(c, corner, true); },
+  "an open triangle that ends where it began": (c) => { c.lineWidth = 2; path(c, [...corner, [2, 9]]); },
+  "a turn back, miter": (c) => { c.lineWidth = 3; path(c, [[2, 6], [9, 6], [5, 6]]); },
+  "a turn back, round": (c) => { c.lineWidth = 3; c.lineJoin = "round"; path(c, [[2, 6], [9, 6], [5, 6]]); },
+  "dashes": (c) => { c.lineWidth = 2; c.setLineDash([3, 2]); path(c, [[1, 6], [11, 6]]); },
+  "dashes with an offset": (c) => { c.lineWidth = 2; c.setLineDash([3, 2]); c.lineDashOffset = 1; path(c, [[1, 6], [11, 6]]); },
+  "dashes with a negative offset": (c) => { c.lineWidth = 2; c.setLineDash([3, 2]); c.lineDashOffset = -1; path(c, [[1, 6], [11, 6]]); },
+  "dashes around a corner": (c) => { c.lineWidth = 2; c.setLineDash([4, 2]); path(c, [[1, 2], [6, 2], [6, 11]]); },
+  "dashes of a closed square": (c) => { c.lineWidth = 2; c.setLineDash([5, 3]); path(c, [[2, 2], [10, 2], [10, 10], [2, 10]], true); },
+  "dots, round": (c) => { c.lineWidth = 3; c.lineCap = "round"; c.setLineDash([0, 4]); path(c, [[2, 6], [10, 6]]); },
+  "dots, square": (c) => { c.lineWidth = 2; c.lineCap = "square"; c.setLineDash([0, 4]); path(c, [[2, 6], [10, 6]]); },
+  "dots, butt": (c) => { c.lineWidth = 2; c.setLineDash([0, 4]); path(c, [[2, 6], [10, 6]]); },
+  "three dashes": (c) => { c.lineWidth = 2; c.setLineDash([1, 2, 3]); path(c, [[0, 6], [12, 6]]); },
+  "two subpaths with dashes": (c) => { c.lineWidth = 2; c.setLineDash([3, 1]); c.beginPath(); c.moveTo(1, 3); c.lineTo(11, 3); c.moveTo(1, 8); c.lineTo(11, 8); },
+  "an arc": (c) => { c.lineWidth = 2; c.beginPath(); c.arc(6, 6, 4, 0, 4); },
+  "a curve": (c) => { c.lineWidth = 2; c.beginPath(); c.moveTo(1, 10); c.bezierCurveTo(1, 0, 11, 0, 11, 10); },
+  "a whole circle": (c) => { c.lineWidth = 2; c.beginPath(); c.arc(6, 6, 4, 0, 2 * Math.PI); },
+  "scaled when stroked": (c) => { path(c, [[2, 6], [10, 6]]); c.lineWidth = 1; c.scale(1, 4); },
+  "scaled in one direction, a corner": (c) => { path(c, [[2, 10], [2, 2], [10, 2]]); c.lineWidth = 2; c.scale(2, 1); },
+  "scaled with dashes": (c) => { path(c, [[0, 6], [12, 6]]); c.lineWidth = 2; c.setLineDash([2, 1]); c.scale(2, 1); },
+  "one point": (c) => { c.lineWidth = 4; c.lineCap = "round"; c.beginPath(); c.moveTo(6, 6); c.lineTo(6, 6); },
+  "one point, closed": (c) => { c.lineWidth = 4; c.lineCap = "round"; c.beginPath(); c.moveTo(6, 6); c.closePath(); },
+  "a rectangle": (c) => { c.lineWidth = 2; c.beginPath(); c.rect(3, 3, 6, 5); },
+  "a sharp corner within ten": (c) => { c.lineWidth = 1; path(c, [[2, 4], [6, 5], [2, 6]]); },
+  "dashes of a closed square that meet": (c) => { c.lineWidth = 2; c.setLineDash([5, 2]); path(c, [[2, 2], [10, 2], [10, 10], [2, 10]], true); },
+  "dashes of a closed square that meet, round": (c) => { c.lineWidth = 2; c.lineCap = "round"; c.lineJoin = "bevel"; c.setLineDash([5, 2]); path(c, [[2, 2], [10, 2], [10, 10], [2, 10]], true); },
+  "an offset into a gap, round": (c) => { c.lineWidth = 3; c.lineCap = "round"; c.setLineDash([3, 4]); c.lineDashOffset = 5; path(c, [[2, 6], [10, 6]]); },
+  "a dash of nothing behind another, round": (c) => { c.lineWidth = 2; c.lineCap = "round"; c.setLineDash([2, 3, 0, 3]); path(c, [[1, 6], [11, 6]]); },
+  "a gap that ends with the line, round": (c) => { c.lineWidth = 3; c.lineCap = "round"; c.setLineDash([4, 4]); path(c, [[2, 6], [10, 6]]); },
+  "a dash that ends with the line, round": (c) => { c.lineWidth = 3; c.lineCap = "round"; c.setLineDash([2, 4]); path(c, [[2, 6], [10, 6]]); },
+  "a gap that begins at a corner": (c) => { c.lineWidth = 2; c.setLineDash([5, 3]); path(c, [[1, 2], [6, 2], [6, 11]]); },
+  "a gap of nothing at a corner": (c) => { c.lineWidth = 2; c.setLineDash([5, 0]); path(c, [[1, 2], [6, 2], [6, 11]]); },
+  "dots on a slanted line, square": (c) => { c.lineWidth = 2; c.lineCap = "square"; c.setLineDash([0, 5]); path(c, [[2, 2], [8, 10]]); },
+  "dots at a corner, square": (c) => { c.lineWidth = 2; c.lineCap = "square"; c.setLineDash([0, 4]); path(c, [[2, 3], [6, 3], [10, 9]]); },
+  "a closed line back": (c) => { c.lineWidth = 2; path(c, [[2, 6], [9, 6]], true); },
+  "a closed line back, round": (c) => { c.lineWidth = 3; c.lineJoin = "round"; path(c, [[3, 6], [9, 6]], true); },
+  "a skewed line": (c) => { path(c, [[2, 9], [6, 3], [10, 9]]); c.lineWidth = 2; c.transform(1, 0, 1, 1, 0, 0); },
+  "a flipped corner": (c) => { path(c, [[2, 9], [6, 3], [10, 9]]); c.lineWidth = 2; c.scale(-1, 1); },
+  "under a matrix without an inverse": (c) => { path(c, [[2, 6], [10, 6]]); c.lineWidth = 2; c.scale(1, 0); },
+  "an offset that ends a dash at the start, round": (c) => { c.lineWidth = 3; c.lineCap = "round"; c.setLineDash([3, 5]); c.lineDashOffset = 3; path(c, [[2, 6], [10, 6]]); },
+  "an offset of the whole pattern": (c) => { c.lineWidth = 2; c.setLineDash([3, 2]); c.lineDashOffset = 5; path(c, [[1, 6], [11, 6]]); },
+  "an offset of more than the pattern": (c) => { c.lineWidth = 2; c.setLineDash([3, 2]); c.lineDashOffset = 11; path(c, [[1, 6], [11, 6]]); },
+  "dashes of nothing": (c) => { c.lineWidth = 2; c.setLineDash([0, 0]); path(c, [[2, 6], [10, 6]]); },
+  "dashes of nothing with an offset": (c) => { c.lineWidth = 2; c.setLineDash([0, 0]); c.lineDashOffset = 2; path(c, [[2, 6], [10, 6]]); },
+  "gaps of nothing": (c) => { c.lineWidth = 2; c.setLineDash([2, 0]); path(c, [[2, 6], [10, 6]]); },
+  "a dash that ends at the end, square": (c) => { c.lineWidth = 2; c.lineCap = "square"; c.setLineDash([2, 2]); path(c, [[2, 6], [8, 6]]); },
+  "a gap that ends at the end, square": (c) => { c.lineWidth = 2; c.lineCap = "square"; c.setLineDash([2, 4]); path(c, [[2, 6], [8, 6]]); },
+  "dots of a closed square, round": (c) => { c.lineWidth = 2; c.lineCap = "round"; c.setLineDash([0, 4]); path(c, [[2, 2], [10, 2], [10, 10], [2, 10]], true); },
+  "a short subpath before a long one": (c) => { c.lineWidth = 2; c.setLineDash([2, 3]); c.beginPath(); c.moveTo(1, 3); c.lineTo(4, 3); c.moveTo(1, 8); c.lineTo(11, 8); },
+  "a closed square, round caps": (c) => { c.lineWidth = 2; c.lineCap = "round"; path(c, [[3, 3], [9, 3], [9, 9], [3, 9]], true); },
+  "a closed square with a dash over its start": (c) => { c.lineWidth = 2; c.lineCap = "square"; c.setLineDash([4, 6]); c.lineDashOffset = 2; path(c, [[3, 3], [9, 3], [9, 9], [3, 9]], true); },
+  "a corner in a dash that is cut right behind it": (c) => { c.lineWidth = 2; c.setLineDash([6, 20]); path(c, [[1, 3], [6, 3], [6, 11]]); },
+  "dots with an offset, round": (c) => { c.lineWidth = 2; c.lineCap = "round"; c.setLineDash([0, 4]); c.lineDashOffset = 1; path(c, [[2, 6], [10, 6]]); },
+  "a dash of nothing at the start behind an offset, round": (c) => { c.lineWidth = 2; c.lineCap = "round"; c.setLineDash([2, 3, 0, 3]); c.lineDashOffset = 5; path(c, [[2, 6], [10, 6]]); },
+  "dots, the last one at the end": (c) => { c.lineWidth = 2; c.lineCap = "square"; c.setLineDash([0, 3]); path(c, [[2, 6], [8, 6]]); },
+  "dots, the last one before the end": (c) => { c.lineWidth = 2; c.lineCap = "square"; c.setLineDash([0, 3]); path(c, [[2, 6], [8.5, 6]]); },
+  "a dash of nothing at the end behind another": (c) => { c.lineWidth = 2; c.lineCap = "square"; c.setLineDash([2, 4, 0, 4]); path(c, [[2, 6], [8, 6]]); },
+  "dashes of a closed triangle that meet, round joins": (c) => { c.lineWidth = 2; c.lineJoin = "round"; c.setLineDash([5, 2]); path(c, [[2, 9], [6, 3], [10, 9]], true); },
+  "a closed square without a gap at its start, butt and bevel": (c) => { c.lineWidth = 2; c.lineJoin = "bevel"; c.setLineDash([5, 2]); path(c, [[2, 2], [10, 2], [10, 10], [2, 10]], true); },
+  "dashes of a curve": (c) => { c.lineWidth = 2; c.setLineDash([3, 2]); c.beginPath(); c.moveTo(1, 10); c.quadraticCurveTo(6, -4, 11, 10); },
+  "a tight curve": (c) => { c.lineWidth = 5; c.beginPath(); c.moveTo(3, 10); c.quadraticCurveTo(6, -4, 9, 10); },
+  "an ellipse in a scaled system": (c) => { c.scale(2, 1); c.lineWidth = 2; c.beginPath(); c.arc(3, 6, 2, 0, 2 * Math.PI); },
+  "a closed square, an offset of the whole pattern": (c) => { c.lineWidth = 2; c.setLineDash([5, 2]); c.lineDashOffset = 7; path(c, [[2, 2], [10, 2], [10, 10], [2, 10]], true); },
+  "a closed square, a gap of nothing at its start": (c) => { c.lineWidth = 2; c.setLineDash([4, 0]); c.lineDashOffset = 4; path(c, [[2, 2], [10, 2], [10, 10], [2, 10]], true); },
+  "a closed square, a dash that ends at its start": (c) => { c.lineWidth = 2; c.setLineDash([4, 4]); c.lineDashOffset = 4; path(c, [[2, 2], [10, 2], [10, 10], [2, 10]], true); },
+  "a closed square, a dash that begins at its start": (c) => { c.lineWidth = 2; c.setLineDash([4, 4]); path(c, [[2, 2], [10, 2], [10, 10], [2, 10]], true); },
+  "a closed triangle that ends where it began": (c) => { c.lineWidth = 2; path(c, [...corner, [2, 9]], true); },
+  "a closed square, dots that end at its start, square": (c) => { c.lineWidth = 2; c.lineCap = "square"; c.setLineDash([0, 8]); c.lineDashOffset = 4; path(c, [[2, 2], [10, 2], [10, 10], [2, 10]], true); },
+  "a closed square, dots with one at its end only, square": (c) => { c.lineWidth = 2; c.lineCap = "square"; c.setLineDash([0, 5]); c.lineDashOffset = 3; path(c, [[2, 2], [10, 2], [10, 10], [2, 10]], true); },
+  "strokeRect": (c) => { c.lineWidth = 2; c.strokeRect(3, 3, 6, 5); c.beginPath(); },
+  "strokeRect, bevel": (c) => { c.lineWidth = 2; c.lineJoin = "bevel"; c.strokeRect(3, 3, 6, 5); c.beginPath(); },
+  "strokeRect without a width": (c) => { c.lineWidth = 2; c.strokeRect(5, 3, 0, 6); c.beginPath(); },
+  "strokeRect without a width, square caps": (c) => { c.lineWidth = 2; c.lineCap = "square"; c.strokeRect(5, 3, 0, 6); c.beginPath(); },
+  "strokeRect without a width, round joins": (c) => { c.lineWidth = 2; c.lineJoin = "round"; c.strokeRect(5, 3, 0, 6); c.beginPath(); },
+  "strokeRect without a size, square caps": (c) => { c.lineWidth = 2; c.lineCap = "square"; c.strokeRect(5, 3, 0, 0); c.beginPath(); },
+  "strokeRect with dashes": (c) => { c.lineWidth = 2; c.setLineDash([3, 2]); c.strokeRect(2, 2, 8, 8); c.beginPath(); },
+  "a rect without a height": (c) => { c.lineWidth = 2; c.lineCap = "square"; c.beginPath(); c.rect(3, 6, 6, 0); },
+  "a closed square, one dash of its whole length": (c) => { c.lineWidth = 2; c.setLineDash([32, 8]); path(c, [[2, 2], [10, 2], [10, 10], [2, 10]], true); },
+  "a closed square, one dash longer than it": (c) => { c.lineWidth = 2; c.setLineDash([40, 8]); path(c, [[2, 2], [10, 2], [10, 10], [2, 10]], true); },
+  "a closed square, a gap that ends at its start": (c) => { c.lineWidth = 2; c.setLineDash([5, 2, 3, 1]); c.lineDashOffset = 7; path(c, [[2, 2], [10, 2], [10, 10], [2, 10]], true); },
+  "dots at a corner of a closed triangle, square": (c) => { c.lineWidth = 2; c.lineCap = "square"; c.setLineDash([0, 40]); path(c, [[2, 9], [6, 3], [10, 9]], true); },
+  "two dots at one place, square": (c) => { c.lineWidth = 2; c.lineCap = "square"; c.setLineDash([0, 0, 0, 5]); path(c, [[2, 6], [10, 6]]); },
+  "a dot right behind a dash, round": (c) => { c.lineWidth = 2; c.lineCap = "round"; c.setLineDash([3, 0, 0, 3]); path(c, [[2, 6], [11, 6]]); },
+};
+const points = [[6, 6], [6, 1.8], [2.5, 9], [10.4, 9.6], [9.2, 6.4], [1.2, 6], [6, 2.1]];
+const out = {}, inside = {};
+for (const [name, draw] of Object.entries(cases)) {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 12;
+  const c = canvas.getContext("2d");
+  c.strokeStyle = "white";
+  draw(c);
+  c.stroke();
+  inside[name] = points.map(([x, y]) => c.isPointInStroke(x, y) ? 1 : 0).join("");
+  const data = c.getImageData(0, 0, 12, 12).data;
+  out[name] = Array.from({ length: 12 }, (_, y) => Array.from({ length: 12 }, (_, x) => data[(y * 12 + x) * 4 + 3]).join(" ")).join(" / ");
+}
+const said = JSON.stringify({ alphas: out, inside });
+document.getElementById("out").textContent = said;
+fetch("/answer", { method: "POST", body: said });
+</script>

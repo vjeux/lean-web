@@ -1,0 +1,10 @@
+# What Compositing and Blending 1 has in lists that are no steps, and who calls its operations.
+
+[definitions]
+blendingnonseparable: no steps
+
+[callers]
+TheRootGroup: css-position-4#painting-order
+TheBackgroundOf: css-backgrounds#layering
+IsAnIsolatedGroup: css-position-4#painting-order
+TheValueAfterTheBackgroundShorthand: css-cascade-5#shorthand-property

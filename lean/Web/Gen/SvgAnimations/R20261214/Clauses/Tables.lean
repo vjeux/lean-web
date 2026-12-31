@@ -8,6 +8,96 @@ namespace Web.Gen.SvgAnimations.R20261214
 open Ecma Ecma.Notation
 
 set_option exponentiation.threshold 16777216 in
+def «AnimationAttributesAndProperties/table-1» : List (Lit × Lit) :=
+  [
+    (.string u%"<angle>", .string u%"yes"),
+    (.string u%"<color>", .string u%"yes"),
+    (.string u%"<frequency>", .string u%"no"),
+    (.string u%"<integer>", .string u%"yes"),
+    (.string u%"<length>", .string u%"yes"),
+    (.string u%"<number>", .string u%"yes"),
+    (.string u%"<paint>", .string u%"yes"),
+    (.string u%"<percentage>", .string u%"yes"),
+    (.string u%"<time>", .string u%"no"),
+    (.string u%"URL", .string u%"no"),
+    (.string u%"All other data types used in animatable attributes and properties", .string u%"no")]
+
+set_option exponentiation.threshold 16777216 in
+def «AnimationAttributesAndProperties/table-1:1» : List (Lit × Lit) :=
+  [
+    (.string u%"<angle>", .string u%"yes"),
+    (.string u%"<color>", .string u%"yes"),
+    (.string u%"<frequency>", .string u%"no"),
+    (.string u%"<integer>", .string u%"yes"),
+    (.string u%"<length>", .string u%"yes"),
+    (.string u%"<number>", .string u%"yes"),
+    (.string u%"<paint>", .string u%"yes"),
+    (.string u%"<percentage>", .string u%"yes"),
+    (.string u%"<time>", .string u%"no"),
+    (.string u%"URL", .string u%"no"),
+    (.string u%"All other data types used in animatable attributes and properties", .string u%"no")]
+
+set_option exponentiation.threshold 16777216 in
+def «AnimationAttributesAndProperties/table-1:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"<angle>", .string u%"yes"),
+    (.string u%"<color>", .string u%"yes"),
+    (.string u%"<frequency>", .string u%"no"),
+    (.string u%"<integer>", .string u%"yes"),
+    (.string u%"<length>", .string u%"yes"),
+    (.string u%"<number>", .string u%"yes"),
+    (.string u%"<paint>", .string u%"yes"),
+    (.string u%"<percentage>", .string u%"yes"),
+    (.string u%"<time>", .string u%"no"),
+    (.string u%"URL", .string u%"no"),
+    (.string u%"All other data types used in animatable attributes and properties", .string u%"no")]
+
+set_option exponentiation.threshold 16777216 in
+def «AnimationAttributesAndProperties/table-1:1:3» : List (Lit × Lit) :=
+  [
+    (.string u%"<angle>", .string u%"yes"),
+    (.string u%"<color>", .string u%"yes"),
+    (.string u%"<frequency>", .string u%"no"),
+    (.string u%"<integer>", .string u%"yes"),
+    (.string u%"<length>", .string u%"yes"),
+    (.string u%"<number>", .string u%"yes"),
+    (.string u%"<paint>", .string u%"yes"),
+    (.string u%"<percentage>", .string u%"yes"),
+    (.string u%"<time>", .string u%"no"),
+    (.string u%"URL", .string u%"yes"),
+    (.string u%"All other data types used in animatable attributes and properties", .string u%"yes")]
+
+set_option exponentiation.threshold 16777216 in
+def «AnimationAttributesAndProperties/table-1:1:4» : List (Lit × Lit) :=
+  [
+    (.string u%"<angle>", .string u%"yes"),
+    (.string u%"<color>", .string u%"yes"),
+    (.string u%"<frequency>", .string u%"no"),
+    (.string u%"<integer>", .string u%"yes"),
+    (.string u%"<length>", .string u%"yes"),
+    (.string u%"<number>", .string u%"yes"),
+    (.string u%"<paint>", .string u%"yes"),
+    (.string u%"<percentage>", .string u%"yes"),
+    (.string u%"<time>", .string u%"no"),
+    (.string u%"URL", .string u%"yes"),
+    (.string u%"All other data types used in animatable attributes and properties", .string u%"yes")]
+
+set_option exponentiation.threshold 16777216 in
+def «AnimationAttributesAndProperties/table-1:1:5» : List (Lit × Lit) :=
+  [
+    (.string u%"<angle>", .string u%"no"),
+    (.string u%"<color>", .string u%"no"),
+    (.string u%"<frequency>", .string u%"no"),
+    (.string u%"<integer>", .string u%"no"),
+    (.string u%"<length>", .string u%"no"),
+    (.string u%"<number>", .string u%"no"),
+    (.string u%"<paint>", .string u%"no"),
+    (.string u%"<percentage>", .string u%"no"),
+    (.string u%"<time>", .string u%"no"),
+    (.string u%"URL", .string u%"no"),
+    (.string u%"All other data types used in animatable attributes and properties", .string u%"no")]
+
+set_option exponentiation.threshold 16777216 in
 def «svg-animations-attributes» : List (Lit × Lit) :=
   [
     (.string u%"HrefAttribute", .string u%"href"),

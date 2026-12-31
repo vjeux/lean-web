@@ -2,15 +2,15 @@ clause __svg__SVGAnimatedString__baseVal: The baseVal and animVal IDL attributes
 
   operation get SVGAnimatedString.baseVal(thisObject)
     if IsPresent(thisObject.[[reflected attribute]]) is false then
-      if thisObject.[[deprecated attribute]] is present and IsPresent(thisObject.[[deprecated attribute]]) is true then return thisObject.[[deprecated attribute]].[[value]]
+      if thisObject.[[deprecated attribute]] is not ~none~ and IsPresent(thisObject.[[deprecated attribute]]) is true then return TheTextOf(thisObject.[[deprecated attribute]])
       else if HasAnInitialValue(thisObject.[[reflected attribute]]) is true then return TheInitialValueOf(thisObject.[[reflected attribute]])
       else return ""
-    else return thisObject.[[reflected attribute]].[[value]]
+    else return TheTextOf(thisObject.[[reflected attribute]])
 
 clause InterfaceSVGAnimatedString/2: On setting baseVal, the following steps are run:
 
   operation set SVGAnimatedString.baseVal(thisObject, givenValue)
     if thisObject.[[reflected attribute]].[[element]] is an Object with slot [[SVGScriptElement]] then let value = ? GetTrustedTypeCompliantString("TrustedScriptURL", thisObject.[[reflected attribute]].[[element]].[[node document]].[[Realm]].[[GlobalObject]], givenValue, "SVGScriptElement href", "script")
     else let value = givenValue
-    if IsPresent(thisObject.[[reflected attribute]]) is false and thisObject.[[deprecated attribute]] is present and IsPresent(thisObject.[[deprecated attribute]]) is true then perform SetTheDeprecatedAttribute(thisObject, value)
+    if IsPresent(thisObject.[[reflected attribute]]) is false and thisObject.[[deprecated attribute]] is not ~none~ and IsPresent(thisObject.[[deprecated attribute]]) is true then perform SetTheDeprecatedAttribute(thisObject, value)
     else perform SetTheReflectedAttribute(thisObject, value)

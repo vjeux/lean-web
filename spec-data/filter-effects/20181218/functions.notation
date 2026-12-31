@@ -1,0 +1,310 @@
+# The filter functions of CSS, their values and how these are written, combined and interpolated. A function is `filter function { [[name]], [[arguments]] }`; for `url` the argument is a
+# URL, for `drop-shadow` a Record with a color and three lengths, else a number, an angle or a length.
+
+prose supported-filter-functions: Applies a Gaussian blur to the input image. The passed parameter defines the value of the standard deviation to the Gaussian function. The parameter is specified a CSS length, but does not accept percentage values. The markup equivalent of this function is given below.
+
+  operation TheResultOfAFilterFunction(function, image, process)
+    let source = ConvertedToTheSpace(image, ~sRGB~)
+    let name = function.[[name]]
+    let argument = TheComputedArgumentOf(name, function.[[arguments]][0], process.[[element]])
+    if name is "blur" then
+      let radius = TheLengthInPixelsOf(argument, process.[[element]])
+      return FeGaussianBlur(source, « radius * process.[[scale]][0], radius * process.[[scale]][1] », process.[[edge mode]], process)
+    if name is "drop-shadow" then return TheShadowOfAnImage(source, argument, process)
+    if name is "hue-rotate" then return WithAColorMatrix(source, TheHueRotateMatrix(InDegrees(argument)), process)
+    if name is "saturate" then return WithAColorMatrix(source, TheSaturateMatrix(argument), process)
+    if name is "grayscale" then return WithAColorMatrix(source, TheGrayscaleMatrix(1 - #min(argument, 1)), process)
+    if name is "sepia" then return WithAColorMatrix(source, TheSepiaMatrix(1 - #min(argument, 1)), process)
+    return WithTransferFunctions(source, TheTransferFunctionsOf(name, argument), process)
+
+prose supported-filter-functions: Applies a drop shadow effect to the input image. A drop shadow is effectively a blurred, offset version of the input image's alpha mask drawn in a particular color, composited below the image. Values are interpreted as for box-shadow but with the optional 3rd <length> value being the standard deviation instead of blur radius. The markup equivalent of this function is given below.
+
+  operation TheShadowOfAnImage(image, shadow, process)
+    let element = process.[[element]]
+    let radius = TheLengthInPixelsOf(shadow.[[blur]], element)
+    let blurred = FeGaussianBlur(TheAlphaChannelOf(image, process), « radius * process.[[scale]][0], radius * process.[[scale]][1] », "none", process)
+    let moved = FeOffset(blurred, TheLengthInPixelsOf(shadow.[[offset-x]], element), TheLengthInPixelsOf(shadow.[[offset-y]], element), process)
+    let flood = FeFlood(ResolvedColor(shadow.[[color]], element), 1, ~sRGB~, process)
+    return FeMerge(« FeComposite("in", flood, moved, process), image », process)
+
+prose supported-filter-functions: Converts the input image to grayscale. The passed parameter defines the proportion of the conversion. A value of 100% is completely grayscale. A value of 0% leaves the input unchanged. Values between 0% and 100% are linear multipliers on the effect. Values of amount over 100% are allowed but UAs must clamp the values to 1. The markup equivalent of this function is given below.
+
+  operation TheGrayscaleMatrix(kept)
+    let red = « 0.2126 + 0.7874 * kept, 0.7152 - 0.7152 * kept, 0.0722 - 0.0722 * kept, 0, 0 »
+    let green = « 0.2126 - 0.2126 * kept, 0.7152 + 0.2848 * kept, 0.0722 - 0.0722 * kept, 0, 0 »
+    let blue = « 0.2126 - 0.2126 * kept, 0.7152 - 0.7152 * kept, 0.0722 + 0.9278 * kept, 0, 0 »
+    return #listConcat(red, green, blue, « 0, 0, 0, 1, 0 »)
+
+prose supported-filter-functions: Converts the input image to sepia. The passed parameter defines the proportion of the conversion. A value of 100% is completely sepia. A value of 0% leaves the input unchanged. Values between 0% and 100% are linear multipliers on the effect. Values of amount over 100% are allowed but UAs must clamp the values to 1. The markup equivalent of this function is given below.
+
+  operation TheSepiaMatrix(kept)
+    let red = « 0.393 + 0.607 * kept, 0.769 - 0.769 * kept, 0.189 - 0.189 * kept, 0, 0 »
+    let green = « 0.349 - 0.349 * kept, 0.686 + 0.314 * kept, 0.168 - 0.168 * kept, 0, 0 »
+    let blue = « 0.272 - 0.272 * kept, 0.534 - 0.534 * kept, 0.131 + 0.869 * kept, 0, 0 »
+    return #listConcat(red, green, blue, « 0, 0, 0, 1, 0 »)
+
+prose supported-filter-functions: Inverts the samples in the input image. The passed parameter defines the proportion of the conversion. A value of 100% is completely inverted. A value of 0% leaves the input unchanged. Values between 0% and 100% are linear multipliers on the effect. Values of amount over 100% are allowed but UAs must clamp the values to 1. The markup equivalent of this function is given below.
+
+  operation TheTransferFunctionsOf(name, amount)
+    let identity = TheIdentityFunction()
+    if name is "opacity" then return « identity, identity, identity, ATableFunction(« 0, #min(amount, 1) ») »
+    if name is "invert" then let function = ATableFunction(« #min(amount, 1), 1 - #min(amount, 1) »)
+    else if name is "brightness" then let function = ALinearFunction(amount, 0)
+    else let function = ALinearFunction(amount, 0 - amount / 2 + 1 / 2)
+    return « function, function, function, identity »
+
+helper supported-filter-functions: `type="table" tableValues="…"`
+
+  operation ATableFunction(values)
+    let function = TheIdentityFunction()
+    set function.[[type]] = "table"
+    set function.[[table]] = values
+    return function
+
+helper supported-filter-functions: `type="linear" slope="…" intercept="…"`
+
+  operation ALinearFunction(slope, intercept)
+    let function = TheIdentityFunction()
+    set function.[[type]] = "linear"
+    set function.[[slope]] = slope
+    set function.[[intercept]] = intercept
+    return function
+
+helper supported-filter-functions: “the number of degrees around the color circle”
+
+  operation InDegrees(angle)
+    if angle is a mathematical value then return angle
+    return ConvertedToDegrees(angle)
+
+# Values.
+
+prose supported-filter-functions: Negative values are not allowed.
+
+  operation IsAFilterArgumentAllowed(name, value)
+    if name is "hue-rotate" then return true
+    if name is "drop-shadow" and IsNegative(value.[[blur]]) is true then return false
+    if name is not "drop-shadow" and IsNegative(value) is true then return false
+    return true
+
+prose computed-values-of-filter-functions: Omitted values are included and compute to their defaults.
+
+  operation TheDefaultArgumentOf(name)
+    if name is "blur" then return TheUserUnits(0)
+    if name is "hue-rotate" then return ACSSAngle(0, "deg")
+    return 1
+
+prose supported-filter-functions: The initial value for interpolation is 0px.
+
+  operation TheInitialArgumentOf(name)
+    if name is "blur" then return TheUserUnits(0)
+    if name is "drop-shadow" then return Record { [[color]]: TransparentBlack(), [[offset-x]]: TheUserUnits(0), [[offset-y]]: TheUserUnits(0), [[blur]]: TheUserUnits(0) }
+    if name is "hue-rotate" then return ACSSAngle(0, "deg")
+    if name is one of ("brightness", "contrast", "opacity", "saturate") then return 1
+    return 0
+
+prose computed-values-of-filter-functions: <drop-shadow()> starts with the computed value of <color> followed by the computed value of the <length> values.
+
+  operation TheComputedArgumentOf(name, value, element)
+    if value is ~left out~ then return TheDefaultArgumentOf(name)
+    if name is "blur" then return TheUserUnits(TheLengthInPixelsOf(value, element))
+    if name is "hue-rotate" then return ACSSAngle(InDegrees(value), "deg")
+    if name is one of ("grayscale", "invert", "opacity", "sepia") then return #min(TheNumberOfAPercentage(value), 1)
+    if name is not "drop-shadow" then return TheNumberOfAPercentage(value)
+    let color = value.[[color]]
+    if color is ~left out~ then set color = ~currentcolor~
+    return Record { [[color]]: ResolvedColor(color, element), [[offset-x]]: TheUserUnits(TheLengthInPixelsOf(value.[[offset-x]], element)), [[offset-y]]: TheUserUnits(TheLengthInPixelsOf(value.[[offset-y]], element)), [[blur]]: TheUserUnits(TheLengthInPixelsOf(value.[[blur]], element)) }
+
+prose serialization-of-filter-functions: To serialize the <filter-function>, serialize as per their individual grammars, in the order the grammars are written in, avoiding <calc()> expressions where possible, serialize filter arguments as specified, avoiding <calc()> transformations, joining space-separated tokens with a single space, and following each serialized comma with a single space.
+
+  operation SerializeAFilterFunction(function)
+    let argument = function.[[arguments]][0]
+    if function.[[name]] is "drop-shadow" then
+      let lengths = Concatenate(« SerializeACSSValue(argument.[[offset-x]]), SerializeACSSValue(argument.[[offset-y]]), SerializeACSSValue(argument.[[blur]]) », " ")
+      return #stringConcat("drop-shadow(", SerializeACSSValue(argument.[[color]]), " ", lengths, ")")
+    return #stringConcat(function.[[name]], "(", SerializeACSSValue(argument), ")")
+
+# Combining and interpolating.
+
+prose addition: Given two filter values representing an base value (_baseFilterList_) and a value to add (_addedFilterList_), returns the concatenation of the the two lists: '_baseFilterList_ _addedFilterList_'.
+
+  operation AddFilters(baseFilterList, addedFilterList)
+    if baseFilterList is ~none~ then return addedFilterList
+    if addedFilterList is ~none~ then return baseFilterList
+    return #listConcat(baseFilterList, addedFilterList)
+
+helper interpolation-of-filters: “a <filter-value-list> … without <url>”
+
+  operation HasNoURL(list)
+    if some function in list satisfies (function.[[name]] is "url") then return false
+    return true
+
+helper interpolation-of-filters: “for each <filter-function> for which there is a corresponding item in each list”
+
+  operation HaveTheSameFunctionsInTheSameOrder(a, b)
+    for each index in TheExclusiveRange(0, #min(#listLength(a), #listLength(b)))
+      if a[index].[[name]] is not b[index].[[name]] then return false
+    return true
+
+helper interpolation-of-filters: “Interpolate each <filter-function> pair”
+
+  operation InterpolatedFunctionByFunction(a, b, p)
+    let list = « »
+    for each index in TheExclusiveRange(0, #listLength(a))
+      let name = a[index].[[name]]
+      #append(filter function { [[name]]: name, [[arguments]]: « InterpolateAFilterFunction(name, a[index].[[arguments]][0], b[index].[[arguments]][0], p) » }, list)
+    return list
+
+helper interpolation-of-filters: “The new added <filter-function>s must be initialized to their initial values for interpolation.”
+
+  operation WithInitialFunctionsAppendedToTheShorter(a, b)
+    let longA = a
+    let longB = b
+    let count = #listLength(a)
+    if #listLength(b) < count then set longB = #listConcat(b, TheInitialFunctionsOf(#drop(a, #listLength(b))))
+    else set longA = #listConcat(a, TheInitialFunctionsOf(#drop(b, count)))
+    return « longA, longB »
+
+helper interpolation-of-filters: “the corresponding <filter-value-list>” with initial values
+
+  operation TheInitialFunctionsOf(list)
+    let functions = « »
+    for each function in list do #append(filter function { [[name]]: function.[[name]], [[arguments]]: « TheInitialArgumentOf(function.[[name]]) » }, functions)
+    return functions
+
+helper interpolation-of-filters: “Use discrete interpolation.”
+
+  operation InterpolatedDiscretely(a, b, p)
+    if p < 1 / 2 then return a
+    return b
+
+helper interpolation-of-filter-functions: “Convert percentage values to numbers”
+
+  operation TheNumberOfAPercentage(value)
+    if IsACSSPercentage(value) is true then return value.[[percentage]] / 100
+    return value
+
+helper interpolation-of-filter-functions: “Interpolate values as number by computed value.”
+
+  operation InterpolatedAsANumber(a, b, p)
+    return a * (1 - p) + b * p
+
+helper interpolation-of-filter-functions: “Interpolate values as length by computed value.”
+
+  operation InterpolatedAsALength(a, b, p)
+    return TheUserUnits(InterpolatedAsANumber(TheLengthInPixelsOf(a, null), TheLengthInPixelsOf(b, null), p))
+
+helper interpolation-of-filter-functions: “Interpolate values as shadow list”: the color with its opacity multiplied in, and each length
+
+  operation InterpolatedAsAShadowList(a, b, p)
+    let mixed = TheColorInTheMiddle(a.[[color]], b.[[color]], p, ~no element~)
+    return Record { [[color]]: mixed, [[offset-x]]: InterpolatedAsALength(a.[[offset-x]], b.[[offset-x]], p), [[offset-y]]: InterpolatedAsALength(a.[[offset-y]], b.[[offset-y]], p), [[blur]]: InterpolatedAsALength(a.[[blur]], b.[[blur]], p) }
+
+# What SVG 2 asks this text for.
+
+helper elementdef-filter: the interfaces of the elements in the tables of this text
+
+  operation TheInterfacesOfTheFilterElements()
+    let interfaces = MapOf()
+    for each row in #tableRows(~filter-effects-elements~) do perform MapSet(interfaces, row.[[Name]], row.[[DOM Interfaces]][0])
+    return interfaces
+
+helper FilterElement: the row of an element in the tables of this text, null for one that it does not define
+
+  operation TheRowOfAFilterElement(name)
+    for each row in #tableRows(~filter-effects-elements~)
+      if row.[[Name]] is name then return row
+    return null
+
+helper FilterElement: the row of an attribute of an element in the tables of this text, null when it has none
+
+  operation TheRowOfAFilterAttribute(element, name)
+    let own = TheRowOfAFilterElement(element.[[local name]])
+    if own is null then return null
+    let id = ~none~
+    for each attribute in own.[[Attributes]]
+      if attribute[0] is name then set id = attribute[1]
+    if id is ~none~ then set id = TheIdOfASharedAttribute(own, name)
+    for each row in #tableRows(~filter-effects-attributes~)
+      if row.[[Id]] is id then return row
+    return null
+
+prose FilterEffectsRegion: The initial value for x and y is -10%.
+
+  operation TheInitialValueInASentence(id)
+    if id is one of ("element-attrdef-filter-x", "element-attrdef-filter-y") then return "-10%"
+    if id is one of ("element-attrdef-filter-width", "element-attrdef-filter-height") then return "120%"
+    if id is "element-attrdef-filter-filterunits" then return "objectBoundingBox"
+    if id is one of ("element-attrdef-fediffuselighting-surfacescale", "element-attrdef-fediffuselighting-diffuseconstant") then return "1"
+    note "A script gets 1 for a divisor that nobody gave, and the kernel is divided by its sum: docs/spec-issues/feconvolvematrix-divisor.md."
+    if id is "element-attrdef-feconvolvematrix-divisor" then return "1"
+    return ~none~
+
+helper CommonAttributes: the attributes that a summary names by their group
+
+  operation TheIdOfASharedAttribute(own, name)
+    if own.[[Groups of attributes]] contains "filter primitive attributes" then return #stringConcat("element-attrdef-filter-primitive-", name)
+    if own.[[Groups of attributes]] contains "transfer function element attributes" then return #stringConcat("element-attrdef-fecomponenttransfer-", AsciiLowercase(name))
+    return ~none~
+
+helper InterfaceSVGFEBlendElement: the constants of an interface, each with the keyword that it corresponds to
+
+  operation TheConstantsOfAFilterInterface(interface)
+    let constants = « »
+    for each row in #tableRows(~filter-effects-constants~)
+      if row.[[Interface]] is interface and StartsWith(row.[[Meaning]], "Corresponds to value ") is true then
+        #append(Record { [[Constant]]: row.[[Name]], [[Keyword]]: CodeUnitSubstringByPositions(row.[[Meaning]], 21, #stringLength(row.[[Meaning]]) - 1) }, constants)
+    return constants
+
+helper FilterElement: every attribute in the tables of this text
+
+  operation TheAttributesOfTheFilterElements()
+    return #tableRows(~filter-effects-attributes~)
+
+helper accumulation: how two values are accumulated, which the text leaves at the second one (docs/spec-issues/accumulation-of-filters.md)
+
+  operation AccumulateFilters(VA, VB)
+    if VA is ~none~ then return VB
+    if VB is ~none~ then return VA
+    if HasNoURL(VA) is false or HasNoURL(VB) is false or HaveTheSameFunctionsInTheSameOrder(VA, VB) is false then return VB
+    let list = « »
+    let both = #min(#listLength(VA), #listLength(VB))
+    for each index in TheExclusiveRange(0, both)
+      let name = VA[index].[[name]]
+      #append(filter function { [[name]]: name, [[arguments]]: « TheSumOfTwoArguments(name, VA[index].[[arguments]][0], VB[index].[[arguments]][0]) » }, list)
+    return #listConcat(list, #drop(VA, both), #drop(VB, both))
+
+helper accumulation: what both add to the initial value for interpolation, inside of the function's range
+
+  operation TheSumOfTwoArguments(name, a, b)
+    if name is "drop-shadow" then
+      let color = TheSumOfTwoColors(ThePremultiplied(TheSRGBComponentsOf(a.[[color]])), ThePremultiplied(TheSRGBComponentsOf(b.[[color]])))
+      return Record { [[color]]: color, [[offset-x]]: TheSumOfTwoLengths(a.[[offset-x]], b.[[offset-x]]), [[offset-y]]: TheSumOfTwoLengths(a.[[offset-y]], b.[[offset-y]]), [[blur]]: TheSumOfTwoLengths(a.[[blur]], b.[[blur]]) }
+    if name is "blur" then return TheSumOfTwoLengths(a, b)
+    if name is "hue-rotate" then return ACSSAngle(InDegrees(a) + InDegrees(b), "deg")
+    let sum = #max(a + b - TheInitialArgumentOf(name), 0)
+    if name is one of ("grayscale", "invert", "opacity", "sepia") then return #min(sum, 1)
+    return sum
+
+helper accumulation: two colors added with their opacity multiplied in
+
+  operation TheSumOfTwoColors(a, b)
+    let sum = « »
+    for each index in TheExclusiveRange(0, 4) do #append(#min(a[index] + b[index], 1), sum)
+    let color = TheUnpremultiplied(sum)
+    return AColor("srgb", « #min(color[0], 1), #min(color[1], 1), #min(color[2], 1) », color[3], "rgb")
+
+prose FilterCSSImageValue: The <filter()> function takes two arguments. The first argument is an <image>. The second is a filter function list as specified for the CSS filter property. The function takes the <image> parameter and applies the filter rules, returning a processing image. Filter- and filter effect regions are sized according to the concrete object size of the input <image>.
+
+  operation TheImageOfAFilterFunction(image, functions, size, scale, element)
+    let region = Rectangle(0, 0, size[0], size[1])
+    let picture = Record { [[kind]]: ~image~, [[image]]: image, [[rectangle]]: region, [[clips]]: « region », [[view]]: ~none~, [[resampling]]: TheResamplingOf(element), [[system]]: Matrix2D(1, 0, 0, 1, 0, 0) }
+    let process = filter process { [[picture]]: picture, [[element]]: element, [[region]]: region, [[scale]]: scale, [[width]]: TheNextIntegerFrom(size[0] * scale[0]), [[height]]: TheNextIntegerFrom(size[1] * scale[1]), [[edge mode]]: "duplicate", [[filter]]: ~none~, [[results]]: MapOf(), [[last]]: ~none~, [[source]]: ~none~ }
+    let source = AnImage(process, ~sRGB~, steps(given x, y: return ThePremultiplied(TheColorOfAnImageAt(picture, ThePlaceOfAPixelInUserUnits(x, y, process)))))
+    return TheResultOfAFilterList(functions, source, process)
+
+prose interpolating-filter-image: If both the starting and ending image are <filter()>s which may only differ by their used filter functions, they must be interpolated by interpolating their filter function lists as described in section Interpolation of Filters. Otherwise, they must be interpolated as generic <image>s. If the filter function interpolation can not be performed, the images must be interpolated as generic <image>s.
+
+  operation InterpolateFilterImages(a, b, p)
+    if a has field [[functions]] and b has field [[functions]] and a.[[image]] is b.[[image]] then
+      return filtered image { [[image]]: a.[[image]], [[functions]]: InterpolateFilters(a.[[functions]], b.[[functions]], p) }
+    return InterpolatedAsAnImage(a, b, p)

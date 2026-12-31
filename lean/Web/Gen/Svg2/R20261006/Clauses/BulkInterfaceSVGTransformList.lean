@@ -60,19 +60,19 @@ def «SVGTransformList.consolidate» : Alg :=
         .perform 0x06
           (.call n%"SetTheElementsInColumnMajorOrder"
             [
-              .field (.var n%"transform") n%"matrix object",
+              .call n%"TheMatrixObjectOf" [.var n%"transform"],
               .call n%"TheElementsInColumnMajorOrder" [.var n%"matrix"]]),
         .if_ 0x07
-          (.is (.field (.field (.var n%"transform") n%"matrix object") n%"is 2D")
+          (.is (.field (.call n%"TheMatrixObjectOf" [.var n%"transform"]) n%"is 2D")
             (.lit (.bool true)))
           [
             .set 0x0700 (.field (.var n%"transform") n%"value")
               (.call n%"TheTransformFunctionOf"
-                [.lit (.enum n%"matrix"), .field (.var n%"transform") n%"matrix object"])]
+                [.lit (.enum n%"matrix"), .call n%"TheMatrixObjectOf" [.var n%"transform"]])]
           [
             .set 0x0800 (.field (.var n%"transform") n%"value")
               (.call n%"TheTransformFunctionOf"
-                [.lit (.enum n%"matrix3d"), .field (.var n%"transform") n%"matrix object"])],
+                [.lit (.enum n%"matrix3d"), .call n%"TheMatrixObjectOf" [.var n%"transform"]])],
         .perform 0x09 (.call n%"AttachAListElementObject" [.var n%"transform", .var n%"thisObject"]),
         .act 0x0A .append [.var n%"transform", .field (.var n%"thisObject") n%"list"],
         .if_ 0x0B (.isPresent (.field (.var n%"thisObject") n%"reflected attribute"))

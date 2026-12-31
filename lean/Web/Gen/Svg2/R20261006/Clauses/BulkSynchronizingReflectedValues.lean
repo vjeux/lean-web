@@ -18,7 +18,8 @@ def «SynchronizeAReflectingObject» : Alg :=
           [.perform 0x0100 (.call n%"SynchronizeAListInterfaceObject" [.var n%"object"])]
           [
             .set 0x0200 (.field (.var n%"object") n%"value")
-              (.call n%"TheBaseValueOf" [.field (.var n%"object") n%"reflected attribute"])],
+              (.call n%"TheValueForAnObject"
+                [.call n%"TheBaseValueOf" [.field (.var n%"object") n%"reflected attribute"]])],
         .return_ 0x03 (.lit (.enum n%"unused"))] }
 
 def «ReserializeAReflectedContentAttribute» : Alg :=
@@ -59,80 +60,99 @@ def «ReserializeAReflectedContentAttribute» : Alg :=
                     .let_ 0x02020200 n%"keyword"
                       (.call n%"TheKeywordOfTheNumericTypeValue"
                         [.var n%"attribute", .var n%"number"])],
-                .set 0x020203 (.field (.var n%"attribute") n%"value") (.var n%"keyword")]
+                .perform 0x020203 (.call n%"SetTheTextOf" [.var n%"attribute", .var n%"keyword"])]
               [
                 .if_ 0x0203 (.isA (.var n%"value") .boolean)
                   [
                     .if_ 0x020301 (.is (.var n%"value") (.lit (.bool true)))
                       [
-                        .set 0x02030100 (.field (.var n%"attribute") n%"value")
-                          (.lit (.string u%"true"))]
+                        .perform 0x02030100
+                          (.call n%"SetTheTextOf" [.var n%"attribute", .lit (.string u%"true")])]
                       [
-                        .set 0x02030100 (.field (.var n%"attribute") n%"value")
-                          (.lit (.string u%"false"))]]
+                        .perform 0x02030100
+                          (.call n%"SetTheTextOf" [.var n%"attribute", .lit (.string u%"false")])]]
                   [
                     .if_ 0x0204 (.isA (.var n%"value") .number)
                       [
-                        .set 0x020401 (.field (.var n%"attribute") n%"value")
-                          (.call n%"ANumberInCSSSyntaxClosestTo" [.var n%"value"])]
+                        .perform 0x020401
+                          (.call n%"SetTheTextOf"
+                            [
+                              .var n%"attribute",
+                              .call n%"ANumberInCSSSyntaxClosestTo" [.var n%"value"]])]
                       [
                         .if_ 0x0205 (.isA (.var n%"value") (.withSlot n%"SVGLength"))
                           [
                             .if_ 0x020501 (.isA (.var n%"value") (.withSlot n%"SVGLength"))
                               [
-                                .set 0x02050100 (.field (.var n%"attribute") n%"value")
-                                  (.returnIfAbrupt
-                                    (.apply (.lit (.algorithm n%"get SVGLength.valueAsString"))
-                                      [.var n%"value"]))]
+                                .perform 0x02050100
+                                  (.call n%"SetTheTextOf"
+                                    [
+                                      .var n%"attribute",
+                                      .mustBeNormal
+                                        (.apply (.lit (.algorithm n%"get SVGLength.valueAsString"))
+                                          [.var n%"value"])])]
                               [
-                                .set 0x02050100 (.field (.var n%"attribute") n%"value")
-                                  (.returnIfAbrupt
-                                    (.apply (.lit (.algorithm n%"get SVGAngle.valueAsString"))
-                                      [.var n%"value"]))]]
+                                .perform 0x02050100
+                                  (.call n%"SetTheTextOf"
+                                    [
+                                      .var n%"attribute",
+                                      .mustBeNormal
+                                        (.apply (.lit (.algorithm n%"get SVGAngle.valueAsString"))
+                                          [.var n%"value"])])]]
                           [
                             .if_ 0x0206 (.isA (.var n%"value") (.withSlot n%"SVGAngle"))
                               [
                                 .if_ 0x020601 (.isA (.var n%"value") (.withSlot n%"SVGLength"))
                                   [
-                                    .set 0x02060100 (.field (.var n%"attribute") n%"value")
-                                      (.returnIfAbrupt
-                                        (.apply (.lit (.algorithm n%"get SVGLength.valueAsString"))
-                                          [.var n%"value"]))]
+                                    .perform 0x02060100
+                                      (.call n%"SetTheTextOf"
+                                        [
+                                          .var n%"attribute",
+                                          .mustBeNormal
+                                            (.apply
+                                              (.lit (.algorithm n%"get SVGLength.valueAsString"))
+                                              [.var n%"value"])])]
                                   [
-                                    .set 0x02060100 (.field (.var n%"attribute") n%"value")
-                                      (.returnIfAbrupt
-                                        (.apply (.lit (.algorithm n%"get SVGAngle.valueAsString"))
-                                          [.var n%"value"]))]]
+                                    .perform 0x02060100
+                                      (.call n%"SetTheTextOf"
+                                        [
+                                          .var n%"attribute",
+                                          .mustBeNormal
+                                            (.apply
+                                              (.lit (.algorithm n%"get SVGAngle.valueAsString"))
+                                              [.var n%"value"])])]]
                               [
-                                .if_ 0x0207 (.isA (.var n%"value") (.withSlot n%"DOMRect"))
+                                .if_ 0x0207 (.isA (.var n%"value") (.withSlot n%"SVGRect"))
                                   [
                                     .let_ 0x020701 n%"components"
                                       (.list
                                         [
-                                          .returnIfAbrupt
-                                            (.apply (.lit (.algorithm n%"get DOMRectReadOnly.x"))
+                                          .mustBeNormal
+                                            (.apply (.lit (.algorithm n%"get SVGRect.x"))
                                               [.var n%"value"]),
-                                          .returnIfAbrupt
-                                            (.apply (.lit (.algorithm n%"get DOMRectReadOnly.y"))
+                                          .mustBeNormal
+                                            (.apply (.lit (.algorithm n%"get SVGRect.y"))
                                               [.var n%"value"]),
-                                          .returnIfAbrupt
-                                            (.apply
-                                              (.lit (.algorithm n%"get DOMRectReadOnly.width"))
+                                          .mustBeNormal
+                                            (.apply (.lit (.algorithm n%"get SVGRect.width"))
                                               [.var n%"value"]),
-                                          .returnIfAbrupt
-                                            (.apply
-                                              (.lit (.algorithm n%"get DOMRectReadOnly.height"))
+                                          .mustBeNormal
+                                            (.apply (.lit (.algorithm n%"get SVGRect.height"))
                                               [.var n%"value"])]),
                                     .let_ 0x020702 n%"serializedComponents"
                                       (.call n%"NumbersInCSSSyntaxClosestTo" [.var n%"components"]),
-                                    .set 0x020703 (.field (.var n%"attribute") n%"value")
-                                      (.call n%"StringConcatenate"
-                                        [.var n%"serializedComponents", .lit (.string u%" ")])]
+                                    .perform 0x020703
+                                      (.call n%"SetTheTextOf"
+                                        [
+                                          .var n%"attribute",
+                                          .call n%"Concatenate"
+                                            [.var n%"serializedComponents", .lit (.string u%" ")]])]
                                   [
                                     .if_ 0x0208 (.isA (.var n%"value") .string)
                                       [
-                                        .set 0x020801 (.field (.var n%"attribute") n%"value")
-                                          (.var n%"value")]
+                                        .perform 0x020801
+                                          (.call n%"SetTheTextOf"
+                                            [.var n%"attribute", .var n%"value"])]
                                       [
                                         .if_ 0x0209
                                           (.or
@@ -164,7 +184,7 @@ def «ReserializeAReflectedContentAttribute» : Alg :=
                                                               (.withSlot n%"SVGLength"))
                                                             [
                                                               .return_ 0x0209020201
-                                                                (.returnIfAbrupt
+                                                                (.mustBeNormal
                                                                   (.apply
                                                                     (.lit
                                                                       (.algorithm
@@ -173,7 +193,7 @@ def «ReserializeAReflectedContentAttribute» : Alg :=
                                                             [
                                                               .if_ 0x02090203
                                                                 (.isA (.var n%"element")
-                                                                  (.withSlot n%"DOMPoint"))
+                                                                  (.withSlot n%"SVGPoint"))
                                                                 [
                                                                   .let_ 0x020902030101 n%"string"
                                                                     (.lit (.string u%"")),
@@ -215,10 +235,7 @@ def «ReserializeAReflectedContentAttribute» : Alg :=
                                                                       .return_ 0x0209020401
                                                                         (.call
                                                                           n%"TheSerializationOfAMatrixObject"
-                                                                          [
-                                                                            .field
-                                                                              (.var n%"element")
-                                                                              n%"matrix object"])]
+                                                                          [.var n%"element"])]
                                                                     [
                                                                       .if_ 0x02090205
                                                                         (.isA (.var n%"element")
@@ -227,10 +244,14 @@ def «ReserializeAReflectedContentAttribute» : Alg :=
                                                                           .return_ 0x0209020501
                                                                             (.var n%"element")] []]]]],
                                                       .return_ 0x02090206 (.lit (.enum n%"unused"))]]),
-                                            .set 0x020903 (.field (.var n%"attribute") n%"value")
-                                              (.call n%"StringConcatenate"
-                                                [.var n%"serializedElements", .lit (.string u%" ")])]
-                                          []]]]]]]]],
+                                            .perform 0x020903
+                                              (.call n%"SetTheTextOf"
+                                                [
+                                                  .var n%"attribute",
+                                                  .call n%"Concatenate"
+                                                    [
+                                                      .var n%"serializedElements",
+                                                      .lit (.string u%" ")]])] []]]]]]]]],
         .return_ 0x03 (.lit (.enum n%"unused"))] }
 
 end Web.Gen.Svg2.R20261006

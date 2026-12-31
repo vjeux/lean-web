@@ -1,7 +1,55 @@
 # What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
 # (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+stroke-bounding-box/intro issue stroke-bounding-box-by-half-widths
+  #cfd9a1b7b3376db8
+stroke-bounding-box/item-1 issue stroke-bounding-box-by-half-widths
+  #ac184acc18571069
+stroke-bounding-box/item-2 issue stroke-bounding-box-by-half-widths
+  #7b99fa5795f8aa45
+stroke-bounding-box/item-3 issue stroke-bounding-box-by-half-widths
+  #ea8c4d6537394142
+stroke-bounding-box/item-4 issue stroke-bounding-box-by-half-widths
+  #ba9231c13e989ea3
+stroke-bounding-box/item-5 issue stroke-bounding-box-by-half-widths
+  #11edee785c22039f
+stroke-bounding-box/item-6 issue stroke-bounding-box-by-half-widths
+  #425d0837e25391f8
+stroke-bounding-box/item-7 issue stroke-bounding-box-by-half-widths
+  #a289bcb8aa907747
+stroke-bounding-box/item-8 issue stroke-bounding-box-by-half-widths
+  #3497db85a58fea91
+stroke-bounding-box/item-9 issue stroke-bounding-box-by-half-widths
+  #5a0a60919cbee06a
+stroke-bounding-box/item-10 issue stroke-bounding-box-by-half-widths
+  #df29a7cf58f5c3fc
+stroke-bounding-box/item-11 issue stroke-bounding-box-by-half-widths
+  #453acc1b1883a194
+stroke-bounding-box/item-12 issue stroke-bounding-box-by-half-widths
+  #9a86ef951f0043ce
+stroke-bounding-box/item-13 issue stroke-bounding-box-by-half-widths
+  #9cdad7e791aa3b38
+stroke-bounding-box/item-14 issue stroke-bounding-box-by-half-widths
+  #a8d52a32c7ffc722
+stroke-bounding-box/item-15 issue stroke-bounding-box-by-half-widths
+  #f241324189d0264e
+stroke-bounding-box/item-16 issue stroke-bounding-box-by-half-widths
+  #912263f14bd32b8a
+stroke-bounding-box/item-17 issue stroke-bounding-box-by-half-widths
+  #7ac6caaf45222363
+stroke-bounding-box/item-18 issue stroke-bounding-box-by-half-widths
+  #cba07e3772c44183
+stroke-bounding-box/item-19 issue stroke-bounding-box-by-half-widths
+  #900cca2b92f8017b
+stroke-bounding-box/item-20 issue stroke-bounding-box-by-half-widths
+  #9a86ef951f0043ce
+stroke-bounding-box/item-21 issue stroke-bounding-box-by-half-widths
+  #335c5c22712538fd
+stroke-bounding-box/item-22 issue stroke-bounding-box-by-half-widths
+  #f22c5d20b95a7451
 placement/prose-1 reader
   This specification defines a set of CSS properties that affect the visual
+placement/prose-2 steps the-clip-path/prose-15
+  #5b289c8f2f52b909
 placement/prose-3 reader
   This specification allows compositing multiple mask layers with the
 placement/prose-4 text svg2#TermObjectBoundingBox
@@ -12,18 +60,44 @@ values/prose-2 text css-cascade-5#defaulting-keywords
   In addition to the property-specific values listed in their definitions,
 terminology/prose-1 reader
   Definitions of CSS properties and values in this specification are
+terminology/table-1 head
+  #dab9073076d1e551
+clipping-region steps ClipPathElement/prose-10
+  #a1b6d43800b72904
+clipping-paths/requirement-1 steps ClipPathElement/prose-10
+  #bcc4b28050f7c551
+clipping-paths/requirement-2 out it is about a user interface, which no program can see
+  #326b557f04195998
+clipping-paths/requirement-3 text svg2#BoundingBoxes
+  #5a8b7176de7b2aee
+clipping-paths/requirement-4 text svg2#PointerEventsProp
+  #ae095bd577c93eb2
 the-clip-path/prose-2 head
   <basic-shape>
+the-clip-path/prose-3 steps the-clip-path/prose-1
+  #43cefd26a06d39b8
 the-clip-path/prose-4 head
   <geometry-box>
 valdef-clip-path-fill-box head
   fill-box
+the-clip-path/prose-7 steps the-clip-path/prose-15
+  #578977a8a349d5c4
 valdef-clip-path-stroke-box head
   stroke-box
+the-clip-path/prose-8 steps the-clip-path/prose-15
+  #a5bded08c1bfb54d
 valdef-clip-path-view-box head
   view-box
+the-clip-path/prose-10 head
+  #e395a564e6c1c8ce
+the-clip-path/prose-11 steps the-clip-path/prose-9
+  #75d8a7950bb989c7
+the-clip-path/prose-12 steps the-clip-path/prose-9
+  #cbdf87edcd46f974
 the-clip-path/prose-13 head
   none
+the-clip-path/prose-14 steps the-clip-path/prose-18
+  #fabe24242ece4a86
 the-clip-path/prose-19 text svg2#PresentationAttributes
   The clip-path property is a presentation attribute for SVG elements.
 ClipPathElement/prose-1 head
@@ -34,14 +108,30 @@ ClipPathElement/prose-2 head
   Defines the coordinate system for the contents of the clipPath.
 valdef-clippathunits-userspaceonuse head
   userSpaceOnUse
+ClipPathElement/prose-3 steps ClipPathElement/prose-10
+  #069e88663a1b9e98
 valdef-clippathunits-objectboundingbox head
   objectBoundingBox
+ClipPathElement/prose-5 steps ClipPathElement/prose-10
+  #42e7a37c5ceedf4e
+ClipPathElement/prose-7 steps ClipPathElement/prose-10
+  #49fb906a42177584
+ClipPathElement/prose-8 steps the-clip-path/prose-1
+  #5b47a483b601b15d
 ClipPathElement/prose-9 reader
   Firefox disables rendering of elements referencing clipPaths with
 ClipPathElement/prose-11 reader
   Define raw geometry with regards to CSS properties that affect it.
+ClipPathElement/prose-12 steps the-clip-path/prose-1
+  #32adee739a35c932
 ClipPathElement/prose-13 head
   A couple of additions:
+ClipPathElement/prose-14 steps ClipPathElement/prose-10
+  #f8472a769cbc13fd
+ClipPathElement/prose-16 steps the-clip-path/prose-1
+  #3911069026b49948
+the-clip-rule/prose-1 steps ClipPathElement/prose-10
+  #e3f9b9a1c8b4f1f1
 valdef-clip-rule-nonzero head
   nonzero
 the-clip-rule/prose-2 text svg2#FillRuleProperty
@@ -50,26 +140,44 @@ valdef-clip-rule-evenodd head
   evenodd
 the-clip-rule/prose-3 text svg2#FillRuleProperty
   See description of fill-rule property.
+the-clip-rule/prose-4 steps ClipPathElement/prose-10
+  #66f489817b557e16
 the-clip-rule/prose-5 text svg2#PresentationAttributes
   The clip-rule property is a presentation attribute for SVG elements.
 valdef-mask-image-url head
   <url>
+the-mask-image/prose-1 steps the-mask-image/prose-5
+  #f986382e7934723e
 the-mask-image/prose-2 head
   none
+the-mask-image/prose-4 steps the-clip-path/prose-17
+  #349e01365b1ca29f
+the-mask-image/prose-5 steps mask-layer-image
+  #6682a31028bec2df
 the-mask-image/prose-6 reader
   See the section “Mask processing” for how to process a mask layer
 the-mask-image/prose-7 reader
   See the section “Layering multiple mask layer images” for how
+the-mask-mode/prose-1 steps the-mask-mode/requirement-3
+  #3fc2607a3a0dcd1a
 the-mask-mode/prose-2 head
   Values have the following meanings:
 valdef-mask-mode-alpha head
   alpha
+the-mask-mode/requirement-1 steps the-mask-mode/requirement-3
+  #0cca56f163d04b44
 valdef-mask-mode-luminance head
   luminance
+the-mask-mode/requirement-2 steps the-mask-mode/requirement-3
+  #09e9fb7fa729d360
 valdef-mask-mode-match-source head
   match-source
+the-mask-mode/requirement-4 steps the-mask-mode/requirement-3
+  #a13bdfad2fafc1e9
 the-mask-mode/prose-3 reader
   See the section “Layering multiple mask layer images” for how
+the-mask-repeat/prose-1 text css-backgrounds#background-repeat
+  #1e9c5db77e5c86d1
 the-mask-repeat/prose-2 text css-backgrounds#background-repeat
   See background-repeat property for the definitions of the property
 the-mask-repeat/prose-3 reader
@@ -78,58 +186,138 @@ the-mask-position/prose-1 text css-backgrounds#background-position
   See the background-position property for the definitions of the property
 the-mask-position/prose-2 reader
   See the section “Layering multiple mask layer images” for how
+mask-painting-area steps the-mask-clip/prose-13
+  #757b52a739a18e27
+the-mask-clip/prose-1 steps the-mask-image/prose-3
+  #e4b6410d2dbb1966
 the-mask-clip/prose-2 head
   Values have the following meanings:
 valdef-mask-clip-content-box head
   content-box
+the-mask-clip/prose-3 steps the-mask-clip/prose-13
+  #a29aa45ed897be80
 valdef-mask-clip-padding-box head
   padding-box
+the-mask-clip/prose-4 steps the-mask-clip/prose-13
+  #0e566bc320f04960
 valdef-mask-clip-border-box head
   border-box
+the-mask-clip/prose-5 steps the-mask-clip/prose-13
+  #7d265e23421ef25d
 valdef-mask-clip-fill-box head
   fill-box
+the-mask-clip/prose-6 steps the-mask-clip/prose-13
+  #e983e50b3e3b7c6c
 valdef-mask-clip-stroke-box head
   stroke-box
+the-mask-clip/prose-7 steps the-mask-clip/prose-13
+  #6834a7d4c1a02513
 valdef-mask-clip-view-box head
   view-box
+the-mask-clip/prose-8 steps the-clip-path/prose-9
+  #b255302377a3a756
+the-mask-clip/prose-9 head
+  #e395a564e6c1c8ce
+the-mask-clip/prose-10 steps the-clip-path/prose-9
+  #75d8a7950bb989c7
+the-mask-clip/prose-11 steps the-clip-path/prose-9
+  #cbdf87edcd46f974
 valdef-mask-clip-no-clip head
   no-clip
+the-mask-clip/prose-12 steps the-mask-clip/prose-13
+  #2e8a65a04f17e7eb
+the-mask-clip/prose-14 steps the-clip-path/prose-15
+  #d41af3a4edfd9d0a
 the-mask-clip/prose-15 reader
   See the section “Layering multiple mask layer images” for how
+mask-positioning-area steps the-mask-origin/prose-10
+  #21a413eb84d09553
 valdef-mask-origin-content-box head
   content-box
+the-mask-origin/prose-1 steps the-mask-origin/prose-10
+  #1977658599cfa367
 valdef-mask-origin-padding-box head
   padding-box
+the-mask-origin/prose-2 steps the-mask-origin/prose-10
+  #f9c55225b09604ec
 valdef-mask-origin-border-box head
   border-box
+the-mask-origin/prose-3 steps the-mask-origin/prose-10
+  #93c5ebd2967ec624
 valdef-mask-origin-fill-box head
   fill-box
+the-mask-origin/prose-4 steps the-mask-origin/prose-10
+  #afb0e8806410576f
 valdef-mask-origin-stroke-box head
   stroke-box
+the-mask-origin/prose-5 steps the-mask-origin/prose-10
+  #78052d51830a45a8
 valdef-mask-origin-view-box head
   view-box
+the-mask-origin/prose-6 steps the-clip-path/prose-9
+  #b255302377a3a756
+the-mask-origin/prose-7 head
+  #e395a564e6c1c8ce
+the-mask-origin/prose-8 steps the-clip-path/prose-9
+  #75d8a7950bb989c7
+the-mask-origin/prose-9 steps the-clip-path/prose-9
+  #cbdf87edcd46f974
+the-mask-origin/prose-11 steps the-mask-origin/prose-10
+  #3a22f0d7231927e1
 the-mask-origin/prose-12 reader
   See the section “Layering multiple mask layer images” for how
+the-mask-size/prose-1 text css-backgrounds#background-size
+  #57b030dba468a587
 the-mask-size/prose-2 text css-backgrounds#background-size
   See background-size property for the definitions of the property values.
 the-mask-size/prose-3 reader
   See the section “Layering multiple mask layer images” for how
+source steps layering/prose-3
+  #e564b26dd87def60
+destination steps layering/prose-3
+  #e564b26dd87def60
 valdef-mask-composite-add head
   add
+the-mask-composite/prose-2 steps the-mask-composite/prose-1
+  #32e5c284799a7428
 valdef-mask-composite-subtract head
   subtract
+the-mask-composite/prose-3 steps the-mask-composite/prose-1
+  #87618f35e999097c
 valdef-mask-composite-intersect head
   intersect
+the-mask-composite/prose-4 steps the-mask-composite/prose-1
+  #67d446b816612ffe
 valdef-mask-composite-exclude head
   exclude
+the-mask-composite/prose-5 steps the-mask-composite/prose-1
+  #dc417b63758215ab
+the-mask-composite/requirement-1 steps layering/prose-3
+  #3adb8451c916118e
+the-mask-composite/requirement-2 steps layering/prose-3
+  #d4a2c9336dbe174a
 the-mask-composite/prose-6 reader
   See the section “Layering multiple mask layer images” for how
+the-mask/prose-2 steps the-mask/prose-1
+  #d42e52696a1f1d12
+the-mask/requirement-1 steps the-mask-image/prose-3
+  #f11f89160c9bce8f
+the-mask-image-rendering-model/prose-2 text svg2#PointerEventsProp
+  #594bd9f63c406cfb
 the-mask-image-rendering-model/prose-3 text svg2#PresentationAttributes
   The mask property is a presentation attribute for SVG elements.
 mask-image reader
   In the following section, mask image refers either to a mask layer image
 MaskValues/requirement-1 head
   A mask image may be interpreted using one of two different methods with
+MaskValues/requirement-2 steps MaskValues/prose-1
+  #f3523cec2d0d011c
+MaskValues/prose-2 steps MaskValues/prose-1
+  #0a437aaa4b41e918
+MaskValues/prose-3 steps MaskValues/prose-1
+  #b73b53d54440b94f
+MaskValues/prose-5 steps the-mask-image/prose-3
+  #cfa4a59d17d48436
 layering/prose-2 text css-backgrounds#layering
   See Layering Multiple Background Images.
 mask-borders/prose-1 reader
@@ -138,16 +326,40 @@ mask-borders/prose-2 reader
   Pieces of a mask border image.
 mask-borders/requirement-1 reader
   These pieces may be sliced, scaled and stretched in various ways to fit
+mask-border-image steps the-mask-border-source/prose-4
+  #515a8f00b1f86d62
+the-mask-border-source/prose-1 steps the-mask-border-source/prose-4
+  #b5bf646c2e9caa04
 the-mask-border-source/prose-2 reader
   See “Mask processing” on how to process the mask border image.
+the-mask-border-source/prose-3 steps the-clip-path/prose-17
+  #349e01365b1ca29f
+the-mask-border-mode/prose-2 head
+  #3f56de9d655bedb5
+valdef-mask-border-slice-fill steps the-mask-border-source/prose-4
+  #7e06113f170c782d
 the-mask-border-slice/prose-1 text css-backgrounds#border-image-slice
   See the border-image-slice property for the definitions of the property
+mask-border-image-area steps the-mask-border-source/prose-4
+  #e533b09cabe806e2
 the-mask-border-width/prose-1 text css-backgrounds#border-image-width
   See the border-image-width property for the definitions of the property
+the-mask-border-outset/prose-1 steps the-mask-border-source/prose-4
+  #1cbe0185ffb39808
+the-mask-border-outset/prose-2 steps the-mask-border-source/prose-4
+  #4691f6a6e8fe1296
+the-mask-border-repeat/prose-1 steps the-mask-border-source/prose-4
+  #40e576407cdbcdff
 the-mask-border-repeat/prose-2 text css-backgrounds#border-image-repeat
   See the border-image-repeat property for the definitions of the property
 the-mask-border-repeat/prose-3 reader
   The exact process for scaling and tiling the mask border image parts is
+masking-with-the-mask-border-image/prose-1 steps the-mask-border-source/prose-4
+  #31928122da29a9a8
+masking-with-the-mask-border-image/prose-2 steps the-clip-path/prose-17
+  #0541234b9bee6651
+masking-with-the-mask-border-image/prose-3 text svg2#PointerEventsProp
+  #0ba98b2ce17e7b32
 MaskElement/prose-1 head
   Attribute definitions:
 element-attrdef-mask-maskunits head
@@ -156,30 +368,56 @@ MaskElement/prose-2 head
   Defines the coordinate system for attributes x, y, width and height.
 valdef-maskunits-userspaceonuse head
   userSpaceOnUse
+MaskElement/prose-3 steps MaskElement/prose-4
+  #071b60d947c3f9b5
 valdef-maskunits-objectboundingbox head
   objectBoundingBox
+MaskElement/prose-5 steps MaskElement/prose-12
+  #86ff65d3aeda4f68
 element-attrdef-mask-maskcontentunits head
   `maskContentUnits` = *"userSpaceOnUse | objectBoundingBox"*
 MaskElement/prose-7 head
   Defines the coordinate system for the contents of the mask.
 valdef-maskcontentunits-userspaceonuse head
   userSpaceOnUse
+MaskElement/prose-8 steps MaskElement/requirement-1
+  #f2a1371a73446088
 valdef-maskcontentunits-objectboundingbox head
   objectBoundingBox
+MaskElement/prose-9 steps MaskElement/requirement-1
+  #1c184bbbf5b26f25
+MaskElement/prose-10 steps MaskElement/prose-12
+  #dd32921d31b28c5e
 element-attrdef-mask-x head
   `x` = *"<length-percentage>"*
 element-attrdef-mask-y head
   `y` = *"<length-percentage>"*
+MaskElement/prose-14 steps MaskElement/prose-12
+  #22de25383eb89f0d
 element-attrdef-mask-width head
   `width` = *"<length-percentage>"*
+MaskElement/prose-16 steps MaskElement/prose-12
+  #41e4349bb680404f
 element-attrdef-mask-height head
   `height` = *"<length-percentage>"*
+MaskElement/prose-18 steps MaskElement/prose-12
+  #4085f26a9d6ec9a9
+MaskElement/prose-20 steps MaskElement/requirement-1
+  #a60b62733a48eb88
+MaskElement/prose-21 steps MaskElement/requirement-1
+  #a6200aa2c264cc4e
+the-mask-type/prose-1 steps the-mask-mode/requirement-3
+  #20e24da7b8133a78
 the-mask-type/prose-2 head
   Values have the following meanings:
 valdef-mask-type-luminance head
   luminance
+the-mask-type/requirement-1 steps the-mask-mode/requirement-3
+  #dd2930d4329a45c6
 valdef-mask-type-alpha head
   alpha
+the-mask-type/requirement-2 steps the-mask-mode/requirement-3
+  #fbf393469ac5cc30
 the-mask-type/prose-3 reader
   The mask-type property allows the author of the mask element to specify
 the-mask-type/prose-4 text svg2#PresentationAttributes
@@ -190,8 +428,22 @@ priv-sec/prose-1 reader
   A timing attack is a method of obtaining information about content that
 priv-sec/prose-2 head
   <mask-source>s and <clip-source>s have special requirements on fetching
+clip-property/requirement-1 steps clip-property/requirement-2
+  #6660d270ea81e21b
 clip-property/prose-2 head
   auto
+clip-property/prose-3 steps clip-property/prose-1
+  #8ecaed0c792358dc
+typedef-clip-top steps clip-property/requirement-2
+  #75d65da823b4c7d9
+typedef-clip-right steps clip-property/requirement-2
+  #75d65da823b4c7d9
+typedef-clip-bottom steps clip-property/requirement-2
+  #75d65da823b4c7d9
+typedef-clip-left steps clip-property/requirement-2
+  #75d65da823b4c7d9
+clip-property/requirement-3 steps clip-property/requirement-2
+  #d706f45becab4fd0
 clip-property/prose-4 text svg2#PresentationAttributes
   The clip property is a presentation attribute for SVG elements.
 svgclippathelement reader

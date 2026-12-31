@@ -1,0 +1,10 @@
+clause backdrop-filter-operation: An element (call it B) with a backdrop-filter property other than none is rendered as if the following steps are performed:
+
+  operation TheElementRenderedWithABackdropFilter(element, contents)
+    let buffer = TheBackdropRootImageOf(element)
+    set buffer = TheFilteredBackdrop(element, buffer)
+    let system = TheUserCoordinateSystemOf(element)
+    set buffer = ClippedToTheBorderBox(buffer, element)
+    set buffer = ThePaintedOver(contents, buffer)
+    set buffer = TheGroupAfterItsEffects(element, buffer)
+    return Record { [[kind]]: ~group~, [[element]]: ~none~, [[layers]]: « buffer », [[system]]: system }

@@ -1,0 +1,217 @@
+[shapes over each other]
+= a b*2 svg
+[a group]
+= a*3 svg
+[a use]
+= u*2 svg*2
+[pointer-events: auto, filled]
+= svg a*2 svg
+[pointer-events: auto, not filled]
+= a svg a svg
+[pointer-events: auto, hidden]
+= svg*4
+[pointer-events: none, filled]
+= svg*4
+[pointer-events: none, not filled]
+= svg*4
+[pointer-events: none, hidden]
+= svg*4
+[pointer-events: visiblePainted, filled]
+= svg a*2 svg
+[pointer-events: visiblePainted, not filled]
+= a svg a svg
+[pointer-events: visiblePainted, hidden]
+= svg*4
+[pointer-events: visibleFill, filled]
+= svg a*2 svg
+[pointer-events: visibleFill, not filled]
+= svg a*2 svg
+[pointer-events: visibleFill, hidden]
+= svg*4
+[pointer-events: visibleStroke, filled]
+= a svg a svg
+[pointer-events: visibleStroke, not filled]
+= a svg a svg
+[pointer-events: visibleStroke, hidden]
+= svg*4
+[pointer-events: visible, filled]
+= a*3 svg
+[pointer-events: visible, not filled]
+= a*3 svg
+[pointer-events: visible, hidden]
+= svg*4
+[pointer-events: painted, filled]
+= svg a*2 svg
+[pointer-events: painted, not filled]
+= a svg a svg
+[pointer-events: painted, hidden]
+= a*3 svg
+[pointer-events: fill, filled]
+= svg a*2 svg
+[pointer-events: fill, not filled]
+= svg a*2 svg
+[pointer-events: fill, hidden]
+= svg a*2 svg
+[pointer-events: stroke, filled]
+= a svg a svg
+[pointer-events: stroke, not filled]
+= a svg a svg
+[pointer-events: stroke, hidden]
+= a svg a svg
+[pointer-events: all, filled]
+= a*3 svg
+[pointer-events: all, not filled]
+= a*3 svg
+[pointer-events: all, hidden]
+= a*3 svg
+[pointer-events: bounding-box, filled]
+= svg a*2 svg
+[pointer-events: bounding-box, not filled]
+= svg a*2 svg  (chromium, webkit)
+= a svg a svg  (firefox)
+[pointer-events: bounding-box, hidden]
+= svg a*2 svg  (chromium, webkit)
+= svg*4  (firefox)
+[a clip]
+= a svg*3
+[a mask]
+= a*3 svg
+[a clip on a group]
+= a svg*3
+[without opacity]
+= a*3 svg
+[not displayed]
+= b*3 svg
+[a marker]
+= a svg
+[a turned rect]
+= svg*2 a*2 svg a
+[evenodd]
+= a svg*2 a svg
+[an image]
+= a*2 svg*2
+[a foreignObject]
+= a*2 svg*2  (chromium, firefox)
+= svg*4  (webkit)
+[an inner svg]
+= a svg*3
+[focus on a rect]
+= false
+[focus on with tabindex 0]
+= true
+[focus on with tabindex -1]
+= true
+[focus on with a wrong tabindex]
+= false
+[focus on a link]
+= true
+[focus on a link without href]
+= false
+[focus on a link by xlink:href]
+= true
+[focus on not displayed]
+= false
+[focus on in defs]
+= false
+[focus on hidden]
+= false
+[focus on a group]
+= true
+[what a rectangle 0,0,5,5 meets]
+= a  (chromium, webkit)
+= throws TypeError  (firefox)
+[what a rectangle 0,0,5,5 has inside]
+= a,u  (chromium)
+= throws TypeError  (firefox)
+=   (webkit)
+[what a rectangle 0,0,5,5 meets in a group]
+=   (chromium, webkit)
+= throws TypeError  (firefox)
+[whether a rectangle 0,0,5,5 meets or has one inside]
+= true true, false false, false false, false false, false true  (chromium)
+= throws TypeError  (firefox)
+= true false, false false, false false, false false, false*2  (webkit)
+[what a rectangle 2,2,1,1 meets]
+= a  (chromium)
+= throws TypeError  (firefox)
+=   (webkit)
+[what a rectangle 2,2,1,1 has inside]
+=   (chromium, webkit)
+= throws TypeError  (firefox)
+[what a rectangle 2,2,1,1 meets in a group]
+=   (chromium, webkit)
+= throws TypeError  (firefox)
+[whether a rectangle 2,2,1,1 meets or has one inside]
+= true false, false false, false false, false false, false*2  (chromium)
+= throws TypeError  (firefox)
+= false false, false false, false false, false false, false*2  (webkit)
+[what a rectangle 0,0,12,12 meets]
+= a,b,c,u  (chromium, webkit)
+= throws TypeError  (firefox)
+[what a rectangle 0,0,12,12 has inside]
+= a,b,c,u  (chromium)
+= throws TypeError  (firefox)
+= a,b,u  (webkit)
+[what a rectangle 0,0,12,12 meets in a group]
+= b  (chromium, webkit)
+= throws TypeError  (firefox)
+[whether a rectangle 0,0,12,12 meets or has one inside]
+= true true, true false, true true, true true, true*2  (chromium)
+= throws TypeError  (firefox)
+= true true, false false, true true, true false, true*2  (webkit)
+[what a rectangle 6,6,1,1 meets]
+= b  (chromium)
+= throws TypeError  (firefox)
+=   (webkit)
+[what a rectangle 6,6,1,1 has inside]
+=   (chromium, webkit)
+= throws TypeError  (firefox)
+[what a rectangle 6,6,1,1 meets in a group]
+= b  (chromium)
+= throws TypeError  (firefox)
+=   (webkit)
+[whether a rectangle 6,6,1,1 meets or has one inside]
+= false false, true false, true false, false false, false*2  (chromium)
+= throws TypeError  (firefox)
+= false false, false false, false false, false false, false*2  (webkit)
+[what a rectangle 0,8.8,5,1 meets]
+= c  (chromium)
+= throws TypeError  (firefox)
+=   (webkit)
+[what a rectangle 0,8.8,5,1 has inside]
+=   (chromium, webkit)
+= throws TypeError  (firefox)
+[what a rectangle 0,8.8,5,1 meets in a group]
+=   (chromium, webkit)
+= throws TypeError  (firefox)
+[whether a rectangle 0,8.8,5,1 meets or has one inside]
+= false false, false false, false false, true false, false*2  (chromium)
+= throws TypeError  (firefox)
+= false false, false false, false false, false false, false*2  (webkit)
+[what a rectangle 20,20,1,1 meets]
+=   (chromium, webkit)
+= throws TypeError  (firefox)
+[what a rectangle 20,20,1,1 has inside]
+=   (chromium, webkit)
+= throws TypeError  (firefox)
+[what a rectangle 20,20,1,1 meets in a group]
+=   (chromium, webkit)
+= throws TypeError  (firefox)
+[whether a rectangle 20,20,1,1 meets or has one inside]
+= false false, false false, false false, false false, false*2  (chromium, webkit)
+= throws TypeError  (firefox)
+[what a rectangle 1,1,3,3 meets]
+= a  (chromium)
+= throws TypeError  (firefox)
+=   (webkit)
+[what a rectangle 1,1,3,3 has inside]
+= a,u  (chromium)
+= throws TypeError  (firefox)
+=   (webkit)
+[what a rectangle 1,1,3,3 meets in a group]
+=   (chromium, webkit)
+= throws TypeError  (firefox)
+[whether a rectangle 1,1,3,3 meets or has one inside]
+= true true, false false, false false, false false, false true  (chromium)
+= throws TypeError  (firefox)
+= false false, false false, false false, false false, false*2  (webkit)

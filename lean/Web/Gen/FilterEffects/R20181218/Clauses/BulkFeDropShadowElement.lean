@@ -10,25 +10,45 @@ open Ecma Ecma.Notation
 def «TheResultOfFeDropShadow» : Alg :=
   { id := n%"TheResultOfFeDropShadow",
     clause := n%"feDropShadowElement",
-    params := [{ name := n%"input" }, { name := n%"element" }],
+    params := [{ name := n%"input" }, { name := n%"element" }, { name := n%"process" }],
     quantities := true,
     body := .steps
       [
         .let_ 0x01 n%"blurred"
           (.call n%"FeGaussianBlur"
             [
-              .call n%"TheAlphaChannelOf" [.var n%"input"],
-              .field (.var n%"element") n%"stdDeviation"]),
+              .call n%"TheAlphaChannelOf" [.var n%"input", .var n%"process"],
+              .call n%"TheStandardDeviationsOf" [.var n%"element", .var n%"process"],
+              .lit (.string u%"none"),
+              .var n%"process"]),
         .let_ 0x02 n%"offsetBlur"
           (.call n%"FeOffset"
-            [.var n%"blurred", .field (.var n%"element") n%"dx", .field (.var n%"element") n%"dy"]),
+            [
+              .var n%"blurred",
+              .call n%"InPrimitiveUnits"
+                [
+                  .var n%"element",
+                  .lit (.string u%"dx"),
+                  .lit (.enum n%"horizontal"),
+                  .var n%"process"],
+              .call n%"InPrimitiveUnits"
+                [
+                  .var n%"element",
+                  .lit (.string u%"dy"),
+                  .lit (.enum n%"vertical"),
+                  .var n%"process"],
+              .var n%"process"]),
         .let_ 0x03 n%"flood"
           (.call n%"FeFlood"
             [
               .call n%"TheFloodColorOf" [.var n%"element"],
-              .call n%"TheFloodOpacityOf" [.var n%"element"]]),
+              .call n%"TheFloodOpacityOf" [.var n%"element"],
+              .call n%"TheColorSpaceOfAPrimitive" [.var n%"element"],
+              .var n%"process"]),
         .let_ 0x04 n%"shadow"
-          (.call n%"FeComposite" [.lit (.string u%"in"), .var n%"flood", .var n%"offsetBlur"]),
-        .return_ 0x05 (.call n%"FeMerge" [.list [.var n%"shadow", .var n%"input"]])] }
+          (.call n%"FeComposite"
+            [.lit (.string u%"in"), .var n%"flood", .var n%"offsetBlur", .var n%"process"]),
+        .return_ 0x05
+          (.call n%"FeMerge" [.list [.var n%"shadow", .var n%"input"], .var n%"process"])] }
 
 end Web.Gen.FilterEffects.R20181218

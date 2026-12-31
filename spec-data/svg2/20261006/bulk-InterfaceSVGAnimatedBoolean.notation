@@ -1,6 +1,6 @@
 clause __svg__SVGAnimatedBoolean__baseVal: The baseVal and animVal IDL attributes both represent the current non-animated value of the reflected attribute. On getting baseVal or animVal, the following steps are run:
 
   operation get SVGAnimatedBoolean.baseVal(thisObject)
-    if IsPresent(thisObject.[[reflected attribute]]) is true then let value = thisObject.[[reflected attribute]].[[value]] else let value = ""
+    if IsPresent(thisObject.[[reflected attribute]]) is true then let value = TheTextOf(thisObject.[[reflected attribute]]) else let value = ""
     if value is not one of ("true", "false") then set value = TheInitialValueOf(thisObject.[[reflected attribute]])
     if value is "true" then return true else return false

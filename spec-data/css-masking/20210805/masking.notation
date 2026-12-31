@@ -1,0 +1,443 @@
+# Clips and masks. A clipping path is a shape in the user coordinate system of the element that it clips (SVG 2's `shape`), and a mask a number from 0 to 1 for each point, with which the
+# opacity of the element is multiplied. Of boxes of CSS the edges, the images of `mask-image` and their tiles, and the parts of a border image are those of CSS Box Model, CSS Backgrounds
+# and Borders and CSS Shapes.
+
+# Clipping paths.
+
+prose the-clip-path: Specifies a basic shape or references a clipPath element to create a clipping path.
+
+  operation TheClippingPathOf(element)
+    let value = TheComputedValueOf(element, "clip-path")
+    if value is ~none~ then return ~none~
+    if TheURLOfAURLFunction(value) is ~no url~ then return TheClippingPathOfAShape(value, element)
+    let clip = TheClipPathOf(element)
+    if clip is ~none~ then return ~none~
+    return TheShapeOfAClipPath(clip, element, « clip »)
+
+prose ClipPathElement: A clipPath element can contain path elements, text elements, basic shapes (such as circle) or a use element. If a use element is a child of a clipPath element, it must directly reference path, text or basic shapes elements. Indirect references are an error and the clipPath element must be ignored.
+
+  operation IsAnIndirectReference(child)
+    if IsAnSVGElementNamed(child, "use") is false then return false
+    let instance = TheInstanceRootOf(child)
+    if instance is null or IsAShape(instance) is true or IsAnSVGElementNamed(instance, "text") is true then return false else return true
+
+prose the-clip-path: If the URI reference is not valid (e.g it points to an object that doesn't exist or the object is not a clipPath element), no clipping is applied.
+
+  operation TheClipPathOf(element)
+    if TheComputedValueOf(element, "clip-path") is ~none~ then return ~none~
+    let clip = TheResourceThatAPropertyNeeds(element, "clip-path")
+    if clip is one of (~none~, ~unresolved~, ~invalid~) then return ~none~
+    return clip
+
+prose the-clip-path: If specified in combination with a <basic-shape> it provides the reference box for the <basic-shape>.
+
+  operation TheClippingPathOfAShape(value, element)
+    let name = value.[[box]]
+    if name is ~none~ then set name = ~border-box~
+    if value.[[shape]] is ~none~ then return TheShapeOfAReferenceBox(element, name)
+    let path = ThePathOfABasicShape(value.[[shape]], TheReferenceBoxOf(element, name), element)
+    return TheShapeOfAPath(path, TheFillRuleOfABasicShape(value.[[shape]]))
+
+prose the-clip-path: If specified by itself, uses the edges of the specified box, including any corner shaping (e.g. defined by border-radius ), as clipping path. See also “Shapes from box values”.
+
+  operation TheShapeOfAReferenceBox(element, name)
+    if IsAnSVGElement(element) is false then return TheShapeOfAPath(TheEdgesOfABox(element, TheBoxOfCSSNamed(name)), ~nonzero~)
+    return TheShapeWithTheCorners(TheCornersOf(TheReferenceBoxOf(element, name)))
+
+prose the-clip-path: For SVG elements without associated CSS layout box, the used value for content-box and padding-box is fill-box and for border-box and margin-box is stroke-box.
+
+  operation TheReferenceBoxOf(element, name)
+    if IsAnSVGElement(element) is false then return TheRectangleOfABox(element, TheBoxOfCSSNamed(name))
+    if name is one of (~content-box~, ~padding-box~, ~fill-box~) then return TheObjectBoundingBoxOf(element)
+    if name is ~view-box~ then return TheViewBoxAsAReferenceBox(element)
+    return TheBoundingBoxOf(element, ~stroke~)
+
+prose the-clip-path: For elements with associated CSS layout box, the used value for fill-box is content-box and for stroke-box and view-box is border-box.
+
+  operation TheBoxOfCSSNamed(name)
+    if name is ~fill-box~ then return ~content-box~
+    if name is one of (~stroke-box~, ~view-box~) then return ~border-box~
+    return name
+
+prose the-clip-path: Uses the nearest SVG viewport as reference box.
+
+  operation TheViewBoxAsAReferenceBox(element)
+    return Rectangle(0, 0, TheWidthForPercentages(element), TheHeightForPercentages(element))
+
+prose ClipPathElement: The raw geometry of each child element exclusive of rendering properties such as fill, stroke, stroke-width within a clipPath conceptually defines a 1-bit mask (with the possible exception of anti-aliasing along the edge of the geometry) which represents the silhouette of the graphics associated with that element. Anything outside the outline of the object is masked out. If a child element is made invisible by display or visibility it does not contribute to the clipping path. When the clipPath element contains multiple child elements, the silhouettes of the child elements are logically OR'd together to create a single silhouette which is then used to restrict the region onto which paint can be applied. Thus, a point is inside the clipping path if it is inside any of the children of the clipPath.
+
+  operation TheShapeOfAClipPath(clip, element, seen)
+    let units = TheValueOfAnAttribute(clip, "clipPathUnits")
+    let shape = AnEmptyShape()
+    if IsAnEffectIgnoredForItsBox(units, element) is true then return shape
+    let system = Multiplied(TheTransformPropertyAsAMatrix(clip), TheSystemInUnitsOfABox(units, element))
+    for each child in TheChildrenThatContributeTo(clip)
+      note "A child that refers indirectly gives nothing, and the `clipPath` isn't ignored: docs/spec-issues/clip-path-of-an-indirect-use.md."
+      if IsLeftOutItself(child) is false and IsAnIndirectReference(child) is false then set shape = TheUnionOf(shape, TheShapeOfAChildOfAClipPath(child, system, seen))
+    return IntersectedWithTheClipOfAClipPath(shape, clip, element, seen)
+
+prose ClipPathElement: A clipPath element can contain path elements, text elements, basic shapes (such as circle) or a use element. If a use element is a child of a clipPath element, it must directly reference path, text or basic shapes elements. Indirect references are an error and the clipPath element must be ignored.
+
+  operation TheShapeOfAChildOfAClipPath(child, system, seen)
+    let place = Multiplied(system, TheMatrixOfAnElementInItsParent(child))
+    let drawn = child
+    if IsAnSVGElementNamed(child, "use") is true then
+      let instance = TheInstanceRootOf(child)
+      if instance is null or IsLeftOutItself(instance) is true then return AnEmptyShape()
+      set drawn = instance
+      set place = Multiplied(place, Multiplied(TheMatrixOfTheContentOf(child), TheMatrixOfAnElementInItsParent(instance)))
+    if IsAShape(drawn) is false and IsAnSVGElementNamed(drawn, "text") is false then return AnEmptyShape()
+    if TheComputedValueOf(drawn, "visibility") is not ~visible~ then return AnEmptyShape()
+    let rule = TheComputedValueOf(drawn, "clip-rule")
+    if IsAShape(drawn) is true then let shape = TheShapeOfAPath(TransformedPath(TheEquivalentPathOf(drawn), place), rule) else let shape = TheShapeOfATextInAClipPath(drawn, place, rule)
+    return ClippedByItsOwnClipPath(shape, child, place, seen)
+
+helper ClipPathElement: “the raw geometry of” a text element: the outlines of its glyphs
+
+  operation TheShapeOfATextInAClipPath(text, place, rule)
+    let shape = AnEmptyShape()
+    for each chunk in TheChunksOf(text) do set shape = TheUnionOf(shape, TheShapeOfAPath(TransformedPath(TheEquivalentPathOfAChunk(chunk, text), place), rule))
+    return shape
+
+prose ClipPathElement: The clipPath element or any of its children can specify property clip-path. If a valid clip-path reference is placed on a clipPath element, the resulting clipping path is the intersection of the contents of the clipPath element with the referenced clipping path. If a valid clip-path reference is placed on one of the children of a clipPath element, then the given child element is clipped by the referenced clipping path before OR'ing the silhouette of the child element with the silhouettes of the other child elements.
+
+  operation ClippedByItsOwnClipPath(shape, child, place, seen)
+    let own = TheClipOfAPartOfAClipPath(child, child, seen)
+    if own is ~none~ then return shape
+    let parts = « »
+    for each part in shape.[[parts]] do #append(Record { [[path]]: part.[[path]], [[rule]]: part.[[rule]], [[clip]]: own, [[clip system]]: place }, parts)
+    return shape { [[parts]]: parts, [[within]]: shape.[[within]] }
+
+helper ClipPathElement: “the intersection of the contents of the clipPath element with the referenced clipping path”
+
+  operation IntersectedWithTheClipOfAClipPath(shape, clip, element, seen)
+    let within = TheClipOfAPartOfAClipPath(clip, element, seen)
+    if within is ~none~ then return shape
+    return shape { [[parts]]: shape.[[parts]], [[within]]: shape.[[within]], [[clip]]: within }
+
+helper ClipPathElement: what the `clip-path` of a `clipPath` or of one of its children is, for the element that is clipped: another `clipPath` that isn't one of those on the way here, or a basic shape
+
+  operation TheClipOfAPartOfAClipPath(part, element, seen)
+    let value = TheComputedValueOf(part, "clip-path")
+    if value is ~none~ then return ~none~
+    if TheURLOfAURLFunction(value) is ~no url~ then return TheClippingPathOfAShape(value, element)
+    let clip = TheClipPathOf(part)
+    if clip is ~none~ or seen contains clip then return ~none~
+    return TheShapeOfAClipPath(clip, element, #listConcat(seen, « clip »))
+
+prose ClipPathElement: The coordinate system has its origin at the top left corner of the bounding box of the element to which the clipping path applies to and the same width and height of this bounding box. User coordinates are sized equivalently to the CSS px unit.
+
+  operation TheSystemInUnitsOfABox(units, element)
+    if units is not "objectBoundingBox" then return Matrix2D(1, 0, 0, 1, 0, 0)
+    let box = TheBoxForUnits(element)
+    return Matrix2D(box.[[width]], 0, 0, box.[[height]], box.[[x]], box.[[y]])
+
+helper ClipPathElement: “the bounding box of the element to which the clipping path applies”: that of a box of CSS is its border box
+
+  operation TheBoxForUnits(element)
+    if IsAnSVGElement(element) is true then return TheObjectBoundingBoxOf(element)
+    return TheRectangleOfABox(element, ~border-box~)
+
+# The property `clip`.
+
+prose clip-property: The clip property applies only to absolutely positioned elements. In SVG, it applies to elements which establish a new viewport, pattern elements and mask elements. Values have the following meanings:
+
+  operation HasAClipRectangle(element)
+    if TheComputedValueOf(element, "clip") is ~auto~ then return false
+    if IsAnSVGElement(element) is true then return DoesClipApplyTo(element)
+    if TheComputedValueOf(element, "position") is one of (~absolute~, ~fixed~) then return true
+    return false
+
+prose clip-property: <top> and <bottom> specify offsets from the top border edge of the box, and <right>, and <left> specify offsets from the left border edge of the box. Authors should separate offset values with commas. User agents must support separation with commas, but may also support separation without commas (but not a combination), because a previous revision of this specification was ambiguous in this respect.
+
+  operation TheClipRectangleOf(element)
+    let clip = TheComputedValueOf(element, "clip")
+    if IsAnSVGElement(element) is true then let box = TheViewportThatAnElementEstablishes(element) else let box = TheRectangleOfABox(element, ~border-box~)
+    let left = TheEdgeOfAClip(clip.[[left]], 0, element, ~horizontal~)
+    let top = TheEdgeOfAClip(clip.[[top]], 0, element, ~vertical~)
+    let right = TheEdgeOfAClip(clip.[[right]], box.[[width]], element, ~horizontal~)
+    let bottom = TheEdgeOfAClip(clip.[[bottom]], box.[[height]], element, ~vertical~)
+    return Rectangle(box.[[x]] + left, box.[[y]] + top, #max(right - left, 0), #max(bottom - top, 0))
+
+helper clip-property: “the value auto means that a given edge of the clipping region will be the same as the edge of the element's generated border box”
+
+  operation TheEdgeOfAClip(value, otherwise, element, direction)
+    if value is ~auto~ then return otherwise
+    return InUserUnits(value, element, direction)
+
+# Masks.
+
+prose the-mask-image-rendering-model: The application of the mask-image property with a value other than none to an element formatted with the CSS box model establishes a stacking context in the same way that CSS opacity does, and all the element's descendants are rendered together as a group with the masking applied to the group as a whole.
+
+  operation IsMasked(element)
+    if TheComputedValueOf(element, "mask-border-source") is not ~none~ then return true
+    let images = TheListOfAProperty(element, "mask-image")
+    if #listLength(images) = 1 and IsAMaskReferenceIgnored(images[0], element) is true then return false
+    return true
+
+helper the-mask-image: `none` alone is no mask, and neither is a reference to no `mask` on an element of SVG
+
+  operation IsAMaskReferenceIgnored(image, element)
+    if image is ~none~ then return true
+    if IsAnSVGElement(element) is false or TheURLOfAURLFunction(image) is ~no url~ then return false
+    if TheMaskElementOrImage(image, element) is ~none~ then return true
+    return false
+
+prose layering: The mask of a box can have multiple layers. The number of layers is determined by the number of comma-separated values for the mask-image property. A value of none in a list of values with other <mask-reference>s still creates a layer.
+
+  operation TheMaskLayersOf(element)
+    let layers = « »
+    let index = 0
+    for each image in TheListOfAProperty(element, "mask-image")
+      let layer = mask layer { [[image]]: image, [[mode]]: TheValueForALayer(element, "mask-mode", index), [[repeat]]: TheValueForALayer(element, "mask-repeat", index), [[position]]: TheValueForALayer(element, "mask-position", index), [[size]]: TheValueForALayer(element, "mask-size", index), [[clip]]: TheValueForALayer(element, "mask-clip", index), [[origin]]: TheValueForALayer(element, "mask-origin", index), [[composite]]: TheValueForALayer(element, "mask-composite", index) }
+      #append(layer, layers)
+      set index = index + 1
+    return layers
+
+prose layering: mask-mode and mask-composite do not have counterparts in CSS Backgrounds and Borders. Just like for the mask properties that do have a counterpart, the list of values are matched up from the first value: excess values at the end are not used. If a property doesn't have enough comma-separated values to match the number of layers, the UA must calculate its used value by repeating the list of values until there are enough.
+
+  operation TheValueForALayer(element, name, index)
+    let values = TheListOfAProperty(element, name)
+    return values[index modulo #listLength(values)]
+
+helper layering: the comma-separated values of a property
+
+  operation TheListOfAProperty(element, name)
+    let value = TheComputedValueOf(element, name)
+    if value is a List then return value
+    return « value »
+
+prose MaskValues: The effect of a mask is identical to what would have happened if there were no mask but instead the alpha channel of the given object were multiplied with the mask's resulting mask values.
+
+  operation TheMaskValueAt(element, point)
+    let place = ThePointInTheElement(element, point)
+    return TheValueOfTheMaskLayersAt(element, place) * TheValueOfTheMaskBorderAt(element, place)
+
+prose layering: All mask layer images are transformed to alpha masks (if necessary see Mask processing) and combined by compositing taking the compositing operators specified by mask-composite into account.
+
+  operation TheValueOfTheMaskLayersAt(element, place)
+    let layers = TheMaskLayersOf(element)
+    if #listLength(layers) = 1 and IsAMaskReferenceIgnored(layers[0].[[image]], element) is true then return 1
+    let below = ~none~
+    let index = #listLength(layers) - 1
+    while index >= 0
+      let value = TheValueOfAMaskLayerAt(layers[index], element, place)
+      if below is ~none~ then set below = value else set below = CompositedMasks(layers[index].[[composite]], value, below)
+      set index = index - 1
+    return below
+
+prose the-mask-composite: Each keyword represents a Porter-Duff compositing operator which defines the compositing operation used on the current mask layer with the mask layers below it.
+
+  operation CompositedMasks(operator, source, destination)
+    if operator is ~subtract~ then let name = "source-out"
+    else if operator is ~intersect~ then let name = "source-in"
+    else if operator is ~exclude~ then let name = "xor"
+    else let name = "source-over"
+    return CompositedBy(name, « 0, 0, 0, source », « 0, 0, 0, destination »)[3]
+
+prose the-mask-image: A value of none counts as a transparent black image layer.
+
+  operation TheValueOfAMaskLayerAt(layer, element, place)
+    let source = TheMaskElementOrImage(layer.[[image]], element)
+    if source is ~none~ then return 0
+    if IsAnSVGElement(source) is true then return TheValueOfAMaskElementAt(source, layer.[[mode]], element, place)
+    if IsInTheMaskPaintingArea(layer.[[clip]], element, place) is false then return 0
+    let color = TheColorOfATiledImageAt(source, TheMaskPositioningAreaOf(layer.[[origin]], element), layer.[[size]], layer.[[position]], layer.[[repeat]], place)
+    if color is ~nothing~ then return 0
+    return TheMaskValueOf(color, UsesLuminance(layer.[[mode]], source), source)
+
+prose mask-layer-image: This property sets the mask layer image of an element. Where:
+
+  operation TheMaskElementOrImage(image, element)
+    if image is ~none~ then return ~none~
+    let url = TheURLOfAURLFunction(image)
+    if url is ~no url~ then return image
+    let target = ProcessAURLReference(TheURLReference(element, "mask-image", url), element, "mask-image")
+    if target is one of (~unresolved~, ~invalid~) then return ~none~
+    if IsAnSVGElementNamed(target, "mask") is true then return target
+    let decoded = TheDecodedImageOf(target, ~secure static mode~)
+    if decoded is ~none~ then return ~none~
+    let size = TheIntrinsicDimensionsOfAnImage(decoded)
+    if size.[[width]] is 0 or size.[[height]] is 0 then return ~none~
+    return decoded
+
+prose the-mask-mode: If the <mask-reference> of the mask-image property is of type <mask-source> the value specified by the referenced mask element's mask-type property must be used.
+
+  operation UsesLuminance(mode, source)
+    if mode is ~luminance~ then return true
+    if mode is ~alpha~ or IsAnSVGElement(source) is false then return false
+    if TheComputedValueOf(source, "mask-type") is ~alpha~ then return false
+    return true
+
+prose MaskValues: The first and simplest method of calculating the mask values is to use the alpha channel of the mask image. In this case the mask value at a given point is simply the value of the alpha channel at that point. The color channels do not contribute to the mask value.
+
+  operation TheMaskValueOf(color, isLuminance, source)
+    if isLuminance is true then return TheLuminanceMaskValueOf(color, source)
+    return color[3]
+
+helper MaskValues: the luminance-to-alpha coefficients (as defined in the feColorMatrix filter primitive) of red, green and blue
+
+  operation TheLuminanceOf(color, source)
+    let parts = « color[0], color[1], color[2] »
+    if IsAnSVGElement(source) is true and TheComputedValueOf(source, "color-interpolation") is ~linearrgb~ then set parts = MappedWith(parts, steps(given one: return LinearFromSRGB(one)))
+    let row = #drop(TheLuminanceToAlphaMatrix(), 15)
+    return parts[0] * row[0] + parts[1] * row[1] + parts[2] * row[2]
+
+# Where images are.
+
+prose the-mask-clip: For SVG elements without associated CSS layout box, the used values for content-box and padding-box compute to fill-box and for border-box and margin-box compute to stroke-box.
+
+  operation IsInTheMaskPaintingArea(clip, element, place)
+    if clip is ~no-clip~ then return true
+    if IsAnSVGElement(element) is true then return IsInTheRectangle(TheReferenceBoxOf(element, clip), place)
+    return IsInTheShape(TheShapeOfAReferenceBox(element, clip), place)
+
+prose the-mask-origin: For SVG elements without associated CSS layout box, the values content-box, padding-box and border-box compute to fill-box.
+
+  operation TheMaskPositioningAreaOf(origin, element)
+    if IsAnSVGElement(element) is true then
+      if origin is ~border-box~ then return TheObjectBoundingBoxOf(element)
+      return TheReferenceBoxOf(element, origin)
+    if origin is one of (~fill-box~, ~stroke-box~, ~view-box~) then return TheRectangleOfABox(element, ~border-box~)
+    return TheRectangleOfABox(element, origin)
+
+# The mask element.
+
+prose MaskElement: If at least one of the attributes x, y, width or height are specified, the given object and the rectangle defined by x, y, width and height establish a current clipping path. The rendered content of the mask must be clipped by this current clipping path.
+
+  operation TheValueOfAMaskElementAt(mask, mode, element, place)
+    let units = TheValueOfAnAttribute(mask, "maskUnits")
+    let contentUnits = TheValueOfAnAttribute(mask, "maskContentUnits")
+    if IsAnEffectIgnoredForItsBox(units, element) is true or IsAnEffectIgnoredForItsBox(contentUnits, element) is true then return 0
+    let region = TheRegionOfAMask(mask, units, element)
+    if region.[[width]] <= 0 or region.[[height]] <= 0 or IsInTheRectangle(region, place) is false then return 0
+    let color = TheColorAt(RenderAGraphicalEffect(mask, TheSystemInUnitsOfABox(contentUnits, element)), place)
+    return TheMaskValueOf(color, UsesLuminance(mode, mask), mask)
+
+prose MaskElement: x, y, width and height represent fractions or percentages of the object bounding box of the element to which the mask is applied. User coordinates are sized equivalently to the CSS px unit.
+
+  operation TheRegionOfAMask(mask, units, element)
+    let sides = « »
+    for each name in « "x", "y", "width", "height" »
+      if name is one of ("x", "width") then let direction = ~horizontal~ else let direction = ~vertical~
+      let value = TheValueOfAnAttribute(mask, name)
+      if units is "objectBoundingBox" then #append(AsAFractionOfTheBox(value), sides) else #append(InUserUnits(value, element, direction), sides)
+    if units is not "objectBoundingBox" then return Rectangle(sides[0], sides[1], sides[2], sides[3])
+    let box = TheBoxForUnits(element)
+    return Rectangle(box.[[x]] + sides[0] * box.[[width]], box.[[y]] + sides[1] * box.[[height]], sides[2] * box.[[width]], sides[3] * box.[[height]])
+
+prose MaskElement: The x-axis coordinate of one corner of the rectangle for the largest possible offscreen buffer. If the attribute is not specified but at least one of the attributes y, width or height are specified, the effect is as if a value of -10% were specified.
+
+  operation TheInitialValueOfAMaskingAttribute(name)
+    if name is one of ("x", "y") then return "-10%"
+    if name is one of ("width", "height") then return "120%"
+    if name is "maskUnits" then return "objectBoundingBox"
+    if name is one of ("maskContentUnits", "clipPathUnits") then return "userSpaceOnUse"
+    return ~none~
+
+helper MaskElement: the attributes that this text defines, with the lines of their tables
+
+  operation TheAttributesOfTheMaskingElements()
+    return #tableRows(~css-masking-attributes~)
+
+# The shorthands.
+
+prose the-mask: If one <geometry-box> value and the no-clip keyword are present then <geometry-box> sets mask-origin and no-clip sets mask-clip to that value.
+
+  operation TheBoxesOfAMaskLayer(boxes, hasNoClip)
+    if #isEmpty(boxes) then let origin = ~border-box~ else let origin = boxes[0]
+    if hasNoClip is true then return Record { [[mask-origin]]: origin, [[mask-clip]]: ~no-clip~ }
+    return Record { [[mask-origin]]: origin, [[mask-clip]]: TheClipOfAMaskLayer(boxes, origin) }
+
+prose the-mask: If two <geometry-box> values are present, then the first sets mask-origin and the second mask-clip.
+
+  operation TheClipOfAMaskLayer(boxes, origin)
+    if #listLength(boxes) = 2 then return boxes[1] else return origin
+
+prose the-mask: The mask shorthand also resets mask-border to its initial value. It is therefore recommended that authors use the mask shorthand, rather than other shorthands or the individual properties, to override any mask settings earlier in the cascade. This will ensure that mask-border has also been reset to allow the new styles to take effect.
+
+  operation TheValuesThatMaskSets(given)
+    let own = TheGivenOrInitialValuesOf(« "mask-image", "mask-position", "mask-size", "mask-repeat", "mask-origin", "mask-clip", "mask-composite", "mask-mode" », given)
+    return #listConcat(own, TheValuesThatMaskBorderSets(MapOf()))
+
+prose the-mask-border: This is a shorthand property for setting mask-border-source, mask-border-slice, mask-border-width, mask-border-outset, mask-border-repeat and mask-border-mode. Omitted values are set to their initial values.
+
+  operation TheValuesThatMaskBorderSets(given)
+    return TheGivenOrInitialValuesOf(« "mask-border-source", "mask-border-slice", "mask-border-width", "mask-border-outset", "mask-border-repeat", "mask-border-mode" », given)
+
+helper the-mask-border: “Omitted values are set to their initial values.” Each property with its value
+
+  operation TheGivenOrInitialValuesOf(names, given)
+    let values = « »
+    for each name in names
+      if MapHas(given, name) is true then #append(« name, given[name] », values) else #append(« name, #tableValue(~css-masking-properties~, "Name", name, "Initial") », values)
+    return values
+
+# Mask borders.
+
+prose the-mask-border-source: mask-border-source and mask-image can be specified independent of each other. If both properties have a value other than none, the element is masked by both masking operations one after the other.
+
+  operation TheValueOfTheMaskBorderAt(element, place)
+    let source = TheComputedValueOf(element, "mask-border-source")
+    if source is ~none~ or IsAnSVGElement(element) is true then return 1
+    let image = TheMaskElementOrImage(source, element)
+    if image is ~none~ or IsAnSVGElement(image) is true then return 1
+    let color = TheColorOfABorderImageAt(image, TheComputedValueOf(element, "mask-border-slice"), TheComputedValueOf(element, "mask-border-width"), TheComputedValueOf(element, "mask-border-outset"), TheComputedValueOf(element, "mask-border-repeat"), element, place)
+    if color is ~nothing~ then return 0
+    if color is ~the discarded middle~ then return 1
+    return color[3]
+
+# Stacking contexts.
+
+prose the-clip-path: A computed value of other than none results in the creation of a stacking context the same way that CSS opacity does for values other than 1.
+
+  operation DoesMaskingEstablishAStackingContext(element)
+    if TheComputedValueOf(element, "clip-path") is not ~none~ or IsMasked(element) is true then return true
+    return false
+
+prose priv-sec: User agents must use the potentially CORS-enabled fetch method defined by the specification for all <mask-source>, <clip-source> and <image> values on the mask-image, mask-border-source and clip-path properties. When fetching, user agents must use “Anonymous” mode, set the referrer source to the stylesheet's URL and set the origin to the URL of the containing document. If this results in network errors, the effect is as if the value none had been specified.
+
+  operation TheRequestForAMaskOrAClip(url, element, styleSheet)
+    return TheRequestForAFilter(url, element, styleSheet)
+
+# The interfaces.
+
+prose InterfaceSVGClipPathElement: Corresponds to attribute clipPathUnits on the given clipPath element. Takes one of the constants defined in SVGUnitTypes.
+
+  operation get SVGClipPathElement.clipPathUnits(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedEnumeration", "clipPathUnits")
+
+prose InterfaceSVGClipPathElement: Corresponds to presentation attribute transform on the given element.
+
+  operation get SVGClipPathElement.transform(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedTransformList", "transform")
+
+prose InterfaceSVGMaskElement: Corresponds to attribute maskUnits on the given mask element. Takes one of the constants defined in SVGUnitTypes.
+
+  operation get SVGMaskElement.maskUnits(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedEnumeration", "maskUnits")
+
+prose InterfaceSVGMaskElement: Corresponds to attribute maskContentUnits on the given mask element. Takes one of the constants defined in SVGUnitTypes.
+
+  operation get SVGMaskElement.maskContentUnits(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedEnumeration", "maskContentUnits")
+
+prose InterfaceSVGMaskElement: Corresponds to attribute x on the given mask element.
+
+  operation get SVGMaskElement.x(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedLength", "x")
+
+prose InterfaceSVGMaskElement: Corresponds to attribute y on the given mask element.
+
+  operation get SVGMaskElement.y(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedLength", "y")
+
+prose InterfaceSVGMaskElement: Corresponds to attribute width on the given mask element.
+
+  operation get SVGMaskElement.width(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedLength", "width")
+
+prose InterfaceSVGMaskElement: Corresponds to attribute height on the given mask element.
+
+  operation get SVGMaskElement.height(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedLength", "height")

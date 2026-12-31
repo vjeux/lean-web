@@ -1,0 +1,318 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+reading-this-document/prose-1 reader
+  Each section of this document is normative unless otherwise specified.
+module-interactions/prose-1 reader
+  This specification defines a set of CSS properties that affect the visual
+module-interactions/prose-2 reader
+  The background-blend-mode property also builds upon the properties
+module-interactions/prose-3 reader
+  This specification also enhances the rules as specified in Section 14.2
+module-interactions/prose-4 reader
+  This module also extends the `globalCompositeOperation` attribute.
+values/requirement-1 reader
+  This specification follows the CSS property definition conventions from.
+values/prose-1 text css-cascade-5#defaulting-keywords
+  In addition to the property-specific values listed in their definitions,
+csscompositingrules_CSS/requirement-2 steps compositingandblendingorder/requirement-1
+  #469674b96e09cd3b
+csscompositingrules_CSS/prose-1 reader
+  The root element for an HTML document is the document element.
+csscompositingrules_SVG/prose-1 steps csscompositingrules_SVG/requirement-2
+  #43c33856c97e4ca6
+csscompositingrules_SVG/prose-2 steps csscompositingrules_SVG/requirement-2
+  #321d1672949e1c4c
+csscompositingrules_SVG/prose-3 steps csscompositingrules_SVG/requirement-2
+  #c9956a6f1aa949d0
+csscompositingrules_SVG/prose-4 steps csscompositingrules_SVG/requirement-2
+  #b2a33f11521be8f7
+csscompositingrules_SVG/prose-5 steps csscompositingrules_SVG/requirement-2
+  #04262238d61cb1b4
+mix-blend-mode/requirement-1 steps blending/requirement-1
+  #ddace9886762bd46
+mix-blend-mode/prose-1 head
+  The syntax of the property of <blend-mode> is given with:
+isolation/requirement-1 steps csscompositingrules_SVG/requirement-1
+  #f473311155334131
+isolation/prose-2 head
+  The syntax of the property of <isolation-mode> is given with:
+isolation/requirement-2 text svg2#ParentCompositing
+  #2b041c3613b9c464
+isolation/prose-3 steps csscompositingrules_SVG/requirement-2
+  #d7a335597f5516f5
+background-blend-mode/prose-1 steps background-blend-mode/requirement-1
+  #5fbeab35839e1483
+background-blend-mode/prose-2 head
+  The description of the background-blend-mode property is as follows:
+canvascompositingandblending/prose-1 reader
+  The canvas 2d context defines the `globalCompositeOperation` attribute
+canvascompositingandblending/prose-2 reader
+  This property takes the following value:
+canvascompositingandblending/prose-3 head
+  'globalCompositeOperation'
+canvascompositingandblending/table-1 steps canvascompositingandblending/prose-2
+  #63a139cff9b9068a
+canvascompositingandblending/prose-4 head
+  The syntax of the property of <composite-mode> is given with:
+whatiscompositing/prose-1 reader
+  Compositing is the combining of a graphic element with its backdrop.
+whatiscompositing/prose-2 reader
+  In the model described in this specification there are two steps to the
+whatiscompositing/prose-3 reader
+  Typically, the blending step is performed first, followed by the
+simplealphacompositing/prose-1 head
+  The formula for simple alpha compositing is
+simplealphacompositing/prose-2 head
+  Where
+simplealphacompositing/prose-3 steps porterduffcompositingoperators/prose-7
+  #9a359cd565214cef
+simplealphacompositing/prose-4 steps porterduffcompositingoperators/prose-7
+  #c1f45b1b45f2ecbb
+simplealphacompositing/prose-5 steps porterduffcompositingoperators/prose-7
+  #69bcfb90c3815680
+simplealphacompositing/prose-6 steps porterduffcompositingoperators/prose-7
+  #cdaf1e419a4a1ec3
+simplealphacompositing/prose-7 steps porterduffcompositingoperators/prose-7
+  #3817d892bd1934ea
+simplealphacompositing/prose-8 reader
+  The pixel value after compositing (co) is given by adding the
+simplealphacompositing/prose-9 reader
+  The simple alpha compositing formula listed above gives a resultant color
+simplealphacompositing/prose-10 head
+  Where
+simplealphacompositing/prose-11 steps porterduffcompositingoperators/requirement-1
+  #7d4ad6769be3b59c
+simplealphacompositing/prose-12 steps porterduffcompositingoperators/requirement-1
+  #35a96b8b20211aa5
+simplealphacompositing/prose-13 steps porterduffcompositingoperators/requirement-1
+  #3817d892bd1934ea
+generalformula/prose-1 reader
+  The general formula for compositing and blending which allows for
+generalformula/prose-2 head
+  Apply the blend in place
+generalformula/prose-3 head
+  Composite
+generalformula/prose-4 head
+  Where:
+generalformula/prose-5 steps porterduffcompositingoperators/prose-7
+  #c9af06d546294ac0
+generalformula/prose-6 steps porterduffcompositingoperators/prose-7
+  #af8961ccd057af82
+generalformula/prose-7 steps porterduffcompositingoperators/prose-7
+  #ad50e79c764dfd7d
+generalformula/prose-8 steps porterduffcompositingoperators/prose-7
+  #4bb65aee797b25f3
+generalformula/prose-9 steps generalformula/prose-2
+  #3208e9eba3599638
+generalformula/prose-10 steps generalformula/prose-3
+  #be05bbcc5668e994
+generalformula/prose-11 steps generalformula/prose-3
+  #53f575aa76a771df
+groups/prose-1 reader
+  Compositing groups allow more control over the interaction of compositing
+groups/requirement-1 reader
+  Compositing groups may be made up of any number of elements, and may
+groups/requirement-2 steps groups/prose-3
+  #ab50375ebf857bc5
+groups/requirement-3 steps groups/prose-3
+  #6e2455931c7e262c
+groups/prose-2 head
+  initial backdrop
+groups/prose-4 head
+  group backdrop
+groups/prose-5 steps groups/prose-3
+  #80087088228abca1
+groupinvariance/requirement-1 steps groups/prose-3
+  #cc73b4bdd5af3ac4
+groupinvariance/requirement-2 reader
+  When adding attributes to the group such as isolate, blending modes other
+isolatedgroups/requirement-2 steps groups/prose-3
+  #f2b65e6ddd2da475
+isolatedgroups/prose-1 reader
+  See 'Isolated groups and Porter Duff modes' for a description of the
+advancedcompositing/prose-1 reader
+  Simple alpha compositing uses the source-over Porter Duff compositing
+advancedcompositing/requirement-1 reader
+  Porter Duff compositing is based on a model of a pixel in which two
+advancedcompositing/prose-2 reader
+  The four regions are:
+advancedcompositing/prose-3 reader
+  Source Only
+advancedcompositing/prose-4 reader
+  Where only the source contributes to the pixel color
+advancedcompositing/prose-5 reader
+  Destination only
+advancedcompositing/prose-6 reader
+  where only the destination contributes to the pixel color
+advancedcompositing/prose-7 reader
+  Both
+advancedcompositing/requirement-2 reader
+  Source and Destination – where both the source and destination may
+advancedcompositing/prose-8 reader
+  None
+advancedcompositing/prose-9 reader
+  No source or Destination – where neither make a contribution to the
+advancedcompositing/prose-10 reader
+  The contribution from each region to the final pixel color is defined by
+advancedcompositing/table-1 steps generalformula/prose-3
+  #a4bc06f3919a7123
+advancedcompositing/prose-11 reader
+  The figure above represents coverage of 0.5 for both source and
+advancedcompositing/prose-12 reader
+  Therefore, the coverage of each region is 0.25 in this example.
+porterduffcompositingoperators/prose-1 reader
+  The landmark paper by Thomas Porter and Tom Duff, who worked for
+porterduffcompositingoperators/prose-2 reader
+  There are 12 basic Porter Duff operators, satisfying all possible
+porterduffcompositingoperators/prose-3 reader
+  From the geometric representation of each operator, the contribution of
+porterduffcompositingoperators/prose-4 reader
+  and incorporating color gives the general Porter Duff equation
+porterduffcompositingoperators/prose-5 head
+  Where:
+porterduffcompositingoperators/prose-8 steps porterduffcompositingoperators/prose-7
+  #8dca5646fbe804ae
+porterduffcompositingoperators_clear/prose-1 reader
+  No regions are enabled.
+porterduffcompositingoperators_src/prose-1 reader
+  Only the source will be present.
+porterduffcompositingoperators_dst/prose-1 reader
+  Only the destination will be present.
+porterduffcompositingoperators_srcover/prose-1 reader
+  Source is placed over the destination.
+porterduffcompositingoperators_dstover/prose-1 reader
+  Destination is placed over the source.
+porterduffcompositingoperators_srcin/prose-1 reader
+  The source that overlaps the destination, replaces the destination.
+porterduffcompositingoperators_dstin/prose-1 reader
+  Destination which overlaps the source, replaces the source.
+porterduffcompositingoperators_srcout/prose-1 reader
+  Source is placed, where it falls outside of the destination.
+porterduffcompositingoperators_dstout/prose-1 reader
+  Destination is placed, where it falls outside of the source.
+porterduffcompositingoperators_srcatop/prose-1 reader
+  Source which overlaps the destination, replaces the destination.
+porterduffcompositingoperators_dstatop/prose-1 reader
+  Destination which overlaps the source replaces the source. Source is
+porterduffcompositingoperators_xor/prose-1 reader
+  The non-overlapping regions of source and destination are combined.
+porterduffcompositingoperators_plus/prose-1 reader
+  Display the sum of the source image and destination image. It is defined
+groupcompositing/prose-1 reader
+  When compositing the elements within an isolated group, the elements are
+blending/prose-1 head
+  The *"mixing"* formula is defined as:
+blending/prose-2 head
+  with:
+blending/prose-3 steps blending/requirement-1
+  #29f3f33656c93dfb
+blending/prose-4 steps blending/requirement-1
+  #4be7b388a2cb6c3e
+blending/prose-5 steps blending/requirement-1
+  #754f4949ec2c5412
+blending/prose-6 steps blending/requirement-1
+  #518be0f740cba47e
+blending/prose-7 reader
+  The result of the mixing function is modulated by the backdrop alpha. A
+blending/prose-8 head
+  with:
+blending/prose-9 steps generalformula/prose-2
+  #3d21695b87780509
+blending/prose-10 steps generalformula/prose-2
+  #4be7b388a2cb6c3e
+blending/prose-11 steps generalformula/prose-2
+  #518be0f740cba47e
+blending/prose-12 steps generalformula/prose-2
+  #754f4949ec2c5412
+blending/prose-13 steps generalformula/prose-2
+  #1c81a4ea9ee77c53
+blendingseparable/prose-1 reader
+  A blend mode is termed separable if each component of the result color is
+valdef-blend-mode-normal head
+  10.1.1. normal blend mode
+blendingnormal/prose-1 reader
+  This is the default attribute which specifies no blending. The blending
+valdef-blend-mode-multiply head
+  10.1.2. multiply blend mode
+blendingmultiply/prose-1 reader
+  The source color is multiplied by the destination color and replaces the
+blendingmultiply/prose-2 reader
+  The resultant color is always at least as dark as either the source or
+valdef-blend-mode-screen head
+  10.1.3. screen blend mode
+blendingscreen/prose-1 reader
+  Multiplies the complements of the backdrop and source color values, then
+blendingscreen/prose-2 reader
+  The result color is always at least as light as either of the two
+valdef-blend-mode-overlay head
+  10.1.4. overlay blend mode
+blendingoverlay/prose-1 reader
+  Multiplies or screens the colors, depending on the backdrop color value.
+blendingoverlay/prose-2 reader
+  Source colors overlay the backdrop while preserving its highlights and
+blendingoverlay/prose-3 reader
+  Overlay is the inverse of the hard-light blend mode. See the definition
+valdef-blend-mode-darken head
+  10.1.5. darken blend mode
+blendingdarken/prose-1 reader
+  Selects the darker of the backdrop and source colors.
+blendingdarken/prose-2 reader
+  The backdrop is replaced with the source where the source is darker;
+valdef-blend-mode-lighten head
+  10.1.6. lighten blend mode
+blendinglighten/prose-1 reader
+  Selects the lighter of the backdrop and source colors.
+blendinglighten/prose-2 reader
+  The backdrop is replaced with the source where the source is lighter;
+blendinglighten/requirement-1 steps blending/requirement-2
+  #8e377398835b574d
+valdef-blend-mode-color-dodge head
+  10.1.7. color-dodge blend mode
+blendingcolordodge/prose-1 reader
+  Brightens the backdrop color to reflect the source color. Painting with
+valdef-blend-mode-color-burn head
+  10.1.8. color-burn blend mode
+blendingcolorburn/prose-1 reader
+  Darkens the backdrop color to reflect the source color. Painting with
+valdef-blend-mode-hard-light head
+  10.1.9. hard-light blend mode
+blendinghardlight/prose-1 reader
+  Multiplies or screens the colors, depending on the source color value.
+blendinghardlight/prose-2 reader
+  See the definition of multiply and screen for their formulas.
+valdef-blend-mode-soft-light head
+  10.1.10. soft-light blend mode
+blendingsoftlight/prose-1 reader
+  Darkens or lightens the colors, depending on the source color value. The
+valdef-blend-mode-difference head
+  10.1.11. difference blend mode
+blendingdifference/prose-1 reader
+  Subtracts the darker of the two constituent colors from the lighter
+blendingdifference/prose-2 reader
+  Painting with white inverts the backdrop color; painting with black
+valdef-blend-mode-exclusion head
+  10.1.12. exclusion blend mode
+blendingexclusion/prose-1 reader
+  Produces an effect similar to that of the Difference mode but lower in
+blendingnonseparable/prose-1 head
+  The nonseparable blend mode formulas make use of several auxiliary
+valdef-blend-mode-hue head
+  10.2.1. hue blend mode
+blendinghue/prose-1 reader
+  Creates a color with the hue of the source color and the saturation and
+valdef-blend-mode-saturation head
+  10.2.2. saturation blend mode
+blendingsaturation/prose-1 reader
+  Creates a color with the saturation of the source color and the hue and
+valdef-blend-mode-color head
+  10.2.3. color blend mode
+blendingcolor/prose-1 reader
+  Creates a color with the hue and saturation of the source color and the
+valdef-blend-mode-luminosity head
+  10.2.4. luminosity blend mode
+blendingluminosity/prose-1 reader
+  Creates a color with the luminosity of the source color and the hue and
+privacy/prose-1 reader
+  No new privacy considerations have been reported on this specification.
+security/requirement-1 out how long something takes is not part of what a program does
+  It is important that the timing to the blending and compositing

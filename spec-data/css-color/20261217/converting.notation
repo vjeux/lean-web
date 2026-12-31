@@ -1,0 +1,589 @@
+# From one color space to another (CSS Color 4, 10 to 13): powerless and missing components, transfer functions, matrices, white points; and what is between two colors.
+
+# Parsing a color for somebody who asks for one.
+
+clause parse-a-css-color-value: To parse a CSS <color> value, given a string _input_, and an optional context element _element_:
+
+  operation ParseACSSColorValue(input, optional element)
+    let color = TheColorFor(ParseSomethingAccordingToACSSGrammar(input, "<color>")); if color is ~invalid~ then return ~failure~
+    if element is present and element is not null then let usedColor = TheUsedColorOf(color, element) else let usedColor = TheUsedColorWithoutAnElement(color)
+    return usedColor
+
+# Powerless components.
+
+prose powerless-color-component: Individual color syntaxes can specify that, in some cases, a given component of their syntax becomes a powerless color component. This indicates that the value of the component doesn't affect the rendered color; any value you give it will result in the same color displayed in the screen.
+
+  operation IsTheHuePowerless(space, components)
+    let first = ZeroForNone(components[1])
+    if space is "hsl" and first <= 0.001 then return true
+    if space is "hwb" and first + ZeroForNone(components[2]) >= 99.999 then return true
+    if space is "lch" and first <= 0.0015 then return true
+    if space is "oklch" and first <= 0.000004 then return true
+    return false
+
+prose powerless: However, if a color is automatically produced by color space conversion, then any powerless components in the result must instead be set to missing, instead of whatever value was produced by the conversion process.
+
+  operation WithPowerlessComponentsMissing(space, components)
+    if IsTheHuePowerless(space, components) is false then return components
+    if space is "hwb" then return WithoutAnyHueInHWB(components)
+    return WithoutAnyChroma(space, components)
+
+prose powerless: When changing a powerless hue component to a missing component, the chroma (or other measure of colorfulness, such as saturation in hsl; see analogous components) is set to zero to avoid amplifying floating-point noise. Negative values are not clamped to zero, this value is only set to zero when it is larger than zero but smaller or equal to ε. For hwb follow these steps instead:
+
+  operation WithoutAnyChroma(space, components)
+    let chroma = components[1]
+    if chroma is not ~none~ and chroma > 0 then set chroma = 0
+    if space is "hsl" then return « ~none~, chroma, components[2] »
+    return « components[0], chroma, ~none~ »
+
+helper powerless: the same for HWB, where whiteness and blackness together become 100
+
+  operation WithoutAnyHueInHWB(components)
+    let white = components[1]
+    let black = components[2]
+    if ZeroForNone(white) + ZeroForNone(black) < 100 then
+      if white is ~none~ then set black = 100
+      else if black is ~none~ then set white = 100
+      else set black = 100 - white
+    return « ~none~, white, black »
+
+# From polar to rectangular forms and back.
+
+helper color-convert-algorithm: “a cylindrical polar color representation”
+
+  operation IsPolar(space)
+    if space is one of ("hsl", "hwb", "lch", "oklch") then return true else return false
+
+helper color-convert-algorithm: “the corresponding rectangular orthogonal color representation”
+
+  operation TheRectangularSpaceOf(space)
+    if space is one of ("hsl", "hwb") then return "srgb"
+    if space is "lch" then return "lab"
+    if space is "oklch" then return "oklab"
+    return space
+
+clause lch-to-lab: Conversion to the rectangular form is trivial:
+
+  operation LCHToLab(color)
+    let H = ZeroForNone(color[2]) and then
+      let second = color[1] * TheCosineOf(H * Pi() / 180)
+      let third = color[1] * TheSineOf(H * Pi() / 180)
+    return « color[0], second, third »
+
+helper color-convert-algorithm: “the corresponding rectangular orthogonal color representation”: red, green and blue by the sample code, and Lab or Oklab
+
+  operation InTheRectangularForm(space, given)
+    let components = « ZeroForNone(given[0]), ZeroForNone(given[1]), ZeroForNone(given[2]) »
+    if space is "hsl" then return HslToRgb(components[0], components[1], components[2])
+    if space is "hwb" then return HwbToRgb(components[0], components[1], components[2])
+    if IsPolar(space) is false then return components
+    return LCHToLab(components)
+
+clause lab-to-lch: Conversion to the polar form is trivial:
+
+  operation LabToLCH(color, epsilon)
+    let second = TheSquareRootOf(color[1] * color[1] + color[2] * color[2])
+    if second > epsilon then let third = TheHueOfTheVector(color[1], color[2]) else let third = ~none~; set second = 0
+    return « color[0], second, third »
+
+helper color-convert-algorithm: “convert from _destRect_ to _dest_ … This may produce missing components.”
+
+  operation InThePolarForm(space, components)
+    if space is "hsl" then return RgbToHsl(components[0], components[1], components[2])
+    if space is "hwb" then return RgbToHwb(components[0], components[1], components[2])
+    if space is "lch" then return LabToLCH(components, 0.0015)
+    if space is "oklch" then return LabToLCH(components, 0.000004)
+    return components
+
+prose lab-to-lch: For extremely small values of a and b (near-zero Chroma), although the visual color does not change from being on the neutral axis, small changes to the values can result in the reported hue angle swinging about wildly and being essentially random. In CSS, this means the hue is powerless, and treated as missing when converted into LCH or OkLCh; in non-CSS contexts this might be reflected as a missing value, such as NaN.
+
+  operation TheHueOfTheVector(a, b)
+    if a = 0 and b = 0 then return ~none~
+    return TheAngleOfTheVector(a, b) * 180 / Pi() modulo 360
+
+helper rgb-to-hsl: `rgbToHsl` of the sample code
+
+  operation RgbToHsl(red, green, blue)
+    let least = #min(red, green, blue)
+    let greatest = #max(red, green, blue)
+    let light = (least + greatest) / 2
+    let hue = ~none~
+    let sat = 0
+    if greatest != least then
+      if #abs(light) > 0.00001 and #abs(1 - light) >= 0.00001 then set sat = (greatest - light) / #min(light, 1 - light)
+      set hue = TheHueByTheGreatest(red, green, blue, greatest, greatest - least)
+    let turned = WithAPositiveSaturation(hue, sat, light)
+    if turned[1] <= 0.001 then return « ~none~, 0, turned[2] »
+    return turned
+
+prose rgb-to-hsl: Special care is taken to deal with intermediate negative values of saturation, which can be produced by colors far outside the sRGB gamut.
+
+  operation WithAPositiveSaturation(hue, sat, light)
+    if sat >= 0 then return « hue, 100 * sat, 100 * light »
+    return « (hue + 180) modulo 360, 0 - 100 * sat, 100 * light »
+
+helper rgb-to-hsl: the hue by which component is the greatest, in degrees
+
+  operation TheHueByTheGreatest(red, green, blue, greatest, d)
+    if greatest = red then return 60 * ((green - blue) / d) modulo 360
+    if greatest = green then return 60 * ((blue - red) / d + 2)
+    return 60 * ((red - green) / d + 4)
+
+helper rgb-to-hwb: `rgbToHwb` of the sample code
+
+  operation RgbToHwb(red, green, blue)
+    let white = #min(red, green, blue)
+    let black = 1 - #max(red, green, blue)
+    if white + black >= 0.99999 then return « ~none~, 100 * white, 100 * black »
+    return « TheHueByTheGreatest(red, green, blue, 1 - black, 1 - black - white), 100 * white, 100 * black »
+
+# Transfer functions: `undo` is from the gamma-encoded component to linear light.
+
+helper predefined-sRGB: “c is the gamma-encoded red, green or blue component. cl is the corresponding linear-light component.” Each function goes on for negative values as for positive ones
+
+  operation TheTransferOf(space, c, undo)
+    let size = #abs(c)
+    if undo is true then let value = LinearLightOf(space, size) else let value = GammaEncodingOf(space, size)
+    if c < 0 then return 0 - value else return value
+
+prose sRGB-linear-space: The sRGB-linear predefined color space is the same as srgb except that the transfer function is linear-light (there is no gamma-encoding).
+
+  operation LinearLightOf(space, c)
+    if space is one of ("srgb", "display-p3") then
+      if c <= 0.04045 then return c / 12.92
+      return RaisedTo((c + 0.055) / 1.055, 2.4)
+    if space is "a98-rgb" then return RaisedTo(c, 563 / 256)
+    if space is "rec2020" then return RaisedTo(c, 2.4)
+    if space is "prophoto-rgb" then return LinearLightInProPhoto(c)
+    return c
+
+prose predefined-prophoto-rgb: c is the gamma-encoded red, green or blue component. cl is the corresponding linear-light component.
+
+  operation LinearLightInProPhoto(c)
+    if c <= 1 / 32 then return c / 16
+    return RaisedTo(c, 1.8)
+
+helper color-conversion-code: `gam_sRGB`, `gam_a98rgb`, `gam_2020` and `gam_ProPhoto`
+
+  operation GammaEncodingOf(space, cl)
+    if space is one of ("srgb", "display-p3") then
+      if cl > 0.0031308 then return 1.055 * RaisedTo(cl, 1 / 2.4) - 0.055
+      return 12.92 * cl
+    if space is "a98-rgb" then return RaisedTo(cl, 256 / 563)
+    if space is "rec2020" then return RaisedTo(cl, 1 / 2.4)
+    if space is "prophoto-rgb" and cl >= 1 / 512 then return RaisedTo(cl, 1 / 1.8)
+    if space is "prophoto-rgb" then return 16 * cl
+    return cl
+
+helper color-conversion-code: `Math.pow` of a number that isn't negative
+
+  operation RaisedTo(base, exponent)
+    if base = 0 then return 0
+    return TheExponentialOf(exponent * TheNaturalLogarithmOf(base))
+
+# To XYZ and from it.
+
+helper color-conversion-code: “a library is used for matrix multiplication”
+
+  operation MatrixTimes(rows, vector)
+    let result = « »
+    for each row in rows do #append(row[0] * vector[0] + row[1] * vector[1] + row[2] * vector[2], result)
+    return result
+
+helper predefined-to-predefined: “prophoto-rgb already has a D50 whitepoint”, as Lab and `xyz-d50` have; all others have D65
+
+  operation HasTheWhiteOfD50(space)
+    if space is one of ("prophoto-rgb", "lab", "xyz-d50") then return true else return false
+
+helper color-convert-algorithm: “Convert _col1_ to CIE XYZ with a given whitepoint”: from the rectangular form, with its gamma encoding undone
+
+  operation ToXYZ(space, light)
+    if space is "lab" then return LabToXYZ(light)
+    if space is "oklab" then return OklabToXYZ(light)
+    if space is one of ("xyz-d50", "xyz-d65") then return light
+    return MatrixTimes(TheMatrixToXYZ(space), light)
+
+helper color-convert-algorithm: “convert it to linear light (undo gamma-encoding)”: only the spaces of red, green and blue have a gamma encoding
+
+  operation InLinearLight(space, components)
+    if space is one of ("lab", "oklab", "xyz-d50", "xyz-d65") then return components
+    return « TheTransferOf(space, components[0], true), TheTransferOf(space, components[1], true), TheTransferOf(space, components[2], true) »
+
+helper css-gamut-mapping: “an RGB display” or “a canvas, with unorm8 backing store”: a space that says that it is one, as no predefined one does
+
+  operation IsAPhysicalOutputSpace(space)
+    if space is one of (~a display~, ~a bitmap of bytes~) then return true else return false
+
+helper color-convert-algorithm: “Convert _xyz_ to _dest_, followed by applying any transfer function (gamma encoding)”
+
+  operation FromXYZ(space, xyz)
+    if space is "lab" then return XYZToLab(xyz)
+    if space is "oklab" then return XYZToOklab(xyz)
+    if space is one of ("xyz-d50", "xyz-d65") then return xyz
+    let light = MatrixTimes(TheMatrixFromXYZ(space), xyz)
+    return « TheTransferOf(space, light[0], false), TheTransferOf(space, light[1], false), TheTransferOf(space, light[2], false) »
+
+helper color-conversion-code: `lin_sRGB_to_XYZ`, `lin_P3_to_XYZ`, `lin_a98rgb_to_XYZ`, `lin_2020_to_XYZ` and `lin_ProPhoto_to_XYZ`
+
+  operation TheMatrixToXYZ(space)
+    if space is one of ("srgb", "srgb-linear") then return « « 506752 / 1228815, 87881 / 245763, 12673 / 70218 », « 87098 / 409605, 175762 / 245763, 12673 / 175545 », « 7918 / 409605, 87881 / 737289, 1001167 / 1053270 » »
+    if space is one of ("display-p3", "display-p3-linear") then return « « 608311 / 1250200, 189793 / 714400, 198249 / 1000160 », « 35783 / 156275, 247089 / 357200, 198249 / 2500400 », « 0, 32229 / 714400, 5220557 / 5000800 » »
+    if space is "a98-rgb" then return « « 573536 / 994567, 263643 / 1420810, 187206 / 994567 », « 591459 / 1989134, 6239551 / 9945670, 374412 / 4972835 », « 53769 / 1989134, 351524 / 4972835, 4929758 / 4972835 » »
+    if space is "rec2020" then return « « 63426534 / 99577255, 20160776 / 139408157, 47086771 / 278816314 », « 26158966 / 99577255, 472592308 / 697040785, 8267143 / 139408157 », « 0, 19567812 / 697040785, 295819943 / 278816314 » »
+    return « « 0.7977666449006423, 0.13518129740053308, 0.0313477341283922 », « 0.2880748288194013, 0.711835234241873, 0.00008993693872564 », « 0, 0, 0.8251046025104602 » »
+
+helper color-conversion-code: `XYZ_to_lin_sRGB`, `XYZ_to_lin_P3`, `XYZ_to_lin_a98rgb`, `XYZ_to_lin_2020` and `XYZ_to_lin_ProPhoto`
+
+  operation TheMatrixFromXYZ(space)
+    if space is one of ("srgb", "srgb-linear") then return « « 12831 / 3959, -329 / 214, -1974 / 3959 », « -851781 / 878810, 1648619 / 878810, 36519 / 878810 », « 705 / 12673, -2585 / 12673, 705 / 667 » »
+    if space is one of ("display-p3", "display-p3-linear") then return « « 446124 / 178915, -333277 / 357830, -72051 / 178915 », « -14852 / 17905, 63121 / 35810, 423 / 17905 », « 11844 / 330415, -50337 / 660830, 316169 / 330415 » »
+    if space is "a98-rgb" then return « « 1829569 / 896150, -506331 / 896150, -308931 / 896150 », « -851781 / 878810, 1648619 / 878810, 36519 / 878810 », « 16779 / 1248040, -147721 / 1248040, 1266979 / 1248040 » »
+    if space is "rec2020" then return « « 30757411 / 17917100, -6372589 / 17917100, -4539589 / 17917100 », « -19765991 / 29648200, 47925759 / 29648200, 467509 / 29648200 », « 792561 / 44930125, -1921689 / 44930125, 42328811 / 44930125 » »
+    return « « 1.3457868816471583, -0.25557208737979464, -0.05110186497554526 », « -0.5446307051249019, 1.5082477428451468, 0.02052744743642139 », « 0, 0, 1.2119675456389452 » »
+
+helper color-conversion-code: `D65_to_D50` and `D50_to_D65`, the linear Bradford transform
+
+  operation AdaptedToAnotherWhite(xyz, isToD50)
+    if isToD50 is true then return MatrixTimes(« « 1.0479297925449969, 0.022946870601609652, -0.05019226628920524 », « 0.02962780877005599, 0.9904344267538799, -0.017073799063418826 », « -0.009243040646204504, 0.015055191490298152, 0.7518742814281371 » », xyz)
+    return MatrixTimes(« « 0.955473421488075, -0.02309845494876471, 0.06325924320057072 », « -0.0283697093338637, 1.0099953980813041, 0.021041441191917323 », « 0.012314014864481998, -0.020507649298898964, 1.330365926242124 » », xyz)
+
+helper terminology: the white points D50 and D65, by their x and y: the sample code (`XYZ_to_Lab`) scales by that of D50
+
+  operation XYZToLab(xyz)
+    let fx = TheCurveOfLab(xyz[0] * 0.3585 / 0.3457)
+    let fy = TheCurveOfLab(xyz[1])
+    let fz = TheCurveOfLab(xyz[2] * 0.3585 / 0.2958)
+    return « 116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz) »
+
+helper color-conversion-code: “now compute f”, with ε = 216/24389 and κ = 24389/27
+
+  operation TheCurveOfLab(value)
+    if value > 216 / 24389 then return RaisedTo(value, 1 / 3)
+    return (24389 / 27 * value + 16) / 116
+
+helper color-conversion-code: `Lab_to_XYZ`
+
+  operation LabToXYZ(lab)
+    let fy = (lab[0] + 16) / 116
+    let x = TheCurveOfLabUndone(fy + lab[1] / 500)
+    let y = TheCurveOfLabUndone(fy)
+    let z = TheCurveOfLabUndone(fy - lab[2] / 200)
+    return « x * 0.3457 / 0.3585, y, z * 0.2958 / 0.3585 »
+
+helper color-conversion-code: “compute xyz”: the third power above ε, a line below it
+
+  operation TheCurveOfLabUndone(f)
+    if f * f * f > 216 / 24389 then return f * f * f
+    return (116 * f - 16) * 27 / 24389
+
+helper color-conversion-code: `XYZ_to_OKLab`
+
+  operation XYZToOklab(xyz)
+    let lms = MatrixTimes(« « 0.819022437996703, 0.3619062600528904, -0.1288737815209879 », « 0.0329836539323885, 0.9292868615863434, 0.0361446663506424 », « 0.0481771893596242, 0.2642395317527308, 0.6335478284694309 » », xyz)
+    let roots = « TheCubeRootOf(lms[0]), TheCubeRootOf(lms[1]), TheCubeRootOf(lms[2]) »
+    return MatrixTimes(« « 0.210454268309314, 0.7936177747023054, -0.0040720430116193 », « 1.9779985324311684, -2.4285922420485799, 0.450593709617411 », « 0.0259040424655478, 0.7827717124575296, -0.8086757549230774 » », roots)
+
+helper color-conversion-code: “a sign-matched cube root”
+
+  operation TheCubeRootOf(value)
+    if value < 0 then return 0 - RaisedTo(0 - value, 1 / 3)
+    return RaisedTo(value, 1 / 3)
+
+helper color-conversion-code: `OKLab_to_XYZ`
+
+  operation OklabToXYZ(oklab)
+    let roots = MatrixTimes(« « 1, 0.3963377773761749, 0.2158037573099136 », « 1, -0.1055613458156586, -0.0638541728258133 », « 1, -0.0894841775298119, -1.2914855480194092 » », oklab)
+    let lms = « roots[0] * roots[0] * roots[0], roots[1] * roots[1] * roots[1], roots[2] * roots[2] * roots[2] »
+    return MatrixTimes(« « 1.2268798758459243, -0.5578149944602171, 0.2813910456659647 », « -0.0405757452148008, 1.112286803280317, -0.0717110580655164 », « -0.0763729366746601, -0.4214933324022432, 1.5869240198367816 » », lms)
+
+# The conversion itself.
+
+prose color-convert-intro: Colors may be converted from one color space to another and, provided that there is no gamut mapping and that each color space can represent out of gamut colors, (for RGB spaces, this means that the transfer function is defined over the extended range) then (subject to numerical precision and round-off error) the two colors will look the same and represent the same color sensation.
+
+  operation ConvertedToTheSpaceOfColor(color, space)
+    if color.[[space]] is space then return color
+    return color { [[space]]: space, [[components]]: ConvertComponents(color.[[components]], color.[[space]], space), [[alpha]]: color.[[alpha]], [[form]]: TheFormOfTheSpace(space) }
+
+prose equivalent-colors: Two <color> values are equivalent colors when they compare as equal using the algorithm below. This comparison is used, for example, by style() container queries and by CSS Transitions to determine whether a color value has changed.
+
+  operation DoColorsStayTheSame(first, second, element)
+    return AreEquivalentColors(TheUsedColorOf(first, element), TheUsedColorOf(second, element))
+
+helper color-convert-intro: the syntax that a color of a space is written in
+
+  operation TheFormOfTheSpace(space)
+    if space is one of ("lab", "lch", "oklab", "oklch", "hsl", "hwb") then return space
+    return "color"
+
+clause prepare-a-color-col1-for-conversion: To prepare a color _col1_ for conversion:
+
+  operation PreparedForConversion(col1, src)
+    set col1 = WithPowerlessComponentsMissing(src, col1)
+    if IsPolar(src) is true then return InTheRectangularForm(src, col1) else return col1
+
+clause convert-a-color: To convert a color _col1_ in a source color space _src_ with white point _srcWhite_ to a color _col2_ in destination color space _dest_ with white point _destWhite_, where _src_ and _dest_ are different:
+
+  operation ConvertComponents(col1, src, dest)
+    set col1 = PreparedForConversion(col1, src)
+    set col1 = « ZeroForNone(col1[0]), ZeroForNone(col1[1]), ZeroForNone(col1[2]) »
+    let light = InLinearLight(TheRectangularSpaceOf(src), col1)
+    let xyz = ToXYZ(TheRectangularSpaceOf(src), light)
+    if HasTheWhiteOfD50(TheRectangularSpaceOf(dest)) is not HasTheWhiteOfD50(TheRectangularSpaceOf(src)) then set xyz = AdaptedToAnotherWhite(xyz, HasTheWhiteOfD50(TheRectangularSpaceOf(dest)))
+    let destRect = TheRectangularSpaceOf(dest)
+    let col2 = FromXYZ(destRect, xyz)
+    if IsAPhysicalOutputSpace(dest) is true then set col2 = ClippedToTheGamut(col2)
+    if destRect is not dest then return InThePolarForm(dest, col2) else return col2
+
+# On a device.
+
+prose GM-clip: The simplest and least acceptable method is simply to clip the component values to the displayable range.
+
+  operation ClippedToTheGamut(components)
+    return « #clamp(components[0], 0, 1), #clamp(components[1], 0, 1), #clamp(components[2], 0, 1) »
+
+prose cant-be-displayed: A color which is either an invalid color or an out of gamut color can't be displayed.
+
+  operation AsDisplayed(color, space)
+    let converted = ConvertedToTheSpaceOfColor(color, space)
+    let (first, second, third) = converted.[[components]]
+    let shown = ClippedToTheGamut(« ZeroForNone(first), ZeroForNone(second), ZeroForNone(third) »)
+    return #listConcat(shown, « ZeroForNone(converted.[[alpha]]) »)
+
+prose calculating-luminance: For ProPhoto RGB, which uses a D50 whitepoint, the values are chromatically adapted to D65.
+
+  operation TheRelativeLuminanceOf(color)
+    let xyz = ConvertedToTheSpaceOfColor(color, "xyz-d65")
+    return xyz.[[components]][1]
+
+# Whether two colors are the same.
+
+clause comparing-color-values: Given two <color> values _C1_ and _C2_, they are equivalent colors if and only if the following algorithm returns true:
+
+  operation AreEquivalentColors(C1, C2)
+    let first = WithoutPowerlessComponents(C1); let second = WithoutPowerlessComponents(C2)
+    if TheSpaceForComparing(C1) is TheSpaceForComparing(C2) then
+      let areEqual = AreComponentsEqual(TheFourComponentsOf(first), TheFourComponentsOf(second))
+      return areEqual
+    if TheFourComponentsOf(first) contains ~none~ or TheFourComponentsOf(second) contains ~none~ then return false
+    return AreComponentsEqual(TheFourComponentsOf(ConvertedToTheSpaceOfColor(first, "oklab")), TheFourComponentsOf(ConvertedToTheSpaceOfColor(second, "oklab")))
+
+prose comparing-color-values: For the purposes of this comparison, rgb(), rgba(), hsl(), hsla(), hwb(), hex colors, named colors, and system colors are all considered to be in the srgb <color-space>.
+
+  operation TheSpaceForComparing(color)
+    return color.[[space]]
+
+helper comparing-color-values: “convert any powerless components to missing components”
+
+  operation WithoutPowerlessComponents(color)
+    return color { [[space]]: color.[[space]], [[components]]: WithPowerlessComponentsMissing(color.[[space]], color.[[components]]), [[alpha]]: color.[[alpha]], [[form]]: color.[[form]] }
+
+helper interpolation-missing: “Alpha is its own analogous component”: the components of a color with its alpha behind them
+
+  operation TheFourComponentsOf(color)
+    return #listConcat(color.[[components]], « color.[[alpha]] »)
+
+helper comparing-color-values: “Compare their components one by one, including the alpha channel”, with the ε of Oklab for all spaces
+
+  operation AreComponentsEqual(first, second)
+    for each index in TheExclusiveRange(0, 4)
+      let a = first[index]
+      let b = second[index]
+      if a is ~none~ or b is ~none~ then
+        if a is not b then return false
+      else if #abs(a - b) > 0.00001 then return false
+    return true
+
+# Between two colors.
+
+clause interpolation: Interpolation between two <color> values takes place by executing the following steps:
+
+  operation InterpolatedColor(first, second, progress, space, hueMethod)
+    let carried = « TheCarriedForwardComponents(first, space), TheCarriedForwardComponents(second, space) »
+    let colors = « ReadyForTheSpace(first, space), ReadyForTheSpace(second, space) »
+    let pair = « TheFourComponentsOf(ConvertedToTheSpaceOfColor(colors[0], space)), TheFourComponentsOf(ConvertedToTheSpaceOfColor(colors[1], space)) »
+    set pair = « WithTheCarriedForward(pair[0], carried[0]), WithTheCarriedForward(pair[1], carried[1]) »
+    set pair = « WithMissingComponentsOfTheOther(pair[0], pair[1]), WithMissingComponentsOfTheOther(pair[1], pair[0]) »
+    set pair = WithTheHuesFixedUp(pair, space, hueMethod)
+    set pair = « PremultipliedInTheSpace(pair[0], space), PremultipliedInTheSpace(pair[1], space) »
+    let mixed = EachComponentBetween(pair[0], pair[1], progress)
+    return TheColorWithoutPremultiplication(mixed, space)
+
+helper interpolation: “(if conversion is required) changing any powerless components to missing values”
+
+  operation ReadyForTheSpace(color, space)
+    if color.[[space]] is space then return color else return WithoutPowerlessComponents(color)
+
+helper interpolation: “linearly interpolating each component of the computed value of the color separately”
+
+  operation EachComponentBetween(first, second, P)
+    let mixed = « »
+    for each index in TheExclusiveRange(0, 4) do #append(BetweenComponents(first[index], second[index], P), mixed)
+    return mixed
+
+prose component-wise-linear-interpolation: Given a percentage progress _P_ and the starting and ending component values _Cs_ and _Ce_, the interpolated result is (_Cs_ × (1 - _P_) + _Ce_ × _P_).
+
+  operation BetweenComponents(Cs, Ce, P)
+    if Cs is ~none~ or Ce is ~none~ then return ~none~
+    return Cs * (1 - P) + Ce * P
+
+prose interpolation-missing: Thus, the first stage in interpolating two colors is to classify any missing components in the input colors, and compare them to the components of the interpolation color space. If any analogous components which are missing components are found, they will be carried forward and re-inserted in the converted color before premultiplication, and before linear interpolation takes place.
+
+  operation TheCarriedForwardComponents(color, space)
+    let carried = « »
+    for each index in TheExclusiveRange(0, 4)
+      let part = TheAnalogousIndexIn(color.[[space]], space, index)
+      let isMissing = false
+      if part is not ~none~ and TheFourComponentsOf(color)[part] is ~none~ then set isMissing = true
+      if part is ~none~ and IsTheAnalogousSetMissing(color, space) is true then set isMissing = true
+      #append(isMissing, carried)
+    return carried
+
+helper interpolation-missing: “Category”: what a component is, by its place
+
+  operation TheCategoryOf(space, index)
+    if index = 3 then return ~alpha~
+    if space is one of ("lab", "oklab") then return « ~lightness~, ~opponent a~, ~opponent b~ »[index]
+    if space is one of ("lch", "oklch") then return « ~lightness~, ~colorfulness~, ~hue~ »[index]
+    if space is "hsl" then return « ~hue~, ~colorfulness~, ~lightness~ »[index]
+    if space is "hwb" then return « ~hue~, ~whiteness~, ~blackness~ »[index]
+    return « ~red~, ~green~, ~blue~ »[index]
+
+prose interpolation-missing: Alpha is its own analogous component (alpha is analogous to alpha), so a missing alpha is carried forward in exactly the same way as any other missing component.
+
+  operation TheAnalogousIndexIn(source, space, index)
+    let category = TheCategoryOf(space, index)
+    for each place in TheExclusiveRange(0, 4)
+      if TheCategoryOf(source, place) is category then return place
+    return ~none~
+
+prose analogous-set: Additionally, for any two color spaces, the components that remain after removing all analogous components form an analogous set of components.
+
+  operation IsTheAnalogousSetMissing(color, space)
+    let count = 0
+    for each place in TheExclusiveRange(0, 3)
+      if TheAnalogousIndexIn(space, color.[[space]], place) is ~none~ then
+        if color.[[components]][place] is not ~none~ then return false
+        set count = count + 1
+    if count = 0 then return false else return true
+
+prose interpolation-missing: If the carried forward missing component is alpha, the color must be premultiplied with this carried forward value, not with the zero value that would have resulted from color conversion.
+
+  operation WithTheCarriedForward(components, carried)
+    let result = « »
+    for each index in TheExclusiveRange(0, 4)
+      if carried[index] is true then #append(~none~, result) else #append(components[index], result)
+    return result
+
+prose interpolation-missing: If a color with a carried forward missing component is interpolated with another color which is not missing that component, the missing component is treated as having the other color's component value.
+
+  operation WithMissingComponentsOfTheOther(components, other)
+    let result = « »
+    for each index in TheExclusiveRange(0, 4)
+      if components[index] is ~none~ then #append(other[index], result) else #append(components[index], result)
+    return result
+
+helper hue-interpolation: where a polar space has its hue
+
+  operation TheIndexOfTheHueIn(space)
+    if space is one of ("hsl", "hwb") then return 0 else return 2
+
+helper interpolation: “fixing up the hues, depending on the selected <hue-interpolation-method>”
+
+  operation WithTheHuesFixedUp(pair, space, method)
+    if IsPolar(space) is false then return pair
+    let index = TheIndexOfTheHueIn(space)
+    let hues = FixedUpHues(pair[0][index], pair[1][index], method)
+    return « WithTheHue(pair[0], index, hues[0]), WithTheHue(pair[1], index, hues[1]) »
+
+helper hue-interpolation: components with another hue
+
+  operation WithTheHue(components, index, hue)
+    return #listConcat(#take(components, index), « hue », #drop(components, index + 1))
+
+prose hue-interpolation: Host syntax can specify any of the following algorithms for hue interpolation (angles in the following are in degrees, but the logic is the same regardless of how they are specified). Specifying a hue interpolation strategy is already part of the <color-interpolation-method> syntax via the <hue-interpolation-method> token.
+
+  operation FixedUpHues(first, second, method)
+    if first is ~none~ or second is ~none~ then return « first, second »
+    if method is ~longer~ then return TheLongerOfTheTwoArcs(first, second)
+    if method is ~increasing~ then return AnIncreasingAngle(first, second)
+    if method is ~decreasing~ then return ADecreasingAngle(first, second)
+    return TheShorterOfTheTwoArcs(first, second)
+
+prose hue-shorter: Angles are adjusted so that _θ₂Θ₁_ ∈ [-180, 180]. In pseudo-JavaScript:
+
+  operation TheShorterOfTheTwoArcs(first, second)
+    if second - first > 180 then return « first + 360, second »
+    if second - first < -180 then return « first, second + 360 »
+    return « first, second »
+
+prose hue-longer: Angles are adjusted so that _θ₂Θ₁_ ∈ {(-360, -180], [180, 360)}. In pseudo-JavaScript:
+
+  operation TheLongerOfTheTwoArcs(first, second)
+    let way = second - first
+    if 0 < way and way < 180 then return « first + 360, second »
+    if -180 < way and way <= 0 then return « first, second + 360 »
+    return « first, second »
+
+prose hue-increasing: Angles are adjusted so that _θ₂Θ₁_ ∈ [0, 360). In pseudo-JavaScript:
+
+  operation AnIncreasingAngle(first, second)
+    if second < first then return « first, second + 360 » else return « first, second »
+
+prose hue-decreasing: Angles are adjusted so that _θ₂Θ₁_ ∈ (-360, 0]. In pseudo-JavaScript:
+
+  operation ADecreasingAngle(first, second)
+    if first < second then return « first + 360, second » else return « first, second »
+
+prose premultiplied: When the colors to be interpolated are not fully opaque, they are first premultiplied as follows:
+
+  operation PremultipliedInTheSpace(components, space)
+    if components[3] is ~none~ then return components
+    return ScaledByAlpha(components, space, components[3])
+
+prose interpolation-alpha: For cylindrical polar color coordinate systems, the hue angle is not premultiplied, but the other two axes are premultiplied.
+
+  operation ScaledByAlpha(components, space, factor)
+    let result = « »
+    for each index in TheExclusiveRange(0, 3)
+      if TheCategoryOf(space, index) is ~hue~ then #append(components[index], result) else #append(TimesTheAlpha(components[index], factor), result)
+    return #listConcat(result, « components[3] »)
+
+prose interpolation-alpha: If any component value is none, the premultiplied value is also none.
+
+  operation TimesTheAlpha(component, factor)
+    if component is ~none~ then return ~none~ else return component * factor
+
+prose interpolation-alpha: If the interpolated alpha value is zero or none, the un-premultiplied value is the premultiplied value. Otherwise,
+
+  operation TheColorWithoutPremultiplication(components, space)
+    let alpha = components[3]
+    let result = components
+    if alpha is not ~none~ and alpha != 0 then set result = ScaledByAlpha(components, space, 1 / alpha)
+    let index = TheIndexOfTheHueIn(space)
+    if IsPolar(space) is true and result[index] is not ~none~ then set result = WithTheHue(result, index, result[index] modulo 360)
+    return color { [[space]]: space, [[components]]: #take(result, 3), [[alpha]]: alpha, [[form]]: TheFormOfTheSpace(space) }
+
+# In which space colors that nobody says a space for are mixed.
+
+prose interpolation-space: However, user agents must handle interpolation between two sRGB-interpolating colors in gamma-encoded sRGB space. This provides Web compatibility; legacy sRGB content interpolates in the sRGB space by default.
+
+  operation TheDefaultSpaceForMixing(first, second)
+    if IsAnSRGBInterpolatingColor(first) is true and IsAnSRGBInterpolatingColor(second) is true then return "srgb"
+    return "oklab"
+
+prose srgb-interpolating-color: A color is an sRGB-interpolating color if either:
+
+  operation IsAnSRGBInterpolatingColor(color)
+    if color is ~currentcolor~ or color has field [[name]] then return true
+    if color.[[form]] is "rgb" and color.[[components]] does not contain ~none~ and color.[[alpha]] is not ~none~ then return true else return false
+
+prose interpolation: Interpolating to or from currentcolor is possible. The numerical value used for this purpose is the used value.
+
+  operation TheColorInTheMiddle(first, second, progress, element)
+    let a = TheUsedColorOf(first, element)
+    let b = TheUsedColorOf(second, element)
+    let space = TheDefaultSpaceForMixing(first, second)
+    let mixed = InterpolatedColor(a, b, progress, space, ~shorter~)
+    if space is not "srgb" then return mixed
+    let (red, green, blue) = mixed.[[components]]
+    return AnSRGBColor(red, green, blue, mixed.[[alpha]])

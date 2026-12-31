@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf-8">
+<!--
+  Spec 065 FR11: accent colors, the digits of alpha and of components, calc() in colors, and the z-order of transparent boxes.
+
+  `POST /answer` gets the answers as JSON. What each browser sent on Dec 31 2026 stands beside it.
+-->
+<title>What CSS Color 4 leaves to a second look: accent colors, the digits of alpha and of components, calc(), z-order and hits of transparent boxes</title>
+<body><script>
+const say = {}, put = (group, name, value) => { (say[group] ??= {})[name] = value; };
+const e = document.body.appendChild(document.createElement("div")), child = e.appendChild(document.createElement("b"));
+const ask = (group, name, f) => { try { put(group, name, String(f())); } catch (error) { put(group, name, error.name); } };
+const both = (v, p = "color") => { e.style.cssText = ""; e.style.setProperty(p, v); const said = e.style.getPropertyValue(p); return said + (said === "" ? "" : " | " + getComputedStyle(e).getPropertyValue(p)); };
+for (const c of ["auto", "red", "rgb(0 0 80)", "white", "yellow", "rgb(0 128 0 / .5)", "currentcolor", "canvastext"]) ask("accent-color", c, () => { e.style.cssText = "accent-color: " + c; child.style.cssText = "color: AccentColor; background-color: AccentColorText"; const s = getComputedStyle(child); return s.color + " " + s.backgroundColor; });
+for (const v of ["color(srgb 1 0 0 / .0123456789)", "color(srgb 1 0 0 / .123456789)", "color(srgb 1 0 0 / .9999999)", "color(srgb 1 0 0 / calc(2))", "color(srgb 1 0 0 / calc(-1))", "color(srgb 1 0 0 / calc(.25 + .25))", "color(srgb .0123456789 .00123456789 12.3456789)", "color(srgb .000012345678 0 0)", "lab(12.3456789 123.456789 -.0123456789)", "lch(1.23456789 1234567.89 12.3456789)", "color(srgb 0.0000005 0 0)", "rgb(1 2 3 / .0051)", "rgb(1 2 3 / .3333)", "rgb(1 2 3 / .0123)", "rgb(1 2 3 / calc(2))", "rgb(calc(300) 0 0)", "rgb(calc(1.5) 0 0)", "hsl(calc(10deg + 20deg) 50% 50%)", "hsl(none calc(50%) 50%)", "lab(calc(200) 0 0)", "lab(calc(20 + 30) 0 0)", "oklch(calc(.5) .1 calc(400))", "color(srgb calc(.5) 0 0)", "hsl(33.3333333 33.3333333% none)", "hwb(none 33.3333333% 10%)", "hsl(-30 none 50%)", "hsl(none 150% 50%)", "hsl(none -50% 50%)", "hsl(none 50% 150%)", "hwb(none -10% 50%)", "hwb(none 80% 90%)", "lab(none 200 300)", "lch(50 -30 none)", "color(display-p3 none none 1 / 0)", "rgb(none 300 -5)", "rgb(none 12.5 0.5)", "rgb(none 50% 0)"]) ask("digits", v, () => both(v));
+ask("resolved", "properties", () => { e.style.cssText = "color: lab(50 20 30); outline-color: currentcolor; background-color: transparent; fill: currentcolor; stop-color: currentcolor; caret-color: auto; border-top-color: hsl(none 50% 50%)"; const s = getComputedStyle(e); return [s.color, s.outlineColor, s.backgroundColor, s.fill, s.stopColor, s.caretColor, s.borderTopColor].join(" | "); });
+// Opacity below 1 is a stacking context, with `z-index: auto` like 0.
+document.body.style.margin = "0"; const at = (x, y) => document.elementFromPoint(x, y)?.id;
+const boxes = (style) => { const o = document.body.appendChild(document.createElement("section")); o.style.cssText = "position: absolute; left: 0; top: 0; width: 100px; height: 100px"; o.innerHTML = `<div id="first" style="width: 50px; height: 50px; ${style}"><div id="inner" style="position: relative; z-index: 5; width: 50px; height: 50px"></div></div><div id="second" style="width: 50px; height: 50px; margin-top: -50px; position: relative; z-index: 1"></div>`; const got = at(10, 10); o.remove(); return got; };
+for (const s of ["", "opacity: .5", "opacity: 1", "opacity: 0", "opacity: .999", "mix-blend-mode: multiply", "isolation: isolate"]) ask("which box is hit", s || "nothing", () => boxes(s));
+ask("which box is hit", "one of opacity 0 alone", () => { const o = document.body.appendChild(document.createElement("div")); o.id = "alone"; o.style.cssText = "position: absolute; left: 0; top: 0; width: 30px; height: 30px; opacity: 0"; const got = at(10, 10); o.remove(); return got; });
+// In a picture, to see what black and white are at the ends of the lightness.
+const c = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+for (const v of ["lab(100 50 50)", "lab(0 50 50)", "oklab(1 .2 .2)", "oklab(0 .2 .2)", "oklch(1 .3 30)", "oklch(0 .3 30)", "lch(100 100 30)", "color(srgb 2 1 .5)", "color(display-p3 0 1 0)", "color(rec2020 1 0 0)", "oklch(.9 .4 120)"]) ask("drawn", v, () => { c.globalCompositeOperation = "copy"; c.fillStyle = v; c.fillRect(0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data].join(); });
+ask("color of color", "colors", () => { child.style.cssText = ""; return ["red", "currentcolor", "inherit", "initial", "canvastext", "transparent"].map((v) => { e.style.cssText = "color: lab(50 20 30)"; child.style.cssText = "color: " + v; return getComputedStyle(child).color; }).join(" | "); });
+fetch("/answer", { method: "POST", body: JSON.stringify(say) });
+</script>

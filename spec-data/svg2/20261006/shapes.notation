@@ -1,0 +1,627 @@
+# Areas. What a stroke, a glyph or a clip covers is a shape: a list of parts, each a path with a fill rule and a matrix, and a point is in the shape when it is in
+# one of them. An intersection has two shapes, and a point has to be in both.
+
+helper StrokeShape: “an empty shape”
+
+  operation AnEmptyShape()
+    return shape { [[parts]]: « », [[within]]: « » }
+
+helper StrokeShape: the area of a path
+
+  operation TheShapeOfAPath(path, rule)
+    return shape { [[parts]]: « Record { [[path]]: path, [[rule]]: rule } », [[within]]: « » }
+
+helper StrokeShape: “the union of”
+
+  operation TheUnionOf(first, second)
+    return shape { [[parts]]: #listConcat(first.[[parts]], second.[[parts]]), [[within]]: #listConcat(first.[[within]], second.[[within]]) }
+
+helper BoundingBoxes: the intersection of _box_ and the shape
+
+  operation TheIntersectionOf(box, shape)
+    let both = #copy(shape)
+    set both.[[within]] = #listConcat(shape.[[within]], « box »)
+    return both
+
+helper InterfaceSVGGeometryElement: “in or on the outline path of an applied stroke”: inside of a part or on its path
+
+  operation IsInOrOnTheShape(shape, point)
+    if IsInTheShape(shape, point) is true then return true
+    for each part in shape.[[parts]]
+      if TheDistanceToThePath(part.[[path]], point) = 0 then return true
+    return false
+
+helper hit-testing: whether a point is in a shape
+
+  operation IsInTheShape(shape, point)
+    for each box in shape.[[within]]
+      if IsInTheRectangle(box, point) is false then return false
+    if shape has field [[clip]] and IsInTheShape(shape.[[clip]], point) is false then return false
+    for each part in shape.[[parts]]
+      if IsInside(point, part.[[path]], part.[[rule]]) is true and IsInTheClipOfAPart(part, point) is true then return true
+    return false
+
+helper PointerEventsProp: whether a point is in the clip that a part of a clipping path has itself
+
+  operation IsInTheClipOfAPart(part, point)
+    if part has no field [[clip]] then return true
+    return IsInTheShape(part.[[clip]], InTheSystemBefore(part.[[clip system]], point))
+
+helper hit-testing: whether a point is in a rectangle
+
+  operation IsInTheRectangle(box, point)
+    if box is ~none~ then return false
+    if point[0] < box.[[x]] or point[1] < box.[[y]] then return false
+    if point[0] > box.[[x]] + box.[[width]] or point[1] > box.[[y]] + box.[[height]] then return false
+    return true
+
+helper StrokeShape: an area whose points are the corners
+
+  operation TheShapeWithTheCorners(points)
+    let path = NewPath()
+    perform AddASubpathOfLines(path, points, false)
+    return TheShapeOfAPath(WithClosedSubpaths(path), ~nonzero~)
+
+helper TermLineJoinShape: the triangle with vertices
+
+  operation TheTriangle(a, b, c)
+    if c is ~none~ then return AnEmptyShape()
+    return TheShapeWithTheCorners(« a, b, c »)
+
+helper StrokeShape: “a path segment” of a subpath by its number, its beginning, and what a stroke needs of its element
+
+  operation TheSegmentNumbered(subpath, index)
+    let start = TheInitialPointOf(subpath)
+    if index > 1 then set start = subpath.[[segments]][index - 1].[[end]]
+    return drawn segment { [[segment]]: subpath.[[segments]][index], [[start]]: start }
+
+helper StrokeShape: the index of the path segment at distance _start_ along _subpath_
+
+  operation TheIndexOfThePathSegmentAt(subpath, distance)
+    let done = 0
+    let last = #listLength(subpath.[[segments]]) - 1
+    for each index in TheRange(1, last)
+      set done = done + TheLengthOfASegment(TheSegmentNumbered(subpath, index))
+      if distance < done then return index
+    return last
+
+helper StrokeShape: the index of the path segment at distance _end_: the one that a dash is still in where a segment ends there
+
+  operation TheIndexOfThePathSegmentEndingAt(subpath, distance)
+    let done = 0
+    let last = #listLength(subpath.[[segments]]) - 1
+    for each index in TheRange(1, last)
+      set done = done + TheLengthOfASegment(TheSegmentNumbered(subpath, index))
+      if distance <= done then return index
+    return last
+
+helper StrokeShape: “the equivalent path of the element (or the individual chunk of a 'text' element)”, in the space that its stroke is computed in
+
+  operation ThePathToStroke(element, chunk)
+    let path = NewPath()
+    if chunk is ~none~ then set path = WithoutSecondClosepaths(TheEquivalentPathOf(element)) else set path = TheEquivalentPathOfAChunk(chunk, element)
+    if TheVectorEffectsOf(element) contains ~non-scaling-stroke~ then return TransformedPath(path, TheMatrixToTheHostSpace(element))
+    return path
+
+helper StrokeShape: “each subpath of” a path that has a segment, or is closed. A “moveto” alone defines no segment, and nothing is drawn there
+
+  operation TheSubpathsToStroke(path)
+    return all one in path.[[subpaths]] satisfying (#listLength(one.[[segments]]) > 1)
+
+helper StrokeShape: a path without the subpaths that a second closepath right behind another one makes
+
+  operation WithoutSecondClosepaths(path)
+    let out = NewPath()
+    note "No engine strokes such a subpath, which is one point: docs/spec-issues/svg-closepath-twice.md."
+    for each one in path.[[subpaths]] do if one has no field [[begun by a closepath]] then #append(one, out.[[subpaths]])
+    return out
+
+helper StrokeShape: a closed subpath has a corner at its start, and dashes on both sides of it that meet there are joined by all three engines; a single dash that covers the whole of it isn't, and its two ends keep their caps (docs/spec-issues/svg-stroke-shape.md)
+
+  operation DashesMeetAtTheStart(positions, subpath, element)
+    if #listLength(positions) < 2 then return false
+    if #first(positions)[0] is not 0 then return false
+    if #last(positions)[1] < TheLengthOfTheSubpathInTheAuthorsUnits(subpath, element) then return false
+    return true
+
+helper StrokeShape: whether a subpath has caps: an open one, a dash, and one without a length, “whether open or closed”
+
+  operation HasCaps(subpath, element)
+    if IsAClosedSubpath(subpath) is false or HasDashes(element) is true then return true
+    if TheLengthOfTheSubpath(subpath) = 0 then return true else return false
+
+helper TermLineJoinShape: the segment following _segment_: the next that has a length, and behind the last one the first
+
+  operation TheSegmentAfter(subpath, index)
+    let count = #listLength(subpath.[[segments]]) - 1
+    for each ahead in TheRange(1, count)
+      let next = (index + ahead - 1) modulo count + 1
+      if TheLengthOfASegment(TheSegmentNumbered(subpath, next)) > 0 then return next
+    return index
+
+helper TermLineJoinShape: “the point at the end of the segment”
+
+  operation TheEndPointOf(subpath, index)
+    return subpath.[[segments]][index].[[end]]
+
+helper TermLineJoinShape: “If the unit tangent vector at the end of the segment and the unit tangent vector at the start of the following segment are equal”, asked without their lengths, which are roots
+
+  operation DoesThePathGoStraightOnBehind(subpath, index)
+    let next = TheSegmentAfter(subpath, index)
+    let from = index
+    if TheLengthOfASegment(TheSegmentNumbered(subpath, index)) = 0 then set from = TheSegmentBefore(subpath, index)
+    if from is ~none~ or TheLengthOfASegment(TheSegmentNumbered(subpath, next)) = 0 then return true
+    let a = TheDirectionIntoTheEndPointOf(TheSegmentNumbered(subpath, from))
+    let b = TheDirectionOutOfTheStartPointOf(TheSegmentNumbered(subpath, next))
+    if a[0] * b[1] - a[1] * b[0] = 0 and a[0] * b[0] + a[1] * b[1] > 0 then return true else return false
+
+helper TermLineJoinShape: the closest segment before one that has a length
+
+  operation TheSegmentBefore(subpath, index)
+    let before = ~none~
+    for each one in TheExclusiveRange(1, index)
+      if TheLengthOfASegment(TheSegmentNumbered(subpath, one)) > 0 then set before = one
+    return before
+
+helper TermLineJoinShape: “the unit tangent vector at the end of the segment”
+
+  operation TheUnitTangentAtTheEndOf(subpath, index)
+    if TheLengthOfASegment(TheSegmentNumbered(subpath, index)) = 0 then return TheUnitTangentAtTheEndOf(subpath, TheSegmentBefore(subpath, index))
+    return InUnitLength(TheDirectionIntoTheEndPointOf(TheSegmentNumbered(subpath, index)))
+
+helper TermLineJoinShape: “the unit tangent vector at the start of the following segment”
+
+  operation TheUnitTangentAtTheStartOf(subpath, index)
+    return InUnitLength(TheDirectionOutOfTheStartPointOf(TheSegmentNumbered(subpath, index)))
+
+helper TermLineJoinShape: the line parallel to the tangent, offset by half the stroke width, as a point of it with its direction
+
+  operation TheParallelLineAt(point, direction, distance, side)
+    let sign = 1
+    if side is ~left~ then set sign = -1
+    return « point[0] - sign * distance * direction[1], point[1] + sign * distance * direction[0], direction[0], direction[1] »
+
+helper TermLineJoinShape: the smaller angle on the right side
+
+  operation IsTheSmallerAngleOnTheRight(first, second)
+    if first[0] * second[1] - first[1] * second[0] > 0 then return true
+    return false
+
+helper TermLineJoinShape: the point on the line closest to, the line having been moved from that point
+
+  operation ThePointClosestTo(line)
+    return « line[0], line[1] »
+
+helper TermLineJoinShape: “the intersection of” two lines, or none when they never meet
+
+  operation TheIntersectionOfLines(first, second)
+    let cross = first[2] * second[3] - first[3] * second[2]
+    if cross = 0 then return ~none~
+    let t = ((second[0] - first[0]) * second[3] - (second[1] - first[1]) * second[2]) / cross
+    return « first[0] + t * first[2], first[1] + t * first[3] »
+
+helper TermLineJoinShape: “the angle between” the tangents at a corner, 0 where the path turns back
+
+  operation TheAngleBetween(first, second)
+    return Pi() - #abs(TheAngleOfTheVector(first[0] * second[0] + first[1] * second[1], first[0] * second[1] - first[1] * second[0]))
+
+helper TermLineJoinShape: the sector of a circle of diameter _stroke width_, centered on _P_, which has _P1_ and _P2_ on its boundary; of two halves the one that the path pointed to
+
+  operation TheCircularSector(width, center, first, second, direction)
+    let x = first[0] - center[0]
+    let y = first[1] - center[1]
+    let cross = x * (second[1] - center[1]) - y * (second[0] - center[0])
+    let turn = TheAngleOfTheVector(x * (second[0] - center[0]) + y * (second[1] - center[1]), cross)
+    if cross = 0 and x * direction[1] - y * direction[0] < 0 then set turn = 0 - turn
+    let from = TheAngleOfTheVector(x, y)
+    return TheShapeWithTheCorners(#listConcat(« center », ThePointsOfACircle(center, width / 2, from, from + turn)))
+
+helper TermCapShape: points of a circle between two angles
+
+  operation ThePointsOfACircle(center, radius, from, to)
+    let points = « »
+    for each index in TheRange(0, 256)
+      let angle = from + (to - from) * index / 256
+      #append(« center[0] + radius * TheCosineOf(angle), center[1] + radius * TheSineOf(angle) », points)
+    return points
+
+helper TermCapShape: the direction of a subpath at a distance along it, and the x-axis where it has no length
+
+  operation TheDirectionOfASubpathAt(subpath, distance)
+    return InUnitLength(TheDirectionOfAPath(ThePathWithTheSubpath(subpath), distance))
+
+helper TermCapShape: the direction of “the subpath ending at distance _position_”: at a corner that of the segment that ends there
+
+  operation TheDirectionOfASubpathEndingAt(subpath, distance)
+    let done = 0
+    for each segment in TheSegmentsWithALengthOf(ThePathWithTheSubpath(subpath))
+      set done = done + TheLengthOfASegment(segment)
+      if distance = done then return InUnitLength(TheDirectionIntoTheEndPointOf(segment))
+    return TheDirectionOfASubpathAt(subpath, distance)
+
+helper TermCapShape: a path with one subpath
+
+  operation ThePathWithTheSubpath(subpath)
+    let path = NewPath()
+    #append(subpath, path.[[subpaths]])
+    return path
+
+helper TermCapShape: the semicircle with diameter equal to the stroke width, centered at _position_, on the side of the start
+
+  operation TheSemicircleAtTheStartOf(subpath, position, width)
+    let direction = TheDirectionOfASubpathAt(subpath, position)
+    let angle = TheAngleOfTheVector(direction[0], direction[1])
+    return TheShapeWithTheCorners(ThePointsOfACircle(ThePointOnAPath(ThePathWithTheSubpath(subpath), position), width / 2, angle + Pi() / 2, angle + 3 * Pi() / 2))
+
+helper TermCapShape: the semicircle with diameter equal to the stroke width, centered at _position_, on the side of the end
+
+  operation TheSemicircleAtTheEndOf(subpath, position, width)
+    let direction = TheDirectionOfASubpathEndingAt(subpath, position)
+    let angle = TheAngleOfTheVector(direction[0], direction[1])
+    return TheShapeWithTheCorners(ThePointsOfACircle(ThePointOnAPath(ThePathWithTheSubpath(subpath), position), width / 2, angle - Pi() / 2, angle + Pi() / 2))
+
+helper TermCapShape: the rectangle with sides of the stroke width and half of it, on the side of the start
+
+  operation TheRectangleAtTheStartOf(subpath, position, width)
+    return TheRectangleBeside(ThePointOnAPath(ThePathWithTheSubpath(subpath), position), TheDirectionOfASubpathAt(subpath, position), 0 - width / 2, width)
+
+helper TermCapShape: the rectangle with sides of the stroke width and half of it, on the side of the end
+
+  operation TheRectangleAtTheEndOf(subpath, position, width)
+    return TheRectangleBeside(ThePointOnAPath(ThePathWithTheSubpath(subpath), position), TheDirectionOfASubpathEndingAt(subpath, position), width / 2, width)
+
+helper TermCapShape: the rectangle across a direction, as wide as the stroke
+
+  operation TheRectangleBeside(point, direction, along, width)
+    let x = direction[0]
+    let y = direction[1]
+    let half = width / 2
+    let a = « point[0] - y * half, point[1] + x * half »
+    let b = « point[0] + y * half, point[1] - x * half »
+    return TheShapeWithTheCorners(« a, b, « b[0] + x * along, b[1] + y * along », « a[0] + x * along, a[1] + y * along » »)
+
+helper StrokeShape: the shape that includes, for all distances between _start_ and _end_ along the subpath, all points that lie on the line perpendicular to the subpath at that distance and which are within _stroke width_/2 of it
+
+  operation TheShapeWithinADistanceOfASubpath(subpath, start, end, distance)
+    let shape = AnEmptyShape()
+    let done = 0
+    for each drawn in TheDrawnSegmentsOf(ThePathWithTheSubpath(subpath))
+      let length = TheLengthOfASegment(drawn)
+      let from = #max(start, done)
+      let to = #min(end, done + length)
+      if from < to then set shape = TheUnionOf(shape, TheBandAlong(drawn, from - done, to - done, distance))
+      set done = done + length
+    return shape
+
+helper StrokeShape: the same for a part of one segment, by lines across it
+
+  operation TheBandAlong(drawn, from, to, distance)
+    let band = AnEmptyShape()
+    let first = ThePartAtADistance(drawn, from)
+    let last = ThePartAtADistance(drawn, to)
+    if from = 0 then set first = 0
+    let steps = 256
+    if drawn.[[segment]].[[kind]] is ~line~ then set steps = 1
+    let before = ThePointsAcross(drawn, first, distance)
+    for each index in TheRange(1, steps)
+      let after = ThePointsAcross(drawn, first + (last - first) * index / steps, distance)
+      set band = TheUnionOf(band, TheShapeWithTheCorners(« before[0], after[0], after[1], before[1] »))
+      set before = after
+    return band
+
+helper StrokeShape: the two points beside a part of a segment
+
+  operation ThePointsAcross(drawn, t, distance)
+    let point = ThePointAtAPart(drawn.[[start]], drawn.[[segment]], t)
+    let direction = TheDirectionAtAPart(drawn, t)
+    let x = direction[0] * distance
+    let y = direction[1] * distance
+    return « « point[0] - y, point[1] + x », « point[0] + y, point[1] - x » »
+
+helper StrokeShape: the direction of a segment at a part of it
+
+  operation TheDirectionAtAPart(drawn, t)
+    if t = 0 then return InUnitLength(TheDirectionOutOfTheStartPointOf(drawn))
+    if t = 1 then return InUnitLength(TheDirectionIntoTheEndPointOf(drawn))
+    let segment = drawn.[[segment]]
+    if segment.[[kind]] is ~arc~ then return InUnitLength(TheDirectionOfAnArcAt(segment, TheAngleAtAPart(segment, t)))
+    let before = ThePointAtAPart(drawn.[[start]], segment, #max(0, t - 1 / 8192))
+    let after = ThePointAtAPart(drawn.[[start]], segment, #min(1, t + 1 / 8192))
+    return InUnitLength(« after[0] - before[0], after[1] - before[1] »)
+
+helper TermDashPositions: the smallest integer such that the sum of the first _index_ + 1 dashes is at least _offset_
+
+  operation TheSmallestIndexWithASumOfAtLeast(dashes, offset)
+    let index = 0
+    while TheSumOfTheFirst(dashes, index + 1) < offset and index + 1 < #listLength(dashes) do set index = index + 1
+    return index
+
+helper TermDashPositions: the sum of the first dashes
+
+  operation TheSumOfTheFirst(dashes, count)
+    return TheSumOf(#take(dashes, count))
+
+helper BoundingBoxes: the shape of the stroke, with the dash pattern left out
+
+  operation TheStrokeShapeWithoutADashPattern(element)
+    let width = TheStrokeWidthOf(element)
+    let shape = AnEmptyShape()
+    for each subpath in TheSubpathsToStroke(ThePathToStroke(element, ~none~))
+      let length = TheLengthOfTheSubpath(subpath)
+      set shape = TheUnionOf(shape, TheShapeWithinADistanceOfASubpath(subpath, 0, length, width / 2))
+      set shape = TheUnionOf(shape, TheJoinsAlong(subpath, element))
+      if IsAClosedSubpath(subpath) is false or length = 0 then set shape = TheUnionOf(shape, TheUnionOf(TheCapShape(~starting~, subpath, 0, element), TheCapShape(~ending~, subpath, length, element)))
+    return InUserSpaceAgain(shape, element)
+
+helper StrokeShape: the joins of all segments of a subpath, and that of the last with the first where it is closed
+
+  operation TheJoinsAlong(subpath, element)
+    let shape = AnEmptyShape()
+    let to = TheIndexOfThePathSegmentEndingAt(subpath, TheLengthOfTheSubpath(subpath))
+    for each index in TheExclusiveRange(TheIndexOfThePathSegmentAt(subpath, 0), to) do set shape = TheUnionOf(shape, TheLineJoinShape(subpath, index, element))
+    if IsAClosedSubpath(subpath) is true then set shape = TheUnionOf(shape, TheLineJoinShape(subpath, to, element))
+    return shape
+
+helper PaintingVectorEffects: a shape before a matrix was applied
+
+  operation TransformedBack(shape, matrix)
+    let parts = « »
+    if IsSingular(matrix) is true then return AnEmptyShape()
+    let inverse = TheInverseOfA2DMatrix(matrix)
+    for each part in shape.[[parts]] do #append(Record { [[path]]: TransformedPath(part.[[path]], inverse), [[rule]]: part.[[rule]] }, parts)
+    return shape { [[parts]]: parts, [[within]]: « » }
+
+helper PaintingVectorEffects: the matrix that undoes a matrix
+
+  operation TheInverseOfA2DMatrix(matrix)
+    let determinant = matrix.[[a]] * matrix.[[d]] - matrix.[[b]] * matrix.[[c]]
+    let a = matrix.[[d]] / determinant
+    let b = 0 - matrix.[[b]] / determinant
+    let c = 0 - matrix.[[c]] / determinant
+    let d = matrix.[[a]] / determinant
+    return Matrix2D(a, b, c, d, 0 - a * matrix.[[e]] - c * matrix.[[f]], 0 - b * matrix.[[e]] - d * matrix.[[f]])
+
+helper LinearGradientNotes: a point before a matrix was applied
+
+  operation InTheSystemBefore(matrix, point)
+    return ThePointBefore(matrix, point[0], point[1])
+
+helper PaintingVectorEffects: “the host coordinate space”: that of the outermost viewport
+
+  operation TheMatrixToTheHostSpace(element)
+    return Multiplied(TheInverseOfA2DMatrix(TheHostCoordinateSpaceOf(element)), TheUserCoordinateSystemOf(element))
+
+helper PaintingVectorEffects: a point of an element in the host coordinate space
+
+  operation InTheHostCoordinateSpace(element, point)
+    return TransformedPoint(point[0], point[1], TheMatrixToTheHostSpace(element))
+
+# Boxes.
+
+helper BoundingBoxes: “a rectangle”
+
+  operation Rectangle(x, y, width, height)
+    return Record { [[x]]: x, [[y]]: y, [[width]]: width, [[height]]: height }
+
+helper BoundingBoxes: the tightest rectangle in the coordinate system _space_ that contains _shape_
+
+  operation TheTightestRectangleThatContains(shape, space)
+    if shape has field [[width]] then return TheBoxAroundPoints(TransformedPoints(TheCornersOf(shape), space))
+    if shape has field [[subpaths]] then return TheBoxAroundPoints(TransformedPoints(ThePointsOfAPath(shape), space))
+    if not #isEmpty(shape.[[within]]) then return TheTightestRectangleOfAnIntersection(shape, space)
+    let points = « »
+    for each part in shape.[[parts]] do set points = #listConcat(points, ThePointsOfAPath(part.[[path]]))
+    return TheBoxAroundPoints(TransformedPoints(points, space))
+
+helper BoundingBoxes: the tightest rectangle that contains the intersection of a box and a shape: between two heights where no line begins, ends, or crosses another one or a side of the box, what is inside has straight sides
+
+  operation TheTightestRectangleOfAnIntersection(shape, space)
+    if IsSingular(space) is true then return Rectangle(0, 0, 0, 0)
+    let box = #first(shape.[[within]])
+    for each other in #drop(shape.[[within]], 1) do set box = TheIntersectionOfBoxes(box, other)
+    let lines = TheLinesAroundAShape(shape, space)
+    let heights = TheHeightsWhereEdgesMeet(TheEdgesAmong(lines), box)
+    let points = « »
+    for each index in TheExclusiveRange(1, #listLength(heights))
+      set points = #listConcat(points, TheCornersInAStrip(TheLinesAtAHeight(lines, (heights[index - 1] + heights[index]) / 2), box, heights[index - 1], heights[index]))
+    return TheBoxAroundPoints(points)
+
+helper BoundingBoxes: the lines around the parts of a shape and around what clips them, after a matrix
+
+  operation TheLinesAroundAShape(shape, matrix)
+    let parts = « »
+    for each part in shape.[[parts]]
+      let clip = ~none~
+      if part has field [[clip]] then set clip = TheLinesAroundAShape(part.[[clip]], Multiplied(matrix, part.[[clip system]]))
+      #append(Record { [[edges]]: TheEdgesOfAPath(TransformedPath(part.[[path]], matrix)), [[rule]]: part.[[rule]], [[clip]]: clip }, parts)
+    let own = ~none~
+    if shape has field [[clip]] then set own = TheLinesAroundAShape(shape.[[clip]], matrix)
+    return Record { [[parts]]: parts, [[clip]]: own }
+
+helper BoundingBoxes: the lines around a path, each from its upper point to its lower one, with the direction that the path goes along it
+
+  operation TheEdgesOfAPath(path)
+    let edges = « »
+    for each drawn in TheDrawnSegmentsOf(WithClosedSubpaths(path))
+      let points = ThePointsAlong(drawn)
+      for each index in TheExclusiveRange(1, #listLength(points))
+        let from = points[index - 1]
+        let to = points[index]
+        if from[1] < to[1] then #append(edge { [[upper]]: from, [[lower]]: to, [[turn]]: 1 }, edges)
+        if from[1] > to[1] then #append(edge { [[upper]]: to, [[lower]]: from, [[turn]]: 0 - 1 }, edges)
+    return edges
+
+helper BoundingBoxes: all of these lines
+
+  operation TheEdgesAmong(lines)
+    if lines is ~none~ then return « »
+    let edges = TheEdgesAmong(lines.[[clip]])
+    for each part in lines.[[parts]] do set edges = #listConcat(edges, #listConcat(part.[[edges]], TheEdgesAmong(part.[[clip]])))
+    return edges
+
+helper BoundingBoxes: the same with only the lines that are there at a height
+
+  operation TheLinesAtAHeight(lines, y)
+    if lines is ~none~ then return lines
+    let parts = « »
+    for each part in lines.[[parts]]
+      #append(Record { [[edges]]: all one in part.[[edges]] satisfying (one.[[upper]][1] < y and one.[[lower]][1] > y), [[rule]]: part.[[rule]], [[clip]]: TheLinesAtAHeight(part.[[clip]], y) }, parts)
+    return Record { [[parts]]: parts, [[clip]]: TheLinesAtAHeight(lines.[[clip]], y) }
+
+helper BoundingBoxes: whether a point is inside of a shape, by the lines that are there at its height
+
+  operation IsAmongTheLines(lines, x, y)
+    if lines is ~none~ then return true
+    if IsAmongTheLines(lines.[[clip]], x, y) is false then return false
+    for each part in lines.[[parts]]
+      let turns = 0
+      for each line in part.[[edges]]
+        if TheXAt(line, y) < x then set turns = turns + line.[[turn]]
+      if part.[[rule]] is ~evenodd~ then set turns = turns modulo 2
+      if turns != 0 and IsAmongTheLines(part.[[clip]], x, y) is true then return true
+    return false
+
+helper BoundingBoxes: whether a line is to the right or left of a box, above or below it, so that nothing crosses it inside of the box
+
+  operation IsBesideABox(line, box)
+    if line.[[lower]][1] <= box.[[y]] or line.[[upper]][1] >= box.[[y]] + box.[[height]] then return true
+    if #max(line.[[upper]][0], line.[[lower]][0]) <= box.[[x]] or #min(line.[[upper]][0], line.[[lower]][0]) >= box.[[x]] + box.[[width]] then return true
+    return false
+
+helper BoundingBoxes: the heights of a box, of the ends of lines, and of where they cross, from the top down
+
+  operation TheHeightsWhereEdgesMeet(edges, box)
+    let heights = « box.[[y]], box.[[y]] + box.[[height]] »
+    for each line in edges
+      set heights = WithAHeightBetween(heights, line.[[upper]][1])
+      set heights = WithAHeightBetween(heights, line.[[lower]][1])
+    let through = all one in edges satisfying (IsBesideABox(one, box) is false)
+    for each index in TheExclusiveRange(0, #listLength(through))
+      let line = through[index]
+      set heights = WithAHeightBetween(heights, TheHeightAt(line, box.[[x]]))
+      set heights = WithAHeightBetween(heights, TheHeightAt(line, box.[[x]] + box.[[width]]))
+      for each other in #drop(through, index + 1)
+        if other.[[upper]][1] < line.[[lower]][1] and line.[[upper]][1] < other.[[lower]][1] then set heights = WithAHeightBetween(heights, WhereLinesCross(line, other))
+    return heights
+
+helper BoundingBoxes: a height more, when it is between the first and the last and is not there
+
+  operation WithAHeightBetween(heights, height)
+    if height is ~none~ or height <= #first(heights) or height >= #last(heights) then return heights
+    let place = 1
+    while heights[place] < height do set place = place + 1
+    if heights[place] = height then return heights
+    return #listConcat(#take(heights, place), « height », #drop(heights, place))
+
+helper BoundingBoxes: the corners of what is inside between two heights
+
+  operation TheCornersInAStrip(lines, box, top, bottom)
+    let corners = « »
+    if top = bottom then return corners
+    let middle = (top + bottom) / 2
+    let left = « box.[[x]], box.[[x]], box.[[x]] »
+    let sides = « left, « box.[[x]] + box.[[width]], box.[[x]] + box.[[width]], box.[[x]] + box.[[width]] » »
+    for each line in TheEdgesAmong(lines)
+      let x = TheXAt(line, middle)
+      if x > box.[[x]] and x < box.[[x]] + box.[[width]] then
+        set sides = #listConcat(all one in sides satisfying (one[1] <= x), « « TheXAt(line, top), x, TheXAt(line, bottom) » », all one in sides satisfying (one[1] > x))
+    for each index in TheExclusiveRange(1, #listLength(sides))
+      let from = sides[index - 1]
+      let to = sides[index]
+      if from[1] < to[1] and IsAmongTheLines(lines, (from[1] + to[1]) / 2, middle) is true then set corners = #listConcat(corners, « « from[0], top », « from[2], bottom », « to[0], top », « to[2], bottom » »)
+    return corners
+
+helper BoundingBoxes: the corners of a rectangle
+
+  operation TheCornersOf(box)
+    let right = box.[[x]] + box.[[width]]
+    let bottom = box.[[y]] + box.[[height]]
+    return « « box.[[x]], box.[[y]] », « right, box.[[y]] », « right, bottom », « box.[[x]], bottom » »
+
+helper TermLineJoinShape: whether two pairs of numbers are the same
+
+  operation AreTheSamePoint(first, second)
+    if first[0] = second[0] and first[1] = second[1] then return true else return false
+
+helper BoundingBoxes: points along a path, as close as the lengths of it are
+
+  operation ThePointsOfAPath(path)
+    let points = « »
+    for each drawn in TheDrawnSegmentsOf(path) do set points = #listConcat(points, ThePointsAlong(drawn))
+    if #isEmpty(points) and not #isEmpty(path.[[subpaths]]) then return « TheInitialPointOf(#last(path.[[subpaths]])) »
+    return points
+
+helper BoundingBoxes: what two rectangles have in common
+
+  operation TheIntersectionOfBoxes(first, second)
+    let left = #max(first.[[x]], second.[[x]])
+    let top = #max(first.[[y]], second.[[y]])
+    let right = #min(first.[[x]] + first.[[width]], second.[[x]] + second.[[width]])
+    let bottom = #min(first.[[y]] + first.[[height]], second.[[y]] + second.[[height]])
+    if right < left or bottom < top then return Rectangle(0, 0, 0, 0)
+    return Rectangle(left, top, right - left, bottom - top)
+
+helper BoundingBoxes: any `clip-path` … applied to _element_
+
+  operation ClippedByAnyClipPathOf(element, box, space)
+    let clip = TheClippingPathOf(element)
+    if clip is ~none~ then return box
+    return TheTightestRectangleThatContains(TheIntersectionOf(box, clip), TheMatrixInto(space, element))
+
+helper BoundingBoxes: any `overflow` … applied to _element_
+
+  operation ClippedByAnyOverflowOf(element, box, space)
+    if EstablishesANewSVGViewport(element) is false or DoesOverflowClip(element) is false then return box
+    return TheIntersectionOfBoxes(box, TheTightestRectangleThatContains(TheViewportThatAnElementEstablishes(element), TheMatrixInto(space, element)))
+
+helper BoundingBoxes: the descendant graphics elements of _parent_
+
+  operation TheDescendantGraphicsElementsOf(parent)
+    let children = « »
+    if parent is null then return children
+    for each child in parent.[[children]]
+      if IsAnElement(child) is true and HasABoundingBox(child) is true then #append(child, children)
+    return children
+
+helper BoundingBoxes: the graphics elements that define the content of the marker
+
+  operation TheGraphicsElementsThatDefineTheContentOf(marker)
+    return all one in InclusiveDescendants(marker) satisfying (IsAnElement(one) is true and IsAGraphicsElement(one) is true)
+
+helper BoundingBoxes: “has an ancestor element within the marker that is `display: none`, has a failing conditional processing attribute, or is not an `a`, `g`, `svg` or `switch` element”
+
+  operation HasAnAncestorWithinTheMarkerThatHidesIt(child, marker)
+    let node = TheParentInTheRenderedTreeOf(child)
+    while node is not null and node is not marker
+      if IsLeftOutItself(node) is true then return true
+      if IsAnSVGElementNamedOneOf(node, « "a", "g", "svg", "switch" ») is false then return true
+      set node = TheParentInTheRenderedTreeOf(node)
+    return false
+
+helper BoundingBoxes: “each marker marker rendered on the element”
+
+  operation TheMarkersRenderedOn(element)
+    let markers = « »
+    for each one in TheMarkersOnAShape(element)
+      if IsAMarkerRendered(one.[[marker]]) is true then #append(ACloneForAMarker(one, element), markers)
+    return markers
+
+helper BoundingBoxes: “an `a` element within a text content element”
+
+  operation IsALinkWithinATextContentElement(element)
+    if IsAnSVGElementNamed(element, "a") is false then return false
+    return IsWithinATextElement(element)
+
+helper InterfaceSVGGraphicsElement: the element has invalid geometry
+
+  operation HasInvalidGeometry(element)
+    if IsAShape(element) is true and #isEmpty(TheEquivalentPathOf(element).[[subpaths]]) then return true
+    return false
+
+helper TermFindIntersectingOrEnclosedDescendants: transform _region_ into the coordinate space of _ancestor_
+
+  operation TheShapeInTheSpaceOf(region, child, ancestor)
+    let matrix = TheMatrixInto(ancestor, child)
+    let parts = « »
+    for each part in region.[[parts]] do #append(Record { [[path]]: TransformedPath(part.[[path]], matrix), [[rule]]: part.[[rule]] }, parts)
+    return shape { [[parts]]: parts, [[within]]: « » }

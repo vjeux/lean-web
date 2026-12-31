@@ -39,7 +39,8 @@ def «ComputeABoundingBox» : Alg :=
             .if_ 0x0103 (.is (.var n%"fill") (.lit (.bool true)))
               [
                 .set 0x010300 (.var n%"box")
-                  (.call n%"TheTightestRectangleThatContains" [.var n%"fillShape", .var n%"space"])]
+                  (.call n%"TheTightestRectangleThatContains"
+                    [.var n%"fillShape", .call n%"TheMatrixInto" [.var n%"space", .var n%"element"]])]
               [],
             .if_ 0x0104
               (.and
@@ -54,7 +55,7 @@ def «ComputeABoundingBox» : Alg :=
                       .call n%"TheTightestRectangleThatContains"
                         [
                           .call n%"TheStrokeShapeWithoutADashPattern" [.var n%"element"],
-                          .var n%"space"]])] [],
+                          .call n%"TheMatrixInto" [.var n%"space", .var n%"element"]]])] [],
             .if_ 0x0105 (.is (.var n%"markers") (.lit (.bool true)))
               [
                 .forEach 0x010501 n%"marker" (.call n%"TheMarkersRenderedOn" [.var n%"element"])
@@ -91,7 +92,7 @@ def «ComputeABoundingBox» : Alg :=
                     [
                       .call n%"TheIntersectionOf"
                         [.var n%"box", .call n%"TheClippingPathOf" [.var n%"element"]],
-                      .var n%"space"])] [],
+                      .call n%"TheMatrixInto" [.var n%"space", .var n%"element"]])] [],
             .return_ 0x0107 (.var n%"box")]
           [
             .if_ 0x02
@@ -112,8 +113,8 @@ def «ComputeABoundingBox» : Alg :=
                   (.call n%"TheDescendantGraphicsElementsOf" [.var n%"parent"])
                   [
                     .if_ 0x020301
-                      (.is (.call n%"IsNotRendered" [.var n%"child"]) (.lit (.bool true)))
-                      [.continue_ 0x02030100]
+                      (.is (.call n%"IsLeftOutOfTheBoxOf" [.var n%"child", .var n%"parent"])
+                        (.lit (.bool true))) [.continue_ 0x02030100]
                       [
                         .set 0x02030200 (.var n%"box")
                           (.call n%"TheUnionBoxOf"
@@ -152,7 +153,9 @@ def «ComputeABoundingBox» : Alg :=
                   [
                     .let_ 0x0301 n%"box"
                       (.call n%"TheTightestRectangleThatContains"
-                        [.call n%"ThePositioningRectangleOf" [.var n%"element"], .var n%"space"]),
+                        [
+                          .call n%"ThePositioningRectangleOf" [.var n%"element"],
+                          .call n%"TheMatrixInto" [.var n%"space", .var n%"element"]]),
                     .if_ 0x0302
                       (.and
                         [
@@ -166,7 +169,7 @@ def «ComputeABoundingBox» : Alg :=
                             [
                               .call n%"TheIntersectionOf"
                                 [.var n%"box", .call n%"TheClippingPathOf" [.var n%"element"]],
-                              .var n%"space"])] [],
+                              .call n%"TheMatrixInto" [.var n%"space", .var n%"element"]])] [],
                     .return_ 0x0303 (.var n%"box")] []]],
         .return_ 0x04 (.lit (.enum n%"unused"))] }
 

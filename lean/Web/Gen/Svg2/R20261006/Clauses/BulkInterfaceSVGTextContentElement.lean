@@ -25,7 +25,7 @@ def «SVGTextContentElement.getNumberOfChars» : Alg :=
           (.and
             [
               .is (.call n%"IsAnElement" [.var n%"node"]) (.lit (.bool true)),
-              .is (.call n%"IsNotRendered" [.var n%"node"]) (.lit (.bool true))])
+              .is (.call n%"IsANonRenderedElement" [.var n%"node"]) (.lit (.bool true))])
           [.return_ 0x0300 (.lit (.math 0 1))]
           [
             .if_ 0x0300 (.is (.call n%"IsAnElement" [.var n%"node"]) (.lit (.bool true)))

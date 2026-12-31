@@ -1,0 +1,177 @@
+# What is done to the pixels of an image on their way into an `ImageBitmap` (§8.11.2): cut out, scaled, turned over, and multiplied by their alpha or not. A bitmap is that of `canvas-state.notation`:
+# its data are bytes for “unorm8” and pairs of them for “float16”, row by row, and `[[premultiplied]]` says what they are. An `ImageData` has them as they are.
+
+helper html-elements: one of the HTML elements, by its local name
+
+  operation IsAnHTMLElementNamed(node, name)
+    if node is an Object with slot [[Element]] and node.[[namespace]] is "http://www.w3.org/1999/xhtml" and node.[[local name]] is name then return true
+    return false
+
+helper concept-imagedata-bitmap-representation: one element of the `data` of an `ImageData`, as a mathematical value. A color has none for NaN and for an infinite number of a `Float16Array`: they are 0 and the greatest number of 16 bits
+
+  operation TheElementOfATypedArray(array, index)
+    let value = ! Get(array, ! ToString(#toNumber(index)))
+    if value is NaN𝔽 then return 0
+    if value is +∞𝔽 then return 65504
+    if value is -∞𝔽 then return 0 - 65504
+    return #toMath(value)
+
+helper the-canvas-settings: a new bitmap of another size that is like one in everything else
+
+  operation ABitmapLike(bitmap, width, height)
+    let made = NewTransparentBlackBitmap(width, height, bitmap.[[color type]], bitmap.[[color space]])
+    set made.[[premultiplied]] = bitmap.[[premultiplied]]
+    set made.[[origin-clean]] = bitmap.[[origin-clean]]
+    return made
+
+# Cut out.
+
+helper cropped-to-the-source-rectangle-with-formatting: “a rectangle whose corners are the four points …”: its upper left corner and its size, wherever the four begin
+
+  operation TheRectangleWithTheCorners(first, second, third, fourth)
+    let left = #min(first[0], second[0], third[0], fourth[0])
+    let top = #min(first[1], second[1], third[1], fourth[1])
+    let right = #max(first[0], second[0], third[0], fourth[0])
+    let bottom = #max(first[1], second[1], third[1], fourth[1])
+    return Record { [[x]]: left, [[y]]: top, [[width]]: right - left, [[height]]: bottom - top }
+
+helper cropped-to-the-source-rectangle-with-formatting: “the width of _sourceRectangle_”
+
+  operation TheWidthOfTheRectangle(rectangle)
+    return rectangle.[[width]]
+
+helper cropped-to-the-source-rectangle-with-formatting: “the height of _sourceRectangle_”
+
+  operation TheHeightOfTheRectangle(rectangle)
+    return rectangle.[[height]]
+
+helper cropped-to-the-source-rectangle-with-formatting: “Place _input_ on an infinite transparent black grid plane, positioned so that its top left corner is at the origin of the plane, with the _x_-coordinate increasing to the right, and the _y_-coordinate increasing down, and with each pixel in the _input_ image data occupying a cell on the plane's grid.”
+
+  operation PlacedOnATransparentBlackPlane(input)
+    return Record { [[bitmap]]: input }
+
+helper cropped-to-the-source-rectangle-with-formatting: “the rectangle on the plane denoted by _sourceRectangle_”
+
+  operation TheRectangleOnThePlane(plane, rectangle)
+    let input = plane.[[bitmap]]
+    let output = ABitmapLike(input, rectangle.[[width]], rectangle.[[height]])
+    for each pixel in ThePixelsOf(output)
+      let x = rectangle.[[x]] + pixel[0]
+      let y = rectangle.[[y]] + pixel[1]
+      if x >= 0 and x < input.[[width]] and y >= 0 and y < input.[[height]] then perform SetThePixel(output, pixel, ThePixelAt(input, « x, y »))
+    return output
+
+# Scaled. A pixel is a color at its middle, and an image has no color beyond the middles of its outer pixels but theirs.
+
+helper the-imagebitmap-interface: “using nearest neighbor”: the pixel that the middle of a new one is in, and the one before it when it is on the edge of two
+
+  operation ScaledByTheNearestNeighbor(image, width, height)
+    let output = ABitmapLike(image, width, height)
+    for each pixel in ThePixelsOf(output)
+      let x = ThePlaceBefore((pixel[0] + 1 / 2) * image.[[width]] / width)
+      let y = ThePlaceBefore((pixel[1] + 1 / 2) * image.[[height]] / height)
+      perform SetThePixel(output, pixel, ThePixelAt(image, « x, y »))
+    return output
+
+helper the-imagebitmap-interface: the greatest integer that is less than a number
+
+  operation ThePlaceBefore(place)
+    return 0 - #floor(0 - place) - 1
+
+helper the-imagebitmap-interface: “using bilinear interpolation”
+
+  operation ScaledBilinearly(image, width, height)
+    let output = ABitmapLike(image, width, height)
+    for each pixel in ThePixelsOf(output)
+      let x = (pixel[0] + 1 / 2) * image.[[width]] / width - 1 / 2
+      let y = (pixel[1] + 1 / 2) * image.[[height]] / height - 1 / 2
+      perform SetThePixel(output, pixel, TheBilinearColorAt(image, x, y))
+    return output
+
+helper the-imagebitmap-interface: the color between the middles of four pixels, by how near each is
+
+  operation TheBilinearColorAt(image, x, y)
+    let left = #floor(x)
+    let top = #floor(y)
+    let upper = MixedByThePart(TheNearestPixelTo(image, left, top), TheNearestPixelTo(image, left + 1, top), x - left)
+    let lower = MixedByThePart(TheNearestPixelTo(image, left, top + 1), TheNearestPixelTo(image, left + 1, top + 1), x - left)
+    return MixedByThePart(upper, lower, y - top)
+
+helper the-imagebitmap-interface: a pixel, or the one at the edge where there is none
+
+  operation TheNearestPixelTo(image, x, y)
+    return ThePixelAt(image, « #clamp(x, 0, image.[[width]] - 1), #clamp(y, 0, image.[[height]] - 1) »)
+
+helper dom-resizequality-medium: bilinear at every level. That is `low` in Chromium, Firefox and WebKit, `medium` in WebKit, and all three levels in Chromium where an image gets larger
+  ignores level: it is “a preference”, and no two engines do the same at the higher levels
+
+  operation ScaledAtALevel(image, width, height, level)
+    return ScaledBilinearly(image, width, height)
+
+# Turned over.
+
+helper cropped-to-the-source-rectangle-with-formatting: “_output_ must be flipped vertically, disregarding any image orientation metadata of the source (such as EXIF metadata), if any”. Whoever turns the pixels of a file by its metadata says so in `[[orientation]]`, a number from 1 to 8
+  ignores image: its bitmap says what was done to it
+
+  operation FlippedVerticallyAsStored(bitmap, image)
+    let stored = TheBitmapAsStored(bitmap)
+    let output = ABitmapLike(stored, stored.[[width]], stored.[[height]])
+    for each pixel in ThePixelsOf(output) do perform SetThePixel(output, pixel, ThePixelAt(stored, « pixel[0], stored.[[height]] - 1 - pixel[1] »))
+    return output
+
+helper cropped-to-the-source-rectangle-with-formatting: a bitmap before the metadata of its file turned it. From 5 on its rows were columns
+
+  operation TheBitmapAsStored(bitmap)
+    if bitmap has no field [[orientation]] or bitmap.[[orientation]] = 1 then return bitmap
+    let (width, height) = « bitmap.[[width]], bitmap.[[height]] »
+    if bitmap.[[orientation]] >= 5 then let output = ABitmapLike(bitmap, height, width) else let output = ABitmapLike(bitmap, width, height)
+    for each pixel in ThePixelsOf(output) do perform SetThePixel(output, pixel, ThePixelAt(bitmap, ThePlaceByAnOrientation(bitmap.[[orientation]], pixel[0], pixel[1], width - 1, height - 1)))
+    return output
+
+helper cropped-to-the-source-rectangle-with-formatting: where a pixel of the file is shown, for the last column and the last row of what is shown (Exif 2.32, tag 274)
+
+  operation ThePlaceByAnOrientation(orientation, x, y, right, bottom)
+    if orientation = 2 then return « right - x, y »
+    if orientation = 3 then return « right - x, bottom - y »
+    if orientation = 4 then return « x, bottom - y »
+    if orientation = 5 then return « y, x »
+    if orientation = 6 then return « right - y, x »
+    if orientation = 7 then return « right - y, bottom - x »
+    return « y, bottom - x »
+
+# Colors and alpha.
+
+helper cropped-to-the-source-rectangle-with-formatting: “the color space conversion behavior is implementation-specific”: the bitmap keeps its space, and whoever draws it converts it
+
+  operation ConvertedToTheColorSpaceForDrawing(bitmap)
+    return bitmap
+
+helper cropped-to-the-source-rectangle-with-formatting: “decoded without performing any color space conversions”: the numbers of the file, which count as sRGB then
+  ignores image: its bitmap has the numbers of the file
+
+  operation WithoutColorSpaceConversion(bitmap, image)
+    set bitmap.[[color space]] = "srgb"
+    return bitmap
+
+helper cropped-to-the-source-rectangle-with-formatting: “the alpha premultiplication behavior is implementation-specific”: multiplied by alpha, as in Chromium, Firefox and WebKit
+
+  operation PremultipliedAsForDrawing(bitmap)
+    return PremultipliedByAlpha(bitmap)
+
+helper cropped-to-the-source-rectangle-with-formatting: “the _output_ that is not premultiplied by alpha must have its color components multiplied by alpha and that is premultiplied by alpha must be left untouched”
+
+  operation PremultipliedByAlpha(bitmap)
+    if bitmap.[[premultiplied]] is true then return bitmap
+    let output = ABitmapLike(bitmap, bitmap.[[width]], bitmap.[[height]])
+    set output.[[premultiplied]] = true
+    for each pixel in ThePixelsOf(output) do perform SetThePixel(output, pixel, ConvertToPremultiplied(ThePixelAt(bitmap, pixel)))
+    return output
+
+helper cropped-to-the-source-rectangle-with-formatting: “the _output_ that is not premultiplied by alpha must be left untouched and that is premultiplied by alpha must have its color components divided by alpha”
+
+  operation NotPremultipliedByAlpha(bitmap)
+    if bitmap.[[premultiplied]] is false then return bitmap
+    let output = ABitmapLike(bitmap, bitmap.[[width]], bitmap.[[height]])
+    set output.[[premultiplied]] = false
+    for each pixel in ThePixelsOf(output) do perform SetThePixel(output, pixel, ConvertFromPremultiplied(ThePixelAt(bitmap, pixel)))
+    return output

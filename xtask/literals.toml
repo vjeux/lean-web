@@ -117,6 +117,11 @@
 
 # Of video (spec 068).
 "code_num" = "our name for the variable codeNum of ITU-T H.264, 9.1, as a function of the text"
+# Of canvas, SVG and frames (spec 065).
+"--budget" = "an option of `lean-web-operations`, the most steps of a case (`tests/operations/README.md`)"
+"Multiplied" = "our name for an operation of SVG 2, section 2.5.5: the product of two matrices"
+"Remapped" = "our name for an operation of Filter Effects, section 9.7"
+"omponentTransferFunctionElement." = "a part of the interface SVGComponentTransferFunctionElement of Filter Effects 1 and the point behind it, which begins a member"
 
 # Of network protocols (spec 069).
 'Content-Disposition: attachment; filename="' = "RFC 6266 §5, where a line of the page ends behind the semicolon"
@@ -182,8 +187,8 @@ modules = ["lean/EcmaEngine/Profile.lean", "lean/Host/Test/Program.lean", "lean/
 why = "the name of a profile, for what test262 asserts (spec 002 FR1), and of the host of the runner (spec 004 FR18)"
 
 [suites.unicode]
-modules = ["lean/Ecma/Gen/Es2026/AnnexB/Next/Clauses.lean", "lean/Ecma/Gen/Es2026/AnnexB/Next/Later/Program.lean", "lean/Ecma/Gen/Es2026/AnnexB/Next/Program.lean", "lean/Ecma/Gen/Es2026/AnnexB/Program.lean", "lean/Ecma/Gen/Es2026/Clauses/RegexpRegularExpressionObjects.lean", "lean/Ecma/Gen/Es2026/Program.lean", "lean/Intl/Gen/Next/Later/Program.lean", "lean/Intl/Gen/Program.lean", "lean/Web/Gen/Encoding/R202612/Indexes.lean"]
-why = "the name of a property of regular expressions, for their flag `u` (ECMA-262 §22.2.6.18), and a label of UTF-16LE (Encoding §4.2)"
+modules = ["lean/Web/Gen/Svg11/R20110816/Clauses/Fonts.lean", "lean/Ecma/Gen/Es2026/AnnexB/Next/Clauses.lean", "lean/Ecma/Gen/Es2026/AnnexB/Next/Later/Program.lean", "lean/Ecma/Gen/Es2026/AnnexB/Next/Program.lean", "lean/Ecma/Gen/Es2026/AnnexB/Program.lean", "lean/Ecma/Gen/Es2026/Clauses/RegexpRegularExpressionObjects.lean", "lean/Ecma/Gen/Es2026/Program.lean", "lean/Intl/Gen/Next/Later/Program.lean", "lean/Intl/Gen/Program.lean", "lean/Web/Gen/Encoding/R202612/Indexes.lean"]
+why = "the name of a property of regular expressions, for their flag `u` (ECMA-262 §22.2.6.18), a label of UTF-16LE (Encoding §4.2), and an attribute of `glyph` (SVG 1.1 §20.4)"
 
 [suites.wuffs]
 modules = ["subprojects/compression/lean/Compression/Run/Main.lean"]

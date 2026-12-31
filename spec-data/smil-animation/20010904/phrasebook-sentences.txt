@@ -1,0 +1,11 @@
+# What SMIL Animation has in lists that are no steps, and who calls its operations.
+
+[definitions]
+3.6.4/1: no steps
+3.6.5/1: no steps
+heading-69/1: no steps
+heading-81/1: no steps
+heading-87/1: no steps
+
+[callers]
+WhenACharacterIsInput: uievents#event-type-keypress

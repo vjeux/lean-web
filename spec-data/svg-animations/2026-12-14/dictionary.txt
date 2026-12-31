@@ -5,3 +5,29 @@
 # In a web standard these words of the notation call what the Infra Standard defines (spec-data/infra/): x[i] is ItemAt, set x[i] = v is
 # SetItemAt, x contains i is IsAnItemOf, #isEmpty(x) is HasNoItems, #listLength(x) is SizeOf, #copy(x) is CloneOf, #remove(i, x) is
 # RemoveItem, and for each (k, v) in x goes through PairsOf(x).
+
+[line]
+else set TheTimelineOfAnSVGFragment(thisObject).[[time to seek to]] = $a
+  Otherwise, the timeline has not begun. $a is recorded on the current SVG document fragment as the time to be seeked to once the timeline has begun. If multiple calls to ⟦setCurrentTime⟧(#__svg__SVGSVGElement__setCurrentTime) are made before the timeline has begun, the most recent call's time will be used to seek the timeline once it begins.
+if IsTheOutermostSVGElement(thisObject) is false then return ~unused~
+  If the current 'svg' element is not the outermost svg element, then return.
+if TheTimelineOfAnSVGFragment(thisObject).[[has begun]] is false then return 0
+  If the timeline for the current SVG document fragment has not yet begun, then return 0.
+if TheTimelineOfAnSVGFragment(thisObject).[[has begun]] is true then perform SeekTheTimeline(TheTimelineOfAnSVGFragment(thisObject), $a)
+  If the timeline for the current SVG document fragment has begun, then the timeline's current time (in seconds, relative to the start time of the timeline) is set to $a.
+if not #isEmpty($a) and #last($a) is "" then set $a = #take($a, #listLength($a) - 1)
+  Remove the final value in $a if it is the empty string.
+let $a = text
+  Let _$a_ be the value of the 'values' attribute.
+let $b = StrictlySplit($a, <U+003B SEMICOLON>)
+  Let _$b_ be a list of strings formed by splitting $a at each U+003B SEMICOLON character.
+return $a
+  Parse each value in $a using the rules for parsing the attribute identified by the 'href', and 'attributeName' attributes.
+return TheTimelineOfAnSVGFragment(thisObject).[[time]]
+  Otherwise, the timeline for the current SVG document fragment has begun. Return the current time in seconds relative to the start time of the timeline.
+set $a = MappedWith($a, steps(given value: return WithoutWhiteSpaceAround(value)))
+  Strip any leading and trailing white space characters from each value of $a.
+set TheTimelineOfAnSVGFragment(thisObject).[[is paused]] = false
+  Unpause the timeline that controls SVG animations for the SVG document fragment that the 'svg' element is in.
+set TheTimelineOfAnSVGFragment(thisObject).[[is paused]] = true
+  Pause the timeline that controls SVG animations for the SVG document fragment that the 'svg' element is in.

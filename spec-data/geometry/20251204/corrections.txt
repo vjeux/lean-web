@@ -17,18 +17,18 @@ correction matrix-from-float64-array
     else if #listLength(TheValuesOf(array64)) is 16 then …
 
 correction dommatrix-string
-  in dommatrixreadonly-stringification-behavior StringificationBehaviorOfDOMMatrixReadOnly
+  in dommatrixreadonly-stringification-behavior stringification behavior of DOMMatrixReadOnly
   step 4.17
     set string = Appended(string, ", ")
   becomes
     set string = Appended(string, ", ")
-    set string = Appended(string, ! ToString(thisObject.[[m31 element]]))
+    set string = Appended(string, ! ToString(AsALanguageNumber(thisObject.[[m31 element]])))
     set string = Appended(string, ", ")
-    set string = Appended(string, ! ToString(thisObject.[[m32 element]]))
+    set string = Appended(string, ! ToString(AsALanguageNumber(thisObject.[[m32 element]])))
     set string = Appended(string, ", ")
-    set string = Appended(string, ! ToString(thisObject.[[m33 element]]))
+    set string = Appended(string, ! ToString(AsALanguageNumber(thisObject.[[m33 element]])))
     set string = Appended(string, ", ")
-    set string = Appended(string, ! ToString(thisObject.[[m34 element]]))
+    set string = Appended(string, ! ToString(AsALanguageNumber(thisObject.[[m34 element]])))
     set string = Appended(string, ", ")
 
 correction domquad-without-points

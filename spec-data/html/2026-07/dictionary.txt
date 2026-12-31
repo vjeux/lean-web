@@ -619,7 +619,7 @@ if IsAnHTMLElementNamed($a, "img") is true or $a is an Object with slot [[Blob]]
   If $a is an ⟦`img`⟧(#the-img-element) element or a ⟦`Blob`⟧(file-api#dfn-Blob) object, let _val_ be the value of the ⟦`colorSpaceConversion`⟧(=dom-imagebitmapoptions-colorspaceconversion) member of _options_, and then run these substeps:
 if IsAnHTMLElementNamed(TheFontStyleSourceObjectOf($a), "canvas") is true then return TheFontStyleSourceObjectOf($a).[[node document]]
   If $a's ⟦font style source object⟧(#font-style-source-object) is a ⟦`canvas`⟧(#canvas) element, return the element's ⟦node document⟧(dom#concept-node-document).
-if IsFocused($a) is false or IsADescendant($a, $b.[[canvas]]) is false then return ~unused~
+if IsFocused($a) is false or IsDescendant($a, $b.[[canvas]]) is false then return ~unused~
   If $a is not ⟦focused⟧(#focused) or is not a descendant of $b's ⟦`canvas`⟧(#canvas) element, then return.
 if IsFullyDecodable($a) is false then return ~bad~
   If $a is not ⟦fully decodable⟧(#img-good), then return bad.
@@ -639,7 +639,7 @@ if TheNumericValueOf($a, "height") is not $b then perform SetAnAttributeValue($a
   If ⟦the numeric value⟧(#obtain-numeric-values) of $a's ⟦`height`⟧(#attr-canvas-height) content attribute differs from $b, then set $a's ⟦`height`⟧(#attr-canvas-height) content attribute to the shortest possible string representing $b as a ⟦valid non-negative integer⟧(#valid-non-negative-integer).
 if TheNumericValueOf($a, "width") is not $b then perform SetAnAttributeValue($a, "width", ShortestNonNegativeInteger($b))
   If ⟦the numeric value⟧(#obtain-numeric-values) of $a's ⟦`width`⟧(#attr-canvas-width) content attribute differs from $b, then set $a's ⟦`width`⟧(#attr-canvas-width) content attribute to the shortest possible string representing $b as a ⟦valid non-negative integer⟧(#valid-non-negative-integer).
-if context.[[current filter]] is not $a and AreTheExternalFiltersLoaded(context.[[current filter]]) is true then let $c = TheResultOfTheFilter(context, $b) else let $c = $b
+if context.[[current filter]] is not $a and AreTheExternalFiltersLoaded(context.[[current filter]], TheFontStyleSourceObjectOf(context)) is true then let $c = TheResultOfTheFilter(context, $b) else let $c = $b
   When the ⟦current filter⟧(#concept-canvas-current-filter) is set to a value other than $a and all the externally-defined filters it references, if any, are in documents that are currently loaded, then use image $b as the input to the ⟦current filter⟧(#concept-canvas-current-filter), creating image _$c_. If the ⟦current filter⟧(#concept-canvas-current-filter) is a string parseable as a ⟦<filter-value-list>⟧(filter-effects#typedef-filter-value-list), then draw using the ⟦current filter⟧(#concept-canvas-current-filter) in the same manner as SVG. Otherwise, let _$c_ be an alias for $b.
 if givenValue is an Object with slot [[CanvasPattern]] and givenValue.[[not origin-clean]] is true then set thisObject.[[output bitmap]].[[origin-clean]] = false
   If the given value is a ⟦`CanvasPattern`⟧(#canvaspattern) object that is marked as ⟦not origin-clean⟧(#concept-canvas-pattern-not-origin-clean), then set ⟦this⟧(webidl#this)'s ⟦origin-clean⟧(#concept-canvas-origin-clean) flag to false.
@@ -727,11 +727,11 @@ let $a = NewImageBitmapWithTheDataOf(thisObject.[[bitmap]])
   Let _$a_ be a newly created ⟦`ImageBitmap`⟧(#imagebitmap) object that references the same underlying bitmap data as this ⟦`OffscreenCanvas`⟧(#offscreencanvas) object's ⟦bitmap⟧(#offscreencanvas-bitmap).
 let $a = NewOffscreenCanvasWithTheSizeOf(thisObject)
   Let _$a_ be a new ⟦`OffscreenCanvas`⟧(#offscreencanvas) object with its width and height equal to the values of the ⟦`width`⟧(#attr-canvas-width) and ⟦`height`⟧(#attr-canvas-height) content attributes of this ⟦`canvas`⟧(#canvas) element.
-let $a = ParseAFilterValueList(givenValue)
+let $a = ParseSomethingAccordingToACSSGrammar(givenValue, "<filter-value-list>")
   Let _$a_ be the result of ⟦parsing⟧(css-syntax-3#parse-grammar) the given values as a ⟦<filter-value-list>⟧(filter-effects#typedef-filter-value-list). If any property-independent style sheet syntax like 'inherit' or 'initial' is present, then this parsing must return failure.
 let $a = ParseSomethingAccordingToACSSGrammar(givenValue, "<length>")
   Let _$a_ be the result of ⟦parsing⟧(css-syntax-3#parse-grammar) the given value as a CSS ⟦<length>⟧(css-values-4#lengths).
-let $a = RenderedOnAnInfiniteTransparentBlackBitmap(shapeOrImage)
+let $a = RenderedOnAnInfiniteTransparentBlackBitmap(context, shapeOrImage)
   Render the shape or image onto an infinite ⟦transparent black⟧(css-color#transparent-black) bitmap, creating image _$a_, as described in the previous sections. For shapes, the current fill, stroke, and line styles must be honored, and the stroke must itself also be subjected to the current transformation matrix.
 let $a = ThePixelsInTheRectangle(thisObject, x, y, w, h)
   Let _$a_ be the set of pixels in the specified rectangle that also intersect the current ⟦clipping region⟧(#clipping-region).
@@ -761,9 +761,9 @@ let $b = $a; let $c = $a; let $d = $a; let $e = $a
 let $b = ? CheckTheUsabilityOfTheImageArgument($a)
   Let _$b_ be the result of ⟦checking the usability of $a⟧(#check-the-usability-of-the-image-argument).
   Let _$b_ be the result of ⟦checking the usability of⟧(#check-the-usability-of-the-image-argument) $a.
-let $b = ? ConvertToIDL($a, TheDictionaryType("CanvasRenderingContext2DSettings"))
+let $b = ? ConvertToIDL($a, TheIDLType("CanvasRenderingContext2DSettings"))
   Let _$b_ be the result of ⟦converting⟧(webidl#es-type-mapping) $a to the dictionary type ⟦`CanvasRenderingContext2DSettings`⟧(#canvasrenderingcontext2dsettings).
-let $b = ? ConvertToIDL($a, TheDictionaryType("ImageBitmapRenderingContextSettings"))
+let $b = ? ConvertToIDL($a, TheIDLType("ImageBitmapRenderingContextSettings"))
   Let _$b_ be the result of ⟦converting⟧(webidl#es-type-mapping) $a to the dictionary type ⟦`ImageBitmapRenderingContextSettings`⟧(#imagebitmaprenderingcontextsettings).
 let $b = CopyOfTheSubpaths($a)
   Create a copy of all the subpaths in $a. Let _$b_ be this copy.
@@ -771,13 +771,13 @@ let $b = DocumentElement($a.[[associated Document]])
   Let _$b_ be the ⟦document element⟧(dom#document-element) of $a's ⟦associated `Document`⟧(#concept-document-window).
 let $b = InfiniteTransparentBlackBitmapLike($a)
   Let _$b_ be an infinite ⟦transparent black⟧(css-color#transparent-black) bitmap, with a coordinate space and an origin identical to $a.
-let $b = TheCoordinateLineAlong($a, style.[[current transformation matrix]])
+let $b = TheCoordinateLineAlong($a)
   Define _$b_ to be a linear coordinate line defined along all lines in $a, such that the start of the first line in the subpath is defined as coordinate 0, and the end of the last line in the subpath is defined as coordinate _subpathWidth_.
 let $b = TheEccentricCircleOf($a)
   Let _$b_ be the circle that shares its origin with $a, with a radius equal to the semi-major axis of $a.
 let $b = TheGlyphShapesOf(inlineBox, $a)
   Let _$b_ be an array constructed by iterating over each glyph in the ⟦inline box⟧(css2#inline-box) from left to right (if any), adding to the array, for each glyph, the shape of the glyph as it is in the ⟦inline box⟧(css2#inline-box), positioned on a coordinate space using ⟦CSS pixels⟧(css-values-4#px) with its origin at the $a.
-let $b = TheLengthOfTheLinesOf($a, style.[[current transformation matrix]])
+let $b = TheLengthOfTheLinesOf($a)
   Let _$b_ be the length of all the lines of $a, in coordinate space units.
 let $b = ThePathOfSVGPathData($a)
   Let _$b_ be the result of parsing and interpreting $a according to SVG 2's rules for path data.
@@ -812,7 +812,7 @@ let ($c, physicalAlignment, inlineBox) = TheTextPreparationAlgorithm($a, thisObj
   Run the ⟦text preparation algorithm⟧(#text-preparation-algorithm), passing it $a, the object implementing the ⟦`CanvasText`⟧(#canvastext) interface, and, if the $b argument was provided, that argument. Let _$c_ be the result.
 let bitmap = InfiniteTransparentBlackBitmap()
   Create an infinite ⟦transparent black⟧(css-color#transparent-black) bitmap.
-let color = TheColorAlong(gradient)
+let color = TheColorAlong(gradient, bitmap.[[color space]])
   Let the color at _ω_ be the color at that position on the gradient (with the colors coming from the ⟦interpolation and extrapolation⟧(#interpolation) described above).
 let format = TheImageFormatOf($a, $b.[[type]])
   Apply the ⟦image sniffing rules⟧(mimesniff#rules-for-sniffing-images-specifically) to determine the file format of $a, with MIME type of $b (as given by $b's ⟦`type`⟧(file-api#dfn-type) attribute) giving the official type.
@@ -958,7 +958,7 @@ perform QueueAnElementTask(CanvasBlobSerializationTaskSource(), thisObject, clos
   ⟦Queue an element task⟧(#queue-an-element-task) on the ⟦canvas blob serialization task source⟧(=canvas-blob-serialisation-task-source) given the ⟦`canvas`⟧(#canvas) element to run these steps:
 perform RemoveTheSubpathsWithoutLines($a)
   Remove from $a any subpaths containing no lines (i.e. subpaths with just one point).
-perform ReplaceTheInnerPointsByJoins($a)
+perform ReplaceTheInnerPointsByJoins($a, style)
   Replace each point in each subpath of $a other than the first point and the last point of each subpath by a join that joins the line leading to that point to the line leading out of that point, such that the subpaths all consist of two points (a starting point with a line leading out of it, and an ending point with a line leading into it), one or more lines (connecting the points and the joins), and zero or more joins (each connecting one line to another), connected together such that each subpath is a series of one or more lines with a join between each one and a point on each end.
 perform ResetTheDrawingState(context)
   Reset everything that ⟦drawing state⟧(#drawing-state) consists of to their initial values.

@@ -2097,6 +2097,24 @@ The reference is RFC 6386, and in it the program of §20, which defines the form
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
 - **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`.
 
+### A canvas has no dots at the ends of a line (HTML §4.12.5.1.4, trace a path, steps 8.10, 8.16 and 8.17)
+
+- **The reference**: a dash of length 0 at the end of a line is a point with two caps, and so is what is left where a gap begins in front of a line.
+- **Here** ([canvas-dots-outside-of-a-line](docs/spec-issues/canvas-dots-outside-of-a-line.md)): neither is there, and a gap that ends where a line begins cuts nothing. The correction is in `spec-data/html/2026-07/corrections.txt`, and holds in every profile.
+- **Why**: vjeux's rule for what all browsers do against a text.
+- **Browsers**: Chromium 159.0.8154.112 and Firefox 162.0.2, which ran the page's program on Dec 31 2026, and WebKit 27.2 in the same cases of `tests/profiles/canvas/strokes`.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `Run.StrokesTest.strokes_are_those_of_the_engines` (the suite `operations`), `corrections_of_the_web_standards_have_a_page_and_fit`.
+
+### `strokeRect` without a width draws a closed line (HTML §4.12.5.1.11)
+
+- **The reference**: a rectangle with one size of 0 has a path of two points that isn't closed, so its stroke has caps.
+- **Here** ([canvas-stroke-rect-of-a-line](docs/spec-issues/canvas-stroke-rect-of-a-line.md)): the path is closed, and has joins at both ends. It is in `ThePathOfTheRectangle`, and holds in every profile.
+- **Why**: vjeux's rule for what all browsers do against a text. The Web Platform Tests ask for it.
+- **Browsers**: Chromium 159.0.8154.112 and Firefox 162.0.2, which ran the page's program on Dec 31 2026, and WebKit 27.2 in the same cases of `tests/profiles/canvas/strokes`.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `Run.StrokesTest.strokes_are_those_of_the_engines` (the suite `operations`).
+
 ### Dashes of length 0 only are none (HTML §4.12.5.1.4, trace a path, step 6)
 
 - **The reference**: a dash list with zeros only is not empty, and the substeps for the dashes never end.
@@ -2312,6 +2330,69 @@ The reference is RFC 6386, and in it the program of §20, which defines the form
 - **Browsers**: Chromium 159.0.8154.112 and Firefox 162.0.2, which ran the page's program on Dec 30 2026, change the attribute, for points, lengths and transforms.
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
 - **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`.
+
+### Four things that SVG 2 asks for and no browser does (SVG 2 §5.4.1, §5.5, §8.10, §11.8.2)
+
+- **The reference**: a script can read the shadow tree of a `use` element and gets an error when it changes it; `refX` and `refY` move a `symbol`; a `use` that references nothing has a box at its `x` and `y`; `method="stretch"` bends the glyphs of a text along its path.
+- **Here** ([use-element-shadow-tree](docs/spec-issues/use-element-shadow-tree.md), [symbol-reference-point](docs/spec-issues/symbol-reference-point.md), [bounding-box-of-an-unresolved-reference](docs/spec-issues/bounding-box-of-an-unresolved-reference.md), [text-path-method-stretch](docs/spec-issues/text-path-method-stretch.md)): none of it, in every profile.
+- **Why**: the three engines agree against the text.
+- **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, asked with the pages of `tests/profiles/svg/svg2-checks`, `svg2-behavior` and `svg2-text` on Dec 31 2026.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`.
+
+### Markers, gradients and paths where no browser does as SVG 2 says (SVG 2 §4.4.3, §8.10, §9.3.4, §9.4, §13.7, §14.2)
+
+- **The reference**: `refX` and `refY` of a marker have keywords; every shape has markers; a segment without a length has the direction of its neighbor; a radial gradient whose two circles are the same paints nothing; the tables of gradients and patterns give `<length>` where their own initial values are percentages; a second closepath makes a subpath of one point, which has caps; every point of a path is inside of it; a rendered path without data has a point for `getPointAtLength`; and a hidden group has a box in the example and none in the algorithm.
+- **Here** ([marker-reference-keywords](docs/spec-issues/marker-reference-keywords.md), [markers-on-basic-shapes](docs/spec-issues/markers-on-basic-shapes.md), [markers-beside-no-length](docs/spec-issues/markers-beside-no-length.md), [radial-gradient-without-a-radius](docs/spec-issues/radial-gradient-without-a-radius.md), [svg-attribute-tables](docs/spec-issues/svg-attribute-tables.md), [svg-closepath-twice](docs/spec-issues/svg-closepath-twice.md), [points-on-a-path-without-an-area](docs/spec-issues/points-on-a-path-without-an-area.md), [svg-point-of-an-empty-path](docs/spec-issues/svg-point-of-an-empty-path.md), [box-of-a-hidden-container](docs/spec-issues/box-of-a-hidden-container.md)): a keyword is 0; `rect`, `circle` and `ellipse` have no markers; for a marker such a segment points along the x-axis; the last color is painted; these attributes take percentages and numbers; the second closepath has no caps; three steps say which points of the path are inside; such a path is an *InvalidStateError*; and the boxes are those of the example. All of it is in the steps under `spec-data/svg2/20261006/`, and holds in every profile.
+- **Why**: the three engines agree against the text, but for the boxes, where the text says two things and Chromium does something else than Firefox and WebKit.
+- **All three browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, asked with the scripts of `tests/operations/` on Dec 31 2026.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: the suite `operations` (`markers.js`, `paints.js`, `effects.js`, `strokes.js` and `boxes.js` in `tests/operations/`).
+
+### An object of an SVG attribute that is changed (SVG 2 §4.5.2 to §4.5.4)
+
+- **The reference**: setting `value` of a length or an angle makes it a number without a unit; `valueInSpecifiedUnits`, `valueAsString` and the two methods for units don't write a presentation attribute back; and the numbers, points and transforms of an animated list can be changed.
+- **Here** ([svg-value-keeps-its-unit](docs/spec-issues/svg-value-keeps-its-unit.md), [svg-length-of-a-property](docs/spec-issues/svg-length-of-a-property.md), [svg-items-of-animated-lists](docs/spec-issues/svg-items-of-animated-lists.md)): the unit stays, all of these write the attribute back, and every item of an animated list is read only. The corrections are in `spec-data/svg2/20261006/corrections.txt`, and hold in every profile.
+- **Why**: the three engines agree against the text.
+- **All three browsers**: the same three, asked with `tests/operations/reflecting.js` on Dec 31 2026.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: the suite `operations` (`tests/operations/reflecting.js`).
+
+### What CSS Masking asks for and no browser does (CSS Masking 1 §6.1, §7.1, §8, §9.1, appendix B; SVG 2 §16.1.7)
+
+- **The reference**: an element whose `mask` refers to nothing isn't drawn; a `mask` that gives nothing of its region has none; `mask-border` applies to elements of SVG; `stroke-box` is made from half of the stroke width, multiplied by the miter limit where a join is a miter; a `clipPath` with a `use` of a group is ignored; and a reference that leads back to itself is invalid, without a word on which one of a `clipPath` that clips itself.
+- **Here** ([mask-reference-to-nothing](docs/spec-issues/mask-reference-to-nothing.md), [mask-without-a-region](docs/spec-issues/mask-without-a-region.md), [clip-path-of-an-indirect-use](docs/spec-issues/clip-path-of-an-indirect-use.md), [mask-border-of-an-svg-element](docs/spec-issues/mask-border-of-an-svg-element.md), [stroke-bounding-box-by-half-widths](docs/spec-issues/stroke-bounding-box-by-half-widths.md), [clip-path-of-a-clip-path-by-itself](docs/spec-issues/clip-path-of-a-clip-path-by-itself.md)): such an element of SVG is drawn as without a mask, the region is then −10% and 120%, a `use` of a group gives nothing to its `clipPath`, `mask-border` does nothing for an element of SVG, `stroke-box` is SVG 2's stroke bounding box, and only the inner reference of a `clipPath` or a `mask` is left out. All of it is in the steps of `spec-data/css-masking/20210805/masking.notation`, and holds in every profile.
+- **Why**: the three engines agree against the text.
+- **All three browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, asked with the pages of `tests/profiles/svg/masks`, `masks-2` and `masks-3` on Dec 31 2026.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: the suite `operations` (`tests/operations/masks.js`, `effects.js`).
+
+### What Filter Effects asks for and no browser does (Filter Effects 1 §9.2, §9.5, §9.9, §9.10, §9.17, §9.21, §11.4, §14.3, appendix A)
+
+- **The reference**: `BackgroundImage` and `BackgroundAlpha` are what is behind the element; `no-composite` turns off alpha compositing in `feBlend`; one radius of 0 or less disables `feMorphology`; a spot light has any exponent; a script gets the sum of the kernel for a `divisor` that is not there, and the attribute `in` for the `type` of a transfer function; the formula of `feConvolveMatrix` multiplies `bias` by the opacity; the code of `feTurbulence` leaves out random vectors longer than 1; and of two accumulated filters only the second one is left.
+- **Here** ([filter-background-image](docs/spec-issues/filter-background-image.md), [feblend-no-composite](docs/spec-issues/feblend-no-composite.md), [femorphology-one-radius](docs/spec-issues/femorphology-one-radius.md), [fespotlight-exponent](docs/spec-issues/fespotlight-exponent.md), [feconvolvematrix-divisor](docs/spec-issues/feconvolvematrix-divisor.md), [filter-type-of-a-transfer-function](docs/spec-issues/filter-type-of-a-transfer-function.md), [feconvolvematrix-bias](docs/spec-issues/feconvolvematrix-bias.md), [feturbulence-random-vectors](docs/spec-issues/feturbulence-random-vectors.md), [accumulation-of-filters](docs/spec-issues/accumulation-of-filters.md)): the two names are names that aren’t there, `no-composite` does nothing, a radius of 0 or less is 0 beside a greater one, such an exponent is 1, the script gets 1 and `type`, `bias` is added as the sentence below the formula says, the noise is that of SVG 1.1's code, and each function of one filter is added to that of the other. All of it is in the steps under `spec-data/filter-effects/20181218/`, and holds in every profile.
+- **Why**: the three engines agree against the text.
+- **All three browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, asked with the pages of `tests/profiles/svg/filters`, `filters-2` and `newer-texts` on Dec 30 and 31 2026.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: the suite `operations` (`tests/operations/filters.js`, `effects.js`); the lists that are accumulated in the cases of `lean-web-operations`' own steps there.
+
+### An animated color goes through the sRGB space (SVG Animations 2, `animate`; SVG 2 §13.9)
+
+- **The reference**: `color-interpolation` says in which space the colors between two values of an animation are.
+- **Here** ([color-interpolation-of-animations](docs/spec-issues/color-interpolation-of-animations.md)): in sRGB, whatever the property says. It is in the steps of `spec-data/svg-animations/2026-12-14/animations.notation`, and holds in every profile.
+- **Why**: the three engines agree against the text.
+- **All three browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, asked with the page of `tests/profiles/svg/animations` on Dec 31 2026.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: none runs an animation yet. It is in steps that wait for their run (spec 023 FR11).
+
+### `background` leaves `background-blend-mode` as it is (Compositing and Blending 1 §3.4.3)
+
+- **The reference**: when the shorthand `background` is used, `background-blend-mode` is reset to its initial value.
+- **Here** ([background-shorthand-and-blend-mode](docs/spec-issues/background-shorthand-and-blend-mode.md)): it keeps its value. It is in the steps of `spec-data/compositing/20240321/compositing.notation`, and holds in every profile.
+- **Why**: the three engines agree against the text.
+- **All three browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, asked with the page of `tests/profiles/svg/blending` on Dec 31 2026.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: none runs a shorthand yet. It is in a step that waits for its caller (spec 006 FR17).
 
 ## PDF
 

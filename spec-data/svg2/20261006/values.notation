@@ -1,0 +1,275 @@
+# Numbers with units, as attributes and properties have them. A number without a unit is the number itself, a percentage is `percentage { [[percentage]] }`, and
+# a length or an angle with a unit `dimension { [[value]], [[unit]] }`.
+
+helper __svg__SVGLength__value: “a <number> whose value is _value_”
+
+  operation ACSSNumber(value)
+    return value
+
+helper __svg__SVGLength__newValueSpecifiedUnits: a <percentage> whose value is _valueInSpecifiedUnits_
+
+  operation ACSSPercentage(value)
+    return percentage { [[percentage]]: value }
+
+helper __svg__SVGLength__newValueSpecifiedUnits: “a <length> whose numeric factor is _valueInSpecifiedUnits_ and whose unit is as indicated”
+
+  operation ACSSLength(value, unit)
+    return dimension { [[value]]: value, [[unit]]: unit }
+
+helper __svg__SVGAngle__newValueSpecifiedUnits: “an <angle> whose numeric factor is _valueInSpecifiedUnits_ and whose unit is as indicated”
+
+  operation ACSSAngle(value, unit)
+    return dimension { [[value]]: value, [[unit]]: unit }
+
+helper SymbolElement: “100%”
+
+  operation PercentageOf(value)
+    return ACSSPercentage(value)
+
+helper TermUserUnits: a number of user units, which are the pixels of CSS
+
+  operation TheUserUnits(value)
+    return ACSSLength(value, "px")
+
+helper AngleMode: an angle in “unspecified units”
+
+  operation AnAngleInUnspecifiedUnits(value)
+    return ACSSNumber(value)
+
+helper __svg__SVGLength__value: “a <number>”
+
+  operation IsACSSNumber(value)
+    if value is a mathematical value or value is a Number then return true
+    return false
+
+helper __svg__SVGLength__valueInSpecifiedUnits: “a <percentage>”
+
+  operation IsACSSPercentage(value)
+    if value is a Record and value has field [[percentage]] then return true
+    return false
+
+helper Units: a percentage
+
+  operation IsAPercentage(value)
+    return IsACSSPercentage(value)
+
+
+helper __svg__SVGLength__valueInSpecifiedUnits: a scalar <length>
+
+  operation IsAScalarCSSLength(value)
+    if value is a Record and value has field [[unit]] and IsACSSAngle(value) is false then return true
+    return false
+
+helper __svg__SVGLength__valueAsString: “a <length>”
+
+  operation IsACSSLength(value)
+    return IsAScalarCSSLength(value)
+
+helper __svg__SVGAngle__valueAsString: “an <angle>”
+
+  operation IsACSSAngle(value)
+    if value is a Record and value has field [[unit]] and AsciiLowercase(value.[[unit]]) is one of ("deg", "rad", "grad", "turn") then return true
+    return false
+
+helper __svg__SVGLength__value: “its value”
+
+  operation TheNumberOf(value)
+    return value
+
+helper __svg__SVGLength__valueInSpecifiedUnits: “the numeric factor before its unit”
+
+  operation TheNumericFactorOf(value)
+    if IsACSSPercentage(value) is true then return value.[[percentage]]
+    return value.[[value]]
+
+helper InterfaceSVGLength: the numeric factor of its value is _value_
+
+  operation WithTheNumericFactor(old, value)
+    if IsACSSPercentage(old) is true then return ACSSPercentage(value)
+    return ACSSLength(value, old.[[unit]])
+
+helper __svg__SVGLength__valueAsString: “the canonical spelling of _value_'s unit”
+
+  operation TheCanonicalSpellingOfTheUnitOf(value)
+    return AsciiLowercase(value.[[unit]])
+
+helper Sizing: a negative number, percentage or length
+
+  operation IsNegative(value)
+    if IsACSSNumber(value) is true then
+      if value < 0 then return true else return false
+    if IsACSSPercentage(value) is false and (value is not a Record or value has no field [[unit]]) then return false
+    if TheNumericFactorOf(value) < 0 then return true
+    return false
+
+helper UseElement: a length or a percentage of 0
+
+  operation IsZeroLength(value)
+    if IsACSSNumber(value) is true then
+      if value = 0 then return true else return false
+    if IsACSSPercentage(value) is false and (value is not a Record or value has no field [[unit]]) then return false
+    if TheNumericFactorOf(value) = 0 then return true
+    return false
+
+helper InterfaceSVGAngle: how many degrees a unit of an angle has
+
+  operation TheDegreesInTheUnit(unit)
+    let name = AsciiLowercase(unit)
+    if name is "rad" then return 180 / Pi()
+    if name is "grad" then return 9 / 10
+    if name is "turn" then return 360
+    return 1
+
+helper __svg__SVGAngle__value: the value converted to degrees
+
+  operation ConvertedToDegrees(value)
+    if IsACSSNumber(value) is true then return value
+    return value.[[value]] * TheDegreesInTheUnit(value.[[unit]])
+
+helper MarkerElement: “<angle>” and “<number>”, a number being degrees
+
+  operation TheAngleInDegreesOf(value)
+    return ConvertedToDegrees(value)
+
+helper __svg__SVGAngle__convertToSpecifiedUnits: converting _degrees_ to an <angle> with the specified unit
+
+  operation ConvertedToAnAngle(degrees, unit)
+    return ACSSAngle(degrees / TheDegreesInTheUnit(unit), unit)
+
+helper __svg__SVGLength__value: how many pixels an absolute unit has, by the units of CSS
+
+  operation ThePixelsInTheAbsoluteUnit(unit)
+    if unit is "px" then return 1
+    if unit is "in" then return 96
+    if unit is "cm" then return 9600 / 254
+    if unit is "mm" then return 960 / 254
+    if unit is "q" then return 240 / 254
+    if unit is "pt" then return 4 / 3
+    if unit is "pc" then return 16
+    return ~none~
+
+helper __svg__SVGLength__convertToSpecifiedUnits: the <length> _absolute_ converted to the specified unit
+
+  operation ConvertedToALength(absolute, unit)
+    return ACSSLength(absolute / ThePixelsInTheAbsoluteUnit(unit), unit)
+
+helper __svg__SVGLength__convertToSpecifiedUnits: _absolute_ converted to an `em` or `ex` length, an `ex` being half of an `em` where the font says nothing
+
+  operation ConvertedToAFontRelativeLength(absolute, unit, fontSize)
+    if unit is "ex" then return ACSSLength(2 * absolute / fontSize, unit)
+    return ACSSLength(absolute / fontSize, unit)
+
+helper __svg__SVGLength__value: the <length> can be converted to an absolute length
+
+  operation CanBeConvertedToAnAbsoluteLength(value, element)
+    if IsACSSPercentage(value) is true then return true
+    if IsAScalarCSSLength(value) is false then return false
+    if element is not ~none~ then return true
+    if ThePixelsInTheAbsoluteUnit(value.[[unit]]) is not ~none~ or value.[[unit]] is one of ("em", "ex") then return true
+    return false
+
+helper __svg__SVGLength__value: _value_ converted to an absolute <length>, in pixels, using _viewportSize_ and _fontSize_ as percentage and font size bases
+
+  operation ConvertedToAnAbsoluteLength(value, viewportSize, fontSize, element)
+    if IsACSSPercentage(value) is true then return value.[[percentage]] * viewportSize / 100
+    let unit = AsciiLowercase(value.[[unit]])
+    if unit is "em" then return value.[[value]] * fontSize
+    if unit is "ex" then return value.[[value]] * fontSize / 2
+    if ThePixelsInTheAbsoluteUnit(unit) is not ~none~ then return value.[[value]] * ThePixelsInTheAbsoluteUnit(unit)
+    return TheLengthInPixelsOf(value, element)
+
+helper __svg__SVGLength__value: “the absolute length of the initial value of the ‘font-size’ property”, which is `medium`
+
+  operation TheAbsoluteLengthOfTheInitialFontSize()
+    return ParseAPropertyValue("font-size", "medium")
+
+helper __svg__SVGLength__value: the computed value of the ‘font-size’ property for the SVGLength's associated element
+
+  operation TheComputedFontSizeOf(element)
+    return TheLengthInPixelsOf(TheComputedValueOf(element, "font-size"), element)
+
+helper __svg__SVGLength__value: the length of the SVG viewport diagonal
+
+  operation TheLengthOfTheSVGViewportDiagonalOf(element)
+    return TheNormalizedDiagonal(TheWidthForPercentages(element), TheHeightForPercentages(element))
+
+helper Units: a length, a percentage or a number in user units, by the direction that the property has
+
+  operation ResolvedToUserUnits(value, element, name)
+    return InUserUnits(value, element, TheDirectionalityOfAnAttribute(Record { [[element]]: element, [[name]]: name }))
+
+helper RectElement: resolved to an absolute value
+
+  operation ResolvedAgainst(value, size)
+    if IsAPercentage(value) is true then return value.[[percentage]] * size / 100
+    return TheLengthInPixelsOf(value, null)
+
+helper Units: the value of an attribute, in user units
+
+  operation TheUserUnitsOfAnAttribute(element, name)
+    return ResolvedToUserUnits(TheValueOfAnAttribute(element, name), element, name)
+
+helper syntax: what an attribute has, or its initial value when it has none or an invalid one
+
+  operation TheValueOfAnAttribute(element, name)
+    return TheBaseValueOf(TheReflectedAttributeOf(element, name))
+
+helper RectElement: “the used value of width”
+
+  operation TheUsedWidthOf(element)
+    return TheUsedValueInUserUnits(element, "width")
+
+helper RectElement: “the used value of height”
+
+  operation TheUsedHeightOf(element)
+    return TheUsedValueInUserUnits(element, "height")
+
+open TermReserialize#2.4.1: Set the content attribute to an implementation specific string that, if parsed as a <number> using CSS syntax, would return the number value closest to _value_, given the implementation's supported real number precision.
+  chosen: six digits that count, as Chromium and Firefox write a length and Firefox all numbers
+
+  operation ANumberInCSSSyntaxClosestTo(value)
+    if value is a Number then let number = #toMath(value) else let number = value
+    if number = 0 then return "0"
+    if number < 0 then return #stringConcat("-", ANumberInCSSSyntaxClosestTo(0 - number))
+    let exponent = 0
+    while number >= 10 ^ (exponent + 1) do set exponent = exponent + 1
+    while number < 10 ^ exponent do set exponent = exponent - 1
+    let digits = TheNearestInteger(number / 10 ^ (exponent - 5))
+    if digits = 1000000 then set digits = 100000; set exponent = exponent + 1
+    if exponent >= -4 and exponent < 6 then return TheNumberWithDigits(digits * 10 ^ (exponent - 5), 5 - exponent)
+    let places = ! ToString(#toNumber(#abs(exponent)))
+    if #abs(exponent) < 10 then set places = #stringConcat("0", places)
+    if exponent < 0 then let sign = "e-" else let sign = "e+"
+    return #stringConcat(TheNumberWithDigits(digits / 100000, 5), sign, places)
+
+helper InterfaceSVGLength: a value that a script gives in user units, or in degrees, in the unit that the length or the angle has: as all engines, and not as the text (docs/spec-issues/svg-value-keeps-its-unit.md)
+
+  operation InTheUnitOf(object, value)
+    let old = object.[[value]]
+    if IsACSSNumber(old) is true then return ACSSNumber(value)
+    if object is an Object with slot [[SVGAngle]] then return ConvertedToAnAngle(value, old.[[unit]])
+    set object.[[value]] = WithTheNumericFactor(old, 1)
+    let size = ! algorithm "get SVGLength.value".(object)
+    if size = 0 then return ACSSNumber(value)
+    return WithTheNumericFactor(old, value / size)
+
+helper TermReserialize: the same for each number of a list
+
+  operation NumbersInCSSSyntaxClosestTo(numbers)
+    let strings = « »
+    for each number in numbers do #append(ANumberInCSSSyntaxClosestTo(number), strings)
+    return strings
+
+helper ColorInterpolation: a power whose exponent is no whole number
+
+  operation ToThePower(base, exponent)
+    if exponent = 0 then return 1
+    if base = 0 then
+      if exponent < 0 then return +∞ else return 0
+    return TheExponentialOf(exponent * TheNaturalLogarithmOf(base))
+
+
+helper presentation-attribute-css-value: the value of a property in the syntax of its presentation attribute
+
+  operation ParseAPropertyValue(name, text)
+    return ParseAPresentationAttribute(Record { [[name]]: name, [[value]]: text })

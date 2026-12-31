@@ -1,0 +1,100 @@
+# What the algorithms of CSS Color 4 say, one by one, what its definitions are, and who calls its operations.
+
+[definitions]
+opaque-black: operation OpaqueBlack()
+transparent-black: operation TransparentBlack()
+missing-color-component: no steps
+powerless-color-component: operation IsTheHuePowerless(space, components)
+equivalent-colors: operation AreEquivalentColors(C1, C2)
+srgb-interpolating-color: condition IsAnSRGBInterpolatingColor(color)
+computed-color: operation TheComputedColorOf(color, element)
+used-color: operation TheUsedColorOf(color, element)
+
+[line]
+let color = TheColorFor(ParseSomethingAccordingToACSSGrammar(input, "<color>")); if color is ~invalid~ then return ~failure~
+  Parse _input_ as a <color>. If the result is failure, return failure; otherwise, let _color_ be the result.
+if element is present and element is not null then let usedColor = TheUsedColorOf(color, element) else let usedColor = TheUsedColorWithoutAnElement(color)
+  Let _usedColor_ be the result of resolving _color_ to a used color. If the value of other properties on the element a <color> is on is required to do the resolution (such as resolving a currentcolor or system color), use _element_ if it was passed, or the initial values of the properties if not.
+set col1 = WithPowerlessComponentsMissing(src, col1)
+  Change any powerless components in _src_ to missing components.
+if IsPolar(src) is true then return InTheRectangularForm(src, col1) else return col1
+  If _src_ is in a cylindrical polar color representation, convert _col1_ to the corresponding rectangular orthogonal color representation and let this be the new _col1_.
+set col1 = PreparedForConversion(col1, src)
+  prepare _col1_ for conversion
+set col1 = « ZeroForNone(col1[0]), ZeroForNone(col1[1]), ZeroForNone(col1[2]) »
+  Replace any missing component with zero.
+let light = InLinearLight(TheRectangularSpaceOf(src), col1)
+  If _src_ is not a linear-light representation, convert it to linear light (undo gamma-encoding) and let this be the new _col1_.
+let xyz = ToXYZ(TheRectangularSpaceOf(src), light)
+  Convert _col1_ to CIE XYZ with a given whitepoint _srcWhite_ and let this be _xyz_.
+if HasTheWhiteOfD50(TheRectangularSpaceOf(dest)) is not HasTheWhiteOfD50(TheRectangularSpaceOf(src)) then set xyz = AdaptedToAnotherWhite(xyz, HasTheWhiteOfD50(TheRectangularSpaceOf(dest)))
+  If _destWhite_ is not the same as _srcWhite_, chromatically adapt _xyz_ to _destWhite_ using a linear Bradford chromatic adaptation transform, and let this be the new _xyz_.
+let destRect = TheRectangularSpaceOf(dest)
+  If _dest_ is a cylindrical polar color representation, let _destRect_ be the corresponding rectangular orthogonal color representation. Otherwise, let _destRect_ be _dest_.
+let col2 = FromXYZ(destRect, xyz)
+  Convert _xyz_ to _dest_, followed by applying any transfer function (gamma encoding), producing _col2_.
+if IsAPhysicalOutputSpace(dest) is true then set col2 = ClippedToTheGamut(col2)
+  If _dest_ is a physical output color space, such as a display, then _col2_ must be css gamut mapped so that it can be displayed.
+if destRect is not dest then return InThePolarForm(dest, col2) else return col2
+  If _destRect_ is not the same as _dest_, in other words _dest_ is a cylindrical polar color representation, convert from _destRect_ to _dest_, and let this be _col2_. This may produce missing components.
+let H = ZeroForNone(color[2]) and then
+  If H is missing, H = 0.
+let second = color[1] * TheCosineOf(H * Pi() / 180)
+  a = C cos(H)
+let third = color[1] * TheSineOf(H * Pi() / 180)
+  b = C sin(H)
+let second = TheSquareRootOf(color[1] * color[1] + color[2] * color[2])
+  C = sqrt(a^2 + b^2)
+if second > epsilon then let third = TheHueOfTheVector(color[1], color[2]) else let third = ~none~; set second = 0
+  If (C > epsilon) H = atan2(b, a) else H is missing and C = 0.
+return « color[0], second, third »
+  L is the same
+let first = WithoutPowerlessComponents(C1); let second = WithoutPowerlessComponents(C2)
+  For each of _C1_ and _C2_, convert any powerless components to missing components.
+if TheSpaceForComparing(C1) is TheSpaceForComparing(C2) then
+  If _C1_ and _C2_ share the same <color-space>:
+let areEqual = AreComponentsEqual(TheFourComponentsOf(first), TheFourComponentsOf(second))
+  Compare their components one by one, including the alpha channel. A missing component is only equal to another missing component. Two numeric components are considered equal if they differ by no more than a small implementation-defined ε.
+return areEqual
+  Return true if and only if all components compare as equal.
+if TheFourComponentsOf(first) contains ~none~ or TheFourComponentsOf(second) contains ~none~ then return false
+  Otherwise, _C1_ and _C2_ are in different <color-space>s. If either color has at least one missing component, return false.
+return AreComponentsEqual(TheFourComponentsOf(ConvertedToTheSpaceOfColor(first, "oklab")), TheFourComponentsOf(ConvertedToTheSpaceOfColor(second, "oklab")))
+  Otherwise, neither color has any missing component. Convert both _C1_ and _C2_ to oklab, then return true if and only if all components (including alpha) of the converted colors compare as equal, using a standardized Oklab ε of 0.00001.
+let carried = « TheCarriedForwardComponents(first, space), TheCarriedForwardComponents(second, space) »
+  checking the two colors for analogous components and analogous sets which will be carried forward
+let colors = « ReadyForTheSpace(first, space), ReadyForTheSpace(second, space) »
+  (if conversion is required) changing any powerless components to missing values
+let pair = « TheFourComponentsOf(ConvertedToTheSpaceOfColor(colors[0], space)), TheFourComponentsOf(ConvertedToTheSpaceOfColor(colors[1], space)) »
+  (if required) converting them both to a given color space which will be referred to as the interpolation color space below.
+set pair = « WithTheCarriedForward(pair[0], carried[0]), WithTheCarriedForward(pair[1], carried[1]) »
+  (if required) re-inserting carried forward values in the converted colors
+set pair = « WithMissingComponentsOfTheOther(pair[0], pair[1]), WithMissingComponentsOfTheOther(pair[1], pair[0]) »
+  fill in missing components with the other color's component values
+set pair = WithTheHuesFixedUp(pair, space, hueMethod)
+  (if required) fixing up the hues, depending on the selected <hue-interpolation-method>
+set pair = « PremultipliedInTheSpace(pair[0], space), PremultipliedInTheSpace(pair[1], space) »
+  changing the color components to premultiplied form
+let mixed = EachComponentBetween(pair[0], pair[1], progress)
+  linearly interpolating each component of the computed value of the color separately
+return TheColorWithoutPremultiplication(mixed, space)
+  undoing premultiplication
+let alpha = value
+  Let _alpha_ be the given integer.
+if some n in TheExclusiveRange(0, 101) satisfies (#floor(n * 2.55 + 1 / 2) = alpha) then let rounded = TheHundredthsFor(alpha)
+  If there exists an integer between 0 and 100 inclusive that, when multiplied with 2.55 and rounded to the closest integer (rounding up if two values are equally close), equals _alpha_, let _rounded_ be that integer divided by 100.
+else let rounded = #floor(alpha / 0.255 + 1 / 2) / 1000
+  Otherwise, let _rounded_ be _alpha_ divided by 0.255 and rounded to the closest integer (rounding up if two values are equally close), divided by 1000.
+return TheNumberWithDigits(rounded, 3)
+  Return the result of serializing _rounded_ as a <number>.
+
+[callers]
+DoColorsStayTheSame: css-transitions-1#starting
+IsAnAbsoluteColor: css-color-5#color-mix
+TheComputedOpacityFor: css-cascade-5#computed
+TheSpaceOfAnImage: css-images#image-processing
+TheComputedValueOfColor: css-cascade-5#computed
+SerializeADeclaredColor: cssom-1#serialize-a-css-value
+SerializeADeclaredOpacity: cssom-1#serialize-a-css-value
+TheQuirkyColorOf: css-syntax-3#css-parse-something-according-to-a-css-grammar
+TakesAQuirkyColor: css-syntax-3#css-parse-something-according-to-a-css-grammar

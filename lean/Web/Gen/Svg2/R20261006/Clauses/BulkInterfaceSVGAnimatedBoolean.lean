@@ -21,7 +21,7 @@ def «get SVGAnimatedBoolean.baseVal» : Alg :=
             (.lit (.bool true)))
           [
             .let_ 0x0100 n%"value"
-              (.field (.field (.var n%"thisObject") n%"reflected attribute") n%"value")]
+              (.call n%"TheTextOf" [.field (.var n%"thisObject") n%"reflected attribute"])]
           [.let_ 0x0100 n%"value" (.lit (.string u%""))],
         .if_ 0x02
           (.not (.isOneOf (.var n%"value") [.lit (.string u%"true"), .lit (.string u%"false")]))

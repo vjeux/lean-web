@@ -8,6 +8,2260 @@ namespace Web.Gen.Svg2.R20261006
 open Ecma Ecma.Notation
 
 set_option exponentiation.threshold 16777216 in
+def «EstablishingStackingContex/table-1» : List (Lit × Lit) :=
+  [
+    (.string u%"The document element", .string u%"always"),
+    (.string u%"An outermost svg element", .string u%"always"),
+    (.string u%"‘foreignObject’", .string u%"always"),
+    (.string u%"‘image’", .string u%"always"),
+    (.string u%"‘marker’", .string u%"always"),
+    (.string u%"‘mask’", .string u%"always"),
+    (.string u%"‘pattern’", .string u%"always"),
+    (.string u%"‘symbol’", .string u%"always"),
+    (.string u%"‘use’", .string u%"always"),
+    (.string u%"Inner ‘svg’ with overflow", .string u%"computed value other than visible"),
+    (.string u%"clip property", .string u%"computed value other than auto"),
+    (.string u%"clip-path property", .string u%"computed value other than none"),
+    (.string u%"opacity property", .string u%"computed value other than 1"),
+    (.string u%"mask property", .string u%"computed value other than none"),
+    (.string u%"filter property", .string u%"computed value other than none"),
+    (.string u%"Property defined in another specification", .string u%"as defined by that specification")]
+
+set_option exponentiation.threshold 16777216 in
+def «EstablishingStackingContex/table-1:1» : List (Lit × Lit) :=
+  [
+    (.string u%"The document element", .string u%"always"),
+    (.string u%"An outermost svg element", .string u%"always"),
+    (.string u%"‘foreignObject’", .string u%"always"),
+    (.string u%"‘image’", .string u%"always"),
+    (.string u%"‘marker’", .string u%"always"),
+    (.string u%"‘mask’", .string u%"always"),
+    (.string u%"‘pattern’", .string u%"always"),
+    (.string u%"‘symbol’", .string u%"always"),
+    (.string u%"‘use’", .string u%"always"),
+    (.string u%"Inner ‘svg’ with overflow", .string u%"computed value other than visible"),
+    (.string u%"clip property", .string u%"computed value other than auto"),
+    (.string u%"clip-path property", .string u%"computed value other than none"),
+    (.string u%"opacity property", .string u%"computed value other than 1"),
+    (.string u%"mask property", .string u%"computed value other than none"),
+    (.string u%"filter property", .string u%"computed value other than none"),
+    (.string u%"Property defined in another specification", .string u%"as defined by that specification")]
+
+set_option exponentiation.threshold 16777216 in
+def «EstablishingStackingContex/table-1:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"The document element", .string u%"always"),
+    (.string u%"An outermost svg element", .string u%"always"),
+    (.string u%"‘foreignObject’", .string u%"always"),
+    (.string u%"‘image’", .string u%"always"),
+    (.string u%"‘marker’", .string u%"always"),
+    (.string u%"‘mask’", .string u%"always"),
+    (.string u%"‘pattern’", .string u%"always"),
+    (.string u%"‘symbol’", .string u%"always"),
+    (.string u%"‘use’", .string u%"always"),
+    (.string u%"Inner ‘svg’ with overflow", .string u%"computed value other than visible"),
+    (.string u%"clip property", .string u%"computed value other than auto"),
+    (.string u%"clip-path property", .string u%"computed value other than none"),
+    (.string u%"opacity property", .string u%"computed value other than 1"),
+    (.string u%"mask property", .string u%"computed value other than none"),
+    (.string u%"filter property", .string u%"computed value other than none"),
+    (.string u%"Property defined in another specification", .string u%"as defined by that specification")]
+
+set_option exponentiation.threshold 16777216 in
+def «EstablishingStackingContex/table-1:1:3» : List (Lit × Lit) :=
+  [
+    (.string u%"The document element", .string u%"Only when it is an ‘svg’ element, as in a standalone SVG document"),
+    (.string u%"An outermost svg element", .string u%"The ‘svg’ element that starts an SVG document fragment, that is, one whose parent element is not in the SVG namespace"),
+    (.string u%"‘foreignObject’", .string u%""),
+    (.string u%"‘image’", .string u%""),
+    (.string u%"‘marker’", .string u%""),
+    (.string u%"‘mask’", .string u%"The mask element, not the mask property"),
+    (.string u%"‘pattern’", .string u%""),
+    (.string u%"‘symbol’", .string u%""),
+    (.string u%"‘use’", .string u%""),
+    (.string u%"Inner ‘svg’ with overflow", .string u%"Only applies to nested ‘svg’ elements, not the outermost svg element. Note that the user agent style sheet sets overflow: hidden on nested ‘svg’ elements."),
+    (.string u%"clip property", .string u%"Element is subject to explicit clipping. In SVG, clip only applies to elements which establish a new viewport, ‘pattern’ elements and ‘mask’ elements."),
+    (.string u%"clip-path property", .string u%"Element is subject to explicit clipping"),
+    (.string u%"opacity property", .string u%""),
+    (.string u%"mask property", .string u%"The mask property, not the mask element"),
+    (.string u%"filter property", .string u%""),
+    (.string u%"Property defined in another specification", .string u%"When the property is defined to establish a stacking context in SVG")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGAngle/table-1» : List (Lit × Lit) :=
+  [
+    (.string u%"SVG_ANGLETYPE_UNSPECIFIED", .string u%"A unitless <number> interpreted as a value in degrees."),
+    (.string u%"SVG_ANGLETYPE_DEG", .string u%"An <angle> with a deg unit."),
+    (.string u%"SVG_ANGLETYPE_RAD", .string u%"An <angle> with a rad unit."),
+    (.string u%"SVG_ANGLETYPE_GRAD", .string u%"An <angle> with a grad unit."),
+    (.string u%"SVG_ANGLETYPE_UNKNOWN", .string u%"Some other type of value.")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGAngle/table-1:1» : List (Lit × Lit) :=
+  [
+    (.string u%"SVG_ANGLETYPE_UNSPECIFIED", .string u%"A unitless <number> interpreted as a value in degrees."),
+    (.string u%"SVG_ANGLETYPE_DEG", .string u%"An <angle> with a deg unit."),
+    (.string u%"SVG_ANGLETYPE_RAD", .string u%"An <angle> with a rad unit."),
+    (.string u%"SVG_ANGLETYPE_GRAD", .string u%"An <angle> with a grad unit."),
+    (.string u%"SVG_ANGLETYPE_UNKNOWN", .string u%"Some other type of value.")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGAngle/table-1:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"SVG_ANGLETYPE_UNSPECIFIED", .string u%"A unitless <number> interpreted as a value in degrees."),
+    (.string u%"SVG_ANGLETYPE_DEG", .string u%"An <angle> with a deg unit."),
+    (.string u%"SVG_ANGLETYPE_RAD", .string u%"An <angle> with a rad unit."),
+    (.string u%"SVG_ANGLETYPE_GRAD", .string u%"An <angle> with a grad unit."),
+    (.string u%"SVG_ANGLETYPE_UNKNOWN", .string u%"Some other type of value.")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGAngle/table-1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"A unitless <number> interpreted as a value in degrees.", .string u%"SVG_ANGLETYPE_UNSPECIFIED"),
+    (.string u%"An <angle> with a deg unit.", .string u%"SVG_ANGLETYPE_DEG"),
+    (.string u%"An <angle> with a rad unit.", .string u%"SVG_ANGLETYPE_RAD"),
+    (.string u%"An <angle> with a grad unit.", .string u%"SVG_ANGLETYPE_GRAD"),
+    (.string u%"Some other type of value.", .string u%"SVG_ANGLETYPE_UNKNOWN")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGAngle/table-1:2:1» : List (Lit × Lit) :=
+  [
+    (.string u%"A unitless <number> interpreted as a value in degrees.", .string u%"SVG_ANGLETYPE_UNSPECIFIED"),
+    (.string u%"An <angle> with a deg unit.", .string u%"SVG_ANGLETYPE_DEG"),
+    (.string u%"An <angle> with a rad unit.", .string u%"SVG_ANGLETYPE_RAD"),
+    (.string u%"An <angle> with a grad unit.", .string u%"SVG_ANGLETYPE_GRAD"),
+    (.string u%"Some other type of value.", .string u%"SVG_ANGLETYPE_UNKNOWN")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGGradientElement/table-1» : List (Lit × Lit) :=
+  [
+    (.string u%"SVG_SPREADMETHOD_PAD", .string u%"The pad keyword."),
+    (.string u%"SVG_SPREADMETHOD_REFLECT", .string u%"The reflect keyword."),
+    (.string u%"SVG_SPREADMETHOD_REPEAT", .string u%"The repeat keyword."),
+    (.string u%"SVG_SPREADMETHOD_UNKNOWN", .string u%"Some other value.")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGGradientElement/table-1:1» : List (Lit × Lit) :=
+  [
+    (.string u%"SVG_SPREADMETHOD_PAD", .string u%"The pad keyword."),
+    (.string u%"SVG_SPREADMETHOD_REFLECT", .string u%"The reflect keyword."),
+    (.string u%"SVG_SPREADMETHOD_REPEAT", .string u%"The repeat keyword."),
+    (.string u%"SVG_SPREADMETHOD_UNKNOWN", .string u%"Some other value.")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGGradientElement/table-1:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"SVG_SPREADMETHOD_PAD", .string u%"The pad keyword."),
+    (.string u%"SVG_SPREADMETHOD_REFLECT", .string u%"The reflect keyword."),
+    (.string u%"SVG_SPREADMETHOD_REPEAT", .string u%"The repeat keyword."),
+    (.string u%"SVG_SPREADMETHOD_UNKNOWN", .string u%"Some other value.")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGGradientElement/table-1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"The pad keyword.", .string u%"SVG_SPREADMETHOD_PAD"),
+    (.string u%"The reflect keyword.", .string u%"SVG_SPREADMETHOD_REFLECT"),
+    (.string u%"The repeat keyword.", .string u%"SVG_SPREADMETHOD_REPEAT"),
+    (.string u%"Some other value.", .string u%"SVG_SPREADMETHOD_UNKNOWN")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGGradientElement/table-1:2:1» : List (Lit × Lit) :=
+  [
+    (.string u%"The pad keyword.", .string u%"SVG_SPREADMETHOD_PAD"),
+    (.string u%"The reflect keyword.", .string u%"SVG_SPREADMETHOD_REFLECT"),
+    (.string u%"The repeat keyword.", .string u%"SVG_SPREADMETHOD_REPEAT"),
+    (.string u%"Some other value.", .string u%"SVG_SPREADMETHOD_UNKNOWN")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGGradientElement/table-2» : List (Lit × Lit) :=
+  [
+    (.string u%"userSpaceOnUse", .string u%"SVG_UNIT_TYPE_USERSPACEONUSE"),
+    (.string u%"objectBoundingBox", .string u%"SVG_UNIT_TYPE_OBJECTBOUNDINGBOX")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGGradientElement/table-2:1» : List (Lit × Lit) :=
+  [
+    (.string u%"userSpaceOnUse", .string u%"SVG_UNIT_TYPE_USERSPACEONUSE"),
+    (.string u%"objectBoundingBox", .string u%"SVG_UNIT_TYPE_OBJECTBOUNDINGBOX")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGGradientElement/table-2:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"userSpaceOnUse", .string u%"SVG_UNIT_TYPE_USERSPACEONUSE"),
+    (.string u%"objectBoundingBox", .string u%"SVG_UNIT_TYPE_OBJECTBOUNDINGBOX")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGGradientElement/table-2:2» : List (Lit × Lit) :=
+  [
+    (.string u%"SVG_UNIT_TYPE_USERSPACEONUSE", .string u%"userSpaceOnUse"),
+    (.string u%"SVG_UNIT_TYPE_OBJECTBOUNDINGBOX", .string u%"objectBoundingBox")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGGradientElement/table-2:2:1» : List (Lit × Lit) :=
+  [
+    (.string u%"SVG_UNIT_TYPE_USERSPACEONUSE", .string u%"userSpaceOnUse"),
+    (.string u%"SVG_UNIT_TYPE_OBJECTBOUNDINGBOX", .string u%"objectBoundingBox")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGLength/table-1» : List (Lit × Lit) :=
+  [
+    (.string u%"SVG_LENGTHTYPE_NUMBER", .string u%"A unitless <number> interpreted as a value in px."),
+    (.string u%"SVG_LENGTHTYPE_PERCENTAGE", .string u%"A <percentage>."),
+    (.string u%"SVG_LENGTHTYPE_EMS", .string u%"A <length> with an em unit."),
+    (.string u%"SVG_LENGTHTYPE_EXS", .string u%"A <length> with an ex unit."),
+    (.string u%"SVG_LENGTHTYPE_PX", .string u%"A <length> with a px unit."),
+    (.string u%"SVG_LENGTHTYPE_CM", .string u%"A <length> with a cm unit."),
+    (.string u%"SVG_LENGTHTYPE_MM", .string u%"A <length> with a mm unit."),
+    (.string u%"SVG_LENGTHTYPE_IN", .string u%"A <length> with an in unit."),
+    (.string u%"SVG_LENGTHTYPE_PT", .string u%"A <length> with a pt unit."),
+    (.string u%"SVG_LENGTHTYPE_PC", .string u%"A <length> with a pc unit."),
+    (.string u%"SVG_LENGTHTYPE_UNKNOWN", .string u%"Some other type of value.")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGLength/table-1:1» : List (Lit × Lit) :=
+  [
+    (.string u%"SVG_LENGTHTYPE_NUMBER", .string u%"A unitless <number> interpreted as a value in px."),
+    (.string u%"SVG_LENGTHTYPE_PERCENTAGE", .string u%"A <percentage>."),
+    (.string u%"SVG_LENGTHTYPE_EMS", .string u%"A <length> with an em unit."),
+    (.string u%"SVG_LENGTHTYPE_EXS", .string u%"A <length> with an ex unit."),
+    (.string u%"SVG_LENGTHTYPE_PX", .string u%"A <length> with a px unit."),
+    (.string u%"SVG_LENGTHTYPE_CM", .string u%"A <length> with a cm unit."),
+    (.string u%"SVG_LENGTHTYPE_MM", .string u%"A <length> with a mm unit."),
+    (.string u%"SVG_LENGTHTYPE_IN", .string u%"A <length> with an in unit."),
+    (.string u%"SVG_LENGTHTYPE_PT", .string u%"A <length> with a pt unit."),
+    (.string u%"SVG_LENGTHTYPE_PC", .string u%"A <length> with a pc unit."),
+    (.string u%"SVG_LENGTHTYPE_UNKNOWN", .string u%"Some other type of value.")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGLength/table-1:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"SVG_LENGTHTYPE_NUMBER", .string u%"A unitless <number> interpreted as a value in px."),
+    (.string u%"SVG_LENGTHTYPE_PERCENTAGE", .string u%"A <percentage>."),
+    (.string u%"SVG_LENGTHTYPE_EMS", .string u%"A <length> with an em unit."),
+    (.string u%"SVG_LENGTHTYPE_EXS", .string u%"A <length> with an ex unit."),
+    (.string u%"SVG_LENGTHTYPE_PX", .string u%"A <length> with a px unit."),
+    (.string u%"SVG_LENGTHTYPE_CM", .string u%"A <length> with a cm unit."),
+    (.string u%"SVG_LENGTHTYPE_MM", .string u%"A <length> with a mm unit."),
+    (.string u%"SVG_LENGTHTYPE_IN", .string u%"A <length> with an in unit."),
+    (.string u%"SVG_LENGTHTYPE_PT", .string u%"A <length> with a pt unit."),
+    (.string u%"SVG_LENGTHTYPE_PC", .string u%"A <length> with a pc unit."),
+    (.string u%"SVG_LENGTHTYPE_UNKNOWN", .string u%"Some other type of value.")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGLength/table-1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"A unitless <number> interpreted as a value in px.", .string u%"SVG_LENGTHTYPE_NUMBER"),
+    (.string u%"A <percentage>.", .string u%"SVG_LENGTHTYPE_PERCENTAGE"),
+    (.string u%"A <length> with an em unit.", .string u%"SVG_LENGTHTYPE_EMS"),
+    (.string u%"A <length> with an ex unit.", .string u%"SVG_LENGTHTYPE_EXS"),
+    (.string u%"A <length> with a px unit.", .string u%"SVG_LENGTHTYPE_PX"),
+    (.string u%"A <length> with a cm unit.", .string u%"SVG_LENGTHTYPE_CM"),
+    (.string u%"A <length> with a mm unit.", .string u%"SVG_LENGTHTYPE_MM"),
+    (.string u%"A <length> with an in unit.", .string u%"SVG_LENGTHTYPE_IN"),
+    (.string u%"A <length> with a pt unit.", .string u%"SVG_LENGTHTYPE_PT"),
+    (.string u%"A <length> with a pc unit.", .string u%"SVG_LENGTHTYPE_PC"),
+    (.string u%"Some other type of value.", .string u%"SVG_LENGTHTYPE_UNKNOWN")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGLength/table-1:2:1» : List (Lit × Lit) :=
+  [
+    (.string u%"A unitless <number> interpreted as a value in px.", .string u%"SVG_LENGTHTYPE_NUMBER"),
+    (.string u%"A <percentage>.", .string u%"SVG_LENGTHTYPE_PERCENTAGE"),
+    (.string u%"A <length> with an em unit.", .string u%"SVG_LENGTHTYPE_EMS"),
+    (.string u%"A <length> with an ex unit.", .string u%"SVG_LENGTHTYPE_EXS"),
+    (.string u%"A <length> with a px unit.", .string u%"SVG_LENGTHTYPE_PX"),
+    (.string u%"A <length> with a cm unit.", .string u%"SVG_LENGTHTYPE_CM"),
+    (.string u%"A <length> with a mm unit.", .string u%"SVG_LENGTHTYPE_MM"),
+    (.string u%"A <length> with an in unit.", .string u%"SVG_LENGTHTYPE_IN"),
+    (.string u%"A <length> with a pt unit.", .string u%"SVG_LENGTHTYPE_PT"),
+    (.string u%"A <length> with a pc unit.", .string u%"SVG_LENGTHTYPE_PC"),
+    (.string u%"Some other type of value.", .string u%"SVG_LENGTHTYPE_UNKNOWN")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGMarkerElement/table-1» : List (Lit × Lit) :=
+  [
+    (.string u%"SVG_MARKERUNITS_USERSPACEONUSE", .string u%"The userSpaceOnUse keyword."),
+    (.string u%"SVG_MARKERUNITS_STROKEWIDTH", .string u%"The strokeWidth keyword."),
+    (.string u%"SVG_MARKERUNITS_UNKNOWN", .string u%"Some other value.")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGMarkerElement/table-1:1» : List (Lit × Lit) :=
+  [
+    (.string u%"SVG_MARKERUNITS_USERSPACEONUSE", .string u%"The userSpaceOnUse keyword."),
+    (.string u%"SVG_MARKERUNITS_STROKEWIDTH", .string u%"The strokeWidth keyword."),
+    (.string u%"SVG_MARKERUNITS_UNKNOWN", .string u%"Some other value.")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGMarkerElement/table-1:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"SVG_MARKERUNITS_USERSPACEONUSE", .string u%"The userSpaceOnUse keyword."),
+    (.string u%"SVG_MARKERUNITS_STROKEWIDTH", .string u%"The strokeWidth keyword."),
+    (.string u%"SVG_MARKERUNITS_UNKNOWN", .string u%"Some other value.")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGMarkerElement/table-1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"The userSpaceOnUse keyword.", .string u%"SVG_MARKERUNITS_USERSPACEONUSE"),
+    (.string u%"The strokeWidth keyword.", .string u%"SVG_MARKERUNITS_STROKEWIDTH"),
+    (.string u%"Some other value.", .string u%"SVG_MARKERUNITS_UNKNOWN")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGMarkerElement/table-1:2:1» : List (Lit × Lit) :=
+  [
+    (.string u%"The userSpaceOnUse keyword.", .string u%"SVG_MARKERUNITS_USERSPACEONUSE"),
+    (.string u%"The strokeWidth keyword.", .string u%"SVG_MARKERUNITS_STROKEWIDTH"),
+    (.string u%"Some other value.", .string u%"SVG_MARKERUNITS_UNKNOWN")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGMarkerElement/table-2» : List (Lit × Lit) :=
+  [
+    (.string u%"SVG_MARKER_ORIENT_AUTO", .string u%"The auto keyword."),
+    (.string u%"SVG_MARKER_ORIENT_AUTO_START_REVERSE", .string u%"The auto-start-reverse keyword."),
+    (.string u%"SVG_MARKER_ORIENT_ANGLE", .string u%"An <angle> or <number> value indicating the orientation angle."),
+    (.string u%"SVG_MARKER_ORIENT_UNKNOWN", .string u%"Some other value.")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGMarkerElement/table-2:1» : List (Lit × Lit) :=
+  [
+    (.string u%"SVG_MARKER_ORIENT_AUTO", .string u%"The auto keyword."),
+    (.string u%"SVG_MARKER_ORIENT_AUTO_START_REVERSE", .string u%"The auto-start-reverse keyword."),
+    (.string u%"SVG_MARKER_ORIENT_ANGLE", .string u%"An <angle> or <number> value indicating the orientation angle."),
+    (.string u%"SVG_MARKER_ORIENT_UNKNOWN", .string u%"Some other value.")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGMarkerElement/table-2:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"SVG_MARKER_ORIENT_AUTO", .string u%"The auto keyword."),
+    (.string u%"SVG_MARKER_ORIENT_AUTO_START_REVERSE", .string u%"The auto-start-reverse keyword."),
+    (.string u%"SVG_MARKER_ORIENT_ANGLE", .string u%"An <angle> or <number> value indicating the orientation angle."),
+    (.string u%"SVG_MARKER_ORIENT_UNKNOWN", .string u%"Some other value.")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGMarkerElement/table-2:2» : List (Lit × Lit) :=
+  [
+    (.string u%"The auto keyword.", .string u%"SVG_MARKER_ORIENT_AUTO"),
+    (.string u%"The auto-start-reverse keyword.", .string u%"SVG_MARKER_ORIENT_AUTO_START_REVERSE"),
+    (.string u%"An <angle> or <number> value indicating the orientation angle.", .string u%"SVG_MARKER_ORIENT_ANGLE"),
+    (.string u%"Some other value.", .string u%"SVG_MARKER_ORIENT_UNKNOWN")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGMarkerElement/table-2:2:1» : List (Lit × Lit) :=
+  [
+    (.string u%"The auto keyword.", .string u%"SVG_MARKER_ORIENT_AUTO"),
+    (.string u%"The auto-start-reverse keyword.", .string u%"SVG_MARKER_ORIENT_AUTO_START_REVERSE"),
+    (.string u%"An <angle> or <number> value indicating the orientation angle.", .string u%"SVG_MARKER_ORIENT_ANGLE"),
+    (.string u%"Some other value.", .string u%"SVG_MARKER_ORIENT_UNKNOWN")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGMarkerElement/table-3» : List (Lit × Lit) :=
+  [
+    (.string u%"auto", .string u%"SVG_MARKER_ORIENT_AUTO"),
+    (.string u%"auto-start-reverse", .string u%"SVG_MARKER_ORIENT_AUTO_START_REVERSE"),
+    (.string u%"<angle> | <number>", .string u%"SVG_MARKER_ORIENT_ANGLE")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGMarkerElement/table-3:1» : List (Lit × Lit) :=
+  [
+    (.string u%"auto", .string u%"SVG_MARKER_ORIENT_AUTO"),
+    (.string u%"auto-start-reverse", .string u%"SVG_MARKER_ORIENT_AUTO_START_REVERSE"),
+    (.string u%"<angle> | <number>", .string u%"SVG_MARKER_ORIENT_ANGLE")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGMarkerElement/table-3:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"auto", .string u%"SVG_MARKER_ORIENT_AUTO"),
+    (.string u%"auto-start-reverse", .string u%"SVG_MARKER_ORIENT_AUTO_START_REVERSE"),
+    (.string u%"<angle> | <number>", .string u%"SVG_MARKER_ORIENT_ANGLE")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGMarkerElement/table-3:2» : List (Lit × Lit) :=
+  [
+    (.string u%"SVG_MARKER_ORIENT_AUTO", .string u%"auto"),
+    (.string u%"SVG_MARKER_ORIENT_AUTO_START_REVERSE", .string u%"auto-start-reverse"),
+    (.string u%"SVG_MARKER_ORIENT_ANGLE", .string u%"<angle> | <number>")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGMarkerElement/table-3:2:1» : List (Lit × Lit) :=
+  [
+    (.string u%"SVG_MARKER_ORIENT_AUTO", .string u%"auto"),
+    (.string u%"SVG_MARKER_ORIENT_AUTO_START_REVERSE", .string u%"auto-start-reverse"),
+    (.string u%"SVG_MARKER_ORIENT_ANGLE", .string u%"<angle> | <number>")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGPatternElement/table-1» : List (Lit × Lit) :=
+  [
+    (.string u%"userSpaceOnUse", .string u%"SVG_UNIT_TYPE_USERSPACEONUSE"),
+    (.string u%"objectBoundingBox", .string u%"SVG_UNIT_TYPE_OBJECTBOUNDINGBOX")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGPatternElement/table-1:1» : List (Lit × Lit) :=
+  [
+    (.string u%"userSpaceOnUse", .string u%"SVG_UNIT_TYPE_USERSPACEONUSE"),
+    (.string u%"objectBoundingBox", .string u%"SVG_UNIT_TYPE_OBJECTBOUNDINGBOX")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGPatternElement/table-1:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"userSpaceOnUse", .string u%"SVG_UNIT_TYPE_USERSPACEONUSE"),
+    (.string u%"objectBoundingBox", .string u%"SVG_UNIT_TYPE_OBJECTBOUNDINGBOX")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGPatternElement/table-1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"SVG_UNIT_TYPE_USERSPACEONUSE", .string u%"userSpaceOnUse"),
+    (.string u%"SVG_UNIT_TYPE_OBJECTBOUNDINGBOX", .string u%"objectBoundingBox")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGPatternElement/table-1:2:1» : List (Lit × Lit) :=
+  [
+    (.string u%"SVG_UNIT_TYPE_USERSPACEONUSE", .string u%"userSpaceOnUse"),
+    (.string u%"SVG_UNIT_TYPE_OBJECTBOUNDINGBOX", .string u%"objectBoundingBox")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGPreserveAspectRatio/table-1» : List (Lit × Lit) :=
+  [
+    (.string u%"SVG_PRESERVEASPECTRATIO_NONE", .string u%"The none keyword."),
+    (.string u%"SVG_PRESERVEASPECTRATIO_XMINYMIN", .string u%"The xMinYMin keyword."),
+    (.string u%"SVG_PRESERVEASPECTRATIO_XMIDYMIN", .string u%"The xMidYMin keyword."),
+    (.string u%"SVG_PRESERVEASPECTRATIO_XMAXYMIN", .string u%"The xMaxYMin keyword."),
+    (.string u%"SVG_PRESERVEASPECTRATIO_XMINYMID", .string u%"The xMinYMid keyword."),
+    (.string u%"SVG_PRESERVEASPECTRATIO_XMIDYMID", .string u%"The xMidYMid keyword."),
+    (.string u%"SVG_PRESERVEASPECTRATIO_XMAXYMID", .string u%"The xMaxYMid keyword."),
+    (.string u%"SVG_PRESERVEASPECTRATIO_XMINYMAX", .string u%"The xMinYMax keyword."),
+    (.string u%"SVG_PRESERVEASPECTRATIO_XMIDYMAX", .string u%"The xMidYMax keyword."),
+    (.string u%"SVG_PRESERVEASPECTRATIO_XMAXYMAX", .string u%"The xMaxYMax keyword."),
+    (.string u%"SVG_PRESERVEASPECTRATIO_UNKNOWN", .string u%"Some other type of value.")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGPreserveAspectRatio/table-1:1» : List (Lit × Lit) :=
+  [
+    (.string u%"SVG_PRESERVEASPECTRATIO_NONE", .string u%"The none keyword."),
+    (.string u%"SVG_PRESERVEASPECTRATIO_XMINYMIN", .string u%"The xMinYMin keyword."),
+    (.string u%"SVG_PRESERVEASPECTRATIO_XMIDYMIN", .string u%"The xMidYMin keyword."),
+    (.string u%"SVG_PRESERVEASPECTRATIO_XMAXYMIN", .string u%"The xMaxYMin keyword."),
+    (.string u%"SVG_PRESERVEASPECTRATIO_XMINYMID", .string u%"The xMinYMid keyword."),
+    (.string u%"SVG_PRESERVEASPECTRATIO_XMIDYMID", .string u%"The xMidYMid keyword."),
+    (.string u%"SVG_PRESERVEASPECTRATIO_XMAXYMID", .string u%"The xMaxYMid keyword."),
+    (.string u%"SVG_PRESERVEASPECTRATIO_XMINYMAX", .string u%"The xMinYMax keyword."),
+    (.string u%"SVG_PRESERVEASPECTRATIO_XMIDYMAX", .string u%"The xMidYMax keyword."),
+    (.string u%"SVG_PRESERVEASPECTRATIO_XMAXYMAX", .string u%"The xMaxYMax keyword."),
+    (.string u%"SVG_PRESERVEASPECTRATIO_UNKNOWN", .string u%"Some other type of value.")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGPreserveAspectRatio/table-1:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"SVG_PRESERVEASPECTRATIO_NONE", .string u%"The none keyword."),
+    (.string u%"SVG_PRESERVEASPECTRATIO_XMINYMIN", .string u%"The xMinYMin keyword."),
+    (.string u%"SVG_PRESERVEASPECTRATIO_XMIDYMIN", .string u%"The xMidYMin keyword."),
+    (.string u%"SVG_PRESERVEASPECTRATIO_XMAXYMIN", .string u%"The xMaxYMin keyword."),
+    (.string u%"SVG_PRESERVEASPECTRATIO_XMINYMID", .string u%"The xMinYMid keyword."),
+    (.string u%"SVG_PRESERVEASPECTRATIO_XMIDYMID", .string u%"The xMidYMid keyword."),
+    (.string u%"SVG_PRESERVEASPECTRATIO_XMAXYMID", .string u%"The xMaxYMid keyword."),
+    (.string u%"SVG_PRESERVEASPECTRATIO_XMINYMAX", .string u%"The xMinYMax keyword."),
+    (.string u%"SVG_PRESERVEASPECTRATIO_XMIDYMAX", .string u%"The xMidYMax keyword."),
+    (.string u%"SVG_PRESERVEASPECTRATIO_XMAXYMAX", .string u%"The xMaxYMax keyword."),
+    (.string u%"SVG_PRESERVEASPECTRATIO_UNKNOWN", .string u%"Some other type of value.")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGPreserveAspectRatio/table-1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"The none keyword.", .string u%"SVG_PRESERVEASPECTRATIO_NONE"),
+    (.string u%"The xMinYMin keyword.", .string u%"SVG_PRESERVEASPECTRATIO_XMINYMIN"),
+    (.string u%"The xMidYMin keyword.", .string u%"SVG_PRESERVEASPECTRATIO_XMIDYMIN"),
+    (.string u%"The xMaxYMin keyword.", .string u%"SVG_PRESERVEASPECTRATIO_XMAXYMIN"),
+    (.string u%"The xMinYMid keyword.", .string u%"SVG_PRESERVEASPECTRATIO_XMINYMID"),
+    (.string u%"The xMidYMid keyword.", .string u%"SVG_PRESERVEASPECTRATIO_XMIDYMID"),
+    (.string u%"The xMaxYMid keyword.", .string u%"SVG_PRESERVEASPECTRATIO_XMAXYMID"),
+    (.string u%"The xMinYMax keyword.", .string u%"SVG_PRESERVEASPECTRATIO_XMINYMAX"),
+    (.string u%"The xMidYMax keyword.", .string u%"SVG_PRESERVEASPECTRATIO_XMIDYMAX"),
+    (.string u%"The xMaxYMax keyword.", .string u%"SVG_PRESERVEASPECTRATIO_XMAXYMAX"),
+    (.string u%"Some other type of value.", .string u%"SVG_PRESERVEASPECTRATIO_UNKNOWN")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGPreserveAspectRatio/table-1:2:1» : List (Lit × Lit) :=
+  [
+    (.string u%"The none keyword.", .string u%"SVG_PRESERVEASPECTRATIO_NONE"),
+    (.string u%"The xMinYMin keyword.", .string u%"SVG_PRESERVEASPECTRATIO_XMINYMIN"),
+    (.string u%"The xMidYMin keyword.", .string u%"SVG_PRESERVEASPECTRATIO_XMIDYMIN"),
+    (.string u%"The xMaxYMin keyword.", .string u%"SVG_PRESERVEASPECTRATIO_XMAXYMIN"),
+    (.string u%"The xMinYMid keyword.", .string u%"SVG_PRESERVEASPECTRATIO_XMINYMID"),
+    (.string u%"The xMidYMid keyword.", .string u%"SVG_PRESERVEASPECTRATIO_XMIDYMID"),
+    (.string u%"The xMaxYMid keyword.", .string u%"SVG_PRESERVEASPECTRATIO_XMAXYMID"),
+    (.string u%"The xMinYMax keyword.", .string u%"SVG_PRESERVEASPECTRATIO_XMINYMAX"),
+    (.string u%"The xMidYMax keyword.", .string u%"SVG_PRESERVEASPECTRATIO_XMIDYMAX"),
+    (.string u%"The xMaxYMax keyword.", .string u%"SVG_PRESERVEASPECTRATIO_XMAXYMAX"),
+    (.string u%"Some other type of value.", .string u%"SVG_PRESERVEASPECTRATIO_UNKNOWN")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGPreserveAspectRatio/table-2» : List (Lit × Lit) :=
+  [
+    (.string u%"SVG_MEETORSLICE_MEET", .string u%"The meet keyword."),
+    (.string u%"SVG_MEETORSLICE_SLICE", .string u%"The slice keyword."),
+    (.string u%"SVG_MEETORSLICE_UNKNOWN", .string u%"Some other type of value.")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGPreserveAspectRatio/table-2:1» : List (Lit × Lit) :=
+  [
+    (.string u%"SVG_MEETORSLICE_MEET", .string u%"The meet keyword."),
+    (.string u%"SVG_MEETORSLICE_SLICE", .string u%"The slice keyword."),
+    (.string u%"SVG_MEETORSLICE_UNKNOWN", .string u%"Some other type of value.")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGPreserveAspectRatio/table-2:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"SVG_MEETORSLICE_MEET", .string u%"The meet keyword."),
+    (.string u%"SVG_MEETORSLICE_SLICE", .string u%"The slice keyword."),
+    (.string u%"SVG_MEETORSLICE_UNKNOWN", .string u%"Some other type of value.")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGPreserveAspectRatio/table-2:2» : List (Lit × Lit) :=
+  [
+    (.string u%"The meet keyword.", .string u%"SVG_MEETORSLICE_MEET"),
+    (.string u%"The slice keyword.", .string u%"SVG_MEETORSLICE_SLICE"),
+    (.string u%"Some other type of value.", .string u%"SVG_MEETORSLICE_UNKNOWN")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGPreserveAspectRatio/table-2:2:1» : List (Lit × Lit) :=
+  [
+    (.string u%"The meet keyword.", .string u%"SVG_MEETORSLICE_MEET"),
+    (.string u%"The slice keyword.", .string u%"SVG_MEETORSLICE_SLICE"),
+    (.string u%"Some other type of value.", .string u%"SVG_MEETORSLICE_UNKNOWN")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGSVGElement/table-1» : List (Lit × Lit) :=
+  [
+    (.string u%"createSVGNumber", .string u%"A new, detached SVGNumber object whose value is 0."),
+    (.string u%"createSVGLength", .string u%"A new, detached SVGLength object whose value is the unitless <number> 0."),
+    (.string u%"createSVGAngle", .string u%"A new, detached SVGAngle object whose value is the unitless <number> 0."),
+    (.string u%"createSVGPoint", .string u%"A new, detached SVGPoint object whose coordinates are all 0."),
+    (.string u%"createSVGMatrix", .string u%"A new, detached SVGMatrix object representing the identity matrix."),
+    (.string u%"createSVGRect", .string u%"A new, SVGRect object whose x, y, width and height are all 0."),
+    (.string u%"createSVGTransform", .string u%"A new, detached SVGTransform object whose value is matrix(1, 0, 0, 1, 0, 0).")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGSVGElement/table-1:1» : List (Lit × Lit) :=
+  [
+    (.string u%"createSVGNumber", .string u%"A new, detached SVGNumber object whose value is 0."),
+    (.string u%"createSVGLength", .string u%"A new, detached SVGLength object whose value is the unitless <number> 0."),
+    (.string u%"createSVGAngle", .string u%"A new, detached SVGAngle object whose value is the unitless <number> 0."),
+    (.string u%"createSVGPoint", .string u%"A new, detached SVGPoint object whose coordinates are all 0."),
+    (.string u%"createSVGMatrix", .string u%"A new, detached SVGMatrix object representing the identity matrix."),
+    (.string u%"createSVGRect", .string u%"A new, SVGRect object whose x, y, width and height are all 0."),
+    (.string u%"createSVGTransform", .string u%"A new, detached SVGTransform object whose value is matrix(1, 0, 0, 1, 0, 0).")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGSVGElement/table-1:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"createSVGNumber", .string u%"A new, detached SVGNumber object whose value is 0."),
+    (.string u%"createSVGLength", .string u%"A new, detached SVGLength object whose value is the unitless <number> 0."),
+    (.string u%"createSVGAngle", .string u%"A new, detached SVGAngle object whose value is the unitless <number> 0."),
+    (.string u%"createSVGPoint", .string u%"A new, detached SVGPoint object whose coordinates are all 0."),
+    (.string u%"createSVGMatrix", .string u%"A new, detached SVGMatrix object representing the identity matrix."),
+    (.string u%"createSVGRect", .string u%"A new, SVGRect object whose x, y, width and height are all 0."),
+    (.string u%"createSVGTransform", .string u%"A new, detached SVGTransform object whose value is matrix(1, 0, 0, 1, 0, 0).")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGSVGElement/table-1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"A new, detached SVGNumber object whose value is 0.", .string u%"createSVGNumber"),
+    (.string u%"A new, detached SVGLength object whose value is the unitless <number> 0.", .string u%"createSVGLength"),
+    (.string u%"A new, detached SVGAngle object whose value is the unitless <number> 0.", .string u%"createSVGAngle"),
+    (.string u%"A new, detached SVGPoint object whose coordinates are all 0.", .string u%"createSVGPoint"),
+    (.string u%"A new, detached SVGMatrix object representing the identity matrix.", .string u%"createSVGMatrix"),
+    (.string u%"A new, SVGRect object whose x, y, width and height are all 0.", .string u%"createSVGRect"),
+    (.string u%"A new, detached SVGTransform object whose value is matrix(1, 0, 0, 1, 0, 0).", .string u%"createSVGTransform")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGSVGElement/table-1:2:1» : List (Lit × Lit) :=
+  [
+    (.string u%"A new, detached SVGNumber object whose value is 0.", .string u%"createSVGNumber"),
+    (.string u%"A new, detached SVGLength object whose value is the unitless <number> 0.", .string u%"createSVGLength"),
+    (.string u%"A new, detached SVGAngle object whose value is the unitless <number> 0.", .string u%"createSVGAngle"),
+    (.string u%"A new, detached SVGPoint object whose coordinates are all 0.", .string u%"createSVGPoint"),
+    (.string u%"A new, detached SVGMatrix object representing the identity matrix.", .string u%"createSVGMatrix"),
+    (.string u%"A new, SVGRect object whose x, y, width and height are all 0.", .string u%"createSVGRect"),
+    (.string u%"A new, detached SVGTransform object whose value is matrix(1, 0, 0, 1, 0, 0).", .string u%"createSVGTransform")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGTextContentElement/table-1» : List (Lit × Lit) :=
+  [
+    (.string u%"LENGTHADJUST_SPACING", .string u%"The spacing keyword."),
+    (.string u%"LENGTHADJUST_SPACINGANDGLYPHS", .string u%"The spacingAndGlyphs keyword."),
+    (.string u%"LENGTHADJUST_UNKNOWN", .string u%"Some other value.")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGTextContentElement/table-1:1» : List (Lit × Lit) :=
+  [
+    (.string u%"LENGTHADJUST_SPACING", .string u%"The spacing keyword."),
+    (.string u%"LENGTHADJUST_SPACINGANDGLYPHS", .string u%"The spacingAndGlyphs keyword."),
+    (.string u%"LENGTHADJUST_UNKNOWN", .string u%"Some other value.")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGTextContentElement/table-1:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"LENGTHADJUST_SPACING", .string u%"The spacing keyword."),
+    (.string u%"LENGTHADJUST_SPACINGANDGLYPHS", .string u%"The spacingAndGlyphs keyword."),
+    (.string u%"LENGTHADJUST_UNKNOWN", .string u%"Some other value.")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGTextContentElement/table-1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"The spacing keyword.", .string u%"LENGTHADJUST_SPACING"),
+    (.string u%"The spacingAndGlyphs keyword.", .string u%"LENGTHADJUST_SPACINGANDGLYPHS"),
+    (.string u%"Some other value.", .string u%"LENGTHADJUST_UNKNOWN")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGTextContentElement/table-1:2:1» : List (Lit × Lit) :=
+  [
+    (.string u%"The spacing keyword.", .string u%"LENGTHADJUST_SPACING"),
+    (.string u%"The spacingAndGlyphs keyword.", .string u%"LENGTHADJUST_SPACINGANDGLYPHS"),
+    (.string u%"Some other value.", .string u%"LENGTHADJUST_UNKNOWN")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGTextPathElement/table-1» : List (Lit × Lit) :=
+  [
+    (.string u%"TEXTPATH_METHODTYPE_ALIGN", .string u%"The align keyword."),
+    (.string u%"TEXTPATH_METHODTYPE_STRETCH", .string u%"The stretch keyword."),
+    (.string u%"TEXTPATH_METHODTYPE_UNKNOWN", .string u%"Some other value.")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGTextPathElement/table-1:1» : List (Lit × Lit) :=
+  [
+    (.string u%"TEXTPATH_METHODTYPE_ALIGN", .string u%"The align keyword."),
+    (.string u%"TEXTPATH_METHODTYPE_STRETCH", .string u%"The stretch keyword."),
+    (.string u%"TEXTPATH_METHODTYPE_UNKNOWN", .string u%"Some other value.")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGTextPathElement/table-1:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"TEXTPATH_METHODTYPE_ALIGN", .string u%"The align keyword."),
+    (.string u%"TEXTPATH_METHODTYPE_STRETCH", .string u%"The stretch keyword."),
+    (.string u%"TEXTPATH_METHODTYPE_UNKNOWN", .string u%"Some other value.")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGTextPathElement/table-1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"The align keyword.", .string u%"TEXTPATH_METHODTYPE_ALIGN"),
+    (.string u%"The stretch keyword.", .string u%"TEXTPATH_METHODTYPE_STRETCH"),
+    (.string u%"Some other value.", .string u%"TEXTPATH_METHODTYPE_UNKNOWN")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGTextPathElement/table-1:2:1» : List (Lit × Lit) :=
+  [
+    (.string u%"The align keyword.", .string u%"TEXTPATH_METHODTYPE_ALIGN"),
+    (.string u%"The stretch keyword.", .string u%"TEXTPATH_METHODTYPE_STRETCH"),
+    (.string u%"Some other value.", .string u%"TEXTPATH_METHODTYPE_UNKNOWN")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGTextPathElement/table-2» : List (Lit × Lit) :=
+  [
+    (.string u%"TEXTPATH_SPACINGTYPE_AUTO", .string u%"The auto keyword."),
+    (.string u%"TEXTPATH_SPACINGTYPE_EXACT", .string u%"The exact keyword."),
+    (.string u%"TEXTPATH_SPACINGTYPE_UNKNOWN", .string u%"Some other value.")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGTextPathElement/table-2:1» : List (Lit × Lit) :=
+  [
+    (.string u%"TEXTPATH_SPACINGTYPE_AUTO", .string u%"The auto keyword."),
+    (.string u%"TEXTPATH_SPACINGTYPE_EXACT", .string u%"The exact keyword."),
+    (.string u%"TEXTPATH_SPACINGTYPE_UNKNOWN", .string u%"Some other value.")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGTextPathElement/table-2:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"TEXTPATH_SPACINGTYPE_AUTO", .string u%"The auto keyword."),
+    (.string u%"TEXTPATH_SPACINGTYPE_EXACT", .string u%"The exact keyword."),
+    (.string u%"TEXTPATH_SPACINGTYPE_UNKNOWN", .string u%"Some other value.")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGTextPathElement/table-2:2» : List (Lit × Lit) :=
+  [
+    (.string u%"The auto keyword.", .string u%"TEXTPATH_SPACINGTYPE_AUTO"),
+    (.string u%"The exact keyword.", .string u%"TEXTPATH_SPACINGTYPE_EXACT"),
+    (.string u%"Some other value.", .string u%"TEXTPATH_SPACINGTYPE_UNKNOWN")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGTextPathElement/table-2:2:1» : List (Lit × Lit) :=
+  [
+    (.string u%"The auto keyword.", .string u%"TEXTPATH_SPACINGTYPE_AUTO"),
+    (.string u%"The exact keyword.", .string u%"TEXTPATH_SPACINGTYPE_EXACT"),
+    (.string u%"Some other value.", .string u%"TEXTPATH_SPACINGTYPE_UNKNOWN")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGTransform/table-1» : List (Lit × Lit) :=
+  [
+    (.string u%"SVG_TRANSFORM_MATRIX", .string u%"A matrix(…) value."),
+    (.string u%"SVG_TRANSFORM_TRANSLATE", .string u%"A translate(…) value."),
+    (.string u%"SVG_TRANSFORM_SCALE", .string u%"A scale(…) value."),
+    (.string u%"SVG_TRANSFORM_ROTATE", .string u%"A rotate(…) value."),
+    (.string u%"SVG_TRANSFORM_SKEWX", .string u%"A skewX(…) value."),
+    (.string u%"SVG_TRANSFORM_SKEWY", .string u%"A skewY(…) value."),
+    (.string u%"SVG_TRANSFORM_UNKNOWN", .string u%"Some other type of value.")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGTransform/table-1:1» : List (Lit × Lit) :=
+  [
+    (.string u%"SVG_TRANSFORM_MATRIX", .string u%"A matrix(…) value."),
+    (.string u%"SVG_TRANSFORM_TRANSLATE", .string u%"A translate(…) value."),
+    (.string u%"SVG_TRANSFORM_SCALE", .string u%"A scale(…) value."),
+    (.string u%"SVG_TRANSFORM_ROTATE", .string u%"A rotate(…) value."),
+    (.string u%"SVG_TRANSFORM_SKEWX", .string u%"A skewX(…) value."),
+    (.string u%"SVG_TRANSFORM_SKEWY", .string u%"A skewY(…) value."),
+    (.string u%"SVG_TRANSFORM_UNKNOWN", .string u%"Some other type of value.")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGTransform/table-1:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"SVG_TRANSFORM_MATRIX", .string u%"A matrix(…) value."),
+    (.string u%"SVG_TRANSFORM_TRANSLATE", .string u%"A translate(…) value."),
+    (.string u%"SVG_TRANSFORM_SCALE", .string u%"A scale(…) value."),
+    (.string u%"SVG_TRANSFORM_ROTATE", .string u%"A rotate(…) value."),
+    (.string u%"SVG_TRANSFORM_SKEWX", .string u%"A skewX(…) value."),
+    (.string u%"SVG_TRANSFORM_SKEWY", .string u%"A skewY(…) value."),
+    (.string u%"SVG_TRANSFORM_UNKNOWN", .string u%"Some other type of value.")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGTransform/table-1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"A matrix(…) value.", .string u%"SVG_TRANSFORM_MATRIX"),
+    (.string u%"A translate(…) value.", .string u%"SVG_TRANSFORM_TRANSLATE"),
+    (.string u%"A scale(…) value.", .string u%"SVG_TRANSFORM_SCALE"),
+    (.string u%"A rotate(…) value.", .string u%"SVG_TRANSFORM_ROTATE"),
+    (.string u%"A skewX(…) value.", .string u%"SVG_TRANSFORM_SKEWX"),
+    (.string u%"A skewY(…) value.", .string u%"SVG_TRANSFORM_SKEWY"),
+    (.string u%"Some other type of value.", .string u%"SVG_TRANSFORM_UNKNOWN")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGTransform/table-1:2:1» : List (Lit × Lit) :=
+  [
+    (.string u%"A matrix(…) value.", .string u%"SVG_TRANSFORM_MATRIX"),
+    (.string u%"A translate(…) value.", .string u%"SVG_TRANSFORM_TRANSLATE"),
+    (.string u%"A scale(…) value.", .string u%"SVG_TRANSFORM_SCALE"),
+    (.string u%"A rotate(…) value.", .string u%"SVG_TRANSFORM_ROTATE"),
+    (.string u%"A skewX(…) value.", .string u%"SVG_TRANSFORM_SKEWX"),
+    (.string u%"A skewY(…) value.", .string u%"SVG_TRANSFORM_SKEWY"),
+    (.string u%"Some other type of value.", .string u%"SVG_TRANSFORM_UNKNOWN")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGUnitTypes/table-1» : List (Lit × Lit) :=
+  [
+    (.string u%"SVG_UNIT_TYPE_USERSPACEONUSE", .string u%"Corresponds to the 'userSpaceOnUse' attribute value."),
+    (.string u%"SVG_UNIT_TYPE_OBJECTBOUNDINGBOX", .string u%"Corresponds to the 'objectBoundingBox' attribute value."),
+    (.string u%"SVG_UNIT_TYPE_UNKNOWN", .string u%"Some other type of value.")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGUnitTypes/table-1:1» : List (Lit × Lit) :=
+  [
+    (.string u%"SVG_UNIT_TYPE_USERSPACEONUSE", .string u%"Corresponds to the 'userSpaceOnUse' attribute value."),
+    (.string u%"SVG_UNIT_TYPE_OBJECTBOUNDINGBOX", .string u%"Corresponds to the 'objectBoundingBox' attribute value."),
+    (.string u%"SVG_UNIT_TYPE_UNKNOWN", .string u%"Some other type of value.")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGUnitTypes/table-1:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"SVG_UNIT_TYPE_USERSPACEONUSE", .string u%"Corresponds to the 'userSpaceOnUse' attribute value."),
+    (.string u%"SVG_UNIT_TYPE_OBJECTBOUNDINGBOX", .string u%"Corresponds to the 'objectBoundingBox' attribute value."),
+    (.string u%"SVG_UNIT_TYPE_UNKNOWN", .string u%"Some other type of value.")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGUnitTypes/table-1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"Corresponds to the 'userSpaceOnUse' attribute value.", .string u%"SVG_UNIT_TYPE_USERSPACEONUSE"),
+    (.string u%"Corresponds to the 'objectBoundingBox' attribute value.", .string u%"SVG_UNIT_TYPE_OBJECTBOUNDINGBOX"),
+    (.string u%"Some other type of value.", .string u%"SVG_UNIT_TYPE_UNKNOWN")]
+
+set_option exponentiation.threshold 16777216 in
+def «InterfaceSVGUnitTypes/table-1:2:1» : List (Lit × Lit) :=
+  [
+    (.string u%"Corresponds to the 'userSpaceOnUse' attribute value.", .string u%"SVG_UNIT_TYPE_USERSPACEONUSE"),
+    (.string u%"Corresponds to the 'objectBoundingBox' attribute value.", .string u%"SVG_UNIT_TYPE_OBJECTBOUNDINGBOX"),
+    (.string u%"Some other type of value.", .string u%"SVG_UNIT_TYPE_UNKNOWN")]
+
+def «MarkerElement/table-4» : List (Lit × Lit) :=
+  [
+    (.string u%"left", .string u%"0%"),
+    (.string u%"center", .string u%"50%"),
+    (.string u%"right", .string u%"100%"),
+    (.string u%"top", .string u%"0%"),
+    (.string u%"bottom", .string u%"100%")]
+
+def «MarkerElement/table-4:1» : List (Lit × Lit) :=
+  [
+    (.string u%"left", .string u%"0%"),
+    (.string u%"center", .string u%"50%"),
+    (.string u%"right", .string u%"100%"),
+    (.string u%"top", .string u%"0%"),
+    (.string u%"bottom", .string u%"100%")]
+
+def «MarkerElement/table-4:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"left", .string u%"0%"),
+    (.string u%"center", .string u%"50%"),
+    (.string u%"right", .string u%"100%"),
+    (.string u%"top", .string u%"0%"),
+    (.string u%"bottom", .string u%"100%")]
+
+set_option exponentiation.threshold 16777216 in
+def «ObjectBoundingBoxUnits/table-1» : List (Lit × Lit) :=
+  [
+    (.string u%"‘linearGradient’", .string u%"‘gradientUnits’"),
+    (.string u%"‘radialGradient’", .string u%"‘gradientUnits’"),
+    (.string u%"‘pattern’", .string u%"‘patternUnits’"),
+    (.string u%"‘pattern’", .string u%"‘patternContentUnits’"),
+    (.string u%"‘clipPath’", .string u%"‘clipPathUnits’"),
+    (.string u%"‘mask’", .string u%"‘maskUnits’"),
+    (.string u%"‘mask’", .string u%"‘maskContentUnits’"),
+    (.string u%"‘filter’", .string u%"‘filterUnits’"),
+    (.string u%"‘filter’", .string u%"‘primitiveUnits’")]
+
+set_option exponentiation.threshold 16777216 in
+def «ObjectBoundingBoxUnits/table-1:3» : List (Lit × Lit) :=
+  [
+    (.string u%"Indicates that the attributes which specify the gradient vector (‘x1’, ‘y1’, ‘x2’, ‘y2’) represent fractions or percentages of the bounding box of the element to which the gradient is applied.", .string u%"‘linearGradient’"),
+    (.string u%"Indicates that the attributes which specify the center (‘cx’, ‘cy’), the radius (‘r’) and focus (‘fx’, ‘fy’) represent fractions or percentages of the bounding box of the element to which the gradient is applied.", .string u%"‘radialGradient’"),
+    (.string u%"Indicates that the attributes which define how to tile the pattern (‘x’, ‘y’, ‘width’, ‘height’) are established using the bounding box of the element to which the pattern is applied.", .string u%"‘pattern’"),
+    (.string u%"Indicates that the user coordinate system for the contents of the pattern is established using the bounding box of the element to which the pattern is applied.", .string u%"‘pattern’"),
+    (.string u%"Indicates that the user coordinate system for the contents of the ‘clipPath’ element is established using the bounding box of the element to which the clipping path is applied.", .string u%"‘clipPath’"),
+    (.string u%"Indicates that the attributes which define the masking region (‘x’, ‘y’, ‘width’, ‘height’) is established using the bounding box of the element to which the mask is applied.", .string u%"‘mask’"),
+    (.string u%"Indicates that the user coordinate system for the contents of the ‘mask’ element are established using the bounding box of the element to which the mask is applied.", .string u%"‘mask’"),
+    (.string u%"Indicates that the attributes which define the filter effects region (‘x’, ‘y’, ‘width’, ‘height’) represent fractions or percentages of the bounding box of the element to which the filter is applied.", .string u%"‘filter’"),
+    (.string u%"Indicates that the various length values within the filter primitives represent fractions or percentages of the bounding box of the element to which the filter is applied.", .string u%"‘filter’")]
+
+set_option exponentiation.threshold 16777216 in
+def «ObjectBoundingBoxUnits/table-1:3:1» : List (Lit × Lit) :=
+  [
+    (.string u%"Indicates that the attributes which specify the gradient vector (‘x1’, ‘y1’, ‘x2’, ‘y2’) represent fractions or percentages of the bounding box of the element to which the gradient is applied.", .string u%"‘linearGradient’"),
+    (.string u%"Indicates that the attributes which specify the center (‘cx’, ‘cy’), the radius (‘r’) and focus (‘fx’, ‘fy’) represent fractions or percentages of the bounding box of the element to which the gradient is applied.", .string u%"‘radialGradient’"),
+    (.string u%"Indicates that the attributes which define how to tile the pattern (‘x’, ‘y’, ‘width’, ‘height’) are established using the bounding box of the element to which the pattern is applied.", .string u%"‘pattern’"),
+    (.string u%"Indicates that the user coordinate system for the contents of the pattern is established using the bounding box of the element to which the pattern is applied.", .string u%"‘pattern’"),
+    (.string u%"Indicates that the user coordinate system for the contents of the ‘clipPath’ element is established using the bounding box of the element to which the clipping path is applied.", .string u%"‘clipPath’"),
+    (.string u%"Indicates that the attributes which define the masking region (‘x’, ‘y’, ‘width’, ‘height’) is established using the bounding box of the element to which the mask is applied.", .string u%"‘mask’"),
+    (.string u%"Indicates that the user coordinate system for the contents of the ‘mask’ element are established using the bounding box of the element to which the mask is applied.", .string u%"‘mask’"),
+    (.string u%"Indicates that the attributes which define the filter effects region (‘x’, ‘y’, ‘width’, ‘height’) represent fractions or percentages of the bounding box of the element to which the filter is applied.", .string u%"‘filter’"),
+    (.string u%"Indicates that the various length values within the filter primitives represent fractions or percentages of the bounding box of the element to which the filter is applied.", .string u%"‘filter’")]
+
+set_option exponentiation.threshold 16777216 in
+def «ObjectBoundingBoxUnits/table-1:3:2» : List (Lit × Lit) :=
+  [
+    (.string u%"Indicates that the attributes which specify the gradient vector (‘x1’, ‘y1’, ‘x2’, ‘y2’) represent fractions or percentages of the bounding box of the element to which the gradient is applied.", .string u%"‘gradientUnits’"),
+    (.string u%"Indicates that the attributes which specify the center (‘cx’, ‘cy’), the radius (‘r’) and focus (‘fx’, ‘fy’) represent fractions or percentages of the bounding box of the element to which the gradient is applied.", .string u%"‘gradientUnits’"),
+    (.string u%"Indicates that the attributes which define how to tile the pattern (‘x’, ‘y’, ‘width’, ‘height’) are established using the bounding box of the element to which the pattern is applied.", .string u%"‘patternUnits’"),
+    (.string u%"Indicates that the user coordinate system for the contents of the pattern is established using the bounding box of the element to which the pattern is applied.", .string u%"‘patternContentUnits’"),
+    (.string u%"Indicates that the user coordinate system for the contents of the ‘clipPath’ element is established using the bounding box of the element to which the clipping path is applied.", .string u%"‘clipPathUnits’"),
+    (.string u%"Indicates that the attributes which define the masking region (‘x’, ‘y’, ‘width’, ‘height’) is established using the bounding box of the element to which the mask is applied.", .string u%"‘maskUnits’"),
+    (.string u%"Indicates that the user coordinate system for the contents of the ‘mask’ element are established using the bounding box of the element to which the mask is applied.", .string u%"‘maskContentUnits’"),
+    (.string u%"Indicates that the attributes which define the filter effects region (‘x’, ‘y’, ‘width’, ‘height’) represent fractions or percentages of the bounding box of the element to which the filter is applied.", .string u%"‘filterUnits’"),
+    (.string u%"Indicates that the various length values within the filter primitives represent fractions or percentages of the bounding box of the element to which the filter is applied.", .string u%"‘primitiveUnits’")]
+
+set_option exponentiation.threshold 16777216 in
+def «OverflowAndClipProperties/table-1» : List (Lit × Lit) :=
+  [
+    (.string u%"document root svg", .string u%"visible"),
+    (.string u%"other svg", .string u%"visible"),
+    (.string u%"text", .string u%"visible"),
+    (.string u%"pattern", .string u%"visible"),
+    (.string u%"marker", .string u%"visible"),
+    (.string u%"symbol", .string u%"visible"),
+    (.string u%"image", .string u%"visible"),
+    (.string u%"foreignObject", .string u%"visible")]
+
+set_option exponentiation.threshold 16777216 in
+def «OverflowAndClipProperties/table-1:1» : List (Lit × Lit) :=
+  [
+    (.string u%"document root svg", .string u%"visible"),
+    (.string u%"other svg", .string u%"visible"),
+    (.string u%"text", .string u%"visible"),
+    (.string u%"pattern", .string u%"visible"),
+    (.string u%"marker", .string u%"visible"),
+    (.string u%"symbol", .string u%"visible"),
+    (.string u%"image", .string u%"visible"),
+    (.string u%"foreignObject", .string u%"visible")]
+
+set_option exponentiation.threshold 16777216 in
+def «OverflowAndClipProperties/table-1:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"document root svg", .string u%"visible"),
+    (.string u%"other svg", .string u%"visible"),
+    (.string u%"text", .string u%"visible"),
+    (.string u%"pattern", .string u%"visible"),
+    (.string u%"marker", .string u%"visible"),
+    (.string u%"symbol", .string u%"visible"),
+    (.string u%"image", .string u%"visible"),
+    (.string u%"foreignObject", .string u%"visible")]
+
+set_option exponentiation.threshold 16777216 in
+def «OverflowAndClipProperties/table-1:1:3» : List (Lit × Lit) :=
+  [
+    (.string u%"document root svg", .string u%"n/a"),
+    (.string u%"other svg", .string u%"hidden"),
+    (.string u%"text", .string u%"hidden"),
+    (.string u%"pattern", .string u%"hidden"),
+    (.string u%"marker", .string u%"hidden"),
+    (.string u%"symbol", .string u%"hidden"),
+    (.string u%"image", .string u%"hidden"),
+    (.string u%"foreignObject", .string u%"hidden")]
+
+set_option exponentiation.threshold 16777216 in
+def «OverflowAndClipProperties/table-1:1:4» : List (Lit × Lit) :=
+  [
+    (.string u%"document root svg", .string u%"visible | scroll"),
+    (.string u%"other svg", .string u%"visible | scroll"),
+    (.string u%"text", .string u%"visible"),
+    (.string u%"pattern", .string u%"visible"),
+    (.string u%"marker", .string u%"visible"),
+    (.string u%"symbol", .string u%"visible"),
+    (.string u%"image", .string u%"visible"),
+    (.string u%"foreignObject", .string u%"visible | scroll")]
+
+set_option exponentiation.threshold 16777216 in
+def «OverflowAndClipProperties/table-1:1:5» : List (Lit × Lit) :=
+  [
+    (.string u%"document root svg", .string u%"visible"),
+    (.string u%"other svg", .string u%"visible"),
+    (.string u%"text", .string u%"visible"),
+    (.string u%"pattern", .string u%"visible"),
+    (.string u%"marker", .string u%"visible"),
+    (.string u%"symbol", .string u%"visible"),
+    (.string u%"image", .string u%"visible"),
+    (.string u%"foreignObject", .string u%"visible")]
+
+set_option exponentiation.threshold 16777216 in
+def «OverflowAndClipProperties/table-1:1:6» : List (Lit × Lit) :=
+  [
+    (.string u%"document root svg", .string u%"hidden"),
+    (.string u%"other svg", .string u%"hidden"),
+    (.string u%"text", .string u%"hidden"),
+    (.string u%"pattern", .string u%"hidden"),
+    (.string u%"marker", .string u%"hidden"),
+    (.string u%"symbol", .string u%"hidden"),
+    (.string u%"image", .string u%"hidden"),
+    (.string u%"foreignObject", .string u%"hidden")]
+
+set_option exponentiation.threshold 16777216 in
+def «OverflowAndClipProperties/table-1:1:7» : List (Lit × Lit) :=
+  [
+    (.string u%"document root svg", .string u%"scroll"),
+    (.string u%"other svg", .string u%"scroll"),
+    (.string u%"text", .string u%"hidden"),
+    (.string u%"pattern", .string u%"hidden"),
+    (.string u%"marker", .string u%"hidden"),
+    (.string u%"symbol", .string u%"hidden"),
+    (.string u%"image", .string u%"hidden"),
+    (.string u%"foreignObject", .string u%"scroll")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataBNF/production-1:1» : List (Lit × Lit) :=
+  [
+    (.string u%"svg_path", .string u%"svg_path"),
+    (.string u%"drawto_command", .string u%"drawto_command"),
+    (.string u%"moveto", .string u%"moveto"),
+    (.string u%"closepath", .string u%"closepath"),
+    (.string u%"lineto", .string u%"lineto"),
+    (.string u%"horizontal_lineto", .string u%"horizontal_lineto"),
+    (.string u%"vertical_lineto", .string u%"vertical_lineto"),
+    (.string u%"curveto", .string u%"curveto"),
+    (.string u%"curveto_coordinate_sequence", .string u%"curveto_coordinate_sequence"),
+    (.string u%"smooth_curveto", .string u%"smooth_curveto"),
+    (.string u%"smooth_curveto_coordinate_sequence", .string u%"smooth_curveto_coordinate_sequence"),
+    (.string u%"quadratic_bezier_curveto", .string u%"quadratic_bezier_curveto"),
+    (.string u%"quadratic_bezier_curveto_coordinate_sequence", .string u%"quadratic_bezier_curveto_coordinate_sequence"),
+    (.string u%"smooth_quadratic_bezier_curveto", .string u%"smooth_quadratic_bezier_curveto"),
+    (.string u%"elliptical_arc", .string u%"elliptical_arc"),
+    (.string u%"elliptical_arc_argument_sequence", .string u%"elliptical_arc_argument_sequence"),
+    (.string u%"elliptical_arc_argument", .string u%"elliptical_arc_argument"),
+    (.string u%"coordinate_pair_double", .string u%"coordinate_pair_double"),
+    (.string u%"coordinate_pair_triplet", .string u%"coordinate_pair_triplet"),
+    (.string u%"coordinate_pair_sequence", .string u%"coordinate_pair_sequence"),
+    (.string u%"coordinate_sequence", .string u%"coordinate_sequence"),
+    (.string u%"coordinate_pair", .string u%"coordinate_pair"),
+    (.string u%"coordinate", .string u%"coordinate"),
+    (.string u%"sign", .string u%"sign"),
+    (.string u%"exponent", .string u%"exponent"),
+    (.string u%"fractional-constant", .string u%"fractional-constant"),
+    (.string u%"number", .string u%"number"),
+    (.string u%"flag", .string u%"flag"),
+    (.string u%"comma_wsp", .string u%"comma_wsp"),
+    (.string u%"wsp", .string u%"wsp"),
+    (.string u%"digit", .string u%"digit")]
+
+def «PathDataClosePathCommand/table-1» : List (Lit × Lit) :=
+  [(.string u%"Z or z", .string u%"closepath")]
+
+def «PathDataClosePathCommand/table-1:1» : List (Lit × Lit) :=
+  [(.string u%"Z or z", .string u%"closepath")]
+
+def «PathDataClosePathCommand/table-1:1:2» : List (Lit × Lit) :=
+  [(.string u%"Z or z", .string u%"closepath")]
+
+def «PathDataClosePathCommand/table-1:1:3» : List (Lit × Lit) :=
+  [(.string u%"Z or z", .string u%"(none)")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataClosePathCommand/table-1:1:4» : List (Lit × Lit) :=
+  [
+    (.string u%"Z or z", .string u%"Close the current subpath by connecting it back to the current subpath's initial point (see prose above). Since the Z and z commands take no parameters, they have an identical effect.")]
+
+def «PathDataClosePathCommand/table-1:2» : List (Lit × Lit) :=
+  [(.string u%"closepath", .string u%"Z or z")]
+
+def «PathDataClosePathCommand/table-1:2:1» : List (Lit × Lit) :=
+  [(.string u%"closepath", .string u%"Z or z")]
+
+def «PathDataClosePathCommand/table-1:2:3» : List (Lit × Lit) :=
+  [(.string u%"closepath", .string u%"(none)")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataClosePathCommand/table-1:2:4» : List (Lit × Lit) :=
+  [
+    (.string u%"closepath", .string u%"Close the current subpath by connecting it back to the current subpath's initial point (see prose above). Since the Z and z commands take no parameters, they have an identical effect.")]
+
+def «PathDataClosePathCommand/table-1:3» : List (Lit × Lit) :=
+  [(.string u%"(none)", .string u%"Z or z")]
+
+def «PathDataClosePathCommand/table-1:3:1» : List (Lit × Lit) :=
+  [(.string u%"(none)", .string u%"Z or z")]
+
+def «PathDataClosePathCommand/table-1:3:2» : List (Lit × Lit) :=
+  [(.string u%"(none)", .string u%"closepath")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataClosePathCommand/table-1:3:4» : List (Lit × Lit) :=
+  [
+    (.string u%"(none)", .string u%"Close the current subpath by connecting it back to the current subpath's initial point (see prose above). Since the Z and z commands take no parameters, they have an identical effect.")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataClosePathCommand/table-1:4» : List (Lit × Lit) :=
+  [
+    (.string u%"Close the current subpath by connecting it back to the current subpath's initial point (see prose above). Since the Z and z commands take no parameters, they have an identical effect.", .string u%"Z or z")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataClosePathCommand/table-1:4:1» : List (Lit × Lit) :=
+  [
+    (.string u%"Close the current subpath by connecting it back to the current subpath's initial point (see prose above). Since the Z and z commands take no parameters, they have an identical effect.", .string u%"Z or z")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataClosePathCommand/table-1:4:2» : List (Lit × Lit) :=
+  [
+    (.string u%"Close the current subpath by connecting it back to the current subpath's initial point (see prose above). Since the Z and z commands take no parameters, they have an identical effect.", .string u%"closepath")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataClosePathCommand/table-1:4:3» : List (Lit × Lit) :=
+  [
+    (.string u%"Close the current subpath by connecting it back to the current subpath's initial point (see prose above). Since the Z and z commands take no parameters, they have an identical effect.", .string u%"(none)")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataCubicBezierCommands/table-1» : List (Lit × Lit) :=
+  [
+    (.string u%"C (absolute) c (relative)", .string u%"curveto"),
+    (.string u%"S (absolute) s (relative)", .string u%"shorthand/smooth curveto")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataCubicBezierCommands/table-1:1» : List (Lit × Lit) :=
+  [
+    (.string u%"C (absolute) c (relative)", .string u%"curveto"),
+    (.string u%"S (absolute) s (relative)", .string u%"shorthand/smooth curveto")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataCubicBezierCommands/table-1:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"C (absolute) c (relative)", .string u%"curveto"),
+    (.string u%"S (absolute) s (relative)", .string u%"shorthand/smooth curveto")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataCubicBezierCommands/table-1:1:3» : List (Lit × Lit) :=
+  [
+    (.string u%"C (absolute) c (relative)", .string u%"(x1 y1 x2 y2 x y)+"),
+    (.string u%"S (absolute) s (relative)", .string u%"(x2 y2 x y)+")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataCubicBezierCommands/table-1:1:4» : List (Lit × Lit) :=
+  [
+    (.string u%"C (absolute) c (relative)", .string u%"Draws a cubic Bézier curve from the current point to (x,y) using (x1,y1) as the control point at the beginning of the curve and (x2,y2) as the control point at the end of the curve. C (uppercase) indicates that absolute coordinates will follow; c (lowercase) indicates that relative coordinates will follow. Multiple sets of coordinates may be specified to draw a polybézier. At the end of the command, the new current point becomes the final (x,y) coordinate pair used in the polybézier."),
+    (.string u%"S (absolute) s (relative)", .string u%"Draws a cubic Bézier curve from the current point to (x,y). The first control point is assumed to be the reflection of the second control point on the previous command relative to the current point. (If there is no previous command or if the previous command was not an C, c, S or s, assume the first control point is coincident with the current point.) (x2,y2) is the second control point (i.e., the control point at the end of the curve). S (uppercase) indicates that absolute coordinates will follow; s (lowercase) indicates that relative coordinates will follow. Multiple sets of coordinates may be specified to draw a polybézier. At the end of the command, the new current point becomes the final (x,y) coordinate pair used in the polybézier.")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataCubicBezierCommands/table-1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"curveto", .string u%"C (absolute) c (relative)"),
+    (.string u%"shorthand/smooth curveto", .string u%"S (absolute) s (relative)")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataCubicBezierCommands/table-1:2:1» : List (Lit × Lit) :=
+  [
+    (.string u%"curveto", .string u%"C (absolute) c (relative)"),
+    (.string u%"shorthand/smooth curveto", .string u%"S (absolute) s (relative)")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataCubicBezierCommands/table-1:2:3» : List (Lit × Lit) :=
+  [
+    (.string u%"curveto", .string u%"(x1 y1 x2 y2 x y)+"),
+    (.string u%"shorthand/smooth curveto", .string u%"(x2 y2 x y)+")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataCubicBezierCommands/table-1:2:4» : List (Lit × Lit) :=
+  [
+    (.string u%"curveto", .string u%"Draws a cubic Bézier curve from the current point to (x,y) using (x1,y1) as the control point at the beginning of the curve and (x2,y2) as the control point at the end of the curve. C (uppercase) indicates that absolute coordinates will follow; c (lowercase) indicates that relative coordinates will follow. Multiple sets of coordinates may be specified to draw a polybézier. At the end of the command, the new current point becomes the final (x,y) coordinate pair used in the polybézier."),
+    (.string u%"shorthand/smooth curveto", .string u%"Draws a cubic Bézier curve from the current point to (x,y). The first control point is assumed to be the reflection of the second control point on the previous command relative to the current point. (If there is no previous command or if the previous command was not an C, c, S or s, assume the first control point is coincident with the current point.) (x2,y2) is the second control point (i.e., the control point at the end of the curve). S (uppercase) indicates that absolute coordinates will follow; s (lowercase) indicates that relative coordinates will follow. Multiple sets of coordinates may be specified to draw a polybézier. At the end of the command, the new current point becomes the final (x,y) coordinate pair used in the polybézier.")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataCubicBezierCommands/table-1:3» : List (Lit × Lit) :=
+  [
+    (.string u%"(x1 y1 x2 y2 x y)+", .string u%"C (absolute) c (relative)"),
+    (.string u%"(x2 y2 x y)+", .string u%"S (absolute) s (relative)")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataCubicBezierCommands/table-1:3:1» : List (Lit × Lit) :=
+  [
+    (.string u%"(x1 y1 x2 y2 x y)+", .string u%"C (absolute) c (relative)"),
+    (.string u%"(x2 y2 x y)+", .string u%"S (absolute) s (relative)")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataCubicBezierCommands/table-1:3:2» : List (Lit × Lit) :=
+  [
+    (.string u%"(x1 y1 x2 y2 x y)+", .string u%"curveto"),
+    (.string u%"(x2 y2 x y)+", .string u%"shorthand/smooth curveto")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataCubicBezierCommands/table-1:3:4» : List (Lit × Lit) :=
+  [
+    (.string u%"(x1 y1 x2 y2 x y)+", .string u%"Draws a cubic Bézier curve from the current point to (x,y) using (x1,y1) as the control point at the beginning of the curve and (x2,y2) as the control point at the end of the curve. C (uppercase) indicates that absolute coordinates will follow; c (lowercase) indicates that relative coordinates will follow. Multiple sets of coordinates may be specified to draw a polybézier. At the end of the command, the new current point becomes the final (x,y) coordinate pair used in the polybézier."),
+    (.string u%"(x2 y2 x y)+", .string u%"Draws a cubic Bézier curve from the current point to (x,y). The first control point is assumed to be the reflection of the second control point on the previous command relative to the current point. (If there is no previous command or if the previous command was not an C, c, S or s, assume the first control point is coincident with the current point.) (x2,y2) is the second control point (i.e., the control point at the end of the curve). S (uppercase) indicates that absolute coordinates will follow; s (lowercase) indicates that relative coordinates will follow. Multiple sets of coordinates may be specified to draw a polybézier. At the end of the command, the new current point becomes the final (x,y) coordinate pair used in the polybézier.")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataCubicBezierCommands/table-1:4» : List (Lit × Lit) :=
+  [
+    (.string u%"Draws a cubic Bézier curve from the current point to (x,y) using (x1,y1) as the control point at the beginning of the curve and (x2,y2) as the control point at the end of the curve. C (uppercase) indicates that absolute coordinates will follow; c (lowercase) indicates that relative coordinates will follow. Multiple sets of coordinates may be specified to draw a polybézier. At the end of the command, the new current point becomes the final (x,y) coordinate pair used in the polybézier.", .string u%"C (absolute) c (relative)"),
+    (.string u%"Draws a cubic Bézier curve from the current point to (x,y). The first control point is assumed to be the reflection of the second control point on the previous command relative to the current point. (If there is no previous command or if the previous command was not an C, c, S or s, assume the first control point is coincident with the current point.) (x2,y2) is the second control point (i.e., the control point at the end of the curve). S (uppercase) indicates that absolute coordinates will follow; s (lowercase) indicates that relative coordinates will follow. Multiple sets of coordinates may be specified to draw a polybézier. At the end of the command, the new current point becomes the final (x,y) coordinate pair used in the polybézier.", .string u%"S (absolute) s (relative)")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataCubicBezierCommands/table-1:4:1» : List (Lit × Lit) :=
+  [
+    (.string u%"Draws a cubic Bézier curve from the current point to (x,y) using (x1,y1) as the control point at the beginning of the curve and (x2,y2) as the control point at the end of the curve. C (uppercase) indicates that absolute coordinates will follow; c (lowercase) indicates that relative coordinates will follow. Multiple sets of coordinates may be specified to draw a polybézier. At the end of the command, the new current point becomes the final (x,y) coordinate pair used in the polybézier.", .string u%"C (absolute) c (relative)"),
+    (.string u%"Draws a cubic Bézier curve from the current point to (x,y). The first control point is assumed to be the reflection of the second control point on the previous command relative to the current point. (If there is no previous command or if the previous command was not an C, c, S or s, assume the first control point is coincident with the current point.) (x2,y2) is the second control point (i.e., the control point at the end of the curve). S (uppercase) indicates that absolute coordinates will follow; s (lowercase) indicates that relative coordinates will follow. Multiple sets of coordinates may be specified to draw a polybézier. At the end of the command, the new current point becomes the final (x,y) coordinate pair used in the polybézier.", .string u%"S (absolute) s (relative)")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataCubicBezierCommands/table-1:4:2» : List (Lit × Lit) :=
+  [
+    (.string u%"Draws a cubic Bézier curve from the current point to (x,y) using (x1,y1) as the control point at the beginning of the curve and (x2,y2) as the control point at the end of the curve. C (uppercase) indicates that absolute coordinates will follow; c (lowercase) indicates that relative coordinates will follow. Multiple sets of coordinates may be specified to draw a polybézier. At the end of the command, the new current point becomes the final (x,y) coordinate pair used in the polybézier.", .string u%"curveto"),
+    (.string u%"Draws a cubic Bézier curve from the current point to (x,y). The first control point is assumed to be the reflection of the second control point on the previous command relative to the current point. (If there is no previous command or if the previous command was not an C, c, S or s, assume the first control point is coincident with the current point.) (x2,y2) is the second control point (i.e., the control point at the end of the curve). S (uppercase) indicates that absolute coordinates will follow; s (lowercase) indicates that relative coordinates will follow. Multiple sets of coordinates may be specified to draw a polybézier. At the end of the command, the new current point becomes the final (x,y) coordinate pair used in the polybézier.", .string u%"shorthand/smooth curveto")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataCubicBezierCommands/table-1:4:3» : List (Lit × Lit) :=
+  [
+    (.string u%"Draws a cubic Bézier curve from the current point to (x,y) using (x1,y1) as the control point at the beginning of the curve and (x2,y2) as the control point at the end of the curve. C (uppercase) indicates that absolute coordinates will follow; c (lowercase) indicates that relative coordinates will follow. Multiple sets of coordinates may be specified to draw a polybézier. At the end of the command, the new current point becomes the final (x,y) coordinate pair used in the polybézier.", .string u%"(x1 y1 x2 y2 x y)+"),
+    (.string u%"Draws a cubic Bézier curve from the current point to (x,y). The first control point is assumed to be the reflection of the second control point on the previous command relative to the current point. (If there is no previous command or if the previous command was not an C, c, S or s, assume the first control point is coincident with the current point.) (x2,y2) is the second control point (i.e., the control point at the end of the curve). S (uppercase) indicates that absolute coordinates will follow; s (lowercase) indicates that relative coordinates will follow. Multiple sets of coordinates may be specified to draw a polybézier. At the end of the command, the new current point becomes the final (x,y) coordinate pair used in the polybézier.", .string u%"(x2 y2 x y)+")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataEllipticalArcCommands/table-2» : List (Lit × Lit) :=
+  [(.string u%"A (absolute) a (relative)", .string u%"elliptical arc")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataEllipticalArcCommands/table-2:1» : List (Lit × Lit) :=
+  [(.string u%"A (absolute) a (relative)", .string u%"elliptical arc")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataEllipticalArcCommands/table-2:1:2» : List (Lit × Lit) :=
+  [(.string u%"A (absolute) a (relative)", .string u%"elliptical arc")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataEllipticalArcCommands/table-2:1:3» : List (Lit × Lit) :=
+  [
+    (.string u%"A (absolute) a (relative)", .string u%"(rx ry x-axis-rotation large-arc-flag sweep-flag x y)+")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataEllipticalArcCommands/table-2:1:4» : List (Lit × Lit) :=
+  [
+    (.string u%"A (absolute) a (relative)", .string u%"Draws an elliptical arc from the current point to (x, y). The size and orientation of the ellipse are defined by two radii (rx, ry) and an x-axis-rotation, which indicates how the ellipse as a whole is rotated, in degrees, relative to the current coordinate system. The center (cx, cy) of the ellipse is calculated automatically to satisfy the constraints imposed by the other parameters. large-arc-flag and sweep-flag contribute to the automatic calculations and help determine how the arc is drawn.")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataEllipticalArcCommands/table-2:2» : List (Lit × Lit) :=
+  [(.string u%"elliptical arc", .string u%"A (absolute) a (relative)")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataEllipticalArcCommands/table-2:2:1» : List (Lit × Lit) :=
+  [(.string u%"elliptical arc", .string u%"A (absolute) a (relative)")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataEllipticalArcCommands/table-2:2:3» : List (Lit × Lit) :=
+  [(.string u%"elliptical arc", .string u%"(rx ry x-axis-rotation large-arc-flag sweep-flag x y)+")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataEllipticalArcCommands/table-2:2:4» : List (Lit × Lit) :=
+  [
+    (.string u%"elliptical arc", .string u%"Draws an elliptical arc from the current point to (x, y). The size and orientation of the ellipse are defined by two radii (rx, ry) and an x-axis-rotation, which indicates how the ellipse as a whole is rotated, in degrees, relative to the current coordinate system. The center (cx, cy) of the ellipse is calculated automatically to satisfy the constraints imposed by the other parameters. large-arc-flag and sweep-flag contribute to the automatic calculations and help determine how the arc is drawn.")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataEllipticalArcCommands/table-2:3» : List (Lit × Lit) :=
+  [
+    (.string u%"(rx ry x-axis-rotation large-arc-flag sweep-flag x y)+", .string u%"A (absolute) a (relative)")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataEllipticalArcCommands/table-2:3:1» : List (Lit × Lit) :=
+  [
+    (.string u%"(rx ry x-axis-rotation large-arc-flag sweep-flag x y)+", .string u%"A (absolute) a (relative)")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataEllipticalArcCommands/table-2:3:2» : List (Lit × Lit) :=
+  [(.string u%"(rx ry x-axis-rotation large-arc-flag sweep-flag x y)+", .string u%"elliptical arc")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataEllipticalArcCommands/table-2:3:4» : List (Lit × Lit) :=
+  [
+    (.string u%"(rx ry x-axis-rotation large-arc-flag sweep-flag x y)+", .string u%"Draws an elliptical arc from the current point to (x, y). The size and orientation of the ellipse are defined by two radii (rx, ry) and an x-axis-rotation, which indicates how the ellipse as a whole is rotated, in degrees, relative to the current coordinate system. The center (cx, cy) of the ellipse is calculated automatically to satisfy the constraints imposed by the other parameters. large-arc-flag and sweep-flag contribute to the automatic calculations and help determine how the arc is drawn.")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataEllipticalArcCommands/table-2:4» : List (Lit × Lit) :=
+  [
+    (.string u%"Draws an elliptical arc from the current point to (x, y). The size and orientation of the ellipse are defined by two radii (rx, ry) and an x-axis-rotation, which indicates how the ellipse as a whole is rotated, in degrees, relative to the current coordinate system. The center (cx, cy) of the ellipse is calculated automatically to satisfy the constraints imposed by the other parameters. large-arc-flag and sweep-flag contribute to the automatic calculations and help determine how the arc is drawn.", .string u%"A (absolute) a (relative)")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataEllipticalArcCommands/table-2:4:1» : List (Lit × Lit) :=
+  [
+    (.string u%"Draws an elliptical arc from the current point to (x, y). The size and orientation of the ellipse are defined by two radii (rx, ry) and an x-axis-rotation, which indicates how the ellipse as a whole is rotated, in degrees, relative to the current coordinate system. The center (cx, cy) of the ellipse is calculated automatically to satisfy the constraints imposed by the other parameters. large-arc-flag and sweep-flag contribute to the automatic calculations and help determine how the arc is drawn.", .string u%"A (absolute) a (relative)")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataEllipticalArcCommands/table-2:4:2» : List (Lit × Lit) :=
+  [
+    (.string u%"Draws an elliptical arc from the current point to (x, y). The size and orientation of the ellipse are defined by two radii (rx, ry) and an x-axis-rotation, which indicates how the ellipse as a whole is rotated, in degrees, relative to the current coordinate system. The center (cx, cy) of the ellipse is calculated automatically to satisfy the constraints imposed by the other parameters. large-arc-flag and sweep-flag contribute to the automatic calculations and help determine how the arc is drawn.", .string u%"elliptical arc")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataEllipticalArcCommands/table-2:4:3» : List (Lit × Lit) :=
+  [
+    (.string u%"Draws an elliptical arc from the current point to (x, y). The size and orientation of the ellipse are defined by two radii (rx, ry) and an x-axis-rotation, which indicates how the ellipse as a whole is rotated, in degrees, relative to the current coordinate system. The center (cx, cy) of the ellipse is calculated automatically to satisfy the constraints imposed by the other parameters. large-arc-flag and sweep-flag contribute to the automatic calculations and help determine how the arc is drawn.", .string u%"(rx ry x-axis-rotation large-arc-flag sweep-flag x y)+")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataLinetoCommands/table-1» : List (Lit × Lit) :=
+  [
+    (.string u%"L (absolute) l (relative)", .string u%"lineto"),
+    (.string u%"H (absolute) h (relative)", .string u%"horizontal lineto"),
+    (.string u%"V (absolute) v (relative)", .string u%"vertical lineto")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataLinetoCommands/table-1:1» : List (Lit × Lit) :=
+  [
+    (.string u%"L (absolute) l (relative)", .string u%"lineto"),
+    (.string u%"H (absolute) h (relative)", .string u%"horizontal lineto"),
+    (.string u%"V (absolute) v (relative)", .string u%"vertical lineto")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataLinetoCommands/table-1:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"L (absolute) l (relative)", .string u%"lineto"),
+    (.string u%"H (absolute) h (relative)", .string u%"horizontal lineto"),
+    (.string u%"V (absolute) v (relative)", .string u%"vertical lineto")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataLinetoCommands/table-1:1:3» : List (Lit × Lit) :=
+  [
+    (.string u%"L (absolute) l (relative)", .string u%"(x y)+"),
+    (.string u%"H (absolute) h (relative)", .string u%"x+"),
+    (.string u%"V (absolute) v (relative)", .string u%"y+")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataLinetoCommands/table-1:1:4» : List (Lit × Lit) :=
+  [
+    (.string u%"L (absolute) l (relative)", .string u%"Draw a line from the current point to the given (x,y) coordinate which becomes the new current point. L (uppercase) indicates that absolute coordinates will follow; l (lowercase) indicates that relative coordinates will follow. A number of coordinates pairs may be specified to draw a polyline. At the end of the command, the new current point is set to the final set of coordinates provided."),
+    (.string u%"H (absolute) h (relative)", .string u%"Draws a horizontal line from the current point. H (uppercase) indicates that absolute coordinates will follow; h (lowercase) indicates that relative coordinates will follow. Multiple x values can be provided (although usually this doesn't make sense). An H or h command is equivalent to an L or l command with 0 specified for the y coordinate. At the end of the command, the new current point is taken from the final coordinate value."),
+    (.string u%"V (absolute) v (relative)", .string u%"Draws a vertical line from the current point. V (uppercase) indicates that absolute coordinates will follow; v (lowercase) indicates that relative coordinates will follow. Multiple y values can be provided (although usually this doesn't make sense). A V or v command is equivalent to an L or l command with 0 specified for the x coordinate. At the end of the command, the new current point is taken from the final coordinate value.")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataLinetoCommands/table-1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"lineto", .string u%"L (absolute) l (relative)"),
+    (.string u%"horizontal lineto", .string u%"H (absolute) h (relative)"),
+    (.string u%"vertical lineto", .string u%"V (absolute) v (relative)")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataLinetoCommands/table-1:2:1» : List (Lit × Lit) :=
+  [
+    (.string u%"lineto", .string u%"L (absolute) l (relative)"),
+    (.string u%"horizontal lineto", .string u%"H (absolute) h (relative)"),
+    (.string u%"vertical lineto", .string u%"V (absolute) v (relative)")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataLinetoCommands/table-1:2:3» : List (Lit × Lit) :=
+  [
+    (.string u%"lineto", .string u%"(x y)+"),
+    (.string u%"horizontal lineto", .string u%"x+"),
+    (.string u%"vertical lineto", .string u%"y+")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataLinetoCommands/table-1:2:4» : List (Lit × Lit) :=
+  [
+    (.string u%"lineto", .string u%"Draw a line from the current point to the given (x,y) coordinate which becomes the new current point. L (uppercase) indicates that absolute coordinates will follow; l (lowercase) indicates that relative coordinates will follow. A number of coordinates pairs may be specified to draw a polyline. At the end of the command, the new current point is set to the final set of coordinates provided."),
+    (.string u%"horizontal lineto", .string u%"Draws a horizontal line from the current point. H (uppercase) indicates that absolute coordinates will follow; h (lowercase) indicates that relative coordinates will follow. Multiple x values can be provided (although usually this doesn't make sense). An H or h command is equivalent to an L or l command with 0 specified for the y coordinate. At the end of the command, the new current point is taken from the final coordinate value."),
+    (.string u%"vertical lineto", .string u%"Draws a vertical line from the current point. V (uppercase) indicates that absolute coordinates will follow; v (lowercase) indicates that relative coordinates will follow. Multiple y values can be provided (although usually this doesn't make sense). A V or v command is equivalent to an L or l command with 0 specified for the x coordinate. At the end of the command, the new current point is taken from the final coordinate value.")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataLinetoCommands/table-1:3» : List (Lit × Lit) :=
+  [
+    (.string u%"(x y)+", .string u%"L (absolute) l (relative)"),
+    (.string u%"x+", .string u%"H (absolute) h (relative)"),
+    (.string u%"y+", .string u%"V (absolute) v (relative)")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataLinetoCommands/table-1:3:1» : List (Lit × Lit) :=
+  [
+    (.string u%"(x y)+", .string u%"L (absolute) l (relative)"),
+    (.string u%"x+", .string u%"H (absolute) h (relative)"),
+    (.string u%"y+", .string u%"V (absolute) v (relative)")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataLinetoCommands/table-1:3:2» : List (Lit × Lit) :=
+  [
+    (.string u%"(x y)+", .string u%"lineto"),
+    (.string u%"x+", .string u%"horizontal lineto"),
+    (.string u%"y+", .string u%"vertical lineto")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataLinetoCommands/table-1:3:4» : List (Lit × Lit) :=
+  [
+    (.string u%"(x y)+", .string u%"Draw a line from the current point to the given (x,y) coordinate which becomes the new current point. L (uppercase) indicates that absolute coordinates will follow; l (lowercase) indicates that relative coordinates will follow. A number of coordinates pairs may be specified to draw a polyline. At the end of the command, the new current point is set to the final set of coordinates provided."),
+    (.string u%"x+", .string u%"Draws a horizontal line from the current point. H (uppercase) indicates that absolute coordinates will follow; h (lowercase) indicates that relative coordinates will follow. Multiple x values can be provided (although usually this doesn't make sense). An H or h command is equivalent to an L or l command with 0 specified for the y coordinate. At the end of the command, the new current point is taken from the final coordinate value."),
+    (.string u%"y+", .string u%"Draws a vertical line from the current point. V (uppercase) indicates that absolute coordinates will follow; v (lowercase) indicates that relative coordinates will follow. Multiple y values can be provided (although usually this doesn't make sense). A V or v command is equivalent to an L or l command with 0 specified for the x coordinate. At the end of the command, the new current point is taken from the final coordinate value.")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataLinetoCommands/table-1:4» : List (Lit × Lit) :=
+  [
+    (.string u%"Draw a line from the current point to the given (x,y) coordinate which becomes the new current point. L (uppercase) indicates that absolute coordinates will follow; l (lowercase) indicates that relative coordinates will follow. A number of coordinates pairs may be specified to draw a polyline. At the end of the command, the new current point is set to the final set of coordinates provided.", .string u%"L (absolute) l (relative)"),
+    (.string u%"Draws a horizontal line from the current point. H (uppercase) indicates that absolute coordinates will follow; h (lowercase) indicates that relative coordinates will follow. Multiple x values can be provided (although usually this doesn't make sense). An H or h command is equivalent to an L or l command with 0 specified for the y coordinate. At the end of the command, the new current point is taken from the final coordinate value.", .string u%"H (absolute) h (relative)"),
+    (.string u%"Draws a vertical line from the current point. V (uppercase) indicates that absolute coordinates will follow; v (lowercase) indicates that relative coordinates will follow. Multiple y values can be provided (although usually this doesn't make sense). A V or v command is equivalent to an L or l command with 0 specified for the x coordinate. At the end of the command, the new current point is taken from the final coordinate value.", .string u%"V (absolute) v (relative)")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataLinetoCommands/table-1:4:1» : List (Lit × Lit) :=
+  [
+    (.string u%"Draw a line from the current point to the given (x,y) coordinate which becomes the new current point. L (uppercase) indicates that absolute coordinates will follow; l (lowercase) indicates that relative coordinates will follow. A number of coordinates pairs may be specified to draw a polyline. At the end of the command, the new current point is set to the final set of coordinates provided.", .string u%"L (absolute) l (relative)"),
+    (.string u%"Draws a horizontal line from the current point. H (uppercase) indicates that absolute coordinates will follow; h (lowercase) indicates that relative coordinates will follow. Multiple x values can be provided (although usually this doesn't make sense). An H or h command is equivalent to an L or l command with 0 specified for the y coordinate. At the end of the command, the new current point is taken from the final coordinate value.", .string u%"H (absolute) h (relative)"),
+    (.string u%"Draws a vertical line from the current point. V (uppercase) indicates that absolute coordinates will follow; v (lowercase) indicates that relative coordinates will follow. Multiple y values can be provided (although usually this doesn't make sense). A V or v command is equivalent to an L or l command with 0 specified for the x coordinate. At the end of the command, the new current point is taken from the final coordinate value.", .string u%"V (absolute) v (relative)")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataLinetoCommands/table-1:4:2» : List (Lit × Lit) :=
+  [
+    (.string u%"Draw a line from the current point to the given (x,y) coordinate which becomes the new current point. L (uppercase) indicates that absolute coordinates will follow; l (lowercase) indicates that relative coordinates will follow. A number of coordinates pairs may be specified to draw a polyline. At the end of the command, the new current point is set to the final set of coordinates provided.", .string u%"lineto"),
+    (.string u%"Draws a horizontal line from the current point. H (uppercase) indicates that absolute coordinates will follow; h (lowercase) indicates that relative coordinates will follow. Multiple x values can be provided (although usually this doesn't make sense). An H or h command is equivalent to an L or l command with 0 specified for the y coordinate. At the end of the command, the new current point is taken from the final coordinate value.", .string u%"horizontal lineto"),
+    (.string u%"Draws a vertical line from the current point. V (uppercase) indicates that absolute coordinates will follow; v (lowercase) indicates that relative coordinates will follow. Multiple y values can be provided (although usually this doesn't make sense). A V or v command is equivalent to an L or l command with 0 specified for the x coordinate. At the end of the command, the new current point is taken from the final coordinate value.", .string u%"vertical lineto")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataLinetoCommands/table-1:4:3» : List (Lit × Lit) :=
+  [
+    (.string u%"Draw a line from the current point to the given (x,y) coordinate which becomes the new current point. L (uppercase) indicates that absolute coordinates will follow; l (lowercase) indicates that relative coordinates will follow. A number of coordinates pairs may be specified to draw a polyline. At the end of the command, the new current point is set to the final set of coordinates provided.", .string u%"(x y)+"),
+    (.string u%"Draws a horizontal line from the current point. H (uppercase) indicates that absolute coordinates will follow; h (lowercase) indicates that relative coordinates will follow. Multiple x values can be provided (although usually this doesn't make sense). An H or h command is equivalent to an L or l command with 0 specified for the y coordinate. At the end of the command, the new current point is taken from the final coordinate value.", .string u%"x+"),
+    (.string u%"Draws a vertical line from the current point. V (uppercase) indicates that absolute coordinates will follow; v (lowercase) indicates that relative coordinates will follow. Multiple y values can be provided (although usually this doesn't make sense). A V or v command is equivalent to an L or l command with 0 specified for the x coordinate. At the end of the command, the new current point is taken from the final coordinate value.", .string u%"y+")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataMovetoCommands/table-1» : List (Lit × Lit) :=
+  [(.string u%"M (absolute) m (relative)", .string u%"moveto")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataMovetoCommands/table-1:1» : List (Lit × Lit) :=
+  [(.string u%"M (absolute) m (relative)", .string u%"moveto")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataMovetoCommands/table-1:1:2» : List (Lit × Lit) :=
+  [(.string u%"M (absolute) m (relative)", .string u%"moveto")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataMovetoCommands/table-1:1:3» : List (Lit × Lit) :=
+  [(.string u%"M (absolute) m (relative)", .string u%"(x y)+")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataMovetoCommands/table-1:1:4» : List (Lit × Lit) :=
+  [
+    (.string u%"M (absolute) m (relative)", .string u%"Start a new sub-path at the given (x,y) coordinates. M (uppercase) indicates that absolute coordinates will follow; m (lowercase) indicates that relative coordinates will follow. If a moveto is followed by multiple pairs of coordinates, the subsequent pairs are treated as implicit lineto commands. Hence, implicit lineto commands will be relative if the moveto is relative, and absolute if the moveto is absolute. If a relative moveto (m) appears as the first element of the path, then it is treated as a pair of absolute coordinates. In this case, subsequent pairs of coordinates are treated as relative even though the initial moveto is interpreted as an absolute moveto.")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataMovetoCommands/table-1:2» : List (Lit × Lit) :=
+  [(.string u%"moveto", .string u%"M (absolute) m (relative)")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataMovetoCommands/table-1:2:1» : List (Lit × Lit) :=
+  [(.string u%"moveto", .string u%"M (absolute) m (relative)")]
+
+def «PathDataMovetoCommands/table-1:2:3» : List (Lit × Lit) :=
+  [(.string u%"moveto", .string u%"(x y)+")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataMovetoCommands/table-1:2:4» : List (Lit × Lit) :=
+  [
+    (.string u%"moveto", .string u%"Start a new sub-path at the given (x,y) coordinates. M (uppercase) indicates that absolute coordinates will follow; m (lowercase) indicates that relative coordinates will follow. If a moveto is followed by multiple pairs of coordinates, the subsequent pairs are treated as implicit lineto commands. Hence, implicit lineto commands will be relative if the moveto is relative, and absolute if the moveto is absolute. If a relative moveto (m) appears as the first element of the path, then it is treated as a pair of absolute coordinates. In this case, subsequent pairs of coordinates are treated as relative even though the initial moveto is interpreted as an absolute moveto.")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataMovetoCommands/table-1:3» : List (Lit × Lit) :=
+  [(.string u%"(x y)+", .string u%"M (absolute) m (relative)")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataMovetoCommands/table-1:3:1» : List (Lit × Lit) :=
+  [(.string u%"(x y)+", .string u%"M (absolute) m (relative)")]
+
+def «PathDataMovetoCommands/table-1:3:2» : List (Lit × Lit) :=
+  [(.string u%"(x y)+", .string u%"moveto")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataMovetoCommands/table-1:3:4» : List (Lit × Lit) :=
+  [
+    (.string u%"(x y)+", .string u%"Start a new sub-path at the given (x,y) coordinates. M (uppercase) indicates that absolute coordinates will follow; m (lowercase) indicates that relative coordinates will follow. If a moveto is followed by multiple pairs of coordinates, the subsequent pairs are treated as implicit lineto commands. Hence, implicit lineto commands will be relative if the moveto is relative, and absolute if the moveto is absolute. If a relative moveto (m) appears as the first element of the path, then it is treated as a pair of absolute coordinates. In this case, subsequent pairs of coordinates are treated as relative even though the initial moveto is interpreted as an absolute moveto.")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataMovetoCommands/table-1:4» : List (Lit × Lit) :=
+  [
+    (.string u%"Start a new sub-path at the given (x,y) coordinates. M (uppercase) indicates that absolute coordinates will follow; m (lowercase) indicates that relative coordinates will follow. If a moveto is followed by multiple pairs of coordinates, the subsequent pairs are treated as implicit lineto commands. Hence, implicit lineto commands will be relative if the moveto is relative, and absolute if the moveto is absolute. If a relative moveto (m) appears as the first element of the path, then it is treated as a pair of absolute coordinates. In this case, subsequent pairs of coordinates are treated as relative even though the initial moveto is interpreted as an absolute moveto.", .string u%"M (absolute) m (relative)")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataMovetoCommands/table-1:4:1» : List (Lit × Lit) :=
+  [
+    (.string u%"Start a new sub-path at the given (x,y) coordinates. M (uppercase) indicates that absolute coordinates will follow; m (lowercase) indicates that relative coordinates will follow. If a moveto is followed by multiple pairs of coordinates, the subsequent pairs are treated as implicit lineto commands. Hence, implicit lineto commands will be relative if the moveto is relative, and absolute if the moveto is absolute. If a relative moveto (m) appears as the first element of the path, then it is treated as a pair of absolute coordinates. In this case, subsequent pairs of coordinates are treated as relative even though the initial moveto is interpreted as an absolute moveto.", .string u%"M (absolute) m (relative)")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataMovetoCommands/table-1:4:2» : List (Lit × Lit) :=
+  [
+    (.string u%"Start a new sub-path at the given (x,y) coordinates. M (uppercase) indicates that absolute coordinates will follow; m (lowercase) indicates that relative coordinates will follow. If a moveto is followed by multiple pairs of coordinates, the subsequent pairs are treated as implicit lineto commands. Hence, implicit lineto commands will be relative if the moveto is relative, and absolute if the moveto is absolute. If a relative moveto (m) appears as the first element of the path, then it is treated as a pair of absolute coordinates. In this case, subsequent pairs of coordinates are treated as relative even though the initial moveto is interpreted as an absolute moveto.", .string u%"moveto")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataMovetoCommands/table-1:4:3» : List (Lit × Lit) :=
+  [
+    (.string u%"Start a new sub-path at the given (x,y) coordinates. M (uppercase) indicates that absolute coordinates will follow; m (lowercase) indicates that relative coordinates will follow. If a moveto is followed by multiple pairs of coordinates, the subsequent pairs are treated as implicit lineto commands. Hence, implicit lineto commands will be relative if the moveto is relative, and absolute if the moveto is absolute. If a relative moveto (m) appears as the first element of the path, then it is treated as a pair of absolute coordinates. In this case, subsequent pairs of coordinates are treated as relative even though the initial moveto is interpreted as an absolute moveto.", .string u%"(x y)+")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataQuadraticBezierCommands/table-1» : List (Lit × Lit) :=
+  [
+    (.string u%"Q (absolute) q (relative)", .string u%"quadratic Bézier curveto"),
+    (.string u%"T (absolute) t (relative)", .string u%"Shorthand/smooth quadratic Bézier curveto")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataQuadraticBezierCommands/table-1:1» : List (Lit × Lit) :=
+  [
+    (.string u%"Q (absolute) q (relative)", .string u%"quadratic Bézier curveto"),
+    (.string u%"T (absolute) t (relative)", .string u%"Shorthand/smooth quadratic Bézier curveto")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataQuadraticBezierCommands/table-1:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"Q (absolute) q (relative)", .string u%"quadratic Bézier curveto"),
+    (.string u%"T (absolute) t (relative)", .string u%"Shorthand/smooth quadratic Bézier curveto")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataQuadraticBezierCommands/table-1:1:3» : List (Lit × Lit) :=
+  [
+    (.string u%"Q (absolute) q (relative)", .string u%"(x1 y1 x y)+"),
+    (.string u%"T (absolute) t (relative)", .string u%"(x y)+")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataQuadraticBezierCommands/table-1:1:4» : List (Lit × Lit) :=
+  [
+    (.string u%"Q (absolute) q (relative)", .string u%"Draws a quadratic Bézier curve from the current point to (x,y) using (x1,y1) as the control point. Q (uppercase) indicates that absolute coordinates will follow; q (lowercase) indicates that relative coordinates will follow. Multiple sets of coordinates may be specified to draw a polybézier. At the end of the command, the new current point becomes the final (x,y) coordinate pair used in the polybézier."),
+    (.string u%"T (absolute) t (relative)", .string u%"Draws a quadratic Bézier curve from the current point to (x,y). The control point is assumed to be the reflection of the control point on the previous command relative to the current point. (If there is no previous command or if the previous command was not a Q, q, T or t, assume the control point is coincident with the current point.) T (uppercase) indicates that absolute coordinates will follow; t (lowercase) indicates that relative coordinates will follow. At the end of the command, the new current point becomes the final (x,y) coordinate pair used in the polybézier.")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataQuadraticBezierCommands/table-1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"quadratic Bézier curveto", .string u%"Q (absolute) q (relative)"),
+    (.string u%"Shorthand/smooth quadratic Bézier curveto", .string u%"T (absolute) t (relative)")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataQuadraticBezierCommands/table-1:2:1» : List (Lit × Lit) :=
+  [
+    (.string u%"quadratic Bézier curveto", .string u%"Q (absolute) q (relative)"),
+    (.string u%"Shorthand/smooth quadratic Bézier curveto", .string u%"T (absolute) t (relative)")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataQuadraticBezierCommands/table-1:2:3» : List (Lit × Lit) :=
+  [
+    (.string u%"quadratic Bézier curveto", .string u%"(x1 y1 x y)+"),
+    (.string u%"Shorthand/smooth quadratic Bézier curveto", .string u%"(x y)+")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataQuadraticBezierCommands/table-1:2:4» : List (Lit × Lit) :=
+  [
+    (.string u%"quadratic Bézier curveto", .string u%"Draws a quadratic Bézier curve from the current point to (x,y) using (x1,y1) as the control point. Q (uppercase) indicates that absolute coordinates will follow; q (lowercase) indicates that relative coordinates will follow. Multiple sets of coordinates may be specified to draw a polybézier. At the end of the command, the new current point becomes the final (x,y) coordinate pair used in the polybézier."),
+    (.string u%"Shorthand/smooth quadratic Bézier curveto", .string u%"Draws a quadratic Bézier curve from the current point to (x,y). The control point is assumed to be the reflection of the control point on the previous command relative to the current point. (If there is no previous command or if the previous command was not a Q, q, T or t, assume the control point is coincident with the current point.) T (uppercase) indicates that absolute coordinates will follow; t (lowercase) indicates that relative coordinates will follow. At the end of the command, the new current point becomes the final (x,y) coordinate pair used in the polybézier.")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataQuadraticBezierCommands/table-1:3» : List (Lit × Lit) :=
+  [
+    (.string u%"(x1 y1 x y)+", .string u%"Q (absolute) q (relative)"),
+    (.string u%"(x y)+", .string u%"T (absolute) t (relative)")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataQuadraticBezierCommands/table-1:3:1» : List (Lit × Lit) :=
+  [
+    (.string u%"(x1 y1 x y)+", .string u%"Q (absolute) q (relative)"),
+    (.string u%"(x y)+", .string u%"T (absolute) t (relative)")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataQuadraticBezierCommands/table-1:3:2» : List (Lit × Lit) :=
+  [
+    (.string u%"(x1 y1 x y)+", .string u%"quadratic Bézier curveto"),
+    (.string u%"(x y)+", .string u%"Shorthand/smooth quadratic Bézier curveto")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataQuadraticBezierCommands/table-1:3:4» : List (Lit × Lit) :=
+  [
+    (.string u%"(x1 y1 x y)+", .string u%"Draws a quadratic Bézier curve from the current point to (x,y) using (x1,y1) as the control point. Q (uppercase) indicates that absolute coordinates will follow; q (lowercase) indicates that relative coordinates will follow. Multiple sets of coordinates may be specified to draw a polybézier. At the end of the command, the new current point becomes the final (x,y) coordinate pair used in the polybézier."),
+    (.string u%"(x y)+", .string u%"Draws a quadratic Bézier curve from the current point to (x,y). The control point is assumed to be the reflection of the control point on the previous command relative to the current point. (If there is no previous command or if the previous command was not a Q, q, T or t, assume the control point is coincident with the current point.) T (uppercase) indicates that absolute coordinates will follow; t (lowercase) indicates that relative coordinates will follow. At the end of the command, the new current point becomes the final (x,y) coordinate pair used in the polybézier.")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataQuadraticBezierCommands/table-1:4» : List (Lit × Lit) :=
+  [
+    (.string u%"Draws a quadratic Bézier curve from the current point to (x,y) using (x1,y1) as the control point. Q (uppercase) indicates that absolute coordinates will follow; q (lowercase) indicates that relative coordinates will follow. Multiple sets of coordinates may be specified to draw a polybézier. At the end of the command, the new current point becomes the final (x,y) coordinate pair used in the polybézier.", .string u%"Q (absolute) q (relative)"),
+    (.string u%"Draws a quadratic Bézier curve from the current point to (x,y). The control point is assumed to be the reflection of the control point on the previous command relative to the current point. (If there is no previous command or if the previous command was not a Q, q, T or t, assume the control point is coincident with the current point.) T (uppercase) indicates that absolute coordinates will follow; t (lowercase) indicates that relative coordinates will follow. At the end of the command, the new current point becomes the final (x,y) coordinate pair used in the polybézier.", .string u%"T (absolute) t (relative)")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataQuadraticBezierCommands/table-1:4:1» : List (Lit × Lit) :=
+  [
+    (.string u%"Draws a quadratic Bézier curve from the current point to (x,y) using (x1,y1) as the control point. Q (uppercase) indicates that absolute coordinates will follow; q (lowercase) indicates that relative coordinates will follow. Multiple sets of coordinates may be specified to draw a polybézier. At the end of the command, the new current point becomes the final (x,y) coordinate pair used in the polybézier.", .string u%"Q (absolute) q (relative)"),
+    (.string u%"Draws a quadratic Bézier curve from the current point to (x,y). The control point is assumed to be the reflection of the control point on the previous command relative to the current point. (If there is no previous command or if the previous command was not a Q, q, T or t, assume the control point is coincident with the current point.) T (uppercase) indicates that absolute coordinates will follow; t (lowercase) indicates that relative coordinates will follow. At the end of the command, the new current point becomes the final (x,y) coordinate pair used in the polybézier.", .string u%"T (absolute) t (relative)")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataQuadraticBezierCommands/table-1:4:2» : List (Lit × Lit) :=
+  [
+    (.string u%"Draws a quadratic Bézier curve from the current point to (x,y) using (x1,y1) as the control point. Q (uppercase) indicates that absolute coordinates will follow; q (lowercase) indicates that relative coordinates will follow. Multiple sets of coordinates may be specified to draw a polybézier. At the end of the command, the new current point becomes the final (x,y) coordinate pair used in the polybézier.", .string u%"quadratic Bézier curveto"),
+    (.string u%"Draws a quadratic Bézier curve from the current point to (x,y). The control point is assumed to be the reflection of the control point on the previous command relative to the current point. (If there is no previous command or if the previous command was not a Q, q, T or t, assume the control point is coincident with the current point.) T (uppercase) indicates that absolute coordinates will follow; t (lowercase) indicates that relative coordinates will follow. At the end of the command, the new current point becomes the final (x,y) coordinate pair used in the polybézier.", .string u%"Shorthand/smooth quadratic Bézier curveto")]
+
+set_option exponentiation.threshold 16777216 in
+def «PathDataQuadraticBezierCommands/table-1:4:3» : List (Lit × Lit) :=
+  [
+    (.string u%"Draws a quadratic Bézier curve from the current point to (x,y) using (x1,y1) as the control point. Q (uppercase) indicates that absolute coordinates will follow; q (lowercase) indicates that relative coordinates will follow. Multiple sets of coordinates may be specified to draw a polybézier. At the end of the command, the new current point becomes the final (x,y) coordinate pair used in the polybézier.", .string u%"(x1 y1 x y)+"),
+    (.string u%"Draws a quadratic Bézier curve from the current point to (x,y). The control point is assumed to be the reflection of the control point on the previous command relative to the current point. (If there is no previous command or if the previous command was not a Q, q, T or t, assume the control point is coincident with the current point.) T (uppercase) indicates that absolute coordinates will follow; t (lowercase) indicates that relative coordinates will follow. At the end of the command, the new current point becomes the final (x,y) coordinate pair used in the polybézier.", .string u%"(x y)+")]
+
+set_option exponentiation.threshold 16777216 in
+def «PresentationAttributes/table-1» : List (Lit × Lit) :=
+  [
+    (.string u%"cx, cy", .string u%"‘circle’ and ‘ellipse’"),
+    (.string u%"height, width, x, y", .string u%"‘foreignObject’, ‘image’, ‘rect’, ‘svg’, ‘symbol’, and ‘use’"),
+    (.string u%"r", .string u%"‘circle’"),
+    (.string u%"rx, ry", .string u%"‘ellipse’ and ‘rect’"),
+    (.string u%"d", .string u%"‘path’"),
+    (.string u%"fill", .string u%"Any element in the SVG namespace except for animation elements, which have a different ‘fill’ attribute."),
+    (.string u%"transform", .string u%"For historical reasons, the transform property gets represented by different presentation attributes depending on the SVG element it applies to: transform Any element in the SVG namespace with the exception of the ‘pattern’, ‘linearGradient’ and ‘radialGradient’ elements. ‘patternTransform’ ‘pattern’. ‘patternTransform’ gets mapped to the transform CSS property [css-transforms-1]. ‘gradientTransform’ ‘linearGradient’ and ‘radialGradient’ elements. ‘gradientTransform’ gets mapped to the transform CSS property [css-transforms-1]."),
+    (.string u%"alignment-baseline, baseline-shift, clip-path, clip-rule, color, color-interpolation, color-interpolation-filters, cursor, direction, display, dominant-baseline, fill-opacity, fill-rule, filter, flood-color, flood-opacity, font-family, font-size, font-size-adjust, font-stretch, font-style, font-variant, font-weight, glyph-orientation-vertical, image-rendering, letter-spacing, lighting-color, marker-end, marker-mid, marker-start, mask, mask-type, opacity, overflow, paint-order, pointer-events, shape-rendering, stop-color, stop-opacity, stroke, stroke-dasharray, stroke-dashoffset, stroke-linecap, stroke-linejoin, stroke-miterlimit, stroke-opacity, stroke-width, text-anchor, text-decoration, text-overflow, text-rendering, transform-origin, unicode-bidi, vector-effect, visibility, white-space, word-spacing, writing-mode", .string u%"Any element in the SVG namespace.")]
+
+set_option exponentiation.threshold 16777216 in
+def «PresentationAttributes/table-1:1» : List (Lit × Lit) :=
+  [
+    (.string u%"cx, cy", .string u%"‘circle’ and ‘ellipse’"),
+    (.string u%"height, width, x, y", .string u%"‘foreignObject’, ‘image’, ‘rect’, ‘svg’, ‘symbol’, and ‘use’"),
+    (.string u%"r", .string u%"‘circle’"),
+    (.string u%"rx, ry", .string u%"‘ellipse’ and ‘rect’"),
+    (.string u%"d", .string u%"‘path’"),
+    (.string u%"fill", .string u%"Any element in the SVG namespace except for animation elements, which have a different ‘fill’ attribute."),
+    (.string u%"transform", .string u%"For historical reasons, the transform property gets represented by different presentation attributes depending on the SVG element it applies to: transform Any element in the SVG namespace with the exception of the ‘pattern’, ‘linearGradient’ and ‘radialGradient’ elements. ‘patternTransform’ ‘pattern’. ‘patternTransform’ gets mapped to the transform CSS property [css-transforms-1]. ‘gradientTransform’ ‘linearGradient’ and ‘radialGradient’ elements. ‘gradientTransform’ gets mapped to the transform CSS property [css-transforms-1]."),
+    (.string u%"alignment-baseline, baseline-shift, clip-path, clip-rule, color, color-interpolation, color-interpolation-filters, cursor, direction, display, dominant-baseline, fill-opacity, fill-rule, filter, flood-color, flood-opacity, font-family, font-size, font-size-adjust, font-stretch, font-style, font-variant, font-weight, glyph-orientation-vertical, image-rendering, letter-spacing, lighting-color, marker-end, marker-mid, marker-start, mask, mask-type, opacity, overflow, paint-order, pointer-events, shape-rendering, stop-color, stop-opacity, stroke, stroke-dasharray, stroke-dashoffset, stroke-linecap, stroke-linejoin, stroke-miterlimit, stroke-opacity, stroke-width, text-anchor, text-decoration, text-overflow, text-rendering, transform-origin, unicode-bidi, vector-effect, visibility, white-space, word-spacing, writing-mode", .string u%"Any element in the SVG namespace.")]
+
+set_option exponentiation.threshold 16777216 in
+def «PresentationAttributes/table-1:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"cx, cy", .string u%"‘circle’ and ‘ellipse’"),
+    (.string u%"height, width, x, y", .string u%"‘foreignObject’, ‘image’, ‘rect’, ‘svg’, ‘symbol’, and ‘use’"),
+    (.string u%"r", .string u%"‘circle’"),
+    (.string u%"rx, ry", .string u%"‘ellipse’ and ‘rect’"),
+    (.string u%"d", .string u%"‘path’"),
+    (.string u%"fill", .string u%"Any element in the SVG namespace except for animation elements, which have a different ‘fill’ attribute."),
+    (.string u%"transform", .string u%"For historical reasons, the transform property gets represented by different presentation attributes depending on the SVG element it applies to: transform Any element in the SVG namespace with the exception of the ‘pattern’, ‘linearGradient’ and ‘radialGradient’ elements. ‘patternTransform’ ‘pattern’. ‘patternTransform’ gets mapped to the transform CSS property [css-transforms-1]. ‘gradientTransform’ ‘linearGradient’ and ‘radialGradient’ elements. ‘gradientTransform’ gets mapped to the transform CSS property [css-transforms-1]."),
+    (.string u%"alignment-baseline, baseline-shift, clip-path, clip-rule, color, color-interpolation, color-interpolation-filters, cursor, direction, display, dominant-baseline, fill-opacity, fill-rule, filter, flood-color, flood-opacity, font-family, font-size, font-size-adjust, font-stretch, font-style, font-variant, font-weight, glyph-orientation-vertical, image-rendering, letter-spacing, lighting-color, marker-end, marker-mid, marker-start, mask, mask-type, opacity, overflow, paint-order, pointer-events, shape-rendering, stop-color, stop-opacity, stroke, stroke-dasharray, stroke-dashoffset, stroke-linecap, stroke-linejoin, stroke-miterlimit, stroke-opacity, stroke-width, text-anchor, text-decoration, text-overflow, text-rendering, transform-origin, unicode-bidi, vector-effect, visibility, white-space, word-spacing, writing-mode", .string u%"Any element in the SVG namespace.")]
+
+set_option exponentiation.threshold 16777216 in
+def «PresentationAttributes/table-1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"‘circle’ and ‘ellipse’", .string u%"cx, cy"),
+    (.string u%"‘foreignObject’, ‘image’, ‘rect’, ‘svg’, ‘symbol’, and ‘use’", .string u%"height, width, x, y"),
+    (.string u%"‘circle’", .string u%"r"),
+    (.string u%"‘ellipse’ and ‘rect’", .string u%"rx, ry"),
+    (.string u%"‘path’", .string u%"d"),
+    (.string u%"Any element in the SVG namespace except for animation elements, which have a different ‘fill’ attribute.", .string u%"fill"),
+    (.string u%"For historical reasons, the transform property gets represented by different presentation attributes depending on the SVG element it applies to: transform Any element in the SVG namespace with the exception of the ‘pattern’, ‘linearGradient’ and ‘radialGradient’ elements. ‘patternTransform’ ‘pattern’. ‘patternTransform’ gets mapped to the transform CSS property [css-transforms-1]. ‘gradientTransform’ ‘linearGradient’ and ‘radialGradient’ elements. ‘gradientTransform’ gets mapped to the transform CSS property [css-transforms-1].", .string u%"transform"),
+    (.string u%"Any element in the SVG namespace.", .string u%"alignment-baseline, baseline-shift, clip-path, clip-rule, color, color-interpolation, color-interpolation-filters, cursor, direction, display, dominant-baseline, fill-opacity, fill-rule, filter, flood-color, flood-opacity, font-family, font-size, font-size-adjust, font-stretch, font-style, font-variant, font-weight, glyph-orientation-vertical, image-rendering, letter-spacing, lighting-color, marker-end, marker-mid, marker-start, mask, mask-type, opacity, overflow, paint-order, pointer-events, shape-rendering, stop-color, stop-opacity, stroke, stroke-dasharray, stroke-dashoffset, stroke-linecap, stroke-linejoin, stroke-miterlimit, stroke-opacity, stroke-width, text-anchor, text-decoration, text-overflow, text-rendering, transform-origin, unicode-bidi, vector-effect, visibility, white-space, word-spacing, writing-mode")]
+
+set_option exponentiation.threshold 16777216 in
+def «PresentationAttributes/table-1:2:1» : List (Lit × Lit) :=
+  [
+    (.string u%"‘circle’ and ‘ellipse’", .string u%"cx, cy"),
+    (.string u%"‘foreignObject’, ‘image’, ‘rect’, ‘svg’, ‘symbol’, and ‘use’", .string u%"height, width, x, y"),
+    (.string u%"‘circle’", .string u%"r"),
+    (.string u%"‘ellipse’ and ‘rect’", .string u%"rx, ry"),
+    (.string u%"‘path’", .string u%"d"),
+    (.string u%"Any element in the SVG namespace except for animation elements, which have a different ‘fill’ attribute.", .string u%"fill"),
+    (.string u%"For historical reasons, the transform property gets represented by different presentation attributes depending on the SVG element it applies to: transform Any element in the SVG namespace with the exception of the ‘pattern’, ‘linearGradient’ and ‘radialGradient’ elements. ‘patternTransform’ ‘pattern’. ‘patternTransform’ gets mapped to the transform CSS property [css-transforms-1]. ‘gradientTransform’ ‘linearGradient’ and ‘radialGradient’ elements. ‘gradientTransform’ gets mapped to the transform CSS property [css-transforms-1].", .string u%"transform"),
+    (.string u%"Any element in the SVG namespace.", .string u%"alignment-baseline, baseline-shift, clip-path, clip-rule, color, color-interpolation, color-interpolation-filters, cursor, direction, display, dominant-baseline, fill-opacity, fill-rule, filter, flood-color, flood-opacity, font-family, font-size, font-size-adjust, font-stretch, font-style, font-variant, font-weight, glyph-orientation-vertical, image-rendering, letter-spacing, lighting-color, marker-end, marker-mid, marker-start, mask, mask-type, opacity, overflow, paint-order, pointer-events, shape-rendering, stop-color, stop-opacity, stroke, stroke-dasharray, stroke-dashoffset, stroke-linecap, stroke-linejoin, stroke-miterlimit, stroke-opacity, stroke-width, text-anchor, text-decoration, text-overflow, text-rendering, transform-origin, unicode-bidi, vector-effect, visibility, white-space, word-spacing, writing-mode")]
+
+set_option exponentiation.threshold 16777216 in
+def «SVGEvents/table-5» : List (Lit × Lit) :=
+  [
+    (.string u%"load The load event is dispatched only to structurally external elements and to the Window, when the corresponding external resources have finished loading. Note that due to it's relationship with Window the load event on ‘svg’ elements is only dispatched when all resources in the document have been completely loaded. The load event and the error event on structurally external elements are mutually exclusive, only one of these events must be dispatched when processing the element in question. load events do not bubble and are not cancelable. In previous SVG specifications the load event was called SVGLoad and could be dispatched immediately after parsing an element but before the related resource(s) were fully loaded.", .string u%"(same)"),
+    (.string u%"unload Only applicable to outermost svg elements. The unload event occurs when the DOM implementation removes a document from a window or frame. unload events do not bubble and are not cancelable.", .string u%"(same)"),
+    (.string u%"error The error event occurs when a structurally external element does not load properly or when an error occurs during script execution. error events bubble but are not cancelable.", .string u%"(same)"),
+    (.string u%"beginEvent Occurs when an animation element begins. For details, see the description of Interface TimeEvent in the SMIL Animation specification.", .string u%"none"),
+    (.string u%"endEvent Occurs when an animation element ends. For details, see the description of Interface TimeEvent in the SMIL Animation specification.", .string u%"none"),
+    (.string u%"repeatEvent Occurs when an animation element repeats. It is raised each time the element repeats, after the first iteration. For details, see the description of Interface TimeEvent in the SMIL Animation specification.", .string u%"none")]
+
+set_option exponentiation.threshold 16777216 in
+def «SVGEvents/table-5:1» : List (Lit × Lit) :=
+  [
+    (.string u%"load The load event is dispatched only to structurally external elements and to the Window, when the corresponding external resources have finished loading. Note that due to it's relationship with Window the load event on ‘svg’ elements is only dispatched when all resources in the document have been completely loaded. The load event and the error event on structurally external elements are mutually exclusive, only one of these events must be dispatched when processing the element in question. load events do not bubble and are not cancelable. In previous SVG specifications the load event was called SVGLoad and could be dispatched immediately after parsing an element but before the related resource(s) were fully loaded.", .string u%"(same)"),
+    (.string u%"unload Only applicable to outermost svg elements. The unload event occurs when the DOM implementation removes a document from a window or frame. unload events do not bubble and are not cancelable.", .string u%"(same)"),
+    (.string u%"error The error event occurs when a structurally external element does not load properly or when an error occurs during script execution. error events bubble but are not cancelable.", .string u%"(same)"),
+    (.string u%"beginEvent Occurs when an animation element begins. For details, see the description of Interface TimeEvent in the SMIL Animation specification.", .string u%"none"),
+    (.string u%"endEvent Occurs when an animation element ends. For details, see the description of Interface TimeEvent in the SMIL Animation specification.", .string u%"none"),
+    (.string u%"repeatEvent Occurs when an animation element repeats. It is raised each time the element repeats, after the first iteration. For details, see the description of Interface TimeEvent in the SMIL Animation specification.", .string u%"none")]
+
+set_option exponentiation.threshold 16777216 in
+def «SVGEvents/table-5:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"load The load event is dispatched only to structurally external elements and to the Window, when the corresponding external resources have finished loading. Note that due to it's relationship with Window the load event on ‘svg’ elements is only dispatched when all resources in the document have been completely loaded. The load event and the error event on structurally external elements are mutually exclusive, only one of these events must be dispatched when processing the element in question. load events do not bubble and are not cancelable. In previous SVG specifications the load event was called SVGLoad and could be dispatched immediately after parsing an element but before the related resource(s) were fully loaded.", .string u%"(same)"),
+    (.string u%"unload Only applicable to outermost svg elements. The unload event occurs when the DOM implementation removes a document from a window or frame. unload events do not bubble and are not cancelable.", .string u%"(same)"),
+    (.string u%"error The error event occurs when a structurally external element does not load properly or when an error occurs during script execution. error events bubble but are not cancelable.", .string u%"(same)"),
+    (.string u%"beginEvent Occurs when an animation element begins. For details, see the description of Interface TimeEvent in the SMIL Animation specification.", .string u%"none"),
+    (.string u%"endEvent Occurs when an animation element ends. For details, see the description of Interface TimeEvent in the SMIL Animation specification.", .string u%"none"),
+    (.string u%"repeatEvent Occurs when an animation element repeats. It is raised each time the element repeats, after the first iteration. For details, see the description of Interface TimeEvent in the SMIL Animation specification.", .string u%"none")]
+
+set_option exponentiation.threshold 16777216 in
+def «SVGEvents/table-5:1:3» : List (Lit × Lit) :=
+  [
+    (.string u%"load The load event is dispatched only to structurally external elements and to the Window, when the corresponding external resources have finished loading. Note that due to it's relationship with Window the load event on ‘svg’ elements is only dispatched when all resources in the document have been completely loaded. The load event and the error event on structurally external elements are mutually exclusive, only one of these events must be dispatched when processing the element in question. load events do not bubble and are not cancelable. In previous SVG specifications the load event was called SVGLoad and could be dispatched immediately after parsing an element but before the related resource(s) were fully loaded.", .string u%"none"),
+    (.string u%"unload Only applicable to outermost svg elements. The unload event occurs when the DOM implementation removes a document from a window or frame. unload events do not bubble and are not cancelable.", .string u%"none"),
+    (.string u%"error The error event occurs when a structurally external element does not load properly or when an error occurs during script execution. error events bubble but are not cancelable.", .string u%"none"),
+    (.string u%"beginEvent Occurs when an animation element begins. For details, see the description of Interface TimeEvent in the SMIL Animation specification.", .string u%"none"),
+    (.string u%"endEvent Occurs when an animation element ends. For details, see the description of Interface TimeEvent in the SMIL Animation specification.", .string u%"none"),
+    (.string u%"repeatEvent Occurs when an animation element repeats. It is raised each time the element repeats, after the first iteration. For details, see the description of Interface TimeEvent in the SMIL Animation specification.", .string u%"none")]
+
+set_option exponentiation.threshold 16777216 in
+def «SVGEvents/table-5:1:4» : List (Lit × Lit) :=
+  [
+    (.string u%"load The load event is dispatched only to structurally external elements and to the Window, when the corresponding external resources have finished loading. Note that due to it's relationship with Window the load event on ‘svg’ elements is only dispatched when all resources in the document have been completely loaded. The load event and the error event on structurally external elements are mutually exclusive, only one of these events must be dispatched when processing the element in question. load events do not bubble and are not cancelable. In previous SVG specifications the load event was called SVGLoad and could be dispatched immediately after parsing an element but before the related resource(s) were fully loaded.", .string u%"onload"),
+    (.string u%"unload Only applicable to outermost svg elements. The unload event occurs when the DOM implementation removes a document from a window or frame. unload events do not bubble and are not cancelable.", .string u%"onunload"),
+    (.string u%"error The error event occurs when a structurally external element does not load properly or when an error occurs during script execution. error events bubble but are not cancelable.", .string u%"onerror"),
+    (.string u%"beginEvent Occurs when an animation element begins. For details, see the description of Interface TimeEvent in the SMIL Animation specification.", .string u%"onbegin"),
+    (.string u%"endEvent Occurs when an animation element ends. For details, see the description of Interface TimeEvent in the SMIL Animation specification.", .string u%"onend"),
+    (.string u%"repeatEvent Occurs when an animation element repeats. It is raised each time the element repeats, after the first iteration. For details, see the description of Interface TimeEvent in the SMIL Animation specification.", .string u%"onrepeat")]
+
+set_option exponentiation.threshold 16777216 in
+def «SVGEvents/table-5:4» : List (Lit × Lit) :=
+  [
+    (.string u%"onload", .string u%"load The load event is dispatched only to structurally external elements and to the Window, when the corresponding external resources have finished loading. Note that due to it's relationship with Window the load event on ‘svg’ elements is only dispatched when all resources in the document have been completely loaded. The load event and the error event on structurally external elements are mutually exclusive, only one of these events must be dispatched when processing the element in question. load events do not bubble and are not cancelable. In previous SVG specifications the load event was called SVGLoad and could be dispatched immediately after parsing an element but before the related resource(s) were fully loaded."),
+    (.string u%"onunload", .string u%"unload Only applicable to outermost svg elements. The unload event occurs when the DOM implementation removes a document from a window or frame. unload events do not bubble and are not cancelable."),
+    (.string u%"onerror", .string u%"error The error event occurs when a structurally external element does not load properly or when an error occurs during script execution. error events bubble but are not cancelable."),
+    (.string u%"onbegin", .string u%"beginEvent Occurs when an animation element begins. For details, see the description of Interface TimeEvent in the SMIL Animation specification."),
+    (.string u%"onend", .string u%"endEvent Occurs when an animation element ends. For details, see the description of Interface TimeEvent in the SMIL Animation specification."),
+    (.string u%"onrepeat", .string u%"repeatEvent Occurs when an animation element repeats. It is raised each time the element repeats, after the first iteration. For details, see the description of Interface TimeEvent in the SMIL Animation specification.")]
+
+set_option exponentiation.threshold 16777216 in
+def «SVGEvents/table-5:4:1» : List (Lit × Lit) :=
+  [
+    (.string u%"onload", .string u%"load The load event is dispatched only to structurally external elements and to the Window, when the corresponding external resources have finished loading. Note that due to it's relationship with Window the load event on ‘svg’ elements is only dispatched when all resources in the document have been completely loaded. The load event and the error event on structurally external elements are mutually exclusive, only one of these events must be dispatched when processing the element in question. load events do not bubble and are not cancelable. In previous SVG specifications the load event was called SVGLoad and could be dispatched immediately after parsing an element but before the related resource(s) were fully loaded."),
+    (.string u%"onunload", .string u%"unload Only applicable to outermost svg elements. The unload event occurs when the DOM implementation removes a document from a window or frame. unload events do not bubble and are not cancelable."),
+    (.string u%"onerror", .string u%"error The error event occurs when a structurally external element does not load properly or when an error occurs during script execution. error events bubble but are not cancelable."),
+    (.string u%"onbegin", .string u%"beginEvent Occurs when an animation element begins. For details, see the description of Interface TimeEvent in the SMIL Animation specification."),
+    (.string u%"onend", .string u%"endEvent Occurs when an animation element ends. For details, see the description of Interface TimeEvent in the SMIL Animation specification."),
+    (.string u%"onrepeat", .string u%"repeatEvent Occurs when an animation element repeats. It is raised each time the element repeats, after the first iteration. For details, see the description of Interface TimeEvent in the SMIL Animation specification.")]
+
+def «SVGEvents/table-5:4:2» : List (Lit × Lit) :=
+  [
+    (.string u%"onload", .string u%"(same)"),
+    (.string u%"onunload", .string u%"(same)"),
+    (.string u%"onerror", .string u%"(same)"),
+    (.string u%"onbegin", .string u%"none"),
+    (.string u%"onend", .string u%"none"),
+    (.string u%"onrepeat", .string u%"none")]
+
+def «SVGEvents/table-5:4:3» : List (Lit × Lit) :=
+  [
+    (.string u%"onload", .string u%"none"),
+    (.string u%"onunload", .string u%"none"),
+    (.string u%"onerror", .string u%"none"),
+    (.string u%"onbegin", .string u%"none"),
+    (.string u%"onend", .string u%"none"),
+    (.string u%"onrepeat", .string u%"none")]
+
+set_option exponentiation.threshold 16777216 in
+def «SVGFragmentIdentifiersDefinitions/production-1:1» : List (Lit × Lit) :=
+  [
+    (.string u%"SVGFragmentIdentifier", .string u%"SVGFragmentIdentifier"),
+    (.string u%"BareName", .string u%"BareName"),
+    (.string u%"SVGViewSpec", .string u%"SVGViewSpec"),
+    (.string u%"SVGViewAttributes", .string u%"SVGViewAttributes"),
+    (.string u%"SVGViewAttribute", .string u%"SVGViewAttribute"),
+    (.string u%"viewBoxSpec", .string u%"viewBoxSpec"),
+    (.string u%"preserveAspectRatioSpec", .string u%"preserveAspectRatioSpec"),
+    (.string u%"transformSpec", .string u%"transformSpec")]
+
+set_option exponentiation.threshold 16777216 in
+def «Sizing/table-1» : List (Lit × Lit) :=
+  [
+    (.string u%"‘svg’", .string u%"auto"),
+    (.string u%"‘image’", .string u%"auto"),
+    (.string u%"All other elements", .string u%"auto")]
+
+set_option exponentiation.threshold 16777216 in
+def «Sizing/table-1:1» : List (Lit × Lit) :=
+  [
+    (.string u%"‘svg’", .string u%"auto"),
+    (.string u%"‘image’", .string u%"auto"),
+    (.string u%"All other elements", .string u%"auto")]
+
+set_option exponentiation.threshold 16777216 in
+def «Sizing/table-1:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"‘svg’", .string u%"auto"),
+    (.string u%"‘image’", .string u%"auto"),
+    (.string u%"All other elements", .string u%"auto")]
+
+set_option exponentiation.threshold 16777216 in
+def «Sizing/table-1:1:3» : List (Lit × Lit) :=
+  [
+    (.string u%"‘svg’", .string u%"100%"),
+    (.string u%"‘image’", .string u%"Calculated from the referenced image's intrinsic dimensions and aspect ratio, according to the CSS Default Sizing Algorithm"),
+    (.string u%"All other elements", .string u%"0")]
+
+set_option exponentiation.threshold 16777216 in
+def «Sizing/table-1:3» : List (Lit × Lit) :=
+  [
+    (.string u%"100%", .string u%"‘svg’"),
+    (.string u%"Calculated from the referenced image's intrinsic dimensions and aspect ratio, according to the CSS Default Sizing Algorithm", .string u%"‘image’"),
+    (.string u%"0", .string u%"All other elements")]
+
+set_option exponentiation.threshold 16777216 in
+def «Sizing/table-1:3:1» : List (Lit × Lit) :=
+  [
+    (.string u%"100%", .string u%"‘svg’"),
+    (.string u%"Calculated from the referenced image's intrinsic dimensions and aspect ratio, according to the CSS Default Sizing Algorithm", .string u%"‘image’"),
+    (.string u%"0", .string u%"All other elements")]
+
+set_option exponentiation.threshold 16777216 in
+def «Sizing/table-1:3:2» : List (Lit × Lit) :=
+  [
+    (.string u%"100%", .string u%"auto"),
+    (.string u%"Calculated from the referenced image's intrinsic dimensions and aspect ratio, according to the CSS Default Sizing Algorithm", .string u%"auto"),
+    (.string u%"0", .string u%"auto")]
+
+set_option exponentiation.threshold 16777216 in
+def «VectorEffectsCalculation/table-1» : List (Lit × Lit) :=
+  [
+    (.string u%"non-scaling-size", .string u%"x viewport y viewport 1 = CTM ⋅ 0 0 1 + CTM det CTM ⋅ 1 0 0 0 1 0 0 0 0 ⋅ x f y f 1"),
+    (.string u%"non-rotation", .string u%"x viewport y viewport 1 = CTM ⋅ 0 0 1 + det CTM ⋅ 1 0 0 0 1 0 0 0 0 ⋅ x f y f 1"),
+    (.string u%"non-scaling-size non-rotation", .string u%"x viewport y viewport 1 = CTM ⋅ 0 0 1 + 1 0 0 0 1 0 0 0 0 ⋅ x f y f 1"),
+    (.string u%"fixed-position", .string u%"x viewport y viewport 1 = x o y o 1 + CTM ⋅ 1 0 0 0 1 0 0 0 0 ⋅ x f y f 1"),
+    (.string u%"fixed-position non-scaling-size", .string u%"x viewport y viewport 1 = x o y o 1 + CTM det CTM ⋅ 1 0 0 0 1 0 0 0 0 ⋅ x f y f 1"),
+    (.string u%"fixed-position non-rotation", .string u%"x viewport y viewport 1 = x o y o 1 + det CTM ⋅ 1 0 0 0 1 0 0 0 0 ⋅ x f y f 1"),
+    (.string u%"fixed-position non-scaling-size non-rotation", .string u%"x viewport y viewport 1 = x o y o 1 + 1 0 0 0 1 0 0 0 0 ⋅ x f y f 1")]
+
+set_option exponentiation.threshold 16777216 in
+def «VectorEffectsCalculation/table-1:1» : List (Lit × Lit) :=
+  [
+    (.string u%"non-scaling-size", .string u%"x viewport y viewport 1 = CTM ⋅ 0 0 1 + CTM det CTM ⋅ 1 0 0 0 1 0 0 0 0 ⋅ x f y f 1"),
+    (.string u%"non-rotation", .string u%"x viewport y viewport 1 = CTM ⋅ 0 0 1 + det CTM ⋅ 1 0 0 0 1 0 0 0 0 ⋅ x f y f 1"),
+    (.string u%"non-scaling-size non-rotation", .string u%"x viewport y viewport 1 = CTM ⋅ 0 0 1 + 1 0 0 0 1 0 0 0 0 ⋅ x f y f 1"),
+    (.string u%"fixed-position", .string u%"x viewport y viewport 1 = x o y o 1 + CTM ⋅ 1 0 0 0 1 0 0 0 0 ⋅ x f y f 1"),
+    (.string u%"fixed-position non-scaling-size", .string u%"x viewport y viewport 1 = x o y o 1 + CTM det CTM ⋅ 1 0 0 0 1 0 0 0 0 ⋅ x f y f 1"),
+    (.string u%"fixed-position non-rotation", .string u%"x viewport y viewport 1 = x o y o 1 + det CTM ⋅ 1 0 0 0 1 0 0 0 0 ⋅ x f y f 1"),
+    (.string u%"fixed-position non-scaling-size non-rotation", .string u%"x viewport y viewport 1 = x o y o 1 + 1 0 0 0 1 0 0 0 0 ⋅ x f y f 1")]
+
+set_option exponentiation.threshold 16777216 in
+def «VectorEffectsCalculation/table-1:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"non-scaling-size", .string u%"x viewport y viewport 1 = CTM ⋅ 0 0 1 + CTM det CTM ⋅ 1 0 0 0 1 0 0 0 0 ⋅ x f y f 1"),
+    (.string u%"non-rotation", .string u%"x viewport y viewport 1 = CTM ⋅ 0 0 1 + det CTM ⋅ 1 0 0 0 1 0 0 0 0 ⋅ x f y f 1"),
+    (.string u%"non-scaling-size non-rotation", .string u%"x viewport y viewport 1 = CTM ⋅ 0 0 1 + 1 0 0 0 1 0 0 0 0 ⋅ x f y f 1"),
+    (.string u%"fixed-position", .string u%"x viewport y viewport 1 = x o y o 1 + CTM ⋅ 1 0 0 0 1 0 0 0 0 ⋅ x f y f 1"),
+    (.string u%"fixed-position non-scaling-size", .string u%"x viewport y viewport 1 = x o y o 1 + CTM det CTM ⋅ 1 0 0 0 1 0 0 0 0 ⋅ x f y f 1"),
+    (.string u%"fixed-position non-rotation", .string u%"x viewport y viewport 1 = x o y o 1 + det CTM ⋅ 1 0 0 0 1 0 0 0 0 ⋅ x f y f 1"),
+    (.string u%"fixed-position non-scaling-size non-rotation", .string u%"x viewport y viewport 1 = x o y o 1 + 1 0 0 0 1 0 0 0 0 ⋅ x f y f 1")]
+
+set_option exponentiation.threshold 16777216 in
+def «VectorEffectsCalculation/table-1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"x viewport y viewport 1 = CTM ⋅ 0 0 1 + CTM det CTM ⋅ 1 0 0 0 1 0 0 0 0 ⋅ x f y f 1", .string u%"non-scaling-size"),
+    (.string u%"x viewport y viewport 1 = CTM ⋅ 0 0 1 + det CTM ⋅ 1 0 0 0 1 0 0 0 0 ⋅ x f y f 1", .string u%"non-rotation"),
+    (.string u%"x viewport y viewport 1 = CTM ⋅ 0 0 1 + 1 0 0 0 1 0 0 0 0 ⋅ x f y f 1", .string u%"non-scaling-size non-rotation"),
+    (.string u%"x viewport y viewport 1 = x o y o 1 + CTM ⋅ 1 0 0 0 1 0 0 0 0 ⋅ x f y f 1", .string u%"fixed-position"),
+    (.string u%"x viewport y viewport 1 = x o y o 1 + CTM det CTM ⋅ 1 0 0 0 1 0 0 0 0 ⋅ x f y f 1", .string u%"fixed-position non-scaling-size"),
+    (.string u%"x viewport y viewport 1 = x o y o 1 + det CTM ⋅ 1 0 0 0 1 0 0 0 0 ⋅ x f y f 1", .string u%"fixed-position non-rotation"),
+    (.string u%"x viewport y viewport 1 = x o y o 1 + 1 0 0 0 1 0 0 0 0 ⋅ x f y f 1", .string u%"fixed-position non-scaling-size non-rotation")]
+
+set_option exponentiation.threshold 16777216 in
+def «VectorEffectsCalculation/table-1:2:1» : List (Lit × Lit) :=
+  [
+    (.string u%"x viewport y viewport 1 = CTM ⋅ 0 0 1 + CTM det CTM ⋅ 1 0 0 0 1 0 0 0 0 ⋅ x f y f 1", .string u%"non-scaling-size"),
+    (.string u%"x viewport y viewport 1 = CTM ⋅ 0 0 1 + det CTM ⋅ 1 0 0 0 1 0 0 0 0 ⋅ x f y f 1", .string u%"non-rotation"),
+    (.string u%"x viewport y viewport 1 = CTM ⋅ 0 0 1 + 1 0 0 0 1 0 0 0 0 ⋅ x f y f 1", .string u%"non-scaling-size non-rotation"),
+    (.string u%"x viewport y viewport 1 = x o y o 1 + CTM ⋅ 1 0 0 0 1 0 0 0 0 ⋅ x f y f 1", .string u%"fixed-position"),
+    (.string u%"x viewport y viewport 1 = x o y o 1 + CTM det CTM ⋅ 1 0 0 0 1 0 0 0 0 ⋅ x f y f 1", .string u%"fixed-position non-scaling-size"),
+    (.string u%"x viewport y viewport 1 = x o y o 1 + det CTM ⋅ 1 0 0 0 1 0 0 0 0 ⋅ x f y f 1", .string u%"fixed-position non-rotation"),
+    (.string u%"x viewport y viewport 1 = x o y o 1 + 1 0 0 0 1 0 0 0 0 ⋅ x f y f 1", .string u%"fixed-position non-scaling-size non-rotation")]
+
+set_option exponentiation.threshold 16777216 in
+def «animated-mode/table-1» : List (Lit × Lit) :=
+  [
+    (.string u%"script execution", .string u%"no"),
+    (.string u%"external references", .string u%"yes"),
+    (.string u%"declarative animation", .string u%"yes"),
+    (.string u%"interactivity", .string u%"no")]
+
+set_option exponentiation.threshold 16777216 in
+def «animated-mode/table-1:1» : List (Lit × Lit) :=
+  [
+    (.string u%"script execution", .string u%"no"),
+    (.string u%"external references", .string u%"yes"),
+    (.string u%"declarative animation", .string u%"yes"),
+    (.string u%"interactivity", .string u%"no")]
+
+set_option exponentiation.threshold 16777216 in
+def «animated-mode/table-1:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"script execution", .string u%"no"),
+    (.string u%"external references", .string u%"yes"),
+    (.string u%"declarative animation", .string u%"yes"),
+    (.string u%"interactivity", .string u%"no")]
+
+set_option exponentiation.threshold 16777216 in
+def «chapter-7/table-1» : List (Lit × Lit) :=
+  [
+    (.string u%"cx, cy", .string u%"<length-percentage>"),
+    (.string u%"r", .string u%"<length-percentage>"),
+    (.string u%"rx, ry", .string u%"<length-percentage> | auto"),
+    (.string u%"width, height", .string u%"<length-percentage> | auto")]
+
+set_option exponentiation.threshold 16777216 in
+def «chapter-7/table-1:1» : List (Lit × Lit) :=
+  [
+    (.string u%"cx, cy", .string u%"<length-percentage>"),
+    (.string u%"r", .string u%"<length-percentage>"),
+    (.string u%"rx, ry", .string u%"<length-percentage> | auto"),
+    (.string u%"width, height", .string u%"<length-percentage> | auto")]
+
+set_option exponentiation.threshold 16777216 in
+def «chapter-7/table-1:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"cx, cy", .string u%"<length-percentage>"),
+    (.string u%"r", .string u%"<length-percentage>"),
+    (.string u%"rx, ry", .string u%"<length-percentage> | auto"),
+    (.string u%"width, height", .string u%"<length-percentage> | auto")]
+
+def «chapter-7/table-1:1:3» : List (Lit × Lit) :=
+  [
+    (.string u%"cx, cy", .string u%"0"),
+    (.string u%"r", .string u%"0"),
+    (.string u%"rx, ry", .string u%"auto"),
+    (.string u%"width, height", .string u%"auto")]
+
+def «chapter-7/table-1:1:4» : List (Lit × Lit) :=
+  [
+    (.string u%"cx, cy", .string u%"yes"),
+    (.string u%"r", .string u%"no"),
+    (.string u%"rx, ry", .string u%"no"),
+    (.string u%"width, height", .string u%"no")]
+
+set_option exponentiation.threshold 16777216 in
+def «chapter-7/table-1:1:5» : List (Lit × Lit) :=
+  [
+    (.string u%"cx, cy", .string u%"the specified value (kept as-is)"),
+    (.string u%"r", .string u%"0"),
+    (.string u%"rx, ry", .string u%"auto"),
+    (.string u%"width, height", .string u%"auto")]
+
+set_option exponentiation.threshold 16777216 in
+def «chapter-7/table-1:1:6» : List (Lit × Lit) :=
+  [
+    (.string u%"cx, cy", .string u%"the negative value (translates the shape)"),
+    (.string u%"r", .string u%"0; a ‘circle’ with r = 0 is not rendered"),
+    (.string u%"rx, ry", .string u%"resolved as auto: equal to the used value of the other radius, or 0 if the other radius is also auto or negative. An ‘ellipse’ with a resolved radius of 0 is not rendered."),
+    (.string u%"width, height", .string u%"resolved as auto per the sizing table: 100% for the outermost ‘svg’, the intrinsic size for ‘image’, and 0 for all other elements.")]
+
+set_option exponentiation.threshold 16777216 in
+def «chapter-7/table-1:6» : List (Lit × Lit) :=
+  [
+    (.string u%"the negative value (translates the shape)", .string u%"cx, cy"),
+    (.string u%"0; a ‘circle’ with r = 0 is not rendered", .string u%"r"),
+    (.string u%"resolved as auto: equal to the used value of the other radius, or 0 if the other radius is also auto or negative. An ‘ellipse’ with a resolved radius of 0 is not rendered.", .string u%"rx, ry"),
+    (.string u%"resolved as auto per the sizing table: 100% for the outermost ‘svg’, the intrinsic size for ‘image’, and 0 for all other elements.", .string u%"width, height")]
+
+set_option exponentiation.threshold 16777216 in
+def «chapter-7/table-1:6:1» : List (Lit × Lit) :=
+  [
+    (.string u%"the negative value (translates the shape)", .string u%"cx, cy"),
+    (.string u%"0; a ‘circle’ with r = 0 is not rendered", .string u%"r"),
+    (.string u%"resolved as auto: equal to the used value of the other radius, or 0 if the other radius is also auto or negative. An ‘ellipse’ with a resolved radius of 0 is not rendered.", .string u%"rx, ry"),
+    (.string u%"resolved as auto per the sizing table: 100% for the outermost ‘svg’, the intrinsic size for ‘image’, and 0 for all other elements.", .string u%"width, height")]
+
+set_option exponentiation.threshold 16777216 in
+def «chapter-7/table-1:6:2» : List (Lit × Lit) :=
+  [
+    (.string u%"the negative value (translates the shape)", .string u%"<length-percentage>"),
+    (.string u%"0; a ‘circle’ with r = 0 is not rendered", .string u%"<length-percentage>"),
+    (.string u%"resolved as auto: equal to the used value of the other radius, or 0 if the other radius is also auto or negative. An ‘ellipse’ with a resolved radius of 0 is not rendered.", .string u%"<length-percentage> | auto"),
+    (.string u%"resolved as auto per the sizing table: 100% for the outermost ‘svg’, the intrinsic size for ‘image’, and 0 for all other elements.", .string u%"<length-percentage> | auto")]
+
+set_option exponentiation.threshold 16777216 in
+def «chapter-7/table-1:6:3» : List (Lit × Lit) :=
+  [
+    (.string u%"the negative value (translates the shape)", .string u%"0"),
+    (.string u%"0; a ‘circle’ with r = 0 is not rendered", .string u%"0"),
+    (.string u%"resolved as auto: equal to the used value of the other radius, or 0 if the other radius is also auto or negative. An ‘ellipse’ with a resolved radius of 0 is not rendered.", .string u%"auto"),
+    (.string u%"resolved as auto per the sizing table: 100% for the outermost ‘svg’, the intrinsic size for ‘image’, and 0 for all other elements.", .string u%"auto")]
+
+set_option exponentiation.threshold 16777216 in
+def «chapter-7/table-1:6:4» : List (Lit × Lit) :=
+  [
+    (.string u%"the negative value (translates the shape)", .string u%"yes"),
+    (.string u%"0; a ‘circle’ with r = 0 is not rendered", .string u%"no"),
+    (.string u%"resolved as auto: equal to the used value of the other radius, or 0 if the other radius is also auto or negative. An ‘ellipse’ with a resolved radius of 0 is not rendered.", .string u%"no"),
+    (.string u%"resolved as auto per the sizing table: 100% for the outermost ‘svg’, the intrinsic size for ‘image’, and 0 for all other elements.", .string u%"no")]
+
+set_option exponentiation.threshold 16777216 in
+def «chapter-7/table-1:6:5» : List (Lit × Lit) :=
+  [
+    (.string u%"the negative value (translates the shape)", .string u%"the specified value (kept as-is)"),
+    (.string u%"0; a ‘circle’ with r = 0 is not rendered", .string u%"0"),
+    (.string u%"resolved as auto: equal to the used value of the other radius, or 0 if the other radius is also auto or negative. An ‘ellipse’ with a resolved radius of 0 is not rendered.", .string u%"auto"),
+    (.string u%"resolved as auto per the sizing table: 100% for the outermost ‘svg’, the intrinsic size for ‘image’, and 0 for all other elements.", .string u%"auto")]
+
+set_option exponentiation.threshold 16777216 in
+def «dynamic-interactive-mode/table-1» : List (Lit × Lit) :=
+  [
+    (.string u%"script execution", .string u%"yes"),
+    (.string u%"external references", .string u%"yes"),
+    (.string u%"declarative animation", .string u%"yes"),
+    (.string u%"interactivity", .string u%"yes")]
+
+set_option exponentiation.threshold 16777216 in
+def «dynamic-interactive-mode/table-1:1» : List (Lit × Lit) :=
+  [
+    (.string u%"script execution", .string u%"yes"),
+    (.string u%"external references", .string u%"yes"),
+    (.string u%"declarative animation", .string u%"yes"),
+    (.string u%"interactivity", .string u%"yes")]
+
+set_option exponentiation.threshold 16777216 in
+def «dynamic-interactive-mode/table-1:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"script execution", .string u%"yes"),
+    (.string u%"external references", .string u%"yes"),
+    (.string u%"declarative animation", .string u%"yes"),
+    (.string u%"interactivity", .string u%"yes")]
+
+set_option exponentiation.threshold 16777216 in
+def «implicit-aria-semantics/table-1» : List (Lit × Lit) :=
+  [
+    (.string u%"‘a’", .string u%"link role if the element has a valid href or xlink:href attribute. For a elements that are not links, the default semantics are the same as tspan if the a element is a descendent of text, or the same as g otherwise."),
+    (.string u%"‘circle’", .string u%"graphics-symbol role if the element meets the inclusion criteria, otherwise none"),
+    (.string u%"‘clipPath’", .string u%"none"),
+    (.string u%"‘defs’", .string u%"none"),
+    (.string u%"‘desc’", .string u%"none"),
+    (.string u%"‘ellipse’", .string u%"graphics-symbol role if the element meets the inclusion criteria, otherwise none"),
+    (.string u%"‘feBlend’", .string u%"none"),
+    (.string u%"‘feColorMatrix’", .string u%"none"),
+    (.string u%"‘feComponentTransfer’", .string u%"none"),
+    (.string u%"‘feComposite’", .string u%"none"),
+    (.string u%"‘feConvolveMatrix’", .string u%"none"),
+    (.string u%"‘feDiffuseLighting’", .string u%"none"),
+    (.string u%"‘feDisplacementMap’", .string u%"none"),
+    (.string u%"‘feDistantLight’", .string u%"none"),
+    (.string u%"‘feDropShadow’", .string u%"none"),
+    (.string u%"‘feFlood’", .string u%"none"),
+    (.string u%"‘feFuncA’", .string u%"none"),
+    (.string u%"‘feFuncB’", .string u%"none"),
+    (.string u%"‘feFuncG’", .string u%"none"),
+    (.string u%"‘feFuncR’", .string u%"none"),
+    (.string u%"‘feGaussianBlur’", .string u%"none"),
+    (.string u%"‘feImage’", .string u%"none"),
+    (.string u%"‘feMerge’", .string u%"none"),
+    (.string u%"‘feMergeNode’", .string u%"none"),
+    (.string u%"‘feMorphology’", .string u%"none"),
+    (.string u%"‘feOffset’", .string u%"none"),
+    (.string u%"‘fePointLight’", .string u%"none"),
+    (.string u%"‘feSpecularLighting’", .string u%"none"),
+    (.string u%"‘feSpotLight’", .string u%"none"),
+    (.string u%"‘feTile’", .string u%"none"),
+    (.string u%"‘feTurbulence’", .string u%"none"),
+    (.string u%"‘filter’", .string u%"none"),
+    (.string u%"‘foreignObject’", .string u%"group role if the element meets the inclusion criteria, otherwise none"),
+    (.string u%"‘g’", .string u%"group role if the element meets the inclusion criteria, otherwise none"),
+    (.string u%"‘image’", .string u%"img role"),
+    (.string u%"‘line’", .string u%"graphics-symbol role if the element meets the inclusion criteria, otherwise none"),
+    (.string u%"‘linearGradient’", .string u%"none"),
+    (.string u%"‘marker’", .string u%"none"),
+    (.string u%"‘mask’", .string u%"none"),
+    (.string u%"‘metadata’", .string u%"none"),
+    (.string u%"‘mpath’", .string u%"none"),
+    (.string u%"‘path’", .string u%"graphics-symbol role if the element meets the inclusion criteria, otherwise none"),
+    (.string u%"‘pattern’", .string u%"none"),
+    (.string u%"‘polygon’", .string u%"graphics-symbol role if the element meets the inclusion criteria, otherwise none"),
+    (.string u%"‘polyline’", .string u%"graphics-symbol role if the element meets the inclusion criteria, otherwise none"),
+    (.string u%"‘radialGradient’", .string u%"none"),
+    (.string u%"‘rect’", .string u%"graphics-symbol role if the element meets the inclusion criteria, otherwise none"),
+    (.string u%"‘script’", .string u%"none"),
+    (.string u%"‘stop’", .string u%"none"),
+    (.string u%"‘style’", .string u%"none"),
+    (.string u%"‘svg’", .string u%"graphics-document role"),
+    (.string u%"‘switch’", .string u%"none"),
+    (.string u%"‘symbol’", .string u%"graphics-object role if the element is a rendered element instance that meets the inclusion criteria, otherwise none"),
+    (.string u%"‘text’", .string u%"grouprole, with platform-specific role mappings, as defined in the SVG Accessibility API Mappings specification"),
+    (.string u%"‘textPath’", .string u%"group role if the element meets the inclusion criteria, otherwise none"),
+    (.string u%"‘title’", .string u%"none"),
+    (.string u%"‘tspan’", .string u%"group role if the element meets the inclusion criteria, otherwise none"),
+    (.string u%"‘use’", .string u%"graphics-object role if the element meets the inclusion criteria, otherwise none"),
+    (.string u%"‘view’", .string u%"none")]
+
+set_option exponentiation.threshold 16777216 in
+def «implicit-aria-semantics/table-1:1» : List (Lit × Lit) :=
+  [
+    (.string u%"‘a’", .string u%"link role if the element has a valid href or xlink:href attribute. For a elements that are not links, the default semantics are the same as tspan if the a element is a descendent of text, or the same as g otherwise."),
+    (.string u%"‘circle’", .string u%"graphics-symbol role if the element meets the inclusion criteria, otherwise none"),
+    (.string u%"‘clipPath’", .string u%"none"),
+    (.string u%"‘defs’", .string u%"none"),
+    (.string u%"‘desc’", .string u%"none"),
+    (.string u%"‘ellipse’", .string u%"graphics-symbol role if the element meets the inclusion criteria, otherwise none"),
+    (.string u%"‘feBlend’", .string u%"none"),
+    (.string u%"‘feColorMatrix’", .string u%"none"),
+    (.string u%"‘feComponentTransfer’", .string u%"none"),
+    (.string u%"‘feComposite’", .string u%"none"),
+    (.string u%"‘feConvolveMatrix’", .string u%"none"),
+    (.string u%"‘feDiffuseLighting’", .string u%"none"),
+    (.string u%"‘feDisplacementMap’", .string u%"none"),
+    (.string u%"‘feDistantLight’", .string u%"none"),
+    (.string u%"‘feDropShadow’", .string u%"none"),
+    (.string u%"‘feFlood’", .string u%"none"),
+    (.string u%"‘feFuncA’", .string u%"none"),
+    (.string u%"‘feFuncB’", .string u%"none"),
+    (.string u%"‘feFuncG’", .string u%"none"),
+    (.string u%"‘feFuncR’", .string u%"none"),
+    (.string u%"‘feGaussianBlur’", .string u%"none"),
+    (.string u%"‘feImage’", .string u%"none"),
+    (.string u%"‘feMerge’", .string u%"none"),
+    (.string u%"‘feMergeNode’", .string u%"none"),
+    (.string u%"‘feMorphology’", .string u%"none"),
+    (.string u%"‘feOffset’", .string u%"none"),
+    (.string u%"‘fePointLight’", .string u%"none"),
+    (.string u%"‘feSpecularLighting’", .string u%"none"),
+    (.string u%"‘feSpotLight’", .string u%"none"),
+    (.string u%"‘feTile’", .string u%"none"),
+    (.string u%"‘feTurbulence’", .string u%"none"),
+    (.string u%"‘filter’", .string u%"none"),
+    (.string u%"‘foreignObject’", .string u%"group role if the element meets the inclusion criteria, otherwise none"),
+    (.string u%"‘g’", .string u%"group role if the element meets the inclusion criteria, otherwise none"),
+    (.string u%"‘image’", .string u%"img role"),
+    (.string u%"‘line’", .string u%"graphics-symbol role if the element meets the inclusion criteria, otherwise none"),
+    (.string u%"‘linearGradient’", .string u%"none"),
+    (.string u%"‘marker’", .string u%"none"),
+    (.string u%"‘mask’", .string u%"none"),
+    (.string u%"‘metadata’", .string u%"none"),
+    (.string u%"‘mpath’", .string u%"none"),
+    (.string u%"‘path’", .string u%"graphics-symbol role if the element meets the inclusion criteria, otherwise none"),
+    (.string u%"‘pattern’", .string u%"none"),
+    (.string u%"‘polygon’", .string u%"graphics-symbol role if the element meets the inclusion criteria, otherwise none"),
+    (.string u%"‘polyline’", .string u%"graphics-symbol role if the element meets the inclusion criteria, otherwise none"),
+    (.string u%"‘radialGradient’", .string u%"none"),
+    (.string u%"‘rect’", .string u%"graphics-symbol role if the element meets the inclusion criteria, otherwise none"),
+    (.string u%"‘script’", .string u%"none"),
+    (.string u%"‘stop’", .string u%"none"),
+    (.string u%"‘style’", .string u%"none"),
+    (.string u%"‘svg’", .string u%"graphics-document role"),
+    (.string u%"‘switch’", .string u%"none"),
+    (.string u%"‘symbol’", .string u%"graphics-object role if the element is a rendered element instance that meets the inclusion criteria, otherwise none"),
+    (.string u%"‘text’", .string u%"grouprole, with platform-specific role mappings, as defined in the SVG Accessibility API Mappings specification"),
+    (.string u%"‘textPath’", .string u%"group role if the element meets the inclusion criteria, otherwise none"),
+    (.string u%"‘title’", .string u%"none"),
+    (.string u%"‘tspan’", .string u%"group role if the element meets the inclusion criteria, otherwise none"),
+    (.string u%"‘use’", .string u%"graphics-object role if the element meets the inclusion criteria, otherwise none"),
+    (.string u%"‘view’", .string u%"none")]
+
+set_option exponentiation.threshold 16777216 in
+def «implicit-aria-semantics/table-1:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"‘a’", .string u%"link role if the element has a valid href or xlink:href attribute. For a elements that are not links, the default semantics are the same as tspan if the a element is a descendent of text, or the same as g otherwise."),
+    (.string u%"‘circle’", .string u%"graphics-symbol role if the element meets the inclusion criteria, otherwise none"),
+    (.string u%"‘clipPath’", .string u%"none"),
+    (.string u%"‘defs’", .string u%"none"),
+    (.string u%"‘desc’", .string u%"none"),
+    (.string u%"‘ellipse’", .string u%"graphics-symbol role if the element meets the inclusion criteria, otherwise none"),
+    (.string u%"‘feBlend’", .string u%"none"),
+    (.string u%"‘feColorMatrix’", .string u%"none"),
+    (.string u%"‘feComponentTransfer’", .string u%"none"),
+    (.string u%"‘feComposite’", .string u%"none"),
+    (.string u%"‘feConvolveMatrix’", .string u%"none"),
+    (.string u%"‘feDiffuseLighting’", .string u%"none"),
+    (.string u%"‘feDisplacementMap’", .string u%"none"),
+    (.string u%"‘feDistantLight’", .string u%"none"),
+    (.string u%"‘feDropShadow’", .string u%"none"),
+    (.string u%"‘feFlood’", .string u%"none"),
+    (.string u%"‘feFuncA’", .string u%"none"),
+    (.string u%"‘feFuncB’", .string u%"none"),
+    (.string u%"‘feFuncG’", .string u%"none"),
+    (.string u%"‘feFuncR’", .string u%"none"),
+    (.string u%"‘feGaussianBlur’", .string u%"none"),
+    (.string u%"‘feImage’", .string u%"none"),
+    (.string u%"‘feMerge’", .string u%"none"),
+    (.string u%"‘feMergeNode’", .string u%"none"),
+    (.string u%"‘feMorphology’", .string u%"none"),
+    (.string u%"‘feOffset’", .string u%"none"),
+    (.string u%"‘fePointLight’", .string u%"none"),
+    (.string u%"‘feSpecularLighting’", .string u%"none"),
+    (.string u%"‘feSpotLight’", .string u%"none"),
+    (.string u%"‘feTile’", .string u%"none"),
+    (.string u%"‘feTurbulence’", .string u%"none"),
+    (.string u%"‘filter’", .string u%"none"),
+    (.string u%"‘foreignObject’", .string u%"group role if the element meets the inclusion criteria, otherwise none"),
+    (.string u%"‘g’", .string u%"group role if the element meets the inclusion criteria, otherwise none"),
+    (.string u%"‘image’", .string u%"img role"),
+    (.string u%"‘line’", .string u%"graphics-symbol role if the element meets the inclusion criteria, otherwise none"),
+    (.string u%"‘linearGradient’", .string u%"none"),
+    (.string u%"‘marker’", .string u%"none"),
+    (.string u%"‘mask’", .string u%"none"),
+    (.string u%"‘metadata’", .string u%"none"),
+    (.string u%"‘mpath’", .string u%"none"),
+    (.string u%"‘path’", .string u%"graphics-symbol role if the element meets the inclusion criteria, otherwise none"),
+    (.string u%"‘pattern’", .string u%"none"),
+    (.string u%"‘polygon’", .string u%"graphics-symbol role if the element meets the inclusion criteria, otherwise none"),
+    (.string u%"‘polyline’", .string u%"graphics-symbol role if the element meets the inclusion criteria, otherwise none"),
+    (.string u%"‘radialGradient’", .string u%"none"),
+    (.string u%"‘rect’", .string u%"graphics-symbol role if the element meets the inclusion criteria, otherwise none"),
+    (.string u%"‘script’", .string u%"none"),
+    (.string u%"‘stop’", .string u%"none"),
+    (.string u%"‘style’", .string u%"none"),
+    (.string u%"‘svg’", .string u%"graphics-document role"),
+    (.string u%"‘switch’", .string u%"none"),
+    (.string u%"‘symbol’", .string u%"graphics-object role if the element is a rendered element instance that meets the inclusion criteria, otherwise none"),
+    (.string u%"‘text’", .string u%"grouprole, with platform-specific role mappings, as defined in the SVG Accessibility API Mappings specification"),
+    (.string u%"‘textPath’", .string u%"group role if the element meets the inclusion criteria, otherwise none"),
+    (.string u%"‘title’", .string u%"none"),
+    (.string u%"‘tspan’", .string u%"group role if the element meets the inclusion criteria, otherwise none"),
+    (.string u%"‘use’", .string u%"graphics-object role if the element meets the inclusion criteria, otherwise none"),
+    (.string u%"‘view’", .string u%"none")]
+
+set_option exponentiation.threshold 16777216 in
+def «implicit-aria-semantics/table-1:1:3» : List (Lit × Lit) :=
+  [
+    (.string u%"‘a’", .string u%"no restrictions"),
+    (.string u%"‘circle’", .string u%"no restrictions"),
+    (.string u%"‘clipPath’", .string u%"no role may be applied"),
+    (.string u%"‘defs’", .string u%"no role may be applied"),
+    (.string u%"‘desc’", .string u%"no role may be applied"),
+    (.string u%"‘ellipse’", .string u%"no restrictions"),
+    (.string u%"‘feBlend’", .string u%"no role may be applied"),
+    (.string u%"‘feColorMatrix’", .string u%"no role may be applied"),
+    (.string u%"‘feComponentTransfer’", .string u%"no role may be applied"),
+    (.string u%"‘feComposite’", .string u%"no role may be applied"),
+    (.string u%"‘feConvolveMatrix’", .string u%"no role may be applied"),
+    (.string u%"‘feDiffuseLighting’", .string u%"no role may be applied"),
+    (.string u%"‘feDisplacementMap’", .string u%"no role may be applied"),
+    (.string u%"‘feDistantLight’", .string u%"no role may be applied"),
+    (.string u%"‘feDropShadow’", .string u%"no role may be applied"),
+    (.string u%"‘feFlood’", .string u%"no role may be applied"),
+    (.string u%"‘feFuncA’", .string u%"no role may be applied"),
+    (.string u%"‘feFuncB’", .string u%"no role may be applied"),
+    (.string u%"‘feFuncG’", .string u%"no role may be applied"),
+    (.string u%"‘feFuncR’", .string u%"no role may be applied"),
+    (.string u%"‘feGaussianBlur’", .string u%"no role may be applied"),
+    (.string u%"‘feImage’", .string u%"no role may be applied"),
+    (.string u%"‘feMerge’", .string u%"no role may be applied"),
+    (.string u%"‘feMergeNode’", .string u%"no role may be applied"),
+    (.string u%"‘feMorphology’", .string u%"no role may be applied"),
+    (.string u%"‘feOffset’", .string u%"no role may be applied"),
+    (.string u%"‘fePointLight’", .string u%"no role may be applied"),
+    (.string u%"‘feSpecularLighting’", .string u%"no role may be applied"),
+    (.string u%"‘feSpotLight’", .string u%"no role may be applied"),
+    (.string u%"‘feTile’", .string u%"no role may be applied"),
+    (.string u%"‘feTurbulence’", .string u%"no role may be applied"),
+    (.string u%"‘filter’", .string u%"no role may be applied"),
+    (.string u%"‘foreignObject’", .string u%"no restrictions"),
+    (.string u%"‘g’", .string u%"no restrictions"),
+    (.string u%"‘image’", .string u%"no restrictions"),
+    (.string u%"‘line’", .string u%"no restrictions"),
+    (.string u%"‘linearGradient’", .string u%"no role may be applied"),
+    (.string u%"‘marker’", .string u%"no role may be applied"),
+    (.string u%"‘mask’", .string u%"no role may be applied"),
+    (.string u%"‘metadata’", .string u%"no role may be applied"),
+    (.string u%"‘mpath’", .string u%"no role may be applied"),
+    (.string u%"‘path’", .string u%"no restrictions"),
+    (.string u%"‘pattern’", .string u%"no role may be applied"),
+    (.string u%"‘polygon’", .string u%"no restrictions"),
+    (.string u%"‘polyline’", .string u%"no restrictions"),
+    (.string u%"‘radialGradient’", .string u%"no role may be applied"),
+    (.string u%"‘rect’", .string u%"no restrictions"),
+    (.string u%"‘script’", .string u%"no role may be applied"),
+    (.string u%"‘stop’", .string u%"no role may be applied"),
+    (.string u%"‘style’", .string u%"no role may be applied"),
+    (.string u%"‘svg’", .string u%"no restrictions"),
+    (.string u%"‘switch’", .string u%"no role may be applied"),
+    (.string u%"‘symbol’", .string u%"no restrictions"),
+    (.string u%"‘text’", .string u%"no restrictions"),
+    (.string u%"‘textPath’", .string u%"no restrictions"),
+    (.string u%"‘title’", .string u%"no role may be applied"),
+    (.string u%"‘tspan’", .string u%"no restrictions"),
+    (.string u%"‘use’", .string u%"no restrictions"),
+    (.string u%"‘view’", .string u%"no role may be applied")]
+
+set_option exponentiation.threshold 16777216 in
+def «secure-animated-mode/table-1» : List (Lit × Lit) :=
+  [
+    (.string u%"script execution", .string u%"no"),
+    (.string u%"external references", .string u%"no"),
+    (.string u%"declarative animation", .string u%"yes"),
+    (.string u%"interactivity", .string u%"no")]
+
+set_option exponentiation.threshold 16777216 in
+def «secure-animated-mode/table-1:1» : List (Lit × Lit) :=
+  [
+    (.string u%"script execution", .string u%"no"),
+    (.string u%"external references", .string u%"no"),
+    (.string u%"declarative animation", .string u%"yes"),
+    (.string u%"interactivity", .string u%"no")]
+
+set_option exponentiation.threshold 16777216 in
+def «secure-animated-mode/table-1:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"script execution", .string u%"no"),
+    (.string u%"external references", .string u%"no"),
+    (.string u%"declarative animation", .string u%"yes"),
+    (.string u%"interactivity", .string u%"no")]
+
+set_option exponentiation.threshold 16777216 in
+def «secure-static-mode/table-1» : List (Lit × Lit) :=
+  [
+    (.string u%"script execution", .string u%"no"),
+    (.string u%"external references", .string u%"no"),
+    (.string u%"declarative animation", .string u%"no"),
+    (.string u%"interactivity", .string u%"no")]
+
+set_option exponentiation.threshold 16777216 in
+def «secure-static-mode/table-1:1» : List (Lit × Lit) :=
+  [
+    (.string u%"script execution", .string u%"no"),
+    (.string u%"external references", .string u%"no"),
+    (.string u%"declarative animation", .string u%"no"),
+    (.string u%"interactivity", .string u%"no")]
+
+set_option exponentiation.threshold 16777216 in
+def «secure-static-mode/table-1:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"script execution", .string u%"no"),
+    (.string u%"external references", .string u%"no"),
+    (.string u%"declarative animation", .string u%"no"),
+    (.string u%"interactivity", .string u%"no")]
+
+set_option exponentiation.threshold 16777216 in
+def «static-mode/table-1» : List (Lit × Lit) :=
+  [
+    (.string u%"script execution", .string u%"no"),
+    (.string u%"external references", .string u%"yes"),
+    (.string u%"declarative animation", .string u%"no"),
+    (.string u%"interactivity", .string u%"no")]
+
+set_option exponentiation.threshold 16777216 in
+def «static-mode/table-1:1» : List (Lit × Lit) :=
+  [
+    (.string u%"script execution", .string u%"no"),
+    (.string u%"external references", .string u%"yes"),
+    (.string u%"declarative animation", .string u%"no"),
+    (.string u%"interactivity", .string u%"no")]
+
+set_option exponentiation.threshold 16777216 in
+def «static-mode/table-1:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"script execution", .string u%"no"),
+    (.string u%"external references", .string u%"yes"),
+    (.string u%"declarative animation", .string u%"no"),
+    (.string u%"interactivity", .string u%"no")]
+
+set_option exponentiation.threshold 16777216 in
 def «svg2-attributes» : List (Lit × Lit) :=
   [
     (.string u%"SymbolElementRefXAttribute", .string u%"refX"),

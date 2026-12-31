@@ -1,0 +1,7 @@
+# What the definitions of CSS Backgrounds and Borders 3 are called that steps of other texts name. Its own steps nobody has written yet.
+
+[definitions]
+background-repeat/prose-1: operation TheColorOfATiledImageAt(image, area, size, position, repeat, place)
+border-image-process: operation TheColorOfABorderImageAt(image, slice, width, outset, repeat, element, place)
+backgrounds: operation TheColorOfTheBackgroundAt(element, place)
+borders: operation TheColorOfTheBordersAt(element, place)

@@ -1,5 +1,9 @@
 # What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
 # (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+InterfaceSVGPathElement/1/item-1 text svg2#InterfaceSVGGeometryElement
+  #b149206e56c93743
+InterfaceSVGPathElement/2/item-1 steps InterfaceSVGPathElement/prose-19
+  #b149206e56c93743
 InterfaceSVGPathSegment/prose-1 reader
   The SVGPathSegment interface is a base interface that corresponds to a
 InterfaceSVGPathSegment/prose-2 head
@@ -28,6 +32,10 @@ InterfaceSVGPathData/prose-12 head
   sequence<SVGPathSegment> _pathData_
 InterfaceSVGPathElement/prose-15 head
   SVGPathSegment? getPathSegmentAtLength(float _distance_)
+InterfaceSVGPathElement/requirement-2 steps InterfaceSVGPathElement/prose-19
+  #cfcbb4d84520fd7f
+InterfaceSVGPathElement/prose-16 steps InterfaceSVGPathElement/prose-19
+  #7e8872e7528c1a34
 InterfaceSVGPathElement/prose-17 head
   Parameters
 InterfaceSVGPathElement/prose-18 head

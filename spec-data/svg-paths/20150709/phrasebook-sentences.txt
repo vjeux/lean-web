@@ -1,0 +1,5 @@
+# What of the lists of SVG Paths is no list of steps.
+
+[definitions]
+InterfaceSVGPathElement/1: no steps
+InterfaceSVGPathElement/2: no steps

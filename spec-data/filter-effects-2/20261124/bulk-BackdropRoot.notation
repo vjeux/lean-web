@@ -1,0 +1,7 @@
+clause backdrop-root-image: The Backdrop Root Image for an element E is the final image that would be produced by the following steps:
+
+  operation TheBackdropRootImageOf(element)
+    let root = TheBackdropRootOf(element)
+    let painted = TheContentPaintedBefore(element, root)
+    let flat = Record { [[kind]]: ~group~, [[element]]: ~none~, [[layers]]: « painted » }
+    return ClippedToTheBorderBox(flat, element)

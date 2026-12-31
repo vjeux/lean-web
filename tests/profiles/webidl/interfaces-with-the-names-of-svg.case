@@ -1,11 +1,9 @@
-# not yet: chromium, firefox, webkit
-# `SVGPoint`, `SVGRect` and `SVGMatrix` are other names of `DOMPoint`, `DOMRect` and `DOMMatrix` (Geometry 1, `LegacyWindowAlias`), and web-platform-tests
-# asserts it (`resources/idlharness.js` with `interfaces/geometry.idl`). In the browsers they are interfaces of their own, as in SVG 1.1, and the draft of
-# SVG 2 of October 2026 says so again (changes, K.2.5). Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, Dec 31 2026.
+# `SVGPoint`, `SVGRect` and `SVGMatrix` are interfaces of their own: SVG 2 of October 2026 took back that they are other names of `DOMPoint`, `DOMRect` and
+# `DOMMatrix` (changes, K.2.5), since no engine had followed. Geometry 1 of December 2025 still has them as such names (`LegacyWindowAlias`), and
+# web-platform-tests asserts it (`resources/idlharness.js` with `interfaces/geometry.idl`). Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2,
+# Dec 31 2026.
 
 [SVGPoint === DOMPoint, SVGRect === DOMRect, SVGMatrix === DOMMatrix, WebKitCSSMatrix === DOMMatrix].join()
 
-standard:
-"true,true,true,true"
-chromium, firefox, webkit:
+standard, chromium, firefox, webkit:
 "false,false,false,true"

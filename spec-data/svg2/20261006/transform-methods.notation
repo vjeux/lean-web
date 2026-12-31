@@ -3,24 +3,24 @@
 helper __svg__SVGTransform__setTranslate: “setTranslate(_tx_, _ty_)”
 
   operation SVGTransform.setTranslate(thisObject, tx, ty)
-    return SetAnSVGTransform(thisObject, "setTranslate", tx, ty)
+    return ? SetAnSVGTransform(thisObject, "setTranslate", tx, ty)
 
 helper __svg__SVGTransform__setScale: “setScale(_sx_, _sy_)”
 
   operation SVGTransform.setScale(thisObject, sx, sy)
-    return SetAnSVGTransform(thisObject, "setScale", 0, 0, sx, sy)
+    return ? SetAnSVGTransform(thisObject, "setScale", 0, 0, sx, sy)
 
 helper __svg__SVGTransform__setRotate: “setRotate(_angle_, _cx_, _cy_)”
 
   operation SVGTransform.setRotate(thisObject, angle, cx, cy)
-    return SetAnSVGTransform(thisObject, "setRotate", 0, 0, 0, 0, angle, cx, cy)
+    return ? SetAnSVGTransform(thisObject, "setRotate", 0, 0, 0, 0, angle, cx, cy)
 
 helper __svg__SVGTransform__setSkewX: “setSkewX(_angle_)”
 
   operation SVGTransform.setSkewX(thisObject, angle)
-    return SetAnSVGTransform(thisObject, "setSkewX", 0, 0, 0, 0, angle)
+    return ? SetAnSVGTransform(thisObject, "setSkewX", 0, 0, 0, 0, angle)
 
 helper __svg__SVGTransform__setSkewY: “setSkewY(_angle_)”
 
   operation SVGTransform.setSkewY(thisObject, angle)
-    return SetAnSVGTransform(thisObject, "setSkewY", 0, 0, 0, 0, angle)
+    return ? SetAnSVGTransform(thisObject, "setSkewY", 0, 0, 0, 0, angle)

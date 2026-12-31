@@ -1,0 +1,795 @@
+# Document structure (chapter 5): which elements there are of each kind, what `use` makes, which elements are processed, and what the interfaces of the elements answer.
+#
+# The rows of the tables are in `tables.notation`: “the elements of a kind” are those whose row names it. A user agent style sheet's declarations with importance are what
+# `TheDeclarationsWithImportanceFor` gives, whatever the author says.
+
+prose Definitions: Elements that define its structure by reference to an external resource. Specifically, the following elements are structurally external elements when they have an 'href' attribute: 'foreignObject', 'image', 'script' and 'use'.
+
+  operation IsAStructurallyExternalElement(element)
+    if IsAnSVGElementNamedOneOf(element, « "foreignObject", "image", "script", "use" ») is false then return false
+    if TheURLReferenceAttributeOf(element) is null then return false
+    return true
+
+prose Definitions: The furthest 'svg' ancestor element that remains in the current SVG document fragment.
+
+  operation TheOutermostSVGElementOf(element)
+    let outermost = null
+    let node = element
+    while node is not null and IsAnElement(node) is true and node.[[namespace]] is "http://www.w3.org/2000/svg" and (node is element or IsAnSVGElementNamed(node, "foreignObject") is false)
+      if IsAnSVGElementNamed(node, "svg") is true then set outermost = node
+      set node = TheParentInTheRenderedTreeOf(node)
+    return outermost
+
+prose Definitions: A document sub-tree which starts with an 'svg' element which is either the root element of the document or whose parent element is not in the SVG namespace. An SVG document fragment can consist of a stand-alone SVG document, or a fragment of a parent document enclosed by an 'svg' element. However, an 'svg' element that is a direct child of another SVG-namespaced element is not the root of an SVG document fragment.
+
+  operation IsTheRootOfAnSVGDocumentFragment(element)
+    if IsAnSVGElementNamed(element, "svg") is false then return false
+    let parent = element.[[parent]]
+    if parent is null or IsAnElement(parent) is false then return true
+    if parent.[[namespace]] is "http://www.w3.org/2000/svg" then return false
+    return true
+
+prose Definitions: One of the element types that can cause graphics to be drawn onto the target canvas. Specifically: 'circle', 'ellipse', 'foreignObject', 'image', 'line', 'path', 'polygon', 'polyline', 'rect', 'text', 'textPath' and 'tspan'.
+
+  operation IsAGraphicsElement(element)
+    if IsAnSVGElementNamedOneOf(element, « "circle", "ellipse", "foreignObject", "image", "line", "path", "polygon", "polyline", "rect", "text", "textPath", "tspan" ») is true then return true
+    return false
+
+prose GroupsOverview: An element which can have graphics elements and other container elements as child elements. Specifically: 'a', 'clipPath', 'defs', 'g', 'marker', 'mask', 'pattern', 'svg', 'switch' and 'symbol'.
+
+  operation IsAContainerElement(element)
+    if IsAnSVGElementNamedOneOf(element, « "a", "clipPath", "defs", "g", "marker", "mask", "pattern", "svg", "switch", "symbol" ») is true then return true
+    return false
+
+prose DescriptionDefinitions: An element which provides supplementary descriptive information about its parent. Specifically, the following elements are descriptive elements: 'desc', 'metadata' and 'title'.
+
+  operation IsADescriptiveElement(element)
+    if IsAnSVGElementNamedOneOf(element, « "desc", "metadata", "title" ») is true then return true
+    return false
+
+prose SVGElement: The x and y attributes specify the top-left corner of the rectangular region into which an embedded 'svg' element is placed. On an outermost svg element, these attributes have no effect.
+
+  operation TheTranslationOfAnEmbeddedSVGElement(element)
+    if IsTheOutermostSVGElement(element) is true then return « 0, 0 »
+    return « TheUsedValueInUserUnits(element, "x"), TheUsedValueInUserUnits(element, "y") »
+
+prose SVGElement: For outermost svg elements, the width and height attributes specify the intrinsic size of the SVG document fragment. For embedded 'svg' elements, they specify the size of the rectangular region into which the 'svg' element is placed. In either case, a computed style of auto is treated equivalent to 100%.
+
+  operation TheSizeThatAnSVGElementAsksFor(element, name)
+    let computed = TheComputedValueOf(element, name)
+    if computed is ~auto~ then set computed = PercentageOf(100)
+    if IsTheOutermostSVGElement(element) is true then return IntrinsicSize(computed)
+    return ResolvedToUserUnits(computed, element, name)
+
+prose SVGElement: The 'svg' element exposes as event handler content attributes a number of the event handlers of the Window object. It also mirrors their event handler IDL attributes.
+
+  operation HasAWindowEventHandlerNamed(element, name)
+    if IsAnSVGElementNamed(element, "svg") is true and TheNamesOfTheAttributesFrom("WindowEventHandlers", "SVGSVGElement") contains name then return true
+    return false
+
+prose SVGElement: The onblur, 'onerror', onfocus, 'onload', and 'onscroll' event handlers of the Window object, exposed on the 'svg' element, replace the generic event handlers with the same names normally supported by SVG elements.
+
+  operation TheTargetOfAnEventHandlerOfAnSVGElement(element, name)
+    if HasAWindowEventHandlerNamed(element, name) is false and name is not one of ("onblur", "onerror", "onfocus", "onload", "onscroll") then return element
+    if IsAnSVGElementNamed(element, "svg") is false then return element
+    return element.[[node document]].[[Realm]].[[GlobalObject]]
+
+# What is never rendered, and what the style sheet of the user agent says of it.
+
+prose DefsElement: Elements that are descendants of a 'defs' are not rendered directly; the display value for the 'defs' element must always be set to none by the user agent style sheet, and this declaration must have importance over any other CSS rule or presentation attribute. Note, however, that the descendants of a 'defs' are always present in the source tree and thus can always be referenced by other elements; thus, the value of the display property on the 'defs' element does not prevent those elements from being referenced by other elements.
+
+  operation TheDeclarationsWithImportanceFor(element)
+    let declarations = MapOf()
+    if IsAnSVGElementNamedOneOf(element, « "clipPath", "defs", "desc", "linearGradient", "marker", "mask", "metadata", "pattern", "radialGradient", "script", "style", "title" ») is true then perform MapSet(declarations, "display", ~none~)
+    if IsAnSVGElementNamed(element, "symbol") is true then perform MapSet(declarations, "display", TheDisplayOfASymbol(element))
+    return declarations
+
+prose UAStyleSheet: The following user agent style sheet must be applied in all SVG user agents.
+
+  operation TheDeclarationsOfTheUserAgentStyleSheetFor(element)
+    let declarations = MapOf()
+    if IsAnSVGElement(element) is false then return declarations
+    let isRoot = false
+    if element is DocumentElement(element.[[node document]]) then set isRoot = true
+    let isSVG = IsAnSVGElementNamed(element, "svg")
+    if (isSVG is true and isRoot is false) or IsAnSVGElementNamedOneOf(element, « "image", "marker", "pattern", "symbol" ») is true then perform MapSet(declarations, "overflow", "hidden")
+    if isSVG is false or (IsAnSVGElement(element.[[parent]]) is true and IsAnSVGElementNamed(element.[[parent]], "foreignObject") is false) then perform MapSet(declarations, "transform-origin", "0 0")
+    let space = AttributeWith(element, "http://www.w3.org/XML/1998/namespace", "space")
+    if space is not null and space.[[value]] is "preserve" then perform MapSet(declarations, "white-space-collapse", "preserve-spaces")
+    if IsAnSVGElementNamed(element, "a") is true and TheURLReferenceAttributeOf(element) is not null then perform MapSet(declarations, "cursor", "pointer")
+    return declarations
+
+prose SymbolElement: The x, y, width, and height geometry properties have the same effect as on an 'svg' element, when the 'symbol' is instantiated by a 'use' element. In particular, if width and height compute to auto (and are not over-ridden by values on the instantiating 'use' element), then they will be treated as a value of 100%.
+
+  operation TheUsedSizeOfAnInstanceOfASymbol(instance, name)
+    let computed = TheSizeForTheInstanceRoot(instance, name)
+    if computed is ~auto~ then set computed = PercentageOf(100)
+    return ResolvedToUserUnits(computed, instance, name)
+
+prose SymbolAttributes: Keyword values have the same meaning as for the 'refX' and 'refY' attributes on the 'marker' element, resolving to 0%, 50%, or 100% in the applicable direction.
+
+  operation ThePercentageOfAReferenceKeyword(keyword)
+    if keyword is one of ("left", "top") then return 0
+    if keyword is "center" then return 50
+    if keyword is one of ("right", "bottom") then return 100
+    return ~no keyword~
+
+prose SymbolAttributes: Unlike other positioning attributes, 'refX' and 'refY' are interpreted as being in the coordinate system of the symbol contents, after application of the 'viewBox' and 'preserveAspectRatio' attributes. If one or both of the attributes is not specified, no adjustment is made in the corresponding dimension, and the top or left side of the symbol's rectangular viewport region (regardless of the 'viewBox' coordinates) is positioned at the x,y point.
+
+  operation TheReferenceCoordinateOf(element, name)
+    let value = AttributeWith(element, null, name)
+    if value is null then return ~not specified~
+    note "A keyword counts as 0: docs/spec-issues/marker-reference-keywords.md."
+    if ThePercentageOfAReferenceKeyword(value.[[value]]) is not ~no keyword~ then return 0
+    return InTheCoordinateSystemOfTheContents(element, name, value)
+
+prose SymbolNotes: The user agent style sheet sets the overflow property for 'symbol' elements to hidden, which causes a rectangular clipping path to be created at the bounds of symbol's SVG viewport. Unless the overflow property is overridden, any graphics within the symbol which goes outside of the symbol's SVG viewport will be clipped.
+
+  operation TheUserAgentsOverflowOf(element)
+    if IsAnSVGElementNamedOneOf(element, « "image", "marker", "pattern", "symbol" ») is true then return ~hidden~
+    if IsAnSVGElementNamed(element, "svg") is true and element is not DocumentElement(element.[[node document]]) then return ~hidden~
+    return ~visible~
+
+prose SymbolNotes: 'symbol' elements must never be rendered directly; their only usage is as something that can be referenced using the 'use' element. The user agent must set the display property on the 'symbol' element to none, as part of the user agent style sheet, and this declaration must have importance over any other CSS rule or presentation attribute.
+
+  operation TheDisplayOfASymbol(element)
+    if IsTheInstanceOfADirectlyReferencedSymbol(element) is true then return ~inline~
+    return ~none~
+
+prose SymbolNotes: The generated instance of a 'symbol' that is the direct referenced element of a 'use' element must always have a computed value of inline for the display property. In other words, it must be rendered whenever the host 'use' element is rendered. The user agent style sheet again defines this declaration to have importance over any other CSS rule or presentation attribute. Any other 'symbol' that is cloned to create an element instance within the use-element shadow tree behaves as a symbol definition, and must not be rendered.
+
+  operation IsTheInstanceOfADirectlyReferencedSymbol(element)
+    if IsAnSVGElementNamed(element, "symbol") is false then return false
+    if IsAnElementInstance(element) is false then return false
+    if element.[[parent]] is an Object with slot [[ShadowRoot]] then return true
+    return false
+
+# `use`: from its reference to the tree that is rendered in its place.
+
+prose UseElement: The 'use' element references another element, a copy of which is rendered in place of the 'use' in the document. The referenced element may be a container element, in which case a copy of the complete SVG document subtree rooted at that element is used.
+
+  operation TheGraphicsInPlaceOfAUseElement(use)
+    if use.[[shadow root]] is null then return « »
+    return use.[[shadow root]].[[children]]
+
+prose UseElement: The cloned content inherits styles from the 'use' element and can be the target of user events. However, these cloned element instances remain linked to the referenced source and reflect DOM mutations in the original. In addition, all style rules that apply in the scope of the referenced element also apply in the scope of the cloned shadow tree.
+
+  operation TheParentInTheRenderedTreeOf(node)
+    let parent = node.[[parent]]
+    if parent is an Object with slot [[ShadowRoot]] then return parent.[[host]]
+    return parent
+
+prose UseElement: The x, y, width and height geometric properties specify the positioning of the referenced element. The width and height attributes only have an effect if the referenced element defines a viewport (i.e., if it is a 'svg' or 'symbol'); if so, a value other than auto for the 'use' element overrides the value of the corresponding geometric property on that element.
+
+  operation TheSizeForTheInstanceRoot(instance, name)
+    let use = TheParentInTheRenderedTreeOf(instance)
+    let own = TheComputedValueOf(instance, name)
+    if IsAnSVGElementNamed(use, "use") is false then return own
+    if IsAnSVGElementNamedOneOf(instance, « "svg", "symbol" ») is false then return own
+    let given = TheComputedValueOf(use, name)
+    if given is ~auto~ then return own
+    return given
+
+prose UseElement: A negative value for width or height is invalid and must be ignored. If width or height is zero, and the properties have an effect on the referenced element, then rendering of that element will be disabled.
+
+  operation DoesTheSizeOfAUseElementDisableRendering(use)
+    let root = TheInstanceRootOf(use)
+    if root is null or IsAnSVGElementNamedOneOf(root, « "svg", "symbol" ») is false then return false
+    if IsZeroLength(TheComputedValueOf(use, "width")) is true or IsZeroLength(TheComputedValueOf(use, "height")) is true then return true
+    return false
+
+prose UseElement: An URL reference to the element/fragment within an SVG document to be cloned for rendering.
+
+  operation TheReferenceOfAUseElement(use)
+    return TheURLReferenceAttributeOf(use)
+
+prose UseElement: The 'use' element can reference an entire SVG document by specifying an 'href' value without a fragment. Such references are taken to be referring to the root element of the referenced document.
+
+  operation TheReferencedElementOfAUseElement(use)
+    let reference = TheReferenceOfAUseElement(use)
+    if reference is null then return ~invalid~
+    let url = TheAbsoluteURLOf(reference)
+    if url is not ~failure~ and IsTheDocumentOfAUseElementRestricted(use, url) is true then return ~invalid~
+    let target = ProcessAURLReference(reference, use, "use")
+    if target is ~unresolved~ or target is ~invalid~ then return target
+    if IsAValidReferencedElement(use, target) is false then return ~invalid~
+    return target
+
+open UseElement: User agents may restrict external resource documents for security reasons. In particular, this specification does not allow cross-origin and data URL resource requests in 'use'.
+  chosen: a reference to another origin or with a data URL is a network error, as the second sentence says
+
+  operation IsTheDocumentOfAUseElementRestricted(use, url)
+    if url.[[scheme]] is "data" then return true
+    if IsSameOrigin(OriginOfURL(url), use.[[node document]].[[origin]]) is false then return true
+    return false
+
+prose UseElement: When the 'href' attribute is set (or, in the absence of an 'href' attribute, an 'xlink:href' attribute), the user agent must process the URL. The target element that results from URL processing is the referenced element of the 'use'.
+
+  operation WhenTheReferenceOfAUseElementIsSet(use)
+    let element = TheReferencedElementOfAUseElement(use)
+    set use.[[referenced element]] = element
+    if element is ~unresolved~ or element is ~invalid~ then perform DiscardTheShadowTreeOf(use) else perform GenerateTheShadowTreeOf(use, element)
+
+prose UseElement: If the referenced element that results from resolving the URL is not an SVG element, then the reference is invalid and the 'use' element is in error.
+
+  operation IsAValidReferencedElement(use, element)
+    if element.[[namespace]] is not "http://www.w3.org/2000/svg" then return false
+    if IsAnInvalidCircularReference(use, element) is true then return false
+    return true
+
+prose UseElement: If the referenced element is a (shadow-including) ancestor of the 'use' element, then this is an invalid circular reference and the 'use' element is in error.
+
+  operation IsAnInvalidCircularReference(use, element)
+    if IsShadowIncludingInclusiveAncestor(element, use) is true then return true
+    let instance = use
+    while instance is not null and IsAnElementInstance(instance) is true
+      if instance.[[corresponding element]] is element then return true
+      if IsShadowIncludingInclusiveAncestor(element, instance.[[corresponding element]]) is true then return true
+      set instance = TheParentInTheRenderedTreeOf(instance)
+    return false
+
+prose UseElement: Otherwise, the user agent must generate a shadow tree of re-used graphics to render as the contents of the 'use' element, as described in the next section, The use-element shadow tree.
+
+  operation GenerateTheShadowTreeOf(use, element)
+    let root = ANewUseElementShadowRoot(use)
+    let instance = AnInstanceOf(element, use, root)
+    if TheDocumentOf(element) is not use.[[node document]] then perform MakeTheURLReferencesAbsolute(instance, TheDocumentOf(element))
+    perform UseTheStyleSheetsOf(root, TheDocumentOf(element))
+    perform GenerateTheAnimationElementsFor(use)
+    return root
+
+prose UseElement: A 'use' that has an unresolved or invalid URL reference is not rendered. For the purpose of bounding box calculations, it is equivalent to an empty container element.
+
+  operation IsRenderedAsAnEmptyContainer(use)
+    let element = use.[[referenced element]]
+    if element is ~unresolved~ or element is ~invalid~ then return true
+    return false
+
+prose UseShadowTree: Elements in the shadow tree are rendered as if the 'use' element was a container and they were its children. However, the SVG Document Object Model (DOM) only contains the 'use' element and its attributes. The SVG DOM does not include the element instances as children of the 'use' element.
+
+  operation TheChildrenToRenderOf(element)
+    if IsAnSVGElementNamed(element, "use") is true then return TheGraphicsInPlaceOfAUseElement(element)
+    return element.[[children]]
+
+prose UseShadowTree: The element specified by the 'href' (or 'xlink:href') attribute on the 'use' element, or the root element of a document referenced by that attribute if the URL provided does not include a target fragment that links to a specific element 'id'.
+
+  operation TheElementThatAUseElementReferences(use)
+    let element = use.[[referenced element]]
+    if element is ~unresolved~ or element is ~invalid~ then return null
+    return element
+
+prose UseShadowTree: The referenced element, and all of its descendent nodes.
+
+  operation TheReferencedDocumentSubtree(use)
+    let element = TheElementThatAUseElementReferences(use)
+    if element is null then return « »
+    return InclusiveDescendants(element)
+
+prose UseShadowTree: A ShadowRoot object, a type of DocumentFragment node which is associated with a host Element, and which contains the content that will be used to render that host. A shadow root should be implemented in conformance with the dom specification [dom], or its future replacement.
+
+  operation ANewUseElementShadowRoot(use)
+    let root = NewNode(TheInterface("SVGUseElementShadowRoot"), use.[[Realm]], use.[[node document]])
+    set root.[[host]] = use
+    set root.[[mode]] = "closed"
+    set use.[[shadow root]] = root
+    return root
+
+prose UseShadowTree: A node tree whose root is a shadow root; usage is consistent the definition of shadow tree in the DOM standard.
+
+  operation IsTheRootOfAShadowTree(node)
+    if node is an Object with slot [[ShadowRoot]] then return true
+    return false
+
+prose UseShadowTree: A shadow tree whose host is a 'use' element, which contains element instances generated by cloning the referenced graphics.
+
+  operation IsInAUseElementShadowTree(node)
+    let root = Root(node)
+    if IsTheRootOfAShadowTree(root) is false then return false
+    if IsAnSVGElementNamed(root.[[host]], "use") is true then return true
+    return false
+
+prose UseShadowTree: An element in the use-element shadow tree, which is generated by cloning a corresponding element in the referenced document subtree.
+
+  operation IsAnElementInstance(node)
+    if IsAnSVGElement(node) is true and node.[[corresponding element]] is not ~none~ and IsInAUseElementShadowTree(node) is true then return true
+    return false
+
+prose UseShadowTree: The element instance for the referenced element; it is always a direct child of the 'use' element's shadow root.
+
+  operation TheInstanceRootOf(use)
+    if use.[[shadow root]] is null or #isEmpty(use.[[shadow root]].[[children]]) then return null
+    return use.[[shadow root]].[[children]][0]
+
+prose UseShadowTree: When the user agent successfully resolves a 'use' element to identify a referenced element, the user agent must create a use-element shadow tree whose host is the 'use' element itself. The shadow tree must be created even if the 'use' element is not rendered because it is a descendent of a never-rendered element, because of conditional processing, or because of the display property being set to none on it or an ancestor element.
+
+  operation UpdateTheShadowTreeOf(use)
+    let element = TheReferencedElementOfAUseElement(use)
+    set use.[[referenced element]] = element
+    if element is ~unresolved~ or element is ~invalid~ then return DiscardTheShadowTreeOf(use)
+    return GenerateTheShadowTreeOf(use, element)
+
+prose UseShadowTree: Each node in the shadow tree is an instance of a corresponding node from the referenced document subtree. The shadow nodes all descend from the instance root, which is the instance of the referenced element, and which itself is a direct child of the shadow root node.
+
+  operation AnInstanceOf(node, use, parent)
+    let copy = CloneASingleNode(node, use.[[node document]], null)
+    if IsAnSVGElement(copy) is true then
+      set copy.[[corresponding element]] = node
+      set copy.[[read only]] = true
+    perform AppendAChild(copy, parent)
+    if IsAnSVGElementNamed(node, "use") is true then perform UpdateTheShadowTreeOf(copy)
+    if IsAnAnimationElement(node) is true then perform StartTheInstanceOfAnAnimation(copy)
+    for each child in node.[[children]] do perform AnInstanceOf(child, use, copy)
+    return copy
+
+prose UseShadowTree: Within a use-element shadow tree, 'script' elements are inert (do not execute).
+
+  operation IsAnInertScript(element)
+    if IsAnSVGElementNamed(element, "script") is true and IsInAUseElementShadowTree(element) is true then return true
+    return false
+
+prose UseShadowTree: If the referenced element is in an external file, then all URL references in attributes and style properties must be made absolute as described in Generating the absolute URL, before copying the value to the element instances. The shadow tree itself uses the same document base URL as the document that includes it.
+
+  operation MakeTheURLReferencesAbsolute(instance, document)
+    for each node in InclusiveDescendants(instance)
+      if IsAnElement(node) is true then
+        for each attribute in node.[[attribute list]]
+          if HasAURLReference(attribute) is true then set attribute.[[value]] = WithAbsoluteURLs(attribute.[[value]], DocumentBaseURL(document))
+
+prose UseShadowTree: The user agent must ensure that all mutations to the referenced document subtree are reflected in the shadow tree. This includes changes to elements, attributes, and text and other nodes. In addition, changes to the stylesheets in effect for the referenced graphics must be reflected in changes to the stylesheets in the shadow tree's scope, as described further in the section on style inheritance.
+
+  operation WhenAReferencedDocumentSubtreeChanges(node)
+    for each use in TheUseElementsWhoseSubtreeHas(node)
+      perform UpdateTheShadowTreeOf(use)
+
+prose UseShadowTree: If either the 'use' element or the referenced element is altered in a way that causes the 'use' element's URL reference to become unresolved again, then the entire shadow tree for that use element is discarded.
+
+  operation DiscardTheShadowTreeOf(use)
+    set use.[[shadow root]] = null
+    return null
+
+prose UseShadowTree: When a 'use' references another element which is another 'use' or whose content contains a 'use' element, then the shadow DOM cloning approach described above is recursive. However, a set of references that directly or indirectly reference a element to create a circular dependency is an invalid circular reference. The 'use' element or element instance whose shadow tree would create the circular reference is in error and must not be rendered by the user agent.
+
+  operation IsAUseElementRendered(use)
+    if IsRenderedAsAnEmptyContainer(use) is true then return false
+    if IsAnInvalidCircularReference(use, use.[[referenced element]]) is true then return false
+    return true
+
+prose UseLayout: The x and y properties define an additional transformation (translate(x,y), where x and y represent the computed value of the corresponding property) to be applied to the 'use' element, after any transformations specified with other properties (i.e., appended to the right-side of the transformation list).
+
+  operation TheTranslationOfAUseElement(use)
+    return Matrix2D(1, 0, 0, 1, TheUsedValueInUserUnits(use, "x"), TheUsedValueInUserUnits(use, "y"))
+
+prose UseLayout: The width and height properties on the 'use' element override the values for the corresponding properties on a referenced 'svg' or 'symbol' element when determining the used value for that property on the instance root element. However, if the computed value for the property on the 'use' element is auto, then the property is computed as normal for the element instance.
+
+  operation TheUsedSizeOfAnInstanceRoot(instance, name)
+    let size = TheSizeForTheInstanceRoot(instance, name)
+    if size is ~auto~ then return TheUsedSizeOfAnInstanceOfASymbol(instance, name)
+    return ResolvedToUserUnits(size, instance, name)
+
+prose UseStyleInheritance: The use-element shadow tree, like other shadow trees, exhibits style encapsulation, as defined in the CSS Scoping module [css-scoping-1]. This means that elements in the shadow tree inherit styles from its host 'use' element, but that style rules defined in the outer document do not match the elements in the shadow tree. Instead, the shadow tree maintains its own list of stylesheets, whose CSS rules are matched against elements in the shadow tree.
+
+  operation TheStyleSheetsForTheElement(element)
+    let root = Root(element)
+    if IsTheRootOfAShadowTree(root) is true then return root.[[style sheets]]
+    return TheStyleSheetsOfTheDocument(element.[[node document]])
+
+prose UseStyleInheritance: When the referenced element is from the same document as the 'use' element, the same document stylesheets will apply in both the original document and the shadow tree document fragment. Any changes to the stylesheets in the main document also affect the shadow tree; the `StyleSheetList` object accessed through the document and shadow root document fragment's `styleSheets` properties must be identical. If a 'style' element is duplicated as part of the referenced document subtree, then the `styleSheet` property on the element instance points to the same object as for the source element in the referenced document subtree.
+
+  operation UseTheStyleSheetsOf(root, document)
+    if document is root.[[node document]] then set root.[[style sheets]] = TheStyleSheetsOfTheDocument(document)
+    else set root.[[style sheets]] = TheStyleSheetsOfAnExternalDocument(document)
+
+prose UseStyleInheritance: When the referenced element is from an external document, the stylesheet objects generated when processing that document apply to the shadow tree, and are read-only. All URL references in the stylesheet, including fragment-only references, must be made absolute, relative to the URL of the document that contains the referenced element. User agents may re-use the same stylesheet objects for any shadow trees that reference that same external document.
+
+  operation TheStyleSheetsOfAnExternalDocument(document)
+    let sheets = « »
+    for each sheet in TheStyleSheetsOfTheDocument(document)
+      set sheet.[[read only]] = true
+      #append(WithAbsoluteURLs(sheet, DocumentBaseURL(document)), sheets)
+    return sheets
+
+prose UseStyleInheritance: Style rules that are scoped to the shadow tree cannot normally affect any elements in the main document. Similarly, style rules in the main document can only affect the shadow tree elements by changing inherited values. However, CSS Scoping defines special selectors for styling the host element from within the shadow tree, or for adjusting styles within the shadow tree in response to changes in the host's context [css-scoping-1].
+
+  operation DoesAStyleRuleApplyTo(rule, element)
+    if MatchASelectorAgainstAnElement(rule.[[selectors]], element) is not ~success~ then return false
+    if TheStyleSheetsForTheElement(element) contains rule.[[style sheet]] then return true
+    return ReachesTheHostOfAShadowTree(rule, element)
+
+helper UseStyleInheritance: shadow trees, exhibit style encapsulation: of the rules in a shadow tree those with `:host` in front are for the element that has the tree
+
+  operation ReachesTheHostOfAShadowTree(rule, element)
+    if element has no field [[shadow root]] or element.[[shadow root]] is null then return false
+    if element.[[shadow root]].[[style sheets]] contains rule.[[style sheet]] then return true else return false
+
+prose UseStyleInheritance: CSS media queries within a shadow tree's scope are evaluated using the same device features and dimensions as the corresponding *"light"* document (that is, the document that contains the host 'use' element for the shadow tree, after recursively exiting all nested shadow trees).
+
+  operation TheDocumentWhoseMediaQueriesCount(element)
+    let node = element
+    while IsInAUseElementShadowTree(node) is true do set node = Root(node).[[host]]
+    return node.[[node document]]
+
+prose UseAnimations: All animations within a use-element shadow tree operate in the same document timeline as for the host 'use' element, regardless of whether the referenced element is from the same or an external document.
+
+  operation TheTimelineOfAnimationsIn(node)
+    return TheDocumentWhoseMediaQueriesCount(node).[[default document timeline]]
+
+prose UseAnimations: For each animation element [svg-animation] that targets an element in the referenced document subtree, the user agent must ensure that an equivalent animation element is in effect in the use-element shadow tree. If the animation element itself is part of the referenced document subtree, then this happens as a matter of course through the creation of an element instance for the animation element. Otherwise, the user agent must generate an element instance for the animation element that has the same effect as if it was a node in the shadow tree. The effective document order for these generated animation elements must be the same as the document order for their source elements in the referenced document subtree.
+
+  operation GenerateTheAnimationElementsFor(use)
+    let subtree = TheReferencedDocumentSubtree(use)
+    let made = « »
+    for each animation in TheAnimationElementsOf(TheDocumentOf(TheElementThatAUseElementReferences(use)))
+      if subtree contains TheTargetElementOf(animation) and not subtree contains animation then
+        #append(AnInstanceOf(animation, use, use.[[shadow root]]), made)
+    return made
+
+prose UseAnimations: Each animation element or instance must only affect a target element in the same node tree (shadow or light), regardless of whether the targetting is implicit (the parent element) or explicit (a URL cross-reference to an element 'id'). In this way, the one-to-one relationship between animation elements and target elements is preserved.
+
+  operation DoesAnAnimationElementAffect(animation, target)
+    if Root(animation) is not Root(target) then return false
+    if TheTargetElementOf(animation) is target then return true
+    return false
+
+prose UseAnimations: All animation elements, in the document or in the shadow trees, which are timed to begin or end in response to an event on another element identified by its 'id' attribute, must also begin or end when any instance of an element with that 'id' receives the same event. This is consistent with how event listeners on a referenced element also listen to events on instances of that element, as described in the section on Event handling in use-element shadow trees. This behavior does not apply to animation begin or end times defined only by an event and not by an 'id' (and therefore implicitly listening for the event on the target element); in that case, each animation element is only triggered by its own target.
+
+  operation IsATargetForTheTimingOf(animation, target, id)
+    if id is null then return DoesAnAnimationElementAffect(animation, target)
+    if ElementID(target) is not id then return false
+    return true
+
+prose UseAnimations: At the time an instance of an animation element is generated within a shadow tree, if there is an active animation associated with the source element in the referenced document subtree (including a frozen animation), and the timing event that initiated that animation would also have initiated the instance if it existed, then the animation for the element instance must be initiated, with its begin time adjusted backwards in the document timeline to match the timing of the source element.
+
+  operation StartTheInstanceOfAnAnimation(instance)
+    let source = instance.[[corresponding element]]
+    if IsAnimationActive(source) is false then return ~unused~
+    let timing = TheTimingOfAnElement(source)
+    if timing is ~none~ or timing.[[current interval]] is ~none~ then return ~unused~
+    let began = timing.[[current interval]].[[begin]]
+    if WasBegunByAnEvent(timing, began) is true then #append(AFixedTime(began, true), TheTimingOfAnElement(instance).[[begin instances]])
+
+helper UseAnimations: if there is an active animation associated with the source element in the referenced document subtree … and the timing event that initiated that animation would also have initiated the animation of the instance: the times of events are those that a restart clears, and the instance has the same conditions
+
+  operation WasBegunByAnEvent(timing, began)
+    if some instance in timing.[[begin instances]] satisfies (instance.[[is cleared]] is true and instance.[[time]] is began) then return true
+    return false
+
+helper UseAnimations: the timing of an animation element in the timeline of its document
+
+  operation TheTimingOfAnElement(element)
+    let timeline = TheTimelineOf(element)
+    if timeline is ~none~ then return ~none~
+    for each timing in timeline.[[timings]]
+      if timing.[[element]] is element then return timing
+    return ~none~
+
+prose UseEventHandling: Any event listeners defined on an element in the referenced graphics must also listen for the same event, at the same capture phase, on each instance of that element in a use-element shadow tree. This includes event listeners assigned using event attributes (which would be duplicated as with any other DOM attribute) and also event listeners assigned using the `addEventListener` method. The user agent must ensure that the list of event listeners for each element instance is synchronized to match its source element in the referenced document subtree. An event listener cannot be directly assigned to a read-only element instance in a use-element shadow tree. Any attempt to add an event listener to such an element must throw a `NoModificationAllowedError`.
+
+  operation TheEventListenersOfAnInstance(instance)
+    return instance.[[corresponding element]].[[event listener list]]
+
+prose ConditionalProcessingOverview: Attributes 'requiredExtensions' and 'systemLanguage' act as tests and evaluate to either true or false. The 'switch' renders the first of its children for which all of these attributes test true. If the given attribute is not specified, then a true value is assumed.
+
+  operation DoesConditionalProcessingEvaluateToTrue(element)
+    if EvaluatesRequiredExtensions(element) is false then return false
+    let languages = AttributeWith(element, null, "systemLanguage")
+    if languages is null then return true
+    return EvaluateTheSystemLanguageAttribute(languages)
+
+prose ConditionalProcessingOverview: When an element is excluded because of conditional processing, it is treated as if it had a used value of `none` for the display property. Similar to the display property, conditional processing attributes only affect the direct rendering of elements and do not prevent elements from being successfully referenced by other elements (such as via a 'use').
+
+  operation TheUsedDisplayOf(element)
+    let important = TheDeclarationsWithImportanceFor(element)
+    if MapHas(important, "display") is true then return important["display"]
+    if IsExcludedByConditionalProcessing(element) is true then return ~none~
+    return TheComputedValueOf(element, "display")
+
+prose ConditionalProcessingOverview: When an element is excluded because of conditional processing, it is treated as if it had a used value of `none` for the display property. Similar to the display property, conditional processing attributes only affect the direct rendering of elements and do not prevent elements from being successfully referenced by other elements (such as via a 'use').
+
+  operation IsExcludedByConditionalProcessing(element)
+    let parent = TheParentInTheRenderedTreeOf(element)
+    if parent is not null and IsAnSVGElementNamed(parent, "switch") is true and IsAffectedByASwitch(element) is true then
+      if TheChildThatASwitchRenders(parent) is element then return false else return true
+    if IsAffectedByConditionalProcessing(element) is false then return false
+    if DoesConditionalProcessingEvaluateToTrue(element) is true then return false else return true
+
+prose ConditionalProcessingOverview: conditional processing affects the visual display of graphics elements, 'a', 'foreignObject', and text content elements.
+
+  operation IsAffectedByConditionalProcessing(element)
+    if IsAGraphicsElement(element) is true or IsATextContentElement(element) is true then return true
+    if IsAnSVGElementNamedOneOf(element, « "a", "foreignObject" ») is true then return true
+    if IsAnAnimationElement(element) is true then return true
+    return IsAContainerElement(element)
+
+prose ConditionalProcessingOverview: conditional processing prevents animation elements from playing.
+
+  operation CanAnAnimationElementPlay(element)
+    return DoesConditionalProcessingEvaluateToTrue(element)
+
+prose ConditionalProcessingOverview: conditional processing of child content of a never-rendered container element (e.g., a 'pattern' or a 'mask') will affect whether that child content contributes to the graphical effect.
+
+  operation TheChildrenThatContributeTo(container)
+    return all child in TheChildrenToRenderOf(container) satisfying (IsAnElement(child) is true and IsExcludedByConditionalProcessing(child) is false)
+
+prose BoundingBoxes: Even if an element is not in the rendering tree – due to it being 'display: none', within a 'defs' element, not usually rendered like a 'symbol' element or not currently present in the document tree – it still has a bounding box. A call to getBBox on the element will return the same rectangle as if the element were rendered. However, an element that is not in the rendering tree does not contribute to the bounding box of any ancestor element.
+
+  operation IsLeftOutOfTheBoxOf(child, parent)
+    if IsLeftOutItself(child) is true then return true
+    if IsAShapeWithoutASize(child) is true then return true
+    return IsAnSVGElementNamed(parent, "defs")
+
+prose SwitchElement: The 'switch' element evaluates the 'requiredExtensions' and 'systemLanguage' attributes on its direct child elements in order, and then processes and renders the first child for which these attributes evaluate to true. All others will be bypassed and therefore not rendered. If the child element is a container element such as a 'g', then the entire subtree is either processed/rendered or bypassed/not rendered.
+
+  operation TheChildThatASwitchRenders(switch)
+    for each child in switch.[[children]]
+      if IsAnElement(child) is true and IsAffectedByASwitch(child) is true and DoesConditionalProcessingEvaluateToTrue(child) is true then return child
+    return null
+
+prose SwitchElement: The 'switch' element does not affect the processing of 'script' and 'style' elements.
+
+  operation IsAffectedByASwitch(child)
+    if IsAnSVGElementNamedOneOf(child, « "script", "style" ») is true then return false
+    return true
+
+prose ConditionalProcessingRequiredExtensionsAttribute: The 'requiredExtensions' attribute defines a list of required language extensions. Language extensions are capabilities within a user agent that go beyond the feature set defined in this specification. Each extension is identified by an URL reference.
+
+  operation TheRequiredExtensionsOf(element)
+    let value = AttributeWith(element, null, "requiredExtensions")
+    if value is null then return null
+    return SplitOnASCIIWhitespace(value.[[value]])
+
+prose ConditionalProcessingRequiredExtensionsAttribute: The value is a list of URL references which identify the required extensions, with the individual values separated by white space. Determines whether all of the named extensions are supported by the user agent. If all of the given extensions are supported, then the attribute evaluates to true; otherwise, the current element and its children are skipped and thus will not be rendered.
+
+  operation EvaluatesRequiredExtensions(element)
+    let extensions = TheRequiredExtensionsOf(element)
+    if extensions is null then return true
+    if #isEmpty(extensions) then return false
+    for each extension in extensions
+      if IsTheExtensionSupported(extension) is false then return false
+    return true
+
+prose DescriptionDefinitions: Multiple sibling 'desc' or 'title' elements must have different languages, as defined using a 'lang' attribute (or `xml:lang` attribute) on the descriptive element or an ancestor. The user agent must select the element of each type whose language best matches language preferences set by the user. A descriptive element with an empty-string language tag (indicating no language, for example a text alternative consisting of emoji symbols) is a lowest-priority match for any user, ranked below all user-specified language preferences. If multiple equally valid matches exist, the first match should be used. If no match exists for either 'title' or 'desc', the first element of that type must be selected.
+
+  operation TheSelectedDescriptiveElement(element, name)
+    let candidates = all child in element.[[children]] satisfying (IsAnSVGElementNamed(child, name) is true)
+    if #isEmpty(candidates) then return null
+    for each preference in TheLanguagePreferencesOfTheUser(element.[[node document]])
+      for each candidate in candidates
+        if DoesALanguageMatch(TheLanguageOf(candidate), preference) is true then return candidate
+    for each candidate in candidates
+      if TheLanguageOf(candidate) is "" then return candidate
+    return candidates[0]
+
+prose DescriptionDefinitions: User agents must make the text content of selected 'title' and 'desc' elements available to platform accessibility APIs as part of the name and description computation for the parent element, as defined in the SVG Accessibility API Mappings [SVG-AAM] specification.
+
+  operation TheTextsForTheNameAndTheDescriptionOf(element)
+    let texts = MapOf()
+    for each name in « "title", "desc" »
+      let selected = TheSelectedDescriptiveElement(element, name)
+      if selected is not null then perform MapSet(texts, name, DescendantTextContent(selected))
+    return texts
+
+prose DescriptionDefinitions: Inclusion of any 'title' or 'desc' elements as a direct child of a rendered element indicates that the rendered element is of semantic importance in the graphic. Authors should not, and SVG generators must not, include empty 'title' or 'desc' elements with no text content or whitespace-only text content, as this will result in a nameless object being presented to assistive technology users.
+
+  operation IsOfSemanticImportance(element)
+    if TheSelectedDescriptiveElement(element, "title") is null and TheSelectedDescriptiveElement(element, "desc") is null then return false
+    return true
+
+open DescriptionDefinitions: Descriptive text elements whose parent is not rendered may be used by authors or authoring tools as reference information; authors are warned that this data is not normally available to end users viewing the graphic through assistive technologies. Nonetheless, a non-rendered element may be referenced as part of the accessible name or description of a rendered element (as defined in SVG-AAM), and the recursive computation will use descriptive child elements of the referenced element.
+  chosen: what is not rendered counts where a reference of a rendered element names it
+
+  operation CountsForTheNameOfARenderedElement(element, referenced)
+    if IsARenderedElement(element) is true or referenced is true then return true
+    return false
+
+prose ForeignNamespaces: SVG allows inclusion of elements from foreign namespaces anywhere within the SVG content. In general, the SVG user agent must include the unknown foreign-namespaced elements in the DOM but will ignore and exclude them for rendering purposes.
+
+  operation IsAnUnknownElement(element)
+    if element.[[namespace]] is not "http://www.w3.org/2000/svg" then return true
+    if #tableColumn(~svg2-elements~, "Name") contains element.[[local name]] then return false
+    return IsUnknownToTheOtherSpecificationsOfSVG(element)
+
+# Attributes that every element can have.
+
+prose LangSpaceAttrs: The 'lang' attribute (in no namespace) specifies the primary language for the element's contents and for any of the element's attributes that contain text.
+
+  operation TheLanguageAttributeOf(element)
+    let inXML = AttributeWith(element, "http://www.w3.org/XML/1998/namespace", "lang")
+    if inXML is not null then return inXML.[[value]]
+    let own = AttributeWith(element, null, "lang")
+    if own is null then return null else return own.[[value]]
+
+prose LangSpaceAttrs: If these attributes are omitted from an element, then the language of this element is the same as the language of its parent element, if any.
+
+  operation TheLanguageOf(element)
+    let node = element
+    while node is not null and IsAnElement(node) is true
+      let language = TheLanguageAttributeOf(node)
+      if language is not null then return language
+      set node = node.[[parent]]
+    return ""
+
+prose roleattribute: Any renderable element may have an ARIA role attribute specified; the role attribute is ignored on non-rendered elements. The attribute, if specified, must have a value that is a set of space-separated tokens representing the various WAI-ARIA roles that the element belongs to. These tokens are role values defined in Definition of Roles ([wai-aria], section 5.4) and Graphics Roles ([graphics-aria-1.0], section 4).
+
+  operation TheRoleTokensOf(element)
+    if IsARenderableElement(element) is false then return « »
+    let value = AttributeWith(element, null, "role")
+    if value is null then return « »
+    return SplitOnASCIIWhitespace(value.[[value]])
+
+prose roleattribute: The WAI-ARIA role that an SVG element has assigned to it is the first valid role found in the list of tokens generated when the role attribute is split on spaces. A valid role is a recognized, non-abstract role that is allowed for the element type.
+
+  operation TheRoleOf(element)
+    for each token in TheRoleTokensOf(element)
+      if IsANonAbstractRole(AsciiLowercase(token)) is true and IsARoleAllowedFor(element, AsciiLowercase(token)) is true then return AsciiLowercase(token)
+    return TheDefaultImpliedRoleOf(element)
+
+prose roleattribute: The initial value for the 'role' attribute, for each SVG element, is the corresponding default implied ARIA semantic for SVG elements.
+
+  operation TheDefaultImpliedRoleOf(element)
+    if IsIncludedInTheAccessibilityTree(element) is false then return ~none~
+    return TheRoleOfTheImplicitSemanticsTable(element)
+
+prose TermInclusionCriteria: For many graphics elements, an implicit role is only assigned if the author provides information that indicates semantic importance. The complete inclusion criteria for the accessibility tree are defined by the SVG Accessibility API Mappings specification for user agents [svg-aam-1.0]. For authors, the preferred means of indicating semantic importance is to provide an accessible name for the element. This can be done through a direct child 'title' element, or through the 'aria-label' or 'aria-labelledby' attributes. Authors should use one of these methods to provide an accessible name for any content that is essential to the comprehension of the SVG, and especially for any interactive content.
+
+  operation IsIncludedInTheAccessibilityTree(element)
+    if IsOfSemanticImportance(element) is true then return true
+    if AttributeWith(element, null, "aria-label") is not null or AttributeWith(element, null, "aria-labelledby") is not null then return true
+    return MeetsTheInclusionCriteriaOfTheMappings(element)
+
+# What the interfaces answer.
+
+prose InterfaceDocumentExtensions: The rootElement IDL attribute represents the root 'svg' element. On getting rootElement, the root element of the document is returned, if it is an 'svg' element, or null otherwise.
+
+  operation get Document.rootElement(thisObject)
+    let root = DocumentElement(thisObject)
+    if root is not null and IsAnSVGElementNamed(root, "svg") is true then return root
+    return null
+
+prose InterfaceSVGSVGElement: The x, y, width and height IDL attributes reflect the computed values of the x, y, width and height properties and their corresponding presentation attributes, respectively.
+
+  operation get SVGSVGElement.x(thisObject)
+    return AnAnimatedLengthReflecting(thisObject, "x")
+
+prose InterfaceSVGSVGElement: The x, y, width and height IDL attributes reflect the computed values of the x, y, width and height properties and their corresponding presentation attributes, respectively.
+
+  operation get SVGSVGElement.y(thisObject)
+    return AnAnimatedLengthReflecting(thisObject, "y")
+
+prose InterfaceSVGSVGElement: The x, y, width and height IDL attributes reflect the computed values of the x, y, width and height properties and their corresponding presentation attributes, respectively.
+
+  operation get SVGSVGElement.width(thisObject)
+    return AnAnimatedLengthReflecting(thisObject, "width")
+
+prose InterfaceSVGSVGElement: The x, y, width and height IDL attributes reflect the computed values of the x, y, width and height properties and their corresponding presentation attributes, respectively.
+
+  operation get SVGSVGElement.height(thisObject)
+    return AnAnimatedLengthReflecting(thisObject, "height")
+
+prose InterfaceSVGSVGElement: The currentScale and currentTranslate IDL attributes represent an additional transform applied to the SVG. They only have an effect on the outermost svg element of an SVG document fragment.
+
+  operation TheAdditionalTransformOf(element)
+    if IsTheOutermostSVGElement(element) is false then return Matrix2D(1, 0, 0, 1, 0, 0)
+    return TheMagnificationAndPanningTransformOf(element)
+
+prose InterfaceSVGSVGElement: The document's magnification and panning transform is a 2x3 matrix of the form `[currentScale 0 0 currentScale currentTranslate.x currentTranslate.y]`. The value of the 'transform' property does not affect currentScale or currentTranslate.
+
+  operation TheMagnificationAndPanningTransformOf(element)
+    let (a, b, c, d, e, f) = TheMagnificationAndPanningTransformFor(element)
+    return Matrix2D(a, b, c, d, e, f)
+
+prose InterfaceSVGSVGElement: On getting currentTranslate, the SVGSVGElement object's current translate point object is returned. This object represents the current translation for the 'svg' element. A current translate point object must be read only when its 'svg' element is not the outermost svg element, and writable otherwise.
+
+  operation get SVGSVGElement.currentTranslate(thisObject)
+    let point = thisObject.[[current translate point object]]
+    if IsTheOutermostSVGElement(thisObject) is true then set point.[[read only]] = false else set point.[[read only]] = true
+    return point
+
+prose InterfaceSVGSVGElement: Whenever an 'svg' element is no longer outermost svg element, the x and y components of its current translate point object must be set to 0.
+
+  operation WhenAnSVGElementIsNoLongerOutermost(element)
+    let point = element.[[current translate point object]]
+    set point.[[x coordinate]] = 0
+    set point.[[y coordinate]] = 0
+
+prose InterfaceSVGSVGElement: The suspendRedraw, unsuspendRedraw, unsuspendRedrawAll and forceRedraw methods are all deprecated and defined to have no effect. When the suspendRedraw method is called, it must return 1.
+  ignores thisObject, maxWaitMilliseconds: the method is defined to have no effect
+
+  operation SVGSVGElement.suspendRedraw(thisObject, maxWaitMilliseconds)
+    return 1
+
+prose InterfaceSVGSVGElement: The deselectAll method is used to remove any selections from the document. When deselectAll() is called, all ranges from the document's selection are removed and the selection's direction is set to forwards. [DOM][EDITING] This method is deprecated, as it duplicates functionality from the Selection API.
+
+  operation SVGSVGElement.deselectAll(thisObject)
+    let selection = thisObject.[[node document]].[[selection]]
+    perform RemoveAllRangesOfTheSelection(selection)
+    set selection.[[direction]] = ~forwards~
+
+prose InterfaceSVGSVGElement: The createSVGNumber, createSVGLength, createSVGAngle, createSVGPoint, createSVGMatrix, createSVGRect and createSVGTransform methods are all factory functions used to create a new datatype object of a particular type. When one of these methods is called, a new object is returned according to the following table:
+  ignores thisObject: the new object is detached
+
+  operation SVGSVGElement.createSVGNumber(thisObject)
+    let number = NewObject(TheInterface("SVGNumber"))
+    set number.[[value]] = 0
+    return number
+
+prose InterfaceSVGSVGElement: The createSVGNumber, createSVGLength, createSVGAngle, createSVGPoint, createSVGMatrix, createSVGRect and createSVGTransform methods are all factory functions used to create a new datatype object of a particular type. When one of these methods is called, a new object is returned according to the following table:
+  ignores thisObject: the new object is detached
+
+  operation SVGSVGElement.createSVGLength(thisObject)
+    let length = NewObject(TheInterface("SVGLength"))
+    set length.[[value]] = 0
+    return length
+
+prose InterfaceSVGSVGElement: The createSVGNumber, createSVGLength, createSVGAngle, createSVGPoint, createSVGMatrix, createSVGRect and createSVGTransform methods are all factory functions used to create a new datatype object of a particular type. When one of these methods is called, a new object is returned according to the following table:
+  ignores thisObject: the new object is detached
+
+  operation SVGSVGElement.createSVGAngle(thisObject)
+    let angle = NewObject(TheInterface("SVGAngle"))
+    set angle.[[value]] = 0
+    return angle
+
+prose InterfaceSVGSVGElement: The createSVGNumber, createSVGLength, createSVGAngle, createSVGPoint, createSVGMatrix, createSVGRect and createSVGTransform methods are all factory functions used to create a new datatype object of a particular type. When one of these methods is called, a new object is returned according to the following table:
+  ignores thisObject: the new object is detached
+
+  operation SVGSVGElement.createSVGPoint(thisObject)
+    return ANewDetachedSVGPoint(0, 0)
+
+prose InterfaceSVGSVGElement: The createSVGNumber, createSVGLength, createSVGAngle, createSVGPoint, createSVGMatrix, createSVGRect and createSVGTransform methods are all factory functions used to create a new datatype object of a particular type. When one of these methods is called, a new object is returned according to the following table:
+  ignores thisObject: the new object is detached
+
+  operation SVGSVGElement.createSVGMatrix(thisObject)
+    return ANewDetachedSVGMatrix(Matrix2D(1, 0, 0, 1, 0, 0))
+
+prose InterfaceSVGSVGElement: The createSVGNumber, createSVGLength, createSVGAngle, createSVGPoint, createSVGMatrix, createSVGRect and createSVGTransform methods are all factory functions used to create a new datatype object of a particular type. When one of these methods is called, a new object is returned according to the following table:
+  ignores thisObject: the new object is detached
+
+  operation SVGSVGElement.createSVGRect(thisObject)
+    return ANewSVGRect(Rectangle(0, 0, 0, 0))
+
+prose InterfaceSVGSVGElement: The createSVGNumber, createSVGLength, createSVGAngle, createSVGPoint, createSVGMatrix, createSVGRect and createSVGTransform methods are all factory functions used to create a new datatype object of a particular type. When one of these methods is called, a new object is returned according to the following table:
+  ignores thisObject: the new object is detached
+
+  operation SVGSVGElement.createSVGTransform(thisObject)
+    let transform = NewObject(TheInterface("SVGTransform"))
+    set transform.[[value]] = ATransformFunction(~matrix~, « 1, 0, 0, 1, 0, 0 »)
+    return transform
+
+prose InterfaceSVGSVGElement: The createSVGTransformFromMatrix method is used to create a new SVGTransform object from a matrix object. Its behavior is the same as the createSVGTransformFromMatrix method on SVGTransformList.
+
+  operation SVGSVGElement.createSVGTransformFromMatrix(thisObject, matrix)
+    return ? algorithm "SVGTransformList.createSVGTransformFromMatrix".(thisObject, matrix)
+
+prose InterfaceSVGSVGElement: The getElementById method, must return the first element in tree order, within the 'svg' element's descendants, whose ID is _elementId_, or null if there is no such element.
+
+  operation SVGSVGElement.getElementById(thisObject, elementId)
+    for each descendant in InclusiveDescendants(thisObject)
+      if descendant is not thisObject and IsAnElement(descendant) is true and ElementID(descendant) is elementId then return descendant
+    return null
+
+prose InterfaceSVGUseElement: The x, y, width and height IDL attributes reflect the computed values of the x, y, width and height properties and their corresponding presentation attributes, respectively.
+
+  operation get SVGUseElement.x(thisObject)
+    return AnAnimatedLengthReflecting(thisObject, "x")
+
+prose InterfaceSVGUseElement: The x, y, width and height IDL attributes reflect the computed values of the x, y, width and height properties and their corresponding presentation attributes, respectively.
+
+  operation get SVGUseElement.y(thisObject)
+    return AnAnimatedLengthReflecting(thisObject, "y")
+
+prose InterfaceSVGUseElement: The x, y, width and height IDL attributes reflect the computed values of the x, y, width and height properties and their corresponding presentation attributes, respectively.
+
+  operation get SVGUseElement.width(thisObject)
+    return AnAnimatedLengthReflecting(thisObject, "width")
+
+prose InterfaceSVGUseElement: The x, y, width and height IDL attributes reflect the computed values of the x, y, width and height properties and their corresponding presentation attributes, respectively.
+
+  operation get SVGUseElement.height(thisObject)
+    return AnAnimatedLengthReflecting(thisObject, "height")
+
+prose InterfaceGetSVGDocument: The getSVGDocument method is used to return a referenced SVG document. When getSVGDocument() is called, it must return the Document object referenced by the embedding element that implements the GetSVGDocument interface; if there is no document, null is returned.
+
+  operation GetSVGDocument.getSVGDocument(thisObject)
+    let document = TheDocumentReferencedBy(thisObject)
+    if document is ~none~ then return null
+    return document
+

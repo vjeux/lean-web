@@ -146,7 +146,7 @@ helper the-canvas-settings: a bitmap of transparent black pixels, in rows from t
     if block is a throw then let data = ~none~ else let data = block.[[Value]]
     return bitmap { [[width]]: width, [[height]]: height, [[color type]]: colorType, [[color space]]: colorSpace, [[premultiplied]]: true, [[origin-clean]]: true, [[alpha is fixed]]: false, [[data]]: data }
 
-helper concept-canvas-color-type: “the color type of the output bitmap”, which has nothing on it yet when its context is made
+helper concept-canvas-color-type: the color type of the output bitmap, which has nothing on it yet when its context is made
 
   operation SetTheColorTypeOf(bitmap, colorType)
     if bitmap.[[color type]] is colorType then return ~unused~
@@ -782,6 +782,11 @@ prose fill-and-stroke-styles: When there are no stops, the gradient is transpare
   operation initial CanvasGradient(object)
     set object.[[CanvasGradient]] = true
     set object.[[stops]] = « »
+    set object.[[kind]] = ~none~
+    set object.[[line]] = « »
+    set object.[[circles]] = « »
+    set object.[[center]] = « »
+    set object.[[start angle]] = 0
 
 helper dom-canvasgradient-addcolorstop: “Place a new stop on the gradient, at offset _offset_ relative to the whole gradient, and with the color _parsed color_.” Stops at the same offset keep the order in which they were added
 
@@ -838,6 +843,8 @@ prose fill-and-stroke-styles: Initially, a pattern's transformation matrix must 
 
   operation initial CanvasPattern(object)
     set object.[[CanvasPattern]] = true
+    set object.[[image]] = ~none~
+    set object.[[repetition]] = ""
     set object.[[transformation matrix]] = Matrix2D(1, 0, 0, 1, 0, 0)
     set object.[[not origin-clean]] = false
 
@@ -872,7 +879,9 @@ prose drawing-rectangles-to-the-bitmap: If both _w_ and _h_ are zero, the path h
     let path = NewPath()
     let matrix = context.[[current transformation matrix]]
     if w is 0 and h is 0 then perform AddASubpathOfLines(path, TransformedPoints(« « x, y » », matrix), false)
-    else if w is 0 or h is 0 then perform AddASubpathOfLines(path, TransformedPoints(« « x, y », « x + w, y + h » », matrix), false)
+    else if w is 0 or h is 0 then
+      note "The subpath is closed, as in all browsers: docs/spec-issues/canvas-stroke-rect-of-a-line.md."
+      perform AddASubpathOfLines(path, TransformedPoints(« « x, y », « x + w, y + h » », matrix), true)
     else perform AddASubpathOfLines(path, TransformedPoints(« « x, y », « x + w, y », « x + w, y + h », « x, y + h » », matrix), true)
     return path
 
@@ -1061,7 +1070,7 @@ prose image-sources-for-2d-rendering-contexts: When a `CanvasImageSource` object
 helper drawing-images: “If the _sx_, _sy_, _sw_, and _sh_ arguments are omitted, then they must default to 0, 0, the image's natural width in image pixels, and the image's natural height in image pixels, respectively. If the image has no natural dimensions, then the concrete object size must be used instead, …, and the default object size being the size of the output bitmap.”
 
   operation TheSizeThatIsDrawnOf(image, context)
-    if HasNoNaturalDimensions(TheSourceImageOf(image)) is false then return TheSourceDimensionsOf(image)
+    if IsAValueOfTheIDLType(image, TheIDLType("HTMLOrSVGImageElement")) is false or HasNoNaturalDimensions(TheSourceImageOf(image)) is false then return TheSourceDimensionsOf(image)
     let bitmap = context.[[output bitmap]]
     return TheConcreteObjectSizeOf(TheSourceImageOf(image), TheWidthOfTheBitmap(bitmap), TheHeightOfTheBitmap(bitmap))
 
@@ -1222,9 +1231,11 @@ prose filters: The `filter` getter steps are to return this's current filter.
 
 prose filters: If the value of the current filter is a string parseable as a <filter-value-list> with a reference to an SVG filter in an external resource document and that document is not loaded when a drawing operation is invoked, then the drawing operation must proceed with no filtering.
 
-  operation AreTheExternalFiltersLoaded(filter)
-    for each reference in TheExternalReferencesOf(filter)
-      if IsTheDocumentLoaded(reference) is false then return false
+  operation AreTheExternalFiltersLoaded(filter, element)
+    let functions = ParseSomethingAccordingToACSSGrammar(filter, "<filter-value-list>")
+    if functions is not a List then return true
+    for each function in functions
+      if function.[[name]] is "url" and StartsWith(function.[[arguments]][0], "#") is false and TheFilterThatAURLNames(function.[[arguments]][0], element) is ~none~ then return false
     return true
 
 helper dom-context2d-putimagedata-common: “set the pixel with coordinate (_dx_+_x_, _dy_+_y_) in _bitmap_ to the color of the pixel at coordinate (_x_, _y_) in the _imageData_ data structure's bitmap, converted from _imageData_'s `colorSpace` to the color space of _bitmap_ using 'relative-colorimetric' rendering intent”
@@ -1452,10 +1463,9 @@ prose fill-and-stroke-styles: The resulting radial gradient must then be transfo
 
   operation TheColorOfARadialGradientAtAPoint(gradient, x, y, colorSpace)
     let (start, end) = gradient.[[circles]]
-    if start[0] is end[0] and start[1] is end[1] and start[2] is end[2] then return ~nothing painted~
-    let offset = TheLargestOffsetWhoseCircleHasThePoint(start, end, x, y)
-    if offset is ~none~ then return ~nothing painted~
-    return TheColorOfAGradientAt(gradient, offset, colorSpace)
+    let bitmap = AnInfiniteBitmap(colorSpace, steps(given u, v: return ~nothing painted~))
+    perform PaintARadialGradient(bitmap, gradient, start[0], start[1], start[2], end[0], end[1], end[2])
+    return TheColorAtTheSamePoint(bitmap.[[color at]], « x, y »)
 
 helper current-transformation-matrix: the point that a matrix moves to (_x_, _y_)
 
@@ -1468,8 +1478,39 @@ helper current-transformation-matrix: the point that a matrix moves to (_x_, _y_
 prose filters: Coordinates used in the value of the current filter are interpreted such that one pixel is equivalent to one SVG user space unit and to one canvas coordinate space unit. Filter coordinates are not affected by the current transformation matrix. The current transformation matrix affects only the input to the filter. Filters are applied in the output bitmap's coordinate space.
 
   operation TheResultOfTheFilter(context, image)
-    let filters = ParseAFilterValueList(context.[[current filter]])
-    return TheImageAfterTheFilters(filters, image, Matrix2D(1, 0, 0, 1, 0, 0), context.[[font size of the filter]])
+    let functions = ParseSomethingAccordingToACSSGrammar(context.[[current filter]], "<filter-value-list>")
+    let filters = TheFunctionsWithLengthsInPixels(functions, context.[[font size of the filter]])
+    let element = TheFontStyleSourceObjectOf(context)
+    if IsAnElement(element) is false then set element = null
+    let bitmap = context.[[output bitmap]]
+    let region = TheRegionThatReachesABitmap(filters, TheWidthOfTheBitmap(bitmap), TheHeightOfTheBitmap(bitmap))
+    let result = TheImageOfAFilterList(filters, image.[[color at]], region, element, context.[[color space]])
+    return AnInfiniteBitmap(context.[[color space]], steps(given x, y: return TheColorOfAFilteredImageAt(result, region, x, y, context.[[color space]])))
+
+helper filters: the color of a filtered image at a point of the canvas, in the canvas's color space and without its alpha multiplied in
+
+  operation TheColorOfAFilteredImageAt(image, region, x, y, colorSpace)
+    if image is ~nothing drawn~ then return « 0, 0, 0, 0 »
+    let color = TheUnpremultiplied(ThePixelOfAnImageAt(image, #floor(x - region.[[x]]), #floor(y - region.[[y]])))
+    return TheComponentsOf(ConvertedToAColorSpace(AColor("srgb", #take(color, 3), color[3], "rgb"), colorSpace))
+
+helper filters: “Filters are applied in the output bitmap's coordinate space”: the part of the plane that can reach a pixel of the bitmap, by how far a blur and the shadows go. One pixel is one user unit
+
+  operation TheRegionThatReachesABitmap(functions, width, height)
+    let across = 0
+    let down = 0
+    if functions is a List then
+      for each function in functions
+        let argument = function.[[arguments]][0]
+        if function.[[name]] is "blur" then
+          let far = TheNextIntegerFrom(3 * TheLengthInPixelsOf(argument, null)) + 1
+          set across = across + far
+          set down = down + far
+        if function.[[name]] is "drop-shadow" then
+          let far = TheNextIntegerFrom(3 * TheLengthInPixelsOf(argument.[[blur]], null)) + 1
+          set across = across + far + TheNextIntegerFrom(#abs(TheLengthInPixelsOf(argument.[[offset-x]], null)))
+          set down = down + far + TheNextIntegerFrom(#abs(TheLengthInPixelsOf(argument.[[offset-y]], null)))
+    return Rectangle(0 - across, 0 - down, width + 2 * across, height + 2 * down)
 
 prose filters: When the value of the current filter is a string parsable as a <filter-value-list> which defines lengths using percentages or using 'em' or 'ex' units, these must be interpreted relative to the computed value of the 'font-size' property of the font style source object at the time that the attribute is set. If the computed values are undefined for a particular case (e.g. because the font style source object is not an element or is not being rendered), then the relative keywords must be interpreted relative to the default value of the `font` attribute. The 'larger' and 'smaller' keywords are not supported.
 
@@ -1488,7 +1529,7 @@ prose drawing-model: When compositing onto the output bitmap, pixels that would 
       let part = ThePartInTheClippingRegion(context.[[clipping region]], pixel)
       if part > 0 then
         let before = ThePixelAt(bitmap, pixel)
-        let color = CompositedBy(context.[[current compositing and blending operator]], ThePixelAt(image, pixel), ConvertFromPremultiplied(before))
+        let color = CompositedBy(context.[[current compositing and blending operator]], ThePixelOfAnInfiniteBitmap(image, pixel[0], pixel[1]), ConvertFromPremultiplied(before))
         perform SetThePixel(bitmap, pixel, AsAPixelOf(bitmap, MixedByThePart(before, AsStoredInTheOutputBitmap(color), part)))
 
 helper drawing-model: a clipping region is the paths that it was made of, each with its fill rule. Of a pixel that an edge of a path crosses, the part inside of the path is in the region, and of several paths the parts are multiplied (docs/open-points.md)
@@ -1571,17 +1612,12 @@ prose dom-imagedatapixelformat-rgba-float16: The *"rgba-float16"* value indicate
 helper concept-imagedata-bitmap-representation: “the image data of” an `ImageData` object, as a bitmap
 
   operation TheBitmapOfAnImageData(imageData)
-    let rows = « »
-    let y = 0
-    while y < imageData.[[height]]
-      let row = « »
-      let x = 0
-      while x < imageData.[[width]]
-        #append(ThePixelOfAnImageData(imageData, x, y), row)
-        set x = x + 1
-      #append(row, rows)
-      set y = y + 1
-    return ABitmapOfTheRows(rows, imageData.[[colorSpace]])
+    let array = imageData.[[data]]
+    if imageData.[[pixelFormat]] is "rgba-float16" then let colorType = "float16" else let colorType = "unorm8"
+    let bitmap = NewTransparentBlackBitmap(imageData.[[width]], imageData.[[height]], colorType, imageData.[[colorSpace]])
+    set bitmap.[[premultiplied]] = false
+    if bitmap.[[data]] is not ~none~ then perform CopyDataBlockBytes(bitmap.[[data]], 0, array.[[ViewedArrayBuffer]].[[ArrayBufferData]], array.[[ByteOffset]], #byteCount(bitmap.[[data]]))
+    return bitmap
 
 prose concept-imagebitmap-good: If an `ImageBitmap` object's media data can be decoded without errors, it is said to be fully decodable.
 
@@ -1614,6 +1650,7 @@ helper the-imagebitmap-interface: “the integer multiple of its natural size th
 prose dom-resizequality-low: The *"low"* value indicates a preference for a low level of image interpolation quality. Low-quality image interpolation may be more computationally efficient than higher settings.
 
   operation ScaledToTheSize(image, width, height, quality)
+    if width = image.[[width]] and height = image.[[height]] then return image
     if quality is "pixelated" then return ScaledPixelated(image, width, height)
     return ScaledAtALevel(image, width, height, TheLevelOfAResizeQuality(quality))
 
@@ -1632,9 +1669,9 @@ prose the-canvas-element: When authors use the `canvas` element, they must also 
 prose fill-and-stroke-styles: When the value is a CSS color, it must not be affected by the transformation matrix when used to draw on bitmaps.
 
   operation TheColorOfAStyleAt(context, style, x, y)
-    if IsACSSColor(style) is true then return ConvertedToAColorSpace(style, context.[[color space]])
-    if style is an Object with slot [[CanvasGradient]] then return TheColorOfAGradientOnTheBitmap(context, style, x, y)
-    return ThePixelAt(WhatIsRenderedOfAPattern(context, style, null, context.[[imageSmoothingEnabled]]), « x, y »)
+    if style is not an Object then return InTheColorSpaceOfABitmap(style, context.[[color space]])
+    if style is an Object with slot [[CanvasGradient]] then return TheColorThatAGradientPaints(TheColorOfAGradientOnTheBitmap(context, style, x, y))
+    return TheColorAtTheSamePoint(WhatIsRenderedOfAPattern(context, style, null, context.[[imageSmoothingEnabled]]).[[color at]], « x, y »)
 
 prose the-offscreencanvas-interface: The following are the event handlers (and their corresponding event handler event types) that must be supported, as event handler IDL attributes, by all objects implementing the `OffscreenCanvas` interface:
 

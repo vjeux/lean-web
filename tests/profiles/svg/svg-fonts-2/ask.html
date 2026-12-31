@@ -1,0 +1,65 @@
+<!doctype html><meta charset="utf-8">
+<!--
+  Spec 065 DEC-5: which attributes of `font-face` do something in an SVG font, and which fonts an element finds.
+
+  `POST /answer` gets the answers as JSON. What each browser sent on Dec 31 2026 stands beside it.
+-->
+<title>Which attributes of a font-face element do something, for a font of SVG and for one that it names</title>
+<body><script>
+const svg = "http://www.w3.org/2000/svg", say = {}, drawn = [];
+const put = (group, name, value) => { (say[group] ??= {})[name] = value; };
+let count = 0;
+const r = (n) => Math.round(n * 100) / 100, wide = (t) => r(t.getComputedTextLength());
+const measured = (group, name, fonts, texts, ask) => { count++; const family = "Two" + count, root = document.body.appendChild(document.createElement("div"));
+  root.innerHTML = `<svg xmlns="${svg}" xmlns:xlink="http://www.w3.org/1999/xlink" width="300" height="60"><defs>${fonts.replaceAll("FAMILY", family)}</defs>${texts.map((t) => t.replaceAll("FAMILY", family)).join("")}</svg>`;
+  drawn.push(new Promise((done) => setTimeout(() => { try { put(group, name, [...root.querySelectorAll("text")].map(ask).join(" ")); } catch (error) { put(group, name, error.name); } root.remove(); done(); }, 600))); };
+const font = (face, wide, more = "") => `<font horiz-adv-x="${wide}"><font-face font-family="FAMILY" units-per-em="1000" ascent="800" descent="200" ${face}/><glyph unicode="a" d="M0 0H400V400H0Z"/>${more}</font>`;
+const text = (style) => `<text x="0" y="30" font-size="10" style="font-family: FAMILY; ${style}">a</text>`;
+const pairs = (name, first, second, styles) => measured("matching", name, font(first, 1000) + font(second, 3000), styles.map(text), wide);
+pairs("font-weight normal, bold: normal, bold, 900, 100", `font-weight="normal"`, `font-weight="bold"`, ["", "font-weight: bold", "font-weight: 900", "font-weight: 100"]);
+pairs("font-weight 100, 900: 400, 500, 600", `font-weight="100"`, `font-weight="900"`, ["", "font-weight: 500", "font-weight: 600"]);
+pairs("font-weight all, 700: 400, 700", `font-weight="all"`, `font-weight="700"`, ["", "font-weight: 700"]);
+pairs("font-weight 300,400 and 700,800: 400, 700, 800", `font-weight="300,400"`, `font-weight="700,800"`, ["", "font-weight: 700", "font-weight: 800"]);
+pairs("font-weight 300 400 and 700 800: 400, 700, 800", `font-weight="300 400"`, `font-weight="700 800"`, ["", "font-weight: 700", "font-weight: 800"]);
+pairs("font-weight none, bold: 400, 700", ``, `font-weight="bold"`, ["", "font-weight: 700"]);
+pairs("font-weight bolder: 400, 700", ``, `font-weight="bolder"`, ["", "font-weight: 700"]);
+pairs("font-style normal, italic", `font-style="normal"`, `font-style="italic"`, ["", "font-style: italic", "font-style: oblique"]);
+pairs("font-style all, italic", `font-style="all"`, `font-style="italic"`, ["", "font-style: italic"]);
+pairs("font-style italic,normal and nothing", ``, `font-style="italic,normal"`, ["", "font-style: italic"]);
+pairs("font-stretch", `font-stretch="condensed"`, `font-stretch="expanded"`, ["", "font-stretch: condensed", "font-stretch: expanded"]);
+pairs("font-variant", `font-variant="normal"`, `font-variant="small-caps"`, ["", "font-variant: small-caps"]);
+pairs("font-size", `font-size="10"`, `font-size="20"`, ["", "font-size: 20px"]);
+pairs("the same twice", "", "", [""]);
+measured("matching", "family with quotes, and in a list", font("", 1000).replace("FAMILY", "'FAMILY'") + font("", 3000).replace("FAMILY", "FAMILYx, FAMILYy"), [text(""), text("").replace("FAMILY", "FAMILYx"), text("").replace("FAMILY", "FAMILYy")], wide);
+measured("matching", "family in other letters", font("", 1000), [text("").replace("FAMILY", "two" + (count + 1)), text("").replace("FAMILY", "TWO" + (count + 1))], wide);
+const metrics = (name, face, style) => measured("metrics", name, font(face, 1000), [`<text x="0" y="30" font-size="10" style="font-family: FAMILY">a<tspan ${style}>a</tspan></text>`], (t) => { const p = t.getStartPositionOfChar(1); return r(p.x) + "," + r(p.y); });
+for (const [name, face] of [["nothing", ""], ["x-height 700", `x-height="700"`], ["x-height 0", `x-height="0"`]]) metrics(name + ", dx 1ex", face, `dx="1ex"`);
+for (const [name, face] of [["nothing", ""], ["cap-height 900", `cap-height="900"`]]) metrics(name + ", dx 1cap", face, `style="letter-spacing: 1cap" dx="1cap"`);
+const lines = (name, face, style) => measured("baselines", name, font(face, 1000), [`<text x="0" y="30" font-size="10" style="font-family: FAMILY; ${style}">a</text>`], (t) => { const b = t.getExtentOfChar(0); return r(b.y); });
+for (const [name, face, style] of [["alphabetic", "", "dominant-baseline: alphabetic"], ["alphabetic 300", `alphabetic="300"`, "dominant-baseline: alphabetic"], ["hanging", "", "dominant-baseline: hanging"], ["hanging 300", `hanging="300"`, "dominant-baseline: hanging"], ["mathematical", "", "dominant-baseline: mathematical"], ["mathematical 100", `mathematical="100"`, "dominant-baseline: mathematical"], ["ideographic", "", "dominant-baseline: ideographic"], ["ideographic -100", `ideographic="-100"`, "dominant-baseline: ideographic"], ["central", "", "dominant-baseline: central"], ["middle", "", "dominant-baseline: middle"], ["middle, x-height 700", `x-height="700"`, "dominant-baseline: middle"]]) lines(name, face, style);
+const vertical = `<text x="20" y="5" style="writing-mode: vertical-rl; text-orientation: upright; font-family: FAMILY" font-size="10">aa</text>`, second = (t) => { const p = t.getStartPositionOfChar(1); return r(p.x) + "," + r(p.y); };
+for (const [name, more] of [["nothing", ""], ["vkern", `<vkern u1="a" u2="a" k="300"/>`], ["hkern", `<hkern u1="a" u2="a" k="300"/>`]]) measured("vertical", name, font("", 1000, more), [vertical], second);
+measured("vertical", "v-alphabetic 300", font(`v-alphabetic="300"`, 1000), [vertical], (t) => { const b = t.getExtentOfChar(0); return [b.x, b.y, b.width, b.height].map(r).join(); });
+measured("vertical", "none", font("", 1000), [vertical], (t) => { const b = t.getExtentOfChar(0); return [b.x, b.y, b.width, b.height].map(r).join(); });
+measured("vertical", "vert-origin-x 0", font("", 1000).replace("<font ", `<font vert-origin-x="0" vert-origin-y="0" `), [vertical], (t) => { const b = t.getExtentOfChar(0); return [b.x, b.y, b.width, b.height].map(r).join(); });
+// Two fonts that begin alike, and three letters.
+const G = (unicode, wide, more = "") => `<glyph unicode="${unicode}" horiz-adv-x="${wide}" ${more}/>`, whole = (glyphs) => `<font horiz-adv-x="100"><font-face font-family="FAMILY" units-per-em="1000"/>${glyphs}</font>`, plain = (t) => `<text y="30" font-size="10" style="font-family: FAMILY">${t}</text>`;
+measured("ligatures", "ab, ac: ab, ac", whole(G("ab", 3000) + G("ac", 7000) + G("a", 1000) + G("b", 500) + G("c", 500)), [plain("ab"), plain("ac")], wide);
+measured("ligatures", "abc before ab: abc, ab", whole(G("abc", 9000) + G("ab", 3000) + G("a", 1000) + G("b", 500) + G("c", 500)), [plain("abc"), plain("ab")], wide);
+measured("ligatures", "abc alone: abc, ab", whole(G("abc", 9000) + G("a", 1000) + G("b", 500) + G("c", 500)), [plain("abc"), plain("ab")], wide);
+measured("ligatures", "ab without a and b", whole(G("ab", 3000)), [plain("ab")], wide);
+measured("ligatures", "font-variant-ligatures none", whole(G("ab", 3000) + G("a", 1000) + G("b", 500)), [`<text y="30" font-size="10" style="font-family: FAMILY; font-variant-ligatures: none">ab</text>`], wide);
+measured("ligatures", "characters of ab", whole(G("ab", 3000) + G("a", 1000) + G("b", 500)), [plain("ab")], (t) => t.getNumberOfChars() + ":" + r(t.getSubStringLength(0, 1)) + "," + r(t.getSubStringLength(1, 1)) + "," + r(t.getStartPositionOfChar(1).x));
+// What is drawn: the line under a text, by what the font says of it.
+const picture = (group, name, face, style, places) => { count++; const family = "Line" + count; drawn.push(new Promise((done) => { const image = new Image(), source = `<svg xmlns="${svg}" width="40" height="60"><defs><font horiz-adv-x="1000"><font-face font-family="${family}" units-per-em="1000" ascent="1000" descent="0" ${face}/><glyph unicode="a" d="M0 0H100V100H0Z"/></font></defs><text x="0" y="40" font-size="40" fill="red" style="font-family: ${family}; ${style}">a</text></svg>`; const end = (value) => { put(group, name, value); done(); };
+  image.onload = () => setTimeout(() => { try { const c = Object.assign(document.createElement("canvas"), { width: 40, height: 60 }).getContext("2d"); c.drawImage(image, 0, 0); const d = c.getImageData(30, 0, 1, 60).data, rows = []; for (let y = 0; y < 60; y++) if (d[4 * y + 3] > 0) rows.push(y + ":" + d[4 * y + 3]); end(rows.join(" ") || "nothing"); } catch (error) { end(error.name); } }, 300); image.onerror = () => end("error"); image.src = "data:image/svg+xml," + encodeURIComponent(source); setTimeout(() => end("late"), 9000); })); };
+for (const [name, face, style] of [["underline", "", "text-decoration: underline"], ["underline-position -300", `underline-position="-300"`, "text-decoration: underline"], ["underline-thickness 200", `underline-thickness="200"`, "text-decoration: underline"], ["overline", "", "text-decoration: overline"], ["overline-position 500", `overline-position="500"`, "text-decoration: overline"], ["overline-thickness 200", `overline-thickness="200"`, "text-decoration: overline"], ["line-through", "", "text-decoration: line-through"], ["strikethrough-position 700", `strikethrough-position="700"`, "text-decoration: line-through"], ["strikethrough-thickness 200", `strikethrough-thickness="200"`, "text-decoration: line-through"]]) picture("lines", name, face, style);
+// font-face elements beside a font, and rules of a style sheet.
+{ const root = document.body.appendChild(document.createElement("div")), wideFont = (id, w) => `<font id="${id}" horiz-adv-x="${w}"><font-face units-per-em="1000"/><glyph unicode="a"/></font>`;
+  const file = (id) => URL.createObjectURL(new Blob([`<svg xmlns="${svg}"><defs>${wideFont("own", 4000)}${wideFont("two", 6000)}</defs></svg>`], { type: "image/svg+xml" })) + "#" + id, F = (family, inner, more = "") => `<font-face font-family="${family}" ${more}><font-face-src>${inner}</font-face-src></font-face>`;
+  root.innerHTML = `<svg xmlns="${svg}" xmlns:xlink="http://www.w3.org/1999/xlink" width="300" height="60"><defs>${wideFont("inside", 2000)}${F("Src1", `<font-face-uri xlink:href="${file("own")}"/>`)}${F("Src2", `<font-face-uri xlink:href="${file("two")}"/>`)}${F("Src3", `<font-face-uri xlink:href="${file("nowhere")}"/>`)}${F("Src4", `<font-face-uri xlink:href="${file("")}"/>`)}${F("Src5", `<font-face-uri xlink:href="#inside"/>`)}${F("Src6", `<font-face-name name="Src1"/>`)}${F("Src7", `<font-face-uri xlink:href="${file("own")}"><font-face-format string="opentype"/></font-face-uri>`)}${F("Src8", `<font-face-uri xlink:href="${file("own")}"><font-face-format string="svg"/></font-face-uri>`)}${F("Src9", `<font-face-uri xlink:href="#nothing"/><font-face-uri xlink:href="${file("own")}"/>`)}${F("Src10", `<font-face-uri href="${file("own")}"/>`)}${F("Src11", `<font-face-name name="DejaVu Sans"/>`)}${F("Src12", `<font-face-name name="'DejaVu Sans'"/>`)}${F("Src13", `<font-face-uri xlink:href="${file("own")}"/>`, `unicode-range="U+62"`)}</defs>${[...Array(13).keys()].map((n) => `<text y="20" font-size="10" style="font-family: Src${n + 1}, monospace">a</text>`).join("")}<text y="20" font-size="10" style="font-family: 'DejaVu Sans'">a</text></svg>`;
+  const rules = document.head.appendChild(document.createElement("style")); rules.textContent = `@font-face { font-family: Rule1; src: url("${file("own")}") } @font-face { font-family: Rule2; src: url("${file("own")}") format("svg") } @font-face { font-family: Rule3; src: url("${file("own")}"); unicode-range: U+62 } @font-face { font-family: Rule4; src: url("${file("own")}"); size-adjust: 50% }`;
+  const other = document.body.appendChild(document.createElement("div")); other.innerHTML = `<svg xmlns="${svg}" width="300" height="60">${[1, 2, 3, 4].map((n) => `<text y="20" font-size="10" style="font-family: Rule${n}, monospace">a</text>`).join("")}</svg>`;
+  drawn.push(new Promise((done) => setTimeout(() => { put("sources", "font-face-src 1 to 13, and DejaVu Sans", [...root.querySelectorAll("text")].map(wide).join(" ")); put("sources", "rules 1 to 4", [...other.querySelectorAll("text")].map(wide).join(" ")); put("sources", "FontFace", String([...document.fonts].map((f) => f.family + " " + f.status).join())); const e = root.querySelector("font-face"); put("sources", "style of a font-face", e.style ? e.style.cssText : "none"); done(); }, 2500))); }
+Promise.all(drawn).then(() => fetch("/answer", { method: "POST", body: JSON.stringify(say) }));
+</script>

@@ -309,6 +309,10 @@ Colors have logarithms and roots, strokes and arcs have angles, PDF's functions 
 | A clock that starts early or runs only forward | | `timelinebegin`, `playbackorder`: no engine | SVG Animations 2, a part | 15 |
 | Curves through points, and commands that turn the others | | `R` and `B` in a path: every engine ends the path there | SVG Paths, a part | 13 |
 | How a border's mask is read | | `mask-border-mode`: no engine. The other `mask-border` properties are in WebKit | CSS Masking 1, a part | 8 |
+| Text that breaks its own lines | A width or a shape that lines of a `text` element have to fit in, and what is cut off | `inline-size`, `shape-inside`, `text-overflow`: the picture is the same without them in every engine | SVG 2, a part | 40 |
+| Shapes that keep their size or their place | A map whose marks don't grow with it. A stroke that keeps its width (`non-scaling-stroke`) is in | `vector-effect: non-scaling-size`, `fixed-position`: no engine takes them | SVG 2, a part | 14 |
+| The animations of the copies that `use` makes, as objects | | `ShadowAnimation`: no engine, and `shadowRoot` of a `use` is null in all three | SVG 2, a part | 5 |
+| What an SVG font says beside its outlines | Pictures as glyphs, and numbers for a renderer that isn't there | WebKit draws the `d` of a glyph and none of its children; `panose-1`, `stemv`, `bbox`, `widths`, the baselines and the lines under and over a text change nothing | SVG 1.1 | 50 |
 
 **What another text of ours has**, which is where it is written:
 
@@ -318,7 +322,9 @@ Colors have logarithms and roots, strokes and arcs have angles, PDF's functions 
 | Paths once more, in SVG 2. What is new and one engine has, path data as a list, counts | SVG Paths | 139 |
 | Which documents run scripts, move, load files and take input, in SVG 2, OpenType and CSS Images 4 | SVG Integration | 71 |
 | The last chapter of each module, on what conforms to it. CSS Values 4 has it for all | Filter Effects 1 and 2, CSS Masking 1, Compositing 1, CSS Color 4 and 5, CSS Color HDR 1 | 106 |
+| `color-rendering`, and the table of events, in SVG 2 | SVG 1.1 | 5 |
+| The media type `image/svg+xml`, in HTML and MIME Sniffing | SVG 2 | 52 |
 
 **What asks for nothing:** introductions, indexes and lists of references (424 sentences of SVG 1.1 and 8 of SVG Paths), and advice for people who write files (26 of SVG 1.1).
 
-That is 9,275 of the 13,140 sentences of these eleven texts.
+That was 9,275 of the 13,140 sentences of these eleven texts on Dec 30, without SVG 2, of whose 4,392 units 111 are left out since Dec 31 (the four lines above that name it).

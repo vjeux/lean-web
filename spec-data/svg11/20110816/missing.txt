@@ -1,3 +1,14 @@
 # What is missing here (spec 004 FR17, FR25): the steps that are left out, by algorithm and place, the operations that the algorithms
 # call and nothing defines, and the words of the text that neither a step nor a unit has. A run that gets to such a step or
 # operation stops and names it. `notation web lists` writes this list, and `gen --check` compares it.
+
+[operations]
+IsAFontFormatSupported: DoesAFormatHintFit
+Language: IsAGlyphFor
+ParseSomethingAccordingToACSSGrammar: TheFamilyOfAFontFace, TheFontNumberOf
+TheFirstAvailableFontOf: TheBaselineByTheScriptOf
+TheInstalledFontNamed: TheLocalFontOf
+
+# The slots that the steps of a member read of its object, and those that a definition names and steps read, that no text gives: they need an entry `fields X`, or a run stops there.
+[slots]
+SVGZoomAndPan.[[view]]: get SVGZoomAndPan.zoomAndPan

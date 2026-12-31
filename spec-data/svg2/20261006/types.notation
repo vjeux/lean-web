@@ -1,0 +1,570 @@
+# Attributes, properties and the objects of the SVG DOM (chapters 4, 6 and 7): what an attribute's value is when it is missing or wrong, what an object reflects, and which attributes
+# and declarations style an element.
+#
+# What an object reflects is a Record { [[element]], [[name]], [[value]] }: an attribute, or a property with its presentation attribute. Parsing gives ~failure~ for what the grammar
+# in the table of the attribute doesn't have.
+
+prose syntax: When any other attribute defined using the CSS Value Definition Syntax is parsed, this is done by parsing the attribute's value according to the grammar given in attribute definition table.
+
+  operation ParseAnAttributeValue(element, name, text)
+    let grammar = TheGrammarOfAnAttribute(element, name)
+    if grammar is ~a property's~ then return ParseAPropertyValue(name, text)
+    if grammar is ~a URL~ or grammar is ~a text~ then return text
+    if grammar is ~tokens between spaces~ then return SplitOnASCIIWhitespace(text)
+    if grammar is ~tokens between commas~ then return SetOfCommaSeparatedTokens(text)
+    let value = ParseSomethingAccordingToACSSGrammar(text, grammar)
+    if value is not ~failure~ and name is "points" then return InPairs(value)
+    if value is ~failure~ or name is not "preserveAspectRatio" then return value
+    return TheAspectRatioWithTheWords(value)
+
+helper TermPreserveAspectRatio: `<align> <meetOrSlice>?` as a Record, with a `defer` in front that says nothing any more
+
+  operation TheAspectRatioWithTheWords(words)
+    let given = words
+    if given[0] is "defer" then set given = #drop(given, 1)
+    if #listLength(given) > 1 then return Record { [[align]]: given[0], [[meetOrSlice]]: given[1] }
+    return Record { [[align]]: given[0], [[meetOrSlice]]: ~not specified~ }
+
+prose syntax: The Initial value column gives the initial value for the attribute. When an attribute fails to parse according to the specified CSS Value Definition Syntax, ABNF or EBNF grammar, or if parsing according to the URL Standard or by the prose describing how to parse the attribute indicates failure, the attribute is assumed to have been specified as the given initial value.
+
+  operation TheInitialValueOfAnAttribute(element, name)
+    if name is "textLength" then return TheInitialValueOfTextLength(element)
+    if IsAnSVGElementNamedOneOf(element, « "clipPath", "mask" ») is true and TheInitialValueOfAMaskingAttribute(name) is not ~none~ then return TheInitialValueOfAMaskingAttribute(name)
+    let row = TheRowOfAnAttribute(element, name)
+    if row is not null then return TheInitialValueIn(row)
+    if #isInTable(~svg2-properties~, "Name", name) then return #tableValue(~svg2-properties~, "Name", name, "Initial")
+    return ~none~
+
+prose syntax: The Initial value column gives the initial value for the attribute. When an attribute fails to parse according to the specified CSS Value Definition Syntax, ABNF or EBNF grammar, or if parsing according to the URL Standard or by the prose describing how to parse the attribute indicates failure, the attribute is assumed to have been specified as the given initial value.
+
+  operation IsAnAttributeOf(element, id)
+    let row = TheRowOfAnElement(element)
+    if row is null then return false
+    for each attribute in row.[[Attributes]]
+      if attribute[1] is id then return true
+    return false
+
+prose RangeClamping: Some numeric attribute and property values have restricted ranges. Other values will be restricted by the capabilities of the device. If not otherwise specified, the user agent shall defer any out-of-range error checking until as late as possible in the rendering process. This is particularly important for device limitations, as compound operations might produce intermediate values which are out-of-range but final values which are within range.
+
+  operation TheClampedOpacity(value)
+    return #clamp(value, 0, 1)
+
+# Elements and their interfaces.
+
+prose ElementsInTheSVGDOM: Every Element object that corresponds to a supported SVG element (that is, an element with namespace URI *"http://www.w3.org/2000/svg"* and a local name that is one of the elements defined in this specification or another specification implemented by the software) must also implement the DOM interface identified in the element definition.
+
+  operation ElementInterfaceInTheSVGNamespace(name)
+    return TheInterface(TheInterfaceForAnSVGElement(name))
+
+prose ElementsInTheSVGDOM: Every Element object that corresponds to a supported SVG element (that is, an element with namespace URI *"http://www.w3.org/2000/svg"* and a local name that is one of the elements defined in this specification or another specification implemented by the software) must also implement the DOM interface identified in the element definition.
+
+  operation TheInterfaceForAnSVGElement(name)
+    if #isInTable(~svg2-elements~, "Name", name) then
+      let row = the one in #tableRows(~svg2-elements~) satisfying (one.[[Name]] is name)
+      return row.[[DOM Interfaces]][0]
+    return TheInterfaceByAnotherSpecification(name)
+
+prose ElementsInTheSVGDOM: Elements in the SVG namespace whose local name does not match an element defined in any specification supported by the software must nonetheless implement the SVGElement interface.
+
+  operation TheInterfaceByAnotherSpecification(name)
+    for each specification in TheSpecificationsThatAreSupported()
+      if MapHas(specification.[[elements]], name) is true then return specification.[[elements]][name]
+    return "SVGElement"
+
+prose ElementsInTheSVGDOM: Every Element object that corresponds to a supported SVG element (that is, an element with namespace URI *"http://www.w3.org/2000/svg"* and a local name that is one of the elements defined in this specification or another specification implemented by the software) must also implement the DOM interface identified in the element definition.
+
+  operation TheRowOfAnElement(element)
+    if IsAnSVGElement(element) is false or not #isInTable(~svg2-elements~, "Name", element.[[local name]]) then return null
+    return the row in #tableRows(~svg2-elements~) satisfying (row.[[Name]] is element.[[local name]])
+
+prose ElementsInTheSVGDOM: Every Element object that corresponds to a supported SVG element (that is, an element with namespace URI *"http://www.w3.org/2000/svg"* and a local name that is one of the elements defined in this specification or another specification implemented by the software) must also implement the DOM interface identified in the element definition.
+
+  operation IsAnSVGElement(node)
+    if node is null or IsAnElement(node) is false then return false
+    if node.[[namespace]] is "http://www.w3.org/2000/svg" then return true
+    return false
+
+prose Introduction: A graphics element that is defined by some combination of straight lines and curves. Specifically: 'circle', 'ellipse', 'line', 'path', 'polygon', 'polyline' and 'rect'.
+
+  operation IsAShape(element)
+    return IsAnSVGElementNamedOneOf(element, « "circle", "ellipse", "line", "path", "polygon", "polyline", "rect" »)
+
+# What an IDL attribute gives of a content attribute.
+
+prose TermReflect: Many SVG DOM properties (IDL attributes) reflect a content attribute or property on the corresponding element, meaning that content and IDL attributes represent the same underlying data. For example, the SVGAnimatedLength ry in an SVGRectElement reflects the ry presentation attribute on the associated 'rect' element.
+
+  operation TheReflectedAttributeOf(element, name)
+    return Record { [[element]]: element, [[namespace]]: null, [[name]]: name }
+
+prose ReflectingAttributes: If the type of the reflecting IDL attribute is a primitive type (such as long, as used by tabIndex on SVGElement) or DOMString (as used by title on SVGStyleElement), then the rules for reflecting content attributes in IDL attributes in HTML are used.
+
+  operation TheReflectedString(element, name)
+    let attribute = AttributeWith(element, null, name)
+    if attribute is null then return ""
+    return attribute.[[value]]
+
+prose ReflectingAttributes: If the type of the reflecting IDL attribute is an SVGAnimatedBoolean, SVGAnimatedString, SVGAnimatedEnumeration, SVGAnimatedNumber, SVGAnimatedNumberList, SVGAnimatedLength, SVGAnimatedLengthList, SVGAnimatedAngle, SVGAnimatedRect or SVGAnimatedPreserveAspectRatio, then the rules in the corresponding section defining the reflecting interface are used.
+
+  operation AnAnimatedObjectReflecting(element, type, name)
+    let object = TheObjectKeptFor(element, name)
+    if object is null then
+      set object = NewObject(TheInterface(type))
+      set object.[[reflected attribute]] = TheReflectedAttributeOf(element, name)
+      set object.[[associated element]] = element
+      perform KeepAnObjectFor(element, name, object)
+    return object
+
+prose ReflectingAttributes: This relationship is live, and values must be synchronized (following the rules in Synchronizing reflected values) when either the attribute or its reflected property is modified.
+
+  operation WhenAReflectedAttributeChanges(element, name)
+    let object = TheObjectKeptFor(element, name)
+    if object is null then return ~unused~
+    for each part in TheObjectsThatReflect(object) do perform SynchronizeAReflectingObject(part)
+
+prose ReflectingAttributes: If the attribute hasn't been specified explicitly in the document markup, the reflected object is nonetheless initialized upon access, to the attribute's initial value. If the attribute's initial value is (none), the object is initialized as defined in Reflecting an empty initial value. This newly constructed object does not generate an attribute on the element until it is modified for the first time. Modifications made to the corresponding attribute are immediately reflected in the object.
+
+  operation TheBaseValueOf(attribute)
+    let given = AttributeWith(attribute.[[element]], null, attribute.[[name]])
+    if given is not null then
+      let value = ParseAnAttributeValue(attribute.[[element]], attribute.[[name]], given.[[value]])
+      if value is not ~failure~ then return value
+    let initial = TheInitialValueOfAnAttribute(attribute.[[element]], attribute.[[name]])
+    if initial is ~none~ then return TheInitialValueForAType(TheTypeOfAnAttribute(attribute))
+    if initial is not a String then return initial
+    return ParseAnAttributeValue(attribute.[[element]], attribute.[[name]], initial)
+
+prose SVGObjectInitialization: When initializing an SVG DOM attribute that reflects a null or empty initial value, then the property must be initialized according to its data type, as defined in this section. This occurs only if there is no explicit value for the reflected content attribute, and the initial value in the attribute's definition table is (none).
+
+  operation TheInitialValueForAType(type)
+    if type is "DOMString" then return ""
+    if IsANumericTypeOfWebIDL(type) is true then return 0
+    if type is "boolean" then return false
+    if type is "SVGLength" then return TheUserUnits(0)
+    if type is one of ("SVGLengthList", "SVGNumberList", "SVGPointList", "SVGStringList", "SVGTransformList") then return « »
+    if type is "SVGAngle" then return AnAngleInUnspecifiedUnits(0)
+    if type is "SVGPreserveAspectRatio" then return TheDefaultPreserveAspectRatio()
+    return TheInitialValuesOfTheMembersOf(type)
+
+prose SVGObjectInitialization: If an interface is not listed below that means that the object initialization shall be done using the values for the objects that the interface contains, e.g., an SVGAnimatedString consists of two DOMString members, while a SVGRect consists of many doubles.
+
+  operation TheInitialValuesOfTheMembersOf(type)
+    let values = « »
+    for each member in MemberNames(« type ») do #append(TheInitialValueForAType(TheTypeOfAMember(type, member)), values)
+    return values
+
+prose InterfaceSVGElement: The className IDL attribute reflects the 'class' attribute.
+
+  operation get SVGElement.className(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedString", "class")
+
+prose InterfaceSVGElement: The ownerSVGElement IDL attribute represents the nearest ancestor 'svg' element. On getting ownerSVGElement, the nearest ancestor 'svg' element is returned; if the current element is the outermost svg element, then null is returned.
+
+  operation get SVGElement.ownerSVGElement(thisObject)
+    if IsTheOutermostSVGElement(thisObject) is true then return null
+    let node = TheParentInTheRenderedTreeOf(thisObject)
+    while node is not null
+      if IsAnSVGElementNamed(node, "svg") is true then return node
+      set node = TheParentInTheRenderedTreeOf(node)
+    return null
+
+prose InterfaceSVGElement: The viewportElement IDL attribute represents the element that provides the SVG viewport for the current element. On getting viewport, the nearest ancestor element that establishes an SVG viewport is returned; if the current element is the outermost svg element, then null is returned.
+
+  operation get SVGElement.viewportElement(thisObject)
+    if IsTheOutermostSVGElement(thisObject) is true then return null
+    return TheNearestSVGViewportOf(thisObject)
+
+prose InterfaceSVGGraphicsElement: The transform IDL attribute reflects the computed value of the transform property and its corresponding 'transform' presentation attribute.
+
+  operation get SVGGraphicsElement.transform(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedTransformList", "transform")
+
+prose InterfaceSVGGraphicsElement: The getBBox method is used to compute the bounding box of the current element. When the getBBox(_options_) method is called, the bounding box algorithm is invoked for the current element, with _fill_, _stroke_, _markers_ and _clipped_ members of the _options_ dictionary argument used to control which parts of the element are included in the bounding box, using the element's user coordinate system as the coordinate system to return the bounding box in. A newly created SVGRect object that defines the computed bounding box is returned. If the element's geometric attributes are missing or have invalid values (e.g. negative width or height), such that the element is not rendered, then a SVGRect with x, y, width and height all set to 0 is returned.
+
+  operation SVGGraphicsElement.getBBox(thisObject, options)
+    let box = Rectangle(0, 0, 0, 0)
+    if HasInvalidGeometry(thisObject) is false then set box = ComputeABoundingBox(thisObject, thisObject, options["fill"], options["stroke"], options["markers"], options["clipped"])
+    if EstablishesANewSVGViewport(thisObject) is true then set box = TheBoxAroundPoints(TransformedPoints(TheCornersOf(box), TheInverseOfA2DMatrix(TheMatrixOfTheContentOf(thisObject))))
+    return ANewSVGRect(box)
+
+prose InterfaceSVGGeometryElement: The isPointInFill method, when invoked, must return true if the point given by _point_ passed to the method, in the coordinate space of an element, is inside the intended path as determined by the winding rule indicated by the fill-rule property of an element; and must return false otherwise. Open subpaths must be implicitly closed when computing the area inside the path, without affecting the actual subpaths. Points on the path itself must be considered to be inside the path. The returned value is independent of any visual CSS property but fill-rule If either of the _x_ or _y_ properties on _point_ are infinite or NaN, then the method must return false. If current element is a non-rendered element, and the UA is not able to compute the geometry of the element, then throw an InvalidStateError.
+
+  operation SVGGeometryElement.isPointInFill(thisObject, point)
+    if IsANumberWithoutValue(point["x"]) is true or IsANumberWithoutValue(point["y"]) is true then return false
+    if IsANonRenderedElement(thisObject) is true and CanTheGeometryBeComputed(thisObject) is false then return ThrowCompletion(NewDOMException("InvalidStateError"))
+    let path = WithClosedSubpaths(TheEquivalentPathOf(thisObject))
+    note "Of points on the path, engines leave out those that no area has beside them: docs/spec-issues/points-on-a-path-without-an-area.md."
+    return IsInsideOrBesideThePath(path, « point["x"], point["y"] », TheComputedValueOf(thisObject, "fill-rule"))
+
+prose InterfaceSVGGeometryElement: The isPointInStroke method, when invoked, must return true if the point given by _point_ passed to the method, in the coordinate space of an element, is in or on the outline path of an applied stroke on an element; and must return false otherwise. The outline path must take the stroke properties stroke-width, stroke-linecap, stroke-linejoin, stroke-miterlimit, stroke-dasharray, stroke-dashoffset and vector-effect of an element into account. See sections Computing the shape of the stroke and Vector effects for details. The returned value is independent of any visual CSS property but the listed stroke properties. If either of the _x_ or _y_ properties on _point_ are infinite or NaN, then the method must return false. If current element is a non-rendered element, and the UA is not able to compute the geometry of the element, then throw an InvalidStateError.
+
+  operation SVGGeometryElement.isPointInStroke(thisObject, point)
+    if IsANumberWithoutValue(point["x"]) is true or IsANumberWithoutValue(point["y"]) is true then return false
+    if IsANonRenderedElement(thisObject) is true and CanTheGeometryBeComputed(thisObject) is false then return ThrowCompletion(NewDOMException("InvalidStateError"))
+    let shape = ComputeTheShapeOfTheStroke(thisObject, ~none~)
+    let given = « point["x"], point["y"] »
+    if TheVectorEffectsOf(thisObject) contains ~non-scaling-stroke~ then set given = InTheHostCoordinateSpace(thisObject, given)
+    return IsInOrOnTheShape(shape, given)
+
+prose InterfaceSVGGeometryElement: The pathLength IDL attribute reflects the 'pathLength' content attribute.
+
+  operation get SVGGeometryElement.pathLength(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedNumber", "pathLength")
+
+prose InterfaceSVGGeometryElement: The getTotalLength method is used to compute the length of the path. When getTotalLength() is called, the user agent's computed value for the total length of the path, in user units, is returned. If current element is a non-rendered element, and the UA is not able to compute the total length of the path, then throw an InvalidStateError.
+
+  operation SVGGeometryElement.getTotalLength(thisObject)
+    if IsANonRenderedElement(thisObject) is true and CanTheTotalLengthBeComputed(thisObject) is false then return ThrowCompletion(NewDOMException("InvalidStateError"))
+    return TheTotalLengthOfThePathOf(thisObject)
+
+prose InterfaceSVGNumber: The value IDL attribute represents the number. On getting value, the SVGNumber's value is returned.
+
+  operation get SVGNumber.value(thisObject)
+    return thisObject.[[value]]
+
+# Lists.
+
+prose TermListInterface: Some SVG attributes contain lists of values, and to represent these values there are a number of SVG DOM list interfaces, one for each required element type – SVGNumberList, SVGLengthList, SVGPointList, SVGTransformList and SVGStringList. The first four are used to represent the base and animated components of SVGAnimatedNumberList, SVGAnimatedLengthList, SVGAnimatedPoints and SVGTransformList objects, while the fifth, SVGStringList, is used to reflect a few unanimated attributes that take a list of strings.
+
+  operation IsAListInterfaceObject(object)
+    if object is an Object with slot [[SVGNumberList]] or object is an Object with slot [[SVGLengthList]] or object is an Object with slot [[SVGPointList]] or object is an Object with slot [[SVGTransformList]] or object is an Object with slot [[SVGStringList]] then return true
+    return false
+
+prose ListInterfaces: All list interface objects apart from SVGTransformList reflect the base value of a reflected content attribute. SVGTransformList objects reflect a presentation attribute ('transform', 'gradientTransform' or 'patternTransform'). All list interface objects are associated with a particular element. Unlike SVGLength and similar objects, there are no *"detached"* list interface objects.
+
+  operation AListReflecting(object, type, part)
+    let list = NewObject(TheInterface(type))
+    set list.[[list]] = « »
+    set list.[[associated element]] = object.[[associated element]]
+    set list.[[reflected attribute]] = object.[[reflected attribute]]
+    if part is ~base value~ then set list.[[IDL attribute]] = "baseVal" else set list.[[IDL attribute]] = "animVal"
+    if part is ~base value~ then set list.[[read only]] = false else set list.[[read only]] = true
+    perform SynchronizeAListInterfaceObject(list)
+    return list
+
+prose ListInterfaces: A list interface object maintains an internal list of elements, which is referred to in the text below simply as *"the list"*. The IDL attributes and methods are used to inspect and manipulate elements of the list. The list can also be changed in response to changes to the reflected content attribute and to animation of the content attribute (or, for SVGTransformList objects, in response to changes to the computed value of the transform property).
+
+  operation TheValuesIn(list)
+    return list.[[list]]
+
+prose ListInterfaces: A list interface object can be designated as read only, which means that attempts to modify the object will result in an exception being thrown, as described below. list interface objects reflected through the animVal IDL attribute are always read only.
+
+  operation IsAReadOnlyPart(part)
+    if part is ~animated value~ then return true
+    return false
+
+prose ListInterfaces: The supported property indices of a list interface object is the set of all non-negative integers less than the length of the list.
+
+  operation TheSupportedPropertyIndicesOfAList(list)
+    return TheExclusiveRange(0, #listLength(list.[[list]]))
+
+prose ListInterfaces: The length and numberOfItems IDL attributes represents the length of the list, and on getting simply return the length of the list.
+
+  operation get SVGLengthList.length(thisObject)
+    where also("SVGNumberList", "SVGPointList", "SVGStringList", "SVGTransformList")
+    return #listLength(thisObject.[[list]])
+
+prose ListInterfaces: The length and numberOfItems IDL attributes represents the length of the list, and on getting simply return the length of the list.
+
+  operation get SVGLengthList.numberOfItems(thisObject)
+    where also("SVGNumberList", "SVGPointList", "SVGStringList", "SVGTransformList")
+    return #listLength(thisObject.[[list]])
+
+prose ListInterfaces: The behavior of the indexed property setter is the same as that for the replaceItem method.
+
+  operation SetTheValueOfAnIndexedProperty(list, index, value)
+    return ? algorithm "SVGLengthList.replaceItem".(list, value, index)
+
+# What `baseVal` and `animVal` give.
+
+prose InterfaceSVGAnimatedBoolean: On setting baseVal, the reflected attribute is set to *"true"* if the value is true, and *"false"* otherwise.
+
+  operation set SVGAnimatedBoolean.baseVal(thisObject, givenValue)
+    if givenValue is true then perform SetTheReflectedAttribute(thisObject, "true") else perform SetTheReflectedAttribute(thisObject, "false")
+
+prose InterfaceSVGAnimatedInteger: An SVGAnimatedInteger object is used to reflect an animatable attribute that takes an integer value (such as 'numOctaves' on 'feTurbulence'). It is also used to reflect one part of an animatable attribute that takes an integer followed by an optional second integer (such as 'order' on 'feConvolveMatrix').
+
+  operation TakesASecondNumber(attribute)
+    if attribute.[[name]] is one of ("order", "stdDeviation", "baseFrequency", "radius", "kernelUnitLength") then return true
+    return false
+
+prose InterfaceSVGAnimatedLength: The baseVal and animVal IDL attributes represent the current value of the reflected content attribute. On getting baseVal or animVal, an SVGLength object is returned that:
+
+  operation get SVGAnimatedLength.baseVal(thisObject)
+    return TheObjectThatReflects(thisObject, "SVGLength", ~base value~)
+
+prose InterfaceSVGAnimatedLength: The baseVal and animVal IDL attributes represent the current value of the reflected content attribute. On getting baseVal or animVal, an SVGLength object is returned that:
+
+  operation get SVGAnimatedLength.animVal(thisObject)
+    return TheObjectThatReflects(thisObject, "SVGLength", ~animated value~)
+
+prose InterfaceSVGAnimatedLength: either reflects the base value of the reflected attribute or reflects the given presentation attribute,
+
+  operation TheObjectThatReflects(animated, type, part)
+    let kept = TheObjectKeptIn(animated, part)
+    if kept is not null then return kept
+    let object = NewObject(TheInterface(type))
+    set object.[[reflected attribute]] = animated.[[reflected attribute]]
+    set object.[[reflects]] = WhatAnObjectReflects(animated)
+    set object.[[associated element]] = animated.[[associated element]]
+    set object.[[read only]] = IsAReadOnlyPart(part)
+    if type is "SVGLength" then set object.[[directionality]] = TheDirectionalityOfAnAttribute(animated.[[reflected attribute]])
+    perform SynchronizeAReflectingObject(object)
+    perform KeepAnObjectIn(animated, part, object)
+    return object
+
+prose InterfaceSVGAnimatedLength: either reflects the base value of the reflected attribute or reflects the given presentation attribute,
+
+  operation WhatAnObjectReflects(animated)
+    let attribute = animated.[[reflected attribute]]
+    if IsAPresentationAttributeOf(Record { [[namespace]]: attribute.[[namespace]], [[local name]]: attribute.[[name]] }, animated.[[associated element]]) is true then return ~a presentation attribute value~
+    return ~the base value~
+
+prose InterfaceSVGAnimatedLength: has a directionality as defined by the specific reflected attribute.
+
+  operation TheDirectionalityOfAnAttribute(attribute)
+    let name = attribute.[[name]]
+    if name is one of ("x", "width", "cx", "rx", "x1", "x2", "fx", "dx", "refX", "markerWidth", "startOffset", "textLength") then return ~horizontal~
+    if name is one of ("y", "height", "cy", "ry", "y1", "y2", "fy", "dy", "refY", "markerHeight") then return ~vertical~
+    return ~unspecified~
+
+prose InterfaceSVGAnimatedAngle: The baseVal and animVal IDL attributes represent the current non-animated <angle> value of the reflected 'orient' attribute. On getting baseVal or animVal, an SVGAngle object is returned that:
+
+  operation get SVGAnimatedAngle.baseVal(thisObject)
+    return TheObjectThatReflects(thisObject, "SVGAngle", ~base value~)
+
+prose InterfaceSVGAnimatedAngle: The baseVal and animVal IDL attributes represent the current non-animated <angle> value of the reflected 'orient' attribute. On getting baseVal or animVal, an SVGAngle object is returned that:
+
+  operation get SVGAnimatedAngle.animVal(thisObject)
+    return TheObjectThatReflects(thisObject, "SVGAngle", ~animated value~)
+
+prose InterfaceSVGAnimatedRect: The baseVal and animVal IDL attributes represent the current non-animated rectangle value of the reflected attribute. On getting baseVal or animVal, a SVGRect object is returned.
+
+  operation get SVGAnimatedRect.baseVal(thisObject)
+    if thisObject.[[rectangles]] is ~not created~ then perform UpdateTheRectanglesOfAnSVGAnimatedRect(thisObject)
+    return TheRectanglesOf(thisObject)[0]
+
+prose InterfaceSVGAnimatedRect: The baseVal and animVal IDL attributes represent the current non-animated rectangle value of the reflected attribute. On getting baseVal or animVal, a SVGRect object is returned.
+
+  operation get SVGAnimatedRect.animVal(thisObject)
+    if thisObject.[[rectangles]] is ~not created~ then perform UpdateTheRectanglesOfAnSVGAnimatedRect(thisObject)
+    return TheRectanglesOf(thisObject)[1]
+
+prose InterfaceSVGAnimatedRect: Whenever the x coordinate, y coordinate, width or height property of the baseVal or animVal SVGRect object changes, except as part of the previous algorithm that reflects the value of the content attribute into the SVGRect, the reflected content attribute must be reserialized.
+
+  operation WhenARectangleOfAnSVGAnimatedRectChanges(thisObject, rect)
+    if TheRectanglesOf(thisObject) contains rect and IsReflectingTheAttributeNow(thisObject) is false then perform ReserializeAReflectedContentAttribute(thisObject.[[reflected attribute]], rect)
+
+prose InterfaceSVGAnimatedNumberList: The baseVal and animVal IDL attributes represent the current non-animated value of the reflected attribute. On getting baseVal or animVal, an SVGNumberList object is returned that reflects the base value of the reflected attribute.
+
+  operation get SVGAnimatedNumberList.baseVal(thisObject)
+    return TheListThatReflects(thisObject, "SVGNumberList", ~base value~)
+
+prose InterfaceSVGAnimatedNumberList: The baseVal and animVal IDL attributes represent the current non-animated value of the reflected attribute. On getting baseVal or animVal, an SVGNumberList object is returned that reflects the base value of the reflected attribute.
+
+  operation get SVGAnimatedNumberList.animVal(thisObject)
+    return TheListThatReflects(thisObject, "SVGNumberList", ~animated value~)
+
+prose InterfaceSVGAnimatedLengthList: The baseVal or animVal IDL attributes represent the current non-animated value of the reflected attribute. On getting baseVal or animVal, an SVGLengthList object is returned that reflects the base value of the reflected attribute.
+
+  operation get SVGAnimatedLengthList.baseVal(thisObject)
+    return TheListThatReflects(thisObject, "SVGLengthList", ~base value~)
+
+prose InterfaceSVGAnimatedLengthList: The baseVal or animVal IDL attributes represent the current non-animated value of the reflected attribute. On getting baseVal or animVal, an SVGLengthList object is returned that reflects the base value of the reflected attribute.
+
+  operation get SVGAnimatedLengthList.animVal(thisObject)
+    return TheListThatReflects(thisObject, "SVGLengthList", ~animated value~)
+
+prose InterfaceSVGAnimatedLengthList: The baseVal or animVal IDL attributes represent the current non-animated value of the reflected attribute. On getting baseVal or animVal, an SVGLengthList object is returned that reflects the base value of the reflected attribute.
+
+  operation TheListThatReflects(animated, type, part)
+    let kept = TheObjectKeptIn(animated, part)
+    if kept is not null then return kept
+    let list = AListReflecting(animated, type, part)
+    perform KeepAnObjectIn(animated, part, list)
+    return list
+
+prose InterfaceSVGTests: The requiredExtensions IDL attribute reflects the 'requiredExtensions' content attribute.
+
+  operation get SVGTests.requiredExtensions(thisObject)
+    return AListReflecting(AnAnimatedObjectReflecting(thisObject, "SVGStringList", "requiredExtensions"), "SVGStringList", ~base value~)
+
+prose InterfaceSVGTests: The systemLanguage IDL attribute reflects the 'systemLanguage' content attribute.
+
+  operation get SVGTests.systemLanguage(thisObject)
+    return AListReflecting(AnAnimatedObjectReflecting(thisObject, "SVGStringList", "systemLanguage"), "SVGStringList", ~base value~)
+
+prose InterfaceSVGFitToViewBox: The viewBox IDL attribute reflects the 'viewBox' content attribute.
+
+  operation get SVGFitToViewBox.viewBox(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedRect", "viewBox")
+
+prose InterfaceSVGFitToViewBox: The preserveAspectRatio IDL attribute reflects the 'preserveAspectRatio' content attribute.
+
+  operation get SVGFitToViewBox.preserveAspectRatio(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedPreserveAspectRatio", "preserveAspectRatio")
+
+prose InterfaceSVGURIReference: The href IDL attribute represents the value of the 'href' attribute, and, on elements that are defined to support it, the deprecated 'xlink:href' attribute. On getting href, an SVGAnimatedString object is returned that:
+
+  operation get SVGURIReference.href(thisObject)
+    let object = AnAnimatedObjectReflecting(thisObject, "SVGAnimatedString", "href")
+    if RecognizesXLinkHref(thisObject) is true then set object.[[deprecated attribute]] = Record { [[element]]: thisObject, [[namespace]]: "http://www.w3.org/1999/xlink", [[name]]: "href" }
+    return object
+
+# Styling.
+
+prose TermProperty: Elements in an SVG document can be styled using CSS. Most visual characteristics and some aspects of element geometry are controlled using CSS properties. For example, the fill property controls the paint used to fill the inside of a shape, and the width and height properties are used to control the size of a 'rect' element.
+
+  operation TheComputedValueOf(element, name)
+    let style = TheComputedStyleOf(element)
+    if MapHas(style, name) is true then return style[name]
+    return #tableValue(~svg2-properties~, "Name", name, "Initial")
+
+prose TermPresentationAttribute: Some styling properties can be specified not only in style sheets and 'style' attributes, but also in presentation attributes. These are attributes whose name matches (or is similar to) a given CSS property and whose value is parsed as a value of that property. Presentation attributes contribute to the author level of the cascade, followed by all other author-level style sheets, and have specificity 0.
+
+  operation IsAPresentationAttribute(name)
+    if ThePropertiesWithPresentationAttributes() contains name then return true else return false
+
+prose StyleElement: The 'style' element allows style sheets to be embedded directly within SVG content. SVG's 'style' element has the same attributes as the corresponding element in HTML.
+
+  operation UpdateAnSVGStyleElement(element)
+    if IsAnSVGElementNamed(element, "style") is false or IsConnected(element) is false then return ~unused~
+    perform UpdateAStyleBlock(element)
+
+prose LinkElement: An HTML 'link' element in an SVG document (that is, an element in the HTML namespace with local name *"link"*) with its 'rel' attribute set to 'stylesheet' must be processed as defined in the HTML specification and cause external style sheets to be loaded and applied to the document. Such elements in HTML documents outside of an inline SVG fragment must also apply to the SVG content.
+
+  operation TheStyleSheetsOfTheDocument(document)
+    let sheets = « »
+    for each node in InclusiveDescendants(document)
+      if IsAStyleSheetElement(node) is true and node.[[associated CSS style sheet]] is not null then #append(node.[[associated CSS style sheet]], sheets)
+    return sheets
+
+prose StyleSheetsInHTMLDocuments: When an SVG 'style' or an HTML 'style' element is used in an HTML document, those style sheets must apply to all HTML and inline SVG content in the document. Similarly, any HTML 'style' element used in an SVG document must also apply its style sheet to the document.
+
+  operation IsAStyleSheetElement(node)
+    if IsAnElement(node) is false then return false
+    if IsAnSVGElementNamed(node, "style") is true then return true
+    if IsAnHTMLElementNamed(node, "style") is true or IsAnHTMLElementNamed(node, "link") is true then return true
+    return false
+
+prose ElementSpecificStyling: The 'style' attribute is used to supply a CSS declaration of an element. The attribute is parsed as a declaration-list.
+
+  operation TheDeclarationsOfTheStyleAttribute(element)
+    let attribute = AttributeWith(element, null, "style")
+    if attribute is null then return « »
+    return ParseACSSDeclarationBlock(attribute.[[value]])
+
+prose PresentationAttributes: Since presentation attributes are parsed as CSS values, not declarations, an !important declaration within a presentation attribute will cause it to have an invalid value. See Attribute syntax for details on how presentation attributes are parsed.
+
+  operation TheDeclarationOfAPresentationAttribute(attribute)
+    let value = ParseAPropertyValue(ThePropertyOf(attribute), attribute.[[value]])
+    if value is ~failure~ then return ~no declaration~
+    return Record { [[property]]: ThePropertyOf(attribute), [[value]]: value, [[important]]: false }
+
+prose PresentationAttributes: Not all style properties that can affect SVG rendering have a corresponding presentation attribute. Other attributes (which happen to share the name of a style property) must not be parsed as a presentation attribute and must not affect CSS cascading and inheritance. Also, only elements in the SVG namespace support presentation attributes. Most SVG presentation attributes may be specified on any element in the SVG namespace where there is not a name clash with an existing attribute. However, the geometry properties only have equivalent presentation attributes on designated elements. Attributes of the same name on other elements must not affect CSS cascading and inheritance.
+
+  operation IsAPresentationAttributeOf(attribute, element)
+    if IsAnSVGElement(element) is false or attribute.[[namespace]] is not null then return false
+    let name = attribute.[[local name]]
+    if name is "transform" and IsAnSVGElementNamedOneOf(element, « "pattern", "linearGradient", "radialGradient" ») is true then return false
+    if name is "patternTransform" then return IsAnSVGElementNamed(element, "pattern")
+    if name is "gradientTransform" then return IsAnSVGElementNamedOneOf(element, « "linearGradient", "radialGradient" »)
+    if name is "fill" and IsAnAnimationElement(element) is true then return false
+    if name is one of ("cx", "cy", "r", "rx", "ry", "x", "y", "width", "height") then
+      let row = TheRowOfAnElement(element)
+      if row is null then return false
+      if row.[[Geometry properties]] contains name then return true else return false
+    if name is "d" then return IsAnSVGElementNamed(element, "path")
+    if name is "pathLength" then return IsAnSVGElementNamedOneOf(element, « "path", "rect", "circle", "ellipse", "line", "polyline", "polygon" »)
+    return IsAPresentationAttribute(name)
+
+prose PresentationAttributes: Except as noted in the table for the transform presentation attributes, the presentation attribute name is the same as the property name, in lower-case letters.
+
+  operation ThePropertyOf(attribute)
+    if attribute.[[local name]] is one of ("patternTransform", "gradientTransform") then return "transform"
+    if attribute.[[local name]] is "pathLength" then return "path-length"
+    return attribute.[[local name]]
+
+prose PresentationAttributes: Animation of presentation attributes is equivalent to animating the corresponding property.
+
+  operation TheTargetOfAnAnimatedAttribute(name)
+    if IsAPresentationAttribute(name) is true then return Record { [[kind]]: ~property~, [[name]]: name }
+    return Record { [[kind]]: ~attribute~, [[name]]: name }
+
+prose RequiredCSSFeatures: in XML documents, external CSS style sheets using the <?xml-stylesheet?> processing instruction [xml-stylesheet]
+
+  operation TheStyleSheetsOfProcessingInstructions(document)
+    let sheets = « »
+    for each node in document.[[children]]
+      if node is an Object with slot [[ProcessingInstruction]] and node.[[target]] is "xml-stylesheet" then #append(TheStyleSheetOfAProcessingInstruction(node), sheets)
+    return sheets
+
+# Geometry properties.
+
+prose chapter-7: The cx, cy, x and y properties accept negative values. The r, rx, ry, width and height properties do not: a negative <length-percentage> is invalid. When an invalid negative value is specified for one of these properties, whether through a presentation attribute or a CSS declaration, it must be treated as if the property's initial value had been specified: auto for rx, ry, width and height, and 0 for r. A negative value therefore never puts the element into an error state; the @@ unknown term *"used value"* is determined by the property's normal resolution rules. The following table summarizes this handling.
+
+  operation TheValueOfAGeometryProperty(name, given)
+    if name is one of ("cx", "cy", "x", "y") then return given
+    if IsNegative(given) is false then return given
+    if name is "r" then return TheUserUnits(0)
+    return ~auto~
+
+prose CX: The cx property describes the horizontal center coordinate of the position of the element.
+
+  operation TheCenterOf(element)
+    return « TheUsedValueInUserUnits(element, "cx"), TheUsedValueInUserUnits(element, "cy") »
+
+prose R: The r property describes the radius of the 'circle' element.
+
+  operation TheUsedRadiusOfACircle(element)
+    let radius = TheValueOfAGeometryProperty("r", TheComputedValueOf(element, "r"))
+    return ResolvedToUserUnits(radius, element, "r")
+
+prose RX: The rx property describes the horizontal radius of the 'ellipse' element and the curve radius of the 'rect' element. When the computed value of 'rx' is auto, the used radius is equal to the absolute length used for ry, creating a circular arc. If both 'rx' and 'ry' have a computed value of auto, the used value is 0.
+
+  operation TheUsedRadiiOfAnEllipse(element)
+    let rx = TheValueOfAGeometryProperty("rx", TheComputedValueOf(element, "rx"))
+    let ry = TheValueOfAGeometryProperty("ry", TheComputedValueOf(element, "ry"))
+    if rx is ~auto~ and ry is ~auto~ then return « 0, 0 »
+    if rx is ~auto~ then return « ResolvedToUserUnits(ry, element, "ry"), ResolvedToUserUnits(ry, element, "ry") »
+    if ry is ~auto~ then return « ResolvedToUserUnits(rx, element, "rx"), ResolvedToUserUnits(rx, element, "rx") »
+    return « ResolvedToUserUnits(rx, element, "rx"), ResolvedToUserUnits(ry, element, "ry") »
+
+prose RX: A negative value for rx is invalid; it is treated as if auto had been specified (see the handling of negative values). It therefore resolves like auto: to the used value of ry, or to 0 if ry is also auto or negative.
+
+  operation TheComputedRxOf(element)
+    return TheValueOfAGeometryProperty("rx", TheComputedValueOf(element, "rx"))
+
+prose RY: A negative value for ry is invalid; it is treated as if auto had been specified (see the handling of negative values). It therefore resolves like auto: to the used value of rx, or to 0 if rx is also auto or negative.
+
+  operation TheComputedRyOf(element)
+    return TheValueOfAGeometryProperty("ry", TheComputedValueOf(element, "ry"))
+
+prose X: The x property describes the horizontal coordinate of the position of the element.
+
+  operation ThePositionOf(element)
+    return « TheUsedValueInUserUnits(element, "x"), TheUsedValueInUserUnits(element, "y") »
+
+prose Sizing: The CSS width and height properties are used for sizing some SVG elements. Specifically, they are used to size 'rect', 'image', 'foreignObject', and the outermost 'svg' element. All of these elements have 'width' and 'height' presentation attributes. The properties are also used for laying out embedded elements from the HTML namespace.
+
+  operation TheUsedValueInUserUnits(element, name)
+    if name is one of ("width", "height") and IsAnSVGElementNamedOneOf(element, « "svg", "symbol" ») is true and IsTheInstanceRootOfItsTree(element) is true then return TheUsedSizeOfAnInstanceRoot(element, name)
+    let value = TheValueOfAGeometryProperty(name, TheComputedValueOf(element, name))
+    if value is ~auto~ then return TheSizeForAuto(element, name)
+    return ResolvedToUserUnits(value, element, name)
+
+prose Sizing: The used value of width may be constrained by the value of the max-width and min-width properties. The used value of height may be constrained by the value of the max-height and min-height properties.
+
+  operation TheConstrainedSize(element, name, value)
+    let most = TheComputedValueOf(element, #stringConcat("max-", name))
+    let least = TheComputedValueOf(element, #stringConcat("min-", name))
+    let size = value
+    if most is not ~none~ then set size = #min(size, ResolvedToUserUnits(most, element, name))
+    if least is not ~auto~ then set size = #max(size, ResolvedToUserUnits(least, element, name))
+    return size
+
+prose Sizing: The CSS width and height properties are used for sizing some SVG elements. Specifically, they are used to size 'rect', 'image', 'foreignObject', and the outermost 'svg' element. All of these elements have 'width' and 'height' presentation attributes. The properties are also used for laying out embedded elements from the HTML namespace.
+
+  operation TheSizeForAuto(element, name)
+    if IsAnSVGElementNamed(element, "svg") is true then return TheUsedSizeOfAnInstanceOfASymbol(element, name)
+    if IsAnSVGElementNamed(element, "image") is true then return TheSizeByTheDefaultSizingAlgorithm(element, name)
+    return 0

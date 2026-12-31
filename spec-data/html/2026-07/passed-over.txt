@@ -1,10 +1,6 @@
 # Why a meaning here does not call what a link in its words leads to (spec 020 FR1): each reason stands before the meanings that it is true of. `notation web passed html` lists those without one, and
 # `gen --check` refuses them, and a reason that is about nothing any more.
 
-ConvertFromPremultiplied: an operation of ours goes through the pixels of a bitmap; `ConvertFromPremultiplied` takes one color
-  if options["premultiplyAlpha"] is "none" then set $a = NotPremultipliedByAlpha($a)
-ConvertToPremultiplied: an operation of ours goes through the pixels of a bitmap; `ConvertToPremultiplied` takes one color
-  if options["premultiplyAlpha"] is "premultiply" then set $a = PremultipliedByAlpha($a)
 InitialCanvasState: `ResetTheDrawingState` is for all that a drawing state consists of, and `InitialCanvasState` for the stack of them and for whether the context is lost
   perform ResetTheDrawingState(context)
 InitialShadowOffsets: the link leads to the section on shadows, whose effects these words leave out
@@ -23,3 +19,22 @@ TraceAPath: the paragraph is for two methods, and `fillText` ignores the stroke 
   perform PaintTheShapesOfGlyphs(thisObject, $a, thisObject.[[fill style]])
 TraceAPath: an operation of ours traces the shape of each glyph
   perform PaintTheShapesOfGlyphs(thisObject, TracedShapes($a, thisObject), thisObject.[[stroke style]])
+OpaqueBlack: a pixel is the List of its red, green, blue and alpha here, and `OpaqueBlack` is a color as CSS has it
+  else perform FillTheBitmap(context.[[output bitmap]], « 0, 0, 0, 1 »)
+  set thisObject.[[bitmap]] = NewBlankBitmapLike(thisObject)
+TransparentBlack: a pixel is the List of its red, green, blue and alpha here, which are all 0, and `TransparentBlack` is a color as CSS has it
+  if $a.[[alpha]] is true then perform FillTheBitmap($a.[[output bitmap]], « 0, 0, 0, 0 »)
+  let $a = InfiniteBitmapWith(sourceImage)
+  let $b = InfiniteTransparentBlackBitmapLike($a)
+  let bitmap = InfiniteTransparentBlackBitmap()
+  let plane = PlacedOnATransparentBlackPlane($a)
+  perform ClearTheImageDataToTransparentBlack($a)
+  perform ClearTheImageDataToTransparentBlack(thisObject)
+  perform ClearThePixels(thisObject.[[output bitmap]], $a)
+  perform ClearToTransparentBlack(context)
+  perform SetThePixelsOutsideToTransparentBlack($a, sourceRectangle, thisObject.[[output bitmap]])
+  set $a.[[bitmap]] = TheBitmapOfANewObject($b.[[$c]], $b.[[$d]]); set $a.[[width]] = $b.[[$c]]; set $a.[[height]] = $b.[[$d]]
+  set $a.[[output bitmap]] = TheBitmapOfANewObject(TheWidthOfACanvas($b), TheHeightOfACanvas($b)); perform SetTheBitmapOfACanvas($b, $a.[[output bitmap]])
+  set bitmap = TransparentBlackOutside(bitmap, area)
+  set thisObject.[[bitmap]] = NewBlankBitmapLike(thisObject)
+  set thisObject.[[bitmap]] = TheBitmapOfANewObject($a, $b)

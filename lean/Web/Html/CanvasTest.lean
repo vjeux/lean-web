@@ -1,4 +1,5 @@
 import Ecma.Gen.Es2026.Program
+import Web.Gen.CssColor.R20261217.Program
 import Web.Gen.Html.R202607.Program
 import Web.InfraRun
 
@@ -101,8 +102,9 @@ def clear : Alg :=
 
 /-- `Composite ( operator, alpha )`: a pixel of the bitmap, whose alpha is fixed when _alpha_ is *false*, after a green of 100 with an alpha of 0.5 is drawn over it. -/
 def composite : Alg := alg n%"Composite" [n%"operator", n%"alpha"] <| withARedBitmap (x n%"alpha") <| [
-  .let_ 5 n%"image" (.call n%"NewTransparentBlackBitmap" [int 4, int 1, text u%"float16", text u%"srgb"]),
-  .perform 6 (.call n%"FillTheBitmap" [x n%"image", .list [int 0, .lit (.math 100 255), int 0, .lit (.math 1 2)]]),
+  .let_ 5 n%"color" (.call n%"AColor" [text u%"srgb", .list [int 0, .lit (.math 100 255), int 0], .lit (.math 1 2), text u%"rgb"]),
+  .let_ 6 n%"image" (.call n%"RenderedOnAnInfiniteTransparentBlackBitmap" [.record n%"Record" [n%"color space"] [text u%"srgb"],
+    .record n%"shape" [n%"path", n%"fill rule", n%"style"] [.call n%"TheRectangleAsAPath" [x n%"context", int 0, int 0, int 4, int 1], text u%"nonzero", x n%"color"]]),
   .set 0x61 (.field (x n%"context") n%"current compositing and blending operator") (x n%"operator"),
   .perform 0x62 (.call n%"CompositeWithinTheClippingRegion" [x n%"image", x n%"context"])] ++ returnThePixelOf n%"bitmap"
 
@@ -121,14 +123,55 @@ def tooLarge : Alg := alg n%"TooLarge" [n%"side"] [
   .return_ 6 (.list [.call n%"HasNoPixels" [x n%"bitmap"], .call n%"HasNoPixels" [.call n%"CopyOfABitmap" [x n%"bitmap"]],
     .call n%"ThePixelAt" [x n%"bitmap", .list [int 0, int 0]]])]
 
+/-- `Made ( colorType, premultiplied, pixels )`: a bitmap with these pixels in a row, each a List of four mathematical values of which 255 stands for 1. -/
+def made : Alg := alg n%"Made" [n%"pixels", n%"premultiplied"] [
+  .let_ 1 n%"bitmap" (.call n%"NewTransparentBlackBitmap" [.prim .listLength [x n%"pixels"], int 1, text u%"unorm8", text u%"srgb"]),
+  .set 2 (.field (x n%"bitmap") n%"premultiplied") (x n%"premultiplied"),
+  .let_ 3 n%"place" (int 0),
+  .forEach 4 n%"pixel" (x n%"pixels") [
+    .perform 0x0401 (.call n%"SetThePixel" [x n%"bitmap", .list [x n%"place", int 0],
+      .list (([0, 1, 2, 3] : List Int).map fun i => .prim .div [item (x n%"pixel") i, int 255])]),
+    .set 0x0402 (x n%"place") (.prim .add [x n%"place", int 1])],
+  .return_ 5 (x n%"bitmap")]
+
+/-- The bytes of all pixels of a bitmap. -/
+def bytesOf (bitmap : Expr) : List Step := [
+  .let_ 0x91 n%"result" bitmap,
+  .let_ 0x92 n%"bytes" (.list []),
+  .forEach 0x93 n%"at" (.call n%"ThePixelsOf" [x n%"result"]) [
+    .let_ 0x9301 n%"color" (.call n%"ThePixelAt" [x n%"result", x n%"at"]),
+    .act 0x9302 .append [.list (([0, 1, 2, 3] : List Int).map fun i => .prim .mul [int 255, item (x n%"color") i]), x n%"bytes"]],
+  .return_ 0x94 (x n%"bytes")]
+
+/-- `Scaled ( pixels, width, quality )`: the pixels of a row after `createImageBitmap` scaled it. -/
+def scaled : Alg := alg n%"Scaled" [n%"pixels", n%"width", n%"quality"] <|
+  bytesOf (.call n%"ScaledToTheSize" [.call n%"Made" [x n%"pixels", .lit (.bool true)], x n%"width", int 1, x n%"quality"])
+
+/-- `Cut ( pixels, sx, sw )`: the pixels of a part of a row, which can begin before it or end behind it. -/
+def cut : Alg := alg n%"Cut" [n%"pixels", n%"sx", n%"sw"] <|
+  let corner (e : Expr) (y : Int) : Expr := .list [e, int y]
+  let right : Expr := .prim .add [x n%"sx", x n%"sw"]
+  bytesOf (.call n%"TheRectangleOnThePlane" [.call n%"PlacedOnATransparentBlackPlane" [.call n%"Made" [x n%"pixels", .lit (.bool true)]],
+    .call n%"TheRectangleWithTheCorners" [corner (x n%"sx") 0, corner right 0, corner right 1, corner (x n%"sx") 1]])
+
+/-- `Multiplied ( pixels, before, operation )`: a row that is premultiplied or not, after `premultiplyAlpha` asked for one of the two. -/
+def multiplied : Alg := alg n%"PremultipliedAgain" [n%"pixels", n%"before", n%"isAskedFor"] <|
+  .if_ 1 (.is (x n%"isAskedFor") (.lit (.bool true))) (bytesOf (.call n%"PremultipliedByAlpha" [.call n%"Made" [x n%"pixels", x n%"before"]])) [] ::
+  bytesOf (.call n%"NotPremultipliedByAlpha" [.call n%"Made" [x n%"pixels", x n%"before"]])
+
+/-- `Turned ( orientation, x, y )`: where the metadata of a file with 3 columns and 2 rows show a pixel of it. -/
+def turned : Alg := alg n%"TurnedPlace" [n%"orientation", n%"x", n%"y", n%"right", n%"bottom"] [
+  .return_ 1 (.call n%"ThePlaceByAnOrientation" [x n%"orientation", x n%"x", x n%"y", x n%"right", x n%"bottom"])]
+
 /-! ## The program and what it gives -/
 
 /-- HTML and Infra, with what they call here of ES2026. A Number of a program and a number of the text stand side by side in HTML (`Notation.Alg.quantities`). -/
 def program : Machine.Program :=
   let es := Ecma.Gen.Es2026.program
-  let given := [pi, cosine, sine, partInside, compositedBy, arc, clear, composite, copied, tooLarge] ++
+  let given := [pi, cosine, sine, partInside, compositedBy, arc, clear, composite, copied, tooLarge, made, scaled, cut, multiplied, turned] ++
     [n%"CreateByteDataBlock", n%"CopyDataBlockBytes", n%"Completion"].filterMap es.algs.find?
-  let others := (Gen.Html.R202607.program.algs.toList ++ Gen.Infra.R202607.program.algs.toList).filter fun (id, _) => !given.any fun one => Nat.beq one.id id
+  let others := (Gen.Html.R202607.program.algs.toList ++ Gen.CssColor.R20261217.program.algs.toList ++ Gen.Infra.R202607.program.algs.toList).filter
+    fun (id, _) => !given.any fun one => Nat.beq one.id id
   lower { es with
     algs := .ofEntries (given.map (fun a => (a.id, a)) ++ others.map fun (id, a) => (id, { a with quantities := true }))
     schemas := .ofEntries (es.schemas.toList ++ [(n%"boundary point", { id := n%"boundary point", parent := some n%"tuple" })])
@@ -227,5 +270,47 @@ def a_copy_has_its_own_pixels : Bool := same (gives n%"Copied" []) (.xs [200, 0,
 def too_large_bitmaps_have_no_pixels : Bool := same (gives n%"TooLarge" [2147483647]) (.xs [.b true, .b true, .xs [0, 0, 0, 0]])
 
 #guard too_large_bitmaps_have_no_pixels
+
+/-- A row of gray pixels. -/
+def grays (values : List Int) : V := .xs (values.map fun g => .xs [.n g, .n g, .n g, 255])
+
+/-- spec 065 FR11 (HTML §8.11.2; docs/open-points.md): `resizeQuality` "low" is bilinear, with the color of a pixel at its middle, and "pixelated" takes the nearest pixel. These are the numbers
+of Chromium 159, Firefox 162 and WebKit 2413 alike (`tests/profiles/canvas/bitmaps`). -/
+def image_bitmaps_are_scaled : Bool :=
+  [([0, 255], 4, u%"low", [0, 64, 191, 255]), ([0, 85, 170, 255], 8, u%"low", [0, 21, 64, 106, 149, 191, 234, 255]), ([255, 255, 0, 0], 8, u%"low", [255, 255, 255, 191, 64, 0, 0, 0]),
+    ([255, 255, 0, 0], 2, u%"low", [255, 0]), ([0, 255], 4, u%"pixelated", [0, 0, 255, 255]), ([0, 85, 170, 255], 8, u%"pixelated", [0, 0, 85, 85, 170, 170, 255, 255]),
+    ([255, 255, 255, 0, 0, 0], 4, u%"pixelated", [255, 255, 0, 0]), ([0, 85, 170, 255], 4, u%"high", [0, 85, 170, 255])].all
+    fun (row, width, quality, expected) => same (gives n%"Scaled" [grays row, .n width, .s quality]) (grays expected)
+
+#guard image_bitmaps_are_scaled
+
+/-- spec 065 FR11 (HTML §8.11.2, "Place _input_ on an infinite transparent black grid plane"): what is outside of an image is transparent, and a negative width begins at the other end. -/
+def image_bitmaps_are_cut_out : Bool :=
+  let pixel (g : Int) : V := .xs [.n g, .n g, .n g, 255]
+  let none : V := .xs [0, 0, 0, 0]
+  [(0, 3, [pixel 10, pixel 30, pixel 50]), (1, 2, [pixel 30, pixel 50]), (-1, 2, [none, pixel 10]), (2, -2, [pixel 10, pixel 30]), (2, 2, [pixel 50, none]), (9, 2, [none, none])].all
+    fun (left, width, expected) => same (gives n%"Cut" [grays [10, 30, 50], .n left, .n width]) (.xs expected)
+
+#guard image_bitmaps_are_cut_out
+
+/-- spec 065 FR11 (HTML §8.11.2, step 12): a color is multiplied by its alpha once and never twice, and divided by it only when it was multiplied. A texture of WebGL shows 2, 1, 1 for 200, 100, 50 with
+an alpha of 3, and 200, 100, 50 with "none" (Chromium). -/
+def image_bitmaps_are_premultiplied_once : Bool :=
+  let thin : V := .xs [.xs [200, 100, 50, 3]]
+  let small : V := .xs [.xs [2, 1, 1, 3]]
+  same (gives n%"PremultipliedAgain" [thin, .b false, .b true]) small && same (gives n%"PremultipliedAgain" [thin, .b false, .b false]) thin &&
+    same (gives n%"PremultipliedAgain" [small, .b true, .b true]) small && same (gives n%"PremultipliedAgain" [small, .b true, .b false]) (.xs [.xs [170, 85, 85, 3]])
+
+#guard image_bitmaps_are_premultiplied_once
+
+/-- spec 065 FR11 (HTML §8.11.2, `imageOrientation`; Exif 2.32, tag 274): the first pixel of a file with 3 columns and 2 rows is shown in one of the corners of what its orientation makes of it, and the
+last one in the corner across. -/
+def orientations_turn_a_picture : Bool :=
+  [(2, (2, 0), (0, 1)), (3, (2, 1), (0, 0)), (4, (0, 1), (2, 0)), (5, (0, 0), (1, 2)), (6, (1, 0), (0, 2)), (7, (1, 2), (0, 0)), (8, (0, 2), (1, 0))].all fun (kind, first, last) =>
+    let (right, bottom) : Int × Int := if kind < 5 then (2, 1) else (1, 2)
+    same (gives n%"TurnedPlace" [.n kind, 0, 0, .n right, .n bottom]) (.xs [.n first.1, .n first.2]) &&
+      same (gives n%"TurnedPlace" [.n kind, 2, 1, .n right, .n bottom]) (.xs [.n last.1, .n last.2])
+
+#guard orientations_turn_a_picture
 
 end Web.Html.CanvasTest

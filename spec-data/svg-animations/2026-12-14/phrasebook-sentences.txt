@@ -1,0 +1,41 @@
+# What sentences of SVG Animations say, one by one.
+
+[definitions]
+ValueAttributes/1: operation TheValuesListedIn(text)
+InterfaceSVGAnimationElement/1: no steps
+InterfaceSVGAnimationElement/2: no steps
+__svg__SVGSVGElement__pauseAnimations+1: operation SVGSVGElement.pauseAnimations(thisObject)
+InterfaceSVGSVGElement/2: operation SVGSVGElement.unpauseAnimations(thisObject)
+__svg__SVGSVGElement__getCurrentTime: operation SVGSVGElement.getCurrentTime(thisObject)
+InterfaceSVGSVGElement/4: operation SVGSVGElement.setCurrentTime(thisObject, seconds)
+
+[line]
+let attribute = text
+  Let _attribute_ be the value of the 'values' attribute.
+let values = StrictlySplit(attribute, <U+003B SEMICOLON>)
+  Let _values_ be a list of strings formed by splitting _attribute_ at each U+003B SEMICOLON character.
+set values = MappedWith(values, steps(given value: return WithoutWhiteSpaceAround(value)))
+  Strip any leading and trailing white space characters from each value of _values_.
+if not #isEmpty(values) and #last(values) is "" then set values = #take(values, #listLength(values) - 1)
+  Remove the final value in _values_ if it is the empty string.
+return values
+  Parse each value in _values_ using the rules for parsing the attribute identified by the 'href', and 'attributeName' attributes.
+if IsTheOutermostSVGElement(thisObject) is false then return ~unused~
+  If the current 'svg' element is not the outermost svg element, then return.
+set TheTimelineOfAnSVGFragment(thisObject).[[is paused]] = true
+  Pause the timeline that controls SVG animations for the SVG document fragment that the 'svg' element is in.
+set TheTimelineOfAnSVGFragment(thisObject).[[is paused]] = false
+  Unpause the timeline that controls SVG animations for the SVG document fragment that the 'svg' element is in.
+if TheTimelineOfAnSVGFragment(thisObject).[[has begun]] is false then return 0
+  If the timeline for the current SVG document fragment has not yet begun, then return 0.
+return TheTimelineOfAnSVGFragment(thisObject).[[time]]
+  Otherwise, the timeline for the current SVG document fragment has begun. Return the current time in seconds relative to the start time of the timeline.
+if TheTimelineOfAnSVGFragment(thisObject).[[has begun]] is true then perform SeekTheTimeline(TheTimelineOfAnSVGFragment(thisObject), seconds)
+  If the timeline for the current SVG document fragment has begun, then the timeline's current time (in seconds, relative to the start time of the timeline) is set to _seconds_.
+else set TheTimelineOfAnSVGFragment(thisObject).[[time to seek to]] = seconds
+  Otherwise, the timeline has not begun. _seconds_ is recorded on the current SVG document fragment as the time to be seeked to once the timeline has begun. If multiple calls to setCurrentTime are made before the timeline has begun, the most recent call's time will be used to seek the timeline once it begins.
+
+[callers]
+TheAnimatedDeclarationsFor: css-cascade-5#cascade-sort
+BeginTheAnimationsOf: html#completely-finish-loading
+WhenTheClockMoves: html#update-animations-and-send-events

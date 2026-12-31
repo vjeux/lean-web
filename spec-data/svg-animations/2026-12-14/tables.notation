@@ -1,6 +1,21 @@
 # The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
 # `notation web lists` writes them from the page, and `gen --check` compares them with it.
 
+data AnimationAttributesAndProperties/table-1: what the text says of each in its table
+
+  table AnimationAttributesAndProperties/table-1 ("Data type", "Additive?", "'animate'", "'set'", "'animateTransform'")
+    "<angle>" => "yes" => "yes" => "yes" => "no"
+    "<color>" => "yes" => "yes" => "yes" => "no"
+    "<frequency>" => "no" => "no" => "no" => "no"
+    "<integer>" => "yes" => "yes" => "yes" => "no"
+    "<length>" => "yes" => "yes" => "yes" => "no"
+    "<number>" => "yes" => "yes" => "yes" => "no"
+    "<paint>" => "yes" => "yes" => "yes" => "no"
+    "<percentage>" => "yes" => "yes" => "yes" => "no"
+    "<time>" => "no" => "no" => "no" => "no"
+    "URL" => "no" => "yes" => "yes" => "no"
+    "All other data types used in animatable attributes and properties" => "no" => "yes" => "yes" => "no"
+
 data svg-animations-attributes: what the text says of each in its table
 
   table svg-animations-attributes ("Id", "Name", "Value", "Initial value", "Animatable")

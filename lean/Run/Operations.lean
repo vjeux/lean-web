@@ -1,0 +1,637 @@
+import Protocol.Json
+import Run.Interfaces
+import Run.OperationsCss
+import Std.Data.HashMap
+import Web.RealsRun
+
+/-!
+# Which operations of a text run, and where one stops
+
+The steps of a text can be right word by word and still stop when they run: a value of another kind, a slot that nobody made, a name that is wrong. So every operation gets a question. The questions are scripts
+(`tests/operations/`): each case is a function whose answer is compared with the browsers', and the run notes every algorithm that was entered. What no script reaches is asked for by its name, `ask("Name", …)`.
+
+A document is here what the steps of SVG ask of one: DOM's own steps make it with its elements and attributes, and its attribute change steps tell SVG's what changed. The cascade and the grammars of CSS are not
+written yet, so this file and `OperationsCss.lean` stand in for them. An operation that a text has is never replaced, but for the functions of real numbers, which the machine does not compare yet
+(`Web.RealsRun`).
+-/
+
+namespace Run.Operations
+
+open Ecma Ecma.Notation
+open Ecma.Machine (activate createAgent)
+open Host.Test (var undef unused running realm operation atomic)
+open Run.Interfaces (M shown whereItWas textOf)
+
+/-! ## The stand-ins' steps -/
+
+abbrev str (s : Utf16) : Expr := .lit (.string s)
+abbrev null : Expr := .lit .null
+abbrev yes : Expr := .lit (.bool true)
+abbrev no : Expr := .lit (.bool false)
+abbrev at_ (x f : Name) : Expr := .field (var x) f
+
+/-- What DOM declares, as far as the interfaces of the texts here go back to it. -/
+def ownIDL : String := "
+[Exposed=Window] interface Animation : EventTarget { };
+[Exposed=Window] interface CSSPseudoElement : EventTarget { };
+[Exposed=Window] interface UIEvent : Event { };
+interface mixin LinkStyle { };
+partial interface Element { Element? find(DOMString name); };"
+
+/-- What HTML, CSSOM and the Selection API say that nodes have from the start, as far as the steps here read it. -/
+def ownSlots : List (Name × List Member) :=
+  let one (name : Name) (default : Option Lit := some .null) : Member := { name, default }
+  [(n%"Element", [one n%"associated CSS style sheet"]),
+   (n%"Document", [one n%"node navigable", one n%"current document readiness" (some (.string u%"complete")), one n%"default document timeline", one n%"selection"]),
+   (n%"ProcessingInstruction", [one n%"associated CSS style sheet"])]
+
+/-- An operation, or the method steps of a member, which end with a completion as those of the texts do. -/
+def step (id : Name) (params : List Name) (steps : List Step) : Alg :=
+  { operation id params (steps ++ [.return_ 99 unused]) (completion := (id.toString.splitOn ".").head? ∈ [some "Element", some "Document"]) with quantities := true }
+
+/-- The steps of the stand-ins. -/
+def ownSteps : List Alg := [
+  /- `svg(markup)`: the root element of a new document with these elements. -/
+  Host.Test.function n%"Operations.svg" [n%"markup"] [
+    .let_ 1 n%"document" (.call n%"CreateADocument" [.call n%"TheInterface" [str u%"Document"], realm]),
+    .set 2 (at_ n%"document" n%"content type") (str u%"image/svg+xml"),
+    .let_ 3 n%"url" (.call n%"URLParser" [str u%"https://example.org/page.svg"]),
+    .set 4 (at_ n%"document" n%"URL") (var n%"url"),
+    .set 5 (at_ n%"document" n%"origin") (.call n%"OriginOfURL" [var n%"url"]),
+    .let_ 6 n%"tree" (.call n%"Operations.TheTreeOf" [var n%"markup"]),
+    .let_ 7 n%"root" (.call n%"Operations.Built" [var n%"tree", var n%"document", var n%"document"]),
+    .perform 8 (.call n%"Operations.Connected" [var n%"root"]),
+    .return_ 9 (var n%"root")],
+  step n%"Operations.Built" [n%"tree", n%"parent", n%"document"] [
+    .if_ 1 (.hasField (var n%"tree") n%"data") [
+      .let_ 0x0101 n%"text" (.call n%"CreateANode" [.call n%"TheInterface" [str u%"Text"], var n%"document"]),
+      .set 0x0102 (at_ n%"text" n%"data") (at_ n%"tree" n%"data"),
+      .perform 0x0103 (.call n%"AppendAChild" [var n%"text", var n%"parent"]),
+      .return_ 0x0104 (var n%"text")] [],
+    .let_ 4 n%"element" (.call n%"CreateAnElement" [var n%"document", at_ n%"tree" n%"local name", at_ n%"tree" n%"namespace"]),
+    .forEach 10 n%"attribute" (at_ n%"tree" n%"attributes") [
+      .perform 0x0A01 (.call n%"AppendAnAttribute" [.call n%"CreateAnAttribute" ([var n%"document"] ++ [n%"local name", n%"namespace", n%"namespace prefix", n%"value"].map (at_ n%"attribute")), var n%"element"])],
+    .perform 11 (.call n%"AppendAChild" [var n%"element", var n%"parent"]),
+    .forEach 12 n%"child" (at_ n%"tree" n%"children") [.perform 0x0C01 (.call n%"Operations.Built" [var n%"child", var n%"element", var n%"document"])],
+    .return_ 13 (var n%"element")],
+  /- What the texts do when an element is connected or an attribute of it is set. -/
+  step n%"Operations.Connected" [n%"root"] [
+    .forEach 1 n%"node" (.call n%"InclusiveDescendants" [var n%"root"]) [.perform 0x0101 (.call n%"Operations.WhenAnAttributeChanges" [var n%"node", str u%"href"])]],
+  step n%"Operations.WhenAnAttributeChanges" [n%"element", n%"name"] [
+    .perform 1 (.call n%"Operations.Forget" []),
+    .if_ 2 (.is (.call n%"IsAnSVGElementNamed" [var n%"element", str u%"use"]) yes) [.perform 0x0200 (.call n%"WhenTheReferenceOfAUseElementIsSet" [var n%"element"])] [],
+    .if_ 3 (.is (.call n%"IsAnSVGElement" [var n%"element"]) yes) [.perform 0x0300 (.call n%"WhenAReflectedAttributeChanges" [var n%"element", var n%"name"])] []],
+  /- An element that has a parent is of a document here, or of a tree in one; the attributes that it was made with say nothing yet. -/
+  step n%"attribute change steps of the runs" [n%"element", n%"localName", n%"oldValue", n%"value", n%"namespace"] [
+    .if_ 1 (.is (at_ n%"element" n%"parent") null) [.return_ 0x0100 unused] [],
+    .perform 2 (.call n%"Operations.WhenAnAttributeChanges" [var n%"element", var n%"localName"])],
+  /- `element.find(name)`: the first element below with this local name, as a page gets it by `querySelector`. -/
+  step n%"Element.find" [n%"thisObject", n%"name"] [
+    .forEach 1 n%"node" (.call n%"Descendants" [var n%"thisObject"]) [
+      .if_ 0x0101 (.and [.is (.call n%"IsAnElement" [var n%"node"]) yes, .is (at_ n%"node" n%"local name") (var n%"name")]) [.return_ 0x010100 (var n%"node")] []],
+    .return_ 2 null],
+  step n%"IsSameOrigin" [n%"a", n%"b"] [.if_ 1 (.is (at_ n%"a" n%"host") (at_ n%"b" n%"host")) [.return_ 0x0100 yes] [], .return_ 2 no],
+  /- A list of filter functions has colors, whose steps CSS Color has; `<color>` itself is read by the one who asked. -/
+  step n%"ParseSomethingAccordingToACSSGrammar" [n%"input", n%"grammar"] [
+    .let_ 1 n%"value" (.call n%"Operations.Parsed" [var n%"input", var n%"grammar"]),
+    .if_ 2 (.is (var n%"grammar") (str u%"<filter-value-list>")) [
+      .forEach 0x0201 n%"place" (.call n%"Operations.ThePlacesOfColorsInAList" [var n%"value"]) [
+        .perform 0x020101 (.call n%"Operations.PutTheColor" [var n%"place", .call n%"TheUsedColorWithoutAnElement" [.call n%"TheColorFor" [at_ n%"place" n%"raw"]]])]] [],
+    .return_ 3 (var n%"value")],
+  /- The cascade: what an element inherits, its presentation attributes, its `style` attribute. -/
+  step n%"Operations.Compute" [n%"element"] [
+    .let_ 1 n%"above" null,
+    .let_ 2 n%"parent" (.call n%"TheElementToInheritFrom" [var n%"element"]),
+    .if_ 3 (.is (.call n%"IsAnElement" [var n%"parent"]) yes) [.set 0x0300 (var n%"above") (.call n%"TheComputedStyleOf" [var n%"parent"])] [],
+    .let_ 4 n%"style" (.call n%"Operations.BeginAStyle" [var n%"above"]),
+    .forEach 10 n%"rule" (.call n%"PairsOf" [.call n%"TheDeclarationsOfTheUserAgentStyleSheetFor" [var n%"element"]]) [
+      .perform 0x0A01 (.call n%"Operations.Declare" [var n%"style", .index (var n%"rule") (.lit (.math 0 1)), .index (var n%"rule") (.lit (.math 1 1)), var n%"above"])],
+    .forEach 5 n%"attribute" (at_ n%"element" n%"attribute list") [
+      .if_ 0x0501 (.is (.call n%"IsAPresentationAttributeOf" [var n%"attribute", var n%"element"]) yes) [
+        .perform 0x050101 (.call n%"Operations.Declare" [var n%"style", .call n%"ThePropertyOf" [var n%"attribute"], at_ n%"attribute" n%"value", var n%"above"])] []],
+    .perform 6 (.call n%"Operations.DeclareTheStyleAttribute" [var n%"style", var n%"element", var n%"above"]),
+    .forEach 7 n%"place" (.call n%"Operations.ThePlacesOfColorsIn" [var n%"style"]) [
+      .let_ 0x0701 n%"color" (.call n%"TheComputedColorOf" [.call n%"TheColorFor" [at_ n%"place" n%"raw"], var n%"element"]),
+      .perform 0x0702 (.call n%"Operations.PutTheColor" [var n%"place", var n%"color"])],
+    .perform 8 (.call n%"Operations.Keep" [var n%"element", var n%"style"]),
+    .return_ 9 (var n%"style")],
+  /- `picture(element, width, height)`: the bytes of a picture of the document, one color for each pixel, that of its middle. -/
+  Host.Test.function n%"Operations.picture" [n%"element", n%"width", n%"height"] [
+    .let_ 1 n%"picture" (.call n%"PaintInOrder" [.call n%"TheLayersOf" [var n%"element"], .call n%"TheTransparentBackdrop" []]),
+    .let_ 2 n%"bytes" (.list []),
+    .forEach 3 n%"place" (.call n%"Operations.ThePlacesOfPixels" [var n%"width", var n%"height"]) [
+      .let_ 0x0301 n%"color" (.call n%"TheColorAt" [var n%"picture", var n%"place"]),
+      .act 0x0302 .append [var n%"color", var n%"bytes"]],
+    .return_ 4 (.call n%"Operations.TheBytesOf" [var n%"bytes"])],
+  /- `ask(name, …)`: what an operation gives, as text. -/
+  { Host.Test.function n%"Operations.ask" [] [
+    .let_ 1 n%"result" (.call n%"Operations.Called" [var n%"name", var n%"given"]),
+    .return_ 2 (.call n%"Operations.Shown" [var n%"result"])] with params := [{ name := n%"name" }, { name := n%"given", mode := .rest }] },
+  Host.Test.function n%"Operations.shown" [n%"value"] [.return_ 1 (.call n%"Operations.Shown" [var n%"value"])],
+  /- `hit(root, x, y)`: the name of the element that a pointer at this point is over, as a page is told it: that of a `use` for what is in it, and `svg` where nothing takes it. -/
+  Host.Test.function n%"Operations.hit" [n%"root", n%"x", n%"y"] [
+    .let_ 1 n%"found" (.call n%"TheTargetOfAPointer" [at_ n%"root" n%"node document", .call n%"Operations.APoint" [var n%"x", var n%"y"]]),
+    .while_ 2 (.and [.not (.is (var n%"found") null), .not (.is (.call n%"IsInAUseElementShadowTree" [var n%"found"]) no)]) [
+      .set 0x0201 (var n%"found") (.field (.call n%"Root" [var n%"found"]) n%"host")],
+    .if_ 3 (.is (var n%"found") null) [.return_ 0x0300 (str u%"svg")] [],
+    .let_ 4 n%"id" (.call n%"AttributeWith" [var n%"found", null, str u%"id"]),
+    .if_ 5 (.is (var n%"id") null) [.return_ 0x0500 (at_ n%"found" n%"local name")] [],
+    .return_ 6 (at_ n%"id" n%"value")],
+  /- `focusable(element)`: whether it can have the focus. -/
+  Host.Test.function n%"Operations.focusable" [n%"element"] [.return_ 1 (.call n%"IsAFocusableElement" [var n%"element"])],
+  /- `color(text)`: what an element answers whose `color` was set to that, or the empty string when that is no color. -/
+  Host.Test.function n%"Operations.color" [n%"text"] [
+    .let_ 1 n%"value" (.call n%"Operations.TheColorIn" [var n%"text"]),
+    .if_ 2 (.is (var n%"value") null) [.return_ 0x0200 (str u%"")] [],
+    .let_ 3 n%"color" (.call n%"TheColorFor" [var n%"value"]),
+    .if_ 4 (.is (var n%"color") (.lit (.enum n%"invalid"))) [.return_ 0x0400 (str u%"")] [],
+    .return_ 5 (.call n%"SerializeAColor" [.call n%"TheUsedColorWithoutAnElement" [var n%"color"]])],
+  /- `mixed(how, first, second)`: what `color-mix(how, first, second)` is, by the interpolation of CSS Color 4; CSS Color 5 §2.2 writes the result in the space of sRGB as `color(srgb …)`. -/
+  Host.Test.function n%"Operations.mixed" [n%"how", n%"first", n%"second"] [
+    .let_ 1 n%"parts" (.call n%"Operations.TheMixtureOf" [var n%"how", var n%"first", var n%"second"]),
+    .let_ 2 n%"a" (.call n%"TheUsedColorWithoutAnElement" [.call n%"TheColorFor" [at_ n%"parts" n%"first"]]),
+    .let_ 3 n%"b" (.call n%"TheUsedColorWithoutAnElement" [.call n%"TheColorFor" [at_ n%"parts" n%"second"]]),
+    .let_ 4 n%"mixed" (.call n%"InterpolatedColor" [var n%"a", var n%"b", at_ n%"parts" n%"progress", at_ n%"parts" n%"space", at_ n%"parts" n%"way"]),
+    .if_ 5 (.or [.is (at_ n%"parts" n%"space") (str u%"hsl"), .is (at_ n%"parts" n%"space") (str u%"hwb")]) [.set 0x0500 (var n%"mixed") (.call n%"ConvertedToTheSpaceOfColor" [var n%"mixed", str u%"srgb"])] [],
+    .if_ 6 (.is (at_ n%"mixed" n%"space") (str u%"srgb")) [.set 0x0600 (at_ n%"mixed" n%"form") (str u%"color")] [],
+    .if_ 7 (.not (.is (at_ n%"mixed" n%"alpha") (.lit (.enum n%"none")))) [.set 0x0700 (at_ n%"mixed" n%"alpha") (.prim .mul [at_ n%"mixed" n%"alpha", at_ n%"parts" n%"alpha multiplier"])] [],
+    .return_ 8 (.call n%"SerializeAColor" [var n%"mixed"])]]
+
+/-- What the host does in one step, by name with the names of its arguments. -/
+def ownAtoms : List Alg := ([
+  (n%"Operations.TheTreeOf", [n%"markup"]), (n%"Operations.Forget", []), (n%"Operations.BeginAStyle", [n%"above"]),
+  (n%"Operations.Declare", [n%"style", n%"name", n%"text", n%"above"]), (n%"Operations.DeclareTheStyleAttribute", [n%"style", n%"element", n%"above"]), (n%"Operations.ThePlacesOfColorsIn", [n%"style"]),
+  (n%"Operations.PutTheColor", [n%"place", n%"color"]), (n%"Operations.Keep", [n%"element", n%"style"]), (n%"Operations.ThePlacesOfPixels", [n%"width", n%"height"]), (n%"Operations.TheBytesOf", [n%"colors"]),
+  (n%"Operations.Called", [n%"name", n%"given"]), (n%"Operations.Shown", [n%"value"]), (n%"Operations.TheColorIn", [n%"text"]), (n%"Operations.TheMixtureOf", [n%"how", n%"first", n%"second"]),
+  (n%"Operations.APoint", [n%"x", n%"y"]),
+  (n%"DocumentBaseURL", [n%"document"]),
+  (n%"TheComputedStyleOf", [n%"element"]), (n%"TheDeclarationThatWinsFor", [n%"element", n%"name"]), (n%"Operations.Parsed", [n%"input", n%"grammar"]), (n%"Operations.ThePlacesOfColorsInAList", [n%"items"]), (n%"SerializeACSSValue", [n%"value"]),
+  (n%"TheDefaultSizingAlgorithm", [n%"specified", n%"natural", n%"default"]), (n%"RulesForParsingIntegers", [n%"input"]), (n%"ContentDocument", [n%"element"]), (n%"EstablishesAStackingContextInCSS", [n%"element"]),
+  (n%"TheUsedColorSchemeOf", [n%"element"]), (n%"TheInheritedValueOf", [n%"element", n%"name"]), (n%"IsAScrollContainer", [n%"element"]), (n%"TheRectangleOfABox", [n%"element", n%"box"]), (n%"TheInkOverflowAreaOf", [n%"element"]),
+  (n%"TheColorOfTheBackgroundAt", [n%"element", n%"place"]), (n%"TheColorOfTheBordersAt", [n%"element", n%"place"]), (n%"TheColorOfTheContentAt", [n%"element", n%"block", n%"place"]),
+  (n%"TheFontWithExplicitValues", [n%"font", n%"size", n%"weight"]), (n%"TheFontSerializedWithoutLineHeight", [n%"font"]), (n%"TheSerializedFormOf", [n%"value"]), (n%"ThePathOfABasicShape", [n%"shape", n%"referenceBox", n%"element"]), (n%"TheFillRuleOfABasicShape", [n%"shape"]), (n%"MatchASelectorAgainstAnElement", [n%"selector", n%"element"])] : List (Name × List Name)).map fun (id, params) => atomic id params
+
+
+/-! ## The host -/
+
+structure State where
+  page : Run.Interfaces.State
+  /-- The computed style of each element that was asked for, by its address. -/
+  styles : Std.HashMap Nat (Value M) := {}
+
+mutual
+partial def make : CV → M.Store → Value M × M.Store
+  | .n q, σ => (.math (.ofRat q), σ)
+  | .s text, σ => (.str (M.strLit (.ofString text)), σ)
+  | .e name, σ => (.enum (Name.ofString name), σ)
+  | .b b, σ => (.bool b, σ)
+  | .null, σ => (.null, σ)
+  | .l items, σ => let (vs, σ) := makeAll items σ; list vs σ
+  | .r kind fields, σ =>
+    let (vs, σ) := makeAll (fields.map (·.2)) σ
+    let (r, σ) := M.alloc σ (Name.ofString kind) ((fields.map fun f => Name.ofString f.1).zip vs)
+    (.record r, σ)
+partial def makeAll (items : List CV) (σ : M.Store) : List (Value M) × M.Store := match items with
+  | [] => ([], σ)
+  | one :: more => let (v, σ) := make one σ; let (vs, σ) := makeAll more σ; (v :: vs, σ)
+partial def list (vs : List (Value M)) (σ : M.Store) : Value M × M.Store := let (r, σ) := M.alloc σ n%"List" []; (.list r, M.setElems σ r vs)
+end
+
+def stringOf : Value M → String
+  | .str s => Host.Test.textOf s
+  | _ => ""
+
+def elems (σ : M.Store) : Value M → List (Value M)
+  | .list r => M.elems σ r
+  | _ => []
+
+def field (σ : M.Store) (f : Name) : Value M → Value M
+  | .record r | .obj r => M.field σ r f
+  | _ => .absent
+
+def refOf : Value M → Option Nat
+  | .record r | .obj r | .list r => some r
+  | _ => none
+
+def isSame (a b : Value M) : Bool := match a, b with
+  | .obj a, .obj b | .record a, .record b => a == b
+  | .str a, .str b => M.strIs a b
+  | .null, .null => true
+  | .enum a, .enum b => a == b
+  | _, _ => false
+
+/-! ### The tree -/
+
+def attributesOf (σ : M.Store) (element : Value M) : List (Value M) := elems σ (field σ n%"attribute list" element)
+
+def qualified? (σ : M.Store) (element : Value M) (name : String) : Option (Value M) :=
+  (attributesOf σ element).find? fun one =>
+    let own := stringOf (field σ n%"local name" one)
+    (match field σ n%"namespace prefix" one with | .str p => Host.Test.textOf p ++ ":" ++ own | _ => own) == name
+
+
+/-! ### Markup -/
+
+/-- The tree of some markup: elements with double or single quotes around the values of attributes, and text. An element without a prefix is SVG's, below `foreignObject` HTML's. -/
+partial def treesOf (cs : List Char) (space : String) : List CV × List Char :=
+  match cs with
+  | [] => ([], [])
+  | '<' :: '/' :: r => ([], (r.dropWhile (· != '>')).drop 1)
+  | '<' :: r =>
+    let name := String.ofList (r.takeWhile fun c => !isSpace c && c != '>' && c != '/')
+    let (attributes, empty, r) := attributesIn (r.drop name.length) []
+    let inside := if name == "foreignObject" then "http://www.w3.org/1999/xhtml" else if name == "svg" then "http://www.w3.org/2000/svg" else space
+    let own := if name == "svg" then "http://www.w3.org/2000/svg" else space
+    let (children, r) := if empty then ([], r) else treesOf r inside
+    let one : CV := .r "tree" [("namespace", .s own), ("local name", .s name), ("attributes", .l attributes), ("children", .l children)]
+    let (more, r) := treesOf r space
+    (one :: more, r)
+  | _ =>
+    let text := cs.takeWhile (· != '<')
+    let (more, r) := treesOf (cs.drop text.length) space
+    if text.all isSpace then (more, r) else (.r "tree" [("data", .s (String.ofList text))] :: more, r)
+where
+  attributesIn (cs : List Char) (done : List CV) : List CV × Bool × List Char := match cs with
+    | [] => (done.reverse, true, [])
+    | '>' :: r => (done.reverse, false, r)
+    | '/' :: '>' :: r => (done.reverse, true, r)
+    | c :: r => if isSpace c || c == '/' then attributesIn r done else
+      let name := String.ofList (cs.takeWhile fun c => c != '=' && !isSpace c && c != '>')
+      match (cs.drop name.length) with
+      | '=' :: q :: r =>
+        let value := r.takeWhile (· != q)
+        attributesIn ((r.dropWhile (· != q)).drop 1) (given name (String.ofList value) :: done)
+      | r => attributesIn r (given name "" :: done)
+  given (name value : String) : CV := match name.splitOn ":" with
+    | ["xlink", own] => .r "attribute" [("namespace", .s "http://www.w3.org/1999/xlink"), ("namespace prefix", .s "xlink"), ("local name", .s own), ("value", .s value), ("element", .null)]
+    | ["xml", own] => .r "attribute" [("namespace", .s "http://www.w3.org/XML/1998/namespace"), ("namespace prefix", .s "xml"), ("local name", .s own), ("value", .s value), ("element", .null)]
+    | _ => .r "attribute" [("namespace", .null), ("namespace prefix", .null), ("local name", .s name), ("value", .s value), ("element", .null)]
+
+/-! ### Styles -/
+
+/-- An ordered map of Infra. -/
+def mapOf (entries : List (Value M × Value M)) (σ : M.Store) : Value M × M.Store :=
+  let (vs, σ) := entries.foldl (fun (done, σ) (k, v) => let (r, σ) := M.alloc σ n%"map entry" [(n%"key", k), (n%"value", v)]; ((.record r : Value M) :: done, σ)) (([] : List (Value M)), σ)
+  let (l, σ) := list vs.reverse σ
+  let (r, σ) := M.alloc σ n%"ordered map" [(n%"entries", l)]
+  (.record r, σ)
+
+def entryOf (σ : M.Store) (map : Value M) (name : String) : Option Nat :=
+  (elems σ (field σ n%"entries" map)).findSome? fun one => if stringOf (field σ n%"key" one) == name then refOf one else none
+
+/-- Each property with the value that an element has when nothing says another one: that of the element above for an inherited one, or the initial one. -/
+def beginAStyle (above : Value M) (σ : M.Store) : Value M × M.Store :=
+  let (entries, σ) := properties.foldl (fun (done, σ) (name, initial, inherited, _) =>
+    let key : Value M := .str (M.strLit (.ofString name))
+    match inherited, entryOf σ above name with
+    | true, some e => ((key, M.field σ e n%"value") :: done, σ)
+    | _, _ => match propertyValue name initial true with
+      | some v => let (v, σ) := make v σ; ((key, v) :: done, σ)
+      | none => (done, σ)) (([] : List (Value M × Value M)), σ)
+  mapOf entries.reverse σ
+
+def declare (style above : Value M) (name text : String) (units : Bool) (σ : M.Store) : M.Store :=
+  match entryOf σ style name with
+  | none => σ
+  | some e =>
+    if text.trimAscii.toString.toLower == "inherit" then match entryOf σ above name with
+      | some up => M.setField σ e n%"value" (M.field σ up n%"value")
+      | none => σ
+    else match propertyValue name text units with
+      | some v => let (v, σ) := make v σ; M.setField σ e n%"value" v
+      | none => σ
+
+/-- Where a value has a color whose steps have not run: the Record with it and the field, for all values of a style. -/
+partial def placesOfColors (σ : M.Store) (holder : Nat) (name : Name) (v : Value M) : List (Nat × Name × Value M) := match v with
+  | .record r => match M.field σ r n%"raw" with
+    | .absent => (M.fields σ r).flatMap fun (f, v) => placesOfColors σ r f v
+    | raw => [(holder, name, raw)]
+  | .list l => (M.elems σ l).flatMap fun | .record r => placesOfColors σ holder name (.record r) | _ => []
+  | _ => []
+
+/-! ### Numbers, bytes and text -/
+
+def ratOf : Value M → Option Rat
+  | .math x => x.rat?
+  | .num x => (M.numMath x).bind (·.rat?)
+  | _ => none
+
+/-- A number with at most six digits behind the point. -/
+def decimal (q : Rat) : String :=
+  let scaled := (q * 1000000 + 1 / 2).floor
+  let n := scaled.natAbs
+  let part := toString (n % 1000000)
+  let part := ("".pushn '0' (6 - part.length)) ++ part
+  let part := String.ofList (part.toList.reverse.dropWhile (· == '0')).reverse
+  (if scaled < 0 then "-" else "") ++ toString (n / 1000000) ++ (if part.isEmpty then "" else "." ++ part)
+
+def quoted (s : String) : String := toString (Protocol.Json.str s)
+
+partial def text (σ : M.Store) (depth : Nat) (v : Value M) : String := match v with
+  | .undefined => "undefined" | .null => "null" | .absent => "absent" | .bool b => toString b
+  | .str s => quoted (Host.Test.textOf s)
+  | .math .posInf => "Infinity" | .math .negInf => "-Infinity"
+  | .math _ => ((ratOf v).map decimal).getD "?"
+  | .num _ => ((ratOf v).map decimal).getD "NaN"
+  | .enum e => "~" ++ e.toString ++ "~"
+  | .completion t v _ => if t == n%"normal" then text σ depth v else s!"{t.toString} {(Host.Test.describe σ v).1}"
+  | .list _ => if depth == 0 then "[…]" else "[" ++ ", ".intercalate ((elems σ v).map (text σ (depth - 1))) ++ "]"
+  | .obj r => match M.field σ r n%"PrimaryInterface" with
+    | .record i => s!"<{stringOf (M.field σ i n%"identifier")}>"
+    | _ => if depth == 0 then "{…}" else
+      let own := (M.props σ r).filterMap fun | (.str k, .data v ..) => some (Host.Test.textOf k, v.val) | _ => none
+      if own.any (·.1 == "length") then "[" ++ ", ".intercalate ((own.filter (·.1 != "length")).map fun (_, v) => text σ (depth - 1) v) ++ "]"
+      else "{" ++ ", ".intercalate (own.map fun (k, v) => quoted k ++ ": " ++ text σ (depth - 1) v) ++ "}"
+  | .record r => if depth == 0 then "{…}" else
+    "{" ++ ", ".intercalate ((M.fields σ r).map fun (f, v) => quoted f.toString ++ ": " ++ text σ (depth - 1) v) ++ "}"
+  | _ => "?"
+
+/-- A value of a script as the steps have it: a number is a mathematical value, an Array a List, `"~word~"` an enum, and any other object a Record, whose kind is in `$`. An object of an interface stays what it is. -/
+partial def fromScript (v : Value M) (σ : M.Store) : Value M × M.Store := match v with
+  | .num x => match M.numMath x with
+    | some m => (.math m, σ)
+    | none => (v, σ)
+  | .str s =>
+    let t := Host.Test.textOf s
+    if t.length > 2 && t.startsWith "~" && t.endsWith "~" then (.enum (Name.ofString ((t.drop 1).dropEnd 1).toString), σ) else (v, σ)
+  | .obj r => if !(M.field σ r n%"PrimaryInterface").isAbsent then (v, σ) else
+    let own := (M.props σ r).filterMap fun | (.str k, .data v ..) => some (Host.Test.textOf k, v.val) | _ => none
+    let (vs, σ) := own.foldl (fun (done, σ) (k, v) => let (v, σ) := fromScript v σ; ((k, v) :: done, σ)) (([] : List (String × Value M)), σ)
+    let own := vs.reverse
+    if own.any (·.1 == "length") then list ((own.filter (·.1 != "length")).map (·.2)) σ else
+    let kind := (own.lookup "$").map stringOf |>.getD "Record"
+    let (r, σ) := M.alloc σ (Name.ofString kind) ((own.filter (·.1 != "$")).map fun (k, v) => (Name.ofString k, v))
+    (.record r, σ)
+  | v => (v, σ)
+
+/-- “The default sizing algorithm” (CSS Images 3 §4.3.1): the size of an object from the size that is asked for, its natural dimensions and a default size. -/
+def defaultSize (σ : M.Store) (specified natural default : Value M) : Rat × Rat :=
+  let two (v : Value M) : Option Rat × Option Rat := match v with
+    | .list _ => match elems σ v with | [a, b] => (ratOf a, ratOf b) | _ => (none, none)
+    | v => (ratOf (field σ n%"width" v), ratOf (field σ n%"height" v))
+  let (w, h) := two specified
+  let (nw, nh) := two natural
+  let ratio := match ratOf (field σ n%"ratio" natural) with
+    | some q => some q
+    | none => match nw, nh with | some w, some h => if h == 0 then none else some (w / h) | _, _ => none
+  let (dw, dh) := match two default with | (some w, some h) => (w, h) | _ => (300, 150)
+  match w, h with
+  | some w, some h => (w, h)
+  | some w, none => (w, match ratio with | some r => w / r | none => nh.getD dh)
+  | none, some h => (match ratio with | some r => h * r | none => nw.getD dw, h)
+  | none, none => match nw, nh with
+    | some w, some h => (w, h)
+    | some w, none => (w, match ratio with | some r => w / r | none => dh)
+    | none, some h => (match ratio with | some r => h * r | none => dw, h)
+    | none, none => match ratio with
+      | some r => if dw / r ≤ dh then (dw, dw / r) else (dh * r, dh)
+      | none => (dw, dh)
+
+/-! ### The operations -/
+
+/-- “The path of a basic shape” (CSS Shapes 1 §3.1), whose reference box has a size: a rectangle, an ellipse of 256 lines, or a polygon. Lengths are in pixels, and a percentage is of the width or the height. -/
+def pathOfABasicShape (shape box : Value M) (σ : M.Store) : Value M × M.Store :=
+  let side (f : Name) : Rat := (ratOf (field σ f box)).getD 0
+  let (x, y, w, h) := (side n%"x", side n%"y", side n%"width", side n%"height")
+  let length (whole : Rat) (v : Value M) : Rat := match ratOf (field σ n%"percentage" v) with | some q => whole * q / 100 | none => (ratOf v).getD 0
+  let given := elems σ (field σ n%"arguments" shape)
+  let isAt (v : Value M) : Bool := match v with | .enum n => n == n%"at" | _ => false
+  let sizes := given.takeWhile fun v => !isAt v
+  let (cx, cy) := match (given.dropWhile fun v => !isAt v).drop 1 with | [a, b] => (x + length w a, y + length h b) | _ => (x + w / 2, y + h / 2)
+  let ellipse (rx ry : Rat) : List (Rat × Rat) := (List.range 256).map fun (i : Nat) =>
+    let angle := (Web.RealsRun.fixedPi * 2 * (i : Int)) / 256
+    (cx + rx * mkRat (Web.RealsRun.cosine angle) (2 ^ 64), cy + ry * mkRat (Web.RealsRun.sine angle) (2 ^ 64))
+  let corners : List (Rat × Rat) := match stringOf (field σ n%"name" shape) with
+    | "inset" =>
+      let (t, r, b, l) := match sizes with | [a] => (a, a, a, a) | [a, b] => (a, b, a, b) | [a, b, c] => (a, b, c, b) | a :: b :: c :: d :: _ => (a, b, c, d) | [] => (.null, .null, .null, .null)
+      let (left, top, right, bottom) := (x + length w l, y + length h t, x + w - length w r, y + h - length h b)
+      [(left, top), (right, top), (right, bottom), (left, bottom)]
+    | "circle" => let r := (sizes.head?.map (length w)).getD (min w h / 2); ellipse r r
+    | "ellipse" => match sizes with | [a, b] => ellipse (length w a) (length h b) | _ => ellipse (w / 2) (h / 2)
+    | _ =>
+      let rec pairs : List (Value M) → List (Rat × Rat) | a :: b :: more => (x + length w a, y + length h b) :: pairs more | _ => []
+      pairs (sizes.filter fun | .enum _ => false | _ => true)
+  let point (p : Rat × Rat) : CV := .l [.n p.1, .n p.2]
+  let segments : List CV := match corners with
+    | [] => []
+    | first :: more => .r "segment" [("kind", .e "point"), ("end", point first)] :: (more ++ [first]).map fun p => .r "segment" [("kind", .e "line"), ("end", point p)]
+  make (.r "path" [("subpaths", .l (if segments.isEmpty then [] else [.r "subpath" [("segments", .l segments), ("closed", .b true)]])), ("need new subpath", .b true)]) σ
+
+abbrev Answer := HostAnswer M State Host.Choice
+
+def give (v : Value M) (σ : M.Store) (s : State) : Option Answer := some (.value v σ s)
+def goOnAs (alg : AlgId) (args : List (Value M)) (σ : M.Store) (s : State) : Option Answer := some (.call alg args σ s)
+def halt (why : Stop) : Option Answer := some (.stop why)
+
+/-- What an operation gives for its arguments, or nothing when the host has none of that name. -/
+def own (alg : AlgId) (args : List (Value M)) (σ : M.Store) (s : State) : Option Answer :=
+  let value (v : Value M) : Option Answer := give v σ s
+  let made (p : Value M × M.Store) : Option Answer := give p.1 p.2 s
+  let done : Option Answer := value (.enum n%"unused")
+  match alg, args with
+  | n%"Operations.TheTreeOf", [markup] => match (treesOf (stringOf markup).toList "http://www.w3.org/2000/svg").1 with
+    | one :: _ => made (make one σ)
+    | [] => halt (.stuck alg 0 n%"no element")
+  | n%"Operations.Forget", [] => give (.enum n%"unused") σ { s with styles := {} }
+
+  | n%"Operations.BeginAStyle", [above] => made (beginAStyle above σ)
+  | n%"Operations.Declare", [style, name, text, above] =>
+    give (.enum n%"unused") ((longhands (stringOf name) (stringOf text)).foldl (fun σ (name, text) => declare style above name text true σ) σ) s
+  | n%"Operations.DeclareTheStyleAttribute", [style, element, above] => match qualified? σ element "style" with
+    | none => done
+    | some one => give (.enum n%"unused") ((declarationsOf (stringOf (field σ n%"value" one))).foldl (fun σ (name, text) => declare style above name text false σ) σ) s
+  | n%"Operations.ThePlacesOfColorsIn", [style] =>
+    let places := (elems σ (field σ n%"entries" style)).flatMap fun | .record e => placesOfColors σ e n%"value" (M.field σ e n%"value") | _ => []
+    let (vs, σ) := places.foldl (fun (done, σ) (holder, name, raw) => let (r, σ) := M.alloc σ n%"place" [(n%"holder", .record holder), (n%"name", .enum name), (n%"raw", raw)]; ((.record r : Value M) :: done, σ)) (([] : List (Value M)), σ)
+    made (list vs.reverse σ)
+  | n%"Operations.ThePlacesOfColorsInAList", [items] =>
+    let places := (elems σ items).flatMap fun | .record r => placesOfColors σ r n%"arguments" (.record r) | _ => []
+    let (vs, σ) := places.foldl (fun (done, σ) (holder, name, raw) => let (r, σ) := M.alloc σ n%"place" [(n%"holder", .record holder), (n%"name", .enum name), (n%"raw", raw)]; ((.record r : Value M) :: done, σ)) (([] : List (Value M)), σ)
+    made (list vs.reverse σ)
+  | n%"Operations.PutTheColor", [place, color] => match field σ n%"holder" place, field σ n%"name" place with
+    | .record r, .enum name => give (.enum n%"unused") (M.setField σ r name color) s
+    | _, _ => halt (.stuck alg 0 n%"no place")
+  | n%"Operations.Keep", [.obj element, style] => give (.enum n%"unused") σ { s with styles := s.styles.insert element style }
+  | n%"Operations.ThePlacesOfPixels", [width, height] =>
+    let (w, h) := ((ratOf width).map (·.floor.toNat) |>.getD 0, (ratOf height).map (·.floor.toNat) |>.getD 0)
+    made (make (.l ((List.range h).flatMap fun (y : Nat) => (List.range w).map fun (x : Nat) => .l [.n ((x : Rat) + 7 / 18), .n ((y : Rat) + 19 / 30)])) σ)
+  | n%"Operations.TheBytesOf", [colors] =>
+    let bytes := (elems σ colors).map fun one => match (elems σ one).map ratOf with
+      | [some r, some g, some b, some a] => ",".intercalate ([r, g, b, a].map fun q => toString (q * 255 + 1 / 2).floor)
+      | _ => text σ 3 one
+    value (.str (M.strLit (.ofString (" ".intercalate bytes))))
+  | n%"Operations.Called", [name, given] =>
+    let (vs, σ) := (elems σ given).foldl (fun (done, σ) v => let (v, σ) := fromScript v σ; (v :: done, σ)) (([] : List (Value M)), σ)
+    goOnAs (Name.ofString (stringOf name)) vs.reverse σ s
+  | n%"Operations.Shown", [v] => value (.str (M.strLit (.ofString (text σ 7 v))))
+  | n%"Operations.APoint", [x, y] => match ratOf x, ratOf y with
+    | some x, some y => made (make (.l [.n x, .n y]) σ)
+    | _, _ => halt (.stuck alg 0 n%"no point")
+  | n%"Operations.TheColorIn", [t] => match colorOfText (stringOf t) with | some (v, none) => made (make v σ) | _ => value .null
+  | n%"Operations.TheMixtureOf", [how, first, second] => match mixture (stringOf how) (stringOf first) (stringOf second) with
+    | some v => made (make v σ)
+    | none => halt (.unsupported n%"no mixture")
+  | n%"DocumentBaseURL", [document] => value (field σ n%"URL" document)
+  | n%"TheComputedStyleOf", [.obj element] => match M.field σ element n%"computed style" with
+    | .record r => value (.record r)
+    | _ => match s.styles[element]? with
+      | some style => value style
+      | none => goOnAs n%"Operations.Compute" [.obj element] σ s
+  | n%"TheDeclarationThatWinsFor", [element, name] =>
+    let own := (qualified? σ element "style").map fun one => declarationsOf (stringOf (field σ n%"value" one))
+    match ((own.getD []).find? (·.1 == stringOf name)).map (·.2) <|> (qualified? σ element (stringOf name)).map fun one => stringOf (field σ n%"value" one) with
+    | none => value (.enum n%"none")
+    | some text => made (make (.r "declaration" [("property", .s (stringOf name)), ("value", if text.toLower == "currentcolor" then .e "currentcolor" else .s text)]) σ)
+  | n%"Operations.Parsed", [input, grammar] => match valueByGrammar (stringOf input) (stringOf grammar) with
+    | some v => made (make v σ)
+    | none => value (.enum n%"failure")
+  | n%"SerializeACSSValue", [v] => match v with
+    | .record r => match ratOf (M.field σ r n%"percentage"), ratOf (M.field σ r n%"value"), M.field σ r n%"space" with
+      | some q, _, _ => value (.str (M.strLit (.ofString (decimal q ++ "%"))))
+      | _, some q, _ => value (.str (M.strLit (.ofString (decimal q ++ stringOf (M.field σ r n%"unit")))))
+      | _, _, _ => goOnAs n%"SerializeAColor" [v] σ s
+    | v => match ratOf v with
+      | some q => value (.str (M.strLit (.ofString (decimal q))))
+      | none => match v with | .enum e => value (.str (M.strLit (.ofString e.toString))) | _ => halt (.unsupported alg)
+  | n%"TheDefaultSizingAlgorithm", [specified, natural, default] => let (w, h) := defaultSize σ specified natural default; made (make (.l [.n w, .n h]) σ)
+  | n%"RulesForParsingIntegers", [input] => match number? (stringOf input).toList with
+    | some (q, _) => made (make (.n q) σ)
+    | none => value (.enum n%"error")
+  | n%"ContentDocument", [_] => value .null
+  | n%"EstablishesAStackingContextInCSS", [_] => value (.bool false)
+  | n%"TheUsedColorSchemeOf", [_] => value (.str (M.strLit u%"light"))
+  | n%"TheInheritedValueOf", [element, name] => match field σ n%"parent" element with
+    | .obj p => goOnAs n%"TheComputedValueOf" [.obj p, name] σ s
+    | _ => value .null
+  | n%"IsAScrollContainer", [_] => value (.bool false)
+  | n%"TheRectangleOfABox", [_, _] | n%"TheInkOverflowAreaOf", [_] => made (make (.r "Record" [("x", .n 0), ("y", .n 0), ("width", .n 8), ("height", .n 8)]) σ)
+  | n%"TheFontWithExplicitValues", [font, _, _] => value font
+  | n%"TheFontSerializedWithoutLineHeight", [font] => value font
+  | n%"TheSerializedFormOf", [v] => goOnAs n%"SerializeACSSValue" [v] σ s
+  | n%"ThePathOfABasicShape", [shape, box, _] => made (pathOfABasicShape shape box σ)
+  | n%"TheFillRuleOfABasicShape", [shape] => value (.enum (match field σ n%"is evenodd" shape with | .bool true => n%"evenodd" | _ => n%"nonzero"))
+  | n%"TheColorOfTheBackgroundAt", [_, _] | n%"TheColorOfTheBordersAt", [_, _] | n%"TheColorOfTheContentAt", [_, _, _] => made (make (.l [.n 0, .n 0, .n 0, .n 0]) σ)
+  | n%"MatchASelectorAgainstAnElement", [_, _] => value (.enum n%"failure")
+  | _, _ => none
+
+/-- The host: the stand-ins first, then the functions of real numbers, then a page. -/
+def host (S : Web.Bindings.Source) (agent : Ref) : HostOps M where
+  State := State
+  Choice := Host.Choice
+  op alg args step σ s := match own alg args σ s with
+    | some answer => answer
+    | none => match Web.RealsRun.answered alg args with
+      | some f => match f σ with
+        | .value v σ _ => .value v σ s
+        | _ => .stop (.unsupported alg)
+      | none => match (Run.Interfaces.host S agent).op alg args step σ s.page with
+        | .value v σ page => .value v σ { s with page }
+        | .call alg args σ page => .call alg args σ { s with page }
+        | .choose answer => .choose fun x => (answer x).map fun (v, σ, page) => (v, σ, { s with page })
+        | .stop why => .stop why
+
+/-! ## The program -/
+
+/-- The global functions of a case. -/
+def defineGlobalProperties : Alg := operation n%"HostDefineGlobalProperties" [n%"global"] (
+  ([(Host.Test.print, u%"print")] ++ [(n%"Operations.svg", u%"svg"), (n%"Operations.picture", u%"picture"), (n%"Operations.ask", u%"ask"), (n%"Operations.shown", u%"shown"), (n%"Operations.color", u%"color"),
+      (n%"Operations.hit", u%"hit"), (n%"Operations.focusable", u%"focusable"),
+      (n%"Operations.mixed", u%"mixed")].filterMap fun (id, name) =>
+      (ownSteps.find? (·.id == id)).map (·, name)).zipIdx.map (fun ((alg, name), i) => Host.Test.defineGlobal (i + 1) name (Host.Test.newFunction alg name)) ++
+  [.perform 98 (.call n%"Idl.GiveADocument" [var n%"global"]), .return_ 99 unused])
+
+structure Ready where
+  program : Machine.Program
+  source : Web.Bindings.Source
+
+/-- What is linked with ECMA-262: the texts, whose functions of real numbers are the host's, and the stand-ins, where no text has steps of that name. -/
+def ready : Except String Ready := do
+  let reals := Web.RealsRun.ofTheHost
+  let texts := Run.Interfaces.webs
+  let isTheTexts (id : Name) : Bool := texts.any (·.algs.contains id)
+  let stand := (ownSteps ++ ownAtoms).filter fun a => !isTheTexts a.id
+  let shell := { Run.Interfaces.shell with
+    algs := .ofEntries (Run.Interfaces.shell.algs.toList ++ stand.map fun a => (a.id, a))
+    fills := Run.Interfaces.shell.fills.filter (·.id != n%"HostDefineGlobalProperties") ++ [defineGlobalProperties] }
+  let texts := texts.map fun p => { p with algs := .ofEntries (p.algs.toList.map fun (id, a) => (id, match reals.find? (·.id == id) with | some r => r | none => { a with quantities := true })) }
+  match Program.link (Ecma.Gen.Es2026.AnnexB.program :: shell :: texts) with
+  | .error (.definedTwice n) => .error s!"{Name.toString n} is defined twice"
+  | .error (.notDeclared n) => .error s!"{Name.toString n} is not declared"
+  | .ok p =>
+    let own ← match Web.Idl.definitions (Run.Interfaces.textOfString ownIDL) with
+      | .ok all => .ok all
+      | .error _ => .error "the stand-ins' IDL is none"
+    return { program := lower p EcmaParse.Es2026.AnnexB.edition.ops, source := ← Run.Interfaces.sourceOf p.algs own (.ofSorted (Web.Bindings.byName ownSlots)) }
+
+/-! ## Running, with a note of what was entered -/
+
+/-- How often each algorithm was entered. -/
+abbrev Entered := Std.HashMap Name Nat
+
+inductive Ended where
+  | done (v : Value M)
+  | stopped (why : Stop) (frames : List (Ecma.Frame M.toSorts))
+deriving Inhabited
+
+/-- Runs to the end, or to the end of the budget, and counts each activation. -/
+def go (P : Machine.Program) (H : HostOps M) (budget : Nat) (entered : Entered) (c : Machine.Config M H) : Ended × Entered × Machine.Config M H :=
+  match budget with
+  | 0 => (.stopped (.limit n%"steps") c.frames, entered, c)
+  | n + 1 => match Machine.step P H c with
+    | .next c =>
+      let entered := match c.frames with
+        | .alg id 0 _ _ :: _ => entered.alter id fun k => some (k.getD 0 + 1)
+        | _ => entered
+      go P H n entered c
+    | .needs c _ => (.stopped (.unsupported n%"a choice") c.frames, entered, c)
+    | .done v c => (.done v, entered, c)
+    | .stop why c => (.stopped why c.frames, entered, c)
+
+structure Live where
+  agent : Ref
+  context : Value M
+  store : M.Store
+  state : State
+
+/-- What came of a run: its value, or why it stopped and in which algorithms it was then. -/
+structure Outcome where
+  value : Except (Stop × List Name) (Value M)
+  entered : Entered
+  live : Live
+  /-- Where it stopped, the locals of the innermost algorithms, as text. -/
+  held : List String := []
+
+def Live.call (R : Ready) (r : Live) (alg : AlgId) (args : List (Value M)) (entered : Entered) (budget : Nat) : Outcome :=
+  match activate R.program alg args r.store with
+  | .error why => { value := .error (why, []), entered, live := r }
+  | .ok (frame, σ) =>
+    let (ended, entered, c) := go R.program (host R.source r.agent) budget entered ⟨[frame], [], r.agent, σ, r.state, 0⟩
+    let live := { r with store := c.store, state := c.host }
+    match ended with
+    | .done v => { value := .ok v, entered, live }
+    | .stopped why frames =>
+      let held := (frames.take 3).filterMap fun
+        | .alg id _ locals _ => some s!"{Name.toString id}: {" ; ".intercalate (locals.toList.map (text c.store 4))}"
+        | _ => none
+      { value := .error (why, frames.filterMap fun | .alg id .. => some id | _ => none), entered, live, held }
+
+def Live.new (R : Ready) : Except String (Live × Entered) :=
+  match createAgent R.program M 0 none M.empty with
+  | (agent, σ) =>
+    let begun : Live := { agent, context := .null, store := σ, state := { page := { global := .ofString "Window", page := { page := {}, events := [], server := [] } } } }
+    let one (alg : AlgId) (args : List (Value M)) (live : Live) (entered : Entered) : Except String (Value M × Live × Entered) :=
+      let o := live.call R alg args entered 400000000
+      match o.value with
+      | .ok (.completion t v _) => if Nat.beq t n%"normal" then .ok (v, o.live, o.entered) else .error s!"no realm: an error in {Name.toString alg}"
+      | .ok v => .ok (v, o.live, o.entered)
+      | .error (why, at_) => .error s!"no realm: {shown why}, in {" < ".intercalate ((at_.take 8).map Name.toString)}"
+    do
+      let (live, entered) ← Run.Interfaces.ofAnAgent.foldlM (fun (live, entered) first => (·.2) <$> one first [.record agent] live entered) (begun, ({} : Entered))
+      let (context, live, entered) ← one n%"Idl.NewRealm" [] live entered
+      return ({ live with context }, entered)
+
+/-- A script in the realm: its completion. -/
+def Live.run (R : Ready) (r : Live) (source : String) (entered : Entered) (budget : Nat := 3000000) : Outcome :=
+  r.call R n%"Idl.RunScript" [r.context, Run.Interfaces.sourceText source] entered budget
+
+end Run.Operations

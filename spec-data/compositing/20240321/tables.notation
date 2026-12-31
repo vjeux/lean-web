@@ -1,0 +1,16 @@
+# The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
+# `notation web lists` writes them from the page, and `gen --check` compares them with it.
+
+data compositing-productions: what the text says of each in its table
+
+  table compositing-productions ("Id", "Name", "Definition")
+    "ltblendmodegt" => "<blend-mode>" => "normal | darken | multiply | color-burn | lighten | screen | color-dodge | overlay | soft-light | hard-light | difference | exclusion | hue | saturation | color | luminosity"
+    "isolated-propid" => "<isolation-mode>" => "auto | isolate"
+    "compositemode" => "<composite-mode>" => "clear | copy | source-over | destination-over | source-in | destination-in | source-out | destination-out | source-atop | destination-atop | xor | lighter"
+
+data compositing-properties: what the text says of each in its table
+
+  table compositing-properties ("Id", "Name", "Value", "Initial", "Applies to", "Inherited", "Percentages", "Media", "Computed value", "Canonical order", "Animation type")
+    "propdef-mix-blend-mode" => "mix-blend-mode" => "<blend-mode>" => "normal" => "All elements. In SVG, it applies to container elements, graphics elements and graphics referencing elements. [SVG11]" => "no" => "N/A" => "visual" => "as specified" => "per grammar" => "discrete"
+    "propdef-isolation" => "isolation" => "<isolation-mode>" => "auto" => "All elements. In SVG, it applies to container elements, graphics elements and graphics referencing elements. [SVG11]" => "no" => "N/A" => "visual" => "as specified" => "per grammar" => "discrete"
+    "propdef-background-blend-mode" => "background-blend-mode" => "<blend-mode>#" => "normal" => "All HTML elements" => "no" => "N/A" => "visual" => "as specified" => "per grammar" => "discrete"

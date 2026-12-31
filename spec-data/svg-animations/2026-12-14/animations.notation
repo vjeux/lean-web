@@ -1,0 +1,556 @@
+# What SVG adds to SMIL Animation: which element and which attribute an animation has, how its values are read and written, motion along a path, transforms, and the interfaces.
+# The timing and the animation function are SMIL Animation's.
+
+# Targets.
+
+prose TargetElement: If the 'href' attribute or the deprecated 'xlink:href' attribute is not provided, then the target element will be the immediate parent element of the current animation element. The behavior when both 'href' and 'xlink:href' are specified is defined by the common handling for deprecated XLink attributes.
+
+  operation TheTargetElementOf(element)
+    if TheURLReferenceAttributeOf(element) is null then
+      if element.[[parent]] is not null and IsAnElement(element.[[parent]]) is true then return element.[[parent]]
+      return null
+    let target = TheElementThatIsReferencedBy(element)
+    if target is null or target.[[node document]] is not element.[[node document]] then return null
+    return target
+
+prose TargetAttributes: Unlike SMIL Animation, the attributeType attribute is not supported by SVG. SVG's animation elements follow the behavior defined for the auto value of attributeType. That is, when determining if 'attributeName' corresponds to an attribute name or a CSS property name, the implementation must first search through the list of CSS properties for a matching property name. If no matching property is found, the implementation must search for a matching attribute on the target element.
+
+  operation TheKindOfTheAnimatedValue(element)
+    let name = TheAttributeNameOf(element)
+    let target = TheTargetElementOf(element)
+    if IsAnSVGElementNamed(element, "animateMotion") is true then
+      if CanHaveAMotion(target) is false then return ~not animatable~
+      return ~numbers~
+    if IsAnimatable(target, name) is false then return ~not animatable~
+    let isTransform = IsATransformAttribute(name)
+    if IsAnSVGElementNamed(element, "animateTransform") is true then
+      if isTransform is false then return ~not animatable~
+      if TheTransformTypeOf(element) is "rotate" then return ~rotation~
+      return ~numbers~
+    if IsAnSVGElementNamed(element, "set") is true then return ~other~
+    if isTransform is true then return ~other~
+    return TheKindOfAnAttribute(name)
+
+prose AnimationAttributesAndProperties: Animatable: no.
+
+  operation IsAnimatable(element, name)
+    if element is null then return false
+    if IsAPresentationAttribute(name) is true then return IsAPropertyAnimatable(name)
+    let row = TheRowOfAnAttributeFor(element, name)
+    if row is null or name is "result" then return false
+    if row.[[Animatable]] is not ~empty~ and StartsWith(row.[[Animatable]], "no") is true then return false
+    return true
+
+prose AnimationAttributesAndProperties: 'svg'
+
+  operation CanHaveAMotion(element)
+    if element is null then return false
+    return IsAnSVGElementNamedOneOf(element, « "svg", "g", "defs", "use", "image", "switch", "path", "rect", "circle", "ellipse", "line", "polyline", "polygon", "text", "clipPath", "mask", "a", "foreignObject" »)
+
+prose AnimationAttributesAndProperties: Animatable: yes (non-additive).
+
+  operation IsOnlyForNonAdditiveAnimations(element)
+    let target = TheTargetElementOf(element)
+    if target is null or IsAnSVGElementNamed(element, "animateMotion") is true then return false
+    let row = TheRowOfAnAttributeFor(target, TheAttributeNameOf(element))
+    if row is not null and ContainsTheString(row.[[Animatable]], "non-additive") is true then return true
+    return false
+
+helper AnimationAttributesAndProperties: the row of an attribute of an element in the tables of SVG 2 and the texts beside it
+
+  operation TheRowOfAnAttributeFor(element, name)
+    return TheRowOfAnAttribute(element, name)
+
+helper AnimateTransformElement: the attributes with a list of transforms
+
+  operation IsATransformAttribute(name)
+    if name is one of ("transform", "gradientTransform", "patternTransform") then return true
+    return false
+
+prose AnimationAttributesAndProperties: SVG has a number of different data types used for its various supported attributes and properties. For those attributes and properties that can be animated, the following table indicates which animation elements can be used to animate each of the basic data types. If a given attribute or property can take values of keywords (which are not additive) or numeric values (which are additive), then additive animations are possible if the subsequent animation uses a numeric value even if the base animation uses a keyword value; however, if the subsequent animation uses a keyword value, additive animation is not possible.
+
+  operation TheKindOfAnAttribute(name)
+    let grammar = TheGrammarOfAnAttribute(null, name)
+    if grammar is ~a property's~ then set grammar = TheGrammarOfTheAttributeDefinitionTable(name)
+    if grammar is not a String then return ~other~
+    if ContainsTheString(grammar, "<url>") is true and ContainsTheString(grammar, "<paint>") is false then return ~other~
+    if name is one of ("points", "viewBox", "stroke-dasharray", "values", "tableValues", "kernelMatrix", "rotate") then return ~numbers~
+    for each type in « "<paint>", "<color>", "<length>", "<number>", "<integer>", "<angle>", "<percentage>" »
+      if DoesAGrammarHaveAType(grammar, type) is true and #tableValue(~AnimationAttributesAndProperties/table-1~, "Data type", type, "Additive?") is "yes" then return TheKindOfADataType(type)
+    return ~other~
+
+helper AnimationAttributesAndProperties: whether values of a type are among those of an attribute: `<length-percentage>` has lengths, and `<number-optional-number>` numbers
+
+  operation DoesAGrammarHaveAType(grammar, type)
+    let start = CodeUnitSubstringByPositions(type, 0, #stringLength(type) - 1)
+    return ContainsTheString(grammar, start)
+
+helper AnimationAttributesAndProperties: how a data type is calculated with
+
+  operation TheKindOfADataType(type)
+    if type is one of ("<paint>", "<color>") then return ~color~
+    if type is "<length>" then return ~length~
+    return ~number~
+
+# Values.
+
+prose ValueAttributes: All three attributes must be parsed using the rules for parsing the attribute identified by the 'href' and 'attributeName' attributes.
+
+  operation ParseAnAnimatedValue(element, kind, text)
+    if IsAnSVGElementNamed(element, "animateMotion") is true then return ParseAPairOfCoordinates(element, text)
+    if IsAnSVGElementNamed(element, "animateTransform") is true then return ParseTheNumbersOfATransform(TheTransformTypeOf(element), text)
+    let target = TheTargetElementOf(element)
+    let name = TheAttributeNameOf(element)
+    if IsATransformAttribute(name) is true then return ParseAPropertyValue("transform", text)
+    if kind is ~other~ then return text
+    let value = ParseAnAttributeValue(target, name, text)
+    if value is ~failure~ then return ~failure~
+    return TheNumbersOfAValue(target, name, kind, value)
+
+helper ValueAttributes: the numbers of a value: lengths in user units, colors as red, green, blue and opacity; a value that has none, as `none` for a color, stays as it is
+
+  operation TheNumbersOfAValue(element, name, kind, value)
+    if kind is ~color~ then
+      if IsACSSColor(value) is false then return value
+      return TheSRGBComponentsOf(ResolvedColor(value, element))
+    if value is a List then return MappedWith(value, steps(given one: return ANumberOfAValue(element, name, one)))
+    if value is an enum then return value
+    return « ANumberOfAValue(element, name, value) »
+
+helper ValueAttributes: one number of a value
+
+  operation ANumberOfAValue(element, name, value)
+    if value is a mathematical value then return value
+    if IsACSSNumber(value) is true then return value
+    if IsACSSAngle(value) is true then return ConvertedToDegrees(value)
+    return InUserUnits(value, element, TheDirectionalityOfAnAttribute(Record { [[name]]: name }))
+
+helper AnimationAttributesAndProperties: the presentation value: the numbers of an animation as a value of its attribute, inside of the range that it can have
+
+  operation TheValueWithNumbers(kind, numbers)
+    if numbers is not a List then return numbers
+    if kind is ~color~ then return AnSRGBColor(numbers[0], numbers[1], numbers[2], #clamp(numbers[3], 0, 1))
+    if kind is ~length~ then return TheUserUnits(numbers[0])
+    if kind is ~number~ then return numbers[0]
+    return numbers
+
+helper Inheritance: the value that an attribute or a property has with its animations: its base value when there is none
+
+  operation TheAnimatedValueOf(element, name)
+    let base = TheBaseValueForAnAnimation(element, name)
+    let value = ThePresentationValue(element, name, base)
+    if name is "the motion" or IsATransformAttribute(name) is true then return value
+    return TheValueWithNumbers(TheKindOfAnAttribute(name), value)
+
+prose DOMAnimationExample: If scripts are modifying the same attributes or properties that are being animated by SVG's animation elements, the scripts modify the base value for the animation. If a base value is modified while an animation element is animating the corresponding attribute or property, the animations are required to adjust dynamically to the new base value.
+
+  operation TheBaseValueForAnAnimation(element, name)
+    if name is "the motion" then return Matrix2D(1, 0, 0, 1, 0, 0)
+    if IsATransformAttribute(name) is true then return TheFunctionsOfATransformAttribute(element)
+    let kind = TheKindOfAnAttribute(name)
+    if IsAPresentationAttribute(name) is true then let value = TheValueWithoutAnimations(element, name) else let value = TheValueOfAnAttribute(element, name)
+    if kind is ~other~ then return value
+    return TheNumbersOfAValue(element, name, kind, value)
+
+helper AnimateElement: “add to the underlying value”: transforms are multiplied, all else is added number by number
+
+  operation AddAnimatedValues(underlying, value, element)
+    if IsAnSVGElementNamed(element, "animateMotion") is true then return Multiplied(underlying, value)
+    if IsAnSVGElementNamed(element, "animateTransform") is true then return #listConcat(underlying, value)
+    return AddNumbers(underlying, value)
+
+prose Inheritance: SVG allows both attributes and properties to be animated. If a given attribute or property is inheritable by descendants, then animations on a parent element such as a 'g' element has the effect of propagating the attribute or property animation values to descendant elements as the animation proceeds; thus, descendant elements can inherit animated attributes and properties from their ancestors.
+
+  operation TheAnimatedDeclarationsFor(element)
+    let declarations = MapOf()
+    let timeline = TheTimelineOf(element)
+    if timeline is ~none~ or timeline.[[has begun]] is false then return declarations
+    for each timing in timeline.[[timings]]
+      let name = TheAttributeNameOf(timing.[[element]])
+      if TheTargetElementOf(timing.[[element]]) is element and IsAPresentationAttribute(name) is true and HasAnEffectNow(timing) is true then perform MapSet(declarations, name, TheAnimatedValueOf(element, name))
+    return declarations
+
+prose complexDistances: Since paced animation is intended to produce an animation with an even pace of change, it does not make sense to define distance functions for all data types. Distance can be usefully defined for types whose values are _n_-dimensional vectors (including scalars, which are 1-dimensional vectors). For example, a <length> value is a scalar value, and a <color> value is a 3-dimensional vector. Thus attributes of these types can have paced animation applied to them. On the other hand, a <dasharray> (as used by 'stroke-dasharray') is a list of scalars (1-dimensional vectors), and <points> (as used by the 'points' attribute on a 'polygon') is a list of 2-dimensional vectors. Therefore, these types do not have a distance function defined and cannot have paced animation applied to them.
+
+  operation TheDistanceForPacing(kind, a, b)
+    if a is not a List or b is not a List then return 0
+    let count = #min(#listLength(a), #listLength(b))
+    if kind is ~color~ then set count = 3
+    if kind is ~rotation~ then set count = 1
+    let sum = 0
+    for each i in TheExclusiveRange(0, count) do set sum = sum + (a[i] - b[i]) * (a[i] - b[i])
+    return TheSquareRootOf(sum)
+
+# Transforms.
+
+prose AnimateTransformElement: For a type=*"translate"*, each individual value is expressed as <tx> [,<ty>].
+
+  operation ParseTheNumbersOfATransform(type, text)
+    let numbers = ParseSomethingAccordingToACSSGrammar(text, "[ [ <number> ,? ]* <number> ]?")
+    if numbers is ~failure~ or #isEmpty(numbers) or type is ~failure~ then return ~failure~
+    let count = #listLength(numbers)
+    if type is one of ("skewX", "skewY") and count is not 1 then return ~failure~
+    if type is one of ("translate", "scale") and count > 2 then return ~failure~
+    if type is "rotate" and count is not 1 and count is not 3 then return ~failure~
+    return WithTheImpliedNumbers(type, numbers)
+
+prose AnimateTransformElement: Transform item types that can have multiple values – 'translate', 'scale' and 'rotate' – are treated as vectors and accumulation is performed with vector addition. Optional values that are omitted are taken to have their usual implied value: 1 for the <sy> component of a 'scale' and 0 for the <tx> component of a 'translate' and the <cx cy> components of a 'rotate'.
+
+  operation WithTheImpliedNumbers(type, numbers)
+    if #listLength(numbers) > 1 then return numbers
+    if type is "translate" then return « numbers[0], 0 »
+    if type is "scale" then return « numbers[0], numbers[0] »
+    if type is "rotate" then return « numbers[0], 0, 0 »
+    return numbers
+
+helper AnimateTransformElement: the value of `type`
+
+  operation TheTransformTypeOf(element)
+    let attribute = AttributeWith(element, null, "type")
+    if attribute is null then return "translate"
+    if attribute.[[value]] is one of ("translate", "scale", "rotate", "skewX", "skewY") then return attribute.[[value]]
+    return ~failure~
+
+prose AnimateTransformElement: When an animation is active, the effect of non-additive 'animateTransform' (i.e., additive=*"replace"*) is to replace the given attribute's value with the transformation defined by the 'animateTransform'. The effect of additive (i.e., additive=*"sum"*) is to post-multiply the transformation matrix corresponding to the transformation defined by this 'animateTransform'.
+
+  operation TheTransformOfAnAnimation(element, numbers)
+    let type = TheTransformTypeOf(element)
+    if type is "translate" then let name = ~translate~
+    else if type is "scale" then let name = ~scale~
+    else if type is "rotate" then let name = ~rotate~
+    else if type is "skewX" then let name = ~skewX~
+    else let name = ~skewY~
+    return « ATransformFunction(name, numbers) »
+
+helper AnimateTransformElement: the list of functions that an attribute has without its animations
+
+  operation TheFunctionsOfATransformAttribute(element)
+    let value = TheValueWithoutAnimations(element, "transform")
+    if value is ~none~ then return « »
+    return value
+
+# Motion.
+
+prose AnimateMotionElement: If provided, the 'values' attribute must consists of a list of x, y coordinate pairs. Coordinate values are separated by at least one white space character or a comma. Additional white space around the separator is allowed. For example, values=*"10,20;30,20;30,40"* or values=*"10mm,20mm;30mm,20mm;30mm,40mm"*. Each coordinate represents a <length>. Attributes 'from', 'by', 'to' and 'values' specify a shape on the current canvas which represents the motion path.
+
+  operation ParseAPairOfCoordinates(element, text)
+    let numbers = ParseSomethingAccordingToACSSGrammar(text, "<length> ,? <length>")
+    if numbers is ~failure~ then set numbers = ParseSomethingAccordingToACSSGrammar(text, "<number> ,? <number>")
+    if numbers is ~failure~ then return ~failure~
+    let target = TheTargetElementOf(element)
+    if target is null then return ~failure~
+    return « InUserUnits(numbers[0], target, ~horizontal~), InUserUnits(numbers[1], target, ~vertical~) »
+
+prose AnimateMotionElement: The override rules for 'animateMotion' are as follows. Regarding the definition of the motion path, the 'mpath' element overrides the 'path attribute' attribute, which overrides 'values', which overrides 'from', 'by' and 'to'. Regarding determining the points which correspond to the 'keyTimes' attributes, the 'keyPoints' attribute overrides 'path attribute', which overrides 'values', which overrides 'from', 'by' and 'to'.
+
+  operation TheMotionPathOf(element)
+    for each child in element.[[children]]
+      if IsAnSVGElementNamed(child, "mpath") is true then
+        let target = TheElementThatIsReferencedBy(child)
+        if target is null or IsAShape(target) is false then return ~none~
+        return TheEquivalentPathOf(target)
+    let attribute = AttributeWith(element, null, "path")
+    if attribute is null then return ~none~
+    return ThePathOfSVGPathData(attribute.[[value]])
+
+prose AnimateMotionElement: The motion path, expressed in the same format and interpreted the same way as the 'd' geometric property for the 'path element' element. The effect of a motion path animation is to add a supplemental transformation matrix onto the CTM for the referenced object which causes a translation along the x- and y-axes of the current user coordinate system by the computed X and Y values computed over time.
+
+  operation TheMatrixOfTheMotion(element, path, distance)
+    let point = ThePointOnAPath(path, distance)
+    return Multiplied(Matrix2D(1, 0, 0, 1, point[0], point[1]), TheRotationOnAMotionPath(element, path, distance))
+
+prose AnimateMotionElement: Indicates that the object is rotated over time by the angle of the direction (i.e., directional tangent vector) of the motion path.
+
+  operation TheRotationOnAMotionPath(element, path, distance)
+    let attribute = AttributeWith(element, null, "rotate")
+    if attribute is null then return Matrix2D(1, 0, 0, 1, 0, 0)
+    let text = WithoutWhiteSpaceAround(attribute.[[value]])
+    let angle = ParseSomethingAccordingToACSSGrammar(text, "<number>")
+    if text is "auto" or text is "auto-reverse" then set angle = TheAngleOfADirection(TheDirectionAtADistance(path, distance))
+    if text is "auto-reverse" then set angle = angle + 180
+    if angle is ~failure~ then return Matrix2D(1, 0, 0, 1, 0, 0)
+    return TheMatrixOfATransformFunction(ATransformFunction(~rotate~, « angle »))
+
+helper AnimateMotionElement: “directional tangent vector” at a distance along the path: at a corner that of the segment in front of it, as in Chromium and WebKit
+
+  operation TheDirectionAtADistance(path, distance)
+    let left = distance
+    let direction = « 1, 0 »
+    for each drawn in TheDrawnSegmentsOf(path)
+      let length = TheLengthOfASegment(drawn)
+      if length > 0 and left >= 0 then
+        if left <= length then return TheDirectionAtAPart(drawn, left / length)
+        set direction = TheDirectionAtAPart(drawn, 1)
+        set left = left - length
+    return direction
+
+prose AnimateMotionElement: 'keyPoints' takes a semicolon-separated list of floating point values between 0 and 1 and indicates how far along the motion path the object shall move at the moment in time specified by corresponding 'keyTimes' value. Distance calculations use the user agent's distance along the path algorithm. Each progress value in the list corresponds to a value in the 'keyTimes' attribute list.
+
+  operation TheKeyPointsOf(element)
+    let attribute = AttributeWith(element, null, "keyPoints")
+    if attribute is null then return ~none~
+    let points = TheNumbersListedIn(attribute.[[value]])
+    if points is ~failure~ or AttributeWith(element, null, "keyTimes") is null then return ~failure~
+    let times = TheNumbersListedIn(AttributeWith(element, null, "keyTimes").[[value]])
+    if times is ~failure~ or #listLength(times) is not #listLength(points) then return ~failure~
+    for each point in points
+      if point < 0 or point > 1 then return ~failure~
+    return points
+
+prose AnimateMotionElement: When a path is combined with *"discrete"*, *"linear"* or *"spline"* 'calcMode' settings, and if attribute 'keyPoints' is not provided, the number of values is defined to be the number of points defined by the path, unless there are *"move to"* commands within the path. A *"move to"* command within the path (i.e. other than at the beginning of the path description) A *"move to"* command does not count as an additional point when dividing up the duration, or when associating 'keyTimes', 'keySplines' and 'keyPoints' values. When a path is combined with a *"paced"* 'calcMode' setting, all *"move to"* commands are considered to have 0 length (i.e. they always happen instantaneously), and is not considered in computing the pacing.
+
+  operation TheDistancesAlongAMotionPath(element, path, mode)
+    let length = TheLengthOfAPath(path)
+    let points = TheKeyPointsOf(element)
+    if points is ~failure~ then return ~failure~
+    if points is not ~none~ and mode is not "paced" then return MappedWith(points, steps(given point: return point * length))
+    if mode is "paced" then return « 0, length »
+    let distances = « 0 »
+    let at = 0
+    for each drawn in TheDrawnSegmentsOf(path)
+      set at = at + TheLengthOfASegment(drawn)
+      #append(at, distances)
+    return distances
+
+helper AnimateMotionElement: the animation function of a motion along a path: its values are distances
+
+  operation TheMotionFunctionOf(element)
+    let path = TheMotionPathOf(element)
+    if path is ~none~ then return TheAnimationFunctionOf(element)
+    let mode = TheCalcModeOf(element, ~numbers~)
+    let distances = TheDistancesAlongAMotionPath(element, path, mode)
+    if distances is ~failure~ then return ~no effect~
+    let values = MappedWith(distances, steps(given distance: return « distance »))
+    let function = animation function { [[kind]]: ~numbers~, [[form]]: ~values~, [[values]]: values, [[mode]]: mode, [[key times]]: ~none~, [[splines]]: ~none~ }
+    if mode is not "paced" then
+      let times = TheKeyTimesOf(element, function)
+      if times is ~failure~ then return ~no effect~
+      set function.[[key times]] = times
+    if mode is "spline" then
+      let splines = TheKeySplinesOf(element, #listLength(TheKeyTimesOrEvenOnes(function)))
+      if splines is ~failure~ then return ~no effect~
+      set function.[[splines]] = splines
+    return function
+
+prose AnimateMotionElement: The various (x,y) points of the shape provide a supplemental transformation matrix onto the CTM for the referenced object which causes a translation along the x- and y-axes of the current user coordinate system by the (x,y) values of the shape computed over time. Thus, the referenced object is translated over time by the offset of the motion path relative to the origin of the current user coordinate system. The supplemental transformation is applied on top of any transformations due to the target element's 'transform' property or any animations on that attribute due to 'animateTransform' elements on the target element.
+
+  operation TheMotionTransformOf(element)
+    return ThePresentationValue(element, "the motion", Matrix2D(1, 0, 0, 1, 0, 0))
+
+helper AnimateMotionElement: the matrix of one animation at a time: of a path its point, turned as `rotate` says, else the pair of numbers
+
+  operation TheMatrixOfAMotionValue(element, numbers)
+    let path = TheMotionPathOf(element)
+    if path is not ~none~ then return TheMatrixOfTheMotion(element, path, numbers[0])
+    return Multiplied(Matrix2D(1, 0, 0, 1, numbers[0], numbers[1]), TheRotationOfAStraightMotion(element, numbers))
+
+helper AnimateMotionElement: the direction of the motion path when the path is that of `values` or of `from` and `to`
+
+  operation TheRotationOfAStraightMotion(element, numbers)
+    let function = TheAnimationFunctionOf(element)
+    if function is ~no effect~ or #listLength(function.[[values]]) < 2 then return Matrix2D(1, 0, 0, 1, 0, 0)
+    let commands = « »
+    for each value in function.[[values]]
+      if #isEmpty(commands) then #append(« "M", value[0], value[1] », commands) else #append(« "L", value[0], value[1] », commands)
+    let path = ThePathOfCommands(commands)
+    return TheRotationOnAMotionPath(element, path, TheDistanceToAPointOn(path, numbers))
+
+helper AnimateMotionElement: how far along a path of lines a point is
+
+  operation TheDistanceToAPointOn(path, point)
+    let at = 0
+    for each drawn in TheDrawnSegmentsOf(path)
+      let length = TheLengthOfASegment(drawn)
+      let before = TheDistanceBetween(drawn.[[start]], point)
+      let behind = TheDistanceBetween(point, drawn.[[segment]].[[end]])
+      if #abs(before + behind - length) <= length / 1000000 then return at + before
+      set at = at + length
+    return at
+
+# The clock of a document, and its events.
+
+prose RelationshipToSMILAnimation: SMIL Animation requires that the host language define the meaning for document begin and the document end. Since an 'svg' is sometimes the root of the XML document tree and other times can be a component of a parent XML grammar, the document begin for a given SVG document fragment is defined to be the exact time at which the 'svg' element's load event is triggered. The document end of an SVG document fragment is the point at which the document fragment has been released and is no longer being processed by the user agent. However, nested 'svg' elements within an SVG document do not constitute document fragments in this sense, and do not define a separate document begin; all times within the nested SVG fragment are relative to the document time defined for the root 'svg' element.
+
+  operation BeginTheAnimationsOf(document)
+    let root = DocumentElement(document)
+    let elements = all element in InclusiveDescendants(root) satisfying (IsAnAnimationElement(element) is true and DoesConditionalProcessingEvaluateToTrue(element) is true)
+    let timeline = animation timeline { [[document]]: document, [[elements]]: elements, [[timings]]: « », [[time]]: 0, [[has begun]]: false, [[is paused]]: false, [[time to seek to]]: ~none~, [[wallclock begin]]: 0, [[time zone offset]]: 0 }
+    if document.[[animation timeline]] is not ~none~ then
+      set timeline.[[is paused]] = document.[[animation timeline]].[[is paused]]
+      set timeline.[[time to seek to]] = document.[[animation timeline]].[[time to seek to]]
+    set timeline.[[wallclock begin]] = #toMath(#currentTime()) / 1000
+    set timeline.[[time zone offset]] = TheOffsetOfTheLocalTimeZoneAt(#currentTime())
+    set document.[[animation timeline]] = timeline
+    perform StartTheTimeline(timeline)
+    if timeline.[[time to seek to]] is a mathematical value then perform SeekTheTimeline(timeline, timeline.[[time to seek to]])
+
+helper RelationshipToSMILAnimation: the offset of the local time from UTC, in seconds: a wallclock value without an offset is in local time
+
+  operation TheOffsetOfTheLocalTimeZoneAt(time)
+    return (#toMath(LocalTime(time)) - #toMath(time)) / 1000
+
+helper DOMAnimationExample: “the base value” of a property: its computed value without what animations add, which the cascade keeps in an origin of its own
+
+  operation TheValueWithoutAnimations(element, name)
+    let style = TheComputedStyleOf(element)
+    if MapHas(style, #stringConcat("without animations: ", name)) is true then return style[#stringConcat("without animations: ", name)]
+    return TheComputedValueOf(element, name)
+
+helper InterfaceSVGSVGElement: “the timeline that controls SVG animations for the SVG document fragment”, which waits for its begin at first
+
+  operation TheTimelineOfAnSVGFragment(element)
+    let document = element.[[node document]]
+    if document.[[animation timeline]] is ~none~ then set document.[[animation timeline]] = animation timeline { [[document]]: document, [[elements]]: « », [[timings]]: « », [[time]]: 0, [[has begun]]: false, [[is paused]]: false, [[time to seek to]]: ~none~, [[wallclock begin]]: 0, [[time zone offset]]: 0 }
+    return document.[[animation timeline]]
+
+prose InterfaceSVGSVGElement: The animationsPaused method returns whether SVG animation timeline has been paused. When animationsPaused() is called, true is returned if the timeline that controls SVG animations for the SVG document fragment that the 'svg' element in has been paused by pauseAnimations; otherwise, false is returned.
+
+  operation SVGSVGElement.animationsPaused(thisObject)
+    return TheTimelineOfAnSVGFragment(thisObject).[[is paused]]
+
+prose InterfaceSVGSVGElement: The pauseAnimations and unpauseAnimations methods are used to pause and unpause all of the animations within the SVG document fragment.
+
+  operation WhenTheClockMoves(timeline, seconds)
+    if timeline.[[has begun]] is true and timeline.[[is paused]] is false then perform AdvanceTheTimelineTo(timeline, timeline.[[time]] + seconds)
+
+prose InterfaceTimeEvent: This event is raised when the element local timeline begins to play. It will be raised each time the element begins the active duration (i.e. when it restarts, but not when it repeats). It may be raised both in the course of normal (i.e. scheduled or interactive) timeline play, as well as in the case that the element was begun with the SVGAnimationElement::beginElement or SVGAnimationElement::beginElementAt methods. Note that if an element is restarted while it is currently playing, the element will raise an end event and another begin event, as the element restarts.
+
+  operation FireATimeEvent(element, type, detail)
+    let event = CreateAnEvent(TheInterface("TimeEvent"), element.[[Realm]])
+    set event.[[type]] = type
+    set event.[[bubbles]] = false
+    set event.[[cancelable]] = false
+    set event.[[isTrusted]] = true
+    set event.[[detail]] = detail
+    set event.[[view]] = element.[[node document]].[[browsing context]].[[Window]]
+    perform Dispatch(event, element)
+
+prose InterfaceTimeEvent: The TimeEvent::view attribute identifies the Window from which the event was generated.
+
+  operation get TimeEvent.view(thisObject)
+    return thisObject.[[view]]
+
+prose InterfaceTimeEvent: Specifies some detail information about the Event, depending on the type of the event. For this event type, indicates the repeat number for the animation.
+
+  operation get TimeEvent.detail(thisObject)
+    return thisObject.[[detail]]
+
+prose InterfaceTimeEvent: The TimeEvent::initTimeEvent method is used to initialize the value of a TimeEvent created with `document.createEvent()`. This method may only be called before the TimeEvent has been dispatched via the dispatchEvent method, though it may be called multiple times during that phase if necessary. If called multiple times, the final invocation takes precedence.
+
+  operation TimeEvent.initTimeEvent(thisObject, typeArg, viewArg, detailArg)
+    if thisObject.[[dispatch flag]] is true then return ~unused~
+    perform InitializeAnEvent(thisObject, typeArg, false, false)
+    set thisObject.[[view]] = viewArg
+    set thisObject.[[detail]] = detailArg
+
+# The interface of an animation element.
+
+prose InterfaceSVGAnimationElement: The element which is being animated. If no target element is being animated (for example, because the URL in 'animate/href' does not match a valid element) the value returned is null.
+
+  operation get SVGAnimationElement.targetElement(thisObject)
+    return TheTargetElementOf(thisObject)
+
+prose InterfaceSVGAnimationElement: Returns the begin time, in seconds, for this animation element's current interval, if it exists, regardless of whether the interval has begun yet. If there is no current interval, then a DOMException with code INVALID_STATE_ERR is thrown.
+
+  operation SVGAnimationElement.getStartTime(thisObject): normal | throw
+    let timing = TheTimingOf(thisObject)
+    if timing is ~none~ or timing.[[current interval]] is ~none~ then return ThrowCompletion(NewDOMException("InvalidStateError"))
+    return timing.[[current interval]].[[begin]]
+
+prose InterfaceSVGAnimationElement: Returns the current time in seconds relative to time zero for the given time container.
+
+  operation SVGAnimationElement.getCurrentTime(thisObject)
+    return TheTimelineOfAnSVGFragment(thisObject).[[time]]
+
+prose InterfaceSVGAnimationElement: Returns the number of seconds for the simple duration for this animation. If the simple duration is undefined (e.g., the end time is indefinite), then an exception is raised.
+
+  operation SVGAnimationElement.getSimpleDuration(thisObject): normal | throw
+    let d = TheSimpleDurationOf(thisObject)
+    if d is ~indefinite~ then return ThrowCompletion(NewDOMException("NotSupportedError"))
+    return d
+
+prose InterfaceSVGAnimationElement: Creates a begin instance time for the current time. The new instance time is added to the begin instance times list. The behavior of this method is equivalent to `beginElementAt(0)`.
+
+  operation SVGAnimationElement.beginElement(thisObject)
+    let timing = TheTimingOf(thisObject)
+    if timing is not ~none~ then perform AddABeginTime(timing, 0)
+
+prose InterfaceSVGAnimationElement: Creates a begin instance time for the current time plus the specified offset. The new instance time is added to the begin instance times list.
+
+  operation SVGAnimationElement.beginElementAt(thisObject, offset)
+    let timing = TheTimingOf(thisObject)
+    if timing is not ~none~ then perform AddABeginTime(timing, offset)
+
+prose InterfaceSVGAnimationElement: Creates an end instance time for the current time. The new instance time is added to the end instance times list. The behavior of this method is equivalent to `endElementAt(0)`.
+
+  operation SVGAnimationElement.endElement(thisObject)
+    let timing = TheTimingOf(thisObject)
+    if timing is not ~none~ then perform AddAnEndTime(timing, 0)
+
+prose InterfaceSVGAnimationElement: Creates a end instance time for the current time plus the specified offset. The new instance time is added to the end instance times list.
+
+  operation SVGAnimationElement.endElementAt(thisObject, offset)
+    let timing = TheTimingOf(thisObject)
+    if timing is not ~none~ then perform AddAnEndTime(timing, offset)
+
+helper InterfaceSVGAnimationElement: the timing of an element, none while its document has no clock that runs
+
+  operation TheTimingOf(element)
+    if TheTimelineOf(element) is ~none~ then return ~none~
+    return element.[[timing]]
+
+# What SVG 2 asks for.
+
+prose AnimationDefinitions: An animation element is an element that can be used to animate the attribute or property value of another element. The following elements are animation elements:
+
+  operation TheAnimationElementsOf(document)
+    let root = DocumentElement(document)
+    if root is null then return « »
+    return all element in InclusiveDescendants(root) satisfying (IsAnAnimationElement(element) is true)
+
+helper InterfaceSVGAnimationElement: whether an animation plays now
+
+  operation IsAnimationActive(element)
+    let timing = TheTimingOf(element)
+    if timing is ~none~ then return false
+    return timing.[[is active]]
+
+helper InterfaceSVGSVGElement: the time that a fragment identifier begins with
+
+  operation SetTheCurrentTimeOf(root, time)
+    let timeline = TheTimelineOfAnSVGFragment(root)
+    if timeline.[[has begun]] is true then perform SeekTheTimeline(timeline, time) else set timeline.[[time to seek to]] = time
+
+helper InterfaceSVGSVGElement: the time that a fragment identifier ends with
+
+  operation PauseTheAnimationsAt(root, time)
+    set TheTimelineOfAnSVGFragment(root).[[time to pause at]] = time
+
+helper ClockValueSyntax: a clock value of a fragment identifier
+
+  operation TheClockValueOf(text)
+    let value = ParseAClockValue(WithoutWhiteSpaceAround(text))
+    if value is ~failure~ then return 0
+    return value
+
+helper AnimationAttributesAndProperties: whether a property can be animated: not those that SVG 2 says so of
+
+  operation IsAPropertyAnimatable(name)
+    if #isInTable(~svg2-properties~, 2, name) and #tableValue(~svg2-properties~, 2, name, 11) is "no" then return false
+    return true
+
+open complexDistances: Distance functions for all other data types are not defined. If calcMode=*"paced"* is used on an animation of an attribute or property whose type is not one of those listed above, the animation effect is undefined. SVG user agents may choose to perform the animation as if calcMode=*"linear"*, but this is not required. Authors are recommended not to specify paced animation on types not listed above.
+  chosen: as `linear`, as Chromium and WebKit do; Firefox takes the distance of the lists as vectors
+
+  operation TheModeForPacedAnimation(element, kind)
+    if kind is ~numbers~ and IsAnSVGElementNamed(element, "animate") is true then return "linear"
+    return "paced"
+
+open AnimateTransformElement: From-to, from-by and by animations are defined in SMIL to be equivalent to a corresponding values animation. See the Animation function values section of SMIL Animation ([SMILANIM], section 3.2.2). However, to animations are a mixture of additive and non-additive behavior, as described in the How from, to and by attributes affect additive behavior section of SMIL Animation ([SMILANIM], section 3.3.6). To animations provide specific functionality to get a smooth change from the underlying value to the 'to' attribute value, which conflicts mathematically with the requirement for additive transform animations to be post-multiplied. As a consequence, in SVG 1.1 the behavior of to animations for 'animateTransform' is undefined. Authors are suggested to use from-to, from-by, by or values animations to achieve any desired transform animation.
+  chosen: it begins with the numbers of the transform that is there when this is a single one of the same type, and with those that change nothing otherwise, as all three engines do
+
+  operation TheNumbersOfTheTransformBelow(element, below)
+    let type = TheTransformTypeOf(element)
+    if #listLength(below) = 1 and TheNameOfATransformType(below[0]) is type then return WithTheImpliedNumbers(type, below[0].[[arguments]])
+    if type is "scale" then return « 1, 1 »
+    return WithTheImpliedNumbers(type, « 0 »)

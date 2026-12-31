@@ -1,0 +1,400 @@
+# What an animation makes of a value. The kind of a value is that of its attribute: `~number~`, `~length~`, `~color~`, `~numbers~` (a list of them that has a fixed length, as a
+# translation or a point has), or `~other~` for what is only set. A value of a kind that can be calculated with is a list of numbers here, and `TheValueWithNumbers` makes it one of its
+# kind again.
+
+prose 3.5: Within an OM, animations are prioritized according to when each begins. The animation first begun has lowest priority and the most recently begun animation has highest priority. When two animations start at the same moment in time, the activation order is resolved as follows:
+
+  operation ThePresentationValue(element, name, base)
+    let value = base
+    for each timing in TheSandwichFor(element, name) do set value = TheEffectOf(timing, value)
+    return value
+
+prose 3.5: Note that if an animation is restarted (see also Restarting animations), it will always move to the top of the priority list, as it becomes the most recently activated animation. That is, when an animation restarts, its layer is pulled out of the sandwich, and added back on the very top. In contrast, when an element repeats the priority is not affected (repeat behavior is not defined as restarting).
+
+  operation TheSandwichFor(element, name)
+    let layers = « »
+    let timeline = TheTimelineOf(element)
+    if timeline is ~none~ or timeline.[[has begun]] is false then return layers
+    for each timing in timeline.[[timings]]
+      if TheTargetElementOf(timing.[[element]]) is element and TheAttributeNameOf(timing.[[element]]) is name and HasAnEffectNow(timing) is true then #append(timing, layers)
+    return SortInAscendingOrder(layers, steps(given a, b: return IsBelow(a, b)))
+
+prose 3.5: If one animation is a time dependent of another (e.g., it is specified to begin when another begins), then the time dependent is considered to activate after the syncbase element, and so has higher priority. Time dependency is further discussed in Propagating changes to times. This rule applies independent of the timing described for the syncbase element - i.e., it does not matter whether the syncbase element begins on an offset, relative to another syncbase, relative to an event-base, or via hyperlinking. In all cases, the syncbase is begun before any time dependents are begun, and so the syncbase has lower priority than the time dependent.
+
+  operation IsBelow(a, b)
+    let first = TheShownIntervalOf(a).[[begin]]
+    let second = TheShownIntervalOf(b).[[begin]]
+    if first < second then return true
+    if first > second then return false
+    if IsATimeDependentOf(b, a, « ») is true then return true
+    return false
+
+helper 3.6.6: “element A is an indirect time dependent of element C”
+
+  operation IsATimeDependentOf(timing, other, seen)
+    if seen contains timing then return false
+    for each condition in #listConcat(timing.[[begin conditions]], timing.[[end conditions]])
+      if IsASyncbaseConditionOn(condition, other.[[element]]) is true then return true
+    for each next in timing.[[timeline]].[[timings]]
+      for each condition in #listConcat(timing.[[begin conditions]], timing.[[end conditions]])
+        if IsASyncbaseConditionOn(condition, next.[[element]]) is true and IsATimeDependentOf(next, other, #listConcat(seen, « timing »)) is true then return true
+    return false
+
+prose 3.3.5: The animation effect F(t) is defined to freeze the effect value at the last value of the active duration. The animation effect is *"frozen"* for the remainder of the document duration (or until the animation is restarted - see Restarting animations).
+
+  operation HasAnEffectNow(timing)
+    if timing.[[is active]] is true and IsEarlier(timing.[[timeline]].[[time]], TheEndOfTheRepeatsOf(timing)) is true then return true
+    if timing.[[is active]] is false and timing.[[last interval]] is ~none~ then return false
+    let fill = AttributeWith(timing.[[element]], null, "fill")
+    if fill is not null and fill.[[value]] is "freeze" then return true
+    return false
+
+helper 3.5: the interval whose layer is in the sandwich
+
+  operation TheShownIntervalOf(timing)
+    if timing.[[is active]] is true then return timing.[[current interval]]
+    return timing.[[last interval]]
+
+helper heading-46: “the current base value”: that of the layers below
+
+  operation TheUnderlyingValueFor(timing)
+    let element = timing.[[element]]
+    let target = TheTargetElementOf(element)
+    if target is null then return ~none~
+    let name = TheAttributeNameOf(element)
+    let value = TheBaseValueForAnAnimation(target, name)
+    for each layer in TheSandwichFor(target, name)
+      if layer is timing then return value
+      set value = TheEffectOf(layer, value)
+    return value
+
+prose 3.5: Each additive animation adds its effect to the result of all sandwich layers below. A non-additive animation simply overrides the result of all lower sandwich layers. The end result at the top of the sandwich is the presentation value that must be reflected in the document view.
+
+  operation TheEffectOf(timing, underlying)
+    let element = timing.[[element]]
+    let isMotion = IsAnSVGElementNamed(element, "animateMotion")
+    if isMotion is true then let function = TheMotionFunctionOf(element) else let function = TheAnimationFunctionOf(element)
+    if function is ~no effect~ then return underlying
+    let interval = TheShownIntervalOf(timing)
+    let d = TheSimpleDurationOf(element)
+    let below = underlying
+    if timing.[[is active]] is false and function.[[form]] is ~to~ and timing.[[value below when it ended]] is not ~none~ then set below = timing.[[value below when it ended]]
+    let sample = TheSampleOf(timing, interval, d)
+    if function.[[form]] is ~to~ then set below = TheNumbersBelow(element, below)
+    let value = TheValueAt(function, sample.[[progress]], below)
+    if value is ~no effect~ then return underlying
+    if IsCumulative(element, function) is true and sample.[[iteration]] > 0 and TheAttributeNameOf(element) is not "the motion" then set value = AddMultipleTimes(value, #last(function.[[values]]), sample.[[iteration]])
+    if isMotion is true then
+      set value = TheMatrixOfAMotionValue(element, value)
+      if IsCumulative(element, function) is true then set value = MovedByTheIterations(element, function, value, sample.[[iteration]])
+    if IsAnSVGElementNamed(element, "animateTransform") is true then set value = TheTransformOfAnAnimation(element, value)
+    if IsAdditive(element, function) is true then return AddAnimatedValues(underlying, value, element)
+    return value
+
+prose heading-58: ` simpleTime = REMAINDER( activeTime, d ) `
+
+  operation TheSampleOf(timing, interval, d)
+    let element = timing.[[element]]
+    if d is not a mathematical value then return Record { [[iteration]]: 0, [[progress]]: 0 }
+    let active = timing.[[timeline]].[[time]] - interval.[[begin]]
+    let end = TheEndOfTheRepeats(element, interval)
+    if end is a mathematical value and interval.[[begin]] + active >= end then
+      set active = end - interval.[[begin]]
+      if active modulo d = 0 and active > 0 then return Record { [[iteration]]: active / d - 1, [[progress]]: 1 }
+    return Record { [[iteration]]: #floor(active / d), [[progress]]: active / d - #floor(active / d) }
+
+helper heading-58: “the value to apply in the frozen state”: the time that no iteration goes beyond
+
+  operation TheEndOfTheRepeats(element, interval)
+    let duration = TheRepeatingDurationOf(element)
+    if duration is a mathematical value then return TheEarlierOf(interval.[[begin]] + duration, interval.[[end]])
+    return interval.[[end]]
+
+# The animation function.
+
+prose 3.2.2: The simpler from/to/by syntax provides for several variants. To use one of these variants, one of `by` or `to` must be specified; a `from` value is optional. It is not legal to specify both `by` and `to` attributes - if both are specified, only the `to` attribute will be used (the `by` will be ignored). The combinations of attributes yield the following classes of animation:
+
+  operation TheAnimationFunctionOf(element)
+    let kind = TheKindOfTheAnimatedValue(element)
+    if kind is ~not animatable~ or IsTheAnimationInError(element) is true then return ~no effect~
+    let given = TheGivenValuesOf(element, kind)
+    if given is ~failure~ then return ~no effect~
+    if some value in given.[[values]] satisfies (value is not a List) then set kind = ~other~
+    let mode = TheCalcModeOf(element, kind)
+    let function = animation function { [[kind]]: kind, [[form]]: given.[[form]], [[values]]: given.[[values]], [[mode]]: mode, [[key times]]: ~none~, [[splines]]: ~none~ }
+    if TheSimpleDurationOf(element) is ~indefinite~ then return function
+    if mode is not "paced" then
+      let times = TheKeyTimesOf(element, function)
+      if times is ~failure~ then return ~no effect~
+      set function.[[key times]] = times
+    if mode is "spline" then
+      let splines = TheKeySplinesOf(element, #listLength(TheKeyTimesOrEvenOnes(function)))
+      if splines is ~failure~ then return ~no effect~
+      set function.[[splines]] = splines
+    return function
+
+prose 3.2.2: If a list of values is used, the animation will apply the values in order over the course of the animation (pacing and interpolation between these values is described in the next section). If a list of values is specified, any from, to and by attribute values are ignored.
+
+  operation TheGivenValuesOf(element, kind)
+    let list = AttributeWith(element, null, "values")
+    let isSet = IsAnSVGElementNamed(element, "set")
+    if list is not null and isSet is false then
+      let values = « »
+      for each text in TheValuesListedIn(list.[[value]])
+        let value = ParseAnAnimatedValue(element, kind, text)
+        if value is ~failure~ then return ~failure~
+        #append(value, values)
+      if #isEmpty(values) then return ~failure~
+      return Record { [[form]]: ~values~, [[values]]: values }
+    let from = TheValueInAnAttribute(element, kind, "from")
+    let to = TheValueInAnAttribute(element, kind, "to")
+    let by = TheValueInAnAttribute(element, kind, "by")
+    if from is ~failure~ or to is ~failure~ then return ~failure~
+    if to is not ~none~ then
+      if isSet is true then return Record { [[form]]: ~values~, [[values]]: « to » }
+      if from is ~none~ then return Record { [[form]]: ~to~, [[values]]: « to » }
+      return Record { [[form]]: ~from-to~, [[values]]: « from, to » }
+    if by is ~failure~ or by is ~none~ or isSet is true or CanBeAdded(kind) is false then return ~failure~
+    if from is ~none~ then return Record { [[form]]: ~by~, [[values]]: « TheZeroLike(by), by » }
+    return Record { [[form]]: ~from-by~, [[values]]: « from, AddNumbers(from, by) » }
+
+helper 3.2.2: the value in `from`, `to` or `by`
+
+  operation TheValueInAnAttribute(element, kind, name)
+    let attribute = AttributeWith(element, null, name)
+    if attribute is null then return ~none~
+    return ParseAnAnimatedValue(element, kind, WithoutWhiteSpaceAround(attribute.[[value]]))
+
+prose 3.2.3: Specifies the interpolation mode for the animation. This can take any of the following values. The default mode is *"linear"*, however if the attribute does not support linear interpolation (e.g. for strings), the `calcMode` attribute is ignored and discrete interpolation is used.
+
+  operation TheCalcModeOf(element, kind)
+    if CanBeAdded(kind) is false then return "discrete"
+    let attribute = AttributeWith(element, null, "calcMode")
+    if attribute is not null and attribute.[[value]] is "paced" then return TheModeForPacedAnimation(element, kind)
+    if attribute is not null and attribute.[[value]] is one of ("discrete", "linear", "spline") then return attribute.[[value]]
+    if IsAnSVGElementNamed(element, "animateMotion") is true then return "paced"
+    return "linear"
+
+prose 3.3.6: In addition, some numeric attributes (e.g., a telephone number attribute) may not sensibly support addition - it is left to the host language to specify which attributes support additive animation. Attribute types such as strings and Booleans for which addition is not defined, cannot support additive animation.
+
+  operation CanBeAdded(kind)
+    if kind is ~other~ then return false
+    return true
+
+prose 3.2.3: If a list of `keyTimes` is specified, there must be exactly as many values in the `keyTimes` list as in the `values` list.
+
+  operation TheKeyTimesOf(element, function)
+    let attribute = AttributeWith(element, null, "keyTimes")
+    if attribute is null then return ~none~
+    let times = TheNumbersListedIn(attribute.[[value]])
+    let count = #listLength(function.[[values]])
+    if function.[[form]] is ~to~ then set count = 2
+    if times is ~failure~ or #listLength(times) is not count then return ~failure~
+    if times[0] is not 0 then return ~failure~
+    if function.[[mode]] is not "discrete" and #last(times) is not 1 then return ~failure~
+    let before = 0
+    for each time in times
+      if time < before or time > 1 then return ~failure~
+      set before = time
+    return times
+
+helper 3.2.3: “A semicolon-separated list of time values”, “leading and trailing white space and white space before and after semicolon separators will be ignored”
+
+  operation TheNumbersListedIn(text)
+    let numbers = « »
+    for each part in TheValuesListedIn(text)
+      let number = ParseSomethingAccordingToACSSGrammar(part, "<number>")
+      if number is ~failure~ then return ~failure~
+      #append(number, numbers)
+    return numbers
+
+prose 3.2.3: A set of Bezier control points associated with the `keyTimes` list, defining a cubic Bezier function that controls interval pacing. The attribute value is a semicolon separated list of control point descriptions. Each control point description is a set of four floating point values: `x1 y1 x2 y2`, describing the Bezier control points for one time segment. The `keyTimes` values that define the associated segment are the Bezier *"anchor points"*, and the `keySplines` values are the control points. Thus, there must be one fewer sets of control points than there are `keyTimes`.
+
+  operation TheKeySplinesOf(element, count)
+    let attribute = AttributeWith(element, null, "keySplines")
+    if attribute is null then return ~failure~
+    let splines = « »
+    for each part in TheValuesListedIn(attribute.[[value]])
+      let numbers = ParseSomethingAccordingToACSSGrammar(part, "[ [ <number> ,? ]* <number> ]?")
+      if numbers is ~failure~ or #listLength(numbers) is not 4 then return ~failure~
+      for each number in numbers
+        if number < 0 or number > 1 then return ~failure~
+      #append(numbers, splines)
+    if #listLength(splines) is not count - 1 then return ~failure~
+    return splines
+
+prose 3.2.3: If `calcMode` is set to *"discrete"*, *"linear"* or *"spline"*, but the `keyTimes` attribute is not specified, the values in the `values` attribute are assumed to be equally spaced through the animation duration, according to the `calcMode`:
+
+  operation TheKeyTimesOrEvenOnes(function)
+    if function.[[key times]] is not ~none~ then return function.[[key times]]
+    let n = #listLength(function.[[values]])
+    if function.[[form]] is ~to~ then set n = 2
+    let parts = n
+    if function.[[mode]] is not "discrete" then set parts = #max(n - 1, 1)
+    return MappedWith(TheExclusiveRange(0, n), steps(given i: return i / parts))
+
+prose 2.3: The simple animation function that maps times within the simple duration to values for the target attribute (0 <= t <= simple duration). Note that while `F(t)` defines the mapping for the entire animation, `f(t)` has a simplified model that just handles the simple duration.
+
+  operation TheValueAt(function, progress, underlying)
+    let values = function.[[values]]
+    if function.[[form]] is ~to~ then
+      if CanBeAdded(function.[[kind]]) is true and (underlying is not a List or #listLength(underlying) is not #listLength(values[0])) then return ~no effect~
+      set values = « underlying, values[0] »
+    if #listLength(values) = 1 then return values[0]
+    if function.[[mode]] is "paced" then return ThePacedValue(function.[[kind]], values, progress)
+    let times = TheKeyTimesOrEvenOnes(function)
+    let index = TheIndexOfTheSegmentAt(times, progress)
+    if function.[[mode]] is "discrete" then return values[index]
+    if index >= #listLength(values) - 1 then return #last(values)
+    let part = TheUnitProgress(times[index], times[index + 1], progress)
+    if function.[[mode]] is "spline" then set part = TheSplineAt(function.[[splines]][index], part)
+    return Interpolated(values[index], values[index + 1], part)
+
+helper 3.2.3: “the animation function uses that value until the next time defined in keyTimes”
+
+  operation TheIndexOfTheSegmentAt(times, progress)
+    let found = 0
+    for each i in TheExclusiveRange(0, #listLength(times))
+      if times[i] <= progress then set found = i
+    return found
+
+helper 3.2.3: how far a time is between two others, from 0 to 1
+
+  operation TheUnitProgress(from, to, at)
+    if to = from then return 1
+    return (at - from) / (to - from)
+
+prose heading-29: For a formal definition of Bezier spline calculation, see [COMP-GRAPHICS].
+
+  operation TheSplineAt(spline, x)
+    if x <= 0 then return 0
+    if x >= 1 then return 1
+    let low = 0
+    let high = 1
+    for each i in TheExclusiveRange(0, 60)
+      let middle = (low + high) / 2
+      if TheCubicFrom0To1(spline[0], spline[2], middle) < x then set low = middle else set high = middle
+    return TheCubicFrom0To1(spline[1], spline[3], (low + high) / 2)
+
+helper heading-29: a cubic Bézier function from 0 to 1 with two numbers between them
+
+  operation TheCubicFrom0To1(p1, p2, t)
+    let s = 1 - t
+    return 3 * s * s * t * p1 + 3 * s * t * t * p2 + t * t * t
+
+prose 3.2.3: Defines interpolation to produce an even pace of change across the animation. This is only supported for values that define a linear numeric range, and for which some notion of *"distance"* between points can be calculated (e.g. position, width, height, etc.). If *"paced"* is specified, any `keyTimes` or `keySplines` will be ignored.
+
+  operation ThePacedValue(kind, values, progress)
+    let lengths = « »
+    let total = 0
+    for each i in TheExclusiveRange(1, #listLength(values))
+      let length = TheDistanceForPacing(kind, values[i - 1], values[i])
+      #append(length, lengths)
+      set total = total + length
+    let left = progress * total
+    for each i in TheExclusiveRange(0, #listLength(lengths))
+      if left < lengths[i] then return Interpolated(values[i], values[i + 1], left / lengths[i])
+      set left = left - lengths[i]
+    return #last(values)
+
+helper 3.2.3: a value between two others
+
+  operation Interpolated(a, b, part)
+    if #listLength(a) is not #listLength(b) then
+      if part < 1 / 2 then return a else return b
+    let mixed = « »
+    for each i in TheExclusiveRange(0, #listLength(a)) do #append(a[i] + (b[i] - a[i]) * part, mixed)
+    return mixed
+
+# Adding.
+
+prose heading-46: If `by` is used without `from`, (by animation) the animation is defined to be additive (i.e., the equivalent of `additive=*"sum"*`).
+
+  operation IsAdditive(element, function)
+    if IsOnlyForNonAdditiveAnimations(element) is true then return false
+    if function.[[form]] is ~by~ then return true
+    if function.[[form]] is ~to~ or CanBeAdded(function.[[kind]]) is false or IsAnSVGElementNamed(element, "set") is true then return false
+    let attribute = AttributeWith(element, null, "additive")
+    if attribute is not null and attribute.[[value]] is "sum" then return true
+    return false
+
+prose heading-35: This attribute is ignored if the target attribute value does not support addition, or if the animation element does not repeat.
+
+  operation IsCumulative(element, function)
+    if function.[[form]] is ~to~ or CanBeAdded(function.[[kind]]) is false or IsAnSVGElementNamed(element, "set") is true then return false
+    if IsOnlyForNonAdditiveAnimations(element) is true then return false
+    let attribute = AttributeWith(element, null, "accumulate")
+    if attribute is not null and attribute.[[value]] is "sum" then return true
+    return false
+
+prose heading-36: `f<sub>i</sub>(t) = (ve * i) + f(t) ; i >= 1`
+
+  operation AddMultipleTimes(value, last, i)
+    let more = « »
+    for each part in last do #append(part * i, more)
+    return AddNumbers(value, more)
+
+helper 3.3.6: “add to the underlying value”; nothing is under it when it has other numbers
+
+  operation AddNumbers(a, b)
+    if a is not a List or #listLength(a) is not #listLength(b) then return b
+    let sum = « »
+    for each i in TheExclusiveRange(0, #listLength(a)) do #append(a[i] + b[i], sum)
+    return sum
+
+helper 3.2.2: “starting from a delta of 0”
+
+  operation TheZeroLike(value)
+    let zeros = « »
+    for each part in value do #append(0, zeros)
+    return zeros
+
+# Targets.
+
+prose heading-14: Specifies the name of the target attribute. An XMLNS prefix may be used to indicate the XML namespace for the attribute. The prefix will be interpreted in the scope of the animation element.
+
+  operation TheAttributeNameOf(element)
+    if IsAnSVGElementNamed(element, "animateMotion") is true then return "the motion"
+    let attribute = AttributeWith(element, null, "attributeName")
+    if attribute is null then return ""
+    let parts = StrictlySplit(attribute.[[value]], <U+003A COLON>)
+    if #listLength(parts) = 1 then return parts[0]
+    if #listLength(parts) > 2 or parts[1] is not "href" or LocateANamespace(element, parts[0]) is not "http://www.w3.org/1999/xlink" then return ""
+    return parts[1]
+
+prose heading-15: If an explicit target element reference cannot be resolved (e.g. if no such element can be found), the animation has no effect. In addition, if the target element (either implicit or explicit) does not support the specified target attribute, the animation has no effect. See also Handling syntax errors.
+
+  operation IsTheAnimationInError(element)
+    if TheTargetElementOf(element) is null or TheAttributeNameOf(element) is "" then return true
+    return false
+
+prose 3: The time model depends upon several definitions for the host document: A host document is presented over a certain time interval. The start of the interval in which the document is presented is referred to as the document begin. The end of the interval in which the document is presented is referred to as the document end. The difference between the end and the begin is referred to as the document duration. The formal definitions of presentation and document begin and end are left to the host language designer (see also Required host language definitions).
+
+  operation TheTimelineOf(element)
+    let document = element.[[node document]]
+    if IsInADocument(element) is false then return ~none~
+    return document.[[animation timeline]]
+
+helper heading-46: “the current base value” as the numbers that a to animation begins with
+
+  operation TheNumbersBelow(element, below)
+    if IsAnSVGElementNamed(element, "animateMotion") is true then return « 0, 0 »
+    if IsAnSVGElementNamed(element, "animateTransform") is true then return TheNumbersOfTheTransformBelow(element, below)
+    return below
+
+helper heading-46: the type that a transform function has
+
+  operation TheNameOfATransformType(function)
+    let name = function.[[name]]
+    if name is ~translate~ then return "translate"
+    if name is ~scale~ then return "scale"
+    if name is ~rotate~ then return "rotate"
+    if name is ~skewX~ then return "skewX"
+    if name is ~skewY~ then return "skewY"
+    return "matrix"
+
+helper heading-36: a motion that goes on where the last iteration ended: the end of the path as often as it was gone through
+
+  operation MovedByTheIterations(element, function, matrix, iteration)
+    let end = TheMatrixOfAMotionValue(element, #last(function.[[values]]))
+    return Multiplied(Matrix2D(1, 0, 0, 1, end.[[m41 element]] * iteration, end.[[m42 element]] * iteration), matrix)

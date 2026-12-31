@@ -20,190 +20,209 @@ open Ecma Ecma.Notation
 
 /-- The algorithms, by id. -/
 def algs : NameMap Alg :=
-  .node n%"get DOMMatrixReadOnly.b" «get DOMMatrixReadOnly.b»
+  .node n%"IsAKeywordOtherThanNone" «IsAKeywordOtherThanNone»
     (.node n%"set DOMMatrix.m13" «set DOMMatrix.m13»
       (.node n%"set DOMPoint.y" «set DOMPoint.y»
-        (.node n%"set DOMRect.x" «set DOMRect.x»
-          (.node n%"IsInvertible" «IsInvertible»
+        (.node n%"ATypedArrayOf" «ATypedArrayOf»
+          (.node n%"new DOMRect" «new DOMRect»
             (.node n%"PreMultiply" «PreMultiply»
-              (.node n%"TheMinorOf" «TheMinorOf» (.node n%"InRadians" «InRadians» .leaf .leaf) .leaf)
-              (.node n%"new DOMRect" «new DOMRect» (.node n%"new DOMQuad" «new DOMQuad» .leaf .leaf)
+              (.node n%"TheMinorOf" «TheMinorOf» (.node n%"InRadians" «InRadians» .leaf .leaf)
+                (.node n%"IsNotFinite" «IsNotFinite» .leaf .leaf))
+              (.node n%"new DOMQuad" «new DOMQuad» (.node n%"TheValuesOf" «TheValuesOf» .leaf .leaf)
                 .leaf))
-            (.node n%"TheProductOf" «TheProductOf»
-              (.node n%"TheInverseOf" «TheInverseOf»
-                (.node n%"PostMultiply" «PostMultiply» .leaf .leaf) .leaf)
-              (.node n%"new DOMMatrix" «new DOMMatrix»
-                (.node n%"new DOMPoint" «new DOMPoint» .leaf .leaf) .leaf)))
-          (.node n%"get DOMQuad.p2" «get DOMQuad.p2»
-            (.node n%"NaNSafeMaximum" «NaNSafeMaximum»
-              (.node n%"AbstractMatrix" «AbstractMatrix»
-                (.node n%"set DOMRect.y" «set DOMRect.y» .leaf .leaf) .leaf)
-              (.node n%"get DOMQuad.p1" «get DOMQuad.p1»
-                (.node n%"NaNSafeMinimum" «NaNSafeMinimum» .leaf .leaf) .leaf))
-            (.node n%"set DOMPoint.w" «set DOMPoint.w»
-              (.node n%"get DOMQuad.p4" «get DOMQuad.p4»
-                (.node n%"get DOMQuad.p3" «get DOMQuad.p3» .leaf .leaf) .leaf)
-              (.node n%"set DOMPoint.x" «set DOMPoint.x» .leaf .leaf))))
-        (.node n%"DOMRectList.item" «DOMRectList.item»
-          (.node n%"set DOMMatrix.a" «set DOMMatrix.a»
-            (.node n%"CreateA3dMatrix" «CreateA3dMatrix»
+            (.node n%"TheInverseOf" «TheInverseOf»
+              (.node n%"PostMultiply" «PostMultiply»
+                (.node n%"IsInvertible" «IsInvertible» .leaf .leaf) .leaf)
+              (.node n%"new DOMPoint" «new DOMPoint»
+                (.node n%"TheProductOf" «TheProductOf» .leaf .leaf) .leaf)))
+          (.node n%"get DOMQuad.p1" «get DOMQuad.p1»
+            (.node n%"AbstractMatrix" «AbstractMatrix»
+              (.node n%"set DOMRect.x" «set DOMRect.x»
+                (.node n%"new DOMMatrix" «new DOMMatrix» .leaf .leaf)
+                (.node n%"set DOMRect.y" «set DOMRect.y» .leaf .leaf))
+              (.node n%"NaNSafeMinimum" «NaNSafeMinimum»
+                (.node n%"NaNSafeMaximum" «NaNSafeMaximum» .leaf .leaf) .leaf))
+            (.node n%"get DOMQuad.p4" «get DOMQuad.p4»
+              (.node n%"get DOMQuad.p3" «get DOMQuad.p3»
+                (.node n%"get DOMQuad.p2" «get DOMQuad.p2» .leaf .leaf) .leaf)
+              (.node n%"set DOMPoint.x" «set DOMPoint.x»
+                (.node n%"set DOMPoint.w" «set DOMPoint.w» .leaf .leaf) .leaf))))
+        (.node n%"IsAnAbsoluteUnit" «IsAnAbsoluteUnit»
+          (.node n%"set DOMMatrix.b" «set DOMMatrix.b»
+            (.node n%"initial DOMQuad" «initial DOMQuad»
               (.node n%"CreateA2dMatrix" «CreateA2dMatrix»
-                (.node n%"set DOMPoint.z" «set DOMPoint.z» .leaf .leaf) .leaf)
-              (.node n%"initial DOMRect" «initial DOMRect»
-                (.node n%"initial DOMQuad" «initial DOMQuad» .leaf .leaf) .leaf))
-            (.node n%"set DOMMatrix.d" «set DOMMatrix.d»
-              (.node n%"set DOMMatrix.c" «set DOMMatrix.c»
-                (.node n%"set DOMMatrix.b" «set DOMMatrix.b» .leaf .leaf) .leaf)
-              (.node n%"set DOMMatrix.f" «set DOMMatrix.f»
-                (.node n%"set DOMMatrix.e" «set DOMMatrix.e» .leaf .leaf) .leaf)))
+                (.node n%"set DOMPoint.z" «set DOMPoint.z» .leaf .leaf)
+                (.node n%"CreateA3dMatrix" «CreateA3dMatrix» .leaf .leaf))
+              (.node n%"set DOMMatrix.a" «set DOMMatrix.a»
+                (.node n%"initial DOMRect" «initial DOMRect» .leaf .leaf) .leaf))
+            (.node n%"set DOMMatrix.e" «set DOMMatrix.e»
+              (.node n%"set DOMMatrix.d" «set DOMMatrix.d»
+                (.node n%"set DOMMatrix.c" «set DOMMatrix.c» .leaf .leaf) .leaf)
+              (.node n%"DOMRectList.item" «DOMRectList.item»
+                (.node n%"set DOMMatrix.f" «set DOMMatrix.f» .leaf .leaf) .leaf)))
           (.node n%"initial DOMPoint" «initial DOMPoint»
             (.node n%"The3DScaleMatrix" «The3DScaleMatrix»
               (.node n%"The2DSkewYMatrix" «The2DSkewYMatrix»
                 (.node n%"The2DSkewXMatrix" «The2DSkewXMatrix» .leaf .leaf) .leaf)
               (.node n%"ValidateAndFixup" «ValidateAndFixup»
                 (.node n%"TheDeterminantOf" «TheDeterminantOf» .leaf .leaf) .leaf))
-            (.node n%"set DOMMatrix.m11" «set DOMMatrix.m11»
-              (.node n%"initial DOMMatrix" «initial DOMMatrix»
-                (.node n%"DOMQuad.getBounds" «DOMQuad.getBounds» .leaf .leaf) .leaf)
-              (.node n%"set DOMMatrix.m12" «set DOMMatrix.m12» .leaf .leaf)))))
-      (.node n%"new DOMRectReadOnly" «new DOMRectReadOnly»
-        (.node n%"set DOMMatrix.m43" «set DOMMatrix.m43»
-          (.node n%"set DOMMatrix.m31" «set DOMMatrix.m31»
-            (.node n%"set DOMMatrix.m22" «set DOMMatrix.m22»
+            (.node n%"initial DOMMatrix" «initial DOMMatrix»
+              (.node n%"DOMQuad.getBounds" «DOMQuad.getBounds»
+                (.node n%"AsALanguageNumber" «AsALanguageNumber» .leaf .leaf) .leaf)
+              (.node n%"set DOMMatrix.m12" «set DOMMatrix.m12»
+                (.node n%"set DOMMatrix.m11" «set DOMMatrix.m11» .leaf .leaf) .leaf)))))
+      (.node n%"DOMMatrix.invertSelf" «DOMMatrix.invertSelf»
+        (.node n%"set DOMMatrix.m44" «set DOMMatrix.m44»
+          (.node n%"set DOMMatrix.m32" «set DOMMatrix.m32»
+            (.node n%"set DOMMatrix.m23" «set DOMMatrix.m23»
               (.node n%"set DOMMatrix.m21" «set DOMMatrix.m21»
-                (.node n%"set DOMMatrix.m14" «set DOMMatrix.m14» .leaf .leaf) .leaf)
-              (.node n%"set DOMMatrix.m24" «set DOMMatrix.m24»
-                (.node n%"set DOMMatrix.m23" «set DOMMatrix.m23» .leaf .leaf) .leaf))
-            (.node n%"set DOMMatrix.m34" «set DOMMatrix.m34»
-              (.node n%"set DOMMatrix.m33" «set DOMMatrix.m33»
-                (.node n%"set DOMMatrix.m32" «set DOMMatrix.m32» .leaf .leaf) .leaf)
-              (.node n%"set DOMMatrix.m42" «set DOMMatrix.m42»
-                (.node n%"set DOMMatrix.m41" «set DOMMatrix.m41» .leaf .leaf) .leaf)))
-          (.node n%"DOMMatrix.skewXSelf" «DOMMatrix.skewXSelf»
-            (.node n%"ValidateAndFixup2D" «ValidateAndFixup2D»
-              (.node n%"set DOMRect.width" «set DOMRect.width»
-                (.node n%"set DOMMatrix.m44" «set DOMMatrix.m44» .leaf .leaf) .leaf)
-              (.node n%"DOMMatrix.scaleSelf" «DOMMatrix.scaleSelf»
-                (.node n%"set DOMRect.height" «set DOMRect.height» .leaf .leaf) .leaf))
-            (.node n%"The3DRotationMatrix" «The3DRotationMatrix»
-              (.node n%"The2DRotationMatrix" «The2DRotationMatrix»
-                (.node n%"DOMMatrix.skewYSelf" «DOMMatrix.skewYSelf» .leaf .leaf) .leaf)
-              (.node n%"initial DOMRectList" «initial DOMRectList» .leaf .leaf))))
-        (.node n%"get DOMPointReadOnly.x" «get DOMPointReadOnly.x»
-          (.node n%"get DOMRectReadOnly.x" «get DOMRectReadOnly.x»
-            (.node n%"The4x4IdentityMatrix" «The4x4IdentityMatrix»
-              (.node n%"DOMMatrix.rotateSelf" «DOMMatrix.rotateSelf»
-                (.node n%"DOMMatrix.invertSelf" «DOMMatrix.invertSelf» .leaf .leaf) .leaf)
-              (.node n%"DOMMatrix.scale3dSelf" «DOMMatrix.scale3dSelf»
-                (.node n%"new DOMPointReadOnly" «new DOMPointReadOnly» .leaf .leaf) .leaf))
-            (.node n%"DOMMatrix.multiplySelf" «DOMMatrix.multiplySelf»
-              (.node n%"new DOMMatrixReadOnly" «new DOMMatrixReadOnly»
-                (.node n%"get DOMRectReadOnly.y" «get DOMRectReadOnly.y» .leaf .leaf) .leaf)
-              (.node n%"get DOMPointReadOnly.w" «get DOMPointReadOnly.w»
-                (.node n%"The3DTranslationMatrix" «The3DTranslationMatrix» .leaf .leaf) .leaf)))
-          (.node n%"DOMMatrixReadOnly.flipY" «DOMMatrixReadOnly.flipY»
-            (.node n%"get DOMRectList.length" «get DOMRectList.length»
-              (.node n%"get DOMPointReadOnly.z" «get DOMPointReadOnly.z»
-                (.node n%"get DOMPointReadOnly.y" «get DOMPointReadOnly.y» .leaf .leaf) .leaf)
-              (.node n%"DOMMatrixReadOnly.flipX" «DOMMatrixReadOnly.flipX»
-                (.node n%"DOMMatrix.translateSelf" «DOMMatrix.translateSelf» .leaf .leaf) .leaf))
-            (.node n%"DOMMatrixReadOnly.skewY" «DOMMatrixReadOnly.skewY»
-              (.node n%"DOMMatrixReadOnly.skewX" «DOMMatrixReadOnly.skewX»
-                (.node n%"DOMMatrixReadOnly.scale" «DOMMatrixReadOnly.scale» .leaf .leaf) .leaf)
-              (.node n%"get DOMMatrixReadOnly.a" «get DOMMatrixReadOnly.a» .leaf .leaf))))))
-    (.node n%"TheProductWithAColumnVector" «TheProductWithAColumnVector»
-      (.node n%"get DOMMatrixReadOnly.m14" «get DOMMatrixReadOnly.m14»
-        (.node n%"TheElementsAfterAScaling" «TheElementsAfterAScaling»
-          (.node n%"initial DOMRectReadOnly" «initial DOMRectReadOnly»
-            (.node n%"get DOMMatrixReadOnly.e" «get DOMMatrixReadOnly.e»
-              (.node n%"get DOMMatrixReadOnly.d" «get DOMMatrixReadOnly.d»
-                (.node n%"get DOMMatrixReadOnly.c" «get DOMMatrixReadOnly.c» .leaf .leaf) .leaf)
-              (.node n%"get DOMRectReadOnly.top" «get DOMRectReadOnly.top»
-                (.node n%"get DOMMatrixReadOnly.f" «get DOMMatrixReadOnly.f» .leaf .leaf) .leaf))
-            (.node n%"static DOMRect.fromRect" «static DOMRect.fromRect»
-              (.node n%"static DOMQuad.fromRect" «static DOMQuad.fromRect»
-                (.node n%"static DOMQuad.fromQuad" «static DOMQuad.fromQuad» .leaf .leaf) .leaf)
-              (.node n%"DOMMatrixReadOnly.rotate" «DOMMatrixReadOnly.rotate»
-                (.node n%"DOMMatrix.setMatrixValue" «DOMMatrix.setMatrixValue» .leaf .leaf) .leaf)))
-          (.node n%"DOMMatrixReadOnly.scale3d" «DOMMatrixReadOnly.scale3d»
-            (.node n%"initial DOMPointReadOnly" «initial DOMPointReadOnly»
+                (.node n%"set DOMMatrix.m14" «set DOMMatrix.m14» .leaf .leaf)
+                (.node n%"set DOMMatrix.m22" «set DOMMatrix.m22» .leaf .leaf))
+              (.node n%"set DOMMatrix.m31" «set DOMMatrix.m31»
+                (.node n%"set DOMMatrix.m24" «set DOMMatrix.m24» .leaf .leaf) .leaf))
+            (.node n%"set DOMMatrix.m41" «set DOMMatrix.m41»
+              (.node n%"set DOMMatrix.m34" «set DOMMatrix.m34»
+                (.node n%"set DOMMatrix.m33" «set DOMMatrix.m33» .leaf .leaf) .leaf)
+              (.node n%"set DOMMatrix.m43" «set DOMMatrix.m43»
+                (.node n%"set DOMMatrix.m42" «set DOMMatrix.m42» .leaf .leaf) .leaf)))
+          (.node n%"DOMMatrix.skewYSelf" «DOMMatrix.skewYSelf»
+            (.node n%"set DOMRect.height" «set DOMRect.height»
+              (.node n%"TheSkewOfAFunction" «TheSkewOfAFunction»
+                (.node n%"set DOMRect.width" «set DOMRect.width» .leaf .leaf)
+                (.node n%"ValidateAndFixup2D" «ValidateAndFixup2D» .leaf .leaf))
+              (.node n%"DOMMatrix.skewXSelf" «DOMMatrix.skewXSelf»
+                (.node n%"DOMMatrix.scaleSelf" «DOMMatrix.scaleSelf» .leaf .leaf) .leaf))
+            (.node n%"TheScaleOfAFunction" «TheScaleOfAFunction»
+              (.node n%"The3DRotationMatrix" «The3DRotationMatrix»
+                (.node n%"The2DRotationMatrix" «The2DRotationMatrix» .leaf .leaf) .leaf)
+              (.node n%"new DOMRectReadOnly" «new DOMRectReadOnly»
+                (.node n%"initial DOMRectList" «initial DOMRectList» .leaf .leaf) .leaf))))
+        (.node n%"get DOMPointReadOnly.w" «get DOMPointReadOnly.w»
+          (.node n%"new DOMMatrixReadOnly" «new DOMMatrixReadOnly»
+            (.node n%"DOMMatrix.scale3dSelf" «DOMMatrix.scale3dSelf»
+              (.node n%"The4x4IdentityMatrix" «The4x4IdentityMatrix»
+                (.node n%"DOMMatrix.rotateSelf" «DOMMatrix.rotateSelf» .leaf .leaf)
+                (.node n%"new DOMPointReadOnly" «new DOMPointReadOnly» .leaf .leaf))
+              (.node n%"get DOMRectReadOnly.y" «get DOMRectReadOnly.y»
+                (.node n%"get DOMRectReadOnly.x" «get DOMRectReadOnly.x» .leaf .leaf) .leaf))
+            (.node n%"The4x4AbstractMatrixOf" «The4x4AbstractMatrixOf»
+              (.node n%"The3DTranslationMatrix" «The3DTranslationMatrix»
+                (.node n%"DOMMatrix.multiplySelf" «DOMMatrix.multiplySelf» .leaf .leaf) .leaf)
+              (.node n%"ThePerspectiveOfADepth" «ThePerspectiveOfADepth»
+                (.node n%"TheCurrentGlobalObject" «TheCurrentGlobalObject» .leaf .leaf) .leaf)))
+          (.node n%"DOMMatrixReadOnly.flipX" «DOMMatrixReadOnly.flipX»
+            (.node n%"get DOMPointReadOnly.z" «get DOMPointReadOnly.z»
+              (.node n%"get DOMPointReadOnly.y" «get DOMPointReadOnly.y»
+                (.node n%"get DOMPointReadOnly.x" «get DOMPointReadOnly.x» .leaf .leaf) .leaf)
+              (.node n%"DOMMatrix.translateSelf" «DOMMatrix.translateSelf»
+                (.node n%"get DOMRectList.length" «get DOMRectList.length» .leaf .leaf) .leaf))
+            (.node n%"DOMMatrixReadOnly.skewX" «DOMMatrixReadOnly.skewX»
+              (.node n%"DOMMatrixReadOnly.scale" «DOMMatrixReadOnly.scale»
+                (.node n%"DOMMatrixReadOnly.flipY" «DOMMatrixReadOnly.flipY» .leaf .leaf) .leaf)
+              (.node n%"HasAPercentageOfALength" «HasAPercentageOfALength»
+                (.node n%"DOMMatrixReadOnly.skewY" «DOMMatrixReadOnly.skewY» .leaf .leaf) .leaf))))))
+    (.node n%"get DOMRectReadOnly.height" «get DOMRectReadOnly.height»
+      (.node n%"TheTranslationOfAFunction" «TheTranslationOfAFunction»
+        (.node n%"DOMMatrix.setMatrixValue" «DOMMatrix.setMatrixValue»
+          (.node n%"get DOMMatrixReadOnly.f" «get DOMMatrixReadOnly.f»
+            (.node n%"get DOMMatrixReadOnly.c" «get DOMMatrixReadOnly.c»
+              (.node n%"get DOMMatrixReadOnly.a" «get DOMMatrixReadOnly.a»
+                (.node n%"TheGrammarOfTheProperty" «TheGrammarOfTheProperty» .leaf .leaf)
+                (.node n%"get DOMMatrixReadOnly.b" «get DOMMatrixReadOnly.b» .leaf .leaf))
+              (.node n%"get DOMMatrixReadOnly.e" «get DOMMatrixReadOnly.e»
+                (.node n%"get DOMMatrixReadOnly.d" «get DOMMatrixReadOnly.d» .leaf .leaf) .leaf))
+            (.node n%"static DOMQuad.fromQuad" «static DOMQuad.fromQuad»
+              (.node n%"initial DOMRectReadOnly" «initial DOMRectReadOnly»
+                (.node n%"get DOMRectReadOnly.top" «get DOMRectReadOnly.top» .leaf .leaf) .leaf)
+              (.node n%"static DOMRect.fromRect" «static DOMRect.fromRect»
+                (.node n%"static DOMQuad.fromRect" «static DOMQuad.fromRect» .leaf .leaf) .leaf)))
+          (.node n%"initial DOMPointReadOnly" «initial DOMPointReadOnly»
+            (.node n%"TheFunctionsOfATransform" «TheFunctionsOfATransform»
+              (.node n%"The4x4AbstractMatricesOf" «The4x4AbstractMatricesOf»
+                (.node n%"DOMMatrixReadOnly.rotate" «DOMMatrixReadOnly.rotate» .leaf .leaf)
+                (.node n%"TheElementsAfterAScaling" «TheElementsAfterAScaling» .leaf .leaf))
               (.node n%"get DOMRectReadOnly.left" «get DOMRectReadOnly.left»
-                (.node n%"TheObjectWithTheValuesOf" «TheObjectWithTheValuesOf» .leaf .leaf) .leaf)
+                (.node n%"TheObjectWithTheValuesOf" «TheObjectWithTheValuesOf» .leaf .leaf) .leaf))
+            (.node n%"DOMMatrixReadOnly.scale3d" «DOMMatrixReadOnly.scale3d»
               (.node n%"DOMMatrixReadOnly.inverse" «DOMMatrixReadOnly.inverse»
-                (.node n%"DOMMatrix.preMultiplySelf" «DOMMatrix.preMultiplySelf» .leaf .leaf) .leaf))
-            (.node n%"get DOMMatrixReadOnly.m12" «get DOMMatrixReadOnly.m12»
-              (.node n%"get DOMMatrixReadOnly.m11" «get DOMMatrixReadOnly.m11»
-                (.node n%"TheProductFromLeftToRight" «TheProductFromLeftToRight» .leaf .leaf) .leaf)
-              (.node n%"get DOMMatrixReadOnly.m13" «get DOMMatrixReadOnly.m13» .leaf .leaf))))
-        (.node n%"get DOMMatrixReadOnly.m44" «get DOMMatrixReadOnly.m44»
-          (.node n%"get DOMMatrixReadOnly.m32" «get DOMMatrixReadOnly.m32»
-            (.node n%"get DOMMatrixReadOnly.m23" «get DOMMatrixReadOnly.m23»
+                (.node n%"DOMMatrix.preMultiplySelf" «DOMMatrix.preMultiplySelf» .leaf .leaf) .leaf)
+              (.node n%"TheProductFromLeftToRight" «TheProductFromLeftToRight»
+                (.node n%"TheFactorOfAnAbsoluteUnit" «TheFactorOfAnAbsoluteUnit» .leaf .leaf) .leaf))))
+        (.node n%"get DOMMatrixReadOnly.m41" «get DOMMatrixReadOnly.m41»
+          (.node n%"get DOMMatrixReadOnly.m23" «get DOMMatrixReadOnly.m23»
+            (.node n%"get DOMMatrixReadOnly.m14" «get DOMMatrixReadOnly.m14»
+              (.node n%"get DOMMatrixReadOnly.m12" «get DOMMatrixReadOnly.m12»
+                (.node n%"get DOMMatrixReadOnly.m11" «get DOMMatrixReadOnly.m11» .leaf .leaf)
+                (.node n%"get DOMMatrixReadOnly.m13" «get DOMMatrixReadOnly.m13» .leaf .leaf))
               (.node n%"get DOMMatrixReadOnly.m22" «get DOMMatrixReadOnly.m22»
-                (.node n%"get DOMMatrixReadOnly.m21" «get DOMMatrixReadOnly.m21» .leaf .leaf) .leaf)
+                (.node n%"get DOMMatrixReadOnly.m21" «get DOMMatrixReadOnly.m21» .leaf .leaf) .leaf))
+            (.node n%"get DOMMatrixReadOnly.m32" «get DOMMatrixReadOnly.m32»
               (.node n%"get DOMMatrixReadOnly.m31" «get DOMMatrixReadOnly.m31»
-                (.node n%"get DOMMatrixReadOnly.m24" «get DOMMatrixReadOnly.m24» .leaf .leaf) .leaf))
-            (.node n%"get DOMMatrixReadOnly.m41" «get DOMMatrixReadOnly.m41»
+                (.node n%"get DOMMatrixReadOnly.m24" «get DOMMatrixReadOnly.m24» .leaf .leaf) .leaf)
               (.node n%"get DOMMatrixReadOnly.m34" «get DOMMatrixReadOnly.m34»
-                (.node n%"get DOMMatrixReadOnly.m33" «get DOMMatrixReadOnly.m33» .leaf .leaf) .leaf)
+                (.node n%"get DOMMatrixReadOnly.m33" «get DOMMatrixReadOnly.m33» .leaf .leaf) .leaf)))
+          (.node n%"initial DOMMatrixReadOnly" «initial DOMMatrixReadOnly»
+            (.node n%"get DOMMatrixReadOnly.m44" «get DOMMatrixReadOnly.m44»
               (.node n%"get DOMMatrixReadOnly.m43" «get DOMMatrixReadOnly.m43»
-                (.node n%"get DOMMatrixReadOnly.m42" «get DOMMatrixReadOnly.m42» .leaf .leaf) .leaf)))
-          (.node n%"TransformAPointWithAMatrix" «TransformAPointWithAMatrix»
-            (.node n%"initial DOMMatrixReadOnly" «initial DOMMatrixReadOnly»
+                (.node n%"get DOMMatrixReadOnly.m42" «get DOMMatrixReadOnly.m42» .leaf .leaf) .leaf)
               (.node n%"get DOMRectReadOnly.width" «get DOMRectReadOnly.width»
-                (.node n%"get DOMRectReadOnly.right" «get DOMRectReadOnly.right» .leaf .leaf) .leaf)
+                (.node n%"get DOMRectReadOnly.right" «get DOMRectReadOnly.right» .leaf .leaf) .leaf))
+            (.node n%"TransformAPointWithAMatrix" «TransformAPointWithAMatrix»
               (.node n%"DOMMatrixReadOnly.multiply" «DOMMatrixReadOnly.multiply»
-                (.node n%"static DOMPoint.fromPoint" «static DOMPoint.fromPoint» .leaf .leaf) .leaf))
-            (.node n%"get DOMRectReadOnly.height" «get DOMRectReadOnly.height»
+                (.node n%"static DOMPoint.fromPoint" «static DOMPoint.fromPoint» .leaf .leaf) .leaf)
               (.node n%"get DOMRectReadOnly.bottom" «get DOMRectReadOnly.bottom»
                 (.node n%"get DOMMatrixReadOnly.is2D" «get DOMMatrixReadOnly.is2D» .leaf .leaf)
-                .leaf)
-              (.node n%"DOMMatrixReadOnly.translate" «DOMMatrixReadOnly.translate» .leaf .leaf)))))
-      (.node n%"get DOMMatrixReadOnly.isIdentity" «get DOMMatrixReadOnly.isIdentity»
-        (.node n%"TheSerializationStepsOfDOMPoint" «TheSerializationStepsOfDOMPoint»
-          (.node n%"TheElementsInColumnMajorOrder" «TheElementsInColumnMajorOrder»
-            (.node n%"TheElementsAfterATranslation" «TheElementsAfterATranslation»
-              (.node n%"ANewDOMMatrixWithTheValuesOf" «ANewDOMMatrixWithTheValuesOf»
-                (.node n%"static DOMMatrix.fromMatrix" «static DOMMatrix.fromMatrix» .leaf .leaf)
-                .leaf)
-              (.node n%"DOMMatrix.rotateAxisAngleSelf" «DOMMatrix.rotateAxisAngleSelf»
-                (.node n%"CreateADOMRectFromADictionary" «CreateADOMRectFromADictionary» .leaf .leaf)
+                .leaf)))))
+      (.node n%"TheDeserializationStepsOfDOMRect" «TheDeserializationStepsOfDOMRect»
+        (.node n%"TheSerializationStepsOfDOMRect" «TheSerializationStepsOfDOMRect»
+          (.node n%"CreateADOMRectFromADictionary" «CreateADOMRectFromADictionary»
+            (.node n%"static DOMMatrix.fromMatrix" «static DOMMatrix.fromMatrix»
+              (.node n%"NumbersOfTransformArguments" «NumbersOfTransformArguments»
+                (.node n%"DOMMatrixReadOnly.translate" «DOMMatrixReadOnly.translate» .leaf .leaf)
+                (.node n%"TheProductWithAColumnVector" «TheProductWithAColumnVector» .leaf .leaf))
+              (.node n%"TheElementsAfterATranslation" «TheElementsAfterATranslation»
+                (.node n%"ANewDOMMatrixWithTheValuesOf" «ANewDOMMatrixWithTheValuesOf» .leaf .leaf)
                 .leaf))
-            (.node n%"TheSerializationStepsOfDOMQuad" «TheSerializationStepsOfDOMQuad»
-              (.node n%"DOMMatrix.rotateFromVectorSelf" «DOMMatrix.rotateFromVectorSelf»
-                (.node n%"CreateADOMPointFromADictionary" «CreateADOMPointFromADictionary» .leaf
-                  .leaf) .leaf)
-              (.node n%"CreateADOMMatrixFromADictionary" «CreateADOMMatrixFromADictionary»
-                (.node n%"TheSerializationStepsOfDOMRect" «TheSerializationStepsOfDOMRect» .leaf
+            (.node n%"CreateADOMPointFromADictionary" «CreateADOMPointFromADictionary»
+              (.node n%"TheElementsInColumnMajorOrder" «TheElementsInColumnMajorOrder»
+                (.node n%"DOMMatrix.rotateAxisAngleSelf" «DOMMatrix.rotateAxisAngleSelf» .leaf .leaf)
+                .leaf)
+              (.node n%"TheSerializationStepsOfDOMQuad" «TheSerializationStepsOfDOMQuad»
+                (.node n%"DOMMatrix.rotateFromVectorSelf" «DOMMatrix.rotateFromVectorSelf» .leaf
                   .leaf) .leaf)))
-          (.node n%"ParseAStringIntoAnAbstractMatrix" «ParseAStringIntoAnAbstractMatrix»
-            (.node n%"DOMMatrixReadOnly.toFloat64Array" «DOMMatrixReadOnly.toFloat64Array»
+          (.node n%"DOMMatrixReadOnly.toFloat64Array" «DOMMatrixReadOnly.toFloat64Array»
+            (.node n%"TheSerializationStepsOfDOMPoint" «TheSerializationStepsOfDOMPoint»
+              (.node n%"HasALengthWithoutAnAbsoluteUnit" «HasALengthWithoutAnAbsoluteUnit»
+                (.node n%"CreateADOMMatrixFromADictionary" «CreateADOMMatrixFromADictionary» .leaf
+                  .leaf) .leaf)
               (.node n%"DOMMatrixReadOnly.toFloat32Array" «DOMMatrixReadOnly.toFloat32Array»
                 (.node n%"static DOMRectReadOnly.fromRect" «static DOMRectReadOnly.fromRect» .leaf
-                  .leaf) .leaf)
+                  .leaf) .leaf))
+            (.node n%"ParseAStringIntoAnAbstractMatrix" «ParseAStringIntoAnAbstractMatrix»
               (.node n%"DOMPointReadOnly.matrixTransform" «DOMPointReadOnly.matrixTransform»
                 (.node n%"DOMMatrixReadOnly.transformPoint" «DOMMatrixReadOnly.transformPoint» .leaf
-                  .leaf) .leaf))
-            (.node n%"TheDeserializationStepsOfDOMRect" «TheDeserializationStepsOfDOMRect»
+                  .leaf) .leaf)
               (.node n%"TheDeserializationStepsOfDOMQuad" «TheDeserializationStepsOfDOMQuad»
                 (.node n%"SetTheElementsInColumnMajorOrder" «SetTheElementsInColumnMajorOrder» .leaf
-                  .leaf) .leaf)
-              (.node n%"TheSerializationStepsOfDOMMatrix" «TheSerializationStepsOfDOMMatrix» .leaf
-                .leaf))))
+                  .leaf) .leaf))))
         (.node n%"CreateADOMRectReadOnlyFromADictionary" «CreateADOMRectReadOnlyFromADictionary»
-          (.node n%"static DOMMatrix.fromFloat64Array" «static DOMMatrix.fromFloat64Array»
-            (.node n%"DOMMatrixReadOnly.scaleNonUniform" «DOMMatrixReadOnly.scaleNonUniform»
-              (.node n%"DOMMatrixReadOnly.rotateAxisAngle" «DOMMatrixReadOnly.rotateAxisAngle»
+          (.node n%"static DOMMatrix.fromFloat32Array" «static DOMMatrix.fromFloat32Array»
+            (.node n%"DOMMatrixReadOnly.rotateAxisAngle" «DOMMatrixReadOnly.rotateAxisAngle»
+              (.node n%"get DOMMatrixReadOnly.isIdentity" «get DOMMatrixReadOnly.isIdentity»
+                (.node n%"TheSerializationStepsOfDOMMatrix" «TheSerializationStepsOfDOMMatrix» .leaf
+                  .leaf)
                 (.node n%"CreateADOMMatrixFromA2DDictionary" «CreateADOMMatrixFromA2DDictionary»
-                  .leaf .leaf) .leaf)
-              (.node n%"static DOMMatrix.fromFloat32Array" «static DOMMatrix.fromFloat32Array»
-                (.node n%"TheDeserializationStepsOfDOMPoint" «TheDeserializationStepsOfDOMPoint»
+                  .leaf .leaf))
+              (.node n%"TheDeserializationStepsOfDOMPoint" «TheDeserializationStepsOfDOMPoint»
+                (.node n%"DOMMatrixReadOnly.scaleNonUniform" «DOMMatrixReadOnly.scaleNonUniform»
                   .leaf .leaf) .leaf))
-            (.node n%"TheDeserializationStepsOfDOMMatrix" «TheDeserializationStepsOfDOMMatrix»
-              (.node n%"DOMMatrixReadOnly.rotateFromVector" «DOMMatrixReadOnly.rotateFromVector»
-                (.node n%"static DOMPointReadOnly.fromPoint" «static DOMPointReadOnly.fromPoint»
+            (.node n%"DOMMatrixReadOnly.rotateFromVector" «DOMMatrixReadOnly.rotateFromVector»
+              (.node n%"static DOMPointReadOnly.fromPoint" «static DOMPointReadOnly.fromPoint»
+                (.node n%"static DOMMatrix.fromFloat64Array" «static DOMMatrix.fromFloat64Array»
                   .leaf .leaf) .leaf)
               (.node n%"static DOMMatrixReadOnly.fromMatrix" «static DOMMatrixReadOnly.fromMatrix»
-                .leaf .leaf)))
+                (.node n%"TheDeserializationStepsOfDOMMatrix" «TheDeserializationStepsOfDOMMatrix»
+                  .leaf .leaf) .leaf)))
           (.node n%"CreateADOMMatrixReadOnlyFromA2DDictionary"
             «CreateADOMMatrixReadOnlyFromA2DDictionary»
             (.node n%"CreateADOMQuadFromADOMQuadInitDictionary"
@@ -222,8 +241,10 @@ def algs : NameMap Alg :=
                 «static DOMMatrixReadOnly.fromFloat64Array»
                 (.node n%"static DOMMatrixReadOnly.fromFloat32Array"
                   «static DOMMatrixReadOnly.fromFloat32Array» .leaf .leaf) .leaf)
-              (.node n%"StringificationBehaviorOfDOMMatrixReadOnly"
-                «StringificationBehaviorOfDOMMatrixReadOnly» .leaf .leaf))))))
+              (.node n%"ConsistsOfAnyThreeDimensionalTransformFunctions"
+                «ConsistsOfAnyThreeDimensionalTransformFunctions»
+                (.node n%"stringification behavior of DOMMatrixReadOnly"
+                  «stringification behavior of DOMMatrixReadOnly» .leaf .leaf) .leaf))))))
 
 /-- The syntax-directed operations, by name. -/
 def sdos : NameMap Sdo :=

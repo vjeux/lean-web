@@ -60,7 +60,7 @@ def «UpdateTheCurrentTranslationOfADocument» : Alg :=
       [
         .lets 0x01 [n%"a", n%"b", n%"c", n%"d", n%"e", n%"f"]
           (.call n%"TheMagnificationAndPanningTransformFor" [.var n%"thisObject"]),
-        .let_ 0x02 n%"element" (.call n%"TheOutermostSVGElement" [.var n%"thisObject"]),
+        .let_ 0x02 n%"element" (.call n%"TheOutermostSVGElementOf" [.var n%"thisObject"]),
         .set 0x03
           (.field (.field (.var n%"element") n%"current translate point object") n%"x coordinate")
           (.var n%"e"),
@@ -119,7 +119,7 @@ def «FindTheIntersectingOrEnclosedDescendants» : Alg :=
                         .let_ 0x030301 n%"region"
                           (.call n%"TheShapeThatIsSensitiveToHitDetection" [.var n%"child"]),
                         .set 0x030302 (.var n%"region")
-                          (.call n%"TransformedInto"
+                          (.call n%"TheShapeInTheSpaceOf"
                             [.var n%"region", .var n%"child", .var n%"ancestor"]),
                         .if_ 0x030303
                           (.and
@@ -218,7 +218,7 @@ def «GetIntersectionListOrGetEnclosureList» : Alg :=
                               .act 0x00 .append
                                 [.var n%"descendant", .var n%"the descendant there are"]] []],
                       .return_ 0x00 (.var n%"the descendant there are")]) []))] [],
-        .return_ 0x03 (.call n%"AStaticNodeListOf" [.var n%"descendants"])] }
+        .return_ 0x03 (.call n%"AStaticNodeListOf" [.var n%"descendants", .var n%"thisObject"])] }
 
 set_option exponentiation.threshold 16777216 in
 def «CheckIntersectionOrCheckEnclosure» : Alg :=

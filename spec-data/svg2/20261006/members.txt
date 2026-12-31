@@ -26,3 +26,11 @@ SVGTransformList.initialize: SVGLengthList.initialize
 SVGTransformList.insertItemBefore: SVGLengthList.insertItemBefore
 SVGTransformList.removeItem: SVGLengthList.removeItem
 SVGTransformList.replaceItem: SVGLengthList.replaceItem
+get SVGNumberList.length: get SVGLengthList.length
+get SVGNumberList.numberOfItems: get SVGLengthList.numberOfItems
+get SVGPointList.length: get SVGLengthList.length
+get SVGPointList.numberOfItems: get SVGLengthList.numberOfItems
+get SVGStringList.length: get SVGLengthList.length
+get SVGStringList.numberOfItems: get SVGLengthList.numberOfItems
+get SVGTransformList.length: get SVGLengthList.length
+get SVGTransformList.numberOfItems: get SVGLengthList.numberOfItems

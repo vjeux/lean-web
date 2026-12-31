@@ -1,0 +1,525 @@
+# The attributes of the interfaces: each gives an object that reflects a content attribute, as SVG 2 has it.
+
+prose InterfaceSVGFilterElement: Corresponds to attribute filterUnits on the given filter element. Takes one of the constants defined in SVGUnitTypes.
+
+  operation get SVGFilterElement.filterUnits(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedEnumeration", "filterUnits")
+
+prose InterfaceSVGFilterElement: Corresponds to attribute primitiveUnits on the given filter element. Takes one of the constants defined in SVGUnitTypes.
+
+  operation get SVGFilterElement.primitiveUnits(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedEnumeration", "primitiveUnits")
+
+prose InterfaceSVGFilterElement: Corresponds to attribute x on the given filter element.
+
+  operation get SVGFilterElement.x(thisObject)
+    return AnAnimatedLengthReflecting(thisObject, "x")
+
+prose InterfaceSVGFilterElement: Corresponds to attribute y on the given filter element.
+
+  operation get SVGFilterElement.y(thisObject)
+    return AnAnimatedLengthReflecting(thisObject, "y")
+
+prose InterfaceSVGFilterElement: Corresponds to attribute width on the given filter element.
+
+  operation get SVGFilterElement.width(thisObject)
+    return AnAnimatedLengthReflecting(thisObject, "width")
+
+prose InterfaceSVGFilterElement: Corresponds to attribute height on the given filter element.
+
+  operation get SVGFilterElement.height(thisObject)
+    return AnAnimatedLengthReflecting(thisObject, "height")
+
+prose InterfaceSVGFilterPrimitiveStandardAttributes: Corresponds to attribute x on the given element.
+
+  operation get SVGFilterPrimitiveStandardAttributes.x(thisObject)
+    return AnAnimatedLengthReflecting(thisObject, "x")
+
+prose InterfaceSVGFilterPrimitiveStandardAttributes: Corresponds to attribute y on the given element.
+
+  operation get SVGFilterPrimitiveStandardAttributes.y(thisObject)
+    return AnAnimatedLengthReflecting(thisObject, "y")
+
+prose InterfaceSVGFilterPrimitiveStandardAttributes: Corresponds to attribute width on the given element.
+
+  operation get SVGFilterPrimitiveStandardAttributes.width(thisObject)
+    return AnAnimatedLengthReflecting(thisObject, "width")
+
+prose InterfaceSVGFilterPrimitiveStandardAttributes: Corresponds to attribute height on the given element.
+
+  operation get SVGFilterPrimitiveStandardAttributes.height(thisObject)
+    return AnAnimatedLengthReflecting(thisObject, "height")
+
+prose InterfaceSVGFilterPrimitiveStandardAttributes: Corresponds to attribute result on the given element.
+
+  operation get SVGFilterPrimitiveStandardAttributes.result(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedString", "result")
+
+prose InterfaceSVGFEBlendElement: Corresponds to attribute in on the given feBlend element.
+
+  operation get SVGFEBlendElement.in1(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedString", "in")
+
+prose InterfaceSVGFEBlendElement: Corresponds to attribute in2 on the given feBlend element.
+
+  operation get SVGFEBlendElement.in2(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedString", "in2")
+
+prose InterfaceSVGFEBlendElement: Corresponds to attribute mode on the given feBlend element. Takes one of the SVG_FEBLEND_MODE_* constants defined on this interface.
+
+  operation get SVGFEBlendElement.mode(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedEnumeration", "mode")
+
+prose InterfaceSVGFEColorMatrixElement: Corresponds to attribute in on the given feColorMatrix element.
+
+  operation get SVGFEColorMatrixElement.in1(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedString", "in")
+
+prose InterfaceSVGFEColorMatrixElement: Corresponds to attribute type on the given feColorMatrix element. Takes one of the SVG_FECOLORMATRIX_TYPE_* constants defined on this interface.
+
+  operation get SVGFEColorMatrixElement.type(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedEnumeration", "type")
+
+prose InterfaceSVGFEColorMatrixElement: Corresponds to attribute values on the given feColorMatrix element.
+
+  operation get SVGFEColorMatrixElement.values(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedNumberList", "values")
+
+prose InterfaceSVGFEComponentTransferElement: Corresponds to attribute in on the given feComponentTransfer element.
+
+  operation get SVGFEComponentTransferElement.in1(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedString", "in")
+
+prose InterfaceSVGComponentTransferFunctionElement: Corresponds to attribute in on the given feComponentTransfer element. Takes one of the SVG_FECOMPONENTTRANSFER_TYPE_* constants defined on this interface.
+
+  operation get SVGComponentTransferFunctionElement.type(thisObject)
+    note "The text names the attribute in, which these elements don't have: docs/spec-issues/filter-type-of-a-transfer-function.md."
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedEnumeration", "type")
+
+prose InterfaceSVGComponentTransferFunctionElement: Corresponds to attribute tableValues on the given feComponentTransfer element. Takes one of the SVG_FECOLORMATRIX_TYPE_* constants defined on this interface.
+
+  operation get SVGComponentTransferFunctionElement.tableValues(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedNumberList", "tableValues")
+
+prose InterfaceSVGComponentTransferFunctionElement: Corresponds to attribute slope on the given feComponentTransfer element.
+
+  operation get SVGComponentTransferFunctionElement.slope(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedNumber", "slope")
+
+prose InterfaceSVGComponentTransferFunctionElement: Corresponds to attribute intercept on the given feComponentTransfer element.
+
+  operation get SVGComponentTransferFunctionElement.intercept(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedNumber", "intercept")
+
+prose InterfaceSVGComponentTransferFunctionElement: Corresponds to attribute amplitude on the given feComponentTransfer element.
+
+  operation get SVGComponentTransferFunctionElement.amplitude(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedNumber", "amplitude")
+
+prose InterfaceSVGComponentTransferFunctionElement: Corresponds to attribute exponent on the given feComponentTransfer element.
+
+  operation get SVGComponentTransferFunctionElement.exponent(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedNumber", "exponent")
+
+prose InterfaceSVGComponentTransferFunctionElement: Corresponds to attribute offset on the given feComponentTransfer element.
+
+  operation get SVGComponentTransferFunctionElement.offset(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedNumber", "offset")
+
+prose InterfaceSVGFECompositeElement: Corresponds to attribute in on the given feComposite element.
+
+  operation get SVGFECompositeElement.in1(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedString", "in")
+
+prose InterfaceSVGFECompositeElement: Corresponds to attribute in2 on the given feComposite element.
+
+  operation get SVGFECompositeElement.in2(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedString", "in2")
+
+prose InterfaceSVGFECompositeElement: Corresponds to attribute operator on the given feComposite element.
+
+  operation get SVGFECompositeElement.operator(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedEnumeration", "operator")
+
+prose InterfaceSVGFECompositeElement: Corresponds to attribute k1 on the given feComposite element.
+
+  operation get SVGFECompositeElement.k1(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedNumber", "k1")
+
+prose InterfaceSVGFECompositeElement: Corresponds to attribute k2 on the given feComposite element.
+
+  operation get SVGFECompositeElement.k2(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedNumber", "k2")
+
+prose InterfaceSVGFECompositeElement: Corresponds to attribute k3 on the given feComposite element.
+
+  operation get SVGFECompositeElement.k3(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedNumber", "k3")
+
+prose InterfaceSVGFECompositeElement: Corresponds to attribute k4 on the given feComposite element.
+
+  operation get SVGFECompositeElement.k4(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedNumber", "k4")
+
+prose InterfaceSVGFEConvolveMatrixElement: Corresponds to attribute in on the given feConvolveMatrix element.
+
+  operation get SVGFEConvolveMatrixElement.in1(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedString", "in")
+
+prose InterfaceSVGFEConvolveMatrixElement: Corresponds to attribute order on the given feConvolveMatrix element.
+
+  operation get SVGFEConvolveMatrixElement.orderX(thisObject)
+    return AnAnimatedNumberOfTwo(thisObject, "SVGAnimatedInteger", "order", ~first~)
+
+prose InterfaceSVGFEConvolveMatrixElement: Corresponds to attribute order on the given feConvolveMatrix element.
+
+  operation get SVGFEConvolveMatrixElement.orderY(thisObject)
+    return AnAnimatedNumberOfTwo(thisObject, "SVGAnimatedInteger", "order", ~second~)
+
+prose InterfaceSVGFEConvolveMatrixElement: Corresponds to attribute kernelMatrix on the given feConvolveMatrix element.
+
+  operation get SVGFEConvolveMatrixElement.kernelMatrix(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedNumberList", "kernelMatrix")
+
+prose InterfaceSVGFEConvolveMatrixElement: Corresponds to attribute divisor on the given feConvolveMatrix element.
+
+  operation get SVGFEConvolveMatrixElement.divisor(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedNumber", "divisor")
+
+prose InterfaceSVGFEConvolveMatrixElement: Corresponds to attribute bias on the given feConvolveMatrix element.
+
+  operation get SVGFEConvolveMatrixElement.bias(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedNumber", "bias")
+
+prose InterfaceSVGFEConvolveMatrixElement: Corresponds to attribute targetX on the given feConvolveMatrix element.
+
+  operation get SVGFEConvolveMatrixElement.targetX(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedInteger", "targetX")
+
+prose InterfaceSVGFEConvolveMatrixElement: Corresponds to attribute targetY on the given feConvolveMatrix element.
+
+  operation get SVGFEConvolveMatrixElement.targetY(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedInteger", "targetY")
+
+prose InterfaceSVGFEConvolveMatrixElement: Corresponds to attribute edgeMode on the given feConvolveMatrix element.
+
+  operation get SVGFEConvolveMatrixElement.edgeMode(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedEnumeration", "edgeMode")
+
+prose InterfaceSVGFEConvolveMatrixElement: Corresponds to attribute kernelUnitLength on the given feConvolveMatrix element.
+
+  operation get SVGFEConvolveMatrixElement.kernelUnitLengthX(thisObject)
+    return AnAnimatedNumberOfTwo(thisObject, "SVGAnimatedNumber", "kernelUnitLength", ~first~)
+
+prose InterfaceSVGFEConvolveMatrixElement: Corresponds to attribute kernelUnitLength on the given feConvolveMatrix element.
+
+  operation get SVGFEConvolveMatrixElement.kernelUnitLengthY(thisObject)
+    return AnAnimatedNumberOfTwo(thisObject, "SVGAnimatedNumber", "kernelUnitLength", ~second~)
+
+prose InterfaceSVGFEConvolveMatrixElement: Corresponds to attribute preserveAlpha on the given feConvolveMatrix element.
+
+  operation get SVGFEConvolveMatrixElement.preserveAlpha(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedBoolean", "preserveAlpha")
+
+prose InterfaceSVGFEDiffuseLightingElement: Corresponds to attribute in on the given feDiffuseLighting element.
+
+  operation get SVGFEDiffuseLightingElement.in1(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedString", "in")
+
+prose InterfaceSVGFEDiffuseLightingElement: Corresponds to attribute surfaceScale on the given feDiffuseLighting element.
+
+  operation get SVGFEDiffuseLightingElement.surfaceScale(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedNumber", "surfaceScale")
+
+prose InterfaceSVGFEDiffuseLightingElement: Corresponds to attribute diffuseConstant on the given feDiffuseLighting element.
+
+  operation get SVGFEDiffuseLightingElement.diffuseConstant(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedNumber", "diffuseConstant")
+
+prose InterfaceSVGFEDiffuseLightingElement: Corresponds to attribute kernelUnitLength on the given feDiffuseLighting element.
+
+  operation get SVGFEDiffuseLightingElement.kernelUnitLengthX(thisObject)
+    return AnAnimatedNumberOfTwo(thisObject, "SVGAnimatedNumber", "kernelUnitLength", ~first~)
+
+prose InterfaceSVGFEDiffuseLightingElement: Corresponds to attribute kernelUnitLength on the given feDiffuseLighting element.
+
+  operation get SVGFEDiffuseLightingElement.kernelUnitLengthY(thisObject)
+    return AnAnimatedNumberOfTwo(thisObject, "SVGAnimatedNumber", "kernelUnitLength", ~second~)
+
+prose InterfaceSVGFEDistantLightElement: Corresponds to attribute azimuth on the given feDistantLight element.
+
+  operation get SVGFEDistantLightElement.azimuth(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedNumber", "azimuth")
+
+prose InterfaceSVGFEDistantLightElement: Corresponds to attribute elevation on the given feDistantLight element.
+
+  operation get SVGFEDistantLightElement.elevation(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedNumber", "elevation")
+
+prose InterfaceSVGFEPointLightElement: Corresponds to attribute x on the given fePointLight element.
+
+  operation get SVGFEPointLightElement.x(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedNumber", "x")
+
+prose InterfaceSVGFEPointLightElement: Corresponds to attribute y on the given fePointLight element.
+
+  operation get SVGFEPointLightElement.y(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedNumber", "y")
+
+prose InterfaceSVGFEPointLightElement: Corresponds to attribute z on the given fePointLight element.
+
+  operation get SVGFEPointLightElement.z(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedNumber", "z")
+
+prose InterfaceSVGFESpotLightElement: Corresponds to attribute x on the given feSpotLight element.
+
+  operation get SVGFESpotLightElement.x(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedNumber", "x")
+
+prose InterfaceSVGFESpotLightElement: Corresponds to attribute y on the given feSpotLight element.
+
+  operation get SVGFESpotLightElement.y(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedNumber", "y")
+
+prose InterfaceSVGFESpotLightElement: Corresponds to attribute z on the given feSpotLight element.
+
+  operation get SVGFESpotLightElement.z(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedNumber", "z")
+
+prose InterfaceSVGFESpotLightElement: Corresponds to attribute pointsAtX on the given feSpotLight element.
+
+  operation get SVGFESpotLightElement.pointsAtX(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedNumber", "pointsAtX")
+
+prose InterfaceSVGFESpotLightElement: Corresponds to attribute pointsAtY on the given feSpotLight element.
+
+  operation get SVGFESpotLightElement.pointsAtY(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedNumber", "pointsAtY")
+
+prose InterfaceSVGFESpotLightElement: Corresponds to attribute pointsAtZ on the given feSpotLight element.
+
+  operation get SVGFESpotLightElement.pointsAtZ(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedNumber", "pointsAtZ")
+
+prose InterfaceSVGFESpotLightElement: Corresponds to attribute specularExponent on the given feSpotLight element.
+
+  operation get SVGFESpotLightElement.specularExponent(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedNumber", "specularExponent")
+
+prose InterfaceSVGFESpotLightElement: Corresponds to attribute limitingConeAngle on the given feSpotLight element.
+
+  operation get SVGFESpotLightElement.limitingConeAngle(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedNumber", "limitingConeAngle")
+
+prose InterfaceSVGFEDisplacementMapElement: Corresponds to attribute in on the given feDisplacementMap element.
+
+  operation get SVGFEDisplacementMapElement.in1(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedString", "in")
+
+prose InterfaceSVGFEDisplacementMapElement: Corresponds to attribute in2 on the given feDisplacementMap element.
+
+  operation get SVGFEDisplacementMapElement.in2(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedString", "in2")
+
+prose InterfaceSVGFEDisplacementMapElement: Corresponds to attribute scale on the given feDisplacementMap element.
+
+  operation get SVGFEDisplacementMapElement.scale(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedNumber", "scale")
+
+prose InterfaceSVGFEDisplacementMapElement: Corresponds to attribute xChannelSelector on the given feDisplacementMap element. Takes one of the SVG_CHANNEL_* constants defined on this interface.
+
+  operation get SVGFEDisplacementMapElement.xChannelSelector(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedEnumeration", "xChannelSelector")
+
+prose InterfaceSVGFEDisplacementMapElement: Corresponds to attribute yChannelSelector on the given feDisplacementMap element. Takes one of the SVG_CHANNEL_* constants defined on this interface.
+
+  operation get SVGFEDisplacementMapElement.yChannelSelector(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedEnumeration", "yChannelSelector")
+
+prose InterfaceSVGFEDropShadowElement: Corresponds to attribute in on the given feDropShadow element.
+
+  operation get SVGFEDropShadowElement.in1(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedString", "in")
+
+prose InterfaceSVGFEDropShadowElement: Corresponds to attribute dx on the given feDropShadow element.
+
+  operation get SVGFEDropShadowElement.dx(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedNumber", "dx")
+
+prose InterfaceSVGFEDropShadowElement: Corresponds to attribute dy on the given feDropShadow element.
+
+  operation get SVGFEDropShadowElement.dy(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedNumber", "dy")
+
+prose InterfaceSVGFEDropShadowElement: Corresponds to attribute stdDeviation on the given feDropShadow element. Contains the X component of attribute stdDeviation.
+
+  operation get SVGFEDropShadowElement.stdDeviationX(thisObject)
+    return AnAnimatedNumberOfTwo(thisObject, "SVGAnimatedNumber", "stdDeviation", ~first~)
+
+prose InterfaceSVGFEDropShadowElement: Corresponds to attribute stdDeviation on the given feDropShadow element. Contains the Y component of attribute stdDeviation.
+
+  operation get SVGFEDropShadowElement.stdDeviationY(thisObject)
+    return AnAnimatedNumberOfTwo(thisObject, "SVGAnimatedNumber", "stdDeviation", ~second~)
+
+prose InterfaceSVGFEGaussianBlurElement: Corresponds to attribute in on the given feGaussianBlur element.
+
+  operation get SVGFEGaussianBlurElement.in1(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedString", "in")
+
+prose InterfaceSVGFEGaussianBlurElement: Corresponds to attribute stdDeviation on the given feGaussianBlur element. Contains the X component of attribute stdDeviation.
+
+  operation get SVGFEGaussianBlurElement.stdDeviationX(thisObject)
+    return AnAnimatedNumberOfTwo(thisObject, "SVGAnimatedNumber", "stdDeviation", ~first~)
+
+prose InterfaceSVGFEGaussianBlurElement: Corresponds to attribute stdDeviation on the given feGaussianBlur element. Contains the Y component of attribute stdDeviation.
+
+  operation get SVGFEGaussianBlurElement.stdDeviationY(thisObject)
+    return AnAnimatedNumberOfTwo(thisObject, "SVGAnimatedNumber", "stdDeviation", ~second~)
+
+prose InterfaceSVGFEGaussianBlurElement: Corresponds to attribute edgeMode on the given feGaussianBlur element. Takes one of the SVG_EDGEMODE_* constants defined on this interface.
+
+  operation get SVGFEGaussianBlurElement.edgeMode(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedEnumeration", "edgeMode")
+
+prose InterfaceSVGFEImageElement: Corresponds to attribute preserveAspectRatio on the given feImage element.
+
+  operation get SVGFEImageElement.preserveAspectRatio(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedPreserveAspectRatio", "preserveAspectRatio")
+
+prose InterfaceSVGFEMergeNodeElement: Corresponds to attribute in on the given feMergeNode element.
+
+  operation get SVGFEMergeNodeElement.in1(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedString", "in")
+
+prose InterfaceSVGFEMorphologyElement: Corresponds to attribute in on the given feMorphology element.
+
+  operation get SVGFEMorphologyElement.in1(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedString", "in")
+
+prose InterfaceSVGFEMorphologyElement: Corresponds to attribute operator on the given feMorphology element. Takes one of the SVG_MORPHOLOGY_OPERATOR_* constants defined on this interface.
+
+  operation get SVGFEMorphologyElement.operator(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedEnumeration", "operator")
+
+prose InterfaceSVGFEMorphologyElement: Corresponds to attribute radius on the given feMorphology element. Contains the X component of attribute radius.
+
+  operation get SVGFEMorphologyElement.radiusX(thisObject)
+    return AnAnimatedNumberOfTwo(thisObject, "SVGAnimatedNumber", "radius", ~first~)
+
+prose InterfaceSVGFEMorphologyElement: Corresponds to attribute radius on the given feMorphology element. Contains the Y component of attribute radius.
+
+  operation get SVGFEMorphologyElement.radiusY(thisObject)
+    return AnAnimatedNumberOfTwo(thisObject, "SVGAnimatedNumber", "radius", ~second~)
+
+prose InterfaceSVGFEOffsetElement: Corresponds to attribute in on the given feOffset element.
+
+  operation get SVGFEOffsetElement.in1(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedString", "in")
+
+prose InterfaceSVGFEOffsetElement: Corresponds to attribute dx on the given feOffset element.
+
+  operation get SVGFEOffsetElement.dx(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedNumber", "dx")
+
+prose InterfaceSVGFEOffsetElement: Corresponds to attribute dy on the given feOffset element.
+
+  operation get SVGFEOffsetElement.dy(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedNumber", "dy")
+
+prose InterfaceSVGFESpecularLightingElement: Corresponds to attribute in on the given feSpecularLighting element.
+
+  operation get SVGFESpecularLightingElement.in1(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedString", "in")
+
+prose InterfaceSVGFESpecularLightingElement: Corresponds to attribute surfaceScale on the given feSpecularLighting element.
+
+  operation get SVGFESpecularLightingElement.surfaceScale(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedNumber", "surfaceScale")
+
+prose InterfaceSVGFESpecularLightingElement: Corresponds to attribute specularConstant on the given feSpecularLighting element.
+
+  operation get SVGFESpecularLightingElement.specularConstant(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedNumber", "specularConstant")
+
+prose InterfaceSVGFESpecularLightingElement: Corresponds to attribute specularExponent on the given feSpecularLighting element.
+
+  operation get SVGFESpecularLightingElement.specularExponent(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedNumber", "specularExponent")
+
+prose InterfaceSVGFESpecularLightingElement: Corresponds to attribute kernelUnitLength on the given feSpecularLighting element.
+
+  operation get SVGFESpecularLightingElement.kernelUnitLengthX(thisObject)
+    return AnAnimatedNumberOfTwo(thisObject, "SVGAnimatedNumber", "kernelUnitLength", ~first~)
+
+prose InterfaceSVGFESpecularLightingElement: Corresponds to attribute kernelUnitLength on the given feSpecularLighting element.
+
+  operation get SVGFESpecularLightingElement.kernelUnitLengthY(thisObject)
+    return AnAnimatedNumberOfTwo(thisObject, "SVGAnimatedNumber", "kernelUnitLength", ~second~)
+
+prose InterfaceSVGFETileElement: Corresponds to attribute in on the given feTile element.
+
+  operation get SVGFETileElement.in1(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedString", "in")
+
+prose InterfaceSVGFETurbulenceElement: Corresponds to attribute baseFrequency on the given feTurbulence element. Contains the X component of the baseFrequency attribute.
+
+  operation get SVGFETurbulenceElement.baseFrequencyX(thisObject)
+    return AnAnimatedNumberOfTwo(thisObject, "SVGAnimatedNumber", "baseFrequency", ~first~)
+
+prose InterfaceSVGFETurbulenceElement: Corresponds to attribute baseFrequency on the given feTurbulence element. Contains the Y component of the baseFrequency attribute.
+
+  operation get SVGFETurbulenceElement.baseFrequencyY(thisObject)
+    return AnAnimatedNumberOfTwo(thisObject, "SVGAnimatedNumber", "baseFrequency", ~second~)
+
+prose InterfaceSVGFETurbulenceElement: Corresponds to attribute numOctaves on the given feTurbulence element.
+
+  operation get SVGFETurbulenceElement.numOctaves(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedInteger", "numOctaves")
+
+prose InterfaceSVGFETurbulenceElement: Corresponds to attribute seed on the given feTurbulence element.
+
+  operation get SVGFETurbulenceElement.seed(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedNumber", "seed")
+
+prose InterfaceSVGFETurbulenceElement: Corresponds to attribute stitchTiles on the given feTurbulence element. Takes one of the SVG_TURBULENCE_TYPE_* constants defined on this interface.
+
+  operation get SVGFETurbulenceElement.stitchTiles(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedEnumeration", "stitchTiles")
+
+prose InterfaceSVGFETurbulenceElement: Corresponds to attribute type on the given feTurbulence element. Takes one of the SVG_STITCHTYPE_* constants defined on this interface.
+
+  operation get SVGFETurbulenceElement.type(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedEnumeration", "type")
+
+helper InterfaceSVGFEGaussianBlurElement: “Contains the X component of attribute stdDeviation.”: an object for one number of an attribute with two
+
+  operation AnAnimatedNumberOfTwo(element, type, name, which)
+    if which is ~first~ then let key = name else let key = #stringConcat(name, " and its second number")
+    let object = TheObjectKeptFor(element, key)
+    if object is null then
+      set object = NewObject(TheInterface(type))
+      set object.[[reflected attribute]] = TheReflectedAttributeOf(element, name)
+      set object.[[associated element]] = element
+      set object.[[which it reflects]] = which
+      perform KeepAnObjectFor(element, key, object)
+    return object
+
+prose InterfaceSVGFEGaussianBlurElement: Sets the values for attribute stdDeviation.
+
+  operation SVGFEGaussianBlurElement.setStdDeviation(thisObject, stdDeviationX, stdDeviationY)
+    perform SetTheStandardDeviations(thisObject, stdDeviationX, stdDeviationY)
+
+prose InterfaceSVGFEDropShadowElement: Sets the values for attribute stdDeviation.
+
+  operation SVGFEDropShadowElement.setStdDeviation(thisObject, stdDeviationX, stdDeviationY)
+    perform SetTheStandardDeviations(thisObject, stdDeviationX, stdDeviationY)
+
+helper InterfaceSVGFEGaussianBlurElement: the attribute with both numbers
+
+  operation SetTheStandardDeviations(element, x, y)
+    perform SetAnAttributeValue(element, "stdDeviation", Concatenate(NumbersInCSSSyntaxClosestTo(« #toMath(x), #toMath(y) »), " "))
+
+prose InterfaceSVGFEImageElement: The crossOrigin IDL attribute must reflect the crossorigin content attribute, limited to only known values.
+
+  operation get SVGFEImageElement.crossOrigin(thisObject)
+    return AnAnimatedObjectReflecting(thisObject, "SVGAnimatedString", "crossorigin")

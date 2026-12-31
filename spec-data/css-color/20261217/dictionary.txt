@@ -1,0 +1,87 @@
+# What the words of this text's steps mean here: under each meaning the wordings that say it, with a place for each part ($a) and
+# with the links of the words. The steps are printed back with them, and what is printed is the published text (docs/notation.md,
+# "The dictionary of a text"). `notation web lists` writes this file, and `gen --check` compares it.
+#
+# In a web standard these words of the notation call what the Infra Standard defines (spec-data/infra/): x[i] is ItemAt, set x[i] = v is
+# SetItemAt, x contains i is IsAnItemOf, #isEmpty(x) is HasNoItems, #listLength(x) is SizeOf, #copy(x) is CloneOf, #remove(i, x) is
+# RemoveItem, and for each (k, v) in x goes through PairsOf(x).
+
+[line]
+else let $b = #floor($a / 0.255 + 1 / 2) / 1000
+  Otherwise, let _$b_ be $a divided by 0.255 and rounded to the closest integer (rounding up if two values are equally close), divided by 1000.
+if $a is not $b then return InThePolarForm($b, $c) else return $c
+  If $a is not the same as $b, in other words $b is a ⟦cylindrical polar color⟧(#cylindrical-polar-color) representation, convert from $a to $b, and let this be $c. This may produce ⟦missing components⟧(#missing-color-component).
+if $b is present and $b is not null then let $c = TheUsedColorOf($a, $b) else let $c = TheUsedColorWithoutAnElement($a)
+  Let _$c_ be the result of ⟦resolving⟧(#resolving-color-values) $a to a ⟦used color⟧(#used-color). If the value of other properties on the element a ⟦<color>⟧(#typedef-color) is on is required to do the resolution (such as resolving a ⟦currentcolor⟧(#valdef-color-currentcolor) or ⟦system color⟧(#css-system-colors)), use $b if it was passed, or the ⟦initial values⟧(css-cascade-5#initial-value) of the properties if not.
+if HasTheWhiteOfD50(TheRectangularSpaceOf(dest)) is not HasTheWhiteOfD50(TheRectangularSpaceOf(src)) then set $a = AdaptedToAnotherWhite($a, HasTheWhiteOfD50(TheRectangularSpaceOf(dest)))
+  If _destWhite_ is not the same as _srcWhite_, chromatically adapt $a to _destWhite_ using a linear Bradford ⟦chromatic adaptation transform⟧(#chromatic-adaptation-transform), and let this be the new $a.
+if IsAPhysicalOutputSpace($a) is true then set $b = ClippedToTheGamut($b)
+  If $a is a physical output color space, such as a display, then $b must be ⟦css gamut mapped⟧(#css-gamut-mapped) so that it ⟦can be displayed⟧(#can-be-displayed).
+if IsPolar($a) is true then return InTheRectangularForm($a, $b) else return $b
+  If $a is in a ⟦cylindrical polar color⟧(#cylindrical-polar-color) representation, convert $b to the corresponding ⟦rectangular orthogonal color⟧(#rectangular-orthogonal-color) representation and let this be the new $b.
+if TheFourComponentsOf(first) contains ~none~ or TheFourComponentsOf(second) contains ~none~ then return false
+  Otherwise, _C1_ and _C2_ are in different ⟦<color-space>⟧(#typedef-color-space)s. If either color has at least one ⟦missing component⟧(#missing-color-component), return false.
+if TheSpaceForComparing($a) is TheSpaceForComparing($b) then
+  If $a and $b share the same ⟦<color-space>⟧(#typedef-color-space):
+if second > epsilon then let third = TheHueOfTheVector(color[1], color[2]) else let third = ~none~; set second = 0
+  if (C > epsilon) H = atan2(b, a) else H is missing and C = 0
+if some n in TheExclusiveRange(0, 101) satisfies (#floor(n * 2.55 + 1 / 2) = $a) then let $b = TheHundredthsFor($a)
+  If there exists an integer between 0 and 100 inclusive that, when multiplied with 2.55 and rounded to the closest integer (rounding up if two values are equally close), equals $a, let _$b_ be that integer divided by 100.
+let $a = ToXYZ(TheRectangularSpaceOf(src), light)
+  Convert _col1_ to CIE XYZ with a given whitepoint _srcWhite_ and let this be _$a_.
+let $a = value
+  Let _$a_ be the given integer.
+let $b = FromXYZ(destRect, $a)
+  Convert $a to _dest_, followed by applying any transfer function (gamma encoding), producing _$b_.
+let $b = TheRectangularSpaceOf($a)
+  If $a is a ⟦cylindrical polar color⟧(#cylindrical-polar-color) representation, let _$b_ be the corresponding ⟦rectangular orthogonal color⟧(#rectangular-orthogonal-color) representation. Otherwise, let _$b_ be $a.
+let H = ZeroForNone(color[2]) and then
+  If H is missing, H = 0
+let areEqual = AreComponentsEqual(TheFourComponentsOf(first), TheFourComponentsOf(second))
+  Compare their components one by one, including the alpha channel. A ⟦missing component⟧(#missing-color-component) is only equal to another missing component. Two numeric components are considered equal if they differ by no more than a small implementation-defined ε.
+let carried = « TheCarriedForwardComponents(first, space), TheCarriedForwardComponents(second, space) »
+  checking the two colors for ⟦analogous components⟧(#analogous-components) and ⟦analogous sets⟧(#analogous-set) which will be ⟦carried forward⟧(=carried-forward)
+let color = TheColorFor(ParseSomethingAccordingToACSSGrammar($a, "<color>")); if $b is ~invalid~ then return ~failure~
+  ⟦Parse⟧(css-syntax-3#css-parse-something-according-to-a-css-grammar) $a as a ⟦<color>⟧(#typedef-color). If the result is failure, return failure; otherwise, let $b be the result.
+let colors = « ReadyForTheSpace(first, space), ReadyForTheSpace(second, space) »
+  (if conversion is required) changing any ⟦powerless⟧(#powerless-color-component) components to ⟦missing⟧(#missing-color-component) values
+let first = WithoutPowerlessComponents($a); let second = WithoutPowerlessComponents($b)
+  For each of $a and $b, convert any ⟦powerless components⟧(#powerless-color-component) to ⟦missing components⟧(#missing-color-component).
+let light = InLinearLight(TheRectangularSpaceOf($a), $b)
+  If $a is not a linear-light representation, convert it to linear light (undo gamma-encoding) and let this be the new $b.
+let mixed = EachComponentBetween(pair[0], pair[1], progress)
+  linearly interpolating each component of the computed value of the color separately
+let pair = « TheFourComponentsOf(ConvertedToTheSpaceOfColor(colors[0], space)), TheFourComponentsOf(ConvertedToTheSpaceOfColor(colors[1], space)) »
+  (if required) converting them both to a given color space which will be referred to as the ⟦interpolation color space⟧(=interpolation-color-space) below.
+let second = TheSquareRootOf(color[1] * color[1] + color[2] * color[2])
+  C = sqrt(a^2 + b^2)
+let second = color[1] * TheCosineOf(H * Pi() / 180)
+  a = C cos(H)
+let third = color[1] * TheSineOf(H * Pi() / 180)
+  b = C sin(H)
+return $a
+  Return $a.
+return AreComponentsEqual(TheFourComponentsOf(ConvertedToTheSpaceOfColor(first, "oklab")), TheFourComponentsOf(ConvertedToTheSpaceOfColor(second, "oklab")))
+  Otherwise, neither color has any ⟦missing component⟧(#missing-color-component). Convert both _C1_ and _C2_ to ⟦oklab⟧(#valdef-oklab-oklab), then return true if and only if all components (including alpha) of the converted colors compare as equal, using a standardized Oklab ε of 0.00001.
+return TheColorWithoutPremultiplication(mixed, space)
+  undoing ⟦premultiplication⟧(#premultiplied)
+return TheNumberWithDigits($a, 3)
+  Return the result of serializing $a as a ⟦<number>⟧(css-values-4#number-value).
+return areEqual
+  Return true if and only if all components compare as equal.
+return « color[0], second, third »
+  L is the same
+set $a = PreparedForConversion($a, src)
+  prepare $a for conversion
+set col1 = WithPowerlessComponentsMissing($a, col1)
+  Change any ⟦powerless components⟧(#powerless-color-component) in $a to ⟦missing components⟧(#missing-color-component)
+set col1 = « ZeroForNone(col1[0]), ZeroForNone(col1[1]), ZeroForNone(col1[2]) »
+  Replace any ⟦missing component⟧(#missing-color-component) with zero.
+set pair = WithTheHuesFixedUp(pair, space, hueMethod)
+  (if required) fixing up the hues, depending on the selected ⟦<hue-interpolation-method>⟧(#typedef-hue-interpolation-method)
+set pair = « PremultipliedInTheSpace(pair[0], space), PremultipliedInTheSpace(pair[1], space) »
+  changing the color components to ⟦premultiplied⟧(#premultiplied) form
+set pair = « WithMissingComponentsOfTheOther(pair[0], pair[1]), WithMissingComponentsOfTheOther(pair[1], pair[0]) »
+  fill in missing components with the other color's component values
+set pair = « WithTheCarriedForward(pair[0], carried[0]), WithTheCarriedForward(pair[1], carried[1]) »
+  (if required) re-inserting ⟦carried forward⟧(#carried-forward) values in the converted colors

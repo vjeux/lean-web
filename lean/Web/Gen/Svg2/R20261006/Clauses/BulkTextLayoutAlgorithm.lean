@@ -322,7 +322,7 @@ def «TheSVGSpecificTextLayoutAlgorithm» : Alg :=
                     (.closure true [] [n%"node"]
                       [
                         .let_ 0x00 n%"the one there are" (.list []),
-                        .forEach 0x00 n%"one" (.call n%"TheDescendantsOf" [.var n%"node"])
+                        .forEach 0x00 n%"one" (.call n%"Descendants" [.var n%"node"])
                           [
                             .if_ 0x00
                               (.and
@@ -330,7 +330,7 @@ def «TheSVGSpecificTextLayoutAlgorithm» : Alg :=
                                   .is (.call n%"HasAValidTextLength" [.var n%"one"])
                                     (.lit (.bool true)),
                                   .not
-                                    (.exists_ n%"other" (.call n%"TheDescendantsOf" [.var n%"node"])
+                                    (.exists_ n%"other" (.call n%"Descendants" [.var n%"node"])
                                       (.and
                                         [
                                           .is (.call n%"HasAValidTextLength" [.var n%"other"])
@@ -639,7 +639,8 @@ def «TheSVGSpecificTextLayoutAlgorithm» : Alg :=
                     .if_ 0x0805010208
                       (.and
                         [
-                          .is (.call n%"IsAClosedSubpath" [.var n%"path"]) (.lit (.bool false)),
+                          .is (.call n%"IsASingleClosedSubpath" [.var n%"path"])
+                            (.lit (.bool false)),
                           .or
                             [
                               .compare .lt (.var n%"mid") (.lit (.math 0 1)),
@@ -649,7 +650,7 @@ def «TheSVGSpecificTextLayoutAlgorithm» : Alg :=
                           (.field (.call n%"ItemAt" [.var n%"result", .var n%"index"]) n%"hidden")
                           (.lit (.bool true))] [],
                     .if_ 0x0805010209
-                      (.is (.call n%"IsAClosedSubpath" [.var n%"path"]) (.lit (.bool true)))
+                      (.is (.call n%"IsASingleClosedSubpath" [.var n%"path"]) (.lit (.bool true)))
                       [
                         .if_ 0x080501020901
                           (.isOneOf

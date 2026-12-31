@@ -3,145 +3,66 @@
 # operation stops and names it. `notation web lists` writes this list, and `gen --check` compares it.
 
 [operations]
-ABitmapOfTheRows: TheBitmapOfAnImageData
-ANewTypedArrayOnItsOwnBuffer: InitializeAnImageDataObject
 ASCIILowercase: TheFormatForTheType
-AtMostAnImplementationSpecificMaximum: TheShadowOf
 CanvasBlobSerializationTaskSource: HTMLCanvasElement.toBlob, OffscreenCanvas.convertToBlob
-ClearTheImageDataToTransparentBlack: CanvasImageData.createImageData, CanvasImageData.createImageDataOfDomContext2dCreateimagedataImagedata, new ImageData
-CloseTheClosedSubpathsByLines: TraceAPath
-CompositedBy: CompositeWithinTheClippingRegion
-CompositedOntoOpaqueBlack: TheContentsOfACanvas, WithoutAlphaWhereTheTypeHasNone
-ConvertedToAColorSpace: AsShownOnTheOutputDevice, InTheColorSpaceOfTheFile, PaintAShapeOrImage, TheColorOfAGradientAt, TheColorOfAStyleAt
-ConvertedToTheColorSpaceForDrawing: CroppedToTheSourceRectangleWithFormatting
-CopyTheAlphaComponent: TheShadowOf
-CutTheLineShortAndPlaceAPoint: TraceAPath
-CutTheLinesAndRemoveWhatIsBetween: TraceAPath
 DataURLRepresenting: HTMLCanvasElement.toDataURL
 Directionality: HTMLCanvasElement.transferControlToOffscreen, TheTextPreparationAlgorithm, new OffscreenCanvas
 DrawAFocusRing: DrawFocusIfNeeded
-DrawTheCirclesOfTheCone: PaintARadialGradient
 EncodedAsAFile: AnImageFileOf
-FlippedVerticallyAsStored: CroppedToTheSourceRectangleWithFormatting
-FollowTheCanvasRenderingOfWebGPU: HTMLCanvasElement.getContext, OffscreenCanvas.getContext
 FollowTheContextCreationOfWebGL: HTMLCanvasElement.getContext, OffscreenCanvas.getContext
 FollowTheResizingOfWebGL: WhenTheSizeOfACanvasIsSet, WhenTheSizeOfAnOffscreenCanvasIsSet
 FollowTheResizingOfWebGPU: WhenTheSizeOfACanvasIsSet, WhenTheSizeOfAnOffscreenCanvasIsSet
-GaussianBlur: TheShadowOf
 HasDecodingErrors: IsFullyDecodable
 HasNoImageDimensions: CreateAnImageBitmap
 HasNoNaturalDimensions: CreateAnImageBitmap, TheSizeThatIsDrawnOf
 HasParameters: TheFormatForTheType
 InParallel: CreateAnImageBitmap, HTMLCanvasElement.toBlob, OffscreenCanvas.convertToBlob
-InfiniteBitmapWith: TheShadowOf
-InfiniteTransparentBlackBitmap: WhatIsRenderedOfAPattern
-InfiniteTransparentBlackBitmapLike: TheShadowOf
 InformTheUserOfTheFocus: DrawFocusIfNeeded
-IsABlendModeOrACompositeMode: set CanvasCompositing.globalCompositeOperation
-IsACSSColor: TheColorOfAStyleAt, get CanvasFillStrokeStyles.fillStyle, get CanvasFillStrokeStyles.strokeStyle
-IsADescendant: DrawFocusIfNeeded
 IsASupportedImageFormat: CreateAnImageBitmap
-IsAnElement: TheComputedFontOf, TheFontSizeForTheFilter, set CanvasFillStrokeStyles.fillStyle, set CanvasFillStrokeStyles.strokeStyle, set CanvasShadowStyles.shadowColor
-IsAnHTMLElementNamed: CreateAnImageBitmap, CroppedToTheSourceRectangleWithFormatting, IsBeingUsedAsRelevantCanvasFallbackContent, TheFontSourceOf, TheTextPreparationAlgorithm
 IsBeingRendered: IsBeingUsedAsRelevantCanvasFallbackContent
 IsCORSCrossOrigin: IsNotOriginClean
 IsFocused: DrawFocusIfNeeded
-IsOnThePath: IsInsideThePath
 IsScriptingEnabledFor: RepresentsEmbeddedContent
-IsTheDocumentLoaded: AreTheExternalFiltersLoaded
 IsWebGLSupported: HTMLCanvasElement.getContext
 IsWebGPUSupported: HTMLCanvasElement.getContext
 Language: HTMLCanvasElement.transferControlToOffscreen, TheTextPreparationAlgorithm, new OffscreenCanvas
-LinearFunction: PaintARadialGradient
 MovedShapes: CanvasText.fillText, CanvasText.strokeText
-MultiplyTheAlphaComponent: PaintAShapeOrImage, TheShadowOf
 NewBlobRepresenting: HTMLCanvasElement.toBlob, OffscreenCanvas.convertToBlob
-NotPremultipliedByAlpha: CroppedToTheSourceRectangleWithFormatting
 PaintTheShapesOfGlyphs: CanvasText.fillText, CanvasText.strokeText
-ParseACSSColorValue: CanvasGradient.addColorStop, InitialCanvasFillStrokeStyles, set CanvasFillStrokeStyles.fillStyle, set CanvasFillStrokeStyles.strokeStyle, set CanvasShadowStyles.shadowColor
-ParseAFilterValueList: TheResultOfTheFilter, set CanvasFilters.filter
-ParseSomethingAccordingToACSSGrammar: InitialSpacing, TheFontOf, set CanvasTextDrawingStyles.font, set CanvasTextDrawingStyles.letterSpacing, set CanvasTextDrawingStyles.wordSpacing
-Pi: AddTheArcOfAnEllipse, DrawTheArcOfACornerTo, TheAngleThatAnArcCovers, TheCSSConicGradientOf, TheEndAngleAheadOfTheStart
-PlaceCopiesOfTheImage: WhatIsRenderedOfAPattern
-PlacedOnATransparentBlackPlane: CroppedToTheSourceRectangleWithFormatting
-PremultipliedAsForDrawing: CroppedToTheSourceRectangleWithFormatting
-PremultipliedByAlpha: CroppedToTheSourceRectangleWithFormatting
+ParseSomethingAccordingToACSSGrammar: AreTheExternalFiltersLoaded, InitialSpacing, TheFontOf, TheResultOfTheFilter, set CanvasFilters.filter, set CanvasTextDrawingStyles.font, set CanvasTextDrawingStyles.letterSpacing, set CanvasTextDrawingStyles.wordSpacing
 QueueAGlobalTask: CreateAnImageBitmap, OffscreenCanvas.convertToBlob
 QueueAnElementTask: HTMLCanvasElement.toBlob
 ReflectTheUnsignedLong: set HTMLCanvasElement.height, set HTMLCanvasElement.width
-RenderedOnAnInfiniteTransparentBlackBitmap: PaintAShapeOrImage
 RenderedToABitmapOfTheSize: CreateAnImageBitmap
-ReplaceTheInnerPointsByJoins: TraceAPath
 RulesForParsingNonNegativeIntegers: TheNumericValueOf
-ScaledAtALevel: ScaledToTheSize
-ScaledBilinearly: ScaledPixelated
-ScaledByTheNearestNeighbor: ScaledPixelated
-SerializeAColorForHTML: get CanvasFillStrokeStyles.fillStyle, get CanvasFillStrokeStyles.strokeStyle, get CanvasShadowStyles.shadowColor
-SetTheColorComponents: TheShadowOf
-SetThePixelValues: CanvasImageData.getImageData
-SetThePixelsOutsideToTransparentBlack: CanvasImageData.getImageData
 ShortestNonNegativeInteger: SetBitmapDimensions
 SubDeserialization: TheImageDataInterfaceDeserializationSteps
 SubSerialization: TheImageDataInterfaceSerializationSteps
-SupportsColorProfiles: InTheColorSpaceOfTheFile
-TheAlphaComponentOf: AreShadowsDrawn, TheShadowOf
-TheAngleOfTheVector: AddTheShortestArcBetweenTheTangentPoints
 TheAscentMetricOf: CanvasText.measureText
 TheBaselineOf: CanvasText.measureText, TheBottomOfTheEmBoxOf, TheLineOfTheTextBaseline, TheTextPreparationAlgorithm, TheTopOfTheEmBoxOf
 TheBoundingRectangleOf: CanvasText.measureText
-TheColorAlong: PaintARadialGradient
-TheColorConvertedBetween: SetThePixelsOfTheDirtyRectangle
-TheColorOfACSSConicGradientAtAPoint: TheColorOfAGradientOnTheBitmap
-TheColorSpaceOfTheDevice: AsShownOnTheOutputDevice
-TheColorWithTheComponents: TheColorBetween
-TheComponentsOf: TheColorBetween
-TheComputedValueOf: TheComputedFontOf, TheFontSizeForTheFilter
-TheConcreteObjectSizeOf: TheSizeThatIsDrawnOf
-TheCoordinateLineAlong: TraceAPath
-TheCosineOf: DetermineThePointOnAnEllipseSteps, HasNoLength, TheMatrixAfterRotating, ThePerpendicularFromTheMajorAxisTo, ThePointAtAnAngleFromTheSemiMajorAxis
-TheCrossingsOfARayFrom: IsOutsideByTheEvenOddRule, IsOutsideByTheNonzeroWindingRule
 TheDescentMetricOf: CanvasText.measureText
-TheDictionaryType: The2DContextCreationAlgorithm, TheImageBitmapRenderingContextCreationAlgorithm, TheOffscreen2DContextCreationAlgorithm
-TheEdgeOfTheAreaThatALineSweeps: TraceAPath
-TheElementOfATypedArray: ThePixelOfAnImageData
-TheExternalReferencesOf: AreTheExternalFiltersLoaded
 TheFontFaceSetOf: TheFontFacesToDrawWith
 TheFontSerializedWithoutLineHeight: get CanvasTextDrawingStyles.font
 TheFontWithExplicitValues: TheComputedFontOf, TheFontOf
 TheFrameAtTheCurrentPlaybackPosition: CreateAnImageBitmap, TheSourceImageOf
 TheGlyphShapesOf: TheTextPreparationAlgorithm
-TheHeightOfTheRectangle: CroppedToTheSourceRectangleWithFormatting
-TheImageAfterTheFilters: TheResultOfTheFilter
 TheImageFormatOf: CreateAnImageBitmap
 TheImageIn: CreateAnImageBitmap
 TheInlineBoxInAnInfinitelyWideLineBox: TheInlineBoxOf
 TheInlineBoxNoWiderThan: TheTextPreparationAlgorithm
-TheLargestOffsetWhoseCircleHasThePoint: TheColorOfARadialGradientAtAPoint
 TheLeftEdgeOf: TheTextPreparationAlgorithm
-TheLengthOfTheLinesOf: TraceAPath
 TheMediaDataOf: CreateAnImageBitmap, IsFullyDecodable, IsNotOriginClean, TheSourceImageOf
 TheMediaOf: IsBeingUsedAsRelevantCanvasFallbackContent
 TheNaturalHeightOf: CheckTheUsabilityOfTheImageArgument, TheSourceDimensionsOf
 TheNaturalWidthOf: CheckTheUsabilityOfTheImageArgument, TheSourceDimensionsOf
-ThePartOfThePixelInside: ThePartInTheClippingRegion, ThePixelsInTheRectangle
-ThePathOfSVGPathData: new Path2D
 ThePixelDataOfAVideoFrame: CreateAnImageBitmap, TheSourceImageOf
-TheRectangleOnThePlane: CroppedToTheSourceRectangleWithFormatting
-TheRectangleWithTheCorners: CanvasImageData.getImageData, CroppedToTheSourceRectangleWithFormatting
 TheResultOfReading: CreateAnImageBitmap
 TheRightEdgeOf: TheTextPreparationAlgorithm
 TheSerializedFormOf: get CanvasTextDrawingStyles.letterSpacing, get CanvasTextDrawingStyles.wordSpacing
-TheSineOf: DetermineThePointOnAnEllipseSteps, HasNoLength, TheMatrixAfterRotating, ThePerpendicularFromTheMajorAxisTo, ThePointAtAnAngleFromTheSemiMajorAxis
-TheSourceAndDestinationRectangles: DrawAnImage
-TheSquareRootOf: TheUnitVector
 TheWidthOf: CanvasText.measureText, TheTextPreparationAlgorithm
-TheWidthOfTheRectangle: CroppedToTheSourceRectangleWithFormatting
 TracedShapes: CanvasText.strokeText
-TransformedBitmap: WhatIsRenderedOfAPattern
-TransparentBlack: InitialCanvasShadowStyles, TheColorOfAGradientAt, TheStyleToPaintWith
-TransparentBlackOutside: WhatIsRenderedOfAPattern
 WithSpacesForASCIIWhitespace: TheTextPreparationAlgorithm
-WithoutColorSpaceConversion: CroppedToTheSourceRectangleWithFormatting
 
 # The slots that the steps of a member read of its object, and those that a definition names and steps read, that no text gives: they need an entry `fields X`, or a run stops there.
 [slots]
@@ -174,6 +95,8 @@ CanvasTransform.[[current transformation matrix]]: CanvasTransform.getTransform,
 OffscreenCanvas.[[bitmap]]: OffscreenCanvas.convertToBlob, OffscreenCanvas.transferToImageBitmap, new OffscreenCanvas
 OffscreenCanvas.[[height]]: get OffscreenCanvas.height, new OffscreenCanvas, set OffscreenCanvas.height
 OffscreenCanvas.[[width]]: get OffscreenCanvas.width, new OffscreenCanvas, set OffscreenCanvas.width
+[[cross-origin isolated capability]]: IsExposed
+[[current document readiness]]: IsParsed
 [[current request]]: CheckTheUsabilityOfTheImageArgument, IsNotOriginClean
 [[embedder policy]]: CrossOriginEmbedderPolicyAllowsCredentials, CrossOriginResourcePolicyCheck, QueueACrossOriginEmbedderPolicyCORPViolationReport
 [[is scoped]]: CloneASingleNode, Document.importNode, Element.attachShadow, FlattenElementCreationOptions, Insert, IsAGlobalCustomElementRegistry
@@ -182,4 +105,3 @@ OffscreenCanvas.[[width]]: get OffscreenCanvas.width, new OffscreenCanvas, set O
 [[report-only value]]: CrossOriginResourcePolicyCheck
 [[reporting endpoint]]: QueueACrossOriginEmbedderPolicyCORPViolationReport
 [[scoped document set]]: Insert
-[[url]]: SetTheURLOfAnSVGAElement, UpdateHrefOfAnSVGAElement

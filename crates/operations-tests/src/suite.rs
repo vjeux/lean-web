@@ -1,0 +1,145 @@
+//! The suite `operations` (`tests/operations/README.md`). A case is `shapes/7`, the seventh of `tests/operations/shapes.js`, and says its name when it is wrong.
+//!
+//! **When a case is wrong.** It shows something else than all browsers. Where they differ it is enough that one of them shows the same: what the others do is a line of `docs/disagreements.md`. A case that only
+//! asks our steps has no browser beside it: it is right when no step of it stops. `held/<name>` is something that has to be so of the steps, by its name in the tests beside `lean/Run/OperationsMain.lean`.
+
+use anyhow::{Context as _, Result, ensure};
+use conformance::{Case, Inputs, Status, Suite, Verdict, excerpt};
+use serde_json::{Value, json};
+
+use crate::answers::{self, BROWSERS};
+use crate::same::{first_difference, is_same};
+
+/// Where the scripts are, and what the browsers show for them, from the project's `tests/`.
+const SCRIPTS: &str = "operations";
+pub const ANSWERS: &str = "operations/answers";
+
+/// What a browser runs the scripts with, and no script of cases.
+const PAGE: &str = "page.js";
+
+/// What no browser is asked, and has to be so of the steps for drawings: the names in the tests beside `lean/Run/OperationsMain.lean`. The program refuses one that it doesn't have.
+/// spec 065 FR8, FR9, FR11, FR12; spec 005 FR13: what is drawn on a canvas and the gradients, strokes and arcs of one, beside the bytes that engines gave for them;
+/// and that a mistake is noticed.
+const HELD: [&str; 10] = [
+    "drawings_are_those_of_two_engines",
+    "patterns_are_repeated",
+    "gradients_are_even",
+    "strokes_are_those_of_the_engines",
+    "smoothed_strokes_are_near",
+    "radial_gradients_are_those_of_the_engines",
+    "arcs_are_those_of_the_browsers",
+    "cones_are_those_of_the_browsers",
+    "vectors_turn_the_axis_to_themselves",
+    "exchanged_coordinates_are_noticed",
+];
+
+pub struct Operations;
+
+fn judge(expected: &Value, answer: &Value) -> Verdict {
+    let name = expected["name"].as_str().unwrap_or_default();
+    let said = |status, why: String| Verdict { status, why: excerpt(&format!("“{name}” {why}")) };
+    if expected["held"] == true {
+        return match answer["holds"].as_bool() {
+            Some(true) => Verdict::pass(),
+            Some(false) => said(Status::Fail, "is not so".into()),
+            None => said(Status::Crash, "has no answer that can be read".into()),
+        };
+    }
+    let Some(ours) = answer["shows"].as_str() else {
+        let why = answer["stopped"].as_str().unwrap_or("no answer that can be read");
+        return said(Status::Crash, format!("stops: {why}"));
+    };
+    let Some(shown) = expected["shown"].as_array() else { return Verdict::pass() };
+    let shown: Vec<&str> = shown.iter().filter_map(Value::as_str).collect();
+    if shown.iter().any(|theirs| is_same(ours, theirs)) {
+        return Verdict::pass();
+    }
+    let differences: Vec<String> = BROWSERS
+        .iter()
+        .zip(&shown)
+        .filter_map(|(browser, theirs)| {
+            let (at, own, other) = first_difference(ours, theirs)?;
+            Some(format!("{own} and not {other} at {at} ({browser})"))
+        })
+        .collect();
+    said(Status::Fail, format!("shows {}", differences.join(", ")))
+}
+
+impl Suite for Operations {
+    fn name(&self) -> &str {
+        "operations"
+    }
+
+    fn cases(&self, inputs: &Inputs) -> Result<Vec<Case>> {
+        let folder = inputs.own().join(SCRIPTS);
+        let mut scripts = Vec::new();
+        for entry in std::fs::read_dir(&folder).with_context(|| format!("reading {}", folder.display()))? {
+            let path = entry?.path();
+            let is_a_script = path.extension().is_some_and(|ending| ending == "js");
+            if is_a_script && !path.ends_with(PAGE) {
+                scripts.push(path);
+            }
+        }
+        scripts.sort();
+        let mut all = Vec::new();
+        for path in scripts {
+            let script = path.file_stem().and_then(|name| name.to_str()).context("a script has a name")?;
+            let answers = inputs.own().join(ANSWERS).join(format!("{script}.txt"));
+            let text = std::fs::read_to_string(&answers).with_context(|| {
+                format!("no browser was asked for {script}: reading {}", answers.display())
+            })?;
+            let cases = answers::read(&text).with_context(|| format!("in {}", answers.display()))?;
+            for (i, (name, shown)) in cases.into_iter().enumerate() {
+                all.push(Case {
+                    id: format!("{script}/{}", i + 1),
+                    request: json!({ "script": path, "case": name }),
+                    expected: json!({ "name": name, "shown": shown }),
+                });
+            }
+        }
+        ensure!(!all.is_empty(), "there is no script in {}", folder.display());
+        all.extend(HELD.iter().map(|name| Case {
+            id: format!("held/{name}"),
+            request: json!({ "held": name }),
+            expected: json!({ "name": name, "held": true }),
+        }));
+        Ok(all)
+    }
+
+    fn judge(&self, case: &Case, answer: &Value) -> Verdict {
+        judge(&case.expected, answer)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// spec 023 FR14: it is enough to show what one browser does, a case without a browser has to come to its end, and an answer that is none is no pass.
+    #[test]
+    fn a_case_is_held_to_the_browsers() {
+        let said = |expected: &Value, answer: Value| {
+            let verdict = judge(expected, &answer);
+            format!("{} {}", verdict.status.name(), verdict.why)
+        };
+        let expected = json!({ "name": "one", "shown": ["1", "1", "2"] });
+        assert_eq!(said(&expected, json!({ "shows": "1" })), "pass ");
+        assert_eq!(said(&expected, json!({ "shows": "2" })), "pass ");
+        assert_eq!(
+            said(&expected, json!({ "shows": "3" })),
+            "fail “one” shows 3 and not 1 at 0 (chromium), 3 and not 1 at 0 (firefox), 3 and not 2 at 0 (webkit)"
+        );
+        assert_eq!(said(&expected, json!({ "stopped": "stuck" })), "crash “one” stops: stuck");
+        assert_eq!(said(&expected, json!({})), "crash “one” stops: no answer that can be read");
+        let own = json!({ "name": "two", "shown": null });
+        assert_eq!(said(&own, json!({ "shows": "anything" })), "pass ");
+        assert_eq!(said(&own, json!({ "stopped": "stuck" })), "crash “two” stops: stuck");
+        // What has to be so of the steps: only a yes is one.
+        let held = json!({ "name": "three", "held": true });
+        assert_eq!(
+            [json!({ "holds": true }), json!({ "holds": false }), json!({ "shows": "true" })]
+                .map(|answer| said(&held, answer)),
+            ["pass ", "fail “three” is not so", "crash “three” has no answer that can be read"]
+        );
+    }
+}

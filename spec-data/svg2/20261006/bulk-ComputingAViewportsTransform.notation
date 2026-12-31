@@ -14,4 +14,4 @@ clause ComputingAViewportsTransform: This process converts the min-x, min-y, wid
     if ContainsTheString(align, "xMid") is true then set translateX = translateX + (eWidth - vbWidth * scaleX) / 2
     if ContainsTheString(align, "xMax") is true then set translateX = translateX + (eWidth - vbWidth * scaleX)
     if ContainsTheString(align, "YMid") is true then set translateY = translateY + (eHeight - vbHeight * scaleY) / 2
-    if ContainsTheString(align, "YMax") is true then set translateY = translateY + (eHeight - vbHeight * scaleY)
+    if ContainsTheString(align, "YMax") is true then return « translateX, translateY + (eHeight - vbHeight * scaleY), scaleX, scaleY » else return « translateX, translateY, scaleX, scaleY »

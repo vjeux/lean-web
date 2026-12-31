@@ -1,0 +1,778 @@
+# What each filter primitive does with its images. The images are premultiplied and in the color space of the primitive, and so is what comes back (`process.notation`).
+
+# Blending and compositing, whose formulas are those of Compositing and Blending.
+
+prose feBlendElement: One of the blend modes defined by “Compositing and Blending Level 1” with the input in representing the source `Cs` and the second input in2 representing the backdrop `Cb`. The output of this filter primitive `Cm` is the result of blending `Cs` with `Cb`.
+
+  operation FeBlend(source, backdrop, mode, process)
+    let color = steps(given x, y: return ThePremultiplied(BlendedOver(mode, TheUnpremultiplied(ThePixelOfAnImageAt(source, x, y)), TheUnpremultiplied(ThePixelOfAnImageAt(backdrop, x, y)))))
+    return AnImage(process, source.[[space]], color)
+
+prose feCompositeElement: The compositing operation that is to be performed. All of the operator types except arithmetic match the corresponding operation as described in with in representing the source and in2 representing the destination. The arithmetic operator is described above.
+
+  operation FeComposite(operator, source, destination, process)
+    let name = TheCompositeOperatorNamed(operator)
+    let color = steps(given x, y: return ThePremultiplied(CompositedBy(name, TheUnpremultiplied(ThePixelOfAnImageAt(source, x, y)), TheUnpremultiplied(ThePixelOfAnImageAt(destination, x, y)))))
+    return AnImage(process, source.[[space]], color)
+
+prose feCompositeElement: This filter performs the combination of the two input images pixel-wise in image space using one of the Porter-Duff compositing operations: over, in, atop, out, xor, lighter. Additionally, a component-wise arithmetic operation (with the result clamped between [0..1]) can be applied.
+
+  operation FeCompositeArithmetic(first, second, element, process)
+    let k1 = TheValueOfAnAttribute(element, "k1")
+    let k2 = TheValueOfAnAttribute(element, "k2")
+    let k3 = TheValueOfAnAttribute(element, "k3")
+    let k4 = TheValueOfAnAttribute(element, "k4")
+    let color = steps(given x, y: return Arithmetic(ThePixelOfAnImageAt(first, x, y), ThePixelOfAnImageAt(second, x, y), k1, k2, k3, k4))
+    return AnImage(process, first.[[space]], color)
+
+helper feCompositeElement: result = k1*i1*i2 + k2*i1 + k3*i2 + k4, for each of the four
+
+  operation Arithmetic(i1, i2, k1, k2, k3, k4)
+    let result = « »
+    for each index in TheExclusiveRange(0, 4) do #append(#clamp(k1 * i1[index] * i2[index] + k2 * i1[index] + k3 * i2[index] + k4, 0, 1), result)
+    return result
+
+prose feMergeElement: This filter primitive composites input image layers on top of each other using the over operator with Input1 (corresponding to the first feMergeNode child element) on the bottom and the last specified input, InputN (corresponding to the last feMergeNode child element), on top.
+
+  operation FeMerge(images, process)
+    let result = ATransparentImage(process)
+    for each image in images do set result = FeComposite("over", image, ConvertedToTheSpace(result, image.[[space]]), process)
+    return result
+
+helper feMergeElement: “the first feMergeNode child element” and those behind it, each with its `in`
+
+  operation TheInputsOfTheMergeNodes(element, process)
+    let inputs = « »
+    for each child in element.[[children]]
+      if IsAnSVGElementNamed(child, "feMergeNode") is true then #append(TheInputFor(child, "in", process), inputs)
+    return inputs
+
+# Colors.
+
+prose feColorMatrixElement: on the RGBA color and alpha values of every pixel on the input graphics to produce a result with a new set of RGBA color and alpha values.
+
+  operation FeColorMatrix(image, element, process)
+    let matrix = TheColorMatrixOf(element)
+    if matrix is ~pass through~ then return image
+    return WithAColorMatrix(image, matrix, process)
+
+helper feColorMatrixElement: each pixel, “performed on non-premultiplied color values”
+
+  operation WithAColorMatrix(image, matrix, process)
+    let color = steps(given x, y: return ThePremultiplied(TransformedByAColorMatrix(matrix, TheUnpremultiplied(ThePixelOfAnImageAt(image, x, y)))))
+    return AnImage(process, image.[[space]], color)
+
+prose feColorMatrixElement: R ' G ' B ' A ' 1 = a 00 a 01 a 02 a 03 a 04 a 10 a 11 a 12 a 13 a 14 a 20 a 21 a 22 a 23 a 24 a 30 a 31 a 32 a 33 a 34 0 0 0 0 1 ⋅ R G B A 1 left [ stack {R' # G' # B' # A' # 1} right ] = left [ matrix { a_00 # a_01 # a_02 # a_03 # a_04 ## a_10 # a_11 # a_12 # a_13 # a_14 ## a_20 # a_21 # a_22 # a_23 # a_24 ## a_30 # a_31 # a_32 # a_33 # a_34 ## 0 # 0 # 0 # 0 # 1 } right ] cdot left[ stack { R # G # B # A # 1 } right]
+
+  operation TransformedByAColorMatrix(matrix, color)
+    let result = « »
+    for each row in TheExclusiveRange(0, 4)
+      let sum = matrix[5 * row + 4]
+      for each column in TheExclusiveRange(0, 4) do set sum = sum + matrix[5 * row + column] * color[column]
+      #append(#clamp(sum, 0, 1), result)
+    return result
+
+prose feColorMatrixElement: If the number of entries in the values list does not match the required number of entries by the type, the filter primitive acts as a pass through filter.
+
+  operation TheColorMatrixOf(element)
+    let type = TheValueOfAnAttribute(element, "type")
+    if type is "luminanceToAlpha" then return TheLuminanceToAlphaMatrix()
+    let values = TheDefaultValuesOf(type)
+    let given = AttributeWith(element, null, "values")
+    if given is not null then set values = TheNumbersOfAList(given.[[value]])
+    if type is "matrix" then
+      if #listLength(values) = 20 then return values else return ~pass through~
+    if #listLength(values) is not 1 then return ~pass through~
+    if type is "saturate" then return TheSaturateMatrix(values[0])
+    return TheHueRotateMatrix(values[0])
+
+prose feColorMatrixElement: R ' G ' B ' A ' 1 = 0.213 + 0.787s 0.715 − 0.715s 0.072 − 0.072s 0 0 0.213 − 0.213s 0.715 + 0.285s 0.072 − 0.072s 0 0 0.213 − 0.213s 0.715 − 0.715s 0.072 + 0.928s 0 0 0 0 0 1 0 0 0 0 0 1 ⋅ R G B A 1 left [ stack {R' # G' # B' # A' # 1} right ] = left [ matrix { 0.213 + 0.787s # 0.715 - 0.715s # 0.072 - 0.072s # 0 # 0 ## 0.213 - 0.213s # 0.715 + 0.285s # 0.072 - 0.072s # 0 # 0 ## 0.213 - 0.213s # 0.715 - 0.715s # 0.072 + 0.928s # 0 # 0 ## 0 # 0 # 0 # 1 # 0 ## 0 # 0 # 0 # 0 # 1 } right ] cdot left[ stack { R # G # B # A # 1 } right]
+
+  operation TheSaturateMatrix(s)
+    let red = « 0.213 + 0.787 * s, 0.715 - 0.715 * s, 0.072 - 0.072 * s, 0, 0 »
+    let green = « 0.213 - 0.213 * s, 0.715 + 0.285 * s, 0.072 - 0.072 * s, 0, 0 »
+    let blue = « 0.213 - 0.213 * s, 0.715 - 0.715 * s, 0.072 + 0.928 * s, 0, 0 »
+    return #listConcat(red, green, blue, « 0, 0, 0, 1, 0 »)
+
+prose feColorMatrixElement: a 00 a 01 a 02 a 10 a 11 a 12 a 20 a 21 a 22 = + 0.213 + 0.715 + 0.072 + 0.213 + 0.715 + 0.072 + 0.213 + 0.715 + 0.072 + cos ( hueRotate value ) ⋅ + 0.787 − 0.715 − 0.072 − 0.213 + 0.285 − 0.072 − 0.213 − 0.715 + 0.928 + sin ( hueRotate value ) ⋅ − 0.213 − 0.715 + 0.928 + 0.143 + 0.140 − 0.283 − 0.787 + 0.715 + 0.072 left[ matrix { a_00 # a_01 # a_02 ## a_10 # a_11 # a_12 ## a_20 # a_21 # a_22 } right] = left[ matrix { +0.213 # +0.715 # +0.072 ## +0.213 # +0.715 # +0.072 ## +0.213 # +0.715 # +0.072 } right] + cos(hueRotate value)cdot left[ matrix { +0.787 # -0.715 # -0.072 ## -0.213 # +0.285 # -0.072 ## -0.213 # -0.715 # +0.928 } right] + sin(hueRotate value) cdot left[ matrix { -0.213 # -0.715 # +0.928 ## +0.143 # +0.140 # -0.283 ## -0.787 # +0.715 # +0.072 } right]
+
+  operation TheHueRotateMatrix(degrees)
+    let cos = TheCosineOf(degrees * Pi() / 180)
+    let sin = TheSineOf(degrees * Pi() / 180)
+    let red = « 0.213 + cos * 0.787 - sin * 0.213, 0.715 - cos * 0.715 - sin * 0.715, 0.072 - cos * 0.072 + sin * 0.928, 0, 0 »
+    let green = « 0.213 - cos * 0.213 + sin * 0.143, 0.715 + cos * 0.285 + sin * 0.140, 0.072 - cos * 0.072 - sin * 0.283, 0, 0 »
+    let blue = « 0.213 - cos * 0.213 - sin * 0.787, 0.715 - cos * 0.715 + sin * 0.715, 0.072 + cos * 0.928 + sin * 0.072, 0, 0 »
+    return #listConcat(red, green, blue, « 0, 0, 0, 1, 0 »)
+
+prose feColorMatrixElement: R ' G ' B ' A ' 1 = 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.2126 0.7152 0.0722 0 0 0 0 0 0 1 ⋅ R G B A 1 left [ stack {R' # G' # B' # A' # 1} right ] = left [ matrix { 0 # 0 # 0 # 0 # 0 ## 0 # 0 # 0 # 0 # 0 ## 0 # 0 # 0 # 0 # 0 ## 0.2126 # 0.7152 # 0.0722 # 0 # 0 ## 0 # 0 # 0 # 0 # 1 } right ] cdot left[ stack { R # G # B # A # 1 } right]
+
+  operation TheLuminanceToAlphaMatrix()
+    let nothing = « 0, 0, 0, 0, 0 »
+    return #listConcat(nothing, nothing, nothing, « 0.2126, 0.7152, 0.0722, 0, 0 »)
+
+helper feColorMatrixElement: “the identity matrix could be expressed as”
+
+  operation TheIdentityColorMatrix()
+    let matrix = « »
+    for each row in TheExclusiveRange(0, 4)
+      for each column in TheExclusiveRange(0, 5)
+        if row = column then #append(1, matrix) else #append(0, matrix)
+    return matrix
+
+helper feColorMatrixElement: “separated by whitespace and/or a comma”; an empty list when it is wrong
+
+  operation TheNumbersOfAList(text)
+    let numbers = ParseSomethingAccordingToACSSGrammar(text, "[ [ <number> ,? ]* <number> ]?")
+    if numbers is ~failure~ then return « »
+    return numbers
+
+prose feComponentTransferElement: This filter primitive performs component-wise remapping of data as follows:
+
+  operation FeComponentTransfer(image, element, process)
+    let functions = « TheTransferFunctionOf(element, "feFuncR"), TheTransferFunctionOf(element, "feFuncG"), TheTransferFunctionOf(element, "feFuncB"), TheTransferFunctionOf(element, "feFuncA") »
+    return WithTransferFunctions(image, functions, process)
+
+helper feComponentTransferElement: R' = feFuncR( R ), G' = feFuncG( G ), B' = feFuncB( B ), A' = feFuncA( A ), “performed on non-premultiplied color values”
+
+  operation WithTransferFunctions(image, functions, process)
+    let color = steps(given x, y: return ThePremultiplied(Remapped(TheUnpremultiplied(ThePixelOfAnImageAt(image, x, y)), functions)))
+    return AnImage(process, image.[[space]], color)
+
+helper feComponentTransferElement: a color with a function for each component
+
+  operation Remapped(color, functions)
+    let result = « »
+    for each index in TheExclusiveRange(0, 4) do #append(#clamp(TheRemappedComponent(functions[index], color[index]), 0, 1), result)
+    return result
+
+prose feComponentTransferElement: If more than one transfer function element of the same kind is specified, the last occurrence is to be used.
+
+  operation TheTransferFunctionOf(element, name)
+    let found = TheIdentityFunction()
+    for each child in element.[[children]]
+      if IsAnSVGElementNamed(child, name) is true then set found = ReadATransferFunction(child)
+    return found
+
+prose feComponentTransferElement: If any of the transfer function elements are unspecified, the feComponentTransfer must be processed as if those transfer function elements were specified with their type attributes set to identity.
+
+  operation TheIdentityFunction()
+    return transfer function { [[type]]: "identity", [[table]]: « », [[slope]]: 1, [[intercept]]: 0, [[amplitude]]: 1, [[exponent]]: 1, [[offset]]: 0 }
+
+prose feFuncRElement: Indicates the type of component transfer function. The type of function determines the applicability of the other attributes.
+
+  operation ReadATransferFunction(element)
+    let table = « »
+    let given = AttributeWith(element, null, "tableValues")
+    if given is not null then set table = TheNumbersOfAList(given.[[value]])
+    return transfer function { [[type]]: TheValueOfAnAttribute(element, "type"), [[table]]: table, [[slope]]: TheValueOfAnAttribute(element, "slope"), [[intercept]]: TheValueOfAnAttribute(element, "intercept"), [[amplitude]]: TheValueOfAnAttribute(element, "amplitude"), [[exponent]]: TheValueOfAnAttribute(element, "exponent"), [[offset]]: TheValueOfAnAttribute(element, "offset") }
+
+prose feFuncRElement: In the following, C is the initial component (e.g., feFuncR), C' is the remapped component; both in the closed interval [0,1].
+
+  operation TheRemappedComponent(function, component)
+    if function.[[type]] is "table" and #listLength(function.[[table]]) > 0 then return InterpolatedInATable(function.[[table]], component)
+    if function.[[type]] is "discrete" and #listLength(function.[[table]]) > 0 then return TheStepOfATable(function.[[table]], component)
+    if function.[[type]] is "linear" then return LinearlyRemapped(function, component)
+    if function.[[type]] is "gamma" then return RemappedWithAGamma(function, component)
+    return component
+
+prose feFuncRElement: `C' = v<sub>k</sub> + (C - k/n)*n * (v<sub>k+1</sub> - v<sub>k</sub>)`
+
+  operation InterpolatedInATable(v, c)
+    let n = #listLength(v) - 1
+    if c = 1 or n = 0 then return v[n]
+    let k = #floor(c * n)
+    return v[k] + (c - k / n) * n * (v[k + 1] - v[k])
+
+prose feFuncRElement: `C' = v<sub>k</sub>`
+
+  operation TheStepOfATable(v, c)
+    let n = #listLength(v)
+    if c = 1 then return v[n - 1]
+    return v[#floor(c * n)]
+
+prose feFuncRElement: `C' = slope * C + intercept`
+
+  operation LinearlyRemapped(function, c)
+    return function.[[slope]] * c + function.[[intercept]]
+
+prose feFuncRElement: `C' = amplitude * pow(C, exponent) + offset`
+
+  operation RemappedWithAGamma(function, c)
+    return function.[[amplitude]] * ToThePower(c, function.[[exponent]]) + function.[[offset]]
+
+# What makes an image.
+
+prose feFloodElement: This filter primitive creates a rectangle filled with the color and opacity values from properties flood-color and flood-opacity. The rectangle is as large as the filter primitive subregion established by the feFlood element.
+
+  operation FeFlood(color, opacity, space, process)
+    let flooded = ThePremultiplied(AColorInTheSpaceFromSRGB(TheSRGBComponentsOf(color), space, opacity))
+    return AnImage(process, space, steps(given x, y: return flooded))
+
+prose FloodOpacityProperty: The flood-opacity property defines the opacity value to use across the entire filter primitive subregion. If the flood-color value includes an alpha channel, the alpha channel gets multiplied with the computed value of the flood-opacity property.
+
+  operation AColorInTheSpaceFromSRGB(color, space, opacity)
+    let more = WithTheAlphaTimes(color, opacity)
+    if space is ~linearRGB~ then return AColorInTheSpace(more, ~linearRGB~)
+    return more
+
+prose FloodColorProperty: The flood-color property indicates what color to used to flood the current filter primitive subregion.
+
+  operation TheFloodColorOf(element)
+    return ResolvedColor(TheComputedValueOf(element, "flood-color"), element)
+
+helper FloodOpacityProperty: the opacity of the flood
+
+  operation TheFloodOpacityOf(element)
+    return TheComputedValueOf(element, "flood-opacity")
+
+prose feImageElement: This filter primitive refers to a graphic external to this filter element, which is loaded or rendered into an RGBA raster and becomes the result of the filter primitive.
+
+  operation FeImage(element, subregion, process)
+    let target = TheReferencedElementOf(element)
+    if target is not null then
+      let shown = PaintInOrder(TheLayersOf(target), TheTransparentBackdrop())
+      return AnImage(process, ~sRGB~, steps(given x, y: return ThePremultiplied(TheColorAt(shown, TheSameUserPoint(ThePlaceOfAPixelInUserUnits(x, y, process), target)))))
+    let image = TheImageOf(element)
+    if image is ~none~ then return ATransparentImage(process)
+    let picture = ThePictureInARectangle(element, image, subregion)
+    return AnImage(process, ~sRGB~, steps(given x, y: return ThePremultiplied(TheColorOfAnImageAt(picture, ThePlaceOfAPixelInUserUnits(x, y, process)))))
+
+prose feImageElement: An <url> to an image resource or to an element. If both, the xlink:href and the href attribute are specified, the latter overrides the first definition.
+
+  operation TheReferencedElementOf(element)
+    let reference = TheURLReferenceAttributeOf(element)
+    if reference is null then return null
+    let url = TheAbsoluteURLOf(reference)
+    if url is ~failure~ or IsInTheSameDocument(url, element.[[node document]]) is false then return null
+    let target = IdentifyTheTargetElement(url, element.[[node document]], reference)
+    if target is ~unresolved~ or target is ~invalid~ then return null
+    return target
+
+prose feImageElement: If the href references a stand-alone image resource such as a JPEG, PNG or SVG file, then the image resource is rendered according to the behavior of the image element; otherwise, the referenced resource is rendered according to the behavior of the use element. In either case, the current user coordinate system depends on the value of attribute primitiveUnits on the filter element. The processing of the preserveAspectRatio attribute on the feImage element is identical to that of the image element.
+
+  operation ThePictureInARectangle(element, image, subregion)
+    let given = ThePreserveAspectRatioOf(element)
+    let ratio = TheAspectRatioOfAnImage(image)
+    let box = subregion
+    if ratio is not ~none~ then set box = FittedRectangle(ratio, subregion, given.[[align]], given.[[meetOrSlice]])
+    return Record { [[kind]]: ~image~, [[image]]: image, [[rectangle]]: box, [[clips]]: « subregion », [[view]]: ~none~, [[resampling]]: TheResamplingOf(element), [[system]]: Matrix2D(1, 0, 0, 1, 0, 0) }
+
+helper feImageElement: “rendered according to the behavior of the use element”: the point of the canvas where the target would be with the user coordinate system of the filtered element
+
+  operation TheSameUserPoint(point, target)
+    return TransformedPoint(point[0], point[1], TheUserCoordinateSystemOf(target))
+
+# What moves pixels.
+
+prose feOffsetElement: This filter primitive offsets the input image relative to its current position in the image space by the specified vector.
+
+  operation FeOffset(image, dx, dy, process)
+    let x0 = dx * process.[[scale]][0]
+    let y0 = dy * process.[[scale]][1]
+    return AnImage(process, image.[[space]], steps(given x, y: return TheInterpolatedPixelAt(image, x - x0, y - y0)))
+
+prose feTileElement: Typically, the input image has been defined with its own filter primitive subregion in order to define a reference tile. feTile replicates the reference tile in both X and Y to completely fill the target rectangle. The top/left corner of each given tile is at location `(x + i*width, y + j*height)`, where `(x,y)` represents the top/left of the input image's filter primitive subregion, `width` and `height` represent the width and height of the input image's filter primitive subregion, and `i` and `j` can be any integer value. In most cases, the input image will have a smaller filter primitive subregion than the feTile in order to achieve a repeated pattern effect.
+
+  operation FeTile(image, process)
+    let tile = InPixels(image.[[subregion]], process)
+    let left = #floor(tile.[[x]])
+    let top = #floor(tile.[[y]])
+    let width = #max(TheNextIntegerFrom(tile.[[width]]), 1)
+    let height = #max(TheNextIntegerFrom(tile.[[height]]), 1)
+    return AnImage(process, image.[[space]], steps(given x, y: return ThePixelOfAnImageAt(image, left + (x - left) modulo width, top + (y - top) modulo height)))
+
+prose feDisplacementMapElement: This filter primitive uses the pixels values from the image from in2 to spatially displace the image from in. This is the transformation to be performed:
+
+  operation FeDisplacementMap(image, map, isPrivate, element, process)
+    if isPrivate is true then return image
+    let scale = ALengthInPrimitiveUnits(TheValueOfAnAttribute(element, "scale"), ~other~, process)
+    let xChannel = TheChannelNamed(TheValueOfAnAttribute(element, "xChannelSelector"))
+    let yChannel = TheChannelNamed(TheValueOfAnAttribute(element, "yChannelSelector"))
+    let color = steps(given x, y: return TheDisplacedPixelAt(image, TheUnpremultiplied(ThePixelOfAnImageAt(map, x, y)), x, y, scale, xChannel, yChannel, process))
+    return AnImage(process, image.[[space]], color)
+
+helper feDisplacementMapElement: P'(x,y) ← P( x + scale * (XC(x,y) - .5), y + scale * (YC(x,y) - .5)), the pixel that has the place
+
+  operation TheDisplacedPixelAt(image, by, x, y, scale, xChannel, yChannel, process)
+    let dx = scale * (by[xChannel] - 1 / 2) * process.[[scale]][0]
+    let dy = scale * (by[yChannel] - 1 / 2) * process.[[scale]][1]
+    return ThePixelOfAnImageAt(image, #floor(x + 1 / 2 + dx), #floor(y + 1 / 2 + dy))
+
+prose feDisplacementMapElement: Indicates which channel from in2 to use to displace the pixels in in along the x-axis.
+
+  operation TheChannelNamed(name)
+    if name is "R" then return 0
+    if name is "G" then return 1
+    if name is "B" then return 2
+    return 3
+
+# What looks at the pixels around.
+
+prose feMorphologyElement: The dilation (or erosion) kernel is a rectangle with a width of 2*x-radius and a height of 2*y-radius. In dilation, the output pixel is the individual component-wise maximum of the corresponding R,G,B,A values in the input image's kernel rectangle. In erosion, the output pixel is the individual component-wise minimum of the corresponding R,G,B,A values in the input image's kernel rectangle.
+
+  operation FeMorphology(image, element, process)
+    let radii = TheTwoNumbersOf(element, "radius")
+    let dx = ALengthInPrimitiveUnits(radii[0], ~horizontal~, process) * process.[[scale]][0]
+    let dy = ALengthInPrimitiveUnits(radii[1], ~vertical~, process) * process.[[scale]][1]
+    if IsAMorphologyDisabled(dx, dy) is true or image.[[is constant]] is true then return image
+    let operator = TheValueOfAnAttribute(element, "operator")
+    return AnImage(process, image.[[space]], steps(given x, y: return TheExtremeAround(image, x, y, #floor(#max(dx, 0) + 1 / 2), #floor(#max(dy, 0) + 1 / 2), operator)))
+
+prose feMorphologyElement: A negative or zero value disables the effect of the given filter primitive (i.e., the result is the filter input image).
+
+  operation IsAMorphologyDisabled(dx, dy)
+    note "One radius that is negative or zero leaves the other one: docs/spec-issues/femorphology-one-radius.md."
+    if dx <= 0 and dy <= 0 then return true else return false
+
+helper feMorphologyElement: “the individual component-wise maximum”, or minimum, “of the corresponding R,G,B,A values in the input image's kernel rectangle”
+
+  operation TheExtremeAround(image, x, y, dx, dy, operator)
+    let found = ThePixelOfAnImageAt(image, x, y)
+    for each j in TheRange(y - dy, y + dy)
+      for each i in TheRange(x - dx, x + dx)
+        let other = ThePixelOfAnImageAt(image, i, j)
+        let next = « »
+        for each index in TheExclusiveRange(0, 4)
+          if operator is "dilate" then #append(#max(found[index], other[index]), next) else #append(#min(found[index], other[index]), next)
+        set found = next
+    return found
+
+prose feMorphologyElement: The radius (or radii) for the operation. If two <number> s are provided, the first number represents a x-radius and the second value represents a y-radius. If one number is provided, then that value is used for both X and Y. The values are in the coordinate system established by attribute primitiveUnits on the filter element.
+
+  operation TheTwoNumbersOf(element, name)
+    let numbers = TheValueOfAnAttribute(element, name)
+    if numbers is a mathematical value then return « numbers, numbers »
+    if #listLength(numbers) = 1 then return « numbers[0], numbers[0] »
+    return numbers
+
+prose feConvolveMatrixElement: color X, Y = ∑ i = 0 orderY − 1 ∑ j = 0 orderX − 1 source x − targetX + j, y − targetY + i ⋅ kernalMatrix orderX − j − 1, orderY − i − 1 divisor + bias ⋅ alpha x, y func color_{X, Y} = { sum from{i=0} to{func orderY -1} sum from{j=0} to{func orderX -1} func source_{x - func targetX + j, y - targetY + i} cdot func kernalMatrix_{func orderX - j - 1, func orderY - i - 1 }} over {func divisor} + func bias cdot func alpha_{x,y}
+
+  operation FeConvolveMatrix(image, element, process)
+    let order = TheOrderOf(element)
+    let kernel = TheKernelOf(element, order)
+    if kernel is ~pass through~ then return image
+    let grid = TheGridOfTheKernelUnits(element, process)
+    if grid is process then return Convolved(image, kernel, process)
+    return ResampledTo(Convolved(ResampledTo(image, process, grid), kernel, grid), grid, process)
+
+prose feConvolveMatrixElement: The first number is the <dx> value. The second number is the <dy> value. If the <dy> value is not specified, it defaults to the same value as <dx>. Indicates the intended distance in current filter units (i.e., units as determined by the value of attribute primitiveUnits) between successive columns and rows, respectively, in the kernelMatrix. By specifying value(s) for kernelUnitLength, the kernel becomes defined in a scalable, abstract coordinate system. If kernelUnitLength is not specified, the default value is one pixel in the offscreen bitmap, which is a pixel-based coordinate system, and thus potentially not scalable. For some level of consistency across display media and user agents, it is necessary that a value be provided for kernelUnitLength. In some implementations, the most consistent results and the fastest performance will be achieved if the pixel grid of the temporary off-screen images aligns with the pixel grid of the kernel.
+
+  operation TheKernelUnitsOf(element, process)
+    let numbers = TheValueOfAnAttribute(element, "kernelUnitLength")
+    if numbers is not a List or #isEmpty(numbers) then return ~one pixel~
+    let (dx, dy) = TheTwoNumbersOf(element, "kernelUnitLength")
+    if dx <= 0 or dy <= 0 then return ~one pixel~
+    return « ALengthInPrimitiveUnits(dx, ~horizontal~, process), ALengthInPrimitiveUnits(dy, ~vertical~, process) »
+
+prose feConvolveMatrixElement: kernelUnitLength, in combination with the other attributes, defines an implicit pixel grid in the filter effects coordinate system (i.e., the coordinate system established by the primitiveUnits attribute). The input image will be temporarily rescaled to match its pixels with kernelUnitLength. The convolution happens on the resampled image. After applying the convolution, the image is resampled back to the original resolution.
+
+  operation TheGridOfTheKernelUnits(element, process)
+    let units = TheKernelUnitsOf(element, process)
+    if units is ~one pixel~ then return process
+    let grid = #copy(process)
+    set grid.[[scale]] = « 1 / units[0], 1 / units[1] »
+    set grid.[[width]] = #max(TheNextIntegerFrom(process.[[width]] / (process.[[scale]][0] * units[0])), 1)
+    set grid.[[height]] = #max(TheNextIntegerFrom(process.[[height]] / (process.[[scale]][1] * units[1])), 1)
+    return grid
+
+open feConvolveMatrixElement: When the image must be resampled to match the coordinate system defined by kernelUnitLength prior to convolution, or resampled to match the device coordinate system after convolution, it is recommended that high quality viewers make use of appropriate interpolation techniques, for example bilinear or bicubic. Depending on the speed of the available interpolents, this choice may be affected by the image-rendering property setting. Note that implementations might choose approaches that minimize or eliminate resampling when not necessary to produce proper results, such as when the document is zoomed out such that kernelUnitLength is considerably smaller than a device pixel.
+  chosen: bilinear, the first that it names
+
+  operation ResampledTo(image, from, to)
+    return AnImage(to, image.[[space]], steps(given x, y: return ThePixelBetweenPixels(image, (x + 1 / 2) * from.[[scale]][0] / to.[[scale]][0] - 1 / 2, (y + 1 / 2) * from.[[scale]][1] / to.[[scale]][1] - 1 / 2)))
+
+helper feConvolveMatrixElement: the four pixels around a place, each by how near it is; beyond the edge the last pixel goes on
+
+  operation ThePixelBetweenPixels(image, x, y)
+    let left = #floor(x)
+    let top = #floor(y)
+    let upper = BetweenTwoPixels(ThePixelBeyondTheEdge(image, left, top, "duplicate"), ThePixelBeyondTheEdge(image, left + 1, top, "duplicate"), x - left)
+    let lower = BetweenTwoPixels(ThePixelBeyondTheEdge(image, left, top + 1, "duplicate"), ThePixelBeyondTheEdge(image, left + 1, top + 1, "duplicate"), x - left)
+    return BetweenTwoPixels(upper, lower, y - top)
+
+helper feConvolveMatrixElement: a part of the way from one pixel to another
+
+  operation BetweenTwoPixels(first, second, part)
+    let color = « »
+    for each index in TheExclusiveRange(0, 4) do #append(first[index] * (1 - part) + second[index] * part, color)
+    return color
+
+helper feConvolveMatrixElement: what a convolution needs, or that the filter passes its input through
+
+  operation TheKernelOf(element, order)
+    let weights = TheNumbersOfAList(TheTextOfAnAttribute(element, "kernelMatrix"))
+    if order[0] < 1 or order[1] < 1 or #listLength(weights) is not order[0] * order[1] then return ~pass through~
+    let target = « TheTargetOf(element, "targetX", order[0]), TheTargetOf(element, "targetY", order[1]) »
+    if target[0] < 0 or target[1] < 0 or target[0] >= order[0] or target[1] >= order[1] then return ~pass through~
+    return convolution { [[order]]: order, [[weights]]: weights, [[divisor]]: TheDivisorOf(element, weights), [[bias]]: TheValueOfAnAttribute(element, "bias"), [[target]]: target, [[edge mode]]: TheEdgeModeOf(element), [[preserves alpha]]: TheValueOfAnAttribute(element, "preserveAlpha") }
+
+helper feConvolveMatrixElement: the words of an attribute, none when it isn't there
+
+  operation TheTextOfAnAttribute(element, name)
+    let attribute = AttributeWith(element, null, name)
+    if attribute is null then return ""
+    return attribute.[[value]]
+
+helper feConvolveMatrixElement: the formula for each pixel
+
+  operation Convolved(image, kernel, process)
+    return AnImage(process, image.[[space]], steps(given x, y: return ConvolvedColorAt(image, kernel, x, y)))
+
+prose feConvolveMatrixElement: A value of *"true"* indicates that the convolution will only apply to the color channels. In this case, the filter will temporarily unpremultiply the color component values and apply the kernel. In this case the `ALPHA<sub>X,Y</sub>` of the convolution formula for a given pixel is:
+
+  operation ConvolvedColorAt(image, kernel, x, y)
+    if kernel.[[preserves alpha]] is "true" then
+      let own = ThePixelOfAnImageAt(image, x, y)[3]
+      let color = « »
+      for each index in TheExclusiveRange(0, 3) do #append(#clamp(TheWeightedSum(image, kernel, x, y, index, true) / kernel.[[divisor]] + kernel.[[bias]], 0, 1), color)
+      return « color[0] * own, color[1] * own, color[2] * own, own »
+    let alpha = #clamp(TheWeightedSum(image, kernel, x, y, 3, false) / kernel.[[divisor]] + kernel.[[bias]], 0, 1)
+    let color = « »
+    for each index in TheExclusiveRange(0, 3) do #append(TheWeightedSum(image, kernel, x, y, index, false) / kernel.[[divisor]] + kernel.[[bias]], color)
+    return « color[0], color[1], color[2], alpha »
+
+helper feConvolveMatrixElement: the sum of the formula for one channel, of the color without its opacity when `preserveAlpha` says so
+
+  operation TheWeightedSum(image, kernel, x, y, channel, isUnpremultiplied)
+    let sum = 0
+    let orderX = kernel.[[order]][0]
+    let orderY = kernel.[[order]][1]
+    for each i in TheExclusiveRange(0, orderY)
+      for each j in TheExclusiveRange(0, orderX)
+        let color = ThePixelBeyondTheEdge(image, x - kernel.[[target]][0] + j, y - kernel.[[target]][1] + i, kernel.[[edge mode]])
+        if isUnpremultiplied is true then set color = TheUnpremultiplied(color)
+        set sum = sum + color[channel] * kernel.[[weights]][(orderY - i - 1) * orderX + orderX - j - 1]
+    return sum
+
+prose feConvolveMatrixElement: Determines how to extend the input image as necessary with color values so that the matrix operations can be applied when the kernel is positioned at or near the edge of the input image.
+
+  operation ThePixelBeyondTheEdge(image, x, y, edgeMode)
+    if edgeMode is "duplicate" then return ThePixelOfAnImageAt(image, #clamp(x, 0, image.[[width]] - 1), #clamp(y, 0, image.[[height]] - 1))
+    if edgeMode is "wrap" then return ThePixelOfAnImageAt(image, x modulo image.[[width]], y modulo image.[[height]])
+    if edgeMode is "mirror" then return ThePixelOfAnImageAt(image, #floor(MirroredInto(x + 1 / 2, 0, image.[[width]])), #floor(MirroredInto(y + 1 / 2, 0, image.[[height]])))
+    return ThePixelOfAnImageAt(image, x, y)
+
+helper feConvolveMatrixElement: the keyword of `edgeMode`
+
+  operation TheEdgeModeOf(element)
+    return TheValueOfAnAttribute(element, "edgeMode")
+
+prose feConvolveMatrixElement: Indicates the number of cells in each dimension for kernelMatrix. The values provided must be <integer> s greater than zero. Values that are not integers will be truncated, i.e. rounded to the closest integer value towards zero. The first number, <orderX>, indicates the number of columns in the matrix. The second number, <orderY>, indicates the number of rows in the matrix. If <orderY> is not provided, it defaults to <orderX>.
+
+  operation TheOrderOf(element)
+    let numbers = TheTwoNumbersOf(element, "order")
+    return « #truncate(numbers[0]), #truncate(numbers[1]) »
+
+prose feConvolveMatrixElement: After applying the kernelMatrix to the input image to yield a number, that number is divided by divisor to yield the final destination color value. A divisor that is the sum of all the matrix values tends to have an evening effect on the overall color intensity of the result. If the specified divisor is 0 then the default value will be used instead.
+
+  operation TheDivisorOf(element, weights)
+    let attribute = AttributeWith(element, null, "divisor")
+    if attribute is not null and TheValueOfAnAttribute(element, "divisor") is not 0 then return TheValueOfAnAttribute(element, "divisor")
+    let sum = 0
+    for each weight in weights do set sum = sum + weight
+    if sum = 0 then return 1
+    return sum
+
+prose feConvolveMatrixElement: Determines the positioning in X of the convolution matrix relative to a given target pixel in the input image. The leftmost column of the matrix is column number zero. The value must be such that: 0 <= targetX < orderX. By default, the convolution matrix is centered in X over each pixel of the input image (i.e., targetX = floor ( orderX / 2 )).
+
+  operation TheTargetOf(element, name, order)
+    if AttributeWith(element, null, name) is null then return #floor(order / 2)
+    return TheValueOfAnAttribute(element, name)
+
+prose feGaussianBlurElement: This filter primitive performs a Gaussian blur on the input image.
+
+  operation FeGaussianBlur(image, deviations, edgeMode, process)
+    if IsABlurDisabled(deviations) is true or image.[[is constant]] is true then return image
+    let across = Blurred(image, TheKernelsForABlur(deviations[0]), ~horizontal~, edgeMode, process)
+    return Blurred(across, TheKernelsForABlur(deviations[1]), ~vertical~, edgeMode, process)
+
+prose feGaussianBlurElement: A negative value or a value of zero disables the effect of the given filter primitive (i.e., the result is the filter input image).
+
+  operation IsABlurDisabled(deviations)
+    if deviations[0] < 0 or deviations[1] < 0 then return true
+    if deviations[0] = 0 and deviations[1] = 0 then return true
+    return false
+
+prose feGaussianBlurElement: The value of stdDeviation can be either one or two numbers. If two numbers are provided, the first number represents a standard deviation value along the x-axis of the current coordinate system and the second value represents a standard deviation in Y. If one number is provided, then that value is used for both X and Y.
+
+  operation TheStandardDeviationsOf(element, process)
+    let numbers = TheTwoNumbersOf(element, "stdDeviation")
+    return « ALengthInPrimitiveUnits(numbers[0], ~horizontal~, process) * process.[[scale]][0], ALengthInPrimitiveUnits(numbers[1], ~vertical~, process) * process.[[scale]][1] »
+
+open feGaussianBlurElement: For larger values of *"s"* (s >= 2.0), an approximation can be used: Three successive box-blurs build a piece-wise quadratic convolution kernel, which approximates the Gaussian kernel to within roughly 3%.
+  chosen: the approximation, as Firefox; Chromium and WebKit take the kernel itself
+
+  operation TheKernelsForABlur(s)
+    if s <= 0 then return « »
+    if s < 2 then return « TheGaussianKernel(s) »
+    return TheBoxesForABlur(s)
+
+prose feGaussianBlurElement: `H(x) = exp(-x<sup>2</sup>/ (2s<sup>2</sup>)) / sqrt(2π * s<sup>2</sup>)`
+
+  operation TheGaussianKernel(s)
+    let radius = TheNextIntegerFrom(3 * s)
+    let weights = « »
+    let sum = 0
+    for each x in TheRange(0 - radius, radius)
+      let weight = TheExponentialOf(0 - x * x / (2 * s * s)) / TheSquareRootOf(2 * Pi() * s * s)
+      #append(weight, weights)
+      set sum = sum + weight
+    let normalized = « »
+    for each weight in weights do #append(weight / sum, normalized)
+    return blur kernel { [[first]]: 0 - radius, [[weights]]: normalized }
+
+prose feGaussianBlurElement: ... if d is even, two box-blurs of size *"d"* (the first one centered on the pixel boundary between the output pixel and the one to the left, the second one centered on the pixel boundary between the output pixel and the one to the right) and one box blur of size *"d+1"* centered on the output pixel.
+
+  operation TheBoxesForABlur(s)
+    let d = TheSizeOfABoxBlur(s)
+    if d modulo 2 = 1 then
+      let half = (d - 1) / 2
+      return « ABoxKernel(0 - half, d), ABoxKernel(0 - half, d), ABoxKernel(0 - half, d) »
+    return « ABoxKernel(0 - d / 2, d), ABoxKernel(1 - d / 2, d), ABoxKernel(0 - d / 2, d + 1) »
+
+prose feGaussianBlurElement: `let d = floor(s * 3 * sqrt(2 * π) / 4 + 0.5)`
+
+  operation TheSizeOfABoxBlur(s)
+    return #floor(s * 3 * TheSquareRootOf(2 * Pi()) / 4 + 1 / 2)
+
+helper feGaussianBlurElement: a box-blur of size d: d pixels from the first one on, all with the same weight
+
+  operation ABoxKernel(first, d)
+    let weights = « »
+    for each index in TheExclusiveRange(0, d) do #append(1 / d, weights)
+    return blur kernel { [[first]]: first, [[weights]]: weights }
+
+helper feGaussianBlurElement: one kernel after the other along an axis
+
+  operation Blurred(image, kernels, direction, edgeMode, process)
+    let result = image
+    for each kernel in kernels do set result = BlurredBy(result, kernel, direction, edgeMode, process)
+    return result
+
+helper feGaussianBlurElement: an image with a kernel along an axis
+
+  operation BlurredBy(image, kernel, direction, edgeMode, process)
+    return AnImage(process, image.[[space]], steps(given x, y: return TheBlurredPixelAt(image, kernel, direction, edgeMode, x, y)))
+
+helper feGaussianBlurElement: the sum of the pixels along the axis with their weights
+
+  operation TheBlurredPixelAt(image, kernel, direction, edgeMode, x, y)
+    let sum = « 0, 0, 0, 0 »
+    for each index in TheExclusiveRange(0, #listLength(kernel.[[weights]]))
+      let along = kernel.[[first]] + index
+      if direction is ~horizontal~ then let color = ThePixelBeyondTheEdge(image, x + along, y, edgeMode) else let color = ThePixelBeyondTheEdge(image, x, y + along, edgeMode)
+      let weight = kernel.[[weights]][index]
+      set sum = « sum[0] + color[0] * weight, sum[1] + color[1] * weight, sum[2] + color[2] * weight, sum[3] + color[3] * weight »
+    return sum
+
+# Light.
+
+prose feDiffuseLightingElement: This filter primitive lights an image using the alpha channel as a bump map. The resulting image is an RGBA opaque image based on the light color with alpha = 1.0 everywhere. The lighting calculation follows the standard diffuse component of the Phong lighting model. The resulting image depends on the light color, light position and surface geometry of the input bump map.
+
+  operation Lighted(image, element, process)
+    if TheLightSourceOf(element) is null then return ATransparentImage(process)
+    let grid = TheGridOfTheKernelUnits(element, process)
+    if grid is process then return LightedImage(image, element, process)
+    return ResampledTo(LightedImage(ResampledTo(image, process, grid), element, grid), grid, process)
+
+prose feDiffuseLightingElement: The light source is defined by one of the child elements feDistantLight, fePointLight or feSpotLight. The light color is specified by property lighting-color.
+
+  operation TheLightSourceOf(element)
+    for each child in element.[[children]]
+      if IsAnSVGElementNamedOneOf(child, « "feDistantLight", "fePointLight", "feSpotLight" ») is true then return child
+    return null
+
+helper feDiffuseLightingElement: the color of each pixel by the kind of lighting
+
+  operation LightedImage(image, element, process)
+    let light = ReadALight(TheLightSourceOf(element), TheLightingColorOf(element), image.[[space]], process)
+    let scale = TheValueOfAnAttribute(element, "surfaceScale")
+    let deltas = « 1 / process.[[scale]][0], 1 / process.[[scale]][1] »
+    if element.[[local name]] is "feDiffuseLighting" then
+      let constant = #max(TheValueOfAnAttribute(element, "diffuseConstant"), 0)
+      return AnImage(process, image.[[space]], steps(given x, y: return TheDiffuseColorAt(image, x, y, scale, deltas, light, constant, process)))
+    let constant = #max(TheValueOfAnAttribute(element, "specularConstant"), 0)
+    let exponent = TheValueOfAnAttribute(element, "specularExponent")
+    return AnImage(process, image.[[space]], steps(given x, y: return TheSpecularColorAt(image, x, y, scale, deltas, light, constant, exponent, process)))
+
+prose LightingColorProperty: The lighting-color property defines the color of the light source for filter primitives feDiffuseLighting and feSpecularLighting.
+
+  operation TheLightingColorOf(element)
+    return ResolvedColor(TheComputedValueOf(element, "lighting-color"), element)
+
+helper feDiffuseLightingElement: a light source with its color in the space of the primitive and its lengths in user units
+
+  operation ReadALight(source, color, space, process)
+    let light = Record { [[kind]]: source.[[local name]], [[color]]: AColorInTheSpaceFromSRGB(TheSRGBComponentsOf(color), space, 1) }
+    if light.[[kind]] is "feDistantLight" then
+      set light.[[direction]] = TheDirectionOfADistantLight(source)
+      return light
+    set light.[[position]] = TheThreeCoordinatesOf(source, « "x", "y", "z" », process)
+    if light.[[kind]] is "feSpotLight" then
+      set light.[[axis]] = TheAxisOfASpotLight(light.[[position]], TheThreeCoordinatesOf(source, « "pointsAtX", "pointsAtY", "pointsAtZ" », process))
+      set light.[[exponent]] = TheExponentOfASpotLight(source)
+      set light.[[cone]] = TheConeOfASpotLight(source)
+    return light
+
+prose feSpotLightElement: A limiting cone which restricts the region where the light is projected. No light is projected outside the cone. limitingConeAngle represents the angle in degrees between the spot light axis (i.e. the axis between the light source and the point to which it is pointing at) and the spot light cone. User agents should apply a smoothing technique such as anti-aliasing at the boundary of the cone.
+
+  operation TheConeOfASpotLight(source)
+    if AttributeWith(source, null, "limitingConeAngle") is null then return ~no cone~
+    return TheCosineOf(TheValueOfAnAttribute(source, "limitingConeAngle") * Pi() / 180)
+
+prose feSpotLightElement: Exponent value controlling the focus for the light source.
+
+  operation TheExponentOfASpotLight(source)
+    let exponent = TheValueOfAnAttribute(source, "specularExponent")
+    note "An exponent of 0 or less counts as 1: docs/spec-issues/fespotlight-exponent.md."
+    if exponent <= 0 then return 1 else return exponent
+
+prose fePointLightElement: Z location for the light source in the coordinate system established by attribute primitiveUnits on the filter element, assuming that, in the initial local coordinate system, the positive Z-axis comes out towards the person viewing the content and assuming that one unit along the Z-axis equals one unit in X and Y.
+
+  operation TheThreeCoordinatesOf(source, names, process)
+    let x = InPrimitiveUnits(source, names[0], ~horizontal~, process)
+    let y = InPrimitiveUnits(source, names[1], ~vertical~, process)
+    let z = InPrimitiveUnits(source, names[2], ~other~, process)
+    if TheValueOfAnAttribute(process.[[filter]], "primitiveUnits") is "userSpaceOnUse" then return « x, y, z »
+    let box = TheObjectBoundingBoxOf(process.[[element]])
+    return « box.[[x]] + x, box.[[y]] + y, z »
+
+prose feDiffuseLightingElement: ` L<sub>x</sub> = cos(azimuth)*cos(elevation) L<sub>y</sub> = sin(azimuth)*cos(elevation) L<sub>z</sub> = sin(elevation) `
+
+  operation TheDirectionOfADistantLight(source)
+    let azimuth = TheValueOfAnAttribute(source, "azimuth") * Pi() / 180
+    let elevation = TheValueOfAnAttribute(source, "elevation") * Pi() / 180
+    let flat = TheCosineOf(elevation)
+    return « TheCosineOf(azimuth) * flat, TheSineOf(azimuth) * flat, TheSineOf(elevation) »
+
+prose feDiffuseLightingElement: ` S<sub>x</sub> = pointsAtX - Light<sub>x</sub> S<sub>y</sub> = pointsAtY - Light<sub>y</sub> S<sub>z</sub> = pointsAtZ - Light<sub>z</sub> S = (S<sub>x</sub>, S<sub>y</sub>, S<sub>z</sub>) / Norm(S<sub>x</sub>, S<sub>y</sub>, S<sub>z</sub>) `
+
+  operation TheAxisOfASpotLight(light, pointsAt)
+    return TheUnitVectorInSpace(« pointsAt[0] - light[0], pointsAt[1] - light[1], pointsAt[2] - light[2] »)
+
+prose feDiffuseLightingElement: Norm ( A x, A y, A z ) = A x 2 + A y 2 + A z 2 Norm(A_x,A_y,A_z) = sqrt { A_x^2+A_y^2+A_z^2}
+
+  operation Norm(a)
+    return TheSquareRootOf(a[0] * a[0] + a[1] * a[1] + a[2] * a[2])
+
+helper feDiffuseLightingElement: a vector divided by its norm
+
+  operation TheUnitVectorInSpace(a)
+    let norm = Norm(a)
+    if norm = 0 then return « 0, 0, 0 »
+    return « a[0] / norm, a[1] / norm, a[2] / norm »
+
+helper feDiffuseLightingElement: `N.L`
+
+  operation TheScalarProductOf(a, b)
+    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+
+prose feDiffuseLightingElement: ` L<sub>x</sub> = Light<sub>x</sub> - x L<sub>y</sub> = Light<sub>y</sub> - y L<sub>z</sub> = Light<sub>z</sub> - Z(x,y) L = (L<sub>x</sub>, L<sub>y</sub>, L<sub>z</sub>) / Norm(L<sub>x</sub>, L<sub>y</sub>, L<sub>z</sub>) `
+
+  operation TheDirectionToTheLight(light, point, height)
+    if light.[[kind]] is "feDistantLight" then return light.[[direction]]
+    return TheUnitVectorInSpace(« light.[[position]][0] - point[0], light.[[position]][1] - point[1], light.[[position]][2] - height »)
+
+prose feDiffuseLightingElement: ` L<sub>r</sub> = Light<sub>r</sub>*pow((-L.S),specularExponent) L<sub>g</sub> = Light<sub>g</sub>*pow((-L.S),specularExponent) L<sub>b</sub> = Light<sub>b</sub>*pow((-L.S),specularExponent) `
+
+  operation TheColorOfTheLight(light, direction)
+    if light.[[kind]] is not "feSpotLight" then return light.[[color]]
+    let along = 0 - TheScalarProductOf(direction, light.[[axis]])
+    if IsOutsideOfTheCone(light, along) is true then return « 0, 0, 0, 0 »
+    let strength = ToThePower(along, light.[[exponent]])
+    return « light.[[color]][0] * strength, light.[[color]][1] * strength, light.[[color]][2] * strength, 1 »
+
+prose feDiffuseLightingElement: If L.S is positive, no light is present. (L<sub>r</sub> = L<sub>g</sub> = L<sub>b</sub> = 0). If limitingConeAngle is specified, -L.S < cos(limitingConeAngle) also indicates that no light is present.
+
+  operation IsOutsideOfTheCone(light, along)
+    if along <= 0 then return true
+    if light.[[cone]] is ~no cone~ then return false
+    if along < light.[[cone]] then return true
+    return false
+
+prose feDiffuseLightingElement: `Z (x,y) = surfaceScale * I(x,y)`
+
+  operation TheHeightOfTheSurface(image, x, y, scale)
+    return scale * ThePixelOfAnImageAt(image, x, y)[3]
+
+prose feDiffuseLightingElement: ` D<sub>r</sub> = k<sub>d</sub> * N.L * L<sub>r</sub> D<sub>g</sub> = k<sub>d</sub> * N.L * L<sub>g</sub> D<sub>b</sub> = k<sub>d</sub> * N.L * L<sub>b</sub> D<sub>a</sub> = 1.0 `
+
+  operation TheDiffuseColorAt(image, x, y, scale, deltas, light, constant, process)
+    let normal = TheSurfaceNormalAt(image, x, y, scale, deltas)
+    let direction = TheDirectionToTheLight(light, TheCornerOfAPixel(x, y, process), TheHeightOfTheSurface(image, x, y, scale))
+    let color = TheColorOfTheLight(light, direction)
+    let strength = constant * TheScalarProductOf(normal, direction)
+    return « strength * color[0], strength * color[1], strength * color[2], 1 »
+
+prose feSpecularLightingElement: ` S<sub>r</sub> = k<sub>s</sub> * pow(N.H, specularExponent) * L<sub>r </sub> S<sub>g</sub> = k<sub>s</sub> * pow(N.H, specularExponent) * L<sub>g </sub> S<sub>b</sub> = k<sub>s</sub> * pow(N.H, specularExponent) * L<sub>b </sub> S<sub>a</sub> = max(S<sub>r,</sub> S<sub>g,</sub> S<sub>b</sub>) `
+
+  operation TheSpecularColorAt(image, x, y, scale, deltas, light, constant, exponent, process)
+    let normal = TheSurfaceNormalAt(image, x, y, scale, deltas)
+    let direction = TheDirectionToTheLight(light, TheCornerOfAPixel(x, y, process), TheHeightOfTheSurface(image, x, y, scale))
+    let color = TheColorOfTheLight(light, direction)
+    let strength = constant * ToThePower(#max(TheScalarProductOf(normal, TheHalfwayVector(direction)), 0), exponent)
+    let red = strength * color[0]
+    let green = strength * color[1]
+    let blue = strength * color[2]
+    return « red, green, blue, #max(red, green, blue) »
+
+prose feSpecularLightingElement: ` H = (L + E) / Norm(L+E) `
+
+  operation TheHalfwayVector(direction)
+    return TheUnitVectorInSpace(« direction[0], direction[1], direction[2] + 1 »)
+
+helper feDiffuseLightingElement: “the image sample” in user units: the corner of a pixel, which has its numbers
+
+  operation TheCornerOfAPixel(x, y, process)
+    return « process.[[region]].[[x]] + x / process.[[scale]][0], process.[[region]].[[y]] + y / process.[[scale]][1] »
+
+prose feDiffuseLightingElement: ` N<sub>x</sub> (x,y) = - surfaceScale * FACTOR<sub>x</sub> * (K<sub>x</sub>(0,0)*I(x-dx,y-dy) + K<sub>x</sub>(1,0)*I(x,y-dy) + K<sub>x</sub>(2,0)*I(x+dx,y-dy) + K<sub>x</sub>(0,1)*I(x-dx,y) + K<sub>x</sub>(1,1)*I(x,y) + K<sub>x</sub>(2,1)*I(x+dx,y) + K<sub>x</sub>(0,2)*I(x-dx,y+dy) + K<sub>x</sub>(1,2)*I(x,y+dy) + K<sub>x</sub>(2,2)*I(x+dx,y+dy)) N<sub>y</sub> (x,y) = - surfaceScale * FACTOR<sub>y</sub> * (K<sub>y</sub>(0,0)*I(x-dx,y-dy) + K<sub>y</sub>(1,0)*I(x,y-dy) + K<sub>y</sub>(2,0)*I(x+dx,y-dy) + K<sub>y</sub>(0,1)*I(x-dx,y) + K<sub>y</sub>(1,1)*I(x,y) + K<sub>y</sub>(2,1)*I(x+dx,y) + K<sub>y</sub>(0,2)*I(x-dx,y+dy) + K<sub>y</sub>(1,2)*I(x,y+dy) + K<sub>y</sub>(2,2)*I(x+dx,y+dy)) N<sub>z</sub> (x,y) = 1.0 N = (N<sub>x</sub>, N<sub>y</sub>, N<sub>z</sub>) / Norm((N<sub>x</sub>,N<sub>y</sub>,N<sub>z</sub>)) `
+
+  operation TheSurfaceNormalAt(image, x, y, scale, deltas)
+    let across = TheSobelSumAt(image, x, y, ~horizontal~)
+    let down = TheSobelSumAt(image, x, y, ~vertical~)
+    return TheUnitVectorInSpace(« 0 - scale * across / deltas[0], 0 - scale * down / deltas[1], 1 »)
+
+prose feDiffuseLightingElement: Surface normal is calculated using the Sobel gradient 3x3 filter. Different filter kernels are used depending on whether the given pixel is on the interior or an edge. For each case, the formula is:
+
+  operation TheSobelSumAt(image, x, y, direction)
+    let isAcross = false
+    if direction is ~horizontal~ then set isAcross = true
+    if isAcross is true then let along = TheDifferencesAt(x, image.[[width]]) else let along = TheDifferencesAt(y, image.[[height]])
+    if isAcross is true then let beside = TheWeightsBeside(y, image.[[height]]) else let beside = TheWeightsBeside(x, image.[[width]])
+    let sum = 0
+    let total = 0
+    for each side in TheRange(-1, 1)
+      let weight = beside[side + 1]
+      set total = total + weight
+      if isAcross is true then let difference = ThePixelOfAnImageAt(image, x + along[1], y + side)[3] - ThePixelOfAnImageAt(image, x + along[0], y + side)[3]
+      else let difference = ThePixelOfAnImageAt(image, x + side, y + along[1])[3] - ThePixelOfAnImageAt(image, x + side, y + along[0])[3]
+      set sum = sum + weight * difference
+    if along[1] = along[0] then return 0
+    return 2 * sum / (total * (along[1] - along[0]))
+
+helper feDiffuseLightingElement: the columns, or rows, of the filter kernels that are not 0: the pixels before and behind, at an edge the pixel itself and the one on its other side
+
+  operation TheDifferencesAt(at, size)
+    let first = -1
+    let last = 1
+    if at = 0 then set first = 0
+    if at = size - 1 then set last = 0
+    return « first, last »
+
+helper feDiffuseLightingElement: the numbers 1, 2 and 1 of the filter kernels, and 0 for what is beyond an edge
+
+  operation TheWeightsBeside(at, size)
+    let weights = « 1, 2, 1 »
+    if at = 0 then set weights = « 0, 2, 1 »
+    if at = size - 1 then set weights = « weights[0], 2, 0 »
+    return weights
+
+helper feCompositeElement: “match the corresponding operation as described in” Compositing and Blending, which has other names for some
+
+  operation TheCompositeOperatorNamed(operator)
+    if operator is "over" then return "source-over"
+    if operator is "in" then return "source-in"
+    if operator is "out" then return "source-out"
+    if operator is "atop" then return "source-atop"
+    return operator

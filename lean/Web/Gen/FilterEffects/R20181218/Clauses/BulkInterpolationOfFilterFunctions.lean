@@ -38,7 +38,14 @@ def «InterpolateAFilterFunction» : Alg :=
                 .if_ 0x03 (.is (.var n%"name") (.lit (.string u%"hue-rotate")))
                   [
                     .return_ 0x0301
-                      (.call n%"InterpolatedAsANumber" [.var n%"Va", .var n%"Vb", .var n%"p"])]
+                      (.call n%"ACSSAngle"
+                        [
+                          .call n%"InterpolatedAsANumber"
+                            [
+                              .call n%"InDegrees" [.var n%"Va"],
+                              .call n%"InDegrees" [.var n%"Vb"],
+                              .var n%"p"],
+                          .lit (.string u%"deg")])]
                   [
                     .if_ 0x04 (.is (.var n%"name") (.lit (.string u%"drop-shadow")))
                       [

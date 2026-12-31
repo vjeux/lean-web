@@ -133,7 +133,7 @@ else if IsAnSVGElementNamed(element, "foreignObject") is true or IsAnSVGElementN
   ↪ '⟦foreignObject⟧(#ForeignObjectElement)' ↪ '⟦image⟧(#ImageElement)'
 else if TheComputedRxOf(element) is ~$a~ then let ry = ResolvedAgainst(TheComputedRyOf(element), TheUsedHeightOf(element)); let rx = ry
   If ⟦ry⟧(#RyProperty) is set to a length value or a percentage, but ⟦rx⟧(#RxProperty) is `$a`, calculate the absolute length equivalent for ⟦ry⟧(#RyProperty), resolving percentages against the used ⟦height⟧(#Sizing) of the rectangle; the absolute value for ⟦rx⟧(#RxProperty) is the same.
-else if TheStrokeLinecapOf(subpath) is ~round~ then
+else if TheComputedValueOf(element, "stroke-linecap") is ~round~ then
   Otherwise, if ⟦stroke-linecap⟧(#StrokeLinecapProperty) is round, then:
 else if TheTextAnchorAndDirectionAt(text, i) is one of (~middle ltr~, ~middle rtl~) then
   ↪ (middle, ltr) or (middle, rtl)
@@ -145,10 +145,10 @@ else if TheTextAnchorAndDirectionAt(text, index) is one of (~start rtl~, ~end lt
   ↪ (start, rtl) or (end, ltr)
 else if element is a String then
   ↪ a DOMString
-else if element is an Object with slot [[DOMPoint]] then
-  ↪ a ⟦SVGPoint⟧(geometry#dompoint) object
 else if element is an Object with slot [[SVGLength]] then
   ↪ an ⟦SVGLength⟧(#InterfaceSVGLength) object
+else if element is an Object with slot [[SVGPoint]] then
+  ↪ a ⟦SVGPoint⟧(geometry#dompoint) object
 else if element is an Object with slot [[SVGTransform]] then
   ↪ a ⟦SVGTransform⟧(#InterfaceSVGTransform) object
 else if horizontal is false then
@@ -169,10 +169,10 @@ else if method is "setSkewY" then
   ↪ setSkewY(_angle_)
 else if object is a String then
   ↪ DOMString
-else if object is an Object with slot [[DOMPoint]] then
-  ↪ ⟦SVGPoint⟧(geometry#dompoint)
 else if object is an Object with slot [[SVGLength]] then
   ↪ ⟦SVGLength⟧(#InterfaceSVGLength)
+else if object is an Object with slot [[SVGPoint]] then
+  ↪ ⟦SVGPoint⟧(geometry#dompoint)
 else if object is an Object with slot [[SVGTransform]] then
   ↪ ⟦SVGTransform⟧(#InterfaceSVGTransform)
 else if thisObject.[[associated element]] is not ~none~ and thisObject.[[directionality]] is ~horizontal~ then
@@ -193,8 +193,6 @@ else if value is a Number then
   ↪ float ↪ double
 else if value is a String then
   ↪ DOMString
-else if value is an Object with slot [[DOMRect]] then
-  ↪ ⟦SVGRect⟧(geometry#domrect)
 else if value is an Object with slot [[SVGAngle]] then
   ↪ ⟦SVGAngle⟧(#InterfaceSVGAngle)
 else if value is an Object with slot [[SVGAnimatedEnumeration]] then
@@ -203,8 +201,10 @@ else if value is an Object with slot [[SVGLength]] then
   ↪ ⟦SVGLength⟧(#InterfaceSVGLength)
 else if value is an Object with slot [[SVGNumberList]] or value is an Object with slot [[SVGLengthList]] or value is an Object with slot [[SVGPointList]] or value is an Object with slot [[SVGTransformList]] or value is an Object with slot [[SVGStringList]] then
   ↪ ⟦SVGNumberList⟧(#InterfaceSVGNumberList) ↪ ⟦SVGLengthList⟧(#InterfaceSVGLengthList) ↪ ⟦SVGPointList⟧(#InterfaceSVGPointList) ↪ ⟦SVGTransformList⟧(#InterfaceSVGTransformList) ↪ ⟦SVGStringList⟧(#InterfaceSVGStringList)
-else let P1 = ThePointClosestTo(Aright, $a); let P2 = ThePointClosestTo(Bright, $a); let P3 = TheIntersectionOfLines(Aright, Bright)
-  Otherwise, $a<sub>1</sub> and $a<sub>2</sub> are the points on _ARight_ and _BRight_ closest to $a, and $a<sub>3</sub> is the intersection of _ARight_ and _BRight_.
+else if value is an Object with slot [[SVGRect]] then
+  ↪ ⟦SVGRect⟧(geometry#domrect)
+else let P1 = ThePointClosestTo(Aright); let P2 = ThePointClosestTo(Bright); let P3 = TheIntersectionOfLines(Aright, Bright)
+  Otherwise, _P_<sub>1</sub> and _P_<sub>2</sub> are the points on _ARight_ and _BRight_ closest to _P_, and _P_<sub>3</sub> is the intersection of _ARight_ and _BRight_.
 else let rx = ResolvedAgainst(TheComputedRxOf(element), TheUsedWidthOf(element)); let ry = ResolvedAgainst(TheComputedRyOf(element), TheUsedHeightOf(element))
   If both ⟦rx⟧(#RxProperty) and ⟦ry⟧(#RyProperty) were set to lengths or percentages, absolute values are generated individually, resolving ⟦rx⟧(#RxProperty) percentages against the used ⟦width⟧(#Sizing), and resolving ⟦ry⟧(#RyProperty) percentages against the used ⟦height⟧(#Sizing).
 else let value = givenValue
@@ -222,21 +222,21 @@ else return ALengthInCSSSyntaxClosestTo($a)
   Otherwise, return an implementation specific string that, if parsed as a ⟦<length>⟧(css-values-4#lengths), would return the closest length value to $a, given the implementation's supported ⟦real number precision⟧(#Precision).
 else return TheNumericFactorOf($a)
   Otherwise, $a is an ⟦<angle>⟧(css-values-4#angles) value. Return the numeric factor before its unit.
-else return TheRectangleAtTheEndOf(subpath, $a)
+else return TheRectangleAtTheEndOf(subpath, $a, TheStrokeWidthOf(element))
   Otherwise, this is an ending cap. Return a rectangle with side lengths ⟦stroke-width⟧(#StrokeWidthProperty) and ⟦stroke-width⟧(#StrokeWidthProperty) / 2 positioned such that: • Its longer edges, _A_ and _B_, are parallel to the line perpendicular to the subpath at distance $a along it. • The midpoint of _A_ is at _end_. • The direction from the midpoint of _A_ to the midpoint of _B_ is the same as the direction of the subpath at distance $a along it.
-else return TheSemicircleAtTheEndOf(subpath, $a)
+else return TheSemicircleAtTheEndOf(subpath, $a, TheStrokeWidthOf(element))
   Otherwise, this is an ending cap. Return a semicircle of diameter ⟦stroke-width⟧(#StrokeWidthProperty) positioned such that: • The subpath that the semicircle is relative to is the subpath ending at distance $a. • Its straight edge is parallel to the line perpendicular to the subpath at distance $a along it. • The midpoint of its straight edge is at the point that is along the subpath at distance $a. • The direction from the midpoint of its straight edge to the midpoint of its arc is the same as the direction of the subpath.
+else return TheTextOf(thisObject.[[reflected attribute]])
+  Otherwise, the reflected attribute is present. Return its value.
 else return TheTypographicCharacterThatCorrespondsTo(characters[$a])
   Otherwise, return the ⟦typographic character⟧(#TermTypographicCharacterUnit) that corresponds to $a.
-else return thisObject.[[reflected attribute]].[[value]]
-  Otherwise, the reflected attribute is present. Return its value.
 else set $a = TheUnionBoxOf($a, ComputeABoundingBox($b, $c, $d, $e, $f, $g))
   Otherwise, set $a to be the union of $a and the result of invoking the algorithm to compute a bounding box with $b as the element and the same values for $c, $d, $e, $f and $g as the corresponding algorithm input values.
 else set $a = TheUnionBoxOf($a, ComputeABoundingBox($b, $c, true, true, true, $d))
   Otherwise, set $a to be the union of $a and the result of invoking the algorithm to compute a bounding box with $b as the element, $c as the target coordinate space, true for _fill_, _stroke_ and _markers_, and $d for $d.
-else set $a.[[value]] = TheTransformFunctionOf(~matrix3d~, $a.[[matrix object]])
+else set $a.[[value]] = TheTransformFunctionOf(~matrix3d~, TheMatrixObjectOf($a))
   Otherwise, set $a's ⟦value⟧(#TransformValue) to a matrix3d(…) value that represents the same matrix as the ⟦matrix object⟧(#TransformMatrixObject).
-else set object.[[value]] = TheBaseValueOf(object.[[reflected attribute]])
+else set object.[[value]] = TheValueForAnObject(TheBaseValueOf(object.[[reflected attribute]]))
   Otherwise, update the object's value to be the base value of the reflected content attribute (using the attribute's ⟦initial value⟧(#TermInitialValue) if it is not present or invalid).
 else set result[$a].[[x]] = result[$a].[[x]] + pathEnd.[[x]]; set result[$a].[[y]] = result[$a].[[y]] + pathEnd.[[y]]
   Else, let _result.x_[$a] = _result.x_[$a] + _pathEnd.x_ and _result.y_[$a] = _result.y_[$a] + _pathEnd.y_.
@@ -271,8 +271,6 @@ for each $c in TheNumbersFrom($a, $b)
   For each index _$c_ in the range [$a,$b]:
 for each $d in TheAddressableIndexesFrom($c, $a, $b)
   For each index _$d_ in the range [$a, $b] where the *"addressable"* flag of $c[_$d_] is true:
-for each ($b, $c) in $a
-  For each pair <_$b_, _$c_> in $a:
 for each ($b, $c) in TheAnchoredChunksOf($a)
   For each slice $a[_$b_.._$c_] (inclusive of both _$b_ and _$c_), where:
 for each ($c, $d) in EachWithEach($a, $b)
@@ -287,9 +285,11 @@ for each index in TheExclusiveRange(0, count) do set result[index] = new charact
   • its global index number equal to its position in the array, • its *"$a"* coordinate set to *"$b"*, • its *"$c"* coordinate set to *"$b"*, • its *"$d"* coordinate set to *"$b"*, • its *"$e"* flag is false, • its *"$f"* flag is true, • its *"$g"* flag is false, • its *"$h"* flag is false.
 for each object in TheItemsFrom(list.[[list]], $a) do perform DetachAListElementObject(object)
   ⟦Detach⟧(#TermDetach) each object in the list at an index greater than or equal to $a.
+for each pair in $a
+  For each pair <_start_, _end_> in $a:
 for each rect in TheRectanglesOf(thisObject) do set rect.[[x coordinate]] = $a; set rect.[[y coordinate]] = $b; set rect.[[width dimension]] = $c; set rect.[[height dimension]] = $d
   Set the ⟦SVGRect⟧(geometry#domrect) object's ⟦x coordinate⟧(geometry#rectangle-x-coordinate), ⟦y coordinate⟧(geometry#rectangle-y-coordinate), ⟦width⟧(geometry#rectangle-width-dimension) and ⟦height⟧(geometry#rectangle-height-dimension) to $a, $b, $c and $d, respectively.
-for each subpath in TheSubpathsOf($a)
+for each subpath in TheSubpathsToStroke($a)
   For each subpath of $a:
 if #isEmpty($a) then return $a
   If $a is empty, then return $a.
@@ -350,7 +350,7 @@ if $a is 0 then let $b = "" else let $b = TheKeywordOfTheNumericTypeValue(attrib
   Let _$b_ be the content attribute's keyword value corresponding to $a, or the empty string if $a is 0.
 if $a is an Object and $a.[[reflects]] is not ~nothing~ then set $a = ANewObjectWithTheValueOf($a)
   If $a is an object type, and $a is not a detached object, then set $a to be a newly created object of the same type as $a and which has the same (number or length) value.
-if $a is an Object with slot [[SVGLength]] then set attribute.[[value]] = ? algorithm "get SVGLength.valueAsString".($a) else set attribute.[[value]] = ? algorithm "get SVGAngle.valueAsString".($a)
+if $a is an Object with slot [[SVGLength]] then perform SetTheTextOf(attribute, ! algorithm "get SVGLength.valueAsString".($a)) else perform SetTheTextOf(attribute, ! algorithm "get SVGAngle.valueAsString".($a))
   Set the content attribute to the value that would be returned from getting $a's ⟦valueAsString⟧(#__svg__SVGAngle__valueAsString) member.
   Set the content attribute to the value that would be returned from getting $a's ⟦valueAsString⟧(#__svg__SVGLength__valueAsString) member.
 if $a is an Object with slot [[SVGTransform]] then perform SynchronizeTheMatrixObject($a)
@@ -368,11 +368,11 @@ if $a is not ~failure~ then set thisObject.[[url]] = $a
   If $a is not failure, then set this element's ⟦url⟧(html#concept-hyperlink-url) to url.
 if $a is null then return ThrowCompletion(NewDOMException("IndexSizeError"))
   If $a is null, then ⟦throw⟧(webidl#dfn-throw) an ⟦IndexSizeError⟧(webidl#indexsizeerror).
-if $a is true and TheClipPathOf($b) is not ~none~ then set $c = TheTightestRectangleThatContains(TheIntersectionOf($c, TheClippingPathOf($b)), $d)
+if $a is true and TheClipPathOf($b) is not ~none~ then set $c = TheTightestRectangleThatContains(TheIntersectionOf($c, TheClippingPathOf($b)), TheMatrixInto($d, $b))
   If $a is true and the value of ⟦clip-path⟧(css-masking#the-clip-path) on $b is not none, then set $c to be the tightest rectangle in coordinate system $d that contains the intersection of $c and the clipping path.
-if $a is true and TheStrokeOf(element) is not ~none~ then set $b = TheUnionBoxOf($b, TheTightestRectangleThatContains(TheStrokeShapeWithoutADashPattern(element), $c))
+if $a is true and TheStrokeOf(element) is not ~none~ then set $b = TheUnionBoxOf($b, TheTightestRectangleThatContains(TheStrokeShapeWithoutADashPattern(element), TheMatrixInto($c, element)))
   If $a is true and the element's ⟦stroke⟧(#StrokeProperty) is anything other than none, then set $b to be the union of $b and the tightest rectangle in coordinate system $c that contains the ⟦stroke shape⟧(#StrokeShape) of the element, with the assumption that the element has no dash pattern.
-if $a is true then set $b = TheTightestRectangleThatContains($d, $c)
+if $a is true then set $b = TheTightestRectangleThatContains($d, TheMatrixInto($c, element))
   If $a is true, then set $b to the tightest rectangle in the coordinate system $c that contains $d.
 if $a is true then set $c = ClippedByAnyClipPathOf($b, $c, $d); set $c = ClippedByAnyOverflowOf($b, $c, $d); set $c = ClippedByAnyClipOf($b, $c, $d)
   If $a is true: • If the value of ⟦clip-path⟧(css-masking#the-clip-path) on $b is not none, then set $c to be the tightest rectangle in coordinate system $d that contains the intersection of $c and the clipping path. • If the ⟦overflow⟧(#OverflowAndClipProperties) property applies to the $b and does not have a value of visible, then set $c to be the tightest rectangle in coordinate system $d that contains the intersection of $c and the element's overflow bounds. • If the ⟦clip⟧(css-masking#propdef-clip) property applies to the $b and does not have a value of auto, then set $c to be the tightest rectangle in coordinate system $d that contains the intersection of $c and the rectangle specified by ⟦clip⟧(css-masking#propdef-clip).
@@ -394,8 +394,6 @@ if $a then return true else return false
   Return true if $a, and false otherwise.
 if $a.[[is 2D]] is true then set thisObject.[[value]] = TheTransformFunctionOf(~matrix~, $a)
   If $a.is2D() would return true, then set the ⟦SVGTransform⟧(#InterfaceSVGTransform) object's ⟦value⟧(#TransformValue) to a matrix(…) value that represents the same matrix as $a.
-if $a.[[matrix object]].[[is 2D]] is true then set $a.[[value]] = TheTransformFunctionOf(~matrix~, $a.[[matrix object]])
-  If $a's ⟦matrix object⟧(#TransformMatrixObject) would return true from its ⟦is2d⟧(geometry#dom-dommatrixreadonly-is2d) method, then set $a's ⟦value⟧(#TransformValue) to a matrix(…) value that represents the same matrix as the ⟦matrix object⟧(#TransformMatrixObject).
 if $a[$b + $c].[[$d]] is true then
   If the *"$d"* flag of $a[$b + $c] is true, then:
 if $a[$b] is ~unspecified~ then set $a[$b] = 0
@@ -408,7 +406,7 @@ if $a[$b].[[anchored chunk]] is true then set afterPath = false
   If _anchoredChunk_ of $a[$b] is true, set the *"after path"* flag to false.
 if $b is $a then
   ↪ $a {$b is not named}
-if $b is true then set attribute.[[value]] = $a else set attribute.[[value]] = $c
+if $b is true then perform SetTheTextOf(attribute, $a) else perform SetTheTextOf(attribute, $c)
   Set the content attribute to $a if $b is true, and $c otherwise.
 if (IsAnSVGElementNamed($a, "text") is true or IsAnSVGElementNamed($a, "tspan") is true) and HasAValidTextLength($a) is true then
   If $a is a '⟦text⟧(#TextElement)' or '⟦tspan⟧(#TextElement)' node and if the node has a valid '⟦textLength⟧(#TextElementTextLengthAttribute)' attribute value:
@@ -416,9 +414,9 @@ if AttributeWith(thisObject, TheNamespaceOf("xlink"), "href") is not null then
   If this element's 'xlink:href' content attribute is present:
 if AttributeWith(thisObject, null, "href") is not null then
   If this element's 'href' content attribute is present:
-if CanBeConvertedToAnAbsoluteLength($a, thisObject.[[associated element]]) is true then return ConvertedToAnAbsoluteLength($a, $b, $c) else return 0
+if CanBeConvertedToAnAbsoluteLength($a, thisObject.[[associated element]]) is true then return ConvertedToAnAbsoluteLength($a, $b, $c, thisObject.[[associated element]]) else return 0
   Return the result of converting $a to an absolute length, using $b and $c as percentage and font size bases. If the conversion is not possible due to the lack of an ⟦associated element⟧(#LengthAssociatedElement), return 0.
-if ContainsTheString($a, "YMax") is true then set translateY = translateY + ($b - $c * $d)
+if ContainsTheString($a, "YMax") is true then return « translateX, translateY + ($b - $c * $d), scaleX, $d » else return « translateX, translateY, scaleX, $d »
   If $a contains 'YMax', add ($b - $c * $d) to _translateY._
 if ContainsTheString($a, "YMid") is true then set $e = $e + ($b - $c * $d) / 2
   If $a contains 'YMid', add ($b - $c * $d) / 2 to $e.
@@ -426,6 +424,8 @@ if ContainsTheString($a, "xMax") is true then set $e = $e + ($b - $c * $d)
   If $a contains 'xMax', add ($b - $c * $d) to $e.
 if ContainsTheString($a, "xMid") is true then set $e = $e + ($b - $c * $d) / 2
   If $a contains 'xMid', add ($b - $c * $d) / 2 to $e.
+if DoesThePathGoStraightOnBehind(subpath, segment) is true then return AnEmptyShape()
+  If the unit tangent vector at the end of the segment and the unit tangent vector at the start of the following segment are equal, then return an empty shape.
 if EvokesSpecialControls(event) is true then perform EvokeSpecialControls(event)
   If the event type is one which the user agent associates with the evocation of special user-interface controls (e.g., a right-click or command-click evoking a context menu), the user agent should evoke such user-agent-specific behavior, such as presenting a context menu.
 if HasALengthUnitTypeConstant(thisObject.[[value]]) is true then return TheConstantOfTheLengthUnitTypeTable(thisObject.[[value]])
@@ -453,10 +453,6 @@ if IsACSSNumber(thisObject.[[value]]) is true then set thisObject.[[value]] = AC
   If the ⟦SVGLength⟧(#InterfaceSVGLength)'s ⟦value⟧(#LengthValue) is a ⟦<number>⟧(css-values-4#numbers), then update its value to $a.
 if IsACSSPercentage($a) is true then set $b = Appended($b, <U+0025 PERCENT SIGN>)
   If $a is a ⟦<percentage>⟧(css-values-4#percentages) then append to $b a single U+0025 PERCENT SIGN character.
-if IsAClosedSubpath($a) is false and ($b < 0 or $b > $c) then set $d[$e].[[$f]] = true
-  If $a is not a ⟦closed subpath⟧(#TermClosedSubpath) and $b < 0 or $b > $c, set the *"$f"* flag of $d[$e] to true.
-if IsAClosedSubpath($a) is true then
-  If $a is a ⟦closed subpath⟧(#TermClosedSubpath) depending on the values of ⟦text-anchor⟧(#TextAnchorProperty) and ⟦direction⟧(#DirectionProperty) of the element the character at _index_ is in:
 if IsAContainerElement(element) is true then let $a = element else let $a = element.[[shadow root]]
   Let _$a_ be the ⟦container element⟧(#TermContainerElement) if it is one, or the root of the '⟦use⟧(#UseElement)' element's shadow tree otherwise.
 if IsAHyperlink(element) is true and ActivatesAHyperlink(event) is true and ChangesTheContextOfTheContent(element, event) is true then return ~unused~
@@ -475,8 +471,10 @@ if IsAShape($a) is true or IsATextContentElement($a) is true or IsALinkWithinATe
   The algorithm to compute the bounding box is as follows, depending on the type of $a: ↪ a ⟦shape⟧(#TermShapeElement) ↪ a ⟦text content element⟧(#TermTextContentElement) ↪ an '⟦a⟧(#AElement)' element within a ⟦text content element⟧(#TermTextContentElement)
 if IsAShape($a) is true then let $b = TheEquivalentPathOf($a) else let $b = TheShapeOfTheGlyphCellsOf($a)
   Let _$b_ be the ⟦equivalent path⟧(#TermEquivalentPath) of $a if it is a ⟦shape⟧(#TermShapeElement), or a shape that includes each of the glyph cells corresponding to the text within the elements otherwise.
-if IsATextChunk(element) is true or AttributeWith(element, null, "pathLength") is null then let $a = 1
-  If we are computing the stroke shape of a '⟦text⟧(#TextElement)' chunk, or if the '⟦pathLength⟧(#PathLengthAttribute)' attribute is not present on the element, then _$a_ is 1.
+if IsASingleClosedSubpath($a) is false and ($b < 0 or $b > $c) then set $d[$e].[[$f]] = true
+  If $a is not a ⟦closed subpath⟧(#TermClosedSubpath) and $b < 0 or $b > $c, set the *"$f"* flag of $d[$e] to true.
+if IsASingleClosedSubpath($a) is true then
+  If $a is a ⟦closed subpath⟧(#TermClosedSubpath) depending on the values of ⟦text-anchor⟧(#TextAnchorProperty) and ⟦direction⟧(#DirectionProperty) of the element the character at _index_ is in:
 if IsATextContentElement(element) is true and IsPartOfATextSelection(event) is true then perform SelectText(element, event)
   If the element is a ⟦text content element⟧(#TermTextContentElement), and the event type is one which the user agent recognizes as part of a text-selection operation (e.g., a mouse click and drag, or a double-click), then the ⟦text selection⟧(#TextSelection) algorithm is performed;
 if IsATextNode($a) is true then return #listLength(TheTextWithNormalizedWhitespaceOf($a))
@@ -489,7 +487,7 @@ if IsAnASCIICaseInsensitivePrefix($a, $b) is true and #listLength($b) > #listLen
   If $a is an ⟦ASCII case-insensitive⟧(infra#ascii-case-insensitive) prefix of $b and the code point in $b immediately following the prefix is U+002D HYPHEN-MINUS (-), return true.
 if IsAnAbsoluteValue(TheWidthPropertyOf(element)) is true and IsAnAbsoluteValue(TheHeightPropertyOf(element)) is true then
   If the ⟦width⟧(#Sizing) and ⟦height⟧(#Sizing) sizing properties on the '⟦svg⟧(#SVGElement)' element are both absolute values:
-if IsAnElement($a) is true and IsNotRendered($a) is true then return 0 else if IsAnElement($a) is true then return TheSumOf(MappedWith(TheChildNodesOf($a), steps(given child: return ? algorithm "SVGTextContentElement.getNumberOfChars".(child))))
+if IsAnElement($a) is true and IsANonRenderedElement($a) is true then return 0 else if IsAnElement($a) is true then return TheSumOf(MappedWith(TheChildNodesOf($a), steps(given child: return ? algorithm "SVGTextContentElement.getNumberOfChars".(child))))
   If $a is an ⟦Element⟧(dom#interface-element): • If the element is ⟦not rendered⟧(#Rendered-vs-NonRendered) (e.g., because the ⟦display⟧(#VisibilityControl) property has the used value none), then return 0; • Otherwise, set _count_ to 0, and for each child of $a: • Recursively call this algorithm and add the returned value to _count_. Return _count_.
 if IsAnSVGElementNamed($a, "svg") is true or IsAnSVGElementNamed($a, "g") is true then
   If $a is an '⟦svg⟧(#SVGElement)' or '⟦g⟧(#GElement)' element, then
@@ -504,17 +502,17 @@ if IsAtTheBeginningOfALine(root, $a) is true then set $b[$a].[[$c]] = true
   If the character at index $a corresponds to a ⟦typographic character⟧(#TermTypographicCharacterUnit) at the beginning of a line, then set the *"$c"* flag of $b[$a] to true.
 if IsInADocument(thisObject) is false then return null
   If the current element is not in the document, then return null.
+if IsLeftOutOfTheBoxOf($a, parent) is true then continue
+  If $a is ⟦not rendered⟧(#Rendered-vs-NonRendered) then continue to the next descendant ⟦graphics element⟧(#TermGraphicsElement).
 if IsNotAddressable(text, $a) is true then set result[$a].[[addressable]] = false
   Set _addressable_ to false if the character at index $a was: • part of the text content of a ⟦non-rendered element⟧(#TermNonRenderedElement) • discarded during layout due to being a ⟦collapsed white space character⟧(css-text-3#white-space-phase-1), a soft hyphen character, or a bidi control character; or • discarded during layout due to being a ⟦collapsed segment break⟧(css-text-3#line-break-transform); or • ⟦trimmed⟧(css-text-3#white-space-phase-2) from the start or end of a line.
 if IsNotDisplayed($a) is true then return $b
   If $a is not displayed, due to having a ⟦display⟧(#VisibilityControl) value of none or being in a subtree that has failing ⟦conditional processing attributes⟧(#TermConditionalProcessingAttribute) or a failing branch of a '⟦switch⟧(#SwitchElement)', then return $b.
-if IsNotRendered($a) is true then continue
-  If $a is ⟦not rendered⟧(#Rendered-vs-NonRendered) then continue to the next descendant ⟦graphics element⟧(#TermGraphicsElement).
-if IsPresent(thisObject.[[reflected attribute]]) is false and thisObject.[[deprecated attribute]] is present and IsPresent(thisObject.[[deprecated attribute]]) is true then perform SetTheDeprecatedAttribute(thisObject, value)
+if IsPresent(thisObject.[[reflected attribute]]) is false and thisObject.[[deprecated attribute]] is not ~none~ and IsPresent(thisObject.[[deprecated attribute]]) is true then perform SetTheDeprecatedAttribute(thisObject, value)
   If the reflected attribute is not present, the ⟦SVGAnimatedString⟧(#InterfaceSVGAnimatedString) object is defined to additionally reflect a second, deprecated attribute, and that deprecated attribute is present, then set that deprecated attribute to value.
 if IsPresent(thisObject.[[reflected attribute]]) is false then
   If the reflected attribute is not present, then:
-if IsPresent(thisObject.[[reflected attribute]]) is true then let $a = thisObject.[[reflected attribute]].[[value]] else let $a = ""
+if IsPresent(thisObject.[[reflected attribute]]) is true then let $a = TheTextOf(thisObject.[[reflected attribute]]) else let $a = ""
   Let _$a_ be the value of the reflected attribute, or the empty string if it is not present.
 if IsPresentAndCanBeParsed(list.[[reflected attribute]]) is true then let $a = TheBaseValueOf(list.[[reflected attribute]]) else let $a = TheInitialValueOrAnEmptyListOf(list.[[reflected attribute]])
   Let _$a_ be the base value of the reflected content attribute. If the attribute is not present, or if its value cannot be parsed, let _$a_ be the attribute's ⟦initial value⟧(#TermInitialValue), or an empty list if the attribute's ⟦initial value⟧(#TermInitialValue) is (none).
@@ -528,8 +526,8 @@ if IsTheOutermostSVGElement(thisObject) is false then return ~unused~
   If the current '⟦svg⟧(#SVGElement)' element is not the ⟦outermost svg element⟧(#TermOutermostSVGElement), then return.
 if IsTheOutermostSVGElement(thisObject) is true then
   ↪ the current element is the ⟦outermost svg element⟧(#TermOutermostSVGElement)
-if IsTheSmallerAngleOnTheRight($a, $b) is true then let P1 = ThePointClosestTo(Aleft, $c); let P2 = ThePointClosestTo(Bleft, $c); let P3 = TheIntersectionOfLines(Aleft, Bleft)
-  If the smaller angle between $a and $b is on the right of these lines, considering the direction of the subpath, then $c<sub>1</sub> and $c<sub>2</sub> are the points on _ALeft_ and _BLeft_ closest to $c, and $c<sub>3</sub> is the intersection of _ALeft_ and _BLeft_.
+if IsTheSmallerAngleOnTheRight($a, $b) is true then let P1 = ThePointClosestTo(Aleft); let P2 = ThePointClosestTo(Bleft); let P3 = TheIntersectionOfLines(Aleft, Bleft)
+  If the smaller angle between $a and $b is on the right of these lines, considering the direction of the subpath, then _P_<sub>1</sub> and _P_<sub>2</sub> are the points on _ALeft_ and _BLeft_ closest to _P_, and _P_<sub>3</sub> is the intersection of _ALeft_ and _BLeft_.
 if IsTheViewBoxCorrectlySpecified(element) is true then
   If the '⟦viewBox⟧(#ViewBoxAttribute)' on the '⟦svg⟧(#SVGElement)' element is correctly specified:
 if IsWithinATextPath(text, $a) is false and CorrespondsToATypographicCharacter(root, $a) is true then
@@ -543,28 +541,30 @@ if TheComputedRxOf(element) is ~$a~ and TheComputedRyOf(element) is ~$a~ then re
   If both ⟦rx⟧(#RxProperty) and ⟦ry⟧(#RyProperty) have a computed value of `$a` (since `$a` is the initial value for both properties, this will also occur if neither are specified by the author or if all author-supplied values are invalid), then the used value of both ⟦rx⟧(#RxProperty) and ⟦ry⟧(#RyProperty) is 0. (This will result in square corners.)
 if TheComputedRyOf(element) is ~$a~ then let rx = ResolvedAgainst(TheComputedRxOf(element), TheUsedWidthOf(element)); let ry = rx
   If ⟦rx⟧(#RxProperty) is set to a length value or a percentage, but ⟦ry⟧(#RyProperty) is `$a`, calculate an absolute length equivalent for ⟦rx⟧(#RxProperty), resolving percentages against the used ⟦width⟧(#Sizing) of the rectangle; the absolute value for ⟦ry⟧(#RyProperty) is the same.
+if TheComputedValueOf(element, "stroke-linecap") is ~butt~ then return AnEmptyShape()
+  If ⟦stroke-linecap⟧(#StrokeLinecapProperty) is butt, then return an empty shape.
+if TheComputedValueOf(element, "stroke-linejoin") is ~miter~ then let lineJoinRegion = TheUnionOf($a, TheTriangle(P1, P2, P3))
+  If ⟦stroke-linejoin⟧(#StrokeLinejoinProperty) is miter then the line join region is the union of $a and the triangle formed from the three points _P_<sub>1</sub>, _P_<sub>2</sub> and _P_<sub>3</sub>.
+if TheComputedValueOf(element, "stroke-linejoin") is ~round~ then return TheUnionOf($a, TheCircularSector(TheStrokeWidthOf(element), $b, P1, P2, A))
+  If ⟦stroke-linejoin⟧(#StrokeLinejoinProperty) is round, then return the union of $a and a circular sector of diameter ⟦stroke-width⟧(#StrokeWidthProperty), centered on $b, and which has $b<sub>1</sub> and $b<sub>2</sub> as the two endpoints of the arc.
 if TheElementTypeOf(list) is one of ("SVGNumber", "SVGLength", "SVGPoint", "SVGTransform") then
   If the list element type is ⟦SVGNumber⟧(#InterfaceSVGNumber), ⟦SVGLength⟧(#InterfaceSVGLength), ⟦SVGPoint⟧(geometry#dompoint) or ⟦SVGTransform⟧(#InterfaceSVGTransform), then:
+if TheMatrixObjectOf($a).[[is 2D]] is true then set $a.[[value]] = TheTransformFunctionOf(~matrix~, TheMatrixObjectOf($a))
+  If $a's ⟦matrix object⟧(#TransformMatrixObject) would return true from its ⟦is2d⟧(geometry#dom-dommatrixreadonly-is2d) method, then set $a's ⟦value⟧(#TransformValue) to a matrix(…) value that represents the same matrix as the ⟦matrix object⟧(#TransformMatrixObject).
 if TheSideOfTheTextPathAround(text, index) is "right" then set $a = ReversedPath($a)
   If the '⟦side⟧(#TextPathElementSideAttribute)' attribute of the '⟦textPath⟧(#TextPathElement)' element is 'right', then reverse $a.
 if TheSpaceAddedAfter(character) is present then set $a = $a + TheSpaceAddedAfter(character)
   If the ⟦letter-spacing⟧(css-text-3#letter-spacing-property) or ⟦word-spacing⟧(css-text-3#word-spacing-property) properties contributed space just after the ⟦typographic character⟧(#TermTypographicCharacterUnit), then add that space to $a.
-if TheStrokeLinecapOf(subpath) is ~butt~ then return AnEmptyShape()
-  If ⟦stroke-linecap⟧(#StrokeLinecapProperty) is butt, then return an empty shape.
-if TheStrokeLinejoinOf(subpath) is ~miter~ then let lineJoinRegion = TheUnionOf($a, TheTriangle(P1, P2, P3))
-  If ⟦stroke-linejoin⟧(#StrokeLinejoinProperty) is miter then the line join region is the union of $a and the triangle formed from the three points _P_<sub>1</sub>, _P_<sub>2</sub> and _P_<sub>3</sub>.
-if TheStrokeLinejoinOf(subpath) is ~round~ then return TheUnionOf($a, TheCircularSector(TheStrokeWidthOf(subpath), $b, P1, P2))
-  If ⟦stroke-linejoin⟧(#StrokeLinejoinProperty) is round, then return the union of $a and a circular sector of diameter ⟦stroke-width⟧(#StrokeWidthProperty), centered on $b, and which has $b<sub>1</sub> and $b<sub>2</sub> as the two endpoints of the arc.
 if TheStrokeWidthOf(element) > 0 then
   If ⟦stroke-width⟧(#StrokeWidthProperty) > 0, then:
 if TheTextAnchorAndDirectionAt(text, i) is one of (~start ltr~, ~end rtl~) then
   ↪ (start, ltr) or (end, rtl)
 if TheTextAnchorAndDirectionAt(text, index) is one of (~start ltr~, ~end rtl~) then
   ↪ (start, ltr) or (end, rtl)
-if TheUnitTangentAtTheEndOf(segment) is TheUnitTangentAtTheStartOf(TheSegmentAfter(subpath, segment)) then return AnEmptyShape()
-  If the unit tangent vector at the end of the segment and the unit tangent vector at the start of the following segment are equal, then return an empty shape.
 if afterPath is true then
   If the *"after path"* is true.
+if chunk is not ~none~ or TheAuthorsPathLengthOf(element) is ~no length by the author~ then let $a = 1
+  If we are computing the stroke shape of a '⟦text⟧(#TextElement)' chunk, or if the '⟦pathLength⟧(#PathLengthAttribute)' attribute is not present on the element, then _$a_ is 1.
 if element is an Object with slot [[SVGNumber]] then
   ↪ an ⟦SVGNumber⟧(#InterfaceSVGNumber) object
 if event.[[canceled flag]] is true then return ~unused~
@@ -588,9 +588,9 @@ if inTextPath is true and horizontal is true then set $a[$b] = ~unspecified~
   If *"in_text_path"* flag is true and the *"horizontal"* flag is true, unset $a[$b].
 if kind is ~intersecting~ and LiesPartiallyOrFullyWithin($a, $b) is true then #append($c, $d)
   If we are finding intersecting descendants and $a lies partially or fully within $b, then append $c to $d.
-if kind is ~starting~ then return TheRectangleAtTheStartOf(subpath, $a)
+if kind is ~starting~ then return TheRectangleAtTheStartOf(subpath, $a, TheStrokeWidthOf(element))
   If this is a starting cap, then return a rectangle with side lengths ⟦stroke-width⟧(#StrokeWidthProperty) and ⟦stroke-width⟧(#StrokeWidthProperty) / 2 positioned such that: • Its longer edges, _A_ and _B_, are parallel to the line perpendicular to the subpath at distance $a along it. • The midpoint of _A_ is at _start_. • The direction from the midpoint of _B_ to the midpoint of _A_ is the same as the direction of the subpath at distance $a along it.
-if kind is ~starting~ then return TheSemicircleAtTheStartOf(subpath, $a)
+if kind is ~starting~ then return TheSemicircleAtTheStartOf(subpath, $a, TheStrokeWidthOf(element))
   If this is a starting cap, then return a semicircle of diameter ⟦stroke-width⟧(#StrokeWidthProperty) positioned such that: • The subpath that the semicircle is relative to is the subpath starting at distance $a. • Its straight edge is parallel to the line perpendicular to the subpath at distance $a along it. • The midpoint of its straight edge is at the point that is along the subpath at distance $a. • The direction from the midpoint of its arc to the midpoint of its straight edge is the same as the direction of the subpath at distance $a.
 if list.[[IDL attribute]] is "baseVal" then
   ↪ baseVal
@@ -627,7 +627,7 @@ if specificValue is present then let $a = specificValue else let $a = TheValueOf
   Let _$a_ be the specific value given, or the value of the content attribute's reflecting IDL attribute if a specific value was not provided.
 if thisObject.[[associated element]] is ~none~ then
   ↪ has no ⟦associated element⟧(#LengthAssociatedElement)
-if thisObject.[[deprecated attribute]] is present and IsPresent(thisObject.[[deprecated attribute]]) is true then return thisObject.[[deprecated attribute]].[[value]]
+if thisObject.[[deprecated attribute]] is not ~none~ and IsPresent(thisObject.[[deprecated attribute]]) is true then return TheTextOf(thisObject.[[deprecated attribute]])
   If the ⟦SVGAnimatedString⟧(#InterfaceSVGAnimatedString) object is defined to additionally reflect a second, deprecated attribute, and that attribute is present, then return its value.
 if thisObject.[[read only]] is true then return ThrowCompletion(NewDOMException("NoModificationAllowedError"))
   If the list is ⟦read only⟧(#ReadOnlyList), then ⟦throw⟧(webidl#dfn-throw) a ⟦NoModificationAllowedError⟧(webidl#nomodificationallowederror).
@@ -647,9 +647,8 @@ if thisObject.[[reflects]] is one of (~the base value~, ~a presentation attribut
 if thisObject.[[reflects]] is one of (~the base value~, ~an element of the base value~) then perform ReserializeAReflectedContentAttribute(thisObject.[[reflected attribute]])
   If the ⟦SVGAngle⟧(#InterfaceSVGAngle) ⟦reflects the base value⟧(#AngleMode) of a ⟦reflected⟧(#TermReflect) attribute or ⟦reflects an element of the base value⟧(#AngleMode) of a ⟦reflected⟧(#TermReflect) attribute, then ⟦reserialize⟧(#TermReserialize) the reflected attribute.
   If the ⟦SVGLength⟧(#InterfaceSVGLength) ⟦reflects the base value⟧(#LengthMode) of a ⟦reflected⟧(#TermReflect) attribute or ⟦reflects an element of the base value⟧(#LengthMode) of a ⟦reflected⟧(#TermReflect) attribute, then ⟦reserialize⟧(#TermReserialize) the reflected attribute.
-if thisObject.[[reflects]] is ~a presentation attribute value~ then perform ReserializeAReflectedContentAttribute(thisObject.[[reflected attribute]])
-  If the ⟦SVGTransform⟧(#InterfaceSVGTransform) object ⟦reflects a presentation attribute value of an element⟧(#TransformMode), then ⟦reserialize⟧(#TermReserialize) the reflected attribute.
 if thisObject.[[reflects]] is ~an element of a presentation attribute value~ then perform ReserializeAReflectedContentAttribute(thisObject.[[reflected attribute]])
+  If the ⟦SVGTransform⟧(#InterfaceSVGTransform) object ⟦reflects a presentation attribute value of an element⟧(#TransformMode), then ⟦reserialize⟧(#TermReserialize) the reflected attribute.
   If the ⟦SVGTransform⟧(#InterfaceSVGTransform) object ⟦reflects an element of a presentation attribute value⟧(#TransformMode), then ⟦reserialize⟧(#TermReserialize) the reflected attribute.
 if thisObject.[[reflects]] is ~an element of the base value~ then perform ReserializeAReflectedContentAttribute(thisObject.[[reflected attribute]])
   If the ⟦SVGNumber⟧(#InterfaceSVGNumber) ⟦reflects an element of the base value⟧(#NumberMode) of a ⟦reflected⟧(#TermReflect) attribute, then ⟦reserialize⟧(#TermReserialize) the reflected attribute.
@@ -657,7 +656,7 @@ if thisObject.[[reflects]] is ~an element of the base value~ then perform Reseri
   If the ⟦SVGPoint⟧(geometry#dompoint) ⟦reflects an element of the base value⟧(#PointMode) of a ⟦reflected⟧(#TermReflect) attribute, then ⟦reserialize⟧(#TermReserialize) the reflected attribute using the ⟦SVGPointList⟧(#InterfaceSVGPointList) that reflects the attribute's base value.
 if thisObject.[[reflects]] is ~the base value~ then perform ReserializeAReflectedContentAttribute(thisObject.[[reflected attribute]])
   If the ⟦SVGAngle⟧(#InterfaceSVGAngle) ⟦reflects the base value⟧(#AngleMode) of a ⟦reflected⟧(#TermReflect) attribute, then ⟦reserialize⟧(#TermReserialize) the reflected attribute.
-if thisObject.[[which it reflects]] is ~first~ then return $a[0]
+if thisObject.[[which it reflects]] is ~first~ then return TheFirstNumberOf($a)
   If this ⟦SVGAnimatedInteger⟧(#InterfaceSVGAnimatedInteger) object reflects the first integer, then return the first value in $a.
   If this ⟦SVGAnimatedNumber⟧(#InterfaceSVGAnimatedNumber) object reflects the first number, then return the first value in $a.
 if thisObject.[[which it reflects]] is ~first~ then set $a = $b else set $c = $b
@@ -688,6 +687,14 @@ in parts
   Setup
   The string value is computed as follows:
   • the *"anchored chunk"* flag of _result_[_i_] is true, • the *"anchored chunk"* flags of _result_[_k_] where _i_ < _k_ ≤ _j_ are false, and • _j_ = _count_ − 1 or the *"anchored chunk"* flag of _result_[_j_ + 1] is true; do:
+let $a = ! algorithm "get SVGAngle.value".(thisObject)
+  Let _$a_ be the value that would be returned from the ⟦value⟧(#__svg__SVGAngle__value) member.
+let $a = ! algorithm "get SVGLength.value".(thisObject)
+  Let _$a_ be the value that would be returned from the ⟦value⟧(#__svg__SVGLength__value) member.
+let $a = ! algorithm "get SVGPreserveAspectRatio.align".(thisObject)
+  Let _$a_ be the value that would be returned from the ⟦align⟧(#__svg__SVGPreserveAspectRatio__align) member on this ⟦SVGPreserveAspectRatio⟧(#InterfaceSVGPreserveAspectRatio).
+let $a = ! algorithm "get SVGPreserveAspectRatio.meetOrSlice".(thisObject)
+  Let _$a_ be the value that would be returned from the ⟦meetOrSlice⟧(#__svg__SVGPreserveAspectRatio__meetOrSlice) member on this ⟦SVGPreserveAspectRatio⟧(#InterfaceSVGPreserveAspectRatio).
 let $a = #listLength(characters) - 1
   Let _$a_ be the highest index assigned to a character.
 let $a = #listLength(list.[[list]])
@@ -707,14 +714,6 @@ let $a = 100
   _$a_ is 100
 let $a = ? algorithm "SVGTextContentElement.getNumberOfChars".(thisObject)
   Let _$a_ be the value that would be returned if the ⟦getNumberOfChars⟧(#__svg__SVGTextContentElement__getNumberOfChars) method were called on this element.
-let $a = ? algorithm "get SVGAngle.value".(thisObject)
-  Let _$a_ be the value that would be returned from the ⟦value⟧(#__svg__SVGAngle__value) member.
-let $a = ? algorithm "get SVGLength.value".(thisObject)
-  Let _$a_ be the value that would be returned from the ⟦value⟧(#__svg__SVGLength__value) member.
-let $a = ? algorithm "get SVGPreserveAspectRatio.align".(thisObject)
-  Let _$a_ be the value that would be returned from the ⟦align⟧(#__svg__SVGPreserveAspectRatio__align) member on this ⟦SVGPreserveAspectRatio⟧(#InterfaceSVGPreserveAspectRatio).
-let $a = ? algorithm "get SVGPreserveAspectRatio.meetOrSlice".(thisObject)
-  Let _$a_ be the value that would be returned from the ⟦meetOrSlice⟧(#__svg__SVGPreserveAspectRatio__meetOrSlice) member on this ⟦SVGPreserveAspectRatio⟧(#InterfaceSVGPreserveAspectRatio).
 let $a = AnEmptyShape()
   Let _$a_ be an empty shape.
 let $a = IsTheWritingModeHorizontal(text)
@@ -754,10 +753,8 @@ let $a = TheDashOffsetOf(element)
   Let _$a_ be the value of the ⟦stroke-dashoffset⟧(#StrokeDashoffsetProperty) property on the element.
 let $a = TheDashPositions(subpath, element)
   Let _$a_ be the ⟦dash positions⟧(#TermDashPositions) for the subpath.
-let $a = TheEndPointOf(segment)
+let $a = TheEndPointOf(subpath, segment)
   Let _$a_ be the point at the end of the segment.
-let $a = TheEquivalentPathOf(element)
-  Let _$a_ be the ⟦equivalent path⟧(#TermEquivalentPath) of the element (or the individual chunk of a '⟦text⟧(#TextElement)' element).
 let $a = TheEquivalentPathReferencedByTheTextPathAround(text, index)
   Let _$a_ be the ⟦equivalent path⟧(#TermEquivalentPath) of the ⟦basic shape⟧(#TermBasicShapeElement) element referenced by the '⟦textPath⟧(#TextPathElement)' element, or an empty path if the reference is invalid.
 let $a = TheEvenNumberOfDashesOf(element)
@@ -765,20 +762,18 @@ let $a = TheEvenNumberOfDashesOf(element)
 let $a = TheGlobalIndexNumberOfTheFirstCharacterIn(node)
   Let _$a_ equal the *"global index number"* of the first character in the node.
   Let _$a_ equal the global index number of the first character in the node (including descendant nodes).
-let $a = TheGrammarOfTheAttributeDefinitionTable(attribute)
+let $a = TheGrammarOfTheAttributeDefinitionTable(attribute.[[name]])
   Let _$a_ be the grammar given in the attribute definition table's Value column.
-let $a = TheHeightOfTheSVGViewportOf(thisObject.[[associated element]])
+let $a = TheHeightForPercentages(thisObject.[[associated element]])
   _$a_ is the height of the ⟦associated element⟧(#LengthAssociatedElement)'s SVG viewport
 let $a = TheHorizontalDistanceFromTheCenterOfTheGlyphToTheAlignmentPoint(root, index)
   Let _$a_ be the horizontal distance from the vertical center line of the glyph to the alignment point.
+let $a = TheLanguagePreferencesOfTheUser(V.[[element]].[[node document]])
+  Let _$a_ be the user's ordered list of preferred languages.
 let $a = TheLengthOfTheSVGViewportDiagonalOf(thisObject.[[associated element]])
   _$a_ is the length of the ⟦associated element⟧(#LengthAssociatedElement)'s SVG viewport diagonal (see ⟦Units⟧(#Units))
 let $a = TheLengthOfTheSubpath(subpath)
   Let _$a_ be the length of the subpath.
-let $a = TheLineAlongTheEndOf(segment)
-  Let _$a_ be the line parallel to the tangent at the end of the segment.
-let $a = TheLineAlongTheStartOf(TheSegmentAfter(subpath, segment))
-  Let _$a_ be the line parallel to the tangent at the start of the following segment.
 let $a = TheMatrixFromTheElementToItsViewport(thisObject)
   _$a_ is a matrix that transforms the coordinate space of the current element (including its ⟦transform⟧(#TransformProperty) property) to the coordinate space of its closest ancestor viewport-establishing element (also including its ⟦transform⟧(#TransformProperty) property).
 let $a = TheMatrixFromTheElementToTheViewportOfTheDocument(thisObject)
@@ -792,8 +787,10 @@ let $a = TheNumberOfDOMCharactersIn(text)
   Let _$a_ be the number of DOM characters within the '⟦text⟧(#TextElement)' element's subtree.
 let $a = TheNumberOfTypographicCharactersIn(node, resolvedDescendantNodesOf.(node))
   Find _$a_, the total number of ⟦typographic characters⟧(#TermTypographicCharacterUnit) in this node including any descendant nodes that are not resolved descendant nodes or within a resolved descendant node.
-let $a = TheOutermostSVGElement(thisObject)
+let $a = TheOutermostSVGElementOf(thisObject)
   Let _$a_ be the ⟦outermost svg element⟧(#TermOutermostSVGElement).
+let $a = ThePathToStroke(element, chunk)
+  Let _$a_ be the ⟦equivalent path⟧(#TermEquivalentPath) of the element (or the individual chunk of a '⟦text⟧(#TextElement)' element).
 let $a = TheProductOfTheMatrixObjectsOf(thisObject.[[list]])
   Let _$a_ be the matrix value obtained by beginning with an identity matrix, and then post-multiplying the value of the ⟦matrix object⟧(#TransformMatrixObject) for each ⟦SVGTransform⟧(#InterfaceSVGTransform) in the list, in order.
 let $a = TheStartOffsetOfTheTextPathAround(text, index)
@@ -802,15 +799,17 @@ let $a = TheTotalLengthOfThePathOf(thisObject)
   Let _$a_ be the user agent's computed value for the total length of the path, in user units.
 let $a = TheTypographicCharacterPositionsOf(text)
   Let _$a_ be the result of generating ⟦typographic character⟧(#TermTypographicCharacterUnit) positions for the '⟦text⟧(#TextElement)' element and its subtree, laid out as if it were an absolutely positioned element.
-let $a = TheUsersOrderedListOfPreferredLanguages()
-  Let _$a_ be the user's ordered list of preferred languages.
+let $a = TheUnitTangentAtTheEndOf(subpath, segment)
+  Let _$a_ be the line parallel to the tangent at the end of the segment.
+let $a = TheUnitTangentAtTheStartOf(subpath, TheSegmentAfter(subpath, segment))
+  Let _$a_ be the line parallel to the tangent at the start of the following segment.
 let $a = TheVerticalDistanceFromTheCenterOfTheGlyphToTheAlignmentPoint(root, index)
   Let _$a_ be the vertical distance from the horizontal center line of the glyph to the alignment point.
 let $a = TheViewBoxOf(element)
   let _$a_ be the viewbox defined by the '⟦viewBox⟧(#ViewBoxAttribute)' attribute on the '⟦svg⟧(#SVGElement)' element
 let $a = TheViewBoxOfTheActiveSVGView(element.[[node document]])
   let _$a_ be the viewbox defined by the active SVG View
-let $a = TheWidthOfTheSVGViewportOf(thisObject.[[associated element]])
+let $a = TheWidthForPercentages(thisObject.[[associated element]])
   _$a_ is the width of the ⟦associated element⟧(#LengthAssociatedElement)'s SVG viewport
 let $a = attribute.[[value]]
   Let _$a_ be the value of the attribute.
@@ -854,10 +853,7 @@ let $b = $a
   _$b_ is $a
 let $b = $a.[[shadow root]]
   Let _$b_ be the root of the $a's shadow tree.
-let $b = $a[0]
-  Let _$b_ be the first integer in $a.
-  Let _$b_ be the first number in $a.
-let $b = ? CreateADOMMatrixReadOnlyFromADictionary($a)
+let $b = ? CreateADOMMatrixReadOnlyFromADictionary(WithTheMissingValuesOfDOMMatrixInit($a))
   Let _$b_ be the result of ⟦`DOMMatrixReadOnly`⟧(geometry#dommatrixreadonly).`fromMatrix`($a), including the ⟦validate and fix-up⟧(geometry#dommatrixinit-dictionary) steps for missing values. If that method throws an error, then re-throw that error and abort these steps.
 let $b = ? algorithm "SVGTextContentElement.getSubStringLength".(thisObject, 0, $a)
   Let _$b_ be the value that would be returned if the ⟦getSubStringLength⟧(#__svg__SVGTextContentElement__getSubStringLength) method were called on this element, passing 0 and $a as arguments.
@@ -883,6 +879,9 @@ let $b = TheAdvanceOfTheTypographicCharacterAt(root, $a)
   Let _$b_ = the advance of the ⟦typographic character⟧(#TermTypographicCharacterUnit) corresponding to character $a. [NOTE: This advance will be negative for RTL horizontal text.]
 let $b = TheAngleInDegreesOfTheAdvanceOf($a)
   Let _$b_ be the angle in degrees that represents the direction of the $a's advance. This direction takes into account the writing mode being used, the direction of the character, the ⟦text-orientation⟧(css-writing-modes-3#text-orientation), ⟦glyph-orientation-horizontal⟧(#GlyphOrientationHorizontalProperty) and ⟦glyph-orientation-vertical⟧(#GlyphOrientationVerticalProperty) properties, any '⟦rotate⟧(#TextElementRotateAttribute)' value that applies to $a, and any rotation applied to due a '⟦textPath⟧(#TextPathElement)'.
+let $b = TheFirstNumberOf($a)
+  Let _$b_ be the first integer in $a.
+  Let _$b_ be the first number in $a.
 let $b = TheGlobalIndexNumberOfTheFirstCharacterIn($a); let $c = TheGlobalIndexNumberOfTheLastCharacterIn($a)
   Let _$b_ and _$c_ be the global index of the first character and last characters in $a, respectively.
 let $b = TheGlyphCellOf($a, thisObject)
@@ -905,7 +904,7 @@ let $b = TheSumOf($a)
   Let _$b_ be the sum of the values in $a.
 let $b = TheTightestBoundingBoxAround($a, thisObject)
   Let _$b_ be the rectangle that forms the tightest bounding box around $a in the current element's coordinate system.
-let $b = TheTightestRectangleThatContains(ThePositioningRectangleOf(element), $a)
+let $b = TheTightestRectangleThatContains(ThePositioningRectangleOf(element), TheMatrixInto($a, element))
   Let _$b_ be the tightest rectangle in coordinate space $a that contains the ⟦positioning rectangle⟧(#TermPositioningRectangle) defined by the 'x', 'y', 'width' and 'height' geometric properties of the element.
 let $b = TheTriangle($a, P1, P2)
   Let _$b_ be the triangle formed from the three points $a, $a<sub>1</sub> and $a<sub>2</sub>.
@@ -919,9 +918,11 @@ let $b = TheValuesIn($a)
   Let _$b_ be the list of values in $a.
 let $b = list.[[list]][$a]
   Let _$b_ be the object in the list at index $a.
+let $b = pair[0] * $a; let $c = pair[1] * $a
+  Scale _$b_ and _$c_ by $a.
 let $b = thisObject.[[list]][$a]
   Let _$b_ be the list element at index $a.
-let $b = « ? algorithm "get DOMRectReadOnly.x".($a), ? algorithm "get DOMRectReadOnly.y".($a), ? algorithm "get DOMRectReadOnly.width".($a), ? algorithm "get DOMRectReadOnly.height".($a) »
+let $b = « ! algorithm "get SVGRect.x".($a), ! algorithm "get SVGRect.y".($a), ! algorithm "get SVGRect.width".($a), ! algorithm "get SVGRect.height".($a) »
   Let _$b_ be a list of four values, being the values of the ⟦x⟧(geometry#dom-domrect-x), ⟦y⟧(geometry#dom-domrect-y), ⟦width⟧(geometry#dom-domrect-width) and ⟦height⟧(geometry#dom-domrect-height) members of $a.
 let $c = $a - $b * scaleX
   Initialize _$c_ to $a - ($b * scale-x).
@@ -936,7 +937,7 @@ let $c = $a[$b].[[x]]; let $d = $a[$b].[[y]]; let $e = $a[$b].[[rotate]]
   Let (_$c_, _$d_) and _$e_ be the position and angle in $a[$b].
 let $c = TheEndingAlignmentPointOf($a, $b, thisObject)
   Let _$c_ be the ⟦alignment point⟧(#TermAlignmentPoint) of $a that correspond to the character at index $b, in the coordinate system of the current element.
-let $c = TheIndexOfThePathSegmentAt(subpath, $a); let $d = TheIndexOfThePathSegmentAt(subpath, $b)
+let $c = TheIndexOfThePathSegmentAt(subpath, $a); let $d = TheIndexOfThePathSegmentEndingAt(subpath, $b)
   Let _$c_ and _$d_ be the indexes of the path segments in the subpath at distance $a and $b along the subpath.
 let $c = ThePositionAlongAPath($b, $a); let $d = TheUnitTangentAlongAPath($b, $a)
   Let _$c_ be the position and _$d_ be the unit vector tangent to the point $a distance along $b.
@@ -960,9 +961,9 @@ let ($b, $c, $d, $e) = $a
   Let _$b_, _$c_, _$d_ and _$e_ be those corresponding components of $a.
 let (a, b) = RepeatedToTheSameLength($a, $b); return CombinedByComputedValue(a, b)
   repeat both dash patterns of $a and $b value list until the length of elements in both value lists match. Each item is then combined by computed value.
-let Aleft = TheParallelLineAt($a, TheStrokeWidthOf(subpath) / 2, ~left~); let Aright = TheParallelLineAt($a, TheStrokeWidthOf(subpath) / 2, ~right~)
+let Aleft = TheParallelLineAt(P, $a, TheStrokeWidthOf(element) / 2, ~left~); let Aright = TheParallelLineAt(P, $a, TheStrokeWidthOf(element) / 2, ~right~)
   Let _ALeft_ and _ARight_ be lines parallel to $a at a distance of ⟦stroke-width⟧(#StrokeWidthProperty) / 2 to the left and to the right of $a relative to the subpath direction, respectively.
-let Bleft = TheParallelLineAt($a, TheStrokeWidthOf(subpath) / 2, ~left~); let Bright = TheParallelLineAt($a, TheStrokeWidthOf(subpath) / 2, ~right~)
+let Bleft = TheParallelLineAt(P, $a, TheStrokeWidthOf(element) / 2, ~left~); let Bright = TheParallelLineAt(P, $a, TheStrokeWidthOf(element) / 2, ~right~)
   Let _BLeft_ and _BRight_ be lines parallel to $a at a distance of ⟦stroke-width⟧(#StrokeWidthProperty) / 2 to the left and to the right of $a, relative to the subpath direction, respectively.
 let afterPath = false
   Set the *"after path"* flag to false.
@@ -980,17 +981,13 @@ let parsed = ParseSomethingAccordingToACSSGrammar($a, "[ <number> | <length> | <
   Parse $a using the CSS syntax [ ⟦<number>⟧(css-values-4#numbers) | ⟦<length>⟧(css-values-4#lengths) | ⟦<percentage>⟧(css-values-4#percentages) ].
 let path = « »; #append(« ~moveto~, x + rx, $a », path)
   perform an absolute ⟦moveto⟧(#PathDataMovetoCommands) operation to location (_x+rx_,$a);
-let place = ThePlaceSpecifiedByTheNearestAncestor(character, axis); if place is present then return place
-  if an ancestor '⟦text⟧(#TextElement)' or '⟦tspan⟧(#TextElement)' element specifies an absolute X (Y) coordinate for the given character via an 'x' ('y') attribute (nearest ancestor has precedence), then that absolute X (Y) coordinate is used as the starting X (Y) coordinate for that character, else
 let resolveCharacterPositioning = closure($a)
   Procedure: resolve character positioning: A recursive procedure that takes as input a _$a_ and whose steps are as follows:
 let resolveTextLength = closure($a)
   Procedure: resolve text length: A recursive procedure that takes as input a _$a_ and whose steps are as follows:
-let resolvedDescendantNodesOf = steps(given node: return all one in TheDescendantsOf(node) satisfying (HasAValidTextLength(one) is true and not some other in TheDescendantsOf(node) satisfies (HasAValidTextLength(other) is true and IsAnAncestorOf(other, one) is true)))
+let resolvedDescendantNodesOf = steps(given node: return all one in Descendants(node) satisfying (HasAValidTextLength(one) is true and not some other in Descendants(node) satisfies (HasAValidTextLength(other) is true and IsAnAncestorOf(other, one) is true)))
   Define ⟦resolved descendant node⟧(=TermResolvedDescendantNode) as a descendant of node with a valid '⟦textLength⟧(#TextElementTextLengthAttribute)' attribute that is not itself a descendant node of a descendant node that has a valid '⟦textLength⟧(#TextElementTextLengthAttribute)' attribute.
-let shift = TheShiftSpecifiedByTheNearestAncestor(character, axis); if shift is present then return shift
-  if an ancestor '⟦text⟧(#TextElement)' or '⟦tspan⟧(#TextElement)' element specifies a relative X (Y) coordinate for the given character via a 'dx' ('dy') attribute (nearest ancestor has precedence), then the ⟦current text position⟧(#TermCurrentTextPosition) is shifted along the x-axis (y-axis) of the current user coordinate system by that amount, else
-let theta = TheAngleBetween($a, $b); if 1 / Sine(theta / 2) <= TheStrokeMiterlimitOf(subpath) then return lineJoinRegion
+let theta = TheAngleBetween($a, $b); if 1 / TheSineOf(theta / 2) <= TheStrokeMiterlimitOf(element) then return lineJoinRegion
   Let _θ_ be the angle between $a and $b. If 1 / sin(_θ_ / 2) ≤ ⟦stroke-miterlimit⟧(#StrokeMiterlimitProperty), then return the line join region.
 note "a scale factor for the dash pattern"
   Let _scale_ be a scale factor for the dash pattern.
@@ -1024,15 +1021,21 @@ perform SetAnAttributeValue(thisObject, "href", URLSerializer(thisObject.[[url]]
   Set the element's 'xlink:href' content attribute's value to the element's ⟦url⟧(html#concept-hyperlink-url), ⟦serialized⟧(url#concept-url-serializer).
 perform SetTheDirectionOfTheSelectionOf(thisObject.[[node document]], ~forwards~)
   Set the ⟦selection⟧(selection-api#dfn-selection)'s ⟦direction⟧(selection-api#dfn-direction) to forwards.
-perform SetTheElementsInColumnMajorOrder($a.[[matrix object]], TheElementsInColumnMajorOrder($b))
+perform SetTheElementsInColumnMajorOrder(TheMatrixObjectOf($a), TheElementsInColumnMajorOrder($b))
   Set the components of $a's ⟦matrix object⟧(#TransformMatrixObject) to the component values in $b.
 perform SetThePositionIn($a[$b], PointPlus($c, - $d, $e, $f, $g))
   Then set the position in $a[$b] to $c - $d×$e + $f×$g.
 perform SetTheReflectedAttribute(thisObject, $a)
   Set the reflected '⟦preserveAspectRatio⟧(#PreserveAspectRatioAttribute)' attribute to $a.
-perform SetTheReflectedAttribute(thisObject, StringConcatenate(NumbersInCSSSyntaxClosestTo($a), " "))
+perform SetTheReflectedAttribute(thisObject, Concatenate(NumbersInCSSSyntaxClosestTo($a), " "))
   Set the content attribute to a string consisting of each integer in $a serialized to an implementation specific string that, if parsed as an ⟦<number>⟧(css-values-4#numbers) using CSS syntax, would return that integer, joined and separated by a single U+0020 SPACE character.
   Set the content attribute to a string consisting of each number in $a serialized to an implementation specific string that, if parsed as an ⟦<number>⟧(css-values-4#numbers) using CSS syntax, would return the value closest to the number (given the implementation's supported ⟦Precisionreal⟧(#Precision) number precision), joined and separated by a single U+0020 SPACE character.
+perform SetTheTextOf(attribute, $a)
+  Set the content attribute to $a.
+perform SetTheTextOf(attribute, ANumberInCSSSyntaxClosestTo($a))
+  Set the content attribute to an implementation specific string that, if parsed as a ⟦<number>⟧(css-values-4#numbers) using CSS syntax, would return the number value closest to $a, given the implementation's supported ⟦real number precision⟧(#Precision).
+perform SetTheTextOf(attribute, Concatenate($a, " "))
+  Set the content attribute to a string consisting of the strings in $a joined and separated by single U+0020 SPACE characters.
 perform SetTheValueOf($a, $b)
   Set $a's value to $b.
 perform SynchronizeTheMatrixObject(thisObject)
@@ -1042,6 +1045,8 @@ perform resolveCharacterPositioning.($a)
   ⟦Resolve glyph positioning⟧(#ResolveGlyphPositioning) of $a.
 perform resolveTextLength.(child)
   ⟦Resolve text length⟧(#ResolveTextLength) of child.
+return ! algorithm "get SVGLength.valueAsString".(element)
+  The string is the value that would be returned from getting the value's ⟦valueAsString⟧(#__svg__SVGLength__valueAsString) member.
 return $a
   Return $a
   Return $a.
@@ -1051,9 +1056,6 @@ return $a.[[width]] / $a.[[height]]
   return $a.width / $a.height
 return 0
   For all other node types (e.g., DOM comments), return 0.
-  no extra shift along the x-axis (y-axis) occurs.
-return ? algorithm "get SVGLength.valueAsString".(element)
-  The string is the value that would be returned from getting the value's ⟦valueAsString⟧(#__svg__SVGLength__valueAsString) member.
 return ANewDetachedSVGMatrix($a)
   Return a newly created, ⟦detached⟧(#MatrixMode) ⟦SVGMatrix⟧(geometry#dommatrix) object that represents the same matrix as $a.
 return ANewDetachedSVGPoint($a, $b)
@@ -1064,7 +1066,7 @@ return ANewSVGRect($a)
   Return a newly created ⟦SVGRect⟧(geometry#domrect) object representing the rectangle $a.
 return ANumberInCSSSyntaxClosestTo(element.[[value]])
   The string is an implementation specific string that, if parsed as a ⟦<number>⟧(css-values-4#numbers) using CSS syntax, would return the number value closest to the ⟦SVGNumber⟧(#InterfaceSVGNumber) object's ⟦value⟧(#__svg__SVGNumber__value) member, given the implementation's supported ⟦real number precision⟧(#Precision).
-return AStaticNodeListOf($a)
+return AStaticNodeListOf($a, thisObject)
   Return a ⟦static⟧(dom#concept-collection-static) ⟦NodeList⟧(dom#interface-nodelist) that contains all of the elements in $a. ([⟦DOM⟧(#ref-dom)], section 5.2.7)
 return CombinedDiscretely($a, $b)
   $a or $b are combined using the discrete animation type.
@@ -1076,11 +1078,9 @@ return TheConstantOfTheAlignmentTable($a)
   Return the constant value as specified in the alignment constant table above for the alignment keyword in $a.
 return TheConstantOfTheMeetOrSliceTable($a)
   Otherwise, the meet-or-slice value is present. Return the constant value as specified in the meet-or-slice constant table above for the meet-or-slice keyword in $a.
-return TheCoordinateOfTheCurrentTextPosition(character, axis)
-  the starting X (Y) coordinate for rendering the glyphs corresponding to the given character is the X (Y) coordinate of the resulting ⟦current text position⟧(#TermCurrentTextPosition) from the most recently rendered glyph for the current '⟦text⟧(#TextElement)' element, or the X (Y) coordinate of the initial ⟦current text position⟧(#TermCurrentTextPosition) if no glyph has yet been rendered for that element.
 return TheNumericTypeValueOf(thisObject.[[reflected attribute]], $a)
   Return the ⟦numeric type value⟧(=TermNumericTypeValue) for $a, according to the reflecting IDL attribute's definition.
-return TheSerializationOfAMatrixObject(element.[[matrix object]])
+return TheSerializationOfAMatrixObject(element)
   The string is the ⟦serialization⟧(css-transforms#serialization-of-transform-functions) of the ⟦SVGTransform⟧(#InterfaceSVGTransform) object's ⟦matrix object⟧(#TransformMatrixObject).
 return TheWidthPropertyOf(element) / TheHeightPropertyOf(element)
   return width / height
@@ -1096,8 +1096,6 @@ set $a = #max($a, $b, $b + $c)
   Set $a = max($a, $b, $b + $c).
 set $a = #min($a, $b, $b + $c)
   Set $a = min($a, $b, $b + $c).
-set $a = $a * $c; set $b = $b * $c
-  Scale $a and $b by $c.
 set $a = $a + #listLength(resolvedDescendantNodesOf.(node)) - 1
   Let $a = $a + number of resolved descendant nodes − 1.
 set $a = $a + 1
@@ -1136,18 +1134,18 @@ set $a = GrammarWithInPlaceOf($a, "<length>", "[<length> | <number>]")
   Replace all instances of ⟦<length>⟧(css-values-4#lengths) in $a with [⟦<length>⟧(css-values-4#lengths) | ⟦<number>⟧(css-values-4#numbers)].
 set $a = PointPlus($a, $b, $c)
   Set $a to $a + $b · $c.
+set $a = TheShapeInTheSpaceOf($a, child, $b)
+  Transform $a into $b's coordinate system.
 set $a = TheUnionOf($a, $b)
   Set $a to be the union of $a and $b.
-set $a = TheUnionOf($a, TheCapShape(~ending~, subpath, $b))
+set $a = TheUnionOf($a, TheCapShape(~ending~, subpath, $b, element))
   Set $a to be the union of $a and the ending ⟦cap shape⟧(#TermCapShape) for the subpath at position $b.
-set $a = TheUnionOf($a, TheCapShape(~starting~, subpath, $b))
+set $a = TheUnionOf($a, TheCapShape(~starting~, subpath, $b, element))
   Set $a to be the union of $a and the starting ⟦cap shape⟧(#TermCapShape) for the subpath at position $b.
-set $a = TheUnionOf($a, TheLineJoinShape(subpath, $b))
+set $a = TheUnionOf($a, TheLineJoinShape(subpath, $b, element))
   Set $a to be the union of $a and the ⟦line join shape⟧(#TermLineJoinShape) for the subpath at segment index $b.
 set $a = TheVectorBetween(TheEndPointOfThePathOfTheLastTextPathBefore(text, $c), $b[$c])
   Set $a equal to the end point of the path referenced by '⟦textPath⟧(#TextPathElement)' − the position of $b[$c].
-set $a = TransformedInto($a, child, $b)
-  Transform $a into $b's coordinate system.
 set $a = all tag in $a satisfying (tag is not "")
   Remove from $a any token that is the empty string.
 set $a = true
@@ -1168,12 +1166,6 @@ set $b = Appended($b, $a)
   Append $a to $b.
 set afterPath = true
   Set the *"after path"* flag to true.
-set attribute.[[value]] = $a
-  Set the content attribute to $a.
-set attribute.[[value]] = ANumberInCSSSyntaxClosestTo($a)
-  Set the content attribute to an implementation specific string that, if parsed as a ⟦<number>⟧(css-values-4#numbers) using CSS syntax, would return the number value closest to $a, given the implementation's supported ⟦real number precision⟧(#Precision).
-set attribute.[[value]] = StringConcatenate($a, " ")
-  Set the content attribute to a string consisting of the strings in $a joined and separated by single U+0020 SPACE characters.
 set inPath = true
   Set *"in path"* flag to true.
 set inTextPath = false

@@ -1,0 +1,24 @@
+# What sentences of SVG 1.1 say that no newer text has.
+
+[definitions]
+InterfaceSVGMatrix/1: no steps
+InterfaceSVGMatrix/2: no steps
+InterfaceSVGMatrix/3: no steps
+InterfaceSVGMatrix/4: no steps
+InterfaceSVGMatrix/5: no steps
+InterfaceSVGMatrix/6: no steps
+InterfaceSVGMatrix/7: no steps
+InterfaceSVGPathElement/2: no steps
+
+[callers]
+TheSVGFontsIn: css-fonts-4#font-matching-algorithm
+TheStylesOfAFontFace: css-fonts-4#font-style-matching
+TheVariantsOfAFontFace: css-fonts-4#font-style-matching
+DoesAFontHaveTheWeight: css-fonts-4#font-style-matching
+DoesAFontHaveTheStretch: css-fonts-4#font-style-matching
+TheRangeOfAFontFace: css-fonts-4#cluster-matching
+TheTextInAnSVGFont: css-fonts-4#cluster-matching
+TheFontSizeOfTheBaselineTable: css-inline-3#dominant-baseline-property
+TheBaselineForAnOlderName: css-inline-3#alignment-baseline-property
+TheFormForVerticalText: css-writing-modes-4#glyph-orientation
+TheTargetByXLinkShow: html#following-hyperlinks-2

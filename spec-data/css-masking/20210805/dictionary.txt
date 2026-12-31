@@ -5,3 +5,9 @@
 # In a web standard these words of the notation call what the Infra Standard defines (spec-data/infra/): x[i] is ItemAt, set x[i] = v is
 # SetItemAt, x contains i is IsAnItemOf, #isEmpty(x) is HasNoItems, #listLength(x) is SizeOf, #copy(x) is CloneOf, #remove(i, x) is
 # RemoveItem, and for each (k, v) in x goes through PairsOf(x).
+
+[line]
+let luminance = TheLuminanceOf(color, source)
+  Compute a luminance value from the color channel values. • If the computed value of ⟦color-interpolation⟧(svg2#ColorInterpolationProperty) on the ⟦mask⟧(#elementdef-mask) element is ⟦linearRGB⟧(filter-effects#valdef-color-interpolation-filters-linearrgb), convert the original image color values (potentially in the sRGB color space) to the linearRGB color space. • Then, using non-premultiplied RGB color values, apply the luminance-to-alpha coefficients (as defined in the ⟦feColorMatrix⟧(filter-effects#elementdef-fecolormatrix) filter primitive ) to convert the RGB color values to luminance values.
+return luminance * color[3]
+  Multiply the computed luminance value by the corresponding alpha value to produce the mask value.

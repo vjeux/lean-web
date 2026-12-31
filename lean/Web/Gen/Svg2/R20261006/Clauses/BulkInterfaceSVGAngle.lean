@@ -55,7 +55,8 @@ def «set SVGAngle.value» : Alg :=
               (.call n%"ThrowCompletion"
                 [.call n%"NewDOMException" [.lit (.string u%"NoModificationAllowedError")]])] [],
         .let_ 0x02 n%"value" (.var n%"givenValue"),
-        .set 0x03 (.field (.var n%"thisObject") n%"value") (.call n%"ACSSNumber" [.var n%"value"]),
+        .set 0x03 (.field (.var n%"thisObject") n%"value")
+          (.call n%"InTheUnitOf" [.var n%"thisObject", .var n%"value"]),
         .if_ 0x04
           (.is (.field (.var n%"thisObject") n%"reflects") (.lit (.enum n%"the base value")))
           [
@@ -245,7 +246,7 @@ def «SVGAngle.convertToSpecifiedUnits» : Alg :=
               (.call n%"ThrowCompletion"
                 [.call n%"NewDOMException" [.lit (.string u%"NotSupportedError")]])] [],
         .let_ 0x03 n%"degrees"
-          (.returnIfAbrupt (.apply (.lit (.algorithm n%"get SVGAngle.value")) [.var n%"thisObject"])),
+          (.mustBeNormal (.apply (.lit (.algorithm n%"get SVGAngle.value")) [.var n%"thisObject"])),
         .if_ 0x04 (.is (.var n%"unitType") (.lit (.math 1 1)))
           [
             .set 0x0401 (.field (.var n%"thisObject") n%"value")

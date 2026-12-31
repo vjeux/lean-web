@@ -1,0 +1,107 @@
+[a rect]
+= -*5 255,0,0,255*2 -*5
+[a rect of percentages]
+= - 0,0,255,255*2 -*5
+[a rect without a height]
+= -*3
+[a rect with round corners]
+= - 0,0,255,255*3 - 0,0,255,255*15 - 0,0,255,255*3 -
+[a rect with one radius]
+= 0,0,255,255*15
+[a circle]
+= - 0,255,0,255*3 -*2 0,255,0,255*9 - 0,255,0,255*4 -*2 0,255,0,255 -*2
+[a circle without a radius]
+= -*9
+[an ellipse]
+= - 0,255,0,255*11 - 0,255,0,255*4 -
+[an ellipse with one radius]
+= -*2 0,255,0,255 -*3 0,255,0,255*3 -*2 0,255,0,255*4 - 0,255,0,255*3 -*6
+[a line]
+= -*5 255,0,0,255*5 -*5
+[a line of percentages]
+= -*5 255,0,0,255*2 -*5
+[a polyline]
+= - 255,0,0,255*3 -*2 255,0,0,255*2 -*3 255,0,0,255 -*4
+[a polygon with a stroke]
+= - 0,0,0,255*5 - 0,0,0,255 -*3 0,0,0,255 - 0,0,0,255 -*3 0,0,0,255 - 0,0,0,255 -*3 0,0,0,255 - 0,0,0,255*5 -*6
+[a path of lines]
+= 0,128,0,255*12 -*3 0,128,0,255*2 -*3 0,128,0,255*2 -*3
+[a path of curves]
+= 0,128,128,255*3 -*3 0,128,128,255 -*2 0,128,128,255*2 -*3 0,128,128,255*5 - 0,128,128,255*4
+[a path of arcs]
+= -*36
+[a path that evenodd leaves a hole in]
+= 0,0,0,255*6 -*3 0,0,0,255*2 -*3 0,0,0,255*2 -*3 0,0,0,255*6
+[a path that nonzero fills]
+= 0,0,0,255*25
+[round joins and caps]
+= 255,0,0,255*14 -*4 255,0,0,255*2 -*4 255,0,0,255*2 -*4 255,0,0,255*2 -*4
+[bevels and squares]
+= 255,0,0,255*14 -*4 255,0,0,255*2 -*4 255,0,0,255*2 -*4 255,0,0,255*2 -*4
+[a miter that is too long]
+= 255,0,0,255 -*8 255,0,0,255*5 -*2 255,0,0,255*5 -*11
+[dashes]
+= 255,0,0,255 - 255,0,0,255*2 - 255,0,0,255*2 -
+[an odd number of dashes]
+= 255,0,0,255 -*2 255,0,0,255*3 - 255,0,0,255*2
+[dashes by pathLength]
+= 255,0,0,255*2 -*2 255,0,0,255*2 -*2
+[half as opaque]
+= 85,0,170,192 255,0,0,128  (chromium, firefox)
+= 84,0,171,191 255,0,0,128  (webkit)
+[the stroke in front of the fill]
+= - 0,0,255,255*3 - 255,0,0,255*2 0,0,255,255 - 255,0,0,255*2 0,0,255,255 -*4
+[no paint]
+= -*2
+[the color of the element]
+= 255,165,0,255*2
+[a hidden one, and one that is not]
+= - 0,0,0,255
+[display none]
+= -*2
+[a style attribute]
+= 0,128,255,128*2
+[what is never rendered]
+= -*2
+[a switch]
+= 0,255,0,255*2
+[crisp edges]
+= - 255,0,0,255 -
+[a transform attribute]
+= -*9 255,0,0,255*2 -*5
+[a rotated group]
+= -*3 255,0,0,255 -*3 255,0,0,255 -*8
+[a skewed one]
+= - 255,0,0,255*2 -*3 255,0,0,255*2 -*3 255,0,0,255 -*4
+[a matrix]
+= -*5 255,0,0,255*2 -*2 255,0,0,255*2 -*5
+[an svg in an svg]
+= -*7 255,0,0,255*4 -*2 255,0,0,255*4 -*7
+[a viewBox that is fitted]
+= -*4 255,0,0,255*2 -*4 255,0,0,255*2
+[a viewBox that is sliced]
+= 255,0,0,255*6 -*6
+[a viewBox that is stretched]
+= 255,0,0,255*3 -*3 255,0,0,255*3 -*3
+[an svg that shows what is outside of it]
+= 255,0,0,255*4 -*8
+[a use]
+= -*3 255,0,0,255 - 255,0,0,255 -*6
+[a use of a symbol]
+= -*8 255,0,0,255*2 -*4 255,0,0,255*2 -*8
+[a use of itself]
+= 0,0,0,255 -
+[a use of nothing]
+= 0,0,0,255 -
+[xlink:href]
+= 255,0,0,255 -
+[non-scaling-stroke]
+= -*6 255,0,0,255*6 -*6
+[the second one over the first]
+= 255,0,0,255 0,0,255,255*2
+[a group that is half there]
+= 255,0,0,128 0,0,255,128*2
+[a blend]
+= 255,128,0,255 128,128,0,255 128,255,128,255
+[an isolated blend]
+= 255,128,0,255 128,255,128,255*2

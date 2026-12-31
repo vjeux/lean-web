@@ -1,0 +1,16 @@
+# What sentences of CSS Masking say, one by one.
+
+[definitions]
+MaskValues: operation TheLuminanceMaskValueOf(color, source)
+stroke-bounding-box: no steps
+
+[line]
+let luminance = TheLuminanceOf(color, source)
+  Compute a luminance value from the color channel values. • If the computed value of color-interpolation on the mask element is linearRGB, convert the original image color values (potentially in the sRGB color space) to the linearRGB color space. • Then, using non-premultiplied RGB color values, apply the luminance-to-alpha coefficients (as defined in the feColorMatrix filter primitive ) to convert the RGB color values to luminance values.
+return luminance * color[3]
+  Multiply the computed luminance value by the corresponding alpha value to produce the mask value.
+
+[callers]
+TheRequestForAMaskOrAClip: css-values-4#urls
+TheBoxesOfAMaskLayer: css-cascade-5#shorthand-property
+TheValuesThatMaskSets: css-cascade-5#shorthand-property

@@ -130,15 +130,46 @@ def otherNames : List (Name × Name) :=
     (n%"SVGTransformList.initialize", n%"SVGLengthList.initialize"),
     (n%"SVGTransformList.insertItemBefore", n%"SVGLengthList.insertItemBefore"),
     (n%"SVGTransformList.removeItem", n%"SVGLengthList.removeItem"),
-    (n%"SVGTransformList.replaceItem", n%"SVGLengthList.replaceItem")]
+    (n%"SVGTransformList.replaceItem", n%"SVGLengthList.replaceItem"),
+    (n%"get SVGNumberList.length", n%"get SVGLengthList.length"),
+    (n%"get SVGNumberList.numberOfItems", n%"get SVGLengthList.numberOfItems"),
+    (n%"get SVGPointList.length", n%"get SVGLengthList.length"),
+    (n%"get SVGPointList.numberOfItems", n%"get SVGLengthList.numberOfItems"),
+    (n%"get SVGStringList.length", n%"get SVGLengthList.length"),
+    (n%"get SVGStringList.numberOfItems", n%"get SVGLengthList.numberOfItems"),
+    (n%"get SVGTransformList.length", n%"get SVGLengthList.length"),
+    (n%"get SVGTransformList.numberOfItems", n%"get SVGLengthList.numberOfItems")]
 
 /-- The algorithms that give the objects of an interface their first state, each with the slots that it sets. -/
 def firstStates : List (Name × Name × List Name) :=
   [
-    (n%"SVGNumber", n%"initial SVGNumber", [n%"SVGNumber", n%"associated element", n%"read only", n%"reflects"]),
-    (n%"SVGLength", n%"initial SVGLength", [n%"SVGLength", n%"associated element", n%"directionality", n%"read only", n%"reflects"]),
-    (n%"SVGAngle", n%"initial SVGAngle", [n%"SVGAngle", n%"associated element", n%"read only", n%"reflects"]),
-    (n%"SVGTransform", n%"initial SVGTransform", [n%"SVGTransform", n%"associated element", n%"read only", n%"reflects"]),
-    (n%"DOMPoint", n%"initial DOMPoint of svg2", [n%"associated element", n%"read only", n%"reflects"])]
+    (n%"SVGNumber", n%"initial SVGNumber", [n%"SVGNumber", n%"associated element", n%"read only", n%"reflected attribute", n%"reflects", n%"value"]),
+    (n%"SVGLength", n%"initial SVGLength", [n%"SVGLength", n%"associated element", n%"directionality", n%"read only", n%"reflected attribute", n%"reflects", n%"value"]),
+    (n%"SVGAngle", n%"initial SVGAngle", [n%"SVGAngle", n%"associated element", n%"read only", n%"reflected attribute", n%"reflects", n%"value"]),
+    (n%"SVGTransform", n%"initial SVGTransform", [n%"SVGTransform", n%"associated element", n%"matrix object", n%"read only", n%"reflected attribute", n%"reflects", n%"value"]),
+    (n%"SVGPoint", n%"initial SVGPoint of svg2", [n%"associated element", n%"read only", n%"reflected attribute", n%"reflects"]),
+    (n%"SVGElement", n%"initial SVGElement", [n%"computed style", n%"corresponding element", n%"kept objects", n%"read only", n%"reference", n%"shown on", n%"system on the shape", n%"timing"]),
+    (n%"SVGUseElement", n%"initial SVGUseElement", [n%"referenced element"]),
+    (n%"SVGSVGElement", n%"initial SVGSVGElement", [n%"current translate point object", n%"view object"]),
+    (n%"Document", n%"initial Document of svg2", [n%"active element", n%"animation timeline", n%"documents being fetched", n%"hovered element", n%"immutable", n%"last event without a target", n%"magnification and panning transform", n%"parent document", n%"processing mode", n%"shown by", n%"view"]),
+    (n%"SVGAnimatedLength", n%"initial SVGAnimatedLength", [n%"associated element", n%"kept objects", n%"reflected attribute"]),
+    (n%"SVGAnimatedAngle", n%"initial SVGAnimatedAngle", [n%"associated element", n%"kept objects", n%"reflected attribute"]),
+    (n%"SVGAnimatedString", n%"initial SVGAnimatedString", [n%"associated element", n%"deprecated attribute", n%"kept objects", n%"reflected attribute"]),
+    (n%"SVGAnimatedRect", n%"initial SVGAnimatedRect", [n%"associated element", n%"is being updated", n%"kept objects", n%"rectangles", n%"reflected attribute", n%"value"]),
+    (n%"SVGAnimatedBoolean", n%"initial SVGAnimatedBoolean", [n%"associated element", n%"kept objects", n%"reflected attribute"]),
+    (n%"SVGAnimatedEnumeration", n%"initial SVGAnimatedEnumeration", [n%"associated element", n%"kept objects", n%"reflected attribute", n%"reflecting IDL attribute"]),
+    (n%"SVGAnimatedInteger", n%"initial SVGAnimatedInteger", [n%"associated element", n%"kept objects", n%"reflected attribute", n%"which it reflects"]),
+    (n%"SVGAnimatedNumber", n%"initial SVGAnimatedNumber", [n%"associated element", n%"kept objects", n%"reflected attribute", n%"which it reflects"]),
+    (n%"SVGAnimatedNumberList", n%"initial SVGAnimatedNumberList", [n%"associated element", n%"kept objects", n%"reflected attribute"]),
+    (n%"SVGAnimatedLengthList", n%"initial SVGAnimatedLengthList", [n%"associated element", n%"kept objects", n%"reflected attribute"]),
+    (n%"SVGAnimatedTransformList", n%"initial SVGAnimatedTransformList", [n%"associated element", n%"kept objects", n%"reflected attribute"]),
+    (n%"SVGAnimatedPreserveAspectRatio", n%"initial SVGAnimatedPreserveAspectRatio", [n%"associated element", n%"kept objects", n%"reflected attribute"]),
+    (n%"SVGPreserveAspectRatio", n%"initial SVGPreserveAspectRatio", [n%"associated element", n%"read only", n%"reflected attribute", n%"reflects", n%"value"]),
+    (n%"SVGNumberList", n%"initial SVGNumberList", [n%"IDL attribute", n%"associated element", n%"list", n%"read only", n%"reflected attribute", n%"reflects"]),
+    (n%"SVGLengthList", n%"initial SVGLengthList", [n%"IDL attribute", n%"associated element", n%"list", n%"read only", n%"reflected attribute", n%"reflects"]),
+    (n%"SVGStringList", n%"initial SVGStringList", [n%"IDL attribute", n%"associated element", n%"list", n%"read only", n%"reflected attribute", n%"reflects"]),
+    (n%"SVGPointList", n%"initial SVGPointList", [n%"IDL attribute", n%"associated element", n%"list", n%"read only", n%"reflected attribute", n%"reflects"]),
+    (n%"SVGTransformList", n%"initial SVGTransformList", [n%"IDL attribute", n%"associated element", n%"list", n%"read only", n%"reflected attribute", n%"reflects"]),
+    (n%"SVGUseElementShadowRoot", n%"initial SVGUseElementShadowRoot", [n%"read only", n%"style sheets"])]
 
 end Web.Gen.Svg2.R20261006.Declared

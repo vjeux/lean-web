@@ -4,24 +4,24 @@ clause BoundingBoxes/1: The algorithm to compute the bounding box is as follows,
     if IsAShape(element) is true or IsATextContentElement(element) is true or IsALinkWithinATextContentElement(element) is true then
       let box = Rectangle(0, 0, 0, 0)
       if IsAShape(element) is true then let fillShape = TheEquivalentPathOf(element) else let fillShape = TheShapeOfTheGlyphCellsOf(element)
-      if fill is true then set box = TheTightestRectangleThatContains(fillShape, space)
-      if stroke is true and TheStrokeOf(element) is not ~none~ then set box = TheUnionBoxOf(box, TheTightestRectangleThatContains(TheStrokeShapeWithoutADashPattern(element), space))
+      if fill is true then set box = TheTightestRectangleThatContains(fillShape, TheMatrixInto(space, element))
+      if stroke is true and TheStrokeOf(element) is not ~none~ then set box = TheUnionBoxOf(box, TheTightestRectangleThatContains(TheStrokeShapeWithoutADashPattern(element), TheMatrixInto(space, element)))
       if markers is true then
         for each marker in TheMarkersRenderedOn(element)
           for each child in TheGraphicsElementsThatDefineTheContentOf(marker)
             if HasAnAncestorWithinTheMarkerThatHidesIt(child, marker) is true then continue
             else set box = TheUnionBoxOf(box, ComputeABoundingBox(child, space, true, true, true, clipped))
-      if clipped is true and TheClipPathOf(element) is not ~none~ then set box = TheTightestRectangleThatContains(TheIntersectionOf(box, TheClippingPathOf(element)), space)
+      if clipped is true and TheClipPathOf(element) is not ~none~ then set box = TheTightestRectangleThatContains(TheIntersectionOf(box, TheClippingPathOf(element)), TheMatrixInto(space, element))
       return box
     else if IsAContainerElement(element) is true or IsAnSVGElementNamed(element, "use") is true then
       let box = Rectangle(0, 0, 0, 0)
       if IsAContainerElement(element) is true then let parent = element else let parent = element.[[shadow root]]
       for each child in TheDescendantGraphicsElementsOf(parent)
-        if IsNotRendered(child) is true then continue
+        if IsLeftOutOfTheBoxOf(child, parent) is true then continue
         else set box = TheUnionBoxOf(box, ComputeABoundingBox(child, space, fill, stroke, markers, clipped))
       if clipped is true then set box = ClippedByAnyClipPathOf(element, box, space); set box = ClippedByAnyOverflowOf(element, box, space); set box = ClippedByAnyClipOf(element, box, space)
       return box
     else if IsAnSVGElementNamed(element, "foreignObject") is true or IsAnSVGElementNamed(element, "image") is true then
-      let box = TheTightestRectangleThatContains(ThePositioningRectangleOf(element), space)
-      if clipped is true and TheClipPathOf(element) is not ~none~ then set box = TheTightestRectangleThatContains(TheIntersectionOf(box, TheClippingPathOf(element)), space)
+      let box = TheTightestRectangleThatContains(ThePositioningRectangleOf(element), TheMatrixInto(space, element))
+      if clipped is true and TheClipPathOf(element) is not ~none~ then set box = TheTightestRectangleThatContains(TheIntersectionOf(box, TheClippingPathOf(element)), TheMatrixInto(space, element))
       return box

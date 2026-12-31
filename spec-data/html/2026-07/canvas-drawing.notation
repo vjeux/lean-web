@@ -1,0 +1,544 @@
+# How a shape or an image gets onto a bitmap (§4.12.5.1.4 to §4.12.5.1.22). An infinite bitmap is infinite bitmap { [[color at]]: an algorithm for the color at a point of the plane,
+# [[reach]]: how many pixels around the point it asks }: a color is « red, green, blue, alpha », not premultiplied, in the color space `[[color space]]`. Its pixel is the color at the pixel's middle, times the
+# part of the pixel that the shape covers.
+
+# What a bitmap that has no end is.
+
+helper drawing-model: “an infinite transparent black bitmap”
+
+  operation InfiniteTransparentBlackBitmap()
+    return AnInfiniteBitmap("srgb", steps(given x, y: return « 0, 0, 0, 0 »))
+
+helper drawing-model: a bitmap that has a color at every point
+
+  operation AnInfiniteBitmap(space, colorAt)
+    return infinite bitmap { [[color space]]: space, [[color at]]: colorAt }
+
+helper when-shadows-are-drawn: “an infinite transparent black bitmap, with a coordinate space and an origin identical to _A_”
+
+  operation InfiniteTransparentBlackBitmapLike(bitmap)
+    return AnInfiniteBitmap(bitmap.[[color space]], steps(given x, y: return « 0, 0, 0, 0 »))
+
+helper when-shadows-are-drawn: “an infinite transparent black bitmap on which the source image for which a shadow is being created has been rendered”
+
+  operation InfiniteBitmapWith(image)
+    return image
+
+helper drawing-model: the color of a pixel of an infinite bitmap, not premultiplied: that at its middle
+
+  operation ThePixelOfAnInfiniteBitmap(bitmap, x, y)
+    return bitmap.[[color at]].(x + 1 / 2, y + 1 / 2)
+
+helper drawing-model: another color at every point
+
+  operation WithEachColor(bitmap, change)
+    let before = bitmap.[[color at]]
+    return AnInfiniteBitmap(bitmap.[[color space]], steps(given x, y: return change.(before.(x, y))))
+
+helper drawing-model: “Multiply the alpha component of every pixel in _A_ by `global alpha`.”
+
+  operation MultiplyTheAlphaComponent(bitmap, alpha)
+    let before = bitmap.[[color at]]
+    set bitmap.[[color at]] = steps(given x, y: return ATimesTheAlpha(before.(x, y), alpha))
+
+helper drawing-model: a color with a part of its alpha
+
+  operation ATimesTheAlpha(color, part)
+    return « color[0], color[1], color[2], color[3] * part »
+
+# A shape: the part of each pixel that is inside of it.
+
+helper drawing-model: “Render the shape or image onto an infinite transparent black bitmap, creating image _A_, as described in the previous sections.”
+
+  operation RenderedOnAnInfiniteTransparentBlackBitmap(context, shapeOrImage)
+    if shapeOrImage has field [[path]] then return TheShapeOnABitmap(context, shapeOrImage)
+    return TheImageOnABitmap(context, shapeOrImage)
+
+helper drawing-model: a shape has the color of its style at each point, as much of it as its pixel has inside of the path
+
+  operation TheShapeOnABitmap(context, one)
+    let path = one.[[path]]
+    let rule = one.[[fill rule]]
+    let style = one.[[style]]
+    return AnInfiniteBitmap(context.[[color space]], steps(given x, y: return ATimesTheAlpha(TheColorOfAStyleAt(context, style, x, y), ThePartOfThePixelInside(path, rule, « x - 1 / 2, y - 1 / 2 »))))
+
+helper drawing-model: “(or act as if they do)”: the part of a pixel that is inside of the path, as the engines smooth an edge, exactly and without counting samples
+
+  operation ThePartOfThePixelInside(path, rule, pixel)
+    let lines = TheLinesNear(path, pixel)
+    let heights = TheHeightsOfTheStrips(lines, pixel)
+    let part = 0
+    for each index in TheExclusiveRange(1, #listLength(heights)) do set part = part + ThePartOfAStripInside(lines, rule, pixel, heights[index - 1], heights[index])
+    return #clamp(part, 0, 1)
+
+helper drawing-model: the lines of a path that go through the rows of a pixel, each from its upper to its lower end with the side that it comes from. One behind the right edge of the pixel says nothing about it
+
+  operation TheLinesNear(path, pixel)
+    let near = « »
+    for each drawn in TheDrawnSegmentsOf(WithOpenSubpathsClosedByALine(path))
+      let points = ThePointsAlong(drawn)
+      for each index in TheExclusiveRange(1, #listLength(points))
+        let from = points[index - 1]
+        let to = points[index]
+        if #min(from[1], to[1]) < pixel[1] + 1 and #max(from[1], to[1]) > pixel[1] and from[1] != to[1] and #min(from[0], to[0]) < pixel[0] + 1 then
+          if from[1] < to[1] then #append(edge { [[upper]]: from, [[lower]]: to, [[turn]]: 1 }, near) else #append(edge { [[upper]]: to, [[lower]]: from, [[turn]]: 0 - 1 }, near)
+    return near
+
+helper fill-steps: “Open subpaths must be implicitly closed when being filled”: with the line that closes one among its segments
+
+  operation WithOpenSubpathsClosedByALine(path)
+    let out = NewPath()
+    for each one in path.[[subpaths]]
+      let first = TheEndOf(#first(one.[[segments]]))
+      #append(subpath { [[segments]]: #listConcat(one.[[segments]], « segment { [[kind]]: ~line~, [[end]]: first } »), [[closed]]: true }, out.[[subpaths]])
+    return out
+
+helper drawing-model: the heights of a pixel between which no two lines cross, and no line begins, ends or leaves the pixel: between two of them each part inside is a trapezoid
+
+  operation TheHeightsOfTheStrips(lines, pixel)
+    let heights = « pixel[1], pixel[1] + 1 »
+    let through = all line in lines satisfying (#max(line.[[upper]][0], line.[[lower]][0]) > pixel[0])
+    for each line in lines
+      set heights = WithAHeight(heights, line.[[upper]][1], pixel)
+      set heights = WithAHeight(heights, line.[[lower]][1], pixel)
+    for each index in TheExclusiveRange(0, #listLength(through))
+      let line = through[index]
+      set heights = WithAHeight(heights, TheHeightAt(line, pixel[0]), pixel)
+      set heights = WithAHeight(heights, TheHeightAt(line, pixel[0] + 1), pixel)
+      for each other in #drop(through, index + 1)
+        if other.[[upper]][1] < line.[[lower]][1] and line.[[upper]][1] < other.[[lower]][1] then set heights = WithAHeight(heights, WhereLinesCross(line, other), pixel)
+    return heights
+
+helper drawing-model: a height more, when it is inside of the pixel and is not there
+
+  operation WithAHeight(heights, height, pixel)
+    if height is ~none~ then return heights
+    if height <= pixel[1] or height >= pixel[1] + 1 then return heights
+    let place = 0
+    while heights[place] < height do set place = place + 1
+    if heights[place] = height then return heights
+    return #listConcat(#take(heights, place), « height », #drop(heights, place))
+
+helper drawing-model: numbers from the least to the greatest
+
+  operation SortedNumbers(numbers)
+    let sorted = « »
+    for each number in numbers do set sorted = #listConcat(all one in sorted satisfying (one <= number), « number », all one in sorted satisfying (one > number))
+    return sorted
+
+helper drawing-model: how high a line is at an x
+
+  operation TheHeightAt(line, x)
+    let (upper, lower) = « line.[[upper]], line.[[lower]] »
+    if upper[0] = lower[0] then return ~none~
+    return upper[1] + (lower[1] - upper[1]) * (x - upper[0]) / (lower[0] - upper[0])
+
+helper drawing-model: where a line is at a height
+
+  operation TheXAt(line, y)
+    let (upper, lower) = « line.[[upper]], line.[[lower]] »
+    return upper[0] + (lower[0] - upper[0]) * (y - upper[1]) / (lower[1] - upper[1])
+
+helper drawing-model: the height at which two lines have the same x
+
+  operation WhereLinesCross(first, second)
+    let slope = (first.[[lower]][0] - first.[[upper]][0]) / (first.[[lower]][1] - first.[[upper]][1])
+    let other = (second.[[lower]][0] - second.[[upper]][0]) / (second.[[lower]][1] - second.[[upper]][1])
+    if slope = other then return ~none~
+    return (second.[[upper]][0] - other * second.[[upper]][1] - first.[[upper]][0] + slope * first.[[upper]][1]) / (slope - other)
+
+helper drawing-model: how much of the pixel is inside between two heights: from left to right, the turns of the lines say where the inside begins and ends
+
+  operation ThePartOfAStripInside(lines, rule, pixel, top, bottom)
+    let middle = (top + bottom) / 2
+    let crossing = FromLeftToRight(all line in lines satisfying (line.[[upper]][1] <= top and line.[[lower]][1] >= bottom), middle)
+    let turns = 0
+    let part = 0
+    for each index in TheExclusiveRange(0, #listLength(crossing))
+      set turns = turns + crossing[index].[[turn]]
+      if IsInsideByTurns(turns, rule) is true then
+        let from = InTheColumn(TheXAt(crossing[index], middle), pixel)
+        if index + 1 < #listLength(crossing) then set part = part + InTheColumn(TheXAt(crossing[index + 1], middle), pixel) - from
+        else set part = part + pixel[0] + 1 - from
+    return part * (bottom - top)
+
+helper drawing-model: lines by their x at a height
+
+  operation FromLeftToRight(lines, y)
+    let sorted = « »
+    for each line in lines
+      let place = TheXAt(line, y)
+      set sorted = #listConcat(all one in sorted satisfying (TheXAt(one, y) <= place), « line », all one in sorted satisfying (TheXAt(one, y) > place))
+    return sorted
+
+helper drawing-model: an x, no further than the edges of the pixel
+
+  operation InTheColumn(x, pixel)
+    return #clamp(x, pixel[0], pixel[0] + 1)
+
+helper dom-context-2d-fillrule-nonzero: whether so many turns are the inside
+
+  operation IsInsideByTurns(turns, rule)
+    if rule is one of ("evenodd", ~evenodd~) then
+      if turns modulo 2 = 1 then return true else return false
+    if turns = 0 then return false else return true
+
+helper is-point-in-path-steps: “Points on the path itself must be considered to be inside the path.”
+
+  operation IsOnThePath(path, x, y)
+    for each drawn in TheDrawnSegmentsOf(WithOpenSubpathsClosedByALine(path))
+      let points = ThePointsAlong(drawn)
+      for each index in TheExclusiveRange(1, #listLength(points))
+        if IsOnTheLine(points[index - 1], points[index], x, y) is true then return true
+    return false
+
+helper is-point-in-path-steps: whether a point is on the line between two others
+
+  operation IsOnTheLine(from, to, x, y)
+    if (to[0] - from[0]) * (y - from[1]) - (to[1] - from[1]) * (x - from[0]) != 0 then return false
+    if x < #min(from[0], to[0]) or x > #max(from[0], to[0]) then return false
+    if y < #min(from[1], to[1]) or y > #max(from[1], to[1]) then return false
+    return true
+
+helper dom-context-2d-fillrule-nonzero: “the number of times a half-infinite straight line drawn from that point crosses the shape's path going in one direction”, and in the other
+
+  operation TheCrossingsOfARayFrom(path, x, y)
+    let one = 0
+    let other = 0
+    for each crossing in TheCrossingsOfARay(« x, y », WithOpenSubpathsClosedByALine(path))
+      if crossing is ~left to right~ then set one = one + 1 else set other = other + 1
+    return « one, other »
+
+# Images.
+
+helper drawing-images: “Establish the source and destination rectangles as follows”: what is not said has its default, and what is outside of the image is cut off on both sides alike
+
+  operation TheSourceAndDestinationRectangles(context, image, sx, sy, sw, sh, dx, dy, dw, dh)
+    if sx is present then let left = sx else let left = 0
+    if sy is present then let top = sy else let top = 0
+    if dw is present then let wide = dw else let wide = sw
+    if dh is present then let high = dh else let high = sh
+    let source = « left, top, left + sw, top + sh »
+    let target = « dx, dy, dx + wide, dy + high »
+    if sw is 0 or sh is 0 then return « source, target »
+    set source = WithTheLeastFirst(source)
+    set target = WithTheLeastFirst(target)
+    let size = TheSizeThatIsDrawnOf(image, context)
+    let (x0, u0, x1, u1) = CutOffAlike(source[0], source[2], target[0], target[2], size[0])
+    let (y0, v0, y1, v1) = CutOffAlike(source[1], source[3], target[1], target[3], size[1])
+    return « « x0, y0, x1, y1 », « u0, v0, u1, v1 » »
+
+helper drawing-images: “When the source rectangle is outside the source image, the source rectangle must be clipped to the source image and the destination rectangle must be clipped in the same proportion.”
+
+  operation CutOffAlike(from, to, start, end, size)
+    let first = #clamp(from, 0, size)
+    let last = #clamp(to, 0, size)
+    let scale = (end - start) / (to - from)
+    return « first, start + (first - from) * scale, last, start + (last - from) * scale »
+
+helper drawing-images: “The image data must be processed in the original direction, even if the dimensions given are negative.”
+
+  operation WithTheLeastFirst(rectangle)
+    let (x0, y0, x1, y1) = rectangle
+    return « #min(x0, x1), #min(y0, y1), #max(x0, x1), #max(y0, y1) »
+
+helper drawing-images: an image has the color of its source rectangle at the point before the matrix, as much of it as the pixel has inside of the destination rectangle
+
+  operation TheImageOnABitmap(context, region)
+    let bitmap = InTheColorSpaceOf(region.[[image]], context.[[color space]])
+    let area = TheDestinationAsAPath(region)
+    return AnInfiniteBitmap(context.[[color space]], steps(given x, y: return ATimesTheAlpha(TheColorOfARegionAt(bitmap, region, x, y), ThePartOfThePixelInside(area, "nonzero", « x - 1 / 2, y - 1 / 2 »))))
+
+helper drawing-images: “the destination rectangle, after applying the current transformation matrix”
+
+  operation TheDestinationAsAPath(region)
+    let (x0, y0, x1, y1) = region.[[destination rectangle]]
+    let path = NewPath()
+    perform AddASubpathOfLines(path, TransformedPoints(« « x0, y0 », « x1, y0 », « x1, y1 », « x0, y1 » », region.[[matrix]]), true)
+    return path
+
+helper drawing-images: the color of an image where the destination has a point
+
+  operation TheColorOfARegionAt(bitmap, region, x, y)
+    let (x0, y0, x1, y1) = region.[[source rectangle]]
+    let (u0, v0, u1, v1) = region.[[destination rectangle]]
+    if IsSingular(region.[[matrix]]) is true or u0 = u1 or v0 = v1 or x0 = x1 or y0 = y1 then return « 0, 0, 0, 0 »
+    let (u, v) = ThePointBefore(region.[[matrix]], x, y)
+    let place = « x0 + (u - u0) * (x1 - x0) / (u1 - u0), y0 + (v - v0) * (y1 - y0) / (v1 - v0) »
+    return TheColorBetweenPixels(bitmap, place[0], place[1], region.[[quality]])
+
+helper drawing-images: “the user agent should attempt to apply a smoothing algorithm to the image data when it is scaled”: bilinear at every quality, and the pixel that a point is in without smoothing
+
+  operation TheColorBetweenPixels(bitmap, x, y, quality)
+    if quality = 0 then return TheStoredColorAt(bitmap, ThePlaceBefore(x), ThePlaceBefore(y))
+    let left = #floor(x - 1 / 2)
+    let top = #floor(y - 1 / 2)
+    let upper = MixedByThePart(ThePremultipliedColorAt(bitmap, left, top), ThePremultipliedColorAt(bitmap, left + 1, top), x - 1 / 2 - left)
+    let lower = MixedByThePart(ThePremultipliedColorAt(bitmap, left, top + 1), ThePremultipliedColorAt(bitmap, left + 1, top + 1), x - 1 / 2 - left)
+    return ConvertFromPremultiplied(MixedByThePart(upper, lower, y - 1 / 2 - top))
+
+helper image-smoothing: a pixel's color with its alpha multiplied in
+
+  operation ThePremultipliedColorAt(bitmap, x, y)
+    return ConvertToPremultiplied(TheStoredColorAt(bitmap, x, y))
+
+helper drawing-images: “When the filtering algorithm requires a pixel value from outside the original image data, it must instead use the value from the nearest edge pixel.” From outside of the source rectangle alone it is the image's own
+
+  operation TheStoredColorAt(bitmap, x, y)
+    if bitmap.[[width]] = 0 or bitmap.[[height]] = 0 then return « 0, 0, 0, 0 »
+    let pixel = « #clamp(x, 0, bitmap.[[width]] - 1), #clamp(y, 0, bitmap.[[height]] - 1) »
+    if bitmap.[[premultiplied]] is false then return ThePixelAt(bitmap, pixel)
+    return ConvertFromPremultiplied(ThePixelAt(bitmap, pixel))
+
+# Patterns.
+
+helper fill-and-stroke-styles: “Place a copy of the image on the bitmap, anchored such that its top left corner is at the origin of the coordinate space, with one coordinate space unit per CSS pixel of the image, then place repeated copies …”
+
+  operation PlaceCopiesOfTheImage(bitmap, pattern, imageSmoothingEnabled, quality)
+    let image = pattern.[[image]]
+    let repetition = pattern.[[repetition]]
+    if imageSmoothingEnabled is true then let level = TheLevelOfAQuality(quality) else let level = 0
+    set bitmap.[[color at]] = steps(given x, y: return TheColorOfACopyAt(image, repetition, level, x, y))
+
+helper fill-and-stroke-styles: the color of the copy that has a point, whose neighbours are those of the next copy
+
+  operation TheColorOfACopyAt(image, repetition, level, x, y)
+    let (width, height) = « image.[[width]], image.[[height]] »
+    if width = 0 or height = 0 then return « 0, 0, 0, 0 »
+    if repetition is not one of ("repeat", "repeat-x") and (x < 0 or x >= width) then return « 0, 0, 0, 0 »
+    if repetition is not one of ("repeat", "repeat-y") and (y < 0 or y >= height) then return « 0, 0, 0, 0 »
+    if level = 0 then return ThePixelOfACopyAt(image, #max(ThePlaceBefore(x modulo width), 0), #max(ThePlaceBefore(y modulo height), 0))
+    let left = #floor(x - 1 / 2)
+    let top = #floor(y - 1 / 2)
+    let upper = MixedByThePart(ConvertToPremultiplied(ThePixelOfACopyAt(image, left, top)), ConvertToPremultiplied(ThePixelOfACopyAt(image, left + 1, top)), x - 1 / 2 - left)
+    let lower = MixedByThePart(ConvertToPremultiplied(ThePixelOfACopyAt(image, left, top + 1)), ConvertToPremultiplied(ThePixelOfACopyAt(image, left + 1, top + 1)), x - 1 / 2 - left)
+    return ConvertFromPremultiplied(MixedByThePart(upper, lower, y - 1 / 2 - top))
+
+helper fill-and-stroke-styles: “it must instead use the value from wrapping the pixel's coordinates to the original image's dimensions. (That is, the filter uses 'repeat' behavior, regardless of the value of the pattern's repetition behavior.)”
+
+  operation ThePixelOfACopyAt(image, x, y)
+    return TheStoredColorAt(image, x modulo image.[[width]], y modulo image.[[height]])
+
+helper fill-and-stroke-styles: “Transform the resulting bitmap according to” a matrix
+
+  operation TransformedBitmap(bitmap, matrix)
+    let before = bitmap.[[color at]]
+    if IsSingular(matrix) is true then return InfiniteTransparentBlackBitmapLike(bitmap)
+    return AnInfiniteBitmap(bitmap.[[color space]], steps(given x, y: return TheColorAtTheSamePoint(before, ThePointBefore(matrix, x, y))))
+
+helper fill-and-stroke-styles: the color that a bitmap has at a point given as two coordinates in a list
+
+  operation TheColorAtTheSamePoint(colorAt, point)
+    return colorAt.(point[0], point[1])
+
+helper fill-and-stroke-styles: “Replace any part of the image outside the area in which the pattern is to be rendered with transparent black.” Whoever paints takes the part of each pixel that is inside of it, so that no area is needed here
+
+  operation TransparentBlackOutside(bitmap, area)
+    if area is null then return bitmap
+    let before = bitmap.[[color at]]
+    return AnInfiniteBitmap(bitmap.[[color space]], steps(given x, y: return ATimesTheAlpha(before.(x, y), ThePartOfThePixelInside(area, "nonzero", « x - 1 / 2, y - 1 / 2 »))))
+
+# Shadows.
+
+helper when-shadows-are-drawn: “Copy the alpha component of _A_ to _B_, offset by `shadowOffsetX` in the positive _x_ direction, and `shadowOffsetY` in the positive _y_ direction.”
+
+  operation CopyTheAlphaComponent(from, to, offsetX, offsetY)
+    let before = from.[[color at]]
+    set to.[[color at]] = steps(given x, y: return « 0, 0, 0, before.(x - offsetX, y - offsetY)[3] »)
+
+helper when-shadows-are-drawn: “Perform a 2D Gaussian Blur on _B_, using σ as the standard deviation.” The weights are those of the filter with the same name
+
+  operation GaussianBlur(bitmap, sigma)
+    let before = bitmap.[[color at]]
+    let kernels = TheKernelsForABlur(sigma)
+    set bitmap.[[color at]] = steps(given x, y: return « 0, 0, 0, TheBlurredAlphaAt(before, kernels, x, y) »)
+
+helper when-shadows-are-drawn: the alpha of the pixels around, with the weights of each kernel along both axes
+
+  operation TheBlurredAlphaAt(colorAt, kernels, x, y)
+    let weights = TheKernelOfAll(kernels)
+    let sum = 0
+    for each i in TheExclusiveRange(0, #listLength(weights.[[weights]]))
+      for each j in TheExclusiveRange(0, #listLength(weights.[[weights]]))
+        set sum = sum + weights.[[weights]][i] * weights.[[weights]][j] * colorAt.(x + weights.[[first]] + i, y + weights.[[first]] + j)[3]
+    return sum
+
+helper when-shadows-are-drawn: several kernels one after the other are one kernel
+
+  operation TheKernelOfAll(kernels)
+    let all = blur kernel { [[first]]: 0, [[weights]]: « 1 » }
+    for each kernel in kernels do set all = blur kernel { [[first]]: all.[[first]] + kernel.[[first]], [[weights]]: TheProductsOfWeights(all.[[weights]], kernel.[[weights]]) }
+    return all
+
+helper when-shadows-are-drawn: the weights of two kernels one after the other
+
+  operation TheProductsOfWeights(first, second)
+    let out = « »
+    for each n in TheExclusiveRange(0, #listLength(first) + #listLength(second) - 1)
+      let sum = 0
+      for each i in TheExclusiveRange(0, #listLength(first))
+        if n - i >= 0 and n - i < #listLength(second) then set sum = sum + first[i] * second[n - i]
+      #append(sum, out)
+    return out
+
+helper when-shadows-are-drawn: “User agents may limit values of σ to an implementation-specific maximum value to avoid exceeding hardware limitations during the Gaussian blur operation.”
+
+  operation AtMostAnImplementationSpecificMaximum(sigma)
+    return #min(sigma, 532)
+
+helper when-shadows-are-drawn: “Set the red, green, and blue components of every pixel in _B_ to the red, green, and blue components (respectively) of the shadow color.”
+
+  operation SetTheColorComponents(bitmap, color)
+    let before = bitmap.[[color at]]
+    let (red, green, blue, alpha) = InTheColorSpaceOfABitmap(color, bitmap.[[color space]])
+    set bitmap.[[color at]] = steps(given x, y: return « red, green, blue, before.(x, y)[3] »)
+
+helper when-shadows-are-drawn: “the alpha component of the shadow color”
+
+  operation TheAlphaComponentOf(color)
+    return TheComponentsOf(color)[3]
+
+# Color spaces.
+
+helper colour-spaces-and-colour-correction: the components of a color of CSS in the space of a bitmap, which are cut off at 0 and 1 where the bitmap has bytes
+
+  operation InTheColorSpaceOfABitmap(color, space)
+    return TheComponentsOf(ConvertedToTheSpaceOfColor(color, space))
+
+helper colour-spaces-and-colour-correction: a color of a bitmap in another space, not premultiplied
+
+  operation TheColorConvertedBetween(components, from, to)
+    if from is to then return components
+    let color = ConvertedToTheSpaceOfColor(AColor(from, #take(components, 3), components[3], "color"), to)
+    return TheComponentsOf(color)
+
+helper colour-spaces-and-colour-correction: a color, a bitmap, or one without an end in another space
+
+  operation ConvertedToAColorSpace(value, space)
+    if value has field [[color at]] then return AnInfiniteBitmapInTheSpace(value, space)
+    if value has field [[data]] then return InTheColorSpaceOf(value, space)
+    return ConvertedToTheSpaceOfColor(value, space)
+
+helper drawing-model: “Convert the image _A_ to the context's color space.”
+
+  operation AnInfiniteBitmapInTheSpace(bitmap, space)
+    if bitmap.[[color space]] is space then return bitmap
+    let from = bitmap.[[color space]]
+    let changed = WithEachColor(bitmap, steps(given color: return TheColorConvertedBetween(color, from, space)))
+    set changed.[[color space]] = space
+    return changed
+
+helper colour-spaces-and-colour-correction: a bitmap in another space
+
+  operation InTheColorSpaceOf(bitmap, space)
+    if bitmap.[[color space]] is space then return bitmap
+    let made = NewTransparentBlackBitmap(bitmap.[[width]], bitmap.[[height]], bitmap.[[color type]], space)
+    set made.[[premultiplied]] = bitmap.[[premultiplied]]
+    set made.[[origin-clean]] = bitmap.[[origin-clean]]
+    for each pixel in ThePixelsOf(made)
+      if bitmap.[[premultiplied]] is true then perform SetThePixel(made, pixel, ConvertToPremultiplied(TheColorConvertedBetween(ConvertFromPremultiplied(ThePixelAt(bitmap, pixel)), bitmap.[[color space]], space)))
+      else perform SetThePixel(made, pixel, TheColorConvertedBetween(ThePixelAt(bitmap, pixel), bitmap.[[color space]], space))
+    return made
+
+helper fill-and-stroke-styles: a color between two of a gradient, in the space of the first
+
+  operation TheColorWithTheComponents(components, like)
+    return color { [[space]]: like.[[space]], [[components]]: #take(components, 3), [[alpha]]: components[3], [[form]]: like.[[form]] }
+
+helper colour-spaces-and-colour-correction: “the output device”, whose space is sRGB when it says none
+
+  operation TheColorSpaceOfTheDevice(device)
+    if device has field [[color space]] then return device.[[color space]]
+    return "srgb"
+
+# Pixels of an ImageData.
+
+helper dom-context-2d-getimagedata: “Set the pixel values of _imageData_ to be the pixels of this's output bitmap in the area specified by the source rectangle in the bitmap's coordinate space units, converted …”
+
+  operation SetThePixelValues(imageData, bitmap, rectangle, from, to)
+    for each y in TheExclusiveRange(0, imageData.[[height]])
+      for each x in TheExclusiveRange(0, imageData.[[width]])
+        let pixel = « rectangle.[[x]] + x, rectangle.[[y]] + y »
+        if IsAPixelOf(bitmap, pixel) is true then perform SetThePixelOfAnImageData(imageData, x, y, TheColorConvertedBetween(ConvertFromPremultiplied(ThePixelAt(bitmap, pixel)), from, to))
+
+helper dom-context-2d-getimagedata: “Set the pixels values of _imageData_ for areas of the source rectangle that are outside of the output bitmap to transparent black.”
+
+  operation SetThePixelsOutsideToTransparentBlack(imageData, rectangle, bitmap)
+    for each y in TheExclusiveRange(0, imageData.[[height]])
+      for each x in TheExclusiveRange(0, imageData.[[width]])
+        if IsAPixelOf(bitmap, « rectangle.[[x]] + x, rectangle.[[y]] + y ») is false then perform SetThePixelOfAnImageData(imageData, x, y, « 0, 0, 0, 0 »)
+
+helper dom-context-2d-getimagedata: whether a bitmap has a pixel at a place
+
+  operation IsAPixelOf(bitmap, pixel)
+    if pixel[0] < 0 or pixel[1] < 0 or pixel[0] >= bitmap.[[width]] or pixel[1] >= bitmap.[[height]] then return false
+    return true
+
+helper concept-imagedata-bitmap-representation: a pixel of an `ImageData`: four elements of its array, bytes or numbers of 16 bits
+
+  operation SetThePixelOfAnImageData(imageData, x, y, color)
+    let array = imageData.[[data]]
+    let block = array.[[ViewedArrayBuffer]].[[ArrayBufferData]]
+    let first = 4 * (y * imageData.[[width]] + x)
+    for each i in TheExclusiveRange(0, 4)
+      if imageData.[[pixelFormat]] is "rgba-float16" then
+        let bytes = #floatToBytes(#toNumber(color[i]), ~binary16~)
+        set block[array.[[ByteOffset]] + 2 * (first + i)] = bytes[0]
+        set block[array.[[ByteOffset]] + 2 * (first + i) + 1] = bytes[1]
+      else set block[array.[[ByteOffset]] + first + i] = #floor(255 * #clamp(color[i], 0, 1) + 1 / 2)
+
+# What a file has.
+
+helper serialising-bitmaps-to-a-file: “the bitmap image composited onto an opaque black background using the source-over compositing operator”
+
+  operation CompositedOntoOpaqueBlack(bitmap)
+    let made = CopyOfABitmap(bitmap)
+    set made.[[premultiplied]] = true
+    for each pixel in ThePixelsOf(made)
+      let color = ThePixelAt(bitmap, pixel)
+      if bitmap.[[premultiplied]] is false then set color = ConvertToPremultiplied(color)
+      perform SetThePixel(made, pixel, « color[0], color[1], color[2], 1 »)
+    return made
+
+helper serialising-bitmaps-to-a-file: “image types that support color profiles”
+
+  operation SupportsColorProfiles(format)
+    if format is one of ("image/png", "image/jpeg", "image/webp", "image/avif") then return true else return false
+
+helper fill-and-stroke-styles: a gradient “must paint nothing” where it has no color; elsewhere the components of it
+
+  operation TheColorThatAGradientPaints(color)
+    if color is ~nothing painted~ then return « 0, 0, 0, 0 »
+    return TheComponentsOf(color)
+
+# Angles, in radians.
+
+helper dom-context-2d-ellipse: “2π”: the number π
+
+  operation Pi()
+    return #pi()
+
+helper determine-the-point-on-an-ellipse-steps: the sine of an angle
+
+  operation TheSineOf(angle)
+    return #realFunction(~sine~, angle)
+
+helper determine-the-point-on-an-ellipse-steps: the cosine of an angle
+
+  operation TheCosineOf(angle)
+    return #realFunction(~cosine~, angle)
+
+helper dom-context-2d-arcto: the square root of a number that isn't negative
+
+  operation TheSquareRootOf(number)
+    return #realFunction(~square root~, number)
+
+helper fill-and-stroke-styles: “It follows the same rendering rule as CSS 'conic-gradient'”: the part of a turn from its start angle on, clockwise, that the point has around the center
+
+  operation TheColorOfACSSConicGradientAtAPoint(gradient, x, y, colorSpace)
+    let u = x - gradient.[[at]][0]
+    let v = y - gradient.[[at]][1]
+    let turn = (TheAngleOfTheVector(u, v) + Pi() / 2 - gradient.[[from]]) / (2 * Pi())
+    let stops = « »
+    for each one in gradient.[[color stops]] do #append(color stop { [[offset]]: one[1] / 100, [[color]]: one[0] }, stops)
+    return TheColorOfAGradientAt(Record { [[stops]]: stops }, turn modulo 1, colorSpace)

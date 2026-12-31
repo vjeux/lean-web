@@ -17,7 +17,7 @@ clause InterfaceSVGSVGElement/3: Whenever the document's magnification and panni
 
   operation UpdateTheCurrentTranslationOfADocument(thisObject)
     let (a, b, c, d, e, f) = TheMagnificationAndPanningTransformFor(thisObject)
-    let element = TheOutermostSVGElement(thisObject)
+    let element = TheOutermostSVGElementOf(thisObject)
     set element.[[current translate point object]].[[x coordinate]] = e; set element.[[current translate point object]].[[y coordinate]] = f
 
 clause TermFindIntersectingOrEnclosedDescendants: To find the intersecting or enclosed descendants of a given element _element_ with a given rectangle _rectangle_ using _ancestor_ as the element in whose coordinate space _rectangle_ is to be interpreted, the following steps are run:
@@ -35,7 +35,7 @@ clause TermFindIntersectingOrEnclosedDescendants: To find the intersecting or en
         if not #isEmpty(descendants) then set result = Appended(result, child)
       else if IsAGraphicsElement(child) is true then
         let region = TheShapeThatIsSensitiveToHitDetection(child)
-        set region = TransformedInto(region, child, ancestor)
+        set region = TheShapeInTheSpaceOf(region, child, ancestor)
         if kind is ~intersecting~ and LiesPartiallyOrFullyWithin(region, rectangle) is true then #append(child, result)
         else if kind is ~enclosed~ and LiesFullyWithin(region, rectangle) is true then #append(child, result)
     return result
@@ -60,7 +60,7 @@ clause InterfaceSVGSVGElement/6: When getIntersectionList(_rect_, _referenceElem
       else if method is "getEnclosureList" then
         let descendants = FindTheIntersectingOrEnclosedDescendants(~enclosed~, thisObject, rect, thisObject)
     if referenceElement is not null then set descendants = all descendant in descendants satisfying (IsAnAncestorOf(referenceElement, descendant) is true)
-    return AStaticNodeListOf(descendants)
+    return AStaticNodeListOf(descendants, thisObject)
 
 clause InterfaceSVGSVGElement/7: When checkIntersection(_element_, _rect_) or checkEnclosure(_element_, _rect_) is called, the following steps are run:
 

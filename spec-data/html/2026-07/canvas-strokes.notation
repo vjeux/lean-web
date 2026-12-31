@@ -1,0 +1,321 @@
+# Strokes (§4.12.5.1.4). A traced subpath is a list of lines in the coordinate space, straight or curved, each as points with the direction that it has there. Between two lines there is a join,
+# and one between the last and the first where the subpath is closed. What a stroke covers is a path again: the areas that the line sweeps, the joins and the caps, all of which turn the same
+# way, so that a point in several of them is inside.
+
+helper trace-a-path: “Replace each point in each subpath of _path_ other than the first point and the last point of each subpath by a join”: the lines, in coordinate space units, between which the joins are. Under a matrix without an inverse there is no such space, and nothing is drawn (docs/spec-issues/canvas-singular-matrix.md)
+
+  operation ReplaceTheInnerPointsByJoins(path, style)
+    let matrix = style.[[current transformation matrix]]
+    if IsSingular(matrix) is true then
+      set path.[[subpaths]] = « »
+      return ~unused~
+    let inverse = TheInverseOfA2DMatrix(matrix)
+    for each one in path.[[subpaths]]
+      let lines = « »
+      for each drawn in TheDrawnSegmentsOf(ThePathWithTheSubpath(one))
+        let (x, y) = drawn.[[start]]
+        #append(TheLineOfASegment(drawn segment { [[segment]]: TransformedSegment(drawn.[[segment]], inverse), [[start]]: TransformedPoint(x, y, inverse) }, style), lines)
+      set one.[[lines]] = lines
+
+helper trace-a-path: a line of a traced subpath: its points, each with the direction there, where it begins on the coordinate line, and its length
+
+  operation TheLineOfASegment(drawn, style)
+    let steps = 1
+    if drawn.[[segment]].[[kind]] is not ~line~ then set steps = HowManyLines(TheBendOf(drawn, style.[[lineWidth]] / 2), style)
+    let points = « »
+    for each index in TheRange(0, steps)
+      let point = ThePointAtAPart(drawn.[[start]], drawn.[[segment]], index / steps)
+      #append(#listConcat(point, TheDirectionAtAPart(drawn, index / steps)), points)
+    return ALineThrough(points, 0)
+
+helper trace-a-path: into how many lines a curve is cut, so that none of its points is further than a 128th of a pixel from them, which changes no color by more than a part of 255: the line between two places of a curve is no further away than an eighth of the square of the step between them, times _bend_, the most that its second derivative is
+
+  operation HowManyLines(bend, style)
+    let count = 1
+    let most = 16 * bend * TheLargestStretchOf(style.[[current transformation matrix]])
+    while count * count < most do set count = count + 1
+    return count
+
+helper trace-a-path: a number that no vector grows by more than under a matrix
+
+  operation TheLargestStretchOf(matrix)
+    let a = #abs(matrix.[[a]])
+    let b = #abs(matrix.[[b]])
+    let c = #abs(matrix.[[c]])
+    let d = #abs(matrix.[[d]])
+    return #max(a + b, c + d, a + c, b + d)
+
+helper trace-a-path: the most that the second derivative of a curve is, over which it goes with a number from 0 to 1, and of the two edges of its stroke, which turn with it by a whole turn at most
+
+  operation TheBendOf(drawn, half)
+    let segment = drawn.[[segment]]
+    if segment.[[kind]] is ~arc~ then
+      let radius = #max(segment.[[ellipse]].[[major-axis radius]], segment.[[ellipse]].[[minor-axis radius]])
+      return (radius * TheLargestStretchOf(segment.[[matrix]]) + half) * segment.[[covered angle]] * segment.[[covered angle]]
+    let points = #listConcat(« drawn.[[start]] », #listConcat(segment.[[control points]], « segment.[[end]] »))
+    let degree = #listLength(points) - 1
+    let bend = 0
+    for each index in TheExclusiveRange(2, #listLength(points))
+      let (x0, y0) = points[index - 2]
+      let (x1, y1) = points[index - 1]
+      let (x2, y2) = points[index]
+      set bend = #max(bend, #abs(x0 - 2 * x1 + x2) + #abs(y0 - 2 * y1 + y2))
+    return degree * (degree - 1) * bend + 40 * half
+
+helper trace-a-path: a line through points that begins at a place
+
+  operation ALineThrough(points, at)
+    let length = 0
+    for each index in TheExclusiveRange(1, #listLength(points)) do set length = length + TheDistanceBetween(points[index - 1], points[index])
+    return traced line { [[points]]: points, [[at]]: at, [[length]]: length }
+
+helper trace-a-path: “Add a straight closing line to each closed subpath in _path_ connecting the last point and the first point of that subpath”. Where these are one point, the line would have no length, and the first and the last line are joined there
+
+  operation CloseTheClosedSubpathsByLines(path)
+    for each one in path.[[subpaths]]
+      if one.[[closed]] is false then continue
+      let from = #last(#last(one.[[lines]]).[[points]])
+      let to = #first(#first(one.[[lines]]).[[points]])
+      if TheDistanceBetween(from, to) = 0 then continue
+      let (x, y) = InUnitLength(« to[0] - from[0], to[1] - from[1] »)
+      #append(ALineThrough(« « from[0], from[1], x, y », « to[0], to[1], x, y » », 0), one.[[lines]])
+
+helper trace-a-path: “the length of all the lines of _subpath_, in coordinate space units”
+
+  operation TheLengthOfTheLinesOf(subpath)
+    let lengths = « »
+    for each line in subpath.[[lines]] do #append(line.[[length]], lengths)
+    return TheSumOf(lengths)
+
+helper trace-a-path: “a linear coordinate line defined along all lines in _subpath_, such that the start of the first line in the subpath is defined as coordinate 0”: it has all of them, the subpath with what isn't cut yet, and where the last gap ended
+
+  operation TheCoordinateLineAlong(subpath)
+    let at = 0
+    for each line in subpath.[[lines]]
+      set line.[[at]] = at
+      set at = at + line.[[length]]
+    return coordinate line { [[lines]]: subpath.[[lines]], [[length]]: at, [[rest]]: subpath, [[last cut]]: ~none~ }
+
+helper trace-a-path: what lines have between two places of the coordinate line
+
+  operation TheLinesBetween(lines, start, end)
+    let between = « »
+    for each line in lines
+      let from = #max(start, line.[[at]])
+      let to = #min(end, line.[[at]] + line.[[length]])
+      if from < to then #append(ThePartOfALine(line, from, to), between)
+    return between
+
+helper trace-a-path: the part of a line between two places that it has
+
+  operation ThePartOfALine(line, start, end)
+    if start = line.[[at]] and end = line.[[at]] + line.[[length]] then return line
+    let points = « ThePointOfALineAt(line, start) »
+    let at = line.[[at]]
+    for each index in TheExclusiveRange(1, #listLength(line.[[points]]))
+      set at = at + TheDistanceBetween(line.[[points]][index - 1], line.[[points]][index])
+      if at > start and at < end then #append(line.[[points]][index], points)
+    #append(ThePointOfALineAt(line, end), points)
+    return traced line { [[points]]: points, [[at]]: start, [[length]]: end - start }
+
+helper trace-a-path: “the offset _position_ on _L_”, with “the direction that the original line had at that point”
+
+  operation ThePointOfALineAt(line, place)
+    let at = line.[[at]]
+    for each index in TheExclusiveRange(1, #listLength(line.[[points]]))
+      let from = line.[[points]][index - 1]
+      let to = line.[[points]][index]
+      let length = TheDistanceBetween(from, to)
+      if length > 0 and at + length >= place then
+        let t = (place - at) / length
+        return #listConcat(MixedPoints(from, to, t), InUnitLength(« from[2] + (to[2] - from[2]) * t, from[3] + (to[3] - from[3]) * t »))
+      set at = at + length
+    return #last(line.[[points]])
+
+helper trace-a-path: “a single point at _start_ with no lines connecting to it. The point has a directionality …, the direction that the original line had at that point (i.e. when _L_ was defined above)”: at a corner that of the line which ends there
+
+  operation ThePointWithoutLinesAt(line, place)
+    let point = #first(#first(line.[[lines]]).[[points]])
+    for each one in line.[[lines]]
+      if one.[[at]] < place and place <= one.[[at]] + one.[[length]] then set point = ThePointOfALineAt(one, place)
+    return subpath { [[segments]]: « », [[lines]]: « », [[closed]]: false, [[point]]: point }
+
+helper trace-a-path: “Cut the line on which _end_ finds itself short at _end_ and place a point there, cutting in two the subpath that it was in; remove all line segments, joins, points, and subpaths that are between _start_ and _end_; and finally place a single point at _start_”. Nothing of the subpath is in front of _start_, for all dashes had length 0
+
+  operation CutTheLineShortAndPlaceAPoint(path, line, start, end)
+    let rest = line.[[rest]]
+    #append(ThePointWithoutLinesAt(line, start), path.[[subpaths]])
+    set rest.[[lines]] = TheLinesBetween(rest.[[lines]], end, line.[[length]])
+    set rest.[[closed]] = false
+    set line.[[last cut]] = end
+
+helper trace-a-path: “Cut the line on which _start_ finds itself into two at _start_ and place a point there, cutting in two the subpath that it was in, and similarly cut the line on which _end_ finds itself short at _end_ …, and then remove all line segments, joins, points, and subpaths that are between _start_ and _end_.” A closed subpath that is cut is one subpath still, whose lines go from _end_ over its join to _start_. Between two cuts at one place is a dash of length 0, a point
+
+  operation CutTheLinesAndRemoveWhatIsBetween(path, line, start, end)
+    let rest = line.[[rest]]
+    let before = TheLinesBetween(rest.[[lines]], 0, start)
+    let after = TheLinesBetween(rest.[[lines]], end, 2 * line.[[length]])
+    note "What is cut off at an end of the whole line has no lines and is no point: docs/spec-issues/canvas-dots-outside-of-a-line.md."
+    if rest.[[closed]] is true then
+      for each one in before do #append(traced line { [[points]]: one.[[points]], [[at]]: one.[[at]] + line.[[length]], [[length]]: one.[[length]] }, after)
+      set rest.[[closed]] = false
+    else if not #isEmpty(before) then #append(subpath { [[segments]]: « », [[lines]]: before, [[closed]]: false }, path.[[subpaths]])
+    else if line.[[last cut]] is start then #append(ThePointWithoutLinesAt(line, start), path.[[subpaths]])
+    set rest.[[lines]] = after
+    set line.[[last cut]] = end
+
+helper trace-a-path: “Create a new path that describes the edge of the areas that would be covered if a straight line of length equal to _style_'s `lineWidth` was swept along each subpath in _path_ …, replacing each point with the end cap necessary …, and replacing each join with the join necessary”
+
+  operation TheEdgeOfTheAreaThatALineSweeps(path, style)
+    let stroke = NewPath()
+    for each one in path.[[subpaths]]
+      if one has field [[point]] then
+        perform AddTheCapAt(stroke, one.[[point]], 1, style)
+        perform AddTheCapAt(stroke, one.[[point]], -1, style)
+      let lines = one.[[lines]]
+      if #isEmpty(lines) then continue
+      for each line in lines do perform AddTheAreaSweptAlong(stroke, line, style)
+      for each index in TheExclusiveRange(1, #listLength(lines)) do perform AddTheJoinBetween(stroke, lines[index - 1], lines[index], style)
+      if one.[[closed]] is true then perform AddTheJoinBetween(stroke, #last(lines), #first(lines), style)
+      else
+        perform AddTheCapAt(stroke, #first(#first(lines).[[points]]), -1, style)
+        perform AddTheCapAt(stroke, #last(#last(lines).[[points]]), 1, style)
+    return stroke
+
+helper trace-a-path: an area of a stroke by its corners in the coordinate space, which all go around it in one way: “The subpaths in the newly created path must be oriented such that for any point, the number of times a half-infinite straight line drawn from that point crosses a subpath is even if and only if” the crossings in one direction are as many as in the other
+
+  operation AddAnArea(stroke, corners, style)
+    let area = 0
+    for each index in TheExclusiveRange(0, #listLength(corners))
+      let from = corners[index]
+      let to = corners[(index + 1) modulo #listLength(corners)]
+      set area = area + from[0] * to[1] - from[1] * to[0]
+    if area = 0 then return ~unused~
+    if area < 0 then set corners = ReversedList(corners)
+    perform AddASubpathOfLines(stroke, TransformedPoints(corners, style.[[current transformation matrix]]), true)
+
+helper trace-a-path: the point half of the line width beside a point with a direction, on the side of the positive angle or on the other
+
+  operation ThePointBeside(point, side, style)
+    let half = side * style.[[lineWidth]] / 2
+    return « point[0] - point[3] * half, point[1] + point[2] * half »
+
+helper trace-a-path: “a straight line of length equal to _style_'s `lineWidth` was swept along” a line “while being kept at an angle such that the line is orthogonal to the path being swept”: an area with one side for each end of it. Where a curve is narrower than the stroke is wide, the line goes back at one end, and what it covers there is an area of its own
+
+  operation AddTheAreaSweptAlong(stroke, line, style)
+    let points = line.[[points]]
+    let one = « ThePointBeside(points[0], 1, style) »
+    let other = « ThePointBeside(points[0], -1, style) »
+    let way = 0
+    for each index in TheExclusiveRange(1, #listLength(points))
+      let a = #last(one)
+      let b = ThePointBeside(points[index], 1, style)
+      let c = ThePointBeside(points[index], -1, style)
+      let d = #last(other)
+      let crossing = WhereTwoLinesCross(a, d, b, c)
+      let turn = TheSignOf(TheTurnAt(a, b, c) + TheTurnAt(a, c, d))
+      if crossing is not ~none~ or turn * way < 0 then
+        perform AddAnArea(stroke, #listConcat(one, ReversedList(other)), style)
+        set one = « a »
+        set other = « d »
+        set way = 0
+      if crossing is not ~none~ then
+        perform AddAnArea(stroke, « a, b, crossing », style)
+        perform AddAnArea(stroke, « c, d, crossing », style)
+        set one = « b »
+        set other = « c »
+      else
+        #append(b, one)
+        #append(c, other)
+        if turn is not 0 then set way = turn
+    perform AddAnArea(stroke, #listConcat(one, ReversedList(other)), style)
+
+helper trace-a-path: whether three points turn to one side or to the other, as twice the area between them
+
+  operation TheTurnAt(a, b, c)
+    return (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0])
+
+helper trace-a-path: 1, 0 or -1
+
+  operation TheSignOf(number)
+    if number > 0 then return 1
+    if number < 0 then return -1
+    return 0
+
+helper trace-a-path: the point in which the line from _a_ to _d_ crosses that from _b_ to _c_, or none
+
+  operation WhereTwoLinesCross(a, d, b, c)
+    if TheTurnAt(a, d, b) * TheTurnAt(a, d, c) >= 0 or TheTurnAt(b, c, a) * TheTurnAt(b, c, d) >= 0 then return ~none~
+    return TheIntersectionOfLines(« a[0], a[1], d[0] - a[0], d[1] - a[1] », « b[0], b[1], c[0] - b[0], c[1] - b[1] »)
+
+helper trace-a-path: “The *"round"* value means that a semi-circle with the diameter equal to _style_'s `lineWidth` width must additionally be placed on to the line”, and *"square"* “a rectangle with the length of _style_'s `lineWidth` width and the width of half _style_'s `lineWidth` width, placed flat against the edge perpendicular to the direction of the line coming out of the point”: on the side to which the line doesn't go
+
+  operation AddTheCapAt(stroke, point, sign, style)
+    if style.[[lineCap]] is "butt" then return ~unused~
+    if style.[[lineCap]] is "round" then
+      perform AddAnArea(stroke, ThePointsAround(point, TheAngleOfTheVector(sign * point[2], sign * point[3]) - Pi() / 2, Pi(), style), style)
+      return ~unused~
+    let a = ThePointBeside(point, 1, style)
+    let b = ThePointBeside(point, -1, style)
+    let x = sign * point[2] * style.[[lineWidth]] / 2
+    let y = sign * point[3] * style.[[lineWidth]] / 2
+    perform AddAnArea(stroke, « a, « a[0] + x, a[1] + y », « b[0] + x, b[1] + y », b », style)
+
+helper trace-a-path: the points half of the line width around a point, from an angle on through a turn
+
+  operation ThePointsAround(center, start, turn, style)
+    let radius = style.[[lineWidth]] / 2
+    let count = HowManyLines(radius * turn * turn, style)
+    let points = « »
+    for each index in TheRange(0, count)
+      let angle = start + turn * index / count
+      #append(« center[0] + radius * TheCosineOf(angle), center[1] + radius * TheSineOf(angle) », points)
+    return points
+
+helper trace-a-path: “A triangle connecting these two opposite corners with a straight line, with the third point of the triangle being the join point”, with an arc for *"round"*, and for *"miter"* the second triangle, unless the ratio of the miter length to half the line width, whose square is 2 / (1 + the cosine of the angle), is above the limit
+
+  operation AddTheJoinBetween(stroke, first, second, style)
+    let into = #last(first.[[points]])
+    let out = #first(second.[[points]])
+    let cross = into[2] * out[3] - into[3] * out[2]
+    let dot = into[2] * out[2] + into[3] * out[3]
+    if cross = 0 and dot > 0 then return ~unused~
+    if cross < 0 then let side = 1 else let side = -1
+    let center = « into[0], into[1] »
+    let corner = ThePointBeside(into, side, style)
+    let other = ThePointBeside(out, side, style)
+    if style.[[lineJoin]] is "round" then
+      let start = TheAngleOfTheVector(corner[0] - into[0], corner[1] - into[1])
+      perform AddAnArea(stroke, #listConcat(« center », ThePointsAround(into, start, TheAngleOfTheVector(dot, cross), style)), style)
+      return ~unused~
+    if style.[[lineJoin]] is "miter" and 2 <= style.[[miterLimit]] * style.[[miterLimit]] * (1 + dot) then
+      let tip = « into[0] + (corner[0] + other[0] - 2 * into[0]) / (1 + dot), into[1] + (corner[1] + other[1] - 2 * into[1]) / (1 + dot) »
+      perform AddAnArea(stroke, « center, corner, tip, other », style)
+    else perform AddAnArea(stroke, « center, corner, other », style)
+
+# Radial gradients (§4.12.5.1.10).
+
+helper fill-and-stroke-styles: “x(_ω_) = (_x1_-_x0_)_ω_ + _x0_”, and so for y and r
+
+  operation LinearFunction(first, last)
+    return steps(given omega: return (last - first) * omega + first)
+
+helper fill-and-stroke-styles: “the color at that position on the gradient (with the colors coming from the interpolation and extrapolation described above)”
+
+  operation TheColorAlong(gradient, colorSpace)
+    return steps(given omega: return TheColorOfAGradientAt(gradient, omega, colorSpace))
+
+helper fill-and-stroke-styles: “For all values of _ω_ where r(_ω_) > 0, starting with the value of _ω_ nearest to positive infinity …, draw the circumference of the circle with radius r(_ω_) at position (x(_ω_), y(_ω_)), with the color at _ω_, but only painting on the parts of the bitmap that have not yet been painted on by earlier circles”: a point has the color of the largest _ω_ whose circle goes through it. The one point to which the circles shrink has that of its neighbours, a circle of radius 0
+
+  operation DrawTheCirclesOfTheCone(bitmap, x, y, r, color)
+    if r.(0) = 0 and r.(1) = 0 then return ~unused~
+    let before = bitmap.[[color at]]
+    let start = circle { [[center]]: « x.(0), y.(0) », [[radius]]: r.(0) }
+    let end = circle { [[center]]: « x.(1), y.(1) », [[radius]]: r.(1) }
+    set bitmap.[[color at]] = steps(given u, v: return TheColorOnTheCone(TheLargestOffsetWhoseCircleHasThePoint(start, end, u, v), color, before, u, v))
+
+helper fill-and-stroke-styles: the color of the circle that was drawn first on a point, and what was there where none was
+
+  operation TheColorOnTheCone(omega, color, before, u, v)
+    if omega is ~none~ then return before.(u, v)
+    return color.(omega)

@@ -261,20 +261,18 @@ def «DOMMatrixReadOnly.inverse» : Alg :=
 
 set_option exponentiation.threshold 16777216 in
 set_option maxRecDepth 100000 in
-def «StringificationBehaviorOfDOMMatrixReadOnly» : Alg :=
-  { id := n%"StringificationBehaviorOfDOMMatrixReadOnly",
+def «stringification behavior of DOMMatrixReadOnly» : Alg :=
+  { id := n%"stringification behavior of DOMMatrixReadOnly",
     clause := n%"dommatrixreadonly-stringification-behavior",
     params := [{ name := n%"thisObject" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
     quantities := true,
     body := .steps
       [
         .if_ 0x01
           (.exists_ n%"element" (.call n%"TheElementsInColumnMajorOrder" [.var n%"thisObject"])
-            (.isOneOf (.var n%"element")
-              [
-                .lit (.number .nan),
-                .lit (.number (.infinity false)),
-                .lit (.number (.infinity true))]))
+            (.is (.call n%"IsNotFinite" [.var n%"element"]) (.lit (.bool true))))
           [
             .return_ 0x0100
               (.call n%"ThrowCompletion"
@@ -288,42 +286,54 @@ def «StringificationBehaviorOfDOMMatrixReadOnly» : Alg :=
               (.call n%"Appended"
                 [
                   .var n%"string",
-                  .mustBeNormal (.call n%"ToString" [.field (.var n%"thisObject") n%"m11 element"])]),
+                  .mustBeNormal
+                    (.call n%"ToString"
+                      [.call n%"AsALanguageNumber" [.field (.var n%"thisObject") n%"m11 element"]])]),
             .set 0x0303 (.var n%"string")
               (.call n%"Appended" [.var n%"string", .lit (.string u%", ")]),
             .set 0x0304 (.var n%"string")
               (.call n%"Appended"
                 [
                   .var n%"string",
-                  .mustBeNormal (.call n%"ToString" [.field (.var n%"thisObject") n%"m12 element"])]),
+                  .mustBeNormal
+                    (.call n%"ToString"
+                      [.call n%"AsALanguageNumber" [.field (.var n%"thisObject") n%"m12 element"]])]),
             .set 0x0305 (.var n%"string")
               (.call n%"Appended" [.var n%"string", .lit (.string u%", ")]),
             .set 0x0306 (.var n%"string")
               (.call n%"Appended"
                 [
                   .var n%"string",
-                  .mustBeNormal (.call n%"ToString" [.field (.var n%"thisObject") n%"m21 element"])]),
+                  .mustBeNormal
+                    (.call n%"ToString"
+                      [.call n%"AsALanguageNumber" [.field (.var n%"thisObject") n%"m21 element"]])]),
             .set 0x0307 (.var n%"string")
               (.call n%"Appended" [.var n%"string", .lit (.string u%", ")]),
             .set 0x0308 (.var n%"string")
               (.call n%"Appended"
                 [
                   .var n%"string",
-                  .mustBeNormal (.call n%"ToString" [.field (.var n%"thisObject") n%"m22 element"])]),
+                  .mustBeNormal
+                    (.call n%"ToString"
+                      [.call n%"AsALanguageNumber" [.field (.var n%"thisObject") n%"m22 element"]])]),
             .set 0x0309 (.var n%"string")
               (.call n%"Appended" [.var n%"string", .lit (.string u%", ")]),
             .set 0x030A (.var n%"string")
               (.call n%"Appended"
                 [
                   .var n%"string",
-                  .mustBeNormal (.call n%"ToString" [.field (.var n%"thisObject") n%"m41 element"])]),
+                  .mustBeNormal
+                    (.call n%"ToString"
+                      [.call n%"AsALanguageNumber" [.field (.var n%"thisObject") n%"m41 element"]])]),
             .set 0x030B (.var n%"string")
               (.call n%"Appended" [.var n%"string", .lit (.string u%", ")]),
             .set 0x030C (.var n%"string")
               (.call n%"Appended"
                 [
                   .var n%"string",
-                  .mustBeNormal (.call n%"ToString" [.field (.var n%"thisObject") n%"m42 element"])]),
+                  .mustBeNormal
+                    (.call n%"ToString"
+                      [.call n%"AsALanguageNumber" [.field (.var n%"thisObject") n%"m42 element"]])]),
             .set 0x030D (.var n%"string")
               (.call n%"Appended" [.var n%"string", .lit (.string u%")")])]
           [
@@ -333,112 +343,144 @@ def «StringificationBehaviorOfDOMMatrixReadOnly» : Alg :=
               (.call n%"Appended"
                 [
                   .var n%"string",
-                  .mustBeNormal (.call n%"ToString" [.field (.var n%"thisObject") n%"m11 element"])]),
+                  .mustBeNormal
+                    (.call n%"ToString"
+                      [.call n%"AsALanguageNumber" [.field (.var n%"thisObject") n%"m11 element"]])]),
             .set 0x0403 (.var n%"string")
               (.call n%"Appended" [.var n%"string", .lit (.string u%", ")]),
             .set 0x0404 (.var n%"string")
               (.call n%"Appended"
                 [
                   .var n%"string",
-                  .mustBeNormal (.call n%"ToString" [.field (.var n%"thisObject") n%"m12 element"])]),
+                  .mustBeNormal
+                    (.call n%"ToString"
+                      [.call n%"AsALanguageNumber" [.field (.var n%"thisObject") n%"m12 element"]])]),
             .set 0x0405 (.var n%"string")
               (.call n%"Appended" [.var n%"string", .lit (.string u%", ")]),
             .set 0x0406 (.var n%"string")
               (.call n%"Appended"
                 [
                   .var n%"string",
-                  .mustBeNormal (.call n%"ToString" [.field (.var n%"thisObject") n%"m13 element"])]),
+                  .mustBeNormal
+                    (.call n%"ToString"
+                      [.call n%"AsALanguageNumber" [.field (.var n%"thisObject") n%"m13 element"]])]),
             .set 0x0407 (.var n%"string")
               (.call n%"Appended" [.var n%"string", .lit (.string u%", ")]),
             .set 0x0408 (.var n%"string")
               (.call n%"Appended"
                 [
                   .var n%"string",
-                  .mustBeNormal (.call n%"ToString" [.field (.var n%"thisObject") n%"m14 element"])]),
+                  .mustBeNormal
+                    (.call n%"ToString"
+                      [.call n%"AsALanguageNumber" [.field (.var n%"thisObject") n%"m14 element"]])]),
             .set 0x0409 (.var n%"string")
               (.call n%"Appended" [.var n%"string", .lit (.string u%", ")]),
             .set 0x040A (.var n%"string")
               (.call n%"Appended"
                 [
                   .var n%"string",
-                  .mustBeNormal (.call n%"ToString" [.field (.var n%"thisObject") n%"m21 element"])]),
+                  .mustBeNormal
+                    (.call n%"ToString"
+                      [.call n%"AsALanguageNumber" [.field (.var n%"thisObject") n%"m21 element"]])]),
             .set 0x040B (.var n%"string")
               (.call n%"Appended" [.var n%"string", .lit (.string u%", ")]),
             .set 0x040C (.var n%"string")
               (.call n%"Appended"
                 [
                   .var n%"string",
-                  .mustBeNormal (.call n%"ToString" [.field (.var n%"thisObject") n%"m22 element"])]),
+                  .mustBeNormal
+                    (.call n%"ToString"
+                      [.call n%"AsALanguageNumber" [.field (.var n%"thisObject") n%"m22 element"]])]),
             .set 0x040D (.var n%"string")
               (.call n%"Appended" [.var n%"string", .lit (.string u%", ")]),
             .set 0x040E (.var n%"string")
               (.call n%"Appended"
                 [
                   .var n%"string",
-                  .mustBeNormal (.call n%"ToString" [.field (.var n%"thisObject") n%"m23 element"])]),
+                  .mustBeNormal
+                    (.call n%"ToString"
+                      [.call n%"AsALanguageNumber" [.field (.var n%"thisObject") n%"m23 element"]])]),
             .set 0x040F (.var n%"string")
               (.call n%"Appended" [.var n%"string", .lit (.string u%", ")]),
             .set 0x0410 (.var n%"string")
               (.call n%"Appended"
                 [
                   .var n%"string",
-                  .mustBeNormal (.call n%"ToString" [.field (.var n%"thisObject") n%"m24 element"])]),
+                  .mustBeNormal
+                    (.call n%"ToString"
+                      [.call n%"AsALanguageNumber" [.field (.var n%"thisObject") n%"m24 element"]])]),
             .set 0x0411 (.var n%"string")
               (.call n%"Appended" [.var n%"string", .lit (.string u%", ")]),
             .set 0x0411 (.var n%"string")
               (.call n%"Appended"
                 [
                   .var n%"string",
-                  .mustBeNormal (.call n%"ToString" [.field (.var n%"thisObject") n%"m31 element"])]),
+                  .mustBeNormal
+                    (.call n%"ToString"
+                      [.call n%"AsALanguageNumber" [.field (.var n%"thisObject") n%"m31 element"]])]),
             .set 0x0411 (.var n%"string")
               (.call n%"Appended" [.var n%"string", .lit (.string u%", ")]),
             .set 0x0411 (.var n%"string")
               (.call n%"Appended"
                 [
                   .var n%"string",
-                  .mustBeNormal (.call n%"ToString" [.field (.var n%"thisObject") n%"m32 element"])]),
+                  .mustBeNormal
+                    (.call n%"ToString"
+                      [.call n%"AsALanguageNumber" [.field (.var n%"thisObject") n%"m32 element"]])]),
             .set 0x0411 (.var n%"string")
               (.call n%"Appended" [.var n%"string", .lit (.string u%", ")]),
             .set 0x0411 (.var n%"string")
               (.call n%"Appended"
                 [
                   .var n%"string",
-                  .mustBeNormal (.call n%"ToString" [.field (.var n%"thisObject") n%"m33 element"])]),
+                  .mustBeNormal
+                    (.call n%"ToString"
+                      [.call n%"AsALanguageNumber" [.field (.var n%"thisObject") n%"m33 element"]])]),
             .set 0x0411 (.var n%"string")
               (.call n%"Appended" [.var n%"string", .lit (.string u%", ")]),
             .set 0x0411 (.var n%"string")
               (.call n%"Appended"
                 [
                   .var n%"string",
-                  .mustBeNormal (.call n%"ToString" [.field (.var n%"thisObject") n%"m34 element"])]),
+                  .mustBeNormal
+                    (.call n%"ToString"
+                      [.call n%"AsALanguageNumber" [.field (.var n%"thisObject") n%"m34 element"]])]),
             .set 0x0411 (.var n%"string")
               (.call n%"Appended" [.var n%"string", .lit (.string u%", ")]),
             .set 0x0412 (.var n%"string")
               (.call n%"Appended"
                 [
                   .var n%"string",
-                  .mustBeNormal (.call n%"ToString" [.field (.var n%"thisObject") n%"m41 element"])]),
+                  .mustBeNormal
+                    (.call n%"ToString"
+                      [.call n%"AsALanguageNumber" [.field (.var n%"thisObject") n%"m41 element"]])]),
             .set 0x0413 (.var n%"string")
               (.call n%"Appended" [.var n%"string", .lit (.string u%", ")]),
             .set 0x0414 (.var n%"string")
               (.call n%"Appended"
                 [
                   .var n%"string",
-                  .mustBeNormal (.call n%"ToString" [.field (.var n%"thisObject") n%"m42 element"])]),
+                  .mustBeNormal
+                    (.call n%"ToString"
+                      [.call n%"AsALanguageNumber" [.field (.var n%"thisObject") n%"m42 element"]])]),
             .set 0x0415 (.var n%"string")
               (.call n%"Appended" [.var n%"string", .lit (.string u%", ")]),
             .set 0x0416 (.var n%"string")
               (.call n%"Appended"
                 [
                   .var n%"string",
-                  .mustBeNormal (.call n%"ToString" [.field (.var n%"thisObject") n%"m43 element"])]),
+                  .mustBeNormal
+                    (.call n%"ToString"
+                      [.call n%"AsALanguageNumber" [.field (.var n%"thisObject") n%"m43 element"]])]),
             .set 0x0417 (.var n%"string")
               (.call n%"Appended" [.var n%"string", .lit (.string u%", ")]),
             .set 0x0418 (.var n%"string")
               (.call n%"Appended"
                 [
                   .var n%"string",
-                  .mustBeNormal (.call n%"ToString" [.field (.var n%"thisObject") n%"m44 element"])]),
+                  .mustBeNormal
+                    (.call n%"ToString"
+                      [.call n%"AsALanguageNumber" [.field (.var n%"thisObject") n%"m44 element"]])]),
             .set 0x0419 (.var n%"string")
               (.call n%"Appended" [.var n%"string", .lit (.string u%")")])],
         .return_ 0x05 (.var n%"string")] }

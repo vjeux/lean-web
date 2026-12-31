@@ -1,0 +1,24 @@
+clause __svg__SVGSVGElement__pauseAnimations+1: When pauseAnimations() is called, the following steps are run:
+
+  operation SVGSVGElement.pauseAnimations(thisObject)
+    if IsTheOutermostSVGElement(thisObject) is false then return ~unused~
+    set TheTimelineOfAnSVGFragment(thisObject).[[is paused]] = true
+
+clause InterfaceSVGSVGElement/2: When unpauseAnimations() is called, the following steps are run:
+
+  operation SVGSVGElement.unpauseAnimations(thisObject)
+    if IsTheOutermostSVGElement(thisObject) is false then return ~unused~
+    set TheTimelineOfAnSVGFragment(thisObject).[[is paused]] = false
+
+clause __svg__SVGSVGElement__getCurrentTime: The getCurrentTime and setCurrentTime methods are used to get and set the current time of the timeline that controls SVG animations. When getCurrentTime() is called, the following steps are run:
+
+  operation SVGSVGElement.getCurrentTime(thisObject)
+    if TheTimelineOfAnSVGFragment(thisObject).[[has begun]] is false then return 0
+    return TheTimelineOfAnSVGFragment(thisObject).[[time]]
+
+clause InterfaceSVGSVGElement/4: When setCurrentTime(_seconds_) is called, the following steps are run:
+
+  operation SVGSVGElement.setCurrentTime(thisObject, seconds)
+    if IsTheOutermostSVGElement(thisObject) is false then return ~unused~
+    if TheTimelineOfAnSVGFragment(thisObject).[[has begun]] is true then perform SeekTheTimeline(TheTimelineOfAnSVGFragment(thisObject), seconds)
+    else set TheTimelineOfAnSVGFragment(thisObject).[[time to seek to]] = seconds

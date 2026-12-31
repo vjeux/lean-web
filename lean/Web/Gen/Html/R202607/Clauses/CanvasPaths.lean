@@ -504,7 +504,10 @@ def «AddTheArcOfAnEllipse» : Alg :=
           [
             .set 0x0700 (.var n%"matrix")
               (.field (.var n%"canvasPath") n%"current transformation matrix")] [],
-        .perform 0x08
+        .if_ 0x08 (.is (.var n%"counterclockwise") (.lit (.bool true)))
+          [.let_ 0x0800 n%"last" (.prim .sub [.var n%"startAngle", .var n%"covered"])]
+          [.let_ 0x0800 n%"last" (.prim .add [.var n%"startAngle", .var n%"covered"])],
+        .perform 0x09
           (.call n%"AddASegment"
             [
               .var n%"canvasPath",
@@ -514,6 +517,7 @@ def «AddTheArcOfAnEllipse» : Alg :=
                   n%"ellipse",
                   n%"matrix",
                   n%"start angle",
+                  n%"end angle",
                   n%"covered angle",
                   n%"counterclockwise",
                   n%"end"]
@@ -522,6 +526,7 @@ def «AddTheArcOfAnEllipse» : Alg :=
                   .var n%"ellipse",
                   .var n%"matrix",
                   .var n%"startAngle",
+                  .var n%"last",
                   .var n%"covered",
                   .var n%"counterclockwise",
                   .call n%"AsAddedToThePathOf"
@@ -529,7 +534,7 @@ def «AddTheArcOfAnEllipse» : Alg :=
                       .var n%"canvasPath",
                       .call n%"ItemAt" [.var n%"end", .lit (.math 0 1)],
                       .call n%"ItemAt" [.var n%"end", .lit (.math 1 1)]]]]),
-        .return_ 0x09 (.lit (.enum n%"unused"))] }
+        .return_ 0x0A (.lit (.enum n%"unused"))] }
 
 def «TheEccentricCircleOf» : Alg :=
   { id := n%"TheEccentricCircleOf",
@@ -961,9 +966,11 @@ def «TransformedSegment» : Alg :=
                 [.var n%"matrix", .field (.var n%"segment") n%"matrix"]),
             .set 0x0303 (.field (.var n%"out") n%"start angle")
               (.field (.var n%"segment") n%"start angle"),
-            .set 0x0304 (.field (.var n%"out") n%"covered angle")
+            .set 0x0304 (.field (.var n%"out") n%"end angle")
+              (.field (.var n%"segment") n%"end angle"),
+            .set 0x0305 (.field (.var n%"out") n%"covered angle")
               (.field (.var n%"segment") n%"covered angle"),
-            .set 0x0305 (.field (.var n%"out") n%"counterclockwise")
+            .set 0x0306 (.field (.var n%"out") n%"counterclockwise")
               (.field (.var n%"segment") n%"counterclockwise")] [],
         .return_ 0x04 (.var n%"out")] }
 
@@ -977,17 +984,22 @@ def «AddTheSubpaths» : Alg :=
         .let_ 0x01 n%"subpaths" (.list []),
         .if_ 0x02 (.isA (.var n%"other") (.kind .list))
           [.set 0x0200 (.var n%"subpaths") (.var n%"other")]
-          [.set 0x0200 (.var n%"subpaths") (.field (.field (.var n%"other") n%"path") n%"subpaths")],
-        .forEach 0x03 n%"one" (.var n%"subpaths")
           [
-            .act 0x0301 .append
+            .if_ 0x03 (.isA (.var n%"other") .object)
+              [
+                .set 0x0300 (.var n%"subpaths")
+                  (.field (.field (.var n%"other") n%"path") n%"subpaths")]
+              [.set 0x0400 (.var n%"subpaths") (.field (.var n%"other") n%"subpaths")]],
+        .forEach 0x05 n%"one" (.var n%"subpaths")
+          [
+            .act 0x0501 .append
               [
                 .record n%"subpath" [n%"segments", n%"closed"]
                   [
                     .call n%"CloneOf" [.field (.var n%"one") n%"segments"],
                     .field (.var n%"one") n%"closed"],
                 .field (.field (.var n%"object") n%"path") n%"subpaths"]],
-        .return_ 0x04 (.lit (.enum n%"unused"))] }
+        .return_ 0x06 (.lit (.enum n%"unused"))] }
 
 def «CopyOfTheSubpaths» : Alg :=
   { id := n%"CopyOfTheSubpaths",
@@ -1184,12 +1196,12 @@ def «AddTheShortestArcBetweenTheTangentPoints» : Alg :=
               .lit (.math 0 1),
               .call n%"TheAngleOfTheVector"
                 [
-                  .prim .sub [.var n%"startY", .var n%"centerY"],
-                  .prim .sub [.var n%"startX", .var n%"centerX"]],
+                  .prim .sub [.var n%"startX", .var n%"centerX"],
+                  .prim .sub [.var n%"startY", .var n%"centerY"]],
               .call n%"TheAngleOfTheVector"
                 [
-                  .prim .sub [.var n%"endY", .var n%"centerY"],
-                  .prim .sub [.var n%"endX", .var n%"centerX"]],
+                  .prim .sub [.var n%"endX", .var n%"centerX"],
+                  .prim .sub [.var n%"endY", .var n%"centerY"]],
               .var n%"counterclockwise"]),
         .return_ 0x0F (.lit (.enum n%"unused"))] }
 

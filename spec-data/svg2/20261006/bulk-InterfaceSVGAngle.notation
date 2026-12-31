@@ -72,7 +72,7 @@ clause __svg__SVGAngle__convertToSpecifiedUnits: The convertToSpecifiedUnits met
   operation SVGAngle.convertToSpecifiedUnits(thisObject, unitType)
     if thisObject.[[read only]] is true then return ThrowCompletion(NewDOMException("NoModificationAllowedError"))
     if unitType is 0 or IsInTheUnitTypeTable(thisObject, unitType) is false then return ThrowCompletion(NewDOMException("NotSupportedError"))
-    let degrees = ? algorithm "get SVGAngle.value".(thisObject)
+    let degrees = ! algorithm "get SVGAngle.value".(thisObject)
     if unitType is 1 then
       set thisObject.[[value]] = ACSSNumber(degrees)
     else

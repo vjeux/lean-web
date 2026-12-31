@@ -3,22 +3,11 @@
 # operation stops and names it. `notation web lists` writes this list, and `gen --check` compares it.
 
 [operations]
-FeComposite: TheResultOfFeDropShadow
-FeFlood: TheResultOfFeDropShadow
-FeGaussianBlur: TheResultOfFeDropShadow
-FeMerge: TheResultOfFeDropShadow
-FeOffset: TheResultOfFeDropShadow
-HasNoURL: InterpolateFilters
-HaveTheSameFunctionsInTheSameOrder: InterpolateFilters
-InterpolatedAsALength: InterpolateAFilterFunction
-InterpolatedAsANumber: InterpolateAFilterFunction
-InterpolatedAsAShadowList: InterpolateAFilterFunction
-InterpolatedDiscretely: InterpolateFilters
-InterpolatedFunctionByFunction: InterpolateFilters
-TheAlphaChannelOf: TheResultOfFeDropShadow
-TheFloodColorOf: TheResultOfFeDropShadow
-TheFloodOpacityOf: TheResultOfFeDropShadow
-TheIdentityColorMatrix: TheDefaultValuesOf
-TheInitialFunctionsOf: InterpolateFilters
-TheNumberOfAPercentage: InterpolateAFilterFunction
-WithInitialFunctionsAppendedToTheShorter: InterpolateFilters
+CreateAPotentialCORSRequest: TheRequestForAFilter
+InterpolatedAsAnImage: InterpolateFilterImages
+IsSameOrigin: IsTheImagePrivate
+ParseSomethingAccordingToACSSGrammar: TheNumbersOfAList
+SerializeACSSValue: SerializeAFilterFunction
+TheDeclarationThatWinsFor: DoesAPropertyComputeToCurrentColor
+TheInkOverflowAreaOf: TheVisualContentBoxOf
+TheSumOfTwoLengths: TheSumOfTwoArguments

@@ -1,0 +1,58 @@
+// What a small document of shapes looks like, pixel by pixel, and what its elements answer.
+const draw = (width, height, markup) => () => picture(svg(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width}" height="${height}">${markup}</svg>`), width, height);
+
+test("a rect", draw(4, 3, `<rect x="1" y="1" width="2" height="1" fill="red"/>`));
+test("a rect of percentages", draw(4, 2, `<rect x="25%" width="50%" height="50%" fill="#00f"/>`));
+test("a rect without a height", draw(3, 1, `<rect width="3" fill="red"/>`));
+test("a rect with round corners", draw(5, 5, `<rect width="5" height="5" rx="2.5" fill="blue"/>`));
+test("a rect with one radius", draw(5, 3, `<rect width="5" height="3" ry="1" fill="blue"/>`));
+test("a circle", draw(5, 5, `<circle cx="2.5" cy="2.5" r="2.25" fill="lime"/>`));
+test("a circle without a radius", draw(3, 3, `<circle cx="1.5" cy="1.5" fill="lime"/>`));
+test("an ellipse", draw(6, 3, `<ellipse cx="3" cy="1.5" rx="3" ry="1.5" fill="lime"/>`));
+test("an ellipse with one radius", draw(5, 5, `<ellipse cx="2.5" cy="2.5" rx="2" fill="lime"/>`));
+test("a line", draw(5, 3, `<line x1="0" y1="1.5" x2="5" y2="1.5" stroke="red"/>`));
+test("a line of percentages", draw(4, 3, `<line x1="25%" y1="1.5" x2="75%" y2="1.5" stroke="red"/>`));
+test("a polyline", draw(4, 4, `<polyline points="0,0 4,0 4,4" fill="red"/>`));
+test("a polygon with a stroke", draw(6, 6, `<polygon points="1 1, 5 1, 5 5, 1 5" fill="none" stroke="black"/>`));
+test("a path of lines", draw(5, 5, `<path d="M0 0H5V2h-3v3H0z" fill="green"/>`));
+test("a path of curves", draw(6, 4, `<path d="M0 4C0 0 6 0 6 4S1 1 0 4Q3 3 3 0T0 0" fill="teal"/>`));
+test("a path of arcs", draw(6, 6, `<path d="M0 3A3 3 0 0 1 6 3A3 3 45 1 0 0 3A0 1 0 0 0 2 2" fill="teal"/>`));
+test("a path that evenodd leaves a hole in", draw(5, 5, `<path fill-rule="evenodd" d="M0 0H5V5H0zM1 1H4V4H1z"/>`));
+test("a path that nonzero fills", draw(5, 5, `<path d="M0 0H5V5H0zM1 1H4V4H1z"/>`));
+test("round joins and caps", draw(6, 6, `<path d="M1 5V1H5" fill="none" stroke="red" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`));
+test("bevels and squares", draw(6, 6, `<path d="M1 5V1H5" fill="none" stroke="red" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="square"/>`));
+test("a miter that is too long", draw(8, 4, `<path d="M0 1L6 2L0 3" fill="none" stroke="red" stroke-width="1" stroke-miterlimit="2"/>`));
+test("dashes", draw(8, 1, `<path d="M0 .5H8" stroke="red" stroke-dasharray="2 1" stroke-dashoffset="1"/>`));
+test("an odd number of dashes", draw(9, 1, `<path d="M0 .5H9" stroke="red" stroke-dasharray="1 2 3"/>`));
+test("dashes by pathLength", draw(8, 1, `<path pathLength="4" d="M0 .5H8" stroke="red" stroke-dasharray="1"/>`));
+test("half as opaque", draw(2, 1, `<rect width="2" height="1" fill="red" fill-opacity=".5"/><rect width="1" height="1" fill="blue" opacity="50%"/>`));
+test("the stroke in front of the fill", draw(4, 4, `<rect x="1" y="1" width="2" height="2" fill="red" stroke="blue" stroke-width="1" paint-order="stroke fill"/>`));
+test("no paint", draw(2, 1, `<rect width="2" height="1" fill="none" stroke="none"/>`));
+test("the color of the element", draw(2, 1, `<g color="orange"><rect width="2" height="1" fill="currentColor"/></g>`));
+test("a hidden one, and one that is not", draw(2, 1, `<g visibility="hidden"><rect width="1" height="1"/><rect x="1" width="1" height="1" visibility="visible"/></g>`));
+test("display none", draw(2, 1, `<g display="none"><rect width="2" height="1"/></g>`));
+test("a style attribute", draw(2, 1, `<rect width="2" height="1" fill="red" style="fill: rgb(0 128 255 / 50%)"/>`));
+test("what is never rendered", draw(2, 1, `<defs><rect width="2" height="1"/></defs><symbol><rect width="2" height="1"/></symbol><title>t</title>`));
+test("a switch", draw(2, 1, `<switch><rect width="2" height="1" fill="red" requiredExtensions="nothing"/><rect width="2" height="1" fill="lime"/><rect width="2" height="1"/></switch>`));
+test("crisp edges", draw(3, 1, `<rect x=".6" width="1.6" height="1" fill="red" shape-rendering="crispEdges"/>`));
+
+test("a transform attribute", draw(4, 4, `<rect width="1" height="1" transform="translate(1 2) scale(2 1)" fill="red"/>`));
+test("a rotated group", draw(4, 4, `<g transform="rotate(90 2 2)"><rect width="2" height="1" fill="red"/></g>`));
+test("a skewed one", draw(4, 4, `<rect width="2" height="4" transform="skewX(45)" fill="red"/>`));
+test("a matrix", draw(4, 4, `<rect width="2" height="2" transform="matrix(1 0 0 1 1 1)" fill="red"/>`));
+test("an svg in an svg", draw(6, 4, `<svg x="1" y="1" width="4" height="2" viewBox="0 0 2 1"><rect width="3" height="1" fill="red"/></svg>`));
+test("a viewBox that is fitted", draw(6, 2, `<svg width="6" height="2" viewBox="0 0 1 1" preserveAspectRatio="xMaxYMid meet"><rect width="1" height="1" fill="red"/></svg>`));
+test("a viewBox that is sliced", draw(6, 2, `<svg width="6" height="2" viewBox="0 0 2 2" preserveAspectRatio="xMidYMin slice"><rect width="2" height=".5" fill="red"/></svg>`));
+test("a viewBox that is stretched", draw(6, 2, `<svg width="6" height="2" viewBox="0 0 1 1" preserveAspectRatio="none"><rect width=".5" height="1" fill="red"/></svg>`));
+test("an svg that shows what is outside of it", draw(6, 2, `<svg width="2" height="2" overflow="visible"><rect width="4" height="1" fill="red"/></svg>`));
+test("a use", draw(4, 3, `<defs><rect id="a" width="1" height="1" fill="red"/></defs><use href="#a" x="1" y="1"/><use href="#a" x="3"/>`));
+test("a use of a symbol", draw(6, 4, `<symbol id="a" viewBox="0 0 1 1"><rect width="1" height="1" fill="red"/></symbol><use href="#a" x="1" y="1" width="4" height="2"/>`));
+test("a use of itself", draw(2, 1, `<g id="a"><use href="#a"/><rect width="1" height="1"/></g>`));
+test("a use of nothing", draw(2, 1, `<use href="#nothing"/><rect width="1" height="1"/>`));
+test("xlink:href", draw(2, 1, `<defs><rect id="a" width="1" height="1" fill="red"/></defs><use xlink:href="#a"/>`));
+test("non-scaling-stroke", draw(6, 3, `<path transform="scale(4 1)" d="M0 1.5H1.5" stroke="red" vector-effect="non-scaling-stroke"/>`));
+
+test("the second one over the first", draw(3, 1, `<rect width="2" height="1" fill="red"/><rect x="1" width="2" height="1" fill="blue"/>`));
+test("a group that is half there", draw(3, 1, `<g opacity=".5"><rect width="2" height="1" fill="red"/><rect x="1" width="2" height="1" fill="blue"/></g>`));
+test("a blend", draw(3, 1, `<rect width="2" height="1" fill="#ff8000"/><rect x="1" width="2" height="1" fill="#80ff80" style="mix-blend-mode: multiply"/>`));
+test("an isolated blend", draw(3, 1, `<rect width="2" height="1" fill="#ff8000"/><g style="isolation: isolate"><rect x="1" width="2" height="1" fill="#80ff80" style="mix-blend-mode: multiply"/></g>`));

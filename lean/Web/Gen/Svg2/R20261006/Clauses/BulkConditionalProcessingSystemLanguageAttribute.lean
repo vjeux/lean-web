@@ -28,7 +28,9 @@ def «EvaluateTheSystemLanguageAttribute» : Alg :=
                   .return_ 0x00 (.var n%"the tag there are")]) [])),
         .if_ 0x03 (.is (.call n%"HasNoItems" [.var n%"tags"]) (.lit (.bool true)))
           [.return_ 0x0300 (.lit (.bool false))] [],
-        .let_ 0x04 n%"userLanguages" (.call n%"TheUsersOrderedListOfPreferredLanguages" []),
+        .let_ 0x04 n%"userLanguages"
+          (.call n%"TheLanguagePreferencesOfTheUser"
+            [.field (.field (.var n%"V") n%"element") n%"node document"]),
         .forEach 0x05 n%"tag"
           (.call n%"PairsOf" [.call n%"EachWithEach" [.var n%"tags", .var n%"userLanguages"]])
           [

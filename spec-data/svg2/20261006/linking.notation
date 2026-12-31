@@ -1,0 +1,625 @@
+# Linking (chapter 16) and conformance (chapter 2): how a reference becomes an element or a document, which processing mode a document has and what it switches off, and what a
+# fragment identifier shows.
+#
+# A URL reference is a Record { [[url]]: the attribute's string, [[base]]: what it is relative to, [[document]]: the document that it is in, [[element]], [[property]] }. A media
+# fragment is what Media Fragments URI gives of one: its [[unit]] and [[x]], [[y]], [[w]], [[h]], or its [[start]] and [[end]].
+
+# References.
+
+prose definitions: An URL reference is an Internationalized Resource Identifier, as defined in Internationalized Resource Identifiers [rfc3987]. See References and References and the 'defs' element.
+
+  operation TheURLReference(element, name, value)
+    return Record { [[url]]: value, [[base]]: TheBaseURLFor(element, name), [[document]]: element.[[node document]], [[element]]: element, [[property]]: name }
+
+prose definitions: An Internationalized Resource Identifier [rfc3987] that can include an <absoluteURL> or <relativeURL> and a identifier of the fragment in that resource. See References and the 'defs' element. URL reference with fragment identifiers are commonly used to reference paint servers.
+
+  operation HasAFragmentIdentifier(url)
+    if url.[[fragment]] is null then return false
+    return true
+
+prose definitions: A URL reference with fragment identifier where the non-fragment part of the URL refers to the current document.
+
+  operation IsASameDocumentURLReference(url, document)
+    if HasAFragmentIdentifier(url) is false then return false
+    return EqualsURL(DocumentBaseURL(document), url, true)
+
+prose definitions: A URL reference to an embedded document specified using the *"data"* URL scheme [rfc2397]. Data URL references are neither external file references nor same-document URL references.
+
+  operation IsADataURL(url)
+    if url.[[scheme]] is "data" then return true
+    return false
+
+prose definitions: URL references that directly or indirectly reference themselves are treated as invalid circular references. What constitutes a circular reference will depend on how the referenced resource is used, and may include a reference to an ancestor of the current element.
+
+  operation IsACircularReference(element, target)
+    if IsShadowIncludingInclusiveAncestor(target, element) is true then return true
+    let seen = « element »
+    let referenced = target
+    while referenced is not null
+      if seen contains referenced then return true
+      #append(referenced, seen)
+      set referenced = TheElementThatIsReferencedBy(referenced)
+    return false
+
+prose URLforms: <url> is different from URL and represents a CSS `url()` function value. (See CSS Values and Units for further details [css-values]). <url>s may be used for presentation attributes and their corresponding CSS properties [css-values].
+
+  operation TheURLOfAURLFunction(value)
+    if value is a Record and value has field [[url function]] then return value.[[url function]]
+    return ~no url~
+
+prose URLforms: URL is not a valid value for presentation attributes for structural relationships purposes. No non-presentation attribute allows <url> as value.
+
+  operation IsAReferenceInAFunction(name)
+    if #isInTable(~svg2-properties~, "Name", name) or IsAPresentationAttribute(name) is true then return true
+    return false
+
+prose linkRefAttrs: URL references are normally specified with an 'href' attribute. The value of this attribute forms a reference for the desired resource (or secondary resource, if there is a fragment identifier). The value of the 'href' attribute must be a URL.
+
+  operation TheURLReferenceAttributeOf(element)
+    let attribute = AttributeWith(element, null, "href")
+    if attribute is null and RecognizesXLinkHref(element) is true then set attribute = AttributeWith(element, "http://www.w3.org/1999/xlink", "href")
+    if attribute is null then return null
+    return TheURLReference(element, "href", attribute.[[value]])
+
+prose XLinkRefAttrs: For backwards compatibility, elements with an 'href' attribute also recognize an 'href' attribute in the XLink namespace [xlink].
+
+  operation RecognizesXLinkHref(element)
+    if IsAnSVGElement(element) is false then return false
+    for each row in #tableRows(~svg2-elements~)
+      if row.[[Name]] is element.[[local name]] then
+        for each attribute in row.[[Attributes]]
+          if attribute[0] is "href" then return true
+    return false
+
+prose XLinkRefAttrs: When the 'href' attribute is present in both the XLink namespace and without a namespace, the value of the attribute without a namespace shall be used. The attribute in the XLink namespace shall be ignored.
+
+  operation TheHrefThatIsUsed(element)
+    let own = AttributeWith(element, null, "href")
+    if own is not null then return own
+    return AttributeWith(element, "http://www.w3.org/1999/xlink", "href")
+
+prose XLinkRefAttrs: This attribute is Animatable if and only if the corresponding 'href' attribute is defined to be animatable.
+
+  operation IsXLinkHrefAnimatable(element)
+    return IsAnimatable(element, "href")
+
+# When a reference is processed, and how.
+
+prose processingURL: For the 'href' attribute of the 'a' element, at the time the link is activated by the user.
+
+  operation TheTimeToProcessAReference(element, name)
+    if IsAReferenceInAFunction(name) is true then return ~when it is required for rendering~
+    if IsAnSVGElementNamed(element, "a") is true then return ~when the link is activated~
+    return ~when the element is connected or the attribute is set~
+
+prose processingURL: For all other 'href' attributes, at the time the element is connected to a document, or at the time when the attribute is set, whichever is later.
+
+  operation WhenAnElementIsConnectedOrItsReferenceIsSet(element)
+    if IsConnected(element) is false then return ~unused~
+    if TheTimeToProcessAReference(element, "href") is not ~when the element is connected or the attribute is set~ then return ~unused~
+    let reference = TheURLReferenceAttributeOf(element)
+    if reference is null then set element.[[reference]] = null else perform ProcessAReferenceOf(element, reference)
+
+prose processingURL: For all presentation attributes and style properties, at the time the property is required for rendering an element.
+
+  operation TheResourceThatAPropertyNeeds(element, name)
+    let url = TheURLOfAURLFunction(TheComputedValueOf(element, name))
+    if url is ~no url~ then return ~none~
+    return ProcessAURLReference(TheURLReference(element, name, url), element, name)
+
+prose processingURL: Legacy 'xlink:href' attributes are processed at the time a corresponding 'href' attribute would be processed, but only if no such 'href' attribute exists on the element.
+
+  operation WhenXLinkHrefIsSet(element)
+    if AttributeWith(element, null, "href") is null then perform WhenAnElementIsConnectedOrItsReferenceIsSet(element)
+
+prose processingURL: Processing a URL involves three steps: generating the absolute URL; fetching the document (if required); identifying the target element (if required).
+
+  operation ProcessAURLReference(reference, element, name)
+    let url = TheAbsoluteURLOf(reference)
+    if url is ~failure~ then return ~invalid~
+    if IsInTheSameDocument(url, element.[[node document]]) is true and NeedsACompleteFile(element) is false then
+      return IdentifyTheTargetElement(url, element.[[node document]], reference)
+    let resource = FetchTheDocument(url, element, name)
+    if resource is ~unresolved~ or resource is ~invalid~ then return resource
+    if NeedsACompleteFile(element) is true then return resource
+    return IdentifyTheTargetElement(url, resource, reference)
+
+prose processingURL: A URL reference is unresolved until processing either results in an invalid reference or in the identification of the target resource. Unresolved references in the non-presentation attributes of structurally external elements prevent the load event from firing. User agents may place time limits on the resolution of references that are not same-document URL references, after which the reference is treated as a network error (and therefore as an invalid reference).
+
+  operation ProcessAReferenceOf(element, reference)
+    set reference.[[state]] = ~unresolved~
+    set element.[[reference]] = reference
+    if IsAStructurallyExternalElement(element) is true then set element.[[node document]].[[delays the load event]] = true
+    let resource = ProcessAURLReference(reference, element, "href")
+    if resource is ~unresolved~ then return ~unused~
+    if resource is ~invalid~ then set reference.[[state]] = ~invalid~ else set reference.[[state]] = ~resolved~
+    set reference.[[resource]] = resource
+
+prose processingURL: For same-document URL references in a dynamic document, modifications or animations of attributes or properties, or removal of elements from the DOM, may cause an URL reference to return to the unresolved state. The user agent must once again attempt to resolve the URI to identify the referenced resource.
+
+  operation WhenTheDocumentOfAReferenceChanges(element)
+    let reference = element.[[reference]]
+    if reference is null then return ~unused~
+    let url = TheAbsoluteURLOf(reference)
+    if url is not ~failure~ and IsASameDocumentURLReference(url, element.[[node document]]) is true then perform ProcessAReferenceOf(element, reference)
+
+prose processingURL-absolute: If the URL reference is relative, its absolute version must be computed before use. The absolute URL should be generated using one of the following methods:
+
+  operation TheAbsoluteURLOf(reference)
+    return URLParser(reference.[[url]], reference.[[base]])
+
+prose processingURL-absolute: as described in CSS Values and Units if the reference occurs in a CSS file or in a presentation attribute [css-values]
+
+  operation TheBaseURLFor(element, name)
+    if IsAReferenceInAFunction(name) is true then return TheBaseURLOfTheStyleSheetWith(element, name)
+    if IsAnHTMLDocument(element.[[node document]]) is true then return DocumentBaseURL(element.[[node document]])
+    return TheXMLBaseOf(element)
+
+prose processingURL-absolute: as described in XML Base before use [xmlbase] if the reference occurs in any other attribute in an XML document
+
+  operation TheXMLBaseOf(element)
+    let base = DocumentBaseURL(element.[[node document]])
+    let given = « »
+    let node = element
+    while node is not null and IsAnElement(node) is true
+      let attribute = AttributeWith(node, "http://www.w3.org/XML/1998/namespace", "base")
+      if attribute is not null then #prepend(attribute.[[value]], given)
+      set node = node.[[parent]]
+    for each one in given
+      let url = URLParser(one, base)
+      if url is not ~failure~ then set base = url
+    return base
+
+prose processingURL-absolute: If the URL is being processed following the activation of a link, the user agent must follow the algorithm for navigating to a URL described in the HTML specification [HTML]. The outcome of this algorithm varies depending on the 'target' browsing context and security restrictions between browsing contexts, and on whether the link is to the same document as is currently contained in that browsing context (in which case the fragment is navigated without reloading the document). If the document that was navigated was an SVG document, then adjust the target behavior as described in Linking into SVG content.
+
+  operation WhenALinkIsActivated(element, userInvolvement)
+    if IsAnActiveLink(element) is false then return ~unused~
+    let target = TheElementThatIsReferencedBy(element)
+    if target is not null and IsAnAnimationElement(target) is true and TheTimingOf(target) is not ~none~ then
+      perform FollowALinkToAnAnimation(TheTimingOf(target))
+      return ~unused~
+    perform FollowTheHyperlink(element, null, userInvolvement)
+
+prose processingURL-absolute: If the URL being processed is only valid if it refers to a complete document file (such as the 'href' attribute of an 'image' and 'script' element), continue as indicated in Fetching the document (regardless of whether the URL is to the same document or not).
+
+  operation NeedsACompleteFile(element)
+    return IsAnSVGElementNamedOneOf(element, « "image", "script" »)
+
+prose processingURL-absolute: In all other cases, the URL is for a resource to be used in this SVG document. The user agent must parse the URL to separate out the target fragment from the rest of the URL, and compare it with the document base URL. If all parts other than the target fragment are equal, this is a same-document URL reference, and processing the URL must continue as indicated in Identifying the target element with the current document as the referenced document.
+
+  operation IsInTheSameDocument(url, document)
+    return EqualsURL(DocumentBaseURL(document), url, true)
+
+prose processingURL-fetch: SVG properties and attributes may reference other documents. When processing such a URL, the user agent should fetch the referenced document as described in this section, except under the following conditions:
+
+  operation FetchTheDocument(url, element, name)
+    if IsAReferenceThatIsNeverFetched(element, name) is true then return ~invalid~
+    if IsAnExternalReferenceDisallowed(url, element) is true then return ~invalid~
+    let known = TheKnownDocumentOf(url, element.[[node document]])
+    if known is not ~none~ then return known
+    let request = TheRequestFor(url, element, name)
+    set element.[[node document]].[[documents being fetched]][URLSerializer(url, true)] = ~unresolved~
+    let processResponseConsumeBody = closure(response, body)
+      perform WhenAReferencedDocumentArrives(url, element, name, response, body)
+    perform Fetch(request, null, null, null, null, null, processResponseConsumeBody)
+    return ~unresolved~
+
+prose processingURL-fetch: If the URL reference is from the href attribute on SVG animation elements, only same-document URL references are allowed [svg-animation]. A URL referring to a different document is invalid and the document must not be fetched.
+
+  operation IsAReferenceThatIsNeverFetched(element, name)
+    if name is "href" and IsAnAnimationElement(element) is true then return true
+    if name is "href" and IsAnSVGElementNamed(element, "mpath") is true then return true
+    return false
+
+prose processingURL-fetch: If the document containing the reference is being processed in secure static mode or secure animated mode, external file references are disallowed. Unless the reference is a data URL, the user agent must treat the reference as if there was a network error, making this an invalid reference.
+
+  operation IsAnExternalReferenceDisallowed(url, element)
+    if IsADataURL(url) is true then return false
+    if TheFeaturesOf(element.[[node document]].[[processing mode]])["external references"] is "yes" then return IsBlockedByAnotherRestriction(url, element.[[node document]]) else return true
+
+prose processingURL-fetch: If any other security restrictions on the browsing context or user agent prevent accessing the external file, then the user agent must treat the reference as if there was a network error.
+
+  operation IsBlockedByAnotherRestriction(url, document)
+    if IsAccessPrevented(url, document) is true then return true
+    return false
+
+prose processingURL-fetch: When fetching external resources from the Internet, user agents must use a potentially CORS-enabled request as defined in HTML [HTML] with the corsAttributeState as follows:
+
+  operation TheRequestFor(url, element, name)
+    let request = CreateAPotentialCORSRequest(url, TheDestinationFor(element), TheCORSStateFor(element, name))
+    set request.[[client]] = element.[[node document]].[[Realm]].[[HostDefined]]
+    set request.[[origin]] = element.[[node document]].[[origin]]
+    return request
+
+prose processingURL-fetch: For an 'href' reference on an 'image' element or 'script' element, the CORS state specified by the 'crossorigin' attribute.
+
+  operation TheCORSStateFor(element, name)
+    if name is "href" and NeedsACompleteFile(element) is true then return TheStateOfTheCrossoriginAttribute(element)
+    if IsAReferenceInAFunction(name) is true then return ~anonymous~
+    return ~no CORS~
+
+prose processingURL-fetch: The request's origin is computed using the same rules as HTML, with an SVG 'script' element treated like an HTML `script` element, and an SVG 'image' element treated like an HTML `img` element. The default origin behaviour must be set to taint.
+
+  operation TheDestinationFor(element)
+    if IsAnSVGElementNamed(element, "script") is true then return "script"
+    if IsAnSVGElementNamed(element, "image") is true then return "image"
+    return ""
+
+prose processingURL-fetch: If the fetching algorithm results in an error or an empty response body, the reference URL is treated as an invalid reference.
+
+  operation DoesFetchingGiveNothing(response, body)
+    if IsANetworkError(response) is true or body is null or body is ~failure~ then return true
+    if ByteSequenceLength(body) is 0 then return true
+    return false
+
+prose processingURL-fetch: If a valid response is returned, and the valid URL targets for the reference include specific element types, the user agent must continue by Processing the subresource document. Otherwise (if only entire-document the URL references are valid), then the fetched document is the referenced resource.
+
+  operation WhenAReferencedDocumentArrives(url, element, name, response, body)
+    let documents = element.[[node document]].[[documents being fetched]]
+    let key = URLSerializer(url, true)
+    if DoesFetchingGiveNothing(response, body) is true then set documents[key] = ~invalid~
+    else if NeedsACompleteFile(element) is true then set documents[key] = response
+    else set documents[key] = TheSubresourceDocumentOf(response, body, element.[[node document]])
+    if name is "href" then perform ProcessAReferenceOf(element, element.[[reference]])
+
+prose processingURL-parsing: Otherwise, the subresource must be parsed to identify the target element. If the fetched document is a type that the user agent can parse to create a document object model, it must process it in secure static mode (meaning, do not fetch any additional external resources and do not run scripts or play animations). The document model generated for an external subresource reference must be immutable (read-only) and cannot be modified.
+
+  operation TheSubresourceDocumentOf(response, body, parent)
+    let type = TheMIMETypeOf(response)
+    if IsATypeWithADocumentObjectModel(type) is false then return ~invalid~
+    let document = ParseADocumentFrom(body, type, response.[[url]])
+    set document.[[processing mode]] = ~secure static mode~
+    set document.[[immutable]] = true
+    set document.[[parent document]] = parent
+    return document
+
+open processingURL-parsing: User agents may maintain a list of external resource URLs and their associated parsed documents, and may re-use the documents for subsequent references, so long as doing so does not violate the processing mode, caching, and CORS requirements on the resource.
+  chosen: a document keeps those that it fetched, by their URLs without fragments
+
+  operation TheKnownDocumentOf(url, document)
+    let key = URLSerializer(url, true)
+    if MapHas(document.[[documents being fetched]], key) is false then return ~none~
+    return document.[[documents being fetched]][key]
+
+prose processingURL-target: If the URL does not specify a specific element in a target fragment, the target element is the root element of the referenced document.
+
+  operation TheElementThatAURLSpecifies(url, document)
+    let fragment = url.[[fragment]]
+    if fragment is null or fragment is "" then return DocumentElement(document)
+    return TheElementWithTheID(document, DecodedFragment(fragment))
+
+prose processingURL-target: Otherwise, the URL targets a specific element. If a matching element currently exists in the referenced document, then it is the target element.
+
+  operation TheElementWithTheID(document, id)
+    for each node in InclusiveDescendants(document)
+      if IsAnElement(node) is true and ElementID(node) is id then return node
+    return null
+
+prose processingURL-target: Otherwise, there is no currently matching element. If the referenced document is immutable, then the URL reference is invalid. An external subresource document is always immutable once fully parsed; the current document is also immutable once parsed if it is being processed in any mode other than dynamic interactive mode.
+
+  operation IsImmutable(document)
+    if document.[[immutable]] is true then return true
+    if IsParsed(document) is false then return false
+    if document.[[processing mode]] is ~dynamic interactive mode~ then return false else return true
+
+prose processingURL-target: Otherwise, observe mutations to the referenced document until the URL can be successfully resolved to define a target element, or until the document becomes immutable (e.g., a non-dynamic document finishes parsing).
+
+  operation WhatAMissingTargetMeans(document)
+    if IsImmutable(document) is true then return ~invalid~
+    return ~unresolved~
+
+prose processingURL-target: The target element provides the referenced resource if (and only if) it is a valid URL target for the reference.
+
+  operation IdentifyTheTargetElement(url, document, reference)
+    if document is ~invalid~ then return ~invalid~
+    let target = TheElementThatAURLSpecifies(url, document)
+    if target is null then return WhatAMissingTargetMeans(document)
+    if IsAValidTargetFor(reference, target) is true then return target
+    if TakesAnElementOrAnImage(reference.[[property]]) is true then return document
+    return ~invalid~
+
+# Which elements a reference can lead to.
+
+prose processingURL-validity: the 'a' element can reference any local or non-local resource
+
+  operation CanReferenceAnything(element)
+    return IsAnSVGElementNamed(element, "a")
+
+prose processingURL-validity: the 'linearGradient' element must reference a different 'linearGradient' or 'radialGradient' element
+
+  operation IsAValidTargetOfALinearGradient(element, target)
+    if target is element then return false
+    return IsAnSVGElementNamedOneOf(target, « "linearGradient", "radialGradient" »)
+
+prose processingURL-validity: the 'pattern' element must reference another 'pattern' element
+
+  operation IsAValidTargetOfAPattern(element, target)
+    if target is element then return false
+    return IsAnSVGElementNamed(target, "pattern")
+
+prose processingURL-validity: the 'radialGradient' element must reference a 'linearGradient' or another 'radialGradient' element
+
+  operation IsAValidTargetOfARadialGradient(element, target)
+    if target is element then return false
+    return IsAnSVGElementNamedOneOf(target, « "linearGradient", "radialGradient" »)
+
+prose processingURL-validity: the 'textPath' element must reference an element type that implements the SVGGeometryElement interface
+
+  operation IsAValidTargetOfATextPath(target)
+    if target is an Object with slot [[SVGGeometryElement]] then return true
+    return false
+
+prose processingURL-validity: the 'use' element must reference an SVG-namespaced element
+
+  operation IsAValidTargetOfAUse(target)
+    return IsAnSVGElement(target)
+
+prose processingURL-validity: the fill property (see Specifying paint for reference rules)
+
+  operation IsAValidTargetOfFill(target)
+    return IsAPaintServerElement(target)
+
+prose processingURL-validity: the marker, marker-start, marker-mid and marker-end properties must reference a 'marker' element.
+
+  operation IsAValidTargetOfAMarkerProperty(target)
+    return IsAnSVGElementNamed(target, "marker")
+
+prose processingURL-validity: the stroke property (see Specifying paint for reference rules)
+
+  operation IsAValidTargetOfStroke(target)
+    return IsAPaintServerElement(target)
+
+prose processingURL-validity: For references that allow either a reference to a target element, or to an image file (such as the mask property), the user agent must identify the target element and determine whether it is a valid target. If the resolved target element is not an allowed element type, the referenced resource is the entire document file; the target fragment is used in processing that file as with any other image.
+
+  operation TakesAnElementOrAnImage(name)
+    if name is one of ("mask", "mask-image") then return true
+    return false
+
+prose processingURL-validity: In all other cases, if the resolved target element type (or document type) is not allowed for the URL reference, it is an invalid reference.
+
+  operation IsAValidTargetFor(reference, target)
+    let element = reference.[[element]]
+    let name = reference.[[property]]
+    if name is "fill" then return IsAValidTargetOfFill(target)
+    if name is "stroke" then return IsAValidTargetOfStroke(target)
+    if name is one of ("marker-start", "marker-mid", "marker-end") then return IsAValidTargetOfAMarkerProperty(target)
+    if name is not "href" then return IsAllowedByTheSpecificationOf(name, target)
+    if CanReferenceAnything(element) is true then return true
+    if IsAnSVGElementNamed(element, "linearGradient") is true then return IsAValidTargetOfALinearGradient(element, target)
+    if IsAnSVGElementNamed(element, "radialGradient") is true then return IsAValidTargetOfARadialGradient(element, target)
+    if IsAnSVGElementNamed(element, "pattern") is true then return IsAValidTargetOfAPattern(element, target)
+    if IsAnSVGElementNamed(element, "textPath") is true then return IsAValidTargetOfATextPath(target)
+    if IsAnSVGElementNamed(element, "use") is true then return IsAValidTargetOfAUse(target)
+    return IsAllowedByTheSpecificationOf(name, target)
+
+# Links.
+
+prose Links: SVG provides an 'a' element, to indicate links (also known as hyperlinks or Web links). An 'a' element forms a link if it has a 'href' or 'xlink:href' attribute; without these attributes the 'a' element is an inactive placeholder for a link.
+
+  operation FormsALink(element)
+    if IsAnSVGElementNamed(element, "a") is false then return false
+    if TheHrefThatIsUsed(element) is null then return false
+    return true
+
+prose Links: The 'a' element may contain any element that its parent may contain, except for another 'a' element; the same element is used for both graphical and textual linked content. Links may not be nested; if an 'a' element is a descendent of another hyperlink element (whether in the SVG namespace or another namespace), user agents must ignore its href attribute and treat it as inactive. The invalid 'a' element must still be rendered as a generic container element.
+
+  operation IsAnActiveLink(element)
+    if FormsALink(element) is false then return false
+    let node = TheParentInTheRenderedTreeOf(element)
+    while node is not null
+      if IsAnElement(node) is true and IsAHyperlinkElement(node) is true then return false
+      set node = TheParentInTheRenderedTreeOf(node)
+    return true
+
+prose InterfaceSVGAElement: The referrerPolicy IDL attribute reflects the 'referrerpolicy' content attribute, limited to only known values.
+
+  operation get SVGAElement.referrerPolicy(thisObject)
+    let value = AttributeWith(thisObject, null, "referrerpolicy")
+    if value is null then return ""
+    return TheKnownReferrerPolicyFor(value.[[value]])
+
+prose InterfaceSVGAElement: The referrerPolicy IDL attribute reflects the 'referrerpolicy' content attribute, limited to only known values.
+
+  operation set SVGAElement.referrerPolicy(thisObject, givenValue)
+    perform SetAnAttributeValue(thisObject, "referrerpolicy", givenValue)
+
+# What a fragment identifier shows of a document.
+
+prose SVGFragmentIdentifiers: Shorthand bare name form of addressing (e.g., MyDrawing.svg#MyView). This form of addressing, which allows addressing an SVG element by its ID, is compatible with the fragment addressing mechanism for older versions of HTML.
+
+  operation TheFormOfAFragmentIdentifier(fragment)
+    if StartsWith(fragment, "svgView(") is true then return ~SVG view specification~
+    if IsAMediaFragment(fragment) is true then return ~media fragment~
+    return ~bare name~
+
+prose SVGFragmentIdentifiers: Basic media fragments identifiers of type spatial or temporal (e.g., MyDrawing.svg#xywh=0,200,1000,1000 or MyAnimation.svg#t=10)) as defined in [Media Fragments URI 1.0 (basic)] and possibly combined using the & sign (e.g. MyDrawing.svg#xywh=0,200,1000,1000&t=10).
+
+  operation ThePartsOfAFragmentIdentifier(fragment)
+    return StrictlySplit(fragment, <U+0026 AMPERSAND>)
+
+prose SVGFragmentIdentifiersDefinitions: ViewBoxParams corresponds to the parameter values for the 'viewBox' attribute on the 'view' element. For example, viewBox(0,0,200,200).
+
+  operation TheViewBoxOfAnSVGView(view)
+    if MapHas(view, "viewBox") is false then return ~not specified~
+    return ParseAnAttributeValue(null, "viewBox", view["viewBox"])
+
+prose SVGFragmentIdentifiersDefinitions: AspectParams corresponds to the parameter values for the 'preserveAspectRatio' attribute on the 'view' element. For example, preserveAspectRatio(xMidYMid).
+
+  operation TheAspectRatioOfAnSVGView(view)
+    if MapHas(view, "preserveAspectRatio") is false then return ~not specified~
+    return ParseAnAttributeValue(null, "preserveAspectRatio", view["preserveAspectRatio"])
+
+prose SVGFragmentIdentifiersDefinitions: TransformParams corresponds to the parameter values for the transform property that is available on many elements. For example, transform(scale(5)). Currently additional transform styles and parameters (e.g. transform-origin, perspective) are not supported.
+
+  operation TheTransformOfAnSVGView(view)
+    if MapHas(view, "transform") is false then return ~not specified~
+    return ParseAPropertyValue("transform", view["transform"])
+
+prose SVGFragmentIdentifiersDefinitions: SVG view box parameters are applied in order, as defined in CSS Transforms specification (e.g. SVG view is transformed as defined in ViewBoxParams, then as defined in TransformParams).
+
+  operation TheMatrixOfAnSVGView(element, view)
+    let matrix = TheTransformOfAViewBox(element, view.[[viewBox]], view.[[preserveAspectRatio]])
+    let transform = view.[[transform]]
+    if transform is ~not specified~ then return matrix
+    return Multiplied(matrix, TheMatrixOfATransformList(transform))
+
+prose SVGFragmentIdentifiersDefinitions: Spaces are allowed in fragment specifications. Commas are used to separate numeric values within an SVG view specification (e.g., #svgView(viewBox(0,0,200,200))) and semicolons are used to separate attributes (e.g., #svgView(viewBox(0,0,200,200);preserveAspectRatio(none))).
+
+  operation TheViewAttributesOf(specification)
+    return StrictlySplit(WithoutTheCodePoints(specification, « <U+0020 SPACE> »), <U+003B SEMICOLON>)
+
+prose SVGFragmentIdentifiersDefinitions: The four types of SVGViewAttribute may occur in any order, but each type may only occur at most one time in a correctly formed SVGViewSpec.
+
+  operation TheSVGViewOf(fragment)
+    let view = MapOf()
+    let inside = CodePointsFromTo(fragment, 8, CodePointLength(fragment) - 1)
+    for each one in TheViewAttributesOf(inside)
+      let name = TheTextBefore(one, "(")
+      if MapHas(view, name) is true then return ~not correctly formed~
+      if name is not one of ("viewBox", "preserveAspectRatio", "transform") then return ~not correctly formed~
+      perform MapSet(view, name, TheTextInParentheses(one))
+    return view
+
+prose SVGFragmentIdentifiersDefinitions: If no SVG fragment identifier is provided (e.g, the specified URL did not contain a *"#"* character, such as MyDrawing.svg), then the initial view into the SVG document is established using the view specification attributes (i.e., 'viewBox', etc.) on the outermost svg element.
+
+  operation TheInitialViewOf(document, fragment)
+    let root = DocumentElement(document)
+    let view = Record { [[viewBox]]: TheViewBoxOf(root), [[preserveAspectRatio]]: ThePreserveAspectRatioOf(root), [[transform]]: ~not specified~, [[begin]]: ~not specified~, [[end]]: ~not specified~ }
+    if fragment is null or fragment is "" then return view
+    for each part in ThePartsOfAFragmentIdentifier(fragment)
+      let form = TheFormOfAFragmentIdentifier(part)
+      if form is ~media fragment~ then perform ApplyAMediaFragment(root, view, part)
+      else if form is ~SVG view specification~ then perform ApplyAnSVGViewSpecification(view, part)
+      else perform ApplyAViewElement(view, TheElementWithTheID(document, DecodedFragment(part)))
+    return view
+
+prose SVGFragmentIdentifiersDefinitions: If the SVG fragment identifier addresses a space segment (e.g., MyDrawing.svg#xywh=0,0,100,100),then the initial view into the SVG document is established using the view specification attributes on the outermost svg element where the 'viewBox' is overriden by the x, y, width and height values provided by the fragment identifier.
+
+  operation ApplyAMediaFragment(root, view, part)
+    let fragment = TheMediaFragmentOf(part)
+    if fragment has field [[start]] then return ApplyATimeSegment(view, fragment)
+    set view.[[viewBox]] = InUserUnitsOf(root, fragment)
+
+prose SVGFragmentIdentifiersDefinitions: Media fragments can be specified as *"pixel:"* (default) and *"percent:"*. In the latter case the resulting 'viewBox' transformation is calculated against referenced SVG resolved size (width and height). When the host document cannot resolve the width and height of the SVG document, the used values for width and height should be calculated according to CSS rules for calculating width and ratio for inline replaced elements.
+
+  operation InUserUnitsOf(root, fragment)
+    let box = Record { [[x]]: fragment.[[x]], [[y]]: fragment.[[y]], [[width]]: fragment.[[w]], [[height]]: fragment.[[h]] }
+    if fragment.[[unit]] is ~percent~ then
+      let width = TheUsedWidthOf(root)
+      let height = TheUsedHeightOf(root)
+      set box = Record { [[x]]: fragment.[[x]] * width / 100, [[y]]: fragment.[[y]] * height / 100, [[width]]: fragment.[[w]] * width / 100, [[height]]: fragment.[[h]] * height / 100 }
+    return box
+
+prose SVGFragmentIdentifiersDefinitions: If the SVG fragment identifier addresses a time segment (e.g., MyDrawing.svg#t=10),then the initial view into the SVG document is established as if no fragment identifier was provided. The rendering of the SVG Document shall be as if the setCurrentTime method on the SVG Document element had been called with the begin time value from the fragment identifier. Additionally, if an end time value is provided in the fragment identifier, the effect is equivalent to calling the pauseAnimations method on the SVG Document when the document time reaches the end time of the fragment identifier.
+
+  operation ApplyATimeSegment(view, fragment)
+    set view.[[begin]] = fragment.[[start]]
+    if fragment.[[end]] is not ~none~ then set view.[[end]] = fragment.[[end]]
+
+prose SVGFragmentIdentifiersDefinitions: If the SVG fragment identifier addresses a time segment (e.g., MyDrawing.svg#t=10),then the initial view into the SVG document is established as if no fragment identifier was provided. The rendering of the SVG Document shall be as if the setCurrentTime method on the SVG Document element had been called with the begin time value from the fragment identifier. Additionally, if an end time value is provided in the fragment identifier, the effect is equivalent to calling the pauseAnimations method on the SVG Document when the document time reaches the end time of the fragment identifier.
+
+  operation SetTheTimeOfTheView(document, view)
+    let root = DocumentElement(document)
+    if view.[[begin]] is not ~not specified~ then perform SetTheCurrentTimeOf(root, view.[[begin]])
+    if view.[[end]] is not ~not specified~ then perform PauseTheAnimationsAt(root, view.[[end]])
+
+prose SVGFragmentIdentifiersDefinitions: If the SVG fragment identifier addresses a 'view' element within an SVG document (e.g., MyDrawing.svg#MyView) then the root 'svg' element is displayed in the SVG viewport. Any view specification attributes included on the given 'view' element override the corresponding view specification attributes on the root 'svg' element.
+
+  operation ApplyAViewElement(view, target)
+    if target is null or IsAnSVGElementNamed(target, "view") is false then return ~unused~
+    if AttributeWith(target, null, "viewBox") is not null then set view.[[viewBox]] = TheViewBoxOf(target)
+    if AttributeWith(target, null, "preserveAspectRatio") is not null then set view.[[preserveAspectRatio]] = ThePreserveAspectRatioOf(target)
+
+prose SVGFragmentIdentifiersDefinitions: If the SVG fragment identifier addresses specific SVG view (e.g., MyDrawing.svg#svgView(viewBox(0,200,1000,1000))), then the document fragment defined by the root 'svg' element is displayed in the SVG viewport using the SVG view specification provided by the SVG fragment identifier. Parameters of the svgView specification override the parameters defined on the root 'svg' element of the referenced document. Unspecified parameters of the svgView specification don't reset the values defined on the root 'svg' element of the referenced document.
+
+  operation ApplyAnSVGViewSpecification(view, part)
+    let given = TheSVGViewOf(part)
+    if given is ~not correctly formed~ then return ~unused~
+    let box = TheViewBoxOfAnSVGView(given)
+    let ratio = TheAspectRatioOfAnSVGView(given)
+    if box is not ~not specified~ then set view.[[viewBox]] = box
+    if ratio is not ~not specified~ then set view.[[preserveAspectRatio]] = ratio
+    set view.[[transform]] = TheTransformOfAnSVGView(given)
+
+prose svg-fragment-identifier: To link into a particular view of an SVG document, the URL reference with fragment identifier needs to be a correctly formed SVG fragment identifier. An SVG fragment identifier defines the meaning of the *"selector"* or *"fragment identifier"* portion of URLs that locate resources of MIME media type *"image/svg+xml"*.
+
+  operation LinkIntoAView(document)
+    let fragment = document.[[URL]].[[fragment]]
+    set document.[[view]] = TheInitialViewOf(document, fragment)
+    perform SetTheTimeOfTheView(document, document.[[view]])
+
+# Processing modes: what a mode switches off is in the table of its section.
+
+prose processing-mode: This chapter therefore defines a number of processing modes that encompass the different combinations of features which may be enabled or disabled in the document. In addition, it specifies normative requirements for which processing mode must be used when SVG documents reference or embed other SVG documents. The same set of processing modes may be used by reference in other specifications to describe how SVG documents should be processed.
+
+  operation TheFeaturesOf(mode)
+    let features = MapOf()
+    if mode is ~dynamic interactive mode~ then
+      for each row in #tableRows(~dynamic-interactive-mode/table-1~) do perform MapSet(features, row.[[Dynamic Interactive Features]], row.[[Dynamic Interactive Features 2]])
+    else if mode is ~animated mode~ then
+      for each row in #tableRows(~animated-mode/table-1~) do perform MapSet(features, row.[[Animated Features]], row.[[Animated Features 2]])
+    else if mode is ~secure animated mode~ then
+      for each row in #tableRows(~secure-animated-mode/table-1~) do perform MapSet(features, row.[[Secure Animated Features]], row.[[Secure Animated Features 2]])
+    else if mode is ~static mode~ then
+      for each row in #tableRows(~static-mode/table-1~) do perform MapSet(features, row.[[Static Features]], row.[[Static Features 2]])
+    else
+      for each row in #tableRows(~secure-static-mode/table-1~) do perform MapSet(features, row.[[Secure Static Features]], row.[[Secure Static Features 2]])
+    return features
+
+prose features: Declarative animation includes both the animation elements in SVG – 'animate', 'animateMotion', 'animateTransform' and 'set' – and CSS Transitions and Animations (see the Animation appendix for details). When declarative animations are disabled in an SVG document, any animation elements or CSS Transitions or Animations must not be applied or run.
+
+  operation IsAnimationEnabled(document)
+    if TheFeaturesOf(document.[[processing mode]])["declarative animation"] is "yes" then return true
+    return false
+
+prose features: Script execution is the execution of any SVG 'script' elements, script found in event attributes (such as 'onclick' on SVG elements), or any other script defined by other Web platform features used in the document, such as any HTML 'script' elements. When script execution is disabled in an SVG document, no script in the document must be run.
+
+  operation IsScriptExecutionEnabled(document)
+    if TheFeaturesOf(document.[[processing mode]])["script execution"] is "yes" then return true
+    return false
+
+prose features: Interaction refers to the delivery of DOM Events or the invocation of any user agent specific UI behaviors such as text selection, focus changing, link traversal, or animation or transition triggering that is done in response to user input such as mouse or keyboard activity. When interaction is disabled in an SVG document, any user input events that would be targetted at the document or any elements within the document must have no effect.
+
+  operation IsInteractionEnabled(document)
+    if TheFeaturesOf(document.[[processing mode]])["interactivity"] is "yes" then return true
+    return false
+
+prose referencing-modes: When an SVG document is viewed directly, it is expected to be displayed using the most comprehensive processing mode supported by the user agent. However, when an SVG is processed as a sub-resource or embedded document, the following restrictions must apply:
+
+  operation TheProcessingModeFor(referrer)
+    if referrer is ~none~ then return ~dynamic interactive mode~
+    if referrer.[[kind]] is ~image~ then return TheProcessingModeOfAnImage(referrer.[[document]])
+    if referrer.[[kind]] is ~element reference~ then return TheProcessingModeOfAReferencedDocument(referrer)
+    if referrer.[[kind]] is ~style property~ then return TheProcessingModeForAStyleProperty(referrer)
+    if referrer.[[kind]] is ~font~ then return TheProcessingModeOfAGlyph(referrer)
+    return TheProcessingModeOfAnInlineFragment(referrer.[[document]])
+
+prose referencing-modes: An SVG embedded within an 'image' element must be processed in secure animated mode if the embedding document supports declarative animation, or in secure static mode otherwise.
+
+  operation TheProcessingModeOfAnImage(embedding)
+    if IsAnimationEnabled(embedding) is true then return ~secure animated mode~
+    return ~secure static mode~
+
+prose referencing-modes: When SVG documents are loaded through 'use' element references or paint server element cross-references they must be processed in secure static mode.
+
+  operation TheProcessingModeOfAReferencedDocument(referrer)
+    if IsAnSVGElementNamed(referrer.[[element]], "use") is true or IsAPaintServerElement(referrer.[[element]]) is true then return ~secure static mode~
+    return TheProcessingModeOfAnImage(referrer.[[document]])
+
+prose referencing-modes: When SVG documents are loaded through any style property references that target specific elements in the document (as opposed to SVG as an image format), they must be processed in secure static mode.
+
+  operation TheProcessingModeForAStyleProperty(referrer)
+    if referrer.[[target]] is ~specific element~ then return ~secure static mode~
+    return TheProcessingModeOfAnImage(referrer.[[document]])
+
+prose referencing-modes: When SVG files are processed as part of a font reference, they must use the secure animated mode if animated glyphs are supported, or secure static mode otherwise.
+
+  operation TheProcessingModeOfAGlyph(referrer)
+    if AreAnimatedGlyphsSupported(referrer.[[font]]) is true then return ~secure animated mode~
+    return ~secure static mode~
+
+prose referencing-modes: SVG document fragments that are included inline in a host document must use a processing mode that matches that of the host document. SVG document fragments included as children of an SVG 'foreignObject' element must use the processing mode of the surrounding SVG document; non-SVG foreign content must be processed with equivalent restrictions.
+
+  operation TheProcessingModeOfAnInlineFragment(host)
+    return host.[[processing mode]]
+

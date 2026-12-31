@@ -1,0 +1,516 @@
+# What the sentences of this text ask of a document: elements, addresses, languages, viewports.
+
+helper TermSVGElements: a node that is an element
+
+  operation IsAnElement(node)
+    if node is an Object with slot [[Element]] then return true
+    return false
+
+helper __svg__SVGTextContentElement__getNumberOfChars: _node_ is a text node
+
+  operation IsATextNode(node)
+    if node is an Object with slot [[Text]] then return true
+    return false
+
+helper TermOutermostSVGElement: whether an element is the outermost svg element of its fragment
+
+  operation IsTheOutermostSVGElement(element)
+    if IsAnSVGElementNamed(element, "svg") is false then return false
+    if TheOutermostSVGElementOf(element) is element then return true
+    return false
+
+helper TermFindIntersectingOrEnclosedDescendants: “each child element _child_ of _element_, in document order”
+
+  operation TheChildElementsOf(element)
+    return all child in element.[[children]] satisfying (IsAnElement(child) is true)
+
+helper __svg__SVGTextContentElement__getNumberOfChars: the child nodes of _node_
+
+  operation TheChildNodesOf(node)
+    return node.[[children]]
+
+helper InterfaceSVGSVGElement: has _referenceElement_ as an ancestor
+
+  operation IsAnAncestorOf(ancestor, node)
+    return IsAncestor(ancestor, node)
+
+helper __svg__SVGTextContentElement__getNumberOfChars: the sum of calling … on each
+
+  operation MappedWith(list, function)
+    let values = « »
+    for each one in list do #append(function.(one), values)
+    return values
+
+helper EventAttributes: the names of the attributes that some interfaces have by Web IDL
+
+  operation MemberNames(interfaces)
+    let names = « »
+    for each interface in interfaces do set names = #listConcat(names, TheNamesOfTheAttributesOf(TheInterface(interface)))
+    return names
+
+helper TermFindIntersectingOrEnclosedDescendants: “due to having a display value of none or being in a subtree that has failing conditional processing attributes or a failing branch of a `switch`”
+
+  operation IsNotDisplayed(element)
+    if element is an Object with slot [[ShadowRoot]] then return false
+    return IsNotRenderedItself(element)
+
+helper TermSVGElements: the animation elements of SVG Animations
+
+  operation IsAnAnimationElement(element)
+    return IsAnSVGElementNamedOneOf(element, « "animate", "animateMotion", "animateTransform", "set" »)
+
+# Languages.
+
+helper ConditionalProcessingSystemLanguageAttribute: “parsing _V_ as a set of comma-separated tokens”
+
+  operation SetOfCommaSeparatedTokens(value)
+    return SplitOnCommas(value)
+
+helper ConditionalProcessingSystemLanguageAttribute: “for each _tag_ in _tags_, for each _userLang_ in _userLanguages_”
+
+  operation EachWithEach(first, second)
+    let pairs = « »
+    for each one in first
+      for each other in second do #append(« one, other », pairs)
+    return pairs
+
+helper ConditionalProcessingSystemLanguageAttribute: “an ASCII case-insensitive prefix”
+
+  operation IsAnASCIICaseInsensitivePrefix(prefix, string)
+    return StartsWith(AsciiLowercase(string), AsciiLowercase(prefix))
+
+helper DescriptionDefinitions: the element whose language best matches: the same language, or the same with more behind a hyphen
+
+  operation DoesALanguageMatch(language, preference)
+    if IsAnASCIICaseInsensitiveMatch(language, preference) is true then return true
+    if IsAnASCIICaseInsensitivePrefix(#stringConcat(preference, "-"), language) is true then return true
+    return false
+
+helper ConditionalProcessingSystemLanguageAttribute: “the user's ordered list of preferred languages”: what `navigator.languages` gives
+
+  operation TheLanguagePreferencesOfTheUser(document)
+    return ? algorithm "get NavigatorLanguage.languages".(document.[[Realm]].[[GlobalObject]].[[navigator]])
+
+helper ConditionalProcessingRequiredExtensionsAttribute: “the given extensions are supported”: no engine has any, and HTML's and MathML's names are those of what a `foreignObject` can have
+
+  operation IsTheExtensionSupported(extension)
+    if extension is one of ("http://www.w3.org/1999/xhtml", "http://www.w3.org/1998/Math/MathML") then return true
+    return false
+
+# Addresses.
+
+helper processingURL-target: the fragment, percent-decoded
+
+  operation DecodedFragment(fragment)
+    return UTF8DecodeWithoutBOM(PercentDecodeAScalarValueString(fragment))
+
+helper processingURL-fetch: an element that begins the document of another file
+
+  operation TheDocumentOf(element)
+    return element.[[node document]]
+
+helper processingURL-absolute: the base URL of the style sheet: that of the document, for an attribute
+
+  operation TheBaseURLOfTheStyleSheetWith(element, name)
+    let declaration = TheDeclarationThatWinsFor(element, name)
+    if declaration is ~none~ or declaration has no field [[style sheet]] then return DocumentBaseURL(element.[[node document]])
+    if declaration.[[style sheet]].[[location]] is null then return declaration.[[style sheet]].[[stylesheet base URL]]
+    return declaration.[[style sheet]].[[location]]
+
+helper Links: “a hyperlink”: `a` of HTML or SVG with an address
+
+  operation IsAHyperlinkElement(element)
+    if FormsALink(element) is true then return true
+    if (IsAnHTMLElementNamed(element, "a") is true or IsAnHTMLElementNamed(element, "area") is true) and AttributeWith(element, null, "href") is not null then return true
+    return false
+
+helper event-processing: “the element is a hyperlink”
+
+  operation IsAHyperlink(element)
+    return IsAnActiveLink(element)
+
+helper UseShadowTree: relative URLs … on attributes that hold URL references
+
+  operation HasAURLReference(attribute)
+    if attribute.[[local name]] is "href" then return true
+    return ContainsTheString(AsciiLowercase(attribute.[[value]]), "url(")
+
+helper UseShadowTree: “must be made absolute”, an address of a place in the same file staying as it is
+
+  operation WithAbsoluteURLs(value, base)
+    if StartsWith(value, "#") is true or ContainsTheString(AsciiLowercase(value), "url(") is true then return value
+    let url = URLParser(value, base)
+    if url is ~failure~ then return value
+    return URLSerializer(url)
+
+helper definitions: the element that the reference of an element leads to, null for one that has none
+
+  operation TheElementThatIsReferencedBy(element)
+    let reference = TheURLReferenceAttributeOf(element)
+    if reference is null then return null
+    let target = ProcessAURLReference(reference, element, "href")
+    if target is ~unresolved~ or target is ~invalid~ then return null
+    return target
+
+helper processingURL-validity: as defined by the property: a clip needs a `clipPath`, a mask a `mask`, a filter a `filter`
+
+  operation IsAllowedByTheSpecificationOf(name, target)
+    if name is "clip-path" then return IsAnSVGElementNamed(target, "clipPath")
+    if name is one of ("mask", "mask-image") then return IsAnSVGElementNamed(target, "mask")
+    if name is "filter" then return IsAnSVGElementNamed(target, "filter")
+    return IsAnElement(target)
+
+helper processingURL-target: once the document has completely loaded
+
+  operation IsParsed(document)
+    if document.[[current document readiness]] is "loading" then return false
+    return true
+
+helper SVGFragmentIdentifiersDefinitions: a media fragments URI: a place or a time
+
+  operation IsAMediaFragment(part)
+    if StartsWith(part, "xywh=") is true or StartsWith(part, "t=") is true then return true
+    return false
+
+helper SVGFragmentIdentifiersDefinitions: what is before a character
+
+  operation TheTextBefore(string, character)
+    let index = 0
+    while index < #stringLength(string) and CodeUnitSubstringByPositions(string, index, index + 1) is not character do set index = index + 1
+    return CodeUnitSubstringByPositions(string, 0, index)
+
+helper SVGFragmentIdentifiersDefinitions: what is between the first `(` and the last character
+
+  operation TheTextInParentheses(string)
+    let start = #stringLength(TheTextBefore(string, "(")) + 1
+    if start >= #stringLength(string) then return ""
+    return CodeUnitSubstringByPositions(string, start, #stringLength(string) - 1)
+
+helper InterfaceSVGAElement: the content attribute limited to only known values
+
+  operation TheKnownReferrerPolicyFor(value)
+    let policy = AsciiLowercase(value)
+    if policy is one of ("no-referrer", "no-referrer-when-downgrade", "same-origin", "origin", "strict-origin", "origin-when-cross-origin", "strict-origin-when-cross-origin", "unsafe-url") then return policy
+    return ""
+
+helper processingURL-fetch: the state of the `crossorigin` attribute
+
+  operation TheStateOfTheCrossoriginAttribute(element)
+    let attribute = AttributeWith(element, null, "crossorigin")
+    if attribute is null then return ~no CORS~
+    if IsAnASCIICaseInsensitiveMatch(attribute.[[value]], "use-credentials") is true then return ~use-credentials~
+    return ~anonymous~
+
+helper InterfaceSVGImageElement: reflects the `crossorigin` content attribute, limited to only known values
+
+  operation TheKnownCrossOriginValueOf(element)
+    let state = TheStateOfTheCrossoriginAttribute(element)
+    if state is ~no CORS~ then return null
+    if state is ~use-credentials~ then return "use-credentials"
+    return "anonymous"
+
+helper UseShadowTree: any `use` element that references something in a subtree that changes
+
+  operation TheUseElementsWhoseSubtreeHas(node)
+    let found = « »
+    for each one in InclusiveDescendants(node.[[node document]])
+      if IsAnSVGElementNamed(one, "use") is true and TheReferencedDocumentSubtree(one) contains node then #append(one, found)
+    return found
+
+helper TermContextElement: the `use` element or the frame that shows a document
+
+  operation TheEmbeddingElementOf(root)
+    let document = root.[[node document]]
+    if document.[[shown by]] is not null then return document.[[shown by]]
+    if document.[[node navigable]] is null or document.[[node navigable]].[[container]] is null then return null
+    return document.[[node navigable]].[[container]]
+
+helper InterfaceGetSVGDocument: the Document object that is referenced
+
+  operation TheDocumentReferencedBy(element)
+    let document = ContentDocument(element)
+    if document is null then return ~none~
+    return document
+
+# Viewports and matrices.
+
+helper ComputingAViewportsTransform: “the min-x, min-y, width and height values of the viewBox attribute”
+
+  operation TheValuesOfTheViewBoxAttributeOf(element)
+    let box = TheViewBoxOf(element)
+    return « box.[[x]], box.[[y]], box.[[width]], box.[[height]] »
+
+helper ComputingAViewportsTransform: “the position and size of the element”: its place is in the system that it is in already
+
+  operation ThePositionAndSizeOf(element)
+    if IsAnSVGElementNamed(element, "marker") is true then return « 0, 0, TheUserUnitsOfAnAttribute(element, "markerWidth"), TheUserUnitsOfAnAttribute(element, "markerHeight") »
+    return « 0, 0, TheUsedWidthOf(element), TheUsedHeightOf(element) »
+
+helper ComputingAViewportsTransform: “the align value of preserveAspectRatio, or `xMidYMid` if preserveAspectRatio is not defined”
+
+  operation TheAlignValueOfPreserveAspectRatioOf(element)
+    return ThePreserveAspectRatioOf(element).[[align]]
+
+helper ComputingAViewportsTransform: “the meetOrSlice value of preserveAspectRatio, or `meet` if preserveAspectRatio is not defined or if meetOrSlice is missing from this value”
+
+  operation TheMeetOrSliceValueOfPreserveAspectRatioOf(element)
+    let value = ThePreserveAspectRatioOf(element).[[meetOrSlice]]
+    if value is ~not specified~ then return "meet"
+    return value
+
+helper SVGFragmentIdentifiersDefinitions: the transform that a box and a ratio give an element
+
+  operation TheTransformOfAViewBox(element, box, ratio)
+    let used = ratio
+    if ratio is ~not specified~ then set used = ThePreserveAspectRatioOf(element)
+    if box is ~not specified~ then return Matrix2D(1, 0, 0, 1, 0, 0)
+    let place = FittedRectangle(box.[[width]] / box.[[height]], Rectangle(0, 0, TheUsedWidthOf(element), TheUsedHeightOf(element)), used.[[align]], used.[[meetOrSlice]])
+    let scaleX = place.[[width]] / box.[[width]]
+    let scaleY = place.[[height]] / box.[[height]]
+    return Matrix2D(scaleX, 0, 0, scaleY, place.[[x]] - box.[[x]] * scaleX, place.[[y]] - box.[[y]] * scaleY)
+
+helper PatternNotes: the transform that the box of a pattern or its template gives the content of a tile
+
+  operation TheTransformOfATemplatesViewBox(pattern, tile)
+    let numbers = ParseAnAttributeValue(pattern, "viewBox", TheTemplateValueOf(pattern, "viewBox"))
+    let ratio = ParseAnAttributeValue(pattern, "preserveAspectRatio", TheTemplateValueOf(pattern, "preserveAspectRatio"))
+    let place = FittedRectangle(numbers[2] / numbers[3], Rectangle(0, 0, tile.[[width]], tile.[[height]]), ratio.[[align]], ratio.[[meetOrSlice]])
+    let scaleX = place.[[width]] / numbers[2]
+    let scaleY = place.[[height]] / numbers[3]
+    return Matrix2D(scaleX, 0, 0, scaleY, place.[[x]] - numbers[0] * scaleX, place.[[y]] - numbers[1] * scaleY)
+
+helper TermImageRenderingRectangle: “fitting” something with an aspect ratio into a rectangle
+
+  operation FittedRectangle(ratio, rectangle, align, meetOrSlice)
+    if align is "none" then return rectangle
+    let width = rectangle.[[width]]
+    let height = width / ratio
+    if (meetOrSlice is "slice" and height < rectangle.[[height]]) or (meetOrSlice is not "slice" and height > rectangle.[[height]]) then
+      set height = rectangle.[[height]]
+      set width = height * ratio
+    let x = rectangle.[[x]]
+    let y = rectangle.[[y]]
+    if ContainsTheString(align, "xMid") is true then set x = x + (rectangle.[[width]] - width) / 2
+    if ContainsTheString(align, "xMax") is true then set x = x + rectangle.[[width]] - width
+    if ContainsTheString(align, "YMid") is true then set y = y + (rectangle.[[height]] - height) / 2
+    if ContainsTheString(align, "YMax") is true then set y = y + rectangle.[[height]] - height
+    return Rectangle(x, y, width, height)
+
+helper __svg__SVGGraphicsElement__getCTM: the matrix that transforms the coordinate space of the current element (including its transform property) to the coordinate space of its closest ancestor SVG viewport: the system that this viewport has its place in
+
+  operation TheMatrixFromTheElementToItsViewport(element)
+    let viewport = TheNearestSVGViewportOf(element)
+    let matrix = TheMatrixInto(viewport, element)
+    if viewport is not null then set matrix = Multiplied(TheMatrixOfAnElementInItsParent(viewport), matrix)
+    return Multiplied(matrix, TheMatrixOfAViewportsContent(element))
+
+helper __svg__SVGGraphicsElement__getCTM: “the coordinate space of the current element”: of one that establishes a viewport that of its content
+
+  operation TheMatrixOfAViewportsContent(element)
+    if EstablishesANewSVGViewport(element) is true then return TheMatrixOfTheContentOf(element)
+    return Matrix2D(1, 0, 0, 1, 0, 0)
+
+helper __svg__SVGGraphicsElement__getCTM: the matrix that transforms the current element's coordinate system to the coordinate system of the viewport of the document
+
+  operation TheMatrixFromTheElementToTheViewportOfTheDocument(element)
+    let outermost = TheOutermostSVGElementOf(element)
+    let matrix = Multiplied(TheMatrixInto(null, element), TheMatrixOfAViewportsContent(element))
+    if outermost is null then return matrix
+    return Multiplied(TheAdditionalTransformOf(outermost), matrix)
+
+helper TransformProperty: the computed value of `transform`, as a matrix around its origin
+
+  operation TheTransformPropertyAsAMatrix(element)
+    let value = TheComputedValueOf(element, "transform")
+    if value is ~none~ then return Matrix2D(1, 0, 0, 1, 0, 0)
+    let origin = TheTransformOriginOf(element)
+    let moved = Multiplied(Matrix2D(1, 0, 0, 1, origin[0], origin[1]), TheMatrixOfATransformList(value))
+    return Multiplied(moved, Matrix2D(1, 0, 0, 1, 0 - origin[0], 0 - origin[1]))
+
+helper TransformProperty: the place of `transform-origin` in the box that `transform-box` names
+
+  operation TheTransformOriginOf(element)
+    let origin = TheComputedValueOf(element, "transform-origin")
+    let kind = TheComputedValueOf(element, "transform-box")
+    if kind is one of (~fill-box~, ~stroke-box~, ~content-box~, ~border-box~) then
+      let box = TheBoundingBoxOf(element, ~object~)
+      return « box.[[x]] + ResolvedAgainst(origin[0], box.[[width]]), box.[[y]] + ResolvedAgainst(origin[1], box.[[height]]) »
+    return « ResolvedAgainst(origin[0], TheWidthForPercentages(element)), ResolvedAgainst(origin[1], TheHeightForPercentages(element)) »
+
+helper __svg__SVGGraphicsElement__getCTM: not able to resolve the style on the element, which the engines can for every element of a document
+
+  operation CanTheStyleBeResolved(element)
+    return IsConnected(element)
+
+helper InterfaceSVGSVGElement: “the 2x3 matrix that represents the document's magnification and panning transform”
+
+  operation TheMagnificationAndPanningTransformFor(object)
+    let element = object
+    if object is an Object with slot [[SVGPoint]] then set element = object.[[associated element]]
+    return element.[[node document]].[[magnification and panning transform]]
+
+helper SizingSVGInCSS: the ‘width’ sizing property
+
+  operation TheWidthPropertyOf(element)
+    return ThePixelsOrTheValueOf(element, "width")
+
+helper SizingSVGInCSS: the ‘height’ sizing property
+
+  operation TheHeightPropertyOf(element)
+    return ThePixelsOrTheValueOf(element, "height")
+
+helper SizingSVGInCSS: “absolute values”: a length that needs no box
+
+  operation ThePixelsOrTheValueOf(element, name)
+    let value = TheComputedValueOf(element, name)
+    if value is ~auto~ or IsAPercentage(value) is true then return value
+    return TheLengthInPixelsOf(value, element)
+
+helper SizingSVGInCSS: “the ‘width’ and ‘height’ sizing properties on the svg element are both absolute values”
+
+  operation IsAnAbsoluteValue(value)
+    return IsACSSNumber(value)
+
+helper SizingSVGInCSS: “an SVG View is active”
+
+  operation IsAnSVGViewActive(document)
+    if document.[[view]] is ~none~ then return false
+    if document.[[view]].[[viewBox]] is ~not specified~ or document.[[view]].[[viewBox]] is TheViewBoxOf(DocumentElement(document)) then return false
+    return true
+
+helper SizingSVGInCSS: “the viewbox defined by the active SVG View”
+
+  operation TheViewBoxOfTheActiveSVGView(document)
+    return document.[[view]].[[viewBox]]
+
+helper SizingSVGInCSS: “the viewBox on the svg element is correctly specified”
+
+  operation IsTheViewBoxCorrectlySpecified(element)
+    let box = TheViewBoxOf(element)
+    if box is ~not specified~ then return false
+    if box.[[width]] = 0 or box.[[height]] = 0 then return false
+    return true
+
+helper SymbolAttributes: in the coordinate system of the contents, after application of the viewBox and preserveAspectRatio attributes
+
+  operation InTheCoordinateSystemOfTheContents(element, name, value)
+    let parsed = ParseAnAttributeValue(element, name, value.[[value]])
+    if parsed is ~failure~ then return ~not specified~
+    return ResolvedToUserUnits(parsed, element, name)
+
+helper presentation-attribute-css-value: replace all instances of <length> with [<length> | <number>]
+
+  operation GrammarWithInPlaceOf(grammar, old, new)
+    let result = ""
+    let index = 0
+    while index < #stringLength(grammar)
+      if StartsWith(CodeUnitSubstringToTheEnd(grammar, index), old) is true then
+        set result = #stringConcat(result, new)
+        set index = index + #stringLength(old)
+      else
+        set result = #stringConcat(result, CodeUnitSubstringByPositions(grammar, index, index + 1))
+        set index = index + 1
+    return result
+
+helper presentation-attribute-css-value: the attribute's ‘Value’ in the attribute definition table
+
+  operation TheGrammarOfTheAttributeDefinitionTable(name)
+    if name is "transform" then return "<transform-list>"
+    if #isInTable(~svg2-properties~, "Name", name) then return #tableValue(~svg2-properties~, "Name", name, "Value")
+    return #stringConcat("<'", name, "'>")
+
+helper syntax: the row of an attribute of an element in the tables of this text and of Filter Effects and CSS Masking, null when none has it; without an element the first one with this name
+
+  operation TheRowOfAnAttribute(element, name)
+    for each row in #tableRows(~svg2-attributes~)
+      if row.[[Name]] is name and (element is null or IsAnAttributeOf(element, row.[[Id]]) is true or IsAnAttributeOfManyElements(row.[[Id]]) is true) then return row
+    for each row in TheAttributesOfTheOtherTexts()
+      if element is null and row.[[Name]] is name then return row
+    if element is null then return null
+    if IsAnSVGElementNamedOneOf(element, « "clipPath", "mask" ») is true then
+      for each row in TheAttributesOfTheMaskingElements()
+        if row.[[Name]] is name then return row
+    return TheRowOfAFilterAttribute(element, name)
+
+helper syntax: the attributes that the elements have by a group of attributes, and two that their tables name otherwise
+
+  operation IsAnAttributeOfManyElements(id)
+    if id is one of ("IDAttribute", "LangAttribute", "XMLSpaceAttribute", "SVGElementTabindexAttribute", "SVGElementAutofocusAttribute", "ClassAttribute", "StyleAttribute") then return true
+    if id is one of ("RequiredExtensionsAttribute", "SystemLanguageAttribute", "RoleAttribute", "XLinkHrefAttribute", "XLinkTitleAttribute", "TermViewBox", "TermPreserveAspectRatio") then return true
+    return false
+
+helper syntax: the grammar of an attribute that is no property, with the words behind the table in the place of their names: “<points> = [ <number>+ ]#”, “<min-x>, <min-y>, <width>, <height> = <number>”. A `<length>` of gradients and patterns has percentages and numbers too (docs/spec-issues/svg-attribute-tables.md)
+
+  operation TheGrammarOfAnAttribute(element, name)
+    let row = TheRowOfAnAttribute(element, name)
+    if row is null then return ~a property's~
+    let words = row.[[Value]]
+    if StartsWith(words, "URL") is true or words is one of ("[URL]", "<url>") then return ~a URL~
+    if StartsWith(words, "set of space-separated") is true then return ~tokens between spaces~
+    if StartsWith(words, "set of comma-separated") is true then return ~tokens between commas~
+    if name is "viewBox" then return "<number> ,? <number> ,? <number> ,? <number>"
+    if name is "points" then return "[ <number>+ ]#"
+    if name is "orient" then return "auto | auto-start-reverse | <angle> | <number>"
+    if name is "preserveAspectRatio" then return "defer? [ none | xMinYMin | xMidYMin | xMaxYMin | xMinYMid | xMidYMid | xMaxYMid | xMinYMax | xMidYMax | xMaxYMax ] [ meet | slice ]?"
+    if words is "<number-optional-number>" then return "<number> <number>?"
+    if words is one of ("list of <number>s", "(list of <number>s)", "<list of numbers>") then return "[ [ <number> ,? ]* <number> ]?"
+    if words is "<blend-mode>" then return "normal | multiply | screen | overlay | darken | lighten | color-dodge | color-burn | hard-light | soft-light | difference | exclusion | hue | saturation | color | luminosity"
+    if IsAValueInProse(words) is true then return ~a text~
+    if ContainsTheString(words, "<length>") is true then set words = GrammarWithInPlaceOf(words, "<length>", "[ <length-percentage> | <number> ]")
+    else if ContainsTheString(words, "<length-percentage>") is true and ContainsTheString(words, "<number>") is false then set words = GrammarWithInPlaceOf(words, "<length-percentage>", "[ <length-percentage> | <number> ]")
+    return words
+
+helper syntax: a cell that says in words what a value is, or that it is said elsewhere: such a value is a text until its own steps read it
+
+  operation IsAValueInProse(words)
+    if words is one of ("path data", "<anything>") then return true
+    if StartsWith(words, "(see") is true or EndsWith(words, "]") is true or EndsWith(words, "<filter-primitive-reference>") is true or StartsWith(words, "any value") is true then return true
+    return false
+
+helper syntax: the initial value in a row: ~none~ where it has none, or where it says so in words
+
+  operation TheInitialValueIn(row)
+    let words = row.[[Initial value]]
+    if words is ~empty~ then return TheInitialValueInASentence(row.[[Id]])
+    if words is one of ("(none)", "As if not specified.", "empty", "identity transform", "See above.", "See below", "(see below)", "(see HTML definition of attribute)") then return ~none~
+    if words is "0%, see below" then return "0%"
+    return words
+
+helper SVGObjectInitialization: the interface that a member of an object with a value has
+
+  operation TheTypeOfAnAttribute(attribute)
+    if attribute.[[name]] is one of ("transform", "gradientTransform", "patternTransform") then return "SVGTransformList"
+    let row = TheRowOfAnAttribute(attribute.[[element]], attribute.[[name]])
+    if row is null then return "DOMString"
+    let grammar = row.[[Value]]
+    if grammar is "<number-optional-number>" then return "SVGNumberList"
+    if grammar is one of ("<integer>", "<number>") then return "float"
+    if attribute.[[name]] is "points" then return "SVGPointList"
+    if attribute.[[name]] is "viewBox" then return "SVGRect"
+    if attribute.[[name]] is "preserveAspectRatio" then return "SVGPreserveAspectRatio"
+    if attribute.[[name]] is "orient" then return "SVGAngle"
+    if ContainsTheString(grammar, "]+ ]#") is true and ContainsTheString(grammar, "<length") is true then return "SVGLengthList"
+    if ContainsTheString(grammar, "]+") is true and ContainsTheString(grammar, "<number>") is true then return "SVGNumberList"
+    if StartsWith(grammar, "set of") is true then return "SVGStringList"
+    if ContainsTheString(grammar, "<length") is true then return "SVGLength"
+    if ContainsTheString(grammar, "<number>") is true then return "float"
+    return "DOMString"
+
+helper __svg__SVGAnimatedInteger__baseVal: the implicit second value: the same as the first
+  ignores attribute: the second value of all three is the same as the first
+
+  operation TheImplicitSecondValueOf(attribute, values)
+    return TheFirstNumberOf(values)
+
+helper __svg__SVGAnimatedInteger__baseVal: “the first number”, which is 0 where the attribute says none and has no initial value
+
+  operation TheFirstNumberOf(values)
+    if #isEmpty(values) then return 0 else return values[0]
+
+helper PresentationAttributes: every property that the table names
+
+  operation ThePropertiesWithPresentationAttributes()
+    let names = « »
+    for each row in #tableRows(~PresentationAttributes/table-1~)
+      for each name in SplitOnCommas(row.[[Properties with a presentation attribute]]) do #append(StripLeadingAndTrailingASCIIWhitespace(name), names)
+    return names

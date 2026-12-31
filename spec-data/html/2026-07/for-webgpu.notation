@@ -1,0 +1,128 @@
+# What the objects have that WebGPU's interfaces take from HTML: the data of an image (§8.11.1), and a canvas that belongs to no page (§4.12.5.3).
+
+prose dom-imagedata-data: Initialize the `data` attribute of _imageData_ to _source_.
+
+  fields ImageData
+    [[data]]: anything default null
+
+prose dom-imagedata-width: Initialize the `width` attribute of _imageData_ to _pixelsPerRow_.
+
+  fields ImageData
+    [[width]]: nonnegative integer default 0
+
+prose dom-imagedata-height: Initialize the `height` attribute of _imageData_ to _rows_.
+
+  fields ImageData
+    [[height]]: nonnegative integer default 0
+
+prose dom-imagedata-pixelformat: Initialize the `pixelFormat` attribute of _imageData_ to _settings_[*"pixelFormat"*].
+
+  fields ImageData
+    [[pixelFormat]]: String default "rgba-unorm8"
+
+prose dom-imagedata-colorspace: then initialize the `colorSpace` attribute of _imageData_ to _settings_[*"colorSpace"*].
+
+  fields ImageData
+    [[colorSpace]]: String default "srgb"
+
+prose dom-imagedata-data: Initialize the `data` attribute of _imageData_ to _source_.
+
+  operation get ImageData.data(thisObject)
+    return thisObject.[[data]]
+
+prose dom-imagedata-width: Initialize the `width` attribute of _imageData_ to _pixelsPerRow_.
+
+  operation get ImageData.width(thisObject)
+    return thisObject.[[width]]
+
+prose dom-imagedata-height: Initialize the `height` attribute of _imageData_ to _rows_.
+
+  operation get ImageData.height(thisObject)
+    return thisObject.[[height]]
+
+prose dom-imagedata-pixelformat: Initialize the `pixelFormat` attribute of _imageData_ to _settings_[*"pixelFormat"*].
+
+  operation get ImageData.pixelFormat(thisObject)
+    return thisObject.[[pixelFormat]]
+
+prose dom-imagedata-colorspace: then initialize the `colorSpace` attribute of _imageData_ to _settings_[*"colorSpace"*].
+
+  operation get ImageData.colorSpace(thisObject)
+    return thisObject.[[colorSpace]]
+
+helper initialize-an-imagedata-object: “a new `Uint8ClampedArray` object” that has all of “a new `ArrayBuffer` for its storage”, which is of that many bytes. Where there is no room for it, the steps ask for that
+
+  operation ANewTypedArrayOnItsOwnBuffer(name, byteLength)
+    let buffer = Completion(AllocateArrayBuffer(%ArrayBuffer%, byteLength))
+    if buffer is a throw then return ~could not be allocated~
+    return ! Construct(#intrinsicNamed(#currentRealm(), #stringConcat("%", name, "%")), « buffer.[[Value]] »)
+
+helper dom-imagedata: “transparent black”: each component of the data is 0, in both formats
+
+  operation ClearTheImageDataToTransparentBlack(imageData)
+    let data = imageData.[[data]].[[ViewedArrayBuffer]].[[ArrayBufferData]]
+    let zeros = ! CreateByteDataBlock(#byteCount(data))
+    perform CopyDataBlockBytes(data, 0, zeros, 0, #byteCount(data))
+
+# A canvas that belongs to no page. `initial OffscreenCanvas` (`canvas-state.notation`) says what each of these is at first.
+
+prose offscreencanvas-bitmap: An `OffscreenCanvas` object has an internal bitmap that is initialized when the object is created.
+
+  fields OffscreenCanvas
+    [[bitmap]]: anything default null
+
+prose offscreencanvas-bitmap: The width and height of the bitmap are equal to the values of the `width` and `height` attributes of the `OffscreenCanvas` object.
+
+  fields OffscreenCanvas
+    [[width]]: nonnegative integer default 0
+
+prose offscreencanvas-bitmap: The width and height of the bitmap are equal to the values of the `width` and `height` attributes of the `OffscreenCanvas` object.
+
+  fields OffscreenCanvas
+    [[height]]: nonnegative integer default 0
+
+prose offscreencanvas-context-mode: an `OffscreenCanvas` object also has a context mode, which is initially none
+
+  fields OffscreenCanvas
+    [[context mode]]: anything default ~none~
+
+prose offscreencanvas-context-mode: An `OffscreenCanvas` object can have a rendering context bound to it. Initially, it does not have a bound rendering context.
+
+  fields OffscreenCanvas
+    [[rendering context]]: (null | Object) default null
+
+prose offscreencanvas-placeholder: An `OffscreenCanvas` object may hold a weak reference to a placeholder `canvas` element
+
+  fields OffscreenCanvas
+    [[placeholder canvas element]]: (null | Object) default null
+
+prose offscreencanvas-inherited-lang: An `OffscreenCanvas` object has an internal inherited language and inherited direction set when the `OffscreenCanvas` is created.
+
+  fields OffscreenCanvas
+    [[inherited language]]: anything default ""
+
+prose offscreencanvas-inherited-direction: An `OffscreenCanvas` object has an internal inherited language and inherited direction set when the `OffscreenCanvas` is created.
+
+  fields OffscreenCanvas
+    [[inherited direction]]: String default "ltr"
+
+prose the-offscreencanvas-interface: `OffscreenCanvas` objects are transferable.
+
+  fields OffscreenCanvas
+    [[Detached]]: Boolean default false
+
+prose the-imagebitmap-interface: `ImageBitmap` objects are serializable objects and transferable objects.
+
+  fields ImageBitmap
+    [[Detached]]: Boolean default false
+
+prose the-imagebitmap-interface: An `ImageBitmap` object represents a bitmap image that can be painted to a canvas without undue latency.
+
+  fields ImageBitmap
+    [[bitmap]]: anything default null
+
+helper dom-canvas-getcontext: “the result of following the instructions given in WebGPU's Canvas Rendering section” (WebGPU §21.1)
+  ignores options: WebGPU has no attributes for a context
+
+  operation FollowTheCanvasRenderingOfWebGPU(canvas, options)
+    return CreateAWebgpuContextOnACanvas(canvas)

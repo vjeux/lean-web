@@ -436,6 +436,8 @@ idl_fragment declarations :=
 /-- The algorithms that have the steps of a member and another name than the member's own. -/
 def otherNames : List (Name × Name) :=
   [
+    (n%"CanvasDrawImage.drawImage#2", n%"CanvasDrawImage.drawImageWithASize"),
+    (n%"CanvasDrawImage.drawImage#3", n%"CanvasDrawImage.drawImageWithASource"),
     (n%"CanvasDrawPath.clip#2", n%"CanvasDrawPath.clipOfDomContext2dClipPath"),
     (n%"CanvasDrawPath.fill#2", n%"CanvasDrawPath.fillOfDomContext2dFillPath"),
     (n%"CanvasDrawPath.isPointInPath#2", n%"CanvasDrawPath.isPointInPathOfDomContext2dIspointinpathPath"),
@@ -456,8 +458,8 @@ def firstStates : List (Name × Name × List Name) :=
     (n%"HTMLCanvasElement", n%"initial HTMLCanvasElement", [n%"HTMLCanvasElement", n%"bitmap", n%"canvas context mode", n%"rendering context"]),
     (n%"CanvasRenderingContext2D", n%"initial CanvasRenderingContext2D", [n%"CanvasRenderingContext2D", n%"alpha", n%"canvas", n%"clipping region", n%"color space", n%"color type", n%"context lost", n%"current compositing and blending operator", n%"current filter", n%"current transformation matrix", n%"dash list", n%"desynchronized", n%"direction", n%"drawing state stack", n%"fill style", n%"font", n%"font size of the filter", n%"fontKerning", n%"fontStretch", n%"fontVariantCaps", n%"global alpha", n%"imageSmoothingEnabled", n%"imageSmoothingQuality", n%"language", n%"letter spacing", n%"lineCap", n%"lineDashOffset", n%"lineJoin", n%"lineWidth", n%"miterLimit", n%"output bitmap", n%"path", n%"shadow color", n%"shadowBlur", n%"shadowOffsetX", n%"shadowOffsetY", n%"stroke style", n%"textAlign", n%"textBaseline", n%"textRendering", n%"will read frequently", n%"word spacing"]),
     (n%"OffscreenCanvasRenderingContext2D", n%"initial OffscreenCanvasRenderingContext2D", [n%"OffscreenCanvasRenderingContext2D", n%"alpha", n%"associated OffscreenCanvas object", n%"clipping region", n%"color space", n%"color type", n%"context lost", n%"current compositing and blending operator", n%"current filter", n%"current transformation matrix", n%"dash list", n%"desynchronized", n%"direction", n%"drawing state stack", n%"fill style", n%"font", n%"font size of the filter", n%"fontKerning", n%"fontStretch", n%"fontVariantCaps", n%"global alpha", n%"imageSmoothingEnabled", n%"imageSmoothingQuality", n%"language", n%"letter spacing", n%"lineCap", n%"lineDashOffset", n%"lineJoin", n%"lineWidth", n%"miterLimit", n%"output bitmap", n%"path", n%"shadow color", n%"shadowBlur", n%"shadowOffsetX", n%"shadowOffsetY", n%"stroke style", n%"textAlign", n%"textBaseline", n%"textRendering", n%"will read frequently", n%"word spacing"]),
-    (n%"CanvasGradient", n%"initial CanvasGradient", [n%"CanvasGradient", n%"stops"]),
-    (n%"CanvasPattern", n%"initial CanvasPattern", [n%"CanvasPattern", n%"not origin-clean", n%"transformation matrix"]),
+    (n%"CanvasGradient", n%"initial CanvasGradient", [n%"CanvasGradient", n%"center", n%"circles", n%"kind", n%"line", n%"start angle", n%"stops"]),
+    (n%"CanvasPattern", n%"initial CanvasPattern", [n%"CanvasPattern", n%"image", n%"not origin-clean", n%"repetition", n%"transformation matrix"]),
     (n%"ImageBitmapRenderingContext", n%"initial ImageBitmapRenderingContext", [n%"ImageBitmapRenderingContext", n%"alpha", n%"bitmap mode", n%"canvas", n%"output bitmap"]),
     (n%"OffscreenCanvas", n%"initial OffscreenCanvas", [n%"Detached", n%"OffscreenCanvas", n%"context mode", n%"inherited direction", n%"inherited language", n%"placeholder canvas element", n%"rendering context"]),
     (n%"ImageBitmap", n%"initial ImageBitmap", [n%"Detached", n%"ImageBitmap", n%"bitmap"])]

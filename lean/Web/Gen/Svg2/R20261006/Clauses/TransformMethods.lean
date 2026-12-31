@@ -17,8 +17,9 @@ def «SVGTransform.setTranslate» : Alg :=
     body := .steps
       [
         .return_ 0x01
-          (.call n%"SetAnSVGTransform"
-            [.var n%"thisObject", .lit (.string u%"setTranslate"), .var n%"tx", .var n%"ty"])] }
+          (.returnIfAbrupt
+            (.call n%"SetAnSVGTransform"
+              [.var n%"thisObject", .lit (.string u%"setTranslate"), .var n%"tx", .var n%"ty"]))] }
 
 def «SVGTransform.setScale» : Alg :=
   { id := n%"SVGTransform.setScale",
@@ -30,14 +31,15 @@ def «SVGTransform.setScale» : Alg :=
     body := .steps
       [
         .return_ 0x01
-          (.call n%"SetAnSVGTransform"
-            [
-              .var n%"thisObject",
-              .lit (.string u%"setScale"),
-              .lit (.math 0 1),
-              .lit (.math 0 1),
-              .var n%"sx",
-              .var n%"sy"])] }
+          (.returnIfAbrupt
+            (.call n%"SetAnSVGTransform"
+              [
+                .var n%"thisObject",
+                .lit (.string u%"setScale"),
+                .lit (.math 0 1),
+                .lit (.math 0 1),
+                .var n%"sx",
+                .var n%"sy"]))] }
 
 def «SVGTransform.setRotate» : Alg :=
   { id := n%"SVGTransform.setRotate",
@@ -49,17 +51,18 @@ def «SVGTransform.setRotate» : Alg :=
     body := .steps
       [
         .return_ 0x01
-          (.call n%"SetAnSVGTransform"
-            [
-              .var n%"thisObject",
-              .lit (.string u%"setRotate"),
-              .lit (.math 0 1),
-              .lit (.math 0 1),
-              .lit (.math 0 1),
-              .lit (.math 0 1),
-              .var n%"angle",
-              .var n%"cx",
-              .var n%"cy"])] }
+          (.returnIfAbrupt
+            (.call n%"SetAnSVGTransform"
+              [
+                .var n%"thisObject",
+                .lit (.string u%"setRotate"),
+                .lit (.math 0 1),
+                .lit (.math 0 1),
+                .lit (.math 0 1),
+                .lit (.math 0 1),
+                .var n%"angle",
+                .var n%"cx",
+                .var n%"cy"]))] }
 
 def «SVGTransform.setSkewX» : Alg :=
   { id := n%"SVGTransform.setSkewX",
@@ -71,15 +74,16 @@ def «SVGTransform.setSkewX» : Alg :=
     body := .steps
       [
         .return_ 0x01
-          (.call n%"SetAnSVGTransform"
-            [
-              .var n%"thisObject",
-              .lit (.string u%"setSkewX"),
-              .lit (.math 0 1),
-              .lit (.math 0 1),
-              .lit (.math 0 1),
-              .lit (.math 0 1),
-              .var n%"angle"])] }
+          (.returnIfAbrupt
+            (.call n%"SetAnSVGTransform"
+              [
+                .var n%"thisObject",
+                .lit (.string u%"setSkewX"),
+                .lit (.math 0 1),
+                .lit (.math 0 1),
+                .lit (.math 0 1),
+                .lit (.math 0 1),
+                .var n%"angle"]))] }
 
 def «SVGTransform.setSkewY» : Alg :=
   { id := n%"SVGTransform.setSkewY",
@@ -91,14 +95,15 @@ def «SVGTransform.setSkewY» : Alg :=
     body := .steps
       [
         .return_ 0x01
-          (.call n%"SetAnSVGTransform"
-            [
-              .var n%"thisObject",
-              .lit (.string u%"setSkewY"),
-              .lit (.math 0 1),
-              .lit (.math 0 1),
-              .lit (.math 0 1),
-              .lit (.math 0 1),
-              .var n%"angle"])] }
+          (.returnIfAbrupt
+            (.call n%"SetAnSVGTransform"
+              [
+                .var n%"thisObject",
+                .lit (.string u%"setSkewY"),
+                .lit (.math 0 1),
+                .lit (.math 0 1),
+                .lit (.math 0 1),
+                .lit (.math 0 1),
+                .var n%"angle"]))] }
 
 end Web.Gen.Svg2.R20261006

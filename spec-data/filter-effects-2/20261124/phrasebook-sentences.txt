@@ -1,0 +1,33 @@
+# What sentences of the Filter Effects Module Level 2 say, one by one.
+
+[definitions]
+backdrop-root: condition IsABackdropRoot(element)
+backdrop-root-image: operation TheBackdropRootImageOf(element)
+backdrop-filter-operation: operation TheElementRenderedWithABackdropFilter(element, contents)
+
+[line]
+let root = TheBackdropRootOf(element)
+  Start at the Backdrop Root element that is the nearest ancestor of E.
+let painted = TheContentPaintedBefore(element, root)
+  Paint all content, in painting order, between (and including) the ancestor Backdrop Root element and element E.
+let flat = Record { [[kind]]: ~group~, [[element]]: ~none~, [[layers]]: « painted » }
+  Flatten the painted content into a 2D screen-space buffer.
+return ClippedToTheBorderBox(flat, element)
+  Transform the border box of element E to 2D screen-space, and clip the final painted output to this border quad.
+let buffer = TheBackdropRootImageOf(element)
+  Copy the Backdrop Root Image into a temporary buffer, such as a raster image. Call this buffer T'.
+set buffer = TheFilteredBackdrop(element, buffer)
+  Apply the backdrop-filter's filter operations to the entire contents of T'.
+let system = TheUserCoordinateSystemOf(element)
+  If element B has any transforms (between B and the Backdrop Root), apply the inverse of those transforms to the contents of T'.
+set buffer = ClippedToTheBorderBox(buffer, element)
+  Apply a clip to the contents of T', using the border box of element B, including border-radius if specified. Note that the children of B are not considered for the sizing or location of this clip.
+set buffer = ThePaintedOver(contents, buffer)
+  Draw all of element B, including its background, border, and any children elements, into T'.
+set buffer = TheGroupAfterItsEffects(element, buffer)
+  If element B has any transforms, effects, or clips, apply those to T'.
+return Record { [[kind]]: ~group~, [[element]]: ~none~, [[layers]]: « buffer », [[system]]: system }
+  Composite the contents of T' into element B's parent, using source-over compositing.
+
+[callers]
+DoesABackdropFilterEstablishAContainingBlock: css-position-3#absolute-positioning-containing-block

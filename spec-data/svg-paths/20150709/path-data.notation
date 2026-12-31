@@ -1,0 +1,182 @@
+# A path as a list of its commands: `getPathData`, `setPathData` and `getPathSegmentAtLength`, which Firefox has. The commands are SVG 2's, a letter and its parameters.
+
+prose InterfaceSVGPathData: Returns the sequence of path segments that corresponds to the path data, optionally normalizing the values and segment types.
+
+  operation SVGPathElement.getPathData(thisObject, settings)
+    let commands = TheCommandsInTheAttribute(thisObject)
+    if settings["normalize"] is true then set commands = TheNormalizedCommands(commands)
+    return TheSegmentsFor(commands)
+
+prose InterfaceSVGPathData: If no valid path data exists, returns an empty sequence.
+
+  operation TheCommandsInTheAttribute(element)
+    let attribute = AttributeWith(element, null, "d")
+    if attribute is null then return « »
+    return TheCommandsOf(attribute.[[value]])
+
+prose InterfaceSVGPathData: The sequence of path segments corresponding to the path data.
+
+  operation TheSegmentsFor(commands)
+    let segments = « »
+    for each command in commands do #append(ASegmentFor(command), segments)
+    return segments
+
+helper InterfaceSVGPathSegment: the object for one command
+
+  operation ASegmentFor(command)
+    let segment = NewObject(TheInterface("SVGPathSegment"))
+    set segment.[[command]] = command
+    return segment
+
+prose InterfaceSVGPathSegment: The type of the path segment as specified in the path grammar.
+
+  operation get SVGPathSegment.type(thisObject)
+    let letter = thisObject.[[command]].[[letter]]
+    if letter is "z" then return "Z" else return letter
+
+prose InterfaceSVGPathSegment: The values corresponding to the path segment.
+
+  operation get SVGPathSegment.values(thisObject)
+    return thisObject.[[command]].[[parameters]]
+
+# Only M, L, C and Z.
+
+prose InterfaceSVGPathData: The settings for the operation, if normalize is set to true then the returned sequence of path segments is converted to the base set of absolute commands ('M', 'L', 'C' and 'Z'), with the values adjusted accordingly.
+
+  operation TheNormalizedCommands(commands)
+    let path = NewPath()
+    let pen = Record { [[x]]: 0, [[y]]: 0, [[control point]]: ~none~, [[last]]: ~none~ }
+    for each command in commands do perform DrawACommand(path, pen, command)
+    let normalized = « »
+    for each subpath in path.[[subpaths]] do set normalized = #listConcat(normalized, TheNormalizedCommandsOfASubpath(subpath))
+    return WithoutTheMovesBehindAZ(normalized)
+
+helper InterfaceSVGPathData: “the base set of absolute commands ('M', 'L', 'C' and 'Z')”: those of one subpath
+
+  operation TheNormalizedCommandsOfASubpath(subpath)
+    let start = TheInitialPointOf(subpath)
+    let commands = « Record { [[letter]]: "M", [[parameters]]: start } »
+    for each segment in #drop(subpath.[[segments]], 1)
+      set commands = #listConcat(commands, TheNormalizedCommandsOfASegment(start, segment))
+      set start = segment.[[end]]
+    return commands
+
+helper InterfaceSVGPathData: “with the values adjusted accordingly”: what one segment is with these four
+
+  operation TheNormalizedCommandsOfASegment(start, segment)
+    if segment has field [[closes]] then return « Record { [[letter]]: "Z", [[parameters]]: « » } »
+    if segment.[[kind]] is ~line~ then return « Record { [[letter]]: "L", [[parameters]]: segment.[[end]] } »
+    if segment.[[kind]] is ~arc~ then return TheCurvesOfAnArc(segment)
+    let points = segment.[[control points]]
+    if segment.[[kind]] is ~cubic~ then return « ACurve(points[0], points[1], segment.[[end]]) »
+    return « ACurve(MixedPoints(start, points[0], 2 / 3), MixedPoints(segment.[[end]], points[0], 2 / 3), segment.[[end]]) »
+
+helper InterfaceSVGPathData: a `C` with its three points
+
+  operation ACurve(first, second, end)
+    return Record { [[letter]]: "C", [[parameters]]: « first[0], first[1], second[0], second[1], end[0], end[1] » }
+
+helper InterfaceSVGPathData: the curves near an arc, one for each quarter of a turn that it has begun
+
+  operation TheCurvesOfAnArc(arc)
+    let whole = arc.[[end angle]] - arc.[[start angle]]
+    let count = 0 - #floor(0 - #abs(whole) * 2 / Pi())
+    let angle = whole / count
+    let handle = 4 / 3 * TheTangentOf(angle / 4)
+    let curves = « »
+    for each index in TheExclusiveRange(0, count) do #append(TheCurveOfAPartOfAnArc(arc.[[ellipse]], arc.[[start angle]] + index * angle, angle, handle), curves)
+    return curves
+
+helper InterfaceSVGPathData: the curve whose ends and directions are those of a part of an ellipse
+
+  operation TheCurveOfAPartOfAnArc(ellipse, from, angle, handle)
+    let start = « TheCosineOf(from), TheSineOf(from) »
+    let end = « TheCosineOf(from + angle), TheSineOf(from + angle) »
+    let first = « start[0] - handle * start[1], start[1] + handle * start[0] »
+    let second = « end[0] + handle * end[1], end[1] - handle * end[0] »
+    return ACurve(ThePlaceOnAnEllipse(ellipse, first), ThePlaceOnAnEllipse(ellipse, second), ThePlaceOnAnEllipse(ellipse, end))
+
+helper InterfaceSVGPathData: a point of the unit circle's plane in that of an ellipse
+
+  operation ThePlaceOnAnEllipse(ellipse, point)
+    let turned = Rotated(« point[0] * ellipse.[[major-axis radius]], point[1] * ellipse.[[minor-axis radius]] », ellipse.[[rotation]])
+    return « turned[0] + ellipse.[[center]][0], turned[1] + ellipse.[[center]][1] »
+
+helper InterfaceSVGPathData: a subpath that begins where the one before was closed needs no `M`
+
+  operation WithoutTheMovesBehindAZ(commands)
+    let kept = « »
+    let start = ~none~
+    for each command in commands
+      let isBehindAZ = false
+      if not #isEmpty(kept) and #last(kept).[[letter]] is "Z" and command.[[letter]] is "M" and IsAnArcLeftOut(command.[[parameters]], start) is true then set isBehindAZ = true
+      if command.[[letter]] is "M" then set start = command.[[parameters]]
+      if isBehindAZ is false then #append(command, kept)
+    return kept
+
+# A new path.
+
+prose InterfaceSVGPathData: Sets the sequence of path segments as the new path data.
+
+  operation SVGPathElement.setPathData(thisObject, pathData)
+    let commands = TheValidCommandsOf(pathData)
+    if #isEmpty(commands) then return RemoveAnAttributeByName(thisObject, "d")
+    return SetAnAttributeValue(thisObject, "d", TheSerializationOfCommands(commands))
+
+prose InterfaceSVGPathData: The sequence of path segments.
+
+  operation TheValidCommandsOf(segments)
+    let commands = « »
+    for each segment in segments
+      let letter = segment["type"]
+      if #isEmpty(commands) and letter is not one of ("M", "m") then return commands
+      if IsAValidSegment(letter, segment["values"]) is false then return commands
+      #append(Record { [[letter]]: letter, [[parameters]]: segment["values"] }, commands)
+    return commands
+
+helper InterfaceSVGPathData: whether a letter has as many values as the grammar asks for, with 0 and 1 for its flags
+
+  operation IsAValidSegment(letter, values)
+    if letter is one of ("Z", "z") then
+      if #isEmpty(values) then return true else return false
+    let kinds = TheParametersOfACommand(letter)
+    if #isEmpty(kinds) or #listLength(kinds) is not #listLength(values) then return false
+    for each index in TheExclusiveRange(0, #listLength(kinds))
+      if kinds[index] is ~flag~ and values[index] is not one of (0, 1) then return false
+    return true
+
+# How the attribute is written the text doesn't say: with a space between letters and numbers, as Firefox does (docs/open-points.md).
+
+prose InterfaceSVGPathData: Sets the sequence of path segments as the new path data.
+
+  operation TheSerializationOfCommands(commands)
+    let parts = « »
+    for each command in commands
+      if command.[[letter]] is "z" then #append("Z", parts) else #append(command.[[letter]], parts)
+      set parts = #listConcat(parts, NumbersInCSSSyntaxClosestTo(command.[[parameters]]))
+    return Concatenate(parts, " ")
+
+# The segment at a distance.
+
+prose InterfaceSVGPathElement: The path segment, or null.
+
+  operation SVGPathElement.getPathSegmentAtLength(thisObject, distance)
+    let commands = TheCommandsInTheAttribute(thisObject)
+    if #isEmpty(commands) then return null
+    let length = TheLengthOfAPath(ThePathOfTheFirstCommands(commands, #listLength(commands)))
+    return ASegmentFor(commands[TheIndexOfTheCommandAt(commands, #clamp(distance, 0, length))])
+
+helper InterfaceSVGPathElement: the first command with which the path is at least as long as the distance
+
+  operation TheIndexOfTheCommandAt(commands, distance)
+    for each index in TheExclusiveRange(0, #listLength(commands))
+      if distance <= TheLengthOfAPath(ThePathOfTheFirstCommands(commands, index + 1)) then return index
+    return ~none~
+
+helper InterfaceSVGPathElement: the path that ends with a command
+
+  operation ThePathOfTheFirstCommands(commands, count)
+    let path = NewPath()
+    let pen = Record { [[x]]: 0, [[y]]: 0, [[control point]]: ~none~, [[last]]: ~none~ }
+    for each command in #take(commands, count) do perform DrawACommand(path, pen, command)
+    return path

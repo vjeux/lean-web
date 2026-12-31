@@ -1,0 +1,542 @@
+# A filter works on images. An image is `filter image { [[pixels]], [[width]], [[height]], [[space]], [[subregion]], [[is tainted]], [[is constant]] }`: the colors of its pixels row by
+# row, each « red, green, blue, opacity » from 0 to 1 with the opacity multiplied in. All images of one filter have the pixels of its filter region, whose sides are along the axes of the
+# user coordinate system of the element. A process is what the filter is applied to: `filter process { [[picture]], [[element]], [[region]], [[scale]], [[width]], [[height]], … }`.
+
+prose FilterProperty: Conceptually, any parts of the drawing are effected by filter operations. This includes any content, background, borders, text decoration, outline and visible scrolling mechanism of the element to which the filter is applied, and those of its descendants. The filter operations are applied in the element's local coordinate system.
+
+  operation TheColorOfAFilteredPictureAt(picture, point)
+    if picture.[[image]] is ~nothing drawn~ then return « 0, 0, 0, 0 »
+    let place = InTheSystemBefore(picture.[[system]], point)
+    let x = #floor((place[0] - picture.[[region]].[[x]]) * picture.[[scale]][0])
+    let y = #floor((place[1] - picture.[[region]].[[y]]) * picture.[[scale]][1])
+    return TheUnpremultiplied(ThePixelOfAnImageAt(picture.[[image]], x, y))
+
+helper FilterProperty: the picture of an element after its filters, with its pixels computed once
+
+  operation APictureWithFilters(layer, filter, region, element, edgeMode)
+    let process = AFilterProcess(layer, InWholePixels(region, TheUserCoordinateSystemOf(element)), element, edgeMode)
+    let image = TheResultOfAFilterList(filter, TheSourceGraphic(process), process)
+    if image is not ~nothing drawn~ then set image = ConvertedToTheSpace(image, ~sRGB~)
+    return Record { [[kind]]: ~filtered~, [[image]]: image, [[region]]: process.[[region]], [[scale]]: process.[[scale]], [[system]]: TheUserCoordinateSystemOf(element) }
+
+helper FilterProperty: what a list of filters makes of a bitmap whose color each point has by _colorAt_, as a canvas has it (HTML §4.12.5.1.21): one pixel is one user unit
+
+  operation TheImageOfAFilterList(filters, colorAt, region, element, colorSpace)
+    let process = filter process { [[picture]]: ~a bitmap~, [[element]]: element, [[region]]: region, [[scale]]: « 1, 1 », [[width]]: region.[[width]], [[height]]: region.[[height]], [[edge mode]]: "none", [[filter]]: ~none~, [[results]]: MapOf(), [[last]]: ~none~, [[source]]: ~none~ }
+    let source = AnImage(process, ~sRGB~, steps(given x, y: return ThePremultiplied(ThePixelInSRGB(colorAt.(x + region.[[x]] + 1 / 2, y + region.[[y]] + 1 / 2), colorSpace))))
+    let image = TheResultOfAFilterList(filters, source, process)
+    if image is ~nothing drawn~ then return image
+    return ConvertedToTheSpace(image, ~sRGB~)
+
+helper FilterProperty: a color of a bitmap, given as a list or as one of CSS Color
+
+  operation ThePixelInSRGB(color, colorSpace)
+    if color is not a List then return TheSRGBComponentsOf(color)
+    if colorSpace is "srgb" then return color
+    return TheSRGBComponentsOf(AColor(colorSpace, #take(color, 3), color[3], "color"))
+
+helper FilterProperty: functions whose lengths are in pixels, by the size of a font: “these must be interpreted relative to the computed value of the 'font-size' property … at the time that the attribute is set” (HTML)
+
+  operation TheFunctionsWithLengthsInPixels(functions, fontSize)
+    if functions is not a List then return functions
+    let out = « »
+    for each function in functions
+      let argument = function.[[arguments]][0]
+      if function.[[name]] is "blur" then set argument = InPixelsByAFontSize(argument, fontSize)
+      if function.[[name]] is "drop-shadow" then set argument = Record { [[color]]: argument.[[color]], [[offset-x]]: InPixelsByAFontSize(argument.[[offset-x]], fontSize), [[offset-y]]: InPixelsByAFontSize(argument.[[offset-y]], fontSize), [[blur]]: InPixelsByAFontSize(argument.[[blur]], fontSize) }
+      #append(filter function { [[name]]: function.[[name]], [[arguments]]: « argument » }, out)
+    return out
+
+helper FilterProperty: a length in pixels, where `em` is the size of a font and `ex` the half of it
+
+  operation InPixelsByAFontSize(length, fontSize)
+    if length is not a Record or length has no field [[unit]] then return length
+    if length.[[unit]] is "em" then return TheUserUnits(length.[[value]] * fontSize)
+    if length.[[unit]] is "ex" then return TheUserUnits(length.[[value]] * fontSize / 2)
+    return TheUserUnits(TheLengthInPixelsOf(length, null))
+
+helper operating-coordinate-space: “all filter primitives should operate in a device dependent coordinate space”: a region that has whole pixels of the canvas, which stand along the axes of the element's system unless that is turned
+
+  operation InWholePixels(region, matrix)
+    let scaleX = TheLengthOfAVector(matrix.[[a]], matrix.[[b]])
+    let scaleY = TheLengthOfAVector(matrix.[[c]], matrix.[[d]])
+    if scaleX = 0 or scaleY = 0 then return region
+    let across = TheFirstPixelAlong(matrix.[[a]], matrix.[[b]], matrix.[[e]])
+    let down = TheFirstPixelAlong(matrix.[[d]], matrix.[[c]], matrix.[[f]])
+    let left = #floor(region.[[x]] * scaleX - across) + across
+    let top = #floor(region.[[y]] * scaleY - down) + down
+    let right = TheNextIntegerFrom((region.[[x]] + region.[[width]]) * scaleX - across) + across
+    let bottom = TheNextIntegerFrom((region.[[y]] + region.[[height]]) * scaleY - down) + down
+    return Rectangle(left / scaleX, top / scaleY, (right - left) / scaleX, (bottom - top) / scaleY)
+
+helper operating-coordinate-space: how far the origin of an element's system is from the edge of a pixel, in pixels, along an axis that isn't turned
+
+  operation TheFirstPixelAlong(along, other, moved)
+    if other != 0 then return 0
+    if along > 0 then return 0 - moved else return moved
+
+prose operating-coordinate-space: To provide high quality rendering, all filter primitives should operate in a device dependent coordinate space, the operating coordinate space, taking device pixel density, user space transformations and zooming into account. To provide a platform independent alignment, attribute and property values are often relative to a coordinate system described by the primitiveUnits attribute. User agents must scale these relative attributes and properties to the operating coordinate space.
+
+  operation AFilterProcess(layer, region, element, edgeMode)
+    let matrix = TheUserCoordinateSystemOf(element)
+    let scaleX = TheLengthOfAVector(matrix.[[a]], matrix.[[b]])
+    let scaleY = TheLengthOfAVector(matrix.[[c]], matrix.[[d]])
+    return filter process { [[picture]]: layer, [[element]]: element, [[region]]: region, [[scale]]: « scaleX, scaleY », [[width]]: TheNextIntegerFrom(#max(region.[[width]], 0) * scaleX), [[height]]: TheNextIntegerFrom(#max(region.[[height]], 0) * scaleY), [[edge mode]]: edgeMode, [[filter]]: ~none~, [[results]]: MapOf(), [[last]]: ~none~, [[source]]: ~none~ }
+
+helper FilterEffectsRegion: how long a vector is
+
+  operation TheLengthOfAVector(x, y)
+    return TheSquareRootOf(x * x + y * y)
+
+prose FilterProperty: The first filter function or filter reference in the list takes the element (SourceGraphic) as the input image. Subsequent operations take the output from the previous filter function or filter reference as the input image. filter element reference functions can specify an alternate input, but still uses the previous output as its SourceGraphic.
+
+  operation TheResultOfAFilterList(functions, source, process)
+    if functions is ~none~ or IsTheChainIgnored(functions, process.[[element]]) is true then return source
+    let image = source
+    for each function in functions
+      if function.[[name]] is "url" then
+        set image = TheResultOfAFilterElement(TheFilterThatAURLNames(function.[[arguments]][0], process.[[element]]), image, process)
+        if image is ~nothing drawn~ then return ~nothing drawn~
+      else set image = TheResultOfAFilterFunction(function, image, process)
+    return image
+
+prose FilterProperty: A filter reference to a filter element. For example url(commonfilters.svg#filter). If the filter references a non-existent object or the referenced object is not a filter element, then the whole filter chain is ignored. No filter is applied to the object.
+
+  operation IsTheChainIgnored(functions, element)
+    for each function in functions
+      if function.[[name]] is "url" and TheFilterThatAURLNames(function.[[arguments]][0], element) is ~none~ then return true
+    return false
+
+helper FilterProperty: the `filter` element that a reference names
+
+  operation TheFilterThatAURLNames(url, element)
+    let target = ProcessAURLReference(TheURLReference(element, "filter", url), element, "filter")
+    if target is ~unresolved~ or target is ~invalid~ or IsAnSVGElementNamed(target, "filter") is false then return ~none~
+    return target
+
+prose FilterProperty: A value other than none for the filter property results in the creation of a containing block for absolute and fixed positioned descendants unless the element it applies to is a document root element in the current browsing context. The list of functions are applied in the order provided.
+
+  operation IsAContainingBlockForPositionedDescendants(element)
+    if TheComputedValueOf(element, "filter") is ~none~ then return false
+    if element is DocumentElement(element.[[node document]]) then return false
+    return true
+
+prose origin-restrictions: User agents must use the potentially CORS-enabled fetch method defined by the specification for the filter property. When fetching, user agents must use *"Anonymous"* mode, set the referrer source to the stylesheet's URL and set the origin to the URL of the containing document. If this results in network errors, the effect is as if the value none had been specified.
+
+  operation TheRequestForAFilter(url, element, styleSheet)
+    let request = CreateAPotentialCORSRequest(url, "", ~Anonymous~)
+    set request.[[client]] = element.[[node document]].[[Realm]].[[HostDefined]]
+    set request.[[referrer]] = styleSheet.[[location]]
+    set request.[[origin]] = OriginOfURL(element.[[node document]].[[URL]])
+    return request
+
+# The region.
+
+prose FilterEffectsRegion: These attributes define a rectangular region on the canvas to which this filter applies.
+
+  operation TheRegionOfAFilterElement(filter, element)
+    let units = TheValueOfAnAttribute(filter, "filterUnits")
+    let x = InFilterUnits(units, TheValueOfAnAttribute(filter, "x"), element, ~horizontal~)
+    let y = InFilterUnits(units, TheValueOfAnAttribute(filter, "y"), element, ~vertical~)
+    let width = InFilterUnits(units, TheValueOfAnAttribute(filter, "width"), element, ~horizontal~)
+    let height = InFilterUnits(units, TheValueOfAnAttribute(filter, "height"), element, ~vertical~)
+    if units is "objectBoundingBox" then
+      let box = TheObjectBoundingBoxOf(element)
+      return Rectangle(box.[[x]] + x, box.[[y]] + y, width, height)
+    return Rectangle(x, y, width, height)
+
+prose FilterEffectsRegion: If filterUnits is equal to objectBoundingBox, then x, y, width, height represent fractions or percentages of the bounding box on the referencing element (see object bounding box units).
+
+  operation InFilterUnits(units, value, element, direction)
+    if units is "userSpaceOnUse" then return InUserUnits(value, element, direction)
+    let box = TheObjectBoundingBoxOf(element)
+    if direction is ~horizontal~ then let side = box.[[width]] else let side = box.[[height]]
+    if IsACSSPercentage(value) is true then return value.[[percentage]] * side / 100
+    if IsACSSNumber(value) is true then return value * side
+    return InUserUnits(value, element, direction) * side
+
+prose filter-region-for-shorthands: All shorthand filters implemented with filter primitives in the previous subsection must have a UA defined filter region. The filter region must cover the visual content of an element including overflowing content, graphical control elements such as scrollbars, border/border-image, box-shadow, text-shadow and outline. Furthermore, if a shorthand filter expands this visible area like it is the case for <blur()> or <drop-shadow()> the filter region must cover this area as well.
+
+  operation TheRegionForAShorthand(function, element, region)
+    if function.[[name]] is "blur" then
+      let radius = 3 * TheLengthInPixelsOf(function.[[arguments]][0], element)
+      return AWiderRectangle(region, radius, radius)
+    if function.[[name]] is not "drop-shadow" then return region
+    let shadow = function.[[arguments]][0]
+    let radius = 3 * TheLengthInPixelsOf(shadow.[[blur]], element)
+    let moved = Rectangle(region.[[x]] + TheLengthInPixelsOf(shadow.[[offset-x]], element), region.[[y]] + TheLengthInPixelsOf(shadow.[[offset-y]], element), region.[[width]], region.[[height]])
+    return TheUnionBoxOf(region, AWiderRectangle(moved, radius, radius))
+
+helper filter-region-for-shorthands: a rectangle with more on each side
+
+  operation AWiderRectangle(box, dx, dy)
+    return Rectangle(box.[[x]] - dx, box.[[y]] - dy, box.[[width]] + 2 * dx, box.[[height]] + 2 * dy)
+
+prose filter-region: A filter element can define a filter region on the canvas to which a given filter effect applies and can provide a resolution for any intermediate continuous tone images used to process any raster-based filter primitives. The filter element has the following attributes which work together to define the filter region:
+
+  operation TheFilterRegionOf(functions, element)
+    let region = TheVisualContentBoxOf(element)
+    for each function in functions
+      if function.[[name]] is "url" then
+        let filter = TheFilterThatAURLNames(function.[[arguments]][0], element)
+        if filter is not ~none~ then set region = TheUnionBoxOf(region, TheRegionOfAFilterElement(filter, element))
+      else set region = TheRegionForAShorthand(function, element, region)
+    return region
+
+helper filter-region-for-shorthands: “the visual content of an element including overflowing content”: of SVG with strokes, markers and text; of a box what CSS paints for it
+
+  operation TheVisualContentBoxOf(element)
+    if IsAnSVGElement(element) is true and IsTheOutermostSVGElement(element) is false then return ComputeABoundingBox(element, Matrix2D(1, 0, 0, 1, 0, 0), true, true, true, false)
+    return TheInkOverflowAreaOf(element)
+
+# The filter element.
+
+prose FilterPrimitiveTree: Only the primary filter primitive tree contributes to the filter process. Implementations may chose to ignore all other possible filter primitive trees.
+
+  operation TheResultOfAFilterElement(filter, source, process)
+    if IsAnEffectIgnoredForItsBox(TheValueOfAnAttribute(filter, "filterUnits"), process.[[element]]) is true then return source
+    let primitives = ThePrimitivesOf(filter)
+    if #listLength(primitives) = 0 then return ~nothing drawn~
+    let own = #copy(process)
+    set own.[[filter]] = filter
+    set own.[[results]] = MapOf()
+    set own.[[source]] = ClippedToARectangle(source, InPixels(TheRegionOfAFilterElement(filter, process.[[element]]), process))
+    set own.[[last]] = own.[[source]]
+    for each primitive in primitives
+      let image = TheResultOfAPrimitive(primitive, own)
+      if AttributeWith(primitive, null, "result") is not null then perform MapSet(own.[[results]], AttributeWith(primitive, null, "result").[[value]], image)
+      set own.[[last]] = image
+    return own.[[last]]
+
+prose FilterPrimitiveTree: If a filter element has no filter primitive tree then the element the filter applies to does not get rendered.
+
+  operation ThePrimitivesOf(filter)
+    let primitives = « »
+    for each child in filter.[[children]]
+      if IsAFilterPrimitive(child) is true then #append(child, primitives)
+    return primitives
+
+prose definitions: The set of elements that control the output of a filter element, particularly: feSpotLight, feBlend, feColorMatrix, feComponentTransfer, feComposite, feConvolveMatrix, feDiffuseLighting, feDisplacementMap, feDropShadow, feFlood, feGaussianBlur, feImage, feMerge, feMorphology, feOffset, feSpecularLighting, feTile, feTurbulence.
+
+  operation IsAFilterPrimitive(node)
+    if IsAnSVGElement(node) is false then return false
+    for each row in #tableRows(~filter-effects-elements~)
+      if row.[[Name]] is node.[[local name]] and row.[[Categories]] contains "filter primitive" then return true
+    return false
+
+prose FilterPrimitiveSubRegion: The filter primitive subregion acts as a hard clip clipping rectangle on the filter primitive result.
+
+  operation TheResultOfAPrimitive(element, process)
+    let inputs = TheInputsOf(element, process)
+    let subregion = TheSubregionOf(element, inputs, process)
+    if IsAPrimitiveDisabled(subregion) is true then
+      let nothing = ATransparentImage(process)
+      set nothing.[[subregion]] = subregion
+      return nothing
+    let space = TheColorSpaceOfAPrimitive(element)
+    let converted = « »
+    for each input in inputs do #append(ConvertedToTheSpace(input, space), converted)
+    let image = TheEffectOfAPrimitive(element, converted, inputs, subregion, process)
+    let clipped = ClippedToARectangle(image, InPixels(subregion, process))
+    set clipped.[[subregion]] = subregion
+    set clipped.[[is tainted]] = IsTainted(element, inputs)
+    set clipped.[[is constant]] = false
+    return clipped
+
+helper FilterPrimitivesOverview: each filter primitive by the name of its element
+
+  operation TheEffectOfAPrimitive(element, images, inputs, subregion, process)
+    let name = element.[[local name]]
+    let space = TheColorSpaceOfAPrimitive(element)
+    if name is "feBlend" then return FeBlend(images[0], images[1], TheValueOfAnAttribute(element, "mode"), process)
+    if name is "feColorMatrix" then return FeColorMatrix(images[0], element, process)
+    if name is "feComponentTransfer" then return FeComponentTransfer(images[0], element, process)
+    if name is "feComposite" then
+      if TheValueOfAnAttribute(element, "operator") is "arithmetic" then return FeCompositeArithmetic(images[0], images[1], element, process)
+      return FeComposite(TheValueOfAnAttribute(element, "operator"), images[0], images[1], process)
+    if name is "feConvolveMatrix" then return FeConvolveMatrix(images[0], element, process)
+    if name is "feDiffuseLighting" or name is "feSpecularLighting" then return Lighted(images[0], element, process)
+    if name is "feDisplacementMap" then return FeDisplacementMap(inputs[0], images[1], inputs[1].[[is tainted]], element, process)
+    if name is "feDropShadow" then return TheResultOfFeDropShadow(images[0], element, process)
+    if name is "feFlood" then return FeFlood(TheFloodColorOf(element), TheFloodOpacityOf(element), space, process)
+    if name is "feGaussianBlur" then return FeGaussianBlur(images[0], TheStandardDeviationsOf(element, process), TheEdgeModeOf(element), process)
+    if name is "feImage" then return FeImage(element, subregion, process)
+    if name is "feMerge" then return FeMerge(images, process)
+    if name is "feMorphology" then return FeMorphology(images[0], element, process)
+    if name is "feOffset" then return FeOffset(images[0], InPrimitiveUnits(element, "dx", ~horizontal~, process), InPrimitiveUnits(element, "dy", ~vertical~, process), process)
+    if name is "feTile" then return FeTile(images[0], process)
+    return FeTurbulence(element, subregion, space, process)
+
+# The attributes that all primitives have.
+
+prose FilterPrimitiveSubRegion: x, y, width and height default to the union (i.e., tightest fitting bounding box) of the subregions defined for all referenced nodes. If there are no referenced nodes (e.g., for feImage or feTurbulence), or one or more of the referenced nodes is a standard input (one of SourceGraphic, SourceAlpha, BackgroundImage, BackgroundAlpha, FillPaint or StrokePaint), or for feTile (which is special because its principal function is to replicate the referenced node in X and Y and thereby produce a usually larger result), the default subregion is 0%, 0%, 100%, 100%, where as a special-case the percentages are relative to the dimensions of the filter region, thus making the default filter primitive subregion equal to the filter region.
+
+  operation TheSubregionOf(element, inputs, process)
+    let region = TheRegionOfAFilterElement(process.[[filter]], process.[[element]])
+    let box = region
+    if IsTheDefaultSubregionTheUnionOf(element, inputs) is true then
+      set box = inputs[0].[[subregion]]
+      for each input in inputs do set box = TheUnionBoxOf(box, input.[[subregion]])
+    if AttributeWith(element, null, "x") is not null then set box = Rectangle(TheSideOfASubregion(element, "x", ~horizontal~, process), box.[[y]], box.[[width]], box.[[height]])
+    if AttributeWith(element, null, "y") is not null then set box = Rectangle(box.[[x]], TheSideOfASubregion(element, "y", ~vertical~, process), box.[[width]], box.[[height]])
+    if AttributeWith(element, null, "width") is not null then set box = Rectangle(box.[[x]], box.[[y]], TheSideOfASubregion(element, "width", ~horizontal~, process), box.[[height]])
+    if AttributeWith(element, null, "height") is not null then set box = Rectangle(box.[[x]], box.[[y]], box.[[width]], TheSideOfASubregion(element, "height", ~vertical~, process))
+    return box
+
+helper FilterPrimitiveSubRegion: “If there are no referenced nodes …, or one or more of the referenced nodes is a standard input …, or for feTile”
+
+  operation IsTheDefaultSubregionTheUnionOf(element, inputs)
+    if #listLength(inputs) = 0 or IsAnSVGElementNamed(element, "feTile") is true then return false
+    for each input in inputs
+      if input.[[subregion]] is ~the filter region~ then return false
+    return true
+
+prose CommonAttributes: The minimum x coordinate for the subregion which restricts calculation and rendering of the given filter primitive. See filter primitive subregion.
+
+  operation TheSideOfASubregion(element, name, direction, process)
+    let value = TheValueOfAnAttribute(element, name)
+    let units = TheValueOfAnAttribute(process.[[filter]], "primitiveUnits")
+    let box = TheObjectBoundingBoxOf(process.[[element]])
+    if units is "objectBoundingBox" then
+      let side = InFilterUnits(units, value, process.[[element]], direction)
+      if name is "x" then return box.[[x]] + side
+      if name is "y" then return box.[[y]] + side
+      return side
+    return InUserUnits(value, process.[[element]], direction)
+
+prose FilterPrimitiveSubRegion: If the filter primitive subregion has a negative or zero width or height, the effect of the filter primitive is disabled.
+
+  operation IsAPrimitiveDisabled(subregion)
+    if subregion.[[width]] <= 0 or subregion.[[height]] <= 0 then return true
+    return false
+
+prose CommonAttributes: Identifies input for the given filter primitive. The value can be either one of six keywords or can be a string which matches a previous result attribute value within the same filter element. If no value is provided and this is the first filter primitive, then this filter primitive will use SourceGraphic as its input. If no value is provided and this is a subsequent filter primitive, then this filter primitive will use the result from the previous filter primitive as its input.
+
+  operation TheInputFor(element, name, process)
+    let attribute = AttributeWith(element, null, name)
+    if attribute is null then return process.[[last]]
+    let standard = TheStandardInput(attribute.[[value]], process)
+    if standard is not ~none~ then return standard
+    if MapHas(process.[[results]], attribute.[[value]]) is true then return process.[[results]][attribute.[[value]]]
+    return process.[[last]]
+
+helper FilterPrimitivesOverview: the images that a primitive needs: `in`, for some `in2`, for feMerge those of its nodes, and none for feFlood, feImage and feTurbulence
+
+  operation TheInputsOf(element, process)
+    let name = element.[[local name]]
+    if name is one of ("feFlood", "feImage", "feTurbulence") then return « »
+    if name is "feMerge" then return TheInputsOfTheMergeNodes(element, process)
+    if name is one of ("feBlend", "feComposite", "feDisplacementMap") then return « TheInputFor(element, "in", process), TheInputFor(element, "in2", process) »
+    return « TheInputFor(element, "in", process) »
+
+prose CommonAttributes: This keyword represents the graphics elements that were the original input into the filter element. For raster effects filter primitives, the graphics elements will be rasterized into an initially clear RGBA raster in image space. Pixels left untouched by the original graphic will be left clear. The image is specified to be rendered in linear RGBA pixels. The alpha channel of this image captures any anti-aliasing specified by SVG. (Since the raster is linear, the alpha channel of this image will represent the exact percent coverage of each pixel.)
+
+  operation TheSourceGraphic(process)
+    let color = steps(given x, y: return ThePremultiplied(TheColorAt(process.[[picture]], ThePlaceOfAPixel(x, y, process))))
+    let image = AnImage(process, ~sRGB~, color)
+    set image.[[is tainted]] = true
+    return image
+
+prose CommonAttributes: This keyword represents the value of the fill property on the target element for the filter effect. The FillPaint image has conceptually infinite extent. Frequently this image is opaque everywhere, but it might not be if the *"paint"* itself has alpha, as in the case of a gradient or pattern which itself includes transparent or semi-transparent parts. If fill references a paint server, then the coordinate space of the paint server is the coordinate space defined for the filtered object. E.g if the paint server requires to use the objectBoundingBox of the object, the object bounding box of the filtered object defines the reference size of the paint server. If the paint server requires to use the userSpaceOnUse, the nearest viewport in the local coordinate system of the filtered object defines the reference size of the paint server.
+
+  operation TheStandardInput(keyword, process)
+    if keyword is "SourceGraphic" then return process.[[source]]
+    if keyword is "SourceAlpha" then return TheAlphaChannelOf(process.[[source]], process)
+    if keyword is "FillPaint" then return ThePaintAsAnImage("fill", process)
+    if keyword is "StrokePaint" then return ThePaintAsAnImage("stroke", process)
+    return ~none~
+
+prose CommonAttributes: This keyword represents the graphics elements that were the original input into the filter element. SourceAlpha has all of the same rules as SourceGraphic except that only the alpha channel is used. The input image is an RGBA image consisting of implicitly black color values for the RGB channels, but whose alpha channel is the same as SourceGraphic.
+
+  operation TheAlphaChannelOf(image, process)
+    let color = steps(given x, y: return « 0, 0, 0, ThePixelOfAnImageAt(image, x, y)[3] »)
+    let alpha = AnImage(process, image.[[space]], color)
+    set alpha.[[is tainted]] = image.[[is tainted]]
+    return alpha
+
+helper CommonAttributes: “The FillPaint image has conceptually infinite extent.”
+
+  operation ThePaintAsAnImage(property, process)
+    let element = process.[[element]]
+    let paint = ThePaintOf(element, property)
+    let opacity = TheComputedValueOf(element, #stringConcat(property, "-opacity"))
+    let color = steps(given x, y: return ThePremultiplied(WithTheAlphaTimes(TheColorOfAPaintAt(paint, ThePlaceOfAPixelInUserUnits(x, y, process)), opacity)))
+    if paint.[[kind]] is ~none~ then set color = steps(given x, y: return « 0, 0, 0, 0 »)
+    let image = AnImage(process, ~sRGB~, color)
+    set image.[[is tainted]] = true
+    if paint.[[kind]] is ~none~ or paint.[[kind]] is ~color~ then set image.[[is constant]] = true
+    return image
+
+prose FilterElement: If primitiveUnits is equal to objectBoundingBox, then any length values within the filter definitions represent fractions or percentages of the bounding box on the referencing element (see object bounding box units). Note that if only one number was specified in a <number-optional-number> value this number is expanded out before the primitiveUnits computation takes place.
+
+  operation InPrimitiveUnits(element, name, direction, process)
+    return ALengthInPrimitiveUnits(TheValueOfAnAttribute(element, name), direction, process)
+
+helper FilterElement: a length in user units, a fraction of the box when `primitiveUnits` says so
+
+  operation ALengthInPrimitiveUnits(value, direction, process)
+    if TheValueOfAnAttribute(process.[[filter]], "primitiveUnits") is "userSpaceOnUse" then return value
+    let box = TheObjectBoundingBoxOf(process.[[element]])
+    if direction is ~horizontal~ then return value * box.[[width]]
+    if direction is ~vertical~ then return value * box.[[height]]
+    return value * TheSquareRootOf((box.[[width]] * box.[[width]] + box.[[height]] * box.[[height]]) / 2)
+
+# Pixels.
+
+prose FilterPrimitivesOverviewIntro: Sometimes filter primitives result in undefined pixels. For example, filter primitive feOffset can shift an image down and to the right, leaving undefined pixels at the top and left. In these cases, the undefined pixels are set to transparent black.
+
+  operation ThePixelOfAnImageAt(image, x, y)
+    if x < 0 or y < 0 or x >= image.[[width]] or y >= image.[[height]] then return « 0, 0, 0, 0 »
+    return image.[[pixels]][y * image.[[width]] + x]
+
+prose FilterPrimitivesOverviewIntro: The RGBA result from each filter primitive will be clamped into the allowable ranges for colors and opacity values. Thus, for example, the result from a given filter primitive will have any negative color values or opacity values adjusted up to color/opacity of zero.
+
+  operation ClampedColor(color)
+    let alpha = #clamp(color[3], 0, 1)
+    return « #clamp(color[0], 0, alpha), #clamp(color[1], 0, alpha), #clamp(color[2], 0, alpha), alpha »
+
+helper FilterPrimitivesOverviewIntro: an image with the color of each pixel
+
+  operation AnImage(process, space, color)
+    let pixels = « »
+    for each y in TheExclusiveRange(0, process.[[height]])
+      for each x in TheExclusiveRange(0, process.[[width]]) do #append(ClampedColor(color.(x, y)), pixels)
+    return filter image { [[pixels]]: pixels, [[width]]: process.[[width]], [[height]]: process.[[height]], [[space]]: space, [[subregion]]: ~the filter region~, [[is tainted]]: false, [[is constant]]: false }
+
+prose CommonAttributes: A negative or zero value must disable the effect of the given filter primitive (i.e., the result is a transparent black image).
+
+  operation ATransparentImage(process)
+    return AnImage(process, ~sRGB~, steps(given x, y: return « 0, 0, 0, 0 »))
+
+prose FilterPrimitivesOverviewIntro: Unless otherwise stated, all image filters operate on premultiplied RGBA samples. Some filters like feColorMatrix and feComponentTransfer work more naturally on non-premultiplied data. For the time of the filter operation, all color values must temporarily be transformed to the required color multiplication of the current filter.
+
+  operation TheUnpremultiplied(color)
+    if color[3] = 0 then return « 0, 0, 0, 0 »
+    return « color[0] / color[3], color[1] / color[3], color[2] / color[3], color[3] »
+
+helper FilterPrimitivesOverviewIntro: a color with its opacity multiplied in
+
+  operation ThePremultiplied(color)
+    return « color[0] * color[3], color[1] * color[3], color[2] * color[3], color[3] »
+
+prose FilterPrimitivesOverviewIntro: The color space in which a particular filter primitive performs its operations is determined by the value of the property color-interpolation-filters on the given filter primitive. A different property, color-interpolation determines the color space for other color operations. Because these two properties have different initial values (color-interpolation-filters has an initial value of linearRGB whereas color-interpolation has an initial value of sRGB), in some cases to achieve certain results (e.g., when coordinating gradient interpolation with a filtering operation) it will be necessary to explicitly set color-interpolation to linearRGB or color-interpolation-filters to sRGB on particular elements. Note that the examples below do not explicitly set either color-interpolation or color-interpolation-filters, so the initial values for these properties apply to the examples.
+
+  operation TheColorSpaceOfAPrimitive(element)
+    let value = TheComputedValueOf(element, "color-interpolation-filters")
+    if value is ~linearrgb~ then return ~linearRGB~
+    if value is ~auto~ then return TheSpaceForAutoInFilters()
+    return ~sRGB~
+
+helper FilterPrimitivesOverviewIntro: the same image with the numbers of another space
+
+  operation ConvertedToTheSpace(image, space)
+    if image.[[space]] is space then return image
+    let pixels = « »
+    for each color in image.[[pixels]] do #append(ThePremultiplied(AColorInTheSpace(TheUnpremultiplied(color), space)), pixels)
+    let converted = #copy(image)
+    set converted.[[pixels]] = pixels
+    set converted.[[space]] = space
+    return converted
+
+helper FilterPrimitivesOverviewIntro: a color of sRGB in linearRGB, or the other way
+
+  operation AColorInTheSpace(color, space)
+    if space is ~linearRGB~ then return « LinearFromSRGB(color[0]), LinearFromSRGB(color[1]), LinearFromSRGB(color[2]), color[3] »
+    return « SRGBFromLinear(color[0]), SRGBFromLinear(color[1]), SRGBFromLinear(color[2]), color[3] »
+
+prose FilterEffectsRegion: The bounds of this rectangle act as a hard clipping region for each filter primitive included with a given filter element; thus, if the effect of a given filter primitive would extend beyond the bounds of the rectangle (this sometimes happens when using a feGaussianBlur filter primitive with a very large stdDeviation), parts of the effect will get clipped.
+
+  operation ClippedToARectangle(image, box)
+    let pixels = « »
+    for each y in TheExclusiveRange(0, image.[[height]])
+      for each x in TheExclusiveRange(0, image.[[width]])
+        if DoesARectangleReachAPixel(box, x, y) is true then #append(ThePixelOfAnImageAt(image, x, y), pixels) else #append(« 0, 0, 0, 0 », pixels)
+    let clipped = #copy(image)
+    set clipped.[[pixels]] = pixels
+    return clipped
+
+helper FilterEffectsRegion: “The bounds of this rectangle act as a hard clipping region”: whether any part of a pixel is inside of it. Which pixels at an edge that goes through them are the filter's the text doesn't say; browsers take every one that it touches
+
+  operation DoesARectangleReachAPixel(box, x, y)
+    if box.[[x]] >= x + 1 or box.[[y]] >= y + 1 then return false
+    if box.[[x]] + box.[[width]] <= x or box.[[y]] + box.[[height]] <= y then return false
+    return true
+
+helper FilterEffectsRegion: a rectangle of the user coordinate system in the pixels of the images
+
+  operation InPixels(box, process)
+    if box is ~the filter region~ then return Rectangle(0, 0, process.[[width]], process.[[height]])
+    let sx = process.[[scale]][0]
+    let sy = process.[[scale]][1]
+    return Rectangle((box.[[x]] - process.[[region]].[[x]]) * sx, (box.[[y]] - process.[[region]].[[y]]) * sy, box.[[width]] * sx, box.[[height]] * sy)
+
+helper FilterEffectsRegion: the middle of a pixel in the user coordinate system
+
+  operation ThePlaceOfAPixelInUserUnits(x, y, process)
+    return « process.[[region]].[[x]] + (x + 1 / 2) / process.[[scale]][0], process.[[region]].[[y]] + (y + 1 / 2) / process.[[scale]][1] »
+
+helper FilterEffectsRegion: the middle of a pixel on the canvas
+
+  operation ThePlaceOfAPixel(x, y, process)
+    let place = ThePlaceOfAPixelInUserUnits(x, y, process)
+    return TransformedPoint(place[0], place[1], TheUserCoordinateSystemOf(process.[[element]]))
+
+helper ColorInterpolationFiltersProperty: the color of an image between the middles of its pixels
+
+  operation TheInterpolatedPixelAt(image, x, y)
+    let column = #floor(x)
+    let row = #floor(y)
+    let across = x - column
+    let down = y - row
+    let top = TheMixtureOf(ThePixelOfAnImageAt(image, column, row), ThePixelOfAnImageAt(image, column + 1, row), across)
+    let bottom = TheMixtureOf(ThePixelOfAnImageAt(image, column, row + 1), ThePixelOfAnImageAt(image, column + 1, row + 1), across)
+    return TheMixtureOf(top, bottom, down)
+
+helper ColorInterpolationFiltersProperty: so much of the second color as `part` says, and the rest of the first
+
+  operation TheMixtureOf(first, second, part)
+    let mixed = « »
+    for each index in TheExclusiveRange(0, 4) do #append(first[index] * (1 - part) + second[index] * part, mixed)
+    return mixed
+
+# What may not be seen.
+
+prose tainted-filter-primitives: Every filter primitive that has a *"tainted"* flagged filter primitive as input must be flagged as *"tainted"* as well.
+
+  operation IsTainted(element, inputs)
+    if some input in inputs satisfies (input.[[is tainted]] is true) then return true
+    let name = element.[[local name]]
+    if name is one of ("feFlood", "feDropShadow") then return DoesAPropertyComputeToCurrentColor(element, "flood-color")
+    if name is one of ("feDiffuseLighting", "feSpecularLighting") then return DoesAPropertyComputeToCurrentColor(element, "lighting-color")
+    if name is "feImage" then return IsTheImagePrivate(element)
+    return false
+
+prose tainted-filter-primitives: feFlood when the specified value of the flood-color property computes to currentColor,
+
+  operation DoesAPropertyComputeToCurrentColor(element, name)
+    let declaration = TheDeclarationThatWinsFor(element, name)
+    if declaration is ~none~ then return false
+    if declaration.[[value]] is ~currentcolor~ then return true
+    return false
+
+prose tainted-filter-primitives: feImage, when the <url> reference points to an element or fetches a resource with the fetching mode No-CORS and
+
+  operation IsTheImagePrivate(element)
+    if TheReferencedElementOf(element) is not null then return true
+    let setting = AttributeWith(element, null, "crossorigin")
+    if setting is not null then return false
+    let url = TheAbsoluteURLOf(TheURLReferenceAttributeOf(element))
+    if url is ~failure~ or IsSameOrigin(OriginOfURL(url), element.[[node document]].[[origin]]) is true then return false
+    return true
+
+open ColorInterpolationFiltersProperty: Indicates that the user agent can choose either the sRGB or linearRGB spaces for filter effects color operations. This option indicates that the author doesn't require that color operations occur in a particular color space.
+  chosen: sRGB, as Chromium and WebKit; Firefox takes linearRGB
+
+  operation TheSpaceForAutoInFilters()
+    return ~sRGB~
+
+
+helper FilterEffectsRegion: a number, or the next integer above it
+
+  operation TheNextIntegerFrom(x)
+    return 0 - #floor(0 - x)

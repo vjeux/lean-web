@@ -27,13 +27,30 @@ import Web.Gen.Svg2.R20261006.Clauses.BulkSizingSVGInCSS
 import Web.Gen.Svg2.R20261006.Clauses.BulkStrokeDashing
 import Web.Gen.Svg2.R20261006.Clauses.BulkStrokeShape
 import Web.Gen.Svg2.R20261006.Clauses.BulkSynchronizingReflectedValues
-import Web.Gen.Svg2.R20261006.Clauses.BulkTSpanAttributes
 import Web.Gen.Svg2.R20261006.Clauses.BulkTextLayoutAlgorithm
 import Web.Gen.Svg2.R20261006.Clauses.BulkEventProcessing
 import Web.Gen.Svg2.R20261006.Clauses.BulkSyntax
+import Web.Gen.Svg2.R20261006.Clauses.Characters
+import Web.Gen.Svg2.R20261006.Clauses.Constants
 import Web.Gen.Svg2.R20261006.Clauses.Definitions
+import Web.Gen.Svg2.R20261006.Clauses.Document
+import Web.Gen.Svg2.R20261006.Clauses.Elsewhere
+import Web.Gen.Svg2.R20261006.Clauses.Geometry
+import Web.Gen.Svg2.R20261006.Clauses.Linking
+import Web.Gen.Svg2.R20261006.Clauses.PaintingParts
+import Web.Gen.Svg2.R20261006.Clauses.Painting
+import Web.Gen.Svg2.R20261006.Clauses.Paths
+import Web.Gen.Svg2.R20261006.Clauses.Reflecting
+import Web.Gen.Svg2.R20261006.Clauses.Rendering
+import Web.Gen.Svg2.R20261006.Clauses.Shapes
+import Web.Gen.Svg2.R20261006.Clauses.State
+import Web.Gen.Svg2.R20261006.Clauses.Structure
 import Web.Gen.Svg2.R20261006.Clauses.Tables
+import Web.Gen.Svg2.R20261006.Clauses.Text
 import Web.Gen.Svg2.R20261006.Clauses.TransformMethods
+import Web.Gen.Svg2.R20261006.Clauses.Types
+import Web.Gen.Svg2.R20261006.Clauses.Values
+import Web.Gen.Svg2.R20261006.Clauses.NewStructs
 
 /-! The tables of Scalable Vector Graphics (SVG) 2, 20261006, and its program. -/
 
@@ -43,137 +60,1575 @@ open Ecma Ecma.Notation
 
 /-- The algorithms, by id. -/
 def algs : NameMap Alg :=
-  .node n%"SynchronizeAReflectingObject" «SynchronizeAReflectingObject»
-    (.node n%"SVGTransform.setRotate" «SVGTransform.setRotate»
-      (.node n%"get SVGLength.value" «get SVGLength.value»
-        (.node n%"initial SVGNumber" «initial SVGNumber»
-          (.node n%"initial SVGAngle" «initial SVGAngle»
-            (.node n%"TheDashPositions" «TheDashPositions»
-              (.node n%"TheCapShape" «TheCapShape» .leaf .leaf)
-              (.node n%"TheLineJoinShape" «TheLineJoinShape» .leaf .leaf))
-            (.node n%"initial SVGLength" «initial SVGLength»
-              (.node n%"SetAnSVGTransform" «SetAnSVGTransform» .leaf .leaf) .leaf))
-          (.node n%"ComputeABoundingBox" «ComputeABoundingBox»
-            (.node n%"set SVGAngle.value" «set SVGAngle.value»
-              (.node n%"get SVGAngle.value" «get SVGAngle.value» .leaf .leaf) .leaf)
-            (.node n%"SVGLengthList.clear" «SVGLengthList.clear»
-              (.node n%"IsAnSVGElementNamed" «IsAnSVGElementNamed» .leaf .leaf) .leaf)))
-        (.node n%"SVGTransform.setSkewX" «SVGTransform.setSkewX»
-          (.node n%"initial SVGTransform" «initial SVGTransform»
-            (.node n%"set SVGNumber.value" «set SVGNumber.value»
-              (.node n%"set SVGLength.value" «set SVGLength.value» .leaf .leaf)
-              (.node n%"TheShiftOfACharacter" «TheShiftOfACharacter» .leaf .leaf))
-            (.node n%"SVGTransform.setScale" «SVGTransform.setScale»
-              (.node n%"SVGLengthList.getItem" «SVGLengthList.getItem» .leaf .leaf) .leaf))
-          (.node n%"get SVGTransform.type" «get SVGTransform.type»
-            (.node n%"get SVGAngle.unitType" «get SVGAngle.unitType»
-              (.node n%"SVGTransform.setSkewY" «SVGTransform.setSkewY» .leaf .leaf) .leaf)
-            (.node n%"SVGTransform.setMatrix" «SVGTransform.setMatrix»
-              (.node n%"CombineTwoDashPatterns" «CombineTwoDashPatterns» .leaf .leaf) .leaf))))
-      (.node n%"SVGGraphicsElement.getCTM" «SVGGraphicsElement.getCTM»
-        (.node n%"SVGLengthList.appendItem" «SVGLengthList.appendItem»
-          (.node n%"AttachAListElementObject" «AttachAListElementObject»
-            (.node n%"get SVGLength.unitType" «get SVGLength.unitType»
-              (.node n%"TheUsedValuesOfRxAndRy" «TheUsedValuesOfRxAndRy» .leaf .leaf)
-              (.node n%"get SVGTransform.angle" «get SVGTransform.angle» .leaf .leaf))
-            (.node n%"IsAnSVGElementNamedOneOf" «IsAnSVGElementNamedOneOf»
-              (.node n%"DetachAListElementObject" «DetachAListElementObject» .leaf .leaf) .leaf))
-          (.node n%"SetTheURLOfAnSVGAElement" «SetTheURLOfAnSVGAElement»
-            (.node n%"SVGLengthList.removeItem" «SVGLengthList.removeItem»
-              (.node n%"SVGLengthList.initialize" «SVGLengthList.initialize» .leaf .leaf) .leaf)
-            (.node n%"initial DOMPoint of svg2" «initial DOMPoint of svg2»
-              (.node n%"TheEquivalentPathOfARect" «TheEquivalentPathOfARect» .leaf .leaf) .leaf)))
-        (.node n%"get SVGAngle.valueAsString" «get SVGAngle.valueAsString»
-          (.node n%"UpdateHrefOfAnSVGAElement" «UpdateHrefOfAnSVGAElement»
-            (.node n%"SVGTransform.setTranslate" «SVGTransform.setTranslate»
-              (.node n%"SVGLengthList.replaceItem" «SVGLengthList.replaceItem» .leaf .leaf)
-              (.node n%"TheIntrinsicAspectRatioOf" «TheIntrinsicAspectRatioOf» .leaf .leaf))
-            (.node n%"ProcessAUserInterfaceEvent" «ProcessAUserInterfaceEvent»
-              (.node n%"ComputeTheShapeOfTheStroke" «ComputeTheShapeOfTheStroke» .leaf .leaf) .leaf))
-          (.node n%"get SVGLength.valueAsString" «get SVGLength.valueAsString»
-            (.node n%"ParseAPresentationAttribute" «ParseAPresentationAttribute»
-              (.node n%"set SVGAngle.valueAsString" «set SVGAngle.valueAsString» .leaf .leaf) .leaf)
+  .node n%"TheShapeWithTheCorners" «TheShapeWithTheCorners»
+    (.node n%"WasBegunByAnEvent" «WasBegunByAnEvent»
+      (.node n%"TheNamespaceOf" «TheNamespaceOf»
+        (.node n%"IsACSSLength" «IsACSSLength»
+          (.node n%"Multiplied" «Multiplied»
+            (.node n%"DrawAnArc" «DrawAnArc»
+              (.node n%"IsAShape" «IsAShape»
+                (.node n%"InPairs" «InPairs»
+                  (.node n%"Stroke" «Stroke»
+                    (.node n%"Point" «Point» (.node n%"Fill" «Fill» .leaf .leaf) .leaf)
+                    (.node n%"HasCaps" «HasCaps» (.node n%"Turned" «Turned» .leaf .leaf) .leaf))
+                  (.node n%"Rotated" «Rotated»
+                    (.node n%"Matched" «Matched» (.node n%"IsDrawn" «IsDrawn» .leaf .leaf) .leaf)
+                    (.node n%"Absolute" «Absolute» .leaf .leaf)))
+                (.node n%"ACSSAngle" «ACSSAngle»
+                  (.node n%"MaskedBy" «MaskedBy»
+                    (.node n%"IsParsed" «IsParsed» (.node n%"IsInside" «IsInside» .leaf .leaf) .leaf)
+                    (.node n%"TheArcOf" «TheArcOf» .leaf .leaf))
+                  (.node n%"CanScroll" «CanScroll»
+                    (.node n%"BaseValOf" «BaseValOf» (.node n%"AsANumber" «AsANumber» .leaf .leaf)
+                      .leaf) (.node n%"ClippedBy" «ClippedBy» .leaf .leaf))))
+              (.node n%"ACSSLength" «ACSSLength»
+                (.node n%"PointPlus" «PointPlus»
+                  (.node n%"IsPresent" «IsPresent»
+                    (.node n%"IsPainted" «IsPainted» (.node n%"HasDashes" «HasDashes» .leaf .leaf)
+                      .leaf) (.node n%"MatchedBy" «MatchedBy» .leaf .leaf))
+                  (.node n%"TheRoleOf" «TheRoleOf»
+                    (.node n%"TheFlagAt" «TheFlagAt» (.node n%"Rectangle" «Rectangle» .leaf .leaf)
+                      .leaf) (.node n%"TheTextOf" «TheTextOf» .leaf .leaf)))
+                (.node n%"IsADataURL" «IsADataURL»
+                  (.node n%"FilteredBy" «FilteredBy»
+                    (.node n%"AddAMarker" «AddAMarker»
+                      (.node n%"ACSSNumber" «ACSSNumber» .leaf .leaf) .leaf)
+                    (.node n%"FormsALink" «FormsALink» .leaf .leaf))
+                  (.node n%"IsRelative" «IsRelative»
+                    (.node n%"IsNegative" «IsNegative»
+                      (.node n%"IsATextHit" «IsATextHit» .leaf .leaf) .leaf)
+                    (.node n%"MappedWith" «MappedWith» .leaf .leaf)))))
+            (.node n%"MemberNames" «MemberNames»
+              (.node n%"DrawALineTo" «DrawALineTo»
+                (.node n%"TheTitleOf" «TheTitleOf»
+                  (.node n%"TheImageOf" «TheImageOf»
+                    (.node n%"TheColorAt" «TheColorAt»
+                      (.node n%"SelectText" «SelectText» .leaf .leaf) .leaf)
+                    (.node n%"TheStopsOf" «TheStopsOf»
+                      (.node n%"ThePaintOf" «ThePaintOf» .leaf .leaf) .leaf))
+                  (.node n%"ANewSVGRect" «ANewSVGRect»
+                    (.node n%"ToThePower" «ToThePower»
+                      (.node n%"TheUnionOf" «TheUnionOf» .leaf .leaf) .leaf)
+                    (.node n%"CanBeFilled" «CanBeFilled» .leaf .leaf)))
+                (.node n%"IsATextNode" «IsATextNode»
+                  (.node n%"IsACSSAngle" «IsACSSAngle»
+                    (.node n%"InUserUnits" «InUserUnits»
+                      (.node n%"InTheUnitOf" «InTheUnitOf» .leaf .leaf) .leaf)
+                    (.node n%"IsAShapeHit" «IsAShapeHit» .leaf .leaf))
+                  (.node n%"IsOnTheFill" «IsOnTheFill»
+                    (.node n%"IsImmutable" «IsImmutable»
+                      (.node n%"IsAnElement" «IsAnElement» .leaf .leaf) .leaf)
+                    (.node n%"MatchedText" «MatchedText» .leaf .leaf))))
+              (.node n%"TheNumberOf" «TheNumberOf»
+                (.node n%"TheCenterOf" «TheCenterOf»
+                  (.node n%"SkippedSign" «SkippedSign»
+                    (.node n%"RotatedBack" «RotatedBack»
+                      (.node n%"MixedPoints" «MixedPoints» .leaf .leaf) .leaf)
+                    (.node n%"TheCapShape" «TheCapShape» .leaf .leaf))
+                  (.node n%"TheMarkerOf" «TheMarkerOf»
+                    (.node n%"TheLayersOf" «TheLayersOf»
+                      (.node n%"TheChunksOf" «TheChunksOf» .leaf .leaf) .leaf)
+                    (.node n%"TheNumberAt" «TheNumberAt» .leaf .leaf)))
+                (.node n%"AnEmptyShape" «AnEmptyShape»
+                  (.node n%"TheTriangle" «TheTriangle»
+                    (.node n%"TheStrokeOf" «TheStrokeOf»
+                      (.node n%"ThePointsOf" «ThePointsOf» .leaf .leaf) .leaf)
+                    (.node n%"TheValuesIn" «TheValuesIn» .leaf .leaf))
+                  (.node n%"EachWithEach" «EachWithEach»
+                    (.node n%"DrawACommand" «DrawACommand»
+                      (.node n%"AnInstanceOf" «AnInstanceOf» .leaf .leaf) .leaf)
+                    (.node n%"InUnitLength" «InUnitLength» .leaf .leaf))))))
+          (.node n%"ResolvedColor" «ResolvedColor»
+            (.node n%"TheOpacityOf" «TheOpacityOf»
+              (.node n%"ReadOneSetOf" «ReadOneSetOf»
+                (.node n%"IsInTheShape" «IsInTheShape»
+                  (.node n%"IsAnArcALine" «IsAnArcALine»
+                    (.node n%"IsAHyperlink" «IsAHyperlink»
+                      (.node n%"IsACSSNumber" «IsACSSNumber» .leaf .leaf) .leaf)
+                    (.node n%"IsBesideABox" «IsBesideABox»
+                      (.node n%"IsAnImageHit" «IsAnImageHit» .leaf .leaf) .leaf))
+                  (.node n%"PaintInOrder" «PaintInOrder»
+                    (.node n%"OnePointLess" «OnePointLess»
+                      (.node n%"IsZeroLength" «IsZeroLength» .leaf .leaf) .leaf)
+                    (.node n%"PercentageOf" «PercentageOf» .leaf .leaf)))
+                (.node n%"TheBandAlong" «TheBandAlong»
+                  (.node n%"SetTheTextOf" «SetTheTextOf»
+                    (.node n%"ReversedPath" «ReversedPath»
+                      (.node n%"ReversedList" «ReversedList» .leaf .leaf) .leaf)
+                    (.node n%"TheAdvanceOf" «TheAdvanceOf» .leaf .leaf))
+                  (.node n%"TheItemsFrom" «TheItemsFrom»
+                    (.node n%"TheIndexesOf" «TheIndexesOf»
+                      (.node n%"TheCornersOf" «TheCornersOf» .leaf .leaf) .leaf)
+                    (.node n%"TheKeywordIn" «TheKeywordIn» .leaf .leaf))))
+              (.node n%"InUserUnitsOf" «InUserUnitsOf»
+                (.node n%"TheTextFound" «TheTextFound»
+                  (.node n%"TheStretchOf" «TheStretchOf»
+                    (.node n%"TheSVGViewOf" «TheSVGViewOf»
+                      (.node n%"ThePictureOf" «ThePictureOf» .leaf .leaf) .leaf)
+                    (.node n%"TheTangentOf" «TheTangentOf» .leaf .leaf))
+                  (.node n%"TheXMLBaseOf" «TheXMLBaseOf»
+                    (.node n%"TheViewBoxOf" «TheViewBoxOf»
+                      (.node n%"TheUserUnits" «TheUserUnits» .leaf .leaf) .leaf)
+                    (.node n%"AddASegmentTo" «AddASegmentTo» .leaf .leaf)))
+                (.node n%"IsOnTheCanvas" «IsOnTheCanvas»
+                  (.node n%"IsAddressable" «IsAddressable»
+                    (.node n%"IsAPercentage" «IsAPercentage»
+                      (.node n%"IntrinsicSize" «IntrinsicSize» .leaf .leaf) .leaf)
+                    (.node n%"IsClippedAway" «IsClippedAway» .leaf .leaf))
+                  (.node n%"LinkIntoAView" «LinkIntoAView»
+                    (.node n%"IsWithinOneOf" «IsWithinOneOf»
+                      (.node n%"IsOnTheStroke" «IsOnTheStroke» .leaf .leaf) .leaf)
+                    (.node n%"PaintedInside" «PaintedInside» .leaf .leaf)))))
+            (.node n%"TheXMLSpaceOf" «TheXMLSpaceOf»
+              (.node n%"TheMIMETypeOf" «TheMIMETypeOf»
+                (.node n%"TheElementsIn" «TheElementsIn»
+                  (.node n%"TheCommandsOf" «TheCommandsOf»
+                    (.node n%"TheBaseURLFor" «TheBaseURLFor»
+                      (.node n%"SetTheValueOf" «SetTheValueOf» .leaf .leaf) .leaf)
+                    (.node n%"TheEdgesAmong" «TheEdgesAmong»
+                      (.node n%"TheDocumentOf" «TheDocumentOf» .leaf .leaf) .leaf))
+                  (.node n%"TheJoinsAlong" «TheJoinsAlong»
+                    (.node n%"TheFeaturesOf" «TheFeaturesOf»
+                      (.node n%"TheEndPointOf" «TheEndPointOf» .leaf .leaf) .leaf)
+                    (.node n%"TheLanguageOf" «TheLanguageOf» .leaf .leaf)))
+                (.node n%"TheTabindexOf" «TheTabindexOf»
+                  (.node n%"ThePropertyOf" «ThePropertyOf»
+                    (.node n%"ThePositionOf" «ThePositionOf»
+                      (.node n%"TheMatrixInto" «TheMatrixInto» .leaf .leaf) .leaf)
+                    (.node n%"TheRequestFor" «TheRequestFor» .leaf .leaf))
+                  (.node n%"TheUnionBoxOf" «TheUnionBoxOf»
+                    (.node n%"TheTextBefore" «TheTextBefore»
+                      (.node n%"TheTemplateOf" «TheTemplateOf» .leaf .leaf) .leaf)
+                    (.node n%"TheVerticesOf" «TheVerticesOf» .leaf .leaf))))
+              (.node n%"KeepAnObjectIn" «KeepAnObjectIn»
+                (.node n%"IsAnActiveLink" «IsAnActiveLink»
+                  (.node n%"CanHaveMarkers" «CanHaveMarkers»
+                    (.node n%"AddTheCommands" «AddTheCommands»
+                      (.node n%"ACSSPercentage" «ACSSPercentage» .leaf .leaf) .leaf)
+                    (.node n%"HalfWayBetween" «HalfWayBetween» .leaf .leaf))
+                  (.node n%"IsAnSVGElement" «IsAnSVGElement»
+                    (.node n%"IsAnArcLeftOut" «IsAnArcLeftOut»
+                      (.node n%"IsAnAncestorOf" «IsAnAncestorOf» .leaf .leaf) .leaf)
+                    (.node n%"IsNotDisplayed" «IsNotDisplayed» .leaf .leaf)))
+                (.node n%"TheCSSLayoutOf" «TheCSSLayoutOf»
+                  (.node n%"SRGBFromLinear" «SRGBFromLinear»
+                    (.node n%"MatchedInOrder" «MatchedInOrder»
+                      (.node n%"LinearFromSRGB" «LinearFromSRGB» .leaf .leaf) .leaf)
+                    (.node n%"TheBaseValueOf" «TheBaseValueOf» .leaf .leaf))
+                  (.node n%"TheGlyphCellOf" «TheGlyphCellOf»
+                    (.node n%"TheEndCircleOf" «TheEndCircleOf»
+                      (.node n%"TheCharwidthOf" «TheCharwidthOf» .leaf .leaf) .leaf)
+                    (.node n%"TheItemsBefore" «TheItemsBefore» .leaf .leaf)))))))
+        (.node n%"IsInTheRectangle" «IsInTheRectangle»
+          (.node n%"TheComputedRxOf" «TheComputedRxOf»
+            (.node n%"HasABoundingBox" «HasABoundingBox»
+              (.node n%"AListReflecting" «AListReflecting»
+                (.node n%"TheSizeForAuto" «TheSizeForAuto»
+                  (.node n%"ThePaintedOver" «ThePaintedOver»
+                    (.node n%"TheOwnLayersOf" «TheOwnLayersOf»
+                      (.node n%"TheNumbersFrom" «TheNumbersFrom» .leaf .leaf) .leaf)
+                    (.node n%"TheRectangleOf" «TheRectangleOf»
+                      (.node n%"ThePointsAlong" «ThePointsAlong» .leaf .leaf) .leaf))
+                  (.node n%"TheUsedWidthOf" «TheUsedWidthOf»
+                    (.node n%"TheUnitNamedIn" «TheUnitNamedIn»
+                      (.node n%"TheTextNodesIn" «TheTextNodesIn» .leaf .leaf) .leaf)
+                    (.node n%"WithTheOpacity" «WithTheOpacity» .leaf .leaf)))
+                (.node n%"CompositeAGroup" «CompositeAGroup»
+                  (.node n%"AreTheSamePoint" «AreTheSamePoint»
+                    (.node n%"AreGlyphsHinted" «AreGlyphsHinted»
+                      (.node n%"ANewSVGViewport" «ANewSVGViewport» .leaf .leaf) .leaf)
+                    (.node n%"CloseTheSubpath" «CloseTheSubpath» .leaf .leaf))
+                  (.node n%"DrawACubicCurve" «DrawACubicCurve»
+                    (.node n%"DoesClipApplyTo" «DoesClipApplyTo»
+                      (.node n%"DecodedFragment" «DecodedFragment» .leaf .leaf) .leaf)
+                    (.node n%"FittedRectangle" «FittedRectangle» .leaf .leaf))))
+              (.node n%"LiesFullyWithin" «LiesFullyWithin»
+                (.node n%"IsAnAttributeOf" «IsAnAttributeOf»
+                  (.node n%"IsAValueInProse" «IsAValueInProse»
+                    (.node n%"IsAReadOnlyPart" «IsAReadOnlyPart»
+                      (.node n%"InterfaceNameOf" «InterfaceNameOf» .leaf .leaf) .leaf)
+                    (.node n%"IsAmongTheLines" «IsAmongTheLines» .leaf .leaf))
+                  (.node n%"IsLeftOutItself" «IsLeftOutItself»
+                    (.node n%"IsCollapsedAway" «IsCollapsedAway»
+                      (.node n%"IsAnInertScript" «IsAnInertScript» .leaf .leaf) .leaf)
+                    (.node n%"KeepAnObjectFor" «KeepAnObjectFor» .leaf .leaf)))
+                (.node n%"TheBorderOnText" «TheBorderOnText»
+                  (.node n%"TheAngleAtAPart" «TheAngleAtAPart»
+                    (.node n%"ReversedSegment" «ReversedSegment»
+                      (.node n%"ResolvedAgainst" «ResolvedAgainst» .leaf .leaf) .leaf)
+                    (.node n%"TheAngleBetween" «TheAngleBetween» .leaf .leaf))
+                  (.node n%"TheChildNodesOf" «TheChildNodesOf»
+                    (.node n%"TheCharactersIn" «TheCharactersIn»
+                      (.node n%"TheCORSStateFor" «TheCORSStateFor» .leaf .leaf) .leaf)
+                    (.node n%"TheColorOfAStop" «TheColorOfAStop» .leaf .leaf)))))
+            (.node n%"TheSegmentAfter" «TheSegmentAfter»
+              (.node n%"ThePaintOrderOf" «ThePaintOrderOf»
+                (.node n%"TheKindsOfPaint" «TheKindsOfPaint»
+                  (.node n%"TheDerivativeAt" «TheDerivativeAt»
+                    (.node n%"TheDashOffsetOf" «TheDashOffsetOf»
+                      (.node n%"TheComputedRyOf" «TheComputedRyOf» .leaf .leaf) .leaf)
+                    (.node n%"TheKerningAfter" «TheKerningAfter»
+                      (.node n%"TheEdgesOfAPath" «TheEdgesOfAPath» .leaf .leaf) .leaf))
+                  (.node n%"TheMarkerAround" «TheMarkerAround»
+                    (.node n%"TheLongestMatch" «TheLongestMatch»
+                      (.node n%"TheLayoutAround" «TheLayoutAround» .leaf .leaf) .leaf)
+                    (.node n%"TheObjectKeptIn" «TheObjectKeptIn» .leaf .leaf)))
+                (.node n%"ThePointsAcross" «ThePointsAcross»
+                  (.node n%"ThePointAtAPart" «ThePointAtAPart»
+                    (.node n%"ThePlaceInATile" «ThePlaceInATile»
+                      (.node n%"ThePathToStroke" «ThePathToStroke» .leaf .leaf) .leaf)
+                    (.node n%"ThePointOnAPath" «ThePointOnAPath» .leaf .leaf))
+                  (.node n%"TheResamplingOf" «TheResamplingOf»
+                    (.node n%"TheRectanglesOf" «TheRectanglesOf»
+                      (.node n%"TheRGBASampleOf" «TheRGBASampleOf» .leaf .leaf) .leaf)
+                    (.node n%"TheRoleTokensOf" «TheRoleTokensOf» .leaf .leaf))))
+              (.node n%"AreEdgesSmoothed" «AreEdgesSmoothed»
+                (.node n%"TheUsedHeightOf" «TheUsedHeightOf»
+                  (.node n%"TheSpacingAfter" «TheSpacingAfter»
+                    (.node n%"TheSpaceForAuto" «TheSpaceForAuto»
+                      (.node n%"TheShapeOfAPath" «TheShapeOfAPath» .leaf .leaf) .leaf)
+                    (.node n%"TheURLReference" «TheURLReference» .leaf .leaf))
+                  (.node n%"ACloneForAMarker" «ACloneForAMarker»
+                    (.node n%"TransformedInto" «TransformedInto»
+                      (.node n%"TransformedBack" «TransformedBack» .leaf .leaf) .leaf)
+                    (.node n%"ADashOfTheAuthor" «ADashOfTheAuthor» .leaf .leaf)))
+                (.node n%"InUserSpaceAgain" «InUserSpaceAgain»
+                  (.node n%"FetchTheDocument" «FetchTheDocument»
+                    (.node n%"DoesOverflowClip" «DoesOverflowClip»
+                      (.node n%"CanFormALigature" «CanFormALigature» .leaf .leaf) .leaf)
+                    (.node n%"HasAURLReference" «HasAURLReference» .leaf .leaf))
+                  (.node n%"IsAMediaFragment" «IsAMediaFragment»
+                    (.node n%"IsAClosedSubpath" «IsAClosedSubpath»
+                      (.node n%"IsACSSPercentage" «IsACSSPercentage» .leaf .leaf) .leaf)
+                    (.node n%"IsInOrOnTheShape" «IsInOrOnTheShape» .leaf .leaf))))))
+          (.node n%"HasAValidTabindex" «HasAValidTabindex»
+            (.node n%"TheOffsetOfAStop" «TheOffsetOfAStop»
+              (.node n%"TheExponentialOf" «TheExponentialOf»
+                (.node n%"TheBoundingBoxOf" «TheBoundingBoxOf»
+                  (.node n%"SortedByTabindex" «SortedByTabindex»
+                    (.node n%"SetThePositionIn" «SetThePositionIn»
+                      (.node n%"IsNotAddressable" «IsNotAddressable» .leaf .leaf) .leaf)
+                    (.node n%"TheAngleAtTheEnd" «TheAngleAtTheEnd»
+                      (.node n%"TheAbsoluteURLOf" «TheAbsoluteURLOf» .leaf .leaf) .leaf))
+                  (.node n%"TheDashPositions" «TheDashPositions»
+                    (.node n%"TheContentAreaOf" «TheContentAreaOf»
+                      (.node n%"TheCenterOfAnArc" «TheCenterOfAnArc» .leaf .leaf) .leaf)
+                    (.node n%"TheElementTypeOf" «TheElementTypeOf» .leaf .leaf)))
+                (.node n%"TheLastSegmentOf" «TheLastSegmentOf»
+                  (.node n%"TheInformationOf" «TheInformationOf»
+                    (.node n%"TheFirstNumberOf" «TheFirstNumberOf»
+                      (.node n%"TheFilledShapeOf" «TheFilledShapeOf» .leaf .leaf) .leaf)
+                    (.node n%"TheInitialViewOf" «TheInitialViewOf» .leaf .leaf))
+                  (.node n%"TheLineJoinShape" «TheLineJoinShape»
+                    (.node n%"TheLengthOfAPath" «TheLengthOfAPath»
+                      (.node n%"TheLayersOfAText" «TheLayersOfAText» .leaf .leaf) .leaf)
+                    (.node n%"TheObjectKeptFor" «TheObjectKeptFor» .leaf .leaf))))
+              (.node n%"TheUsedDisplayOf" «TheUsedDisplayOf»
+                (.node n%"TheStrokeShapeOf" «TheStrokeShapeOf»
+                  (.node n%"TheStartCircleOf" «TheStartCircleOf»
+                    (.node n%"TheSegmentBefore" «TheSegmentBefore»
+                      (.node n%"ThePointsOfAPath" «ThePointsOfAPath» .leaf .leaf) .leaf)
+                    (.node n%"TheStartOffsetOf" «TheStartOffsetOf» .leaf .leaf))
+                  (.node n%"TheSystemInUnits" «TheSystemInUnits»
+                    (.node n%"TheSumOfTheFirst" «TheSumOfTheFirst»
+                      (.node n%"TheStrokeWidthOf" «TheStrokeWidthOf» .leaf .leaf) .leaf)
+                    (.node n%"TheTypeOfAMember" «TheTypeOfAMember» .leaf .leaf)))
+                (.node n%"AStaticNodeListOf" «AStaticNodeListOf»
+                  (.node n%"WithTheLettersOf" «WithTheLettersOf»
+                    (.node n%"WithAbsoluteURLs" «WithAbsoluteURLs»
+                      (.node n%"TheVectorBetween" «TheVectorBetween» .leaf .leaf) .leaf)
+                    (.node n%"initial SVGAngle" «initial SVGAngle» .leaf .leaf))
+                  (.node n%"ContainsTheString" «ContainsTheString»
+                    (.node n%"ApplyAViewElement" «ApplyAViewElement»
+                      (.node n%"ApplyATimeSegment" «ApplyATimeSegment» .leaf .leaf) .leaf)
+                    (.node n%"DoesXMLSpaceCount" «DoesXMLSpaceCount» .leaf .leaf)))))
+            (.node n%"TheGlyphsOfAChunk" «TheGlyphsOfAChunk»
+              (.node n%"PlacedByObjectFit" «PlacedByObjectFit»
+                (.node n%"IsAccessPrevented" «IsAccessPrevented»
+                  (.node n%"IsAMarkerRendered" «IsAMarkerRendered»
+                    (.node n%"InTheSystemBefore" «InTheSystemBefore»
+                      (.node n%"HasAnInitialValue" «HasAnInitialValue» .leaf .leaf) .leaf)
+                    (.node n%"IsAValidTargetFor" «IsAValidTargetFor»
+                      (.node n%"IsARoleAllowedFor" «IsARoleAllowedFor» .leaf .leaf) .leaf))
+                  (.node n%"IsUnderThePointer" «IsUnderThePointer»
+                    (.node n%"IsAnSVGViewActive" «IsAnSVGViewActive»
+                      (.node n%"IsAnAbsoluteValue" «IsAnAbsoluteValue» .leaf .leaf) .leaf)
+                    (.node n%"IsWithinATextPath" «IsWithinATextPath» .leaf .leaf)))
+                (.node n%"TheClampedOpacity" «TheClampedOpacity»
+                  (.node n%"TheAngleOfAMarker" «TheAngleOfAMarker»
+                    (.node n%"SetAnSVGTransform" «SetAnSVGTransform»
+                      (.node n%"ScaledByTheAuthor" «ScaledByTheAuthor» .leaf .leaf) .leaf)
+                    (.node n%"TheCircularSector" «TheCircularSector» .leaf .leaf))
+                  (.node n%"TheDecodedImageOf" «TheDecodedImageOf»
+                    (.node n%"TheDecimalValueOf" «TheDecimalValueOf»
+                      (.node n%"TheClipsOfAnImage" «TheClipsOfAnImage» .leaf .leaf) .leaf)
+                    (.node n%"TheDestinationFor" «TheDestinationFor» .leaf .leaf))))
+              (.node n%"TheParallelLineAt" «TheParallelLineAt»
+                (.node n%"TheInstanceRootOf" «TheInstanceRootOf»
+                  (.node n%"TheInitialValueIn" «TheInitialValueIn»
+                    (.node n%"TheInitialPointOf" «TheInitialPointOf»
+                      (.node n%"TheHrefThatIsUsed" «TheHrefThatIsUsed» .leaf .leaf) .leaf)
+                    (.node n%"TheInitialValueOf" «TheInitialValueOf» .leaf .leaf))
+                  (.node n%"TheListOfValuesOf" «TheListOfValuesOf»
+                    (.node n%"TheLinesAtAHeight" «TheLinesAtAHeight»
+                      (.node n%"TheIntersectionOf" «TheIntersectionOf» .leaf .leaf) .leaf)
+                    (.node n%"TheMatrixObjectOf" «TheMatrixObjectOf» .leaf .leaf)))
+                (.node n%"TheRowOfAnElement" «TheRowOfAnElement»
+                  (.node n%"ThePointClosestTo" «ThePointClosestTo»
+                    (.node n%"ThePathOfFourArcs" «ThePathOfFourArcs»
+                      (.node n%"ThePathOfCommands" «ThePathOfCommands» .leaf .leaf) .leaf)
+                    (.node n%"TheRadiiThatReach" «TheRadiiThatReach» .leaf .leaf))
+                  (.node n%"TheWrappingAreaOf" «TheWrappingAreaOf»
+                    (.node n%"TheUsedOverflowOf" «TheUsedOverflowOf»
+                      (.node n%"TheTextPathAround" «TheTextPathAround» .leaf .leaf) .leaf)
+                    (.node n%"TranslateAndScale" «TranslateAndScale» .leaf .leaf))))))))
+      (.node n%"CanReferenceAnything" «CanReferenceAnything»
+        (.node n%"ActivatesAHyperlink" «ActivatesAHyperlink»
+          (.node n%"TheCrossingOfALine" «TheCrossingOfALine»
+            (.node n%"IsAnUnknownElement" «IsAnUnknownElement»
+              (.node n%"DoesALanguageMatch" «DoesALanguageMatch»
+                (.node n%"ClippedByAnyClipOf" «ClippedByAnyClipOf»
+                  (.node n%"initial SVGNumber" «initial SVGNumber»
+                    (.node n%"initial SVGLength" «initial SVGLength»
+                      (.node n%"WithTheAlphaTimes" «WithTheAlphaTimes» .leaf .leaf) .leaf)
+                    (.node n%"AreGlyphsStretched" «AreGlyphsStretched»
+                      (.node n%"ATransformFunction" «ATransformFunction» .leaf .leaf) .leaf))
+                  (.node n%"ConvertedToAnAngle" «ConvertedToAnAngle»
+                    (.node n%"ConvertedToALength" «ConvertedToALength»
+                      (.node n%"CombinedDiscretely" «CombinedDiscretely» .leaf .leaf) .leaf)
+                    (.node n%"ConvertedToDegrees" «ConvertedToDegrees» .leaf .leaf)))
+                (.node n%"IsAPatternRendered" «IsAPatternRendered»
+                  (.node n%"IsAGraphicsElement" «IsAGraphicsElement»
+                    (.node n%"HasInvalidGeometry" «HasInvalidGeometry»
+                      (.node n%"DoesOpacityApplyTo" «DoesOpacityApplyTo» .leaf .leaf) .leaf)
+                    (.node n%"IsANonAbstractRole" «IsANonAbstractRole» .leaf .leaf))
+                  (.node n%"IsAnEventAttribute" «IsAnEventAttribute»
+                    (.node n%"IsAScalarCSSLength" «IsAScalarCSSLength»
+                      (.node n%"IsARenderedElement" «IsARenderedElement» .leaf .leaf) .leaf)
+                    (.node n%"IsAnInvalidViewBox" «IsAnInvalidViewBox» .leaf .leaf))))
+              (.node n%"TheBoxAroundPoints" «TheBoxAroundPoints»
+                (.node n%"PaintInTheSystemOf" «PaintInTheSystemOf»
+                  (.node n%"IsSetByAStyleSheet" «IsSetByAStyleSheet»
+                    (.node n%"IsInTheClipOfAPart" «IsInTheClipOfAPart»
+                      (.node n%"IsAnimationEnabled" «IsAnimationEnabled» .leaf .leaf) .leaf)
+                    (.node n%"NeedsACompleteFile" «NeedsACompleteFile» .leaf .leaf))
+                  (.node n%"TheBaselineTableOf" «TheBaselineTableOf»
+                    (.node n%"TakesASecondNumber" «TakesASecondNumber»
+                      (.node n%"ParseADocumentFrom" «ParseADocumentFrom» .leaf .leaf) .leaf)
+                    (.node n%"TheBoundaryPointAt" «TheBoundaryPointAt» .leaf .leaf)))
+                (.node n%"TheColorAtAnOffset" «TheColorAtAnOffset»
+                  (.node n%"TheClipOfAViewport" «TheClipOfAViewport»
+                    (.node n%"TheChildElementsOf" «TheChildElementsOf»
+                      (.node n%"TheCharacterBefore" «TheCharacterBefore» .leaf .leaf) .leaf)
+                    (.node n%"TheClosestBoundary" «TheClosestBoundary» .leaf .leaf))
+                  (.node n%"TheConstrainedSize" «TheConstrainedSize»
+                    (.node n%"TheComputedValueOf" «TheComputedValueOf»
+                      (.node n%"TheColorOfAPaintAt" «TheColorOfAPaintAt» .leaf .leaf) .leaf)
+                    (.node n%"TheCornersInAStrip" «TheCornersInAStrip» .leaf .leaf)))))
+            (.node n%"TheReflectedString" «TheReflectedString»
+              (.node n%"TheLayersOfAMarker" «TheLayersOfAMarker»
+                (.node n%"TheEndOfASeparator" «TheEndOfASeparator»
+                  (.node n%"TheDistanceToALine" «TheDistanceToALine»
+                    (.node n%"TheDistanceBetween" «TheDistanceBetween»
+                      (.node n%"TheCrossingsOfARay" «TheCrossingsOfARay» .leaf .leaf) .leaf)
+                    (.node n%"TheEndOfASelection" «TheEndOfASelection»
+                      (.node n%"TheDrawnSegmentsOf" «TheDrawnSegmentsOf» .leaf .leaf) .leaf))
+                  (.node n%"TheInitialViewport" «TheInitialViewport»
+                    (.node n%"TheFullGlyphCellOf" «TheFullGlyphCellOf»
+                      (.node n%"TheFallbackPaintOf" «TheFallbackPaintOf» .leaf .leaf) .leaf)
+                    (.node n%"TheKnownDocumentOf" «TheKnownDocumentOf» .leaf .leaf)))
+                (.node n%"ThePartAtADistance" «ThePartAtADistance»
+                  (.node n%"TheNumericFactorOf" «TheNumericFactorOf»
+                    (.node n%"TheMediaFragmentOf" «TheMediaFragmentOf»
+                      (.node n%"TheMarkersOnAShape" «TheMarkersOnAShape» .leaf .leaf) .leaf)
+                    (.node n%"TheOpacityOfALayer" «TheOpacityOfALayer» .leaf .leaf))
+                  (.node n%"ThePointsOfACircle" «ThePointsOfACircle»
+                    (.node n%"ThePointerEventsOf" «ThePointerEventsOf»
+                      (.node n%"ThePathOfATextPath" «ThePathOfATextPath» .leaf .leaf) .leaf)
+                    (.node n%"TheRectangleBeside" «TheRectangleBeside» .leaf .leaf))))
+              (.node n%"TheUsedValueOnText" «TheUsedValueOnText»
+                (.node n%"TheSpecifiedSizeOf" «TheSpecifiedSizeOf»
+                  (.node n%"TheSegmentNumbered" «TheSegmentNumbered»
+                    (.node n%"TheSampleOfAnImage" «TheSampleOfAnImage»
+                      (.node n%"TheResultOfAFilter" «TheResultOfAFilter» .leaf .leaf) .leaf)
+                    (.node n%"TheSpaceAddedAfter" «TheSpaceAddedAfter» .leaf .leaf))
+                  (.node n%"TheTemplateValueOf" «TheTemplateValueOf»
+                    (.node n%"TheTableForAScript" «TheTableForAScript»
+                      (.node n%"TheSystemOfAMarker" «TheSystemOfAMarker» .leaf .leaf) .leaf)
+                    (.node n%"TheTextOfAnElement" «TheTextOfAnElement» .leaf .leaf)))
+                (.node n%"WithAHeightBetween" «WithAHeightBetween»
+                  (.node n%"TheWindingNumberOf" «TheWindingNumberOf»
+                    (.node n%"TheWidthPropertyOf" «TheWidthPropertyOf»
+                      (.node n%"TheVectorEffectsOf" «TheVectorEffectsOf» .leaf .leaf) .leaf)
+                    (.node n%"WhenXLinkHrefIsSet" «WhenXLinkHrefIsSet» .leaf .leaf))
+                  (.node n%"initial SVGElement" «initial SVGElement»
+                    (.node n%"get SVGAngle.value" «get SVGAngle.value»
+                      (.node n%"WithClosedSubpaths" «WithClosedSubpaths» .leaf .leaf) .leaf)
+                    (.node n%"set SVGAngle.value" «set SVGAngle.value» .leaf .leaf))))))
+          (.node n%"TheAngleOfTheVector" «TheAngleOfTheVector»
+            (.node n%"IsAnElementInstance" «IsAnElementInstance»
+              (.node n%"HasGeneratedContent" «HasGeneratedContent»
+                (.node n%"DoesOverflowApplyTo" «DoesOverflowApplyTo»
+                  (.node n%"CanBeInteractedWith" «CanBeInteractedWith»
+                    (.node n%"AsAFractionOfTheBox" «AsAFractionOfTheBox»
+                      (.node n%"ApplyAMediaFragment" «ApplyAMediaFragment» .leaf .leaf) .leaf)
+                    (.node n%"DoesAPolylineRender" «DoesAPolylineRender»
+                      (.node n%"ComputeABoundingBox" «ComputeABoundingBox» .leaf .leaf) .leaf))
+                  (.node n%"HasALinkOrAnEventOn" «HasALinkOrAnEventOn»
+                    (.node n%"HasAForcedLineBreak" «HasAForcedLineBreak»
+                      (.node n%"DrawAQuadraticCurve" «DrawAQuadraticCurve» .leaf .leaf) .leaf)
+                    (.node n%"HasAValidTextLength" «HasAValidTextLength» .leaf .leaf)))
+                (.node n%"IsAReferencedEffect" «IsAReferencedEffect»
+                  (.node n%"IsAHyperlinkElement" «IsAHyperlinkElement»
+                    (.node n%"IsAFocusableElement" «IsAFocusableElement»
+                      (.node n%"IsAContainerElement" «IsAContainerElement» .leaf .leaf) .leaf)
+                    (.node n%"IsANonIsolatedGroup" «IsANonIsolatedGroup» .leaf .leaf))
+                  (.node n%"IsATextPathRendered" «IsATextPathRendered»
+                    (.node n%"IsATextNodeRendered" «IsATextNodeRendered»
+                      (.node n%"IsAScriptThatCanRun" «IsAScriptThatCanRun» .leaf .leaf) .leaf)
+                    (.node n%"IsAffectedByASwitch" «IsAffectedByASwitch» .leaf .leaf))))
+              (.node n%"ParseAPropertyValue" «ParseAPropertyValue»
+                (.node n%"IsLeftOutOfTheBoxOf" «IsLeftOutOfTheBoxOf»
+                  (.node n%"IsInTheSameDocument" «IsInTheSameDocument»
+                    (.node n%"IsCorrectlyParented" «IsCorrectlyParented»
+                      (.node n%"IsAnSVGElementNamed" «IsAnSVGElementNamed» .leaf .leaf) .leaf)
+                    (.node n%"IsInsideOrOnThePath" «IsInsideOrOnThePath» .leaf .leaf))
+                  (.node n%"IsTextLengthApplied" «IsTextLengthApplied»
+                    (.node n%"IsRenderingDisabled" «IsRenderingDisabled»
+                      (.node n%"IsNotRenderedItself" «IsNotRenderedItself» .leaf .leaf) .leaf)
+                    (.node n%"MoveTheCurrentPoint" «MoveTheCurrentPoint» .leaf .leaf)))
+                (.node n%"SVGLengthList.clear" «SVGLengthList.clear»
+                  (.node n%"RecognizesXLinkHref" «RecognizesXLinkHref»
+                    (.node n%"ReadTheParametersOf" «ReadTheParametersOf»
+                      (.node n%"ProcessAReferenceOf" «ProcessAReferenceOf» .leaf .leaf) .leaf)
+                    (.node n%"ResolvedToUserUnits" «ResolvedToUserUnits» .leaf .leaf))
+                  (.node n%"TheAnchoredChunksOf" «TheAnchoredChunksOf»
+                    (.node n%"StartsANewTextChunk" «StartsANewTextChunk»
+                      (.node n%"SetTheTimeOfTheView" «SetTheTimeOfTheView» .leaf .leaf) .leaf)
+                    (.node n%"TheAngleInDegreesOf" «TheAngleInDegreesOf» .leaf .leaf)))))
+            (.node n%"ThePointOnThePathAt" «ThePointOnThePathAt»
+              (.node n%"TheElementWithTheID" «TheElementWithTheID»
+                (.node n%"TheDegreesInTheUnit" «TheDegreesInTheUnit»
+                  (.node n%"TheColorOfTheTileAt" «TheColorOfTheTileAt»
+                    (.node n%"TheColorOfAnImageAt" «TheColorOfAnImageAt»
+                      (.node n%"TheBoxOfARectObject" «TheBoxOfARectObject» .leaf .leaf) .leaf)
+                    (.node n%"TheContextElementOf" «TheContextElementOf»
+                      (.node n%"TheConcreteObjectOf" «TheConcreteObjectOf» .leaf .leaf) .leaf))
+                  (.node n%"TheDirectionOfAPath" «TheDirectionOfAPath»
+                    (.node n%"TheDirectionOfALine" «TheDirectionOfALine»
+                      (.node n%"TheDirectionAtAPart" «TheDirectionAtAPart» .leaf .leaf) .leaf)
+                    (.node n%"TheDisplayOfASymbol" «TheDisplayOfASymbol» .leaf .leaf)))
+                (.node n%"TheLengthInPixelsOf" «TheLengthInPixelsOf»
+                  (.node n%"TheHeightPropertyOf" «TheHeightPropertyOf»
+                    (.node n%"TheGradientVectorOf" «TheGradientVectorOf»
+                      (.node n%"TheEquivalentPathOf" «TheEquivalentPathOf» .leaf .leaf) .leaf)
+                    (.node n%"TheInverseTangentOf" «TheInverseTangentOf» .leaf .leaf))
+                  (.node n%"TheListThatReflects" «TheListThatReflects»
+                    (.node n%"TheLinesOfThePathAt" «TheLinesOfThePathAt»
+                      (.node n%"TheLengthOfASegment" «TheLengthOfASegment» .leaf .leaf) .leaf)
+                    (.node n%"TheNumberOfAPattern" «TheNumberOfAPattern» .leaf .leaf))))
+              (.node n%"get SVGLength.value" «get SVGLength.value»
+                (.node n%"TheTargetOfAPointer" «TheTargetOfAPointer»
+                  (.node n%"TheSubpathsToStroke" «TheSubpathsToStroke»
+                    (.node n%"TheRowOfAnAttribute" «TheRowOfAnAttribute»
+                      (.node n%"TheRotationOfAGlyph" «TheRotationOfAGlyph» .leaf .leaf) .leaf)
+                    (.node n%"TheSystemOfAPattern" «TheSystemOfAPattern» .leaf .leaf))
+                  (.node n%"TheViewAttributesOf" «TheViewAttributesOf»
+                    (.node n%"TheValueForAnObject" «TheValueForAnObject»
+                      (.node n%"TheTextWithItsSpace" «TheTextWithItsSpace» .leaf .leaf) .leaf)
+                    (.node n%"UseTheStyleSheetsOf" «UseTheStyleSheetsOf» .leaf .leaf)))
+                (.node n%"get SVGUseElement.y" «get SVGUseElement.y»
+                  (.node n%"get SVGSVGElement.y" «get SVGSVGElement.y»
+                    (.node n%"get SVGSVGElement.x" «get SVGSVGElement.x»
+                      (.node n%"get SVGNumber.value" «get SVGNumber.value» .leaf .leaf) .leaf)
+                    (.node n%"get SVGUseElement.x" «get SVGUseElement.x» .leaf .leaf))
+                  (.node n%"ANewDetachedSVGPoint" «ANewDetachedSVGPoint»
+                    (.node n%"set SVGNumber.value" «set SVGNumber.value»
+                      (.node n%"set SVGLength.value" «set SVGLength.value» .leaf .leaf) .leaf)
+                    (.node n%"CanASelectionStartAt" «CanASelectionStartAt» .leaf .leaf)))))))
+        (.node n%"TheElementAroundLinks" «TheElementAroundLinks»
+          (.node n%"TheTextWithSpacesFor" «TheTextWithSpacesFor»
+            (.node n%"TheColorOfAPatternAt" «TheColorOfAPatternAt»
+              (.node n%"IsAValidTargetOfAUse" «IsAValidTargetOfAUse»
+                (.node n%"HaveTheSameStructure" «HaveTheSameStructure»
+                  (.node n%"EvokeSpecialControls" «EvokeSpecialControls»
+                    (.node n%"DoesAskForVisibility" «DoesAskForVisibility»
+                      (.node n%"DashesMeetAtTheStart" «DashesMeetAtTheStart» .leaf .leaf) .leaf)
+                    (.node n%"HasAMeetOrSliceValue" «HasAMeetOrSliceValue»
+                      (.node n%"GrammarWithInPlaceOf" «GrammarWithInPlaceOf» .leaf .leaf) .leaf))
+                  (.node n%"IsAShapeWithoutASize" «IsAShapeWithoutASize»
+                    (.node n%"IsARenderableElement" «IsARenderableElement»
+                      (.node n%"IsACircularReference" «IsACircularReference» .leaf .leaf) .leaf)
+                    (.node n%"IsAStyleSheetElement" «IsAStyleSheetElement» .leaf .leaf)))
+                (.node n%"IsInteractionEnabled" «IsInteractionEnabled»
+                  (.node n%"IsInATextPathInError" «IsInATextPathInError»
+                    (.node n%"IsAnAnimationElement" «IsAnAnimationElement»
+                      (.node n%"IsAValidTargetOfFill" «IsAValidTargetOfFill» .leaf .leaf) .leaf)
+                    (.node n%"IsInTheUnitTypeTable" «IsInTheUnitTypeTable» .leaf .leaf))
+                  (.node n%"TheAngleOfADirection" «TheAngleOfADirection»
+                    (.node n%"ProcessAURLReference" «ProcessAURLReference»
+                      (.node n%"IsWithinATextElement" «IsWithinATextElement» .leaf .leaf) .leaf)
+                    (.node n%"TheAngleOnTheEllipse" «TheAngleOnTheEllipse» .leaf .leaf))))
+              (.node n%"ThePaintOfAReference" «ThePaintOfAReference»
+                (.node n%"TheMarkersRenderedOn" «TheMarkersRenderedOn»
+                  (.node n%"TheLinesAroundAShape" «TheLinesAroundAShape»
+                    (.node n%"TheInterpolatedColor" «TheInterpolatedColor»
+                      (.node n%"TheDistanceToThePath" «TheDistanceToThePath» .leaf .leaf) .leaf)
+                    (.node n%"TheLonghandsOfMarker" «TheLonghandsOfMarker» .leaf .leaf))
+                  (.node n%"TheNumberOfAGradient" «TheNumberOfAGradient»
+                    (.node n%"TheNumberOfAConstant" «TheNumberOfAConstant»
+                      (.node n%"TheMatrixOfAnSVGView" «TheMatrixOfAnSVGView» .leaf .leaf) .leaf)
+                    (.node n%"TheOrderOfASelection" «TheOrderOfASelection» .leaf .leaf)))
+                (.node n%"TheShapeInTheSpaceOf" «TheShapeInTheSpaceOf»
+                  (.node n%"ThePositionAndSizeOf" «ThePositionAndSizeOf»
+                    (.node n%"ThePointInTheElement" «ThePointInTheElement»
+                      (.node n%"ThePathOfSVGPathData" «ThePathOfSVGPathData» .leaf .leaf) .leaf)
+                    (.node n%"TheProcessingModeFor" «TheProcessingModeFor» .leaf .leaf))
+                  (.node n%"TheTextElementAround" «TheTextElementAround»
+                    (.node n%"TheSystemOfAGradient" «TheSystemOfAGradient»
+                      (.node n%"TheStackingContextOf" «TheStackingContextOf» .leaf .leaf) .leaf)
+                    (.node n%"TheTextInParentheses" «TheTextInParentheses» .leaf .leaf)))))
+            (.node n%"IsADescriptiveElement" «IsADescriptiveElement»
+              (.node n%"get SVGRectElement.y" «get SVGRectElement.y»
+                (.node n%"TheViewportOfAMarker" «TheViewportOfAMarker»
+                  (.node n%"TheTypeOfAnAttribute" «TheTypeOfAnAttribute»
+                    (.node n%"TheTransformOriginOf" «TheTransformOriginOf»
+                      (.node n%"TheTimingOfAnElement" «TheTimingOfAnElement» .leaf .leaf) .leaf)
+                    (.node n%"TheUsedDisplayOfText" «TheUsedDisplayOfText»
+                      (.node n%"TheURLOfAURLFunction" «TheURLOfAURLFunction» .leaf .leaf) .leaf))
+                  (.node n%"WithTheNumericFactor" «WithTheNumericFactor»
+                    (.node n%"WhenALinkIsActivated" «WhenALinkIsActivated»
+                      (.node n%"WhatAnObjectReflects" «WhatAnObjectReflects» .leaf .leaf) .leaf)
+                    (.node n%"get SVGRectElement.x" «get SVGRectElement.x» .leaf .leaf)))
+                (.node n%"CanTheStyleBeResolved" «CanTheStyleBeResolved»
+                  (.node n%"ANewDetachedSVGMatrix" «ANewDetachedSVGMatrix»
+                    (.node n%"initial SVGTransform" «initial SVGTransform»
+                      (.node n%"initial SVGPointList" «initial SVGPointList» .leaf .leaf) .leaf)
+                    (.node n%"AreOppositeDirections" «AreOppositeDirections» .leaf .leaf))
+                  (.node n%"DoesAStyleRuleApplyTo" «DoesAStyleRuleApplyTo»
+                    (.node n%"DispatchAPointerEvent" «DispatchAPointerEvent»
+                      (.node n%"ClippedToTheRectangle" «ClippedToTheRectangle» .leaf .leaf) .leaf)
+                    (.node n%"EvokesSpecialControls" «EvokesSpecialControls» .leaf .leaf))))
+              (.node n%"SVGLengthList.getItem" «SVGLengthList.getItem»
+                (.node n%"IsATextContentElement" «IsATextContentElement»
+                  (.node n%"IsANumericTypeValueOf" «IsANumericTypeValueOf»
+                    (.node n%"IsANumberWithoutValue" «IsANumberWithoutValue»
+                      (.node n%"IsANonRenderedElement" «IsANonRenderedElement» .leaf .leaf) .leaf)
+                    (.node n%"IsAPaintServerElement" «IsAPaintServerElement» .leaf .leaf))
+                  (.node n%"IsXLinkHrefAnimatable" «IsXLinkHrefAnimatable»
+                    (.node n%"IsWithoutEffectOnText" «IsWithoutEffectOnText»
+                      (.node n%"IsAUseElementRendered" «IsAUseElementRendered» .leaf .leaf) .leaf)
+                    (.node n%"ParseAnAttributeValue" «ParseAnAttributeValue» .leaf .leaf)))
+                (.node n%"TheComputedFontSizeOf" «TheComputedFontSizeOf»
+                  (.node n%"SVGTransform.setSkewY" «SVGTransform.setSkewY»
+                    (.node n%"SVGTransform.setSkewX" «SVGTransform.setSkewX»
+                      (.node n%"SVGTransform.setScale" «SVGTransform.setScale» .leaf .leaf) .leaf)
+                    (.node n%"TheChildrenToRenderOf" «TheChildrenToRenderOf» .leaf .leaf))
+                  (.node n%"TheDirectionOfAnArcAt" «TheDirectionOfAnArcAt»
+                    (.node n%"TheDirectionAtAVertex" «TheDirectionAtAVertex»
+                      (.node n%"TheContentAttributeOf" «TheContentAttributeOf» .leaf .leaf) .leaf)
+                    (.node n%"TheDominantBaselineOf" «TheDominantBaselineOf» .leaf .leaf))))))
+          (.node n%"initial SVGStringList" «initial SVGStringList»
+            (.node n%"TheTextCollapsedByCSS" «TheTextCollapsedByCSS»
+              (.node n%"TheObjectsThatReflect" «TheObjectsThatReflect»
+                (.node n%"TheLengthOfTheSubpath" «TheLengthOfTheSubpath»
+                  (.node n%"TheEndOfTheWhiteSpace" «TheEndOfTheWhiteSpace»
+                    (.node n%"TheEndOfAVerticalLine" «TheEndOfAVerticalLine»
+                      (.node n%"TheEmbeddingElementOf" «TheEmbeddingElementOf» .leaf .leaf) .leaf)
+                    (.node n%"TheInverseOfA2DMatrix" «TheInverseOfA2DMatrix»
+                      (.node n%"TheHeightOfTheEMBoxOf" «TheHeightOfTheEMBoxOf» .leaf .leaf) .leaf))
+                  (.node n%"TheNumericTypeValueOf" «TheNumericTypeValueOf»
+                    (.node n%"TheNormalizedDiagonal" «TheNormalizedDiagonal»
+                      (.node n%"TheNaturalLogarithmOf" «TheNaturalLogarithmOf» .leaf .leaf) .leaf)
+                    (.node n%"TheObjectThatReflects" «TheObjectThatReflects» .leaf .leaf)))
+                (.node n%"ThePositionAlongAPath" «ThePositionAlongAPath»
+                  (.node n%"ThePathWithTheSubpath" «ThePathWithTheSubpath»
+                    (.node n%"ThePathOfItsReference" «ThePathOfItsReference»
+                      (.node n%"ThePathOfAPathElement" «ThePathOfAPathElement» .leaf .leaf) .leaf)
+                    (.node n%"ThePixelsOrTheValueOf" «ThePixelsOrTheValueOf» .leaf .leaf))
+                  (.node n%"TheSelectedCharacters" «TheSelectedCharacters»
+                    (.node n%"TheScaleOfMarkerUnits" «TheScaleOfMarkerUnits»
+                      (.node n%"TheRotationForAnIndex" «TheRotationForAnIndex» .leaf .leaf) .leaf)
+                    (.node n%"TheStrokeMiterlimitOf" «TheStrokeMiterlimitOf» .leaf .leaf))))
+              (.node n%"get SVGLineElement.x1" «get SVGLineElement.x1»
+                (.node n%"TheWindingToTheLeftOf" «TheWindingToTheLeftOf»
+                  (.node n%"TheValueOfAnAttribute" «TheValueOfAnAttribute»
+                    (.node n%"TheValueForACharacter" «TheValueForACharacter»
+                      (.node n%"TheUnitVectorTurnedBy" «TheUnitVectorTurnedBy» .leaf .leaf) .leaf)
+                    (.node n%"TheViewBoxOfAnSVGView" «TheViewBoxOfAnSVGView» .leaf .leaf))
+                  (.node n%"get SVGImageElement.x" «get SVGImageElement.x»
+                    (.node n%"get SVGAngle.unitType" «get SVGAngle.unitType»
+                      (.node n%"UpdateTheShadowTreeOf" «UpdateTheShadowTreeOf» .leaf .leaf) .leaf)
+                    (.node n%"get SVGImageElement.y" «get SVGImageElement.y» .leaf .leaf)))
+                (.node n%"get SVGRectElement.ry" «get SVGRectElement.ry»
+                  (.node n%"get SVGLineElement.y2" «get SVGLineElement.y2»
+                    (.node n%"get SVGLineElement.y1" «get SVGLineElement.y1»
+                      (.node n%"get SVGLineElement.x2" «get SVGLineElement.x2» .leaf .leaf) .leaf)
+                    (.node n%"get SVGRectElement.rx" «get SVGRectElement.rx» .leaf .leaf))
+                  (.node n%"initial SVGNumberList" «initial SVGNumberList»
+                    (.node n%"initial SVGLengthList" «initial SVGLengthList»
+                      (.node n%"get SVGTransform.type" «get SVGTransform.type» .leaf .leaf) .leaf)
+                    (.node n%"initial SVGSVGElement" «initial SVGSVGElement» .leaf .leaf)))))
+            (.node n%"RenderAGraphicalEffect" «RenderAGraphicalEffect»
+              (.node n%"IsAListInterfaceObject" «IsAListInterfaceObject»
+                (.node n%"DiscardTheShadowTreeOf" «DiscardTheShadowTreeOf»
+                  (.node n%"ClippedByAnyOverflowOf" «ClippedByAnyOverflowOf»
+                    (.node n%"ClippedByAnyClipPathOf" «ClippedByAnyClipPathOf»
+                      (.node n%"initial SVGUseElement" «initial SVGUseElement» .leaf .leaf) .leaf)
+                    (.node n%"CombineTwoDashPatterns" «CombineTwoDashPatterns» .leaf .leaf))
+                  (.node n%"HasAFragmentIdentifier" «HasAFragmentIdentifier»
+                    (.node n%"EvokeTheWindowBehavior" «EvokeTheWindowBehavior»
+                      (.node n%"DoesALineReachIntoABox" «DoesALineReachIntoABox» .leaf .leaf) .leaf)
+                    (.node n%"HasPreserveAspectRatio" «HasPreserveAspectRatio» .leaf .leaf)))
+                (.node n%"IsAffectedByVisibility" «IsAffectedByVisibility»
+                  (.node n%"IsATransformFunctionOf" «IsATransformFunctionOf»
+                    (.node n%"IsASingleClosedSubpath" «IsASingleClosedSubpath»
+                      (.node n%"IsANumericTypeOfWebIDL" «IsANumericTypeOfWebIDL» .leaf .leaf) .leaf)
+                    (.node n%"IsAValidTargetOfStroke" «IsAValidTargetOfStroke» .leaf .leaf))
+                  (.node n%"IsTheRootOfAShadowTree" «IsTheRootOfAShadowTree»
+                    (.node n%"IsPartOfATextSelection" «IsPartOfATextSelection»
+                      (.node n%"IsOfSemanticImportance" «IsOfSemanticImportance» .leaf .leaf) .leaf)
+                    (.node n%"IsWithinTheGlyphCellOf" «IsWithinTheGlyphCellOf» .leaf .leaf))))
+              (.node n%"TheIntersectionOfBoxes" «TheIntersectionOfBoxes»
+                (.node n%"TheAuthorsPathLengthOf" «TheAuthorsPathLengthOf»
+                  (.node n%"TheAlignmentBaselineOf" «TheAlignmentBaselineOf»
+                    (.node n%"SVGTransform.setRotate" «SVGTransform.setRotate»
+                      (.node n%"SVGTransform.setMatrix" «SVGTransform.setMatrix» .leaf .leaf) .leaf)
+                    (.node n%"TheApplicableElementOf" «TheApplicableElementOf» .leaf .leaf))
+                  (.node n%"TheEndOfTheConstantFor" «TheEndOfTheConstantFor»
+                    (.node n%"TheDirectionAtTheEndOf" «TheDirectionAtTheEndOf»
+                      (.node n%"TheCodePointWithNumber" «TheCodePointWithNumber» .leaf .leaf) .leaf)
+                    (.node n%"TheInterpolatedChannel" «TheInterpolatedChannel» .leaf .leaf)))
+                (.node n%"ThePlaceOfTheCharacter" «ThePlaceOfTheCharacter»
+                  (.node n%"TheMatrixOfAnAttribute" «TheMatrixOfAnAttribute»
+                    (.node n%"TheLanguageAttributeOf" «TheLanguageAttributeOf»
+                      (.node n%"TheIntersectionOfLines" «TheIntersectionOfLines» .leaf .leaf) .leaf)
+                    (.node n%"TheObjectBoundingBoxOf" «TheObjectBoundingBoxOf» .leaf .leaf))
+                  (.node n%"TheScriptingLanguageOf" «TheScriptingLanguageOf»
+                    (.node n%"TheRectangleAtTheEndOf" «TheRectangleAtTheEndOf»
+                      (.node n%"ThePointOnTheEllipseAt" «ThePointOnTheEllipseAt» .leaf .leaf) .leaf)
+                    (.node n%"TheSegmentAfterAVertex" «TheSegmentAfterAVertex» .leaf .leaf)))))))))
+    (.node n%"TheTightestBoundingBoxAround" «TheTightestBoundingBoxAround»
+      (.node n%"TheConstantsOfAnotherText" «TheConstantsOfAnotherText»
+        (.node n%"CompositeAnIsolatedGroup" «CompositeAnIsolatedGroup»
+          (.node n%"TheEvenNumberOfDashesOf" «TheEvenNumberOfDashesOf»
+            (.node n%"IsAReferenceInAFunction" «IsAReferenceInAFunction»
+              (.node n%"get SVGLength.unitType" «get SVGLength.unitType»
+                (.node n%"TheTransparentBackdrop" «TheTransparentBackdrop»
+                  (.node n%"TheTextForTheClipboard" «TheTextForTheClipboard»
+                    (.node n%"TheSystemInsideAMarker" «TheSystemInsideAMarker»
+                      (.node n%"TheSpaceForTheColorsOf" «TheSpaceForTheColorsOf» .leaf .leaf) .leaf)
+                    (.node n%"TheTransformOfAViewBox" «TheTransformOfAViewBox»
+                      (.node n%"TheTransformFunctionOf" «TheTransformFunctionOf» .leaf .leaf) .leaf))
+                  (.node n%"TheWidthForPercentages" «TheWidthForPercentages»
+                    (.node n%"TheUsedValuesOfRxAndRy" «TheUsedValuesOfRxAndRy»
+                      (.node n%"TheUsedRadiusOfACircle" «TheUsedRadiusOfACircle» .leaf .leaf) .leaf)
+                    (.node n%"get SVGCircleElement.r" «get SVGCircleElement.r» .leaf .leaf)))
+                (.node n%"DoesAnEventResolveATime" «DoesAnEventResolveATime»
+                  (.node n%"CanBeTakenFromATemplate" «CanBeTakenFromATemplate»
+                    (.node n%"AreInDifferentTextNodes" «AreInDifferentTextNodes»
+                      (.node n%"get SVGTransform.angle" «get SVGTransform.angle» .leaf .leaf) .leaf)
+                    (.node n%"CombinedByComputedValue" «CombinedByComputedValue» .leaf .leaf))
+                  (.node n%"HasATitleOrADescription" «HasATitleOrADescription»
+                    (.node n%"GenerateTheShadowTreeOf" «GenerateTheShadowTreeOf»
+                      (.node n%"DoesFetchingGiveNothing" «DoesFetchingGiveNothing» .leaf .leaf)
+                      .leaf)
+                    (.node n%"IsANeverRenderedElement" «IsANeverRenderedElement» .leaf .leaf))))
+              (.node n%"TheAdvanceWithKerningOf" «TheAdvanceWithKerningOf»
+                (.node n%"IsPresentAndCanBeParsed" «IsPresentAndCanBeParsed»
+                  (.node n%"IsAtTheBeginningOfALine" «IsAtTheBeginningOfALine»
+                    (.node n%"IsAfterAForcedLineBreak" «IsAfterAForcedLineBreak»
+                      (.node n%"IsATargetForTheTimingOf" «IsATargetForTheTimingOf» .leaf .leaf)
+                      .leaf)
+                    (.node n%"IsInsideOrBesideThePath" «IsInsideOrBesideThePath» .leaf .leaf))
+                  (.node n%"SetTheFirstStateOfAList" «SetTheFirstStateOfAList»
+                    (.node n%"RepeatedToTheSameLength" «RepeatedToTheSameLength»
+                      (.node n%"IsTheExtensionSupported" «IsTheExtensionSupported» .leaf .leaf)
+                      .leaf)
+                    (.node n%"TakesAnElementOrAnImage" «TakesAnElementOrAnImage» .leaf .leaf)))
+                (.node n%"TheCropOfAMediaFragment" «TheCropOfAMediaFragment»
+                  (.node n%"TheComputedTextLengthOf" «TheComputedTextLengthOf»
+                    (.node n%"TheBlockFlowDirectionOf" «TheBlockFlowDirectionOf»
+                      (.node n%"TheAspectRatioOfAnImage" «TheAspectRatioOfAnImage» .leaf .leaf)
+                      .leaf)
+                    (.node n%"TheConcreteObjectSizeOf" «TheConcreteObjectSizeOf» .leaf .leaf))
+                  (.node n%"TheElementToInheritFrom" «TheElementToInheritFrom»
+                    (.node n%"TheDocumentReferencedBy" «TheDocumentReferencedBy»
+                      (.node n%"TheDefaultImpliedRoleOf" «TheDefaultImpliedRoleOf» .leaf .leaf)
+                      .leaf)
+                    (.node n%"TheEndOfAHorizontalLine" «TheEndOfAHorizontalLine» .leaf .leaf)))))
+            (.node n%"TheSystemForTheGlyphsOf" «TheSystemForTheGlyphsOf»
+              (.node n%"TheNumberOfCharactersIn" «TheNumberOfCharactersIn»
+                (.node n%"TheInterpolatedPathData" «TheInterpolatedPathData»
+                  (.node n%"TheHeightForPercentages" «TheHeightForPercentages»
+                    (.node n%"TheGroupAfterItsEffects" «TheGroupAfterItsEffects»
+                      (.node n%"TheGrammarOfAnAttribute" «TheGrammarOfAnAttribute» .leaf .leaf)
+                      .leaf)
+                    (.node n%"TheInitialValueForAType" «TheInitialValueForAType»
+                      (.node n%"TheIndexWithinAnElement" «TheIndexWithinAnElement» .leaf .leaf)
+                      .leaf))
+                  (.node n%"TheMatrixToTheHostSpace" «TheMatrixToTheHostSpace»
+                    (.node n%"TheMatrixOfTheContentOf" «TheMatrixOfTheContentOf»
+                      (.node n%"TheLayersOfTheMarkersOf" «TheLayersOfTheMarkersOf» .leaf .leaf)
+                      .leaf)
+                    (.node n%"TheNearestSVGViewportOf" «TheNearestSVGViewportOf» .leaf .leaf)))
+                (.node n%"TheReflectedAttributeOf" «TheReflectedAttributeOf»
+                  (.node n%"TheParametersOfACommand" «TheParametersOfACommand»
+                    (.node n%"ThePaintedElementsUnder" «ThePaintedElementsUnder»
+                      (.node n%"TheOffsetAfterSpreading" «TheOffsetAfterSpreading» .leaf .leaf)
+                      .leaf)
+                    (.node n%"TheReferenceRectangleOf" «TheReferenceRectangleOf» .leaf .leaf))
+                  (.node n%"TheSemicircleAtTheEndOf" «TheSemicircleAtTheEndOf»
+                    (.node n%"TheSegmentBeforeAVertex" «TheSegmentBeforeAVertex»
+                      (.node n%"TheRequiredExtensionsOf" «TheRequiredExtensionsOf» .leaf .leaf)
+                      .leaf)
+                    (.node n%"TheSequentialFocusOrder" «TheSequentialFocusOrder» .leaf .leaf))))
+              (.node n%"get SVGPatternElement.x" «get SVGPatternElement.x»
+                (.node n%"UpdateAnSVGStyleElement" «UpdateAnSVGStyleElement»
+                  (.node n%"TheUsedValueInUserUnits" «TheUsedValueInUserUnits»
+                    (.node n%"TheUsedRadiiOfAnEllipse" «TheUsedRadiiOfAnEllipse»
+                      (.node n%"TheTransformOfAnSVGView" «TheTransformOfAnSVGView» .leaf .leaf)
+                      .leaf)
+                    (.node n%"TheUserAgentsOverflowOf" «TheUserAgentsOverflowOf» .leaf .leaf))
+                  (.node n%"get SVGCircleElement.cx" «get SVGCircleElement.cx»
+                    (.node n%"WithoutSecondClosepaths" «WithoutSecondClosepaths»
+                      (.node n%"WhatAMissingTargetMeans" «WhatAMissingTargetMeans» .leaf .leaf)
+                      .leaf)
+                    (.node n%"get SVGCircleElement.cy" «get SVGCircleElement.cy» .leaf .leaf)))
+                (.node n%"initial SVGAnimatedRect" «initial SVGAnimatedRect»
+                  (.node n%"get SVGTransform.matrix" «get SVGTransform.matrix»
+                    (.node n%"get SVGSVGElement.width" «get SVGSVGElement.width»
+                      (.node n%"get SVGPatternElement.y" «get SVGPatternElement.y» .leaf .leaf)
+                      .leaf)
+                    (.node n%"get SVGUseElement.width" «get SVGUseElement.width» .leaf .leaf))
+                  (.node n%"AttachAListElementObject" «AttachAListElementObject»
+                    (.node n%"ANewUseElementShadowRoot" «ANewUseElementShadowRoot»
+                      (.node n%"ANewObjectWithTheValueOf" «ANewObjectWithTheValueOf» .leaf .leaf)
+                      .leaf)
+                    (.node n%"CanTheGeometryBeComputed" «CanTheGeometryBeComputed» .leaf .leaf))))))
+          (.node n%"TheReflectedControlPoint" «TheReflectedControlPoint»
+            (.node n%"TheContentOfAPaintServer" «TheContentOfAPaintServer»
+              (.node n%"IsScriptExecutionEnabled" «IsScriptExecutionEnabled»
+                (.node n%"IsASymbolInstancedByAUse" «IsASymbolInstancedByAUse»
+                  (.node n%"IdentifyTheTargetElement" «IdentifyTheTargetElement»
+                    (.node n%"DoTheCirclesOverlapFully" «DoTheCirclesOverlapFully»
+                      (.node n%"DetachAListElementObject" «DetachAListElementObject» .leaf .leaf)
+                      .leaf)
+                    (.node n%"IsAPresentationAttribute" «IsAPresentationAttribute»
+                      (.node n%"InTheHostCoordinateSpace" «InTheHostCoordinateSpace» .leaf .leaf)
+                      .leaf))
+                  (.node n%"IsInTheAccessibilityTree" «IsInTheAccessibilityTree»
+                    (.node n%"IsAnSVGElementNamedOneOf" «IsAnSVGElementNamedOneOf»
+                      (.node n%"IsAValidTargetOfAPattern" «IsAValidTargetOfAPattern» .leaf .leaf)
+                      .leaf)
+                    (.node n%"IsMadeIsolatedByAnEffect" «IsMadeIsolatedByAnEffect» .leaf .leaf)))
+                (.node n%"SetTheReflectedAttribute" «SetTheReflectedAttribute»
+                  (.node n%"SVGLengthList.initialize" «SVGLengthList.initialize»
+                    (.node n%"SVGLengthList.appendItem" «SVGLengthList.appendItem»
+                      (.node n%"IsTheOutermostSVGElement" «IsTheOutermostSVGElement» .leaf .leaf)
+                      .leaf)
+                    (.node n%"SVGLengthList.removeItem" «SVGLengthList.removeItem» .leaf .leaf))
+                  (.node n%"TheCharacterWithTheIndex" «TheCharacterWithTheIndex»
+                    (.node n%"TheAdditionalTransformOf" «TheAdditionalTransformOf»
+                      (.node n%"SetTheURLOfAnSVGAElement" «SetTheURLOfAnSVGAElement» .leaf .leaf)
+                      .leaf)
+                    (.node n%"TheCharactersOfATextNode" «TheCharactersOfATextNode» .leaf .leaf))))
+              (.node n%"TheImplicitSecondValueOf" «TheImplicitSecondValueOf»
+                (.node n%"TheDistanceOfAPercentage" «TheDistanceOfAPercentage»
+                  (.node n%"TheDirectionOfASubpathAt" «TheDirectionOfASubpathAt»
+                    (.node n%"TheDirectionForMarkersOf" «TheDirectionForMarkersOf»
+                      (.node n%"TheDirectionAtTheStartOf" «TheDirectionAtTheStartOf» .leaf .leaf)
+                      .leaf)
+                    (.node n%"TheDirectionalityOfAList" «TheDirectionalityOfAList» .leaf .leaf))
+                  (.node n%"TheHeightsWhereEdgesMeet" «TheHeightsWhereEdgesMeet»
+                    (.node n%"TheEquivalentPathOfARect" «TheEquivalentPathOfARect»
+                      (.node n%"TheEquivalentPathOfALine" «TheEquivalentPathOfALine» .leaf .leaf)
+                      .leaf)
+                    (.node n%"TheHostCoordinateSpaceOf" «TheHostCoordinateSpaceOf» .leaf .leaf)))
+                (.node n%"TheNameForEventListeners" «TheNameForEventListeners»
+                  (.node n%"TheIntrinsicDimensionsOf" «TheIntrinsicDimensionsOf»
+                    (.node n%"TheInterpolatedParameter" «TheInterpolatedParameter»
+                      (.node n%"TheInlineBaseDirectionOf" «TheInlineBaseDirectionOf» .leaf .leaf)
+                      .leaf)
+                    (.node n%"TheLayersOfTheChildrenOf" «TheLayersOfTheChildrenOf» .leaf .leaf))
+                  (.node n%"TheRectangleAtTheStartOf" «TheRectangleAtTheStartOf»
+                    (.node n%"ThePreserveAspectRatioOf" «ThePreserveAspectRatioOf»
+                      (.node n%"TheOutermostSVGElementOf" «TheOutermostSVGElementOf» .leaf .leaf)
+                      .leaf)
+                    (.node n%"TheReferenceCoordinateOf" «TheReferenceCoordinateOf» .leaf .leaf)))))
+            (.node n%"initial SVGTransformList" «initial SVGTransformList»
+              (.node n%"get SVGEllipseElement.rx" «get SVGEllipseElement.rx»
+                (.node n%"TheViewOfAnEmbeddedImage" «TheViewOfAnEmbeddedImage»
+                  (.node n%"TheTextWithoutExtraSpace" «TheTextWithoutExtraSpace»
+                    (.node n%"TheSubresourceDocumentOf" «TheSubresourceDocumentOf»
+                      (.node n%"TheSegmentsWithALengthOf" «TheSegmentsWithALengthOf» .leaf .leaf)
+                      .leaf)
+                    (.node n%"TheUnitTangentAtTheEndOf" «TheUnitTangentAtTheEndOf»
+                      (.node n%"TheUnitTangentAlongAPath" «TheUnitTangentAlongAPath» .leaf .leaf)
+                      .leaf))
+                  (.node n%"get SVGEllipseElement.cx" «get SVGEllipseElement.cx»
+                    (.node n%"get SVGElement.className" «get SVGElement.className»
+                      (.node n%"get Document.rootElement" «get Document.rootElement» .leaf .leaf)
+                      .leaf)
+                    (.node n%"get SVGEllipseElement.cy" «get SVGEllipseElement.cy» .leaf .leaf)))
+                (.node n%"get SVGURIReference.href" «get SVGURIReference.href»
+                  (.node n%"get SVGRectElement.width" «get SVGRectElement.width»
+                    (.node n%"get SVGLengthList.length" «get SVGLengthList.length»
+                      (.node n%"get SVGEllipseElement.ry" «get SVGEllipseElement.ry» .leaf .leaf)
+                      .leaf)
+                    (.node n%"get SVGSVGElement.height" «get SVGSVGElement.height» .leaf .leaf))
+                  (.node n%"initial SVGAnimatedAngle" «initial SVGAnimatedAngle»
+                    (.node n%"initial Document of svg2" «initial Document of svg2»
+                      (.node n%"get SVGUseElement.height" «get SVGUseElement.height» .leaf .leaf)
+                      .leaf)
+                    (.node n%"initial SVGPoint of svg2" «initial SVGPoint of svg2» .leaf .leaf))))
+              (.node n%"ResolveTheInstanceTimesOf" «ResolveTheInstanceTimesOf»
+                (.node n%"IsAValidTargetOfATextPath" «IsAValidTargetOfATextPath»
+                  (.node n%"CanAnAnimationElementPlay" «CanAnAnimationElementPlay»
+                    (.node n%"AnAngleInUnspecifiedUnits" «AnAngleInUnspecifiedUnits»
+                      (.node n%"AddARangeToTheSelectionOf" «AddARangeToTheSelectionOf» .leaf .leaf)
+                      .leaf)
+                    (.node n%"IsAValidReferencedElement" «IsAValidReferencedElement» .leaf .leaf))
+                  (.node n%"IsShadowIncludingDetached" «IsShadowIncludingDetached»
+                    (.node n%"IsInAUseElementShadowTree" «IsInAUseElementShadowTree»
+                      (.node n%"IsEmbeddedContentRendered" «IsEmbeddedContentRendered» .leaf .leaf)
+                      .leaf)
+                    (.node n%"PrepareAnSVGScriptElement" «PrepareAnSVGScriptElement» .leaf .leaf)))
+                (.node n%"SetOfCommaSeparatedTokens" «SetOfCommaSeparatedTokens»
+                  (.node n%"SVGSVGElement.deselectAll" «SVGSVGElement.deselectAll»
+                    (.node n%"SVGLengthList.replaceItem" «SVGLengthList.replaceItem»
+                      (.node n%"SVGGraphicsElement.getCTM" «SVGGraphicsElement.getCTM» .leaf .leaf)
+                      .leaf)
+                    (.node n%"SVGTransform.setTranslate" «SVGTransform.setTranslate» .leaf .leaf))
+                  (.node n%"TheAspectRatioOfAnSVGView" «TheAspectRatioOfAnSVGView»
+                    (.node n%"TheAddressableIndexesFrom" «TheAddressableIndexesFrom»
+                      (.node n%"SetTheDeprecatedAttribute" «SetTheDeprecatedAttribute» .leaf .leaf)
+                      .leaf)
+                    (.node n%"TheCharactersInTheElement" «TheCharactersInTheElement» .leaf .leaf)))))))
+        (.node n%"initial SVGAnimatedInteger" «initial SVGAnimatedInteger»
+          (.node n%"EstablishesANewSVGViewport" «EstablishesANewSVGViewport»
+            (.node n%"TheTotalLengthOfThePathOf" «TheTotalLengthOfThePathOf»
+              (.node n%"ThePaintOfATextDecoration" «ThePaintOfATextDecoration»
+                (.node n%"TheGroupAfterItsTransform" «TheGroupAfterItsTransform»
+                  (.node n%"TheEquivalentPathOfAChunk" «TheEquivalentPathOfAChunk»
+                    (.node n%"TheEndingAlignmentPointOf" «TheEndingAlignmentPointOf»
+                      (.node n%"TheDirectionInTheMiddleOf" «TheDirectionInTheMiddleOf» .leaf .leaf)
+                      .leaf)
+                    (.node n%"TheEventTypeOfAnotherText" «TheEventTypeOfAnotherText»
+                      (.node n%"TheEquivalentPathOfPoints" «TheEquivalentPathOfPoints» .leaf .leaf)
+                      .leaf))
+                  (.node n%"TheMatrixOfATransformList" «TheMatrixOfATransformList»
+                    (.node n%"TheKnownReferrerPolicyFor" «TheKnownReferrerPolicyFor»
+                      (.node n%"TheIntrinsicAspectRatioOf" «TheIntrinsicAspectRatioOf» .leaf .leaf)
+                      .leaf)
+                    (.node n%"TheNamesOfTheAttributesOf" «TheNamesOfTheAttributesOf» .leaf .leaf)))
+                (.node n%"TheSemicircleAtTheStartOf" «TheSemicircleAtTheStartOf»
+                  (.node n%"TheReferenceOfAUseElement" «TheReferenceOfAUseElement»
+                    (.node n%"TheProcessingModeOfAGlyph" «TheProcessingModeOfAGlyph»
+                      (.node n%"ThePositioningRectangleOf" «ThePositioningRectangleOf» .leaf .leaf)
+                      .leaf)
+                    (.node n%"TheReferencedEffectAround" «TheReferencedEffectAround» .leaf .leaf))
+                  (.node n%"TheSupplementalRotationOf" «TheSupplementalRotationOf»
+                    (.node n%"TheSizeForTheInstanceRoot" «TheSizeForTheInstanceRoot»
+                      (.node n%"TheShapeOfTheGlyphCellsOf" «TheShapeOfTheGlyphCellsOf» .leaf .leaf)
+                      .leaf)
+                    (.node n%"TheTimelineOfAnimationsIn" «TheTimelineOfAnimationsIn» .leaf .leaf))))
+              (.node n%"get SVGMarkerElement.refY" «get SVGMarkerElement.refY»
+                (.node n%"TheUserUnitsOfAnAttribute" «TheUserUnitsOfAnAttribute»
+                  (.node n%"TheUserAgentsTextLengthOf" «TheUserAgentsTextLengthOf»
+                    (.node n%"TheTypographicCharacterOf" «TheTypographicCharacterOf»
+                      (.node n%"TheTypographicCharacterAt" «TheTypographicCharacterAt» .leaf .leaf)
+                      .leaf)
+                    (.node n%"TheUserCoordinateSystemOf" «TheUserCoordinateSystemOf» .leaf .leaf))
+                  (.node n%"get SVGImageElement.width" «get SVGImageElement.width»
+                    (.node n%"WithoutOppositeDirections" «WithoutOppositeDirections»
+                      (.node n%"UpdateHrefOfAnSVGAElement" «UpdateHrefOfAnSVGAElement» .leaf .leaf)
+                      .leaf)
+                    (.node n%"get SVGMarkerElement.refX" «get SVGMarkerElement.refX» .leaf .leaf)))
+                (.node n%"initial SVGAnimatedString" «initial SVGAnimatedString»
+                  (.node n%"initial SVGAnimatedLength" «initial SVGAnimatedLength»
+                    (.node n%"get SVGStopElement.offset" «get SVGStopElement.offset»
+                      (.node n%"get SVGRectElement.height" «get SVGRectElement.height» .leaf .leaf)
+                      .leaf)
+                    (.node n%"initial SVGAnimatedNumber" «initial SVGAnimatedNumber» .leaf .leaf))
+                  (.node n%"AreAnimatedGlyphsSupported" «AreAnimatedGlyphsSupported»
+                    (.node n%"AnAnimatedObjectReflecting" «AnAnimatedObjectReflecting»
+                      (.node n%"AnAnimatedLengthReflecting" «AnAnimatedLengthReflecting» .leaf .leaf)
+                      .leaf)
+                    (.node n%"ComputeTheShapeOfTheStroke" «ComputeTheShapeOfTheStroke» .leaf .leaf)))))
+            (.node n%"TheConstantsOfTheAttribute" «TheConstantsOfTheAttribute»
+              (.node n%"IsTheWritingModeHorizontal" «IsTheWritingModeHorizontal»
+                (.node n%"IsATextContentChildElement" «IsATextContentChildElement»
+                  (.node n%"HasOnlyDescriptiveChildren" «HasOnlyDescriptiveChildren»
+                    (.node n%"HasAnAngleUnitTypeConstant" «HasAnAngleUnitTypeConstant»
+                      (.node n%"HasALengthUnitTypeConstant" «HasALengthUnitTypeConstant» .leaf .leaf)
+                      .leaf)
+                    (.node n%"IsATextContentBlockElement" «IsATextContentBlockElement»
+                      (.node n%"IsAPresentationAttributeOf" «IsAPresentationAttributeOf» .leaf .leaf)
+                      .leaf))
+                  (.node n%"IsSpecifiedByItOrATemplate" «IsSpecifiedByItOrATemplate»
+                    (.node n%"IsRenderedInAForeignObject" «IsRenderedInAForeignObject»
+                      (.node n%"IsAnEffectIgnoredForItsBox" «IsAnEffectIgnoredForItsBox» .leaf .leaf)
+                      .leaf)
+                    (.node n%"IsTheInstanceRootOfItsTree" «IsTheInstanceRootOfItsTree» .leaf .leaf)))
+                (.node n%"TheAddressableCharactersIn" «TheAddressableCharactersIn»
+                  (.node n%"SVGGraphicsElement.getBBox" «SVGGraphicsElement.getBBox»
+                    (.node n%"ProcessAUserInterfaceEvent" «ProcessAUserInterfaceEvent»
+                      (.node n%"LiesPartiallyOrFullyWithin" «LiesPartiallyOrFullyWithin» .leaf .leaf)
+                      .leaf)
+                    (.node n%"SynchronizeTheMatrixObject" «SynchronizeTheMatrixObject» .leaf .leaf))
+                  (.node n%"TheChildThatASwitchRenders" «TheChildThatASwitchRenders»
+                    (.node n%"TheBackdropOfAnSVGDocument" «TheBackdropOfAnSVGDocument»
+                      (.node n%"TheAspectRatioWithTheWords" «TheAspectRatioWithTheWords» .leaf .leaf)
+                      .leaf)
+                    (.node n%"TheConstantsForAnAttribute" «TheConstantsForAnAttribute» .leaf .leaf))))
+              (.node n%"TheProcessingModeOfAnImage" «TheProcessingModeOfAnImage»
+                (.node n%"TheKnownCrossOriginValueOf" «TheKnownCrossOriginValueOf»
+                  (.node n%"TheInitialBackdropOfAGroup" «TheInitialBackdropOfAGroup»
+                    (.node n%"TheIndexOfThePathSegmentAt" «TheIndexOfThePathSegmentAt»
+                      (.node n%"TheEquivalentPathOfACircle" «TheEquivalentPathOfACircle» .leaf .leaf)
+                      .leaf)
+                    (.node n%"TheItemsWithAnIndexBetween" «TheItemsWithAnIndexBetween» .leaf .leaf))
+                  (.node n%"ThePercentageOfTheViewport" «ThePercentageOfTheViewport»
+                    (.node n%"TheOffsetOnALinearGradient" «TheOffsetOnALinearGradient»
+                      (.node n%"TheNumberOfDOMCharactersIn" «TheNumberOfDOMCharactersIn» .leaf .leaf)
+                      .leaf)
+                    (.node n%"ThePixelsInTheAbsoluteUnit" «ThePixelsInTheAbsoluteUnit» .leaf .leaf)))
+                (.node n%"TheURLReferenceAttributeOf" «TheURLReferenceAttributeOf»
+                  (.node n%"TheTimeToProcessAReference" «TheTimeToProcessAReference»
+                    (.node n%"TheSideOfTheTextPathAround" «TheSideOfTheTextPathAround»
+                      (.node n%"TheReferencePointOfAMarker" «TheReferencePointOfAMarker» .leaf .leaf)
+                      .leaf)
+                    (.node n%"TheTransformOfTheViewBoxOf" «TheTransformOfTheViewBoxOf» .leaf .leaf))
+                  (.node n%"get SVGImageElement.height" «get SVGImageElement.height»
+                    (.node n%"get SVGAngle.valueAsString" «get SVGAngle.valueAsString»
+                      (.node n%"TheUnitTangentAtTheStartOf" «TheUnitTangentAtTheStartOf» .leaf .leaf)
+                      .leaf)
+                    (.node n%"initial SVGAnimatedBoolean" «initial SVGAnimatedBoolean» .leaf .leaf))))))
+          (.node n%"a new character information" «a new character information»
+            (.node n%"TheAngleArgumentInDegreesOf" «TheAngleArgumentInDegreesOf»
+              (.node n%"IsASameDocumentURLReference" «IsASameDocumentURLReference»
+                (.node n%"ConvertedToAnAbsoluteLength" «ConvertedToAnAbsoluteLength»
+                  (.node n%"ANumberInCSSSyntaxClosestTo" «ANumberInCSSSyntaxClosestTo»
+                    (.node n%"ALengthInCSSSyntaxClosestTo" «ALengthInCSSSyntaxClosestTo»
+                      (.node n%"set SVGAngle.valueAsString" «set SVGAngle.valueAsString» .leaf .leaf)
+                      .leaf)
+                    (.node n%"CanTheTotalLengthBeComputed" «CanTheTotalLengthBeComputed»
+                      (.node n%"ApplyAnSVGViewSpecification" «ApplyAnSVGViewSpecification» .leaf
+                        .leaf) .leaf))
+                  (.node n%"HasAWindowEventHandlerNamed" «HasAWindowEventHandlerNamed»
+                    (.node n%"EvaluatesRequiredExtensions" «EvaluatesRequiredExtensions»
+                      (.node n%"EstablishesAStackingContext" «EstablishesAStackingContext» .leaf
+                        .leaf) .leaf)
+                    (.node n%"IsALinefeedOrCarriageReturn" «IsALinefeedOrCarriageReturn» .leaf .leaf)))
+                (.node n%"NumbersInCSSSyntaxClosestTo" «NumbersInCSSSyntaxClosestTo»
+                  (.node n%"IsReflectingTheAttributeNow" «IsReflectingTheAttributeNow»
+                    (.node n%"IsEmbeddedInAnotherDocument" «IsEmbeddedInAnotherDocument»
+                      (.node n%"IsAnAttributeOfManyElements" «IsAnAttributeOfManyElements» .leaf
+                        .leaf) .leaf)
+                    (.node n%"IsTheSmallerAngleOnTheRight" «IsTheSmallerAngleOnTheRight» .leaf .leaf))
+                  (.node n%"SVGSVGElement.createSVGRect" «SVGSVGElement.createSVGRect»
+                    (.node n%"ReachesTheHostOfAShadowTree" «ReachesTheHostOfAShadowTree»
+                      (.node n%"ParseAPresentationAttribute" «ParseAPresentationAttribute» .leaf
+                        .leaf) .leaf)
+                    (.node n%"SVGSVGElement.suspendRedraw" «SVGSVGElement.suspendRedraw» .leaf .leaf))))
+              (.node n%"TheNamesOfTheAttributesFrom" «TheNamesOfTheAttributesFrom»
+                (.node n%"TheElementThatAURLSpecifies" «TheElementThatAURLSpecifies»
+                  (.node n%"TheColorOfALinearGradientAt" «TheColorOfALinearGradientAt»
+                    (.node n%"TheChildrenThatContributeTo" «TheChildrenThatContributeTo»
+                      (.node n%"TheBoundariesWithinACluster" «TheBoundariesWithinACluster» .leaf
+                        .leaf) .leaf)
+                    (.node n%"TheColorOfARadialGradientAt" «TheColorOfARadialGradientAt» .leaf .leaf))
+                  (.node n%"TheLayersInAStackingContext" «TheLayersInAStackingContext»
+                    (.node n%"TheInterfaceForAnSVGElement" «TheInterfaceForAnSVGElement»
+                      (.node n%"TheInitialValueOfTextLength" «TheInitialValueOfTextLength» .leaf
+                        .leaf) .leaf)
+                    (.node n%"TheNameOfATransformFunction" «TheNameOfATransformFunction» .leaf .leaf)))
+                (.node n%"TheTextAnchorAndDirectionAt" «TheTextAnchorAndDirectionAt»
+                  (.node n%"TheStyleSheetsForTheElement" «TheStyleSheetsForTheElement»
+                    (.node n%"TheStartingAlignmentPointOf" «TheStartingAlignmentPointOf»
+                      (.node n%"ThePaintOfTheContextElement" «ThePaintOfTheContextElement» .leaf
+                        .leaf) .leaf)
+                    (.node n%"TheStyleSheetsOfTheDocument" «TheStyleSheetsOfTheDocument» .leaf .leaf))
+                  (.node n%"TheUsedSizeOfAnInstanceRoot" «TheUsedSizeOfAnInstanceRoot»
+                    (.node n%"TheUnitVectorOfTheAdvanceOf" «TheUnitVectorOfTheAdvanceOf»
+                      (.node n%"TheTranslationOfAUseElement" «TheTranslationOfAUseElement» .leaf
+                        .leaf) .leaf)
+                    (.node n%"TheValueOfAGeometryProperty" «TheValueOfAGeometryProperty» .leaf .leaf)))))
             (.node n%"SVGTransformList.consolidate" «SVGTransformList.consolidate»
-              (.node n%"set SVGLength.valueAsString" «set SVGLength.valueAsString» .leaf .leaf)
-              .leaf)))))
-    (.node n%"set SVGAnimatedEnumeration.baseVal" «set SVGAnimatedEnumeration.baseVal»
-      (.node n%"SynchronizeAListInterfaceObject" «SynchronizeAListInterfaceObject»
-        (.node n%"get SVGAnimatedInteger.baseVal" «get SVGAnimatedInteger.baseVal»
-          (.node n%"set SVGAnimatedString.baseVal" «set SVGAnimatedString.baseVal»
-            (.node n%"get SVGAnimatedString.baseVal" «get SVGAnimatedString.baseVal»
-              (.node n%"get SVGAnimatedNumber.baseVal" «get SVGAnimatedNumber.baseVal» .leaf .leaf)
-              (.node n%"set SVGAnimatedNumber.baseVal" «set SVGAnimatedNumber.baseVal» .leaf .leaf))
-            (.node n%"get SVGAnimatedBoolean.baseVal" «get SVGAnimatedBoolean.baseVal»
-              (.node n%"SVGLengthList.insertItemBefore" «SVGLengthList.insertItemBefore» .leaf .leaf)
-              .leaf))
-          (.node n%"set SVGSVGElement.currentScale" «set SVGSVGElement.currentScale»
-            (.node n%"set SVGAnimatedInteger.baseVal" «set SVGAnimatedInteger.baseVal»
-              (.node n%"get SVGSVGElement.currentScale" «get SVGSVGElement.currentScale» .leaf .leaf)
-              .leaf)
-            (.node n%"SVGGraphicsElement.getScreenCTM" «SVGGraphicsElement.getScreenCTM»
-              (.node n%"SVGAngle.newValueSpecifiedUnits" «SVGAngle.newValueSpecifiedUnits» .leaf
-                .leaf) .leaf)))
-        (.node n%"TheSVGSpecificTextLayoutAlgorithm" «TheSVGSpecificTextLayoutAlgorithm»
-          (.node n%"set SVGPreserveAspectRatio.align" «set SVGPreserveAspectRatio.align»
-            (.node n%"SVGLength.newValueSpecifiedUnits" «SVGLength.newValueSpecifiedUnits»
-              (.node n%"SVGAngle.convertToSpecifiedUnits" «SVGAngle.convertToSpecifiedUnits» .leaf
-                .leaf)
-              (.node n%"get SVGPreserveAspectRatio.align" «get SVGPreserveAspectRatio.align» .leaf
-                .leaf))
-            (.node n%"SVGLength.convertToSpecifiedUnits" «SVGLength.convertToSpecifiedUnits»
-              (.node n%"CheckIntersectionOrCheckEnclosure" «CheckIntersectionOrCheckEnclosure» .leaf
-                .leaf) .leaf))
-          (.node n%"get SVGAngle.valueInSpecifiedUnits" «get SVGAngle.valueInSpecifiedUnits»
-            (.node n%"EvaluateTheSystemLanguageAttribute" «EvaluateTheSystemLanguageAttribute»
-              (.node n%"TheStartingCoordinateOfACharacter" «TheStartingCoordinateOfACharacter» .leaf
-                .leaf) .leaf)
-            (.node n%"set SVGAngle.valueInSpecifiedUnits" «set SVGAngle.valueInSpecifiedUnits»
-              (.node n%"get SVGAnimatedEnumeration.baseVal" «get SVGAnimatedEnumeration.baseVal»
-                .leaf .leaf) .leaf))))
-      (.node n%"set SVGPreserveAspectRatio.meetOrSlice" «set SVGPreserveAspectRatio.meetOrSlice»
-        (.node n%"SVGTextContentElement.getExtentOfChar" «SVGTextContentElement.getExtentOfChar»
-          (.node n%"set SVGLength.valueInSpecifiedUnits" «set SVGLength.valueInSpecifiedUnits»
-            (.node n%"SVGGeometryElement.getPointAtLength" «SVGGeometryElement.getPointAtLength»
-              (.node n%"FindTheNonContainerGraphicsElements" «FindTheNonContainerGraphicsElements»
-                .leaf .leaf)
-              (.node n%"get SVGLength.valueInSpecifiedUnits" «get SVGLength.valueInSpecifiedUnits»
-                .leaf .leaf))
-            (.node n%"ReserializeAReflectedContentAttribute" «ReserializeAReflectedContentAttribute»
-              (.node n%"GetIntersectionListOrGetEnclosureList"
-                «GetIntersectionListOrGetEnclosureList» .leaf .leaf) .leaf))
-          (.node n%"UpdateTheCurrentTranslationOfADocument" «UpdateTheCurrentTranslationOfADocument»
-            (.node n%"SVGTextContentElement.getNumberOfChars"
-              «SVGTextContentElement.getNumberOfChars»
-              (.node n%"SVGTextContentElement.selectSubString"
-                «SVGTextContentElement.selectSubString» .leaf .leaf) .leaf)
-            (.node n%"get SVGPreserveAspectRatio.meetOrSlice"
-              «get SVGPreserveAspectRatio.meetOrSlice»
-              (.node n%"UpdateTheRectanglesOfAnSVGAnimatedRect"
-                «UpdateTheRectanglesOfAnSVGAnimatedRect» .leaf .leaf) .leaf)))
-        (.node n%"SVGTextContentElement.getCharNumAtPosition"
-          «SVGTextContentElement.getCharNumAtPosition»
-          (.node n%"FindTheIntersectingOrEnclosedDescendants"
-            «FindTheIntersectingOrEnclosedDescendants»
-            (.node n%"SVGTextContentElement.getRotationOfChar"
-              «SVGTextContentElement.getRotationOfChar»
-              (.node n%"AfterAssigningToAnAttributeOfAnSVGPoint"
-                «AfterAssigningToAnAttributeOfAnSVGPoint» .leaf .leaf)
-              (.node n%"AfterAssigningToAnAttributeOfAnSVGMatrix"
-                «AfterAssigningToAnAttributeOfAnSVGMatrix» .leaf .leaf))
-            (.node n%"SVGTextContentElement.getSubStringLength"
-              «SVGTextContentElement.getSubStringLength»
-              (.node n%"FindTheTypographicCharacterForACharacter"
-                «FindTheTypographicCharacterForACharacter» .leaf .leaf) .leaf))
-          (.node n%"ComputeTheEquivalentTransformOfAnSVGViewport"
-            «ComputeTheEquivalentTransformOfAnSVGViewport»
-            (.node n%"SVGTextContentElement.getComputedTextLength"
-              «SVGTextContentElement.getComputedTextLength»
-              (.node n%"SVGTextContentElement.getEndPositionOfChar"
-                «SVGTextContentElement.getEndPositionOfChar» .leaf .leaf) .leaf)
-            (.node n%"SVGTransformList.createSVGTransformFromMatrix"
-              «SVGTransformList.createSVGTransformFromMatrix»
-              (.node n%"SVGTextContentElement.getStartPositionOfChar"
-                «SVGTextContentElement.getStartPositionOfChar» .leaf .leaf) .leaf)))))
+              (.node n%"CombinedParameterByParameter" «CombinedParameterByParameter»
+                (.node n%"get SVGPatternElement.width" «get SVGPatternElement.width»
+                  (.node n%"get SVGFitToViewBox.viewBox" «get SVGFitToViewBox.viewBox»
+                    (.node n%"get SVGAnimatedRect.baseVal" «get SVGAnimatedRect.baseVal»
+                      (.node n%"get SVGAnimatedRect.animVal" «get SVGAnimatedRect.animVal» .leaf
+                        .leaf) .leaf)
+                    (.node n%"get SVGMarkerElement.orient" «get SVGMarkerElement.orient»
+                      (.node n%"get SVGLength.valueAsString" «get SVGLength.valueAsString» .leaf
+                        .leaf) .leaf))
+                  (.node n%"set SVGMarkerElement.orient" «set SVGMarkerElement.orient»
+                    (.node n%"set SVGLength.valueAsString" «set SVGLength.valueAsString»
+                      (.node n%"get SVGTests.systemLanguage" «get SVGTests.systemLanguage» .leaf
+                        .leaf) .leaf)
+                    (.node n%"CheckThatAPointCanBeModified" «CheckThatAPointCanBeModified» .leaf
+                      .leaf)))
+                (.node n%"MakeTheURLReferencesAbsolute" «MakeTheURLReferencesAbsolute»
+                  (.node n%"IsAnInvalidCircularReference" «IsAnInvalidCircularReference»
+                    (.node n%"DoesAnAnimationElementAffect" «DoesAnAnimationElementAffect»
+                      (.node n%"DoesAViewBoxDisableRendering" «DoesAViewBoxDisableRendering» .leaf
+                        .leaf) .leaf)
+                    (.node n%"IsRenderedAsAnEmptyContainer" «IsRenderedAsAnEmptyContainer» .leaf
+                      .leaf))
+                  (.node n%"SVGSVGElement.createSVGPoint" «SVGSVGElement.createSVGPoint»
+                    (.node n%"SVGSVGElement.createSVGAngle" «SVGSVGElement.createSVGAngle»
+                      (.node n%"SVGSVGElement.checkEnclosure" «SVGSVGElement.checkEnclosure» .leaf
+                        .leaf) .leaf)
+                    (.node n%"SVGSVGElement.getElementById" «SVGSVGElement.getElementById» .leaf
+                      .leaf))))
+              (.node n%"TheElementThatShowsTheMarker" «TheElementThatShowsTheMarker»
+                (.node n%"TheComputedLengthOfThePathOf" «TheComputedLengthOfThePathOf»
+                  (.node n%"TheAttributesOfTheOtherTexts" «TheAttributesOfTheOtherTexts»
+                    (.node n%"TheArgumentsThatSaySomething" «TheArgumentsThatSaySomething»
+                      (.node n%"SynchronizeAReflectingObject" «SynchronizeAReflectingObject» .leaf
+                        .leaf) .leaf)
+                    (.node n%"TheClosestSegmentWithALength" «TheClosestSegmentWithALength» .leaf
+                      .leaf))
+                  (.node n%"TheDistanceInTheAuthorsUnits" «TheDistanceInTheAuthorsUnits»
+                    (.node n%"TheCurrentNonAnimatedValueOf" «TheCurrentNonAnimatedValueOf»
+                      (.node n%"TheContentsOfAnIsolatedGroup" «TheContentsOfAnIsolatedGroup» .leaf
+                        .leaf) .leaf)
+                    (.node n%"TheElementThatIsReferencedBy" «TheElementThatIsReferencedBy» .leaf
+                      .leaf)))
+                (.node n%"TheMatrixOfAViewportsContent" «TheMatrixOfAViewportsContent»
+                  (.node n%"TheImageRenderingRectangleOf" «TheImageRenderingRectangleOf»
+                    (.node n%"TheFormOfAFragmentIdentifier" «TheFormOfAFragmentIdentifier»
+                      (.node n%"TheEquivalentPathOfAnEllipse" «TheEquivalentPathOfAnEllipse» .leaf
+                        .leaf) .leaf)
+                    (.node n%"TheInitialValueOfAnAttribute" «TheInitialValueOfAnAttribute» .leaf
+                      .leaf))
+                  (.node n%"TheScaleOfThePatternsContent" «TheScaleOfThePatternsContent»
+                    (.node n%"TheReferencedDocumentSubtree" «TheReferencedDocumentSubtree»
+                      (.node n%"TheParentInTheRenderedTreeOf" «TheParentInTheRenderedTreeOf» .leaf
+                        .leaf) .leaf)
+                    (.node n%"TheTextWithItsInlineElements" «TheTextWithItsInlineElements» .leaf
+                      .leaf))))))))
+      (.node n%"set SVGPreserveAspectRatio.align" «set SVGPreserveAspectRatio.align»
+        (.node n%"initial SVGAnimatedEnumeration" «initial SVGAnimatedEnumeration»
+          (.node n%"get SVGForeignObjectElement.x" «get SVGForeignObjectElement.x»
+            (.node n%"TheDefaultPreserveAspectRatio" «TheDefaultPreserveAspectRatio»
+              (.node n%"GetSVGDocument.getSVGDocument" «GetSVGDocument.getSVGDocument»
+                (.node n%"get SVGPatternElement.height" «get SVGPatternElement.height»
+                  (.node n%"get SVGAnimatedAngle.animVal" «get SVGAnimatedAngle.animVal»
+                    (.node n%"TheWidthOfTheInitialViewport" «TheWidthOfTheInitialViewport»
+                      (.node n%"TheViewBoxOfTheActiveSVGView" «TheViewBoxOfTheActiveSVGView» .leaf
+                        .leaf) .leaf)
+                    (.node n%"get SVGAnimatedPoints.points" «get SVGAnimatedPoints.points»
+                      (.node n%"get SVGAnimatedAngle.baseVal" «get SVGAnimatedAngle.baseVal» .leaf
+                        .leaf) .leaf))
+                  (.node n%"CheckThatAMatrixCanBeModified" «CheckThatAMatrixCanBeModified»
+                    (.node n%"ChangesTheContextOfTheContent" «ChangesTheContextOfTheContent»
+                      (.node n%"AreDiscretionaryLigaturesUsed" «AreDiscretionaryLigaturesUsed» .leaf
+                        .leaf) .leaf)
+                    (.node n%"DoesThePathGoStraightOnBehind" «DoesThePathGoStraightOnBehind» .leaf
+                      .leaf)))
+                (.node n%"SVGSVGElement.createSVGLength" «SVGSVGElement.createSVGLength»
+                  (.node n%"IsMadeFocusableByTheUserAgent" «IsMadeFocusableByTheUserAgent»
+                    (.node n%"IsBlockedByAnotherRestriction" «IsBlockedByAnotherRestriction»
+                      (.node n%"IsAllowedByTheSpecificationOf" «IsAllowedByTheSpecificationOf» .leaf
+                        .leaf) .leaf)
+                    (.node n%"RemoveAllRangesOfTheSelection" «RemoveAllRangesOfTheSelection» .leaf
+                      .leaf))
+                  (.node n%"StartTheInstanceOfAnAnimation" «StartTheInstanceOfAnAnimation»
+                    (.node n%"SVGSVGElement.createSVGNumber" «SVGSVGElement.createSVGNumber»
+                      (.node n%"SVGSVGElement.createSVGMatrix" «SVGSVGElement.createSVGMatrix» .leaf
+                        .leaf) .leaf)
+                    (.node n%"TheBaseURLOfTheStyleSheetWith" «TheBaseURLOfTheStyleSheetWith» .leaf
+                      .leaf))))
+              (.node n%"TheSpaceForColorInterpolation" «TheSpaceForColorInterpolation»
+                (.node n%"TheMatrixOfATransformFunction" «TheMatrixOfATransformFunction»
+                  (.node n%"TheHeightOfTheInitialViewport" «TheHeightOfTheInitialViewport»
+                    (.node n%"TheEventListenersOfAnInstance" «TheEventListenersOfAnInstance»
+                      (.node n%"TheDirectionIntoTheEndPointOf" «TheDirectionIntoTheEndPointOf» .leaf
+                        .leaf) .leaf)
+                    (.node n%"TheKeywordOfTheAlignmentTable" «TheKeywordOfTheAlignmentTable» .leaf
+                      .leaf))
+                  (.node n%"TheResourceThatAPropertyNeeds" «TheResourceThatAPropertyNeeds»
+                    (.node n%"ThePartsOfAFragmentIdentifier" «ThePartsOfAFragmentIdentifier»
+                      (.node n%"TheObjectWithTwoListsOfPoints" «TheObjectWithTwoListsOfPoints» .leaf
+                        .leaf) .leaf)
+                    (.node n%"TheSelectedDescriptiveElement" «TheSelectedDescriptiveElement» .leaf
+                      .leaf)))
+                (.node n%"get SVGAnimatedLength.baseVal" «get SVGAnimatedLength.baseVal»
+                  (.node n%"TheUseElementsWhoseSubtreeHas" «TheUseElementsWhoseSubtreeHas»
+                    (.node n%"TheTransformPropertyAsAMatrix" «TheTransformPropertyAsAMatrix»
+                      (.node n%"TheSystemOfThePatternsContent" «TheSystemOfThePatternsContent» .leaf
+                        .leaf) .leaf)
+                    (.node n%"get SVGAnimatedLength.animVal" «get SVGAnimatedLength.animVal» .leaf
+                      .leaf))
+                  (.node n%"get SVGAnimatedString.animVal" «get SVGAnimatedString.animVal»
+                    (.node n%"get SVGAnimatedNumber.baseVal" «get SVGAnimatedNumber.baseVal»
+                      (.node n%"get SVGAnimatedNumber.animVal" «get SVGAnimatedNumber.animVal» .leaf
+                        .leaf) .leaf)
+                    (.node n%"get SVGAnimatedString.baseVal" «get SVGAnimatedString.baseVal» .leaf
+                      .leaf)))))
+            (.node n%"TheDirectionalityOfAnAttribute" «TheDirectionalityOfAnAttribute»
+              (.node n%"IsAnASCIICaseInsensitivePrefix" «IsAnASCIICaseInsensitivePrefix»
+                (.node n%"set SVGAnimatedString.baseVal" «set SVGAnimatedString.baseVal»
+                  (.node n%"initial SVGAnimatedLengthList" «initial SVGAnimatedLengthList»
+                    (.node n%"get SVGTextPathElement.method" «get SVGTextPathElement.method»
+                      (.node n%"get SVGForeignObjectElement.y" «get SVGForeignObjectElement.y» .leaf
+                        .leaf) .leaf)
+                    (.node n%"set SVGAnimatedNumber.baseVal" «set SVGAnimatedNumber.baseVal»
+                      (.node n%"initial SVGAnimatedNumberList" «initial SVGAnimatedNumberList» .leaf
+                        .leaf) .leaf))
+                  (.node n%"IsAReferenceThatIsNeverFetched" «IsAReferenceThatIsNeverFetched»
+                    (.node n%"ConvertedToAFontRelativeLength" «ConvertedToAFontRelativeLength»
+                      (.node n%"ApplyTheDynamicPseudoClassesOf" «ApplyTheDynamicPseudoClassesOf»
+                        .leaf .leaf) .leaf)
+                    (.node n%"IsAStructurallyExternalElement" «IsAStructurallyExternalElement» .leaf
+                      .leaf)))
+                (.node n%"TheAngleFromThePositiveXAxisTo" «TheAngleFromThePositiveXAxisTo»
+                  (.node n%"SVGSVGElement.getEnclosureList" «SVGSVGElement.getEnclosureList»
+                    (.node n%"SVGLengthList.insertItemBefore" «SVGLengthList.insertItemBefore»
+                      (.node n%"IsTheViewBoxCorrectlySpecified" «IsTheViewBoxCorrectlySpecified»
+                        .leaf .leaf) .leaf)
+                    (.node n%"SetTheValueOfAnIndexedProperty" «SetTheValueOfAnIndexedProperty» .leaf
+                      .leaf))
+                  (.node n%"TheConstantOfTheAlignmentTable" «TheConstantOfTheAlignmentTable»
+                    (.node n%"TheBoundariesBetweenCharacters" «TheBoundariesBetweenCharacters»
+                      (.node n%"TheAngleFromThePositiveYAxisTo" «TheAngleFromThePositiveYAxisTo»
+                        .leaf .leaf) .leaf)
+                    (.node n%"TheDirectionOfASubpathEndingAt" «TheDirectionOfASubpathEndingAt» .leaf
+                      .leaf))))
+              (.node n%"get SVGAElement.referrerPolicy" «get SVGAElement.referrerPolicy»
+                (.node n%"TheSizeThatAnSVGElementAsksFor" «TheSizeThatAnSVGElementAsksFor»
+                  (.node n%"TheProductOfTheMatrixObjectsOf" «TheProductOfTheMatrixObjectsOf»
+                    (.node n%"TheInitialValuesOfTheMembersOf" «TheInitialValuesOfTheMembersOf»
+                      (.node n%"TheInitialValueOrAnEmptyListOf" «TheInitialValueOrAnEmptyListOf»
+                        .leaf .leaf) .leaf)
+                    (.node n%"TheSizeByPositioningProperties" «TheSizeByPositioningProperties» .leaf
+                      .leaf))
+                  (.node n%"WhenAReferencedDocumentArrives" «WhenAReferencedDocumentArrives»
+                    (.node n%"TheUnitOfTheAngleUnitTypeTable" «TheUnitOfTheAngleUnitTypeTable»
+                      (.node n%"TheTargetOfAnAnimatedAttribute" «TheTargetOfAnAnimatedAttribute»
+                        .leaf .leaf) .leaf)
+                    (.node n%"WhenAReflectedAttributeChanges" «WhenAReflectedAttributeChanges» .leaf
+                      .leaf)))
+                (.node n%"get SVGElement.ownerSVGElement" «get SVGElement.ownerSVGElement»
+                  (.node n%"get SVGAnimatedInteger.animVal" «get SVGAnimatedInteger.animVal»
+                    (.node n%"get SVGAnimatedBoolean.baseVal" «get SVGAnimatedBoolean.baseVal»
+                      (.node n%"get SVGAnimatedBoolean.animVal" «get SVGAnimatedBoolean.animVal»
+                        .leaf .leaf) .leaf)
+                    (.node n%"get SVGAnimatedInteger.baseVal" «get SVGAnimatedInteger.baseVal» .leaf
+                      .leaf))
+                  (.node n%"get SVGSVGElement.currentScale" «get SVGSVGElement.currentScale»
+                    (.node n%"get SVGRadialGradientElement.r" «get SVGRadialGradientElement.r»
+                      (.node n%"get SVGElement.viewportElement" «get SVGElement.viewportElement»
+                        .leaf .leaf) .leaf)
+                    (.node n%"get SVGTextPathElement.spacing" «get SVGTextPathElement.spacing» .leaf
+                      .leaf))))))
+          (.node n%"get SVGMarkerElement.orientType" «get SVGMarkerElement.orientType»
+            (.node n%"TheCanonicalSpellingOfTheUnitOf" «TheCanonicalSpellingOfTheUnitOf»
+              (.node n%"IsAValidTargetOfAMarkerProperty" «IsAValidTargetOfAMarkerProperty»
+                (.node n%"DisplayTheTitleOrTheDescription" «DisplayTheTitleOrTheDescription»
+                  (.node n%"set SVGAnimatedBoolean.baseVal" «set SVGAnimatedBoolean.baseVal»
+                    (.node n%"set SVGAElement.referrerPolicy" «set SVGAElement.referrerPolicy»
+                      (.node n%"initial SVGPreserveAspectRatio" «initial SVGPreserveAspectRatio»
+                        .leaf .leaf) .leaf)
+                    (.node n%"set SVGSVGElement.currentScale" «set SVGSVGElement.currentScale»
+                      (.node n%"set SVGAnimatedInteger.baseVal" «set SVGAnimatedInteger.baseVal»
+                        .leaf .leaf) .leaf))
+                  (.node n%"IsATypeWithADocumentObjectModel" «IsATypeWithADocumentObjectModel»
+                    (.node n%"GenerateTheAnimationElementsFor" «GenerateTheAnimationElementsFor»
+                      (.node n%"EvokeAUserAgentSpecificBehavior" «EvokeAUserAgentSpecificBehavior»
+                        .leaf .leaf) .leaf)
+                    (.node n%"IsAValidTargetOfALinearGradient" «IsAValidTargetOfALinearGradient»
+                      .leaf .leaf)))
+                (.node n%"SVGGraphicsElement.getScreenCTM" «SVGGraphicsElement.getScreenCTM»
+                  (.node n%"RemoveAllRangesOfTheSelectionOf" «RemoveAllRangesOfTheSelectionOf»
+                    (.node n%"IsAnExternalReferenceDisallowed" «IsAnExternalReferenceDisallowed»
+                      (.node n%"IsAValidTargetOfARadialGradient" «IsAValidTargetOfARadialGradient»
+                        .leaf .leaf) .leaf)
+                    (.node n%"SVGAngle.newValueSpecifiedUnits" «SVGAngle.newValueSpecifiedUnits»
+                      .leaf .leaf))
+                  (.node n%"SynchronizeAListInterfaceObject" «SynchronizeAListInterfaceObject»
+                    (.node n%"SetTheDirectionOfTheSelectionOf" «SetTheDirectionOfTheSelectionOf»
+                      (.node n%"SVGSVGElement.checkIntersection" «SVGSVGElement.checkIntersection»
+                        .leaf .leaf) .leaf)
+                    (.node n%"TheAngleInDegreesOfTheAdvanceOf" «TheAngleInDegreesOfTheAdvanceOf»
+                      .leaf .leaf))))
+              (.node n%"TheMatrixOfAnElementInItsParent" «TheMatrixOfAnElementInItsParent»
+                (.node n%"TheIntrinsicDimensionsOfAnImage" «TheIntrinsicDimensionsOfAnImage»
+                  (.node n%"TheEquivalentPathOfARectElement" «TheEquivalentPathOfARectElement»
+                    (.node n%"TheElementsOfATransformFunction" «TheElementsOfATransformFunction»
+                      (.node n%"TheDescendantGraphicsElementsOf" «TheDescendantGraphicsElementsOf»
+                        .leaf .leaf) .leaf)
+                    (.node n%"TheGraphicsInPlaceOfAUseElement" «TheGraphicsInPlaceOfAUseElement»
+                      .leaf .leaf))
+                  (.node n%"TheLanguagePreferencesOfTheUser" «TheLanguagePreferencesOfTheUser»
+                    (.node n%"TheKeywordOfTheNumericTypeValue" «TheKeywordOfTheNumericTypeValue»
+                      (.node n%"TheKeywordOfTheMeetOrSliceTable" «TheKeywordOfTheMeetOrSliceTable»
+                        .leaf .leaf) .leaf)
+                    (.node n%"TheMatrixOfAViewportInItsParent" «TheMatrixOfAViewportInItsParent»
+                      .leaf .leaf)))
+                (.node n%"get SVGLengthList.numberOfItems" «get SVGLengthList.numberOfItems»
+                  (.node n%"TheUnitOfTheLengthUnitTypeTable" «TheUnitOfTheLengthUnitTypeTable»
+                    (.node n%"TheTransformOfATemplatesViewBox" «TheTransformOfATemplatesViewBox»
+                      (.node n%"TheSerializationOfAMatrixObject" «TheSerializationOfAMatrixObject»
+                        .leaf .leaf) .leaf)
+                    (.node n%"get SVGImageElement.crossOrigin" «get SVGImageElement.crossOrigin»
+                      .leaf .leaf))
+                  (.node n%"get SVGLinearGradientElement.y1" «get SVGLinearGradientElement.y1»
+                    (.node n%"get SVGLinearGradientElement.x2" «get SVGLinearGradientElement.x2»
+                      (.node n%"get SVGLinearGradientElement.x1" «get SVGLinearGradientElement.x1»
+                        .leaf .leaf) .leaf)
+                    (.node n%"get SVGLinearGradientElement.y2" «get SVGLinearGradientElement.y2»
+                      .leaf .leaf)))))
+            (.node n%"TheAspectRatioOnTheRootOfAnImage" «TheAspectRatioOnTheRootOfAnImage»
+              (.node n%"CanBeConvertedToAnAbsoluteLength" «CanBeConvertedToAnAbsoluteLength»
+                (.node n%"get SVGTests.requiredExtensions" «get SVGTests.requiredExtensions»
+                  (.node n%"get SVGRadialGradientElement.fr" «get SVGRadialGradientElement.fr»
+                    (.node n%"get SVGRadialGradientElement.cy" «get SVGRadialGradientElement.cy»
+                      (.node n%"get SVGRadialGradientElement.cx" «get SVGRadialGradientElement.cx»
+                        .leaf .leaf) .leaf)
+                    (.node n%"get SVGRadialGradientElement.fy" «get SVGRadialGradientElement.fy»
+                      (.node n%"get SVGRadialGradientElement.fx" «get SVGRadialGradientElement.fx»
+                        .leaf .leaf) .leaf))
+                  (.node n%"initial SVGUseElementShadowRoot" «initial SVGUseElementShadowRoot»
+                    (.node n%"get SVGTextPositioningElement.y" «get SVGTextPositioningElement.y»
+                      (.node n%"get SVGTextPositioningElement.x" «get SVGTextPositioningElement.x»
+                        .leaf .leaf) .leaf)
+                    (.node n%"set SVGImageElement.crossOrigin" «set SVGImageElement.crossOrigin»
+                      .leaf .leaf)))
+                (.node n%"SVGAngle.convertToSpecifiedUnits" «SVGAngle.convertToSpecifiedUnits»
+                  (.node n%"IsIncludedInTheAccessibilityTree" «IsIncludedInTheAccessibilityTree»
+                    (.node n%"IsALinkWithinATextContentElement" «IsALinkWithinATextContentElement»
+                      (.node n%"ContributesToAClippingPathOrMask" «ContributesToAClippingPathOrMask»
+                        .leaf .leaf) .leaf)
+                    (.node n%"IsTheRootOfAnSVGDocumentFragment" «IsTheRootOfAnSVGDocumentFragment»
+                      .leaf .leaf))
+                  (.node n%"SVGMarkerElement.setOrientToAuto" «SVGMarkerElement.setOrientToAuto»
+                    (.node n%"SVGLength.newValueSpecifiedUnits" «SVGLength.newValueSpecifiedUnits»
+                      (.node n%"SVGGeometryElement.isPointInFill" «SVGGeometryElement.isPointInFill»
+                        .leaf .leaf) .leaf)
+                    (.node n%"SVGSVGElement.createSVGTransform" «SVGSVGElement.createSVGTransform»
+                      .leaf .leaf))))
+              (.node n%"TheValuesOfTheViewBoxAttributeOf" «TheValuesOfTheViewBoxAttributeOf»
+                (.node n%"TheExtentsOfTheObjectBoundingBox" «TheExtentsOfTheObjectBoundingBox»
+                  (.node n%"TheDirectionAroundADiscontinuity" «TheDirectionAroundADiscontinuity»
+                    (.node n%"TheDeclarationsWithImportanceFor" «TheDeclarationsWithImportanceFor»
+                      (.node n%"TheConstantOfTheMeetOrSliceTable" «TheConstantOfTheMeetOrSliceTable»
+                        .leaf .leaf) .leaf)
+                    (.node n%"TheDirectionOutOfTheStartPointOf" «TheDirectionOutOfTheStartPointOf»
+                      .leaf .leaf))
+                  (.node n%"TheTightestRectangleThatContains" «TheTightestRectangleThatContains»
+                    (.node n%"ThePercentageOfAReferenceKeyword" «ThePercentageOfAReferenceKeyword»
+                      (.node n%"TheIndexOfThePathSegmentEndingAt" «TheIndexOfThePathSegmentEndingAt»
+                        .leaf .leaf) .leaf)
+                    (.node n%"TheUsedSizeOfAnInstanceOfASymbol" «TheUsedSizeOfAnInstanceOfASymbol»
+                      .leaf .leaf)))
+                (.node n%"get SVGPreserveAspectRatio.align" «get SVGPreserveAspectRatio.align»
+                  (.node n%"get SVGMarkerElement.markerWidth" «get SVGMarkerElement.markerWidth»
+                    (.node n%"get SVGMarkerElement.markerUnits" «get SVGMarkerElement.markerUnits»
+                      (.node n%"get SVGGraphicsElement.transform" «get SVGGraphicsElement.transform»
+                        .leaf .leaf) .leaf)
+                    (.node n%"get SVGMarkerElement.orientAngle" «get SVGMarkerElement.orientAngle»
+                      .leaf .leaf))
+                  (.node n%"get SVGTextPositioningElement.dy" «get SVGTextPositioningElement.dy»
+                    (.node n%"get SVGTextPositioningElement.dx" «get SVGTextPositioningElement.dx»
+                      (.node n%"get SVGScriptElement.crossOrigin" «get SVGScriptElement.crossOrigin»
+                        .leaf .leaf) .leaf)
+                    (.node n%"initial SVGAnimatedTransformList" «initial SVGAnimatedTransformList»
+                      .leaf .leaf)))))))
+        (.node n%"get SVGAnimatedPoints.animatedPoints" «get SVGAnimatedPoints.animatedPoints»
+          (.node n%"TheDeclarationsOfTheStyleAttribute" «TheDeclarationsOfTheStyleAttribute»
+            (.node n%"TheStateOfTheCrossoriginAttribute" «TheStateOfTheCrossoriginAttribute»
+              (.node n%"TheBoxOfAnElementWithoutAPosition" «TheBoxOfAnElementWithoutAPosition»
+                (.node n%"SVGGeometryElement.getTotalLength" «SVGGeometryElement.getTotalLength»
+                  (.node n%"ElementInterfaceInTheSVGNamespace" «ElementInterfaceInTheSVGNamespace»
+                    (.node n%"CheckIntersectionOrCheckEnclosure" «CheckIntersectionOrCheckEnclosure»
+                      (.node n%"set SVGScriptElement.crossOrigin" «set SVGScriptElement.crossOrigin»
+                        .leaf .leaf) .leaf)
+                    (.node n%"IsExcludedByConditionalProcessing" «IsExcludedByConditionalProcessing»
+                      (.node n%"IsAffectedByConditionalProcessing"
+                        «IsAffectedByConditionalProcessing» .leaf .leaf) .leaf))
+                  (.node n%"SVGSVGElement.getIntersectionList" «SVGSVGElement.getIntersectionList»
+                    (.node n%"SVGMarkerElement.setOrientToAngle" «SVGMarkerElement.setOrientToAngle»
+                      (.node n%"SVGLength.convertToSpecifiedUnits"
+                        «SVGLength.convertToSpecifiedUnits» .leaf .leaf) .leaf)
+                    (.node n%"TheAlignmentBaselineForAnOldValue" «TheAlignmentBaselineForAnOldValue»
+                      .leaf .leaf)))
+                (.node n%"TheSVGSpecificTextLayoutAlgorithm" «TheSVGSpecificTextLayoutAlgorithm»
+                  (.node n%"TheMatrixOfObjectBoundingBoxUnits" «TheMatrixOfObjectBoundingBoxUnits»
+                    (.node n%"TheFurthestAncestralSVGViewportOf" «TheFurthestAncestralSVGViewportOf»
+                      (.node n%"TheDocumentWhoseMediaQueriesCount"
+                        «TheDocumentWhoseMediaQueriesCount» .leaf .leaf) .leaf)
+                    (.node n%"TheReferencedElementOfAUseElement" «TheReferencedElementOfAUseElement»
+                      .leaf .leaf))
+                  (.node n%"TheSpecificationsThatAreSupported" «TheSpecificationsThatAreSupported»
+                    (.node n%"TheSmallestIndexWithASumOfAtLeast" «TheSmallestIndexWithASumOfAtLeast»
+                      (.node n%"TheShapeWithinADistanceOfASubpath"
+                        «TheShapeWithinADistanceOfASubpath» .leaf .leaf) .leaf)
+                    (.node n%"TheStartOffsetOfTheTextPathAround" «TheStartOffsetOfTheTextPathAround»
+                      .leaf .leaf))))
+              (.node n%"CorrespondsToATypographicCharacter" «CorrespondsToATypographicCharacter»
+                (.node n%"get SVGAnimatedNumberList.animVal" «get SVGAnimatedNumberList.animVal»
+                  (.node n%"get SVGAnimatedLengthList.animVal" «get SVGAnimatedLengthList.animVal»
+                    (.node n%"TheTextWithNormalizedWhitespaceOf" «TheTextWithNormalizedWhitespaceOf»
+                      (.node n%"TheStrokeShapeWithoutADashPattern"
+                        «TheStrokeShapeWithoutADashPattern» .leaf .leaf) .leaf)
+                    (.node n%"get SVGAnimatedLengthList.baseVal" «get SVGAnimatedLengthList.baseVal»
+                      .leaf .leaf))
+                  (.node n%"get SVGGeometryElement.pathLength" «get SVGGeometryElement.pathLength»
+                    (.node n%"get SVGForeignObjectElement.width" «get SVGForeignObjectElement.width»
+                      (.node n%"get SVGAnimatedNumberList.baseVal"
+                        «get SVGAnimatedNumberList.baseVal» .leaf .leaf) .leaf)
+                    (.node n%"get SVGMarkerElement.markerHeight" «get SVGMarkerElement.markerHeight»
+                      .leaf .leaf)))
+                (.node n%"SVGGeometryElement.isPointInStroke" «SVGGeometryElement.isPointInStroke»
+                  (.node n%"EvaluateTheSystemLanguageAttribute" «EvaluateTheSystemLanguageAttribute»
+                    (.node n%"DoesAnAnimationEventAttributeCount"
+                      «DoesAnAnimationEventAttributeCount»
+                      (.node n%"CountsForTheNameOfARenderedElement"
+                        «CountsForTheNameOfARenderedElement» .leaf .leaf) .leaf)
+                    (.node n%"InTheCoordinateSystemOfTheContents"
+                      «InTheCoordinateSystemOfTheContents» .leaf .leaf))
+                  (.node n%"TheConstantOfTheTransformTypeTable" «TheConstantOfTheTransformTypeTable»
+                    (.node n%"TheConstantOfTheAngleUnitTypeTable"
+                      «TheConstantOfTheAngleUnitTypeTable»
+                      (.node n%"SetTheFirstStateOfAnAnimatedObject"
+                        «SetTheFirstStateOfAnAnimatedObject» .leaf .leaf) .leaf)
+                    (.node n%"TheContainingBlockOfAForeignObject"
+                      «TheContainingBlockOfAForeignObject» .leaf .leaf)))))
+            (.node n%"set SVGAnimatedEnumeration.baseVal" «set SVGAnimatedEnumeration.baseVal»
+              (.node n%"WhenTheDocumentOfAReferenceChanges" «WhenTheDocumentOfAReferenceChanges»
+                (.node n%"TheRoleOfTheImplicitSemanticsTable" «TheRoleOfTheImplicitSemanticsTable»
+                  (.node n%"TheInterfaceByAnotherSpecification" «TheInterfaceByAnotherSpecification»
+                    (.node n%"TheEffectOfAnAdditivePathAnimation"
+                      «TheEffectOfAnAdditivePathAnimation»
+                      (.node n%"TheDominantBaselineForVerticalText"
+                        «TheDominantBaselineForVerticalText» .leaf .leaf) .leaf)
+                    (.node n%"TheProcessingModeForAStyleProperty"
+                      «TheProcessingModeForAStyleProperty»
+                      (.node n%"TheNumberOfTypographicCharactersIn"
+                        «TheNumberOfTypographicCharactersIn» .leaf .leaf) .leaf))
+                  (.node n%"TheSupportedPropertyIndicesOfAList" «TheSupportedPropertyIndicesOfAList»
+                    (.node n%"TheStyleSheetsOfAnExternalDocument"
+                      «TheStyleSheetsOfAnExternalDocument»
+                      (.node n%"TheSizeByTheDefaultSizingAlgorithm"
+                        «TheSizeByTheDefaultSizingAlgorithm» .leaf .leaf) .leaf)
+                    (.node n%"TheTypographicCharacterPositionsOf"
+                      «TheTypographicCharacterPositionsOf» .leaf .leaf)))
+                (.node n%"get SVGForeignObjectElement.height" «get SVGForeignObjectElement.height»
+                  (.node n%"get SVGAnimatedEnumeration.animVal" «get SVGAnimatedEnumeration.animVal»
+                    (.node n%"get SVGAngle.valueInSpecifiedUnits"
+                      «get SVGAngle.valueInSpecifiedUnits»
+                      (.node n%"WhenTheReferenceOfAUseElementIsSet"
+                        «WhenTheReferenceOfAUseElementIsSet» .leaf .leaf) .leaf)
+                    (.node n%"get SVGAnimatedEnumeration.baseVal"
+                      «get SVGAnimatedEnumeration.baseVal» .leaf .leaf))
+                  (.node n%"get SVGTextPathElement.startOffset" «get SVGTextPathElement.startOffset»
+                    (.node n%"get SVGSVGElement.currentTranslate"
+                      «get SVGSVGElement.currentTranslate»
+                      (.node n%"get SVGPatternElement.patternUnits"
+                        «get SVGPatternElement.patternUnits» .leaf .leaf) .leaf)
+                    (.node n%"set SVGAngle.valueInSpecifiedUnits"
+                      «set SVGAngle.valueInSpecifiedUnits» .leaf .leaf))))
+              (.node n%"get SVGGradientElement.spreadMethod" «get SVGGradientElement.spreadMethod»
+                (.node n%"TheLengthOfTheSVGViewportDiagonalOf" «TheLengthOfTheSVGViewportDiagonalOf»
+                  (.node n%"TheConstantOfTheLengthUnitTypeTable"
+                    «TheConstantOfTheLengthUnitTypeTable»
+                    (.node n%"SVGGeometryElement.getPointAtLength"
+                      «SVGGeometryElement.getPointAtLength»
+                      (.node n%"FindTheNonContainerGraphicsElements"
+                        «FindTheNonContainerGraphicsElements» .leaf .leaf) .leaf)
+                    (.node n%"TheElementThatAUseElementReferences"
+                      «TheElementThatAUseElementReferences» .leaf .leaf))
+                  (.node n%"WhenAnSVGElementIsNoLongerOutermost"
+                    «WhenAnSVGElementIsNoLongerOutermost»
+                    (.node n%"TheViewportThatAnElementEstablishes"
+                      «TheViewportThatAnElementEstablishes»
+                      (.node n%"TheProcessingModeOfAnInlineFragment"
+                        «TheProcessingModeOfAnInlineFragment» .leaf .leaf) .leaf)
+                    (.node n%"WithTheMissingValuesOfDOMMatrixInit"
+                      «WithTheMissingValuesOfDOMMatrixInit» .leaf .leaf)))
+                (.node n%"TheMatrixFromTheElementToItsViewport"
+                  «TheMatrixFromTheElementToItsViewport»
+                  (.node n%"IsTheDocumentOfAUseElementRestricted"
+                    «IsTheDocumentOfAUseElementRestricted»
+                    (.node n%"set SVGLength.valueInSpecifiedUnits"
+                      «set SVGLength.valueInSpecifiedUnits»
+                      (.node n%"get SVGLength.valueInSpecifiedUnits"
+                        «get SVGLength.valueInSpecifiedUnits» .leaf .leaf) .leaf)
+                    (.node n%"TheAlignValueOfPreserveAspectRatioOf"
+                      «TheAlignValueOfPreserveAspectRatioOf» .leaf .leaf))
+                  (.node n%"TheTightestRectangleOfAnIntersection"
+                    «TheTightestRectangleOfAnIntersection»
+                    (.node n%"TheRotationByThePathOrTheOrientation"
+                      «TheRotationByThePathOrTheOrientation»
+                      (.node n%"ThePositionOfTheTypographicCharacter"
+                        «ThePositionOfTheTypographicCharacter» .leaf .leaf) .leaf)
+                    (.node n%"TheTranslationOfAnEmbeddedSVGElement"
+                      «TheTranslationOfAnEmbeddedSVGElement» .leaf .leaf))))))
+          (.node n%"ThePropertiesWithPresentationAttributes"
+            «ThePropertiesWithPresentationAttributes»
+            (.node n%"TheDeclarationOfAPresentationAttribute"
+              «TheDeclarationOfAPresentationAttribute»
+              (.node n%"TheAdvanceOfTheTypographicCharacterAt"
+                «TheAdvanceOfTheTypographicCharacterAt»
+                (.node n%"GetIntersectionListOrGetEnclosureList"
+                  «GetIntersectionListOrGetEnclosureList»
+                  (.node n%"get SVGGradientElement.gradientUnits"
+                    «get SVGGradientElement.gradientUnits»
+                    (.node n%"get SVGAnimatedTransformList.baseVal"
+                      «get SVGAnimatedTransformList.baseVal»
+                      (.node n%"get SVGAnimatedTransformList.animVal"
+                        «get SVGAnimatedTransformList.animVal» .leaf .leaf) .leaf)
+                    (.node n%"get SVGTextPositioningElement.rotate"
+                      «get SVGTextPositioningElement.rotate»
+                      (.node n%"get SVGTextContentElement.textLength"
+                        «get SVGTextContentElement.textLength» .leaf .leaf) .leaf))
+                  (.node n%"SVGTextContentElement.selectSubString"
+                    «SVGTextContentElement.selectSubString»
+                    (.node n%"SVGTextContentElement.getExtentOfChar"
+                      «SVGTextContentElement.getExtentOfChar»
+                      (.node n%"ReserializeAReflectedContentAttribute"
+                        «ReserializeAReflectedContentAttribute» .leaf .leaf) .leaf)
+                    (.node n%"TheAbsoluteLengthOfTheInitialFontSize"
+                      «TheAbsoluteLengthOfTheInitialFontSize» .leaf .leaf)))
+                (.node n%"TheValueOfTheReflectingIDLAttributeOf"
+                  «TheValueOfTheReflectingIDLAttributeOf»
+                  (.node n%"TheStyleSheetOfAProcessingInstruction"
+                    «TheStyleSheetOfAProcessingInstruction»
+                    (.node n%"TheShapeThatIsSensitiveToHitDetection"
+                      «TheShapeThatIsSensitiveToHitDetection»
+                      (.node n%"TheMagnificationAndPanningTransformOf"
+                        «TheMagnificationAndPanningTransformOf» .leaf .leaf) .leaf)
+                    (.node n%"TheTextsForTheNameAndTheDescriptionOf"
+                      «TheTextsForTheNameAndTheDescriptionOf» .leaf .leaf))
+                  (.node n%"MeetsTheInclusionCriteriaOfTheMappings"
+                    «MeetsTheInclusionCriteriaOfTheMappings»
+                    (.node n%"IsUnknownToTheOtherSpecificationsOfSVG"
+                      «IsUnknownToTheOtherSpecificationsOfSVG»
+                      (.node n%"WhenAReferencedDocumentSubtreeChanges"
+                        «WhenAReferencedDocumentSubtreeChanges» .leaf .leaf) .leaf)
+                    (.node n%"SVGTextContentElement.getNumberOfChars"
+                      «SVGTextContentElement.getNumberOfChars» .leaf .leaf))))
+              (.node n%"get SVGTextContentElement.lengthAdjust"
+                «get SVGTextContentElement.lengthAdjust»
+                (.node n%"TheStyleSheetsOfProcessingInstructions"
+                  «TheStyleSheetsOfProcessingInstructions»
+                  (.node n%"TheMagnificationAndPanningTransformFor"
+                    «TheMagnificationAndPanningTransformFor»
+                    (.node n%"TheLengthOfTheSubpathInTheAuthorsUnits"
+                      «TheLengthOfTheSubpathInTheAuthorsUnits»
+                      (.node n%"TheLargestOffsetWhoseCircleHasThePoint"
+                        «TheLargestOffsetWhoseCircleHasThePoint» .leaf .leaf) .leaf)
+                    (.node n%"TheProcessingModeOfAReferencedDocument"
+                      «TheProcessingModeOfAReferencedDocument» .leaf .leaf))
+                  (.node n%"get SVGPatternElement.patternTransform"
+                    «get SVGPatternElement.patternTransform»
+                    (.node n%"UpdateTheRectanglesOfAnSVGAnimatedRect"
+                      «UpdateTheRectanglesOfAnSVGAnimatedRect»
+                      (.node n%"UpdateTheCurrentTranslationOfADocument"
+                        «UpdateTheCurrentTranslationOfADocument» .leaf .leaf) .leaf)
+                    (.node n%"get SVGPreserveAspectRatio.meetOrSlice"
+                      «get SVGPreserveAspectRatio.meetOrSlice» .leaf .leaf)))
+                (.node n%"HasAnAncestorWithinTheMarkerThatHidesIt"
+                  «HasAnAncestorWithinTheMarkerThatHidesIt»
+                  (.node n%"AfterAssigningToAnAttributeOfAnSVGPoint"
+                    «AfterAssigningToAnAttributeOfAnSVGPoint»
+                    (.node n%"set SVGPreserveAspectRatio.meetOrSlice"
+                      «set SVGPreserveAspectRatio.meetOrSlice»
+                      (.node n%"initial SVGAnimatedPreserveAspectRatio"
+                        «initial SVGAnimatedPreserveAspectRatio» .leaf .leaf) .leaf)
+                    (.node n%"DoesConditionalProcessingEvaluateToTrue"
+                      «DoesConditionalProcessingEvaluateToTrue» .leaf .leaf))
+                  (.node n%"TheLayersOfTheBackgroundAndTheBordersOf"
+                    «TheLayersOfTheBackgroundAndTheBordersOf»
+                    (.node n%"TheGrammarOfTheAttributeDefinitionTable"
+                      «TheGrammarOfTheAttributeDefinitionTable»
+                      (.node n%"SVGTextContentElement.getRotationOfChar"
+                        «SVGTextContentElement.getRotationOfChar» .leaf .leaf) .leaf)
+                    (.node n%"ThePaintedElementsFromTheBackToTheFront"
+                      «ThePaintedElementsFromTheBackToTheFront» .leaf .leaf)))))
+            (.node n%"SVGSVGElement.createSVGTransformFromMatrix"
+              «SVGSVGElement.createSVGTransformFromMatrix»
+              (.node n%"SVGTextContentElement.getSubStringLength"
+                «SVGTextContentElement.getSubStringLength»
+                (.node n%"DoesTheSizeOfAUseElementDisableRendering"
+                  «DoesTheSizeOfAUseElementDisableRendering»
+                  (.node n%"get SVGImageElement.preserveAspectRatio"
+                    «get SVGImageElement.preserveAspectRatio»
+                    (.node n%"get SVGFitToViewBox.preserveAspectRatio"
+                      «get SVGFitToViewBox.preserveAspectRatio»
+                      (.node n%"TheTargetOfAnEventHandlerOfAnSVGElement"
+                        «TheTargetOfAnEventHandlerOfAnSVGElement» .leaf .leaf) .leaf)
+                    (.node n%"AfterAssigningToAnAttributeOfAnSVGMatrix"
+                      «AfterAssigningToAnAttributeOfAnSVGMatrix» .leaf .leaf))
+                  (.node n%"IsALaterCharacterOfATypographicCharacter"
+                    «IsALaterCharacterOfATypographicCharacter»
+                    (.node n%"FindTheTypographicCharacterForACharacter"
+                      «FindTheTypographicCharacterForACharacter»
+                      (.node n%"FindTheIntersectingOrEnclosedDescendants"
+                        «FindTheIntersectingOrEnclosedDescendants» .leaf .leaf) .leaf)
+                    (.node n%"IsTheInstanceOfADirectlyReferencedSymbol"
+                      «IsTheInstanceOfADirectlyReferencedSymbol» .leaf .leaf)))
+                (.node n%"TheGlobalIndexNumberOfTheFirstCharacterIn"
+                  «TheGlobalIndexNumberOfTheFirstCharacterIn»
+                  (.node n%"WhenARectangleOfAnSVGAnimatedRectChanges"
+                    «WhenARectangleOfAnSVGAnimatedRectChanges»
+                    (.node n%"TheTypographicCharacterThatCorrespondsTo"
+                      «TheTypographicCharacterThatCorrespondsTo»
+                      (.node n%"TheGlobalIndexNumberOfTheLastCharacterIn"
+                        «TheGlobalIndexNumberOfTheLastCharacterIn» .leaf .leaf) .leaf)
+                    (.node n%"get SVGGradientElement.gradientTransform"
+                      «get SVGGradientElement.gradientTransform» .leaf .leaf))
+                  (.node n%"get SVGPatternElement.patternContentUnits"
+                    «get SVGPatternElement.patternContentUnits»
+                    (.node n%"TheSVGPointListThatReflectsTheBaseValueOf"
+                      «TheSVGPointListThatReflectsTheBaseValueOf»
+                      (.node n%"TheGraphicsElementsThatDefineTheContentOf"
+                        «TheGraphicsElementsThatDefineTheContentOf» .leaf .leaf) .leaf)
+                    (.node n%"IsTheFirstCharacterOfATypographicCharacter"
+                      «IsTheFirstCharacterOfATypographicCharacter» .leaf .leaf))))
+              (.node n%"ComputeTheEquivalentTransformOfAnSVGViewport"
+                «ComputeTheEquivalentTransformOfAnSVGViewport»
+                (.node n%"get SVGAnimatedPreserveAspectRatio.animVal"
+                  «get SVGAnimatedPreserveAspectRatio.animVal»
+                  (.node n%"TheDeclarationsOfTheUserAgentStyleSheetFor"
+                    «TheDeclarationsOfTheUserAgentStyleSheetFor»
+                    (.node n%"SVGTextContentElement.getEndPositionOfChar"
+                      «SVGTextContentElement.getEndPositionOfChar»
+                      (.node n%"SVGTextContentElement.getCharNumAtPosition"
+                        «SVGTextContentElement.getCharNumAtPosition» .leaf .leaf) .leaf)
+                    (.node n%"TheMeetOrSliceValueOfPreserveAspectRatioOf"
+                      «TheMeetOrSliceValueOfPreserveAspectRatioOf» .leaf .leaf))
+                  (.node n%"TheEndPointOfThePathOfTheLastTextPathBefore"
+                    «TheEndPointOfThePathOfTheLastTextPathBefore»
+                    (.node n%"SVGTextContentElement.getComputedTextLength"
+                      «SVGTextContentElement.getComputedTextLength»
+                      (.node n%"get SVGAnimatedPreserveAspectRatio.baseVal"
+                        «get SVGAnimatedPreserveAspectRatio.baseVal» .leaf .leaf) .leaf)
+                    (.node n%"WhenAnElementIsConnectedOrItsReferenceIsSet"
+                      «WhenAnElementIsConnectedOrItsReferenceIsSet» .leaf .leaf)))
+                (.node n%"EstablishesAStackingContextByAnotherSpecification"
+                  «EstablishesAStackingContextByAnotherSpecification»
+                  (.node n%"SVGTransformList.createSVGTransformFromMatrix"
+                    «SVGTransformList.createSVGTransformFromMatrix»
+                    (.node n%"CorrespondsToATypographicCharacterInTheLayout"
+                      «CorrespondsToATypographicCharacterInTheLayout»
+                      (.node n%"SVGTextContentElement.getStartPositionOfChar"
+                        «SVGTextContentElement.getStartPositionOfChar» .leaf .leaf) .leaf)
+                    (.node n%"TheEquivalentPathReferencedByTheTextPathAround"
+                      «TheEquivalentPathReferencedByTheTextPathAround» .leaf .leaf))
+                  (.node n%"TheVerticalDistanceFromTheCenterOfTheGlyphToTheAlignmentPoint"
+                    «TheVerticalDistanceFromTheCenterOfTheGlyphToTheAlignmentPoint»
+                    (.node n%"IsInAResolvedDescendantNodeButNotItsFirstCharacter"
+                      «IsInAResolvedDescendantNodeButNotItsFirstCharacter»
+                      (.node n%"TheMatrixFromTheElementToTheViewportOfTheDocument"
+                        «TheMatrixFromTheElementToTheViewportOfTheDocument» .leaf .leaf) .leaf)
+                    (.node n%"TheHorizontalDistanceFromTheCenterOfTheGlyphToTheAlignmentPoint"
+                      «TheHorizontalDistanceFromTheCenterOfTheGlyphToTheAlignmentPoint» .leaf .leaf)))))))))
 
 /-- The syntax-directed operations, by name. -/
 def sdos : NameMap Sdo :=
@@ -193,47 +1648,461 @@ def objects : NameMap (List (Name × Name)) :=
 
 /-- The tables that algorithms look something up in, by their ids. -/
 def tables : NameMap (List (Lit × Lit)) :=
-  .node n%"svg2-properties:1:3" «svg2-properties:1:3»
-    (.node n%"svg2-elements:2:1" «svg2-elements:2:1»
-      (.node n%"svg2-elements:2" «svg2-elements:2»
-        (.node n%"svg2-attributes" «svg2-attributes»
-          (.node n%"svg2-groups:1" «svg2-groups:1»
-            (.node n%"svg2-elements" «svg2-elements» .leaf .leaf) .leaf)
-          (.node n%"svg2-elements:1" «svg2-elements:1» .leaf .leaf))
-        (.node n%"svg2-elements:1:2" «svg2-elements:1:2»
-          (.node n%"svg2-attributes:1" «svg2-attributes:1»
-            (.node n%"svg2-properties" «svg2-properties» .leaf .leaf) .leaf)
-          (.node n%"svg2-elements:1:4" «svg2-elements:1:4» .leaf .leaf)))
-      (.node n%"svg2-attributes:1:3" «svg2-attributes:1:3»
-        (.node n%"svg2-properties:2" «svg2-properties:2»
-          (.node n%"svg2-properties:1" «svg2-properties:1»
-            (.node n%"svg2-elements:2:4" «svg2-elements:2:4» .leaf .leaf) .leaf)
-          (.node n%"svg2-attributes:1:2" «svg2-attributes:1:2» .leaf .leaf))
-        (.node n%"svg2-attributes:1:5" «svg2-attributes:1:5»
-          (.node n%"svg2-attributes:1:4" «svg2-attributes:1:4» .leaf .leaf)
-          (.node n%"svg2-properties:1:2" «svg2-properties:1:2» .leaf .leaf))))
-    (.node n%"svg2-properties:2:5" «svg2-properties:2:5»
+  .node n%"PathDataLinetoCommands/table-1:4:2" «PathDataLinetoCommands/table-1:4:2»
+    (.node n%"MarkerElement/table-4:1:2" «MarkerElement/table-4:1:2»
       (.node n%"svg2-properties:1:8" «svg2-properties:1:8»
-        (.node n%"svg2-properties:1:6" «svg2-properties:1:6»
-          (.node n%"svg2-properties:1:5" «svg2-properties:1:5»
-            (.node n%"svg2-properties:1:4" «svg2-properties:1:4» .leaf .leaf) .leaf)
-          (.node n%"svg2-properties:1:7" «svg2-properties:1:7» .leaf .leaf))
-        (.node n%"svg2-properties:2:3" «svg2-properties:2:3»
-          (.node n%"svg2-properties:2:1" «svg2-properties:2:1»
-            (.node n%"svg2-properties:1:9" «svg2-properties:1:9» .leaf .leaf) .leaf)
-          (.node n%"svg2-properties:2:4" «svg2-properties:2:4» .leaf .leaf)))
-      (.node n%"svg2-properties:1:10" «svg2-properties:1:10»
-        (.node n%"svg2-properties:2:8" «svg2-properties:2:8»
-          (.node n%"svg2-properties:2:7" «svg2-properties:2:7»
-            (.node n%"svg2-properties:2:6" «svg2-properties:2:6» .leaf .leaf) .leaf)
-          (.node n%"svg2-properties:2:9" «svg2-properties:2:9» .leaf .leaf))
-        (.node n%"svg2-properties:2:10" «svg2-properties:2:10»
-          (.node n%"svg2-properties:1:11" «svg2-properties:1:11» .leaf .leaf)
-          (.node n%"svg2-properties:2:11" «svg2-properties:2:11» .leaf .leaf))))
+        (.node n%"Sizing/table-1:1:2" «Sizing/table-1:1:2»
+          (.node n%"SVGEvents/table-5" «SVGEvents/table-5»
+            (.node n%"svg2-elements:1" «svg2-elements:1»
+              (.node n%"Sizing/table-1" «Sizing/table-1»
+                (.node n%"svg2-groups:1" «svg2-groups:1»
+                  (.node n%"svg2-elements" «svg2-elements» .leaf .leaf) .leaf)
+                (.node n%"svg2-attributes" «svg2-attributes» .leaf .leaf))
+              (.node n%"Sizing/table-1:1" «Sizing/table-1:1»
+                (.node n%"svg2-properties" «svg2-properties»
+                  (.node n%"svg2-elements:2" «svg2-elements:2» .leaf .leaf) .leaf)
+                (.node n%"Sizing/table-1:3" «Sizing/table-1:3» .leaf .leaf)))
+            (.node n%"svg2-elements:2:1" «svg2-elements:2:1»
+              (.node n%"svg2-elements:1:2" «svg2-elements:1:2»
+                (.node n%"svg2-attributes:1" «svg2-attributes:1»
+                  (.node n%"chapter-7/table-1" «chapter-7/table-1» .leaf .leaf) .leaf)
+                (.node n%"svg2-elements:1:4" «svg2-elements:1:4» .leaf .leaf))
+              (.node n%"svg2-properties:1" «svg2-properties:1»
+                (.node n%"svg2-elements:2:4" «svg2-elements:2:4» .leaf .leaf)
+                (.node n%"svg2-properties:2" «svg2-properties:2» .leaf .leaf))))
+          (.node n%"svg2-attributes:1:3" «svg2-attributes:1:3»
+            (.node n%"SVGEvents/table-5:4" «SVGEvents/table-5:4»
+              (.node n%"Sizing/table-1:3:2" «Sizing/table-1:3:2»
+                (.node n%"Sizing/table-1:3:1" «Sizing/table-1:3:1»
+                  (.node n%"Sizing/table-1:1:3" «Sizing/table-1:1:3» .leaf .leaf) .leaf)
+                (.node n%"SVGEvents/table-5:1" «SVGEvents/table-5:1» .leaf .leaf))
+              (.node n%"static-mode/table-1" «static-mode/table-1»
+                (.node n%"chapter-7/table-1:6" «chapter-7/table-1:6»
+                  (.node n%"chapter-7/table-1:1" «chapter-7/table-1:1» .leaf .leaf) .leaf)
+                (.node n%"svg2-attributes:1:2" «svg2-attributes:1:2» .leaf .leaf)))
+            (.node n%"svg2-properties:1:4" «svg2-properties:1:4»
+              (.node n%"svg2-properties:1:2" «svg2-properties:1:2»
+                (.node n%"svg2-attributes:1:5" «svg2-attributes:1:5»
+                  (.node n%"svg2-attributes:1:4" «svg2-attributes:1:4» .leaf .leaf) .leaf)
+                (.node n%"svg2-properties:1:3" «svg2-properties:1:3» .leaf .leaf))
+              (.node n%"svg2-properties:1:6" «svg2-properties:1:6»
+                (.node n%"svg2-properties:1:5" «svg2-properties:1:5» .leaf .leaf)
+                (.node n%"svg2-properties:1:7" «svg2-properties:1:7» .leaf .leaf)))))
+        (.node n%"SVGEvents/table-5:4:2" «SVGEvents/table-5:4:2»
+          (.node n%"svg2-properties:1:10" «svg2-properties:1:10»
+            (.node n%"svg2-properties:2:5" «svg2-properties:2:5»
+              (.node n%"svg2-properties:2:3" «svg2-properties:2:3»
+                (.node n%"svg2-properties:2:1" «svg2-properties:2:1»
+                  (.node n%"svg2-properties:1:9" «svg2-properties:1:9» .leaf .leaf) .leaf)
+                (.node n%"svg2-properties:2:4" «svg2-properties:2:4» .leaf .leaf))
+              (.node n%"svg2-properties:2:8" «svg2-properties:2:8»
+                (.node n%"svg2-properties:2:7" «svg2-properties:2:7»
+                  (.node n%"svg2-properties:2:6" «svg2-properties:2:6» .leaf .leaf) .leaf)
+                (.node n%"svg2-properties:2:9" «svg2-properties:2:9» .leaf .leaf)))
+            (.node n%"SVGEvents/table-5:1:2" «SVGEvents/table-5:1:2»
+              (.node n%"svg2-properties:2:11" «svg2-properties:2:11»
+                (.node n%"svg2-properties:2:10" «svg2-properties:2:10»
+                  (.node n%"svg2-properties:1:11" «svg2-properties:1:11» .leaf .leaf) .leaf)
+                (.node n%"MarkerElement/table-4" «MarkerElement/table-4» .leaf .leaf))
+              (.node n%"SVGEvents/table-5:1:4" «SVGEvents/table-5:1:4»
+                (.node n%"SVGEvents/table-5:1:3" «SVGEvents/table-5:1:3» .leaf .leaf)
+                (.node n%"SVGEvents/table-5:4:1" «SVGEvents/table-5:4:1» .leaf .leaf))))
+          (.node n%"chapter-7/table-1:6:2" «chapter-7/table-1:6:2»
+            (.node n%"chapter-7/table-1:1:4" «chapter-7/table-1:1:4»
+              (.node n%"chapter-7/table-1:1:2" «chapter-7/table-1:1:2»
+                (.node n%"animated-mode/table-1" «animated-mode/table-1»
+                  (.node n%"SVGEvents/table-5:4:3" «SVGEvents/table-5:4:3» .leaf .leaf) .leaf)
+                (.node n%"chapter-7/table-1:1:3" «chapter-7/table-1:1:3» .leaf .leaf))
+              (.node n%"chapter-7/table-1:1:6" «chapter-7/table-1:1:6»
+                (.node n%"chapter-7/table-1:1:5" «chapter-7/table-1:1:5» .leaf .leaf)
+                (.node n%"chapter-7/table-1:6:1" «chapter-7/table-1:6:1» .leaf .leaf)))
+            (.node n%"MarkerElement/table-4:1" «MarkerElement/table-4:1»
+              (.node n%"chapter-7/table-1:6:5" «chapter-7/table-1:6:5»
+                (.node n%"chapter-7/table-1:6:4" «chapter-7/table-1:6:4»
+                  (.node n%"chapter-7/table-1:6:3" «chapter-7/table-1:6:3» .leaf .leaf) .leaf)
+                (.node n%"static-mode/table-1:1" «static-mode/table-1:1» .leaf .leaf))
+              (.node n%"static-mode/table-1:1:2" «static-mode/table-1:1:2»
+                (.node n%"animated-mode/table-1:1" «animated-mode/table-1:1» .leaf .leaf)
+                (.node n%"InterfaceSVGAngle/table-1" «InterfaceSVGAngle/table-1» .leaf .leaf))))))
+      (.node n%"PathDataMovetoCommands/table-1:2" «PathDataMovetoCommands/table-1:2»
+        (.node n%"PathDataLinetoCommands/table-1" «PathDataLinetoCommands/table-1»
+          (.node n%"secure-static-mode/table-1:1" «secure-static-mode/table-1:1»
+            (.node n%"InterfaceSVGAngle/table-1:1" «InterfaceSVGAngle/table-1:1»
+              (.node n%"PathDataBNF/production-1:1" «PathDataBNF/production-1:1»
+                (.node n%"InterfaceSVGLength/table-1" «InterfaceSVGLength/table-1»
+                  (.node n%"animated-mode/table-1:1:2" «animated-mode/table-1:1:2» .leaf .leaf)
+                  .leaf)
+                (.node n%"secure-static-mode/table-1" «secure-static-mode/table-1» .leaf .leaf))
+              (.node n%"InterfaceSVGLength/table-1:2" «InterfaceSVGLength/table-1:2»
+                (.node n%"InterfaceSVGLength/table-1:1" «InterfaceSVGLength/table-1:1»
+                  (.node n%"InterfaceSVGAngle/table-1:2" «InterfaceSVGAngle/table-1:2» .leaf .leaf)
+                  .leaf)
+                (.node n%"secure-animated-mode/table-1" «secure-animated-mode/table-1» .leaf .leaf)))
+            (.node n%"InterfaceSVGLength/table-1:1:2" «InterfaceSVGLength/table-1:1:2»
+              (.node n%"InterfaceSVGTransform/table-1" «InterfaceSVGTransform/table-1»
+                (.node n%"InterfaceSVGAngle/table-1:2:1" «InterfaceSVGAngle/table-1:2:1»
+                  (.node n%"InterfaceSVGAngle/table-1:1:2" «InterfaceSVGAngle/table-1:1:2» .leaf
+                    .leaf) .leaf)
+                (.node n%"InterfaceSVGUnitTypes/table-1" «InterfaceSVGUnitTypes/table-1» .leaf .leaf))
+              (.node n%"InterfaceSVGSVGElement/table-1" «InterfaceSVGSVGElement/table-1»
+                (.node n%"InterfaceSVGLength/table-1:2:1" «InterfaceSVGLength/table-1:2:1» .leaf
+                  .leaf)
+                (.node n%"ObjectBoundingBoxUnits/table-1" «ObjectBoundingBoxUnits/table-1» .leaf
+                  .leaf))))
+          (.node n%"InterfaceSVGSVGElement/table-1:1" «InterfaceSVGSVGElement/table-1:1»
+            (.node n%"InterfaceSVGTransform/table-1:1" «InterfaceSVGTransform/table-1:1»
+              (.node n%"secure-animated-mode/table-1:1" «secure-animated-mode/table-1:1»
+                (.node n%"PresentationAttributes/table-1" «PresentationAttributes/table-1»
+                  (.node n%"PathDataMovetoCommands/table-1" «PathDataMovetoCommands/table-1» .leaf
+                    .leaf) .leaf)
+                (.node n%"secure-static-mode/table-1:1:2" «secure-static-mode/table-1:1:2» .leaf
+                  .leaf))
+              (.node n%"InterfaceSVGUnitTypes/table-1:2" «InterfaceSVGUnitTypes/table-1:2»
+                (.node n%"InterfaceSVGUnitTypes/table-1:1" «InterfaceSVGUnitTypes/table-1:1»
+                  (.node n%"InterfaceSVGTransform/table-1:2" «InterfaceSVGTransform/table-1:2» .leaf
+                    .leaf) .leaf)
+                (.node n%"implicit-aria-semantics/table-1" «implicit-aria-semantics/table-1» .leaf
+                  .leaf)))
+            (.node n%"PathDataLinetoCommands/table-1:2" «PathDataLinetoCommands/table-1:2»
+              (.node n%"PathDataClosePathCommand/table-1" «PathDataClosePathCommand/table-1»
+                (.node n%"ObjectBoundingBoxUnits/table-1:3" «ObjectBoundingBoxUnits/table-1:3»
+                  (.node n%"InterfaceSVGSVGElement/table-1:2" «InterfaceSVGSVGElement/table-1:2»
+                    .leaf .leaf) .leaf)
+                (.node n%"PathDataLinetoCommands/table-1:1" «PathDataLinetoCommands/table-1:1» .leaf
+                  .leaf))
+              (.node n%"PathDataLinetoCommands/table-1:4" «PathDataLinetoCommands/table-1:4»
+                (.node n%"PathDataLinetoCommands/table-1:3" «PathDataLinetoCommands/table-1:3» .leaf
+                  .leaf)
+                (.node n%"PathDataMovetoCommands/table-1:1" «PathDataMovetoCommands/table-1:1» .leaf
+                  .leaf)))))
+        (.node n%"InterfaceSVGSVGElement/table-1:1:2" «InterfaceSVGSVGElement/table-1:1:2»
+          (.node n%"InterfaceSVGMarkerElement/table-3" «InterfaceSVGMarkerElement/table-3»
+            (.node n%"VectorEffectsCalculation/table-1" «VectorEffectsCalculation/table-1»
+              (.node n%"PresentationAttributes/table-1:1" «PresentationAttributes/table-1:1»
+                (.node n%"PathDataMovetoCommands/table-1:4" «PathDataMovetoCommands/table-1:4»
+                  (.node n%"PathDataMovetoCommands/table-1:3" «PathDataMovetoCommands/table-1:3»
+                    .leaf .leaf) .leaf)
+                (.node n%"PresentationAttributes/table-1:2" «PresentationAttributes/table-1:2» .leaf
+                  .leaf))
+              (.node n%"InterfaceSVGMarkerElement/table-1" «InterfaceSVGMarkerElement/table-1»
+                (.node n%"secure-animated-mode/table-1:1:2" «secure-animated-mode/table-1:1:2»
+                  (.node n%"dynamic-interactive-mode/table-1" «dynamic-interactive-mode/table-1»
+                    .leaf .leaf) .leaf)
+                (.node n%"InterfaceSVGMarkerElement/table-2" «InterfaceSVGMarkerElement/table-2»
+                  .leaf .leaf)))
+            (.node n%"OverflowAndClipProperties/table-1" «OverflowAndClipProperties/table-1»
+              (.node n%"InterfaceSVGUnitTypes/table-1:1:2" «InterfaceSVGUnitTypes/table-1:1:2»
+                (.node n%"InterfaceSVGTransform/table-1:2:1" «InterfaceSVGTransform/table-1:2:1»
+                  (.node n%"InterfaceSVGTransform/table-1:1:2" «InterfaceSVGTransform/table-1:1:2»
+                    .leaf .leaf) .leaf)
+                (.node n%"InterfaceSVGUnitTypes/table-1:2:1" «InterfaceSVGUnitTypes/table-1:2:1»
+                  .leaf .leaf))
+              (.node n%"EstablishingStackingContex/table-1" «EstablishingStackingContex/table-1»
+                (.node n%"implicit-aria-semantics/table-1:1" «implicit-aria-semantics/table-1:1»
+                  .leaf .leaf)
+                (.node n%"InterfaceSVGPatternElement/table-1" «InterfaceSVGPatternElement/table-1»
+                  .leaf .leaf))))
+          (.node n%"PathDataLinetoCommands/table-1:1:3" «PathDataLinetoCommands/table-1:1:3»
+            (.node n%"PathDataClosePathCommand/table-1:2" «PathDataClosePathCommand/table-1:2»
+              (.node n%"ObjectBoundingBoxUnits/table-1:3:2" «ObjectBoundingBoxUnits/table-1:3:2»
+                (.node n%"ObjectBoundingBoxUnits/table-1:3:1" «ObjectBoundingBoxUnits/table-1:3:1»
+                  (.node n%"InterfaceSVGSVGElement/table-1:2:1" «InterfaceSVGSVGElement/table-1:2:1»
+                    .leaf .leaf) .leaf)
+                (.node n%"PathDataClosePathCommand/table-1:1" «PathDataClosePathCommand/table-1:1»
+                  .leaf .leaf))
+              (.node n%"PathDataClosePathCommand/table-1:4" «PathDataClosePathCommand/table-1:4»
+                (.node n%"PathDataClosePathCommand/table-1:3" «PathDataClosePathCommand/table-1:3»
+                  .leaf .leaf)
+                (.node n%"PathDataLinetoCommands/table-1:1:2" «PathDataLinetoCommands/table-1:1:2»
+                  .leaf .leaf)))
+            (.node n%"PathDataLinetoCommands/table-1:3:1" «PathDataLinetoCommands/table-1:3:1»
+              (.node n%"PathDataLinetoCommands/table-1:2:3" «PathDataLinetoCommands/table-1:2:3»
+                (.node n%"PathDataLinetoCommands/table-1:2:1" «PathDataLinetoCommands/table-1:2:1»
+                  (.node n%"PathDataLinetoCommands/table-1:1:4" «PathDataLinetoCommands/table-1:1:4»
+                    .leaf .leaf) .leaf)
+                (.node n%"PathDataLinetoCommands/table-1:2:4" «PathDataLinetoCommands/table-1:2:4»
+                  .leaf .leaf))
+              (.node n%"PathDataLinetoCommands/table-1:3:4" «PathDataLinetoCommands/table-1:3:4»
+                (.node n%"PathDataLinetoCommands/table-1:3:2" «PathDataLinetoCommands/table-1:3:2»
+                  .leaf .leaf)
+                (.node n%"PathDataLinetoCommands/table-1:4:1" «PathDataLinetoCommands/table-1:4:1»
+                  .leaf .leaf)))))))
+    (.node n%"PathDataEllipticalArcCommands/table-2" «PathDataEllipticalArcCommands/table-2»
+      (.node n%"PathDataClosePathCommand/table-1:1:4" «PathDataClosePathCommand/table-1:1:4»
+        (.node n%"InterfaceSVGGradientElement/table-1" «InterfaceSVGGradientElement/table-1»
+          (.node n%"PathDataMovetoCommands/table-1:3:4" «PathDataMovetoCommands/table-1:3:4»
+            (.node n%"PathDataMovetoCommands/table-1:2:1" «PathDataMovetoCommands/table-1:2:1»
+              (.node n%"PathDataMovetoCommands/table-1:1:3" «PathDataMovetoCommands/table-1:1:3»
+                (.node n%"PathDataMovetoCommands/table-1:1:2" «PathDataMovetoCommands/table-1:1:2»
+                  (.node n%"PathDataLinetoCommands/table-1:4:3" «PathDataLinetoCommands/table-1:4:3»
+                    .leaf .leaf) .leaf)
+                (.node n%"PathDataMovetoCommands/table-1:1:4" «PathDataMovetoCommands/table-1:1:4»
+                  .leaf .leaf))
+              (.node n%"PathDataMovetoCommands/table-1:3:1" «PathDataMovetoCommands/table-1:3:1»
+                (.node n%"PathDataMovetoCommands/table-1:2:4" «PathDataMovetoCommands/table-1:2:4»
+                  (.node n%"PathDataMovetoCommands/table-1:2:3" «PathDataMovetoCommands/table-1:2:3»
+                    .leaf .leaf) .leaf)
+                (.node n%"PathDataMovetoCommands/table-1:3:2" «PathDataMovetoCommands/table-1:3:2»
+                  .leaf .leaf)))
+            (.node n%"PresentationAttributes/table-1:2:1" «PresentationAttributes/table-1:2:1»
+              (.node n%"PathDataMovetoCommands/table-1:4:3" «PathDataMovetoCommands/table-1:4:3»
+                (.node n%"PathDataMovetoCommands/table-1:4:2" «PathDataMovetoCommands/table-1:4:2»
+                  (.node n%"PathDataMovetoCommands/table-1:4:1" «PathDataMovetoCommands/table-1:4:1»
+                    .leaf .leaf) .leaf)
+                (.node n%"PresentationAttributes/table-1:1:2" «PresentationAttributes/table-1:1:2»
+                  .leaf .leaf))
+              (.node n%"VectorEffectsCalculation/table-1:2" «VectorEffectsCalculation/table-1:2»
+                (.node n%"VectorEffectsCalculation/table-1:1" «VectorEffectsCalculation/table-1:1»
+                  .leaf .leaf)
+                (.node n%"dynamic-interactive-mode/table-1:1" «dynamic-interactive-mode/table-1:1»
+                  .leaf .leaf))))
+          (.node n%"OverflowAndClipProperties/table-1:1" «OverflowAndClipProperties/table-1:1»
+            (.node n%"InterfaceSVGMarkerElement/table-2:2" «InterfaceSVGMarkerElement/table-2:2»
+              (.node n%"InterfaceSVGMarkerElement/table-1:2" «InterfaceSVGMarkerElement/table-1:2»
+                (.node n%"InterfaceSVGMarkerElement/table-1:1" «InterfaceSVGMarkerElement/table-1:1»
+                  (.node n%"InterfaceSVGGradientElement/table-2"
+                    «InterfaceSVGGradientElement/table-2» .leaf .leaf) .leaf)
+                (.node n%"InterfaceSVGMarkerElement/table-2:1" «InterfaceSVGMarkerElement/table-2:1»
+                  .leaf .leaf))
+              (.node n%"InterfaceSVGTextPathElement/table-1" «InterfaceSVGTextPathElement/table-1»
+                (.node n%"InterfaceSVGMarkerElement/table-3:2" «InterfaceSVGMarkerElement/table-3:2»
+                  (.node n%"InterfaceSVGMarkerElement/table-3:1"
+                    «InterfaceSVGMarkerElement/table-3:1» .leaf .leaf) .leaf)
+                (.node n%"InterfaceSVGTextPathElement/table-2" «InterfaceSVGTextPathElement/table-2»
+                  .leaf .leaf)))
+            (.node n%"InterfaceSVGPatternElement/table-1:1" «InterfaceSVGPatternElement/table-1:1»
+              (.node n%"implicit-aria-semantics/table-1:1:3" «implicit-aria-semantics/table-1:1:3»
+                (.node n%"implicit-aria-semantics/table-1:1:2" «implicit-aria-semantics/table-1:1:2»
+                  (.node n%"PathDataCubicBezierCommands/table-1"
+                    «PathDataCubicBezierCommands/table-1» .leaf .leaf) .leaf)
+                (.node n%"EstablishingStackingContex/table-1:1"
+                  «EstablishingStackingContex/table-1:1» .leaf .leaf))
+              (.node n%"PathDataClosePathCommand/table-1:1:2" «PathDataClosePathCommand/table-1:1:2»
+                (.node n%"InterfaceSVGPatternElement/table-1:2"
+                  «InterfaceSVGPatternElement/table-1:2» .leaf .leaf)
+                (.node n%"PathDataClosePathCommand/table-1:1:3"
+                  «PathDataClosePathCommand/table-1:1:3» .leaf .leaf)))))
+        (.node n%"InterfaceSVGMarkerElement/table-2:1:2" «InterfaceSVGMarkerElement/table-2:1:2»
+          (.node n%"VectorEffectsCalculation/table-1:1:2" «VectorEffectsCalculation/table-1:1:2»
+            (.node n%"PathDataClosePathCommand/table-1:3:2" «PathDataClosePathCommand/table-1:3:2»
+              (.node n%"PathDataClosePathCommand/table-1:2:4" «PathDataClosePathCommand/table-1:2:4»
+                (.node n%"PathDataClosePathCommand/table-1:2:3"
+                  «PathDataClosePathCommand/table-1:2:3»
+                  (.node n%"PathDataClosePathCommand/table-1:2:1"
+                    «PathDataClosePathCommand/table-1:2:1» .leaf .leaf) .leaf)
+                (.node n%"PathDataClosePathCommand/table-1:3:1"
+                  «PathDataClosePathCommand/table-1:3:1» .leaf .leaf))
+              (.node n%"PathDataClosePathCommand/table-1:4:2" «PathDataClosePathCommand/table-1:4:2»
+                (.node n%"PathDataClosePathCommand/table-1:4:1"
+                  «PathDataClosePathCommand/table-1:4:1»
+                  (.node n%"PathDataClosePathCommand/table-1:3:4"
+                    «PathDataClosePathCommand/table-1:3:4» .leaf .leaf) .leaf)
+                (.node n%"PathDataClosePathCommand/table-1:4:3"
+                  «PathDataClosePathCommand/table-1:4:3» .leaf .leaf)))
+            (.node n%"InterfaceSVGGradientElement/table-2:1" «InterfaceSVGGradientElement/table-2:1»
+              (.node n%"InterfaceSVGGradientElement/table-1:1"
+                «InterfaceSVGGradientElement/table-1:1»
+                (.node n%"dynamic-interactive-mode/table-1:1:2"
+                  «dynamic-interactive-mode/table-1:1:2»
+                  (.node n%"VectorEffectsCalculation/table-1:2:1"
+                    «VectorEffectsCalculation/table-1:2:1» .leaf .leaf) .leaf)
+                (.node n%"InterfaceSVGGradientElement/table-1:2"
+                  «InterfaceSVGGradientElement/table-1:2» .leaf .leaf))
+              (.node n%"InterfaceSVGMarkerElement/table-1:1:2"
+                «InterfaceSVGMarkerElement/table-1:1:2»
+                (.node n%"InterfaceSVGGradientElement/table-2:2"
+                  «InterfaceSVGGradientElement/table-2:2» .leaf .leaf)
+                (.node n%"InterfaceSVGMarkerElement/table-1:2:1"
+                  «InterfaceSVGMarkerElement/table-1:2:1» .leaf .leaf))))
+          (.node n%"OverflowAndClipProperties/table-1:1:3" «OverflowAndClipProperties/table-1:1:3»
+            (.node n%"InterfaceSVGTextPathElement/table-1:2" «InterfaceSVGTextPathElement/table-1:2»
+              (.node n%"InterfaceSVGMarkerElement/table-3:2:1"
+                «InterfaceSVGMarkerElement/table-3:2:1»
+                (.node n%"InterfaceSVGMarkerElement/table-3:1:2"
+                  «InterfaceSVGMarkerElement/table-3:1:2»
+                  (.node n%"InterfaceSVGMarkerElement/table-2:2:1"
+                    «InterfaceSVGMarkerElement/table-2:2:1» .leaf .leaf) .leaf)
+                (.node n%"InterfaceSVGTextPathElement/table-1:1"
+                  «InterfaceSVGTextPathElement/table-1:1» .leaf .leaf))
+              (.node n%"InterfaceSVGTextPathElement/table-2:2"
+                «InterfaceSVGTextPathElement/table-2:2»
+                (.node n%"InterfaceSVGTextPathElement/table-2:1"
+                  «InterfaceSVGTextPathElement/table-2:1» .leaf .leaf)
+                (.node n%"OverflowAndClipProperties/table-1:1:2"
+                  «OverflowAndClipProperties/table-1:1:2» .leaf .leaf)))
+            (.node n%"PathDataCubicBezierCommands/table-1:1" «PathDataCubicBezierCommands/table-1:1»
+              (.node n%"OverflowAndClipProperties/table-1:1:6"
+                «OverflowAndClipProperties/table-1:1:6»
+                (.node n%"OverflowAndClipProperties/table-1:1:5"
+                  «OverflowAndClipProperties/table-1:1:5»
+                  (.node n%"OverflowAndClipProperties/table-1:1:4"
+                    «OverflowAndClipProperties/table-1:1:4» .leaf .leaf) .leaf)
+                (.node n%"OverflowAndClipProperties/table-1:1:7"
+                  «OverflowAndClipProperties/table-1:1:7» .leaf .leaf))
+              (.node n%"PathDataCubicBezierCommands/table-1:3"
+                «PathDataCubicBezierCommands/table-1:3»
+                (.node n%"PathDataCubicBezierCommands/table-1:2"
+                  «PathDataCubicBezierCommands/table-1:2» .leaf .leaf)
+                (.node n%"PathDataCubicBezierCommands/table-1:4"
+                  «PathDataCubicBezierCommands/table-1:4» .leaf .leaf))))))
+      (.node n%"InterfaceSVGPreserveAspectRatio/table-2:1"
+        «InterfaceSVGPreserveAspectRatio/table-2:1»
+        (.node n%"PathDataCubicBezierCommands/table-1:2:1" «PathDataCubicBezierCommands/table-1:2:1»
+          (.node n%"InterfaceSVGPreserveAspectRatio/table-1"
+            «InterfaceSVGPreserveAspectRatio/table-1»
+            (.node n%"InterfaceSVGTextContentElement/table-1"
+              «InterfaceSVGTextContentElement/table-1»
+              (.node n%"InterfaceSVGPatternElement/table-1:1:2"
+                «InterfaceSVGPatternElement/table-1:1:2»
+                (.node n%"EstablishingStackingContex/table-1:1:3"
+                  «EstablishingStackingContex/table-1:1:3»
+                  (.node n%"EstablishingStackingContex/table-1:1:2"
+                    «EstablishingStackingContex/table-1:1:2» .leaf .leaf) .leaf)
+                (.node n%"InterfaceSVGPatternElement/table-1:2:1"
+                  «InterfaceSVGPatternElement/table-1:2:1» .leaf .leaf))
+              (.node n%"InterfaceSVGGradientElement/table-2:1:2"
+                «InterfaceSVGGradientElement/table-2:1:2»
+                (.node n%"InterfaceSVGGradientElement/table-1:2:1"
+                  «InterfaceSVGGradientElement/table-1:2:1»
+                  (.node n%"InterfaceSVGGradientElement/table-1:1:2"
+                    «InterfaceSVGGradientElement/table-1:1:2» .leaf .leaf) .leaf)
+                (.node n%"InterfaceSVGGradientElement/table-2:2:1"
+                  «InterfaceSVGGradientElement/table-2:2:1» .leaf .leaf)))
+            (.node n%"InterfaceSVGTextPathElement/table-2:2:1"
+              «InterfaceSVGTextPathElement/table-2:2:1»
+              (.node n%"InterfaceSVGTextPathElement/table-1:2:1"
+                «InterfaceSVGTextPathElement/table-1:2:1»
+                (.node n%"InterfaceSVGTextPathElement/table-1:1:2"
+                  «InterfaceSVGTextPathElement/table-1:1:2»
+                  (.node n%"InterfaceSVGPreserveAspectRatio/table-2"
+                    «InterfaceSVGPreserveAspectRatio/table-2» .leaf .leaf) .leaf)
+                (.node n%"InterfaceSVGTextPathElement/table-2:1:2"
+                  «InterfaceSVGTextPathElement/table-2:1:2» .leaf .leaf))
+              (.node n%"PathDataCubicBezierCommands/table-1:1:3"
+                «PathDataCubicBezierCommands/table-1:1:3»
+                (.node n%"PathDataCubicBezierCommands/table-1:1:2"
+                  «PathDataCubicBezierCommands/table-1:1:2» .leaf .leaf)
+                (.node n%"PathDataCubicBezierCommands/table-1:1:4"
+                  «PathDataCubicBezierCommands/table-1:1:4» .leaf .leaf))))
+          (.node n%"PathDataEllipticalArcCommands/table-2:1"
+            «PathDataEllipticalArcCommands/table-2:1»
+            (.node n%"PathDataCubicBezierCommands/table-1:3:4"
+              «PathDataCubicBezierCommands/table-1:3:4»
+              (.node n%"PathDataCubicBezierCommands/table-1:3:1"
+                «PathDataCubicBezierCommands/table-1:3:1»
+                (.node n%"PathDataCubicBezierCommands/table-1:2:4"
+                  «PathDataCubicBezierCommands/table-1:2:4»
+                  (.node n%"PathDataCubicBezierCommands/table-1:2:3"
+                    «PathDataCubicBezierCommands/table-1:2:3» .leaf .leaf) .leaf)
+                (.node n%"PathDataCubicBezierCommands/table-1:3:2"
+                  «PathDataCubicBezierCommands/table-1:3:2» .leaf .leaf))
+              (.node n%"PathDataCubicBezierCommands/table-1:4:2"
+                «PathDataCubicBezierCommands/table-1:4:2»
+                (.node n%"PathDataCubicBezierCommands/table-1:4:1"
+                  «PathDataCubicBezierCommands/table-1:4:1» .leaf .leaf)
+                (.node n%"PathDataCubicBezierCommands/table-1:4:3"
+                  «PathDataCubicBezierCommands/table-1:4:3» .leaf .leaf)))
+            (.node n%"InterfaceSVGTextContentElement/table-1:1"
+              «InterfaceSVGTextContentElement/table-1:1»
+              (.node n%"PathDataEllipticalArcCommands/table-2:4"
+                «PathDataEllipticalArcCommands/table-2:4»
+                (.node n%"PathDataEllipticalArcCommands/table-2:3"
+                  «PathDataEllipticalArcCommands/table-2:3»
+                  (.node n%"PathDataEllipticalArcCommands/table-2:2"
+                    «PathDataEllipticalArcCommands/table-2:2» .leaf .leaf) .leaf)
+                (.node n%"PathDataQuadraticBezierCommands/table-1"
+                  «PathDataQuadraticBezierCommands/table-1» .leaf .leaf))
+              (.node n%"InterfaceSVGPreserveAspectRatio/table-1:1"
+                «InterfaceSVGPreserveAspectRatio/table-1:1»
+                (.node n%"InterfaceSVGTextContentElement/table-1:2"
+                  «InterfaceSVGTextContentElement/table-1:2» .leaf .leaf)
+                (.node n%"InterfaceSVGPreserveAspectRatio/table-1:2"
+                  «InterfaceSVGPreserveAspectRatio/table-1:2» .leaf .leaf)))))
+        (.node n%"InterfaceSVGTextContentElement/table-1:2:1"
+          «InterfaceSVGTextContentElement/table-1:2:1»
+          (.node n%"PathDataEllipticalArcCommands/table-2:3:4"
+            «PathDataEllipticalArcCommands/table-2:3:4»
+            (.node n%"PathDataEllipticalArcCommands/table-2:2:1"
+              «PathDataEllipticalArcCommands/table-2:2:1»
+              (.node n%"PathDataEllipticalArcCommands/table-2:1:3"
+                «PathDataEllipticalArcCommands/table-2:1:3»
+                (.node n%"PathDataEllipticalArcCommands/table-2:1:2"
+                  «PathDataEllipticalArcCommands/table-2:1:2»
+                  (.node n%"InterfaceSVGPreserveAspectRatio/table-2:2"
+                    «InterfaceSVGPreserveAspectRatio/table-2:2» .leaf .leaf) .leaf)
+                (.node n%"PathDataEllipticalArcCommands/table-2:1:4"
+                  «PathDataEllipticalArcCommands/table-2:1:4» .leaf .leaf))
+              (.node n%"PathDataEllipticalArcCommands/table-2:3:1"
+                «PathDataEllipticalArcCommands/table-2:3:1»
+                (.node n%"PathDataEllipticalArcCommands/table-2:2:4"
+                  «PathDataEllipticalArcCommands/table-2:2:4»
+                  (.node n%"PathDataEllipticalArcCommands/table-2:2:3"
+                    «PathDataEllipticalArcCommands/table-2:2:3» .leaf .leaf) .leaf)
+                (.node n%"PathDataEllipticalArcCommands/table-2:3:2"
+                  «PathDataEllipticalArcCommands/table-2:3:2» .leaf .leaf)))
+            (.node n%"PathDataQuadraticBezierCommands/table-1:2"
+              «PathDataQuadraticBezierCommands/table-1:2»
+              (.node n%"PathDataEllipticalArcCommands/table-2:4:3"
+                «PathDataEllipticalArcCommands/table-2:4:3»
+                (.node n%"PathDataEllipticalArcCommands/table-2:4:2"
+                  «PathDataEllipticalArcCommands/table-2:4:2»
+                  (.node n%"PathDataEllipticalArcCommands/table-2:4:1"
+                    «PathDataEllipticalArcCommands/table-2:4:1» .leaf .leaf) .leaf)
+                (.node n%"PathDataQuadraticBezierCommands/table-1:1"
+                  «PathDataQuadraticBezierCommands/table-1:1» .leaf .leaf))
+              (.node n%"PathDataQuadraticBezierCommands/table-1:4"
+                «PathDataQuadraticBezierCommands/table-1:4»
+                (.node n%"PathDataQuadraticBezierCommands/table-1:3"
+                  «PathDataQuadraticBezierCommands/table-1:3» .leaf .leaf)
+                (.node n%"InterfaceSVGTextContentElement/table-1:1:2"
+                  «InterfaceSVGTextContentElement/table-1:1:2» .leaf .leaf))))
+          (.node n%"PathDataQuadraticBezierCommands/table-1:2:3"
+            «PathDataQuadraticBezierCommands/table-1:2:3»
+            (.node n%"PathDataQuadraticBezierCommands/table-1:1:2"
+              «PathDataQuadraticBezierCommands/table-1:1:2»
+              (.node n%"InterfaceSVGPreserveAspectRatio/table-2:1:2"
+                «InterfaceSVGPreserveAspectRatio/table-2:1:2»
+                (.node n%"InterfaceSVGPreserveAspectRatio/table-1:2:1"
+                  «InterfaceSVGPreserveAspectRatio/table-1:2:1»
+                  (.node n%"InterfaceSVGPreserveAspectRatio/table-1:1:2"
+                    «InterfaceSVGPreserveAspectRatio/table-1:1:2» .leaf .leaf) .leaf)
+                (.node n%"InterfaceSVGPreserveAspectRatio/table-2:2:1"
+                  «InterfaceSVGPreserveAspectRatio/table-2:2:1» .leaf .leaf))
+              (.node n%"PathDataQuadraticBezierCommands/table-1:1:4"
+                «PathDataQuadraticBezierCommands/table-1:1:4»
+                (.node n%"PathDataQuadraticBezierCommands/table-1:1:3"
+                  «PathDataQuadraticBezierCommands/table-1:1:3» .leaf .leaf)
+                (.node n%"PathDataQuadraticBezierCommands/table-1:2:1"
+                  «PathDataQuadraticBezierCommands/table-1:2:1» .leaf .leaf)))
+            (.node n%"PathDataQuadraticBezierCommands/table-1:4:1"
+              «PathDataQuadraticBezierCommands/table-1:4:1»
+              (.node n%"PathDataQuadraticBezierCommands/table-1:3:2"
+                «PathDataQuadraticBezierCommands/table-1:3:2»
+                (.node n%"PathDataQuadraticBezierCommands/table-1:3:1"
+                  «PathDataQuadraticBezierCommands/table-1:3:1»
+                  (.node n%"PathDataQuadraticBezierCommands/table-1:2:4"
+                    «PathDataQuadraticBezierCommands/table-1:2:4» .leaf .leaf) .leaf)
+                (.node n%"PathDataQuadraticBezierCommands/table-1:3:4"
+                  «PathDataQuadraticBezierCommands/table-1:3:4» .leaf .leaf))
+              (.node n%"PathDataQuadraticBezierCommands/table-1:4:3"
+                «PathDataQuadraticBezierCommands/table-1:4:3»
+                (.node n%"PathDataQuadraticBezierCommands/table-1:4:2"
+                  «PathDataQuadraticBezierCommands/table-1:4:2» .leaf .leaf)
+                (.node n%"SVGFragmentIdentifiersDefinitions/production-1:1"
+                  «SVGFragmentIdentifiersDefinitions/production-1:1» .leaf .leaf)))))))
 
 /-- What the Records of a schema, the objects of a kind, properties, execution contexts and interfaces have. -/
 def members : NameMap (List Member) :=
-  .leaf
+  .node n%"character information"
+    [
+      { name := n%"global index number", type := .kind .nonNegativeInteger },
+      { name := n%"x" },
+      { name := n%"y" },
+      { name := n%"rotate" },
+      { name := n%"hidden", type := .boolean },
+      { name := n%"addressable", type := .boolean },
+      { name := n%"middle", type := .boolean },
+      { name := n%"anchored chunk", type := .boolean }] .leaf .leaf
 
 /-- The abstract methods of the Records of a schema. -/
 def abstractMethods : NameMap (List Name) :=

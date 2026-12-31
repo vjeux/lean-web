@@ -17,7 +17,7 @@ def «ParseAPresentationAttribute» : Alg :=
       [
         .let_ 0x01 n%"value" (.field (.var n%"attribute") n%"value"),
         .let_ 0x02 n%"grammar"
-          (.call n%"TheGrammarOfTheAttributeDefinitionTable" [.var n%"attribute"]),
+          (.call n%"TheGrammarOfTheAttributeDefinitionTable" [.field (.var n%"attribute") n%"name"]),
         .set 0x03 (.var n%"grammar")
           (.call n%"GrammarWithInPlaceOf"
             [

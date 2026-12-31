@@ -5,7 +5,6 @@
 [operations]
 CurrentHighResolutionTime: Document.createEvent
 ElementInterfaceForAnElementWithName: ElementInterface
-ElementInterfaceInTheSVGNamespace: ElementInterface
 EnqueueACustomElementCallbackReaction: Adopt, HandleAttributeChanges, Insert, Move, Remove
 EnqueueACustomElementUpgradeReaction: CreateAnElement
 GetTrustedTypeCompliantAttributeValue: Element.setAttribute, Element.setAttributeNS, SetAnAttribute, SetAnExistingAttributeValue

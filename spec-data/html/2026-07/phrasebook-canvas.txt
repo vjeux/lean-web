@@ -89,7 +89,7 @@ set offscreenCanvas.[[inherited language]] = Language(thisObject)
   Set the _offscreenCanvas_'s inherited language to the language of this `canvas` element.
 set offscreenCanvas.[[inherited direction]] = Directionality(thisObject)
   Set the _offscreenCanvas_'s inherited direction to the directionality of this `canvas` element.
-let settings = ? ConvertToIDL(options, TheDictionaryType("CanvasRenderingContext2DSettings"))
+let settings = ? ConvertToIDL(options, TheIDLType("CanvasRenderingContext2DSettings"))
   Let _settings_ be the result of converting _options_ to the dictionary type `CanvasRenderingContext2DSettings`.
 set context.[[canvas]] = target
   Initialize _context_'s `canvas` attribute to point to _target_.
@@ -237,7 +237,7 @@ perform PruneAllZeroLengthLineSegments(path)
   Prune all zero-length line segments from _path_.
 perform RemoveTheSubpathsWithoutLines(path)
   Remove from _path_ any subpaths containing no lines (i.e. subpaths with just one point).
-perform ReplaceTheInnerPointsByJoins(path)
+perform ReplaceTheInnerPointsByJoins(path, style)
   Replace each point in each subpath of _path_ other than the first point and the last point of each subpath by a join that joins the line leading to that point to the line leading out of that point, such that the subpaths all consist of two points (a starting point with a line leading out of it, and an ending point with a line leading into it), one or more lines (connecting the points and the joins), and zero or more joins (each connecting one line to another), connected together such that each subpath is a series of one or more lines with a join between each one and a point on each end.
 perform CloseTheClosedSubpathsByLines(path)
   Add a straight closing line to each closed subpath in _path_ connecting the last point and the first point of that subpath; change the last point to a join (from the previously last line to the newly added closing line), and change the first point to a join (from the newly added closing line to the first line).
@@ -245,7 +245,7 @@ let patternWidth = TheSumOf(style.[[dash list]])
   Let _patternWidth_ be the concatenation of all the entries of _style_'s dash list, in coordinate space units.
 for each subpath in TheSubpathsOf(path)
   For each subpath _subpath_ in _path_, run the following substeps.
-let subpathWidth = TheLengthOfTheLinesOf(subpath, style.[[current transformation matrix]])
+let subpathWidth = TheLengthOfTheLinesOf(subpath)
   Let _subpathWidth_ be the length of all the lines of _subpath_, in coordinate space units.
 let offset = style.[[lineDashOffset]]
   Let _offset_ be the value of _style_'s `lineDashOffset`, in coordinate space units.
@@ -253,7 +253,7 @@ while offset > patternWidth do set offset = offset - patternWidth
   While _offset_ is greater than _patternWidth_, decrement it by _patternWidth_.
 while offset < 0 do set offset = offset + patternWidth
   While _offset_ is less than zero, increment it by _patternWidth_.
-let L = TheCoordinateLineAlong(subpath, style.[[current transformation matrix]])
+let L = TheCoordinateLineAlong(subpath)
   Define _L_ to be a linear coordinate line defined along all lines in _subpath_, such that the start of the first line in the subpath is defined as coordinate 0, and the end of the last line in the subpath is defined as coordinate _subpathWidth_.
 let currentState = ~off~
   Let _currentState_ be off (the other states being on and zero-on).
@@ -385,7 +385,7 @@ perform FillAPath(thisObject, TraceAPath(ThePathOfTheRectangle(thisObject, x, y,
   Take the result of tracing the path described below, using the `CanvasPathDrawingStyles` interface's line styles, and fill it with this's stroke style.
 set glyphs = MovedShapes(glyphs, x, y)
   Move all the shapes in _glyphs_ to the right by _x_ CSS pixels and down by _y_ CSS pixels.
-if IsFocused(element) is false or IsADescendant(element, context.[[canvas]]) is false then return ~unused~
+if IsFocused(element) is false or IsDescendant(element, context.[[canvas]]) is false then return ~unused~
   If _element_ is not focused or is not a descendant of _context_'s `canvas` element, then return.
 if usability is ~bad~ then return ~unused~
   If _usability_ is bad, then return (without drawing anything).
@@ -447,7 +447,7 @@ if bitmap is present then
   If a _bitmap_ argument was provided:
 set context.[[output bitmap]] = bitmap; perform SetTheBitmapOfACanvas(context.[[canvas]], bitmap)
   Set _context_'s output bitmap to refer to the same underlying bitmap data as _bitmap_, without making a copy.
-let settings = ? ConvertToIDL(options, TheDictionaryType("ImageBitmapRenderingContextSettings"))
+let settings = ? ConvertToIDL(options, TheIDLType("ImageBitmapRenderingContextSettings"))
   Let _settings_ be the result of converting _options_ to the dictionary type `ImageBitmapRenderingContextSettings`.
 set context.[[alpha]] = true
   Initialize _context_'s alpha flag to true.
@@ -489,7 +489,7 @@ let image = NewImageBitmapWithTheDataOf(thisObject.[[bitmap]])
   Let _image_ be a newly created `ImageBitmap` object that references the same underlying bitmap data as this `OffscreenCanvas` object's bitmap.
 set thisObject.[[bitmap]] = NewBlankBitmapLike(thisObject)
   Set this `OffscreenCanvas` object's bitmap to reference a newly created bitmap of the same dimensions and color space as the previous bitmap, and with its pixels initialized to transparent black, or opaque black if the rendering context's alpha is false.
-let settings = ? ConvertToIDL(arg, TheDictionaryType("CanvasRenderingContext2DSettings"))
+let settings = ? ConvertToIDL(arg, TheIDLType("CanvasRenderingContext2DSettings"))
   Let _settings_ be the result of converting _arg_ to the dictionary type `CanvasRenderingContext2DSettings`.
 set context.[[output bitmap]] = ANewOutputBitmap(target.[[width]], target.[[height]], context); set target.[[bitmap]] = context.[[output bitmap]]
   Set _context_'s output bitmap to a newly created bitmap with the dimensions specified by the `width` and `height` attributes of _target_, and set _target_'s bitmap to the same bitmap (so that they are shared).
@@ -513,7 +513,7 @@ let y = LinearFunction(y0, y1)
   Let y(_ω_) = (_y1_-_y0_)_ω_ + _y0_.
 let r = LinearFunction(r0, r1)
   Let r(_ω_) = (_r1_-_r0_)_ω_ + _r0_.
-let color = TheColorAlong(gradient)
+let color = TheColorAlong(gradient, bitmap.[[color space]])
   Let the color at _ω_ be the color at that position on the gradient (with the colors coming from the interpolation and extrapolation described above).
 perform DrawTheCirclesOfTheCone(bitmap, x, y, r, color)
   For all values of _ω_ where r(_ω_) > 0, starting with the value of _ω_ nearest to positive infinity and ending with the value of _ω_ nearest to negative infinity, draw the circumference of the circle with radius r(_ω_) at position (x(_ω_), y(_ω_)), with the color at _ω_, but only painting on the parts of the bitmap that have not yet been painted on by earlier circles in this step for this rendering of the gradient.
@@ -565,15 +565,15 @@ perform InformTheUserOfTheFocus(path)
   Inform the user that the focus is at the location given by the intended path. User agents may wait until the next time the event loop reaches its update the rendering step to optionally inform the user.
 perform PlaceCopiesOfTheImage(bitmap, pattern, imageSmoothingEnabled, context.[[imageSmoothingQuality]])
   Place a copy of the image on the bitmap, anchored such that its top left corner is at the origin of the coordinate space, with one coordinate space unit per CSS pixel of the image, then place repeated copies of this image horizontally to the left and right, if the repetition behavior is *"repeat-x"*, or vertically up and down, if the repetition behavior is *"repeat-y"*, or in all four directions all over the bitmap, if the repetition behavior is *"repeat"*. If the original image data is a bitmap image, then the value painted at a point in the area of the repetitions is computed by filtering the original image data. When scaling up, if the `imageSmoothingEnabled` attribute is set to false, then the image must be rendered using nearest-neighbor interpolation. Otherwise, the user agent may use any filtering algorithm (for example bilinear interpolation or nearest-neighbor). User agents which support multiple filtering algorithms may use the value of the `imageSmoothingQuality` attribute to guide the choice of filtering algorithm. When such a filtering algorithm requires a pixel value from outside the original image data, it must instead use the value from wrapping the pixel's coordinates to the original image's dimensions. (That is, the filter uses 'repeat' behavior, regardless of the value of the pattern's repetition behavior.)
-let A = RenderedOnAnInfiniteTransparentBlackBitmap(shapeOrImage)
+let A = RenderedOnAnInfiniteTransparentBlackBitmap(context, shapeOrImage)
   Render the shape or image onto an infinite transparent black bitmap, creating image _A_, as described in the previous sections. For shapes, the current fill, stroke, and line styles must be honored, and the stroke must itself also be subjected to the current transformation matrix.
-if context.[[current filter]] is not "none" and AreTheExternalFiltersLoaded(context.[[current filter]]) is true then let B = TheResultOfTheFilter(context, A) else let B = A
+if context.[[current filter]] is not "none" and AreTheExternalFiltersLoaded(context.[[current filter]], TheFontStyleSourceObjectOf(context)) is true then let B = TheResultOfTheFilter(context, A) else let B = A
   When the current filter is set to a value other than *"none"* and all the externally-defined filters it references, if any, are in documents that are currently loaded, then use image _A_ as the input to the current filter, creating image _B_. If the current filter is a string parseable as a <filter-value-list>, then draw using the current filter in the same manner as SVG. Otherwise, let _B_ be an alias for _A_.
 if arg is not present then set arg = undefined
   If the algorithm was passed some arguments, let _arg_ be the first such argument. Otherwise, let _arg_ be undefined.
 let (glyphs, physicalAlignment, inlineBox) = TheTextPreparationAlgorithm(text, thisObject, maxWidth)
   Run the text preparation algorithm, passing it _text_, the object implementing the `CanvasText` interface, and, if the _maxWidth_ argument was provided, that argument. Let _glyphs_ be the result.
-let parsedValue = ParseAFilterValueList(givenValue)
+let parsedValue = ParseSomethingAccordingToACSSGrammar(givenValue, "<filter-value-list>")
   Let _parsedValue_ be the result of parsing the given values as a <filter-value-list>. If any property-independent style sheet syntax like 'inherit' or 'initial' is present, then this parsing must return failure.
 set thisObject.[[current filter]] = givenValue; set thisObject.[[font size of the filter]] = TheFontSizeForTheFilter(thisObject)
   Set this's current filter to the given value.
@@ -773,11 +773,11 @@ AsShownOnTheOutputDevice: html#embedded-content-rendering-rules
 ThePaintSourceOfACanvas: css-images-4#paint-source
 PushTheBitmapToThePlaceholder: html#update-the-rendering
 TheEventTypeOfAnOffscreenCanvasHandler: html#activate-an-event-handler
-TheColorOfAStyleAt: html#drawing-model
-PaintARadialGradient: html#drawing-model
 
 [definitions]
 current-default-path: field path
+xml-parser: operation ParseAnXMLDocument(body, type, url)
+dom-navigator-languages: operation get NavigatorLanguage.languages(thisObject)
 concept-canvas-none: value ~none~
 concept-canvas-placeholder: value ~placeholder~
 concept-canvas-2d: value ~2d~

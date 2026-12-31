@@ -1,0 +1,158 @@
+# What only SVG 1.1 says of text: the characters of another element (`tref`), which way a glyph is turned in vertical text, and three older names of baselines.
+
+# `tref`, which WebKit draws. It stands for a `tspan` with the characters of the element that it refers to.
+
+prose TRefElement: All character data within the referenced element, including character data enclosed within additional markup, will be rendered.
+
+  operation TheCharacterDataFor(element)
+    let referenced = TheElementThatATRefNames(element)
+    if referenced is null then return ""
+    return DescendantTextContent(referenced)
+
+prose TRefElement: An IRI reference to an element whose character data content shall be used as character data for this 'tref' element. Animatable: yes.
+
+  operation TheElementThatATRefNames(element)
+    let url = TheURLReferenceAttributeOf(element)
+    if url is null then return null
+    return TheElementThatAURLSpecifies(url, element.[[node document]])
+
+prose TRefElement: The 'x', 'y', 'dx', 'dy' and 'rotate' attributes have the same meanings as for the 'tspan' element. The attributes are applied as if the 'tref' element was replaced by a 'tspan' with the referenced character data (stripped of all supplemental markup) embedded within the hypothetical 'tspan' element.
+
+  operation TheTSpanForATRef(element)
+    let span = CreateAnElement(element.[[node document]], "tspan", "http://www.w3.org/2000/svg")
+    for each attribute in element.[[attribute list]]
+      if attribute.[[local name]] is not "href" then perform SetAnAttributeValue(span, attribute.[[local name]], attribute.[[value]])
+    set span.[[children]] = « ATextNodeWith(TheCharacterDataFor(element), span) »
+    set span.[[parent]] = element
+    return span
+
+helper TRefElement: “the referenced character data (stripped of all supplemental markup)” as a node
+
+  operation ATextNodeWith(data, parent)
+    let text = NewNode(TheInterface("Text"), parent.[[Realm]], parent.[[node document]])
+    set text.[[data]] = data
+    set text.[[parent]] = parent
+    return text
+
+# Which way a glyph stands in vertical text, which WebKit has.
+
+prose GlyphOrientation: This property is applied only to text written in a vertical 'writing-mode'.
+
+  operation TheAngleOfAGlyph(character, element)
+    if IsTheWritingModeHorizontal(element) is true then return 0
+    let value = TheComputedValueOf(element, "glyph-orientation-vertical")
+    if value is ~auto~ and IsAtTheFirstLevel(element) is false then return 0
+    if value is ~auto~ then return TheAngleByTheWidthOf(character)
+    return TheClosestRightAngle(value)
+
+prose GlyphOrientation: Fullwidth ideographic and fullwidth Latin text will be set with a glyph-orientation of 0-degrees.
+
+  operation TheAngleByTheWidthOf(character)
+    if IsAFullwidthCharacter(character) is true then return 0
+    return TheAngleOfOtherText(character)
+
+prose GlyphOrientation: Text which is not fullwidth will be set with a glyph-orientation of 90-degrees.
+
+  operation TheAngleOfOtherText(character)
+    if IsAFullwidthCharacter(character) is true then return 0 else return 90
+
+open GlyphOrientation: The determination of which characters should be auto-rotated may vary across user agents. The determination is based on a complex interaction between country, language, script, character properties, font, and character context. It is suggested that one consult the Unicode TR 11 and the various JIS or other national standards.
+  chosen: by East_Asian_Width of UAX #11, which the paragraph names: F and W stand upright
+
+  operation IsAFullwidthCharacter(character)
+    if TheEastAsianWidthOf(character) is one of ("F", "W") then return true else return false
+
+prose GlyphOrientation: The value of the angle is restricted to 0, 90, 180, and 270 degrees. The user agent shall round the value of the angle to the closest of the permitted values. A value of 0deg indicates that all glyphs are set with the top of the glyphs oriented towards the reference orientation. A value of 90deg indicates an orientation of 90 degrees clockwise from the reference orientation.
+
+  operation TheClosestRightAngle(angle)
+    let turned = angle modulo 360
+    if turned > 45 and turned <= 135 then return 90
+    if turned > 135 and turned <= 225 then return 180
+    if turned > 225 and turned <= 315 then return 270
+    return 0
+
+prose GlyphOrientation: The glyph orientation affects the amount that the current text position advances as each glyph is rendered. When the inline-progression-direction is vertical and the 'glyph-orientation-vertical' results in an orientation angle that is a multiple of 180 degrees, then the current text position is incremented according to the vertical metrics of the glyph. Otherwise, if the 'glyph-orientation-vertical' results in an orientation angle that is not a multiple of 180 degrees, then the current text position is incremented according to the horizontal metrics of the glyph.
+
+  operation TheAdvanceOfATurnedGlyph(character, angle)
+    if angle modulo 180 is 0 then return character.[[vertical advance]] else return character.[[horizontal advance]]
+
+prose GlyphOrientation: This reorientation rule applies only to the first-level non-ideographic text. All further embedding of writing-modes or bidi processing will be based on the first-level rotation.
+
+  operation IsAtTheFirstLevel(element)
+    let around = TheParentInTheRenderedTreeOf(element)
+    if around is null or IsAnElement(around) is false then return true
+    if TheComputedValueOf(around, "writing-mode") is TheComputedValueOf(element, "writing-mode") then return IsAtTheFirstLevel(around)
+    if IsATextContentElement(around) is true then return false else return true
+
+# Values of `dominant-baseline` and `alignment-baseline` that no newer text has. Browsers read them, and `no-change` keeps the baseline of the parent.
+
+prose BaselineAlignmentProperties: The dominant-baseline and the baseline-table components are set by determining the predominant script of the character data content. The 'writing-mode', whether horizontal or vertical, is used to select the appropriate set of baseline-tables and the dominant baseline is used to select the baseline-table that corresponds to that baseline. The baseline-table font-size component is set to the value of the 'font-size' property on the element on which the 'dominant-baseline' property occurs.
+
+  operation TheBaselineByTheScriptOf(element)
+    let table = TheBaselineTableOf(TheFirstAvailableFontOf(element), ThePredominantScriptOf(DescendantTextContent(element)), IsTheWritingModeHorizontal(element))
+    return table.[[dominant baseline]]
+
+prose BaselineAlignmentProperties: The dominant-baseline, the baseline-table, and the baseline-table font-size remain the same as that of the parent text content element.
+
+  operation TheBaselineWithoutAChange(element)
+    let parent = TheParentInTheRenderedTreeOf(element)
+    if IsATextContentElement(parent) is true then return TheDominantBaselineOf(parent) else return ~alphabetic~
+
+prose BaselineAlignmentProperties: The dominant-baseline and the baseline-table remain the same, but the baseline-table font-size is changed to the value of the 'font-size' property on this element. This re-scales the baseline-table for the current 'font-size'.
+
+  operation TheFontSizeOfTheBaselineTable(element)
+    if TheComputedValueOf(element, "dominant-baseline") is ~no-change~ then return TheComputedFontSizeOf(TheParentInTheRenderedTreeOf(element))
+    return TheComputedFontSizeOf(element)
+
+prose BaselineAlignmentProperties: The alignment-point of the object being aligned is aligned with the *"before-edge"* baseline of the parent text content element.
+
+  operation TheBaselineForAnOlderName(name)
+    if name is "before-edge" then return ~text-top~
+    return TheBaselineForAnotherOlderName(name)
+
+prose BaselineAlignmentProperties: The alignment-point of the object being aligned is aligned with the *"after-edge"* baseline of the parent text content element.
+
+  operation TheBaselineForAnotherOlderName(name)
+    if name is "after-edge" then return ~text-bottom~ else return ~baseline~
+
+prose GlyphOrientation: Ideographic punctuation and other ideographic characters having alternate horizontal and vertical forms will use the vertical form of the glyph.
+
+  operation TheFormForVerticalText(character, angle)
+    if angle is 0 and IsAFullwidthCharacter(character) is true then return ~vertical form~ else return ~as it is~
+
+# Links from before `target`.
+
+prose Links: This attribute provides documentation to XLink-aware processors. If target=*"_blank"* then use xlink:show=*"new"* else use 'replace'. In case of a conflict, the target attribute has priority, since it can express a wider range of values. Refer to the XML Linking Language (XLink) [XLINK].
+
+  operation TheTargetByXLinkShow(element)
+    let target = AttributeWith(element, null, "target")
+    if target is not null then return target.[[value]]
+    let show = AttributeWith(element, "http://www.w3.org/1999/xlink", "show")
+    if show is not null and show.[[value]] is "new" then return "_blank" else return ""
+
+# Properties of characters, from the Unicode Character Database 18.0.0.
+
+helper GlyphOrientation: “character properties”: East_Asian_Width F and W (EastAsianWidth.txt)
+
+  operation TheEastAsianWidthOf(character)
+    let ranges = « « 0x1100, 0x115F », « 0x231A, 0x231B », « 0x2329, 0x232A », « 0x23E9, 0x23EC », « 0x23F0, 0x23F0 », « 0x23F3, 0x23F3 », « 0x25FD, 0x25FE », « 0x2614, 0x2615 », « 0x2630, 0x2637 », « 0x2648, 0x2653 », « 0x267F, 0x267F », « 0x268A, 0x268F », « 0x2693, 0x2693 », « 0x26A1, 0x26A1 », « 0x26AA, 0x26AB », « 0x26BD, 0x26BE », « 0x26C4, 0x26C5 », « 0x26CE, 0x26CE », « 0x26D4, 0x26D4 », « 0x26EA, 0x26EA », « 0x26F2, 0x26F3 », « 0x26F5, 0x26F5 », « 0x26FA, 0x26FA », « 0x26FD, 0x26FD », « 0x2705, 0x2705 », « 0x270A, 0x270B », « 0x2728, 0x2728 », « 0x274C, 0x274C », « 0x274E, 0x274E », « 0x2753, 0x2755 », « 0x2757, 0x2757 », « 0x2795, 0x2797 », « 0x27B0, 0x27B0 », « 0x27BF, 0x27BF », « 0x2B1B, 0x2B1C », « 0x2B50, 0x2B50 », « 0x2B55, 0x2B55 », « 0x2E80, 0x2E99 », « 0x2E9B, 0x2EF3 », « 0x2F00, 0x2FD5 », « 0x2FF0, 0x303E », « 0x3041, 0x3096 », « 0x3099, 0x30FF », « 0x3105, 0x312F », « 0x3131, 0x318E », « 0x3190, 0x31E5 », « 0x31EF, 0x321E », « 0x3220, 0x3247 », « 0x3250, 0xA48C », « 0xA490, 0xA4C6 », « 0xA960, 0xA97C », « 0xAC00, 0xD7A3 », « 0xF900, 0xFAFF », « 0xFE10, 0xFE19 », « 0xFE30, 0xFE52 », « 0xFE54, 0xFE66 », « 0xFE68, 0xFE6B », « 0xFF01, 0xFF60 », « 0xFFE0, 0xFFE6 », « 0x16FE0, 0x16FE4 », « 0x16FF0, 0x16FF6 », « 0x17000, 0x18CDA », « 0x18CFF, 0x18D20 », « 0x18D80, 0x18DF2 », « 0x18E00, 0x19191 », « 0x191A0, 0x191D2 », « 0x1AFF0, 0x1AFF3 », « 0x1AFF5, 0x1AFFB », « 0x1AFFD, 0x1AFFE », « 0x1B000, 0x1B128 », « 0x1B132, 0x1B132 », « 0x1B150, 0x1B152 », « 0x1B155, 0x1B155 », « 0x1B164, 0x1B168 », « 0x1B170, 0x1B2FB », « 0x1D300, 0x1D356 », « 0x1D360, 0x1D376 », « 0x1F004, 0x1F004 », « 0x1F0CF, 0x1F0CF », « 0x1F18E, 0x1F18E », « 0x1F191, 0x1F19A », « 0x1F1AE, 0x1F1AE », « 0x1F200, 0x1F202 », « 0x1F210, 0x1F23B », « 0x1F240, 0x1F248 », « 0x1F250, 0x1F251 », « 0x1F260, 0x1F265 », « 0x1F300, 0x1F320 », « 0x1F32D, 0x1F335 », « 0x1F337, 0x1F37C », « 0x1F37E, 0x1F393 », « 0x1F3A0, 0x1F3CA », « 0x1F3CF, 0x1F3D3 », « 0x1F3E0, 0x1F3F0 », « 0x1F3F4, 0x1F3F4 », « 0x1F3F8, 0x1F43E », « 0x1F440, 0x1F440 », « 0x1F442, 0x1F4FC », « 0x1F4FF, 0x1F53D », « 0x1F54B, 0x1F54E », « 0x1F550, 0x1F567 », « 0x1F57A, 0x1F57A », « 0x1F595, 0x1F596 », « 0x1F5A4, 0x1F5A4 », « 0x1F5FB, 0x1F64F », « 0x1F680, 0x1F6C5 », « 0x1F6CC, 0x1F6CC », « 0x1F6D0, 0x1F6D2 », « 0x1F6D5, 0x1F6D9 », « 0x1F6DC, 0x1F6DF », « 0x1F6EB, 0x1F6EC », « 0x1F6F4, 0x1F6FC », « 0x1F7DA, 0x1F7DA », « 0x1F7E0, 0x1F7EB », « 0x1F7F0, 0x1F7F0 », « 0x1F90C, 0x1F93A », « 0x1F93C, 0x1F945 », « 0x1F947, 0x1F9FF », « 0x1FA70, 0x1FA7C », « 0x1FA80, 0x1FAC6 », « 0x1FAC8, 0x1FAC8 », « 0x1FACC, 0x1FADD », « 0x1FADF, 0x1FAEB », « 0x1FAEF, 0x1FAFA », « 0x20000, 0x2FFFD », « 0x30000, 0x3FFFD » »
+    if IsInARangeOf(#numericValue(StringToCodePoints(character)[0]), ranges) is true then return "W" else return "N"
+
+helper GlyphOrientation: whether a number is in one of some ranges
+
+  operation IsInARangeOf(number, ranges)
+    if some range in ranges satisfies (number >= range[0] and number <= range[1]) then return true else return false
+
+helper BaselineAlignmentProperties: “the predominant script of the character data content”: that of most of its characters, among those with a baseline of their own (Scripts.txt)
+
+  operation ThePredominantScriptOf(text)
+    let ideographic = « « 0x2EA, 0x2EB », « 0x1100, 0x11FF », « 0x2E80, 0x2E99 », « 0x2E9B, 0x2EF3 », « 0x2F00, 0x2FD5 », « 0x3005, 0x3005 », « 0x3007, 0x3007 », « 0x3021, 0x3029 », « 0x302E, 0x302F », « 0x3038, 0x303B », « 0x3041, 0x3096 », « 0x309D, 0x309F », « 0x30A1, 0x30FA », « 0x30FD, 0x30FF », « 0x3105, 0x312F », « 0x3131, 0x318E », « 0x31A0, 0x31BF », « 0x31F0, 0x321E », « 0x3260, 0x327E », « 0x32D0, 0x32FE », « 0x3300, 0x3357 », « 0x3400, 0x4DBF », « 0x4E00, 0xA48C », « 0xA490, 0xA4C6 », « 0xA960, 0xA97C », « 0xAC00, 0xD7A3 », « 0xD7B0, 0xD7C6 », « 0xD7CB, 0xD7FB », « 0xF900, 0xFA6D », « 0xFA70, 0xFAD9 », « 0xFF66, 0xFF6F », « 0xFF71, 0xFF9D », « 0xFFA0, 0xFFBE », « 0xFFC2, 0xFFC7 », « 0xFFCA, 0xFFCF », « 0xFFD2, 0xFFD7 », « 0xFFDA, 0xFFDC », « 0x16FE2, 0x16FE3 », « 0x16FF0, 0x16FF6 », « 0x1AFF0, 0x1AFF3 », « 0x1AFF5, 0x1AFFB », « 0x1AFFD, 0x1AFFE », « 0x1B000, 0x1B128 », « 0x1B132, 0x1B132 », « 0x1B150, 0x1B152 », « 0x1B155, 0x1B155 », « 0x1B164, 0x1B168 », « 0x1F200, 0x1F200 », « 0x20000, 0x2A6DF », « 0x2A700, 0x2B81E », « 0x2B820, 0x2CEAD », « 0x2CEB0, 0x2EBE0 », « 0x2EBF0, 0x2EE5D », « 0x2F800, 0x2FA1D », « 0x30000, 0x3134A », « 0x31350, 0x33479 » »
+    let hanging = « « 0x900, 0x950 », « 0x955, 0x963 », « 0x966, 0x983 », « 0x985, 0x98C », « 0x98F, 0x990 », « 0x993, 0x9A8 », « 0x9AA, 0x9B0 », « 0x9B2, 0x9B2 », « 0x9B6, 0x9B9 », « 0x9BC, 0x9C4 », « 0x9C7, 0x9C8 », « 0x9CB, 0x9CE », « 0x9D7, 0x9D7 », « 0x9DC, 0x9DD », « 0x9DF, 0x9E3 », « 0x9E6, 0x9FE », « 0xA01, 0xA03 », « 0xA05, 0xA0A », « 0xA0F, 0xA10 », « 0xA13, 0xA28 », « 0xA2A, 0xA30 », « 0xA32, 0xA33 », « 0xA35, 0xA36 », « 0xA38, 0xA39 », « 0xA3C, 0xA3C », « 0xA3E, 0xA42 », « 0xA47, 0xA48 », « 0xA4B, 0xA4D », « 0xA51, 0xA51 », « 0xA59, 0xA5C », « 0xA5E, 0xA5E », « 0xA66, 0xA76 », « 0xF00, 0xF47 », « 0xF49, 0xF6C », « 0xF71, 0xF97 », « 0xF99, 0xFBC », « 0xFBE, 0xFCC », « 0xFCE, 0xFD4 », « 0xFD9, 0xFDA », « 0xA8E0, 0xA8FF », « 0x11B00, 0x11B0A », « 0x11DF0, 0x11DF1 » »
+    let counts = Record { [[ideographic]]: 0, [[hanging]]: 0, [[all]]: 0 }
+    for each character in StringToCodePoints(text)
+      set counts.[[all]] = counts.[[all]] + 1
+      if IsInARangeOf(#numericValue(character), ideographic) is true then set counts.[[ideographic]] = counts.[[ideographic]] + 1
+      if IsInARangeOf(#numericValue(character), hanging) is true then set counts.[[hanging]] = counts.[[hanging]] + 1
+    if 2 * counts.[[ideographic]] > counts.[[all]] then return ~ideographic~
+    if 2 * counts.[[hanging]] > counts.[[all]] then return ~hanging~
+    return ~alphabetic~

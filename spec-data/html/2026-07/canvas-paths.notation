@@ -155,7 +155,8 @@ helper ellipse-method-steps: “Add the start and end points of the arc to the s
     if HasNoSubpaths(canvasPath) is true then perform CreateANewSubpathWithThePoint(canvasPath, start[0], start[1])
     let matrix = Matrix2D(1, 0, 0, 1, 0, 0)
     if canvasPath has field [[current transformation matrix]] then set matrix = canvasPath.[[current transformation matrix]]
-    perform AddASegment(canvasPath, segment { [[kind]]: ~arc~, [[ellipse]]: ellipse, [[matrix]]: matrix, [[start angle]]: startAngle, [[covered angle]]: covered, [[counterclockwise]]: counterclockwise, [[end]]: AsAddedToThePathOf(canvasPath, end[0], end[1]) })
+    if counterclockwise is true then let last = startAngle - covered else let last = startAngle + covered
+    perform AddASegment(canvasPath, segment { [[kind]]: ~arc~, [[ellipse]]: ellipse, [[matrix]]: matrix, [[start angle]]: startAngle, [[end angle]]: last, [[covered angle]]: covered, [[counterclockwise]]: counterclockwise, [[end]]: AsAddedToThePathOf(canvasPath, end[0], end[1]) })
 
 helper determine-the-point-on-an-ellipse-steps: “the circle that shares its origin with _ellipse_, with a radius equal to the semi-major axis of _ellipse_”
 
@@ -269,7 +270,7 @@ helper dom-context-2d-gettransform: “a newly created `DOMMatrix` representing 
   operation ANewDOMMatrixOf(matrix)
     return CreateA2dMatrix(TheInterface("DOMMatrix"), « matrix.[[a]], matrix.[[b]], matrix.[[c]], matrix.[[d]], matrix.[[e]], matrix.[[f]] »)
 
-helper intended-path: a path “transformed according to the current transformation matrix …, without affecting the `Path2D` object itself”
+helper intended-path: a path that is transformed according to the current transformation matrix …, without affecting the `Path2D` object itself
 
   operation TransformedPath(path, matrix)
     let out = NewPath()
@@ -290,6 +291,7 @@ helper intended-path: a segment after a matrix. An arc of an ellipse stays one, 
       set out.[[ellipse]] = segment.[[ellipse]]
       set out.[[matrix]] = TheProductOfMatrices(matrix, segment.[[matrix]])
       set out.[[start angle]] = segment.[[start angle]]
+      set out.[[end angle]] = segment.[[end angle]]
       set out.[[covered angle]] = segment.[[covered angle]]
       set out.[[counterclockwise]] = segment.[[counterclockwise]]
     return out
@@ -298,7 +300,9 @@ helper dom-path2d: “add all subpaths of _path_ to _output_”
 
   operation AddTheSubpaths(object, other)
     let subpaths = « »
-    if other is a List then set subpaths = other else set subpaths = other.[[path]].[[subpaths]]
+    if other is a List then set subpaths = other
+    else if other is an Object then set subpaths = other.[[path]].[[subpaths]]
+    else set subpaths = other.[[subpaths]]
     for each one in subpaths
       #append(subpath { [[segments]]: #copy(one.[[segments]]), [[closed]]: one.[[closed]] }, object.[[path]].[[subpaths]])
 
@@ -361,7 +365,7 @@ helper dom-context-2d-arcto: “the shortest arc given by circumference of the c
     let centerY = startY + side * ux * radius
     perform ConnectTheLastPointByAStraightLine(canvasPath, startX, startY)
     if cross > 0 then let counterclockwise = true else let counterclockwise = false
-    perform AddTheArcOfAnEllipse(canvasPath, centerX, centerY, radius, radius, 0, TheAngleOfTheVector(startY - centerY, startX - centerX), TheAngleOfTheVector(endY - centerY, endX - centerX), counterclockwise)
+    perform AddTheArcOfAnEllipse(canvasPath, centerX, centerY, radius, radius, 0, TheAngleOfTheVector(startX - centerX, startY - centerY), TheAngleOfTheVector(endX - centerX, endY - centerY), counterclockwise)
 
 helper dom-context-2d-arcto: a vector of length 1 with the direction of (_x_, _y_)
 

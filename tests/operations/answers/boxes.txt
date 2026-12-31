@@ -1,0 +1,160 @@
+[the box of "M1 1H5V5M20 20"]
+= 1*2 4*2
+[the box of "M20 20M1 1H5V5"]
+= 1*2 4*2
+[the box of "M7 8"]
+= 7 8 0*2
+[the box of "M7 8M1 2"]
+= 1 2 0*2
+[the box of "M7 8M1 2h0"]
+= 1 2 0*2
+[the box of "M7 8z"]
+= 7 8 0*2
+[the box of "M7 8zM1 1"]
+= 1*2 6 7  (chromium, firefox)
+= 7 8 0*2  (webkit)
+[the box of "M7 8h0M1 1z"]
+= 1*2 6 7  (chromium, webkit)
+= 1*2 0*2  (firefox)
+[the box of "M1 1H5M8 8M20 20h0"]
+= 1*2 19*2  (chromium, webkit)
+= 1*2 4 0  (firefox)
+[the box of ""]
+= 0*4
+[the box of "M0 0C0 8 8 8 8 0"]
+= 0*2 8 6
+[the box of "M1 5A4 4 0 1 1 5 9"]
+= 1*2 8*2
+[the box of defs]
+= 2*2 4*2  (chromium)
+= 0*4  (firefox, webkit)
+[the box of a hidden group]
+= 1*2 9*2  (chromium)
+= 0*4  (firefox, webkit)
+[the box of a rect in a hidden group]
+= 1*2 9*2  (chromium, webkit)
+= 0*4  (firefox)
+[the box of a group with a hidden group]
+= 3*2 1*2
+[the box of a use of a rect in a hidden group]
+= 2*2 9*2
+[the box of a symbol]
+= 1*2 9*2  (chromium)
+= 0*4  (firefox, webkit)
+[a box clipped by a triangle]
+= 4*2 6*2
+[a box clipped by two of which one is far]
+= 0*2 9*2  (chromium, webkit)
+= 1*2 2*2  (firefox)
+[a box clipped by a child that is clipped]
+= 0*2 9*2  (chromium, webkit)
+= 1*2 2*2  (firefox)
+[a box clipped by one that is clipped]
+= 0*2 9*2  (chromium, webkit)
+= 1*2 8 2  (firefox)
+[a box clipped by a circle]
+= 5 0 4 9  (chromium, webkit)
+= 5 1 4 8  (firefox)
+[a box clipped by a triangle, on a group]
+= 4*2 6*2
+[a box clipped by a triangle, turned]
+= 4*2 6*2
+[a box with its stroke]
+= 1*2 4*2  (chromium, webkit)
+= 0*2 6*2  (firefox)
+[a box with its stroke, not scaled]
+= 1*2 4 0  (chromium, webkit)
+= 0.5 0 5 2  (firefox)
+[a box with its markers]
+= 4*3 0  (chromium, webkit)
+= 3 4 5 3  (firefox)
+[a box of overflow that is hidden]
+= 1*2 9*2
+[the box and the length of a rect with x="5" y="6" width="3"]
+= 5 6 3 0 / 6  (chromium)
+= 0*4 / 0  (firefox, webkit)
+[the box and the length of a rect with x="5" y="6" height="3"]
+= 5 6 0 3 / 6  (chromium)
+= 0*4 / 0  (firefox, webkit)
+[the box and the length of a rect with x="5" y="6"]
+= 5 6 0*2 / 0  (chromium)
+= 0*4 / 0  (firefox, webkit)
+[the box and the length of a ellipse with cx="5" cy="6" rx="3" ry="0"]
+= 2 6*2 0 / 12  (chromium)
+= 0*4 / 0  (firefox, webkit)
+[the box and the length of a circle with cx="5" cy="6"]
+= 5 6 0*2 / 0  (chromium)
+= 0*4 / 0  (firefox, webkit)
+[the box and the length of a line with x1="1" y1="2" x2="1" y2="2"]
+= 1 2 0*2 / 0
+[the box and the length of a rect with x="1" y="1" width="4" height="4" rx="1"]
+= 1*2 4*2 / 13.656853675842285  (chromium)
+= 1*2 4*2 / 14.283220291137695  (firefox)
+= 1*2 4*2 / 14.284500122070312  (webkit)
+[the box and the length of a ellipse with cx="5" cy="5" rx="3" ry="2"]
+= 2 3 6 4 / 15.462682723999023  (chromium)
+= 2 3 6 4 / 15.865976333618164  (firefox)
+= 2 3 6 4 / 15.867830276489258  (webkit)
+[the box and the length of a polygon with points="1,1 4,1 4,5"]
+= 1*2 3 4 / 12
+[the box and the length of a polyline with points="1,1 4,1 4,5"]
+= 1*2 3 4 / 7
+[the length of "M5 5"]
+= 0 5*2
+[the length of "M5 5h0"]
+= 0 5*2
+[the length of "M0 0H10M20 20V30"]
+= 20 10 0  (chromium, webkit)
+= 20*3  (firefox)
+[the length of "M0 0C0 8 8 8 8 0"]
+= 15.999992370605469 5.866224765777588 5.377178192138672  (chromium)
+= 15.999894142150879 5.866236209869385 5.377068519592285  (firefox)
+= 16.000385284423828 5.865800380706787 5.377058029174805  (webkit)
+[a path without data, rendered]
+= 0 InvalidStateError false*2
+[a path without data, hidden]
+= 0 InvalidStateError false*2
+[a path without data, in defs]
+= 0 InvalidStateError false*2
+[a path without data, with data, hidden]
+= 13.656854629516602 1 false*2  (chromium, webkit)
+= 13.656854629516602 1 true*2  (firefox)
+[the box of a group with a rect without a size]
+= 6 7 2 1
+[the box of a group with a rect without a height]
+= 6 7 2 1
+[the box of a group with a circle without a radius]
+= 6 7 2 1
+[the box of a group with a path without data]
+= 6 7 2 1
+[the box of a group with a line without a length]
+= 3 4 5 4
+[the box of a group with nothing else]
+= 0*4
+[the box of a use of a rect without a height]
+= 0*4
+[the point at 0 of <circle cx="3" cy="4"/>]
+= 0 InvalidStateError  (chromium, firefox)
+= 0*3  (webkit)
+[the point at 0 of <rect x="3" y="4"/>]
+= 0 InvalidStateError  (chromium, firefox)
+= 0*3  (webkit)
+[the point at 0 of <rect x="3" y="4" width="2"/>]
+= 4 3 4  (chromium)
+= 0 InvalidStateError  (firefox)
+= 0*3  (webkit)
+[the point at 0 of <ellipse cx="3" cy="4" rx="2" ry="0"/>]
+= 8 5 4  (chromium)
+= 0 InvalidStateError  (firefox)
+= 0*3  (webkit)
+[the point at 0 of <line x1="3" y1="4" x2="3" y2="4"/>]
+= 0 3 4
+[the point at 0 of <path d="M3 4"/>]
+= 0 3 4
+[the point at 0 of <path d="M3 4z"/>]
+= 0 3 4
+[the point at 0 of <polyline points="3,4"/>]
+= 0 3 4
+[the point at 0 of <polygon/>]
+= 0 InvalidStateError  (chromium, firefox)
+= 0*3  (webkit)

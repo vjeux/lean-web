@@ -17,10 +17,9 @@ TermSynchronize: operation SynchronizeAReflectingObject(object)
 TermSynchronizeList: operation SynchronizeAListInterfaceObject(list)
 TermFindTypographicCharacterForCharacter: operation FindTheTypographicCharacterForACharacter(charnum, thisObject)
 TermFindIntersectingOrEnclosedDescendants: operation FindTheIntersectingOrEnclosedDescendants(kind, element, rectangle, ancestor)
-ListInterfaces/3: operation AttachAListElementObject(object, list)
 AngleMode: no steps
 Definitions/1: no steps
-InterfaceSVGPointList/1: no steps
+PointMode: no steps
 LengthMode: no steps
 MatrixMode: no steps
 NumberMode: no steps
@@ -48,9 +47,9 @@ InterfaceSVGLength/8: operation set SVGLength.valueAsString(thisObject, givenVal
 InterfaceSVGNumber: operation set SVGNumber.value(thisObject, givenValue)
 InterfaceSVGPreserveAspectRatio: operation set SVGPreserveAspectRatio.align(thisObject, value)
 __svg__SVGPreserveAspectRatio__meetOrSlice+1: operation set SVGPreserveAspectRatio.meetOrSlice(thisObject, value)
-__svg__SVGTransform__setTranslate: operation SetAnSVGTransform(thisObject, method, optional tx, optional ty, optional sx, optional sy, optional angle, optional cx, optional cy)
-InterfaceSVGPreserveAspectRatio/1: operation get SVGPreserveAspectRatio.align(thisObject)
-InterfaceSVGPreserveAspectRatio/3: operation get SVGPreserveAspectRatio.meetOrSlice(thisObject)
+__svg__SVGTransform__setTranslate: operation SetAnSVGTransform(thisObject, method, optional tx, optional ty, optional sx, optional sy, optional angle, optional cx, optional cy): normal | throw
+__svg__SVGPreserveAspectRatio__align: operation get SVGPreserveAspectRatio.align(thisObject)
+__svg__SVGPreserveAspectRatio__meetOrSlice: operation get SVGPreserveAspectRatio.meetOrSlice(thisObject)
 InterfaceSVGSVGElement: operation get SVGSVGElement.currentScale(thisObject)
 InterfaceSVGSVGElement/2: operation set SVGSVGElement.currentScale(thisObject, givenValue)
 InterfaceSVGSVGElement/3: operation UpdateTheCurrentTranslationOfADocument(thisObject)
@@ -60,13 +59,13 @@ ReadOnlyMatrix+1: operation AfterAssigningToAnAttributeOfAnSVGMatrix(matrix)
 RectElement: operation TheUsedValuesOfRxAndRy(element)
 RectElement/2: operation TheEquivalentPathOfARect(x, y, width, height, rx, ry)
 SizingSVGInCSS: operation TheIntrinsicAspectRatioOf(element)
-StrokeShape: operation ComputeTheShapeOfTheStroke(element)
-TermCapShape: operation TheCapShape(kind, subpath, position)
+StrokeShape: operation ComputeTheShapeOfTheStroke(element, chunk)
+TermCapShape: operation TheCapShape(kind, subpath, position, element)
 TermDashPositions: operation TheDashPositions(subpath, element)
-TermLineJoinShape: operation TheLineJoinShape(subpath, segment)
+TermLineJoinShape: operation TheLineJoinShape(subpath, segment, element)
 TextLayoutAlgorithm/1: operation TheSVGSpecificTextLayoutAlgorithm(text)
-TSpanAttributes/1: operation TheStartingCoordinateOfACharacter(character, axis)
-TSpanAttributes/2: operation TheShiftOfACharacter(character, axis)
+TSpanAttributes/1: no steps
+TSpanAttributes/2: no steps
 event-processing: operation ProcessAUserInterfaceEvent(element, event)
 interpolationDashPattern: operation CombineTwoDashPatterns(start, end)
 presentation-attribute-css-value: operation ParseAPresentationAttribute(attribute)
@@ -76,7 +75,7 @@ let tags = SetOfCommaSeparatedTokens(V)
   Let _tags_ be the result of parsing _V_ as a set of comma-separated tokens [HTML].
 set tags = all tag in tags satisfying (tag is not "")
   Remove from _tags_ any token that is the empty string.
-let userLanguages = TheUsersOrderedListOfPreferredLanguages()
+let userLanguages = TheLanguagePreferencesOfTheUser(V.[[element]].[[node document]])
   Let _userLanguages_ be the user's ordered list of preferred languages.
 for each (tag, userLang) in EachWithEach(tags, userLanguages)
   For each _tag_ in _tags_, for each _userLang_ in _userLanguages_:
@@ -116,7 +115,7 @@ let descendants = FindTheIntersectingOrEnclosedDescendants(~enclosed~, thisObjec
   _descendants_ is the result of finding the enclosed descendants of the current 'svg' element with rectangle _rect_ in the current 'svg' element's coordinate system.
 if referenceElement is not null then set descendants = all descendant in descendants satisfying (IsAnAncestorOf(referenceElement, descendant) is true)
   If _referenceElement_ is not null, then remove from _descendants_ any element that does not have _referenceElement_ as an ancestor.
-return AStaticNodeListOf(descendants)
+return AStaticNodeListOf(descendants, thisObject)
   Return a static NodeList that contains all of the elements in _descendants_. ([DOM], section 5.2.7).
 let elements = FindTheNonContainerGraphicsElements(element)
   Let _elements_ be the result of finding the non-container graphics elements within _element_.
@@ -150,19 +149,19 @@ let box = Rectangle(0, 0, 0, 0)
   Let _box_ be a rectangle initialized to (0, 0, 0, 0).
 if IsAShape(element) is true then let fillShape = TheEquivalentPathOf(element) else let fillShape = TheShapeOfTheGlyphCellsOf(element)
   Let _fillShape_ be the equivalent path of _element_ if it is a shape, or a shape that includes each of the glyph cells corresponding to the text within the elements otherwise.
-if fill is true then set box = TheTightestRectangleThatContains(fillShape, space)
+if fill is true then set box = TheTightestRectangleThatContains(fillShape, TheMatrixInto(space, element))
   If _fill_ is true, then set _box_ to the tightest rectangle in the coordinate system _space_ that contains _fillShape_.
 for each child in TheGraphicsElementsThatDefineTheContentOf(marker)
   For each descendant graphics element _child_ of the 'marker' element that defines _marker_'s content:
 else set box = TheUnionBoxOf(box, ComputeABoundingBox(child, space, true, true, true, clipped))
   Otherwise, set _box_ to be the union of _box_ and the result of invoking the algorithm to compute a bounding box with _child_ as the element, _space_ as the target coordinate space, true for _fill_, _stroke_ and _markers_, and _clipped_ for _clipped_.
-if clipped is true and TheClipPathOf(element) is not ~none~ then set box = TheTightestRectangleThatContains(TheIntersectionOf(box, TheClippingPathOf(element)), space)
+if clipped is true and TheClipPathOf(element) is not ~none~ then set box = TheTightestRectangleThatContains(TheIntersectionOf(box, TheClippingPathOf(element)), TheMatrixInto(space, element))
   If _clipped_ is true and the value of clip-path on _element_ is not none, then set _box_ to be the tightest rectangle in coordinate system _space_ that contains the intersection of _box_ and the clipping path.
 else if IsAContainerElement(element) is true or IsAnSVGElementNamed(element, "use") is true then
   Otherwise, if the type of _element_ is a container element or 'use':
 for each child in TheDescendantGraphicsElementsOf(parent)
   For each descendant graphics element _child_ of _parent_:
-if IsNotRendered(child) is true then continue
+if IsLeftOutOfTheBoxOf(child, parent) is true then continue
   If _child_ is not rendered then continue to the next descendant graphics element.
 else set box = TheUnionBoxOf(box, ComputeABoundingBox(child, space, fill, stroke, markers, clipped))
   Otherwise, set _box_ to be the union of _box_ and the result of invoking the algorithm to compute a bounding box with _child_ as the element and the same values for _space_, _fill_, _stroke_, _markers_ and _clipped_ as the corresponding algorithm input values.
@@ -176,13 +175,13 @@ if IsATransformFunctionOf(thisObject.[[value]], « ~rotate~, ~skewX~, ~skewY~ »
   If the SVGTransform object's value is a rotate(…), skewX(…) or skewY(…) function, return its angle argument in degrees.
 if thisObject.[[read only]] is true then return ThrowCompletion(NewDOMException("NoModificationAllowedError"))
   If the SVGTransform object is read only, then throw a NoModificationAllowedError.
-let newMatrix = ? CreateADOMMatrixReadOnlyFromADictionary(matrix)
+let newMatrix = ? CreateADOMMatrixReadOnlyFromADictionary(WithTheMissingValuesOfDOMMatrixInit(matrix))
   Let _newMatrix_ be the result of `DOMMatrixReadOnly`.`fromMatrix`(_matrix_), including the validate and fix-up steps for missing values. If that method throws an error, then re-throw that error and abort these steps.
 if newMatrix.[[is 2D]] is true then set thisObject.[[value]] = TheTransformFunctionOf(~matrix~, newMatrix)
   If _newMatrix_.is2D() would return true, then set the SVGTransform object's value to a matrix(…) value that represents the same matrix as _newMatrix_.
 perform SynchronizeTheMatrixObject(thisObject)
   In either case, matrix object gets synchronized to the SVGTransform object's value.
-if thisObject.[[reflects]] is ~a presentation attribute value~ then perform ReserializeAReflectedContentAttribute(thisObject.[[reflected attribute]])
+if thisObject.[[reflects]] is ~an element of a presentation attribute value~ then perform ReserializeAReflectedContentAttribute(thisObject.[[reflected attribute]])
   If the SVGTransform object reflects a presentation attribute value of an element, then reserialize the reflected attribute.
 perform SynchronizeTheMatrixObject(thisObject)
   Set the components of the SVGTransform object's matrix object to match the new transform function value.
@@ -206,11 +205,11 @@ let transform = NewObject(TheInterface("SVGTransform"))
   Let _transform_ be a newly created SVGTransform object.
 let matrix = TheProductOfTheMatrixObjectsOf(thisObject.[[list]])
   Let _matrix_ be the matrix value obtained by beginning with an identity matrix, and then post-multiplying the value of the matrix object for each SVGTransform in the list, in order.
-perform SetTheElementsInColumnMajorOrder(transform.[[matrix object]], TheElementsInColumnMajorOrder(matrix))
+perform SetTheElementsInColumnMajorOrder(TheMatrixObjectOf(transform), TheElementsInColumnMajorOrder(matrix))
   Set the components of _transform_'s matrix object to the component values in _matrix_.
-if transform.[[matrix object]].[[is 2D]] is true then set transform.[[value]] = TheTransformFunctionOf(~matrix~, transform.[[matrix object]])
+if TheMatrixObjectOf(transform).[[is 2D]] is true then set transform.[[value]] = TheTransformFunctionOf(~matrix~, TheMatrixObjectOf(transform))
   If _transform_'s matrix object would return true from its is2d method, then set _transform_'s value to a matrix(…) value that represents the same matrix as the matrix object.
-else set transform.[[value]] = TheTransformFunctionOf(~matrix3d~, transform.[[matrix object]])
+else set transform.[[value]] = TheTransformFunctionOf(~matrix3d~, TheMatrixObjectOf(transform))
   Otherwise, set _transform_'s value to a matrix3d(…) value that represents the same matrix as the matrix object.
 perform AttachAListElementObject(transform, thisObject)
   Attach _transform_ to this SVGTransformList.
@@ -230,7 +229,7 @@ let string = TheKeywordOfTheAlignmentTable(value)
   Let _string_ be the corresponding keyword in the alignment keyword table above for _value_.
 set string = Appended(string, <U+0020 SPACE>)
   Append a single U+0020 SPACE character to _string_.
-let meetOrSlice = ? algorithm "get SVGPreserveAspectRatio.meetOrSlice".(thisObject)
+let meetOrSlice = ! algorithm "get SVGPreserveAspectRatio.meetOrSlice".(thisObject)
   Let _meetOrSlice_ be the value that would be returned from the meetOrSlice member on this SVGPreserveAspectRatio.
 set string = Appended(string, TheKeywordOfTheMeetOrSliceTable(meetOrSlice))
   Append to _string_ the corresponding keyword in the meet-or-slice keyword table above for _meetOrSlice_.
@@ -244,7 +243,7 @@ return TheConstantOfTheMeetOrSliceTable(value)
   Otherwise, the meet-or-slice value is present. Return the constant value as specified in the meet-or-slice constant table above for the meet-or-slice keyword in _value_.
 if value is 0 or TheKeywordOfTheMeetOrSliceTable(value) is ~none~ then throw TypeError
   If _value_ is SVG_MEETORSLICE_UNKNOWN or does not have a corresponding entry in the meet-or-slice keyword table above, then throw a TypeError.
-let align = ? algorithm "get SVGPreserveAspectRatio.align".(thisObject)
+let align = ! algorithm "get SVGPreserveAspectRatio.align".(thisObject)
   Let _align_ be the value that would be returned from the align member on this SVGPreserveAspectRatio.
 let string = TheKeywordOfTheAlignmentTable(align)
   Let _string_ be the corresponding keyword in the alignment keyword table above for _align_.
@@ -266,7 +265,7 @@ else if value is a Boolean then
   Otherwise, if _value_'s type is boolean:
 else if value is a Number then
   Otherwise, if _value_'s type is float or double:
-let components = « ? algorithm "get DOMRectReadOnly.x".(value), ? algorithm "get DOMRectReadOnly.y".(value), ? algorithm "get DOMRectReadOnly.width".(value), ? algorithm "get DOMRectReadOnly.height".(value) »
+let components = « ! algorithm "get SVGRect.x".(value), ! algorithm "get SVGRect.y".(value), ! algorithm "get SVGRect.width".(value), ! algorithm "get SVGRect.height".(value) »
   Let _components_ be a list of four values, being the values of the x, y, width and height members of _value_.
 else if value is a String then
   Otherwise, if _value_'s type is DOMString:
@@ -302,7 +301,7 @@ if thisObject.[[reflects]] is ~an element of the base value~ then perform Reseri
 [line]
 set thisObject.[[node document]].[[magnification and panning transform]] = « scale, 0, 0, scale, e, f »
   Set the document's magnification and panning transform to [_scale_ 0 0 _scale_ _e_ _f_].
-let element = TheOutermostSVGElement(thisObject)
+let element = TheOutermostSVGElementOf(thisObject)
   Let _element_ be the outermost svg element.
 if IsNotDisplayed(element) is true then return result
   If _element_ is not displayed, due to having a display value of none or being in a subtree that has failing conditional processing attributes or a failing branch of a 'switch', then return _result_.
@@ -312,7 +311,7 @@ let descendants = FindTheIntersectingOrEnclosedDescendants(kind, child, rectangl
   Let _descendants_ be the result of finding the intersecting (or enclosed) descendants of _child_ with _rectangle_ in _ancestor_'s coordinate space.
 let descendants = FindTheIntersectingOrEnclosedDescendants(kind, root, rectangle, ancestor)
   Let _descendants_ be the result of finding the intersecting (or enclosed) descendants of _root_ with _rectangle_ in _ancestor_'s coordinate space.
-set region = TransformedInto(region, child, ancestor)
+set region = TheShapeInTheSpaceOf(region, child, ancestor)
   Transform _region_ into _ancestor_'s coordinate system.
 if kind is ~intersecting~ and LiesPartiallyOrFullyWithin(region, rectangle) is true then #append(child, result)
   If we are finding intersecting descendants and _region_ lies partially or fully within _rectangle_, then append _child_ to _result_.
@@ -338,7 +337,7 @@ if ContainsTheString(align, "xMax") is true then set translateX = translateX + (
   If _align_ contains 'xMax', add (_eWidth_ - _vbWidth_ * _scaleX_) to _translateX_.
 if ContainsTheString(align, "YMid") is true then set translateY = translateY + (eHeight - vbHeight * scaleY) / 2
   If _align_ contains 'YMid', add (_eHeight_ - _vbHeight_ * _scaleY_) / 2 to _translateY_.
-if stroke is true and TheStrokeOf(element) is not ~none~ then set box = TheUnionBoxOf(box, TheTightestRectangleThatContains(TheStrokeShapeWithoutADashPattern(element), space))
+if stroke is true and TheStrokeOf(element) is not ~none~ then set box = TheUnionBoxOf(box, TheTightestRectangleThatContains(TheStrokeShapeWithoutADashPattern(element), TheMatrixInto(space, element)))
   If _stroke_ is true and the element's stroke is anything other than none, then set _box_ to be the union of _box_ and the tightest rectangle in coordinate system _space_ that contains the stroke shape of the element, with the assumption that the element has no dash pattern.
 for each marker in TheMarkersRenderedOn(element)
   For each marker _marker_ rendered on the element:
@@ -346,7 +345,7 @@ if HasAnAncestorWithinTheMarkerThatHidesIt(child, marker) is true then continue
   If _child_ has an ancestor element within the 'marker' that is 'display: none', has a failing conditional processing attribute, or is not an 'a', 'g', 'svg' or 'switch' element, then continue to the next descendant graphics element.
 if IsAContainerElement(element) is true then let parent = element else let parent = element.[[shadow root]]
   Let _parent_ be the container element if it is one, or the root of the 'use' element's shadow tree otherwise.
-let box = TheTightestRectangleThatContains(ThePositioningRectangleOf(element), space)
+let box = TheTightestRectangleThatContains(ThePositioningRectangleOf(element), TheMatrixInto(space, element))
   Let _box_ be the tightest rectangle in coordinate space _space_ that contains the positioning rectangle defined by the 'x', 'y', 'width' and 'height' geometric properties of the element.
 if IsAnAbsoluteValue(TheWidthPropertyOf(element)) is true and IsAnAbsoluteValue(TheHeightPropertyOf(element)) is true then
   If the width and height sizing properties on the 'svg' element are both absolute values:
@@ -364,11 +363,11 @@ else set thisObject.[[value]] = TheTransformFunctionOf(~matrix3d~, newMatrix)
   Otherwise, set the SVGTransform object's value to a matrix3d(…) value that represents the same matrix as _newMatrix_.
 let value = attribute.[[value]]
   Let _value_ be the value of the attribute.
-let grammar = TheGrammarOfTheAttributeDefinitionTable(attribute)
+let grammar = TheGrammarOfTheAttributeDefinitionTable(attribute.[[name]])
   Let _grammar_ be the grammar given in the attribute definition table's Value column.
 if IsAListInterfaceObject(object) is true then perform SynchronizeAListInterfaceObject(object)
   If the reflecting object is a list interface object, then run the steps for synchronizing a list interface object.
-else set object.[[value]] = TheBaseValueOf(object.[[reflected attribute]])
+else set object.[[value]] = TheValueForAnObject(TheBaseValueOf(object.[[reflected attribute]]))
   Otherwise, update the object's value to be the base value of the reflected content attribute (using the attribute's initial value if it is not present or invalid).
 if specificValue is present then let value = specificValue else let value = TheValueOfTheReflectingIDLAttributeOf(attribute)
   Let _value_ be the specific value given, or the value of the content attribute's reflecting IDL attribute if a specific value was not provided.
@@ -376,19 +375,19 @@ perform ReserializeAReflectedContentAttribute(attribute, BaseValOf(value))
   Reserialize the content attribute using _value_'s baseVal member.
 if number is 0 then let keyword = "" else let keyword = TheKeywordOfTheNumericTypeValue(attribute, number)
   Let _keyword_ be the content attribute's keyword value corresponding to _number_, or the empty string if _number_ is 0.
-set attribute.[[value]] = keyword
+perform SetTheTextOf(attribute, keyword)
   Set the content attribute to _keyword_.
-if value is true then set attribute.[[value]] = "true" else set attribute.[[value]] = "false"
+if value is true then perform SetTheTextOf(attribute, "true") else perform SetTheTextOf(attribute, "false")
   Set the content attribute to *"true"* if _value_ is true, and *"false"* otherwise.
-set attribute.[[value]] = ANumberInCSSSyntaxClosestTo(value)
+perform SetTheTextOf(attribute, ANumberInCSSSyntaxClosestTo(value))
   Set the content attribute to an implementation specific string that, if parsed as a <number> using CSS syntax, would return the number value closest to _value_, given the implementation's supported real number precision.
 let serializedComponents = NumbersInCSSSyntaxClosestTo(components)
   Let _serializedComponents_ be a list of four strings, where each is an implementation specific string that, if parsed as a <number> using CSS syntax, would return the number value closest to the corresponding value in _components_, given the implementation's supported real number precision.
-set attribute.[[value]] = StringConcatenate(serializedComponents, " ")
+perform SetTheTextOf(attribute, Concatenate(serializedComponents, " "))
   Set the content attribute to a string consisting of the strings in _serializedComponents_ joined and separated by single U+0020 SPACE characters.
-set attribute.[[value]] = value
+perform SetTheTextOf(attribute, value)
   Set the content attribute to _value_.
-set attribute.[[value]] = StringConcatenate(serializedElements, " ")
+perform SetTheTextOf(attribute, Concatenate(serializedElements, " "))
   Set the content attribute to a string consisting of the strings in _serializedElements_ joined and separated by single U+0020 SPACE characters.
 
 [line]
@@ -406,11 +405,11 @@ let viewportSize = 100
   _viewportSize_ is 100
 else if thisObject.[[associated element]] is not ~none~ and thisObject.[[directionality]] is ~horizontal~ then
   Otherwise, if the SVGLength's associated element and directionality has an associated element and horizontal directionality:
-let viewportSize = TheWidthOfTheSVGViewportOf(thisObject.[[associated element]])
+let viewportSize = TheWidthForPercentages(thisObject.[[associated element]])
   _viewportSize_ is the width of the associated element's SVG viewport
 else if thisObject.[[associated element]] is not ~none~ and thisObject.[[directionality]] is ~vertical~ then
   Otherwise, if the SVGLength's associated element and directionality has an associated element and vertical directionality:
-let viewportSize = TheHeightOfTheSVGViewportOf(thisObject.[[associated element]])
+let viewportSize = TheHeightForPercentages(thisObject.[[associated element]])
   _viewportSize_ is the height of the associated element's SVG viewport
 else if thisObject.[[associated element]] is not ~none~ and thisObject.[[directionality]] is ~unspecified~ then
   Otherwise, if the SVGLength's associated element and directionality has an associated element and unspecified directionality:
@@ -424,7 +423,7 @@ else if thisObject.[[associated element]] is not ~none~ then
   Otherwise, if the SVGLength's associated element has an associated element:
 let fontSize = TheComputedFontSizeOf(thisObject.[[associated element]])
   _fontSize_ is the computed value of the associated element's font-size property
-if CanBeConvertedToAnAbsoluteLength(value, thisObject.[[associated element]]) is true then return ConvertedToAnAbsoluteLength(value, viewportSize, fontSize) else return 0
+if CanBeConvertedToAnAbsoluteLength(value, thisObject.[[associated element]]) is true then return ConvertedToAnAbsoluteLength(value, viewportSize, fontSize, thisObject.[[associated element]]) else return 0
   Return the result of converting _value_ to an absolute length, using _viewportSize_ and _fontSize_ as percentage and font size bases. If the conversion is not possible due to the lack of an associated element, return 0.
 if thisObject.[[read only]] is true then return ThrowCompletion(NewDOMException("NoModificationAllowedError"))
   If the SVGLength object is read only, then throw a NoModificationAllowedError.
@@ -474,7 +473,7 @@ else
   Otherwise, if _unitType_ is anything else:
 set thisObject.[[value]] = ACSSLength(valueInSpecifiedUnits, TheUnitOfTheLengthUnitTypeTable(unitType))
   a <length> whose numeric factor is _valueInSpecifiedUnits_ and whose unit is as indicated by the length unit type table above
-let absolute = ? algorithm "get SVGLength.value".(thisObject)
+let absolute = ! algorithm "get SVGLength.value".(thisObject)
   Let _absolute_ be the value that would be returned from the value member.
 set thisObject.[[value]] = ACSSNumber(absolute)
   Set the SVGLength's value to a <number> whose value is _absolute_.
@@ -516,7 +515,7 @@ if unitType is 0 or IsInTheUnitTypeTable(thisObject, unitType) is false then ret
   If _unitType_ is SVG_ANGLETYPE_UNKNOWN or is a value that does not appear in the angle unit type table above, then throw a NotSupportedError.
 set thisObject.[[value]] = ACSSAngle(valueInSpecifiedUnits, TheUnitOfTheAngleUnitTypeTable(unitType))
   an <angle> whose numeric factor is _valueInSpecifiedUnits_ and whose unit is as indicated by the angle unit type table above
-let degrees = ? algorithm "get SVGAngle.value".(thisObject)
+let degrees = ! algorithm "get SVGAngle.value".(thisObject)
   Let _degrees_ be the value that would be returned from the value member.
 set thisObject.[[value]] = ACSSNumber(degrees)
   Set the SVGAngle's value to a <number> whose value is _degrees_.
@@ -606,7 +605,7 @@ let index = #listLength(thisObject.[[list]])
   Let _index_ be the length of the list.
 #append(newItem, thisObject.[[list]])
   Append _newItem_ to the end of the list.
-if IsPresent(thisObject.[[reflected attribute]]) is true then let value = thisObject.[[reflected attribute]].[[value]] else let value = ""
+if IsPresent(thisObject.[[reflected attribute]]) is true then let value = TheTextOf(thisObject.[[reflected attribute]]) else let value = ""
   Let _value_ be the value of the reflected attribute, or the empty string if it is not present.
 if value is not one of ("true", "false") then set value = TheInitialValueOf(thisObject.[[reflected attribute]])
   If _value_ is not *"true"* or *"false"*, then set _value_ to the reflected attribute's initial value.
@@ -626,9 +625,9 @@ if TakesASecondNumber(thisObject.[[reflected attribute]]) is true then
   If the reflected attribute is defined to take an integer followed by an optional second integer, then:
 if TakesASecondNumber(thisObject.[[reflected attribute]]) is true then
   If the reflected attribute is defined to take an number followed by an optional second number, then:
-if thisObject.[[which it reflects]] is ~first~ then return value[0]
+if thisObject.[[which it reflects]] is ~first~ then return TheFirstNumberOf(value)
   If this SVGAnimatedInteger object reflects the first integer, then return the first value in _value_.
-if thisObject.[[which it reflects]] is ~first~ then return value[0]
+if thisObject.[[which it reflects]] is ~first~ then return TheFirstNumberOf(value)
   If this SVGAnimatedNumber object reflects the first number, then return the first value in _value_.
 else return value
   Otherwise, the reflected attribute is defined to take a single integer value. Return _value_.
@@ -640,9 +639,9 @@ let newValue = « »
   Let _newValue_ be a list of numbers.
 let current = TheCurrentNonAnimatedValueOf(thisObject.[[reflected attribute]])
   Let _current_ be the value of the reflected attribute (using the attribute's initial value if it is not present or invalid).
-let first = current[0]
+let first = TheFirstNumberOf(current)
   Let _first_ be the first integer in _current_.
-let first = current[0]
+let first = TheFirstNumberOf(current)
   Let _first_ be the first number in _current_.
 if #listLength(current) > 1 then let second = current[1] else let second = TheImplicitSecondValueOf(thisObject.[[reflected attribute]], current)
   Let _second_ be the second integer in _current_ if it has been explicitly specified, and if not, the implicit value as described in the definition of the attribute.
@@ -656,23 +655,23 @@ else #append(value, newValue)
   Otherwise, the reflected attribute is defined to take a single integer value. Append _value_ to _newValue_.
 else #append(value, newValue)
   Otherwise, the reflected attribute is defined to take a single number value. Append _value_ to _newValue_.
-perform SetTheReflectedAttribute(thisObject, StringConcatenate(NumbersInCSSSyntaxClosestTo(newValue), " "))
+perform SetTheReflectedAttribute(thisObject, Concatenate(NumbersInCSSSyntaxClosestTo(newValue), " "))
   Set the content attribute to a string consisting of each integer in _newValue_ serialized to an implementation specific string that, if parsed as an <number> using CSS syntax, would return that integer, joined and separated by a single U+0020 SPACE character.
-perform SetTheReflectedAttribute(thisObject, StringConcatenate(NumbersInCSSSyntaxClosestTo(newValue), " "))
+perform SetTheReflectedAttribute(thisObject, Concatenate(NumbersInCSSSyntaxClosestTo(newValue), " "))
   Set the content attribute to a string consisting of each number in _newValue_ serialized to an implementation specific string that, if parsed as an <number> using CSS syntax, would return the value closest to the number (given the implementation's supported Precisionreal number precision), joined and separated by a single U+0020 SPACE character.
 if IsPresent(thisObject.[[reflected attribute]]) is false then
   If the reflected attribute is not present, then:
-if thisObject.[[deprecated attribute]] is present and IsPresent(thisObject.[[deprecated attribute]]) is true then return thisObject.[[deprecated attribute]].[[value]]
+if thisObject.[[deprecated attribute]] is not ~none~ and IsPresent(thisObject.[[deprecated attribute]]) is true then return TheTextOf(thisObject.[[deprecated attribute]])
   If the SVGAnimatedString object is defined to additionally reflect a second, deprecated attribute, and that attribute is present, then return its value.
 else if HasAnInitialValue(thisObject.[[reflected attribute]]) is true then return TheInitialValueOf(thisObject.[[reflected attribute]])
   Otherwise, if the reflected attribute has an initial value, then return it.
-else return thisObject.[[reflected attribute]].[[value]]
+else return TheTextOf(thisObject.[[reflected attribute]])
   Otherwise, the reflected attribute is present. Return its value.
 if thisObject.[[reflected attribute]].[[element]] is an Object with slot [[SVGScriptElement]] then let value = ? GetTrustedTypeCompliantString("TrustedScriptURL", thisObject.[[reflected attribute]].[[element]].[[node document]].[[Realm]].[[GlobalObject]], givenValue, "SVGScriptElement href", "script")
   If the reflected attribute's element is an SVGScriptElement, let _value_ be the result of executing the Get Trusted Type compliant string algorithm, with TrustedScriptURL, reflected attribute's Document's relevant global object, 'SVGScriptElement href', and 'script'.
 else let value = givenValue
   Otherwise, let value be the specified value.
-if IsPresent(thisObject.[[reflected attribute]]) is false and thisObject.[[deprecated attribute]] is present and IsPresent(thisObject.[[deprecated attribute]]) is true then perform SetTheDeprecatedAttribute(thisObject, value)
+if IsPresent(thisObject.[[reflected attribute]]) is false and thisObject.[[deprecated attribute]] is not ~none~ and IsPresent(thisObject.[[deprecated attribute]]) is true then perform SetTheDeprecatedAttribute(thisObject, value)
   If the reflected attribute is not present, the SVGAnimatedString object is defined to additionally reflect a second, deprecated attribute, and that deprecated attribute is present, then set that deprecated attribute to value.
 else perform SetTheReflectedAttribute(thisObject, value)
   Otherwise, set the reflected attribute to value.
@@ -806,7 +805,7 @@ set result[i].[[x]] = CSSPositions[i].[[x]] + shift.[[x]]; set result[i].[[y]] =
   Let _result_[_i_].x = CSS_positions[_i_].x + shift.x and _result_[_i_].y = CSS_positions[_i_].y + shift.y.
 in parts
   Apply 'textLength' attribute.
-let resolvedDescendantNodesOf = steps(given node: return all one in TheDescendantsOf(node) satisfying (HasAValidTextLength(one) is true and not (some other in TheDescendantsOf(node) satisfies (HasAValidTextLength(other) is true and IsAnAncestorOf(other, one) is true))))
+let resolvedDescendantNodesOf = steps(given node: return all one in Descendants(node) satisfying (HasAValidTextLength(one) is true and not (some other in Descendants(node) satisfies (HasAValidTextLength(other) is true and IsAnAncestorOf(other, one) is true))))
   Define resolved descendant node as a descendant of node with a valid 'textLength' attribute that is not itself a descendant node of a descendant node that has a valid 'textLength' attribute.
 let resolveTextLength = closure(node)
   Procedure: resolve text length: A recursive procedure that takes as input a _node_ and whose steps are as follows:
@@ -908,7 +907,7 @@ let offset = TheStartOffsetOfTheTextPathAround(text, index)
   Let _offset_ be the value of the 'textPath' element's 'startOffset' attribute, adjusted due to any 'pathLength' attribute on the referenced element.
 let x = result[index].[[x]]; let y = result[index].[[y]]; let angle = result[index].[[rotate]]
   Let (_x_, _y_) and _angle_ be the position and angle in _result_[_index_].
-if IsAClosedSubpath(path) is false and (mid < 0 or mid > length) then set result[index].[[hidden]] = true
+if IsASingleClosedSubpath(path) is false and (mid < 0 or mid > length) then set result[index].[[hidden]] = true
   If _path_ is not a closed subpath and _mid_ < 0 or _mid_ > _length_, set the *"hidden"* flag of _result_[_index_] to true.
 if TheTextAnchorAndDirectionAt(text, index) is one of (~start ltr~, ~end rtl~) then
   If the values of text-anchor and direction of the element the character at _index_ is in is (start, ltr) or (end, rtl):
@@ -966,7 +965,7 @@ let node = thisObject
   Let _node_ be the element or node upon which this method was called.
 if IsATextNode(node) is true then return #listLength(TheTextWithNormalizedWhitespaceOf(node))
   If _node_ is a DOM text node, return the length of the text content of _node_, after normalizing whitespace according to the value of the white-space property on its parent element.
-if IsAnElement(node) is true and IsNotRendered(node) is true then return 0 else if IsAnElement(node) is true then return TheSumOf(MappedWith(TheChildNodesOf(node), steps(given child: return ? algorithm "SVGTextContentElement.getNumberOfChars".(child))))
+if IsAnElement(node) is true and IsANonRenderedElement(node) is true then return 0 else if IsAnElement(node) is true then return TheSumOf(MappedWith(TheChildNodesOf(node), steps(given child: return ? algorithm "SVGTextContentElement.getNumberOfChars".(child))))
   If _node_ is an Element: • If the element is not rendered (e.g., because the display property has the used value none), then return 0; • Otherwise, set _count_ to 0, and for each child of _node_: • Recursively call this algorithm and add the returned value to _count_. Return _count_.
 return 0
   For all other node types (e.g., DOM comments), return 0.
@@ -1048,25 +1047,25 @@ let authorlength = TheAuthorsPathLengthOf(element)
   Let _authorlength_ be the value of the 'pathLength' attribute on the shape.
 let scale = authorlength / length
   _scale_ is _authorlength_ / _length_.
-let path = TheEquivalentPathOf(element)
+let path = ThePathToStroke(element, chunk)
   Let _path_ be the equivalent path of the element (or the individual chunk of a 'text' element).
-for each subpath in TheSubpathsOf(path)
+for each subpath in TheSubpathsToStroke(path)
   For each subpath of _path_:
 let positions = TheDashPositions(subpath, element)
   Let _positions_ be the dash positions for the subpath.
-for each (start, end) in positions
+for each pair in positions
   For each pair <_start_, _end_> in _positions_:
-set start = start * scale; set end = end * scale
+let start = pair[0] * scale; let end = pair[1] * scale
   Scale _start_ and _end_ by _scale_.
 let dash = TheShapeWithinADistanceOfASubpath(subpath, start, end, TheStrokeWidthOf(element))
   Let _dash_ be the shape that includes, for all distances between _start_ and _end_ along the subpath, all points that lie on the line perpendicular to the subpath at that distance and which are within distance stroke-width of the point on the subpath at that position.
-set dash = TheUnionOf(dash, TheCapShape(~starting~, subpath, start))
+set dash = TheUnionOf(dash, TheCapShape(~starting~, subpath, start, element))
   Set _dash_ to be the union of _dash_ and the starting cap shape for the subpath at position _start_.
-set dash = TheUnionOf(dash, TheCapShape(~ending~, subpath, end))
+set dash = TheUnionOf(dash, TheCapShape(~ending~, subpath, end, element))
   Set _dash_ to be the union of _dash_ and the ending cap shape for the subpath at position _end_.
-let index = TheIndexOfThePathSegmentAt(subpath, start); let last = TheIndexOfThePathSegmentAt(subpath, end)
+let index = TheIndexOfThePathSegmentAt(subpath, start); let last = TheIndexOfThePathSegmentEndingAt(subpath, end)
   Let _index_ and _last_ be the indexes of the path segments in the subpath at distance _start_ and _end_ along the subpath.
-set dash = TheUnionOf(dash, TheLineJoinShape(subpath, index))
+set dash = TheUnionOf(dash, TheLineJoinShape(subpath, index, element))
   Set _dash_ to be the union of _dash_ and the line join shape for the subpath at segment index _index_.
 set shape = TheUnionOf(shape, stroke)
   Set _shape_ to be the union of _shape_ and _stroke_.
@@ -1096,45 +1095,45 @@ let dashlength = #min(dashes[index], pathlength - position)
   Let _dashlength_ be min(_dashes_<sub>_index_</sub>, _pathlength_ − _position_).
 if index modulo 2 = 0 then #append(« position, position + dashlength », positions)
   If _index_ mod 2 = 0, then append to _positions_ the pair <_position_, _position_ + _dashlength_>.
-if TheStrokeLinecapOf(subpath) is ~butt~ then return AnEmptyShape()
+if TheComputedValueOf(element, "stroke-linecap") is ~butt~ then return AnEmptyShape()
   If stroke-linecap is butt, then return an empty shape.
-else if TheStrokeLinecapOf(subpath) is ~round~ then
+else if TheComputedValueOf(element, "stroke-linecap") is ~round~ then
   Otherwise, if stroke-linecap is round, then:
-if kind is ~starting~ then return TheSemicircleAtTheStartOf(subpath, position)
+if kind is ~starting~ then return TheSemicircleAtTheStartOf(subpath, position, TheStrokeWidthOf(element))
   If this is a starting cap, then return a semicircle of diameter stroke-width positioned such that: • The subpath that the semicircle is relative to is the subpath starting at distance _position_. • Its straight edge is parallel to the line perpendicular to the subpath at distance _position_ along it. • The midpoint of its straight edge is at the point that is along the subpath at distance _position_. • The direction from the midpoint of its arc to the midpoint of its straight edge is the same as the direction of the subpath at distance _position_.
-else return TheSemicircleAtTheEndOf(subpath, position)
+else return TheSemicircleAtTheEndOf(subpath, position, TheStrokeWidthOf(element))
   Otherwise, this is an ending cap. Return a semicircle of diameter stroke-width positioned such that: • The subpath that the semicircle is relative to is the subpath ending at distance _position_. • Its straight edge is parallel to the line perpendicular to the subpath at distance _position_ along it. • The midpoint of its straight edge is at the point that is along the subpath at distance _position_. • The direction from the midpoint of its straight edge to the midpoint of its arc is the same as the direction of the subpath.
 else
   Otherwise, stroke-linecap is square:
-if kind is ~starting~ then return TheRectangleAtTheStartOf(subpath, position)
+if kind is ~starting~ then return TheRectangleAtTheStartOf(subpath, position, TheStrokeWidthOf(element))
   If this is a starting cap, then return a rectangle with side lengths stroke-width and stroke-width / 2 positioned such that: • Its longer edges, _A_ and _B_, are parallel to the line perpendicular to the subpath at distance _position_ along it. • The midpoint of _A_ is at _start_. • The direction from the midpoint of _B_ to the midpoint of _A_ is the same as the direction of the subpath at distance _position_ along it.
-else return TheRectangleAtTheEndOf(subpath, position)
+else return TheRectangleAtTheEndOf(subpath, position, TheStrokeWidthOf(element))
   Otherwise, this is an ending cap. Return a rectangle with side lengths stroke-width and stroke-width / 2 positioned such that: • Its longer edges, _A_ and _B_, are parallel to the line perpendicular to the subpath at distance _position_ along it. • The midpoint of _A_ is at _end_. • The direction from the midpoint of _A_ to the midpoint of _B_ is the same as the direction of the subpath at distance _position_ along it.
-let P = TheEndPointOf(segment)
+let P = TheEndPointOf(subpath, segment)
   Let _P_ be the point at the end of the segment.
-if TheUnitTangentAtTheEndOf(segment) is TheUnitTangentAtTheStartOf(TheSegmentAfter(subpath, segment)) then return AnEmptyShape()
+if DoesThePathGoStraightOnBehind(subpath, segment) is true then return AnEmptyShape()
   If the unit tangent vector at the end of the segment and the unit tangent vector at the start of the following segment are equal, then return an empty shape.
-let A = TheLineAlongTheEndOf(segment)
+let A = TheUnitTangentAtTheEndOf(subpath, segment)
   Let _A_ be the line parallel to the tangent at the end of the segment.
-let B = TheLineAlongTheStartOf(TheSegmentAfter(subpath, segment))
+let B = TheUnitTangentAtTheStartOf(subpath, TheSegmentAfter(subpath, segment))
   Let _B_ be the line parallel to the tangent at the start of the following segment.
-let Aleft = TheParallelLineAt(A, TheStrokeWidthOf(subpath) / 2, ~left~); let Aright = TheParallelLineAt(A, TheStrokeWidthOf(subpath) / 2, ~right~)
+let Aleft = TheParallelLineAt(P, A, TheStrokeWidthOf(element) / 2, ~left~); let Aright = TheParallelLineAt(P, A, TheStrokeWidthOf(element) / 2, ~right~)
   Let _ALeft_ and _ARight_ be lines parallel to _A_ at a distance of stroke-width / 2 to the left and to the right of _A_ relative to the subpath direction, respectively.
-let Bleft = TheParallelLineAt(B, TheStrokeWidthOf(subpath) / 2, ~left~); let Bright = TheParallelLineAt(B, TheStrokeWidthOf(subpath) / 2, ~right~)
+let Bleft = TheParallelLineAt(P, B, TheStrokeWidthOf(element) / 2, ~left~); let Bright = TheParallelLineAt(P, B, TheStrokeWidthOf(element) / 2, ~right~)
   Let _BLeft_ and _BRight_ be lines parallel to _B_ at a distance of stroke-width / 2 to the left and to the right of _B_, relative to the subpath direction, respectively.
 in parts
   Let _P_<sub>1</sub>, _P_<sub>2</sub> and _P_<sub>3</sub> be points determined as follows:
-if IsTheSmallerAngleOnTheRight(A, B) is true then let P1 = ThePointClosestTo(Aleft, P); let P2 = ThePointClosestTo(Bleft, P); let P3 = TheIntersectionOfLines(Aleft, Bleft)
+if IsTheSmallerAngleOnTheRight(A, B) is true then let P1 = ThePointClosestTo(Aleft); let P2 = ThePointClosestTo(Bleft); let P3 = TheIntersectionOfLines(Aleft, Bleft)
   If the smaller angle between _A_ and _B_ is on the right of these lines, considering the direction of the subpath, then _P_<sub>1</sub> and _P_<sub>2</sub> are the points on _ALeft_ and _BLeft_ closest to _P_, and _P_<sub>3</sub> is the intersection of _ALeft_ and _BLeft_.
-else let P1 = ThePointClosestTo(Aright, P); let P2 = ThePointClosestTo(Bright, P); let P3 = TheIntersectionOfLines(Aright, Bright)
+else let P1 = ThePointClosestTo(Aright); let P2 = ThePointClosestTo(Bright); let P3 = TheIntersectionOfLines(Aright, Bright)
   Otherwise, _P_<sub>1</sub> and _P_<sub>2</sub> are the points on _ARight_ and _BRight_ closest to _P_, and _P_<sub>3</sub> is the intersection of _ARight_ and _BRight_.
 let bevel = TheTriangle(P, P1, P2)
   Let _bevel_ be the triangle formed from the three points _P_, _P_<sub>1</sub> and _P_<sub>2</sub>.
-if TheStrokeLinejoinOf(subpath) is ~round~ then return TheUnionOf(bevel, TheCircularSector(TheStrokeWidthOf(subpath), P, P1, P2))
+if TheComputedValueOf(element, "stroke-linejoin") is ~round~ then return TheUnionOf(bevel, TheCircularSector(TheStrokeWidthOf(element), P, P1, P2, A))
   If stroke-linejoin is round, then return the union of _bevel_ and a circular sector of diameter stroke-width, centered on _P_, and which has _P_<sub>1</sub> and _P_<sub>2</sub> as the two endpoints of the arc.
-if TheStrokeLinejoinOf(subpath) is ~miter~ then let lineJoinRegion = TheUnionOf(bevel, TheTriangle(P1, P2, P3))
+if TheComputedValueOf(element, "stroke-linejoin") is ~miter~ then let lineJoinRegion = TheUnionOf(bevel, TheTriangle(P1, P2, P3))
   If stroke-linejoin is miter then the line join region is the union of _bevel_ and the triangle formed from the three points _P_<sub>1</sub>, _P_<sub>2</sub> and _P_<sub>3</sub>.
-let theta = TheAngleBetween(A, B); if 1 / Sine(theta / 2) <= TheStrokeMiterlimitOf(subpath) then return lineJoinRegion
+let theta = TheAngleBetween(A, B); if 1 / TheSineOf(theta / 2) <= TheStrokeMiterlimitOf(element) then return lineJoinRegion
   Let _θ_ be the angle between _A_ and _B_. If 1 / sin(_θ_ / 2) ≤ stroke-miterlimit, then return the line join region.
 if event.[[canceled flag]] is true then return ~unused~
   If an event handler registered on this element invokes the `preventDefault()` DOM method, then no further processing for this element is performed, and the event follows the event dispatch and DOM event flow processing ([uievents]);
@@ -1172,7 +1171,7 @@ if method is "getIntersectionList" then
   If what method we are in is getIntersectionList:
 else if method is "getEnclosureList" then
   Otherwise, if what method we are in is getEnclosureList:
-if ContainsTheString(align, "YMax") is true then set translateY = translateY + (eHeight - vbHeight * scaleY)
+if ContainsTheString(align, "YMax") is true then return « translateX, translateY + (eHeight - vbHeight * scaleY), scaleX, scaleY » else return « translateX, translateY, scaleX, scaleY »
   If _align_ contains 'YMax', add (_eHeight_ - _vbHeight_ * _scaleY_) to _translateY._.
 if clipped is true then set box = ClippedByAnyClipPathOf(element, box, space); set box = ClippedByAnyOverflowOf(element, box, space); set box = ClippedByAnyClipOf(element, box, space)
   If _clipped_ is true: • If the value of clip-path on _element_ is not none, then set _box_ to be the tightest rectangle in coordinate system _space_ that contains the intersection of _box_ and the clipping path. • If the overflow property applies to the _element_ and does not have a value of visible, then set _box_ to be the tightest rectangle in coordinate system _space_ that contains the intersection of _box_ and the element's overflow bounds. • If the clip property applies to the _element_ and does not have a value of auto, then set _box_ to be the tightest rectangle in coordinate system _space_ that contains the intersection of _box_ and the rectangle specified by clip.
@@ -1196,7 +1195,7 @@ set thisObject.[[value]] = ATransformFunction(~skewX~, « angle »)
   the new transform function value is skewX(_angle_)
 set thisObject.[[value]] = ATransformFunction(~skewY~, « angle »)
   the new transform function value is skewY(_angle_)
-if value is an Object with slot [[SVGLength]] then set attribute.[[value]] = ? algorithm "get SVGLength.valueAsString".(value) else set attribute.[[value]] = ? algorithm "get SVGAngle.valueAsString".(value)
+if value is an Object with slot [[SVGLength]] then perform SetTheTextOf(attribute, ! algorithm "get SVGLength.valueAsString".(value)) else perform SetTheTextOf(attribute, ! algorithm "get SVGAngle.valueAsString".(value))
   Set the content attribute to the value that would be returned from getting _value_'s valueAsString member.
 if IsTheOutermostSVGElement(thisObject) is true then
   If what the current element is is the current element is the outermost svg element:
@@ -1266,7 +1265,7 @@ else if element is an Object with slot [[SVGTransform]] then
   Otherwise, if the corresponding value in _elements_ and its type is a SVGTransform object:
 return ANumberInCSSSyntaxClosestTo(element.[[value]])
   The string is an implementation specific string that, if parsed as a <number> using CSS syntax, would return the number value closest to the SVGNumber object's value member, given the implementation's supported real number precision.
-return ? algorithm "get SVGLength.valueAsString".(element)
+return ! algorithm "get SVGLength.valueAsString".(element)
   The string is the value that would be returned from getting the value's valueAsString member.
 in parts
   The string value is computed as follows:
@@ -1280,7 +1279,7 @@ set string = Appended(string, ANumberInCSSSyntaxClosestTo(y))
   Append to _string_ an implementation specific string that, if parsed as <number> using CSS syntax, would return the number value closest to _y_, given the implementation's supported real number precision.
 return string
   The string is _string_.
-return TheSerializationOfAMatrixObject(element.[[matrix object]])
+return TheSerializationOfAMatrixObject(element)
   The string is the serialization of the SVGTransform object's matrix object.
 else if element is a String then
   Otherwise, if the corresponding value in _elements_ and its type is a DOMString:
@@ -1320,7 +1319,7 @@ perform #following().(text)
   Call the following procedure with the 'text' element node.
 note "a scale factor for the dash pattern"
   Let _scale_ be a scale factor for the dash pattern.
-if IsATextChunk(element) is true or AttributeWith(element, null, "pathLength") is null then let scale = 1
+if chunk is not ~none~ or TheAuthorsPathLengthOf(element) is ~no length by the author~ then let scale = 1
   If we are computing the stroke shape of a 'text' chunk, or if the 'pathLength' attribute is not present on the element, then _scale_ is 1.
 else
   Otherwise, it is determined as follows:
@@ -1328,7 +1327,7 @@ let length = TheLengthOfAPath(path)
   Let _length_ be the length of _path_.
 if offset < 0 then set offset = sum - #abs(offset)
   If _offset_ is negative, then set _offset_ to _sum_ − abs(_offset_).
-if IsAClosedSubpath(path) is true then
+if IsASingleClosedSubpath(path) is true then
   If _path_ is a closed subpath:
 else if value is an Object with slot [[SVGAnimatedEnumeration]] then
   Otherwise, if _value_'s type is SVGAnimatedEnumeration:
@@ -1340,3 +1339,59 @@ else if value is an Object with slot [[SVGRect]] then
   Otherwise, if _value_'s type is SVGRect:
 else if value is an Object with slot [[SVGNumberList]] or value is an Object with slot [[SVGLengthList]] or value is an Object with slot [[SVGPointList]] or value is an Object with slot [[SVGTransformList]] or value is an Object with slot [[SVGStringList]] then
   Otherwise, if _value_'s type is SVGNumberList, SVGLengthList, SVGPointList, SVGTransformList, or SVGStringList:
+
+# Whoever writes these texts calls these.
+[callers]
+UpdateHrefOfAnSVGAElement: html#update-href
+UpdateTheCurrentTranslationOfADocument: dom#concept-node-insert-ext
+WhenAnSVGElementIsNoLongerOutermost: dom#concept-node-insert-ext
+TheDeclarationOfAPresentationAttribute: css-cascade-5#preshint
+IsXLinkHrefAnimatable: svg-animations#TargetElement
+TheNameForEventListeners: svg-animations#TimingAttributes
+DoesAnEventResolveATime: svg-animations#TimingAttributes
+IsATargetForTheTimingOf: svg-animations#TimingAttributes
+CanAnAnimationElementPlay: svg-animations#ConditionalProcessing
+TheTargetOfAnAnimatedAttribute: svg-animations#AnimationAttributesAndProperties
+TheEffectOfAnAdditivePathAnimation: svg-animations#AdditionAttributes
+WhenXLinkHrefIsSet: dom#concept-element-attributes-change-ext
+WhenTheReferenceOfAUseElementIsSet: dom#concept-element-attributes-change-ext
+WhenAReflectedAttributeChanges: dom#concept-element-attributes-change-ext
+WhenTheDocumentOfAReferenceChanges: dom#concept-node-children-changed-ext
+WhenAReferencedDocumentSubtreeChanges: dom#concept-node-children-changed-ext
+UpdateAnSVGStyleElement: dom#concept-node-children-changed-ext
+WhenALinkIsActivated: dom#eventtarget-activation-behavior
+TheProcessingModeFor: html#navigate
+TheLonghandsOfMarker: css-cascade-5#shorthand
+TheElementToInheritFrom: css-cascade-5#inheriting
+DoesAnAnimationEventAttributeCount: html#event-handler-attributes
+TheTargetOfAnEventHandlerOfAnSVGElement: html#event-handler-attributes
+DispatchAPointerEvent: uievents#events-uievent-types
+TheSequentialFocusOrder: html#sequential-focus-navigation
+PrepareAnSVGScriptElement: html#prepare-the-script-element
+TheInterpolatedPathData: css-transitions-1#application
+ContributesToAClippingPathOrMask: css-masking#ClipPathElement
+IsInTheAccessibilityTree: svg-aam-1-0#exclude_elements
+TheBackdropOfAnSVGDocument: compositing#pagebackdrop
+TheSizeThatAnSVGElementAsksFor: css-sizing-3#intrinsic-sizes
+TheUserAgentsOverflowOf: css-cascade-5#cascade-sort
+DoesAStyleRuleApplyTo: css-cascade-5#cascade-sort
+TheTimelineOfAnimationsIn: web-animations-1#timelines
+TheEventListenersOfAnInstance: dom#concept-event-listener
+TheTextsForTheNameAndTheDescriptionOf: svg-aam-1-0#x7-1-name-and-description
+CountsForTheNameOfARenderedElement: svg-aam-1-0#x7-1-name-and-description
+TheRoleOf: svg-aam-1-0#mapping_role
+CanFormALigature: css-fonts-4#font-variant-ligatures-prop
+AreDiscretionaryLigaturesUsed: css-fonts-4#font-variant-ligatures-prop
+ThePaintOfATextDecoration: css-text-decor-4#line-decoration
+TheBorderOnText: css-cascade-5#used
+HasGeneratedContent: css-pseudo-4#generated-content
+TheAlignmentBaselineForAnOldValue: css-inline-3#alignment-baseline-property
+TheBoundariesWithinACluster: selection-api#user-interactions
+TheOrderOfASelection: selection-api#user-interactions
+TheTextForTheClipboard: clipboard-apis#copy-action
+TheTextFound: html#find-in-page
+TheSupportedPropertyIndicesOfAList: webidl#dfn-supported-property-indices
+SetTheValueOfAnIndexedProperty: webidl#dfn-set-the-value-of-an-existing-indexed-property
+TheDeclarationsOfTheStyleAttribute: css-style-attr#interpret
+TheStyleSheetsOfProcessingInstructions: cssom-1#the-stylesheet-interface
+TheConstrainedSize: css-sizing-3#min-size-properties

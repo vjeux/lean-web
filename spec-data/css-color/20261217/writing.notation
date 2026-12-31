@@ -1,0 +1,276 @@
+# What a color computes to, and how it is written (CSS Color 4, 15 and 16).
+
+# Computed and used colors.
+
+prose computed-color: Unless otherwise specified for a particular property, specified colors are resolved to computed colors and then further to used colors as described below.
+
+  operation TheComputedColorOf(color, element)
+    if color is ~currentcolor~ then return ~currentcolor~
+    if color has field [[name]] then return TheColorOfASystemColorOn(color, element)
+    return color
+
+prose resolving-other-colors: For system colors, the computed and used value is the corresponding color in its color space, paired with the specified alpha component (after clamping to [0, 1]).
+
+  operation TheColorOfASystemColorOn(color, element)
+    if element is ~no element~ then return TheCurrentSystemColor(color.[[name]], ~light~)
+    if color.[[name]] is one of ("accentcolor", "accentcolortext") and TheComputedValueOf(element, "accent-color") is not ~auto~ then return TheAccentColorNamed(color.[[name]], element)
+    return TheCurrentSystemColor(color.[[name]], TheUsedColorSchemeOf(element))
+
+prose css-system-colors: To maintain consistency with widget accent color styling, AccentColor takes its value from accent-color, unless Forced Colors Mode is enabled. AccentColorText takes its value from the contrasting foreground color to AccentColor as is described for widget accent color styling.
+
+  operation TheAccentColorNamed(name, element)
+    let accent = TheUsedColorOf(TheComputedValueOf(element, "accent-color"), element)
+    if name is "accentcolor" then return accent
+    return TheContrastingColorTo(accent)
+
+helper css-system-colors: “the contrasting foreground color to AccentColor”: of black and white the one with the greater contrast
+
+  operation TheContrastingColorTo(color)
+    let luminance = TheRelativeLuminanceOf(color)
+    if 1.05 / (luminance + 0.05) > (luminance + 0.05) / 0.05 then return AColor("srgb", « 1, 1, 1 », 1, "rgb")
+    return OpaqueBlack()
+
+open css-system-colors: User agents may, to mitigate privacy and security risks such as fingerprinting, elect to return fixed values for the used value of system colors which do not reflect customisation or theming choices made by the user.
+  chosen: those that Chromium shows in its light and in its dark scheme
+
+  operation TheCurrentSystemColor(name, scheme)
+    if scheme is ~dark~ then return TheColorOfHexDigits(TheDigitsOfADarkSystemColor(name))
+    if name is one of ("accentcolortext", "canvas", "field", "highlighttext", "selecteditemtext") then return TheColorOfHexDigits("ffffff")
+    if name is one of ("buttonborder", "buttontext", "canvastext", "fieldtext", "marktext") then return TheColorOfHexDigits("000000")
+    if name is "accentcolor" then return TheColorOfHexDigits("0075ff")
+    if name is "activetext" then return TheColorOfHexDigits("ff0000")
+    if name is "buttonface" then return TheColorOfHexDigits("efefef")
+    if name is "graytext" then return TheColorOfHexDigits("808080")
+    if name is "highlight" then return TheColorOfHexDigits("0041c6cc")
+    if name is "linktext" then return TheColorOfHexDigits("0000ee")
+    if name is "mark" then return TheColorOfHexDigits("ffff00")
+    if name is "selecteditem" then return TheColorOfHexDigits("1967d2")
+    return TheColorOfHexDigits("551a8b")
+
+helper css-system-colors: “the <system-color> keywords also respond to the element color scheme”: the digits of a dark one
+
+  operation TheDigitsOfADarkSystemColor(name)
+    if name is one of ("accentcolortext", "buttonborder", "buttontext", "canvastext", "fieldtext", "highlighttext") then return "ffffff"
+    if name is "canvas" then return "121212"
+    if name is one of ("field", "selecteditemtext") then return "3b3b3b"
+    if name is "accentcolor" then return "0075ff"
+    if name is "activetext" then return "ff0000"
+    if name is "buttonface" then return "6b6b6b"
+    if name is "graytext" then return "808080"
+    if name is "highlight" then return "0041c6cc"
+    if name is "linktext" then return "9e9eff"
+    if name is "mark" then return "ffff00"
+    if name is "marktext" then return "000000"
+    if name is "selecteditem" then return "99c8ff"
+    return "d0adf0"
+
+prose resolving-other-colors: In the color property, the used value of currentcolor is the resolved inherited value. In any other property, its used value is the used value of the color property on the same element.
+
+  operation TheUsedColorOf(color, element)
+    let computed = TheComputedColorOf(color, element)
+    if computed is ~currentcolor~ then return TheComputedValueOf(element, "color")
+    return computed
+
+helper parse-a-css-color-value: “or the initial values of the properties if not”: `color` begins as `CanvasText`, and `color-scheme` as `normal`
+
+  operation TheUsedColorWithoutAnElement(color)
+    if color is ~currentcolor~ then return OpaqueBlack()
+    return TheComputedColorOf(color, ~no element~)
+
+prose the-color-property: Sets the primary foreground color to the specified <color>.
+
+  operation TheComputedValueOfColor(declared, element)
+    let computed = TheComputedColorOf(TheColorFor(declared), element)
+    if computed is ~currentcolor~ then return TheInheritedValueOf(element, "color")
+    return computed
+
+# What other texts ask of a color.
+
+helper alpha: “When drawing, implementations must handle alpha according to the rules in Section 5.1 Simple alpha compositing”: red, green, blue and alpha in sRGB, as drawing takes them
+
+  operation TheSRGBComponentsOf(color)
+    return AsDisplayed(color, "srgb")
+
+helper color-syntax: the components of a color in its own space, and its alpha behind them, each a number
+
+  operation TheComponentsOf(color)
+    let parts = « »
+    for each part in TheFourComponentsOf(color) do #append(ZeroForNone(part), parts)
+    return parts
+
+helper color-syntax: whether a value of a property is a color, not a keyword of the property or a list
+
+  operation IsACSSColor(value)
+    if value is ~currentcolor~ then return true
+    if value is a Record and value has field [[space]] then return true
+    if value is a Record and value has field [[name]] and value has no field [[arguments]] then return true
+    return false
+
+# Numbers.
+
+prose serializing-color-values: The string *"."* shall be used as a decimal separator, regardless of locale, and there shall be no thousands separator.
+
+  operation TheNumberWithDigits(value, places)
+    if value < 0 then return #stringConcat("-", ThePositiveNumberWithDigits(0 - value, places))
+    return ThePositiveNumberWithDigits(value, places)
+
+prose serializing-modern-alpha-values: Values must be rounded towards +∞, not truncated.
+
+  operation ThePositiveNumberWithDigits(value, places)
+    let scale = 1
+    for each index in TheExclusiveRange(0, places) do set scale = scale * 10
+    let units = #floor(value * scale + 1 / 2)
+    let whole = #floor(units / scale)
+    let digits = ! ToString(#toNumber(scale + units - whole * scale))
+    let fraction = WithoutZerosAtTheEnd(CodeUnitSubstringToTheEnd(digits, 1))
+    if fraction is "" then return ! ToString(#toNumber(whole))
+    return #stringConcat(! ToString(#toNumber(whole)), ".", fraction)
+
+prose css-serialization-of-srgb: Trailing fractional zeroes in any component values must be omitted; if the fractional part consists of all zeroes, the decimal point must also be omitted. This means that sRGB colors specified with integer component values will serialize with backwards-compatible integer values.
+
+  operation WithoutZerosAtTheEnd(digits)
+    let end = #stringLength(digits)
+    while end > 0 and CodeUnitSubstringByPositions(digits, end - 1, end) is "0" do set end = end - 1
+    return CodeUnitSubstringByPositions(digits, 0, end)
+
+open serializing-lab-lch: The precision with which lab() component values are retained, and thus the number of significant figures in the serialized value, is not defined in this specification, but due to the wide gamut must be sufficient to round-trip L values between 0 and 100, and a and b values between ±127, with at least sixteen bit precision; this will result in at least three decimal places unless trailing zeroes have been omitted. (half float or float, is recommended for internal storage). Values must be rounded towards +∞, not truncated.
+  chosen: six digits that count, as Chromium and Firefox write them; WebKit writes six behind the point
+
+  operation TheSerializedComponent(value)
+    if value is ~none~ then return "none"
+    let size = #abs(value)
+    let places = 6
+    let limit = 1
+    while size >= limit and places > 0
+      set limit = limit * 10
+      set places = places - 1
+    if size > 0 then
+      while size * limit * 10 < 1 and places < 20
+        set limit = limit * 10
+        set places = places + 1
+    let digits = TheNumberWithDigits(value, places)
+    if digits is "-0" then return "0" else return digits
+
+# Alpha.
+
+prose serializing-alpha-values: If, after clamping to the range [0, 1] the alpha is 1, it is omitted from the serialization; an implicit value of 1 (fully opaque) is the default.
+
+  operation TheSerializedAlphaBehind(alpha)
+    if alpha is not ~none~ and alpha >= 1 then return ""
+    return #stringConcat(" / ", TheSerializedModernAlpha(alpha))
+
+prose serializing-modern-alpha-values: Return the result of serializing the given value (as a <number>, not a <percentage>).
+
+  operation TheSerializedModernAlpha(alpha)
+    if alpha is ~none~ then return "none"
+    return TheNumberWithDigits(#clamp(alpha, 0, 1), 6)
+
+clause serializing-legacy-alpha-values: If the value is internally represented as an integer between 0 and 255 inclusive (i.e. 8-bit unsigned integer), follow these steps:
+
+  operation SerializeALegacyAlpha(value)
+    let alpha = value
+    if some n in TheExclusiveRange(0, 101) satisfies (#floor(n * 2.55 + 1 / 2) = alpha) then let rounded = TheHundredthsFor(alpha)
+    else let rounded = #floor(alpha / 0.255 + 1 / 2) / 1000
+    return TheNumberWithDigits(rounded, 3)
+
+helper serializing-legacy-alpha-values: “let _rounded_ be that integer divided by 100”
+
+  operation TheHundredthsFor(alpha)
+    return the one in TheExclusiveRange(0, 101) satisfying (#floor(one * 2.55 + 1 / 2) = alpha) / 100
+
+# Colors that resolve to sRGB.
+
+prose css-serialization-of-srgb: If the value has no missing color components, corresponding sRGB values use either the rgb() or rgba() form (depending on whether the (clamped) alpha is exactly 1, or not), with all ASCII lowercase letters for the function name.
+
+  operation SerializeAnSRGBColor(color)
+    let (red, green, blue) = color.[[components]]
+    if « red, green, blue, color.[[alpha]] » contains ~none~ then return SerializeAColorFunction(color)
+    let numbers = « TheByteOf(red), TheByteOf(green), TheByteOf(blue) »
+    if color.[[alpha]] >= 1 then return #stringConcat("rgb(", Concatenate(numbers, ", "), ")")
+    #append(SerializeALegacyAlpha(InEightBits(255 * color.[[alpha]])), numbers)
+    return #stringConcat("rgba(", Concatenate(numbers, ", "), ")")
+
+prose css-serialization-of-srgb: For compatibility, the sRGB component values are serialized in <number> form, not <percentage>. Also for compatibility, the component values are serialized in base 10, with a range of [0-255], regardless of the bit depth with which they are stored.
+
+  operation TheByteOf(component)
+    return ! ToString(#toNumber(InEightBits(255 * #clamp(component, 0, 1))))
+
+prose css-serialization-of-srgb: For hsl() and hsla() values, the value is serialized using the modern (whitespace-separated) hsl() syntax, with a slash before the alpha component when present. The function name is *"hsl"* (in ASCII lowercase) regardless of whether the value was authored using the hsla() alias. The hue is serialized as a canonicalized <number> in degrees, the saturation and lightness as <percentage>s, and the alpha (included only if non-unity or missing) per the alpha rules; any missing component is serialized as the none keyword.
+
+  operation SerializeAPolarSRGBColor(color)
+    let parts = « TheSerializedComponent(color.[[components]][0]) »
+    for each part in #drop(color.[[components]], 1)
+      if part is ~none~ then #append("none", parts) else #append(#stringConcat(TheSerializedComponent(part), "%"), parts)
+    return #stringConcat(color.[[form]], "(", Concatenate(parts, " "), TheSerializedAlphaBehind(color.[[alpha]]), ")")
+
+# HTML asks for the hexadecimal form.
+
+prose HTML-compatible-serialization-of-srgb: If the following conditions are all true:
+
+  operation HasTheFormOfHTML(color)
+    if color.[[form]] is not "rgb" or color.[[alpha]] is ~none~ then return false
+    if color.[[alpha]] < 1 or color.[[components]] contains ~none~ then return false
+    return true
+
+prose HTML-compatible-serialization-of-srgb: A seven-character string consisting of the character *"#"*, followed immediately by the two-digit hexadecimal representations of the red component, the green component, and the blue component, in that order, using ASCII lower hex digits. No spaces are permitted.
+
+  operation TheHexNotationOf(color)
+    let result = "#"
+    for each component in color.[[components]] do set result = #stringConcat(result, TwoHexDigits(InEightBits(255 * component)))
+    return result
+
+helper HTML-compatible-serialization-of-srgb: “the two-digit hexadecimal representations … using ASCII lower hex digits”
+
+  operation TwoHexDigits(number)
+    let digits = "0123456789abcdef"
+    let first = #floor(number / 16)
+    let second = number modulo 16
+    return #stringConcat(CodeUnitSubstringByPositions(digits, first, first + 1), CodeUnitSubstringByPositions(digits, second, second + 1))
+
+prose HTML-compatible-serialization-of-srgb: Otherwise, for sRGB the CSS serialization of sRGB values is used and for other color spaces, the relevant serialization of the <color> value.
+
+  operation SerializeAColorForHTML(color)
+    if HasTheFormOfHTML(color) is true then return TheHexNotationOf(color)
+    return SerializeAColor(color)
+
+# All others.
+
+prose serializing-lab-lch: The serialized form of lch() and lab() values is derived from the computed value and uses the lab() or lch() forms, with ASCII lowercase letters for the function name.
+
+  operation SerializeAColor(color)
+    if color is ~currentcolor~ then return "currentcolor"
+    if color is a Record and color has field [[name]] then return color.[[name]]
+    if color.[[form]] is "rgb" then return SerializeAnSRGBColor(color)
+    if color.[[form]] is one of ("hsl", "hwb") then return SerializeAPolarSRGBColor(color)
+    if color.[[form]] is "color" then return SerializeAColorFunction(color)
+    return #stringConcat(color.[[form]], "(", TheComponentsWithSpaces(color), TheSerializedAlphaBehind(color.[[alpha]]), ")")
+
+prose serializing-lab-lch: The component values are serialized in base 10; the L, a, b and C component values are serialized as <number>, using the Lab percentage reference ranges or the LCH percentage reference ranges as appropriate to perform percentage to number conversion; thus 0% L maps to 0 and 100% L maps to 100. A single ASCII space character *" "* must be used as the separator between the component values.
+
+  operation TheComponentsWithSpaces(color)
+    let parts = « »
+    for each component in color.[[components]] do #append(TheSerializedComponent(component), parts)
+    return Concatenate(parts, " ")
+
+prose serializing-color-function-values: The serialized form of color() values is derived from the computed value and uses the color() form, with ASCII lowercase letters for the function name and the color space name.
+
+  operation SerializeAColorFunction(color)
+    return #stringConcat("color(", color.[[space]], " ", TheComponentsWithSpaces(color), TheSerializedAlphaBehind(color.[[alpha]]), ")")
+
+prose serializing-sRGB-values: When serializing the value of a property which was set by the author to a CSS named color, a system color, a deprecated-color, or transparent therefore, for the declared value, the ASCII lowercase keyword value is retained. For the computed and used value, the corresponding sRGB value is used.
+
+  operation SerializeADeclaredColor(value)
+    if value is ~currentcolor~ then return "currentcolor"
+    if value is a String then return AsciiLowercase(value)
+    if value is a Record and (value has field [[name]] or value has field [[space]]) and value has no field [[arguments]] then return SerializeAColor(value)
+    return SerializeAColor(TheColorFor(value))
+
+prose serializing-opacity-values: If the specified value for an opacity value matches a literal <percentage-token> (i.e. does not use calc()) it should be serialized as the equivalent <number> (0% maps to 0, 100% maps to 1) value. value. Otherwise, the specified value for an opacity value should serialize using the standard serialization for the grammar.
+
+  operation SerializeADeclaredOpacity(value)
+    return TheSerializedOpacity(TheOpacityFor(value))
+
+prose serializing-opacity-values: This <number> value is expressed in base ten, with the *"."* character as decimal separator. The leading zero must not be omitted. Trailing zeroes must be omitted.
+
+  operation TheSerializedOpacity(number)
+    return TheSerializedComponent(number)

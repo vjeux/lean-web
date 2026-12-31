@@ -1,0 +1,8 @@
+clause ValueAttributes/1: The attribute is parsed as follows:
+
+  operation TheValuesListedIn(text)
+    let attribute = text
+    let values = StrictlySplit(attribute, <U+003B SEMICOLON>)
+    set values = MappedWith(values, steps(given value: return WithoutWhiteSpaceAround(value)))
+    if not #isEmpty(values) and #last(values) is "" then set values = #take(values, #listLength(values) - 1)
+    return values

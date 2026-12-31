@@ -1,7 +1,31 @@
 # What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
 # (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+InterfaceSVGMatrix/1/item-1 steps InterfaceSVGMatrix/prose-50
+  #ee29019e83cb8e3a
+InterfaceSVGMatrix/1/item-2 steps InterfaceSVGMatrix/prose-50
+  #68e30b49510ecf7c
+InterfaceSVGMatrix/2/item-1 steps InterfaceSVGMatrix/prose-55
+  #342cbb48fc824637
+InterfaceSVGMatrix/3/item-1 steps InterfaceSVGMatrix/prose-60
+  #aa2d48ab7df0127a
+InterfaceSVGMatrix/3/item-2 steps InterfaceSVGMatrix/prose-60
+  #135c1ebeb1538f40
+InterfaceSVGMatrix/4/item-1 steps InterfaceSVGMatrix/prose-65
+  #6bde9f8ddec8c6d1
+InterfaceSVGMatrix/5/item-1 steps InterfaceSVGMatrix/prose-70
+  #f036c744233fdd2a
+InterfaceSVGMatrix/5/item-2 steps InterfaceSVGMatrix/prose-70
+  #ae2a6fff71ae7c54
+InterfaceSVGMatrix/6/item-1 steps InterfaceSVGMatrix/prose-86
+  #66de35147198ec5d
+InterfaceSVGMatrix/7/item-1 steps InterfaceSVGMatrix/prose-91
+  #66de35147198ec5d
+InterfaceSVGPathElement/2/item-1 steps InterfaceSVGPathElement/prose-19
+  #b149206e56c93743
 InterfaceSVGRect/prose-1 reader
   Represents rectangular geometry. Rectangles are defined as consisting of
+InterfaceSVGRect/prose-2 steps InterfaceSVGRect/prose-8
+  #575ee25d6776c204
 InterfaceSVGRect/prose-3 head
   Attributes:
 InterfaceSVGRect/prose-4 head
@@ -78,14 +102,24 @@ InterfaceSVGSVGElement/prose-35 head
   The definition of the initial view (i.e., before magnification and
 InterfaceSVGSVGElement/prose-36 head
   If the initial view was a *"standard"* view, then:
+InterfaceSVGSVGElement/prose-38 steps InterfaceSVGSVGElement/prose-37
+  #17cec1d6c58ec0c7
 InterfaceSVGSVGElement/prose-39 head
   If the initial view was a link into a 'view' element, then:
+InterfaceSVGSVGElement/prose-41 steps InterfaceSVGSVGElement/prose-37
+  #17cec1d6c58ec0c7
 InterfaceSVGSVGElement/prose-42 head
   If the initial view was a link into another element (i.e., other than a
+InterfaceSVGSVGElement/prose-44 steps InterfaceSVGSVGElement/prose-43
+  #35816a0dc22a1782
+InterfaceSVGSVGElement/prose-45 steps InterfaceSVGSVGElement/prose-43
+  #d47521fd51b59f25
 InterfaceSVGSVGElement/prose-46 head
   If the initial view was a link into the SVG document fragment using an
 InterfaceSVGPoint/prose-1 head
   Many of the SVG DOM interfaces refer to objects of class SVGPoint. An
+InterfaceSVGPoint/prose-2 text svg2#InterfaceSVGPointList
+  #5c9ae1eb3fa7ef9c
 InterfaceSVGPoint/prose-3 head
   Attributes:
 InterfaceSVGPoint/prose-4 head
@@ -94,12 +128,16 @@ InterfaceSVGPoint/prose-6 head
   Exceptions on setting
 InterfaceSVGPoint/prose-7 head
   DOMException, code NO_MODIFICATION_ALLOWED_ERR
+InterfaceSVGPoint/prose-8 text svg2#InterfaceSVGPointList
+  #be380270bdc792c6
 InterfaceSVGPoint/prose-9 head
   y (float)
 InterfaceSVGPoint/prose-11 head
   Exceptions on setting
 InterfaceSVGPoint/prose-12 head
   DOMException, code NO_MODIFICATION_ALLOWED_ERR
+InterfaceSVGPoint/prose-13 text svg2#InterfaceSVGPointList
+  #be380270bdc792c6
 InterfaceSVGPoint/prose-14 head
   Operations:
 InterfaceSVGPoint/prose-15 head
@@ -108,8 +146,12 @@ InterfaceSVGPoint/prose-17 head
   Parameters
 InterfaceSVGPoint/prose-18 head
   SVGMatrix _matrix_
+InterfaceSVGPoint/prose-19 steps InterfaceSVGPoint/prose-16
+  #d6ab42e339a37d33
 InterfaceSVGPoint/prose-20 head
   Returns
+InterfaceSVGPoint/prose-21 steps InterfaceSVGPoint/prose-16
+  #fcfe309e5ea7d5c9
 InterfaceSVGMatrix/prose-1 head
   Many of SVG's graphics operations utilize 2x3 matrices of the form:
 InterfaceSVGMatrix/prose-2 head
@@ -160,12 +202,18 @@ InterfaceSVGMatrix/prose-37 head
   Parameters
 InterfaceSVGMatrix/prose-38 head
   SVGMatrix _secondMatrix_
+InterfaceSVGMatrix/prose-39 steps InterfaceSVGMatrix/prose-36
+  #24f2a12597ec3dc6
 InterfaceSVGMatrix/prose-40 head
   Returns
+InterfaceSVGMatrix/prose-41 steps InterfaceSVGMatrix/prose-36
+  #b4b70a2ab9bdd4fa
 InterfaceSVGMatrix/prose-42 head
   SVGMatrix inverse()
 InterfaceSVGMatrix/prose-44 head
   Returns
+InterfaceSVGMatrix/prose-45 steps InterfaceSVGMatrix/prose-43
+  #750746089162921d
 InterfaceSVGMatrix/prose-46 head
   Exceptions
 InterfaceSVGMatrix/prose-47 head
@@ -176,30 +224,40 @@ InterfaceSVGMatrix/prose-51 head
   Parameters
 InterfaceSVGMatrix/prose-52 head
   Returns
+InterfaceSVGMatrix/prose-53 steps InterfaceSVGMatrix/prose-50
+  #b4b70a2ab9bdd4fa
 InterfaceSVGMatrix/prose-54 head
   SVGMatrix scale(in float _scaleFactor_)
 InterfaceSVGMatrix/prose-56 head
   Parameters
 InterfaceSVGMatrix/prose-57 head
   Returns
+InterfaceSVGMatrix/prose-58 steps InterfaceSVGMatrix/prose-55
+  #b4b70a2ab9bdd4fa
 InterfaceSVGMatrix/prose-59 head
   SVGMatrix scaleNonUniform(in float _scaleFactorX_, in float
 InterfaceSVGMatrix/prose-61 head
   Parameters
 InterfaceSVGMatrix/prose-62 head
   Returns
+InterfaceSVGMatrix/prose-63 steps InterfaceSVGMatrix/prose-60
+  #b4b70a2ab9bdd4fa
 InterfaceSVGMatrix/prose-64 head
   SVGMatrix rotate(in float _angle_)
 InterfaceSVGMatrix/prose-66 head
   Parameters
 InterfaceSVGMatrix/prose-67 head
   Returns
+InterfaceSVGMatrix/prose-68 steps InterfaceSVGMatrix/prose-65
+  #b4b70a2ab9bdd4fa
 InterfaceSVGMatrix/prose-69 head
   SVGMatrix rotateFromVector(in float _x_, in float _y_)
 InterfaceSVGMatrix/prose-71 head
   Parameters
 InterfaceSVGMatrix/prose-72 head
   Returns
+InterfaceSVGMatrix/prose-73 steps InterfaceSVGMatrix/prose-70
+  #b4b70a2ab9bdd4fa
 InterfaceSVGMatrix/prose-74 head
   Exceptions
 InterfaceSVGMatrix/prose-75 head
@@ -208,22 +266,30 @@ InterfaceSVGMatrix/prose-77 head
   SVGMatrix flipX()
 InterfaceSVGMatrix/prose-79 head
   Returns
+InterfaceSVGMatrix/prose-80 steps InterfaceSVGMatrix/prose-78
+  #b4b70a2ab9bdd4fa
 InterfaceSVGMatrix/prose-81 head
   SVGMatrix flipY()
 InterfaceSVGMatrix/prose-83 head
   Returns
+InterfaceSVGMatrix/prose-84 steps InterfaceSVGMatrix/prose-82
+  #b4b70a2ab9bdd4fa
 InterfaceSVGMatrix/prose-85 head
   SVGMatrix skewX(in float _angle_)
 InterfaceSVGMatrix/prose-87 head
   Parameters
 InterfaceSVGMatrix/prose-88 head
   Returns
+InterfaceSVGMatrix/prose-89 steps InterfaceSVGMatrix/prose-86
+  #b4b70a2ab9bdd4fa
 InterfaceSVGMatrix/prose-90 head
   SVGMatrix skewY(in float _angle_)
 InterfaceSVGMatrix/prose-92 head
   Parameters
 InterfaceSVGMatrix/prose-93 head
   Returns
+InterfaceSVGMatrix/prose-94 steps InterfaceSVGMatrix/prose-91
+  #b4b70a2ab9bdd4fa
 InterfaceSVGPathElement/prose-15 head
   unsigned long getPathSegAtLength(in float _distance_)
 InterfaceSVGPathElement/prose-17 head
@@ -236,6 +302,8 @@ TRefElement/prose-2 head
   'tref'
 TRefElement/prose-3 head
   Categories:
+TRefElement/prose-4 steps TRefElement/prose-26
+  #bfe9356903487b87
 TRefElement/prose-5 head
   Content model:
 TRefElement/prose-6 out it asks something of authors, and nothing of who reads what they make
@@ -288,6 +356,8 @@ GlyphOrientation/prose-1 reader
   Two properties control the glyph orientation relative to the reference
 GlyphOrientation/prose-2 head
   'glyph-orientation-vertical'
+GlyphOrientation/table-1 text css-writing-modes-4#glyph-orientation
+  #9e28571aa265bc81
 GlyphOrientation/prose-3 head
   auto
 GlyphOrientation/prose-8 head
@@ -308,14 +378,22 @@ GlyphOrientation/prose-15 reader
   The diagrams below illustrate different uses of
 BaselineAlignmentProperties/prose-32 head
   before-edge
+BaselineAlignmentProperties/prose-33 text css-inline-3#dominant-baseline-property
+  #824fe8c786e613ee
 BaselineAlignmentProperties/prose-34 head
   after-edge
+BaselineAlignmentProperties/prose-35 text css-inline-3#dominant-baseline-property
+  #b489a91a7fc86c91
+BaselineAlignmentProperties/table-1 text css-inline-3#dominant-baseline-property
+  #b393f71100c8b933
 BaselineAlignmentProperties/prose-52 head
   use-script
 BaselineAlignmentProperties/prose-54 head
   no-change
 BaselineAlignmentProperties/prose-56 head
   reset-size
+BaselineAlignmentProperties/table-2 text css-inline-3#alignment-baseline-property
+  #126fb3906cc4ad3f
 BaselineAlignmentProperties/prose-81 head
   before-edge
 BaselineAlignmentProperties/prose-89 head
@@ -324,6 +402,8 @@ ColorRenderingProperty/prose-1 reader
   The creator of SVG content might want to provide a hint to the
 ColorRenderingProperty/prose-2 head
   'color-rendering'
+ColorRenderingProperty/table-1 text svg2#PresentationAttributes
+  #001be56d302f9ff9
 ColorRenderingProperty/prose-3 head
   auto
 ColorRenderingProperty/prose-4 head
@@ -346,6 +426,10 @@ SVGEvents/prose-7 reader
   As in DOM 2 Key events ([DOM2EVENTS], section 1.6.3), the SVG
 SVGEvents/prose-8 reader
   Details on the parameters passed to event listeners for the event types
+SVGEvents/prose-9 text svg2#EventAttributes
+  #a33abac263285f56
+SVGEvents/prose-10 text svg-animations#TimingAttributes
+  #72ba30ba0960be9c
 EnableZoomAndPanControls/prose-1 reader
   Magnification represents a complete, uniform transformation on an SVG
 EnableZoomAndPanControls/prose-2 reader
@@ -358,12 +442,18 @@ EnableZoomAndPanControls/requirement-3 out it is about a user interface, which n
   If magnify, in environments that support user interactivity, the user
 EnableZoomAndPanControls/prose-4 out it is about a user interface, which no program can see
   If a 'zoomAndPan' attribute is assigned to an inner 'svg' element, the
+EnableZoomAndPanControls/prose-5 text svg-animations#AnimationAttributesAndProperties
+  #3e03f889e2538596
 xlinkRefAttrs/prose-12 head
   xlink:show = *"new' | 'replace' | 'embed' | 'other' | 'none'
+xlinkRefAttrs/prose-13 steps Links/prose-52
+  #e3b259626f166db9
 Links/prose-50 head
   Attribute definitions:
 Links/prose-51 head
   xlink:show = *"new"* | *"replace"*
+SVGFragmentIdentifiers/production-1 text svg2#SVGFragmentIdentifiersDefinitions
+  #3cc035c41c8e987b
 DOMInterfaces/prose-1 reader
   Below are the DOM interfaces for the elements defined in this chapter. In
 SVGFontsOverview/prose-1 reader
@@ -454,12 +544,16 @@ FontElement/prose-35 head
   vert-origin-y = *"<number>"*
 FontElement/prose-37 head
   vert-adv-y = *"<number>"*
+GlyphElement/prose-1 steps GlyphElement/prose-71
+  #3b01c39a5587e345
 GlyphElement/prose-2 reader
   The graphics that make up the 'glyph' can be a single path data
 GlyphElement/prose-3 head
   'glyph'
 GlyphElement/prose-4 head
   Categories:
+GlyphElement/prose-5 head
+  #b7f046079a9a0b30
 GlyphElement/prose-6 head
   Content model:
 GlyphElement/prose-7 out it asks something of authors, and nothing of who reads what they make
@@ -578,6 +672,8 @@ MissingGlyphElement/prose-2 head
   'missing-glyph'
 MissingGlyphElement/prose-3 head
   Categories:
+MissingGlyphElement/prose-4 head
+  #b7f046079a9a0b30
 MissingGlyphElement/prose-5 head
   Content model:
 MissingGlyphElement/prose-6 out it asks something of authors, and nothing of who reads what they make
@@ -834,8 +930,12 @@ FontFaceElement/prose-49 head
   font-variant = *"[normal | small-caps] [,[normal | small-caps]]*"*
 FontFaceElement/prose-51 head
   font-weight = *"all | [normal | bold | 100 | 200 | 300 | 400 | 500 | 600
+FontFaceElement/prose-56 steps FontFaceElement/prose-52
+  #de3e9fbd548b8f4d
 FontFaceElement/prose-57 head
   font-stretch = *"all | [ normal | ultra-condensed | extra-condensed |
+FontFaceElement/prose-62 steps FontFaceElement/prose-58
+  #e6d71313b6fe25c3
 FontFaceElement/prose-63 head
   font-size = *"<string>"*
 FontFaceElement/prose-65 head

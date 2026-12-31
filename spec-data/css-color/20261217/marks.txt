@@ -1,0 +1,1092 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+color reader
+  A color is a definition (numeric or textual) of the human visual
+terminology/prose-1 reader
+  The color of a physical object depends on how much light it reflects at
+terminology/prose-2 reader
+  The color of something that emits light (including colors on a computer
+terminology/prose-3 reader
+  If two objects have different spectra, but still produce the same
+color-space reader
+  A color space is an organization of colors with respect to an underlying
+additive-color-space reader
+  An additive color space means that the coordinate system is linear in
+luminance reader
+  An additive color space means that the coordinate system is linear in
+absolute-luminance reader
+  Absolute luminance is measured in candelas per square meter. cd/m², also
+relative-luminance reader
+  Relative luminance is calculated from absolute luminance by dividing it
+terminology/prose-4 reader
+  In an additive color space, calculations can be done to accurately
+chromaticity reader
+  A chromaticity is a color measurement where the lightness component has
+terminology/prose-5 reader
+  Chromaticities are additive, so they accurately predict the chromaticity
+terminology/prose-6 reader
+  A chromaticity diagram showing (in solid colors) the display-p3 color
+white-point reader
+  Thus, once linearized, RGB color spaces are additive, and their gamut is
+terminology/prose-7 reader
+  Most color spaces use one of a few daylight-simulating white points,
+terminology/prose-8 head
+  To avoid cumulative round-trip errors, it is important that the identical
+terminology/table-1 steps convert-a-color
+  #35834ec99bcdde3b
+characterized reader
+  When the measured physical characteristics (such as the chromaticities of
+calibrated reader
+  If in addition adjustments have been made so that a device meets
+gamut reader
+  Real physical devices cannot yet produce every possible color that the
+terminology/prose-9 reader
+  A top-down view of three gamuts, plotted in Oklab with the positive
+terminology/requirement-1 reader
+  The gamuts of different color spaces may be compared by looking at the
+terminology/table-2 reader
+  ‖ color space ‖ Volume (million Lab units) ‖ | sRGB | 0.820 | |
+invalid-color steps parse-a-css-color-value
+  #33ded9c8085ae404
+valid-color reader
+  Any color which is not an invalid color is a valid color.
+terminology/requirement-2 reader
+  A color may be a valid color but still be outside the range of colors
+out-of-gamut steps cant-be-displayed
+  #69624b676ae200b8
+in-gamut steps cant-be-displayed
+  #0f41641ba36bdb5f
+accessibility/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Although colors can add significant information to documents and make
+accessibility/prose-1 out it asks something of authors, and nothing of who reads what they make
+  1.4.1 Use of Color: Color is not used as the only visual means of
+the-color-property/prose-1 steps the-color-property/prose-3
+  #9b3442889c5c6738
+the-color-property/prose-2 head
+  <color>
+the-color-property/prose-4 text css-fonts-4#color-font-support
+  #c8df3fa23669bb77
+transparency/prose-1 text svg2#ObjectAndGroupOpacityProperties
+  #88ccbea7cc5935bc
+typedef-opacity-opacity-value head
+  <opacity-value>
+transparency/prose-2 text svg2#ObjectAndGroupOpacityProperties
+  #7d3101fdf35d0421
+transparency/prose-4 reader
+  Opacity in CSS is represented using the <opacity-value> syntax, for
+transparency/prose-6 text svg2#ObjectAndGroupOpacityProperties
+  #941e9227504464f0
+transparency/prose-7 reader
+  It also means that the glyphs corresponding to all characters in the
+transparency/prose-8 reader
+  Correct and incorrect rendering of text with an opacity value of less
+transparency/prose-9 reader
+  If separate opacity for each glyph is desired, it can be achieved by
+transparency/prose-10 text svg2#EstablishingStackingContex
+  #d0ee767c4a8c6391
+transparency/prose-11 text svg2#EstablishingStackingContex
+  #2da511d69f76c4a0
+transparency/prose-12 reader
+  See section 9.9 and Appendix E of for more information on stacking
+transparency/prose-13 text svg2#EstablishingStackingContex
+  #bcf1d21a01b4a669
+transparency/prose-14 text svg2#PointerEventsProp
+  #faa07dd9eb1dbc5d
+tagged-images/prose-1 reader
+  For example JPEG, PNG and TIFF all specify a means to embed an ICC
+tagged-images/requirement-1 reader
+  Image formats may also use other, equivalent methods, often for brevity.
+tagged-images/prose-2 reader
+  For example, PNG specifies a means (the sRGB chunk) to explicitly tag an
+tagged-images/prose-3 reader
+  Similarly, PNG specifies a compact means (the cICP chunk) to explicitly
+tagged-images/requirement-2 steps tagged-image
+  #41d9c97770af8781
+tagged-images/requirement-3 steps tagged-image
+  #9d2889f25d8c5d7a
+tagged-images/prose-4 steps tagged-image
+  #a53748d2727256db
+untagged/requirement-1 steps untagged-image
+  #584bede69ec214f2
+untagged/prose-1 steps untagged-video
+  #4405f9842895e8e8
+untagged/prose-3 steps untagged-video
+  #7df1e1cff5fc4a14
+untagged/prose-4 steps untagged-video
+  #a8276d823b9788e0
+alpha-channel reader
+  Colors in CSS are represented as a list of color components, also
+color-type/prose-1 reader
+  CSS has several syntaxes for specifying color values:
+color-type/prose-2 reader
+  the sRGB hex color notation which represents the RGB and alpha components
+color-type/prose-3 reader
+  the various color functions which can represent colors using a variety of
+color-type/prose-4 reader
+  the constant named color keywords
+color-type/prose-5 reader
+  the variable <system-color> keywords and currentColor keyword.
+color-functions reader
+  The color functions use CSS functional notation to represent colors in a
+cylindrical-polar-color reader
+  The color functions use CSS functional notation to represent colors in a
+rectangular-orthogonal-color reader
+  The color functions use CSS functional notation to represent colors in a
+color-type/prose-6 reader
+  The color functions available in Level 4 are
+color-type/prose-7 reader
+  rgb() and its rgba() alias, which (like the hex color notation) specify
+color-type/prose-8 reader
+  hsl() and its hsla() alias, which specify sRGB colors by hue, saturation,
+color-type/prose-9 reader
+  hwb(), which specifies an sRGB color by hue, whiteness, and blackness
+color-type/prose-10 reader
+  lab(), which specifies a CIELAB color by CIE Lightness and its a- and
+color-type/prose-11 reader
+  lch(), which specifies a CIELAB color by CIE Lightness, Chroma, and hue
+color-type/prose-12 reader
+  oklab(), which specifies an Oklab color by Oklab Lightness and its a- and
+color-type/prose-13 reader
+  oklch(), which specifies an Oklab color by Oklab Lightness, Chroma, and
+color-type/prose-14 reader
+  color(), which allows specifying colors in a variety of color spaces
+typedef-color head
+  Colors in CSS are represented by the <color> type:
+color-syntax/prose-1 steps computed-color
+  #a633c377cc7bb035
+color-syntax/prose-2 steps computed-color
+  #238e467289d91d22
+resolve-to-srgb steps typedef-named-color
+  #73a92d872a0c3352
+color-syntax/prose-4 steps rgb-functions/prose-4
+  #216debcce610959b
+color-syntax/prose-5 steps the-hsl-notation/prose-8
+  #65ce60e7d7d0d483
+color-syntax/prose-6 steps the-hwb-notation/prose-2
+  #d6e5f295b89a6e51
+color-syntax/prose-7 steps typedef-named-color
+  #67d04aa50e2a0dc2
+color-syntax/prose-8 steps support-legacy-color-syntax
+  #a75ed865f0056487
+color-syntax/prose-9 steps support-legacy-color-syntax
+  #136d663d28f8bb6f
+color-syntax/prose-10 reader
+  The <hsl()>, <hsla()>, <hwb()>, <lch()>, and <oklch()> color functions
+modern-color-syntax steps legacy-color-syntax
+  #5073cbf46f5a315d
+color-syntax-modern/prose-1 steps legacy-color-syntax
+  #f72fce1bb85957cb
+color-syntax-modern/requirement-1 steps alpha-syntax/prose-1
+  #e9f947fa126f8b3a
+color-syntax-modern/requirement-2 steps serializing-lab-lch/requirement-3
+  #5dd52abf8389c180
+color-syntax-modern/prose-2 steps serializing-lab-lch/requirement-3
+  #314cbcbbce9a1f8c
+color-syntax-modern/requirement-3 steps legacy-color-syntax
+  #5c16bdbd16984701
+color-syntax-legacy/prose-1 steps legacy-color-syntax
+  #57fbb147fc073b39
+color-syntax-legacy/prose-2 steps legacy-color-syntax
+  #6f5bc653ac2e6e2b
+color-syntax-legacy/requirement-1 steps css-serialization-of-srgb/requirement-1
+  #e6f0b92242cba04d
+color-syntax-legacy/prose-4 steps legacy-color-syntax
+  #c13d918da4024170
+hue-syntax/prose-1 reader
+  Hue is represented as an angle of the color circle (the rainbow, twisted
+hue-syntax/prose-4 reader
+  <hue> components are the most common components to become powerless; any
+missing/prose-1 reader
+  In this specification, this happens automatically due to hue-based
+valdef-color-none steps serializing-lab-lch/requirement-3
+  #993ea4302a7feaca
+missing/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  This should be done with care, and only when the particular effect of
+missing/prose-2 reader
+  For handling of missing components in situations which combine two
+missing/prose-4 steps serializing-lab-lch/requirement-3
+  #c3bf6224badb14b7
+powerless/prose-1 reader
+  For example, in hsl(), the hue component is powerless when the saturation
+powerless/prose-2 steps powerless-color-component
+  #4e46afb06777d820
+powerless/requirement-2 steps powerless-color-component
+  #591156348879d583
+powerless/prose-4 reader
+  There is sample JavaScript code for powerless handling in § 19 Sample
+numeric-srgb/prose-1 reader
+  CSS colors in the sRGB color space are represented by a triplet of
+numeric-srgb/prose-2 reader
+  CSS also allows the use of non-sRGB color spaces, as described in § 10
+numeric-srgb/prose-3 reader
+  CSS provides several methods of directly specifying an sRGB color: hex
+rgb-functions/prose-1 head
+  The rgb() and rgba() functions define an sRGB color by specifying the r,
+rgb-functions/table-1 steps rgb-functions/prose-4
+  #27b3117b8a78463f
+rgb-functions/requirement-1 reader
+  The percentage reference range of the color components comes from the
+rgb-functions/prose-3 steps alpha-syntax/prose-1
+  #e3d6666b391cd314
+rgb-functions/prose-5 steps legacy-color-syntax
+  #7bba462cc5d57301
+hex-color reader
+  The CSS hex color notation allows an sRGB color to be specified by giving
+hex-notation/prose-1 head
+  The number of hex digits given determines how to decode the hex notation
+hex-notation/prose-2 head
+  6 digits
+hex-notation/prose-4 head
+  8 digits
+hex-notation/prose-6 head
+  3 digits
+hex-notation/prose-8 head
+  4 digits
+hex-notation/prose-9 steps hex-notation/prose-5
+  #801417e0e2ccbd17
+color-keywords/prose-1 reader
+  In addition to the various numeric syntaxes for <color>s, CSS defines
+named-colors/prose-1 steps typedef-named-color
+  #ab78c65a51945570
+named-colors/prose-2 reader
+  16 of CSS's named colors come from the VGA palette originally, and were
+named-colors/prose-3 reader
+  (Two special color values, transparent and currentcolor, are specially
+named-colors/prose-4 head
+  The following table defines all of the opaque named colors, by giving
+named-colors/prose-5 reader
+  For historical reasons, this is also referred to as the X11 color set.
+css-system-colors/prose-1 reader
+  In general, the <system-color> keywords reflect default color choices
+css-system-colors/prose-2 steps resolving-other-colors/prose-7
+  #649a3bfa10a56eb9
+css-system-colors/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  When the forced-colors media feature is active, authors should use the
+css-system-colors/requirement-2 steps css-system-colors/prose-3
+  #029e0df0043c217c
+css-system-colors/requirement-3 out it asks something of authors, and nothing of who reads what they make
+  Authors may also use these keywords at any time, but should be careful to
+css-system-colors/prose-3 head
+  The <system-color> keywords are defined as follows:
+valdef-color-accentcolor head
+  AccentColor
+css-system-colors/prose-4 steps deprecated-system-colors/requirement-1
+  #07f2c3e5134a4e4f
+valdef-color-accentcolortext head
+  AccentColorText
+css-system-colors/prose-5 steps deprecated-system-colors/requirement-1
+  #b0bafde8cca72b22
+valdef-color-activetext head
+  ActiveText
+css-system-colors/prose-6 steps deprecated-system-colors/requirement-1
+  #83654badd734d1c5
+valdef-color-buttonborder head
+  ButtonBorder
+css-system-colors/prose-7 steps deprecated-system-colors/requirement-1
+  #633f02f22ac64830
+valdef-color-buttonface head
+  ButtonFace
+css-system-colors/prose-8 steps deprecated-system-colors/requirement-1
+  #d150decc2975e732
+valdef-color-buttontext head
+  ButtonText
+css-system-colors/prose-9 steps deprecated-system-colors/requirement-1
+  #1c33ee79598cc50a
+valdef-color-canvas head
+  Canvas
+css-system-colors/prose-10 steps deprecated-system-colors/requirement-1
+  #8e1b47c0d1e9cd1a
+valdef-color-canvastext head
+  CanvasText
+css-system-colors/prose-11 steps deprecated-system-colors/requirement-1
+  #f1fb685421ee97dd
+valdef-color-field head
+  Field
+css-system-colors/prose-12 steps deprecated-system-colors/requirement-1
+  #7ef924ce6f8de0a7
+valdef-color-fieldtext head
+  FieldText
+css-system-colors/prose-13 steps deprecated-system-colors/requirement-1
+  #749731624faedc40
+valdef-color-graytext head
+  GrayText
+css-system-colors/prose-14 steps deprecated-system-colors/requirement-1
+  #d7f9dbaf18375752
+valdef-color-highlight head
+  Highlight
+css-system-colors/prose-15 steps deprecated-system-colors/requirement-1
+  #ebebd9396c9363d5
+valdef-color-highlighttext head
+  HighlightText
+css-system-colors/prose-16 steps deprecated-system-colors/requirement-1
+  #66329639da9b615b
+valdef-color-linktext head
+  LinkText
+css-system-colors/prose-17 steps deprecated-system-colors/requirement-1
+  #4755edd3f8b2b974
+valdef-color-mark head
+  Mark
+css-system-colors/prose-18 steps deprecated-system-colors/requirement-1
+  #e5a844fc14e1f316
+valdef-color-marktext head
+  MarkText
+css-system-colors/prose-19 steps deprecated-system-colors/requirement-1
+  #16986bd2cd856a27
+valdef-color-selecteditem head
+  SelectedItem
+css-system-colors/prose-20 steps deprecated-system-colors/requirement-1
+  #5501328118275a39
+valdef-color-selecteditemtext head
+  SelectedItemText
+css-system-colors/prose-21 steps deprecated-system-colors/requirement-1
+  #c59ca21b84bbabee
+valdef-color-visitedtext head
+  VisitedText
+css-system-colors/prose-22 steps deprecated-system-colors/requirement-1
+  #bc93b5a328edbf18
+system-color-pairings steps css-system-colors/prose-3
+  #1d9509f828bbbfe2
+css-system-colors/prose-23 steps css-system-colors/prose-3
+  #1054f203f8452a0c
+css-system-colors/prose-24 steps css-system-colors/prose-3
+  #2dfb31370d5fe5b8
+css-system-colors/prose-25 steps css-system-colors/prose-3
+  #bbfa1c6d63d28c3a
+css-system-colors/prose-26 steps css-system-colors/prose-3
+  #94428f72df927165
+css-system-colors/prose-27 steps css-system-colors/prose-3
+  #a794a7df276c5297
+css-system-colors/prose-28 steps css-system-colors/prose-3
+  #a737206821d7888d
+css-system-colors/prose-29 steps css-system-colors/prose-3
+  #757c373e35541f65
+css-system-colors/prose-30 steps css-system-colors/prose-3
+  #e54ccf768d96fea5
+css-system-colors/prose-31 steps css-system-colors/prose-3
+  #c46fb64d07c2139d
+css-system-colors/prose-32 reader
+  Additionally, GrayText is expected to be readable, though possibly at a
+css-system-colors/prose-34 reader
+  Earlier versions of CSS defined additional <system-color>s, which have
+css-system-colors/requirement-4 steps css-system-colors/prose-3
+  #eb2013f2f0aacf21
+valdef-color-transparent steps typedef-named-color
+  #6d93c690d94e22da
+valdef-color-currentcolor steps typedef-named-color
+  #322292bb153a1eed
+the-hsl-notation/prose-1 reader
+  The RGB system for specifying colors, while convenient for machines and
+the-hsl-notation/prose-2 reader
+  There are several other color schemes possible. One such is the HSL color
+valdef-hsl-hsl head
+  HSL colors are specified as a triplet of hue, saturation, and lightness.
+the-hsl-notation/table-1 steps the-hsl-notation/prose-8
+  #80bd93b48543d987
+the-hsl-notation/prose-3 steps the-hsl-notation/prose-8
+  #fb80e25496a0cd1e
+the-hsl-notation/prose-4 steps the-hsl-notation/prose-8
+  #33eda005a6ee503e
+the-hsl-notation/prose-5 steps the-hsl-notation/prose-8
+  #4e15c4e243b8ca2e
+the-hsl-notation/prose-7 steps alpha-syntax/prose-1
+  #5ec51e4b3d811eee
+the-hsl-notation/prose-9 steps powerless-color-component
+  #137ad20c9ec54da6
+the-hsl-notation/prose-10 reader
+  An advantage of HSL over RGB is that it is more intuitive: people can
+the-hsl-notation/prose-11 reader
+  A disadvantage of HSL over OkLCh is that hue manipulation changes the
+the-hsl-notation/prose-12 reader
+  It is thus easier in HSL to create sets of matching colors (by keeping
+the-hsl-notation/prose-13 reader
+  The hue angle in HSL is not perceptually uniform; colors appear bunched
+the-hsl-notation/prose-14 steps legacy-color-syntax
+  #cb8424ad8bfac149
+hsl-to-rgb/prose-1 head
+  Converting an HSL color to sRGB is straightforward mathematically. Here's
+hsl-to-rgb/prose-2 reader
+  This code assumes that parse-time clamping of negative saturation has
+rgb-to-hsl/prose-1 head
+  Conversion in the reverse direction proceeds similarly.
+valdef-hwb-hwb reader
+  HWB (short for Hue-Whiteness-Blackness) is another method of specifying
+the-hwb-notation/prose-1 reader
+  Many color-pickers are based on the HWB color system, due to its
+the-hwb-notation/prose-3 reader
+  This is a screenshot of Chrome's color picker, shown when a user
+the-hwb-notation/prose-4 head
+  The syntax of the hwb() function is:
+the-hwb-notation/table-1 steps the-hwb-notation/prose-2
+  #f560c839c204ce5e
+the-hwb-notation/prose-5 steps the-hwb-notation/prose-2
+  #2137c44573f46198
+the-hwb-notation/prose-6 steps the-hwb-notation/prose-2
+  #b7f0b45f5d17f922
+the-hwb-notation/prose-7 steps the-hwb-notation/prose-9
+  #3ffe1213a0375d2e
+the-hwb-notation/prose-8 reader
+  The resulting color can be thought of conceptually as a mixture of paint
+the-hwb-notation/prose-10 steps powerless-color-component
+  #6201eacab6be8e29
+the-hwb-notation/prose-11 steps the-hwb-notation/prose-2
+  #aa9cd91d6bff3cb6
+the-hwb-notation/prose-12 steps legacy-color-syntax
+  #d63b673b6cce2c1b
+hwb-to-rgb/prose-1 head
+  Converting an HWB color to sRGB is straightforward, and related to how
+rgb-to-hwb/prose-1 head
+  Conversion in the reverse direction proceeds similarly.
+chromatic-adaptation-transform reader
+  Conversion from colors specified using other white points is called a
+specifying-lab-lch/prose-1 head
+  CSS allows colors to be directly expressed in Lab and LCH.
+specifying-lab-lch/table-1 steps valdef-lab-lab
+  #54ba555cac18983a
+specifying-lab-lch/prose-2 steps valdef-lab-lab
+  #a54dd85e61cda27a
+specifying-lab-lch/requirement-1 steps alpha-syntax/prose-1
+  #3ef7a6eabd61f701
+specifying-lab-lch/prose-3 steps valdef-lab-lab
+  #bb31b6044cdffdad
+specifying-lab-lch/table-2 steps valdef-lch-lch
+  #3dc939fcee4c64df
+specifying-lab-lch/prose-4 steps valdef-lch-lch
+  #34818553265f0843
+specifying-lab-lch/prose-5 steps valdef-lch-lch
+  #77a438e90eab98b8
+specifying-lab-lch/requirement-2 steps alpha-syntax/prose-1
+  #3ef7a6eabd61f701
+specifying-lab-lch/prose-6 steps powerless-color-component
+  #e7ca3e7749f1b312
+specifying-lab-lch/prose-7 steps legacy-color-syntax
+  #db2b4f0417cffb87
+specifying-oklab-oklch/prose-1 head
+  CSS allows colors to be directly expressed in Oklab and OkLCh.
+specifying-oklab-oklch/table-1 steps valdef-oklab-oklab
+  #168afe2904c84ee2
+specifying-oklab-oklch/requirement-1 steps valdef-oklab-oklab
+  #3fa80c4bca7ca9ea
+specifying-oklab-oklch/prose-2 steps valdef-oklab-oklab
+  #3b7b54176b3402e4
+specifying-oklab-oklch/requirement-2 steps alpha-syntax/prose-1
+  #3ef7a6eabd61f701
+specifying-oklab-oklch/prose-3 steps valdef-oklab-oklab
+  #58ff290162b3d166
+specifying-oklab-oklch/table-2 steps valdef-oklch-oklch
+  #31d4577f9643ca95
+specifying-oklab-oklch/prose-5 steps valdef-oklch-oklch
+  #4785e2c7b63db807
+specifying-oklab-oklch/requirement-3 steps alpha-syntax/prose-1
+  #3ef7a6eabd61f701
+specifying-oklab-oklch/prose-6 steps powerless-color-component
+  #123fe12bb479ef7e
+specifying-oklab-oklch/prose-7 steps legacy-color-syntax
+  #77a0d9bf2c5a408f
+predefined/prose-1 reader
+  CSS provides several predefined color spaces including display-p3, which
+color-function/prose-1 steps color-function/prose-6
+  #7cf3c69584990b23
+color-function/prose-2 reader
+  The color function takes parameters specifying a color, in an explicitly
+color-function/prose-3 reader
+  It represents either an invalid color, as described below, or a valid
+color-function/prose-4 head
+  The parameters have the following form:
+color-function/prose-7 steps cant-be-displayed
+  #6dc8533910c00235
+color-function/requirement-2 steps alpha-syntax/prose-1
+  #6ff34acbe0d205fb
+color-function/prose-8 steps legacy-color-syntax
+  #b5949f917b40b16e
+can-be-displayed steps cant-be-displayed
+  #4e52d65e54fe45cd
+color-function/prose-9 steps cant-be-displayed
+  #268cec4534f6ae3e
+color-function/prose-10 steps resolving-other-colors/prose-11
+  #41677bf2721274ca
+sRGB-space reader
+  The sRGB predefined color space defined below is the same as is used for
+valdef-color-srgb head
+  srgb
+predefined-sRGB/prose-1 steps color-function/prose-6
+  #641e37a3a6a43a2e
+predefined-sRGB/prose-2 reader
+  specifies two viewing conditions, encoding and typical. The recommends
+predefined-sRGB/prose-3 reader
+  sRGB is the default color space for CSS, used for all the legacy color
+predefined-sRGB/prose-4 head
+  It has the following characteristics:
+predefined-sRGB/table-1 steps sRGB-linear-space
+  #efa178e12d49df60
+predefined-sRGB/prose-5 steps sRGB-linear-space
+  #a13a57cedf0f27a5
+predefined-sRGB/prose-6 reader
+  Visualization of the sRGB color space in Oklch. The primaries and
+valdef-color-srgb-linear head
+  srgb-linear
+predefined-sRGB-linear/prose-1 steps color-function/prose-6
+  #1c7a6117d48e2734
+predefined-sRGB-linear/prose-2 head
+  It has the following characteristics:
+predefined-sRGB-linear/table-1 steps sRGB-linear-space
+  #d77a8ebf4ff084f2
+predefined-sRGB-linear/prose-3 steps sRGB-linear-space
+  #5bccbc783a2594c7
+predefined-sRGB-linear/requirement-1 steps serializing-lab-lch/requirement-1
+  #947ce8843abbd30d
+valdef-color-display-p3 head
+  display-p3
+predefined-display-p3/prose-1 steps color-function/prose-6
+  #974964cf687eee55
+predefined-display-p3/prose-2 reader
+  Modern displays, TVs, laptop screens and phone screens are able to
+predefined-display-p3/prose-3 head
+  It has the following characteristics:
+predefined-display-p3/table-1 steps sRGB-linear-space
+  #c42c084825d251dc
+predefined-display-p3/prose-4 reader
+  Visualization of the P3 color space in Oklch. The primaries and
+valdef-color-display-p3-linear head
+  display-p3-linear
+predefined-display-p3-linear/prose-1 steps color-function/prose-6
+  #8e11a3344582d82f
+predefined-display-p3-linear/prose-2 head
+  It has the following characteristics:
+predefined-display-p3-linear/table-1 steps sRGB-linear-space
+  #b58ee2f5596d0742
+predefined-display-p3-linear/prose-3 steps sRGB-linear-space
+  #5bccbc783a2594c7
+predefined-display-p3-linear/requirement-1 steps serializing-lab-lch/requirement-1
+  #5e6a04bb74ee5fa5
+valdef-color-a98-rgb head
+  a98-rgb
+predefined-a98-rgb/prose-1 steps color-function/prose-6
+  #eb7ed7de58bfbe6d
+predefined-a98-rgb/prose-2 head
+  It has the following characteristics:
+predefined-a98-rgb/table-1 steps sRGB-linear-space
+  #20f7d9f0341d8776
+predefined-a98-rgb/prose-3 reader
+  Visualization of the A98 color space in Oklch. The primaries and
+valdef-color-prophoto-rgb head
+  prophoto-rgb
+predefined-prophoto-rgb/prose-1 steps color-function/prose-6
+  #a3d57cb15b5ecb4f
+predefined-prophoto-rgb/prose-2 reader
+  The ProPhoto RGB space uses hyper-saturated, non physically realizable
+predefined-prophoto-rgb/prose-3 reader
+  The ProPhoto RGB space was originally developed by Kodak and is described
+predefined-prophoto-rgb/prose-4 steps predefined-prophoto-rgb/prose-6
+  #7b123921656f5b55
+predefined-prophoto-rgb/prose-5 head
+  It has the following characteristics:
+predefined-prophoto-rgb/table-1 steps predefined-prophoto-rgb/prose-6
+  #10d5453a22300ef6
+predefined-prophoto-rgb/prose-7 reader
+  Visualization of the prophoto-rgb color space in Oklch. The primaries and
+valdef-color-rec2020 head
+  rec2020
+predefined-rec2020/prose-1 steps color-function/prose-6
+  #836ba00a918e72f5
+predefined-rec2020/prose-2 reader
+  The primaries are physically realizable, but with difficulty as they lie
+predefined-rec2020/prose-3 reader
+  Current displays are unable to reproduce the full gamut of rec2020.
+predefined-rec2020/prose-4 head
+  It has the following characteristics:
+predefined-rec2020/table-1 steps sRGB-linear-space
+  #9496ef396a88c261
+predefined-rec2020/prose-5 reader
+  Visualization of the rec2020 color space in Oklch. The primaries and
+valdef-color-xyz-d50 head
+  xyz-d50, xyz-d65, xyz
+valdef-color-xyz-d65 head
+  xyz-d50, xyz-d65, xyz
+valdef-color-xyz head
+  xyz-d50, xyz-d65, xyz
+predefined-xyz/prose-1 steps color-function/prose-6
+  #0ce0aa231005755f
+predefined-xyz/prose-2 steps convert-a-color
+  #f85ba2d93e69d106
+predefined-xyz/requirement-1 steps color-function/prose-6
+  #f4d4c0844ccc74b6
+predefined-xyz/prose-3 head
+  It has the following characteristics:
+predefined-xyz/table-1 steps color-function/prose-6
+  #717a02b668bc4503
+predefined-to-lab-oklab/prose-1 reader
+  There is sample JavaScript code for these conversions in § 19 Sample
+oklab-lab-to-predefined/prose-1 reader
+  There is sample JavaScript code for these conversions in § 19 Sample
+oklab-lab-to-predefined/requirement-1 steps convert-a-color
+  #6f0cb492120e7b30
+predefined-to-predefined/prose-1 reader
+  There is sample JavaScript code for this conversion for the predefined
+alpha/requirement-1 text compositing#simplealphacompositing
+  #517e09fb79ac0ae1
+color-convert-intro/prose-1 reader
+  For historical reasons, at parse time, some legacy color syntax colors
+color-convert-intro/requirement-2 steps cant-be-displayed
+  #00ce3e06314274a8
+calculating-luminance/prose-1 reader
+  Calculating relative luminance is a special case of color conversion. It
+calculating-luminance/prose-2 reader
+  Naturally, this can be optimized by just using the middle row of the 3x3
+calculating-luminance/requirement-1 out it says what others may consider
+  When calculating at a reduced precision, (which increases round-trip
+calculating-luminance/prose-3 reader
+  To ensure that the coefficients sum to unity, add or subtract a
+calculating-luminance/prose-4 reader
+  which is the correct matrix for sRGB to luminance conversion at four
+calculating-luminance/prose-5 head
+  The following table lists the luminance conversion factors for ech
+calculating-luminance/table-1 steps calculating-luminance/prose-6
+  #596b24b02c56910a
+interpolation/prose-1 reader
+  Color interpolation happens with gradients, compositing, filters,
+interpolate-gamut/requirement-1 steps cant-be-displayed
+  #cc0225af4294566c
+component-wise-linear-interpolation/prose-1 reader
+  There are two ways to conceptualize how much each color component
+color-quantities head
+  color quantities
+component-wise-linear-interpolation/prose-2 steps component-wise-linear-interpolation/prose-3
+  #80095c09ea51d0ff
+color-progress head
+  color progress
+component-wise-linear-interpolation/prose-4 reader
+  Thus, when converting from one model to another, the progress is the
+interpolation-space/prose-1 reader
+  Various features in CSS depend on interpolating colors.
+interpolation-space/requirement-1 steps interpolation
+  #cb89093429ccef21
+interpolation-space/requirement-2 reader
+  Mixing or otherwise combining colors has different results depending on
+interpolation-space/prose-2 reader
+  In some cases, the result of physically mixing two colored lights is
+interpolation-space/prose-3 reader
+  If colors need to be evenly spaced perceptually (such as in a gradient),
+interpolation-space/prose-4 reader
+  If avoiding graying out in color mixing is desired, i.e. maximizing
+interpolation-space/requirement-3 reader
+  Lastly, compatibility with legacy Web content may be the most important
+host-syntax reader
+  These features are collectively termed the host syntax.
+interpolation-space/prose-5 reader
+  To permit a host syntax to indicate the interpolation color space, this
+interpolation-space/requirement-4 out it says how standards are to be written
+  The host syntax should define what the default interpolation color space
+interpolation-space/prose-6 steps srgb-interpolating-color
+  #7770837ed3a12817
+interpolation-space/requirement-5 steps interpolation-space/requirement-6
+  #1a55dc4ef9831d43
+interpolation-space/prose-7 steps hue-interpolation/prose-2
+  #e3c23187c724b2fd
+interpolation-space/prose-8 steps srgb-interpolating-color
+  #c242cd4029814267
+interpolation-space/prose-9 steps srgb-interpolating-color
+  #a074a1d3dd8ca878
+interpolation-space/prose-10 steps srgb-interpolating-color
+  #703174da36878880
+interpolation-space/prose-11 reader
+  This also means that authors can choose to opt-in to better
+interpolation-space/prose-12 steps interpolation
+  #b9d8f633dc90780d
+interpolation-space/requirement-7 steps interpolation
+  #73c94becdbc96432
+interpolation-missing/prose-1 steps convert-a-color
+  #940900d8cd8f828c
+interpolation-missing/prose-3 steps analogous-set
+  #1457a1ffcdf16304
+analogous-components head
+  The analogous components are as follows:
+interpolation-missing/table-1 steps interpolation-missing/prose-4
+  #e48eba11afca0d00
+interpolation-missing/requirement-1 steps interpolation
+  #98ae9c8698488310
+interpolation-missing/prose-6 steps component-wise-linear-interpolation/prose-3
+  #7dca3c7f3a0aa7a9
+interpolation-alpha/prose-1 steps premultiplied
+  #e0db4833db0f9d4e
+interpolation-alpha/prose-3 steps premultiplied
+  #597c0daeb5d3de4e
+interpolation-alpha/prose-5 steps interpolation-alpha/prose-6
+  #8a6e548c0d1e48db
+interpolation-alpha/prose-7 steps interpolation-alpha/prose-2
+  #1118c1802255ca5d
+interpolation-alpha/prose-8 steps interpolation-alpha/prose-6
+  #bdf46a9c5c0149ee
+interpolation-alpha/prose-9 reader
+  There is sample JavaScript code for alpha premultiplication and
+hue-interpolation/prose-1 reader
+  For color functions with a hue angle (LCH, HSL, HWB etc), there are
+hue-interpolation/prose-3 steps hue-interpolation/prose-2
+  #ae1259a10ad72eeb
+shorter head
+  13.6.1. shorter
+hue-shorter/prose-1 steps hue-shorter/prose-2
+  #dbac52639a1390a9
+longer head
+  13.6.2. longer
+hue-longer/prose-1 steps hue-longer/prose-2
+  #edde90eead1cb657
+increasing head
+  13.6.3. increasing
+hue-increasing/prose-1 steps hue-increasing/prose-3
+  #439afda0ef470dba
+hue-increasing/prose-2 reader
+  Depending on the difference between the two angles, this will either look
+decreasing head
+  13.6.4. decreasing
+hue-decreasing/prose-1 steps hue-decreasing/prose-3
+  #b73f7eb77e0c6bf4
+hue-decreasing/prose-2 reader
+  Depending on the difference between the two angles, this will either look
+gamut-mapping-intro/prose-1 reader
+  This section is non-normative
+gamut-mapping-intro/prose-2 reader
+  When a color in an origin color space is converted to another,
+gamut-mapping-intro/requirement-1 steps cant-be-displayed
+  #7ed62025d21a604a
+gamut-mapping-intro/prose-3 reader
+  Gamut mapping is the process of finding an in-gamut color with the least
+gamut-mapping-intro/prose-4 reader
+  Some out of gamut colors correspond to real-world colors (they could be
+GM-clip/prose-2 reader
+  Since the motivation for this method is speed, clipping is commonly done
+GM-clip/prose-3 reader
+  This changes the proportions of the three primary colors (for an RGB
+GM-clip/prose-4 reader
+  When colors are not too far out of gamut, clipping can give acceptable
+minde reader
+  A better method is to map colors, in a perceptually uniform color space,
+GM-closest/prose-1 reader
+  However, when doing gamut mapping changes in Hue are particularly
+GM-chroma/prose-1 reader
+  To implement MINDE, colors are mapped in a perceptually uniform, polar
+GM-chroma/prose-2 reader
+  This could be done algorithmically by finding the geometric intersection
+GM-excessive-reduction/prose-1 reader
+  Also, this simple MINDE approach will give sub-optimal results for
+GM-excessive-reduction/prose-2 reader
+  The choice of color space will affect the acceptability of the gamut
+GM-chroma-local-MINDE/prose-1 reader
+  The simple chroma-reduction algorithm can be improved: at each step, the
+GM-hue-curvature/prose-1 reader
+  Performing gamut mapping in the CIE LCH color space even with the
+GM-hue-curvature/prose-2 reader
+  A constant-hue slice of CIE LCH color space, at a hue angle of 301.37°
+GM-hue-curvature/prose-3 reader
+  Using OkLCh color space and the deltaEOK distance metric avoids this
+GM-hue-curvature/prose-4 reader
+  A constant-hue slice of OkLCh color space, at a hue angle of 264.06°
+resolving-color-values/prose-1 steps resolving-other-colors/prose-11
+  #34be92a2dd5a417a
+resolving-sRGB-values/prose-1 steps css-serialization-of-srgb/prose-2
+  #0c9f2d125d7ad8a4
+resolving-sRGB-values/prose-2 steps css-serialization-of-srgb/prose-2
+  #9f3e8e9265e0a016
+resolving-sRGB-values/prose-3 steps css-serialization-of-srgb/prose-2
+  #216debcce610959b
+resolving-sRGB-values/prose-4 steps css-serialization-of-srgb/prose-2
+  #65ce60e7d7d0d483
+resolving-sRGB-values/prose-5 steps css-serialization-of-srgb/prose-2
+  #d6e5f295b89a6e51
+resolving-sRGB-values/prose-6 steps css-serialization-of-srgb/prose-2
+  #67d04aa50e2a0dc2
+resolving-sRGB-values/prose-7 steps css-serialization-of-srgb/prose-2
+  #7ffe3d2696dd0f5d
+resolving-sRGB-values/prose-8 steps css-serialization-of-srgb/prose-2
+  #432fb08aaa9eb57f
+resolving-sRGB-values/prose-9 steps computed-color
+  #15d1e0c2edebfcc4
+resolving-sRGB-values/prose-10 steps computed-color
+  #f27dbc25e79590b3
+resolving-sRGB-values/prose-11 steps css-serialization-of-srgb/requirement-1
+  #f75c244f2914beaa
+resolving-sRGB-values/prose-12 steps rgb-functions/prose-4
+  #1c68219fc8e22a0a
+resolving-sRGB-values/prose-13 steps rgb-functions/prose-4
+  #0ead95b1eb66ae94
+resolving-lab-lch-values/prose-1 steps computed-color
+  #6e496dc467ff4167
+resolving-lab-lch-values/prose-2 steps computed-color
+  #e51db549a5a76f87
+resolving-lab-lch-values/requirement-1 steps serializing-lab-lch/requirement-3
+  #506944ce56a4c4f6
+resolving-oklab-oklch-values/prose-1 steps computed-color
+  #6682e471f60dee43
+resolving-oklab-oklch-values/prose-2 steps computed-color
+  #2921d706b3020920
+resolving-oklab-oklch-values/requirement-1 steps serializing-lab-lch/requirement-3
+  #506944ce56a4c4f6
+resolving-color-function-values/prose-1 steps computed-color
+  #2e8033d1ee9b9062
+resolving-color-function-values/prose-2 steps computed-color
+  #490c2b7860bb7689
+resolving-color-function-values/requirement-1 steps serializing-lab-lch/requirement-3
+  #4a3f98da97252a24
+resolving-other-colors/prose-1 steps computed-color
+  #a3ce061bb3b58af6
+resolving-other-colors/prose-2 steps computed-color
+  #59c8644cff032a7c
+resolving-other-colors/prose-3 steps computed-color
+  #72d19ba9e2ef9b67
+resolving-other-colors/prose-4 steps computed-color
+  #bdbda3148488bb71
+resolving-other-colors/prose-5 steps computed-color
+  #263e7fdbf01125b9
+resolving-other-colors/prose-6 steps serializing-sRGB-values/prose-11
+  #8dcabd67c2b90063
+resolving-other-colors/prose-8 steps resolving-other-colors/prose-7
+  #101144584ad919ef
+resolving-other-colors/requirement-1 steps resolving-other-colors/prose-7
+  #97d016250c5959be
+resolving-other-colors/prose-9 steps computed-color
+  #05af80d6c551d699
+resolving-other-colors/prose-10 steps computed-color
+  #e0b27c9d7cf5ee33
+serializing-color-values/prose-1 reader
+  This section updates and replaces that part of CSS Object Model, section
+serializing-color-values/prose-2 head
+  In this section, the strings used in the specification and the
+serializing-color-values/table-1 steps serializing-alpha-values/prose-1
+  #5908fb00aa6ec2a8
+serializing-color-values/requirement-2 steps serializing-lab-lch/requirement-3
+  #62b3312286b47d25
+serializing-alpha-values/requirement-1 steps serializing-alpha-values/prose-1
+  #dab1c21b6d752f8d
+serializing-alpha-values/prose-2 steps serializing-alpha-values/prose-1
+  #d8aa695e1543cce0
+serializing-alpha-values/prose-3 reader
+  For historical reasons, the serialization of alpha depends on whether the
+serializing-legacy-alpha-values/prose-1 steps serializing-legacy-alpha-values
+  #b878f5059ac19b28
+serializing-legacy-alpha-values/requirement-1 steps serializing-legacy-alpha-values
+  #485aa5c3b4b075be
+serializing-modern-alpha-values/requirement-1 steps serializing-modern-alpha-values/prose-1
+  #99c3fd3a5c5daf9e
+serializing-modern-alpha-values/requirement-2 steps serializing-modern-alpha-values/prose-1
+  #623c4b19b1365d44
+serializing-modern-alpha-values/requirement-3 steps serializing-modern-alpha-values/prose-1
+  #dc4aa4f60841063e
+serializing-modern-alpha-values/requirement-5 out it says what others may consider
+  To avoid cumulative round-off errors, 16bit, half-float, or float per
+serializing-modern-alpha-values/prose-2 steps serializing-modern-alpha-values/prose-1
+  #eb44061b03c7012a
+serializing-sRGB-values/prose-1 steps css-serialization-of-srgb/prose-2
+  #67c20fe9077cfbcf
+serializing-sRGB-values/prose-2 steps css-serialization-of-srgb/prose-2
+  #9f3e8e9265e0a016
+serializing-sRGB-values/prose-3 steps css-serialization-of-srgb/prose-2
+  #216debcce610959b
+serializing-sRGB-values/prose-4 steps css-serialization-of-srgb/prose-2
+  #65ce60e7d7d0d483
+serializing-sRGB-values/prose-5 steps css-serialization-of-srgb/prose-2
+  #d6e5f295b89a6e51
+serializing-sRGB-values/prose-6 steps css-serialization-of-srgb/prose-2
+  #67d04aa50e2a0dc2
+serializing-sRGB-values/prose-7 steps css-serialization-of-srgb/prose-2
+  #1dfb68a4f56795b8
+serializing-sRGB-values/prose-8 steps css-serialization-of-srgb/prose-2
+  #1e77633e51d7da9b
+serializing-sRGB-values/prose-9 steps css-serialization-of-srgb/prose-2
+  #bdbda3148488bb71
+serializing-sRGB-values/prose-10 steps css-serialization-of-srgb/prose-2
+  #68260784d77ccc40
+serializing-sRGB-values/prose-12 reader
+  Thus, the serialized declared value of transparent is the string
+serializing-sRGB-values/prose-13 steps css-serialization-of-srgb/prose-2
+  #cf90a85f96c0305b
+serializing-sRGB-values/prose-14 steps css-serialization-of-srgb/prose-1
+  #5852b45eec554edb
+HTML-compatible-serialization-of-srgb/prose-2 steps HTML-compatible-serialization-of-srgb/prose-1
+  #d44e8b1de1b5d835
+HTML-compatible-serialization-of-srgb/prose-3 steps HTML-compatible-serialization-of-srgb/prose-1
+  #881d2cfec130ee93
+HTML-compatible-serialization-of-srgb/prose-4 steps HTML-compatible-serialization-of-srgb/prose-1
+  #54b68282a56d9191
+HTML-compatible-serialization-of-srgb/prose-5 steps HTML-compatible-serialization-of-srgb/prose-6
+  #2cb7bd4832821ad2
+css-serialization-of-srgb/prose-3 steps css-serialization-of-srgb/prose-1
+  #5ac455aa8bcac900
+css-serialization-of-srgb/prose-4 steps css-serialization-of-srgb/prose-1
+  #a0991b153555207d
+css-serialization-of-srgb/prose-5 steps css-serialization-of-srgb/prose-1
+  #8c157a3723206bb6
+css-serialization-of-srgb/prose-6 steps css-serialization-of-srgb/prose-1
+  #0ba40dbdaa70ad4f
+css-serialization-of-srgb/prose-8 steps css-serialization-of-srgb/prose-7
+  #d2f7fdb75a13016c
+serializing-lab-lch/requirement-2 steps css-serialization-of-srgb/requirement-2
+  #3bfabd0f3a06954c
+serializing-lab-lch/requirement-4 steps serializing-alpha-values/prose-1
+  #b82234c1f382f538
+serializing-oklab-oklch/prose-1 steps serializing-lab-lch/prose-1
+  #fb9e376e95d430ac
+serializing-oklab-oklch/requirement-1 steps serializing-lab-lch/prose-1
+  #1012d1f85f9d4b43
+serializing-oklab-oklch/requirement-2 steps css-serialization-of-srgb/requirement-2
+  #3bfabd0f3a06954c
+serializing-oklab-oklch/requirement-3 steps serializing-lab-lch/requirement-3
+  #a1deae7c6adb8d10
+serializing-oklab-oklch/requirement-4 steps serializing-alpha-values/prose-1
+  #da52839428270578
+serializing-color-function-values/requirement-1 steps serializing-color-function-values/prose-1
+  #4d76c167f0ac3d86
+serializing-color-function-values/requirement-2 steps css-serialization-of-srgb/requirement-2
+  #3bfabd0f3a06954c
+serializing-color-function-values/requirement-3 steps serializing-lab-lch/prose-1
+  #ea3c7968f3c4ae53
+serializing-color-function-values/prose-2 steps serializing-lab-lch/requirement-3
+  #01f38272e96dc7f5
+serializing-color-function-values/table-1 steps serializing-lab-lch/requirement-3
+  #fdb48690a9405ed6
+serializing-color-function-values/requirement-4 steps serializing-lab-lch/requirement-3
+  #29b951d79ed34002
+serializing-color-function-values/requirement-5 steps serializing-alpha-values/prose-1
+  #6e4f599ffc993911
+serializing-other-colors/prose-1 steps serializing-other-colors/prose-3
+  #7a5bb6e70e884824
+serializing-other-colors/prose-2 steps serializing-other-colors/prose-3
+  #cd44bfdd30abb638
+serializing-other-colors/prose-3 steps serializing-lab-lch/prose-1
+  #44f6dc9fbbc2147d
+serializing-opacity-values/prose-1 steps transparency/prose-3
+  #feeebc12c83abf3b
+serializing-opacity-values/prose-2 steps serializing-opacity-values/requirement-1
+  #5a9a073a2a828dc4
+serializing-opacity-values/requirement-3 steps serializing-opacity-values/requirement-2
+  #f0f7a8aea894d37e
+sample/prose-1 reader
+  The following stylesheet is informative, not normative. This style sheet
+sample/data-1 reader
+  /* traditional desktop user agent colors for hyperlinks */:link { color:
+deprecated-system-colors/prose-1 reader
+  Earlier versions of CSS defined several additional system colors. These
+typedef-deprecated-color head
+  The deprecated system colors are represented as the <deprecated-color>
+valdef-color-activeborder head
+  ActiveBorder
+deprecated-system-colors/prose-2 steps deprecated-system-colors/requirement-1
+  #83d50ba87bb2abb7
+valdef-color-activecaption head
+  ActiveCaption
+deprecated-system-colors/prose-3 steps deprecated-system-colors/requirement-1
+  #319c8f894dacf113
+valdef-color-appworkspace head
+  AppWorkspace
+deprecated-system-colors/prose-4 steps deprecated-system-colors/requirement-1
+  #044ace2a1b9f19b1
+valdef-color-background head
+  Background
+deprecated-system-colors/prose-5 steps deprecated-system-colors/requirement-1
+  #c4af821edbbac035
+valdef-color-buttonhighlight head
+  ButtonHighlight
+deprecated-system-colors/prose-6 steps deprecated-system-colors/requirement-1
+  #4ff0228223832059
+valdef-color-buttonshadow head
+  ButtonShadow
+deprecated-system-colors/prose-7 steps deprecated-system-colors/requirement-1
+  #d24017d9363a18f3
+valdef-color-captiontext head
+  CaptionText
+deprecated-system-colors/prose-8 steps deprecated-system-colors/requirement-1
+  #4487d915cb07f79f
+valdef-color-inactiveborder head
+  InactiveBorder
+deprecated-system-colors/prose-9 steps deprecated-system-colors/requirement-1
+  #1f54eb9afd6591e4
+valdef-color-inactivecaption head
+  InactiveCaption
+deprecated-system-colors/prose-10 steps deprecated-system-colors/requirement-1
+  #737195386907f5ea
+valdef-color-inactivecaptiontext head
+  InactiveCaptionText
+deprecated-system-colors/prose-11 steps deprecated-system-colors/requirement-1
+  #96125a1e8a376015
+valdef-color-infobackground head
+  InfoBackground
+deprecated-system-colors/prose-12 steps deprecated-system-colors/requirement-1
+  #dbb6d392203f2d2c
+valdef-color-infotext head
+  InfoText
+deprecated-system-colors/prose-13 steps deprecated-system-colors/requirement-1
+  #adfb5581495bd144
+valdef-color-menu head
+  Menu
+deprecated-system-colors/prose-14 steps deprecated-system-colors/requirement-1
+  #dfbcd53c432ba622
+valdef-color-menutext head
+  MenuText
+deprecated-system-colors/prose-15 steps deprecated-system-colors/requirement-1
+  #63d9b4de7455639c
+valdef-color-scrollbar head
+  Scrollbar
+deprecated-system-colors/prose-16 steps deprecated-system-colors/requirement-1
+  #9e25fdc0dd25688d
+valdef-color-threeddarkshadow head
+  ThreeDDarkShadow
+deprecated-system-colors/prose-17 steps deprecated-system-colors/requirement-1
+  #746d3301d34e867e
+valdef-color-threedface head
+  ThreeDFace
+deprecated-system-colors/prose-18 steps deprecated-system-colors/requirement-1
+  #1cb486d5b66398c9
+valdef-color-threedhighlight head
+  ThreeDHighlight
+deprecated-system-colors/prose-19 steps deprecated-system-colors/requirement-1
+  #9653104906a41c34
+valdef-color-threedlightshadow head
+  ThreeDLightShadow
+deprecated-system-colors/prose-20 steps deprecated-system-colors/requirement-1
+  #759fd2dc8a016639
+valdef-color-threedshadow head
+  ThreeDShadow
+deprecated-system-colors/prose-21 steps deprecated-system-colors/requirement-1
+  #e574862ab801dcf9
+valdef-color-window head
+  Window
+deprecated-system-colors/prose-22 steps deprecated-system-colors/requirement-1
+  #2935d31e2e6b537f
+valdef-color-windowframe head
+  WindowFrame
+deprecated-system-colors/prose-23 steps deprecated-system-colors/requirement-1
+  #d9950955c4cabd02
+valdef-color-windowtext head
+  WindowText
+deprecated-system-colors/prose-24 steps deprecated-system-colors/requirement-1
+  #fed1f3eb814d0ee1
+quirky-color/prose-1 steps typedef-quirky-color
+  #399986f4c4aec187
+quirky-color/prose-2 steps typedef-quirky-color
+  #0c324cc094135931
+quirky-color/prose-3 steps typedef-quirky-color
+  #80cbd294c8635003
+quirky-color/prose-4 steps typedef-quirky-color
+  #6d9c2b585798f96a
+quirky-color/prose-5 steps typedef-quirky-color
+  #976e776ebb78b49f
+quirky-color/prose-6 steps typedef-quirky-color
+  #9b2f1d4bf9ec6af5
+quirky-color/prose-8 steps typedef-quirky-color
+  #99a5c15820cd9e58
+quirky-color/requirement-1 text css-conditional-3#support-definition
+  #3d7a88a3115a3bac
+quirky-color/requirement-3 steps quirky-color/prose-9
+  #868db09863139027
+quirky-color/requirement-4 steps quirky-color/prose-9
+  #2c2cf3095c865814
+quirky-color/prose-11 steps quirky-color/prose-9
+  #3d6469b3ea18375f
+quirky-color/prose-12 reader
+  (In other words, Quirks Mode allows hex colors to be written without the
+security/prose-1 reader
+  The system colors, if they actually correspond to the user's system
+privacy/prose-1 reader
+  This specification defines *"system"* colors, which theoretically can
+a11y-sec/prose-1 reader
+  This specification encourages authors to not use color alone as a
+a11y-sec/requirement-1 out it says what others may consider
+  This specification encourages browsers to ensure adequate contrast for

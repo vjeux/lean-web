@@ -3,21 +3,6 @@
 # operation stops and names it. `notation web lists` writes this list, and `gen --check` compares it.
 
 [operations]
-ATypedArrayOf: DOMMatrixReadOnly.toFloat32Array, DOMMatrixReadOnly.toFloat64Array
-ConsistsOfAnyThreeDimensionalTransformFunctions: ParseAStringIntoAnAbstractMatrix
-HasALengthWithoutAnAbsoluteUnit: ParseAStringIntoAnAbstractMatrix
-HasAPercentageOfALength: ParseAStringIntoAnAbstractMatrix
-IsAKeywordOtherThanNone: ParseAStringIntoAnAbstractMatrix
 ParseSomethingAccordingToACSSGrammar: ParseAStringIntoAnAbstractMatrix
-Pi: InRadians, TheClockwiseAngleInDegreesFromTheXAxisTo
 SubDeserialization: TheDeserializationStepsOfDOMQuad
 SubSerialization: TheSerializationStepsOfDOMQuad
-The4x4AbstractMatricesOf: ParseAStringIntoAnAbstractMatrix
-TheAngleOfTheVector: TheClockwiseAngleInDegreesFromTheXAxisTo
-TheCosineOf: The2DRotationMatrix, The3DRotationMatrix
-TheCurrentGlobalObject: new DOMMatrix, new DOMMatrixReadOnly
-TheGrammarOfTheProperty: ParseAStringIntoAnAbstractMatrix
-TheSineOf: The2DRotationMatrix, The3DRotationMatrix
-TheSquareRootOf: The3DRotationMatrix
-TheTangentOf: The2DSkewXMatrix, The2DSkewYMatrix
-TheValuesOf: static DOMMatrix.fromFloat32Array, static DOMMatrix.fromFloat64Array, static DOMMatrixReadOnly.fromFloat32Array, static DOMMatrixReadOnly.fromFloat64Array

@@ -1,0 +1,181 @@
+# Objects that reflect attributes. A reflected attribute is `Record { [[element]], [[name]] }`: which one it is, whether it is there or not.
+
+helper TermReflect: the attribute itself, or null
+
+  operation TheContentAttributeOf(attribute)
+    return AttributeWith(attribute.[[element]], attribute.[[namespace]], attribute.[[name]])
+
+helper __svg__SVGAnimatedBoolean__baseVal: “the reflected attribute is present”
+
+  operation IsPresent(attribute)
+    if TheContentAttributeOf(attribute) is null then return false
+    return true
+
+helper __svg__SVGAnimatedString__baseVal: “the value of the reflected attribute”
+
+  operation TheTextOf(attribute)
+    return TheContentAttributeOf(attribute).[[value]]
+
+helper TermReserialize: the attribute gets a new value on the element, as `setAttribute` gives it one
+
+  operation SetTheTextOf(attribute, text)
+    perform SetAnAttributeValue(attribute.[[element]], attribute.[[name]], text, null, attribute.[[namespace]])
+
+helper TermSynchronizeList: the reflected attribute is present and can be parsed
+
+  operation IsPresentAndCanBeParsed(attribute)
+    if IsPresent(attribute) is false then return false
+    if ParseAnAttributeValue(attribute.[[element]], attribute.[[name]], TheTextOf(attribute)) is ~failure~ then return false
+    return true
+
+helper TermSynchronizeList: the initial value of the reflected attribute (or, if there is no initial value, an empty list)
+
+  operation TheInitialValueOrAnEmptyListOf(attribute)
+    let initial = TheInitialValueOfAnAttribute(attribute.[[element]], attribute.[[name]])
+    if initial is ~none~ then return « »
+    return ParseAnAttributeValue(attribute.[[element]], attribute.[[name]], initial)
+
+helper __svg__SVGAnimatedString__baseVal: “the reflected attribute has an initial value”
+
+  operation HasAnInitialValue(attribute)
+    if TheInitialValueOfAnAttribute(attribute.[[element]], attribute.[[name]]) is ~none~ then return false
+    return true
+
+helper __svg__SVGAnimatedBoolean__baseVal: the initial value of the reflected attribute
+
+  operation TheInitialValueOf(attribute)
+    return TheInitialValueOfAnAttribute(attribute.[[element]], attribute.[[name]])
+
+helper __svg__SVGAnimatedEnumeration__baseVal: the current non-animated value of the reflected attribute (using the attribute's initial value if it is not present or invalid)
+
+  operation TheCurrentNonAnimatedValueOf(attribute)
+    return AsANumber(TheBaseValueOf(attribute))
+
+helper InterfaceSVGAnimatedBoolean: the reflected attribute must be set to …
+
+  operation SetTheReflectedAttribute(object, value)
+    let attribute = object.[[reflected attribute]]
+    perform SetAnAttributeValue(attribute.[[element]], attribute.[[name]], value, null, attribute.[[namespace]])
+
+helper InterfaceSVGAnimatedString: “set that deprecated attribute to _value_”
+
+  operation SetTheDeprecatedAttribute(object, value)
+    let attribute = object.[[deprecated attribute]]
+    perform SetAnAttributeValue(attribute.[[element]], attribute.[[name]], value, "xlink", attribute.[[namespace]])
+
+helper XLinkRefAttrs: the names of a prefix that this text uses
+
+  operation TheNamespaceOf(prefix)
+    if prefix is "xlink" then return "http://www.w3.org/1999/xlink"
+    if prefix is "xml" then return "http://www.w3.org/XML/1998/namespace"
+    return "http://www.w3.org/2000/svg"
+
+helper ReflectingAttributes: the object that an element made for one of its attributes, which each later call gets again
+
+  operation TheObjectKeptFor(element, name)
+    if MapHas(element.[[kept objects]], name) is false then return null
+    return element.[[kept objects]][name]
+
+helper ReflectingAttributes: keep it for the next call
+
+  operation KeepAnObjectFor(element, name, object)
+    perform MapSet(element.[[kept objects]], name, object)
+
+helper InterfaceSVGAnimatedLength: the object for `baseVal` or `animVal`, which each later call gets again
+
+  operation TheObjectKeptIn(animated, part)
+    if MapHas(animated.[[kept objects]], part) is false then return null
+    return animated.[[kept objects]][part]
+
+helper InterfaceSVGAnimatedLength: keep it for the next call
+
+  operation KeepAnObjectIn(animated, part, object)
+    perform MapSet(animated.[[kept objects]], part, object)
+
+helper ReflectingAttributes: the objects of `baseVal` and `animVal` that were made, for the object that an element has for an attribute
+
+  operation TheObjectsThatReflect(animated)
+    return MapValues(animated.[[kept objects]])
+
+helper TermReserialize: the value of the baseVal member of _value_
+
+  operation BaseValOf(animated)
+    let kept = TheObjectKeptIn(animated, ~base value~)
+    if kept is null then return TheCurrentNonAnimatedValueOf(animated.[[reflected attribute]])
+    return kept
+
+helper TermSynchronize: “update the object's value to be the base value of the reflected content attribute”: the value of an `SVGAngle` is an angle or a number (§4.6.4), so for `orient` with a keyword it is 0, and an `SVGLength` for `auto` is 0 too
+
+  operation TheValueForAnObject(value)
+    if value is a String or value is one of (~auto~, ~none~) then return ACSSNumber(0)
+    return value
+
+helper TermReserialize: the value of the reflecting IDL attribute
+
+  operation TheValueOfTheReflectingIDLAttributeOf(attribute)
+    return TheObjectKeptFor(attribute.[[element]], attribute.[[name]])
+
+helper TermSynchronizeList: “the list element type”
+
+  operation TheElementTypeOf(list)
+    if list is an Object with slot [[SVGNumberList]] then return "SVGNumber"
+    if list is an Object with slot [[SVGLengthList]] then return "SVGLength"
+    if list is an Object with slot [[SVGPointList]] then return "SVGPoint"
+    if list is an Object with slot [[SVGTransformList]] then return "SVGTransform"
+    return "DOMString"
+
+helper TermSynchronizeList: each item in the list from index _newLength_
+
+  operation TheItemsFrom(list, index)
+    return #drop(list, index)
+
+helper TermSynchronizeList: “truncate the list to length _newLength_”
+
+  operation TheItemsBefore(list, index)
+    return #take(list, index)
+
+helper TermSynchronizeList: set the value of _item_ to _v_
+
+  operation SetTheValueOf(item, value)
+    if item is an Object with slot [[SVGPoint]] then
+      set item.[[x coordinate]] = value[0]
+      set item.[[y coordinate]] = value[1]
+    else set item.[[value]] = value
+
+helper __svg__SVGNameList__initialize: “a newly created object of the same type as _newItem_ and which has the same (number or length) value”
+
+  operation ANewObjectWithTheValueOf(item)
+    let made = NewObject(TheInterface(InterfaceNameOf(item)))
+    if item is an Object with slot [[SVGPoint]] then perform SetTheValueOf(made, « item.[[x coordinate]], item.[[y coordinate]] »)
+    else set made.[[value]] = item.[[value]]
+    return made
+
+helper __svg__SVGNameList__initialize: which of the four an item is
+
+  operation InterfaceNameOf(item)
+    if item is an Object with slot [[SVGNumber]] then return "SVGNumber"
+    if item is an Object with slot [[SVGLength]] then return "SVGLength"
+    if item is an Object with slot [[SVGTransform]] then return "SVGTransform"
+    return "SVGPoint"
+
+helper InterfaceSVGAnimatedRect: the two rectangles that the object has
+
+  operation TheRectanglesOf(animated)
+    if animated.[[rectangles]] is ~not created~ then
+      let base = NewObject(TheInterface("SVGRect"))
+      let shown = NewObject(TheInterface("SVGRect"))
+      set shown.[[read only]] = true
+      set base.[[animated rect]] = animated
+      set animated.[[rectangles]] = « base, shown »
+    return animated.[[rectangles]]
+
+helper InterfaceSVGAnimatedRect: “except as part of the previous algorithm”
+
+  operation IsReflectingTheAttributeNow(animated)
+    return animated.[[is being updated]]
+
+helper SVGObjectInitialization: numbers and lists that an interface has at first
+
+  operation IsANumericTypeOfWebIDL(type)
+    if type is one of ("float", "double", "unsigned short", "long", "unsigned long") then return true
+    return false

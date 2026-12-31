@@ -1,0 +1,1696 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+3.6.4/1/intro head
+  #835075bd74447dd7
+3.6.4/1/item-1 steps 3.6.4/1
+  #b7556bdc83566d72
+3.6.4/1/item-2 steps 3.6.4/1
+  #9457eae5ea8c5e4a
+3.6.4/1/item-3 steps 3.6.4/1
+  #9ade490ff5b81ef0
+3.6.4/1/item-4 steps 3.6.4/1
+  #78aae95e44fc4a98
+3.6.5/1/intro head
+  #6eabfcbbc91016f9
+3.6.5/1/item-1 steps 3.6.5/1
+  #336f2c1ddf9b9130
+3.6.5/1/item-2 steps 3.6.5/1
+  #34093dc35ed8b234
+3.6.5/1/item-3 steps 3.6.5/1
+  #dc6e859862ec772a
+heading-69/1/intro head
+  #141c5c96d0936cfe
+heading-69/1/item-1 steps heading-69/1
+  #bba01958fe20b714
+heading-69/1/item-2 steps heading-69/1
+  #6640463d53126e78
+heading-69/1/item-3 steps heading-69/1
+  #a88329398347036a
+heading-69/1/item-4 steps heading-69/1
+  #b5427c148831d4df
+heading-69/1/item-5 steps heading-69/1
+  #4014217fbd539ee8
+heading-69/1/item-6 steps heading-69/1
+  #a8f35a4b457edd05
+heading-69/1/item-7 steps heading-69/1
+  #91533a17936f42c9
+heading-69/1/item-8 steps heading-69/1
+  #85e234afd774902c
+heading-81/1/intro head
+  #42205809e708273a
+heading-81/1/item-1 steps heading-81/prose-2
+  #6a5e7ed08e804f61
+heading-81/1/item-2 steps heading-81/prose-1
+  #9cf009b2bf894367
+heading-81/1/item-3 steps heading-81/prose-1
+  #85372f2c3871c99d
+heading-81/1/item-4 steps 6.1/requirement-3
+  #45343008d7d81245
+heading-81/1/item-5 steps 3.3.5/prose-9
+  #6ada2ac858f5ab95
+heading-87/1/intro head
+  #24d3bf6a7970008a
+heading-87/1/item-1 steps heading-84/prose-2
+  #43276d80fed9a49d
+heading-87/1/item-2 steps heading-83/prose-2
+  #02fa662aa41081f9
+1/prose-1 reader
+  #36be353b02fc76d0
+1/prose-2 reader
+  #4addebdb611b5cb0
+1/requirement-1 reader
+  #05602f0075dfbcab
+1/requirement-2 reader
+  #6a5f99d93b8a5cb7
+1/prose-3 reader
+  #638c35f671f14e34
+2.1/prose-1 steps 3.5/requirement-6
+  #fe5cb1c66182010f
+2.1/requirement-1 steps 3.5/requirement-6
+  #88d957374f45cfac
+2.1/requirement-2 text svg-animations#TargetElement
+  #5914a96f8d31e01a
+2.1/prose-2 reader
+  #835ba67813e262f7
+2.1/prose-3 reader
+  #c8e727b3fc1a6f51
+2.1/requirement-3 text svg-animations#Inheritance
+  #adc5d96241cd6fef
+2.1/requirement-4 text svg-animations#Inheritance
+  #a8a2da8145079027
+2.1/prose-4 steps 3.3.5/prose-9
+  #d89c043df70a342d
+2.1/requirement-5 steps 3.5/prose-4
+  #778dcdacb08362ec
+2.2/prose-1 reader
+  #0d6136b6850b9474
+2.2/prose-2 reader
+  #a7378aa6f9b1285b
+2.2/prose-3 reader
+  #20815aae7030d87f
+2.3/prose-1 head
+  #4d02da5aee593a5e
+2.3/prose-3 head
+  #0cc2c1c1606e8cbe
+2.3/prose-4 steps 3.5/requirement-6
+  #857e4e73250e4f60
+3/prose-1 reader
+  #a07c332a847d9232
+3.1/prose-1 reader
+  #1d2d10f3f77f963c
+heading-14/prose-1 text svg-animations#TargetElement
+  #3f13848af3ecacba
+heading-14/prose-2 reader
+  #c952e6502d7db9d8
+heading-14/requirement-1 text svg-animations#TargetAttributes
+  #893b6d9f30d57ffd
+heading-14/requirement-2 text svg-animations#TargetAttributes
+  #17562b85bec45897
+heading-14/prose-3 reader
+  #39a6176d8437e7e3
+heading-14/prose-4 head
+  #ab42939022cec8e0
+heading-14/prose-5 head
+  #8cf1c1b28aae2e19
+heading-14/prose-6 text svg-animations#TargetAttributes
+  #ed555113b7f56f57
+heading-14/prose-7 head
+  #6e642e586d32286c
+heading-14/prose-8 text svg-animations#TargetAttributes
+  #b8382535dac60ab1
+heading-14/prose-9 head
+  #0eeddc98dd497b3a
+heading-14/requirement-4 text svg-animations#TargetAttributes
+  #0d29bd4577a3afa2
+heading-14/prose-10 head
+  #1ab957ab2f45f02a
+heading-14/requirement-5 text svg-animations#TargetAttributes
+  #17c9dcb6a481c4a2
+heading-15/prose-1 text svg-animations#TargetElement
+  #1a98fea0155e43bc
+heading-15/prose-2 text svg-animations#TargetElement
+  #dfbc0fc97615999e
+heading-15/prose-4 head
+  #6d6b43ef4778ef54
+heading-15/prose-5 head
+  #767cbdc5acdfef8d
+heading-15/requirement-1 text svg-animations#TargetElement
+  #709852f8da361bff
+heading-15/prose-6 head
+  #c665e2e9d34932d3
+heading-15/prose-7 text svg-animations#TargetElement
+  #1c7799f6c717edc5
+heading-15/requirement-2 out it says what others may consider
+  #d25b0fea002bd2b5
+heading-15/prose-8 reader
+  #3e10c4ca58e6cb5d
+heading-15/prose-9 reader
+  #f043941849ad0d14
+heading-15/prose-10 reader
+  #b3464d5a6968dc4d
+heading-15/requirement-3 out it says what others may consider
+  #bcf7c7ce6605fbef
+heading-15/requirement-4 out it says what others may consider
+  #baa52538e020f82d
+heading-15/prose-11 head
+  #17983ababfbd13b6
+heading-15/requirement-5 out it says what others may consider
+  #87cee2ecdf390c40
+heading-15/prose-12 head
+  #5ef9b99f1a853448
+heading-15/prose-13 out it says what others may consider
+  #785365aaf197fcb5
+heading-15/prose-14 head
+  #4bfcc2f5337398ee
+heading-15/prose-15 out it says what others may consider
+  #a4e18d548b25509a
+heading-15/requirement-6 out it says what others may consider
+  #40dbabd2cc7d5bf3
+3.2/prose-1 reader
+  #db3ac82bd0c1ff32
+3.2.1/prose-1 reader
+  #3bb11d6cc4eab264
+3.2.1/prose-2 head
+  #a3b4fd8cfe8e5565
+3.2.1/prose-3 head
+  #9a848d5e6672b3de
+3.2.1/prose-4 steps 3.2.1/prose-6
+  #c3d42e568b37f391
+3.2.1/prose-5 steps 3.2.1/prose-6
+  #d56c4bade6849c31
+3.2.1/prose-7 steps heading-69/1
+  #888e8df8d6736eae
+3.2.1/prose-8 steps heading-69/1
+  #3b215e147f2c41c7
+3.2.1/prose-9 steps heading-69/1
+  #67c50ea89b397114
+3.2.1/prose-10 steps heading-80/prose-2
+  #cee205b4784ab4ea
+3.2.1/prose-11 steps heading-69/1
+  #ed584d977835ba57
+3.2.1/prose-12 steps heading-79/prose-3
+  #f44d28874e1359de
+3.2.1/prose-13 steps heading-69/1
+  #c57b608db747ed46
+3.2.1/requirement-1 steps 3.6.4/1
+  #0e16c2d5c8be4142
+3.2.1/prose-14 steps 3.6.4/1
+  #6c62ec693f34a77a
+3.2.1/prose-15 steps 3.6.4/1
+  #78c9341a666c6f9b
+3.2.1/prose-16 steps heading-76/requirement-1
+  #f3e2abbb2a9c03ff
+3.2.1/prose-17 steps heading-76/requirement-1
+  #0cba46467ffc8cbb
+3.2.1/prose-18 steps heading-77/requirement-1
+  #b27e9a26bc4c44c6
+3.2.1/prose-19 steps heading-77/prose-12
+  #0bc82c8c638d963f
+3.2.1/prose-20 head
+  #d7cb6e1f954d0e16
+3.2.1/prose-21 text svg-animations#InterfaceSVGAnimationElement
+  #12074c1f3b0832f6
+heading-18/prose-1 head
+  #a3b4fd8cfe8e5565
+heading-18/prose-2 steps heading-80/requirement-2
+  #51db77868688d89d
+heading-18/requirement-1 out it says what others may consider
+  #a906ff96c0327c23
+heading-18/prose-3 head
+  #11411b75ef533678
+heading-18/prose-4 steps 3.2.1/prose-6
+  #8ce424e41f41190e
+heading-18/prose-5 out it asks something of authors, and nothing of who reads what they make
+  #5e3afd98c9eeb987
+heading-18/prose-6 out it asks something of authors, and nothing of who reads what they make
+  #74116cd80b5061d2
+heading-19/prose-1 head
+  #11411b75ef533678
+heading-19/prose-2 steps 6.1/requirement-2
+  #b174dcde75b08fa2
+heading-19/prose-3 head
+  #a3b4fd8cfe8e5565
+heading-19/requirement-1 steps heading-80/prose-2
+  #e3d7b9624bb10da2
+heading-19/requirement-2 steps 6.1/requirement-2
+  #674e60b530e2a18a
+heading-19/prose-4 steps 6.1/requirement-2
+  #c093dd9f056b0492
+heading-19/prose-5 head
+  #a3b4fd8cfe8e5565
+heading-19/prose-6 steps 6.1/requirement-2
+  #c228d50f7f8b8fd1
+heading-19/prose-7 steps heading-58/prose-5
+  #5742d2b16d2937b0
+heading-19/prose-8 steps heading-58/prose-5
+  #38f4346dfa503c14
+heading-19/prose-9 head
+  #11411b75ef533678
+heading-19/prose-10 head
+  #ece92158a6491956
+heading-19/prose-11 reader
+  #11a99458857f978c
+heading-19/prose-12 reader
+  #70d19fa01cfc99d6
+heading-19/prose-13 head
+  #ca642618f43469c0
+heading-19/prose-14 head
+  #0cf433712c9fbe6f
+heading-19/prose-15 head
+  #dc249134b9c00f21
+heading-19/prose-16 head
+  #d7cb6e1f954d0e16
+heading-19/prose-17 steps heading-19/prose-19
+  #ee8d3a7c48a01720
+heading-19/prose-18 steps heading-80/requirement-2
+  #50f4c5516d601cf8
+heading-19/requirement-4 steps heading-19/prose-19
+  #fa54963baec4b18d
+heading-19/prose-20 steps heading-69/1
+  #d5b87c5416ad6c82
+heading-20/prose-1 head
+  #fe019c9ffaeb9e06
+heading-20/prose-2 head
+  #61e5e815856805e9
+heading-20/prose-3 head
+  #ea2640b1fcabf5e7
+3.2.2/requirement-1 steps 3.2.2/requirement-2
+  #e0f48245f65251cc
+3.2.2/prose-1 head
+  #b800c411e829cb73
+3.2.2/prose-2 steps 3.2.2/prose-9
+  #c96848b9478b70aa
+3.2.2/prose-3 head
+  #dc38dd486bd75f42
+3.2.2/prose-4 steps 3.2.2/prose-9
+  #b718629d17eaae69
+3.2.2/prose-5 head
+  #4f1c2a48a17ea612
+3.2.2/prose-6 steps 3.2.2/prose-9
+  #a4aadf4163b99693
+3.2.2/prose-7 head
+  #5c0e683c946c8ff2
+3.2.2/prose-8 steps 3.2.2/prose-9
+  #3bfe9da321394675
+3.2.2/prose-10 head
+  #ba1793e6e5c5a3eb
+3.2.2/prose-11 steps 3.2.2/prose-9
+  #d15244c62435b268
+3.2.2/prose-12 head
+  #68e555a263f44ef7
+3.2.2/requirement-3 steps 3.2.2/prose-9
+  #d6485adc9b76867c
+3.2.2/prose-13 head
+  #1f9173d8f80e387a
+3.2.2/requirement-4 steps 3.2.2/prose-9
+  #1dbc6743ed9f4bc2
+3.2.2/prose-14 head
+  #1e7fc6e268ee04ea
+3.2.2/prose-15 steps 3.2.2/prose-9
+  #233ab311477d779a
+3.2.2/prose-16 reader
+  #ea67c87caf4c9b4f
+3.2.2/requirement-5 steps 3.2.2/requirement-2
+  #5572f601bd8bc1dc
+3.2.2/prose-17 text svg-animations#ValueAttributes
+  #ad1082dcbbce8e33
+3.2.2/prose-18 steps 3.2.2/requirement-2
+  #031c02a803fa089a
+heading-22/requirement-1 steps 3.2.2/requirement-2
+  #b0cb4a0f9a5fedb3
+heading-22/prose-1 head
+  #c27e0098602d39d6
+heading-22/prose-2 reader
+  #f8da660e18f0ca37
+heading-22/prose-3 reader
+  #b30a6934d760031f
+heading-22/prose-4 reader
+  #684a8feb55145fe6
+heading-22/prose-5 reader
+  #e7d90c1d0bbcd898
+heading-22/prose-6 reader
+  #bcba57ac676618ba
+3.2.3/prose-1 steps 3.2.3/prose-3
+  #0a0d01b2823b809a
+3.2.3/prose-2 head
+  #615195e60e53bc2a
+3.2.3/prose-4 head
+  #bba43d561a875d3a
+3.2.3/prose-5 steps 3.2.3/prose-3
+  #0136def5fc91708a
+3.2.3/prose-6 head
+  #ac3191c5ecc66e60
+3.2.3/prose-7 steps 3.2.3/prose-3
+  #6c48cc3bf16bc88f
+3.2.3/prose-8 head
+  #8a2a33a758314d6a
+3.2.3/prose-10 head
+  #f6543bc97bb58f5c
+3.2.3/prose-11 steps heading-29/prose-3
+  #466462b7a98eb3e3
+3.2.3/prose-12 head
+  #c42615a03376a3b3
+3.2.3/requirement-1 steps 3.2.3/requirement-2
+  #fc9a30fb815b8995
+3.2.3/requirement-3 steps 3.2.3/requirement-2
+  #ef91ca8a4f8a53d6
+3.2.3/prose-13 head
+  #5cad63d12bf559ed
+3.2.3/requirement-4 steps 3.2.3/requirement-2
+  #338312aebde2f818
+3.2.3/requirement-5 steps 3.2.3/requirement-2
+  #e21d3e7a2e227800
+3.2.3/prose-14 steps 3.2.3/requirement-2
+  #6deb78596b220a67
+3.2.3/prose-15 steps 3.2.2/requirement-2
+  #230da2d7e92eb358
+3.2.3/prose-16 steps 3.2.2/requirement-2
+  #537f314bfd3862c1
+3.2.3/prose-17 head
+  #4dfaf389e13eef53
+3.2.3/requirement-7 steps 3.2.3/requirement-6
+  #78319b3f58be0a76
+3.2.3/prose-18 steps 3.2.3/requirement-6
+  #9d6b29a813579734
+3.2.3/prose-19 steps 3.2.2/requirement-2
+  #e06014721aead6d0
+3.2.3/prose-21 steps 3.2.3/prose-20
+  #aee1de2183c6ab11
+3.2.3/prose-22 steps 3.2.3/prose-20
+  #7d610b69c9fb3506
+3.2.3/prose-23 steps 3.2.3/prose-20
+  #6f2b711b572ee5a3
+3.2.3/prose-24 head
+  #dd7da87aa43dc7d2
+3.2.3/requirement-8 steps 3.2.3/requirement-6
+  #e9d679376cc97864
+3.2.3/prose-25 steps 3.2.3/prose-20
+  #fab945e1be4d3b9f
+3.2.3/prose-26 steps 3.2.2/requirement-2
+  #dc8fff42b73103bf
+3.2.3/prose-27 text svg-animations#ValueAttributes
+  #f99f3eb66bdfa5b6
+heading-24/prose-1 reader
+  #cfef54f35ba0d903
+heading-24/table-1 reader
+  #edc36b5c091dc27f
+heading-28/prose-1 head
+  #ed70fa65dbc4c163
+heading-28/prose-2 reader
+  #6c214981d4330d07
+heading-28/prose-3 head
+  #8ff2fda0b9bae6db
+heading-28/prose-4 reader
+  #338d2b28b1b3d0ce
+heading-28/prose-5 head
+  #dd75bdd21309ab49
+heading-28/prose-6 reader
+  #c776357f46fb521f
+heading-28/prose-7 reader
+  #0dde6b34f61073c2
+heading-28/prose-8 head
+  #09379b0f2fbe0627
+heading-28/prose-9 reader
+  #fb21ea099ae41425
+heading-28/prose-10 head
+  #7a39c2c63c1cc376
+heading-28/prose-11 reader
+  #6f193e76a25bba11
+heading-28/requirement-1 reader
+  #7881f59c3f6f1a06
+heading-28/prose-12 reader
+  #78e5060f0c3c43d9
+heading-28/table-1 reader
+  #451cf6f610425280
+heading-29/prose-1 head
+  #b01a04e30506ebf0
+heading-29/prose-2 head
+  #41ff413690c5c56b
+heading-29/table-1 steps heading-29/prose-3
+  #d057936ff1ce1865
+heading-29/prose-4 steps 3.2.3/requirement-2
+  #5da5339198021a0f
+heading-29/prose-5 reader
+  #cf13b69bc894164e
+heading-29/prose-6 steps 3.2.3/prose-3
+  #58cc1dae155dfe1e
+3.3/requirement-1 steps heading-58/prose-5
+  #a663907c64e43566
+3.3/prose-1 reader
+  #215dd9dcba4d0c7a
+3.3/requirement-2 steps 3.3.1/requirement-2
+  #f565b45f52e5c0ef
+3.3.1/prose-1 steps heading-58/prose-5
+  #2c1429902a632c8f
+3.3.1/prose-2 steps 3.3.1/requirement-2
+  #aebc248a6306170e
+3.3.1/prose-3 head
+  #55f5c2713ead93a1
+3.3.1/prose-4 steps 3.3.1/requirement-1
+  #eb2300b41673ac8c
+3.3.1/prose-5 head
+  #2abf887c2b72a989
+3.3.1/prose-6 head
+  #d7cb6e1f954d0e16
+3.3.1/prose-7 steps 3.3.1/requirement-1
+  #81651ba03f9bbb32
+3.3.1/prose-8 head
+  #1962af95c4240a0d
+3.3.1/prose-9 steps 3.3.1/requirement-2
+  #19ac521829719128
+3.3.1/prose-10 head
+  #dc249134b9c00f21
+3.3.1/prose-11 steps 3.3.1/requirement-2
+  #f0e532739e28dd93
+3.3.1/prose-12 head
+  #d7cb6e1f954d0e16
+3.3.1/prose-13 steps 3.3.1/requirement-2
+  #81651ba03f9bbb32
+heading-32/prose-1 reader
+  #53f08ed1aebfd4dc
+heading-32/prose-2 head
+  #28c362eead40f919
+heading-32/prose-3 reader
+  #9b9fa37107ec246d
+heading-32/prose-4 head
+  #16536bd8e7ce9588
+heading-32/prose-5 reader
+  #1f3122f0394b1175
+heading-32/prose-6 head
+  #423f042422c98181
+heading-32/prose-7 steps 3.2.2/requirement-2
+  #f16e0ab8405e72ff
+heading-32/prose-8 head
+  #c22f5e540f8a7ed5
+heading-32/prose-9 reader
+  #b8a5ac80cf7ce1e2
+heading-32/prose-10 head
+  #9ca03bab50187629
+heading-32/prose-11 reader
+  #7b31cd15bbf0b9ef
+heading-32/prose-12 head
+  #f5f6838c40851d57
+heading-33/prose-1 reader
+  #99ff39a2a803c4fa
+heading-34/requirement-1 steps 3.5/requirement-6
+  #507535bde3af6bcf
+heading-34/prose-1 reader
+  #1685904e7c0e7704
+heading-34/prose-2 reader
+  #513b9be7c281ebe1
+heading-35/prose-1 reader
+  #778ee6b650f5b17c
+heading-35/prose-2 reader
+  #616dbb338da56d51
+heading-35/prose-3 head
+  #6625ae9d9e44f7b5
+heading-35/prose-4 steps 3.5/requirement-6
+  #bb949a0abe0f59d7
+heading-35/prose-6 steps heading-35/prose-5
+  #e17065fdaad4c2cc
+heading-35/prose-7 reader
+  #fe345ec93238a9df
+heading-35/prose-8 reader
+  #0c191f4b4bef8896
+heading-35/prose-9 reader
+  #f22671492f6d5571
+heading-35/prose-10 reader
+  #44a8015515e3de8d
+heading-35/prose-11 reader
+  #dcb987e8947c5f3e
+heading-36/requirement-1 steps 3.5/requirement-6
+  #12a4a74b01e5b214
+heading-36/prose-1 steps 3.5/requirement-6
+  #c5844d2f86934ef2
+heading-36/prose-2 steps 3.5/requirement-6
+  #bd683d54b560141e
+heading-36/prose-3 steps 3.5/requirement-6
+  #a889e13653d6146d
+heading-36/prose-4 steps 3.5/requirement-6
+  #19a90d5d69f8634f
+3.3.2/prose-1 reader
+  #d47c71d057535547
+3.3.2/prose-2 head
+  #c2f00318f053500a
+3.3.2/prose-3 steps 3.2.1/prose-6
+  #34e37757641b57ea
+3.3.2/prose-4 steps 3.2.1/prose-6
+  #fee5bc4d9a66c8b5
+3.3.2/prose-5 steps 3.2.1/prose-6
+  #9458b3eb00aab191
+3.3.2/prose-6 steps heading-69/1
+  #913953edb5a6e1e2
+3.3.2/prose-7 steps heading-69/1
+  #8e0885345046d804
+3.3.2/prose-8 steps heading-69/1
+  #67c50ea89b397114
+3.3.2/prose-9 steps heading-80/prose-2
+  #7d6e05bdf7009503
+3.3.2/prose-10 steps heading-69/1
+  #ed584d977835ba57
+3.3.2/prose-11 steps heading-79/prose-3
+  #baa0e88542272971
+3.3.2/prose-12 steps heading-69/1
+  #c57b608db747ed46
+3.3.2/requirement-1 steps 3.6.4/prose-2
+  #2a011bb7e863763f
+3.3.2/prose-13 steps heading-69/1
+  #6c62ec693f34a77a
+3.3.2/prose-14 steps 6.1/prose-8
+  #63cdee5e9ea343e6
+3.3.2/prose-15 steps heading-76/requirement-1
+  #f3e2abbb2a9c03ff
+3.3.2/prose-16 steps heading-76/requirement-1
+  #251e86d55e37b8dd
+3.3.2/prose-17 steps heading-77/requirement-1
+  #b27e9a26bc4c44c6
+3.3.2/prose-18 steps heading-77/prose-12
+  #1c46fa7feb7a5910
+3.3.2/prose-19 head
+  #d7cb6e1f954d0e16
+3.3.2/prose-20 text svg-animations#InterfaceSVGAnimationElement
+  #1af27e2ae5ca5e4d
+3.3.2/prose-21 steps heading-82/requirement-1
+  #f28f21b088b8ee31
+heading-38/prose-1 steps 3.6.4/1
+  #b742745861bc2a7a
+heading-38/prose-2 steps 3.6.4/1
+  #709de9f978968437
+heading-38/prose-3 reader
+  #72fb9233cdf959b0
+heading-38/prose-4 reader
+  #302a93391b2773e9
+heading-38/prose-5 reader
+  #fa880d9ee1015a87
+3.3.3/prose-1 head
+  #11411b75ef533678
+3.3.3/prose-2 steps 3.3.3/requirement-4
+  #1ed26a6c20936ffa
+3.3.3/prose-3 head
+  #a3b4fd8cfe8e5565
+3.3.3/prose-4 head
+  #07f4431917564077
+3.3.3/prose-5 steps 3.3.3/requirement-4
+  #6323238f346ea42b
+3.3.3/prose-6 head
+  #dc249134b9c00f21
+3.3.3/requirement-1 steps 3.3.3/requirement-4
+  #c303429d167c62ea
+3.3.3/prose-7 head
+  #a6cec6f37a153ca3
+3.3.3/prose-8 steps 3.3.3/requirement-4
+  #f5298a0449255272
+3.3.3/prose-9 steps 3.3.3/requirement-4
+  #508bf3de90c77aff
+3.3.3/prose-10 steps 3.3.3/requirement-4
+  #224a12d199c39f29
+3.3.3/prose-11 head
+  #080f5119176d1ff9
+3.3.3/prose-12 steps 3.3.3/requirement-4
+  #7c187a093cea2ce9
+3.3.3/prose-13 head
+  #dc249134b9c00f21
+3.3.3/requirement-2 steps 3.3.3/requirement-4
+  #1f6266a74b5b32ba
+3.3.3/prose-14 head
+  #a6cec6f37a153ca3
+3.3.3/prose-15 steps 3.3.3/requirement-4
+  #8915d6294def36c4
+3.3.3/prose-16 head
+  #d7cb6e1f954d0e16
+3.3.3/prose-17 steps 3.3.3/requirement-4
+  #ffbffd5a214d82ba
+3.3.3/prose-18 steps 3.3.3/requirement-4
+  #6ccb752b5838f6d5
+3.3.3/prose-19 steps 3.3.3/requirement-4
+  #93c68d47004a41c0
+3.3.3/prose-20 steps 3.3.3/requirement-4
+  #a1c604873a1ef797
+3.3.3/requirement-3 steps 3.3.3/requirement-4
+  #de90d675341847a4
+3.3.3/prose-21 steps 3.3.3/requirement-4
+  #904bc55e7977b3c0
+3.3.3/prose-22 steps 3.3.3/requirement-4
+  #2f5d33fb36c20c24
+3.3.3/prose-23 steps 3.3.5/prose-9
+  #7d549c7449abfc3c
+3.3.3/prose-24 steps 3.3.5/prose-9
+  #67abc7f80e7e063a
+heading-40/requirement-1 steps 3.3.3/requirement-4
+  #07ab82ac9bff06ed
+heading-40/prose-1 reader
+  #8b1f7c12a3bc3620
+3.3.4/prose-1 reader
+  #4f8c651201ff9c79
+3.3.4/prose-2 reader
+  #e1c64565d5918384
+3.3.4/prose-3 reader
+  #2c7796d341d4e01c
+3.3.4/prose-4 reader
+  #06776470b87a948d
+3.3.4/requirement-1 head
+  #1a82abb47950f351
+3.3.4/requirement-2 steps 3.3.4/prose-6
+  #708aaf6f513234aa
+3.3.4/prose-5 steps heading-82/requirement-1
+  #3b44c2b08c09da82
+3.3.4/requirement-3 head
+  #af116581940c5d83
+3.3.4/prose-7 steps 3.3.4/prose-6
+  #6c74aa4704e3f76b
+3.3.4/prose-8 steps 3.3.1/requirement-2
+  #5d77cd1c2903dc28
+3.3.4/requirement-4 steps 3.3.1/requirement-2
+  #f87ffa54152d5507
+3.3.4/prose-9 head
+  #51c5afd6d8be99ab
+3.3.4/prose-10 head
+  #ef4ec61909c165e5
+3.3.4/prose-11 head
+  #3beaaa5511e7ec53
+3.3.4/prose-12 head
+  #eedbba19096013f3
+3.3.4/prose-13 head
+  #d50c5314ae4cc476
+3.3.4/table-1 steps 3.3.4/prose-6
+  #b176edf6f0bd799c
+3.3.5/prose-1 steps 3.3.5/prose-9
+  #44d8f07e0258aff9
+3.3.5/prose-2 reader
+  #a890acfc66af4eb2
+3.3.5/prose-3 steps 3.3.5/prose-9
+  #342322cf1b0892b6
+3.3.5/prose-4 reader
+  #92cb591ee2e58e60
+3.3.5/prose-5 steps 3.3.5/prose-9
+  #25d94daf8e25215d
+3.3.5/prose-6 head
+  #f339c210bf81ef74
+3.3.5/prose-7 head
+  #1da52500d0a815d7
+3.3.5/prose-8 head
+  #6e87e68aa786ea42
+3.3.5/prose-10 head
+  #fff83d536a1d457d
+3.3.5/prose-11 steps 3.3.5/prose-9
+  #fe8fae315a3f6eb4
+3.3.5/prose-12 steps heading-58/prose-5
+  #4bde0fc9e8699919
+3.3.5/prose-13 reader
+  #ee8dfd34da3cdda9
+heading-44/requirement-1 reader
+  #eab6a241ca05da65
+3.3.6/prose-1 reader
+  #b0fb44d19b2dd044
+3.3.6/prose-2 reader
+  #c6267dd178ee6f69
+3.3.6/prose-3 reader
+  #dbeb25894ec4f951
+3.3.6/prose-4 steps 3.5/prose-4
+  #a5f5a16e16709bbe
+3.3.6/prose-5 steps 3.5/prose-4
+  #f8ae47d6ce5f7fe5
+3.3.6/prose-6 reader
+  #268214ff041fc446
+3.3.6/prose-7 head
+  #da205f3af0cb9721
+3.3.6/prose-8 steps heading-46/prose-2
+  #d44a7f834b3bb323
+3.3.6/prose-9 head
+  #82719e195d0fc4a8
+3.3.6/prose-10 steps heading-46/prose-2
+  #c5d6d5183fc23f2c
+3.3.6/prose-11 head
+  #b3e29472ea3def43
+3.3.6/prose-12 steps heading-46/prose-2
+  #fd8937aa0ce98259
+3.3.6/requirement-1 steps heading-46/prose-2
+  #ade7e2571d82c9a8
+3.3.6/requirement-2 reader
+  #cf071421b780e7aa
+3.3.6/prose-13 reader
+  #728aa7780da36004
+3.3.6/prose-14 reader
+  #5465a2012d58599b
+3.3.6/prose-15 reader
+  #507ab178aa0cc7ac
+heading-46/prose-1 reader
+  #89da7097122df0e0
+heading-46/prose-3 steps 3.5/requirement-6
+  #32e53c130b4aa265
+heading-46/prose-4 steps 3.5/requirement-6
+  #8292016f4f48908e
+heading-46/prose-5 head
+  #eedbba19096013f3
+heading-46/prose-6 head
+  #02d642ea3cd0bfc4
+heading-46/prose-7 head
+  #eea4da19093107e3
+heading-46/prose-8 head
+  #9d76d9019b69a9d6
+heading-46/prose-9 head
+  #2fc24b44654f8afe
+heading-46/prose-10 head
+  #fc12a85042cbdf80
+heading-46/prose-11 head
+  #c8790d9a3923ba6f
+heading-46/prose-12 head
+  #c27edcf37c6293b9
+heading-46/prose-13 steps 3.5/requirement-6
+  #4993471cce0facdf
+heading-46/prose-14 steps 3.5/requirement-6
+  #92c7cb7ffe434535
+heading-46/prose-15 steps 3.5/requirement-6
+  #7d51021513310ef2
+heading-46/prose-16 steps 3.5/prose-4
+  #40ab2c4e002d7bc5
+heading-46/prose-17 steps 3.5/requirement-6
+  #cc4d23f98f0d9667
+heading-46/prose-18 reader
+  #ffbd65b799124f9c
+heading-46/prose-19 reader
+  #c1ef22d51b044889
+heading-46/table-1 steps 3.5/requirement-6
+  #5410cba18f1e5beb
+heading-48/requirement-1 reader
+  #e5c7bbbbb366ecf1
+heading-48/requirement-2 reader
+  #f26447eeabcf52a4
+heading-48/prose-1 reader
+  #497f618b817758c3
+heading-48/prose-2 steps 3.5/requirement-6
+  #9b447d4724f04bd1
+3.3.7/requirement-1 steps heading-85/prose-1
+  #4c8a0d0049295b04
+3.3.7/prose-1 head
+  #51706c60d0887553
+3.3.7/prose-2 head
+  #f7c4a6dffaf7e544
+3.3.7/prose-4 head
+  #32316a70db0722e8
+3.3.7/prose-5 steps 3.3.7/prose-3
+  #a42f8547e5223880
+3.3.7/prose-6 head
+  #cbd8031e3d026dc9
+3.3.7/prose-7 steps 3.3.7/prose-3
+  #bb7a2db3a7eb739a
+3.3.7/requirement-2 steps heading-85/prose-1
+  #9d18fc8246130b5e
+3.3.7/prose-8 steps 3.6.4/1
+  #64a1ecaa9e84a09e
+3.3.7/requirement-3 steps heading-84/prose-2
+  #ded8d4f57e68dd5d
+3.3.7/prose-9 reader
+  #489952026348059e
+3.3.7/prose-10 steps 3.3.7/prose-3
+  #58b4912cc5569f9e
+3.3.7/prose-11 steps 3.3.5/prose-9
+  #a8402cee8dc8218c
+3.3.7/prose-12 steps 6.1/requirement-3
+  #6824d07f30412aef
+3.3.7/prose-13 reader
+  #90cb3d34c3655cb8
+3.3.7/prose-14 steps 3.6.4/1
+  #6db872a0d22a4ace
+3.3.7/prose-15 steps 3.6.4/1
+  #9c6bd8f889de5b27
+heading-50/prose-1 head
+  #a3b4fd8cfe8e5565
+heading-50/prose-2 head
+  #d9f97ea882797778
+heading-51/requirement-1 reader
+  #4c4669cd0d9a1167
+3.4/prose-1 steps 3.2.2/requirement-2
+  #55a03ebfd8a1266f
+3.4/requirement-1 steps heading-15/prose-3
+  #e1ded03145683cfb
+3.4/requirement-2 out it says what others may consider
+  #3a536ebf25224a89
+3.5/requirement-1 text svg-animations#Inheritance
+  #992b19f8713db72a
+3.5/requirement-2 text svg-animations#Inheritance
+  #f9b2777b27305abd
+3.5/requirement-3 reader
+  #1b3a970bc91be436
+3.5/requirement-4 reader
+  #3874183b5311bfd5
+3.5/prose-1 steps 3.5/prose-4
+  #2f1ea5645a3675d7
+3.5/prose-2 steps 3.5/prose-4
+  #e568c28df0b409d5
+3.5/prose-3 text svg-animations#Inheritance
+  #5fbd940a1126deac
+3.5/requirement-5 out it says what others may consider
+  #3cef77e2b770ebfd
+3.5/prose-6 steps 3.5/prose-5
+  #4f89b1b9fa1e7f3b
+3.5/requirement-7 text svg-animations#ValueAttributes
+  #7d7558301cd86d23
+3.5/prose-8 steps 3.5/prose-4
+  #9364634e86217d35
+3.5/prose-9 steps 3.3.5/prose-9
+  #ab00b0d1eb7f555d
+3.5/requirement-8 text svg-animations#AnimateMotionElement
+  #065ccf8ebeac012d
+3.5/requirement-9 text svg-animations#Inheritance
+  #6b97ed270088dce8
+3.5/requirement-10 reader
+  #0cc773a48bb6a4df
+3.5/requirement-11 text svg-animations#Inheritance
+  #d5830a04f8d8baf3
+3.5/prose-10 text svg-animations#Inheritance
+  #bb5645a29d4faa61
+3.6.1/prose-1 reader
+  #6d05810657686779
+3.6.1/requirement-1 reader
+  #c98f8e1a959216b2
+3.6.2/prose-1 steps heading-58/prose-5
+  #16a90bb4211ef128
+heading-57/prose-1 reader
+  #6ac650c046807723
+heading-57/requirement-1 reader
+  #8af4e420c4c252bd
+heading-57/requirement-2 reader
+  #40550d42730efe10
+heading-58/prose-1 reader
+  #ca3ede1c1fa38457
+heading-58/prose-2 steps heading-58/prose-5
+  #6abc5878f6b0eb4c
+heading-58/prose-3 head
+  #eb7e64d620102244
+heading-58/prose-4 steps heading-58/prose-5
+  #59f7e0b8b2c4aa0b
+heading-58/prose-6 head
+  #08b05407b5565ca4
+heading-58/prose-7 steps heading-58/prose-5
+  #ccbd252ee9a34e71
+heading-58/prose-8 steps heading-58/prose-5
+  #9ce4a420a7132ea7
+heading-58/prose-9 steps heading-58/prose-5
+  #20b097c9629197f8
+heading-58/requirement-1 steps heading-58/prose-5
+  #09e47222fc89dbf3
+heading-58/prose-10 head
+  #2de0cdd95ac7a104
+heading-58/prose-11 reader
+  #c93fdb80f4360e30
+heading-58/prose-12 steps heading-58/prose-5
+  #30958aee2826ca66
+heading-58/prose-13 reader
+  #0f1bea393457baa5
+3.6.3/requirement-1 reader
+  #c97c482ed9bda67c
+3.6.3/prose-1 reader
+  #52d655f8a5ee5f4c
+heading-60/prose-1 reader
+  #cad75e7f067bac05
+heading-60/prose-2 reader
+  #4e624d090c037130
+heading-61/prose-1 reader
+  #2f565e897c0c76e6
+heading-61/requirement-1 steps heading-82/requirement-1
+  #8d2a4b0d6fd2f6cf
+heading-61/prose-2 steps 3.6.4/1
+  #07ed29c01338dfe3
+heading-61/prose-3 steps 3.6.4/1
+  #e51b90c4f61a60e0
+heading-61/prose-4 steps heading-50/prose-3
+  #556c854e9c42c0ca
+heading-61/prose-5 steps 3.6.5/1
+  #72fea3876401b88b
+heading-61/prose-6 steps 6.2/prose-22
+  #f1bbc125a77363e4
+heading-61/requirement-2 steps heading-79/prose-3
+  #41943ba1f886f5e8
+3.6.4/prose-1 head
+  #11411b75ef533678
+3.6.4/prose-3 head
+  #a3b4fd8cfe8e5565
+3.6.4/prose-4 steps 3.6.4/1
+  #f441b85ec4f76ab8
+heading-63/requirement-1 reader
+  #182545dc5da65e6c
+3.6.5/requirement-1 reader
+  #dc73ec3994754c80
+3.6.5/prose-1 steps 3.6.5/requirement-4
+  #23748c789c71ab97
+3.6.5/prose-2 steps 3.6.5/1
+  #e71c8907c63fb384
+3.6.5/requirement-2 steps 3.6.5/1
+  #aeb1c7da8081a23b
+3.6.5/requirement-3 steps 3.6.5/requirement-4
+  #a6c5ef4a44ea3b53
+3.6.5/prose-3 reader
+  #eab515bd2304c3e3
+3.6.5/prose-4 reader
+  #351c60ade59a7fed
+3.6.5/prose-5 reader
+  #cb0ac10f4c7ffcfb
+3.6.6/requirement-1 steps heading-79/prose-3
+  #267b1c9540b3f1ec
+3.6.6/prose-1 head
+  #6e73fc9aff4710ab
+3.6.6/prose-2 steps heading-79/prose-3
+  #118085fe7e124c6b
+3.6.6/requirement-3 steps 3.6.6/requirement-2
+  #814f59a37ff92a0a
+3.6.6/prose-4 head
+  #b172bacde3543d4a
+3.6.6/prose-5 steps heading-83/prose-2
+  #c0ad14b36ad64f1c
+3.6.6/prose-6 steps heading-83/prose-2
+  #c2527a1841d9a8f3
+3.6.6/prose-7 steps heading-83/prose-2
+  #c5b58494e19538a4
+3.6.6/prose-8 reader
+  #b07625683c1f3ad8
+3.6.6/prose-9 head
+  #ed47abcec9aef393
+3.6.6/prose-10 steps heading-83/prose-2
+  #824ac1df09dce174
+3.6.6/prose-11 steps heading-83/prose-2
+  #353c59cf7ebb8f92
+3.6.6/prose-12 reader
+  #6b53a2ebe975586f
+3.6.7/prose-1 head
+  #a3b4fd8cfe8e5565
+3.6.7/prose-2 head
+  #f2d2c63991527b35
+3.6.7/prose-3 head
+  #c240d92f0fffd328
+heading-67/prose-1 head
+  #a3b4fd8cfe8e5565
+heading-67/prose-2 steps 3.2.1/prose-6
+  #73ba29f0d89165d2
+heading-68/prose-1 head
+  #a3b4fd8cfe8e5565
+heading-68/prose-2 steps 3.2.1/prose-6
+  #03286d7f3f8e5bac
+heading-69/requirement-1 steps heading-69/1
+  #39f844a420ff44a9
+heading-70/prose-3 head
+  #e2281774e7421ac2
+heading-70/prose-4 reader
+  #2934f3443baf8453
+heading-70/prose-5 reader
+  #bd86a11e138ac712
+heading-70/prose-6 reader
+  #94ecdc04e2da25f0
+heading-70/requirement-1 steps heading-70/prose-1
+  #9bc1b8c819d720ed
+heading-71/requirement-1 steps heading-80/prose-2
+  #0de38034eacedaf5
+heading-71/prose-1 head
+  #a3b4fd8cfe8e5565
+heading-71/prose-2 head
+  #d1b1c2d747a4e96b
+heading-71/prose-3 steps heading-80/prose-2
+  #f89e92c7f545760a
+heading-71/prose-4 steps heading-80/prose-2
+  #eb369dccf7f1cb78
+heading-72/prose-1 head
+  #a3b4fd8cfe8e5565
+heading-72/prose-2 steps heading-69/1
+  #67ad30552089f854
+heading-72/prose-3 steps heading-69/1
+  #d239cadad090fb62
+heading-73/prose-1 steps heading-69/1
+  #9d56064e77528ddc
+heading-73/prose-2 head
+  #a3b4fd8cfe8e5565
+heading-73/prose-3 head
+  #90b92e0b291ddfc4
+heading-73/prose-4 steps heading-69/1
+  #4932452a3c1e57d5
+heading-73/requirement-1 steps heading-82/requirement-3
+  #50c590d22f2dcebe
+heading-73/prose-5 steps heading-82/requirement-3
+  #ae2936e95636ebf0
+heading-73/prose-6 head
+  #c0d76400f0b65c63
+heading-73/prose-7 head
+  #9a848d5e6672b3de
+heading-73/prose-8 steps heading-69/1
+  #549d533d29a2e83b
+heading-73/prose-9 head
+  #c2f00318f053500a
+heading-73/prose-10 steps heading-69/1
+  #9faed55710a39940
+heading-73/prose-11 steps heading-69/1
+  #3849cfe4460b1c65
+heading-73/prose-12 steps heading-69/1
+  #8ae8fec9c1abba34
+heading-73/prose-14 steps heading-69/1
+  #7ec70da63deaa426
+heading-73/prose-15 steps heading-69/1
+  #bb930a8a84c13b3a
+heading-73/prose-16 head
+  #a954eeeb6cd96c04
+heading-73/prose-17 reader
+  #5da5f42a00a96d1f
+heading-74/prose-1 head
+  #11411b75ef533678
+heading-74/requirement-1 steps 3.6.4/prose-2
+  #b0ba6ceb7ed60649
+heading-74/prose-2 head
+  #a3b4fd8cfe8e5565
+heading-74/prose-3 head
+  #1ce32b720bd02128
+heading-74/prose-4 steps heading-69/1
+  #bfea55e84aa09ed4
+heading-74/requirement-2 steps 3.6.4/prose-2
+  #f108553ab2485cc7
+heading-74/requirement-3 steps heading-69/1
+  #c7403291d3409fa0
+heading-74/requirement-4 out it says what others may consider
+  #fb3dfe278847de0b
+heading-74/prose-6 out it says what others may consider
+  #38090d019a5aa45e
+heading-74/requirement-5 out it says what others may consider
+  #7a4a775db6b2b796
+heading-74/prose-7 out it says what others may consider
+  #1adc874c462e9f2b
+heading-74/requirement-6 steps 3.6.4/1
+  #436f786ce409e596
+heading-74/prose-8 steps 3.6.4/1
+  #b2195f803edbb4d2
+heading-74/prose-9 steps heading-69/1
+  #99dba1a715aeeab8
+heading-74/prose-10 steps heading-69/1
+  #7ec70da63deaa426
+heading-74/prose-11 steps heading-69/1
+  #0a006a52232f2f59
+heading-74/prose-12 head
+  #11411b75ef533678
+heading-74/requirement-7 reader
+  #2378b8282baf70e7
+heading-74/prose-13 reader
+  #33cbe66b2787514f
+heading-74/prose-14 head
+  #a954eeeb6cd96c04
+heading-74/prose-15 reader
+  #99c020381949ec10
+heading-75/prose-1 steps 6.1/prose-8
+  #057b6a1972ee1f94
+heading-75/prose-4 reader
+  #13a99021ad4a212e
+heading-75/prose-5 head
+  #4aa32bb8b4a122c5
+heading-75/prose-6 reader
+  #19664554c2863e37
+heading-76/prose-2 steps heading-76/prose-1
+  #c9da3e39121d51f1
+heading-76/prose-3 steps heading-76/requirement-1
+  #be754811efbbbd20
+heading-77/prose-1 head
+  #11411b75ef533678
+heading-77/prose-2 steps heading-77/requirement-1
+  #5b4609f49bda4ceb
+heading-77/prose-3 head
+  #a3b4fd8cfe8e5565
+heading-77/prose-4 reader
+  #5e72b0ae52bb3f7e
+heading-77/prose-5 head
+  #11411b75ef533678
+heading-77/prose-6 steps heading-77/requirement-1
+  #353d2039600d577a
+heading-77/prose-7 head
+  #a3b4fd8cfe8e5565
+heading-77/prose-8 head
+  #6f444b87532b77ac
+heading-77/prose-9 steps heading-77/prose-10
+  #46a4868574c362af
+heading-77/prose-11 steps heading-77/prose-10
+  #d2e927a2f4346389
+heading-77/requirement-2 steps heading-77/prose-12
+  #67a516de60e343af
+heading-77/requirement-3 steps heading-77/prose-12
+  #cbe7859f384c6734
+heading-77/prose-13 head
+  #11411b75ef533678
+heading-77/requirement-4 steps heading-77/prose-12
+  #55d2f86f11c5fc54
+3.6.8/prose-1 head
+  #11411b75ef533678
+3.6.8/prose-2 reader
+  #763e325e5586015e
+3.6.8/requirement-1 steps heading-79/prose-3
+  #ece3a428d4a3484c
+3.6.8/requirement-2 reader
+  #f24e94e5b82fe158
+3.6.8/prose-3 steps heading-81/prose-2
+  #897336c8ef44b568
+3.6.8/requirement-3 steps heading-81/prose-2
+  #fbcd01999e6cd5f8
+3.6.8/requirement-4 steps heading-83/prose-2
+  #791736df24cc09dc
+3.6.8/prose-4 reader
+  #32fe633ca73edc7d
+3.6.8/requirement-5 steps heading-80/prose-2
+  #50dfa2e4c2070b52
+3.6.8/requirement-6 steps heading-89/prose-3
+  #eb15e0db96a15241
+3.6.8/prose-5 reader
+  #4b3225adfe501b15
+heading-79/requirement-1 out it says what others may consider
+  #9612ad84487b1e43
+heading-79/requirement-2 steps heading-81/prose-2
+  #50312e498b6e7020
+heading-79/requirement-3 reader
+  #38bbc025726bf230
+heading-79/prose-2 steps heading-82/requirement-1
+  #d4b37a3042bf191b
+heading-79/prose-4 steps heading-82/requirement-3
+  #30d6623e3dd0f134
+heading-80/prose-1 head
+  #0e0cc9c6a6486795
+heading-80/prose-3 steps heading-80/prose-2
+  #38f3db1f78c5d71a
+heading-80/requirement-1 steps 3.6.4/1
+  #c2424423d5222e41
+heading-80/prose-4 steps heading-82/requirement-3
+  #81606279b8740e0a
+heading-80/prose-5 steps heading-80/prose-2
+  #ef2720401bddcab2
+heading-80/prose-6 text svg-animations#InterfaceSVGAnimationElement
+  #0125bd70d6b81042
+heading-80/requirement-3 steps heading-83/prose-2
+  #fe9337abc6f80cff
+heading-80/requirement-5 steps heading-83/prose-2
+  #83c76f43fe2c3b16
+heading-80/requirement-6 steps heading-83/prose-2
+  #ec83d1cbc8e6f0f6
+heading-80/requirement-7 steps heading-82/requirement-1
+  #8d1dd60fb1e1b879
+heading-80/requirement-8 out it says what others may consider
+  #d1bec16347c1a7cb
+heading-81/prose-3 steps heading-83/prose-2
+  #724f1770cd043a16
+heading-82/prose-2 reader
+  #9d196a161f1871de
+heading-83/requirement-1 steps heading-84/prose-2
+  #72414dcf84c949c5
+heading-83/prose-1 steps heading-83/prose-2
+  #cc255b610d111747
+heading-84/prose-1 steps 3.6.6/requirement-2
+  #ee122aafde1009a8
+heading-84/requirement-1 steps heading-83/prose-2
+  #eaa18f928c26e1ae
+heading-85/requirement-1 steps heading-85/prose-1
+  #12b703bbc6f743f3
+heading-86/requirement-1 steps 3.3.5/prose-9
+  #b973785563ddb0df
+heading-88/prose-1 steps heading-89/prose-3
+  #5e355e59b0f5bcf2
+heading-88/prose-2 steps heading-89/prose-3
+  #97f2f22caba6020e
+heading-88/requirement-1 text svg-animations#RelationshipToSMILAnimation
+  #d14fac18f0786584
+heading-89/prose-1 steps heading-89/prose-3
+  #32e2573f39937f10
+heading-89/prose-2 steps heading-89/prose-3
+  #756969959ce76ea9
+heading-90/prose-1 reader
+  #baefe8448755430a
+heading-90/prose-2 reader
+  #63266863070fb976
+heading-90/prose-3 reader
+  #a1c6f629a8d2aa9a
+heading-90/prose-4 reader
+  #f5ec8d956e029f9b
+3.7/requirement-1 text svg-animations#ValueAttributes
+  #faa642c082f5c804
+3.7/prose-1 text svg-animations#ValueAttributes
+  #21dbec7a15988971
+3.7/prose-2 text svg-animations#ValueAttributes
+  #5a1c1eaf5910f647
+3.7/requirement-2 text svg-animations#ValueAttributes
+  #4824176a3a248a3a
+3.7/requirement-3 text svg-animations#AnimateElement
+  #4c25ae4c9316cc61
+3.7/requirement-4 text svg-animations#AnimateElement
+  #b78c6e53c1c8275e
+3.7/requirement-5 out it says what others may consider
+  #fd30cfd327bb4e46
+3.7/prose-3 out it says what others may consider
+  #e33c67f6514d8771
+3.7/requirement-6 out it says what others may consider
+  #9934c70a1fae81e6
+3.7/prose-4 reader
+  #68a24ee127bfa58b
+3.7/requirement-7 out it says what others may consider
+  #22f4901a9d4c3591
+3.7/requirement-8 out it says what others may consider
+  #218c3f9108cc0359
+3.8/prose-1 head
+  #fdc838b5ca95b7e4
+3.8/prose-2 head
+  #a6c22154e3223dea
+4.1/prose-1 text svg-animations#AnimateElement
+  #befa147e44ea86fe
+4.1/prose-2 text svg-animations#AnimateElement
+  #1e0ce71e411bdec5
+4.1/prose-3 reader
+  #7d9ddc576ce8b37e
+4.2/prose-1 text svg-animations#SetElement
+  #c50a3c6f5d1ded30
+4.2/prose-2 text svg-animations#SetElement
+  #3202094fd9b76777
+4.2/prose-3 text svg-animations#SetElement
+  #83ce68bb19e0bf95
+4.2/prose-4 text svg-animations#SetElement
+  #5611822d82f2c52d
+4.2/prose-5 head
+  #d79bf8108240e4b4
+4.2/requirement-1 text svg-animations#SetElement
+  #d581dfed823fded6
+4.2/prose-6 head
+  #c27e0098602d39d6
+4.2/prose-7 reader
+  #e78a96edb87ed83b
+4.2/prose-8 reader
+  #2f4f5ff7e13b1a9a
+4.3/requirement-1 text svg-animations#AnimateMotionElement
+  #6cccd378bf7bf880
+4.3/prose-1 text svg-animations#AnimateMotionElement
+  #ecd22b6f01369959
+4.3/prose-2 text svg-animations#AnimateMotionElement
+  #ccd35ccfdb8ce822
+4.3/prose-3 text svg-animations#AnimateMotionElement
+  #2919ba94dc40e43a
+4.3/requirement-2 text svg-animations#AnimateMotionElement
+  #bff8a0455e2be67b
+4.3/prose-4 head
+  #8b5fdeb3014ae4ac
+4.3/requirement-3 text svg-animations#AnimateMotionElement
+  #ee215351e20da6fa
+4.3/requirement-4 text svg-animations#AnimateMotionElement
+  #872f995cc92ebaa3
+4.3/prose-5 text svg-animations#AnimateMotionElement
+  #bf8ceddc4489c39d
+4.3/prose-6 text svg-animations#AnimateMotionElement
+  #346c8d0354d85e70
+4.3/requirement-5 text svg-animations#AnimateMotionElement
+  #cbb4914b665b1039
+4.3/prose-7 head
+  #769690e7b93d8d43
+4.3/prose-8 text svg2#PathData
+  #3fd2e1e9a8c97193
+4.3/requirement-6 reader
+  #c094ebe932c7f2e5
+4.3/requirement-7 out it says what others may consider
+  #ea84eae45070784f
+4.3/prose-9 text svg2#PathData
+  #88efcced1d311330
+4.3/requirement-8 text svg2#PathData
+  #0c355a99d71738df
+4.3/prose-10 head
+  #55e43971b0075307
+4.3/prose-11 text svg2#PathData
+  #9b0761e60565a315
+4.3/prose-12 head
+  #c302fc1acbbfb8ec
+4.3/requirement-9 text svg2#PathData
+  #0a89cbedc6ffa3a8
+4.3/prose-13 head
+  #fdab360f2e81a150
+4.3/prose-14 text svg2#PathData
+  #ab042ecee9e87f4f
+4.3/prose-15 head
+  #7e66f04ce44a9efe
+4.3/prose-16 text svg2#PathData
+  #5a56635ea7caefe0
+4.3/prose-17 head
+  #eb203b87c6e1bd0e
+4.3/prose-18 text svg2#PathData
+  #b21f6731e5156e75
+4.3/prose-19 head
+  #ab7be66fcc973e78
+4.3/requirement-10 text svg2#PathData
+  #da8412573b4dcba3
+4.3/requirement-11 text svg-animations#AnimateMotionElement
+  #125f6f63d27c4035
+4.3/prose-20 head
+  #ee008303c339de0f
+4.3/prose-21 text svg-animations#AnimateMotionElement
+  #ad9b835e6c018c1a
+4.3/prose-22 text svg-animations#AnimateMotionElement
+  #10d46b00caec083c
+4.3/requirement-12 out it asks something of authors, and nothing of who reads what they make
+  #23358614a9a17237
+4.3/requirement-13 out it asks something of authors, and nothing of who reads what they make
+  #0a7e283f5cfc7b55
+4.3/prose-23 text svg-animations#AnimateMotionElement
+  #d37b360fea316657
+4.3/prose-24 head
+  #606ca879a9cb12cd
+4.3/requirement-14 text svg-animations#AnimateMotionElement
+  #069ae43718242e01
+4.3/prose-25 text svg-animations#AnimateMotionElement
+  #2e786bf1b1899319
+4.3/prose-26 text svg-animations#AnimateMotionElement
+  #b257a974cb29c79c
+4.4/requirement-1 text svg-animations#ValueAttributes
+  #25d0f2a4dd26759c
+4.4/requirement-2 text svg-animations#ValueAttributes
+  #1bbaf85d4b5f8919
+4.4/prose-1 text svg-animations#ValueAttributes
+  #cefd6d549dd78129
+4.4/requirement-3 text svg-animations#ValueAttributes
+  #9c1284784def78b8
+4.4/prose-2 text svg-animations#ValueAttributes
+  #06c49d3a785d76fe
+4.4/requirement-4 out it says what others may consider
+  #462fe4f4599397b2
+4.4/requirement-5 text svg-animations#complexDistances
+  #fb8f8a0d45893492
+5/requirement-1 out it says what others may consider
+  #784474b73324b06a
+5.1/requirement-1 out it says what others may consider
+  #37b9750e69b135f8
+5.1/requirement-2 out it says what others may consider
+  #68232adf02e2006b
+5.1/requirement-3 text svg-animations#RelationshipToSMILAnimation
+  #ab10dc4ceb621fba
+5.1/requirement-4 text svg-animations#RelationshipToSMILAnimation
+  #92b7a45e4554321e
+5.1/requirement-5 out it says what others may consider
+  #ea3deb7cab335211
+h007/requirement-1 text svg-animations#TargetElement
+  #b00e6245ab33b2c4
+h007/requirement-2 text svg-animations#TargetElement
+  #21e83ff9d4431d65
+h008/requirement-1 out it says what others may consider
+  #137990aafb34cbc4
+h008/requirement-2 text svg-animations#AnimationAttributesAndProperties
+  #bf129d454fb86bb5
+h008/requirement-3 out it says what others may consider
+  #303be29503b4d200
+h008/requirement-4 out it says what others may consider
+  #db88395599992e38
+h008/requirement-5 out it says what others may consider
+  #99b2608b95d8a12a
+h008/requirement-6 out it says what others may consider
+  #4ea4746c24bedf7b
+h008/requirement-7 text svg-animations#ValueAttributes
+  #e89ee7a242db54f0
+h009/requirement-1 out it says what others may consider
+  #2d10e0b747252cae
+heading-104/requirement-1 reader
+  #736a0709c1ca863f
+heading-104/prose-1 reader
+  #e59726391e4eae77
+5.3/requirement-1 out it says what others may consider
+  #acccaca70af19f03
+5.3/requirement-2 out it says what others may consider
+  #78f11e35e359b722
+5.3/requirement-3 out it says what others may consider
+  #214bd6b3ee883995
+5.3/requirement-4 out it says what others may consider
+  #688f28788cd04a21
+5.4/requirement-1 out it says what others may consider
+  #96b0553d3a59b3dc
+5.4/requirement-2 text svg-animations#AnimationAttributesAndProperties
+  #93ebb58f00d49310
+h010/requirement-1 out it says what others may consider
+  #8ac777f93a0eb24d
+h010/requirement-2 out it says what others may consider
+  #999cfc510cb9963b
+5.5/requirement-1 out it says what others may consider
+  #8b7f5c45ff92911e
+5.5/requirement-2 out it says what others may consider
+  #1ebd5e0a5c6c8acf
+5.6/requirement-1 out it says what others may consider
+  #2fb4779f805542f0
+5.6/prose-1 head
+  #316c2b15039bcead
+6/requirement-1 out it says what others may consider
+  #3c9c15c448a2ba57
+6/requirement-2 out it says what others may consider
+  #2b44a88c658dbf55
+6.1/prose-1 head
+  #11411b75ef533678
+6.1/prose-2 reader
+  #917bc328e08fb59a
+6.1/prose-3 head
+  #a3b4fd8cfe8e5565
+6.1/prose-4 text svg-animations#AnimationAttributesAndProperties
+  #0983e15668b5aa21
+6.1/requirement-1 head
+  #90a07f346b9454e0
+6.1/prose-5 head
+  #0cecf00c0b49642a
+6.1/prose-6 head
+  #1673617cb8510286
+6.1/prose-7 head
+  #573bb1642d08280a
+6.1/prose-9 steps 6.1/requirement-3
+  #cbb21cf915db9d75
+6.1/requirement-4 text svg-animations#InterfaceTimeEvent
+  #2e9084476f67787e
+6.2/requirement-1 text svg-animations#InterfaceSVGAnimationElement
+  #2a4602ef518df7fb
+6.2/prose-1 text svg-animations#InterfaceSVGAnimationElement
+  #e7c97e0c5620ed0a
+6.2/prose-2 text svg-animations#InterfaceSVGAnimationElement
+  #0879f9b0957c5121
+6.2/prose-3 text svg-animations#InterfaceSVGAnimationElement
+  #6378b21c8b99b188
+6.2/prose-4 reader
+  #3a04c9d5d5cbc4c0
+6.2/prose-5 reader
+  #03d17e74bfe86237
+6.2/prose-6 head
+  #ad5f7c3f89a5ad5a
+6.2/prose-7 head
+  #de1caec92040dd95
+6.2/prose-8 head
+  #bc7a8b2f2555ebb9
+6.2/prose-9 head
+  #225b744168f53898
+6.2/prose-10 text svg-animations#InterfaceSVGAnimationElement
+  #f441387b43a008e4
+6.2/prose-11 head
+  #d4a954eab85845f2
+6.2/table-1 head
+  #ff31baf9845e6973
+6.2/prose-12 head
+  #0c2e7162d667fe4e
+6.2/prose-13 head
+  #fe1c337654222d97
+6.2/prose-15 head
+  #1c0f7e3a9a6bce79
+6.2/table-2 text svg-animations#InterfaceSVGAnimationElement
+  #f3994763a954877f
+6.2/prose-16 head
+  #d4a954eab85845f2
+6.2/table-3 head
+  #ff31baf9845e6973
+6.2/prose-17 head
+  #1d3912cf554ccd1c
+6.2/prose-18 text svg-animations#InterfaceSVGAnimationElement
+  #72b84d148b33d184
+6.2/prose-19 head
+  #d4a954eab85845f2
+6.2/table-4 head
+  #ff31baf9845e6973
+6.2/prose-20 head
+  #0c2e7162d667fe4e
+6.2/prose-21 head
+  #62d9f170c459aa33
+6.2/prose-23 head
+  #1c0f7e3a9a6bce79
+6.2/table-5 text svg-animations#InterfaceSVGAnimationElement
+  #171c8870c6a854d4
+6.2/prose-24 head
+  #d4a954eab85845f2
+6.2/table-6 head
+  #ff31baf9845e6973
+6.2/prose-25 head
+  #a1678c8ac7cc6983
+6.2/prose-26 reader
+  #39874da58c4a3e2d
+6.2/prose-27 head
+  #de1caec92040dd95
+6.2/prose-28 head
+  #16b9446e3a70e1f4
+6.2/prose-29 head
+  #e4295f1d845fb898
+6.2/prose-30 text svg-animations#InterfaceTimeEvent
+  #3ec118cfdff14837
+6.2/prose-31 head
+  #ecc359df15ab42e7
+6.2/prose-32 reader
+  #d54ef645bed0322e
+6.2/prose-33 head
+  #bc7a8b2f2555ebb9
+6.2/prose-34 head
+  #2351cb07c1fa30a8
+6.2/requirement-2 text svg-animations#InterfaceTimeEvent
+  #995b6dd35945f470
+6.2/prose-35 head
+  #1c0f7e3a9a6bce79
+6.2/table-7 text svg-animations#InterfaceTimeEvent
+  #c69df6e956496401
+6.2/prose-36 head
+  #dce2057fdec2be89
+6.2/prose-37 head
+  #ffcd4caf6a1240dc
+6.2/prose-38 head
+  #215a6d01ef76f52b
+6.2/prose-39 head
+  #9a848d5e6672b3de
+6.2/prose-40 text svg-animations#InterfaceTimeEvent
+  #1ed2d81791344fd7
+6.2/prose-41 text svg-animations#InterfaceTimeEvent
+  #3259d2f23aa33c4d
+6.2/prose-42 text svg-animations#InterfaceTimeEvent
+  #a84d35f23910dc5a
+6.2/prose-43 text svg-animations#InterfaceTimeEvent
+  #1e5348777c686838
+6.2/prose-44 head
+  #c2f00318f053500a
+6.2/prose-45 text svg-animations#InterfaceTimeEvent
+  #7dc3de3a31b6bf6f
+6.2/prose-46 text svg-animations#InterfaceTimeEvent
+  #3259d2f23aa33c4d
+6.2/prose-47 text svg-animations#InterfaceTimeEvent
+  #a84d35f23910dc5a
+6.2/prose-48 text svg-animations#InterfaceTimeEvent
+  #1e5348777c686838
+6.2/prose-49 head
+  #573bb1642d08280a
+6.2/prose-50 text svg-animations#InterfaceTimeEvent
+  #9766f3295857ef11
+6.2/prose-51 text svg-animations#InterfaceTimeEvent
+  #3259d2f23aa33c4d
+6.2/prose-52 text svg-animations#InterfaceTimeEvent
+  #a84d35f23910dc5a
+6.2/prose-53 text svg-animations#InterfaceTimeEvent
+  #e667e0bd68afea2e
+6.5/prose-1 head
+  #0089791d9f23a130
+6.5/prose-2 head
+  #766e1429a921c513
+6.5/prose-3 head
+  #1f40f8c687945409
+6.5/prose-4 head
+  #bcb0609a672ce54e
+6.5/prose-5 head
+  #f02147e68b3e6a35
+6.5/prose-6 head
+  #dd158cdc02b6d2da
+6.5/prose-7 head
+  #8938ab834ff61ff5
+6.5/prose-8 head
+  #bcb0609a672ce54e
+6.5/prose-9 head
+  #382f68c372c47f51
+6.5/prose-10 head
+  #dd158cdc02b6d2da
+6.5/prose-11 head
+  #23ccc9f9d57a89c5
+6.5/prose-12 head
+  #30d9bcbec6eb8f1e
+6.5/prose-13 head
+  #96a3913d7b031a43
+6.5/prose-14 head
+  #fe46f400c6b86658
+6.5/prose-15 head
+  #e09a7ab3efe0aa6a
+6.5/prose-16 head
+  #a8a74aa141250df4
+6.5/prose-17 head
+  #0ce771d37f8c173d
+6.5/prose-18 head
+  #453baa9078b8514e
+6.5/prose-19 head
+  #3ce94018a57de9df
+6.5/prose-20 head
+  #47507f51a12597b9
+7/prose-1 reader
+  #6aba93d00ca55f7e
+7/prose-2 reader
+  #7af8690e4ba989bf
+7/prose-3 reader
+  #84abbbf34c73c843
+7/prose-4 reader
+  #e509789422035aa6
+7/prose-5 reader
+  #bc0473624c093f61
+7/prose-6 reader
+  #054337657b79af65
+7/prose-7 reader
+  #521ff4b10e043a11
+7/prose-8 reader
+  #e8c8070114e390fc
+7/prose-9 reader
+  #fd959372e395bc7b
+8/prose-1 reader
+  #8048cf9bdb14acec
+8/requirement-1 reader
+  #03ac83fab8ed65b9
+8/prose-2 reader
+  #9ced988c1a6dbc64
+8/prose-3 reader
+  #6d5623a7e267a7dd
+8/prose-4 reader
+  #b44e61928d9e7a1e
+8/prose-5 reader
+  #81f93490b86c87c3
+8/prose-6 reader
+  #8f3c54a6b3ef5a35
+8/prose-7 reader
+  #0f3b3321ba6793ef
+8/prose-8 reader
+  #e37de0e9d9121d82
+8/prose-9 reader
+  #e4a4510fdce723d9
+8/prose-10 reader
+  #b9489f511ca0adc8
+8/prose-11 reader
+  #0da8d6f9b03fda14
+8/prose-12 reader
+  #d222533ce1cd0cee
+8/prose-13 reader
+  #47ecd2153525893d
+8/prose-14 reader
+  #b2067feca41c3ea5
+8/prose-15 reader
+  #279668c88c88a591
+8/prose-16 reader
+  #35653ab138476695
+8/requirement-2 reader
+  #4d8fdc9e6c02b3b7
+8/prose-17 reader
+  #230eef37f3c86aa3
+8/prose-18 reader
+  #53f320ea27259e18
+8/prose-19 reader
+  #bfc26da6a7cb9740
+8/prose-20 reader
+  #61186c0c3a7f71fd
+8/prose-21 reader
+  #91eff8c05d64a63d
+8/prose-22 reader
+  #f33026f336789bc3
+8/prose-23 reader
+  #125bb7298355ddcd
+8/prose-24 reader
+  #983de1e3ff6e2a49
+8/prose-25 reader
+  #7399d8281c996fc7
+8/prose-26 reader
+  #36011780047abaa8
+8/prose-27 reader
+  #cf059850539ff039
+8/prose-28 reader
+  #24654eef42b0e5f0
+8/prose-29 reader
+  #a1b16ced801e8fae
+8/prose-30 reader
+  #a1aa1eb4dedf1869
+8/prose-31 reader
+  #b336dd312a36642c
+8/prose-32 reader
+  #37fce5d02b59e019

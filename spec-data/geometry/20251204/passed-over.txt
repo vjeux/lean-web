@@ -1,8 +1,6 @@
 # Why a meaning here does not call what a link in its words leads to (spec 020 FR1): each reason stands before the meanings that it is true of. `notation web passed geometry` lists those without one,
 # and `gen --check` refuses them, and a reason that is about nothing any more.
 
-AbstractMatrix: an operation of ours for these words makes the matrices from the functions of a style value, and `AbstractMatrix` reads one from an object
-  let matrices = The4x4AbstractMatricesOf(parsedValue)
 PostMultiply: an operation of ours for the whole sentence multiplies all of them from left to right
   let $a = TheProductFromLeftToRight(matrices)
 PreMultiply: a point is a column vector here and no matrix, and has an operation of its own

@@ -1903,7 +1903,12 @@ def «initial CanvasGradient» : Alg :=
       [
         .set 0x01 (.field (.var n%"object") n%"CanvasGradient") (.lit (.bool true)),
         .set 0x02 (.field (.var n%"object") n%"stops") (.list []),
-        .return_ 0x03 (.lit (.enum n%"unused"))] }
+        .set 0x03 (.field (.var n%"object") n%"kind") (.lit (.enum n%"none")),
+        .set 0x04 (.field (.var n%"object") n%"line") (.list []),
+        .set 0x05 (.field (.var n%"object") n%"circles") (.list []),
+        .set 0x06 (.field (.var n%"object") n%"center") (.list []),
+        .set 0x07 (.field (.var n%"object") n%"start angle") (.lit (.math 0 1)),
+        .return_ 0x08 (.lit (.enum n%"unused"))] }
 
 def «PlaceANewStop» : Alg :=
   { id := n%"PlaceANewStop",
@@ -2060,7 +2065,9 @@ def «initial CanvasPattern» : Alg :=
     body := .steps
       [
         .set 0x01 (.field (.var n%"object") n%"CanvasPattern") (.lit (.bool true)),
-        .set 0x02 (.field (.var n%"object") n%"transformation matrix")
+        .set 0x02 (.field (.var n%"object") n%"image") (.lit (.enum n%"none")),
+        .set 0x03 (.field (.var n%"object") n%"repetition") (.lit (.string u%"")),
+        .set 0x04 (.field (.var n%"object") n%"transformation matrix")
           (.call n%"Matrix2D"
             [
               .lit (.math 1 1),
@@ -2069,8 +2076,8 @@ def «initial CanvasPattern» : Alg :=
               .lit (.math 1 1),
               .lit (.math 0 1),
               .lit (.math 0 1)]),
-        .set 0x03 (.field (.var n%"object") n%"not origin-clean") (.lit (.bool false)),
-        .return_ 0x04 (.lit (.enum n%"unused"))] }
+        .set 0x05 (.field (.var n%"object") n%"not origin-clean") (.lit (.bool false)),
+        .return_ 0x06 (.lit (.enum n%"unused"))] }
 
 def «NewCanvasPattern» : Alg :=
   { id := n%"NewCanvasPattern",
@@ -2167,7 +2174,7 @@ def «ThePathOfTheRectangle» : Alg :=
             .if_ 0x04
               (.or [.is (.var n%"w") (.lit (.math 0 1)), .is (.var n%"h") (.lit (.math 0 1))])
               [
-                .perform 0x0400
+                .perform 0x0401
                   (.call n%"AddASubpathOfLines"
                     [
                       .var n%"path",
@@ -2181,7 +2188,7 @@ def «ThePathOfTheRectangle» : Alg :=
                                   .prim .add [.var n%"x", .var n%"w"],
                                   .prim .add [.var n%"y", .var n%"h"]]],
                           .var n%"matrix"],
-                      .lit (.bool false)])]
+                      .lit (.bool true)])]
               [
                 .perform 0x0500
                   (.call n%"AddASubpathOfLines"
@@ -2747,6 +2754,7 @@ def «TheSourceDimensionsOf» : Alg :=
               .call n%"TheWidthOfTheBitmap" [.var n%"source"],
               .call n%"TheHeightOfTheBitmap" [.var n%"source"]])] }
 
+set_option exponentiation.threshold 16777216 in
 def «TheSizeThatIsDrawnOf» : Alg :=
   { id := n%"TheSizeThatIsDrawnOf",
     clause := n%"drawing-images",
@@ -2755,8 +2763,14 @@ def «TheSizeThatIsDrawnOf» : Alg :=
     body := .steps
       [
         .if_ 0x01
-          (.is (.call n%"HasNoNaturalDimensions" [.call n%"TheSourceImageOf" [.var n%"image"]])
-            (.lit (.bool false)))
+          (.or
+            [
+              .is
+                (.call n%"IsAValueOfTheIDLType"
+                  [.var n%"image", .call n%"TheIDLType" [.lit (.string u%"HTMLOrSVGImageElement")]])
+                (.lit (.bool false)),
+              .is (.call n%"HasNoNaturalDimensions" [.call n%"TheSourceImageOf" [.var n%"image"]])
+                (.lit (.bool false))])
           [.return_ 0x0100 (.call n%"TheSourceDimensionsOf" [.var n%"image"])] [],
         .let_ 0x02 n%"bitmap" (.field (.var n%"context") n%"output bitmap"),
         .return_ 0x03
@@ -3143,19 +3157,39 @@ def «get CanvasFilters.filter» : Alg :=
     quantities := true,
     body := .steps [.return_ 0x01 (.field (.var n%"thisObject") n%"current filter")] }
 
+set_option exponentiation.threshold 16777216 in
 def «AreTheExternalFiltersLoaded» : Alg :=
   { id := n%"AreTheExternalFiltersLoaded",
     clause := n%"filters",
-    params := [{ name := n%"filter" }],
+    params := [{ name := n%"filter" }, { name := n%"element" }],
     quantities := true,
     body := .steps
       [
-        .forEach 0x01 n%"reference" (.call n%"TheExternalReferencesOf" [.var n%"filter"])
+        .let_ 0x01 n%"functions"
+          (.call n%"ParseSomethingAccordingToACSSGrammar"
+            [.var n%"filter", .lit (.string u%"<filter-value-list>")]),
+        .if_ 0x02 (.not (.isA (.var n%"functions") (.kind .list)))
+          [.return_ 0x0200 (.lit (.bool true))] [],
+        .forEach 0x03 n%"function" (.var n%"functions")
           [
-            .if_ 0x0101
-              (.is (.call n%"IsTheDocumentLoaded" [.var n%"reference"]) (.lit (.bool false)))
-              [.return_ 0x010100 (.lit (.bool false))] []],
-        .return_ 0x02 (.lit (.bool true))] }
+            .if_ 0x0301
+              (.and
+                [
+                  .is (.field (.var n%"function") n%"name") (.lit (.string u%"url")),
+                  .is
+                    (.call n%"StartsWith"
+                      [
+                        .call n%"ItemAt"
+                          [.field (.var n%"function") n%"arguments", .lit (.math 0 1)],
+                        .lit (.string u%"#")]) (.lit (.bool false)),
+                  .is
+                    (.call n%"TheFilterThatAURLNames"
+                      [
+                        .call n%"ItemAt"
+                          [.field (.var n%"function") n%"arguments", .lit (.math 0 1)],
+                        .var n%"element"]) (.lit (.enum n%"none"))])
+              [.return_ 0x030100 (.lit (.bool false))] []],
+        .return_ 0x04 (.lit (.bool true))] }
 
 def «SetThePixelsOfTheDirtyRectangle» : Alg :=
   { id := n%"SetThePixelsOfTheDirtyRectangle",
@@ -3713,23 +3747,26 @@ def «TheColorOfARadialGradientAtAPoint» : Alg :=
     body := .steps
       [
         .lets 0x01 [n%"start", n%"end"] (.field (.var n%"gradient") n%"circles"),
-        .if_ 0x02
-          (.and
+        .let_ 0x02 n%"bitmap"
+          (.call n%"AnInfiniteBitmap"
             [
-              .is (.call n%"ItemAt" [.var n%"start", .lit (.math 0 1)])
-                (.call n%"ItemAt" [.var n%"end", .lit (.math 0 1)]),
-              .is (.call n%"ItemAt" [.var n%"start", .lit (.math 1 1)])
-                (.call n%"ItemAt" [.var n%"end", .lit (.math 1 1)]),
-              .is (.call n%"ItemAt" [.var n%"start", .lit (.math 2 1)])
-                (.call n%"ItemAt" [.var n%"end", .lit (.math 2 1)])])
-          [.return_ 0x0200 (.lit (.enum n%"nothing painted"))] [],
-        .let_ 0x03 n%"offset"
-          (.call n%"TheLargestOffsetWhoseCircleHasThePoint"
-            [.var n%"start", .var n%"end", .var n%"x", .var n%"y"]),
-        .if_ 0x04 (.is (.var n%"offset") (.lit (.enum n%"none")))
-          [.return_ 0x0400 (.lit (.enum n%"nothing painted"))] [],
-        .return_ 0x05
-          (.call n%"TheColorOfAGradientAt" [.var n%"gradient", .var n%"offset", .var n%"colorSpace"])] }
+              .var n%"colorSpace",
+              .closure false [{ name := n%"u" }, { name := n%"v" }] []
+                [.return_ 0x0200 (.lit (.enum n%"nothing painted"))]]),
+        .perform 0x03
+          (.call n%"PaintARadialGradient"
+            [
+              .var n%"bitmap",
+              .var n%"gradient",
+              .call n%"ItemAt" [.var n%"start", .lit (.math 0 1)],
+              .call n%"ItemAt" [.var n%"start", .lit (.math 1 1)],
+              .call n%"ItemAt" [.var n%"start", .lit (.math 2 1)],
+              .call n%"ItemAt" [.var n%"end", .lit (.math 0 1)],
+              .call n%"ItemAt" [.var n%"end", .lit (.math 1 1)],
+              .call n%"ItemAt" [.var n%"end", .lit (.math 2 1)]]),
+        .return_ 0x04
+          (.call n%"TheColorAtTheSamePoint"
+            [.field (.var n%"bitmap") n%"color at", .list [.var n%"x", .var n%"y"]])] }
 
 def «ThePointBefore» : Alg :=
   { id := n%"ThePointBefore",
@@ -3763,6 +3800,7 @@ def «ThePointBefore» : Alg :=
                       .prim .mul [.field (.var n%"m") n%"b", .var n%"u"]],
                   .var n%"determinant"]])] }
 
+set_option exponentiation.threshold 16777216 in
 def «TheResultOfTheFilter» : Alg :=
   { id := n%"TheResultOfTheFilter",
     clause := n%"filters",
@@ -3770,22 +3808,154 @@ def «TheResultOfTheFilter» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"filters"
-          (.call n%"ParseAFilterValueList" [.field (.var n%"context") n%"current filter"]),
-        .return_ 0x02
-          (.call n%"TheImageAfterTheFilters"
+        .let_ 0x01 n%"functions"
+          (.call n%"ParseSomethingAccordingToACSSGrammar"
+            [.field (.var n%"context") n%"current filter", .lit (.string u%"<filter-value-list>")]),
+        .let_ 0x02 n%"filters"
+          (.call n%"TheFunctionsWithLengthsInPixels"
+            [.var n%"functions", .field (.var n%"context") n%"font size of the filter"]),
+        .let_ 0x03 n%"element" (.call n%"TheFontStyleSourceObjectOf" [.var n%"context"]),
+        .if_ 0x04 (.is (.call n%"IsAnElement" [.var n%"element"]) (.lit (.bool false)))
+          [.set 0x0400 (.var n%"element") (.lit .null)] [],
+        .let_ 0x05 n%"bitmap" (.field (.var n%"context") n%"output bitmap"),
+        .let_ 0x06 n%"region"
+          (.call n%"TheRegionThatReachesABitmap"
             [
               .var n%"filters",
-              .var n%"image",
-              .call n%"Matrix2D"
+              .call n%"TheWidthOfTheBitmap" [.var n%"bitmap"],
+              .call n%"TheHeightOfTheBitmap" [.var n%"bitmap"]]),
+        .let_ 0x07 n%"result"
+          (.call n%"TheImageOfAFilterList"
+            [
+              .var n%"filters",
+              .field (.var n%"image") n%"color at",
+              .var n%"region",
+              .var n%"element",
+              .field (.var n%"context") n%"color space"]),
+        .return_ 0x08
+          (.call n%"AnInfiniteBitmap"
+            [
+              .field (.var n%"context") n%"color space",
+              .closure false [{ name := n%"x" }, { name := n%"y" }]
+                [n%"context", n%"region", n%"result"]
                 [
-                  .lit (.math 1 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 1 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1)],
-              .field (.var n%"context") n%"font size of the filter"])] }
+                  .return_ 0x0800
+                    (.call n%"TheColorOfAFilteredImageAt"
+                      [
+                        .var n%"result",
+                        .var n%"region",
+                        .var n%"x",
+                        .var n%"y",
+                        .field (.var n%"context") n%"color space"])]])] }
+
+def «TheColorOfAFilteredImageAt» : Alg :=
+  { id := n%"TheColorOfAFilteredImageAt",
+    clause := n%"filters",
+    params := [
+      { name := n%"image" },
+      { name := n%"region" },
+      { name := n%"x" },
+      { name := n%"y" },
+      { name := n%"colorSpace" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.var n%"image") (.lit (.enum n%"nothing drawn")))
+          [
+            .return_ 0x0100
+              (.list [.lit (.math 0 1), .lit (.math 0 1), .lit (.math 0 1), .lit (.math 0 1)])] [],
+        .let_ 0x02 n%"color"
+          (.call n%"TheUnpremultiplied"
+            [
+              .call n%"ThePixelOfAnImageAt"
+                [
+                  .var n%"image",
+                  .prim .floor [.prim .sub [.var n%"x", .field (.var n%"region") n%"x"]],
+                  .prim .floor [.prim .sub [.var n%"y", .field (.var n%"region") n%"y"]]]]),
+        .return_ 0x03
+          (.call n%"TheComponentsOf"
+            [
+              .call n%"ConvertedToAColorSpace"
+                [
+                  .call n%"AColor"
+                    [
+                      .lit (.string u%"srgb"),
+                      .prim .take [.var n%"color", .lit (.math 3 1)],
+                      .call n%"ItemAt" [.var n%"color", .lit (.math 3 1)],
+                      .lit (.string u%"rgb")],
+                  .var n%"colorSpace"]])] }
+
+def «TheRegionThatReachesABitmap» : Alg :=
+  { id := n%"TheRegionThatReachesABitmap",
+    clause := n%"filters",
+    params := [{ name := n%"functions" }, { name := n%"width" }, { name := n%"height" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"across" (.lit (.math 0 1)),
+        .let_ 0x02 n%"down" (.lit (.math 0 1)),
+        .if_ 0x03 (.isA (.var n%"functions") (.kind .list))
+          [
+            .forEach 0x0301 n%"function" (.var n%"functions")
+              [
+                .let_ 0x030101 n%"argument"
+                  (.call n%"ItemAt" [.field (.var n%"function") n%"arguments", .lit (.math 0 1)]),
+                .if_ 0x030102 (.is (.field (.var n%"function") n%"name") (.lit (.string u%"blur")))
+                  [
+                    .let_ 0x03010201 n%"far"
+                      (.prim .add
+                        [
+                          .call n%"TheNextIntegerFrom"
+                            [
+                              .prim .mul
+                                [
+                                  .lit (.math 3 1),
+                                  .call n%"TheLengthInPixelsOf" [.var n%"argument", .lit .null]]],
+                          .lit (.math 1 1)]),
+                    .set 0x03010202 (.var n%"across") (.prim .add [.var n%"across", .var n%"far"]),
+                    .set 0x03010203 (.var n%"down") (.prim .add [.var n%"down", .var n%"far"])] [],
+                .if_ 0x030103
+                  (.is (.field (.var n%"function") n%"name") (.lit (.string u%"drop-shadow")))
+                  [
+                    .let_ 0x03010301 n%"far"
+                      (.prim .add
+                        [
+                          .call n%"TheNextIntegerFrom"
+                            [
+                              .prim .mul
+                                [
+                                  .lit (.math 3 1),
+                                  .call n%"TheLengthInPixelsOf"
+                                    [.field (.var n%"argument") n%"blur", .lit .null]]],
+                          .lit (.math 1 1)]),
+                    .set 0x03010302 (.var n%"across")
+                      (.prim .add
+                        [
+                          .prim .add [.var n%"across", .var n%"far"],
+                          .call n%"TheNextIntegerFrom"
+                            [
+                              .prim .abs
+                                [
+                                  .call n%"TheLengthInPixelsOf"
+                                    [.field (.var n%"argument") n%"offset-x", .lit .null]]]]),
+                    .set 0x03010303 (.var n%"down")
+                      (.prim .add
+                        [
+                          .prim .add [.var n%"down", .var n%"far"],
+                          .call n%"TheNextIntegerFrom"
+                            [
+                              .prim .abs
+                                [
+                                  .call n%"TheLengthInPixelsOf"
+                                    [.field (.var n%"argument") n%"offset-y", .lit .null]]]])] []]]
+          [],
+        .return_ 0x04
+          (.call n%"Rectangle"
+            [
+              .prim .sub [.lit (.math 0 1), .var n%"across"],
+              .prim .sub [.lit (.math 0 1), .var n%"down"],
+              .prim .add [.var n%"width", .prim .mul [.lit (.math 2 1), .var n%"across"]],
+              .prim .add [.var n%"height", .prim .mul [.lit (.math 2 1), .var n%"down"]]])] }
 
 def «TheFontSizeForTheFilter» : Alg :=
   { id := n%"TheFontSizeForTheFilter",
@@ -3823,7 +3993,11 @@ def «CompositeWithinTheClippingRegion» : Alg :=
                   (.call n%"CompositedBy"
                     [
                       .field (.var n%"context") n%"current compositing and blending operator",
-                      .call n%"ThePixelAt" [.var n%"image", .var n%"pixel"],
+                      .call n%"ThePixelOfAnInfiniteBitmap"
+                        [
+                          .var n%"image",
+                          .call n%"ItemAt" [.var n%"pixel", .lit (.math 0 1)],
+                          .call n%"ItemAt" [.var n%"pixel", .lit (.math 1 1)]],
                       .call n%"ConvertFromPremultiplied" [.var n%"before"]]),
                 .perform 0x020203
                   (.call n%"SetThePixel"
@@ -4027,23 +4201,30 @@ def «TheBitmapOfAnImageData» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"rows" (.list []),
-        .let_ 0x02 n%"y" (.lit (.math 0 1)),
-        .while_ 0x03 (.compare .lt (.var n%"y") (.field (.var n%"imageData") n%"height"))
+        .let_ 0x01 n%"array" (.field (.var n%"imageData") n%"data"),
+        .if_ 0x02
+          (.is (.field (.var n%"imageData") n%"pixelFormat") (.lit (.string u%"rgba-float16")))
+          [.let_ 0x0200 n%"colorType" (.lit (.string u%"float16"))]
+          [.let_ 0x0200 n%"colorType" (.lit (.string u%"unorm8"))],
+        .let_ 0x03 n%"bitmap"
+          (.call n%"NewTransparentBlackBitmap"
+            [
+              .field (.var n%"imageData") n%"width",
+              .field (.var n%"imageData") n%"height",
+              .var n%"colorType",
+              .field (.var n%"imageData") n%"colorSpace"]),
+        .set 0x04 (.field (.var n%"bitmap") n%"premultiplied") (.lit (.bool false)),
+        .if_ 0x05 (.not (.is (.field (.var n%"bitmap") n%"data") (.lit (.enum n%"none"))))
           [
-            .let_ 0x0301 n%"row" (.list []),
-            .let_ 0x0302 n%"x" (.lit (.math 0 1)),
-            .while_ 0x0303 (.compare .lt (.var n%"x") (.field (.var n%"imageData") n%"width"))
-              [
-                .act 0x030301 .append
-                  [
-                    .call n%"ThePixelOfAnImageData" [.var n%"imageData", .var n%"x", .var n%"y"],
-                    .var n%"row"],
-                .set 0x030302 (.var n%"x") (.prim .add [.var n%"x", .lit (.math 1 1)])],
-            .act 0x0304 .append [.var n%"row", .var n%"rows"],
-            .set 0x0305 (.var n%"y") (.prim .add [.var n%"y", .lit (.math 1 1)])],
-        .return_ 0x04
-          (.call n%"ABitmapOfTheRows" [.var n%"rows", .field (.var n%"imageData") n%"colorSpace"])] }
+            .perform 0x0500
+              (.call n%"CopyDataBlockBytes"
+                [
+                  .field (.var n%"bitmap") n%"data",
+                  .lit (.math 0 1),
+                  .field (.field (.var n%"array") n%"ViewedArrayBuffer") n%"ArrayBufferData",
+                  .field (.var n%"array") n%"ByteOffset",
+                  .prim .byteCount [.field (.var n%"bitmap") n%"data"]])] [],
+        .return_ 0x06 (.var n%"bitmap")] }
 
 def «IsFullyDecodable» : Alg :=
   { id := n%"IsFullyDecodable",
@@ -4119,11 +4300,17 @@ def «ScaledToTheSize» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01 (.is (.var n%"quality") (.lit (.string u%"pixelated")))
+        .if_ 0x01
+          (.and
+            [
+              .compare .eq (.var n%"width") (.field (.var n%"image") n%"width"),
+              .compare .eq (.var n%"height") (.field (.var n%"image") n%"height")])
+          [.return_ 0x0100 (.var n%"image")] [],
+        .if_ 0x02 (.is (.var n%"quality") (.lit (.string u%"pixelated")))
           [
-            .return_ 0x0100
+            .return_ 0x0200
               (.call n%"ScaledPixelated" [.var n%"image", .var n%"width", .var n%"height"])] [],
-        .return_ 0x02
+        .return_ 0x03
           (.call n%"ScaledAtALevel"
             [
               .var n%"image",
@@ -4158,25 +4345,28 @@ def «TheColorOfAStyleAt» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01 (.is (.call n%"IsACSSColor" [.var n%"style"]) (.lit (.bool true)))
+        .if_ 0x01 (.not (.isA (.var n%"style") .object))
           [
             .return_ 0x0100
-              (.call n%"ConvertedToAColorSpace"
+              (.call n%"InTheColorSpaceOfABitmap"
                 [.var n%"style", .field (.var n%"context") n%"color space"])] [],
         .if_ 0x02 (.isA (.var n%"style") (.withSlot n%"CanvasGradient"))
           [
             .return_ 0x0200
-              (.call n%"TheColorOfAGradientOnTheBitmap"
-                [.var n%"context", .var n%"style", .var n%"x", .var n%"y"])] [],
-        .return_ 0x03
-          (.call n%"ThePixelAt"
-            [
-              .call n%"WhatIsRenderedOfAPattern"
+              (.call n%"TheColorThatAGradientPaints"
                 [
-                  .var n%"context",
-                  .var n%"style",
-                  .lit .null,
-                  .field (.var n%"context") n%"imageSmoothingEnabled"],
+                  .call n%"TheColorOfAGradientOnTheBitmap"
+                    [.var n%"context", .var n%"style", .var n%"x", .var n%"y"]])] [],
+        .return_ 0x03
+          (.call n%"TheColorAtTheSamePoint"
+            [
+              .field
+                (.call n%"WhatIsRenderedOfAPattern"
+                  [
+                    .var n%"context",
+                    .var n%"style",
+                    .lit .null,
+                    .field (.var n%"context") n%"imageSmoothingEnabled"]) n%"color at",
               .list [.var n%"x", .var n%"y"]])] }
 
 set_option exponentiation.threshold 16777216 in

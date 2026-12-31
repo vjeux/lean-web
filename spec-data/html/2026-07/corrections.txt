@@ -30,6 +30,31 @@ correction canvas-dashes-of-zero
   becomes
     if #isEmpty(style.[[dash list]]) or every length in style.[[dash list]] satisfies (length is 0) then jump to "convert"
 
+correction canvas-dots-outside-of-a-line
+  in trace-a-path TraceAPath
+  step 8.11
+    if position > subpathWidth then continue
+  becomes
+    if position > subpathWidth or (segmentLength is 0 and position is subpathWidth) then continue
+
+correction canvas-dots-outside-of-a-line
+  in trace-a-path TraceAPath
+  step 8.17
+    if position < 0 then jump to "post-cut"
+  becomes
+    if position <= 0 then
+      set L.[[last cut]] = position
+      jump to "post-cut"
+
+correction canvas-dots-outside-of-a-line
+  in trace-a-path TraceAPath
+  step 8.18
+    if start < 0 then set start = 0
+  becomes
+    if start < 0 then
+      set start = 0
+      set currentState = ~on~
+
 # Substep 20 of the text: the remark in front of the substeps is a line here.
 correction canvas-dashes-of-later-subpaths
   in trace-a-path TraceAPath
@@ -180,10 +205,10 @@ correction canvas-arc-behind-its-start
 correction canvas-singular-matrix
   in drawing-model PaintAShapeOrImage
   step 1
-    let A = RenderedOnAnInfiniteTransparentBlackBitmap(shapeOrImage)
+    let A = RenderedOnAnInfiniteTransparentBlackBitmap(context, shapeOrImage)
   becomes
     if IsSingular(context.[[current transformation matrix]]) is true then return ~unused~
-    let A = RenderedOnAnInfiniteTransparentBlackBitmap(shapeOrImage)
+    let A = RenderedOnAnInfiniteTransparentBlackBitmap(context, shapeOrImage)
 
 correction canvas-singular-matrix
   in is-point-in-path-steps IsPointInPathSteps

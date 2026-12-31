@@ -1,6 +1,430 @@
 # The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
 # `notation web lists` writes them from the page, and `gen --check` compares them with it.
 
+data EstablishingStackingContex/table-1: what the text says of each in its table
+
+  table EstablishingStackingContex/table-1 ("Condition", "Value condition", "Note")
+    "The document element" => "always" => "Only when it is an ‘svg’ element, as in a standalone SVG document"
+    "An outermost svg element" => "always" => "The ‘svg’ element that starts an SVG document fragment, that is, one whose parent element is not in the SVG namespace"
+    "‘foreignObject’" => "always" => ""
+    "‘image’" => "always" => ""
+    "‘marker’" => "always" => ""
+    "‘mask’" => "always" => "The mask element, not the mask property"
+    "‘pattern’" => "always" => ""
+    "‘symbol’" => "always" => ""
+    "‘use’" => "always" => ""
+    "Inner ‘svg’ with overflow" => "computed value other than visible" => "Only applies to nested ‘svg’ elements, not the outermost svg element. Note that the user agent style sheet sets overflow: hidden on nested ‘svg’ elements."
+    "clip property" => "computed value other than auto" => "Element is subject to explicit clipping. In SVG, clip only applies to elements which establish a new viewport, ‘pattern’ elements and ‘mask’ elements."
+    "clip-path property" => "computed value other than none" => "Element is subject to explicit clipping"
+    "opacity property" => "computed value other than 1" => ""
+    "mask property" => "computed value other than none" => "The mask property, not the mask element"
+    "filter property" => "computed value other than none" => ""
+    "Property defined in another specification" => "as defined by that specification" => "When the property is defined to establish a stacking context in SVG"
+
+data InterfaceSVGAngle/table-1: what the text says of each in its table
+
+  table InterfaceSVGAngle/table-1 ("Constant", "Meaning")
+    "SVG_ANGLETYPE_UNSPECIFIED" => "A unitless <number> interpreted as a value in degrees."
+    "SVG_ANGLETYPE_DEG" => "An <angle> with a deg unit."
+    "SVG_ANGLETYPE_RAD" => "An <angle> with a rad unit."
+    "SVG_ANGLETYPE_GRAD" => "An <angle> with a grad unit."
+    "SVG_ANGLETYPE_UNKNOWN" => "Some other type of value."
+
+data InterfaceSVGGradientElement/table-1: what the text says of each in its table
+
+  table InterfaceSVGGradientElement/table-1 ("Constant", "Meaning")
+    "SVG_SPREADMETHOD_PAD" => "The pad keyword."
+    "SVG_SPREADMETHOD_REFLECT" => "The reflect keyword."
+    "SVG_SPREADMETHOD_REPEAT" => "The repeat keyword."
+    "SVG_SPREADMETHOD_UNKNOWN" => "Some other value."
+
+data InterfaceSVGGradientElement/table-2: what the text says of each in its table
+
+  table InterfaceSVGGradientElement/table-2 ("Value", "Numeric type value")
+    "userSpaceOnUse" => "SVG_UNIT_TYPE_USERSPACEONUSE"
+    "objectBoundingBox" => "SVG_UNIT_TYPE_OBJECTBOUNDINGBOX"
+
+data InterfaceSVGLength/table-1: what the text says of each in its table
+
+  table InterfaceSVGLength/table-1 ("Constant", "Meaning")
+    "SVG_LENGTHTYPE_NUMBER" => "A unitless <number> interpreted as a value in px."
+    "SVG_LENGTHTYPE_PERCENTAGE" => "A <percentage>."
+    "SVG_LENGTHTYPE_EMS" => "A <length> with an em unit."
+    "SVG_LENGTHTYPE_EXS" => "A <length> with an ex unit."
+    "SVG_LENGTHTYPE_PX" => "A <length> with a px unit."
+    "SVG_LENGTHTYPE_CM" => "A <length> with a cm unit."
+    "SVG_LENGTHTYPE_MM" => "A <length> with a mm unit."
+    "SVG_LENGTHTYPE_IN" => "A <length> with an in unit."
+    "SVG_LENGTHTYPE_PT" => "A <length> with a pt unit."
+    "SVG_LENGTHTYPE_PC" => "A <length> with a pc unit."
+    "SVG_LENGTHTYPE_UNKNOWN" => "Some other type of value."
+
+data InterfaceSVGMarkerElement/table-1: what the text says of each in its table
+
+  table InterfaceSVGMarkerElement/table-1 ("Constant", "Meaning")
+    "SVG_MARKERUNITS_USERSPACEONUSE" => "The userSpaceOnUse keyword."
+    "SVG_MARKERUNITS_STROKEWIDTH" => "The strokeWidth keyword."
+    "SVG_MARKERUNITS_UNKNOWN" => "Some other value."
+
+data InterfaceSVGMarkerElement/table-2: what the text says of each in its table
+
+  table InterfaceSVGMarkerElement/table-2 ("Constant", "Meaning")
+    "SVG_MARKER_ORIENT_AUTO" => "The auto keyword."
+    "SVG_MARKER_ORIENT_AUTO_START_REVERSE" => "The auto-start-reverse keyword."
+    "SVG_MARKER_ORIENT_ANGLE" => "An <angle> or <number> value indicating the orientation angle."
+    "SVG_MARKER_ORIENT_UNKNOWN" => "Some other value."
+
+data InterfaceSVGMarkerElement/table-3: what the text says of each in its table
+
+  table InterfaceSVGMarkerElement/table-3 ("Value", "Numeric type value")
+    "auto" => "SVG_MARKER_ORIENT_AUTO"
+    "auto-start-reverse" => "SVG_MARKER_ORIENT_AUTO_START_REVERSE"
+    "<angle> | <number>" => "SVG_MARKER_ORIENT_ANGLE"
+
+data InterfaceSVGPatternElement/table-1: what the text says of each in its table
+
+  table InterfaceSVGPatternElement/table-1 ("Value", "Numeric type value")
+    "userSpaceOnUse" => "SVG_UNIT_TYPE_USERSPACEONUSE"
+    "objectBoundingBox" => "SVG_UNIT_TYPE_OBJECTBOUNDINGBOX"
+
+data InterfaceSVGPreserveAspectRatio/table-1: what the text says of each in its table
+
+  table InterfaceSVGPreserveAspectRatio/table-1 ("Constant", "Meaning")
+    "SVG_PRESERVEASPECTRATIO_NONE" => "The none keyword."
+    "SVG_PRESERVEASPECTRATIO_XMINYMIN" => "The xMinYMin keyword."
+    "SVG_PRESERVEASPECTRATIO_XMIDYMIN" => "The xMidYMin keyword."
+    "SVG_PRESERVEASPECTRATIO_XMAXYMIN" => "The xMaxYMin keyword."
+    "SVG_PRESERVEASPECTRATIO_XMINYMID" => "The xMinYMid keyword."
+    "SVG_PRESERVEASPECTRATIO_XMIDYMID" => "The xMidYMid keyword."
+    "SVG_PRESERVEASPECTRATIO_XMAXYMID" => "The xMaxYMid keyword."
+    "SVG_PRESERVEASPECTRATIO_XMINYMAX" => "The xMinYMax keyword."
+    "SVG_PRESERVEASPECTRATIO_XMIDYMAX" => "The xMidYMax keyword."
+    "SVG_PRESERVEASPECTRATIO_XMAXYMAX" => "The xMaxYMax keyword."
+    "SVG_PRESERVEASPECTRATIO_UNKNOWN" => "Some other type of value."
+
+data InterfaceSVGPreserveAspectRatio/table-2: what the text says of each in its table
+
+  table InterfaceSVGPreserveAspectRatio/table-2 ("Constant", "Meaning")
+    "SVG_MEETORSLICE_MEET" => "The meet keyword."
+    "SVG_MEETORSLICE_SLICE" => "The slice keyword."
+    "SVG_MEETORSLICE_UNKNOWN" => "Some other type of value."
+
+data InterfaceSVGSVGElement/table-1: what the text says of each in its table
+
+  table InterfaceSVGSVGElement/table-1 ("Method", "Object and details")
+    "createSVGNumber" => "A new, detached SVGNumber object whose value is 0."
+    "createSVGLength" => "A new, detached SVGLength object whose value is the unitless <number> 0."
+    "createSVGAngle" => "A new, detached SVGAngle object whose value is the unitless <number> 0."
+    "createSVGPoint" => "A new, detached SVGPoint object whose coordinates are all 0."
+    "createSVGMatrix" => "A new, detached SVGMatrix object representing the identity matrix."
+    "createSVGRect" => "A new, SVGRect object whose x, y, width and height are all 0."
+    "createSVGTransform" => "A new, detached SVGTransform object whose value is matrix(1, 0, 0, 1, 0, 0)."
+
+data InterfaceSVGTextContentElement/table-1: what the text says of each in its table
+
+  table InterfaceSVGTextContentElement/table-1 ("Constant", "Meaning")
+    "LENGTHADJUST_SPACING" => "The spacing keyword."
+    "LENGTHADJUST_SPACINGANDGLYPHS" => "The spacingAndGlyphs keyword."
+    "LENGTHADJUST_UNKNOWN" => "Some other value."
+
+data InterfaceSVGTextPathElement/table-1: what the text says of each in its table
+
+  table InterfaceSVGTextPathElement/table-1 ("Constant", "Meaning")
+    "TEXTPATH_METHODTYPE_ALIGN" => "The align keyword."
+    "TEXTPATH_METHODTYPE_STRETCH" => "The stretch keyword."
+    "TEXTPATH_METHODTYPE_UNKNOWN" => "Some other value."
+
+data InterfaceSVGTextPathElement/table-2: what the text says of each in its table
+
+  table InterfaceSVGTextPathElement/table-2 ("Constant", "Meaning")
+    "TEXTPATH_SPACINGTYPE_AUTO" => "The auto keyword."
+    "TEXTPATH_SPACINGTYPE_EXACT" => "The exact keyword."
+    "TEXTPATH_SPACINGTYPE_UNKNOWN" => "Some other value."
+
+data InterfaceSVGTransform/table-1: what the text says of each in its table
+
+  table InterfaceSVGTransform/table-1 ("Constant", "Meaning")
+    "SVG_TRANSFORM_MATRIX" => "A matrix(…) value."
+    "SVG_TRANSFORM_TRANSLATE" => "A translate(…) value."
+    "SVG_TRANSFORM_SCALE" => "A scale(…) value."
+    "SVG_TRANSFORM_ROTATE" => "A rotate(…) value."
+    "SVG_TRANSFORM_SKEWX" => "A skewX(…) value."
+    "SVG_TRANSFORM_SKEWY" => "A skewY(…) value."
+    "SVG_TRANSFORM_UNKNOWN" => "Some other type of value."
+
+data InterfaceSVGUnitTypes/table-1: what the text says of each in its table
+
+  table InterfaceSVGUnitTypes/table-1 ("Constant", "Meaning")
+    "SVG_UNIT_TYPE_USERSPACEONUSE" => "Corresponds to the 'userSpaceOnUse' attribute value."
+    "SVG_UNIT_TYPE_OBJECTBOUNDINGBOX" => "Corresponds to the 'objectBoundingBox' attribute value."
+    "SVG_UNIT_TYPE_UNKNOWN" => "Some other type of value."
+
+data MarkerElement/table-4: what the text says of each in its table
+
+  table MarkerElement/table-4 ("keyword", "percentage equivalent")
+    "left" => "0%"
+    "center" => "50%"
+    "right" => "100%"
+    "top" => "0%"
+    "bottom" => "100%"
+
+data ObjectBoundingBoxUnits/table-1: what the text says of each in its table
+
+  table ObjectBoundingBoxUnits/table-1 ("Element", "Attribute", "Effect")
+    "‘linearGradient’" => "‘gradientUnits’" => "Indicates that the attributes which specify the gradient vector (‘x1’, ‘y1’, ‘x2’, ‘y2’) represent fractions or percentages of the bounding box of the element to which the gradient is applied."
+    "‘radialGradient’" => "‘gradientUnits’" => "Indicates that the attributes which specify the center (‘cx’, ‘cy’), the radius (‘r’) and focus (‘fx’, ‘fy’) represent fractions or percentages of the bounding box of the element to which the gradient is applied."
+    "‘pattern’" => "‘patternUnits’" => "Indicates that the attributes which define how to tile the pattern (‘x’, ‘y’, ‘width’, ‘height’) are established using the bounding box of the element to which the pattern is applied."
+    "‘pattern’" => "‘patternContentUnits’" => "Indicates that the user coordinate system for the contents of the pattern is established using the bounding box of the element to which the pattern is applied."
+    "‘clipPath’" => "‘clipPathUnits’" => "Indicates that the user coordinate system for the contents of the ‘clipPath’ element is established using the bounding box of the element to which the clipping path is applied."
+    "‘mask’" => "‘maskUnits’" => "Indicates that the attributes which define the masking region (‘x’, ‘y’, ‘width’, ‘height’) is established using the bounding box of the element to which the mask is applied."
+    "‘mask’" => "‘maskContentUnits’" => "Indicates that the user coordinate system for the contents of the ‘mask’ element are established using the bounding box of the element to which the mask is applied."
+    "‘filter’" => "‘filterUnits’" => "Indicates that the attributes which define the filter effects region (‘x’, ‘y’, ‘width’, ‘height’) represent fractions or percentages of the bounding box of the element to which the filter is applied."
+    "‘filter’" => "‘primitiveUnits’" => "Indicates that the various length values within the filter primitives represent fractions or percentages of the bounding box of the element to which the filter is applied."
+
+data OverflowAndClipProperties/table-1: what the text says of each in its table
+
+  table OverflowAndClipProperties/table-1 ("element", "initial", "ua stylesheet", "auto", "visible", "hidden", "scroll")
+    "document root svg" => "visible" => "n/a" => "visible | scroll" => "visible" => "hidden" => "scroll"
+    "other svg" => "visible" => "hidden" => "visible | scroll" => "visible" => "hidden" => "scroll"
+    "text" => "visible" => "hidden" => "visible" => "visible" => "hidden" => "hidden"
+    "pattern" => "visible" => "hidden" => "visible" => "visible" => "hidden" => "hidden"
+    "marker" => "visible" => "hidden" => "visible" => "visible" => "hidden" => "hidden"
+    "symbol" => "visible" => "hidden" => "visible" => "visible" => "hidden" => "hidden"
+    "image" => "visible" => "hidden" => "visible" => "visible" => "hidden" => "hidden"
+    "foreignObject" => "visible" => "hidden" => "visible | scroll" => "visible" => "hidden" => "scroll"
+
+data PathDataBNF/production-1: what the text says of each in its table
+
+  table PathDataBNF/production-1 ("Name", "Definition")
+    "svg_path" => « "all of", « "any number of", « "production", "wsp" » », « "at most one", « "all of", « "production", "moveto" », « "any number of", « "all of", « "any number of", « "production", "wsp" » », « "production", "drawto_command" » » » » », « "any number of", « "production", "wsp" » » »
+    "drawto_command" => « "one of", « "production", "moveto" », « "production", "closepath" », « "production", "lineto" », « "production", "horizontal_lineto" », « "production", "vertical_lineto" », « "production", "curveto" », « "production", "smooth_curveto" », « "production", "quadratic_bezier_curveto" », « "production", "smooth_quadratic_bezier_curveto" », « "production", "elliptical_arc" » »
+    "moveto" => « "all of", « "one of", « "text", "M" », « "text", "m" » », « "any number of", « "production", "wsp" » », « "production", "coordinate_pair_sequence" » »
+    "closepath" => « "one of", « "text", "Z" », « "text", "z" » »
+    "lineto" => « "all of", « "one of", « "text", "L" », « "text", "l" » », « "any number of", « "production", "wsp" » », « "production", "coordinate_pair_sequence" » »
+    "horizontal_lineto" => « "all of", « "one of", « "text", "H" », « "text", "h" » », « "any number of", « "production", "wsp" » », « "production", "coordinate_sequence" » »
+    "vertical_lineto" => « "all of", « "one of", « "text", "V" », « "text", "v" » », « "any number of", « "production", "wsp" » », « "production", "coordinate_sequence" » »
+    "curveto" => « "all of", « "one of", « "text", "C" », « "text", "c" » », « "any number of", « "production", "wsp" » », « "production", "curveto_coordinate_sequence" » »
+    "curveto_coordinate_sequence" => « "one of", « "production", "coordinate_pair_triplet" », « "all of", « "production", "coordinate_pair_triplet" », « "at most one", « "production", "comma_wsp" » », « "production", "curveto_coordinate_sequence" » » »
+    "smooth_curveto" => « "all of", « "one of", « "text", "S" », « "text", "s" » », « "any number of", « "production", "wsp" » », « "production", "smooth_curveto_coordinate_sequence" » »
+    "smooth_curveto_coordinate_sequence" => « "one of", « "production", "coordinate_pair_double" », « "all of", « "production", "coordinate_pair_double" », « "at most one", « "production", "comma_wsp" » », « "production", "smooth_curveto_coordinate_sequence" » » »
+    "quadratic_bezier_curveto" => « "all of", « "one of", « "text", "Q" », « "text", "q" » », « "any number of", « "production", "wsp" » », « "production", "quadratic_bezier_curveto_coordinate_sequence" » »
+    "quadratic_bezier_curveto_coordinate_sequence" => « "one of", « "production", "coordinate_pair_double" », « "all of", « "production", "coordinate_pair_double" », « "at most one", « "production", "comma_wsp" » », « "production", "quadratic_bezier_curveto_coordinate_sequence" » » »
+    "smooth_quadratic_bezier_curveto" => « "all of", « "one of", « "text", "T" », « "text", "t" » », « "any number of", « "production", "wsp" » », « "production", "coordinate_pair_sequence" » »
+    "elliptical_arc" => « "all of", « "one of", « "text", "A" », « "text", "a" » », « "any number of", « "production", "wsp" » », « "production", "elliptical_arc_argument_sequence" » »
+    "elliptical_arc_argument_sequence" => « "one of", « "production", "elliptical_arc_argument" », « "all of", « "production", "elliptical_arc_argument" », « "at most one", « "production", "comma_wsp" » », « "production", "elliptical_arc_argument_sequence" » » »
+    "elliptical_arc_argument" => « "all of", « "production", "number" », « "at most one", « "production", "comma_wsp" » », « "production", "number" », « "at most one", « "production", "comma_wsp" » », « "production", "number" », « "production", "comma_wsp" », « "production", "flag" », « "at most one", « "production", "comma_wsp" » », « "production", "flag" », « "at most one", « "production", "comma_wsp" » », « "production", "coordinate_pair" » »
+    "coordinate_pair_double" => « "all of", « "production", "coordinate_pair" », « "at most one", « "production", "comma_wsp" » », « "production", "coordinate_pair" » »
+    "coordinate_pair_triplet" => « "all of", « "production", "coordinate_pair" », « "at most one", « "production", "comma_wsp" » », « "production", "coordinate_pair" », « "at most one", « "production", "comma_wsp" » », « "production", "coordinate_pair" » »
+    "coordinate_pair_sequence" => « "one of", « "production", "coordinate_pair" », « "all of", « "production", "coordinate_pair" », « "at most one", « "production", "comma_wsp" » », « "production", "coordinate_pair_sequence" » » »
+    "coordinate_sequence" => « "one of", « "production", "coordinate" », « "all of", « "production", "coordinate" », « "at most one", « "production", "comma_wsp" » », « "production", "coordinate_sequence" » » »
+    "coordinate_pair" => « "all of", « "production", "coordinate" », « "at most one", « "production", "comma_wsp" » », « "production", "coordinate" » »
+    "coordinate" => « "all of", « "at most one", « "production", "sign" » », « "production", "number" » »
+    "sign" => « "one of", « "text", "+" », « "text", "-" » »
+    "exponent" => « "all of", « "one of", « "text", "e" », « "text", "E" » », « "at most one", « "production", "sign" » », « "at least one", « "production", "digit" » » »
+    "fractional-constant" => « "one of", « "all of", « "any number of", « "production", "digit" » », « "text", "." », « "at least one", « "production", "digit" » » », « "at least one", « "production", "digit" » » »
+    "number" => « "all of", « "production", "fractional-constant" », « "at most one", « "production", "exponent" » » »
+    "flag" => « "one of", « "text", "0" », « "text", "1" » »
+    "comma_wsp" => « "one of", « "all of", « "at least one", « "production", "wsp" » », « "at most one", « "text", "," » », « "any number of", « "production", "wsp" » » », « "all of", « "text", "," », « "any number of", « "production", "wsp" » » » »
+    "wsp" => « "one of", « "code point", "9" », « "code point", "20" », « "code point", "A" », « "code point", "C" », « "code point", "D" » »
+    "digit" => « "one of", « "text", "0" », « "text", "1" », « "text", "2" », « "text", "3" », « "text", "4" », « "text", "5" », « "text", "6" », « "text", "7" », « "text", "8" », « "text", "9" » »
+
+data PathDataClosePathCommand/table-1: what the text says of each in its table
+
+  table PathDataClosePathCommand/table-1 ("Command", "Name", "Parameters", "Description")
+    "Z or z" => "closepath" => "(none)" => "Close the current subpath by connecting it back to the current subpath's initial point (see prose above). Since the Z and z commands take no parameters, they have an identical effect."
+
+data PathDataCubicBezierCommands/table-1: what the text says of each in its table
+
+  table PathDataCubicBezierCommands/table-1 ("Command", "Name", "Parameters", "Description")
+    "C (absolute) c (relative)" => "curveto" => "(x1 y1 x2 y2 x y)+" => "Draws a cubic Bézier curve from the current point to (x,y) using (x1,y1) as the control point at the beginning of the curve and (x2,y2) as the control point at the end of the curve. C (uppercase) indicates that absolute coordinates will follow; c (lowercase) indicates that relative coordinates will follow. Multiple sets of coordinates may be specified to draw a polybézier. At the end of the command, the new current point becomes the final (x,y) coordinate pair used in the polybézier."
+    "S (absolute) s (relative)" => "shorthand/smooth curveto" => "(x2 y2 x y)+" => "Draws a cubic Bézier curve from the current point to (x,y). The first control point is assumed to be the reflection of the second control point on the previous command relative to the current point. (If there is no previous command or if the previous command was not an C, c, S or s, assume the first control point is coincident with the current point.) (x2,y2) is the second control point (i.e., the control point at the end of the curve). S (uppercase) indicates that absolute coordinates will follow; s (lowercase) indicates that relative coordinates will follow. Multiple sets of coordinates may be specified to draw a polybézier. At the end of the command, the new current point becomes the final (x,y) coordinate pair used in the polybézier."
+
+data PathDataEllipticalArcCommands/table-2: what the text says of each in its table
+
+  table PathDataEllipticalArcCommands/table-2 ("Command", "Name", "Parameters", "Description")
+    "A (absolute) a (relative)" => "elliptical arc" => "(rx ry x-axis-rotation large-arc-flag sweep-flag x y)+" => "Draws an elliptical arc from the current point to (x, y). The size and orientation of the ellipse are defined by two radii (rx, ry) and an x-axis-rotation, which indicates how the ellipse as a whole is rotated, in degrees, relative to the current coordinate system. The center (cx, cy) of the ellipse is calculated automatically to satisfy the constraints imposed by the other parameters. large-arc-flag and sweep-flag contribute to the automatic calculations and help determine how the arc is drawn."
+
+data PathDataLinetoCommands/table-1: what the text says of each in its table
+
+  table PathDataLinetoCommands/table-1 ("Command", "Name", "Parameters", "Description")
+    "L (absolute) l (relative)" => "lineto" => "(x y)+" => "Draw a line from the current point to the given (x,y) coordinate which becomes the new current point. L (uppercase) indicates that absolute coordinates will follow; l (lowercase) indicates that relative coordinates will follow. A number of coordinates pairs may be specified to draw a polyline. At the end of the command, the new current point is set to the final set of coordinates provided."
+    "H (absolute) h (relative)" => "horizontal lineto" => "x+" => "Draws a horizontal line from the current point. H (uppercase) indicates that absolute coordinates will follow; h (lowercase) indicates that relative coordinates will follow. Multiple x values can be provided (although usually this doesn't make sense). An H or h command is equivalent to an L or l command with 0 specified for the y coordinate. At the end of the command, the new current point is taken from the final coordinate value."
+    "V (absolute) v (relative)" => "vertical lineto" => "y+" => "Draws a vertical line from the current point. V (uppercase) indicates that absolute coordinates will follow; v (lowercase) indicates that relative coordinates will follow. Multiple y values can be provided (although usually this doesn't make sense). A V or v command is equivalent to an L or l command with 0 specified for the x coordinate. At the end of the command, the new current point is taken from the final coordinate value."
+
+data PathDataMovetoCommands/table-1: what the text says of each in its table
+
+  table PathDataMovetoCommands/table-1 ("Command", "Name", "Parameters", "Description")
+    "M (absolute) m (relative)" => "moveto" => "(x y)+" => "Start a new sub-path at the given (x,y) coordinates. M (uppercase) indicates that absolute coordinates will follow; m (lowercase) indicates that relative coordinates will follow. If a moveto is followed by multiple pairs of coordinates, the subsequent pairs are treated as implicit lineto commands. Hence, implicit lineto commands will be relative if the moveto is relative, and absolute if the moveto is absolute. If a relative moveto (m) appears as the first element of the path, then it is treated as a pair of absolute coordinates. In this case, subsequent pairs of coordinates are treated as relative even though the initial moveto is interpreted as an absolute moveto."
+
+data PathDataQuadraticBezierCommands/table-1: what the text says of each in its table
+
+  table PathDataQuadraticBezierCommands/table-1 ("Command", "Name", "Parameters", "Description")
+    "Q (absolute) q (relative)" => "quadratic Bézier curveto" => "(x1 y1 x y)+" => "Draws a quadratic Bézier curve from the current point to (x,y) using (x1,y1) as the control point. Q (uppercase) indicates that absolute coordinates will follow; q (lowercase) indicates that relative coordinates will follow. Multiple sets of coordinates may be specified to draw a polybézier. At the end of the command, the new current point becomes the final (x,y) coordinate pair used in the polybézier."
+    "T (absolute) t (relative)" => "Shorthand/smooth quadratic Bézier curveto" => "(x y)+" => "Draws a quadratic Bézier curve from the current point to (x,y). The control point is assumed to be the reflection of the control point on the previous command relative to the current point. (If there is no previous command or if the previous command was not a Q, q, T or t, assume the control point is coincident with the current point.) T (uppercase) indicates that absolute coordinates will follow; t (lowercase) indicates that relative coordinates will follow. At the end of the command, the new current point becomes the final (x,y) coordinate pair used in the polybézier."
+
+data PresentationAttributes/table-1: what the text says of each in its table
+
+  table PresentationAttributes/table-1 ("Properties with a presentation attribute", "Elements that support the presentation attribute")
+    "cx, cy" => "‘circle’ and ‘ellipse’"
+    "height, width, x, y" => "‘foreignObject’, ‘image’, ‘rect’, ‘svg’, ‘symbol’, and ‘use’"
+    "r" => "‘circle’"
+    "rx, ry" => "‘ellipse’ and ‘rect’"
+    "d" => "‘path’"
+    "fill" => "Any element in the SVG namespace except for animation elements, which have a different ‘fill’ attribute."
+    "transform" => "For historical reasons, the transform property gets represented by different presentation attributes depending on the SVG element it applies to: transform Any element in the SVG namespace with the exception of the ‘pattern’, ‘linearGradient’ and ‘radialGradient’ elements. ‘patternTransform’ ‘pattern’. ‘patternTransform’ gets mapped to the transform CSS property [css-transforms-1]. ‘gradientTransform’ ‘linearGradient’ and ‘radialGradient’ elements. ‘gradientTransform’ gets mapped to the transform CSS property [css-transforms-1]."
+    "alignment-baseline, baseline-shift, clip-path, clip-rule, color, color-interpolation, color-interpolation-filters, cursor, direction, display, dominant-baseline, fill-opacity, fill-rule, filter, flood-color, flood-opacity, font-family, font-size, font-size-adjust, font-stretch, font-style, font-variant, font-weight, glyph-orientation-vertical, image-rendering, letter-spacing, lighting-color, marker-end, marker-mid, marker-start, mask, mask-type, opacity, overflow, paint-order, pointer-events, shape-rendering, stop-color, stop-opacity, stroke, stroke-dasharray, stroke-dashoffset, stroke-linecap, stroke-linejoin, stroke-miterlimit, stroke-opacity, stroke-width, text-anchor, text-decoration, text-overflow, text-rendering, transform-origin, unicode-bidi, vector-effect, visibility, white-space, word-spacing, writing-mode" => "Any element in the SVG namespace."
+
+data SVGEvents/table-5: what the text says of each in its table
+
+  table SVGEvents/table-5 ("Event name and description", "UI Event name", "Event category", "Event attribute name")
+    "load The load event is dispatched only to structurally external elements and to the Window, when the corresponding external resources have finished loading. Note that due to it's relationship with Window the load event on ‘svg’ elements is only dispatched when all resources in the document have been completely loaded. The load event and the error event on structurally external elements are mutually exclusive, only one of these events must be dispatched when processing the element in question. load events do not bubble and are not cancelable. In previous SVG specifications the load event was called SVGLoad and could be dispatched immediately after parsing an element but before the related resource(s) were fully loaded." => "(same)" => "none" => "onload"
+    "unload Only applicable to outermost svg elements. The unload event occurs when the DOM implementation removes a document from a window or frame. unload events do not bubble and are not cancelable." => "(same)" => "none" => "onunload"
+    "error The error event occurs when a structurally external element does not load properly or when an error occurs during script execution. error events bubble but are not cancelable." => "(same)" => "none" => "onerror"
+    "beginEvent Occurs when an animation element begins. For details, see the description of Interface TimeEvent in the SMIL Animation specification." => "none" => "none" => "onbegin"
+    "endEvent Occurs when an animation element ends. For details, see the description of Interface TimeEvent in the SMIL Animation specification." => "none" => "none" => "onend"
+    "repeatEvent Occurs when an animation element repeats. It is raised each time the element repeats, after the first iteration. For details, see the description of Interface TimeEvent in the SMIL Animation specification." => "none" => "none" => "onrepeat"
+
+data SVGFragmentIdentifiersDefinitions/production-1: what the text says of each in its table
+
+  table SVGFragmentIdentifiersDefinitions/production-1 ("Name", "Definition")
+    "SVGFragmentIdentifier" => « "one of", « "all of", « "production", "BareName" », « "any number of", « "all of", « "text", "&" », « "production", "timesegment" » » » », « "all of", « "production", "SVGViewSpec" », « "any number of", « "all of", « "text", "&" », « "production", "timesegment" » » » », « "all of", « "production", "spacesegment" », « "any number of", « "all of", « "text", "&" », « "production", "timesegment" » » » », « "all of", « "production", "timesegment" », « "any number of", « "all of", « "text", "&" », « "production", "spacesegment" » » » » »
+    "BareName" => « "production", "XML_Name" »
+    "SVGViewSpec" => « "all of", « "text", "svgView(" », « "production", "SVGViewAttributes" », « "text", ")" » »
+    "SVGViewAttributes" => « "one of", « "production", "SVGViewAttribute" », « "all of", « "production", "SVGViewAttribute" », « "text", ";" », « "production", "SVGViewAttributes" » » »
+    "SVGViewAttribute" => « "one of", « "production", "viewBoxSpec" », « "production", "preserveAspectRatioSpec" », « "production", "transformSpec" » »
+    "viewBoxSpec" => « "all of", « "text", "viewBox(" », « "production", "ViewBoxParams" », « "text", ")" » »
+    "preserveAspectRatioSpec" => « "all of", « "text", "preserveAspectRatio(" », « "production", "AspectParams" », « "text", ")" » »
+    "transformSpec" => « "all of", « "text", "transform(" », « "production", "TransformParams" », « "text", ")" » »
+
+data Sizing/table-1: what the text says of each in its table
+
+  table Sizing/table-1 ("Element", "Value", "Treated as")
+    "‘svg’" => "auto" => "100%"
+    "‘image’" => "auto" => "Calculated from the referenced image's intrinsic dimensions and aspect ratio, according to the CSS Default Sizing Algorithm"
+    "All other elements" => "auto" => "0"
+
+data VectorEffectsCalculation/table-1: what the text says of each in its table
+
+  table VectorEffectsCalculation/table-1 ("veValue", "Formula")
+    "non-scaling-size" => "x viewport y viewport 1 = CTM ⋅ 0 0 1 + CTM det CTM ⋅ 1 0 0 0 1 0 0 0 0 ⋅ x f y f 1"
+    "non-rotation" => "x viewport y viewport 1 = CTM ⋅ 0 0 1 + det CTM ⋅ 1 0 0 0 1 0 0 0 0 ⋅ x f y f 1"
+    "non-scaling-size non-rotation" => "x viewport y viewport 1 = CTM ⋅ 0 0 1 + 1 0 0 0 1 0 0 0 0 ⋅ x f y f 1"
+    "fixed-position" => "x viewport y viewport 1 = x o y o 1 + CTM ⋅ 1 0 0 0 1 0 0 0 0 ⋅ x f y f 1"
+    "fixed-position non-scaling-size" => "x viewport y viewport 1 = x o y o 1 + CTM det CTM ⋅ 1 0 0 0 1 0 0 0 0 ⋅ x f y f 1"
+    "fixed-position non-rotation" => "x viewport y viewport 1 = x o y o 1 + det CTM ⋅ 1 0 0 0 1 0 0 0 0 ⋅ x f y f 1"
+    "fixed-position non-scaling-size non-rotation" => "x viewport y viewport 1 = x o y o 1 + 1 0 0 0 1 0 0 0 0 ⋅ x f y f 1"
+
+data animated-mode/table-1: what the text says of each in its table
+
+  table animated-mode/table-1 ("Animated Features", "Animated Features 2")
+    "script execution" => "no"
+    "external references" => "yes"
+    "declarative animation" => "yes"
+    "interactivity" => "no"
+
+data chapter-7/table-1: what the text says of each in its table
+
+  table chapter-7/table-1 ("Property", "Value", "Initial", "Negative allowed?", "Negative computes to", "Used value of a negative value")
+    "cx, cy" => "<length-percentage>" => "0" => "yes" => "the specified value (kept as-is)" => "the negative value (translates the shape)"
+    "r" => "<length-percentage>" => "0" => "no" => "0" => "0; a ‘circle’ with r = 0 is not rendered"
+    "rx, ry" => "<length-percentage> | auto" => "auto" => "no" => "auto" => "resolved as auto: equal to the used value of the other radius, or 0 if the other radius is also auto or negative. An ‘ellipse’ with a resolved radius of 0 is not rendered."
+    "width, height" => "<length-percentage> | auto" => "auto" => "no" => "auto" => "resolved as auto per the sizing table: 100% for the outermost ‘svg’, the intrinsic size for ‘image’, and 0 for all other elements."
+
+data dynamic-interactive-mode/table-1: what the text says of each in its table
+
+  table dynamic-interactive-mode/table-1 ("Dynamic Interactive Features", "Dynamic Interactive Features 2")
+    "script execution" => "yes"
+    "external references" => "yes"
+    "declarative animation" => "yes"
+    "interactivity" => "yes"
+
+data implicit-aria-semantics/table-1: what the text says of each in its table
+
+  table implicit-aria-semantics/table-1 ("Language feature", "Default implied ARIA semantics", "Allowed roles")
+    "‘a’" => "link role if the element has a valid href or xlink:href attribute. For a elements that are not links, the default semantics are the same as tspan if the a element is a descendent of text, or the same as g otherwise." => "no restrictions"
+    "‘circle’" => "graphics-symbol role if the element meets the inclusion criteria, otherwise none" => "no restrictions"
+    "‘clipPath’" => "none" => "no role may be applied"
+    "‘defs’" => "none" => "no role may be applied"
+    "‘desc’" => "none" => "no role may be applied"
+    "‘ellipse’" => "graphics-symbol role if the element meets the inclusion criteria, otherwise none" => "no restrictions"
+    "‘feBlend’" => "none" => "no role may be applied"
+    "‘feColorMatrix’" => "none" => "no role may be applied"
+    "‘feComponentTransfer’" => "none" => "no role may be applied"
+    "‘feComposite’" => "none" => "no role may be applied"
+    "‘feConvolveMatrix’" => "none" => "no role may be applied"
+    "‘feDiffuseLighting’" => "none" => "no role may be applied"
+    "‘feDisplacementMap’" => "none" => "no role may be applied"
+    "‘feDistantLight’" => "none" => "no role may be applied"
+    "‘feDropShadow’" => "none" => "no role may be applied"
+    "‘feFlood’" => "none" => "no role may be applied"
+    "‘feFuncA’" => "none" => "no role may be applied"
+    "‘feFuncB’" => "none" => "no role may be applied"
+    "‘feFuncG’" => "none" => "no role may be applied"
+    "‘feFuncR’" => "none" => "no role may be applied"
+    "‘feGaussianBlur’" => "none" => "no role may be applied"
+    "‘feImage’" => "none" => "no role may be applied"
+    "‘feMerge’" => "none" => "no role may be applied"
+    "‘feMergeNode’" => "none" => "no role may be applied"
+    "‘feMorphology’" => "none" => "no role may be applied"
+    "‘feOffset’" => "none" => "no role may be applied"
+    "‘fePointLight’" => "none" => "no role may be applied"
+    "‘feSpecularLighting’" => "none" => "no role may be applied"
+    "‘feSpotLight’" => "none" => "no role may be applied"
+    "‘feTile’" => "none" => "no role may be applied"
+    "‘feTurbulence’" => "none" => "no role may be applied"
+    "‘filter’" => "none" => "no role may be applied"
+    "‘foreignObject’" => "group role if the element meets the inclusion criteria, otherwise none" => "no restrictions"
+    "‘g’" => "group role if the element meets the inclusion criteria, otherwise none" => "no restrictions"
+    "‘image’" => "img role" => "no restrictions"
+    "‘line’" => "graphics-symbol role if the element meets the inclusion criteria, otherwise none" => "no restrictions"
+    "‘linearGradient’" => "none" => "no role may be applied"
+    "‘marker’" => "none" => "no role may be applied"
+    "‘mask’" => "none" => "no role may be applied"
+    "‘metadata’" => "none" => "no role may be applied"
+    "‘mpath’" => "none" => "no role may be applied"
+    "‘path’" => "graphics-symbol role if the element meets the inclusion criteria, otherwise none" => "no restrictions"
+    "‘pattern’" => "none" => "no role may be applied"
+    "‘polygon’" => "graphics-symbol role if the element meets the inclusion criteria, otherwise none" => "no restrictions"
+    "‘polyline’" => "graphics-symbol role if the element meets the inclusion criteria, otherwise none" => "no restrictions"
+    "‘radialGradient’" => "none" => "no role may be applied"
+    "‘rect’" => "graphics-symbol role if the element meets the inclusion criteria, otherwise none" => "no restrictions"
+    "‘script’" => "none" => "no role may be applied"
+    "‘stop’" => "none" => "no role may be applied"
+    "‘style’" => "none" => "no role may be applied"
+    "‘svg’" => "graphics-document role" => "no restrictions"
+    "‘switch’" => "none" => "no role may be applied"
+    "‘symbol’" => "graphics-object role if the element is a rendered element instance that meets the inclusion criteria, otherwise none" => "no restrictions"
+    "‘text’" => "grouprole, with platform-specific role mappings, as defined in the SVG Accessibility API Mappings specification" => "no restrictions"
+    "‘textPath’" => "group role if the element meets the inclusion criteria, otherwise none" => "no restrictions"
+    "‘title’" => "none" => "no role may be applied"
+    "‘tspan’" => "group role if the element meets the inclusion criteria, otherwise none" => "no restrictions"
+    "‘use’" => "graphics-object role if the element meets the inclusion criteria, otherwise none" => "no restrictions"
+    "‘view’" => "none" => "no role may be applied"
+
+data secure-animated-mode/table-1: what the text says of each in its table
+
+  table secure-animated-mode/table-1 ("Secure Animated Features", "Secure Animated Features 2")
+    "script execution" => "no"
+    "external references" => "no"
+    "declarative animation" => "yes"
+    "interactivity" => "no"
+
+data secure-static-mode/table-1: what the text says of each in its table
+
+  table secure-static-mode/table-1 ("Secure Static Features", "Secure Static Features 2")
+    "script execution" => "no"
+    "external references" => "no"
+    "declarative animation" => "no"
+    "interactivity" => "no"
+
+data static-mode/table-1: what the text says of each in its table
+
+  table static-mode/table-1 ("Static Features", "Static Features 2")
+    "script execution" => "no"
+    "external references" => "yes"
+    "declarative animation" => "no"
+    "interactivity" => "no"
+
 data svg2-attributes: what the text says of each in its table
 
   table svg2-attributes ("Id", "Name", "Value", "Initial value", "Animatable")

@@ -10,8 +10,22 @@ intro/prose-4 reader
   This specification was drafted for discussion, and does not yet have
 BackdropFilterProperty/prose-1 head
   The description of the backdrop-filter property is as follows:
+backdrop-filter-operation/requirement-1 text filter-effects#supported-filter-functions
+  #b476d7a6a7553d6c
 BackdropRoot/prose-1 reader
   This specification does not yet have Working Group consensus,
+BackdropRoot/prose-2 steps backdrop-root
+  #16b66f0dcd33cfc9
+BackdropRoot/prose-3 steps backdrop-root
+  #125104ccf7dcad97
+BackdropRoot/prose-4 steps backdrop-root
+  #37947eb3cdbe8ad0
+BackdropRoot/prose-5 steps backdrop-root
+  #f61460b8788b7001
+BackdropRoot/prose-6 steps backdrop-root
+  #3ad04d4eba93b604
+BackdropRoot/prose-7 steps backdrop-root
+  #a8f7705fe2aa9664
 BackdropRootMotivation/prose-1 reader
   This section is non-normative
 BackdropRootMotivation/prose-2 reader

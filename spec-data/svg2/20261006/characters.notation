@@ -1,0 +1,460 @@
+# The characters of a text and what a layout gives them. A layout is `text layout { [[typographic characters]], [[lines]] }`: each typographic character has
+# its `[[characters]]`, `[[glyphs]]`, advances, its place `[[x]]` and `[[y]]`, and `[[starts a line]]`.
+
+helper TextLayoutAlgorithm: DOM text content characters: every character of the text nodes of the element, one after the other
+
+  operation TheCharactersIn(element)
+    return TheCharactersInTheElement(element)
+
+helper TextLayoutAlgorithm: “the number of DOM characters within the ‘text’ element's subtree”
+
+  operation TheNumberOfDOMCharactersIn(element)
+    return #listLength(TheCharactersInTheElement(element))
+
+helper __svg__SVGTextContentElement__selectSubString+1: the number of characters in the element
+
+  operation TheNumberOfCharactersIn(element)
+    return #listLength(TheAddressableCharactersIn(element))
+
+helper TSpanAttributes: the place of a character among the characters of a `text` element
+
+  operation ThePlaceOfTheCharacter(character, characters)
+    for each index in TheExclusiveRange(0, #listLength(characters))
+      if characters[index].[[node]] is character.[[node]] and characters[index].[[index]] = character.[[index]] then return index
+    return ~none~
+
+helper TextLayoutPreMultiline: the character before a character in its `text` element
+
+  operation TheCharacterBefore(character)
+    let characters = TheCharactersInTheElement(TheTextElementAround(character.[[element]]))
+    let place = ThePlaceOfTheCharacter(character, characters)
+    if place is ~none~ or place = 0 then return null
+    return characters[place - 1]
+
+helper TextLayoutAlgorithm: the character with a global index number
+
+  operation TheCharacterWithTheIndex(text, index)
+    return TheCharactersInTheElement(text)[index]
+
+helper TextLayoutAlgorithm: the global index number of the first character in _node_
+
+  operation TheGlobalIndexNumberOfTheFirstCharacterIn(node)
+    let own = TheCharactersInTheElement(node)
+    if #isEmpty(own) then return 0
+    return ThePlaceOfTheCharacter(own[0], TheCharactersInTheElement(TheTextElementAround(node)))
+
+helper TextLayoutAlgorithm: the global index number of the last character in _node_
+
+  operation TheGlobalIndexNumberOfTheLastCharacterIn(node)
+    return TheGlobalIndexNumberOfTheFirstCharacterIn(node) + TheNumberOfDOMCharactersIn(node) - 1
+
+helper TSpanAttributes: the place of a character among the addressable characters of an element
+
+  operation TheIndexWithinAnElement(character, element)
+    let place = ThePlaceOfTheCharacter(character, TheAddressableCharactersIn(element))
+    if place is ~none~ then return 0
+    return place
+
+helper TextLayoutAlgorithm: for each index _i_ in _result_
+
+  operation TheIndexesOf(result)
+    return TheExclusiveRange(0, #listLength(result))
+
+helper TextLayoutAlgorithm: “for each index _k_ in the range [_i_, _j_]”
+
+  operation TheNumbersFrom(first, last)
+    return TheRange(first, last)
+
+helper TextLayoutAlgorithm: “where the ‘addressable’ flag of _result_[_k_] is true”
+
+  operation TheAddressableIndexesFrom(result, first, last)
+    return all index in TheRange(first, last) satisfying (result[index].[[addressable]] is true)
+
+helper TextLayoutAlgorithm: for each slice _result_[_i_..._j_] (inclusive of both _i_ and _j_), where: the ‘anchored chunk’ flag of _result_[_i_] is true, the ‘anchored chunk’ flags of _result_[_k_] where _i_ < _k_ ≤ _j_ are false
+
+  operation TheAnchoredChunksOf(result)
+    let slices = « »
+    let first = 0
+    for each index in TheExclusiveRange(1, #listLength(result) + 1)
+      if index = #listLength(result) or result[index].[[anchored chunk]] is true then
+        #append(« first, index - 1 », slices)
+        set first = index
+    return slices
+
+helper TextLayoutAlgorithm: positions specified as (0,0)
+
+  operation Point(x, y)
+    return Record { [[x]]: x, [[y]]: y }
+
+helper __svg__SVGTextContentElement__getEndPositionOfChar: the point that is _advance_ away in the direction, and the same with another direction and distance
+
+  operation PointPlus(point, first, along, optional second = 0, optional across = « 0, 0 »)
+    return Point(point.[[x]] + first * along[0] + second * across[0], point.[[y]] + first * along[1] + second * across[1])
+
+helper TextLayoutAlgorithm: set the position of _result_[_index_] to
+
+  operation SetThePositionIn(information, point)
+    set information.[[x]] = point.[[x]]
+    set information.[[y]] = point.[[y]]
+
+helper TextLayoutAlgorithm: the end point of the path − the position
+
+  operation TheVectorBetween(point, information)
+    return Point(point[0] - information.[[x]], point[1] - information.[[y]])
+
+helper TextLayoutAlgorithm: the unit vector tangent to the path at distance _mid_
+
+  operation TheUnitTangentAlongAPath(path, distance)
+    return InUnitLength(TheDirectionOfAPath(path, distance))
+
+helper TextLayoutAlgorithm: the point on the path at distance _mid_
+
+  operation ThePositionAlongAPath(path, distance)
+    let point = ThePointOnAPath(path, distance)
+    return Point(point[0], point[1])
+
+helper TextLayoutAlgorithm: the normal vector pointing 90 degrees to the left of _t_ and 90 degrees to the right
+
+  operation TheUnitVectorTurnedBy(direction, degrees)
+    return Rotated(direction, InRadians(degrees))
+
+helper TextLayoutAlgorithm: “the angle from the positive x-axis to _t_”
+
+  operation TheAngleFromThePositiveXAxisTo(direction)
+    return TheAngleOfADirection(direction)
+
+helper TextLayoutAlgorithm: “the angle from the positive y-axis to _t_”
+
+  operation TheAngleFromThePositiveYAxisTo(direction)
+    return TheAngleOfADirection(direction) - 90
+
+helper TextLayoutAlgorithm: let _root_ be the result of CSS's layout
+
+  operation TheTypographicCharacterPositionsOf(text)
+    return TheCSSLayoutOf(text)
+
+helper TextLayoutAlgorithm: the typographic character of a layout that has the character with an index, or none
+
+  operation TheTypographicCharacterAt(layout, index)
+    for each one in layout.[[typographic characters]]
+      for each character in one.[[characters]]
+        if character.[[global index]] = index then return one
+    return ~none~
+
+helper TextLayoutAlgorithm: “the character corresponds to a typographic character”: it is the first one of it
+
+  operation CorrespondsToATypographicCharacter(layout, index)
+    let one = TheTypographicCharacterAt(layout, index)
+    if one is ~none~ then return false
+    if one.[[characters]][0].[[global index]] = index then return true
+    return false
+
+helper TextLayoutAlgorithm: “the second or later character that corresponds to a typographic character”
+
+  operation IsALaterCharacterOfATypographicCharacter(layout, index)
+    let one = TheTypographicCharacterAt(layout, index)
+    if one is ~none~ or one.[[characters]][0].[[global index]] = index then return false
+    return true
+
+helper TextLayoutAlgorithm: “a typographic character at the beginning of a line”
+
+  operation IsAtTheBeginningOfALine(layout, index)
+    if CorrespondsToATypographicCharacter(layout, index) is false then return false
+    return TheTypographicCharacterAt(layout, index).[[starts a line]]
+
+helper TextLayoutAlgorithm: “the position of the corresponding typographic character as determined by the CSS renderer”
+
+  operation ThePositionOfTheTypographicCharacter(layout, index)
+    let one = TheTypographicCharacterAt(layout, index)
+    if one is ~none~ then return Point(0, 0)
+    return Point(one.[[x]], one.[[y]])
+
+helper TextLayoutAlgorithm: the advance of the typographic character corresponding to the character at index _k_, 0 when none does
+
+  operation TheAdvanceOfTheTypographicCharacterAt(layout, index)
+    if CorrespondsToATypographicCharacter(layout, index) is false then return 0
+    return TheAdvanceOf(TheTypographicCharacterAt(layout, index))
+
+helper TextLayoutAlgorithm: the number of typographic characters in this node … not including those within the resolved descendant nodes, plus their number
+
+  operation TheNumberOfTypographicCharactersIn(node, resolved)
+    let count = #listLength(resolved)
+    for each character in TheAddressableCharactersIn(node)
+      if IsTheFirstCharacterOfATypographicCharacter(character) is true and IsWithinOneOf(character.[[element]], resolved) is false then set count = count + 1
+    return count
+
+helper TextLayoutAlgorithm: whether an element is one of these or inside of one
+
+  operation IsWithinOneOf(element, others)
+    if some other in others satisfies (IsInclusiveDescendant(element, other) is true) then return true
+    return false
+
+helper TextLayoutAlgorithm: “is not a character in a resolved descendant node other than the first character”, asked the other way
+
+  operation IsInAResolvedDescendantNodeButNotItsFirstCharacter(index, resolved)
+    for each node in resolved
+      let first = TheGlobalIndexNumberOfTheFirstCharacterIn(node)
+      if index > first and index <= TheGlobalIndexNumberOfTheLastCharacterIn(node) then return true
+    return false
+
+helper TextLayoutAlgorithm: the `textPath` that a character is in, null when it is in none
+
+  operation TheTextPathAround(text, index)
+    let node = TheCharacterWithTheIndex(text, index).[[element]]
+    while node is not null and node is not text
+      if IsAnSVGElementNamed(node, "textPath") is true then return node
+      set node = TheParentInTheRenderedTreeOf(node)
+    return null
+
+helper TextLayoutAlgorithm: the character at index _index_ is within a ‘textPath’ element
+
+  operation IsWithinATextPath(text, index)
+    if TheTextPathAround(text, index) is null then return false
+    return true
+
+helper TextLayoutAlgorithm: the equivalent path of the basic shape element or path referenced by the ‘textPath’ element, or an empty path if the reference is invalid
+
+  operation TheEquivalentPathReferencedByTheTextPathAround(text, index)
+    let path = ThePathOfATextPath(TheTextPathAround(text, index))
+    if path is ~in error~ then return NewPath()
+    return path
+
+helper TextLayoutAlgorithm: “the ‘side’ attribute of the ‘textPath’ element”
+
+  operation TheSideOfTheTextPathAround(text, index)
+    return TheValueOfAnAttribute(TheTextPathAround(text, index), "side")
+
+helper TextLayoutAlgorithm: “the value of the ‘textPath’ element's ‘startOffset’ attribute, adjusted due to any ‘pathLength’ attribute”
+
+  operation TheStartOffsetOfTheTextPathAround(text, index)
+    return TheStartOffsetOf(TheTextPathAround(text, index))
+
+helper TextLayoutAlgorithm: “the end point of the path referenced by ‘textPath’” before a character
+
+  operation TheEndPointOfThePathOfTheLastTextPathBefore(text, index)
+    let last = null
+    for each place in TheExclusiveRange(0, index)
+      let one = TheTextPathAround(text, place)
+      if one is not null then set last = one
+    let path = ThePathOfATextPath(last)
+    return ThePointOnAPath(path, TheLengthOfAPath(path))
+
+helper TextLayoutAlgorithm: “the horizontal distance from the vertical center line of the glyph to the alignment point”
+
+  operation TheHorizontalDistanceFromTheCenterOfTheGlyphToTheAlignmentPoint(layout, index)
+    return TheAdvanceOfTheTypographicCharacterAt(layout, index) / 2
+
+helper TextLayoutAlgorithm: “the vertical distance from the horizontal center line of the glyph to the alignment point”
+
+  operation TheVerticalDistanceFromTheCenterOfTheGlyphToTheAlignmentPoint(layout, index)
+    return TheAdvanceOfTheTypographicCharacterAt(layout, index) / 2
+
+# What the methods of a text ask of its layout.
+
+helper TermFindTypographicCharacterForCharacter: the layout of the `text` that a character is in, and its index there
+
+  operation TheLayoutAround(character)
+    let text = TheTextElementAround(character.[[element]])
+    return Record { [[layout]]: TheCSSLayoutOf(text), [[index]]: ThePlaceOfTheCharacter(character, TheCharactersInTheElement(text)) }
+
+helper GlyphsMetrics: “the typographic character” of a character
+
+  operation TheTypographicCharacterOf(character)
+    let around = TheLayoutAround(character)
+    return TheTypographicCharacterAt(around.[[layout]], around.[[index]])
+
+helper TermFindTypographicCharacterForCharacter: “the typographic character that corresponds to”
+
+  operation TheTypographicCharacterThatCorrespondsTo(character)
+    return TheTypographicCharacterOf(character)
+
+helper TermFindTypographicCharacterForCharacter: _characters_[_index_] corresponds to a typographic character
+
+  operation CorrespondsToATypographicCharacterInTheLayout(character)
+    let around = TheLayoutAround(character)
+    return CorrespondsToATypographicCharacter(around.[[layout]], around.[[index]])
+
+helper __svg__SVGTextContentElement__getSubStringLength: the first character of a typographic character
+
+  operation IsTheFirstCharacterOfATypographicCharacter(character)
+    return CorrespondsToATypographicCharacterInTheLayout(character)
+
+helper __svg__SVGTextContentElement__getSubStringLength: each character in _characters_ whose index is within [_charnum_, _charnum_ + _nchars_)
+
+  operation TheItemsWithAnIndexBetween(characters, first, last)
+    return #drop(#take(characters, #min(last, #listLength(characters))), first)
+
+helper TSpanAttributes: the space of `letter-spacing`, and of `word-spacing` behind a space
+
+  operation TheSpacingAfter(character)
+    let element = character.[[element]]
+    let spacing = 0
+    let letters = TheComputedValueOf(element, "letter-spacing")
+    if letters is not ~normal~ then set spacing = InUserUnits(letters, element, ~unspecified~)
+    if character.[[code units]] is one of (" ", <U+00A0 NO-BREAK SPACE>) then set spacing = spacing + InUserUnits(TheComputedValueOf(element, "word-spacing"), element, ~unspecified~)
+    return spacing
+
+helper __svg__SVGTextContentElement__getSubStringLength: any CSS tracking (letter-spacing or word-spacing) added after _character_
+
+  operation TheSpaceAddedAfter(character)
+    return TheSpacingAfter(character)
+
+helper GlyphsMetrics: “kerning”: what the font moves the next typographic character by
+
+  operation TheKerningAfter(typographicCharacter)
+    if TheComputedValueOf(typographicCharacter.[[element]], "font-kerning") is ~none~ then return 0
+    return typographicCharacter.[[kerning]]
+
+helper __svg__SVGTextContentElement__getStartPositionOfChar: what the layout of this text says of a character
+
+  operation TheInformationOf(charnum, element)
+    let character = TheAddressableCharactersIn(element)[charnum]
+    let around = TheLayoutAround(character)
+    let index = around.[[index]]
+    while CorrespondsToATypographicCharacter(around.[[layout]], index) is false and index > 0 do set index = index - 1
+    return TheSVGSpecificTextLayoutAlgorithm(TheTextElementAround(element))[index]
+
+helper __svg__SVGTextContentElement__getStartPositionOfChar: the starting alignment point of the typographic character
+  ignores cluster: `charnum` says which cluster it is
+
+  operation TheStartingAlignmentPointOf(cluster, charnum, element)
+    let information = TheInformationOf(charnum, element)
+    return Point(information.[[x]], information.[[y]])
+
+helper __svg__SVGTextContentElement__getEndPositionOfChar: the ending alignment point, from which the advance goes on
+
+  operation TheEndingAlignmentPointOf(cluster, charnum, element)
+    return TheStartingAlignmentPointOf(cluster, charnum, element)
+
+helper __svg__SVGTextContentElement__getRotationOfChar: the angle of the advance of the typographic character, in degrees
+
+  operation TheAngleInDegreesOfTheAdvanceOf(cluster)
+    let character = cluster.[[characters]][0]
+    let result = TheSVGSpecificTextLayoutAlgorithm(TheTextElementAround(character.[[element]]))
+    let angle = result[character.[[global index]]].[[rotate]]
+    if angle is ~unspecified~ then return 0
+    return angle
+
+helper __svg__SVGTextContentElement__getEndPositionOfChar: the unit vector in the direction of the advance
+
+  operation TheUnitVectorOfTheAdvanceOf(cluster)
+    let angle = InRadians(TheAngleInDegreesOfTheAdvanceOf(cluster))
+    if IsTheWritingModeHorizontal(cluster.[[element]]) is true then return « TheCosineOf(angle), TheSineOf(angle) »
+    return « 0 - TheSineOf(angle), TheCosineOf(angle) »
+
+helper TermFullGlyphCell: the four corners of the cell of a typographic character, where it stands
+  ignores element: the cluster knows its element
+
+  operation TheGlyphCellOf(cluster, element)
+    let character = cluster.[[characters]][0]
+    let position = TheSVGSpecificTextLayoutAlgorithm(TheTextElementAround(character.[[element]]))[character.[[global index]]]
+    let isHorizontal = IsTheWritingModeHorizontal(cluster.[[element]])
+    let glyph = #first(cluster.[[glyphs]])
+    let cell = TheFullGlyphCellOf(glyph, isHorizontal)
+    let system = Turned(InRadians(TheAngleInDegreesOfTheAdvanceOf(cluster)), 0, 0)
+    let box = Rectangle(0, 0 - glyph.[[font]].[[ascent]], TheAdvanceOf(cluster), cell.[[height]])
+    if isHorizontal is false then set box = Rectangle(0 - cell.[[width]] / 2, 0, cell.[[width]], TheAdvanceOf(cluster))
+    return TransformedPoints(TheCornersOf(box), Matrix2D(system.[[a]], system.[[b]], system.[[c]], system.[[d]], position.[[x]], position.[[y]]))
+
+helper __svg__SVGTextContentElement__getExtentOfChar: the rectangle that forms the tightest bounding box around _quad_ in the text content element's coordinate space
+  ignores element: the four points are in its coordinate space already
+
+  operation TheTightestBoundingBoxAround(quad, element)
+    return TheBoxAroundPoints(quad)
+
+helper __svg__SVGTextContentElement__getCharNumAtPosition: _point_ is within the glyph cell
+
+  operation IsWithinTheGlyphCellOf(point, character, element)
+    return IsInTheShape(TheShapeWithTheCorners(TheGlyphCellOf(TheTypographicCharacterOf(character), element)), « point["x"], point["y"] »)
+
+helper hit-testing: the character cells
+
+  operation TheShapeOfTheGlyphCellsOf(element)
+    let shape = AnEmptyShape()
+    for each character in TheAddressableCharactersIn(element)
+      if IsTheFirstCharacterOfATypographicCharacter(character) is true then set shape = TheUnionOf(shape, TheShapeWithTheCorners(TheGlyphCellOf(TheTypographicCharacterOf(character), element)))
+    return shape
+
+helper TextRenderingOrder: the glyphs of a chunk that are drawn, each with its outline and the matrix of its place
+
+  operation TheGlyphsOfAChunk(chunk, element)
+    let glyphs = « »
+    let characters = TheAddressableCharactersIn(chunk.[[text]])
+    let result = TheSVGSpecificTextLayoutAlgorithm(chunk.[[text]])
+    for each place in TheRange(chunk.[[first]], chunk.[[last]])
+      let character = characters[place]
+      if character.[[element]] is element and IsInATextPathInError(element) is false and IsTheFirstCharacterOfATypographicCharacter(character) is true then
+        let one = TheTypographicCharacterOf(character)
+        let information = result[one.[[characters]][0].[[global index]]]
+        if information.[[hidden]] is false then
+          let system = Multiplied(TheSystemForTheGlyphsOf(character, « information.[[x]], information.[[y]] »), TheStretchOf(character))
+          for each glyph in one.[[glyphs]] do #append(Record { [[outline]]: glyph.[[outline]], [[matrix]]: system }, glyphs)
+    return glyphs
+
+helper TSpanAttributes: the angle that a path or `text-orientation` gives a glyph beside `rotate`
+
+  operation TheRotationByThePathOrTheOrientation(character)
+    let around = TheLayoutAround(character)
+    let text = TheTextElementAround(character.[[element]])
+    let turned = 0
+    if #first(TheTypographicCharacterOf(character).[[glyphs]]).[[orientation]] is ~sideways~ and IsTheWritingModeHorizontal(character.[[element]]) is false then set turned = TheAngleOfAGlyph(character, character.[[element]])
+    if IsWithinATextPath(text, around.[[index]]) is false then return turned
+    return turned + TheSVGSpecificTextLayoutAlgorithm(text)[around.[[index]]].[[rotate]] - TheSupplementalRotationOf(character)
+
+helper Definitions: a white-space character that `white-space-collapse` takes away
+
+  operation IsCollapsedAway(character)
+    let around = TheLayoutAround(character)
+    if TheTypographicCharacterAt(around.[[layout]], around.[[index]]) is ~none~ then return true
+    return false
+
+helper TextLayoutAlgorithm: the element around an `a`, or around several of them
+
+  operation TheElementAroundLinks(element)
+    let node = TheParentInTheRenderedTreeOf(element)
+    while IsAnSVGElementNamed(node, "a") is true do set node = TheParentInTheRenderedTreeOf(node)
+    return node
+
+helper TSpanAttributes: a text that has a line feed that ends a line
+
+  operation HasAForcedLineBreak(element)
+    for each character in TheAddressableCharactersIn(element)
+      if character.[[code units]] is one of (<U+000A LINE FEED>, <U+000D CARRIAGE RETURN>) then return true
+    return false
+
+helper LegacyXMLSpace: “it will convert all newline and tab characters into space characters”
+
+  operation TheTextWithSpacesFor(string, characters)
+    let result = ""
+    for each index in TheExclusiveRange(0, #stringLength(string))
+      let c = CodeUnitSubstringByPositions(string, index, index + 1)
+      if characters contains c then set result = #stringConcat(result, " ") else set result = #stringConcat(result, c)
+    return result
+
+helper TermDominantBaseline: “`auto`” for vertical text: `central`, and `alphabetic` where glyphs lie on their side
+
+  operation TheDominantBaselineForVerticalText(element)
+    if TheComputedValueOf(element, "text-orientation") is ~sideways~ then return ~alphabetic~
+    return ~central~
+
+helper GlyphsMetrics: “the characters which are provided in logical order”: the text nodes of an element, and those that a `tref` of SVG 1.1 stands for
+
+  operation TheTextNodesIn(element)
+    let nodes = « »
+    for each node in InclusiveDescendants(element)
+      if node is an Object with slot [[Text]] then #append(node, nodes)
+      else if IsAnElement(node) is true and IsAnSVGElementNamed(node, "tref") is true then set nodes = #listConcat(nodes, TheTSpanForATRef(node).[[children]])
+    return nodes
+
+helper TextSelectionImplementationNotes: the places between the characters of a text, each with its index
+
+  operation TheBoundariesBetweenCharacters(text)
+    let boundaries = « »
+    let characters = TheAddressableCharactersIn(text)
+    for each index in TheExclusiveRange(0, #listLength(characters))
+      if IsTheFirstCharacterOfATypographicCharacter(characters[index]) is true then
+        let one = TheTypographicCharacterOf(characters[index])
+        let quad = TheGlyphCellOf(one, text)
+        #append(Record { [[index]]: index, [[point]]: MixedPoints(quad[0], quad[3], 1 / 2) }, boundaries)
+        #append(Record { [[index]]: index + #listLength(one.[[characters]]), [[point]]: MixedPoints(quad[1], quad[2], 1 / 2) }, boundaries)
+    return boundaries

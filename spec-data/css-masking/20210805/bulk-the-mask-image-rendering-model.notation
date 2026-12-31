@@ -1,0 +1,5 @@
+clause MaskValues: The second method of calculating the mask values is to use the luminance of the mask image. In this case the mask value at a given point is computed from the color channel values and alpha channel value using the following procedure.
+
+  operation TheLuminanceMaskValueOf(color, source)
+    let luminance = TheLuminanceOf(color, source)
+    return luminance * color[3]

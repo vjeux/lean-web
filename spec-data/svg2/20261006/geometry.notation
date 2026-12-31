@@ -1,0 +1,425 @@
+# Lengths and directions along paths. A place on a segment is a part of it, from 0 to 1. A distance on a curve is the limit of the lengths of the lines through
+# ever more points of it: `~precision~` of them are taken, as browsers do, whose answers have single precision.
+
+helper DistanceAlongAPath: the segments of a path that draw something, each with where it begins
+
+  operation TheDrawnSegmentsOf(path)
+    let drawn = « »
+    for each subpath in path.[[subpaths]]
+      let start = TheInitialPointOf(subpath)
+      for each segment in #drop(subpath.[[segments]], 1)
+        #append(drawn segment { [[segment]]: segment, [[start]]: start }, drawn)
+        set start = segment.[[end]]
+    return drawn
+
+helper DistanceAlongAPath: the point at a part of a segment
+
+  operation ThePointAtAPart(start, segment, t)
+    let end = segment.[[end]]
+    if segment.[[kind]] is ~arc~ then return ThePointOnTheEllipseAt(segment, TheAngleAtAPart(segment, t))
+    if segment has no field [[control points]] then return MixedPoints(start, end, t)
+    let points = #listConcat(« start », #listConcat(segment.[[control points]], « end »))
+    while #listLength(points) > 1 do set points = OnePointLess(points, t)
+    return points[0]
+
+helper DistanceAlongAPath: the point between two points
+
+  operation MixedPoints(first, second, t)
+    return « first[0] + (second[0] - first[0]) * t, first[1] + (second[1] - first[1]) * t »
+
+helper DistanceAlongAPath: a step of de Casteljau's algorithm for a point of a Bézier curve
+
+  operation OnePointLess(points, t)
+    let fewer = « »
+    for each index in TheExclusiveRange(0, #listLength(points) - 1) do #append(MixedPoints(points[index], points[index + 1], t), fewer)
+    return fewer
+
+helper DistanceAlongAPath: the angle of an arc at a part of it
+
+  operation TheAngleAtAPart(segment, t)
+    return segment.[[start angle]] + (segment.[[end angle]] - segment.[[start angle]]) * t
+
+helper DistanceAlongAPath: the point of an ellipse at an angle, with the matrix that the arc has
+
+  operation ThePointOnTheEllipseAt(segment, angle)
+    let ellipse = segment.[[ellipse]]
+    let place = Rotated(« ellipse.[[major-axis radius]] * TheCosineOf(angle), ellipse.[[minor-axis radius]] * TheSineOf(angle) », ellipse.[[rotation]])
+    return TransformedPoint(place[0] + ellipse.[[center]][0], place[1] + ellipse.[[center]][1], segment.[[matrix]])
+
+helper DistanceAlongAPath: the distance of two points
+
+  operation TheDistanceBetween(first, second)
+    let x = second[0] - first[0]
+    let y = second[1] - first[1]
+    return TheSquareRootOf(x * x + y * y)
+
+helper DistanceAlongAPath: a segment as lines through points of it
+
+  operation ThePointsAlong(drawn)
+    let segment = drawn.[[segment]]
+    if segment.[[kind]] is ~line~ or segment.[[kind]] is ~point~ then return « drawn.[[start]], segment.[[end]] »
+    let points = « »
+    for each index in TheRange(0, 256) do #append(ThePointAtAPart(drawn.[[start]], segment, index / 256), points)
+    return points
+
+helper DistanceAlongAPath: “the distance along” a segment
+
+  operation TheLengthOfASegment(drawn)
+    let points = ThePointsAlong(drawn)
+    let length = 0
+    for each index in TheExclusiveRange(1, #listLength(points)) do set length = length + TheDistanceBetween(points[index - 1], points[index])
+    return length
+
+helper DistanceAlongAPath: the part of a segment at a distance along it
+
+  operation ThePartAtADistance(drawn, distance)
+    let points = ThePointsAlong(drawn)
+    let count = #listLength(points) - 1
+    let done = 0
+    for each index in TheRange(1, count)
+      let length = TheDistanceBetween(points[index - 1], points[index])
+      if length > 0 and done + length >= distance then return (index - 1 + (distance - done) / length) / count
+      set done = done + length
+    return 1
+
+helper DistanceAlongAPath: the point of a path at a distance along it, its ends being those of its length
+
+  operation ThePointOnAPath(path, distance)
+    let drawn = TheDrawnSegmentsOf(path)
+    if #isEmpty(drawn) then
+      if #isEmpty(path.[[subpaths]]) then return « 0, 0 »
+      return TheInitialPointOf(#last(path.[[subpaths]]))
+    let done = 0
+    for each one in drawn
+      let length = TheLengthOfASegment(one)
+      if distance <= done + length then return ThePointAtAPart(one.[[start]], one.[[segment]], ThePartAtADistance(one, distance - done))
+      set done = done + length
+    return #last(drawn).[[segment]].[[end]]
+
+helper __svg__SVGGeometryElement__getPointAtLength: the (_x_, _y_) coordinate in user space for the given _distance_ along the path
+
+  operation ThePointOnThePathAt(element, distance)
+    return ThePointOnAPath(TheEquivalentPathOf(element), distance)
+
+helper InterfaceSVGGeometryElement: “the user agent's computed value for the total length of the path”
+
+  operation TheTotalLengthOfThePathOf(element)
+    return TheLengthOfAPath(TheEquivalentPathOf(element))
+
+helper PathLengthAttribute: “the user agent's own computed path length”
+
+  operation TheComputedLengthOfThePathOf(element)
+    return TheTotalLengthOfThePathOf(element)
+
+helper InterfaceSVGGeometryElement: “a non-rendered element, and the UA is not able to compute the total length of the path”: an attribute by percentages needs a viewport to count from, and no engine misses anything else
+
+  operation CanTheTotalLengthBeComputed(element)
+    if TheOutermostSVGElementOf(element) is not null then return true
+    for each name in « "cx", "cy", "r", "rx", "ry", "x", "y", "width", "height" »
+      if IsAPercentage(TheComputedValueOf(element, name)) is true then return false
+    return true
+
+helper InterfaceSVGGeometryElement: a non-rendered element and the UA is not able to resolve the geometry of the shape
+
+  operation CanTheGeometryBeComputed(element)
+    return CanTheTotalLengthBeComputed(element)
+
+helper PathDirectionality: segments with a length
+
+  operation TheSegmentsWithALengthOf(path)
+    return all one in TheDrawnSegmentsOf(path) satisfying (TheLengthOfASegment(one) > 0)
+
+helper TermPathSegmentStartDirection: the closest preceding path segment with non-zero length, or following
+
+  operation TheClosestSegmentWithALength(path, segment, side)
+    let before = ~none~
+    let isBehind = false
+    for each one in TheDrawnSegmentsOf(path)
+      if one.[[segment]] is segment.[[segment]] then
+        if side is ~preceding~ then return before
+        set isBehind = true
+      else if TheLengthOfASegment(one) > 0 then
+        if isBehind is true then return one
+        set before = one
+    return ~none~
+
+helper PathDirectionality: the direction of the path segment at its start point: to the first other point that a curve has
+
+  operation TheDirectionOutOfTheStartPointOf(drawn)
+    let segment = drawn.[[segment]]
+    if segment.[[kind]] is ~arc~ then return TheDirectionOfAnArcAt(segment, segment.[[start angle]])
+    let points = « segment.[[end]] »
+    if segment has field [[control points]] then set points = #listConcat(segment.[[control points]], points)
+    for each point in points
+      if TheDistanceBetween(drawn.[[start]], point) > 0 then return « point[0] - drawn.[[start]][0], point[1] - drawn.[[start]][1] »
+    return « 1, 0 »
+
+helper PathDirectionality: the direction of the path segment at its end point: from the last other point that a curve has
+
+  operation TheDirectionIntoTheEndPointOf(drawn)
+    let segment = drawn.[[segment]]
+    if segment.[[kind]] is ~arc~ then return TheDirectionOfAnArcAt(segment, segment.[[end angle]])
+    let points = « drawn.[[start]] »
+    if segment has field [[control points]] then set points = #listConcat(points, segment.[[control points]])
+    for each index in TheRange(1, #listLength(points))
+      let point = points[#listLength(points) - index]
+      if TheDistanceBetween(segment.[[end]], point) > 0 then return « segment.[[end]][0] - point[0], segment.[[end]][1] - point[1] »
+    return « 1, 0 »
+
+helper PathDirectionality: the tangent of an arc at an angle, in the way that the arc goes
+
+  operation TheDirectionOfAnArcAt(segment, angle)
+    let ellipse = segment.[[ellipse]]
+    let sign = 1
+    if segment.[[counterclockwise]] is true then set sign = -1
+    let along = Rotated(« 0 - sign * ellipse.[[major-axis radius]] * TheSineOf(angle), sign * ellipse.[[minor-axis radius]] * TheCosineOf(angle) », ellipse.[[rotation]])
+    let m = segment.[[matrix]]
+    return « m.[[a]] * along[0] + m.[[c]] * along[1], m.[[b]] * along[0] + m.[[d]] * along[1] »
+
+helper PathDirectionality: the derivative of the path function, or none where it is no direction
+
+  operation TheDerivativeAt(drawn, distance)
+    let segment = drawn.[[segment]]
+    let t = ThePartAtADistance(drawn, distance)
+    if segment.[[kind]] is ~arc~ then return TheDirectionOfAnArcAt(segment, TheAngleAtAPart(segment, t))
+    let points = « drawn.[[start]], segment.[[end]] »
+    if segment has field [[control points]] then set points = #listConcat(« drawn.[[start]] », #listConcat(segment.[[control points]], « segment.[[end]] »))
+    while #listLength(points) > 2 do set points = OnePointLess(points, t)
+    let direction = « points[1][0] - points[0][0], points[1][1] - points[0][1] »
+    if direction[0] = 0 and direction[1] = 0 then return ~undefined~
+    return direction
+
+helper PathDirectionality: the direction in the limit as _t_ approaches a cusp: that of the points right behind it
+
+  operation TheDirectionAroundADiscontinuity(drawn, distance)
+    let t = ThePartAtADistance(drawn, distance)
+    let here = ThePointAtAPart(drawn.[[start]], drawn.[[segment]], t)
+    let next = ThePointAtAPart(drawn.[[start]], drawn.[[segment]], #min(1, t + 1 / 4096))
+    if TheDistanceBetween(here, next) > 0 then return « next[0] - here[0], next[1] - here[1] »
+    return TheDirectionIntoTheEndPointOf(drawn)
+
+helper RenderingMarkers: a direction with the length 1
+
+  operation InUnitLength(direction)
+    let length = TheDistanceBetween(« 0, 0 », direction)
+    if length = 0 then return direction
+    return « direction[0] / length, direction[1] / length »
+
+helper RenderingMarkers: the angle of a direction from the x-axis, in degrees
+
+  operation TheAngleOfADirection(direction)
+    return TheAngleOfTheVector(direction[0], direction[1]) * 180 / Pi()
+
+helper TermVertexMarker: the segment that ends at a vertex
+
+  operation TheSegmentBeforeAVertex(path, index)
+    let at = 0
+    for each subpath in path.[[subpaths]]
+      let start = TheInitialPointOf(subpath)
+      for each place in TheExclusiveRange(0, #listLength(subpath.[[segments]]))
+        if at = index then
+          if place = 0 then
+            if subpath.[[closed]] is true then return TheLastSegmentOf(subpath)
+            return ~none~
+          return drawn segment { [[segment]]: subpath.[[segments]][place], [[start]]: start }
+        set start = subpath.[[segments]][place].[[end]]
+        set at = at + 1
+    return ~none~
+
+helper TermVertexMarker: the segment that begins at a vertex
+
+  operation TheSegmentAfterAVertex(path, index)
+    let at = 0
+    for each subpath in path.[[subpaths]]
+      let last = #listLength(subpath.[[segments]]) - 1
+      for each place in TheRange(0, last)
+        if at = index then
+          let start = subpath.[[segments]][place].[[end]]
+          if place < last then return drawn segment { [[segment]]: subpath.[[segments]][place + 1], [[start]]: start }
+          if subpath.[[closed]] is true and last > 0 then return drawn segment { [[segment]]: subpath.[[segments]][1], [[start]]: start }
+          return ~none~
+        set at = at + 1
+    return ~none~
+
+helper TermVertexMarker: the last segment of a closed subpath, which ends where the first one begins
+
+  operation TheLastSegmentOf(subpath)
+    let count = #listLength(subpath.[[segments]])
+    if count < 2 then return ~none~
+    return drawn segment { [[segment]]: subpath.[[segments]][count - 1], [[start]]: subpath.[[segments]][count - 2].[[end]] }
+
+helper TextPathAttributes: the same path from its end to its start
+
+  operation ReversedPath(path)
+    let out = NewPath()
+    for each index in TheRange(1, #listLength(path.[[subpaths]]))
+      let subpath = path.[[subpaths]][#listLength(path.[[subpaths]]) - index]
+      let segments = « segment { [[kind]]: ~point~, [[end]]: #last(subpath.[[segments]]).[[end]] } »
+      for each place in TheRange(1, #listLength(subpath.[[segments]]) - 1)
+        let at = #listLength(subpath.[[segments]]) - place
+        #append(ReversedSegment(subpath.[[segments]][at], subpath.[[segments]][at - 1].[[end]]), segments)
+      #append(subpath { [[segments]]: segments, [[closed]]: subpath.[[closed]] }, out.[[subpaths]])
+    return out
+
+helper TextPathAttributes: the same segment from its end to its start
+
+  operation ReversedSegment(segment, start)
+    let out = #copy(segment)
+    set out.[[end]] = start
+    if segment has field [[control points]] then set out.[[control points]] = ReversedList(segment.[[control points]])
+    if segment.[[kind]] is ~arc~ then
+      set out.[[start angle]] = segment.[[end angle]]
+      set out.[[end angle]] = segment.[[start angle]]
+      if segment.[[counterclockwise]] is true then set out.[[counterclockwise]] = false else set out.[[counterclockwise]] = true
+    return out
+
+helper TextPathAttributes: the items of a list from the last to the first
+
+  operation ReversedList(list)
+    let out = « »
+    for each index in TheRange(1, #listLength(list)) do #append(list[#listLength(list) - index], out)
+    return out
+
+helper WindingRule: “drawing a ray from that point to infinity in any direction and then examining the places where a segment of the shape crosses the ray”: here to the right
+
+  operation TheCrossingsOfARay(point, path)
+    let crossings = « »
+    for each drawn in TheDrawnSegmentsOf(path)
+      let points = ThePointsAlong(drawn)
+      for each index in TheExclusiveRange(1, #listLength(points))
+        let crossing = TheCrossingOfALine(point, points[index - 1], points[index])
+        if crossing is not ~none~ then #append(crossing, crossings)
+    return crossings
+
+helper WindingRule: whether a line crosses the ray, and from which side of it
+
+  operation TheCrossingOfALine(point, from, to)
+    if from[1] <= point[1] and to[1] <= point[1] then return ~none~
+    if from[1] > point[1] and to[1] > point[1] then return ~none~
+    if from[0] + (to[0] - from[0]) * (point[1] - from[1]) / (to[1] - from[1]) <= point[0] then return ~none~
+    if to[1] <= point[1] then return ~left to right~
+    return ~right to left~
+
+helper InterfaceSVGGeometryElement: inside the equivalent path … including on the path
+
+  operation IsInsideOrOnThePath(path, point, rule)
+    if IsInside(point, path, rule) is true then return true
+    if TheDistanceToThePath(path, point) = 0 then return true
+    return false
+
+helper InterfaceSVGGeometryElement: the distance of a point from the nearest one of a path
+
+  operation TheDistanceToThePath(path, point)
+    let nearest = +∞
+    for each drawn in TheDrawnSegmentsOf(path)
+      let points = ThePointsAlong(drawn)
+      for each index in TheExclusiveRange(1, #listLength(points)) do set nearest = #min(nearest, TheDistanceToALine(point, points[index - 1], points[index]))
+    return nearest
+
+helper InterfaceSVGGeometryElement: the distance of a point from a line between two points
+
+  operation TheDistanceToALine(point, from, to)
+    let x = to[0] - from[0]
+    let y = to[1] - from[1]
+    let size = x * x + y * y
+    if size = 0 then return TheDistanceBetween(point, from)
+    let t = ((point[0] - from[0]) * x + (point[1] - from[1]) * y) / size
+    return TheDistanceBetween(point, MixedPoints(from, to, #clamp(t, 0, 1)))
+
+helper InterfaceSVGGeometryElement: “Points on the path itself must be considered to be inside the path”: all engines leave out those where the path goes back over itself, so that no area is beside them (docs/spec-issues/points-on-a-path-without-an-area.md)
+
+  operation IsInsideOrBesideThePath(path, point, rule)
+    let lines = TheLinesOfThePathAt(path, point)
+    if #isEmpty(lines) then return IsInside(point, path, rule)
+    let begun = all one in lines satisfying (one.[[ends at the point]] is false)
+    let around = TheWindingToTheLeftOf(path, point)
+    if #listLength(begun) modulo 2 = 1 then return true
+    if rule is ~evenodd~ then
+      if around modulo 2 = 0 then return false else return true
+    if around is not 0 then return true
+    if #isEmpty(WithoutOppositeDirections(lines)) then return false else return true
+
+helper InterfaceSVGGeometryElement: how often a path goes around a point, by the lines that a ray to the left crosses
+
+  operation TheWindingToTheLeftOf(path, point)
+    let mirrored = TransformedPath(path, Matrix2D(-1, 0, 0, 1, 0, 0))
+    return TheWindingNumberOf(« 0 - point[0], point[1] », mirrored)
+
+helper InterfaceSVGGeometryElement: each line of a path that goes through a point, with its direction and whether it ends there
+
+  operation TheLinesOfThePathAt(path, point)
+    let lines = « »
+    for each drawn in TheDrawnSegmentsOf(path)
+      let points = ThePointsAlong(drawn)
+      for each index in TheExclusiveRange(1, #listLength(points))
+        let from = points[index - 1]
+        let to = points[index]
+        if AreTheSamePoint(from, to) is false and TheDistanceToALine(point, from, to) = 0 then
+          #append(Record { [[direction]]: « to[0] - from[0], to[1] - from[1] », [[ends at the point]]: AreTheSamePoint(point, to) }, lines)
+    return lines
+
+helper InterfaceSVGGeometryElement: two lines of a path with opposite directions through the same point have the same number of turns around on both sides
+
+  operation WithoutOppositeDirections(lines)
+    let left = « »
+    for each line in lines
+      let one = line.[[direction]]
+      let opposite = ~none~
+      for each index in TheExclusiveRange(0, #listLength(left))
+        if opposite is ~none~ and AreOppositeDirections(one, left[index]) is true then set opposite = index
+      if opposite is ~none~ then #append(one, left) else set left = #listConcat(#take(left, opposite), #drop(left, opposite + 1))
+    return left
+
+helper InterfaceSVGGeometryElement: whether two directions are opposite, whatever their lengths
+
+  operation AreOppositeDirections(first, second)
+    if first[0] * second[1] - first[1] * second[0] = 0 and first[0] * second[0] + first[1] * second[1] < 0 then return true else return false
+
+helper TheDProperty: “each parameter to each path data command must be interpolated separately as real numbers”
+
+  operation CombinedParameterByParameter(first, second, progress)
+    let a = TheCommandsOf(first)
+    let b = TheCommandsOf(second)
+    let combined = « »
+    for each index in TheExclusiveRange(0, #listLength(a))
+      let kinds = TheParametersOfACommand(a[index].[[letter]])
+      let parameters = « »
+      for each place in TheExclusiveRange(0, #listLength(kinds))
+        let from = a[index].[[parameters]][place]
+        let to = b[index].[[parameters]][place]
+        if progress is ~added~ then #append(from + to, parameters) else #append(TheInterpolatedParameter(kinds[place], from, to, progress), parameters)
+      #append(Record { [[letter]]: a[index].[[letter]], [[parameters]]: parameters }, combined)
+    return combined
+
+helper interpolationDashPattern: discrete interpolation
+
+  operation CombinedDiscretely(first, second)
+    return discrete { [[first]]: first, [[second]]: second }
+
+helper interpolationDashPattern: two sequences with length equal to the least common multiple of the lengths
+
+  operation RepeatedToTheSameLength(first, second)
+    let a = first
+    let b = second
+    while #listLength(a) is not #listLength(b)
+      if #listLength(a) < #listLength(b) then set a = #listConcat(a, first) else set b = #listConcat(b, second)
+    return « a, b »
+
+helper interpolationDashPattern: combined as length-percentage
+
+  operation CombinedByComputedValue(first, second)
+    let pairs = « »
+    for each index in TheExclusiveRange(0, #listLength(first)) do #append(« first[index], second[index] », pairs)
+    return pairs
+
+helper PathDataGeneralInformation: the number that the characters of a `number` are
+
+  operation TheDecimalValueOf(text)
+    return #toMath(! ToNumber(text))
+
+helper PathDataBNF: the character with a number, “`#x9`”
+
+  operation TheCodePointWithNumber(digits)
+    let number = 0
+    for each index in TheExclusiveRange(0, #stringLength(digits)) do set number = 16 * number + TheValueOfAHexDigit(CodeUnitSubstringByPositions(digits, index, index + 1))
+    return UTF16EncodeCodePoint(number)

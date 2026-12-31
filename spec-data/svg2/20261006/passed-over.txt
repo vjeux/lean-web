@@ -1,7 +1,15 @@
 # Why a meaning here does not call what a link in its words leads to (spec 020 FR1): each reason stands before the meanings that it is true of. `notation web passed svg2` lists those without one, and
 # `gen --check` refuses them, and a reason that is about nothing any more.
 
-ComputeTheShapeOfTheStroke: the words change what that algorithm starts from, “with the assumption that the element has no dash pattern”, and an operation of ours is for that shape
-  if $a is true and TheStrokeOf(element) is not ~none~ then set $b = TheUnionBoxOf($b, TheTightestRectangleThatContains(TheStrokeShapeWithoutADashPattern(element), $c))
 IsAnASCIICaseInsensitiveMatch: the words ask for a prefix, and not for the whole string
   if IsAnASCIICaseInsensitivePrefix($a, $b) is true and #listLength($b) > #listLength($a) and $b[#listLength($a)] is <U+002D HYPHEN-MINUS> then return true
+IsAClosedSubpath: the words ask it of a whole path, which has a single subpath then, and an operation of ours asks for both
+  if IsASingleClosedSubpath($a) is false and ($b < 0 or $b > $c) then set $d[$e].[[$f]] = true
+  if IsASingleClosedSubpath($a) is true then
+TheReflectedAttributeOf: an object keeps in a field which attribute it reflects, and `TheReflectedAttributeOf` makes such a Record from an element and a name
+  if thisObject.[[reflected attribute]] is present then perform ReserializeAReflectedContentAttribute(thisObject.[[reflected attribute]])
+  if thisObject.[[reflects]] is one of (~the base value~, ~a presentation attribute value~, ~an element of the base value~) then perform ReserializeAReflectedContentAttribute(thisObject.[[reflected attribute]])
+  if thisObject.[[reflects]] is one of (~the base value~, ~an element of the base value~) then perform ReserializeAReflectedContentAttribute(thisObject.[[reflected attribute]])
+  if thisObject.[[reflects]] is ~an element of the base value~ then perform ReserializeAReflectedContentAttribute(thisObject.[[reflected attribute]])
+  if thisObject.[[reflects]] is ~an element of the base value~ then perform ReserializeAReflectedContentAttribute(thisObject.[[reflected attribute]], TheSVGPointListThatReflectsTheBaseValueOf(thisObject.[[reflected attribute]]))
+  if thisObject.[[reflects]] is ~the base value~ then perform ReserializeAReflectedContentAttribute(thisObject.[[reflected attribute]])

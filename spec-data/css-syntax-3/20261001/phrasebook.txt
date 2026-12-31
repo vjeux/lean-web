@@ -1,0 +1,4 @@
+# What the definitions of CSS Syntax 3 are called that steps of other texts name. Its own steps nobody has written yet.
+
+[definitions]
+css-parse-something-according-to-a-css-grammar: operation ParseSomethingAccordingToACSSGrammar(input, grammar)

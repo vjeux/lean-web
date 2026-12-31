@@ -13,9 +13,9 @@ clause __svg__SVGLength__value: The value IDL attribute represents the SVGLength
       if thisObject.[[associated element]] is ~none~ then
         let viewportSize = 100
       else if thisObject.[[associated element]] is not ~none~ and thisObject.[[directionality]] is ~horizontal~ then
-        let viewportSize = TheWidthOfTheSVGViewportOf(thisObject.[[associated element]])
+        let viewportSize = TheWidthForPercentages(thisObject.[[associated element]])
       else if thisObject.[[associated element]] is not ~none~ and thisObject.[[directionality]] is ~vertical~ then
-        let viewportSize = TheHeightOfTheSVGViewportOf(thisObject.[[associated element]])
+        let viewportSize = TheHeightForPercentages(thisObject.[[associated element]])
       else if thisObject.[[associated element]] is not ~none~ and thisObject.[[directionality]] is ~unspecified~ then
         let viewportSize = TheLengthOfTheSVGViewportDiagonalOf(thisObject.[[associated element]])
     in parts
@@ -23,7 +23,7 @@ clause __svg__SVGLength__value: The value IDL attribute represents the SVGLength
         let fontSize = TheAbsoluteLengthOfTheInitialFontSize()
       else if thisObject.[[associated element]] is not ~none~ then
         let fontSize = TheComputedFontSizeOf(thisObject.[[associated element]])
-    if CanBeConvertedToAnAbsoluteLength(value, thisObject.[[associated element]]) is true then return ConvertedToAnAbsoluteLength(value, viewportSize, fontSize) else return 0
+    if CanBeConvertedToAnAbsoluteLength(value, thisObject.[[associated element]]) is true then return ConvertedToAnAbsoluteLength(value, viewportSize, fontSize, thisObject.[[associated element]]) else return 0
 
 clause InterfaceSVGLength/4: On setting value, the following steps are run:
 
@@ -93,7 +93,7 @@ clause __svg__SVGLength__convertToSpecifiedUnits: The convertToSpecifiedUnits me
   operation SVGLength.convertToSpecifiedUnits(thisObject, unitType)
     if thisObject.[[read only]] is true then return ThrowCompletion(NewDOMException("NoModificationAllowedError"))
     if unitType is 0 or IsInTheUnitTypeTable(thisObject, unitType) is false then return ThrowCompletion(NewDOMException("NotSupportedError"))
-    let absolute = ? algorithm "get SVGLength.value".(thisObject)
+    let absolute = ! algorithm "get SVGLength.value".(thisObject)
     if unitType is 1 then
       set thisObject.[[value]] = ACSSNumber(absolute)
     else if unitType is 2 then
@@ -101,9 +101,9 @@ clause __svg__SVGLength__convertToSpecifiedUnits: The convertToSpecifiedUnits me
         if thisObject.[[associated element]] is ~none~ then
           let viewportSize = 100
         else if thisObject.[[associated element]] is not ~none~ and thisObject.[[directionality]] is ~horizontal~ then
-          let viewportSize = TheWidthOfTheSVGViewportOf(thisObject.[[associated element]])
+          let viewportSize = TheWidthForPercentages(thisObject.[[associated element]])
         else if thisObject.[[associated element]] is not ~none~ and thisObject.[[directionality]] is ~vertical~ then
-          let viewportSize = TheHeightOfTheSVGViewportOf(thisObject.[[associated element]])
+          let viewportSize = TheHeightForPercentages(thisObject.[[associated element]])
         else if thisObject.[[associated element]] is not ~none~ and thisObject.[[directionality]] is ~unspecified~ then
           let viewportSize = TheLengthOfTheSVGViewportDiagonalOf(thisObject.[[associated element]])
       set thisObject.[[value]] = ACSSPercentage(absolute / viewportSize * 100)

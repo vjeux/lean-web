@@ -51,7 +51,7 @@ def «get SVGLength.value» : Alg :=
                     (.lit (.enum n%"horizontal"))])
               [
                 .let_ 0x030201 n%"viewportSize"
-                  (.call n%"TheWidthOfTheSVGViewportOf"
+                  (.call n%"TheWidthForPercentages"
                     [.field (.var n%"thisObject") n%"associated element"])]
               [
                 .if_ 0x0303
@@ -64,7 +64,7 @@ def «get SVGLength.value» : Alg :=
                         (.lit (.enum n%"vertical"))])
                   [
                     .let_ 0x030301 n%"viewportSize"
-                      (.call n%"TheHeightOfTheSVGViewportOf"
+                      (.call n%"TheHeightForPercentages"
                         [.field (.var n%"thisObject") n%"associated element"])]
                   [
                     .if_ 0x0304
@@ -98,7 +98,11 @@ def «get SVGLength.value» : Alg :=
           [
             .return_ 0x0500
               (.call n%"ConvertedToAnAbsoluteLength"
-                [.var n%"value", .var n%"viewportSize", .var n%"fontSize"])]
+                [
+                  .var n%"value",
+                  .var n%"viewportSize",
+                  .var n%"fontSize",
+                  .field (.var n%"thisObject") n%"associated element"])]
           [.return_ 0x0500 (.lit (.math 0 1))],
         .return_ 0x06 (.lit (.enum n%"unused"))] }
 
@@ -118,7 +122,8 @@ def «set SVGLength.value» : Alg :=
               (.call n%"ThrowCompletion"
                 [.call n%"NewDOMException" [.lit (.string u%"NoModificationAllowedError")]])] [],
         .let_ 0x02 n%"value" (.var n%"givenValue"),
-        .set 0x03 (.field (.var n%"thisObject") n%"value") (.call n%"ACSSNumber" [.var n%"value"]),
+        .set 0x03 (.field (.var n%"thisObject") n%"value")
+          (.call n%"InTheUnitOf" [.var n%"thisObject", .var n%"value"]),
         .if_ 0x04
           (.isOneOf (.field (.var n%"thisObject") n%"reflects")
             [
@@ -191,7 +196,10 @@ def «set SVGLength.valueInSpecifiedUnits» : Alg :=
                   (.call n%"ACSSNumber" [.var n%"value"])]],
         .if_ 0x06
           (.isOneOf (.field (.var n%"thisObject") n%"reflects")
-            [.lit (.enum n%"the base value"), .lit (.enum n%"an element of the base value")])
+            [
+              .lit (.enum n%"the base value"),
+              .lit (.enum n%"a presentation attribute value"),
+              .lit (.enum n%"an element of the base value")])
           [
             .perform 0x0600
               (.call n%"ReserializeAReflectedContentAttribute"
@@ -265,7 +273,10 @@ def «set SVGLength.valueAsString» : Alg :=
           [.set 0x0500 (.field (.var n%"thisObject") n%"value") (.var n%"parsed")],
         .if_ 0x06
           (.isOneOf (.field (.var n%"thisObject") n%"reflects")
-            [.lit (.enum n%"the base value"), .lit (.enum n%"an element of the base value")])
+            [
+              .lit (.enum n%"the base value"),
+              .lit (.enum n%"a presentation attribute value"),
+              .lit (.enum n%"an element of the base value")])
           [
             .perform 0x0600
               (.call n%"ReserializeAReflectedContentAttribute"
@@ -314,7 +325,10 @@ def «SVGLength.newValueSpecifiedUnits» : Alg :=
                       .call n%"TheUnitOfTheLengthUnitTypeTable" [.var n%"unitType"]])]],
         .if_ 0x04
           (.isOneOf (.field (.var n%"thisObject") n%"reflects")
-            [.lit (.enum n%"the base value"), .lit (.enum n%"an element of the base value")])
+            [
+              .lit (.enum n%"the base value"),
+              .lit (.enum n%"a presentation attribute value"),
+              .lit (.enum n%"an element of the base value")])
           [
             .perform 0x0400
               (.call n%"ReserializeAReflectedContentAttribute"
@@ -347,8 +361,7 @@ def «SVGLength.convertToSpecifiedUnits» : Alg :=
               (.call n%"ThrowCompletion"
                 [.call n%"NewDOMException" [.lit (.string u%"NotSupportedError")]])] [],
         .let_ 0x03 n%"absolute"
-          (.returnIfAbrupt
-            (.apply (.lit (.algorithm n%"get SVGLength.value")) [.var n%"thisObject"])),
+          (.mustBeNormal (.apply (.lit (.algorithm n%"get SVGLength.value")) [.var n%"thisObject"])),
         .if_ 0x04 (.is (.var n%"unitType") (.lit (.math 1 1)))
           [
             .set 0x0401 (.field (.var n%"thisObject") n%"value")
@@ -370,7 +383,7 @@ def «SVGLength.convertToSpecifiedUnits» : Alg :=
                             (.lit (.enum n%"horizontal"))])
                       [
                         .let_ 0x05010201 n%"viewportSize"
-                          (.call n%"TheWidthOfTheSVGViewportOf"
+                          (.call n%"TheWidthForPercentages"
                             [.field (.var n%"thisObject") n%"associated element"])]
                       [
                         .if_ 0x050103
@@ -383,7 +396,7 @@ def «SVGLength.convertToSpecifiedUnits» : Alg :=
                                 (.lit (.enum n%"vertical"))])
                           [
                             .let_ 0x05010301 n%"viewportSize"
-                              (.call n%"TheHeightOfTheSVGViewportOf"
+                              (.call n%"TheHeightForPercentages"
                                 [.field (.var n%"thisObject") n%"associated element"])]
                           [
                             .if_ 0x050104
@@ -435,7 +448,10 @@ def «SVGLength.convertToSpecifiedUnits» : Alg :=
                           .call n%"TheUnitOfTheLengthUnitTypeTable" [.var n%"unitType"]])]]],
         .if_ 0x08
           (.isOneOf (.field (.var n%"thisObject") n%"reflects")
-            [.lit (.enum n%"the base value"), .lit (.enum n%"an element of the base value")])
+            [
+              .lit (.enum n%"the base value"),
+              .lit (.enum n%"a presentation attribute value"),
+              .lit (.enum n%"an element of the base value")])
           [
             .perform 0x0800
               (.call n%"ReserializeAReflectedContentAttribute"

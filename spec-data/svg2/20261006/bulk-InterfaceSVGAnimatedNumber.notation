@@ -3,7 +3,7 @@ clause __svg__SVGAnimatedNumber__baseVal: For SVGAnimatedNumber objects that ref
   operation get SVGAnimatedNumber.baseVal(thisObject)
     let value = TheCurrentNonAnimatedValueOf(thisObject.[[reflected attribute]])
     if TakesASecondNumber(thisObject.[[reflected attribute]]) is true then
-      if thisObject.[[which it reflects]] is ~first~ then return value[0]
+      if thisObject.[[which it reflects]] is ~first~ then return TheFirstNumberOf(value)
       else if #listLength(value) > 1 then return value[1] else return TheImplicitSecondValueOf(thisObject.[[reflected attribute]], value)
     else return value
 
@@ -14,10 +14,10 @@ clause InterfaceSVGAnimatedNumber/2: On setting baseVal, the following steps are
     let newValue = « »
     if TakesASecondNumber(thisObject.[[reflected attribute]]) is true then
       let current = TheCurrentNonAnimatedValueOf(thisObject.[[reflected attribute]])
-      let first = current[0]
+      let first = TheFirstNumberOf(current)
       if #listLength(current) > 1 then let second = current[1] else let second = TheImplicitSecondValueOf(thisObject.[[reflected attribute]], current)
       if thisObject.[[which it reflects]] is ~first~ then set first = value else set second = value
       set newValue = Appended(newValue, first)
       set newValue = Appended(newValue, second)
     else #append(value, newValue)
-    perform SetTheReflectedAttribute(thisObject, StringConcatenate(NumbersInCSSSyntaxClosestTo(newValue), " "))
+    perform SetTheReflectedAttribute(thisObject, Concatenate(NumbersInCSSSyntaxClosestTo(newValue), " "))

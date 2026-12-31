@@ -143,8 +143,9 @@ const PARTS: &[(&str, &[&str], &[&str])] = &[
     ("zlib-source", &[], &[]),
 ];
 
-/// Our own tests, but for what is expected of a suite and the records of `cargo xtask measure`, which our own programs said.
-const OWN: (&str, &[&str]) = ("tests/", &["tests/expectations/", "tests/measured/"]);
+/// Our own tests, but for what is expected of a suite and the records of `cargo xtask measure`, which our own programs said, and for the scripts that ask the library's operations by the names that these have
+/// there (`tests/operations/README.md`), with what browsers show for them.
+const OWN: (&str, &[&str]) = ("tests/", &["tests/expectations/", "tests/measured/", "tests/operations/"]);
 
 /// The exceptions: what comes from an engine, or from a text that is not fetched.
 #[derive(Debug, Default, Deserialize)]

@@ -13,9 +13,9 @@ clause __svg__SVGTransformList__consolidate: The consolidate method is used to c
     for each element in thisObject.[[list]] do perform DetachAListElementObject(element); set thisObject.[[list]] = « »
     let transform = NewObject(TheInterface("SVGTransform"))
     let matrix = TheProductOfTheMatrixObjectsOf(thisObject.[[list]])
-    perform SetTheElementsInColumnMajorOrder(transform.[[matrix object]], TheElementsInColumnMajorOrder(matrix))
-    if transform.[[matrix object]].[[is 2D]] is true then set transform.[[value]] = TheTransformFunctionOf(~matrix~, transform.[[matrix object]])
-    else set transform.[[value]] = TheTransformFunctionOf(~matrix3d~, transform.[[matrix object]])
+    perform SetTheElementsInColumnMajorOrder(TheMatrixObjectOf(transform), TheElementsInColumnMajorOrder(matrix))
+    if TheMatrixObjectOf(transform).[[is 2D]] is true then set transform.[[value]] = TheTransformFunctionOf(~matrix~, TheMatrixObjectOf(transform))
+    else set transform.[[value]] = TheTransformFunctionOf(~matrix3d~, TheMatrixObjectOf(transform))
     perform AttachAListElementObject(transform, thisObject)
     #append(transform, thisObject.[[list]])
     if thisObject.[[reflected attribute]] is present then perform ReserializeAReflectedContentAttribute(thisObject.[[reflected attribute]])

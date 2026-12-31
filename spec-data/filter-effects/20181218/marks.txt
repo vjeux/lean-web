@@ -14,12 +14,18 @@ intro/requirement-1 reader
   A graph of individual filter effects described in markup that define an
 placement/prose-1 reader
   This specification defines a set of CSS properties that affect the visual
+placement/prose-2 text svg2#FilteringPaintRegions
+  #f294103935b247a4
+placement/requirement-1 data filter-effects-elements
+  #35c8222544e4da82
 values/prose-1 reader
   This specification follows the CSS property definition conventions from.
 values/prose-2 text css-cascade-5#defaulting-keywords
   In addition to the property-specific values listed in their definitions,
 definitions/prose-1 head
   When used in this specification, terms have the meanings assigned in this
+definitions/prose-3 head
+  #224f4852de77547c
 FilterProperty/prose-1 head
   The description of the filter property is as follows:
 FilterProperty/prose-3 head
@@ -28,14 +34,78 @@ FilterProperty/prose-4 head
   See Filter Functions.
 FilterProperty/prose-5 head
   none
+FilterProperty/prose-6 steps FilterProperty/prose-8
+  #c07e6143468a05b3
+FilterProperty/requirement-1 steps supported-filter-functions/prose-2
+  #8d149032583f4d82
+FilterProperty/prose-9 text svg2#FilteringPaintRegions
+  #5a26e2557955fb68
+FilterProperty/prose-10 text css-position-3#absolute-positioning-containing-block
+  #993fe481557f4122
+FilterProperty/prose-12 text svg2#FilteringPaintRegions
+  #2c4920c49c3c6cd6
 FilterProperty/prose-13 text svg2#PresentationAttributes
   The filter property is a presentation attribute for SVG elements.
 FilterProperty/prose-14 reader
   How does filter behave on fixed background images?
+supported-filter-functions/prose-1 steps supported-filter-functions/prose-5
+  #cd747bcb8cfc37ad
+supported-filter-functions/prose-4 steps computed-values-of-filter-functions/prose-2
+  #5fddb4a011b06705
+supported-filter-functions/prose-6 steps supported-filter-functions/requirement-5
+  #20657388fe0726d9
+supported-filter-functions/prose-8 steps computed-values-of-filter-functions/prose-2
+  #e130926b99edfa58
+supported-filter-functions/prose-9 steps supported-filter-functions/prose-5
+  #4f9c7ccc64b329a7
+supported-filter-functions/prose-10 steps supported-filter-functions/requirement-5
+  #f9dd5d44f4974467
+supported-filter-functions/prose-12 steps computed-values-of-filter-functions/prose-2
+  #e130926b99edfa58
+supported-filter-functions/prose-13 steps supported-filter-functions/prose-5
+  #4f9c7ccc64b329a7
+supported-filter-functions/prose-14 steps computed-values-of-filter-functions/prose-3
+  #c37de961dcaddd66
+supported-filter-functions/prose-15 steps supported-filter-functions/prose-5
+  #5e8786a0b770a5b9
+supported-filter-functions/prose-17 steps computed-values-of-filter-functions/prose-2
+  #e130926b99edfa58
+supported-filter-functions/prose-18 steps supported-filter-functions/prose-5
+  #4f98dacc64afe08a
+supported-filter-functions/requirement-3 steps supported-filter-functions/prose-2
+  #deaf95e2fa2792b9
+supported-filter-functions/requirement-4 text css-values-4#zero-value
+  #884e396a5fea5b12
+supported-filter-functions/prose-19 steps computed-values-of-filter-functions/prose-2
+  #a35ddaa489af76c7
+supported-filter-functions/prose-20 steps supported-filter-functions/prose-5
+  #12fd5b39efe8b0fe
+supported-filter-functions/prose-22 steps computed-values-of-filter-functions/prose-2
+  #e130926b99edfa58
+supported-filter-functions/prose-23 steps supported-filter-functions/prose-5
+  #4f98dacc64afe08a
+supported-filter-functions/requirement-6 steps supported-filter-functions/requirement-5
+  #117816eeae87b122
+supported-filter-functions/prose-25 steps computed-values-of-filter-functions/prose-2
+  #e130926b99edfa58
+supported-filter-functions/prose-26 steps supported-filter-functions/prose-5
+  #4f9c7ccc64b329a7
+supported-filter-functions/prose-27 steps supported-filter-functions/prose-2
+  #852ab2bf7f2cd164
+supported-filter-functions/prose-29 steps computed-values-of-filter-functions/prose-2
+  #e130926b99edfa58
+supported-filter-functions/prose-30 steps supported-filter-functions/prose-5
+  #4f9c7ccc64b329a7
+supported-filter-functions/prose-32 steps computed-values-of-filter-functions/prose-2
+  #e130926b99edfa58
+supported-filter-functions/prose-33 steps supported-filter-functions/prose-5
+  #4f98dacc64afe08a
 computed-values-of-filter-functions/prose-1 head
   The values in a <filter-function> are computed as specified, with these
 FilterElement/prose-1 head
   The description of the filter element follows:
+typedef-number-optional-number steps feMorphologyElement/prose-9
+  #a67367212ffb9c61
 FilterElement/prose-2 head
   Attribute definitions:
 attr-valuedef-filterunits-userspaceonuse head
@@ -44,20 +114,48 @@ FilterElement/prose-3 reader
   See filter region.
 attr-valuedef-primitiveunits-userspaceonuse head
   `primitiveUnits` = *"userSpaceOnUse` | `objectBoundingBox"*
+FilterElement/prose-4 steps FilterElement/requirement-1
+  #9020d4c0a9eb1ccb
+FilterElement/prose-5 steps FilterElement/requirement-1
+  #7c1d8373e028e437
+FilterElement/prose-8 steps FilterEffectsRegion/prose-8
+  #a586188d36201e34
+FilterElement/prose-9 steps FilterEffectsRegion/prose-8
+  #a586188d36201e34
+FilterElement/prose-10 steps FilterEffectsRegion/prose-8
+  #a586188d36201e34
+FilterElement/prose-11 steps FilterEffectsRegion/prose-8
+  #a586188d36201e34
 element-attrdef-filter-filterres reader
   `filterRes` = *"<number-optional-number>"*
 FilterElement/prose-12 reader
   The filterRes attribute was removed from the specification. See SVG 1.1
+FilterElement/prose-13 text css-cascade-5#computed
+  #06cb9475aabb97b7
+FilterElement/prose-14 text svg2#Definitions
+  #7e06664e8fff640c
 FilterEffectsRegion/prose-1 head
   filterUnits
 FilterEffectsRegion/prose-2 head
   Defines the coordinate system for attributes x, y, width, height.
+FilterEffectsRegion/prose-3 steps FilterEffectsRegion/prose-8
+  #f1844938e4f1fe90
+FilterEffectsRegion/prose-5 data filter-effects-attributes
+  #7226dbfd0e2485dd
+FilterEffectsRegion/prose-6 text svg-animations#AnimationAttributesAndProperties
+  #6871e3f155df628c
 FilterEffectsRegion/prose-7 head
   x, y, width, height
 FilterEffectsRegion/prose-9 head
   The coordinate system for these attributes depends on the value for
+FilterEffectsRegion/prose-11 data filter-effects-attributes
+  #ff553ece5ea9f4ed
+FilterEffectsRegion/prose-12 data filter-effects-attributes
+  #eacf362e2d63823c
 FilterEffectsRegion/prose-13 reader
   ng of the element which referenced the filter.
+FilterEffectsRegion/prose-14 text svg-animations#AnimationAttributesAndProperties
+  #6871e3f155df628c
 FilterPrimitivesOverviewIntro/prose-1 head
   This section describes the various filter primitives that can be
 FilterPrimitivesOverviewIntro/prose-2 reader
@@ -66,52 +164,178 @@ filter-primitive-attributes head
   The following filter primitive attributes are available for all filter
 CommonAttributes/prose-1 head
   Attribute definitions:
+CommonAttributes/prose-5 steps CommonAttributes/prose-2
+  #1113c80af3ac8bc5
+CommonAttributes/prose-8 steps CommonAttributes/prose-2
+  #b5fb592d1450db4a
+CommonAttributes/prose-9 steps FilterPrimitiveSubRegion/prose-2
+  #bef9f07afa71e5ce
+CommonAttributes/prose-12 steps CommonAttributes/prose-2
+  #e7127fd931a6968d
+CommonAttributes/prose-15 steps FilterPrimitiveTree/requirement-1
+  #b69901f0d68a657b
 CommonAttributes/prose-16 head
   Most filter primitives take other filter primitives as input. The
 CommonAttributes/prose-17 head
   Attribute definitions:
+CommonAttributes/prose-19 steps FilterPrimitiveTree/requirement-1
+  #c0e93744c13cd477
+CommonAttributes/prose-20 steps CommonAttributes/prose-18
+  #5f10d5f6cbe59765
+CommonAttributes/prose-21 steps CommonAttributes/prose-18
+  #44011d12c93aa1a6
 CommonAttributes/prose-22 head
   Definitions for the six keywords:
+CommonAttributes/prose-25 issue filter-background-image
+  #931a8332855763be
+CommonAttributes/prose-26 issue filter-background-image
+  #a9b43c7819acf0ed
+CommonAttributes/prose-28 steps CommonAttributes/prose-27
+  #74ed9e3363b5b3a4
+CommonAttributes/prose-29 text svg-animations#AnimationAttributesAndProperties
+  #6871e3f155df628c
 FilterPrimitiveTree/prose-1 reader
   Filter primitives with no or one filter primitive input can be linked
+filter-primitive-tree steps FilterPrimitiveTree/requirement-1
+  #2555b154704303f4
 FilterPrimitiveTree/prose-2 reader
   A filter chain is one possible filter structure that can also be
+primary-filter-primitive-tree steps FilterPrimitiveTree/requirement-1
+  #f082e9da9923d3e6
+FilterPrimitiveSubRegion/prose-3 steps FilterEffectsRegion/prose-10
+  #f825886013e60132
+FilterPrimitiveSubRegion/prose-5 steps FilterEffectsRegion/prose-10
+  #6d813f4e45711696
 feBlendElement/prose-1 reader
   This filter blends two objects together using commonly used imaging
 feBlendElement/prose-2 head
   Attribute definitions:
+feBlendElement/requirement-1 issue feblend-no-composite
+  #7e7e969dccdd32c5
+feBlendElement/prose-7 steps CommonAttributes/prose-18
+  #e61993999d421a03
 feBlendElement/prose-9 reader
   The normal blend mode with alpha compositing is equivalent to
+feColorMatrixElement/prose-1 head
+  #1d7acaa13db956a2
+feColorMatrixElement/prose-4 steps feColorMatrixElement/prose-3
+  #3ad3846d50c97634
 feColorMatrixElement/prose-5 head
   Attribute definitions:
 feColorMatrixElement/prose-6 reader
   Indicates the type of matrix operation. The keyword matrix indicates that
+feColorMatrixElement/prose-9 head
+  #54e740b003875a42
+feColorMatrixElement/prose-10 steps feColorMatrixElement/requirement-1
+  #6f019e28dab44ca0
+feColorMatrixElement/prose-11 steps feColorMatrixElement/requirement-1
+  #bc63570f4203b155
+feColorMatrixElement/prose-13 steps feColorMatrixElement/requirement-1
+  #63c6fbab970eaab3
+feColorMatrixElement/prose-14 steps feColorMatrixElement/prose-16
+  #47f6f77ec63efa5c
 feColorMatrixElement/prose-15 head
   where the terms a00, a01, etc. are calculated as follows:
 feColorMatrixElement/prose-17 reader
   Thus, the upper left term of the hue matrix turns out to be:
 feColorMatrixElement/prose-18 reader
   a 00 = 0.2127 + cos ( hueRotate value ) ⋅ 0.7873 − sin ( hueRotate
+feColorMatrixElement/prose-19 steps feColorMatrixElement/requirement-1
+  #7ad968750dc7aae4
+feColorMatrixElement/prose-21 head
+  #b278f0890fc09e10
 feComponentTransferElement/prose-2 reader
   for every pixel. It allows operations like brightness adjustment,
+feComponentTransferElement/prose-3 steps feComponentTransferElement/prose-1
+  #3ad3846d50c97634
 feComponentTransferElement/prose-4 head
   The child elements of a feComponentTransfer element specify the transfer
+feComponentTransferElement/prose-5 steps feComponentTransferElement/prose-1
+  #38b1bec84e369748
+feComponentTransferElement/prose-6 steps feComponentTransferElement/prose-1
+  #6e7d03084c8435b9
+feComponentTransferElement/prose-7 steps feComponentTransferElement/prose-1
+  #5f64c86de1ac0dbd
+feComponentTransferElement/prose-8 steps feComponentTransferElement/prose-1
+  #4dff3c04a96cedae
+transfer-function-element steps feComponentTransferElement/prose-10
+  #ea97d140bacee3f8
 feComponentTransferElement/prose-9 head
   The following rules apply to the processing of the feComponentTransfer
 transfer-function-element-attributes head
   The attributes below are the transfer function element attributes, which
 feFuncRElement/prose-1 head
   Attribute definitions:
+feFuncRElement/prose-4 steps feFuncRElement/prose-7
+  #d44e717cfa480ef2
+feFuncRElement/prose-5 steps feFuncRElement/prose-7
+  #c8884775a437c384
+feFuncRElement/prose-6 head
+  #690caab130317b37
+feFuncRElement/prose-8 steps feFuncRElement/prose-7
+  #478515650d6edcbe
+feFuncRElement/prose-9 steps feFuncRElement/prose-7
+  #d27f1ebfb56fc241
+feFuncRElement/prose-10 steps feFuncRElement/prose-13
+  #d44e717cfa480ef2
+feFuncRElement/prose-11 steps feFuncRElement/prose-13
+  #c8884775a437c384
+feFuncRElement/prose-12 head
+  #690caab130317b37
+feFuncRElement/prose-14 steps feFuncRElement/prose-13
+  #478515650d6edcbe
+feFuncRElement/prose-15 steps feFuncRElement/prose-13
+  #5fd470c30e959647
+feFuncRElement/prose-20 steps feFuncRElement/prose-3
+  #988e8dad3747d6e1
+feFuncRElement/prose-21 steps feFuncRElement/prose-3
+  #20189ef9e80f7660
+feFuncRElement/prose-23 steps feFuncRElement/prose-16
+  #22dda4cadc126e28
+feFuncRElement/prose-26 steps feFuncRElement/prose-16
+  #d7418650ae16112d
+feFuncRElement/prose-29 steps feFuncRElement/prose-17
+  #4e7cc722da873be8
+feFuncRElement/prose-32 steps feFuncRElement/prose-17
+  #e0974366695fcb8a
+feFuncRElement/prose-35 steps feFuncRElement/prose-17
+  #56272d1790578432
+feFuncGElement/prose-1 data filter-effects-groups
+  #8241d6860bf68291
+feFuncBElement/prose-1 data filter-effects-groups
+  #8241d6860bf68291
+feFuncAElement/prose-1 data filter-effects-groups
+  #8241d6860bf68291
 feCompositeElement/prose-2 head
   The arithmetic operation is useful for combining the output from the
 feCompositeElement/prose-3 head
   where:
+feCompositeElement/prose-4 steps feCompositeElement/prose-1
+  #ae1a55691be35ac4
+feCompositeElement/prose-5 steps feCompositeElement/prose-1
+  #fece847d7bc3f7df
+feCompositeElement/prose-6 steps FilterPrimitiveSubRegion/prose-1
+  #f00433e8f6b2d0fb
 feCompositeElement/prose-7 head
   Attribute definitions:
+feCompositeElement/prose-11 steps feCompositeElement/prose-1
+  #4064e88707c3cdb0
+feCompositeElement/prose-14 steps feCompositeElement/prose-1
+  #4064e88707c3cdb0
+feCompositeElement/prose-17 steps feCompositeElement/prose-1
+  #4064e88707c3cdb0
+feCompositeElement/prose-20 steps feCompositeElement/prose-1
+  #4064e88707c3cdb0
+feCompositeElement/prose-23 steps CommonAttributes/prose-18
+  #c01e28ba951631ba
 feConvolveMatrixElement/prose-1 reader
   feConvolveMatrix applies a matrix convolution filter effect. A
 feConvolveMatrixElement/prose-2 head
   A matrix convolution is based on an n-by-m matrix (the convolution
+feConvolveMatrixElement/prose-4 steps feConvolveMatrixElement/prose-3
+  #19e3ca31ec6a98c3
+feConvolveMatrixElement/prose-5 steps feConvolveMatrixElement/prose-3
+  #7ed3428ff865f2a9
 feConvolveMatrixElement/prose-6 reader
   To illustrate, suppose you have a input image which is 5 pixels by 5
 feConvolveMatrixElement/prose-7 reader
@@ -128,60 +352,200 @@ feConvolveMatrixElement/requirement-1 out it asks something of authors, and noth
   Because they operate on pixels, matrix convolutions are inherently
 feConvolveMatrixElement/prose-13 head
   Attribute definitions:
+element-attrdef-order data filter-effects-attributes
+  #e105849b436deb78
 feConvolveMatrixElement/requirement-4 out it asks something of authors, and nothing of who reads what they make
   It is recommended that only small values (e.g., 3) be used; higher values
+feConvolveMatrixElement/requirement-5 steps feConvolveMatrixElement/prose-3
+  #07ff7572bc1cc77e
+feConvolveMatrixElement/prose-16 steps feConvolveMatrixElement/prose-3
+  #25014beaac01688f
 feConvolveMatrixElement/prose-17 reader
   How to behave on invalid number of entries in the value list?
+feConvolveMatrixElement/prose-20 data filter-effects-attributes
+  #ff2d4a2b5d6817cc
+feConvolveMatrixElement/prose-22 issue feconvolvematrix-bias
+  #22e2666786aca437
+feConvolveMatrixElement/requirement-7 steps feConvolveMatrixElement/requirement-6
+  #761129401384bb47
+feConvolveMatrixElement/prose-28 steps feConvolveMatrixElement/prose-27
+  #1d7adcd7c8590191
 feConvolveMatrixElement/prose-29 head
   Original N-by-M image, where m=M-1 and n=N-1:
+feConvolveMatrixElement/prose-30 head
+  #31b69fdd074fa9ed
 feConvolveMatrixElement/prose-31 head
   Extended by two pixels using duplicate:
+feConvolveMatrixElement/prose-32 steps feConvolveMatrixElement/prose-27
+  #bd1a4a4c895b42a3
+feConvolveMatrixElement/prose-33 steps feConvolveMatrixElement/prose-27
+  #55c5dd41035e8896
 feConvolveMatrixElement/prose-34 head
   Extended by two pixels using wrap:
+feConvolveMatrixElement/prose-35 steps feConvolveMatrixElement/prose-27
+  #a7fc897b8ba53d47
+feConvolveMatrixElement/prose-36 steps feConvolveMatrixElement/prose-27
+  #30c50c2b80fe1faa
+element-attrdef-feconvolvematrix-kernelunitlength data filter-effects-attributes
+  #180fe50dfdefc495
+feConvolveMatrixElement/prose-40 steps feConvolveMatrixElement/prose-39
+  #d3f1771e323dff7f
+feConvolveMatrixElement/prose-42 steps feConvolveMatrixElement/prose-44
+  #2e945ada2919bec7
+feConvolveMatrixElement/prose-43 steps feConvolveMatrixElement/prose-44
+  #8ba26883b2f4ac3c
+feConvolveMatrixElement/prose-45 steps feConvolveMatrixElement/prose-44
+  #0fd8edaf83cfa019
 feDiffuseLightingElement/prose-2 reader
   The light map produced by this filter primitive can be combined with a
 feDiffuseLightingElement/requirement-1 out it asks something of authors, and nothing of who reads what they make
   The formulas below make use of 3x3 filters. Because they operate on
+feDiffuseLightingElement/prose-3 steps feConvolveMatrixElement/prose-12
+  #d690325a6f4434aa
+feDiffuseLightingElement/prose-4 head
+  #5865676cfa4365e0
+feDiffuseLightingElement/prose-6 head
+  #236e4286736e3641
 feDiffuseLightingElement/prose-8 head
   where
+feDiffuseLightingElement/prose-9 steps feDiffuseLightingElement/prose-7
+  #b1be4713d2d8fa77
+feDiffuseLightingElement/prose-10 head
+  #4425d1c7d75c3922
+feDiffuseLightingElement/prose-11 steps feDiffuseLightingElement/prose-12
+  #d1def4d6b91e9b38
+feDiffuseLightingElement/prose-15 steps feDiffuseLightingElement/prose-14
+  #7a877a3dbadf7321
+feDiffuseLightingElement/table-2 steps feDiffuseLightingElement/prose-13
+  #e14273b27d7c4d02
+feDiffuseLightingElement/prose-16 head
+  #57d23e868d12fabd
+feDiffuseLightingElement/prose-17 steps feDiffuseLightingElement/prose-20
+  #a5fcc3e52d2817d3
+feDiffuseLightingElement/prose-19 steps feDiffuseLightingElement/prose-20
+  #4eb3ffd2096f87b4
+feDiffuseLightingElement/prose-21 steps feDiffuseLightingElement/prose-20
+  #9f839286ba1307d7
+feDiffuseLightingElement/prose-22 steps feDiffuseLightingElement/prose-23
+  #67aa9ae56ee5bdeb
+feDiffuseLightingElement/prose-24 steps feDiffuseLightingElement/prose-25
+  #dbc9ce7d9fa2b49e
 feDiffuseLightingElement/prose-27 head
   Attribute definitions:
+feDiffuseLightingElement/prose-28 steps feDiffuseLightingElement/prose-12
+  #11dfb34fdd3ed93b
+feDiffuseLightingElement/prose-29 data filter-effects-attributes
+  #443549788475b147
+feDiffuseLightingElement/prose-31 steps feDiffuseLightingElement/prose-1
+  #127eb92f67331cbc
+feDiffuseLightingElement/prose-32 data filter-effects-attributes
+  #443549788475b147
+element-attrdef-fediffuselighting-kernelunitlength data filter-effects-attributes
+  #180fe50dfdefc495
+feDiffuseLightingElement/requirement-2 steps feConvolveMatrixElement/prose-39
+  #151e34e9fae97d31
+feDiffuseLightingElement/prose-34 steps feConvolveMatrixElement/prose-39
+  #d3f1771e323dff7f
 feDisplacementMapElement/prose-1 reader
   Implementations do not match specification.
+feDisplacementMapElement/prose-3 steps feDisplacementMapElement/prose-2
+  #a8f4511186eb06f8
+feDisplacementMapElement/prose-4 steps feDisplacementMapElement/prose-2
+  #1676cdee51afdf31
+feDisplacementMapElement/prose-5 steps feDisplacementMapElement/prose-2
+  #b123265bd6cddf93
 feDisplacementMapElement/prose-6 reader
   This filter can have arbitrary non-localized effect on the input which
+feDisplacementMapElement/prose-7 steps feDisplacementMapElement/prose-2
+  #549f77f0ce391fea
+feDisplacementMapElement/requirement-1 steps feDisplacementMapElement/prose-2
+  #9c381e17cf020418
 feDisplacementMapElement/prose-8 head
   Attribute definitions:
+feDisplacementMapElement/prose-9 steps FilterElement/requirement-1
+  #26932c727b19db39
+feDisplacementMapElement/prose-10 steps feDisplacementMapElement/prose-2
+  #7926f2d1f96e8dbb
+feDisplacementMapElement/prose-16 steps feDisplacementMapElement/prose-13
+  #4291dd1780a51c09
+feDisplacementMapElement/prose-19 steps CommonAttributes/prose-18
+  #4c0bda661382eca4
 feDropShadowElement/prose-1 reader
   This filter creates a drop shadow of the input image. It is a shorthand
 feDropShadowElement/prose-2 head
   The result of a feDropShadow filter primitive is equivalent to the
+feDropShadowElement/requirement-1 steps feDropShadowElement
+  #a2125a46988e6b2f
 feDropShadowElement/prose-3 head
   Attribute definitions:
+feDropShadowElement/prose-4 steps feDropShadowElement
+  #62ff8538eec3d64e
+feDropShadowElement/prose-6 steps feDropShadowElement
+  #96d4b0bbfb5d2df3
+feDropShadowElement/prose-8 steps feDropShadowElement
+  #820611a838b1443f
+feDropShadowElement/prose-10 steps feDropShadowElement
+  #8313a15e649041d0
+element-attrdef-fedropshadow-stddeviation data filter-effects-attributes
+  #21cb3872c743a1b6
+feDropShadowElement/prose-12 steps feDropShadowElement
+  #92398007baf46571
+feDropShadowElement/prose-14 steps feDropShadowElement
+  #6fd125a8b4b8ec00
 FloodColorProperty/prose-2 text svg2#PresentationAttributes
   The flood-color property is a presentation attribute for SVG elements.
 FloodOpacityProperty/prose-2 text svg2#PresentationAttributes
   The flood-opacity property is a presentation attribute for SVG elements.
+feGaussianBlurElement/prose-2 steps feGaussianBlurElement/prose-1
+  #9793ba72886a1426
+feGaussianBlurElement/prose-3 steps feGaussianBlurElement/prose-1
+  #292e4e5172a10b21
 feGaussianBlurElement/prose-4 head
   where
 feGaussianBlurElement/prose-6 head
   and
+feGaussianBlurElement/prose-7 steps feGaussianBlurElement/prose-5
+  #6543c1f2c7315307
+feGaussianBlurElement/prose-8 steps feGaussianBlurElement/prose-5
+  #37cfc2be42fb27e3
 feGaussianBlurElement/prose-10 reader
   Even if only one value is provided for stdDeviation, this can be
+feGaussianBlurElement/prose-13 steps feGaussianBlurElement/prose-14
+  #68e4ae43d4f6c88f
+feGaussianBlurElement/prose-15 steps feGaussianBlurElement/prose-1
+  #fc249a45e0c864fd
+feGaussianBlurElement/requirement-1 steps feGaussianBlurElement/prose-1
+  #816af01039d03de2
 feGaussianBlurElement/prose-16 head
   Attribute definitions:
+element-attrdef-fegaussianblur-stddeviation data filter-effects-attributes
+  #21cb3872c743a1b6
+feGaussianBlurElement/prose-17 steps feGaussianBlurElement/prose-9
+  #dda0c786d1fe2dce
+feGaussianBlurElement/prose-19 steps feGaussianBlurElement/prose-1
+  #a29e86f2096e4f77
+feGaussianBlurElement/prose-22 steps feConvolveMatrixElement/prose-27
+  #677aec90fe65ba0c
 feGaussianBlurElement/prose-23 head
   Original N-by-M image, where m=M-1 and n=N-1:
+feGaussianBlurElement/prose-24 steps feConvolveMatrixElement/prose-27
+  #30c50c2b80fe1faa
 feGaussianBlurElement/prose-27 reader
   The example at the start of this chapter makes use of the feGaussianBlur
 feImageElement/prose-2 reader
   This filter primitive can refer to an external image or can be a
+feImageElement/prose-4 steps feImageElement/prose-1
+  #a31893b5dd46ee7f
+feImageElement/requirement-1 steps feImageElement/prose-1
+  #d152198ea12896b2
 feImageElement/prose-5 head
   Attribute definitions:
 feImageElement/prose-6 reader
   See href attribute.
 feImageElement/prose-10 reader
   See preserveAspectRatio.
+feImageElement/prose-13 steps tainted-filter-primitives/prose-6
+  #e849b198f246499e
 feMergeElement/prose-2 reader
   Many effects produce a number of intermediate layers in order to create
 feMergeElement/prose-3 reader
@@ -192,64 +556,192 @@ feMergeElement/prose-5 reader
   If the topmost image input is SourceGraphic and this feMerge is the last
 feMergeElement/prose-6 reader
   The example at the start of this chapter makes use of the feMerge filter
+feMorphologyElement/prose-1 steps feMorphologyElement/prose-2
+  #f8dbf08a26a57033
+feMorphologyElement/requirement-1 steps feMorphologyElement/prose-2
+  #3ac077399830f327
+feMorphologyElement/prose-3 steps feMorphologyElement/prose-2
+  #093abf94b0ab856d
 feMorphologyElement/prose-4 reader
   Because feMorphology operates on premultipied color values, it will
 feMorphologyElement/prose-5 head
   Attribute definitions:
+feMorphologyElement/prose-6 steps feMorphologyElement/prose-2
+  #438ddb91d34c87ef
+element-attrdef-femorphology-radius data filter-effects-attributes
+  #51ecd06c76ad0be4
 feOffsetElement/prose-2 reader
   This is important for effects like drop shadows.
+feOffsetElement/requirement-1 steps feOffsetElement/prose-1
+  #c338af4e62bfbf48
 feOffsetElement/prose-3 head
   Attribute definitions:
+feOffsetElement/prose-4 steps FilterElement/requirement-1
+  #fd7695736eae2fb4
+feOffsetElement/prose-7 steps FilterElement/requirement-1
+  #78d9391163df9fd9
 feOffsetElement/prose-10 reader
   The example at the start of this chapter makes use of the feOffset filter
+feSpecularLightingElement/prose-1 steps feSpecularLightingElement/prose-3
+  #9eb7d4858a47497f
+feSpecularLightingElement/prose-2 head
+  #236e4286736e3641
 feSpecularLightingElement/prose-4 head
   where
+feSpecularLightingElement/prose-5 steps feSpecularLightingElement/prose-3
+  #5ad5cbb7a842494d
+feSpecularLightingElement/prose-6 steps feDiffuseLightingElement/prose-14
+  #4c271f3eb6ccb4aa
+feSpecularLightingElement/prose-7 steps feSpecularLightingElement/prose-8
+  #7345163cea0e7e73
+feSpecularLightingElement/prose-9 head
+  #48eaf639a0d570ac
+feSpecularLightingElement/prose-10 steps feSpecularLightingElement/prose-3
+  #ca071a86b3f54a27
 feSpecularLightingElement/requirement-1 out it says what others may consider
   The feDiffuseLighting and feSpecularLighting filters will often be
 feSpecularLightingElement/prose-11 head
   Attribute definitions:
+feSpecularLightingElement/prose-12 steps feDiffuseLightingElement/prose-12
+  #11dfb34fdd3ed93b
+feSpecularLightingElement/prose-15 steps feSpecularLightingElement/prose-3
+  #1bad52d8dbf589ad
+feSpecularLightingElement/prose-18 steps feSpecularLightingElement/prose-3
+  #eae8e22a69347115
+element-attrdef-fespecularlighting-kernelunitlength data filter-effects-attributes
+  #180fe50dfdefc495
+feSpecularLightingElement/prose-21 steps feConvolveMatrixElement/prose-39
+  #bef7d79217ec437e
+feSpecularLightingElement/prose-22 steps feConvolveMatrixElement/prose-39
+  #6b91ef219d779cfd
+feSpecularLightingElement/requirement-2 steps feConvolveMatrixElement/prose-39
+  #bd68cb68df6ffac2
+feSpecularLightingElement/prose-24 steps feDiffuseLightingElement/prose-36
+  #f61814aadf70fe01
 feSpecularLightingElement/prose-25 reader
   The example at the start of this chapter makes use of the
+feTileElement/prose-1 steps FilterPrimitiveSubRegion/prose-1
+  #c053da64c50ca2ac
+feTileElement/requirement-1 steps feTileElement/prose-2
+  #21b26220cddca8f6
 feTurbulenceElement/prose-2 reader
   It is possible to create bandwidth-limited noise by synthesizing only one
+feTurbulenceElement/prose-5 steps feTurbulenceElement/prose-4
+  #e506385789903062
+feTurbulenceElement/prose-6 head
+  #ccf416db4b1ddfae
+feTurbulenceElement/prose-7 head
+  #a7fcd5f1757d1e52
 feTurbulenceElement/prose-8 head
   Attribute definitions:
+element-attrdef-feturbulence-basefrequency data filter-effects-attributes
+  #43eb09caa63a2cfd
+feTurbulenceElement/prose-9 steps feTurbulenceElement/prose-1
+  #d17a9622401dea00
+feTurbulenceElement/prose-11 steps feTurbulenceElement/prose-1
+  #e57943cbb22e9e39
+feTurbulenceElement/prose-13 steps feTurbulenceElement/prose-1
+  #850c3850def69f0e
+feTurbulenceElement/prose-15 steps feTurbulenceElement/prose-1
+  #e57943cbb22e9e39
+feTurbulenceElement/prose-17 steps feTurbulenceElement/prose-1
+  #2198422caed0cc02
+feTurbulenceElement/prose-20 steps feTurbulenceElement/prose-1
+  #ff2e425c5f74a154
+feTurbulenceElement/requirement-2 steps feTurbulenceElement/prose-1
+  #60d928fa4da9d793
 ColorInterpolationFiltersProperty/prose-1 head
   The description of the color-interpolation-filters property is as
+ColorInterpolationFiltersProperty/requirement-1 steps FilterPrimitivesOverviewIntro/prose-4
+  #69fada2bf13800ef
+ColorInterpolationFiltersProperty/requirement-2 steps FilterPrimitivesOverviewIntro/prose-4
+  #ebf7d6d81e48b6fb
+ColorInterpolationFiltersProperty/prose-3 steps FilterPrimitivesOverviewIntro/prose-4
+  #6be618d3a054df4d
 ColorInterpolationFiltersProperty/prose-4 text svg2#PresentationAttributes
   The color-interpolation-filters property is a presentation attribute for
 light-source reader
   The following sections define the elements that define a light source,
 feDistantLightElement/prose-1 head
   Attribute definitions:
+feDistantLightElement/prose-2 steps feDiffuseLightingElement/prose-18
+  #772db6ec4549d824
+feDistantLightElement/prose-5 steps feDiffuseLightingElement/prose-18
+  #29bbb61ba9dbef8e
 feDistantLightElement/prose-8 reader
   The following diagram illustrates the angles which azimuth and elevation
 feDistantLightElement/prose-9 reader
   Angles which azimuth and elevation represent
 fePointLightElement/prose-1 head
   Attribute definitions:
+fePointLightElement/prose-2 steps fePointLightElement/prose-8
+  #cf51ab57f5dfc05b
+fePointLightElement/prose-5 steps fePointLightElement/prose-8
+  #83ec1328e84b6c78
 feSpotLightElement/prose-1 head
   Attribute definitions:
+feSpotLightElement/prose-2 steps fePointLightElement/prose-8
+  #cf51ab57f5dfc05b
+feSpotLightElement/prose-5 steps fePointLightElement/prose-8
+  #83ec1328e84b6c78
+feSpotLightElement/prose-8 steps fePointLightElement/prose-8
+  #8914f06d55f6932a
+feSpotLightElement/prose-11 steps fePointLightElement/prose-8
+  #ed22958d2e2159d0
+feSpotLightElement/prose-14 steps fePointLightElement/prose-8
+  #0c14c5e06b72f83f
+feSpotLightElement/prose-17 steps fePointLightElement/prose-8
+  #4fcadd28f2d8bce0
 feSpotLightElement/prose-22 reader
   See section Filter primitive <feDiffuseLighting> for how to use
+feSpotLightElement/prose-24 steps feSpotLightElement/requirement-1
+  #ecfef7625c979e42
 LightingColorProperty/prose-2 text svg2#PresentationAttributes
   The lighting-color property is a presentation attribute for SVG elements.
+FilterCSSImageValue/prose-1 head
+  #8ffceceb075ea9f2
+FilterCSSImageValue/prose-3 steps FilterCSSImageValue/prose-2
+  #849cd5800e1cbff1
 FilterPrimitiveRepresentation/prose-1 head
   Below are the equivalents for each of the filter functions expressed in
+blurEquivalent/prose-1 steps FilterCSSImageValue/prose-2
+  #626b00d6c79cd184
 interpolation-of-filters/prose-1 reader
   Compute distance of filter functions.
 addition/prose-1 reader
   It is possible to combine independent animations of <filter-value-list>s.
+accumulation/prose-1 issue accumulation-of-filters
+  #70b0ef515a3f71b7
 tainted-filter-primitives/prose-1 out how long something takes is not part of what a program does
   It is important that the timing of any filter operation is independent of
+tainted-filter-primitives/requirement-1 head
+  #850436331283d1dc
+tainted-filter-primitives/prose-3 steps tainted-filter-primitives/prose-2
+  #e1d75ba412e1afa4
+tainted-filter-primitives/prose-4 steps tainted-filter-primitives/prose-2
+  #cd26ce7e88affdc5
+tainted-filter-primitives/prose-5 steps tainted-filter-primitives/prose-2
+  #18c2bee3935afa50
+tainted-filter-primitives/prose-7 steps CommonAttributes/prose-27
+  #f1fedbfd9c35ca6f
+tainted-filter-primitives/requirement-2 steps tainted-filter-primitives/prose-2
+  #ea1dbef811c9c39f
+tainted-filter-primitives/requirement-3 steps tainted-filter-primitives/prose-6
+  #74d2b99653f3648b
+tainted-filter-primitives/requirement-4 steps CommonAttributes/prose-27
+  #02beae716029f0c6
 tainted-filter-primitives/requirement-6 out how long something takes is not part of what a program does
   Filter operations must be implemented in such a way that they always take
+fedisplacemnentmap-restrictions/requirement-1 steps feDisplacementMapElement/prose-2
+  #295f89cfca59cfb3
 timing-attack/prose-1 reader
   If any of the above rules are not followed, an attacker could infer
 timing-attack/prose-2 reader
   A timing attack is a method of obtaining information about content that
 AccessBackgroundImage/prose-1 reader
   SVG 1.1 introduced the enable-background property. The property defined
+AccessBackgroundImage/requirement-1 text compositing#propdef-isolation
+  #2712c19f62a93eba
 InterfaceSVGFilterElement/prose-1 head
   Attributes:
 InterfaceSVGFilterPrimitiveStandardAttributes/prose-1 head
@@ -298,8 +790,12 @@ dom-svgfedropshadowelement-setstddeviation head
   `setStdDeviation(stdDeviationX, stdDeviationY)`
 dom-svgfedropshadowelement-setstddeviation-stddeviationx-stddeviationy-stddeviationx head
   `stdDeviationX`
+InterfaceSVGFEDropShadowElement/prose-9 steps InterfaceSVGFEGaussianBlurElement/prose-12
+  #9b135badf283804e
 dom-svgfedropshadowelement-setstddeviation-stddeviationx-stddeviationy-stddeviationy head
   `stdDeviationY`
+InterfaceSVGFEDropShadowElement/prose-10 steps InterfaceSVGFEGaussianBlurElement/prose-12
+  #fcaf6cea8606e01f
 InterfaceSVGFEGaussianBlurElement/prose-1 head
   Constants in group “Edge Mode Values”:
 InterfaceSVGFEGaussianBlurElement/prose-6 head
@@ -310,8 +806,12 @@ dom-svgfegaussianblurelement-setstddeviation head
   `setStdDeviation(stdDeviationX, stdDeviationY)`
 dom-svgfegaussianblurelement-setstddeviation-stddeviationx-stddeviationy-stddeviationx head
   `stdDeviationX`
+InterfaceSVGFEGaussianBlurElement/prose-13 steps InterfaceSVGFEGaussianBlurElement/prose-12
+  #9b135badf283804e
 dom-svgfegaussianblurelement-setstddeviation-stddeviationx-stddeviationy-stddeviationy head
   `stdDeviationY`
+InterfaceSVGFEGaussianBlurElement/prose-14 steps InterfaceSVGFEGaussianBlurElement/prose-12
+  #fcaf6cea8606e01f
 InterfaceSVGFEImageElement/prose-1 head
   Attributes:
 InterfaceSVGFEMergeNodeElement/prose-1 head
@@ -332,3 +832,19 @@ InterfaceSVGFETurbulenceElement/prose-5 head
   Constants in group “Stitch Options”:
 InterfaceSVGFETurbulenceElement/prose-9 head
   Attributes:
+conform-classes/prose-1 head
+  #6b1fb76907bf7d0b
+conform-classes/prose-2 head
+  #57ff21321f55d8fd
+conform-classes/prose-3 head
+  #2feb9bddf0ac84e5
+conform-classes/prose-4 head
+  #939d40bd67ac4bbe
+conform-classes/prose-5 head
+  #6f567c31da118599
+conform-classes/prose-6 head
+  #48cd00b172b8c968
+conform-classes/prose-7 head
+  #a9d11d37bb310d82
+conform-responsible/prose-1 head
+  #c4462b16e8a86b38

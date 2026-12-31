@@ -1,0 +1,413 @@
+# What a color of a style sheet is (CSS Color 4). A color is a color { [[space]], [[components]], [[alpha]], [[form]] }: its space is one of « "srgb", "srgb-linear", "display-p3",
+# "display-p3-linear", "a98-rgb", "prophoto-rgb", "rec2020", "lab", "lch", "oklab", "oklch", "xyz-d50", "xyz-d65", "hsl", "hwb" », its three components are mathematical values or `~none~`, and so
+# is its alpha. `[[form]]` is the syntax it is written in again: "rgb" for every one that resolves to sRGB, else the name of its function. `~currentcolor~` stands for itself.
+#
+# What the parser of CSS gives for a `<color>` is a String for a keyword, hex { [[digits]] }, or color function { [[name]], [[arguments]], [[alpha]], [[has commas]] } with the name in lowercase. An
+# argument is a mathematical value, percentage { [[percentage]] }, dimension { [[value]], [[unit]] }, `~none~` or, first in `color()`, a String; `[[alpha]]` is `~omitted~` when there is none.
+
+prose color-syntax: hex colors
+
+  operation TheColorFor(value)
+    if value is ~failure~ then return ~invalid~
+    if value is a String then return TheColorOfAKeyword(value)
+    if value is a Record and value has field [[digits]] then return TheColorOfHexDigits(value.[[digits]])
+    return TheColorOfAFunction(value)
+
+helper color-syntax: “<color-function> = <rgb()> | <rgba()> | <hsl()> | …”
+
+  operation TheColorOfAFunction(function)
+    if IsAFunctionWellWritten(function) is false then return ~invalid~
+    let name = function.[[name]]
+    if name is one of ("rgb", "rgba") then return TheColorOfRGB(function)
+    if name is one of ("hsl", "hsla") then return TheColorOfHSL(function)
+    if name is "hwb" then return TheColorOfHWB(function)
+    if name is "lab" then return TheColorOfLab(function)
+    if name is "lch" then return TheColorOfLCH(function)
+    if name is "oklab" then return TheColorOfOklab(function)
+    if name is "oklch" then return TheColorOfOkLCh(function)
+    if name is "color" then return TheColorOfTheColorFunction(function)
+    return ~invalid~
+
+prose absolute-color: An absolute color is a <color> whose computed value has an absolute, colorimetric interpretation. This means that the value is not:
+
+  operation IsAnAbsoluteColor(color)
+    if color is ~currentcolor~ or color is ~invalid~ then return false
+    if color is not a Record or color has field [[name]] then return false else return true
+
+helper color-syntax: a color with what every syntax gives it
+
+  operation AColor(space, components, alpha, form)
+    return color { [[space]]: space, [[components]]: components, [[alpha]]: alpha, [[form]]: form }
+
+# The two ways to write a function.
+
+prose legacy-color-syntax: For Web compatibility, the syntactic forms of rgb(), rgba(), hsl(), and hsla(), (those defined in earlier specifications) also support a legacy color syntax which has the following differences:
+
+  operation IsAFunctionWellWritten(function)
+    let count = #listLength(function.[[arguments]])
+    if function.[[name]] is "color" then return IsColorFunctionWellWritten(function)
+    if count is not 3 then return false
+    if function.[[has commas]] is false then return true
+    if SupportsLegacySyntax(function.[[name]]) is false then return false
+    return IsLegacySyntaxKept(function)
+
+prose support-legacy-color-syntax: The functions that support legacy color syntax are:
+
+  operation SupportsLegacySyntax(name)
+    if name is one of ("rgb", "rgba", "hsl", "hsla") then return true else return false
+
+prose color-syntax-legacy: the none value is not allowed
+
+  operation IsLegacySyntaxKept(function)
+    if function.[[arguments]] contains ~none~ or function.[[alpha]] is ~none~ then return false
+    return HasOneKindOfComponents(function)
+
+prose color-syntax-legacy: color components must be specified using either all-<percentage> or all-<number>, they can not be mixed.
+
+  operation HasOneKindOfComponents(function)
+    let parts = function.[[arguments]]
+    if function.[[name]] is one of ("hsl", "hsla") then
+      if IsAPercentage(parts[1]) is true and IsAPercentage(parts[2]) is true then return true else return false
+    if IsAPercentage(parts[0]) is IsAPercentage(parts[1]) and IsAPercentage(parts[1]) is IsAPercentage(parts[2]) then return true
+    return false
+
+
+prose color-function: An <ident> denoting one of the predefined color spaces (such as display-p3) Individual predefined color spaces may further restrict whether <number>s or <percentage>s or both, may be used.
+
+  operation IsColorFunctionWellWritten(function)
+    if function.[[has commas]] is true or #listLength(function.[[arguments]]) is not 4 then return false
+    if function.[[arguments]][0] is a String then return true else return false
+
+# Numbers, percentages, angles, and `none`.
+
+prose missing: For all other purposes, a missing component behaves as a zero value, in the appropriate unit for that component: 0, 0%, or 0deg. This includes rendering the color directly, converting it to another color space, performing computations on the color component values, etc.
+
+  operation ZeroForNone(component)
+    if component is ~none~ then return 0 else return component
+
+helper rgb-functions: “Percent reference range”: a percentage as the number that 100% stands for
+
+  operation TheNumberFor(value, whole)
+    if IsAPercentage(value) is true then return value.[[percentage]] * whole / 100
+    return value
+
+helper rgb-functions: a component “clamped to the ranges defined here at parsed-value time”
+
+  operation TheNumberBetween(value, whole, least, greatest)
+    let number = TheNumberFor(value, whole)
+    if number is ~none~ then return number
+    return #clamp(number, least, greatest)
+
+prose alpha-syntax: Unless otherwise specified, an <alpha-value> component of a color defaults to 100% when omitted. Values outside the range [0,1] are not invalid, but are clamped to that range at parsed-value time.
+
+  operation TheAlphaOf(function)
+    if function.[[alpha]] is ~omitted~ then return 1
+    return TheNumberBetween(function.[[alpha]], 1, 0, 1)
+
+prose hue-syntax: Because this value is so often given in degrees, the argument can also be given as a number, which is interpreted as a number of degrees and is the canonical unit.
+
+  operation TheHueOf(value)
+    if value is ~none~ then return ~none~
+    if value is a mathematical value then return TheNormalizedHue(value)
+    return TheNormalizedHue(value.[[value]] * TheDegreesOfAUnit(value.[[unit]]))
+
+prose hue-syntax: This number is normalized to the range [0,360).
+
+  operation TheNormalizedHue(degrees)
+    return degrees modulo 360
+
+helper hue-syntax: “<angle>”, in degrees
+
+  operation TheDegreesOfAUnit(unit)
+    if unit is "grad" then return 9 / 10
+    if unit is "turn" then return 360
+    if unit is "rad" then return 180 / Pi()
+    return 1
+
+# rgb() and rgba().
+
+prose rgb-functions: The first three arguments specify the r, g and b (red, green, and blue) components of the color, respectively. 0% represents the minimum value for that color component in the sRGB gamut, and 100% represents the maximum value.
+
+  operation TheColorOfRGB(function)
+    let components = « »
+    for each part in function.[[arguments]] do #append(TheComponentOfRGB(part), components)
+    return AColor("srgb", components, TheAlphaOf(function), "rgb")
+
+prose rgb-functions: Values outside these ranges are not invalid, but are clamped to the ranges defined here at parsed-value time.
+
+  operation TheComponentOfRGB(value)
+    let number = TheNumberBetween(value, 255, 0, 255)
+    if number is ~none~ then return number
+    return InEightBits(number) / 255
+
+open css-serialization-of-srgb: The precision with which sRGB component values are retained, and thus the number of significant figures in the serialized value, is not defined in this specification, but must at least be sufficient to round-trip eight bit values. Values must be rounded towards +∞, not truncated.
+  chosen: 8 bits, the nearest and the greater one of two, as all three engines keep every color that resolves to sRGB
+
+  operation InEightBits(number)
+    return #floor(number + 1 / 2)
+
+helper hsl-to-rgb: a color that is computed from others, with its three bytes
+
+  operation AnSRGBColor(red, green, blue, alpha)
+    let components = « »
+    for each part in « red, green, blue » do #append(InEightBits(255 * #clamp(part, 0, 1)) / 255, components)
+    return AColor("srgb", components, alpha, "rgb")
+
+# Hexadecimal digits.
+
+prose hex-notation: The first pair of digits, interpreted as a hexadecimal number, specifies the red component of the color, where 00 represents the minimum value and ff (255 in decimal) represents the maximum. The next pair of digits, interpreted in the same way, specifies the green component, and the last pair specifies the blue. The alpha component of the color is fully opaque.
+
+  operation TheColorOfHexDigits(digits)
+    let count = #stringLength(digits)
+    if count is one of (3, 4) then return TheColorOfHexDigits(EachDigitTwice(digits))
+    if count is not one of (6, 8) or HasOnlyHexDigits(digits) is false then return ~invalid~
+    let red = ThePairAt(digits, 0)
+    let green = ThePairAt(digits, 2)
+    let blue = ThePairAt(digits, 4)
+    return AColor("srgb", « red / 255, green / 255, blue / 255 », TheAlphaOfHexDigits(digits), "rgb")
+
+prose hex-notation: The first 6 digits are interpreted identically to the 6-digit notation. The last pair of digits, interpreted as a hexadecimal number, specifies the alpha component of the color, where 00 represents a fully transparent color and ff represent a fully opaque color.
+
+  operation TheAlphaOfHexDigits(digits)
+    if #stringLength(digits) = 6 then return 1
+    return ThePairAt(digits, 6) / 255
+
+prose hex-notation: This is a shorter variant of the 6-digit notation. The first digit, interpreted as a hexadecimal number, specifies the red component of the color, where 0 represents the minimum value and f represents the maximum. The next two digits represent the green and blue components, respectively, in the same way. The alpha component of the color is fully opaque.
+
+  operation EachDigitTwice(digits)
+    let result = ""
+    for each index in TheExclusiveRange(0, #stringLength(digits))
+      let digit = CodeUnitSubstringByPositions(digits, index, index + 1)
+      set result = #stringConcat(result, digit, digit)
+    return result
+
+helper hex-notation: “hexadecimal digits”
+
+  operation HasOnlyHexDigits(digits)
+    for each c in StringToCodePoints(digits)
+      if IsAnASCIIHexDigit(c) is false then return false
+    return true
+
+helper hex-notation: two digits, “interpreted as a hexadecimal number”
+
+  operation ThePairAt(digits, index)
+    return 16 * TheValueOfAHexDigit(CodeUnitSubstringByPositions(digits, index, index + 1)) + TheValueOfAHexDigit(CodeUnitSubstringByPositions(digits, index + 1, index + 2))
+
+helper hex-notation: “digits 0-9 or letters a-f (the case of the letters doesn't matter …)”
+
+  operation TheValueOfAHexDigit(digit)
+    let digits = "0123456789abcdef"
+    for each value in TheExclusiveRange(0, 16)
+      if CodeUnitSubstringByPositions(digits, value, value + 1) is AsciiLowercase(digit) then return value
+    return 0
+
+# Names.
+
+prose typedef-named-color: CSS defines a large set of named colors, so that common colors can be written and read more easily. A <named-color> is written as an <ident>, accepted anywhere a <color> is. As usual for CSS-defined <ident>s, all of these keywords are ASCII case-insensitive.
+
+  operation TheColorOfAKeyword(word)
+    let name = AsciiLowercase(word)
+    if name is "currentcolor" then return ~currentcolor~
+    if name is "transparent" then return TransparentBlack()
+    if #isInTable(~named-colors/table-1~, "Color name", name) then return TheColorOfHexDigits(CodeUnitSubstringToTheEnd(#tableValue(~named-colors/table-1~, "Color name", name, "Hex rgb"), 1))
+    return TheColorOfASystemColor(name)
+
+prose transparent-black: For easy reference in other specifications, opaque black is defined as the color rgb(0 0 0 / 100%); transparent black is the same color, but fully transparent—​i.e. rgb(0 0 0 / 0%).
+
+  operation TransparentBlack()
+    return AColor("srgb", « 0, 0, 0 », 0, "rgb")
+
+prose opaque-black: For easy reference in other specifications, opaque black is defined as the color rgb(0 0 0 / 100%); transparent black is the same color, but fully transparent—​i.e. rgb(0 0 0 / 0%).
+
+  operation OpaqueBlack()
+    return AColor("srgb", « 0, 0, 0 », 1, "rgb")
+
+prose typedef-system-color: However, in forced colors mode, most colors on the page are forced into a restricted, user-chosen palette, see CSS Color Adjustment 1 § 5.2 Forced Colors Mode Color Palettes. The <system-color> keywords expose these user-chosen colors so that the rest of the page can integrate with this restricted palette.
+
+  operation TheColorOfASystemColor(name)
+    let current = TheSystemColorFor(name)
+    if current is ~none~ then return ~invalid~
+    return system color { [[name]]: current }
+
+prose deprecated-system-colors: User agents must support these keywords, and to mitigate fingerprinting must map them to the (undeprecated) system colors as listed below. Authors must not use these keywords.
+
+  operation TheSystemColorFor(name)
+    if name is one of ("accentcolor", "accentcolortext", "activetext", "buttonborder", "buttonface", "buttontext", "canvas", "canvastext", "field", "fieldtext", "graytext", "highlight", "highlighttext", "linktext", "mark", "marktext", "selecteditem", "selecteditemtext", "visitedtext") then return name
+    if name is one of ("activeborder", "inactiveborder", "threeddarkshadow", "threedhighlight", "threedlightshadow", "threedshadow", "windowframe") then return "buttonborder"
+    if name is one of ("activecaption", "appworkspace", "background", "inactivecaption", "infobackground", "menu", "scrollbar", "window") then return "canvas"
+    if name is one of ("buttonhighlight", "buttonshadow", "threedface") then return "buttonface"
+    if name is one of ("captiontext", "infotext", "menutext", "windowtext") then return "canvastext"
+    if name is "inactivecaptiontext" then return "graytext"
+    return ~none~
+
+# hsl() and hwb().
+
+prose the-hsl-notation: HSL colors resolve to sRGB.
+
+  operation TheColorOfHSL(function)
+    let hue = TheHueOf(function.[[arguments]][0])
+    let saturation = TheSaturationOf(function.[[arguments]][1])
+    let lightness = TheNumberFor(function.[[arguments]][2], 100)
+    let alpha = TheAlphaOf(function)
+    if « hue, saturation, lightness, alpha » contains ~none~ then return AColor("hsl", « hue, saturation, lightness », alpha, "hsl")
+    let (red, green, blue) = HslToRgb(hue, saturation, lightness)
+    return AnSRGBColor(red, green, blue, alpha)
+
+prose the-hsl-notation: For historical reasons, if the saturation is less than 0% it is clamped to 0% at parsed-value time, before being converted to an sRGB color.
+
+  operation TheSaturationOf(value)
+    let saturation = TheNumberFor(value, 100)
+    if saturation is ~none~ then return saturation
+    return #max(0, saturation)
+
+helper hsl-to-rgb: `hslToRgb` of the sample code
+
+  operation HslToRgb(hue, sat, light)
+    return « HslComponent(0, hue, sat / 100, light / 100), HslComponent(8, hue, sat / 100, light / 100), HslComponent(4, hue, sat / 100, light / 100) »
+
+helper hsl-to-rgb: its function `f`
+
+  operation HslComponent(n, hue, sat, light)
+    let k = (n + hue / 30) modulo 12
+    let a = sat * #min(light, 1 - light)
+    return light - a * #max(0 - 1, #min(k - 3, 9 - k, 1))
+
+prose the-hwb-notation: HWB colors resolve to sRGB.
+
+  operation TheColorOfHWB(function)
+    let hue = TheHueOf(function.[[arguments]][0])
+    let white = TheNumberFor(function.[[arguments]][1], 100)
+    let black = TheNumberFor(function.[[arguments]][2], 100)
+    let alpha = TheAlphaOf(function)
+    if « hue, white, black, alpha » contains ~none~ then return AColor("hwb", « hue, white, black », alpha, "hwb")
+    let (red, green, blue) = HwbToRgb(hue, white, black)
+    return AnSRGBColor(red, green, blue, alpha)
+
+prose the-hwb-notation: If the sum white+black is greater than or equal to 100%, it defines an achromatic color, i.e. a shade of gray; when converted to sRGB the R, G and B values are identical and have the value white / (white + black).
+
+  operation HwbToRgb(hue, white, black)
+    if white + black >= 100 then
+      let gray = white / (white + black)
+      return « gray, gray, gray »
+    let rgb = HslToRgb(hue, 100, 50)
+    let part = 1 - white / 100 - black / 100
+    return « rgb[0] * part + white / 100, rgb[1] * part + white / 100, rgb[2] * part + white / 100 »
+
+# Lab, LCH, Oklab and OkLCh.
+
+prose valdef-lab-lab: In Lab, the first argument specifies the CIE Lightness, L. This is a number between 0% or 0 and 100% or 100. Values less than 0% or 0 must be clamped to 0% at parsed-value time; values greater than 100% or 100 are clamped to 100% at parsed-value time.
+
+  operation TheColorOfLab(function)
+    let parts = function.[[arguments]]
+    return AColor("lab", « TheNumberBetween(parts[0], 100, 0, 100), TheNumberFor(parts[1], 125), TheNumberFor(parts[2], 125) », TheAlphaOf(function), "lab")
+
+prose valdef-lch-lch: In CIE LCH the first argument specifies the CIE Lightness L, interpreted identically to the Lightness argument of lab().
+
+  operation TheColorOfLCH(function)
+    let parts = function.[[arguments]]
+    return AColor("lch", « TheNumberBetween(parts[0], 100, 0, 100), TheChromaOf(parts[1], 150), TheHueOf(parts[2]) », TheAlphaOf(function), "lch")
+
+prose specifying-oklab-oklch: The second argument is the chroma C. Its minimum useful value is 0, while its maximum is theoretically unbounded (but in practice does not exceed 0.5). If the provided value is negative, it is clamped to 0 at parsed-value time.
+
+  operation TheChromaOf(value, whole)
+    let chroma = TheNumberFor(value, whole)
+    if chroma is ~none~ then return chroma
+    return #max(0, chroma)
+
+prose valdef-oklab-oklab: In Oklab the first argument specifies the Oklab Lightness. This is a number between 0% or 0 and 100% or 1.0.
+
+  operation TheColorOfOklab(function)
+    let parts = function.[[arguments]]
+    return AColor("oklab", « TheNumberBetween(parts[0], 1, 0, 1), TheNumberFor(parts[1], 0.4), TheNumberFor(parts[2], 0.4) », TheAlphaOf(function), "oklab")
+
+prose valdef-oklch-oklch: In OkLCh the first argument specifies the OkLCh Lightness L, interpreted identically to the Lightness argument of oklab().
+
+  operation TheColorOfOkLCh(function)
+    let parts = function.[[arguments]]
+    return AColor("oklch", « TheNumberBetween(parts[0], 1, 0, 1), TheChromaOf(parts[1], 0.4), TheHueOf(parts[2]) », TheAlphaOf(function), "oklch")
+
+# color().
+
+prose color-function: The three parameter values that the color space takes (RGB or XYZ values).
+
+  operation TheColorOfTheColorFunction(function)
+    let space = ThePredefinedSpaceNamed(AsciiLowercase(function.[[arguments]][0]))
+    if space is ~none~ then return ~invalid~
+    let components = « »
+    for each part in #drop(function.[[arguments]], 1) do #append(TheNumberFor(part, 1), components)
+    return AColor(space, components, TheAlphaOf(function), "color")
+
+prose color-function: If the <ident> names a non-existent color space (a name that does not match one of the predefined color spaces), this argument represents an invalid color.
+
+  operation ThePredefinedSpaceNamed(name)
+    if name is one of ("srgb", "srgb-linear", "display-p3", "display-p3-linear", "a98-rgb", "prophoto-rgb", "rec2020", "xyz-d50", "xyz-d65") then return name
+    return TheXYZSpaceNamed(name)
+
+helper predefined-xyz: “xyz-d65 and xyz”: two names of one space
+
+  operation TheXYZSpaceNamed(name)
+    if name is "xyz" then return "xyz-d65" else return ~none~
+
+# Opacity, and images.
+
+prose transparency: Represented as a <number>, the useful range of the value is 0 (representing full transparency) to 1 (representing full opacity). It can also be written as a <percentage>, which computes to the equivalent <number> (0% to 0, 100% to 1).
+
+  operation TheOpacityFor(value)
+    return TheNumberFor(value, 1)
+
+prose transparency: Opacity values outside the range [0,1] are not invalid, and are preserved in specified values, but are clamped to the range [0, 1] in computed values.
+
+  operation TheComputedOpacityFor(value)
+    return #clamp(TheOpacityFor(value), 0, 1)
+
+prose tagged-image: An tagged image is an image that is explicitly assigned a color profile, as defined by the image format. This is usually done by including an International Color Consortium (ICC) profile.
+
+  operation TheSpaceOfAnImage(image)
+    if image has field [[color profile]] and IsAProfileValid(image.[[color profile]]) is true then return image.[[color profile]]
+    return TheSpaceOfAnUntaggedImage(image)
+
+prose untagged-image: An untagged image is an image that is not explicitly assigned a color profile, as defined by the image format.
+
+  operation TheSpaceOfAnUntaggedImage(image)
+    if image has field [[is a video]] and image.[[is a video]] is true then return TheSpaceOfAnUntaggedVideo(image.[[height]])
+    return "srgb"
+
+prose untagged-video: This rule does not apply to untagged videos, since untagged video should be presumed to be in an ITU-defined color space.
+
+  operation TheSpaceOfAnUntaggedVideo(lines)
+    if lines < 720 then return ~BT.601~
+    return TheSpaceOfALargerVideo(lines)
+
+prose untagged: At 720p, it is SMPTE ST 296 (same colorimetry as 709)
+
+  operation TheSpaceOfALargerVideo(lines)
+    if lines < 2160 then return ~BT.709~ else return ~BT.2020~
+
+# What a page in quirks mode may write.
+
+prose quirky-color: A <quirky-color> can be represented as a <number-token>, <dimension-token>, or <ident-token>, according to the following rules:
+
+  operation TheQuirkyColorOf(token)
+    if token.[[kind]] is ~ident~ then return TheQuirkyColorOfLetters(token.[[value]])
+    if token.[[kind]] is not one of (~number~, ~dimension~) or token.[[is an integer]] is false then return ~invalid~
+    let digits = ! ToString(#toNumber(token.[[value]]))
+    if token.[[kind]] is ~dimension~ then set digits = #stringConcat(digits, token.[[unit]])
+    return TheColorOfHexDigits(WithZerosInFront(digits))
+
+prose quirky-color: If it's an <ident-token>, the token's representation must contain exactly 3 or 6 characters, all hexadecimal digits. It represents a <hex-color> with the same value.
+
+  operation TheQuirkyColorOfLetters(letters)
+    if #stringLength(letters) is one of (3, 6) and HasOnlyHexDigits(letters) is true then return TheColorOfHexDigits(letters)
+    return ~invalid~
+
+prose quirky-color: Serialize the integer's value. If the serialization has less than 6 characters, prepend *"0"* characters to it until it is 6 characters long. It represents a <hex-color> with the same value.
+
+  operation WithZerosInFront(digits)
+    let result = digits
+    while #stringLength(result) < 6 do set result = #stringConcat("0", result)
+    if #stringLength(result) > 6 then return "" else return result
+
+prose typedef-quirky-color: When CSS is being parsed in quirks mode, <quirky-color> is a type of <color> that is only valid in certain properties:
+
+  operation TakesAQuirkyColor(property)
+    if property is one of ("background-color", "border-color", "border-top-color", "border-right-color", "border-bottom-color", "border-left-color", "color") then return true else return false

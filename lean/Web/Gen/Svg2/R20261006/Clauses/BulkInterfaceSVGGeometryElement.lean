@@ -18,10 +18,10 @@ def «SVGGeometryElement.getPointAtLength» : Alg :=
     body := .steps
       [
         .if_ 0x01
-          (.and
-            [
-              .is (.call n%"IsANonRenderedElement" [.var n%"thisObject"]) (.lit (.bool true)),
-              .is (.call n%"CanTheTotalLengthBeComputed" [.var n%"thisObject"]) (.lit (.bool false))])
+          (.is
+            (.call n%"HasNoItems"
+              [.field (.call n%"TheEquivalentPathOf" [.var n%"thisObject"]) n%"subpaths"])
+            (.lit (.bool true)))
           [
             .return_ 0x0100
               (.call n%"ThrowCompletion"

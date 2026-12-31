@@ -1,0 +1,195 @@
+<!doctype html><meta charset="utf-8">
+<!--
+  Spec 065 FR11: how CSS Color 4 is read, converted, mixed and written, on a page and on a canvas.
+
+  `POST /answer` gets the answers as JSON. What each browser sent on Dec 31 2026 stands beside it.
+-->
+<title>What CSS Color 4 gives: how colors are read, converted, mixed and written, on a page and on a canvas</title>
+<body><script>
+const say = {}, put = (group, name, value) => { (say[group] ??= {})[name] = value; };
+const e = document.body.appendChild(document.createElement("div")), child = e.appendChild(document.createElement("b"));
+const ask = (group, name, f) => { try { put(group, name, String(f())); } catch (error) { put(group, name, error.name); } };
+const both = (v, p = "color") => { e.style.cssText = ""; e.style.setProperty(p, v); const said = e.style.getPropertyValue(p); return said + (said === "" ? "" : " | " + getComputedStyle(e).getPropertyValue(p)); };
+const list = (group, text, p) => { for (const v of text.trim().split("\n").map((l) => l.trim()).filter((l) => l)) ask(group, v, () => both(v, p)); };
+list("rgb", `rgb(255 0 0)
+rgb(300 -10 12.5)
+rgb(127.5 0.4 0.5)
+rgb(50% 0% 100%)
+rgb(50.2% 33.3% 66.6%)
+rgb(1 2 3 / .5)
+rgb(1 2 3 / 50%)
+rgb(1 2 3 / 0.501)
+rgb(1 2 3 / 2)
+rgb(1 2 3 / -1)
+rgb(1 2 3 / .999)
+rgb(1 2 3 / .004)
+rgb(1,2,3)
+rgb(1,2,3,.5)
+rgba(1,2,3)
+rgb(1%,2%,3%)
+rgb(1%,2,3)
+rgb(1% 2 3)
+rgb(1, 2 3)
+rgb(1 2 3, .5)
+rgb(1,2,3 / .5)
+rgb(none 2 3)
+rgb(1 2 3 / none)
+rgb(none,2,3)
+rgb(none none none / none)
+rgb(1e2 2 3)
+rgb(+1 2 3)
+RGB(1 2 3)
+rgb(1 2)
+rgb(1 2 3 4)
+rgb( 1  2   3 )
+rgb(calc(1 + 1) 2 3)
+rgb(calc(infinity) 0 calc(-infinity))
+rgb(calc(NaN) 0 0)
+rgb(1deg 2 3)
+rgb(1 2 3 /.5)
+rgb(1/**/2/**/3)
+rgb(1 2 3
+rgba(1 2 3 / 100%)
+rgb(254.5 253.5 252.5)
+rgb(0.5 1.5 2.5)`);
+list("hex", `#abc
+#ABCD
+#a1b2c3
+#A1B2C3d4
+#abcde
+#abcg
+#12345678
+#0000
+#00000080
+#00000033
+#000000fe
+#1
+abc`);
+list("names", `red
+ReD
+rebeccapurple
+transparent
+TRANSPARENT
+currentcolor
+currentColor
+grey
+gray
+lightgoldenrodyellow
+notacolor
+red blue`);
+list("hsl", `hsl(120 100% 50%)
+hsl(120 100 50)
+hsl(120deg 100% 50%)
+hsl(0.5turn 100% 50%)
+hsl(-120 100% 50%)
+hsl(480 100% 50%)
+hsl(120, 100%, 50%)
+hsl(120, 100, 50)
+hsla(120, 100%, 50%, .5)
+hsl(120 100% 50% / .5)
+hsl(120 -50% 50%)
+hsl(120 150% 50%)
+hsl(120 100% 150%)
+hsl(120 100% -10%)
+hsl(none 100% 50%)
+hsl(120 none 50%)
+hsl(120 100% none)
+hsl(120 100% 50% / none)
+hsla(none 50% 40% / .5)
+hsl(1.5rad 33% 66%)
+hsl(100grad 33% 66%)
+hsl(210 0% 50%)
+hsl(20 33.3% 44.4%)
+hsl(700 200% 50%)
+hsl(calc(60 * 2) 100% 50%)`);
+list("hwb", `hwb(120 0% 0%)
+hwb(120 20% 30%)
+hwb(120 20 30)
+hwb(120 60% 60%)
+hwb(120 100% 0%)
+hwb(120 150% 50%)
+hwb(120 -10% 0%)
+hwb(none 20% 30%)
+hwb(120 none 30%)
+hwb(120 20% 30% / none)
+hwb(120, 20%, 30%)
+hwb(120 20% 30% / .25)`);
+list("lab", `lab(50 20 30)
+lab(50% 20% 30%)
+lab(150 200 -200)
+lab(-10 20 30)
+lab(0 20 30)
+lab(100 20 30)
+lab(50 20 30 / .5)
+lab(50 none 30)
+lab(none none none / none)
+lab(50.12345678 20.5 -30.123456789)
+lab(50, 20, 30)
+lch(50 30 120)
+lch(50% 30% 120deg)
+lch(50 -30 120)
+lch(50 0 120)
+lch(50 30 none)
+lch(50 30 480)
+lch(50 30 -90)
+lch(150 30 120)
+lch(50 none 120 / 25%)
+oklab(.5 .1 -.1)
+oklab(50% 25% -25%)
+oklab(1.5 .1 .1)
+oklab(-1 .1 .1)
+oklab(.5 .1 none)
+oklch(.5 .1 120)
+oklch(50% 25% 120)
+oklch(.5 -.1 120)
+oklch(.5 0 120)
+oklch(.5 .1 400)
+oklch(.5 .1 120 / .33)
+OKLCH(.5 .1 120)
+lab(calc(infinity) 0 0)
+lab(50 calc(infinity) 0)
+oklch(.5 .1 calc(infinity * 1deg))`);
+list("color()", `color(srgb 1 0 0)
+color(srgb 100% 0% 0%)
+color(srgb 1.5 -0.5 0.123456789)
+color(srgb 1 0)
+color(srgb 1 0 0 0)
+color(srgb 1 0 0 / .5)
+color(srgb none 0 0)
+color(srgb 1 0 0 / none)
+color(SRGB 1 0 0)
+color(srgb-linear .5 .5 .5)
+color(display-p3 1 0 0)
+color(display-p3-linear 1 0 0)
+color(a98-rgb 1 0 0)
+color(prophoto-rgb 1 0 0)
+color(rec2020 1 0 0)
+color(xyz .1 .2 .3)
+color(xyz-d50 .1 .2 .3)
+color(xyz-d65 10% 20% 30%)
+color(rec2100-pq 1 0 0)
+color(nonsense 1 0 0)
+color(srgb, 1, 0, 0)
+color(srgb 1e-7 0 0)
+color(srgb 0.3333333333 0.66666666666 1)
+color(srgb 123456.789 0 0)`);
+for (const v of ["AccentColor", "AccentColorText", "ActiveText", "ButtonBorder", "ButtonFace", "ButtonText", "Canvas", "CanvasText", "Field", "FieldText", "GrayText", "Highlight", "HighlightText", "LinkText", "Mark", "MarkText", "SelectedItem", "SelectedItemText", "VisitedText", "ActiveBorder", "ActiveCaption", "AppWorkspace", "Background", "ButtonHighlight", "ButtonShadow", "CaptionText", "InactiveBorder", "InactiveCaption", "InactiveCaptionText", "InfoBackground", "InfoText", "Menu", "MenuText", "Scrollbar", "ThreeDDarkShadow", "ThreeDFace", "ThreeDHighlight", "ThreeDLightShadow", "ThreeDShadow", "Window", "WindowFrame", "WindowText"]) { ask("system colors", v, () => both(v)); ask("system colors, dark", v, () => { e.style.cssText = "color-scheme: dark; color: " + v; return getComputedStyle(e).color; }); }
+for (const v of [".5", "50%", "2", "-1", "150%", "1e-3", "calc(50%)", "calc(2)", ".12345678", "none"]) ask("opacity", v, () => both(v, "opacity"));
+// What a color becomes on a canvas, which has bytes of one space.
+const c = document.createElement("canvas").getContext("2d", { willReadFrequently: true }), p3 = document.createElement("canvas").getContext("2d", { colorSpace: "display-p3", willReadFrequently: true });
+const paint = (x, v) => { x.fillStyle = "#010203"; x.fillStyle = v; const kept = x.fillStyle; x.globalCompositeOperation = "copy"; x.fillRect(0, 0, 1, 1); return kept + " " + [...x.getImageData(0, 0, 1, 1).data].join(); };
+for (const v of `red|#ABCDEF|rgb(1 2 3 / .5)|rgb(1 2 3 / .501)|hsl(120 50% 30%)|hwb(200 20% 30%)|hsl(none 50% 30%)|rgb(none 2 3)|lab(50 20 30)|lab(50 80 -80)|lab(29.2345% 39.3825 20.0664)|lab(52.2345% 40.1645 59.9971)|lab(60.2345% -5.3654 58.956)|lch(52.2345% 72.2 56.2)|oklab(40.101% 0.1147 0.0453)|oklab(59.686% 0.1009 0.1192)|oklab(65.125% -0.0320 0.1274)|oklch(59.686% 0.15619 49.7694)|oklch(.7 .3 150)|oklch(1.2 .1 30)|oklab(-.1 .2 0)|color(srgb .5 .25 .75)|color(srgb 1.2 -.2 .5)|color(srgb-linear .5 .25 .75)|color(display-p3 .5 .25 .75)|color(display-p3 1 0 0)|color(display-p3-linear .5 .25 .75)|color(a98-rgb .5 .25 .75)|color(a98-rgb -.2 .5 .5)|color(prophoto-rgb .5 .25 .75)|color(prophoto-rgb .01 .5 .5)|color(rec2020 .5 .25 .75)|color(rec2020 -.1 .5 .5)|color(xyz .3 .4 .5)|color(xyz-d50 .3 .4 .5)|color(xyz-d65 .1 .05 .4)|transparent|currentcolor|color(srgb none .5 .5)|color(srgb .5 .5 .5 / none)|canvastext|buttonface`.split("|")) { ask("on a canvas", v, () => paint(c, v)); ask("on a P3 canvas", v, () => paint(p3, v)); }
+// With numbers of 16 bits nothing is cut off.
+ask("numbers", "there", () => { const x = new OffscreenCanvas(1, 1).getContext("2d", { colorType: "float16" }), out = []; for (const v of ["color(srgb 1.2 -.2 .5)", "color(display-p3 1 0 0)", "lab(50 80 -80)", "oklch(.7 .3 150)", "color(rec2020 .5 .25 .75)", "color(prophoto-rgb .5 .25 .75)", "color(a98-rgb .5 .25 .75)", "color(xyz-d50 .3 .4 .5)", "color(srgb-linear .5 .25 .75)", "color(display-p3-linear .5 .25 .75)"]) { x.globalCompositeOperation = "copy"; x.fillStyle = v; x.fillRect(0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1, { pixelFormat: "rgba-float16" }).data; out.push(v + " = " + [...d].slice(0, 3).map((n) => n.toFixed(4)).join(",")); } return out.join("; "); });
+// Mixed: a transition's value, and a gradient that says its space.
+const mix = (how, a, b, t = .3) => { e.style.cssText = ""; child.style.cssText = ""; const g = `color-mix(${how}, ${a} ${100 - 100 * t}%, ${b})`; child.style.color = g; return getComputedStyle(child).color; };
+for (const [how, a, b] of [["in srgb", "red", "blue"], ["in srgb", "rgb(255 0 0 / .5)", "blue"], ["in srgb-linear", "red", "blue"], ["in display-p3", "red", "blue"], ["in display-p3-linear", "red", "blue"], ["in a98-rgb", "red", "blue"], ["in prophoto-rgb", "red", "blue"], ["in rec2020", "red", "blue"], ["in xyz", "red", "blue"], ["in xyz-d50", "red", "blue"], ["in lab", "red", "blue"], ["in oklab", "red", "blue"], ["in lch", "red", "blue"], ["in oklch", "red", "blue"], ["in oklch longer hue", "red", "blue"], ["in oklch increasing hue", "red", "blue"], ["in oklch decreasing hue", "red", "blue"], ["in hsl", "red", "blue"], ["in hwb", "red", "blue"], ["in hsl longer hue", "red", "blue"], ["in oklch", "red", "white"], ["in lch", "gray", "blue"], ["in hsl", "gray", "blue"], ["in hwb", "white", "blue"], ["in oklch", "transparent", "blue"], ["in srgb", "rgb(none 100 100)", "rgb(200 0 0)"], ["in oklch", "oklch(.5 .1 none)", "oklch(.7 .2 90)"], ["in oklch", "oklch(.5 .1 none)", "oklch(.7 .2 none)"], ["in lch", "oklch(.5 .1 none)", "lch(70 40 90)"], ["in oklab", "oklch(none .1 90)", "oklab(.7 .1 .1)"], ["in lch", "lab(none 20 30)", "lch(70 40 90)"], ["in srgb", "color(xyz none .2 .3)", "color(srgb 1 .5 .5)"], ["in hsl", "hwb(none 20% 30%)", "hsl(90 50% 50%)"], ["in lab", "color(srgb 1 0 0 / none)", "lab(50 0 0 / .5)"], ["in oklab", "color(srgb none none none)", "blue"], ["in lch", "lab(50 none none)", "lch(50 30 90)"], ["in srgb", "color(display-p3 1 0 0)", "blue"], ["in oklab", "oklab(.5 .1 .1 / 0)", "oklab(.7 .2 .2 / 0)"]]) ask("color-mix", how + ": " + a + ", " + b, () => mix(how, a, b));
+const moved = (a, b, p = "color") => { child.style.cssText = ""; const m = child.animate([{ [p]: a }, { [p]: b }], { duration: 1000, fill: "both" }); m.pause(); m.currentTime = 300; const v = getComputedStyle(child).getPropertyValue(p); m.cancel(); return v; };
+for (const [a, b] of [["red", "blue"], ["rgb(255 0 0 / .5)", "blue"], ["red", "transparent"], ["color(srgb 1 0 0)", "blue"], ["lab(50 20 30)", "lab(70 -20 30)"], ["lch(50 30 10)", "lch(50 30 350)"], ["red", "color(display-p3 0 1 0)"], ["currentcolor", "blue"], ["canvastext", "blue"], ["hsl(none 100% 50%)", "blue"], ["rgb(1 2 3 / none)", "blue"], ["oklch(.5 .1 none)", "oklch(.7 .1 90)"], ["color-mix(in srgb, red, lime)", "blue"]]) ask("animated", a + " to " + b, () => moved(a, b));
+// Which are the same for a container's query, what @supports says, and quirks.
+for (const [name, v] of Object.entries({ "rgb and hex": ["rgb(255 0 0)", "#f00"], "hsl and rgb": ["hsl(0 100% 50%)", "red"], "srgb and rgb": ["color(srgb 1 0 0)", "red"], "lab and lch": ["lab(50 0 0)", "lch(50 0 0)"], "lch without chroma": ["lch(50 0 10)", "lch(50 0 90)"], "xyz and xyz-d65": ["color(xyz 1 1 1)", "color(xyz-d65 1 1 1)"], "none and 0": ["color(srgb none 0 0)", "color(srgb 0 0 0)"], "p3 and srgb": ["color(display-p3 1 1 1)", "color(srgb 1 1 1)"] })) ask("equivalent", name, () => { const id = "q" + Math.random().toString(36).slice(2), s = document.head.appendChild(document.createElement("style")), o = document.body.appendChild(document.createElement("section")), i = o.appendChild(document.createElement("i")); s.textContent = `@property --${id} { syntax: "<color>"; inherits: true; initial-value: red } @container style(--${id}: ${v[1]}) { i { z-index: 7 } }`; o.style.setProperty("--" + id, v[0]); const got = getComputedStyle(i).zIndex; s.remove(); o.remove(); return got === "7"; });
+ask("supports", "all", () => ["rgb(1 2 3)", "abc", "#abc", "color(srgb 1 1 1)", "oklch(1 1 1)", "ictcp(1 1 1)"].map((v) => CSS.supports("color", v)).join());
+{ const f = document.body.appendChild(document.createElement("iframe")), d = f.contentDocument; d.open(); d.write("<title>q</title><body><p>"); d.close(); const q = d.querySelector("p"), w = f.contentWindow; const quirk = (p, v) => { q.style.cssText = p + ": " + v; return (q.style.cssText || "refused") + " " + w.getComputedStyle(q).getPropertyValue(p === "background" ? "background-color" : p); }; put("quirks", "mode", d.compatMode); for (const [p, v] of [["color", "abc"], ["color", "a1b2c3"], ["color", "123"], ["color", "123456"], ["color", "1234567"], ["color", "12a"], ["color", "1e3"], ["color", "1e3a"], ["color", "00f"], ["color", "0f0"], ["color", "abcd"], ["color", "1.5"], ["color", "-12"], ["background-color", "abc"], ["background", "abc"], ["border-top-color", "abc"], ["border-color", "abc def"], ["outline-color", "abc"], ["color", "rgb(1 2 3)"], ["color", "#abc"], ["color", "+123"], ["color", "0"]]) ask("quirks", p + ": " + v, () => quirk(p, v)); ask("quirks", "CSS.supports", () => w.CSS.supports("color", "abc")); ask("quirks", "@supports", () => { const s = d.head.appendChild(d.createElement("style")); s.textContent = "@supports (color: abc) { p { z-index: 5 } }"; return w.getComputedStyle(q).zIndex; }); }
+ask("currentcolor", "inherited", () => { e.style.cssText = "color: lab(50 20 30)"; child.style.cssText = "color: currentcolor; border-color: currentcolor"; const s = getComputedStyle(child); return s.color + " " + s.borderTopColor; }); ask("currentcolor", "in a list", () => { e.style.cssText = "color: red; background-image: linear-gradient(currentcolor, blue); box-shadow: 1px 1px currentcolor"; const s = getComputedStyle(e); return s.backgroundImage + " " + s.boxShadow; });
+fetch("/answer", { method: "POST", body: JSON.stringify(say) });
+</script>

@@ -103,7 +103,7 @@ theorem save_restore_inverse (p : Profile) (c : Canvas2D.Context) :
 | Req | Verification | Level |
 |---|---|---|
 | FR1 | `TODO suite wpt/html/semantics/embedded-content/the-canvas-element`; `TODO suite wpt/html/canvas/element/canvas-host` | conformance |
-| FR2 | `TODO suite wpt/html/canvas/element` (`the-canvas-state`, `transformations`, `compositing`, `fill-and-stroke-styles`, `shadows`, `filters`, `line-styles`); `TODO theorem Web.Graphics.save_restore_inverse`; `TODO theorem Web.Graphics.drawing_model_order` | conformance, proof |
+| FR2 | `suite operations/canvas`, `suite operations/held`; `TODO suite wpt/html/canvas/element` (`the-canvas-state`, `transformations`, `compositing`, `fill-and-stroke-styles`, `shadows`, `filters`, `line-styles`); `TODO theorem Web.Graphics.save_restore_inverse`; `TODO theorem Web.Graphics.drawing_model_order` | conformance, proof |
 | FR3 | `TODO suite wpt/html/canvas/element/path-objects` | conformance |
 | FR4 | `TODO suite wpt/html/canvas/element/text` | conformance |
 | FR5 | `TODO suite wpt/html/canvas/element/drawing-images-to-the-canvas`, `TODO suite wpt/html/canvas/element/pixel-manipulation`; `TODO theorem Web.Graphics.image_data_round_trip` | conformance, proof |
@@ -111,11 +111,11 @@ theorem save_restore_inverse (p : Profile) (c : Canvas2D.Context) :
 | FR7 | `TODO suite wpt/html/canvas/offscreen`, `TODO suite wpt/imagebitmap-renderingcontext` | conformance |
 | FR8 | `TODO encoded_bitmaps_decode` | unit |
 | FR9 | `TODO suite wpt/html/semantics/embedded-content/the-img-element`, `TODO suite wpt/css/css-images` | conformance |
-| FR10 | `TODO suite wpt/svg`; `TODO theorem Web.Graphics.path_parse_prefix` | conformance, proof |
+| FR10 | `suite operations/shapes`, `suite operations/strokes`, `suite operations/boxes`, `suite operations/markers`, `suite operations/paints`, `suite operations/reflecting`, `suite operations/pointers`; `TODO suite wpt/svg`; `TODO theorem Web.Graphics.path_parse_prefix` | conformance, proof |
 | FR11 | `TODO suite wpt/svg/animations`; `TODO theorem Web.Graphics.smil_intervals_ordered` | conformance, proof |
-| FR12 | `TODO suite wpt/css/filter-effects`, `TODO suite wpt/css/css-masking`, `TODO suite wpt/css/compositing` | conformance |
+| FR12 | `suite operations/filters`, `suite operations/effects`, `suite operations/masks`, `suite operations/backdrops`, `suite operations/blending`; `TODO suite wpt/css/filter-effects`, `TODO suite wpt/css/css-masking`, `TODO suite wpt/css/compositing` | conformance |
 | FR13 | `TODO suite wpt/svg/as-image`, `TODO suite wpt/html/semantics/embedded-content/the-object-element` | conformance |
-| FR14 | `TODO suite wpt/css/geometry` | conformance |
+| FR14 | `suite operations/geometry`; `TODO suite wpt/css/geometry` | conformance |
 | FR15 | `TODO xtask differential chromium --layout` (frames) | differential |
 | FR16 | `TODO frames_match_chromium_software_raster` | differential |
 | FR17 | `review: phase order; unsupported features stop with their section` | review |

@@ -5339,7 +5339,7 @@ license = "W3C Software and Document License"
 
 [selection-api]
 title = "Selection API"
-used-by = ["coverage"]
+used-by = ["gen", "coverage"]
 latest = { page = "https://www.w3.org/standards/history/selection-api/", pattern = "-selection-api-{version}/" }
 
 [selection-api.versions.20260611]
@@ -5587,7 +5587,7 @@ license = "W3C Software and Document License"
 
 [css-box-3]
 title = "CSS Box Model Module Level 3"
-used-by = ["coverage"]
+used-by = ["gen", "coverage"]
 latest = { page = "https://www.w3.org/standards/history/css-box-3/", pattern = "-css-box-3-{version}/" }
 
 [css-box-3.versions.20240411]
@@ -5627,7 +5627,7 @@ license = "W3C Software and Document License"
 
 [css-cascade-5]
 title = "CSS Cascading and Inheritance Level 5"
-used-by = ["coverage"]
+used-by = ["gen", "coverage"]
 latest = { page = "https://www.w3.org/standards/history/css-cascade-5/", pattern = "-css-cascade-5-{version}/" }
 
 [css-cascade-5.versions.20220113]
@@ -5647,7 +5647,7 @@ license = "W3C Software and Document License"
 
 [css-color-adjust-1]
 title = "CSS Color Adjustment Module Level 1"
-used-by = ["coverage"]
+used-by = ["gen", "coverage"]
 latest = { page = "https://www.w3.org/standards/history/css-color-adjust-1/", pattern = "-css-color-adjust-1-{version}/" }
 
 [css-color-adjust-1.versions.20251216]
@@ -5807,7 +5807,7 @@ license = "W3C Software and Document License"
 
 [css-fonts-4]
 title = "CSS Fonts Module Level 4"
-used-by = ["coverage"]
+used-by = ["gen", "coverage"]
 latest = { page = "https://www.w3.org/standards/history/css-fonts-4/", pattern = "-css-fonts-4-{version}/" }
 
 [css-fonts-4.versions.20261203]
@@ -5997,7 +5997,7 @@ license = "W3C Software and Document License"
 
 [css-overflow-3]
 title = "CSS Overflow Module Level 3"
-used-by = ["coverage"]
+used-by = ["gen", "coverage"]
 latest = { page = "https://www.w3.org/standards/history/css-overflow-3/", pattern = "-css-overflow-3-{version}/" }
 
 [css-overflow-3.versions.20251007]
@@ -6057,7 +6057,7 @@ license = "W3C Software and Document License"
 
 [css-position-3]
 title = "CSS Positioned Layout Module Level 3"
-used-by = ["coverage"]
+used-by = ["gen", "coverage"]
 latest = { page = "https://www.w3.org/standards/history/css-position-3/", pattern = "-css-position-3-{version}/" }
 
 [css-position-3.versions.20251007]
@@ -6207,7 +6207,7 @@ license = "W3C Document License"
 
 [css-syntax-3]
 title = "CSS Syntax Module Level 3"
-used-by = ["coverage"]
+used-by = ["gen", "coverage"]
 latest = { page = "https://www.w3.org/standards/history/css-syntax-3/", pattern = "-css-syntax-3-{version}/" }
 
 [css-syntax-3.versions.20261001]
@@ -6613,7 +6613,7 @@ license = "W3C Software and Document License"
 
 [selectors-4]
 title = "Selectors Level 4"
-used-by = ["coverage"]
+used-by = ["gen", "coverage"]
 latest = { page = "https://www.w3.org/standards/history/selectors-4/", pattern = "-selectors-4-{version}/" }
 
 [selectors-4.without]
@@ -6686,7 +6686,7 @@ license = "W3C Software and Document License"
 
 [svg11]
 title = "Scalable Vector Graphics (SVG) 1.1 (Second Edition)"
-used-by = ["coverage"]
+used-by = ["gen", "coverage"]
 latest = { page = "https://www.w3.org/standards/history/SVG11/", pattern = "-SVG11-{version}/" }
 
 [svg11.without]
@@ -10076,7 +10076,7 @@ license = "W3C Document License"
 
 [svg-paths]
 title = "SVG Paths"
-used-by = ["coverage"]
+used-by = ["gen", "coverage"]
 latest = { page = "https://www.w3.org/standards/history/svg-paths/", pattern = "-svg-paths-{version}/" }
 
 [svg-paths.versions.20150709]
@@ -10737,7 +10737,7 @@ license = "W3C Software and Document License"
 
 [svg-animations]
 title = "SVG Animations Level 2"
-used-by = ["coverage"]
+used-by = ["gen", "coverage"]
 latest = { head = "https://github.com/w3c/svgwg" }
 
 [svg-animations.without]
@@ -11788,7 +11788,7 @@ license = """IETF Trust's Legal Provisions, with Revised BSD for code (its secti
 # SVG Animations calls it the normative definition of nearly all of its attributes.
 [smil-animation]
 title = "SMIL Animation"
-used-by = ["coverage"]
+used-by = ["gen", "coverage"]
 latest = { page = "https://www.w3.org/standards/history/smil-animation/", pattern = "-smil-animation-{version}/" }
 
 [smil-animation.versions.20010904]

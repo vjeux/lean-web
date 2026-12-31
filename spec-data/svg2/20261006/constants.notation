@@ -1,0 +1,327 @@
+# The numbers that the interfaces have for keywords and units. A constant is the property of its interface object.
+
+helper InterfaceSVGLength: the number of a constant
+
+  operation TheNumberOfAConstant(interface, constant)
+    let found = the one in TheInterface(interface).[[constants]] satisfying (one.[[identifier]] is constant)
+    return found.[[value]]
+
+helper InterfaceSVGLength: the end of a constant's name for each unit
+
+  operation TheEndOfTheConstantFor(value)
+    if IsACSSNumber(value) is true then return "NUMBER"
+    if IsACSSPercentage(value) is true then return "PERCENTAGE"
+    let unit = AsciiLowercase(value.[[unit]])
+    if unit is "em" then return "EMS"
+    if unit is "ex" then return "EXS"
+    if unit is one of ("px", "cm", "mm", "in", "pt", "pc") then return AsciiUppercase(unit)
+    return "UNKNOWN"
+
+helper __svg__SVGLength__unitType: if the SVGLength's value is a unitless <number>, a <percentage>, or an `em`, `ex`, `px`, `cm`, `mm`, `in`, `pt` or `pc` <length>
+
+  operation HasALengthUnitTypeConstant(value)
+    if value is ~none~ or TheEndOfTheConstantFor(value) is "UNKNOWN" then return false
+    return true
+
+helper __svg__SVGLength__unitType: “return the corresponding constant value from the length unit type table above”
+
+  operation TheConstantOfTheLengthUnitTypeTable(value)
+    return TheNumberOfAConstant("SVGLength", #stringConcat("SVG_LENGTHTYPE_", TheEndOfTheConstantFor(value)))
+
+helper __svg__SVGAngle__unitType: a unitless <number> or an <angle> with a `deg`, `rad` or `grad` unit
+
+  operation HasAnAngleUnitTypeConstant(value)
+    if IsACSSNumber(value) is true then return true
+    if IsACSSAngle(value) is true and AsciiLowercase(value.[[unit]]) is not "turn" then return true
+    return false
+
+helper __svg__SVGAngle__unitType: “return the corresponding constant value from the angle unit type table above”
+
+  operation TheConstantOfTheAngleUnitTypeTable(value)
+    if IsACSSNumber(value) is true then return TheNumberOfAConstant("SVGAngle", "SVG_ANGLETYPE_UNSPECIFIED")
+    return TheNumberOfAConstant("SVGAngle", #stringConcat("SVG_ANGLETYPE_", AsciiUppercase(value.[[unit]])))
+
+helper __svg__SVGLength__newValueSpecifiedUnits: appears in the length unit type table above
+
+  operation IsInTheUnitTypeTable(object, unitType)
+    if object is an Object with slot [[SVGLength]] then let last = 10 else let last = 4
+    if unitType >= 1 and unitType <= last then return true
+    return false
+
+helper __svg__SVGLength__newValueSpecifiedUnits: “whose unit is as indicated by the length unit type table”
+
+  operation TheUnitOfTheLengthUnitTypeTable(unitType)
+    for each row in #tableRows(~InterfaceSVGLength/table-1~)
+      if TheNumberOfAConstant("SVGLength", row.[[Constant]]) = unitType then return TheUnitNamedIn(row.[[Meaning]], « "em", "ex", "px", "cm", "mm", "in", "pt", "pc" »)
+    return ~none~
+
+helper __svg__SVGAngle__newValueSpecifiedUnits: “whose unit is as indicated by the angle unit type table”
+
+  operation TheUnitOfTheAngleUnitTypeTable(unitType)
+    for each row in #tableRows(~InterfaceSVGAngle/table-1~)
+      if TheNumberOfAConstant("SVGAngle", row.[[Constant]]) = unitType then return TheUnitNamedIn(row.[[Meaning]], « "deg", "rad", "grad" »)
+    return ~none~
+
+helper InterfaceSVGLength: “A <length> with a `cm` unit.”
+
+  operation TheUnitNamedIn(meaning, units)
+    for each unit in units
+      if ContainsTheString(meaning, #stringConcat(" ", unit, " unit.")) is true then return unit
+    return ~none~
+
+helper ComputingAViewportsTransform: “contains”
+
+  operation ContainsTheString(string, part)
+    for each index in TheExclusiveRange(0, #stringLength(string) + 1)
+      if StartsWith(CodeUnitSubstringToTheEnd(string, index), part) is true then return true
+    return false
+
+helper InterfaceSVGMarkerElement: the table of an attribute, and the interface that has its constants
+
+  operation TheConstantsOfTheAttribute(attribute)
+    let name = attribute.[[name]]
+    if name is "markerUnits" then return Record { [[interface]]: "SVGMarkerElement", [[rows]]: #tableRows(~InterfaceSVGMarkerElement/table-1~) }
+    if name is "orient" then return Record { [[interface]]: "SVGMarkerElement", [[rows]]: #tableRows(~InterfaceSVGMarkerElement/table-2~) }
+    if name is "spreadMethod" then return Record { [[interface]]: "SVGGradientElement", [[rows]]: #tableRows(~InterfaceSVGGradientElement/table-1~) }
+    if name is "lengthAdjust" then return Record { [[interface]]: "SVGTextContentElement", [[rows]]: #tableRows(~InterfaceSVGTextContentElement/table-1~) }
+    if name is "method" then return Record { [[interface]]: "SVGTextPathElement", [[rows]]: #tableRows(~InterfaceSVGTextPathElement/table-1~) }
+    if name is "spacing" then return Record { [[interface]]: "SVGTextPathElement", [[rows]]: #tableRows(~InterfaceSVGTextPathElement/table-2~) }
+    if EndsWith(name, "Units") is true then return Record { [[interface]]: "SVGUnitTypes", [[rows]]: #tableRows(~InterfaceSVGUnitTypes/table-1~) }
+    return TheConstantsOfAnotherText(attribute)
+
+helper __svg__SVGAnimatedEnumeration__baseVal: the reflecting IDL attribute's numeric type value for _value_, or 0
+
+  operation TheNumericTypeValueOf(attribute, value)
+    let constants = TheConstantsOfTheAttribute(attribute)
+    if value is not a String then return TheNumberOfAConstant("SVGMarkerElement", "SVG_MARKER_ORIENT_ANGLE")
+    for each row in constants.[[rows]]
+      if TheKeywordIn(row) is value then return TheNumberOfAConstant(constants.[[interface]], row.[[Constant]])
+    return 0
+
+helper InterfaceSVGMarkerElement: “The `userSpaceOnUse` keyword.”
+
+  operation TheKeywordIn(row)
+    if row has field [[Keyword]] then return row.[[Keyword]]
+    let meaning = row.[[Meaning]]
+    if StartsWith(meaning, "Corresponds to the ") is true and EndsWith(meaning, " attribute value.") is true then return CodeUnitSubstringByPositions(meaning, 20, #stringLength(meaning) - 18)
+    if StartsWith(meaning, "The ") is false or EndsWith(meaning, " keyword.") is false then return ~none~
+    return CodeUnitSubstringByPositions(meaning, 4, #stringLength(meaning) - 9)
+
+helper InterfaceSVGAnimatedEnumeration: “is not the numeric type value for any value of the reflected attribute”
+
+  operation IsANumericTypeValueOf(number, attribute)
+    let constants = TheConstantsOfTheAttribute(attribute)
+    for each row in constants.[[rows]]
+      if TheNumberOfAConstant(constants.[[interface]], row.[[Constant]]) = number then return true
+    return false
+
+helper InterfaceSVGAnimatedEnumeration: the reflected attribute's keyword value for _value_
+
+  operation TheKeywordOfTheNumericTypeValue(attribute, number)
+    let constants = TheConstantsOfTheAttribute(attribute)
+    for each row in constants.[[rows]]
+      if TheNumberOfAConstant(constants.[[interface]], row.[[Constant]]) = number then return TheKeywordIn(row)
+    return ""
+
+helper InterfaceSVGPreserveAspectRatio: “return the constant value as specified in the alignment constant table above”
+
+  operation TheConstantOfTheAlignmentTable(value)
+    for each row in #tableRows(~InterfaceSVGPreserveAspectRatio/table-1~)
+      if TheKeywordIn(row) is value.[[align]] then return TheNumberOfAConstant("SVGPreserveAspectRatio", row.[[Constant]])
+    return 0
+
+helper InterfaceSVGPreserveAspectRatio: the corresponding entry in the alignment constant table
+
+  operation TheKeywordOfTheAlignmentTable(number)
+    for each row in #tableRows(~InterfaceSVGPreserveAspectRatio/table-1~)
+      if TheNumberOfAConstant("SVGPreserveAspectRatio", row.[[Constant]]) = number then return TheKeywordIn(row)
+    return ~none~
+
+helper InterfaceSVGPreserveAspectRatio: if there is no meet-or-slice value
+
+  operation HasAMeetOrSliceValue(value)
+    if value.[[meetOrSlice]] is ~not specified~ then return false
+    return true
+
+helper InterfaceSVGPreserveAspectRatio: “return the constant value as specified in the meet-or-slice constant table above”
+
+  operation TheConstantOfTheMeetOrSliceTable(value)
+    for each row in #tableRows(~InterfaceSVGPreserveAspectRatio/table-2~)
+      if TheKeywordIn(row) is value.[[meetOrSlice]] then return TheNumberOfAConstant("SVGPreserveAspectRatio", row.[[Constant]])
+    return 0
+
+helper InterfaceSVGPreserveAspectRatio: the corresponding entry in the meet-or-slice constant table
+
+  operation TheKeywordOfTheMeetOrSliceTable(number)
+    for each row in #tableRows(~InterfaceSVGPreserveAspectRatio/table-2~)
+      if TheNumberOfAConstant("SVGPreserveAspectRatio", row.[[Constant]]) = number then return TheKeywordIn(row)
+    return ~none~
+
+# Transforms. A transform function is `transform function { [[name]], [[arguments]] }`, its arguments being numbers, lengths in user units and angles in degrees.
+
+helper __svg__SVGTransform__setTranslate: a transform function
+
+  operation ATransformFunction(name, arguments)
+    return transform function { [[name]]: name, [[arguments]]: arguments }
+
+helper __svg__SVGTransform__type: “is a matrix(…), translate(…), scale(…), rotate(…), skewX(…) or skewY(…) function”
+
+  operation IsATransformFunctionOf(value, names)
+    if value is ~none~ then return false
+    if names contains value.[[name]] then return true
+    return false
+
+helper __svg__SVGTransform__type: “return the corresponding constant value from the transform type table”
+
+  operation TheConstantOfTheTransformTypeTable(value)
+    let name = value.[[name]]
+    if name is ~matrix~ then return TheNumberOfAConstant("SVGTransform", "SVG_TRANSFORM_MATRIX")
+    if name is ~translate~ then return TheNumberOfAConstant("SVGTransform", "SVG_TRANSFORM_TRANSLATE")
+    if name is ~scale~ then return TheNumberOfAConstant("SVGTransform", "SVG_TRANSFORM_SCALE")
+    if name is ~rotate~ then return TheNumberOfAConstant("SVGTransform", "SVG_TRANSFORM_ROTATE")
+    if name is ~skewX~ then return TheNumberOfAConstant("SVGTransform", "SVG_TRANSFORM_SKEWX")
+    return TheNumberOfAConstant("SVGTransform", "SVG_TRANSFORM_SKEWY")
+
+helper __svg__SVGTransform__angle: the angle argument to the transform function in degrees
+
+  operation TheAngleArgumentInDegreesOf(value)
+    return value.[[arguments]][0]
+
+helper __svg__SVGTransform__setMatrix: a matrix(…) value that represents the same matrix as _matrix_
+
+  operation TheTransformFunctionOf(name, matrix)
+    let elements = TheElementsInColumnMajorOrder(matrix)
+    if name is ~matrix3d~ then return ATransformFunction(name, elements)
+    return ATransformFunction(name, « elements[0], elements[1], elements[4], elements[5], elements[12], elements[13] »)
+
+helper __svg__SVGTransform__matrix: the sixteen elements of the matrix of a transform function
+
+  operation TheElementsOfATransformFunction(value)
+    if value.[[name]] is ~matrix3d~ then return value.[[arguments]]
+    let m = TheMatrixOfATransformFunction(value)
+    return « m.[[a]], m.[[b]], 0, 0, m.[[c]], m.[[d]], 0, 0, 0, 0, 1, 0, m.[[e]], m.[[f]], 0, 1 »
+
+helper __svg__SVGTransform__setTranslate: the matrix of a transform function in two dimensions, arguments that are left out being those of CSS Transforms
+
+  operation TheMatrixOfATransformFunction(value)
+    let name = value.[[name]]
+    let given = value.[[arguments]]
+    if name is ~matrix~ then return Matrix2D(given[0], given[1], given[2], given[3], given[4], given[5])
+    if #listLength(given) > 1 then let second = given[1] else let second = ~none~
+    if name is ~translate~ then
+      if second is ~none~ then set second = 0
+      return Matrix2D(1, 0, 0, 1, given[0], second)
+    if name is ~scale~ then
+      if second is ~none~ then set second = given[0]
+      return Matrix2D(given[0], 0, 0, second, 0, 0)
+    let angle = InRadians(given[0])
+    if name is ~skewX~ then return Matrix2D(1, 0, TheTangentOf(angle), 1, 0, 0)
+    if name is ~skewY~ then return Matrix2D(1, TheTangentOf(angle), 0, 1, 0, 0)
+    if second is ~none~ then return Turned(angle, 0, 0)
+    return Turned(angle, second, given[2])
+
+helper __svg__SVGTransform__setRotate: a rotation around a point
+
+  operation Turned(angle, cx, cy)
+    let cosine = TheCosineOf(angle)
+    let sine = TheSineOf(angle)
+    let turned = Matrix2D(cosine, sine, 0 - sine, cosine, cx, cy)
+    return Multiplied(turned, Matrix2D(1, 0, 0, 1, 0 - cx, 0 - cy))
+
+helper InterfaceSVGTransformList: the product of all functions of a list
+
+  operation TheMatrixOfATransformList(functions)
+    let product = Matrix2D(1, 0, 0, 1, 0, 0)
+    for each function in functions do set product = Multiplied(product, TheMatrixOfATransformFunction(function))
+    return product
+
+helper __svg__SVGTransformList__consolidate: the result of multiplying together all of the SVGTransform objects' matrix values
+
+  operation TheProductOfTheMatrixObjectsOf(transforms)
+    let matrices = « »
+    for each transform in transforms do #append(! algorithm "get SVGTransform.matrix".(transform), matrices)
+    return TheProductFromLeftToRight(matrices)
+
+helper __svg__SVGTransform__setMatrix: “synchronize”: the matrix object is the one of the new value
+
+  operation SynchronizeTheMatrixObject(transform)
+    let kept = transform.[[matrix object]]
+    if kept is ~none~ then return ~unused~
+    perform SetTheElementsInColumnMajorOrder(kept, TheElementsOfATransformFunction(transform.[[value]]))
+    if transform.[[value]].[[name]] is ~matrix3d~ then set kept.[[is 2D]] = false else set kept.[[is 2D]] = true
+
+helper TransformMatrixObject: “It also maintains a SVGMatrix object, which is called its matrix object”: the one that `matrix` gives, made when it is first asked for
+
+  operation TheMatrixObjectOf(transform)
+    return ! algorithm "get SVGTransform.matrix".(transform)
+
+helper TermReserialize: the result of serializing the `matrix` property of the element, all engines writing the function that the item has
+
+  operation TheSerializationOfAMatrixObject(transform)
+    let strings = NumbersInCSSSyntaxClosestTo(TheArgumentsThatSaySomething(transform.[[value]]))
+    return ConcatenationOf(« TheNameOfATransformFunction(transform.[[value]].[[name]]), "(", Concatenate(strings, ", "), ")" »)
+
+helper TermReserialize: “omitting components when possible without changing the meaning”, as CSS writes a transform function (CSS Transforms 1, 9)
+
+  operation TheArgumentsThatSaySomething(value)
+    let given = value.[[arguments]]
+    if value.[[name]] is ~translate~ and #listLength(given) = 2 and given[1] = 0 then return « given[0] »
+    if value.[[name]] is ~scale~ and #listLength(given) = 2 and given[1] = given[0] then return « given[0] »
+    if value.[[name]] is ~rotate~ and #listLength(given) = 3 and given[1] = 0 and given[2] = 0 then return « given[0] »
+    return given
+
+helper TermReserialize: how a transform function is written
+
+  operation TheNameOfATransformFunction(name)
+    if name is ~matrix~ then return "matrix"
+    if name is ~matrix3d~ then return "matrix3d"
+    if name is ~translate~ then return "translate"
+    if name is ~scale~ then return "scale"
+    if name is ~rotate~ then return "rotate"
+    if name is ~skewX~ then return "skewX"
+    return "skewY"
+
+# New objects that nothing reflects.
+
+helper __svg__SVGTransform__setMatrix: “`fromMatrix`(_matrix_)”: that method takes a `DOMMatrixInit`, whose own members have these values where the dictionary of `setMatrix` has none
+
+  operation WithTheMissingValuesOfDOMMatrixInit(matrix)
+    let all = MapOf(« "m13", 0 », « "m14", 0 », « "m23", 0 », « "m24", 0 », « "m31", 0 », « "m32", 0 », « "m33", 1 », « "m34", 0 », « "m43", 0 », « "m44", 1 »)
+    for each (name, value) in matrix
+      perform MapSet(all, name, value)
+    return all
+
+helper __svg__SVGGraphicsElement__getCTM: “a newly created, detached SVGMatrix object that represents the same matrix as _ctm_”
+
+  operation ANewDetachedSVGMatrix(matrix)
+    let made = NewObject(TheInterface("SVGMatrix"))
+    perform SetTheElementsInColumnMajorOrder(made, « matrix.[[a]], matrix.[[b]], 0, 0, matrix.[[c]], matrix.[[d]], 0, 0, 0, 0, 1, 0, matrix.[[e]], matrix.[[f]], 0, 1 »)
+    set made.[[is 2D]] = true
+    return made
+
+helper __svg__SVGGeometryElement__getPointAtLength: “a newly created, detached SVGPoint object representing the point (_x_, _y_)”
+
+  operation ANewDetachedSVGPoint(x, y)
+    let point = NewObject(TheInterface("SVGPoint"))
+    perform SetTheValueOf(point, « x, y »)
+    return point
+
+helper __svg__SVGTextContentElement__getExtentOfChar: a newly created SVGRect object representing _rect_
+
+  operation ANewSVGRect(box)
+    let rect = NewObject(TheInterface("SVGRect"))
+    set rect.[[x coordinate]] = box.[[x]]
+    set rect.[[y coordinate]] = box.[[y]]
+    set rect.[[width dimension]] = box.[[width]]
+    set rect.[[height dimension]] = box.[[height]]
+    return rect
+
+helper InterfaceSVGSVGElement: a static NodeList containing all of the elements in _descendants_
+
+  operation AStaticNodeListOf(elements, root)
+    return AStaticNodeList(elements, root)
+
+helper AssignToDOMPoint: the SVGPointList object that reflects the base value of the reflected attribute
+
+  operation TheSVGPointListThatReflectsTheBaseValueOf(attribute)
+    return TheObjectKeptIn(TheObjectKeptFor(attribute.[[element]], attribute.[[name]]), ~base value~)

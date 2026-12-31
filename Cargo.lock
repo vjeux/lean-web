@@ -538,6 +538,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "operations-tests"
+version = "0.0.0"
+dependencies = [
+ "anyhow",
+ "conformance",
+ "serde_json",
+]
+
+[[package]]
 name = "pdf-tables"
 version = "0.0.0"
 dependencies = [

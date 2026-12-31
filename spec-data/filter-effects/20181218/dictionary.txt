@@ -33,22 +33,22 @@ if type is "matrix" then
   ↪ if `type=*"matrix"*`
 let (longA, longB) = WithInitialFunctionsAppendedToTheShorter(a, b); set a = longA; set b = longB
   Append the missing equivalent ⟦<filter-function>⟧(#typedef-filter-function)s from the longer list to the end of the shorter list. The new added <filter-function>s must be initialized to their initial values for interpolation.
-let blurred = FeGaussianBlur(TheAlphaChannelOf(input), element.[[stdDeviation]])
+let blurred = FeGaussianBlur(TheAlphaChannelOf(input, process), TheStandardDeviationsOf(element, process), "none", process)
   Take the alpha channel of the input to the ⟦feDropShadow⟧(#elementdef-fedropshadow) filter primitive and the ⟦stdDeviation⟧(#element-attrdef-fedropshadow-stddeviation) on the feDropShadow and do processing as if the following ⟦feGaussianBlur⟧(#elementdef-fegaussianblur) was applied: `&lt;feGaussianBlur in=*"alpha-channel-of-feDropShadow-in"* stdDeviation=*"stdDeviation-of-feDropShadow"*/> `
-let flood = FeFlood(TheFloodColorOf(element), TheFloodOpacityOf(element))
+let flood = FeFlood(TheFloodColorOf(element), TheFloodOpacityOf(element), TheColorSpaceOfAPrimitive(element), process)
   Do processing as if an ⟦feFlood⟧(#elementdef-feflood) element with ⟦flood-color⟧(#propdef-flood-color) and ⟦flood-opacity⟧(#propdef-flood-opacity) as specified on the ⟦feDropShadow⟧(#elementdef-fedropshadow) was applied: `&lt;feFlood flood-color=*"flood-color-of-feDropShadow"* flood-opacity=*"flood-opacity-of-feDropShadow"*/> `
-let offsetBlur = FeOffset(blurred, element.[[dx]], element.[[dy]])
+let offsetBlur = FeOffset(blurred, InPrimitiveUnits(element, "dx", ~horizontal~, process), InPrimitiveUnits(element, "dy", ~vertical~, process), process)
   Offset the result of step 1 by ⟦dx⟧(#element-attrdef-fedropshadow-dx) and ⟦dy⟧(#element-attrdef-fedropshadow-dy) as specified on the ⟦feDropShadow⟧(#elementdef-fedropshadow) element, equivalent to applying an ⟦feOffset⟧(#elementdef-feoffset) with these parameters: `&lt;feOffset dx=*"dx-of-feDropShadow"* dy=*"dy-of-feDropShadow"* result=*"offsetblur"*/> `
-let shadow = FeComposite("in", flood, offsetBlur)
+let shadow = FeComposite("in", flood, offsetBlur, process)
   Composite the result of the ⟦feFlood⟧(#elementdef-feflood) in step 3 with the result of the ⟦feOffset⟧(#elementdef-feoffset) in step 2 as if an ⟦feComposite⟧(#elementdef-fecomposite) filter primitive with `operator=*"in"*` was applied: `&lt;feComposite in2=*"offsetblur"* operator=*"in"*/> `
-return FeMerge(« shadow, input »)
+return ACSSAngle(InterpolatedAsANumber(InDegrees(Va), InDegrees(Vb), p), "deg")
+  Interpolate values as number ⟦by computed value⟧(web-animations-1#by-computed-value).
+return FeMerge(« shadow, input », process)
   Finally merge the result of the previous step, doing processing as if the following ⟦feMerge⟧(#elementdef-femerge) was performed: `&lt;feMerge> &lt;feMergeNode/> &lt;feMergeNode in=*"in-of-feDropShadow"*/> &lt;/feMerge> `
 return InterpolatedAsALength(Va, Vb, p)
   Interpolate values as length ⟦by computed value⟧(web-animations-1#by-computed-value).
 return InterpolatedAsANumber(TheNumberOfAPercentage(Va), TheNumberOfAPercentage(Vb), p)
   Convert percentage values to numbers with 0% being relative to 0 and 100% relative to 1. Interpolate values as number ⟦by computed value⟧(web-animations-1#by-computed-value).
-return InterpolatedAsANumber(Va, Vb, p)
-  Interpolate values as number ⟦by computed value⟧(web-animations-1#by-computed-value).
 return InterpolatedAsAShadowList(Va, Vb, p)
   Interpolate values as shadow list as ⟦repeatable list⟧(web-animations-1#repeatable-list).
 return InterpolatedDiscretely(a, b, p)

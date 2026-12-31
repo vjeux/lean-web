@@ -14,15 +14,15 @@ clause __svg__SVGTransform__setMatrix: The setMatrix method is used to set the S
 
   operation SVGTransform.setMatrix(thisObject, matrix)
     if thisObject.[[read only]] is true then return ThrowCompletion(NewDOMException("NoModificationAllowedError"))
-    let newMatrix = ? CreateADOMMatrixReadOnlyFromADictionary(matrix)
+    let newMatrix = ? CreateADOMMatrixReadOnlyFromADictionary(WithTheMissingValuesOfDOMMatrixInit(matrix))
     if newMatrix.[[is 2D]] is true then set thisObject.[[value]] = TheTransformFunctionOf(~matrix~, newMatrix)
     else set thisObject.[[value]] = TheTransformFunctionOf(~matrix3d~, newMatrix)
     perform SynchronizeTheMatrixObject(thisObject)
-    if thisObject.[[reflects]] is ~a presentation attribute value~ then perform ReserializeAReflectedContentAttribute(thisObject.[[reflected attribute]])
+    if thisObject.[[reflects]] is ~an element of a presentation attribute value~ then perform ReserializeAReflectedContentAttribute(thisObject.[[reflected attribute]])
 
 clause __svg__SVGTransform__setTranslate: The setTranslate, setScale, setRotate, setSkewX and setSkewY methods are used to set the SVGTransform to a new transform function value. When one of these methods is called, the following steps are run:
 
-  operation SetAnSVGTransform(thisObject, method, optional tx, optional ty, optional sx, optional sy, optional angle, optional cx, optional cy)
+  operation SetAnSVGTransform(thisObject, method, optional tx, optional ty, optional sx, optional sy, optional angle, optional cx, optional cy): normal | throw
     if thisObject.[[read only]] is true then return ThrowCompletion(NewDOMException("NoModificationAllowedError"))
     in parts
       if method is "setTranslate" then

@@ -22,7 +22,7 @@ nan-safe-maximum: operation NaNSafeMaximum(values)
 post-multiply: operation PostMultiply(matrix, by)
 pre-multiply: operation PreMultiply(matrix, by)
 parse-a-string-into-an-abstract-matrix: operation ParseAStringIntoAnAbstractMatrix(transformList)
-dommatrixreadonly-stringification-behavior: operation StringificationBehaviorOfDOMMatrixReadOnly(thisObject)
+dommatrixreadonly-stringification-behavior: operation stringification behavior of DOMMatrixReadOnly(thisObject)
 structured-serialization: operation TheSerializationStepsOfDOMPoint(value, serialized)
 structured-serialization/2: operation TheDeserializationStepsOfDOMPoint(serialized, value)
 structured-serialization/3: operation TheSerializationStepsOfDOMRect(value, serialized)
@@ -283,31 +283,31 @@ perform ? algorithm "DOMMatrix.multiplySelf".(result, other)
   Perform a `multiplySelf()` transformation on _result_ with the argument _other_.
 perform algorithm "DOMMatrix.invertSelf".(result)
   Perform a `invertSelf()` transformation on _result_.
-if some element in TheElementsInColumnMajorOrder(thisObject) satisfies (element is one of (NaN𝔽, +∞𝔽, -∞𝔽)) then return ThrowCompletion(NewDOMException("InvalidStateError"))
+if some element in TheElementsInColumnMajorOrder(thisObject) satisfies (IsNotFinite(element) is true) then return ThrowCompletion(NewDOMException("InvalidStateError"))
   If one or more of m11 element through m44 element are a non-finite value, then throw an *"InvalidStateError"* `DOMException`.
-set string = Appended(string, ! ToString(thisObject.[[m11 element]]))
+set string = Appended(string, ! ToString(AsALanguageNumber(thisObject.[[m11 element]])))
   Append ! ToString(m11 element) to _string_.
-set string = Appended(string, ! ToString(thisObject.[[m12 element]]))
+set string = Appended(string, ! ToString(AsALanguageNumber(thisObject.[[m12 element]])))
   Append ! ToString(m12 element) to _string_.
-set string = Appended(string, ! ToString(thisObject.[[m21 element]]))
+set string = Appended(string, ! ToString(AsALanguageNumber(thisObject.[[m21 element]])))
   Append ! ToString(m21 element) to _string_.
-set string = Appended(string, ! ToString(thisObject.[[m22 element]]))
+set string = Appended(string, ! ToString(AsALanguageNumber(thisObject.[[m22 element]])))
   Append ! ToString(m22 element) to _string_.
-set string = Appended(string, ! ToString(thisObject.[[m41 element]]))
+set string = Appended(string, ! ToString(AsALanguageNumber(thisObject.[[m41 element]])))
   Append ! ToString(m41 element) to _string_.
-set string = Appended(string, ! ToString(thisObject.[[m42 element]]))
+set string = Appended(string, ! ToString(AsALanguageNumber(thisObject.[[m42 element]])))
   Append ! ToString(m42 element) to _string_.
-set string = Appended(string, ! ToString(thisObject.[[m13 element]]))
+set string = Appended(string, ! ToString(AsALanguageNumber(thisObject.[[m13 element]])))
   Append ! ToString(m13 element) to _string_.
-set string = Appended(string, ! ToString(thisObject.[[m14 element]]))
+set string = Appended(string, ! ToString(AsALanguageNumber(thisObject.[[m14 element]])))
   Append ! ToString(m14 element) to _string_.
-set string = Appended(string, ! ToString(thisObject.[[m23 element]]))
+set string = Appended(string, ! ToString(AsALanguageNumber(thisObject.[[m23 element]])))
   Append ! ToString(m23 element) to _string_.
-set string = Appended(string, ! ToString(thisObject.[[m24 element]]))
+set string = Appended(string, ! ToString(AsALanguageNumber(thisObject.[[m24 element]])))
   Append ! ToString(m24 element) to _string_.
-set string = Appended(string, ! ToString(thisObject.[[m43 element]]))
+set string = Appended(string, ! ToString(AsALanguageNumber(thisObject.[[m43 element]])))
   Append ! ToString(m43 element) to _string_.
-set string = Appended(string, ! ToString(thisObject.[[m44 element]]))
+set string = Appended(string, ! ToString(AsALanguageNumber(thisObject.[[m44 element]])))
   Append ! ToString(m44 element) to _string_.
 perform algorithm "DOMMatrix.translateSelf".(thisObject, originX, originY, originZ)
   Perform a `translateSelf()` transformation on the current matrix with the arguments _originX_, _originY_, _originZ_.

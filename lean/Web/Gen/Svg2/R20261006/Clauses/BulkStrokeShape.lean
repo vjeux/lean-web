@@ -10,7 +10,7 @@ open Ecma Ecma.Notation
 def «ComputeTheShapeOfTheStroke» : Alg :=
   { id := n%"ComputeTheShapeOfTheStroke",
     clause := n%"StrokeShape",
-    params := [{ name := n%"element" }],
+    params := [{ name := n%"element" }, { name := n%"chunk" }],
     quantities := true,
     body := .steps
       [
@@ -21,27 +21,35 @@ def «ComputeTheShapeOfTheStroke» : Alg :=
             .if_ 0x0201
               (.or
                 [
-                  .is (.call n%"IsATextChunk" [.var n%"element"]) (.lit (.bool true)),
-                  .is
-                    (.call n%"AttributeWith"
-                      [.var n%"element", .lit .null, .lit (.string u%"pathLength")]) (.lit .null)])
+                  .not (.is (.var n%"chunk") (.lit (.enum n%"none"))),
+                  .is (.call n%"TheAuthorsPathLengthOf" [.var n%"element"])
+                    (.lit (.enum n%"no length by the author"))])
               [.let_ 0x020100 n%"scale" (.lit (.math 1 1))]
               [
                 .let_ 0x020101 n%"length"
                   (.call n%"TheComputedLengthOfThePathOf" [.var n%"element"]),
                 .let_ 0x020102 n%"authorlength"
                   (.call n%"TheAuthorsPathLengthOf" [.var n%"element"]),
-                .let_ 0x020103 n%"scale" (.prim .div [.var n%"authorlength", .var n%"length"])],
-            .let_ 0x0202 n%"path" (.call n%"TheEquivalentPathOf" [.var n%"element"]),
-            .forEach 0x0203 n%"subpath" (.call n%"TheSubpathsOf" [.var n%"path"])
+                .if_ 0x020103
+                  (.or
+                    [
+                      .compare .eq (.var n%"authorlength") (.lit (.math 0 1)),
+                      .compare .eq (.var n%"length") (.lit (.math 0 1))])
+                  [.let_ 0x02010300 n%"scale" (.lit (.math 1 1))]
+                  [.let_ 0x02010300 n%"scale" (.prim .div [.var n%"authorlength", .var n%"length"])]],
+            .let_ 0x0202 n%"path" (.call n%"ThePathToStroke" [.var n%"element", .var n%"chunk"]),
+            .forEach 0x0203 n%"subpath" (.call n%"TheSubpathsToStroke" [.var n%"path"])
               [
                 .let_ 0x020301 n%"positions"
                   (.call n%"TheDashPositions" [.var n%"subpath", .var n%"element"]),
-                .forEach 0x020302 n%"start" (.call n%"PairsOf" [.var n%"positions"])
+                .forEach 0x020302 n%"pair" (.var n%"positions")
                   [
-                    .lets 0x020302 [n%"start", n%"end"] (.var n%"start"),
-                    .set 0x02030201 (.var n%"start") (.prim .div [.var n%"start", .var n%"scale"]),
-                    .set 0x02030201 (.var n%"end") (.prim .div [.var n%"end", .var n%"scale"]),
+                    .let_ 0x02030201 n%"start"
+                      (.prim .div
+                        [.call n%"ItemAt" [.var n%"pair", .lit (.math 0 1)], .var n%"scale"]),
+                    .let_ 0x02030201 n%"end"
+                      (.prim .div
+                        [.call n%"ItemAt" [.var n%"pair", .lit (.math 1 1)], .var n%"scale"]),
                     .let_ 0x02030202 n%"dash"
                       (.call n%"TheShapeWithinADistanceOfASubpath"
                         [
@@ -51,53 +59,68 @@ def «ComputeTheShapeOfTheStroke» : Alg :=
                           .prim .div
                             [.call n%"TheStrokeWidthOf" [.var n%"element"], .lit (.math 2 1)]]),
                     .if_ 0x02030203
-                      (.or
-                        [
-                          .is (.call n%"IsAClosedSubpath" [.var n%"subpath"]) (.lit (.bool false)),
-                          .is (.call n%"HasDashes" [.var n%"element"]) (.lit (.bool true))])
+                      (.is (.call n%"HasCaps" [.var n%"subpath", .var n%"element"])
+                        (.lit (.bool true)))
                       [
                         .set 0x0203020300 (.var n%"dash")
                           (.call n%"TheUnionOf"
                             [
                               .var n%"dash",
                               .call n%"TheCapShape"
-                                [.lit (.enum n%"starting"), .var n%"subpath", .var n%"start"]])] [],
+                                [
+                                  .lit (.enum n%"starting"),
+                                  .var n%"subpath",
+                                  .var n%"start",
+                                  .var n%"element"]])] [],
                     .if_ 0x02030204
-                      (.or
-                        [
-                          .is (.call n%"IsAClosedSubpath" [.var n%"subpath"]) (.lit (.bool false)),
-                          .is (.call n%"HasDashes" [.var n%"element"]) (.lit (.bool true))])
+                      (.is (.call n%"HasCaps" [.var n%"subpath", .var n%"element"])
+                        (.lit (.bool true)))
                       [
                         .set 0x0203020400 (.var n%"dash")
                           (.call n%"TheUnionOf"
                             [
                               .var n%"dash",
                               .call n%"TheCapShape"
-                                [.lit (.enum n%"ending"), .var n%"subpath", .var n%"end"]])] [],
+                                [
+                                  .lit (.enum n%"ending"),
+                                  .var n%"subpath",
+                                  .var n%"end",
+                                  .var n%"element"]])] [],
                     .let_ 0x02030205 n%"index"
                       (.call n%"TheIndexOfThePathSegmentAt" [.var n%"subpath", .var n%"start"]),
                     .let_ 0x02030205 n%"last"
-                      (.call n%"TheIndexOfThePathSegmentAt" [.var n%"subpath", .var n%"end"]),
+                      (.call n%"TheIndexOfThePathSegmentEndingAt" [.var n%"subpath", .var n%"end"]),
                     .while_ 0x02030206 (.compare .lt (.var n%"index") (.var n%"last"))
                       [
                         .set 0x0203020601 (.var n%"dash")
                           (.call n%"TheUnionOf"
                             [
                               .var n%"dash",
-                              .call n%"TheLineJoinShape" [.var n%"subpath", .var n%"index"]]),
+                              .call n%"TheLineJoinShape"
+                                [.var n%"subpath", .var n%"index", .var n%"element"]]),
                         .set 0x0203020602 (.var n%"index")
                           (.prim .add [.var n%"index", .lit (.math 1 1)])],
                     .if_ 0x02030207
                       (.and
                         [
                           .is (.call n%"IsAClosedSubpath" [.var n%"subpath"]) (.lit (.bool true)),
-                          .is (.call n%"HasDashes" [.var n%"element"]) (.lit (.bool false))])
+                          .or
+                            [
+                              .is (.call n%"HasDashes" [.var n%"element"]) (.lit (.bool false)),
+                              .and
+                                [
+                                  .is
+                                    (.call n%"DashesMeetAtTheStart"
+                                      [.var n%"positions", .var n%"subpath", .var n%"element"])
+                                    (.lit (.bool true)),
+                                  .is (.var n%"pair") (.prim .last [.var n%"positions"])]]])
                       [
                         .set 0x0203020700 (.var n%"dash")
                           (.call n%"TheUnionOf"
                             [
                               .var n%"dash",
-                              .call n%"TheLineJoinShape" [.var n%"subpath", .var n%"last"]])] [],
+                              .call n%"TheLineJoinShape"
+                                [.var n%"subpath", .var n%"last", .var n%"element"]])] [],
                     .set 0x02030207 (.var n%"shape")
                       (.call n%"TheUnionOf" [.var n%"shape", .var n%"dash"])]]] [],
         .return_ 0x03 (.var n%"shape")] }
@@ -134,7 +157,17 @@ def «TheDashPositions» : Alg :=
                   .var n%"offset"],
               .var n%"pathlength"]),
         .if_ 0x0C
-          (.compare .eq (.prim .modulo [.var n%"index", .lit (.math 2 1)]) (.lit (.math 0 1)))
+          (.and
+            [
+              .compare .eq (.prim .modulo [.var n%"index", .lit (.math 2 1)]) (.lit (.math 0 1)),
+              .or
+                [
+                  .compare .gt
+                    (.call n%"TheSumOfTheFirst"
+                      [.var n%"dashes", .prim .add [.var n%"index", .lit (.math 1 1)]])
+                    (.var n%"offset"),
+                  .compare .eq (.call n%"ItemAt" [.var n%"dashes", .var n%"index"])
+                    (.lit (.math 0 1))]])
           [.act 0x0C00 .append [.list [.lit (.math 0 1), .var n%"dashlength"], .var n%"positions"]]
           [],
         .let_ 0x0D n%"position" (.var n%"dashlength"),
@@ -160,88 +193,115 @@ def «TheDashPositions» : Alg :=
 def «TheCapShape» : Alg :=
   { id := n%"TheCapShape",
     clause := n%"TermCapShape",
-    params := [{ name := n%"kind" }, { name := n%"subpath" }, { name := n%"position" }],
+    params := [
+      { name := n%"kind" },
+      { name := n%"subpath" },
+      { name := n%"position" },
+      { name := n%"element" }],
     quantities := true,
     body := .steps
       [
-        .if_ 0x01 (.is (.call n%"TheStrokeLinecapOf" [.var n%"subpath"]) (.lit (.enum n%"butt")))
-          [.return_ 0x0100 (.call n%"AnEmptyShape" [])]
+        .if_ 0x01
+          (.is (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"stroke-linecap")])
+            (.lit (.enum n%"butt"))) [.return_ 0x0100 (.call n%"AnEmptyShape" [])]
           [
             .if_ 0x02
-              (.is (.call n%"TheStrokeLinecapOf" [.var n%"subpath"]) (.lit (.enum n%"round")))
+              (.is
+                (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"stroke-linecap")])
+                (.lit (.enum n%"round")))
               [
                 .if_ 0x0201 (.is (.var n%"kind") (.lit (.enum n%"starting")))
                   [
                     .return_ 0x020100
-                      (.call n%"TheSemicircleAtTheStartOf" [.var n%"subpath", .var n%"position"])]
+                      (.call n%"TheSemicircleAtTheStartOf"
+                        [
+                          .var n%"subpath",
+                          .var n%"position",
+                          .call n%"TheStrokeWidthOf" [.var n%"element"]])]
                   [
                     .return_ 0x020200
-                      (.call n%"TheSemicircleAtTheEndOf" [.var n%"subpath", .var n%"position"])]]
+                      (.call n%"TheSemicircleAtTheEndOf"
+                        [
+                          .var n%"subpath",
+                          .var n%"position",
+                          .call n%"TheStrokeWidthOf" [.var n%"element"]])]]
               [
                 .if_ 0x0301 (.is (.var n%"kind") (.lit (.enum n%"starting")))
                   [
                     .return_ 0x030100
-                      (.call n%"TheRectangleAtTheStartOf" [.var n%"subpath", .var n%"position"])]
+                      (.call n%"TheRectangleAtTheStartOf"
+                        [
+                          .var n%"subpath",
+                          .var n%"position",
+                          .call n%"TheStrokeWidthOf" [.var n%"element"]])]
                   [
                     .return_ 0x030200
-                      (.call n%"TheRectangleAtTheEndOf" [.var n%"subpath", .var n%"position"])]]],
+                      (.call n%"TheRectangleAtTheEndOf"
+                        [
+                          .var n%"subpath",
+                          .var n%"position",
+                          .call n%"TheStrokeWidthOf" [.var n%"element"]])]]],
         .return_ 0x04 (.lit (.enum n%"unused"))] }
 
 def «TheLineJoinShape» : Alg :=
   { id := n%"TheLineJoinShape",
     clause := n%"TermLineJoinShape",
-    params := [{ name := n%"subpath" }, { name := n%"segment" }],
+    params := [{ name := n%"subpath" }, { name := n%"segment" }, { name := n%"element" }],
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"P" (.call n%"TheEndPointOf" [.var n%"segment"]),
+        .let_ 0x01 n%"P" (.call n%"TheEndPointOf" [.var n%"subpath", .var n%"segment"]),
         .if_ 0x02
-          (.is (.call n%"TheUnitTangentAtTheEndOf" [.var n%"segment"])
-            (.call n%"TheUnitTangentAtTheStartOf"
-              [.call n%"TheSegmentAfter" [.var n%"subpath", .var n%"segment"]]))
-          [.return_ 0x0200 (.call n%"AnEmptyShape" [])] [],
-        .let_ 0x03 n%"A" (.call n%"TheLineAlongTheEndOf" [.var n%"segment"]),
+          (.is (.call n%"DoesThePathGoStraightOnBehind" [.var n%"subpath", .var n%"segment"])
+            (.lit (.bool true))) [.return_ 0x0200 (.call n%"AnEmptyShape" [])] [],
+        .let_ 0x03 n%"A" (.call n%"TheUnitTangentAtTheEndOf" [.var n%"subpath", .var n%"segment"]),
         .let_ 0x04 n%"B"
-          (.call n%"TheLineAlongTheStartOf"
-            [.call n%"TheSegmentAfter" [.var n%"subpath", .var n%"segment"]]),
+          (.call n%"TheUnitTangentAtTheStartOf"
+            [.var n%"subpath", .call n%"TheSegmentAfter" [.var n%"subpath", .var n%"segment"]]),
         .let_ 0x05 n%"Aleft"
           (.call n%"TheParallelLineAt"
             [
+              .var n%"P",
               .var n%"A",
-              .prim .div [.call n%"TheStrokeWidthOf" [.var n%"subpath"], .lit (.math 2 1)],
+              .prim .div [.call n%"TheStrokeWidthOf" [.var n%"element"], .lit (.math 2 1)],
               .lit (.enum n%"left")]),
         .let_ 0x05 n%"Aright"
           (.call n%"TheParallelLineAt"
             [
+              .var n%"P",
               .var n%"A",
-              .prim .div [.call n%"TheStrokeWidthOf" [.var n%"subpath"], .lit (.math 2 1)],
+              .prim .div [.call n%"TheStrokeWidthOf" [.var n%"element"], .lit (.math 2 1)],
               .lit (.enum n%"right")]),
         .let_ 0x06 n%"Bleft"
           (.call n%"TheParallelLineAt"
             [
+              .var n%"P",
               .var n%"B",
-              .prim .div [.call n%"TheStrokeWidthOf" [.var n%"subpath"], .lit (.math 2 1)],
+              .prim .div [.call n%"TheStrokeWidthOf" [.var n%"element"], .lit (.math 2 1)],
               .lit (.enum n%"left")]),
         .let_ 0x06 n%"Bright"
           (.call n%"TheParallelLineAt"
             [
+              .var n%"P",
               .var n%"B",
-              .prim .div [.call n%"TheStrokeWidthOf" [.var n%"subpath"], .lit (.math 2 1)],
+              .prim .div [.call n%"TheStrokeWidthOf" [.var n%"element"], .lit (.math 2 1)],
               .lit (.enum n%"right")]),
         .if_ 0x0701
           (.is (.call n%"IsTheSmallerAngleOnTheRight" [.var n%"A", .var n%"B"]) (.lit (.bool true)))
           [
-            .let_ 0x070100 n%"P1" (.call n%"ThePointClosestTo" [.var n%"Aleft", .var n%"P"]),
-            .let_ 0x070100 n%"P2" (.call n%"ThePointClosestTo" [.var n%"Bleft", .var n%"P"]),
+            .let_ 0x070100 n%"P1" (.call n%"ThePointClosestTo" [.var n%"Aleft"]),
+            .let_ 0x070100 n%"P2" (.call n%"ThePointClosestTo" [.var n%"Bleft"]),
             .let_ 0x070100 n%"P3"
               (.call n%"TheIntersectionOfLines" [.var n%"Aleft", .var n%"Bleft"])]
           [
-            .let_ 0x070200 n%"P1" (.call n%"ThePointClosestTo" [.var n%"Aright", .var n%"P"]),
-            .let_ 0x070200 n%"P2" (.call n%"ThePointClosestTo" [.var n%"Bright", .var n%"P"]),
+            .let_ 0x070200 n%"P1" (.call n%"ThePointClosestTo" [.var n%"Aright"]),
+            .let_ 0x070200 n%"P2" (.call n%"ThePointClosestTo" [.var n%"Bright"]),
             .let_ 0x070200 n%"P3"
               (.call n%"TheIntersectionOfLines" [.var n%"Aright", .var n%"Bright"])],
         .let_ 0x08 n%"bevel" (.call n%"TheTriangle" [.var n%"P", .var n%"P1", .var n%"P2"]),
-        .if_ 0x09 (.is (.call n%"TheStrokeLinejoinOf" [.var n%"subpath"]) (.lit (.enum n%"round")))
+        .if_ 0x09
+          (.is (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"stroke-linejoin")])
+            (.lit (.enum n%"round")))
           [
             .return_ 0x0900
               (.call n%"TheUnionOf"
@@ -249,11 +309,14 @@ def «TheLineJoinShape» : Alg :=
                   .var n%"bevel",
                   .call n%"TheCircularSector"
                     [
-                      .call n%"TheStrokeWidthOf" [.var n%"subpath"],
+                      .call n%"TheStrokeWidthOf" [.var n%"element"],
                       .var n%"P",
                       .var n%"P1",
-                      .var n%"P2"]])] [],
-        .if_ 0x0A (.is (.call n%"TheStrokeLinejoinOf" [.var n%"subpath"]) (.lit (.enum n%"miter")))
+                      .var n%"P2",
+                      .var n%"A"]])] [],
+        .if_ 0x0A
+          (.is (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"stroke-linejoin")])
+            (.lit (.enum n%"miter")))
           [
             .let_ 0x0A00 n%"lineJoinRegion"
               (.call n%"TheUnionOf"
@@ -262,11 +325,14 @@ def «TheLineJoinShape» : Alg :=
         .if_ 0x0B
           (.and
             [
-              .is (.call n%"TheStrokeLinejoinOf" [.var n%"subpath"]) (.lit (.enum n%"miter")),
-              .compare .le
-                (.prim .div
-                  [.lit (.math 1 1), .call n%"Sine" [.prim .div [.var n%"theta", .lit (.math 2 1)]]])
-                (.call n%"TheStrokeMiterlimitOf" [.var n%"subpath"])])
+              .is
+                (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"stroke-linejoin")])
+                (.lit (.enum n%"miter")),
+              .compare .le (.lit (.math 1 1))
+                (.prim .mul
+                  [
+                    .call n%"TheStrokeMiterlimitOf" [.var n%"element"],
+                    .call n%"TheSineOf" [.prim .div [.var n%"theta", .lit (.math 2 1)]]])])
           [.return_ 0x0B00 (.var n%"lineJoinRegion")] [],
         .return_ 0x0C (.var n%"bevel")] }
 

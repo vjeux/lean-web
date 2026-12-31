@@ -1,0 +1,5 @@
+# What the definitions of CSS Images 3 are called that steps of other texts name. Its own steps nobody has written yet.
+
+[definitions]
+default-sizing-algorithm: operation TheDefaultSizingAlgorithm(specifiedSize, dimensions, defaultSize)
+interpolation: operation InterpolatedAsAnImage(a, b, p)

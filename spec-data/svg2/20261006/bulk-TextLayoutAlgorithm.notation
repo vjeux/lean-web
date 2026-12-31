@@ -57,7 +57,7 @@ clause TextLayoutAlgorithm/1: The SVG specific text layout algorithm is as follo
         set result[i].[[x]] = CSSPositions[i].[[x]] + shift.[[x]]; set result[i].[[y]] = CSSPositions[i].[[y]] + shift.[[y]]
     in parts
       in parts
-        let resolvedDescendantNodesOf = steps(given node: return all one in TheDescendantsOf(node) satisfying (HasAValidTextLength(one) is true and not some other in TheDescendantsOf(node) satisfies (HasAValidTextLength(other) is true and IsAnAncestorOf(other, one) is true)))
+        let resolvedDescendantNodesOf = steps(given node: return all one in Descendants(node) satisfying (HasAValidTextLength(one) is true and not some other in Descendants(node) satisfies (HasAValidTextLength(other) is true and IsAnAncestorOf(other, one) is true)))
         perform #following().(text)
       let resolveTextLength = closure(node)
         for each child in TheChildNodesOf(node)
@@ -131,8 +131,8 @@ clause TextLayoutAlgorithm/1: The SVG specific text layout algorithm is as follo
                 let mid = x + advance / 2 + offset
               else if horizontal is false then
                 let mid = y + advance / 2 + offset
-            if IsAClosedSubpath(path) is false and (mid < 0 or mid > length) then set result[index].[[hidden]] = true
-            if IsAClosedSubpath(path) is true then
+            if IsASingleClosedSubpath(path) is false and (mid < 0 or mid > length) then set result[index].[[hidden]] = true
+            if IsASingleClosedSubpath(path) is true then
               if TheTextAnchorAndDirectionAt(text, index) is one of (~start ltr~, ~end rtl~) then
                 if mid - offset < 0 or mid - offset > length then set result[index].[[hidden]] = true
               else if TheTextAnchorAndDirectionAt(text, index) is one of (~middle ltr~, ~middle rtl~) then

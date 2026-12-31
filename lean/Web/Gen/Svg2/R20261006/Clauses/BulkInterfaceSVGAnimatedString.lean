@@ -23,12 +23,14 @@ def «get SVGAnimatedString.baseVal» : Alg :=
             .if_ 0x0101
               (.and
                 [
-                  .isPresent (.field (.var n%"thisObject") n%"deprecated attribute"),
+                  .not
+                    (.is (.field (.var n%"thisObject") n%"deprecated attribute")
+                      (.lit (.enum n%"none"))),
                   .is (.call n%"IsPresent" [.field (.var n%"thisObject") n%"deprecated attribute"])
                     (.lit (.bool true))])
               [
                 .return_ 0x010100
-                  (.field (.field (.var n%"thisObject") n%"deprecated attribute") n%"value")]
+                  (.call n%"TheTextOf" [.field (.var n%"thisObject") n%"deprecated attribute"])]
               [
                 .if_ 0x0102
                   (.is
@@ -41,7 +43,7 @@ def «get SVGAnimatedString.baseVal» : Alg :=
                   [.return_ 0x010300 (.lit (.string u%""))]]]
           [
             .return_ 0x0200
-              (.field (.field (.var n%"thisObject") n%"reflected attribute") n%"value")],
+              (.call n%"TheTextOf" [.field (.var n%"thisObject") n%"reflected attribute"])],
         .return_ 0x03 (.lit (.enum n%"unused"))] }
 
 set_option exponentiation.threshold 16777216 in
@@ -76,7 +78,8 @@ def «set SVGAnimatedString.baseVal» : Alg :=
             [
               .is (.call n%"IsPresent" [.field (.var n%"thisObject") n%"reflected attribute"])
                 (.lit (.bool false)),
-              .isPresent (.field (.var n%"thisObject") n%"deprecated attribute"),
+              .not
+                (.is (.field (.var n%"thisObject") n%"deprecated attribute") (.lit (.enum n%"none"))),
               .is (.call n%"IsPresent" [.field (.var n%"thisObject") n%"deprecated attribute"])
                 (.lit (.bool true))])
           [

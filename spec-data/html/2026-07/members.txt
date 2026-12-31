@@ -1,3 +1,5 @@
+CanvasDrawImage.drawImage#2: CanvasDrawImage.drawImageWithASize
+CanvasDrawImage.drawImage#3: CanvasDrawImage.drawImageWithASource
 CanvasDrawPath.clip#2: CanvasDrawPath.clipOfDomContext2dClipPath
 CanvasDrawPath.fill#2: CanvasDrawPath.fillOfDomContext2dFillPath
 CanvasDrawPath.isPointInPath#2: CanvasDrawPath.isPointInPathOfDomContext2dIspointinpathPath

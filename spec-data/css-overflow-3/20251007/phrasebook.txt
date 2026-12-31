@@ -1,0 +1,5 @@
+# What the definitions of CSS Overflow 3 are called that steps of other texts name. Its own steps nobody has written yet.
+
+[definitions]
+scroll-container: condition IsAScrollContainer(element)
+ink-overflow-region: operation TheInkOverflowAreaOf(element)

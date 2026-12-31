@@ -1,0 +1,310 @@
+# Colors over colors (Compositing and Blending 1). A color is « red, green, blue, alpha » from 0 to 1 and never premultiplied, as filters, masks, SVG and the canvas give it. An operator and a mode
+# are called by their words in CSS and on the canvas, « "source-over", "multiply", … ».
+
+# The two steps: the blend, and the operator of Porter and Duff.
+
+prose generalformula: Apply the blend in place
+
+  operation TheSourceAfterTheBlend(mode, source, backdrop)
+    let blended = TheBlendedColor(mode, backdrop, source)
+    let part = backdrop[3]
+    return « (1 - part) * source[0] + part * blended[0], (1 - part) * source[1] + part * blended[1], (1 - part) * source[2] + part * blended[2], source[3] »
+
+prose generalformula: Composite
+
+  operation TheColorAfterCompositing(operator, source, backdrop)
+    let (Fa, Fb) = TheFractionsOf(operator, source[3], backdrop[3])
+    let alpha = TheAlphaAfterCompositing(source[3], backdrop[3], Fa, Fb)
+    if alpha <= 0 then return « 0, 0, 0, 0 »
+    let red = TheComponentAfterCompositing(source[0], source[3], Fa, backdrop[0], backdrop[3], Fb)
+    let green = TheComponentAfterCompositing(source[1], source[3], Fa, backdrop[1], backdrop[3], Fb)
+    let blue = TheComponentAfterCompositing(source[2], source[3], Fa, backdrop[2], backdrop[3], Fb)
+    return « NotPremultiplied(red, alpha), NotPremultiplied(green, alpha), NotPremultiplied(blue, alpha), #min(1, alpha) »
+
+prose porterduffcompositingoperators: The fractional terms Fa (1 in this example) and Fb (1 – αs in this example) are defined for each operator and specify the fraction of the shapes that may contribute to the final pixel value. The general form of the equation for coverage is:
+
+  operation TheAlphaAfterCompositing(sourceAlpha, backdropAlpha, Fa, Fb)
+    return sourceAlpha * Fa + backdropAlpha * Fb
+
+prose porterduffcompositingoperators: αs is the coverage of the source Fa is defined by the operator and controls inclusion of the source Cs is the color of the source (not multiplied by alpha)
+
+  operation TheComponentAfterCompositing(Cs, sourceAlpha, Fa, Cb, backdropAlpha, Fb)
+    return sourceAlpha * Fa * Cs + backdropAlpha * Fb * Cb
+
+prose porterduffcompositingoperators: co is the output color pre-multiplied with the output alpha [0 <= co <= 1]
+
+  operation NotPremultiplied(co, alpha)
+    let premultiplied = #min(co, 1)
+    return premultiplied / #min(1, alpha)
+
+helper compositingandblendingorder: one color over another, by a word of `globalCompositeOperation`, `mix-blend-mode` or a mask: a mode blends, and is composited with “source-over”; an operator does not blend
+
+  operation CompositedBy(word, source, backdrop)
+    if IsABlendMode(word) is true then return BlendedOver(word, source, backdrop)
+    return TheColorAfterCompositing(word, source, backdrop)
+
+helper blendingseparable: “all the examples in this chapter use source-over compositing”
+
+  operation BlendedOver(mode, source, backdrop)
+    return TheColorAfterCompositing("source-over", TheSourceAfterTheBlend(mode, source, backdrop), backdrop)
+
+helper mix-blend-mode: one of the modes, by the words of the grammar
+
+  operation IsABlendMode(word)
+    if word is one of ("normal", "multiply", "screen", "overlay", "darken", "lighten", "color-dodge", "color-burn", "hard-light", "soft-light", "difference", "exclusion", "hue", "saturation", "color", "luminosity") then return true
+    return false
+
+prose canvascompositingandblending: This property takes the following value:
+
+  operation IsABlendModeOrACompositeMode(word)
+    if word is "normal" then return false
+    if IsABlendMode(word) is true then return true
+    if word is one of ("clear", "copy", "source-over", "destination-over", "source-in", "destination-in", "source-out", "destination-out", "source-atop", "destination-atop", "xor", "lighter") then return true
+    return false
+
+# The operators, by what each takes of the source and of the backdrop.
+
+helper porterduffcompositingoperators: “defined for each operator”: Fa and Fb
+
+  operation TheFractionsOf(operator, sourceAlpha, backdropAlpha)
+    if operator is "clear" then return « 0, 0 »
+    if operator is "copy" then return « 1, 0 »
+    if operator is "destination" then return « 0, 1 »
+    if operator is "source-over" then return « 1, 1 - sourceAlpha »
+    if operator is "destination-over" then return « 1 - backdropAlpha, 1 »
+    if operator is "source-in" then return « backdropAlpha, 0 »
+    if operator is "destination-in" then return « 0, sourceAlpha »
+    if operator is "source-out" then return « 1 - backdropAlpha, 0 »
+    if operator is "destination-out" then return « 0, 1 - sourceAlpha »
+    if operator is "source-atop" then return « backdropAlpha, 1 - sourceAlpha »
+    if operator is "destination-atop" then return « 1 - backdropAlpha, sourceAlpha »
+    if operator is "xor" then return « 1 - backdropAlpha, 1 - sourceAlpha »
+    return « 1, 1 »
+
+# The modes: B(Cb, Cs).
+
+prose blending: Blending is the aspect of compositing that calculates the mixing of colors where the source element and backdrop overlap. Conceptually, the colors in the source element are blended in place with the backdrop. After blending, the modified source element is composited with the backdrop. In practice, this is usually all performed in one step. The blending calculations must not use pre-multiplied color values.
+
+  operation TheBlendedColor(mode, backdrop, source)
+    let Cb = #take(backdrop, 3)
+    let Cs = #take(source, 3)
+    if mode is one of ("hue", "saturation", "color", "luminosity") then let mixed = TheNonseparableBlend(mode, Cb, Cs) else let mixed = TheSeparableBlend(mode, Cb, Cs)
+    return InTheRangeOfColors(mixed)
+
+prose blending: The result of the mixing formula must be clamped to the minimum and maximum values of the color range.
+
+  operation InTheRangeOfColors(color)
+    return « #clamp(color[0], 0, 1), #clamp(color[1], 0, 1), #clamp(color[2], 0, 1) »
+
+prose blendingseparable: Each of the following blend modes will apply the blending function B(Cb, Cs) on each of the color components. For simplicity, all the examples in this chapter use source-over compositing.
+
+  operation TheSeparableBlend(mode, Cb, Cs)
+    return « TheBlendedComponent(mode, Cb[0], Cs[0]), TheBlendedComponent(mode, Cb[1], Cs[1]), TheBlendedComponent(mode, Cb[2], Cs[2]) »
+
+helper blendingseparable: B(Cb, Cs) of each mode for one component
+
+  operation TheBlendedComponent(mode, Cb, Cs)
+    if mode is "multiply" then return Multiply(Cb, Cs)
+    if mode is "screen" then return Screen(Cb, Cs)
+    if mode is "overlay" then return HardLight(Cs, Cb)
+    if mode is "darken" then return #min(Cb, Cs)
+    if mode is "lighten" then return #max(Cb, Cs)
+    if mode is "color-dodge" then return ColorDodge(Cb, Cs)
+    if mode is "color-burn" then return ColorBurn(Cb, Cs)
+    if mode is "hard-light" then return HardLight(Cb, Cs)
+    if mode is "soft-light" then return SoftLight(Cb, Cs)
+    if mode is "difference" then return #abs(Cb - Cs)
+    if mode is "exclusion" then return Cb + Cs - 2 * Cb * Cs
+    return Cs
+
+helper blendingmultiply: B(Cb, Cs) = Cb x Cs
+
+  operation Multiply(Cb, Cs)
+    return Cb * Cs
+
+helper blendingscreen: B(Cb, Cs) = Cb + Cs - (Cb x Cs)
+
+  operation Screen(Cb, Cs)
+    return Cb + Cs - Cb * Cs
+
+helper blendingcolordodge: B(Cb, Cs), with the backdrop of 0 first
+
+  operation ColorDodge(Cb, Cs)
+    if Cb = 0 then return 0
+    if Cs = 1 then return 1
+    return #min(1, Cb / (1 - Cs))
+
+helper blendingcolorburn: B(Cb, Cs), with the backdrop of 1 first
+
+  operation ColorBurn(Cb, Cs)
+    if Cb = 1 then return 1
+    if Cs = 0 then return 0
+    return 1 - #min(1, (1 - Cb) / Cs)
+
+helper blendinghardlight: B(Cb, Cs), by the source: `multiply` below a half and `screen` above it
+
+  operation HardLight(Cb, Cs)
+    if Cs <= 1 / 2 then return Multiply(Cb, 2 * Cs)
+    return Screen(Cb, 2 * Cs - 1)
+
+helper blendingsoftlight: B(Cb, Cs), with D(Cb) for a light source
+
+  operation SoftLight(Cb, Cs)
+    if Cs <= 1 / 2 then return Cb - (1 - 2 * Cs) * Cb * (1 - Cb)
+    let D = TheSquareRootOf(Cb)
+    if Cb <= 1 / 4 then set D = ((16 * Cb - 12) * Cb + 4) * Cb
+    return Cb + (2 * Cs - 1) * (D - Cb)
+
+helper blendingnonseparable: “All of these blend modes conceptually entail the following steps”, which the formulas of the four modes do
+
+  operation TheNonseparableBlend(mode, Cb, Cs)
+    if mode is "hue" then return SetLum(SetSat(Cs, Sat(Cb)), Lum(Cb))
+    if mode is "saturation" then return SetLum(SetSat(Cb, Sat(Cs)), Lum(Cb))
+    if mode is "color" then return SetLum(Cs, Lum(Cb))
+    return SetLum(Cb, Lum(Cs))
+
+helper blendingnonseparable: Lum(C) = 0.3 x Cred + 0.59 x Cgreen + 0.11 x Cblue
+
+  operation Lum(C)
+    return 0.3 * C[0] + 0.59 * C[1] + 0.11 * C[2]
+
+helper blendingnonseparable: ClipColor(C): a color out of the range comes back towards its luminosity
+
+  operation ClipColor(C)
+    let L = Lum(C)
+    let n = #min(C[0], C[1], C[2])
+    let x = #max(C[0], C[1], C[2])
+    let color = C
+    if n < 0 then set color = « L + (color[0] - L) * L / (L - n), L + (color[1] - L) * L / (L - n), L + (color[2] - L) * L / (L - n) »
+    if x > 1 then set color = « L + (color[0] - L) * (1 - L) / (x - L), L + (color[1] - L) * (1 - L) / (x - L), L + (color[2] - L) * (1 - L) / (x - L) »
+    return color
+
+helper blendingnonseparable: SetLum(C, l)
+
+  operation SetLum(C, l)
+    let d = l - Lum(C)
+    return ClipColor(« C[0] + d, C[1] + d, C[2] + d »)
+
+helper blendingnonseparable: Sat(C) = max(Cred, Cgreen, Cblue) - min(Cred, Cgreen, Cblue)
+
+  operation Sat(C)
+    return #max(C[0], C[1], C[2]) - #min(C[0], C[1], C[2])
+
+helper blendingnonseparable: SetSat(C, s): the least component becomes 0, the greatest _s_, and the one between them keeps its place
+
+  operation SetSat(C, s)
+    let least = #min(C[0], C[1], C[2])
+    let greatest = #max(C[0], C[1], C[2])
+    if greatest = least then return « 0, 0, 0 »
+    let factor = s / (greatest - least)
+    return « (C[0] - least) * factor, (C[1] - least) * factor, (C[2] - least) * factor »
+
+# Groups, and the backdrop.
+
+prose compositingandblendingorder: The compositing model must follow the SVG compositing model: first any filter effect is applied, then any clipping, masking, blending and compositing.
+
+  operation TheElementInItsGroup(element, contents, backdrop)
+    let picture = ThePictureWithItsBackdrop(element, contents)
+    let mode = TheComputedValueOf(element, "mix-blend-mode")
+    if mode is "normal" or DoBlendingPropertiesApplyTo(element) is false then return ThePaintedOver(picture, backdrop)
+    return Record { [[kind]]: ~over~, [[layer]]: picture, [[backdrop]]: backdrop, [[mode]]: mode }
+
+helper mix-blend-mode: “In SVG, it applies to container elements, graphics elements and graphics referencing elements.”
+
+  operation DoBlendingPropertiesApplyTo(element)
+    if IsAnSVGElement(element) is false then return true
+    if IsAContainerElement(element) is true or IsAGraphicsElement(element) is true then return true
+    return IsAnSVGElementNamed(element, "use")
+
+prose backdrop: The backdrop is the content behind the element and is what the element is composited with. This means that the backdrop is the result of compositing all previous elements.
+
+  operation TheBackdropOf(layers, index, initialBackdrop)
+    return PaintInOrder(#take(layers, index), initialBackdrop)
+
+prose groups: The initial backdrop is the backdrop used for compositing the group's first element. This will be the same as the group backdrop in a non-isolated group, or a fully transparent backdrop for an isolated group.
+
+  operation TheInitialBackdrop(isIsolated, groupBackdrop)
+    if isIsolated is false then return groupBackdrop
+    return TheInitialBackdropOfAnIsolatedGroup()
+
+prose isolatedgroups: In an isolated group, the initial backdrop shall be black and fully transparent.
+
+  operation TheInitialBackdropOfAnIsolatedGroup()
+    return TheTransparentBackdrop()
+
+prose csscompositingrules_CSS: Everything in CSS that creates a stacking context must be considered an 'isolated' group. HTML elements themselves should not create groups.
+
+  operation IsAnIsolatedGroupInCSS(element)
+    return EstablishesAStackingContextInCSS(element)
+
+prose csscompositingrules_SVG: By default, every element must create a non-isolated group.
+
+  operation IsAnIsolatedGroup(element)
+    if IsAnSVGElement(element) is false then return IsAnIsolatedGroupInCSS(element)
+    return HasAFeatureThatIsolates(element)
+
+prose csscompositingrules_SVG: However, certain operations in SVG will create isolated groups. If one of the following features is used, the group must become isolated:
+
+  operation HasAFeatureThatIsolates(element)
+    if TheComputedValueOf(element, "opacity") is not 1 or TheComputedValueOf(element, "filter") is not ~none~ then return true
+    if HasATransformInThreeDimensions(element) is true then return true
+    if TheComputedValueOf(element, "mix-blend-mode") is not "normal" then return true
+    if DoesMaskingEstablishAStackingContext(element) is true or IsIsolatedByItself(element) is true then return true
+    return IsTheOutermostSVGElement(element)
+
+prose csscompositingrules_SVG: 3D transforms (2D transforms must NOT cause isolation)
+
+  operation HasATransformInThreeDimensions(element)
+    let value = TheComputedValueOf(element, "transform")
+    if value is ~none~ then return false
+    if some function in value satisfies (function.[[name]] is one of (~matrix3d~, ~translate3d~, ~translateZ~, ~scale3d~, ~scaleZ~, ~rotate3d~, ~rotateX~, ~rotateY~, ~perspective~)) then return true
+    return false
+
+prose isolation: In SVG, this defines whether an element is isolated or not. For CSS, setting isolation to isolate will turn the element into a stacking context.
+
+  operation IsIsolatedByItself(element)
+    if TheComputedValueOf(element, "isolation") is ~isolate~ and DoBlendingPropertiesApplyTo(element) is true then return true
+    return false
+
+prose mix-blend-mode: Applying a blendmode other than normal to the element must establish a new stacking context. This group must then be blended and composited with the stacking context that contains the element.
+
+  operation DoesBlendingEstablishAStackingContext(element)
+    if TheComputedValueOf(element, "mix-blend-mode") is not "normal" then return true
+    if TheComputedValueOf(element, "isolation") is ~isolate~ then return true
+    return false
+
+prose pagebackdrop: The isolated group for the root element is the root element group. All other elements and groups are composited into this group. The background of the root element (if specified) is painted into the root element group, and any filter, clip-path, mask and and opacity is then applied, before compositing into the root group, if present.
+
+  operation TheRootElementGroup(element, layers)
+    let contents = PaintInOrder(layers, TheInitialBackdropOfAnIsolatedGroup())
+    return TheElementInItsGroup(element, contents, TheInitialBackdropOfAnIsolatedGroup())
+
+prose rootgroup: The root group encompasses the entire canvas and contains (or is below) the root element group of the root element of a web page.
+
+  operation TheRootGroup(element, layers, canvas)
+    return ThePaintedOver(TheRootElementGroup(element, layers), canvas)
+
+# The layers of a background.
+
+prose background-blend-mode: Each background layer must blend with the element's background layer that is below it and the element's background color. Background layers must not blend with the content that is behind the element, instead they must act as if they are rendered into an isolated group.
+
+  operation TheBackgroundOf(element, images, color)
+    let result = ThePaintedOver(color, TheInitialBackdropOfAnIsolatedGroup())
+    let count = #listLength(images)
+    for each index in TheRange(1, count)
+      let mode = TheModeOfABackgroundLayer(element, count - index)
+      set result = Record { [[kind]]: ~over~, [[layer]]: images[count - index], [[backdrop]]: result, [[mode]]: mode }
+    return result
+
+prose background-blend-mode: The background-blend-mode list must be applied in the same order as background-image. This means that the first element in the list will apply to the layer that is on top. If a property doesn't have enough comma-separated values to match the number of layers, the UA must calculate its used value by repeating the list of values until there are enough.
+
+  operation TheModeOfABackgroundLayer(element, index)
+    let modes = TheComputedValueOf(element, "background-blend-mode")
+    return modes[index modulo #listLength(modes)]
+
+prose background-blend-mode: If the background shorthand is used, the background-blend-mode property for that element must be reset to its initial value.
+
+  operation TheValueAfterTheBackgroundShorthand(name, value)
+    note "No browser resets it: docs/spec-issues/background-shorthand-and-blend-mode.md."
+    if name is "background-blend-mode" then return value
+    return ~the initial value~

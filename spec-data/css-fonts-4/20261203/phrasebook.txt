@@ -1,0 +1,6 @@
+# What the definitions of CSS Fonts 4 are called that steps of other texts name. Its own steps nobody has written yet.
+
+[definitions]
+first-available-font: operation TheFirstAvailableFontOf(element)
+local-font-fallback/requirement-1: operation TheInstalledFontNamed(name)
+font-format-values: condition IsAFontFormatSupported(format)

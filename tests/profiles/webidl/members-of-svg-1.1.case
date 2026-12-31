@@ -1,0 +1,13 @@
+# not yet: chromium, firefox, webkit
+# What only SVG 1.1 has, and SVG 2 left out: `getPathSegAtLength` takes a distance (SVG 1.1 §8.5.23), and an `SVGViewSpec` has `viewTarget` and
+# `viewTargetString` (§4.5.30). WebKit still has both interfaces, the method with a `length` of 0, and the other one without these two members.
+# Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, Dec 31 2026.
+
+[SVGPathElement.prototype.getPathSegAtLength?.length, typeof SVGViewSpec === "undefined" ? "none" : "viewTarget" in SVGViewSpec.prototype].join()
+
+standard:
+"1,true"
+chromium, firefox:
+",none"
+webkit:
+"0,false"

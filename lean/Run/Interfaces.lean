@@ -276,15 +276,16 @@ def together {α : Type} (tables : List (NameMap (List α))) : NameMap (List α)
       | true => (one.1, one.2 ++ next.2) :: more
       | false => one :: next :: more) [])
 
-def sourceOf (algs : NameMap Alg) : Except String Web.Bindings.Source := do
+/-- What Web IDL's steps ask for, from what the texts declare and from fragments and slots that a runner adds for the texts that are not there yet. -/
+def sourceOf (algs : NameMap Alg) (more : Web.Idl.Fragments := []) (slots : NameMap (List Member) := .ofSorted []) : Except String Web.Bindings.Source := do
   let others := NameMap.ofSorted (Web.Bindings.sorted (Web.Gen.Latest.otherNames.flatten))
-  let whole := Web.Bindings.whatIsWhole ofTheTexts
+  let whole := Web.Bindings.whatIsWhole (more ++ ofTheTexts)
   let own ← (globals.filter fun one => !Web.Idl.isDefined whole .interface (textOfString one.1)).mapM fun one => match Web.Idl.definitions (textOfString one.2) with
     | .ok all => .ok all
     | .error _ => .error s!"the shell's own IDL of {one.1} is none"
   let ofWindows : List (Name × Name × List Name) := if haveDocuments then [(n%"Window", n%"initial Window of the shell", [n%"associated Document"])] else []
   return { declared := Web.Bindings.declared (whole ++ own.flatten) { other := others.find?, isDefined := algs.contains }
-           slots := together (slotsOfTheShell :: webs.map (·.members))
+           slots := together (slots :: slotsOfTheShell :: webs.map (·.members))
            firstStates := together ((ofWindows :: Web.Gen.Latest.firstStates).map fun one => .ofSorted (one.map fun (interface, state) => (interface, [state])))
            params := fun id => (algs.find? id).map (·.params)
            algorithms := algs.toList.filterMap fun (id, _) => if id.bytes.contains 0x20 then some id else none }

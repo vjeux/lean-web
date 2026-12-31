@@ -181,7 +181,7 @@ if TheCurrentGlobalObject() is not an Object with slot [[Window]] then throw Typ
   If ⟦current global object⟧(html#current-global-object) is not a ⟦`Window`⟧(html#window) object, then throw a ⟦`TypeError`⟧(webidl#exceptiondef-typeerror) exception.
 if isInvertible is false then perform SetTheElementsInColumnMajorOrder(thisObject, « NaN𝔽, NaN𝔽, NaN𝔽, NaN𝔽, NaN𝔽, NaN𝔽, NaN𝔽, NaN𝔽, NaN𝔽, NaN𝔽, NaN𝔽, NaN𝔽, NaN𝔽, NaN𝔽, NaN𝔽, NaN𝔽 »); set thisObject.[[is 2D]] = false
   If the current matrix is not invertible set all attributes to ⟦NaN⟧(css-values-4#valdef-calc-nan) and set ⟦is 2D⟧(#matrix-is-2d) to `false`.
-if some element in TheElementsInColumnMajorOrder(thisObject) satisfies (element is one of (NaN𝔽, +∞𝔽, -∞𝔽)) then return ThrowCompletion(NewDOMException("InvalidStateError"))
+if some element in TheElementsInColumnMajorOrder(thisObject) satisfies (IsNotFinite(element) is true) then return ThrowCompletion(NewDOMException("InvalidStateError"))
   If one or more of ⟦m11 element⟧(#matrix-m11-element) through ⟦m44 element⟧(#matrix-m44-element) are a non-finite value, then throw an ⟦*"InvalidStateError"*⟧(webidl#invalidstateerror) ⟦`DOMException`⟧(webidl#idl-DOMException).
 if thisObject.[[is 2D]] is true then
   If ⟦is 2D⟧(#matrix-is-2d) is `true`, then:
@@ -348,29 +348,29 @@ set $a = $b
   Set $a to $b.
 set $a = - $a; set $b = - $b; set $c = - $c
   Negate $a, $b and $c.
-set $a = Appended($a, ! ToString(thisObject.[[m11 element]]))
+set $a = Appended($a, ! ToString(AsALanguageNumber(thisObject.[[m11 element]])))
   Append ⟦!⟧(ecma262#sec-algorithm-conventions) ⟦ToString⟧(ecma262#sec-tostring)(⟦m11 element⟧(#matrix-m11-element)) to $a.
-set $a = Appended($a, ! ToString(thisObject.[[m12 element]]))
+set $a = Appended($a, ! ToString(AsALanguageNumber(thisObject.[[m12 element]])))
   Append ⟦!⟧(ecma262#sec-algorithm-conventions) ⟦ToString⟧(ecma262#sec-tostring)(⟦m12 element⟧(#matrix-m12-element)) to $a.
-set $a = Appended($a, ! ToString(thisObject.[[m13 element]]))
+set $a = Appended($a, ! ToString(AsALanguageNumber(thisObject.[[m13 element]])))
   Append ⟦!⟧(ecma262#sec-algorithm-conventions) ⟦ToString⟧(ecma262#sec-tostring)(⟦m13 element⟧(#matrix-m13-element)) to $a.
-set $a = Appended($a, ! ToString(thisObject.[[m14 element]]))
+set $a = Appended($a, ! ToString(AsALanguageNumber(thisObject.[[m14 element]])))
   Append ⟦!⟧(ecma262#sec-algorithm-conventions) ⟦ToString⟧(ecma262#sec-tostring)(⟦m14 element⟧(#matrix-m14-element)) to $a.
-set $a = Appended($a, ! ToString(thisObject.[[m21 element]]))
+set $a = Appended($a, ! ToString(AsALanguageNumber(thisObject.[[m21 element]])))
   Append ⟦!⟧(ecma262#sec-algorithm-conventions) ⟦ToString⟧(ecma262#sec-tostring)(⟦m21 element⟧(#matrix-m21-element)) to $a.
-set $a = Appended($a, ! ToString(thisObject.[[m22 element]]))
+set $a = Appended($a, ! ToString(AsALanguageNumber(thisObject.[[m22 element]])))
   Append ⟦!⟧(ecma262#sec-algorithm-conventions) ⟦ToString⟧(ecma262#sec-tostring)(⟦m22 element⟧(#matrix-m22-element)) to $a.
-set $a = Appended($a, ! ToString(thisObject.[[m23 element]]))
+set $a = Appended($a, ! ToString(AsALanguageNumber(thisObject.[[m23 element]])))
   Append ⟦!⟧(ecma262#sec-algorithm-conventions) ⟦ToString⟧(ecma262#sec-tostring)(⟦m23 element⟧(#matrix-m23-element)) to $a.
-set $a = Appended($a, ! ToString(thisObject.[[m24 element]]))
+set $a = Appended($a, ! ToString(AsALanguageNumber(thisObject.[[m24 element]])))
   Append ⟦!⟧(ecma262#sec-algorithm-conventions) ⟦ToString⟧(ecma262#sec-tostring)(⟦m24 element⟧(#matrix-m24-element)) to $a.
-set $a = Appended($a, ! ToString(thisObject.[[m41 element]]))
+set $a = Appended($a, ! ToString(AsALanguageNumber(thisObject.[[m41 element]])))
   Append ⟦!⟧(ecma262#sec-algorithm-conventions) ⟦ToString⟧(ecma262#sec-tostring)(⟦m41 element⟧(#matrix-m41-element)) to $a.
-set $a = Appended($a, ! ToString(thisObject.[[m42 element]]))
+set $a = Appended($a, ! ToString(AsALanguageNumber(thisObject.[[m42 element]])))
   Append ⟦!⟧(ecma262#sec-algorithm-conventions) ⟦ToString⟧(ecma262#sec-tostring)(⟦m42 element⟧(#matrix-m42-element)) to $a.
-set $a = Appended($a, ! ToString(thisObject.[[m43 element]]))
+set $a = Appended($a, ! ToString(AsALanguageNumber(thisObject.[[m43 element]])))
   Append ⟦!⟧(ecma262#sec-algorithm-conventions) ⟦ToString⟧(ecma262#sec-tostring)(⟦m43 element⟧(#matrix-m43-element)) to $a.
-set $a = Appended($a, ! ToString(thisObject.[[m44 element]]))
+set $a = Appended($a, ! ToString(AsALanguageNumber(thisObject.[[m44 element]])))
   Append ⟦!⟧(ecma262#sec-algorithm-conventions) ⟦ToString⟧(ecma262#sec-tostring)(⟦m44 element⟧(#matrix-m44-element)) to $a.
 set $a = TheProductWithAColumnVector($b, $a)
   Set $a to $a ⟦pre-multiplied⟧(#pre-multiply) by $b.

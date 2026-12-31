@@ -51,10 +51,12 @@ def «initial SVGNumber» : Alg :=
     body := .steps
       [
         .set 0x01 (.field (.var n%"object") n%"SVGNumber") (.lit (.bool true)),
-        .set 0x02 (.field (.var n%"object") n%"associated element") (.lit (.enum n%"none")),
-        .set 0x03 (.field (.var n%"object") n%"read only") (.lit (.bool false)),
-        .set 0x04 (.field (.var n%"object") n%"reflects") (.lit (.enum n%"nothing")),
-        .return_ 0x05 (.lit (.enum n%"unused"))] }
+        .set 0x02 (.field (.var n%"object") n%"value") (.lit (.math 0 1)),
+        .set 0x03 (.field (.var n%"object") n%"reflected attribute") (.lit (.enum n%"none")),
+        .set 0x04 (.field (.var n%"object") n%"associated element") (.lit (.enum n%"none")),
+        .set 0x05 (.field (.var n%"object") n%"read only") (.lit (.bool false)),
+        .set 0x06 (.field (.var n%"object") n%"reflects") (.lit (.enum n%"nothing")),
+        .return_ 0x07 (.lit (.enum n%"unused"))] }
 
 def «initial SVGLength» : Alg :=
   { id := n%"initial SVGLength",
@@ -64,11 +66,13 @@ def «initial SVGLength» : Alg :=
     body := .steps
       [
         .set 0x01 (.field (.var n%"object") n%"SVGLength") (.lit (.bool true)),
-        .set 0x02 (.field (.var n%"object") n%"associated element") (.lit (.enum n%"none")),
-        .set 0x03 (.field (.var n%"object") n%"directionality") (.lit (.enum n%"unspecified")),
-        .set 0x04 (.field (.var n%"object") n%"read only") (.lit (.bool false)),
-        .set 0x05 (.field (.var n%"object") n%"reflects") (.lit (.enum n%"nothing")),
-        .return_ 0x06 (.lit (.enum n%"unused"))] }
+        .set 0x02 (.field (.var n%"object") n%"value") (.lit (.math 0 1)),
+        .set 0x03 (.field (.var n%"object") n%"reflected attribute") (.lit (.enum n%"none")),
+        .set 0x04 (.field (.var n%"object") n%"associated element") (.lit (.enum n%"none")),
+        .set 0x05 (.field (.var n%"object") n%"directionality") (.lit (.enum n%"unspecified")),
+        .set 0x06 (.field (.var n%"object") n%"read only") (.lit (.bool false)),
+        .set 0x07 (.field (.var n%"object") n%"reflects") (.lit (.enum n%"nothing")),
+        .return_ 0x08 (.lit (.enum n%"unused"))] }
 
 def «initial SVGAngle» : Alg :=
   { id := n%"initial SVGAngle",
@@ -78,10 +82,12 @@ def «initial SVGAngle» : Alg :=
     body := .steps
       [
         .set 0x01 (.field (.var n%"object") n%"SVGAngle") (.lit (.bool true)),
-        .set 0x02 (.field (.var n%"object") n%"associated element") (.lit (.enum n%"none")),
-        .set 0x03 (.field (.var n%"object") n%"read only") (.lit (.bool false)),
-        .set 0x04 (.field (.var n%"object") n%"reflects") (.lit (.enum n%"nothing")),
-        .return_ 0x05 (.lit (.enum n%"unused"))] }
+        .set 0x02 (.field (.var n%"object") n%"value") (.lit (.math 0 1)),
+        .set 0x03 (.field (.var n%"object") n%"reflected attribute") (.lit (.enum n%"none")),
+        .set 0x04 (.field (.var n%"object") n%"associated element") (.lit (.enum n%"none")),
+        .set 0x05 (.field (.var n%"object") n%"read only") (.lit (.bool false)),
+        .set 0x06 (.field (.var n%"object") n%"reflects") (.lit (.enum n%"nothing")),
+        .return_ 0x07 (.lit (.enum n%"unused"))] }
 
 def «initial SVGTransform» : Alg :=
   { id := n%"initial SVGTransform",
@@ -91,13 +97,27 @@ def «initial SVGTransform» : Alg :=
     body := .steps
       [
         .set 0x01 (.field (.var n%"object") n%"SVGTransform") (.lit (.bool true)),
-        .set 0x02 (.field (.var n%"object") n%"associated element") (.lit (.enum n%"none")),
-        .set 0x03 (.field (.var n%"object") n%"read only") (.lit (.bool false)),
-        .set 0x04 (.field (.var n%"object") n%"reflects") (.lit (.enum n%"nothing")),
-        .return_ 0x05 (.lit (.enum n%"unused"))] }
+        .set 0x02 (.field (.var n%"object") n%"value")
+          (.call n%"ATransformFunction"
+            [
+              .lit (.enum n%"matrix"),
+              .list
+                [
+                  .lit (.math 1 1),
+                  .lit (.math 0 1),
+                  .lit (.math 0 1),
+                  .lit (.math 1 1),
+                  .lit (.math 0 1),
+                  .lit (.math 0 1)]]),
+        .set 0x03 (.field (.var n%"object") n%"matrix object") (.lit (.enum n%"none")),
+        .set 0x04 (.field (.var n%"object") n%"reflected attribute") (.lit (.enum n%"none")),
+        .set 0x05 (.field (.var n%"object") n%"associated element") (.lit (.enum n%"none")),
+        .set 0x06 (.field (.var n%"object") n%"read only") (.lit (.bool false)),
+        .set 0x07 (.field (.var n%"object") n%"reflects") (.lit (.enum n%"nothing")),
+        .return_ 0x08 (.lit (.enum n%"unused"))] }
 
-def «initial DOMPoint of svg2» : Alg :=
-  { id := n%"initial DOMPoint of svg2",
+def «initial SVGPoint of svg2» : Alg :=
+  { id := n%"initial SVGPoint of svg2",
     clause := n%"PointAssociatedElement",
     params := [{ name := n%"object" }],
     quantities := true,
@@ -106,6 +126,7 @@ def «initial DOMPoint of svg2» : Alg :=
         .set 0x01 (.field (.var n%"object") n%"associated element") (.lit (.enum n%"none")),
         .set 0x02 (.field (.var n%"object") n%"read only") (.lit (.bool false)),
         .set 0x03 (.field (.var n%"object") n%"reflects") (.lit (.enum n%"nothing")),
-        .return_ 0x04 (.lit (.enum n%"unused"))] }
+        .set 0x04 (.field (.var n%"object") n%"reflected attribute") (.lit (.enum n%"none")),
+        .return_ 0x05 (.lit (.enum n%"unused"))] }
 
 end Web.Gen.Svg2.R20261006

@@ -11,7 +11,7 @@ clause InterfaceSVGPreserveAspectRatio: On setting align, the following steps ar
     if value is 0 or TheKeywordOfTheAlignmentTable(value) is ~none~ then throw TypeError
     let string = TheKeywordOfTheAlignmentTable(value)
     set string = Appended(string, <U+0020 SPACE>)
-    let meetOrSlice = ? algorithm "get SVGPreserveAspectRatio.meetOrSlice".(thisObject)
+    let meetOrSlice = ! algorithm "get SVGPreserveAspectRatio.meetOrSlice".(thisObject)
     set string = Appended(string, TheKeywordOfTheMeetOrSliceTable(meetOrSlice))
     perform SetTheReflectedAttribute(thisObject, string)
 
@@ -27,7 +27,7 @@ clause __svg__SVGPreserveAspectRatio__meetOrSlice+1: On setting meetOrSlice, the
   operation set SVGPreserveAspectRatio.meetOrSlice(thisObject, value)
     if thisObject.[[read only]] is true then return ThrowCompletion(NewDOMException("NoModificationAllowedError"))
     if value is 0 or TheKeywordOfTheMeetOrSliceTable(value) is ~none~ then throw TypeError
-    let align = ? algorithm "get SVGPreserveAspectRatio.align".(thisObject)
+    let align = ! algorithm "get SVGPreserveAspectRatio.align".(thisObject)
     let string = TheKeywordOfTheAlignmentTable(align)
     set string = Appended(string, <U+0020 SPACE>)
     set string = Appended(string, TheKeywordOfTheMeetOrSliceTable(value))

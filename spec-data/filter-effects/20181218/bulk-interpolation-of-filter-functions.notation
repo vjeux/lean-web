@@ -6,6 +6,6 @@ clause interpolation-of-filter-functions+1: For interpolation of values in <filt
     else if name is one of ("brightness", "contrast", "grayscale", "invert", "opacity", "saturate", "sepia") then
       return InterpolatedAsANumber(TheNumberOfAPercentage(Va), TheNumberOfAPercentage(Vb), p)
     else if name is "hue-rotate" then
-      return InterpolatedAsANumber(Va, Vb, p)
+      return ACSSAngle(InterpolatedAsANumber(InDegrees(Va), InDegrees(Vb), p), "deg")
     else if name is "drop-shadow" then
       return InterpolatedAsAShadowList(Va, Vb, p)

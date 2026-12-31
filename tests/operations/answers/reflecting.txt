@@ -1,0 +1,164 @@
+[linearGradient ]
+= x1 0%/0%; y1 0%/0%; x2 100%/100%; y2 0%/0%; gradientUnits 2/2; spreadMethod 1/1; gradientTransform [0]/[0]; href /
+[linearGradient x1="10%" y1="2" x2="3px" y2="1em" gradientUnits="userSpaceOnUse" spreadMethod="repeat" gradientTransform="rotate(9) scale(2)" href="#a"]
+= x1 10%/10%; y1 2/2; x2 3px/3px; y2 1em/1em; gradientUnits 1/1; spreadMethod 3/3; gradientTransform [2]/[2]; href #a/#a
+[radialGradient ]
+= cx 50%/50%; cy 50%/50%; r 50%/50%; fx 50%/50%; fy 50%/50%; fr 0%/0%; gradientUnits 2/2
+[radialGradient cx="1" cy="2" r="3" fx="4" fy="5" fr="6" spreadMethod="reflect"]
+= cx 1/1; cy 2/2; r 3/3; fx 4/4; fy 5/5; fr 6/6; spreadMethod 2/2
+[pattern ]
+= x 0/0; y 0/0; width 0/0; height 0/0; patternUnits 2/2; patternContentUnits 1/1; patternTransform [0]/[0]; viewBox 0*3 0/0 0*2 0; preserveAspectRatio 6 1/6 1
+[pattern x="1" y="2" width="3" height="4" patternUnits="userSpaceOnUse" patternContentUnits="objectBoundingBox" patternTransform="skewX(3)" viewBox="1 2 3 4" preserveAspectRatio="xMinYMax slice"]
+= x 1/1; y 2/2; width 3/3; height 4/4; patternUnits 1/1; patternContentUnits 2/2; patternTransform [1]/[1]; viewBox 1 2 3 4/1 2 3 4; preserveAspectRatio 8 2/8 2
+[marker ]
+= refX 0/0; refY 0/0; markerUnits 2/2; markerWidth 3/3; markerHeight 3/3; orientType 2/2; orientAngle 0/0
+[marker refX="1" refY="25%" markerUnits="userSpaceOnUse" markerWidth="4" markerHeight="5" orient="auto"]
+= refX 1/1; refY 25%/25%; markerUnits 1/1; markerWidth 4/4; markerHeight 5/5; orientType 1/1; orientAngle 0/0
+[marker orient=".25turn"]
+= orientType 2/2; orientAngle 0/0  (chromium)
+= orientType 2/2; orientAngle 0.25turn/0.25turn  (firefox, webkit)
+[marker orient="auto-start-reverse"]
+= orientType 0/0; orientAngle 0/0  (chromium)
+= orientType 3/3; orientAngle 0/0  (firefox, webkit)
+[stop ]
+= offset 0/0
+[stop offset="25%"]
+= offset 0.25/0.25
+[stop offset=".5"]
+= offset 0.5/0.5
+[stop offset="a"]
+= offset 0/0
+[image ]
+= x 0/0; y 0/0; width 0/0; height 0/0; preserveAspectRatio 6 1/6 1; href /; crossOrigin null
+[image x="1" y="2" width="3" height="4" preserveAspectRatio="none" href="a.png" crossorigin="use-credentials"]
+= x 1/1; y 2/2; width 3/3; height 4/4; preserveAspectRatio 1 1/1 1; href a.png/a.png; crossOrigin use-credentials
+[image crossorigin=""]
+= crossOrigin anonymous
+[image crossorigin="b"]
+= crossOrigin anonymous
+[foreignObject x="1" y="2" width="30%" height="4"]
+= x 1/1; y 2/2; width 30%/30%; height 4/4
+[rect x="1" y="2" width="30%" height="4" rx="5"]
+= x 1/1; y 2/2; width 30%/30%; height 4/4; rx 5/5; ry 0/0; transform [0]/[0]; pathLength 0/0
+[circle cx="1" cy="2" r="3"]
+= cx 1/1; cy 2/2; r 3/3; pathLength 0/0
+[ellipse cx="1" cy="2" rx="3" ry="4" pathLength="7"]
+= cx 1/1; cy 2/2; rx 3/3; ry 4/4; pathLength 7/7
+[line x1="1" y1="2" x2="3" y2="4"]
+= x1 1/1; y1 2/2; x2 3/3; y2 4/4
+[mask x="1" maskUnits="userSpaceOnUse"]
+= x 1/1; y -10%/-10%; width 120%/120%; height 120%/120%; maskUnits 1/1; maskContentUnits 1/1
+[orient that is set]
+= auto | 1rad | 0.785398rad | auto | 0 | TypeError0
+[units that are set]
+= userSpaceOnUse | objectBoundingBox | TypeErrorobjectBoundingBox | TypeErrorobjectBoundingBox
+[a length that is set]
+= 2.54cm | 2cm | 3% | SyntaxError3% | 0.36px | 2.54mm | NotSupportedError2.54mm | NoModificationAllowedError2.54mm  (chromium, webkit)
+= 2.54cm | 2cm | 3% | SyntaxError3% | 3e-22px | 2.54mm | NotSupportedError2.54mm | NoModificationAllowedError2.54mm  (firefox)
+[an offset that is set]
+= 0.25 | 2
+[crossOrigin that is set]
+= anonymous | none | x
+[transforms that are read]
+= 2*2 translate(1, 2) rotate(90 3 4) | 2 0 1 0*2 1*2 2 translate(1, 2) rotate(90 3 4) | 4 90 0 1 -1 0 7 1 translate(1, 2) rotate(90 3 4) | IndexSizeError translate(1, 2) rotate(90 3 4)
+[transforms that are set]
+= undefined translate(5 6) rotate(90 3 4) | undefined scale(2 3) rotate(90 3 4) | undefined rotate(45 1 1) rotate(90 3 4) | undefined skewX(10) rotate(90 3 4) | undefined skewY(20) rotate(90 3 4) | TypeError skewY(20) rotate(90 3 4) | 9 0.364 0 1 0*2 matrix(9 0.36397 0 1 0 0) rotate(90 3 4)  (chromium)
+= undefined translate(5, 6) rotate(90, 3, 4) | undefined scale(2, 3) rotate(90, 3, 4) | undefined rotate(45, 1, 1) rotate(90, 3, 4) | undefined skewX(10) rotate(90, 3, 4) | undefined skewY(20) rotate(90, 3, 4) | undefined matrix(1, 2, 3, 4, 5, 6) rotate(90, 3, 4) | 9 2 3 4 5 6 matrix(9, 2, 3, 4, 5, 6) rotate(90, 3, 4)  (firefox)
+= undefined translate(5 6) rotate(90 3 4) | undefined scale(2 3) rotate(90 3 4) | undefined rotate(45 1 1) rotate(90 3 4) | undefined skewX(10) rotate(90 3 4) | undefined skewY(20) rotate(90 3 4) | undefined matrix(1 2 3 4 5 6) rotate(90 3 4) | 9 2 3 4 5 6 matrix(9 2 3 4 5 6) rotate(90 3 4)  (webkit)
+[a list of transforms that is changed]
+= 0 1 -1 0 8 3 translate(1, 2) rotate(90 3 4) | 1 matrix(6.12323e-17 1 -1 6.12323e-17 8 3) matrix(1 0*2 1 0 0) | TypeError matrix(6.12323e-17 1 -1 6.12323e-17 8 3) matrix(1 0*2 1 0 0) | 1 matrix(6.12323e-17 1 -1 6.12323e-17 8 3) | IndexSizeError matrix(6.12323e-17 1 -1 6.12323e-17 8 3) | undefined null | null*2  (chromium)
+= 0 1 -1 0 8 3 matrix(6.12323e-17, 1, -1, 6.12323e-17, 8, 3) | 1 matrix(6.12323e-17, 1, -1, 6.12323e-17, 8, 3) matrix(1, 0,*2 1, 0, 0) | 1 matrix(2, 0,*2 1, 0, 0) matrix(6.12323e-17, 1, -1, 6.12323e-17, 8, 3) matrix(1, 0,*2 1, 0, 0) | 1 matrix(2, 0,*2 1, 0, 0) matrix(1, 0,*2 1, 0, 0) | 1 matrix(2, 0,*2 1, 0, 0) matrix(2, 0,*2 1, 0, 0) | undefined  | null   (firefox)
+= 0 1 -1 0 8 3 matrix(6.12323e-17 1 -1 6.12323e-17 8 3) | 1 matrix(6.12323e-17 1 -1 6.12323e-17 8 3) matrix(1 0*2 1 0 0) | 1 matrix(2 0*2 1 0 0) matrix(6.12323e-17 1 -1 6.12323e-17 8 3) matrix(1 0*2 1 0 0) | 1 matrix(2 0*2 1 0 0) matrix(1 0*2 1 0 0) | 1 matrix(2 0*2 1 0 0) matrix(2 0*2 1 0 0) | undefined  | null   (webkit)
+[the animated list]
+= 2 translate(1, 2) rotate(90 3 4) | NoModificationAllowedError translate(1, 2) rotate(90 3 4) | NoModificationAllowedError translate(1, 2) rotate(90 3 4) | true translate(1, 2) rotate(90 3 4)
+[matrices of elements]
+= 1 0*2 1 0*2 | 1 0*2 1*2 2 | 2 0*2 2 4 6 | 4 0*2 4 3 4  (chromium, webkit)
+= 1 0*2 1 0*2 | 1 0*2 1*2 2 | 1 0*2 1*2 2 | 4 0*2 4 3 4  (firefox)
+[points of a polygon]
+= 1 9 3 4 5 0 3 10 0 3  (chromium, webkit)
+= 1,9 3,4 5,0 3 10 0 3  (firefox)
+[units of lengths]
+= 1 1.000 1 | 2 0.120 1% | 3 16.000 1em | 4 8.576 1ex | 5 1.000 1px | 6 37.795 1cm | 7 3.780 1mm | 8 96.000 1in | 9 1.333 1pt | 10 16.000 1pc | 0 16.000 1rem | 1 0.000 0  (chromium)
+= 1 1.000 1 | 2 0.120 1% | 3 16.000 1em | 4 9.000 1ex | 5 1.000 1px | 6 37.795 1cm | 7 3.780 1mm | 8 96.000 1in | 9 1.333 1pt | 10 16.000 1pc | 0 16.000 1rem | 1 0.000 0  (firefox, webkit)
+[the size of a picture that nobody gave]
+= 1 0*3
+[numbers and strings]
+= 3*2 57.296 1rad 192 8 4 a b NotSupportedError 192
+[x="5" whose value is set to 6]
+= 6 1 6
+[x="10%" whose value is set to 6]
+= 50% 2 6
+[x="2em" whose value is set to 8]
+= 0.5em 3 8
+[x="2rem" whose value is set to 8]
+= 0.5rem 0 8
+[x="1in" whose value is set to 48]
+= 0.5in 8 48
+[x="3pt" whose value is set to 4]
+= 3pt 9 4
+[x="0cm" whose value is set to 96]
+= 2.54cm 6 96
+[x="5mm" whose value is set to 0]
+= 0mm 7 0
+[x="2pc" whose value is set to -16]
+= -1pc 10 -16
+[x="a" whose value is set to 7]
+= 7 1 7
+[orient="5" whose angle is set to 6]
+= 6 2 1
+[orient="10deg" whose angle is set to 6]
+= 6deg 2*2
+[orient="100grad" whose angle is set to 45]
+= 50grad 2 4  (chromium, firefox)
+= 50.000004grad 2 4  (webkit)
+[orient="1rad" whose angle is set to 90]
+= 1.5708rad 2 3  (chromium, firefox)
+= 1.570796rad 2 3  (webkit)
+[orient=".5turn" whose angle is set to 90]
+= 0.25turn 2 0
+[orient="auto" whose angle is set to 9]
+= 9 2 1
+[a length of 0.3333333333333333]
+= 0.333333
+[a length of 1234567.891]
+= 1.23457e+06  (chromium, firefox)
+= 1234567.875  (webkit)
+[a length of 123456789]
+= 1.23457e+08  (chromium, firefox)
+= 123456792  (webkit)
+[a length of 0.00001234]
+= 1.234e-05  (chromium, firefox)
+= 0.000012  (webkit)
+[a length of 1e-10]
+= 1e-10  (chromium, firefox)
+= 0  (webkit)
+[a length of 0.30000000000000004]
+= 0.3
+[a length of 1e+21]
+= 1e+21  (chromium, firefox)
+= 1000000020040877342720  (webkit)
+[a length of -0.5]
+= -0.5
+[a length of 100000]
+= 100000
+[a length of 999999.5]
+= 1e+06  (chromium, firefox)
+= 999999.5  (webkit)
+[a point and a transform of 0.3333333333333333]
+= 0.333333 1 translate(0.333333 0)  (chromium)
+= 0.333333,1 translate(0.333333)  (firefox)
+= 0.33333334 1 translate(0.333333 0)  (webkit)
+[a point and a transform of 1234567.891]
+= 1.23457e+6 1 translate(1.23457e+6 0)  (chromium)
+= 1.23457e+06,1 translate(1.23457e+06)  (firefox)
+= 1234567.9 1 translate(1.23457e+6 0)  (webkit)
+[a point and a transform of 0.00001234]
+= 0.00001234 1 translate(0.00001234 0)  (chromium, webkit)
+= 1.234e-05,1 translate(1.234e-05)  (firefox)
+[a point and a transform of 1e-10]
+= 1.00000e-10 1 translate(1.00000e-10 0)  (chromium)
+= 1e-10,1 translate(1e-10)  (firefox)
+= 1e-10 1 translate(1e-10 0)  (webkit)
+[items of an animated value]
+= NoModificationAllowedError*4 undefined*3 9 2 9 4 9 2 3 4  (chromium, webkit)
+= NoModificationAllowedError*4 undefined*3 9 2 9 4 9,2 3,4  (firefox)

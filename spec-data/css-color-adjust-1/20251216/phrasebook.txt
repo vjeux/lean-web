@@ -1,0 +1,4 @@
+# What the definitions of CSS Color Adjustment 1 are called that steps of other texts name. Its own steps nobody has written yet.
+
+[definitions]
+used-color-scheme: operation TheUsedColorSchemeOf(element)

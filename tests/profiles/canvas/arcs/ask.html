@@ -1,0 +1,36 @@
+<!doctype html><meta charset="utf-8">
+<title>Arcs on a canvas and angles from two coordinates: the bytes of a few pixels, and the numbers of a matrix</title>
+<body><script>
+const say = {}, put = (group, name, value) => { (say[group] ??= {})[name] = value; };
+const all = (x) => { const d = x.getImageData(0, 0, x.canvas.width, x.canvas.height), rows = []; for (let y = 0; y < d.height; y++) { const row = []; for (let i = 0; i < d.width; i++) row.push(d.data[4 * (y * d.width + i) + 3]); rows.push(row.join(" ")); } return rows.join(" / "); };
+const ask = (group, name, f, w = 8, h = 8) => { try { const x = new OffscreenCanvas(w, h).getContext("2d", { willReadFrequently: true }); x.fillStyle = "white"; x.beginPath(); f(x); x.fill(); put(group, name, all(x)); } catch (error) { put(group, name, error.name + ": " + error.message); } };
+ask("arcTo", "right, then down", (x) => { x.moveTo(0, 0); x.arcTo(8, 0, 8, 8, 6); x.lineTo(8, 8); });
+ask("arcTo", "right, then up", (x) => { x.moveTo(0, 8); x.arcTo(8, 8, 8, 0, 6); x.lineTo(8, 0); });
+ask("arcTo", "a sharp corner", (x) => { x.moveTo(0, 1); x.arcTo(8, 1, 0, 7, 2); x.lineTo(0, 7); });
+ask("arcTo", "a wide corner", (x) => { x.moveTo(0, 0); x.arcTo(4, 0, 8, 3, 6); x.lineTo(8, 8); });
+ask("arcTo", "right, then down, small", (x) => { x.moveTo(0, 0); x.arcTo(4, 0, 4, 4, 3); x.lineTo(4, 4); }, 4, 4);
+ask("arcTo", "right, then up, small", (x) => { x.moveTo(0, 4); x.arcTo(4, 4, 4, 0, 3); x.lineTo(4, 0); }, 4, 4);
+ask("arc", "a quarter, small", (x) => { x.moveTo(0, 0); x.arc(0, 0, 4, 0, Math.PI / 2); }, 4, 4);
+ask("arc", "a quarter below", (x) => { x.moveTo(1, 1); x.arc(1, 1, 6, 0, Math.PI / 2); });
+ask("arc", "a small angle", (x) => { x.moveTo(1, 1); x.arc(1, 1, 7, .25, .75); });
+ask("arc", "the long way", (x) => { x.moveTo(4, 4); x.arc(4, 4, 4, .25, .75, true); });
+ask("ellipse", "turned", (x) => { x.ellipse(4, 4, 4, 1.5, .5, 0, 7); });
+ask("ellipse", "a part, turned", (x) => { x.ellipse(4, 4, 4, 2, .5, 0, 2); });
+const cone = (name, angle) => { const x = new OffscreenCanvas(4, 4).getContext("2d", { willReadFrequently: true }); const g = x.createConicGradient(angle, 2, 2); g.addColorStop(0, "black"); g.addColorStop(1, "white"); x.fillStyle = g; x.fillRect(0, 0, 4, 4); const d = x.getImageData(0, 0, 4, 4).data, out = []; for (let i = 0; i < 64; i += 4) out.push(d[i]); put("createConicGradient", name, out.join(" ")); };
+// Which points of a grid are inside, a row behind the other: from (1/4, 1/4) on, half a unit apart.
+const inside = (name, f) => { const x = new OffscreenCanvas(8, 8).getContext("2d"); x.beginPath(); f(x); const rows = []; for (let j = 0; j < 16; j++) { let row = ""; for (let i = 0; i < 16; i++) row += x.isPointInPath(i / 2 + .25, j / 2 + .25) ? 1 : 0; rows.push(row); } put("isPointInPath", name, rows.join(" ")); };
+inside("arcTo, right, then down", (x) => { x.moveTo(0, 0); x.arcTo(8, 0, 8, 8, 6); x.lineTo(8, 8); });
+inside("arcTo, right, then up", (x) => { x.moveTo(0, 8); x.arcTo(8, 8, 8, 0, 6); x.lineTo(8, 0); });
+inside("arcTo, a sharp corner", (x) => { x.moveTo(0, 1); x.arcTo(8, 1, 0, 7, 2); x.lineTo(0, 7); });
+inside("arcTo, a wide corner", (x) => { x.moveTo(0, 0); x.arcTo(4, 0, 8, 3, 6); x.lineTo(8, 8); });
+inside("arc, a small angle", (x) => { x.moveTo(1, 1); x.arc(1, 1, 7, .25, .75); });
+inside("arc, the long way", (x) => { x.moveTo(4, 4); x.arc(4, 4, 4, .25, .75, true); });
+inside("ellipse, a part, turned", (x) => { x.ellipse(4, 4, 4, 2, .5, 0, 2); });
+cone("from the right", 0); cone("from below", Math.PI / 2); cone("from 1", 1);
+for (const [a, b] of [[3, 4], [4, 3], [-3, 4], [3, -4], [-4, -3], [0, 5], [5, 0]]) { const m = new DOMMatrix().rotateFromVector(a, b); put("rotateFromVector", a + ", " + b, [m.a, m.b, m.c, m.d, m.e, m.f].map((n) => Math.round(n * 1e9) / 1e9).join(", ")); }
+{ const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); for (const [a, b] of [[3, 4], [-3, 4], [3, -4]]) try { const m = s.createSVGMatrix().rotateFromVector(a, b); put("SVGMatrix", a + ", " + b, [m.a, m.b, m.c, m.d].map((n) => Math.round(n * 1e6) / 1e6).join(", ")); } catch (error) { put("SVGMatrix", a + ", " + b, String(error)); } }
+const moved = () => { const holder = document.body.appendChild(document.createElement("div")); const marked = (name, orient, place) => { holder.innerHTML = `<svg width="40" height="40"><marker id="m" markerWidth="9" markerHeight="9" orient="${orient}"><rect width="9" height="1"/></marker><path id="p" d="M5 5L8 9L20 9" marker-start="url(#m)" marker-mid="url(#m)" marker-end="url(#m)"/><circle id="c" r="1"><animateMotion path="M0 0L3 4L9 4" rotate="${orient}" dur="4s" fill="freeze"/></circle></svg>`; const root = holder.firstChild; root.pauseAnimations(); root.setCurrentTime(place); const m = root.querySelector("#c").getCTM(); put("animateMotion", name, [m.a, m.b, m.c, m.d].map((n) => Math.round(n * 1e4) / 1e4).join(", ")); }; marked("rotate auto, on the way down", "auto", 1); marked("rotate auto, to the right", "auto", 3); };
+// The clock of animations stands still before the page is there.
+addEventListener("load", () => {
+moved(); fetch("/answer", { method: "POST", body: JSON.stringify(say) }); });
+</script>

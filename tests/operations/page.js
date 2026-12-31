@@ -1,0 +1,77 @@
+// What a browser runs the scripts with: the same functions as `lean-web-operations` gives them, and one answer for all cases, a line each: script, name, what it shows. A case that only our steps are asked
+// has its name there, and no answer.
+const files = (new URLSearchParams(location.search).get("files") ?? "shapes,strokes,boxes,markers,reflecting,pointers,paints,masks,filters,effects,backdrops,colors,blending,geometry,canvas").split(",");
+let cases = [];
+globalThis.test = (name, body) => cases.push([name, body]);
+globalThis.internal = (name) => cases.push([name, null]);
+// A name in a reference means the first element of the document that has it, so each case begins with a page that has nothing of the case before.
+const added = [];
+globalThis.svg = (markup) => {
+  const root = document.importNode(new DOMParser().parseFromString(markup, "image/svg+xml").documentElement, true);
+  document.body.append(root);
+  added.push(root);
+  return root;
+};
+Element.prototype.find = function (name) { return this.querySelector(name); };
+// The color at 7/18 of the width and 19/30 of the height of each pixel, of a picture that is drawn `fine` times as large: no edge of the cases goes through these points, so nothing is mixed there.
+let fine = 1;
+globalThis.picture = async (element, width, height) => {
+  const image = new Image();
+  const copy = element.cloneNode(true);
+  copy.setAttribute("viewBox", copy.getAttribute("viewBox") ?? `0 0 ${width} ${height}`);
+  copy.setAttribute("width", width * fine);
+  copy.setAttribute("height", height * fine);
+  // A stroke that isn't scaled is measured on the screen, so it is made as many times wider as the picture is larger, and so are its dashes.
+  for (const one of copy.querySelectorAll("[vector-effect]")) for (const [name, initial] of [["stroke-width", "1"], ["stroke-dasharray", null], ["stroke-dashoffset", null]]) {
+    const given = one.getAttribute(name) ?? initial;
+    if (given !== null) one.setAttribute(name, given.split(/[ ,]+/).map((n) => n * fine).join(" "));
+  }
+  image.src = "data:image/svg+xml," + encodeURIComponent(new XMLSerializer().serializeToString(copy));
+  await image.decode();
+  const canvas = new OffscreenCanvas(width * fine, height * fine);
+  const context = canvas.getContext("2d");
+  context.drawImage(image, 0, 0);
+  const data = context.getImageData(0, 0, canvas.width, canvas.height).data;
+  const out = [];
+  const [right, down] = fine === 1 ? [0, 0] : [17, 28];
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    const at = 4 * ((y * fine + down) * canvas.width + x * fine + right);
+    out.push([data[at], data[at + 1], data[at + 2], data[at + 3]].join(","));
+  }
+  return out.join(" ");
+};
+globalThis.color = (text) => {
+  const one = document.createElement("i");
+  one.style.color = "";
+  one.style.color = text;
+  if (one.style.color === "") return "";
+  document.body.append(one);
+  const value = getComputedStyle(one).color;
+  one.remove();
+  return value;
+};
+globalThis.mixed = (how, first, second) => color(`color-mix(${how}, ${first}, ${second})`);
+globalThis.hit = (root, x, y) => {
+  const place = root.getBoundingClientRect();
+  const found = document.elementFromPoint(place.left + x, place.top + y);
+  return found === root ? "svg" : root.contains(found) ? found.id : "none";
+};
+globalThis.focusable = (element) => { element.focus(); const has = document.activeElement === element; element.blur(); return has; };
+(async () => {
+  const lines = [];
+  for (const file of files) {
+    cases = [];
+    const source = await (await fetch(`${file}.js`)).text();
+    try { new Function(source)(); } catch (e) { lines.push([file, "the script", `${e}`].join("\t")); }
+    for (const [name, body] of cases) {
+      // A filter works on the pixels of the screen, so its pictures aren't drawn larger.
+      fine = file === "filters" || file === "effects" && /filter|fe[A-Z]|tile/.test(name) ? 1 : 45;
+      if (body === null) { lines.push([file, name].join("\t")); continue; }
+      while (added.length > 0) added.pop().remove();
+      let shown;
+      try { shown = String(await body()); } catch (e) { shown = `throws ${e.name}`; }
+      lines.push([file, name, shown.replaceAll("\n", "⏎")].join("\t"));
+    }
+  }
+  await fetch("/answer", { method: "POST", body: lines.join("\n") });
+})();

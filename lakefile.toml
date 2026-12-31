@@ -307,6 +307,12 @@ name = "lean-web-idl"
 srcDir = "lean"
 root = "Run.InterfacesMain"
 
+# Which operations of the web's texts run, asked by scripts, and where one stops (spec 020 FR1).
+[[lean_exe]]
+name = "lean-web-operations"
+srcDir = "lean"
+root = "Run.OperationsMain"
+
 # Images in files of boxes. Its classes are made from texts that are sold, so nothing builds it by itself (spec 003 FR8).
 [[lean_exe]]
 name = "lean-web-heif"

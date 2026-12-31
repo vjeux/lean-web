@@ -1,0 +1,141 @@
+[rectangles]
+= -*6 255,0,0,255 - 255,0,0,255 -*2 255,0,0,255*3 -*6
+[a rectangle over half a pixel]
+= 0,0,0,128 0,0,0,191 -  (chromium)
+= 0,0,0,127 0,0,0,191 -  (firefox, webkit)
+[rectangles of nothing]
+= -*2
+[strokeRect]
+= -*6 0,0,255,255*3 -*2 0,0,255,255 - 0,0,255,255 -*2 0,0,255,255*3 -*6
+[a path]
+= 0,0,0,128 0,0,0,255*4 - 0,0,0,128 0,0,0,255*3 -*2 0,0,0,128 0,0,0,255*2 -*3 0,0,0,128 0,0,0,255 -*4 0,0,0,128
+[a path by evenodd]
+= 0,0,0,255*6 -*3 0,0,0,255*2 -*3 0,0,0,255*2 -*3 0,0,0,255*6
+[curves]
+= ............*6 .....###.... ...######... ............ .#.......... #..........# ............
+[arcs]
+= ............ ....####.... ...######... ..########.. .##.......#. #..........# ############ ..########.. ............*4
+[arcTo]
+= ########.... ##########.. ###########.*2 ############*8
+[roundRect]
+= ....#######. ..########## .###########*2 ############*5 ###########. ##########.. .########...
+[the edge of a curve]
+= - 0,0,0,64 0,0,0,191 0,0,0,128 0,0,0,64 -*2 0,0,0,255*4 - 0,0,0,128 0,0,0,255*4 0,0,0,191  (chromium)
+= - 0,0,0,54 0,0,0,191*2 0,0,0,54 - 0,0,0,18 0,0,0,237 0,0,0,255*2 0,0,0,237 0,0,0,18 0,0,0,168 0,0,0,255*4 0,0,0,168  (firefox, webkit)
+[a negative radius]
+= IndexSizeError*3 RangeError -
+[a clip]
+= -*5 0,255,0,255*2 -*9
+[a clip that is restored]
+= 255,0,0,255 - 0,0,0,255
+[Path2D]
+= true 0,0,0,255*2 -*2 0,0,0,255*2 -*9 0,0,0,255
+[Path2D by its methods]
+= 0,0,0,128 0,0,0,255*3 - 0,0,0,128 0,0,0,255*2 -*2 0,0,0,128 0,0,0,255*2 -*2 0,0,0,128
+[points in a path]
+= false true*3 falsefalsefalsefalse -
+[transforms]
+= true -*7 0,0,0,255*2 -*6 255,0,0,255*2 -*6 255,0,0,255
+[rotate]
+= -*3 0,0,0,255 -*3 0,0,0,255 -*8
+[a transform between two lines]
+= 0,0,0,255*3 0,0,0,128 0,0,0,255*2 0,0,0,128 - 0,0,0,255 0,0,0,128 -*2 0,0,0,128 -*3
+[a transform that can't be undone]
+= 0,0,0,255 -*3
+[a linear gradient]
+= IndexSizeErrorSyntaxError 223,0,31,255 159,0,95,255 95,0,159,255 32,0,223,255  (chromium)
+= IndexSizeErrorSyntaxError 223,0,32,255 159,0,96,255 96,0,159,255 32,0,223,255  (firefox, webkit)
+[a radial gradient]
+= IndexSizeError - 53,0,0,53*2 - 53,0,0,53 165,0,0,165*2 58,0,0,53 53,0,0,53 164,0,0,165*2 53,0,0,53 - 58,0,0,53 53,0,0,53 -  (chromium)
+= IndexSizeError - 53,0,0,53*2 - 53,0,0,53 165,0,0,165*2 53,0,0,53*2 165,0,0,165*2 53,0,0,53 - 53,0,0,53*2 -  (firefox, webkit)
+[a conic gradient]
+= 95,0,159,255 77,0,178,255 50,0,204,255 32,0,223,255 114,0,141,255 96,0,160,255 32,0,223,255 13,0,242,255 140,0,114,255 159,0,96,255 223,0,32,255 242,0,13,255 160,0,96,255 179,0,77,255 205,0,51,255 224,0,32,255  (chromium)
+= 96,0,159,255 77,0,178,255 51,0,204,255 32,0,223,255 114,0,141,255 96,0,159,255 32,0,223,255 13,0,242,255 141,0,114,255 159,0,96,255 223,0,32,255 242,0,13,255 159,0,96,255 178,0,77,255 204,0,51,255 223,0,32,255  (firefox, webkit)
+[a gradient without stops]
+= -*2
+[a pattern with "repeat"]
+= 255,0,0,255 0,255,0,255 255,0,0,255 0,255,0,255 255,0,0,255 0,0,255,255 0,0,0,255 0,0,255,255 0,0,0,255 0,0,255,255 255,0,0,255 0,255,0,255 255,0,0,255 0,255,0,255 255,0,0,255
+[a pattern with "repeat-x"]
+= 255,0,0,255 0,255,0,255 255,0,0,255 0,255,0,255 255,0,0,255 0,0,255,255 0,0,0,255 0,0,255,255 0,0,0,255 0,0,255,255 -*5
+[a pattern with "repeat-y"]
+= 255,0,0,255 0,255,0,255 -*3 0,0,255,255 0,0,0,255 -*3 255,0,0,255 0,255,0,255 -*3
+[a pattern with "no-repeat"]
+= 255,0,0,255 0,255,0,255 -*3 0,0,255,255 0,0,0,255 -*8
+[a pattern with ""]
+= 255,0,0,255 0,255,0,255 255,0,0,255 0,255,0,255 255,0,0,255 0,0,255,255 0,0,0,255 0,0,255,255 0,0,0,255 0,0,255,255 255,0,0,255 0,255,0,255 255,0,0,255 0,255,0,255 255,0,0,255
+[a pattern with a wrong word, and one that is moved]
+= SyntaxError 0,0,255,255 255,0,0,255 0,0,255,255 255,0,0,255
+[drawImage]
+= 255,0,0,255 0,255,0,255 255,0,0,255*2 0,255,0,255*2 0,0,255,255 0,0,0,255 0,0,255,255*2 0,0,0,255*2 0,255,0,255*3 -*3
+[drawImage from the wrong side]
+= 255,0,0,255 0,255,0,255 255,0,0,255 0,255,0,255 0,0,255,255 0,0,0,255 0,0,255,255 0,0,0,255
+[drawImage from outside]
+= InvalidStateError - 255,0,0,255 0,0,255,255 -
+[drawImage with smoothing]
+= 255,0,0,255*2 170,0,85,255 85,0,170,255 0,0,255,255*2  (chromium, webkit)
+= 255,0,0,255*2 175,0,79,255 95,0,159,255 0,0,255,255*2  (firefox)
+[drawImage at the edges of pixels]
+= 255,0,0,255*2 0,0,255,255*3  (chromium)
+= 255,0,0,255*3 0,0,255,255*2  (firefox, webkit)
+[globalAlpha]
+= 0.5 255,0,0,128 -
+[globalCompositeOperation source-in]
+= source-in - 0,0,255,255 -
+[globalCompositeOperation copy]
+= copy - 0,0,255,255 -
+[globalCompositeOperation destination-over]
+= destination-over 255,0,0,255*2 -
+[shadows]
+= rgba(0, 0,*2 0.533) 0 2 1 -*6 255,0,0,255*2 -*3 255,0,0,255*2 0,0,0,136*2 -*3 0,0,0,136*2 -*5
+[the state]
+= 1 butt miter 10 0 true low 0 #000000*2 none | 2 round bevel 5 1 false high 3 #aabbcc #ff0000 none | 1 butt miter 10 0 true low 0 #000000*2 none -  (chromium)
+= 1 butt miter 10 0 true  0 #000000*2 none | 2 round bevel 5 1 false x 3 #aabbcc #ff0000 none | 1 butt miter 10 0 true x 0 #000000*2 none -  (firefox)
+= 1 butt miter 10 0 true low 0 #000000*2  | 2 round bevel 5 1 false high 3 #aabbcc #ff0000  | 1 butt miter 10 0 true low 0 #000000*2  -  (webkit)
+[setLineDash]
+= 1,2 1,2,3,1,2,3*2   -
+[save and restore]
+= 7 1 false -  (chromium, firefox)
+= throws TypeError  (webkit)
+[getImageData]
+= 0,0,0,0,255,0,0,255,0,255,0,136,0,0,0,04 1 srgb rgba-unorm8IndexSizeError0,255,0,136  (chromium)
+= 0,0,0,0,255,0,0,255,0,255,0,136,0,0,0,04 1  IndexSizeError0,255,0,136  (firefox)
+= 0,0,0,0,255,0,0,255,0,255,0,136,0,0,0,04 1 srgb IndexSizeError0,255,0,136  (webkit)
+[createImageData]
+= 2 1 2 8IndexSizeError
+[ImageData]
+= 8 1 IndexSizeError InvalidStateError IndexSizeError display-p3  (chromium, webkit)
+= 8 1 IndexSizeError InvalidStateError IndexSizeError undefined  (firefox)
+[putImageData]
+= - 255,0,0,255 0,255,0,128 -*2 0,255,0,128 - 255,0,0,255
+[without alpha]
+= {"alpha":false,"colorSpace":"srgb","colorType":"unorm8","desynchronized":false,"toneMapping":{"mode":"standard"},"willReadFrequently":false} 136,0,0,255 0,0,0,255  (chromium)
+= throws TypeError  (firefox)
+= {"colorSpace":"srgb","desynchronized":false,"willReadFrequently":false} 255,0,0,136 -  (webkit)
+[the size of a canvas]
+= 3 1 true*2 TypeError -*3
+[transferToImageBitmap]
+= 2 1 0 00,0,0,0 -
+[close]
+= 0*2
+[filter none]
+= none -*5 128,192,64,255*2 -*2 128,192,64,255*2 -*5
+[filter invert(1)]
+= invert(1) -*5 127,63,191,255*2 -*2 127,63,191,255*2 -*5  (chromium)
+= invert(1) -*5 126,62,191,255*2 -*2 126,62,191,255*2 -*5  (firefox)
+= invert(1) -*5 128,192,64,255*2 -*2 128,192,64,255*2 -*5  (webkit)
+[filter blur(1px)]
+= blur(1px) 128,197,70,22 128,191,64,48*2 128,197,70,22 128,197,64,48 130,194,64,104*2 128,197,64,48*2 130,194,64,104*2 128,197,64,48 128,197,70,22 128,191,64,48*2 128,197,70,22  (chromium, firefox)
+= blur(1px) -*5 128,192,64,255*2 -*2 128,192,64,255*2 -*5  (webkit)
+[filter opacity(.5)]
+= opacity(.5) -*5 129,193,64,127*2 -*2 129,193,64,127*2 -*5  (chromium, firefox)
+= opacity(.5) -*5 128,192,64,255*2 -*2 128,192,64,255*2 -*5  (webkit)
+[filter nothing]
+= none -*5 128,192,64,255*2 -*2 128,192,64,255*2 -*5  (chromium, firefox)
+= nothing -*5 128,192,64,255*2 -*2 128,192,64,255*2 -*5  (webkit)
+[filter drop-shadow(1px 1px red)]
+= drop-shadow(1px 1px red) -*5 128,192,64,255*2 -*2 128,192,64,255*2 255,0,0,255 -*2 255,0,0,255*2  (chromium, firefox)
+= drop-shadow(1px 1px red) -*5 128,192,64,255*2 -*2 128,192,64,255*2 -*5  (webkit)
+[lines]
+= - 0,0,0,255*5 - 0,0,0,255*5 -*4 0,0,0,255*2 -*4 0,0,0,255*2 -*4 0,0,0,255*2 -*6
+[points in a stroke]
+= true false true -

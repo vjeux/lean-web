@@ -1,0 +1,6 @@
+// `backdrop-filter` in a picture (Filter Effects 2). Browsers draw none there, so only our side is asked.
+const doc = (markup) => svg(`<svg xmlns="http://www.w3.org/2000/svg" width="6" height="4">${markup}</svg>`);
+for (const [name, style] of [["a blur", "backdrop-filter: blur(1px)"], ["inverted", "backdrop-filter: invert(1)"], ["inverted, with opacity", "backdrop-filter: invert(1); opacity: .5"], ["none", "backdrop-filter: none"]])
+  internal(`the picture behind, ${name}`, () => picture(doc(`<rect width="3" height="4" fill="red"/><rect x="1" y="1" width="4" height="2" fill="#00f4" style="${style}"/>`), 6, 4));
+internal("the picture behind a group", () => picture(doc(`<rect width="3" height="4" fill="red"/><g opacity=".5"><rect x="2" width="4" height="4" fill="lime"/><rect x="1" y="1" width="4" height="2" fill="none" style="backdrop-filter: invert(1)"/></g>`), 6, 4));
+internal("what isolates the picture behind", () => [`filter="invert(1)"`, `opacity=".5"`, `style="mix-blend-mode: multiply"`, `clip-path="inset(1px)"`, `style="will-change: opacity"`, ``].map((one) => { const g = doc(`<g ${one}/>`).find("g"); return ask("IsABackdropRoot", g) + ask("DoesABackdropFilterEstablishAContainingBlock", g); }).join(" "));

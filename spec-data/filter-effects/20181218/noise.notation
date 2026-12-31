@@ -1,0 +1,165 @@
+# The noise of feTurbulence: the text's C code, step by step. `NoiseTable` is what `init` fills: 514 numbers and, for each of the four channels, 514 vectors.
+
+prose feTurbulenceElement: This filter primitive creates an image using the Perlin turbulence function. It allows the synthesis of artificial textures like clouds or marble. For a detailed description the of the Perlin turbulence function, see *"Texturing and Modeling"*. The resulting image will fill the entire filter primitive subregion for this filter primitive.
+
+  operation FeTurbulence(element, subregion, space, process)
+    let frequencies = TheTwoNumbersOf(element, "baseFrequency")
+    if frequencies[0] < 0 or frequencies[1] < 0 then return ATransparentImage(process)
+    let noise = Record { [[table]]: InitializeNoise(TheSeedOf(element)), [[x frequency]]: frequencies[0], [[y frequency]]: frequencies[1], [[octaves]]: TheValueOfAnAttribute(element, "numOctaves"), [[is fractal sum]]: false, [[tile]]: ~not stitched~ }
+    if TheValueOfAnAttribute(element, "type") is "fractalNoise" then set noise.[[is fractal sum]] = true
+    if TheValueOfAnAttribute(element, "stitchTiles") is "stitch" then set noise.[[tile]] = subregion
+    return AnImage(process, space, steps(given x, y: return ThePremultiplied(TheNoiseColorAt(noise, TheCornerOfAPixel(x, y, process)))))
+
+prose feTurbulenceElement: When the seed number is handed over to the algorithm above it must first be truncated, i.e. rounded to the closest integer value towards zero.
+
+  operation TheSeedOf(element)
+    return #truncate(TheValueOfAnAttribute(element, "seed"))
+
+prose feTurbulenceElement: For fractalSum, you get a turbFunctionResult that is aimed at a range of -1 to 1 (the actual result might exceed this range in some cases). To convert to a color or alpha value, use the formula `colorValue = (turbFunctionResult + 1) / 2`, then clamp to the range 0 to 1.
+
+  operation TheNoiseColorAt(noise, point)
+    let color = « »
+    for each channel in TheExclusiveRange(0, 4)
+      let result = Turbulence(noise, channel, point)
+      if noise.[[is fractal sum]] is true then set result = (result + 1) / 2
+      #append(#clamp(result, 0, 1), color)
+    return color
+
+helper feTurbulenceElement: long setup_seed(long lSeed)
+
+  operation SetupSeed(seed)
+    let result = seed
+    if result <= 0 then set result = 0 - TheRemainderOf(result, 2147483646) + 1
+    if result > 2147483646 then set result = 2147483646
+    return result
+
+helper feTurbulenceElement: `%` of C, whose sign is that of the first number
+
+  operation TheRemainderOf(number, by)
+    return number - #truncate(number / by) * by
+
+helper feTurbulenceElement: long random(long lSeed): “(a * r) mod m”
+
+  operation NextRandom(seed)
+    let result = 16807 * (seed modulo 127773) - 2836 * #floor(seed / 127773)
+    if result <= 0 then set result = result + 2147483647
+    return result
+
+helper feTurbulenceElement: static void init(long lSeed), without its “discard the current random vector; try it again” (docs/spec-issues/feturbulence-random-vectors.md)
+
+  operation InitializeNoise(givenSeed)
+    let seed = SetupSeed(givenSeed)
+    let gradients = « »
+    for each channel in TheExclusiveRange(0, 4)
+      let vectors = « »
+      while #listLength(vectors) < 256
+        let first = NextRandom(seed)
+        let second = NextRandom(first)
+        set seed = second
+        let x = (first modulo 512 - 256) / 256
+        let y = (second modulo 512 - 256) / 256
+        let length = TheSquareRootOf(x * x + y * y)
+        if length > 0 then #append(« x / length, y / length », vectors)
+      #append(vectors, gradients)
+    let selector = TheExclusiveRange(0, 256)
+    let index = 255
+    while index > 0
+      set seed = NextRandom(seed)
+      let other = seed modulo 256
+      let kept = selector[index]
+      set selector[index] = selector[other]
+      set selector[other] = kept
+      set index = index - 1
+    return noise table { [[selector]]: selector, [[gradients]]: gradients }
+
+helper feTurbulenceElement: `uLatticeSelector`, whose second half and two more repeat the first
+
+  operation TheSelectorAt(table, index)
+    return table.[[selector]][index modulo 256]
+
+helper feTurbulenceElement: `fGradient`, whose second half and two more repeat the first
+
+  operation TheGradientAt(table, channel, index)
+    return table.[[gradients]][channel][index modulo 256]
+
+helper feTurbulenceElement: #define s_curve(t) ( t * t * (3. - 2. * t) )
+
+  operation TheSCurve(t)
+    return t * t * (3 - 2 * t)
+
+helper feTurbulenceElement: #define lerp(t, a, b) ( a + t * (b - a) )
+
+  operation Lerp(t, a, b)
+    return a + t * (b - a)
+
+helper feTurbulenceElement: double noise2(int nColorChannel, double vec[2], StitchInfo *pStitchInfo)
+
+  operation Noise2(table, channel, x, y, stitch)
+    let left = #floor(x + 4096)
+    let top = #floor(y + 4096)
+    let rx0 = x + 4096 - left
+    let ry0 = y + 4096 - top
+    let bx0 = Stitched(left, stitch, ~horizontal~) modulo 256
+    let bx1 = Stitched(left + 1, stitch, ~horizontal~) modulo 256
+    let by0 = Stitched(top, stitch, ~vertical~) modulo 256
+    let by1 = Stitched(top + 1, stitch, ~vertical~) modulo 256
+    let i = TheSelectorAt(table, bx0)
+    let j = TheSelectorAt(table, bx1)
+    let sx = TheSCurve(rx0)
+    let sy = TheSCurve(ry0)
+    let u = TheDotWith(TheGradientAt(table, channel, TheSelectorAt(table, i + by0)), rx0, ry0)
+    let v = TheDotWith(TheGradientAt(table, channel, TheSelectorAt(table, j + by0)), rx0 - 1, ry0)
+    let a = Lerp(sx, u, v)
+    set u = TheDotWith(TheGradientAt(table, channel, TheSelectorAt(table, i + by1)), rx0, ry0 - 1)
+    set v = TheDotWith(TheGradientAt(table, channel, TheSelectorAt(table, j + by1)), rx0 - 1, ry0 - 1)
+    let b = Lerp(sx, u, v)
+    return Lerp(sy, a, b)
+
+helper feTurbulenceElement: `u = rx0 * q[0] + ry0 * q[1]`
+
+  operation TheDotWith(q, x, y)
+    return x * q[0] + y * q[1]
+
+helper feTurbulenceElement: “If stitching, adjust lattice points accordingly.”
+
+  operation Stitched(point, stitch, direction)
+    if stitch is ~not stitched~ then return point
+    if direction is ~horizontal~ and point >= stitch.[[wrap x]] then return point - stitch.[[width]]
+    if direction is ~vertical~ and point >= stitch.[[wrap y]] then return point - stitch.[[height]]
+    return point
+
+prose feTurbulenceElement: If `stitchTiles=*"stitch"*`, then the user agent will automatically adjust baseFrequency-x and baseFrequency-y values such that the feTurbulence node's width and height (i.e., the width and height of the current subregion) contains an integral number of the Perlin tile width and height for the first octave. The baseFrequency will be adjusted up or down depending on which way has the smallest relative (not absolute) change as follows: Given the frequency, calculate `lowFreq=floor(width*frequency)/width` and `hiFreq=ceil(width*frequency)/width`. If frequency/lowFreq < hiFreq/frequency then use lowFreq, else use hiFreq. While generating turbulence values, generate lattice vectors as normal for Perlin Noise, except for those lattice points that lie on the right or bottom edges of the active area (the size of the resulting tile). In those cases, copy the lattice vector from the opposite edge of the active area.
+
+  operation TheStitchedFrequency(frequency, size)
+    if frequency = 0 or size = 0 then return frequency
+    let low = #floor(size * frequency) / size
+    let high = TheNextIntegerFrom(size * frequency) / size
+    if low is not 0 and frequency / low < high / frequency then return low
+    return high
+
+prose feTurbulenceElement: The C code below shows the exact algorithm used for this filter effect. The filter primitive subregion is to be passed as the arguments fTileX, fTileY, fTileWidth and fTileHeight.
+
+  operation Turbulence(noise, channel, point)
+    let fx = noise.[[x frequency]]
+    let fy = noise.[[y frequency]]
+    let stitch = ~not stitched~
+    if noise.[[tile]] is not ~not stitched~ then
+      let tile = noise.[[tile]]
+      set fx = TheStitchedFrequency(fx, tile.[[width]])
+      set fy = TheStitchedFrequency(fy, tile.[[height]])
+      let width = #truncate(tile.[[width]] * fx + 1 / 2)
+      let height = #truncate(tile.[[height]] * fy + 1 / 2)
+      set stitch = stitch information { [[width]]: width, [[wrap x]]: #truncate(tile.[[x]] * fx + 4096 + width), [[height]]: height, [[wrap y]]: #truncate(tile.[[y]] * fy + 4096 + height) }
+    let sum = 0
+    let x = point[0] * fx
+    let y = point[1] * fy
+    let ratio = 1
+    for each octave in TheExclusiveRange(0, noise.[[octaves]])
+      let one = Noise2(noise.[[table]], channel, x, y, stitch)
+      if noise.[[is fractal sum]] is false then set one = #abs(one)
+      set sum = sum + one / ratio
+      set x = 2 * x
+      set y = 2 * y
+      set ratio = 2 * ratio
+      if stitch is not ~not stitched~ then set stitch = stitch information { [[width]]: 2 * stitch.[[width]], [[wrap x]]: 2 * stitch.[[wrap x]] - 4096, [[height]]: 2 * stitch.[[height]], [[wrap y]]: 2 * stitch.[[wrap y]] - 4096 }
+    return sum

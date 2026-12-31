@@ -1,0 +1,615 @@
+# SVG fonts (chapter 20), which WebKit draws: which `font` elements a document has for a family, which glyph is taken for the next characters of a text, how far it goes, what the space between
+# two is, and its outline in the system of the text. A number is in the font's units until `InTheSizeOf` brings it to a size.
+
+# The numbers of a font.
+
+helper FontElement: the number of an attribute, or none when it isn't there or no number
+
+  operation TheFontNumberOf(element, name)
+    if element is null then return ~none~
+    let attribute = AttributeWith(element, null, name)
+    if attribute is null then return ~none~
+    let value = ParseSomethingAccordingToACSSGrammar(attribute.[[value]], "<number>")
+    if value is a mathematical value then return value
+    return ~none~
+
+helper FontElement: “if the attribute is not specified, the effect is as if …”
+
+  operation TheFontNumberOr(element, name, otherwise)
+    let value = TheFontNumberOf(element, name)
+    if value is ~none~ then return otherwise else return value
+
+prose FontElement: The X-coordinate in the font coordinate system of the origin of a glyph to be used when drawing horizontally oriented text. (Note that the origin applies to all glyphs in the font.) If the attribute is not specified, the effect is as if a value of '0' were specified. Animatable: no.
+
+  operation TheHorizontalOriginXOf(font)
+    return TheFontNumberOr(font, "horiz-origin-x", 0)
+
+prose FontElement: The Y-coordinate in the font coordinate system of the origin of a glyph to be used when drawing horizontally oriented text. (Note that the origin applies to all glyphs in the font.) If the attribute is not specified, the effect is as if a value of '0' were specified. Animatable: no.
+
+  operation TheHorizontalOriginYOf(font)
+    return TheFontNumberOr(font, "horiz-origin-y", 0)
+
+prose FontElement: The default horizontal advance after rendering a glyph in horizontal orientation. Glyph widths are required to be non-negative, even if the glyph is typically rendered right-to-left, as in Hebrew and Arabic scripts. Animatable: no.
+
+  operation TheDefaultAdvanceOf(font)
+    return #max(0, TheFontNumberOr(font, "horiz-adv-x", 0))
+
+prose FontElement: The default X-coordinate in the font coordinate system of the origin of a glyph to be used when drawing vertically oriented text. If the attribute is not specified, the effect is as if the attribute were set to half of the effective value of attribute 'horiz-adv-x'. Animatable: no.
+
+  operation TheVerticalOriginXOf(font)
+    return TheFontNumberOr(font, "vert-origin-x", TheDefaultAdvanceOf(font) / 2)
+
+prose FontElement: The default Y-coordinate in the font coordinate system of the origin of a glyph to be used when drawing vertically oriented text. If the attribute is not specified, the effect is as if the attribute were set to the position specified by the font's 'ascent' attribute. Animatable: no.
+
+  operation TheVerticalOriginYOf(font)
+    return TheFontNumberOr(font, "vert-origin-y", TheFontNumberOr(TheFontFaceOf(font), "ascent", 0))
+
+prose FontElement: The default vertical advance after rendering a glyph in vertical orientation. If the attribute is not specified, the effect is as if a value equivalent of one em were specified (see 'units-per-em'). Animatable: no.
+
+  operation TheDefaultVerticalAdvanceOf(font)
+    return TheFontNumberOr(font, "vert-adv-y", TheUnitsPerEmOf(font))
+
+prose FontElement: Each 'font' element must have a 'font-face' child element which describes various characteristics of the font.
+
+  operation TheFontFaceOf(font)
+    for each child in TheChildElementsOf(font)
+      if IsAnSVGElementNamed(child, "font-face") is true then return child
+    return null
+
+prose FontFaceElement: Same syntax and semantics as the 'units-per-em' descriptor within an @font-face rule. The number of coordinate units on the em square, the size of the design grid on which glyphs are laid out. This value is almost always necessary as nearly every other attribute requires the definition of a design grid. If the attribute is not specified, the effect is as if a value of '1000' were specified. Animatable: no.
+
+  operation TheUnitsPerEmOf(font)
+    let units = TheFontNumberOr(TheFontFaceOf(font), "units-per-em", 1000)
+    if units > 0 then return units else return 1000
+
+prose FontFaceElement: Same syntax and semantics as the 'ascent' descriptor within an @font-face rule. The maximum unaccented height of the font within the font coordinate system. If the attribute is not specified, the effect is as if the attribute were set to the difference between the 'units-per-em' value and the 'vert-origin-y' value for the corresponding font. Animatable: no.
+
+  operation TheAscentOf(font)
+    let given = TheFontNumberOf(TheFontFaceOf(font), "ascent")
+    if given is not ~none~ then return given
+    if TheFontNumberOf(font, "vert-origin-y") is ~none~ and TheFontNumberOf(TheFontFaceOf(font), "descent") is ~none~ then return 4 / 5 * TheUnitsPerEmOf(font)
+    return TheUnitsPerEmOf(font) - TheFontNumberOr(font, "vert-origin-y", 0)
+
+prose FontFaceElement: Same syntax and semantics as the 'descent' descriptor within an @font-face rule. The maximum unaccented depth of the font within the font coordinate system. If the attribute is not specified, the effect is as if the attribute were set to the 'vert-origin-y' value for the corresponding font. Animatable: no.
+
+  operation TheDescentOf(font)
+    let given = TheFontNumberOf(TheFontFaceOf(font), "descent")
+    if given is not ~none~ then return #abs(given)
+    if TheFontNumberOf(font, "vert-origin-y") is ~none~ and TheFontNumberOf(TheFontFaceOf(font), "ascent") is ~none~ then return TheUnitsPerEmOf(font) / 5
+    return TheFontNumberOr(font, "vert-origin-y", 0)
+
+prose FontFaceElement: Same syntax and semantics as the 'x-height' descriptor within an @font-face rule. The height of lowercase glyphs in the font within the font coordinate system. Animatable: no.
+
+  operation TheXHeightOf(font)
+    let given = TheFontNumberOr(TheFontFaceOf(font), "x-height", 0)
+    if given is 0 then return 2 / 3 * TheAscentOf(font) else return given
+
+prose FontFaceElement: Same syntax and semantics as the 'cap-height' descriptor within an @font-face rule. The height of uppercase glyphs in the font within the font coordinate system. Animatable: no.
+
+  operation TheCapHeightOf(font)
+    let given = TheFontNumberOr(TheFontFaceOf(font), "cap-height", 0)
+    if given is 0 then return TheAscentOf(font) else return given
+
+prose GlyphElement: Each of these absolute coordinates is transformed from the font coordinate system into the 'text' element's current coordinate system such that the origin of the font coordinate system is properly positioned and rotated to align with the current text position and orientation for the glyph, and scaled so that the correct 'font-size' is achieved.
+
+  operation TheMatrixForAGlyph(font, glyph, size, isHorizontal)
+    let scale = size / TheUnitsPerEmOf(font)
+    if isHorizontal is true then return Matrix2D(scale, 0, 0, 0 - scale, 0 - TheHorizontalOriginXOf(font) * scale, TheHorizontalOriginYOf(font) * scale)
+    return Matrix2D(scale, 0, 0, 0 - scale, 0 - TheVerticalOriginXOfAGlyph(font, glyph) * scale, TheVerticalOriginYOfAGlyph(font, glyph) * scale)
+
+helper FontElement: a number of the font in a text with a font size
+
+  operation InTheSizeOf(number, font, size)
+    return number * size / TheUnitsPerEmOf(font)
+
+# Which font a family is.
+
+prose FontDescriptionsOverview: Each specified font description is added to the font database and so that it can be used to select the relevant font data. The font description contains descriptors such as the location of the font data on the Web, and characterizations of that font data. The font descriptors are also needed to match the font properties to particular font data. The level of detail of a font description can vary from just the name of the font up to a list of glyph widths.
+
+  operation TheSVGFontsIn(document)
+    let fonts = « »
+    for each element in Descendants(document)
+      if IsAnSVGElementNamed(element, "font-face") is true and TheFamilyOfAFontFace(element) is not "" then
+        let font = TheFontThatAFontFaceDescribes(element)
+        if font is not null then #append(Record { [[family]]: TheFamilyOfAFontFace(element), [[face]]: element, [[font]]: font }, fonts)
+    return fonts
+
+prose FontFaceElement: The 'font-face' element corresponds directly to the @font-face facility in CSS2 ([CSS2], section 15.3.1). It can be used to describe the characteristics of any font, SVG font or otherwise.
+
+  operation TheFontThatAFontFaceDescribes(face)
+    if IsAnSVGElementNamed(TheParentElementOf(face), "font") is true then return TheParentElementOf(face)
+    for each child in TheChildElementsOf(face)
+      if IsAnSVGElementNamed(child, "font-face-src") is true then return TheFirstFontOfASource(child)
+    return null
+
+helper FontElement: “child element”: the element around another
+
+  operation TheParentElementOf(element)
+    if element.[[parent]] is not null and IsAnElement(element.[[parent]]) is true then return element.[[parent]] else return null
+
+prose FontFaceElement: Same syntax and semantics as the 'font-family' descriptor within an @font-face rule. Animatable: no.
+
+  operation TheFamilyOfAFontFace(face)
+    let attribute = AttributeWith(face, null, "font-family")
+    if attribute is null then return ""
+    return ParseSomethingAccordingToACSSGrammar(attribute.[[value]], "<family-name>")
+
+prose FontFaceSrcElement: The 'font-face-src' element, together with the 'font-face-uri' and 'font-face-format' elements described in the following sections, correspond to the 'src' descriptor within an @font-face rule. (Refer to the descriptions of the @font-face rule and 'src' descriptor in the CSS2 specification ([CSS2], sections 15.3.1 and 15.3.5).
+
+  operation TheFirstFontOfASource(source)
+    for each child in TheChildElementsOf(source)
+      let font = null
+      if IsAnSVGElementNamed(child, "font-face-uri") is true and IsAFormatSupported(child) is true then set font = TheFontAtAFontFaceURI(child)
+      if IsAnSVGElementNamed(child, "font-face-name") is true then set font = TheLocalFontOf(child)
+      if font is not null then return font
+    return null
+
+prose FontFaceURIElement: The 'xlink:href' attribute specifies the location of the referenced font. Animatable: no.
+
+  operation TheFontAtAFontFaceURI(element)
+    let url = TheURLReferenceAttributeOf(element)
+    if url is null then return null
+    let document = TheDocumentForAFont(element, url)
+    if document is ~not loaded~ then return null
+    if document is a Record then return document
+    return TheFontElementAt(document, url)
+
+prose FontFaceURIElement: When a 'font-face-uri' is referencing an SVG font, then that reference must be to an SVG 'font' element, therefore requiring the use of a fragment identifier [RFC3986]. The referenced 'font' element can be local (i.e., within the same document as the 'font-face-uri' element) or remote (i.e., within a different document).
+
+  operation TheFontElementAt(document, url)
+    let named = TheElementThatAURLSpecifies(url, document)
+    if named is not null and IsAnSVGElementNamed(named, "font") is true then return named
+    return null
+
+prose FontFaceURIElement: Child 'font-face-format' elements of a 'font-face-uri' element are used to specify the supported formats of the font referenced by that 'font-face-uri' element. They correspond to entries in a format(…) clause of the 'src' descriptor in an @font-face rule.
+
+  operation IsAFormatSupported(element)
+    let formats = « »
+    for each child in TheChildElementsOf(element)
+      if IsAnSVGElementNamed(child, "font-face-format") is true then #append(child, formats)
+    if #isEmpty(formats) then return true
+    for each format in formats
+      if DoesAFormatHintFit(format) is true then return true
+    return false
+
+prose FontFaceURIElement: The 'string' attribute is a hint to the user agent, and specifies a list of formats that the font referenced by the parent 'font-face-uri' element supports. The syntax of the attribute value is a format string as defined in CSS2, such as 'truetype'. Refer to the description of the 'src' descriptor in CSS2 for details on how the format hint is interpreted ([CSS2], section 15.3.5). Animatable: no.
+
+  operation DoesAFormatHintFit(format)
+    let attribute = AttributeWith(format, null, "string")
+    if attribute is null then return true
+    return IsAFontFormatSupported(attribute.[[value]])
+
+prose FontFaceNameElement: The 'font-face-name' element is used within a 'font-face-src' element to reference a local font by name. It corresponds to a local(…) clause in an @font-face rule 'src' descriptor.
+
+  operation TheLocalFontOf(element)
+    let name = TheNameOfALocalFont(element)
+    if name is "" then return null
+    return TheInstalledFontNamed(name)
+
+prose FontFaceNameElement: The 'name' attribute specifies the name of a local font. Unlike the syntax allowed between the parentheses of the local(…) clause in an @font-face rule 'src' descriptor, the font name specified in this attribute is not surrounded in single or double quotes. Refer to the description of the 'src' descriptor in CSS2 for details on how the font name is interpreted ([CSS2], section 15.3.5). Animatable: no.
+
+  operation TheNameOfALocalFont(element)
+    let attribute = AttributeWith(element, null, "name")
+    if attribute is null then return "" else return attribute.[[value]]
+
+# Which of a family's fonts fits. An attribute has a list of values for a font that is several.
+
+helper FontFaceElement: the value of a descriptor, a list with commas
+
+  operation TheDescribedValuesOf(face, name, initial)
+    let attribute = AttributeWith(face, null, name)
+    if attribute is null then return « initial »
+    let values = « »
+    for each part in StrictlySplit(attribute.[[value]], <U+002C COMMA>) do #append(WithoutWhiteSpaceAround(part), values)
+    return values
+
+prose FontFaceElement: Same syntax and semantics as the 'font-style' descriptor within an @font-face rule. The style of a font. Takes on the same values as the 'font-style' property, except that a comma-separated list is permitted. If the attribute is not specified, the effect is as if a value of 'all' were specified. Animatable: no.
+
+  operation TheStylesOfAFontFace(face)
+    return TheDescribedValuesOf(face, "font-style", "all")
+
+prose FontFaceElement: Same syntax and semantics as the 'font-variant' descriptor within an @font-face rule. Indication of whether this face is the small-caps variant of a font. Takes on the same values as the 'font-variant' property, except that a comma-separated list is permitted. If the attribute is not specified, the effect is as if a value of 'normal' were specified. Animatable: no.
+
+  operation TheVariantsOfAFontFace(face)
+    return TheDescribedValuesOf(face, "font-variant", "normal")
+
+prose FontFaceElement: Same syntax and semantics as the 'font-weight' descriptor within an @font-face rule. The weight of a face relative to others in the same font family. Takes on the same values as the 'font-weight' property with three exceptions:
+
+  operation TheWeightsOfAFontFace(face)
+    let weights = « »
+    for each value in TheDescribedValuesOf(face, "font-weight", "all")
+      if IsAWeightOfAFontFace(value) is true then #append(value, weights)
+    if #isEmpty(weights) then return « "all" » else return weights
+
+prose FontFaceElement: relative keywords (bolder, lighter) are not permitted
+
+  operation IsAWeightOfAFontFace(value)
+    if value is one of ("bolder", "lighter") then return false else return true
+
+prose FontFaceElement: a comma-separated list of values is permitted, for fonts that contain multiple weights
+
+  operation DoesAFontHaveTheWeight(face, weight)
+    let weights = TheWeightsOfAFontFace(face)
+    if weights contains weight then return true
+    return DoesAFontHaveEveryValue(weights)
+
+prose FontFaceElement: an additional keyword, 'all', is permitted, which means that the font will match for all possible weights; either because it contains multiple weights, or because that face only has a single weight.
+
+  operation DoesAFontHaveEveryValue(values)
+    if values contains "all" then return true else return false
+
+prose FontFaceElement: Same syntax and semantics as the 'font-stretch' descriptor within an @font-face rule. Indication of the condensed or expanded nature of the face relative to others in the same font family. Takes on the same values as the 'font-stretch' property except that:
+
+  operation TheStretchesOfAFontFace(face)
+    let stretches = « »
+    for each value in TheDescribedValuesOf(face, "font-stretch", "normal")
+      if IsAStretchOfAFontFace(value) is true then #append(value, stretches)
+    if #isEmpty(stretches) then return « "normal" » else return stretches
+
+prose FontFaceElement: relative keywords (wider, narrower) are not permitted
+
+  operation IsAStretchOfAFontFace(value)
+    if value is one of ("wider", "narrower") then return false else return true
+
+prose FontFaceElement: a comma-separated list is permitted
+
+  operation DoesAFontHaveTheStretch(face, stretch)
+    let stretches = TheStretchesOfAFontFace(face)
+    if stretches contains stretch then return true
+    return DoesAFontHaveEveryStretch(stretches)
+
+prose FontFaceElement: the keyword 'all' is permitted
+
+  operation DoesAFontHaveEveryStretch(values)
+    if values contains "all" then return true else return false
+
+prose FontFaceElement: Same syntax and semantics as the 'unicode-range' descriptor within an @font-face rule. The range of ISO 10646 characters [UNICODE] possibly covered by the glyphs in the font. Except for any additional information provided in this specification, the normative definition of the attribute is in CSS2 ([CSS2], section 15.3.3). If the attribute is not specified, the effect is as if a value of 'U+0-10FFFF' were specified. Animatable: no.
+
+  operation TheRangeOfAFontFace(face)
+    let attribute = AttributeWith(face, null, "unicode-range")
+    if attribute is null then return « « 0, 1114111 » »
+    return TheUnicodeRangesOf(attribute.[[value]])
+
+# Which glyph the next characters get.
+
+prose GlyphSelectionRules: When determining the glyph(s) to draw a given character sequence, the 'font' element is searched from its first 'glyph' element to its last in logical order to see if the upcoming sequence of Unicode characters to be rendered matches the sequence of Unicode characters specified in the 'unicode' attribute for the given 'glyph' element. The first successful match is used. Thus, the *"ffl"* ligature needs to be defined in the font before the *"f"* glyph; otherwise, the *"ffl"* will never be selected.
+
+  operation TheGlyphForTheNextCharacters(font, text, at, element, form)
+    for each child in TheChildElementsOf(font)
+      if IsAnSVGElementNamed(child, "glyph") is true and IsAGlyphFor(child, text, at, element, form) is true then return child
+    return TheMissingGlyphOf(font)
+
+helper GlyphSelectionRules: “to see if the upcoming sequence of Unicode characters to be rendered matches”, and whether the glyph is for such a text at all
+
+  operation IsAGlyphFor(glyph, text, at, element, form)
+    let characters = TheCharactersOfAGlyph(glyph)
+    if characters is "" or at + #stringLength(characters) > #stringLength(text) then return false
+    if CodeUnitSubstringByPositions(text, at, at + #stringLength(characters)) is not characters then return false
+    if IsForTheOrientation(glyph, IsTheWritingModeHorizontal(element)) is false or IsForTheArabicForm(glyph, form) is false then return false
+    return IsForTheLanguage(glyph, Language(element))
+
+prose GlyphElement: One or more Unicode characters indicating the sequence of Unicode characters which corresponds to this glyph. If a character is provided, then this glyph corresponds to the given Unicode character. If multiple characters are provided, then this glyph corresponds to the given sequence of Unicode characters. One use of a sequence of characters is ligatures. For example, if unicode=*"ffl"*, then the given glyph will be used to render the sequence of characters *"f"*, *"f"*, and *"l"*. It is often useful to refer to characters using XML character references expressed in hexadecimal notation or decimal notation. For example, unicode=*"ffl"* could be expressed as XML character references in hexadecimal notation as unicode=*"&#x66;&#x66;&#x6c;"* or in decimal notation as unicode=*"&#102;&#102;&#108;"*. The 'unicode' attribute contributes to the process for deciding which glyph(s) are used to represent which character(s). See glyph selection rules. If the 'unicode' attribute is not provided for a given 'glyph', then the only way to use this glyph is via an 'altGlyph' reference. Animatable: no.
+
+  operation TheCharactersOfAGlyph(glyph)
+    let attribute = AttributeWith(glyph, null, "unicode")
+    if attribute is null then return "" else return attribute.[[value]]
+
+prose GlyphElement: A name for the glyph. It is recommended that glyph names be unique within a font. The glyph names can be used in situations where Unicode character numbers do not provide sufficient information to access the correct glyph, such as when there are multiple glyphs per Unicode character. The glyph names can be referenced in kerning definitions. Animatable: no.
+
+  operation TheNamesOfAGlyph(glyph)
+    let attribute = AttributeWith(glyph, null, "glyph-name")
+    if attribute is null then return « »
+    return TheItemsBetweenCommas(attribute.[[value]])
+
+helper GlyphElement: the items of a list with commas, without the white space around each
+
+  operation TheItemsBetweenCommas(text)
+    let items = « »
+    for each part in StrictlySplit(text, <U+002C COMMA>)
+      let item = WithoutWhiteSpaceAround(part)
+      if item is not "" then #append(item, items)
+    return items
+
+prose GlyphElement: Indicates that the given glyph is only to be used for a particular inline-progression-direction (i.e., horizontal or vertical). If the attribute is not specified, then the glyph can be used in all cases (i.e., both horizontal and vertical inline-progression-direction). Animatable: no.
+
+  operation IsForTheOrientation(glyph, isHorizontal)
+    let attribute = AttributeWith(glyph, null, "orientation")
+    if attribute is null then return true
+    if attribute.[[value]] is "h" then return isHorizontal
+    if attribute.[[value]] is "v" and isHorizontal is true then return false
+    return true
+
+prose GlyphElement: For Arabic glyphs, indicates which of the four possible forms this glyph represents. Animatable: no.
+
+  operation IsForTheArabicForm(glyph, form)
+    let attribute = AttributeWith(glyph, null, "arabic-form")
+    if attribute is null or form is ~none~ then return true
+    if attribute.[[value]] is form then return true else return false
+
+prose GlyphElement: The attribute value is a comma-separated list of language names as defined in BCP 47 [BCP47]. The glyph can be used if the 'xml:lang' attribute exactly matches one of the languages given in the value of this parameter, or if the 'xml:lang' attribute exactly equals a prefix of one of the languages given in the value of this parameter such that the first tag character following the prefix is *"-"*. Animatable: no.
+
+  operation IsForTheLanguage(glyph, language)
+    let attribute = AttributeWith(glyph, null, "lang")
+    if attribute is null then return true
+    for each one in TheItemsBetweenCommas(attribute.[[value]])
+      if language is one or StartsWith(language, #stringConcat(one, "-")) is true then return true
+    return false
+
+prose MissingGlyphElement: The 'missing-glyph' element defines the graphics to use if there is an attempt to draw a glyph from a given font and the given glyph has not been defined. The attributes on the 'missing-glyph' element have the same meaning as the corresponding attributes on the 'glyph' element.
+
+  operation TheMissingGlyphOf(font)
+    for each child in TheChildElementsOf(font)
+      if IsAnSVGElementNamed(child, "missing-glyph") is true then return child
+    return null
+
+# How far a glyph goes, and what it draws.
+
+prose GlyphElement: The horizontal advance after rendering the glyph in horizontal orientation. If the attribute is not specified, the effect is as if the attribute were set to the value of the font's 'horiz-adv-x' attribute. Glyph widths are required to be non-negative, even if the glyph is typically rendered right-to-left, as in Hebrew and Arabic scripts. Animatable: no.
+
+  operation TheAdvanceOfAnSVGGlyph(font, glyph)
+    return #max(0, TheFontNumberOr(glyph, "horiz-adv-x", TheDefaultAdvanceOf(font)))
+
+prose GlyphElement: The X-coordinate in the font coordinate system of the origin of the glyph to be used when drawing vertically oriented text. If the attribute is not specified, the effect is as if the attribute were set to the value of the font's 'vert-origin-x' attribute. Animatable: no.
+
+  operation TheVerticalOriginXOfAGlyph(font, glyph)
+    return TheFontNumberOr(glyph, "vert-origin-x", TheVerticalOriginXOf(font))
+
+prose GlyphElement: The Y-coordinate in the font coordinate system of the origin of a glyph to be used when drawing vertically oriented text. If the attribute is not specified, the effect is as if the attribute were set to the value of the font's 'vert-origin-y' attribute. Animatable: no.
+
+  operation TheVerticalOriginYOfAGlyph(font, glyph)
+    return TheFontNumberOr(glyph, "vert-origin-y", TheVerticalOriginYOf(font))
+
+prose GlyphElement: The vertical advance after rendering a glyph in vertical orientation. If the attribute is not specified, the effect is as if the attribute were set to the value of the font's 'vert-adv-y' attribute. Animatable: no.
+
+  operation TheVerticalAdvanceOfAnSVGGlyph(font, glyph)
+    return TheFontNumberOr(glyph, "vert-adv-y", TheDefaultVerticalAdvanceOf(font))
+
+prose GlyphElement: The definition of the outline of a glyph, using the same syntax as for the 'd' attribute on a 'path' element. See Path data. See below for a discussion of this attribute. Animatable: no.
+
+  operation TheOutlineOfAnSVGGlyph(font, glyph, element)
+    let attribute = AttributeWith(glyph, null, "d")
+    if attribute is null then return NewPath()
+    let matrix = TheMatrixForAGlyph(font, glyph, TheComputedFontSizeOf(element), IsTheWritingModeHorizontal(element))
+    return TransformedPath(ThePathOfSVGPathData(attribute.[[value]]), matrix)
+
+prose GlyphElement: The resulting, transformed path specification is rendered as if it were a 'path' element, using the styling properties that apply to the characters which correspond to the given glyph, and ignoring any styling properties specified on the 'font' element or the 'glyph' element.
+
+  operation TheGlyphOfAnSVGFont(font, glyph, element)
+    let outline = NewPath()
+    if glyph is not null then set outline = TheOutlineOfAnSVGGlyph(font, glyph, element)
+    return Record { [[outline]]: outline, [[font]]: TheMetricsOfAnSVGFont(font, TheComputedFontSizeOf(element)), [[orientation]]: ~upright~, [[element]]: glyph }
+
+helper GlyphElement: how high a font is in a size, as the glyphs of other fonts have it
+
+  operation TheMetricsOfAnSVGFont(font, size)
+    return Record { [[ascent]]: InTheSizeOf(TheAscentOf(font), font, size), [[descent]]: InTheSizeOf(TheDescentOf(font), font, size), [[x-height]]: InTheSizeOf(TheXHeightOf(font), font, size), [[cap height]]: InTheSizeOf(TheCapHeightOf(font), font, size) }
+
+# The text in an SVG font: one glyph after the other, each with its characters and its advances.
+
+helper GlyphSelectionRules: “the upcoming sequence of Unicode characters”: how the text of an element becomes glyphs
+
+  operation TheTextInAnSVGFont(font, text, element)
+    let clusters = « »
+    let at = 0
+    let forms = TheArabicFormsOf(text)
+    while at < #stringLength(text)
+      let glyph = TheGlyphForTheNextCharacters(font, text, at, element, forms[at])
+      let count = 1
+      if glyph is not null and IsAnSVGElementNamed(glyph, "glyph") is true then set count = #stringLength(TheCharactersOfAGlyph(glyph))
+      #append(TheClusterOf(font, glyph, at, count, element), clusters)
+      set at = at + count
+    return WithTheKerningOf(font, clusters, text, element)
+
+helper GlyphSelectionRules: one glyph with the characters that it stands for
+
+  operation TheClusterOf(font, glyph, at, count, element)
+    let size = TheComputedFontSizeOf(element)
+    return Record { [[first]]: at, [[count]]: count, [[element]]: element, [[glyphs]]: « TheGlyphOfAnSVGFont(font, glyph, element) », [[horizontal advance]]: InTheSizeOf(TheAdvanceOfAnSVGGlyph(font, glyph), font, size), [[vertical advance]]: InTheSizeOf(TheVerticalAdvanceOfAnSVGGlyph(font, glyph), font, size), [[kerning]]: 0 }
+
+# The space between two glyphs.
+
+prose KernElements: Right-to-left and bidirectional text in SVG is laid out in a two-step process, which is described in Relationship with bidirectionality. If SVG fonts are used, before kerning is applied, characters are re-ordered into left-to-right (or top-to-bottom, for vertical text) visual rendering order. Kerning from SVG fonts is then applied on pairs of glyphs which are rendered contiguously. The first glyph in the kerning pair is the left (or top) glyph in visual rendering order. The second glyph in the kerning pair is the right (or bottom) glyph in the pair.
+
+  operation WithTheKerningOf(font, clusters, text, element)
+    let size = TheComputedFontSizeOf(element)
+    for each index in TheExclusiveRange(1, #listLength(clusters))
+      let first = clusters[index - 1]
+      let second = clusters[index]
+      if AreGlyphsKerned(first.[[element]], second.[[element]]) is true then
+        let kern = TheKerningBetween(font, TheKernedPartOf(first, text), TheKernedPartOf(second, text), IsTheWritingModeHorizontal(element))
+        set first.[[kerning]] = 0 - InTheSizeOf(kern, font, size)
+    return clusters
+
+helper KernElements: a glyph with its characters
+
+  operation TheKernedPartOf(cluster, text)
+    return Record { [[glyph]]: cluster.[[glyphs]][0].[[element]], [[characters]]: CodeUnitSubstringByPositions(text, cluster.[[first]], cluster.[[first]] + cluster.[[count]]) }
+
+prose KernElements: The 'hkern' element defines kerning pairs and adjustment values in the horizontal advance value when drawing pairs of glyphs which the two glyphs are contiguous and are both rendered horizontally (i.e., side-by-side). The spacing between characters is reduced by the kerning adjustment. (Negative kerning adjustments increase the spacing between characters.)
+
+  operation TheKerningBetween(font, first, second, isHorizontal)
+    if isHorizontal is false then return TheVerticalKerningBetween(font, first, second)
+    return TheKerningOfThePairs(font, "hkern", first, second)
+
+prose KernElements: The 'vkern' element defines kerning pairs and adjustment values in the vertical advance value when drawing pairs of glyphs together when stacked vertically. The spacing between characters is reduced by the kerning adjustment.
+
+  operation TheVerticalKerningBetween(font, first, second)
+    return TheKerningOfThePairs(font, "vkern", first, second)
+
+helper KernElements: the first element of a font that has the pair
+
+  operation TheKerningOfThePairs(font, name, first, second)
+    for each child in TheChildElementsOf(font)
+      if IsAnSVGElementNamed(child, name) is true and IsAKerningPairComplete(child) is true then
+        if IsInTheFirstSetOf(child, first) is true and IsInTheSecondSetOf(child, second) is true then return TheKerningValueOf(child)
+    return 0
+
+prose KernElements: The amount to decrease the spacing between the two glyphs in the kerning pair. The value is in the font coordinate system. This attribute is required. Animatable: no.
+
+  operation TheKerningValueOf(kern)
+    return TheFontNumberOr(kern, "k", 0)
+
+prose KernElements: At least one each of 'u1' or 'g1' and at least one of 'u2' or 'g2' must be provided.
+
+  operation IsAKerningPairComplete(kern)
+    if AttributeWith(kern, null, "u1") is null and AttributeWith(kern, null, "g1") is null then return false
+    if AttributeWith(kern, null, "u2") is null and AttributeWith(kern, null, "g2") is null then return false
+    return true
+
+helper KernElements: “the union of glyphs specified by the 'u1' and 'g1' attributes”
+
+  operation IsInTheFirstSetOf(kern, part)
+    if IsAmongTheCharacters(kern, "u1", part) is true then return true
+    return IsAmongTheNames(kern, "g1", part)
+
+prose KernElements: Same as the 'u1' attribute, except that 'u2' specifies possible second glyphs in the kerning pair. Animatable: no.
+
+  operation IsInTheSecondSetOf(kern, part)
+    if IsAmongTheCharacters(kern, "u2", part) is true then return true
+    return IsAmongTheSecondNames(kern, part)
+
+prose KernElements: Same as the 'g1' attribute, except that 'g2' specifies possible second glyphs in the kerning pair. Animatable: no.
+
+  operation IsAmongTheSecondNames(kern, part)
+    return IsAmongTheNames(kern, "g2", part)
+
+prose KernElements: A sequence (comma-separated) of Unicode characters (refer to the description of the 'unicode' attribute to the 'glyph' element for a description of how to express individual Unicode characters) and/or ranges of Unicode characters (see description of ranges of Unicode characters in CSS2; [CSS2], section 15.3.3) which identify a set of possible first glyphs in the kerning pair. If a given Unicode character within the set has multiple corresponding 'glyph' elements (i.e., there are multiple 'glyph' elements with the same 'unicode' attribute value, but different 'glyph-name' values), then all such glyphs are included in the set. Comma is the separator character; thus, to kern a comma, specify the comma as part of a range of Unicode characters or as a glyph name using the 'g1' attribute. The total set of possible first glyphs in the kerning pair is the union of glyphs specified by the 'u1' and 'g1' attributes. Animatable: no.
+
+  operation IsAmongTheCharacters(kern, name, part)
+    let attribute = AttributeWith(kern, null, name)
+    if attribute is null then return false
+    for each item in TheItemsBetweenCommas(attribute.[[value]])
+      if item is part.[[characters]] then return true
+      if IsARangeWith(item, part.[[characters]]) is true then return true
+    return false
+
+helper KernElements: “ranges of Unicode characters”: whether an item is one that has the character
+
+  operation IsARangeWith(item, characters)
+    if StartsWith(AsciiUppercase(item), "U+") is false or #listLength(StringToCodePoints(characters)) is not 1 then return false
+    let character = #numericValue(StringToCodePoints(characters)[0])
+    for each range in TheUnicodeRangesOf(item)
+      if character >= range[0] and character <= range[1] then return true
+    return false
+
+prose KernElements: A sequence (comma-separated) of glyph names (i.e., values that match 'glyph-name' attributes on 'glyph' elements) which identify a set of possible first glyphs in the kerning pair. All glyphs with the given glyph name are included in the set. The total set of possible first glyphs in the kerning pair is the union of glyphs specified by the 'u1' and 'g1' attributes. Animatable: no.
+
+  operation IsAmongTheNames(kern, name, part)
+    let attribute = AttributeWith(kern, null, name)
+    if attribute is null or part.[[glyph]] is null then return false
+    let names = TheNamesOfAGlyph(part.[[glyph]])
+    for each item in TheItemsBetweenCommas(attribute.[[value]])
+      if names contains item then return true
+    return false
+
+prose KernElements: Kern pairs identify pairs of glyphs within a single font whose inter-glyph spacing is adjusted when the pair of glyphs are rendered next to each other. In addition to the requirement that the pair of glyphs are from the same font, SVG font kerning happens only when the two glyphs correspond to characters which have the same values for properties 'font-family', 'font-size', 'font-style', 'font-weight', 'font-variant', 'font-stretch', 'font-size-adjust' and 'font'.
+
+  operation AreGlyphsKerned(first, second)
+    for each name in « "font-family", "font-size", "font-style", "font-weight", "font-variant", "font-stretch", "font-size-adjust" »
+      if TheComputedValueOf(first, name) is not TheComputedValueOf(second, name) then return false
+    return true
+
+# What the characters of Arabic join to (DerivedJoiningType.txt of the Unicode Character Database 18.0.0).
+
+helper GlyphElement: “indicates which of the four possible forms this glyph represents”: the form of each character of a text, by its neighbours that are not transparent
+
+  operation TheArabicFormsOf(text)
+    let characters = StringToCodePoints(text)
+    let types = MappedWith(characters, steps(given character: return TheJoiningTypeOf(#numericValue(character))))
+    let forms = « »
+    for each index in TheExclusiveRange(0, #listLength(types))
+      let form = TheFormBetween(TheTypeBefore(types, index), types[index], TheTypeBehind(types, index))
+      #append(form, forms)
+      if #numericValue(characters[index]) > 0xFFFF then #append(form, forms)
+    return forms
+
+helper GlyphElement: the form of a character between two others: one that joins to the left goes on in what follows, and one that joins to the right comes from what stands before
+
+  operation TheFormBetween(before, own, behind)
+    if own is one of (~none~, ~transparent~) then return "none"
+    let isJoinedBefore = false
+    let isJoinedBehind = false
+    if own is one of (~dual~, ~right~, ~causing~) and before is one of (~dual~, ~left~, ~causing~) then set isJoinedBefore = true
+    if own is one of (~dual~, ~left~, ~causing~) and behind is one of (~dual~, ~right~, ~causing~) then set isJoinedBehind = true
+    if isJoinedBefore is true and isJoinedBehind is true then return "medial"
+    if isJoinedBefore is true then return "terminal"
+    if isJoinedBehind is true then return "initial"
+    return "isolated"
+
+helper GlyphElement: the type of the nearest character in front that isn't transparent
+
+  operation TheTypeBefore(types, index)
+    let at = index - 1
+    while at >= 0 and types[at] is ~transparent~ do set at = at - 1
+    if at < 0 then return ~none~ else return types[at]
+
+helper GlyphElement: the type of the nearest character behind that isn't transparent
+
+  operation TheTypeBehind(types, index)
+    let at = index + 1
+    while at < #listLength(types) and types[at] is ~transparent~ do set at = at + 1
+    if at >= #listLength(types) then return ~none~ else return types[at]
+
+helper GlyphElement: Joining_Type of a code point
+
+  operation TheJoiningTypeOf(number)
+    if IsInARangeOf(number, « « 0x620, 0x620 », « 0x626, 0x626 », « 0x628, 0x628 », « 0x62A, 0x62E », « 0x633, 0x63F », « 0x641, 0x647 », « 0x649, 0x64A », « 0x66E, 0x66F », « 0x678, 0x687 », « 0x69A, 0x6BF », « 0x6C1, 0x6C2 », « 0x6CC, 0x6CC », « 0x6CE, 0x6CE », « 0x6D0, 0x6D1 », « 0x6FA, 0x6FC », « 0x6FF, 0x6FF », « 0x712, 0x714 », « 0x71A, 0x71D », « 0x71F, 0x727 », « 0x729, 0x729 », « 0x72B, 0x72B », « 0x72D, 0x72E », « 0x74E, 0x758 », « 0x75C, 0x76A », « 0x76D, 0x770 », « 0x772, 0x772 », « 0x775, 0x777 », « 0x77A, 0x77F », « 0x7CA, 0x7EA », « 0x841, 0x845 », « 0x848, 0x848 », « 0x84A, 0x853 », « 0x855, 0x855 », « 0x860, 0x860 », « 0x862, 0x865 », « 0x868, 0x868 », « 0x886, 0x886 », « 0x889, 0x88D », « 0x88F, 0x88F », « 0x8A0, 0x8A9 », « 0x8AF, 0x8B0 », « 0x8B3, 0x8B8 », « 0x8BA, 0x8C8 », « 0x1807, 0x1807 », « 0x1820, 0x1878 », « 0x1887, 0x18A8 », « 0x18AA, 0x18AA », « 0xA840, 0xA871 », « 0x10AC0, 0x10AC4 », « 0x10AD3, 0x10AD6 », « 0x10AD8, 0x10ADC », « 0x10ADE, 0x10AE0 », « 0x10AEB, 0x10AEE », « 0x10B80, 0x10B80 », « 0x10B82, 0x10B82 », « 0x10B86, 0x10B88 », « 0x10B8A, 0x10B8B », « 0x10B8D, 0x10B8D », « 0x10B90, 0x10B90 », « 0x10BAD, 0x10BAE », « 0x10D01, 0x10D21 », « 0x10D23, 0x10D23 », « 0x10EC3, 0x10EC4 », « 0x10EC6, 0x10EC7 », « 0x10F30, 0x10F32 », « 0x10F34, 0x10F44 », « 0x10F51, 0x10F53 », « 0x10F70, 0x10F73 », « 0x10F76, 0x10F81 », « 0x10FB0, 0x10FB0 », « 0x10FB2, 0x10FB3 », « 0x10FB8, 0x10FB8 », « 0x10FBB, 0x10FBC », « 0x10FBE, 0x10FBF », « 0x10FC1, 0x10FC1 », « 0x10FC4, 0x10FC4 », « 0x10FCA, 0x10FCA », « 0x1E900, 0x1E943 » ») is true then return ~dual~
+    if IsInARangeOf(number, « « 0x622, 0x625 », « 0x627, 0x627 », « 0x629, 0x629 », « 0x62F, 0x632 », « 0x648, 0x648 », « 0x671, 0x673 », « 0x675, 0x677 », « 0x688, 0x699 », « 0x6C0, 0x6C0 », « 0x6C3, 0x6CB », « 0x6CD, 0x6CD », « 0x6CF, 0x6CF », « 0x6D2, 0x6D3 », « 0x6D5, 0x6D5 », « 0x6EE, 0x6EF », « 0x710, 0x710 », « 0x715, 0x719 », « 0x71E, 0x71E », « 0x728, 0x728 », « 0x72A, 0x72A », « 0x72C, 0x72C », « 0x72F, 0x72F », « 0x74D, 0x74D », « 0x759, 0x75B », « 0x76B, 0x76C », « 0x771, 0x771 », « 0x773, 0x774 », « 0x778, 0x779 », « 0x840, 0x840 », « 0x846, 0x847 », « 0x849, 0x849 », « 0x854, 0x854 », « 0x856, 0x858 », « 0x867, 0x867 », « 0x869, 0x86A », « 0x870, 0x882 », « 0x88E, 0x88E », « 0x8AA, 0x8AC », « 0x8AE, 0x8AE », « 0x8B1, 0x8B2 », « 0x8B9, 0x8B9 », « 0x10AC5, 0x10AC5 », « 0x10AC7, 0x10AC7 », « 0x10AC9, 0x10ACA », « 0x10ACE, 0x10AD2 », « 0x10ADD, 0x10ADD », « 0x10AE1, 0x10AE1 », « 0x10AE4, 0x10AE4 », « 0x10AEF, 0x10AEF », « 0x10B81, 0x10B81 », « 0x10B83, 0x10B85 », « 0x10B89, 0x10B89 », « 0x10B8C, 0x10B8C », « 0x10B8E, 0x10B8F », « 0x10B91, 0x10B91 », « 0x10BA9, 0x10BAC », « 0x10D22, 0x10D22 », « 0x10EC2, 0x10EC2 », « 0x10F33, 0x10F33 », « 0x10F54, 0x10F54 », « 0x10F74, 0x10F75 », « 0x10FB4, 0x10FB6 », « 0x10FB9, 0x10FBA », « 0x10FBD, 0x10FBD », « 0x10FC2, 0x10FC3 », « 0x10FC9, 0x10FC9 » ») is true then return ~right~
+    if IsInARangeOf(number, « « 0xA872, 0xA872 », « 0x10ACD, 0x10ACD », « 0x10AD7, 0x10AD7 », « 0x10D00, 0x10D00 », « 0x10ED9, 0x10EEE », « 0x10FCB, 0x10FCB » ») is true then return ~left~
+    if IsInARangeOf(number, « « 0x640, 0x640 », « 0x7FA, 0x7FA », « 0x883, 0x885 », « 0x180A, 0x180A », « 0x200D, 0x200D » ») is true then return ~causing~
+    if IsInARangeOf(number, « « 0xAD, 0xAD », « 0x300, 0x36F », « 0x483, 0x489 », « 0x591, 0x5BD », « 0x5BF, 0x5BF », « 0x5C1, 0x5C2 », « 0x5C4, 0x5C5 », « 0x5C7, 0x5C9 », « 0x610, 0x61A », « 0x61C, 0x61C », « 0x64B, 0x65F », « 0x670, 0x670 », « 0x6D6, 0x6DC », « 0x6DF, 0x6E4 », « 0x6E7, 0x6E8 », « 0x6EA, 0x6ED », « 0x70F, 0x70F », « 0x711, 0x711 », « 0x730, 0x74A », « 0x7A6, 0x7B0 », « 0x7EB, 0x7F3 », « 0x7FD, 0x7FD », « 0x816, 0x819 », « 0x81B, 0x823 », « 0x825, 0x827 », « 0x829, 0x82D », « 0x859, 0x85B », « 0x897, 0x89F », « 0x8CA, 0x8E1 », « 0x8E3, 0x902 », « 0x93A, 0x93A », « 0x93C, 0x93C », « 0x941, 0x948 », « 0x94D, 0x94D », « 0x951, 0x957 », « 0x962, 0x963 », « 0x981, 0x981 », « 0x9BC, 0x9BC », « 0x9C1, 0x9C4 », « 0x9CD, 0x9CD », « 0x9E2, 0x9E3 », « 0x9FE, 0x9FE », « 0xA01, 0xA02 », « 0xA3C, 0xA3C », « 0xA41, 0xA42 », « 0xA47, 0xA48 », « 0xA4B, 0xA4D », « 0xA51, 0xA51 », « 0xA70, 0xA71 », « 0xA75, 0xA75 », « 0xA81, 0xA82 », « 0xABC, 0xABC », « 0xAC1, 0xAC5 », « 0xAC7, 0xAC8 », « 0xACD, 0xACD », « 0xAE2, 0xAE3 », « 0xAFA, 0xAFF », « 0xB01, 0xB01 », « 0xB3C, 0xB3C », « 0xB3F, 0xB3F », « 0xB41, 0xB44 », « 0xB4D, 0xB4D », « 0xB53, 0xB56 », « 0xB62, 0xB63 », « 0xB82, 0xB82 », « 0xBC0, 0xBC0 », « 0xBCD, 0xBCD », « 0xC00, 0xC00 », « 0xC04, 0xC04 », « 0xC3C, 0xC3C », « 0xC3E, 0xC40 », « 0xC46, 0xC48 », « 0xC4A, 0xC4D », « 0xC55, 0xC56 », « 0xC62, 0xC63 », « 0xC81, 0xC81 », « 0xCBC, 0xCBC », « 0xCBF, 0xCBF », « 0xCC6, 0xCC6 », « 0xCCC, 0xCCD », « 0xCE2, 0xCE3 », « 0xD00, 0xD01 », « 0xD3B, 0xD3C », « 0xD41, 0xD44 », « 0xD4D, 0xD4D », « 0xD62, 0xD63 », « 0xD81, 0xD81 », « 0xDCA, 0xDCA », « 0xDD2, 0xDD4 », « 0xDD6, 0xDD6 », « 0xE31, 0xE31 », « 0xE34, 0xE3A », « 0xE47, 0xE4E », « 0xEB1, 0xEB1 », « 0xEB4, 0xEBC », « 0xEC8, 0xECE », « 0xF18, 0xF19 », « 0xF35, 0xF35 », « 0xF37, 0xF37 », « 0xF39, 0xF39 », « 0xF71, 0xF7E », « 0xF80, 0xF84 », « 0xF86, 0xF87 », « 0xF8D, 0xF97 », « 0xF99, 0xFBC », « 0xFC6, 0xFC6 », « 0x102D, 0x1030 », « 0x1032, 0x1037 », « 0x1039, 0x103A », « 0x103D, 0x103E », « 0x1058, 0x1059 », « 0x105E, 0x1060 », « 0x1071, 0x1074 », « 0x1082, 0x1082 », « 0x1085, 0x1086 », « 0x108D, 0x108D », « 0x109D, 0x109D », « 0x135D, 0x135F », « 0x1712, 0x1714 », « 0x1732, 0x1733 », « 0x1752, 0x1753 », « 0x1772, 0x1773 », « 0x17B4, 0x17B5 », « 0x17B7, 0x17BD », « 0x17C6, 0x17C6 », « 0x17C9, 0x17D3 », « 0x17DD, 0x17DD », « 0x180B, 0x180D », « 0x180F, 0x180F », « 0x1885, 0x1886 », « 0x18A9, 0x18A9 », « 0x1920, 0x1922 », « 0x1927, 0x1928 », « 0x1932, 0x1932 », « 0x1939, 0x193B », « 0x1A17, 0x1A18 », « 0x1A1B, 0x1A1B », « 0x1A56, 0x1A56 », « 0x1A58, 0x1A5E », « 0x1A60, 0x1A60 », « 0x1A62, 0x1A62 », « 0x1A65, 0x1A6C », « 0x1A73, 0x1A7C », « 0x1A7F, 0x1A7F », « 0x1AB0, 0x1AF0 », « 0x1B00, 0x1B03 », « 0x1B34, 0x1B34 », « 0x1B36, 0x1B3A », « 0x1B3C, 0x1B3C », « 0x1B42, 0x1B42 », « 0x1B6B, 0x1B73 », « 0x1B80, 0x1B81 », « 0x1BA2, 0x1BA5 », « 0x1BA8, 0x1BA9 », « 0x1BAB, 0x1BAD », « 0x1BE6, 0x1BE6 », « 0x1BE8, 0x1BE9 », « 0x1BED, 0x1BED », « 0x1BEF, 0x1BF1 », « 0x1C2C, 0x1C33 », « 0x1C36, 0x1C37 », « 0x1CD0, 0x1CD2 », « 0x1CD4, 0x1CE0 », « 0x1CE2, 0x1CE8 », « 0x1CED, 0x1CED », « 0x1CF4, 0x1CF4 », « 0x1CF8, 0x1CF9 », « 0x1DC0, 0x1DFF », « 0x200B, 0x200B », « 0x200E, 0x200F », « 0x202A, 0x202E », « 0x2060, 0x2064 », « 0x206A, 0x206F », « 0x20D0, 0x20F0 », « 0x2CEF, 0x2CF1 », « 0x2D7F, 0x2D7F », « 0x2DE0, 0x2DFF », « 0x302A, 0x302D », « 0x3099, 0x309A », « 0xA66F, 0xA672 », « 0xA674, 0xA67D », « 0xA69E, 0xA69F », « 0xA6F0, 0xA6F1 », « 0xA802, 0xA802 », « 0xA806, 0xA806 », « 0xA80B, 0xA80B », « 0xA825, 0xA826 », « 0xA82C, 0xA82C », « 0xA8C4, 0xA8C5 », « 0xA8E0, 0xA8F1 », « 0xA8FF, 0xA8FF », « 0xA926, 0xA92D », « 0xA947, 0xA951 », « 0xA980, 0xA982 », « 0xA9B3, 0xA9B3 », « 0xA9B6, 0xA9B9 », « 0xA9BC, 0xA9BD », « 0xA9E5, 0xA9E5 », « 0xAA29, 0xAA2E », « 0xAA31, 0xAA32 », « 0xAA35, 0xAA36 », « 0xAA43, 0xAA43 », « 0xAA4C, 0xAA4C », « 0xAA7C, 0xAA7C », « 0xAAB0, 0xAAB0 », « 0xAAB2, 0xAAB4 », « 0xAAB7, 0xAAB8 », « 0xAABE, 0xAABF », « 0xAAC1, 0xAAC1 », « 0xAAEC, 0xAAED », « 0xAAF6, 0xAAF6 », « 0xABE5, 0xABE5 », « 0xABE8, 0xABE8 », « 0xABED, 0xABED », « 0xFB1E, 0xFB1E », « 0xFE00, 0xFE0F », « 0xFE20, 0xFE2F », « 0xFEFF, 0xFEFF », « 0xFFF9, 0xFFFB », « 0x101FD, 0x101FD », « 0x102E0, 0x102E0 », « 0x10376, 0x1037A », « 0x10A01, 0x10A03 », « 0x10A05, 0x10A06 », « 0x10A0C, 0x10A0F », « 0x10A38, 0x10A3A », « 0x10A3F, 0x10A3F », « 0x10AE5, 0x10AE6 », « 0x10D24, 0x10D27 », « 0x10D69, 0x10D6D », « 0x10EAB, 0x10EAC », « 0x10ECB, 0x10ECF », « 0x10EF0, 0x10EFF », « 0x10F46, 0x10F50 », « 0x10F82, 0x10F85 », « 0x11001, 0x11001 », « 0x11038, 0x11046 », « 0x11070, 0x11070 », « 0x11073, 0x11074 », « 0x1107F, 0x11081 », « 0x110B3, 0x110B6 », « 0x110B9, 0x110BA », « 0x110C2, 0x110C2 », « 0x11100, 0x11102 », « 0x11127, 0x1112B », « 0x1112D, 0x11134 », « 0x11173, 0x11173 », « 0x11180, 0x11181 », « 0x111B6, 0x111BE », « 0x111C9, 0x111CC », « 0x111CF, 0x111CF », « 0x1122F, 0x11231 », « 0x11234, 0x11234 », « 0x11236, 0x11237 », « 0x1123E, 0x1123E », « 0x11241, 0x11241 », « 0x112DF, 0x112DF », « 0x112E3, 0x112EA », « 0x11300, 0x11301 », « 0x1133B, 0x1133C », « 0x11340, 0x11340 », « 0x11366, 0x1136C », « 0x11370, 0x11374 », « 0x113BB, 0x113C0 », « 0x113CE, 0x113CE », « 0x113D0, 0x113D0 », « 0x113D2, 0x113D2 », « 0x113E1, 0x113E2 », « 0x11438, 0x1143F », « 0x11442, 0x11444 », « 0x11446, 0x11446 », « 0x1145E, 0x1145E », « 0x114B3, 0x114B8 », « 0x114BA, 0x114BA », « 0x114BF, 0x114C0 », « 0x114C2, 0x114C3 », « 0x115B2, 0x115B5 », « 0x115BC, 0x115BD », « 0x115BF, 0x115C0 », « 0x115DC, 0x115DD », « 0x11633, 0x1163A », « 0x1163D, 0x1163D », « 0x1163F, 0x11640 », « 0x116AB, 0x116AB », « 0x116AD, 0x116AD », « 0x116B0, 0x116B5 », « 0x116B7, 0x116B7 », « 0x1171D, 0x1171D », « 0x1171F, 0x1171F », « 0x11722, 0x11725 », « 0x11727, 0x1172B », « 0x1182F, 0x11837 », « 0x11839, 0x1183A », « 0x1193B, 0x1193C », « 0x1193E, 0x1193E », « 0x11943, 0x11943 », « 0x119D4, 0x119D7 », « 0x119DA, 0x119DB », « 0x119E0, 0x119E0 », « 0x11A01, 0x11A0A », « 0x11A33, 0x11A38 », « 0x11A3B, 0x11A3E », « 0x11A47, 0x11A47 », « 0x11A51, 0x11A56 », « 0x11A59, 0x11A5B », « 0x11A8A, 0x11A96 », « 0x11A98, 0x11A99 », « 0x11B60, 0x11B60 », « 0x11B62, 0x11B64 », « 0x11B66, 0x11B66 », « 0x11C30, 0x11C36 », « 0x11C38, 0x11C3D », « 0x11C3F, 0x11C3F », « 0x11C92, 0x11CA7 », « 0x11CAA, 0x11CB0 », « 0x11CB2, 0x11CB3 », « 0x11CB5, 0x11CB6 », « 0x11D31, 0x11D36 », « 0x11D3A, 0x11D3A », « 0x11D3C, 0x11D3D », « 0x11D3F, 0x11D45 », « 0x11D47, 0x11D47 », « 0x11D90, 0x11D91 », « 0x11D95, 0x11D95 », « 0x11D97, 0x11D97 », « 0x11DF0, 0x11DF0 », « 0x11EF3, 0x11EF4 », « 0x11F00, 0x11F01 », « 0x11F36, 0x11F3A », « 0x11F40, 0x11F40 », « 0x11F42, 0x11F42 », « 0x11F5A, 0x11F5A », « 0x13430, 0x13440 », « 0x13447, 0x13455 », « 0x1611E, 0x16129 », « 0x1612D, 0x1612F », « 0x16AF0, 0x16AF4 », « 0x16B30, 0x16B36 », « 0x16F4F, 0x16F4F », « 0x16F8F, 0x16F92 », « 0x16FE4, 0x16FE4 », « 0x1BC9D, 0x1BC9E », « 0x1BCA0, 0x1BCA3 », « 0x1CF00, 0x1CF2D », « 0x1CF30, 0x1CF46 », « 0x1D127, 0x1D128 », « 0x1D167, 0x1D169 », « 0x1D173, 0x1D182 », « 0x1D185, 0x1D18B », « 0x1D1AA, 0x1D1AD », « 0x1D242, 0x1D244 », « 0x1D25B, 0x1D25C », « 0x1DA00, 0x1DA36 », « 0x1DA3B, 0x1DA6C », « 0x1DA75, 0x1DA75 », « 0x1DA84, 0x1DA84 », « 0x1DA9B, 0x1DA9F », « 0x1DAA1, 0x1DAAF », « 0x1E000, 0x1E006 », « 0x1E008, 0x1E018 », « 0x1E01B, 0x1E021 », « 0x1E023, 0x1E024 », « 0x1E026, 0x1E02A », « 0x1E08F, 0x1E08F », « 0x1E130, 0x1E136 », « 0x1E2AE, 0x1E2AE », « 0x1E2EC, 0x1E2EF », « 0x1E4EC, 0x1E4EF », « 0x1E5EE, 0x1E5EF », « 0x1E6E3, 0x1E6E3 », « 0x1E6E6, 0x1E6E6 », « 0x1E6EE, 0x1E6EF », « 0x1E6F5, 0x1E6F5 », « 0x1E8D0, 0x1E8D6 », « 0x1E944, 0x1E94B », « 0xE0001, 0xE0001 », « 0xE0020, 0xE007F », « 0xE0100, 0xE01EF » ») is true then return ~transparent~
+    return ~none~
+
+# Descriptors.
+
+helper FontFaceElement: “Same syntax and semantics as the 'unicode-range' descriptor within an @font-face rule”: ranges with commas between them, « first, last » each; an item that is none leaves the whole without a meaning, and then every character is covered
+
+  operation TheUnicodeRangesOf(text)
+    let ranges = « »
+    for each item in TheItemsBetweenCommas(text)
+      let range = TheUnicodeRangeOf(AsciiUppercase(item))
+      if range is ~failure~ then return « « 0, 1114111 » »
+      #append(range, ranges)
+    return ranges
+
+helper FontFaceElement: U+26, U+0-7F, U+4??, in capital letters
+
+  operation TheUnicodeRangeOf(item)
+    if StartsWith(item, "U+") is false then return ~failure~
+    let parts = StrictlySplit(CodeUnitSubstringToTheEnd(item, 2), <U+002D HYPHEN-MINUS>)
+    if #listLength(parts) > 2 then return ~failure~
+    let first = TheNumberOfHexDigits(parts[0], "0")
+    if #listLength(parts) = 2 then let last = TheNumberOfHexDigits(parts[1], "?") else let last = TheNumberOfHexDigits(parts[0], "F")
+    if first is ~failure~ or last is ~failure~ then return ~failure~
+    if last < first or last > 1114111 then return ~failure~
+    return « first, last »
+
+helper FontFaceElement: one to six hexadecimal digits, with another one for each question mark at the end
+
+  operation TheNumberOfHexDigits(digits, wildcard)
+    if digits is "" or #stringLength(digits) > 6 then return ~failure~
+    let number = 0
+    let isWild = false
+    for each index in TheExclusiveRange(0, #stringLength(digits))
+      let digit = CodeUnitSubstringByPositions(digits, index, index + 1)
+      if digit is "?" then set isWild = true else if isWild is true then return ~failure~
+      if digit is "?" then set digit = wildcard
+      let value = TheValueOfADigit(digit)
+      if value is ~failure~ then return ~failure~
+      set number = 16 * number + value
+    return number
+
+helper FontFaceElement: a hexadecimal digit in capital letters
+
+  operation TheValueOfADigit(digit)
+    let digits = "0123456789ABCDEF"
+    for each value in TheExclusiveRange(0, 16)
+      if CodeUnitSubstringByPositions(digits, value, value + 1) is digit then return value
+    return ~failure~
+
+helper FontFaceURIElement: “specifies the location of the referenced font”: the document that an address leads to, or the file of a font
+
+  operation TheDocumentForAFont(element, url)
+    let resource = ProcessAURLReference(TheURLReference(element, "href", url.[[url]]), element, "href")
+    if resource is one of (~unresolved~, ~invalid~) then return ~not loaded~
+    return resource

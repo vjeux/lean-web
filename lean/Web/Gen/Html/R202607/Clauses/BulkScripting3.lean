@@ -397,7 +397,7 @@ def «The2DContextCreationAlgorithm» : Alg :=
             (.call n%"ConvertToIDL"
               [
                 .var n%"options",
-                .call n%"TheDictionaryType" [.lit (.string u%"CanvasRenderingContext2DSettings")]])),
+                .call n%"TheIDLType" [.lit (.string u%"CanvasRenderingContext2DSettings")]])),
         .note 0x01,
         .let_ 0x02 n%"context"
           (.call n%"NewObject"
@@ -548,7 +548,8 @@ def «TraceAPath» : Alg :=
                 .set 0x01 (.var n%"path") (.call n%"CopyOfAPath" [.var n%"path"]),
                 .perform 0x02 (.call n%"PruneAllZeroLengthLineSegments" [.var n%"path"]),
                 .perform 0x03 (.call n%"RemoveTheSubpathsWithoutLines" [.var n%"path"]),
-                .perform 0x04 (.call n%"ReplaceTheInnerPointsByJoins" [.var n%"path"]),
+                .perform 0x04
+                  (.call n%"ReplaceTheInnerPointsByJoins" [.var n%"path", .var n%"style"]),
                 .perform 0x05 (.call n%"CloseTheClosedSubpathsByLines" [.var n%"path"]),
                 .if_ 0x06
                   (.or
@@ -573,10 +574,7 @@ def «TraceAPath» : Alg :=
                           (.compare .le (.var n%"the first piece of 8") (.lit (.math 0 1)))
                           [
                             .let_ 0x0801 n%"subpathWidth"
-                              (.call n%"TheLengthOfTheLinesOf"
-                                [
-                                  .var n%"subpath",
-                                  .field (.var n%"style") n%"current transformation matrix"]),
+                              (.call n%"TheLengthOfTheLinesOf" [.var n%"subpath"]),
                             .let_ 0x0802 n%"offset" (.field (.var n%"style") n%"lineDashOffset"),
                             .while_ 0x0803 (.compare .gt (.var n%"offset") (.var n%"patternWidth"))
                               [
@@ -586,11 +584,7 @@ def «TraceAPath» : Alg :=
                               [
                                 .set 0x080300 (.var n%"offset")
                                   (.prim .add [.var n%"offset", .var n%"patternWidth"])],
-                            .let_ 0x0804 n%"L"
-                              (.call n%"TheCoordinateLineAlong"
-                                [
-                                  .var n%"subpath",
-                                  .field (.var n%"style") n%"current transformation matrix"]),
+                            .let_ 0x0804 n%"L" (.call n%"TheCoordinateLineAlong" [.var n%"subpath"]),
                             .let_ 0x0805 n%"position"
                               (.prim .sub [.lit (.math 0 1), .var n%"offset"]),
                             .let_ 0x0806 n%"index" (.lit (.math 0 1)),
@@ -603,7 +597,14 @@ def «TraceAPath» : Alg :=
                                 [.field (.var n%"style") n%"dash list", .var n%"index"]),
                             .set 0x0809 (.var n%"position")
                               (.prim .add [.var n%"position", .var n%"segmentLength"]),
-                            .if_ 0x080A (.compare .gt (.var n%"position") (.var n%"subpathWidth"))
+                            .if_ 0x080A
+                              (.or
+                                [
+                                  .compare .gt (.var n%"position") (.var n%"subpathWidth"),
+                                  .and
+                                    [
+                                      .is (.var n%"segmentLength") (.lit (.math 0 1)),
+                                      .is (.var n%"position") (.var n%"subpathWidth")]])
                               [
                                 .set 0x080A00 (.var n%"how step 8 ends") (.lit (.enum n%"continue")),
                                 .break_ 0x080A00] [],
@@ -617,12 +618,15 @@ def «TraceAPath» : Alg :=
                             .let_ 0x080E n%"start" (.var n%"position"),
                             .set 0x080F (.var n%"position")
                               (.prim .add [.var n%"position", .var n%"segmentLength"]),
-                            .if_ 0x0810 (.compare .lt (.var n%"position") (.lit (.math 0 1)))
+                            .if_ 0x0810 (.compare .le (.var n%"position") (.lit (.math 0 1)))
                               [
-                                .set 0x081000 (.var n%"the next piece of 8") (.lit (.math 2 1)),
-                                .continue_ 0x081000] [],
+                                .set 0x081001 (.field (.var n%"L") n%"last cut") (.var n%"position"),
+                                .set 0x081002 (.var n%"the next piece of 8") (.lit (.math 2 1)),
+                                .continue_ 0x081002] [],
                             .if_ 0x0811 (.compare .lt (.var n%"start") (.lit (.math 0 1)))
-                              [.set 0x081100 (.var n%"start") (.lit (.math 0 1))] [],
+                              [
+                                .set 0x081101 (.var n%"start") (.lit (.math 0 1)),
+                                .set 0x081102 (.var n%"currentState") (.lit (.enum n%"on"))] [],
                             .if_ 0x0812 (.compare .gt (.var n%"position") (.var n%"subpathWidth"))
                               [.let_ 0x081200 n%"end" (.var n%"subpathWidth")]
                               [.let_ 0x081200 n%"end" (.var n%"position")],
@@ -2191,7 +2195,8 @@ def «PaintARadialGradient» : Alg :=
         .let_ 0x02 n%"x" (.call n%"LinearFunction" [.var n%"x0", .var n%"x1"]),
         .let_ 0x02 n%"y" (.call n%"LinearFunction" [.var n%"y0", .var n%"y1"]),
         .let_ 0x02 n%"r" (.call n%"LinearFunction" [.var n%"r0", .var n%"r1"]),
-        .let_ 0x02 n%"color" (.call n%"TheColorAlong" [.var n%"gradient"]),
+        .let_ 0x02 n%"color"
+          (.call n%"TheColorAlong" [.var n%"gradient", .field (.var n%"bitmap") n%"color space"]),
         .perform 0x03
           (.call n%"DrawTheCirclesOfTheCone"
             [.var n%"bitmap", .var n%"x", .var n%"y", .var n%"r", .var n%"color"]),
@@ -2644,7 +2649,7 @@ def «DrawFocusIfNeeded» : Alg :=
           (.or
             [
               .is (.call n%"IsFocused" [.var n%"element"]) (.lit (.bool false)),
-              .is (.call n%"IsADescendant" [.var n%"element", .field (.var n%"context") n%"canvas"])
+              .is (.call n%"IsDescendant" [.var n%"element", .field (.var n%"context") n%"canvas"])
                 (.lit (.bool false))]) [.return_ 0x0100 (.lit (.enum n%"unused"))] [],
         .perform 0x02 (.call n%"DrawAFocusRing" [.var n%"context", .var n%"path"]),
         .perform 0x03 (.call n%"InformTheUserOfTheFocus" [.var n%"path"]),
@@ -3068,6 +3073,7 @@ def «TheShadowOf» : Alg :=
             [.var n%"B", .call n%"TheAlphaComponentOf" [.var n%"shadowColor"]]),
         .return_ 0x07 (.var n%"B")] }
 
+set_option exponentiation.threshold 16777216 in
 def «set CanvasFilters.filter» : Alg :=
   { id := n%"set CanvasFilters.filter",
     clause := n%"filters:dom-context-2d-filter-2",
@@ -3081,7 +3087,9 @@ def «set CanvasFilters.filter» : Alg :=
           [
             .set 0x0100 (.field (.var n%"thisObject") n%"current filter") (.lit (.string u%"none")),
             .return_ 0x0100 (.lit (.enum n%"unused"))] [],
-        .let_ 0x02 n%"parsedValue" (.call n%"ParseAFilterValueList" [.var n%"givenValue"]),
+        .let_ 0x02 n%"parsedValue"
+          (.call n%"ParseSomethingAccordingToACSSGrammar"
+            [.var n%"givenValue", .lit (.string u%"<filter-value-list>")]),
         .if_ 0x03 (.is (.var n%"parsedValue") (.lit (.enum n%"failure")))
           [.return_ 0x0300 (.lit (.enum n%"unused"))] [],
         .set 0x04 (.field (.var n%"thisObject") n%"current filter") (.var n%"givenValue"),
@@ -3100,7 +3108,8 @@ def «PaintAShapeOrImage» : Alg :=
           (.is (.call n%"IsSingular" [.field (.var n%"context") n%"current transformation matrix"])
             (.lit (.bool true))) [.return_ 0x0100 (.lit (.enum n%"unused"))] [],
         .let_ 0x01 n%"A"
-          (.call n%"RenderedOnAnInfiniteTransparentBlackBitmap" [.var n%"shapeOrImage"]),
+          (.call n%"RenderedOnAnInfiniteTransparentBlackBitmap"
+            [.var n%"context", .var n%"shapeOrImage"]),
         .set 0x02 (.var n%"A")
           (.call n%"ConvertedToAColorSpace" [.var n%"A", .field (.var n%"context") n%"color space"]),
         .perform 0x03
@@ -3112,7 +3121,9 @@ def «PaintAShapeOrImage» : Alg :=
               .not (.is (.field (.var n%"context") n%"current filter") (.lit (.string u%"none"))),
               .is
                 (.call n%"AreTheExternalFiltersLoaded"
-                  [.field (.var n%"context") n%"current filter"]) (.lit (.bool true))])
+                  [
+                    .field (.var n%"context") n%"current filter",
+                    .call n%"TheFontStyleSourceObjectOf" [.var n%"context"]]) (.lit (.bool true))])
           [.let_ 0x0400 n%"B" (.call n%"TheResultOfTheFilter" [.var n%"context", .var n%"A"])]
           [.let_ 0x0400 n%"B" (.var n%"A")],
         .if_ 0x05 (.is (.call n%"AreShadowsDrawn" [.var n%"context"]) (.lit (.bool true)))
@@ -3177,7 +3188,7 @@ def «TheImageBitmapRenderingContextCreationAlgorithm» : Alg :=
             (.call n%"ConvertToIDL"
               [
                 .var n%"options",
-                .call n%"TheDictionaryType" [.lit (.string u%"ImageBitmapRenderingContextSettings")]])),
+                .call n%"TheIDLType" [.lit (.string u%"ImageBitmapRenderingContextSettings")]])),
         .note 0x01,
         .let_ 0x02 n%"context"
           (.call n%"NewObject"
@@ -3635,7 +3646,7 @@ def «TheOffscreen2DContextCreationAlgorithm» : Alg :=
             (.call n%"ConvertToIDL"
               [
                 .var n%"arg",
-                .call n%"TheDictionaryType" [.lit (.string u%"CanvasRenderingContext2DSettings")]])),
+                .call n%"TheIDLType" [.lit (.string u%"CanvasRenderingContext2DSettings")]])),
         .note 0x02,
         .let_ 0x03 n%"context"
           (.call n%"NewObject"

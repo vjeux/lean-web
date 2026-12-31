@@ -1,0 +1,193 @@
+# What elements, documents and the objects of the SVG DOM have at first of what SVG 2 keeps in them.
+
+helper ReflectingAttributes: what an element keeps: the objects that it made for its attributes, which each later call gets again, and what a `use` or a marker made of it
+
+  operation initial SVGElement(object)
+    set object.[[kept objects]] = MapOf()
+    set object.[[read only]] = false
+    set object.[[corresponding element]] = ~none~
+    set object.[[shown on]] = ~none~
+    set object.[[system on the shape]] = ~none~
+    set object.[[computed style]] = ~none~
+    set object.[[reference]] = null
+    set object.[[timing]] = ~none~
+
+helper UseElement: a `use` whose URL nobody has processed yet refers to nothing
+
+  operation initial SVGUseElement(object)
+    set object.[[referenced element]] = ~unresolved~
+
+prose InterfaceSVGSVGElement: An SVGSVGElement object maintains an internal SVGPoint object, called its current translate point object, which is the object returned from the currentTranslate IDL attribute.
+
+  operation initial SVGSVGElement(object)
+    let point = NewObject(TheInterface("SVGPoint"))
+    set point.[[reflects]] = ~a current translation~
+    set point.[[associated element]] = object
+    set object.[[current translate point object]] = point
+    set object.[[view object]] = ~none~
+
+helper processing-modes: a document is in the dynamic interactive mode until something that refers to it says another one, and nothing is moved or magnified in it
+
+  operation initial Document of svg2(object)
+    set object.[[processing mode]] = ~dynamic interactive mode~
+    set object.[[immutable]] = false
+    set object.[[parent document]] = null
+    set object.[[shown by]] = null
+    set object.[[view]] = ~none~
+    set object.[[documents being fetched]] = MapOf()
+    set object.[[animation timeline]] = ~none~
+    set object.[[magnification and panning transform]] = « 1, 0, 0, 1, 0, 0 »
+    set object.[[hovered element]] = null
+    set object.[[active element]] = null
+    set object.[[last event without a target]] = null
+
+helper InterfaceSVGAnimatedLength: what the object of an attribute with a base value and an animated one has: the objects of the two, which each later call gets again
+
+  operation initial SVGAnimatedLength(object)
+    perform SetTheFirstStateOfAnAnimatedObject(object)
+
+helper InterfaceSVGAnimatedAngle: as an SVGAnimatedLength
+
+  operation initial SVGAnimatedAngle(object)
+    perform SetTheFirstStateOfAnAnimatedObject(object)
+
+helper InterfaceSVGAnimatedString: as an SVGAnimatedLength, and the second attribute that it reflects, if there is one
+
+  operation initial SVGAnimatedString(object)
+    perform SetTheFirstStateOfAnAnimatedObject(object)
+    set object.[[deprecated attribute]] = ~none~
+
+helper InterfaceSVGAnimatedRect: as an SVGAnimatedLength, and its two rectangles, which nobody has asked for yet
+
+  operation initial SVGAnimatedRect(object)
+    perform SetTheFirstStateOfAnAnimatedObject(object)
+    set object.[[rectangles]] = ~not created~
+    set object.[[is being updated]] = false
+    set object.[[value]] = ~none~
+
+helper InterfaceSVGAnimatedBoolean: as an SVGAnimatedLength
+
+  operation initial SVGAnimatedBoolean(object)
+    perform SetTheFirstStateOfAnAnimatedObject(object)
+
+helper InterfaceSVGAnimatedEnumeration: as an SVGAnimatedLength, and the member by which an element has it
+
+  operation initial SVGAnimatedEnumeration(object)
+    perform SetTheFirstStateOfAnAnimatedObject(object)
+    set object.[[reflecting IDL attribute]] = ~none~
+
+helper InterfaceSVGAnimatedInteger: as an SVGAnimatedLength, and which number of the attribute it reflects
+
+  operation initial SVGAnimatedInteger(object)
+    perform SetTheFirstStateOfAnAnimatedObject(object)
+    set object.[[which it reflects]] = ~the only one~
+
+helper InterfaceSVGAnimatedNumber: as an SVGAnimatedLength, and which number of the attribute it reflects
+
+  operation initial SVGAnimatedNumber(object)
+    perform SetTheFirstStateOfAnAnimatedObject(object)
+    set object.[[which it reflects]] = ~the only one~
+
+helper InterfaceSVGAnimatedNumberList: as an SVGAnimatedLength
+
+  operation initial SVGAnimatedNumberList(object)
+    perform SetTheFirstStateOfAnAnimatedObject(object)
+
+helper InterfaceSVGAnimatedLengthList: as an SVGAnimatedLength
+
+  operation initial SVGAnimatedLengthList(object)
+    perform SetTheFirstStateOfAnAnimatedObject(object)
+
+helper InterfaceSVGAnimatedTransformList: as an SVGAnimatedLength
+
+  operation initial SVGAnimatedTransformList(object)
+    perform SetTheFirstStateOfAnAnimatedObject(object)
+
+helper InterfaceSVGAnimatedPreserveAspectRatio: as an SVGAnimatedLength
+
+  operation initial SVGAnimatedPreserveAspectRatio(object)
+    perform SetTheFirstStateOfAnAnimatedObject(object)
+
+helper ReflectingAttributes: an object that reflects nothing yet, and has made nothing
+
+  operation SetTheFirstStateOfAnAnimatedObject(object)
+    set object.[[kept objects]] = MapOf()
+    set object.[[reflected attribute]] = ~none~
+    set object.[[associated element]] = ~none~
+
+helper InterfaceSVGPreserveAspectRatio: a value that belongs to no attribute yet
+
+  operation initial SVGPreserveAspectRatio(object)
+    set object.[[value]] = ~none~
+    set object.[[reflected attribute]] = ~none~
+    set object.[[associated element]] = ~none~
+    set object.[[read only]] = false
+    set object.[[reflects]] = ~nothing~
+
+helper ListInterfaces: an empty list that belongs to no attribute
+
+  operation initial SVGNumberList(object)
+    perform SetTheFirstStateOfAList(object)
+
+helper ListInterfaces: an empty list that belongs to no attribute
+
+  operation initial SVGLengthList(object)
+    perform SetTheFirstStateOfAList(object)
+
+helper ListInterfaces: an empty list that belongs to no attribute
+
+  operation initial SVGStringList(object)
+    perform SetTheFirstStateOfAList(object)
+
+helper ListInterfaces: an empty list that belongs to no attribute
+
+  operation initial SVGPointList(object)
+    perform SetTheFirstStateOfAList(object)
+
+helper ListInterfaces: an empty list that belongs to no attribute
+
+  operation initial SVGTransformList(object)
+    perform SetTheFirstStateOfAList(object)
+
+helper ListInterfaces: what each of the five lists has at first
+
+  operation SetTheFirstStateOfAList(object)
+    set object.[[list]] = « »
+    set object.[[IDL attribute]] = ~none~
+    set object.[[read only]] = false
+    set object.[[reflects]] = ~nothing~
+    set object.[[reflected attribute]] = ~none~
+    set object.[[associated element]] = ~none~
+
+helper UseShadowTree: a shadow root of a `use`, which gets the style sheets of the document that the graphics come from
+
+  operation initial SVGUseElementShadowRoot(object)
+    set object.[[style sheets]] = « »
+    set object.[[read only]] = true
+
+# The members that read an attribute with a value for its animation too.
+
+helper __svg__SVGAnimatedString__baseVal: “On getting `baseVal` or `animVal`, the following steps are run”: the same steps give `animVal`
+
+  operation get SVGAnimatedString.animVal(thisObject)
+    return algorithm "get SVGAnimatedString.baseVal".(thisObject)
+
+helper __svg__SVGAnimatedNumber__baseVal: “On getting `baseVal` or `animVal`, the following steps are run”
+
+  operation get SVGAnimatedNumber.animVal(thisObject)
+    return algorithm "get SVGAnimatedNumber.baseVal".(thisObject)
+
+helper __svg__SVGAnimatedInteger__baseVal: “On getting `baseVal` or `animVal`, the following steps are run”
+
+  operation get SVGAnimatedInteger.animVal(thisObject)
+    return algorithm "get SVGAnimatedInteger.baseVal".(thisObject)
+
+helper __svg__SVGAnimatedEnumeration__baseVal: “On getting `baseVal` or `animVal`, the following steps are run”
+
+  operation get SVGAnimatedEnumeration.animVal(thisObject)
+    return algorithm "get SVGAnimatedEnumeration.baseVal".(thisObject)
+
+helper __svg__SVGAnimatedBoolean__baseVal: “On getting `baseVal` or `animVal`, the following steps are run”
+
+  operation get SVGAnimatedBoolean.animVal(thisObject)
+    return algorithm "get SVGAnimatedBoolean.baseVal".(thisObject)

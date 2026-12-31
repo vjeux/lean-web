@@ -31,7 +31,7 @@ clause TermDetach: Whenever a list element object is to be detached, the followi
       set object.[[associated element]] = ~none~; set object.[[read only]] = false; set object.[[reflects]] = ~nothing~
     else if object is an Object with slot [[SVGLength]] then
       set object.[[associated element]] = ~none~; set object.[[read only]] = false; set object.[[directionality]] = ~unspecified~; set object.[[reflects]] = ~nothing~
-    else if object is an Object with slot [[DOMPoint]] then
+    else if object is an Object with slot [[SVGPoint]] then
       set object.[[associated element]] = ~none~; set object.[[read only]] = false; set object.[[reflects]] = ~nothing~
     else if object is an Object with slot [[SVGTransform]] then
       set object.[[associated element]] = ~none~; set object.[[read only]] = false; set object.[[reflects]] = ~nothing~
@@ -53,7 +53,7 @@ clause TermAttach: Whenever a list element object is to be attached, the followi
           set object.[[reflects]] = ~an element of the base value~; set object.[[reflected attribute]] = list.[[reflected attribute]]
         else if list.[[IDL attribute]] is "animVal" then
           set object.[[reflects]] = ~an element of the base value~; set object.[[reflected attribute]] = list.[[reflected attribute]]; set object.[[read only]] = true
-    else if object is an Object with slot [[DOMPoint]] then
+    else if object is an Object with slot [[SVGPoint]] then
       set object.[[associated element]] = list.[[associated element]] and then
         if list.[[IDL attribute]] is "baseVal" then
           set object.[[reflects]] = ~an element of the base value~; set object.[[reflected attribute]] = list.[[reflected attribute]]

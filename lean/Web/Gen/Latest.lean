@@ -9,10 +9,13 @@ import Web.Gen.Encoding.R202612.Program
 import Web.Gen.Geometry.R20251204.Program
 import Web.Gen.Av1Isobmff.R20231211.Program
 import Web.Gen.Avif.R120.Program
+import Web.Gen.Compositing.R20240321.Program
+import Web.Gen.CssColor.R20261217.Program
 import Web.Gen.CssMasking.R20210805.Program
 import Web.Gen.FilterEffects.R20181218.Program
 import Web.Gen.FilterEffects2.R20261124.Program
 import Web.Gen.Ift.R20261013.Program
+import Web.Gen.SmilAnimation.R20010904.Program
 import Web.Gen.SvgAnimations.R20261214.Program
 import Web.Gen.SvgPaths.R20150709.Program
 import Web.Gen.Svg11.R20110816.Program
@@ -32,7 +35,11 @@ import Web.Gen.Fetch.R202612.Declared
 import Web.Gen.Url.R202608.Declared
 import Web.Gen.Encoding.R202612.Declared
 import Web.Gen.Geometry.R20251204.Declared
+import Web.Gen.CssMasking.R20210805.Declared
 import Web.Gen.FilterEffects.R20181218.Declared
+import Web.Gen.SvgAnimations.R20261214.Declared
+import Web.Gen.SvgPaths.R20150709.Declared
+import Web.Gen.Svg11.R20110816.Declared
 import Web.Gen.Svg2.R20261006.Declared
 import Web.Gen.WasmJsApi.R20261211.Declared
 import Web.Gen.WasmWebApi.R20261211.Declared
@@ -57,10 +64,13 @@ def programs : List Program :=
     Web.Gen.Geometry.R20251204.program,
     Web.Gen.Av1Isobmff.R20231211.program,
     Web.Gen.Avif.R120.program,
+    Web.Gen.Compositing.R20240321.program,
+    Web.Gen.CssColor.R20261217.program,
     Web.Gen.CssMasking.R20210805.program,
     Web.Gen.FilterEffects.R20181218.program,
     Web.Gen.FilterEffects2.R20261124.program,
     Web.Gen.Ift.R20261013.program,
+    Web.Gen.SmilAnimation.R20010904.program,
     Web.Gen.SvgAnimations.R20261214.program,
     Web.Gen.SvgPaths.R20150709.program,
     Web.Gen.Svg11.R20110816.program,
@@ -84,7 +94,11 @@ def declared : List (List Web.Idl.Definition) :=
     Web.Gen.Url.R202608.Declared.declarations,
     Web.Gen.Encoding.R202612.Declared.declarations,
     Web.Gen.Geometry.R20251204.Declared.declarations,
+    Web.Gen.CssMasking.R20210805.Declared.declarations,
     Web.Gen.FilterEffects.R20181218.Declared.declarations,
+    Web.Gen.SvgAnimations.R20261214.Declared.declarations,
+    Web.Gen.SvgPaths.R20150709.Declared.declarations,
+    Web.Gen.Svg11.R20110816.Declared.declarations,
     Web.Gen.Svg2.R20261006.Declared.declarations,
     Web.Gen.WasmJsApi.R20261211.Declared.declarations,
     Web.Gen.WasmWebApi.R20261211.Declared.declarations,
@@ -100,7 +114,11 @@ def otherNames : List (List (Name × Name)) :=
     Web.Gen.Url.R202608.Declared.otherNames,
     Web.Gen.Encoding.R202612.Declared.otherNames,
     Web.Gen.Geometry.R20251204.Declared.otherNames,
+    Web.Gen.CssMasking.R20210805.Declared.otherNames,
     Web.Gen.FilterEffects.R20181218.Declared.otherNames,
+    Web.Gen.SvgAnimations.R20261214.Declared.otherNames,
+    Web.Gen.SvgPaths.R20150709.Declared.otherNames,
+    Web.Gen.Svg11.R20110816.Declared.otherNames,
     Web.Gen.Svg2.R20261006.Declared.otherNames,
     Web.Gen.WasmJsApi.R20261211.Declared.otherNames,
     Web.Gen.WasmWebApi.R20261211.Declared.otherNames,
@@ -116,7 +134,11 @@ def firstStates : List (List (Name × Name × List Name)) :=
     Web.Gen.Url.R202608.Declared.firstStates,
     Web.Gen.Encoding.R202612.Declared.firstStates,
     Web.Gen.Geometry.R20251204.Declared.firstStates,
+    Web.Gen.CssMasking.R20210805.Declared.firstStates,
     Web.Gen.FilterEffects.R20181218.Declared.firstStates,
+    Web.Gen.SvgAnimations.R20261214.Declared.firstStates,
+    Web.Gen.SvgPaths.R20150709.Declared.firstStates,
+    Web.Gen.Svg11.R20110816.Declared.firstStates,
     Web.Gen.Svg2.R20261006.Declared.firstStates,
     Web.Gen.WasmJsApi.R20261211.Declared.firstStates,
     Web.Gen.WasmWebApi.R20261211.Declared.firstStates,

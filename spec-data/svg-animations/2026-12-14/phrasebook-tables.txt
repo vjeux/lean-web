@@ -1,0 +1,4 @@
+# The tables that steps look something up in.
+
+[tables]
+AnimationAttributesAndProperties/table-1: 1 2 3 4 5

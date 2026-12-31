@@ -1,0 +1,313 @@
+# What this text asks of others, in the words that they have for it.
+
+helper __svg__SVGLength__valueAsString: the closest <length> in CSS syntax, for a length that is a function
+
+  operation ALengthInCSSSyntaxClosestTo(value)
+    return SerializeACSSValue(value)
+
+helper event-processing: the event activates a hyperlink
+
+  operation ActivatesAHyperlink(event)
+    if event.[[type]] is "click" then return true
+    return false
+
+helper event-processing: “changes the context of the content”, which a link does that leads somewhere
+  ignores element: what the link leads to doesn't matter
+
+  operation ChangesTheContextOfTheContent(element, event)
+    return event.[[isTrusted]]
+
+helper event-processing: “tooltips”: nothing that a program sees
+
+  operation HasATitleOrADescription(element)
+    if TheTitleOf(element) is null then return false
+    return true
+
+helper event-processing: the text of the title of an element
+
+  operation TheTitleOf(element)
+    let title = TheSelectedDescriptiveElement(element, "title")
+    if title is null then return null
+    return DescendantTextContent(title)
+
+helper event-processing: “display … as a tooltip”
+  ignores event: every event that gets here shows the same
+
+  operation DisplayTheTitleOrTheDescription(element, event)
+    set element.[[node document]].[[shown title]] = TheTitleOf(element)
+
+helper event-processing: dynamic pseudo-classes such as `:hover`, `:active`: which element the pointer is on, and which one it holds
+
+  operation ApplyTheDynamicPseudoClassesOf(element, event)
+    let document = element.[[node document]]
+    if event.[[type]] is one of ("mousemove", "mouseover", "pointermove", "pointerover") then set document.[[hovered element]] = element
+    if event.[[type]] is one of ("mousedown", "pointerdown") then set document.[[active element]] = element
+    if event.[[type]] is one of ("mouseup", "pointerup") then set document.[[active element]] = null
+
+helper event-processing: event-based animations
+
+  operation ResolveTheInstanceTimesOf(element, event)
+    return ResolveTheEventsOf(element, event.[[type]])
+
+helper event-processing: the text can be selected: a button that goes down over a text
+
+  operation IsPartOfATextSelection(event)
+    if event.[[type]] is one of ("mousedown", "pointerdown") then return true
+    return false
+
+helper event-processing: “text selection”: where it begins
+
+  operation SelectText(element, event)
+    let text = TheTextElementAround(element)
+    let place = ThePointInTheElement(text, « event.[[clientX]], event.[[clientY]] »)
+    if CanASelectionStartAt(element.[[node document]], « event.[[clientX]], event.[[clientY]] ») is false then return ~unused~
+    let start = TheEndOfASelection(text, place)
+    perform RemoveAllRangesOfTheSelectionOf(element.[[node document]])
+    perform AddARangeToTheSelectionOf(element.[[node document]], « text, start », « text, start »)
+
+helper event-processing: special user-agent controls: panning and zooming, which no engine has for an event of a page
+
+  operation EvokesSpecialControls(event)
+    if event.[[type]] is "wheel" then return event.[[ctrlKey]]
+    return false
+
+helper event-processing: the user agent-specific behavior: the size of the page
+
+  operation EvokeSpecialControls(event)
+    set event.[[target]].[[node document]].[[is zoomed]] = true
+
+helper hit-testing: user agent-specific window behavior (such as a presenting a context menu …)
+
+  operation EvokeAUserAgentSpecificBehavior(document, event)
+    set document.[[last event without a target]] = event
+
+helper referencing-modes: secure animated glyphs, where a font has them
+
+  operation AreAnimatedGlyphsSupported(font)
+    if font has field [[animated glyphs]] then return font.[[animated glyphs]]
+    return false
+
+helper OverflowAndClipProperties: “if the user agent uses a scrolling mechanism”: the box of an `svg` that CSS lays out
+
+  operation CanScroll(element)
+    if IsAnSVGElementNamed(element, "foreignObject") is true then return true
+    return IsTheOutermostSVGElement(element)
+
+helper EstablishingStackingContex: stacking contexts are established by other modules: `will-change`, `mix-blend-mode`, `isolation`, `transform` in three dimensions
+
+  operation EstablishesAStackingContextByAnotherSpecification(element)
+    if DoesBlendingEstablishAStackingContext(element) is true then return true
+    return HasATransformInThreeDimensions(element)
+
+helper RenderingOrder: backgrounds and borders of the outermost `svg`, which is a box of CSS
+
+  operation TheLayersOfTheBackgroundAndTheBordersOf(element)
+    if IsTheOutermostSVGElement(element) is false then return « »
+    return « Record { [[kind]]: ~background~, [[element]]: element }, Record { [[kind]]: ~borders~, [[element]]: element } »
+
+helper processingURL-fetch: any other restriction: the policies of the document
+
+  operation IsAccessPrevented(url, document)
+    let request = CreateAPotentialCORSRequest(url, "", ~no CORS~)
+    set request.[[client]] = document.[[Realm]].[[HostDefined]]
+    if ShouldRequestBeBlockedByContentSecurityPolicy(request) is ~blocked~ then return true
+    return false
+
+helper processingURL-parsing: “a document object model can be generated from the fetched file”
+
+  operation IsATypeWithADocumentObjectModel(type)
+    if type is ~failure~ then return false
+    return IsAnXMLMIMEType(type)
+
+helper processingURL-parsing: “a document”, parsed as XML with an address
+
+  operation ParseADocumentFrom(body, type, url)
+    return ParseAnXMLDocument(body, type, url)
+
+helper processingURL-parsing: the MIME type
+
+  operation TheMIMETypeOf(response)
+    return ExtractAMIMEType(response.[[header list]])
+
+helper ForeignNamespaces: elements … not defined in this specification
+
+  operation IsUnknownToTheOtherSpecificationsOfSVG(element)
+    if TheInterfaceByAnotherSpecification(element.[[local name]]) is "SVGElement" then return true
+    return false
+
+helper ElementsInTheSVGDOM: “another specification implemented by the software”: Filter Effects, CSS Masking and SVG Animations
+
+  operation TheSpecificationsThatAreSupported()
+    let animations = MapOf(« "animate", "SVGAnimateElement" », « "set", "SVGSetElement" », « "animateMotion", "SVGAnimateMotionElement" », « "mpath", "SVGMPathElement" », « "animateTransform", "SVGAnimateTransformElement" »)
+    let masking = MapOf(« "clipPath", "SVGClipPathElement" », « "mask", "SVGMaskElement" »)
+    return « specification { [[elements]]: animations }, specification { [[elements]]: masking }, specification { [[elements]]: TheInterfacesOfTheFilterElements() } »
+
+helper TermInclusionCriteria: the inclusion criteria of the mappings: what has a role or can be focused
+
+  operation MeetsTheInclusionCriteriaOfTheMappings(element)
+    if AttributeWith(element, null, "role") is not null then return true
+    if IsATextContentElement(element) is true then return true
+    return IsAFocusableElement(element)
+
+helper LegacyXMLSpace: white space … processed by CSS
+
+  operation TheTextCollapsedByCSS(node)
+    if TheComputedValueOf(node.[[parent]], "white-space-collapse") is one of (~preserve~, ~break-spaces~) then return node.[[data]]
+    return StripAndCollapseASCIIWhitespace(node.[[data]])
+
+helper LegacyXMLSpace: whether a style sheet or a `style` attribute sets a property on the element
+
+  operation IsSetByAStyleSheet(element, name)
+    if TheDeclarationThatWinsFor(element, name) is ~none~ then return false
+    return true
+
+helper SVGObjectInitialization: the type of a member of an interface
+
+  operation TheTypeOfAMember(interface, name)
+    if interface is "SVGRect" then return "float"
+    if name is one of ("align", "meetOrSlice", "unitType") then return "unsigned short"
+    if name is "valueAsString" then return "DOMString"
+    return "float"
+
+helper TermBaselineTable: “the baseline table … for the script”, and that of `DFLT` without one
+
+  operation TheTableForAScript(tables, script)
+    if MapHas(tables, script) is true then return tables[script]
+    if MapHas(tables, "DFLT") is true then return tables["DFLT"]
+    return ~none~
+
+helper RequiredCSSFeatures: the style sheet that `xml-stylesheet` names
+
+  operation TheStyleSheetOfAProcessingInstruction(node)
+    return node.[[associated CSS style sheet]]
+
+helper ImageElement: “media fragments”: the part of a picture that `xywh` names, in its pixels
+
+  operation TheCropOfAMediaFragment(image, fragment)
+    let dimensions = TheIntrinsicDimensionsOfAnImage(image)
+    let whole = Rectangle(0, 0, dimensions.[[width]], dimensions.[[height]])
+    if fragment is null or IsAMediaFragment(fragment) is false or StartsWith(fragment, "xywh=") is false then return whole
+    let part = TheMediaFragmentOf(fragment)
+    if part.[[unit]] is ~percent~ then return Rectangle(part.[[x]] * whole.[[width]] / 100, part.[[y]] * whole.[[height]] / 100, part.[[w]] * whole.[[width]] / 100, part.[[h]] * whole.[[height]] / 100)
+    return Rectangle(part.[[x]], part.[[y]], part.[[w]], part.[[h]])
+
+helper SVGFragmentIdentifiersDefinitions: `xywh=160,120,320,240`, `xywh=percent:25,25,50,50`, `t=10,20`
+
+  operation TheMediaFragmentOf(part)
+    let value = StringWithoutItsStart(part, #stringLength(TheTextBefore(part, "=")) + 1)
+    if StartsWith(part, "t=") is true then
+      let times = SplitOnCommas(WithoutASingleLeading(value, "npt:"))
+      let end = ~none~
+      if #listLength(times) > 1 then set end = TheClockValueOf(times[1])
+      return Record { [[start]]: TheClockValueOf(times[0]), [[end]]: end }
+    let unit = ~pixel~
+    if StartsWith(value, "percent:") is true then set unit = ~percent~
+    let numbers = SplitOnCommas(WithoutASingleLeading(WithoutASingleLeading(value, "percent:"), "pixel:"))
+    return Record { [[unit]]: unit, [[x]]: TheDecimalValueOf(numbers[0]), [[y]]: TheDecimalValueOf(numbers[1]), [[w]]: TheDecimalValueOf(numbers[2]), [[h]]: TheDecimalValueOf(numbers[3]) }
+
+helper ImageElement: “the contents of a complete file”: a document is the image itself, drawn by its own layers, and any other file is decoded by its format
+
+  operation TheDecodedImageOf(resource, mode)
+    if resource is an Object with slot [[Document]] then
+      set resource.[[processing mode]] = mode
+      return Record { [[document]]: resource }
+    if IsATypeWithADocumentObjectModel(TheMIMETypeOf(resource)) is true then
+      let document = ParseADocumentFrom(resource.[[body]], TheMIMETypeOf(resource), resource.[[response URL]])
+      set document.[[processing mode]] = mode
+      return Record { [[document]]: document }
+    let media = TheMediaDataOf(resource)
+    if HasDecodingErrors(media) is true then return ~none~
+    let decoded = TheDefaultImageOf(media)
+    return Record { [[bitmap]]: decoded, [[width]]: decoded.[[width]], [[height]]: decoded.[[height]] }
+
+helper ImageRenderingProperty: the color of a picture at a part of its width and of its height, between its pixels as `image-rendering` says, or that of its document there
+
+  operation TheSampleOfAnImage(image, view, part, resampling)
+    if image has field [[document]] then
+      let root = DocumentElement(image.[[document]])
+      if view is not ~none~ then set image.[[document]].[[view]] = view
+      let size = TheConcreteObjectSizeOf(root, 300, 150)
+      let layer = Record { [[kind]]: ~group~, [[element]]: root, [[layers]]: TheLayersInAStackingContext(root) }
+      return TheColorAt(layer, « part[0] * size[0], part[1] * size[1] »)
+    let bitmap = image.[[bitmap]]
+    if resampling is ~nearest neighbor~ then let quality = 0 else let quality = 1
+    return TheColorBetweenPixels(bitmap, part[0] * bitmap.[[width]], part[1] * bitmap.[[height]], quality)
+
+helper ImageElement: the natural dimensions of a picture, those of its root where it is SVG
+
+  operation TheIntrinsicDimensionsOfAnImage(image)
+    if image is ~none~ or image is null then return Record { [[width]]: ~none~, [[height]]: ~none~, [[ratio]]: ~none~ }
+    if image has field [[document]] then return TheIntrinsicDimensionsOf(DocumentElement(image.[[document]]))
+    return Record { [[width]]: image.[[width]], [[height]]: image.[[height]], [[ratio]]: image.[[width]] / image.[[height]] }
+
+helper SizingSVGInCSS: the ‘width’ and ‘height’ … intrinsic sizes
+
+  operation IntrinsicSize(value)
+    return value
+
+
+helper InterfaceSVGMarkerElement: an attribute with keywords that another text has: the constants are those of its element's interface
+
+  operation TheConstantsOfAnotherText(attribute)
+    let interface = TheInterfaceForAnSVGElement(attribute.[[element]].[[local name]])
+    if StartsWith(interface, "SVGFEFunc") is true then set interface = "SVGComponentTransferFunctionElement"
+    return Record { [[interface]]: interface, [[rows]]: TheConstantsForAnAttribute(TheConstantsOfAFilterInterface(interface), attribute) }
+
+helper EventAttributes: the attributes of an interface by its IDL
+
+  operation TheNamesOfTheAttributesOf(interface)
+    let names = « »
+    for each attribute in interface.[[regular attributes]] do #append(attribute.[[identifier]], names)
+    return names
+
+helper RelationshipWithUIEVENTS: the attributes that an interface has from a mixin: “matching IDL properties are included in the base SVGElement interface via the GlobalEventHandlers mixin”
+
+  operation TheNamesOfTheAttributesFrom(mixin, interface)
+    let names = « »
+    for each attribute in TheInterface(interface).[[regular attributes]]
+      if attribute.[[declared on]].[[identifier]] is mixin then #append(attribute.[[identifier]], names)
+    return names
+
+helper PathDataEllipticalArcCommands: “the angle between two vectors”, from the x-axis on
+
+  operation TheAngleOfTheVector(x, y)
+    if x > 0 then return TheInverseTangentOf(y / x)
+    if x < 0 and y < 0 then return TheInverseTangentOf(y / x) - Pi()
+    if x < 0 then return TheInverseTangentOf(y / x) + Pi()
+    if y > 0 then return Pi() / 2
+    if y < 0 then return 0 - Pi() / 2
+    return 0
+
+helper InterfaceSVGMarkerElement: those that an attribute can have, where an interface has constants for several: the first part of a name says which
+
+  operation TheConstantsForAnAttribute(constants, attribute)
+    let kind = ~none~
+    if attribute.[[name]] is "stitchTiles" then set kind = "SVG_STITCHTYPE_"
+    if attribute.[[name]] is "type" and attribute.[[element]].[[local name]] is "feTurbulence" then set kind = "SVG_TURBULENCE_TYPE_"
+    if kind is ~none~ then return constants
+    return all row in constants satisfying (StartsWith(row.[[Constant]], kind) is true)
+
+helper syntax: the attributes that the texts of SVG's other elements define
+
+  operation TheAttributesOfTheOtherTexts()
+    return #listConcat(TheAttributesOfTheFilterElements(), TheAttributesOfTheMaskingElements())
+
+helper TermReserialize: the tangent of an angle in radians, which a skewed coordinate system has in its matrix
+
+  operation TheTangentOf(angle)
+    return #realFunction(~tangent~, angle)
+
+helper RenderingMarkers: the angle between a quarter of a turn on both sides of 0 that has a tangent
+
+  operation TheInverseTangentOf(number)
+    return #realFunction(~inverse tangent~, number)
+
+helper ColorInterpolation: e to the power of a number, for the powers that aren't whole
+
+  operation TheExponentialOf(number)
+    return #realFunction(~exponential~, number)
+
+helper ColorInterpolation: the power that e needs for a number above 0
+
+  operation TheNaturalLogarithmOf(number)
+    return #realFunction(~natural logarithm~, number)

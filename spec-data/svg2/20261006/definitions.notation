@@ -20,6 +20,8 @@ prose NumberAssociatedElement: Unless otherwise described, an SVGNumber object i
 
   operation initial SVGNumber(object)
     set object.[[SVGNumber]] = true
+    set object.[[value]] = 0
+    set object.[[reflected attribute]] = ~none~
     set object.[[associated element]] = ~none~
     set object.[[read only]] = false
     set object.[[reflects]] = ~nothing~
@@ -28,6 +30,8 @@ prose LengthAssociatedElement: Unless otherwise described, an SVGLength object i
 
   operation initial SVGLength(object)
     set object.[[SVGLength]] = true
+    set object.[[value]] = 0
+    set object.[[reflected attribute]] = ~none~
     set object.[[associated element]] = ~none~
     set object.[[directionality]] = ~unspecified~
     set object.[[read only]] = false
@@ -37,6 +41,8 @@ prose AngleAssociatedElement: Unless otherwise described, an SVGAngle object is 
 
   operation initial SVGAngle(object)
     set object.[[SVGAngle]] = true
+    set object.[[value]] = 0
+    set object.[[reflected attribute]] = ~none~
     set object.[[associated element]] = ~none~
     set object.[[read only]] = false
     set object.[[reflects]] = ~nothing~
@@ -45,13 +51,17 @@ prose TransformAssociatedElement: Unless otherwise described, an SVGTransform ob
 
   operation initial SVGTransform(object)
     set object.[[SVGTransform]] = true
+    set object.[[value]] = ATransformFunction(~matrix~, « 1, 0, 0, 1, 0, 0 »)
+    set object.[[matrix object]] = ~none~
+    set object.[[reflected attribute]] = ~none~
     set object.[[associated element]] = ~none~
     set object.[[read only]] = false
     set object.[[reflects]] = ~nothing~
 
 prose PointAssociatedElement: Unless otherwise described, a SVGPoint object is not associated with any element.
 
-  operation initial DOMPoint of svg2(object)
+  operation initial SVGPoint of svg2(object)
     set object.[[associated element]] = ~none~
     set object.[[read only]] = false
     set object.[[reflects]] = ~nothing~
+    set object.[[reflected attribute]] = ~none~

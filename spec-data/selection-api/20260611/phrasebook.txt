@@ -1,0 +1,5 @@
+# What the definitions of Selection API are called that steps of other texts name. Its own steps nobody has written yet.
+
+[definitions]
+dom-selection-addrange: operation Selection.addRange(thisObject, range)
+dom-selection-removeallranges: operation Selection.removeAllRanges(thisObject)

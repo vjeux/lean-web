@@ -1,0 +1,6 @@
+# What the definitions of CSS Cascading and Inheritance 5 are called that steps of other texts name. Its own steps nobody has written yet.
+
+[definitions]
+cascaded-value: operation TheDeclarationThatWinsFor(element, name)
+computed-value: operation TheComputedStyleOf(element)
+inherited-value: operation TheInheritedValueOf(element, name)

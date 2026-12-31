@@ -315,7 +315,13 @@ pub fn members_of(library: &Library, web: &Web) -> Result<BTreeMap<String, Strin
             let n = before.entry((member.is_static, member.name(), is_a_constructor)).or_default();
             let names = own_names(member, *n);
             *n += 1;
-            let Some([found]) = by_id.get(&member.link).map(Vec::as_slice) else { continue };
+            // One algorithm has the steps of all that the text links with it, and as many algorithms as there are overloads have theirs in the order of the overloads.
+            let of_it = |other: &&idl::Member| other.link == member.link && other.name() == member.name();
+            let found = match by_id.get(&member.link).map(Vec::as_slice) {
+                Some([found]) => found,
+                Some(all) if part.members.iter().filter(of_it).count() == all.len() => &all[*n - 1],
+                _ => continue,
+            };
             for name in names {
                 if name != *found && !algorithms.contains(&name) {
                     out.insert(name, found.clone());

@@ -1,0 +1,4 @@
+# The tables of CSS Color 4 that its steps look something up in, with their columns.
+
+[tables]
+named-colors/table-1: 3 4 5

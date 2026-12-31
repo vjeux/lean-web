@@ -1,0 +1,417 @@
+# What is drawn, from the back to the front. A layer is a Record with a `[[kind]]`: `~fill~`, `~stroke~`, `~content~` and `~group~` are made by the sections on
+# rendering, `~transformed~`, `~clipped~`, `~masked~`, `~filtered~` and `~over~` have a layer inside of them. Colors are those of CSS Color.
+
+helper Grouping: the group is transformed
+
+  operation TransformedInto(layer, matrix)
+    return Record { [[kind]]: ~transformed~, [[layer]]: layer, [[matrix]]: matrix }
+
+helper Grouping: “clipping”
+
+  operation ClippedBy(layer, element)
+    let clipped = layer
+    let system = TheUserCoordinateSystemOf(element)
+    if HasAClipRectangle(element) is true then set clipped = ClippedToTheRectangle(layer, TheClipRectangleOf(element), system)
+    let shape = TheClippingPathOf(element)
+    if shape is ~none~ then return clipped
+    return Record { [[kind]]: ~clipped~, [[layer]]: clipped, [[shape]]: shape, [[system]]: system }
+
+helper RenderingMarkers: “the overflow property … a clipping path”
+
+  operation ClippedToTheRectangle(layer, box, matrix)
+    return Record { [[kind]]: ~clipped~, [[layer]]: layer, [[shape]]: TheShapeWithTheCorners(TheCornersOf(box)), [[system]]: matrix }
+
+helper Grouping: “masking”
+
+  operation MaskedBy(layer, element)
+    if IsMasked(element) is false then return layer
+    return Record { [[kind]]: ~masked~, [[layer]]: layer, [[element]]: element }
+
+helper FilteringPaintRegions: the filter effect is applied to the group, whose steps are Filter Effects'
+
+  operation TheResultOfAFilter(filter, layer, region, element)
+    return APictureWithFilters(layer, filter, region, element, "none")
+
+helper BoundingBoxes: “any `clip` … applied to _element_”
+
+  operation ClippedByAnyClipOf(element, box, space)
+    if HasAClipRectangle(element) is false then return box
+    return TheIntersectionOfBoxes(box, TheTightestRectangleThatContains(TheClipRectangleOf(element), TheMatrixInto(space, element)))
+
+helper EstablishingStackingContex: `clip` applies to what establishes a viewport
+
+  operation DoesClipApplyTo(element)
+    return EstablishesANewSVGViewport(element)
+
+helper RenderingMarkers: the viewport of a marker, in the system of its contents
+
+  operation TheViewportOfAMarker(marker)
+    return Rectangle(0, 0, TheUserUnitsOfAnAttribute(marker, "markerWidth"), TheUserUnitsOfAnAttribute(marker, "markerHeight"))
+
+helper TermContextElement: the copy of a marker that an element is in, null when it is in none
+
+  operation TheMarkerAround(element)
+    let node = element
+    while node is not null and IsAnElement(node) is true
+      if IsAnSVGElement(node) is true and node.[[shown on]] is not ~none~ then return node
+      set node = TheParentInTheRenderedTreeOf(node)
+    return null
+
+helper TermContextElement: the element whose stroke has a marker
+
+  operation TheElementThatShowsTheMarker(marker)
+    return marker.[[shown on]]
+
+helper RadialGradientNotes: the largest offset _ω_ whose circle … has the point on it, circles with a radius below 0 left out
+
+  operation TheLargestOffsetWhoseCircleHasThePoint(start, end, x, y)
+    let dx = end.[[center]][0] - start.[[center]][0]
+    let dy = end.[[center]][1] - start.[[center]][1]
+    let dr = end.[[radius]] - start.[[radius]]
+    let px = x - start.[[center]][0]
+    let py = y - start.[[center]][1]
+    let a = dx * dx + dy * dy - dr * dr
+    let b = px * dx + py * dy + start.[[radius]] * dr
+    let c = px * px + py * py - start.[[radius]] * start.[[radius]]
+    if a = 0 then
+      if b = 0 then return ~none~
+      let only = c / (2 * b)
+      if start.[[radius]] + only * dr < 0 then return ~none~
+      return only
+    let under = b * b - a * c
+    if under < 0 then return ~none~
+    let root = TheSquareRootOf(under)
+    let first = #max((b + root) / a, (b - root) / a)
+    let second = #min((b + root) / a, (b - root) / a)
+    if start.[[radius]] + first * dr >= 0 then return first
+    if start.[[radius]] + second * dr >= 0 then return second
+    return ~none~
+
+helper TermDashPositions: the length that `stroke-dasharray` counts with
+
+  operation TheLengthOfTheSubpathInTheAuthorsUnits(subpath, element)
+    let authors = TheAuthorsPathLengthOf(element)
+    let length = TheLengthOfTheSubpath(subpath)
+    let computed = TheComputedLengthOfThePathOf(element)
+    if authors is ~no length by the author~ or authors = 0 or computed = 0 then return length
+    return length * authors / computed
+
+# Pointers and the keyboard.
+
+helper PointerEvents: “the topmost graphics element whose relevant graphical content is under the pointer”: the painted elements in the order of painting
+
+  operation ThePaintedElementsFromTheBackToTheFront(document)
+    return ThePaintedElementsUnder(DocumentElement(document))
+
+helper PointerEvents: an element with what is in it, in the order of painting
+
+  operation ThePaintedElementsUnder(element)
+    let elements = « element »
+    for each child in TheChildrenToRenderOf(element)
+      if IsAnElement(child) is true and IsDrawn(child) is true then set elements = #listConcat(elements, ThePaintedElementsUnder(child))
+    return elements
+
+helper TermFindIntersectingOrEnclosedDescendants: “the shape … that is sensitive to hit detection, taking into account the rules for interpreting _child_'s pointer-events value”
+
+  operation TheShapeThatIsSensitiveToHitDetection(element)
+    let value = ThePointerEventsOf(element)
+    if value is ~none~ or IsARenderedElement(element) is false then return AnEmptyShape()
+    if DoesAskForVisibility(value) is true and TheComputedValueOf(element, "visibility") is not ~visible~ then return AnEmptyShape()
+    if value is ~bounding-box~ or IsAnSVGElementNamedOneOf(element, « "image", "foreignObject" ») is true then return TheShapeWithTheCorners(TheCornersOf(TheObjectBoundingBoxOf(element)))
+    if IsATextContentElement(element) is true then return TheShapeOfTheGlyphCellsOf(element)
+    let filled = TheFilledShapeOf(element)
+    let shape = TheShapeOfAPath(filled.[[path]], filled.[[rule]])
+    if value is one of (~visiblestroke~, ~stroke~) then return TheStrokeShapeOf(element)
+    if value is one of (~visiblefill~, ~fill~) or TheComputedValueOf(element, "stroke") is ~none~ then return shape
+    return TheUnionOf(shape, TheStrokeShapeOf(element))
+
+helper TermFindIntersectingOrEnclosedDescendants: “_region_ lies fully within _rectangle_”
+
+  operation LiesFullyWithin(shape, rectangle)
+    if #isEmpty(shape.[[parts]]) then return false
+    let box = TheTightestRectangleThatContains(shape, Matrix2D(1, 0, 0, 1, 0, 0))
+    let other = TheBoxOfARectObject(rectangle)
+    if box.[[x]] < other.[[x]] or box.[[y]] < other.[[y]] then return false
+    if box.[[x]] + box.[[width]] > other.[[x]] + other.[[width]] or box.[[y]] + box.[[height]] > other.[[y]] + other.[[height]] then return false
+    return true
+
+helper TermFindIntersectingOrEnclosedDescendants: “_region_ lies partially or fully within _rectangle_”: a corner of either is in the other, or their edges cross
+
+  operation LiesPartiallyOrFullyWithin(shape, rectangle)
+    let box = TheBoxOfARectObject(rectangle)
+    for each corner in TheCornersOf(box)
+      if IsInTheShape(shape, corner) is true then return true
+    for each part in shape.[[parts]]
+      for each drawn in TheDrawnSegmentsOf(part.[[path]])
+        let points = ThePointsAlong(drawn)
+        for each index in TheExclusiveRange(1, #listLength(points))
+          if DoesALineReachIntoABox(points[index - 1], points[index], box) is true then return true
+    return false
+
+helper TermFindIntersectingOrEnclosedDescendants: whether a part of a line is in a rectangle
+
+  operation DoesALineReachIntoABox(from, to, box)
+    let first = 0
+    let last = 1
+    for each axis in « 0, 1 »
+      let low = « box.[[x]], box.[[y]] »[axis]
+      let high = low + « box.[[width]], box.[[height]] »[axis]
+      let step = to[axis] - from[axis]
+      if step = 0 then
+        if from[axis] < low or from[axis] > high then return false
+      else
+        let one = (low - from[axis]) / step
+        let other = (high - from[axis]) / step
+        set first = #max(first, #min(one, other))
+        set last = #min(last, #max(one, other))
+    if first > last then return false
+    return true
+
+helper TermFindIntersectingOrEnclosedDescendants: the box of an SVGRect object
+
+  operation TheBoxOfARectObject(rect)
+    return Rectangle(rect.[[x coordinate]], rect.[[y coordinate]], rect.[[width dimension]], rect.[[height dimension]])
+
+helper Focus: “processing `tabindex` attributes … in the same way as tabindex attributes on HTML elements”: those above 0 first, in their order, and none below 0
+
+  operation SortedByTabindex(elements)
+    let numbered = « »
+    let others = « »
+    for each element in elements
+      let number = TheTabindexOf(element)
+      if number > 0 then #append(element, numbered)
+      if number = 0 then #append(element, others)
+    set numbered = SortInAscendingOrder(numbered, steps(given a, b: if TheTabindexOf(a) < TheTabindexOf(b) then return true else return false))
+    return #listConcat(numbered, others)
+
+helper Focus: the number that `tabindex` has, 0 without one
+
+  operation TheTabindexOf(element)
+    if HasAValidTabindex(element) is false then return 0
+    return RulesForParsingIntegers(AttributeWith(element, null, "tabindex").[[value]])
+
+helper InterfaceSVGGeometryElement: any member of the argument is non-finite
+
+  operation IsANumberWithoutValue(value)
+    if value is one of (NaN𝔽, +∞𝔽, -∞𝔽) then return true else return false
+
+helper roleattribute: the implied role that the table has for an element, the first of several
+
+  operation TheRoleOfTheImplicitSemanticsTable(element)
+    for each row in #tableRows(~implicit-aria-semantics/table-1~)
+      if row.[[Language feature]] is element.[[local name]] then return row.[[Default implied ARIA semantics]]
+    return ~none~
+
+helper roleattribute: the roles of WAI-ARIA 1.2 without its abstract ones, and those of the WAI-ARIA Graphics Module
+
+  operation IsANonAbstractRole(role)
+    if role is one of ("graphics-document", "graphics-object", "graphics-symbol") then return true
+    if role is one of ("alert", "alertdialog", "application", "article", "banner", "blockquote", "button", "caption", "cell", "checkbox", "code", "columnheader", "combobox", "complementary", "contentinfo", "definition", "deletion", "dialog", "directory", "document", "emphasis", "feed", "figure", "form", "generic", "grid", "gridcell", "group", "heading", "img", "insertion", "link", "list", "listbox", "listitem", "log", "main", "marquee", "math", "menu", "menubar", "menuitem", "menuitemcheckbox", "menuitemradio", "meter", "navigation", "none", "note", "option", "paragraph", "presentation", "progressbar", "radio", "radiogroup", "region", "row", "rowgroup", "rowheader", "scrollbar", "search", "searchbox", "separator", "slider", "spinbutton", "status", "strong", "subscript", "superscript", "switch", "tab", "table", "tablist", "tabpanel", "term", "textbox", "time", "timer", "toolbar", "tooltip", "tree", "treegrid", "treeitem") then return true else return false
+
+helper roleattribute: a role that is allowed for the element type
+  ignores role: an element of the table takes all roles or none
+
+  operation IsARoleAllowedFor(element, role)
+    for each row in #tableRows(~implicit-aria-semantics/table-1~)
+      if row.[[Language feature]] is element.[[local name]] then
+        if ContainsTheString(row.[[Allowed roles]], "no role may be applied") is true then return false
+        return true
+    return true
+
+helper TextSelection: the ability to search for text strings: the text of an element as it is shown
+
+  operation TheTextOfAnElement(element)
+    let text = ""
+    for each character in TheAddressableCharactersIn(element) do set text = #stringConcat(text, character.[[code units]])
+    return text
+
+helper InterfaceSVGSVGElement: deselects all
+
+  operation RemoveAllRangesOfTheSelection(selection)
+    return ? algorithm "Selection.removeAllRanges".(selection)
+
+helper __svg__SVGTextContentElement__selectSubString: remove all the ranges from the document's selection
+
+  operation RemoveAllRangesOfTheSelectionOf(document)
+    return ? algorithm "Selection.removeAllRanges".(document.[[selection]])
+
+helper __svg__SVGTextContentElement__selectSubString: “set the selection's direction to forwards”
+
+  operation SetTheDirectionOfTheSelectionOf(document, direction)
+    set document.[[selection]].[[direction]] = direction
+
+helper __svg__SVGTextContentElement__selectSubString: add a new range to the selection, by the nodes that have the characters
+
+  operation AddARangeToTheSelectionOf(document, start, end)
+    let range = NewRange(TheBoundaryPointAt(start[0], start[1]), TheBoundaryPointAt(end[0], end[1]))
+    perform ? algorithm "Selection.addRange".(document.[[selection]], range)
+
+helper __svg__SVGTextContentElement__selectSubString: the text node and the offset of a character of an element
+
+  operation TheBoundaryPointAt(element, index)
+    let characters = TheAddressableCharactersIn(element)
+    if index < #listLength(characters) then return ABoundaryPoint(characters[index].[[node]], characters[index].[[index]])
+    return ABoundaryPoint(#last(characters).[[node]], #last(characters).[[index]] + 1)
+
+helper Placement: “the object-fit and object-position properties”: where an image of a size is in a rectangle
+
+  operation PlacedByObjectFit(size, rectangle, fit, position)
+    if fit is ~fill~ then return rectangle
+    let scaleX = rectangle.[[width]] / size[0]
+    let scaleY = rectangle.[[height]] / size[1]
+    let scale = #min(scaleX, scaleY)
+    if fit is ~cover~ then set scale = #max(scaleX, scaleY)
+    if fit is ~none~ then set scale = 1
+    if fit is ~scale-down~ then set scale = #min(1, scale)
+    let width = size[0] * scale
+    let height = size[1] * scale
+    let x = rectangle.[[x]] + ResolvedAgainst(position[0], rectangle.[[width]] - width)
+    let y = rectangle.[[y]] + ResolvedAgainst(position[1], rectangle.[[height]] - height)
+    return Rectangle(x, y, width, height)
+
+helper RenderingOrder: “disables rendering”: a box without a size, and a `use` that has nothing to show
+
+  operation IsRenderingDisabled(element)
+    if IsSingular(TheMatrixOfAnElementInItsParent(element)) is true then return true
+    if IsAShapeWithoutASize(element) is true then return true
+    if EstablishesANewSVGViewport(element) is true and DoesAViewBoxDisableRendering(element) is true then return true
+    if IsAnSVGElementNamed(element, "use") is false then return false
+    if IsAUseElementRendered(element) is false then return true
+    return DoesTheSizeOfAUseElementDisableRendering(element)
+
+helper ImageElement: “the contents of a complete file are to be rendered into a given rectangle”
+
+  operation ThePictureOf(element)
+    let image = TheImageOf(element)
+    if image is ~none~ then return ~none~
+    let url = TheAbsoluteURLOf(TheURLReferenceAttributeOf(element))
+    return Record { [[kind]]: ~image~, [[image]]: image, [[rectangle]]: TheImageRenderingRectangleOf(element, image), [[clips]]: TheClipsOfAnImage(element, image), [[view]]: TheViewOfAnEmbeddedImage(url, image), [[resampling]]: TheResamplingOf(element), [[system]]: TheUserCoordinateSystemOf(element) }
+
+helper ColorInterpolation: the other way: from linearRGB to sRGB
+
+  operation SRGBFromLinear(component)
+    if component <= 0.0031308 then return component * 12.92
+    return 1.055 * ToThePower(component, 1 / 2.4) - 0.055
+
+helper PaintersModel: the color of a picture at a point, as red, green, blue and opacity, what a rasterizer takes for each pixel
+
+  operation TheColorAt(layer, point)
+    let kind = layer.[[kind]]
+    if kind is ~backdrop~ then return TheSRGBComponentsOf(layer.[[color]])
+    if kind is ~over~ then
+      let mode = "source-over"
+      if layer has field [[mode]] then set mode = layer.[[mode]]
+      return CompositedBy(mode, TheColorAt(layer.[[layer]], point), TheColorAt(layer.[[backdrop]], point))
+    if kind is ~transformed~ then return TheColorAt(layer.[[layer]], InTheSystemBefore(layer.[[matrix]], point))
+    if kind is ~clipped~ then
+      if IsInTheShape(layer.[[shape]], InTheSystemBefore(layer.[[system]], point)) is false then return « 0, 0, 0, 0 »
+      return TheColorAt(layer.[[layer]], point)
+    if kind is ~masked~ then return WithTheAlphaTimes(TheColorAt(layer.[[layer]], point), TheMaskValueAt(layer.[[element]], point))
+    if kind is ~filtered~ then return TheColorOfAFilteredPictureAt(layer, point)
+    if kind is ~image~ then return TheColorOfAnImageAt(layer, InTheSystemBefore(layer.[[system]], point))
+    if kind is ~painted~ then
+      let place = InTheSystemBefore(TheUserCoordinateSystemOf(layer.[[element]]), point)
+      if IsInTheShape(layer.[[shape]], place) is false then return « 0, 0, 0, 0 »
+      return WithTheAlphaTimes(TheColorOfAPaintAt(layer.[[paint]], place), layer.[[opacity]])
+    if layer has field [[opacity]] then return WithTheAlphaTimes(TheColorAt(PaintInOrder(layer.[[layers]], TheTransparentBackdrop()), point), layer.[[opacity]])
+    if kind is ~group~ and layer.[[element]] is ~none~ then return TheColorAt(PaintInOrder(layer.[[layers]], TheTransparentBackdrop()), point)
+    if kind is ~background~ then return TheColorOfTheBackgroundAt(layer.[[element]], InTheSystemBefore(TheUserCoordinateSystemOf(layer.[[element]]), point))
+    if kind is ~borders~ then return TheColorOfTheBordersAt(layer.[[element]], InTheSystemBefore(TheUserCoordinateSystemOf(layer.[[element]]), point))
+    if kind is ~content~ and IsAnSVGElementNamed(layer.[[element]], "foreignObject") is true then
+      let block = TheContainingBlockOfAForeignObject(layer.[[element]])
+      return TheColorOfTheContentAt(layer.[[element]], block, InTheSystemBefore(block.[[system]], point))
+    return TheColorAt(ThePaintedOver(layer, TheTransparentBackdrop()), point)
+
+helper SpecifyingPaint: the color that a paint has at a point of its element
+
+  operation TheColorOfAPaintAt(paint, point)
+    if paint.[[kind]] is ~none~ then return « 0, 0, 0, 0 »
+    if paint.[[kind]] is ~color~ then return TheSRGBComponentsOf(paint.[[color]])
+    if IsAnSVGElementNamed(paint.[[server]], "pattern") is true then let color = TheColorOfAPatternAt(paint.[[server]], paint.[[element]], point)
+    else if IsAnSVGElementNamed(paint.[[server]], "linearGradient") is true then let color = TheColorOfALinearGradientAt(paint.[[server]], paint.[[element]], point)
+    else let color = TheColorOfARadialGradientAt(paint.[[server]], paint.[[element]], point)
+    if color is ~nothing painted~ then return « 0, 0, 0, 0 »
+    return color
+
+helper ObjectAndGroupOpacityProperties: a color with less opacity
+
+  operation WithTheAlphaTimes(color, factor)
+    return « color[0], color[1], color[2], color[3] * factor »
+
+helper ImageElement: the color of a picture's rectangle at a point
+
+  operation TheColorOfAnImageAt(picture, point)
+    let box = picture.[[rectangle]]
+    if IsInTheRectangle(box, point) is false then return « 0, 0, 0, 0 »
+    for each clip in picture.[[clips]]
+      if IsInTheRectangle(clip, point) is false then return « 0, 0, 0, 0 »
+    let part = « (point[0] - box.[[x]]) / box.[[width]], (point[1] - box.[[y]]) / box.[[height]] »
+    return TheRGBASampleOf(TheSampleOfAnImage(picture.[[image]], picture.[[view]], part, picture.[[resampling]]))
+
+helper TSpanAttributes: “spacingAndGlyphs”: how much a glyph is stretched, by the nearest element that says how long its text is
+
+  operation TheStretchOf(character)
+    let node = character.[[element]]
+    while node is not null and IsATextContentElement(node) is true
+      if HasAValidTextLength(node) is true then
+        if AreGlyphsStretched(node) is false then return Matrix2D(1, 0, 0, 1, 0, 0)
+        let factor = TheComputedTextLengthOf(node) / TheUserAgentsTextLengthOf(node)
+        if IsTheWritingModeHorizontal(node) is true then return Matrix2D(factor, 0, 0, 1, 0, 0)
+        return Matrix2D(1, 0, 0, factor, 0, 0)
+      set node = TheParentInTheRenderedTreeOf(node)
+    return Matrix2D(1, 0, 0, 1, 0, 0)
+
+helper TextPathAttributes: a text on a path that isn't there
+
+  operation IsInATextPathInError(element)
+    let node = element
+    while node is not null and IsATextContentElement(node) is true
+      if IsAnSVGElementNamed(node, "textPath") is true and IsATextPathRendered(node) is false then return true
+      set node = TheParentInTheRenderedTreeOf(node)
+    return false
+
+helper PaintersModel: painted over whatever paint is already there
+
+  operation ThePaintedOver(layer, backdrop)
+    let kind = layer.[[kind]]
+    if kind is ~fill~ then return Fill(layer.[[element]], layer, backdrop)
+    if kind is ~stroke~ then return Stroke(layer.[[element]], layer, backdrop)
+    if kind is ~content~ and IsAnSVGElementNamed(layer.[[element]], "image") is true then
+      let picture = ThePictureOf(layer.[[element]])
+      if picture is ~none~ then return backdrop
+      return Record { [[kind]]: ~over~, [[layer]]: picture, [[backdrop]]: backdrop }
+    if kind is ~group~ and layer.[[element]] is not ~none~ then
+      if IsANonIsolatedGroup(layer.[[element]]) is true then return CompositeAGroup(layer.[[layers]], backdrop, false, Matrix2D(1, 0, 0, 1, 0, 0))
+      return CompositeAnIsolatedGroup(layer.[[element]], layer.[[layers]], backdrop, Matrix2D(1, 0, 0, 1, 0, 0))
+    if kind is ~clipped~ and layer.[[layer]].[[kind]] is ~group~ then
+      let clipped = Record { [[kind]]: ~clipped~, [[layer]]: ThePaintedOver(layer.[[layer]], TheTransparentBackdrop()), [[shape]]: layer.[[shape]], [[system]]: layer.[[system]] }
+      return Record { [[kind]]: ~over~, [[layer]]: clipped, [[backdrop]]: backdrop }
+    return Record { [[kind]]: ~over~, [[layer]]: layer, [[backdrop]]: backdrop }
+
+helper Definitions: an area that is painted, with how its edges and glyphs are drawn
+
+  operation PaintedInside(shape, paint, opacity, canvas, element)
+    return Record { [[kind]]: ~over~, [[layer]]: Record { [[kind]]: ~painted~, [[shape]]: shape, [[paint]]: paint, [[opacity]]: opacity, [[element]]: element, [[is smooth]]: AreEdgesSmoothed(element), [[is hinted]]: AreGlyphsHinted(element) }, [[backdrop]]: canvas }
+
+# The methods that share their steps.
+
+helper InterfaceSVGSVGElement: “When getIntersectionList(_rect_, _referenceElement_) … is called”
+
+  operation SVGSVGElement.getIntersectionList(thisObject, rect, referenceElement)
+    return GetIntersectionListOrGetEnclosureList(thisObject, "getIntersectionList", rect, referenceElement)
+
+helper InterfaceSVGSVGElement: “… or getEnclosureList(_rect_, _referenceElement_) is called”
+
+  operation SVGSVGElement.getEnclosureList(thisObject, rect, referenceElement)
+    return GetIntersectionListOrGetEnclosureList(thisObject, "getEnclosureList", rect, referenceElement)
+
+helper InterfaceSVGSVGElement: “When checkIntersection(_element_, _rect_) … is called”
+
+  operation SVGSVGElement.checkIntersection(thisObject, element, rect)
+    return CheckIntersectionOrCheckEnclosure(thisObject, "checkIntersection", element, rect)
+
+helper InterfaceSVGSVGElement: “… or checkEnclosure(_element_, _rect_) is called”
+
+  operation SVGSVGElement.checkEnclosure(thisObject, element, rect)
+    return CheckIntersectionOrCheckEnclosure(thisObject, "checkEnclosure", element, rect)
+

@@ -1,0 +1,41 @@
+# What is known about each character while a text is laid out.
+
+prose TextLayoutAlgorithm: a global index number, which indicates the index of the character relative to the start of the 'text' element;
+
+  fields character information
+    [[global index number]]: nonnegative integer
+
+prose TextLayoutAlgorithm: an (x, y) coordinate pair, which gives its position in the coordinate space of the 'text' element;
+
+  fields character information
+    [[x]]: anything
+
+prose TextLayoutAlgorithm: an (x, y) coordinate pair, which gives its position in the coordinate space of the 'text' element;
+
+  fields character information
+    [[y]]: anything
+
+prose TextLayoutAlgorithm: an angle value, which gives its rotation;
+
+  fields character information
+    [[rotate]]: anything
+
+prose TextLayoutAlgorithm: a *"hidden"* flag, which represents whether it is hidden due to falling off the end of a 'textPath';
+
+  fields character information
+    [[hidden]]: Boolean
+
+prose TextLayoutAlgorithm: an *"addressable"* flag, which represents whether it is an addressable character, that is, addressable by text positioning attributes and SVG DOM text methods;
+
+  fields character information
+    [[addressable]]: Boolean
+
+prose TextLayoutAlgorithm: a *"middle"* flag, which represents whether it is the second or later character of a typographic character
+
+  fields character information
+    [[middle]]: Boolean
+
+prose TextLayoutAlgorithm: an *"anchored chunk"* flag, which represents whether it starts a contiguous sequence of glyphs that can be affected by text anchoring
+
+  fields character information
+    [[anchored chunk]]: Boolean

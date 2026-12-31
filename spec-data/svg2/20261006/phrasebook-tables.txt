@@ -1,0 +1,42 @@
+# The tables of SVG 2 that are no table of a property, an attribute or an element, with the columns that are there for its steps.
+
+[tables]
+implicit-aria-semantics/table-1: 1 2 3
+InterfaceSVGSVGElement/table-1: 1 2
+ObjectBoundingBoxUnits/table-1: 1 2 3
+VectorEffectsCalculation/table-1: 1 2
+InterfaceSVGTransform/table-1: 1 2
+InterfaceSVGPreserveAspectRatio/table-1: 1 2
+InterfaceSVGPreserveAspectRatio/table-2: 1 2
+dynamic-interactive-mode/table-1: 1 2
+animated-mode/table-1: 1 2
+secure-animated-mode/table-1: 1 2
+static-mode/table-1: 1 2
+secure-static-mode/table-1: 1 2
+EstablishingStackingContex/table-1: 1 2 3
+OverflowAndClipProperties/table-1: 1 2 3 4 5 6 7
+InterfaceSVGLength/table-1: 1 2
+InterfaceSVGAngle/table-1: 1 2
+InterfaceSVGUnitTypes/table-1: 1 2
+PresentationAttributes/table-1: 1 2
+chapter-7/table-1: 1 2 3 4 5 6
+Sizing/table-1: 1 2 3
+PathDataMovetoCommands/table-1: 1 2 3 4
+PathDataClosePathCommand/table-1: 1 2 3 4
+PathDataLinetoCommands/table-1: 1 2 3 4
+PathDataCubicBezierCommands/table-1: 1 2 3 4
+PathDataQuadraticBezierCommands/table-1: 1 2 3 4
+PathDataEllipticalArcCommands/table-2: 1 2 3 4
+InterfaceSVGTextContentElement/table-1: 1 2
+InterfaceSVGTextPathElement/table-1: 1 2
+InterfaceSVGTextPathElement/table-2: 1 2
+MarkerElement/table-4: 1 2
+InterfaceSVGMarkerElement/table-1: 1 2
+InterfaceSVGMarkerElement/table-2: 1 2
+InterfaceSVGMarkerElement/table-3: 1 2
+InterfaceSVGGradientElement/table-1: 1 2
+InterfaceSVGGradientElement/table-2: 1 2
+InterfaceSVGPatternElement/table-1: 1 2
+SVGEvents/table-5: 1 2 3 4
+PathDataBNF/production-1: 1 2
+SVGFragmentIdentifiersDefinitions/production-1: 1 2

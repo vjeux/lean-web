@@ -1,0 +1,5 @@
+# What the definitions of CSS Box Model 3 are called that steps of other texts name. Its own steps nobody has written yet.
+
+[definitions]
+border-edge: operation TheEdgesOfABox(element, box)
+border-box: operation TheRectangleOfABox(element, box)

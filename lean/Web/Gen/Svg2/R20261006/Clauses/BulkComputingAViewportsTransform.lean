@@ -81,12 +81,19 @@ def «ComputeTheEquivalentTransformOfAnSVGViewport» : Alg :=
           (.is (.call n%"ContainsTheString" [.var n%"align", .lit (.string u%"YMax")])
             (.lit (.bool true)))
           [
-            .set 0x0E00 (.var n%"translateY")
-              (.prim .add
+            .return_ 0x0E00
+              (.list
                 [
-                  .var n%"translateY",
-                  .prim .sub [.var n%"eHeight", .prim .mul [.var n%"vbHeight", .var n%"scaleY"]]])]
-          [],
+                  .var n%"translateX",
+                  .prim .add
+                    [
+                      .var n%"translateY",
+                      .prim .sub [.var n%"eHeight", .prim .mul [.var n%"vbHeight", .var n%"scaleY"]]],
+                  .var n%"scaleX",
+                  .var n%"scaleY"])]
+          [
+            .return_ 0x0E00
+              (.list [.var n%"translateX", .var n%"translateY", .var n%"scaleX", .var n%"scaleY"])],
         .return_ 0x0F (.lit (.enum n%"unused"))] }
 
 end Web.Gen.Svg2.R20261006

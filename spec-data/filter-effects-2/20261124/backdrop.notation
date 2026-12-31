@@ -1,0 +1,82 @@
+# `backdrop-filter`: what is painted behind an element, filtered, inside of its border box. A picture is one of SVG 2's layers, whose color `TheColorAt` gives for each point.
+
+helper backdrop-root-image: “all content, in painting order, between (and including) the ancestor Backdrop Root element and element E”: what is painted before E in the group of the root
+
+  operation TheContentPaintedBefore(element, root)
+    return PaintInOrder(TheLayersBefore(element, root), TheTransparentBackdrop())
+
+helper backdrop-root-image: “in painting order”: what of the tree of an element is painted before another one that is in it
+
+  operation TheLayersBefore(element, node)
+    let layers = « »
+    if IsAnSVGElement(node) is true then set layers = TheLayersOfTheBackgroundAndTheBordersOf(node)
+    else set layers = « Record { [[kind]]: ~background~, [[element]]: node }, Record { [[kind]]: ~borders~, [[element]]: node } »
+    for each child in TheChildrenToRenderOf(node)
+      if child is element then return layers
+      if IsAnElement(child) is true and IsAnAncestorOf(child, element) is true then return #listConcat(layers, TheLayersBefore(element, child))
+      if IsAnElement(child) is true then set layers = #listConcat(layers, TheLayersOf(child))
+    return layers
+
+helper backdrop-root-image: “the Backdrop Root element that is the nearest ancestor of E”
+
+  operation TheBackdropRootOf(element)
+    let node = TheParentInTheRenderedTreeOf(element)
+    while node is not null and IsAnElement(node) is true
+      if IsABackdropRoot(node) is true then return node
+      set node = TheParentInTheRenderedTreeOf(node)
+    return DocumentElement(element.[[node document]])
+
+prose backdrop-root: A Backdrop Root is formed, anywhere in the document, by an element in any of the following scenarios. See § 3.2 Backdrop Root Triggers for more details on each:
+
+  operation IsABackdropRoot(element)
+    if element is DocumentElement(element.[[node document]]) then return true
+    if TheComputedValueOf(element, "filter") is not ~none~ or TheComputedValueOf(element, "backdrop-filter") is not ~none~ then return true
+    if TheComputedValueOf(element, "opacity") < 1 or TheComputedValueOf(element, "mix-blend-mode") is not "normal" then return true
+    if DoesMaskingEstablishAStackingContext(element) is true then return true
+    return WillChangeSomethingThatMakesABackdropRoot(element)
+
+prose BackdropRoot: An element with a will-change value specifying any property that would create a Backdrop Root on non-initial value.
+
+  operation WillChangeSomethingThatMakesABackdropRoot(element)
+    let names = TheComputedValueOf(element, "will-change")
+    if names is not a List then return false
+    for each name in names
+      if name is one of ("filter", "opacity", "mask", "mask-image", "mask-border", "mask-border-source", "clip-path", "backdrop-filter", "mix-blend-mode") then return true
+    return false
+
+prose backdrop-filter-operation: The first filter function or filter reference in the <filter-value-list> takes the element's Backdrop Root Image as the input image. Subsequent operations take the output from the previous filter function or filter reference as the input image. The filter element reference functions can specify an alternate input, but still uses the previous output as its SourceGraphic.
+
+  operation TheFilteredBackdrop(element, backdrop)
+    let region = TheBorderBoxOnTheScreen(element)
+    return APictureWithFilters(backdrop, TheComputedValueOf(element, "backdrop-filter"), region, element, "mirror")
+
+helper backdrop-filter-operation: “the border box of element B”; of an element of SVG its object bounding box
+
+  operation TheBorderBoxOnTheScreen(element)
+    return TheBoxForUnits(element)
+
+helper backdrop-filter-operation: “Apply a clip to the contents of T', using the border box of element B, including border-radius if specified.”
+
+  operation ClippedToTheBorderBox(picture, element)
+    if IsAnSVGElement(element) is true then let shape = TheShapeWithTheCorners(TheCornersOf(TheBoxForUnits(element))) else let shape = TheShapeOfAReferenceBox(element, ~border-box~)
+    return Record { [[kind]]: ~clipped~, [[layer]]: picture, [[shape]]: shape, [[system]]: TheUserCoordinateSystemOf(element) }
+
+prose BackdropFilterProperty: If the value of the backdrop-filter property is none then there is no filter effect applied. Otherwise, the list of functions are applied in the order provided.
+
+  operation ThePictureWithItsBackdrop(element, contents)
+    if TheComputedValueOf(element, "backdrop-filter") is ~none~ then return TheGroupAfterItsEffects(element, contents)
+    return TheElementRenderedWithABackdropFilter(element, contents)
+
+prose backdrop-filter-operation: If the filter functions list includes a blur() filter, the filter will be applied with edgeMode=*"mirror"*, with the edge defined by the clipped, transformed border box of the element. See § 3 Backdrop Root.
+
+  operation MirroredInto(place, start, length)
+    if length <= 0 then return place
+    let along = (place - start) modulo (2 * length)
+    if along > length then return start + 2 * length - along else return start + along
+
+prose backdrop-filter-operation: A computed value of other than none results in the creation of both a stacking context and a Containing Block for absolute and fixed position descendants, unless the element it applies to is a document root element in the current browsing context.
+
+  operation DoesABackdropFilterEstablishAContainingBlock(element)
+    if TheComputedValueOf(element, "backdrop-filter") is ~none~ then return false
+    if element is DocumentElement(element.[[node document]]) then return false
+    return true

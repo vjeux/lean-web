@@ -114,7 +114,7 @@ clause 2d-context-creation-algorithm: The 2D context creation algorithm, which i
 
   operation The2DContextCreationAlgorithm(target, options): normal | throw
     in one step
-      let settings = ? ConvertToIDL(options, TheDictionaryType("CanvasRenderingContext2DSettings"))
+      let settings = ? ConvertToIDL(options, TheIDLType("CanvasRenderingContext2DSettings"))
       note "(This can throw an exception.)"
     let context = NewObject(TheInterface("CanvasRenderingContext2D"))
     set context.[[canvas]] = target
@@ -162,18 +162,18 @@ clause trace-a-path: When a user agent is to trace a path, given an object _styl
     set path = CopyOfAPath(path)
     perform PruneAllZeroLengthLineSegments(path)
     perform RemoveTheSubpathsWithoutLines(path)
-    perform ReplaceTheInnerPointsByJoins(path)
+    perform ReplaceTheInnerPointsByJoins(path, style)
     perform CloseTheClosedSubpathsByLines(path)
     if #isEmpty(style.[[dash list]]) then jump to "convert"
     let patternWidth = TheSumOf(style.[[dash list]])
     for each subpath in TheSubpathsOf(path)
       note "These substeps mutate the subpaths in _path_ in vivo."
-      let subpathWidth = TheLengthOfTheLinesOf(subpath, style.[[current transformation matrix]])
+      let subpathWidth = TheLengthOfTheLinesOf(subpath)
       let offset = style.[[lineDashOffset]]
       in one step
         while offset > patternWidth do set offset = offset - patternWidth
         while offset < 0 do set offset = offset + patternWidth
-      let L = TheCoordinateLineAlong(subpath, style.[[current transformation matrix]])
+      let L = TheCoordinateLineAlong(subpath)
       let position = 0 - offset
       let index = 0
       let currentState = ~off~
@@ -524,7 +524,7 @@ clause fill-and-stroke-styles/6: Radial gradients must be rendered by following 
       let x = LinearFunction(x0, x1)
       let y = LinearFunction(y0, y1)
       let r = LinearFunction(r0, r1)
-      let color = TheColorAlong(gradient)
+      let color = TheColorAlong(gradient, bitmap.[[color space]])
     perform DrawTheCirclesOfTheCone(bitmap, x, y, r, color)
 
 clause dom-context-2d-createpattern: The `createPattern`(_image_, _repetition_) method, when invoked, must run these steps:
@@ -609,7 +609,7 @@ clause is-point-in-stroke-steps: The is point in stroke steps, given a `CanvasDr
 clause draw-focus-if-needed: To draw focus if needed, given an object implementing `CanvasUserInterface` _context_, an element _element_, and a path _path_:
 
   operation DrawFocusIfNeeded(context, element, path)
-    if IsFocused(element) is false or IsADescendant(element, context.[[canvas]]) is false then return ~unused~
+    if IsFocused(element) is false or IsDescendant(element, context.[[canvas]]) is false then return ~unused~
     perform DrawAFocusRing(context, path)
     perform InformTheUserOfTheFocus(path)
 
@@ -711,17 +711,17 @@ clause filters:dom-context-2d-filter-2: The `filter` setter steps are:
 
   operation set CanvasFilters.filter(thisObject, givenValue)
     if givenValue is "none" then set thisObject.[[current filter]] = "none"; return ~unused~
-    let parsedValue = ParseAFilterValueList(givenValue)
+    let parsedValue = ParseSomethingAccordingToACSSGrammar(givenValue, "<filter-value-list>")
     if parsedValue is ~failure~ then return ~unused~
     set thisObject.[[current filter]] = givenValue; set thisObject.[[font size of the filter]] = TheFontSizeForTheFilter(thisObject)
 
 clause drawing-model: When a shape or image is painted, user agents must follow these steps, in the order given (or act as if they do):
 
   operation PaintAShapeOrImage(context, shapeOrImage)
-    let A = RenderedOnAnInfiniteTransparentBlackBitmap(shapeOrImage)
+    let A = RenderedOnAnInfiniteTransparentBlackBitmap(context, shapeOrImage)
     set A = ConvertedToAColorSpace(A, context.[[color space]])
     perform MultiplyTheAlphaComponent(A, context.[[global alpha]])
-    if context.[[current filter]] is not "none" and AreTheExternalFiltersLoaded(context.[[current filter]]) is true then let B = TheResultOfTheFilter(context, A) else let B = A
+    if context.[[current filter]] is not "none" and AreTheExternalFiltersLoaded(context.[[current filter]], TheFontStyleSourceObjectOf(context)) is true then let B = TheResultOfTheFilter(context, A) else let B = A
     if AreShadowsDrawn(context) is true then let C = TheShadowOf(B, context.[[shadow color]], context.[[shadowOffsetX]], context.[[shadowOffsetY]], context.[[shadowBlur]])
     if AreShadowsDrawn(context) is true then perform CompositeWithinTheClippingRegion(C, context)
     perform CompositeWithinTheClippingRegion(B, context)
@@ -742,7 +742,7 @@ clause imagebitmaprenderingcontext-creation-algorithm: The `ImageBitmapRendering
 
   operation TheImageBitmapRenderingContextCreationAlgorithm(target, options): normal | throw
     in one step
-      let settings = ? ConvertToIDL(options, TheDictionaryType("ImageBitmapRenderingContextSettings"))
+      let settings = ? ConvertToIDL(options, TheIDLType("ImageBitmapRenderingContextSettings"))
       note "(This can throw an exception.)"
     let context = NewObject(TheInterface("ImageBitmapRenderingContext"))
     set context.[[canvas]] = target
@@ -895,7 +895,7 @@ clause offscreen-2d-context-creation-algorithm: The offscreen 2D context creatio
   operation TheOffscreen2DContextCreationAlgorithm(target, optional arg): normal | throw
     if arg is not present then set arg = undefined
     in one step
-      let settings = ? ConvertToIDL(arg, TheDictionaryType("CanvasRenderingContext2DSettings"))
+      let settings = ? ConvertToIDL(arg, TheIDLType("CanvasRenderingContext2DSettings"))
       note "(This can throw an exception.)"
     let context = NewObject(TheInterface("OffscreenCanvasRenderingContext2D"))
     set context.[[associated OffscreenCanvas object]] = target

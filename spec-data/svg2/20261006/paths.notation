@@ -1,0 +1,759 @@
+# Paths (chapter 9), the basic shapes (chapter 10) and the arcs of the appendix on implementation: what path data draws, how long a path is and where it points, and which path a
+# shape is equivalent to.
+#
+# A path is the canvas's (HTML): path { [[subpaths]]: « subpath { [[segments]], [[closed]] } » }. The first segment of a subpath is a ~point~, and an arc is on an ellipse with
+# its start and end angle in radians. The grammar is the table of the page's own productions, and `Matched` follows it: it gives what a production took, or ~no match~. A
+# distance is a real number.
+
+# The grammar.
+
+prose PathDataBNF: The processing of the EBNF must consume as much of a given EBNF production as possible, stopping at the point when a character is encountered which no longer satisfies the production. Thus, in the string *"M 100-200"*, the first coordinate for the *"moveto"* consumes the characters *"100"* and stops upon encountering the minus sign because the minus sign cannot follow a digit in the production of a *"coordinate"*. The result is that the first coordinate will be *"100"* and the second coordinate will be *"-200"*.
+
+  operation Matched(production, text, at)
+    let row = the one in #tableRows(~PathDataBNF/production-1~) satisfying (one.[[Name]] is production)
+    return MatchedBy(row.[[Definition]], text, at)
+
+prose PathDataBNF: The processing of the EBNF must consume as much of a given EBNF production as possible, stopping at the point when a character is encountered which no longer satisfies the production. Thus, in the string *"M 100-200"*, the first coordinate for the *"moveto"* consumes the characters *"100"* and stops upon encountering the minus sign because the minus sign cannot follow a digit in the production of a *"coordinate"*. The result is that the first coordinate will be *"100"* and the second coordinate will be *"-200"*.
+
+  operation MatchedBy(rule, text, at)
+    let kind = rule[0]
+    if kind is "production" then return Matched(rule[1], text, at)
+    if kind is "text" then return MatchedText(rule[1], text, at)
+    if kind is "code point" then return MatchedText(TheCodePointWithNumber(rule[1]), text, at)
+    if kind is "all of" then return MatchedInOrder(#drop(rule, 1), text, at)
+    if kind is "one of" then return TheLongestMatch(#drop(rule, 1), text, at)
+    if kind is "at most one" then
+      let once = MatchedBy(rule[1], text, at)
+      if once is ~no match~ then return at else return once
+    let end = at
+    let next = MatchedBy(rule[1], text, at)
+    if kind is "at least one" and next is ~no match~ then return ~no match~
+    while next is not ~no match~ and next > end
+      set end = next
+      set next = MatchedBy(rule[1], text, end)
+    return end
+
+prose PathDataBNF: The processing of the EBNF must consume as much of a given EBNF production as possible, stopping at the point when a character is encountered which no longer satisfies the production. Thus, in the string *"M 100-200"*, the first coordinate for the *"moveto"* consumes the characters *"100"* and stops upon encountering the minus sign because the minus sign cannot follow a digit in the production of a *"coordinate"*. The result is that the first coordinate will be *"100"* and the second coordinate will be *"-200"*.
+
+  operation MatchedText(words, text, at)
+    let end = at + StringLength(words)
+    if end > StringLength(text) then return ~no match~
+    if CodeUnitSubstringByPositions(text, at, end) is words then return end
+    return ~no match~
+
+prose PathDataBNF: The processing of the EBNF must consume as much of a given EBNF production as possible, stopping at the point when a character is encountered which no longer satisfies the production. Thus, in the string *"M 100-200"*, the first coordinate for the *"moveto"* consumes the characters *"100"* and stops upon encountering the minus sign because the minus sign cannot follow a digit in the production of a *"coordinate"*. The result is that the first coordinate will be *"100"* and the second coordinate will be *"-200"*.
+
+  operation MatchedInOrder(rules, text, at)
+    let end = at
+    for each rule in rules
+      set end = MatchedBy(rule, text, end)
+      if end is ~no match~ then return ~no match~
+    return end
+
+prose PathDataBNF: The processing of the EBNF must consume as much of a given EBNF production as possible, stopping at the point when a character is encountered which no longer satisfies the production. Thus, in the string *"M 100-200"*, the first coordinate for the *"moveto"* consumes the characters *"100"* and stops upon encountering the minus sign because the minus sign cannot follow a digit in the production of a *"coordinate"*. The result is that the first coordinate will be *"100"* and the second coordinate will be *"-200"*.
+
+  operation TheLongestMatch(rules, text, at)
+    let longest = ~no match~
+    for each rule in rules
+      let end = MatchedBy(rule, text, at)
+      if end is not ~no match~ and (longest is ~no match~ or end > longest) then set longest = end
+    return longest
+
+prose PathDataGeneralInformation: The path data syntax is a prefix notation (i.e., commands followed by parameters). The only allowable decimal point is a Unicode U+002E FULL STOP (*"."*) character (also referred to in Unicode as PERIOD, dot and decimal point) and no other delimiter characters are allowed [UNICODE]. (For example, the following is an invalid numeric value in a path data stream: *"13,000.56"*. Instead, say: *"13000.56"*.)
+
+  operation TheNumberAt(text, at)
+    let end = Matched("number", text, SkippedSign(text, at))
+    if end is ~no match~ then return ~no match~
+    let value = ! ToNumber(CodeUnitSubstringByPositions(text, at, end))
+    if value is one of (+∞𝔽, -∞𝔽) then return ~no match~
+    return Record { [[value]]: #toMath(value), [[end]]: end }
+
+prose PathDataGeneralInformation: The path data syntax is a prefix notation (i.e., commands followed by parameters). The only allowable decimal point is a Unicode U+002E FULL STOP (*"."*) character (also referred to in Unicode as PERIOD, dot and decimal point) and no other delimiter characters are allowed [UNICODE]. (For example, the following is an invalid numeric value in a path data stream: *"13,000.56"*. Instead, say: *"13000.56"*.)
+
+  operation SkippedSign(text, at)
+    let end = Matched("sign", text, at)
+    if end is ~no match~ then return at
+    return end
+
+prose PathDataGeneralInformation: +: 1 or more of the given parameter(s) is required
+
+  operation ReadTheParametersOf(kinds, text, at)
+    let sets = « »
+    let place = TheEndOfTheWhiteSpace(text, at)
+    let next = ReadOneSetOf(kinds, text, place)
+    while next is not ~no match~
+      #append(next.[[values]], sets)
+      set place = next.[[end]]
+      set next = ReadOneSetOf(kinds, text, TheEndOfASeparator(text, place))
+    return Record { [[sets]]: sets, [[end]]: place }
+
+prose PathDataGeneralInformation: +: 1 or more of the given parameter(s) is required
+
+  operation ReadOneSetOf(kinds, text, at)
+    let values = « »
+    let place = at
+    for each kind in kinds
+      if #isEmpty(values) then let start = place else let start = TheEndOfASeparator(text, place)
+      if kind is ~flag~ then let read = TheFlagAt(text, start) else let read = TheNumberAt(text, start)
+      if read is ~no match~ then return ~no match~
+      #append(read.[[value]], values)
+      set place = read.[[end]]
+    return Record { [[values]]: values, [[end]]: place }
+
+prose PathDataGeneralInformation: Superfluous white space and separators (such as commas) may be eliminated; for instance, the following contains unnecessary spaces:
+
+  operation TheEndOfASeparator(text, at)
+    let end = Matched("comma_wsp", text, at)
+    if end is ~no match~ then return at
+    return end
+
+prose PathDataGeneralInformation: Superfluous white space and separators (such as commas) may be eliminated; for instance, the following contains unnecessary spaces:
+
+  operation TheEndOfTheWhiteSpace(text, at)
+    let end = Matched("wsp", text, at)
+    let place = at
+    while end is not ~no match~
+      set place = end
+      set end = Matched("wsp", text, place)
+    return place
+
+prose PathDataGeneralInformation: +: 1 or more of the given parameter(s) is required
+
+  operation TheFlagAt(text, at)
+    let end = Matched("flag", text, at)
+    if end is ~no match~ then return ~no match~
+    if CodeUnitSubstringByPositions(text, at, end) is "1" then let value = 1 else let value = 0
+    return Record { [[value]]: value, [[end]]: end }
+
+prose PathDataGeneralInformation: A command letter may be eliminated if an identical command letter would otherwise precede it; for instance, the following contains an unnecessary second *"L"* command:
+
+  operation TheParametersOfACommand(letter)
+    let command = AsciiUppercase(letter)
+    if command is one of ("M", "L", "T") then return « ~number~, ~number~ »
+    if command is one of ("H", "V") then return « ~number~ »
+    if command is "C" then return « ~number~, ~number~, ~number~, ~number~, ~number~, ~number~ »
+    if command is one of ("S", "Q") then return « ~number~, ~number~, ~number~, ~number~ »
+    if command is "A" then return « ~number~, ~number~, ~number~, ~flag~, ~flag~, ~number~, ~number~ »
+    return « »
+
+prose PathDataErrorHandling: The general rule for error handling in path data is that the SVG user agent shall render a 'path' element up to (but not including) the path command containing the first error in the path data specification. This will provide a visual clue to the user or developer about where the error might be in the path data specification. This rule will greatly discourage generation of invalid SVG path data.
+
+  operation TheCommandsOf(data)
+    let commands = « »
+    let place = TheEndOfTheWhiteSpace(data, 0)
+    while place < StringLength(data)
+      let letter = CodeUnitSubstringByPositions(data, place, place + 1)
+      if #isEmpty(commands) and letter is not one of ("M", "m") then return commands
+      if letter is one of ("Z", "z") then
+        #append(Record { [[letter]]: letter, [[parameters]]: « » }, commands)
+        set place = TheEndOfTheWhiteSpace(data, place + 1)
+      else
+        let kinds = TheParametersOfACommand(letter)
+        if #isEmpty(kinds) then return commands
+        let read = ReadTheParametersOf(kinds, data, place + 1)
+        if #isEmpty(read.[[sets]]) then return commands
+        perform AddTheCommands(commands, letter, read.[[sets]])
+        set place = TheEndOfTheWhiteSpace(data, read.[[end]])
+    return commands
+
+prose PathDataErrorHandling: If a path data command contains an incorrect set of parameters, then the given path data command is rendered up to and including the last correctly defined path segment, even if that path segment is a sub-component of a compound path data command, such as a *"lineto"* with several pairs of coordinates. For example, for the path data string 'M 10,10 L 20,20,30', there is an odd number of parameters for the *"L"* command, which requires an even number of parameters. The user agent is required to draw the line from (10,10) to (20,20) and then perform error reporting since 'L 20 20' is the last correctly defined segment of the path data specification.
+
+  operation AddTheCommands(commands, letter, sets)
+    let isFirst = true
+    for each parameters in sets
+      let one = letter
+      if isFirst is false and letter is "M" then set one = "L"
+      if isFirst is false and letter is "m" then set one = "l"
+      #append(Record { [[letter]]: one, [[parameters]]: parameters }, commands)
+      set isFirst = false
+
+# From commands to subpaths.
+
+prose TheDProperty: The <string> value specifies a shape using a path data string. The contents of the <string> value must match the svg-path EBNF grammar defined below, and errors within the string are handled according to the rules in the Path Data Error Handling section. If the path data string contains no valid commands, then the behavior is the same as the none value.
+
+  operation ThePathOfSVGPathData(data)
+    let path = NewPath()
+    let pen = Record { [[x]]: 0, [[y]]: 0, [[control point]]: ~none~, [[last]]: ~none~ }
+    for each command in TheCommandsOf(data) do perform DrawACommand(path, pen, command)
+    return path
+
+prose PathDataGeneralInformation: For the relative versions of the commands, all coordinate values are relative to the current point at the start of the command.
+
+  operation IsRelative(letter)
+    if AsciiLowercase(letter) is letter then return true
+    return false
+
+prose PathDataGeneralInformation: For the relative versions of the commands, all coordinate values are relative to the current point at the start of the command.
+
+  operation Absolute(pen, letter, x, y)
+    if IsRelative(letter) is true then return « pen.[[x]] + x, pen.[[y]] + y »
+    return « x, y »
+
+prose TermInitialPoint: The *"moveto"* commands (M or m) must establish a new initial point and a new current point. The effect is as if the *"pen"* were lifted and moved to a new location. A path data segment (if there is one) must begin with a *"moveto"* command. Subsequent *"moveto"* commands (i.e., when the *"moveto"* is not the first command) represent the start of a new subpath:
+
+  operation MoveTheCurrentPoint(path, pen, point)
+    #append(subpath { [[segments]]: « segment { [[kind]]: ~point~, [[end]]: point } », [[closed]]: false }, path.[[subpaths]])
+    set pen.[[x]] = point[0]
+    set pen.[[y]] = point[1]
+
+prose PathDataMovetoCommands: When a relative m command is used, the position moved to is (_cpx_ + _x_, _cpy_ + _y_).
+
+  operation DrawACommand(path, pen, command)
+    let letter = AsciiUppercase(command.[[letter]])
+    let given = command.[[parameters]]
+    if letter is "M" then perform MoveTheCurrentPoint(path, pen, Absolute(pen, command.[[letter]], given[0], given[1]))
+    else if letter is "Z" then perform CloseTheSubpath(path, pen)
+    else if letter is "L" then perform DrawALineTo(path, pen, Absolute(pen, command.[[letter]], given[0], given[1]))
+    else if letter is "H" then perform DrawALineTo(path, pen, TheEndOfAHorizontalLine(pen, command.[[letter]], given[0]))
+    else if letter is "V" then perform DrawALineTo(path, pen, TheEndOfAVerticalLine(pen, command.[[letter]], given[0]))
+    else if letter is one of ("C", "S") then perform DrawACubicCurve(path, pen, command)
+    else if letter is one of ("Q", "T") then perform DrawAQuadraticCurve(path, pen, command)
+    else perform DrawAnArc(path, pen, command)
+    if letter is not one of ("C", "S", "Q", "T") then set pen.[[control point]] = ~none~
+    set pen.[[last]] = letter
+
+prose TermPathSegment: A path is made up of multiple segments, and every command, either explicit or implicit, other than moveto or closepath, defines one path segment.
+
+  operation AddASegmentTo(path, pen, segment)
+    if #last(path.[[subpaths]]).[[closed]] is true then perform MoveTheCurrentPoint(path, pen, « pen.[[x]], pen.[[y]] »)
+    #append(segment, #last(path.[[subpaths]]).[[segments]])
+    set pen.[[x]] = segment.[[end]][0]
+    set pen.[[y]] = segment.[[end]][1]
+
+prose PathDataLinetoCommands: When a relative l command is used, the end point of the line is (_cpx_ + _x_, _cpy_ + _y_).
+
+  operation DrawALineTo(path, pen, point)
+    perform AddASegmentTo(path, pen, segment { [[kind]]: ~line~, [[end]]: point })
+
+prose PathDataLinetoCommands: When a relative h command is used, the end point of the line is (_cpx_ + _x_, _cpy_). This means that an h command with a positive _x_ value draws a horizontal line in the direction of the positive x-axis.
+
+  operation TheEndOfAHorizontalLine(pen, letter, x)
+    if IsRelative(letter) is true then return « pen.[[x]] + x, pen.[[y]] »
+    return « x, pen.[[y]] »
+
+prose PathDataLinetoCommands: When a relative v command is used, the end point of the line is (_cpx_, _cpy_ + _y_).
+
+  operation TheEndOfAVerticalLine(pen, letter, y)
+    if IsRelative(letter) is true then return « pen.[[x]], pen.[[y]] + y »
+    return « pen.[[x]], y »
+
+prose PathDataClosePathCommand: The *"closepath"* (Z or z) ends the current subpath by connecting it back to its initial point. An automatic straight line is drawn from the current point to the initial point of the current subpath. This path segment may be of zero length.
+
+  operation CloseTheSubpath(path, pen)
+    let subpath = #last(path.[[subpaths]])
+    if subpath.[[closed]] is true then
+      perform MoveTheCurrentPoint(path, pen, « pen.[[x]], pen.[[y]] »)
+      set subpath = #last(path.[[subpaths]])
+      set subpath.[[begun by a closepath]] = true
+    let start = TheInitialPointOf(subpath)
+    #append(segment { [[kind]]: ~line~, [[end]]: start, [[closes]]: true }, subpath.[[segments]])
+    set subpath.[[closed]] = true
+    set pen.[[x]] = start[0]
+    set pen.[[y]] = start[1]
+
+prose PathDataClosePathCommand: If a *"closepath"* is followed immediately by a *"moveto"*, then the *"moveto"* identifies the start point of the next subpath. If a *"closepath"* is followed immediately by any other command, then the next subpath starts at the same initial point as the current subpath.
+
+  operation TheInitialPointOf(subpath)
+    return subpath.[[segments]][0].[[end]]
+
+prose TermClosedSubpath: A closed subpath must be closed with a *"closepath"* command, this *"joins"* the first and last path segments. Any other path is an open subpath.
+
+  operation IsAClosedSubpath(subpath)
+    return subpath.[[closed]]
+
+prose PathDataCubicBezierCommands: When a relative c or s command is used, each of the relative coordinate pairs is computed as for those in an m command. For example, the final control point of the curve of both commands is (_cpx_ + _x_, _cpy_ + _y_).
+
+  operation DrawACubicCurve(path, pen, command)
+    let letter = command.[[letter]]
+    let given = command.[[parameters]]
+    if AsciiUppercase(letter) is "C" then
+      let first = Absolute(pen, letter, given[0], given[1])
+      let rest = #drop(given, 2)
+    else
+      let first = TheReflectedControlPoint(pen, « "C", "S" »)
+      let rest = given
+    let second = Absolute(pen, letter, rest[0], rest[1])
+    let end = Absolute(pen, letter, rest[2], rest[3])
+    perform AddASegmentTo(path, pen, segment { [[kind]]: ~cubic~, [[control points]]: « first, second », [[end]]: end })
+    set pen.[[control point]] = second
+
+prose PathDataQuadraticBezierCommands: When a relative q or t command is used, each of the relative coordinate pairs is computed as for those in an m command. For example, the final control point of the curve of both commands is (_cpx_ + _x_, _cpy_ + _y_).
+
+  operation DrawAQuadraticCurve(path, pen, command)
+    let letter = command.[[letter]]
+    let given = command.[[parameters]]
+    if AsciiUppercase(letter) is "Q" then
+      let control = Absolute(pen, letter, given[0], given[1])
+      let end = Absolute(pen, letter, given[2], given[3])
+    else
+      let control = TheReflectedControlPoint(pen, « "Q", "T" »)
+      let end = Absolute(pen, letter, given[0], given[1])
+    perform AddASegmentTo(path, pen, segment { [[kind]]: ~quadratic~, [[control points]]: « control », [[end]]: end })
+    set pen.[[control point]] = control
+
+prose ReflectedControlPoints: If the current point is (_curx_, _cury_) and the final control point of the previous path segment is (_oldx2_, _oldy2_), then the reflected point (i.e., (_newx1_, _newy1_), the first control point of the current path segment) is:
+
+  operation TheReflectedControlPoint(pen, commands)
+    if pen.[[control point]] is ~none~ or not commands contains pen.[[last]] then return « pen.[[x]], pen.[[y]] »
+    let old = pen.[[control point]]
+    return « 2 * pen.[[x]] - old[0], 2 * pen.[[y]] - old[1] »
+
+# Arcs.
+
+prose PathDataEllipticalArcCommands: When a relative a command is used, the end point of the arc is (_cpx_ + _x_, _cpy_ + _y_).
+
+  operation DrawAnArc(path, pen, command)
+    let (rx, ry, rotation, largeArc, sweep, x, y) = command.[[parameters]]
+    let end = Absolute(pen, command.[[letter]], x, y)
+    if IsAnArcLeftOut(« pen.[[x]], pen.[[y]] », end) is true then return ~unused~
+    if IsAnArcALine(rx, ry) is true then return DrawALineTo(path, pen, end)
+    let arc = TheArcOf(« pen.[[x]], pen.[[y]] », end, #abs(rx), #abs(ry), InRadians(rotation), largeArc, sweep)
+    perform AddASegmentTo(path, pen, arc)
+
+prose ArcOutOfRangeParameters: If the endpoint (x, y) of the segment is identical to the current point (e.g., the endpoint of the previous segment), then this is equivalent to omitting the elliptical arc segment entirely.
+
+  operation IsAnArcLeftOut(start, end)
+    if start[0] is end[0] and start[1] is end[1] then return true
+    return false
+
+prose ArcOutOfRangeParameters: If either rx or ry is 0, then this arc is treated as a straight line segment (a *"lineto"*) joining the endpoints.
+
+  operation IsAnArcALine(rx, ry)
+    if rx is 0 or ry is 0 then return true
+    return false
+
+prose ArcOutOfRangeParameters: If rx, ry and x-axis-rotation are such that there is no solution (basically, the ellipse is not big enough to reach from the current point to the new endpoint) then the ellipse is scaled up uniformly until there is exactly one solution (until the ellipse is just big enough).
+
+  operation TheRadiiThatReach(rx, ry, halfway)
+    let ratio = (halfway[0] * halfway[0]) / (rx * rx) + (halfway[1] * halfway[1]) / (ry * ry)
+    if ratio > 1 then
+      let scale = TheSquareRootOf(ratio)
+      return « scale * rx, scale * ry »
+    return « rx, ry »
+
+prose PathDataEllipticalArcCommands: the x-axis of the ellipse is rotated by x-axis-rotation degrees relative to the x-axis of the current coordinate system.
+
+  operation Rotated(point, angle)
+    let cosine = TheCosineOf(angle)
+    let sine = TheSineOf(angle)
+    return « cosine * point[0] - sine * point[1], sine * point[0] + cosine * point[1] »
+
+prose PathDataEllipticalArcCommands: the x-axis of the ellipse is rotated by x-axis-rotation degrees relative to the x-axis of the current coordinate system.
+
+  operation RotatedBack(point, angle)
+    let cosine = TheCosineOf(angle)
+    let sine = TheSineOf(angle)
+    return « cosine * point[0] + sine * point[1], cosine * point[1] - sine * point[0] »
+
+prose PathDataEllipticalArcCommands: For most situations, there are actually four different arcs (two different ellipses, each with two different arc sweeps) that satisfy these constraints. large-arc-flag and sweep-flag indicate which one of the four arcs are drawn, as follows:
+
+  operation TheCenterOfAnArc(start, end, rx, ry, rotation, halfway, largeArc, sweep)
+    let over = rx * rx * ry * ry - rx * rx * halfway[1] * halfway[1] - ry * ry * halfway[0] * halfway[0]
+    let under = rx * rx * halfway[1] * halfway[1] + ry * ry * halfway[0] * halfway[0]
+    let factor = TheSquareRootOf(#max(0, over / under))
+    if largeArc = sweep then set factor = 0 - factor
+    let center = Rotated(« factor * rx * halfway[1] / ry, 0 - factor * ry * halfway[0] / rx », rotation)
+    return « center[0] + (start[0] + end[0]) / 2, center[1] + (start[1] + end[1]) / 2 »
+
+prose PathDataEllipticalArcCommands: Of the four candidate arc sweeps, two will represent an arc sweep of greater than or equal to 180 degrees (the *"large-arc"*), and two will represent an arc sweep of less than or equal to 180 degrees (the *"small-arc"*). If large-arc-flag is '1', then one of the two larger arc sweeps will be chosen; otherwise, if large-arc-flag is '0', one of the smaller arc sweeps will be chosen,
+
+  operation TheArcOf(start, end, radiusX, radiusY, rotation, largeArc, sweep)
+    let halfway = RotatedBack(« (start[0] - end[0]) / 2, (start[1] - end[1]) / 2 », rotation)
+    let (rx, ry) = TheRadiiThatReach(radiusX, radiusY, halfway)
+    let center = TheCenterOfAnArc(start, end, rx, ry, rotation, halfway, largeArc, sweep)
+    let startAngle = TheAngleOnTheEllipse(center, rx, ry, rotation, start)
+    let endAngle = TheAngleAtTheEnd(startAngle, TheAngleOnTheEllipse(center, rx, ry, rotation, end), sweep)
+    if sweep = 1 then let isCounterclockwise = false else let isCounterclockwise = true
+    return segment { [[kind]]: ~arc~, [[ellipse]]: TheEllipseWith(center[0], center[1], rx, ry, rotation), [[matrix]]: Matrix2D(1, 0, 0, 1, 0, 0), [[start angle]]: startAngle, [[end angle]]: endAngle, [[covered angle]]: #abs(endAngle - startAngle), [[counterclockwise]]: isCounterclockwise, [[end]]: end }
+
+prose PathDataEllipticalArcCommands: If sweep-flag is '1', then the arc will be drawn in a *"positive-angle"* direction (i.e., the ellipse formula x=cx+rx*cos(theta) and y=cy+ry*sin(theta) is evaluated such that theta starts at an angle corresponding to the current point and increases positively until the arc reaches (x,y)). A value of 0 causes the arc to be drawn in a *"negative-angle"* direction (i.e., theta starts at an angle value corresponding to the current point and decreases until the arc reaches (x,y)).
+
+  operation TheAngleAtTheEnd(start, end, sweep)
+    if sweep = 1 and end < start then return end + 2 * Pi()
+    if sweep = 0 and end > start then return end - 2 * Pi()
+    return end
+
+prose PathDataEllipticalArcCommands: If sweep-flag is '1', then the arc will be drawn in a *"positive-angle"* direction (i.e., the ellipse formula x=cx+rx*cos(theta) and y=cy+ry*sin(theta) is evaluated such that theta starts at an angle corresponding to the current point and increases positively until the arc reaches (x,y)). A value of 0 causes the arc to be drawn in a *"negative-angle"* direction (i.e., theta starts at an angle value corresponding to the current point and decreases until the arc reaches (x,y)).
+
+  operation TheAngleOnTheEllipse(center, rx, ry, rotation, point)
+    let place = RotatedBack(« point[0] - center[0], point[1] - center[1] », rotation)
+    return TheAngleOfTheVector(place[0] / rx, place[1] / ry)
+
+prose ZeroLengthSegments: If markers are specified, then a marker is drawn on every applicable vertex, even if the given vertex is the end point of a zero-length path segment and even if *"moveto"* commands follow each other.
+
+  operation TheVerticesOf(path)
+    let vertices = « »
+    for each subpath in path.[[subpaths]]
+      for each segment in subpath.[[segments]] do #append(segment.[[end]], vertices)
+    return vertices
+
+prose TheDProperty: The d property is used to specify the shape of a 'path' element.
+
+  operation ThePathOfAPathElement(element)
+    let value = TheComputedValueOf(element, "d")
+    if value is ~none~ then return NewPath()
+    return ThePathOfSVGPathData(value)
+
+prose TheDProperty: For animation, two d property values can only be interpolated smoothly when the path data strings contain have the same structure, (i.e. exactly the same number and types of path data commands which are in the same order). If an animation is specified and the lists of path data commands do not have the same structure, then the values must be interpolated using the discrete animation type.
+
+  operation HaveTheSameStructure(first, second)
+    let a = TheCommandsOf(first)
+    let b = TheCommandsOf(second)
+    if #listLength(a) is not #listLength(b) then return false
+    let index = 0
+    while index < #listLength(a)
+      if a[index].[[letter]] is not b[index].[[letter]] then return false
+      set index = index + 1
+    return true
+
+prose TheDProperty: For from/by animations or additive animations, if the specified animation values are incompatible (i.e. the path data command lists do not have the same structure), then the animation must not produce an effect value. The element must render using the base value for the duration of the animation and after the animation ends. In particular, when 'fill'='freeze' is specified, the frozen value must be the base value.
+
+  operation TheEffectOfAnAdditivePathAnimation(base, added)
+    if HaveTheSameStructure(base, added) is false then return ~no effect value~
+    return CombinedParameterByParameter(base, added, ~added~)
+
+prose TheDProperty: If the list of path data commands have the same structure, then each parameter to each path data command must be interpolated separately as real numbers. Flags and booleans must be interpolated as fractions between zero and one, with any non-zero value considered to be a value of one/true.
+
+  operation TheInterpolatedPathData(first, second, progress)
+    if HaveTheSameStructure(first, second) is false then return CombinedDiscretely(first, second)
+    return CombinedParameterByParameter(first, second, progress)
+
+prose TheDProperty: If the list of path data commands have the same structure, then each parameter to each path data command must be interpolated separately as real numbers. Flags and booleans must be interpolated as fractions between zero and one, with any non-zero value considered to be a value of one/true.
+
+  operation TheInterpolatedParameter(kind, from, to, progress)
+    let value = from + (to - from) * progress
+    if kind is not ~flag~ then return value
+    if value is 0 then return 0 else return 1
+
+# Directions and lengths.
+
+prose TermPathDirection: The direction of a path at a specified distance along the path is defined as follows: • If the given distance is zero, then the direction of the path is the direction at the start of the path's first segment. • Otherwise, if the given distance is the length of the path, then the direction of the path is the direction at the end of the path's last segment. • Otherwise, if the given distance along the path occurs at a path segment boundary, then the direction of the path is the direction at the start of the segment at the given distance, considering each segment to be endpoint exclusive. • Otherwise, the given distance along the path occurs in the middle of a non-zero length path segment. The direction is simply the direction of the curve at that point. If the point lies at a discontinuity, such as a cusp in a Bézier segment, then the direction is undefined; in this case, a direction between the incoming and outgoing direction around the discontinuity should be used.
+
+  operation TheDirectionOfAPath(path, distance)
+    let segments = TheSegmentsWithALengthOf(path)
+    if #isEmpty(segments) then return « 1, 0 »
+    if distance = 0 then return TheDirectionAtTheStartOf(path, #first(segments))
+    if distance = TheLengthOfAPath(path) then return TheDirectionAtTheEndOf(path, #last(segments))
+    let done = 0
+    for each segment in segments
+      if distance = done then return TheDirectionAtTheStartOf(path, segment)
+      let length = TheLengthOfASegment(segment)
+      if distance < done + length then return TheDirectionInTheMiddleOf(segment, distance - done)
+      set done = done + length
+    return TheDirectionAtTheEndOf(path, #last(segments))
+
+prose PathDirectionality: Otherwise, the given distance along the path occurs in the middle of a non-zero length path segment. The direction is simply the direction of the curve at that point. If the point lies at a discontinuity, such as a cusp in a Bézier segment, then the direction is undefined; in this case, a direction between the incoming and outgoing direction around the discontinuity should be used.
+
+  operation TheDirectionInTheMiddleOf(segment, distance)
+    let direction = TheDerivativeAt(segment, distance)
+    if direction is ~undefined~ then return TheDirectionAroundADiscontinuity(segment, distance)
+    return direction
+
+prose TermPathSegmentStartDirection: The direction at the start of a path segment is defined as follows: • If length of the entire path the segment belongs to is zero, then the direction at the start of the segment points in the same direction as the positive x-axis. • Otherwise, if the path segment is zero length and the segment does not have any preceding non-zero length segments, then the direction at the start of the segment is the same as the direction at the end of the segment. • Otherwise, if the path segment is zero length and there is some non-zero length segment preceding this segment, then the direction at the start of this segment is the same as the direction at the end of the closest preceding non-zero length segment. • Otherwise, the path segment is non-zero length. The direction at the start of the segment is simply the direction coming out of the segment's start point.
+
+  operation TheDirectionAtTheStartOf(path, segment)
+    if TheLengthOfAPath(path) = 0 then return « 1, 0 »
+    if TheLengthOfASegment(segment) = 0 then
+      let before = TheClosestSegmentWithALength(path, segment, ~preceding~)
+      if before is ~none~ then return TheDirectionAtTheEndOf(path, segment)
+      return TheDirectionAtTheEndOf(path, before)
+    return TheDirectionOutOfTheStartPointOf(segment)
+
+prose TermPathSegmentEndDirection: The direction at the end of a path segment is defined as follows: • If length of the entire path the segment belongs to is zero, then the direction at the end of the segment points in the same direction as the positive x-axis. • Otherwise, if the path segment is zero length and the segment does not have any following non-zero length segments, then the direction at the end of the segment is the same as the direction at the start of the segment. • Otherwise, if the path segment is zero length and there is some non-zero length segment following this segment, then the direction at the end of this segment is the same as the direction at the start of the closest following non-zero length segment. • Otherwise, the path segment is non-zero length. The direction at the end of the segment is simply the direction coming in to the segment's end point.
+
+  operation TheDirectionAtTheEndOf(path, segment)
+    if TheLengthOfAPath(path) = 0 then return « 1, 0 »
+    if TheLengthOfASegment(segment) = 0 then
+      let after = TheClosestSegmentWithALength(path, segment, ~following~)
+      if after is ~none~ then return TheDirectionAtTheStartOf(path, segment)
+      return TheDirectionAtTheStartOf(path, after)
+    return TheDirectionIntoTheEndPointOf(segment)
+
+prose DistanceAlongAPath: A *"moveto"* operation within a 'path' element is defined to have zero length. Only the various *"lineto"*, *"curveto"* and *"arcto"* commands contribute to path length calculations.
+
+  operation TheLengthOfAPath(path)
+    let length = 0
+    for each subpath in path.[[subpaths]] do set length = length + TheLengthOfTheSubpath(subpath)
+    return length
+
+prose DistanceAlongAPath: A *"moveto"* operation within a 'path' element is defined to have zero length. Only the various *"lineto"*, *"curveto"* and *"arcto"* commands contribute to path length calculations.
+
+  operation TheLengthOfTheSubpath(subpath)
+    let length = 0
+    for each drawn in TheDrawnSegmentsOf(equivalent path { [[subpaths]]: « subpath » }) do set length = length + TheLengthOfASegment(drawn)
+    return length
+
+prose DistanceAlongAPath: Exact mathematics exist for computing distance along a path, but the formulas are highly complex and require substantial computation. It is recommended that authoring products and user agents employ algorithms that produce as precise results as possible; however, to accommodate implementation differences and to help distance calculations produce results that approximate author intent, the 'pathLength' attribute can be used to provide the author's computation of the total length of the path so that the user agent can scale distance-along-a-path computations by the ratio of 'pathLength' to the user agent's own computed value for total path length.
+
+  operation TheDistanceInTheAuthorsUnits(element, distance)
+    let authors = TheAuthorsPathLengthOf(element)
+    if authors is ~no length by the author~ then return distance
+    return ScaledByTheAuthor(distance, authors, TheComputedLengthOfThePathOf(element))
+
+prose PathLengthAttribute: The author's computation of the total length of the path, in user units. This value is used to calibrate the user agent's own distance-along-a-path calculations with that of the author. The user agent will scale all distance-along-a-path computations by the ratio of 'pathLength' to the user agent's own computed value for total path length. 'pathLength' potentially affects calculations for text on a path, motion animation and various stroke operations.
+
+  operation TheAuthorsPathLengthOf(element)
+    let value = TheComputedValueOf(element, "path-length")
+    if value is ~none~ then return ~no length by the author~
+    if value < 0 then return ~no length by the author~
+    return value
+
+prose PathLengthAttribute: A value of zero is valid and must be treated as a scaling factor of infinity. A value of zero scaled infinitely must remain zero, while any non-percentage value greater than zero must become +Infinity.
+
+  operation ScaledByTheAuthor(distance, authors, length)
+    if distance = 0 then return 0
+    if authors = 0 then return +∞
+    return distance * length / authors
+
+prose PathLengthAttribute: 'pathLength' has no effect on percentage distance-along-a-path calculations.
+
+  operation TheDistanceOfAPercentage(percentage, length)
+    return percentage * length / 100
+
+prose TermEquivalentPath: The basic shapes are all described in terms of what their equivalent path is, which is what their shape is as a path. (The equivalent path of a 'path' element is simply the path itself.)
+
+  operation TheEquivalentPathOf(element)
+    if IsAnSVGElementNamed(element, "path") is true then return ThePathOfAPathElement(element)
+    if IsAnSVGElementNamed(element, "rect") is true then return TheEquivalentPathOfARectElement(element)
+    if IsAnSVGElementNamed(element, "circle") is true then return TheEquivalentPathOfACircle(element)
+    if IsAnSVGElementNamed(element, "ellipse") is true then return TheEquivalentPathOfAnEllipse(element)
+    if IsAnSVGElementNamed(element, "line") is true then return TheEquivalentPathOfALine(element)
+    if IsAnSVGElementNamed(element, "polyline") is true then return TheEquivalentPathOfPoints(element, false)
+    if IsAnSVGElementNamed(element, "polygon") is true then return TheEquivalentPathOfPoints(element, true)
+    return NewPath()
+
+prose Introduction: Mathematically, these shape elements are equivalent to a 'path' element that would construct the same shape. The basic shapes may be stroked, filled and used as clip paths. All of the properties available for 'path' elements also apply to the basic shapes.
+
+  operation ThePathOfCommands(commands)
+    let path = NewPath()
+    let pen = Record { [[x]]: 0, [[y]]: 0, [[control point]]: ~none~, [[last]]: ~none~ }
+    for each command in commands do perform DrawACommand(path, pen, Record { [[letter]]: command[0], [[parameters]]: #drop(command, 1) })
+    return path
+
+prose RectElement: The x and y coordinates refer to the left and top edges of the rectangle, in the current user coordinate system.
+
+  operation TheRectangleOf(element)
+    let position = ThePositionOf(element)
+    return Record { [[x]]: position[0], [[y]]: position[1], [[width]]: TheUsedValueInUserUnits(element, "width"), [[height]]: TheUsedValueInUserUnits(element, "height") }
+
+prose RectElement: The width and height properties define the overall width and height of the rectangle. A negative value for either property is invalid and must be ignored. A computed value of zero for either dimension disables rendering of the element.
+
+  operation IsAShapeWithoutASize(element)
+    if IsAnSVGElementNamed(element, "rect") is true then
+      let rectangle = TheRectangleOf(element)
+      if rectangle.[[width]] = 0 or rectangle.[[height]] = 0 then return true
+    if IsAnSVGElementNamed(element, "circle") is true and TheUsedRadiusOfACircle(element) = 0 then return true
+    if IsAnSVGElementNamed(element, "ellipse") is true then
+      let (rx, ry) = TheUsedRadiiOfAnEllipse(element)
+      if rx = 0 or ry = 0 then return true
+    return false
+
+prose RectElement: For rounded rectangles, the computed values of the rx and ry properties define the x- and y-axis radii of elliptical arcs used to round off the corners of the rectangle. The arc are always symmetrical along both horizontal and vertical axis; to create a rectangle with uneven corner rounding, define the shape explicitly with a 'path'. A negative value for either property is invalid and must be ignored. A computed value of zero for either dimension, or a computed value of `auto` for both dimensions, results in a rectangle without corner rounding.
+
+  operation TheEquivalentPathOfARectElement(element)
+    let rectangle = TheRectangleOf(element)
+    let (rx, ry) = TheUsedValuesOfRxAndRy(element)
+    if rx = 0 or ry = 0 then set rx = 0; set ry = 0
+    return ThePathOfCommands(WithTheLettersOf(TheEquivalentPathOfARect(rectangle.[[x]], rectangle.[[y]], rectangle.[[width]], rectangle.[[height]], rx, ry)))
+
+prose RectElement: For rounded rectangles, the computed values of the rx and ry properties define the x- and y-axis radii of elliptical arcs used to round off the corners of the rectangle. The arc are always symmetrical along both horizontal and vertical axis; to create a rectangle with uneven corner rounding, define the shape explicitly with a 'path'. A negative value for either property is invalid and must be ignored. A computed value of zero for either dimension, or a computed value of `auto` for both dimensions, results in a rectangle without corner rounding.
+
+  operation WithTheLettersOf(commands)
+    let lettered = « »
+    for each command in commands
+      let letter = "M"
+      if command[0] is ~horizontal lineto~ then set letter = "H"
+      if command[0] is ~vertical lineto~ then set letter = "V"
+      if command[0] is ~elliptical arc~ then set letter = "A"
+      if command[0] is ~closepath~ then set letter = "Z"
+      #append(#listConcat(« letter », #drop(command, 1)), lettered)
+    return lettered
+
+prose CircleElement: The r attribute defines the radius of the circle. A negative value is invalid and must be ignored. A computed value of zero disables rendering of the element.
+
+  operation TheEquivalentPathOfACircle(element)
+    let radius = TheUsedRadiusOfACircle(element)
+    let center = TheCenterOf(element)
+    return ThePathOfFourArcs(center[0], center[1], radius, radius)
+
+prose CircleElement: Mathematically, a 'circle' element is mapped to an equivalent 'path' element that consists of four elliptical arc segments, each covering a quarter of the circle. The path begins at the *"3 o'clock"* point on the radius and proceeds in a clock-wise direction (before any transformations). The _rx_ and _ry_ parameters to the arc commands are both equal to the used value of the r property, after conversion to local user units, while the _xAxisRotation_ and the _largeArcFlag_ are set to zero, and the _sweepFlag_ is set to one. The coordinates are computed as follows, where _cx_, _cy_, and _r_ are the used values of the equivalent properties, converted to user units:
+
+  operation ThePathOfFourArcs(cx, cy, rx, ry)
+    let start = « "M", cx + rx, cy »
+    let first = « "A", rx, ry, 0, 0, 1, cx, cy + ry »
+    let second = « "A", rx, ry, 0, 0, 1, cx - rx, cy »
+    let third = « "A", rx, ry, 0, 0, 1, cx, cy - ry »
+    let fourth = « "A", rx, ry, 0, 0, 1, cx + rx, cy »
+    return ThePathOfCommands(« start, first, second, third, fourth, « "Z" » »)
+
+prose EllipseElement: The rx and ry properties define the x- and y-axis radii of the ellipse. A negative value for either property is invalid and must be ignored. A computed value of zero for either dimension, or a computed value of `auto` for both dimensions, disables rendering of the element.
+
+  operation TheEquivalentPathOfAnEllipse(element)
+    let (rx, ry) = TheUsedRadiiOfAnEllipse(element)
+    let center = TheCenterOf(element)
+    return ThePathOfFourArcs(center[0], center[1], rx, ry)
+
+prose LineElement: Mathematically, a 'line' element can be mapped to an equivalent 'path' element as follows, after converting coordinates into user coordinate system user units according to Units to generate values _x1_, _y1_, _x2_, and _y2_:
+
+  operation TheEquivalentPathOfALine(element)
+    let start = « "M", TheUserUnitsOfAnAttribute(element, "x1"), TheUserUnitsOfAnAttribute(element, "y1") »
+    let end = « "L", TheUserUnitsOfAnAttribute(element, "x2"), TheUserUnitsOfAnAttribute(element, "y2") »
+    return ThePathOfCommands(« start, end »)
+
+prose LineElement: Because 'line' elements are single lines and thus are geometrically one-dimensional, they have no interior; thus, 'line' elements are never filled (see the fill property).
+
+  operation CanBeFilled(element)
+    if IsAnSVGElementNamed(element, "line") is true then return false
+    return true
+
+prose PolylineElement: If an odd number of coordinates is provided, then the element is in error, with the same user agent behavior as occurs with an incorrectly specified 'path' element. In such error cases the user agent will drop the last, odd coordinate and otherwise render the shape.
+
+  operation ThePointsOf(element)
+    let attribute = AttributeWith(element, null, "points")
+    if attribute is null then return « »
+    let points = ParseAnAttributeValue(element, "points", attribute.[[value]])
+    if points is ~failure~ then return « »
+    return points
+
+helper PolylineElement: “a list of points. Each point is represented by two number values”
+
+  operation InPairs(numbers)
+    let points = « »
+    let index = 0
+    while index + 1 < #listLength(numbers)
+      #append(« numbers[index], numbers[index + 1] », points)
+      set index = index + 2
+    return points
+
+prose PolylineElement: The initial value, (none), indicates that the polyline element is valid but does not render.
+
+  operation DoesAPolylineRender(element)
+    if #isEmpty(ThePointsOf(element)) then return false
+    return true
+
+prose PolylineElement: Mathematically, a 'polyline' element can be mapped to an equivalent 'path' element as follows:
+
+  operation TheEquivalentPathOfPoints(element, isClosed)
+    let commands = « »
+    for each point in ThePointsOf(element)
+      if #isEmpty(commands) then #append(« "M", point[0], point[1] », commands) else #append(« "L", point[0], point[1] », commands)
+    if isClosed is true and DoesAPolylineRender(element) is true then #append(« "Z" », commands)
+    return ThePathOfCommands(commands)
+
+prose InterfaceSVGRectElement: The x, y, width, height, rx and ry IDL attributes reflect the computed values of the x, y, width, height, rx and ry properties and their corresponding presentation attributes, respectively.
+
+  operation AnAnimatedLengthReflecting(element, name)
+    return AnAnimatedObjectReflecting(element, "SVGAnimatedLength", name)
+
+prose InterfaceSVGRectElement: The x, y, width, height, rx and ry IDL attributes reflect the computed values of the x, y, width, height, rx and ry properties and their corresponding presentation attributes, respectively.
+
+  operation get SVGRectElement.x(thisObject)
+    return AnAnimatedLengthReflecting(thisObject, "x")
+
+prose InterfaceSVGRectElement: The x, y, width, height, rx and ry IDL attributes reflect the computed values of the x, y, width, height, rx and ry properties and their corresponding presentation attributes, respectively.
+
+  operation get SVGRectElement.y(thisObject)
+    return AnAnimatedLengthReflecting(thisObject, "y")
+
+prose InterfaceSVGRectElement: The x, y, width, height, rx and ry IDL attributes reflect the computed values of the x, y, width, height, rx and ry properties and their corresponding presentation attributes, respectively.
+
+  operation get SVGRectElement.width(thisObject)
+    return AnAnimatedLengthReflecting(thisObject, "width")
+
+prose InterfaceSVGRectElement: The x, y, width, height, rx and ry IDL attributes reflect the computed values of the x, y, width, height, rx and ry properties and their corresponding presentation attributes, respectively.
+
+  operation get SVGRectElement.height(thisObject)
+    return AnAnimatedLengthReflecting(thisObject, "height")
+
+prose InterfaceSVGRectElement: The x, y, width, height, rx and ry IDL attributes reflect the computed values of the x, y, width, height, rx and ry properties and their corresponding presentation attributes, respectively.
+
+  operation get SVGRectElement.rx(thisObject)
+    return AnAnimatedLengthReflecting(thisObject, "rx")
+
+prose InterfaceSVGRectElement: The x, y, width, height, rx and ry IDL attributes reflect the computed values of the x, y, width, height, rx and ry properties and their corresponding presentation attributes, respectively.
+
+  operation get SVGRectElement.ry(thisObject)
+    return AnAnimatedLengthReflecting(thisObject, "ry")
+
+prose InterfaceSVGCircleElement: The cx, cy and r IDL attributes reflect the computed values of the cx, cy and r properties and their corresponding presentation attributes, respectively.
+
+  operation get SVGCircleElement.cx(thisObject)
+    return AnAnimatedLengthReflecting(thisObject, "cx")
+
+prose InterfaceSVGCircleElement: The cx, cy and r IDL attributes reflect the computed values of the cx, cy and r properties and their corresponding presentation attributes, respectively.
+
+  operation get SVGCircleElement.cy(thisObject)
+    return AnAnimatedLengthReflecting(thisObject, "cy")
+
+prose InterfaceSVGCircleElement: The cx, cy and r IDL attributes reflect the computed values of the cx, cy and r properties and their corresponding presentation attributes, respectively.
+
+  operation get SVGCircleElement.r(thisObject)
+    return AnAnimatedLengthReflecting(thisObject, "r")
+
+prose InterfaceSVGEllipseElement: The cx, cy, rx and ry IDL attributes reflect the computed values of the cx, cy, rx and ry properties and their corresponding presentation attributes, respectively.
+
+  operation get SVGEllipseElement.cx(thisObject)
+    return AnAnimatedLengthReflecting(thisObject, "cx")
+
+prose InterfaceSVGEllipseElement: The cx, cy, rx and ry IDL attributes reflect the computed values of the cx, cy, rx and ry properties and their corresponding presentation attributes, respectively.
+
+  operation get SVGEllipseElement.cy(thisObject)
+    return AnAnimatedLengthReflecting(thisObject, "cy")
+
+prose InterfaceSVGEllipseElement: The cx, cy, rx and ry IDL attributes reflect the computed values of the cx, cy, rx and ry properties and their corresponding presentation attributes, respectively.
+
+  operation get SVGEllipseElement.rx(thisObject)
+    return AnAnimatedLengthReflecting(thisObject, "rx")
+
+prose InterfaceSVGEllipseElement: The cx, cy, rx and ry IDL attributes reflect the computed values of the cx, cy, rx and ry properties and their corresponding presentation attributes, respectively.
+
+  operation get SVGEllipseElement.ry(thisObject)
+    return AnAnimatedLengthReflecting(thisObject, "ry")
+
+prose InterfaceSVGLineElement: The x1, y1, x2 and y2 IDL attributes reflect the 'x1', 'y1', 'x2' and 'y2' content attributes, respectively
+
+  operation get SVGLineElement.x1(thisObject)
+    return AnAnimatedLengthReflecting(thisObject, "x1")
+
+prose InterfaceSVGLineElement: The x1, y1, x2 and y2 IDL attributes reflect the 'x1', 'y1', 'x2' and 'y2' content attributes, respectively
+
+  operation get SVGLineElement.y1(thisObject)
+    return AnAnimatedLengthReflecting(thisObject, "y1")
+
+prose InterfaceSVGLineElement: The x1, y1, x2 and y2 IDL attributes reflect the 'x1', 'y1', 'x2' and 'y2' content attributes, respectively
+
+  operation get SVGLineElement.x2(thisObject)
+    return AnAnimatedLengthReflecting(thisObject, "x2")
+
+prose InterfaceSVGLineElement: The x1, y1, x2 and y2 IDL attributes reflect the 'x1', 'y1', 'x2' and 'y2' content attributes, respectively
+
+  operation get SVGLineElement.y2(thisObject)
+    return AnAnimatedLengthReflecting(thisObject, "y2")
+
+prose InterfaceSVGAnimatedPoints: The points IDL attribute represents the current non-animated value of the reflected attribute. On getting points, an SVGPointList object is returned that reflects the base value of the reflected attribute.
+
+  operation get SVGAnimatedPoints.points(thisObject)
+    return TheListThatReflects(TheObjectWithTwoListsOfPoints(thisObject), "SVGPointList", ~base value~)
+
+prose InterfaceSVGAnimatedPoints: The animatedPoints IDL attribute represents the current non-animated value of the reflected attribute. On getting animatedPoints, an SVGPointList object is returned that reflects the animated value of the reflected attribute.
+
+  operation get SVGAnimatedPoints.animatedPoints(thisObject)
+    return TheListThatReflects(TheObjectWithTwoListsOfPoints(thisObject), "SVGPointList", ~animated value~)
+
+helper InterfaceSVGAnimatedPoints: “The objects returned from `points` and `animatedPoints` must be distinct”: both belong to the element itself, for `SVGAnimatedPoints` is a mixin, so the element keeps them as an object for another attribute keeps its two values
+
+  operation TheObjectWithTwoListsOfPoints(element)
+    let kept = TheObjectKeptFor(element, "points")
+    if kept is not null then return kept
+    let both = Record { [[kept objects]]: MapOf(), [[reflected attribute]]: TheReflectedAttributeOf(element, "points"), [[associated element]]: element }
+    perform KeepAnObjectFor(element, "points", both)
+    return both
+
+prose InterfaceSVGPointList: A SVGPoint object can be designated as read only, which means that attempts to modify the object will result in an exception being thrown. When assigning to a read only SVGPoint's x, y, w or z IDL attribute, a NoModificationAllowedError must be thrown instead of updating the internal coordinate value.
+
+  operation CheckThatAPointCanBeModified(point): normal | throw
+    if point has field [[read only]] and point.[[read only]] is true then return ThrowCompletion(NewDOMException("NoModificationAllowedError"))
+    return ~unused~
+
+# Conversion from the center parameterization to endpoints (the appendix on implementation).
+

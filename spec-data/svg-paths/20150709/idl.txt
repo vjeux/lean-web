@@ -1,0 +1,20 @@
+[LegacyNoInterfaceObject, Exposed=Window]
+interface SVGPathSegment {
+  attribute DOMString type;
+  attribute FrozenArray<float> values;
+};
+
+interface mixin SVGPathData {
+  sequence<SVGPathSegment> getPathData(optional SVGPathDataSettings settings = {});
+  undefined setPathData(sequence<SVGPathSegment> pathData);
+};
+
+partial interface SVGPathElement {
+  SVGPathSegment? getPathSegmentAtLength(float distance);
+};
+
+dictionary SVGPathDataSettings {
+  boolean normalize = false;
+};
+
+SVGPathElement includes SVGPathData;

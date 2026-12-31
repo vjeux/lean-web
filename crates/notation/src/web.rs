@@ -134,6 +134,8 @@ const SOURCES: &[(Source, &str)] = &[
 /// How a standard says that something is for the user agent to decide.
 const OPEN: &[&str] = &[
     "implementation-defined",
+    // SVG 2 §4.3.5.
+    "an implementation specific string",
     "user agent",
     "User agents",
     "ptionally",

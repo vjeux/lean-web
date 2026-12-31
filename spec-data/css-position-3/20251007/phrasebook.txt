@@ -1,0 +1,5 @@
+# What the definitions of CSS Positioned Layout 3 are called that steps of other texts name. Its own steps nobody has written yet.
+
+[definitions]
+absolute-positioning-layout: operation LayOutAsIfAbsolutelyPositioned(contents, inlineSize, blockSize)
+stacking: operation TheColorOfTheContentAt(element, containingBlock, place)

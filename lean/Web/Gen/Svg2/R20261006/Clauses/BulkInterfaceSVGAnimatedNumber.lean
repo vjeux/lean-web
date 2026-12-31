@@ -25,7 +25,7 @@ def «get SVGAnimatedNumber.baseVal» : Alg :=
           [
             .if_ 0x0201
               (.is (.field (.var n%"thisObject") n%"which it reflects") (.lit (.enum n%"first")))
-              [.return_ 0x020100 (.call n%"ItemAt" [.var n%"value", .lit (.math 0 1)])]
+              [.return_ 0x020100 (.call n%"TheFirstNumberOf" [.var n%"value"])]
               [
                 .if_ 0x020200 (.compare .gt (.call n%"SizeOf" [.var n%"value"]) (.lit (.math 1 1)))
                   [.return_ 0x02020000 (.call n%"ItemAt" [.var n%"value", .lit (.math 1 1)])]
@@ -54,7 +54,7 @@ def «set SVGAnimatedNumber.baseVal» : Alg :=
             .let_ 0x0301 n%"current"
               (.call n%"TheCurrentNonAnimatedValueOf"
                 [.field (.var n%"thisObject") n%"reflected attribute"]),
-            .let_ 0x0302 n%"first" (.call n%"ItemAt" [.var n%"current", .lit (.math 0 1)]),
+            .let_ 0x0302 n%"first" (.call n%"TheFirstNumberOf" [.var n%"current"]),
             .if_ 0x0303 (.compare .gt (.call n%"SizeOf" [.var n%"current"]) (.lit (.math 1 1)))
               [.let_ 0x030300 n%"second" (.call n%"ItemAt" [.var n%"current", .lit (.math 1 1)])]
               [
@@ -73,7 +73,7 @@ def «set SVGAnimatedNumber.baseVal» : Alg :=
           (.call n%"SetTheReflectedAttribute"
             [
               .var n%"thisObject",
-              .call n%"StringConcatenate"
+              .call n%"Concatenate"
                 [.call n%"NumbersInCSSSyntaxClosestTo" [.var n%"newValue"], .lit (.string u%" ")]]),
         .return_ 0x06 (.lit (.enum n%"unused"))] }
 
