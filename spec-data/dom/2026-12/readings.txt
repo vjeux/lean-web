@@ -1,5 +1,6 @@
 # Who has read what this text says and what it is read as, beside the one who wrote it: the unit, a number for both, and the lane.
 # `notation web agree <lane> <text> <unit> …` writes it. When a number changes, somebody has to read the unit again.
+abort-signal-garbage-collection/requirement-1 7fd4f1f30b11c3c7 notation
 abortcontroller-api-integration/prose-1 ea1896442dde1b2b notation
 abortcontroller-api-integration/prose-2 6a2ecd762b60c6ac notation
 abortcontroller-api-integration/prose-3 4b3a27bf8e58e467 notation
@@ -16,12 +17,15 @@ abortsignal-abort-algorithms 8006fc5d0067dcae notation
 abortsignal-abort-reason c8df76f8d04a8ece notation
 abortsignal-aborted 5c65954170fc6e61 notation
 abortsignal-dependent 0a4db52d6707fbb8 notation
+abortsignal-dependent-signals 0d10f9d73941996a notation
 abortsignal-onabort 9fd2664931907dce notation
 abortsignal-remove 700bc075bd5c0c95 notation
+abortsignal-source-signals 5c749c0e4eb715f6 notation
 abstractrange-get-collapsed 72ba0de10fc1314c node
 abstractrange-get-end-offset bc3ac7d311db8365 node
 abstractrange-get-start-offset c877fdd4e84fbfd6 node
 action-versus-occurrence/requirement-1 08c5150700c47edd notation
+add-transient-registered-observers 8b8dfd7d24e1600d notation
 assign-slotables-for-a-tree 706dcd9985429cad notation
 boundary-point-node a78d4b5efad5041a node
 canceled-flag 635b1713ed00b5ad notation
@@ -78,6 +82,7 @@ concept-element-shadow-root 9c6fe854e981749b notation
 concept-event 60f5b63285638a60 notation
 concept-event-constructor-ext d34cb074fb0122e5 notation
 concept-event-listener 2c5c3eaafddb4435 notation
+concept-event-listener-inner-invoke 03c35cf7ce270790 notation
 concept-id bd12c88cd60d3935 notation
 concept-light-tree 875af1dad2121bdd notation
 concept-live-range 1f9d715e41c9523f node
@@ -213,6 +218,7 @@ dom-document-getelementsbyclassname 84700643a27be2fe notation
 dom-document-getelementsbytagname d3fa6a35bafe08f9 notation
 dom-document-getelementsbytagnamens c998ae2057265b43 notation
 dom-document-implementation 21ad78c87041ebc4 notation
+dom-document-importnode 85ab1e5e8a8143b0 notation
 dom-document-inputencoding 8bba6bc5ea253c59 notation
 dom-document-normalizedocument 4d71f5fa46b91d45 notation
 dom-document-renamenode 1a7681def4b166ff notation
@@ -301,6 +307,7 @@ dom-node-attribute_node 3ae3f71b6e8c1479 notation
 dom-node-cdata_section_node 274a4df6b3da96e0 notation
 dom-node-childnodes e637a627f9edfe26 notation
 dom-node-comment_node e6247267d71be4d0 notation
+dom-node-comparedocumentposition 07823ee4f4f9dadb notation
 dom-node-contains 527f91449a9e8ca4 notation
 dom-node-document_fragment_node 180505defb1e6dfa notation
 dom-node-document_node 01f99bec0bfa4066 notation
@@ -419,6 +426,10 @@ dom-text-wholetext 73ed8b1e494d58a8 notation
 dom-treewalker-currentnode 2b05d5613c386d63 notation
 dom-treewalker-expandentityreferences e5cf928463c2514f notation
 dom-treewalker-filter 48b275ed9e7228e2 notation
+dom-treewalker-firstchild f810b05f6e7b1fba notation
+dom-treewalker-lastchild 667fe318639ee4b4 notation
+dom-treewalker-nextsibling 9b146dc2f36e6d04 notation
+dom-treewalker-previoussibling 6088a7745d93e018 notation
 dom-treewalker-root 8fc6a25fe14a7c30 notation
 dom-treewalker-whattoshow 402ee3f38a7bc27a notation
 dom-window-event 98e6b4fcca6fcb5a notation
@@ -509,7 +520,6 @@ helper:RemoveTransientRegisteredObserversWithSource 01351fb670452219 notation
 helper:RunStepsIf e429868f854f956a notation
 helper:RunTheLegacyCanceledActivationBehaviorOf 83f716a407bd2d40 notation
 helper:RunTheLegacyPreActivationBehaviorOf ccebebcd49dcc89a notation
-helper:StartRecordingTaskTime 0f4ce8900556287b notation
 helper:TakeXMLWhiteSpace 7c3fcdc411885ae7 notation
 helper:TheAttributeNamed 1ad8b77c2bf72156 notation
 helper:TheAttributesOf 570ced0d132ab127 notation
@@ -584,6 +594,8 @@ interface-event/prose-2 e3b320d8cc010aaf notation
 interface-event/prose-3 09c2f150dfbe21a4 notation
 interface-event/prose-4 ce806e98446d8c1a notation
 interface-event/prose-5 e9e21115402f63f3 notation
+interface-event/prose-6 ff6640ba62e57ca5 notation
+interface-event/prose-7 76c401e184b7493c notation
 interface-event/requirement-1 982688d031091c4b notation
 interface-event/structure-1 e3d592c531466de5 notation
 interface-eventtarget/prose-1 d52221fafd7f6dbe notation
@@ -618,6 +630,7 @@ interface-node/prose-25 48b9eb453b86d5ca notation
 interface-node/prose-26 1a4eb800c147e016 notation
 interface-node/prose-27 728a4c5959483d4a notation
 interface-node/prose-28 aa3e8fb10c7be8f4 notation
+interface-node/prose-29 05620948662ab8cc notation
 interface-node/prose-3 9acff224058c24a3 notation
 interface-node/prose-30 01185b68a408a353 notation
 interface-node/prose-31 54cd90e2bd8af21d notation
@@ -718,6 +731,8 @@ mutation-observer-list ccaa48af699c16e2 notation
 mutationevent 1ec294f6897bfb7d notation
 mutationnameevent fae28771e7323920 notation
 mutationobserver-creation-index 50d15696d57b805e notation
+mutationobserver-node-list c1a2d8ebbb61cf96 notation
+mutationobserver-transient-node-set 5328441e8bc01c93 notation
 namelist 7944fb92a03e40ad notation
 node-pointer 8eb005aa4c0b93eb notation
 node-pointer-node d38801c2ea95cc11 notation
