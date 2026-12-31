@@ -519,7 +519,7 @@ def «Node.compareDocumentPosition» : Alg :=
               (.prim .add
                 [
                   .prim .add [.lit (.math 0x01 1), .lit (.math 0x20 1)],
-                  .call n%"AnOrderOfDisconnectedNodes" [.var n%"node1", .var n%"node2"]])] [],
+                  .call n%"AnOrderOfDisconnectedNodes" [.var n%"other", .var n%"thisObject"]])] [],
         .if_ 0x07
           (.or
             [

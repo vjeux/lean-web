@@ -81,7 +81,7 @@ for each registered in RegisteredObserversOf(InclusiveAncestors(parent))
   For each inclusive ancestor _inclusiveAncestor_ of _parent_, and then for each _registered_ of _inclusiveAncestor_'s registered observer list:
 #append(transient registered observer { [[observer]]: observer, [[options]]: source.[[options]], [[source]]: source }, node.[[registered observer list]])
   Append a new transient registered observer whose observer is _observer_, options is _source_'s options, and source is _source_ to _node_'s registered observer list.
-#append(node, observer.[[transient node set]])
+perform AddToSet(node, observer.[[transient node set]])
   Append a weak reference to _node_ to _observer_'s transient node set.
 perform AddToSet(observer, #agentRecord().[[pending mutation observers]])
   Append _observer_ to the surrounding agent's pending mutation observers.
@@ -151,7 +151,7 @@ if AreEqualNodes(attr, attr1) is true then return 0x20 + 0x02
   If _attr_ equals _attr1_, then return the result of adding `DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC` and `DOCUMENT_POSITION_PRECEDING`.
 if AreEqualNodes(attr, attr2) is true then return 0x20 + 0x04
   If _attr_ equals _attr2_, then return the result of adding `DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC` and `DOCUMENT_POSITION_FOLLOWING`.
-if node1 is null or node2 is null or Root(node1) is not Root(node2) then return 0x01 + 0x20 + AnOrderOfDisconnectedNodes(node1, node2)
+if node1 is null or node2 is null or Root(node1) is not Root(node2) then return 0x01 + 0x20 + AnOrderOfDisconnectedNodes(other, thisObject)
   If _node1_ or _node2_ is null, or _node1_'s root is not _node2_'s root, then return the result of adding `DOCUMENT_POSITION_DISCONNECTED`, `DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC`, and either `DOCUMENT_POSITION_PRECEDING` or `DOCUMENT_POSITION_FOLLOWING`, with the constraint that this is to be consistent, together.
 if IsAncestor(node1, node2) is true and attr1 is null or node1 is node2 and attr2 is not null then return 0x08 + 0x02
   If _node1_ is an ancestor of _node2_ and _attr1_ is null, or _node1_ is _node2_ and _attr2_ is non-null, then return the result of adding `DOCUMENT_POSITION_CONTAINS` to `DOCUMENT_POSITION_PRECEDING`.

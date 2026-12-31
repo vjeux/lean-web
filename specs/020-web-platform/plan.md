@@ -39,6 +39,7 @@ What the algorithms call and no standard gives steps for. A name with `#` is cal
 | `WaitUntilSomebodyMakesItTrue ( condition )` | a wait for a condition that other steps make true: it stops the run until steps can run beside each other (spec 014 FR12) |
 | `TheAlgorithmsOfAllTexts ( purpose )` | what other texts define for DOM's algorithms, “insertion steps for all or some nodes” and the like: the algorithms that are called `insertion steps of <text>`, those of HTML first (`lean/Web/Idl/Bindings.lean`) |
 | `WasCreatedBefore ( a, b )` | an order of objects that stays the same, for `compareDocumentPosition` of nodes in different trees |
+| `StartRecordingTaskTime ( settingsObject )` | the steps that record how long a task took, where an event is fired (DOM §2.10, step 1): null, since only the editor's draft of Long Animation Frames has them |
 | `ThePageToOpen ( )` | the page: a Record with its [[URL]] and its [[children]], the tree that its HTML has. An element has [[name]], [[attributes]] and [[children]], text has [[text]], and a doctype has [[doctype]] (its name), [[public ID]], [[system ID]] and [[force-quirks flag]] |
 | `KeepTheDocument ( document )` | the document of the page, once it is there |
 | `CollectGarbageBetweenTasks ( )` | goes through `#collectGarbage`, for whose call the notation has no words |

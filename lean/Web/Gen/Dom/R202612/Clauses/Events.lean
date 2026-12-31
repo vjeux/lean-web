@@ -1153,8 +1153,9 @@ def «InnerInvoke» : Alg :=
                       .var n%"exception",
                       .call n%"CallbackGlobal" [.field (.var n%"listener") n%"callback"]]),
                 .if_ 0x020D02 (.isPresent (.var n%"legacyOutputDidListenersThrowFlag"))
-                  [.set 0x020D0200 (.var n%"legacyOutputDidListenersThrowFlag") (.lit (.bool true))]
-                  []] [],
+                  [
+                    .set 0x020D0200 (.field (.var n%"legacyOutputDidListenersThrowFlag") n%"value")
+                      (.lit (.bool true))] []] [],
             .set 0x020E (.field (.var n%"event") n%"in passive listener flag") (.lit (.bool false)),
             .if_ 0x020F (.isA (.var n%"listenerGlobal") (.withSlot n%"Window"))
               [

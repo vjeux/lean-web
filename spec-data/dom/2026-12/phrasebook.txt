@@ -610,7 +610,7 @@ if LegacyEventType($e.[[type]]) is ~empty~ then return ~unused~ else set $e.[[ty
   If $e:single's `type` attribute value is a match for any of the strings in the first column in the following table, set $e:single's `type` attribute value to the string in the second column on the same row as the matching string, and return otherwise. ‖ Event type ‖ Legacy event type ‖ | *"animationend"* | *"webkitAnimationEnd"* | | *"animationiteration"* | *"webkitAnimationIteration"* | | *"animationstart"* | *"webkitAnimationStart"* | | *"transitionend"* | *"webkitTransitionEnd"* |
 if CallAUserObjectsOperation($c, $n, $a, $t) throws $x then
   Call a user object's operation with $c, $n, $a, and $t. If this throws an exception _$x_:
-if legacyOutputDidListenersThrowFlag is present then set legacyOutputDidListenersThrowFlag = true
+if legacyOutputDidListenersThrowFlag is present then set legacyOutputDidListenersThrowFlag.[[value]] = true
   Set _legacyOutputDidListenersThrowFlag_ if given.
 set $e.[[dispatch flag]] = false; set $e.[[stop propagation flag]] = false; set $e.[[stop immediate propagation flag]] = false
   Unset $e:single's dispatch flag, stop propagation flag, and stop immediate propagation flag.
@@ -691,7 +691,9 @@ return ElementChildrenOf(thisObject)
 
 [host]
 concept-node-insert-ext: host operation TheAlgorithmsOfAllTexts(purpose)
+# Which of two objects is older, for nodes that are in no tree together, and whether somebody wants the times of tasks: “start recording task time if needed” is in the editor's draft of Long Animation Frames alone.
 dom-node-comparedocumentposition: host operation WasCreatedBefore(a, b)
+concept-event-fire: host operation StartRecordingTaskTime(settingsObject)
 concept-event-create: host operation UnsafeSharedCurrentTime()
 
 [definitions]

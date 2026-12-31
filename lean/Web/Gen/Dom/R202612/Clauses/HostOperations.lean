@@ -21,6 +21,13 @@ def «WasCreatedBefore» : Alg :=
     quantities := true,
     body := .hostDefined }
 
+def «StartRecordingTaskTime» : Alg :=
+  { id := n%"StartRecordingTaskTime",
+    clause := n%"concept-event-fire",
+    params := [{ name := n%"settingsObject" }],
+    quantities := true,
+    body := .hostDefined }
+
 def «UnsafeSharedCurrentTime» : Alg :=
   { id := n%"UnsafeSharedCurrentTime",
     clause := n%"concept-event-create",

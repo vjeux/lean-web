@@ -97,10 +97,38 @@ def headers_and_responses (R : Ready) : Bool := isTrueInAWindow R "
     response.status === 201 && response.statusText === 'made' && response.ok && response.headers.get('A') === 'b' && response.body === null &&
     refuses(() => Response.error().headers.append('a', 'b')) && refuses(() => headers.append('a b', 'c'))" matches .ok true
 
+/-- spec 020 FR1, spec 002 FR1 (DOM §6.2, `firstChild()` and its neighbours; §4.5 `importNode()`, step 5.3; §4.4 `compareDocumentPosition()`, step 6): a walker gives the child that it goes to, or null, a node is imported with options that
+name no registry, and an attribute without an element has its place beside every other node, which is the other one when both are asked the other way round. -/
+def walkers_and_imports (R : Ready) : Bool := isTrueInAWindow R "
+  const xml = document.implementation.createDocument('urn:x', 'r'), r = xml.documentElement;
+  for (const name of ['a', 'b', 'c']) r.appendChild(xml.createElementNS('urn:x', name));
+  const walker = xml.createTreeWalker(r), names = [walker.firstChild(), walker.nextSibling(), walker.nextSibling(), walker.nextSibling(), walker.firstChild(), walker.previousSibling()].map((n) => n && n.nodeName);
+  walker.currentNode = r;
+  const last = walker.lastChild().nodeName, whole = document.importNode(r, {}), own = document.importNode(r, { selfOnly: true });
+  const a = document.createAttribute('a'), b = document.createAttribute('b'), other = (x, y) => (x.compareDocumentPosition(y) & 33) === 33 && ((x.compareDocumentPosition(y) ^ y.compareDocumentPosition(x)) & 6) === 6;
+  names.join() === 'a,b,c,,,b' && last === 'c' && whole.childNodes.length === 3 && whole.ownerDocument === document && own.childNodes.length === 0 && other(a, b) && other(a, r) && other(document, a)" matches .ok true
+
+/-- What dispatching an event at a new object without a tree gives, and the Record that was given for the flag which the steps set, afterwards, when its listener is what an expression gives. -/
+def dispatched (R : Ready) (listener : String) : Except String (Bool × Bool) := do
+  let r ← (Live.new R "Window").mapError (·.why)
+  let (.obj target, r) ← gives R r s!"var target = new EventTarget; target.addEventListener('a', {listener}); target" | .error "no target"
+  let (.obj event, r) ← gives R r "new Event('a')" | .error "no event"
+  let .record context := r.context | .error "no context"
+  let (flag, σ) := M.alloc r.store n%"Record" [(n%"value", .bool false)]
+  match activate R.program n%"Dispatch" [.obj event, .obj target, .absent, .record flag] σ with
+  | .error why => .error (shown why)
+  | .ok (frame, σ) => match Machine.run budget R.program (host R.source r.agent) ⟨[frame], [context], r.agent, σ, r.state, 0⟩ [] with
+    | .done v c _ => return (v matches .bool true, M.field c.store flag n%"value" matches .bool true)
+    | .stop why c _ => .error (shown why ++ whereItWas c.frames)
+    | _ => .error "the steps don't end"
+
+/-- spec 020 FR1 (DOM §2.9, inner invoke, step 2.13.2): whoever dispatches an event can ask afterwards whether a listener has thrown, as Indexed Database does (“If _legacyOutputDidListenersThrowFlag_ is true, then run abort a transaction”). -/
+def a_listener_that_throws_is_told (R : Ready) : Bool := dispatched R "() => { throw 1; }" matches .ok (true, true) && dispatched R "() => {}" matches .ok (true, false)
+
 /-- What has to be so of a realm, each by its name. The compiled program answers them for the suite `idl` (`held/<name>`), and no `#guard` asks here: Lean would have to interpret what links every
 algorithm of ECMA-262 and of the web, which takes stock Lean four minutes and the program a second. -/
 def all : List (String × (Ready → Bool)) :=
   [("a_page_keeps_the_functions_of_a_table", a_page_keeps_the_functions_of_a_table), ("names_of_attributes_in_a_processing_instruction", names_of_attributes_in_a_processing_instruction),
-    ("equal_nodes", equal_nodes), ("headers_and_responses", headers_and_responses)]
+    ("equal_nodes", equal_nodes), ("headers_and_responses", headers_and_responses), ("walkers_and_imports", walkers_and_imports), ("a_listener_that_throws_is_told", a_listener_that_throws_is_told)]
 
 end Run.InterfacesTest

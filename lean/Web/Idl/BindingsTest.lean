@@ -129,6 +129,10 @@ theorem algorithms_for_a_purpose :
         | (b, σ) => ([(a, b), (b, a), (a, a)].map fun (x, y) => match ask S n%"WasCreatedBefore" [.obj x, .obj y] σ a with | some (.bool b, _) => some b | _ => none) = [some true, some false, some false]) := by
   decide +kernel
 
+/-- spec 020 FR1 (DOM §2.10, step 1): nobody records how long a task takes, so there are no steps for that, whatever the settings object is, and an object that is none has no answer. -/
+theorem no_task_is_timed (S : Source) (settings : Ref) (σ : M.Store) (agent : Ref) :
+    ask S n%"StartRecordingTaskTime" [.record settings] σ agent = some (.null, σ) ∧ ask S n%"StartRecordingTaskTime" [.obj settings] σ agent = none := ⟨rfl, rfl⟩
+
 /-! ## Types -/
 
 set_option exponentiation.threshold 500 in

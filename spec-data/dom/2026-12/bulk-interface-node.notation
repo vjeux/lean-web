@@ -128,7 +128,7 @@ clause dom-node-comparedocumentposition: The `compareDocumentPosition`(_other_) 
         for each attr in node2.[[attribute list]]
           if AreEqualNodes(attr, attr1) is true then return 0x20 + 0x02
           if AreEqualNodes(attr, attr2) is true then return 0x20 + 0x04
-    if node1 is null or node2 is null or Root(node1) is not Root(node2) then return 0x01 + 0x20 + AnOrderOfDisconnectedNodes(node1, node2)
+    if node1 is null or node2 is null or Root(node1) is not Root(node2) then return 0x01 + 0x20 + AnOrderOfDisconnectedNodes(other, thisObject)
     if IsAncestor(node1, node2) is true and attr1 is null or node1 is node2 and attr2 is not null then return 0x08 + 0x02
     if IsDescendant(node1, node2) is true and attr2 is null or node1 is node2 and attr1 is not null then return 0x10 + 0x04
     if IsPreceding(node1, node2) is true then return 0x02

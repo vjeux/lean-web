@@ -92,11 +92,6 @@ prose potential-event-target: A potential event target is null or an `EventTarge
     if value is null or value is an Object with slot [[EventTarget]] then return true
     return false
 
-helper concept-event-fire: “the result of calling start recording task time if needed”, which the text links to a definition of Long Animation Frames: its editor's draft has it, and none of its published versions. So a run stops there, unless the program has the operation
-
-  operation StartRecordingTaskTime(settingsObject)
-    return StartRecordingTaskTimeIfNeeded(settingsObject)
-
 prose interface-event: Initially the attribute must be initialized to `NONE`.
 
   fields Event

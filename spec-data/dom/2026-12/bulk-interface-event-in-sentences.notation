@@ -1,9 +1,0 @@
-clause interface-event/prose-6: The `cancelBubble` setter steps are to
-
-  operation set Event.cancelBubbleOfInterfaceEventProse6(thisObject, givenValue)
-    if givenValue is true then set thisObject.[[stop propagation flag]] = true
-
-clause interface-event/prose-7: The `returnValue` setter steps are to
-
-  operation set Event.returnValueOfInterfaceEventProse7(thisObject, givenValue)
-    if givenValue is false then perform SetTheCanceledFlag(thisObject)

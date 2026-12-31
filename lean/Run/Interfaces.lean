@@ -175,8 +175,7 @@ def ofHTMLForDOM : List Alg := [
   queueAMicrotask,
   -- Trusted Types §3.8: “If _newValue_ is a string, return _newValue_”, which the steps come to where no policy asks for a trusted type, and no object here is one.
   { operation n%"GetTrustedTypeCompliantAttributeValue" [n%"attributeName", n%"attributeNs", n%"element", n%"newValue"] [.return_ 1 (var n%"newValue")] with completion := true },
-  -- Nobody asks here for the times of tasks (Long Animation Frames), and there is no console that a page sees.
-  operation n%"StartRecordingTaskTimeIfNeeded" [n%"settingsObject"] [.return_ 1 null],
+  -- There is no console that a page sees, and nobody asks here for the times of listeners (Event Timing).
   nothing n%"RecordTimingInfoForEventListener" [n%"event", n%"listener"], nothing n%"ReportAWarningToTheConsole" [n%"message"],
   operation n%"RealmOf" [n%"settingsObject"] [.return_ 1 (.field (var n%"settingsObject") n%"realm")],
   -- “The `document` getter steps are to return this's associated `Document`” (§7.2.2).
@@ -231,6 +230,8 @@ def setAnEventHandler : Alg := operation n%"SetAnEventHandlerIDLAttribute" [n%"t
 /-- What no program of a text declares yet, and the host of a page does: values that are unique, and the queue of microtasks. And High Resolution Time (§4), which nobody has written yet: here everything happens at
 the time origin. -/
 def ofLater : List Alg := [
+  -- “Report an exception” (HTML §8.1.4.6) for a global object without an `error` event, whose class nobody has written yet: of what is behind that, “the user agent may report _exception_ to a developer console”, and here there is none.
+  nothing n%"ReportAnException" [n%"exception", n%"global"],
   Host.Test.atomic n%"NewUniqueInternalValue" [], Host.Test.atomic n%"UnsafeSharedCurrentTime" [],
   Host.Test.atomic n%"EnqueueAMicrotask" [n%"microtask"], Host.Test.atomic n%"HasAMicrotask" [], Host.Test.atomic n%"DequeueAMicrotask" [],
   operation n%"RelativeHighResolutionCoarseTime" [n%"time", n%"global"] [.return_ 1 (.prim .toNumber [var n%"time"])],

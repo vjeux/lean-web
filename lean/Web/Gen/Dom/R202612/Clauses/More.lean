@@ -239,13 +239,6 @@ def «IsAPotentialEventTarget» : Alg :=
           [.return_ 0x0100 (.lit (.bool true))] [],
         .return_ 0x02 (.lit (.bool false))] }
 
-def «StartRecordingTaskTime» : Alg :=
-  { id := n%"StartRecordingTaskTime",
-    clause := n%"concept-event-fire",
-    params := [{ name := n%"settingsObject" }],
-    quantities := true,
-    body := .steps [.return_ 0x01 (.call n%"StartRecordingTaskTimeIfNeeded" [.var n%"settingsObject"])] }
-
 def «get CustomEvent.detail» : Alg :=
   { id := n%"get CustomEvent.detail",
     clause := n%"dom-customevent-detail",

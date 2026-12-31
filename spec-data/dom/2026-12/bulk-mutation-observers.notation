@@ -30,7 +30,7 @@ clause add-transient-registered-observers: To add transient registered observers
       if registered is a transient registered observer then let source = registered.[[source]] else let source = registered
       if some one in node.[[registered observer list]] satisfies (one is a transient registered observer and one.[[source]] is source) then continue
       #append(transient registered observer { [[observer]]: observer, [[options]]: source.[[options]], [[source]]: source }, node.[[registered observer list]])
-      #append(node, observer.[[transient node set]])
+      perform AddToSet(node, observer.[[transient node set]])
       perform AddToSet(observer, #agentRecord().[[pending mutation observers]])
       perform QueueAMutationObserverMicrotask()
 

@@ -23,21 +23,6 @@ def «Node.getRootNode» : Alg :=
           [.return_ 0x0100 (.call n%"Root" [.var n%"thisObject"])],
         .return_ 0x02 (.lit (.enum n%"unused"))] }
 
-def «set Node.textContentOfInterfaceNodeProse29» : Alg :=
-  { id := n%"set Node.textContentOfInterfaceNodeProse29",
-    clause := n%"interface-node/prose-29",
-    params := [{ name := n%"thisObject" }, { name := n%"givenValue" }],
-    returns := .either [.completion .normal .any, .completion .throw_ .any],
-    completion := true,
-    quantities := true,
-    body := .steps
-      [
-        .perform 0x01
-          (.returnIfAbrupt
-            (.call n%"SetTextContent"
-              [.var n%"thisObject", .call n%"NullToEmptyString" [.var n%"givenValue"]])),
-        .return_ 0x02 (.lit (.enum n%"unused"))] }
-
 def «Node.isEqualNode» : Alg :=
   { id := n%"Node.isEqualNode",
     clause := n%"dom-node-isequalnode",

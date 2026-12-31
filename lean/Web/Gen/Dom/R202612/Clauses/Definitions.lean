@@ -174,7 +174,8 @@ def «InitializeAttributes» : Alg :=
         .forEach 0x01 n%"name" (.call n%"PairsOf" [.var n%"attributes"])
           [
             .lets 0x01 [n%"name", n%"value"] (.var n%"name"),
-            .act 0x0101 .setFieldNamed [.var n%"event", .var n%"name", .var n%"value"]],
+            .perform 0x0101
+              (.call n%"InitializeTheAttribute" [.var n%"event", .var n%"name", .var n%"value"])],
         .return_ 0x02 (.lit (.enum n%"unused"))] }
 
 def «Inherits» : Alg :=

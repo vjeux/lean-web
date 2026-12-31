@@ -187,6 +187,24 @@ Each entry gives: the reference and the clause or API, what the reference does, 
 - **Approval**: vjeux's rule above, Dec 28 2026, as the decisions inbox applied it to the web the same day. Coordinator's decision that it covers this place: Dec 31 2026.
 - **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`.
 
+### `firstChild()` and its three neighbours of a `TreeWalker` return what they find (DOM §6.2)
+
+- **The reference**: their steps are to "traverse children with this", or siblings, and nothing says that the method returns the result, which the IDL declares.
+- **Here** ([result-of-traversing-children](docs/spec-issues/result-of-traversing-children.md)): each returns it. The corrections are in `spec-data/dom/2026-12/corrections.txt`, and hold in every profile.
+- **Why**: read as written, the methods have no value, and no program could use them.
+- **All three browsers** return it: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, run on Dec 31 2026.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`, and `walkers_and_imports` in `lean/Run/InterfacesTest.lean`.
+
+### `importNode()` asks only a registry that is there whether it is scoped (DOM §4.5, step 5.3)
+
+- **The reference**: with a dictionary that names no registry, _registry_ is null at this step, which asks for its is scoped.
+- **Here** ([importing-without-a-registry](docs/spec-issues/importing-without-a-registry.md)): null is not asked, as in `attachShadow()`. The correction is in `spec-data/dom/2026-12/corrections.txt`, and holds in every profile.
+- **Why**: read as written, `importNode(node, {})` has no meaning.
+- **All three browsers** copy the node: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, run on Dec 31 2026.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`, and `walkers_and_imports` in `lean/Run/InterfacesTest.lean`.
+
 ### Nodes of one type are compared, whatever they implement (DOM §4.4, a node equals a node)
 
 - **The reference**: they are equal only when both "implement the same interfaces", so that no `XMLDocument` equals a `Document`, and no shadow root a document fragment.

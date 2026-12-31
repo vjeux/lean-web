@@ -99,6 +99,7 @@ def «Document.importNode» : Alg :=
             .if_ 0x0503
               (.and
                 [
+                  .not (.is (.var n%"registry") (.lit .null)),
                   .is (.field (.var n%"registry") n%"is scoped") (.lit (.bool false)),
                   .not
                     (.is (.var n%"registry")

@@ -46,6 +46,10 @@ interface-event/prose-4 steps concept-event-dispatch
   When an event is dispatched to an object that participates in a tree it
 interface-event/prose-5 head
   Each event has the following associated flags that are all initially
+interface-event/prose-6 steps dom-event-cancelbubble
+  The `cancelBubble` setter steps are to set this's stop propagation flag
+interface-event/prose-7 steps dom-event-returnvalue
+  The `returnValue` setter steps are to set the canceled flag with this if
 interface-customevent/prose-1 reader
   Events using the `CustomEvent` interface can be used to carry custom
 constructing-events/requirement-1 out it says how standards are to be written
@@ -80,8 +84,8 @@ aborting-ongoing-activities/prose-3 out it says how standards are to be written
   APIs that do not return promises can either react in an equivalent manner
 aborting-ongoing-activities/prose-4 out it says how standards are to be written
   APIs that require more granular control could extend both
-abort-signal-garbage-collection/requirement-1 out how long something takes is not part of what a program does
-  A non-aborted dependent `AbortSignal` object must not be garbage
+abort-signal-garbage-collection/requirement-1 steps create-a-dependent-abort-signal
+  #eb2ecede9a21baac
 abortcontroller-api-integration/requirement-1 out it says how standards are to be written
   Any web platform API using promises to represent operations that can be
 abortcontroller-api-integration/prose-1 out it says how standards are to be written
@@ -208,6 +212,8 @@ interface-node/prose-27 steps dom-node-nodename
   `DocumentFragment`
 interface-node/prose-28 steps dom-node-nodename
   *"#document-fragment"*.
+interface-node/prose-29 steps dom-node-textcontent
+  The `textContent` setter steps are to, if the given value is null, act as
 interface-node/prose-30 steps concept-node-equals
   _A_ and _B_ implement the same interfaces.
 interface-node/prose-31 steps concept-node-equals

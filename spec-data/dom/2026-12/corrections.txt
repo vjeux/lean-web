@@ -22,6 +22,41 @@ correction pre-remove-steps-of-an-iterator
   becomes
     perform RunTheNodeIteratorPreRemoveSteps(iterator, node)
 
+correction result-of-traversing-children
+  in dom-treewalker-firstchild TreeWalker.firstChild
+  step 1
+    perform ? TraverseChildren(thisObject, "first")
+  becomes
+    return ? TraverseChildren(thisObject, "first")
+
+correction result-of-traversing-children
+  in dom-treewalker-lastchild TreeWalker.lastChild
+  step 1
+    perform ? TraverseChildren(thisObject, "last")
+  becomes
+    return ? TraverseChildren(thisObject, "last")
+
+correction result-of-traversing-children
+  in dom-treewalker-nextsibling TreeWalker.nextSibling
+  step 1
+    perform ? TraverseSiblings(thisObject, "next")
+  becomes
+    return ? TraverseSiblings(thisObject, "next")
+
+correction result-of-traversing-children
+  in dom-treewalker-previoussibling TreeWalker.previousSibling
+  step 1
+    perform ? TraverseSiblings(thisObject, "previous")
+  becomes
+    return ? TraverseSiblings(thisObject, "previous")
+
+correction importing-without-a-registry
+  in dom-document-importnode Document.importNode
+  step 5.3
+    if registry.[[is scoped]] is false and registry is not thisObject.[[custom element registry]] then return ThrowCompletion(NewDOMException("NotSupportedError"))
+  becomes
+    if registry is not null and registry.[[is scoped]] is false and registry is not thisObject.[[custom element registry]] then return ThrowCompletion(NewDOMException("NotSupportedError"))
+
 correction equal-nodes-of-different-interfaces
   in concept-node-equals AreEqualNodes
   step 1

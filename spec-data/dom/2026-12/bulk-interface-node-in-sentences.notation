@@ -3,11 +3,6 @@ clause dom-node-getrootnode: The `getRootNode`(_options_) method steps are to
   operation Node.getRootNode(thisObject, options)
     if options["composed"] is true then return ShadowIncludingRoot(thisObject) else return Root(thisObject)
 
-clause interface-node/prose-29: The `textContent` setter steps are to,
-
-  operation set Node.textContentOfInterfaceNodeProse29(thisObject, givenValue)
-    perform ? SetTextContent(thisObject, NullToEmptyString(givenValue))
-
 clause dom-node-isequalnode: The `isEqualNode`(_otherNode_) method steps are to
 
   operation Node.isEqualNode(thisObject, otherNode)

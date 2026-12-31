@@ -64,10 +64,9 @@ def «TreeWalker.firstChild» : Alg :=
     quantities := true,
     body := .steps
       [
-        .perform 0x01
+        .return_ 0x01
           (.returnIfAbrupt
-            (.call n%"TraverseChildren" [.var n%"thisObject", .lit (.string u%"first")])),
-        .return_ 0x02 (.lit (.enum n%"unused"))] }
+            (.call n%"TraverseChildren" [.var n%"thisObject", .lit (.string u%"first")]))] }
 
 def «TreeWalker.lastChild» : Alg :=
   { id := n%"TreeWalker.lastChild",
@@ -78,10 +77,9 @@ def «TreeWalker.lastChild» : Alg :=
     quantities := true,
     body := .steps
       [
-        .perform 0x01
+        .return_ 0x01
           (.returnIfAbrupt
-            (.call n%"TraverseChildren" [.var n%"thisObject", .lit (.string u%"last")])),
-        .return_ 0x02 (.lit (.enum n%"unused"))] }
+            (.call n%"TraverseChildren" [.var n%"thisObject", .lit (.string u%"last")]))] }
 
 def «TreeWalker.nextSibling» : Alg :=
   { id := n%"TreeWalker.nextSibling",
@@ -92,10 +90,9 @@ def «TreeWalker.nextSibling» : Alg :=
     quantities := true,
     body := .steps
       [
-        .perform 0x01
+        .return_ 0x01
           (.returnIfAbrupt
-            (.call n%"TraverseSiblings" [.var n%"thisObject", .lit (.string u%"next")])),
-        .return_ 0x02 (.lit (.enum n%"unused"))] }
+            (.call n%"TraverseSiblings" [.var n%"thisObject", .lit (.string u%"next")]))] }
 
 def «TreeWalker.previousSibling» : Alg :=
   { id := n%"TreeWalker.previousSibling",
@@ -106,9 +103,8 @@ def «TreeWalker.previousSibling» : Alg :=
     quantities := true,
     body := .steps
       [
-        .perform 0x01
+        .return_ 0x01
           (.returnIfAbrupt
-            (.call n%"TraverseSiblings" [.var n%"thisObject", .lit (.string u%"previous")])),
-        .return_ 0x02 (.lit (.enum n%"unused"))] }
+            (.call n%"TraverseSiblings" [.var n%"thisObject", .lit (.string u%"previous")]))] }
 
 end Web.Gen.Dom.R202612

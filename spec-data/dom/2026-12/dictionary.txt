@@ -953,8 +953,6 @@ throw $a
   ⟦append⟧(infra#list-append) $a to $b.
 #append($a, $b.[[record queue]])
   ⟦Enqueue⟧(infra#queue-enqueue) $a to $b's ⟦record queue⟧(#concept-mo-queue).
-#append($a, $b.[[transient node set]])
-  ⟦Append⟧(infra#set-append) a weak reference to $a to $b's ⟦transient node set⟧(#mutationobserver-transient-node-set).
 #append($a, thisObject.[[node list]])
   ⟦Append⟧(infra#list-append) a weak reference to $a to ⟦this⟧(webidl#this)'s ⟦node list⟧(#mutationobserver-node-list).
 #append(event path item { [[invocation target]]: $b, [[invocation-target-in-shadow-tree]]: $c, [[shadow-adjusted target]]: $d, [[relatedTarget]]: $e, [[touch target list]]: $f, [[root-of-closed-tree]]: $g, [[slot-in-closed-tree]]: $h }, $a)
@@ -1249,7 +1247,7 @@ if $a is null or $a is $b.[[root]] or $a is $b.[[current]] then return null
   If $a is null, $b's ⟦root⟧(#concept-traversal-root), or $b's ⟦current⟧(#treewalker-current), then return null.
 if $a is null or $a is $b.[[root]] then return null
   If $a is null or $b's ⟦root⟧(#concept-traversal-root), then return null.
-if $a is null or $b is null or Root($a) is not Root($b) then return 0x01 + 0x20 + AnOrderOfDisconnectedNodes($a, $b)
+if $a is null or $b is null or Root($a) is not Root($b) then return 0x01 + 0x20 + AnOrderOfDisconnectedNodes(other, thisObject)
   If $a or $b is null, or $a's ⟦root⟧(#concept-tree-root) is not $b's ⟦root⟧(#concept-tree-root), then return the result of adding ⟦`DOCUMENT_POSITION_DISCONNECTED`⟧(#dom-node-document_position_disconnected), ⟦`DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC`⟧(#dom-node-document_position_implementation_specific), and either ⟦`DOCUMENT_POSITION_PRECEDING`⟧(#dom-node-document_position_preceding) or ⟦`DOCUMENT_POSITION_FOLLOWING`⟧(#dom-node-document_position_following), with the constraint that this is to be consistent, together.
 if $a is null then perform MapRemove(#agentRecord().[[active custom element constructor map]], $b)
   If $a is null, then ⟦remove⟧(infra#map-remove) the ⟦surrounding agent⟧(ecma262#surrounding-agent)'s ⟦active custom element constructor map⟧(html#active-custom-element-constructor-map)[$b].
@@ -1257,7 +1255,7 @@ if $a is null then set $a = FirstChild($b) else set $a = NextSibling($a)
   If $a is null, then set it to $b's ⟦first child⟧(#concept-tree-first-child); otherwise to $a's ⟦next sibling⟧(#concept-tree-next-sibling).
 if $a is one of ($c, $d, $e, $f) and IsAWindowOrItsOutermostNodes($b) is true then return true
   Return true if all of the following are true: • $a is one of $c, $d, $e, or $f. • $b is a ⟦`Window`⟧(html#window) object, or is a ⟦node⟧(#concept-node) whose ⟦node document⟧(#concept-node-document) is $b, or is a ⟦node⟧(#concept-node) whose ⟦node document⟧(#concept-node-document)'s ⟦document element⟧(#document-element) is $b, or is a ⟦node⟧(#concept-node) whose ⟦node document⟧(#concept-node-document)'s ⟦body element⟧(html#the-body-element-2) is $b.
-if $a is present then set $a = true
+if $a is present then set $a.[[value]] = true
   Set $a if given.
 if $a is true then set thisObject.[[end]] = thisObject.[[start]] else set thisObject.[[start]] = thisObject.[[end]]
   The ⟦`collapse`($a)⟧(=dom-range-collapse) method steps are to, if $a is true, set ⟦end⟧(#concept-range-end) to ⟦start⟧(#concept-range-start); otherwise set ⟦start⟧(#concept-range-start) to ⟦end⟧(#concept-range-end).
@@ -1681,8 +1679,6 @@ perform ? SetAnExistingAttributeValue($a, $b)
   ⟦Set an existing attribute value⟧(#set-an-existing-attribute-value) with $a and $b.
 perform ? SetTextContent($a, NullToEmptyString(givenValue))
   The ⟦`textContent`⟧(#dom-node-textcontent) setter steps are to, if the given value is null, act as if it was the empty string instead, and then run ⟦set text content⟧(#set-text-content) with $a and the given value.
-perform ? SetTextContent(thisObject, NullToEmptyString(givenValue))
-  The ⟦`textContent`⟧(#dom-node-textcontent) setter steps are to, if the given value is null, act as if it was the empty string instead, and then run ⟦set text content⟧(#set-text-content) with ⟦this⟧(webidl#this) and the given value.
 perform ? SetTheEnd($a, $b, $c)
   The ⟦`setEnd`($b, $c)⟧(=dom-range-setend) method steps are to ⟦set the end⟧(#concept-range-bp-set) of $a to ⟦boundary point⟧(#concept-range-bp) ($b, $c).
   ⟦Set the end⟧(#concept-range-bp-set) of $a to ⟦boundary point⟧(#concept-range-bp) ($b, $c).
@@ -1708,6 +1704,8 @@ perform AddToSet($a, #agentRecord().[[pending mutation observers]])
 perform AddToSet($a, $b)
   ⟦Append⟧(infra#set-append) $a to $b.
   ⟦append⟧(infra#set-append) $a to $b.
+perform AddToSet($a, $b.[[transient node set]])
+  ⟦Append⟧(infra#set-append) a weak reference to $a to $b's ⟦transient node set⟧(#mutationobserver-transient-node-set).
 perform AddTransientRegisteredObservers($a, $b)
   ⟦Add transient registered observers⟧(#add-transient-registered-observers) given $a and $b.
 perform Adopt($a, $b)

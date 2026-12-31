@@ -18,10 +18,11 @@ import Web.Ops
 * `OwnStringKeysInOrder ( O )`: “each own property key _P_ of _O_ that is a String, in ascending chronological order of property creation” (§3.9.6), for a legacy platform object, whose
   array indices are among them.
 
-And two that DOM's steps ask for (`spec-data/dom/`):
+And three that DOM's steps ask for (`spec-data/dom/`):
 
 * `TheAlgorithmsOfAllTexts ( purpose )`: what the texts define for one purpose of the DOM Standard, “insertion steps” or “get the parent”.
 * `WasCreatedBefore ( a, b )`: which of two objects is older, for `compareDocumentPosition` of nodes that are in no tree together.
+* `StartRecordingTaskTime ( settingsObject )`: the steps that record how long a task took, or null when nobody wants to know (DOM §2.10, step 1). Nobody does: only the editor's draft of Long Animation Frames has these steps.
 
 `bindings` has them by their names, and is one place that every text's program gets them from (`Web.environment`).
 -/
@@ -214,6 +215,8 @@ def bindings (S : Source) (agent : Ref) (alg : AlgId) (args : List (Value M)) : 
       (n%"PerformTheMethodSteps", fun σ => runTheMethodSteps S operation this (M.elems σ values) σ)]
   | [.obj O] => called alg [
       (n%"OwnStringKeysInOrder", ownStringKeysInOrder O)]
+  | [.record _] => called alg [
+      (n%"StartRecordingTaskTime", pure .null)]
   | _ => none
 where
   /-- The one with a name, of some operations. -/

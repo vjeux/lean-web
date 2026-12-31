@@ -100,7 +100,8 @@ def «AddTransientRegisteredObservers» : Alg :=
                 .record n%"transient registered observer" [n%"observer", n%"options", n%"source"]
                   [.var n%"observer", .field (.var n%"source") n%"options", .var n%"source"],
                 .field (.var n%"node") n%"registered observer list"],
-            .act 0x0106 .append [.var n%"node", .field (.var n%"observer") n%"transient node set"],
+            .perform 0x0106
+              (.call n%"AddToSet" [.var n%"node", .field (.var n%"observer") n%"transient node set"]),
             .perform 0x0107
               (.call n%"AddToSet"
                 [.var n%"observer", .field (.prim .agentRecord []) n%"pending mutation observers"]),

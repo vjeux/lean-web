@@ -265,7 +265,8 @@ clause dom-eventtarget-dispatchevent: The `dispatchEvent`(_event_) method steps 
     set event.[[isTrusted]] = false
     return Dispatch(event, thisObject)
 
-# Dispatching events (§2.9).
+# Dispatching events (§2.9). “_legacyOutputDidListenersThrowFlag_” is an output of these steps: whoever dispatches reads it afterwards (Indexed Database, “fire a success event”). An algorithm here has only one output, so whoever wants
+# this one gives a Record for it, whose [[value]] is *false* and becomes *true* when a listener has thrown.
 
 clause concept-event-dispatch: To dispatch _event_ (an event) to _target_ (an `EventTarget` object), given an optional _legacyTargetOverrideFlag_ and an optional _legacyOutputDidListenersThrowFlag_:
 
@@ -381,7 +382,7 @@ clause concept-event-listener-inner-invoke: To inner invoke, given _event_ (an e
       if listenerGlobal is an Object with slot [[Window]] then perform RecordTimingInfoForEventListener(event, listener)
       if CallAUserObjectsOperation(listener.[[callback]], "handleEvent", « event », event.[[currentTarget]]) throws exception then
         perform ReportAnException(exception, CallbackGlobal(listener.[[callback]]))
-        if legacyOutputDidListenersThrowFlag is present then set legacyOutputDidListenersThrowFlag = true
+        if legacyOutputDidListenersThrowFlag is present then set legacyOutputDidListenersThrowFlag.[[value]] = true
       set event.[[in passive listener flag]] = false
       if listenerGlobal is an Object with slot [[Window]] then set listenerGlobal.[[current event]] = currentEvent
       if event.[[stop immediate propagation flag]] is true then break
