@@ -740,25 +740,9 @@ impl compare::Sides for Sides {
         Ok((case, compared))
     }
 
-    /// Whether both read it, and what they find.
     fn compare(&mut self, case: &Case) -> Result<Compared> {
         let (ours, theirs) = self.ask(case)?;
-        let is_refused = is_refused(&ours.chunks);
-        let what = match (ours.ended.as_str(), theirs.ended.as_str()) {
-            ("done", "error.InvalidOrder" | "error.InvalidMetadata") if is_refused => {
-                return Ok(Compared::Known("rfc9841/chunks-in-another-order"));
-            }
-            ("done", "done") if is_refused => "order of chunks",
-            _ if ours.is(&theirs) => return Ok(Compared::Alike(ours.ended)),
-            ("done", "done") => "content",
-            _ => "end",
-        };
-        let shown = |file: &File| conformance::excerpt(&format!("{file:?}"));
-        Ok(Compared::Different(Difference {
-            what: what.to_string(),
-            ours: shown(&ours),
-            theirs: shown(&theirs),
-        }))
+        Ok(judged(&ours, &theirs))
     }
 
     fn kind(case: &Case) -> String {
@@ -772,6 +756,22 @@ impl compare::Sides for Sides {
     fn bytes(case: &mut Case) -> &mut Vec<u8> {
         &mut case.data.0
     }
+}
+
+/// Whether both read it, and what they find.
+fn judged(ours: &File, theirs: &File) -> Compared {
+    let is_refused = is_refused(&ours.chunks);
+    let what = match (ours.ended.as_str(), theirs.ended.as_str()) {
+        ("done", "error.InvalidOrder" | "error.InvalidMetadata") if is_refused => {
+            return Compared::Known("rfc9841/chunks-in-another-order");
+        }
+        ("done", "done") if is_refused => "order of chunks",
+        _ if ours.is(theirs) => return Compared::Alike(ours.ended.clone()),
+        ("done", "done") => "content",
+        _ => "end",
+    };
+    let shown = |file: &File| conformance::excerpt(&format!("{file:?}"));
+    Compared::Different(Difference { what: what.to_string(), ours: shown(ours), theirs: shown(theirs) })
 }
 
 #[cfg(test)]
@@ -825,5 +825,54 @@ mod tests {
         ] {
             assert_eq!(is_refused(chunks), is_one, "{chunks:?}");
         }
+    }
+
+    /// spec 004 FR6, spec 062 FR5: of two files that are the same but for one thing this says so: a byte, a field, a check value, a resource that is hidden or is not there, and an error on one side.
+    #[test]
+    fn other_files_are_refused() {
+        let resource = Resource {
+            data: Hex(b"x".to_vec()),
+            hidden: false,
+            hash: Some(Hex(vec![3, 3])),
+            metadata: vec![(Hex(b"id".to_vec()), Hex(b"a".to_vec()))],
+            footer: vec![],
+        };
+        let file = |resources: Vec<Resource>, chunks: &[u8]| File {
+            ended: "done".into(),
+            metadata: vec![(Hex(b"AB".to_vec()), Hex(b"x".to_vec()))],
+            resources,
+            chunks: chunks.to_vec(),
+        };
+        let what = |ours: &File, theirs: &File| match judged(ours, theirs) {
+            Compared::Alike(_) => "alike".to_string(),
+            Compared::Known(name) => name.to_string(),
+            Compared::Different(difference) => difference.what,
+        };
+        let ours = file(vec![resource.clone()], &[1, 2, 10]);
+        assert_eq!(what(&ours, &ours), "alike");
+        for other in [
+            Resource { data: Hex(b"y".to_vec()), ..resource.clone() },
+            Resource { hidden: true, ..resource.clone() },
+            Resource { hash: None, ..resource.clone() },
+            Resource { metadata: vec![], ..resource.clone() },
+            Resource { footer: resource.metadata.clone(), ..resource.clone() },
+        ] {
+            assert_eq!(what(&ours, &file(vec![other], &[])), "content");
+        }
+        assert_eq!(what(&ours, &file(vec![], &[])), "content");
+        assert_eq!(what(&ours, &File { metadata: vec![], ..ours.clone() }), "content");
+        let error = |name: &str| File {
+            ended: format!("error.{name}"),
+            metadata: vec![],
+            resources: vec![],
+            chunks: vec![],
+        };
+        assert_eq!(what(&ours, &error("InvalidOrder")), "end");
+        assert_eq!(what(&error("order"), &ours), "end");
+        // What is known is that mbrotli refuses an order, and nothing else of such a file.
+        let other = file(vec![resource], &[1, 2, 8, 10]);
+        assert_eq!(what(&other, &error("InvalidOrder")), "rfc9841/chunks-in-another-order");
+        assert_eq!(what(&other, &error("Truncated")), "end");
+        assert_eq!(what(&other, &other), "order of chunks");
     }
 }

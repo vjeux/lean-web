@@ -48,45 +48,7 @@ impl compare::Sides for Sides {
     }
 
     fn compare(&mut self, case: &Case) -> Result<Compared> {
-        let (ours, theirs) = self.ask(case)?;
-        let output = |decoded: &Decoded| (decoded.size, decoded.crc32);
-        // Node takes what follows a member or a frame for the next one: it is asked about this one.
-        let is_one = matches!(case.format, Format::Gzip | Format::Zstd);
-        if is_one && ours.ended == "done" && ours.used < case.data.0.len() {
-            return self.compare(&cut(case, ours.used));
-        }
-        let what = match ours.ended.as_str() {
-            ended
-                if known(ended).is_some()
-                    && (theirs.seen > ours.seen || !node::is_called(ended, &theirs.ended)) =>
-            {
-                return Ok(Compared::Known(known(ended).unwrap_or_default()));
-            }
-            ended if !node::is_called(ended, &theirs.ended) => "end",
-            "done" if ours.used != theirs.used => "number of bytes used",
-            "done" | "needsInput" if output(&ours) != output(&theirs) => "output",
-            "done" | "needsInput" => return Ok(Compared::Alike(ours.ended)),
-            _ if ours.seen != theirs.seen => "place where the error is seen",
-            // The bytes before the one that shows the error ask for more, and give the same output.
-            _ => {
-                let before = cut(case, ours.seen.saturating_sub(1));
-                let is_first = ours.seen == 0;
-                match if is_first { Compared::Alike(String::new()) } else { self.compare(&before)? } {
-                    Compared::Known(name) => return Ok(Compared::Known(name)),
-                    // A part of a file may be a whole one.
-                    Compared::Alike(ended)
-                        if is_first
-                            || ended == "needsInput"
-                            || case.format == Format::ZstdFile && ended == "done" =>
-                    {
-                        return Ok(Compared::Alike(ours.ended));
-                    }
-                    Compared::Alike(_) => "end before the error",
-                    Compared::Different(difference) => return Ok(Compared::Different(difference)),
-                }
-            }
-        };
-        Ok(different(what, &ours, &theirs))
+        judged(case, &mut |case| self.ask(case))
     }
 
     fn kind(case: &Case) -> String {
@@ -96,6 +58,49 @@ impl compare::Sides for Sides {
     fn bytes(case: &mut Case) -> &mut Vec<u8> {
         &mut case.data.0
     }
+}
+
+/// What two answers about a case come to. `ask` gives both for any case: of an error the bytes before it are asked about too.
+fn judged(case: &Case, ask: &mut impl FnMut(&Case) -> Result<(Decoded, Decoded)>) -> Result<Compared> {
+    let (ours, theirs) = ask(case)?;
+    let output = |decoded: &Decoded| (decoded.size, decoded.crc32);
+    // Node takes what follows a member or a frame for the next one: it is asked about this one.
+    let is_one = matches!(case.format, Format::Gzip | Format::Zstd);
+    if is_one && ours.ended == "done" && ours.used < case.data.0.len() {
+        return judged(&cut(case, ours.used), ask);
+    }
+    let what = match ours.ended.as_str() {
+        ended
+            if known(ended).is_some()
+                && (theirs.seen > ours.seen || !node::is_called(ended, &theirs.ended)) =>
+        {
+            return Ok(Compared::Known(known(ended).unwrap_or_default()));
+        }
+        ended if !node::is_called(ended, &theirs.ended) => "end",
+        "done" if ours.used != theirs.used => "number of bytes used",
+        "done" | "needsInput" if output(&ours) != output(&theirs) => "output",
+        "done" | "needsInput" => return Ok(Compared::Alike(ours.ended)),
+        _ if ours.seen != theirs.seen => "place where the error is seen",
+        // The bytes before the one that shows the error ask for more, and give the same output.
+        _ => {
+            let before = cut(case, ours.seen.saturating_sub(1));
+            let is_first = ours.seen == 0;
+            match if is_first { Compared::Alike(String::new()) } else { judged(&before, ask)? } {
+                Compared::Known(name) => return Ok(Compared::Known(name)),
+                // A part of a file may be a whole one.
+                Compared::Alike(ended)
+                    if is_first
+                        || ended == "needsInput"
+                        || case.format == Format::ZstdFile && ended == "done" =>
+                {
+                    return Ok(Compared::Alike(ours.ended));
+                }
+                Compared::Alike(_) => "end before the error",
+                Compared::Different(difference) => return Ok(Compared::Different(difference)),
+            }
+        }
+    };
+    Ok(different(what, &ours, &theirs))
 }
 
 /// The case of `tests/profiles/` that says what Zstandard's reference decoder lets through where the text has this error: Node's section of `DIFFERENCES.md` has them.
@@ -358,5 +363,62 @@ mod tests {
         assert_eq!(serde_json::from_str::<Case>(&text).unwrap(), case);
         assert_eq!(cut(&case, 1).data.0, [0x78]);
         assert!(crate::case::read_hex("0g").is_err() && crate::case::read_hex("000").is_err());
+    }
+
+    /// spec 004 FR6, spec 062 FR5: of two answers that are the same but for one thing this says what it is: how the stream ends, how much of it was used, what came out, and where an error is seen, of which the bytes before
+    /// it are asked about too.
+    #[test]
+    fn wrong_decodings_are_refused() {
+        let answer = |ended: &str, used: usize, seen: usize| Decoded {
+            ended: ended.to_string(),
+            used,
+            seen,
+            size: 3,
+            crc32: 7,
+            output: None,
+        };
+        let case = Case { format: Format::Zlib, data: Hex(vec![0; 9]), dictionary: None };
+        // What is said of all of the data, and of less of it.
+        let ask = |whole: [&Decoded; 2], less: [&Decoded; 2]| {
+            let compared = judged(&case, &mut |own| {
+                let [ours, theirs] = if own.data.0.len() == 9 { whole } else { less };
+                Ok((ours.clone(), theirs.clone()))
+            });
+            match compared.unwrap() {
+                Compared::Alike(_) => "alike".to_string(),
+                Compared::Known(name) => name.to_string(),
+                Compared::Different(difference) => difference.what,
+            }
+        };
+        let done = answer("done", 5, 5);
+        let more = answer("needsInput", 9, 9);
+        assert_eq!(ask([&done, &done], [&more, &more]), "alike");
+        for (theirs, what) in [
+            (Decoded { used: 6, ..done.clone() }, "number of bytes used"),
+            (Decoded { size: 4, ..done.clone() }, "output"),
+            (Decoded { crc32: 8, ..done.clone() }, "output"),
+            (answer("error.window", 0, 5), "end"),
+            (more.clone(), "end"),
+        ] {
+            assert_eq!(ask([&done, &theirs], [&more, &more]), what);
+            assert_eq!(ask([&theirs, &done], [&more, &more]), what);
+        }
+        let error = answer("error.window", 0, 5);
+        assert_eq!(ask([&error, &error], [&more, &more]), "alike");
+        assert_eq!(
+            ask([&error, &answer("error.window", 0, 6)], [&more, &more]),
+            "place where the error is seen"
+        );
+        assert_eq!(ask([&error, &answer("error.checksum", 0, 5)], [&more, &more]), "end");
+        assert_eq!(ask([&error, &error], [&done, &done]), "end before the error");
+        assert_eq!(ask([&error, &error], [&more, &Decoded { size: 4, ..more.clone() }]), "output");
+        // What is known of Zstandard is that Node goes on, and not that it stops elsewhere.
+        let left = answer("error.literalsStream", 0, 5);
+        assert_eq!(ask([&left, &done], [&more, &more]), "rfc8878/literals-left-over");
+        assert_eq!(
+            ask([&left, &Decoded { seen: 4, ..left.clone() }], [&more, &more]),
+            "place where the error is seen"
+        );
+        assert_eq!(ask([&done, &left], [&more, &more]), "end");
     }
 }

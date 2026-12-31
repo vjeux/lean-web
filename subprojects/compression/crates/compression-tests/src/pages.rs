@@ -175,6 +175,26 @@ pub fn request(case: &Case, rules: &str, comes: Comes) -> serde_json::Value {
     request
 }
 
+/// What a page saw comes to, beside what it would see by the rules here for a body that comes so: how a body came in pieces is not the page's to say.
+fn judged(
+    theirs: &Seen,
+    is_stream: bool,
+    mut ours: impl FnMut(Comes) -> Result<(Seen, String)>,
+) -> Result<Compared> {
+    let (whole, ended) = ours(Comes::Whole)?;
+    if whole == *theirs {
+        return Ok(Compared::Alike(whole.ended));
+    }
+    for comes in [Comes::InPieces, Comes::ByBytes] {
+        if !is_stream && ours(comes)?.0 == *theirs {
+            return Ok(Compared::Alike(format!("{}, since it came in pieces", theirs.ended)));
+        }
+    }
+    let what = if whole.ended == theirs.ended { "output" } else { "end" };
+    let (ours, theirs) = (format!("{whole:?} for {ended}"), format!("{theirs:?}"));
+    Ok(Compared::Different(Difference { what: what.to_string(), ours, theirs }))
+}
+
 impl compare::Sides for Sides {
     type Case = Case;
 
@@ -217,18 +237,7 @@ impl compare::Sides for Sides {
 
     fn compare(&mut self, case: &Case) -> Result<Compared> {
         let theirs = self.page.ask(case)?;
-        let (ours, ended) = self.ours(case, Comes::Whole)?;
-        if ours == theirs {
-            return Ok(Compared::Alike(ours.ended));
-        }
-        for comes in [Comes::InPieces, Comes::ByBytes] {
-            if case.format.is_none() && self.ours(case, comes)?.0 == theirs {
-                return Ok(Compared::Alike(format!("{}, since it came in pieces", theirs.ended)));
-            }
-        }
-        let what = if ours.ended == theirs.ended { "output" } else { "end" };
-        let (ours, theirs) = (format!("{ours:?} for {ended}"), format!("{theirs:?}"));
-        Ok(Compared::Different(Difference { what: what.to_string(), ours, theirs }))
+        judged(&theirs, case.format.is_some(), |comes| self.ours(case, comes))
     }
 
     fn kind(case: &Case) -> String {
@@ -241,5 +250,37 @@ impl compare::Sides for Sides {
 
     fn bytes(case: &mut Case) -> &mut Vec<u8> {
         &mut case.data.0
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// spec 004 FR6, spec 062 FR5, FR16: what a page sees otherwise than the rules of its browser say is a difference: another end, another size and another check value. Only a body can have come in pieces, and then what it is
+    /// in pieces counts.
+    #[test]
+    fn what_a_page_sees_otherwise_is_refused() {
+        let seen = |ended: &str, size, crc32| Seen { ended: ended.to_string(), size, crc32 };
+        let done = seen("done", 3, 7);
+        let what = |theirs: &Seen, is_stream: bool, pieces: &Seen| {
+            let ours =
+                |comes| Ok((if comes == Comes::Whole { &done } else { pieces }.clone(), "done".to_string()));
+            match judged(theirs, is_stream, ours).unwrap() {
+                Compared::Alike(ended) => ended,
+                Compared::Known(name) => name.to_string(),
+                Compared::Different(difference) => difference.what,
+            }
+        };
+        let error = seen("error", 0, 0);
+        for is_stream in [false, true] {
+            assert_eq!(what(&done, is_stream, &done), "done");
+            assert_eq!(what(&error, is_stream, &done), "end");
+            assert_eq!(what(&seen("done", 4, 7), is_stream, &done), "output");
+            assert_eq!(what(&seen("done", 3, 8), is_stream, &done), "output");
+            assert_eq!(what(&seen("done", 2, 7), is_stream, &error), "output");
+        }
+        assert_eq!(what(&error, false, &error), "error, since it came in pieces");
+        assert_eq!(what(&error, true, &error), "end");
     }
 }

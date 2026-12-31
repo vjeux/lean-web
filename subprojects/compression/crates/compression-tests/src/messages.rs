@@ -75,6 +75,21 @@ fn read(said: &str) -> Result<Vec<Read>> {
     said.split('|').map(message).collect()
 }
 
+/// What two answers about some messages come to: how each of them ends, up to the first that is none, and what comes out.
+fn judged(ours: &[Read], theirs: &[Read]) -> Compared {
+    if ours == theirs {
+        let ended = ours.last().map_or("nothing", |(ended, ..)| ended);
+        return Compared::Alike(ended.to_string());
+    }
+    let what = match ours.iter().zip(theirs).find(|(a, b)| a != b) {
+        Some((a, b)) if a.0 != b.0 => "end of a message",
+        Some(_) => "output of a message",
+        None => "number of messages",
+    };
+    let what = what.to_string();
+    Compared::Different(Difference { what, ours: format!("{ours:?}"), theirs: format!("{theirs:?}") })
+}
+
 impl compare::Sides for Sides {
     type Case = Connection;
 
@@ -124,17 +139,7 @@ impl compare::Sides for Sides {
         let no_takeover = u8::from(connection.no_takeover);
         let question = format!("inflate {} {no_takeover} - {}", connection.bits, payloads.join(" "));
         let theirs = read(&self.theirs.ask(&question)?)?;
-        if ours == theirs {
-            let ended = ours.last().map_or("nothing", |(ended, ..)| ended);
-            return Ok(Compared::Alike(ended.to_string()));
-        }
-        let what = match ours.iter().zip(&theirs).find(|(a, b)| a != b) {
-            Some((a, b)) if a.0 != b.0 => "end of a message",
-            Some(_) => "output of a message",
-            None => "number of messages",
-        };
-        let what = what.to_string();
-        Ok(Compared::Different(Difference { what, ours: format!("{ours:?}"), theirs: format!("{theirs:?}") }))
+        Ok(judged(&ours, &theirs))
     }
 
     fn kind(connection: &Connection) -> String {
@@ -176,5 +181,27 @@ mod tests {
         let text = serde_json::to_string(&connection).unwrap();
         assert_eq!(text, r#"{"bits":9,"noTakeover":true,"payloads":["f248",""]}"#);
         assert_eq!(serde_json::from_str::<Connection>(&text).unwrap(), connection);
+    }
+
+    /// spec 004 FR6, spec 062 FR5: of two answers that are the same but for one message this says what is another one: its end, its output, or how many there are.
+    #[test]
+    fn wrong_messages_are_refused() {
+        let ours: Vec<Read> = vec![("done".to_string(), 5, 7), ("needsInput".to_string(), 0, 0)];
+        let what = |theirs: &[Read]| match judged(&ours, theirs) {
+            Compared::Different(difference) => difference.what,
+            _ => "alike".to_string(),
+        };
+        assert_eq!(what(&ours), "alike");
+        for (other, said) in [
+            (("done".to_string(), 6, 7), "output of a message"),
+            (("done".to_string(), 5, 8), "output of a message"),
+            (("needsInput".to_string(), 5, 7), "end of a message"),
+            (("error.reservedBlockType".to_string(), 5, 7), "end of a message"),
+        ] {
+            assert_eq!(what(&[other, ours[1].clone()]), said);
+        }
+        assert_eq!(what(&ours[..1]), "number of messages");
+        assert_eq!(what(&[&ours[..], &ours[..1]].concat()), "number of messages");
+        assert_eq!(what(&[]), "number of messages");
     }
 }

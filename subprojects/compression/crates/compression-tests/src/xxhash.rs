@@ -160,6 +160,14 @@ pub fn run(options: &Options) -> Result<bool> {
     })
 }
 
+fn judged(ours: String, theirs: String) -> Compared {
+    if ours == theirs {
+        Compared::Alike("the same".to_string())
+    } else {
+        Compared::Different(Difference { what: "digest".to_string(), ours, theirs })
+    }
+}
+
 impl compare::Sides for Sides {
     type Case = Input;
 
@@ -212,11 +220,7 @@ impl compare::Sides for Sides {
         let question =
             [&input.digest, key, &input.seed.unwrap_or(0).to_string(), &word(secret), &word(&input.data.0)];
         let theirs = self.theirs.ask(&question.join(" "))?;
-        Ok(if ours.digest == theirs {
-            Compared::Alike("the same".to_string())
-        } else {
-            Compared::Different(Difference { what: "digest".to_string(), ours: ours.digest, theirs })
-        })
+        Ok(judged(ours.digest, theirs))
     }
 
     /// The function, how it is keyed, and which way it goes for so many bytes.
@@ -249,6 +253,17 @@ mod tests {
         let versions = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../external/xxhash-source");
         let version = std::fs::read_dir(versions).ok()?.flatten().find(|entry| entry.path().is_dir())?;
         std::fs::read_to_string(version.path().join("tests/sanity_test_vectors.h")).ok()
+    }
+
+    /// spec 004 FR6, spec 062 FR5, FR18: a digest with another digit is another one, and so is one with fewer.
+    #[test]
+    fn wrong_digests_are_refused() {
+        let is_one =
+            |theirs: &str| matches!(judged("0baafe83".to_string(), theirs.to_string()), Compared::Alike(_));
+        assert!(is_one("0baafe83"));
+        for theirs in ["0baafe84", "1baafe83", "baafe83", "0baafe830", "", "error"] {
+            assert!(!is_one(theirs), "{theirs}");
+        }
     }
 
     /// spec 062 FR15, FR18: a line of a table is read as C has it, a digest of 128 bits with its high half first.

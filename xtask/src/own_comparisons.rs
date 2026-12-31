@@ -87,14 +87,6 @@ pub fn find(repo: &Repo, name: &str) -> Result<OwnComparison> {
 
 /// Those from before Dec 31 2026 whose lanes still owe them the test in which they refuse a wrong answer. Whoever writes it takes the line away, and none may come.
 const OWED: &[&str] = &[
-    "compression/brotli",
-    "compression/chromium",
-    "compression/firefox",
-    "compression/mbrotli",
-    "compression/messages",
-    "compression/node",
-    "compression/webkit",
-    "compression/xxhash",
     "libraries",
     "net/http2",
     "net/openssl",
@@ -312,15 +304,15 @@ mod tests {
     fn comparisons_are_shown_wrong_answers() {
         let own = |refuses: &str| {
             let line = if refuses.is_empty() { String::new() } else { format!("refuses = \"{refuses}\"\n") };
-            let name = if refuses.is_empty() { "node" } else { "drafts" };
+            let name = if refuses.is_empty() { "openssl" } else { "drafts" };
             let manifest = format!(
-                "[package]\nname = \"compression-tests\"\n[package.metadata.comparisons.{name}]\nrunner = \"x\"\n{line}\
+                "[package]\nname = \"net-tests\"\n[package.metadata.comparisons.{name}]\nrunner = \"x\"\n{line}\
                  [package.metadata.comparisons.zopfli]\nrunner = \"x\"\n{line}"
             );
             let tree = Tree::of(&[
-                ("subprojects/compression/crates/tests/Cargo.toml", &manifest),
+                ("subprojects/net/crates/tests/Cargo.toml", &manifest),
                 (
-                    "subprojects/compression/crates/tests/src/main.rs",
+                    "subprojects/net/crates/tests/src/main.rs",
                     "/// spec 062 FR5: a.\n#[test]\nfn wrong_ones() {}\nfn helper() {}\n",
                 ),
                 (
@@ -332,9 +324,9 @@ mod tests {
             let found = found.into_iter().filter(|finding| finding.path.starts_with("subprojects/"));
             found.map(|finding| finding.message).collect::<Vec<_>>()
         };
-        // `compression/node` owes it from before, and `compression/zopfli` is new.
+        // `net/openssl` owes it from before, and `net/zopfli` is new.
         let found = own("");
-        assert!(found.len() == 1 && found[0].starts_with("compression/zopfli: says no test"), "{found:?}");
+        assert!(found.len() == 1 && found[0].starts_with("net/zopfli: says no test"), "{found:?}");
         assert_eq!(own("wrong_ones"), Vec::<String>::new());
         let found = own("helper");
         assert!(found.len() == 2 && found[0].contains("is called `helper`"), "{found:?}");

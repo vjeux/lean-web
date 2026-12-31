@@ -46,35 +46,43 @@ inputs = ["wpt-dictionaries"]
 [package.metadata.comparisons.node]
 runner = "lean-web-compression"
 inputs = ["node"]
+refuses = "wrong_decodings_are_refused"
 
 [package.metadata.comparisons.xxhash]
 runner = "lean-web-compression"
 inputs = ["xxhash-source"]
+refuses = "wrong_digests_are_refused"
 
 [package.metadata.comparisons.messages]
 runner = "lean-web-compression"
 inputs = ["zlib-source"]
+refuses = "wrong_messages_are_refused"
 
 [package.metadata.comparisons.brotli]
 runner = "lean-web-compression"
 inputs = ["brotli-source"]
+refuses = "wrong_answers_about_dictionaries_are_refused"
 
 [package.metadata.comparisons.mbrotli]
 runner = "lean-web-compression"
 inputs = ["mbrotli", "brotli-source"]
+refuses = "other_files_are_refused"
 
 # Node's encoders write what the browsers read.
 [package.metadata.comparisons.chromium]
 runner = "lean-web-compression"
 inputs = ["chromium", "node"]
+refuses = "what_a_page_sees_otherwise_is_refused"
 
 [package.metadata.comparisons.firefox]
 runner = "lean-web-compression"
 inputs = ["firefox", "node"]
+refuses = "what_a_page_sees_otherwise_is_refused"
 
 [package.metadata.comparisons.webkit]
 runner = "lean-web-compression"
 inputs = ["webkit", "node"]
+refuses = "what_a_page_sees_otherwise_is_refused"
 
 [dependencies]
 anyhow.workspace = true

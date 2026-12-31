@@ -455,41 +455,7 @@ impl compare::Sides for Sides {
     }
 
     fn compare(&mut self, case: &Case) -> Result<Compared> {
-        let (ours, theirs) = self.ask(case)?;
-        let shown = |decoded: &Decoded| format!("{decoded:?}");
-        let different = |what: &str, theirs: String| {
-            Ok(Compared::Different(Difference { what: what.to_string(), ours: shown(&ours), theirs }))
-        };
-        let Some(theirs) = theirs else {
-            return match ours.ended.strip_prefix("refused.") {
-                Some(_) => Ok(Compared::Alike("a dictionary that is none".to_string())),
-                None => different("dictionary", "refused".to_string()),
-            };
-        };
-        if ours.ended.starts_with("refused.") {
-            return different("dictionary", shown(&theirs));
-        }
-        let what = match ours.ended.as_str() {
-            ended if ended != theirs.ended => "end",
-            "done" if ours.used != theirs.used => "number of bytes used",
-            "done" | "needsInput" if (ours.size, ours.crc32) != (theirs.size, theirs.crc32) => "output",
-            "done" | "needsInput" => return Ok(Compared::Alike(ours.ended)),
-            _ if ours.seen != theirs.seen => "place where the error is seen",
-            // The bytes before the one that shows the error ask for more, and give the same output.
-            _ if ours.seen == 0 => return Ok(Compared::Alike(ours.ended)),
-            _ => {
-                let mut before = case.clone();
-                before.data.0.truncate(ours.seen - 1);
-                return match self.compare(&before)? {
-                    Compared::Alike(ended) if ended == "needsInput" => Ok(Compared::Alike(ours.ended)),
-                    Compared::Alike(_) | Compared::Known(_) => {
-                        different("end before the error", shown(&theirs))
-                    }
-                    Compared::Different(difference) => Ok(Compared::Different(difference)),
-                };
-            }
-        };
-        different(what, shown(&theirs))
+        judged(case, &mut |case| self.ask(case))
     }
 
     fn kind(case: &Case) -> String {
@@ -507,6 +473,46 @@ impl compare::Sides for Sides {
     fn bytes(case: &mut Case) -> &mut Vec<u8> {
         &mut case.data.0
     }
+}
+
+/// What two answers about a case come to, of which the other one is none where a dictionary is refused. `ask` gives both for any case: of an error the bytes before it are asked about too.
+fn judged(
+    case: &Case,
+    ask: &mut impl FnMut(&Case) -> Result<(Decoded, Option<Decoded>)>,
+) -> Result<Compared> {
+    let (ours, theirs) = ask(case)?;
+    let shown = |decoded: &Decoded| format!("{decoded:?}");
+    let different = |what: &str, theirs: String| {
+        Ok(Compared::Different(Difference { what: what.to_string(), ours: shown(&ours), theirs }))
+    };
+    let Some(theirs) = theirs else {
+        return match ours.ended.strip_prefix("refused.") {
+            Some(_) => Ok(Compared::Alike("a dictionary that is none".to_string())),
+            None => different("dictionary", "refused".to_string()),
+        };
+    };
+    if ours.ended.starts_with("refused.") {
+        return different("dictionary", shown(&theirs));
+    }
+    let what = match ours.ended.as_str() {
+        ended if ended != theirs.ended => "end",
+        "done" if ours.used != theirs.used => "number of bytes used",
+        "done" | "needsInput" if (ours.size, ours.crc32) != (theirs.size, theirs.crc32) => "output",
+        "done" | "needsInput" => return Ok(Compared::Alike(ours.ended)),
+        _ if ours.seen != theirs.seen => "place where the error is seen",
+        // The bytes before the one that shows the error ask for more, and give the same output.
+        _ if ours.seen == 0 => return Ok(Compared::Alike(ours.ended)),
+        _ => {
+            let mut before = case.clone();
+            before.data.0.truncate(ours.seen - 1);
+            return match judged(&before, ask)? {
+                Compared::Alike(ended) if ended == "needsInput" => Ok(Compared::Alike(ours.ended)),
+                Compared::Alike(_) | Compared::Known(_) => different("end before the error", shown(&theirs)),
+                Compared::Different(difference) => Ok(Compared::Different(difference)),
+            };
+        }
+    };
+    different(what, shown(&theirs))
 }
 
 #[cfg(test)]
@@ -559,5 +565,53 @@ mod tests {
             [varint(0, 1), varint(127, 1), varint(300, 1), varint(1, 3)].concat(),
             [0, 127, 0xac, 2, 0x81, 0x80, 0]
         );
+    }
+
+    /// spec 004 FR6, spec 062 FR5: of two answers about a stream with dictionaries that are the same but for one thing this says what it is, a dictionary that only one of them takes among them.
+    #[test]
+    fn wrong_answers_about_dictionaries_are_refused() {
+        let answer = |ended: &str, used: usize, seen: usize| Decoded {
+            ended: ended.to_string(),
+            used,
+            seen,
+            size: 3,
+            crc32: 7,
+            output: None,
+        };
+        let case = Case { dictionaries: vec![], large: false, data: Hex(vec![0; 9]) };
+        let ask = |whole: (&Decoded, Option<&Decoded>), less: &Decoded| {
+            let compared = judged(&case, &mut |own| {
+                let (ours, theirs) = if own.data.0.len() == 9 { whole } else { (less, Some(less)) };
+                Ok((ours.clone(), theirs.cloned()))
+            });
+            match compared.unwrap() {
+                Compared::Alike(_) => "alike".to_string(),
+                Compared::Known(name) => name.to_string(),
+                Compared::Different(difference) => difference.what,
+            }
+        };
+        let (done, more, refused) =
+            (answer("done", 5, 5), answer("needsInput", 9, 9), answer("refused.size", 0, 0));
+        assert_eq!(ask((&done, Some(&done)), &more), "alike");
+        assert_eq!(ask((&refused, None), &more), "alike");
+        assert_eq!(ask((&done, None), &more), "dictionary");
+        assert_eq!(ask((&refused, Some(&done)), &more), "dictionary");
+        for (theirs, what) in [
+            (Decoded { used: 6, ..done.clone() }, "number of bytes used"),
+            (Decoded { size: 4, ..done.clone() }, "output"),
+            (Decoded { crc32: 8, ..done.clone() }, "output"),
+            (answer("error.distance", 0, 5), "end"),
+            (more.clone(), "end"),
+        ] {
+            assert_eq!(ask((&done, Some(&theirs)), &more), what);
+            assert_eq!(ask((&theirs, Some(&done)), &more), what);
+        }
+        let error = answer("error.distance", 0, 5);
+        assert_eq!(ask((&error, Some(&error)), &more), "alike");
+        assert_eq!(
+            ask((&error, Some(&answer("error.distance", 0, 6))), &more),
+            "place where the error is seen"
+        );
+        assert_eq!(ask((&error, Some(&error)), &done), "end before the error");
     }
 }
