@@ -22,7 +22,7 @@ const STREAMS: [(&str, Format, &[Kind]); 4] = [
     ("brotli", Format::Brotli, &[Kind::Firefox]),
 ];
 
-/// The names of `CompressionStream` for its formats in the browsers whose encoders are here.
+/// The names of `CompressionStream` for its formats in the browsers whose encoders are here. Their decoders are here too, with their pieces.
 const ENCODERS: [(Kind, &[&str]); 2] = [
     (Kind::Chromium, &["deflate", "deflate-raw", "gzip"]),
     (Kind::Webkit, &["deflate", "deflate-raw", "gzip"]),
@@ -53,6 +53,45 @@ const DCZ: [u8; 8] = [0x5e, 0x2a, 0x4d, 0x18, 0x20, 0, 0, 0];
 
 /// How many bodies get the same dictionary: a browser takes some time to keep one.
 const FOR_ONE_DICTIONARY: usize = 60;
+
+/// What the library gives for the chunks of a page: the pieces for each and for the end, up to where the stream fails, and what is said then.
+#[derive(Deserialize)]
+struct Pieces {
+    pieces: Vec<Vec<Hex>>,
+    #[serde(default)]
+    message: Option<String>,
+}
+
+/// What Chromium puts before the message of an error with which a stream of so many chunks fails while a method of the page's writer runs. The first chunk waits until the stream has started, and so nobody's call runs any more when it
+/// is transformed; each one after it is transformed within `write`, for the page has asked for a piece by then, and the end is made within `close`.
+fn call_of(failed: usize, chunks: usize) -> String {
+    let method = match failed {
+        0 => return String::new(),
+        _ if failed < chunks => "write",
+        _ => "close",
+    };
+    format!("Failed to execute '{method}' on 'WritableStreamDefaultWriter': ")
+}
+
+impl Pieces {
+    /// What a page of a browser sees of it that wrote so many chunks and got so many pieces of the last one. It always waits for one, so it gets the first; the others are lost when the stream fails before it has asked for them.
+    fn seen(self, kind: Kind, chunks: usize, last: usize) -> Seen {
+        let Pieces { mut pieces, message } = self;
+        let call =
+            if kind == Kind::Chromium { call_of(pieces.len().max(1) - 1, chunks) } else { String::new() };
+        if let Some(own) = pieces.last_mut().filter(|_| message.is_some()) {
+            own.truncate(last.max(1));
+        }
+        let all: Vec<u8> = pieces.iter().flatten().flat_map(|Hex(piece)| piece).copied().collect();
+        Seen {
+            ended: if message.is_some() { "error" } else { "done" }.to_string(),
+            size: all.len(),
+            crc32: crc32(&all),
+            pieces: pieces.iter().map(|all| all.iter().map(|Hex(piece)| piece.len()).collect()).collect(),
+            message: message.map(|message| format!("TypeError: {call}{message}")),
+        }
+    }
+}
 
 struct Sides {
     /// The name of the rules of the browser's content codings.
@@ -100,24 +139,20 @@ impl Sides {
         // "If the end of the compressed input has been reached and there is additional input, throw a TypeError."
         let is_whole = ended == "done" && (case.format.is_none() || used == case.data.0.len());
         let seen = match is_whole {
-            true => Seen { ended: ended.clone(), size, crc32, pieces: Vec::new() },
-            false => Seen { ended: "error".to_string(), size: 0, crc32: 0, pieces: Vec::new() },
+            true => Seen { ended: ended.clone(), size, crc32, ..Seen::default() },
+            false => Seen { ended: "error".to_string(), ..Seen::default() },
         };
         Ok((seen, ended))
     }
 
-    /// What the encoder here gives for the chunks of a page.
-    fn compressed(&mut self, case: &Case) -> Result<Seen> {
-        #[derive(Deserialize)]
-        struct Pieces {
-            pieces: Vec<Vec<Hex>>,
+    /// What the encoder or the decoder here gives for the chunks of a page.
+    fn through(&mut self, case: &Case) -> Result<Pieces> {
+        let mut request = json!({ "rules": self.rules, "chunks": case.cut() });
+        match &case.to {
+            Some(to) => (request["format"], request["to"]) = (json!("compress"), json!(to)),
+            None => (request["format"], request["from"]) = (json!("decompress"), json!(case.format)),
         }
-        let request =
-            json!({ "format": "compress", "to": case.to, "rules": self.rules, "chunks": case.cut() });
-        let Pieces { pieces } = answer(self.decoders.ours.ask(&request)?)?;
-        let all: Vec<u8> = pieces.iter().flatten().flat_map(|Hex(piece)| piece).copied().collect();
-        let sizes = pieces.iter().map(|all| all.iter().map(|Hex(piece)| piece.len()).collect()).collect();
-        Ok(Seen { ended: "done".to_string(), size: all.len(), crc32: crc32(&all), pieces: sizes })
+        answer(self.decoders.ours.ask(&request)?)
     }
 
     /// A long body in a coding, often with less than all of it or with a damage somewhere.
@@ -195,7 +230,13 @@ fn to_compress(random: &mut Random, formats: &[&str]) -> Case {
         }
     }
     data.truncate(size);
-    let chunks = match random.below(5) {
+    let chunks = cuts(random, size);
+    Case { to: Some(random.pick(formats).to_string()), chunks, data: Hex(data), ..Case::default() }
+}
+
+/// Where a page cuts so many bytes into chunks: often nowhere, at a few places, or into many of the same size.
+fn cuts(random: &mut Random, size: usize) -> Vec<usize> {
+    match random.below(5) {
         0 | 1 => Vec::new(),
         2 => (0..random.within(1, 4)).map(|_| random.below(size + 1)).collect(),
         3 => (0..random.within(1, 60)).map(|_| random.below(900)).collect(),
@@ -203,17 +244,20 @@ fn to_compress(random: &mut Random, formats: &[&str]) -> Case {
             let each = *random.pick(&[1, 7, 262, 4_096, 16_384, 65_274]);
             vec![each; (size / each).min(400)]
         }
-    };
-    Case { to: Some(random.pick(formats).to_string()), chunks, data: Hex(data), ..Case::default() }
+    }
 }
 
-/// What a page gets when it compresses, beside what the encoder here gives.
+/// What a page gets of a stream chunk by chunk, beside what the encoder or the decoder here gives.
 fn written(ours: &Seen, theirs: &Seen) -> Compared {
     let bytes = |seen: &Seen| (seen.ended.clone(), seen.size, seen.crc32);
-    let what = match (bytes(ours) == bytes(theirs), ours.pieces == theirs.pieces) {
-        (true, true) => return Compared::Alike(ours.ended.clone()),
-        (true, false) => "pieces of the same bytes",
-        (false, _) => "stream",
+    let what = if bytes(ours) != bytes(theirs) {
+        "stream"
+    } else if ours.pieces != theirs.pieces {
+        "pieces of the same bytes"
+    } else if ours.message != theirs.message {
+        "error"
+    } else {
+        return Compared::Alike(ours.ended.clone());
     };
     Compared::Different(Difference {
         what: what.to_string(),
@@ -282,8 +326,13 @@ impl compare::Sides for Sides {
         } else if random.percent(30) {
             let known: Vec<_> = STREAMS.iter().filter(|(.., kinds)| kinds.contains(&kind)).collect();
             let (name, format, _) = **random.pick(&known);
-            let (case, _) = self.decoders.write(random, format, false)?;
-            Case { format: Some(name.to_string()), data: case.data, ..Case::default() }
+            // The pieces have 16,384 bytes at least, and 65,536 in Chromium, so only a long output shows where they end.
+            let data = match random.percent(25) {
+                true => self.long(random, format)?,
+                false => self.decoders.write(random, format, false)?.0.data.0,
+            };
+            let chunks = cuts(random, data.len());
+            Case { format: Some(name.to_string()), chunks, data: Hex(data), ..Case::default() }
         } else if kind != Kind::Webkit && random.percent(30) {
             self.with_dictionary(random)
         } else {
@@ -313,10 +362,13 @@ impl compare::Sides for Sides {
 
     fn compare(&mut self, case: &Case) -> Result<Compared> {
         let theirs = self.page.ask(case)?;
-        if case.to.is_some() {
-            return Ok(written(&self.compressed(case)?, &theirs));
+        let has_pieces = ENCODERS.iter().any(|(own, _)| *own == self.page.kind);
+        if case.to.is_some() || case.format.is_some() && has_pieces {
+            let last = theirs.pieces.last().map_or(0, Vec::len);
+            let ours = self.through(case)?.seen(self.page.kind, case.cut().len(), last);
+            return Ok(written(&ours, &theirs));
         }
-        judged(&theirs, case.format.is_some(), |comes| self.ours(case, comes))
+        judged(&theirs.whole(), case.format.is_some(), |comes| self.ours(case, comes))
     }
 
     fn kind(case: &Case) -> String {
@@ -343,7 +395,8 @@ mod tests {
     /// in pieces counts.
     #[test]
     fn what_a_page_sees_otherwise_is_refused() {
-        let seen = |ended: &str, size, crc32| Seen { ended: ended.to_string(), size, crc32, pieces: vec![] };
+        let seen =
+            |ended: &str, size, crc32| Seen { ended: ended.to_string(), size, crc32, ..Seen::default() };
         let done = seen("done", 3, 7);
         let what = |theirs: &Seen, is_stream: bool, pieces: &Seen| {
             let ours =
@@ -374,6 +427,7 @@ mod tests {
             size,
             crc32,
             pieces: pieces.iter().map(|own| own.to_vec()).collect(),
+            message: None,
         };
         let what = |theirs: &Seen| match written(&of(5, 7, &[&[], &[3, 2]]), theirs) {
             Compared::Different(difference) => difference.what,
@@ -383,9 +437,37 @@ mod tests {
         assert_eq!(what(&of(5, 8, &[&[], &[3, 2]])), "stream");
         assert_eq!(what(&of(6, 7, &[&[], &[3, 3]])), "stream");
         assert_eq!(what(&Seen { ended: "error".to_string(), ..of(5, 7, &[&[], &[3, 2]]) }), "stream");
+        assert_eq!(what(&Seen { message: Some("bad".to_string()), ..of(5, 7, &[&[], &[3, 2]]) }), "error");
         for pieces in [&[&[][..], &[5]][..], &[&[3], &[2]], &[&[3, 2], &[]], &[&[], &[3, 2], &[]]] {
             assert_eq!(what(&of(5, 7, pieces)), "pieces of the same bytes");
         }
+    }
+
+    /// spec 062 FR5: when a stream fails, a page has the first piece of the last chunk, and of the others as many as it got; before that every chunk has all of its own. Chromium says which method of the writer was running, but not for the
+    /// first chunk, which waits for the start of the stream.
+    #[test]
+    fn streams_that_fail_lose_pieces() {
+        let of = |pieces: &[&[usize]], message: Option<&str>| Pieces {
+            pieces: pieces.iter().map(|all| all.iter().map(|size| Hex(vec![0; *size])).collect()).collect(),
+            message: message.map(str::to_string),
+        };
+        let bad = || of(&[&[1, 2], &[3, 4, 5]], Some("bad"));
+        for (last, pieces) in [(0, vec![3]), (1, vec![3]), (2, vec![3, 4]), (3, vec![3, 4, 5])] {
+            assert_eq!(bad().seen(Kind::Webkit, 2, last).pieces, [vec![1, 2], pieces]);
+        }
+        let whole = of(&[&[1, 2], &[3, 4]], None).seen(Kind::Webkit, 1, 0);
+        assert_eq!((whole.ended.as_str(), whole.size, whole.message), ("done", 10, None));
+        let says = |kind, chunks| bad().seen(kind, chunks, 0).message.unwrap();
+        assert_eq!(says(Kind::Webkit, 2), "TypeError: bad");
+        assert_eq!(
+            says(Kind::Chromium, 2),
+            "TypeError: Failed to execute 'write' on 'WritableStreamDefaultWriter': bad"
+        );
+        assert_eq!(
+            says(Kind::Chromium, 1),
+            "TypeError: Failed to execute 'close' on 'WritableStreamDefaultWriter': bad"
+        );
+        assert_eq!(of(&[&[]], Some("bad")).seen(Kind::Chromium, 1, 0).message.unwrap(), "TypeError: bad");
     }
 
     /// spec 062 FR17: the chunks of a case have the sizes that it says, and the last one has the rest. One that has been made smaller still has as many.

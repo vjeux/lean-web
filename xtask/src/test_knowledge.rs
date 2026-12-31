@@ -77,6 +77,8 @@ const PARTS: &[(&str, &[&str], &[&str])] = &[
     // A suite reads its test fonts; its sources are nobody's test.
     ("harfbuzz", &["src/graph/test-", "src/test-", "test/"], &[]),
     ("mbrotli", &["mbrotli/mbrotli-0.5.23/testdata/", "mbrotli/mbrotli-0.5.23/tests/"], &[]),
+    // A suite and a comparison run zlib. What it says of an error is in its `inflate.c`, and browsers pass it on (spec 062 FR12); none of these files is a test.
+    ("zlib-source", &[], &[""]),
     ("node", &["test/"], &["doc/", "lib/"]),
     // A suite reads its own files with a program of it. What else is in `deps` are headers of other libraries, for the compiler, with tests of theirs beside them: nothing here is made from it.
     (

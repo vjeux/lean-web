@@ -22,3 +22,37 @@ CompressionStreamEncoder::startingAllocationSize/1 Compression.Encoders.WebKit.l
   const size_t startingAllocationSize = 16384;
 CompressionStreamEncoder::maxAllocationSize/1 Compression.Encoders.WebKit.mostRoom
   const size_t maxAllocationSize = 1073741824;
+DecompressionStreamDecoder::create/1 Compression.Decoders.WebKit.decompress, Compression.Encoders.WebKit.named
+  ExceptionOr<Ref<DecompressionStreamDecoder>>
+DecompressionStreamDecoder::decode/1 Compression.Decoders.WebKit.decode, Compression.Decoders.put
+  ExceptionOr<RefPtr<Uint8Array>> DecompressionStreamDecoder::decode(const
+DecompressionStreamDecoder::flush/1 Compression.Decoders.WebKit.decode, Compression.Decoders.put
+  ExceptionOr<RefPtr<Uint8Array>> DecompressionStreamDecoder::flush() {
+DecompressionStreamDecoder::decompress/1 Compression.Decoders.WebKit.decompressZlib
+  ExceptionOr<Ref<JSC::ArrayBuffer>>
+DecompressionStreamDecoder::didInflateFinish/1 Compression.Decoders.WebKit.decompressZlib
+  bool DecompressionStreamDecoder::didInflateFinish(int result) const {
+didInflateFail/1 Compression.Decoders.WebKit.decompressZlib, Compression.Decoders.Returned
+  NODELETE static bool didInflateFail(int result) { return result != Z_OK
+DecompressionStreamDecoder::didInflateContainExtraBytes/1 Compression.Decoders.WebKit.decompressZlib
+  bool DecompressionStreamDecoder::didInflateContainExtraBytes(int result)
+didInflateIncompleteInput/1 Compression.Decoders.WebKit.decompressZlib
+  NODELETE static bool didInflateIncompleteInput(int result, bool
+decompressionAlgorithm/1 Compression.Encoders.StreamFormat.inflates, Compression.Encoders.StreamFormat
+  NODELETE static ZStream::Algorithm
+DecompressionStreamDecoder::decompressZlib/1 Compression.Decoders.WebKit.decompressZlib, Compression.Decoders.WebKit.decode, Compression.Decoders.Inflates.inflate
+  ExceptionOr<Ref<JSC::ArrayBuffer>>
+DecompressionStreamDecoder::didDetectExtraBytes/1 Compression.Decoders.WebKit.Decompressed, Compression.Decoders.WebKit.decode
+  bool didDetectExtraBytes() const { return m_didDetectExtraBytes; }
+DecompressionStreamDecoder::DecompressionStreamDecoder/1 Compression.Decoders.WebKit.decompress
+  explicit DecompressionStreamDecoder(Formats::CompressionFormat format) :
+DecompressionStreamDecoder::startingAllocationSize/1 Compression.Encoders.WebKit.leastRoom, Compression.Decoders.WebKit.decode
+  const size_t startingAllocationSize = 16384;
+DecompressionStreamDecoder::maxAllocationSize/1 Compression.Encoders.WebKit.mostRoom, Compression.Decoders.WebKit.decompressZlib
+  const size_t maxAllocationSize = 1073741824;
+ZStream::initializeIfNecessary/1 Compression.Encoders.WebKit.start, Compression.Encoders.WebKit.config, Compression.Decoders.raw, Compression.Decoders.zlib, Compression.Decoders.gzip
+  bool ZStream::initializeIfNecessary(Algorithm algorithm, Operation
+ZStream::getPlatformStream/1 Compression.Encoders.Zlib.Stream, Compression.Decoders.Stream
+  z_stream& getPlatformStream() LIFETIME_BOUND { return m_stream; }
+ZStream::getPlatformStream_(2)/1 Compression.Encoders.Zlib.Stream, Compression.Decoders.Stream
+  const z_stream& getPlatformStream() const LIFETIME_BOUND { return

@@ -2,6 +2,8 @@ import Compression.Brotli.Container
 import Compression.Deflate.Negotiation
 import Compression.Deflate.Send
 import Compression.Coding
+import Compression.Decoders.Chromium
+import Compression.Decoders.WebKit
 import Compression.Encoders.Chromium
 import Compression.Encoders.WebKit
 import Compression.Gzip
@@ -47,6 +49,8 @@ What is no stream by itself has a format and an answer of its own:
   these rules or a browser's it is as on a processor that has that decoder's fast loop, or, with `"slow": true`, on another one, and takes a Raw_Block at once, or
   `"piece"` bytes of it at a time.
 * `"compress"` has the `"chunks"` that a page writes to a `CompressionStream` with the format `"to"`, and the rules `"chromium"` or `"webkit"`. The answer has the `"pieces"`: a list for each chunk, and one for the end.
+* `"decompress"` has the `"chunks"` that a page writes to a `DecompressionStream` with the format `"from"`, and the same rules. The answer has the `"pieces"` too, up to those of the chunk with which the stream fails, and then the `"message"` of
+  its `TypeError`.
 * `"xxhash"` has the `"digest"`: `xxh32`, `xxh64`, `xxh3` or `xxh128`, and the `"seed"` or the `"secret"` or both.
 -/
 
@@ -232,7 +236,7 @@ def digest (request : Json) (data : ByteArray) : Except String String := do
 /-! ## The answer to a request -/
 
 /-- The formats whose requests have no `"data"`. -/
-def withoutData : List String := ["gif", "messages", "compress-messages", "compress", "negotiation"]
+def withoutData : List String := ["gif", "messages", "compress-messages", "compress", "decompress", "negotiation"]
 
 /-- The answer to a request. -/
 def respond (request : Json) : Except String (IO Json) := do
@@ -294,6 +298,15 @@ def respond (request : Json) : Except String (IO Json) := do
     let some to := read (← request.get "to" Json.str?) | .error "no such format"
     let chunks ← items "chunks" Json.hex? request
     return pure (.obj [("pieces", .arr ((compress to chunks).map fun all => .arr (all.map .ofHex)))])
+  | "decompress" =>
+    let (read, decompress) ← match named with
+      | "chromium" => pure (Encoders.StreamFormat.named, Decoders.Chromium.decompress)
+      | "webkit" => pure (Encoders.WebKit.named, Decoders.WebKit.decompress)
+      | other => .error s!"no decoder of `{other}`"
+    let some from_ := read (← request.get "from" Json.str?) | .error "no such format"
+    let given := decompress from_ (← items "chunks" Json.hex? request)
+    return pure (.obj (("pieces", .arr (given.map fun own => .arr (own.pieces.map .ofHex))) ::
+      (given.getLast?.bind (·.failed)).toList.map fun message => ("message", .str message)))
   | "negotiation" => let answered ← negotiation request; return pure answered
   | "dcb" | "dcz" =>
     let raw : DictionaryCoding.Raw := { content := dictionary.getD .empty, hash := ← request.get "hash" Json.hex? }

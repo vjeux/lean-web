@@ -10,7 +10,7 @@ const CRCS = Uint32Array.from({ length: 256 }, (_, n) => {
 
 const FAILED = { ended: "error", size: 0, crc32: 0 };
 
-// All that a stream gives. What it gives before it fails depends on the pieces in which its input comes, so that is not said.
+// All that a body gives. What it gives before it fails depends on the pieces in which it comes, so that is not said.
 async function read(stream) {
   const reader = stream.getReader();
   let [size, crc] = [0, ~0];
@@ -42,23 +42,28 @@ async function keep(number) {
   return false;
 }
 
-// What a `CompressionStream` gives for some chunks: all of it, and the sizes of the pieces that come out for each chunk, and at the end.
-async function compress(format, chunks) {
-  const { readable, writable } = new CompressionStream(format);
+// What a `CompressionStream` or a `DecompressionStream` gives for some chunks: all of it, and the sizes of the pieces that come out for each chunk, and at the end; and what it says when it fails.
+async function through({ readable, writable }, chunks) {
   const [writer, reader] = [writable.getWriter(), readable.getReader()];
   const pieces = [[]];
   let [size, crc] = [0, ~0];
+  let message;
+  const failed = (error) => {
+    message ??= `${error}`;
+    return true;
+  };
+  // What came out before a stream fails is lost when nobody has asked for it by then.
   const all = (async () => {
     for (;;) {
       const { done, value } = await reader.read();
-      if (done) return;
+      if (done) return false;
       pieces.at(-1).push(value.length);
       size += value.length;
       for (const byte of value) crc = CRCS[(crc ^ byte) & 255] ^ (crc >>> 8);
     }
-  })();
+  })().catch(failed);
   for (const chunk of chunks) {
-    await writer.write(bytes(chunk));
+    if (await writer.write(bytes(chunk)).catch(failed)) break;
     // By the next task everything has been read that came out.
     await new Promise((resolve) => {
       const { port1, port2 } = new MessageChannel();
@@ -67,24 +72,18 @@ async function compress(format, chunks) {
     });
     pieces.push([]);
   }
-  await writer.close();
-  await all;
-  return { ended: "done", size, crc32: ~crc >>> 0, pieces };
+  if (message === undefined) await writer.close().catch(failed);
+  const isWhole = !(await all);
+  return { ended: isWhole ? "done" : "error", size, crc32: ~crc >>> 0, pieces, message };
 }
 
 let kept = 0;
 
-async function answer({ format, data, path, dictionary, to, chunks }) {
-  if (to) return compress(to, chunks);
+async function answer({ format, path, dictionary, to, chunks }) {
+  if (chunks) return through(to ? new CompressionStream(to) : new DecompressionStream(format), chunks);
   if (dictionary && dictionary !== kept) {
     if (!(await keep(dictionary))) throw new Error("the browser offers no dictionary");
     kept = dictionary;
   }
-  if (path) return get(path);
-  const { readable, writable } = new DecompressionStream(format);
-  const writer = writable.getWriter();
-  const ignore = () => {};
-  writer.write(bytes(data)).catch(ignore);
-  writer.close().catch(ignore);
-  return read(readable);
+  return get(path);
 }

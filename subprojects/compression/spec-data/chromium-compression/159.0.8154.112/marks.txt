@@ -6,6 +6,8 @@ LookupCompressionFormat/1 Compression.Encoders.StreamFormat.named
   CompressionFormat LookupCompressionFormat(const AtomicString& format,
 CompressionStream::CompressionStream/1 Compression.Encoders.Chromium.start, Compression.Encoders.StreamFormat.named
   CompressionStream::CompressionStream(ScriptState* script_state, const
+DecompressionStream::DecompressionStream/1 Compression.Decoders.Chromium.decompress, Compression.Encoders.StreamFormat.named
+  DecompressionStream::DecompressionStream(ScriptState* script_state, const
 configuration_table_(2)/1 Compression.Encoders.Chromium.config, Compression.Encoders.Zlib.Config
   local const config configuration_table[10] = { {0, 0, 0, 0,
 slide_hash/1 Compression.Encoders.Zlib.State.slide
@@ -100,6 +102,18 @@ DeflateTransformer::Deflate/1 Compression.Encoders.Chromium.deflate
   void DeflateTransformer::Deflate(const uint8_t* start, wtf_size_t length,
 DeflateTransformer::kBufferSize/1 Compression.Encoders.Chromium.bufferSize
   static constexpr wtf_size_t kBufferSize = 16384;
+InflateTransformer::InflateTransformer/1 Compression.Decoders.raw, Compression.Decoders.zlib, Compression.Decoders.gzip, Compression.Encoders.StreamFormat.inflates, Compression.Decoders.Stream
+  InflateTransformer::InflateTransformer(ScriptState* script_state,
+InflateTransformer::Transform/1 Compression.Decoders.Chromium.transform, Compression.Decoders.Stream.feed
+  ScriptPromise<IDLUndefined> InflateTransformer::Transform(
+InflateTransformer::Flush/1 Compression.Decoders.Chromium.flush
+  ScriptPromise<IDLUndefined> InflateTransformer::Flush(
+InflateTransformer::Inflate/1 Compression.Decoders.Chromium.inflate, Compression.Decoders.Chromium.transform, Compression.Decoders.Chromium.notValid, Compression.Decoders.Chromium.junkFound, Compression.Decoders.Inflates.inflate
+  void InflateTransformer::Inflate(const uint8_t* start, wtf_size_t length,
+InflateTransformer::EnqueueBuffers/1 Compression.Decoders.Chromium.inflate, Compression.Decoders.put
+  void InflateTransformer::EnqueueBuffers(
+InflateTransformer::kBufferSize/1 Compression.Decoders.Chromium.bufferSize
+  static constexpr wtf_size_t kBufferSize = 65536;
 insert_string/1 Compression.Encoders.Zlib.Chains.insert, Compression.Encoders.Zlib.hashAt
   local INLINE Pos insert_string(deflate_state* const s, const Pos str) {
 extra_lbits/1 Compression.Encoders.Zlib.extraLengthBits

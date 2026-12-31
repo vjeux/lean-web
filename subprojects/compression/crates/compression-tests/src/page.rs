@@ -1,6 +1,6 @@
 //! A page in one of the pinned browsers that decompresses (spec 062 FR5, FR16): with a `DecompressionStream`, or as the body of a response with content codings,
-//! among them those with a dictionary (RFC 9842). A page does not see which error a stream has or how much of it was used: it gets all of the output, or it fails. And one that compresses, with a
-//! `CompressionStream` (FR17), of which it gets every piece.
+//! among them those with a dictionary (RFC 9842). A page does not see which error a body has or how much of it was used: it gets all of the output, or it fails. Of a stream, and of a `CompressionStream` (FR17), it gets every piece,
+//! and what is wrong in the words of the browser.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -38,9 +38,10 @@ pub struct Case {
     /// What the browser has for `dcb` and `dcz`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dictionary: Option<Hex>,
-    /// The format of a `CompressionStream`, and how many bytes each chunk has that is written to it, but for the last one, which has the rest.
+    /// The format of a `CompressionStream`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub to: Option<String>,
+    /// How many bytes each chunk has that is written to a stream, but for the last one, which has the rest.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub chunks: Vec<usize>,
     pub data: Hex,
@@ -62,15 +63,30 @@ impl Case {
 }
 
 /// What the page says.
-#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
 pub struct Seen {
     /// `done` or `error`.
     pub ended: String,
     pub size: usize,
     pub crc32: u32,
-    /// The sizes of the pieces that a `CompressionStream` gives for each chunk, and those at the end.
+    /// The sizes of the pieces that a stream gives for each chunk, and those at the end. When it fails they are up to those of the chunk with which it does, of which the page gets the first one, and others only when it has asked for
+    /// them before the stream is known to have failed.
     #[serde(default)]
     pub pieces: Vec<Vec<usize>>,
+    /// What the error says.
+    #[serde(default)]
+    pub message: Option<String>,
+}
+
+impl Seen {
+    /// What is seen by who asks only for all of the output: that, or that there is an error.
+    pub fn whole(&self) -> Seen {
+        let Seen { ended, size, crc32, .. } = self.clone();
+        match ended.as_str() {
+            "done" => Seen { ended, size, crc32, ..Seen::default() },
+            _ => Seen { ended, ..Seen::default() },
+        }
+    }
 }
 
 /// What the browser can ask for.
@@ -152,7 +168,7 @@ impl Page {
     pub fn ask(&mut self, case: &Case) -> Result<Seen> {
         let question = match (&case.to, &case.format) {
             (Some(to), _) => json!({ "to": to, "chunks": case.cut() }),
-            (None, Some(format)) => json!({ "format": format, "data": case.data }),
+            (None, Some(format)) => json!({ "format": format, "chunks": case.cut() }),
             (None, None) => {
                 self.number += 1;
                 let body = Response::new("application/octet-stream", case.data.0.clone())
