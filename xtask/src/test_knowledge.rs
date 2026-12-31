@@ -340,7 +340,7 @@ fn of_generators(tree: &Tree) -> Result<(Vec<Said>, Vec<Finding>)> {
             let is_about_it = inside == "README.md" || inside.starts_with("LICENSE");
             let is_test =
                 inside.starts_with("tests/") || tests_apart.iter().any(|tests| is_part_of(path, tests));
-            !is_about_it && !is_test
+            !is_about_it && !is_test && !OF_UNITS.contains(&path)
         }
         None => !is_about_units(path) && data.iter().any(|data| path.starts_with(data)),
     };
@@ -386,6 +386,11 @@ fn of_generators(tree: &Tree) -> Result<(Vec<Said>, Vec<Finding>)> {
     }
     Ok((found, findings))
 }
+
+/// The same of a text whose marks are beside the program that reads it. By their whole paths, for another generator can have what it goes by under such a name; and one that has such a file in it is
+/// refused, as for any that is not looked at.
+const OF_UNITS: [&str; 2] =
+    ["subprojects/pdf/crates/pdf-tables/src/marks.txt", "subprojects/pdf/crates/pdf-tables/src/readings.txt"];
 
 /// Whether a file of `spec-data/` says what makes each unit of a text true, or who has read that: names of units, `6.2/14`, and of Lean, which
 /// no generator writes into a module.
@@ -2126,6 +2131,18 @@ mod tests {
         let (found, _) =
             read(&[("tables/src/tests/a.rs", "19761124"), ("../spec-data/tests/README.md", "")], &[]);
         assert!(found.iter().any(|(.., literal)| *literal == Literal::Number("19761124".into())));
+    }
+
+    /// spec 002 FR17: marks beside a generator are names of units and of Lean, as those in `spec-data/`; and what another one goes by is looked at, though it has such a name.
+    #[test]
+    fn marks_beside_a_generator_are_none_of_its_numbers() {
+        let repo = Repo::find().unwrap();
+        assert!(OF_UNITS.iter().all(|path| is_about_units(path) && repo.path(path).is_file()));
+        let (generators, refused) = of_generators(&Tree::load(&repo).unwrap()).unwrap();
+        let has = |file: &str| generators.iter().any(|(path, ..)| path == file);
+        assert!(!OF_UNITS.into_iter().any(has));
+        assert!(has("subprojects/codecs/crates/codecs-notation/src/readings.txt"));
+        assert!(refused.is_empty(), "{refused:?}");
     }
 
     /// spec 002 FR17: a generator that reads a test of a suite, or anything but its inputs, writes something else where these are not, and is
