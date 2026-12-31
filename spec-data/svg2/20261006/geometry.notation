@@ -231,17 +231,27 @@ helper TermVertexMarker: the segment that begins at a vertex
 
   operation TheSegmentAfterAVertex(path, index)
     let at = 0
-    for each subpath in path.[[subpaths]]
+    for each i in TheExclusiveRange(0, #listLength(path.[[subpaths]]))
+      let subpath = path.[[subpaths]][i]
       let last = #listLength(subpath.[[segments]]) - 1
       for each place in TheRange(0, last)
         let isAVertex = IsAVertex(subpath, place)
         if isAVertex is true and at = index then
           let start = subpath.[[segments]][place].[[end]]
           if place < last then return drawn segment { [[segment]]: subpath.[[segments]][place + 1], [[start]]: start }
+          if TheSegmentBehindTheClosepathOf(path, i) is not ~none~ then return TheSegmentBehindTheClosepathOf(path, i)
           if subpath.[[closed]] is true and last > 0 then return drawn segment { [[segment]]: subpath.[[segments]][1], [[start]]: start }
           return ~none~
         if isAVertex is true then set at = at + 1
     return ~none~
+
+helper RenderingMarkers: “the following segment” of a vertex where a subpath is closed and the path goes on without a moveto: that of the command behind the closepath, which begins no vertex of its own
+
+  operation TheSegmentBehindTheClosepathOf(path, i)
+    if i + 1 >= #listLength(path.[[subpaths]]) then return ~none~
+    let next = path.[[subpaths]][i + 1]
+    if next has no field [[begins where the last one was closed]] or #listLength(next.[[segments]]) < 2 then return ~none~
+    return drawn segment { [[segment]]: next.[[segments]][1], [[start]]: next.[[segments]][0].[[end]] }
 
 helper TermVertexMarker: whether a place of a subpath is a vertex of its own: a subpath that no moveto began starts at the vertex where the closepath before it ended
 

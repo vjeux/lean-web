@@ -783,9 +783,7 @@ def «HalfWayBetween» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"a" (.call n%"InUnitLength" [.var n%"first"]),
-        .let_ 0x02 n%"b" (.call n%"InUnitLength" [.var n%"second"]),
-        .if_ 0x03
+        .if_ 0x01
           (.and
             [
               .compare .eq
@@ -793,30 +791,32 @@ def «HalfWayBetween» : Alg :=
                   [
                     .prim .mul
                       [
-                        .call n%"ItemAt" [.var n%"a", .lit (.math 0 1)],
-                        .call n%"ItemAt" [.var n%"b", .lit (.math 1 1)]],
+                        .call n%"ItemAt" [.var n%"first", .lit (.math 0 1)],
+                        .call n%"ItemAt" [.var n%"second", .lit (.math 1 1)]],
                     .prim .mul
                       [
-                        .call n%"ItemAt" [.var n%"a", .lit (.math 1 1)],
-                        .call n%"ItemAt" [.var n%"b", .lit (.math 0 1)]]]) (.lit (.math 0 1)),
+                        .call n%"ItemAt" [.var n%"first", .lit (.math 1 1)],
+                        .call n%"ItemAt" [.var n%"second", .lit (.math 0 1)]]]) (.lit (.math 0 1)),
               .compare .lt
                 (.prim .add
                   [
                     .prim .mul
                       [
-                        .call n%"ItemAt" [.var n%"a", .lit (.math 0 1)],
-                        .call n%"ItemAt" [.var n%"b", .lit (.math 0 1)]],
+                        .call n%"ItemAt" [.var n%"first", .lit (.math 0 1)],
+                        .call n%"ItemAt" [.var n%"second", .lit (.math 0 1)]],
                     .prim .mul
                       [
-                        .call n%"ItemAt" [.var n%"a", .lit (.math 1 1)],
-                        .call n%"ItemAt" [.var n%"b", .lit (.math 1 1)]]]) (.lit (.math 0 1))])
+                        .call n%"ItemAt" [.var n%"first", .lit (.math 1 1)],
+                        .call n%"ItemAt" [.var n%"second", .lit (.math 1 1)]]]) (.lit (.math 0 1))])
           [
-            .return_ 0x0300
+            .return_ 0x0100
               (.list
                 [
-                  .call n%"ItemAt" [.var n%"a", .lit (.math 1 1)],
-                  .prim .sub [.lit (.math 0 1), .call n%"ItemAt" [.var n%"a", .lit (.math 0 1)]]])]
+                  .call n%"ItemAt" [.var n%"first", .lit (.math 1 1)],
+                  .prim .sub [.lit (.math 0 1), .call n%"ItemAt" [.var n%"first", .lit (.math 0 1)]]])]
           [],
+        .let_ 0x02 n%"a" (.call n%"InUnitLength" [.var n%"first"]),
+        .let_ 0x03 n%"b" (.call n%"InUnitLength" [.var n%"second"]),
         .return_ 0x04
           (.list
             [

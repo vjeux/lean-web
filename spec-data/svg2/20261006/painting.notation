@@ -299,9 +299,9 @@ helper RenderingMarkers: “the direction at the end of” and “at the start o
 prose RenderingMarkers: Otherwise, the marker is oriented in a direction half way between the direction at the end of the preceding segment and the direction at the start of the following segment.
 
   operation HalfWayBetween(first, second)
+    if first[0] * second[1] - first[1] * second[0] = 0 and first[0] * second[0] + first[1] * second[1] < 0 then return « first[1], 0 - first[0] »
     let a = InUnitLength(first)
     let b = InUnitLength(second)
-    if a[0] * b[1] - a[1] * b[0] = 0 and a[0] * b[0] + a[1] * b[1] < 0 then return « a[1], 0 - a[0] »
     return « a[0] + b[0], a[1] + b[1] »
 
 prose RenderingMarkers: The axes of the temporary new user coordinate system are aligned according to the 'orient' attribute on the 'marker' element.
