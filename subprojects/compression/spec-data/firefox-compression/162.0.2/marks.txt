@@ -1,0 +1,296 @@
+# What makes true here what this text says, and what of it needs nothing: a unit, or a part of it by its place there (`5.3/2`), with its mark
+# (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
+CompressionStreamAlgorithms::TransformCallbackImpl/1 Compression.Encoders.Chromium.pieces, Compression.Encoders.Firefox.compress
+  MOZ_CAN_RUN_SCRIPT void
+CompressionStreamAlgorithms::FlushCallbackImpl/1 Compression.Encoders.Chromium.pieces, Compression.Encoders.Firefox.compress
+  MOZ_CAN_RUN_SCRIPT void CompressionStreamAlgorithms::FlushCallbackImpl(
+CompressionStreamAlgorithms::Enqueue/1 Compression.Encoders.Chromium.pieces, Compression.Encoders.Firefox.compress
+  MOZ_CAN_RUN_SCRIPT void CompressionStreamAlgorithms::Enqueue( JSContext*
+DecompressionStreamAlgorithms::TransformCallbackImpl/1 Compression.Decoders.Firefox.callback, Compression.Decoders.through
+  MOZ_CAN_RUN_SCRIPT void
+DecompressionStreamAlgorithms::FlushCallbackImpl/1 Compression.Decoders.Firefox.callback, Compression.Decoders.through
+  MOZ_CAN_RUN_SCRIPT void DecompressionStreamAlgorithms::FlushCallbackImpl(
+DecompressionStreamAlgorithms::Enqueue/1 Compression.Decoders.Firefox.callback, Compression.Decoders.through
+  MOZ_CAN_RUN_SCRIPT void DecompressionStreamAlgorithms::Enqueue(
+CompressionStreamAlgorithms::kBufferSize/1 Compression.Encoders.Chromium.bufferSize
+  protected: static const uint16_t kBufferSize = 16384;
+DecompressionStreamAlgorithms::kBufferSize/1 Compression.Decoders.Firefox.bufferSize
+  protected: static const uint16_t kBufferSize = 16384;
+intoZLibFlush/1 Compression.Encoders.Zlib.Stream.deflate, Compression.Decoders.Inflates.inflate
+  NS_IMPL_CYCLE_COLLECTION_INHERITED(ZLibCompressionStreamAlgorithms,
+ZLibWindowBits/1 Compression.Encoders.StreamFormat, Compression.Encoders.Zlib.headerOf, Compression.Decoders.raw, Compression.Decoders.zlib, Compression.Decoders.gzip
+  inline int8_t ZLibWindowBits(CompressionFormat format) { switch (format)
+ZLibCompressionStreamAlgorithms::Create/1 Compression.Encoders.Firefox.start
+  Result<already_AddRefed<ZLibCompressionStreamAlgorithms>, nsresult>
+ZLibCompressionStreamAlgorithms::Init/1 Compression.Encoders.Firefox.start, Compression.Encoders.Firefox.config
+  [[nodiscard]] nsresult ZLibCompressionStreamAlgorithms::Init(
+ZLibCompressionStreamAlgorithms::Compress/1 Compression.Encoders.Chromium.deflate
+  void ZLibCompressionStreamAlgorithms::Compress( JSContext* aCx,
+ZLibDecompressionStreamAlgorithms::Create/1 Compression.Decoders.Firefox.decompress
+  Result<already_AddRefed<ZLibDecompressionStreamAlgorithms>, nsresult>
+ZLibDecompressionStreamAlgorithms::Init/1 Compression.Encoders.StreamFormat.inflates, Compression.Decoders.raw, Compression.Decoders.zlib, Compression.Decoders.gzip
+  [[nodiscard]] nsresult ZLibDecompressionStreamAlgorithms::Init(
+ZLibDecompressionStreamAlgorithms::Decompress/1 Compression.Decoders.Firefox.decompressZlib, Compression.Decoders.Firefox.said, Compression.Decoders.Inflates.inflate, Compression.Decoders.put
+  bool ZLibDecompressionStreamAlgorithms::Decompress( JSContext* aCx,
+c_api::Z_DEFAULT_COMPRESSION/1 Compression.Encoders.Firefox.start
+  pub const Z_DEFAULT_COMPRESSION: c_int = -1;
+c_api::Z_DEFLATED/1 Compression.Encoders.Zlib.headerOf
+  pub const Z_DEFLATED: c_int = 8;
+c_api::gz_header::OS_CODE/1 Compression.Encoders.Zlib.headerOf
+  #[allow(clippy::if_same_then_else)] pub const OS_CODE: u8 = { if
+deflate::HASH_SIZE/1 Compression.Encoders.Zlib.Chains
+  pub(crate) const HASH_SIZE: usize = 65536;
+deflate::init/1 Compression.Encoders.Zlib.State, Compression.Encoders.Zlib.Stream, Compression.Encoders.Zlib.windowSize, Compression.Encoders.Zlib.mostSymbols, Compression.Encoders.Firefox.start
+  pub fn init(stream: &mut z_stream, config: DeflateConfig) -> ReturnCode {
+deflate::reset/1 Compression.Encoders.Zlib.Stream, Compression.Encoders.Zlib.State
+  pub fn reset(stream: &mut DeflateStream) -> ReturnCode { let ret =
+deflate::reset_keep/1 Compression.Encoders.Zlib.Stream, Compression.Encoders.Zlib.State, Compression.Encoders.Zlib.Status
+  pub fn reset_keep(stream: &mut DeflateStream) -> ReturnCode {
+deflate::lm_init/1 Compression.Encoders.Zlib.State, Compression.Encoders.Zlib.Chains, Compression.Encoders.Zlib.Config
+  fn lm_init(state: &mut State) { state.window_size = 2 * state.w_size;
+deflate::lm_set_level/1 Compression.Encoders.Firefox.config, Compression.Encoders.Zlib.Config
+  fn lm_set_level(state: &mut State, level: i8) { state.max_lazy_match =
+deflate::Value::freq_mut/1 Compression.Encoders.Zlib.Node, Compression.Encoders.Zlib.tally
+  pub(crate) fn freq_mut(&mut self) -> &mut u16 { &mut self.a }
+deflate::Value::code_mut/1 Compression.Encoders.Zlib.genCodes
+  pub(crate) fn code_mut(&mut self) -> &mut u16 { &mut self.a }
+deflate::Value::dad_mut/1 Compression.Encoders.Zlib.Shape
+  pub(crate) fn dad_mut(&mut self) -> &mut u16 { &mut self.b }
+deflate::Value::len_mut/1 Compression.Encoders.Zlib.buildTree, Compression.Encoders.Zlib.genCodes
+  pub(crate) fn len_mut(&mut self) -> &mut u16 { &mut self.b }
+deflate::Value::freq/1 Compression.Encoders.Zlib.Node, Compression.Encoders.Zlib.tally
+  #[inline(always)] pub(crate) const fn freq(self) -> u16 { self.a }
+deflate::Value::code/1 Compression.Encoders.Zlib.genCodes
+  #[inline(always)] pub(crate) const fn code(self) -> u16 { self.a }
+deflate::Value::dad/1 Compression.Encoders.Zlib.Shape
+  #[inline(always)] pub(crate) const fn dad(self) -> u16 { self.b }
+deflate::Value::len/1 Compression.Encoders.Zlib.buildTree, Compression.Encoders.Zlib.genCodes
+  #[inline(always)] pub(crate) const fn len(self) -> u16 { self.b }
+deflate::LENGTH_CODES/1 Compression.Encoders.Zlib.literalsDescription
+  pub(crate) const LENGTH_CODES: usize = 29;
+deflate::LITERALS/1 Compression.Encoders.Zlib.literalsDescription
+  const LITERALS: usize = 256;
+deflate::L_CODES/1 Compression.Encoders.Zlib.literalsDescription
+  pub(crate) const L_CODES: usize = LITERALS + 1 + LENGTH_CODES; // with
+deflate::D_CODES/1 Compression.Encoders.Zlib.distancesDescription
+  pub(crate) const D_CODES: usize = 30;
+deflate::BL_CODES/1 Compression.Encoders.Zlib.lengthsDescription
+  const BL_CODES: usize = 19;
+deflate::HEAP_SIZE/1 Compression.Encoders.Zlib.buildTree
+  const HEAP_SIZE: usize = 2 * L_CODES + 1; // with deflate::L_CODES
+deflate::MAX_BITS/1 Compression.Encoders.Zlib.literalsDescription, Compression.Encoders.Zlib.distancesDescription, Compression.Encoders.Zlib.genCodes
+  const MAX_BITS: usize = 15;
+deflate::MAX_BL_BITS/1 Compression.Encoders.Zlib.lengthsDescription
+  const MAX_BL_BITS: usize = 7;
+deflate::DIST_CODE_LEN/1 Compression.Encoders.Zlib.distCode
+  pub(crate) const DIST_CODE_LEN: usize = 512;
+deflate::encode_len/1 Compression.Encoders.Zlib.sendSymbol
+  #[inline] const fn encode_len(ltree: &[Value], lc: u8) -> (u64, usize) {
+deflate::encode_dist/1 Compression.Encoders.Zlib.sendSymbol
+  #[inline] const fn encode_dist(dtree: &[Value], mut dist: u16) -> (u64,
+deflate::BitWriter::BIT_BUF_SIZE/1 Compression.Encoders.Zlib.Bits
+  pub(crate) const BIT_BUF_SIZE: u8 = 64;
+deflate::BitWriter::from_pending/1 Compression.Encoders.Zlib.Bits
+  fn from_pending(pending: Pending<'a>) -> Self { Self { pending,
+deflate::BitWriter::flush_bits/1 Compression.Encoders.Zlib.Bits.out
+  fn flush_bits(&mut self) { debug_assert!(self.bits_used <= 64); let
+deflate::BitWriter::emit_align/1 Compression.Encoders.Zlib.Bits.windup
+  fn emit_align(&mut self) { debug_assert!(self.bits_used <= 64); let
+deflate::BitWriter::send_bits/1 Compression.Encoders.Zlib.Bits.send
+  #[inline(always)] fn send_bits(&mut self, val: u64, len: u8) {
+deflate::BitWriter::send_bits_overflow/1 Compression.Encoders.Zlib.Bits.send, Compression.Encoders.Zlib.Bits.out
+  fn send_bits_overflow(&mut self, val: u64, total_bits: u8) { if
+deflate::BitWriter::send_code/1 Compression.Encoders.Zlib.sendSymbol, Compression.Encoders.Zlib.sendTree, Compression.Encoders.Zlib.compressBlock
+  fn send_code(&mut self, code: usize, tree: &[Value]) { let node =
+deflate::BitWriter::emit_tree/1 Compression.Encoders.Zlib.flushBlock, Compression.Encoders.Zlib.storedBlock
+  pub(crate) fn emit_tree(&mut self, block_type: BlockType, is_last_block:
+deflate::BitWriter::emit_end_block/1 Compression.Encoders.Zlib.compressBlock
+  fn emit_end_block(&mut self, ltree: &[Value], _is_last_block: bool) {
+deflate::BitWriter::emit_lit/1 Compression.Encoders.Zlib.sendSymbol
+  pub(crate) fn emit_lit(&mut self, ltree: &[Value], c: u8) -> u16 {
+deflate::BitWriter::emit_dist/1 Compression.Encoders.Zlib.sendSymbol
+  pub(crate) fn emit_dist( &mut self, ltree: &[Value], dtree: &[Value], lc:
+deflate::BitWriter::emit_dist_static/1 Compression.Encoders.Zlib.sendSymbol, Compression.Encoders.Zlib.staticLiterals, Compression.Encoders.Zlib.staticDistances
+  pub(crate) fn emit_dist_static(&mut self, lc: u8, dist: u16) -> usize {
+deflate::BitWriter::compress_block_help/1 Compression.Encoders.Zlib.compressBlock, Compression.Encoders.Zlib.sendSymbol
+  fn compress_block_help(&mut self, sym_buf: &SymBuf, ltree: &[Value],
+deflate::BitWriter::send_tree/1 Compression.Encoders.Zlib.sendTree, Compression.Encoders.Zlib.scan, Compression.Encoders.Zlib.runsOf
+  fn send_tree(&mut self, tree: &[Value], bl_tree: &[Value], max_code:
+deflate::State::w_bits/1 Compression.Encoders.Zlib.headerOf, Compression.Encoders.Zlib.windowSize
+  pub(crate) fn w_bits(&self) -> u32 { self.w_size.trailing_zeros() }
+deflate::State::w_mask/1 Compression.Encoders.Zlib.Chains.insert, Compression.Encoders.Zlib.longestMatch
+  pub(crate) fn w_mask(&self) -> usize { self.w_size - 1 }
+deflate::State::max_dist/1 Compression.Encoders.Zlib.maxDistance
+  pub(crate) fn max_dist(&self) -> usize { self.w_size - MIN_LOOKAHEAD } //
+deflate::State::max_insert_length/1 Compression.Encoders.Zlib.State.insertMatch, Compression.Encoders.Zlib.Config
+  pub(crate) fn max_insert_length(&self) -> usize { self.max_lazy_match as
+deflate::State::quick_insert_string/1 Compression.Encoders.Zlib.State.touch, Compression.Encoders.Zlib.Chains.insertNew
+  #[inline(always)] pub(crate) fn quick_insert_string(&mut self, string:
+deflate::State::insert_string/1 Compression.Encoders.Zlib.State.insertMatch, Compression.Encoders.Zlib.Chains.insertAllNew
+  #[inline(always)] pub(crate) fn insert_string(&mut self, string: usize,
+deflate::State::tally_lit_help/1 Compression.Encoders.Zlib.State.emit, Compression.Encoders.Zlib.tally, Compression.Encoders.Zlib.State.flushFull
+  pub(crate) fn tally_lit_help( sym_buf: &mut SymBuf, l_desc: &mut
+deflate::State::d_code/1 Compression.Encoders.Zlib.dCode
+  const fn d_code(dist: usize) -> u8 { const _VERIFY: () = { let mut i = 0;
+deflate::State::tally_dist/1 Compression.Encoders.Zlib.State.emit, Compression.Encoders.Zlib.tally, Compression.Encoders.Zlib.State.flushFull
+  #[inline(always)] pub(crate) fn tally_dist(&mut self, mut dist: usize,
+deflate::State::compress_block_static_trees/1 Compression.Encoders.Zlib.compressBlock, Compression.Encoders.Zlib.staticLiterals, Compression.Encoders.Zlib.staticDistances
+  fn compress_block_static_trees(&mut self) { let ltree =
+deflate::State::compress_block_dynamic_trees/1 Compression.Encoders.Zlib.compressBlock
+  fn compress_block_dynamic_trees(&mut self) {
+deflate::State::header/1 Compression.Encoders.Zlib.headerOf
+  fn header(&self) -> u16 { const PRESET_DICT: u16 = 0x20; const
+deflate::State::level_flags/1 Compression.Encoders.Zlib.headerOf
+  fn level_flags(&self) -> u16 { if self.strategy >= Strategy::HuffmanOnly
+deflate::State::zng_tr_init/1 Compression.Encoders.Zlib.State, Compression.Encoders.Zlib.literalsDescription, Compression.Encoders.Zlib.distancesDescription, Compression.Encoders.Zlib.lengthsDescription
+  fn zng_tr_init(&mut self) { self.l_desc.stat_desc = &StaticTreeDesc::L;
+deflate::State::init_block/1 Compression.Encoders.Zlib.tally, Compression.Encoders.Zlib.State.flush
+  fn init_block(&mut self) { for value in &mut
+deflate::rank_flush/1 Compression.Encoders.Zlib.rank
+  const fn rank_flush(f: i8) -> i8 { ((f) * 2) - (if (f) > 4 { 9 } else { 0
+deflate::read_buf_window/1 Compression.Encoders.Zlib.fill, Compression.Encoders.Zlib.Stream.read
+  pub(crate) fn read_buf_window(stream: &mut DeflateStream, offset: usize,
+deflate::zng_tr_stored_block/1 Compression.Encoders.Zlib.storedBlock
+  pub(crate) fn zng_tr_stored_block( state: &mut State, window_range:
+deflate::STD_MIN_MATCH/1 Compression.Encoders.Zlib.State.touch, Compression.Encoders.Zlib.sendSymbol
+  pub(crate) const STD_MIN_MATCH: usize = 3;
+deflate::STD_MAX_MATCH/1 Compression.Encoders.Zlib.longestMatch
+  pub(crate) const STD_MAX_MATCH: usize = 258;
+deflate::WANT_MIN_MATCH/1 Compression.Encoders.Zlib.State.find, Compression.Encoders.Zlib.State.insertMatch, Compression.Encoders.Zlib.State.emit
+  pub(crate) const WANT_MIN_MATCH: usize = 4;
+deflate::MIN_LOOKAHEAD/1 Compression.Encoders.Zlib.minLookahead
+  pub(crate) const MIN_LOOKAHEAD: usize = STD_MAX_MATCH + STD_MIN_MATCH +
+deflate::fill_window/1 Compression.Encoders.Zlib.fill, Compression.Encoders.Zlib.State.slide, Compression.Encoders.Zlib.State.touch
+  #[inline] pub(crate) fn fill_window(stream: &mut DeflateStream) {
+deflate::StaticTreeDesc::EXTRA_LBITS/1 Compression.Encoders.Zlib.extraLengthBits
+  const EXTRA_LBITS: [u8; LENGTH_CODES] = [ 0, 0, 0, 0, 0, 0, 0, 0, 1, 1,
+deflate::StaticTreeDesc::EXTRA_DBITS/1 Compression.Encoders.Zlib.extraDistanceBits
+  const EXTRA_DBITS: [u8; D_CODES] = [ 0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4,
+deflate::StaticTreeDesc::EXTRA_BLBITS/1 Compression.Encoders.Zlib.extraLengthLengthBits
+  const EXTRA_BLBITS: [u8; BL_CODES] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+deflate::StaticTreeDesc::BL_ORDER/1 Compression.Encoders.Zlib.lengthOrder
+  const BL_ORDER: [u8; BL_CODES] = [ 16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11,
+deflate::StaticTreeDesc::L/1 Compression.Encoders.Zlib.literalsDescription
+  pub(crate) const L: Self = Self { static_tree:
+deflate::StaticTreeDesc::D/1 Compression.Encoders.Zlib.distancesDescription
+  pub(crate) const D: Self = Self { static_tree:
+deflate::StaticTreeDesc::BL/1 Compression.Encoders.Zlib.lengthsDescription
+  pub(crate) const BL: Self = Self { static_tree: &[], extra_bits:
+deflate::TreeDesc::EMPTY/1 Compression.Encoders.Zlib.tally
+  const EMPTY: Self = Self { dyn_tree: [Value::new(0, 0); N], max_code: 0,
+deflate::build_tree/1 Compression.Encoders.Zlib.buildTree, Compression.Encoders.Zlib.forced, Compression.Encoders.Zlib.combineAll
+  fn build_tree<const N: usize>(state: &mut State, desc: &mut TreeDesc<N>)
+deflate::gen_bitlen/1 Compression.Encoders.Zlib.bitLengths, Compression.Encoders.Zlib.Shape.leaves, Compression.Encoders.Zlib.Shape.overflow, Compression.Encoders.Zlib.countLengths, Compression.Encoders.Zlib.moveOverflow, Compression.Encoders.Zlib.spread, Compression.Encoders.Zlib.costOf
+  fn gen_bitlen<const N: usize>( state: &mut State, heap: &mut Heap, desc:
+deflate::gen_codes/1 Compression.Encoders.Zlib.genCodes, Compression.Encoders.Zlib.genCodesFrom, Compression.Encoders.Zlib.reverseBits
+  fn gen_codes(tree: &mut [Value], max_code: usize, bl_count: &[u16]) { let
+deflate::REP_3_6/1 Compression.Encoders.Zlib.runsOf
+  const REP_3_6: usize = 16;
+deflate::REPZ_3_10/1 Compression.Encoders.Zlib.runsOf
+  const REPZ_3_10: usize = 17;
+deflate::REPZ_11_138/1 Compression.Encoders.Zlib.runsOf
+  const REPZ_11_138: usize = 18;
+deflate::scan_tree/1 Compression.Encoders.Zlib.scanTree, Compression.Encoders.Zlib.scan, Compression.Encoders.Zlib.runsOf, Compression.Encoders.Zlib.countRuns
+  fn scan_tree(bl_desc: &mut TreeDesc<{ 2 * BL_CODES + 1 }>, tree: &mut
+deflate::send_all_trees/1 Compression.Encoders.Zlib.Trees.send
+  fn send_all_trees(state: &mut State, lcodes: usize, dcodes: usize,
+deflate::build_bl_tree/1 Compression.Encoders.Zlib.Trees.of, Compression.Encoders.Zlib.lengthsSent, Compression.Encoders.Zlib.Trees.cost
+  fn build_bl_tree(state: &mut State) -> usize { scan_tree( &mut
+deflate::zng_tr_flush_block/1 Compression.Encoders.Zlib.flushBlock
+  fn zng_tr_flush_block( stream: &mut DeflateStream, window_offset:
+deflate::flush_block_only/1 Compression.Encoders.Zlib.State.flush
+  pub(crate) fn flush_block_only(stream: &mut DeflateStream, is_last: bool)
+deflate::deflate/1 Compression.Encoders.Zlib.Stream.deflate, Compression.Encoders.Zlib.Stream.blocks, Compression.Encoders.Zlib.Stream.close, Compression.Encoders.Zlib.Stream.put, Compression.Encoders.Zlib.headerOf, Compression.Encoders.Zlib.trailerOf, Compression.Encoders.Zlib.rank, Compression.Encoders.Zlib.Status, Compression.Encoders.Zlib.Returned
+  pub fn deflate(stream: &mut DeflateStream, flush: DeflateFlush) ->
+deflate::flush_pending/1 Compression.Encoders.Zlib.State.give
+  pub(crate) fn flush_pending(stream: &mut DeflateStream) { let state =
+deflate::Heap::new/1 Compression.Encoders.Zlib.buildTree
+  fn new() -> Self { Self { heap: [0; 2 * L_CODES + 1], heap_len: 0,
+deflate::Heap::initialize/1 Compression.Encoders.Zlib.buildTree
+  fn initialize(&mut self, tree: &mut [Value]) -> isize { let mut max_code
+deflate::Heap::SMALLEST/1 Compression.Encoders.Zlib.combineAll
+  const SMALLEST: usize = 1;
+deflate::Heap::pqdownheap/1 Compression.Encoders.Zlib.downHeap, Compression.Encoders.Zlib.smaller
+  fn pqdownheap(&mut self, tree: &[Value], mut k: usize) { macro_rules!
+deflate::Heap::pqremove/1 Compression.Encoders.Zlib.combineAll
+  fn pqremove(&mut self, tree: &[Value]) -> u32 { let top =
+deflate::Heap::construct_huffman_tree/1 Compression.Encoders.Zlib.combineAll
+  fn construct_huffman_tree(&mut self, tree: &mut [Value], mut node: usize)
+deflate::algorithm::medium::deflate_medium/1 Compression.Encoders.Zlib.medium, Compression.Encoders.Zlib.State.mediumStep, Compression.Encoders.Zlib.State.current, Compression.Encoders.Zlib.State.lookAhead, Compression.Encoders.Zlib.State.find, Compression.Encoders.Zlib.State.finish
+  pub fn deflate_medium(stream: &mut DeflateStream, flush: DeflateFlush) ->
+deflate::algorithm::medium::emit_match/1 Compression.Encoders.Zlib.State.emit
+  fn emit_match(state: &mut State, m: Match) -> bool { let mut bflush =
+deflate::algorithm::medium::insert_match/1 Compression.Encoders.Zlib.State.insertMatch
+  #[inline(always)] fn insert_match(state: &mut State, mut m: Match) { if
+deflate::algorithm::medium::fizzle_matches/1 Compression.Encoders.Zlib.fizzle, Compression.Encoders.Zlib.moveLeft
+  fn fizzle_matches(window: &[u8], max_dist: usize, current: &mut Match,
+deflate::algorithm::run/1 Compression.Encoders.Zlib.search
+  pub fn run(stream: &mut DeflateStream, flush: DeflateFlush) -> BlockState
+deflate::algorithm::CONFIGURATION_TABLE/1 Compression.Encoders.Firefox.config, Compression.Encoders.Zlib.Config
+  pub static CONFIGURATION_TABLE: [Config; 10] = { [ Config::new(0, 0, 0,
+deflate::compare256::compare256_slice/1 Compression.Encoders.Zlib.sameBytes
+  pub fn compare256_slice(src0: &[u8], src1: &[u8]) -> usize { let src0 =
+deflate::compare256::compare256/1 Compression.Encoders.Zlib.sameBytes
+  fn compare256(src0: &[u8; 256], src1: &[u8; 256]) -> usize {
+deflate::hash_calc::HashCalcVariant::for_max_chain_length/1 Compression.Encoders.Firefox.config, Compression.Encoders.Zlib.Hash
+  pub fn for_max_chain_length(max_chain_length: u16) -> Self { if
+deflate::hash_calc::StandardHashCalc::HASH_CALC_OFFSET/1 Compression.Encoders.Zlib.hashAt
+  const HASH_CALC_OFFSET: usize = 0;
+deflate::hash_calc::StandardHashCalc::HASH_CALC_MASK/1 Compression.Encoders.Zlib.hashAt
+  const HASH_CALC_MASK: u32 = (HASH_SIZE - 1) as u32; // with
+deflate::hash_calc::StandardHashCalc::hash_calc/1 Compression.Encoders.Zlib.hashAt
+  fn hash_calc(_: u32, val: u32) -> u32 { const HASH_SLIDE: u32 = 16;
+deflate::hash_calc::StandardHashCalc::update_hash/1 Compression.Encoders.Zlib.hashAt
+  pub fn update_hash(h: u32, val: u32) -> u32 { Self::hash_calc(h, val) &
+deflate::hash_calc::StandardHashCalc::quick_insert_string/1 Compression.Encoders.Zlib.hashAt, Compression.Encoders.Zlib.Chains.insertNew
+  #[inline] pub fn quick_insert_string(state: &mut State, string: usize) ->
+deflate::hash_calc::StandardHashCalc::quick_insert_value/1 Compression.Encoders.Zlib.Chains.insertNew, Compression.Encoders.Zlib.Chains.insert
+  #[inline] pub fn quick_insert_value(state: &mut State, string: usize,
+deflate::hash_calc::StandardHashCalc::insert_string/1 Compression.Encoders.Zlib.Chains.insertAllNew
+  pub fn insert_string(state: &mut State, string: usize, count: usize) {
+deflate::longest_match::longest_match/1 Compression.Encoders.Zlib.longestMatch
+  pub fn longest_match(state: &crate::deflate::State, cur_match: u16) ->
+deflate::longest_match::longest_match_help/1 Compression.Encoders.Zlib.longestMatch, Compression.Encoders.Zlib.State.find
+  fn longest_match_help<const SLOW: bool>( state: &crate::deflate::State,
+deflate::pending::Pending::reset_keep/1 Compression.Encoders.Zlib.Bits, Compression.Encoders.Zlib.State
+  pub fn reset_keep(&mut self) { self.pending = 0; }
+deflate::pending::Pending::pending/1 Compression.Encoders.Zlib.Bits, Compression.Encoders.Zlib.State.give
+  pub fn pending(&self) -> &[u8] { let slice =
+deflate::pending::Pending::advance/1 Compression.Encoders.Zlib.State.give
+  #[inline(always)] #[track_caller] pub fn advance(&mut self,
+deflate::pending::Pending::extend/1 Compression.Encoders.Zlib.Bits.out, Compression.Encoders.Zlib.Stream.put, Compression.Encoders.Zlib.storedBlock
+  #[inline(always)] #[track_caller] pub fn extend(&mut self, buf: &[u8]) {
+deflate::pending::Pending::from_raw_parts/1 Compression.Encoders.Zlib.Bits
+  pub(crate) unsafe fn from_raw_parts(ptr: *mut MaybeUninit<u8>, len:
+deflate::slide_hash::slide_hash/1 Compression.Encoders.Zlib.State.slide
+  pub fn slide_hash(state: &mut crate::deflate::State) { let wsize =
+deflate::slide_hash::slide_hash_chain/1 Compression.Encoders.Zlib.State.slide
+  fn slide_hash_chain(table: &mut [u16], wsize: u16) { #[cfg(target_arch =
+deflate::sym_buf::SymBuf::iter/1 Compression.Encoders.Zlib.compressBlock
+  #[inline] pub fn iter(&self) -> impl Iterator<Item = (u16, u8)> + '_ {
+deflate::sym_buf::SymBuf::should_flush_block/1 Compression.Encoders.Zlib.State.flushFull, Compression.Encoders.Zlib.mostSymbols
+  #[inline] pub fn should_flush_block(&self) -> bool { self.filled ==
+deflate::sym_buf::SymBuf::is_empty/1 Compression.Encoders.Zlib.flushBlock
+  #[inline] pub fn is_empty(&self) -> bool { self.filled == 0 }
+deflate::sym_buf::SymBuf::clear/1 Compression.Encoders.Zlib.State.flush
+  #[inline] pub fn clear(&mut self) { self.buf.as_mut_slice().fill(0);
+deflate::sym_buf::SymBuf::push_lit/1 Compression.Encoders.Zlib.State.emit
+  #[inline(always)] pub fn push_lit(&mut self, byte: u8) {
+deflate::sym_buf::SymBuf::push_dist/1 Compression.Encoders.Zlib.State.emit
+  #[inline(always)] pub fn push_dist(&mut self, dist: u16, len: u8) { let
+deflate::sym_buf::SymBuf::from_raw_parts/1 Compression.Encoders.Zlib.mostSymbols
+  pub(crate) unsafe fn from_raw_parts(ptr: *mut u8, lit_bufsize: usize) ->
+deflate::trees_tbl::STATIC_LTREE/1 Compression.Encoders.Zlib.staticLiterals
+  #[rustfmt::skip] pub const STATIC_LTREE: [Value; L_CODES + 2] = [ h(
+deflate::trees_tbl::STATIC_LTREE_ENCODINGS/1 Compression.Encoders.Zlib.sendSymbol, Compression.Encoders.Zlib.staticLiterals
+  #[rustfmt::skip] pub const STATIC_LTREE_ENCODINGS: [Value; 256] = { let
+deflate::trees_tbl::STATIC_DTREE/1 Compression.Encoders.Zlib.staticDistances
+  #[rustfmt::skip] pub const STATIC_DTREE: [Value; D_CODES] = [ h( 0,5),
+deflate::trees_tbl::DIST_CODE/1 Compression.Encoders.Zlib.distCode
+  #[rustfmt::skip] pub const DIST_CODE: [u8; DIST_CODE_LEN] = [ 0, 1, 2, 3,
+deflate::trees_tbl::LENGTH_CODE/1 Compression.Encoders.Zlib.lengthCode
+  #[rustfmt::skip] pub const LENGTH_CODE: [u8;
+deflate::trees_tbl::BASE_LENGTH/1 Compression.Encoders.Zlib.baseLength
+  pub const BASE_LENGTH: [u8; LENGTH_CODES] = [ 0, 1, 2, 3, 4, 5, 6, 7, 8,
+deflate::trees_tbl::BASE_DIST/1 Compression.Encoders.Zlib.baseDist
+  #[rustfmt::skip] pub const BASE_DIST: [u16; D_CODES] = [ 0, 1, 2, 3, 4,

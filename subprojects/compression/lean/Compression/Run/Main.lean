@@ -3,8 +3,10 @@ import Compression.Deflate.Negotiation
 import Compression.Deflate.Send
 import Compression.Coding
 import Compression.Decoders.Chromium
+import Compression.Decoders.Firefox
 import Compression.Decoders.WebKit
 import Compression.Encoders.Chromium
+import Compression.Encoders.Firefox
 import Compression.Encoders.WebKit
 import Compression.Gzip
 import Compression.Lzw.Expand
@@ -48,7 +50,7 @@ What is no stream by itself has a format and an answer of its own:
 * Zstandard by the rules `"reference"` is what the reference decoder makes of a frame that comes in pieces, or, with `"atOnce": true`, that it decodes at once; and by
   these rules or a browser's it is as on a processor that has that decoder's fast loop, or, with `"slow": true`, on another one, and takes a Raw_Block at once, or
   `"piece"` bytes of it at a time.
-* `"compress"` has the `"chunks"` that a page writes to a `CompressionStream` with the format `"to"`, and the rules `"chromium"` or `"webkit"`. The answer has the `"pieces"`: a list for each chunk, and one for the end.
+* `"compress"` has the `"chunks"` that a page writes to a `CompressionStream` with the format `"to"`, and the rules `"chromium"`, `"firefox"` or `"webkit"`. The answer has the `"pieces"`: a list for each chunk, and one for the end.
 * `"decompress"` has the `"chunks"` that a page writes to a `DecompressionStream` with the format `"from"`, and the same rules. The answer has the `"pieces"` too, up to those of the chunk with which the stream fails, and then the `"message"` of
   its `TypeError`.
 * `"xxhash"` has the `"digest"`: `xxh32`, `xxh64`, `xxh3` or `xxh128`, and the `"seed"` or the `"secret"` or both.
@@ -293,6 +295,7 @@ def respond (request : Json) : Except String (IO Json) := do
     -- Each browser reads the name of the format in its own way.
     let (read, compress) ← match named with
       | "chromium" => pure (Encoders.StreamFormat.named, Encoders.Chromium.compress)
+      | "firefox" => pure (Encoders.StreamFormat.named, Encoders.Firefox.compress)
       | "webkit" => pure (Encoders.WebKit.named, Encoders.WebKit.compress)
       | other => .error s!"no encoder of `{other}`"
     let some to := read (← request.get "to" Json.str?) | .error "no such format"
@@ -301,6 +304,7 @@ def respond (request : Json) : Except String (IO Json) := do
   | "decompress" =>
     let (read, decompress) ← match named with
       | "chromium" => pure (Encoders.StreamFormat.named, Decoders.Chromium.decompress)
+      | "firefox" => pure (Encoders.StreamFormat.named, Decoders.Firefox.decompress)
       | "webkit" => pure (Encoders.WebKit.named, Decoders.WebKit.decompress)
       | other => .error s!"no decoder of `{other}`"
     let some from_ := read (← request.get "from" Json.str?) | .error "no such format"

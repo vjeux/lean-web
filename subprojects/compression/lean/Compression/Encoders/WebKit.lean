@@ -13,7 +13,7 @@ XFL of 0 and an OS of 3; and rooms for the output that begin as large as the chu
 namespace Compression.Encoders.WebKit
 
 /-- `configuration_table[5]`, and `INSERT_STRING` with three bytes. -/
-def config : Zlib.Config := { good := 8, lazy := 16, nice := 32, chain := 32, hashesFour := false }
+def config : Zlib.Config := { good := 8, lazy := 16, nice := 32, chain := 32, hash := .three }
 
 /-- The format with a name. The page's script makes small letters of it first (`initializeCompressionStream`), which the standard does not say; `brotli` is there only on Apple's systems. -/
 def named (name : String) : Option StreamFormat := StreamFormat.named name.toLower

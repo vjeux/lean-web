@@ -1,12 +1,12 @@
 import Compression.Adler32
 import Compression.Crc32
-import Compression.Encoders.Zlib.Deflate
+import Compression.Encoders.Zlib.Medium
 
 /-!
 # A call of zlib (`deflate`)
 
 Whoever compresses calls `deflate` with a piece of the input and with room for some output, as often as it takes: with `Z_NO_FLUSH`, and with `Z_FINISH` when there is no more input. It writes a header in front of the blocks and a
-checksum behind them. Chromium's copy of zlib and Ubuntu's zlib 1.3 do the same here but for one thing (`Stream.endsAtOnce`).
+checksum behind them. Chromium's copy of zlib, Ubuntu's zlib 1.3 and Firefox's zlib-rs do the same here but for one thing (`Stream.endsAtOnce`).
 
 The errors that `deflate` has for whoever calls it wrongly are not here, since no browser does.
 -/
@@ -107,9 +107,14 @@ def Stream.read (s : Stream) (bytes : ByteArray) : Stream :=
 def Stream.put (s : Stream) (bytes : ByteArray) : Stream :=
   { s with state := State.give { s.state with out := { s.state.out with bytes := s.state.out.bytes ++ bytes } } }
 
-/-- "Start a new block or continue the current one": `deflate_slow` for the input from `pos` on, and the last block when the input ends and there is room to begin it. -/
+/-- The function of the level, for the input from `pos` on (zlib-rs has `algorithm::run`). -/
+def search (c : Config) (input : ByteArray) (isLast : Bool) (pos : Nat) (s : State) : Nat × State :=
+  let size := s.ahead + (input.size - pos)
+  if c.isMedium then medium c input isLast (259 * size + 259) pos s {} else slow c input isLast (size + 1) pos s
+
+/-- "Start a new block or continue the current one": `search` for the input from `pos` on, and the last block when the input ends and there is room to begin it. -/
 def Stream.blocks (s : Stream) (input : ByteArray) (pos : Nat) (isLast : Bool) : Nat × Stream :=
-  let (pos', state) := slow s.config input isLast (s.state.ahead + (input.size - pos) + 1) pos s.state
+  let (pos', state) := search s.config input isLast pos s.state
   let s := { s.read (input.extract pos pos') with state }
   if isLast && state.room ≠ 0 then (pos', { s with status := .finish, state := state.finish }) else (pos', s)
 

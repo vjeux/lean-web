@@ -74,7 +74,7 @@ structure Window (all : ByteArray) (off : Nat) (window : ByteArray) (start ahead
   read : all.size = off + start + ahead
   same : ∀ i < start + ahead, window[i]! = all[off + i]!
   fits : start + ahead ≤ 65536
-  low : start ≤ 65531
+  low : start ≤ 65535
 
 /-- What has come out, with what still waits to, is `head` and blocks for the input up to where the present block begins; and the symbols of that one add the input up to `done`. `old` came out in the calls before. -/
 structure Sent (rules : Rules) (reaches : Nat → Nat → Bool) (head : List Bool) (old all : ByteArray) (off done : Nat) (blockStart : Int) (symbols : Array Symbol) (out : Bits)
@@ -345,16 +345,25 @@ theorem slide_good {s : State} (h : s.Good rules reaches head old all) (hs : 652
     rw [same]
     exact f2
 
+/-- The chains can be any: what they lead to is compared byte by byte. -/
+theorem State.Good.with_chains {s : State} (h : s.Good rules reaches head old all) (chains : Chains) : ({ s with chains } : State).Good rules reaches head old all := ⟨h.is⟩
+
+theorem touch_same (c : Config) (s : State) : ∃ chains, s.touch c = { s with chains } := by
+  unfold State.touch
+  split
+  · exact ⟨_, rfl⟩
+  · exact ⟨s.chains, rfl⟩
+
 /-- `fill_window` reads bytes of the input, and keeps what there is. -/
-theorem fill_good (input : ByteArray) : ∀ (fuel pos : Nat) (all : ByteArray) (s : State), s.Good rules reaches head old all → s.ahead < 262 → pos ≤ input.size →
-    pos ≤ (fill input fuel pos s).1 ∧ (fill input fuel pos s).1 ≤ input.size ∧ (fill input fuel pos s).2.Good rules reaches head old (all ++ input.extract pos (fill input fuel pos s).1) ∧
-      ((fill input fuel pos s).2.out = s.out ∧ (fill input fuel pos s).2.given = s.given ∧ (fill input fuel pos s).2.room = s.room) ∧
-      (fill input fuel pos s).1 - pos + s.ahead = (fill input fuel pos s).2.ahead ∧
-      (input.size - pos < fuel → (fill input fuel pos s).2.ahead < 262 → (fill input fuel pos s).1 = input.size) ∧
-      (0 < fuel ∨ s.start ≤ 65273 → (fill input fuel pos s).2.start ≤ 65273)
+theorem fill_good (c : Config) (input : ByteArray) : ∀ (fuel pos : Nat) (all : ByteArray) (s : State), s.Good rules reaches head old all → s.ahead < 262 → pos ≤ input.size →
+    pos ≤ (fill c input fuel pos s).1 ∧ (fill c input fuel pos s).1 ≤ input.size ∧ (fill c input fuel pos s).2.Good rules reaches head old (all ++ input.extract pos (fill c input fuel pos s).1) ∧
+      ((fill c input fuel pos s).2.out = s.out ∧ (fill c input fuel pos s).2.given = s.given ∧ (fill c input fuel pos s).2.room = s.room ∧ (fill c input fuel pos s).2.isOpen = s.isOpen) ∧
+      (fill c input fuel pos s).1 - pos + s.ahead = (fill c input fuel pos s).2.ahead ∧
+      (input.size - pos < fuel → (fill c input fuel pos s).2.ahead < 262 → (fill c input fuel pos s).1 = input.size) ∧
+      (0 < fuel ∨ s.start ≤ 65273 → (fill c input fuel pos s).2.start ≤ 65273)
   | 0, pos, all, s, h, _, hp => by
     unfold fill
-    refine ⟨Nat.le_refl _, hp, ?_, ⟨rfl, rfl, rfl⟩, by dsimp only; omega, fun h => absurd h (Nat.not_lt_zero _), fun h => h.resolve_left (Nat.lt_irrefl _)⟩
+    refine ⟨Nat.le_refl _, hp, ?_, ⟨rfl, rfl, rfl, rfl⟩, by dsimp only; omega, fun h => absurd h (Nat.not_lt_zero _), fun h => h.resolve_left (Nat.lt_irrefl _)⟩
     dsimp only
     rw [ByteArray.extract_same, ByteArray.append_empty]
     exact h
@@ -364,22 +373,22 @@ theorem fill_good (input : ByteArray) : ∀ (fuel pos : Nat) (all : ByteArray) (
     have w3 : minLookahead = 262 := rfl
     -- The window slides first, if it has to.
     have slid : ∃ s', s' = (if windowSize + maxDistance ≤ s.start then s.slide else s) ∧ s'.Good rules reaches head old all ∧ s'.start ≤ 65273 ∧ s'.ahead = s.ahead ∧
-        s'.out = s.out ∧ s'.given = s.given ∧ s'.room = s.room := by
+        s'.out = s.out ∧ s'.given = s.given ∧ s'.room = s.room ∧ s'.isOpen = s.isOpen := by
       by_cases hs : windowSize + maxDistance ≤ s.start
       · rw [ite_eq_left hs]
         obtain ⟨_, hw, _⟩ := h.is
         have ⟨h1, h2, h3⟩ := slide_good h (by omega) ha
         have := hw.low
-        exact ⟨_, rfl, h1, by omega, h3, rfl, rfl, rfl⟩
-      · rw [ite_eq_right hs]; exact ⟨_, rfl, h, by omega, rfl, rfl, rfl, rfl⟩
-    obtain ⟨s', hs', good, low, ahead, out_, given_, room⟩ := slid
+        exact ⟨_, rfl, h1, by omega, h3, rfl, rfl, rfl, rfl⟩
+      · rw [ite_eq_right hs]; exact ⟨_, rfl, h, by omega, rfl, rfl, rfl, rfl, rfl⟩
+    obtain ⟨s', hs', good, low, ahead, out_, given_, room, open_⟩ := slid
     unfold fill
     dsimp only
     rw [← hs']
     split
     · next hn =>
       have : pos = input.size := by omega
-      refine ⟨Nat.le_refl _, hp, ?_, ⟨out_, given_, room⟩, by dsimp only; omega, fun _ _ => this, fun _ => low⟩
+      refine ⟨Nat.le_refl _, hp, ?_, ⟨out_, given_, room, open_⟩, by dsimp only; omega, fun _ _ => this, fun _ => low⟩
       dsimp only
       rw [ByteArray.extract_same, ByteArray.append_empty]
       exact good
@@ -394,7 +403,10 @@ theorem fill_good (input : ByteArray) : ∀ (fuel pos : Nat) (all : ByteArray) (
       have c2 : pos + count ≤ input.size := by omega
       have c3 : s'.start + s'.ahead + count ≤ 65536 := by omega
       have part : (input.extract pos (pos + count)).size = count := by rw [ByteArray.size_extract]; omega
-      have next : ({ s' with window := input.copySlice pos s'.window (s'.start + s'.ahead) count, ahead := s'.ahead + count } : State).Good rules reaches head old
+      obtain ⟨chains, touched⟩ := touch_same c { s' with window := input.copySlice pos s'.window (s'.start + s'.ahead) count, ahead := s'.ahead + count }
+      rw [touched]
+      dsimp only
+      have next : ({ s' with window := input.copySlice pos s'.window (s'.start + s'.ahead) count, chains, ahead := s'.ahead + count } : State).Good rules reaches head old
           (all ++ input.extract pos (pos + count)) := by
         refine ⟨off, ⟨?_, ?_, fun i hi => ?_, ?_, ?_⟩, ?_, ?_⟩
         · rw [copySlice_size c2 (by omega)]; exact size
@@ -414,12 +426,12 @@ theorem fill_good (input : ByteArray) : ∀ (fuel pos : Nat) (all : ByteArray) (
         · exact ⟨hwait.opened, fun hl => ⟨(hwait.found hl).1, IsMatch_grow (hwait.found hl).2 _⟩⟩
       split
       · next hl =>
-        have ⟨r1, r2, r3, ⟨o1, o2, o3⟩, r5, r6, r7⟩ := fill_good input fuel (pos + count) _ _ next (by dsimp only; omega) c2
-        refine ⟨by omega, r2, ?_, ⟨o1.trans out_, o2.trans given_, o3.trans room⟩, ?_, fun hf hl => r6 (by omega) hl, fun _ => r7 (.inr low)⟩
+        have ⟨r1, r2, r3, ⟨o1, o2, o3, o4⟩, r5, r6, r7⟩ := fill_good c input fuel (pos + count) _ _ next (by dsimp only; omega) c2
+        refine ⟨by omega, r2, ?_, ⟨o1.trans out_, o2.trans given_, o3.trans room, o4.trans open_⟩, ?_, fun hf hl => r6 (by omega) hl, fun _ => r7 (.inr low)⟩
         · rwa [ByteArray.append_assoc, extract_two _ (Nat.le_add_right _ _) r1] at r3
         · rw [← r5]; dsimp only; omega
       · next hl =>
-        refine ⟨by dsimp only; omega, c2, next, ⟨out_, given_, room⟩, by dsimp only; omega, fun _ hl' => ?_, fun _ => low⟩
+        refine ⟨by dsimp only; omega, c2, next, ⟨out_, given_, room, open_⟩, by dsimp only; omega, fun _ hl' => ?_, fun _ => low⟩
         dsimp only at hl'
         omega
 
@@ -461,7 +473,7 @@ theorem step_good (hr : 30 ≤ rules.distanceCodes) (hreach : ReachesAll reaches
   have fits := hw.fits
   unfold State.step
   dsimp only
-  generalize (if s.ahead < 3 then 0 else hashAt c.hashesFour s.window s.start) = hash
+  generalize (if s.ahead < 3 then 0 else hashAt c.hash s.window s.start) = hash
   generalize (if s.ahead < 3 then 0 else s.chains.head[hash]!) = first
   -- The string is in the chains now, and nothing else has changed.
   obtain ⟨chains, hchains⟩ : ∃ chains, (if s.ahead < 3 then s else { s with chains := s.chains.insert hash s.start }) = { s with chains } := by
@@ -522,6 +534,28 @@ theorem step_good (hr : 30 ≤ rules.distanceCodes) (hreach : ReachesAll reaches
       rw [ho] at hsent
       exact ⟨⟨off, hw', hsent, wait'⟩, less⟩
 
+/-- What both loops begin with: the window is filled, if there is not enough in it. -/
+theorem filled_good (c : Config) (input : ByteArray) {pos : Nat} {s : State} (h : s.Good rules reaches head old all) (hp : pos ≤ input.size) :
+    ∃ pos₁ s₁, (if s.ahead < minLookahead then fill c input (input.size - pos + 1) pos s else (pos, s)) = (pos₁, s₁) ∧ pos ≤ pos₁ ∧ pos₁ ≤ input.size ∧ s₁.Good rules reaches head old (all ++ input.extract pos pos₁) ∧
+      s₁.out = s.out ∧ s₁.given = s.given ∧ s₁.room = s.room ∧ s₁.ahead + (input.size - pos₁) = s.ahead + (input.size - pos) ∧ (s₁.ahead < 262 → pos₁ = input.size) ∧ s₁.start ≤ 65274 ∧ s₁.isOpen = s.isOpen ∧
+      (262 ≤ s.ahead → pos₁ = pos ∧ s₁ = s) := by
+  have w3 : minLookahead = 262 := rfl
+  by_cases ha : s.ahead < minLookahead
+  · rw [ite_eq_left ha]
+    have ⟨r1, r2, r3, ⟨r4, r5, r6, r7⟩, r8, r9, r10⟩ := fill_good c input (input.size - pos + 1) pos all s h (by omega) hp
+    have r9 := r9 (by omega)
+    have r10 := r10 (.inl (by omega))
+    generalize fill c input (input.size - pos + 1) pos s = filled at *
+    obtain ⟨pos₁, s₁⟩ := filled
+    dsimp only at *
+    exact ⟨pos₁, s₁, rfl, r1, r2, r3, r4, r5, r6, by omega, r9, by omega, r7, fun h => by omega⟩
+  · rw [ite_eq_right ha]
+    obtain ⟨_, hw, _⟩ := h.is
+    have := hw.fits
+    refine ⟨pos, s, rfl, Nat.le_refl _, hp, ?_, rfl, rfl, rfl, rfl, by omega, by omega, rfl, fun _ => ⟨rfl, rfl⟩⟩
+    rw [ByteArray.extract_same, ByteArray.append_empty]
+    exact h
+
 /-- spec 062 FR17: the loop of `deflate_slow` loses no byte. It has read all of the input unless there is no more room for the output, and at the end of the input it has nothing left. What it does makes less to do; or it has only read what the window can
 take, and has written nothing. -/
 theorem slow_good (hr : 30 ≤ rules.distanceCodes) (hreach : ReachesAll reaches) (c : Config) (input : ByteArray) (isLast : Bool) : ∀ (fuel pos : Nat) (all : ByteArray) (s : State),
@@ -533,25 +567,7 @@ theorem slow_good (hr : 30 ≤ rules.distanceCodes) (hreach : ReachesAll reaches
   | 0, _, _, _, _, _, hf => absurd hf (Nat.not_lt_zero _)
   | fuel + 1, pos, all, s, h, hp, hf => by
     have w3 : minLookahead = 262 := rfl
-    -- The window is filled first, if there is not enough in it.
-    obtain ⟨pos₁, s₁, value, p1, p2, good, o1, o2, o3, count, ends, low⟩ : ∃ pos₁ s₁, (if s.ahead < minLookahead then fill input (input.size - pos + 1) pos s else (pos, s)) = (pos₁, s₁) ∧
-        pos ≤ pos₁ ∧ pos₁ ≤ input.size ∧ s₁.Good rules reaches head old (all ++ input.extract pos pos₁) ∧ s₁.out = s.out ∧ s₁.given = s.given ∧ s₁.room = s.room ∧
-        s₁.ahead + (input.size - pos₁) = s.ahead + (input.size - pos) ∧ (s₁.ahead < 262 → pos₁ = input.size) ∧ s₁.start ≤ 65274 := by
-      by_cases ha : s.ahead < minLookahead
-      · rw [ite_eq_left ha]
-        have ⟨r1, r2, r3, ⟨r4, r5, r6⟩, r7, r8, r9⟩ := fill_good input (input.size - pos + 1) pos all s h (by omega) hp
-        have r8 := r8 (by omega)
-        have r9 := r9 (.inl (by omega))
-        generalize fill input (input.size - pos + 1) pos s = filled at *
-        obtain ⟨pos₁, s₁⟩ := filled
-        dsimp only at *
-        exact ⟨pos₁, s₁, rfl, r1, r2, r3, r4, r5, r6, by omega, r8, by omega⟩
-      · rw [ite_eq_right ha]
-        obtain ⟨_, hw, _⟩ := h.is
-        have := hw.fits
-        refine ⟨pos, s, rfl, Nat.le_refl _, hp, ?_, rfl, rfl, rfl, rfl, by omega, by omega⟩
-        rw [ByteArray.extract_same, ByteArray.append_empty]
-        exact h
+    obtain ⟨pos₁, s₁, value, p1, p2, good, o1, o2, o3, count, ends, low, _⟩ := filled_good c input h hp
     unfold slow
     rw [value]
     dsimp only

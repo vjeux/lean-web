@@ -31,6 +31,13 @@ def tooFar : Nat := 4096
 /-- `sym_end`: a block ends with so many symbols, `lit_bufsize - 1`, for a memory level of 8. -/
 def mostSymbols : Nat := 16383
 
+/-- What makes a hash of a string: its first three bytes, or a number from its first four, with 15 bits in Chromium's zlib and with 16 in Firefox's zlib-rs. -/
+inductive Hash where
+  | three
+  | chromium
+  | rust
+deriving Repr, DecidableEq
+
 /-- What a level says (`configuration_table`), and which hash the strings have. -/
 structure Config where
   /-- "reduce lazy search above this match length" -/
@@ -41,8 +48,9 @@ structure Config where
   nice : Nat
   /-- How many strings with the same hash are looked at. -/
   chain : Nat
-  /-- Whether the hash of a string has four bytes, as in Chromium, or three. -/
-  hashesFour : Bool
+  hash : Hash
+  /-- Whether the function of the level is zlib-rs' `deflate_medium` (`Compression.Encoders.Zlib.Medium`), and not `deflate_slow`. -/
+  isMedium : Bool := false
 deriving Repr, DecidableEq
 
 /-! ## Strings with the same hash -/
@@ -50,17 +58,21 @@ deriving Repr, DecidableEq
 /-- `UPDATE_HASH`, with `hash_shift` and `hash_mask` for 15 bits. -/
 @[inline] def updateHash (h : UInt32) (c : UInt8) : UInt32 := ((h <<< 5) ^^^ c.toUInt32) &&& 0x7FFF
 
-/-- The hash of the string at a place: Chromium's `insert_string` reads four bytes as a number, and `INSERT_STRING` updates a hash with each byte, of which only the last three stay in it. -/
-@[inline] def hashAt (four : Bool) (window : ByteArray) (i : Nat) : Nat :=
-  if four then
-    let value := window[i]!.toUInt32 ||| (window[i + 1]!.toUInt32 <<< 8) ||| (window[i + 2]!.toUInt32 <<< 16) ||| (window[i + 3]!.toUInt32 <<< 24)
-    (((value * 66521 + 66521) >>> 16) &&& 0x7FFF).toNat
-  else (updateHash (updateHash (updateHash 0 window[i]!) window[i + 1]!) window[i + 2]!).toNat
+/-- Four bytes as a number, the first one lowest. -/
+@[inline] def fourAt (window : ByteArray) (i : Nat) : UInt32 :=
+  window[i]!.toUInt32 ||| (window[i + 1]!.toUInt32 <<< 8) ||| (window[i + 2]!.toUInt32 <<< 16) ||| (window[i + 3]!.toUInt32 <<< 24)
+
+/-- The hash of the string at a place: Chromium's `insert_string` and zlib-rs' `StandardHashCalc::hash_calc` read four bytes as a number, and `INSERT_STRING` updates a hash with each byte, of which only the last three stay in it. -/
+@[inline] def hashAt (hash : Hash) (window : ByteArray) (i : Nat) : Nat :=
+  match hash with
+  | .three => (updateHash (updateHash (updateHash 0 window[i]!) window[i + 1]!) window[i + 2]!).toNat
+  | .chromium => (((fourAt window i * 66521 + 66521) >>> 16) &&& 0x7FFF).toNat
+  | .rust => ((fourAt window i * 2654435761) >>> 16).toNat
 
 /-- The strings with the same hash (`head`, `prev`). -/
 structure Chains where
-  /-- The last string with each hash, 0 for none. -/
-  head : Array Nat := .replicate 32768 0
+  /-- The last string with each hash, 0 for none. zlib-rs has 65,536 (`HASH_SIZE`), and the others half of them. -/
+  head : Array Nat := .replicate 65536 0
   /-- The one before it, for each string of the last 32 KiB. -/
   prev : Array Nat := .replicate 32768 0
 
@@ -71,9 +83,9 @@ structure Chains where
   { head := head.set! hash i, prev := prev.set! (i % windowSize) first }
 
 /-- The same for `count` strings one after the other, those that a copy goes over. -/
-def Chains.insertAll (four : Bool) (window : ByteArray) : (count i : Nat) → Chains → Chains
+def Chains.insertAll (hash : Hash) (window : ByteArray) : (count i : Nat) → Chains → Chains
   | 0, _, c => c
-  | count + 1, i, c => insertAll four window count (i + 1) (c.insert (hashAt four window i) i)
+  | count + 1, i, c => insertAll hash window count (i + 1) (c.insert (hashAt hash window i) i)
 
 /-! ## Where a stream is -/
 
@@ -134,8 +146,15 @@ def State.slide (s : State) : State :=
     start := s.start - windowSize
     blockStart := s.blockStart - windowSize }
 
+/-- A string with its hash, unless it is the last one with that hash (`quick_insert_value`). -/
+@[inline] def Chains.insertNew (c : Chains) (hash i : Nat) : Chains := if c.head[hash]! = i then c else c.insert hash i
+
+/-- What zlib-rs does when it has read: it inserts the string that begins one byte before `strstart`, which may not have been there because its end was missing. -/
+@[inline] def State.touch (c : Config) (s : State) : State :=
+  if c.isMedium && 3 ≤ s.ahead && 1 ≤ s.start then { s with chains := s.chains.insertNew (hashAt c.hash s.window (s.start - 1)) (s.start - 1) } else s
+
 /-- `fill_window`: "Fill the window when the lookahead becomes insufficient." What is left of `input` begins at `pos` (`next_in`). -/
-def fill (input : ByteArray) : (fuel pos : Nat) → State → Nat × State
+def fill (c : Config) (input : ByteArray) : (fuel pos : Nat) → State → Nat × State
   | 0, pos, s => (pos, s)
   | fuel + 1, pos, s =>
     let s := if windowSize + maxDistance ≤ s.start then s.slide else s
@@ -143,8 +162,8 @@ def fill (input : ByteArray) : (fuel pos : Nat) → State → Nat × State
     else
       -- `read_buf`
       let count := min (input.size - pos) (2 * windowSize - s.ahead - s.start)
-      let s := { s with window := input.copySlice pos s.window (s.start + s.ahead) count, ahead := s.ahead + count }
-      if s.ahead < minLookahead then fill input fuel (pos + count) s else (pos + count, s)
+      let s := State.touch c { s with window := input.copySlice pos s.window (s.start + s.ahead) count, ahead := s.ahead + count }
+      if s.ahead < minLookahead then fill c input fuel (pos + count) s else (pos + count, s)
 
 /-! ## The steps -/
 
@@ -170,7 +189,7 @@ strings are not inserted in the hash table." -/
 def State.copy (s : State) (c : Config) (length : Nat) : State :=
   let { window, chains, start, ahead, blockStart, distance, symbols, out, given, room, .. } := s
   { window, blockStart, out, given, room
-    chains := chains.insertAll c.hashesFour window (min (length - 2) (ahead - 3)) (start + 1)
+    chains := chains.insertAll c.hash window (min (length - 2) (ahead - 3)) (start + 1)
     start := start + (length - 1)
     ahead := ahead - (length - 1)
     symbols := symbols.push (.copy length distance) }
@@ -190,7 +209,7 @@ def State.step (c : Config) (s : State) : State :=
   let start := s.start
   let ahead := s.ahead
   -- "Insert the string window[strstart .. strstart + 2] in the dictionary, and set hash_head to the head of the hash chain"
-  let hash := if ahead < 3 then 0 else hashAt c.hashesFour s.window start
+  let hash := if ahead < 3 then 0 else hashAt c.hash s.window start
   let first := if ahead < 3 then 0 else s.chains.head[hash]!
   let s := if ahead < 3 then s else { s with chains := s.chains.insert hash start }
   let before := s.length
@@ -211,7 +230,7 @@ goes on from there in the next call. Gives how much of the input has been read. 
 def slow (c : Config) (input : ByteArray) (isLast : Bool) : (fuel pos : Nat) → State → Nat × State
   | 0, pos, s => (pos, s)
   | fuel + 1, pos, s =>
-    let (pos, s) := if s.ahead < minLookahead then fill input (input.size - pos + 1) pos s else (pos, s)
+    let (pos, s) := if s.ahead < minLookahead then fill c input (input.size - pos + 1) pos s else (pos, s)
     if s.ahead < minLookahead && !isLast || s.ahead = 0 then (pos, s)
     else
       let s := s.step c

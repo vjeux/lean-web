@@ -369,6 +369,10 @@ pub const TEXTS: &[Text] = &[
                     "RollHashCalc::update_hash",
                     "RollHashCalc::quick_insert_string",
                     "RollHashCalc::insert_string",
+                    // The level 9 has another hash, those above 6 another search, and those below 5 end it early.
+                    "State::update_hash",
+                    "break_matching",
+                    "EARLY_EXIT_TRIGGER_LEVEL",
                 ],
             ),
             (
@@ -409,7 +413,7 @@ pub const TEXTS: &[Text] = &[
                     "kCompressFragmentTwoPassBlockSize",
                 ],
             ),
-            (OF_A_FLUSH, &["InjectBytePaddingBlock", "ProcessMetadata"]),
+            (OF_A_FLUSH, &["BitWriter::align", "InjectBytePaddingBlock", "ProcessMetadata"]),
             (OF_A_HEADER, &["gz_header::flags", "flush_bytes"]),
             (
                 OF_A_DICTIONARY,
@@ -447,6 +451,9 @@ pub const TEXTS: &[Text] = &[
                     "DeflateStream::from_stream_mut",
                     "DeflateStream::as_z_stream_mut",
                     "DeflateAllocOffsets::new",
+                    "Pending::remaining",
+                    // It stands in the memory of a tree until that has its description.
+                    "StaticTreeDesc::EMPTY",
                     "end",
                     "modules/brotli/enc/memory.c",
                     "modules/brotli/enc/memory.h",
@@ -478,9 +485,13 @@ pub const TEXTS: &[Text] = &[
             (
                 THE_STREAMS,
                 &[
+                    "CompressionStream::CompressionStream",
+                    "CompressionStream::GetParentObject",
                     "CompressionStream::WrapObject",
                     "CompressionStream::Readable",
                     "CompressionStream::Writable",
+                    "DecompressionStream::DecompressionStream",
+                    "DecompressionStream::GetParentObject",
                     "DecompressionStream::WrapObject",
                     "DecompressionStream::Readable",
                     "DecompressionStream::Writable",

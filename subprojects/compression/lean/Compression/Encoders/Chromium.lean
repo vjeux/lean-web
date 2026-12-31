@@ -15,7 +15,7 @@ namespace Compression.Encoders
 namespace Chromium
 
 /-- `configuration_table[6]`. -/
-def config : Zlib.Config := { good := 8, lazy := 16, nice := 128, chain := 128, hashesFour := true }
+def config : Zlib.Config := { good := 8, lazy := 16, nice := 128, chain := 128, hash := .chromium }
 
 /-- `DeflateTransformer::DeflateTransformer`, with `deflate_level` of `CompressionStream::CompressionStream`. -/
 def start (format : StreamFormat) : Zlib.Stream := { format, level := 6, config, endsAtOnce := true }

@@ -23,8 +23,9 @@ const STREAMS: [(&str, Format, &[Kind]); 4] = [
 ];
 
 /// The names of `CompressionStream` for its formats in the browsers whose encoders are here. Their decoders are here too, with their pieces.
-const ENCODERS: [(Kind, &[&str]); 2] = [
+const ENCODERS: [(Kind, &[&str]); 3] = [
     (Kind::Chromium, &["deflate", "deflate-raw", "gzip"]),
+    (Kind::Firefox, &["deflate", "deflate-raw", "gzip"]),
     (Kind::Webkit, &["deflate", "deflate-raw", "gzip"]),
 ];
 
@@ -362,8 +363,10 @@ impl compare::Sides for Sides {
 
     fn compare(&mut self, case: &Case) -> Result<Compared> {
         let theirs = self.page.ask(case)?;
-        let has_pieces = ENCODERS.iter().any(|(own, _)| *own == self.page.kind);
-        if case.to.is_some() || case.format.is_some() && has_pieces {
+        let format = case.format.as_deref().unwrap_or_default();
+        let has_pieces =
+            ENCODERS.iter().any(|(own, formats)| *own == self.page.kind && formats.contains(&format));
+        if case.to.is_some() || has_pieces {
             let last = theirs.pieces.last().map_or(0, Vec::len);
             let ours = self.through(case)?.seen(self.page.kind, case.cut().len(), last);
             return Ok(written(&ours, &theirs));

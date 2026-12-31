@@ -1,5 +1,5 @@
+import Compression.Encoders.Zlib.MediumLaws
 import Compression.Encoders.Zlib.Stream
-import Compression.Encoders.Zlib.WindowLaws
 
 /-!
 # Every call of zlib keeps the stream right (`deflate`)
@@ -97,7 +97,7 @@ structure Stream.Good (rules : Rules) (reaches : Nat → Nat → Bool) (old all 
   total : s.total = all.size
   phase : match s.status with
     | .init => all = .empty ∧ old ++ s.state.given = .empty ∧ s.isClosed = decide (s.format = .deflateRaw) ∧ s.state.IsNew
-    | .busy => s.isClosed = decide (s.format = .deflateRaw) ∧ s.state.Good rules reaches (bytesBits (headerOf s.level s.format)) old all
+    | .busy => s.isClosed = decide (s.format = .deflateRaw) ∧ s.state.Good rules reaches (bytesBits (headerOf s.level s.format)) old all ∧ (s.config.isMedium = true → s.state.isOpen = false)
     | .finish => s.state.ahead = 0 ∧ Whole rules reaches (bytesBits (headerOf s.level s.format)) old all
         (if s.isClosed then bytesBits (trailerOf (checkOf s.format all) all.size s.format) else []) s.state.out s.state.given
 
@@ -181,7 +181,7 @@ theorem call_good {s : Stream} (h : s.Good rules reaches old all) (isLast : Bool
       rfl
     | busy =>
       rw [hs] at phase
-      exact ⟨phase.1, (phase.2.next room).give⟩
+      exact ⟨phase.1, (phase.2.1.next room).give, phase.2.2⟩
     | finish =>
       rw [hs] at phase
       exact ⟨phase.1, phase.2.next.give (Nat.min_le_right _ _)⟩
@@ -202,12 +202,28 @@ theorem header_good {s : Stream} (h : s.Good rules reaches old all) :
     rw [hs] at phase
     obtain ⟨p1, p2, p3, p4⟩ := phase
     subst p1
-    refine ⟨⟨h.check, h.total, p3, (p4.begin p2 (headerOf s.level s.format)).give⟩, ⟨rfl, rfl⟩, (nofun : Status.busy ≠ Status.init), rfl, rfl, fun h => absurd hs h, fun hr _ => ?_⟩
+    refine ⟨⟨h.check, h.total, p3, (p4.begin p2 (headerOf s.level s.format)).give, fun _ => p4.isOpen⟩, ⟨rfl, rfl⟩, (nofun : Status.busy ≠ Status.init), rfl, rfl, fun h => absurd hs h, fun hr _ => ?_⟩
     exact give_all (s := { s.state with out := { s.state.out with bytes := s.state.out.bytes ++ headerOf s.level s.format } }) hr
   · rw [ite_eq_right hs]
     exact ⟨h, ⟨rfl, rfl⟩, hs, rfl, rfl, fun _ => rfl, fun _ h => h⟩
 
 /-! ### The blocks of a call -/
+
+/-- Whichever function the level has, no byte is lost. -/
+theorem search_good (hr : 30 ≤ rules.distanceCodes) (hreach : ReachesAll reaches) (c : Config) (input : ByteArray) (isLast : Bool) {pos : Nat} {s : State} (h : s.Good rules reaches head old all)
+    (ho : c.isMedium = true → s.isOpen = false) (hp : pos ≤ input.size) :
+    let r := search c input isLast pos s
+    pos ≤ r.1 ∧ r.1 ≤ input.size ∧ r.2.Good rules reaches head old (all ++ input.extract pos r.1) ∧ (c.isMedium = true → r.2.isOpen = false) ∧ (r.2.room ≠ 0 → r.1 = input.size ∧ (isLast = true → r.2.ahead = 0)) ∧
+      (r.2.ahead + (input.size - r.1) < s.ahead + (input.size - pos) ∨ r.2.ahead + (input.size - r.1) = s.ahead + (input.size - pos) ∧ r.2.out = s.out ∧ r.2.room = s.room) := by
+  unfold search
+  dsimp only
+  split
+  · next hm =>
+    have ⟨r1, r2, r3, r4, r5, r6⟩ := medium_good hr hreach c input isLast (259 * (s.ahead + (input.size - pos)) + 259) pos all s {} h (ho hm) (fun h => absurd rfl h) (Nat.zero_le _) hp (by dsimp only; omega)
+    exact ⟨r1, r2, r3, fun _ => r4, r5, r6⟩
+  · next hm =>
+    have ⟨r1, r2, r3, r4, r5⟩ := slow_good hr hreach c input isLast (s.ahead + (input.size - pos) + 1) pos all s h hp (Nat.lt_succ_self _)
+    exact ⟨r1, r2, r3, fun h => absurd h hm, r4, r5.imp_right fun ⟨a, _, _, b, _, d⟩ => ⟨a, b, d⟩⟩
 
 /-- A stream in the middle of its blocks. -/
 theorem blocks_good (hr : 30 ≤ rules.distanceCodes) (hreach : ReachesAll reaches) {s : Stream} (h : s.Good rules reaches old all) (hs : s.status = .busy) (input : ByteArray) {pos : Nat} (hp : pos ≤ input.size)
@@ -220,12 +236,12 @@ theorem blocks_good (hr : 30 ≤ rules.distanceCodes) (hreach : ReachesAll reach
         r.2.status = .finish ∧ isLast = true ∧ r.1 = input.size ∧ r.2.state.ahead = 0 ∧ (r.2.state.room ≠ 0 → r.2.state.out.bytes.size = 0)) := by
   have phase := h.phase
   rw [hs] at phase
-  obtain ⟨p1, p2⟩ := phase
-  have ⟨r1, r2, r3, r4, r5⟩ := slow_good hr hreach s.config input isLast (s.state.ahead + (input.size - pos) + 1) pos all s.state p2 hp (Nat.lt_succ_self _)
+  obtain ⟨p1, p2, p3⟩ := phase
+  have ⟨r1, r2, r3, r0, r4, r5⟩ := search_good hr hreach s.config input isLast p2 p3 hp
   unfold Stream.blocks
-  generalize slow s.config input isLast (s.state.ahead + (input.size - pos) + 1) pos s.state = both at *
+  generalize search s.config input isLast pos s.state = both at *
   obtain ⟨pos', state⟩ := both
-  dsimp only at r1 r2 r3 r4 r5 ⊢
+  dsimp only at r1 r2 r3 r0 r4 r5 ⊢
   have ⟨c1, c2⟩ := read_check h.check h.total (input.extract pos pos')
   split
   · next hl =>
@@ -245,10 +261,10 @@ theorem blocks_good (hr : 30 ≤ rules.distanceCodes) (hreach : ReachesAll reach
       exact f1
   · next hl =>
     simp only [Bool.and_eq_true, decide_eq_true_eq] at hl
-    refine ⟨r1, r2, ⟨c1, c2, ?_⟩, ⟨rfl, rfl⟩, rfl, .inl ⟨hs, fun hroom => ⟨(r4 hroom).1, ?_⟩, r5.imp_right fun ⟨a, _, _, b, _, d⟩ => ⟨a, b, d⟩⟩⟩
+    refine ⟨r1, r2, ⟨c1, c2, ?_⟩, ⟨rfl, rfl⟩, rfl, .inl ⟨hs, fun hroom => ⟨(r4 hroom).1, ?_⟩, r5⟩⟩
     · show match s.status with | .init => _ | .busy => _ | .finish => _
       rw [hs]
-      exact ⟨p1, r3⟩
+      exact ⟨p1, r3, r0⟩
     · cases isLast with
       | false => rfl
       | true => exact absurd ⟨rfl, hroom⟩ hl

@@ -181,7 +181,27 @@ def body := hex "1f8b 0800 0000 0000 00ff f348 cdc9 c907 0083 89d1 f705 0000 00"
 -- true
 ```
 
-**What isn't here yet:** encoders that write the bytes of an engine's `CompressionStream`; [the plan](specs/062-compression/plan.md) has the order.
+**What `CompressionStream` and `DecompressionStream` give a page** in each browser: for each chunk that the page writes the pieces that come out, and at last those for the end. The bytes are those of the browser, which depend on the chunks, and a stream that fails has the browser's message (spec 062 FR17, FR5):
+
+```lean
+import Compression.Encoders.Firefox
+import Compression.Encoders.WebKit
+import Compression.Decoders.Firefox
+open Compression
+
+-- Firefox asks for the level 6 and WebKit for 5, which stands in the header of zlib
+#eval (Encoders.Firefox.compress .deflate ["a".toUTF8]).flatten == [hex "789c", hex "4b04 0000 6200 62"]
+-- true
+#eval (Encoders.WebKit.compress .deflate ["a".toUTF8]).flatten == [hex "785e", hex "4b04 0000 6200 62"]
+-- true
+
+#eval (Decoders.Firefox.decompress .deflate ["no zlib".toUTF8]).map (·.failed)
+-- [some "The input data is corrupted: incorrect header check"]
+```
+
+What such an encoder writes decodes to what the page wrote, whatever its chunks are: `Encoders.Chromium.chromium_streams_decode_to_their_input` and its siblings for Firefox and WebKit.
+
+**What isn't here yet:** Firefox's encoder for `brotli`; [the plan](specs/062-compression/plan.md) has the order.
 
 ## What is in this folder
 
@@ -200,6 +220,7 @@ def body := hex "1f8b 0800 0000 0000 00ff f348 cdc9 c907 0083 89d1 f705 0000 00"
 | LZW as GIF has it (GIF89a, appendix F) | `Compression.Lzw.Expand` | `Lzw.decode`, with the minimum code size of an image, the codes of its data sub-blocks, put together, and how many values it has; `Lzw.expand` gives the table too, which the next image of a file begins with in Firefox |
 | Zstandard (RFC 8878) | `Compression.Zstd.Frame` | `Zstd.decode` for one frame, `Zstd.decodeFrames` for all of a file, with a `Dictionary`; `Zstd.skippables` finds the skippable frames of a file; `Zstd.codingLimits` are those of the content coding (RFC 9659) |
 | The content codings of HTTP (RFC 9110 §8.4.1, RFC 9659, RFC 9842) | `Compression.Coding` | `Coding.decode`, with the names of the codings as the header has them, and the dictionary for `dcb` and `dcz`; `Compression.DictionaryCoding` has the two codings with a dictionary by themselves |
+| What a browser's `CompressionStream` writes and its `DecompressionStream` reads, in zlib's three formats | `Compression.Encoders.Chromium`, `Compression.Encoders.Firefox`, `Compression.Encoders.WebKit`, `Compression.Decoders.Chromium`, `Compression.Decoders.Firefox`, `Compression.Decoders.WebKit` | `compress` and `decompress`, with the chunks that a page writes |
 | CRC-32, Adler-32 | `Compression.Crc32`, `Compression.Adler32` | `of`, and `update` for the next piece |
 | XXH32, XXH64, XXH3-64, XXH3-128 | `Compression.XxHash.Digest` | `digest32`, `digest64`, `digest3` and `digest128`, with a seed or a secret; `Algorithm.update` for the next piece |
 
