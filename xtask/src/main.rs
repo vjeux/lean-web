@@ -26,6 +26,7 @@ mod gates;
 mod generate;
 mod going;
 mod lake;
+mod landed;
 mod lanes;
 mod large;
 mod layout;

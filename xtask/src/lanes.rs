@@ -556,6 +556,12 @@ pub fn next(repo: &Repo, args: &Args) -> Result<Verdict> {
         Some(most) => most.parse().with_context(|| format!("`--most {most}` is no number"))?,
         None => SHOWN,
     };
+    // Before anything is read: a machine without one of the lane's texts can say this too.
+    if let [name] = &args.positional[..]
+        && let Some(own) = progress::not_on_main(repo, name)?
+    {
+        println!("{own}");
+    }
     let texts = Texts::of(repo)?;
     let wrong = lanes.wrong(&texts);
     ensure!(wrong.is_empty(), "{FILE}: {}", wrong.join("; "));

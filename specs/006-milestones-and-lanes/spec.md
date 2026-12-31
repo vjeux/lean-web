@@ -205,7 +205,7 @@ Every subsystem of spec 001 FR10's items 1 to 4, who works on it now, and where 
 | FR7 | `xtask spec-check`; `active_specs_need_resolving_entries` | integration, unit |
 | FR8 | `review` | review |
 | FR9 | `review` | review |
-| FR10 | `what_nobody_has_read_says_so`, `land_queue_batches_what_is_ready`; `review: every commit on main was landed by the coordinator, and no lane has work on a branch that builds and passes its own tests` | unit, review |
+| FR10 | `what_nobody_has_read_says_so`, `what_only_a_branch_has_is_named`, `land_queue_batches_what_is_ready`; `review: every commit on main was landed by the coordinator, and no lane has work on a branch that builds and passes its own tests` | unit, review |
 | FR11 | `what_lands_was_read` (with `Read-by:`, spec 002 FR11); `review: hand-offs moved to the backup after 30 minutes, corrected texts confirmed` | unit, review |
 | FR12 | `review: each spec's audit commit, read` | review |
 | FR13 | `review: the map names every subsystem of spec 001 FR10 items 1 to 4 and changes with each assignment`; `the_map_is_read`; `xtask coverage` (spec 004 FR25), `xtask progress`; `a_branch_is_counted_by_the_rules_of_today`, `what_cannot_be_read_today_is_named`, `main_is_not_counted_by_older_readers`, `what_was_lost_is_named`, `coverage_prints_every_subsystem_of_the_map`, `the_rows_add_up`, `a_subsystem_is_complete_when_nothing_is_left`; `what_goes_out_gets_nothing_new`, `what_is_to_go_is_counted`; `review: each status gives every row` | review, unit |

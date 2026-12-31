@@ -21,6 +21,7 @@ use crate::branches::{self, OfBranch, Ours};
 use crate::callers::Unused;
 use crate::cli::{Args, Verdict};
 use crate::coverage::{self, AllStates, Listed, State, THEOREM, Texts, UNSEEN, what_does_nothing};
+use crate::landed::{Landed, OnMain};
 use crate::lanes::{self, Lanes, Part, Step};
 use crate::repo::{self, Repo};
 use crate::tree::Tree;
@@ -676,7 +677,7 @@ impl Count {
         given.or_else(|| self.missing.get(text).copied().flatten()).unwrap_or(self.time)
     }
 
-    /// Count main and these branches. What cannot be counted stands here as the last count has it.
+    /// Count main and these branches, with what of it only a branch has. What cannot be counted stands here as the last count has it.
     fn of(
         repo: &Repo,
         lanes: &Lanes,
@@ -684,7 +685,7 @@ impl Count {
         main: &str,
         refs: &[Ref],
         last: Option<&Count>,
-    ) -> Result<Count> {
+    ) -> Result<(Count, Landed)> {
         forget_others(repo)?;
         let newer = branches::newer(repo, &format!("{TREES}/main"), main)?;
         ensure!(
@@ -706,7 +707,14 @@ impl Count {
         let changed = branches.iter().flat_map(|branch| branch.changed.iter().map(|change| &change.unit));
         let owners = Owners::of(lanes, of_main.now.iter().chain(changed));
         let (mut units, mut by) = (Vec::new(), BTreeMap::new());
-        for (unit, whose) in joined(&of_main.now, &branches, &owners) {
+        let together = joined(&of_main.now, &branches, &owners);
+        let unused = Unused::at(repo, main)?;
+        let mut on_main = of_main.now.clone();
+        unused.iter().for_each(|unused| unused.say_of(&mut on_main));
+        let whose = |i: usize| (branches[i].lane.as_str(), branches[i].name.as_str());
+        let mut landed =
+            Landed::of(main, &on_main, together.iter().map(|(unit, own)| (*unit, own.map(whose))));
+        for (unit, whose) in together {
             units.push(plain(unit));
             if let Some(i) = whose {
                 by.insert((unit.text.clone(), unit.unit.clone()), branches[i].lane.clone());
@@ -714,7 +722,7 @@ impl Count {
         }
         let mut count =
             Count { time, is_by_sentences: true, main: main.to_string(), uncounted, by, ..Count::default() };
-        count.unused = Unused::at(repo, main)?;
+        count.unused = unused;
         count.states = coverage::states_of(&units);
         // Of a text that is not on this machine, what a lane has counted itself, or else what the last count had.
         let given = coverage::given_by_lanes(repo, &|lane| lanes.is_writing(lane))?;
@@ -736,6 +744,10 @@ impl Count {
             count.missing.insert(text.clone(), since);
             count.states.extend(before.map(|(_, states)| (text.clone(), states)));
         }
+        for text in of_main.gone.iter().filter(|text| !of_main.now.iter().any(|unit| unit.text == **text)) {
+            let own = count.states.get(text).map(|own| [(text.clone(), own.clone())].into());
+            landed.not_known(&own.map(|own| coverage::units_of(&own)).unwrap_or_default());
+        }
         for commit in branches.iter().map(|branch| branch.commit.as_str()).chain([main]) {
             for (lane, own) in signed(&readings(repo, commit)?) {
                 count.signed.entry(lane).or_default().extend(own);
@@ -750,7 +762,7 @@ impl Count {
             by_its_own: own.by_its_own,
         };
         count.branches = branches.into_iter().map(shown).collect();
-        Ok(count)
+        Ok((count, landed))
     }
 
     /// Every unit, with what main's Lean does not use.
@@ -792,6 +804,8 @@ fn is_along(worked_on: &[Worked], count: &Count, unit: &Listed) -> bool {
 const HERE: &str = "refs/heads/counted";
 const THERE: &str = "refs/remotes/*/counted";
 const NOT_COUNTED: &str = "not-counted";
+/// What only the branches of the lanes have (`landed.rs`), as the newest count has found it, for these lanes too.
+const NOT_ON_MAIN: &str = "not-on-main";
 
 /// How many of the newest stay, and how long after one the next is kept: a count every ten minutes stays for a day and a half.
 const KEPT: usize = 200;
@@ -801,9 +815,9 @@ const APART: u64 = 8 * 60;
 fn kept(repo: &Repo) -> Result<BTreeMap<u64, String>> {
     let mut found = BTreeMap::new();
     for branch in git(repo, &["for-each-ref", "--format=%(refname)", HERE, THERE])?.lines() {
-        for (time, hash) in counts::files(repo, branch)?.into_iter().filter(|(name, _)| name != NOT_COUNTED) {
-            found.insert(time.parse().with_context(|| format!("{branch}: `{time}` is no time"))?, hash);
-        }
+        // What stands there for the lanes has a word for its name.
+        let all = counts::files(repo, branch)?.into_iter();
+        found.extend(all.filter_map(|(time, hash)| Some((time.parse().ok()?, hash))));
     }
     Ok(found)
 }
@@ -827,13 +841,28 @@ pub fn not_counted(repo: &Repo, lane: &str) -> Result<Vec<String>> {
     Ok(own.map(say).collect())
 }
 
+/// What the newest count has found that only this lane's branches have, held to main as it is here; none when that is nothing, or nobody has counted yet. How far main is comes from whoever has landed it: where nobody
+/// has given that away, it stands as the count has found it.
+pub fn not_on_main(repo: &Repo, lane: &str) -> Result<Option<String>> {
+    let list = git(repo, &["for-each-ref", "--sort=-committerdate", "--format=%(refname)", HERE, THERE])?;
+    for branch in list.lines() {
+        if let Some(hash) = counts::files(repo, branch)?.get(NOT_ON_MAIN) {
+            let landed: Landed =
+                serde_json::from_str(&git(repo, &["cat-file", "blob", hash])?).context("reading it")?;
+            let on_main = coverage::given_of(repo, MAIN)?.unwrap_or_default();
+            return Ok(landed.of_lane(lane, &OnMain::of(&on_main)));
+        }
+    }
+    Ok(None)
+}
+
 fn read_kept(repo: &Repo, hash: &str) -> Result<Count> {
     serde_json::from_str(&git(repo, &["cat-file", "blob", hash])?)
         .with_context(|| format!("reading the count {hash}"))
 }
 
 /// Keep a count beside the others. The newest one stands for all that come right after it.
-fn keep(repo: &Repo, mut all: BTreeMap<u64, String>, count: &Count) -> Result<()> {
+fn keep(repo: &Repo, mut all: BTreeMap<u64, String>, count: &Count, landed: &Landed) -> Result<()> {
     let newest: Vec<u64> = all.keys().rev().take(2).copied().collect();
     if let [last, before] = newest[..]
         && last < before + APART
@@ -849,7 +878,8 @@ fn keep(repo: &Repo, mut all: BTreeMap<u64, String>, count: &Count) -> Result<()
     all.insert(count.time, own(serde_json::to_string(count)?)?);
     let newest = all.into_iter().rev().take(KEPT).map(|(time, hash)| (time.to_string(), hash));
     let not_counted = (NOT_COUNTED.to_string(), own(serde_json::to_string(&count.uncounted)?)?);
-    let files = newest.chain([not_counted]).collect();
+    let not_on_main = (NOT_ON_MAIN.to_string(), own(serde_json::to_string(landed)?)?);
+    let files = newest.chain([not_counted, not_on_main]).collect();
     counts::put(repo, HERE, &files, "How far the project was, by its time")
 }
 
@@ -1292,7 +1322,8 @@ pub fn progress(repo: &Repo, args: &Args) -> Result<Verdict> {
     let last = all.last_key_value().map(|(_, hash)| read_kept(repo, hash)).transpose()?;
     let main = git(repo, &["rev-parse", MAIN])?;
     let refs = branches(repo, &lanes, args.value("refs").unwrap_or(REFS))?;
-    let mut now = Count::of(repo, &lanes, clock, &main, &refs, last.as_ref())?;
+    let (mut now, landed) = Count::of(repo, &lanes, clock, &main, &refs, last.as_ref())?;
+    println!("{}", landed.show());
     let subsystems: Vec<String> =
         map::rows(&Tree::load(repo)?)?.into_iter().map(|row| row.subsystem).collect();
     let units = now.units();
@@ -1355,7 +1386,7 @@ pub fn progress(repo: &Repo, args: &Args) -> Result<Verdict> {
             }
         }
     }
-    keep(repo, all, &now)?;
+    keep(repo, all, &now, &landed)?;
     println!("\nKept on {HERE}: `git push <the hub> counted` gives it to everybody.");
     // What stands for something else says how old it is; the total is right only without it.
     Ok(Verdict::pass_if(now.uncounted.is_empty() && now.missing.is_empty() && outside.is_empty()))
@@ -1898,7 +1929,10 @@ mod tests {
         let scratch = Scratch::new("counted");
         let repo = &scratch.0;
         scratch.commit(&[("a", Some("1"))], "One");
-        let keep = |time: u64| keep(repo, kept(repo).unwrap(), &Count { time, ..Count::default() }).unwrap();
+        let landed = Landed::default();
+        let keep = |time: u64| {
+            keep(repo, kept(repo).unwrap(), &Count { time, ..Count::default() }, &landed).unwrap()
+        };
         let times = || kept(repo).unwrap().into_keys().collect::<Vec<_>>();
         assert!(times().is_empty());
         for time in [1000, 1060, 1120, 1600, 1660] {
@@ -1923,13 +1957,21 @@ mod tests {
             by: by.clone(),
             ..Count::default()
         };
-        super::keep(repo, kept(repo).unwrap(), &count).unwrap();
+        super::keep(repo, kept(repo).unwrap(), &count, &landed).unwrap();
         assert_eq!(read_kept(repo, &kept(repo).unwrap()[&1700]).unwrap().by, by);
         assert_eq!(
             not_counted(repo, "net").unwrap(),
             ["state/net abc does not count: marks name what is not there"]
         );
         assert_eq!(not_counted(repo, "gpu").unwrap(), [""; 0]);
+        // So is what only its branches have.
+        assert_eq!(not_on_main(repo, "media").unwrap(), None);
+        let (main, media) = (units(&["av1:1 -"]), units(&["av1:1 done"]));
+        let own = media.iter().map(|unit| (unit, Some(("media", "state/media"))));
+        super::keep(repo, kept(repo).unwrap(), &count, &Landed::of("1", &main, own)).unwrap();
+        let said = not_on_main(repo, "media").unwrap().unwrap();
+        assert!(said.ends_with("- state/media: 1 written (av1 1)\n"), "{said}");
+        assert_eq!(not_on_main(repo, "net").unwrap(), None);
         keep(1750);
         assert_eq!(not_counted(repo, "net").unwrap(), [""; 0]);
         scratch.git(&["update-ref", "refs/remotes/hub/counted", HERE]);

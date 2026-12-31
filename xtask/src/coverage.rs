@@ -975,6 +975,16 @@ pub fn share_kept(
     give(repo, &kept, said(repo)?).map(Some)
 }
 
+/// How far every unit of a commit is, as whoever has landed it has counted; none when nobody has given that away, or the commit is not here.
+pub fn given_of(repo: &Repo, commit: &str) -> Result<Option<Vec<Listed>>> {
+    let tree = format!("{commit}^{{tree}}");
+    if repo::output(repo.command("git").args(["rev-parse", "--verify", "--quiet", &tree])).is_err() {
+        return Ok(None);
+    }
+    let Some((_, text)) = counts::given(repo, &tree)? else { return Ok(None) };
+    Ok(Tally::read(&text)?.states.as_ref().map(units_of))
+}
+
 /// The files of what each reader has said of the texts here, for everybody else (`counts::Given`).
 pub fn said_here(repo: &Repo) -> Result<Vec<counts::Answer>> {
     let path = |path: PathBuf| path.to_str().map(str::to_string).context("a path in UTF-8");
