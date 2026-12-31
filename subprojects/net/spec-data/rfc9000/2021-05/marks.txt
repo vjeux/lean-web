@@ -920,6 +920,8 @@
   These exchanges are protected by encryption, so only client and server
 10.3/14 head
   An endpoint that receives packets that it cannot process sends a packet
+10.3/15 Net.Quic.StatelessReset.codec
+  Stateless Reset { Fixed Bits (2) = 1, Unpredictable Bits (38..),
 10.3/16 head
   Figure 10: Stateless Reset
 10.3/17 reader
@@ -1070,8 +1072,12 @@
   Any minimum needs to account for large variations in round-trip time,
 12.3/26 reader
   Packet number encoding at a sender and decoding at a receiver are
+12.4/3 Net.Quic.PacketPayload.codec
+  Packet Payload { Frame (8..) ..., }
 12.4/8 head
   Each frame begins with a Frame Type, indicating its type, followed by
+12.4/9 Net.Quic.Frame
+  Frame { Frame Type (i), Type-Dependent Fields (..), }
 12.4/10 head
   Figure 12: Generic Frame Layout
 12.4/11 head
@@ -1132,8 +1138,6 @@
   Non-ack-eliciting packets are eventually acknowledged when the endpoint
 13.2.1/11 reader
   An endpoint that is only sending ACK frames will not receive
-13.2.1/16 reader
-  In order to assist loss detection at the sender, an endpoint SHOULD
 13.2.1/20 reader
   The algorithms in [QUIC-RECOVERY] are expected to be resilient to
 13.2.1/21 reader
@@ -1374,6 +1378,8 @@
   Recovering the full packet number is necessary to successfully complete
 17.1/16 reader
   Pseudocode and an example for packet number decoding can be found in
+17.2/1 Net.Quic.LongHeaderPacket.codec
+  Long Header Packet { Header Form (1) = 1, Fixed Bit (1) = 1, Long Packet
 17.2/2 reader
   Figure 13: Long Header Packet Format
 17.2/5 reader
@@ -1412,6 +1418,8 @@
   It is only sent by servers.
 17.2.1/5 head
   The layout of a Version Negotiation packet is:
+17.2.1/6 Net.Quic.VersionNegotiationPacket.codec
+  Version Negotiation Packet { Header Form (1) = 1, Unused (7), Version
 17.2.1/7 reader
   Figure 14: Version Negotiation Packet
 17.2.1/8 out what a server does is a choice
@@ -1440,6 +1448,8 @@
   A server MUST NOT send more than one Version Negotiation packet in
 17.2.1/25 reader
   See Section 6 for a description of the version negotiation process.
+17.2.2/3 Net.Quic.InitialPacket.codec
+  Initial Packet { Header Form (1) = 1, Fixed Bit (1) = 1, Long Packet Type
 17.2.2/4 head
   Figure 15: Initial Packet
 17.2.2/7 reader
@@ -1464,6 +1474,8 @@
   As part of the TLS handshake, the server can accept or reject this early
 17.2.3/5 reader
   See Section 2.3 of [TLS13] for a discussion of 0-RTT data and its
+17.2.3/6 Net.Quic.ZeroRttPacket.codec
+  0-RTT Packet { Header Form (1) = 1, Fixed Bit (1) = 1, Long Packet Type
 17.2.3/7 head
   Figure 16: 0-RTT Packet
 17.2.3/9 reader
@@ -1472,12 +1484,16 @@
   This means that 0-RTT packets cannot contain any response to frames from
 17.2.3/17 out what a server does is a choice
   A server SHOULD treat a violation of remembered limits (Section 7.4.1) as
+17.2.4/4 Net.Quic.HandshakePacket.codec
+  Handshake Packet { Header Form (1) = 1, Fixed Bit (1) = 1, Long Packet
 17.2.4/5 head
   Figure 17: Handshake Protected Packet
 17.2.5/2 reader
   It carries an address validation token created by the server.
 17.2.5/3 reader
   It is used by a server that wishes to perform a retry; see Section 8.1.
+17.2.5/4 Net.Quic.RetryPacket.codec
+  Retry Packet { Header Form (1) = 1, Fixed Bit (1) = 1, Long Packet Type
 17.2.5/5 head
   Figure 18: Retry Packet
 17.2.5/8 head
@@ -1512,6 +1528,8 @@
   A server MAY abort the connection if it detects that the client reset the
 17.3.1/2 reader
   It is used after the version and 1-RTT keys are negotiated.
+17.3.1/3 Net.Quic.OneRttPacket.codec
+  1-RTT Packet { Header Form (1) = 0, Fixed Bit (1) = 1, Spin Bit (1),
 17.3.1/5 head
   1-RTT packets contain the following fields:
 17.3.1/9 reader
@@ -1574,6 +1592,8 @@
   The format of this transport parameter is shown in Figure 22 below.
 18.2/60 reader
   Having these values sent alongside the preferred address ensures that
+18.2/65 Net.Quic.PreferredAddress.codec
+  Preferred Address { IPv4 Address (32), IPv4 Port (16), IPv6 Address
 18.2/66 head
   Figure 22: Preferred Address Format
 18.2/75 out what a server does is a choice
@@ -1586,6 +1606,8 @@
   This section describes the format and semantics of the core QUIC frame
 19.1/7 head
   Figure 23: PADDING Frame Format
+19.2/3 Net.Quic.PingFrame.codec
+  PING Frame { Type (i) = 0x01, }
 19.2/4 head
   Figure 24: PING Frame Format
 19.3/8 reader
@@ -1596,6 +1618,8 @@
   Rather than relying on ACK frames, these packets are implicitly
 19.3/14 head
   ACK frames are formatted as shown in Figure 25.
+19.3/15 Net.Quic.AckFrame.codec
+  ACK Frame { Type (i) = 0x02..0x03, Largest Acknowledged (i), ACK Delay
 19.3/16 head
   Figure 25: ACK Frame Format
 19.3/17 head
@@ -1604,6 +1628,8 @@
   Compared to simply expressing the delay as an integer, this encoding
 19.3.1/4 head
   ACK Ranges are structured as shown in Figure 26.
+19.3.1/5 Net.Quic.AckRange.codec
+  ACK Range { Gap (i), ACK Range Length (i), }
 19.3.1/6 head
   Figure 26: ACK Ranges
 19.3.1/7 head
@@ -1614,30 +1640,40 @@
   The value of the Gap field establishes the largest packet number value
 19.3.2/3 head
   When present, there are three ECN counts, as shown in Figure 27.
+19.3.2/4 Net.Quic.EcnCounts.codec
+  ECN Counts { ECT0 Count (i), ECT1 Count (i), ECN-CE Count (i), }
 19.3.2/5 head
   Figure 27: ECN Count Format
 19.3.2/6 head
   The ECN count fields are:
 19.4/5 head
   RESET_STREAM frames are formatted as shown in Figure 28.
+19.4/6 Net.Quic.ResetStreamFrame.codec
+  RESET_STREAM Frame { Type (i) = 0x04, Stream ID (i), Application Protocol
 19.4/7 head
   Figure 28: RESET_STREAM Frame Format
 19.4/8 head
   RESET_STREAM frames contain the following fields:
 19.5/6 head
   STOP_SENDING frames are formatted as shown in Figure 29.
+19.5/7 Net.Quic.StopSendingFrame.codec
+  STOP_SENDING Frame { Type (i) = 0x05, Stream ID (i), Application Protocol
 19.5/8 head
   Figure 29: STOP_SENDING Frame Format
 19.5/9 head
   STOP_SENDING frames contain the following fields:
 19.6/5 head
   CRYPTO frames are formatted as shown in Figure 30.
+19.6/6 Net.Quic.CryptoFrame.codec
+  CRYPTO Frame { Type (i) = 0x06, Offset (i), Length (i), Crypto Data (..),
 19.6/7 head
   Figure 30: CRYPTO Frame Format
 19.6/8 head
   CRYPTO frames contain the following fields:
 19.7/2 head
   NEW_TOKEN frames are formatted as shown in Figure 31.
+19.7/3 Net.Quic.NewTokenFrame.codec
+  NEW_TOKEN Frame { Type (i) = 0x07, Token Length (i), Token (..), }
 19.7/4 head
   Figure 31: NEW_TOKEN Frame Format
 19.7/5 head
@@ -1654,12 +1690,16 @@
   STREAM frames contain the following fields:
 19.9/2 head
   MAX_DATA frames are formatted as shown in Figure 33.
+19.9/3 Net.Quic.MaxDataFrame.codec
+  MAX_DATA Frame { Type (i) = 0x10, Maximum Data (i), }
 19.9/4 head
   Figure 33: MAX_DATA Frame Format
 19.9/5 head
   MAX_DATA frames contain the following field:
 19.10/5 head
   MAX_STREAM_DATA frames are formatted as shown in Figure 34.
+19.10/6 Net.Quic.MaxStreamDataFrame.codec
+  MAX_STREAM_DATA Frame { Type (i) = 0x11, Stream ID (i), Maximum Stream
 19.10/7 head
   Figure 34: MAX_STREAM_DATA Frame Format
 19.10/8 head
@@ -1670,6 +1710,8 @@
   Receiving STREAM frames might not increase the largest received offset.
 19.11/3 head
   MAX_STREAMS frames are formatted as shown in Figure 35.
+19.11/4 Net.Quic.MaxStreamsFrame.codec
+  MAX_STREAMS Frame { Type (i) = 0x12..0x13, Maximum Streams (i), }
 19.11/5 head
   Figure 35: MAX_STREAMS Frame Format
 19.11/6 head
@@ -1680,6 +1722,8 @@
   DATA_BLOCKED frames can be used as input to tuning of flow control
 19.12/3 head
   DATA_BLOCKED frames are formatted as shown in Figure 36.
+19.12/4 Net.Quic.DataBlockedFrame.codec
+  DATA_BLOCKED Frame { Type (i) = 0x14, Maximum Data (i), }
 19.12/5 head
   Figure 36: DATA_BLOCKED Frame Format
 19.12/6 head
@@ -1688,18 +1732,24 @@
   This frame is analogous to DATA_BLOCKED (Section 19.12).
 19.13/4 head
   STREAM_DATA_BLOCKED frames are formatted as shown in Figure 37.
+19.13/5 Net.Quic.StreamDataBlockedFrame.codec
+  STREAM_DATA_BLOCKED Frame { Type (i) = 0x15, Stream ID (i), Maximum
 19.13/6 head
   Figure 37: STREAM_DATA_BLOCKED Frame Format
 19.13/7 head
   STREAM_DATA_BLOCKED frames contain the following fields:
 19.14/4 head
   STREAMS_BLOCKED frames are formatted as shown in Figure 38.
+19.14/5 Net.Quic.StreamsBlockedFrame.codec
+  STREAMS_BLOCKED Frame { Type (i) = 0x16..0x17, Maximum Streams (i), }
 19.14/6 head
   Figure 38: STREAMS_BLOCKED Frame Format
 19.14/7 head
   STREAMS_BLOCKED frames contain the following field:
 19.15/2 head
   NEW_CONNECTION_ID frames are formatted as shown in Figure 39.
+19.15/3 Net.Quic.NewConnectionIdFrame.codec
+  NEW_CONNECTION_ID Frame { Type (i) = 0x18, Sequence Number (i), Retire
 19.15/4 head
   Figure 39: NEW_CONNECTION_ID Frame Format
 19.15/5 head
@@ -1710,12 +1760,16 @@
   Transmission errors, timeouts, and retransmissions might cause the same
 19.16/6 head
   RETIRE_CONNECTION_ID frames are formatted as shown in Figure 40.
+19.16/7 Net.Quic.RetireConnectionIdFrame.codec
+  RETIRE_CONNECTION_ID Frame { Type (i) = 0x19, Sequence Number (i), }
 19.16/8 head
   Figure 40: RETIRE_CONNECTION_ID Frame Format
 19.16/9 head
   RETIRE_CONNECTION_ID frames contain the following field:
 19.17/2 head
   PATH_CHALLENGE frames are formatted as shown in Figure 41.
+19.17/3 Net.Quic.PathChallengeFrame.codec
+  PATH_CHALLENGE Frame { Type (i) = 0x1a, Data (64), }
 19.17/4 head
   Figure 41: PATH_CHALLENGE Frame Format
 19.17/5 head
@@ -1724,10 +1778,14 @@
   Including 64 bits of entropy in a PATH_CHALLENGE frame ensures that it is
 19.18/2 head
   PATH_RESPONSE frames are formatted as shown in Figure 42.
+19.18/4 Net.Quic.PathResponseFrame.codec
+  PATH_RESPONSE Frame { Type (i) = 0x1b, Data (64), }
 19.18/5 head
   Figure 42: PATH_RESPONSE Frame Format
 19.19/5 head
   CONNECTION_CLOSE frames are formatted as shown in Figure 43.
+19.19/6 Net.Quic.ConnectionCloseFrame.codec
+  CONNECTION_CLOSE Frame { Type (i) = 0x1c..0x1d, Error Code (i), [Frame
 19.19/7 head
   Figure 43: CONNECTION_CLOSE Frame Format
 19.19/8 head
@@ -1736,6 +1794,8 @@
   Because a CONNECTION_CLOSE frame cannot be split between packets, any
 19.20/2 head
   HANDSHAKE_DONE frames are formatted as shown in Figure 44, which shows
+19.20/3 Net.Quic.HandshakeDoneFrame.codec
+  HANDSHAKE_DONE Frame { Type (i) = 0x1e, }
 19.20/4 head
   Figure 44: HANDSHAKE_DONE Frame Format
 19.20/6 out what a server does is a choice

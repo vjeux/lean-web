@@ -8,8 +8,6 @@
   For example, the URL "http://www.example.com/düsseldorf" would be
 2.1.3/4 out what a server does is a choice
   The server identifier MUST NOT be relied upon by the server to guarantee
-2.2/1 reader
-  When an HTTP client makes a request for a resource for which it has an
 2.2.2/1 reader
   When a dictionary is stored as a result of a "Use-As-Dictionary"
 2.2.2/2 head
@@ -26,20 +24,10 @@
   This specification defines the "compression-dictionary" link relation
 3/3 reader
   The response to some of those future requests likely have the ability to
-3/4 reader
-  Clients can fetch the provided resource at a time that they determine
 3/6 reader
   The link relation only provides the mechanism for triggering the fetch of
 3/7 head
   The following example shows a link to a resource at
-4/11 reader
-  With Brotli compression, the full dictionary is available during
-5/12 reader
-  With Zstandard compression, the full dictionary is available during
-5/13 reader
-  Beyond that point, the dictionary becomes unavailable.
-5/14 reader
-  Using a compression window that is 1.25 times the size of the dictionary
 6.1/2 head
   For example:
 6.1/3 reader
@@ -60,8 +48,6 @@
   The security considerations for Brotli [RFC7932], Shared Brotli
 9.3.1/1 reader
   To make sure that a dictionary can only impact content from the same
-9.3.2/3 reader
-  In browser terms, that means either the dictionary and compressed
 9.3.3/1 reader
   As with any usage of compressed content in a secure context, a potential
 9.3.3/2 reader

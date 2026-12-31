@@ -400,6 +400,8 @@
   So as to not unnecessarily limit parallelism, at least 100 request
 6.2/1 reader
   Unidirectional streams, in either direction, are used for a range of
+6.2/4 Net.Http3.UnidirectionalStreamHeader.codec
+  Unidirectional Stream Header { Stream Type (i), }
 6.2/5 head
   Figure 1: Unidirectional Stream Header
 6.2/6 reader
@@ -436,6 +438,8 @@
   Server push and push IDs are described in Section 4.6.
 6.2.2/6 out what a server does is a choice
   Only servers can push; if a server receives a client-initiated push
+6.2.2/7 Net.Http3.PushStreamHeader.codec
+  Push Stream Header { Stream Type (i) = 0x01, Push ID (i), }
 6.2.2/8 head
   Figure 2: Push Stream Header
 6.2.3/2 reader
@@ -456,14 +460,20 @@
   Note that, unlike QUIC frames, HTTP/3 frames can span multiple packets.
 7.1/1 head
   All frames have the following format:
+7.1/2 Net.Http3.FrameFormat.codec
+  HTTP/3 Frame Format { Type (i), Length (i), Frame Payload (..), }
 7.1/3 head
   Figure 3: HTTP/3 Frame Format
 7.1/4 head
   A frame includes the following fields:
 7.1/12 reader
   Streams that terminate abruptly may be reset at any point in a frame.
+7.2.1/4 Net.Http3.DataFrame.codec
+  DATA Frame { Type (i) = 0x00, Length (i), Data (..), }
 7.2.2/2 reader
   See [QPACK] for more details.
+7.2.2/3 Net.Http3.HeadersFrame.codec
+  HEADERS Frame { Type (i) = 0x01, Length (i), Encoded Field Section (..),
 7.2.3/3 reader
   When a client sends a CANCEL_PUSH frame, it is indicating that it does
 7.2.3/4 out what a server does is a choice
@@ -486,6 +496,8 @@
   Sending a CANCEL_PUSH frame has no direct effect on the state of existing
 7.2.3/14 reader
   A push stream could arrive after a client has sent a CANCEL_PUSH frame,
+7.2.3/18 Net.Http3.CancelPushFrame.codec
+  CANCEL_PUSH Frame { Type (i) = 0x03, Length (i), Push ID (i), }
 7.2.3/21 reader
   The Push ID field identifies the server push that is being cancelled; see
 7.2.3/24 out what a server does is a choice
@@ -506,6 +518,10 @@
   Different values for the same parameter can be advertised by each peer.
 7.2.4/13 reader
   For example, a client might be willing to consume a very large response
+7.2.4/18 Net.Http3.Setting.codec
+  Setting { Identifier (i), Value (i), }
+7.2.4/19 Net.Http3.SettingsFrame.codec
+  SETTINGS Frame { Type (i) = 0x04, Length (i), Setting (..) ..., }
 7.2.4.1/1 head
   The following settings are defined in HTTP/3:
 7.2.4.1/3 reader
@@ -538,6 +554,8 @@
   If 0-RTT data is accepted by the server, its SETTINGS frame MUST NOT
 7.2.4.2/21 out what a server does is a choice
   The server MUST include all settings that differ from their default
+7.2.5/2 Net.Http3.PushPromiseFrame.codec
+  PUSH_PROMISE Frame { Type (i) = 0x05, Length (i), Push ID (i), Encoded
 7.2.5/4 head
   The payload consists of:
 7.2.5/6 reader
@@ -564,12 +582,16 @@
   This enables administrative actions, like server maintenance.
 7.2.6/4 reader
   GOAWAY by itself does not close a connection.
+7.2.6/5 Net.Http3.GoawayFrame.codec
+  GOAWAY Frame { Type (i) = 0x07, Length (i), Stream ID/Push ID (i), }
 7.2.6/13 reader
   See Section 5.2 for more information on the use of the GOAWAY frame.
 7.2.7/6 out what a server does is a choice
   A server MUST NOT send a MAX_PUSH_ID frame.
 7.2.7/9 reader
   A client that wishes to manage the number of promised server pushes can
+7.2.7/10 Net.Http3.MaxPushIdFrame.codec
+  MAX_PUSH_ID Frame { Type (i) = 0x0d, Length (i), Push ID (i), }
 7.2.8/3 reader
   This enables their use for application-layer padding.
 7.2.8/5 reader

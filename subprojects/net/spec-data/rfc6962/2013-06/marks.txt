@@ -88,6 +88,16 @@
   The authors welcome suggestions.)
 3.1/22 out what a server does is a choice
   Each certificate entry in a log MUST include the following components:
+3.1/23 Net.Ct.LogEntryType.codec
+  enum { x509_entry(0), precert_entry(1), (65535) } LogEntryType;
+3.1/24 Net.Ct.LogEntry.codec
+  struct { LogEntryType entry_type; select (entry_type) { case x509_entry:
+3.1/25 Net.Ct.«ASN.1Cert».codec
+  opaque ASN.1Cert<1..2^24-1>;
+3.1/26 Net.Ct.X509ChainEntry.codec
+  struct { ASN.1Cert leaf_certificate; ASN.1Cert
+3.1/27 Net.Ct.PrecertChainEntry.codec
+  struct { ASN.1Cert pre_certificate; ASN.1Cert
 3.1/28 out what a server does is a choice
   Logs MAY limit the length of chain they will accept.
 3.1/29 reader
@@ -116,12 +126,26 @@
   Each following certificate MUST directly certify the one preceding it.
 3.1/41 out what a server does is a choice
   The final certificate MUST be a root certificate accepted by the log.
+3.2/1 Net.Ct.SignatureType.codec
+  enum { certificate_timestamp(0), tree_hash(1), (255) } SignatureType;
+3.2/2 Net.Ct.Version.codec
+  enum { v1(0), (255) } Version;
+3.2/3 Net.Ct.LogID.codec
+  struct { opaque key_id[32]; } LogID;
+3.2/4 Net.Ct.TBSCertificate.codec
+  opaque TBSCertificate<1..2^24-1>;
+3.2/5 Net.Ct.PreCert.codec
+  struct { opaque issuer_key_hash[32]; TBSCertificate tbs_certificate; }
+3.2/6 Net.Ct.CtExtensions.codec
+  opaque CtExtensions<0..2^16-1>;
 3.2/9 reader
   This is needed to bind the issuer to the final certificate.
 3.2/12 reader
   Note that it is also possible to reconstruct this TBSCertificate from the
 3.2/13 reader
   Also note that since the TBSCertificate contains an AlgorithmIdentifier
+3.2/15 Net.Ct.SignedCertificateTimestamp.codec
+  struct { Version sct_version; LogID id; uint64 timestamp; CtExtensions
 3.2/16 reader
   The encoding of the digitally-signed element is defined in [RFC5246].
 3.2/20 reader
@@ -136,6 +160,10 @@
   Similarly, a certificate authority MAY submit a Precertificate to more
 3.3/7 head
   The contents of the ASN.1 OCTET STRING embedded in an OCSP extension or
+3.3/8 Net.Ct.SerializedSCT.codec
+  opaque SerializedSCT<1..2^16-1>;
+3.3/9 Net.Ct.SignedCertificateTimestampList.codec
+  struct { SerializedSCT sct_list <1..2^16-1>; }
 3.3/11 reader
   This encoding ensures that TLS clients can decode each SCT individually
 3.3/12 reader
@@ -156,8 +184,6 @@
   We describe here some typical clients and how they could function.
 5/3 reader
   Any inconsistency may be used as evidence that a log has not behaved
-5/4 out it asks something of authors, and nothing of who reads what they make
-  All clients should gossip with each other, exchanging STHs at least; this
 5/5 reader
   The exact mechanism for gossip will be described in a separate document,
 5.2/1 reader

@@ -60,12 +60,8 @@
   This allows easier migration away from static payload types.
 5.1/41 reader
   A typical case is an audio and a video stream as part of a
-5.1/43 reader
-  When sending multiple streams of the same type, it is a matter of local
 5.1/44 reader
   When a user has a single source for a particular media type, only one
-5.1/46 reader
-  When receiving multiple streams of the same type, it is a matter of local
 5.1/47 reader
   There are a few constraints on the policies, however.
 5.1/51 reader
@@ -100,8 +96,6 @@
   Or, if the user presses a number on the keypad, the agent might like to
 7/6 reader
   Congestion control might necessitate changing to a lower rate codec based
-8/4 reader
-  We refer to the last SDP provided as the "previous SDP".
 8/6 reader
   If the offered SDP is different from the previous SDP, some constraints
 8/7 reader

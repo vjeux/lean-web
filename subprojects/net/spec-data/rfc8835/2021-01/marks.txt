@@ -58,10 +58,6 @@
   | Note: The interaction between DTLS-SRTP as defined in [RFC5764] | and
 4/1 reader
   In the WebRTC prioritization model, the application tells the WebRTC
-4/2 reader
-  In this context, a "flow" is used for the units that are given a specific
-4/3 reader
-  For media, a "media flow", which can be an "audio flow" or a "video
 4/4 reader
   This specification does not describe prioritization between the RTP
 4/10 reader
@@ -80,8 +76,6 @@
   The issue of coupling congestion controllers is explored further in
 4.2/1 reader
   When the packet is sent, the network will make decisions about queueing
-4.2/4 reader
-  It is appropriate to depart from this recommendation when running on
 4.2/6 reader
   Some examples of such behaviors are described in [ANRW16].
 4.2/8 reader

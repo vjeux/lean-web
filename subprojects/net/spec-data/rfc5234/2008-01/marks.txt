@@ -52,6 +52,16 @@
   This is particularly useful for otherwise independent specifications that
 3.3/4 head
   ABNF permits this incremental definition through the construct:
+3.3/5 reader
+  oldrule =/ additional-alternatives
+3.3/7 reader
+  ruleset = alt1 / alt2
+3.3/8 reader
+  ruleset =/ alt3
+3.3/9 reader
+  ruleset =/ alt4 / alt5
+3.3/11 reader
+  ruleset = alt1 / alt2 / alt3 / alt4 / alt5
 3.4/2 head
   Hence:
 3.4/4 head

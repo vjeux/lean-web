@@ -32,6 +32,8 @@ pub struct Source {
     joins: Option<&'static str>,
     /// The sections with its rules, where it has others that only show something: `4 B.1`.
     sections: &'static str,
+    /// Whether its lines may stand above its rules. Those of a text whose words may not be here (`xtask/words.toml`) have its name and the section alone.
+    has_words: bool,
 }
 
 const fn source(
@@ -40,7 +42,7 @@ const fn source(
     about: &'static str,
     uses: &'static [&'static str],
 ) -> Source {
-    Source { text, space, about, uses, implied_space: "", joins: None, sections: "" }
+    Source { text, space, about, uses, implied_space: "", joins: None, sections: "", has_words: true }
 }
 
 const fn with_implied_space(source: Source, sections: &'static str) -> Source {
@@ -51,6 +53,10 @@ const fn within(source: Source, sections: &'static str) -> Source {
     Source { sections, ..source }
 }
 
+const fn without_words(source: Source) -> Source {
+    Source { has_words: false, ..source }
+}
+
 /// Sections in one string, each by itself.
 fn named(sections: &'static str) -> Vec<&'static str> {
     sections.split(' ').filter(|section| !section.is_empty()).collect()
@@ -59,7 +65,7 @@ fn named(sections: &'static str) -> Vec<&'static str> {
 /// The rules that every text can use: "Certain basic rules are in uppercase" (RFC 5234, B.1).
 const CORE: &str = "rfc5234";
 
-pub const SOURCES: [Source; 43] = [
+pub const SOURCES: [Source; 49] = [
     within(
         source(
             CORE,
@@ -228,6 +234,40 @@ pub const SOURCES: [Source; 43] = [
         "SdpSimulcast",
         "Several streams of one source in descriptions of sessions (RFC 8853).",
         &["rfc8851"],
+    ),
+    within(
+        source(
+            "rfc3890",
+            "SdpBandwidth",
+            "The bandwidth of a stream without what carries it, and its packets in a second (RFC 3890).",
+            &["rfc8866"],
+        ),
+        "6.6",
+    ),
+    within(
+        source(
+            "rfc8827",
+            "SdpIdentity",
+            "Who somebody says to be, in descriptions of sessions (RFC 8827).",
+            &["rfc8866"],
+        ),
+        "5",
+    ),
+    source("rfc7064", "StunUri", "The addresses of STUN servers (RFC 7064).", &["rfc3986"]),
+    source("rfc7065", "TurnUri", "The addresses of TURN servers (RFC 7065).", &["rfc3986"]),
+    // What a server sends is for who writes one, but a client sends back what is in it.
+    without_words(within(
+        source(
+            "layered-cookies",
+            "Cookie",
+            "The fields of cookies, and the dates that they have (draft-ietf-httpbis-layered-cookies).",
+            &["rfc9110", "rfc1035"],
+        ),
+        "4.1.1 4.2.1 5.3.1",
+    )),
+    within(
+        source("rfc2392", "ContentId", "Addresses of the parts of a message (RFC 2392).", &["rfc5322"]),
+        "2",
     ),
 ];
 
@@ -411,7 +451,7 @@ const AN_EXAMPLE: &str = "an example";
 
 /// What stands for a section of a text that is not here, since another text replaced it: the text and its section, and those of the new one. A
 /// text that is named without a section has none here.
-const REPLACED: [(&str, &str); 10] = [
+const REPLACED: [(&str, &str); 12] = [
     ("rfc2616 2.2", "rfc9110 5.6.2"),
     ("rfc2616 2.2", "rfc9110 5.6.4"),
     ("rfc2616 3.6", "rfc9110 5.6.6"),
@@ -422,6 +462,9 @@ const REPLACED: [(&str, &str); 10] = [
     ("rfc7230 2.7", "rfc9110 4.1"),
     ("rfc7234 1.2.1", "rfc9111 1.2.2"),
     ("rfc4566", "rfc8866"),
+    // RFC 9114 has no section 5.6. draft-ietf-httpbis-layered-cookies means RFC 9110, and its list of references has the other one behind the label.
+    ("rfc9114 5.6.2", "rfc9110 5.6.2"),
+    ("rfc9114 5.6.7", "rfc9110 5.6.7"),
 ];
 
 /// What a text says of its rules: where they stand, and what its labels are.
@@ -535,9 +578,13 @@ pub fn count(all: &[Said]) -> String {
     format!("ABNF: {rules} rules in {} texts", all.len())
 }
 
-/// `RFC 9110`
+/// `RFC 9110`, and a draft by its name without the version.
 fn cited(text: &str) -> String {
-    format!("RFC {}", text.trim_start_matches("rfc"))
+    match text.strip_prefix("rfc") {
+        Some(number) => format!("RFC {number}"),
+        // The other groups of the IETF have nothing here.
+        None => format!("draft-ietf-httpbis-{text}"),
+    }
 }
 
 impl<'a> World<'a> {
@@ -992,6 +1039,26 @@ mod tests {
             defined(&module("SdpIceTcp", &more).unwrap(), "kind"),
             ".rule \"SdpIceTcp.kind\" (.oneOf [SdpIce.kind, .text \"tcp\"])"
         );
+    }
+
+    /// spec 069 FR2, spec 003 FR14: the rules of a text whose words may not be here are there, each under the place of its text, and none of its
+    /// lines; and `xtask/words.toml` has nobody else among the texts with rules.
+    #[test]
+    fn rules_can_be_cited_without_their_words() {
+        let own = "pair = token BWS\n      ; a remark of the text\nBWS = OWS";
+        let lean = module("Cookie", &[("layered-cookies", own)]).unwrap();
+        assert_eq!(defined(&lean, "pair"), ".rule \"Cookie.pair\" (.inOrder [Http.token, BWS])");
+        assert!(
+            lean.contains("\n/-- (see draft-ietf-httpbis-layered-cookies, 1) -/\ndef pair")
+                && !lean.contains("remark"),
+            "{lean}"
+        );
+        let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../../xtask/words.toml");
+        let said = std::fs::read_to_string(root).unwrap();
+        for source in SOURCES {
+            let is_refused = said.lines().any(|line| line.starts_with(&format!("{} = \"no: ", source.text)));
+            assert_eq!(source.has_words, !is_refused, "{}", source.text);
+        }
     }
 
     /// spec 069 FR2: a rule that has itself in it, or in one that it uses, says so by how many rules it is around.

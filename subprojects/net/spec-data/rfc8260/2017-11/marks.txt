@@ -10,6 +10,8 @@
   The interleaving of user messages is required for WebRTC data channels,
 2.1/1 reader
   The following Figure 3 shows the new I-DATA chunk allowing user message
+2.1/2 Net.Sctp.IDataChunk.codec
+  0 1 2 3 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
 2.1/3 head
   Figure 3: I-DATA Chunk Format
 2.1/4 reader
@@ -56,6 +58,8 @@
   For the SCTP extensions already defined when this document was published,
 2.3.1/2 reader
   The difference between the FORWARD-TSN and the I-FORWARD-TSN chunk is
+2.3.1/4 Net.Sctp.IForwardTsnChunk.codec
+  0 1 2 3 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
 2.3.1/5 head
   Figure 4: I-FORWARD-TSN Chunk Format
 2.3.1/6 head

@@ -178,6 +178,10 @@
   For example, the character A would be represented as "A", the character
 3/1 reader
   The generic URI syntax consists of a hierarchical sequence of components
+3/2 Net.Grammar.Uri.URI
+  URI = scheme ":" hier-part [ "?" query ] [ "#" fragment ]
+3/3 Net.Grammar.Uri.hier_part
+  hier-part = "//" authority path-abempty / path-absolute / path-rootless /
 3/7 reader
   These restrictions result in five different ABNF rules for a path
 3/8 head
@@ -188,6 +192,8 @@
   As such, the URI syntax is a federated and extensible naming system
 3.1/4 out it says how standards are to be written
   Although schemes are case- insensitive, the canonical form is lowercase
+3.1/6 Net.Grammar.Uri.scheme
+  scheme = ALPHA *( ALPHA / DIGIT / "+" / "-" / "." )
 3.1/7 reader
   Individual schemes are not specified by this document.
 3.1/8 reader
@@ -208,6 +214,8 @@
   Non- validating parsers (those that merely separate a URI reference into
 3.2.1/1 reader
   The userinfo subcomponent may consist of a user name and, optionally,
+3.2.1/3 Net.Grammar.Uri.userinfo
+  userinfo = *( unreserved / pct-encoded / sub-delims / ":" )
 3.2.1/4 reader
   Use of the format "user:password" in the userinfo field is deprecated.
 3.2.1/5 out it is about a user interface, which no program can see
@@ -318,6 +326,8 @@
   The fragment identifier component of a URI allows indirect identification
 3.5/2 reader
   The identified secondary resource may be some portion or subset of the
+3.5/4 Net.Grammar.Uri.fragment
+  fragment = *( pchar / "/" / "?" )
 3.5/5 reader
   The semantics of a fragment identifier are defined by the set of
 3.5/6 reader
@@ -354,18 +364,26 @@
   We define the most common forms of reference syntax in this specification
 4.1/1 reader
   URI-reference is used to denote the most common usage of a resource
+4.1/2 Net.Grammar.Uri.URI_reference
+  URI-reference = URI / relative-ref
 4.1/7 reader
   The ABNF of URI-reference, along with the "first-match-wins"
 4.1/8 reader
   Readers familiar with regular expressions should see Appendix B for an
 4.2/1 reader
   A relative reference takes advantage of the hierarchical syntax (Section
+4.2/2 Net.Grammar.Uri.relative_ref
+  relative-ref = relative-part [ "?" query ] [ "#" fragment ]
+4.2/3 Net.Grammar.Uri.relative_part
+  relative-part = "//" authority path-abempty / path-absolute /
 4.2/9 out it asks something of authors, and nothing of who reads what they make
   Such a segment must be preceded by a dot-segment (e.g., "./this:that") to
 4.3/1 reader
   Some protocol elements allow only the absolute form of a URI without a
 4.3/2 reader
   For example, defining a base URI for later use by relative references
+4.3/3 Net.Grammar.Uri.absolute_URI
+  absolute-URI = scheme ":" hier-part [ "?" query ]
 4.3/4 out it says how standards are to be written
   URI scheme specifications must define their own syntax so that all
 4.3/5 reader
@@ -582,6 +600,46 @@
   they will likely regard the two as equivalent in the future.
 6.2.4/8 reader
   This kind of technique is only appropriate when equivalence is clearly
+A/1 Net.Grammar.Uri.URI
+  URI = scheme ":" hier-part [ "?" query ] [ "#" fragment ]
+A/2 Net.Grammar.Uri.hier_part
+  hier-part = "//" authority path-abempty / path-absolute / path-rootless /
+A/3 Net.Grammar.Uri.URI_reference
+  URI-reference = URI / relative-ref
+A/4 Net.Grammar.Uri.absolute_URI
+  absolute-URI = scheme ":" hier-part [ "?" query ]
+A/5 Net.Grammar.Uri.relative_ref
+  relative-ref = relative-part [ "?" query ] [ "#" fragment ]
+A/6 Net.Grammar.Uri.relative_part
+  relative-part = "//" authority path-abempty / path-absolute /
+A/7 Net.Grammar.Uri.scheme
+  scheme = ALPHA *( ALPHA / DIGIT / "+" / "-" / "." )
+A/8 Net.Grammar.Uri.authority, Net.Grammar.Uri.host, Net.Grammar.Uri.port, Net.Grammar.Uri.userinfo
+  authority = [ userinfo "@" ] host [ ":" port ] userinfo = *( unreserved /
+A/9 Net.Grammar.Uri.IP_literal
+  IP-literal = "[" ( IPv6address / IPvFuture ) "]"
+A/10 Net.Grammar.Uri.IPvFuture
+  IPvFuture = "v" 1*HEXDIG "." 1*( unreserved / sub-delims / ":" )
+A/12 Net.Grammar.Uri.h16, Net.Grammar.Uri.ls32, Net.Grammar.Uri.IPv4address, Net.Grammar.Uri.dec_octet
+  h16 = 1*4HEXDIG ls32 = ( h16 ":" h16 ) / IPv4address IPv4address =
+A/13 Net.Grammar.Uri.reg_name
+  reg-name = *( unreserved / pct-encoded / sub-delims )
+A/14 Net.Grammar.Uri.path
+  path = path-abempty ; begins with "/" or is empty / path-absolute ;
+A/15 Net.Grammar.Uri.path_abempty, Net.Grammar.Uri.path_absolute, Net.Grammar.Uri.path_empty, Net.Grammar.Uri.path_noscheme, Net.Grammar.Uri.path_rootless
+  path-abempty = *( "/" segment ) path-absolute = "/" [ segment-nz *( "/"
+A/16 Net.Grammar.Uri.segment, Net.Grammar.Uri.segment_nz, Net.Grammar.Uri.segment_nz_nc
+  segment = *pchar segment-nz = 1*pchar segment-nz-nc = 1*( unreserved /
+A/17 Net.Grammar.Uri.pchar
+  pchar = unreserved / pct-encoded / sub-delims / ":" / "@"
+A/18 Net.Grammar.Uri.query
+  query = *( pchar / "/" / "?" )
+A/19 Net.Grammar.Uri.fragment
+  fragment = *( pchar / "/" / "?" )
+A/20 Net.Grammar.Uri.pct_encoded
+  pct-encoded = "%" HEXDIG HEXDIG
+A/21 Net.Grammar.Uri.gen_delims, Net.Grammar.Uri.reserved, Net.Grammar.Uri.sub_delims, Net.Grammar.Uri.unreserved
+  unreserved = ALPHA / DIGIT / "-" / "." / "_" / "~" reserved = gen-delims
 B/1 reader
   As the "first-match-wins" algorithm is identical to the "greedy"
 B/2 reader

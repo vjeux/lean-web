@@ -1,0 +1,33 @@
+# What somebody has looked at in this text and found to ask for Lean that nobody has written yet: sentences by their names, and a number for the words
+# of all that stand in a line (`xtask/src/seen.rs`). `cargo xtask mark` writes it, from the rules with `?`.
+2/2,4..6,8..9,11,13,20..22 6ee6c898938415d7
+3.1/3..7,10,12 0e9271aa7810f813
+3.2/1,3..6,13,16 2a1fc1fe62a02641
+3.3/2..3 902f04cde7016cae
+3.4/1..2,4,6..9 ef6b0def1345a464
+4.1/3..4 8c18436734ba7286
+4.2/1..2 808fb3c2618eaf1c
+4.3/2..6 ed77392b074e0a61
+4.3.1/1..8,11..12,14..15 d8508ca2f105ae8f
+4.3.2/2..3,5..12 9a352f7845956d00
+4.4/2..4 cfd7809efc294405
+5.1/4,7 0401bdab0a296b4f
+5.2/1..6,8,10..11 919349f1ceff3c6f
+5.3/3,7 18b7806ffe81d2e9
+6.1/1,5,8..9 91d2e243de71bf35
+6.2/1..2,5..6,10..11,13..14,17,19 7d63d1adcfb63bd2
+6.3/1..2,6..7,9..12,14 8c3d223676768172
+6.4/1..4,8..13,15,17 1b7d2d41662fa5b2
+6.5/1,5..9,12 a22858b182b8f69b
+6.6/1,5..10,13..14,16 fcba45a94d43edaf
+6.7/1..2,7..13,15,19..20,23 b5cb4a4403ace87d
+6.8/1,6 671e58344d223bf2
+6.9/1,7..8,11,13 fffa30d50352ac32
+6.10/1..3,8..10 28718490727db489
+6.11/1,5..7 0cf27bdbc3c56abb
+6.12/1..2,6..13 f1d3183b2cfa40b1
+6.13/2,5 8e550714197bd296
+7/2..4 986c4fd3f98450be
+8/2..20 85cc4e71f3439c06
+10/7,9,17 5b5c45fcbcc284f0
+A/8 94d74892a7098a7c

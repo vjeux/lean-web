@@ -22,6 +22,8 @@
   disposition-type = "inline" | "attachment" | disp-ext-type ;
 4.1/3 reader
   disposition-parm = filename-parm | disp-ext-parm
+4.1/4 Net.Grammar.ContentDisposition.filename_parm
+  filename-parm = "filename" "=" value | "filename*" "=" ext-value
 4.1/5 head
   disp-ext-parm = token "=" value | ext-token "=" ext-value ext-token =
 4.1/6 head

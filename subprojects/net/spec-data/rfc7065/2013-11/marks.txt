@@ -6,6 +6,8 @@
   When these words are not in ALL CAPS (such as "should" or "Should"), they
 3.1/1 head
   The "turn" and "turns" URIs have the following formal ABNF syntax
+3.1/2 Net.Grammar.TurnUri.scheme, Net.Grammar.TurnUri.transport, Net.Grammar.TurnUri.transport_ext, Net.Grammar.TurnUri.turnURI
+  turnURI = scheme ":" host [ ":" port ] [ "?transport=" transport ] scheme
 3.1/4 reader
   While these two ABNF productions are defined in [RFC3986] as components
 3.2/1 reader
@@ -14,8 +16,6 @@
   The TURN protocol supports sending messages over UDP, TCP, or
 4/1 reader
   Security considerations for the resolution mechanism are discussed in
-4/2 reader
-  Note that this section contains normative text defining authentication
 4/3 reader
   The "turn" and "turns" URI schemes do not introduce any specific security
 4/4 reader

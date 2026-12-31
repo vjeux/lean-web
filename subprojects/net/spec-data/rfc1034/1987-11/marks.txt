@@ -72,6 +72,22 @@
   This avoids problems when old software is converted to use domain names.
 3.5/7 reader
   The following syntax will result in fewer problems with many applications
+3.5/8 Net.Grammar.Domain.domain
+  <domain> ::= <subdomain> | " "
+3.5/9 Net.Grammar.Domain.subdomain
+  <subdomain> ::= <label> | <subdomain> "." <label>
+3.5/10 Net.Grammar.Domain.label
+  <label> ::= <letter> [ [ <ldh-str> ] <let-dig> ]
+3.5/11 Net.Grammar.Domain.ldh_str
+  <ldh-str> ::= <let-dig-hyp> | <let-dig-hyp> <ldh-str>
+3.5/12 Net.Grammar.Domain.let_dig_hyp
+  <let-dig-hyp> ::= <let-dig> | "-"
+3.5/13 Net.Grammar.Domain.let_dig
+  <let-dig> ::= <letter> | <digit>
+3.5/14 Net.Grammar.Domain.letter
+  <letter> ::= any one of the 52 alphabetic characters A through Z in upper
+3.5/15 Net.Grammar.Domain.digit
+  <digit> ::= any one of the ten digits 0 through 9
 3.5/16 reader
   Note that while upper and lower case letters are allowed in domain names,
 3.5/20 reader

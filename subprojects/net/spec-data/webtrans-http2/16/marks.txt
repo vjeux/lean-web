@@ -156,6 +156,8 @@
   WebTransport over HTTP/2 supports the use of TLS keying material
 5.3/2 reader
   Since the underlying HTTP/2 connection could be shared by multiple
+5.3/4 Net.WebTransport.WebTransportExporterContext.codec
+  WebTransport Exporter Context { WebTransport Session ID (64),
 5.3/5 head
   Figure 1: WebTransport Exporter Context struct
 5.3/6 reader
@@ -170,12 +172,16 @@
   Note that, when used with WebTransport over HTTP/2, the PADDING capsule
 6.1/4 reader
   HTTP/2 padding is hop-by-hop and can be modified by intermediaries, while
+6.1/6 Net.WebTransport.PaddingCapsule.codec
+  PADDING Capsule { Type (i) = 0x190B4D38, Length (i), Padding (..), }
 6.1/7 head
   Figure 2: PADDING Capsule Format
 6.2/3 reader
   The WT_RESET_STREAM capsule follows the design of the QUIC
 6.2/4 reader
   Consequently, it includes a Reliable Size field.
+6.2/7 Net.WebTransport.WtResetStreamCapsule.codec
+  WT_RESET_STREAM Capsule { Type (i) = 0x190B4D39, Length (i), Stream ID
 6.2/8 head
   Figure 3: WT_RESET_STREAM Capsule Format
 6.2/9 head
@@ -188,6 +194,8 @@
   In-order delivery of WT_STREAM capsules ensures that the amount of
 6.2/18 reader
   While QUIC permits redundant RESET_STREAM frames, the ordering guarantee
+6.3/3 Net.WebTransport.WtStopSendingCapsule.codec
+  WT_STOP_SENDING Capsule { Type (i) = 0x190B4D3A, Length (i), Stream ID
 6.3/4 head
   Figure 4: WT_STOP_SENDING Capsule Format
 6.3/5 head
@@ -196,6 +204,8 @@
   WebTransport application error codes are constrained to an unsigned
 6.3/13 reader
   While QUIC permits redundant STOP_SENDING frames, the ordering guarantee
+6.4/5 Net.WebTransport.WtStreamCapsule.codec
+  WT_STREAM Capsule { Type (i) = 0x190B4D3B..0x190B4D3C, Length (i), Stream
 6.4/6 head
   Figure 5: WT_STREAM Capsule Format
 6.4/7 head
@@ -204,6 +214,8 @@
   While QUIC permits redundant STREAM frames, the ordering guarantee in
 6.4/16 reader
   Opening a stream and sending stream data with WT_STREAM capsules is
+6.5/2 Net.WebTransport.WtMaxDataCapsule.codec
+  WT_MAX_DATA Capsule { Type (i) = 0x190B4D3D, Length (i), Maximum Data
 6.5/3 head
   Figure 6: WT_MAX_DATA Capsule Format
 6.5/4 head
@@ -212,6 +224,8 @@
   The WT_MAX_DATA capsule defines special intermediary handling, as
 6.5/11 out what an intermediary does is outside of the browser
   Intermediaries MUST consume WT_MAX_DATA capsules for flow control
+6.6/2 Net.WebTransport.WtMaxStreamDataCapsule.codec
+  WT_MAX_STREAM_DATA Capsule { Type (i) = 0x190B4D3E, Length (i), Stream ID
 6.6/3 head
   Figure 7: WT_MAX_STREAM_DATA Capsule Format
 6.6/4 head
@@ -224,6 +238,8 @@
   While QUIC permits redundant MAX_STREAM_DATA frames, the ordering
 6.7/3 reader
   Note that, because Maximum Streams is a cumulative value representing the
+6.7/4 Net.WebTransport.WtMaxStreamsCapsule.codec
+  WT_MAX_STREAMS Capsule { Type (i) = 0x190B4D3F..0x190B4D40, Length (i),
 6.7/5 head
   Figure 8: WT_MAX_STREAMS Capsule Format
 6.7/6 head
@@ -242,6 +258,8 @@
   Intermediaries MUST consume WT_MAX_STREAMS capsules for flow control
 6.8/2 reader
   A sender is not required to send WT_DATA_BLOCKED capsules, however
+6.8/3 Net.WebTransport.WtDataBlockedCapsule.codec
+  WT_DATA_BLOCKED Capsule { Type (i) = 0x190B4D41, Length (i), Maximum Data
 6.8/4 head
   Figure 9: WT_DATA_BLOCKED Capsule Format
 6.8/5 head
@@ -254,6 +272,8 @@
   A sender is not required to send WT_STREAM_DATA_BLOCKED capsules, however
 6.9/3 reader
   This capsule is analogous to WT_DATA_BLOCKED (Section 6.8), but for
+6.9/4 Net.WebTransport.WtStreamDataBlockedCapsule.codec
+  WT_STREAM_DATA_BLOCKED Capsule { Type (i) = 0x190B4D42, Length (i),
 6.9/5 head
   Figure 10: WT_STREAM_DATA_BLOCKED Capsule Format
 6.9/6 head
@@ -266,6 +286,8 @@
   While QUIC permits redundant STREAM_DATA_BLOCKED frames, the ordering
 6.10/4 reader
   A sender is not required to send WT_STREAMS_BLOCKED capsules, however
+6.10/5 Net.WebTransport.WtStreamsBlockedCapsule.codec
+  WT_STREAMS_BLOCKED Capsule { Type (i) = 0x190B4D43..0x190B4D44, Length
 6.10/6 head
   Figure 11: WT_STREAMS_BLOCKED Capsule Format
 6.10/7 head
@@ -274,6 +296,8 @@
   The WT_STREAMS_BLOCKED capsule defines special intermediary handling, as
 6.10/12 out what an intermediary does is outside of the browser
   Intermediaries MUST consume WT_STREAMS_BLOCKED capsules for flow control
+6.11/2 Net.Http.DatagramCapsule.codec
+  DATAGRAM Capsule { Type (i) = 0x00, Length (i), HTTP Datagram Payload
 6.11/3 head
   Figure 12: DATAGRAM Capsule Format
 6.11/4 head
@@ -290,12 +314,16 @@
   Section 3.5 of [HTTP-DATAGRAM] indicates that intermediaries that forward
 6.11/13 reader
   Similarly, when forwarding DATAGRAM capsules used as part of a
+6.12/3 Net.WebTransport.WtCloseSessionCapsule.codec
+  WT_CLOSE_SESSION Capsule { Type (i) = WT_CLOSE_SESSION, Length (i),
 6.12/4 head
   Figure 13: WT_CLOSE_SESSION Capsule Format
 6.12/5 head
   When used in WebTransport over HTTP/2, WT_CLOSE_SESSION capsules contain
 6.13/1 reader
   HTTP/2 uses GOAWAY frames (Section 6.8 of [HTTP2]) to allow an endpoint
+6.13/3 Net.WebTransport.WtDrainSessionCapsule.codec
+  WT_DRAIN_SESSION Capsule { Type (i) = WT_DRAIN_SESSION, Length (i) = 0 }
 6.13/4 head
   Figure 14: WT_DRAIN_SESSION Capsule Format
 6.13/6 reader

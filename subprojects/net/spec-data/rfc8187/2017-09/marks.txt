@@ -42,6 +42,18 @@
   However, note that this is just a convention, and that the extended
 3.2.1/3 head
   The ABNF for extended parameter values is specified below:
+3.2.1/4 Net.Grammar.ExtendedValue.ext_value
+  ext-value = charset "'" [ language ] "'" value-chars ; like RFC 2231's
+3.2.1/5 Net.Grammar.ExtendedValue.charset
+  charset = "UTF-8" / mime-charset
+3.2.1/7 Net.Grammar.ExtendedValue.language
+  language = <Language-Tag, see [RFC5646], Section 2.1>
+3.2.1/8 Net.Grammar.ExtendedValue.value_chars
+  value-chars = *( pct-encoded / attr-char )
+3.2.1/9 Net.Grammar.ExtendedValue.pct_encoded
+  pct-encoded = "%" HEXDIG HEXDIG ; see [RFC3986], Section 2.1
+3.2.1/10 Net.Grammar.ExtendedValue.attr_char
+  attr-char = ALPHA / DIGIT / "!" / "#" / "$" / "&" / "+" / "-" / "." / "^"
 3.2.1/11 head
   The value part of an extended parameter (ext-value) is a token that
 3.2.1/18 out it asks something of authors, and nothing of who reads what they make

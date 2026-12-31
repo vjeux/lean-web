@@ -102,8 +102,16 @@
   This chapter defines in ABNF from RFC 2234 [2] the bandwidth modifier and
 6.6/2 head
   The bandwidth modifier:
+6.6/3 Net.Grammar.SdpBandwidth.TIAS_bandwidth_def
+  TIAS-bandwidth-def = "b" "=" "TIAS" ":" bandwidth-value CRLF
+6.6/4 Net.Grammar.SdpBandwidth.bandwidth_value
+  bandwidth-value = 1*DIGIT
 6.6/5 head
   The maximum packet rate attribute:
+6.6/6 Net.Grammar.SdpBandwidth.max_p_rate_def
+  max-p-rate-def = "a" "=" "maxprate" ":" packet-rate CRLF
+6.6/7 Net.Grammar.SdpBandwidth.packet_rate
+  packet-rate = 1*DIGIT ["." 1*DIGIT]
 8/1 reader
   The bandwidth value that is supplied by the parameters defined here can
 8/2 reader

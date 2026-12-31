@@ -1,13 +1,17 @@
 import Net.Gen.Examples.Abnf
+import Net.Gen.Examples.Rfc3890
 import Net.Gen.Examples.Rfc3986
 import Net.Gen.Examples.Rfc4585
 import Net.Gen.Examples.Rfc5861
 import Net.Gen.Examples.Rfc6266
 import Net.Gen.Examples.Rfc6455
 import Net.Gen.Examples.Rfc6750
+import Net.Gen.Examples.Rfc7064
+import Net.Gen.Examples.Rfc7065
 import Net.Gen.Examples.Rfc7838
 import Net.Gen.Examples.Rfc8285
 import Net.Gen.Examples.Rfc8288
+import Net.Gen.Examples.Rfc8827
 import Net.Gen.Examples.Rfc8839
 import Net.Gen.Examples.Rfc8851
 import Net.Gen.Examples.Rfc8853
@@ -19,18 +23,24 @@ import Net.Gen.Examples.Rfc9651
 import Net.Gen.Grammar.AltSvc
 import Net.Gen.Grammar.Bearer
 import Net.Gen.Grammar.ContentDisposition
+import Net.Gen.Grammar.ContentId
+import Net.Gen.Grammar.Cookie
 import Net.Gen.Grammar.Core
 import Net.Gen.Grammar.Domain
 import Net.Gen.Grammar.Http1
 import Net.Gen.Grammar.HttpCaching
 import Net.Gen.Grammar.HttpStale
 import Net.Gen.Grammar.Link
+import Net.Gen.Grammar.SdpBandwidth
 import Net.Gen.Grammar.SdpExtensions
 import Net.Gen.Grammar.SdpFeedback
 import Net.Gen.Grammar.SdpIce
+import Net.Gen.Grammar.SdpIdentity
 import Net.Gen.Grammar.SdpRid
 import Net.Gen.Grammar.SdpSimulcast
 import Net.Gen.Grammar.StructuredFields
+import Net.Gen.Grammar.StunUri
+import Net.Gen.Grammar.TurnUri
 import Net.Gen.Grammar.WebSocket
 import Net.Grammar.Find
 
@@ -203,5 +213,60 @@ def attributes_of_descriptions : Bool := decide <|
   Examples.Rfc8853.streams.map (gives SdpSimulcast.sc_value 0) = [true, true, true]
 
 #guard attributes_of_descriptions
+
+/-- spec 069 FR2: the lines of a text that begin with these words, each with its end. -/
+def lines (text start : String) : List String :=
+  (text.splitOn "\r\n").filter (·.startsWith start) |>.map (· ++ "\r\n")
+
+/-- spec 069 FR2: bandwidths without what carries a stream, and its packets in a second (RFC 3890, 6.7), and who somebody says to be, as a page gives it to another one (RFC 8827, 5). -/
+def attributes_of_webrtc : Bool := decide <|
+  Examples.Rfc3890.descriptions.map (fun own => (lines own "b=TIAS").map (gives SdpBandwidth.TIAS_bandwidth_def 0)) =
+    [[true, true, true]] ∧
+  Examples.Rfc3890.descriptions.map (fun own => (lines own "a=maxprate").map (gives SdpBandwidth.max_p_rate_def 0)) =
+    [[true, true, true]] ∧
+  ["a=maxprate:28.\r\n", "a=maxprate:28\r\n", "b=TIAS:1.5\r\n"].map
+      (fun own => gives SdpBandwidth.max_p_rate_def 0 own || gives SdpBandwidth.TIAS_bandwidth_def 0 own) = [false, true, false] ∧
+  Examples.Rfc8827.identities.map (gives SdpIdentity.identity_assertion 0) = [true] ∧
+  ["aWQ= a=b c", "aWQ= a=;", "a!"].map (gives SdpIdentity.identity_assertion 0) = [true, false, false]
+
+#guard attributes_of_webrtc
+
+/-- spec 069 FR2: the address of a TURN server, and what RFC 7065, A says that it is: whether it is secure, its port, and what it is spoken to over, where TCP that is secure is TLS. -/
+def isAsShown (row : String) : Bool := match row.splitOn "|" with
+  | [uri, secure, port, over] => decide <|
+    found TurnUri.turnURI TurnUri.scheme uri = are [if secure == "true" then "turns" else "turn"] ∧
+    found TurnUri.turnURI Uri.port uri = are (if port.isEmpty then [] else [port]) ∧
+    found TurnUri.turnURI TurnUri.transport uri =
+      are (if over.isEmpty then [] else [if over == "TLS" then "tcp" else over.toLower])
+  | _ => false
+
+/-- spec 069 FR2: the addresses of STUN and TURN servers that RFC 7064 and RFC 7065 show. They have no `//`, and one of STUN does not say what it is spoken to over. -/
+def servers_of_ice : Bool := decide <|
+  Examples.Rfc7064.uris.map (found StunUri.stunURI StunUri.scheme) = [are ["stun"], are ["stuns"], are ["stun"]] ∧
+  Examples.Rfc7065.uris.map isAsShown = [true, true, true, true, true, true] ∧
+  ["stun://example.org", "stun:example.org?transport=udp", "stun:[2001:db8::1]:3478"].map (gives StunUri.stunURI 0) =
+    [false, false, true] ∧
+  ["turn:example.org?transport=", "turn:example.org?transport=sctp"].map (gives TurnUri.turnURI 0) = [false, true]
+
+#guard servers_of_ice
+
+/-- spec 069 FR2: cookies as a request has them, and what a date of one is cut into (draft-ietf-httpbis-layered-cookies, 4.2.1 and 5.3.1). -/
+def cookies_and_their_dates : Bool := decide <|
+  found Cookie.cookie_string Cookie.cookie_pair "a=b; c=\"d\"" = are ["a=b", "c=\"d\""] ∧
+  ["a=b;c=d", "a=b; ", "a"].map (gives Cookie.cookie_string 0) = [false, false, false] ∧
+  found Cookie.cookie_date Cookie.date_token "Wed, 09-Jun-2030 10:18:14 GMT" =
+    are ["Wed", "09", "Jun", "2030", "10:18:14", "GMT"] ∧
+  ["10:18:14", "1:2:3x", "10:18", "100:1:1"].map (gives Cookie.time 0) = [true, true, false, false] ∧
+  ["9", "09th", "123", "x1"].map (gives Cookie.day_of_month 0) = [true, true, false, false] ∧
+  ["JUNE", "ju"].map (gives Cookie.month 0) = [true, false] ∧ ["30", "2030", "3", "20300"].map (gives Cookie.year 0) = [true, true, false, false]
+
+#guard cookies_and_their_dates
+
+/-- spec 069 FR2: addresses of the parts of a message (RFC 2392, 2). -/
+def parts_of_a_message : Bool := decide <|
+  ["cid:foo4%25foo1@bar.net", "cid:foo"].map (gives ContentId.cid_url 0) = [true, false] ∧
+  found ContentId.mid_url ContentId.content_id "mid:960830.1639@XIson.com/partA.960830.1639@XIson.com" = are ["partA.960830.1639@XIson.com"]
+
+#guard parts_of_a_message
 
 end Net.Test.Grammar

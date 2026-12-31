@@ -204,6 +204,8 @@
   This does not preclude the definition of alternative means of binding an
 5/5 reader
   The semantics of multiple "identity" attributes within an offer or answer
+5/13 Net.Grammar.SdpIdentity.extension_name, Net.Grammar.SdpIdentity.extension_value, Net.Grammar.SdpIdentity.identity_assertion, Net.Grammar.SdpIdentity.identity_assertion_value, Net.Grammar.SdpIdentity.identity_extension
+  identity-assertion = identity-assertion-value *(SP identity-extension)
 5/15 reader
   Example:
 5/17 reader
@@ -244,8 +246,6 @@
   UI Requirement: The UI MUST clearly indicate when the user's camera and
 6.2/15 out it is about a user interface, which no program can see
   This indication MUST NOT be suppressible by the JS and MUST clearly
-6.2/16 out it is about a user interface, which no program can see
-  UI Requirement: If the UI indication of camera/microphone use is
 6.2/17 reader
   (Note: This may not be necessary in systems that are non-windows-based
 6.2/21 out it is about a user interface, which no program can see
@@ -576,8 +576,6 @@
   As the calling service always knows the user's status and (absent the use
 9.2/8 reader
   Users who wish privacy against the calling sites they are using must use
-9.2/9 reader
-  Combined WebRTC/Tor implementations SHOULD arrange to route the media as
 9.2/10 reader
   Currently this will produce very suboptimal performance.
 9.2/11 reader

@@ -152,12 +152,24 @@
   THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS 'AS
 10/10 out it is a condition of the license, and the documentation has what that asks for
   IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY
+10/11 Net.Grammar.SdpSource.ssrc_attr
+  ssrc-attr = "ssrc:" ssrc-id SP attribute ; The base definition of
 10/14 head
   Figure 4: Syntax of the "ssrc" media attribute
+10/15 Net.Grammar.SdpSource.ssrc_group_attr
+  ssrc-group-attr = "ssrc-group:" semantics *(SP ssrc-id)
+10/16 Net.Grammar.SdpSource.semantics
+  semantics = "FEC" / "FID" / token ; Matches RFC 3388 definition and ;
+10/17 Net.Grammar.SdpSource.token
+  token = <as defined in RFC 4566>
 10/19 head
   Figure 5: Syntax of the "ssrc-group" media attribute
+10/20 Net.Grammar.SdpSource.cname_attr
+  cname-attr = "cname:" cname
 10/23 head
   Figure 6: Syntax of the "cname" source attribute
+10/24 Net.Grammar.SdpSource.previous_ssrc_attr
+  previous-ssrc-attr = "previous-ssrc:" ssrc-id *(SP ssrc-id)
 10/26 head
   Figure 7: Syntax of the "previous-ssrc" source attribute
 11/1 reader

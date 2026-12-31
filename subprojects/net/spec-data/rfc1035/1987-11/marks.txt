@@ -18,6 +18,22 @@
   The following syntax will result in fewer problems with many
 2.3.1/8 reader
   applications that use domain names (e.g., mail, TELNET).
+2.3.1/9 Net.Grammar.Domain.domain
+  <domain> ::= <subdomain> | " "
+2.3.1/10 Net.Grammar.Domain.subdomain
+  <subdomain> ::= <label> | <subdomain> "." <label>
+2.3.1/11 Net.Grammar.Domain.label
+  <label> ::= <letter> [ [ <ldh-str> ] <let-dig> ]
+2.3.1/12 Net.Grammar.Domain.ldh_str
+  <ldh-str> ::= <let-dig-hyp> | <let-dig-hyp> <ldh-str>
+2.3.1/13 Net.Grammar.Domain.let_dig_hyp
+  <let-dig-hyp> ::= <let-dig> | "-"
+2.3.1/14 Net.Grammar.Domain.let_dig
+  <let-dig> ::= <letter> | <digit>
+2.3.1/15 Net.Grammar.Domain.letter
+  <letter> ::= any one of the 52 alphabetic characters A through Z in upper
+2.3.1/16 Net.Grammar.Domain.digit
+  <digit> ::= any one of the ten digits 0 through 9
 2.3.1/17 reader
   Note that while upper and lower case letters are allowed in domain names,
 2.3.1/21 reader
@@ -402,8 +418,6 @@
   This section discusses implementation details assuming the database
 7.1/1 reader
   The first step a resolver takes is to transform the client's request,
-7.1/2 reader
-  Where possible, the QTYPE and QCLASS should correspond to a single type
 7.1/3 reader
   The reason for this is that the presence of data of one type in a cache
 7.1/4 reader

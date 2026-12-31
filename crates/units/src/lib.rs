@@ -20,4 +20,4 @@ mod unit;
 pub use program::{Counted, Said, run};
 pub use questions::Questions;
 pub use tree::{NOT_MADE, Role, Told, Tree};
-pub use unit::{Inputs, Kind, UNDEFINED, Unit, inputs, read_line};
+pub use unit::{Inputs, Kind, UNDEFINED, Unit, inputs, read_line, wrong_line};

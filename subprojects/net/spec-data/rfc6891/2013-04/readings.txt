@@ -47,6 +47,7 @@
 6.1.3/10 cfc17d1ec0833a4c compression-unicode
 6.1.3/11 840788daf10dfb24 compression-unicode
 6.1.3/9 92b81bf31bb637d0 compression-unicode
+6.2.2/5 bf94c42e3c0d1f0d compression-unicode
 6.2.3/12 cb60d4c42cb1ca5d compression-unicode
 6.2.3/13 06c54629fd35be2b compression-unicode
 6.2.3/2 6f144fbd87f978ef compression-unicode

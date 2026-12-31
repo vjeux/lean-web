@@ -16,10 +16,14 @@
   This document defines the "media stream identification" media attribute,
 4/2 head
   Its formatting in SDP [RFC4566] is described by the following Augmented
+4/3 Net.Grammar.SdpGroup.identification_tag, Net.Grammar.SdpGroup.mid_attribute
+  mid-attribute = "a=mid:" identification-tag identification-tag = token ;
 5/1 reader
   This document defines the "group" session-level attribute, which is used
 5/2 head
   Its formatting in SDP is described by the following ABNF [RFC5234]:
+5/3 Net.Grammar.SdpGroup.group_attribute, Net.Grammar.SdpGroup.semantics, Net.Grammar.SdpGroup.semantics_extension
+  group-attribute = "a=group:" semantics *(SP identification-tag) semantics
 5/4 reader
   This document defines two standard semantics: Lip Synchronization (LS)
 5/5 reader

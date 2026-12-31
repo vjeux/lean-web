@@ -8,7 +8,8 @@
 //!
 //! `compression-tables coverage --input rfc1951=<directory> … --input rfc-errata=<directory>`: a line of JSON for every unit of these texts, done
 //! when all that it says is read here or quoted by the library, and when a second agent has read what it quotes (spec 004 FR25). With the same inputs `show rfc1951 [<unit> …]` has the words of what is quoted
-//! beside its Lean, all that waits for that agent without a unit, and `sign rfc1951 <lane> [<unit> …]` the file of the readings with these.
+//! beside its Lean, all that waits for that agent without a unit, and `sign rfc1951 <lane> [<unit> …]` the file of the readings with these. RFC 7692 and RFC 9842 have parts that the library of network
+//! protocols does, and these go by their marks: `list`, `marks` and `readings` are for them, as in `units::run`.
 
 mod brotli;
 mod coding;
@@ -36,7 +37,7 @@ use rfc_text::changes::unnoticed;
 use rfc_text::documents::{self, Documents};
 use rfc_text::errata::Published;
 use rfc_text::reading::Reading;
-use rfc_text::units::{Left, Text};
+use rfc_text::units::{Left, Text, Units};
 use rfc_text::{corrections, errata};
 use units::citations::Citation;
 use units::marks::Readings;
@@ -170,10 +171,12 @@ fn run(arguments: &[String]) -> Result<bool> {
         ["gen", "--check"] => (true, false),
         ["left-out"] => (false, true),
         ["coverage"] => return coverage(inputs, &[]),
-        ref asked @ ["show" | "sign", _, ..] => return coverage(inputs, asked),
+        ref asked @ ["show" | "sign" | "list" | "marks" | "readings", _, ..] => {
+            return coverage(inputs, asked);
+        }
         _ => bail!(
-            "the commands are `compression-tables gen [--check]` and `compression-tables left-out`, and with `--input <text>=<directory> …` `coverage`, `show <text> [<unit> …]` and \
-             `sign <text> <lane> [<unit> …] [--but <unit> …]`"
+            "the commands are `compression-tables gen [--check]` and `compression-tables left-out`, and with `--input <text>=<directory> …` `coverage`, `show <text> [<unit> …]`, \
+             `sign <text> <lane> [<unit> …] [--but <unit> …]`, `list <text>`, `marks <text> <file>` and `readings <text>`"
         ),
     };
     ensure!(inputs.is_empty(), "only `coverage` is given its texts");
@@ -252,7 +255,7 @@ fn run(arguments: &[String]) -> Result<bool> {
 }
 
 /// The units of the texts that are given, by what is read of them and quoted by the library. What is for a compressor is something to do. Or, where something of one text is asked, `show <text> [<unit> …]`
-/// or `sign <text> <lane> [<unit> …]`, what `units::beside` says of all that quotations account for.
+/// for instance, what `units::marked::answer` says of it: of the marks of the parts that the library of network protocols has, and of all that quotations account for.
 fn coverage(inputs: Inputs, asked: &[&str]) -> Result<bool> {
     let (lists, inputs): (Inputs, Inputs) = inputs.into_iter().partition(|(name, _)| name == errata::INPUT);
     let (_, list) =
@@ -260,39 +263,36 @@ fn coverage(inputs: Inputs, asked: &[&str]) -> Result<bool> {
     if let Some((other, _)) = inputs.iter().find(|(name, _)| TEXTS.iter().all(|(own, _)| own != name)) {
         bail!("nobody reads `{other}` here");
     }
-    let versions = Versions::load(Path::new("."))?;
+    let (root, versions) = (Path::new("."), Versions::load(Path::new("."))?);
     let texts = Texts::new(versions.set(DEFAULT_SET)?, inputs)?;
-    let (errata, tree) = (errata::read(list)?, Tree::read(Path::new("."))?);
+    let (errata, tree) = (errata::read(list)?, Tree::read(root)?);
     let own: Vec<&(&str, Reader)> =
         TEXTS.iter().filter(|(own, _)| texts.given.iter().any(|(name, _)| name == own)).collect();
-    let units_of = |(name, read): &(&str, Reader)| -> Result<_> {
+    let units_of = |(name, read): &(&str, Reader), version: &str| -> Result<Units> {
         let mut rfc = texts.read(name, *read)?.rfc;
         texts.share(name, &mut rfc)?;
         let text = texts.text(name)?;
-        let version = versions.set(DEFAULT_SET)?.version(name)?;
         let readings =
             tree.directory_of_marks(name, version).map_or(Ok(Readings::default()), Readings::at)?;
-        let (units, accounted) = rfc_text::units::of_reading(
-            &Text { name, cited: name, text: &text },
-            &rfc,
-            &errata,
-            &tree,
-            &readings,
-            |why| if why == reasons::OF_NET { Left::Elsewhere } else { Left::Nothing },
-        )?;
-        Ok((units, accounted, readings))
+        let left = |why: &str| if why == reasons::OF_NET { Left::Elsewhere } else { Left::Nothing };
+        let text = Text { name, cited: name, text: &text };
+        Ok(rfc_text::units::of_reading(&text, &rfc, &errata, &tree, &readings, left))
     };
     if let [command, name, rest @ ..] = asked {
         let text = own.iter().find(|(own, _)| own == name);
-        let (_, accounted, readings) = units_of(text.with_context(|| format!("no `--input {name}=…`"))?)?;
-        print!("{}", tree.beside.answer(readings, &accounted, &[&[*command], rest].concat())?);
+        let text = text.with_context(|| format!("no `--input {name}=…`"))?;
+        let version = texts.set.version(name)?;
+        let asked = [&[*command], rest].concat();
+        print!("{}", units_of(text, version)?.answer(root, &tree, (name, version), &asked)?);
         return Ok(true);
     }
     let of_each = processors::in_parallel(&own, |one| -> Result<Vec<String>> {
-        let (units, ..) = units_of(one)?;
         let name = one.0;
+        let version = texts.set.version(name)?;
+        let (units, wrong) = units_of(one, version)?.counted(root, &tree, (name, version))?;
         let read = units::read_line(name, &BTreeMap::from([(file_of(name), units.len())]));
-        [Ok(read)].into_iter().chain(units.iter().map(units::Unit::line)).collect()
+        let lines = [Ok(read), Ok(units::wrong_line(name, &wrong))].into_iter();
+        lines.chain(units.iter().map(units::Unit::line)).collect()
     });
     for lines in of_each {
         lines?.iter().for_each(|line| println!("{line}"));

@@ -18,6 +18,12 @@
   These tags were registered under [RFC3066] and are a fixed list that can
 2.1/8 head
   The syntax of the language tag in ABNF [RFC5234] is:
+2.1/20 Net.Grammar.Language.irregular
+  irregular = "en-GB-oed" ; irregular tags do not match / "i-ami" ; the
+2.1/21 Net.Grammar.Language.regular
+  regular = "art-lojban" ; these tags match the 'langtag' / "cel-gaulish" ;
+2.1/22 Net.Grammar.Language.alphanum
+  alphanum = (ALPHA / DIGIT) ; letters and numbers
 2.1/23 head
   Figure 1: Language Tag ABNF
 2.1/24 reader
@@ -396,6 +402,8 @@
   Any tags that were valid for use under RFC 3066 are both well-formed and
 2.2.9/18 head
   The language tag syntax under RFC 3066 was:
+2.2.9/19 Net.Grammar.Language.obs_language_tag, Net.Grammar.Language.primary_subtag, Net.Grammar.Language.subtag
+  obs-language-tag = primary-subtag *( "-" subtag ) primary-subtag =
 2.2.9/20 head
   Figure 2: RFC 3066 Language Tag Syntax
 2.2.9/21 reader

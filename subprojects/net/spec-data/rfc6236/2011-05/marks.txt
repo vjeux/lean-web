@@ -14,6 +14,10 @@
   The section is split up in two parts: the first gives an overall view of
 3.1.1/1 head
   The syntax for the image attribute is in ABNF [RFC5234]:
+3.1.1/2 Net.Grammar.SdpImage.PT, Net.Grammar.SdpImage.attr_list, Net.Grammar.SdpImage.image_attr
+  image-attr = "imageattr:" PT 1*2( 1*WSP ( "send" / "recv" ) 1*WSP
+3.1.1/7 Net.Grammar.SdpImage.qvalue
+  qvalue = ( "0" "." 1*2DIGIT ) / ( "1" "." 1*2("0") ) ; Values between
 3.1.1/8 reader
   o The attribute typically contains a "send" and a "recv" keyword.
 3.1.1.1/1 reader
@@ -40,16 +44,12 @@
   For this reason, it is safer to remove an unacceptable sar parameter
 3.1.1.1/27 reader
   If sar and the sample aspect ratio that the receiver actually uses in the
-3.1.1.1/28 reader
-  If however sar differs from the sample aspect ratio of the receiver
 3.1.1.1/29 reader
   See Section 4.2.4 for an example of this.
 3.1.1.2/1 reader
   In accordance with [RFC3264], offer/answer exchange of the image
 3.1.1.2/2 head
   o Offerer sending the offer:
-3.1.1.2/4 reader
-  * It is recommended that a device that sees no reason to use the image
 3.1.1.2/5 reader
   An example of this looks like:
 3.1.1.2/6 reader

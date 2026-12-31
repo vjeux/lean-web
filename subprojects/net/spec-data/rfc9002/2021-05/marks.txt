@@ -278,8 +278,6 @@
   This can happen due to insufficient application data or flow control
 7.8/4 reader
   A sender that paces packets (see Section 7.7) might delay sending packets
-7.8/6 reader
-  A sender MAY implement alternative mechanisms to update its congestion
 A/1 reader
   We now describe an example implementation of the loss detection
 A/2 reader

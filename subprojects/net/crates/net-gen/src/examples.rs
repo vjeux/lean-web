@@ -26,6 +26,8 @@ enum Form {
     Whole,
     /// The same with an empty line behind them.
     Message,
+    /// Rows of a table that begin with this: the cells of each, with a `|` between two.
+    Rows(&'static str),
 }
 
 /// A paragraph with texts that a grammar gives, or does not give, by its section and a line of it, with our name for them. Those with the same name
@@ -58,7 +60,7 @@ const INTEGER: Form = Form::Lines("Example-Integer: ");
 const SIMULCAST: Form = Form::Lines("a=simulcast:");
 const LINK: Form = Form::Folded("Link: ");
 
-const SHOWN: [Shown; 78] = [
+const SHOWN: [Shown; 82] = [
     shown("rfc3986", "1.1.2", "ftp://", ALL, "uris"),
     shown("rfc3986", "1.1.2", "http://", ALL, "uris"),
     shown("rfc3986", "1.1.2", "ldap://", ALL, "uris"),
@@ -143,6 +145,10 @@ const SHOWN: [Shown; 78] = [
     shown("rfc8853", "4", "a=simulcast:", SIMULCAST, "streams"),
     shown("rfc8853", "4", "a=simulcast:", SIMULCAST, "streams"),
     shown("rfc8853", "5.6.1", "a=simulcast:", SIMULCAST, "streams"),
+    shown("rfc3890", "6.7", "v=0", Form::Whole, "descriptions"),
+    shown("rfc7064", "A", "| stun:example.org", Form::Rows("| stun"), "uris"),
+    shown("rfc7065", "A", "| turn:example.org", Form::Rows("| turn"), "uris"),
+    shown("rfc8827", "5", "a=identity:", Form::Folded("a=identity:"), "identities"),
 ];
 
 /// The texts that a text shows, by our names for them, each with the section that shows it.
@@ -170,18 +176,23 @@ pub fn texts(name: &str, text: &mut Reading) -> Result<Texts> {
 impl Shown {
     fn read(&self, text: &mut Reading) -> Result<Vec<String>> {
         let Shown { section, line, form, .. } = self;
-        let start = if let Form::Lines(start) = form { start } else { "" };
+        let start = if let Form::Lines(start) | Form::Rows(start) = form { start } else { "" };
         let mut lines = text.example_lines(&format!("§{section}"), line, |line| line.starts_with(start))?;
         let ended = |lines: &[String]| lines.iter().map(|line| line.clone() + "\r\n").collect::<String>();
         match form {
-            Form::Folded(_) => lines = vec![lines.join(" ")],
+            // "the backslash ("\") at the end of a line, the carriage return that follows, and whitespace shall be ignored" (RFC 8827, 5).
+            Form::Folded(_) => lines = vec![lines.join(" ").replace("\\ ", "")],
             Form::Whole => lines = vec![ended(&lines)],
             Form::Message => lines = vec![ended(&lines) + "\r\n"],
-            Form::Lines(_) | Form::Quoted => {}
+            Form::Lines(_) | Form::Quoted | Form::Rows(_) => {}
         }
         let own = |line: &String| match form {
             Form::Lines(start) | Form::Folded(start) => line.strip_prefix(start).map(str::to_string),
             Form::Quoted => line.strip_prefix('"')?.strip_suffix('"').map(str::to_string),
+            Form::Rows(_) => {
+                let cells = line.strip_prefix('|')?.strip_suffix('|')?.split('|');
+                Some(cells.map(str::trim).collect::<Vec<_>>().join("|"))
+            }
             Form::Whole | Form::Message => Some(line.clone()),
         };
         let all: Option<Vec<String>> = lines.iter().map(own).collect();

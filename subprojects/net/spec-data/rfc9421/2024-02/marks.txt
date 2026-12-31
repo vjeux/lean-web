@@ -408,6 +408,8 @@
   Note that this means the serialization of the component name itself is
 2.5/8 head
   The output is the ordered set of bytes that form the signature base,
+2.5/9 Net.Grammar.MessageSignatures.component_identifier, Net.Grammar.MessageSignatures.component_name, Net.Grammar.MessageSignatures.derived_component_value, Net.Grammar.MessageSignatures.signature_base, Net.Grammar.MessageSignatures.signature_base_line, Net.Grammar.MessageSignatures.signature_params_line
+  signature-base = *( signature-base-line LF ) signature-params-line
 2.5/20 reader
   Note that this serialization places the component name in double quotes
 2.5/39 head

@@ -86,6 +86,8 @@
   A protocol that does not conform to the properties described in this
 5.4/7 reader
   Future documents might describe additional properties that apply to a
+6/5 Net.Quic.Invariants.VersionNegotiationPacket.codec
+  Version Negotiation Packet { Header Form (1) = 1, Unused (7), Version
 6/6 reader
   Figure 4: Version Negotiation Packet
 6/13 reader

@@ -18,8 +18,7 @@ use std::path::Path;
 
 use anyhow::{Context as _, Result, bail, ensure};
 
-use crate::marked::{self, Shown};
-use crate::marks::Signed;
+use crate::marked::{self, Own};
 use crate::rules::{self, Other, Rules};
 use crate::scope;
 use crate::sentences::Passage;
@@ -74,7 +73,8 @@ pub fn run(
                 // Also when nothing is wrong: `coverage` refuses a file of rules of which nobody says that it was held to its text.
                 let is_held = is_marked || tree.files_of_rules(text).is_some();
                 let mut wrong = if is_held { wrong(&tree, text, version, &all)? } else { vec![] };
-                let (parts, of_marks) = marked::parts_of(root, &tree, (text, version), &all)?;
+                let (parts, of_marks) =
+                    marked::parts_of(root, &tree, (text, version), &all, &Own::default())?;
                 wrong.extend(of_marks);
                 Ok((is_held.then(|| wrong_line(text, &wrong)), parts))
             });
@@ -112,29 +112,15 @@ pub fn run(
                 }
             }
         }
-        ["list", text] => {
+        [command @ ("list" | "marks" | "readings" | "sign" | "show"), text, ref rest @ ..] => {
             let tree = Tree::read(root)?;
+            let of = (text, version(&inputs, text)?);
+            let asked = [&[command], rest].concat();
             write!(
                 out,
                 "{}",
-                marked::list(root, &tree, (text, version(&inputs, text)?), &read(&inputs, &tree)?)?
+                marked::answer(root, &tree, of, &read(&inputs, &tree)?, &Own::default(), &asked)?
             )?;
-        }
-        ["marks", text, file] => {
-            let tree = Tree::read(root)?;
-            let given = std::fs::read_to_string(file).with_context(|| format!("reading {file}"))?;
-            let of = (text, version(&inputs, text)?);
-            write!(out, "{}", marked::with(root, &tree, of, &read(&inputs, &tree)?, &given)?)?;
-        }
-        ["readings", text] => {
-            let tree = Tree::read(root)?;
-            let of = (text, version(&inputs, text)?);
-            write!(out, "{}", marked::readings_of_marks(root, &tree, of, &read(&inputs, &tree)?)?)?;
-        }
-        ["sign", text, lane, ref names @ ..] => {
-            let tree = Tree::read(root)?;
-            let (of, signed) = ((text, version(&inputs, text)?), Signed::of(names)?);
-            write!(out, "{}", marked::sign(root, &tree, of, &read(&inputs, &tree)?, lane, &signed)?)?;
         }
         ["left-out", text] => {
             // For a second agent, who reads what stands there all the same.
@@ -154,12 +140,6 @@ pub fn run(
                     }
                 }
             }
-        }
-        ["show", text, ref names @ ..] => {
-            let tree = Tree::read(root)?;
-            let all = read(&inputs, &tree)?;
-            let shown = Shown::of(root, &tree, (text, version(&inputs, text)?), &all)?;
-            write!(out, "{}", shown.show(names)?)?;
         }
         _ => bail!(
             "the commands are `{package} coverage`, `rules <text>`, `sentences <text>`, `list <text>`, `left-out <text>`, `marks <text> <file>`, `readings <text>`, \

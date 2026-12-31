@@ -50,12 +50,16 @@
   The corresponding values are managed by IANA (see Section 8.2.1).
 5.1/1 reader
   This message is initially sent using the data channel on the stream used
+5.1/2 Net.Dcep.DataChannelOpenMessage.codec
+  0 1 2 3 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
 5.1/6 head
   The values are managed by IANA (see Section 8.2.2):
 5.1/23 head
   The following table summarizes this:
 5.1/29 reader
   This may be an empty string.
+5.2/4 Net.Dcep.DataChannelAckMessage.codec
+  0 1 2 3 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
 6/11 reader
   This might occur if, for example, a DATA_CHANNEL_OPEN message is received
 6/12 reader

@@ -64,6 +64,12 @@ import Net.Gen.Grammar.SdpExtendedReports
 import Net.Gen.Grammar.SdpSource
 import Net.Gen.Grammar.SdpRid
 import Net.Gen.Grammar.SdpSimulcast
+import Net.Gen.Grammar.SdpBandwidth
+import Net.Gen.Grammar.SdpIdentity
+import Net.Gen.Grammar.StunUri
+import Net.Gen.Grammar.TurnUri
+import Net.Gen.Grammar.Cookie
+import Net.Gen.Grammar.ContentId
 import Net.Gen.Examples.Abnf
 import Net.Gen.Examples.Rfc3986
 import Net.Gen.Examples.Rfc9110
@@ -82,6 +88,10 @@ import Net.Gen.Examples.Rfc4585
 import Net.Gen.Examples.Rfc8285
 import Net.Gen.Examples.Rfc8851
 import Net.Gen.Examples.Rfc8853
+import Net.Gen.Examples.Rfc3890
+import Net.Gen.Examples.Rfc8827
+import Net.Gen.Examples.Rfc7064
+import Net.Gen.Examples.Rfc7065
 import Net.Gen.Registries.Http
 import Net.Gen.Registries.Http2
 import Net.Gen.Registries.Hpack
@@ -1505,11 +1515,68 @@ private def rules15 : List (String × Abnf) := [
   ("SdpSimulcast.sc-str-list", Net.Grammar.SdpSimulcast.sc_str_list),
   ("SdpSimulcast.sc-send", Net.Grammar.SdpSimulcast.sc_send),
   ("SdpSimulcast.sc-recv", Net.Grammar.SdpSimulcast.sc_recv),
-  ("SdpSimulcast.sc-value", Net.Grammar.SdpSimulcast.sc_value)]
+  ("SdpSimulcast.sc-value", Net.Grammar.SdpSimulcast.sc_value),
+  ("SdpBandwidth.bandwidth-value", Net.Grammar.SdpBandwidth.bandwidth_value),
+  ("SdpBandwidth.TIAS-bandwidth-def", Net.Grammar.SdpBandwidth.TIAS_bandwidth_def),
+  ("SdpBandwidth.packet-rate", Net.Grammar.SdpBandwidth.packet_rate),
+  ("SdpBandwidth.max-p-rate-def", Net.Grammar.SdpBandwidth.max_p_rate_def),
+  ("SdpIdentity.identity-assertion-value", Net.Grammar.SdpIdentity.identity_assertion_value),
+  ("SdpIdentity.extension-name", Net.Grammar.SdpIdentity.extension_name),
+  ("SdpIdentity.extension-value", Net.Grammar.SdpIdentity.extension_value),
+  ("SdpIdentity.identity-extension", Net.Grammar.SdpIdentity.identity_extension),
+  ("SdpIdentity.identity-assertion", Net.Grammar.SdpIdentity.identity_assertion),
+  ("StunUri.scheme", Net.Grammar.StunUri.scheme),
+  ("StunUri.stunURI", Net.Grammar.StunUri.stunURI),
+  ("TurnUri.scheme", Net.Grammar.TurnUri.scheme),
+  ("TurnUri.transport-ext", Net.Grammar.TurnUri.transport_ext),
+  ("TurnUri.transport", Net.Grammar.TurnUri.transport),
+  ("TurnUri.turnURI", Net.Grammar.TurnUri.turnURI),
+  ("Cookie.token", Net.Grammar.Cookie.token),
+  ("Cookie.cookie-name", Net.Grammar.Cookie.cookie_name),
+  ("Cookie.cookie-octet", Net.Grammar.Cookie.cookie_octet),
+  ("Cookie.cookie-value", Net.Grammar.Cookie.cookie_value)]
+
+private def rules16 : List (String × Abnf) := [
+  ("Cookie.cookie-pair", Net.Grammar.Cookie.cookie_pair),
+  ("Cookie.sane-cookie-date", Net.Grammar.Cookie.sane_cookie_date),
+  ("Cookie.expires-av", Net.Grammar.Cookie.expires_av),
+  ("Cookie.max-age-av", Net.Grammar.Cookie.max_age_av),
+  ("Cookie.domain-value", Net.Grammar.Cookie.domain_value),
+  ("Cookie.domain-av", Net.Grammar.Cookie.domain_av),
+  ("Cookie.av-octet", Net.Grammar.Cookie.av_octet),
+  ("Cookie.path-value", Net.Grammar.Cookie.path_value),
+  ("Cookie.path-av", Net.Grammar.Cookie.path_av),
+  ("Cookie.secure-av", Net.Grammar.Cookie.secure_av),
+  ("Cookie.httponly-av", Net.Grammar.Cookie.httponly_av),
+  ("Cookie.samesite-value", Net.Grammar.Cookie.samesite_value),
+  ("Cookie.samesite-av", Net.Grammar.Cookie.samesite_av),
+  ("Cookie.extension-av", Net.Grammar.Cookie.extension_av),
+  ("Cookie.cookie-av", Net.Grammar.Cookie.cookie_av),
+  ("Cookie.set-cookie-string", Net.Grammar.Cookie.set_cookie_string),
+  ("Cookie.set-cookie", Net.Grammar.Cookie.set_cookie),
+  ("Cookie.cookie-string", Net.Grammar.Cookie.cookie_string),
+  ("Cookie.cookie", Net.Grammar.Cookie.cookie),
+  ("Cookie.delimiter", Net.Grammar.Cookie.delimiter),
+  ("Cookie.non-delimiter", Net.Grammar.Cookie.non_delimiter),
+  ("Cookie.date-token", Net.Grammar.Cookie.date_token),
+  ("Cookie.date-token-list", Net.Grammar.Cookie.date_token_list),
+  ("Cookie.cookie-date", Net.Grammar.Cookie.cookie_date),
+  ("Cookie.non-digit", Net.Grammar.Cookie.non_digit),
+  ("Cookie.day-of-month", Net.Grammar.Cookie.day_of_month),
+  ("Cookie.month", Net.Grammar.Cookie.month),
+  ("Cookie.year", Net.Grammar.Cookie.year),
+  ("Cookie.time-field", Net.Grammar.Cookie.time_field),
+  ("Cookie.hms-time", Net.Grammar.Cookie.hms_time),
+  ("Cookie.time", Net.Grammar.Cookie.time),
+  ("ContentId.url-addr-spec", Net.Grammar.ContentId.url_addr_spec),
+  ("ContentId.content-id", Net.Grammar.ContentId.content_id),
+  ("ContentId.message-id", Net.Grammar.ContentId.message_id),
+  ("ContentId.cid-url", Net.Grammar.ContentId.cid_url),
+  ("ContentId.mid-url", Net.Grammar.ContentId.mid_url)]
 
 /-- The rules of the grammars. -/
 def rules : List (String × Abnf) :=
-  rules0 ++ rules1 ++ rules2 ++ rules3 ++ rules4 ++ rules5 ++ rules6 ++ rules7 ++ rules8 ++ rules9 ++ rules10 ++ rules11 ++ rules12 ++ rules13 ++ rules14 ++ rules15
+  rules0 ++ rules1 ++ rules2 ++ rules3 ++ rules4 ++ rules5 ++ rules6 ++ rules7 ++ rules8 ++ rules9 ++ rules10 ++ rules11 ++ rules12 ++ rules13 ++ rules14 ++ rules15 ++ rules16
 
 private def tables0 : List (String × (Unit → String)) := [
   ("Tls.HandshakeType.names", fun _ => toString (repr Net.Tls.HandshakeType.names)),
@@ -1619,6 +1686,10 @@ private def tables2 : List (String × (Unit → String)) := [
   ("Examples.Rfc8285.extensions", fun _ => toString (repr Net.Examples.Rfc8285.extensions)),
   ("Examples.Rfc8851.restrictions", fun _ => toString (repr Net.Examples.Rfc8851.restrictions)),
   ("Examples.Rfc8853.streams", fun _ => toString (repr Net.Examples.Rfc8853.streams)),
+  ("Examples.Rfc3890.descriptions", fun _ => toString (repr Net.Examples.Rfc3890.descriptions)),
+  ("Examples.Rfc8827.identities", fun _ => toString (repr Net.Examples.Rfc8827.identities)),
+  ("Examples.Rfc7064.uris", fun _ => toString (repr Net.Examples.Rfc7064.uris)),
+  ("Examples.Rfc7065.uris", fun _ => toString (repr Net.Examples.Rfc7065.uris)),
   ("Http.Registry.standardMethods", fun _ => toString (repr Net.Http.Registry.standardMethods)),
   ("Http.Registry.contentOfOk", fun _ => toString (repr Net.Http.Registry.contentOfOk)),
   ("Http.Registry.methods", fun _ => toString (repr Net.Http.Registry.methods)),
@@ -1661,13 +1732,13 @@ private def tables2 : List (String × (Unit → String)) := [
   ("Tls13.extensionPlaces", fun _ => toString (repr Net.Tls13.extensionPlaces)),
   ("Tls13.finiteFields", fun _ => toString (repr Net.Tls13.finiteFields)),
   ("Tls12.Registry.suites", fun _ => toString (repr Net.Tls12.Registry.suites)),
-  ("Tls12.Registry.ciphersOfSuites", fun _ => toString (repr Net.Tls12.Registry.ciphersOfSuites)),
+  ("Tls12.Registry.ciphersOfSuites", fun _ => toString (repr Net.Tls12.Registry.ciphersOfSuites))]
+
+private def tables3 : List (String × (Unit → String)) := [
   ("Tls12.Registry.macsOfSuites", fun _ => toString (repr Net.Tls12.Registry.macsOfSuites)),
   ("Examples.Shown9110.fields", fun _ => toString (repr Net.Examples.Shown9110.fields)),
   ("Examples.Shown9110.messages", fun _ => toString (repr Net.Examples.Shown9110.messages)),
-  ("Examples.Shown9111.fields", fun _ => toString (repr Net.Examples.Shown9111.fields))]
-
-private def tables3 : List (String × (Unit → String)) := [
+  ("Examples.Shown9111.fields", fun _ => toString (repr Net.Examples.Shown9111.fields)),
   ("Examples.Shown9112.fields", fun _ => toString (repr Net.Examples.Shown9112.fields)),
   ("Examples.Shown9112.messages", fun _ => toString (repr Net.Examples.Shown9112.messages)),
   ("Examples.Shown5861.fields", fun _ => toString (repr Net.Examples.Shown5861.fields)),
@@ -1713,13 +1784,13 @@ private def tables3 : List (String × (Unit → String)) := [
   ("Examples.Rfc8448.simple20", fun _ => toString (repr Net.Examples.Rfc8448.simple20)),
   ("Examples.Rfc8448.simple21", fun _ => toString (repr Net.Examples.Rfc8448.simple21)),
   ("Examples.Rfc8448.simple22", fun _ => toString (repr Net.Examples.Rfc8448.simple22)),
-  ("Examples.Rfc8448.simple23", fun _ => toString (repr Net.Examples.Rfc8448.simple23)),
+  ("Examples.Rfc8448.simple23", fun _ => toString (repr Net.Examples.Rfc8448.simple23))]
+
+private def tables4 : List (String × (Unit → String)) := [
   ("Examples.Rfc8448.simple24", fun _ => toString (repr Net.Examples.Rfc8448.simple24)),
   ("Examples.Rfc8448.simple25", fun _ => toString (repr Net.Examples.Rfc8448.simple25)),
   ("Examples.Rfc8448.simple26", fun _ => toString (repr Net.Examples.Rfc8448.simple26)),
-  ("Examples.Rfc8448.simple27", fun _ => toString (repr Net.Examples.Rfc8448.simple27))]
-
-private def tables4 : List (String × (Unit → String)) := [
+  ("Examples.Rfc8448.simple27", fun _ => toString (repr Net.Examples.Rfc8448.simple27)),
   ("Examples.Rfc8448.simple28", fun _ => toString (repr Net.Examples.Rfc8448.simple28)),
   ("Examples.Rfc8448.simple29", fun _ => toString (repr Net.Examples.Rfc8448.simple29)),
   ("Examples.Rfc8448.simple30", fun _ => toString (repr Net.Examples.Rfc8448.simple30)),
@@ -1765,13 +1836,13 @@ private def tables4 : List (String × (Unit → String)) := [
   ("Examples.Rfc8448.resumed14", fun _ => toString (repr Net.Examples.Rfc8448.resumed14)),
   ("Examples.Rfc8448.resumed15", fun _ => toString (repr Net.Examples.Rfc8448.resumed15)),
   ("Examples.Rfc8448.resumed16", fun _ => toString (repr Net.Examples.Rfc8448.resumed16)),
-  ("Examples.Rfc8448.resumed17", fun _ => toString (repr Net.Examples.Rfc8448.resumed17)),
+  ("Examples.Rfc8448.resumed17", fun _ => toString (repr Net.Examples.Rfc8448.resumed17))]
+
+private def tables5 : List (String × (Unit → String)) := [
   ("Examples.Rfc8448.resumed18", fun _ => toString (repr Net.Examples.Rfc8448.resumed18)),
   ("Examples.Rfc8448.resumed19", fun _ => toString (repr Net.Examples.Rfc8448.resumed19)),
   ("Examples.Rfc8448.resumed20", fun _ => toString (repr Net.Examples.Rfc8448.resumed20)),
-  ("Examples.Rfc8448.resumed21", fun _ => toString (repr Net.Examples.Rfc8448.resumed21))]
-
-private def tables5 : List (String × (Unit → String)) := [
+  ("Examples.Rfc8448.resumed21", fun _ => toString (repr Net.Examples.Rfc8448.resumed21)),
   ("Examples.Rfc8448.resumed22", fun _ => toString (repr Net.Examples.Rfc8448.resumed22)),
   ("Examples.Rfc8448.resumed23", fun _ => toString (repr Net.Examples.Rfc8448.resumed23)),
   ("Examples.Rfc8448.resumed24", fun _ => toString (repr Net.Examples.Rfc8448.resumed24)),
@@ -1817,13 +1888,13 @@ private def tables5 : List (String × (Unit → String)) := [
   ("Examples.Rfc8448.retried3", fun _ => toString (repr Net.Examples.Rfc8448.retried3)),
   ("Examples.Rfc8448.retried4", fun _ => toString (repr Net.Examples.Rfc8448.retried4)),
   ("Examples.Rfc8448.retried5", fun _ => toString (repr Net.Examples.Rfc8448.retried5)),
-  ("Examples.Rfc8448.retried6", fun _ => toString (repr Net.Examples.Rfc8448.retried6)),
+  ("Examples.Rfc8448.retried6", fun _ => toString (repr Net.Examples.Rfc8448.retried6))]
+
+private def tables6 : List (String × (Unit → String)) := [
   ("Examples.Rfc8448.retried7", fun _ => toString (repr Net.Examples.Rfc8448.retried7)),
   ("Examples.Rfc8448.retried8", fun _ => toString (repr Net.Examples.Rfc8448.retried8)),
   ("Examples.Rfc8448.retried9", fun _ => toString (repr Net.Examples.Rfc8448.retried9)),
-  ("Examples.Rfc8448.retried10", fun _ => toString (repr Net.Examples.Rfc8448.retried10))]
-
-private def tables6 : List (String × (Unit → String)) := [
+  ("Examples.Rfc8448.retried10", fun _ => toString (repr Net.Examples.Rfc8448.retried10)),
   ("Examples.Rfc8448.retried11", fun _ => toString (repr Net.Examples.Rfc8448.retried11)),
   ("Examples.Rfc8448.retried12", fun _ => toString (repr Net.Examples.Rfc8448.retried12)),
   ("Examples.Rfc8448.retried13", fun _ => toString (repr Net.Examples.Rfc8448.retried13)),
@@ -1869,13 +1940,13 @@ private def tables6 : List (String × (Unit → String)) := [
   ("Examples.Rfc8448.retried53", fun _ => toString (repr Net.Examples.Rfc8448.retried53)),
   ("Examples.Rfc8448.retried", fun _ => toString (repr Net.Examples.Rfc8448.retried)),
   ("Examples.Rfc8448.authenticated0", fun _ => toString (repr Net.Examples.Rfc8448.authenticated0)),
-  ("Examples.Rfc8448.authenticated1", fun _ => toString (repr Net.Examples.Rfc8448.authenticated1)),
+  ("Examples.Rfc8448.authenticated1", fun _ => toString (repr Net.Examples.Rfc8448.authenticated1))]
+
+private def tables7 : List (String × (Unit → String)) := [
   ("Examples.Rfc8448.authenticated2", fun _ => toString (repr Net.Examples.Rfc8448.authenticated2)),
   ("Examples.Rfc8448.authenticated3", fun _ => toString (repr Net.Examples.Rfc8448.authenticated3)),
   ("Examples.Rfc8448.authenticated4", fun _ => toString (repr Net.Examples.Rfc8448.authenticated4)),
-  ("Examples.Rfc8448.authenticated5", fun _ => toString (repr Net.Examples.Rfc8448.authenticated5))]
-
-private def tables7 : List (String × (Unit → String)) := [
+  ("Examples.Rfc8448.authenticated5", fun _ => toString (repr Net.Examples.Rfc8448.authenticated5)),
   ("Examples.Rfc8448.authenticated6", fun _ => toString (repr Net.Examples.Rfc8448.authenticated6)),
   ("Examples.Rfc8448.authenticated7", fun _ => toString (repr Net.Examples.Rfc8448.authenticated7)),
   ("Examples.Rfc8448.authenticated8", fun _ => toString (repr Net.Examples.Rfc8448.authenticated8)),
@@ -1921,13 +1992,13 @@ private def tables7 : List (String × (Unit → String)) := [
   ("Examples.Rfc8448.authenticated48", fun _ => toString (repr Net.Examples.Rfc8448.authenticated48)),
   ("Examples.Rfc8448.authenticated49", fun _ => toString (repr Net.Examples.Rfc8448.authenticated49)),
   ("Examples.Rfc8448.authenticated50", fun _ => toString (repr Net.Examples.Rfc8448.authenticated50)),
-  ("Examples.Rfc8448.authenticated51", fun _ => toString (repr Net.Examples.Rfc8448.authenticated51)),
+  ("Examples.Rfc8448.authenticated51", fun _ => toString (repr Net.Examples.Rfc8448.authenticated51))]
+
+private def tables8 : List (String × (Unit → String)) := [
   ("Examples.Rfc8448.authenticated", fun _ => toString (repr Net.Examples.Rfc8448.authenticated)),
   ("Examples.Rfc8448.compatible0", fun _ => toString (repr Net.Examples.Rfc8448.compatible0)),
   ("Examples.Rfc8448.compatible1", fun _ => toString (repr Net.Examples.Rfc8448.compatible1)),
-  ("Examples.Rfc8448.compatible2", fun _ => toString (repr Net.Examples.Rfc8448.compatible2))]
-
-private def tables8 : List (String × (Unit → String)) := [
+  ("Examples.Rfc8448.compatible2", fun _ => toString (repr Net.Examples.Rfc8448.compatible2)),
   ("Examples.Rfc8448.compatible3", fun _ => toString (repr Net.Examples.Rfc8448.compatible3)),
   ("Examples.Rfc8448.compatible4", fun _ => toString (repr Net.Examples.Rfc8448.compatible4)),
   ("Examples.Rfc8448.compatible5", fun _ => toString (repr Net.Examples.Rfc8448.compatible5)),
@@ -1973,14 +2044,16 @@ private def tables8 : List (String × (Unit → String)) := [
   ("Examples.Rfc8448.compatible45", fun _ => toString (repr Net.Examples.Rfc8448.compatible45)),
   ("Examples.Rfc8448.compatible46", fun _ => toString (repr Net.Examples.Rfc8448.compatible46)),
   ("Examples.Rfc8448.compatible47", fun _ => toString (repr Net.Examples.Rfc8448.compatible47)),
-  ("Examples.Rfc8448.compatible48", fun _ => toString (repr Net.Examples.Rfc8448.compatible48)),
+  ("Examples.Rfc8448.compatible48", fun _ => toString (repr Net.Examples.Rfc8448.compatible48))]
+
+private def tables9 : List (String × (Unit → String)) := [
   ("Examples.Rfc8448.compatible49", fun _ => toString (repr Net.Examples.Rfc8448.compatible49)),
   ("Examples.Rfc8448.compatible50", fun _ => toString (repr Net.Examples.Rfc8448.compatible50)),
   ("Examples.Rfc8448.compatible", fun _ => toString (repr Net.Examples.Rfc8448.compatible))]
 
 /-- The tables, codes and examples, as Lean shows them. -/
 def tables : List (String × (Unit → String)) :=
-  tables0 ++ tables1 ++ tables2 ++ tables3 ++ tables4 ++ tables5 ++ tables6 ++ tables7 ++ tables8
+  tables0 ++ tables1 ++ tables2 ++ tables3 ++ tables4 ++ tables5 ++ tables6 ++ tables7 ++ tables8 ++ tables9
 
 private def ranges0 : List (String × (Nat → Bool)) := [
   ("Tls.SignatureScheme.obsolete_RESERVED", fun code => Net.Tls.SignatureScheme.obsolete_RESERVED ⟨code⟩),

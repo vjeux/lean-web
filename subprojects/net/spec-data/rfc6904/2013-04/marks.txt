@@ -34,6 +34,10 @@
   It is RECOMMENDED that new transformations follow the same mechanisms as
 4/2 head
   Figure 3 gives a formal Augmented Backus-Naur Form (ABNF) [RFC5234]
+4/3 Net.Grammar.SdpEncryptedExtensions.enc_extensionname
+  enc-extensionname = %x75.72.6e.3a.69.65.74.66.3a.70.61.72.61.6d.73.3a
+4/4 Net.Grammar.SdpEncryptedExtensions.extmap
+  extmap =/ mapentry SP enc-extensionname SP extensionname [SP
 4/6 head
   Figure 3: Syntax of the "encrypt" extmap
 4/7 reader

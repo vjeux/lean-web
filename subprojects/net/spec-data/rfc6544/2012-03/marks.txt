@@ -70,6 +70,10 @@
   This increases the chances for a successful NAT traversal even without
 4.5/3 head
   With TCP candidates, the candidate-attribute syntax with Augmented BNF
+4.5/4 Net.Grammar.SdpIceTcp.candidate_attribute
+  candidate-attribute = "candidate" ":" foundation SP component-id SP "TCP"
+4.5/5 Net.Grammar.SdpIceTcp.tcp_type, Net.Grammar.SdpIceTcp.tcp_type_ext
+  tcp-type-ext = "tcptype" SP tcp-type tcp-type = "active" / "passive" /
 4.5/16 reader
   The directionality attributes (a=setup) are utilized strictly to
 4.5/17 reader
@@ -80,12 +84,6 @@
   The following sections discuss a number of techniques that can be used to
 5/2 reader
   It is important to note that this list is not intended to be exhaustive,
-5/3 reader
-  Implementors are encouraged to implement as many of the following
-5/6 reader
-  If the local network or host does not support IPv6 addressing, then
-5/7 reader
-  While implementations SHOULD support as many techniques as feasible, they
 5/8 reader
   Since different candidates are paired with each other, offering a large
 5/9 reader
@@ -206,8 +204,6 @@
   When this is done, an attacker, even if it knows or can guess the port on
 12/8 reader
   If the rendezvous protocol exchange is compromised, the shared secret can
-12/9 reader
-  Hence, using additional security mechanisms (e.g., application-layer
 12/10 reader
   A STUN amplification attack is described in Section 18.5.2 of [RFC5245].
 12/11 reader

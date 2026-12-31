@@ -80,6 +80,8 @@
   Some characters are reserved for special interpretation, such as
 3.2.1/2 reader
   To permit use of these characters as uninterpreted data, a quoting
+3.2.1/3 Net.Grammar.Mail.quoted_pair
+  quoted-pair = ("\" (VCHAR / WSP)) / obs-qp
 3.2.1/8 reader
   The only places in this specification where quoted-pair currently appears
 3.2.2/1 reader
@@ -94,6 +96,14 @@
   To accommodate that syntax, an additional token for "CFWS" is defined for
 3.2.2/8 out it is for whoever writes a file, and a reader takes any
   However, where CFWS occurs in this specification, it MUST NOT be inserted
+3.2.2/9 Net.Grammar.Mail.FWS
+  FWS = ([*WSP CRLF] 1*WSP) / obs-FWS ; Folding white space
+3.2.2/10 Net.Grammar.Mail.ctext
+  ctext = %d33-39 / ; Printable US-ASCII %d42-91 / ; characters not
+3.2.2/11 Net.Grammar.Mail.ccontent
+  ccontent = ctext / quoted-pair / comment
+3.2.2/12 Net.Grammar.Mail.comment
+  comment = "(" *([FWS] ccontent) [FWS] ")"
 3.2.2/14 reader
   A comment is normally used in a structured field body to provide some
 3.2.2/15 reader
@@ -116,8 +126,20 @@
   It is provided only because it is useful for implementers who use tools
 3.2.3/8 reader
   Each of the characters in specials can be used to indicate a tokenization
+3.2.3/9 Net.Grammar.Mail.atext
+  atext = ALPHA / DIGIT / ; Printable US-ASCII "!" / "#" / ; characters not
+3.2.3/10 Net.Grammar.Mail.atom
+  atom = [CFWS] 1*atext [CFWS]
+3.2.3/11 Net.Grammar.Mail.dot_atom_text
+  dot-atom-text = 1*atext *("." 1*atext)
+3.2.3/13 Net.Grammar.Mail.specials
+  specials = "(" / ")" / ; Special characters that do "<" / ">" / ; not
 3.2.4/1 reader
   Strings of characters that include characters other than those allowed in
+3.2.4/2 Net.Grammar.Mail.qtext
+  qtext = %d33 / ; Printable US-ASCII %d35-91 / ; characters not including
+3.2.4/3 Net.Grammar.Mail.qcontent
+  qcontent = qtext / quoted-pair
 3.2.4/7 reader
   Since a quoted-string is allowed to contain FWS, folding is permitted.
 3.2.4/8 reader
@@ -128,6 +150,20 @@
   Addresses occur in several message header fields to indicate senders and
 3.4/2 reader
   An address may either be an individual mailbox, or a group of mailboxes.
+3.4/3 Net.Grammar.Mail.address
+  address = mailbox / group
+3.4/4 Net.Grammar.Mail.mailbox
+  mailbox = name-addr / addr-spec
+3.4/6 Net.Grammar.Mail.angle_addr
+  angle-addr = [CFWS] "<" addr-spec ">" [CFWS] / obs-angle-addr
+3.4/7 Net.Grammar.Mail.group
+  group = display-name ":" [group-list] ";" [CFWS]
+3.4/9 Net.Grammar.Mail.mailbox_list
+  mailbox-list = (mailbox *("," mailbox)) / obs-mbox-list
+3.4/10 Net.Grammar.Mail.address_list
+  address-list = (address *("," address)) / obs-addr-list
+3.4/11 Net.Grammar.Mail.group_list
+  group-list = mailbox-list / CFWS / obs-group-list
 3.4/12 reader
   A mailbox receives mail.
 3.4/13 reader
@@ -164,6 +200,16 @@
   However, the domain portion contains addressing information specified by
 3.4.1/7 reader
   It is therefore incumbent upon implementations to conform to the syntax
+3.4.1/8 Net.Grammar.Mail.addr_spec
+  addr-spec = local-part "@" domain
+3.4.1/9 Net.Grammar.Mail.local_part
+  local-part = dot-atom / quoted-string / obs-local-part
+3.4.1/10 Net.Grammar.Mail.domain
+  domain = dot-atom / domain-literal / obs-domain
+3.4.1/11 Net.Grammar.Mail.domain_literal
+  domain-literal = [CFWS] "[" *([FWS] dtext) [FWS] "]" [CFWS]
+3.4.1/12 Net.Grammar.Mail.dtext
+  dtext = %d33-90 / ; Printable US-ASCII %d94-126 / ; characters not
 3.4.1/13 reader
   The domain portion identifies the point to which the mail is delivered.
 3.4.1/14 reader
@@ -194,6 +240,18 @@
   Note: The "period" (or "full stop") character (".") in obs-phrase is not
 4.1/8 reader
   Period (nor any other character from specials) was not allowed in phrase
+4.1/10 Net.Grammar.Mail.obs_NO_WS_CTL
+  obs-NO-WS-CTL = %d1-8 / ; US-ASCII control %d11 / ; characters that do
+4.1/13 Net.Grammar.Mail.obs_utext
+  obs-utext = %d0 / obs-NO-WS-CTL / VCHAR
+4.1/14 Net.Grammar.Mail.obs_qp
+  obs-qp = "\" (%d0 / obs-NO-WS-CTL / LF / CR)
+4.1/15 out nothing that a browser or Node does reaches it
+  obs-body = *((*LF *CR *((%d0 / text) *LF *CR)) / CRLF)
+4.1/16 Net.Grammar.Mail.obs_unstruct, Net.Grammar.Mail.obs_phrase
+  obs-unstruct = *((*LF *CR *(obs-utext *LF *CR)) / FWS) obs-phrase = word
+4.1/17 Net.Grammar.Mail.obs_phrase_list
+  obs-phrase-list = [phrase / CFWS] *("," [phrase / CFWS])
 4.1/18 reader
   Bare CR and bare LF appear in messages with two different meanings.
 4.1/19 reader
@@ -202,6 +260,8 @@
   In other cases, bare CR and bare LF are used simply as US-ASCII control
 4.2/2 reader
   This creates the possibility of having two consecutive "folds" in a line,
+4.2/3 Net.Grammar.Mail.obs_FWS
+  obs-FWS = 1*WSP *(CRLF 1*WSP)
 4.4/1 reader
   There are four primary differences in addressing.
 4.4/2 reader
@@ -218,3 +278,21 @@
   That is, there could be two or more commas in such a list with nothing in
 4.4/8 reader
   Finally, US-ASCII control characters and quoted- pairs were allowed in
+4.4/9 Net.Grammar.Mail.obs_angle_addr
+  obs-angle-addr = [CFWS] "<" obs-route addr-spec ">" [CFWS]
+4.4/10 Net.Grammar.Mail.obs_route
+  obs-route = obs-domain-list ":"
+4.4/11 Net.Grammar.Mail.obs_domain_list
+  obs-domain-list = *(CFWS / ",") "@" domain *("," [CFWS] ["@" domain])
+4.4/12 Net.Grammar.Mail.obs_mbox_list
+  obs-mbox-list = *([CFWS] ",") mailbox *("," [mailbox / CFWS])
+4.4/13 Net.Grammar.Mail.obs_addr_list
+  obs-addr-list = *([CFWS] ",") address *("," [address / CFWS])
+4.4/14 Net.Grammar.Mail.obs_group_list
+  obs-group-list = 1*([CFWS] ",") [CFWS]
+4.4/15 Net.Grammar.Mail.obs_local_part
+  obs-local-part = word *("." word)
+4.4/16 Net.Grammar.Mail.obs_domain
+  obs-domain = atom *("." atom)
+4.4/17 Net.Grammar.Mail.obs_dtext
+  obs-dtext = obs-NO-WS-CTL / quoted-pair

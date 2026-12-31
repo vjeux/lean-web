@@ -4,6 +4,9 @@
 5/2 reader
 5/3 reader
 5.1/1 reader
+5.1.1/5 text layered-cookies#5.3.1
+5.1.1/6 text layered-cookies#5.3.1
+5.1.1/7 text layered-cookies#5.3.1
 5.1.1/27 reader
 5.1.1/36 reader
 5.1.2/1 head
@@ -58,7 +61,6 @@
 5.6.7.2/1 reader
 5.6.7.2/3 reader
 5.6.7.2/4 reader
-5.6.7.2/5 reader
 5.6.7.2/7 reader
 5.6.7.2/12 head
 5.7/5 reader

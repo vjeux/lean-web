@@ -14,6 +14,8 @@
   HTTP extensions MAY override these requirements by defining a negotiation
 2.1/1 head
   When used with HTTP/3, the Datagram Data field of QUIC DATAGRAM frames
+2.1/2 Net.Http3.Datagram.codec
+  HTTP/3 Datagram { Quarter Stream ID (i), HTTP Datagram Payload (..), }
 2.1/3 head
   Figure 1: HTTP/3 Datagram Format
 2.1/7 reader
@@ -66,8 +68,12 @@
   Definitions of new HTTP upgrade tokens can state that their associated
 3.2/2 head
   If they do so, the contents of the associated request's data stream uses
+3.2/3 Net.Http.CapsuleProtocol.codec
+  Capsule Protocol { Capsule (..) ..., }
 3.2/4 head
   Figure 2: Capsule Protocol Stream Format
+3.2/5 Net.Http.Capsule.codec
+  Capsule { Capsule Type (i), Capsule Length (i), Capsule Value (..), }
 3.2/6 reader
   Figure 3: Capsule Format
 3.2/8 reader
@@ -110,6 +116,8 @@
   This document defines the DATAGRAM (0x00) Capsule Type.
 3.5/3 reader
   This is particularly useful when HTTP is running over a transport that
+3.5/4 Net.Http.DatagramCapsule.codec
+  Datagram Capsule { Type (i) = 0x00, Length (i), HTTP Datagram Payload
 3.5/5 head
   Figure 4: DATAGRAM Capsule Format
 3.5/6 reader

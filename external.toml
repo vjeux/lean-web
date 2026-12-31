@@ -11477,7 +11477,7 @@ license = """the Internet Society's, which permits copying it and implementing i
 
 [rfc2392]
 title = "RFC 2392, Content-ID and Message-ID Uniform Resource Locators"
-used-by = ["coverage"]
+used-by = ["gen", "coverage"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc2392.versions.1998-08]
@@ -11906,7 +11906,7 @@ license = """the Internet Society's, which permits copying it and implementing i
 
 [rfc3890]
 title = "RFC 3890, A Transport Independent Bandwidth Modifier for the Session Description Protocol (SDP)"
-used-by = ["coverage"]
+used-by = ["gen", "coverage"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc3890.versions.2004-09]
@@ -11936,7 +11936,7 @@ license = """IETF Trust's Legal Provisions, with Simplified BSD for code (its se
 
 [rfc7064]
 title = "RFC 7064, URI Scheme for the Session Traversal Utilities for NAT (STUN) Protocol"
-used-by = ["coverage"]
+used-by = ["gen", "coverage"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc7064.versions.2013-11]
@@ -11946,7 +11946,7 @@ license = """IETF Trust's Legal Provisions, with Simplified BSD for code (its se
 
 [rfc7065]
 title = "RFC 7065, Traversal Using Relays around NAT (TURN) Uniform Resource Identifiers"
-used-by = ["coverage"]
+used-by = ["gen", "coverage"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc7065.versions.2013-11]
@@ -11966,7 +11966,7 @@ license = """IETF Trust's Legal Provisions, with Simplified BSD for code (its se
 
 [rfc8827]
 title = "RFC 8827, WebRTC Security Architecture"
-used-by = ["coverage"]
+used-by = ["gen", "coverage"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc8827.versions.2021-01]

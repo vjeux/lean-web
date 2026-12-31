@@ -394,8 +394,6 @@
   This is a strong requirements in scenarios where for example, there are
 9.1/14 reader
   Note also that even with distinct SSRCs, extensive use of the same key
-9.1/15 out it says what others may consider
-  As described, master keys MAY be shared between streams belonging to the
 9.1/16 out it says what others may consider
   When master keys are shared among SSRC participants and SSRCs are managed
 9.2/1 reader
@@ -470,8 +468,6 @@
   SRTP messages are subject to attacks on their integrity and source
 9.5/4 reader
   It is important to note that encryption algorithms, including AES Counter
-9.5/6 reader
-  SRTP MAY be used with weak authentication (e.g., a 32-bit authentication
 9.5/7 reader
   These options allow SRTP to be used to provide confidentiality in
 9.5/8 reader

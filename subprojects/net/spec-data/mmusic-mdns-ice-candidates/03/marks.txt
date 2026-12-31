@@ -68,8 +68,6 @@
   Mitigation of this threat is beyond the scope of this proposal.
 4/1 head
   Section 5.1 of [ICESDP] states:
-4/4 reader
-  This document extends [ICESDP] to specifically allow the generation and
 5.1/1 reader
   With typical ICE, endpoints on the same network will usually be able to
 5.1/2 reader

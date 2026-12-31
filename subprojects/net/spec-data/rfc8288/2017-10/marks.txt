@@ -136,6 +136,8 @@
   The Link header field provides a means for serialising one or more links
 3/2 head
   The ABNF for the field value is:
+3/3 Net.Grammar.Link.Link, Net.Grammar.Link.link_param, Net.Grammar.Link.link_value
+  Link = #link-value link-value = "<" URI-Reference ">" *( OWS ";" OWS
 3/5 head
   In other words, the following parameters are equivalent:
 3/7 reader
@@ -162,6 +164,8 @@
   The ABNF for the rel and rev parameters' values is:
 3.3/9 reader
   where:
+3.3/10 Net.Grammar.Link.ext_rel_type, Net.Grammar.Link.reg_rel_type, Net.Grammar.Link.relation_type
+  relation-type = reg-rel-type / ext-rel-type reg-rel-type = LOALPHA *(
 3.3/11 out it asks something of authors, and nothing of who reads what they make
   Note that extension relation types are REQUIRED to be absolute URIs in
 3.4/1 reader

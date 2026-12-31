@@ -10,6 +10,10 @@
   As no flags have been defined for the ORIGIN frame, this specification
 2.1/1 reader
   The ORIGIN frame has a layout that is nearly identical to the layout used
+2.1/4 Net.Http3.OriginEntry.codec
+  HTTP/3 Origin-Entry { Origin-Len (16), ASCII-Origin (..), }
+2.1/5 Net.Http3.OriginFrame.codec
+  HTTP/3 ORIGIN Frame { Type (i) = 0x0c, Length (i), Origin-Entry (..) ...,
 2.1/6 head
   Figure 1: ORIGIN Frame Layout
 2.1/8 head

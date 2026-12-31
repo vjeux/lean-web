@@ -8,6 +8,10 @@
   Because they use the same syntactic elements they are presented together.
 2/4 reader
   The URLs take the form
+2/8 Net.Grammar.ContentId.cid_url
+  cid-url = "cid" ":" content-id
+2/9 Net.Grammar.ContentId.mid_url
+  mid-url = "mid" ":" message-id [ "/" content-id ]
 2/10 reader
   Notes: In Internet mail messages, the addr-spec in a Content-ID [MIME] or
 2/11 out it asks something of authors, and nothing of who reads what they make

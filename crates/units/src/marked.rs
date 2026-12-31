@@ -553,32 +553,24 @@ fn there<'a>(root: &'a Path, tree: &Tree, (text, version): Of) -> Result<(Marked
     Ok((Marked::new(root, markings, Readings::at(directory)?)?, wrong))
 }
 
-/// The units of the parts of a text by what comments cite, quote and name alone, whatever marks it has, and by who has read them; and all that they account for: for a reader that knows more of each part
-/// than they say.
-pub fn by_comments_alone(tree: &Tree, own: &Counted, readings: &Readings) -> (Vec<Said>, Vec<Accounted>) {
-    let all = std::slice::from_ref(own);
-    let says = Says::of(&own.text, all, tree);
-    let marked = Marked {
-        root: Path::new("."),
-        pins: String::new(),
-        markings: Markings::new(),
-        readings: readings.clone(),
-        lean: Declarations::default(),
-    };
-    let none = Numbers::new();
-    let accounted = own.units.iter().flat_map(|said| marked.accounted(&says, &own.cited, said, &none));
-    let accounted = accounted.map(|(name, by)| Accounted {
-        words: says.words(&name).unwrap_or_default(),
-        name: name.show(),
-        by: by.into_iter().map(str::to_string).collect(),
-    });
-    let accounted = accounted.collect();
-    (own.units.iter().flat_map(|said| marked.parts(&says, &own.cited, said, &none)).collect(), accounted)
+/// What the reader of a text knows of it by itself, where two libraries have the text: marks and comments say nothing of that, and who has read it stands beside who has read the marks of the rest.
+#[derive(Clone, Debug, Default)]
+pub struct Own {
+    /// The names of these parts, with `_` for each space.
+    pub parts: BTreeSet<String>,
+    /// What only quotations account for among them.
+    pub accounted: Vec<Accounted>,
+}
+
+impl Own {
+    fn has(&self, asked: &str) -> bool {
+        self.parts.iter().any(|name| Name::parse(name).is_in(asked))
+    }
 }
 
 /// Make a unit of each part of a text; and say what is wrong with its file of marks, where it has one.
 pub fn apply(root: &Path, tree: &Tree, of: Of, all: &mut [Counted]) -> Result<Vec<String>> {
-    let (parts, wrong) = parts_of(root, tree, of, all)?;
+    let (parts, wrong) = parts_of(root, tree, of, all, &Own::default())?;
     put(all, parts);
     Ok(wrong)
 }
@@ -586,14 +578,22 @@ pub fn apply(root: &Path, tree: &Tree, of: Of, all: &mut [Counted]) -> Result<Ve
 /// The units of the parts of texts, each with the place of what they are made of among all that is counted.
 pub type Parts = Vec<(usize, Vec<Said>)>;
 
-/// The parts of a text, and what is wrong with its file of marks. Of the other texts it asks nothing, so that several can be taken apart beside each other.
-pub fn parts_of(root: &Path, tree: &Tree, of: Of, all: &[Counted]) -> Result<(Parts, Vec<String>)> {
+/// The parts of a text, and what is wrong with its file of marks. Of the other texts it asks nothing, so that several can be taken apart beside each other. `own` is what is not among these units, for the
+/// reader of the text knows it by itself: a mark there would say nothing.
+pub fn parts_of(
+    root: &Path,
+    tree: &Tree,
+    of: Of,
+    all: &[Counted],
+    own: &Own,
+) -> Result<(Parts, Vec<String>)> {
     let (marked, mut wrong) = there(root, tree, of)?;
     let says = Says::of(of.0, all, tree);
     let (numbers, of_marks) = marked.numbers(&says);
     wrong.extend(of_marks);
     // A reading of what neither a mark nor a comment accounts for any more says nothing, and goes when somebody signs the next one.
-    let gone = marked.readings.names().filter(|name| says.words(&Name::parse(name)).is_err());
+    let is_gone = |name: &&str| !own.parts.contains(*name) && says.words(&Name::parse(name)).is_err();
+    let gone = marked.readings.names().filter(is_gone);
     wrong.extend(gone.map(|name| format!("{READINGS} has {name}, which is not in the text")));
     let parts = |own: &Counted| -> Vec<Said> {
         own.units.iter().flat_map(|said| marked.parts(&says, &own.cited, said, &numbers)).collect()
@@ -657,16 +657,54 @@ pub fn with(root: &Path, tree: &Tree, of: Of, all: &[Counted], given: &str) -> R
 
 /// The file of the readings of a text without those of what no mark and no comment accounts for any more: when a mark goes away, who has read it has read nothing that is left. Nothing when the
 /// text has no such file.
-pub fn readings_of_marks(root: &Path, tree: &Tree, of: Of, all: &[Counted]) -> Result<String> {
+pub fn readings_of_marks(root: &Path, tree: &Tree, of: Of, all: &[Counted], own: &Own) -> Result<String> {
     let has_some = tree.directory_of_marks(of.0, of.1).is_some_and(|own| asked::is_file(own.join(READINGS)));
     if !has_some {
         return Ok(String::new());
     }
     let (mut marked, _) = there(root, tree, of)?;
     let says = Says::of(of.0, all, tree);
-    let names = marked.accounts(&says, all, &marked.numbers(&says).0);
+    let mut names = marked.accounts(&says, all, &marked.numbers(&says).0);
+    names.extend(own.accounted.iter().map(|one| one.name.clone()));
     marked.readings.keep(&names);
     Ok(marked.readings.show(HEAD_OF_READINGS))
+}
+
+/// What a reader is asked of the marks and comments of one text, with what it knows by itself of it: `list`, `marks <file>`, `readings`, `sign <lane> [<unit> …] [--but <unit> …]` and
+/// `show [<unit> …]`, as `units::run` has them.
+pub fn answer(
+    root: &Path,
+    tree: &Tree,
+    of: Of,
+    all: &[Counted],
+    own: &Own,
+    asked: &[&str],
+) -> Result<String> {
+    match asked {
+        ["list"] => list(root, tree, of, all),
+        ["marks", file] => with(root, tree, of, all, &text(Path::new(file))?),
+        ["readings"] => readings_of_marks(root, tree, of, all, own),
+        ["sign", lane, names @ ..] => sign(root, tree, of, (all, own), lane, &Signed::of(names)?),
+        ["show", names @ ..] => {
+            let shown = Shown::of(root, tree, of, all)?;
+            let ours: Vec<&str> = names.iter().copied().filter(|name| own.has(name)).collect();
+            // A name that nobody has is one for `Shown` to refuse.
+            let theirs: Vec<&str> =
+                names.iter().copied().filter(|name| shown.has(name) || !ours.contains(name)).collect();
+            let mut out = String::new();
+            if names.is_empty() || !theirs.is_empty() {
+                out += &shown.show(&theirs)?;
+            }
+            if names.is_empty() || !ours.is_empty() {
+                let readings = shown.marked.readings.clone();
+                out += &tree.beside.answer(readings, &own.accounted, &[&["show"], &ours[..]].concat())?;
+            }
+            Ok(out)
+        }
+        _ => bail!(
+            "of a text one can ask `list <text>`, `marks <text> <file>`, `readings <text>`, `sign <text> <lane> [<unit> …] [--but <unit> …]` and `show <text> [<unit> …]`"
+        ),
+    }
 }
 
 /// The marks in the order of the text; those of units that it has not come last.
@@ -681,11 +719,11 @@ fn in_order<'a>(says: &Says, all: &[Counted], markings: &'a Markings) -> Vec<(&'
 
 /// The file of the readings of a text when a lane has read these marks: those that wait for a second reader of the units and parts that are named,
 /// or all where none is. A name of a unit means its parts and what is below it.
-pub fn sign(
+fn sign(
     root: &Path,
     tree: &Tree,
     of: Of,
-    all: &[Counted],
+    (all, own): (&[Counted], &Own),
     lane: &str,
     signed: &Signed,
 ) -> Result<String> {
@@ -694,7 +732,9 @@ pub fn sign(
     let (numbers, of_marks) = marked.numbers(&says);
     let wrong: Vec<String> = wrong.into_iter().chain(of_marks).collect();
     ensure!(wrong.is_empty(), "nobody can read marks that are wrong:\n{}", wrong.join("\n"));
-    let waits = marked.waiting(&says, all, &numbers)?;
+    let mut waits = marked.waiting(&says, all, &numbers)?;
+    let unread = tree.beside.unread(&marked.readings, &own.accounted)?;
+    waits.extend(unread.into_iter().map(|(one, number)| (Name::parse(&one.name), number)));
     for asked in &signed.names {
         let is_there = waits.iter().any(|(name, _)| name.is_in(asked));
         ensure!(is_there, "nothing of `{asked}` waits for a second reader");
@@ -704,7 +744,8 @@ pub fn sign(
     let waits = waits.iter().filter(|(name, _)| is_asked(name));
     let waiting: Vec<Waiting> = waits.map(|(name, number)| (name.show(), (name.show(), *number))).collect();
     let (readings, _) = signed.of_waiting(&waiting, |name, asked| Name::parse(name).is_in(asked))?;
-    let there = marked.accounts(&says, all, &numbers);
+    let mut there = marked.accounts(&says, all, &numbers);
+    there.extend(own.accounted.iter().map(|one| one.name.clone()));
     marked.readings.sign(readings, lane);
     marked.readings.keep(&there);
     Ok(marked.readings.show(HEAD_OF_READINGS))
@@ -753,6 +794,15 @@ pub struct Shown<'a> {
 impl<'a> Shown<'a> {
     pub fn of(root: &'a Path, tree: &'a Tree, of: Of<'a>, all: &'a [Counted]) -> Result<Shown<'a>> {
         Ok(Shown { marked: there(root, tree, of)?.0, says: Says::of(of.0, all, tree), all })
+    }
+
+    /// Whether there is something with this name, or below it.
+    fn has(&self, asked: &str) -> bool {
+        self.says.units.iter().any(|(unit, (_, said))| {
+            let count = said.passage.parts().len();
+            Name::of(unit, None).is_in(asked)
+                || (1..=count).any(|part| Name::of(unit, Some(part)).is_in(asked))
+        })
     }
 
     /// The rules that each part says, by their numbers, of a text whose words may not be here: by these a comment names them.
@@ -840,14 +890,7 @@ impl<'a> Shown<'a> {
             }
         }
         for asked in names {
-            let mut own = self.says.units.iter().filter_map(|(unit, (_, said))| {
-                let count = said.passage.parts().len();
-                Name::of(unit, None)
-                    .is_in(asked)
-                    .then_some(())
-                    .or_else(|| (1..=count).any(|part| Name::of(unit, Some(part)).is_in(asked)).then_some(()))
-            });
-            ensure!(own.next().is_some(), "{text} has no unit `{asked}`");
+            ensure!(self.has(asked), "{text} has no unit `{asked}`");
         }
         Ok(out)
     }
@@ -903,7 +946,8 @@ mod tests {
 
         fn sign(&self, words: &[&str]) -> Result<()> {
             let signed = Signed::of(words)?;
-            let file = sign(&self.0, &self.tree(), ("rfc9000", "1"), &text(), "net", &signed)?;
+            let file =
+                sign(&self.0, &self.tree(), ("rfc9000", "1"), (&text(), &Own::default()), "net", &signed)?;
             self.write("spec-data/rfc9000/1/readings.txt", &file);
             Ok(())
         }
@@ -1045,7 +1089,8 @@ mod tests {
         assert_eq!(with_comment(&project, quoted, &[SECOND]), "3/2 3/4");
         let sign = |names: &[&str]| {
             let (tree, all) = (project.tree(), cited(&project));
-            let file = super::sign(&project.0, &tree, ("rfc9000", "1"), &all, "raster", &Signed::of(names)?)?;
+            let all = (&all[..], &Own::default());
+            let file = super::sign(&project.0, &tree, ("rfc9000", "1"), all, "raster", &Signed::of(names)?)?;
             project.write("spec-data/rfc9000/1/readings.txt", &file);
             anyhow::Ok(file)
         };
@@ -1120,8 +1165,11 @@ mod tests {
     fn a_reading_goes_with_its_mark() {
         let project = Project::new("gone");
         project.write("spec-data/rfc9000/1/marks.txt", MARKS);
-        let readings =
-            || readings_of_marks(&project.0, &project.tree(), ("rfc9000", "1"), &text()).expect("it is read");
+        let readings = || {
+            let own = Own::default();
+            readings_of_marks(&project.0, &project.tree(), ("rfc9000", "1"), &text(), &own)
+                .expect("it is read")
+        };
         assert_eq!(readings(), "");
         project.sign(&["3"]).unwrap();
         let before = readings();

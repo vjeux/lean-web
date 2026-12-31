@@ -128,6 +128,10 @@
   In the ABNF for rtcp-fb-val defined in [RFC4585], there is a placeholder
 7.1/20 reader
   "ccm" is defined as a new feedback type in this document, and the ABNF
+7.1/21 Net.Grammar.SdpCodecControl.rtcp_fb_val
+  rtcp-fb-val =/ "ccm" rtcp-fb-ccm-param
+7.1/22 Net.Grammar.SdpCodecControl.MaxPacketRateValue, Net.Grammar.SdpCodecControl.byte_string, Net.Grammar.SdpCodecControl.rtcp_fb_ccm_param, Net.Grammar.SdpCodecControl.subMessageType
+  rtcp-fb-ccm-param = SP "fir" ; Full Intra Request / SP "tmmbr" [SP
 8/5 head
   The initial content of the registry is the following values:
 8/10 reader

@@ -28,6 +28,8 @@
   This section provides further details to the overview in Section 4.
 5.1/1 reader
   This document defines a new SDP media-level "a=simulcast" attribute, with
+5.1/2 Net.Grammar.SdpSimulcast.sc_alt_list, Net.Grammar.SdpSimulcast.sc_id, Net.Grammar.SdpSimulcast.sc_id_paused, Net.Grammar.SdpSimulcast.sc_recv, Net.Grammar.SdpSimulcast.sc_send, Net.Grammar.SdpSimulcast.sc_str_list, Net.Grammar.SdpSimulcast.sc_value
+  sc-value = ( sc-send [SP sc-recv] ) / ( sc-recv [SP sc-send] ) sc-send =
 5.1/3 head
   Figure 3: ABNF for Simulcast Value
 5.1/5 reader

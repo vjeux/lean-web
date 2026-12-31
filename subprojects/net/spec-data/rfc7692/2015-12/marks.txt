@@ -70,8 +70,6 @@
   Extension parameters are used to specify the PMCE offer in detail.
 5/3 reader
   For example, a client lists its preferred configuration parameter values
-5/4 reader
-  A client may also offer multiple PMCE choices to the server by including
 5/6 reader
   The order of elements is important as it specifies the client's
 5/8 out what a server does is a choice
@@ -166,14 +164,10 @@
   Based on these parameters received from the server, the client determines
 5.2/1 reader
   The following are example values for the "Sec-WebSocket-Extensions"
-6/2 reader
-  This document allocates the RSV1 bit of the WebSocket header for PMCEs
 6.1/12 head
   Process the original data as follows:
 6.2/14 head
   Process the received message as follows:
-7/1 reader
-  This section defines a specific PMCE called "permessage-deflate".
 8/1 reader
   There is a known exploit when history-based compression is combined with
 8/2 out it says what others may consider

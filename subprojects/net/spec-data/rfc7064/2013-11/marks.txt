@@ -6,6 +6,8 @@
   When these words are not in ALL CAPS (such as "should" or "Should"), they
 3.1/1 head
   "stun" and "stuns" URIs have the following formal ABNF syntax [RFC5234]:
+3.1/2 Net.Grammar.StunUri.scheme, Net.Grammar.StunUri.stunURI
+  stunURI = scheme ":" host [ ":" port ] scheme = "stun" / "stuns"
 3.1/4 reader
   While these two ABNF productions are defined in [RFC3986] as components
 3.2/1 reader

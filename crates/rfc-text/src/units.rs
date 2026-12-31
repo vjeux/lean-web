@@ -2,15 +2,16 @@
 //! nothing says that it asks for something, and that no text has to have, counts apart: somebody has to look at it.
 
 use std::collections::BTreeSet;
+use std::path::Path;
 
 use anyhow::Result;
 use units::beside::Accounted;
 use units::citations::{Citation, references as called};
-use units::marked::{SECOND, is_only_a_number};
-use units::marks::Readings;
+use units::marked::{self, Own, SECOND, is_only_a_number};
+use units::marks::{Readings, in_one_word};
 use units::rules::{Bound, bound};
 use units::sentences::{Form, Passage};
-use units::{Kind, Role, Said, Tree, Unit};
+use units::{Counted, Kind, Role, Said, Tree, Unit};
 
 use crate::errata::Erratum;
 use crate::notation::{Construct, Named, construct_of_each, constructs, form};
@@ -147,14 +148,45 @@ pub enum Left {
     Nothing,
     /// It is still to do, and its unit waits for this.
     ToDo(&'static str),
-    /// Another library has the whole unit, and what its comments cite and quote decides.
+    /// Another library has the whole unit: the marks of the text decide, and what the comments of that library cite and quote.
     Elsewhere,
+}
+
+/// The units of a text that is read whole.
+pub struct Units {
+    /// Those that the reading has, in their order.
+    all: Vec<Unit>,
+    /// Those that another library has, which marks and comments make units of, and in front of how many of the others each stands.
+    elsewhere: Vec<Counted>,
+    places: Vec<usize>,
+    /// What the reading knows of its own.
+    own: Own,
+}
+
+impl Units {
+    /// All units, and what is wrong with the marks that the text has for another library.
+    pub fn counted(&self, root: &Path, tree: &Tree, of: (&str, &str)) -> Result<(Vec<Unit>, Vec<String>)> {
+        let (parts, wrong) = marked::parts_of(root, tree, of, &self.elsewhere, &self.own)?;
+        let (mut found, mut from) = (Vec::new(), 0);
+        for (i, parts) in parts {
+            found.extend_from_slice(&self.all[from..self.places[i]]);
+            found.extend(parts.into_iter().map(|said| said.unit));
+            from = self.places[i];
+        }
+        found.extend_from_slice(&self.all[from..]);
+        Ok((found, wrong))
+    }
+
+    /// What `units::marked::answer` says of the text.
+    pub fn answer(&self, root: &Path, tree: &Tree, of: (&str, &str), asked: &[&str]) -> Result<String> {
+        marked::answer(root, tree, of, &self.elsewhere, &self.own, asked)
+    }
 }
 
 /// The units of a text that is read whole (`crate::reading`): each part of each section, `5.1/2`, as it is with its corrections. What is done is told by the reading and not
 /// by the names of sections in comments, for who names a section has not all that it says, and can say that it is not here: a part is done when all of it is read, or
 /// quoted by the library, and then `readings` says who has read it beside the Lean there. Of one that is left out for a reason, `left` says what there is to do for it all the same, and it waits for
-/// that. One with nothing to do has the reason, and nothing waits for it. Beside them it gives all that only quotations account for, for who reads that.
+/// that. One with nothing to do has the reason, and nothing waits for it.
 pub fn of_reading(
     of: &Text,
     reading: &Reading,
@@ -162,13 +194,14 @@ pub fn of_reading(
     tree: &Tree,
     readings: &Readings,
     left: impl Fn(&str) -> Left,
-) -> Result<(Vec<Unit>, Vec<Accounted>)> {
+) -> Units {
     let is_cited = |number| tree.told_of_erratum(number).is_some_and(|told| told.is_by(Role::Library));
     let parts = reading.accounts_of_parts(of.cited, tree.quotations(of.cited), is_cited);
     let empty = passage_of(of.text);
     let (rfc, named) = reading.itself();
     let references = References::of(rfc);
-    let (mut found, mut accounted) = (Vec::new(), Vec::new());
+    let (mut elsewhere, mut places) = (Vec::new(), Vec::new());
+    let (mut found, mut ours) = (Vec::new(), Own::default());
     for said in units_of(of, rfc, named, errata, tree) {
         // An erratum has no paragraphs, and what another library has counts as it does there.
         let is_elsewhere = |part: &Part| {
@@ -177,15 +210,13 @@ pub fn of_reading(
         };
         let own = parts.get(&said.unit.unit).filter(|own| !own.iter().any(is_elsewhere));
         let Some(own) = own else {
-            let one = units::Counted {
+            elsewhere.push(Counted {
                 text: of.name.to_string(),
                 cited: of.cited.to_string(),
                 file: String::new(),
                 units: vec![said],
-            };
-            let (own, by_comments) = units::marked::by_comments_alone(tree, &one, readings);
-            found.extend(own.into_iter().map(|said| said.unit));
-            accounted.extend(by_comments);
+            });
+            places.push(found.len());
             continue;
         };
         let is_one = |part: &Part| part.form != Form::Prose || !is_only_a_number(&part.text);
@@ -222,13 +253,14 @@ pub fn of_reading(
             let why = why.filter(|_| waits.is_empty()).map(str::to_string);
             let excluded = said.unit.excluded.clone().or(why);
             let name = format!("{}/{}", said.unit.unit, i + 1);
+            ours.parts.insert(in_one_word(&name));
             if excluded.is_none() && waits.is_empty() && !part.by.is_empty() {
                 let by = part.by.iter().map(String::as_str);
                 if !tree.beside.is_read(readings, &name, &part.text, by) {
                     waits.insert(SECOND);
                 }
-                accounted.push(Accounted {
-                    name: name.clone(),
+                ours.accounted.push(Accounted {
+                    name: in_one_word(&name),
                     words: part.text.clone(),
                     by: part.by.clone(),
                 });
@@ -244,7 +276,7 @@ pub fn of_reading(
             });
         }
     }
-    Ok((found, accounted))
+    Units { all: found, elsewhere, places, own: ours }
 }
 
 /// What a section waits for in which something is defined that nobody has.
@@ -578,10 +610,14 @@ Acknowledgements
             "it is for writers" => Left::ToDo("a writer"),
             _ => Left::Nothing,
         };
-        let (found, accounted) = of_reading(&text, &reading, &[], &tree, &Readings::default(), left).unwrap();
+        let at = Path::new(".");
+        let of = ("rfc9999", "1");
+        let found = of_reading(&text, &reading, &[], &tree, &Readings::default(), left);
         let by = |own: &Accounted| (own.name.clone(), own.by.iter().cloned().collect::<Vec<_>>().join(" "));
         let expected = ("3/1".to_string(), format!("{library}:1"));
-        assert_eq!(accounted.iter().map(by).collect::<Vec<_>>(), [expected]);
+        assert_eq!(found.own.accounted.iter().map(by).collect::<Vec<_>>(), [expected]);
+        let (found, wrong) = found.counted(at, &tree, of).unwrap();
+        assert_eq!(wrong, Vec::<String>::new());
         let expected = [
             "1/1 Prose waits  uses ",
             "2/1 Prose waits somebody to look at it uses ",
@@ -603,7 +639,8 @@ Acknowledgements
         let mut reading = Reading::new(TEXT);
         reading.skip_section("§3", why).unwrap();
         let elsewhere = |tree: &Tree| {
-            of_reading(&text, &reading, &[], tree, &Readings::default(), |_| Left::Elsewhere).unwrap().0
+            let found = of_reading(&text, &reading, &[], tree, &Readings::default(), |_| Left::Elsewhere);
+            found.counted(at, tree, of).unwrap().0
         };
         let found = elsewhere(&tree);
         let of = |name: &str| found.iter().find(|unit| unit.unit == name).unwrap();
@@ -612,5 +649,75 @@ Acknowledgements
         let found = elsewhere(&tree);
         let waits = |name: &str| found.iter().find(|unit| unit.unit == name).unwrap().waits.join(" & ");
         assert_eq!([waits("3/1"), waits("3/2")], [SECOND, "a sentence that says what may be"]);
+        // They stand where they are in the text.
+        let names: Vec<&str> = found.iter().map(|unit| unit.unit.as_str()).collect();
+        assert_eq!(names[..4], ["1/1", "2/1", "3/1", "3/2"]);
+    }
+
+    /// spec 004 FR25, spec 006 FR15: of a text that two libraries have, the marks count for the parts that the reader of the one leaves to the other, and what is wrong with a mark is said. One file has who
+    /// has read these and what the reader's own library quotes, and a second agent signs both alike.
+    #[test]
+    fn marks_count_for_what_another_library_has() {
+        let root = std::env::temp_dir().join(format!("rfc-text-marks-{}", std::process::id()));
+        let write = |path: &str, text: &str| {
+            let path = root.join(path);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, text).unwrap();
+        };
+        let quoted = "/-- RFC 9999, 3.2: \"A name is a string of letters [UTF8], and can be long [LONG].\" -/\ndef key := 1\n";
+        write("lean/Box/Key.lean", quoted);
+        let directory = "spec-data/rfc9999/1";
+        let ask = |marks: &str, asked: &[&str]| {
+            write(&format!("{directory}/marks.txt"), marks);
+            let mut reading = Reading::new(TEXT);
+            reading.skip_section("§3", "another library has it").unwrap();
+            let left = |why: &str| match why {
+                "another library has it" => Left::Elsewhere,
+                _ => Left::Nothing,
+            };
+            let text = Text { name: "rfc9999", cited: "rfc9999", text: TEXT };
+            let (tree, of) = (Tree::read(&root).unwrap(), ("rfc9999", "1"));
+            let readings = Readings::at(&root.join(directory)).unwrap();
+            let all = of_reading(&text, &reading, &[], &tree, &readings, left);
+            if !asked.is_empty() {
+                return Ok((vec![], vec![all.answer(&root, &tree, of, asked)?]));
+            }
+            let (found, wrong) = all.counted(&root, &tree, of)?;
+            let waits = |unit: &Unit| format!("{} {}", unit.unit, unit.waits.join(" & "));
+            let is_one = |unit: &&Unit| ["3/1", "3/2", "3.2/1"].contains(&unit.unit.as_str());
+            anyhow::Ok((found.iter().filter(is_one).map(waits).collect::<Vec<_>>(), wrong))
+        };
+        let of_marks = |marks: &str| ask(marks, &[]).unwrap();
+        let say = |marks: &str, asked: &[&str]| ask(marks, asked).map(|(_, said)| said.concat());
+        let (may, must) = ("a sentence that says what may be", "a sentence that says what must be");
+        let open = vec![format!("3/1 {must}"), format!("3/2 {may}"), format!("3.2/1 {SECOND}")];
+        assert_eq!(of_marks(""), (open.clone(), vec![]));
+        let marks = "3/2 reader\n  Receivers MAY refuse\n";
+        let (found, wrong) = of_marks(marks);
+        let nothing = "3/2 a second reader of what asks for nothing".to_string();
+        assert_eq!(found, [open[0].clone(), nothing.clone(), open[2].clone()]);
+        assert_eq!(wrong, Vec::<String>::new());
+        let (found, wrong) = of_marks("3/2 reader\n  Senders MAY refuse\n");
+        assert_eq!((found, wrong.len()), (open.clone(), 1));
+
+        // Both wait, and are shown and signed by their names or together.
+        let shown = say(marks, &["show"]).unwrap();
+        assert!(shown.contains("= reader") && shown.contains("3.2/1 (waits for a second reader)"), "{shown}");
+        assert!(!say(marks, &["show", "3.2"]).unwrap().contains("= reader"));
+        assert!(say(marks, &["show", "7"]).is_err() && say(marks, &["sign", "raster", "4.1"]).is_err());
+        let sign = |names: &[&str]| {
+            let file = say(marks, &[&["sign", "raster"], names].concat()).unwrap();
+            write(&format!("{directory}/readings.txt"), &file);
+        };
+        sign(&["3.2"]);
+        assert_eq!(of_marks(marks), (vec![open[0].clone(), nothing, "3.2/1 ".into()], vec![]));
+        sign(&[]);
+        assert_eq!(of_marks(marks), (vec![open[0].clone(), "3/2 ".into(), "3.2/1 ".into()], vec![]));
+        // A mark that goes takes its reading with it, and leaves that of the other library.
+        let left = say("", &["readings"]).unwrap();
+        assert!(left.contains("\n3.2/1 ") && !left.contains("\n3/2 "), "{left}");
+        // The reader of the text knows this part by itself, so a mark there would say nothing.
+        assert_eq!(of_marks("3.2/1 reader\n  A name is a string\n").1.len(), 1);
+        std::fs::remove_dir_all(&root).unwrap();
     }
 }

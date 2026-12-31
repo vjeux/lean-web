@@ -6,10 +6,13 @@
 10/6 a34c0ab76dec147d compression-unicode
 10/7 e3c436b417d9904c compression-unicode
 11/12 66446ce78dd41dc0 compression-unicode
+11/13 abaac2a2c6ba4097 compression-unicode
 11/17 f1c023d725a35165 compression-unicode
 11/2 2d0918e8baaa61f4 compression-unicode
+11/22 c83a7b4310458789 compression-unicode
 12.1/6 a2359b05232d12bf compression-unicode
 12.1/7 0265df0cc3a0d9b0 compression-unicode
+12.2/2 04bdd0e9a0848e74 compression-unicode
 12.2/4 1b682e37f5ecb82c compression-unicode
 12.2/5 56a65eeab970df1b compression-unicode
 12.2/6 563eb2eec7290208 compression-unicode
@@ -164,6 +167,7 @@
 5.1.3/2 fe33dd3e66267d67 compression-unicode
 5.1.3/3 3e45a0888679d823 compression-unicode
 5.3/1 149605a2cc9a5d4c compression-unicode
+5.3/11 97fff0d13537fe5c compression-unicode
 5.3/16 f3aa0bcd95347039 compression-unicode
 5.3/2 ca2c7be16f6cda4d compression-unicode
 5.3/20 dc172f5b1b169c5b compression-unicode
@@ -176,6 +180,7 @@
 5.3/3 4b9119c50357aa39 compression-unicode
 5.3/4 532d46e30630316a compression-unicode
 5.3/5 4e12a45010c8662a compression-unicode
+5.3/8 317218200b63c47d compression-unicode
 5.4/1 33bd2474a9957c60 compression-unicode
 5.4/2 cecf1a2a5f8f1f61 compression-unicode
 5.4/3 a93331ea4a06471b compression-unicode

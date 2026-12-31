@@ -100,13 +100,18 @@ impl Writer<'_> {
     }
 
     /// What stands above a rule: how its texts write it, and where. The words of an erratum are the RFC Editor's, so a rule that has some is not
-    /// shown.
+    /// shown, and neither is one of a text whose words may not be here.
     fn doc(&self, node: &Node) -> String {
         // The same lines in another section are only named.
         let mut lines: Vec<String> = Vec::new();
         let mut places: Places = Vec::new();
         for Own { text, section, rule } in &node.own {
-            if self.is_shown && rule.errata.is_empty() && (rule.sign == Sign::Adds || lines.is_empty()) {
+            let has_words = World::source(text).is_ok_and(|source| source.has_words);
+            if self.is_shown
+                && has_words
+                && rule.errata.is_empty()
+                && (rule.sign == Sign::Adds || lines.is_empty())
+            {
                 lines.extend(rule.lines.iter().cloned());
             }
             let of = (!whole::has(text, section), *text);

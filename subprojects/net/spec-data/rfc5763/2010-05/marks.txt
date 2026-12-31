@@ -6,6 +6,10 @@
   In a typical use case, two endpoints would negotiate to transmit audio
 2/3 head
   Figure 1 shows a typical message exchange in the SIP trapezoid.
+2/4 reader
+  +-----------+ +-----------+ |SIP | SIP/SDP |SIP | +------>|Proxy
+2/5 reader
+  Legend: ------>: Signaling Traffic <-+-+->: Key Management Traffic
 2/6 head
   Figure 1: DTLS Usage in the SIP Trapezoid
 2/7 reader

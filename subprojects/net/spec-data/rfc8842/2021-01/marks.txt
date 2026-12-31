@@ -14,6 +14,8 @@
   In this document, a "new DTLS association" between two endpoints refers
 3.2/3 reader
   An example of such a case is when DTLS is carried over the Stream Control
+4/7 Net.Grammar.SdpDtls.tls_id_value, Net.Grammar.SdpDtls.tls_id_char
+  Syntax: tls-id-value = 20*255(tls-id-char) tls-id-char = ALPHA / DIGIT /
 4/8 reader
   <ALPHA and DIGIT defined in RFC 4566>
 4/20 reader
@@ -50,8 +52,6 @@
   * The SDP "tls-id" attribute, defined in this specification, is used to
 5.1/19 reader
   This specification does not define the usage of the SDP "connection"
-5.1/20 reader
-  However, the attribute MAY be used if the DTLS association is used
 5.1/25 reader
   SDP offerers and answerers might reuse certificates across multiple DTLS
 5.1/27 reader

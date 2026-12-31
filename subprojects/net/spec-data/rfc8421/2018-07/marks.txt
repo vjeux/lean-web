@@ -12,8 +12,6 @@
   The application knowledge regarding the reliability of an interface can
 3/5 reader
   This would require the application to have the right permissions to
-3/7 reader
-  When to consider connectivity as unreliable is implementation specific.
 3/8 reader
   Usage of ICE is not limited to Voice over IP (VoIP) applications.
 3/9 reader

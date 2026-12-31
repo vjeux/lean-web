@@ -58,6 +58,8 @@
   However, to be useful, the group requires agreement between relying
 4/24 reader
   Section 6 discusses defining trust anchor groups in more detail.
+4/27 Net.Tls13.TrustAnchorID.codec
+  opaque TrustAnchorID<1..32>;
 4.1/1 reader
   Trust anchor IDs can be encoded as a PKIX distinguished name (Section
 4.1/2 reader
@@ -66,6 +68,10 @@
   For example, the distinguished name for trust anchor ID 32473.1 would be
 5.1/1 head
   The trust_anchors extension is defined using the structures below:
+5.1/2 Net.Tls.ExtensionType.codec
+  enum { trust_anchors(51764), (2^16-1) } ExtensionType;
+5.1/4 Net.Tls13.Empty.codec
+  /* Syntax when sent in Certificate: */ struct {} Empty;
 5.1/8 reader
   It indicates that the sender supports the specified trust anchors or
 5.1/10 reader
@@ -82,8 +88,6 @@
   Section 5.6 describes this in detail.
 5.2/1 head
   Relying parties are configured with:
-5.2/10 reader
-  Those trust anchors MAY participate in other trust anchor negotiation
 5.2/12 reader
   This communicates a set of supported trust anchors to the authenticating
 5.2/15 reader
@@ -254,6 +258,10 @@
   When certificate issuance and application software is updated to pass
 7/6 head
   A CertificatePropertyList is defined using the TLS presentation language
+7/7 Net.Tls.CertificatePropertyType.codec
+  enum { trust_anchor_id(0), trust_anchor_groups(1), /* 2 is reserved by
+7/8 Net.Tls13.CertificateProperty.codec
+  struct { CertificatePropertyType type; opaque data<0..2^16-1>; }
 7/9 out what a server does is a choice
   CertificateProperty CertificatePropertyList<0..2^16-1>;
 7/10 out what a server does is a choice
@@ -290,8 +298,6 @@
   This can help avoid big integers or a quadratic base-10 conversion.
 8/11 head
   In particular:
-8/12 reader
-  * Implementations that print a trust anchor ID for diagnostic purposes
 8/17 out what a server does is a choice
   * Authenticating parties MAY limit their local configuration (Section
 8/18 out what a server does is a choice

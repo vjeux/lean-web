@@ -58,6 +58,8 @@
   Note, however, that this could be the basis of a downgrade attack, thus
 3/1 reader
   An HTTP(S) origin server can advertise the availability of alternative
+3/2 Net.Grammar.AltSvc.Alt_Svc, Net.Grammar.AltSvc.alt_authority, Net.Grammar.AltSvc.alt_value, Net.Grammar.AltSvc.alternative, Net.Grammar.AltSvc.clear, Net.Grammar.AltSvc.parameter, Net.Grammar.AltSvc.protocol_id
+  Alt-Svc = clear / 1#alt-value clear = %s"clear"; "clear", case-sensitive
 3/5 reader
   ALPN protocol names are octet sequences with no additional constraints on
 3/6 out it asks something of authors, and nothing of who reads what they make
@@ -126,6 +128,8 @@
   An intermediary MUST NOT forward ALTSVC frames, though it can use the
 4/23 reader
   Note that it would be unwise to mix the use of Alt-Svc header fields with
+5/2 Net.Grammar.AltSvc.Alt_Used
+  Alt-Used = uri-host [ ":" port ]
 5/3 reader
   Alt-Used is intended to allow alternative services to detect loops,
 6/1 reader

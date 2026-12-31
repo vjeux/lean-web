@@ -12,6 +12,8 @@
   The initial WWW-Authenticate header will not carry any gssapi-data.
 4.1/3 head
   The negotiate scheme will operate as follows:
+4.1/4 Net.Grammar.Negotiate.auth_data, Net.Grammar.Negotiate.challenge
+  challenge = "Negotiate" auth-data auth-data = 1#( [gssapi-data] )
 4.1/5 head
   The meanings of the values of the directives used above are as follows:
 4.1/6 reader
@@ -34,6 +36,8 @@
   POST methods are in this category.
 4.2/2 head
   This is defined according to the framework described in [RFC2616] and is
+4.2/3 Net.Grammar.Negotiate.auth_data2, Net.Grammar.Negotiate.credentials
+  credentials = "Negotiate" auth-data2 auth-data2 = 1#( gssapi-data )
 4.2/7 reader
   A client may initiate a connection to the server with an "Authorization"
 4.2/8 reader
@@ -58,8 +62,6 @@
   If this is not honored, then the server can easily lose track of security
 6/10 reader
   A proxy that correctly honors client to server authentication integrity
-6/12 reader
-  When using the SPNEGO HTTP authentication facility with client- supplied
 6/13 reader
   The return status from the gss_init_security_context will indicate that
 6/14 reader

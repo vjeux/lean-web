@@ -4,6 +4,8 @@
   In this document, the key words "MUST", "MUST NOT", "REQUIRED", "SHALL",
 4/3 head
   The following is the ABNF of the 'setup' attribute:
+4/4 Net.Grammar.SdpSetup.role, Net.Grammar.SdpSetup.setup_attr
+  setup-attr = "a=setup:" role role = "active" / "passive" / "actpass" /
 4.1/1 reader
   The offer/answer model, defined in RFC 3264 [5], provides endpoints with
 4.1/2 reader

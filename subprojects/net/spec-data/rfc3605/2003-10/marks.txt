@@ -8,6 +8,8 @@
   For the RTCP attribute:
 2.1/6 head
   The formal description of the attribute is defined by the following ABNF
+2.1/7 Net.Grammar.SdpRtcp.rtcp_attribute
+  rtcp-attribute = "a=rtcp:" port [nettype space addrtype space
 2.1/8 reader
   In this description, the "port", "nettype", "addrtype" and
 2.1/9 head

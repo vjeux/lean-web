@@ -54,6 +54,8 @@
   It also allows endpoints to carry an identifier for each MediaStreamTrack
 2/6 head
   The value of the attribute is specified by the following ABNF [RFC5234]
+2/7 Net.Grammar.SdpMsid.msid_appdata, Net.Grammar.SdpMsid.msid_id, Net.Grammar.SdpMsid.msid_value
+  msid-value = msid-id [ SP msid-appdata ] msid-id = 1*64token-char ; see
 2/8 reader
   An example "msid" value for a group with the identifier "examplefoo" and
 2/16 reader

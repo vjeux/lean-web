@@ -1,0 +1,21 @@
+# The marks that a second agent has read (`marks.txt`): the unit or its part, the number of the words, the mark and the Lean that it named then,
+# and the lane of the reader. `cargo xtask coverage --sign <text> --by <lane> …` writes it. When a number changes, it has to be read again.
+2/1 c358e7f93e3bc0a0 compression-unicode
+2/2 76acb231d20d2bd8 compression-unicode
+3.1/1 83cd5fa2b9ff8f43 compression-unicode
+3.1/4 23342e7cec97bd99 compression-unicode
+3.2/1 d85f180a2b67af80 compression-unicode
+3.2/2 cf3010652f5dd115 compression-unicode
+4/1 75a1c7da188e11e0 compression-unicode
+4/3 e8ec121140b73c92 compression-unicode
+4/4 14fd388d00ab3adf compression-unicode
+4/5 2da198e4c68cc4cb compression-unicode
+4/7 33a8603ffae38aa3 compression-unicode
+A/1 adb9e816e5d261ec compression-unicode
+A/4 e8b92404a997cb75 compression-unicode
+B/1 327756b8640d051e compression-unicode
+B/2 5a060f6f3f3f1192 compression-unicode
+B/3 adeae7dc7a8c9096 compression-unicode
+B/4 ac9f93bfab95ed6e compression-unicode
+B/5 76044ff1a00a5818 compression-unicode
+B/6 38f0c132b8883b82 compression-unicode

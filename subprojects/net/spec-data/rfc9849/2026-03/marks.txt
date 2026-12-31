@@ -10,6 +10,16 @@
   The ECH configuration is defined by the following ECHConfig structure.
 4/3 head
   opaque HpkePublicKey<1..2^16-1>; uint16 HpkeKemId; // Defined in RFC 9180
+4/4 Net.Ech.HpkeSymmetricCipherSuite.codec
+  struct { HpkeKdfId kdf_id; HpkeAeadId aead_id; }
+4/5 Net.Ech.HpkeKeyConfig.codec
+  struct { uint8 config_id; HpkeKemId kem_id; HpkePublicKey public_key;
+4/6 Net.Ech.ECHConfigExtension.codec
+  struct { ECHConfigExtensionType type; opaque data<0..2^16-1>; }
+4/7 Net.Ech.ECHConfigContents.codec
+  struct { HpkeKeyConfig key_config; uint8 maximum_name_length; opaque
+4/8 Net.Ech.ECHConfig.codec
+  struct { uint16 version; uint16 length; select (ECHConfig.version) { case
 4/9 head
   The structure contains the following fields:
 4/10 reader
@@ -84,30 +94,44 @@
   Namely, it is both an envelope for the encrypted inner ClientHello and an
 4.2/11 reader
   In contrast, the inner ClientHello is the true ClientHello used upon ECH
+5/3 Net.Tls.ExtensionType.codec
+  enum { encrypted_client_hello(0xfe0d), (65535) } ExtensionType;
 5/4 head
   The payload of the extension has the following structure:
+5/5 Net.Tls.ECHClientHelloType.codec
+  enum { outer(0), inner(1) } ECHClientHelloType;
+5/6 Net.Ech.ECHClientHello.codec
+  struct { ECHClientHelloType type; select (ECHClientHello.type) { case
 5/9 head
   The outer extension has the following fields:
 5/15 reader
   payload: The serialized and encrypted EncodedClientHelloInner structure,
 5/16 out what a server does is a choice
   When a client offers the outer version of an "encrypted_client_hello"
+5/17 Net.Ech.ECHEncryptedExtensions.codec
+  struct { ECHConfigList retry_configs; } ECHEncryptedExtensions;
 5/18 reader
   The response is valid only when the server used the ClientHelloOuter.
 5/20 reader
   retry_configs: An ECHConfigList structure containing one or more
 5/21 reader
   These are known as the server's "retry configurations".
+5/23 Net.Ech.ECHHelloRetryRequest.codec
+  struct { opaque confirmation[8]; } ECHHelloRetryRequest;
 5/24 reader
   The value of ECHHelloRetryRequest.confirmation is set to
 5/26 reader
   (See Section 11.2.)
 5.1/1 head
   Before encrypting, the client pads and optionally compresses
+5.1/2 Net.Ech.EncodedClientHelloInner.codec
+  struct { ClientHello client_hello; uint8 zeros[length_of_padding]; }
 5.1/8 reader
   Repeating large extensions, such as "key_share" with post-quantum
 5.1/10 head
   It does so by removing and replacing extensions from
+5.1/11 Net.Tls.ExtensionType.codec
+  enum { ech_outer_extensions(0xfd00), (65535) } ExtensionType;
 5.1/13 reader
   OuterExtensions contains a list of the removed ExtensionType values.
 5.1/17 reader

@@ -104,8 +104,6 @@
   Furthermore, the HTTP response header fields that enable revalidation
 5.1/26 reader
   Other types of DNS data, such as zone transfers, may be larger and
-5.2/1 reader
-  HTTP/2 [RFC7540] is the minimum RECOMMENDED version of HTTP for use with
 5.2/2 reader
   The messages in classic UDP-based DNS [RFC1035] are inherently unordered
 5.2/3 reader

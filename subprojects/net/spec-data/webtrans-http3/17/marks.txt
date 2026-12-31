@@ -172,6 +172,8 @@
   Endpoints that do not support pooling can reply to CONNECT requests with
 4.2/1 reader
   WebTransport endpoints can initiate unidirectional streams.
+4.2/4 Net.WebTransport.UnidirectionalStream.codec
+  Unidirectional Stream { Stream Type (i) = 0x54, Session ID (i),
 4.2/5 head
   Figure 2: Unidirectional WebTransport stream format
 4.3/1 reader
@@ -180,6 +182,8 @@
   WebTransport extends HTTP/3 to allow clients to declare and to use
 4.3/4 reader
   WebTransport extends HTTP/3 by defining rules for all server- initiated
+4.3/8 Net.WebTransport.BidirectionalStream.codec
+  Bidirectional Stream { Signal Value (i) = 0x41, Session ID (i), Stream
 4.3/9 head
   Figure 3: Bidirectional WebTransport stream format
 4.3/10 reader
@@ -232,6 +236,8 @@
   WebTransport over HTTP/3 supports the use of TLS keying material
 4.8/2 reader
   Since the underlying QUIC connection can be shared by multiple
+4.8/4 Net.WebTransport.WebTransportExporterContext.codec
+  WebTransport Exporter Context { WebTransport Session ID (64),
 4.8/5 head
   Figure 6: WebTransport Exporter Context struct
 4.8/6 reader
@@ -294,6 +300,8 @@
   An intermediary that does not want to be responsible for storing data
 5.6.2/3 reader
   Note that, because Maximum Streams is a cumulative value representing the
+5.6.2/4 Net.WebTransport.WtMaxStreamsCapsule.codec
+  WT_MAX_STREAMS Capsule { Type (i) = 0x190B4D3F..0x190B4D40, Length (i),
 5.6.2/5 head
   Figure 7: WT_MAX_STREAMS Capsule Format
 5.6.2/6 head
@@ -306,6 +314,8 @@
   Intermediaries MUST consume WT_MAX_STREAMS capsules for flow control
 5.6.3/4 reader
   A sender is not required to send WT_STREAMS_BLOCKED capsules, however
+5.6.3/5 Net.WebTransport.WtStreamsBlockedCapsule.codec
+  WT_STREAMS_BLOCKED Capsule { Type (i) = 0x190B4D43..0x190B4D44, Length
 5.6.3/6 head
   Figure 8: WT_STREAMS_BLOCKED Capsule Format
 5.6.3/7 head
@@ -316,6 +326,8 @@
   Intermediaries MUST consume WT_STREAMS_BLOCKED capsules for flow control
 5.6.4/3 reader
   For streams that were reset, implementing WT_MAX_DATA requires that the
+5.6.4/4 Net.WebTransport.WtMaxDataCapsule.codec
+  WT_MAX_DATA Capsule { Type (i) = 0x190B4D3D, Length (i), Maximum Data
 5.6.4/5 head
   Figure 9: WT_MAX_DATA Capsule Format
 5.6.4/6 head
@@ -328,6 +340,8 @@
   Intermediaries MUST consume WT_MAX_DATA capsules for flow control
 5.6.5/2 reader
   A sender is not required to send WT_DATA_BLOCKED capsules, however
+5.6.5/3 Net.WebTransport.WtDataBlockedCapsule.codec
+  WT_DATA_BLOCKED Capsule { Type (i) = 0x190B4D41, Length (i), Maximum Data
 5.6.5/4 head
   Figure 10: WT_DATA_BLOCKED Capsule Format
 5.6.5/5 head
@@ -338,6 +352,8 @@
   Intermediaries MUST consume WT_DATA_BLOCKED capsules for flow control
 6/1 head
   A WebTransport session over HTTP/3 is terminated when either of the
+6/8 Net.WebTransport.WtCloseSessionCapsule.codec
+  WT_CLOSE_SESSION Capsule { Type (i) = WT_CLOSE_SESSION, Length (i),
 6/9 head
   Figure 11: WT_CLOSE_SESSION Capsule Format
 6/10 head

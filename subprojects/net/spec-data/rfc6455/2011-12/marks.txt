@@ -32,6 +32,10 @@
   Note that this document uses both [RFC5234] and [RFC2616] variants of
 3/1 reader
   This specification defines two URI schemes, using the ABNF syntax defined
+3/2 Net.Grammar.WebSocket.ws_URI, Net.Grammar.WebSocket.wss_URI
+  ws-URI = "ws:" "//" host [ ":" port ] path [ "?" query ] wss-URI = "wss:"
+3/3 Net.Grammar.WebSocket.host, Net.Grammar.WebSocket.path, Net.Grammar.WebSocket.port, Net.Grammar.WebSocket.query
+  host = <host, defined in [RFC3986], Section 3.2.2> port = <port, defined
 3/6 head
   The "resource-name" (also known as /resource name/ in Section 4.1) can be
 4.1/1 reader
@@ -60,8 +64,6 @@
   CONNECT example.com:80 HTTP/1.1 Host: example.com
 4.1/27 head
   If there was a password, the connection might look like:
-4.1/30 reader
-  NOTE: Implementations that do not expose explicit UI for selecting a
 4.1/32 reader
   NOTE: The WebSocket Protocol can be identified in proxy autoconfiguration
 4.1/41 reader
@@ -374,8 +376,6 @@
   The interpretation of any extension parameters, and what constitutes a
 9.2/1 reader
   Extensions provide a mechanism for implementations to opt-in to
-9.2/2 out it says how standards are to be written
-  This document doesn't define any extension, but implementations MAY use
 10/1 reader
   This section describes some security considerations applicable to the
 10/2 reader
@@ -446,8 +446,6 @@
   A common class of security problems arises when sending text data using
 10.7/7 reader
   This protocol specifies that messages with a Text data type (as opposed
-10.7/8 reader
-  Although the length is still indicated and applications implementing this
 11.3.1/1 reader
   This section describes a header field registered in the Permanent Message
 11.3.1/2 reader

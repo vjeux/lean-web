@@ -34,8 +34,6 @@
   In practice, implementations rarely rehandshake repeatedly on the same
 4.1.1/3 reader
   Note that unlike IPsec, DTLS records do not contain any association
-4.1.1/4 reader
-  Applications must arrange to multiplex between associations.
 4.1.1/5 reader
   With UDP, this is presumably done with the host/port number.
 4.1.1/11 reader
@@ -152,6 +150,8 @@
   Note to implementors: This may result in clients receiving multiple
 4.2.2/1 head
   In order to support message loss, reordering, and message fragmentation,
+4.2.2/2 Net.Dtls12.Handshake.codec
+  struct { HandshakeType msg_type; uint24 length; uint16 message_seq; //
 4.2.2/7 head
   For example:
 4.2.2/15 head
@@ -234,7 +234,5 @@
   However, implementations that do not use this cookie exchange are still
 5/5 reader
   In particular, DTLS servers that do not use the cookie exchange may be
-5/6 reader
-  Therefore, DTLS servers SHOULD use the cookie exchange unless there is
 5/9 reader
   See Section 4.1.2.7 for details on this.

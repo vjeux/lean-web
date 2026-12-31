@@ -46,3 +46,5 @@
   Finally, charsets being registered for use with the "text" media type
 2.3/13 head
   A combined ABNF definition for such names is as follows:
+2.3/14 Net.Grammar.Charset.mime_charset, Net.Grammar.Charset.mime_charset_chars
+  mime-charset = 1*mime-charset-chars mime-charset-chars = ALPHA / DIGIT /

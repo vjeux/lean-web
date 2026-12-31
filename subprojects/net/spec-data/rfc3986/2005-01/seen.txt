@@ -1,0 +1,36 @@
+# What somebody has looked at in this text and found to ask for Lean that nobody has written yet: sentences by their names, and a number for the words
+# of all that stand in a line (`xtask/src/seen.rs`). `cargo xtask mark` writes it, from the rules with `?`.
+2.1/1..2,6..8 3adbebf9436f7cfe
+2.2/3,8,14..15 b8f37a6d687e3f8d
+2.3/4,6 36db305213da2f04
+2.4/4,7..8 28bead58308d14be
+3/4..6,9 329003f4f1556530
+3.1/3,5,12 37e4f57e18b9f0f0
+3.2/3,5,7 448021dc7260c926
+3.2.1/2,6 ef0d33045e077039
+3.2.2/2,10..12,18..20,23..27,31,41,49..51 32d56ead873771ef
+3.2.3/1,6 69f7895378c5d575
+3.3/2..5,12,18 61a97a4d8f7eac4e
+3.4/2 668d977debaa69d9
+3.5/3,15 45ea7f287ddc3df5
+4.1/3..6 7923a6013eb30029
+4.2/4..8 817111fc6662ea10
+4.4/1,3 e1a7c15469dee390
+5.1/2..5,9 766c47eca1a28dba
+5.1.2/1..3 8c5fd5cf4f451fcb
+5.1.3/1..2 ca0355f215c96fbb
+5.1.4/1 118dca01e8edcc81
+5.2.1/1..3,5 55a91582f74a9da9
+5.2.3/3..4 ead5e1179ca7c2c4
+5.2.4/2 f88afc18f4fb1542
+5.3/4..8 0aae2d228a3eed03
+5.4.2/1,3,6,15 635af69dbcaf48e1
+6.1/8..9 01605512ee93c7a7
+6.2.1/9 a025a0a4fb8998a3
+6.2.2/4,6 3dee55d172ba26f1
+6.2.2.1/1..2 64fd9177e1e1f16c
+6.2.2.2/3 9cbab293b34bd456
+6.2.2.3/3 e7ac6f73bcb5194d
+6.2.3/4..6,10..12,15 49e9ccb459515ac5
+A/11 0116b9bb97b1b7f7
+B/3,7,9,12 f005cf0894d17da8

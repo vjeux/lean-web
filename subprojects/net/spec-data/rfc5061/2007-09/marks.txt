@@ -2,6 +2,8 @@
 # (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
 4.2.7/1 reader
   This parameter is used at startup to identify any additional extensions
+4.2.7/4 Net.Sctp.SupportedExtensionsParameter.codec
+  0 1 2 3 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
 4.2.7/10 reader
   Multiple chunk types may be defined listing each additional feature that
 4.2.7/12 reader

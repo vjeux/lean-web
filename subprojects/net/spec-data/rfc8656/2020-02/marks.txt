@@ -358,22 +358,12 @@
   408 (Request timed out): There is either a problem with the server or a
 7.4/6 reader
   When trying the Allocate request with the alternate server, the client
-7.4/9 out it is about a user interface, which no program can see
-  The client MAY notify the user or operator and SHOULD NOT retry the
 7.4/10 reader
   401 (Unauthorized): If the client has followed the procedures of the
-7.4/11 out it is about a user interface, which no program can see
-  In this case, the client considers the current transaction as having
-7.4/15 out it is about a user interface, which no program can see
-  The client MAY notify the user or operator and SHOULD NOT retry the same
 7.4/19 reader
   One way this could happen is if an intervening NAT assigned a mapped
-7.4/28 out it is about a user interface, which no program can see
-  The client MAY notify the user or operator and SHOULD NOT retry the same
 7.4/29 reader
   442 (Unsupported Transport Address): The client should not receive this
-7.4/30 out it is about a user interface, which no program can see
-  The client MAY notify the user or operator and SHOULD NOT reattempt the
 7.4/38 reader
   Note that the error code values 486 and 508 indicate to a eavesdropper
 8/1 reader

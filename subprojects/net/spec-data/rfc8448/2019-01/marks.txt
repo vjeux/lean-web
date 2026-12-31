@@ -14,6 +14,8 @@
   Ephemeral private keys are shown as they are generated in the traces.
 2/2 head
   The server in most examples uses an RSA certificate with a private key
+3 Net.Test.TlsTraces.steps_of_rfc8448, Net.Test.TlsTraces.records_of_rfc8448, Net.Test.TlsClient.connections_of_rfc8448
+  In this example, the simplest possible handshake is completed. The server
 3/1 reader
   In this example, the simplest possible handshake is completed.
 3/2 reader
@@ -98,6 +100,8 @@
   {client} send alert record:
 3/164 head
   {server} send alert record:
+4 Net.Test.TlsTraces.steps_of_rfc8448, Net.Test.TlsTraces.records_of_rfc8448, Net.Test.TlsClient.connections_of_rfc8448
+  This handshake resumes from the handshake in Section 3. Since the server
 4/1 reader
   This handshake resumes from the handshake in Section 3.
 4/2 reader
@@ -186,6 +190,8 @@
   {client} send alert record:
 4/186 head
   {server} send alert record:
+5 Net.Test.TlsTraces.steps_of_rfc8448, Net.Test.TlsTraces.records_of_rfc8448, Net.Test.TlsClient.connections_of_rfc8448
+  In this example, the client initiates a handshake with an X25519
 5/1 reader
   In this example, the client initiates a handshake with an X25519
 5/2 reader
@@ -268,6 +274,8 @@
   {client} send alert record:
 5/159 head
   {server} send alert record:
+6 Net.Test.TlsTraces.steps_of_rfc8448, Net.Test.TlsTraces.records_of_rfc8448, Net.Test.TlsClient.connections_of_rfc8448
+  In this example, the server requests client authentication. The client
 6/1 reader
   In this example, the server requests client authentication.
 6/2 reader
@@ -346,6 +354,8 @@
   {client} send alert record:
 6/153 head
   {server} send alert record:
+7 Net.Test.TlsTraces.steps_of_rfc8448, Net.Test.TlsTraces.records_of_rfc8448, Net.Test.TlsClient.connections_of_rfc8448
+  This example shows use of the handshake with the client requesting that
 7/1 reader
   This example shows use of the handshake with the client requesting that
 7/2 head

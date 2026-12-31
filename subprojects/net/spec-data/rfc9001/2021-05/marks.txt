@@ -246,6 +246,10 @@
   Figure 7 shows an example long header packet (Initial) and a short header
 5.4.1/15 head
   Figure 7 shows the fields in each header that are covered by header
+5.4.1/16 Net.Quic.Protected.InitialPacket.codec
+  Initial Packet { Header Form (1) = 1, Fixed Bit (1) = 1, Long Packet Type
+5.4.1/17 Net.Quic.Protected.OneRttPacket.codec
+  1-RTT Packet { Header Form (1) = 0, Fixed Bit (1) = 1, Spin Bit (1),
 5.4.1/18 head
   Figure 7: Header Protection and Ciphertext Sample
 5.4.1/19 out it says how standards are to be written
@@ -332,6 +336,8 @@
   Retry packets (see Section 17.2.5 of [QUIC-TRANSPORT]) carry a Retry
 5.8/2 head
   The Retry Integrity Tag is a 128-bit field that is computed as the output
+5.8/8 Net.Quic.Protected.RetryPseudoPacket.codec
+  Retry Pseudo-Packet { ODCID Length (8), Original Destination Connection
 5.8/9 head
   Figure 8: Retry Pseudo-Packet
 5.8/11 head

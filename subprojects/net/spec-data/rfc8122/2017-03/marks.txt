@@ -20,6 +20,16 @@
   The formal syntax of the fingerprint attribute is given in Augmented
 5/15 reader
   This syntax extends the BNF syntax of SDP [8].
+5/16 Net.Grammar.SdpFingerprint.«attribute»
+  attribute =/ fingerprint-attribute
+5/17 Net.Grammar.SdpFingerprint.fingerprint_attribute
+  fingerprint-attribute = "fingerprint" ":" hash-func SP fingerprint
+5/18 Net.Grammar.SdpFingerprint.hash_func
+  hash-func = "sha-1" / "sha-224" / "sha-256" / "sha-384" / "sha-512" /
+5/19 Net.Grammar.SdpFingerprint.fingerprint
+  fingerprint = 2UHEX *(":" 2UHEX) ; Each byte in upper-case hex, separated
+5/20 Net.Grammar.SdpFingerprint.UHEX
+  UHEX = DIGIT / %x41-46 ; A-F uppercase
 5/21 head
   Figure 2: Augmented Backus-Naur Syntax for the Fingerprint Attribute
 5/23 out it says how standards are to be written
@@ -66,8 +76,6 @@
   See the SDP specification [8] for security considerations applicable to
 7/4 reader
   Offering a TCP/TLS connection in SDP (or agreeing to one in the SDP
-7/5 reader
-  Instead, the endpoint must engage in the standard TLS negotiation
 7/7 reader
   Like all SDP messages, SDP messages describing TLS streams are conveyed
 7/8 reader

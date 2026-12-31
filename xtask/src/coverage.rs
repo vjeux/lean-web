@@ -729,13 +729,15 @@ impl Known {
         ask(program, self.versions.set(DEFAULT_SET)?, reader, &[text])
     }
 
-    /// Whether a reader has a command about one text: it has all of them from `units::run`, and one without marks has `show` and `sign` from `Beside::answer`. An older one has others, and what it says of
-    /// these explains nothing.
+    /// Whether a reader has a command about one text: it has all of them from `units::run`, and so has one that reads texts whole, from `Units::answer` of `rfc-text`. Another one without marks has `show` and
+    /// `sign` from `Beside::answer`. An older one has others, and what it says of these explains nothing.
     fn has_the_command(&self, reader: &Reader, command: &str, name: &str) -> Result<()> {
         let sources = self.tree.under(&reader.directory, ".rs");
         let is_for_a_reader = ["show", "sign"].contains(&command);
-        let has_it =
-            |text: &str| text.contains("units::run") || is_for_a_reader && text.contains("beside.answer(");
+        let has_it = |text: &str| {
+            ["units::run", "units::of_reading("].iter().any(|call| text.contains(call))
+                || is_for_a_reader && text.contains("beside.answer(")
+        };
         let has_them = sources.into_iter().any(|(_, text)| has_it(text));
         let others = match reader.package.as_str() {
             "notation" => format!("`notation web units {name} [<unit> …]` shows its sentences"),
@@ -5397,11 +5399,16 @@ mod tests {
             tree: Tree::of(&[
                 ("crates/a/src/texts.rs", "units::run(arguments, read)"),
                 ("crates/b/src/main.rs", "tree.beside.answer(readings, &all, asked)"),
+                (
+                    "crates/c/src/main.rs",
+                    "rfc_text::units::of_reading(&text, &rfc, &errata, &tree, &readings, left)",
+                ),
                 ("crates/notation/src/main.rs", "fn main() {}"),
             ]),
             ..known
         };
         assert!(with.has_the_command(&reader("a", "crates/a/"), "marks", "one").is_ok());
+        assert!(with.has_the_command(&reader("c", "crates/c/"), "marks", "one").is_ok());
         let of_b = |command: &str| with.has_the_command(&reader("b", "crates/b/"), command, "one").is_ok();
         assert_eq!([of_b("show"), of_b("sign"), of_b("marks")], [true, true, false]);
         let why = with.has_the_command(&reader("notation", "crates/notation/"), "sign", "fetch").unwrap_err();
