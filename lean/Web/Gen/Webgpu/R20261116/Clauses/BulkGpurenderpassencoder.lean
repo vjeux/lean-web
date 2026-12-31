@@ -976,7 +976,7 @@ def «GPURenderPassEncoder.end» : Alg :=
                   .if_ 0x0109
                     (.not (.is (.field (.var n%"thisObject") n%"endTimestampWrite") (.lit .null)))
                     [
-                      .act 0x010900 .appendAll
+                      .act 0x010900 .append
                         [
                           .field (.var n%"thisObject") n%"endTimestampWrite",
                           .field (.var n%"parentEncoder") n%"commands"]] [],

@@ -133,10 +133,8 @@ def «ACommandWith» : Alg :=
     body := .steps
       [
         .return_ 0x01
-          (.list
-            [
-              .record n%"GPU command" [n%"steps", n%"takes the buffer"]
-                [.var n%"steps", .lit (.bool false)]])] }
+          (.record n%"GPU command" [n%"steps", n%"takes the buffer"]
+            [.var n%"steps", .lit (.bool false)])] }
 
 def «AppendACommand» : Alg :=
   { id := n%"AppendACommand",
@@ -145,7 +143,7 @@ def «AppendACommand» : Alg :=
     quantities := true,
     body := .steps
       [
-        .act 0x01 .appendAll [.call n%"ACommandWith" [.var n%"steps"], .var n%"commands"],
+        .act 0x01 .append [.call n%"ACommandWith" [.var n%"steps"], .var n%"commands"],
         .return_ 0x02 (.lit (.enum n%"unused"))] }
 
 def «WhenExecutedAsPartOfACommandBuffer» : Alg :=

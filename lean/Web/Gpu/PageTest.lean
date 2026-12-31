@@ -84,6 +84,28 @@ def passes_draw_triangles : Bool :=
 
 #guard passes_draw_triangles
 
+/-- spec 026 FR9: a pass writes the time when it begins and when it ends into two queries, a render pass and a compute pass (WebGPU §13.3, §16.1.4, §17.1.2, §20.4), in steps of 100 microseconds, and the second is of the
+pass's last command. The page's clock says 1,234,567 and then 7,654,321 nanoseconds. -/
+def passes_write_their_times : Bool :=
+  let stamped (isRender : Bool) : String :=
+    let writes (dictionary : String) : String × J := ("timestampWrites", .m dictionary [("querySet", .x "set"), ("beginningOfPassWriteIndex", 0), ("endOfPassWriteIndex", 1)])
+    let color : J := .m "GPURenderPassColorAttachment" [("view", .x "view"), ("loadOp", "clear"), ("storeOp", "store"), ("clearValue", .xs [.d 0, .d 0, .d 1, .d 1])]
+    answer ([.call "p" "GPU.requestAdapter" "gpu" [.m "GPURequestAdapterOptions" []], .await "adapter" "p",
+      .call "q" "GPUAdapter.requestDevice" "adapter" [.m "GPUDeviceDescriptor" [("requiredFeatures", .xs ["timestamp-query"])]], .await "device" "q", .slot "queue" "device" "queue",
+      .call "set" "GPUDevice.createQuerySet" "device" [.m "GPUQuerySetDescriptor" [("type", "timestamp"), ("count", 2)]],
+      .call "times" "GPUDevice.createBuffer" "device" [.m "GPUBufferDescriptor" [("size", 16), ("usage", 516)]],
+      .call "texture" "GPUDevice.createTexture" "device" [.m "GPUTextureDescriptor" [("size", .xs [1, 1]), ("format", "rgba8unorm"), ("usage", 17)]],
+      .call "view" "GPUTexture.createView" "texture" [.m "GPUTextureViewDescriptor" []], encoder] ++
+      (if isRender then [.call "pass" "GPUCommandEncoder.beginRenderPass" "encoder" [.m "GPURenderPassDescriptor" [("colorAttachments", .xs [color]), writes "GPURenderPassTimestampWrites"]],
+        .call "_" "GPURenderPassEncoder.end" "pass"]
+      else [.call "pass" "GPUCommandEncoder.beginComputePass" "encoder" [.m "GPUComputePassDescriptor" [writes "GPUComputePassTimestampWrites"]], .call "_" "GPUComputePassEncoder.end" "pass"]) ++
+      .call "_" "GPUCommandEncoder.resolveQuerySet" "encoder" [.x "set", 0, 2, .x "times", 0] :: submit ++ ofBuffer "times" 16) ["read"] [1234567, 7654321]
+  -- 1,200,000 and 7,600,000, each in 8 bytes, the lowest one first.
+  let both := "[[128,79,18,0,0,0,0,0,128,247,115,0,0,0,0,0]]"
+  stamped true == both ∧ stamped false == both
+
+#guard passes_write_their_times
+
 /-- spec 026 FR8, FR11: what is required is asked of what a page has made, and an error scope has the first error: a buffer without a usage and one of a size over the limit (WebGPU §5.1.3), a copy of a texture of another
 device's and one of a stencil that the format has not (§13.5, docs/spec-issues/webgpu-names.md, rows 46 and 49), and a dispatch of a shader whose binding only fragments see (row 55). The same lines with nothing wrong in
 them give no error. -/

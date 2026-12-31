@@ -98,7 +98,7 @@ def dictionaries : List (Name × Option Name × List (Utf16 × Default)) := [
   (n%"GPURenderPassDepthStencilAttachment", none, [(u%"depthReadOnly", f), (u%"stencilClearValue", n 0), (u%"stencilReadOnly", f)]),
   (n%"GPURenderPassLayout", some n%"GPUObjectDescriptorBase", [(u%"sampleCount", n 1)]),
   (n%"GPURenderBundleEncoderDescriptor", some n%"GPURenderPassLayout", [(u%"depthReadOnly", f), (u%"stencilReadOnly", f)]), (n%"GPURenderBundleDescriptor", some n%"GPUObjectDescriptorBase", []),
-  (n%"GPUQuerySetDescriptor", some n%"GPUObjectDescriptorBase", []),
+  (n%"GPUQuerySetDescriptor", some n%"GPUObjectDescriptorBase", []), (n%"GPUComputePassTimestampWrites", none, []), (n%"GPURenderPassTimestampWrites", none, []),
   (n%"GPUCanvasConfiguration", none, [(u%"usage", n 16), (u%"viewFormats", .emptySequence), (u%"colorSpace", s u%"srgb"), (u%"toneMapping", .dictionary n%"CanvasToneMapping"), (u%"alphaMode", s u%"opaque")]),
   (n%"CanvasToneMapping", none, [(u%"mode", s u%"standard")]), (n%"GPUExternalTextureDescriptor", some n%"GPUObjectDescriptorBase", [(u%"colorSpace", s u%"srgb")]),
   (n%"GPUCopyExternalImageDestInfo", some n%"GPUTexelCopyTextureInfo", [(u%"colorSpace", s u%"srgb"), (u%"premultipliedAlpha", f)]),
@@ -319,13 +319,13 @@ def notationOf (script : List Line) (results : List String) : Notation.Program :
 
 def host : HostOps M := (Web.host M gpuOps).toOps
 
-/-- What a script gives, or why it stops, after how many steps and where. -/
-def gives (script : List Line) (results : List String) (budget : Nat := 1000000000) : Except String (List (Value M) × M.Store × Nat) :=
+/-- What a script gives, or why it stops, after how many steps and where. `clock` has what time it is, in nanoseconds, each time that somebody asks. -/
+def gives (script : List Line) (results : List String) (budget : Nat := 1000000000) (clock : List Nat := []) : Except String (List (Value M) × M.Store × Nat) :=
   let program := lower (notationOf script results) EcmaParse.Es2026.edition.ops
   match createAgent program M 0 none M.empty with
   | (agent, σ) => match activate program n%"Main" [] σ with
     | .error why => .error s!"no start: {reprStr why}"
-    | .ok (frame, σ) => match Machine.run budget program host ⟨[frame], [], agent, σ, ({} : Web.State M), 0⟩ [] with
+    | .ok (frame, σ) => match Machine.run budget program host ⟨[frame], [], agent, σ, ({} : Web.State M), 0⟩ (clock.map .now) with
       | .done (.list r) c _ => .ok (M.elems c.store r, c.store, c.steps)
       | .done .. => .error "no List"
       | .stop why c _ => .error s!"{describe why} after {c.steps} steps, in {String.intercalate " < " (c.frames.filterMap called)}"
@@ -366,7 +366,7 @@ where
   String.ofUnits (units : List Nat) : String := String.ofList (units.map Char.ofNat)
 
 /-- What a script gives, as one line of JSON. -/
-def answer (script : List Line) (results : List String) : String := match gives script results with
+def answer (script : List Line) (results : List String) (clock : List Nat := []) : String := match gives script results (clock := clock) with
   | .error why => why
   | .ok (vs, σ, _) => "[" ++ String.intercalate "," (vs.map (shown σ 6)) ++ "]"
 

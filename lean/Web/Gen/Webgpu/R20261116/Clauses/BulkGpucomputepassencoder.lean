@@ -463,7 +463,7 @@ def «GPUComputePassEncoder.end» : Alg :=
                   .if_ 0x0108
                     (.not (.is (.field (.var n%"thisObject") n%"endTimestampWrite") (.lit .null)))
                     [
-                      .act 0x010801 .appendAll
+                      .act 0x010801 .append
                         [
                           .field (.var n%"thisObject") n%"endTimestampWrite",
                           .field (.var n%"parentEncoder") n%"commands"]] [],

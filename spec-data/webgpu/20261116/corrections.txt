@@ -529,7 +529,7 @@ correction webgpu-names
   becomes
     perform EnqueueARenderCommand(thisObject, closure(renderState)) …
     #appendAll(thisObject.[[commands]], parentEncoder.[[commands]])
-    if thisObject.[[endTimestampWrite]] is not null then #appendAll(thisObject.[[endTimestampWrite]], parentEncoder.[[commands]])
+    if thisObject.[[endTimestampWrite]] is not null then #append(thisObject.[[endTimestampWrite]], parentEncoder.[[commands]])
 
 correction webgpu-names
   in dom-gpudevice-createpipelinelayout GPUDevice.createPipelineLayout
@@ -630,6 +630,13 @@ correction webgpu-names
     set thisObject.[[state]] = "locked"
   becomes
     set thisObject.[[state]] = "locked"; set thisObject.[[pass that locks it]] = pass
+
+correction webgpu-names
+  in dom-gpucomputepassencoder-end GPUComputePassEncoder.end
+  step 1.8.1
+    #appendAll(thisObject.[[endTimestampWrite]], parentEncoder.[[commands]])
+  becomes
+    #append(thisObject.[[endTimestampWrite]], parentEncoder.[[commands]])
 
 correction webgpu-names
   in dom-gpucomputepassencoder-end GPUComputePassEncoder.end

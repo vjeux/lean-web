@@ -66,15 +66,15 @@ helper lose-the-device: “Complete any outstanding steps that are waiting until
 
 # Commands (§12, §13). A GPU command is “blocks of queue timeline steps”.
 
-helper gpu-command: “a GPU command with the following steps”, in the list that extends the commands of an encoder
+helper gpu-command: “a GPU command with the following steps”
 
   operation ACommandWith(steps)
-    return « GPU command { [[steps]]: steps, [[takes the buffer]]: false } »
+    return GPU command { [[steps]]: steps, [[takes the buffer]]: false }
 
 helper gpu-command: “append a GPU command to _commands_ with the following steps”
 
   operation AppendACommand(commands, steps)
-    #appendAll(ACommandWith(steps), commands)
+    #append(ACommandWith(steps), commands)
 
 helper abstract-opdef-enqueue-a-command: “When _command_ is executed as part of a `GPUCommandBuffer`”: the steps that were just appended are kept with what is done then
 
