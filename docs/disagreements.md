@@ -145,7 +145,7 @@ Found by comparing the engines with the semantics (spec 004 FR6). The versions a
 | Case | What the standard says | What JavaScriptCore does | Not yet here |
 |---|---|---|---|
 | `bind-asks-for-the-prototype-last` | `bind` asks a function for its prototype first (§10.4.1.3) | last | `javascriptcore` |
-| `cause-of-an-aggregate-error` | the error of `Promise.any` has no `cause` (§27.2.4.3.1) | it has one, undefined | `javascriptcore` |
+| `cause-of-an-aggregate-error` | the error of `Promise.any` has no `cause` (§27.2.4.3.1) | it has one, undefined, and an error that is made with it as the options takes that over | `javascriptcore` |
 | `finally-takes-other-jobs` | after how many jobs the promise of `finally` is settled, and that the value is asked for `then` once more on the way (§27.2.5.3) | fewer jobs, and one question less, when the function returns | `javascriptcore` |
 | `key-converted-after-the-value` | `{ [key]: value }` converts the key before it evaluates the value (§13.2.5.6) | after | `javascriptcore` |
 | `key-that-replaces-the-object` | `delete object[key]` has the object before it evaluates the key (§13.3.2.1, §13.5.1.2) | looks at the variable once more behind the key, unless another function uses it | `javascriptcore` |

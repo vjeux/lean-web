@@ -63,9 +63,10 @@ var showObject = (object, depth) => {
   for (const key of Reflect.ownKeys(object)) {
     // What an error says is the implementation's own.
     if (isFunction ? ofFunctions.includes(key) : ofErrors.has(key) && Error.isError(object)) continue;
-    // known: cause-of-an-aggregate-error.
-    if (key === 'cause' && kind === 'AggregateError') continue;
-    text += showProperty(key, Reflect.getOwnPropertyDescriptor(object, key), depth);
+    const property = Reflect.getOwnPropertyDescriptor(object, key);
+    // An error that is made with an AggregateError as its options has the same `cause` as that one (known: cause-of-an-aggregate-error).
+    if (key === 'cause' && Error.isError(object) && (kind === 'AggregateError' || property.value === undefined)) continue;
+    text += showProperty(key, property, depth);
   }
   return `${text} }${Reflect.isExtensible(object) ? '' : '!'}`;
 };

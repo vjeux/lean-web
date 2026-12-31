@@ -34,7 +34,7 @@ unseen javascriptcore the name of a function that a key in brackets has given an
 still javascriptcore untraced(~).bind(
 
 cause-of-an-aggregate-error
-unseen javascriptcore the property `cause` of an AggregateError
+unseen javascriptcore the property `cause` of an AggregateError, and one of another error that is undefined, for an error whose options are an AggregateError takes it over
 still javascriptcore Promise.any(
 still javascriptcore { cause: ~ }).cause
 
