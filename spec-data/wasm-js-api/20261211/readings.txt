@@ -217,7 +217,7 @@ place:abstract-opdef-arraycharcodeat#4 9316399274c9c1d0 gpu
 place:addressvaluetou64#3.3 5448efc97e78bbf5 gpu
 place:call-an-exported-function#13 4033e04c0dc450d5 gpu
 place:call-an-exported-function#14 59690a9e1de68616 gpu
-place:compile-a-webassembly-module#1 4bde447eb842ec8c gpu
+place:compile-a-webassembly-module#1/2 4bde447eb842ec8c gpu
 place:compile-a-webassembly-module#2 8eadde00b2ba4962 gpu
 place:create-a-host-function#3.2 b23ab9c436450866 gpu
 place:create-an-exports-object#2.2 792a3c13e1257069 gpu

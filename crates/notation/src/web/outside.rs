@@ -382,7 +382,12 @@ impl<'a> Outside<'a> {
         let read = self.read_wordings()?;
         let whole = number_of_a_list(listed, entry, &[]);
         let (mut wordings, mut places) = (Vec::new(), Vec::new());
+        // How many sentences of a step there have been: the second one of step 2 is `2/2`.
+        let mut so_far: BTreeMap<(String, String), usize> = BTreeMap::new();
         for sentence in back.sentences {
+            let nth = so_far.entry((sentence.of.clone(), sentence.place.clone())).or_default();
+            *nth += 1;
+            let nth = if *nth == 1 { String::new() } else { format!("/{nth}") };
             let claims = sentence.dictionary.claims(&web.name);
             let (alone, more): (Vec<Claim>, Vec<Claim>) =
                 claims.into_iter().partition(|claim| self.holds_alone(claim));
@@ -394,7 +399,7 @@ impl<'a> Outside<'a> {
                     .map(|claim| (claim, example.clone())),
             );
             // What is around it is all of the algorithm: when that changes, the sentence is read again.
-            let line = format!("{PLACE}{}#{}", sentence.of, sentence.place);
+            let line = format!("{PLACE}{}#{}{nth}", sentence.of, sentence.place);
             let number = marks::number_of(&format!("{whole:x}\n{}\n{}", sentence.words, sentence.line));
             if !more.is_empty() && !readings.has(&line, number) {
                 places.push(Place { line, number, words: sentence.words, step: sentence.line });
@@ -1881,6 +1886,34 @@ mod tests {
         let more = ENTRIES.replace("    return RootOf(node)\n", "    return RootOf(node)\n    return node\n");
         project.write("a/entries.notation", &more);
         assert_eq!(project.state("top"), SECOND);
+    }
+
+    /// spec 006 FR15: two sentences of one step that are read in their place have a line each, so that who reads one does not take the reading of the other back.
+    #[test]
+    fn two_sentences_of_one_step_are_read() {
+        let project = Project::new("one-step");
+        let page = PAGE.to_string()
+            + "<p>To <dfn id=again>find it again</dfn> of a <var>x</var>:<ol><li>Visit <var>x</var>’s <a href=#root>root</a>. \
+               Return <var>x</var>’s <a href=#root>root</a>.</ol>";
+        let steps = "\nclause again: To find it again of a _x_:\n\n  operation FindItAgain(x)\n    in one step\n      perform Visit(RootOf(x))\n      return RootOf(x)\n";
+        project.write("a/entries.notation", &(ENTRIES.to_string() + steps));
+        // The words of both mean something else elsewhere, so each is read where it is.
+        project.write(
+            "a/dictionary.txt",
+            "[single]\nRootOf($a)\n  $a's ⟦root⟧(#root)\nOther($a)\n  $a's ⟦root⟧(#root)\n",
+        );
+        let book = BOOK.replace("[step]\n", "[step]\nperform Visit($x)\n  visit $x\n");
+        let waits = || {
+            let units =
+                project.with_book(&book, &page, |outside, web| outside.units(web)).expect("they read");
+            units.into_iter().find(|read| read.unit.unit == "again").expect("it is there").unit.waits
+        };
+        assert_eq!(waits(), BTreeSet::from([WORDINGS.to_string()]));
+        let agree = |outside: &Outside, web: &Web| agree(outside, "reader", web, &["wordings"]);
+        project.with_book(&book, &page, agree).expect("read");
+        assert_eq!(waits(), BTreeSet::new());
+        let readings = project.read("a/readings.txt");
+        assert!(readings.contains("place:again#1 ") && readings.contains("place:again#1/2 "), "{readings}");
     }
 
     /// spec 004 FR25: a unit rests on what its steps call, by a link or by the name alone, and on nothing that a helper only has a name for.
