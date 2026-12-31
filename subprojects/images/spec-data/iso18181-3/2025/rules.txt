@@ -1,0 +1,33 @@
+# What iso18181-3, version 2025, says, by its units: for all of a unit, and for each of its sentences that say what must, should or may be
+# by its place among these, how many words it has and a number of them (spec 003 FR14, spec 004 FR25).
+# `cargo xtask coverage --rules iso18181-3` writes this file.
+Foreword	all	457	f312a0877e1f091f
+Foreword	1	16	753f6ff9d04f996e
+Foreword	2	27	5aa2ca71eb69c796
+Foreword	3	16	c5f6b19c8a127df8
+Foreword	4	16	1f154c403ac6b39b
+1	all	33	71c0d9a009422e1e
+2	all	108	f93a6fda03740787
+3	all	75	05a34f2c26f88d64
+4	all	121	556fb4b4a7518e15
+5	all	280	2401b43396c0dcb3
+5	1	34	648ed7751e3a5c37
+5	2	34	6dd72f6849cc04f9
+5	3	14	8a60687304004760
+5	4	19	d4c89ec5ae0197bd
+6	all	213	2ea539c54896b447
+6	1	25	15d927a744daec48
+6	2	26	8a1f0eb65318e1bf
+A.1	all	128	b84bc6ef32a1a39a
+A.1	1	11	00ce52de76aa6392
+A.1	2	16	7923090833eabe55
+A.2	all	164	5eb786b0c935c630
+A.3	all	321	8d1221def6888b9c
+A.4	all	298	945001b752bd99e1
+B	all	635	26ac4f5151ed1cb3
+B	1	97	42af6501fb5d7d34
+B	2	44	0252b342760b5d00
+B	3	21	4bf3a99e7ac6d9ab
+B	4	50	ad844ca812d6e1c0
+C	all	630	85b67952b01633f6
+Bibliography	all	33	5d48b1084af060c9

@@ -330,11 +330,13 @@ example (file : ByteArray) (chunks : Array Chunk) (h : datastream.of file = some
 
 `Images.Png.png_grows` says that more bytes never show fewer pixels: each one that is there stays as it is. `Images.Png.reference_round_trip` goes further than the round trip above: whatever a picture has, and in whichever of PNG's color types and depths it is written, the picture that comes back is the same.
 
-**Not there yet:** JPEG XL, gain maps of JPEG files, and what browsers do otherwise than the standards, but for JPEG and the colors of lossy WebP files. Pixels of a PNG are as the file has them, and no color is converted. No suite of files has run in this repository yet, and nothing here is fast.
+**A JPEG XL file:** `JpegXl.File.read` takes it apart, and `JpegXl.File.seen` gives every frame that is shown, the right way up, with its colors and transparency as real samples and with how long it stays. `JpegXl.decode` has the frames of a codestream with all their channels, and `JpegXl.Jpeg.of` makes the JPEG file again that one was packed from, byte by byte. `JpegXl.File.alternate` gives the image that a gain map in the file makes for another display. All files of the standard's own suite come within its bounds.
+
+**Not there yet:** gain maps of JPEG files, and what browsers do otherwise than the standards, but for JPEG and the colors of lossy WebP files. Pixels of a PNG are as the file has them, and no color is converted. No suite of files has run in this repository yet, and nothing here is fast.
 
 - [Spec 066](specs/066-images/spec.md) says what it has to do, and which tests hold it to that; its [plan](specs/066-images/plan.md) says what comes next.
-- `lean/Images/` is its library, `Images`. It may import `Compression`, `Raster` and `Codecs`, and Lean's own library. What is in `Gen/` is generated from the text of the standard. `lean/Heif/` is a library of its own, `Heif`, with AVIF and what of HEIF browsers read, which also imports `Mp4`.
-- `crates/images-texts/` reads the texts, and `crates/heif-texts/` those that are sold, whose sentences stand nowhere in this repository. `spec-data/` has the license of each text that is quoted. `tests/` is for its own cases and what its suites are expected to do, once there are some.
+- `lean/Images/` is its library, `Images`. It may import `Compression`, `Raster` and `Codecs`, and Lean's own library. What is in `Gen/` is generated from the text of the standard. `lean/Heif/` is a library of its own, `Heif`, with AVIF and what of HEIF browsers read, which also imports `Mp4`, and `lean/JpegXl/` another one, `JpegXl`.
+- `crates/images-texts/` reads the texts, and `crates/heif-texts/` and `crates/jxl-texts/` those that are sold, whose sentences stand nowhere in this repository. `spec-data/` has the license of each text that is quoted. `tests/` is for its own cases and what its suites are expected to do, once there are some.
 
 GIF is a service mark of CompuServe, who own the format: [their notice](spec-data/gif89a/1990-07/LICENSE.md).
 

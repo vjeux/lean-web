@@ -253,7 +253,7 @@
     "skia/drawing",
 ]
 # PNG, AVIF and HEIF give their colors as code points of H.273, so it counts here and not with Raster (spec 006 DEC-20).
-"Images" = ["avif", "gif89a", "h273", "iso21496-1", "iso23000-22", "iso23008-12", "sdk-api", "win32-docs"]
+"Images" = ["avif", "gif89a", "h273", "iso18181-1", "iso18181-2", "iso18181-3", "iso21496-1", "iso23000-22", "iso23008-12", "sdk-api", "win32-docs"]
 "PDF" = ["dct-filters", "t4", "t6", "t800", "t803", "t88", "type1"]
 "Codecs" = [
     "ebu-tech-3306",
@@ -619,9 +619,6 @@ rfc8446 = "spec 069 DEC-6: RFC 9846 replaced it in July 2026"
 [held]
 "ISO 21496-1" = "gain maps (spec 066)"
 "ISO/IEC 14496-22" = "Open Font Format, for what OpenType's pages leave out (spec 064)"
-"ISO/IEC 18181-1" = "JPEG XL's codestream (spec 066 FR16)"
-"ISO/IEC 18181-2" = "JPEG XL's file format (spec 066 FR16)"
-"ISO/IEC 18181-3" = "JPEG XL's conformance (spec 066 FR16)"
 
 # Runs of a suite that are for another subsystem than the suite's own, by what they say: `<suite>: <reason>`.
 [runs]

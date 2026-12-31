@@ -1,0 +1,320 @@
+# What makes true here what this text says, and what of it needs nothing: a unit, or a part of it by its place there (`5.3/2`), with its mark
+# (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
+1/1 reader
+1/2 reader
+1/3 reader
+3/1 reader
+3/2 reader
+3/3 reader
+3/4 reader
+3/6 reader
+3/7 reader
+3/9 reader
+3/10 reader
+3/11 reader
+3/13 reader
+3/14 reader
+3/16 reader
+3/17 reader
+3/19 reader
+3/20 reader
+3/22 reader
+3/23 reader
+3/25 reader
+3/26 reader
+3/28 reader
+3/29 reader
+4/1 reader
+4/2 JpegXl.File.read
+4/3 reader
+4/4 JpegXl.File.read
+4/5 JpegXl.File.read
+4/6 JpegXl.File.read
+4/7 reader
+4/8 reader
+4/9 JpegXl.File.read
+4/10 JpegXl.File.read
+4/11 reader
+4/12 reader
+5/1 JpegXl.File.read, JpegXl.boxes
+5/2 JpegXl.File.read, JpegXl.boxes
+5/3 reader
+5/4 reader
+5/5 reader
+5/6 reader
+5/7 JpegXl.File.read
+5/8 JpegXl.File.read
+5/9 JpegXl.File.read
+5/10 JpegXl.File.read
+5/11 reader
+5/12 reader
+5/13 reader
+5/14 reader
+5/15 JpegXl.File.read
+5/16 reader
+5/17 reader
+6/1 JpegXl.bigEndian
+6/2 JpegXl.bigEndian
+6/3 JpegXl.bigEndian
+6/4 JpegXl.bigEndian
+6/5 JpegXl.varint
+6/6 reader
+6/7 reader
+6/8 reader
+6/9 reader
+7/1 reader
+7/2 reader
+7/3 reader
+7/4 reader
+7/5 reader
+7/6 reader
+7/7 reader
+7/8 reader
+7/9 reader
+7/10 reader
+7/11 reader
+7/12 reader
+7/13 reader
+8/1 JpegXl.boxes, JpegXl.Box
+8/2 JpegXl.boxes, JpegXl.Box
+8/3 reader
+8/4 JpegXl.boxes, JpegXl.Box
+8/5 JpegXl.boxes, JpegXl.Box
+8/6 JpegXl.boxes, JpegXl.Box
+8/7 JpegXl.boxes, JpegXl.Box
+8/8 JpegXl.boxes, JpegXl.Box
+8/9 JpegXl.boxes, JpegXl.Box
+8/10 JpegXl.boxes, JpegXl.Box
+8/11 JpegXl.boxes, JpegXl.Box
+8/12 JpegXl.boxes, JpegXl.Box
+8/13 JpegXl.boxes, JpegXl.Box
+8/14 JpegXl.boxes, JpegXl.Box
+8/15 JpegXl.boxes, JpegXl.Box
+8/16 JpegXl.boxes, JpegXl.Box
+8/17 JpegXl.boxes, JpegXl.Box
+8/18 JpegXl.boxes, JpegXl.Box
+8/19 JpegXl.boxes, JpegXl.Box
+8/20 JpegXl.boxes, JpegXl.Box
+8/21 reader
+8/22 reader
+8/23 reader
+9.1/1 JpegXl.File.read, JpegXl.signature
+9.1/2 JpegXl.File.read, JpegXl.signature
+9.1/3 JpegXl.File.read, JpegXl.signature
+9.1/4 JpegXl.File.read, JpegXl.signature
+9.1/5 JpegXl.File.read, JpegXl.signature
+9.1/6 JpegXl.File.read, JpegXl.signature
+9.2/1 JpegXl.File.read, JpegXl.fileType
+9.2/2 JpegXl.File.read, JpegXl.fileType
+9.2/3 JpegXl.File.read, JpegXl.fileType
+9.2/4 JpegXl.File.read, JpegXl.fileType
+9.2/5 JpegXl.File.read, JpegXl.fileType
+9.2/6 JpegXl.File.read, JpegXl.fileType
+9.2/7 JpegXl.File.read, JpegXl.fileType
+9.2/8 JpegXl.File.read, JpegXl.fileType
+9.2/9 reader
+9.3/1 JpegXl.File.read
+9.3/2 JpegXl.File.read
+9.3/3 JpegXl.File.read
+9.3/4 JpegXl.File.read
+9.3/5 JpegXl.File.read
+9.3/6 JpegXl.File, JpegXl.File.decoded
+9.3/7 JpegXl.File, JpegXl.File.decoded
+9.4/1 JpegXl.File.read
+9.4/2 JpegXl.File.read
+9.4/3 out it is for whoever writes a file, and a reader takes any
+9.4/4 reader
+9.5/1 JpegXl.File.read
+9.5/2 JpegXl.File.read
+9.5/3 JpegXl.File.read
+9.5/4 reader
+9.5/5 JpegXl.File, JpegXl.File.read
+9.5/6 JpegXl.File, JpegXl.File.read
+9.5/7 reader
+9.5/8 JpegXl.File.decoded
+9.5/9 out it is for whoever writes a file, and a reader takes any
+9.5/10 reader
+9.6/1 JpegXl.File.read
+9.6/2 out it is for whoever writes a file, and a reader takes any
+9.6/3 JpegXl.File.read
+9.6/4 JpegXl.File.read
+9.6/5 JpegXl.File.read
+9.6/6 reader
+9.7/1 JpegXl.unpacked
+9.7/2 JpegXl.unpacked
+9.7/3 JpegXl.unpacked
+9.7/4 JpegXl.unpacked
+9.7/5 JpegXl.unpacked
+9.7/6 JpegXl.unpacked
+9.8/1 JpegXl.File.read
+9.8/2 reader
+9.8/3 reader
+9.8/4 reader
+9.8/5 out it is for whoever writes a file, and a reader takes any
+9.8/6 out it is for whoever writes a file, and a reader takes any
+9.8/7 reader
+9.8/8 reader
+9.8/9 reader
+9.8/10 reader
+9.8/11 reader
+9.8/12 JpegXl.readIndex, JpegXl.IndexEntry
+9.8/13 JpegXl.readIndex, JpegXl.IndexEntry
+9.8/14 JpegXl.readIndex, JpegXl.IndexEntry
+9.8/15 JpegXl.readIndex, JpegXl.IndexEntry
+9.8/16 JpegXl.readIndex, JpegXl.IndexEntry
+9.8/17 JpegXl.readIndex, JpegXl.IndexEntry
+9.8/18 JpegXl.readIndex, JpegXl.IndexEntry
+9.8/19 JpegXl.readIndex, JpegXl.IndexEntry
+9.8/20 JpegXl.readIndex, JpegXl.IndexEntry
+9.8/21 JpegXl.readIndex, JpegXl.IndexEntry
+9.8/22 JpegXl.readIndex, JpegXl.IndexEntry
+9.8/23 JpegXl.readIndex, JpegXl.IndexEntry
+9.8/24 JpegXl.readIndex, JpegXl.IndexEntry
+9.8/25 JpegXl.readIndex, JpegXl.IndexEntry
+9.8/26 JpegXl.readIndex, JpegXl.IndexEntry
+9.8/27 JpegXl.readIndex, JpegXl.IndexEntry
+9.8/28 JpegXl.readIndex, JpegXl.IndexEntry
+9.8/29 out it is for whoever writes a file, and a reader takes any
+9.8/30 JpegXl.File.read
+9.8/31 reader
+9.8/32 reader
+9.8/33 reader
+9.8/34 reader
+9.8/35 reader
+9.8/36 reader
+9.9/1 JpegXl.File.read
+9.9/2 JpegXl.File.read
+9.9/3 JpegXl.File.read
+9.9/4 out it is for whoever writes a file, and a reader takes any
+9.10/1 JpegXl.File.read
+9.10/2 JpegXl.File.read
+9.10/3 JpegXl.File.read
+9.10/4 JpegXl.File.read
+9.10/5 JpegXl.File.read
+9.10/6 JpegXl.File.read
+9.10/7 JpegXl.File.read
+9.10/8 JpegXl.File.read
+9.10/9 JpegXl.File.read
+9.10/10 JpegXl.File.read
+9.10/11 JpegXl.File.read
+9.10/12 out it is for whoever writes a file, and a reader takes any
+9.10/13 reader
+9.10/14 reader
+9.11/1 JpegXl.File.read
+9.11/2 JpegXl.File.read
+9.11/3 JpegXl.GainBox.read
+9.11/4 JpegXl.GainBox.read
+9.11/5 JpegXl.GainBox.read
+9.11/6 JpegXl.GainBox.read
+9.11/7 JpegXl.GainBox.read
+9.11/8 JpegXl.File.alternate, JpegXl.GainBox.applied
+9.11/9 JpegXl.File.alternate
+9.11/10 JpegXl.File.alternate
+9.11/11 JpegXl.File.alternate
+9.11/12 JpegXl.GainBox.read
+9.11/13 out it is for whoever writes a file, and a reader takes any
+9.11/14 reader
+9.12/1 JpegXl.File.read
+9.12/2 JpegXl.File.read
+9.12/3 JpegXl.Jpeg.readData, JpegXl.Jpeg.Data
+9.12/4 JpegXl.Jpeg.readData, JpegXl.Jpeg.Data
+9.12/5 JpegXl.Jpeg.readData, JpegXl.Jpeg.Data
+9.12/6 JpegXl.Jpeg.readData, JpegXl.Jpeg.Data
+9.12/7 JpegXl.Jpeg.readData, JpegXl.Jpeg.readMarkers
+9.12/8 JpegXl.Jpeg.readData, JpegXl.Jpeg.readMarkers
+9.12/9 JpegXl.Jpeg.readData, JpegXl.Jpeg.readMarkers
+9.12/10 JpegXl.Jpeg.readData
+9.12/11 JpegXl.Jpeg.Quantization, JpegXl.Jpeg.readData
+9.12/12 JpegXl.Jpeg.Codes.read
+9.12/13 JpegXl.Jpeg.Scan, JpegXl.Jpeg.readData
+9.12/14 reader
+9.12/15 reader
+9.12/16 JpegXl.Jpeg.Member, JpegXl.Jpeg.readData
+9.12/17 JpegXl.Jpeg.Scan, JpegXl.Jpeg.readData
+9.12/18 JpegXl.Jpeg.Scan, JpegXl.Jpeg.readData
+9.12/19 JpegXl.Jpeg.sums; issue jpeg-xl-slips
+9.12/20 JpegXl.Jpeg.sums; issue jpeg-xl-slips
+9.12/21 JpegXl.Jpeg.readData, JpegXl.Jpeg.pieces
+9.12/22 JpegXl.Jpeg.readData, JpegXl.Jpeg.pieces
+9.12/23 JpegXl.Jpeg.readData, JpegXl.Jpeg.pieces
+9.12/24 JpegXl.Jpeg.readData, JpegXl.Jpeg.pieces
+9.12/25 JpegXl.Jpeg.readData, JpegXl.Jpeg.pieces
+9.12/26 JpegXl.Jpeg.readData, JpegXl.Jpeg.pieces
+9.12/27 JpegXl.Jpeg.of
+A.1/1 JpegXl.Jpeg.written, JpegXl.Jpeg.Turn.write
+A.1/2 JpegXl.Jpeg.written, JpegXl.Jpeg.Turn.write
+A.1/3 JpegXl.Jpeg.written, JpegXl.Jpeg.Turn.write
+A.1/4 JpegXl.Jpeg.written, JpegXl.Jpeg.Turn.write
+A.1/5 JpegXl.Jpeg.Turn
+A.2/1 head
+A.2/2 JpegXl.Jpeg.Turn.write
+A.2/3 JpegXl.Jpeg.Turn.write
+A.2/4 JpegXl.Jpeg.Turn.write
+A.2/5 JpegXl.Jpeg.partsOf
+A.3/1 head
+A.3/2 JpegXl.Jpeg.Turn.write, JpegXl.Jpeg.group
+A.3/3 JpegXl.Jpeg.Turn.write, JpegXl.Jpeg.group
+A.3/4 JpegXl.Jpeg.Turn.write, JpegXl.Jpeg.group
+A.3/5 JpegXl.Jpeg.Turn.write, JpegXl.Jpeg.group
+A.3/6 JpegXl.Jpeg.Turn.write, JpegXl.Jpeg.group
+A.3/7 JpegXl.Jpeg.Turn.write, JpegXl.Jpeg.group
+A.3/8 JpegXl.Jpeg.Turn.write, JpegXl.Jpeg.group
+A.3/9 JpegXl.Jpeg.Turn.write, JpegXl.Jpeg.group
+A.3/10 JpegXl.Jpeg.Turn.write, JpegXl.Jpeg.group
+A.3/11 JpegXl.Jpeg.Turn.write, JpegXl.Jpeg.group
+A.4/1 head
+A.4/2 JpegXl.Jpeg.Turn.write
+A.4/3 JpegXl.Jpeg.Turn.write
+A.5/1 head
+A.5/2 JpegXl.Jpeg.Turn.write
+A.5/3 JpegXl.Jpeg.Turn.write
+A.5/4 JpegXl.Jpeg.Turn.write
+A.6/1 head
+A.6/2 JpegXl.Jpeg.Turn.write
+A.6/3 JpegXl.Jpeg.Turn.write
+A.6/4 JpegXl.Jpeg.Turn.write
+A.6/5 JpegXl.Jpeg.Turn.write
+A.6/6 JpegXl.Jpeg.Turn.write
+A.6/7 JpegXl.Jpeg.Turn.write
+A.6/8 JpegXl.Jpeg.Turn.write
+A.6/9 JpegXl.Jpeg.Turn.write
+A.6/10 JpegXl.Jpeg.scanData, JpegXl.Jpeg.block
+A.6/11 JpegXl.Jpeg.fill
+A.6/12 JpegXl.Jpeg.block; issue jpeg-xl-slips
+A.6/13 JpegXl.Jpeg.block; issue jpeg-xl-slips
+A.6/14 JpegXl.Jpeg.block, JpegXl.Jpeg.endRun
+A.6/15 JpegXl.Jpeg.partsOf
+A.6/16 reader
+A.6/17 reader
+A.7/1 head
+A.7/2 JpegXl.Jpeg.Turn.write, JpegXl.Jpeg.group
+A.7/3 JpegXl.Jpeg.Turn.write, JpegXl.Jpeg.group
+A.7/4 JpegXl.Jpeg.Turn.write, JpegXl.Jpeg.group
+A.7/5 JpegXl.Jpeg.Turn.write, JpegXl.Jpeg.group
+A.7/6 JpegXl.Jpeg.Turn.write, JpegXl.Jpeg.group
+A.7/7 JpegXl.Jpeg.Turn.write, JpegXl.Jpeg.group
+A.7/8 JpegXl.Jpeg.Turn.write, JpegXl.Jpeg.group
+A.7/9 JpegXl.Jpeg.partsOf
+A.7/10 JpegXl.Jpeg.Turn.write
+A.7/11 JpegXl.Jpeg.partsOf, JpegXl.Jpeg.denominator
+A.7/12 JpegXl.Jpeg.partsOf, JpegXl.Jpeg.denominator
+A.8/1 head
+A.8/2 JpegXl.Jpeg.Turn.write
+A.8/3 JpegXl.Jpeg.Turn.write
+A.9/1 head
+A.9/2 JpegXl.Jpeg.Turn.write
+A.9/3 JpegXl.Jpeg.Turn.write
+A.9/4 JpegXl.Jpeg.Turn.write
+A.9/5 JpegXl.Jpeg.Turn.write
+A.9/6 JpegXl.Jpeg.Turn.write
+A.9/7 JpegXl.Jpeg.Turn.write
+A.9/8 JpegXl.Jpeg.Turn.write
+A.9/9 JpegXl.Jpeg.Turn.write
+A.9/10 JpegXl.Jpeg.Turn.write
+A.10/1 head
+A.10/2 JpegXl.Jpeg.Turn.write; issue jpeg-xl-slips
+A.10/3 JpegXl.Jpeg.Turn.write; issue jpeg-xl-slips
+A.10/4 JpegXl.Jpeg.Turn.write; issue jpeg-xl-slips
+A.11/1 JpegXl.Jpeg.Turn.write
+A.11/2 JpegXl.Jpeg.Turn.write
+A.11/3 JpegXl.Jpeg.Turn.write

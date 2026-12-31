@@ -8,7 +8,7 @@ name = "lean-web"
 defaultTargets = [
   "Protocol", "Ecma", "EcmaEngine", "EcmaParse", "Host", "Intl", "Web", "Node", "Compiled", "Fast", "Closure",
   "Models", "Check", "Logic", "Effects", "React", "Run",
-  "Unicode", "Compression", "Crypto", "Fonts", "Raster", "Images", "Heif", "Shaders", "Codecs", "Mp4", "Net",
+  "Unicode", "Compression", "Crypto", "Fonts", "Raster", "Images", "Heif", "JpegXl", "Shaders", "Codecs", "Mp4", "Net",
   "Wasm", "Pdf",
 ]
 
@@ -182,6 +182,12 @@ name = "Heif"
 srcDir = "subprojects/images/lean"
 globs = ["Heif.+"]
 
+# JPEG XL (spec 066), from ISO/IEC 18181-1 and -2, whose tables whoever builds it has to get.
+[[lean_lib]]
+name = "JpegXl"
+srcDir = "subprojects/images/lean"
+globs = ["JpegXl.+"]
+
 # HTTP/1.1, 2 and 3, QUIC, TLS, DNS, WebSocket, cookies (spec 069).
 [[lean_lib]]
 name = "Net"
@@ -306,3 +312,9 @@ root = "Run.InterfacesMain"
 name = "lean-web-heif"
 srcDir = "subprojects/images/lean"
 root = "Heif.Run.Main"
+
+# JPEG XL.
+[[lean_exe]]
+name = "lean-web-jxl"
+srcDir = "subprojects/images/lean"
+root = "JpegXl.Run.Main"

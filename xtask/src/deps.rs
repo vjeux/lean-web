@@ -28,6 +28,7 @@ const GRAPH: &[(&str, &[&str])] = &[
     ("Images", &["Compression", "Raster", "Codecs"]),
     ("Mp4", &["Raster", "Codecs"]),
     ("Heif", &["Images", "Mp4"]),
+    ("JpegXl", &["Images", "Heif"]),
     ("Shaders", &["Raster"]),
     ("Net", &["Compression", "Crypto"]),
     ("Pdf", &["Unicode", "Compression", "Crypto", "Fonts", "Raster", "Images"]),
@@ -438,6 +439,7 @@ mod tests {
             ("Images", "Compression Raster Codecs Crypto"),
             ("Mp4", "Raster Codecs Compression Crypto"),
             ("Heif", "Images Mp4 Compression Raster Codecs Crypto"),
+            ("JpegXl", "Images Heif Mp4 Compression Raster Codecs Crypto"),
             ("Shaders", "Raster"),
             ("Net", "Compression Crypto"),
             ("Pdf", "Unicode Compression Crypto Fonts Raster Images Codecs"),
@@ -461,7 +463,7 @@ mod tests {
         ] {
             assert_eq!(allowed(library), may.split_whitespace().collect(), "for {library}");
         }
-        assert_eq!(GRAPH.len(), 30);
+        assert_eq!(GRAPH.len(), 31);
     }
 
     /// spec 003 FR2, spec 060 FR9: what a sub-project may import is what the spec's list says, read from the spec: "`Fonts`:

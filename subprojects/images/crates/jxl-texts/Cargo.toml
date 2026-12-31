@@ -1,0 +1,21 @@
+[package]
+name = "jxl-texts"
+description = "The text of JPEG XL: its tables of numbers as Lean (spec 066 FR16)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[package.metadata.gen]
+writes = "lean/JpegXl/Gen/"
+reads = ["adobe-core14-metrics", "adobe-glyph-list", "encoding", "iso18181-1"]
+
+[dependencies]
+anyhow.workspace = true
+codecs-notation = { path = "../../../codecs/crates/codecs-notation" }
+generated.workspace = true
+versions.workspace = true
+
+[lints]
+workspace = true

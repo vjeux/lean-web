@@ -1,0 +1,1210 @@
+# What makes true here what this text says, and what of it needs nothing: a unit, or a part of it by its place there (`5.3/2`), with its mark
+# (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
+1/1 reader
+1/2 reader
+1/3 reader
+1/4 reader
+1/5 reader
+3.1/1 reader
+3.1/2 reader
+3.1/3 reader
+3.1/4 reader
+3.1/6 reader
+3.1/7 reader
+3.1/9 reader
+3.1/10 reader
+3.1/12 reader
+3.1/13 reader
+3.1/15 reader
+3.1/16 reader
+3.1/18 reader
+3.1/19 reader
+3.2/2 reader
+3.2/3 reader
+3.2/5 reader
+3.2/6 reader
+3.2/8 reader
+3.2/9 reader
+3.2/11 reader
+3.2/12 reader
+3.2/14 reader
+3.2/15 reader
+3.2/17 reader
+3.2/18 reader
+3.2/20 reader
+3.2/21 reader
+3.2/23 reader
+3.2/24 reader
+3.2/26 reader
+3.2/27 reader
+3.2/29 reader
+3.2/30 reader
+3.2/32 reader
+3.2/33 reader
+3.2/35 reader
+3.2/36 reader
+3.2/38 reader
+3.2/39 reader
+3.2/41 reader
+3.2/42 reader
+3.2/44 reader
+3.2/45 reader
+3.2/47 reader
+3.2/48 reader
+3.3/2 reader
+3.3/3 reader
+3.3/5 reader
+3.3/6 reader
+3.3/8 reader
+3.3/9 reader
+3.3/11 reader
+3.3/12 reader
+3.3/14 reader
+3.3/15 reader
+3.3/17 reader
+3.3/18 reader
+3.3/20 reader
+3.3/21 reader
+3.3/23 reader
+3.3/24 reader
+3.3/26 reader
+3.3/27 reader
+3.3/29 reader
+3.3/30 reader
+3.3/32 reader
+3.3/33 reader
+3.3/35 reader
+3.3/36 reader
+3.3/38 reader
+3.3/39 reader
+3.3/41 reader
+3.3/42 reader
+3.3/44 reader
+3.3/45 reader
+3.3/47 reader
+3.3/48 reader
+3.3/50 reader
+3.3/51 reader
+3.4/2 reader
+3.4/3 reader
+3.4/5 reader
+3.4/6 reader
+3.4/8 reader
+3.4/9 reader
+3.4/11 reader
+3.4/12 reader
+3.4/14 reader
+3.4/15 reader
+3.4/17 reader
+3.4/18 reader
+3.4/20 reader
+3.4/21 reader
+3.4/23 reader
+3.4/24 reader
+3.4/26 reader
+3.4/27 reader
+3.4/29 reader
+3.4/30 reader
+3.5/1 reader
+4.1/1 reader
+4.2/1 JpegXl.signed, JpegXl.binary16, JpegXl.narrow, JpegXl.ceilLog2, JpegXl.Real.pow, JpegXl.Real.erf
+4.3/1 reader
+4.3/2 reader
+4.3/3 reader
+4.3/4 reader
+4.3/5 reader
+4.3/6 reader
+4.4/1 reader
+4.4/2 reader
+4.4/3 reader
+4.4/4 reader
+4.4/5 reader
+4.4/6 reader
+4.4/7 reader
+4.4/8 reader
+4.4/9 reader
+4.4/10 reader
+4.4/11 reader
+5.1/1 reader
+5.1/2 reader
+5.1/3 reader
+5.1/4 reader
+5.1/5 reader
+5.1/6 reader
+5.1/7 reader
+5.1/8 reader
+5.1/9 reader
+5.2/1 reader
+5.2/2 JpegXl.mirror, JpegXl.Plane.near
+5.2/3 JpegXl.mirror, JpegXl.Plane.near
+5.3/1 JpegXl.Coded.readGroup, JpegXl.Blocks.ofGroup
+5.3/2 JpegXl.Coded.readGroup, JpegXl.Blocks.ofGroup
+5.3/3 JpegXl.Header.width, JpegXl.Plane.cut
+5.3/4 JpegXl.Header.group
+5.3/5 JpegXl.Header.lowGroups, JpegXl.Blocks.readLow
+5.3/6 reader
+5.3/7 JpegXl.readContents
+5.3/8 JpegXl.readContents
+5.4/1 reader
+5.4/2 reader
+5.4/3 reader
+5.4/4 JpegXl.u, JpegXl.bytesUp
+5.4/5 JpegXl.u, JpegXl.bytesUp
+5.4/6 reader
+7/1 reader
+7/2 reader
+7/3 reader
+A.1/1 JpegXl.readCodestream, JpegXl.readFrames
+A.1/2 JpegXl.readCodestream, JpegXl.readFrames
+A.1/3 JpegXl.readCodestream, JpegXl.readFrames
+A.1/4 JpegXl.readPreview
+A.2/1 reader
+A.2/2 reader
+A.2/3 reader
+A.2/4 reader
+A.2/5 reader
+A.2/6 reader
+A.2/7 reader
+A.2/8 reader
+A.2/9 reader
+A.2/10 reader
+A.2/11 reader
+A.2/12 reader
+B.1/1 reader
+B.1/2 reader
+B.1/3 reader
+B.1/4 reader
+B.1/5 reader
+B.1/6 JpegXl.Image.read, JpegXl.Header.read
+B.1/7 JpegXl.Image.read, JpegXl.Header.read
+B.1/8 JpegXl.Image.read, JpegXl.Header.read
+B.1/9 JpegXl.Image.read, JpegXl.Header.read
+B.1/10 JpegXl.Image.read, JpegXl.Header.read
+B.1/11 JpegXl.Image.read, JpegXl.Header.read
+B.1/12 JpegXl.Image.read, JpegXl.Header.read
+B.1/13 reader
+B.1.1/1 JpegXl.Image.read, JpegXl.Header.read
+B.1.1/2 JpegXl.Image.read, JpegXl.Header.read
+B.1.1/3 JpegXl.Image.read, JpegXl.Header.read
+B.1.1/4 JpegXl.Image.read, JpegXl.Header.read
+B.1.1/5 JpegXl.Image.read, JpegXl.Header.read
+B.1.2/1 JpegXl.Image, JpegXl.Header
+B.1.2/2 JpegXl.Image, JpegXl.Header
+B.1.2/3 JpegXl.Image, JpegXl.Header
+B.2.1/1 JpegXl.u, JpegXl.bytesUp
+B.2.1/2 JpegXl.u, JpegXl.bytesUp
+B.2.1/3 JpegXl.u, JpegXl.bytesUp
+B.2.1/4 JpegXl.u, JpegXl.bytesUp
+B.2.2/1 reader
+B.2.2/2 reader
+B.2.2/3 JpegXl.u32, JpegXl.Way
+B.2.2/4 JpegXl.u32, JpegXl.Way
+B.2.2/5 JpegXl.u32, JpegXl.Way
+B.2.2/6 JpegXl.u32, JpegXl.Way
+B.2.2/7 JpegXl.u32, JpegXl.Way
+B.2.2/8 JpegXl.u32, JpegXl.Way
+B.2.2/9 JpegXl.u32, JpegXl.Way
+B.2.2/10 JpegXl.u32, JpegXl.Way
+B.2.2/11 reader
+B.2.2/12 JpegXl.u32
+B.2.2/13 JpegXl.u32
+B.2.3/1 JpegXl.u64, JpegXl.u64More
+B.2.3/2 JpegXl.u64, JpegXl.u64More
+B.2.3/3 JpegXl.u64, JpegXl.u64More
+B.2.4/1 JpegXl.f16, JpegXl.binary16
+B.2.4/2 JpegXl.f16, JpegXl.binary16
+B.2.4/3 JpegXl.f16, JpegXl.binary16
+B.2.4/4 reader
+B.2.5/1 JpegXl.bool
+B.2.6/1 JpegXl.enum
+B.2.6/2 JpegXl.enum
+B.2.6/3 reader
+B.2.6/4 JpegXl.Colors.places, JpegXl.Colors.read
+B.2.6/5 reader
+B.2.6/6 reader
+B.2.7/1 JpegXl.toByte
+B.2.7/2 JpegXl.toByte
+B.2.7/3 reader
+B.3/1 JpegXl.extensions
+B.3/2 JpegXl.extensions
+B.3/3 JpegXl.extensions
+B.3/4 JpegXl.extensions
+B.3/5 JpegXl.extensions
+B.3/6 JpegXl.extensions
+C.1/1 reader
+C.1/2 reader
+C.1/3 JpegXl.Coder.start
+C.1/4 reader
+C.1/5 reader
+C.1/6 reader
+C.1/7 JpegXl.Coder, JpegXl.Lz77
+C.1/8 JpegXl.Coder, JpegXl.Lz77
+C.1/9 JpegXl.Coder, JpegXl.Lz77
+C.1/10 JpegXl.Coder, JpegXl.Lz77
+C.1/11 JpegXl.Coder, JpegXl.Lz77
+C.1/12 JpegXl.Coder, JpegXl.Lz77
+C.1/13 JpegXl.Coder, JpegXl.Lz77
+C.1/14 JpegXl.State, JpegXl.Coder.start
+C.1/15 JpegXl.State, JpegXl.Coder.start
+C.1/16 JpegXl.Code, JpegXl.Coder
+C.1/17 JpegXl.Ans, JpegXl.Coder
+C.1/18 JpegXl.Ans, JpegXl.Coder
+C.1/19 JpegXl.Ans, JpegXl.Coder
+C.1/20 JpegXl.Ans, JpegXl.Coder
+C.1/21 JpegXl.State
+C.1/22 reader
+C.2.1/1 reader
+C.2.1/2 reader
+C.2.1/3 JpegXl.coder, JpegXl.readCoder
+C.2.1/4 JpegXl.coder, JpegXl.readCoder
+C.2.1/5 JpegXl.coder, JpegXl.readCoder
+C.2.1/6 JpegXl.coder, JpegXl.readCoder
+C.2.1/7 JpegXl.coder, JpegXl.readCoder
+C.2.1/8 JpegXl.coder, JpegXl.readCoder
+C.2.1/9 JpegXl.coder, JpegXl.readCoder
+C.2.1/10 JpegXl.coder, JpegXl.readCoder
+C.2.1/11 JpegXl.coder, JpegXl.readCoder
+C.2.1/12 JpegXl.coder, JpegXl.readCoder
+C.2.1/13 JpegXl.coder, JpegXl.readCoder
+C.2.2/1 reader
+C.2.2/2 reader
+C.2.2/3 reader
+C.2.2/4 JpegXl.counted
+C.2.2/5 JpegXl.counted
+C.2.2/6 JpegXl.coder, JpegXl.readClusters
+C.2.2/7 JpegXl.coder, JpegXl.readClusters
+C.2.2/8 JpegXl.coder, JpegXl.readClusters
+C.2.2/9 JpegXl.coder, JpegXl.readClusters
+C.2.2/10 JpegXl.coder, JpegXl.readClusters
+C.2.2/11 JpegXl.coder, JpegXl.readClusters
+C.2.2/12 JpegXl.coder, JpegXl.readClusters
+C.2.2/13 JpegXl.coder, JpegXl.readClusters
+C.2.2/14 JpegXl.toFront
+C.2.3/1 JpegXl.Hybrid.read
+C.2.3/2 JpegXl.Hybrid.read
+C.2.4/1 reader
+C.2.4/2 JpegXl.coder
+C.2.4/3 JpegXl.coder
+C.2.4/4 JpegXl.Coder.token, JpegXl.coder
+C.2.4/5 JpegXl.Coder.token, JpegXl.coder
+C.2.4/6 JpegXl.Coder.token, JpegXl.coder
+C.2.5/1 JpegXl.shares, JpegXl.Ans
+C.2.5/2 reader
+C.2.5/3 JpegXl.shares, JpegXl.u8, JpegXl.logCount
+C.2.5/4 JpegXl.shares, JpegXl.u8, JpegXl.logCount
+C.2.5/5 JpegXl.shares, JpegXl.u8, JpegXl.logCount
+C.2.6/1 JpegXl.Ans.of
+C.2.6/2 JpegXl.Ans.of
+C.2.6/3 JpegXl.Coder.token
+C.2.6/4 JpegXl.Coder.token
+C.3.1/1 JpegXl.Coder.token, JpegXl.Coder.uint
+C.3.1/2 JpegXl.Coder.token, JpegXl.Coder.uint
+C.3.1/3 JpegXl.Coder.token, JpegXl.Coder.uint
+C.3.1/4 JpegXl.Coder.token, JpegXl.Coder.uint
+C.3.2/1 JpegXl.State, JpegXl.Coder.start
+C.3.2/2 JpegXl.State, JpegXl.Coder.start
+C.3.2/3 JpegXl.Coder.finish
+C.3.2/4 JpegXl.Coder.token
+C.3.2/5 JpegXl.Coder.token
+C.3.2/6 JpegXl.Coder.token
+C.3.3/1 JpegXl.Coder.uint, JpegXl.Coder.start
+C.3.3/2 JpegXl.Hybrid.number, JpegXl.Coder.uint, JpegXl.Coder.copied, JpegXl.Gen.kSpecialDistances
+C.3.3/3 reader
+D.1/1 JpegXl.Image.read
+D.1/2 JpegXl.Image.read
+D.1/3 JpegXl.Image.read
+D.2/1 JpegXl.Size.read, JpegXl.Size.by
+D.2/2 JpegXl.Size.read, JpegXl.Size.by
+D.2/3 JpegXl.widthFor
+D.2/4 JpegXl.widthFor
+D.2/5 JpegXl.widthFor
+D.2/6 reader
+D.3.1/1 JpegXl.Image.read
+D.3.1/2 JpegXl.Image.read
+D.3.1/3 JpegXl.Image.intrinsic?
+D.3.1/4 JpegXl.Image.read, JpegXl.Header.read
+D.3.1/5 JpegXl.Image.read, JpegXl.Header.read
+D.3.1/6 JpegXl.Image.isNarrow, JpegXl.Level.allows
+D.3.1/7 JpegXl.Image.isNarrow, JpegXl.Level.allows
+D.3.1/8 JpegXl.narrow, JpegXl.readChannel, JpegXl.Transform.undo
+D.3.1/9 reader
+D.3.1/10 JpegXl.Image.read
+D.3.1/11 JpegXl.Image.read
+D.3.1/12 JpegXl.Image.read
+D.3.1/13 reader
+D.3.1/14 reader
+D.3.1/15 JpegXl.Image.coding
+D.3.1/16 JpegXl.Image.coding
+D.3.1/17 JpegXl.Image.coding
+D.3.1/18 JpegXl.Tone
+D.3.1/19 reader
+D.3.1/20 reader
+D.3.1/21 JpegXl.Image.read
+D.3.1/22 JpegXl.Image.read
+D.3.2/1 JpegXl.Image.turn, JpegXl.Decoded.turned
+D.3.2/2 reader
+D.3.2/3 JpegXl.Image.turn
+D.3.3/1 JpegXl.Size.readPreview, JpegXl.Size.by
+D.3.3/2 JpegXl.Size.readPreview, JpegXl.Size.by
+D.3.3/3 JpegXl.Size.readPreview, JpegXl.Size.by
+D.3.3/4 JpegXl.Size.readPreview, JpegXl.Size.by
+D.3.3/5 JpegXl.Size.readPreview, JpegXl.Size.by
+D.3.4/1 JpegXl.Animation.read
+D.3.4/2 JpegXl.Animation.read
+D.3.4/3 JpegXl.Decoded.times
+D.3.4/4 JpegXl.Animation
+D.3.4/5 JpegXl.Header.read
+D.3.4/6 JpegXl.Decoded.times
+D.3.4/7 JpegXl.readFrames
+D.3.5/1 JpegXl.Depth.read
+D.3.5/2 JpegXl.Depth.read
+D.3.5/3 JpegXl.Depth.real, JpegXl.readFrame
+D.3.5/4 JpegXl.readFrame
+D.3.5/5 JpegXl.Depth
+D.3.5/6 JpegXl.Depth
+D.3.5/7 JpegXl.Depth.read
+D.3.5/8 JpegXl.Depth.real
+D.3.5/9 JpegXl.Depth.real
+D.3.5/10 JpegXl.Depth.real
+D.3.5/11 JpegXl.Depth.real
+D.3.5/12 JpegXl.Depth.read
+D.3.5/13 JpegXl.Depth.real
+D.3.5/14 reader
+D.3.6/1 JpegXl.ExtraChannel.read
+D.3.6/2 JpegXl.ExtraChannel.read
+D.3.6/3 JpegXl.Extra, JpegXl.ExtraChannel.read
+D.3.6/4 JpegXl.Extra, JpegXl.ExtraChannel.read
+D.3.6/5 reader
+D.3.6/6 JpegXl.globalChannels
+D.3.6/7 JpegXl.globalChannels
+D.3.6/8 JpegXl.Header.read
+D.3.6/9 reader
+D.3.6/10 JpegXl.readName
+E.1/1 reader
+E.1/2 reader
+E.1/3 reader
+E.1/4 reader
+E.1/5 reader
+E.1/6 reader
+E.1/7 reader
+E.1/8 reader
+E.1/9 JpegXl.Image.coding
+E.1/10 JpegXl.Image.coding
+E.1/11 JpegXl.Image.coding
+E.1/12 JpegXl.Image.coding
+E.1/13 JpegXl.readFrames, JpegXl.Image.recolored
+E.1/14 JpegXl.Image.coding
+E.1/15 out it says what others may consider
+E.1/16 JpegXl.Image.coding
+E.1/17 JpegXl.Image.coding
+E.1/18 JpegXl.Image.coding
+E.1/19 JpegXl.Colors
+E.1/20 JpegXl.Decoded.icc?
+E.1/21 out it is for whoever writes a file, and a reader takes any
+E.1/22 out it is for whoever writes a file, and a reader takes any
+E.1/23 out it is for whoever writes a file, and a reader takes any
+E.1/24 JpegXl.Opsin.light
+E.1/25 out it says what others may consider
+E.1/26 out it says what others may consider
+E.2/1 JpegXl.Colors.read
+E.2/2 JpegXl.Colors.read
+E.2/3 JpegXl.Colors.read
+E.2/4 JpegXl.Colors.read
+E.2/5 JpegXl.Colors.read, JpegXl.readCodestream
+E.2/6 JpegXl.Colors.read, JpegXl.readCodestream
+E.2/7 out it is for whoever writes a file, and a reader takes any
+E.2/8 JpegXl.Colors
+E.2/9 JpegXl.Point.read
+E.2/10 JpegXl.Point.read
+E.2/11 reader
+E.2/12 JpegXl.Colors.read, JpegXl.Colors.isGray
+E.2/13 JpegXl.Colors.places
+E.2/14 JpegXl.Colors.places
+E.2/15 reader
+E.2/16 JpegXl.Colors.places
+E.2/17 JpegXl.Colors.places
+E.2/18 reader
+E.2/19 reader
+E.2/20 JpegXl.Shade.written, JpegXl.Colors.shade
+E.2/21 reader
+E.2/22 JpegXl.Shade.coded, JpegXl.Colors.shade
+E.2/23 JpegXl.Shade.coded, JpegXl.Colors.shade
+E.2/24 JpegXl.Shade.coded, JpegXl.Colors.shade
+E.2/25 JpegXl.Colors.read
+E.2/26 JpegXl.Shade.written, JpegXl.Colors.shade
+E.2/27 JpegXl.Shade.written, JpegXl.Colors.shade
+E.2/28 JpegXl.Colors.read
+E.2/29 JpegXl.Colors.intent
+E.2/30 reader
+E.3/1 JpegXl.Tone.read
+E.3/2 JpegXl.Tone.read
+E.3/3 JpegXl.Tone.read
+E.3/4 JpegXl.Opsin.light, JpegXl.Colors.shade
+E.3/5 JpegXl.Tone.read
+E.3/6 reader
+E.3/7 JpegXl.Tone
+E.3/8 JpegXl.Tone.read
+E.3/9 JpegXl.Tone.read
+E.4/1 JpegXl.Icc.decode, JpegXl.readIcc
+E.4/2 JpegXl.Icc.decode, JpegXl.readIcc
+E.4.1/1 JpegXl.readIcc
+E.4.1/2 JpegXl.readIcc
+E.4.1/3 JpegXl.readIcc
+E.4.1/4 JpegXl.readIcc
+E.4.1/5 JpegXl.readIcc
+E.4.1/6 JpegXl.iccContext
+E.4.2/1 JpegXl.Icc.decode
+E.4.2/2 JpegXl.Icc.decode
+E.4.2/3 JpegXl.Icc.decode
+E.4.2/4 JpegXl.Icc.decode
+E.4.2/5 JpegXl.Icc.decode
+E.4.2/6 JpegXl.Icc.decode
+E.4.2/7 JpegXl.Icc.decode
+E.4.2/8 JpegXl.Icc.decode
+E.4.2/9 JpegXl.Icc.decode
+E.4.2/10 JpegXl.Icc.decode
+E.4.2/11 JpegXl.Icc.decode
+E.4.2/12 JpegXl.Icc.decode
+E.4.2/13 JpegXl.Icc.decode
+E.4.2/14 JpegXl.Icc.decode
+E.4.2/15 JpegXl.Icc.decode
+E.4.2/16 JpegXl.Icc.decode
+E.4.2/17 JpegXl.Icc.decode
+E.4.2/18 JpegXl.Icc.decode
+E.4.2/19 JpegXl.Icc.decode
+E.4.2/20 JpegXl.Icc.decode
+E.4.2/21 JpegXl.Icc.decode
+E.4.2/22 JpegXl.Icc.decode
+E.4.2/23 JpegXl.Icc.decode
+E.4.3/1 JpegXl.Icc.decode, JpegXl.Icc.predicted
+E.4.3/2 JpegXl.Icc.decode, JpegXl.Icc.predicted
+E.4.3/3 JpegXl.Icc.decode, JpegXl.Icc.predicted
+E.4.3/4 JpegXl.Icc.decode, JpegXl.Icc.predicted
+E.4.3/5 JpegXl.Icc.decode, JpegXl.Icc.predicted
+E.4.3/6 JpegXl.Icc.decode, JpegXl.Icc.predicted
+E.4.3/7 JpegXl.Icc.decode, JpegXl.Icc.predicted
+E.4.4/1 JpegXl.Icc.tags, JpegXl.Icc.decode
+E.4.4/2 JpegXl.Icc.tags, JpegXl.Icc.decode
+E.4.4/3 JpegXl.Icc.tags, JpegXl.Icc.decode
+E.4.4/4 JpegXl.Icc.tags, JpegXl.Icc.decode
+E.4.4/5 JpegXl.Icc.tags, JpegXl.Icc.decode
+E.4.4/6 JpegXl.Icc.tags, JpegXl.Icc.decode
+E.4.4/7 JpegXl.Icc.tags, JpegXl.Icc.decode
+E.4.4/8 JpegXl.Icc.tags, JpegXl.Icc.decode
+E.4.4/9 JpegXl.Icc.tags, JpegXl.Icc.decode
+E.4.4/10 JpegXl.Icc.tags, JpegXl.Icc.decode
+E.4.5/1 JpegXl.Icc.decode
+E.4.5/2 JpegXl.Icc.decode
+E.4.5/3 JpegXl.Icc.shuffled
+E.4.5/4 JpegXl.Icc.shuffled
+E.4.5/5 JpegXl.Icc.shuffled
+E.4.5/6 JpegXl.Icc.shuffled
+E.4.5/7 JpegXl.Icc.shuffled
+E.4.5/8 JpegXl.Icc.content
+E.4.5/9 JpegXl.Icc.content
+F.1/1 JpegXl.readFrames, JpegXl.readSections
+F.1/2 JpegXl.readFrames, JpegXl.readSections
+F.1/3 JpegXl.readFrames, JpegXl.readSections
+F.1/4 reader
+F.1/5 reader
+F.1/6 reader
+F.1/7 reader
+F.1/8 JpegXl.readSections
+F.1/9 JpegXl.readContents
+F.1/10 JpegXl.readContents
+F.1/11 JpegXl.Header.read
+F.1/12 reader
+F.1/13 JpegXl.Header.codedWidth, JpegXl.Header.codedHeight
+F.1/14 JpegXl.Header.codedWidth, JpegXl.Header.codedHeight
+F.1/15 JpegXl.Header.groups, JpegXl.Header.lowGroups
+F.1/16 reader
+F.2/1 JpegXl.Header.read
+F.2/2 JpegXl.Header.read
+F.2/3 JpegXl.Header.isShown
+F.2/4 JpegXl.Header.isFull
+F.2/5 JpegXl.Header.resets
+F.2/6 JpegXl.Header.canReference
+F.2/7 JpegXl.Sort_, JpegXl.Header.read
+F.2/8 JpegXl.Sort_, JpegXl.Header.read
+F.2/9 JpegXl.Sort_, JpegXl.Header.read
+F.2/10 JpegXl.Sort_, JpegXl.Header.read
+F.2/11 reader
+F.2/12 reader
+F.2/13 JpegXl.Header.hasNoise, JpegXl.Header.hasPatches, JpegXl.Header.hasSplines, JpegXl.Header.usesLowFrequencyFrame, JpegXl.Header.skipsSmoothing
+F.2/14 JpegXl.Header.hasNoise, JpegXl.Header.hasPatches, JpegXl.Header.hasSplines, JpegXl.Header.usesLowFrequencyFrame, JpegXl.Header.skipsSmoothing
+F.2/15 reader
+F.2/16 reader
+F.2/17 reader
+F.2/18 reader
+F.2/19 JpegXl.Image.recolored
+F.2/20 JpegXl.Coded.undone
+F.2/21 JpegXl.Coded.undone
+F.2/22 JpegXl.Coded.undone
+F.2/23 JpegXl.Header.chromaShift
+F.2/24 JpegXl.Header.chromaShift
+F.2/25 JpegXl.Header.chromaShift
+F.2/26 JpegXl.globalChannels, JpegXl.Header.read
+F.2/27 JpegXl.globalChannels, JpegXl.Header.read
+F.2/28 JpegXl.Header.read
+F.2/29 JpegXl.Coded.readGroup, JpegXl.readCoefficients
+F.2/30 JpegXl.Coded.readGroup, JpegXl.readCoefficients
+F.2/31 JpegXl.readFrame
+F.2/32 JpegXl.Header.group
+F.2/33 JpegXl.Header.read
+F.2/34 JpegXl.Header.read
+F.2/35 JpegXl.Passes.read
+F.2/36 JpegXl.Passes.read
+F.2/37 JpegXl.Passes.read
+F.2/38 JpegXl.Passes.read
+F.2/39 JpegXl.Passes.read
+F.2/40 JpegXl.Passes.shift, JpegXl.readCoefficients
+F.2/41 JpegXl.Passes.shift, JpegXl.readCoefficients
+F.2/42 JpegXl.Passes.read
+F.2/43 JpegXl.Passes.read
+F.2/44 JpegXl.Passes.read
+F.2/45 JpegXl.readSections
+F.2/46 JpegXl.readFrames
+F.2/47 JpegXl.readFrames
+F.2/48 JpegXl.readFrames
+F.2/49 JpegXl.readFrames
+F.2/50 JpegXl.Header.read
+F.2/51 JpegXl.blended, JpegXl.laid
+F.2/52 JpegXl.blended, JpegXl.laid
+F.2/53 JpegXl.blended, JpegXl.laid
+F.2/54 JpegXl.Blending.read
+F.2/55 JpegXl.Blending.read
+F.2/56 JpegXl.Blending.read
+F.2/57 JpegXl.blended, JpegXl.readFrames
+F.2/58 JpegXl.blended, JpegXl.readFrames
+F.2/59 JpegXl.blended, JpegXl.readFrames
+F.2/60 JpegXl.blended, JpegXl.readFrames
+F.2/61 JpegXl.Mix.of, JpegXl.blended
+F.2/62 JpegXl.Mix.of, JpegXl.blended
+F.2/63 JpegXl.Mix.of, JpegXl.blended
+F.2/64 JpegXl.Decoded.times
+F.2/65 JpegXl.readFrames
+F.2/66 JpegXl.readFrames
+F.2/67 JpegXl.Decoded.times
+F.2/68 JpegXl.Shown.code
+F.2/69 JpegXl.Shown.code
+F.2/70 out it is for whoever writes a file, and a reader takes any
+F.2/71 JpegXl.readFrames
+F.2/72 JpegXl.Header.read
+F.2/73 reader
+F.2/74 reader
+F.2/75 JpegXl.readName
+F.2/76 reader
+F.3.1/1 reader
+F.3.1/2 JpegXl.readContents
+F.3.1/3 JpegXl.readContents
+F.3.1/4 JpegXl.section_
+F.3.1/5 JpegXl.readContents, JpegXl.readSections
+F.3.1/6 JpegXl.readContents, JpegXl.readSections
+F.3.1/7 JpegXl.readContents, JpegXl.readSections
+F.3.1/8 JpegXl.readContents, JpegXl.readSections
+F.3.1/9 JpegXl.readContents, JpegXl.readSections
+F.3.1/10 JpegXl.readContents, JpegXl.readSections
+F.3.1/11 JpegXl.readContents, JpegXl.readSections
+F.3.1/12 reader
+F.3.1/13 JpegXl.readContents
+F.3.1/14 JpegXl.readContents
+F.3.1/15 reader
+F.3.2/1 reader
+F.3.2/2 JpegXl.permutation
+F.3.2/3 JpegXl.permutation
+F.3.2/4 JpegXl.permutation
+F.3.2/5 JpegXl.permutation
+F.3.2/6 JpegXl.permutation
+F.3.2/7 JpegXl.permutation
+F.3.2/8 JpegXl.permutation
+F.3.2/9 JpegXl.permutation
+F.3.2/10 JpegXl.permutation
+F.3.3/1 JpegXl.readContents
+F.3.3/2 JpegXl.readContents
+F.3.3/3 JpegXl.readContents
+F.3.3/4 JpegXl.readContents
+F.3.3/5 JpegXl.readContents
+F.3.3/6 JpegXl.readContents
+F.3.3/7 JpegXl.readContents
+G.1.1/1 JpegXl.Global.read
+G.1.1/2 JpegXl.Global.read
+G.1.2/1 JpegXl.readLowFactors
+G.1.2/2 JpegXl.readLowFactors
+G.1.2/3 JpegXl.readLowFactors
+G.1.2/4 JpegXl.readLowFactors
+G.1.3/1 JpegXl.Global.read
+G.1.3/2 JpegXl.Global.read
+G.1.3/3 JpegXl.globalChannels
+G.1.3/4 JpegXl.globalChannels
+G.1.3/5 JpegXl.globalChannels
+G.1.3/6 JpegXl.globalChannels, JpegXl.readFrame
+G.1.3/7 JpegXl.globalChannels, JpegXl.readFrame
+G.1.3/8 JpegXl.globalChannels, JpegXl.readFrame
+G.1.3/9 JpegXl.Coded.first, JpegXl.Global.read
+G.1.3/10 JpegXl.Coded.first, JpegXl.Global.read
+G.1.3/11 JpegXl.Coded.first, JpegXl.Global.read
+G.1.3/12 reader
+G.1.3/13 reader
+G.1.3/14 reader
+G.1.3/15 reader
+G.2.1/1 reader
+G.2.1/2 JpegXl.readSections
+G.2.1/3 JpegXl.readSections
+G.2.2/1 JpegXl.readSections, JpegXl.Blocks.new
+G.2.2/2 JpegXl.Blocks.new, JpegXl.BlockContexts.of
+G.2.2/3 JpegXl.Blocks.readLow
+G.2.2/4 JpegXl.Blocks.readLow
+G.2.2/5 JpegXl.Blocks.readLow
+G.2.3/1 JpegXl.Coded.readGroup, JpegXl.readSections
+G.2.3/2 JpegXl.Coded.readGroup, JpegXl.readSections
+G.2.3/3 reader
+G.2.4/1 JpegXl.Blocks.readMetadata
+G.2.4/2 JpegXl.Blocks.readMetadata
+G.2.4/3 JpegXl.Blocks.readMetadata
+G.2.4/4 JpegXl.Blocks.readMetadata
+G.2.4/5 JpegXl.Blocks.readMetadata
+G.2.4/6 JpegXl.Blocks.readMetadata
+G.2.4/7 JpegXl.Blocks.readMetadata
+G.2.4/8 JpegXl.Blocks.readMetadata
+G.2.4/9 JpegXl.Blocks.readMetadata
+G.2.4/10 JpegXl.Blocks.readMetadata
+G.3/1 JpegXl.readSections
+G.3/2 JpegXl.readSections
+G.4.1/1 reader
+G.4.1/2 JpegXl.readSections
+G.4.1/3 JpegXl.readSections
+G.4.2/1 JpegXl.Coded.readGroup
+G.4.2/2 JpegXl.readSections
+G.4.2/3 JpegXl.readSections
+G.4.2/4 JpegXl.readSections
+G.4.2/5 reader
+G.4.2/6 JpegXl.Coded.readGroup
+G.4.2/7 JpegXl.Coded.readGroup
+G.4.2/8 JpegXl.Coded.undone, JpegXl.readFrame
+G.4.2/9 JpegXl.readFrame, JpegXl.Depth.real
+G.4.2/10 JpegXl.readFrame, JpegXl.Depth.real
+G.4.2/11 JpegXl.readFrame, JpegXl.Depth.real
+H.1/1 reader
+H.1/2 reader
+H.1/3 reader
+H.1/4 reader
+H.1/5 JpegXl.globalChannels
+H.1/6 JpegXl.readCoded
+H.1/7 JpegXl.Channel, JpegXl.Channels
+H.1/8 JpegXl.Channel, JpegXl.Channels
+H.1/9 JpegXl.Transform.shape
+H.1/10 JpegXl.Transform.shape
+H.1/11 JpegXl.Channel, JpegXl.globalChannels, JpegXl.Transform.shape
+H.1/12 JpegXl.Channel, JpegXl.globalChannels, JpegXl.Transform.shape
+H.1/13 JpegXl.Channel, JpegXl.globalChannels, JpegXl.Transform.shape
+H.1/14 JpegXl.Channel, JpegXl.globalChannels, JpegXl.Transform.shape
+H.1/15 JpegXl.Channel.at_
+H.1/16 JpegXl.Channels
+H.1/17 JpegXl.Channels
+H.2/1 JpegXl.readCoded
+H.2/2 JpegXl.readCoded
+H.2/3 JpegXl.readCoded, JpegXl.Transform.shape
+H.2/4 JpegXl.readCoded, JpegXl.Transform.shape
+H.2/5 JpegXl.readCoded
+H.2/6 JpegXl.Coded.read
+H.2/7 JpegXl.Coded.undone
+H.3/1 JpegXl.readChannel
+H.3/2 JpegXl.around, JpegXl.Around
+H.3/3 JpegXl.around, JpegXl.Around
+H.3/4 JpegXl.around, JpegXl.Around
+H.3/5 JpegXl.around, JpegXl.Around
+H.3/6 JpegXl.predicted
+H.3/7 JpegXl.predicted
+H.3/8 JpegXl.Coded.read
+H.3/9 reader
+H.3/10 JpegXl.readChannel
+H.4.1/1 reader
+H.4.1/2 reader
+H.4.1/3 JpegXl.readTree
+H.4.1/4 JpegXl.readTree
+H.4.1/5 JpegXl.Tree.find, JpegXl.Leaf
+H.4.1/6 JpegXl.Tree.find, JpegXl.Leaf
+H.4.1/7 JpegXl.Tree.find, JpegXl.Leaf
+H.4.1/8 JpegXl.readChannel
+H.4.1/9 JpegXl.readChannel
+H.4.1/10 JpegXl.readChannel
+H.4.1/11 JpegXl.readSections, JpegXl.Global.read, JpegXl.readEncodings
+H.4.1/12 JpegXl.readChannel, JpegXl.Coded.read
+H.4.1/13 JpegXl.readChannel, JpegXl.Coded.read
+H.4.1/14 JpegXl.readChannel, JpegXl.Coded.read
+H.4.1/15 JpegXl.Tree.find
+H.4.2/1 JpegXl.readTree, JpegXl.assembled
+H.4.2/2 JpegXl.readTree, JpegXl.assembled
+H.4.2/3 JpegXl.readTree, JpegXl.assembled
+H.4.2/4 JpegXl.readTree, JpegXl.assembled
+H.4.2/5 JpegXl.readTree, JpegXl.assembled
+H.4.2/6 JpegXl.readTree, JpegXl.assembled
+H.4.2/7 JpegXl.readTree, JpegXl.assembled
+H.5.1/1 reader
+H.5.1/2 JpegXl.readChannel
+H.5.1/3 JpegXl.Weighted.guess, JpegXl.Guess
+H.5.1/4 JpegXl.Errors.push
+H.5.1/5 JpegXl.Errors.push
+H.5.1/6 JpegXl.Errors.push
+H.5.1/7 JpegXl.Errors.push
+H.5.1/8 JpegXl.Weighted.read
+H.5.1/9 JpegXl.Weighted.read
+H.5.2/1 JpegXl.Weighted.guess
+H.5.2/2 JpegXl.Weighted.guess
+H.5.2/3 JpegXl.Weighted.guess
+H.5.2/4 JpegXl.Weighted.guess
+H.5.2/5 JpegXl.Weighted.guess
+H.5.2/6 JpegXl.Weighted.guess
+H.5.2/7 JpegXl.Weighted.guess
+H.5.2/8 JpegXl.Weighted.guess
+H.5.2/9 JpegXl.Weighted.guess
+H.5.2/10 JpegXl.Weighted.guess
+H.5.2/11 JpegXl.weightOf, JpegXl.Weighted.guess; issue jpeg-xl-slips
+H.5.2/12 JpegXl.Weighted.guess
+H.5.2/13 JpegXl.Weighted.guess
+H.5.2/14 reader
+H.5.2/15 JpegXl.Weighted.guess
+H.5.2/16 JpegXl.Weighted.guess
+H.6.1/1 JpegXl.Transform
+H.6.1/2 JpegXl.Transform
+H.6.1/3 JpegXl.Transform.read
+H.6.1/4 JpegXl.Transform.read
+H.6.1/5 JpegXl.Transform.shape
+H.6.1/6 JpegXl.Transform.shape
+H.6.2.1/1 JpegXl.Squeeze, JpegXl.Transform.read
+H.6.2.1/2 JpegXl.Squeeze, JpegXl.Transform.read
+H.6.2.1/3 JpegXl.Transform.shape
+H.6.2.1/4 JpegXl.Transform.shape
+H.6.2.1/5 JpegXl.Transform.shape
+H.6.2.1/6 JpegXl.Transform.undo
+H.6.2.1/7 JpegXl.Transform.shape
+H.6.2.1/8 JpegXl.Transform.shape
+H.6.2.1/9 JpegXl.Transform.shape
+H.6.2.1/10 JpegXl.Transform.undo, JpegXl.unsqueeze
+H.6.2.1/11 JpegXl.Transform.undo, JpegXl.unsqueeze
+H.6.2.1/12 JpegXl.defaultSteps
+H.6.2.1/13 JpegXl.defaultSteps
+H.6.2.2/1 JpegXl.unsqueeze, JpegXl.unsqueezed
+H.6.2.2/2 JpegXl.unsqueeze, JpegXl.unsqueezed
+H.6.2.2/3 JpegXl.unsqueeze, JpegXl.unsqueezed
+H.6.2.2/4 JpegXl.tendency
+H.6.2.2/5 JpegXl.tendency
+H.6.2.3/1 JpegXl.unsqueeze, JpegXl.unsqueezed
+H.6.2.3/2 JpegXl.unsqueeze, JpegXl.unsqueezed
+H.6.2.3/3 JpegXl.unsqueeze, JpegXl.unsqueezed
+H.6.2.3/4 JpegXl.unsqueeze, JpegXl.unsqueezed
+H.6.3/1 JpegXl.Transform.shape
+H.6.3/2 JpegXl.Transform.shape
+H.6.3/3 JpegXl.Transform.shape
+H.6.3/4 JpegXl.unmixed, JpegXl.Transform.undo
+H.6.3/5 JpegXl.unmixed, JpegXl.Transform.undo
+H.6.3/6 JpegXl.unmixed
+H.6.4/1 JpegXl.Transform.shape
+H.6.4/2 JpegXl.Transform.shape
+H.6.4/3 JpegXl.Transform.shape
+H.6.4/4 JpegXl.Transform.shape
+H.6.4/5 JpegXl.Transform.shape
+H.6.4/6 JpegXl.Transform.shape
+H.6.4/7 JpegXl.Transform.shape
+H.6.4/8 JpegXl.paletted, JpegXl.paletteColor, JpegXl.Gen.kDeltaPalette
+H.6.4/9 JpegXl.paletted, JpegXl.paletteColor, JpegXl.Gen.kDeltaPalette
+I.1/1 JpegXl.Kind.all
+I.1/2 JpegXl.Kind.all
+I.1/3 JpegXl.Kind.all
+I.2.1/1 JpegXl.Quantizer.read
+I.2.1/2 JpegXl.Quantizer.read
+I.2.1/3 JpegXl.Blocks.lowFactor
+I.2.1/4 JpegXl.Blocks.lowFactor
+I.2.2/1 JpegXl.BlockContexts.read, JpegXl.Gen.blockContexts
+I.2.2/2 JpegXl.BlockContexts.read, JpegXl.Gen.blockContexts
+I.2.3/1 JpegXl.Correlation.read
+I.2.3/2 JpegXl.Correlation.read
+I.2.4/1 reader
+I.2.4/2 reader
+I.2.4/3 JpegXl.readEncodings
+I.2.4/4 JpegXl.readEncodings
+I.2.4/5 JpegXl.readEncodings
+I.2.4/6 JpegXl.readEncodings
+I.2.4/7 JpegXl.matrixSizes, JpegXl.Kind.all
+I.2.4/8 JpegXl.matrixSizes, JpegXl.Kind.all
+I.2.4/9 JpegXl.Encoding.read
+I.2.4/10 JpegXl.Encoding.read, JpegXl.modes
+I.2.4/11 JpegXl.Encoding.read, JpegXl.modes
+I.2.4/12 JpegXl.Encoding.read, JpegXl.modes
+I.2.4/13 JpegXl.Encoding.read, JpegXl.readBands
+I.2.4/14 JpegXl.Encoding.read, JpegXl.readBands
+I.2.4/15 JpegXl.Encoding.matrices
+I.2.4/16 JpegXl.weightsOf, JpegXl.interpolated, JpegXl.bandsOf, JpegXl.factorOf
+I.2.4/17 JpegXl.weightsOf, JpegXl.interpolated, JpegXl.bandsOf, JpegXl.factorOf
+I.2.4/18 JpegXl.Encoding.weights
+I.2.4/19 JpegXl.Encoding.weights
+I.2.4/20 JpegXl.Encoding.weights
+I.2.4/21 JpegXl.Encoding.weights
+I.2.4/22 JpegXl.Encoding.weights
+I.2.4/23 JpegXl.Encoding.weights
+I.2.4/24 JpegXl.Encoding.weights
+I.2.4/25 JpegXl.Encoding.weights
+I.2.4/26 JpegXl.Encoding.weights
+I.2.4/27 JpegXl.Encoding.weights
+I.2.4/28 JpegXl.Encoding.weights
+I.2.4/29 JpegXl.Encoding.weights
+I.2.4/30 JpegXl.Encoding.weights
+I.2.4/31 JpegXl.Encoding.weights, JpegXl.Gen.frequencies; issue jpeg-xl-slips
+I.2.4/32 JpegXl.Encoding.weights, JpegXl.Gen.frequencies; issue jpeg-xl-slips
+I.2.4/33 JpegXl.Encoding.matrices
+I.2.4/34 JpegXl.Encoding.matrices
+I.2.5/1 JpegXl.Encoding.default_, JpegXl.Gen.defaultWeights
+I.2.5/2 JpegXl.Encoding.default_, JpegXl.Gen.defaultWeights
+I.2.5/3 JpegXl.Encoding.default_, JpegXl.Gen.defaultWeights
+I.2.5/4 JpegXl.Encoding.default_, JpegXl.Gen.defaultWeights
+I.2.6/1 JpegXl.readSections
+I.2.6/2 JpegXl.Pass.read
+I.2.6/3 reader
+I.3.1/1 JpegXl.Pass.read
+I.3.1/2 JpegXl.Pass.read
+I.3.1/3 JpegXl.Pass.read
+I.3.1/4 JpegXl.Pass.read
+I.3.1/5 JpegXl.Pass.read
+I.3.1/6 JpegXl.Pass.read
+I.3.2/1 JpegXl.naturalOrder, JpegXl.orderSizes
+I.3.2/2 JpegXl.naturalOrder, JpegXl.orderSizes
+I.3.2/3 JpegXl.naturalOrder, JpegXl.orderSizes
+I.3.2/4 JpegXl.naturalOrder, JpegXl.orderSizes
+I.3.2/5 JpegXl.naturalOrder, JpegXl.orderSizes
+I.3.2/6 JpegXl.naturalOrder, JpegXl.orderSizes
+I.3.2/7 JpegXl.naturalOrder, JpegXl.orderSizes
+I.3.2/8 JpegXl.naturalOrder, JpegXl.orderSizes
+I.3.2/9 JpegXl.naturalOrder, JpegXl.orderSizes
+I.3.2/10 JpegXl.naturalOrder, JpegXl.orderSizes
+I.3.2/11 JpegXl.naturalOrder, JpegXl.orderSizes
+I.3.2/12 JpegXl.naturalOrder, JpegXl.orderSizes
+I.3.2/13 JpegXl.Kind.all
+I.3.2/14 JpegXl.Kind.all
+I.3.3/1 JpegXl.Pass.read, JpegXl.BlockContexts.read
+I.3.3/2 JpegXl.Pass.read, JpegXl.BlockContexts.read
+I.4/1 JpegXl.readCoefficients
+I.4/2 JpegXl.readCoefficients
+I.4/3 JpegXl.BlockContexts.of, JpegXl.readCoefficients, JpegXl.Gen.coefficientPlaces, JpegXl.Gen.coefficientCounts
+I.4/4 JpegXl.BlockContexts.of, JpegXl.readCoefficients, JpegXl.Gen.coefficientPlaces, JpegXl.Gen.coefficientCounts
+I.4/5 JpegXl.BlockContexts.of, JpegXl.readCoefficients, JpegXl.Gen.coefficientPlaces, JpegXl.Gen.coefficientCounts
+I.4/6 JpegXl.readCoefficients
+I.4/7 JpegXl.readCoefficients
+I.4/8 JpegXl.readCoefficients
+I.4/9 JpegXl.readCoefficients
+I.4/10 JpegXl.readCoefficients
+I.4/11 JpegXl.readCoefficients
+I.4/12 JpegXl.readCoefficients
+I.4/13 JpegXl.readCoefficients
+I.4/14 JpegXl.readCoefficients
+I.4/15 JpegXl.readCoefficients
+I.4/16 JpegXl.readCoefficients
+I.4/17 JpegXl.readCoefficients
+I.4/18 JpegXl.readCoefficients
+I.5.1/1 reader
+I.5.2/1 JpegXl.readSections
+I.5.2/2 JpegXl.Blocks.lowFactor
+I.5.2/3 JpegXl.Blocks.readLow
+I.5.2/4 JpegXl.Blocks.readLow
+I.5.2/5 JpegXl.Blocks.readLow
+I.5.2/6 JpegXl.readSections
+I.5.2/7 JpegXl.readSections
+I.5.2/8 JpegXl.Blocks.smoothed
+I.5.2/9 JpegXl.Blocks.smoothed
+I.5.2/10 JpegXl.Blocks.smoothed
+I.5.2/11 JpegXl.reconstruct, JpegXl.Tables.withLow
+I.5.3/1 JpegXl.Opsin.unbiased
+I.5.3/2 JpegXl.Opsin.unbiased
+I.5.3/3 JpegXl.reconstruct
+I.5.3/4 JpegXl.reconstruct
+I.5.3/5 JpegXl.reconstruct
+I.6/1 JpegXl.reconstruct, JpegXl.Blocks.readLow
+I.6/2 JpegXl.reconstruct, JpegXl.Blocks.readLow
+I.6/3 JpegXl.reconstruct, JpegXl.Blocks.readLow
+I.6/4 JpegXl.Correlation.of, JpegXl.reconstruct
+I.6/5 JpegXl.Blocks.readLow
+I.6/6 JpegXl.Blocks.readLow
+I.6/7 JpegXl.reconstruct
+I.7.1/1 reader
+I.7.1/2 reader
+I.7.2/1 JpegXl.Cosines.new, JpegXl.Cosines.samples, JpegXl.Cosines.coefficients
+I.7.2/2 JpegXl.Cosines.new, JpegXl.Cosines.samples, JpegXl.Cosines.coefficients
+I.7.2/3 JpegXl.Cosines.new, JpegXl.Cosines.samples, JpegXl.Cosines.coefficients
+I.7.2/4 JpegXl.Cosines.new, JpegXl.Cosines.samples, JpegXl.Cosines.coefficients
+I.7.2/5 JpegXl.Cosines.new, JpegXl.Cosines.samples, JpegXl.Cosines.coefficients
+I.7.2/6 JpegXl.Cosines.new, JpegXl.Cosines.samples, JpegXl.Cosines.coefficients
+I.7.2/7 JpegXl.Cosines.new, JpegXl.Cosines.samples, JpegXl.Cosines.coefficients
+I.7.2/8 JpegXl.Cosines.new, JpegXl.Cosines.samples, JpegXl.Cosines.coefficients
+I.7.2/9 JpegXl.Cosines.new, JpegXl.Cosines.samples, JpegXl.Cosines.coefficients
+I.7.3/1 JpegXl.Cosines.coefficients
+I.7.3/2 JpegXl.Cosines.coefficients
+I.7.3/3 JpegXl.Cosines.coefficients
+I.7.3/4 reader
+I.7.3/5 JpegXl.Cosines.samples
+I.7.3/6 JpegXl.Cosines.samples
+I.8/1 JpegXl.Tables.withLow
+I.8/2 JpegXl.Tables.withLow
+I.8/3 JpegXl.Tables.withLow
+I.8/4 JpegXl.Tables.withLow
+I.8/5 JpegXl.Tables.withLow
+I.8/6 JpegXl.scaleOf
+I.8/7 JpegXl.scaleOf
+I.8/8 JpegXl.Tables.withLow, JpegXl.Tables.new; issue jpeg-xl-slips
+I.8/9 JpegXl.Tables.withLow, JpegXl.Tables.new; issue jpeg-xl-slips
+I.8/10 JpegXl.Tables.withLow, JpegXl.Tables.new; issue jpeg-xl-slips
+I.9.1/1 JpegXl.Tables.samples
+I.9.2/1 JpegXl.Tables.samples, JpegXl.Cosines.samples
+I.9.3/1 JpegXl.twos, JpegXl.Tables.samples
+I.9.3/2 JpegXl.twos, JpegXl.Tables.samples
+I.9.3/3 JpegXl.twos, JpegXl.Tables.samples
+I.9.3/4 JpegXl.twos, JpegXl.Tables.samples
+I.9.3/5 JpegXl.twos, JpegXl.Tables.samples
+I.9.3/6 JpegXl.twos, JpegXl.Tables.samples
+I.9.3/7 JpegXl.twos, JpegXl.Tables.samples
+I.9.4/1 JpegXl.fours
+I.9.4/2 JpegXl.fours
+I.9.4/3 JpegXl.fours
+I.9.4/4 JpegXl.fours
+I.9.5/1 JpegXl.hornuss
+I.9.5/2 JpegXl.hornuss
+I.9.5/3 JpegXl.hornuss
+I.9.6/1 JpegXl.halves
+I.9.6/2 JpegXl.halves
+I.9.6/3 JpegXl.halves
+I.9.7/1 JpegXl.halves
+I.9.7/2 JpegXl.halves
+I.9.7/3 JpegXl.halves
+I.9.8/1 JpegXl.afv
+I.9.8/2 JpegXl.afv
+I.9.8/3 JpegXl.afv
+I.9.8/4 JpegXl.afv
+I.9.8/5 JpegXl.afv
+I.9.8/6 JpegXl.afv
+I.9.8/7 JpegXl.afv
+I.9.8/8 JpegXl.afv
+I.9.8/9 JpegXl.afv
+I.9.8/10 JpegXl.afv
+I.9.8/11 JpegXl.afv
+I.9.8/12 JpegXl.Gen.afvBasis
+I.9.8/13 JpegXl.Gen.afvBasis
+J.1/1 JpegXl.Restoration.read, JpegXl.Restoration.apply
+J.1/2 JpegXl.Restoration.read, JpegXl.Restoration.apply
+J.1/3 JpegXl.Restoration.read, JpegXl.Restoration.apply
+J.1/4 JpegXl.Restoration.read, JpegXl.Restoration.apply
+J.1/5 JpegXl.Restoration.read, JpegXl.Restoration.apply
+J.1/6 JpegXl.Restoration.apply
+J.1/7 JpegXl.Restoration.apply
+J.1/8 JpegXl.readFrame, JpegXl.enlarged
+J.2/1 JpegXl.doubled, JpegXl.enlarged
+J.2/2 reader
+J.3/1 JpegXl.Plane.sharpened
+J.3/2 JpegXl.Plane.sharpened
+J.3/3 JpegXl.Plane.sharpened
+J.3/4 JpegXl.Plane.sharpened
+J.4.1/1 reader
+J.4.1/2 JpegXl.Restoration.apply
+J.4.1/3 JpegXl.Restoration.apply
+J.4.1/4 JpegXl.Restoration.apply
+J.4.1/5 JpegXl.smoothedOnce
+J.4.1/6 JpegXl.smoothedOnce
+J.4.1/7 JpegXl.Restoration.apply
+J.4.1/8 JpegXl.farPlaces, JpegXl.smoothedOnce
+J.4.1/9 JpegXl.Restoration.apply
+J.4.1/10 JpegXl.nearPlaces, JpegXl.smoothedOnce
+J.4.1/11 JpegXl.nearPlaces, JpegXl.smoothedOnce
+J.4.1/12 JpegXl.Restoration.apply
+J.4.1/13 JpegXl.smoothedOnce
+J.4.1/14 JpegXl.smoothedOnce
+J.4.1/15 JpegXl.smoothedOnce
+J.4.1/16 JpegXl.smoothedOnce
+J.4.2/1 JpegXl.smoothedOnce
+J.4.2/2 JpegXl.smoothedOnce
+J.4.3/1 JpegXl.smoothedOnce
+J.4.3/2 JpegXl.smoothedOnce
+J.4.3/3 JpegXl.readFrame
+J.4.3/4 JpegXl.readFrame
+J.4.3/5 JpegXl.readFrame
+J.4.3/6 JpegXl.smoothedOnce
+J.4.4/1 JpegXl.smoothedOnce, JpegXl.farPlaces, JpegXl.nearPlaces
+J.4.4/2 JpegXl.smoothedOnce, JpegXl.farPlaces, JpegXl.nearPlaces
+K.1/1 JpegXl.readFrame
+K.1/2 JpegXl.readFrame
+K.1/3 JpegXl.readFrame
+K.2/1 JpegXl.Image.enlarge
+K.2/2 JpegXl.Image.enlarge
+K.2/3 JpegXl.Image.enlarge
+K.2/4 JpegXl.upsampled
+K.2/5 JpegXl.upsampled
+K.2/6 JpegXl.upsampled
+K.2/7 JpegXl.upsampled
+K.2/8 JpegXl.upsampled
+K.2/9 JpegXl.upsampled
+K.2/10 JpegXl.upsampled
+K.2/11 JpegXl.upsampled
+K.2/12 JpegXl.upsampled
+K.2/13 JpegXl.upsampled
+K.2/14 JpegXl.upsampled
+K.2/15 JpegXl.Gen.upsampling2, JpegXl.Gen.upsampling4, JpegXl.Gen.upsampling8
+K.2/16 JpegXl.Gen.upsampling2, JpegXl.Gen.upsampling4, JpegXl.Gen.upsampling8
+K.2/17 JpegXl.Gen.upsampling2, JpegXl.Gen.upsampling4, JpegXl.Gen.upsampling8
+K.2/18 JpegXl.Gen.upsampling2, JpegXl.Gen.upsampling4, JpegXl.Gen.upsampling8
+K.3.1/1 JpegXl.Global.read
+K.3.1/2 reader
+K.3.1/3 JpegXl.readPatches
+K.3.1/4 JpegXl.readPatches
+K.3.1/5 JpegXl.readPatches
+K.3.1/6 JpegXl.readPatches
+K.3.1/7 JpegXl.readPatches
+K.3.1/8 JpegXl.readPatches
+K.3.1/9 JpegXl.readSections
+K.3.1/10 JpegXl.readPatches
+K.3.1/11 JpegXl.readPatches
+K.3.1/12 JpegXl.readPatches
+K.3.1/13 JpegXl.readPatches
+K.3.1/14 JpegXl.readPatches
+K.3.1/15 JpegXl.readPatches
+K.3.2/1 JpegXl.drawPatches
+K.3.2/2 JpegXl.drawPatches
+K.3.2/3 JpegXl.drawPatches
+K.3.2/4 JpegXl.readFrame
+K.3.2/5 JpegXl.drawPatches, JpegXl.Mix.of
+K.3.2/6 JpegXl.drawPatches, JpegXl.Mix.of
+K.3.2/7 JpegXl.drawPatches, JpegXl.Mix.of
+K.3.2/8 JpegXl.readPatches
+K.4.1/1 JpegXl.Global.read
+K.4.1/2 JpegXl.readSplines
+K.4.1/3 JpegXl.readSplines
+K.4.1/4 JpegXl.readSplines
+K.4.1/5 JpegXl.readSplines
+K.4.1/6 JpegXl.readSplines
+K.4.1/7 JpegXl.readSplines
+K.4.1/8 JpegXl.readSplines
+K.4.1/9 JpegXl.readSplines
+K.4.1/10 JpegXl.readSplines
+K.4.1/11 JpegXl.readSplines
+K.4.1/12 JpegXl.readSplines
+K.4.1/13 JpegXl.readSplines
+K.4.1/14 JpegXl.readSplines
+K.4.1/15 JpegXl.readSplines
+K.4.1/16 JpegXl.readSplines
+K.4.1/17 JpegXl.readSplines
+K.4.1/18 JpegXl.readSplines
+K.4.1/19 JpegXl.readSplines
+K.4.1/20 JpegXl.readSplines
+K.4.1/21 reader
+K.4.2/1 JpegXl.readFrame
+K.4.2/2 JpegXl.drawSplines
+K.4.2/3 reader
+K.4.2/4 JpegXl.curve, JpegXl.along
+K.4.2/5 JpegXl.drawSplines, JpegXl.curve, JpegXl.spaced
+K.4.2/6 JpegXl.drawSplines, JpegXl.curve, JpegXl.spaced
+K.4.2/7 JpegXl.drawSplines, JpegXl.curve, JpegXl.spaced
+K.4.2/8 JpegXl.drawSplines, JpegXl.curve, JpegXl.spaced
+K.4.2/9 JpegXl.drawSplines, JpegXl.curve, JpegXl.spaced
+K.4.2/10 reader
+K.5.1/1 JpegXl.Global.read
+K.5.1/2 JpegXl.readNoise
+K.5.1/3 JpegXl.readNoise
+K.5.2/1 JpegXl.readFrame
+K.5.2/2 JpegXl.readFrame
+K.5.2/3 reader
+K.5.2/4 reader
+K.5.2/5 JpegXl.random, JpegXl.shifted, JpegXl.readFrame
+K.5.2/6 JpegXl.random, JpegXl.shifted, JpegXl.readFrame
+K.5.2/7 JpegXl.random, JpegXl.shifted, JpegXl.readFrame
+K.5.2/8 JpegXl.random, JpegXl.shifted, JpegXl.readFrame
+K.5.2/9 JpegXl.random, JpegXl.shifted, JpegXl.readFrame
+K.5.2/10 JpegXl.random, JpegXl.shifted, JpegXl.readFrame
+K.5.2/11 JpegXl.random, JpegXl.shifted, JpegXl.readFrame
+K.5.2/12 JpegXl.random, JpegXl.shifted, JpegXl.readFrame
+K.5.2/13 JpegXl.random, JpegXl.shifted, JpegXl.readFrame
+K.5.2/14 JpegXl.random, JpegXl.shifted, JpegXl.readFrame
+K.5.2/15 JpegXl.random, JpegXl.shifted, JpegXl.readFrame
+K.5.2/16 JpegXl.splitMix, JpegXl.seeds
+K.5.2/17 JpegXl.random
+K.5.2/18 JpegXl.random
+K.5.2/19 JpegXl.random
+K.5.2/20 JpegXl.drawNoise
+K.5.2/21 JpegXl.drawNoise
+K.5.2/22 JpegXl.drawNoise
+K.5.2/23 JpegXl.drawNoise
+K.5.2/24 JpegXl.drawNoise
+K.5.2/25 JpegXl.drawNoise
+K.5.2/26 JpegXl.drawNoise
+K.5.2/27 JpegXl.drawNoise
+K.5.2/28 JpegXl.drawNoise
+K.5.2/29 JpegXl.drawNoise
+K.5.2/30 JpegXl.drawNoise
+K.5.2/31 JpegXl.drawNoise
+K.5.2/32 JpegXl.drawNoise
+K.5.2/33 JpegXl.drawNoise
+K.5.2/34 JpegXl.drawNoise
+K.5.2/35 JpegXl.drawNoise
+K.5.2/36 JpegXl.drawNoise
+K.5.2/37 JpegXl.drawNoise
+K.5.2/38 JpegXl.drawNoise
+K.5.2/39 JpegXl.drawNoise
+L.1/1 reader
+L.1/2 JpegXl.Image.recolored
+L.1/3 JpegXl.Image.coding
+L.1/4 JpegXl.Image.recolored
+L.1/5 JpegXl.Coded.undone
+L.1/6 reader
+L.2.1/1 JpegXl.Opsin.read
+L.2.1/2 JpegXl.Opsin.read
+L.2.2/1 JpegXl.readFrame
+L.2.2/2 JpegXl.Opsin.light
+L.2.2/3 JpegXl.Opsin.light
+L.2.2/4 JpegXl.Opsin.light
+L.2.2/5 JpegXl.Opsin.light
+L.2.2/6 JpegXl.Opsin.light
+L.2.2/7 reader
+L.2.2/8 reader
+L.2.2/9 reader
+L.2.2/10 JpegXl.Image.recolored, JpegXl.readFrames
+L.3/1 JpegXl.Image.recolored
+L.3/2 JpegXl.Image.recolored
+L.3/3 JpegXl.Image.recolored
+L.3/4 JpegXl.Image.recolored
+L.4/1 reader
+L.4/2 JpegXl.Image.inked
+L.4/3 JpegXl.Image.inked
+L.4/4 reader
+L.4/5 JpegXl.Image.inked
+L.4/6 JpegXl.Image.enlarge, JpegXl.readFrame
+L.4/7 JpegXl.Image.enlarge, JpegXl.readFrame
+L.4/8 JpegXl.Header.read
+L.4/9 JpegXl.Image.inked
+L.4/10 JpegXl.Image.inked
+L.4/11 JpegXl.Image.inked
+L.4/12 JpegXl.Image.alpha?, JpegXl.Decoded.seen
+L.4/13 JpegXl.Image.alpha?, JpegXl.Decoded.seen
+L.4/14 JpegXl.Image.alpha?, JpegXl.Decoded.seen
+L.4/15 JpegXl.Image.alpha?, JpegXl.Decoded.seen
+L.4/16 JpegXl.Decoded.seen
+L.4/17 JpegXl.Image.inked
+M/1 reader
+M/2 reader
+M/3 reader
+M/4 reader
+M/5 reader
+M/6 reader
+M/7 reader
+M/8 JpegXl.File
+M/9 JpegXl.Level, JpegXl.Level.five, JpegXl.Level.ten, JpegXl.Level.allows
+M/10 JpegXl.Level, JpegXl.Level.five, JpegXl.Level.ten, JpegXl.Level.allows
+M/11 reader
+M/12 JpegXl.Level.allows, JpegXl.readFrames
+M/13 JpegXl.Level.allows, JpegXl.readFrames
+M/14 JpegXl.Level.allows, JpegXl.readFrames
+M/15 JpegXl.Level.allows, JpegXl.readFrames
+M/16 JpegXl.readSplines, JpegXl.readPatches
+M/17 JpegXl.readSplines, JpegXl.readPatches
+M/18 JpegXl.readSplines, JpegXl.readPatches
+M/19 JpegXl.readCoded
+M/20 JpegXl.Global.read
+M/21 JpegXl.readCoded
+M/22 JpegXl.readTree
+M/23 JpegXl.readCoded
+M/24 JpegXl.Decoded.times
+N/1 JpegXl.extensions
+N/2 JpegXl.extensions

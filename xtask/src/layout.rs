@@ -16,7 +16,7 @@ pub const SUB_PROJECTS: &[(&str, &[&str])] = &[
     ("compression", &["Compression"]),
     ("crypto", &["Crypto"]),
     ("fonts", &["Fonts"]),
-    ("images", &["Images", "Heif"]),
+    ("images", &["Images", "Heif", "JpegXl"]),
     ("net", &["Net"]),
     ("pdf", &["Pdf"]),
     ("raster", &["Raster"]),

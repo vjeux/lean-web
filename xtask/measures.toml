@@ -570,6 +570,23 @@ lean = ["Heif", "Mp4", "Codecs.Av1.Parameter"]
 [avif.comparisons]
 "images/avif" = "files of random items, properties, grids, layers, sample transforms, alternatives, tracks with edits, and gain maps, whole and damaged, in Chromium, Firefox and WebKit"
 
+[jpeg-xl]
+# The codestream and the file are two parts of one standard, and the third one says how near a decoder has to come.
+texts = ["iso18181-1", "iso18181-2", "iso18181-3"]
+lean = ["JpegXl"]
+
+[jpeg-xl.suites]
+"images/jxl" = "101 files, each once by its bytes: the 27 of `libjxl/conformance`, each with the samples of all its frames and how far a decoder may be from them, and 74 more of WPT, Chromium 159 and Firefox 162.0.2"
+
+"wpt/jpegxl" = "68 test files of WPT"
+
+[jpeg-xl.by-lane]
+# check builds what runs the tests of WPT.
+"wpt/jpegxl" = "check"
+
+[jpeg-xl.comparisons]
+"images/jxl" = "files that a program writes with every way of coding: trees, predictors, transforms and palettes of modular images, every transform of cosines, passes, groups, orders and tables of its own, filters, patches, splines, noise, upsampling, blending and animation, whole and damaged, in Chromium's decoder"
+
 [h273]
 lean = ["Raster.CodePoints", "Raster.CodePointsTest"]
 suites = "none: the ITU publishes no tests of it"

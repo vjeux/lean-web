@@ -49,3 +49,9 @@ iso23000-22 without 10.2, 10.3, 10.4, 10.5, 10.6: nothing that a browser or Node
 avif without profiles-overview, avif-baseline-profile, avif-baseline-profile-ma1b, baseline-profile, avif-advanced-profile, avif-advanced-profile-ma1a, advanced-profile, avif-intra-only-brand-avio, image-sequence-brand/requirement-5..5: nothing that a browser or Node does reaches it: the brands `MA1B`, `MA1A` and `avio`, by which none of them goes
 avif without ster-group, av1-depth-image-item, av1-depth-image-sequence: nothing that a browser or Node does reaches it: pictures for two eyes, and maps of depth
 av1-isobmff without forwardkeyframesamplegroupentry-definition, av1forwardkeyframesamplegroupentry, forwardkeyframesamplegroupentry-syntax, fwd_distance, multiframesamplegroupentry-definition, av1multiframesamplegroupentry, multiframesamplegroupentry-syntax, switchframesamplegroupentry-definition, av1switchframesamplegroupentry, switchframesamplegroupentry-syntax, metadatasamplegroupentry-definition, av1metadatasamplegroupentry, metadatasamplegroupentry-syntax, metadata_type, metadata_specific_parameters, av1codecconfigurationbox-semantics/prose-5..5: nothing that a browser or Node does reaches it: four groups of samples, whose names neither Chromium nor Firefox has
+
+# JPEG XL: its codestream, its files, and how decoders are tested.
+iso18181-1 without Foreword, Bibliography: it only introduces, compares or registers
+iso18181-1 without 6, O: nothing that a browser or Node does reaches it: it is about encoders, whose work the text leaves free
+iso18181-2 without Foreword, Bibliography, B: it only introduces, compares or registers: B is the media type as it is registered
+iso18181-3 only -: people do it: they test whether a decoder keeps to parts 1 and 2. The bounds of its suite are what `images/jxl` holds ours to

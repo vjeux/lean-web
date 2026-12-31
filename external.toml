@@ -4950,6 +4950,39 @@ files = { "iso23000-22.pdf" = "sha256:50cfa7b53239bb65758d4cb3c5a40ed11cd5254f44
 hash = "sha256:e38350ae4378e0efc48037de7f0e31bb74cf38410aedc1062b9b688fc7e7ebd1"
 license = "ISO's, all rights reserved (\"COPYRIGHT PROTECTED DOCUMENT\")"
 
+[iso18181-1]
+title = "ISO/IEC 18181-1:2024, JPEG XL image coding system — Part 1: Core coding system"
+used-by = ["gen", "coverage"]
+latest = { fixed = "ISO sells each edition by itself" }
+
+[iso18181-1.versions.2024]
+by-hand = "https://www.iso.org/store.html"
+files = { "iso18181-1.pdf" = "sha256:e614e0c861414f9e41544073dc3896e679d92fd7a88bc2104196f5113784c0c3" }
+hash = "sha256:e4db3aa5fbbee05b9ad773608b9183e2a04675714c3e2df551a3b662a9e90162"
+license = "ISO's, all rights reserved (\"COPYRIGHT PROTECTED DOCUMENT\")"
+
+[iso18181-2]
+title = "ISO/IEC 18181-2:2026, JPEG XL image coding system — Part 2: File format"
+used-by = ["coverage"]
+latest = { fixed = "ISO sells each edition by itself" }
+
+[iso18181-2.versions.2026]
+by-hand = "https://www.iso.org/store.html"
+files = { "iso18181-2.pdf" = "sha256:3cabe792010ffcf8f650d6e14d2100fe6686436336bf3d2b9e4832efa4909bcf" }
+hash = "sha256:83f0e63368612153713cb105fcd594d7d40194f8bef9719224414a08de148d2a"
+license = "ISO's, all rights reserved (\"COPYRIGHT PROTECTED DOCUMENT\")"
+
+[iso18181-3]
+title = "ISO/IEC 18181-3:2025, JPEG XL image coding system — Part 3: Conformance testing"
+used-by = ["coverage"]
+latest = { fixed = "ISO sells each edition by itself" }
+
+[iso18181-3.versions.2025]
+by-hand = "https://www.iso.org/store.html"
+files = { "iso18181-3.pdf" = "sha256:40bbb266f1836b4a62fcc10e76a74dd02fec994d14853ff977049918545e8213" }
+hash = "sha256:35825e95a41b058d26aad35c1244c48ce6783a1eafafcab516402af9e890a40a"
+license = "ISO's, all rights reserved (\"COPYRIGHT PROTECTED DOCUMENT\")"
+
 [iso21496-1]
 title = "ISO 21496-1:2025, Digital photography — Gain map metadata for image conversion — Part 1: Dynamic range conversion"
 used-by = ["gen", "coverage"]
