@@ -515,16 +515,18 @@ def signatures_of_paths : Bool :=
 
 #guard signatures_of_paths
 
-/-- spec 069 FR10: the parameters of RSASSA-PSS are taken as DER and in no other form (4.3.3): in the order of their type, all three of
-them, and without the trailer, which has its default. OpenSSL refuses the first two of the wrong ones as well. A salt that is shorter
-than the hash is told as it is, and a longer one is in no scheme of TLS. -/
+/-- spec 069 FR10: the parameters of RSASSA-PSS are taken as DER and in no other form (4.3.3): in the order of their type, and without a
+field that has its default, which is 20 for the salt and 1 for the trailer. OpenSSL refuses the first two of the wrong ones as well. A
+salt that is shorter than the hash is told as it is, and a longer one is in no scheme of TLS. -/
 def parameters_of_pss_in_der : Bool :=
   let (hash, mask, salt) := (hex "a00f 300d 0609 6086 4801 6503 0402 0105 00",
     hex "a11c 301a 0609 2a86 4886 f70d 0101 08 300d 0609 6086 4801 6503 0402 0105 00", hex "a203 0201 20")
   pssParameters? (Crypto.Der.sequence [hash, mask, salt]) == some (.rsa_pss_pss_sha256, 32) &&
     [[mask, hash, salt], [salt, hash, mask], [hash, salt, mask], [hash, mask, salt, hex "a303 0201 01"], [hash, mask, salt, salt],
-      [hash, mask], [hash, mask, hex "a203 0201 21"]].all (fun wrong => pssParameters? (Crypto.Der.sequence wrong) == none) &&
-    pssParameters? (Crypto.Der.sequence [hash, mask, hex "a203 0201 14"]) == some (.rsa_pss_pss_sha256, 20)
+      [hash, mask, hex "a203 0201 14"], [hash, mask, hex "a203 0201 21"], [hash], [hash, salt], [mask, salt]].all
+      (fun wrong => pssParameters? (Crypto.Der.sequence wrong) == none) &&
+    pssParameters? (Crypto.Der.sequence [hash, mask]) == some (.rsa_pss_pss_sha256, 20) &&
+    pssParameters? (Crypto.Der.sequence [hash, mask, hex "a203 0201 13"]) == some (.rsa_pss_pss_sha256, 19)
 
 #guard parameters_of_pss_in_der
 

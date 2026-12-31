@@ -158,13 +158,18 @@ encoded" (RFC 9846, 4.3.3). A key can say a shorter salt than its signatures hav
 parameters that no scheme of TLS has, which is something else than a key without any. -/
 def pssParameters? (own : Bytes) : Option (Tls.SignatureScheme × Nat) := do
   let [(0x30, own)] ← elements own | none
-  -- They stand in the order of their type (see X.690, 8.9.2), and a fourth one, for the trailer, has only its default, which DER
-  -- leaves out.
-  let [(0xa0, hash), (0xa1, mask), (0xa2, salt)] ← elements own | none
+  -- They stand in the order of their type (see X.690, 8.9.2), and DER leaves out what has its default (see X.690, 11.5): 20 for the
+  -- salt, and the only value that there is for the trailer.
+  let written (salt : Bytes) : Option Nat := do
+    let [(0x02, salt)] ← elements salt | none
+    guard (Der.tlv 0x02 salt == Tls.derInteger (toNatBE salt) && toNatBE salt != 20)
+    return toNatBE salt
+  let (hash, mask, salt) ← match ← elements own with
+    | [(0xa0, hash), (0xa1, mask)] => some (hash, mask, 20)
+    | [(0xa0, hash), (0xa1, mask), (0xa2, salt)] => (written salt).map fun salt => (hash, mask, salt)
+    | _ => none
   let [(0x30, hash)] ← elements hash | none
   let [(0x30, mask)] ← elements mask | none
-  let [(0x02, salt)] ← elements salt | none
-  guard (Der.tlv 0x02 salt == Tls.derInteger (toNatBE salt))
   let name ← hashName? hash
   let [(0x06, generator), (0x30, inside)] ← elements mask | none
   guard (Der.tlv 0x06 generator == Der.objectIdentifier [1, 2, 840, 113549, 1, 1, 8] && hashName? inside == some name)
@@ -172,8 +177,8 @@ def pssParameters? (own : Bytes) : Option (Tls.SignatureScheme × Nat) := do
     (Der.objectIdentifier [2, 16, 840, 1, 101, 3, 4, 2, 1], Tls.SignatureScheme.rsa_pss_pss_sha256, 32),
     (Der.objectIdentifier [2, 16, 840, 1, 101, 3, 4, 2, 2], .rsa_pss_pss_sha384, 48),
     (Der.objectIdentifier [2, 16, 840, 1, 101, 3, 4, 2, 3], .rsa_pss_pss_sha512, 64)].find? (·.1 == Der.tlv 0x06 name)
-  guard (toNatBE salt ≤ size)
-  return (scheme, toNatBE salt)
+  guard (salt ≤ size)
+  return (scheme, salt)
 
 /-- The two extensions of certificates that have rules of their own for a match: Key Usage, 2.5.29.15, and Extended Key Usage,
 2.5.29.37 (RFC 9846, 4.3.5). -/
