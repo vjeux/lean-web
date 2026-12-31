@@ -79,10 +79,10 @@ impl Input {
             };
             let codings = codings.split(',').map(str::to_string).collect();
             return Ok(Input::Body(page::Case {
-                format: None,
                 codings,
                 dictionary,
                 data: Hex(read_hex(data)?),
+                ..page::Case::default()
             }));
         }
         if format == "brotli-shared" {
@@ -184,12 +184,7 @@ impl Input {
         match self {
             Input::Body(body) => Some(body),
             Input::Stream(case::Case { format: Format::Deflate, data, dictionary: None }) => {
-                Some(page::Case {
-                    format: Some("deflate-raw".to_string()),
-                    codings: Vec::new(),
-                    dictionary: None,
-                    data,
-                })
+                Some(page::Case { format: Some("deflate-raw".to_string()), data, ..page::Case::default() })
             }
             Input::Stream(case::Case { format, data, dictionary: None }) => {
                 let coding = match format {
@@ -199,7 +194,7 @@ impl Input {
                     Format::Zstd | Format::ZstdFile => "zstd",
                     Format::BrotliLarge => return None,
                 };
-                Some(page::Case { format: None, codings: vec![coding.to_string()], dictionary: None, data })
+                Some(page::Case { codings: vec![coding.to_string()], data, ..page::Case::default() })
             }
             _ => None,
         }

@@ -1,5 +1,6 @@
 //! A page in one of the pinned browsers that decompresses (spec 062 FR5, FR16): with a `DecompressionStream`, or as the body of a response with content codings,
-//! among them those with a dictionary (RFC 9842). A page does not see which error a stream has or how much of it was used: it gets all of the output, or it fails.
+//! among them those with a dictionary (RFC 9842). A page does not see which error a stream has or how much of it was used: it gets all of the output, or it fails. And one that compresses, with a
+//! `CompressionStream` (FR17), of which it gets every piece.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -25,7 +26,7 @@ const NOT_OFFERED: &str = "the browser offers no dictionary";
 const FOR_A_BROWSER: Limits = Limits { steps: 0, time: Duration::from_secs(60), memory: 8_192 };
 
 /// What a page is given.
-#[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Case {
     /// The format of a `DecompressionStream`.
@@ -37,7 +38,27 @@ pub struct Case {
     /// What the browser has for `dcb` and `dcz`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dictionary: Option<Hex>,
+    /// The format of a `CompressionStream`, and how many bytes each chunk has that is written to it, but for the last one, which has the rest.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub to: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub chunks: Vec<usize>,
     pub data: Hex,
+}
+
+impl Case {
+    /// The chunks that a page writes.
+    pub fn cut(&self) -> Vec<Hex> {
+        let mut rest = &self.data.0[..];
+        let mut cut: Vec<Hex> = Vec::new();
+        for size in &self.chunks {
+            let (chunk, more) = rest.split_at((*size).min(rest.len()));
+            cut.push(Hex(chunk.to_vec()));
+            rest = more;
+        }
+        cut.push(Hex(rest.to_vec()));
+        cut
+    }
 }
 
 /// What the page says.
@@ -47,6 +68,9 @@ pub struct Seen {
     pub ended: String,
     pub size: usize,
     pub crc32: u32,
+    /// The sizes of the pieces that a `CompressionStream` gives for each chunk, and those at the end.
+    #[serde(default)]
+    pub pieces: Vec<Vec<usize>>,
 }
 
 /// What the browser can ask for.
@@ -126,9 +150,10 @@ impl Page {
 
     /// What the page gets.
     pub fn ask(&mut self, case: &Case) -> Result<Seen> {
-        let question = match &case.format {
-            Some(format) => json!({ "format": format, "data": case.data }),
-            None => {
+        let question = match (&case.to, &case.format) {
+            (Some(to), _) => json!({ "to": to, "chunks": case.cut() }),
+            (None, Some(format)) => json!({ "format": format, "data": case.data }),
+            (None, None) => {
                 self.number += 1;
                 let body = Response::new("application/octet-stream", case.data.0.clone())
                     .with("Content-Encoding", case.codings.join(", "));

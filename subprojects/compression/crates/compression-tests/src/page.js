@@ -1,4 +1,4 @@
-// What a page gets out of compressed data (spec 062 FR16): the output, or that it fails.
+// What a page gets out of compressed data (spec 062 FR16): the output, or that it fails; and what it gets when it compresses (FR17).
 
 const bytes = (digits) =>
   Uint8Array.from({ length: digits.length / 2 }, (_, i) => Number.parseInt(digits.slice(2 * i, 2 * i + 2), 16));
@@ -42,9 +42,40 @@ async function keep(number) {
   return false;
 }
 
+// What a `CompressionStream` gives for some chunks: all of it, and the sizes of the pieces that come out for each chunk, and at the end.
+async function compress(format, chunks) {
+  const { readable, writable } = new CompressionStream(format);
+  const [writer, reader] = [writable.getWriter(), readable.getReader()];
+  const pieces = [[]];
+  let [size, crc] = [0, ~0];
+  const all = (async () => {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) return;
+      pieces.at(-1).push(value.length);
+      size += value.length;
+      for (const byte of value) crc = CRCS[(crc ^ byte) & 255] ^ (crc >>> 8);
+    }
+  })();
+  for (const chunk of chunks) {
+    await writer.write(bytes(chunk));
+    // By the next task everything has been read that came out.
+    await new Promise((resolve) => {
+      const { port1, port2 } = new MessageChannel();
+      port1.onmessage = resolve;
+      port2.postMessage(0);
+    });
+    pieces.push([]);
+  }
+  await writer.close();
+  await all;
+  return { ended: "done", size, crc32: ~crc >>> 0, pieces };
+}
+
 let kept = 0;
 
-async function answer({ format, data, path, dictionary }) {
+async function answer({ format, data, path, dictionary, to, chunks }) {
+  if (to) return compress(to, chunks);
   if (dictionary && dictionary !== kept) {
     if (!(await keep(dictionary))) throw new Error("the browser offers no dictionary");
     kept = dictionary;

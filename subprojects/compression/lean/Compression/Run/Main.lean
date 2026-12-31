@@ -2,6 +2,7 @@ import Compression.Brotli.Container
 import Compression.Deflate.Negotiation
 import Compression.Deflate.Send
 import Compression.Coding
+import Compression.Encoders.Chromium
 import Compression.Gzip
 import Compression.Lzw.Expand
 import Compression.XxHash.Digest
@@ -44,6 +45,7 @@ What is no stream by itself has a format and an answer of its own:
 * Zstandard by the rules `"reference"` is what the reference decoder makes of a frame that comes in pieces, or, with `"atOnce": true`, that it decodes at once; and by
   these rules or a browser's it is as on a processor that has that decoder's fast loop, or, with `"slow": true`, on another one, and takes a Raw_Block at once, or
   `"piece"` bytes of it at a time.
+* `"compress"` has the `"chunks"` that a page writes to a `CompressionStream` with the format `"to"`, and the rules `"chromium"`. The answer has the `"pieces"`: a list for each chunk, and one for the end.
 * `"xxhash"` has the `"digest"`: `xxh32`, `xxh64`, `xxh3` or `xxh128`, and the `"seed"` or the `"secret"` or both.
 -/
 
@@ -229,7 +231,7 @@ def digest (request : Json) (data : ByteArray) : Except String String := do
 /-! ## The answer to a request -/
 
 /-- The formats whose requests have no `"data"`. -/
-def withoutData : List String := ["gif", "messages", "compress-messages", "negotiation"]
+def withoutData : List String := ["gif", "messages", "compress-messages", "compress", "negotiation"]
 
 /-- The answer to a request. -/
 def respond (request : Json) : Except String (IO Json) := do
@@ -282,6 +284,13 @@ def respond (request : Json) : Except String (IO Json) := do
   | "compress-messages" =>
     let a ← agreement request
     return pure (.obj [("payloads", .arr ((← items "inputs" Json.hex? request).map fun input => .ofHex (a.compress input)))])
+  | "compress" =>
+    let some to := Encoders.StreamFormat.named (← request.get "to" Json.str?) | .error "no such format"
+    let chunks ← items "chunks" Json.hex? request
+    let compress ← match named with
+      | "chromium" => pure Encoders.Chromium.compress
+      | other => .error s!"no encoder of `{other}`"
+    return pure (.obj [("pieces", .arr ((compress to chunks).map fun all => .arr (all.map .ofHex)))])
   | "negotiation" => let answered ← negotiation request; return pure answered
   | "dcb" | "dcz" =>
     let raw : DictionaryCoding.Raw := { content := dictionary.getD .empty, hash := ← request.get "hash" Json.hex? }

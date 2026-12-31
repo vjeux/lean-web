@@ -28,7 +28,7 @@ impl Format {
 }
 
 /// Bytes, in hexadecimal digits.
-#[derive(Clone, PartialEq, Eq, Hash)]
+#[derive(Clone, Default, PartialEq, Eq, Hash)]
 pub struct Hex(pub Vec<u8>);
 
 impl std::fmt::Debug for Hex {

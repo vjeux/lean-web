@@ -137,6 +137,8 @@ const PARTS: &[(&str, &[&str], &[&str])] = &[
     ("wasm-wide-arithmetic", &["test/"], &["document/", "proposals/", "specification/"]),
     // clang with its headers, which reads the C of `node-source`; the rest of the package is a library of Zig's, and nothing here is made from it.
     ("zig", &[], &[]),
+    // Comparisons run zlib, whose sources are nobody's test, and Chromium's zlib, which the encoder is written from, has its tables.
+    ("zlib-source", &[], &[]),
 ];
 
 /// Our own tests, but for what is expected of a suite and the records of `cargo xtask measure`, which our own programs said.

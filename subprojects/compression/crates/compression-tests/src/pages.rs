@@ -1,12 +1,13 @@
 //! The comparison with the pinned browsers (spec 062 FR5, FR13, FR16): what a page gets of streams and bodies that nobody wrote, and what the library gives by the
-//! rules of that browser. Before that, each browser is held to what the cases of `tests/profiles/` say of it.
+//! rules of that browser. Before that, each browser is held to what the cases of `tests/profiles/` say of it. And what a page gets when it compresses (FR17): the same bytes as here, in the same pieces.
 
 use anyhow::{Context as _, Result};
 use browsers::Kind;
+use serde::Deserialize;
 use serde_json::json;
 use sha2::{Digest as _, Sha256};
 
-use crate::case::{Decoded, Format, Hex, answer};
+use crate::case::{Decoded, Format, Hex, answer, crc32};
 use crate::compare::{self, Compared, Difference, Options};
 use crate::page::{Case, Page, Seen};
 use crate::random::{Random, damage, text};
@@ -20,6 +21,9 @@ const STREAMS: [(&str, Format, &[Kind]); 4] = [
     ("gzip", Format::Gzip, &[Kind::Chromium, Kind::Firefox, Kind::Webkit]),
     ("brotli", Format::Brotli, &[Kind::Firefox]),
 ];
+
+/// The names of `CompressionStream` for its formats in the browsers whose encoders are here.
+const ENCODERS: [(Kind, &[&str]); 1] = [(Kind::Chromium, &["deflate", "deflate-raw", "gzip"])];
 
 /// The names of codings, with a format whose streams are bodies in them.
 const CODINGS: [(&str, Format); 13] = [
@@ -93,10 +97,24 @@ impl Sides {
         // "If the end of the compressed input has been reached and there is additional input, throw a TypeError."
         let is_whole = ended == "done" && (case.format.is_none() || used == case.data.0.len());
         let seen = match is_whole {
-            true => Seen { ended: ended.clone(), size, crc32 },
-            false => Seen { ended: "error".to_string(), size: 0, crc32: 0 },
+            true => Seen { ended: ended.clone(), size, crc32, pieces: Vec::new() },
+            false => Seen { ended: "error".to_string(), size: 0, crc32: 0, pieces: Vec::new() },
         };
         Ok((seen, ended))
+    }
+
+    /// What the encoder here gives for the chunks of a page.
+    fn compressed(&mut self, case: &Case) -> Result<Seen> {
+        #[derive(Deserialize)]
+        struct Pieces {
+            pieces: Vec<Vec<Hex>>,
+        }
+        let request =
+            json!({ "format": "compress", "to": case.to, "rules": self.rules, "chunks": case.cut() });
+        let Pieces { pieces } = answer(self.decoders.ours.ask(&request)?)?;
+        let all: Vec<u8> = pieces.iter().flatten().flat_map(|Hex(piece)| piece).copied().collect();
+        let sizes = pieces.iter().map(|all| all.iter().map(|Hex(piece)| piece.len()).collect()).collect();
+        Ok(Seen { ended: "done".to_string(), size: all.len(), crc32: crc32(&all), pieces: sizes })
     }
 
     /// A long body in a coding, often with less than all of it or with a damage somewhere.
@@ -145,8 +163,60 @@ impl Sides {
         let stream = if random.percent(50) { damage(random, &stream) } else { stream };
         let data = Hex([magic, hash, stream].concat());
         let coding = if is_brotli { "dcb" } else { "dcz" };
-        Case { format: None, codings: vec![coding.to_string()], dictionary: Some(Hex(dictionary)), data }
+        Case { codings: vec![coding.to_string()], dictionary: Some(Hex(dictionary)), data, ..Case::default() }
     }
+}
+
+/// A text that a page compresses. What an encoder does depends on how far back something came before, so it has copies from everywhere, more than a window back too, and some texts are longer than two windows; and
+/// on where a chunk ends.
+fn to_compress(random: &mut Random, formats: &[&str]) -> Case {
+    let size = match random.below(20) {
+        0..12 => random.below(3_000),
+        12..18 => random.within(3_000, 50_000),
+        _ => random.within(50_000, 220_000),
+    };
+    let mut data: Vec<u8> = Vec::with_capacity(size);
+    // How much of it is new.
+    let new = *random.pick(&[2, 20, 50, 90]);
+    while data.len() < size {
+        if data.is_empty() || random.percent(new) {
+            let own = text(random);
+            let most = random.within(1, 3_000).min(own.len());
+            data.extend(&own[..most]);
+        } else {
+            let least = *random.pick(&[1, 1, 100, 4_000, 32_000]);
+            let distance = random.within(least.min(data.len()), data.len());
+            let length = *random.pick(&[3, 4, 5, 10, 40, 130, 300, 3_000]);
+            let from = data.len() - distance;
+            (0..random.within(3, length)).for_each(|i| data.push(data[from + i]));
+        }
+    }
+    data.truncate(size);
+    let chunks = match random.below(5) {
+        0 | 1 => Vec::new(),
+        2 => (0..random.within(1, 4)).map(|_| random.below(size + 1)).collect(),
+        3 => (0..random.within(1, 60)).map(|_| random.below(900)).collect(),
+        _ => {
+            let each = *random.pick(&[1, 7, 262, 4_096, 16_384, 65_274]);
+            vec![each; (size / each).min(400)]
+        }
+    };
+    Case { to: Some(random.pick(formats).to_string()), chunks, data: Hex(data), ..Case::default() }
+}
+
+/// What a page gets when it compresses, beside what the encoder here gives.
+fn written(ours: &Seen, theirs: &Seen) -> Compared {
+    let bytes = |seen: &Seen| (seen.ended.clone(), seen.size, seen.crc32);
+    let what = match (bytes(ours) == bytes(theirs), ours.pieces == theirs.pieces) {
+        (true, true) => return Compared::Alike(ours.ended.clone()),
+        (true, false) => "pieces of the same bytes",
+        (false, _) => "stream",
+    };
+    Compared::Different(Difference {
+        what: what.to_string(),
+        ours: format!("{ours:?}"),
+        theirs: format!("{theirs:?}"),
+    })
 }
 
 /// How a body comes over the network, which is not the page's to say.
@@ -203,11 +273,14 @@ impl compare::Sides for Sides {
 
     fn fresh(&mut self, random: &mut Random) -> Result<(Case, Compared)> {
         let kind = self.page.kind;
-        let case = if random.percent(30) {
+        let encoder = ENCODERS.iter().find(|(own, _)| *own == kind);
+        let case = if let Some((_, formats)) = encoder.filter(|_| random.percent(25)) {
+            to_compress(random, formats)
+        } else if random.percent(30) {
             let known: Vec<_> = STREAMS.iter().filter(|(.., kinds)| kinds.contains(&kind)).collect();
             let (name, format, _) = **random.pick(&known);
             let (case, _) = self.decoders.write(random, format, false)?;
-            Case { format: Some(name.to_string()), codings: Vec::new(), dictionary: None, data: case.data }
+            Case { format: Some(name.to_string()), data: case.data, ..Case::default() }
         } else if kind != Kind::Webkit && random.percent(30) {
             self.with_dictionary(random)
         } else {
@@ -229,7 +302,7 @@ impl compare::Sides for Sides {
                     body = damage(random, &body);
                 }
             }
-            Case { format: None, codings, dictionary: None, data: Hex(body) }
+            Case { codings, data: Hex(body), ..Case::default() }
         };
         let compared = self.compare(&case)?;
         Ok((case, compared))
@@ -237,10 +310,16 @@ impl compare::Sides for Sides {
 
     fn compare(&mut self, case: &Case) -> Result<Compared> {
         let theirs = self.page.ask(case)?;
+        if case.to.is_some() {
+            return Ok(written(&self.compressed(case)?, &theirs));
+        }
         judged(&theirs, case.format.is_some(), |comes| self.ours(case, comes))
     }
 
     fn kind(case: &Case) -> String {
+        if let Some(to) = &case.to {
+            return format!("a text to {to}");
+        }
         match (&case.format, &case.codings[..]) {
             (Some(format), _) => format!("a stream of {format}"),
             (_, [coding]) => format!("a body in {coding}"),
@@ -261,7 +340,7 @@ mod tests {
     /// in pieces counts.
     #[test]
     fn what_a_page_sees_otherwise_is_refused() {
-        let seen = |ended: &str, size, crc32| Seen { ended: ended.to_string(), size, crc32 };
+        let seen = |ended: &str, size, crc32| Seen { ended: ended.to_string(), size, crc32, pieces: vec![] };
         let done = seen("done", 3, 7);
         let what = |theirs: &Seen, is_stream: bool, pieces: &Seen| {
             let ours =
@@ -282,5 +361,39 @@ mod tests {
         }
         assert_eq!(what(&error, false, &error), "error, since it came in pieces");
         assert_eq!(what(&error, true, &error), "end");
+    }
+
+    /// spec 004 FR6, spec 062 FR5, FR17: another byte in what a `CompressionStream` gives is a difference, and so is another size, an error, and the same bytes in other pieces or for another chunk.
+    #[test]
+    fn another_stream_is_refused() {
+        let of = |size, crc32, pieces: &[&[usize]]| Seen {
+            ended: "done".to_string(),
+            size,
+            crc32,
+            pieces: pieces.iter().map(|own| own.to_vec()).collect(),
+        };
+        let what = |theirs: &Seen| match written(&of(5, 7, &[&[], &[3, 2]]), theirs) {
+            Compared::Different(difference) => difference.what,
+            _ => "alike".to_string(),
+        };
+        assert_eq!(what(&of(5, 7, &[&[], &[3, 2]])), "alike");
+        assert_eq!(what(&of(5, 8, &[&[], &[3, 2]])), "stream");
+        assert_eq!(what(&of(6, 7, &[&[], &[3, 3]])), "stream");
+        assert_eq!(what(&Seen { ended: "error".to_string(), ..of(5, 7, &[&[], &[3, 2]]) }), "stream");
+        for pieces in [&[&[][..], &[5]][..], &[&[3], &[2]], &[&[3, 2], &[]], &[&[], &[3, 2], &[]]] {
+            assert_eq!(what(&of(5, 7, pieces)), "pieces of the same bytes");
+        }
+    }
+
+    /// spec 062 FR17: the chunks of a case have the sizes that it says, and the last one has the rest. One that has been made smaller still has as many.
+    #[test]
+    fn texts_are_cut_into_chunks() {
+        let case = |size| Case { chunks: vec![2, 0, 3], data: Hex((0..size).collect()), ..Case::default() };
+        let sizes = |size| case(size).cut().iter().map(|Hex(chunk)| chunk.len()).collect::<Vec<_>>();
+        assert_eq!((sizes(9), sizes(4), sizes(0)), (vec![2, 0, 3, 4], vec![2, 0, 2, 0], vec![0; 4]));
+        assert_eq!(
+            case(9).cut().into_iter().flat_map(|Hex(chunk)| chunk).collect::<Vec<_>>(),
+            case(9).data.0
+        );
     }
 }
