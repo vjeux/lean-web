@@ -1,0 +1,2275 @@
+# What the words of this text's steps mean here: under each meaning the wordings that say it, with a place for each part ($a) and
+# with the links of the words. The steps are printed back with them, and what is printed is the published text (docs/notation.md,
+# "The dictionary of a text"). `notation web lists` writes this file, and `gen --check` compares it.
+#
+# In a web standard these words of the notation call what the Infra Standard defines (spec-data/infra/): x[i] is ItemAt, set x[i] = v is
+# SetItemAt, x contains i is IsAnItemOf, #isEmpty(x) is HasNoItems, #listLength(x) is SizeOf, #copy(x) is CloneOf, #remove(i, x) is
+# RemoveItem, and for each (k, v) in x goes through PairsOf(x).
+
+[expr]
+""
+  the empty string
+"attributeFilter"
+  ⟦*"attributeFilter"*⟧(#dom-mutationobserverinit-attributefilter)
+"attributes"
+  ⟦*"attributes"*⟧(#dom-mutationobserverinit-attributes)
+"capture"
+  ⟦*"capture"*⟧(#dom-eventlisteneroptions-capture)
+"characterData"
+  ⟦*"characterData"*⟧(#dom-mutationobserverinit-characterdata)
+"characterDataOldValue"
+  ⟦*"characterDataOldValue"*⟧(#dom-mutationobserverinit-characterdataoldvalue)
+"clonable"
+  ⟦*"clonable"*⟧(#dom-shadowrootinit-clonable)
+"customElementRegistry"
+  ⟦*"customElementRegistry"*⟧(#dom-elementcreationoptions-customelementregistry)
+  ⟦*"customElementRegistry"*⟧(#dom-importnodeoptions-customelementregistry)
+  ⟦*"customElementRegistry"*⟧(#dom-shadowrootinit-customelementregistry)
+"delegatesFocus"
+  ⟦*"delegatesFocus"*⟧(#dom-shadowrootinit-delegatesfocus)
+"http://www.w3.org/1999/xhtml"
+  the ⟦HTML namespace⟧(infra#html-namespace)
+  ⟦HTML namespace⟧(infra#html-namespace)
+"http://www.w3.org/2000/svg"
+  ⟦SVG namespace⟧(infra#svg-namespace)
+"http://www.w3.org/2000/xmlns/"
+  the ⟦XMLNS namespace⟧(infra#xmlns-namespace)
+"http://www.w3.org/XML/1998/namespace"
+  the ⟦XML namespace⟧(infra#xml-namespace)
+"is"
+  ⟦*"is"*⟧(#dom-elementcreationoptions-is)
+"mode"
+  ⟦*"mode"*⟧(#dom-shadowrootinit-mode)
+"once"
+  ⟦*"once"*⟧(#dom-addeventlisteneroptions-once)
+"passive"
+  ⟦*"passive"*⟧(#dom-addeventlisteneroptions-passive)
+"serializable"
+  ⟦*"serializable"*⟧(#dom-shadowrootinit-serializable)
+"signal"
+  ⟦*"signal"*⟧(#dom-addeventlisteneroptions-signal)
+"slotAssignment"
+  ⟦*"slotAssignment"*⟧(#dom-shadowrootinit-slotassignment)
+"subtree"
+  ⟦*"subtree"*⟧(#dom-mutationobserverinit-subtree)
+#copy($a)
+  a ⟦clone⟧(infra#list-clone) of $a
+#copy($a.[[children]])
+  $a's ⟦children⟧(#concept-tree-child)
+#currentRealm()
+  the ⟦current realm⟧(ecma262#current-realm)
+#listLength($a)
+  $a's ⟦size⟧(infra#list-size)
+#listLength($a.[[children]])
+  the number of $a's ⟦children⟧(#concept-tree-child)
+#listLength(NodesRepresentedBy(thisObject))
+  the number of nodes ⟦represented by the collection⟧(#represented-by-the-collection)
+$a + $b
+  $a + $b
+$a + 1
+  $a plus 1
+$a - $b
+  $a − $b
+$a.[[Realm]].[[GlobalObject]]
+  $a's ⟦relevant global object⟧(html#concept-relevant-global)
+$a.[[URL]]
+  $a's ⟦URL⟧(#concept-document-url)
+$a.[[abort algorithms]]
+  $a's ⟦abort algorithms⟧(#abortsignal-abort-algorithms)
+$a.[[abort reason]]
+  $a's ⟦abort reason⟧(#abortsignal-abort-reason)
+$a.[[assigned nodes]]
+  $a's ⟦assigned nodes⟧(#slot-assigned-nodes)
+$a.[[assigned slot]]
+  $a's ⟦assigned slot⟧(#slotable-assigned-slot)
+$a.[[associated Document]]
+  $a's ⟦associated `Document`⟧(html#concept-document-window)
+$a.[[attribute list]]
+  $a's ⟦attribute list⟧(#concept-element-attribute)
+$a.[[attribute map]]
+  $a's ⟦attribute map⟧(#concept-pi-attribute-map)
+$a.[[attribute name]]
+  $a's ⟦attribute name⟧(#domtokenlist-attribute-name)
+$a.[[bubbles]]
+  $a's ⟦`bubbles`⟧(#dom-event-bubbles) attribute
+$a.[[callback]]
+  $a's ⟦callback⟧(#concept-mo-callback)
+  $a's ⟦callback⟧(#event-listener-callback)
+$a.[[cancelable]]
+  $a's ⟦`cancelable`⟧(#dom-event-cancelable) attribute
+  $a's ⟦`cancelable`⟧(#dom-event-cancelable) attribute value
+$a.[[canceled flag]]
+  $a's ⟦canceled flag⟧(#canceled-flag)
+$a.[[candidate reference]]
+  $a's ⟦candidate reference⟧(#nodeiterator-candidate-reference)
+$a.[[capture]]
+  $a's ⟦capture⟧(#event-listener-capture)
+$a.[[clonable]]
+  $a's ⟦clonable⟧(#shadowroot-clonable)
+$a.[[composed flag]]
+  $a's ⟦composed flag⟧(#composed-flag)
+$a.[[constructor]]
+  $a's ⟦constructor⟧(html#concept-custom-element-definition-constructor)
+$a.[[content type]]
+  $a's ⟦content type⟧(#concept-document-content-type)
+$a.[[creation index]]
+  $a's ⟦creation index⟧(#mutationobserver-creation-index)
+$a.[[current event]]
+  $a's ⟦current event⟧(#window-current-event)
+$a.[[currentTarget]]
+  $a's ⟦`currentTarget`⟧(#dom-event-currenttarget)
+  $a's ⟦`currentTarget`⟧(#dom-event-currenttarget) attribute
+  $a's ⟦`currentTarget`⟧(#dom-event-currenttarget) attribute value
+$a.[[current]]
+  $a's ⟦current⟧(#treewalker-current)
+$a.[[custom element registry]]
+  $a's ⟦custom element registry⟧(#document-custom-element-registry)
+  $a's ⟦custom element registry⟧(#element-custom-element-registry)
+  $a's ⟦custom element registry⟧(#shadowroot-custom-element-registry)
+$a.[[custom element state]]
+  $a's ⟦custom element state⟧(#concept-element-custom-element-state)
+$a.[[data]]
+  $a's ⟦data⟧(#concept-cd-data)
+$a.[[declarative]]
+  $a's ⟦declarative⟧(#shadowroot-declarative)
+$a.[[delegates focus]]
+  $a's ⟦delegates focus⟧(#shadowroot-delegates-focus)
+$a.[[dependent signals]]
+  $a's ⟦dependent signals⟧(#abortsignal-dependent-signals)
+$a.[[dependent]]
+  $a's ⟦dependent⟧(#abortsignal-dependent)
+$a.[[disable shadow]]
+  $a's ⟦disable shadow⟧(html#concept-custom-element-definition-disable-shadow)
+$a.[[dispatch flag]]
+  $a's ⟦dispatch flag⟧(#dispatch-flag)
+$a.[[element]]
+  $a's ⟦element⟧(#concept-attribute-element)
+  $a's ⟦element⟧(#domtokenlist-element)
+$a.[[encoding]]
+  $a's ⟦encoding⟧(#concept-document-encoding)
+$a.[[end]]
+  $a's ⟦end⟧(#concept-range-end)
+$a.[[event listener list]]
+  $a's ⟦event listener list⟧(#eventtarget-event-listener-list)
+$a.[[eventPhase]]
+  $a's ⟦`eventPhase`⟧(#dom-event-eventphase) attribute
+$a.[[filter]]
+  $a's ⟦filter⟧(#concept-traversal-filter)
+$a.[[host]]
+  $a's ⟦host⟧(#concept-documentfragment-host)
+$a.[[in passive listener flag]]
+  $a's ⟦in passive listener flag⟧(#in-passive-listener-flag)
+$a.[[initialized flag]]
+  $a's ⟦initialized flag⟧(#initialized-flag)
+$a.[[invocation target]]
+  $a's ⟦invocation target⟧(#event-path-invocation-target)
+$a.[[invocation-target-in-shadow-tree]]
+  $a's ⟦invocation-target-in-shadow-tree⟧(#event-path-invocation-target-in-shadow-tree)
+$a.[[is active]]
+  $a's ⟦is active⟧(#concept-traversal-active)
+$a.[[is scoped]]
+  $a's ⟦is scoped⟧(html#is-scoped)
+$a.[[is value]]
+  $a's ⟦`is` value⟧(#concept-element-is-value)
+$a.[[isTrusted]]
+  $a's ⟦`isTrusted`⟧(#dom-event-istrusted) attribute
+$a.[[keep custom element registry null]]
+  $a's ⟦keep custom element registry null⟧(#element-keep-custom-element-registry-null)
+  $a's ⟦keep custom element registry null⟧(#shadowroot-keep-custom-element-registry-null)
+$a.[[local name]]
+  $a's ⟦local name⟧(#concept-attribute-local-name)
+  $a's ⟦local name⟧(#concept-element-local-name)
+$a.[[mode]]
+  $a's ⟦mode⟧(#concept-document-mode)
+  $a's ⟦mode⟧(#shadowroot-mode)
+$a.[[mutation observer counter]]
+  $a's ⟦mutation observer counter⟧(#mutation-observer-counter)
+$a.[[name]]
+  $a's ⟦name⟧(#concept-doctype-name)
+  $a's ⟦name⟧(https://www.w3.org/TR/xml-stylesheet/#dt-name)
+$a.[[namespace prefix]]
+  $a's ⟦namespace prefix⟧(#concept-attribute-namespace-prefix)
+  $a's ⟦namespace prefix⟧(#concept-element-namespace-prefix)
+$a.[[namespace]]
+  $a's ⟦namespace⟧(#concept-attribute-namespace)
+  $a's ⟦namespace⟧(#concept-element-namespace)
+$a.[[node document]]
+  $a's ⟦node document⟧(#concept-node-document)
+$a.[[node list]]
+  $a's ⟦node list⟧(#mutationobserver-node-list)
+$a.[[node]]
+  $a's ⟦node⟧(#node-pointer-node)
+$a.[[observer]]
+  $a's ⟦observer⟧(#registered-observer-observer)
+$a.[[once]]
+  $a's ⟦once⟧(#event-listener-once)
+$a.[[options]]
+  $a's ⟦options⟧(#registered-observer-options)
+$a.[[parent]]
+  $a's ⟦parent⟧(#concept-tree-parent)
+$a.[[passive]]
+  $a's ⟦passive⟧(#event-listener-passive)
+$a.[[path]]
+  $a's ⟦path⟧(#event-path)
+$a.[[pointer before]]
+  $a's ⟦pointer before⟧(#node-pointer-pointer-before)
+$a.[[public ID]]
+  $a's ⟦public ID⟧(#concept-doctype-publicid)
+$a.[[record queue]]
+  $a's ⟦record queue⟧(#concept-mo-queue)
+$a.[[reference]]
+  $a's ⟦reference⟧(#nodeiterator-reference)
+$a.[[relatedTarget]]
+  $a's ⟦relatedTarget⟧(#event-path-relatedtarget)
+  $a's ⟦relatedTarget⟧(#event-relatedtarget)
+$a.[[removed]]
+  $a's ⟦removed⟧(#event-listener-removed)
+$a.[[root-of-closed-tree]]
+  $a's ⟦root-of-closed-tree⟧(#event-path-root-of-closed-tree)
+$a.[[root]]
+  $a's ⟦root⟧(#concept-traversal-root)
+$a.[[scoped document set]]
+  $a's ⟦scoped document set⟧(html#scoped-document-set)
+$a.[[serializable]]
+  $a's ⟦serializable⟧(#shadowroot-serializable)
+$a.[[shadow root]]
+  $a's ⟦shadow root⟧(#concept-element-shadow-root)
+$a.[[shadow-adjusted target]]
+  $a's ⟦shadow-adjusted target⟧(#event-path-shadow-adjusted-target)
+$a.[[signal slots]]
+  $a's ⟦signal slots⟧(#signal-slot-list)
+$a.[[signal]]
+  $a's ⟦signal⟧(#abortcontroller-signal)
+  $a's ⟦signal⟧(#event-listener-signal)
+$a.[[slot assignment]]
+  $a's ⟦slot assignment⟧(#shadowroot-slot-assignment)
+$a.[[slot name]]
+  $a's ⟦name⟧(#slot-name)
+$a.[[slot-in-closed-tree]]
+  $a's ⟦slot-in-closed-tree⟧(#event-path-slot-in-closed-tree)
+$a.[[slottable name]]
+  $a's ⟦name⟧(#slotable-name)
+$a.[[source signals]]
+  $a's ⟦source signals⟧(#abortsignal-source-signals)
+$a.[[source]]
+  $a's ⟦source⟧(#transient-registered-observer-source)
+$a.[[start]]
+  $a's ⟦start⟧(#concept-range-start)
+$a.[[stop immediate propagation flag]]
+  $a's ⟦stop immediate propagation flag⟧(#stop-immediate-propagation-flag)
+$a.[[stop propagation flag]]
+  $a's ⟦stop propagation flag⟧(#stop-propagation-flag)
+$a.[[system ID]]
+  $a's ⟦system ID⟧(#concept-doctype-systemid)
+$a.[[target]]
+  $a's ⟦target⟧(#concept-pi-target)
+  $a's ⟦target⟧(#event-target)
+$a.[[timeStamp]]
+  $a's ⟦`timeStamp`⟧(#dom-event-timestamp) attribute
+$a.[[token set]]
+  $a's ⟦token set⟧(#concept-dtl-tokens)
+$a.[[touch target list]]
+  $a's ⟦touch target list⟧(#event-path-touch-target-list)
+  $a's ⟦touch target list⟧(#event-touch-target-list)
+$a.[[transient node set]]
+  $a's ⟦transient node set⟧(#mutationobserver-transient-node-set)
+$a.[[type]]
+  $a's ⟦`type`⟧(#dom-event-type) attribute
+  $a's ⟦`type`⟧(#dom-event-type) attribute value
+  $a's ⟦type⟧(#event-listener-type)
+$a.[[value]]
+  $a's ⟦value⟧(#concept-attribute-value)
+  $a's ⟦value⟧(https://www.w3.org/TR/xml-stylesheet/#dt-value)
+$a.[[whatToShow]]
+  $a's ⟦whatToShow⟧(#concept-traversal-whattoshow)
+$a[$b]
+  $a[$b]
+$a[0]
+  $a[0]
+- 1
+  −1
+0
+  ⟦`NONE`⟧(#dom-event-none)
+1
+  ⟦`CAPTURING_PHASE`⟧(#dom-event-capturing_phase)
+  ⟦`FILTER_ACCEPT`⟧(#dom-nodefilter-filter_accept)
+2
+  ⟦`AT_TARGET`⟧(#dom-event-at_target)
+  ⟦`FILTER_REJECT`⟧(#dom-nodefilter-filter_reject)
+3
+  ⟦`BUBBLING_PHASE`⟧(#dom-event-bubbling_phase)
+  ⟦`FILTER_SKIP`⟧(#dom-nodefilter-filter_skip)
+4
+  ⟦`DOCUMENT_POSITION_FOLLOWING`⟧(#dom-node-document_position_following)
+<U+0020 SPACE>
+  U+0020 SPACE
+<U+0022 (")>
+  U+0022 (")
+<U+003D (=)>
+  U+003D (=)
+? AppendNode($a, $b)
+  the result of ⟦appending⟧(#concept-node-append) $a to $b
+? CallAUserObjectsOperation($a, $b, $c)
+  the return value of ⟦call a user object's operation⟧(webidl#call-a-user-objects-operation) with $a, $b, and $c
+? CloneANode($a)
+  a ⟦clone⟧(#concept-node-clone) of $a
+? CloneANode($a, $b, $c, ~not given~, $d)
+  the result of ⟦cloning a node⟧(#concept-node-clone) given $a with ⟦document⟧(#clone-a-node-document) set to $b, ⟦subtree⟧(#clone-a-node-subtree) set to $c, and ⟦fallbackRegistry⟧(#clone-a-node-fallbackregistry) set to $d
+? CloneANode($a, ~not given~, $b)
+  a ⟦clone⟧(#concept-node-clone) of $a with ⟦subtree⟧(#clone-a-node-subtree) set to $b
+  the result of ⟦cloning a node⟧(#concept-node-clone) given $a with ⟦subtree⟧(#clone-a-node-subtree) set to $b
+? ClonePartOfACharacterDataNode($a, $b, $c)
+  the result of ⟦cloning part of a `CharacterData` node⟧(#clone-part-of-a-characterdata-node) given $a, $b, and $c
+? CloneTheContents($a)
+  the result of ⟦cloning the contents⟧(#concept-range-clone) of $a
+? ConvertNodesIntoANode($a, $b)
+  the result of ⟦converting nodes into a node⟧(#convert-nodes-into-a-node) given $a and $b
+  the result of ⟦converting nodes into a node⟧(#convert-nodes-into-a-node), given $a and $b
+? CreateAProcessingInstructionNode($a, $b, $c)
+  the result of ⟦creating a processing instruction node⟧(#create-a-processing-instruction-node) given $a, $b, and $c
+? Extract($a)
+  the result of ⟦extracting⟧(#concept-range-extract) $a
+? Filter($a, $b)
+  the result of ⟦filtering⟧(#concept-node-filter) $a within $b
+  the return value of ⟦filtering⟧(#concept-node-filter) $a within $b
+? GetTrustedTypeCompliantAttributeValue($a, $b, $c, $d)
+  the result of calling ⟦get trusted type compliant attribute value⟧(trusted-types#get-trusted-type-compliant-attribute-value) with $a, $b, $c, and $d
+? InternalCreateElementNSSteps($a, $b, $c, $d)
+  the result of running the ⟦internal `createElementNS` steps⟧(#internal-createelementns-steps), given $a, $b, $c, and $d
+? PreInsert($a, $b, $c)
+  the result of ⟦pre-inserting⟧(#concept-node-pre-insert) $a into $b before $c
+? PreRemove($a, $b)
+  the result of ⟦pre-removing⟧(#concept-node-pre-remove) $a from $b
+? ReplaceInDom($a, $b, $c)
+  the result of ⟦replacing⟧(#concept-node-replace) $a with $b within $c
+? SetAnAttribute($a, $b)
+  the result of ⟦setting an attribute⟧(#concept-element-attributes-set) given $a and $b
+? SubstringData($a, $b, $c)
+  the result of ⟦substringing data⟧(#concept-cd-substring) of $a with $b and $c
+? Traverse($a, $b)
+  the result of ⟦traversing⟧(#concept-nodeiterator-traverse) with $a and $b
+? ValidateAndExtract($a, $b, $c)
+  the result of ⟦validating and extracting⟧(#validate-and-extract) $a and $b given $c
+AdjustANodePointer($a, $b, $c)
+  the result of ⟦adjusting a node pointer⟧(#nodeiterator-adjust-a-node-pointer) given $a, $b, and $c
+AsciiLowercase($a)
+  $a in ⟦ASCII lowercase⟧(infra#ascii-lowercase)
+AsciiUppercase($a)
+  $a in ⟦ASCII uppercase⟧(infra#ascii-uppercase)
+AttributeList($a)
+  $a's ⟦attribute list⟧(#concept-namednodemap-attribute)
+AttributeWith($a, $b, $c)
+  the ⟦attribute⟧(#concept-attribute) in $a's ⟦attribute list⟧(#concept-element-attribute) whose ⟦namespace⟧(#concept-attribute-namespace) is $b and ⟦local name⟧(#concept-attribute-local-name) is $c, if any; otherwise null
+CloneASingleNode($a, $b, $c)
+  the result of ⟦cloning a single node⟧(#clone-a-single-node) given $a, $b, and $c
+CreateACDATASectionNode($a, $b)
+  the result of ⟦creating a CDATA section node⟧(#create-a-cdata-section-node) given $a and $b
+CreateACommentNode($a, $b)
+  the result of ⟦creating a comment node⟧(#create-a-comment-node) given $a and $b
+CreateADependentAbortSignal($a, $b, $c)
+  the result of ⟦creating a dependent abort signal⟧(#create-a-dependent-abort-signal) from $a using $b and $c
+CreateADoctype($a, $b)
+  the result of ⟦creating a doctype⟧(#create-a-doctype) given $a and $b
+CreateADocumentFragment($a)
+  the result of ⟦creating a document fragment⟧(#create-a-document-fragment) given $a
+CreateANode($a, $b)
+  the result of ⟦creating a node⟧(#create-a-node) that implements $a, given $b
+CreateATextNode($a, $b)
+  the result of ⟦creating a text node⟧(#create-a-text-node) given $a and $b
+CreateAnAttribute($a, $b)
+  the result of ⟦creating an attribute⟧(#create-an-attribute) given $a and $b
+CreateAnAttribute($a, $b, $c, $c, $d)
+  the result of ⟦creating an attribute⟧(#create-an-attribute) given $a, $b, $c, $c, and $d
+CreateAnAttribute($a, $b, $c, $d)
+  the result of ⟦creating an attribute⟧(#create-an-attribute) given $a, $b, $c, and $d
+CreateAnElement($a, $b, $c)
+  the result of ⟦creating an element⟧(#concept-create-element) given $a, $b, and $c
+CreateAnElement($a, $b, $c, $d, $e, $f, $g)
+  the result of ⟦creating an element⟧(#concept-create-element) given $a, $b, $c, $d, $e, $f, and $g
+  the result of ⟦creating an element⟧(#concept-create-element), given $a, $b, $c, $d, $e, $f, and $g
+CreateAnElementInternal($a, $b, $c, $d, $e, $f, $g, $h)
+  the result of ⟦creating an element internal⟧(#create-an-element-internal) given $a, $b, $c, $d, $e, $f, $g, and $h
+CreateAnEvent($a)
+  the result of ⟦creating an event⟧(#concept-event-create) given $a
+CreateAnEvent($a, $b.[[Realm]])
+  the result of ⟦creating an event⟧(#concept-event-create) given $a, in the ⟦relevant realm⟧(html#concept-relevant-realm) of $b
+CurrentHighResolutionTime($a)
+  the result of calling ⟦current high resolution time⟧(hr-time#dfn-current-high-resolution-time) with $a
+DefaultPassiveValue($a, $b)
+  the ⟦default passive value⟧(#default-passive-value) given $a and $b
+DescendantTextContent($a)
+  The ⟦descendant text content⟧(#concept-descendant-text-content) of $a
+Dispatch($a, $b)
+  the result of ⟦dispatching⟧(#concept-event-dispatch) $a to $b
+Dispatch($a, $b, $c)
+  the result of ⟦dispatching⟧(#concept-event-dispatch) $a at $b, with $c set if set
+DocumentElement($a)
+  $a's ⟦document element⟧(#document-element)
+EffectiveGlobalCustomElementRegistry($a)
+  $a's ⟦effective global custom element registry⟧(#effective-global-custom-element-registry)
+ElementInterface($a, $b)
+  the ⟦element interface⟧(#concept-element-interface) for $a and $b
+FindASlot($a)
+  the result of ⟦finding a slot⟧(#find-a-slot) given $a
+  the result of ⟦finding a slot⟧(#find-a-slot) with $a
+FindASlot($a, $b)
+  the result of ⟦find a slot⟧(#find-a-slot) given $a and $b
+FindFlattenedSlottables($a)
+  the result of ⟦finding flattened slottables⟧(#find-flattened-slotables) given $a
+FindSlottables($a)
+  the result of ⟦finding slottables⟧(#find-slotables) for $a
+  the result of ⟦finding slottables⟧(#find-slotables) given $a
+FirstAttributeNamed($a, $b)
+  the first ⟦attribute⟧(#concept-attribute) in $a's ⟦attribute list⟧(#concept-element-attribute) whose ⟦qualified name⟧(#concept-attribute-qualified-name) is $b, and null otherwise
+  the first ⟦attribute⟧(#concept-attribute) in $a's ⟦attribute list⟧(#concept-element-attribute) whose ⟦qualified name⟧(#concept-attribute-qualified-name) is $b; otherwise null
+FirstChild($a)
+  $a's ⟦first child⟧(#concept-tree-first-child)
+FlattenMoreOptions($a)
+  the result of ⟦flattening more⟧(#event-flatten-more) $a
+FlattenOptions($a)
+  the result of ⟦flattening⟧(#concept-flatten-options) $a
+GetAProcessingInstructionAttribute($a, $b)
+  the result of ⟦getting a processing instruction attribute⟧(#get-a-processing-instruction-attribute) given $a and $b
+GetAnAttributeByName($a, $b)
+  the result of ⟦getting an attribute⟧(#concept-element-attributes-get-by-name) given $a and $b
+GetAnAttributeByNamespace($a, $b, $c)
+  the result of ⟦getting an attribute⟧(#concept-element-attributes-get-by-namespace) given $a, $b, and $c
+GetAnAttributeValue($a, $b)
+  the result of ⟦getting an attribute value⟧(#concept-element-attributes-get-value) given $a and $b
+GetAnElementByID($a, $b)
+  the result of ⟦getting an element by ID⟧(#get-an-element-by-id) given $a and $b
+GetTextContent($a)
+  the result of running ⟦get text content⟧(#get-text-content) with $a
+GetTheCommonAncestor($a)
+  the result of ⟦getting the common ancestor⟧(#get-the-common-ancestor) of $a
+GetTheParent($a, $b)
+  the result of invoking $a's ⟦get the parent⟧(#get-the-parent) with $b
+HTMLUppercasedQualifiedName($a)
+  $a's ⟦HTML-uppercased qualified name⟧(#element-html-uppercased-qualified-name)
+HTMLUppercasedQualifiedName(thisObject)
+  Its ⟦HTML-uppercased qualified name⟧(#element-html-uppercased-qualified-name)
+Index($a)
+  $a's ⟦index⟧(#concept-tree-index)
+InnerEventCreationSteps($a, $b, $c, $d)
+  the result of running the ⟦inner event creation steps⟧(#inner-event-creation-steps) with $a, $b, $c, and $d
+InnerInvoke($a, $b, $c, $d, $e)
+  the result of running ⟦inner invoke⟧(#concept-event-listener-inner-invoke) with $a, $b, $c, $d, and $e if given
+IsConnected($a)
+  $a's ⟦connected⟧(#connected)
+ItemPreceding($a, $b)
+  the ⟦event path item⟧(#event-path-item) preceding $a in $b
+LastChild($a)
+  $a's ⟦last child⟧(#concept-tree-last-child)
+LocateANamespace($a, $b)
+  the result of running ⟦locate a namespace⟧(#locate-a-namespace) for $a using $b
+LocateANamespacePrefix($a, $b)
+  the result of ⟦locating a namespace prefix⟧(#locate-a-namespace-prefix) for $a using $b
+LookUpACustomElementDefinition($a, $b, $c, $d)
+  the result of ⟦looking up a custom element definition⟧(html#look-up-a-custom-element-definition) given $a, $b, $c, and $d
+LookUpACustomElementRegistry($a)
+  the result of ⟦looking up a custom element registry⟧(html#look-up-a-custom-element-registry) given $a
+MapGet($a, $b, $c)
+  $a[$b] ⟦with default⟧(infra#map-with-default) $c
+MapKeys($a)
+  the result of ⟦getting the keys⟧(infra#map-getting-the-keys) of $a
+NameOfAnEncoding($a)
+  $a's ⟦name⟧(encoding#name)
+NewDOMException("TimeoutError")
+  a new ⟦*"TimeoutError"*⟧(webidl#timeouterror) ⟦`DOMException`⟧(webidl#idl-DOMException)
+NewNode($a, $b)
+  a new ⟦node⟧(#concept-node) that ⟦implements⟧(webidl#implements) $a, in $b
+NewNode($a, $b.[[Realm]], $b)
+  a new ⟦node⟧(#concept-node) that ⟦implements⟧(webidl#implements) $a, in $b's ⟦relevant realm⟧(html#concept-relevant-realm), with its ⟦node document⟧(#concept-node-document) set to $b
+NewObject(TheInterface("AbortSignal"))
+  a new ⟦`AbortSignal`⟧(#abortsignal) object
+NewObject(TheInterface("NodeIterator"))
+  a new ⟦`NodeIterator`⟧(#nodeiterator) object
+NewObject(TheInterface("TreeWalker"))
+  a new ⟦`TreeWalker`⟧(#treewalker) object
+NextSibling($a)
+  $a's ⟦next sibling⟧(#concept-tree-next-sibling)
+NodeLength($a)
+  $a's ⟦length⟧(#concept-node-length)
+  the ⟦length⟧(#concept-node-length) of $a
+NodeLength(thisObject)
+  ⟦this⟧(webidl#this)'s ⟦length⟧(#concept-node-length)
+OrderedSetParser($a)
+  $a, ⟦parsed⟧(#concept-ordered-set-parser)
+  the result of running the ⟦ordered set parser⟧(#concept-ordered-set-parser) on $a
+ParentElement($a)
+  $a's ⟦parent element⟧(#parent-element)
+PreviousSibling($a)
+  $a's ⟦previous sibling⟧(#concept-tree-previous-sibling)
+QualifiedName($a)
+  $a's ⟦qualified name⟧(#concept-attribute-qualified-name)
+  $a's ⟦qualified name⟧(#concept-element-qualified-name)
+QualifiedName(thisObject)
+  Its ⟦qualified name⟧(#concept-attribute-qualified-name)
+RelativeHighResolutionCoarseTime($a, $b)
+  the ⟦relative high resolution coarse time⟧(hr-time#dfn-relative-high-resolution-coarse-time) given $a and $b
+RelevantAgent($a)
+  $a's ⟦relevant agent⟧(html#relevant-agent)
+Retarget($a, $b)
+  the result of ⟦retargeting⟧(#retarget) $a against $b
+Root($a)
+  $a's ⟦root⟧(#concept-tree-root)
+RootOfARange($a)
+  $a's ⟦root⟧(#concept-range-root)
+SplitOnASCIIWhitespace($a)
+  the result of ⟦splitting $a on ASCII whitespace⟧(infra#split-on-ascii-whitespace)
+StartNode($a)
+  $a's ⟦start node⟧(#concept-range-start-node)
+StartRecordingTaskTime($a.[[Realm]].[[HostDefined]])
+  the result of calling ⟦start recording task time if needed⟧(long-animation-frames#start-recording-task-time-if-needed) given $a's ⟦relevant settings object⟧(html#relevant-settings-object)
+StringLength($a)
+  $a's ⟦length⟧(infra#string-length)
+TheInterface("AbortSignal")
+  ⟦`AbortSignal`⟧(#abortsignal)
+TheInterface("Attr")
+  ⟦`Attr`⟧(#attr)
+TheInterface("CDATASection")
+  ⟦`CDATASection`⟧(#cdatasection)
+TheInterface("Comment")
+  ⟦`Comment`⟧(#comment)
+TheInterface("DocumentFragment")
+  ⟦`DocumentFragment`⟧(#documentfragment)
+TheInterface("DocumentType")
+  ⟦`DocumentType`⟧(#documenttype)
+TheInterface("Event")
+  ⟦`Event`⟧(#event)
+TheInterface("ProcessingInstruction")
+  ⟦`ProcessingInstruction`⟧(#processinginstruction)
+TheInterface("ShadowRoot")
+  ⟦`ShadowRoot`⟧(#shadowroot)
+TheInterface("Text")
+  ⟦`Text`⟧(#text)
+TheListWithClassNames($b, $a)
+  the ⟦list of elements with class names $a⟧(#concept-getelementsbyclassname) for $b
+TheListWithNamespaceAndLocalName($c, $a, $b)
+  the ⟦list of elements with namespace $a and local name $b⟧(#concept-getelementsbytagnamens) for $c
+TheListWithQualifiedName($b, $a)
+  the ⟦list of elements with qualified name $a⟧(#concept-getelementsbytagname) for $b
+TheObjectOfAnEvent($a, $b)
+  the result of creating a new object using $a. If $b is non-null, then use that realm; otherwise, use the default behavior defined in Web IDL
+TheSerializeSteps(thisObject)
+  the result of running ⟦this⟧(webidl#this)'s ⟦serialize steps⟧(#concept-dtl-serialize)
+URLSerializer($a)
+  $a, ⟦serialized⟧(url#concept-url-serializer)
+UnsafeSharedCurrentTime()
+  now
+  the time of the occurrence that the event is signaling
+event listener { [[type]]: $a, [[callback]]: $b, [[capture]]: $c, [[passive]]: $d, [[once]]: $e, [[signal]]: $f, [[removed]]: false }
+  an ⟦event listener⟧(#concept-event-listener) whose ⟦type⟧(#event-listener-type) is $a, ⟦callback⟧(#event-listener-callback) is $b, ⟦capture⟧(#event-listener-capture) is $c, ⟦passive⟧(#event-listener-passive) is $d, ⟦once⟧(#event-listener-once) is $e, and ⟦signal⟧(#event-listener-signal) is $f
+false
+  false
+givenValue
+  the given value
+null
+  Null
+  null
+the item in #reverse($a) satisfying (item.[[shadow-adjusted target]] is not null)
+  the last ⟦event path item⟧(#event-path-item) in $a whose ⟦shadow-adjusted target⟧(#event-path-shadow-adjusted-target) is non-null
+thisInterface
+  this interface
+thisObject
+  ⟦this⟧(webidl#this)
+thisObject.[[name]]
+  Its ⟦name⟧(#concept-doctype-name)
+thisObject.[[target]]
+  Its ⟦target⟧(#concept-pi-target)
+true
+  true
+undefined
+  undefined
+~after~
+  ⟦after⟧(#concept-range-bp-after)
+~before~
+  ⟦before⟧(#concept-range-bp-before)
+~failure~
+  failure
+~timer task source~
+  the ⟦timer task source⟧(html#timer-task-source)
+« $a »
+  « $a »
+« $a, $b »
+  ($a, $b)
+  « $a, $b »
+« $a, $b, $c, $d »
+  « $a, $b, $c, $d »
+« »
+  a new ⟦list⟧(infra#list)
+  a new ⟦ordered set⟧(infra#ordered-set)
+  an empty ⟦list⟧(infra#list)
+  the empty list
+  the empty set
+  « »
+
+[cond]
+#isEmpty($a)
+  $a ⟦is empty⟧(infra#list-is-empty)
+  $a ⟦is empty⟧(infra#map-is-empty)
+#threw()
+  this throws an exception
+$a < $b
+  $a is less than $b
+$a <= $b
+  $a is less than or equal to $b
+$a > $b
+  $a is greater than $b
+$a >= $b
+  $a is equal to or greater than $b
+  $a is greater than or equal to $b
+$a and $b
+  $a and $b
+$a and $b and $c
+  $a, $b, and $c
+$a and $b and $c and $d
+  $a, $b, $c, and $d
+$a and $c.[[mode]] is $b
+  $a whose ⟦mode⟧(#shadowroot-mode) is $b {$c is not named}
+$a does not contain $b
+  $a does not ⟦contain⟧(infra#list-contain) $b
+$a is ""
+  $a is the empty string
+$a is "http://www.w3.org/1999/xhtml" and (IsAValidCustomElementName($b) is true or $c is not null)
+  $a is the ⟦HTML namespace⟧(infra#html-namespace), and either $b is a ⟦valid custom element name⟧(html#valid-custom-element-name) or $c is non-null
+$a is $b
+  $a is $b
+  $a is the same as $b
+$a is a $b
+  $a is $b
+$a is a Boolean
+  $a is a boolean
+$a is an Object with slot [[Attr]]
+  $a is an ⟦attribute⟧(#concept-attribute)
+$a is an Object with slot [[CharacterData]]
+  $a is a ⟦`CharacterData`⟧(#characterdata) ⟦node⟧(#concept-node)
+$a is an Object with slot [[DocumentFragment]]
+  $a is a ⟦`DocumentFragment`⟧(#documentfragment) ⟦node⟧(#concept-node)
+$a is an Object with slot [[DocumentFragment]] or $a is an Object with slot [[Element]]
+  $a is a ⟦`DocumentFragment`⟧(#documentfragment) or ⟦`Element`⟧(#element) ⟦node⟧(#concept-node)
+$a is an Object with slot [[DocumentType]]
+  $a is a ⟦doctype⟧(#concept-doctype)
+$a is an Object with slot [[DocumentType]] or $a is an Object with slot [[Attr]]
+  $a is a ⟦`DocumentType`⟧(#documenttype) or ⟦`Attr`⟧(#attr) ⟦node⟧(#concept-node)
+$a is an Object with slot [[Document]]
+  $a is a ⟦document⟧(#concept-document)
+$a is an Object with slot [[Element]]
+  $a is an ⟦element⟧(#concept-element)
+$a is an Object with slot [[EventTarget]]
+  $a is an ⟦`EventTarget`⟧(#eventtarget) object
+$a is an Object with slot [[MouseEvent]]
+  $a is a ⟦`MouseEvent`⟧(pointerevents#dom-mouseevent) object
+$a is an Object with slot [[Node]]
+  $a is a ⟦node⟧(#concept-node)
+$a is an Object with slot [[Node]] and Root($a) is an Object with slot [[ShadowRoot]]
+  $a is a ⟦node⟧(#concept-node) and its ⟦root⟧(#concept-tree-root) is a ⟦shadow root⟧(#concept-shadow-root)
+$a is an Object with slot [[ProcessingInstruction]]
+  $a is a ⟦`ProcessingInstruction`⟧(#processinginstruction) ⟦node⟧(#concept-node)
+$a is an Object with slot [[ShadowRoot]]
+  $a is a ⟦`ShadowRoot`⟧(#shadowroot) ⟦node⟧(#concept-node)
+  $a is a ⟦shadow root⟧(#concept-shadow-root)
+$a is an Object with slot [[ShadowRoot]] and $a.[[mode]] is $b
+  $a is a ⟦shadow root⟧(#concept-shadow-root) whose ⟦mode⟧(#shadowroot-mode) is $b
+$a is an Object with slot [[Text]]
+  $a is a ⟦`Text`⟧(#text) ⟦node⟧(#concept-node)
+$a is an Object with slot [[Window]]
+  $a is a ⟦`Window`⟧(html#window) object
+$a is false
+  $a is unset
+$a is not $b
+  $a is not $b
+  $a is not equal to $b
+$a is not an Object with slot [[Document]]
+  $a is not a ⟦document⟧(#concept-document)
+$a is not an Object with slot [[ShadowRoot]]
+  $a is not a ⟦shadow root⟧(#concept-shadow-root)
+$a is not null
+  $a is non-null
+  $a is not null
+$a is not null and $a.[[name]] is not $a.[[local name]]
+  $a is non-null, and $a's ⟦name⟧(html#concept-custom-element-definition-name) is not equal to its ⟦local name⟧(html#concept-custom-element-definition-local-name) (i.e., $a represents a ⟦customized built-in element⟧(html#customized-built-in-element))
+$a is not null and $a.[[parent]] is not $b
+  $a is non-null and its ⟦parent⟧(#concept-tree-parent) is not $b
+$a is not null and IsAborted($a) is true
+  $a is non-null and is ⟦aborted⟧(#abortsignal-aborted)
+$a is not one of ($b, $c)
+  $a is neither $b nor $c
+$a is not present
+  $a is not given
+$a is one of ($b, $c)
+  $a is $b or $c
+$a is present
+  $a is given
+$a is true
+  $a is set
+$a or $b
+  $a or $b
+  $a, or $b
+$a.[[dispatch flag]] is true or $a.[[initialized flag]] is false
+  $a's ⟦dispatch flag⟧(#dispatch-flag) is set, or if its ⟦initialized flag⟧(#initialized-flag) is not set
+$a.[[namespace]] is "http://www.w3.org/1999/xhtml" and IsAnHTMLDocument($a.[[node document]]) is true
+  $a is in the ⟦HTML namespace⟧(infra#html-namespace) and its ⟦node document⟧(#concept-node-document) is an ⟦HTML document⟧(#html-document)
+AreEqualNodes($a, $b) is true
+  $a ⟦equals⟧(#concept-node-equals) $b
+ElementChildCount($a) > 1 or some c in $a.[[children]] satisfies (c is an Object with slot [[Text]])
+  $a has more than one ⟦element⟧(#concept-element) ⟦child⟧(#concept-tree-child) or has a ⟦`Text`⟧(#text) ⟦node⟧(#concept-node) ⟦child⟧(#concept-tree-child)
+Exists($a, $b) is false
+  $a[$b] does not ⟦exist⟧(infra#map-exists)
+Exists($a, $b) is true
+  $a[$b] ⟦exists⟧(infra#list-contain)
+  $a[$b] ⟦exists⟧(infra#map-exists)
+FirstAttributeNamed($a, $b) is not null
+  $a ⟦has⟧(#concept-element-attribute-has) an ⟦attribute⟧(#concept-attribute) whose ⟦qualified name⟧(#concept-attribute-qualified-name) is $b
+HasASlot($a) is true
+  $a has an ⟦inclusive descendant⟧(#concept-tree-inclusive-descendant) that is a ⟦slot⟧(#concept-slot)
+Inherits($a, "Document") is false
+  $a is neither ⟦`Document`⟧(#document) nor an interface that inherits from ⟦`Document`⟧(#document)
+Inherits($a, "Document") is true
+  $a is ⟦`Document`⟧(#document) or an interface that inherits from ⟦`Document`⟧(#document)
+IsAGlobalCustomElementRegistry($a) is true
+  $a ⟦is a global custom element registry⟧(#is-a-global-custom-element-registry)
+IsAValidAttributeLocalName($a) is false
+  $a is not a ⟦valid attribute local name⟧(#valid-attribute-local-name)
+IsAValidCustomElementName($a) is true
+  $a is a ⟦valid custom element name⟧(html#valid-custom-element-name)
+IsAValidDoctypeName($a) is false
+  $a is not a ⟦valid doctype name⟧(#valid-doctype-name)
+IsAValidElementLocalName($a) is false
+  $a is not a ⟦valid element local name⟧(#valid-element-local-name)
+IsAValidNamespacePrefix($a) is false
+  $a is not a ⟦valid namespace prefix⟧(#valid-namespace-prefix)
+IsAValidShadowHostName($a) is false
+  $a is not a ⟦valid shadow host name⟧(#valid-shadow-host-name)
+IsAborted($a) is false
+  $a is not ⟦aborted⟧(#abortsignal-aborted)
+IsAborted($a) is true
+  $a is ⟦aborted⟧(#abortsignal-aborted)
+IsAnHTMLDocument($a) is true
+  $a is an ⟦HTML document⟧(#html-document)
+IsAncestor($a, $b) is true
+  $a is an ⟦ancestor⟧(#concept-tree-ancestor) of $b
+IsAssigned($a) is true
+  $a is ⟦assigned⟧(#slotable-assigned)
+IsCollapsed($a) is true
+  $a is ⟦collapsed⟧(#range-collapsed)
+IsConnected($a) is true
+  $a is ⟦connected⟧(#connected)
+IsCustom($a) is true
+  $a is ⟦custom⟧(#concept-element-custom)
+IsHostIncludingInclusiveAncestor($a, $b) is true
+  $a is a ⟦host-including inclusive ancestor⟧(#concept-tree-host-including-inclusive-ancestor) of $b
+IsInAShadowTree($a.[[shadow-adjusted target]]) is true or IsInAShadowTree($a.[[relatedTarget]]) is true or some t in $a.[[touch target list]] satisfies (IsInAShadowTree(t) is true)
+  $a's ⟦shadow-adjusted target⟧(#event-path-shadow-adjusted-target), $a's ⟦relatedTarget⟧(#event-path-relatedtarget), or an ⟦`EventTarget`⟧(#eventtarget) object in $a's ⟦touch target list⟧(#event-path-touch-target-list) is a ⟦node⟧(#concept-node) whose ⟦root⟧(#concept-tree-root) is a ⟦shadow root⟧(#concept-shadow-root)
+IsInclusiveAncestor($a, $b) is false
+  $a is not an ⟦inclusive ancestor⟧(#concept-tree-inclusive-ancestor) of $b
+IsInclusiveAncestor($a, $b) is true
+  $a is an ⟦inclusive ancestor⟧(#concept-tree-inclusive-ancestor) of $b
+IsShadowHost($a) is false
+  $a is not a ⟦shadow host⟧(#element-shadow-host)
+IsShadowHost($a) is true
+  $a is a ⟦shadow host⟧(#element-shadow-host)
+IsShadowHost($a) is true and $a.[[shadow root]].[[slot assignment]] is $c and IsSlottable($b) is true
+  $a is a ⟦shadow host⟧(#element-shadow-host) whose ⟦shadow root⟧(#concept-shadow-root)'s ⟦slot assignment⟧(#shadowroot-slot-assignment) is $c and $b is a ⟦slottable⟧(#concept-slotable)
+IsShadowIncludingInclusiveAncestor($a, $b) is true
+  $a is a ⟦shadow-including inclusive ancestor⟧(#concept-shadow-including-inclusive-ancestor) of $b
+IsSlot($a) is true
+  $a is a ⟦slot⟧(#concept-slot)
+IsSlottable($a) is true and IsAssigned($a) is true
+  $a is a ⟦slottable⟧(#concept-slotable) and is ⟦assigned⟧(#slotable-assigned)
+IsWindowOfInactiveDocument($a) is true or IsWindowOfInactiveDocument($b) is true
+  $a or $b is a ⟦`Window`⟧(html#window) object whose ⟦associated `Document`⟧(html#concept-document-window) is not ⟦fully active⟧(html#fully-active)
+Root($a) is an Object with slot [[ShadowRoot]] and IsSlot($a) is true and #isEmpty($a.[[assigned nodes]])
+  $a's ⟦root⟧(#concept-tree-root) is a ⟦shadow root⟧(#concept-shadow-root), and $a is a ⟦slot⟧(#concept-slot) whose ⟦assigned nodes⟧(#slot-assigned-nodes) is the empty list
+TheActivationBehaviorOf($a) is not null
+  $a has ⟦activation behavior⟧(#eventtarget-activation-behavior)
+TheLegacyCanceledActivationBehaviorOf($a) is not null
+  $a has ⟦legacy-canceled-activation behavior⟧(#eventtarget-legacy-canceled-activation-behavior)
+TheLegacyPreActivationBehaviorOf($a) is not null
+  $a has ⟦legacy-pre-activation behavior⟧(#eventtarget-legacy-pre-activation-behavior)
+not #isEmpty($a)
+  $a ⟦is not empty⟧(infra#list-is-empty)
+not #isEmpty($a) or not #isEmpty($b)
+  either $a or $b ⟦is not empty⟧(infra#list-is-empty)
+not #isEmpty($a.[[children]])
+  $a has a ⟦child⟧(#concept-tree-child)
+  $a has ⟦children⟧(#concept-tree-child)
+not ($a is an Object with slot [[DocumentFragment]] or $a is an Object with slot [[DocumentType]] or $a is an Object with slot [[Element]] or $a is an Object with slot [[CharacterData]])
+  $a is not a ⟦`DocumentFragment`⟧(#documentfragment), ⟦`DocumentType`⟧(#documenttype), ⟦`Element`⟧(#element), or ⟦`CharacterData`⟧(#characterdata) ⟦node⟧(#concept-node)
+not ($a is an Object with slot [[Document]] or $a is an Object with slot [[DocumentFragment]] or $a is an Object with slot [[Element]])
+  $a is not a ⟦`Document`⟧(#document), ⟦`DocumentFragment`⟧(#documentfragment), or ⟦`Element`⟧(#element) ⟦node⟧(#concept-node)
+not some c in $a.[[children]] satisfies (c is an Object with slot [[Element]])
+  $a has no ⟦element⟧(#concept-element) ⟦child⟧(#concept-tree-child)
+not some l in $a.[[event listener list]] satisfies (l.[[type]] is $b.[[type]] and SameCallback(l.[[callback]], $b.[[callback]]) is true and l.[[capture]] is $b.[[capture]])
+  $a's ⟦event listener list⟧(#eventtarget-event-listener-list) does not ⟦contain⟧(infra#list-contain) an ⟦event listener⟧(#concept-event-listener) whose ⟦type⟧(#event-listener-type) is $b's ⟦type⟧(#event-listener-type), ⟦callback⟧(#event-listener-callback) is $b's ⟦callback⟧(#event-listener-callback), and ⟦capture⟧(#event-listener-capture) is $b's ⟦capture⟧(#event-listener-capture)
+some x in $a satisfies (x is an Object with slot [[DocumentType]])
+  any member of $a is a ⟦doctype⟧(#concept-doctype)
+
+[type]
+ordered map
+  a dictionary
+  a ⟦dictionary⟧(webidl#dfn-dictionary)
+transient registered observer
+  a ⟦transient registered observer⟧(#transient-registered-observer)
+
+[step]
+#append($a, $b)
+  ⟦append⟧(infra#list-append) $a to $b
+#prepend($a, $b)
+  ⟦prepend⟧(infra#list-prepend) $a to $b
+#remove($a, $b)
+  remove $a from $b
+  ⟦remove⟧(infra#list-remove) $a from $b
+$a; $b
+  $a and $b
+break
+  ⟦break⟧(infra#iteration-break)
+continue
+  ⟦continue⟧(infra#iteration-continue)
+let $b = $a
+  let _$b_ be $a
+perform $a.()
+  run $a
+perform ? AppendNode($a, $b)
+  ⟦append⟧(#concept-node-append) $a to $b
+perform ? PreInsert($a, $b, $c)
+  ⟦pre-insert⟧(#concept-node-pre-insert) $a into $b before $c
+perform ? ReplaceData($a, $b, $c, $d)
+  ⟦replace data⟧(#concept-cd-replace) of $a with $b, $c, and $d
+perform ? ReplaceInDom($a, $b, $c)
+  ⟦replace⟧(#concept-node-replace) $a with $b within $c
+perform AddToSet($a, $b)
+  ⟦append⟧(infra#set-append) $a to $b
+perform AppendAChild($a, $b)
+  ⟦append⟧(infra#set-append) $a to $b's ⟦children⟧(#concept-tree-child)
+perform AppendAnAttribute($a, $b)
+  ⟦append⟧(#concept-element-attributes-append) $a to $b
+perform AppendAnAttribute(CreateAnAttribute($a, $b, $c, $d, $e), $f)
+  ⟦append⟧(#concept-element-attributes-append) the result of ⟦creating an attribute⟧(#create-an-attribute) given $a, $b, $c, $d, and $e to $f
+perform AssignASlot($a)
+  ⟦assign a slot⟧(#assign-a-slot) for $a
+perform AssignSlottables($a)
+  run ⟦assign slottables⟧(#assign-slotables) for $a
+perform ChangeAnAttribute($a, $b)
+  ⟦change⟧(#concept-element-attributes-change) $a to $b
+perform EnqueueACustomElementCallbackReaction($a, $b, $c)
+  ⟦enqueue a custom element callback reaction⟧(html#enqueue-a-custom-element-callback-reaction) with $a, callback name $b, and $c
+perform Insert($a, $b, $c, $d)
+  ⟦insert⟧(#concept-node-insert) $a into $b before $c with ⟦suppressObservers⟧(#insert-suppressobservers) set to $d
+perform InsertAChild($a, $b, $c)
+  ⟦insert⟧(infra#list-insert) $a into $b's ⟦children⟧(#concept-tree-child) before $c
+perform QueueATreeMutationRecord($a, $b, $c, $d, $d)
+  ⟦queue a tree mutation record⟧(#queue-a-tree-mutation-record) for $a with $b, $c, $d, and $d
+perform QueueATreeMutationRecord($a, $b, $c, $d, $e)
+  ⟦queue a tree mutation record⟧(#queue-a-tree-mutation-record) for $a with $b, $c, $d, and $e
+perform RecordTimingInfoForEventListener($a, $b)
+  ⟦record timing info for event listener⟧(long-animation-frames#record-timing-info-for-event-listener) given $a and $b
+perform Remove($a)
+  ⟦remove⟧(#concept-node-remove) $a
+perform RemoveAnAttribute($a)
+  ⟦remove⟧(#concept-element-attributes-remove) $a
+perform RemoveAnAttributeByName($a, $b)
+  ⟦remove an attribute⟧(#concept-element-attributes-remove-by-name) given $a and $b
+perform RemoveAnAttributeByNamespaceAndLocalName($a, $b, $c)
+  ⟦remove an attribute⟧(#concept-element-attributes-remove-by-namespace) given $a, $b, and $c
+perform RemoveAnEventListener($a, $b)
+  ⟦remove an event listener⟧(#remove-an-event-listener) given $a and $b
+perform Replace($a, $b)
+  ⟦replace⟧(#concept-element-attributes-replace) $a with $b
+perform ReplaceAll($a, $b)
+  ⟦replace all⟧(#concept-node-replace-all) with $a within $b
+perform RunTheAbortSteps($a)
+  ⟦run the abort steps⟧(#run-the-abort-steps) for $a
+perform RunTheActivationBehaviorOf($a, $b)
+  run $a's ⟦activation behavior⟧(#eventtarget-activation-behavior) with $b
+perform RunTheChildrenChangedSteps($a)
+  run the ⟦children changed steps⟧(#concept-node-children-changed-ext) for $a
+perform RunTheLegacyCanceledActivationBehaviorOf($a)
+  run $a's ⟦legacy-canceled-activation behavior⟧(#eventtarget-legacy-canceled-activation-behavior)
+perform RunTheLegacyPreActivationBehaviorOf($a)
+  run $a's ⟦legacy-pre-activation behavior⟧(#eventtarget-legacy-pre-activation-behavior)
+perform RunThePostConnectionSteps($a)
+  run the ⟦post-connection steps⟧(#concept-node-post-connection-ext) with $a
+perform SetTheCanceledFlag($a)
+  ⟦set the canceled flag⟧(#set-the-canceled-flag) with $a
+perform SignalASlotChange($a)
+  run ⟦signal a slot change⟧(#signal-a-slot-change) for $a
+perform SignalAbortOf($a, $b)
+  ⟦signal abort⟧(#abortsignal-signal-abort) given $a and $b
+perform TryToUpgradeAnElement($a)
+  ⟦try to upgrade⟧(html#concept-try-upgrade) $a
+perform UpdateAttributesFromData($a)
+  ⟦update attributes from data⟧(#update-attributes-from-data) given $a
+return $a
+  return $a
+return ThrowCompletion(#exception())
+  rethrow that exception
+  rethrow the exception
+return ThrowCompletion(NewDOMException("HierarchyRequestError"))
+  ⟦throw⟧(webidl#dfn-throw) a ⟦*"HierarchyRequestError"*⟧(webidl#hierarchyrequesterror) ⟦`DOMException`⟧(webidl#idl-DOMException)
+return ThrowCompletion(NewDOMException("InUseAttributeError"))
+  ⟦throw⟧(webidl#dfn-throw) an ⟦*"InUseAttributeError"*⟧(webidl#inuseattributeerror) ⟦`DOMException`⟧(webidl#idl-DOMException)
+return ThrowCompletion(NewDOMException("IndexSizeError"))
+  ⟦throw⟧(webidl#dfn-throw) an ⟦*"IndexSizeError"*⟧(webidl#indexsizeerror) ⟦`DOMException`⟧(webidl#idl-DOMException)
+return ThrowCompletion(NewDOMException("InvalidCharacterError"))
+  throw an ⟦*"InvalidCharacterError"*⟧(webidl#invalidcharactererror) ⟦`DOMException`⟧(webidl#idl-DOMException)
+  ⟦throw⟧(webidl#dfn-throw) an ⟦*"InvalidCharacterError"*⟧(webidl#invalidcharactererror) ⟦`DOMException`⟧(webidl#idl-DOMException)
+return ThrowCompletion(NewDOMException("InvalidNodeTypeError"))
+  ⟦throw⟧(webidl#dfn-throw) an ⟦*"InvalidNodeTypeError"*⟧(webidl#invalidnodetypeerror) ⟦`DOMException`⟧(webidl#idl-DOMException)
+return ThrowCompletion(NewDOMException("InvalidStateError"))
+  throw an ⟦*"InvalidStateError"*⟧(webidl#invalidstateerror) ⟦`DOMException`⟧(webidl#idl-DOMException)
+  ⟦throw⟧(webidl#dfn-throw) an ⟦*"InvalidStateError"*⟧(webidl#invalidstateerror) ⟦`DOMException`⟧(webidl#idl-DOMException)
+return ThrowCompletion(NewDOMException("NamespaceError"))
+  ⟦throw⟧(webidl#dfn-throw) a ⟦*"NamespaceError"*⟧(webidl#namespaceerror) ⟦`DOMException`⟧(webidl#idl-DOMException)
+return ThrowCompletion(NewDOMException("NotFoundError"))
+  ⟦throw⟧(webidl#dfn-throw) a ⟦*"NotFoundError"*⟧(webidl#notfounderror) ⟦`DOMException`⟧(webidl#idl-DOMException)
+return ThrowCompletion(NewDOMException("NotSupportedError"))
+  ⟦throw⟧(webidl#dfn-throw) a ⟦*"NotSupportedError"*⟧(webidl#notsupportederror) ⟦`DOMException`⟧(webidl#idl-DOMException)
+return ThrowCompletion(NewDOMException("SyntaxError"))
+  ⟦throw⟧(webidl#dfn-throw) a ⟦*"SyntaxError"*⟧(webidl#syntaxerror) ⟦`DOMException`⟧(webidl#idl-DOMException)
+return ThrowCompletion(NewDOMException("WrongDocumentError"))
+  ⟦throw⟧(webidl#dfn-throw) a ⟦*"WrongDocumentError"*⟧(webidl#wrongdocumenterror) ⟦`DOMException`⟧(webidl#idl-DOMException)
+return ~unused~
+  return
+set $a = $a + $b
+  increase $a by $b
+set $a = $a - $b
+  decrease $a by $b
+set $a = $b
+  Set $a to $b
+  set $a to $b
+set $a = true
+  set $a
+set $a.[[candidate reference]] = ANodePointer($b, $c)
+  set $a's ⟦candidate reference⟧(#nodeiterator-candidate-reference) to ($b, $c)
+set $b = Appended($b, $a)
+  append $a to $b
+throw $a
+  ⟦throw⟧(webidl#dfn-throw) a `$a`
+
+[line]
+#append($a, $b)
+  ⟦Append⟧(infra#list-append) $a to $b.
+  ⟦append⟧(infra#list-append) $a to $b.
+#append($a, $b.[[record queue]])
+  ⟦Enqueue⟧(infra#queue-enqueue) $a to $b's ⟦record queue⟧(#concept-mo-queue).
+#append($a, $b.[[transient node set]])
+  ⟦Append⟧(infra#set-append) a weak reference to $a to $b's ⟦transient node set⟧(#mutationobserver-transient-node-set).
+#append($a, thisObject.[[node list]])
+  ⟦Append⟧(infra#list-append) a weak reference to $a to ⟦this⟧(webidl#this)'s ⟦node list⟧(#mutationobserver-node-list).
+#append(event path item { [[invocation target]]: $b, [[invocation-target-in-shadow-tree]]: $c, [[shadow-adjusted target]]: $d, [[relatedTarget]]: $e, [[touch target list]]: $f, [[root-of-closed-tree]]: $g, [[slot-in-closed-tree]]: $h }, $a)
+  ⟦Append⟧(infra#list-append) a new ⟦event path item⟧(#event-path-item) to $a whose ⟦invocation target⟧(#event-path-invocation-target) is $b, ⟦invocation-target-in-shadow-tree⟧(#event-path-invocation-target-in-shadow-tree) is $c, ⟦shadow-adjusted target⟧(#event-path-shadow-adjusted-target) is $d, ⟦relatedTarget⟧(#event-path-relatedtarget) is $e, ⟦touch target list⟧(#event-path-touch-target-list) is $f, ⟦root-of-closed-tree⟧(#event-path-root-of-closed-tree) is $g, and ⟦slot-in-closed-tree⟧(#event-path-slot-in-closed-tree) is $h.
+#append(registered observer { [[observer]]: thisObject, [[options]]: $a }, $b.[[registered observer list]])
+  ⟦Append⟧(infra#list-append) a new ⟦registered observer⟧(#registered-observer) whose ⟦observer⟧(#registered-observer-observer) is ⟦this⟧(webidl#this) and ⟦options⟧(#registered-observer-options) is $a to $b's ⟦registered observer list⟧(#registered-observer-list).
+#append(transient registered observer { [[observer]]: $a, [[options]]: $b.[[options]], [[source]]: $b }, $c.[[registered observer list]])
+  ⟦Append⟧(infra#list-append) a new ⟦transient registered observer⟧(#transient-registered-observer) whose ⟦observer⟧(#registered-observer-observer) is $a, ⟦options⟧(#registered-observer-options) is $b's ⟦options⟧(#registered-observer-options), and ⟦source⟧(#transient-registered-observer-source) is $b to $c's ⟦registered observer list⟧(#registered-observer-list).
+#remove($a, $b)
+  To ⟦remove⟧(=abortsignal-remove) $a (an algorithm) from _signal_ (an ⟦`AbortSignal`⟧(#abortsignal)), ⟦remove⟧(infra#list-remove) $a from $b.
+  ⟦Remove⟧(infra#list-remove) $a from $b.
+  ⟦remove⟧(infra#list-remove) $a from $b.
+$a; $b
+  $a and $b.
+$a; return undefined
+  The ⟦`removeAttributeNS`(_namespace_, _localName_)⟧(=dom-element-removeattributens) method steps are to $a, and then return undefined.
+  The ⟦`removeAttribute`(_qualifiedName_)⟧(=dom-element-removeattribute) method steps are to $a, and then return undefined.
+assert $a
+  Assert: $a.
+  ⟦Assert⟧(infra#assert): $a.
+assert $a is null or IsAValidNamespacePrefix($a) is true
+  ⟦Assert⟧(infra#assert): $a is either null or a ⟦valid namespace prefix⟧(#valid-namespace-prefix).
+assert $a.[[custom element state]] is $b and $a.[[custom element definition]] is not null or $a.[[custom element state]] is $c or $a.[[custom element state]] is not one of ($b, $c) and $a.[[custom element definition]] is null
+  ⟦Assert⟧(infra#assert): one of the following is true: • $a's ⟦custom element state⟧(#concept-element-custom-element-state) is $b and its ⟦custom element definition⟧(#concept-element-custom-element-definition) is non-null; • $a's ⟦custom element state⟧(#concept-element-custom-element-state) is $c; or • $a's ⟦custom element state⟧(#concept-element-custom-element-state) is neither $b nor $c and its ⟦custom element definition⟧(#concept-element-custom-element-definition) is null.
+assert IsAborted($a) is false and $a.[[dependent]] is false
+  Assert: $a is not ⟦aborted⟧(#abortsignal-aborted) and not ⟦dependent⟧(#abortsignal-dependent).
+assert Root($a) is Root($b)
+  Assert: $a and $b have the same ⟦root⟧(#concept-tree-root).
+assert not #isEmpty($a) or not #isEmpty($b)
+  ⟦Assert⟧(infra#assert): either $a or $b ⟦is not empty⟧(infra#list-is-empty).
+break
+  ⟦Break⟧(infra#iteration-break).
+else
+  Otherwise:
+  ↪ Any other namespace
+  ↪ Otherwise
+else $a
+  Otherwise, $a.
+else for each $b in $a
+  Otherwise, ⟦for each⟧(infra#list-iterate) _$b_ of $a:
+else for each $b in SlottableChildren($a)
+  Otherwise, for each ⟦slottable⟧(#concept-slotable) ⟦child⟧(#concept-tree-child) _$b_ of $a, in ⟦tree order⟧(#concept-tree-order):
+else if $a is an Object with slot [[Attr]] then
+  ↪ ⟦`Attr`⟧(#attr) {$a is not named}
+else if $a is an Object with slot [[CDATASection]] then
+  ↪ ⟦`CDATASection`⟧(#cdatasection) {$a is not named}
+else if $a is an Object with slot [[CharacterData]] then
+  ↪ ⟦`CharacterData`⟧(#characterdata) {$a is not named}
+else if $a is an Object with slot [[Comment]] then
+  ↪ ⟦`Comment`⟧(#comment) {$a is not named}
+else if $a is an Object with slot [[DocumentFragment]] then
+  ↪ ⟦`DocumentFragment`⟧(#documentfragment) {$a is not named}
+else if $a is an Object with slot [[DocumentType]] or $a is an Object with slot [[DocumentFragment]] then
+  ↪ ⟦`DocumentType`⟧(#documenttype) ↪ ⟦`DocumentFragment`⟧(#documentfragment) {$a is not named}
+else if $a is an Object with slot [[DocumentType]] then
+  ↪ ⟦`DocumentType`⟧(#documenttype) {$a is not named}
+else if $a is an Object with slot [[Document]] then
+  ↪ ⟦`Document`⟧(#document) {$a is not named}
+else if $a is an Object with slot [[Document]] then set $b = CreateADocument(TheInterfaceOf($a), $c.[[Realm]])
+  Otherwise, if $a is a ⟦document⟧(#concept-document), set $b to the result of ⟦creating a document⟧(#create-a-document) that implements the same interfaces as $a, given $c's ⟦relevant realm⟧(html#concept-relevant-realm).
+else if $a is an Object with slot [[Element]] then
+  ↪ ⟦`Element`⟧(#element) {$a is not named}
+else if $a is an Object with slot [[ProcessingInstruction]] then
+  ↪ ⟦`ProcessingInstruction`⟧(#processinginstruction) {$a is not named}
+else if $a is an Object with slot [[Text]] and $a is not an Object with slot [[CDATASection]] then
+  ↪ An ⟦exclusive `Text` node⟧(#exclusive-text-node) {$a is not named}
+else if $a is an Object with slot [[Text]] or $a is an Object with slot [[Comment]] then
+  ↪ ⟦`Text`⟧(#text) ↪ ⟦`Comment`⟧(#comment) {$a is not named}
+else if $a is not present or $a is true then perform AddToSet($b, thisObject.[[token set]]); perform UpdateSteps(thisObject); return true
+  Otherwise, if $a not given or is true, ⟦append⟧(infra#set-append) $b to ⟦this⟧(webidl#this)'s ⟦token set⟧(#concept-dtl-tokens), run the ⟦update steps⟧(#concept-dtl-update), and return true.
+else if $a then
+  Otherwise, if $a:
+else if $a then $b
+  Otherwise, if $a, $b.
+  Otherwise, if $a, then $b.
+else if $b is $a then
+  ↪ $a {$b is not named}
+else if IsAnASCIICaseInsensitiveMatch($b, $a) is true then
+  ↪ $a {$b is not named}
+else if IsAnHTMLDocument($a.[[node document]]) is true then return DescendantElementsNamedInHTML($a, $b)
+  Otherwise, if $a's ⟦node document⟧(#concept-node-document) is an ⟦HTML document⟧(#html-document), return an ⟦`HTMLCollection`⟧(#htmlcollection) rooted at $a, whose filter matches the following ⟦descendant⟧(#concept-tree-descendant) ⟦elements⟧(#concept-element): • Whose ⟦namespace⟧(#concept-element-namespace) is the ⟦HTML namespace⟧(infra#html-namespace) and whose ⟦qualified name⟧(#concept-element-qualified-name) is $b, in ⟦ASCII lowercase⟧(infra#ascii-lowercase). • Whose ⟦namespace⟧(#concept-element-namespace) is not the ⟦HTML namespace⟧(infra#html-namespace) and whose ⟦qualified name⟧(#concept-element-qualified-name) is $b.
+else if PositionOfABoundaryPoint(thisPoint[0], thisPoint[1], sourcePoint[0], sourcePoint[1]) is ~after~ then
+  ↪ ⟦after⟧(#concept-range-bp-after)
+else if PositionOfABoundaryPoint(thisPoint[0], thisPoint[1], sourcePoint[0], sourcePoint[1]) is ~equal~ then
+  ↪ ⟦equal⟧(#concept-range-bp-equal)
+else if how is 1 then
+  ↪ ⟦`START_TO_END`⟧(#dom-range-start_to_end):
+else if how is 2 then
+  ↪ ⟦`END_TO_END`⟧(#dom-range-end_to_end):
+else if how is 3 then
+  ↪ ⟦`END_TO_START`⟧(#dom-range-end_to_start):
+else if side is ~end~ then
+  ↪ If these steps were invoked as *"set the end"*
+else if synchronousCustomElements is false then perform EnqueueACustomElementUpgradeReaction($a, $b)
+  Otherwise, ⟦enqueue a custom element upgrade reaction⟧(html#enqueue-a-custom-element-upgrade-reaction) given $a and $b.
+else perform MapSet(#agentRecord().[[active custom element constructor map]], $a, $b)
+  Otherwise, ⟦set⟧(infra#map-set) the ⟦surrounding agent⟧(ecma262#surrounding-agent)'s ⟦active custom element constructor map⟧(html#active-custom-element-constructor-map)[$a] to $b.
+else return DescendantElementsNamed($a, $b)
+  Otherwise, return an ⟦`HTMLCollection`⟧(#htmlcollection) rooted at $a, whose filter matches ⟦descendant⟧(#concept-tree-descendant) ⟦elements⟧(#concept-element) whose ⟦qualified name⟧(#concept-element-qualified-name) is $b.
+else set $a = CreateANode(TheInterfaceOf($b), $c)
+  Otherwise, set $a to the result of ⟦creating a node⟧(#create-a-node) that ⟦implements⟧(webidl#implements) the same interfaces as $b, given $c.
+else set $a = FirstOrNull(all child in StartNode($b).[[children]] satisfying (Index(child) is StartOffset($b)))
+  Otherwise, set $a to the ⟦child⟧(#concept-tree-child) of $b's ⟦start node⟧(#concept-range-start-node) whose ⟦index⟧(#concept-tree-index) is $b's ⟦start offset⟧(#concept-range-start-offset) if there is such a ⟦child⟧(#concept-tree-child); otherwise null.
+for each $a in NodesRepresentedBy(collection)
+  For each _$a_ ⟦represented by the collection⟧(#represented-by-the-collection), in ⟦tree order⟧(#concept-tree-order):
+for each $b in #reverse($a)
+  ⟦For each⟧(infra#list-iterate) _$b_ of $a, in reverse order:
+for each $b in $a
+  For each _$b_ in $a, in ⟦tree order⟧(#concept-tree-order):
+  For each _$b_ of $a, in ⟦tree order⟧(#concept-tree-order):
+  For each _$b_ of $a:
+  For each ⟦pseudo-attribute⟧(https://www.w3.org/TR/xml-stylesheet/#dt-pseudo-attribute) _$b_ of $a:
+  To ⟦remove all event listeners⟧(=remove-all-event-listeners), given _eventTarget_ (an ⟦`EventTarget`⟧(#eventtarget) object): ⟦for each⟧(infra#list-iterate) _$b_ of $a:
+  ⟦For each⟧(infra#list-iterate) _$b_ of $a:
+  ⟦for each⟧(infra#list-iterate) _$b_ of $a:
+for each $b in RegisteredObserversOf($a)
+  For each _node_ of $a, and then ⟦for each⟧(infra#list-iterate) _$b_ of _node_'s ⟦registered observer list⟧(#registered-observer-list):
+for each $b in RegisteredObserversOf(InclusiveAncestors($a))
+  For each ⟦inclusive ancestor⟧(#concept-tree-inclusive-ancestor) _inclusiveAncestor_ of $a, and then ⟦for each⟧(infra#list-iterate) _$b_ of _inclusiveAncestor_'s ⟦registered observer list⟧(#registered-observer-list):
+for each $b in ShadowIncludingDescendants($a)
+  For each ⟦shadow-including descendant⟧(#concept-shadow-including-descendant) _$b_ of $a, in ⟦shadow-including tree order⟧(#concept-shadow-including-tree-order):
+for each $b in ShadowIncludingInclusiveDescendants($a)
+  For each ⟦shadow-including inclusive descendant⟧(#concept-shadow-including-inclusive-descendant) _$b_ of $a, in ⟦shadow-including tree order⟧(#concept-shadow-including-tree-order):
+  for each _$b_ of $a's ⟦shadow-including inclusive descendants⟧(#concept-shadow-including-inclusive-descendant), in ⟦shadow-including tree order⟧(#concept-shadow-including-tree-order):
+for each $c in $a do $b
+  ⟦For each⟧(infra#list-iterate) _$c_ of $a, $b.
+for each $e in $b.[[manually assigned nodes]] do if $a.[[parent]] is $c then #append($a, $d)
+  ⟦For each⟧(infra#list-iterate) ⟦slottable⟧(#concept-slotable) $a of $b's ⟦manually assigned nodes⟧(html#manually-assigned-nodes), if _$e_'s ⟦parent⟧(#concept-tree-parent) is $c, ⟦append⟧(infra#list-append) _$e_ to $d.
+for each ($b, $c) in $a
+  ⟦For each⟧(infra#map-iterate) _$b_ → _$c_ of $a:
+for each child in #copy($a.[[children]]) do perform Remove(child)
+  ⟦Remove⟧(#concept-node-remove) all of $a's ⟦children⟧(#concept-tree-child), in ⟦tree order⟧(#concept-tree-order).
+for each iterator in NodeIterators() satisfying ($b.[[root]].[[node document]] is $a.[[node document]])
+  For each ⟦`NodeIterator`⟧(#nodeiterator) object $b whose ⟦root⟧(#concept-traversal-root)'s ⟦node document⟧(#concept-node-document) is $a's ⟦node document⟧(#concept-node-document):
+for each listener in $a satisfying ($b.[[removed]] is false)
+  ⟦For each⟧(infra#list-iterate) $b of $a, whose ⟦removed⟧(#event-listener-removed) is false:
+for each node in InclusiveDescendants(RootOfARange(thisObject)) do if node is an Object with slot [[Text]] and IsContained(node, thisObject) is true then set $a = #stringConcat($a, node.[[data]])
+  Append the ⟦concatenation⟧(infra#string-concatenate) of the ⟦data⟧(#concept-cd-data) of all ⟦`Text`⟧(#text) ⟦nodes⟧(#concept-node) that are ⟦contained⟧(#contained) in ⟦this⟧(webidl#this), in ⟦tree order⟧(#concept-tree-order), to $a.
+for each range in LiveRanges() do if EndNode(range) is $a and EndOffset(range) > $b then set range.[[end]] = « $a, EndOffset(range) - 1 »
+  For each ⟦live range⟧(#concept-live-range) whose ⟦end node⟧(#concept-range-end-node) is $a and ⟦end offset⟧(#concept-range-end-offset) is greater than $b, decrease its ⟦end offset⟧(#concept-range-end-offset) by 1.
+for each range in LiveRanges() do if EndNode(range) is $a and EndOffset(range) > $b then set range.[[end]] = « $c, EndOffset(range) - $b »
+  For each ⟦live range⟧(#concept-live-range) whose ⟦end node⟧(#concept-range-end-node) is $a and ⟦end offset⟧(#concept-range-end-offset) is greater than $b, set its ⟦end node⟧(#concept-range-end-node) to $c and decrease its ⟦end offset⟧(#concept-range-end-offset) by $b.
+for each range in LiveRanges() do if EndNode(range) is $a and EndOffset(range) is Index($b) + 1 then set range.[[end]] = « $a, EndOffset(range) + 1 »
+  For each ⟦live range⟧(#concept-live-range) whose ⟦end node⟧(#concept-range-end-node) is $a and ⟦end offset⟧(#concept-range-end-offset) is equal to the ⟦index⟧(#concept-tree-index) of $b plus 1, increase its ⟦end offset⟧(#concept-range-end-offset) by 1.
+for each range in LiveRanges() do if EndNode(range) is $a then set range.[[end]] = « $b, $c + EndOffset(range) »
+  For each ⟦live range⟧(#concept-live-range) whose ⟦end node⟧(#concept-range-end-node) is $a, set its ⟦end⟧(#concept-range-end) to ($b, $c + its ⟦end offset⟧(#concept-range-end-offset)).
+for each range in LiveRanges() do if EndNode(range) is $a.[[parent]] and EndOffset(range) is Index($a) then set range.[[end]] = « $b, $c »
+  For each ⟦live range⟧(#concept-live-range) whose ⟦end node⟧(#concept-range-end-node) is $a's ⟦parent⟧(#concept-tree-parent) and ⟦end offset⟧(#concept-range-end-offset) is $a's ⟦index⟧(#concept-tree-index), set its ⟦end⟧(#concept-range-end) to ($b, $c).
+for each range in LiveRanges() do if IsInclusiveDescendant(EndNode(range), $a) is true then set range.[[end]] = « $b, $c »
+  For each ⟦live range⟧(#concept-live-range) whose ⟦end node⟧(#concept-range-end-node) is an ⟦inclusive descendant⟧(#concept-tree-inclusive-descendant) of $a, set its ⟦end⟧(#concept-range-end) to ($b, $c).
+for each range in LiveRanges() do if IsInclusiveDescendant(StartNode(range), $a) is true then set range.[[start]] = « $b, $c »
+  For each ⟦live range⟧(#concept-live-range) whose ⟦start node⟧(#concept-range-start-node) is an ⟦inclusive descendant⟧(#concept-tree-inclusive-descendant) of $a, set its ⟦start⟧(#concept-range-start) to ($b, $c).
+for each range in LiveRanges() do if StartNode(range) is $a and StartOffset(range) > $b then set range.[[start]] = « $a, StartOffset(range) - 1 »
+  For each ⟦live range⟧(#concept-live-range) whose ⟦start node⟧(#concept-range-start-node) is $a and ⟦start offset⟧(#concept-range-start-offset) is greater than $b, decrease its ⟦start offset⟧(#concept-range-start-offset) by 1.
+for each range in LiveRanges() do if StartNode(range) is $a and StartOffset(range) > $b then set range.[[start]] = « $c, StartOffset(range) - $b »
+  For each ⟦live range⟧(#concept-live-range) whose ⟦start node⟧(#concept-range-start-node) is $a and ⟦start offset⟧(#concept-range-start-offset) is greater than $b, set its ⟦start node⟧(#concept-range-start-node) to $c and decrease its ⟦start offset⟧(#concept-range-start-offset) by $b.
+for each range in LiveRanges() do if StartNode(range) is $a and StartOffset(range) is Index($b) + 1 then set range.[[start]] = « $a, StartOffset(range) + 1 »
+  For each ⟦live range⟧(#concept-live-range) whose ⟦start node⟧(#concept-range-start-node) is $a and ⟦start offset⟧(#concept-range-start-offset) is equal to the ⟦index⟧(#concept-tree-index) of $b plus 1, increase its ⟦start offset⟧(#concept-range-start-offset) by 1.
+for each range in LiveRanges() do if StartNode(range) is $a then set range.[[start]] = « $b, $c + StartOffset(range) »
+  For each ⟦live range⟧(#concept-live-range) whose ⟦start node⟧(#concept-range-start-node) is $a, set its ⟦start⟧(#concept-range-start) to ($b, $c + its ⟦start offset⟧(#concept-range-start-offset)).
+for each range in LiveRanges() do if StartNode(range) is $a.[[parent]] and StartOffset(range) is Index($a) then set range.[[start]] = « $b, $c »
+  For each ⟦live range⟧(#concept-live-range) whose ⟦start node⟧(#concept-range-start-node) is $a's ⟦parent⟧(#concept-tree-parent) and ⟦start offset⟧(#concept-range-start-offset) is $a's ⟦index⟧(#concept-tree-index), set its ⟦start⟧(#concept-range-start) to ($b, $c).
+for each range in LiveRanges() satisfying (EndNode(range) is $a and EndOffset(range) > $b and EndOffset(range) <= $c)
+  For each ⟦live range⟧(#concept-live-range) whose ⟦end node⟧(#concept-range-end-node) is $a and ⟦end offset⟧(#concept-range-end-offset) is greater than $b but less than or equal to $c:
+for each range in LiveRanges() satisfying (EndNode(range) is $a and EndOffset(range) > $b)
+  For each ⟦live range⟧(#concept-live-range) whose ⟦end node⟧(#concept-range-end-node) is $a and ⟦end offset⟧(#concept-range-end-offset) is greater than $b:
+for each range in LiveRanges() satisfying (StartNode(range) is $a and StartOffset(range) > $b and StartOffset(range) <= $c)
+  For each ⟦live range⟧(#concept-live-range) whose ⟦start node⟧(#concept-range-start-node) is $a and ⟦start offset⟧(#concept-range-start-offset) is greater than $b but less than or equal to $c:
+for each range in LiveRanges() satisfying (StartNode(range) is $a and StartOffset(range) > $b)
+  For each ⟦live range⟧(#concept-live-range) whose ⟦start node⟧(#concept-range-start-node) is $a and ⟦start offset⟧(#concept-range-start-offset) is greater than $b:
+for each slot in InclusiveDescendants($a) do if IsSlot(slot) is true then perform AssignSlottables(slot)
+  To ⟦assign slottables for a tree⟧(=assign-slotables-for-a-tree), given $a (a ⟦node⟧(#concept-node)), run ⟦assign slottables⟧(#assign-slotables) for each ⟦slot⟧(#concept-slot) of $a's ⟦inclusive descendants⟧(#concept-tree-inclusive-descendant), in ⟦tree order⟧(#concept-tree-order).
+for each slottable in $a do #append(slottable, $b)
+  Append each ⟦slottable⟧(#concept-slotable) in $a, in order, to $b.
+if #agentRecord().[[mutation observer microtask queued]] is true then return ~unused~
+  If the ⟦surrounding agent⟧(ecma262#surrounding-agent)'s ⟦mutation observer microtask queued⟧(#mutation-observer-compound-microtask-queued-flag) is true, then return.
+if #isEmpty($a) then return AnEmptyCollection(root)
+  If $a is the empty set, return an empty ⟦`HTMLCollection`⟧(#htmlcollection).
+if #isEmpty($a) then return ~unused~
+  If $a ⟦is empty⟧(infra#map-is-empty), then return.
+if #isEmpty($a) then set $a = all child in $b.[[children]] satisfying (IsSlottable(child) is true)
+  If $a is the empty list, then append each ⟦slottable⟧(#concept-slotable) ⟦child⟧(#concept-tree-child) of $b, in ⟦tree order⟧(#concept-tree-order), to $a.
+if #stringLength($a) is 0 then return false
+  If $a's ⟦length⟧(infra#string-length) is 0, then return false.
+if #stringLength(string) >= 1 and ContainsAnyCodeUnitOf(string, « 9, 0xA, 0xC, 0xD, 0x20, 0, 0x2F, 0x3E ») is false then return true else return false
+  A ⟦string⟧(infra#string) is a ⟦valid namespace prefix⟧(=valid-namespace-prefix) if its ⟦length⟧(infra#string-length) is at least 1 and it does not contain ⟦ASCII whitespace⟧(infra#ascii-whitespace), U+0000 NULL, U+002F (/), or U+003E (>).
+if #threw($a) then
+  If any of these steps threw an exception $a:
+  If this step threw an exception $a:
+if $a + $b > $c then return #substringFrom($d.[[data]], $a)
+  If $a + $b is greater than $c, then return a string whose value is the ⟦code units⟧(infra#code-unit) from the $a<sup>th</sup> ⟦code unit⟧(infra#code-unit) to the end of $d's ⟦data⟧(#concept-cd-data).
+if $a contains ":" then
+  If $a contains a U+003A (:):
+if $a contains $b then return ThrowCompletion(NewDOMException("InvalidCharacterError"))
+  If $a contains the string $b, then ⟦throw⟧(webidl#dfn-throw) an ⟦*"InvalidCharacterError"*⟧(webidl#invalidcharactererror) ⟦`DOMException`⟧(webidl#idl-DOMException).
+if $a is "" or $b is "" then return ThrowCompletion(NewDOMException("SyntaxError"))
+  If either $a or $b is the empty string, then ⟦throw⟧(webidl#dfn-throw) a ⟦*"SyntaxError"*⟧(webidl#syntaxerror) ⟦`DOMException`⟧(webidl#idl-DOMException).
+if $a is "" then set $a = null
+  If $a is the empty string, then set it to null.
+if $a is "$c" and $b is null then
+  If $a is `$c` and $b is null:
+if $a is "*" and $b is "*" then return DescendantElementsWith($c, ~any~, ~any~)
+  If both $a and $b are U+002A (*), then return an ⟦`HTMLCollection`⟧(#htmlcollection) rooted at $c, whose filter matches ⟦descendant⟧(#concept-tree-descendant) ⟦elements⟧(#concept-element).
+if $a is "*" then return DescendantElementsOf($b)
+  If $a is U+002A (*), then return an ⟦`HTMLCollection`⟧(#htmlcollection) rooted at $b, whose filter matches only ⟦descendant⟧(#concept-tree-descendant) ⟦elements⟧(#concept-element).
+if $a is "*" then return DescendantElementsWith($b, $c, ~any~)
+  If $a is U+002A (*), then return an ⟦`HTMLCollection`⟧(#htmlcollection) rooted at $b, whose filter matches ⟦descendant⟧(#concept-tree-descendant) ⟦elements⟧(#concept-element) whose ⟦namespace⟧(#concept-element-namespace) is $c.
+if $a is "*" then return DescendantElementsWith($b, ~any~, $c)
+  If $a is U+002A (*), then return an ⟦`HTMLCollection`⟧(#htmlcollection) rooted at $b, whose filter matches ⟦descendant⟧(#concept-tree-descendant) ⟦elements⟧(#concept-element) whose ⟦local name⟧(#concept-element-local-name) is $c.
+if $a is "http://www.w3.org/2000/xmlns/" and $b is not $d and $c is not $d then return ThrowCompletion(NewDOMException("NamespaceError"))
+  If $a is the ⟦XMLNS namespace⟧(infra#xmlns-namespace) and neither $b nor $c is $d, then ⟦throw⟧(webidl#dfn-throw) a ⟦*"NamespaceError"*⟧(webidl#namespaceerror) ⟦`DOMException`⟧(webidl#idl-DOMException).
+if $a is $b and $a is an Object with slot [[CharacterData]] then
+  If $a is $b and it is a ⟦`CharacterData`⟧(#characterdata) ⟦node⟧(#concept-node):
+if $a is $b and Exists($c, "attributeOldValue") is true and $c["attributeOldValue"] is true or $a is $d and Exists($c, "characterDataOldValue") is true and $c["characterDataOldValue"] is true then set $e[$f] = $g
+  If either $a is $b and $c[⟦*"attributeOldValue"*⟧(#dom-mutationobserverinit-attributeoldvalue)] is true, or $a is $d and $c[⟦*"characterDataOldValue"*⟧(#dom-mutationobserverinit-characterdataoldvalue)] is true, then ⟦set⟧(infra#map-set) $e[$f] to $g.
+if $a is $b then return OrderOfOffsets($c, $d)
+  If $a is $b, then return ⟦equal⟧(#concept-range-bp-equal) if $c is $d, ⟦before⟧(#concept-range-bp-before) if $c is less than $d, and ⟦after⟧(#concept-range-bp-after) if $c is greater than $d.
+if $a is $b then set $a = $c
+  If $a is $b, then set it to $c.
+if $a is $b then set $b = NextSibling($b)
+  If $a is $b, then set $b to its ⟦next sibling⟧(#concept-tree-next-sibling).
+if $a is $b.[[attribute name]] and $c is null and $d is null then set $b.[[token set]] = « »
+  If $a is $b's ⟦attribute name⟧(#domtokenlist-attribute-name), $c is null, and $d is null, then ⟦empty⟧(infra#list-empty) ⟦token set⟧(#concept-dtl-tokens).
+if $a is 2 or $b is null then set $b = TheSiblingOfType($c, $d)
+  If $a is ⟦`FILTER_REJECT`⟧(#dom-nodefilter-filter_reject) or $b is null, then set $b to $c's ⟦next sibling⟧(#concept-tree-next-sibling) if $d is *"next"*; otherwise to $c's ⟦previous sibling⟧(#concept-tree-previous-sibling).
+if $a is an Object with slot [[Attr]] then
+  The ⟦`nodeValue`⟧(#dom-node-nodevalue) setter steps are to, if the given value is null, act as if it was the empty string instead, and then do as described below, switching on the interface $a ⟦implements⟧(webidl#implements): ↪ ⟦`Attr`⟧(#attr)
+  The ⟦`nodeValue`⟧(=dom-node-nodevalue) getter steps are to return the following, switching on the interface $a ⟦implements⟧(webidl#implements): ↪ ⟦`Attr`⟧(#attr)
+if $a is an Object with slot [[Attr]] then set $b = $a; set $a = $b.[[element]]
+  If $a is an ⟦attribute⟧(#concept-attribute), then set $b to $a and $a to $b's ⟦element⟧(#concept-attribute-element).
+if $a is an Object with slot [[DocumentFragment]] or $a is an Object with slot [[Element]] then
+  To ⟦get text content⟧(=get-text-content) given $a (a ⟦node⟧(#concept-node)), return the following, switching on the interface $a ⟦implements⟧(webidl#implements): ↪ ⟦`DocumentFragment`⟧(#documentfragment) ↪ ⟦`Element`⟧(#element)
+  To ⟦set text content⟧(=set-text-content) given $a (a ⟦node⟧(#concept-node)) and _value_ (a string), do as defined below, switching on the interface $a ⟦implements⟧(webidl#implements): ↪ ⟦`DocumentFragment`⟧(#documentfragment) ↪ ⟦`Element`⟧(#element)
+if $a is an Object with slot [[DocumentType]] then
+  The following are equal, switching on the interface $a ⟦implements⟧(webidl#implements): ↪ ⟦`DocumentType`⟧(#documenttype)
+if $a is an Object with slot [[Document]] and $b is an Object with slot [[Element]] and (some c in $a.[[children]] satisfies (c is an Object with slot [[Element]]) or $c is an Object with slot [[DocumentType]] or $c is not null and DoctypeIsFollowing($c) is true) then return ThrowCompletion(NewDOMException("HierarchyRequestError"))
+  If $a is a ⟦document⟧(#concept-document), $b is an ⟦`Element`⟧(#element) ⟦node⟧(#concept-node), and either $a has an ⟦element⟧(#concept-element) ⟦child⟧(#concept-tree-child), $c is a ⟦doctype⟧(#concept-doctype), or $c is non-null and a ⟦doctype⟧(#concept-doctype) is ⟦following⟧(#concept-tree-following) $c then ⟦throw⟧(webidl#dfn-throw) a ⟦*"HierarchyRequestError"*⟧(webidl#hierarchyrequesterror) ⟦`DOMException`⟧(webidl#idl-DOMException).
+if $a is an Object with slot [[Document]] or $a is an Object with slot [[DocumentType]] or $a is an Object with slot [[DocumentFragment]] then return ThrowCompletion(NewDOMException("InvalidNodeTypeError"))
+  If $a is a ⟦`Document`⟧(#document), ⟦`DocumentType`⟧(#documenttype), or ⟦`DocumentFragment`⟧(#documentfragment) ⟦node⟧(#concept-node), then ⟦throw⟧(webidl#dfn-throw) an ⟦*"InvalidNodeTypeError"*⟧(webidl#invalidnodetypeerror) ⟦`DOMException`⟧(webidl#idl-DOMException).
+if $a is an Object with slot [[Document]] or $a is an Object with slot [[ShadowRoot]] then return ThrowCompletion(NewDOMException("NotSupportedError"))
+  If $a is a ⟦document⟧(#concept-document) or ⟦shadow root⟧(#concept-shadow-root), then ⟦throw⟧(webidl#dfn-throw) a ⟦*"NotSupportedError"*⟧(webidl#notsupportederror) ⟦`DOMException`⟧(webidl#idl-DOMException).
+if $a is an Object with slot [[Document]] then
+  ↪ ⟦`Document`⟧(#document) {$a is not named}
+if $a is an Object with slot [[Element]] and $a.[[custom element registry]] is null and $a.[[keep custom element registry null]] is true then set $b = null
+  If $a is an ⟦element⟧(#concept-element), its ⟦custom element registry⟧(#element-custom-element-registry) is null, and its ⟦keep custom element registry null⟧(#element-keep-custom-element-registry-null) is true, then set $b to null.
+if $a is an Object with slot [[Element]] then
+  The ⟦`nodeName`⟧(=dom-node-nodename) getter steps are to return the first matching statement, switching on the interface $a ⟦implements⟧(webidl#implements): ↪ ⟦`Element`⟧(#element)
+  The ⟦`nodeType`⟧(=dom-node-nodetype) getter steps are to return the first matching statement, switching on the interface $a ⟦implements⟧(webidl#implements): ↪ ⟦`Element`⟧(#element)
+  To ⟦locate a namespace⟧(=locate-a-namespace) for $a given _prefix_, switch on the interface $a ⟦implements⟧(webidl#implements): ↪ ⟦`Element`⟧(#element)
+  ↪ ⟦`Element`⟧(#element) {$a is not named}
+if $a is an Object with slot [[ServiceWorkerGlobalScope]] and $a.[[service worker]].[[script resource]].[[has ever been evaluated flag]] is true and IsTheTypeOfAServiceWorkerEvent($b.[[type]]) is true then perform ReportAWarningToTheConsole("this might not give the expected results")
+  If $a is a ⟦`ServiceWorkerGlobalScope`⟧(service-workers#serviceworkerglobalscope) object, its ⟦service worker⟧(service-workers#serviceworkerglobalscope-service-worker)'s ⟦script resource⟧(service-workers#dfn-script-resource)'s ⟦has ever been evaluated flag⟧(service-workers#dfn-has-ever-been-evaluated-flag) is set, and $b's ⟦type⟧(#event-listener-type) matches the ⟦`type`⟧(#dom-event-type) attribute value of any of the ⟦service worker events⟧(service-workers#dfn-service-worker-events), then ⟦report a warning to the console⟧(console#report-a-warning-to-the-console) that this might not give the expected results.
+if $a is an Object with slot [[ServiceWorkerGlobalScope]] and $a.[[service worker]].[[set of event types to handle]] contains $b.[[type]] then perform ReportAWarningToTheConsole("this might not give the expected results")
+  If $a is a ⟦`ServiceWorkerGlobalScope`⟧(service-workers#serviceworkerglobalscope) object and its ⟦service worker⟧(service-workers#serviceworkerglobalscope-service-worker)'s ⟦set of event types to handle⟧(service-workers#dfn-set-of-event-types-to-handle) ⟦contains⟧(infra#list-contain) $b's ⟦type⟧(#event-listener-type), then ⟦report a warning to the console⟧(console#report-a-warning-to-the-console) that this might not give the expected results.
+if $a is an Object with slot [[ShadowRoot]] and ($a.[[custom element registry]] is null and $a.[[keep custom element registry null]] is false or IsAGlobalCustomElementRegistry($a.[[custom element registry]]) is true) then $b
+  If $a is a ⟦shadow root⟧(#concept-shadow-root) and if any of the following are true: • $a's ⟦custom element registry⟧(#shadowroot-custom-element-registry) is null and $a's ⟦keep custom element registry null⟧(#shadowroot-keep-custom-element-registry-null) is false; or • $a's ⟦custom element registry⟧(#shadowroot-custom-element-registry) ⟦is a global custom element registry⟧(#is-a-global-custom-element-registry), then $b.
+if $a is not "" then set $b = ? InternalCreateElementNSSteps($c, $d, $a, Record {  })
+  If $a is not the empty string, then set $b to the result of running the ⟦internal `createElementNS` steps⟧(#internal-createelementns-steps), given $c, $d, $a, and an empty dictionary.
+if $a is not an Object with slot [[Element]] and $a is not an Object with slot [[CharacterData]] then return ThrowCompletion(NewDOMException("HierarchyRequestError"))
+  If $a is not an ⟦`Element`⟧(#element) or a ⟦`CharacterData`⟧(#characterdata) ⟦node⟧(#concept-node), then ⟦throw⟧(webidl#dfn-throw) a ⟦*"HierarchyRequestError"*⟧(webidl#hierarchyrequesterror) ⟦`DOMException`⟧(webidl#idl-DOMException).
+if $a is not an Object with slot [[Node]] or Root($a) is not an Object with slot [[ShadowRoot]] or $b is an Object with slot [[Node]] and IsShadowIncludingInclusiveAncestor(Root($a), $b) is true then return $a
+  If one of the following is true • $a is not a ⟦node⟧(#concept-node) • $a's ⟦root⟧(#concept-tree-root) is not a ⟦shadow root⟧(#concept-shadow-root) • $b is a ⟦node⟧(#concept-node) and $a's ⟦root⟧(#concept-tree-root) is a ⟦shadow-including inclusive ancestor⟧(#concept-shadow-including-inclusive-ancestor) of $b then return $a.
+if $a is not null and $a.($b) is true then continue
+  If $a is non-null and $a given $b returns true, then ⟦continue⟧(infra#iteration-continue).
+if $a is not null and $b is not null and $c is $b then
+  If $a and $b are non-null, and $c is $b:
+if $a is not null and IsInclusiveDescendant($a, thisObject) is true then return true else return false
+  The ⟦`contains`($a)⟧(=dom-node-contains) method steps are to return true if $a is an ⟦inclusive descendant⟧(#concept-tree-inclusive-descendant) of ⟦this⟧(webidl#this); otherwise false (including when $a is null).
+if $a is not null then let result = ? Filter($a, thisObject); if result is 1 then set thisObject.[[current]] = $a; return $a
+  If $a is non-null and ⟦filtering⟧(#concept-node-filter) $a within ⟦this⟧(webidl#this) returns ⟦`FILTER_ACCEPT`⟧(#dom-nodefilter-filter_accept), then set ⟦this⟧(webidl#this)'s ⟦current⟧(#treewalker-current) to $a and return $a.
+if $a is not null then perform AddAnAbortAlgorithm(closure(), $a)
+  If $a is non-null, then ⟦add the following⟧(#abortsignal-add) abort steps to it:
+if $a is not null then return ANodePointer($a, true)
+  If $a is non-null, then return ($a, true).
+if $a is not one of (0, 1, 2, 3) then return ThrowCompletion(NewDOMException("NotSupportedError"))
+  If $a is not one of • ⟦`START_TO_START`⟧(#dom-range-start_to_start), • ⟦`START_TO_END`⟧(#dom-range-start_to_end), • ⟦`END_TO_END`⟧(#dom-range-end_to_end), and • ⟦`END_TO_START`⟧(#dom-range-end_to_start), then ⟦throw⟧(webidl#dfn-throw) a ⟦*"NotSupportedError"*⟧(webidl#notsupportederror) ⟦`DOMException`⟧(webidl#idl-DOMException).
+if $a is not present or $a is false then #remove($b, thisObject.[[token set]]); perform UpdateSteps(thisObject); return false
+  If $a is either not given or is false, then ⟦remove⟧(infra#list-remove) $b from ⟦this⟧(webidl#this)'s ⟦token set⟧(#concept-dtl-tokens), run the ⟦update steps⟧(#concept-dtl-update) and return false.
+if $a is not present or $a is false then perform MapRemove($b, $c); perform ? UpdateDataFromAttributes(thisObject); return false
+  If $a is not given or is false, ⟦remove⟧(infra#map-remove) $b[$c], ⟦update data from attributes⟧(#update-data-from-attributes) given ⟦this⟧(webidl#this), and then return false.
+if $a is not present or $a is false then perform RemoveAnAttributeByName($b, thisObject); return false
+  If $a is not given or is false, ⟦remove an attribute⟧(#concept-element-attributes-remove-by-name) given $b and ⟦this⟧(webidl#this), and then return false.
+if $a is not present or $a is true then perform AppendAnAttribute(CreateAnAttribute(thisObject.[[node document]], $b), thisObject); return true
+  If $a is not given or is true, then ⟦append⟧(#concept-element-attributes-append) the result of ⟦creating an attribute⟧(#create-an-attribute) given ⟦this⟧(webidl#this)'s ⟦node document⟧(#concept-node-document) and $b to ⟦this⟧(webidl#this), and then return true.
+if $a is not present or $a is true then perform MapSet($b, $c, ""); perform ? UpdateDataFromAttributes(thisObject); return true
+  If $a is not given or is true, ⟦set⟧(infra#map-set) $b[$c] to the empty string, ⟦update data from attributes⟧(#update-data-from-attributes) given ⟦this⟧(webidl#this), and then return true.
+if $a is not present then set $a = $b
+  If $a is not given, then set it to $b.
+if $a is null or $a is "" then return null
+  If $a is null or the empty string, then return null.
+if $a is null or $a is $b.[[root]] or $a is $b.[[current]] then return null
+  If $a is null, $b's ⟦root⟧(#concept-traversal-root), or $b's ⟦current⟧(#treewalker-current), then return null.
+if $a is null or $a is $b.[[root]] then return null
+  If $a is null or $b's ⟦root⟧(#concept-traversal-root), then return null.
+if $a is null or $b is null or Root($a) is not Root($b) then return 0x01 + 0x20 + AnOrderOfDisconnectedNodes($a, $b)
+  If $a or $b is null, or $a's ⟦root⟧(#concept-tree-root) is not $b's ⟦root⟧(#concept-tree-root), then return the result of adding ⟦`DOCUMENT_POSITION_DISCONNECTED`⟧(#dom-node-document_position_disconnected), ⟦`DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC`⟧(#dom-node-document_position_implementation_specific), and either ⟦`DOCUMENT_POSITION_PRECEDING`⟧(#dom-node-document_position_preceding) or ⟦`DOCUMENT_POSITION_FOLLOWING`⟧(#dom-node-document_position_following), with the constraint that this is to be consistent, together.
+if $a is null then perform MapRemove(#agentRecord().[[active custom element constructor map]], $b)
+  If $a is null, then ⟦remove⟧(infra#map-remove) the ⟦surrounding agent⟧(ecma262#surrounding-agent)'s ⟦active custom element constructor map⟧(html#active-custom-element-constructor-map)[$b].
+if $a is null then set $a = FirstChild($b) else set $a = NextSibling($a)
+  If $a is null, then set it to $b's ⟦first child⟧(#concept-tree-first-child); otherwise to $a's ⟦next sibling⟧(#concept-tree-next-sibling).
+if $a is one of ($c, $d, $e, $f) and IsAWindowOrItsOutermostNodes($b) is true then return true
+  Return true if all of the following are true: • $a is one of $c, $d, $e, or $f. • $b is a ⟦`Window`⟧(html#window) object, or is a ⟦node⟧(#concept-node) whose ⟦node document⟧(#concept-node-document) is $b, or is a ⟦node⟧(#concept-node) whose ⟦node document⟧(#concept-node-document)'s ⟦document element⟧(#document-element) is $b, or is a ⟦node⟧(#concept-node) whose ⟦node document⟧(#concept-node-document)'s ⟦body element⟧(html#the-body-element-2) is $b.
+if $a is present then set $a = true
+  Set $a if given.
+if $a is true then set thisObject.[[end]] = thisObject.[[start]] else set thisObject.[[start]] = thisObject.[[end]]
+  The ⟦`collapse`($a)⟧(=dom-range-collapse) method steps are to, if $a is true, set ⟦end⟧(#concept-range-end) to ⟦start⟧(#concept-range-start); otherwise set ⟦start⟧(#concept-range-start) to ⟦end⟧(#concept-range-end).
+if $a is walker.[[root]] then return null
+  If $a is ⟦root⟧(#concept-traversal-root), then return null.
+if $a is ~error~ then return ~unused~
+  If $a is an error, then return.
+if $a or $d.[[mode]] is $b then $c
+  If $a or its ⟦mode⟧(#shadowroot-mode) is $b, then $c. {$d is not named}
+if $a then
+  If $a, then
+  If $a:
+if $a then $b
+  If $a, $b.
+  If $a, then $b.
+  If $a: $b.
+  To ⟦set the canceled flag⟧(=set-the-canceled-flag), given _event_ (an ⟦event⟧(#concept-event)), if $a, then $b, and do nothing otherwise.
+  if $a, then $b.
+if $a then $b; break
+  If $a, then $b and ⟦break⟧(infra#iteration-break).
+if $a then $b; return ~unused~
+  If $a, then $b and return.
+  If $a, then $b, and then return.
+if $a then return true else return false
+  Return true if $a; otherwise false.
+  The ⟦`aborted`⟧(=dom-abortsignal-aborted) getter steps are to return true if $a; otherwise false.
+  The ⟦`cancelBubble`⟧(=dom-event-cancelbubble) getter steps are to return true if $a; otherwise false.
+  The ⟦`composed`⟧(=dom-event-composed) getter steps are to return true if $a; otherwise false.
+  The ⟦`contains`(_token_)⟧(=dom-domtokenlist-contains) method steps are to return true if $a; otherwise false.
+  The ⟦`defaultPrevented`⟧(=dom-event-defaultprevented) getter steps are to return true if $a; otherwise false.
+  The ⟦`hasAttribute`(_name_)⟧(=dom-processinginstruction-hasattribute) method steps are to return true if $a; otherwise false.
+  The ⟦`hasChildNodes()`⟧(=dom-node-haschildnodes) method steps are to return true if $a; otherwise false.
+  The ⟦`isEqualNode`(_otherNode_)⟧(=dom-node-isequalnode) method steps are to return true if $a; otherwise false.
+  The ⟦`isSameNode`(_otherNode_)⟧(=dom-node-issamenode) method steps are to return true if $a; otherwise false.
+if $a.[[custom element registry]] is not null and $a.[[custom element registry]].[[is scoped]] is true then set $b.[[custom element registry]] = $a.[[custom element registry]]
+  If $a's ⟦custom element registry⟧(#document-custom-element-registry)'s ⟦is scoped⟧(html#is-scoped) is true, then set $b's ⟦custom element registry⟧(#document-custom-element-registry) to $a's ⟦custom element registry⟧(#document-custom-element-registry).
+if $a.[[custom element registry]] is not null or $a.[[parent]] is null or IsAnExclusiveDocumentFragment($a.[[parent]]) is true then $b
+  If $a's ⟦custom element registry⟧(#element-custom-element-registry) is non-null, $a's ⟦parent⟧(#concept-tree-parent) is null, or $a's ⟦parent⟧(#concept-tree-parent) is an ⟦exclusive `DocumentFragment` node⟧(#exclusive-documentfragment-node), then $b.
+if $a.[[custom element registry]] is null and $a.[[keep custom element registry null]] is false or IsAGlobalCustomElementRegistry($a.[[custom element registry]]) is true then
+  If any of the following are true: • $a's ⟦custom element registry⟧(#element-custom-element-registry) is null and $a's ⟦keep custom element registry null⟧(#element-keep-custom-element-registry-null) is false; or • $a's ⟦custom element registry⟧(#element-custom-element-registry) ⟦is a global custom element registry⟧(#is-a-global-custom-element-registry), then:
+if $a.[[custom element state]] is one of ($b, $c) then set $d.[[available to element internals]] = true
+  If $a's ⟦custom element state⟧(#concept-element-custom-element-state) is $b or $c, then set $d's ⟦available to element internals⟧(#shadowroot-available-to-element-internals) to true.
+if $a.[[declarative]] is false or $a.[[mode]] is not $b then return ThrowCompletion(NewDOMException("NotSupportedError"))
+  If any of the following are true: • $a's ⟦declarative⟧(#shadowroot-declarative) is false; or • $a's ⟦mode⟧(#shadowroot-mode) is not $b, then ⟦throw⟧(webidl#dfn-throw) a ⟦*"NotSupportedError"*⟧(webidl#notsupportederror) ⟦`DOMException`⟧(webidl#idl-DOMException).
+if $a.[[namespace]] is "http://www.w3.org/1999/xhtml" and TheAttributeNamed($a, "name") is not null and TheAttributeNamed($a, "name").[[value]] is not "" and $b does not contain TheAttributeNamed($a, "name").[[value]] then #append(TheAttributeNamed($a, "name").[[value]], $b)
+  If $a is in the ⟦HTML namespace⟧(infra#html-namespace) and ⟦has⟧(#concept-element-attribute-has) a ⟦`name` attribute⟧(#concept-named-attribute) whose ⟦value⟧(#concept-attribute-value) is neither the empty string nor is in $b, append $a's ⟦`name` attribute⟧(#concept-named-attribute) ⟦value⟧(#concept-attribute-value) to $b.
+if $a.[[namespace]] is $b and $a.[[namespace prefix]] is not null then return $a.[[namespace prefix]]
+  If $a's ⟦namespace⟧(#concept-element-namespace) is $b and its ⟦namespace prefix⟧(#concept-element-namespace-prefix) is non-null, then return its ⟦namespace prefix⟧(#concept-element-namespace-prefix).
+if $a.[[slot assignment]] is $b then return FirstOrNull(all slot in Descendants($a) satisfying (IsSlot(slot) is true and slot.[[manually assigned nodes]] contains $c))
+  If $a's ⟦slot assignment⟧(#shadowroot-slot-assignment) is $b, then return the ⟦slot⟧(#concept-slot) in $a's ⟦descendants⟧(#concept-tree-descendant) whose ⟦manually assigned nodes⟧(html#manually-assigned-nodes) ⟦contains⟧(infra#list-contain) $c, if any; otherwise null.
+if $a["composed"] is true then return ShadowIncludingRoot(thisObject) else return Root(thisObject)
+  The ⟦`getRootNode`($a)⟧(=dom-node-getrootnode) method steps are to return ⟦this⟧(webidl#this)'s ⟦shadow-including root⟧(#concept-shadow-including-root) if $a[⟦*"composed"*⟧(#dom-getrootnodeoptions-composed)] is true; otherwise ⟦this⟧(webidl#this)'s ⟦root⟧(#concept-tree-root).
+if $a["startContainer"] is an Object with slot [[DocumentType]] or $a["startContainer"] is an Object with slot [[Attr]] or $a["endContainer"] is an Object with slot [[DocumentType]] or $a["endContainer"] is an Object with slot [[Attr]] then return ThrowCompletion(NewDOMException("InvalidNodeTypeError"))
+  If $a[⟦*"startContainer"*⟧(#dom-staticrangeinit-startcontainer)] or $a[⟦*"endContainer"*⟧(#dom-staticrangeinit-endcontainer)] is a ⟦`DocumentType`⟧(#documenttype) or ⟦`Attr`⟧(#attr) ⟦node⟧(#concept-node), then ⟦throw⟧(webidl#dfn-throw) an ⟦*"InvalidNodeTypeError"*⟧(webidl#invalidnodetypeerror) ⟦`DOMException`⟧(webidl#idl-DOMException).
+if $b is $a then
+  ↪ $a {$b is not named}
+if $b is $c then set $a = FirstChild($a) else set $a = LastChild($a)
+  Set $a to $a's ⟦first child⟧(#concept-tree-first-child) if $b is $c; otherwise to $a's ⟦last child⟧(#concept-tree-last-child).
+if $b is an Object with slot [[DocumentFragment]] then set $a = $a + NodeLength($b) else set $a = $a + 1
+  Increase $a by $b's ⟦length⟧(#concept-node-length) if $b is a ⟦`DocumentFragment`⟧(#documentfragment) ⟦node⟧(#concept-node); otherwise 1.
+if $b is present then set $a.[[abort reason]] = $b else set $a.[[abort reason]] = NewDOMException("AbortError")
+  Set $a's ⟦abort reason⟧(#abortsignal-abort-reason) to $b if it is given; otherwise to a new ⟦*"AbortError"*⟧(webidl#aborterror) ⟦`DOMException`⟧(webidl#idl-DOMException).
+if $b then $a
+  The ⟦`cancelBubble`⟧(#dom-event-cancelbubble) setter steps are to $a if $b; otherwise do nothing.
+  The ⟦`returnValue`⟧(#dom-event-returnvalue) setter steps are to $a if $b; otherwise do nothing.
+if $b then let $d = $a else let $d = $c
+  Let _$d_ be $a if $b, and $c otherwise.
+  Let _$d_ be $a if $b; otherwise $c.
+  Let _$d_ be $a, if $b, and $c otherwise.
+  Let _$d_ be $a, if $b; otherwise $c.
+if $b then return $a else return $c
+  Return $a if $b; otherwise $c.
+  The ⟦`compatMode`⟧(=dom-document-compatmode) getter steps are to return $a if $b; otherwise $c.
+  The ⟦`hasAttributes()`⟧(=dom-element-hasattributes) method steps are to return $a if $b; otherwise $c.
+  The ⟦`hasAttributes()`⟧(=dom-processinginstruction-hasattributes) method steps are to return $a if $b; otherwise $c.
+  The ⟦`isConnected`⟧(=dom-node-isconnected) getter steps are to return $a, if $b; otherwise $c.
+  The ⟦`ownerDocument`⟧(=dom-node-ownerdocument) getter steps are to return $a, if $b; otherwise $c.
+  The ⟦`returnValue`⟧(=dom-event-returnvalue) getter steps are to return $a if $b; otherwise $c.
+if $b["selfOnly"] is true then set $a = false else set $a = true
+  Set $a to the negation of $b[⟦*"selfOnly"*⟧(#dom-importnodeoptions-selfonly)].
+if $c is $d then set $a = FirstChild($b) else set $a = LastChild($b)
+  Set $a to $b's ⟦first child⟧(#concept-tree-first-child) if $c is $d; otherwise to $b's ⟦last child⟧(#concept-tree-last-child).
+if $c then let $d = $b else let $d = $a
+  Let _$d_ be $a or $b if $c.
+if ($a is $c or $b is $c) and $d is not "http://www.w3.org/2000/xmlns/" then return ThrowCompletion(NewDOMException("NamespaceError"))
+  If either $a or $b is $c and $d is not the ⟦XMLNS namespace⟧(infra#xmlns-namespace), then ⟦throw⟧(webidl#dfn-throw) a ⟦*"NamespaceError"*⟧(webidl#namespaceerror) ⟦`DOMException`⟧(webidl#idl-DOMException).
+if (MapHas($a, "attributeOldValue") is true or MapHas($a, "attributeFilter") is true) and MapHas($a, "attributes") is false then set $a["attributes"] = true
+  If either $a[⟦*"attributeOldValue"*⟧(#dom-mutationobserverinit-attributeoldvalue)] or $a[⟦*"attributeFilter"*⟧(#dom-mutationobserverinit-attributefilter)] ⟦exists⟧(infra#map-exists), and $a[⟦*"attributes"*⟧(#dom-mutationobserverinit-attributes)] does not ⟦exist⟧(infra#map-exists), then set $a[⟦*"attributes"*⟧(#dom-mutationobserverinit-attributes)] to true.
+if A.[[data]] is B.[[data]] then return true else return false
+  Its ⟦data⟧(#concept-cd-data).
+if A.[[name]] is B.[[name]] and A.[[public ID]] is B.[[public ID]] and A.[[system ID]] is B.[[system ID]] then return true else return false
+  Its ⟦name⟧(#concept-doctype-name), ⟦public ID⟧(#concept-doctype-publicid), and ⟦system ID⟧(#concept-doctype-systemid).
+if A.[[namespace]] is B.[[namespace]] and A.[[local name]] is B.[[local name]] and A.[[value]] is B.[[value]] then return true else return false
+  Its ⟦namespace⟧(#concept-attribute-namespace), ⟦local name⟧(#concept-attribute-local-name), and ⟦value⟧(#concept-attribute-value).
+if A.[[namespace]] is B.[[namespace]] and A.[[namespace prefix]] is B.[[namespace prefix]] and A.[[local name]] is B.[[local name]] and #listLength(A.[[attribute list]]) = #listLength(B.[[attribute list]]) then return true else return false
+  Its ⟦namespace⟧(#concept-element-namespace), ⟦namespace prefix⟧(#concept-element-namespace-prefix), ⟦local name⟧(#concept-element-local-name), and its ⟦attribute list⟧(#concept-element-attribute)'s ⟦size⟧(infra#list-size).
+if A.[[target]] is B.[[target]] and A.[[data]] is B.[[data]] then return true else return false
+  Its ⟦target⟧(#concept-pi-target) and ⟦data⟧(#concept-cd-data).
+if AreEqualNodes($a, $b) is true then return 0x20 + 0x02
+  If $a ⟦equals⟧(#concept-node-equals) $b, then return the result of adding ⟦`DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC`⟧(#dom-node-document_position_implementation_specific) and ⟦`DOCUMENT_POSITION_PRECEDING`⟧(#dom-node-document_position_preceding).
+if AreEqualNodes($a, $b) is true then return 0x20 + 0x04
+  If $a ⟦equals⟧(#concept-node-equals) $b, then return the result of adding ⟦`DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC`⟧(#dom-node-document_position_implementation_specific) and ⟦`DOCUMENT_POSITION_FOLLOWING`⟧(#dom-node-document_position_following).
+if AttributeWith(thisObject, $a, $b) is not null then return true else return false
+  Return true if ⟦this⟧(webidl#this) ⟦has⟧(#concept-element-attribute-has) an ⟦attribute⟧(#concept-attribute) whose ⟦namespace⟧(#concept-attribute-namespace) is $a and ⟦local name⟧(#concept-attribute-local-name) is $b; otherwise false.
+if CallAUserObjectsOperation($a, $b, $c, $d) throws $e then
+  ⟦Call a user object's operation⟧(webidl#call-a-user-objects-operation) with $a, $b, $c, and $d. If this throws an exception _$e_:
+if ContainsASCIIWhitespace($a) is true or ContainsASCIIWhitespace($b) is true then return ThrowCompletion(NewDOMException("InvalidCharacterError"))
+  If either $a or $b contains any ⟦ASCII whitespace⟧(infra#ascii-whitespace), then ⟦throw⟧(webidl#dfn-throw) an ⟦*"InvalidCharacterError"*⟧(webidl#invalidcharactererror) ⟦`DOMException`⟧(webidl#idl-DOMException).
+if ContainsASCIIWhitespace($a) is true then return ThrowCompletion(NewDOMException("InvalidCharacterError"))
+  If $a contains any ⟦ASCII whitespace⟧(infra#ascii-whitespace), then ⟦throw⟧(webidl#dfn-throw) an ⟦*"InvalidCharacterError"*⟧(webidl#invalidcharactererror) ⟦`DOMException`⟧(webidl#idl-DOMException).
+if ContainsAnyCodeUnitOf($a, « 9, 0xA, 0xC, 0xD, 0x20, 0, 0x2F, 0x3E ») is true then return false
+  If $a contains ⟦ASCII whitespace⟧(infra#ascii-whitespace), U+0000 NULL, U+002F (/), or U+003E (>), then return false.
+if ContainsAnyCodeUnitOf(string, « 9, 0xA, 0xC, 0xD, 0x20, 0, 0x3E ») is false then return true else return false
+  A ⟦string⟧(infra#string) is a ⟦valid doctype name⟧(=valid-doctype-name) if it does not contain ⟦ASCII whitespace⟧(infra#ascii-whitespace), U+0000 NULL, or U+003E (>).
+if DefinesSupportedTokens($a.[[element]], $a.[[attribute name]]) is false then throw $b
+  If $a's ⟦element⟧(#domtokenlist-element) and ⟦attribute name⟧(#domtokenlist-attribute-name) does not define ⟦supported tokens⟧(#concept-supported-tokens), then ⟦throw⟧(webidl#dfn-throw) a `$b`.
+if DocumentElement(node) is null then return null
+  If its ⟦document element⟧(#document-element) is null, then return null.
+if ElementID($a) is not ~none~ and $b does not contain ElementID($a) then #append(ElementID($a), $b)
+  If $a has an ⟦ID⟧(#concept-id) which is not in $b, append $a's ⟦ID⟧(#concept-id) to $b.
+if EndNode(thisObject) is an Object with slot [[Text]] then set $a = #stringConcat($a, #substring(EndNode(thisObject).[[data]], 0, EndOffset(thisObject)))
+  If ⟦this⟧(webidl#this)'s ⟦end node⟧(#concept-range-end-node) is a ⟦`Text`⟧(#text) ⟦node⟧(#concept-node), then append the substring of that ⟦node⟧(#concept-node)'s ⟦data⟧(#concept-cd-data) from its start until ⟦this⟧(webidl#this)'s ⟦end offset⟧(#concept-range-end-offset) to $a.
+if Exists($a, $b) is false then set $a[$b] = null
+  If $a[$b] does not ⟦exist⟧(infra#map-exists), then ⟦set⟧(infra#map-set) $a[$b] to null.
+if Exists($a, $b) is true then set $c = $a[$b]
+  If $a[$b] ⟦exists⟧(infra#map-exists), then set $c to it.
+if GetAnAttributeByNamespace(null, $a.[[attribute name]], $a.[[element]]) is null and #isEmpty($a.[[token set]]) then return ~unused~
+  If ⟦get an attribute by namespace and local name⟧(#concept-element-attributes-get-by-namespace) given null, $a's ⟦attribute name⟧(#domtokenlist-attribute-name), and $a's ⟦element⟧(#domtokenlist-element) returns null and $a's ⟦token set⟧(#concept-dtl-tokens) is empty, then return.
+if HasOnlyNameCodePoints($a) is false then return false
+  If $a's subsequent ⟦code points⟧(infra#code-point), if any, are not ⟦ASCII alphas⟧(infra#ascii-alpha), ⟦ASCII digits⟧(infra#ascii-digit), U+002D (-), U+002E (.), U+003A (:), U+005F (_), or in the range U+0080 to U+10FFFF, inclusive, then return false.
+if IsAborted(thisObject) is true then return ThrowCompletion(thisObject.[[abort reason]])
+  The ⟦`throwIfAborted()`⟧(=dom-abortsignal-throwifaborted) method steps are to throw ⟦this⟧(webidl#this)'s ⟦abort reason⟧(#abortsignal-abort-reason), if ⟦this⟧(webidl#this) is ⟦aborted⟧(#abortsignal-aborted).
+if IsAnASCIIAlpha(#numericValue(#codeUnitAt($a, 0))) is true then
+  If $a's 0th ⟦code point⟧(infra#code-point) is an ⟦ASCII alpha⟧(infra#ascii-alpha):
+if IsAnASCIICaseInsensitiveMatch($a, $b) is true then
+  To ⟦insert adjacent⟧(=insert-adjacent), given _element_ (an ⟦element⟧(#concept-element)), $a (a string), and _node_ (a ⟦node⟧(#concept-node)), run the steps associated with the first ⟦ASCII case-insensitive⟧(infra#ascii-case-insensitive) match for $a: ↪ $b
+if IsAnExclusiveTextNode($a) is false then return ~unused~
+  If $a is not an ⟦exclusive `Text` node⟧(#exclusive-text-node), then ⟦continue⟧(infra#iteration-continue).
+if IsAncestor($a, $b) is true and $c is null or $a is $b and $d is not null then return 0x08 + 0x02
+  If $a is an ⟦ancestor⟧(#concept-tree-ancestor) of $b and $c is null, or $a is $b and $d is non-null, then return the result of adding ⟦`DOCUMENT_POSITION_CONTAINS`⟧(#dom-node-document_position_contains) to ⟦`DOCUMENT_POSITION_PRECEDING`⟧(#dom-node-document_position_preceding).
+if IsBitSet($b.[[whatToShow]], $a) is false then return 3
+  If the $a<sup>th</sup> bit (where 0 is the least significant bit) of $b's ⟦whatToShow⟧(#concept-traversal-whattoshow) is not set, then return ⟦`FILTER_SKIP`⟧(#dom-nodefilter-filter_skip).
+if IsDescendant($a, $b) is true and $c is null or $a is $b and $d is not null then return 0x10 + 0x04
+  If $a is a ⟦descendant⟧(#concept-tree-descendant) of $b and $c is null, or $a is $b and $d is non-null, then return the result of adding ⟦`DOCUMENT_POSITION_CONTAINED_BY`⟧(#dom-node-document_position_contained_by) to ⟦`DOCUMENT_POSITION_FOLLOWING`⟧(#dom-node-document_position_following).
+if IsEmptyNode($a) is true then perform Remove($a); return ~unused~
+  If $a is ⟦empty⟧(#concept-node-empty), then ⟦remove⟧(#concept-node-remove) $a and ⟦continue⟧(infra#iteration-continue).
+if IsExposed($a, thisObject.[[Realm]]) is false then return ThrowCompletion(NewDOMException("NotSupportedError"))
+  If the interface indicated by $a is not exposed on the ⟦relevant global object⟧(html#concept-relevant-global) of ⟦this⟧(webidl#this), then ⟦throw⟧(webidl#dfn-throw) a ⟦*"NotSupportedError"*⟧(webidl#notsupportederror) ⟦`DOMException`⟧(webidl#idl-DOMException).
+if IsFollowing($a, $b) is true then return TheOtherPosition(PositionOfABoundaryPoint($b, $c, $a, $d))
+  If $a is ⟦following⟧(#concept-tree-following) $b, then if the ⟦position⟧(#concept-range-bp-position) of ($b, $c) relative to ($a, $d) is ⟦before⟧(#concept-range-bp-before), return ⟦after⟧(#concept-range-bp-after), and if it is ⟦after⟧(#concept-range-bp-after), return ⟦before⟧(#concept-range-bp-before).
+if IsInADocumentTreeInDom($a) is true then return true else return false
+  A ⟦node⟧(#concept-node) is ⟦in a document⟧(=in-a-document) if it is ⟦in a document tree⟧(#in-a-document-tree). {$a is not named}
+if IsInclusiveAncestor($a, $b) is false then set $c = #first(all child in $d.[[children]] satisfying (IsPartiallyContained(child, $e) is true))
+  If $a is not an ⟦inclusive ancestor⟧(#concept-tree-inclusive-ancestor) of $b, then set $c to the first ⟦child⟧(#concept-tree-child) of $d that is ⟦partially contained⟧(#partially-contained) in $e.
+if IsInclusiveAncestor($a, $b) is false then set $c = #last(all child in $d.[[children]] satisfying (IsPartiallyContained(child, $e) is true))
+  If $a is not an ⟦inclusive ancestor⟧(#concept-tree-inclusive-ancestor) of $b, then set $c to the last ⟦child⟧(#concept-tree-child) of $d that is ⟦partially contained⟧(#partially-contained) in $e.
+if IsInclusiveAncestor($a, $b) is true then set $c = $a; set $d = $e
+  If $a is an ⟦inclusive ancestor⟧(#concept-tree-inclusive-ancestor) of $b, then set $c to $a and $d to $e.
+if IsInterestedIn($b, TheNodeWith(registered, nodes), $a, $c, $d, $e) is true then
+  If none of the following are true • _node_ is not $a and $b[⟦*"subtree"*⟧(#dom-mutationobserverinit-subtree)] is false • $c is *"attributes"* and $b[⟦*"attributes"*⟧(#dom-mutationobserverinit-attributes)] either does not ⟦exist⟧(infra#map-exists) or is false • $c is *"attributes"*, $b[⟦*"attributeFilter"*⟧(#dom-mutationobserverinit-attributefilter)] ⟦exists⟧(infra#map-exists), and $b[⟦*"attributeFilter"*⟧(#dom-mutationobserverinit-attributefilter)] does not ⟦contain⟧(infra#list-contain) $d or $e is non-null • $c is *"characterData"* and $b[⟦*"characterData"*⟧(#dom-mutationobserverinit-characterdata)] either does not ⟦exist⟧(infra#map-exists) or is false • $c is *"childList"* and $b[⟦*"childList"*⟧(#dom-mutationobserverinit-childlist)] is false then:
+if IsPreceding($a, $b) is true then return 0x02
+  If $a is ⟦preceding⟧(#concept-tree-preceding) $b, then return ⟦`DOCUMENT_POSITION_PRECEDING`⟧(#dom-node-document_position_preceding).
+if IsShadowIncludingDescendant($b, $a) is true then return true else return false
+  An object $a is a ⟦shadow-including ancestor⟧(=concept-shadow-including-ancestor) of an object $b, if and only if $b is a ⟦shadow-including descendant⟧(#concept-shadow-including-descendant) of $a.
+if IsSlot($a) is true and $b is "$d" and $c is null then
+  If $a is a ⟦slot⟧(#concept-slot), $b is `$d`, and $c is null:
+if IsSlot($a) is true and Root($a) is an Object with slot [[ShadowRoot]] then
+  If $a is a ⟦slot⟧(#concept-slot) whose ⟦root⟧(#concept-tree-root) is a ⟦shadow root⟧(#concept-shadow-root):
+if IsTheSameList($a, $b.[[assigned nodes]]) is false then perform SignalASlotChange($b)
+  If $a and $b's ⟦assigned nodes⟧(#slot-assigned-nodes) are not identical, then run ⟦signal a slot change⟧(#signal-a-slot-change) for $b.
+if IsTrueIn($a, "attributeOldValue") is true and $a["attributes"] is false then throw $b
+  If $a[⟦*"attributeOldValue"*⟧(#dom-mutationobserverinit-attributeoldvalue)] is true and $a[⟦*"attributes"*⟧(#dom-mutationobserverinit-attributes)] is false, then ⟦throw⟧(webidl#dfn-throw) a `$b`.
+if IsTrueIn($a, "characterDataOldValue") is true and $a["characterData"] is false then throw $b
+  If $a[⟦*"characterDataOldValue"*⟧(#dom-mutationobserverinit-characterdataoldvalue)] is true and $a[⟦*"characterData"*⟧(#dom-mutationobserverinit-characterdata)] is false, then ⟦throw⟧(webidl#dfn-throw) a `$b`.
+if IsTrueIn($a, "childList") is false and IsTrueIn($a, "attributes") is false and IsTrueIn($a, "characterData") is false then throw $b
+  If none of $a[⟦*"childList"*⟧(#dom-mutationobserverinit-childlist)], $a[⟦*"attributes"*⟧(#dom-mutationobserverinit-attributes)], and $a[⟦*"characterData"*⟧(#dom-mutationobserverinit-characterdata)] is true, then ⟦throw⟧(webidl#dfn-throw) a `$b`.
+if LegacyEventType($a.[[type]]) is ~empty~ then return ~unused~ else set $a.[[type]] = LegacyEventType($a.[[type]])
+  If $a's ⟦`type`⟧(#dom-event-type) attribute value is a match for any of the strings in the first column in the following table, set $a's ⟦`type`⟧(#dom-event-type) attribute value to the string in the second column on the same row as the matching string, and return otherwise. ‖ Event type ‖ Legacy event type ‖ | *"animationend"* | *"webkitAnimationEnd"* | | *"animationiteration"* | *"webkitAnimationIteration"* | | *"animationstart"* | *"webkitAnimationStart"* | | *"transitionend"* | *"webkitTransitionEnd"* |
+if MatchASelectorAgainstAnElement($a, $b, thisObject) is ~success~ then return $b
+  if ⟦match a selector against an element⟧(selectors-4#match-a-selector-against-an-element), using $a, $b, and ⟦scoping root⟧(selectors-4#scoping-root) ⟦this⟧(webidl#this), returns success, return $b.
+if MatchASelectorAgainstAnElement($a, thisObject, thisObject) is ~success~ then return true else return false
+  If the result of ⟦match a selector against an element⟧(selectors-4#match-a-selector-against-an-element), using $a, ⟦this⟧(webidl#this), and ⟦scoping root⟧(selectors-4#scoping-root) ⟦this⟧(webidl#this), returns success, then return true; otherwise, return false.
+if MatchesTheXMLNameProduction($a) is false then return ThrowCompletion(NewDOMException("InvalidCharacterError"))
+  If $a does not match the ⟦`Name`⟧(https://www.w3.org/TR/xml/#NT-Name) production, then ⟦throw⟧(webidl#dfn-throw) an ⟦*"InvalidCharacterError"*⟧(webidl#invalidcharactererror) ⟦`DOMException`⟧(webidl#idl-DOMException).
+if ParentElement($a) is not null then return LocateANamespacePrefix(ParentElement($a), $b)
+  If $a's ⟦parent element⟧(#parent-element) is non-null, then return the result of running ⟦locate a namespace prefix⟧(#locate-a-namespace-prefix) on that ⟦element⟧(#concept-element) using $b.
+if ParentElement(node) is null then return null
+  If its ⟦parent element⟧(#parent-element) is null, then return null.
+if PositionOfABoundaryPoint($a, $b, EndNode(thisObject), EndOffset(thisObject)) is ~after~ then return 1
+  If ($a, $b) is ⟦after⟧(#concept-range-bp-after) ⟦end⟧(#concept-range-end), then return 1.
+if PositionOfABoundaryPoint($a, $b, EndNode(thisObject), EndOffset(thisObject)) is ~before~ and PositionOfABoundaryPoint($a, $b + 1, StartNode(thisObject), StartOffset(thisObject)) is ~after~ then return true
+  If ($a, $b) is ⟦before⟧(#concept-range-bp-before) ⟦end⟧(#concept-range-end) and ($a, $b + 1) is ⟦after⟧(#concept-range-bp-after) ⟦start⟧(#concept-range-start), then return true.
+if PositionOfABoundaryPoint($a, $b, StartNode(thisObject), StartOffset(thisObject)) is ~before~ or PositionOfABoundaryPoint($a, $b, EndNode(thisObject), EndOffset(thisObject)) is ~after~ then return false
+  If ($a, $b) is ⟦before⟧(#concept-range-bp-before) ⟦start⟧(#concept-range-start) or ⟦after⟧(#concept-range-bp-after) ⟦end⟧(#concept-range-end), then return false.
+if PositionOfABoundaryPoint($a, $b, StartNode(thisObject), StartOffset(thisObject)) is ~before~ then return -1
+  If ($a, $b) is ⟦before⟧(#concept-range-bp-before) ⟦start⟧(#concept-range-start), then return −1.
+if PositionOfABoundaryPoint(thisPoint[0], thisPoint[1], sourcePoint[0], sourcePoint[1]) is ~before~ then
+  ↪ ⟦before⟧(#concept-range-bp-before)
+if PreviousSibling($a) is null then let $b = $a.[[parent]] else let $b = #last(InclusiveDescendants(PreviousSibling($a)))
+  Let _$b_ be $a's ⟦parent⟧(#concept-tree-parent), if $a's ⟦previous sibling⟧(#concept-tree-previous-sibling) is null; otherwise the ⟦inclusive descendant⟧(#concept-tree-inclusive-descendant) of $a's ⟦previous sibling⟧(#concept-tree-previous-sibling) that appears last in ⟦tree order⟧(#concept-tree-order).
+if Root($a) is an Object with slot [[Document]] then return true else return false
+  A ⟦node⟧(#concept-node) is ⟦in a document tree⟧(=in-a-document-tree) if its ⟦root⟧(#concept-tree-root) is a ⟦document⟧(#concept-document). {$a is not named}
+if Root($a) is an Object with slot [[ShadowRoot]] and IsShadowIncludingInclusiveAncestor(Root($a), $b) is false and (Root($a).[[mode]] is $c or IsClosedShadowHidden(Root($a).[[host]], $b) is true) then return true else return false
+  A ⟦node⟧(#concept-node) $a is ⟦closed-shadow-hidden⟧(=concept-closed-shadow-hidden) from a ⟦node⟧(#concept-node) $b if all of the following conditions are true: • $a's ⟦root⟧(#concept-tree-root) is a ⟦shadow root⟧(#concept-shadow-root). • $a's ⟦root⟧(#concept-tree-root) is not a ⟦shadow-including inclusive ancestor⟧(#concept-shadow-including-inclusive-ancestor) of $b. • $a's ⟦root⟧(#concept-tree-root) is a ⟦shadow root⟧(#concept-shadow-root) whose ⟦mode⟧(#shadowroot-mode) is $c or $a's ⟦root⟧(#concept-tree-root)'s ⟦host⟧(#concept-documentfragment-host) is ⟦closed-shadow-hidden⟧(#concept-closed-shadow-hidden) from $b.
+if Root($a) is an Object with slot [[ShadowRoot]] and IsSlot($a) is true and #isEmpty($a.[[assigned nodes]]) then perform SignalASlotChange($a)
+  If $a's ⟦root⟧(#concept-tree-root) is a ⟦shadow root⟧(#concept-shadow-root), and $a is a ⟦slot⟧(#concept-slot) whose ⟦assigned nodes⟧(#slot-assigned-nodes) ⟦is empty⟧(infra#list-is-empty), then run ⟦signal a slot change⟧(#signal-a-slot-change) for $a.
+if Root(StartNode(staticRange)) is Root(EndNode(staticRange)) and StartOffset(staticRange) >= 0 and StartOffset(staticRange) <= NodeLength(StartNode(staticRange)) and EndOffset(staticRange) >= 0 and EndOffset(staticRange) <= NodeLength(EndNode(staticRange)) and PositionOfABoundaryPoint(StartNode(staticRange), StartOffset(staticRange), EndNode(staticRange), EndOffset(staticRange)) is one of (~before~, ~equal~) then return true else return false
+  A ⟦`StaticRange`⟧(#staticrange) is ⟦valid⟧(=staticrange-valid) if all of the following are true: • Its ⟦start⟧(#concept-range-start) and ⟦end⟧(#concept-range-end) are in the same ⟦node tree⟧(#concept-node-tree). • Its ⟦start offset⟧(#concept-range-start-offset) is between 0 and its ⟦start node⟧(#concept-range-start-node)'s ⟦length⟧(#concept-node-length), inclusive. • Its ⟦end offset⟧(#concept-range-end-offset) is between 0 and its ⟦end node⟧(#concept-range-end-node)'s ⟦length⟧(#concept-node-length), inclusive. • Its ⟦start⟧(#concept-range-start) is ⟦before⟧(#concept-range-bp-before) or ⟦equal⟧(#concept-range-bp-equal) to its ⟦end⟧(#concept-range-end).
+if RootOfARange($a) is not Root($b) or PositionOfABoundaryPoint($c[0], $c[1], $a.[[end]][0], $a.[[end]][1]) is ~after~ then set $a.[[end]] = $c
+  If $a's ⟦root⟧(#concept-range-root) is not $b's ⟦root⟧(#concept-tree-root) or $c is ⟦after⟧(#concept-range-bp-after) $a's ⟦end⟧(#concept-range-end), then set $a's ⟦end⟧(#concept-range-end) to $c.
+if RootOfARange($a) is not Root($b) or PositionOfABoundaryPoint($c[0], $c[1], $a.[[start]][0], $a.[[start]][1]) is ~before~ then set $a.[[start]] = $c
+  If $a's ⟦root⟧(#concept-range-root) is not $b's ⟦root⟧(#concept-tree-root) or $c is ⟦before⟧(#concept-range-bp-before) $a's ⟦start⟧(#concept-range-start), then set $a's ⟦start⟧(#concept-range-start) to $c.
+if ShadowIncludingRoot($a) is not ShadowIncludingRoot($b) then return ThrowCompletion(NewDOMException("HierarchyRequestError"))
+  If $a's ⟦shadow-including root⟧(#concept-shadow-including-root) is not the same as $b's ⟦shadow-including root⟧(#concept-shadow-including-root), then ⟦throw⟧(webidl#dfn-throw) a ⟦*"HierarchyRequestError"*⟧(webidl#hierarchyrequesterror) ⟦`DOMException`⟧(webidl#idl-DOMException).
+if StartNode($a) is an Object with slot [[ProcessingInstruction]] or StartNode($a) is an Object with slot [[Comment]] or StartNode($a) is an Object with slot [[Text]] and StartNode($a).[[parent]] is null or StartNode($a) is $b then return ThrowCompletion(NewDOMException("HierarchyRequestError"))
+  If $a's ⟦start node⟧(#concept-range-start-node) is a ⟦`ProcessingInstruction`⟧(#processinginstruction) or ⟦`Comment`⟧(#comment) ⟦node⟧(#concept-node), is a ⟦`Text`⟧(#text) ⟦node⟧(#concept-node) whose ⟦parent⟧(#concept-tree-parent) is null, or is $b, then ⟦throw⟧(webidl#dfn-throw) a ⟦*"HierarchyRequestError"*⟧(webidl#hierarchyrequesterror) ⟦`DOMException`⟧(webidl#idl-DOMException).
+if StartNode($a) is an Object with slot [[Text]] then set $b = ? Split(StartNode($a), StartOffset($a))
+  If $a's ⟦start node⟧(#concept-range-start-node) is a ⟦`Text`⟧(#text) ⟦node⟧(#concept-node), then set $b to the result of ⟦splitting⟧(#concept-text-split) it with offset $a's ⟦start offset⟧(#concept-range-start-offset).
+if StartNode($a) is an Object with slot [[Text]] then set $b = StartNode($a)
+  If $a's ⟦start node⟧(#concept-range-start-node) is a ⟦`Text`⟧(#text) ⟦node⟧(#concept-node), then set $b to that ⟦`Text`⟧(#text) ⟦node⟧(#concept-node).
+if StartNode(range) is EndNode(range) and StartOffset(range) = EndOffset(range) then return true else return false
+  A ⟦range⟧(#concept-range) is ⟦collapsed⟧(=range-collapsed) if its ⟦start node⟧(#concept-range-start-node) is its ⟦end node⟧(#concept-range-end-node) and its ⟦start offset⟧(#concept-range-start-offset) is its ⟦end offset⟧(#concept-range-end-offset).
+if StartNode(thisObject) is EndNode(thisObject) and StartNode(thisObject) is an Object with slot [[Text]] then return #substring(StartNode(thisObject).[[data]], StartOffset(thisObject), EndOffset(thisObject))
+  If ⟦this⟧(webidl#this)'s ⟦start node⟧(#concept-range-start-node) is ⟦this⟧(webidl#this)'s ⟦end node⟧(#concept-range-end-node) and it is a ⟦`Text`⟧(#text) ⟦node⟧(#concept-node), then return the substring of that ⟦`Text`⟧(#text) ⟦node⟧(#concept-node)'s ⟦data⟧(#concept-cd-data) beginning at ⟦this⟧(webidl#this)'s ⟦start offset⟧(#concept-range-start-offset) and ending at ⟦this⟧(webidl#this)'s ⟦end offset⟧(#concept-range-end-offset).
+if StartNode(thisObject) is an Object with slot [[Text]] then set $a = #stringConcat($a, #substringFrom(StartNode(thisObject).[[data]], StartOffset(thisObject)))
+  If ⟦this⟧(webidl#this)'s ⟦start node⟧(#concept-range-start-node) is a ⟦`Text`⟧(#text) ⟦node⟧(#concept-node), then append the substring of that ⟦node⟧(#concept-node)'s ⟦data⟧(#concept-cd-data) from ⟦this⟧(webidl#this)'s ⟦start offset⟧(#concept-range-start-offset) until the end to $a.
+if SupportedTokens($b.[[element]], $b.[[attribute name]]) contains $a then return true
+  If $a is present in the ⟦supported tokens⟧(#concept-supported-tokens) of $b's ⟦element⟧(#domtokenlist-element) and ⟦attribute name⟧(#domtokenlist-attribute-name), then return true.
+if element.[[attribute list]] contains $a then return true else return false
+  An ⟦element⟧(#concept-element) ⟦has⟧(=concept-element-attribute-has) an ⟦attribute⟧(#concept-attribute) $a if its ⟦attribute list⟧(#concept-element-attribute) ⟦contains⟧(infra#list-contain) $a.
+if how is 0 then
+  ↪ ⟦`START_TO_START`⟧(#dom-range-start_to_start):
+if node.[[element]] is null then return null
+  If its ⟦element⟧(#concept-attribute-element) is null, then return null.
+if node.[[namespace]] is not null and node.[[namespace prefix]] is $a then return node.[[namespace]]
+  If its ⟦namespace⟧(#concept-element-namespace) is non-null and its ⟦namespace prefix⟧(#concept-element-namespace-prefix) is $a, then return ⟦namespace⟧(#concept-element-namespace).
+if not #isEmpty($a) then perform ! InvokeACallbackFunction($b.[[callback]], « $a, $b », $c, $b)
+  If $a ⟦is not empty⟧(infra#list-is-empty), then ⟦invoke⟧(webidl#invoke-a-callback-function) $b's ⟦callback⟧(#concept-mo-callback) with « $a, $b » and $c, and with ⟦callback this value⟧(webidl#dfn-callback-this-value) $b.
+if not (#numericValue(#codeUnitAt($a, 0)) is one of (0x3A, 0x5F) or #numericValue(#codeUnitAt($a, 0)) >= 0x80) then return false
+  If $a's 0th ⟦code point⟧(infra#code-point) is not U+003A (:), U+005F (_), or in the range U+0080 to U+10FFFF, inclusive, then return false.
+if side is ~start~ then
+  ↪ If these steps were invoked as *"set the start"*
+if some a in $a.[[attribute list]] satisfies (a.[[namespace prefix]] is $b and a.[[value]] is $c) then return (the a in $a.[[attribute list]] satisfying (a.[[namespace prefix]] is $b and a.[[value]] is $c)).[[local name]]
+  If $a ⟦has⟧(#concept-element-attribute-has) an ⟦attribute⟧(#concept-attribute) whose ⟦namespace prefix⟧(#concept-attribute-namespace-prefix) is $b and ⟦value⟧(#concept-attribute-value) is $c, then return $a's first such ⟦attribute⟧(#concept-attribute)'s ⟦local name⟧(#concept-attribute-local-name).
+if some a in node.[[attribute list]] satisfies (a.[[namespace]] is "http://www.w3.org/2000/xmlns/" and (a.[[namespace prefix]] is $a and a.[[local name]] is $b or $b is null and a.[[namespace prefix]] is null and a.[[local name]] is $a)) then return EmptyStringToNull((the a in node.[[attribute list]] satisfying (a.[[namespace]] is "http://www.w3.org/2000/xmlns/" and (a.[[namespace prefix]] is $a and a.[[local name]] is $b or $b is null and a.[[namespace prefix]] is null and a.[[local name]] is $a))).[[value]])
+  If it ⟦has⟧(#concept-element-attribute-has) an ⟦attribute⟧(#concept-attribute) whose ⟦namespace⟧(#concept-attribute-namespace) is the ⟦XMLNS namespace⟧(infra#xmlns-namespace), ⟦namespace prefix⟧(#concept-attribute-namespace-prefix) is $a, and ⟦local name⟧(#concept-attribute-local-name) is $b, or if $b is null and it ⟦has⟧(#concept-element-attribute-has) an ⟦attribute⟧(#concept-attribute) whose ⟦namespace⟧(#concept-attribute-namespace) is the ⟦XMLNS namespace⟧(infra#xmlns-namespace), ⟦namespace prefix⟧(#concept-attribute-namespace-prefix) is null, and ⟦local name⟧(#concept-attribute-local-name) is $a, then return its ⟦value⟧(#concept-attribute-value) if it is not the empty string, and null otherwise.
+if some c in $a.[[children]] satisfies (c is an Object with slot [[DocumentType]] and $b does not contain c) or $c is not null and ElementIsPreceding($c) is true or $c is null and some c in $a.[[children]] satisfies (c is an Object with slot [[Element]] and $b does not contain c) then $d
+  If any of the following are true: • $a has a ⟦doctype⟧(#concept-doctype) ⟦child⟧(#concept-tree-child) that $b does not ⟦contain⟧(infra#list-contain); • $c is non-null and an ⟦element⟧(#concept-element) is ⟦preceding⟧(#concept-tree-preceding) $c; or • $c is null and $a has an ⟦element⟧(#concept-element) ⟦child⟧(#concept-tree-child) that $b does not ⟦contain⟧(infra#list-contain), then $d.
+if some c in $a.[[children]] satisfies (c is an Object with slot [[Element]] and $b does not contain c) or $c is not null and DoctypeIsFollowing($c) is true or $c is an Object with slot [[DocumentType]] and $b does not contain $c then $d
+  If any of the following are true: • $a has an ⟦element⟧(#concept-element) ⟦child⟧(#concept-tree-child) that $b does not ⟦contain⟧(infra#list-contain); • $c is non-null and a ⟦doctype⟧(#concept-doctype) is ⟦following⟧(#concept-tree-following) $c; or • $c is a ⟦doctype⟧(#concept-doctype) that $b does not ⟦contain⟧(infra#list-contain), then $d.
+if some l in $a.[[event listener list]] satisfies (l.[[type]] is $b and SameCallback(l.[[callback]], $c) is true and l.[[capture]] is $d) then perform RemoveAnEventListener($a, the l in $a.[[event listener list]] satisfying (l.[[type]] is $b and SameCallback(l.[[callback]], $c) is true and l.[[capture]] is $d))
+  If $a's ⟦event listener list⟧(#eventtarget-event-listener-list) ⟦contains⟧(infra#list-contain) an ⟦event listener⟧(#concept-event-listener) whose ⟦type⟧(#event-listener-type) is $b, ⟦callback⟧(#event-listener-callback) is $c, and ⟦capture⟧(#event-listener-capture) is $d, then ⟦remove an event listener⟧(#remove-an-event-listener) with $a and that ⟦event listener⟧(#concept-event-listener).
+if some node in InclusiveDescendants(RootOfARange(thisObject)) satisfies (node is not an Object with slot [[Text]] and IsPartiallyContained(node, thisObject) is true) then return ThrowCompletion(NewDOMException("InvalidStateError"))
+  If a non-⟦`Text`⟧(#text) ⟦node⟧(#concept-node) is ⟦partially contained⟧(#partially-contained) in ⟦this⟧(webidl#this), then ⟦throw⟧(webidl#dfn-throw) an ⟦*"InvalidStateError"*⟧(webidl#invalidstateerror) ⟦`DOMException`⟧(webidl#idl-DOMException).
+if some one in $a.[[registered observer list]] satisfies (one is a transient registered observer and one.[[source]] is $b) then continue
+  If $a's ⟦registered observer list⟧(#registered-observer-list) ⟦contains⟧(infra#list-contain) a ⟦transient registered observer⟧(#transient-registered-observer) whose ⟦source⟧(#transient-registered-observer-source) is $b, then ⟦continue⟧(infra#iteration-continue).
+if thisObject is $a then return 0
+  If ⟦this⟧(webidl#this) is $a, then return zero.
+if thisObject.[[element]].[[namespace]] is "http://www.w3.org/1999/xhtml" and IsAnHTMLDocument(thisObject.[[element]].[[node document]]) is true then
+  If this ⟦`NamedNodeMap`⟧(#namednodemap) object's ⟦element⟧(#concept-namednodemap-element) is in the ⟦HTML namespace⟧(infra#html-namespace) and its ⟦node document⟧(#concept-node-document) is an ⟦HTML document⟧(#html-document), then
+in parts
+  Fulfill these additional requirements, switching on the interface _node_ ⟦implements⟧(webidl#implements):
+  Switch on _how_:
+  Switch on the interface ⟦this⟧(webidl#this) ⟦implements⟧(webidl#implements):
+  Switch on the ⟦position⟧(#concept-range-bp-position) of _thisPoint_ relative to _sourcePoint_:
+  _document_'s ⟦content type⟧(#concept-document-content-type) is determined by _namespace_:
+let $a = #copy(#agentRecord().[[signal slots]])
+  Let _$a_ be a ⟦clone⟧(infra#list-clone) of the ⟦surrounding agent⟧(ecma262#surrounding-agent)'s ⟦signal slots⟧(#signal-slot-list).
+let $a = ? RunSteps(closure())
+  Let _$a_ be the result of running these steps:
+let $a = CreateADocument(TheInterface("Document"), thisObject.[[Realm]])
+  Let _$a_ be the result of ⟦creating a document⟧(#create-a-document) that implements ⟦`Document`⟧(#document), given ⟦this⟧(webidl#this)'s ⟦relevant realm⟧(html#concept-relevant-realm).
+let $a = CreateADocument(TheInterface("XMLDocument"), thisObject.[[Realm]])
+  Let _$a_ be the result of ⟦creating a document⟧(#create-a-document) that implements ⟦`XMLDocument`⟧(#xmldocument), given ⟦this⟧(webidl#this)'s ⟦relevant realm⟧(html#concept-relevant-realm).
+let $a = GetTheBaseURL(thisObject.[[node document]])
+  Let _$a_ be the result of running ⟦this⟧(webidl#this)'s ⟦node document⟧(#concept-node-document)'s ⟦get the base URL⟧(#get-the-base-url) algorithm.
+let $a = MapOf()
+  Let _$a_ be an empty ⟦map⟧(infra#ordered-map).
+let $a = MutationObserversByCreationIndex(#agentRecord().[[pending mutation observers]])
+  Let _$a_ be the result of ⟦sorting⟧(infra#list-sort-in-ascending-order) the ⟦surrounding agent⟧(ecma262#surrounding-agent)'s ⟦pending mutation observers⟧(#mutation-observer-list) in ascending order, with _a_ being less than _b_ if _a_'s ⟦creation index⟧(#mutationobserver-creation-index) is less than _b_'s ⟦creation index⟧(#mutationobserver-creation-index).
+let $a = QualifiedNamesOf(AttributeList(thisObject))
+  Let _$a_ be the ⟦qualified names⟧(#concept-attribute-qualified-name) of the ⟦attributes⟧(#concept-attribute) in this ⟦`NamedNodeMap`⟧(#namednodemap) object's ⟦attribute list⟧(#concept-namednodemap-attribute), with duplicates omitted, in order.
+let $a = StartNode(thisObject); let $b = StartOffset(thisObject); let $c = EndNode(thisObject); let $d = EndOffset(thisObject)
+  Let _$a_, _$b_, _$c_, and _$d_ be ⟦this⟧(webidl#this)'s ⟦start node⟧(#concept-range-start-node), ⟦start offset⟧(#concept-range-start-offset), ⟦end node⟧(#concept-range-end-node), and ⟦end offset⟧(#concept-range-end-offset), respectively.
+let $a = all ancestor in InclusiveAncestors(thisObject) satisfying (ancestor is an Object with slot [[Element]])
+  Let _$a_ be ⟦this⟧(webidl#this)'s ⟦inclusive ancestors⟧(#concept-tree-inclusive-ancestor) that are ⟦elements⟧(#concept-element), in reverse ⟦tree order⟧(#concept-tree-order).
+let $a = all node in InclusiveDescendants(RootOfARange(thisObject)) satisfying (IsContained(node, thisObject) is true and (node.[[parent]] is null or IsContained(node.[[parent]], thisObject) is false))
+  Let _$a_ be a list of all the ⟦nodes⟧(#concept-node) that are ⟦contained⟧(#contained) in ⟦this⟧(webidl#this), in ⟦tree order⟧(#concept-tree-order), omitting any ⟦node⟧(#concept-node) whose ⟦parent⟧(#concept-tree-parent) is also ⟦contained⟧(#contained) in ⟦this⟧(webidl#this).
+let $a = « »
+  Let _$a_ be a ⟦list⟧(infra#list) of ⟦nodes⟧(#concept-node), initially « ».
+  Let _$a_ be an empty list.
+let $b = $a
+  Let _$b_ be $a.
+let $b = $a; let $c = $a
+  Let _$b_ and _$c_ be $a.
+let $b = $a; let $c = thisObject
+  Let _$b_ be $a and _$c_ be ⟦this⟧(webidl#this).
+let $b = ? ValidationSteps(thisObject, $a)
+  Let _$b_ be the return value of ⟦validation steps⟧(#concept-domtokenlist-validation) called with $a.
+let $b = AsciiLowercase($a)
+  Let _$b_ be $a, in ⟦ASCII lowercase⟧(infra#ascii-lowercase).
+let $b = CallbackGlobal($a.[[callback]])
+  Let _$b_ be $a ⟦callback⟧(#event-listener-callback)'s ⟦associated realm⟧(webidl#dfn-associated-realm)'s ⟦global object⟧(html#concept-realm-global).
+let $b = DefaultEventInit($a)
+  Let _$b_ be the result of ⟦converting⟧(webidl#dfn-convert-ecmascript-to-idl-value) the JavaScript value undefined to the dictionary type accepted by $a's constructor. (This dictionary type will either be ⟦`EventInit`⟧(#dictdef-eventinit) or a dictionary that inherits from it.)
+let $b = FirstFollowingSiblingNotIn(thisObject, $a)
+  Let _$b_ be ⟦this⟧(webidl#this)'s first ⟦following⟧(#concept-tree-following) ⟦sibling⟧(#concept-tree-sibling) not in $a; otherwise null.
+let $b = FirstPrecedingSiblingNotIn(thisObject, $a)
+  Let _$b_ be ⟦this⟧(webidl#this)'s first ⟦preceding⟧(#concept-tree-preceding) ⟦sibling⟧(#concept-tree-sibling) not in $a; otherwise null.
+let $b = InclusiveAncestors($a)
+  Let _$b_ be the ⟦inclusive ancestors⟧(#concept-tree-inclusive-ancestor) of $a.
+let $b = LookUpACustomElementDefinition($a.[[custom element registry]], $a.[[namespace]], $a.[[local name]], $a.[[is value]])
+  Let _$b_ be the result of ⟦looking up a custom element definition⟧(html#look-up-a-custom-element-definition) given $a's ⟦custom element registry⟧(#element-custom-element-registry), its ⟦namespace⟧(#concept-element-namespace), its ⟦local name⟧(#concept-element-local-name), and its ⟦`is` value⟧(#concept-element-is-value).
+let $b = MapGet(#agentRecord().[[active custom element constructor map]], $a, null)
+  Let _$b_ be the ⟦surrounding agent⟧(ecma262#surrounding-agent)'s ⟦active custom element constructor map⟧(html#active-custom-element-constructor-map)[$a] ⟦with default⟧(infra#map-with-default) null.
+let $b = NodeType($a) - 1
+  Let _$b_ be $a's ⟦`nodeType`⟧(#dom-node-nodetype) attribute value − 1.
+let $b = ParseASelector($a)
+  Let _$b_ be the result of ⟦parse a selector⟧(selectors-4#parse-a-selector) $a.
+  Let _$b_ be the result of ⟦parse a selector⟧(selectors-4#parse-a-selector) from $a.
+let $b = ParsePseudoAttributesFromAString($a.[[data]])
+  Let _$b_ be the ⟦parsing result⟧(https://www.w3.org/TR/xml-stylesheet/#dt-parsing-result) of invoking the ⟦rules for parsing pseudo-attributes from a string⟧(https://www.w3.org/TR/xml-stylesheet/#dt-parsing) given $a's ⟦data⟧(#concept-cd-data).
+let $b = RemoveAnAttributeByName($a, thisObject.[[element]])
+  Let _$b_ be the result of ⟦removing an attribute⟧(#concept-element-attributes-remove-by-name) given $a and ⟦element⟧(#concept-namednodemap-element).
+let $b = StartNode($a); let $c = StartOffset($a); let $d = EndNode($a); let $e = EndOffset($a)
+  Let _$b_, _$c_, _$d_, and _$e_ be $a's ⟦start node⟧(#concept-range-start-node), ⟦start offset⟧(#concept-range-start-offset), ⟦end node⟧(#concept-range-end-node), and ⟦end offset⟧(#concept-range-end-offset), respectively.
+let $b = TheShadowRootOf($a.[[parent]])
+  Let _$b_ be $a's ⟦parent⟧(#concept-tree-parent)'s ⟦shadow root⟧(#concept-element-shadow-root).
+let $c = ABoundaryPoint($a, $b)
+  Let _$c_ be the ⟦boundary point⟧(#concept-range-bp) ($a, $b).
+let $c = CreateATextNode($a, $b)
+  Let _$c_ be the result of ⟦creating a text node⟧(#create-a-text-node) given $a and $b (which could be the empty string).
+let $c = FirstFollowingNodeInAndNotIn($a, $b.[[root]], $a)
+  Let _$c_ be $a's first ⟦following⟧(#concept-tree-following) ⟦node⟧(#concept-node) that is an ⟦inclusive descendant⟧(#concept-tree-inclusive-descendant) of $b's ⟦root⟧(#concept-traversal-root) and is not an ⟦inclusive descendant⟧(#concept-tree-inclusive-descendant) of $a, if there is such a ⟦node⟧(#concept-node); otherwise null.
+let $c = NewObjectImplementing($a, $b)
+  Let _$c_ be a ⟦new⟧(webidl#new) object implementing $a using $b.
+let $c = RemoveAnAttributeByNamespaceAndLocalName($a, $b, thisObject.[[element]])
+  Let _$c_ be the result of ⟦removing an attribute⟧(#concept-element-attributes-remove-by-namespace) given $a, $b, and ⟦element⟧(#concept-namednodemap-element).
+let $c = all child in $a.[[children]] satisfying (IsContained(child, $b) is true)
+  Let _$c_ be a list of all ⟦children⟧(#concept-tree-child) of $a that are ⟦contained⟧(#contained) in $b, in ⟦tree order⟧(#concept-tree-order).
+let $d = NewRange(« $a, $b », « $c, NodeLength($c) »)
+  Let _$d_ be a new ⟦`Range`⟧(#range) object whose ⟦start⟧(#concept-range-start) is ($a, $b) and whose ⟦end⟧(#concept-range-end) is ($c, $c's ⟦length⟧(#concept-node-length)).
+let $d = NewRange(« $a, 0 », « $b, $c »)
+  Let _$d_ be a new ⟦`Range`⟧(#range) object whose ⟦start⟧(#concept-range-start) is ($a, 0) and whose ⟦end⟧(#concept-range-end) is ($b, $c).
+let $j = ANewMutationRecord($a, $b, $c, $d, $e, $f, $g, $h, $i)
+  Let _$j_ be a new ⟦`MutationRecord`⟧(#mutationrecord) object with its ⟦`type`⟧(#dom-mutationrecord-type) set to $a, ⟦`target`⟧(#dom-mutationrecord-target) set to $b, ⟦`attributeName`⟧(#dom-mutationrecord-attributename) set to $c, ⟦`attributeNamespace`⟧(#dom-mutationrecord-attributenamespace) set to $d, ⟦`oldValue`⟧(#dom-mutationrecord-oldvalue) set to $e, ⟦`addedNodes`⟧(#dom-mutationrecord-addednodes) set to $f, ⟦`removedNodes`⟧(#dom-mutationrecord-removednodes) set to $g, ⟦`previousSibling`⟧(#dom-mutationrecord-previoussibling) set to $h, and ⟦`nextSibling`⟧(#dom-mutationrecord-nextsibling) set to $i.
+let ($b, $c, $d) = $a
+  Let (_$b_, _$c_, _$d_) be $a.
+let ($b, $c, $d, $e) = $a
+  Let _$b_, _$c_, _$d_, and _$e_ be $a.
+let ($c, $d) = ? FlattenElementCreationOptions($a, $b)
+  Let _$c_ and _$d_ be the result of ⟦flattening element creation options⟧(#flatten-element-creation-options) given $a and $b.
+let following = FirstNodeFollowing($b.[[candidate reference]].[[node]], TheIteratorCollection($b)); if $a is null then break
+  Let $a be the first ⟦node⟧(#concept-node) ⟦following⟧(#concept-tree-following) $b's ⟦candidate reference⟧(#nodeiterator-candidate-reference)'s ⟦node⟧(#node-pointer-node) in $b's ⟦iterator collection⟧(#iterator-collection). If there is no such ⟦node⟧(#concept-node), then ⟦break⟧(infra#iteration-break).
+let html = DocumentElement($a); perform ! AppendNode(CreateAnElement($a, $b, "http://www.w3.org/1999/xhtml"), html)
+  ⟦Append⟧(#concept-node-append) the result of ⟦creating an element⟧(#concept-create-element) given $a, $b, and the ⟦HTML namespace⟧(infra#html-namespace), to the ⟦`html`⟧(html#the-html-element) element created earlier.
+let it = $a; set it.[[mutation observer counter]] = it.[[mutation observer counter]] + $b
+  Increase $a's ⟦mutation observer counter⟧(#mutation-observer-counter) by $b.
+let preceding = FirstNodePreceding($b.[[candidate reference]].[[node]], TheIteratorCollection($b)); if $a is null then break
+  Let $a be the first ⟦node⟧(#concept-node) ⟦preceding⟧(#concept-tree-preceding) $b's ⟦candidate reference⟧(#nodeiterator-candidate-reference)'s ⟦node⟧(#node-pointer-node) in $b's ⟦iterator collection⟧(#iterator-collection). If there is no such ⟦node⟧(#concept-node), then ⟦break⟧(infra#iteration-break).
+let registered = FirstOrNull(all registered in $b.[[registered observer list]] satisfying ($a is not a transient registered observer and $a.[[observer]] is thisObject))
+  Let $a be the ⟦registered observer⟧(#registered-observer) in $b's ⟦registered observer list⟧(#registered-observer-list) that is not a ⟦transient registered observer⟧(#transient-registered-observer) and whose ⟦observer⟧(#registered-observer-observer) is ⟦this⟧(webidl#this), if any; otherwise null.
+note "nothing"
+  Do nothing.
+  The ⟦`detach()`⟧(=dom-nodeiterator-detach) method steps are to do nothing.
+  The ⟦`detach()`⟧(=dom-range-detach) method steps are to do nothing.
+  The ⟦`new EventTarget()`⟧(=dom-eventtarget-eventtarget) constructor steps are to do nothing.
+perform ! AppendNode($a, FirstChild(FirstChild(html)))
+  ⟦Append⟧(#concept-node-append) $a to the ⟦`title`⟧(html#the-title-element) element created earlier.
+perform ! AppendNode(CreateAnElement($a, $b, "http://www.w3.org/1999/xhtml"), FirstChild(html))
+  ⟦Append⟧(#concept-node-append) the result of ⟦creating an element⟧(#concept-create-element) given $a, $b, and the ⟦HTML namespace⟧(infra#html-namespace), to the ⟦`head`⟧(html#the-head-element) element created earlier.
+perform ! AppendNode(CreateAnElement($a, $b, "http://www.w3.org/1999/xhtml"), html)
+  ⟦Append⟧(#concept-node-append) the result of ⟦creating an element⟧(#concept-create-element) given $a, $b, and the ⟦HTML namespace⟧(infra#html-namespace), to the ⟦`html`⟧(html#the-html-element) element created earlier.
+perform $a.()
+  run $a.
+perform ? AppendNode($a, $b)
+  ⟦Append⟧(#concept-node-append) $a to $b.
+  ⟦Append⟧(#concept-node-append) $a, to $b.
+  ⟦append⟧(#concept-node-append) $a to $b.
+perform ? AttachAShadowRoot($a, $b, $c, $d, $e, $f, $g)
+  Run ⟦attach a shadow root⟧(#concept-attach-a-shadow-root) with $a, $b, $c, $d, $e, $f, and $g.
+  ⟦Attach a shadow root⟧(#concept-attach-a-shadow-root) with $a, $b, $c, $d, $e, $f, and $g.
+perform ? CloneANode($a, $b, $c, $d, $e, $f)
+  ⟦Clone a node⟧(#concept-node-clone) given $a with ⟦document⟧(#clone-a-node-document) set to $b, ⟦subtree⟧(#clone-a-node-subtree) set to $c, ⟦parent⟧(#clone-a-node-parent) set to $d, ⟦fallbackRegistry⟧(#clone-a-node-fallbackregistry) set to $e, and ⟦excludeDescendant⟧(#clone-a-node-excludedescendant) set to $f.
+perform ? CloneTheChildren($a, $b, $c, $d, $e)
+  ⟦Clone the children⟧(#clone-the-children) of $a into $b with ⟦document⟧(#clone-the-children-document) set to $c, ⟦fallbackRegistry⟧(#clone-the-children-fallbackregistry) set to $d, and ⟦excludeDescendant⟧(#clone-the-children-excludedescendant) set to $e.
+perform ? CloneTheChildren($a, $b, $c, ~not given~, $d)
+  ⟦Clone the children⟧(#clone-the-children) of $a into $b with ⟦document⟧(#clone-the-children-document) set to $c and ⟦excludeDescendant⟧(#clone-the-children-excludedescendant) set to $d.
+perform ? EnsurePreInsertValidity($a, $b, $c, $d)
+  ⟦Ensure pre-insert validity⟧(#concept-node-ensure-pre-insertion-validity) given $a, $b, $c, and $d.
+perform ? Initialize($a, $b, $c)
+  ⟦Initialize⟧(#processinginstruction-initialize) $a with $b and $c.
+perform ? InsertAdjacent($a, $b, $c)
+  Run ⟦insert adjacent⟧(#insert-adjacent), given $a, $b, and $c.
+perform ? InsertInDom($a, $b)
+  The ⟦`insertNode`($a)⟧(=dom-range-insertnode) method steps are to ⟦insert⟧(#concept-range-insert) $a into $b.
+  ⟦Insert⟧(#concept-range-insert) $a into $b.
+perform ? Move($a, $b, $c)
+  ⟦Move⟧(#move) $a into $b before $c.
+perform ? PreInsert($a, $b, $c)
+  To ⟦append⟧(=concept-node-append) $a (a ⟦node⟧(#concept-node)) to $b (a ⟦node⟧(#concept-node)): ⟦pre-insert⟧(#concept-node-pre-insert) $a into $b before $c.
+  ⟦Pre-insert⟧(#concept-node-pre-insert) $a into $b before $c.
+perform ? ReplaceData($a, $b, $c, $d)
+  The ⟦`appendData`($d)⟧(=dom-characterdata-appenddata) method steps are to ⟦replace data⟧(#concept-cd-replace) of $a with $b, $c, and $d.
+  The ⟦`data`⟧(=dom-characterdata-data) getter steps are to return ⟦this⟧(webidl#this)'s ⟦data⟧(#concept-cd-data). Its setter steps are to ⟦replace data⟧(#concept-cd-replace) of $a with $b, $c, and $d.
+  The ⟦`deleteData`($b, $c)⟧(=dom-characterdata-deletedata) method steps are to ⟦replace data⟧(#concept-cd-replace) of $a with $b, $c, and $d.
+  The ⟦`insertData`($b, $d)⟧(=dom-characterdata-insertdata) method steps are to ⟦replace data⟧(#concept-cd-replace) of $a with $b, $c, and $d.
+  The ⟦`replaceData`($b, $c, $d)⟧(=dom-characterdata-replacedata) method steps are to ⟦replace data⟧(#concept-cd-replace) of $a with $b, $c, and $d.
+  ⟦Replace data⟧(#concept-cd-replace) of $a with $b, $c, and $d.
+perform ? ReplaceData($a, $b, $c, $d, $e)
+  ⟦Replace data⟧(#concept-cd-replace) of $a with $b, $c, $d, and $e.
+perform ? RunSteps(closure())
+  Run these steps while catching any exceptions:
+perform ? RunStepsIf($a, closure())
+  If $a is true, then run this step while catching any exceptions:
+perform ? Select($a, $b)
+  The ⟦`selectNode`($a)⟧(=dom-range-selectnode) method steps are to ⟦select⟧(#concept-range-select) $a within $b.
+  ⟦Select⟧(#concept-range-select) $a within $b.
+perform ? SetAnExistingAttributeValue($a, $b)
+  The ⟦`value`⟧(#dom-attr-value) setter steps are to ⟦set an existing attribute value⟧(#set-an-existing-attribute-value) with $a and $b.
+  ⟦Set an existing attribute value⟧(#set-an-existing-attribute-value) with $a and $b.
+perform ? SetTextContent($a, NullToEmptyString(givenValue))
+  The ⟦`textContent`⟧(#dom-node-textcontent) setter steps are to, if the given value is null, act as if it was the empty string instead, and then run ⟦set text content⟧(#set-text-content) with $a and the given value.
+perform ? SetTextContent(thisObject, NullToEmptyString(givenValue))
+  The ⟦`textContent`⟧(#dom-node-textcontent) setter steps are to, if the given value is null, act as if it was the empty string instead, and then run ⟦set text content⟧(#set-text-content) with ⟦this⟧(webidl#this) and the given value.
+perform ? SetTheEnd($a, $b, $c)
+  The ⟦`setEnd`($b, $c)⟧(=dom-range-setend) method steps are to ⟦set the end⟧(#concept-range-bp-set) of $a to ⟦boundary point⟧(#concept-range-bp) ($b, $c).
+  ⟦Set the end⟧(#concept-range-bp-set) of $a to ⟦boundary point⟧(#concept-range-bp) ($b, $c).
+perform ? SetTheStart($a, $b, $c)
+  The ⟦`setStart`($b, $c)⟧(=dom-range-setstart) method steps are to ⟦set the start⟧(#concept-range-bp-set) of $a to ⟦boundary point⟧(#concept-range-bp) ($b, $c).
+  ⟦Set the start⟧(#concept-range-bp-set) of $a to ⟦boundary point⟧(#concept-range-bp) ($b, $c).
+perform ? TraverseChildren($a, $b)
+  The ⟦`firstChild()`⟧(=dom-treewalker-firstchild) method steps are to ⟦traverse children⟧(#concept-traverse-children) with $a and $b.
+  The ⟦`lastChild()`⟧(=dom-treewalker-lastchild) method steps are to ⟦traverse children⟧(#concept-traverse-children) with $a and $b.
+perform ? TraverseSiblings($a, $b)
+  The ⟦`nextSibling()`⟧(=dom-treewalker-nextsibling) method steps are to ⟦traverse siblings⟧(#concept-traverse-siblings) with $a and $b.
+  The ⟦`previousSibling()`⟧(=dom-treewalker-previoussibling) method steps are to ⟦traverse siblings⟧(#concept-traverse-siblings) with $a and $b.
+perform ? UpdateDataFromAttributes($a)
+  ⟦Update data from attributes⟧(#update-data-from-attributes) given $a.
+perform ? UpgradeAnElement($a, $b)
+  ⟦Upgrade⟧(html#concept-upgrade-an-element) $a using $b.
+perform AStrongReferenceFromTo($b, $a)
+  For the duration of this timeout, if $a has any event listeners registered for its ⟦`abort`⟧(#eventdef-abortsignal-abort) event, there must be a strong reference from $b to $a.
+perform AddAnEventListener($a, $b)
+  ⟦Add an event listener⟧(#add-an-event-listener) with $a and $b.
+perform AddToSet($a, #agentRecord().[[pending mutation observers]])
+  ⟦Append⟧(infra#set-append) $a to the ⟦surrounding agent⟧(ecma262#surrounding-agent)'s ⟦pending mutation observers⟧(#mutation-observer-list).
+perform AddToSet($a, $b)
+  ⟦Append⟧(infra#set-append) $a to $b.
+  ⟦append⟧(infra#set-append) $a to $b.
+perform AddTransientRegisteredObservers($a, $b)
+  ⟦Add transient registered observers⟧(#add-transient-registered-observers) given $a and $b.
+perform Adopt($a, $b)
+  ⟦Adopt⟧(#concept-node-adopt) $a into $b.
+perform AppendAnAttribute($a, $b)
+  ⟦Append⟧(#concept-element-attributes-append) $a to $b.
+perform AppendAnAttribute($a, thisObject)
+  ⟦Append⟧(#concept-element-attributes-append) $a to ⟦this⟧(webidl#this).
+perform AppendToAnEventPath($a, $b, $c, $d, $e, $f)
+  ⟦Append to an event path⟧(#concept-event-path-append) with $a, $b, $c, $d, $e, and $f.
+perform AssignASlot($a)
+  Run ⟦assign a slot⟧(#assign-a-slot) for $a.
+perform AssignSlottablesForATree($a)
+  Run ⟦assign slottables for a tree⟧(#assign-slotables-for-a-tree) with $a.
+perform ChangeAnAttribute($a, $b)
+  ⟦Change⟧(#concept-element-attributes-change) $a to $b.
+perform EnqueueACustomElementUpgradeReaction($a, $b)
+  ⟦Enqueue a custom element upgrade reaction⟧(html#enqueue-a-custom-element-upgrade-reaction) given $a and $b.
+perform FireAnEvent("abort", $a, TheInterface("Event"), Record {  })
+  ⟦Fire an event⟧(#concept-event-fire) named ⟦`abort`⟧(#eventdef-abortsignal-abort) at $a.
+perform FireAnEvent("slotchange", $a, TheInterface("Event"), Record { [[bubbles]]: true })
+  ⟦fire an event⟧(#concept-event-fire) named ⟦`slotchange`⟧(=eventdef-htmlslotelement-slotchange), with its ⟦`bubbles`⟧(#dom-event-bubbles) attribute set to true, at $a.
+perform HandleAttributeChanges($a, $b, $c, $d)
+  ⟦Handle attribute changes⟧(#handle-attribute-changes) for $a with $b, $c, and $d.
+perform InitializeAttributes($a, attributes)
+  Initialize any other IDL attributes of $a as described in the invocation of this algorithm.
+perform InitializeEvent($a, $b, $c, $d)
+  ⟦Initialize⟧(#concept-event-initialize) $a with $b, $c, and $d.
+perform InitializeTheAttribute($a, $b, $c)
+  if $a has an attribute whose ⟦identifier⟧(webidl#dfn-identifier) is $b, then initialize that attribute to $c.
+perform InnerInvoke($a, $b, $c, $d, $e)
+  ⟦Inner invoke⟧(#concept-event-listener-inner-invoke) with $a, $b, $c, $d, and $e if given.
+perform Insert($a, $b, $c)
+  ⟦Insert⟧(#concept-node-insert) $a into $b before $c.
+perform Insert($a, $b, $c, $d)
+  ⟦Insert⟧(#concept-node-insert) $a into $b before $c with ⟦suppressObservers⟧(#insert-suppressobservers) set to $d.
+perform InvokeListeners($a, $b, $c, $d)
+  ⟦Invoke⟧(#concept-event-listener-invoke) with $a, $b, $c, and $d if given.
+perform LiveRangePreRemoveSteps($a)
+  Run the ⟦live range pre-remove steps⟧(#live-range-pre-remove-steps), given $a.
+perform MapRemove($a, $b)
+  ⟦Remove⟧(infra#map-remove) $a[$b].
+perform MapSet(#agentRecord().[[active custom element constructor map]], $a, $b)
+  ⟦Set⟧(infra#map-set) the ⟦surrounding agent⟧(ecma262#surrounding-agent)'s ⟦active custom element constructor map⟧(html#active-custom-element-constructor-map)[$a] to $b.
+perform QueueAGlobalTask($a, $b, steps($c))
+  ⟦Queue a global task⟧(html#queue-a-global-task) on $a given $b to $c.
+perform QueueAMicrotask(steps(perform NotifyMutationObservers()))
+  ⟦Queue⟧(html#queue-a-microtask) a ⟦microtask⟧(html#microtask) to ⟦notify mutation observers⟧(#notify-mutation-observers).
+perform QueueAMutationObserverMicrotask()
+  ⟦Queue a mutation observer microtask⟧(#queue-a-mutation-observer-compound-microtask).
+perform QueueAMutationRecord($a, $b, $c, $c, $d, $e, $e, $c, $c)
+  ⟦Queue a mutation record⟧(#queue-a-mutation-record) of $a for $b with $c, $c, $d, $e, $e, $c, and $c.
+perform QueueAMutationRecord($a, $b, $c, $d, $e, $f, $f, $g, $g)
+  ⟦Queue a mutation record⟧(#queue-a-mutation-record) of $a for $b with $c, $d, $e, $f, $f, $g, and $g.
+perform QueueAMutationRecord($f, $a, null, null, null, $b, $c, $d, $e)
+  ⟦Queue a mutation record⟧(#queue-a-mutation-record) of $f for $a with null, null, null, $b, $c, $d, and $e.
+perform QueueATreeMutationRecord($a, $b, $c, $d, $d)
+  ⟦Queue a tree mutation record⟧(#queue-a-tree-mutation-record) for $a with $b, $c, $d, and $d.
+perform QueueATreeMutationRecord($a, $b, $c, $d, $e)
+  ⟦Queue a tree mutation record⟧(#queue-a-tree-mutation-record) for $a with $b, $c, $d, and $e.
+perform Remove($a)
+  ⟦Remove⟧(#concept-node-remove) $a.
+  ⟦remove⟧(#concept-node-remove) $a.
+perform Remove($a, $b)
+  ⟦Remove⟧(#concept-node-remove) $a with ⟦suppressObservers⟧(#remove-suppressobservers) set to $b.
+perform RemoveAChild($a, $b)
+  ⟦Remove⟧(infra#list-remove) $a from $b's ⟦children⟧(#concept-tree-child).
+  ⟦Remove⟧(infra#list-remove) $a from its $b's ⟦children⟧(#concept-tree-child).
+perform RemoveAllChildren($a, true)
+  ⟦Remove⟧(#concept-node-remove) all $a's ⟦children⟧(#concept-tree-child), in ⟦tree order⟧(#concept-tree-order), with ⟦suppressObservers⟧(#remove-suppressobservers) set to true.
+perform RemoveAllChildren(node, true)
+  ⟦Remove⟧(#concept-node-remove) its ⟦children⟧(#concept-tree-child) with ⟦suppressObservers⟧(#remove-suppressobservers) set to true.
+perform RemoveAnAttribute($a)
+  ⟦Remove⟧(#concept-element-attributes-remove) $a.
+perform RemoveAnEventListener($a, $b)
+  ⟦Remove an event listener⟧(#remove-an-event-listener) with $a and $b.
+  ⟦remove an event listener⟧(#remove-an-event-listener) with $a and $b.
+perform RemoveItemsThat(steps(given one: if one is a transient registered observer and one.[[observer]] is $a then return true else return false), $b.[[registered observer list]])
+  ⟦remove⟧(infra#list-remove) all ⟦transient registered observers⟧(#transient-registered-observer) whose ⟦observer⟧(#registered-observer-observer) is $a from $b's ⟦registered observer list⟧(#registered-observer-list).
+perform RemoveRegisteredObserversOf(thisObject, $a.[[registered observer list]])
+  ⟦remove⟧(infra#list-remove) any ⟦registered observer⟧(#registered-observer) from $a's ⟦registered observer list⟧(#registered-observer-list) for which ⟦this⟧(webidl#this) is the ⟦observer⟧(#registered-observer-observer).
+perform RemoveTransientRegisteredObservers($a)
+  ⟦Remove transient registered observers⟧(#remove-transient-registered-observers) for $a.
+perform RemoveTransientRegisteredObserversWithSource($a, $b.[[registered observer list]])
+  ⟦remove⟧(infra#list-remove) all ⟦transient registered observers⟧(#transient-registered-observer) whose ⟦source⟧(#transient-registered-observer-source) is $a from $b's ⟦registered observer list⟧(#registered-observer-list).
+perform ReplaceAll($a, $b)
+  ⟦Replace all⟧(#concept-node-replace-all) with $a within $b.
+perform ReplaceInSet(thisObject.[[token set]], $a, $b)
+  ⟦Replace⟧(infra#set-replace) $a in ⟦this⟧(webidl#this)'s ⟦token set⟧(#concept-dtl-tokens) with $b.
+perform ReplaceItem($a, $b, $c.[[attribute list]])
+  ⟦Replace⟧(infra#list-replace) $a by $b in $c's ⟦attribute list⟧(#concept-element-attribute).
+perform ReportAnException($a, CallbackGlobal($b.[[callback]]))
+  ⟦Report⟧(html#report-an-exception) $a for $b's ⟦callback⟧(#event-listener-callback)'s corresponding JavaScript object's ⟦associated realm⟧(webidl#dfn-associated-realm)'s ⟦global object⟧(html#concept-realm-global).
+perform ReportAnException($a, CallbackGlobal($b.[[constructor]]))
+  ⟦Report⟧(html#report-an-exception) $a for $b's ⟦constructor⟧(html#concept-custom-element-definition-constructor)'s corresponding JavaScript object's ⟦associated realm⟧(webidl#dfn-associated-realm)'s ⟦global object⟧(html#concept-realm-global).
+perform RunStepsAfterATimeout($a, $b, $c, closure())
+  ⟦Run steps after a timeout⟧(html#run-steps-after-a-timeout) given $a, $b, $c, and the following step:
+perform RunTheAbortSteps($a)
+  ⟦Run the abort steps⟧(#run-the-abort-steps) for $a.
+perform RunTheAdoptingSteps($a, $b)
+  Run the ⟦adopting steps⟧(#concept-node-adopt-ext) with $a and $b.
+perform RunTheAttributeChangeSteps($a, $b, $c, $c, $d)
+  Run the ⟦attribute change steps⟧(#concept-element-attributes-change-ext) for $a, $b, $c, $c, and $d.
+perform RunTheAttributeChangeSteps($a, $b, $c, $d, $e)
+  Run the ⟦attribute change steps⟧(#concept-element-attributes-change-ext) with $a, $b, $c, $d, and $e.
+perform RunTheChildrenChangedSteps($a)
+  Run the ⟦children changed steps⟧(#concept-node-children-changed-ext) for $a.
+perform RunTheCloningSteps($a, $b, $c)
+  Run any ⟦cloning steps⟧(#concept-node-clone-ext) defined for $a in ⟦other applicable specifications⟧(#other-applicable-specifications) and pass $a, $b, and $c as parameters.
+perform RunTheEventConstructingSteps($a, $b)
+  Run the ⟦event constructing steps⟧(#concept-event-constructor-ext) with $a and $b.
+perform RunTheInsertionSteps($a)
+  Run the ⟦insertion steps⟧(#concept-node-insert-ext) with $a.
+perform RunTheMovingSteps($a, $b, $c)
+  Run the ⟦moving steps⟧(#concept-node-move-ext) with $a, $b, and $c.
+perform RunTheNodeIteratorPreRemoveSteps($a, $b)
+  run the ⟦`NodeIterator` pre-remove steps⟧(#nodeiterator-pre-removing-steps) given $a and $b.
+perform RunTheRemovingSteps($a, $b)
+  Run the ⟦removing steps⟧(#concept-node-remove-ext) with $a and $b.
+perform SetAnAttributeValue($a, $b, $c)
+  The ⟦`value`⟧(#dom-domtokenlist-value) setter steps are to ⟦set an attribute value⟧(#concept-element-attributes-set-value) for $a using $b and $c.
+perform SetAnAttributeValue($a, $b, $c, $d, $e)
+  ⟦Set an attribute value⟧(#concept-element-attributes-set-value) for $a using $b, $c, $d, and $e.
+perform SetAnAttributeValue($a.[[element]], $a.[[attribute name]], OrderedSetSerializer($a.[[token set]]))
+  ⟦Set an attribute value⟧(#concept-element-attributes-set-value) given $a's ⟦element⟧(#domtokenlist-element), $a's ⟦attribute name⟧(#domtokenlist-attribute-name), and the result of running the ⟦ordered set serializer⟧(#concept-ordered-set-serializer) for $a's ⟦token set⟧(#concept-dtl-tokens).
+perform SetNodeDocumentOfAttributes($a, $b)
+  Set the ⟦node document⟧(#concept-node-document) of each ⟦attribute⟧(#concept-attribute) in $a's ⟦attribute list⟧(#concept-element-attribute) to $b.
+perform SetTheCanceledFlag($a)
+  The ⟦`preventDefault()`⟧(=dom-event-preventdefault) method steps are to ⟦set the canceled flag⟧(#set-the-canceled-flag) with $a.
+perform SignalAbort(thisObject, $a)
+  The ⟦`abort`($a)⟧(=dom-abortcontroller-abort) method steps are to ⟦signal abort⟧(#abortcontroller-signal-abort) on ⟦this⟧(webidl#this) with $a if it is given.
+perform StringReplaceAll($a, $b)
+  ⟦String replace all⟧(#string-replace-all) with $a within $b.
+perform UpdateAttributesFromData($a)
+  ⟦Update attributes from data⟧(#update-attributes-from-data) given $a.
+perform UpdateSteps(thisObject)
+  Run the ⟦update steps⟧(#concept-dtl-update).
+repeat
+  While true:
+return #listLength(AttributeList(thisObject))
+  The ⟦`length`⟧(=dom-namednodemap-length) getter steps are to return the ⟦attribute list⟧(#concept-namednodemap-attribute)'s ⟦size⟧(infra#list-size).
+return #substring($c.[[data]], $a, $a + $b)
+  Return a string whose value is the ⟦code units⟧(infra#code-unit) from the $a<sup>th</sup> ⟦code unit⟧(infra#code-unit) to the $a+$b<sup>th</sup> ⟦code unit⟧(infra#code-unit) in $c's ⟦data⟧(#concept-cd-data).
+return $a
+  $a.
+  Return $a.
+  The static ⟦`any`(_signals_)⟧(=dom-abortsignal-any) method steps are to return $a.
+  The ⟦`URL`⟧(=dom-document-url) and ⟦`documentURI`⟧(=dom-document-documenturi) getter steps are to return $a.
+  The ⟦`appendChild`(_node_)⟧(=dom-node-appendchild) method steps are to return $a.
+  The ⟦`assignedSlot`⟧(=dom-slotable-assignedslot) getter steps are to return $a.
+  The ⟦`characterSet`⟧(=dom-document-characterset), ⟦`charset`⟧(=dom-document-charset), and ⟦`inputEncoding`⟧(=dom-document-inputencoding) getter steps are to return $a.
+  The ⟦`clonable`⟧(=dom-shadowroot-clonable) getter steps are to return $a.
+  The ⟦`cloneContents()`⟧(=dom-range-clonecontents) method steps are to return $a.
+  The ⟦`commonAncestorContainer`⟧(=dom-range-commonancestorcontainer) getter steps are to return $a.
+  The ⟦`contentType`⟧(=dom-document-contenttype) getter steps are to return $a.
+  The ⟦`createComment`(_data_)⟧(=dom-document-createcomment) method steps are to return $a.
+  The ⟦`createDocumentFragment()`⟧(=dom-document-createdocumentfragment) method steps are to return $a.
+  The ⟦`createElementNS`(_namespace_, _qualifiedName_, _options_)⟧(=dom-document-createelementns) method steps are to return $a.
+  The ⟦`createNSResolver`($a)⟧(=dom-xpathevaluatorbase-creatensresolver) method steps are to return $a.
+  The ⟦`createProcessingInstruction`(_target_, _data_)⟧(=dom-document-createprocessinginstruction) method steps are to return $a.
+  The ⟦`createTextNode`(_data_)⟧(=dom-document-createtextnode) method steps are to return $a.
+  The ⟦`currentNode`⟧(=dom-treewalker-currentnode) getter steps are to return $a.
+  The ⟦`customElementRegistry`⟧(=dom-element-customelementregistry) getter steps are to return $a.
+  The ⟦`data`⟧(=dom-characterdata-data) getter steps are to return $a. Its setter steps are to ⟦replace data⟧(#concept-cd-replace) of ⟦this⟧(webidl#this) with 0, ⟦this⟧(webidl#this)'s ⟦length⟧(#concept-node-length), and the given value.
+  The ⟦`delegatesFocus`⟧(=dom-shadowroot-delegatesfocus) getter steps are to return $a.
+  The ⟦`documentElement`⟧(=dom-document-documentelement) getter steps are to return $a.
+  The ⟦`event`⟧(=dom-window-event) getter steps are to return $a.
+  The ⟦`extractContents()`⟧(=dom-range-extractcontents) method steps are to return $a.
+  The ⟦`filter`⟧(=dom-nodeiterator-filter) getter steps are to return $a.
+  The ⟦`filter`⟧(=dom-treewalker-filter) getter steps are to return $a.
+  The ⟦`firstChild`⟧(=dom-node-firstchild) getter steps are to return $a.
+  The ⟦`getAttributeNames()`⟧(=dom-processinginstruction-getattributenames) method steps are to return $a.
+  The ⟦`getAttributeNodeNS`(_namespace_, _localName_)⟧(=dom-element-getattributenodens) method steps are to return $a.
+  The ⟦`getAttributeNode`(_qualifiedName_)⟧(=dom-element-getattributenode) method steps are to return $a.
+  The ⟦`getAttribute`(_name_)⟧(=dom-processinginstruction-getattribute) method steps are to return $a.
+  The ⟦`getElementById`(_elementId_)⟧(=dom-nonelementparentnode-getelementbyid) method steps are to return $a.
+  The ⟦`getElementsByClassName`(_classNames_)⟧(=dom-document-getelementsbyclassname) method steps are to return $a.
+  The ⟦`getElementsByClassName`(_classNames_)⟧(=dom-element-getelementsbyclassname) method steps are to return $a.
+  The ⟦`getElementsByTagNameNS`(_namespace_, _localName_)⟧(=dom-document-getelementsbytagnamens) method steps are to return $a.
+  The ⟦`getElementsByTagNameNS`(_namespace_, _localName_)⟧(=dom-element-getelementsbytagnamens) method steps are to return $a.
+  The ⟦`getElementsByTagName`(_qualifiedName_)⟧(=dom-document-getelementsbytagname) method steps are to return $a.
+  The ⟦`getElementsByTagName`(_qualifiedName_)⟧(=dom-element-getelementsbytagname) method steps are to return $a.
+  The ⟦`hasFeature()`⟧(=dom-domimplementation-hasfeature) method steps are to return $a.
+  The ⟦`host`⟧(=dom-shadowroot-host) getter steps are to return $a.
+  The ⟦`insertBefore`(_node_, _child_)⟧(=dom-node-insertbefore) method steps are to return $a.
+  The ⟦`lastChild`⟧(=dom-node-lastchild) getter steps are to return $a.
+  The ⟦`length`⟧(=dom-characterdata-length) getter steps are to return $a.
+  The ⟦`length`⟧(=dom-domtokenlist-length) getter steps are to return $a.
+  The ⟦`length`⟧(=dom-htmlcollection-length) getter steps are to return $a.
+  The ⟦`length`⟧(=dom-nodelist-length) attribute must return $a.
+  The ⟦`localName`⟧(=dom-attr-localname) getter steps are to return $a.
+  The ⟦`localName`⟧(=dom-element-localname) getter steps are to return $a.
+  The ⟦`mode`⟧(=dom-shadowroot-mode) getter steps are to return $a.
+  The ⟦`name`⟧(=dom-attr-name) getter steps are to return $a.
+  The ⟦`name`⟧(=dom-documenttype-name) getter steps are to return $a.
+  The ⟦`namespaceURI`⟧(=dom-attr-namespaceuri) getter steps are to return $a.
+  The ⟦`namespaceURI`⟧(=dom-element-namespaceuri) getter steps are to return $a.
+  The ⟦`nextNode()`⟧(=dom-nodeiterator-nextnode) method steps are to return $a.
+  The ⟦`nextSibling`⟧(=dom-node-nextsibling) getter steps are to return $a.
+  The ⟦`ownerElement`⟧(=dom-attr-ownerelement) getter steps are to return $a.
+  The ⟦`parentElement`⟧(=dom-node-parentelement) getter steps are to return $a.
+  The ⟦`parentNode`⟧(=dom-node-parentnode) getter steps are to return $a.
+  The ⟦`pointerBeforeReferenceNode`⟧(=dom-nodeiterator-pointerbeforereferencenode) getter steps are to return $a.
+  The ⟦`prefix`⟧(=dom-attr-prefix) getter steps are to return $a.
+  The ⟦`prefix`⟧(=dom-element-prefix) getter steps are to return $a.
+  The ⟦`previousNode()`⟧(=dom-nodeiterator-previousnode) method steps are to return $a.
+  The ⟦`previousSibling`⟧(=dom-node-previoussibling) getter steps are to return $a.
+  The ⟦`publicId`⟧(=dom-documenttype-publicid) getter steps are to return $a.
+  The ⟦`reason`⟧(=dom-abortsignal-reason) getter steps are to return $a.
+  The ⟦`referenceNode`⟧(=dom-nodeiterator-referencenode) getter steps are to return $a.
+  The ⟦`removeChild`(_child_)⟧(=dom-node-removechild) method steps are to return $a.
+  The ⟦`replaceChild`(_node_, _child_)⟧(=dom-node-replacechild) method steps are to return $a.
+  The ⟦`root`⟧(=dom-nodeiterator-root) getter steps are to return $a.
+  The ⟦`root`⟧(=dom-treewalker-root) getter steps are to return $a.
+  The ⟦`serializable`⟧(=dom-shadowroot-serializable) getter steps are to return $a.
+  The ⟦`setAttributeNode`(_attr_)⟧(=dom-element-setattributenode) and ⟦`setAttributeNodeNS`(_attr_)⟧(=dom-element-setattributenodens) methods steps are to return $a.
+  The ⟦`signal`⟧(=dom-abortcontroller-signal) getter steps are to return $a.
+  The ⟦`slotAssignment`⟧(=dom-shadowroot-slotassignment) getter steps are to return $a.
+  The ⟦`specified`⟧(=dom-attr-specified) getter steps are to return $a.
+  The ⟦`srcElement`⟧(=dom-event-srcelement) getter steps are to return $a.
+  The ⟦`startContainer`⟧(=dom-range-startcontainer) getter steps are to return $a.
+  The ⟦`substringData`(_offset_, _count_)⟧(=dom-characterdata-substringdata) method steps are to return $a.
+  The ⟦`systemId`⟧(=dom-documenttype-systemid) getter steps are to return $a.
+  The ⟦`tagName`⟧(=dom-element-tagname) getter steps are to return $a.
+  The ⟦`target`⟧(=dom-event-target) getter steps are to return $a.
+  The ⟦`target`⟧(=dom-processinginstruction-target) getter steps are to return $a.
+  The ⟦`textContent`⟧(=dom-node-textcontent) getter steps are to return $a.
+  The ⟦`value`⟧(=dom-attr-value) getter steps are to return $a.
+  The ⟦`value`⟧(=dom-domtokenlist-value) getter steps are to return $a.
+  The ⟦`whatToShow`⟧(=dom-nodeiterator-whattoshow) getter steps are to return $a.
+  The ⟦`whatToShow`⟧(=dom-treewalker-whattoshow) getter steps are to return $a.
+  To ⟦create a document fragment⟧(=create-a-document-fragment) given _document_ (a ⟦document⟧(#concept-document)): return $a.
+  To ⟦get a processing instruction attribute⟧(=get-a-processing-instruction-attribute), given _pi_ (a ⟦`ProcessingInstruction`⟧(#processinginstruction) ⟦node⟧(#concept-node)) and _name_ (a string): return $a.
+return 1
+  ⟦`ELEMENT_NODE`⟧(=dom-node-element_node) (1)
+return 10
+  ⟦`DOCUMENT_TYPE_NODE`⟧(=dom-node-document_type_node) (10);
+return 11
+  ⟦`DOCUMENT_FRAGMENT_NODE`⟧(=dom-node-document_fragment_node) (11).
+return 2
+  ⟦`ATTRIBUTE_NODE`⟧(=dom-node-attribute_node) (2);
+return 3
+  ⟦`TEXT_NODE`⟧(=dom-node-text_node) (3);
+return 4
+  ⟦`CDATA_SECTION_NODE`⟧(=dom-node-cdata_section_node) (4);
+return 7
+  ⟦`PROCESSING_INSTRUCTION_NODE`⟧(=dom-node-processing_instruction_node) (7);
+return 8
+  ⟦`COMMENT_NODE`⟧(=dom-node-comment_node) (8);
+return 9
+  ⟦`DOCUMENT_NODE`⟧(=dom-node-document_node) (9);
+return ? InsertAdjacent(thisObject, $a, $b)
+  The ⟦`insertAdjacentElement`($a, $b)⟧(=dom-element-insertadjacentelement) method steps are to return the result of running ⟦insert adjacent⟧(#insert-adjacent), give ⟦this⟧(webidl#this), $a, and $b.
+return ? SetAnAttribute($a, thisObject.[[element]])
+  The ⟦`setNamedItem`($a)⟧(=dom-namednodemap-setnameditem) and ⟦`setNamedItemNS`($a)⟧(=dom-namednodemap-setnameditemns) method steps are to return the result of ⟦setting an attribute⟧(#concept-element-attributes-set) given $a and ⟦element⟧(#concept-namednodemap-element).
+return ? Split(thisObject, $a)
+  The ⟦`splitText`($a)⟧(=dom-text-splittext) method steps are to ⟦split⟧(#concept-text-split) ⟦this⟧(webidl#this) with offset $a.
+return ANodePointer($a, false)
+  Return ($a, false).
+return AStaticNodeList(? ScopeMatchASelectorsString($a, thisObject), thisObject)
+  The ⟦`querySelectorAll`($a)⟧(=dom-parentnode-queryselectorall) method steps are to return the ⟦static⟧(#concept-collection-static) result of running ⟦scope-match a selectors string⟧(#scope-match-a-selectors-string) $a against ⟦this⟧(webidl#this).
+return AllQualifiedNames(thisObject.[[attribute list]])
+  The ⟦`getAttributeNames()`⟧(=dom-element-getattributenames) method steps are to return the ⟦qualified names⟧(#concept-attribute-qualified-name) of the ⟦attributes⟧(#concept-attribute) in ⟦this⟧(webidl#this)'s ⟦attribute list⟧(#concept-element-attribute), in order; otherwise a new ⟦list⟧(infra#list).
+return ChildrenOf(thisObject)
+  The ⟦`childNodes`⟧(=dom-node-childnodes) getter steps are to return a ⟦`NodeList`⟧(#nodelist) rooted at ⟦this⟧(webidl#this) matching only ⟦children⟧(#concept-tree-child).
+return CreateADoctype(thisObject.[[associated Document]], $a, $b, $c)
+  Return the result of ⟦creating a doctype⟧(#create-a-doctype) given the associated ⟦document⟧(#concept-document) of ⟦this⟧(webidl#this), $a, $b, and $c.
+return DataOf(ContiguousTextNodes(thisObject))
+  The ⟦`wholeText`⟧(=dom-text-wholetext) getter steps are to return the ⟦concatenation⟧(infra#string-concatenate) of the ⟦data⟧(#concept-cd-data) of the ⟦contiguous `Text` nodes⟧(#contiguous-text-nodes) of ⟦this⟧(webidl#this), in ⟦tree order⟧(#concept-tree-order).
+return DescendantElementsWith($a, $b, $c)
+  Return an ⟦`HTMLCollection`⟧(#htmlcollection) rooted at $a, whose filter matches ⟦descendant⟧(#concept-tree-descendant) ⟦elements⟧(#concept-element) whose ⟦namespace⟧(#concept-element-namespace) is $b and ⟦local name⟧(#concept-element-local-name) is $c.
+return DescendantElementsWithClasses($a, $b)
+  Return an ⟦`HTMLCollection`⟧(#htmlcollection) rooted at $a, whose filter matches ⟦descendant⟧(#concept-tree-descendant) ⟦elements⟧(#concept-element) whose ⟦classes⟧(#concept-class) include every item in $b. The comparisons for the ⟦classes⟧(#concept-class) must be done in an ⟦ASCII case-insensitive⟧(infra#ascii-case-insensitive) manner if $a's ⟦node document⟧(#concept-node-document)'s ⟦mode⟧(#concept-document-mode) is *"quirks"*; otherwise in an ⟦identical to⟧(infra#string-is) manner.
+return ElementChildCount(thisObject)
+  The ⟦`childElementCount`⟧(=dom-parentnode-childelementcount) getter steps are to return the number of ⟦children⟧(#concept-tree-child) of ⟦this⟧(webidl#this) that are ⟦elements⟧(#concept-element).
+return ElementChildrenOf(thisObject)
+  The ⟦`children`⟧(=dom-parentnode-children) getter steps are to return an ⟦`HTMLCollection`⟧(#htmlcollection) ⟦collection⟧(#concept-collection) rooted at ⟦this⟧(webidl#this) matching only ⟦element⟧(#concept-element) ⟦children⟧(#concept-tree-child).
+return EndNode(thisObject)
+  The ⟦`endContainer`⟧(=dom-range-endcontainer) getter steps are to return ⟦this⟧(webidl#this)'s ⟦end node⟧(#concept-range-end-node).
+return FirstDescendantWithID($a, $b)
+  To ⟦get an element by ID⟧(=get-an-element-by-id), given $a (a ⟦node⟧(#concept-node)) and $b (a string), return the first ⟦element⟧(#concept-element), in ⟦tree order⟧(#concept-tree-order), within $a's ⟦descendants⟧(#concept-tree-descendant), whose ⟦ID⟧(#concept-id) is $b; otherwise, if there is no such ⟦element⟧(#concept-element), null.
+return FirstElementWithIDOrName(thisObject, $a)
+  Return the first ⟦element⟧(#concept-element) in the ⟦collection⟧(#concept-collection) for which at least one of the following is true: • it has an ⟦ID⟧(#concept-id) which is $a; • it is in the ⟦HTML namespace⟧(infra#html-namespace) and ⟦has⟧(#concept-element-attribute-has) a ⟦`name` attribute⟧(#concept-named-attribute) whose ⟦value⟧(#concept-attribute-value) is $a; or null if there is no such ⟦element⟧(#concept-element).
+return FirstOrNull(#reverse(all child in thisObject.[[children]] satisfying (child is an Object with slot [[Element]])))
+  The ⟦`lastElementChild`⟧(=dom-parentnode-lastelementchild) getter steps are to return the last ⟦child⟧(#concept-tree-child) that is an ⟦element⟧(#concept-element); otherwise null.
+return FirstOrNull(? ScopeMatchASelectorsString($a, thisObject))
+  The ⟦`querySelector`($a)⟧(=dom-parentnode-queryselector) method steps are to return the first result of running ⟦scope-match a selectors string⟧(#scope-match-a-selectors-string) $a against ⟦this⟧(webidl#this), if the result is not an empty list; otherwise null.
+return FirstOrNull(all child in thisObject.[[children]] satisfying (child is an Object with slot [[DocumentType]]))
+  The ⟦`doctype`⟧(=dom-document-doctype) getter steps are to return the ⟦child⟧(#concept-tree-child) of ⟦this⟧(webidl#this) that is a ⟦doctype⟧(#concept-doctype); otherwise null.
+return FirstOrNull(all child in thisObject.[[children]] satisfying (child is an Object with slot [[Element]]))
+  The ⟦`firstElementChild`⟧(=dom-parentnode-firstelementchild) getter steps are to return the first ⟦child⟧(#concept-tree-child) that is an ⟦element⟧(#concept-element); otherwise null.
+return FirstOrNull(all sibling in #reverse(PrecedingSiblings(thisObject)) satisfying (sibling is an Object with slot [[Element]]))
+  The ⟦`previousElementSibling`⟧(=dom-nondocumenttypechildnode-previouselementsibling) getter steps are to return the first ⟦preceding⟧(#concept-tree-preceding) ⟦sibling⟧(#concept-tree-sibling) that is an ⟦element⟧(#concept-element); otherwise null.
+return FirstOrNull(all sibling in FollowingSiblings(thisObject) satisfying (sibling is an Object with slot [[Element]]))
+  The ⟦`nextElementSibling`⟧(=dom-nondocumenttypechildnode-nextelementsibling) getter steps are to return the first ⟦following⟧(#concept-tree-following) ⟦sibling⟧(#concept-tree-sibling) that is an ⟦element⟧(#concept-element); otherwise null.
+return FirstOrNull(all slot in Descendants($a) satisfying (IsSlot(slot) is true and slot.[[slot name]] is $b.[[slottable name]]))
+  Return the first ⟦slot⟧(#concept-slot) in ⟦tree order⟧(#concept-tree-order) in $a's ⟦descendants⟧(#concept-tree-descendant) whose ⟦name⟧(#slot-name) is $b's ⟦name⟧(#slotable-name), if any; otherwise null.
+return GetAnAttributeByName($a, thisObject.[[element]])
+  The ⟦`getNamedItem`($a)⟧(=dom-namednodemap-getnameditem) method steps are to return the result of ⟦getting an attribute⟧(#concept-element-attributes-get-by-name) given $a and ⟦element⟧(#concept-namednodemap-element).
+return GetAnAttributeByNamespace($a, $b, thisObject.[[element]])
+  The ⟦`getNamedItemNS`($a, $b)⟧(=dom-namednodemap-getnameditemns) method steps are to return the result of ⟦getting an attribute⟧(#concept-element-attributes-get-by-namespace) given $a, $b, and ⟦element⟧(#concept-namednodemap-element).
+return LocateANamespace(DocumentElement(node), $a)
+  Return the result of running ⟦locate a namespace⟧(#locate-a-namespace) on its ⟦document element⟧(#document-element) using $a.
+return LocateANamespace(ParentElement(node), $a)
+  Return the result of running ⟦locate a namespace⟧(#locate-a-namespace) on its ⟦parent element⟧(#parent-element) using $a.
+return LocateANamespace(node.[[element]], $a)
+  Return the result of running ⟦locate a namespace⟧(#locate-a-namespace) on its ⟦element⟧(#concept-attribute-element) using $a.
+return MatchASelectorAgainstATree($a, « Root($b) », $b)
+  Return the result of ⟦match a selector against a tree⟧(selectors-4#match-a-selector-against-a-tree) with $a and $b's ⟦root⟧(#concept-tree-root) using ⟦scoping root⟧(selectors-4#scoping-root) $b..
+return NewRange(« thisObject, 0 », « thisObject, 0 »)
+  The ⟦`createRange()`⟧(=dom-document-createrange) method steps are to return a new ⟦`Range`⟧(#range) object with (⟦this⟧(webidl#this), 0) as its ⟦start⟧(#concept-range-start) and ⟦end⟧(#concept-range-end).
+return NodeAt(thisObject, $a)
+  The ⟦`item`($a)⟧(=dom-htmlcollection-item) method steps are to return the $a<sup>th</sup> ⟦element⟧(#concept-element) in the ⟦collection⟧(#concept-collection). If there is no $a<sup>th</sup> ⟦element⟧(#concept-element) in the ⟦collection⟧(#concept-collection), then the method must return null.
+  The ⟦`item`($a)⟧(=dom-nodelist-item) method must return the $a<sup>th</sup> ⟦node⟧(#concept-node) in the ⟦collection⟧(#concept-collection). If there is no $a<sup>th</sup> ⟦node⟧(#concept-node) in the ⟦collection⟧(#concept-collection), then the method must return null.
+return Retarget(Root($a).[[host]], B)
+  Set $a to $a's ⟦root⟧(#concept-tree-root)'s ⟦host⟧(#concept-documentfragment-host).
+return RunTheStepsOfItsInterface(thisObject, "get collapsed")
+  The ⟦`collapsed`⟧(=dom-range-collapsed) getter steps are to return the result of running ⟦this⟧(webidl#this)'s ⟦get collapsed⟧(#abstractrange-get-collapsed).
+return RunTheStepsOfItsInterface(thisObject, "get end offset")
+  The ⟦`endOffset`⟧(=dom-range-endoffset) getter steps are to return the result of running ⟦this⟧(webidl#this)'s ⟦get end offset⟧(#abstractrange-get-end-offset).
+return RunTheStepsOfItsInterface(thisObject, "get start offset")
+  The ⟦`startOffset`⟧(=dom-range-startoffset) getter steps are to return the result of running ⟦this⟧(webidl#this)'s ⟦get start offset⟧(#abstractrange-get-start-offset).
+return TheAttributesOf(thisObject)
+  The ⟦`attributes`⟧(=dom-element-attributes) getter steps are to return the associated ⟦`NamedNodeMap`⟧(#namednodemap).
+return TheImplementationOf(thisObject)
+  The ⟦`implementation`⟧(=dom-document-implementation) getter steps are to return the ⟦`DOMImplementation`⟧(#domimplementation) object that is associated with ⟦this⟧(webidl#this).
+return ThrowCompletion(NewDOMException("SyntaxError"))
+  ⟦Throw⟧(webidl#dfn-throw) a ⟦*"SyntaxError"*⟧(webidl#syntaxerror) ⟦`DOMException`⟧(webidl#idl-DOMException).
+return true
+  —
+return ~unused~
+  Return.
+return « $a, $b »
+  Return $a and $b.
+return « $a, $b, $c »
+  Return ($a, $b, $c).
+return « $a, $b, $c, $d »
+  Return $a, $b, $c, and $d.
+set #agentRecord().[[mutation observer microtask queued]] = false
+  Set the ⟦surrounding agent⟧(ecma262#surrounding-agent)'s ⟦mutation observer microtask queued⟧(#mutation-observer-compound-microtask-queued-flag) to false.
+set #agentRecord().[[mutation observer microtask queued]] = true
+  Set the ⟦surrounding agent⟧(ecma262#surrounding-agent)'s ⟦mutation observer microtask queued⟧(#mutation-observer-compound-microtask-queued-flag) to true.
+set #agentRecord().[[pending mutation observers]] = « »
+  ⟦Empty⟧(infra#list-empty) the ⟦surrounding agent⟧(ecma262#surrounding-agent)'s ⟦pending mutation observers⟧(#mutation-observer-list).
+set #agentRecord().[[signal slots]] = « »
+  ⟦Empty⟧(infra#list-empty) the ⟦surrounding agent⟧(ecma262#surrounding-agent)'s ⟦signal slots⟧(#signal-slot-list).
+set $a = #first(StrictlySplit($b, <U+003A (:)>))
+  Set $a to the part of $b before the first U+003A (:).
+set $a = #join(StrictlySplit($a, <U+0022 (")>), "&quot;")
+  Replace any U+0022 (") in $a with *"&quot;"*.
+set $a = #join(StrictlySplit($a, <U+0026 (&)>), "&amp;")
+  Replace any U+0026 (&) in $a with *"&amp;"*.
+set $a = #join(StrictlySplit($a, <U+003C (<)>), "&lt;")
+  Replace any U+003C (<) in $a with *"&lt;"*.
+set $a = #join(StrictlySplit($a, <U+003E GREATER-THAN SIGN>), "&gt;")
+  Replace any U+003E (>) in $a with *"&gt;"*.
+set $a = #substringFrom($b, StringLength(#first(StrictlySplit($b, <U+003A (:)>))) + 1)
+  Set $a to the part of $b after the first U+003A (:).
+set $a = $a + $b
+  Increase $a by $b.
+set $a = $a - $b
+  Decrease $a by $b.
+set $a = $a.[[parent]]
+  set $a to its ⟦parent⟧(#concept-tree-parent).
+set $a = $b
+  Initialize $a to $b.
+  Set $a to $b.
+  The ⟦`currentNode`⟧(#dom-treewalker-currentnode) setter steps are to set $a to $b.
+  set $a to $b.
+  ⟦Set⟧(infra#map-set) $a to $b.
+  ⟦set⟧(infra#map-set) $a to $b.
+set $a = $b.[[parent]]; set $c = Index($b) + 1
+  Set $a to $b's ⟦parent⟧(#concept-tree-parent) and $c to $b's ⟦index⟧(#concept-tree-index) + 1.
+  Set $a to the ⟦parent⟧(#concept-tree-parent) of $b, and $c to $b's ⟦index⟧(#concept-tree-index) + 1.
+set $a = $b; set $b = $a.[[element]]
+  Set $a to $b and $b to $a's ⟦element⟧(#concept-attribute-element).
+set $a = $c; set $b = $c
+  Set $a and $b to $c.
+set $a = ? ConstructACallbackFunctionTypeValue($b, « »)
+  Set $a to the result of ⟦constructing⟧(webidl#construct-a-callback-function) $b, with no arguments.
+set $a = CreateAnElementInternal($b, TheInterface("HTMLElement"), $c, "http://www.w3.org/1999/xhtml", $d, $e, null, $f)
+  Set $a to the result of ⟦creating an element internal⟧(#create-an-element-internal) given $b, ⟦`HTMLElement`⟧(html#htmlelement), $c, the ⟦HTML namespace⟧(infra#html-namespace), $d, $e, null, and $f.
+set $a = CreateAnElementInternal($b, TheInterface("HTMLUnknownElement"), $c, "http://www.w3.org/1999/xhtml", $d, $e, null, $f)
+  Set $a to the result of ⟦creating an element internal⟧(#create-an-element-internal) given $b, ⟦`HTMLUnknownElement`⟧(html#htmlunknownelement), $c, the ⟦HTML namespace⟧(infra#html-namespace), $d, $e, null, and $f.
+set $a = Emptied($a)
+  ⟦Empty⟧(infra#list-empty) $a.
+set $a = FirstChild($a)
+  Set $a to its ⟦first child⟧(#concept-tree-first-child).
+set $a = TheStringsAsTextNodes($a, $b)
+  Replace each string in $a with the result of ⟦creating a text node⟧(#create-a-text-node) given $b and the string.
+set $a = false
+  Unset $a.
+set $a = thisObject.[[end]]; set $b = $c.[[end]]
+  Set $a to ⟦this⟧(webidl#this)'s ⟦end⟧(#concept-range-end) and $b to $c's ⟦end⟧(#concept-range-end).
+set $a = thisObject.[[end]]; set $b = $c.[[start]]
+  Set $a to ⟦this⟧(webidl#this)'s ⟦end⟧(#concept-range-end) and $b to $c's ⟦start⟧(#concept-range-start).
+set $a = thisObject.[[start]]; set $b = $c.[[end]]
+  Set $a to ⟦this⟧(webidl#this)'s ⟦start⟧(#concept-range-start) and $b to $c's ⟦end⟧(#concept-range-end).
+set $a = thisObject.[[start]]; set $b = $c.[[start]]
+  Set $a to ⟦this⟧(webidl#this)'s ⟦start⟧(#concept-range-start) and $b to $c's ⟦start⟧(#concept-range-start).
+set $a = true
+  Set $a.
+  The ⟦`stopPropagation()`⟧(=dom-event-stoppropagation) method steps are to set $a.
+set $a = true; set $b = true
+  The ⟦`stopImmediatePropagation()`⟧(=dom-event-stopimmediatepropagation) method steps are to set $a and $b.
+set $a.[[attribute map]] = MapOf()
+  ⟦Clear⟧(infra#map-clear) $a's ⟦attribute map⟧(#concept-pi-attribute-map).
+set $a.[[base URL override]] = GetTheBaseURL($b)
+  Set $a's ⟦base URL override⟧(#document-base-url-override) to the result of running $b's ⟦get the base URL⟧(#get-the-base-url).
+set $a.[[candidate reference]] = ANodePointer($b, $c)
+  Set $a's ⟦candidate reference⟧(#nodeiterator-candidate-reference) to ($b, $c).
+set $a.[[data]] = $b.[[data]]
+  Set $a's ⟦data⟧(#concept-cd-data) to that of $b.
+set $a.[[dispatch flag]] = false; set $a.[[stop propagation flag]] = false; set $a.[[stop immediate propagation flag]] = false
+  Unset $a's ⟦dispatch flag⟧(#dispatch-flag), ⟦stop propagation flag⟧(#stop-propagation-flag), and ⟦stop immediate propagation flag⟧(#stop-immediate-propagation-flag).
+set $a.[[encoding]] = $b.[[encoding]]; set $a.[[content type]] = $b.[[content type]]; set $a.[[URL]] = $b.[[URL]]; set $a.[[origin]] = $b.[[origin]]; set $a.[[type]] = $b.[[type]]; set $a.[[mode]] = $b.[[mode]]; set $a.[[allow declarative shadow roots]] = $b.[[allow declarative shadow roots]]
+  Set $a's ⟦encoding⟧(#concept-document-encoding), ⟦content type⟧(#concept-document-content-type), ⟦URL⟧(#concept-document-url), ⟦origin⟧(#concept-document-origin), ⟦type⟧(#concept-document-type), ⟦mode⟧(#concept-document-mode), and ⟦allow declarative shadow roots⟧(#document-allow-declarative-shadow-roots), to those of $b.
+set $a.[[end]] = ABoundaryPoint($b, $c + 1)
+  Set $a's ⟦end⟧(#concept-range-end) to ⟦boundary point⟧(#concept-range-bp) ($b, $c plus 1).
+set $a.[[name]] = $b.[[name]]; set $a.[[public ID]] = $b.[[public ID]]; set $a.[[system ID]] = $b.[[system ID]]
+  Set $a's ⟦name⟧(#concept-doctype-name), ⟦public ID⟧(#concept-doctype-publicid), and ⟦system ID⟧(#concept-doctype-systemid) to those of $b.
+set $a.[[name]] = $b; set $a.[[public ID]] = $c; set $a.[[system ID]] = $d
+  Set $a's ⟦name⟧(#concept-doctype-name) to $b, ⟦public ID⟧(#concept-doctype-publicid) to $c, and ⟦system ID⟧(#concept-doctype-systemid) to $d.
+set $a.[[namespace]] = $b.[[namespace]]; set $a.[[namespace prefix]] = $b.[[namespace prefix]]; set $a.[[local name]] = $b.[[local name]]; set $a.[[value]] = $b.[[value]]
+  Set $a's ⟦namespace⟧(#concept-attribute-namespace), ⟦namespace prefix⟧(#concept-attribute-namespace-prefix), ⟦local name⟧(#concept-attribute-local-name), and ⟦value⟧(#concept-attribute-value) to those of $b.
+set $a.[[namespace]] = $b; set $a.[[namespace prefix]] = $c; set $a.[[local name]] = $d; set $a.[[custom element registry]] = $e; set $a.[[custom element state]] = $f; set $a.[[custom element definition]] = null; set $a.[[is value]] = $g
+  Set $a's ⟦namespace⟧(#concept-element-namespace) to $b, ⟦namespace prefix⟧(#concept-element-namespace-prefix) to $c, ⟦local name⟧(#concept-element-local-name) to $d, ⟦custom element registry⟧(#element-custom-element-registry) to $e, ⟦custom element state⟧(#concept-element-custom-element-state) to $f, ⟦custom element definition⟧(#concept-element-custom-element-definition) to null, and ⟦`is` value⟧(#concept-element-is-value) to $g.
+set $a.[[namespace]] = $b; set $a.[[namespace prefix]] = $c; set $a.[[local name]] = $d; set $a.[[value]] = $e
+  Set $a's ⟦namespace⟧(#concept-attribute-namespace) to $b, ⟦namespace prefix⟧(#concept-attribute-namespace-prefix) to $c, ⟦local name⟧(#concept-attribute-local-name) to $d, and ⟦value⟧(#concept-attribute-value) to $e.
+set $a.[[origin]] = thisObject.[[associated Document]].[[origin]]
+  $a's ⟦origin⟧(#concept-document-origin) is ⟦this⟧(webidl#this)'s associated ⟦document⟧(#concept-document)'s ⟦origin⟧(#concept-document-origin).
+set $a.[[reference]] = ANodePointer($b, $c)
+  Set $a's ⟦reference⟧(#nodeiterator-reference) to ($b, $c).
+set $a.[[start]] = ABoundaryPoint($b, $c)
+  Set $a's ⟦start⟧(#concept-range-start) to ⟦boundary point⟧(#concept-range-bp) ($b, $c).
+set $a.[[start]] = « $b, $c »; set $a.[[end]] = « $b, $c »
+  Set $a's ⟦start⟧(#concept-range-start) and ⟦end⟧(#concept-range-end) to ($b, $c).
+set $a.[[stop propagation flag]] = false; set $a.[[stop immediate propagation flag]] = false; set $a.[[canceled flag]] = false
+  Unset $a's ⟦stop propagation flag⟧(#stop-propagation-flag), ⟦stop immediate propagation flag⟧(#stop-immediate-propagation-flag), and ⟦canceled flag⟧(#canceled-flag).
+set $a.[[target]] = $b.[[target]]; set $a.[[data]] = $b.[[data]]
+  Set $a's ⟦target⟧(#concept-pi-target) and ⟦data⟧(#concept-cd-data) to those of $b.
+set $a.[[type]] = $b; set $a.[[content type]] = $c
+  Set $a's ⟦type⟧(#concept-document-type) to $b and ⟦content type⟧(#concept-document-content-type) to $c.
+set $b = Appended($b, $a)
+  Append $a to $b.
+set $b = LegacyEventInterface($a)
+  If $a is an ⟦ASCII case-insensitive⟧(infra#ascii-case-insensitive) match for any of the strings in the first column in the following table, then set $b to the interface in the second column on the same row as the matching string: | String | Interface | Notes | | *"beforeunloadevent"* | ⟦`BeforeUnloadEvent`⟧(html#beforeunloadevent) | ∅ | | *"compositionevent"* | ⟦`CompositionEvent`⟧(uievents#compositionevent) | ∅ | | *"customevent"* | ⟦`CustomEvent`⟧(#customevent) | ∅ | | *"devicemotionevent"* | ⟦`DeviceMotionEvent`⟧(orientation-event#devicemotion) | ∅ | | *"deviceorientationevent"* | ⟦`DeviceOrientationEvent`⟧(orientation-event#devicemotion) | ∅ | | *"dragevent"* | ⟦`DragEvent`⟧(html#dragevent) | ∅ | | *"event"* | ⟦`Event`⟧(#event) | ∅ | | *"events"* | ⟦`Event`⟧(#event) | ∅ | | *"focusevent"* | ⟦`FocusEvent`⟧(uievents#focusevent) | ∅ | | *"hashchangeevent"* | ⟦`HashChangeEvent`⟧(html#hashchangeevent) | ∅ | | *"htmlevents"* | ⟦`Event`⟧(#event) | ∅ | | *"keyboardevent"* | ⟦`KeyboardEvent`⟧(uievents#keyboardevent) | ∅ | | *"messageevent"* | ⟦`MessageEvent`⟧(html#messageevent) | ∅ | | *"mouseevent"* | ⟦`MouseEvent`⟧(pointerevents#dom-mouseevent) | ∅ | | *"mouseevents"* | ⟦`MouseEvent`⟧(pointerevents#dom-mouseevent) | ∅ | | *"storageevent"* | ⟦`StorageEvent`⟧(html#storageevent) | ∅ | | *"svgevents"* | ⟦`Event`⟧(#event) | ∅ | | *"textevent"* | ⟦`TextEvent`⟧(uievents#textevent) | ∅ | | *"touchevent"* | ⟦`TouchEvent`⟧(touch-events#idl-def-touchevent) | ∅ | | *"uievent"* | ⟦`UIEvent`⟧(uievents#uievent) | ∅ | | *"uievents"* | ⟦`UIEvent`⟧(uievents#uievent) | ∅ |
+set $b.[[data]] = #stringConcat(#substring($b.[[data]], 0, $c), $a, #substringFrom($b.[[data]], $c))
+  Insert $a into $b's ⟦data⟧(#concept-cd-data) after $c ⟦code units⟧(infra#code-unit).
+set $c.[[data]] = #stringConcat(#substring($c.[[data]], 0, $a), #substringFrom($c.[[data]], $a + $b))
+  Starting from $a ⟦code units⟧(infra#code-unit), remove $b ⟦code units⟧(infra#code-unit) from $c's ⟦data⟧(#concept-cd-data).
+set document.[[content type]] = "$a"
+  `$a`
+set range.[[end]] = « EndNode(range), $a »
+  set its ⟦end offset⟧(#concept-range-end-offset) to $a.
+set range.[[end]] = « EndNode(range), EndOffset(range) + $a - $b »
+  increase its ⟦end offset⟧(#concept-range-end-offset) by $a and decrease it by $b.
+set range.[[end]] = « EndNode(range), EndOffset(range) + $a »
+  increase its ⟦end offset⟧(#concept-range-end-offset) by $a.
+set range.[[start]] = « StartNode(range), $a »
+  set its ⟦start offset⟧(#concept-range-start-offset) to $a.
+set range.[[start]] = « StartNode(range), StartOffset(range) + $a - $b »
+  increase its ⟦start offset⟧(#concept-range-start-offset) by $a and decrease it by $b.
+set range.[[start]] = « StartNode(range), StartOffset(range) + $a »
+  increase its ⟦start offset⟧(#concept-range-start-offset) by $a.
+set thisObject.[[data]] = $a; set thisObject.[[node document]] = #currentRealm().[[GlobalObject]].[[associated Document]]
+  The ⟦`new` `Comment`($a)⟧(=dom-comment-comment) constructor steps are to set ⟦this⟧(webidl#this)'s ⟦data⟧(#concept-cd-data) to $a and ⟦this⟧(webidl#this)'s ⟦node document⟧(#concept-node-document) to ⟦current global object⟧(html#current-global-object)'s ⟦associated `Document`⟧(html#concept-document-window).
+  The ⟦`new` `Text`($a)⟧(=dom-text-text) constructor steps are to set ⟦this⟧(webidl#this)'s ⟦data⟧(#concept-cd-data) to $a and ⟦this⟧(webidl#this)'s ⟦node document⟧(#concept-node-document) to ⟦current global object⟧(html#current-global-object)'s ⟦associated `Document`⟧(html#concept-document-window).
+set thisObject.[[detail]] = $a
+  Set ⟦this⟧(webidl#this)'s ⟦`detail`⟧(#dom-customevent-detail) attribute to $a.
+set thisObject.[[end]] = ABoundaryPoint($a, $b)
+  Set ⟦end⟧(#concept-range-end) to the ⟦boundary point⟧(#concept-range-bp) ($a, $b).
+set thisObject.[[node document]] = #currentRealm().[[GlobalObject]].[[associated Document]]
+  Set ⟦this⟧(webidl#this)'s ⟦node document⟧(#concept-node-document) to ⟦current global object⟧(html#current-global-object)'s ⟦associated `Document`⟧(html#concept-document-window).
+  The ⟦`new DocumentFragment()`⟧(=dom-documentfragment-documentfragment) constructor steps are to set ⟦this⟧(webidl#this)'s ⟦node document⟧(#concept-node-document) to ⟦current global object⟧(html#current-global-object)'s ⟦associated `Document`⟧(html#concept-document-window).
+set thisObject.[[origin]] = #currentRealm().[[GlobalObject]].[[associated Document]].[[origin]]
+  The ⟦`new Document()`⟧(=dom-document-document) constructor steps are to set ⟦this⟧(webidl#this)'s ⟦origin⟧(#concept-document-origin) to the ⟦origin⟧(#concept-document-origin) of ⟦current global object⟧(html#current-global-object)'s ⟦associated `Document`⟧(html#concept-document-window).
+set thisObject.[[start]] = ABoundaryPoint($a, 0)
+  Set ⟦start⟧(#concept-range-start) to the ⟦boundary point⟧(#concept-range-bp) ($a, 0).
+set thisObject.[[start]] = « #currentRealm().[[GlobalObject]].[[associated Document]], 0 »; set thisObject.[[end]] = « #currentRealm().[[GlobalObject]].[[associated Document]], 0 »
+  The ⟦`new Range()`⟧(=dom-range-range) constructor steps are to set ⟦this⟧(webidl#this)'s ⟦start⟧(#concept-range-start) and ⟦end⟧(#concept-range-end) to (⟦current global object⟧(html#current-global-object)'s ⟦associated `Document`⟧(html#concept-document-window), 0).
+set thisObject.[[start]] = « $a, $b »; set thisObject.[[end]] = « $a, $b »
+  Set ⟦this⟧(webidl#this)'s ⟦start⟧(#concept-range-start) and ⟦end⟧(#concept-range-end) to ($a, $b).
+set thisObject.[[start]] = « $a["startContainer"], $a["startOffset"] »; set thisObject.[[end]] = « $a["endContainer"], $a["endOffset"] »
+  Set ⟦this⟧(webidl#this)'s ⟦start⟧(#concept-range-start) to ($a[⟦*"startContainer"*⟧(#dom-staticrangeinit-startcontainer)], $a[⟦*"startOffset"*⟧(#dom-staticrangeinit-startoffset)]) and ⟦end⟧(#concept-range-end) to ($a[⟦*"endContainer"*⟧(#dom-staticrangeinit-endcontainer)], $a[⟦*"endOffset"*⟧(#dom-staticrangeinit-endoffset)]).
+while $a
+  While $a:
+while $a is not null and $a is not thisObject.[[root]]
+  While $a is non-null and is not ⟦this⟧(webidl#this)'s ⟦root⟧(#concept-traversal-root):
+while $a.[[parent]] is not $b do set $a = $a.[[parent]]
+  While $a is not a ⟦child⟧(#concept-tree-child) of $b, set $a to its ⟦parent⟧(#concept-tree-parent).
+while $a.[[parent]] is not null and IsInclusiveAncestor($a.[[parent]], $b) is false
+  While $a's ⟦parent⟧(#concept-tree-parent) is non-null and is not an ⟦inclusive ancestor⟧(#concept-tree-inclusive-ancestor) of $b:
+while IsInclusiveAncestor($a, EndNode($b)) is false
+  While $a is not an ⟦inclusive ancestor⟧(#concept-tree-inclusive-ancestor) of $b's ⟦end node⟧(#concept-range-end-node):
+
+[holds]
+$a default $b
+  (a JavaScript value), which is initially undefined. {$a is not named} {$b is not named}
+  (a boolean), which is initially false. {$a is not named} {$b is not named}
+  (a boolean). It is initially false. {$a is not named} {$b is not named}
+  (a number), which is initially 0. {$a is not named} {$b is not named}
+  (a ⟦URL⟧(url#concept-url) or null), initially null. {$a is not named} {$b is not named}
+  (a ⟦list⟧(infra#list) of zero or more ⟦potential event targets⟧(#potential-event-target)). Unless stated otherwise it is the empty list. {$a is not named} {$b is not named}
+  (a ⟦potential event target⟧(#potential-event-target)). Unless stated otherwise it is null. {$a is not named} {$b is not named}
+  (null or a ⟦`CustomElementRegistry`⟧(html#customelementregistry) object). It is initially null. {$a is not named} {$b is not named}
+  (null or a ⟦shadow root⟧(#concept-shadow-root)). It is null unless otherwise stated. {$a is not named} {$b is not named}
+  (undefined or an ⟦`Event`⟧(#event) object). Unless stated otherwise it is undefined. {$a is not named} {$b is not named}
+  A boolean. It is initially false. {$a is not named} {$b is not named}
+$a | $b
+  (null or a ⟦`CustomElementRegistry`⟧(html#customelementregistry) object). {$a is not named} {$b is not named}
+  (null or an ⟦element⟧(#concept-element)). {$a is not named} {$b is not named}
+  Null or a ⟦`CustomElementRegistry`⟧(html#customelementregistry) object. {$a is not named} {$b is not named}
+  Null or a ⟦valid custom element name⟧(html#valid-custom-element-name). {$a is not named} {$b is not named}
+(null | Object with slot [[Element]]) default null
+  (null or an ⟦element⟧(#concept-element) in a different ⟦node tree⟧(#concept-node-tree)). It is null unless otherwise stated.
+(null | node pointer) default null
+  (null or a ⟦node pointer⟧(#node-pointer), and initially null).
+@teither([@tvalue($a), @tvalue($b), @tvalue($c), @tvalue($d), @tvalue($e)])
+  $a, $b, $c, $d, or $e.
+@teither([@tvalue($a), @tvalue($b), @tvalue($c)])
+  ($a, $b, or $c)
+@teither([@tvalue($a), @tvalue($b)])
+  ($a or $b)
+  ($a or $b).
+Boolean
+  (a boolean)
+Boolean default false
+  (a boolean). It is initially set to false.
+List of Object with slot [[AbortSignal]] default « »
+  (a weak ⟦set⟧(infra#ordered-set) of ⟦`AbortSignal`⟧(#abortsignal) objects that are dependent on the object for their ⟦aborted⟧(#abortsignal-aborted) state), which is initially empty.
+  (a weak ⟦set⟧(infra#ordered-set) of ⟦`AbortSignal`⟧(#abortsignal) objects that the object is dependent on for its ⟦aborted⟧(#abortsignal-aborted) state), which is initially empty.
+List of Object with slot [[MutationObserver]] default « »
+  (a ⟦set⟧(infra#ordered-set) of zero or more ⟦`MutationObserver`⟧(#mutationobserver) objects), which is initially empty.
+List of Object with slot [[Node]] default « »
+  (a ⟦set⟧(infra#ordered-set) of ⟦slots⟧(#concept-slot)), which is initially empty.
+List of String default « »
+  (a ⟦set⟧(infra#ordered-set)), which is initially empty.
+Object with slot [[AbortSignal]]
+  (an ⟦`AbortSignal`⟧(#abortsignal) object).
+Object with slot [[Element]]
+  (an ⟦element⟧(#concept-element))
+  (an ⟦element⟧(#concept-element)).
+Object with slot [[Node]]
+  (a ⟦node⟧(#concept-node)).
+String
+  (a non-empty string)
+  (a string)
+  (a string).
+  (an ⟦attribute⟧(#concept-attribute)'s ⟦local name⟧(#concept-attribute-local-name)).
+  A non-empty string.
+URL
+  (a ⟦URL⟧(url#concept-url))
+anything
+  (an ⟦encoding⟧(encoding#encoding))
+  (an ⟦origin⟧(html#concept-origin))
+node pointer
+  (a ⟦node pointer⟧(#node-pointer))
+null | Record
+  Null or a ⟦custom element definition⟧(html#custom-element-definition).
+null | String
+  (null or a non-empty string)
+  Null or a non-empty string.
+ordered map default MapOf()
+  , which is a ⟦map⟧(infra#ordered-map), initially empty.

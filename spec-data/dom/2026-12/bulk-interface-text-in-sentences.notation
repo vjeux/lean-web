@@ -1,0 +1,14 @@
+clause dom-text-text: The `new` `Text`(_data_) constructor steps are to
+
+  operation new Text(thisObject, data)
+    set thisObject.[[data]] = data; set thisObject.[[node document]] = #currentRealm().[[GlobalObject]].[[associated Document]]
+
+clause dom-text-splittext: The `splitText`(_offset_) method steps are to
+
+  operation Text.splitText(thisObject, offset)
+    return ? Split(thisObject, offset)
+
+clause dom-text-wholetext: The `wholeText` getter steps are to
+
+  operation get Text.wholeText(thisObject)
+    return DataOf(ContiguousTextNodes(thisObject))

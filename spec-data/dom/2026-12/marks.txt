@@ -1,0 +1,416 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+node-trees/1/intro head
+  In tree order:
+node-trees/1/item-1 steps concept-node-ensure-pre-insertion-validity, concept-node-replace
+  Zero or more `ProcessingInstruction` or `Comment` nodes.
+node-trees/1/item-2 steps concept-node-ensure-pre-insertion-validity, concept-node-replace
+  Optionally one `DocumentType` node.
+node-trees/1/item-3 steps concept-node-ensure-pre-insertion-validity, concept-node-replace
+  Zero or more `ProcessingInstruction` or `Comment` nodes.
+node-trees/1/item-4 steps concept-node-ensure-pre-insertion-validity, concept-node-replace
+  Optionally one `Element` node.
+node-trees/1/item-5 steps concept-node-ensure-pre-insertion-validity, concept-node-replace
+  Zero or more `ProcessingInstruction` or `Comment` nodes.
+infrastructure/prose-1 reader
+  This specification depends on the Infra Standard.
+infrastructure/prose-2 reader
+  Some of the terms used in this specification are defined in Encoding,
+other-applicable-specifications out it says how standards are to be written
+  When extensions are needed, the DOM Standard can be updated accordingly,
+introduction-to-dom-events/prose-1 reader
+  Throughout the web platform events are dispatched to objects to signal an
+introduction-to-dom-events/prose-2 reader
+  Event listeners can be removed by utilizing the `removeEventListener()`
+introduction-to-dom-events/prose-3 reader
+  Alternatively, event listeners can be removed by passing an `AbortSignal`
+introduction-to-dom-events/prose-4 reader
+  Events are objects too and implement the `Event` interface (or a derived
+introduction-to-dom-events/prose-5 reader
+  Although events are typically dispatched by the user agent as the result
+introduction-to-dom-events/prose-6 reader
+  Apart from signaling, events are sometimes also used to let an
+introduction-to-dom-events/prose-7 reader
+  When an event is dispatched to an object that participates in a tree
+introduction-to-dom-events/prose-8 reader
+  Let's look at an example of how events work in a tree:
+introduction-to-dom-events/prose-9 reader
+  The `debug` function will be invoked twice. Each time the event's
+interface-event/prose-1 steps concept-event-dispatch
+  Events not currently dispatched are in this phase.
+interface-event/prose-2 steps concept-event-dispatch
+  When an event is dispatched to an object that participates in a tree it
+interface-event/prose-3 steps concept-event-dispatch
+  When an event is dispatched it will be in this phase on its target.
+interface-event/prose-4 steps concept-event-dispatch
+  When an event is dispatched to an object that participates in a tree it
+interface-event/prose-5 head
+  Each event has the following associated flags that are all initially
+interface-customevent/prose-1 reader
+  Events using the `CustomEvent` interface can be used to carry custom
+constructing-events/requirement-1 out it says how standards are to be written
+  This does not work if members are required; see whatwg/dom#600.
+constructing-events/prose-1 reader
+  As of the time of this writing Web IDL does not yet define any default
+defining-event-interfaces/prose-1 out it says how standards are to be written
+  In general, when defining a new interface that inherits from `Event`
+defining-event-interfaces/prose-2 out it says how standards are to be written
+  The `CustomEvent` interface can be used as starting point. However, do
+interface-eventtarget/prose-1 reader
+  An `EventTarget` object represents a target to which an event can be
+concept-event-listener steps add-an-event-listener, concept-event-listener-invoke, concept-event-listener-inner-invoke, remove-an-event-listener
+  An event listener can be used to observe a specific event and consists
+eventtarget-legacy-pre-activation-behavior steps concept-event-dispatch
+  Each `EventTarget` object that has activation behavior, can additionally
+eventtarget-legacy-canceled-activation-behavior steps concept-event-dispatch
+  Each `EventTarget` object that has activation behavior, can additionally
+observing-event-listeners/prose-1 reader
+  In general, developers do not expect the presence of an event listener to
+observing-event-listeners/requirement-1 out it says how standards are to be written
+  Unfortunately, some event APIs have been designed such that implementing
+observing-event-listeners/prose-2 out it says how standards are to be written
+  Ideally, any new event APIs are defined such that they do not need this
+action-versus-occurrence/requirement-1 out it says how standards are to be written
+  An event signifies an occurrence, not an action. Phrased differently, it
+aborting-ongoing-activities/prose-1 reader
+  Though promises do not have a built-in aborting mechanism, many APIs
+aborting-ongoing-activities/prose-2 out it says how standards are to be written
+  APIs that rely upon `AbortController` are encouraged to respond to
+aborting-ongoing-activities/prose-3 out it says how standards are to be written
+  APIs that do not return promises can either react in an equivalent manner
+aborting-ongoing-activities/prose-4 out it says how standards are to be written
+  APIs that require more granular control could extend both
+abort-signal-garbage-collection/requirement-1 out how long something takes is not part of what a program does
+  A non-aborted dependent `AbortSignal` object must not be garbage
+abortcontroller-api-integration/requirement-1 out it says how standards are to be written
+  Any web platform API using promises to represent operations that can be
+abortcontroller-api-integration/prose-1 out it says how standards are to be written
+  Accept `AbortSignal` objects through a `signal` dictionary member.
+abortcontroller-api-integration/prose-2 out it says how standards are to be written
+  Convey that the operation got aborted by rejecting the promise with
+abortcontroller-api-integration/prose-3 out it says how standards are to be written
+  Reject immediately if the `AbortSignal` is already aborted, otherwise:
+abortcontroller-api-integration/prose-4 out it says how standards are to be written
+  Use the abort algorithms mechanism to observe changes to the
+abortcontroller-api-integration/requirement-2 out it says how standards are to be written
+  APIs not using promises should still adhere to the above as much as
+introduction-to-the-dom/prose-1 reader
+  In its original sense, *"The DOM"* is an API for accessing and
+introduction-to-the-dom/prose-2 reader
+  Each such document is represented as a node tree. Some of the nodes in a
+introduction-to-the-dom/prose-3 reader
+  To illustrate, consider this HTML document:
+introduction-to-the-dom/prose-4 reader
+  It is represented as follows:
+introduction-to-the-dom/prose-5 reader
+  Document
+introduction-to-the-dom/prose-6 reader
+  Doctype: `html`
+introduction-to-the-dom/prose-7 reader
+  `Element`: `html` `class`=*"e"*
+introduction-to-the-dom/prose-8 reader
+  `Element`: `head`
+introduction-to-the-dom/prose-9 reader
+  `Element`: `title`
+introduction-to-the-dom/prose-10 reader
+  `Text`: Aliens?
+introduction-to-the-dom/prose-11 reader
+  `Text`: ⏎␣
+introduction-to-the-dom/prose-12 reader
+  `Element`: `body`
+introduction-to-the-dom/prose-13 reader
+  `Text`: Why yes.⏎
+introduction-to-the-dom/prose-14 reader
+  Note that, due to the magic that is HTML parsing, not all ASCII
+node-trees/prose-1 reader
+  For brevity, this specification refers to an object that implements
+node-trees/prose-2 head
+  A node tree is constrained as follows, expressed as a relationship
+node-trees/prose-3 steps concept-node-ensure-pre-insertion-validity, concept-node-replace
+  `Document`
+node-trees/prose-4 steps concept-node-ensure-pre-insertion-validity, concept-node-replace
+  `DocumentFragment`
+node-trees/prose-5 steps concept-node-ensure-pre-insertion-validity, concept-node-replace
+  `Element`
+node-trees/prose-6 steps concept-node-ensure-pre-insertion-validity, concept-node-replace
+  Zero or more `Element` or `CharacterData` nodes.
+node-trees/prose-7 steps concept-node-ensure-pre-insertion-validity, concept-node-replace
+  `DocumentType`
+node-trees/prose-8 steps concept-node-ensure-pre-insertion-validity, concept-node-replace
+  `CharacterData`
+node-trees/prose-9 steps concept-node-ensure-pre-insertion-validity, concept-node-replace
+  `Attr`
+node-trees/prose-10 steps concept-node-ensure-pre-insertion-validity, concept-node-replace
+  No children.
+interface-nodelist/prose-1 reader
+  A `NodeList` object is a collection of nodes.
+interface-htmlcollection/prose-1 reader
+  An `HTMLCollection` object is a collection of elements.
+registered-observer steps dom-mutationobserver-observe
+  A registered observer consists of an observer (a `MutationObserver`
+transient-registered-observer steps add-transient-registered-observers
+  A transient registered observer is a registered observer that also
+interface-mutationobserver/prose-1 reader
+  A `MutationObserver` object can be used to observe mutations to the tree
+interface-mutationobserver/prose-2 head
+  Each `MutationObserver` object has these associated concepts:
+interface-node/prose-2 steps dom-node-nodetype
+  `Element`
+interface-node/prose-3 steps dom-node-nodetype
+  `Attr`
+interface-node/prose-4 steps dom-node-nodetype
+  An exclusive `Text` node
+interface-node/prose-5 steps dom-node-nodetype
+  `CDATASection`
+interface-node/prose-6 steps dom-node-nodetype
+  `ProcessingInstruction`
+interface-node/prose-7 steps dom-node-nodetype
+  `Comment`
+interface-node/prose-8 steps dom-node-nodetype
+  `Document`
+interface-node/prose-9 steps dom-node-nodetype
+  `DocumentType`
+interface-node/prose-10 steps dom-node-nodetype
+  `DocumentFragment`
+interface-node/prose-11 steps dom-node-nodename
+  `Element`
+interface-node/prose-12 steps dom-node-nodename
+  Its HTML-uppercased qualified name.
+interface-node/prose-13 steps dom-node-nodename
+  `Attr`
+interface-node/prose-14 steps dom-node-nodename
+  Its qualified name.
+interface-node/prose-15 steps dom-node-nodename
+  An exclusive `Text` node
+interface-node/prose-16 steps dom-node-nodename
+  *"#text"*.
+interface-node/prose-17 steps dom-node-nodename
+  `CDATASection`
+interface-node/prose-18 steps dom-node-nodename
+  *"#cdata-section"*.
+interface-node/prose-19 steps dom-node-nodename
+  `ProcessingInstruction`
+interface-node/prose-20 steps dom-node-nodename
+  Its target.
+interface-node/prose-21 steps dom-node-nodename
+  `Comment`
+interface-node/prose-22 steps dom-node-nodename
+  *"#comment"*.
+interface-node/prose-23 steps dom-node-nodename
+  `Document`
+interface-node/prose-24 steps dom-node-nodename
+  *"#document"*.
+interface-node/prose-25 steps dom-node-nodename
+  `DocumentType`
+interface-node/prose-26 steps dom-node-nodename
+  Its name.
+interface-node/prose-27 steps dom-node-nodename
+  `DocumentFragment`
+interface-node/prose-28 steps dom-node-nodename
+  *"#document-fragment"*.
+interface-node/prose-30 steps concept-node-equals
+  _A_ and _B_ implement the same interfaces.
+interface-node/prose-31 steps concept-node-equals
+  If _A_ is an element, each attribute in its attribute list equals an
+interface-node/prose-32 steps concept-node-equals
+  _A_ and _B_ have the same number of children.
+interface-node/prose-33 steps concept-node-equals
+  Each child of _A_ equals the child of _B_ at the identical index.
+interface-node/prose-34 head
+  These are the constants `compareDocumentPosition()` returns as mask:
+interface-shadowroot/prose-3 steps concept-closed-shadow-hidden
+  _A_'s root is a shadow root.
+interface-shadowroot/prose-4 steps concept-closed-shadow-hidden
+  _A_'s root is not a shadow-including inclusive ancestor of _B_.
+interface-shadowroot/prose-5 steps concept-closed-shadow-hidden
+  _A_'s root is a shadow root whose mode is *"closed"* or _A_'s root's host
+interface-element/prose-1 head
+  Elements have an associated:
+interface-element/prose-2 data concept-element-namespace
+  Null or a non-empty string.
+interface-element/prose-3 data concept-element-namespace-prefix
+  Null or a non-empty string.
+interface-element/prose-4 data concept-element-local-name
+  A non-empty string.
+interface-element/prose-5 data element-custom-element-registry
+  Null or a `CustomElementRegistry` object.
+interface-element/prose-6 data element-keep-custom-element-registry-null
+  A boolean. It is initially false.
+interface-element/prose-7 data concept-element-custom-element-state
+  *"undefined"*, *"failed"*, *"uncustomized"*, *"precustomized"*, or
+interface-element/prose-8 data concept-element-custom-element-definition
+  Null or a custom element definition.
+interface-element/prose-9 data concept-element-is-value
+  Null or a valid custom element name.
+interface-element/prose-10 steps create-an-element-internal
+  When an element is created, all of these values are initialized.
+interface-element/prose-11 steps concept-reflect
+  getter steps
+interface-element/prose-12 steps concept-reflect
+  Return the result of running get an attribute value given this and
+interface-element/prose-13 steps concept-reflect
+  setter steps
+interface-element/prose-14 steps concept-reflect
+  Set an attribute value for this using _name_ and the given value.
+interface-element/prose-15 steps valid-shadow-host-name
+  a valid custom element name
+interface-element/prose-16 steps valid-shadow-host-name
+  *"article"*, *"aside"*, *"blockquote"*, *"body"*, *"div"*, *"footer"*,
+concept-attribute-qualified-name steps concept-element-qualified-name
+  An attribute's qualified name is its local name if its namespace prefix
+introduction-to-dom-ranges/prose-1 reader
+  `StaticRange` and `Range` objects (ranges) represent a sequence of
+introduction-to-dom-ranges/prose-2 reader
+  Ranges are frequently used in editing for selecting and copying content.
+introduction-to-dom-ranges/prose-3 reader
+  `Element`: `p`
+introduction-to-dom-ranges/prose-4 reader
+  `Element`: `<img src=*"insanity-wolf"* alt=*"Little-endian BOM; decode as
+introduction-to-dom-ranges/prose-5 reader
+  `Text`: CSS 2.1 syndata is
+introduction-to-dom-ranges/prose-6 reader
+  `Element`: `<em>`
+introduction-to-dom-ranges/prose-7 reader
+  `Text`: awesome
+introduction-to-dom-ranges/prose-8 reader
+  `Text`: !
+introduction-to-dom-ranges/prose-9 reader
+  In the node tree above, a range can be used to represent the sequence
+introduction-to-dom-ranges/prose-10 reader
+  `Range` objects, unlike `StaticRange` objects, are affected by mutations
+introduction-to-dom-ranges/prose-11 reader
+  Updating live ranges in response to node tree mutations can be expensive.
+introduction-to-dom-ranges/prose-12 reader
+  A `StaticRange` object is a lightweight range that does not update when
+interface-staticrange/prose-1 steps staticrange-valid
+  Its start and end are in the same node tree.
+interface-staticrange/prose-2 steps staticrange-valid
+  Its start offset is between 0 and its start node's length, inclusive.
+interface-staticrange/prose-3 steps staticrange-valid
+  Its end offset is between 0 and its end node's length, inclusive.
+interface-staticrange/prose-4 steps staticrange-valid
+  Its start is before or equal to its end.
+traversal/prose-1 reader
+  `NodeIterator` and `TreeWalker` objects can be used to filter and
+interface-nodefilter/prose-1 head
+  These constants can be used as filter return value:
+interface-nodefilter/prose-2 head
+  These constants can be used for whatToShow:
+xpath/prose-1 reader
+  DOM Level 3 XPath defined an API for evaluating XPath 1.0 expressions.
+xslt/prose-1 reader
+  Avoid using client-side XSLT in browsers. The browser implementations of
+xslt/prose-2 reader
+  XSL Transformations (XSLT) is a language for transforming XML documents
+security-and-privacy/prose-1 reader
+  There are no known security or privacy considerations for this standard.
+historical/prose-1 reader
+  This standard used to contain several interfaces and interface members
+historical/prose-2 reader
+  These interfaces have been removed:
+domconfiguration reader
+  `DOMConfiguration`
+domerror reader
+  `DOMError`
+domerrorhandler reader
+  `DOMErrorHandler`
+domimplementationlist reader
+  `DOMImplementationList`
+domimplementationsource reader
+  `DOMImplementationSource`
+domlocator reader
+  `DOMLocator`
+domobject reader
+  `DOMObject`
+domuserdata reader
+  `DOMUserData`
+entity reader
+  `Entity`
+entityreference reader
+  `EntityReference`
+mutationevent reader
+  `MutationEvent`
+mutationnameevent reader
+  `MutationNameEvent`
+namelist reader
+  `NameList`
+notation reader
+  `Notation`
+rangeexception reader
+  `RangeException`
+typeinfo reader
+  `TypeInfo`
+userdatahandler reader
+  `UserDataHandler`
+historical/prose-3 reader
+  And these interface members have been removed:
+historical/prose-4 reader
+  `Attr`
+dom-attr-schematypeinfo reader
+  `schemaTypeInfo`
+dom-attr-isid reader
+  `isId`
+historical/prose-5 reader
+  `Document`
+dom-document-createentityreference reader
+  `createEntityReference()`
+dom-document-xmlencoding reader
+  `xmlEncoding`
+dom-document-xmlstandalone reader
+  `xmlStandalone`
+dom-document-xmlversion reader
+  `xmlVersion`
+dom-document-stricterrorchecking reader
+  `strictErrorChecking`
+dom-document-domconfig reader
+  `domConfig`
+dom-document-normalizedocument reader
+  `normalizeDocument()`
+dom-document-renamenode reader
+  `renameNode()`
+historical/prose-6 reader
+  `DocumentType`
+dom-documenttype-entities reader
+  `entities`
+dom-documenttype-notations reader
+  `notations`
+dom-documenttype-internalsubset reader
+  `internalSubset`
+historical/prose-7 reader
+  `DOMImplementation`
+dom-domimplementation-getfeature reader
+  `getFeature()`
+historical/prose-8 reader
+  `Element`
+dom-element-schematypeinfo reader
+  `schemaTypeInfo`
+dom-element-setidattribute reader
+  `setIdAttribute()`
+dom-element-setidattributens reader
+  `setIdAttributeNS()`
+dom-element-setidattributenode reader
+  `setIdAttributeNode()`
+historical/prose-9 reader
+  `Node`
+dom-node-issupported reader
+  `isSupported`
+dom-node-getfeature reader
+  `getFeature()`
+dom-node-getuserdata reader
+  `getUserData()`
+dom-node-setuserdata reader
+  `setUserData()`
+historical/prose-10 reader
+  `NodeIterator`
+dom-nodeiterator-expandentityreferences reader
+  `expandEntityReferences`
+historical/prose-11 reader
+  `Text`
+dom-text-iselementcontentwhitespace reader
+  `isElementContentWhitespace`
+dom-text-replacewholetext reader
+  `replaceWholeText()`
+historical/prose-12 reader
+  `TreeWalker`
+dom-treewalker-expandentityreferences reader
+  `expandEntityReferences`

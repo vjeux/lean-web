@@ -1,0 +1,9 @@
+clause dom-abortcontroller-signal: The `signal` getter steps are to
+
+  operation get AbortController.signal(thisObject)
+    return thisObject.[[signal]]
+
+clause dom-abortcontroller-abort: The `abort`(_reason_) method steps are to
+
+  operation AbortController.abort(thisObject, optional reason)
+    perform SignalAbort(thisObject, reason)

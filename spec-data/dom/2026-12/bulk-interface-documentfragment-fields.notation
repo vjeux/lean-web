@@ -1,0 +1,4 @@
+clause concept-documentfragment-host: A `DocumentFragment` node has an associated host
+
+  fields DocumentFragment
+    [[host]]: (null | Object with slot [[Element]]) default null

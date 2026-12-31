@@ -194,6 +194,15 @@ fn end_of_what_is_said(text: &str, from: usize) -> Option<usize> {
     if rest[end..].starts_with(". ") && FIRST.iter().any(|start| rest[end + 2..].starts_with(start)) {
         return sentence_end(end + 2).map(|end| from + end);
     }
+    // “(null or a shadow root). It is null unless otherwise stated.” says the first value at its beginning.
+    if rest[end..].starts_with(". It is ")
+        && let Some(last) = sentence_end(end + 2)
+        && [" unless otherwise stated.", " unless stated otherwise."]
+            .iter()
+            .any(|words| rest[..last].ends_with(words))
+    {
+        return Some(from + last);
+    }
     match end {
         0 => None,
         end if rest[end..] == *"." => Some(from + end + 1),
@@ -524,6 +533,11 @@ mod tests {
                 " (a list). Unless stated otherwise it is « ». More.",
                 " (a list). Unless stated otherwise it is « ».",
             ),
+            (
+                " (null or a box). It is null unless otherwise stated. More.",
+                " (null or a box). It is null unless otherwise stated.",
+            ),
+            (" (null or a box). It is a box when it is open. More.", " (null or a box)"),
             (" (a string), initially `a. b`. More.", " (a string), initially `a. b`."),
             (" (a (small) set) of things.", " (a (small) set)"),
             (", which is a map, initially empty. More.", ", which is a map, initially empty."),

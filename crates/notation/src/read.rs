@@ -725,6 +725,13 @@ fn sensible(term: &Term) -> bool {
         Term::Node("bang" | "try", parts) => parts[0].is("field") && parts[0].parts()[0].is("call"),
         // “Perform ClearKeptObjects()” does what it says, and does not call what that gives.
         Term::Node("apply", parts) if parts[0].is("call") => true,
+        // “running this's serialize steps” runs the steps: what “this” is has none of its own.
+        Term::Node("apply", parts)
+            if parts[1].parts().is_empty()
+                && matches!(&parts[0], Term::Node("var", name) if name[0].text() == "thisObject") =>
+        {
+            true
+        }
         // “running _node_'s x” runs x and not _node_, and a list of steps is run by its name.
         Term::Node("field", parts)
             if parts[0].is("apply")

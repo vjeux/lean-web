@@ -1,0 +1,4 @@
+clause treewalker-current: Each `TreeWalker` object has an associated current
+
+  fields TreeWalker
+    [[current]]: Object with slot [[Node]]

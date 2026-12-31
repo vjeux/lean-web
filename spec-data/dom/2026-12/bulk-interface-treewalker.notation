@@ -1,0 +1,85 @@
+clause dom-treewalker-parentnode: The `parentNode()` method steps are:
+
+  operation TreeWalker.parentNode(thisObject)
+    let node = thisObject.[[current]]
+    while node is not null and node is not thisObject.[[root]]
+      set node = node.[[parent]]
+      if node is not null then let result = ? Filter(node, thisObject); if result is 1 then set thisObject.[[current]] = node; return node
+    return null
+
+clause concept-traverse-children: To traverse children, given _walker_ (a `TreeWalker` object) and _type_ (*"first"* or *"last"*):
+
+  operation TraverseChildren(walker, type): normal | throw
+    let node = walker.[[current]]
+    if type is "first" then set node = FirstChild(node) else set node = LastChild(node)
+    while node is not null
+      let result = ? Filter(node, walker)
+      if result is 1 then set walker.[[current]] = node; return node
+      if result is 3 then
+        if type is "first" then let child = FirstChild(node) else let child = LastChild(node)
+        if child is not null then set node = child; continue
+      while node is not null
+        if type is "first" then let sibling = NextSibling(node) else let sibling = PreviousSibling(node)
+        if sibling is not null then set node = sibling; break
+        let parent = node.[[parent]]
+        if parent is null or parent is walker.[[root]] or parent is walker.[[current]] then return null
+        set node = parent
+    return null
+
+clause concept-traverse-siblings: To traverse siblings, given _walker_ (a `TreeWalker` object) and _type_ (*"next"* or *"previous"*):
+
+  operation TraverseSiblings(walker, type): normal | throw
+    let node = walker.[[current]]
+    if node is walker.[[root]] then return null
+    repeat
+      if type is "next" then let sibling = NextSibling(node) else let sibling = PreviousSibling(node)
+      while sibling is not null
+        set node = sibling
+        let result = ? Filter(node, walker)
+        if result is 1 then set walker.[[current]] = node; return node
+        if type is "next" then set sibling = FirstChild(node) else set sibling = LastChild(node)
+        if result is 2 or sibling is null then set sibling = TheSiblingOfType(node, type)
+      set node = node.[[parent]]
+      if node is null or node is walker.[[root]] then return null
+      if ? Filter(node, walker) is 1 then return null
+
+clause dom-treewalker-previousnode: The `previousNode()` method steps are:
+
+  operation TreeWalker.previousNode(thisObject)
+    let node = thisObject.[[current]]
+    while node is not thisObject.[[root]]
+      let sibling = PreviousSibling(node)
+      while sibling is not null
+        set node = sibling
+        let result = ? Filter(node, thisObject)
+        while result is not 2 and not #isEmpty(node.[[children]])
+          set node = LastChild(node)
+          set result = ? Filter(node, thisObject)
+        if result is 1 then set thisObject.[[current]] = node; return node
+        set sibling = PreviousSibling(node)
+      if node is thisObject.[[root]] or node.[[parent]] is null then return null
+      set node = node.[[parent]]
+      if ? Filter(node, thisObject) is 1 then set thisObject.[[current]] = node; return node
+    return null
+
+clause dom-treewalker-nextnode: The `nextNode()` method steps are:
+
+  operation TreeWalker.nextNode(thisObject)
+    let node = thisObject.[[current]]
+    let result = 1
+    repeat
+      while result is not 2 and not #isEmpty(node.[[children]])
+        set node = FirstChild(node)
+        set result = ? Filter(node, thisObject)
+        if result is 1 then set thisObject.[[current]] = node; return node
+      let sibling = null
+      let temporary = node
+      while temporary is not null
+        if temporary is thisObject.[[root]] then return null
+        set sibling = NextSibling(temporary)
+        if sibling is not null then break
+        set temporary = temporary.[[parent]]
+      if sibling is null then return null
+      set node = sibling
+      set result = ? Filter(node, thisObject)
+      if result is 1 then set thisObject.[[current]] = node; return node

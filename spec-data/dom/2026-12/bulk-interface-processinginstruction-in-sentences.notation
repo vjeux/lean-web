@@ -1,0 +1,29 @@
+clause get-a-processing-instruction-attribute: To get a processing instruction attribute, given _pi_ (a `ProcessingInstruction` node) and _name_ (a string):
+
+  operation GetAProcessingInstructionAttribute(pi, name)
+    return MapGet(pi.[[attribute map]], name, null)
+
+clause dom-processinginstruction-target: The `target` getter steps are to
+
+  operation get ProcessingInstruction.target(thisObject)
+    return thisObject.[[target]]
+
+clause dom-processinginstruction-hasattributes: The `hasAttributes()` method steps are to
+
+  operation ProcessingInstruction.hasAttributes(thisObject)
+    if #isEmpty(thisObject.[[attribute map]]) then return false else return true
+
+clause dom-processinginstruction-getattributenames: The `getAttributeNames()` method steps are to
+
+  operation ProcessingInstruction.getAttributeNames(thisObject)
+    return MapKeys(thisObject.[[attribute map]])
+
+clause dom-processinginstruction-getattribute: The `getAttribute`(_name_) method steps are to
+
+  operation ProcessingInstruction.getAttribute(thisObject, name)
+    return GetAProcessingInstructionAttribute(thisObject, name)
+
+clause dom-processinginstruction-hasattribute: The `hasAttribute`(_name_) method steps are to
+
+  operation ProcessingInstruction.hasAttribute(thisObject, name)
+    if Exists(thisObject.[[attribute map]], name) is true then return true else return false

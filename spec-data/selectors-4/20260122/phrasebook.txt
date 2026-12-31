@@ -1,0 +1,4 @@
+# What the definitions of Selectors 4 are called that steps of other texts name. Its own steps nobody has written yet.
+
+[definitions]
+match-a-selector-against-an-element: operation MatchASelectorAgainstAnElement(selector, element, optional scopingRoot)

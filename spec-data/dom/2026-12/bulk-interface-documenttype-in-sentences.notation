@@ -1,0 +1,14 @@
+clause dom-documenttype-name: The `name` getter steps are to
+
+  operation get DocumentType.name(thisObject)
+    return thisObject.[[name]]
+
+clause dom-documenttype-publicid: The `publicId` getter steps are to
+
+  operation get DocumentType.publicId(thisObject)
+    return thisObject.[[public ID]]
+
+clause dom-documenttype-systemid: The `systemId` getter steps are to
+
+  operation get DocumentType.systemId(thisObject)
+    return thisObject.[[system ID]]

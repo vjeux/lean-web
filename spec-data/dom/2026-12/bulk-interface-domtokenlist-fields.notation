@@ -1,0 +1,14 @@
+clause concept-dtl-tokens: A `DOMTokenList` object has an associated token set
+
+  fields DOMTokenList
+    [[token set]]: List of String default « »
+
+clause domtokenlist-element: A `DOMTokenList` object also has an associated element
+
+  fields DOMTokenList
+    [[element]]: Object with slot [[Element]]
+
+clause domtokenlist-attribute-name: A `DOMTokenList` object also has an associated element (an element) and an attribute name
+
+  fields DOMTokenList
+    [[attribute name]]: String

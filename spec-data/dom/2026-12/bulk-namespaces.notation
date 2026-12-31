@@ -1,0 +1,18 @@
+clause validate-and-extract: To validate and extract _namespace_ and _qualifiedName_, given _context_:
+
+  operation ValidateAndExtract(namespace, qualifiedName, context): normal | throw
+    if namespace is "" then set namespace = null
+    let prefix = null
+    let localName = qualifiedName
+    if qualifiedName contains ":" then
+      set prefix = #first(StrictlySplit(qualifiedName, <U+003A (:)>))
+      set localName = #substringFrom(qualifiedName, StringLength(#first(StrictlySplit(qualifiedName, <U+003A (:)>))) + 1)
+      if IsAValidNamespacePrefix(prefix) is false then return ThrowCompletion(NewDOMException("InvalidCharacterError"))
+    assert prefix is null or IsAValidNamespacePrefix(prefix) is true
+    if context is "attribute" and IsAValidAttributeLocalName(localName) is false then return ThrowCompletion(NewDOMException("InvalidCharacterError"))
+    if context is "element" and IsAValidElementLocalName(localName) is false then return ThrowCompletion(NewDOMException("InvalidCharacterError"))
+    if prefix is not null and namespace is null then return ThrowCompletion(NewDOMException("NamespaceError"))
+    if prefix is "xml" and namespace is not "http://www.w3.org/XML/1998/namespace" then return ThrowCompletion(NewDOMException("NamespaceError"))
+    if (qualifiedName is "xmlns" or prefix is "xmlns") and namespace is not "http://www.w3.org/2000/xmlns/" then return ThrowCompletion(NewDOMException("NamespaceError"))
+    if namespace is "http://www.w3.org/2000/xmlns/" and qualifiedName is not "xmlns" and prefix is not "xmlns" then return ThrowCompletion(NewDOMException("NamespaceError"))
+    return « namespace, prefix, localName »

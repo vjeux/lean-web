@@ -1,0 +1,14 @@
+clause concept-doctype-name: Doctypes have an associated name
+
+  fields DocumentType
+    [[name]]: String
+
+clause concept-doctype-publicid: Doctypes have an associated name (a string), public ID
+
+  fields DocumentType
+    [[public ID]]: String
+
+clause concept-doctype-systemid: Doctypes have an associated name (a string), public ID (a string), and system ID
+
+  fields DocumentType
+    [[system ID]]: String

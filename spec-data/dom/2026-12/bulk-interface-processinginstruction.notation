@@ -1,0 +1,72 @@
+clause create-a-processing-instruction-node: To create a processing instruction node given _document_ (a document), _target_ (a string), and _data_ (a string):
+
+  operation CreateAProcessingInstructionNode(document, target, data): normal | throw
+    let pi = CreateANode(TheInterface("ProcessingInstruction"), document)
+    perform ? Initialize(pi, target, data)
+    return pi
+
+clause processinginstruction-initialize: To initialize _pi_ (a `ProcessingInstruction` node), given _target_ and _data_:
+
+  operation Initialize(pi, target, data): normal | throw
+    if MatchesTheXMLNameProduction(target) is false then return ThrowCompletion(NewDOMException("InvalidCharacterError"))
+    if data contains "?>" then return ThrowCompletion(NewDOMException("InvalidCharacterError"))
+    set pi.[[target]] = target
+    set pi.[[data]] = data
+    perform UpdateAttributesFromData(pi)
+
+clause update-attributes-from-data: To update attributes from data, given _pi_ (a `ProcessingInstruction` node):
+
+  operation UpdateAttributesFromData(pi)
+    set pi.[[attribute map]] = MapOf()
+    let result = ParsePseudoAttributesFromAString(pi.[[data]])
+    if result is ~error~ then return ~unused~
+    for each pseudoAttr in result
+      set pi.[[attribute map]][pseudoAttr.[[name]]] = pseudoAttr.[[value]]
+
+clause update-data-from-attributes: To update data from attributes, given _pi_ (a `ProcessingInstruction` node):
+
+  operation UpdateDataFromAttributes(pi): normal | throw
+    let data = ""
+    for each (name, value) in pi.[[attribute map]]
+      if data is not "" then set data = Appended(data, <U+0020 SPACE>)
+      set data = Appended(data, name)
+      set data = Appended(data, <U+003D (=)>)
+      set data = Appended(data, <U+0022 (")>)
+      set value = #join(StrictlySplit(value, <U+0026 (&)>), "&amp;")
+      set value = #join(StrictlySplit(value, <U+003C (<)>), "&lt;")
+      set value = #join(StrictlySplit(value, <U+003E GREATER-THAN SIGN>), "&gt;")
+      set value = #join(StrictlySplit(value, <U+0022 (")>), "&quot;")
+      set data = Appended(data, value)
+      set data = Appended(data, <U+0022 (")>)
+    perform ? ReplaceData(pi, 0, NodeLength(pi), data, true)
+
+clause dom-processinginstruction-processinginstruction: The `new` `ProcessingInstruction`(_target_, _data_) constructor steps are:
+
+  operation new ProcessingInstruction(thisObject, target, data)
+    set thisObject.[[node document]] = #currentRealm().[[GlobalObject]].[[associated Document]]
+    perform ? Initialize(thisObject, target, data)
+
+clause dom-processinginstruction-setattribute: The `setAttribute`(_name_, _value_) method steps are:
+
+  operation ProcessingInstruction.setAttribute(thisObject, name, value)
+    if IsAValidAttributeLocalName(name) is false then return ThrowCompletion(NewDOMException("InvalidCharacterError"))
+    set thisObject.[[attribute map]][name] = value
+    perform ? UpdateDataFromAttributes(thisObject)
+
+clause dom-processinginstruction-removeattribute: The `removeAttribute`(_name_) method steps are:
+
+  operation ProcessingInstruction.removeAttribute(thisObject, name)
+    if Exists(thisObject.[[attribute map]], name) is false then return ~unused~
+    perform MapRemove(thisObject.[[attribute map]], name)
+    perform ? UpdateDataFromAttributes(thisObject)
+
+clause dom-processinginstruction-toggleattribute: The `toggleAttribute`(_name_, _force_) method steps are:
+
+  operation ProcessingInstruction.toggleAttribute(thisObject, name, optional force)
+    if IsAValidAttributeLocalName(name) is false then return ThrowCompletion(NewDOMException("InvalidCharacterError"))
+    let attributes = thisObject.[[attribute map]]
+    if Exists(attributes, name) is false then
+      if force is not present or force is true then perform MapSet(attributes, name, ""); perform ? UpdateDataFromAttributes(thisObject); return true
+      return false
+    if force is not present or force is false then perform MapRemove(attributes, name); perform ? UpdateDataFromAttributes(thisObject); return false
+    return true

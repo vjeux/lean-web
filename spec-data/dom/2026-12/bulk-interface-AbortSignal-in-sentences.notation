@@ -1,0 +1,24 @@
+clause dom-abortsignal-any: The static `any`(_signals_) method steps are to
+
+  operation static AbortSignal.any(signals)
+    return CreateADependentAbortSignal(signals, TheInterface("AbortSignal"), #currentRealm())
+
+clause dom-abortsignal-aborted: The `aborted` getter steps are to
+
+  operation get AbortSignal.aborted(thisObject)
+    if IsAborted(thisObject) is true then return true else return false
+
+clause dom-abortsignal-reason: The `reason` getter steps are to
+
+  operation get AbortSignal.reason(thisObject)
+    return thisObject.[[abort reason]]
+
+clause dom-abortsignal-throwifaborted: The `throwIfAborted()` method steps are to
+
+  operation AbortSignal.throwIfAborted(thisObject)
+    if IsAborted(thisObject) is true then return ThrowCompletion(thisObject.[[abort reason]])
+
+clause abortsignal-remove: To remove _algorithm_ (an algorithm) from _signal_ (an `AbortSignal`),
+
+  operation RemoveAnAbortAlgorithm(algorithm, signal)
+    #remove(algorithm, signal.[[abort algorithms]])

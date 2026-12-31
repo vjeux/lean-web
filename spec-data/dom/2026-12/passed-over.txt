@@ -1,0 +1,48 @@
+# Why a meaning here does not call what a link in its words leads to (spec 020 FR1): each reason stands before the meanings that it is true of. `notation web passed dom` lists those without one, and
+# `gen --check` refuses them, and a reason that is about nothing any more.
+
+ANodePointer: the kind of what an object holds, and not a new one
+  (null | node pointer) default null
+  node pointer
+AddToSet: a child also gets its parent, and an operation of ours does both; the node was in no set of children before (§4.2.3)
+  perform AppendAChild($a, $b)
+EndOffset: a range holds its end as a boundary point, and the words change one half of it
+  set range.[[end]] = « EndNode(range), $a »
+HasTheAttribute: the words say what the attribute is like, and not which one, so the steps look for it in the element's attribute list; `HasTheAttribute` asks for a given one
+  FirstAttributeNamed($a, $b) is not null
+  if $a.[[namespace]] is "http://www.w3.org/1999/xhtml" and TheAttributeNamed($a, "name") is not null and TheAttributeNamed($a, "name").[[value]] is not "" and $b does not contain TheAttributeNamed($a, "name").[[value]] then #append(TheAttributeNamed($a, "name").[[value]], $b)
+  if AttributeWith(thisObject, $a, $b) is not null then return true else return false
+  if some a in $a.[[attribute list]] satisfies (a.[[namespace prefix]] is $b and a.[[value]] is $c) then return (the a in $a.[[attribute list]] satisfying (a.[[namespace prefix]] is $b and a.[[value]] is $c)).[[local name]]
+  if some a in node.[[attribute list]] satisfies (a.[[namespace]] is "http://www.w3.org/2000/xmlns/" and (a.[[namespace prefix]] is $a and a.[[local name]] is $b or $b is null and a.[[namespace prefix]] is null and a.[[local name]] is $a)) then return EmptyStringToNull((the a in node.[[attribute list]] satisfying (a.[[namespace]] is "http://www.w3.org/2000/xmlns/" and (a.[[namespace prefix]] is $a and a.[[local name]] is $b or $b is null and a.[[namespace prefix]] is null and a.[[local name]] is $a))).[[value]])
+  return FirstElementWithIDOrName(thisObject, $a)
+Implements: each case asks for the slot that all objects of its interface have
+  in parts
+InShadowIncludingTreeOrder: the descendants come in that order already (`ShadowIncludingPreorder`)
+  for each $b in ShadowIncludingDescendants($a)
+  for each $b in ShadowIncludingInclusiveDescendants($a)
+InclusiveDescendants: the children of a node are in tree order already
+  else for each $b in SlottableChildren($a)
+  for each $b in $a
+  if #isEmpty($a) then set $a = all child in $b.[[children]] satisfying (IsSlottable(child) is true)
+InclusiveDescendants: the ancestors come from the node up to the root, which is the reverse of tree order
+  let $a = all ancestor in InclusiveAncestors(thisObject) satisfying (ancestor is an Object with slot [[Element]])
+InclusiveDescendants: the contiguous nodes are siblings, and come in tree order already
+  return DataOf(ContiguousTextNodes(thisObject))
+IsInclusiveAncestor: the words mean all of them, and `InclusiveAncestors` is an operation of ours that gives them; `IsInclusiveAncestor` asks of one
+  let $b = InclusiveAncestors($a)
+IsAnASCIICaseInsensitiveMatch: the table has its names in small letters, and the operation of ours for it looks up the name in small letters
+  set $b = LegacyEventInterface($a)
+NodeLength: the paragraph defines two members, and these are the steps of the getter; the setter's are an entry of their own (`set CharacterData.data`)
+  return $a
+PositionOfABoundaryPoint: each case asks for the position, and is that of the table
+  in parts
+RemoveItemsThat: a child also loses its parent, and an operation of ours does both
+  perform RemoveAChild($a, $b)
+ReplaceData: the paragraph defines two members, and these are the steps of the getter; the setter's are an entry of their own (`set CharacterData.data`)
+  return $a
+StartOffset: a range holds its start as a boundary point, and the words change one half of it
+  set range.[[start]] = « StartNode(range), $a »
+TheNodeTree: two nodes are in the same tree when they have the same root
+  if Root(StartNode(staticRange)) is Root(EndNode(staticRange)) and StartOffset(staticRange) >= 0 and StartOffset(staticRange) <= NodeLength(StartNode(staticRange)) and EndOffset(staticRange) >= 0 and EndOffset(staticRange) <= NodeLength(EndNode(staticRange)) and PositionOfABoundaryPoint(StartNode(staticRange), StartOffset(staticRange), EndNode(staticRange), EndOffset(staticRange)) is one of (~before~, ~equal~) then return true else return false
+TheNodeTree: the kind of what an object holds; that the element is in another tree is what the steps that set it see to
+  (null | Object with slot [[Element]]) default null

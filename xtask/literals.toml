@@ -67,7 +67,6 @@
 "sticky-replace-from-the-start" = "the name of one of our corrections (spec 010 FR7), which its page in `docs/spec-issues/` and its program in `tests/profiles/` have too"
 "storageWrite" = "the name of an effect (spec 014 FR19)"
 "TheRange" = "our name for an operation of Infra, section 5.1.3"
-"thisObject" = "the name that the notation has for this, as ECMA-262 names it in its internal methods (docs/notation.md)"
 "timeZoneIdentifiers" = "the name of a primitive of the machine"
 "IdentifierReference." = "the end of the name of an algorithm, Evaluation of the first form of |IdentifierReference| (ECMA-262 §13.1.3)"
 "TypeOfKind" = "our name for a helper of Web IDL, section 2.13.32: the first of some types that is of a kind"

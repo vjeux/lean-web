@@ -5,7 +5,7 @@ The command-line entry points of the Lean side: the runner and the checker (`Che
 ## Use it from Lean
 
 **Run a script in a realm with the interfaces of the web.** `Run.Interfaces.ready` links the programs of ECMA-262 and of the web standards that are written, with what these declare in IDL. A realm has a global object
-of an interface that they declare, and no page: no document, no event loop, no network.
+of an interface that they declare, and nothing else of a page: no HTML, no event loop, no network.
 
 ```lean
 import Run.Interfaces
@@ -25,6 +25,38 @@ def runs (global : String) (script : String) : String := match ready with
 #eval IO.println (runs "DedicatedWorkerGlobalScope" "print(typeof URL, typeof SVGPoint); URL('a:b')")
 -- function
 -- throws TypeError: 
+```
+
+**A window has a document**, as empty as one that nobody has navigated yet. A program makes nodes in it, listens to events and watches what changes, by the steps of the DOM Standard. An element of HTML stops the run, for its interface is HTML's.
+
+```lean
+import Run.Interfaces
+
+open Run.Interfaces
+
+/-- A small tree, two events that rise in it, and one record of what changed. -/
+def script := "
+const list = document.createElementNS('urn:tea', 'list');
+list.addEventListener('poured', (event) => print(event.target.textContent));
+for (const name of ['green', 'black']) {
+  const tea = list.appendChild(document.createElementNS('urn:tea', 'tea'));
+  tea.append(name);
+  tea.dispatchEvent(new Event('poured', { bubbles: true }));
+}
+new MutationObserver((records) => print(records[0].type + ' of ' + records.length)).observe(list, { childList: true });
+list.firstChild.remove();
+print(list.textContent);
+list.firstChild.append(list);"
+
+#eval match ready with
+  | .error why => IO.println why
+  | .ok R => match runScripts R "Window" [script] with
+    | (printed, why) => (printed ++ why.toList).forM IO.println
+-- green
+-- black
+-- black
+-- childList of 1
+-- throws DOMException: 
 ```
 
 **What a name has by the texts:** `namesUnder` gives the members that the IDL declares under a name, those of mixins and partial interfaces among them.

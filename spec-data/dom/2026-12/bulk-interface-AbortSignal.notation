@@ -1,0 +1,60 @@
+clause dom-abortsignal-abort: The static `abort`(_reason_) method steps are:
+
+  operation static AbortSignal.abort(optional reason)
+    let signal = NewObject(TheInterface("AbortSignal"))
+    if reason is present then set signal.[[abort reason]] = reason else set signal.[[abort reason]] = NewDOMException("AbortError")
+    return signal
+
+clause dom-abortsignal-timeout: The static `timeout`(_milliseconds_) method steps are:
+
+  operation static AbortSignal.timeout(milliseconds)
+    let signal = NewObject(TheInterface("AbortSignal"))
+    let global = signal.[[Realm]].[[GlobalObject]]
+    perform RunStepsAfterATimeout(global, "AbortSignal-timeout", milliseconds, closure())
+      perform QueueAGlobalTask(~timer task source~, global, steps(perform SignalAbortOf(signal, NewDOMException("TimeoutError"))))
+    perform AStrongReferenceFromTo(global, signal)
+    return signal
+
+clause abortsignal-add: To add _algorithm_ (an algorithm) to _signal_ (an `AbortSignal` object):
+
+  operation AddAnAbortAlgorithm(algorithm, signal)
+    if IsAborted(signal) is true then return ~unused~
+    perform AddToSet(algorithm, signal.[[abort algorithms]])
+
+clause abortsignal-signal-abort: To signal abort, given _signal_ (an `AbortSignal` object) and an optional _reason_:
+
+  operation SignalAbortOf(signal, optional reason)
+    if IsAborted(signal) is true then return ~unused~
+    if reason is present then set signal.[[abort reason]] = reason else set signal.[[abort reason]] = NewDOMException("AbortError")
+    let dependentSignalsToAbort = « »
+    for each dependentSignal in signal.[[dependent signals]]
+      if IsAborted(dependentSignal) is false then
+        set dependentSignal.[[abort reason]] = signal.[[abort reason]]
+        #append(dependentSignal, dependentSignalsToAbort)
+    perform RunTheAbortSteps(signal)
+    for each dependentSignal in dependentSignalsToAbort do perform RunTheAbortSteps(dependentSignal)
+
+clause run-the-abort-steps: To run the abort steps for _signal_ (an `AbortSignal`):
+
+  operation RunTheAbortSteps(signal)
+    for each algorithm in signal.[[abort algorithms]]
+      perform algorithm.()
+    set signal.[[abort algorithms]] = Emptied(signal.[[abort algorithms]])
+    perform FireAnEvent("abort", signal, TheInterface("Event"), Record {  })
+
+clause create-a-dependent-abort-signal: To create a dependent abort signal from _signals_ (a list of `AbortSignal` objects), given _signalInterface_ (`AbortSignal` or an interface that inherits from it) and _realm_:
+
+  operation CreateADependentAbortSignal(signals, signalInterface, realm)
+    let resultSignal = NewObjectImplementing(signalInterface, realm)
+    for each signal in signals
+      if IsAborted(signal) is true then set resultSignal.[[abort reason]] = signal.[[abort reason]]; return resultSignal
+    set resultSignal.[[dependent]] = true
+    for each signal in signals
+      if signal.[[dependent]] is false then
+        perform AddToSet(signal, resultSignal.[[source signals]])
+        perform AddToSet(resultSignal, signal.[[dependent signals]])
+      else for each sourceSignal in signal.[[source signals]]
+        assert IsAborted(sourceSignal) is false and sourceSignal.[[dependent]] is false
+        perform AddToSet(sourceSignal, resultSignal.[[source signals]])
+        perform AddToSet(resultSignal, sourceSignal.[[dependent signals]])
+    return resultSignal

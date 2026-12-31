@@ -1,0 +1,402 @@
+# Event and its members (§2.2). An attribute that “must return the value it was initialized to” returns the
+# field of its name.
+
+prose dom-event-type: The `type` attribute must return the value it was initialized to.
+
+  operation get Event.type(thisObject)
+    return thisObject.[[type]]
+
+clause dom-event-target: The `target` getter steps are to
+
+  operation get Event.target(thisObject)
+    return thisObject.[[target]]
+
+clause dom-event-srcelement: The `srcElement` getter steps are to
+
+  operation get Event.srcElement(thisObject)
+    return thisObject.[[target]]
+
+prose dom-event-currenttarget: The `currentTarget` attribute must return the value it was initialized to.
+
+  operation get Event.currentTarget(thisObject)
+    return thisObject.[[currentTarget]]
+
+clause dom-event-composedpath: The `composedPath()` method steps are:
+
+  operation Event.composedPath(thisObject)
+    let composedPath = « »
+    let path = thisObject.[[path]]
+    if #isEmpty(path) then return composedPath
+    let currentTarget = thisObject.[[currentTarget]]
+    assert currentTarget is an Object with slot [[EventTarget]]
+    #append(currentTarget, composedPath)
+    let currentTargetIndex = 0
+    let currentTargetHiddenSubtreeLevel = 0
+    let index = #listLength(path) - 1
+    while index >= 0
+      if path[index].[[root-of-closed-tree]] is true then set currentTargetHiddenSubtreeLevel = currentTargetHiddenSubtreeLevel + 1
+      if path[index].[[invocation target]] is currentTarget then set currentTargetIndex = index; break
+      if path[index].[[slot-in-closed-tree]] is true then set currentTargetHiddenSubtreeLevel = currentTargetHiddenSubtreeLevel - 1
+      set index = index - 1
+    let currentHiddenLevel = currentTargetHiddenSubtreeLevel; let maxHiddenLevel = currentTargetHiddenSubtreeLevel
+    set index = currentTargetIndex - 1
+    while index >= 0
+      if path[index].[[root-of-closed-tree]] is true then set currentHiddenLevel = currentHiddenLevel + 1
+      if currentHiddenLevel <= maxHiddenLevel then #prepend(path[index].[[invocation target]], composedPath)
+      if path[index].[[slot-in-closed-tree]] is true then
+        set currentHiddenLevel = currentHiddenLevel - 1
+        if currentHiddenLevel < maxHiddenLevel then set maxHiddenLevel = currentHiddenLevel
+      set index = index - 1
+    set currentHiddenLevel = currentTargetHiddenSubtreeLevel; set maxHiddenLevel = currentTargetHiddenSubtreeLevel
+    set index = currentTargetIndex + 1
+    while index < #listLength(path)
+      if path[index].[[slot-in-closed-tree]] is true then set currentHiddenLevel = currentHiddenLevel + 1
+      if currentHiddenLevel <= maxHiddenLevel then #append(path[index].[[invocation target]], composedPath)
+      if path[index].[[root-of-closed-tree]] is true then
+        set currentHiddenLevel = currentHiddenLevel - 1
+        if currentHiddenLevel < maxHiddenLevel then set maxHiddenLevel = currentHiddenLevel
+      set index = index + 1
+    return composedPath
+
+prose dom-event-eventphase: The `eventPhase` attribute must return the value it was initialized to
+
+  operation get Event.eventPhase(thisObject)
+    return thisObject.[[eventPhase]]
+
+clause dom-event-stoppropagation: The `stopPropagation()` method steps are to
+
+  operation Event.stopPropagation(thisObject)
+    set thisObject.[[stop propagation flag]] = true
+
+clause dom-event-cancelbubble: The `cancelBubble` getter steps are to
+
+  operation get Event.cancelBubble(thisObject)
+    if thisObject.[[stop propagation flag]] is true then return true else return false
+
+clause dom-event-cancelbubble+1: The `cancelBubble` setter steps are to
+
+  operation set Event.cancelBubble(thisObject, givenValue)
+    if givenValue is true then set thisObject.[[stop propagation flag]] = true
+
+clause dom-event-stopimmediatepropagation: The `stopImmediatePropagation()` method steps are to
+
+  operation Event.stopImmediatePropagation(thisObject)
+    set thisObject.[[stop propagation flag]] = true; set thisObject.[[stop immediate propagation flag]] = true
+
+prose dom-event-bubbles: The `bubbles` and `cancelable` attributes must return the values they were initialized to.
+
+  operation get Event.bubbles(thisObject)
+    return thisObject.[[bubbles]]
+
+prose dom-event-cancelable: The `bubbles` and `cancelable` attributes must return the values they were initialized to.
+
+  operation get Event.cancelable(thisObject)
+    return thisObject.[[cancelable]]
+
+clause set-the-canceled-flag: To set the canceled flag, given _event_ (an event),
+
+  operation SetTheCanceledFlag(event)
+    if event.[[cancelable]] is true and event.[[in passive listener flag]] is false then set event.[[canceled flag]] = true
+
+clause dom-event-returnvalue: The `returnValue` getter steps are to
+
+  operation get Event.returnValue(thisObject)
+    if thisObject.[[canceled flag]] is true then return false else return true
+
+clause dom-event-returnvalue+1: The `returnValue` setter steps are to
+
+  operation set Event.returnValue(thisObject, givenValue)
+    if givenValue is false then perform SetTheCanceledFlag(thisObject)
+
+clause dom-event-preventdefault: The `preventDefault()` method steps are to
+
+  operation Event.preventDefault(thisObject)
+    perform SetTheCanceledFlag(thisObject)
+
+clause dom-event-defaultprevented: The `defaultPrevented` getter steps are to
+
+  operation get Event.defaultPrevented(thisObject)
+    if thisObject.[[canceled flag]] is true then return true else return false
+
+clause dom-event-composed: The `composed` getter steps are to
+
+  operation get Event.composed(thisObject)
+    if thisObject.[[composed flag]] is true then return true else return false
+
+prose dom-event-istrusted: The `isTrusted` attribute must return the value it was initialized to.
+
+  operation get Event.isTrusted(thisObject)
+    return thisObject.[[isTrusted]]
+
+prose dom-event-timestamp: The `timeStamp` attribute must return the value it was initialized to.
+
+  operation get Event.timeStamp(thisObject)
+    return thisObject.[[timeStamp]]
+
+clause concept-event-initialize: To initialize _event_, given _type_, _bubbles_, and _cancelable_:
+
+  operation InitializeEvent(event, type, bubbles, cancelable)
+    set event.[[initialized flag]] = true
+    set event.[[stop propagation flag]] = false; set event.[[stop immediate propagation flag]] = false; set event.[[canceled flag]] = false
+    set event.[[isTrusted]] = false
+    set event.[[target]] = null
+    set event.[[type]] = type
+    set event.[[bubbles]] = bubbles
+    set event.[[cancelable]] = cancelable
+
+clause dom-event-initevent: The `initEvent`(_type_, _bubbles_, _cancelable_) method steps are:
+
+  operation Event.initEvent(thisObject, type, bubbles, cancelable)
+    if thisObject.[[dispatch flag]] is true then return ~unused~
+    perform InitializeEvent(thisObject, type, bubbles, cancelable)
+
+# The current event of a Window (§2.3).
+
+clause dom-window-event: The `event` getter steps are to
+
+  operation get Window.event(thisObject)
+    return thisObject.[[current event]]
+
+# Constructing events (§2.5).
+
+clause concept-event-constructor: When a constructor of the `Event` interface, or of an interface that inherits from the `Event` interface, is invoked, these steps must be run, given the arguments _type_ and _eventInitDict_:
+
+  operation ConstructEvent(thisInterface, type, eventInitDict)
+    let event = InnerEventCreationSteps(thisInterface, null, UnsafeSharedCurrentTime(), eventInitDict)
+    set event.[[type]] = type
+    return event
+
+helper concept-event-constructor: “this interface”, “the result of running the inner event creation steps with this interface”: Web IDL has created the object that the constructor steps get as this (§3.7.1), so that is the event, and the steps give it its values
+
+  operation new Event(thisObject, type, eventInitDict)
+    let event = ConstructEvent(thisObject, type, eventInitDict)
+    assert event is thisObject
+
+clause concept-event-create: To create an event given _eventInterface_ (`Event` or an interface that inherits from it) and an optional _realm_ (a realm):
+
+  operation CreateAnEvent(eventInterface, optional realm)
+    if realm is not present then set realm = null
+    let dictionary = DefaultEventInit(eventInterface)
+    let event = InnerEventCreationSteps(eventInterface, realm, UnsafeSharedCurrentTime(), dictionary)
+    set event.[[isTrusted]] = true
+    return event
+
+clause inner-event-creation-steps: The inner event creation steps, given _eventInterface_, _realm_, _time_, and _dictionary_, are as follows:
+
+  operation InnerEventCreationSteps(eventInterface, realm, time, dictionary)
+    let event = TheObjectOfAnEvent(eventInterface, realm)
+    set event.[[initialized flag]] = true
+    set event.[[timeStamp]] = RelativeHighResolutionCoarseTime(time, event.[[Realm]].[[GlobalObject]])
+    for each (member, value) in dictionary
+      perform InitializeTheAttribute(event, member, value)
+    perform RunTheEventConstructingSteps(event, dictionary)
+    return event
+
+# EventTarget (§2.7).
+
+clause concept-flatten-options: To flatten _options_:
+
+  operation FlattenOptions(options)
+    if options is a Boolean then return options
+    return options["capture"]
+
+clause event-flatten-more: To flatten more _options_:
+
+  operation FlattenMoreOptions(options)
+    let capture = FlattenOptions(options)
+    let once = false
+    let passive = null; let signal = null
+    if options is an ordered map then
+      set once = options["once"]
+      if Exists(options, "passive") is true then set passive = options["passive"]
+      if Exists(options, "signal") is true then set signal = options["signal"]
+    return « capture, passive, once, signal »
+
+clause dom-eventtarget-eventtarget: The `new EventTarget()` constructor steps are to
+
+  operation new EventTarget(thisObject)
+    note "nothing"
+
+clause default-passive-value: The default passive value, given _type_ (a string) and _eventTarget_ (an `EventTarget`), is determined as follows:
+
+  operation DefaultPassiveValue(type, eventTarget)
+    if type is one of ("touchstart", "touchmove", "wheel", "mousewheel") and IsAWindowOrItsOutermostNodes(eventTarget) is true then return true
+    return false
+
+clause add-an-event-listener: To add an event listener, given _eventTarget_ (an `EventTarget` object) and _listener_ (an event listener):
+
+  operation AddAnEventListener(eventTarget, listener)
+    if eventTarget is an Object with slot [[ServiceWorkerGlobalScope]] and eventTarget.[[service worker]].[[script resource]].[[has ever been evaluated flag]] is true and IsTheTypeOfAServiceWorkerEvent(listener.[[type]]) is true then perform ReportAWarningToTheConsole("this might not give the expected results")
+    if listener.[[signal]] is not null and IsAborted(listener.[[signal]]) is true then return ~unused~
+    if listener.[[callback]] is null then return ~unused~
+    if listener.[[passive]] is null then set listener.[[passive]] = DefaultPassiveValue(listener.[[type]], eventTarget)
+    if not some l in eventTarget.[[event listener list]] satisfies (l.[[type]] is listener.[[type]] and SameCallback(l.[[callback]], listener.[[callback]]) is true and l.[[capture]] is listener.[[capture]]) then #append(listener, eventTarget.[[event listener list]])
+    if listener.[[signal]] is not null then perform AddAnAbortAlgorithm(closure(), listener.[[signal]])
+      perform RemoveAnEventListener(eventTarget, listener)
+
+clause dom-eventtarget-addeventlistener: The `addEventListener`(_type_, _callback_, _options_) method steps are:
+
+  operation EventTarget.addEventListener(thisObject, type, callback, options)
+    let (capture, passive, once, signal) = FlattenMoreOptions(options)
+    perform AddAnEventListener(thisObject, event listener { [[type]]: type, [[callback]]: callback, [[capture]]: capture, [[passive]]: passive, [[once]]: once, [[signal]]: signal, [[removed]]: false })
+
+clause remove-an-event-listener: To remove an event listener, given _eventTarget_ (an `EventTarget` object) and _listener_ (an event listener):
+
+  operation RemoveAnEventListener(eventTarget, listener)
+    if eventTarget is an Object with slot [[ServiceWorkerGlobalScope]] and eventTarget.[[service worker]].[[set of event types to handle]] contains listener.[[type]] then perform ReportAWarningToTheConsole("this might not give the expected results")
+    set listener.[[removed]] = true; #remove(listener, eventTarget.[[event listener list]])
+
+clause remove-all-event-listeners: To remove all event listeners, given _eventTarget_ (an `EventTarget` object):
+
+  operation RemoveAllEventListeners(eventTarget)
+    for each listener in eventTarget.[[event listener list]]
+      perform RemoveAnEventListener(eventTarget, listener)
+
+clause dom-eventtarget-removeeventlistener: The `removeEventListener`(_type_, _callback_, _options_) method steps are:
+
+  operation EventTarget.removeEventListener(thisObject, type, callback, options)
+    let capture = FlattenOptions(options)
+    if some l in thisObject.[[event listener list]] satisfies (l.[[type]] is type and SameCallback(l.[[callback]], callback) is true and l.[[capture]] is capture) then perform RemoveAnEventListener(thisObject, the l in thisObject.[[event listener list]] satisfying (l.[[type]] is type and SameCallback(l.[[callback]], callback) is true and l.[[capture]] is capture))
+
+clause dom-eventtarget-dispatchevent: The `dispatchEvent`(_event_) method steps are:
+
+  operation EventTarget.dispatchEvent(thisObject, event): normal(Boolean) | throw
+    if event.[[dispatch flag]] is true or event.[[initialized flag]] is false then return ThrowCompletion(NewDOMException("InvalidStateError"))
+    set event.[[isTrusted]] = false
+    return Dispatch(event, thisObject)
+
+# Dispatching events (§2.9).
+
+clause concept-event-dispatch: To dispatch _event_ (an event) to _target_ (an `EventTarget` object), given an optional _legacyTargetOverrideFlag_ and an optional _legacyOutputDidListenersThrowFlag_:
+
+  operation Dispatch(event, target, optional legacyTargetOverrideFlag, optional legacyOutputDidListenersThrowFlag)
+    set event.[[dispatch flag]] = true
+    if legacyTargetOverrideFlag is not present then let targetOverride = target else let targetOverride = target.[[associated Document]]
+    let activationTarget = null
+    let relatedTarget = Retarget(event.[[relatedTarget]], target)
+    let clearTargets = false
+    if target is not relatedTarget or target is event.[[relatedTarget]] then
+      let touchTargets = « »
+      for each touchTarget in event.[[touch target list]]
+        #append(Retarget(touchTarget, target), touchTargets)
+      perform AppendToAnEventPath(event, target, targetOverride, relatedTarget, touchTargets, false)
+      if event is an Object with slot [[MouseEvent]] and event.[[type]] is "click" then let isActivationEvent = true else let isActivationEvent = false
+      if isActivationEvent is true and TheActivationBehaviorOf(target) is not null then set activationTarget = target
+      if IsSlottable(target) is true and IsAssigned(target) is true then let slottable = target else let slottable = null
+      let slotInClosedTree = false
+      let parent = GetTheParent(target, event)
+      while parent is not null
+        if slottable is not null then
+          assert IsSlot(parent) is true
+          set slottable = null
+          if Root(parent) is an Object with slot [[ShadowRoot]] and Root(parent).[[mode]] is "closed" then set slotInClosedTree = true
+        if IsSlottable(parent) is true and IsAssigned(parent) is true then set slottable = parent
+        let relatedTarget = Retarget(event.[[relatedTarget]], parent)
+        let touchTargets = « »
+        for each touchTarget in event.[[touch target list]]
+          #append(Retarget(touchTarget, parent), touchTargets)
+        if parent is an Object with slot [[Window]] or parent is an Object with slot [[Node]] and IsShadowIncludingInclusiveAncestor(Root(target), parent) is true then
+          if isActivationEvent is true and event.[[bubbles]] is true and activationTarget is null and TheActivationBehaviorOf(parent) is not null then set activationTarget = parent
+          perform AppendToAnEventPath(event, parent, null, relatedTarget, touchTargets, slotInClosedTree)
+        else if parent is relatedTarget then set parent = null
+        else
+          set target = parent
+          if isActivationEvent is true and activationTarget is null and TheActivationBehaviorOf(target) is not null then set activationTarget = target
+          perform AppendToAnEventPath(event, parent, target, relatedTarget, touchTargets, slotInClosedTree)
+        if parent is not null then set parent = GetTheParent(parent, event)
+        set slotInClosedTree = false
+      let clearTargetsItem = the item in #reverse(event.[[path]]) satisfying (item.[[shadow-adjusted target]] is not null)
+      if IsInAShadowTree(clearTargetsItem.[[shadow-adjusted target]]) is true or IsInAShadowTree(clearTargetsItem.[[relatedTarget]]) is true or some t in clearTargetsItem.[[touch target list]] satisfies (IsInAShadowTree(t) is true) then set clearTargets = true
+      if activationTarget is not null and TheLegacyPreActivationBehaviorOf(activationTarget) is not null then perform RunTheLegacyPreActivationBehaviorOf(activationTarget)
+      for each item in #reverse(event.[[path]])
+        if item.[[shadow-adjusted target]] is not null then set event.[[eventPhase]] = 2
+        else set event.[[eventPhase]] = 1
+        perform InvokeListeners(item, event, "capturing", legacyOutputDidListenersThrowFlag)
+      for each item in event.[[path]]
+        if item.[[shadow-adjusted target]] is not null then set event.[[eventPhase]] = 2
+        else
+          if event.[[bubbles]] is false then continue
+          set event.[[eventPhase]] = 3
+        perform InvokeListeners(item, event, "bubbling", legacyOutputDidListenersThrowFlag)
+    set event.[[eventPhase]] = 0
+    set event.[[currentTarget]] = null
+    set event.[[path]] = « »
+    set event.[[dispatch flag]] = false; set event.[[stop propagation flag]] = false; set event.[[stop immediate propagation flag]] = false
+    if clearTargets is true then
+      set event.[[target]] = null
+      set event.[[relatedTarget]] = null
+      set event.[[touch target list]] = « »
+    if activationTarget is not null then
+      if event.[[canceled flag]] is false then perform RunTheActivationBehaviorOf(activationTarget, event)
+      else if TheLegacyCanceledActivationBehaviorOf(activationTarget) is not null then perform RunTheLegacyCanceledActivationBehaviorOf(activationTarget)
+    if event.[[canceled flag]] is true then return false else return true
+
+clause concept-event-path-append: To append to an event path, given _event_ (an event), _invocationTarget_ (an `EventTarget` object), _shadowAdjustedTarget_ (a potential event target), _relatedTarget_ (a potential event target), _touchTargets_ (a list of potential event targets), and _slotInClosedTree_ (a boolean):
+
+  operation AppendToAnEventPath(event, invocationTarget, shadowAdjustedTarget, relatedTarget, touchTargets, slotInClosedTree)
+    let invocationTargetInShadowTree = false
+    if invocationTarget is an Object with slot [[Node]] and Root(invocationTarget) is an Object with slot [[ShadowRoot]] then set invocationTargetInShadowTree = true
+    let rootOfClosedTree = false
+    if invocationTarget is an Object with slot [[ShadowRoot]] and invocationTarget.[[mode]] is "closed" then set rootOfClosedTree = true
+    #append(event path item { [[invocation target]]: invocationTarget, [[invocation-target-in-shadow-tree]]: invocationTargetInShadowTree, [[shadow-adjusted target]]: shadowAdjustedTarget, [[relatedTarget]]: relatedTarget, [[touch target list]]: touchTargets, [[root-of-closed-tree]]: rootOfClosedTree, [[slot-in-closed-tree]]: slotInClosedTree }, event.[[path]])
+
+clause concept-event-listener-invoke: To invoke, given _pathItem_ (an event path item), _event_ (an event), _phase_ (a string), and an optional _legacyOutputDidListenersThrowFlag_:
+
+  operation InvokeListeners(pathItem, event, phase, optional legacyOutputDidListenersThrowFlag)
+    let targetItem = pathItem
+    while targetItem.[[shadow-adjusted target]] is null
+      set targetItem = ItemPreceding(targetItem, event.[[path]])
+    set event.[[target]] = targetItem.[[shadow-adjusted target]]
+    set event.[[relatedTarget]] = pathItem.[[relatedTarget]]
+    set event.[[touch target list]] = pathItem.[[touch target list]]
+    if event.[[stop propagation flag]] is true then return ~unused~
+    set event.[[currentTarget]] = pathItem.[[invocation target]]
+    let listeners = #copy(event.[[currentTarget]].[[event listener list]])
+    let invocationTargetInShadowTree = pathItem.[[invocation-target-in-shadow-tree]]
+    let found = InnerInvoke(event, listeners, phase, invocationTargetInShadowTree, legacyOutputDidListenersThrowFlag)
+    if found is false and event.[[isTrusted]] is true then
+      let originalEventType = event.[[type]]
+      if LegacyEventType(event.[[type]]) is ~empty~ then return ~unused~ else set event.[[type]] = LegacyEventType(event.[[type]])
+      perform InnerInvoke(event, listeners, phase, invocationTargetInShadowTree, legacyOutputDidListenersThrowFlag)
+      set event.[[type]] = originalEventType
+
+clause concept-event-listener-inner-invoke: To inner invoke, given _event_ (an event), _listeners_ (a list of event listeners), _phase_ (a string), _invocationTargetInShadowTree_ (a boolean), and an optional _legacyOutputDidListenersThrowFlag_:
+
+  operation InnerInvoke(event, listeners, phase, invocationTargetInShadowTree, optional legacyOutputDidListenersThrowFlag)
+    let found = false
+    for each listener in listeners satisfying (listener.[[removed]] is false)
+      if event.[[type]] is not listener.[[type]] then continue
+      set found = true
+      if phase is "capturing" and listener.[[capture]] is false then continue
+      if phase is "bubbling" and listener.[[capture]] is true then continue
+      if listener.[[once]] is true then perform RemoveAnEventListener(event.[[currentTarget]], listener)
+      if event.[[currentTarget]] is an Object with slot [[Node]] then let targetGlobal = event.[[currentTarget]].[[node document]].[[Realm]].[[GlobalObject]] else let targetGlobal = event.[[currentTarget]].[[Realm]].[[GlobalObject]]
+      let listenerGlobal = CallbackGlobal(listener.[[callback]])
+      if IsWindowOfInactiveDocument(targetGlobal) is true or IsWindowOfInactiveDocument(listenerGlobal) is true then continue
+      let currentEvent = undefined
+      if listenerGlobal is an Object with slot [[Window]] then
+        set currentEvent = listenerGlobal.[[current event]]
+        if invocationTargetInShadowTree is false then set listenerGlobal.[[current event]] = event
+      if listener.[[passive]] is true then set event.[[in passive listener flag]] = true
+      if listenerGlobal is an Object with slot [[Window]] then perform RecordTimingInfoForEventListener(event, listener)
+      if CallAUserObjectsOperation(listener.[[callback]], "handleEvent", « event », event.[[currentTarget]]) throws exception then
+        perform ReportAnException(exception, CallbackGlobal(listener.[[callback]]))
+        if legacyOutputDidListenersThrowFlag is present then set legacyOutputDidListenersThrowFlag = true
+      set event.[[in passive listener flag]] = false
+      if listenerGlobal is an Object with slot [[Window]] then set listenerGlobal.[[current event]] = currentEvent
+      if event.[[stop immediate propagation flag]] is true then break
+    return found
+
+# Firing events (§2.10).
+
+clause concept-event-fire: To fire an event named _e_ at _target_, optionally using an _eventConstructor_, with a description of how IDL attributes are to be initialized, and a _legacyTargetOverrideFlag_:
+
+  operation FireAnEvent(e, target, eventConstructor, attributes, optional legacyTargetOverrideFlag)
+    let endTaskTime = StartRecordingTaskTime(target.[[Realm]].[[HostDefined]])
+    if eventConstructor is not present then let eventConstructor = TheInterface("Event")
+    let event = CreateAnEvent(eventConstructor, target.[[Realm]])
+    set event.[[type]] = e
+    perform InitializeAttributes(event, attributes)
+    let result = Dispatch(event, target, legacyTargetOverrideFlag)
+    if endTaskTime is not null then perform endTaskTime.()
+    return result

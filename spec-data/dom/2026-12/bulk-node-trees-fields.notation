@@ -1,0 +1,4 @@
+clause signal-slot-list: Each similar-origin window agent has signal slots
+
+  fields similar-origin window agent
+    [[signal slots]]: List of Object with slot [[Node]] default « »

@@ -1,0 +1,682 @@
+# Definitions that the algorithms refer to: trees, what the objects have, events, slots, ranges and attributes (`more.notation` has the rest).
+
+# Trees (§1.1). An object is in the children of its parent and nowhere else.
+
+prose concept-tree-parent: An object _A_ whose parent is object _B_ is a child of _B_.
+
+  operation AppendAChild(node, parent)
+    #append(node, parent.[[children]])
+    set node.[[parent]] = parent
+
+prose concept-tree-parent: An object _A_ whose parent is object _B_ is a child of _B_.
+
+  operation InsertAChild(node, parent, index)
+    #insertAt(node, parent.[[children]], index)
+    set node.[[parent]] = parent
+
+prose concept-tree-parent: An object _A_ whose parent is object _B_ is a child of _B_.
+
+  operation RemoveAChild(node, parent)
+    #remove(node, parent.[[children]])
+    set node.[[parent]] = null
+
+prose concept-tree-following: An object _A_ is following an object _B_ if _A_ and _B_ are in the same tree and _A_ comes after _B_ in tree order.
+
+  operation DoctypeIsFollowing(child)
+    if some c in child.[[parent]].[[children]] satisfies (c is an Object with slot [[DocumentType]] and IsFollowing(c, child) is true) then return true
+    return false
+
+prose concept-tree-preceding: An object _A_ is preceding an object _B_ if _A_ and _B_ are in the same tree and _A_ comes before _B_ in tree order.
+
+  operation ElementIsPreceding(child)
+    if some c in child.[[parent]].[[children]] satisfies (c is an Object with slot [[Element]] and IsPreceding(c, child) is true) then return true
+    return false
+
+helper concept-tree-child: how many element children a node has
+
+  operation ElementChildCount(node)
+    let count = 0
+    for each child in node.[[children]] satisfying (child is an Object with slot [[Element]])
+      set count = count + 1
+    return count
+
+helper concept-tree-child: removes the children of a node, one after the other
+
+  operation RemoveAllChildren(parent, suppressObservers)
+    for each child in #copy(parent.[[children]])
+      perform Remove(child, suppressObservers)
+
+helper concept-tree-inclusive-ancestor: an object with its ancestors, from itself up to the root
+
+  operation InclusiveAncestors(object)
+    let found = « »
+    let current = object
+    while current is not null
+      #append(current, found)
+      set current = current.[[parent]]
+    return found
+
+prose concept-shadow-including-inclusive-descendant: A shadow-including inclusive descendant is an object or one of its shadow-including descendants.
+
+  operation ShadowIncludingInclusiveDescendants(node)
+    return ShadowIncludingPreorder(node)
+
+prose concept-shadow-including-descendant: An object _A_ is a shadow-including descendant of an object _B_, if _A_ is a descendant of _B_, or _A_'s root is a shadow root and _A_'s root's host is a shadow-including inclusive descendant of _B_.
+
+  operation ShadowIncludingDescendants(node)
+    return #drop(ShadowIncludingPreorder(node), 1)
+
+# Creating objects.
+
+prose concept-node-document: Each node has an associated node document, set upon creation, that is a document.
+
+  operation NewNode(interface, realm, optional document)
+    let node = NewObjectImplementing(interface, realm)
+    if document is present then set node.[[node document]] = document
+    else set node.[[node document]] = node
+    return node
+
+prose concept-event-create: To create an event given _eventInterface_ (`Event` or an interface that inherits from it) and an optional _realm_ (a realm):
+
+  operation EventInitType(interface)
+    let I = interface
+    while #isEmpty(I.[[constructor operations]]) do set I = I.[[inherited interface]]
+    return I.[[constructor operations]][0].[[arguments]][1].[[type]]
+
+prose concept-event-initialize: To initialize _event_, given _type_, _bubbles_, and _cancelable_:
+
+  operation InitializeAttributes(event, attributes)
+    for each (name, value) in attributes
+      #setFieldNamed(event, name, value)
+
+prose create-a-document: To create a document that implements _interface_ (an interface), given _realm_ (a realm):
+
+  operation Inherits(interface, name)
+    if InclusiveInheritedInterfaces(interface) contains TheInterface(name) then return true
+    return false
+
+# What the objects have beside what `web whole` reads: sentences with a form of their own.
+
+prose eventtarget-event-listener-list: Each `EventTarget` object has an associated event listener list (a list of zero or more event listeners). It is initially the empty list.
+
+  fields EventTarget
+    [[event listener list]]: List of event listener default « »
+
+prose abortsignal-abort-algorithms: An `AbortSignal` object has associated abort algorithms, (a set of algorithms which are to be executed when it is aborted), which is initially empty.
+
+  fields AbortSignal
+    [[abort algorithms]]: List default « »
+
+prose concept-tree-participate: An object that participates in a tree has a parent, which is either null or an object, and has children, which is an ordered set of objects.
+
+  fields Node
+    [[parent]]: (null | Object) default null
+
+prose concept-tree-child: and has children, which is an ordered set of objects
+
+  fields Node
+    [[children]]: List of Object default « »
+
+prose registered-observer-list: Each node has a registered observer list (a list of zero or more registered observers), which is initially empty.
+
+  fields Node
+    [[registered observer list]]: List of registered observer default « »
+
+prose concept-document+3: Unless stated otherwise, a document's encoding is the utf-8 encoding, content type is *"application/xml"*, URL is *"about:blank"*, origin is an opaque origin, type is *"xml"*, mode is *"no-quirks"*, allow declarative shadow roots is false, and custom element registry is null.
+
+  operation initial Document(document)
+    set document.[[encoding]] = ~UTF-8~
+    set document.[[content type]] = "application/xml"
+    set document.[[URL]] = URLParser("about:blank")
+    set document.[[origin]] = opaque origin { }
+    set document.[[type]] = "xml"
+    set document.[[mode]] = "no-quirks"
+    set document.[[allow declarative shadow roots]] = false
+    set document.[[custom element registry]] = null
+    perform SetTheNodeDocumentOfADocument(document)
+
+prose concept-element-attribute: Elements also have an attribute list, which is a list exposed through a `NamedNodeMap`. Unless explicitly given when an element is created, its attribute list is empty.
+
+  fields Element
+    [[attribute list]]: List of Object with slot [[Attr]] default « »
+
+prose concept-cd-data: Each node inheriting from the `CharacterData` interface has an associated mutable string called data.
+
+  fields CharacterData
+    [[data]]: String default ""
+
+prose concept-pi-target: `ProcessingInstruction` nodes have an associated target.
+
+  fields ProcessingInstruction
+    [[target]]: String
+
+prose event-path: An event has an associated path. A path is a list of event path items.
+
+  fields Event
+    [[path]]: List of event path item default « »
+
+prose stop-propagation-flag: stop propagation flag
+
+  fields Event
+    [[stop propagation flag]]: Boolean default false
+
+prose stop-immediate-propagation-flag: stop immediate propagation flag
+
+  fields Event
+    [[stop immediate propagation flag]]: Boolean default false
+
+prose canceled-flag: canceled flag
+
+  fields Event
+    [[canceled flag]]: Boolean default false
+
+prose in-passive-listener-flag: in passive listener flag
+
+  fields Event
+    [[in passive listener flag]]: Boolean default false
+
+prose composed-flag: composed flag
+
+  fields Event
+    [[composed flag]]: Boolean default false
+
+prose initialized-flag: initialized flag
+
+  fields Event
+    [[initialized flag]]: Boolean default false
+
+prose dispatch-flag: dispatch flag
+
+  fields Event
+    [[dispatch flag]]: Boolean default false
+
+prose concept-mo-callback: A callback set on creation.
+
+  fields MutationObserver
+    [[callback]]: anything
+
+prose mutationobserver-creation-index: A creation index (a number) set on creation.
+
+  fields MutationObserver
+    [[creation index]]: integer
+
+prose mutationobserver-node-list: A node list (a list of weak references to nodes), which is initially empty.
+
+  fields MutationObserver
+    [[node list]]: List of Object with slot [[Node]] default « »
+
+prose mutationobserver-transient-node-set: A transient node set (a set of weak references to nodes), which is initially empty.
+
+  fields MutationObserver
+    [[transient node set]]: List of Object with slot [[Node]] default « »
+
+prose concept-mo-queue: A record queue (a queue of zero or more `MutationRecord` objects), which is initially empty.
+
+  fields MutationObserver
+    [[record queue]]: List of Object with slot [[MutationRecord]] default « »
+
+prose concept-traversal-active: Each `NodeIterator` and `TreeWalker` object has an associated boolean is active to avoid recursive invocations. It is initially false.
+
+  fields NodeIterator
+    [[is active]]: Boolean default false
+
+prose concept-traversal-active: Each `NodeIterator` and `TreeWalker` object has an associated boolean is active to avoid recursive invocations. It is initially false.
+
+  fields TreeWalker
+    [[is active]]: Boolean default false
+
+prose concept-traversal-root: Each `NodeIterator` and `TreeWalker` object also has an associated root (a node), a whatToShow (a bitmask), and a filter (a callback).
+
+  fields TreeWalker
+    [[root]]: Object with slot [[Node]]
+
+prose concept-traversal-whattoshow: Each `NodeIterator` and `TreeWalker` object also has an associated root (a node), a whatToShow (a bitmask), and a filter (a callback).
+
+  fields TreeWalker
+    [[whatToShow]]: integer
+
+prose concept-traversal-filter: Each `NodeIterator` and `TreeWalker` object also has an associated root (a node), a whatToShow (a bitmask), and a filter (a callback).
+
+  fields TreeWalker
+    [[filter]]: anything
+
+prose concept-traversal-root: Each `NodeIterator` and `TreeWalker` object also has an associated root (a node), a whatToShow (a bitmask), and a filter (a callback).
+
+  fields NodeIterator
+    [[root]]: Object with slot [[Node]]
+
+prose concept-traversal-whattoshow: Each `NodeIterator` and `TreeWalker` object also has an associated root (a node), a whatToShow (a bitmask), and a filter (a callback).
+
+  fields NodeIterator
+    [[whatToShow]]: integer
+
+prose concept-traversal-filter: Each `NodeIterator` and `TreeWalker` object also has an associated root (a node), a whatToShow (a bitmask), and a filter (a callback).
+
+  fields NodeIterator
+    [[filter]]: anything
+
+prose concept-node-document: Each node has an associated node document, set upon creation, that is a document.
+
+  fields Node
+    [[node document]]: Object with slot [[Document]]
+
+prose interface-domimplementation: User agents must create a `DOMImplementation` object whenever a document is created and associate it with that document.
+
+  fields DOMImplementation
+    [[associated Document]]: Object with slot [[Document]]
+
+prose concept-range-start: A range has two associated boundary points — a start and end.
+
+  fields AbstractRange
+    [[start]]: List
+
+prose concept-range-end: A range has two associated boundary points — a start and end.
+
+  fields AbstractRange
+    [[end]]: List
+
+prose dom-mutationrecord-type: The `type`, `target`, `addedNodes`, `removedNodes`, `previousSibling`, `nextSibling`, `attributeName`, `attributeNamespace`, and `oldValue` attributes must return the values they were initialized to.
+
+  fields MutationRecord
+    [[type]]: String
+
+prose dom-mutationrecord-target: The `type`, `target`, `addedNodes`, `removedNodes`, `previousSibling`, `nextSibling`, `attributeName`, `attributeNamespace`, and `oldValue` attributes must return the values they were initialized to.
+
+  fields MutationRecord
+    [[target]]: Object with slot [[Node]]
+
+prose dom-mutationrecord-addednodes: The `type`, `target`, `addedNodes`, `removedNodes`, `previousSibling`, `nextSibling`, `attributeName`, `attributeNamespace`, and `oldValue` attributes must return the values they were initialized to.
+
+  fields MutationRecord
+    [[addedNodes]]: Object with slot [[NodeList]]
+
+prose dom-mutationrecord-removednodes: The `type`, `target`, `addedNodes`, `removedNodes`, `previousSibling`, `nextSibling`, `attributeName`, `attributeNamespace`, and `oldValue` attributes must return the values they were initialized to.
+
+  fields MutationRecord
+    [[removedNodes]]: Object with slot [[NodeList]]
+
+prose dom-mutationrecord-previoussibling: The `type`, `target`, `addedNodes`, `removedNodes`, `previousSibling`, `nextSibling`, `attributeName`, `attributeNamespace`, and `oldValue` attributes must return the values they were initialized to.
+
+  fields MutationRecord
+    [[previousSibling]]: null | Object with slot [[Node]]
+
+prose dom-mutationrecord-nextsibling: The `type`, `target`, `addedNodes`, `removedNodes`, `previousSibling`, `nextSibling`, `attributeName`, `attributeNamespace`, and `oldValue` attributes must return the values they were initialized to.
+
+  fields MutationRecord
+    [[nextSibling]]: null | Object with slot [[Node]]
+
+prose dom-mutationrecord-attributename: The `type`, `target`, `addedNodes`, `removedNodes`, `previousSibling`, `nextSibling`, `attributeName`, `attributeNamespace`, and `oldValue` attributes must return the values they were initialized to.
+
+  fields MutationRecord
+    [[attributeName]]: null | String
+
+prose dom-mutationrecord-attributenamespace: The `type`, `target`, `addedNodes`, `removedNodes`, `previousSibling`, `nextSibling`, `attributeName`, `attributeNamespace`, and `oldValue` attributes must return the values they were initialized to.
+
+  fields MutationRecord
+    [[attributeNamespace]]: null | String
+
+prose dom-mutationrecord-oldvalue: The `type`, `target`, `addedNodes`, `removedNodes`, `previousSibling`, `nextSibling`, `attributeName`, `attributeNamespace`, and `oldValue` attributes must return the values they were initialized to.
+
+  fields MutationRecord
+    [[oldValue]]: null | String
+
+prose dom-event-bubbles: The `bubbles` and `cancelable` attributes must return the values they were initialized to.
+
+  fields Event
+    [[bubbles]]: Boolean
+
+prose dom-event-cancelable: The `bubbles` and `cancelable` attributes must return the values they were initialized to.
+
+  fields Event
+    [[cancelable]]: Boolean
+
+prose dom-event-timestamp: The `timeStamp` attribute must return the value it was initialized to.
+
+  fields Event
+    [[timeStamp]]: Number
+
+prose dom-customevent-detail: The `detail` attribute must return the value it was initialized to.
+
+  fields CustomEvent
+    [[detail]]: language value
+
+# Events (§2).
+
+prose get-the-parent: Each `EventTarget` object also has an associated get the parent algorithm, which takes _event_ (an event), and returns an `EventTarget` object. Unless specified otherwise it returns null.
+
+  operation GetTheParent(object, event)
+    if object is an Object with slot [[Document]] then return GetTheParentOfADocument(object, event)
+    if object is an Object with slot [[ShadowRoot]] then return GetTheParentOfAShadowRoot(object, event)
+    if object is an Object with slot [[Node]] then return GetTheParentOfANode(object, event)
+    for each steps in TheAlgorithmsOfAllTexts("get the parent")
+      let parent = steps.(object, event)
+      if parent is not null then return parent
+    return null
+
+prose concept-document+8: A document's get the parent algorithm, given _event_, returns null if _event_'s `type` attribute value is *"load"* or document does not have a browsing context; otherwise the document's relevant global object.
+
+  operation GetTheParentOfADocument(document, event)
+    if event.[[type]] is "load" or HasABrowsingContext(document) is false then return null
+    return document.[[Realm]].[[GlobalObject]]
+
+helper concept-document+8: whether a document has a browsing context, which HTML gives it (§7.3.2.1); no step of this text does
+
+  operation HasABrowsingContext(document)
+    if document has slot [[browsing context]] and document.[[browsing context]] is not null then return true
+    return false
+
+clause retarget: To retarget _A_ (an object) against _B_ (an object), repeat these steps until they return an object:
+
+  operation Retarget(A, B)
+    if A is not an Object with slot [[Node]] or Root(A) is not an Object with slot [[ShadowRoot]] or B is an Object with slot [[Node]] and IsShadowIncludingInclusiveAncestor(Root(A), B) is true then return A
+    return Retarget(Root(A).[[host]], B)
+
+prose event-path: An event path item is a struct
+
+  operation ItemPreceding(item, path)
+    return path[#indexOf(path, item) - 1]
+
+prose concept-event-listener-invoke: To invoke, given _pathItem_ (an event path item), _event_ (an event), _phase_ (a string), and an optional _legacyOutputDidListenersThrowFlag_:
+
+  operation LegacyEventType(type)
+    if type is "animationend" then return "webkitAnimationEnd"
+    if type is "animationiteration" then return "webkitAnimationIteration"
+    if type is "animationstart" then return "webkitAnimationStart"
+    if type is "transitionend" then return "webkitTransitionEnd"
+    return ~empty~
+
+prose event-listener-callback: callback (null or an `EventListener` object)
+
+  operation SameCallback(a, b)
+    if a is null or b is null then
+      if a is b then return true
+      return false
+    if a.[[object]] is b.[[object]] then return true
+    return false
+
+prose concept-event-listener-inner-invoke: To inner invoke, given _event_ (an event), _listeners_ (a list of event listeners), _phase_ (a string), _invocationTargetInShadowTree_ (a boolean), and an optional _legacyOutputDidListenersThrowFlag_:
+
+  operation IsWindowOfInactiveDocument(global)
+    if global is an Object with slot [[Window]] and IsFullyActive(global.[[associated Document]]) is false then return true
+    return false
+
+prose abortsignal-aborted: An `AbortSignal` object is aborted when its abort reason is not undefined.
+
+  operation IsAborted(signal)
+    if signal.[[abort reason]] is undefined then return false
+    return true
+
+prose concept-event-constructor-ext: Specifications may define event constructing steps for all or some events. The algorithm is passed _event_ (an event) and _eventInitDict_ (an `EventInit`) as indicated in the inner event creation steps.
+
+  operation RunTheEventConstructingSteps(event, eventInitDict)
+    for each steps in TheAlgorithmsOfAllTexts("event constructing steps")
+      perform steps.(event, eventInitDict)
+
+prose dom-event-composed: The `composed` getter steps are to return true if this's composed flag is set; otherwise false.
+
+  operation InitializeTheAttribute(event, member, value)
+    if member is "composed" then set event.[[composed flag]] = value; return ~unused~
+    if HasAnAttributeNamed(event, member) is true then #setFieldNamed(event, member, value)
+
+helper inner-event-creation-steps: “If _event_ has an attribute whose identifier is _member_”: one that its interface or an inherited one declares, those of their mixins among them. What an attribute gives is in the slot of the same name
+
+  operation HasAnAttributeNamed(object, identifier)
+    for each interface in InclusiveInheritedInterfaces(object.[[PrimaryInterface]])
+      if some attribute in interface.[[regular attributes]] satisfies (attribute.[[identifier]] is identifier) then return true
+    return false
+
+# Slots and shadow trees (§4.2.2). A slot is an object of HTML's `HTMLSlotElement` (`IsSlot`), and a slottable one of the mixin `Slottable`. An element can be both, and it has a name as each of them.
+
+prose slot-name: A slot has an associated name (a string). Unless stated otherwise it is the empty string.
+
+  fields HTMLSlotElement
+    [[slot name]]: String default ""
+
+prose slot-assigned-nodes: A slot has an associated assigned nodes (a list of slottables). Unless stated otherwise it is empty.
+
+  fields HTMLSlotElement
+    [[assigned nodes]]: List of Object with slot [[Node]] default « »
+
+prose slotable-name: A slottable has an associated name (a string). Unless stated otherwise it is the empty string.
+
+  fields Slottable
+    [[slottable name]]: String default ""
+
+prose slotable-assigned-slot: A slottable has an associated assigned slot (null or a slot). Unless stated otherwise it is null.
+
+  fields Slottable
+    [[assigned slot]]: (null | Object with slot [[HTMLSlotElement]]) default null
+
+prose slottable-manual-slot-assignment: A slottable has an associated manual slot assignment (null or a slot). Unless stated otherwise, it is null.
+
+  fields Slottable
+    [[manual slot assignment]]: (null | Object with slot [[HTMLSlotElement]]) default null
+
+prose slotable-assigned: A slottable is assigned if its assigned slot is non-null.
+
+  operation IsAssigned(node)
+    if node has slot [[assigned slot]] and node.[[assigned slot]] is not null then return true
+    return false
+
+prose concept-slotable: `Element` and `Text` nodes are slottables.
+
+  operation IsSlottable(node)
+    if node is an Object with slot [[Element]] or node is an Object with slot [[Text]] then return true
+    return false
+
+prose element-shadow-host: An element is a shadow host if its shadow root is non-null.
+
+  operation IsShadowHost(node)
+    if node has slot [[shadow root]] and node.[[shadow root]] is not null then return true
+    return false
+
+helper find-a-slot: “_slottable_'s parent's shadow root”: a parent that is no element, a document or a fragment, has none
+
+  operation TheShadowRootOf(node)
+    if node is an Object with slot [[Element]] then return node.[[shadow root]]
+    return null
+
+prose concept-shadow-tree: A shadow tree is a node tree whose root is a shadow root.
+
+  operation IsInAShadowTree(node)
+    if node is an Object with slot [[Node]] and Root(node) is an Object with slot [[ShadowRoot]] then return true
+    return false
+
+# Live ranges and iterators (§5, §6). The agent has a List of each: an object of either kind is in it from its creation on. That keeps it, too, and only a page that waits for garbage could tell.
+
+helper concept-live-range: every live range that the agent has, in a List of its own, so that the steps that change a tree can go through them
+
+  fields similar-origin window agent
+    [[live ranges]]: List default « »
+
+prose concept-live-range: Objects implementing the `Range` interface are known as live ranges.
+
+  operation LiveRanges()
+    return #agentRecord().[[live ranges]]
+
+helper concept-live-range: a live range is in the agent's list as soon as there is one, whoever creates it
+
+  operation initial Range(range)
+    #append(range, #agentRecord().[[live ranges]])
+
+helper nodeiterator-pre-removing-steps: every `NodeIterator` object that the agent has, in a List of its own, for their pre-remove steps
+
+  fields similar-origin window agent
+    [[node iterators]]: List default « »
+
+helper nodeiterator-pre-removing-steps: a `NodeIterator` object is in the agent's list as soon as there is one
+
+  operation initial NodeIterator(iterator)
+    #append(iterator, #agentRecord().[[node iterators]])
+
+prose nodeiterator-pre-removing-steps: The `NodeIterator` pre-remove steps given _nodeIterator_ (a `NodeIterator` object) and _toBeRemovedNode_ (a node), are:
+
+  operation NodeIterators()
+    return #agentRecord().[[node iterators]]
+
+# Mutation observers (§4.3).
+
+prose registered-observer-list: Each node has a registered observer list (a list of zero or more registered observers), which is initially empty.
+
+  operation RegisteredObserversOf(nodes)
+    let found = « »
+    for each node in nodes
+      for each registered in node.[[registered observer list]]
+        #append(registered, found)
+    return found
+
+clause queue-a-tree-mutation-record: To queue a tree mutation record for _target_ given _addedNodes_, _removedNodes_, _previousSibling_, and _nextSibling_:
+
+  operation QueueATreeMutationRecord(target, addedNodes, removedNodes, previousSibling, nextSibling)
+    assert not #isEmpty(addedNodes) or not #isEmpty(removedNodes)
+    perform QueueAMutationRecord("childList", target, null, null, null, addedNodes, removedNodes, previousSibling, nextSibling)
+
+# Attributes (§4.9).
+
+prose concept-element-attributes-get-by-name: To get an attribute by name given _qualifiedName_ (a string) and _element_ (an element):
+
+  operation FirstAttributeNamed(element, qualifiedName)
+    for each attribute in element.[[attribute list]]
+      if QualifiedName(attribute) is qualifiedName then return attribute
+    return null
+
+prose concept-element-attributes-get-by-namespace: To get an attribute by namespace and local name given _namespace_ (null or a string), _localName_ (a string), and _element_ (an element):
+
+  operation AttributeWith(element, namespace, localName)
+    for each attribute in element.[[attribute list]]
+      if attribute.[[namespace]] is namespace and attribute.[[local name]] is localName then return attribute
+    return null
+
+prose dom-node-textcontent+3: if the given value is null, act as if it was the empty string instead
+
+  operation NullToEmptyString(value)
+    if value is null then return ""
+    return value
+
+prose concept-attribute: `Attr` nodes are simply known as attributes.
+
+  operation SetNodeDocumentOfAttributes(element, document)
+    for each attribute in element.[[attribute list]]
+      set attribute.[[node document]] = document
+
+prose concept-element-custom: An element whose custom element state is *"custom"* is said to be custom.
+
+  operation IsCustom(node)
+    if node has slot [[custom element state]] and node.[[custom element state]] is "custom" then return true
+    return false
+
+prose valid-attribute-local-name: A string is a valid attribute local name if its length is at least 1 and it does not contain ASCII whitespace, U+0000 NULL, U+002F (/), U+003D (=), or U+003E (>).
+
+  operation IsAValidAttributeLocalName(name)
+    if #stringLength(name) is 0 then return false
+    if ContainsAnyCodeUnitOf(name, « 9, 0xA, 0xC, 0xD, 0x20, 0, 0x2F, 0x3D, 0x3E ») is true then return false
+    return true
+
+clause valid-element-local-name: A string _name_ is a valid element local name if the following steps return true:
+
+  operation IsAValidElementLocalName(name)
+    if #stringLength(name) is 0 then return false
+    if IsAnASCIIAlpha(#numericValue(#codeUnitAt(name, 0))) is true then
+      if ContainsAnyCodeUnitOf(name, « 9, 0xA, 0xC, 0xD, 0x20, 0, 0x2F, 0x3E ») is true then return false
+      return true
+    if not (#numericValue(#codeUnitAt(name, 0)) is one of (0x3A, 0x5F) or #numericValue(#codeUnitAt(name, 0)) >= 0x80) then return false
+    if HasOnlyNameCodePoints(name) is false then return false
+    return true
+
+prose valid-element-local-name: A string _name_ is a valid element local name if the following steps return true:
+
+  operation HasOnlyNameCodePoints(name)
+    let i = 1
+    while i < #stringLength(name)
+      let unit = #numericValue(#codeUnitAt(name, i))
+      if not (IsAnASCIIAlpha(unit) is true or unit >= 0x30 and unit <= 0x39 or unit is one of (0x2D, 0x2E, 0x3A, 0x5F) or unit >= 0x80) then return false
+      set i = i + 1
+    return true
+
+# Ranges (§5). A boundary point is a tuple, and a range gets a new one whenever its start or its end changes.
+
+prose concept-range-start-node: For convenience, a range's start node is its start's node, its start offset is its start's offset, its end node is its end's node, and its end offset is its end's offset.
+
+  operation StartNode(range)
+    return range.[[start]][0]
+
+prose concept-range-start-offset: For convenience, a range's start node is its start's node, its start offset is its start's offset, its end node is its end's node, and its end offset is its end's offset.
+
+  operation StartOffset(range)
+    return range.[[start]][1]
+
+prose concept-range-end-node: For convenience, a range's start node is its start's node, its start offset is its start's offset, its end node is its end's node, and its end offset is its end's offset.
+
+  operation EndNode(range)
+    return range.[[end]][0]
+
+prose concept-range-end-offset: For convenience, a range's start node is its start's node, its start offset is its start's offset, its end node is its end's node, and its end offset is its end's offset.
+
+  operation EndOffset(range)
+    return range.[[end]][1]
+
+prose concept-range-root: The root of a live range is the root of its start node.
+
+  operation RootOfARange(range)
+    return Root(StartNode(range))
+
+prose contained: A node _node_ is contained in a live range _range_ if _node_'s root is _range_'s root, and (_node_, 0) is after _range_'s start, and (_node_, _node_'s length) is before _range_'s end.
+
+  operation IsContained(node, range)
+    if Root(node) is not RootOfARange(range) then return false
+    if PositionOfABoundaryPoint(node, 0, StartNode(range), StartOffset(range)) is not ~after~ then return false
+    if PositionOfABoundaryPoint(node, NodeLength(node), EndNode(range), EndOffset(range)) is ~before~ then return true
+    return false
+
+prose partially-contained: A node is partially contained in a live range if it's an inclusive ancestor of the live range's start node but not its end node, or vice versa.
+
+  operation IsPartiallyContained(node, range)
+    if IsInclusiveAncestor(node, StartNode(range)) is IsInclusiveAncestor(node, EndNode(range)) then return false
+    return true
+
+# Trees (§1.1).
+
+prose concept-tree-descendant: An object _A_ is called a descendant of an object _B_, if either _A_ is a child of _B_ or _A_ is a child of an object _C_ that is a descendant of _B_.
+
+  operation IsDescendant(A, B)
+    if IsAChild(A, B) is true then return true
+    if A.[[parent]] is null then return false
+    return IsDescendant(A.[[parent]], B)
+
+prose concept-tree-ancestor: An object _A_ is called an ancestor of an object _B_ if and only if _B_ is a descendant of _A_.
+
+  operation IsAncestor(A, B)
+    return IsDescendant(B, A)
+
+prose concept-tree-inclusive-descendant: An inclusive descendant is an object or one of its descendants.
+
+  operation IsInclusiveDescendant(A, B)
+    if A is B then return true
+    return IsDescendant(A, B)
+
+prose concept-tree-preceding: An object _A_ is preceding an object _B_ if _A_ and _B_ are in the same tree and _A_ comes before _B_ in tree order.
+
+  operation IsPreceding(A, B)
+    if Root(A) is not Root(B) or A is B then return false
+    for each object in InclusiveDescendants(Root(A))
+      if object is A then return true
+      if object is B then return false
+    return false
+
+prose concept-tree-following: An object _A_ is following an object _B_ if _A_ and _B_ are in the same tree and _A_ comes after _B_ in tree order.
+
+  operation IsFollowing(A, B)
+    return IsPreceding(B, A)
+
+prose concept-tree-index: The index of an object is its number of preceding siblings, or 0 if it has none.
+
+  operation Index(object)
+    if object.[[parent]] is null then return 0
+    return #indexOf(object.[[parent]].[[children]], object)
+
+prose concept-shadow-including-descendant: An object _A_ is a shadow-including descendant of an object _B_, if _A_ is a descendant of _B_, or _A_'s root is a shadow root and _A_'s root's host is a shadow-including inclusive descendant of _B_.
+
+  operation IsShadowIncludingDescendant(A, B)
+    if IsDescendant(A, B) is true then return true
+    if Root(A) is not an Object with slot [[ShadowRoot]] then return false
+    return IsShadowIncludingInclusiveAncestor(B, Root(A).[[host]])

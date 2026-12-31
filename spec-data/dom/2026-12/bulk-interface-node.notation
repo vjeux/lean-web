@@ -1,0 +1,197 @@
+clause dom-node-baseuri: The `baseURI` getter steps are:
+
+  operation get Node.baseURI(thisObject)
+    let baseURL = GetTheBaseURL(thisObject.[[node document]])
+    if baseURL is null then set baseURL = thisObject.[[node document]].[[URL]]
+    return URLSerializer(baseURL)
+
+clause dom-node-nodevalue+1: The `nodeValue` setter steps are to, if the given value is null, act as if it was the empty string instead, and then do as described below, switching on the interface this implements:
+
+  operation SetTheNodeValue(thisObject, givenValue): normal | throw
+    if thisObject is an Object with slot [[Attr]] then
+      perform ? SetAnExistingAttributeValue(thisObject, givenValue)
+    else if thisObject is an Object with slot [[CharacterData]] then
+      perform ? ReplaceData(thisObject, 0, NodeLength(thisObject), givenValue)
+    else
+      note "nothing"
+
+clause dom-node-normalize: The `normalize()` method steps are to run these steps for each descendant exclusive `Text` node _node_ of this, in tree order:
+
+  operation NormalizeATextNode(node): normal | throw
+    if IsEmptyNode(node) is true then perform Remove(node); return ~unused~
+    let previousSibling = PreviousSibling(node)
+    if IsAnExclusiveTextNode(previousSibling) is false then return ~unused~
+    let length = NodeLength(previousSibling)
+    perform ? ReplaceData(previousSibling, length, 0, node.[[data]])
+    for each range in LiveRanges() do if StartNode(range) is node then set range.[[start]] = « previousSibling, length + StartOffset(range) »
+    for each range in LiveRanges() do if EndNode(range) is node then set range.[[end]] = « previousSibling, length + EndOffset(range) »
+    for each range in LiveRanges() do if StartNode(range) is node.[[parent]] and StartOffset(range) is Index(node) then set range.[[start]] = « previousSibling, length »
+    for each range in LiveRanges() do if EndNode(range) is node.[[parent]] and EndOffset(range) is Index(node) then set range.[[end]] = « previousSibling, length »
+    perform Remove(node)
+
+clause concept-node-clone: To clone a node given _node_ (a node), _document_ (a document) with default _node_'s node document, _subtree_ (a boolean) with default false, _parent_ (a node or null) with default null, _fallbackRegistry_ (null or a `CustomElementRegistry` object) with default null, and _excludeDescendant_ (null or an algorithm that takes a node and returns a boolean) with default null:
+
+  operation CloneANode(node, optional document = node.[[node document]], optional subtree = false, optional parent = null, optional fallbackRegistry = null, optional excludeDescendant = null): normal | throw
+    assert node is not an Object with slot [[Document]] or node is document
+    let copy = CloneASingleNode(node, document, fallbackRegistry)
+    perform RunTheCloningSteps(node, copy, subtree)
+    if parent is not null then perform ? AppendNode(copy, parent)
+    if subtree is true then
+      let childFallbackRegistry = fallbackRegistry
+      if node is an Object with slot [[Element]] and node.[[custom element registry]] is null and node.[[keep custom element registry null]] is true then set childFallbackRegistry = null
+      perform ? CloneTheChildren(node, copy, document, childFallbackRegistry, excludeDescendant)
+    if node is an Object with slot [[Element]] and IsShadowHost(node) is true and node.[[shadow root]].[[clonable]] is true then
+      assert IsShadowHost(copy) is false
+      let shadowRootRegistry = node.[[shadow root]].[[custom element registry]]
+      if IsAGlobalCustomElementRegistry(shadowRootRegistry) is true then set shadowRootRegistry = EffectiveGlobalCustomElementRegistry(document.[[custom element registry]])
+      perform ? AttachAShadowRoot(copy, node.[[shadow root]].[[mode]], node.[[shadow root]].[[delegates focus]], node.[[shadow root]].[[serializable]], node.[[shadow root]].[[slot assignment]], true, shadowRootRegistry)
+      set copy.[[shadow root]].[[declarative]] = node.[[shadow root]].[[declarative]]
+      set copy.[[shadow root]].[[keep custom element registry null]] = node.[[shadow root]].[[keep custom element registry null]]
+      perform ? CloneTheChildren(node.[[shadow root]], copy.[[shadow root]], document, ~not given~, excludeDescendant)
+    return copy
+
+clause clone-the-children: To clone the children of _node_ (a node) into _parent_ (a node), given _document_ (a document) with default _node_'s node document, _fallbackRegistry_ (null or a `CustomElementRegistry` object) with default null, and _excludeDescendant_ (null or an algorithm that takes a node and returns a boolean) with default null:
+
+  operation CloneTheChildren(node, parent, optional document = node.[[node document]], optional fallbackRegistry = null, optional excludeDescendant = null): normal | throw
+    for each child in #copy(node.[[children]])
+      if excludeDescendant is not null and excludeDescendant.(child) is true then continue
+      perform ? CloneANode(child, document, true, parent, fallbackRegistry, excludeDescendant)
+
+clause clone-a-single-node: To clone a single node given _node_ (a node), _document_ (a document), and _fallbackRegistry_ (null or a `CustomElementRegistry` object):
+
+  operation CloneASingleNode(node, document, fallbackRegistry)
+    let copy = null
+    if node is an Object with slot [[Element]] then
+      let registry = node.[[custom element registry]]
+      if registry is null and node.[[keep custom element registry null]] is false then set registry = fallbackRegistry
+      if IsAGlobalCustomElementRegistry(registry) is true then set registry = EffectiveGlobalCustomElementRegistry(document.[[custom element registry]])
+      set copy = CreateAnElement(document, node.[[local name]], node.[[namespace]], node.[[namespace prefix]], node.[[is value]], false, registry)
+      set copy.[[keep custom element registry null]] = node.[[keep custom element registry null]]
+      for each attribute in node.[[attribute list]]
+        let copyAttribute = CloneASingleNode(attribute, document, null)
+        perform AppendAnAttribute(copyAttribute, copy)
+    else if node is an Object with slot [[Document]] then set copy = CreateADocument(TheInterfaceOf(node), document.[[Realm]])
+    else set copy = CreateANode(TheInterfaceOf(node), document)
+    in parts
+      if node is an Object with slot [[Document]] then
+        set copy.[[encoding]] = node.[[encoding]]; set copy.[[content type]] = node.[[content type]]; set copy.[[URL]] = node.[[URL]]; set copy.[[origin]] = node.[[origin]]; set copy.[[type]] = node.[[type]]; set copy.[[mode]] = node.[[mode]]; set copy.[[allow declarative shadow roots]] = node.[[allow declarative shadow roots]]
+        set copy.[[base URL override]] = GetTheBaseURL(node)
+        if node.[[custom element registry]] is not null and node.[[custom element registry]].[[is scoped]] is true then set copy.[[custom element registry]] = node.[[custom element registry]]
+      else if node is an Object with slot [[DocumentType]] then
+        set copy.[[name]] = node.[[name]]; set copy.[[public ID]] = node.[[public ID]]; set copy.[[system ID]] = node.[[system ID]]
+      else if node is an Object with slot [[Attr]] then
+        set copy.[[namespace]] = node.[[namespace]]; set copy.[[namespace prefix]] = node.[[namespace prefix]]; set copy.[[local name]] = node.[[local name]]; set copy.[[value]] = node.[[value]]
+      else if node is an Object with slot [[Text]] or node is an Object with slot [[Comment]] then
+        set copy.[[data]] = node.[[data]]
+      else if node is an Object with slot [[ProcessingInstruction]] then
+        set copy.[[target]] = node.[[target]]; set copy.[[data]] = node.[[data]]
+        perform UpdateAttributesFromData(copy)
+      else
+        note "nothing"
+    assert copy is an Object with slot [[Node]]
+    if node is an Object with slot [[Document]] then set document = copy
+    set copy.[[node document]] = document
+    return copy
+
+clause dom-node-clonenode: The `cloneNode`(_subtree_) method steps are:
+
+  operation Node.cloneNode(thisObject, subtree)
+    if thisObject is an Object with slot [[ShadowRoot]] then return ThrowCompletion(NewDOMException("NotSupportedError"))
+    return ? CloneANode(thisObject, ~not given~, subtree)
+
+clause interface-node/15: The following are equal, switching on the interface _A_ implements:
+
+  operation AreEqualSwitchingOnTheInterface(A, B)
+    if A is an Object with slot [[DocumentType]] then
+      if A.[[name]] is B.[[name]] and A.[[public ID]] is B.[[public ID]] and A.[[system ID]] is B.[[system ID]] then return true else return false
+    else if A is an Object with slot [[Element]] then
+      if A.[[namespace]] is B.[[namespace]] and A.[[namespace prefix]] is B.[[namespace prefix]] and A.[[local name]] is B.[[local name]] and #listLength(A.[[attribute list]]) = #listLength(B.[[attribute list]]) then return true else return false
+    else if A is an Object with slot [[Attr]] then
+      if A.[[namespace]] is B.[[namespace]] and A.[[local name]] is B.[[local name]] and A.[[value]] is B.[[value]] then return true else return false
+    else if A is an Object with slot [[ProcessingInstruction]] then
+      if A.[[target]] is B.[[target]] and A.[[data]] is B.[[data]] then return true else return false
+    else if A is an Object with slot [[Text]] or A is an Object with slot [[Comment]] then
+      if A.[[data]] is B.[[data]] then return true else return false
+    else
+      return true
+
+clause dom-node-comparedocumentposition: The `compareDocumentPosition`(_other_) method steps are:
+
+  operation Node.compareDocumentPosition(thisObject, other)
+    if thisObject is other then return 0
+    let node1 = other; let node2 = thisObject
+    let attr1 = null; let attr2 = null
+    if node1 is an Object with slot [[Attr]] then set attr1 = node1; set node1 = attr1.[[element]]
+    if node2 is an Object with slot [[Attr]] then
+      set attr2 = node2; set node2 = attr2.[[element]]
+      if attr1 is not null and node1 is not null and node2 is node1 then
+        for each attr in node2.[[attribute list]]
+          if AreEqualNodes(attr, attr1) is true then return 0x20 + 0x02
+          if AreEqualNodes(attr, attr2) is true then return 0x20 + 0x04
+    if node1 is null or node2 is null or Root(node1) is not Root(node2) then return 0x01 + 0x20 + AnOrderOfDisconnectedNodes(node1, node2)
+    if IsAncestor(node1, node2) is true and attr1 is null or node1 is node2 and attr2 is not null then return 0x08 + 0x02
+    if IsDescendant(node1, node2) is true and attr2 is null or node1 is node2 and attr1 is not null then return 0x10 + 0x04
+    if IsPreceding(node1, node2) is true then return 0x02
+    return 4
+
+clause locate-a-namespace-prefix: To locate a namespace prefix for _element_ given _namespace_:
+
+  operation LocateANamespacePrefix(element, namespace)
+    if element.[[namespace]] is namespace and element.[[namespace prefix]] is not null then return element.[[namespace prefix]]
+    if some a in element.[[attribute list]] satisfies (a.[[namespace prefix]] is "xmlns" and a.[[value]] is namespace) then return (the a in element.[[attribute list]] satisfying (a.[[namespace prefix]] is "xmlns" and a.[[value]] is namespace)).[[local name]]
+    if ParentElement(element) is not null then return LocateANamespacePrefix(ParentElement(element), namespace)
+    return null
+
+clause locate-a-namespace: To locate a namespace for _node_ given _prefix_, switch on the interface _node_ implements:
+
+  operation LocateANamespace(node, prefix)
+    if node is an Object with slot [[Element]] then
+      if prefix is "xml" then return "http://www.w3.org/XML/1998/namespace"
+      if prefix is "xmlns" then return "http://www.w3.org/2000/xmlns/"
+      if node.[[namespace]] is not null and node.[[namespace prefix]] is prefix then return node.[[namespace]]
+      if some a in node.[[attribute list]] satisfies (a.[[namespace]] is "http://www.w3.org/2000/xmlns/" and (a.[[namespace prefix]] is "xmlns" and a.[[local name]] is prefix or prefix is null and a.[[namespace prefix]] is null and a.[[local name]] is "xmlns")) then return EmptyStringToNull((the a in node.[[attribute list]] satisfying (a.[[namespace]] is "http://www.w3.org/2000/xmlns/" and (a.[[namespace prefix]] is "xmlns" and a.[[local name]] is prefix or prefix is null and a.[[namespace prefix]] is null and a.[[local name]] is "xmlns"))).[[value]])
+      if ParentElement(node) is null then return null
+      return LocateANamespace(ParentElement(node), prefix)
+    else if node is an Object with slot [[Document]] then
+      if DocumentElement(node) is null then return null
+      return LocateANamespace(DocumentElement(node), prefix)
+    else if node is an Object with slot [[DocumentType]] or node is an Object with slot [[DocumentFragment]] then
+      return null
+    else if node is an Object with slot [[Attr]] then
+      if node.[[element]] is null then return null
+      return LocateANamespace(node.[[element]], prefix)
+    else
+      if ParentElement(node) is null then return null
+      return LocateANamespace(ParentElement(node), prefix)
+
+clause dom-node-lookupprefix: The `lookupPrefix`(_namespace_) method steps are:
+
+  operation Node.lookupPrefix(thisObject, namespace)
+    if namespace is null or namespace is "" then return null
+    in parts
+      if thisObject is an Object with slot [[Element]] then
+        return LocateANamespacePrefix(thisObject, namespace)
+      else if thisObject is an Object with slot [[Document]] then
+        if DocumentElement(thisObject) is null then return null
+        return LocateANamespacePrefix(DocumentElement(thisObject), namespace)
+      else if thisObject is an Object with slot [[DocumentType]] or thisObject is an Object with slot [[DocumentFragment]] then
+        return null
+      else if thisObject is an Object with slot [[Attr]] then
+        if thisObject.[[element]] is null then return null
+        return LocateANamespacePrefix(thisObject.[[element]], namespace)
+      else
+        if ParentElement(thisObject) is null then return null
+        return LocateANamespacePrefix(ParentElement(thisObject), namespace)
+
+clause dom-node-lookupnamespaceuri: The `lookupNamespaceURI`(_prefix_) method steps are:
+
+  operation Node.lookupNamespaceURI(thisObject, prefix)
+    if prefix is "" then set prefix = null
+    return LocateANamespace(thisObject, prefix)
+
+clause dom-node-isdefaultnamespace: The `isDefaultNamespace`(_namespace_) method steps are:
+
+  operation Node.isDefaultNamespace(thisObject, namespace)
+    if namespace is "" then set namespace = null
+    let defaultNamespace = LocateANamespace(thisObject, null)
+    if defaultNamespace is namespace then return true else return false

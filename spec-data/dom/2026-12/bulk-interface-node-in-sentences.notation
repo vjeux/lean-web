@@ -1,0 +1,29 @@
+clause dom-node-getrootnode: The `getRootNode`(_options_) method steps are to
+
+  operation Node.getRootNode(thisObject, options)
+    if options["composed"] is true then return ShadowIncludingRoot(thisObject) else return Root(thisObject)
+
+clause interface-node/prose-29: The `textContent` setter steps are to,
+
+  operation set Node.textContentOfInterfaceNodeProse29(thisObject, givenValue)
+    perform ? SetTextContent(thisObject, NullToEmptyString(givenValue))
+
+clause dom-node-isequalnode: The `isEqualNode`(_otherNode_) method steps are to
+
+  operation Node.isEqualNode(thisObject, otherNode)
+    if otherNode is not null and AreEqualNodes(thisObject, otherNode) is true then return true else return false
+
+clause dom-node-issamenode: The `isSameNode`(_otherNode_) method steps are to
+
+  operation Node.isSameNode(thisObject, otherNode)
+    if otherNode is thisObject then return true else return false
+
+clause dom-node-contains: The `contains`(_other_) method steps are to
+
+  operation Node.contains(thisObject, other)
+    if other is not null and IsInclusiveDescendant(other, thisObject) is true then return true else return false
+
+clause dom-node-replacechild: The `replaceChild`(_node_, _child_) method steps are to
+
+  operation Node.replaceChild(thisObject, node, child)
+    return ? ReplaceInDom(child, node, thisObject)

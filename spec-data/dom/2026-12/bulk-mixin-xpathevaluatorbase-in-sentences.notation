@@ -1,0 +1,4 @@
+clause dom-xpathevaluatorbase-creatensresolver: The `createNSResolver`(_nodeResolver_) method steps are to
+
+  operation XPathEvaluatorBase.createNSResolver(thisObject, nodeResolver)
+    return nodeResolver

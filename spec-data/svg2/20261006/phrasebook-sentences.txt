@@ -28,6 +28,7 @@ NumericPrecisionImplementationNotes: no steps
 TransformMode: no steps
 syntax/1: no steps
 AssignToDOMPoint: operation AfterAssigningToAnAttributeOfAnSVGPoint(thisObject)
+ElementsInTheSVGDOM/requirement-2: operation ElementInterfaceInTheSVGNamespace(name)
 BoundingBoxes/1: operation ComputeABoundingBox(element, space, fill, stroke, markers, clipped)
 ComputingAViewportsTransform: operation ComputeTheEquivalentTransformOfAnSVGViewport(element)
 ConditionalProcessingSystemLanguageAttribute: operation EvaluateTheSystemLanguageAttribute(V)

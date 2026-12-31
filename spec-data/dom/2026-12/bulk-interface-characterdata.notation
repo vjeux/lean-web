@@ -1,0 +1,7 @@
+clause concept-cd-substring: To substring data of _node_ (a node) given _offset_ (an integer) and _count_ (an integer):
+
+  operation SubstringData(node, offset, count): normal | throw
+    let length = NodeLength(node)
+    if offset > length then return ThrowCompletion(NewDOMException("IndexSizeError"))
+    if offset + count > length then return #substringFrom(node.[[data]], offset)
+    return #substring(node.[[data]], offset, offset + count)

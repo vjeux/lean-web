@@ -19,7 +19,6 @@ ActivatesAHyperlink: ProcessAUserInterfaceEvent
 AddARangeToTheSelectionOf: SVGTextContentElement.selectSubString
 AnEmptyShape: ComputeTheShapeOfTheStroke, TheCapShape, TheLineJoinShape
 ApplyTheDynamicPseudoClassesOf: ProcessAUserInterfaceEvent
-AttributeWith: ComputeTheShapeOfTheStroke, SetTheURLOfAnSVGAElement, UpdateHrefOfAnSVGAElement
 BaseValOf: ReserializeAReflectedContentAttribute
 CanBeConvertedToAnAbsoluteLength: get SVGLength.value
 CanTheStyleBeResolved: SVGGraphicsElement.getCTM, SVGGraphicsElement.getScreenCTM
@@ -79,7 +78,6 @@ IsAnAncestorOf: GetIntersectionListOrGetEnclosureList, TheSVGSpecificTextLayoutA
 IsAnElement: SVGTextContentElement.getNumberOfChars
 IsAnSVGViewActive: TheIntrinsicAspectRatioOf
 IsAtTheBeginningOfALine: TheSVGSpecificTextLayoutAlgorithm
-IsInADocument: SVGGraphicsElement.getCTM, SVGGraphicsElement.getScreenCTM
 IsInAResolvedDescendantNodeButNotItsFirstCharacter: TheSVGSpecificTextLayoutAlgorithm
 IsInTheUnitTypeTable: SVGAngle.convertToSpecifiedUnits, SVGAngle.newValueSpecifiedUnits, SVGLength.convertToSpecifiedUnits, SVGLength.newValueSpecifiedUnits
 IsNotAddressable: TheSVGSpecificTextLayoutAlgorithm
@@ -109,7 +107,6 @@ ResolveTheInstanceTimesOf: ProcessAUserInterfaceEvent
 ResolvedAgainst: TheUsedValuesOfRxAndRy
 ReversedPath: TheSVGSpecificTextLayoutAlgorithm
 SelectText: ProcessAUserInterfaceEvent
-SetAnAttributeValue: UpdateHrefOfAnSVGAElement
 SetOfCommaSeparatedTokens: EvaluateTheSystemLanguageAttribute
 SetTheDeprecatedAttribute: set SVGAnimatedString.baseVal
 SetTheDirectionOfTheSelectionOf: SVGTextContentElement.selectSubString
@@ -295,8 +292,6 @@ SVGNumber.[[reflected attribute]]: set SVGNumber.value
 SVGNumber.[[value]]: set SVGNumber.value
 SVGPreserveAspectRatio.[[read only]]: set SVGPreserveAspectRatio.align, set SVGPreserveAspectRatio.meetOrSlice
 SVGPreserveAspectRatio.[[reflected attribute]]: get SVGPreserveAspectRatio.align, get SVGPreserveAspectRatio.meetOrSlice
-SVGSVGElement.[[node document]]: set SVGSVGElement.currentScale
-SVGTextContentElement.[[node document]]: SVGTextContentElement.selectSubString
 SVGTransform.[[reflected attribute]]: SVGTransform.setMatrix
 SVGTransform.[[value]]: SVGTransform.setMatrix, get SVGTransform.angle, get SVGTransform.type
 SVGTransformList.[[list]]: SVGTransformList.consolidate

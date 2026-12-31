@@ -1,0 +1,9 @@
+clause dom-range-startcontainer: The `startContainer` getter steps are to
+
+  operation get NodeRange.startContainer(thisObject)
+    return StartNode(thisObject)
+
+clause dom-range-endcontainer: The `endContainer` getter steps are to
+
+  operation get NodeRange.endContainer(thisObject)
+    return EndNode(thisObject)

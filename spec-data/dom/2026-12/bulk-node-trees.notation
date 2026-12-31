@@ -1,0 +1,216 @@
+clause shadow-tree-slots: Use these attribute change steps to update a slot's name:
+
+  operation AttributeChangeStepsToUpdateASlotsName(element, localName, oldValue, value, namespace)
+    if IsSlot(element) is true and localName is "name" and namespace is null then
+      if value is oldValue then return ~unused~
+      if value is null and oldValue is "" then return ~unused~
+      if value is "" and oldValue is null then return ~unused~
+      if value is one of (null, "") then set element.[[slot name]] = ""
+      else set element.[[slot name]] = value
+      perform AssignSlottablesForATree(Root(element))
+
+clause light-tree-slotables: Use these attribute change steps to update a slottable's name:
+
+  operation AttributeChangeStepsToUpdateASlottablesName(element, localName, oldValue, value, namespace)
+    if localName is "slot" and namespace is null then
+      if value is oldValue then return ~unused~
+      if value is null and oldValue is "" then return ~unused~
+      if value is "" and oldValue is null then return ~unused~
+      if value is one of (null, "") then set element.[[slottable name]] = ""
+      else set element.[[slottable name]] = value
+      if IsAssigned(element) is true then perform AssignSlottables(element.[[assigned slot]])
+      perform AssignASlot(element)
+
+clause find-a-slot: To find a slot for _slottable_ (a slottable) given _open_ (a boolean) with default false:
+
+  operation FindASlot(slottable, optional open = false)
+    if slottable.[[parent]] is null then return null
+    let shadow = TheShadowRootOf(slottable.[[parent]])
+    if shadow is null then return null
+    if open is true and shadow.[[mode]] is not "open" then return null
+    if shadow.[[slot assignment]] is "manual" then return FirstOrNull(all slot in Descendants(shadow) satisfying (IsSlot(slot) is true and slot.[[manually assigned nodes]] contains slottable))
+    return FirstOrNull(all slot in Descendants(shadow) satisfying (IsSlot(slot) is true and slot.[[slot name]] is slottable.[[slottable name]]))
+
+clause find-slotables: To find slottables for _slot_ (a slot):
+
+  operation FindSlottables(slot)
+    let result = « »
+    let root = Root(slot)
+    if root is not an Object with slot [[ShadowRoot]] then return result
+    let host = root.[[host]]
+    if root.[[slot assignment]] is "manual" then
+      for each slottable in slot.[[manually assigned nodes]] do if slottable.[[parent]] is host then #append(slottable, result)
+    else for each slottable in SlottableChildren(host)
+      let foundSlot = FindASlot(slottable)
+      if foundSlot is slot then #append(slottable, result)
+    return result
+
+clause find-flattened-slotables: To find flattened slottables for _slot_ (a slot):
+
+  operation FindFlattenedSlottables(slot)
+    let result = « »
+    if Root(slot) is not an Object with slot [[ShadowRoot]] then return result
+    let slottables = FindSlottables(slot)
+    if #isEmpty(slottables) then set slottables = all child in slot.[[children]] satisfying (IsSlottable(child) is true)
+    for each node in slottables
+      if IsSlot(node) is true and Root(node) is an Object with slot [[ShadowRoot]] then
+        let temporaryResult = FindFlattenedSlottables(node)
+        for each slottable in temporaryResult do #append(slottable, result)
+      else set result = Appended(result, node)
+    return result
+
+clause assign-slotables: To assign slottables for _slot_ (a slot):
+
+  operation AssignSlottables(slot)
+    let slottables = FindSlottables(slot)
+    if IsTheSameList(slottables, slot.[[assigned nodes]]) is false then perform SignalASlotChange(slot)
+    set slot.[[assigned nodes]] = slottables
+    for each slottable in slottables
+      set slottable.[[assigned slot]] = slot
+
+clause assign-a-slot: To assign a slot, given _slottable_ (a slottable):
+
+  operation AssignASlot(slottable)
+    let slot = FindASlot(slottable)
+    if slot is not null then perform AssignSlottables(slot)
+
+clause signal-a-slot-change: To signal a slot change, for _slot_ (a slot):
+
+  operation SignalASlotChange(slot)
+    perform AddToSet(slot, RelevantAgent(slot).[[signal slots]])
+    perform QueueAMutationObserverMicrotask()
+
+clause move: To move _node_ (a node) into _newParent_ (a node) before _child_ (null or a node):
+
+  operation Move(node, newParent, child): normal | throw
+    if ShadowIncludingRoot(newParent) is not ShadowIncludingRoot(node) then return ThrowCompletion(NewDOMException("HierarchyRequestError"))
+    if IsHostIncludingInclusiveAncestor(node, newParent) is true then return ThrowCompletion(NewDOMException("HierarchyRequestError"))
+    if child is not null and child.[[parent]] is not newParent then return ThrowCompletion(NewDOMException("NotFoundError"))
+    if node is not an Object with slot [[Element]] and node is not an Object with slot [[CharacterData]] then return ThrowCompletion(NewDOMException("HierarchyRequestError"))
+    if node is an Object with slot [[Text]] and newParent is an Object with slot [[Document]] then return ThrowCompletion(NewDOMException("HierarchyRequestError"))
+    if newParent is an Object with slot [[Document]] and node is an Object with slot [[Element]] and (some c in newParent.[[children]] satisfies (c is an Object with slot [[Element]]) or child is an Object with slot [[DocumentType]] or child is not null and DoctypeIsFollowing(child) is true) then return ThrowCompletion(NewDOMException("HierarchyRequestError"))
+    let oldParent = node.[[parent]]
+    assert oldParent is not null
+    perform LiveRangePreRemoveSteps(node)
+    for each iterator in NodeIterators() satisfying (iterator.[[root]].[[node document]] is node.[[node document]])
+      perform RunTheNodeIteratorPreRemoveSteps(node, iterator)
+    let oldPreviousSibling = PreviousSibling(node)
+    let oldNextSibling = NextSibling(node)
+    perform RemoveAChild(node, oldParent)
+    if IsAssigned(node) is true then perform AssignSlottables(node.[[assigned slot]])
+    if Root(oldParent) is an Object with slot [[ShadowRoot]] and IsSlot(oldParent) is true and #isEmpty(oldParent.[[assigned nodes]]) then perform SignalASlotChange(oldParent)
+    if HasASlot(node) is true then
+      perform AssignSlottablesForATree(Root(oldParent))
+      perform AssignSlottablesForATree(node)
+    perform AddTransientRegisteredObservers(node, oldParent)
+    if child is not null then
+      for each range in LiveRanges() satisfying (StartNode(range) is newParent and StartOffset(range) > Index(child))
+        set range.[[start]] = « StartNode(range), StartOffset(range) + 1 »
+      for each range in LiveRanges() satisfying (EndNode(range) is newParent and EndOffset(range) > Index(child))
+        set range.[[end]] = « EndNode(range), EndOffset(range) + 1 »
+    if child is not null then let newPreviousSibling = PreviousSibling(child) else let newPreviousSibling = LastChild(newParent)
+    if child is null then perform AppendAChild(node, newParent)
+    else perform InsertAChild(node, newParent, Index(child))
+    if IsShadowHost(newParent) is true and newParent.[[shadow root]].[[slot assignment]] is "named" and IsSlottable(node) is true then perform AssignASlot(node)
+    if Root(newParent) is an Object with slot [[ShadowRoot]] and IsSlot(newParent) is true and #isEmpty(newParent.[[assigned nodes]]) then perform SignalASlotChange(newParent)
+    perform AssignSlottablesForATree(Root(node))
+    for each inclusiveDescendant in ShadowIncludingInclusiveDescendants(node)
+      if IsCustom(inclusiveDescendant) is true and IsConnected(newParent) is true then perform EnqueueACustomElementCallbackReaction(inclusiveDescendant, "connectedMoveCallback", « »)
+      perform RunTheMovingSteps(inclusiveDescendant, oldParent, node)
+    perform QueueATreeMutationRecord(oldParent, « », « node », oldPreviousSibling, oldNextSibling)
+    perform QueueATreeMutationRecord(newParent, « node », « », newPreviousSibling, child)
+
+clause concept-node-replace: To replace _child_ (a node) with _node_ (a node) within _parent_ (a node):
+
+  operation ReplaceInDom(child, node, parent): normal | throw
+    perform ? EnsurePreInsertValidity(node, parent, child, « child »)
+    let referenceChild = NextSibling(child)
+    if referenceChild is node then set referenceChild = NextSibling(node)
+    let previousSibling = PreviousSibling(child)
+    let removedNodes = « »
+    perform Adopt(node, parent.[[node document]])
+    if child.[[parent]] is not null then
+      set removedNodes = « child »
+      perform Remove(child, true)
+    if node is an Object with slot [[DocumentFragment]] then let nodes = #copy(node.[[children]]) else let nodes = « node »
+    perform Insert(node, parent, referenceChild, true)
+    perform QueueATreeMutationRecord(parent, nodes, removedNodes, previousSibling, referenceChild)
+    return child
+
+clause dom-documentorshadowroot-customelementregistry: The `customElementRegistry` getter steps are:
+
+  operation get DocumentOrShadowRoot.customElementRegistry(thisObject)
+    if thisObject is an Object with slot [[Document]] then return thisObject.[[custom element registry]]
+    assert thisObject is an Object with slot [[ShadowRoot]]
+    return thisObject.[[custom element registry]]
+
+clause convert-nodes-into-a-node: To convert nodes into a node, given _nodes_ (a list of nodes and strings) and _document_ (a document):
+
+  operation ConvertNodesIntoANode(nodes, document): normal | throw
+    set nodes = TheStringsAsTextNodes(nodes, document)
+    if #listLength(nodes) is 1 then return nodes[0]
+    let fragment = CreateADocumentFragment(document)
+    for each node in nodes
+      perform ? AppendNode(node, fragment)
+    return fragment
+
+clause dom-parentnode-prepend: The `prepend`(_nodes_) method steps are:
+
+  operation ParentNode.prepend(thisObject, nodes)
+    let node = ? ConvertNodesIntoANode(nodes, thisObject.[[node document]])
+    perform ? PreInsert(node, thisObject, FirstChild(thisObject))
+
+clause dom-parentnode-append: The `append`(_nodes_) method steps are:
+
+  operation ParentNode.append(thisObject, nodes)
+    let node = ? ConvertNodesIntoANode(nodes, thisObject.[[node document]])
+    perform ? AppendNode(node, thisObject)
+
+clause dom-parentnode-replacechildren: The `replaceChildren`(_nodes_) method steps are:
+
+  operation ParentNode.replaceChildren(thisObject, nodes)
+    let node = ? ConvertNodesIntoANode(nodes, thisObject.[[node document]])
+    perform ? EnsurePreInsertValidity(node, thisObject, null, #copy(thisObject.[[children]]))
+    perform ReplaceAll(node, thisObject)
+
+clause dom-parentnode-movebefore: The `moveBefore`(_node_, _child_) method steps are:
+
+  operation ParentNode.moveBefore(thisObject, node, child)
+    let referenceChild = child
+    if referenceChild is node then set referenceChild = NextSibling(node)
+    perform ? Move(node, thisObject, referenceChild)
+
+clause dom-childnode-before: The `before`(_nodes_) method steps are:
+
+  operation ChildNode.before(thisObject, nodes)
+    let parent = thisObject.[[parent]]
+    if parent is null then return ~unused~
+    let viablePreviousSibling = FirstPrecedingSiblingNotIn(thisObject, nodes)
+    let node = ? ConvertNodesIntoANode(nodes, thisObject.[[node document]])
+    if viablePreviousSibling is null then set viablePreviousSibling = FirstChild(parent) else set viablePreviousSibling = NextSibling(viablePreviousSibling)
+    perform ? PreInsert(node, parent, viablePreviousSibling)
+
+clause dom-childnode-after: The `after`(_nodes_) method steps are:
+
+  operation ChildNode.after(thisObject, nodes)
+    let parent = thisObject.[[parent]]
+    if parent is null then return ~unused~
+    let viableNextSibling = FirstFollowingSiblingNotIn(thisObject, nodes)
+    let node = ? ConvertNodesIntoANode(nodes, thisObject.[[node document]])
+    perform ? PreInsert(node, parent, viableNextSibling)
+
+clause dom-childnode-replacewith: The `replaceWith`(_nodes_) method steps are:
+
+  operation ChildNode.replaceWith(thisObject, nodes)
+    let parent = thisObject.[[parent]]
+    if parent is null then return ~unused~
+    let viableNextSibling = FirstFollowingSiblingNotIn(thisObject, nodes)
+    let node = ? ConvertNodesIntoANode(nodes, thisObject.[[node document]])
+    if thisObject.[[parent]] is parent then perform ? ReplaceInDom(thisObject, node, parent)
+    else perform ? PreInsert(node, parent, viableNextSibling)
+
+clause dom-childnode-remove: The `remove()` method steps are:
+
+  operation ChildNode.remove(thisObject)
+    if thisObject.[[parent]] is null then return ~unused~
+    perform Remove(thisObject)

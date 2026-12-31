@@ -1,0 +1,17 @@
+clause concept-text-split: To split _node_ (a `Text` node) given _offset_ (an integer):
+
+  operation Split(node, offset): normal | throw
+    let length = NodeLength(node)
+    if offset > length then return ThrowCompletion(NewDOMException("IndexSizeError"))
+    let count = length - offset
+    let newData = ? SubstringData(node, offset, count)
+    let newNode = CreateATextNode(node.[[node document]], newData)
+    let parent = node.[[parent]]
+    if parent is not null then
+      perform Insert(newNode, parent, NextSibling(node))
+      for each range in LiveRanges() do if StartNode(range) is node and StartOffset(range) > offset then set range.[[start]] = « newNode, StartOffset(range) - offset »
+      for each range in LiveRanges() do if EndNode(range) is node and EndOffset(range) > offset then set range.[[end]] = « newNode, EndOffset(range) - offset »
+      for each range in LiveRanges() do if StartNode(range) is parent and StartOffset(range) is Index(node) + 1 then set range.[[start]] = « parent, StartOffset(range) + 1 »
+      for each range in LiveRanges() do if EndNode(range) is parent and EndOffset(range) is Index(node) + 1 then set range.[[end]] = « parent, EndOffset(range) + 1 »
+    perform ? ReplaceData(node, offset, count, "")
+    return newNode

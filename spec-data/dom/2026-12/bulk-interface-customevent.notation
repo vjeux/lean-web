@@ -1,0 +1,6 @@
+clause dom-customevent-initcustomevent: The `initCustomEvent`(_type_, _bubbles_, _cancelable_, _detail_) method steps are:
+
+  operation CustomEvent.initCustomEvent(thisObject, type, bubbles, cancelable, detail)
+    if thisObject.[[dispatch flag]] is true then return ~unused~
+    perform InitializeEvent(thisObject, type, bubbles, cancelable)
+    set thisObject.[[detail]] = detail

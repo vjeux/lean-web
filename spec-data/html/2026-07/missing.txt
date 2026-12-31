@@ -7,7 +7,6 @@ ABitmapOfTheRows: TheBitmapOfAnImageData
 ANewTypedArrayOnItsOwnBuffer: InitializeAnImageDataObject
 ASCIILowercase: TheFormatForTheType
 AtMostAnImplementationSpecificMaximum: TheShadowOf
-AttributeWith: TheNumericValueOf
 CanvasBlobSerializationTaskSource: HTMLCanvasElement.toBlob, OffscreenCanvas.convertToBlob
 ClearTheImageDataToTransparentBlack: CanvasImageData.createImageData, CanvasImageData.createImageDataOfDomContext2dCreateimagedataImagedata, new ImageData
 CloseTheClosedSubpathsByLines: TraceAPath
@@ -20,7 +19,6 @@ CutTheLineShortAndPlaceAPoint: TraceAPath
 CutTheLinesAndRemoveWhatIsBetween: TraceAPath
 DataURLRepresenting: HTMLCanvasElement.toDataURL
 Directionality: HTMLCanvasElement.transferControlToOffscreen, TheTextPreparationAlgorithm, new OffscreenCanvas
-DocumentElement: new OffscreenCanvas
 DrawAFocusRing: DrawFocusIfNeeded
 DrawTheCirclesOfTheCone: PaintARadialGradient
 EncodedAsAFile: AnImageFileOf
@@ -79,7 +77,6 @@ ScaledAtALevel: ScaledToTheSize
 ScaledBilinearly: ScaledPixelated
 ScaledByTheNearestNeighbor: ScaledPixelated
 SerializeAColorForHTML: get CanvasFillStrokeStyles.fillStyle, get CanvasFillStrokeStyles.strokeStyle, get CanvasShadowStyles.shadowColor
-SetAnAttributeValue: SetBitmapDimensions
 SetTheColorComponents: TheShadowOf
 SetThePixelValues: CanvasImageData.getImageData
 SetThePixelsOutsideToTransparentBlack: CanvasImageData.getImageData
@@ -177,10 +174,10 @@ CanvasTransform.[[current transformation matrix]]: CanvasTransform.getTransform,
 OffscreenCanvas.[[bitmap]]: OffscreenCanvas.convertToBlob, OffscreenCanvas.transferToImageBitmap, new OffscreenCanvas
 OffscreenCanvas.[[height]]: get OffscreenCanvas.height, new OffscreenCanvas, set OffscreenCanvas.height
 OffscreenCanvas.[[width]]: get OffscreenCanvas.width, new OffscreenCanvas, set OffscreenCanvas.width
-[[associated Document]]: TheFontSourceOf, new OffscreenCanvas
-[[children]]: TheFallbackContentOf
 [[cross-origin isolated capability]]: IsExposed
 [[current request]]: CheckTheUsabilityOfTheImageArgument, IsNotOriginClean
-[[origin]]: OriginOfURL
+[[is scoped]]: CloneASingleNode, Document.importNode, Element.attachShadow, FlattenElementCreationOptions, Insert, IsAGlobalCustomElementRegistry
+[[manually assigned nodes]]: FindASlot, FindSlottables
+[[scoped document set]]: Insert
 [[state]]: CheckTheUsabilityOfTheImageArgument
 [[url]]: SetTheURLOfAnSVGAElement, UpdateHrefOfAnSVGAElement

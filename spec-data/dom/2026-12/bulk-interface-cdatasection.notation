@@ -1,0 +1,6 @@
+clause create-a-cdata-section-node: To create a CDATA section node given _document_ (a document) and _data_ (a string):
+
+  operation CreateACDATASectionNode(document, data)
+    let node = CreateANode(TheInterface("CDATASection"), document)
+    set node.[[data]] = data
+    return node

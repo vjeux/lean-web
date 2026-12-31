@@ -14,8 +14,8 @@ import Web.Indexes
 # A realm with the interfaces of the web, and nothing else of a page
 
 Scripts run here in a realm whose global object is of an interface that the IDL declares, `Window` or `DedicatedWorkerGlobalScope`, or of one of our own that has the global name of no other, as a shell has it.
-There is no document, no event loop and no network: what the interfaces are, and what the members do that need none of these. The programs are in `InterfacesMain.lean`, and `tests/idl/README.md` says what is
-compared with browsers.
+There is no event loop and no network, and of HTML only what the steps of other texts ask for: what the interfaces are, and what the members do that need none of these. A window has a document that is as empty as
+one that nobody has navigated yet, once the DOM Standard is there to make it. The programs are in `InterfacesMain.lean`, and `tests/idl/README.md` says what is compared with browsers.
 
 It is no host of the web: that is HTML's, whose algorithms make a realm for a document or a worker (`spec-data/html/`). Those are not all written yet, and then this shell is theirs too.
 -/
@@ -51,6 +51,19 @@ def createGlobalObject : Alg := operation n%"HostCreateGlobalObject" [n%"realm"]
   .set 5 (.field (var n%"realm") n%"GlobalObject") (var n%"before"),
   .return_ 6 (.call n%"NewObjectImplementing" [var n%"interface", var n%"realm"])]
 
+def text (s : Utf16) : Expr := .lit (.string s)
+
+/-- The first state of a window here. Its document is made a little later (`defineGlobalProperties`), for that needs the realm's global object. It runs where a text declares both interfaces. -/
+def beginWindow : Alg := operation n%"initial Window of the shell" [n%"object"] [.set 1 (.field (var n%"object") n%"associated Document") (.lit .null), .return_ 2 unused]
+
+/-- The document of a window: a new one, as it is for a window that nobody has navigated yet (HTML §7.3.2.1, creating a new browsing context, whose document is “marked as initial `about:blank`”). -/
+def giveADocument : Alg := operation n%"Idl.GiveADocument" [n%"global"] [
+  .let_ 1 n%"document" (.call n%"CreateADocument" [.call n%"TheInterface" [text u%"Document"], realm]),
+  .set 2 (.field (var n%"document") n%"type") (text u%"html"),
+  .set 3 (.field (var n%"document") n%"content type") (text u%"text/html"),
+  .set 4 (.field (var n%"global") n%"associated Document") (var n%"document"),
+  .return_ 5 unused]
+
 /-- `newRealm()`: a new realm of the same kind, and its global object, as a page has that of a frame. -/
 def newRealmFunction : Alg := Host.Test.function n%"Idl.newRealm" [] [
   .let_ 1 n%"caller" running,
@@ -65,7 +78,8 @@ def newRealmFunction : Alg := Host.Test.function n%"Idl.newRealm" [] [
 def defineGlobalProperties : Alg := operation n%"HostDefineGlobalProperties" [n%"global"] [
   Host.Test.defineGlobal 1 u%"print" (Host.Test.newFunction Host.Test.print u%"print"),
   Host.Test.defineGlobal 2 u%"newRealm" (Host.Test.newFunction newRealmFunction u%"newRealm"),
-  .return_ 3 unused]
+  .if_ 3 (.hasSlot (var n%"global") n%"associated Document") [.perform 0x0301 (.call n%"Idl.GiveADocument" [var n%"global"])] [],
+  .return_ 4 unused]
 
 /-- A new realm; the value is its execution context, which is on no stack. -/
 def newRealm : Alg := operation n%"Idl.NewRealm" [] (completion := true) [
@@ -82,8 +96,9 @@ def runScript : Alg := operation n%"Idl.RunScript" [n%"context", n%"sourceText"]
     .act 0x0301 .removeContext [var n%"context"],
     .return_ 0x0302 (var n%"script")] [],
   .let_ 4 n%"result" (.call n%"Completion" [.call n%"ScriptEvaluation" [var n%"script"]]),
-  .act 5 .removeContext [var n%"context"],
-  .return_ 6 (var n%"result")]
+  .perform 5 (.call n%"Idl.PerformACheckpoint" []),
+  .act 6 .removeContext [var n%"context"],
+  .return_ 7 (var n%"result")]
 
 /-- Calls a function of a script with one value, in the realm of an execution context. The value is the completion. -/
 def callFunction : Alg := operation n%"Idl.CallFunction" [n%"context", n%"function", n%"value"] [
@@ -103,10 +118,123 @@ def ofHTML : List Alg := [
   nothing n%"PrepareToRunScript" [n%"settings"], nothing n%"CleanUpAfterRunningScript" [n%"settings"],
   nothing n%"PrepareToRunACallback" [n%"settings"], nothing n%"CleanUpAfterRunningACallback" [n%"settings"]]
 
-/-- What no program of a text declares yet, and the host of a page does: values that are unique. And High Resolution Time (§4), which nobody has written yet: here everything happens at the time origin. -/
+/-! What DOM's steps ask of HTML, for a window whose document nobody has navigated. There are no custom elements, since nobody declares their registry, and no policy that asks for trusted types. An element in HTML's
+namespace has an interface of HTML's, which nobody has written yet, so a run stops where one is created; elements of other namespaces are `Element`s (DOM §4.9). -/
+
+def null : Expr := .lit .null
+
+/-- An element in HTML's namespace with a local name. -/
+def isAnHTMLElement (e : Expr) (name : Utf16) : Cond :=
+  .and [.isA e (.withSlot n%"Element"), .is (.field e n%"namespace") (text u%"http://www.w3.org/1999/xhtml"), .is (.field e n%"local name") (text name)]
+
+/-- What waits for others in the page's microtask queue: the steps themselves. -/
+def queueAMicrotask : Alg := operation n%"QueueAMicrotask" [n%"steps"] [.perform 1 (.call n%"EnqueueAMicrotask" [var n%"steps"]), .return_ 2 unused]
+
+/-- “Perform a microtask checkpoint” (HTML §8.1.7.3), as it is behind each script here: “while the event loop's microtask queue is not empty”, the oldest one runs. -/
+def performACheckpoint : Alg := operation n%"Idl.PerformACheckpoint" [] [
+  .while_ 1 (.is (.call n%"HasAMicrotask" []) (.lit (.bool true))) [.let_ 0x0101 n%"steps" (.call n%"DequeueAMicrotask" []), .perform 0x0102 (.apply (var n%"steps") [])],
+  .return_ 2 unused]
+
+def ofHTMLForDOM : List Alg := [
+  operation n%"RelevantAgent" [n%"platformObject"] [.return_ 1 Host.Test.agentRecord],
+  -- “A `Document` _d_ is said to be fully active when _d_ is the active document of a navigable” (§7.3.1): of the shell's windows, each has its own.
+  operation n%"IsFullyActive" [n%"d"] [
+    .if_ 1 (.is (.field (.field (.field (var n%"d") n%"Realm") n%"GlobalObject") n%"associated Document") (var n%"d")) [.return_ 0x0101 (.lit (.bool true))] [],
+    .return_ 2 (.lit (.bool false))],
+  -- “The body element of a document is the first of the `html` element's children that is either a `body` element or a `frameset` element, or null if there is no such element” (§3.1.3).
+  operation n%"TheBodyElement" [n%"document"] [
+    .let_ 1 n%"html" (.call n%"DocumentElement" [var n%"document"]),
+    .if_ 2 (.is (var n%"html") null) [.return_ 0x0201 null] [],
+    .if_ 3 (.not (isAnHTMLElement (var n%"html") u%"html")) [.return_ 0x0301 null] [],
+    .forEach 4 n%"child" (.field (var n%"html") n%"children") [
+      .if_ 0x0401 (.or [isAnHTMLElement (var n%"child") u%"body", isAnHTMLElement (var n%"child") u%"frameset"]) [.return_ 0x040101 (var n%"child")] []],
+    .return_ 5 null],
+  -- “Look up a custom element registry” (§4.13.4).
+  operation n%"LookUpACustomElementRegistry" [n%"node"] [
+    .if_ 1 (.or ([n%"Element", n%"ShadowRoot", n%"Document"].map fun one => .isA (var n%"node") (.withSlot one))) [.return_ 0x0101 (.field (var n%"node") n%"custom element registry")] [],
+    .return_ 2 null],
+  -- “Look up a custom element definition” (§4.13.3), whose first two steps answer for a registry that is null and for other namespaces. What a registry has is HTML's.
+  operation n%"LookUpACustomElementDefinition" [n%"registry", n%"namespace", n%"localName", n%"isValue"] [
+    .if_ 1 (.is (var n%"registry") null) [.return_ 0x0101 null] [],
+    .if_ 2 (.is (var n%"namespace") (text u%"http://www.w3.org/1999/xhtml")) [] [.return_ 0x0201 null],
+    .return_ 3 (.call n%"TheCustomElementDefinitionIn" [var n%"registry", var n%"localName", var n%"isValue"])],
+  operation n%"TryToUpgradeAnElement" [n%"element"] [
+    .let_ 1 n%"definition" (.call n%"LookUpACustomElementDefinition"
+      ([n%"custom element registry", n%"namespace", n%"local name", n%"is value"].map fun field => .field (var n%"element") field)),
+    .if_ 2 (.is (var n%"definition") null) [] [.perform 0x0201 (.call n%"EnqueueACustomElementUpgradeReaction" [var n%"element", var n%"definition"])],
+    .return_ 3 unused],
+  -- “A string _name_ is a valid custom element name if all of the following are true” (§4.13.3).
+  operation n%"IsAValidCustomElementName" [n%"name"] [
+    .if_ 1 (.is (.call n%"IsAValidElementLocalName" [var n%"name"]) (.lit (.bool false))) [.return_ 0x0101 (.lit (.bool false))] [],
+    .if_ 2 (.is (.call n%"IsAnASCIILowerAlpha" [.call n%"CodePointWithIndex" [var n%"name", .lit (.math 0 1)]]) (.lit (.bool false))) [.return_ 0x0201 (.lit (.bool false))] [],
+    .if_ 3 (.is (.call n%"AsciiLowercase" [var n%"name"]) (var n%"name")) [] [.return_ 0x0301 (.lit (.bool false))],
+    .if_ 4 (.is (.call n%"ContainsAnyCodeUnitOf" [var n%"name", .list [.lit (.math 0x2D 1)]]) (.lit (.bool false))) [.return_ 0x0401 (.lit (.bool false))] [],
+    .if_ 5 (.isOneOf (var n%"name") ([u%"annotation-xml", u%"color-profile", u%"font-face", u%"font-face-src", u%"font-face-uri", u%"font-face-format", u%"font-face-name", u%"missing-glyph"].map text))
+      [.return_ 0x0501 (.lit (.bool false))] [],
+    .return_ 6 (.lit (.bool true))],
+  queueAMicrotask,
+  -- Trusted Types §3.8: “If _newValue_ is a string, return _newValue_”, which the steps come to where no policy asks for a trusted type, and no object here is one.
+  { operation n%"GetTrustedTypeCompliantAttributeValue" [n%"attributeName", n%"attributeNs", n%"element", n%"newValue"] [.return_ 1 (var n%"newValue")] with completion := true },
+  -- Nobody asks here for the times of tasks (Long Animation Frames), and there is no console that a page sees.
+  operation n%"StartRecordingTaskTimeIfNeeded" [n%"settingsObject"] [.return_ 1 null],
+  nothing n%"RecordTimingInfoForEventListener" [n%"event", n%"listener"], nothing n%"ReportAWarningToTheConsole" [n%"message"],
+  operation n%"RealmOf" [n%"settingsObject"] [.return_ 1 (.field (var n%"settingsObject") n%"realm")],
+  -- “The `document` getter steps are to return this's associated `Document`” (§7.2.2).
+  operation n%"get Window.document" [n%"thisObject"] (completion := true) [.return_ 1 (.call n%"NormalCompletion" [.field (var n%"thisObject") n%"associated Document"])]]
+
+/-! ## Event handlers (HTML §8.1.8.1)
+
+“An event handler IDL attribute is an IDL attribute for a specific event handler.” A handler here is a function that a program has set, and never the text of a content attribute. -/
+
+/-- The slots that the shell's steps read of an object, and no text gives yet: “An `EventTarget` object that has one or more event handlers specified” has an event handler map. -/
+def slotsOfTheShell : NameMap (List Member) := .ofEntries [(n%"EventTarget", [{ name := n%"event handler map", steps := some n%"MapOf" }])]
+
+/-- The entry of an event handler in the map, which “starts out” with the value null and the listener null. -/
+def eventHandlerOf : Alg := operation n%"Idl.EventHandlerOf" [n%"eventTarget", n%"name"] [
+  .let_ 1 n%"handlerMap" (.field (var n%"eventTarget") n%"event handler map"),
+  .if_ 2 (.is (.call n%"MapHas" [var n%"handlerMap", var n%"name"]) (.lit (.bool false))) [
+    .perform 0x0201 (.call n%"MapSet" [var n%"handlerMap", var n%"name", .record n%"event handler" [n%"value", n%"listener"] [null, null]])] [],
+  .return_ 3 (.call n%"MapGet" [var n%"handlerMap", var n%"name"])]
+
+/-- The getter: “return the result of getting the current value of the event handler given _eventTarget_ and _name_”. -/
+def theValueOfAnEventHandler : Alg := operation n%"TheValueOfAnEventHandlerIDLAttribute" [n%"target", n%"name"] [
+  .return_ 1 (.field (.call n%"Idl.EventHandlerOf" [var n%"target", var n%"name"]) n%"value")]
+
+/-- What the listener of an event handler does: “the steps of the event handler processing algorithm”, which invoke the handler's value with the event, “"rethrow", and with callback this value set to _event_'s
+`currentTarget`. … If _returnValue_ is false, then set _event_'s canceled flag.” -/
+def processAnEvent : Expr := .closure false [{ name := n%"event" }] [n%"eventHandler"] [
+  .if_ 1 (.is (.field (var n%"eventHandler") n%"value") null) [.return_ 0x0101 (.call n%"NormalCompletion" [undef])] [],
+  .let_ 2 n%"returnValue" (.returnIfAbrupt (.call n%"InvokeACallbackFunction"
+    [.field (var n%"eventHandler") n%"value", .list [var n%"event"], text u%"rethrow", .field (var n%"event") n%"currentTarget"])),
+  .if_ 3 (.is (var n%"returnValue") (.lit (.bool false))) [.perform 0x0301 (.call n%"SetTheCanceledFlag" [var n%"event"])] [],
+  .return_ 4 (.call n%"NormalCompletion" [undef])]
+
+/-- The setter. Null deactivates the handler: “Set _eventHandler_'s value to null. … If _listener_ is not null, then remove an event listener with _eventTarget_ and _listener_.” Anything else activates it: “If
+_eventHandler_'s listener is not null, then return. Let _callback_ be the result of creating a Web IDL `EventListener` instance representing a reference to a function of one argument”. -/
+def setAnEventHandler : Alg := operation n%"SetAnEventHandlerIDLAttribute" [n%"target", n%"name", n%"type", n%"value"] [
+  .let_ 1 n%"eventHandler" (.call n%"Idl.EventHandlerOf" [var n%"target", var n%"name"]),
+  .set 2 (.field (var n%"eventHandler") n%"value") (var n%"value"),
+  .let_ 3 n%"listener" (.field (var n%"eventHandler") n%"listener"),
+  .if_ 4 (.is (var n%"value") null) [
+    .if_ 0x0401 (.is (var n%"listener") null) [] [.perform 0x040101 (.call n%"RemoveAnEventListener" [var n%"target", var n%"listener"])],
+    .set 0x0402 (.field (var n%"eventHandler") n%"listener") null,
+    .return_ 0x0403 unused] [],
+  .if_ 5 (.is (var n%"listener") null) [] [.return_ 0x0501 unused],
+  .let_ 6 n%"function" (.call n%"CreateBuiltinFunction" [processAnEvent, .lit (.math 1 1), text u%"", .list []]),
+  .set 7 (var n%"listener") (.record n%"event listener" [n%"type", n%"callback", n%"capture", n%"passive", n%"once", n%"signal", n%"removed"] [
+    var n%"type", .record n%"Record" [n%"object", n%"callback context", n%"type"] [var n%"function", .field realm n%"HostDefined", .field (.call n%"TheInterface" [text u%"EventListener"]) n%"type"],
+    .lit (.bool false), null, .lit (.bool false), null, .lit (.bool false)]),
+  .perform 8 (.call n%"AddAnEventListener" [var n%"target", var n%"listener"]),
+  .set 9 (.field (var n%"eventHandler") n%"listener") (var n%"listener"),
+  .return_ 10 unused]
+
+/-- What no program of a text declares yet, and the host of a page does: values that are unique, and the queue of microtasks. And High Resolution Time (§4), which nobody has written yet: here everything happens at
+the time origin. -/
 def ofLater : List Alg := [
   Host.Test.atomic n%"NewUniqueInternalValue" [], Host.Test.atomic n%"UnsafeSharedCurrentTime" [],
-  operation n%"RelativeHighResolutionCoarseTime" [n%"time", n%"global"] [.return_ 1 (.prim .toNumber [var n%"time"])]]
+  Host.Test.atomic n%"EnqueueAMicrotask" [n%"microtask"], Host.Test.atomic n%"HasAMicrotask" [], Host.Test.atomic n%"DequeueAMicrotask" [],
+  operation n%"RelativeHighResolutionCoarseTime" [n%"time", n%"global"] [.return_ 1 (.prim .toNumber [var n%"time"])],
+  operation n%"CurrentHighResolutionTime" [n%"global"] [.return_ 1 (.lit (.number (.rational 0 1)))]]
 
 /-- The operations that the shell itself does. -/
 def atoms : List Alg := [Host.Test.atomic n%"HostPrint" [n%"text"], Host.Test.atomic n%"Idl.TheGlobal" []]
@@ -115,9 +243,13 @@ def atoms : List Alg := [Host.Test.atomic n%"HostPrint" [n%"text"], Host.Test.at
 Imports ask a host for, and what WebAssembly's modules define for them is left out. -/
 def webs : List Program := Web.Gen.Latest.programs.map fun p => { p with fills := p.fills.filter fun a => !Nat.beq a.id n%"HostGetModuleSourceModuleRecord" }
 
+/-- Whether the texts' steps can make a document. -/
+def haveDocuments : Bool := webs.any (·.algs.contains n%"CreateADocument")
+
 def shell : Program where
-  algs := .ofEntries (([isNotIsolated, newRealm, newRealmFunction, runScript, callFunction, Host.Test.print] ++ atoms ++
-    (ofHTML ++ ofLater).filter fun a => !webs.any (·.algs.contains a.id)).map fun a => (a.id, a))
+  algs := .ofEntries (([isNotIsolated, newRealm, newRealmFunction, runScript, callFunction, performACheckpoint, Host.Test.print] ++
+    (if haveDocuments then [beginWindow, giveADocument] else [nothing n%"Idl.GiveADocument" [n%"global"]]) ++ atoms ++
+    (ofHTML ++ ofHTMLForDOM ++ [eventHandlerOf, theValueOfAnEventHandler, setAnEventHandler] ++ ofLater).filter fun a => !webs.any (·.algs.contains a.id)).map fun a => (a.id, a))
   fills := [requiresGlobalObject, requiresGlobalThis, createGlobalObject, defineGlobalProperties]
 
 /-! ## What is declared -/
@@ -149,10 +281,12 @@ def sourceOf (algs : NameMap Alg) : Except String Web.Bindings.Source := do
   let own ← (globals.filter fun one => !Web.Idl.isDefined whole .interface (textOfString one.1)).mapM fun one => match Web.Idl.definitions (textOfString one.2) with
     | .ok all => .ok all
     | .error _ => .error s!"the shell's own IDL of {one.1} is none"
+  let ofWindows : List (Name × Name × List Name) := if haveDocuments then [(n%"Window", n%"initial Window of the shell", [n%"associated Document"])] else []
   return { declared := Web.Bindings.declared (whole ++ own.flatten) { other := others.find?, isDefined := algs.contains }
-           slots := together (webs.map (·.members))
-           firstStates := together (Web.Gen.Latest.firstStates.map fun one => .ofSorted (one.map fun (interface, state) => (interface, [state])))
-           params := fun id => (algs.find? id).map (·.params) }
+           slots := together (slotsOfTheShell :: webs.map (·.members))
+           firstStates := together ((ofWindows :: Web.Gen.Latest.firstStates).map fun one => .ofSorted (one.map fun (interface, state) => (interface, [state])))
+           params := fun id => (algs.find? id).map (·.params)
+           algorithms := algs.toList.filterMap fun (id, _) => if id.bytes.contains 0x20 then some id else none }
 
 /-! ## The host
 
@@ -255,12 +389,18 @@ def Live.run (R : Ready) (r : Live) (source : String) : Except Over (Name × Val
   | (.completion t v _, store, state) => .ok (t, v, { r with store, state })
   | (v, store, state) => .ok (n%"normal", v, { r with store, state })
 
+/-- What the texts say that an agent has from the start, each an operation that gives an Agent Record what it lacks of that: its event loop (HTML §8.1.7.1), and what a similar-origin window agent has beside it
+(DOM §4.3, the mutation observers; §5, the live ranges). The agent of the shell is that of a window, and nothing tells it from one of a worker here. -/
+def ofAnAgent : List Name := [n%"a new agent", n%"a new similar-origin window agent"].filter fun first => webs.any (·.algs.contains first)
+
 /-- A new realm with a global object of an interface, in an agent of its own. -/
 def Live.new (R : Ready) (global : String) : Except Over Live := do
-  match createAgent R.program M 0 none M.empty with
-  | (agent, σ) => match ← call R agent n%"Idl.NewRealm" [] σ { global := .ofString global, page := { page := {}, events := [], server := [] } } with
-    | (.completion t context _, store, state) => if Nat.beq t n%"normal" then .ok { agent, context, store, state } else .error { why := "no realm: an error" }
-    | (context, store, state) => .ok { agent, context, store, state }
+  let (agent, σ) := createAgent R.program M 0 none M.empty
+  let start : State := { global := .ofString global, page := { page := {}, events := [], server := [] } }
+  let (σ, state) ← ofAnAgent.foldlM (fun (σ, state) first => (·.2) <$> call R agent first [.record agent] σ state) (σ, start)
+  match ← call R agent n%"Idl.NewRealm" [] σ state with
+  | (.completion t context _, store, state) => if Nat.beq t n%"normal" then .ok { agent, context, store, state } else .error { why := "no realm: an error" }
+  | (context, store, state) => .ok { agent, context, store, state }
 
 /-- Run scripts in one new realm, one after the other: what they print, and why the last one ended, if it did not end normally. -/
 def runScripts (R : Ready) (global : String) (sources : List String) : List String × Option String := match Live.new R global with

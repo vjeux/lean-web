@@ -1,0 +1,5 @@
+clause dom-staticrange-staticrange: The `new` `StaticRange`(_init_) constructor steps are:
+
+  operation new StaticRange(thisObject, init)
+    if init["startContainer"] is an Object with slot [[DocumentType]] or init["startContainer"] is an Object with slot [[Attr]] or init["endContainer"] is an Object with slot [[DocumentType]] or init["endContainer"] is an Object with slot [[Attr]] then return ThrowCompletion(NewDOMException("InvalidNodeTypeError"))
+    set thisObject.[[start]] = « init["startContainer"], init["startOffset"] »; set thisObject.[[end]] = « init["endContainer"], init["endOffset"] »

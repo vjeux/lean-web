@@ -1,0 +1,19 @@
+clause abortsignal-abort-reason: An `AbortSignal` object has an associated abort reason
+
+  fields AbortSignal
+    [[abort reason]]: anything default undefined
+
+clause abortsignal-dependent: An `AbortSignal` object has a dependent
+
+  fields AbortSignal
+    [[dependent]]: Boolean default false
+
+clause abortsignal-source-signals: An `AbortSignal` object has associated source signals
+
+  fields AbortSignal
+    [[source signals]]: List of Object with slot [[AbortSignal]] default « »
+
+clause abortsignal-dependent-signals: An `AbortSignal` object has associated dependent signals
+
+  fields AbortSignal
+    [[dependent signals]]: List of Object with slot [[AbortSignal]] default « »

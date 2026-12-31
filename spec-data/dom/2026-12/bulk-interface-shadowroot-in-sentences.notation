@@ -1,0 +1,39 @@
+clause dom-shadowroot-mode: The `mode` getter steps are to
+
+  operation get ShadowRoot.mode(thisObject)
+    return thisObject.[[mode]]
+
+clause dom-shadowroot-delegatesfocus: The `delegatesFocus` getter steps are to
+
+  operation get ShadowRoot.delegatesFocus(thisObject)
+    return thisObject.[[delegates focus]]
+
+clause dom-shadowroot-serializable: The `serializable` getter steps are to
+
+  operation get ShadowRoot.serializable(thisObject)
+    return thisObject.[[serializable]]
+
+clause dom-shadowroot-slotassignment: The `slotAssignment` getter steps are to
+
+  operation get ShadowRoot.slotAssignment(thisObject)
+    return thisObject.[[slot assignment]]
+
+clause dom-shadowroot-clonable: The `clonable` getter steps are to
+
+  operation get ShadowRoot.clonable(thisObject)
+    return thisObject.[[clonable]]
+
+clause dom-shadowroot-host: The `host` getter steps are to
+
+  operation get ShadowRoot.host(thisObject)
+    return thisObject.[[host]]
+
+clause concept-shadow-including-ancestor: An object _A_ is a shadow-including ancestor of an object _B_, if and only if
+
+  operation IsShadowIncludingAncestor(A, B)
+    if IsShadowIncludingDescendant(B, A) is true then return true else return false
+
+clause concept-closed-shadow-hidden: A node _A_ is closed-shadow-hidden from a node _B_ if
+
+  operation IsClosedShadowHidden(A, B)
+    if Root(A) is an Object with slot [[ShadowRoot]] and IsShadowIncludingInclusiveAncestor(Root(A), B) is false and (Root(A).[[mode]] is "closed" or IsClosedShadowHidden(Root(A).[[host]], B) is true) then return true else return false

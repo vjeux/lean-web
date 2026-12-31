@@ -167,6 +167,26 @@ Each entry gives: the reference and the clause or API, what the reference does, 
 - **Approval**: the rule for the web at the top of this page: "the standards profile does what WPT asserts, and follows the text where WPT is silent".
 - **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`.
 
+## DOM Standard
+
+### The internal `createElementNS` steps use the document that they are given (DOM §4.5, step 2)
+
+- **The reference**: the step flattens the options with “this”, in steps that no method has.
+- **Here** ([this-in-internal-steps](docs/spec-issues/this-in-internal-steps.md)): with _document_, their first argument. The correction is in `spec-data/dom/2026-12/corrections.txt`, and holds in every profile.
+- **Why**: `createDocument()` runs the same steps, and its “this” is no document. No page sees a difference.
+- **Who does so**: Chromium, Firefox and WebKit, run on Dec 30 2026.
+- **Approval**: vjeux's rule above, Dec 28 2026, as the decisions inbox applied it to the web the same day. Coordinator's decision that it covers this place: Dec 30 2026.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`.
+
+### A node that leaves a tree moves the iterators in it (DOM §4.2.3, remove, step 4.1, and move, step 10.1)
+
+- **The reference**: both steps run “the `NodeIterator` pre-remove steps given _node_ and _iterator_”, and §6.1 defines these for an iterator and a node, in this order. Read as written, they ask the node for its reference, which it has not.
+- **Here** ([pre-remove-steps-of-an-iterator](docs/spec-issues/pre-remove-steps-of-an-iterator.md)): the iterator comes first. The correction is in `spec-data/dom/2026-12/corrections.txt`, and holds in every profile.
+- **Why**: the steps of §6.1 then hold as they are written, and give what the browsers give.
+- **Who does so**: Chromium, Firefox and WebKit for `remove()`, and the first two for `moveBefore()`, which WebKit has not. Run on Dec 31 2026.
+- **Approval**: vjeux's rule above, Dec 28 2026, as the decisions inbox applied it to the web the same day. Coordinator's decision that it covers this place: Dec 31 2026.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`.
+
 ## ECMA-262
 
 Each difference here is a correction in `spec-data/ecma262/es2026/corrections.txt`, with the name in brackets: the transcription says what the standard says, and the generated Lean has another step in its place. A page in `docs/spec-issues/` has the steps, a small program and what is known about it upstream. “All three engines” are V8 (Node 26.15.1), SpiderMonkey 164.0a1 and JavaScriptCore 331672@main, which ran the page's program on Dec 28 2026. Each entry holds in every profile unless it says otherwise.

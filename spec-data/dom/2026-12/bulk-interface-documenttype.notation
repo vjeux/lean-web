@@ -1,0 +1,6 @@
+clause create-a-doctype: To create a doctype given _document_ (a document), _name_ (a string), _publicId_ (a string) with default the empty string, and _systemId_ (a string) with default the empty string:
+
+  operation CreateADoctype(document, name, optional publicId = "", optional systemId = "")
+    let doctype = CreateANode(TheInterface("DocumentType"), document)
+    set doctype.[[name]] = name; set doctype.[[public ID]] = publicId; set doctype.[[system ID]] = systemId
+    return doctype

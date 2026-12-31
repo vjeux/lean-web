@@ -1,0 +1,79 @@
+clause dom-document-document: The `new Document()` constructor steps are to
+
+  operation new Document(thisObject)
+    set thisObject.[[origin]] = #currentRealm().[[GlobalObject]].[[associated Document]].[[origin]]
+
+clause dom-document-implementation: The `implementation` getter steps are to
+
+  operation get Document.implementation(thisObject)
+    return TheImplementationOf(thisObject)
+
+clause dom-document-url: The `URL` and `documentURI` getter steps are to
+
+  operation get Document.URL(thisObject)
+    return URLSerializer(thisObject.[[URL]])
+
+clause dom-document-documenturi: The `URL` and `documentURI` getter steps are to
+
+  operation get Document.documentURI(thisObject)
+    return URLSerializer(thisObject.[[URL]])
+
+clause dom-document-compatmode: The `compatMode` getter steps are to
+
+  operation get Document.compatMode(thisObject)
+    if thisObject.[[mode]] is "quirks" then return "BackCompat" else return "CSS1Compat"
+
+clause dom-document-characterset: The `characterSet`, `charset`, and `inputEncoding` getter steps are to
+
+  operation get Document.characterSet(thisObject)
+    return NameOfAnEncoding(thisObject.[[encoding]])
+
+clause dom-document-charset: The `characterSet`, `charset`, and `inputEncoding` getter steps are to
+
+  operation get Document.charset(thisObject)
+    return NameOfAnEncoding(thisObject.[[encoding]])
+
+clause dom-document-inputencoding: The `characterSet`, `charset`, and `inputEncoding` getter steps are to
+
+  operation get Document.inputEncoding(thisObject)
+    return NameOfAnEncoding(thisObject.[[encoding]])
+
+clause dom-document-contenttype: The `contentType` getter steps are to
+
+  operation get Document.contentType(thisObject)
+    return thisObject.[[content type]]
+
+clause dom-document-doctype: The `doctype` getter steps are to
+
+  operation get Document.doctype(thisObject)
+    return FirstOrNull(all child in thisObject.[[children]] satisfying (child is an Object with slot [[DocumentType]]))
+
+clause dom-document-createelementns: The `createElementNS`(_namespace_, _qualifiedName_, _options_) method steps are to
+
+  operation Document.createElementNS(thisObject, namespace, qualifiedName, options)
+    return ? InternalCreateElementNSSteps(thisObject, namespace, qualifiedName, options)
+
+clause dom-document-createdocumentfragment: The `createDocumentFragment()` method steps are to
+
+  operation Document.createDocumentFragment(thisObject)
+    return CreateADocumentFragment(thisObject)
+
+clause dom-document-createcomment: The `createComment`(_data_) method steps are to
+
+  operation Document.createComment(thisObject, data)
+    return CreateACommentNode(thisObject, data)
+
+clause dom-document-createprocessinginstruction: The `createProcessingInstruction`(_target_, _data_) method steps are to
+
+  operation Document.createProcessingInstruction(thisObject, target, data)
+    return ? CreateAProcessingInstructionNode(thisObject, target, data)
+
+clause dom-document-createrange: The `createRange()` method steps are to
+
+  operation Document.createRange(thisObject)
+    return NewRange(« thisObject, 0 », « thisObject, 0 »)
+
+clause dom-domimplementation-hasfeature: The `hasFeature()` method steps are to
+
+  operation DOMImplementation.hasFeature(thisObject)
+    return true

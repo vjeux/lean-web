@@ -1,0 +1,4 @@
+clause dom-comment-comment: The `new` `Comment`(_data_) constructor steps are to
+
+  operation new Comment(thisObject, data)
+    set thisObject.[[data]] = data; set thisObject.[[node document]] = #currentRealm().[[GlobalObject]].[[associated Document]]

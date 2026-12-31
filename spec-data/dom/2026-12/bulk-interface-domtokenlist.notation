@@ -1,0 +1,80 @@
+clause concept-domtokenlist-validation: A `DOMTokenList` object _set_'s validation steps for a given _token_ are:
+
+  operation ValidationSteps(set, token): normal | throw
+    if DefinesSupportedTokens(set.[[element]], set.[[attribute name]]) is false then throw TypeError
+    let lowercaseToken = AsciiLowercase(token)
+    if SupportedTokens(set.[[element]], set.[[attribute name]]) contains lowercaseToken then return true
+    return false
+
+clause concept-dtl-update: A `DOMTokenList` object _set_'s update steps are:
+
+  operation UpdateSteps(set)
+    if GetAnAttributeByNamespace(null, set.[[attribute name]], set.[[element]]) is null and #isEmpty(set.[[token set]]) then return ~unused~
+    perform SetAnAttributeValue(set.[[element]], set.[[attribute name]], OrderedSetSerializer(set.[[token set]]))
+
+clause interface-domtokenlist/3: A `DOMTokenList` object _set_ has these attribute change steps for _set_'s element:
+
+  operation TheAttributeChangeStepsOfATokenList(set, localName, oldValue, value, namespace)
+    if localName is set.[[attribute name]] and namespace is null and value is null then set set.[[token set]] = « »
+    else if localName is set.[[attribute name]] and namespace is null then set set.[[token set]] = OrderedSetParser(value)
+
+clause interface-domtokenlist/4: When a `DOMTokenList` object _set_ is created:
+
+  operation WhenADOMTokenListObject(set)
+    let element = set.[[element]]
+    let attributeName = set.[[attribute name]]
+    let value = GetAnAttributeValue(element, attributeName)
+    perform RunTheAttributeChangeSteps(element, attributeName, value, value, null)
+
+clause dom-domtokenlist-item: The `item`(_index_) method steps are:
+
+  operation DOMTokenList.item(thisObject, index)
+    if index >= #listLength(thisObject.[[token set]]) then return null
+    return thisObject.[[token set]][index]
+
+clause dom-domtokenlist-add: The `add`(_tokens_…) method steps are:
+
+  operation DOMTokenList.add(thisObject, tokens)
+    for each token in tokens
+      if token is "" then return ThrowCompletion(NewDOMException("SyntaxError"))
+      if ContainsASCIIWhitespace(token) is true then return ThrowCompletion(NewDOMException("InvalidCharacterError"))
+    for each token in tokens
+      perform AddToSet(token, thisObject.[[token set]])
+    perform UpdateSteps(thisObject)
+
+clause dom-domtokenlist-remove: The `remove`(_tokens_…) method steps are:
+
+  operation DOMTokenList.remove(thisObject, tokens)
+    for each token in tokens
+      if token is "" then return ThrowCompletion(NewDOMException("SyntaxError"))
+      if ContainsASCIIWhitespace(token) is true then return ThrowCompletion(NewDOMException("InvalidCharacterError"))
+    for each token in tokens
+      #remove(token, thisObject.[[token set]])
+    perform UpdateSteps(thisObject)
+
+clause dom-domtokenlist-toggle: The `toggle`(_token_, _force_) method steps are:
+
+  operation DOMTokenList.toggle(thisObject, token, optional force)
+    if token is "" then return ThrowCompletion(NewDOMException("SyntaxError"))
+    if ContainsASCIIWhitespace(token) is true then return ThrowCompletion(NewDOMException("InvalidCharacterError"))
+    if Exists(thisObject.[[token set]], token) is true then
+      if force is not present or force is false then #remove(token, thisObject.[[token set]]); perform UpdateSteps(thisObject); return false
+      return true
+    else if force is not present or force is true then perform AddToSet(token, thisObject.[[token set]]); perform UpdateSteps(thisObject); return true
+    return false
+
+clause dom-domtokenlist-replace: The `replace`(_token_, _newToken_) method steps are:
+
+  operation DOMTokenList.replace(thisObject, token, newToken)
+    if token is "" or newToken is "" then return ThrowCompletion(NewDOMException("SyntaxError"))
+    if ContainsASCIIWhitespace(token) is true or ContainsASCIIWhitespace(newToken) is true then return ThrowCompletion(NewDOMException("InvalidCharacterError"))
+    if thisObject.[[token set]] does not contain token then return false
+    perform ReplaceInSet(thisObject.[[token set]], token, newToken)
+    perform UpdateSteps(thisObject)
+    return true
+
+clause dom-domtokenlist-supports: The `supports`(_token_) method steps are:
+
+  operation DOMTokenList.supports(thisObject, token)
+    let result = ? ValidationSteps(thisObject, token)
+    return result

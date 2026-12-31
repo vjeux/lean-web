@@ -1,0 +1,12 @@
+# not yet: chromium, firefox, webkit
+# `crossOrigin` of a `feImage` element is a read-only `SVGAnimatedString` (Filter Effects 1, appendix B, `SVGFEImageElement`). In Firefox it is a string or null that can be set, as HTML has it for an
+# `img` element, and the others have none. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, Dec 31 2026.
+
+(({ get, set } = {}) => [typeof get, typeof set].join())(Object.getOwnPropertyDescriptor(SVGFEImageElement.prototype, "crossOrigin"))
+
+standard:
+"function,undefined"
+firefox:
+"function,function"
+chromium, webkit:
+"undefined,undefined"

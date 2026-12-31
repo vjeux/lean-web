@@ -1,0 +1,249 @@
+# The last sentences of `dom`: steps with a form of their own, definitions in one sentence, and what its objects hold.
+
+[line]
+if next is not null then return ANodePointer(next, true)
+  If _next_ is non-null, then return (_next_, true).
+return ANodePointer(newNode, false)
+  Return (_newNode_, false).
+# The steps of `normalize()` are run “for each descendant exclusive `Text` node”, so one that says “continue” is done with its node (§4.4).
+if IsEmptyNode(node) is true then perform Remove(node); return ~unused~
+  If _node_ is empty, then remove _node_ and continue.
+if IsAnExclusiveTextNode(previousSibling) is false then return ~unused~
+  If _previousSibling_ is not an exclusive `Text` node, then continue.
+if node is walker.[[root]] then return null
+  If _node_ is root, then return null.
+set constructor = LegacyEventInterface(interface)
+  If _interface_ is an ASCII case-insensitive match for any of the strings in the first column in the following table, then set _constructor_ to the interface in the second column on the same row as the matching string: | String | Interface | Notes | | *"beforeunloadevent"* | `BeforeUnloadEvent` | ∅ | | *"compositionevent"* | `CompositionEvent` | ∅ | | *"customevent"* | `CustomEvent` | ∅ | | *"devicemotionevent"* | `DeviceMotionEvent` | ∅ | | *"deviceorientationevent"* | `DeviceOrientationEvent` | ∅ | | *"dragevent"* | `DragEvent` | ∅ | | *"event"* | `Event` | ∅ | | *"events"* | `Event` | ∅ | | *"focusevent"* | `FocusEvent` | ∅ | | *"hashchangeevent"* | `HashChangeEvent` | ∅ | | *"htmlevents"* | `Event` | ∅ | | *"keyboardevent"* | `KeyboardEvent` | ∅ | | *"messageevent"* | `MessageEvent` | ∅ | | *"mouseevent"* | `MouseEvent` | ∅ | | *"mouseevents"* | `MouseEvent` | ∅ | | *"storageevent"* | `StorageEvent` | ∅ | | *"svgevents"* | `Event` | ∅ | | *"textevent"* | `TextEvent` | ∅ | | *"touchevent"* | `TouchEvent` | ∅ | | *"uievent"* | `UIEvent` | ∅ | | *"uievents"* | `UIEvent` | ∅ |
+let listenerGlobal = CallbackGlobal(listener.[[callback]])
+  Let _listenerGlobal_ be _listener_ callback's associated realm's global object.
+perform ReportAnException(exception, CallbackGlobal(listener.[[callback]]))
+  Report _exception_ for _listener_'s callback's corresponding JavaScript object's associated realm's global object.
+perform AStrongReferenceFromTo(global, signal)
+  For the duration of this timeout, if _signal_ has any event listeners registered for its `abort` event, there must be a strong reference from _global_ to _signal_.
+else for each $x in $xs
+  Otherwise, for each _$x_ of $xs:
+else for each slottable in SlottableChildren(host)
+  Otherwise, for each slottable child _slottable_ of _host_, in tree order:
+perform QueueAMicrotask(steps(perform NotifyMutationObservers()))
+  Queue a microtask to notify mutation observers.
+if some one in node.[[registered observer list]] satisfies (one is a transient registered observer and one.[[source]] is source) then continue
+  If _node_'s registered observer list contains a transient registered observer whose source is _source_, then continue.
+perform RemoveTransientRegisteredObserversWithSource(registered, node.[[registered observer list]])
+  Remove all transient registered observers whose source is _registered_ from _node_'s registered observer list.
+for each registered in RegisteredObserversOf(nodes)
+  For each _node_ of _nodes_, and then for each _registered_ of _node_'s registered observer list:
+if IsInterestedIn(options, TheNodeWith(registered, nodes), target, type, name, namespace) is true then
+  If none of the following are true • _node_ is not _target_ and _options_[*"subtree"*] is false • _type_ is *"attributes"* and _options_[*"attributes"*] either does not exist or is false • _type_ is *"attributes"*, _options_[*"attributeFilter"*] exists, and _options_[*"attributeFilter"*] does not contain _name_ or _namespace_ is non-null • _type_ is *"characterData"* and _options_[*"characterData"*] either does not exist or is false • _type_ is *"childList"* and _options_[*"childList"*] is false then:
+let interestedObservers = MapOf()
+  Let _interestedObservers_ be an empty map.
+if Exists(interestedObservers, mo) is false then set interestedObservers[mo] = null
+  If _interestedObservers_[_mo_] does not exist, then set _interestedObservers_[_mo_] to null.
+if type is "attributes" and Exists(options, "attributeOldValue") is true and options["attributeOldValue"] is true or type is "characterData" and Exists(options, "characterDataOldValue") is true and options["characterDataOldValue"] is true then set interestedObservers[mo] = oldValue
+  If either _type_ is *"attributes"* and _options_[*"attributeOldValue"*] is true, or _type_ is *"characterData"* and _options_[*"characterDataOldValue"*] is true, then set _interestedObservers_[_mo_] to _oldValue_.
+if #isEmpty(interestedObservers) then return ~unused~
+  If _interestedObservers_ is empty, then return.
+for each (observer, mappedOldValue) in interestedObservers
+  For each _observer_ → _mappedOldValue_ of _interestedObservers_:
+let record = ANewMutationRecord(type, target, name, namespace, mappedOldValue, addedNodes, removedNodes, previousSibling, nextSibling)
+  Let _record_ be a new `MutationRecord` object with its `type` set to _type_, `target` set to _target_, `attributeName` set to _name_, `attributeNamespace` set to _namespace_, `oldValue` set to _mappedOldValue_, `addedNodes` set to _addedNodes_, `removedNodes` set to _removedNodes_, `previousSibling` set to _previousSibling_, and `nextSibling` set to _nextSibling_.
+in parts
+  Fulfill these additional requirements, switching on the interface _node_ implements:
+  Fulfill these additional requirements, switching on the interface _node_ implements. {left}
+if A.[[name]] is B.[[name]] and A.[[public ID]] is B.[[public ID]] and A.[[system ID]] is B.[[system ID]] then return true else return false
+  Its name, public ID, and system ID.
+if A.[[namespace]] is B.[[namespace]] and A.[[namespace prefix]] is B.[[namespace prefix]] and A.[[local name]] is B.[[local name]] and #listLength(A.[[attribute list]]) = #listLength(B.[[attribute list]]) then return true else return false
+  Its namespace, namespace prefix, local name, and its attribute list's size.
+if A.[[namespace]] is B.[[namespace]] and A.[[local name]] is B.[[local name]] and A.[[value]] is B.[[value]] then return true else return false
+  Its namespace, local name, and value.
+if A.[[target]] is B.[[target]] and A.[[data]] is B.[[data]] then return true else return false
+  Its target and data.
+if A.[[data]] is B.[[data]] then return true else return false
+  Its data.
+return true
+  —
+set document.[[content type]] = "application/xhtml+xml"
+  Set _document_'s content type to `application/xhtml+xml`.
+set document.[[content type]] = "image/svg+xml"
+  Set _document_'s content type to `image/svg+xml`.
+set document.[[content type]] = "application/xml"
+  Set _document_'s content type to `application/xml`.
+else
+  Otherwise, if _namespace_ is Any other namespace:
+perform ? RunStepsIf(synchronousCustomElements, closure())
+  If _synchronousCustomElements_ is true, then run this step while catching any exceptions:
+if #threw(exception) then
+  If this step threw an exception _exception_:
+  If any of these steps threw an exception _exception_: {any}
+else if synchronousCustomElements is false then perform EnqueueACustomElementUpgradeReaction(result, definition)
+  Otherwise, enqueue a custom element upgrade reaction given _result_ and _definition_.
+perform ? RunSteps(closure())
+  Run these steps while catching any exceptions:
+set result = ? ConstructACallbackFunctionTypeValue(C, « »)
+  Set _result_ to the result of constructing _C_, with no arguments.
+assert result.[[custom element state]] is "custom" and result.[[custom element definition]] is not null or result.[[custom element state]] is "precustomized" or result.[[custom element state]] is not one of ("custom", "precustomized") and result.[[custom element definition]] is null
+  Assert: one of the following is true: • _result_'s custom element state is *"custom"* and its custom element definition is non-null; • _result_'s custom element state is *"precustomized"*; or • _result_'s custom element state is neither *"custom"* nor *"precustomized"* and its custom element definition is null.
+while child.[[parent]] is not nodeA do set child = child.[[parent]]
+  While _child_ is not a child of _nodeA_, set _child_ to its parent.
+let following = FirstNodeFollowing(iterator.[[candidate reference]].[[node]], TheIteratorCollection(iterator)); if following is null then break
+  Let _following_ be the first node following _iterator_'s candidate reference's node in _iterator_'s iterator collection. If there is no such node, then break.
+let preceding = FirstNodePreceding(iterator.[[candidate reference]].[[node]], TheIteratorCollection(iterator)); if preceding is null then break
+  Let _preceding_ be the first node preceding _iterator_'s candidate reference's node in _iterator_'s iterator collection. If there is no such node, then break.
+if A.[[parent]] is not null and A.[[parent]] is B.[[parent]] then return true else return false
+  Return true if _B_ and _A_ share the same non-null parent; otherwise false.
+if #stringLength(string) >= 1 and ContainsAnyCodeUnitOf(string, « 9, 0xA, 0xC, 0xD, 0x20, 0, 0x2F, 0x3E ») is false then return true else return false
+  Return true if its length is at least 1 and it does not contain ASCII whitespace, U+0000 NULL, U+002F (/), or U+003E (>); otherwise false.
+if ContainsAnyCodeUnitOf(string, « 9, 0xA, 0xC, 0xD, 0x20, 0, 0x3E ») is false then return true else return false
+  Return true if it does not contain ASCII whitespace, U+0000 NULL, or U+003E (>); otherwise false.
+perform SignalAbort(thisObject, reason)
+  Signal abort on this with _reason_ if it is given.
+perform SignalAbortOf(controller.[[signal]], reason)
+  Signal abort on _controller_'s signal with _reason_ if it is given.
+if IsAborted(thisObject) is true then return ThrowCompletion(thisObject.[[abort reason]])
+  Throw this's abort reason, if this is aborted.
+for each slot in InclusiveDescendants(root) do if IsSlot(slot) is true then perform AssignSlottables(slot)
+  Run assign slottables for each slot of _root_'s inclusive descendants, in tree order.
+return FirstOrNull(all child in thisObject.[[children]] satisfying (child is an Object with slot [[Element]]))
+  Return the first child that is an element; otherwise null.
+return FirstOrNull(#reverse(all child in thisObject.[[children]] satisfying (child is an Object with slot [[Element]])))
+  Return the last child that is an element; otherwise null.
+return ElementChildCount(thisObject)
+  Return the number of children of this that are elements.
+return FirstOrNull(? ScopeMatchASelectorsString(selectors, thisObject))
+  Return the first result of running scope-match a selectors string _selectors_ against this, if the result is not an empty list; otherwise null.
+return AStaticNodeList(? ScopeMatchASelectorsString(selectors, thisObject), thisObject)
+  Return the static result of running scope-match a selectors string _selectors_ against this.
+return FirstOrNull(all sibling in #reverse(PrecedingSiblings(thisObject)) satisfying (sibling is an Object with slot [[Element]]))
+  Return the first preceding sibling that is an element; otherwise null.
+return FirstOrNull(all sibling in FollowingSiblings(thisObject) satisfying (sibling is an Object with slot [[Element]]))
+  Return the first following sibling that is an element; otherwise null.
+if options["composed"] is true then return ShadowIncludingRoot(thisObject) else return Root(thisObject)
+  Return this's shadow-including root if _options_[*"composed"*] is true; otherwise this's root.
+perform ? SetTextContent(thisObject, NullToEmptyString(givenValue))
+  If the given value is null, act as if it was the empty string instead, and then run set text content with this and the given value.
+if other is not null and IsInclusiveDescendant(other, thisObject) is true then return true else return false
+  Return true if _other_ is an inclusive descendant of this; otherwise false (including when _other_ is null).
+set thisObject.[[origin]] = #currentRealm().[[GlobalObject]].[[associated Document]].[[origin]]
+  Set this's origin to the origin of current global object's associated `Document`.
+return TheImplementationOf(thisObject)
+  Return the `DOMImplementation` object that is associated with this.
+return FirstOrNull(all child in thisObject.[[children]] satisfying (child is an Object with slot [[DocumentType]]))
+  Return the child of this that is a doctype; otherwise null.
+return NewRange(« thisObject, 0 », « thisObject, 0 »)
+  Return a new `Range` object with (this, 0) as its start and end.
+if IsShadowIncludingDescendant(B, A) is true then return true else return false
+  Return true if _B_ is a shadow-including descendant of _A_; otherwise false.
+if Root(A) is an Object with slot [[ShadowRoot]] and IsShadowIncludingInclusiveAncestor(Root(A), B) is false and (Root(A).[[mode]] is "closed" or IsClosedShadowHidden(Root(A).[[host]], B) is true) then return true else return false
+  Return true if all of the following conditions are true: • _A_'s root is a shadow root. • _A_'s root is not a shadow-including inclusive ancestor of _B_. • _A_'s root is a shadow root whose mode is *"closed"* or _A_'s root's host is closed-shadow-hidden from _B_; otherwise false.
+if element.[[attribute list]] contains A then return true else return false
+  Return true if its attribute list contains _A_; otherwise false.
+return TheAttributesOf(thisObject)
+  Return the associated `NamedNodeMap`.
+return AllQualifiedNames(thisObject.[[attribute list]])
+  Return the qualified names of the attributes in this's attribute list, in order; otherwise a new list.
+return ? InsertAdjacent(thisObject, where, element)
+  Return the result of running insert adjacent, give this, _where_, and _element_.
+return #listLength(AttributeList(thisObject))
+  Return the attribute list's size.
+return GetAnAttributeByName(qualifiedName, thisObject.[[element]])
+  Return the result of getting an attribute given _qualifiedName_ and element.
+return GetAnAttributeByNamespace(namespace, localName, thisObject.[[element]])
+  Return the result of getting an attribute given _namespace_, _localName_, and element.
+return ? SetAnAttribute(attr, thisObject.[[element]])
+  Return the result of setting an attribute given _attr_ and element.
+set thisObject.[[data]] = data; set thisObject.[[node document]] = #currentRealm().[[GlobalObject]].[[associated Document]]
+  Set this's data to _data_ and this's node document to current global object's associated `Document`.
+return ? Split(thisObject, offset)
+  Split this with offset _offset_.
+return DataOf(ContiguousTextNodes(thisObject))
+  Return the concatenation of the data of the contiguous `Text` nodes of this, in tree order.
+if StartNode(range) is EndNode(range) and StartOffset(range) = EndOffset(range) then return true else return false
+  Return true if its start node is its end node and its start offset is its end offset; otherwise false.
+return RunTheStepsOfItsInterface(thisObject, "get start offset")
+  Return the result of running this's get start offset.
+return RunTheStepsOfItsInterface(thisObject, "get end offset")
+  Return the result of running this's get end offset.
+return RunTheStepsOfItsInterface(thisObject, "get collapsed")
+  Return the result of running this's get collapsed.
+return EndNode(thisObject)
+  Return this's end node.
+if Root(StartNode(staticRange)) is Root(EndNode(staticRange)) and StartOffset(staticRange) >= 0 and StartOffset(staticRange) <= NodeLength(StartNode(staticRange)) and EndOffset(staticRange) >= 0 and EndOffset(staticRange) <= NodeLength(EndNode(staticRange)) and PositionOfABoundaryPoint(StartNode(staticRange), StartOffset(staticRange), EndNode(staticRange), EndOffset(staticRange)) is one of (~before~, ~equal~) then return true else return false
+  Return true if all of the following are true: • Its start and end are in the same node tree. • Its start offset is between 0 and its start node's length, inclusive. • Its end offset is between 0 and its end node's length, inclusive. • Its start is before or equal to its end; otherwise false.
+set thisObject.[[start]] = « #currentRealm().[[GlobalObject]].[[associated Document]], 0 »; set thisObject.[[end]] = « #currentRealm().[[GlobalObject]].[[associated Document]], 0 »
+  Set this's start and end to (current global object's associated `Document`, 0).
+if toStart is true then set thisObject.[[end]] = thisObject.[[start]] else set thisObject.[[start]] = thisObject.[[end]]
+  If _toStart_ is true, set end to start; otherwise set start to end.
+return NewRange(thisObject.[[start]], thisObject.[[end]])
+  Return a new `Range` object with the same start and end as this.
+
+[holds]
+List of Object with slot [[AbortSignal]] default « »
+  (a weak set of `AbortSignal` objects that the object is dependent on for its aborted state), which is initially empty.
+  (a weak set of `AbortSignal` objects that are dependent on the object for their aborted state), which is initially empty. {dependent}
+List of Object with slot [[Node]] default « »
+  (a list of slottables). Unless stated otherwise it is empty.
+  (a set of slots), which is initially empty. {slots}
+List of Object with slot [[MutationObserver]] default « »
+  (a set of zero or more `MutationObserver` objects), which is initially empty.
+anything
+  (an encoding)
+  (a callback). {callback}
+(null | Object with slot [[Element]]) default null
+  (null or an element in a different node tree). It is null unless otherwise stated.
+Boolean default false
+  (a boolean). It is initially set to false.
+null | String
+  Null or a non-empty string.
+  (null or a non-empty string) {parentheses}
+String
+  A non-empty string.
+  (a non-empty string) {parentheses}
+  (an attribute's local name). {local-name}
+null | Record
+  Null or a custom element definition.
+ordered map default MapOf()
+  , which is a map, initially empty.
+Object with slot [[Node]]
+  (a node)
+  (a node). {stop}
+node pointer
+  (a node pointer)
+anything
+  (an origin) {origin}
+integer
+  (a bitmask)
+(null | node pointer) default null
+  (null or a node pointer, and initially null).
+List of String default « »
+  (a set), which is initially empty.
+
+[definitions]
+node-trees/1: no steps
+dom-node-normalize: operation NormalizeATextNode(node): normal(anything) | throw
+dom-node-nodevalue+1: operation SetTheNodeValue(thisObject, givenValue): normal | throw
+concept-node: interface Node
+queue-a-mutation-record: operation QueueAMutationRecord(type, target, name, namespace, oldValue, addedNodes, removedNodes, previousSibling, nextSibling)
+concept-create-element: operation CreateAnElement(document, localName, namespace, optional prefix = null, optional isValue = null, optional synchronousCustomElements = false, optional registry = "default")
+add-transient-registered-observers: operation AddTransientRegisteredObservers(node, parent)
+nodeiterator-pre-removing-steps: operation RunTheNodeIteratorPreRemoveSteps(nodeIterator, toBeRemovedNode)
+concept-dtl-update: operation UpdateSteps(set)
+concept-domtokenlist-validation: operation ValidationSteps(set, token): normal | throw
+internal-createelementns-steps: operation InternalCreateElementNSSteps(document, namespace, qualifiedName, options): normal | throw
+get-a-processing-instruction-attribute: operation GetAProcessingInstructionAttribute(pi, name)
+concept-tree-sibling: condition IsSibling(A, B)
+dom-range-clonerange: nothing
+interface-node/15: operation AreEqualSwitchingOnTheInterface(A, B)
+interface-namednodemap/2: operation supported property names of NamedNodeMap(thisObject)
+interface-domtokenlist/3: operation TheAttributeChangeStepsOfATokenList(set, localName, oldValue, value, namespace)
+dom-range-stringifier: operation stringification behavior of Range(thisObject)
+concept-range-bp-set: operation SetTheStartOrTheEnd(range, node, offset, side): normal | throw
+iterator-collection: operation TheIteratorCollection(iterator)
+concept-event: interface Event
+concept-element-attribute-has: condition HasTheAttribute(element, A)
+staticrange-valid: condition IsAValidStaticRange(staticRange)
+valid-namespace-prefix: condition IsAValidNamespacePrefix(string)
+abortsignal-add: operation AddAnAbortAlgorithm(algorithm, signal)
+abortsignal-remove: operation RemoveAnAbortAlgorithm(algorithm, signal)
+abortsignal-signal-abort: operation SignalAbortOf(signal, optional reason)
+valid-doctype-name: condition IsAValidDoctypeName(string)
+concept-dtl-serialize: operation TheSerializeSteps(set)
+concept-attribute-qualified-name: operation QualifiedName(node)

@@ -1,0 +1,44 @@
+clause shadowroot-mode: Shadow roots have an associated mode
+
+  fields ShadowRoot
+    [[mode]]: "open" | "closed"
+
+clause shadowroot-delegates-focus: Shadow roots have an associated delegates focus
+
+  fields ShadowRoot
+    [[delegates focus]]: Boolean default false
+
+clause shadowroot-available-to-element-internals: Shadow roots have an associated available to element internals
+
+  fields ShadowRoot
+    [[available to element internals]]: Boolean default false
+
+clause shadowroot-declarative: Shadow roots have an associated declarative
+
+  fields ShadowRoot
+    [[declarative]]: Boolean default false
+
+clause shadowroot-serializable: Shadow roots have an associated serializable
+
+  fields ShadowRoot
+    [[serializable]]: Boolean default false
+
+clause shadowroot-slot-assignment: Shadow roots have an associated slot assignment
+
+  fields ShadowRoot
+    [[slot assignment]]: "manual" | "named"
+
+clause shadowroot-clonable: Shadow roots have an associated clonable
+
+  fields ShadowRoot
+    [[clonable]]: Boolean default false
+
+clause shadowroot-custom-element-registry: Shadow roots have an associated custom element registry
+
+  fields ShadowRoot
+    [[custom element registry]]: (null | Object with slot [[CustomElementRegistry]]) default null
+
+clause shadowroot-keep-custom-element-registry-null: Shadow roots have an associated keep custom element registry null
+
+  fields ShadowRoot
+    [[keep custom element registry null]]: Boolean default false

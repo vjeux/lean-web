@@ -1,0 +1,9 @@
+clause nodeiterator-reference: Each `NodeIterator` object also has an associated reference
+
+  fields NodeIterator
+    [[reference]]: node pointer
+
+clause nodeiterator-candidate-reference: Each `NodeIterator` object also has an associated reference (a node pointer) and candidate reference
+
+  fields NodeIterator
+    [[candidate reference]]: (null | node pointer) default null

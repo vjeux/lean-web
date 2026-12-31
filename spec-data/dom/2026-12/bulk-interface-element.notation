@@ -1,0 +1,242 @@
+clause concept-create-element: To create an element, given _document_ (a document), _localName_ (a string), _namespace_ (a string or null), _prefix_ (a string or null) with default null, _isValue_ (a string or null) with default null, _synchronousCustomElements_ (a boolean) with default false, and _registry_ (*"default"*, null, or a `CustomElementRegistry` object) with default *"default"*:
+
+  operation CreateAnElement(document, localName, namespace, optional prefix = null, optional isValue = null, optional synchronousCustomElements = false, optional registry = "default")
+    let result = null
+    if registry is "default" then set registry = LookUpACustomElementRegistry(document)
+    let definition = LookUpACustomElementDefinition(registry, namespace, localName, isValue)
+    if definition is not null and definition.[[name]] is not definition.[[local name]] then
+      let interface = ElementInterface(localName, "http://www.w3.org/1999/xhtml")
+      set result = CreateAnElementInternal(document, interface, localName, "http://www.w3.org/1999/xhtml", prefix, "undefined", isValue, registry)
+      perform ? RunStepsIf(synchronousCustomElements, closure())
+        perform ? UpgradeAnElement(result, definition)
+      if #threw(exception) then
+        perform ReportAnException(exception, CallbackGlobal(definition.[[constructor]]))
+        set result.[[custom element state]] = "failed"
+      else if synchronousCustomElements is false then perform EnqueueACustomElementUpgradeReaction(result, definition)
+    else if definition is not null then
+      if synchronousCustomElements is true then
+        let C = definition.[[constructor]]
+        let previousRegistry = MapGet(#agentRecord().[[active custom element constructor map]], C, null)
+        perform MapSet(#agentRecord().[[active custom element constructor map]], C, registry)
+        perform ? RunSteps(closure())
+          set result = ? ConstructACallbackFunctionTypeValue(C, « »)
+          assert result.[[custom element state]] is "custom" and result.[[custom element definition]] is not null or result.[[custom element state]] is "precustomized" or result.[[custom element state]] is not one of ("custom", "precustomized") and result.[[custom element definition]] is null
+          assert result.[[namespace]] is "http://www.w3.org/1999/xhtml"
+          if not #isEmpty(result.[[attribute list]]) then return ThrowCompletion(NewDOMException("NotSupportedError"))
+          if not #isEmpty(result.[[children]]) then return ThrowCompletion(NewDOMException("NotSupportedError"))
+          if result.[[parent]] is not null then return ThrowCompletion(NewDOMException("NotSupportedError"))
+          if result.[[node document]] is not document then return ThrowCompletion(NewDOMException("NotSupportedError"))
+          if result.[[local name]] is not localName then return ThrowCompletion(NewDOMException("NotSupportedError"))
+          set result.[[namespace prefix]] = prefix
+          set result.[[is value]] = null
+          set result.[[custom element registry]] = registry
+        if #threw(exception) then
+          perform ReportAnException(exception, CallbackGlobal(definition.[[constructor]]))
+          set result = CreateAnElementInternal(document, TheInterface("HTMLUnknownElement"), localName, "http://www.w3.org/1999/xhtml", prefix, "failed", null, registry)
+        if previousRegistry is null then perform MapRemove(#agentRecord().[[active custom element constructor map]], C)
+        else perform MapSet(#agentRecord().[[active custom element constructor map]], C, previousRegistry)
+      else
+        set result = CreateAnElementInternal(document, TheInterface("HTMLElement"), localName, "http://www.w3.org/1999/xhtml", prefix, "undefined", null, registry)
+        perform EnqueueACustomElementUpgradeReaction(result, definition)
+    else
+      let interface = ElementInterface(localName, namespace)
+      set result = CreateAnElementInternal(document, interface, localName, namespace, prefix, "uncustomized", isValue, registry)
+      if namespace is "http://www.w3.org/1999/xhtml" and (IsAValidCustomElementName(localName) is true or isValue is not null) then set result.[[custom element state]] = "undefined"
+    return result
+
+clause concept-element-attributes-replace: To replace _oldAttribute_ (an attribute) with _newAttribute_ (an attribute):
+
+  operation Replace(oldAttribute, newAttribute)
+    let element = oldAttribute.[[element]]
+    perform ReplaceItem(oldAttribute, newAttribute, element.[[attribute list]])
+    set newAttribute.[[element]] = element
+    set newAttribute.[[node document]] = element.[[node document]]
+    set oldAttribute.[[element]] = null
+    perform HandleAttributeChanges(oldAttribute, element, oldAttribute.[[value]], newAttribute.[[value]])
+
+clause concept-element-attributes-set: To set an attribute given _attr_ (an attribute) and _element_ (an element):
+
+  operation SetAnAttribute(attr, element): normal | throw
+    let verifiedValue = ? GetTrustedTypeCompliantAttributeValue(attr.[[local name]], attr.[[namespace]], element, attr.[[value]])
+    if attr.[[element]] is not one of (null, element) then return ThrowCompletion(NewDOMException("InUseAttributeError"))
+    let oldAttr = GetAnAttributeByNamespace(attr.[[namespace]], attr.[[local name]], element)
+    if oldAttr is attr then return attr
+    set attr.[[value]] = verifiedValue
+    if oldAttr is not null then perform Replace(oldAttr, attr)
+    else perform AppendAnAttribute(attr, element)
+    return oldAttr
+
+clause concept-element-attributes-remove-by-namespace: To remove an attribute by namespace and local name given _namespace_ (null or a string), _localName_ (a string), and _element_ (an element):
+
+  operation RemoveAnAttributeByNamespaceAndLocalName(namespace, localName, element)
+    let attr = GetAnAttributeByNamespace(namespace, localName, element)
+    if attr is not null then perform RemoveAnAttribute(attr)
+    return attr
+
+clause dom-element-getattributens: The `getAttributeNS`(_namespace_, _localName_) method steps are:
+
+  operation Element.getAttributeNS(thisObject, namespace, localName)
+    let attr = GetAnAttributeByNamespace(namespace, localName, thisObject)
+    if attr is null then return null
+    return attr.[[value]]
+
+clause dom-element-setattributens: The `setAttributeNS`(_namespace_, _qualifiedName_, _value_) method steps are:
+
+  operation Element.setAttributeNS(thisObject, namespace, qualifiedName, value)
+    let (namespace, prefix, localName) = ? ValidateAndExtract(namespace, qualifiedName, "attribute")
+    let verifiedValue = ? GetTrustedTypeCompliantAttributeValue(localName, namespace, thisObject, value)
+    perform SetAnAttributeValue(thisObject, localName, verifiedValue, prefix, namespace)
+
+clause dom-element-toggleattribute: The `toggleAttribute`(_qualifiedName_, _force_) method steps are:
+
+  operation Element.toggleAttribute(thisObject, qualifiedName, optional force)
+    if IsAValidAttributeLocalName(qualifiedName) is false then return ThrowCompletion(NewDOMException("InvalidCharacterError"))
+    if thisObject.[[namespace]] is "http://www.w3.org/1999/xhtml" and IsAnHTMLDocument(thisObject.[[node document]]) is true then set qualifiedName = AsciiLowercase(qualifiedName)
+    let attribute = FirstAttributeNamed(thisObject, qualifiedName)
+    if attribute is null then
+      if force is not present or force is true then perform AppendAnAttribute(CreateAnAttribute(thisObject.[[node document]], qualifiedName), thisObject); return true
+      return false
+    if force is not present or force is false then perform RemoveAnAttributeByName(qualifiedName, thisObject); return false
+    return true
+
+clause dom-element-hasattributens: The `hasAttributeNS`(_namespace_, _localName_) method steps are:
+
+  operation Element.hasAttributeNS(thisObject, namespace, localName)
+    if namespace is "" then set namespace = null
+    if AttributeWith(thisObject, namespace, localName) is not null then return true else return false
+
+clause dom-element-removeattributenode: The `removeAttributeNode`(_attr_) method steps are:
+
+  operation Element.removeAttributeNode(thisObject, attr)
+    if thisObject.[[attribute list]] does not contain attr then return ThrowCompletion(NewDOMException("NotFoundError"))
+    perform RemoveAnAttribute(attr)
+    return attr
+
+clause dom-element-attachshadow: The `attachShadow`(_init_) method steps are:
+
+  operation Element.attachShadow(thisObject, init)
+    let registry = thisObject.[[node document]].[[custom element registry]]
+    if Exists(init, "customElementRegistry") is true then set registry = init["customElementRegistry"]
+    if registry is not null and registry.[[is scoped]] is false and registry is not thisObject.[[node document]].[[custom element registry]] then return ThrowCompletion(NewDOMException("NotSupportedError"))
+    perform ? AttachAShadowRoot(thisObject, init["mode"], init["delegatesFocus"], init["serializable"], init["slotAssignment"], init["clonable"], registry)
+    return thisObject.[[shadow root]]
+
+clause concept-attach-a-shadow-root: To attach a shadow root, given _element_ (an element), _mode_ (a string), _delegatesFocus_ (a boolean), _serializable_ (a boolean), _slotAssignment_ (a string), _clonable_ (a boolean), and _registry_ (null or a `CustomElementRegistry` object):
+
+  operation AttachAShadowRoot(element, mode, delegatesFocus, serializable, slotAssignment, clonable, registry): normal | throw
+    if element.[[namespace]] is not "http://www.w3.org/1999/xhtml" then return ThrowCompletion(NewDOMException("NotSupportedError"))
+    if IsAValidShadowHostName(element.[[local name]]) is false then return ThrowCompletion(NewDOMException("NotSupportedError"))
+    if IsAValidCustomElementName(element.[[local name]]) is true or element.[[is value]] is not null then
+      let definition = LookUpACustomElementDefinition(element.[[custom element registry]], element.[[namespace]], element.[[local name]], element.[[is value]])
+      if definition is not null and definition.[[disable shadow]] is true then return ThrowCompletion(NewDOMException("NotSupportedError"))
+    if IsShadowHost(element) is true then
+      let currentShadowRoot = element.[[shadow root]]
+      if currentShadowRoot.[[declarative]] is false or currentShadowRoot.[[mode]] is not mode then return ThrowCompletion(NewDOMException("NotSupportedError"))
+      for each child in #copy(currentShadowRoot.[[children]]) do perform Remove(child)
+      set currentShadowRoot.[[declarative]] = false
+      return ~unused~
+    let shadow = CreateANode(TheInterface("ShadowRoot"), element.[[node document]])
+    set shadow.[[host]] = element
+    set shadow.[[mode]] = mode
+    set shadow.[[delegates focus]] = delegatesFocus
+    if element.[[custom element state]] is one of ("precustomized", "custom") then set shadow.[[available to element internals]] = true
+    set shadow.[[declarative]] = false
+    set shadow.[[serializable]] = serializable
+    set shadow.[[slot assignment]] = slotAssignment
+    set shadow.[[clonable]] = clonable
+    set shadow.[[custom element registry]] = registry
+    set element.[[shadow root]] = shadow
+
+clause dom-element-shadowroot: The `shadowRoot` getter steps are:
+
+  operation get Element.shadowRoot(thisObject)
+    let shadow = thisObject.[[shadow root]]
+    if shadow is null or shadow.[[mode]] is "closed" then return null
+    return shadow
+
+clause dom-element-closest: The `closest`(_selectors_) method steps are:
+
+  operation Element.closest(thisObject, selectors)
+    let selector = ParseASelector(selectors)
+    if selector is ~failure~ then return ThrowCompletion(NewDOMException("SyntaxError"))
+    let elements = all ancestor in InclusiveAncestors(thisObject) satisfying (ancestor is an Object with slot [[Element]])
+    for each element in elements
+      if MatchASelectorAgainstAnElement(selector, element, thisObject) is ~success~ then return element
+    return null
+
+clause dom-element-webkitmatchesselector: The `matches`(_selectors_) and `webkitMatchesSelector`(_selectors_) method steps are:
+
+  operation Element.webkitMatchesSelector(thisObject, selectors)
+    let selector = ParseASelector(selectors)
+    if selector is ~failure~ then return ThrowCompletion(NewDOMException("SyntaxError"))
+    if MatchASelectorAgainstAnElement(selector, thisObject, thisObject) is ~success~ then return true else return false
+
+clause dom-element-matches: The `matches`(_selectors_) and `webkitMatchesSelector`(_selectors_) method steps are:
+
+  operation Element.matches(thisObject, selectors)
+    let selector = ParseASelector(selectors)
+    if selector is ~failure~ then return ThrowCompletion(NewDOMException("SyntaxError"))
+    if MatchASelectorAgainstAnElement(selector, thisObject, thisObject) is ~success~ then return true else return false
+
+clause insert-adjacent: To insert adjacent, given _element_ (an element), _where_ (a string), and _node_ (a node), run the steps associated with the first ASCII case-insensitive match for _where_:
+
+  operation InsertAdjacent(element, where, node): normal | throw
+    if IsAnASCIICaseInsensitiveMatch(where, "beforebegin") is true then
+      in one step
+        if element.[[parent]] is null then return null
+        return ? PreInsert(node, element.[[parent]], element)
+    else if IsAnASCIICaseInsensitiveMatch(where, "afterbegin") is true then
+      return ? PreInsert(node, element, FirstChild(element))
+    else if IsAnASCIICaseInsensitiveMatch(where, "beforeend") is true then
+      return ? PreInsert(node, element, null)
+    else if IsAnASCIICaseInsensitiveMatch(where, "afterend") is true then
+      in one step
+        if element.[[parent]] is null then return null
+        return ? PreInsert(node, element.[[parent]], NextSibling(element))
+    else
+      return ThrowCompletion(NewDOMException("SyntaxError"))
+
+clause dom-element-insertadjacenttext: The `insertAdjacentText`(_where_, _data_) method steps are:
+
+  operation Element.insertAdjacentText(thisObject, where, data)
+    let text = CreateATextNode(thisObject.[[node document]], data)
+    perform ? InsertAdjacent(thisObject, where, text)
+
+clause dom-namednodemap-item: The `item`(_index_) method steps are:
+
+  operation NamedNodeMap.item(thisObject, index)
+    if index >= #listLength(AttributeList(thisObject)) then return null
+    else return AttributeList(thisObject)[index]
+
+clause interface-namednodemap/2: A `NamedNodeMap` object's supported property names are the return value of running these steps:
+
+  operation supported property names of NamedNodeMap(thisObject)
+    let names = QualifiedNamesOf(AttributeList(thisObject))
+    if thisObject.[[element]].[[namespace]] is "http://www.w3.org/1999/xhtml" and IsAnHTMLDocument(thisObject.[[element]].[[node document]]) is true then
+      for each name in names
+        let lowercaseName = AsciiLowercase(name)
+        if lowercaseName is not name then #remove(name, names)
+    return names
+
+clause dom-namednodemap-removenameditem: The `removeNamedItem`(_qualifiedName_) method steps are:
+
+  operation NamedNodeMap.removeNamedItem(thisObject, qualifiedName)
+    let attr = RemoveAnAttributeByName(qualifiedName, thisObject.[[element]])
+    if attr is null then return ThrowCompletion(NewDOMException("NotFoundError"))
+    return attr
+
+clause dom-namednodemap-removenameditemns: The `removeNamedItemNS`(_namespace_, _localName_) method steps are:
+
+  operation NamedNodeMap.removeNamedItemNS(thisObject, namespace, localName)
+    let attr = RemoveAnAttributeByNamespaceAndLocalName(namespace, localName, thisObject.[[element]])
+    if attr is null then return ThrowCompletion(NewDOMException("NotFoundError"))
+    return attr
+
+clause set-an-existing-attribute-value: To set an existing attribute value, given _attribute_ (an attribute) and _value_ (a string):
+
+  operation SetAnExistingAttributeValue(attribute, value): normal | throw
+    if attribute.[[element]] is null then set attribute.[[value]] = value; return ~unused~
+    let element = attribute.[[element]]
+    let verifiedValue = ? GetTrustedTypeCompliantAttributeValue(attribute.[[local name]], attribute.[[namespace]], element, value)
+    if attribute.[[element]] is null then set attribute.[[value]] = verifiedValue; return ~unused~
+    perform ChangeAnAttribute(attribute, verifiedValue)

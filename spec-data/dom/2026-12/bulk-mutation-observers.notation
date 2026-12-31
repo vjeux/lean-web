@@ -1,0 +1,101 @@
+clause queue-a-mutation-observer-compound-microtask: To queue a mutation observer microtask:
+
+  operation QueueAMutationObserverMicrotask()
+    if #agentRecord().[[mutation observer microtask queued]] is true then return ~unused~
+    set #agentRecord().[[mutation observer microtask queued]] = true
+    perform QueueAMicrotask(steps(perform NotifyMutationObservers()))
+
+clause notify-mutation-observers: To notify mutation observers:
+
+  operation NotifyMutationObservers()
+    set #agentRecord().[[mutation observer microtask queued]] = false
+    let notifyList = MutationObserversByCreationIndex(#agentRecord().[[pending mutation observers]])
+    set #agentRecord().[[pending mutation observers]] = « »
+    let signalSet = #copy(#agentRecord().[[signal slots]])
+    set #agentRecord().[[signal slots]] = « »
+    for each mo in notifyList
+      let records = #copy(mo.[[record queue]])
+      set mo.[[record queue]] = Emptied(mo.[[record queue]])
+      perform RemoveTransientRegisteredObservers(mo)
+      if not #isEmpty(records) then perform ! InvokeACallbackFunction(mo.[[callback]], « records, mo », "report", mo)
+    for each slot in signalSet
+      perform FireAnEvent("slotchange", slot, TheInterface("Event"), Record { [[bubbles]]: true })
+
+clause add-transient-registered-observers: To add transient registered observers given _node_ (a node) and _parent_ (a node):
+
+  operation AddTransientRegisteredObservers(node, parent)
+    for each registered in RegisteredObserversOf(InclusiveAncestors(parent))
+      if registered.[[options]]["subtree"] is false then continue
+      let observer = registered.[[observer]]
+      if registered is a transient registered observer then let source = registered.[[source]] else let source = registered
+      if some one in node.[[registered observer list]] satisfies (one is a transient registered observer and one.[[source]] is source) then continue
+      #append(transient registered observer { [[observer]]: observer, [[options]]: source.[[options]], [[source]]: source }, node.[[registered observer list]])
+      #append(node, observer.[[transient node set]])
+      perform AddToSet(observer, #agentRecord().[[pending mutation observers]])
+      perform QueueAMutationObserverMicrotask()
+
+clause remove-transient-registered-observers: To remove transient registered observers for _observer_ (a `MutationObserver` object):
+
+  operation RemoveTransientRegisteredObservers(observer)
+    for each node in observer.[[transient node set]]
+      perform RemoveItemsThat(steps(given one: if one is a transient registered observer and one.[[observer]] is observer then return true else return false), node.[[registered observer list]])
+    set observer.[[transient node set]] = Emptied(observer.[[transient node set]])
+
+clause dom-mutationobserver-mutationobserver: The `new` `MutationObserver`(_callback_) constructor steps are:
+
+  operation new MutationObserver(thisObject, callback)
+    set thisObject.[[callback]] = callback
+    set thisObject.[[creation index]] = RelevantAgent(thisObject).[[mutation observer counter]]
+    let it = RelevantAgent(thisObject); set it.[[mutation observer counter]] = it.[[mutation observer counter]] + 1
+
+clause dom-mutationobserver-observe: The `observe`(_target_, _options_) method steps are:
+
+  operation MutationObserver.observe(thisObject, target, options)
+    if (MapHas(options, "attributeOldValue") is true or MapHas(options, "attributeFilter") is true) and MapHas(options, "attributes") is false then set options["attributes"] = true
+    if Exists(options, "characterDataOldValue") is true and Exists(options, "characterData") is false then set options["characterData"] = true
+    if IsTrueIn(options, "childList") is false and IsTrueIn(options, "attributes") is false and IsTrueIn(options, "characterData") is false then throw TypeError
+    if IsTrueIn(options, "attributeOldValue") is true and options["attributes"] is false then throw TypeError
+    if Exists(options, "attributeFilter") is true and options["attributes"] is false then throw TypeError
+    if IsTrueIn(options, "characterDataOldValue") is true and options["characterData"] is false then throw TypeError
+    let registered = FirstOrNull(all registered in target.[[registered observer list]] satisfying (registered is not a transient registered observer and registered.[[observer]] is thisObject))
+    if registered is not null then
+      for each node in thisObject.[[transient node set]]
+        perform RemoveTransientRegisteredObserversWithSource(registered, node.[[registered observer list]])
+      set registered.[[options]] = options
+    else
+      #append(registered observer { [[observer]]: thisObject, [[options]]: options }, target.[[registered observer list]])
+      #append(target, thisObject.[[node list]])
+
+clause dom-mutationobserver-disconnect: The `disconnect()` method steps are:
+
+  operation MutationObserver.disconnect(thisObject)
+    for each node in thisObject.[[node list]]
+      perform RemoveRegisteredObserversOf(thisObject, node.[[registered observer list]])
+    perform RemoveTransientRegisteredObservers(thisObject)
+    set thisObject.[[node list]] = Emptied(thisObject.[[node list]])
+    set thisObject.[[record queue]] = Emptied(thisObject.[[record queue]])
+
+clause dom-mutationobserver-takerecords: The `takeRecords()` method steps are:
+
+  operation MutationObserver.takeRecords(thisObject)
+    let records = #copy(thisObject.[[record queue]])
+    set thisObject.[[record queue]] = Emptied(thisObject.[[record queue]])
+    return records
+
+clause queue-a-mutation-record: To queue a mutation record of _type_ for _target_ given _name_, _namespace_, _oldValue_, _addedNodes_, _removedNodes_, _previousSibling_, and _nextSibling_:
+
+  operation QueueAMutationRecord(type, target, name, namespace, oldValue, addedNodes, removedNodes, previousSibling, nextSibling)
+    let interestedObservers = MapOf()
+    let nodes = InclusiveAncestors(target)
+    for each registered in RegisteredObserversOf(nodes)
+      let options = registered.[[options]]
+      if IsInterestedIn(options, TheNodeWith(registered, nodes), target, type, name, namespace) is true then
+        let mo = registered.[[observer]]
+        if Exists(interestedObservers, mo) is false then set interestedObservers[mo] = null
+        if type is "attributes" and Exists(options, "attributeOldValue") is true and options["attributeOldValue"] is true or type is "characterData" and Exists(options, "characterDataOldValue") is true and options["characterDataOldValue"] is true then set interestedObservers[mo] = oldValue
+    if #isEmpty(interestedObservers) then return ~unused~
+    for each (observer, mappedOldValue) in interestedObservers
+      let record = ANewMutationRecord(type, target, name, namespace, mappedOldValue, addedNodes, removedNodes, previousSibling, nextSibling)
+      #append(record, observer.[[record queue]])
+      perform AddToSet(observer, #agentRecord().[[pending mutation observers]])
+    perform QueueAMutationObserverMicrotask()

@@ -1,0 +1,39 @@
+clause dom-nodeiterator-root: The `root` getter steps are to
+
+  operation get NodeIterator.root(thisObject)
+    return thisObject.[[root]]
+
+clause dom-nodeiterator-referencenode: The `referenceNode` getter steps are to
+
+  operation get NodeIterator.referenceNode(thisObject)
+    return thisObject.[[reference]].[[node]]
+
+clause dom-nodeiterator-pointerbeforereferencenode: The `pointerBeforeReferenceNode` getter steps are to
+
+  operation get NodeIterator.pointerBeforeReferenceNode(thisObject)
+    return thisObject.[[reference]].[[pointer before]]
+
+clause dom-nodeiterator-whattoshow: The `whatToShow` getter steps are to
+
+  operation get NodeIterator.whatToShow(thisObject)
+    return thisObject.[[whatToShow]]
+
+clause dom-nodeiterator-filter: The `filter` getter steps are to
+
+  operation get NodeIterator.filter(thisObject)
+    return thisObject.[[filter]]
+
+clause dom-nodeiterator-nextnode: The `nextNode()` method steps are to
+
+  operation NodeIterator.nextNode(thisObject)
+    return ? Traverse(thisObject, "next")
+
+clause dom-nodeiterator-previousnode: The `previousNode()` method steps are to
+
+  operation NodeIterator.previousNode(thisObject)
+    return ? Traverse(thisObject, "previous")
+
+clause dom-nodeiterator-detach: The `detach()` method steps are to
+
+  operation NodeIterator.detach(thisObject)
+    note "nothing"

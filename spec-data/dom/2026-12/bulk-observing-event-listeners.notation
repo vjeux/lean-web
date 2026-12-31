@@ -1,0 +1,7 @@
+clause legacy-obtain-service-worker-fetch-event-listener-callbacks: To legacy-obtain service worker fetch event listener callbacks given _global_ (a `ServiceWorkerGlobalScope`), run these steps. They return a list of `EventListener` objects.
+
+  operation LegacyObtainServiceWorkerFetchEventListenerCallbacks(global)
+    let callbacks = « »
+    for each listener in global.[[event listener list]]
+      if listener.[[type]] is "fetch" and listener.[[callback]] is not null then #append(listener.[[callback]], callbacks)
+    return callbacks

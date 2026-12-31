@@ -4,7 +4,7 @@ The web platform. `Gen/` has the algorithms of the standards, generated from the
 
 ## Use it from Lean
 
-**No page runs yet.** The web's standards are being written one by one, each whole before the next. The Infra Standard, which all others are written with, Web IDL, URL and Encoding are on this page or in [Run](../Run/README.md); DOM and Fetch come next.
+**No page runs yet.** The web's standards are being written one by one, each whole before the next. The Infra Standard, which all others are written with, Web IDL, URL, Encoding and DOM are on this page or in [Run](../Run/README.md); Fetch comes next.
 
 **Run an algorithm of the Infra Standard.** `gives` runs the steps that the standard has for a definition, on values that are written as the standard writes them: `.s` is a string, `.bs` a byte sequence, `.xs` a list, `.e` a value such as failure.
 
@@ -116,7 +116,7 @@ def host (domain : String) : String :=
 
 **Not there yet:**
 
-- A page: `document`, events, `fetch`, and every other object of the web but those of URL, Encoding, Geometry and what is written of HTML and SVG.
+- A page: its parser, the elements of HTML, `fetch`, and every other object of the web but those of DOM, URL, Encoding, Geometry and what is written of HTML and SVG.
 - Of the Infra Standard, what makes a JavaScript object from a JSON text, or reads one: that runs once pages do.
 
 How to add lean-web to your project is in the [main README](../../README.md#use-it-from-lean); build this library with `lake build Web`. `cargo xtask coverage` says how much of each web standard is written.

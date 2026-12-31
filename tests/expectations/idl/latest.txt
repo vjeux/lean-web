@@ -18,6 +18,9 @@ run profiles
 run window
 run worker
 
+fail (docs/disagreements.md, webidl/cross-origin-of-an-fe-image): `.prototype.crossOrigin` is get "get crossOrigin"/0 ec, and get "get crossOrigin"/0, set "set crossOrigin"/1 ec in firefox
+  window/SVGFEImageElement
+
 fail (docs/disagreements.md, webidl/interfaces-with-the-names-of-svg): `` is DOMMatrix wc, and SVGMatrix wc in chromium, firefox, webkit
   window/SVGMatrix
 
@@ -27,8 +30,57 @@ fail (docs/disagreements.md, webidl/interfaces-with-the-names-of-svg): `` is DOM
 fail (docs/disagreements.md, webidl/interfaces-with-the-names-of-svg): `` is DOMRect wc, and SVGRect wc in chromium, firefox, webkit
   window/SVGRect
 
+fail (docs/disagreements.md, webidl/iterators-that-are-inherited): it lacks `.prototype[@@iterator]`, which every browser has
+  window/HTMLOptionsCollection
+
+fail (docs/disagreements.md, webidl/members-that-no-browser-has): no browser has `.prototype.controls`, get "get controls"/0, set "set controls"/1 ec
+  window/HTMLImageElement
+
+fail (docs/disagreements.md, webidl/members-that-no-browser-has): no browser has `.prototype.onafterprint`, get "get onafterprint"/0, set "set onafterprint"/1 ec
+  window/SVGSVGElement
+
+fail (docs/disagreements.md, webidl/members-that-no-browser-has): no browser has `.prototype.onclose`, get "get onclose"/0, set "set onclose"/1 ec
+  window/MessagePort
+  worker/MessagePort
+
+fail (docs/disagreements.md, webidl/members-that-no-browser-has): no browser has `SVGUseElementShadowRoot`
+  names/window
+
+skip: no text here declares `SVG_ZOOMANDPAN_DISABLE`, `SVG_ZOOMANDPAN_MAGNIFY`, `SVG_ZOOMANDPAN_UNKNOWN`, `SVG_ZOOMANDPAN_DISABLE`, `SVG_ZOOMANDPAN_MAGNIFY`, `SVG_ZOOMANDPAN_UNKNOWN`, `zoomAndPan`
+  window/SVGViewElement
+
+skip: no text here declares `TEXTPATH_SIDETYPE_LEFT`, `TEXTPATH_SIDETYPE_RIGHT`, `TEXTPATH_SIDETYPE_UNKNOWN`, `TEXTPATH_SIDETYPE_LEFT`, `TEXTPATH_SIDETYPE_RIGHT`, `TEXTPATH_SIDETYPE_UNKNOWN`, `side`
+  window/SVGTextPathElement
+
+skip: no text here declares `activeViewTransition`, `adoptedStyleSheets`, `caretPositionFromPoint`, `caretRangeFromPoint`, `elementFromPoint`, `elementsFromPoint`, `exitFullscreen`, `exitPointerLock` and 40…
+  window/Document
+
+skip: no text here declares `adoptedStyleSheets`, `elementFromPoint`, `elementsFromPoint`, `fullscreenElement`, `getAnimations`, `pointerLockElement`, `styleSheets`
+  window/ShadowRoot
+
+skip: no text here declares `animate`, `ariaActiveDescendantElement`, `ariaAtomic`, `ariaAutoComplete`, `ariaBrailleLabel`, `ariaBrailleRoleDescription`, `ariaBusy`, `ariaChecked` and 69 more
+  window/Element
+
 skip: no text here declares `ariaActiveDescendantElement`, `ariaAtomic`, `ariaAutoComplete`, `ariaBrailleLabel`, `ariaBrailleRoleDescription`, `ariaBusy`, `ariaChecked`, `ariaColCount` and 40 more
   window/ElementInternals
+
+skip: no text here declares `async`
+  window/SVGScriptElement
+
+skip: no text here declares `attributeStyleMap`, `offsetHeight`, `offsetLeft`, `offsetParent`, `offsetTop`, `offsetWidth`, `onanimationcancel`, `onanimationend` and 20 more
+  window/HTMLElement
+
+skip: no text here declares `attributeStyleMap`, `onanimationcancel`, `onanimationend`, `onanimationiteration`, `onanimationstart`, `oncontentvisibilityautostatechange`, `ongotpointercapture`, `onlostpointe…
+  window/SVGElement
+
+skip: no text here declares `caches`, `crypto`, `fetch`, `fonts`, `indexedDB`, `performance`, `trustedTypes`
+  worker/WorkerGlobalScope
+
+skip: no text here declares `cancelVideoFrameCallback`, `getVideoPlaybackQuality`, `requestVideoFrameCallback`
+  window/HTMLVideoElement
+
+skip: no text here declares `captureStream`
+  window/HTMLCanvasElement
 
 skip: no text here declares `clipboard`, `geolocation`, `getGamepads`, `locks`, `maxTouchPoints`, `mediaCapabilities`, `mediaDevices`, `mediaSession` and 7 more
   window/Navigator
@@ -41,8 +93,28 @@ skip: no text here declares `createObjectURL`, `revokeObjectURL`
   window/URL
   worker/URL
 
+skip: no text here declares `decode`
+  window/SVGImageElement
+
+skip: no text here declares `getBoundingClientRect`, `getClientRects`
+  window/Range
+
+skip: no text here declares `innerText`, `textContent`
+  window/HTMLScriptElement
+
+skip: no text here declares `item`
+  window/AudioTrackList
+  window/VideoTrackList
+
 skip: no text here declares `locks`, `mediaCapabilities`, `permissions`, `storage`
   worker/WorkerNavigator
+
+skip: no text here declares `mediaKeys`, `onencrypted`, `onwaitingforkey`, `setMediaKeys`
+  window/HTMLMediaElement
+
+skip: no text here declares `ongamepadconnected`, `ongamepaddisconnected`
+  window/HTMLBodyElement
+  window/HTMLFrameSetElement
 
 skip: no text here declares `readable`, `writable`
   window/TextDecoderStream
@@ -53,14 +125,20 @@ skip: no text here declares `readable`, `writable`
 skip: no text here declares `setJavascriptURLs`
   window/Sanitizer
 
+skip: no text here declares `sheet`
+  window/HTMLLinkElement
+  window/HTMLStyleElement
+  window/ProcessingInstruction
+  window/SVGStyleElement
+
+skip: no text here declares `webkitEntries`, `webkitdirectory`
+  window/HTMLInputElement
+
 skip: no text here declares `webkitGetAsEntry`
   window/DataTransferItem
 
 skip: no text here declares it yet
-  window/AbortController
-  window/AbortSignal
   window/AbsoluteOrientationSensor
-  window/AbstractRange
   window/Accelerometer
   window/AnalyserNode
   window/Animation
@@ -69,8 +147,6 @@ skip: no text here declares it yet
   window/AnimationPlaybackEvent
   window/AnimationTimeline
   window/AnimationTrigger
-  window/Attr
-  window/Audio
   window/AudioBuffer
   window/AudioBufferSourceNode
   window/AudioContext
@@ -104,7 +180,6 @@ skip: no text here declares it yet
   window/BrowserCaptureMediaStreamTrack
   window/BufferedChangeEvent
   window/ByteLengthQueuingStrategy
-  window/CDATASection
   window/CSPViolationReportBody
   window/CSS
   window/CSSAnimation
@@ -188,13 +263,11 @@ skip: no text here declares it yet
   window/ChannelSplitterNode
   window/ChapterInformation
   window/CharacterBoundsUpdateEvent
-  window/CharacterData
   window/Clipboard
   window/ClipboardChangeEvent
   window/ClipboardEvent
   window/ClipboardItem
   window/CloseEvent
-  window/Comment
   window/CompositionEvent
   window/CompressionStream
   window/ConstantSourceNode
@@ -212,10 +285,7 @@ skip: no text here declares it yet
   window/CropTarget
   window/Crypto
   window/CryptoKey
-  window/CustomEvent
   window/DOMError
-  window/DOMImplementation
-  window/DOMTokenList
   window/DataCue
   window/DecompressionStream
   window/DelayNode
@@ -227,22 +297,16 @@ skip: no text here declares it yet
   window/DevicePosture
   window/DigitalCredential
   window/Directory
-  window/Document
-  window/DocumentFragment
   window/DocumentPictureInPicture
   window/DocumentPictureInPictureEvent
   window/DocumentTimeline
-  window/DocumentType
   window/DynamicsCompressorNode
   window/EditContext
-  window/Element
   window/ElementGeometryUpdateEvent
   window/ElementImage
   window/EncodedAudioChunk
   window/EncodedVideoChunk
-  window/Event
   window/EventCounts
-  window/EventTarget
   window/EyeDropper
   window/FeaturePolicy
   window/FederatedCredential
@@ -324,7 +388,6 @@ skip: no text here declares it yet
   window/HIDDevice
   window/HIDInputReportEvent
   window/HTMLCameraElement
-  window/HTMLCollection
   window/HTMLDocument
   window/HTMLGeolocationElement
   window/HTMLInstallElement
@@ -351,7 +414,6 @@ skip: no text here declares it yet
   window/IdentityProvider
   window/IdleDeadline
   window/IdleDetector
-  window/Image
   window/ImageCapture
   window/ImageDecoder
   window/ImageTrack
@@ -428,26 +490,17 @@ skip: no text here declares it yet
   window/MediaStreamTrackVideoStats
   window/MouseEvent
   window/MouseScrollEvent
-  window/MutationObserver
-  window/MutationRecord
-  window/NamedNodeMap
   window/NavigationPreloadManager
   window/NavigatorLogin
   window/NavigatorManagedData
   window/NavigatorUAData
   window/NetworkInformation
-  window/Node
-  window/NodeFilter
-  window/NodeIterator
-  window/NodeList
-  window/NodeRange
   window/Notification
   window/OTPCredential
   window/Observable
   window/OfflineAudioCompletionEvent
   window/OfflineAudioContext
   window/OpaqueRange
-  window/Option
   window/OrientationSensor
   window/OscillatorNode
   window/OverconstrainedError
@@ -500,7 +553,6 @@ skip: no text here declares it yet
   window/PresentationRequest
   window/PressureObserver
   window/PressureRecord
-  window/ProcessingInstruction
   window/Profiler
   window/ProgressEvent
   window/PublicKeyCredential
@@ -532,7 +584,6 @@ skip: no text here declares it yet
   window/RTCSessionDescription
   window/RTCStatsReport
   window/RTCTrackEvent
-  window/Range
   window/ReadableByteStreamController
   window/ReadableStream
   window/ReadableStreamBYOBReader
@@ -578,7 +629,6 @@ skip: no text here declares it yet
   window/ServiceWorker
   window/ServiceWorkerContainer
   window/ServiceWorkerRegistration
-  window/ShadowRoot
   window/SnapEvent
   window/SourceBuffer
   window/SourceBufferList
@@ -596,7 +646,6 @@ skip: no text here declares it yet
   window/SpeechSynthesisEvent
   window/SpeechSynthesisUtterance
   window/SpeechSynthesisVoice
-  window/StaticRange
   window/StereoPannerNode
   window/StorageBucket
   window/StorageBucketManager
@@ -613,7 +662,6 @@ skip: no text here declares it yet
   window/TaskController
   window/TaskPriorityChangeEvent
   window/TaskSignal
-  window/Text
   window/TextEvent
   window/TextFormat
   window/TextFormatUpdateEvent
@@ -629,7 +677,6 @@ skip: no text here declares it yet
   window/TransformStreamDefaultController
   window/TransitionEvent
   window/Translator
-  window/TreeWalker
   window/TrustedHTML
   window/TrustedHTMLParserOptions
   window/TrustedScript
@@ -711,14 +758,10 @@ skip: no text here declares it yet
   window/WritableStream
   window/WritableStreamDefaultController
   window/WritableStreamDefaultWriter
-  window/XMLDocument
   window/XMLHttpRequest
   window/XMLHttpRequestEventTarget
   window/XMLHttpRequestProgressEvent
   window/XMLHttpRequestUpload
-  window/XPathEvaluator
-  window/XPathExpression
-  window/XPathResult
   window/XRAnchor
   window/XRAnchorSet
   window/XRBoundedReferenceSpace
@@ -769,7 +812,6 @@ skip: no text here declares it yet
   window/XRWebGLDepthInformation
   window/XRWebGLLayer
   window/XRWebGLSubImage
-  window/XSLTProcessor
   window/console
   window/netscape
   window/webkitMediaStream
@@ -779,8 +821,6 @@ skip: no text here declares it yet
   window/webkitSpeechRecognition
   window/webkitSpeechRecognitionError
   window/webkitSpeechRecognitionEvent
-  worker/AbortController
-  worker/AbortSignal
   worker/AudioData
   worker/AudioDecoder
   worker/AudioEncoder
@@ -825,14 +865,11 @@ skip: no text here declares it yet
   worker/CropTarget
   worker/Crypto
   worker/CryptoKey
-  worker/CustomEvent
   worker/DecompressionStream
   worker/Directory
   worker/ElementImage
   worker/EncodedAudioChunk
   worker/EncodedVideoChunk
-  worker/Event
-  worker/EventTarget
   worker/File
   worker/FileList
   worker/FileReader
@@ -1041,198 +1078,8 @@ skip: no text here declares it yet
 skip: unsupported: ATypedArrayOf
   expressions/matrices/14
 
-skip: unsupported: Element, which it inherits from
-  window/HTMLAnchorElement
-  window/HTMLAreaElement
-  window/HTMLAudioElement
-  window/HTMLBRElement
-  window/HTMLBaseElement
-  window/HTMLBodyElement
-  window/HTMLButtonElement
-  window/HTMLCanvasElement
-  window/HTMLDListElement
-  window/HTMLDataElement
-  window/HTMLDataListElement
-  window/HTMLDetailsElement
-  window/HTMLDialogElement
-  window/HTMLDirectoryElement
-  window/HTMLDivElement
-  window/HTMLElement
-  window/HTMLEmbedElement
-  window/HTMLFieldSetElement
-  window/HTMLFontElement
-  window/HTMLFormElement
-  window/HTMLFrameElement
-  window/HTMLFrameSetElement
-  window/HTMLHRElement
-  window/HTMLHeadElement
-  window/HTMLHeadingElement
-  window/HTMLHtmlElement
-  window/HTMLIFrameElement
-  window/HTMLImageElement
-  window/HTMLInputElement
-  window/HTMLLIElement
-  window/HTMLLabelElement
-  window/HTMLLegendElement
-  window/HTMLLinkElement
-  window/HTMLMapElement
-  window/HTMLMarqueeElement
-  window/HTMLMediaElement
-  window/HTMLMenuElement
-  window/HTMLMetaElement
-  window/HTMLMeterElement
-  window/HTMLModElement
-  window/HTMLOListElement
-  window/HTMLObjectElement
-  window/HTMLOptGroupElement
-  window/HTMLOptionElement
-  window/HTMLOutputElement
-  window/HTMLParagraphElement
-  window/HTMLParamElement
-  window/HTMLPictureElement
-  window/HTMLPreElement
-  window/HTMLProgressElement
-  window/HTMLQuoteElement
-  window/HTMLScriptElement
-  window/HTMLSelectElement
-  window/HTMLSelectedContentElement
-  window/HTMLSlotElement
-  window/HTMLSourceElement
-  window/HTMLSpanElement
-  window/HTMLStyleElement
-  window/HTMLTableCaptionElement
-  window/HTMLTableCellElement
-  window/HTMLTableColElement
-  window/HTMLTableElement
-  window/HTMLTableRowElement
-  window/HTMLTableSectionElement
-  window/HTMLTemplateElement
-  window/HTMLTextAreaElement
-  window/HTMLTimeElement
-  window/HTMLTitleElement
-  window/HTMLTrackElement
-  window/HTMLUListElement
-  window/HTMLUnknownElement
-  window/HTMLVideoElement
-  window/SVGAElement
-  window/SVGCircleElement
-  window/SVGComponentTransferFunctionElement
-  window/SVGDefsElement
-  window/SVGDescElement
-  window/SVGElement
-  window/SVGEllipseElement
-  window/SVGFEBlendElement
-  window/SVGFEColorMatrixElement
-  window/SVGFEComponentTransferElement
-  window/SVGFECompositeElement
-  window/SVGFEConvolveMatrixElement
-  window/SVGFEDiffuseLightingElement
-  window/SVGFEDisplacementMapElement
-  window/SVGFEDistantLightElement
-  window/SVGFEDropShadowElement
-  window/SVGFEFloodElement
-  window/SVGFEFuncAElement
-  window/SVGFEFuncBElement
-  window/SVGFEFuncGElement
-  window/SVGFEFuncRElement
-  window/SVGFEGaussianBlurElement
-  window/SVGFEImageElement
-  window/SVGFEMergeElement
-  window/SVGFEMergeNodeElement
-  window/SVGFEMorphologyElement
-  window/SVGFEOffsetElement
-  window/SVGFEPointLightElement
-  window/SVGFESpecularLightingElement
-  window/SVGFESpotLightElement
-  window/SVGFETileElement
-  window/SVGFETurbulenceElement
-  window/SVGFilterElement
-  window/SVGForeignObjectElement
-  window/SVGGElement
-  window/SVGGeometryElement
-  window/SVGGradientElement
-  window/SVGGraphicsElement
-  window/SVGImageElement
-  window/SVGLineElement
-  window/SVGLinearGradientElement
-  window/SVGMarkerElement
-  window/SVGMetadataElement
-  window/SVGPathElement
-  window/SVGPatternElement
-  window/SVGPolygonElement
-  window/SVGPolylineElement
-  window/SVGRadialGradientElement
-  window/SVGRectElement
-  window/SVGSVGElement
-  window/SVGScriptElement
-  window/SVGStopElement
-  window/SVGStyleElement
-  window/SVGSwitchElement
-  window/SVGSymbolElement
-  window/SVGTSpanElement
-  window/SVGTextContentElement
-  window/SVGTextElement
-  window/SVGTextPathElement
-  window/SVGTextPositioningElement
-  window/SVGTitleElement
-  window/SVGUseElement
-  window/SVGViewElement
-
-skip: unsupported: Event, which it inherits from
-  window/BeforeUnloadEvent
-  window/CommandEvent
-  window/ErrorEvent
-  window/FormDataEvent
-  window/HashChangeEvent
-  window/MessageEvent
-  window/NavigateEvent
-  window/NavigationCurrentEntryChangeEvent
-  window/PageRevealEvent
-  window/PageSwapEvent
-  window/PageTransitionEvent
-  window/PopStateEvent
-  window/PromiseRejectionEvent
-  window/StorageEvent
-  window/SubmitEvent
-  window/ToggleEvent
-  window/TrackEvent
-  worker/ErrorEvent
-  worker/MessageEvent
-  worker/PromiseRejectionEvent
-
-skip: unsupported: EventTarget, which it inherits from
-  window/AudioTrackList
-  window/BroadcastChannel
-  window/CloseWatcher
-  window/EventSource
-  window/MessagePort
-  window/Navigation
-  window/NavigationHistoryEntry
-  window/OffscreenCanvas
-  window/SharedWorker
-  window/TextTrack
-  window/TextTrackCue
-  window/TextTrackList
-  window/VideoTrackList
-  window/Window
-  window/Worker
-  worker/BroadcastChannel
-  worker/DedicatedWorkerGlobalScope
-  worker/EventSource
-  worker/MessagePort
-  worker/OffscreenCanvas
-  worker/Worker
-  worker/WorkerGlobalScope
-
-skip: unsupported: HTMLCollection, which it inherits from
-  window/HTMLFormControlsCollection
-  window/HTMLOptionsCollection
-
 skip: unsupported: MouseEvent, which it inherits from
   window/DragEvent
-
-skip: unsupported: NodeList, which it inherits from
-  window/RadioNodeList
 
 skip: unsupported: PerformanceEntry, which it inherits from
   window/VisibilityStateEntry

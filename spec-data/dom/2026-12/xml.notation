@@ -1,0 +1,125 @@
+# What this standard asks of XML 1.0 and of “Associating Style Sheets with XML documents”, whose own texts nobody has written yet: the grammar of a name, and the pseudo-attributes of a processing
+# instruction (§4.13). Each is a production of these texts, with its number there. They give way to those texts' own steps.
+
+helper processinginstruction-initialize: whether a string matches the production `Name` (XML 1.0, [5]): a `NameStartChar`, and then any number of `NameChar`
+
+  operation MatchesTheXMLNameProduction(string)
+    let codePoints = StringToCodePoints(string)
+    if #isEmpty(codePoints) then return false
+    if IsAnXMLNameStartChar(codePoints[0]) is false then return false
+    if every c in codePoints satisfies (IsAnXMLNameChar(c) is true) then return true
+    return false
+
+helper processinginstruction-initialize: `NameStartChar` (XML 1.0, [4])
+
+  operation IsAnXMLNameStartChar(c)
+    if IsAnASCIIAlpha(c) is true or c is one of (<U+003A (:)>, <U+005F (_)>) then return true
+    if c >= 0xC0 and c <= 0xD6 or c >= 0xD8 and c <= 0xF6 or c >= 0xF8 and c <= 0x2FF or c >= 0x370 and c <= 0x37D or c >= 0x37F and c <= 0x1FFF then return true
+    if c >= 0x200C and c <= 0x200D or c >= 0x2070 and c <= 0x218F or c >= 0x2C00 and c <= 0x2FEF or c >= 0x3001 and c <= 0xD7FF then return true
+    if c >= 0xF900 and c <= 0xFDCF or c >= 0xFDF0 and c <= 0xFFFD or c >= 0x10000 and c <= 0xEFFFF then return true
+    return false
+
+helper processinginstruction-initialize: `NameChar` (XML 1.0, [4a])
+
+  operation IsAnXMLNameChar(c)
+    if IsAnXMLNameStartChar(c) is true or IsAnASCIIDigit(c) is true or c is one of (<U+002D (-)>, <U+002E (.)>) then return true
+    if c = 0xB7 or c >= 0x300 and c <= 0x36F or c >= 0x203F and c <= 0x2040 then return true
+    return false
+
+helper update-attributes-from-data: `Char`, any character that a document can have (XML 1.0, [2])
+
+  operation IsAnXMLChar(c)
+    if c = 0x9 or c = 0xA or c = 0xD or c >= 0x20 and c <= 0xD7FF or c >= 0xE000 and c <= 0xFFFD or c >= 0x10000 and c <= 0x10FFFF then return true
+    return false
+
+helper update-attributes-from-data: `S`, white space (XML 1.0, [3])
+
+  operation IsXMLWhiteSpace(c)
+    if c = 0x20 or c = 0x9 or c = 0xD or c = 0xA then return true
+    return false
+
+helper update-attributes-from-data: takes the white space at a position, and says whether there was some
+
+  operation TakeXMLWhiteSpace(position)
+    let taken = CollectASequenceOfCodePoints(closure(c), position.[[string]], position)
+      return IsXMLWhiteSpace(c)
+    if taken is "" then return false
+    return true
+
+helper update-attributes-from-data: “The rules for parsing pseudo-attributes from a string” (Associating Style Sheets with XML documents, §3): the production `PseudoAtts` ([1a]), `PseudoAtt? (S PseudoAtt)* S?`, or an error, also where two have the same name
+
+  operation ParsePseudoAttributesFromAString(string)
+    let position = NewPosition(string)
+    let result = « »
+    let isBehindSpace = true
+    while IsPastTheEnd(position, string) is false
+      if TakeXMLWhiteSpace(position) is true then set isBehindSpace = true
+      if IsPastTheEnd(position, string) is true then return result
+      if isBehindSpace is false then return ~error~
+      let pseudoAttr = APseudoAttribute(position)
+      if pseudoAttr is ~error~ then return ~error~
+      if some earlier in result satisfies (earlier.[[name]] is pseudoAttr.[[name]]) then return ~error~
+      #append(pseudoAttr, result)
+      set isBehindSpace = false
+    return result
+
+helper update-attributes-from-data: `PseudoAtt` ([2] there), `Name S? "=" S? PseudoAttValue`, with its name and its value, or an error
+
+  operation APseudoAttribute(position)
+    let name = CollectASequenceOfCodePoints(algorithm "IsAnXMLNameChar", position.[[string]], position)
+    if MatchesTheXMLNameProduction(name) is false then return ~error~
+    perform TakeXMLWhiteSpace(position)
+    if IsAtTheCodePoint(position, <U+003D (=)>) is false then return ~error~
+    perform AdvanceThePosition(position, 1)
+    perform TakeXMLWhiteSpace(position)
+    if IsAtTheCodePoint(position, <U+0022 (")>) is false and IsAtTheCodePoint(position, <U+0027 (')>) is false then return ~error~
+    let quote = CodePointAtPosition(position)
+    perform AdvanceThePosition(position, 1)
+    let value = ""
+    while IsAtTheCodePoint(position, quote) is false
+      let next = ThePartOfAPseudoAttributeValue(position)
+      if next is ~error~ then return ~error~
+      set value = Appended(value, next)
+    perform AdvanceThePosition(position, 1)
+    return pseudo-attribute { [[name]]: name, [[value]]: value }
+
+helper update-attributes-from-data: whether a code point stands at a position
+
+  operation IsAtTheCodePoint(position, c)
+    if IsPastTheEnd(position, position.[[string]]) is true then return false
+    if CodePointAtPosition(position) is c then return true
+    return false
+
+helper update-attributes-from-data: one part of a `PseudoAttValue` ([3] there) and what it stands for: a character that is no U+003C (<), a `CharRef` (XML 1.0, [66]) or a `PredefEntityRef` ([4] there). An error at the end of the string, at any other U+0026 (&), and where a `CharRef` is no legal character
+
+  operation ThePartOfAPseudoAttributeValue(position)
+    if IsPastTheEnd(position, position.[[string]]) is true then return ~error~
+    let c = CodePointAtPosition(position)
+    perform AdvanceThePosition(position, 1)
+    if c is <U+003C (<)> then return ~error~
+    if c is not <U+0026 (&)> then return c
+    let reference = CollectASequenceOfCodePoints(NoneOf(« <U+003B (;)> »), position.[[string]], position)
+    if IsPastTheEnd(position, position.[[string]]) is true then return ~error~
+    perform AdvanceThePosition(position, 1)
+    if reference is "amp" then return <U+0026 (&)>
+    if reference is "lt" then return <U+003C (<)>
+    if reference is "gt" then return 0x3E
+    if reference is "quot" then return <U+0022 (")>
+    if reference is "apos" then return <U+0027 (')>
+    let digits = StringToCodePoints(reference)
+    if #listLength(digits) < 2 or digits[0] is not <U+0023 (#)> then return ~error~
+    if digits[1] is <U+0078 (x)> then return TheReferredCharacter(#drop(digits, 2), 16)
+    return TheReferredCharacter(#drop(digits, 1), 10)
+
+helper update-attributes-from-data: the character that a `CharRef` refers to by its digits in a radix, or an error (XML 1.0, the well-formedness constraint “Legal Character”)
+
+  operation TheReferredCharacter(digits, radix)
+    if #isEmpty(digits) then return ~error~
+    let value = 0
+    for each c in digits
+      if IsAnASCIIDigit(c) is true then set value = value * radix + c - 0x30
+      else if radix = 16 and IsAnASCIIUpperHexDigit(c) is true then set value = value * 16 + c - 0x41 + 10
+      else if radix = 16 and IsAnASCIILowerHexDigit(c) is true then set value = value * 16 + c - 0x61 + 10
+      else return ~error~
+    if IsAnXMLChar(value) is true then return value
+    return ~error~

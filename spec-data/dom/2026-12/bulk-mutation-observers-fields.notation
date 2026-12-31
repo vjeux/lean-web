@@ -1,0 +1,14 @@
+clause mutation-observer-compound-microtask-queued-flag: Each similar-origin window agent has a mutation observer microtask queued
+
+  fields similar-origin window agent
+    [[mutation observer microtask queued]]: Boolean default false
+
+clause mutation-observer-list: Each similar-origin window agent also has pending mutation observers
+
+  fields similar-origin window agent
+    [[pending mutation observers]]: List of Object with slot [[MutationObserver]] default « »
+
+clause mutation-observer-counter: Each similar-origin window agent also has a mutation observer counter
+
+  fields similar-origin window agent
+    [[mutation observer counter]]: integer default 0

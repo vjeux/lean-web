@@ -1,0 +1,9 @@
+clause create-a-document-fragment: To create a document fragment given _document_ (a document):
+
+  operation CreateADocumentFragment(document)
+    return CreateANode(TheInterface("DocumentFragment"), document)
+
+clause dom-documentfragment-documentfragment: The `new DocumentFragment()` constructor steps are to
+
+  operation new DocumentFragment(thisObject)
+    set thisObject.[[node document]] = #currentRealm().[[GlobalObject]].[[associated Document]]

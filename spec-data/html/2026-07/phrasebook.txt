@@ -14,6 +14,11 @@ These substeps mutate the subpaths in _path_ in vivo.
 secure-context: condition IsASecureContext(environment)
 incumbent-settings-object: operation TheIncumbentSettingsObject()
 integration-with-idl: operation PerformASecurityCheck(platformObject, identifier, type): normal(~unused~) | throw
+valid-custom-element-name: condition IsAValidCustomElementName(name)
+the-body-element-2: operation TheBodyElement(document)
+elements-in-the-dom:element-interface: operation ElementInterfaceForAnElementWithName(name)
+event-handler-attributes:event-handler-idl-attributes-2: operation TheValueOfAnEventHandlerIDLAttribute(target, name)
+event-handler-attributes:event-handler-idl-attributes-3: operation SetAnEventHandlerIDLAttribute(target, name, type, value)
 concept-realm-settings-object: field HostDefined
 concept-realm-global: field GlobalObject
 concept-settings-object-global: operation GlobalObjectOf(settingsObject)

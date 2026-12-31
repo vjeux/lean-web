@@ -1,0 +1,23 @@
+# What is generated differently from how the DOM Standard writes it, because the text names something that is not there (spec 010 FR7). Each has a
+# page in docs/spec-issues/ and an entry in DIFFERENCES.md. The transcription itself says what the text says.
+
+correction this-in-internal-steps
+  in internal-createelementns-steps InternalCreateElementNSSteps
+  step 2
+    let (registry, isValue) = ? FlattenElementCreationOptions(options, thisObject)
+  becomes
+    let (registry, isValue) = ? FlattenElementCreationOptions(options, document)
+
+correction pre-remove-steps-of-an-iterator
+  in concept-node-remove Remove
+  step 4.1
+    perform RunTheNodeIteratorPreRemoveSteps(node, iterator)
+  becomes
+    perform RunTheNodeIteratorPreRemoveSteps(iterator, node)
+
+correction pre-remove-steps-of-an-iterator
+  in move Move
+  step 10.1
+    perform RunTheNodeIteratorPreRemoveSteps(node, iterator)
+  becomes
+    perform RunTheNodeIteratorPreRemoveSteps(iterator, node)

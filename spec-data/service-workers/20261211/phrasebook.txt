@@ -1,0 +1,4 @@
+# What the definitions of Service Workers are called that steps of other texts name. Its own steps nobody has written yet.
+
+[definitions]
+dfn-service-worker-events: condition IsTheTypeOfAServiceWorkerEvent(type)

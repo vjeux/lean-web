@@ -1,0 +1,6 @@
+clause scope-match-a-selectors-string: To scope-match a selectors string given _selectors_ (a string) against _node_ (a node):
+
+  operation ScopeMatchASelectorsString(selectors, node): normal | throw
+    let selector = ParseASelector(selectors)
+    if selector is ~failure~ then return ThrowCompletion(NewDOMException("SyntaxError"))
+    return MatchASelectorAgainstATree(selector, « Root(node) », node)

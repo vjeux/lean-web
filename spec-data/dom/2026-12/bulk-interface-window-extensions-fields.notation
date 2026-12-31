@@ -1,0 +1,4 @@
+clause window-current-event: Each `Window` object has an associated current event
+
+  fields Window
+    [[current event]]: (undefined | Object with slot [[Event]]) default undefined

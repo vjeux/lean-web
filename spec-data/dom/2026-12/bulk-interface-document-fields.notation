@@ -1,0 +1,44 @@
+clause concept-document-encoding: Each document has an associated encoding
+
+  fields Document
+    [[encoding]]
+
+clause concept-document-content-type: Each document has an associated encoding (an encoding), content type
+
+  fields Document
+    [[content type]]: String
+
+clause concept-document-url: Each document has an associated encoding (an encoding), content type (a string), URL
+
+  fields Document
+    [[URL]]: URL
+
+clause concept-document-origin: Each document has an associated encoding (an encoding), content type (a string), URL (a URL), origin
+
+  fields Document
+    [[origin]]: anything
+
+clause concept-document-type: Each document has an associated encoding (an encoding), content type (a string), URL (a URL), origin (an origin), type
+
+  fields Document
+    [[type]]: "xml" | "html"
+
+clause concept-document-mode: Each document has an associated encoding (an encoding), content type (a string), URL (a URL), origin (an origin), type (*"xml"* or *"html"*), mode
+
+  fields Document
+    [[mode]]: "no-quirks" | "quirks" | "limited-quirks"
+
+clause document-allow-declarative-shadow-roots: Each document has an associated encoding (an encoding), content type (a string), URL (a URL), origin (an origin), type (*"xml"* or *"html"*), mode (*"no-quirks"*, *"quirks"*, or *"limited-quirks"*), allow declarative shadow roots
+
+  fields Document
+    [[allow declarative shadow roots]]: Boolean
+
+clause document-custom-element-registry: Each document has an associated encoding (an encoding), content type (a string), URL (a URL), origin (an origin), type (*"xml"* or *"html"*), mode (*"no-quirks"*, *"quirks"*, or *"limited-quirks"*), allow declarative shadow roots (a boolean), and custom element registry
+
+  fields Document
+    [[custom element registry]]: null | Object with slot [[CustomElementRegistry]]
+
+clause document-base-url-override: Each document has a base URL override
+
+  fields Document
+    [[base URL override]]: (URL | null) default null

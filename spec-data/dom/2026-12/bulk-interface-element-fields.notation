@@ -1,0 +1,74 @@
+clause concept-element-namespace: Elements have an associated:
+
+  fields Element
+    [[namespace]]: null | String
+
+clause concept-element-namespace-prefix: Elements have an associated:
+
+  fields Element
+    [[namespace prefix]]: null | String
+
+clause concept-element-local-name: Elements have an associated:
+
+  fields Element
+    [[local name]]: String
+
+clause element-custom-element-registry: Elements have an associated:
+
+  fields Element
+    [[custom element registry]]: null | Object with slot [[CustomElementRegistry]]
+
+clause element-keep-custom-element-registry-null: Elements have an associated:
+
+  fields Element
+    [[keep custom element registry null]]: Boolean default false
+
+clause concept-element-custom-element-state: Elements have an associated:
+
+  fields Element
+    [[custom element state]]: "undefined" | "failed" | "uncustomized" | "precustomized" | "custom"
+
+clause concept-element-custom-element-definition: Elements have an associated:
+
+  fields Element
+    [[custom element definition]]: null | Record
+
+clause concept-element-is-value: Elements have an associated:
+
+  fields Element
+    [[is value]]: null | ValidCustomElementName
+
+clause concept-element-shadow-root: Elements also have an associated shadow root
+
+  fields Element
+    [[shadow root]]: (null | Object with slot [[ShadowRoot]]) default null
+
+clause concept-namednodemap-element: A `NamedNodeMap` has an associated element
+
+  fields NamedNodeMap
+    [[element]]: Object with slot [[Element]]
+
+clause concept-attribute-namespace: Attributes have a namespace
+
+  fields Attr
+    [[namespace]]: null | String
+
+clause concept-attribute-namespace-prefix: Attributes have a namespace (null or a non-empty string), namespace prefix
+
+  fields Attr
+    [[namespace prefix]]: null | String
+
+clause concept-attribute-local-name: Attributes have a namespace (null or a non-empty string), namespace prefix (null or a non-empty string), local name
+
+  fields Attr
+    [[local name]]: String
+
+clause concept-attribute-value: Attributes have a namespace (null or a non-empty string), namespace prefix (null or a non-empty string), local name (a non-empty string), value
+
+  fields Attr
+    [[value]]: String
+
+clause concept-attribute-element: Attributes have a namespace (null or a non-empty string), namespace prefix (null or a non-empty string), local name (a non-empty string), value (a string), and element
+
+  fields Attr
+    [[element]]: null | Object with slot [[Element]]

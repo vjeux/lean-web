@@ -1,0 +1,19 @@
+clause range-collapsed: A range is collapsed if
+
+  operation IsCollapsed(range)
+    if StartNode(range) is EndNode(range) and StartOffset(range) = EndOffset(range) then return true else return false
+
+clause dom-range-startoffset: The `startOffset` getter steps are to
+
+  operation get AbstractRange.startOffset(thisObject)
+    return RunTheStepsOfItsInterface(thisObject, "get start offset")
+
+clause dom-range-endoffset: The `endOffset` getter steps are to
+
+  operation get AbstractRange.endOffset(thisObject)
+    return RunTheStepsOfItsInterface(thisObject, "get end offset")
+
+clause dom-range-collapsed: The `collapsed` getter steps are to
+
+  operation get AbstractRange.collapsed(thisObject)
+    return RunTheStepsOfItsInterface(thisObject, "get collapsed")

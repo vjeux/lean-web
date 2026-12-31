@@ -1,0 +1,13 @@
+clause concept-node-filter: To filter _node_ (a node) within _traverser_ (a `NodeIterator` or `TreeWalker` object):
+
+  operation Filter(node, traverser): normal | throw
+    if traverser.[[is active]] is true then return ThrowCompletion(NewDOMException("InvalidStateError"))
+    let n = NodeType(node) - 1
+    if IsBitSet(traverser.[[whatToShow]], n) is false then return 3
+    if traverser.[[filter]] is null then return 1
+    set traverser.[[is active]] = true
+    in one step
+      let result = ? CallAUserObjectsOperation(traverser.[[filter]], "acceptNode", « node »)
+      if #threw() then set traverser.[[is active]] = false; return ThrowCompletion(#exception())
+    set traverser.[[is active]] = false
+    return result

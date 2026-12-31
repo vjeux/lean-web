@@ -18,6 +18,11 @@ import Web.Ops
 * `OwnStringKeysInOrder ( O )`: “each own property key _P_ of _O_ that is a String, in ascending chronological order of property creation” (§3.9.6), for a legacy platform object, whose
   array indices are among them.
 
+And two that DOM's steps ask for (`spec-data/dom/`):
+
+* `TheAlgorithmsOfAllTexts ( purpose )`: what the texts define for one purpose of the DOM Standard, “insertion steps” or “get the parent”.
+* `WasCreatedBefore ( a, b )`: which of two objects is older, for `compareDocumentPosition` of nodes that are in no tree together.
+
 `bindings` has them by their names, and is one place that every text's program gets them from (`Web.environment`).
 -/
 
@@ -37,6 +42,8 @@ structure Source where
   firstStates : Notation.NameMap (List (Name × List Name)) := .leaf
   /-- the parameters of an algorithm, when the program has it -/
   params : AlgId → Option (List Notation.Param)
+  /-- the names of the program's algorithms that have a space in them: what texts say for one another, `insertion steps of html` -/
+  algorithms : List Name := []
 
 /-- The value of a literal that is a first value: one that has no identity, and that no realm or agent decides. -/
 def valueOf : Notation.Lit → Option (Value M)
@@ -168,7 +175,30 @@ def stringKeys : List (Key M.toSorts) → List (Value M)
 
 def ownStringKeysInOrder (O : Ref) : StoreOp M := fun σ => made (list (stringKeys (M.propKeys σ O))) σ
 
-/-- The operations by their names and arguments (`spec-data/webidl/2026-09/phrasebook.txt`, `[host]`). `agent` is the Record of the only agent that a page has. -/
+/-- What HTML has steps for, of all that the DOM Standard lets other texts define: for nodes (§2.1.4, §4.8.5, §4.12.3 and others), for attributes (§2.6.1, §8.1.8.1), for what is activated (§6.4.2), the base URL of
+a document (§2.4.3) and the tokens of a `DOMTokenList` (§4.6.7). Where these are and HTML's element interface is, the steps have to be too. -/
+def purposesOfHTML : List Text := [t%"insertion steps", t%"post-connection steps", t%"removing steps", t%"moving steps", t%"children changed steps", t%"adopting steps", t%"cloning steps", t%"attribute change steps",
+  t%"activation behavior", t%"legacy-pre-activation behavior", t%"legacy-canceled-activation behavior", t%"get the base URL", t%"supported tokens"]
+
+/-- “Specifications may define insertion steps for all or some nodes” (DOM §4.2.3, and more of the kind): the algorithms of all texts for one purpose, which are called by it and by their text, `insertion steps of
+html`. HTML's come first and then the others in the order of their names, for no text says who comes first.
+
+A text whose steps nobody has written yet has none in the program. That is no silent gap: the steps are about objects of interfaces that the text itself declares, and an element of HTML can be made only when HTML's
+element interface is there. From then on each of its purposes stands in the list, written or not, and a run that comes to one that isn't stops with its name. -/
+def algorithmsFor (S : Source) (purpose : Text) : List Name :=
+  let start := purpose ++ t%" of "
+  let all := S.algorithms.filter fun id => Web.Idl.startsWith id.bytes start
+  let ofHTML := all.filter fun id => Web.Idl.startsWith (id.bytes.drop start.length) t%"html"
+  let missing := ofHTML.isEmpty && S.declared.names.isDefined n%"ElementInterfaceForAnElementWithName" && purposesOfHTML.any (·.is purpose)
+  (if missing then [nameOf (start ++ t%"html")] else ofHTML) ++ (byName ((all.filter fun id => !ofHTML.contains id).map fun id => (id, ()))).map (·.1)
+
+/-- The bindings that DOM's steps ask for beside those of Web IDL. -/
+def theAlgorithmsOfAllTexts (S : Source) (purpose : Text) : StoreOp M := made (list ((algorithmsFor S purpose).map .alg))
+
+/-- Whether an object was created before another one: “with the constraint that this is to be consistent” (DOM §4.4). An object has a higher address than those that were there before it, for as long as it lives. -/
+def wasCreatedBefore (a b : Ref) : StoreOp M := pure (.bool (Nat.blt a b))
+
+/-- The operations by their names and arguments (`spec-data/webidl/2026-09/phrasebook.txt` and `spec-data/dom/2026-12/phrasebook.txt`, `[host]`). `agent` is the Record of the only agent that a page has. -/
 def bindings (S : Source) (agent : Ref) (alg : AlgId) (args : List (Value M)) : Option (StoreOp M) :=
   match args with
   | [] => called alg [
@@ -176,7 +206,10 @@ def bindings (S : Source) (agent : Ref) (alg : AlgId) (args : List (Value M)) : 
       (n%"TheIDLDeclarations", made (declarations S agent))]
   | [.str name] => called alg [
       (n%"TheInterface", theInterface S agent (M.strUnits name)),
-      (n%"TheIDLType", theIDLType S agent (M.strUnits name))]
+      (n%"TheIDLType", theIDLType S agent (M.strUnits name)),
+      (n%"TheAlgorithmsOfAllTexts", theAlgorithmsOfAllTexts S (M.strUnits name))]
+  | [.obj a, .obj b] => called alg [
+      (n%"WasCreatedBefore", wasCreatedBefore a b)]
   | [.record operation, this, .list values] => called alg [
       (n%"PerformTheMethodSteps", fun σ => runTheMethodSteps S operation this (M.elems σ values) σ)]
   | [.obj O] => called alg [

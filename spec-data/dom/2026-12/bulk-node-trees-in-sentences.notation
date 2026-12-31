@@ -1,0 +1,54 @@
+clause in-a-document-tree: A node is in a document tree if
+
+  operation IsInADocumentTreeInDom(node)
+    if Root(node) is an Object with slot [[Document]] then return true else return false
+
+clause in-a-document: A node is in a document if
+
+  operation IsInADocument(node)
+    if IsInADocumentTreeInDom(node) is true then return true else return false
+
+clause assign-slotables-for-a-tree: To assign slottables for a tree, given _root_ (a node),
+
+  operation AssignSlottablesForATree(root)
+    for each slot in InclusiveDescendants(root) do if IsSlot(slot) is true then perform AssignSlottables(slot)
+
+clause dom-parentnode-firstelementchild: The `firstElementChild` getter steps are to
+
+  operation get ParentNode.firstElementChild(thisObject)
+    return FirstOrNull(all child in thisObject.[[children]] satisfying (child is an Object with slot [[Element]]))
+
+clause dom-parentnode-lastelementchild: The `lastElementChild` getter steps are to
+
+  operation get ParentNode.lastElementChild(thisObject)
+    return FirstOrNull(#reverse(all child in thisObject.[[children]] satisfying (child is an Object with slot [[Element]])))
+
+clause dom-parentnode-childelementcount: The `childElementCount` getter steps are to
+
+  operation get ParentNode.childElementCount(thisObject)
+    return ElementChildCount(thisObject)
+
+clause dom-parentnode-queryselector: The `querySelector`(_selectors_) method steps are to
+
+  operation ParentNode.querySelector(thisObject, selectors)
+    return FirstOrNull(? ScopeMatchASelectorsString(selectors, thisObject))
+
+clause dom-parentnode-queryselectorall: The `querySelectorAll`(_selectors_) method steps are to
+
+  operation ParentNode.querySelectorAll(thisObject, selectors)
+    return AStaticNodeList(? ScopeMatchASelectorsString(selectors, thisObject), thisObject)
+
+clause dom-nondocumenttypechildnode-previouselementsibling: The `previousElementSibling` getter steps are to
+
+  operation get NonDocumentTypeChildNode.previousElementSibling(thisObject)
+    return FirstOrNull(all sibling in #reverse(PrecedingSiblings(thisObject)) satisfying (sibling is an Object with slot [[Element]]))
+
+clause dom-nondocumenttypechildnode-nextelementsibling: The `nextElementSibling` getter steps are to
+
+  operation get NonDocumentTypeChildNode.nextElementSibling(thisObject)
+    return FirstOrNull(all sibling in FollowingSiblings(thisObject) satisfying (sibling is an Object with slot [[Element]]))
+
+clause dom-slotable-assignedslot: The `assignedSlot` getter steps are to
+
+  operation get Slottable.assignedSlot(thisObject)
+    return FindASlot(thisObject, true)

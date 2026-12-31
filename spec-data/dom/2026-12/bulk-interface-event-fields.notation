@@ -1,0 +1,14 @@
+clause event-target: An event has an associated target
+
+  fields Event
+    [[target]]: PotentialEventTarget default null
+
+clause event-relatedtarget: An event has an associated relatedTarget
+
+  fields Event
+    [[relatedTarget]]: PotentialEventTarget default null
+
+clause event-touch-target-list: An event has an associated touch target list
+
+  fields Event
+    [[touch target list]]: List of PotentialEventTarget default « »

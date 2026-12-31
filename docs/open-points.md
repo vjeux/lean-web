@@ -283,6 +283,17 @@ What the Infra Standard leaves open for every text of the web, and what holds he
 | §5.1 Lists, "For each _item_ of _list_", and §5.2 Maps, "For each _key_ → _value_ of _map_" | Not what happens when the steps change the list or the map that they go through | They go through what was there when they started: each item once, also one that is removed before its turn, and none that is added. Three texts need that, since they remove the item that they are at and mean to reach the ones after it: "queue reports for delivery" (Attribution Reporting §13), "Update Service Worker Extended Events Set" (Service Workers) and "process the lock request queue" (Web Locks). By an index they would pass over every second item. DOM makes a clone where it wants to be clear about it: "inner invoke" is to pass over listeners that are added (§2.9) |
 | §5.1.3 Ordered sets, the range _n_ to _m_, inclusive | What it is "as long as _m_ is greater than or equal to _n_", and nothing for the rest | An empty set. Infra's own steps need that: the JSON conversion goes through "the range 0 to _length_ − 1, inclusive" of an array that can be empty (§6) |
 
+## DOM Standard
+
+What the DOM Standard leaves open, and what holds here, the same everywhere. What browsers do was seen on Dec 31 2026 in Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2.
+
+| Section | What it says | Here |
+|---|---|---|
+| §2.5, §4.2.1, §4.2.3, §4.4, §4.5 and §4.9, the steps that other texts define for DOM's algorithms: event constructing, insertion, post-connection, removing, moving, children changed, adopting, cloning and attribute change steps | “Specifications may define … for all or some nodes”, and nothing about the order in which the steps of several texts run | HTML's come first, and then those of the other texts in the order of their names (`insertion steps of html` in the generated programs). A page can see an order where the steps of two texts have effects on the same thing |
+| §4.4 `compareDocumentPosition`, step 6, for two nodes in different trees | Whether the one precedes or follows the other is open, “with the constraint that this is to be consistent, together” | The tree whose root was created first precedes. So do Chromium and Firefox with 200 pairs of elements, of texts, of fragments and of attributes without an element. Of 50 pairs of documents 7 were the other way round in Firefox, and the two differ for the page's document beside a new element, and for an attribute beside one. WebKit has about half of each kind one way and half the other. In all three a pair keeps its order |
+| §2.10 firing events, step 1 | “the result of calling start recording task time if needed”, which Long Animation Frames has in its editor's draft and in no version that it has published | A run stops there, unless the program has the operation. The shell without a page has one that gives null: nobody asks it for these times |
+| §3.2 `AbortSignal.timeout` | How long a signal without listeners stays, for “there must be a strong reference from _global_ to _signal_” only while it has some | The steps of the timeout keep it in any case, and no program can tell |
+
 ## HTML Standard
 
 What HTML leaves open about the canvas (§4.12.5), and what holds here, the same everywhere (spec 065). What Chromium 159.0.8154.112 and Firefox 162.0.2 do was seen with programs on Dec 30 2026, both without a graphics card, on a display with one device pixel for each CSS pixel and on one with two.

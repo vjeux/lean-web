@@ -1,0 +1,12 @@
+# not yet: chromium, firefox, webkit
+# An interface gets `@@iterator` when it has an indexed property getter (Web IDL §3.7.9, define the iteration methods), and one that inherits the getter has none of its own. `HTMLOptionsCollection`
+# declares a setter only (HTML §2.6.4.3), and `HTMLFormControlsCollection` a named getter (§2.6.4.2). Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, Dec 31 2026.
+
+[HTMLCollection, HTMLOptionsCollection, HTMLFormControlsCollection, RadioNodeList].map((one) => Object.hasOwn(one.prototype, Symbol.iterator)).join()
+
+standard:
+"true,false,false,false"
+chromium, firefox:
+"true,true,true,true"
+webkit:
+"true,true,false,false"

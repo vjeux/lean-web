@@ -1,0 +1,11 @@
+clause concept-range-bp-position: The position of a boundary point (_nodeA_, _offsetA_) relative to a boundary point (_nodeB_, _offsetB_) is before, equal, or after, as returned by these steps:
+
+  operation PositionOfABoundaryPoint(nodeA, offsetA, nodeB, offsetB)
+    assert Root(nodeA) is Root(nodeB)
+    if nodeA is nodeB then return OrderOfOffsets(offsetA, offsetB)
+    if IsFollowing(nodeA, nodeB) is true then return TheOtherPosition(PositionOfABoundaryPoint(nodeB, offsetB, nodeA, offsetA))
+    if IsAncestor(nodeA, nodeB) is true then
+      let child = nodeB
+      while child.[[parent]] is not nodeA do set child = child.[[parent]]
+      if Index(child) < offsetA then return ~after~
+    return ~before~

@@ -1,0 +1,129 @@
+clause concept-element-attribute-has: An element has an attribute _A_ if
+
+  operation HasTheAttribute(element, A)
+    if element.[[attribute list]] contains A then return true else return false
+
+clause dom-element-namespaceuri: The `namespaceURI` getter steps are to
+
+  operation get Element.namespaceURI(thisObject)
+    return thisObject.[[namespace]]
+
+clause dom-element-prefix: The `prefix` getter steps are to
+
+  operation get Element.prefix(thisObject)
+    return thisObject.[[namespace prefix]]
+
+clause dom-element-attributes: The `attributes` getter steps are to
+
+  operation get Element.attributes(thisObject)
+    return TheAttributesOf(thisObject)
+
+clause dom-element-getattributenames: The `getAttributeNames()` method steps are to
+
+  operation Element.getAttributeNames(thisObject)
+    return AllQualifiedNames(thisObject.[[attribute list]])
+
+clause dom-element-hasattributes: The `hasAttributes()` method steps are to
+
+  operation Element.hasAttributes(thisObject)
+    if #isEmpty(thisObject.[[attribute list]]) then return false else return true
+
+clause dom-element-removeattributens: The `removeAttributeNS`(_namespace_, _localName_) method steps are to
+
+  operation Element.removeAttributeNS(thisObject, namespace, localName)
+    perform RemoveAnAttributeByNamespaceAndLocalName(namespace, localName, thisObject); return undefined
+
+clause dom-element-getattributenode: The `getAttributeNode`(_qualifiedName_) method steps are to
+
+  operation Element.getAttributeNode(thisObject, qualifiedName)
+    return GetAnAttributeByName(qualifiedName, thisObject)
+
+clause dom-element-getattributenodens: The `getAttributeNodeNS`(_namespace_, _localName_) method steps are to
+
+  operation Element.getAttributeNodeNS(thisObject, namespace, localName)
+    return GetAnAttributeByNamespace(namespace, localName, thisObject)
+
+clause dom-element-setattributenode: The `setAttributeNode`(_attr_) and `setAttributeNodeNS`(_attr_) methods steps are to
+
+  operation Element.setAttributeNode(thisObject, attr)
+    return ? SetAnAttribute(attr, thisObject)
+
+clause dom-element-setattributenodens: The `setAttributeNode`(_attr_) and `setAttributeNodeNS`(_attr_) methods steps are to
+
+  operation Element.setAttributeNodeNS(thisObject, attr)
+    return ? SetAnAttribute(attr, thisObject)
+
+clause dom-element-customelementregistry: The `customElementRegistry` getter steps are to
+
+  operation get Element.customElementRegistry(thisObject)
+    return thisObject.[[custom element registry]]
+
+clause dom-element-insertadjacentelement: The `insertAdjacentElement`(_where_, _element_) method steps are to
+
+  operation Element.insertAdjacentElement(thisObject, where, element)
+    return ? InsertAdjacent(thisObject, where, element)
+
+clause dom-namednodemap-length: The `length` getter steps are to
+
+  operation get NamedNodeMap.length(thisObject)
+    return #listLength(AttributeList(thisObject))
+
+clause dom-namednodemap-getnameditem: The `getNamedItem`(_qualifiedName_) method steps are to
+
+  operation NamedNodeMap.getNamedItem(thisObject, qualifiedName)
+    return GetAnAttributeByName(qualifiedName, thisObject.[[element]])
+
+clause dom-namednodemap-getnameditemns: The `getNamedItemNS`(_namespace_, _localName_) method steps are to
+
+  operation NamedNodeMap.getNamedItemNS(thisObject, namespace, localName)
+    return GetAnAttributeByNamespace(namespace, localName, thisObject.[[element]])
+
+clause dom-namednodemap-setnameditem: The `setNamedItem`(_attr_) and `setNamedItemNS`(_attr_) method steps are to
+
+  operation NamedNodeMap.setNamedItem(thisObject, attr)
+    return ? SetAnAttribute(attr, thisObject.[[element]])
+
+clause dom-namednodemap-setnameditemns: The `setNamedItem`(_attr_) and `setNamedItemNS`(_attr_) method steps are to
+
+  operation NamedNodeMap.setNamedItemNS(thisObject, attr)
+    return ? SetAnAttribute(attr, thisObject.[[element]])
+
+clause dom-attr-namespaceuri: The `namespaceURI` getter steps are to
+
+  operation get Attr.namespaceURI(thisObject)
+    return thisObject.[[namespace]]
+
+clause dom-attr-prefix: The `prefix` getter steps are to
+
+  operation get Attr.prefix(thisObject)
+    return thisObject.[[namespace prefix]]
+
+clause dom-attr-localname: The `localName` getter steps are to
+
+  operation get Attr.localName(thisObject)
+    return thisObject.[[local name]]
+
+clause dom-attr-name: The `name` getter steps are to
+
+  operation get Attr.name(thisObject)
+    return QualifiedName(thisObject)
+
+clause dom-attr-value: The `value` getter steps are to
+
+  operation get Attr.value(thisObject)
+    return thisObject.[[value]]
+
+clause interface-attr/prose-1: The `value` setter steps are to
+
+  operation set Attr.value(thisObject, givenValue)
+    perform ? SetAnExistingAttributeValue(thisObject, givenValue)
+
+clause dom-attr-ownerelement: The `ownerElement` getter steps are to
+
+  operation get Attr.ownerElement(thisObject)
+    return thisObject.[[element]]
+
+clause dom-attr-specified: The `specified` getter steps are to
+
+  operation get Attr.specified(thisObject)
+    return true

@@ -1,0 +1,122 @@
+clause internal-createelementns-steps: The internal `createElementNS` steps, given _document_, _namespace_, _qualifiedName_, and _options_, are as follows:
+
+  operation InternalCreateElementNSSteps(document, namespace, qualifiedName, options): normal | throw
+    let (namespace, prefix, localName) = ? ValidateAndExtract(namespace, qualifiedName, "element")
+    let (registry, isValue) = ? FlattenElementCreationOptions(options, thisObject)
+    return CreateAnElement(document, localName, namespace, prefix, isValue, true, registry)
+
+clause dom-document-createcdatasection: The `createCDATASection`(_data_) method steps are:
+
+  operation Document.createCDATASection(thisObject, data)
+    if IsAnHTMLDocument(thisObject) is true then return ThrowCompletion(NewDOMException("NotSupportedError"))
+    if data contains "]]>" then return ThrowCompletion(NewDOMException("InvalidCharacterError"))
+    return CreateACDATASectionNode(thisObject, data)
+
+clause dom-document-importnode: The `importNode`(_node_, _options_) method steps are:
+
+  operation Document.importNode(thisObject, node, options)
+    if node is an Object with slot [[Document]] or node is an Object with slot [[ShadowRoot]] then return ThrowCompletion(NewDOMException("NotSupportedError"))
+    let subtree = false
+    let registry = null
+    if options is a Boolean then set subtree = options
+    else
+      if options["selfOnly"] is true then set subtree = false else set subtree = true
+      if Exists(options, "customElementRegistry") is true then set registry = options["customElementRegistry"]
+      if registry.[[is scoped]] is false and registry is not thisObject.[[custom element registry]] then return ThrowCompletion(NewDOMException("NotSupportedError"))
+    if registry is null then set registry = LookUpACustomElementRegistry(thisObject)
+    return ? CloneANode(node, thisObject, subtree, ~not given~, registry)
+
+clause dom-document-adoptnode: The `adoptNode`(_node_) method steps are:
+
+  operation Document.adoptNode(thisObject, node)
+    if node is an Object with slot [[Document]] then return ThrowCompletion(NewDOMException("NotSupportedError"))
+    if node is an Object with slot [[ShadowRoot]] then return ThrowCompletion(NewDOMException("HierarchyRequestError"))
+    perform Adopt(node, thisObject)
+    return node
+
+clause dom-document-createattribute: The `createAttribute`(_localName_) method steps are:
+
+  operation Document.createAttribute(thisObject, localName)
+    if IsAValidAttributeLocalName(localName) is false then return ThrowCompletion(NewDOMException("InvalidCharacterError"))
+    if IsAnHTMLDocument(thisObject) is true then set localName = AsciiLowercase(localName)
+    return CreateAnAttribute(thisObject, localName)
+
+clause dom-document-createattributens: The `createAttributeNS`(_namespace_, _qualifiedName_) method steps are:
+
+  operation Document.createAttributeNS(thisObject, namespace, qualifiedName)
+    let (namespace, prefix, localName) = ? ValidateAndExtract(namespace, qualifiedName, "attribute")
+    return CreateAnAttribute(thisObject, localName, namespace, prefix)
+
+clause dom-document-createevent: The `createEvent`(_interface_) method steps are:
+
+  operation Document.createEvent(thisObject, interface)
+    let constructor = null
+    set constructor = LegacyEventInterface(interface)
+    if constructor is null then return ThrowCompletion(NewDOMException("NotSupportedError"))
+    if IsExposed(constructor, thisObject.[[Realm]]) is false then return ThrowCompletion(NewDOMException("NotSupportedError"))
+    let event = CreateAnEvent(constructor)
+    set event.[[type]] = ""
+    set event.[[timeStamp]] = CurrentHighResolutionTime(thisObject.[[Realm]].[[GlobalObject]])
+    set event.[[isTrusted]] = false
+    set event.[[initialized flag]] = false
+    return event
+
+clause dom-document-createnodeiterator: The `createNodeIterator`(_root_, _whatToShow_, _filter_) method steps are:
+
+  operation Document.createNodeIterator(thisObject, root, whatToShow, filter)
+    let iterator = NewObject(TheInterface("NodeIterator"))
+    set iterator.[[root]] = root
+    set iterator.[[reference]] = ANodePointer(root, true)
+    set iterator.[[whatToShow]] = whatToShow
+    set iterator.[[filter]] = filter
+    return iterator
+
+clause dom-document-createtreewalker: The `createTreeWalker`(_root_, _whatToShow_, _filter_) method steps are:
+
+  operation Document.createTreeWalker(thisObject, root, whatToShow, filter)
+    let walker = NewObject(TheInterface("TreeWalker"))
+    set walker.[[root]] = root; set walker.[[current]] = root
+    set walker.[[whatToShow]] = whatToShow
+    set walker.[[filter]] = filter
+    return walker
+
+clause dom-domimplementation-createdocumenttype: The `createDocumentType`(_name_, _publicId_, _systemId_) method steps are:
+
+  operation DOMImplementation.createDocumentType(thisObject, name, publicId, systemId)
+    if IsAValidDoctypeName(name) is false then return ThrowCompletion(NewDOMException("InvalidCharacterError"))
+    return CreateADoctype(thisObject.[[associated Document]], name, publicId, systemId)
+
+clause dom-domimplementation-createdocument: The `createDocument`(_namespace_, _qualifiedName_, _doctype_) method steps are:
+
+  operation DOMImplementation.createDocument(thisObject, namespace, qualifiedName, doctype)
+    let document = CreateADocument(TheInterface("XMLDocument"), thisObject.[[Realm]])
+    let element = null
+    if qualifiedName is not "" then set element = ? InternalCreateElementNSSteps(document, namespace, qualifiedName, Record {  })
+    if doctype is not null then perform ? AppendNode(doctype, document)
+    if element is not null then perform ? AppendNode(element, document)
+    set document.[[origin]] = thisObject.[[associated Document]].[[origin]]
+    in parts
+      if namespace is "http://www.w3.org/1999/xhtml" then
+        set document.[[content type]] = "application/xhtml+xml"
+      else if namespace is "http://www.w3.org/2000/svg" then
+        set document.[[content type]] = "image/svg+xml"
+      else
+        set document.[[content type]] = "application/xml"
+    return document
+
+clause dom-domimplementation-createhtmldocument: The `createHTMLDocument`(_title_) method steps are:
+
+  operation DOMImplementation.createHTMLDocument(thisObject, optional title)
+    let doc = CreateADocument(TheInterface("Document"), thisObject.[[Realm]])
+    set doc.[[type]] = "html"; set doc.[[content type]] = "text/html"
+    let doctype = CreateADoctype(doc, "html")
+    perform ? AppendNode(doctype, doc)
+    perform ? AppendNode(CreateAnElement(doc, "html", "http://www.w3.org/1999/xhtml"), doc)
+    let html = DocumentElement(doc); perform ! AppendNode(CreateAnElement(doc, "head", "http://www.w3.org/1999/xhtml"), html)
+    if title is present then
+      perform ! AppendNode(CreateAnElement(doc, "title", "http://www.w3.org/1999/xhtml"), FirstChild(html))
+      let text = CreateATextNode(doc, title)
+      perform ! AppendNode(text, FirstChild(FirstChild(html)))
+    perform ! AppendNode(CreateAnElement(doc, "body", "http://www.w3.org/1999/xhtml"), html)
+    set doc.[[origin]] = thisObject.[[associated Document]].[[origin]]
+    return doc

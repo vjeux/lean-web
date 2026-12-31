@@ -2969,6 +2969,11 @@ fn defaults_said(language: Language, words: &Text) -> Result<Vec<(String, String
         if !is_in_parentheses {
             ends.push(rest.len());
         }
+        // “with default _node_'s node document”: the words of one link stay together, or the value would be _node_'s node, which something else has.
+        let is_whole = |end: &&usize| {
+            let at = from + **end;
+            !words.links().iter().any(|link| link.start < at && at < link.end)
+        };
         let read = |end: &usize| {
             let text = words.slice(from, from + end).trimmed();
             let text = ["if unspecified", "if not specified"]
@@ -2980,7 +2985,7 @@ fn defaults_said(language: Language, words: &Text) -> Result<Vec<(String, String
             let mut best = found.into_iter().take_while(|(_, cost)| *cost == least).map(|(term, _)| term);
             best.next().filter(|_| best.next().is_none())
         };
-        let value = ends.iter().find_map(read);
+        let value = ends.iter().filter(is_whole).find_map(read);
         let value = value.with_context(|| {
             format!("the default of _{name}_ is not read: {}", rest.chars().take(60).collect::<String>())
         })?;
@@ -4654,6 +4659,24 @@ mod tests {
             })
             .collect();
         assert_eq!(numbers, ["0x00", "0x00", "0x01", "0x02"]);
+    }
+
+    /// spec 020 FR1, spec 002 FR7: the words of one link of a default stay together (DOM §4.4, clone a node: “with default _node_'s node document”), though the shorter value could be read, too.
+    #[test]
+    fn a_default_ends_where_no_link_does() {
+        let book = format!("{BOOK}\n[single]\n$x.[[box]]\n  $x's box\n$x.[[box lid]]\n  $x's box lid\n");
+        let book = Phrasebook::parse(&book).expect("it reads");
+        let vocabulary = Vocabulary::default();
+        let of = |lid: &str| {
+            let page = format!(
+                "<p>To <dfn id=a>do</dfn> it given <var>x</var> and an optional <var>y</var> with default <var>x</var>'s {lid}:<ol><li>Return.</ol>"
+            );
+            let page = Standard::parse(&page).expect("the page reads");
+            let language = Language { book: &book, vocabulary: &vocabulary, standard: "a", own: None };
+            defaults_said(language, &page.algorithm("a").expect("it is there").intro).expect("it is read")
+        };
+        assert_eq!(of("<a href=#box-lid>box lid</a>"), [("y".to_string(), "x.[[box lid]]".to_string())]);
+        assert_eq!(of("<a href=#box>box</a> lid"), [("y".to_string(), "x.[[box]]".to_string())]);
     }
 
     /// spec 014 FR1: ECMA-262 leaves an answer to the host, so a definition of its own can have the same one always.

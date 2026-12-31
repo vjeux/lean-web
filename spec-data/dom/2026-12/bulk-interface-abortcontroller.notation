@@ -1,0 +1,5 @@
+clause dom-abortcontroller-abortcontroller: The `new AbortController()` constructor steps are:
+
+  operation new AbortController(thisObject)
+    let signal = NewObject(TheInterface("AbortSignal"))
+    set thisObject.[[signal]] = signal

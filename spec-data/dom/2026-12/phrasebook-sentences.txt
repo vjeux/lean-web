@@ -1,0 +1,493 @@
+# What sentences of `dom` say, one by one.
+
+[line]
+let selector = ParseASelector(selectors)
+  Let _selector_ be the result of parse a selector _selectors_.
+return MatchASelectorAgainstATree(selector, « Root(node) », node)
+  Return the result of match a selector against a tree with _selector_ and _node_'s root using scoping root _node_..
+if qualifiedName contains ":" then
+  If _qualifiedName_ contains a U+003A (:):
+set prefix = #first(StrictlySplit(qualifiedName, <U+003A (:)>))
+  Set _prefix_ to the part of _qualifiedName_ before the first U+003A (:).
+set localName = #substringFrom(qualifiedName, StringLength(#first(StrictlySplit(qualifiedName, <U+003A (:)>))) + 1)
+  Set _localName_ to the part of _qualifiedName_ after the first U+003A (:).
+assert prefix is null or IsAValidNamespacePrefix(prefix) is true
+  Assert: _prefix_ is either null or a valid namespace prefix.
+if (qualifiedName is "xmlns" or prefix is "xmlns") and namespace is not "http://www.w3.org/2000/xmlns/" then return ThrowCompletion(NewDOMException("NamespaceError"))
+  If either _qualifiedName_ or _prefix_ is *"xmlns"* and _namespace_ is not the XMLNS namespace, then throw a *"NamespaceError"* `DOMException`.
+if namespace is "http://www.w3.org/2000/xmlns/" and qualifiedName is not "xmlns" and prefix is not "xmlns" then return ThrowCompletion(NewDOMException("NamespaceError"))
+  If _namespace_ is the XMLNS namespace and neither _qualifiedName_ nor _prefix_ is *"xmlns"*, then throw a *"NamespaceError"* `DOMException`.
+set thisObject.[[detail]] = detail
+  Set this's `detail` attribute to _detail_.
+if reason is present then set signal.[[abort reason]] = reason else set signal.[[abort reason]] = NewDOMException("AbortError")
+  Set _signal_'s abort reason to _reason_ if it is given; otherwise to a new *"AbortError"* `DOMException`.
+perform RunStepsAfterATimeout(global, "AbortSignal-timeout", milliseconds, closure())
+  Run steps after a timeout given _global_, *"AbortSignal-timeout"*, _milliseconds_, and the following step:
+let resultSignal = NewObjectImplementing(signalInterface, realm)
+  Let _resultSignal_ be a new object implementing _signalInterface_ using _realm_.
+assert IsAborted(sourceSignal) is false and sourceSignal.[[dependent]] is false
+  Assert: _sourceSignal_ is not aborted and not dependent.
+if IsSlot(element) is true and localName is "name" and namespace is null then
+  If _element_ is a slot, _localName_ is `name`, and _namespace_ is null:
+if localName is "slot" and namespace is null then
+  If _localName_ is `slot` and _namespace_ is null:
+let shadow = TheShadowRootOf(slottable.[[parent]])
+  Let _shadow_ be _slottable_'s parent's shadow root.
+for each slottable in slot.[[manually assigned nodes]] do if slottable.[[parent]] is host then #append(slottable, result)
+  For each slottable _slottable_ of _slot_'s manually assigned nodes, if _slottable_'s parent is _host_, append _slottable_ to _result_.
+if IsSlot(node) is true and Root(node) is an Object with slot [[ShadowRoot]] then
+  If _node_ is a slot whose root is a shadow root:
+for each slottable in temporaryResult do #append(slottable, result)
+  Append each slottable in _temporaryResult_, in order, to _result_.
+if IsTheSameList(slottables, slot.[[assigned nodes]]) is false then perform SignalASlotChange(slot)
+  If _slottables_ and _slot_'s assigned nodes are not identical, then run signal a slot change for _slot_.
+if ShadowIncludingRoot(newParent) is not ShadowIncludingRoot(node) then return ThrowCompletion(NewDOMException("HierarchyRequestError"))
+  If _newParent_'s shadow-including root is not the same as _node_'s shadow-including root, then throw a *"HierarchyRequestError"* `DOMException`.
+if node is not an Object with slot [[Element]] and node is not an Object with slot [[CharacterData]] then return ThrowCompletion(NewDOMException("HierarchyRequestError"))
+  If _node_ is not an `Element` or a `CharacterData` node, then throw a *"HierarchyRequestError"* `DOMException`.
+if newParent is an Object with slot [[Document]] and node is an Object with slot [[Element]] and (some c in newParent.[[children]] satisfies (c is an Object with slot [[Element]]) or child is an Object with slot [[DocumentType]] or child is not null and DoctypeIsFollowing(child) is true) then return ThrowCompletion(NewDOMException("HierarchyRequestError"))
+  If _newParent_ is a document, _node_ is an `Element` node, and either _newParent_ has an element child, _child_ is a doctype, or _child_ is non-null and a doctype is following _child_ then throw a *"HierarchyRequestError"* `DOMException`.
+perform RemoveAChild(node, oldParent)
+  Remove _node_ from _oldParent_'s children.
+if Root(oldParent) is an Object with slot [[ShadowRoot]] and IsSlot(oldParent) is true and #isEmpty(oldParent.[[assigned nodes]]) then perform SignalASlotChange(oldParent)
+  If _oldParent_'s root is a shadow root, and _oldParent_ is a slot whose assigned nodes is empty, then run signal a slot change for _oldParent_.
+if Root(newParent) is an Object with slot [[ShadowRoot]] and IsSlot(newParent) is true and #isEmpty(newParent.[[assigned nodes]]) then perform SignalASlotChange(newParent)
+  If _newParent_'s root is a shadow root, and _newParent_ is a slot whose assigned nodes is empty, then run signal a slot change for _newParent_.
+set nodes = TheStringsAsTextNodes(nodes, document)
+  Replace each string in _nodes_ with the result of creating a text node given _document_ and the string.
+let viablePreviousSibling = FirstPrecedingSiblingNotIn(thisObject, nodes)
+  Let _viablePreviousSibling_ be this's first preceding sibling not in _nodes_; otherwise null.
+if viablePreviousSibling is null then set viablePreviousSibling = FirstChild(parent) else set viablePreviousSibling = NextSibling(viablePreviousSibling)
+  If _viablePreviousSibling_ is null, then set it to _parent_'s first child; otherwise to _viablePreviousSibling_'s next sibling.
+let viableNextSibling = FirstFollowingSiblingNotIn(thisObject, nodes)
+  Let _viableNextSibling_ be this's first following sibling not in _nodes_; otherwise null.
+if #agentRecord().[[mutation observer microtask queued]] is true then return ~unused~
+  If the surrounding agent's mutation observer microtask queued is true, then return.
+set #agentRecord().[[mutation observer microtask queued]] = true
+  Set the surrounding agent's mutation observer microtask queued to true.
+set #agentRecord().[[mutation observer microtask queued]] = false
+  Set the surrounding agent's mutation observer microtask queued to false.
+let notifyList = MutationObserversByCreationIndex(#agentRecord().[[pending mutation observers]])
+  Let _notifyList_ be the result of sorting the surrounding agent's pending mutation observers in ascending order, with _a_ being less than _b_ if _a_'s creation index is less than _b_'s creation index.
+set #agentRecord().[[pending mutation observers]] = « »
+  Empty the surrounding agent's pending mutation observers.
+let signalSet = #copy(#agentRecord().[[signal slots]])
+  Let _signalSet_ be a clone of the surrounding agent's signal slots.
+set #agentRecord().[[signal slots]] = « »
+  Empty the surrounding agent's signal slots.
+if not #isEmpty(records) then perform ! InvokeACallbackFunction(mo.[[callback]], « records, mo », "report", mo)
+  If _records_ is not empty, then invoke _mo_'s callback with « _records_, _mo_ » and *"report"*, and with callback this value _mo_.
+for each registered in RegisteredObserversOf(InclusiveAncestors(parent))
+  For each inclusive ancestor _inclusiveAncestor_ of _parent_, and then for each _registered_ of _inclusiveAncestor_'s registered observer list:
+#append(transient registered observer { [[observer]]: observer, [[options]]: source.[[options]], [[source]]: source }, node.[[registered observer list]])
+  Append a new transient registered observer whose observer is _observer_, options is _source_'s options, and source is _source_ to _node_'s registered observer list.
+#append(node, observer.[[transient node set]])
+  Append a weak reference to _node_ to _observer_'s transient node set.
+perform AddToSet(observer, #agentRecord().[[pending mutation observers]])
+  Append _observer_ to the surrounding agent's pending mutation observers.
+if (MapHas(options, "attributeOldValue") is true or MapHas(options, "attributeFilter") is true) and MapHas(options, "attributes") is false then set options["attributes"] = true
+  If either _options_[*"attributeOldValue"*] or _options_[*"attributeFilter"*] exists, and _options_[*"attributes"*] does not exist, then set _options_[*"attributes"*] to true.
+# A member of `MutationObserverInit` without a default exists only when a page has given it, and one that does not exist is not true (§4.3.1).
+if IsTrueIn(options, "childList") is false and IsTrueIn(options, "attributes") is false and IsTrueIn(options, "characterData") is false then throw TypeError
+  If none of _options_[*"childList"*], _options_[*"attributes"*], and _options_[*"characterData"*] is true, then throw a `TypeError`.
+if IsTrueIn(options, "attributeOldValue") is true and options["attributes"] is false then throw TypeError
+  If _options_[*"attributeOldValue"*] is true and _options_[*"attributes"*] is false, then throw a `TypeError`.
+if IsTrueIn(options, "characterDataOldValue") is true and options["characterData"] is false then throw TypeError
+  If _options_[*"characterDataOldValue"*] is true and _options_[*"characterData"*] is false, then throw a `TypeError`.
+let registered = FirstOrNull(all registered in target.[[registered observer list]] satisfying (registered is not a transient registered observer and registered.[[observer]] is thisObject))
+  Let _registered_ be the registered observer in _target_'s registered observer list that is not a transient registered observer and whose observer is this, if any; otherwise null.
+#append(registered observer { [[observer]]: thisObject, [[options]]: options }, target.[[registered observer list]])
+  Append a new registered observer whose observer is this and options is _options_ to _target_'s registered observer list.
+#append(target, thisObject.[[node list]])
+  Append a weak reference to _target_ to this's node list.
+#append(record, observer.[[record queue]])
+  Enqueue _record_ to _observer_'s record queue.
+let baseURL = GetTheBaseURL(thisObject.[[node document]])
+  Let _baseURL_ be the result of running this's node document's get the base URL algorithm.
+for each range in LiveRanges() do if StartNode(range) is node then set range.[[start]] = « previousSibling, length + StartOffset(range) »
+  For each live range whose start node is _node_, set its start to (_previousSibling_, _length_ + its start offset).
+for each range in LiveRanges() do if EndNode(range) is node then set range.[[end]] = « previousSibling, length + EndOffset(range) »
+  For each live range whose end node is _node_, set its end to (_previousSibling_, _length_ + its end offset).
+for each range in LiveRanges() do if StartNode(range) is node.[[parent]] and StartOffset(range) is Index(node) then set range.[[start]] = « previousSibling, length »
+  For each live range whose start node is _node_'s parent and start offset is _node_'s index, set its start to (_previousSibling_, _length_).
+for each range in LiveRanges() do if EndNode(range) is node.[[parent]] and EndOffset(range) is Index(node) then set range.[[end]] = « previousSibling, length »
+  For each live range whose end node is _node_'s parent and end offset is _node_'s index, set its end to (_previousSibling_, _length_).
+perform RunTheCloningSteps(node, copy, subtree)
+  Run any cloning steps defined for _node_ in other applicable specifications and pass _node_, _copy_, and _subtree_ as parameters.
+if node is an Object with slot [[Element]] and node.[[custom element registry]] is null and node.[[keep custom element registry null]] is true then set childFallbackRegistry = null
+  If _node_ is an element, its custom element registry is null, and its keep custom element registry null is true, then set _childFallbackRegistry_ to null.
+if excludeDescendant is not null and excludeDescendant.(child) is true then continue
+  If _excludeDescendant_ is non-null and _excludeDescendant_ given _child_ returns true, then continue.
+else if node is an Object with slot [[Document]] then set copy = CreateADocument(TheInterfaceOf(node), document.[[Realm]])
+  Otherwise, if _node_ is a document, set _copy_ to the result of creating a document that implements the same interfaces as _node_, given _document_'s relevant realm.
+else set copy = CreateANode(TheInterfaceOf(node), document)
+  Otherwise, set _copy_ to the result of creating a node that implements the same interfaces as _node_, given _document_.
+set copy.[[encoding]] = node.[[encoding]]; set copy.[[content type]] = node.[[content type]]; set copy.[[URL]] = node.[[URL]]; set copy.[[origin]] = node.[[origin]]; set copy.[[type]] = node.[[type]]; set copy.[[mode]] = node.[[mode]]; set copy.[[allow declarative shadow roots]] = node.[[allow declarative shadow roots]]
+  Set _copy_'s encoding, content type, URL, origin, type, mode, and allow declarative shadow roots, to those of _node_.
+set copy.[[base URL override]] = GetTheBaseURL(node)
+  Set _copy_'s base URL override to the result of running _node_'s get the base URL.
+# A document has a registry only when somebody has given it one, and null has nothing that could be scoped.
+if node.[[custom element registry]] is not null and node.[[custom element registry]].[[is scoped]] is true then set copy.[[custom element registry]] = node.[[custom element registry]]
+  If _node_'s custom element registry's is scoped is true, then set _copy_'s custom element registry to _node_'s custom element registry.
+set copy.[[name]] = node.[[name]]; set copy.[[public ID]] = node.[[public ID]]; set copy.[[system ID]] = node.[[system ID]]
+  Set _copy_'s name, public ID, and system ID to those of _node_.
+set copy.[[namespace]] = node.[[namespace]]; set copy.[[namespace prefix]] = node.[[namespace prefix]]; set copy.[[local name]] = node.[[local name]]; set copy.[[value]] = node.[[value]]
+  Set _copy_'s namespace, namespace prefix, local name, and value to those of _node_.
+set copy.[[data]] = node.[[data]]
+  Set _copy_'s data to that of _node_.
+set copy.[[target]] = node.[[target]]; set copy.[[data]] = node.[[data]]
+  Set _copy_'s target and data to those of _node_.
+if thisObject is other then return 0
+  If this is _other_, then return zero.
+let node1 = other; let node2 = thisObject
+  Let _node1_ be _other_ and _node2_ be this.
+if node1 is an Object with slot [[Attr]] then set attr1 = node1; set node1 = attr1.[[element]]
+  If _node1_ is an attribute, then set _attr1_ to _node1_ and _node1_ to _attr1_'s element.
+set attr2 = node2; set node2 = attr2.[[element]]
+  Set _attr2_ to _node2_ and _node2_ to _attr2_'s element.
+if attr1 is not null and node1 is not null and node2 is node1 then
+  If _attr1_ and _node1_ are non-null, and _node2_ is _node1_:
+if AreEqualNodes(attr, attr1) is true then return 0x20 + 0x02
+  If _attr_ equals _attr1_, then return the result of adding `DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC` and `DOCUMENT_POSITION_PRECEDING`.
+if AreEqualNodes(attr, attr2) is true then return 0x20 + 0x04
+  If _attr_ equals _attr2_, then return the result of adding `DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC` and `DOCUMENT_POSITION_FOLLOWING`.
+if node1 is null or node2 is null or Root(node1) is not Root(node2) then return 0x01 + 0x20 + AnOrderOfDisconnectedNodes(node1, node2)
+  If _node1_ or _node2_ is null, or _node1_'s root is not _node2_'s root, then return the result of adding `DOCUMENT_POSITION_DISCONNECTED`, `DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC`, and either `DOCUMENT_POSITION_PRECEDING` or `DOCUMENT_POSITION_FOLLOWING`, with the constraint that this is to be consistent, together.
+if IsAncestor(node1, node2) is true and attr1 is null or node1 is node2 and attr2 is not null then return 0x08 + 0x02
+  If _node1_ is an ancestor of _node2_ and _attr1_ is null, or _node1_ is _node2_ and _attr2_ is non-null, then return the result of adding `DOCUMENT_POSITION_CONTAINS` to `DOCUMENT_POSITION_PRECEDING`.
+if IsDescendant(node1, node2) is true and attr2 is null or node1 is node2 and attr1 is not null then return 0x10 + 0x04
+  If _node1_ is a descendant of _node2_ and _attr2_ is null, or _node1_ is _node2_ and _attr1_ is non-null, then return the result of adding `DOCUMENT_POSITION_CONTAINED_BY` to `DOCUMENT_POSITION_FOLLOWING`.
+if IsPreceding(node1, node2) is true then return 0x02
+  If _node1_ is preceding _node2_, then return `DOCUMENT_POSITION_PRECEDING`.
+if element.[[namespace]] is namespace and element.[[namespace prefix]] is not null then return element.[[namespace prefix]]
+  If _element_'s namespace is _namespace_ and its namespace prefix is non-null, then return its namespace prefix.
+if some a in element.[[attribute list]] satisfies (a.[[namespace prefix]] is "xmlns" and a.[[value]] is namespace) then return (the a in element.[[attribute list]] satisfying (a.[[namespace prefix]] is "xmlns" and a.[[value]] is namespace)).[[local name]]
+  If _element_ has an attribute whose namespace prefix is *"xmlns"* and value is _namespace_, then return _element_'s first such attribute's local name.
+if ParentElement(element) is not null then return LocateANamespacePrefix(ParentElement(element), namespace)
+  If _element_'s parent element is non-null, then return the result of running locate a namespace prefix on that element using _namespace_.
+if node.[[namespace]] is not null and node.[[namespace prefix]] is prefix then return node.[[namespace]]
+  If its namespace is non-null and its namespace prefix is _prefix_, then return namespace.
+if some a in node.[[attribute list]] satisfies (a.[[namespace]] is "http://www.w3.org/2000/xmlns/" and (a.[[namespace prefix]] is "xmlns" and a.[[local name]] is prefix or prefix is null and a.[[namespace prefix]] is null and a.[[local name]] is "xmlns")) then return EmptyStringToNull((the a in node.[[attribute list]] satisfying (a.[[namespace]] is "http://www.w3.org/2000/xmlns/" and (a.[[namespace prefix]] is "xmlns" and a.[[local name]] is prefix or prefix is null and a.[[namespace prefix]] is null and a.[[local name]] is "xmlns"))).[[value]])
+  If it has an attribute whose namespace is the XMLNS namespace, namespace prefix is *"xmlns"*, and local name is _prefix_, or if _prefix_ is null and it has an attribute whose namespace is the XMLNS namespace, namespace prefix is null, and local name is *"xmlns"*, then return its value if it is not the empty string, and null otherwise.
+if ParentElement(node) is null then return null
+  If its parent element is null, then return null.
+return LocateANamespace(ParentElement(node), prefix)
+  Return the result of running locate a namespace on its parent element using _prefix_.
+if DocumentElement(node) is null then return null
+  If its document element is null, then return null.
+return LocateANamespace(DocumentElement(node), prefix)
+  Return the result of running locate a namespace on its document element using _prefix_.
+if node.[[element]] is null then return null
+  If its element is null, then return null.
+return LocateANamespace(node.[[element]], prefix)
+  Return the result of running locate a namespace on its element using _prefix_.
+if namespace is null or namespace is "" then return null
+  If _namespace_ is null or the empty string, then return null.
+if data contains "]]>" then return ThrowCompletion(NewDOMException("InvalidCharacterError"))
+  If _data_ contains the string *"]]>"*, then throw an *"InvalidCharacterError"* `DOMException`.
+if node is an Object with slot [[Document]] or node is an Object with slot [[ShadowRoot]] then return ThrowCompletion(NewDOMException("NotSupportedError"))
+  If _node_ is a document or shadow root, then throw a *"NotSupportedError"* `DOMException`.
+if options["selfOnly"] is true then set subtree = false else set subtree = true
+  Set _subtree_ to the negation of _options_[*"selfOnly"*].
+set constructor = LegacyEventInterface(interface)
+  If _interface_ is an ASCII case-insensitive match for any of the strings in the first column in the following table, then set _constructor_ to the interface in the second column on the same row as the matching string: ‖ String ‖ Interface ‖ Notes ‖ | *"beforeunloadevent"* | `BeforeUnloadEvent` |  | | *"compositionevent"* | `CompositionEvent` |  | | *"customevent"* | `CustomEvent` |  | | *"devicemotionevent"* | `DeviceMotionEvent` |  | | *"deviceorientationevent"* | `DeviceOrientationEvent` | | *"dragevent"* | `DragEvent` |  | | *"event"* | `Event` |  | | *"events"* | | *"focusevent"* | `FocusEvent` |  | | *"hashchangeevent"* | `HashChangeEvent` |  | | *"htmlevents"* | `Event` |  | | *"keyboardevent"* | `KeyboardEvent` |  | | *"messageevent"* | `MessageEvent` |  | | *"mouseevent"* | `MouseEvent` |  | | *"mouseevents"* | | *"storageevent"* | `StorageEvent` |  | | *"svgevents"* | `Event` |  | | *"textevent"* | `TextEvent` |  | | *"touchevent"* | `TouchEvent` |  | | *"uievent"* | `UIEvent` |  | | *"uievents"* |
+if IsExposed(constructor, thisObject.[[Realm]]) is false then return ThrowCompletion(NewDOMException("NotSupportedError"))
+  If the interface indicated by _constructor_ is not exposed on the relevant global object of this, then throw a *"NotSupportedError"* `DOMException`.
+return CreateADoctype(thisObject.[[associated Document]], name, publicId, systemId)
+  Return the result of creating a doctype given the associated document of this, _name_, _publicId_, and _systemId_.
+let document = CreateADocument(TheInterface("XMLDocument"), thisObject.[[Realm]])
+  Let _document_ be the result of creating a document that implements `XMLDocument`, given this's relevant realm.
+if qualifiedName is not "" then set element = ? InternalCreateElementNSSteps(document, namespace, qualifiedName, Record {  })
+  If _qualifiedName_ is not the empty string, then set _element_ to the result of running the internal `createElementNS` steps, given _document_, _namespace_, _qualifiedName_, and an empty dictionary.
+set document.[[origin]] = thisObject.[[associated Document]].[[origin]]
+  _document_'s origin is this's associated document's origin.
+let doc = CreateADocument(TheInterface("Document"), thisObject.[[Realm]])
+  Let _doc_ be the result of creating a document that implements `Document`, given this's relevant realm.
+set doc.[[type]] = "html"; set doc.[[content type]] = "text/html"
+  Set _doc_'s type to *"html"* and content type to *"text/html"*.
+let html = DocumentElement(doc); perform ! AppendNode(CreateAnElement(doc, "head", "http://www.w3.org/1999/xhtml"), html)
+  Append the result of creating an element given _doc_, *"head"*, and the HTML namespace, to the `html` element created earlier.
+perform ! AppendNode(CreateAnElement(doc, "title", "http://www.w3.org/1999/xhtml"), FirstChild(html))
+  Append the result of creating an element given _doc_, *"title"*, and the HTML namespace, to the `head` element created earlier.
+let text = CreateATextNode(doc, title)
+  Let _text_ be the result of creating a text node given _doc_ and _title_ (which could be the empty string).
+perform ! AppendNode(text, FirstChild(FirstChild(html)))
+  Append _text_ to the `title` element created earlier.
+perform ! AppendNode(CreateAnElement(doc, "body", "http://www.w3.org/1999/xhtml"), html)
+  Append the result of creating an element given _doc_, *"body"*, and the HTML namespace, to the `html` element created earlier.
+set doc.[[origin]] = thisObject.[[associated Document]].[[origin]]
+  _doc_'s origin is this's associated document's origin.
+set doctype.[[name]] = name; set doctype.[[public ID]] = publicId; set doctype.[[system ID]] = systemId
+  Set _doctype_'s name to _name_, public ID to _publicId_, and system ID to _systemId_.
+perform ReportAnException(exception, CallbackGlobal(definition.[[constructor]]))
+  Report _exception_ for _definition_'s constructor's corresponding JavaScript object's associated realm's global object.
+let previousRegistry = MapGet(#agentRecord().[[active custom element constructor map]], C, null)
+  Let _previousRegistry_ be the surrounding agent's active custom element constructor map[_C_] with default null.
+perform MapSet(#agentRecord().[[active custom element constructor map]], C, registry)
+  Set the surrounding agent's active custom element constructor map[_C_] to _registry_.
+set result = CreateAnElementInternal(document, TheInterface("HTMLUnknownElement"), localName, "http://www.w3.org/1999/xhtml", prefix, "failed", null, registry)
+  Set _result_ to the result of creating an element internal given _document_, `HTMLUnknownElement`, _localName_, the HTML namespace, _prefix_, *"failed"*, null, and _registry_.
+if previousRegistry is null then perform MapRemove(#agentRecord().[[active custom element constructor map]], C)
+  If _previousRegistry_ is null, then remove the surrounding agent's active custom element constructor map[_C_].
+else perform MapSet(#agentRecord().[[active custom element constructor map]], C, previousRegistry)
+  Otherwise, set the surrounding agent's active custom element constructor map[_C_] to _previousRegistry_.
+set result = CreateAnElementInternal(document, TheInterface("HTMLElement"), localName, "http://www.w3.org/1999/xhtml", prefix, "undefined", null, registry)
+  Set _result_ to the result of creating an element internal given _document_, `HTMLElement`, _localName_, the HTML namespace, _prefix_, *"undefined"*, null, and _registry_.
+perform ReplaceItem(oldAttribute, newAttribute, element.[[attribute list]])
+  Replace _oldAttribute_ by _newAttribute_ in _element_'s attribute list.
+if force is not present or force is true then perform AppendAnAttribute(CreateAnAttribute(thisObject.[[node document]], qualifiedName), thisObject); return true
+  If _force_ is not given or is true, then append the result of creating an attribute given this's node document and _qualifiedName_ to this, and then return true.
+if force is not present or force is false then perform RemoveAnAttributeByName(qualifiedName, thisObject); return false
+  If _force_ is not given or is false, remove an attribute given _qualifiedName_ and this, and then return false.
+if AttributeWith(thisObject, namespace, localName) is not null then return true else return false
+  Return true if this has an attribute whose namespace is _namespace_ and local name is _localName_; otherwise false.
+let definition = LookUpACustomElementDefinition(element.[[custom element registry]], element.[[namespace]], element.[[local name]], element.[[is value]])
+  Let _definition_ be the result of looking up a custom element definition given _element_'s custom element registry, its namespace, its local name, and its `is` value.
+if currentShadowRoot.[[declarative]] is false or currentShadowRoot.[[mode]] is not mode then return ThrowCompletion(NewDOMException("NotSupportedError"))
+  If any of the following are true: • _currentShadowRoot_'s declarative is false; or • _currentShadowRoot_'s mode is not _mode_, then throw a *"NotSupportedError"* `DOMException`.
+for each child in #copy(currentShadowRoot.[[children]]) do perform Remove(child)
+  Remove all of _currentShadowRoot_'s children, in tree order.
+if element.[[custom element state]] is one of ("precustomized", "custom") then set shadow.[[available to element internals]] = true
+  If _element_'s custom element state is *"precustomized"* or *"custom"*, then set _shadow_'s available to element internals to true.
+let selector = ParseASelector(selectors)
+  Let _selector_ be the result of parse a selector from _selectors_.
+if MatchASelectorAgainstAnElement(selector, element, thisObject) is ~success~ then return element
+  If match a selector against an element, using _selector_, _element_, and scoping root this, returns success, return _element_.
+if MatchASelectorAgainstAnElement(selector, thisObject, thisObject) is ~success~ then return true else return false
+  If the result of match a selector against an element, using _selector_, this, and scoping root this, returns success, then return true; otherwise, return false.
+let names = QualifiedNamesOf(AttributeList(thisObject))
+  Let _names_ be the qualified names of the attributes in this `NamedNodeMap` object's attribute list, with duplicates omitted, in order.
+if thisObject.[[element]].[[namespace]] is "http://www.w3.org/1999/xhtml" and IsAnHTMLDocument(thisObject.[[element]].[[node document]]) is true then
+  If this `NamedNodeMap` object's element is in the HTML namespace and its node document is an HTML document:
+let lowercaseName = AsciiLowercase(name)
+  Let _lowercaseName_ be _name_, in ASCII lowercase.
+let attr = RemoveAnAttributeByName(qualifiedName, thisObject.[[element]])
+  Let _attr_ be the result of removing an attribute given _qualifiedName_ and element.
+let attr = RemoveAnAttributeByNamespaceAndLocalName(namespace, localName, thisObject.[[element]])
+  Let _attr_ be the result of removing an attribute given _namespace_, _localName_, and element.
+if offset + count > length then return #substringFrom(node.[[data]], offset)
+  If _offset_ + _count_ is greater than _length_, then return a string whose value is the code units from the _offset_<sup>th</sup> code unit to the end of _node_'s data.
+return #substring(node.[[data]], offset, offset + count)
+  Return a string whose value is the code units from the _offset_<sup>th</sup> code unit to the _offset_+_count_<sup>th</sup> code unit in _node_'s data.
+for each range in LiveRanges() do if StartNode(range) is node and StartOffset(range) > offset then set range.[[start]] = « newNode, StartOffset(range) - offset »
+  For each live range whose start node is _node_ and start offset is greater than _offset_, set its start node to _newNode_ and decrease its start offset by _offset_.
+for each range in LiveRanges() do if EndNode(range) is node and EndOffset(range) > offset then set range.[[end]] = « newNode, EndOffset(range) - offset »
+  For each live range whose end node is _node_ and end offset is greater than _offset_, set its end node to _newNode_ and decrease its end offset by _offset_.
+for each range in LiveRanges() do if StartNode(range) is parent and StartOffset(range) is Index(node) + 1 then set range.[[start]] = « parent, StartOffset(range) + 1 »
+  For each live range whose start node is _parent_ and start offset is equal to the index of _node_ plus 1, increase its start offset by 1.
+for each range in LiveRanges() do if EndNode(range) is parent and EndOffset(range) is Index(node) + 1 then set range.[[end]] = « parent, EndOffset(range) + 1 »
+  For each live range whose end node is _parent_ and end offset is equal to the index of _node_ plus 1, increase its end offset by 1.
+if MatchesTheXMLNameProduction(target) is false then return ThrowCompletion(NewDOMException("InvalidCharacterError"))
+  If _target_ does not match the `Name` production, then throw an *"InvalidCharacterError"* `DOMException`.
+if data contains "?>" then return ThrowCompletion(NewDOMException("InvalidCharacterError"))
+  If _data_ contains the string *"?>"*, then throw an *"InvalidCharacterError"* `DOMException`.
+set pi.[[attribute map]] = MapOf()
+  Clear _pi_'s attribute map.
+let result = ParsePseudoAttributesFromAString(pi.[[data]])
+  Let _result_ be the parsing result of invoking the rules for parsing pseudo-attributes from a string given _pi_'s data.
+if result is ~error~ then return ~unused~
+  If _result_ is an error, then return.
+for each pseudoAttr in result
+  For each pseudo-attribute _pseudoAttr_ of _result_:
+set value = #join(StrictlySplit(value, <U+0026 (&)>), "&amp;")
+  Replace any U+0026 (&) in _value_ with *"&amp;"*.
+set value = #join(StrictlySplit(value, <U+003C (<)>), "&lt;")
+  Replace any U+003C (<) in _value_ with *"&lt;"*.
+set value = #join(StrictlySplit(value, <U+003E GREATER-THAN SIGN>), "&gt;")
+  Replace any U+003E (>) in _value_ with *"&gt;"*.
+set value = #join(StrictlySplit(value, <U+0022 (")>), "&quot;")
+  Replace any U+0022 (") in _value_ with *"&quot;"*.
+set thisObject.[[node document]] = #currentRealm().[[GlobalObject]].[[associated Document]]
+  Set this's node document to current global object's associated `Document`.
+if force is not present or force is true then perform MapSet(attributes, name, ""); perform ? UpdateDataFromAttributes(thisObject); return true
+  If _force_ is not given or is true, set _attributes_[_name_] to the empty string, update data from attributes given this, and then return true.
+if force is not present or force is false then perform MapRemove(attributes, name); perform ? UpdateDataFromAttributes(thisObject); return false
+  If _force_ is not given or is false, remove _attributes_[_name_], update data from attributes given this, and then return false.
+assert Root(nodeA) is Root(nodeB)
+  Assert: _nodeA_ and _nodeB_ have the same root.
+if nodeA is nodeB then return OrderOfOffsets(offsetA, offsetB)
+  If _nodeA_ is _nodeB_, then return equal if _offsetA_ is _offsetB_, before if _offsetA_ is less than _offsetB_, and after if _offsetA_ is greater than _offsetB_.
+if IsFollowing(nodeA, nodeB) is true then return TheOtherPosition(PositionOfABoundaryPoint(nodeB, offsetB, nodeA, offsetA))
+  If _nodeA_ is following _nodeB_, then if the position of (_nodeB_, _offsetB_) relative to (_nodeA_, _offsetA_) is before, return after, and if it is after, return before.
+if init["startContainer"] is an Object with slot [[DocumentType]] or init["startContainer"] is an Object with slot [[Attr]] or init["endContainer"] is an Object with slot [[DocumentType]] or init["endContainer"] is an Object with slot [[Attr]] then return ThrowCompletion(NewDOMException("InvalidNodeTypeError"))
+  If _init_[*"startContainer"*] or _init_[*"endContainer"*] is a `DocumentType` or `Attr` node, then throw an *"InvalidNodeTypeError"* `DOMException`.
+set thisObject.[[start]] = « init["startContainer"], init["startOffset"] »; set thisObject.[[end]] = « init["endContainer"], init["endOffset"] »
+  Set this's start to (_init_[*"startContainer"*], _init_[*"startOffset"*]) and end to (_init_[*"endContainer"*], _init_[*"endOffset"*]).
+for each range in LiveRanges() do if IsInclusiveDescendant(StartNode(range), node) is true then set range.[[start]] = « parent, index »
+  For each live range whose start node is an inclusive descendant of _node_, set its start to (_parent_, _index_).
+for each range in LiveRanges() do if IsInclusiveDescendant(EndNode(range), node) is true then set range.[[end]] = « parent, index »
+  For each live range whose end node is an inclusive descendant of _node_, set its end to (_parent_, _index_).
+for each range in LiveRanges() do if StartNode(range) is parent and StartOffset(range) > index then set range.[[start]] = « parent, StartOffset(range) - 1 »
+  For each live range whose start node is _parent_ and start offset is greater than _index_, decrease its start offset by 1.
+for each range in LiveRanges() do if EndNode(range) is parent and EndOffset(range) > index then set range.[[end]] = « parent, EndOffset(range) - 1 »
+  For each live range whose end node is _parent_ and end offset is greater than _index_, decrease its end offset by 1.
+while IsInclusiveAncestor(container, EndNode(range)) is false
+  While _container_ is not an inclusive ancestor of _range_'s end node:
+let boundaryPoint = ABoundaryPoint(node, offset)
+  Let _boundaryPoint_ be the boundary point (_node_, _offset_).
+if side is ~start~ then
+  If these steps were invoked as *"set the start"*:
+if RootOfARange(range) is not Root(node) or PositionOfABoundaryPoint(boundaryPoint[0], boundaryPoint[1], range.[[end]][0], range.[[end]][1]) is ~after~ then set range.[[end]] = boundaryPoint
+  If _range_'s root is not _node_'s root or _boundaryPoint_ is after _range_'s end, then set _range_'s end to _boundaryPoint_.
+else if side is ~end~ then
+  Otherwise, if these steps were invoked as *"set the end"*:
+if RootOfARange(range) is not Root(node) or PositionOfABoundaryPoint(boundaryPoint[0], boundaryPoint[1], range.[[start]][0], range.[[start]][1]) is ~before~ then set range.[[start]] = boundaryPoint
+  If _range_'s root is not _node_'s root or _boundaryPoint_ is before _range_'s start, then set _range_'s start to _boundaryPoint_.
+set range.[[start]] = ABoundaryPoint(parent, index)
+  Set _range_'s start to boundary point (_parent_, _index_).
+set range.[[end]] = ABoundaryPoint(parent, index + 1)
+  Set _range_'s end to boundary point (_parent_, _index_ plus 1).
+set thisObject.[[start]] = ABoundaryPoint(node, 0)
+  Set start to the boundary point (_node_, 0).
+set thisObject.[[end]] = ABoundaryPoint(node, length)
+  Set end to the boundary point (_node_, _length_).
+if how is not one of (0, 1, 2, 3) then return ThrowCompletion(NewDOMException("NotSupportedError"))
+  If _how_ is not one of • `START_TO_START`, • `START_TO_END`, • `END_TO_END`, and • `END_TO_START`, then throw a *"NotSupportedError"* `DOMException`.
+if how is 0 then
+  If _how_ is `START_TO_START`:
+set thisPoint = thisObject.[[start]]; set sourcePoint = sourceRange.[[start]]
+  Set _thisPoint_ to this's start and _sourcePoint_ to _sourceRange_'s start.
+else if how is 1 then
+  Otherwise, if _how_ is `START_TO_END`:
+set thisPoint = thisObject.[[end]]; set sourcePoint = sourceRange.[[start]]
+  Set _thisPoint_ to this's end and _sourcePoint_ to _sourceRange_'s start.
+else if how is 2 then
+  Otherwise, if _how_ is `END_TO_END`:
+set thisPoint = thisObject.[[end]]; set sourcePoint = sourceRange.[[end]]
+  Set _thisPoint_ to this's end and _sourcePoint_ to _sourceRange_'s end.
+else if how is 3 then
+  Otherwise, if _how_ is `END_TO_START`:
+set thisPoint = thisObject.[[start]]; set sourcePoint = sourceRange.[[end]]
+  Set _thisPoint_ to this's start and _sourcePoint_ to _sourceRange_'s end.
+if PositionOfABoundaryPoint(thisPoint[0], thisPoint[1], sourcePoint[0], sourcePoint[1]) is ~before~ then
+  If the position of _thisPoint_ relative to _sourcePoint_ is before:
+else if PositionOfABoundaryPoint(thisPoint[0], thisPoint[1], sourcePoint[0], sourcePoint[1]) is ~equal~ then
+  Otherwise, if the position of _thisPoint_ relative to _sourcePoint_ is equal:
+else if PositionOfABoundaryPoint(thisPoint[0], thisPoint[1], sourcePoint[0], sourcePoint[1]) is ~after~ then
+  Otherwise, if the position of _thisPoint_ relative to _sourcePoint_ is after:
+let originalStartNode = StartNode(thisObject); let originalStartOffset = StartOffset(thisObject); let originalEndNode = EndNode(thisObject); let originalEndOffset = EndOffset(thisObject)
+  Let _originalStartNode_, _originalStartOffset_, _originalEndNode_, and _originalEndOffset_ be this's start node, start offset, end node, and end offset, respectively.
+if originalStartNode is originalEndNode and originalStartNode is an Object with slot [[CharacterData]] then
+  If _originalStartNode_ is _originalEndNode_ and it is a `CharacterData` node:
+if IsInclusiveAncestor(originalStartNode, originalEndNode) is true then set newNode = originalStartNode; set newOffset = originalStartOffset
+  If _originalStartNode_ is an inclusive ancestor of _originalEndNode_, then set _newNode_ to _originalStartNode_ and _newOffset_ to _originalStartOffset_.
+while referenceNode.[[parent]] is not null and IsInclusiveAncestor(referenceNode.[[parent]], originalEndNode) is false
+  While _referenceNode_'s parent is non-null and is not an inclusive ancestor of _originalEndNode_:
+set newNode = referenceNode.[[parent]]; set newOffset = Index(referenceNode) + 1
+  Set _newNode_ to _referenceNode_'s parent and _newOffset_ to _referenceNode_'s index + 1.
+set thisObject.[[start]] = « newNode, newOffset »; set thisObject.[[end]] = « newNode, newOffset »
+  Set this's start and end to (_newNode_, _newOffset_).
+let originalStartNode = StartNode(range); let originalStartOffset = StartOffset(range); let originalEndNode = EndNode(range); let originalEndOffset = EndOffset(range)
+  Let _originalStartNode_, _originalStartOffset_, _originalEndNode_, and _originalEndOffset_ be _range_'s start node, start offset, end node, and end offset, respectively.
+set newNode = referenceNode.[[parent]]; set newOffset = Index(referenceNode) + 1
+  Set _newNode_ to the parent of _referenceNode_, and _newOffset_ to _referenceNode_'s index + 1.
+set range.[[start]] = « newNode, newOffset »; set range.[[end]] = « newNode, newOffset »
+  Set _range_'s start and end to (_newNode_, _newOffset_).
+let subrange = NewRange(« originalStartNode, originalStartOffset », « firstPartiallyContainedChild, NodeLength(firstPartiallyContainedChild) »)
+  Let _subrange_ be a new `Range` object whose start is (_originalStartNode_, _originalStartOffset_) and whose end is (_firstPartiallyContainedChild_, _firstPartiallyContainedChild_'s length).
+let subrange = NewRange(« lastPartiallyContainedChild, 0 », « originalEndNode, originalEndOffset »)
+  Let _subrange_ be a new `Range` object whose start is (_lastPartiallyContainedChild_, 0) and whose end is (_originalEndNode_, _originalEndOffset_).
+if StartNode(range) is an Object with slot [[ProcessingInstruction]] or StartNode(range) is an Object with slot [[Comment]] or StartNode(range) is an Object with slot [[Text]] and StartNode(range).[[parent]] is null or StartNode(range) is node then return ThrowCompletion(NewDOMException("HierarchyRequestError"))
+  If _range_'s start node is a `ProcessingInstruction` or `Comment` node, is a `Text` node whose parent is null, or is _node_, then throw a *"HierarchyRequestError"* `DOMException`.
+if StartNode(range) is an Object with slot [[Text]] then set referenceNode = StartNode(range)
+  If _range_'s start node is a `Text` node, then set _referenceNode_ to that `Text` node.
+if StartNode(range) is an Object with slot [[Text]] then set referenceNode = ? Split(StartNode(range), StartOffset(range))
+  If _range_'s start node is a `Text` node, then set _referenceNode_ to the result of splitting it with offset _range_'s start offset.
+if node is referenceNode then set referenceNode = NextSibling(referenceNode)
+  If _node_ is _referenceNode_, then set _referenceNode_ to its next sibling.
+if node is an Object with slot [[DocumentFragment]] then set newOffset = newOffset + NodeLength(node) else set newOffset = newOffset + 1
+  Increase _newOffset_ by _node_'s length if _node_ is a `DocumentFragment` node; otherwise 1.
+if some node in InclusiveDescendants(RootOfARange(thisObject)) satisfies (node is not an Object with slot [[Text]] and IsPartiallyContained(node, thisObject) is true) then return ThrowCompletion(NewDOMException("InvalidStateError"))
+  If a non-`Text` node is partially contained in this, then throw an *"InvalidStateError"* `DOMException`.
+if newParent is an Object with slot [[Document]] or newParent is an Object with slot [[DocumentType]] or newParent is an Object with slot [[DocumentFragment]] then return ThrowCompletion(NewDOMException("InvalidNodeTypeError"))
+  If _newParent_ is a `Document`, `DocumentType`, or `DocumentFragment` node, then throw an *"InvalidNodeTypeError"* `DOMException`.
+if PositionOfABoundaryPoint(node, offset, StartNode(thisObject), StartOffset(thisObject)) is ~before~ or PositionOfABoundaryPoint(node, offset, EndNode(thisObject), EndOffset(thisObject)) is ~after~ then return false
+  If (_node_, _offset_) is before start or after end, then return false.
+if PositionOfABoundaryPoint(node, offset, StartNode(thisObject), StartOffset(thisObject)) is ~before~ then return -1
+  If (_node_, _offset_) is before start, then return −1.
+if PositionOfABoundaryPoint(node, offset, EndNode(thisObject), EndOffset(thisObject)) is ~after~ then return 1
+  If (_node_, _offset_) is after end, then return 1.
+if PositionOfABoundaryPoint(parent, offset, EndNode(thisObject), EndOffset(thisObject)) is ~before~ and PositionOfABoundaryPoint(parent, offset + 1, StartNode(thisObject), StartOffset(thisObject)) is ~after~ then return true
+  If (_parent_, _offset_) is before end and (_parent_, _offset_ + 1) is after start, then return true.
+if StartNode(thisObject) is EndNode(thisObject) and StartNode(thisObject) is an Object with slot [[Text]] then return #substring(StartNode(thisObject).[[data]], StartOffset(thisObject), EndOffset(thisObject))
+  If this's start node is this's end node and it is a `Text` node, then return the substring of that `Text` node's data beginning at this's start offset and ending at this's end offset.
+if StartNode(thisObject) is an Object with slot [[Text]] then set string = #stringConcat(string, #substringFrom(StartNode(thisObject).[[data]], StartOffset(thisObject)))
+  If this's start node is a `Text` node, then append the substring of that node's data from this's start offset until the end to _string_.
+for each node in InclusiveDescendants(RootOfARange(thisObject)) do if node is an Object with slot [[Text]] and IsContained(node, thisObject) is true then set string = #stringConcat(string, node.[[data]])
+  Append the concatenation of the data of all `Text` nodes that are contained in this, in tree order, to _string_.
+if EndNode(thisObject) is an Object with slot [[Text]] then set string = #stringConcat(string, #substring(EndNode(thisObject).[[data]], 0, EndOffset(thisObject)))
+  If this's end node is a `Text` node, then append the substring of that node's data from its start until this's end offset to _string_.
+if IsBitSet(traverser.[[whatToShow]], n) is false then return 3
+  If the _n_<sup>th</sup> bit (where 0 is the least significant bit) of _traverser_'s whatToShow is not set, then return `FILTER_SKIP`.
+let next = FirstFollowingNodeInAndNotIn(toBeRemovedNode, nodeIterator.[[root]], toBeRemovedNode)
+  Let _next_ be _toBeRemovedNode_'s first following node that is an inclusive descendant of _nodeIterator_'s root and is not an inclusive descendant of _toBeRemovedNode_, if there is such a node; otherwise null.
+if PreviousSibling(toBeRemovedNode) is null then let newNode = toBeRemovedNode.[[parent]] else let newNode = #last(InclusiveDescendants(PreviousSibling(toBeRemovedNode)))
+  Let _newNode_ be _toBeRemovedNode_'s parent, if _toBeRemovedNode_'s previous sibling is null; otherwise the inclusive descendant of _toBeRemovedNode_'s previous sibling that appears last in tree order.
+while node is not null and node is not thisObject.[[root]]
+  While _node_ is non-null and is not this's root:
+if node is not null then let result = ? Filter(node, thisObject); if result is 1 then set thisObject.[[current]] = node; return node
+  If _node_ is non-null and filtering _node_ within this returns `FILTER_ACCEPT`, then set this's current to _node_ and return _node_.
+if type is "first" then set node = FirstChild(node) else set node = LastChild(node)
+  Set _node_ to _node_'s first child if _type_ is *"first"*; otherwise to _node_'s last child.
+if parent is null or parent is walker.[[root]] or parent is walker.[[current]] then return null
+  If _parent_ is null, _walker_'s root, or _walker_'s current, then return null.
+if type is "next" then set sibling = FirstChild(node) else set sibling = LastChild(node)
+  Set _sibling_ to _node_'s first child if _type_ is *"next"*; otherwise to _node_'s last child.
+if result is 2 or sibling is null then set sibling = TheSiblingOfType(node, type)
+  If _result_ is `FILTER_REJECT` or _sibling_ is null, then set _sibling_ to _node_'s next sibling if _type_ is *"next"*; otherwise to _node_'s previous sibling.
+if node is null or node is walker.[[root]] then return null
+  If _node_ is null or _walker_'s root, then return null.
+if DefinesSupportedTokens(set.[[element]], set.[[attribute name]]) is false then throw TypeError
+  If _set_'s element and attribute name does not define supported tokens, then throw a `TypeError`.
+let lowercaseToken = AsciiLowercase(token)
+  Let _lowercaseToken_ be _token_, in ASCII lowercase.
+if SupportedTokens(set.[[element]], set.[[attribute name]]) contains lowercaseToken then return true
+  If _lowercaseToken_ is present in the supported tokens of _set_'s element and attribute name, then return true.
+if GetAnAttributeByNamespace(null, set.[[attribute name]], set.[[element]]) is null and #isEmpty(set.[[token set]]) then return ~unused~
+  If get an attribute by namespace and local name given null, _set_'s attribute name, and _set_'s element returns null and _set_'s token set is empty, then return.
+perform SetAnAttributeValue(set.[[element]], set.[[attribute name]], OrderedSetSerializer(set.[[token set]]))
+  Set an attribute value given _set_'s element, _set_'s attribute name, and the result of running the ordered set serializer for _set_'s token set.
+if localName is set.[[attribute name]] and namespace is null and value is null then set set.[[token set]] = « »
+  If _localName_ is _set_'s attribute name, _namespace_ is null, and _value_ is null, then empty token set.
+if ContainsASCIIWhitespace(token) is true then return ThrowCompletion(NewDOMException("InvalidCharacterError"))
+  If _token_ contains any ASCII whitespace, then throw an *"InvalidCharacterError"* `DOMException`.
+if force is not present or force is false then #remove(token, thisObject.[[token set]]); perform UpdateSteps(thisObject); return false
+  If _force_ is either not given or is false, then remove _token_ from this's token set, run the update steps and return false.
+else if force is not present or force is true then perform AddToSet(token, thisObject.[[token set]]); perform UpdateSteps(thisObject); return true
+  Otherwise, if _force_ not given or is true, append _token_ to this's token set, run the update steps, and return true.
+if token is "" or newToken is "" then return ThrowCompletion(NewDOMException("SyntaxError"))
+  If either _token_ or _newToken_ is the empty string, then throw a *"SyntaxError"* `DOMException`.
+if ContainsASCIIWhitespace(token) is true or ContainsASCIIWhitespace(newToken) is true then return ThrowCompletion(NewDOMException("InvalidCharacterError"))
+  If either _token_ or _newToken_ contains any ASCII whitespace, then throw an *"InvalidCharacterError"* `DOMException`.
+perform ReplaceInSet(thisObject.[[token set]], token, newToken)
+  Replace _token_ in this's token set with _newToken_.
+let result = ? ValidationSteps(thisObject, token)
+  Let _result_ be the return value of validation steps called with _token_.
+
+[line]
+if shadow.[[slot assignment]] is "manual" then return FirstOrNull(all slot in Descendants(shadow) satisfying (IsSlot(slot) is true and slot.[[manually assigned nodes]] contains slottable))
+  If _shadow_'s slot assignment is *"manual"*, then return the slot in _shadow_'s descendants whose manually assigned nodes contains _slottable_, if any; otherwise null.
+return FirstOrNull(all slot in Descendants(shadow) satisfying (IsSlot(slot) is true and slot.[[slot name]] is slottable.[[slottable name]]))
+  Return the first slot in tree order in _shadow_'s descendants whose name is _slottable_'s name, if any; otherwise null.
+if #isEmpty(slottables) then set slottables = all child in slot.[[children]] satisfying (IsSlottable(child) is true)
+  If _slottables_ is the empty list, then append each slottable child of _slot_, in tree order, to _slottables_.
+perform FireAnEvent("slotchange", slot, TheInterface("Event"), Record { [[bubbles]]: true })
+  Fire an event named `slotchange`, with its `bubbles` attribute set to true, at _slot_.
+perform RemoveItemsThat(steps(given one: if one is a transient registered observer and one.[[observer]] is observer then return true else return false), node.[[registered observer list]])
+  Remove all transient registered observers whose observer is _observer_ from _node_'s registered observer list.
+perform RemoveRegisteredObserversOf(thisObject, node.[[registered observer list]])
+  Remove any registered observer from _node_'s registered observer list for which this is the observer.
+let elements = all ancestor in InclusiveAncestors(thisObject) satisfying (ancestor is an Object with slot [[Element]])
+  Let _elements_ be this's inclusive ancestors that are elements, in reverse tree order.
+let nodesToRemove = all node in InclusiveDescendants(RootOfARange(thisObject)) satisfying (IsContained(node, thisObject) is true and (node.[[parent]] is null or IsContained(node.[[parent]], thisObject) is false))
+  Let _nodesToRemove_ be a list of all the nodes that are contained in this, in tree order, omitting any node whose parent is also contained in this.
+if IsInclusiveAncestor(originalStartNode, originalEndNode) is false then set firstPartiallyContainedChild = #first(all child in commonAncestor.[[children]] satisfying (IsPartiallyContained(child, range) is true))
+  If _originalStartNode_ is not an inclusive ancestor of _originalEndNode_, then set _firstPartiallyContainedChild_ to the first child of _commonAncestor_ that is partially contained in _range_.
+if IsInclusiveAncestor(originalEndNode, originalStartNode) is false then set lastPartiallyContainedChild = #last(all child in commonAncestor.[[children]] satisfying (IsPartiallyContained(child, range) is true))
+  If _originalEndNode_ is not an inclusive ancestor of _originalStartNode_, then set _lastPartiallyContainedChild_ to the last child of _commonAncestor_ that is partially contained in _range_.
+let containedChildren = all child in commonAncestor.[[children]] satisfying (IsContained(child, range) is true)
+  Let _containedChildren_ be a list of all children of _commonAncestor_ that are contained in _range_, in tree order.
+else set referenceNode = FirstOrNull(all child in StartNode(range).[[children]] satisfying (Index(child) is StartOffset(range)))
+  Otherwise, set _referenceNode_ to the child of _range_'s start node whose index is _range_'s start offset if there is such a child; otherwise null.
+let n = NodeType(node) - 1
+  Let _n_ be _node_'s `nodeType` attribute value − 1.

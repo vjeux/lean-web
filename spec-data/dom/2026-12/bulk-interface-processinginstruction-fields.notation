@@ -1,0 +1,4 @@
+clause concept-pi-attribute-map: `ProcessingInstruction` nodes have an associated attribute map
+
+  fields ProcessingInstruction
+    [[attribute map]]: ordered map default MapOf()

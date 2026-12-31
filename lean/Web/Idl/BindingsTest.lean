@@ -117,6 +117,18 @@ theorem steps_after_a_namespace_object :
         | none => 0
     ofANamespace = n%"after creating Tools" ∧ algorithmAt u%"Base" [.field n%"steps after creating it"] [n%"after creating Base"] = 0 := by decide +kernel
 
+/-- spec 020 FR2 (DOM §4.2.3, §4.4): the algorithms that the texts have for one purpose of the DOM are found by their names, HTML's first and the others in their order, and one of another purpose is none of them. With
+HTML's elements there, a purpose of HTML's that has no steps stands in the list all the same, so that a run stops at it. Of two objects the one that was made first has the smaller address. -/
+theorem algorithms_for_a_purpose :
+    let S := { source [] with algorithms := [n%"removing steps of fullscreen", n%"removing steps of a", n%"insertion steps of html", n%"moving steps of html", n%"removing steps of html", n%"removing steps of html, b", n%"initial Range"] }
+    let withElements := { source [n%"ElementInterfaceForAnElementWithName"] with algorithms := [n%"removing steps of fullscreen"] }
+    algorithmsFor S t%"removing steps" = [n%"removing steps of html", n%"removing steps of html, b", n%"removing steps of a", n%"removing steps of fullscreen"] ∧ algorithmsFor S t%"steps" = [] ∧
+    algorithmsFor withElements t%"removing steps" = [n%"removing steps of html", n%"removing steps of fullscreen"] ∧ algorithmsFor withElements t%"get the parent" = [] ∧ algorithmsFor S t%"cloning steps" = [] ∧
+    (match M.alloc M.empty n%"Object" [] with
+      | (a, σ) => match M.alloc σ n%"Object" [] with
+        | (b, σ) => ([(a, b), (b, a), (a, a)].map fun (x, y) => match ask S n%"WasCreatedBefore" [.obj x, .obj y] σ a with | some (.bool b, _) => some b | _ => none) = [some true, some false, some false]) := by
+  decide +kernel
+
 /-! ## Types -/
 
 set_option exponentiation.threshold 500 in

@@ -1,0 +1,3 @@
+new ErrorEvent: new Event
+new MessageEvent: new Event
+new PromiseRejectionEvent: new Event

@@ -1,0 +1,289 @@
+# Old-style collections (§4.2.10). A collection has a root and a filter, an algorithm that says whether it matches a node. What the
+# collection represents is found each time that something asks for it, so every one is live.
+
+helper concept-collection+2: the root and the filter of a collection, which the text associates with it when it is created
+
+  fields NodeList
+    [[root]]: Object with slot [[Node]]
+    [[filter]]: algorithm
+
+helper concept-collection+2: the root and the filter of a collection, which the text associates with it when it is created
+
+  fields HTMLCollection
+    [[root]]: Object with slot [[Node]]
+    [[filter]]: algorithm
+
+prose concept-collection+2: When a collection is created, a filter and a root are associated with it.
+
+  operation NewCollection(interface, root, filter)
+    let collection = ! CreateAPlatformObject(interface, root.[[Realm]], undefined)
+    set collection.[[root]] = root; set collection.[[filter]] = filter
+    return collection
+
+prose concept-collection+3: The collection then represents a view of the subtree rooted at the collection's root, containing only nodes that match the given filter. The view is linear. In the absence of specific requirements to the contrary, the nodes within the collection must be sorted in tree order.
+
+  operation NodesRepresentedBy(collection)
+    if IsLive(collection) is true then return TheUnderlyingNodes(collection)
+    return collection.[[static nodes]]
+
+prose interface-nodelist+2: The object's supported property indices are the numbers in the range zero to one less than the number of nodes represented by the collection. If there are no such elements, then there are no supported property indices.
+
+  operation supported property indices of NodeList(collection)
+    return #integersFromTo(0, #listLength(NodesRepresentedBy(collection)) - 1)
+
+clause dom-nodelist-length: The `length` attribute must
+
+  operation get NodeList.length(thisObject)
+    return #listLength(NodesRepresentedBy(thisObject))
+
+prose dom-nodelist-item: If there is no _index_<sup>th</sup> node in the collection, then the method must return null.
+
+  operation NodeAt(collection, index)
+    let nodes = NodesRepresentedBy(collection)
+    if index < #listLength(nodes) then return nodes[index]
+    return null
+
+clause dom-nodelist-item: The `item`(_index_) method must
+
+  operation NodeList.item(thisObject, index)
+    return NodeAt(thisObject, index)
+
+prose interface-htmlcollection+2: The object's supported property indices are the numbers in the range zero to one less than the number of elements represented by the collection. If there are no such elements, then there are no supported property indices.
+
+  operation supported property indices of HTMLCollection(collection)
+    return #integersFromTo(0, #listLength(NodesRepresentedBy(collection)) - 1)
+
+clause dom-htmlcollection-length: The `length` getter steps are to
+
+  operation get HTMLCollection.length(thisObject)
+    return #listLength(NodesRepresentedBy(thisObject))
+
+clause dom-htmlcollection-item: The `item`(_index_) method steps are to
+
+  operation HTMLCollection.item(thisObject, index)
+    return NodeAt(thisObject, index)
+
+clause interface-htmlcollection: The supported property names are the values from the list returned by these steps:
+
+  operation supported property names of HTMLCollection(collection)
+    let result = « »
+    for each element in NodesRepresentedBy(collection)
+      if ElementID(element) is not ~none~ and result does not contain ElementID(element) then #append(ElementID(element), result)
+      if element.[[namespace]] is "http://www.w3.org/1999/xhtml" and TheAttributeNamed(element, "name") is not null and TheAttributeNamed(element, "name").[[value]] is not "" and result does not contain TheAttributeNamed(element, "name").[[value]] then #append(TheAttributeNamed(element, "name").[[value]], result)
+    return result
+
+clause dom-htmlcollection-nameditem-key: The `namedItem`(_key_) method steps are:
+
+  operation HTMLCollection.namedItem(thisObject, key)
+    if key is "" then return null
+    return FirstElementWithIDOrName(thisObject, key)
+
+prose dom-htmlcollection-nameditem-key#2: Return the first element in the collection for which at least one of the following is true: • it has an ID which is _key_; • it is in the HTML namespace and has a `name` attribute whose value is _key_; or null if there is no such element.
+
+  operation FirstElementWithIDOrName(collection, key)
+    for each element in NodesRepresentedBy(collection)
+      if ElementID(element) is key then return element
+      if element.[[namespace]] is "http://www.w3.org/1999/xhtml" and TheAttributeNamed(element, "name") is not null and TheAttributeNamed(element, "name").[[value]] is key then return element
+    return null
+
+prose concept-id: An element's unique identifier (ID) is its `id` attribute's value, if it has one and its value is not the empty string; otherwise the element has no ID.
+
+  operation ElementID(element)
+    let attribute = TheAttributeNamed(element, "id")
+    if attribute is null or attribute.[[value]] is "" then return ~none~
+    return attribute.[[value]]
+
+# The lists of elements that §4.4 defines for a node. The standard lets a call return the object that an earlier one did.
+
+prose concept-getelementsbytagname: The list of elements with qualified name _qualifiedName_ for _root_ (a node) is the `HTMLCollection` returned by the following algorithm:
+
+  operation TheListWithQualifiedName(root, qualifiedName)
+    return AnEarlierOrANewList(root, "qualified name", « qualifiedName, root.[[node document]].[[type]] », closure())
+      return ListOfElementsWithQualifiedName(root, qualifiedName)
+
+helper concept-getelementsbytagname+1: the lists that a node has returned, each with what it was asked, so that the same one can be returned again
+
+  fields Node
+    [[lists]]: List default « »
+
+open concept-getelementsbytagname+1: When invoked with the same argument, and as long as _root_'s node document's type has not changed, the same `HTMLCollection` object may be returned as returned by an earlier call.
+  chosen: the same object is returned, as Chromium, Firefox and WebKit do. A page can compare the two
+
+  operation AnEarlierOrANewList(root, kind, arguments, steps)
+    for each earlier in root.[[lists]]
+      if earlier.[[kind]] is kind and AreTheSame(earlier.[[arguments]], arguments) is true then return earlier.[[list]]
+    let list = steps.()
+    #append(Record { [[kind]]: kind, [[arguments]]: arguments, [[list]]: list }, root.[[lists]])
+    return list
+
+clause concept-getelementsbytagname: The list of elements with qualified name _qualifiedName_ for _root_ (a node) is the `HTMLCollection` returned by the following algorithm:
+
+  operation ListOfElementsWithQualifiedName(root, qualifiedName)
+    if qualifiedName is "*" then return DescendantElementsOf(root)
+    else if IsAnHTMLDocument(root.[[node document]]) is true then return DescendantElementsNamedInHTML(root, qualifiedName)
+    else return DescendantElementsNamed(root, qualifiedName)
+
+prose concept-getelementsbytagname#1: If _qualifiedName_ is U+002A (*), then return an `HTMLCollection` rooted at _root_, whose filter matches only descendant elements.
+
+  operation DescendantElementsOf(root)
+    return NewCollection(TheInterface("HTMLCollection"), root, closure(node))
+      return IsADescendantElement(node, root)
+
+prose concept-getelementsbytagname#1: If _qualifiedName_ is U+002A (*), then return an `HTMLCollection` rooted at _root_, whose filter matches only descendant elements.
+
+  operation IsADescendantElement(node, root)
+    if node is an Object with slot [[Element]] and node is not root then return true
+    return false
+
+prose concept-getelementsbytagname#2: Otherwise, if _root_'s node document is an HTML document, return an `HTMLCollection` rooted at _root_, whose filter matches the following descendant elements: • Whose namespace is the HTML namespace and whose qualified name is _qualifiedName_, in ASCII lowercase. • Whose namespace is not the HTML namespace and whose qualified name is _qualifiedName_.
+
+  operation DescendantElementsNamedInHTML(root, qualifiedName)
+    let lowercase = AsciiLowercase(qualifiedName)
+    return NewCollection(TheInterface("HTMLCollection"), root, closure(node))
+      if IsADescendantElement(node, root) is false then return false
+      if node.[[namespace]] is "http://www.w3.org/1999/xhtml" and QualifiedName(node) is lowercase then return true
+      if node.[[namespace]] is not "http://www.w3.org/1999/xhtml" and QualifiedName(node) is qualifiedName then return true
+      return false
+
+prose concept-getelementsbytagname#3: Otherwise, return an `HTMLCollection` rooted at _root_, whose filter matches descendant elements whose qualified name is _qualifiedName_.
+
+  operation DescendantElementsNamed(root, qualifiedName)
+    return NewCollection(TheInterface("HTMLCollection"), root, closure(node))
+      if IsADescendantElement(node, root) is true and QualifiedName(node) is qualifiedName then return true
+      return false
+
+open concept-getelementsbytagnamens+1: When invoked with the same arguments, the same `HTMLCollection` object may be returned as returned by an earlier call.
+  chosen: the same object is returned, as Chromium, Firefox and WebKit do. A page can compare the two
+
+  operation TheListWithNamespaceAndLocalName(root, namespace, localName)
+    return AnEarlierOrANewList(root, "namespace and local name", « namespace, localName », closure())
+      return ListOfElementsWithNamespaceAndLocalName(root, namespace, localName)
+
+clause concept-getelementsbytagnamens: The list of elements with namespace _namespace_ and local name _localName_ for _root_ (a node) is the `HTMLCollection` returned by the following algorithm:
+
+  operation ListOfElementsWithNamespaceAndLocalName(root, namespace, localName)
+    if namespace is "" then set namespace = null
+    if namespace is "*" and localName is "*" then return DescendantElementsWith(root, ~any~, ~any~)
+    if namespace is "*" then return DescendantElementsWith(root, ~any~, localName)
+    if localName is "*" then return DescendantElementsWith(root, namespace, ~any~)
+    return DescendantElementsWith(root, namespace, localName)
+
+prose concept-getelementsbytagnamens#5: Return an `HTMLCollection` rooted at _root_, whose filter matches descendant elements whose namespace is _namespace_ and local name is _localName_.
+
+  operation DescendantElementsWith(root, namespace, localName)
+    return NewCollection(TheInterface("HTMLCollection"), root, closure(node))
+      if IsADescendantElement(node, root) is false then return false
+      if namespace is not ~any~ and node.[[namespace]] is not namespace then return false
+      if localName is not ~any~ and node.[[local name]] is not localName then return false
+      return true
+
+open concept-getelementsbyclassname+1: When invoked with the same argument, the same `HTMLCollection` object may be returned as returned by an earlier call.
+  chosen: the same object is returned, as Chromium, Firefox and WebKit do. A page can compare the two
+
+  operation TheListWithClassNames(root, classNames)
+    return AnEarlierOrANewList(root, "class names", « classNames », closure())
+      return ListOfElementsWithClassNames(root, classNames)
+
+clause concept-getelementsbyclassname: The list of elements with class names _classNames_ for _root_ (a node) is the `HTMLCollection` returned by the following algorithm:
+
+  operation ListOfElementsWithClassNames(root, classNames)
+    let classes = OrderedSetParser(classNames)
+    if #isEmpty(classes) then return AnEmptyCollection(root)
+    return DescendantElementsWithClasses(root, classes)
+
+prose concept-getelementsbyclassname#2: If _classes_ is the empty set, return an empty `HTMLCollection`.
+
+  operation AnEmptyCollection(root)
+    return NewCollection(TheInterface("HTMLCollection"), root, closure(node))
+      return false
+
+prose concept-getelementsbyclassname#3: Return an `HTMLCollection` rooted at _root_, whose filter matches descendant elements whose classes include every item in _classes_. The comparisons for the classes must be done in an ASCII case-insensitive manner if _root_'s node document's mode is *"quirks"*; otherwise in an identical to manner.
+
+  operation DescendantElementsWithClasses(root, classes)
+    return NewCollection(TheInterface("HTMLCollection"), root, closure(node))
+      if IsADescendantElement(node, root) is false then return false
+      let own = ClassesOf(node)
+      let quirks = false
+      if root.[[node document]].[[mode]] is "quirks" then set quirks = true
+      for each class in classes
+        if IncludesTheClass(own, class, quirks) is false then return false
+      return true
+
+prose concept-getelementsbyclassname#3: The comparisons for the classes must be done in an ASCII case-insensitive manner if _root_'s node document's mode is *"quirks"*; otherwise in an identical to manner.
+
+  operation IncludesTheClass(classes, class, quirks)
+    if classes contains class then return true
+    if quirks is true and some own in classes satisfies (AsciiLowercase(own) is AsciiLowercase(class)) then return true
+    return false
+
+prose concept-class: The token set of this particular `DOMTokenList` object are also known as the element's classes.
+
+  operation ClassesOf(element)
+    return OrderedSetParser(GetAnAttributeValue(element, "class", null))
+
+clause concept-ordered-set-parser: The ordered set parser, given _input_ (a string), runs these steps:
+
+  operation OrderedSetParser(input)
+    let inputTokens = SplitOnASCIIWhitespace(input)
+    let tokens = « »
+    for each token in inputTokens
+      perform AddToSet(token, tokens)
+    return tokens
+
+clause dom-document-getelementsbytagname: The `getElementsByTagName`(_qualifiedName_) method steps are to
+
+  operation Document.getElementsByTagName(thisObject, qualifiedName)
+    return TheListWithQualifiedName(thisObject, qualifiedName)
+
+clause dom-element-getelementsbytagname: The `getElementsByTagName`(_qualifiedName_) method steps are to
+
+  operation Element.getElementsByTagName(thisObject, qualifiedName)
+    return TheListWithQualifiedName(thisObject, qualifiedName)
+
+clause dom-document-getelementsbytagnamens: The `getElementsByTagNameNS`(_namespace_, _localName_) method steps are to
+
+  operation Document.getElementsByTagNameNS(thisObject, namespace, localName)
+    return TheListWithNamespaceAndLocalName(thisObject, namespace, localName)
+
+clause dom-element-getelementsbytagnamens: The `getElementsByTagNameNS`(_namespace_, _localName_) method steps are to
+
+  operation Element.getElementsByTagNameNS(thisObject, namespace, localName)
+    return TheListWithNamespaceAndLocalName(thisObject, namespace, localName)
+
+clause dom-document-getelementsbyclassname: The `getElementsByClassName`(_classNames_) method steps are to
+
+  operation Document.getElementsByClassName(thisObject, classNames)
+    return TheListWithClassNames(thisObject, classNames)
+
+clause dom-element-getelementsbyclassname: The `getElementsByClassName`(_classNames_) method steps are to
+
+  operation Element.getElementsByClassName(thisObject, classNames)
+    return TheListWithClassNames(thisObject, classNames)
+
+# The collections of a node's children (§4.2.6, §4.4). Both attributes are [SameObject] in the IDL, so a node gives the same list each time (Web IDL §3.3.12).
+
+clause dom-node-childnodes: The `childNodes` getter steps are to
+
+  operation get Node.childNodes(thisObject)
+    return ChildrenOf(thisObject)
+
+prose dom-node-childnodes: return a `NodeList` rooted at this matching only children
+
+  operation ChildrenOf(root)
+    return AnEarlierOrANewList(root, "child nodes", « », closure())
+      return NewCollection(TheInterface("NodeList"), root, closure(node))
+        if node.[[parent]] is root then return true
+        return false
+
+clause dom-parentnode-children: The `children` getter steps are to
+
+  operation get ParentNode.children(thisObject)
+    return ElementChildrenOf(thisObject)
+
+prose dom-parentnode-children: return an `HTMLCollection` collection rooted at this matching only element children
+
+  operation ElementChildrenOf(root)
+    return AnEarlierOrANewList(root, "element children", « », closure())
+      return NewCollection(TheInterface("HTMLCollection"), root, closure(node))
+        if node.[[parent]] is root and node is an Object with slot [[Element]] then return true
+        return false

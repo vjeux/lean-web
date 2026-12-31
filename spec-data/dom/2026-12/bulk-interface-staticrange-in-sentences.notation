@@ -1,0 +1,4 @@
+clause staticrange-valid: A `StaticRange` is valid if
+
+  operation IsAValidStaticRange(staticRange)
+    if Root(StartNode(staticRange)) is Root(EndNode(staticRange)) and StartOffset(staticRange) >= 0 and StartOffset(staticRange) <= NodeLength(StartNode(staticRange)) and EndOffset(staticRange) >= 0 and EndOffset(staticRange) <= NodeLength(EndNode(staticRange)) and PositionOfABoundaryPoint(StartNode(staticRange), StartOffset(staticRange), EndNode(staticRange), EndOffset(staticRange)) is one of (~before~, ~equal~) then return true else return false

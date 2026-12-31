@@ -1,0 +1,24 @@
+clause dom-characterdata-substringdata: The `substringData`(_offset_, _count_) method steps are to
+
+  operation CharacterData.substringData(thisObject, offset, count)
+    return ? SubstringData(thisObject, offset, count)
+
+clause dom-characterdata-appenddata: The `appendData`(_data_) method steps are to
+
+  operation CharacterData.appendData(thisObject, data)
+    perform ? ReplaceData(thisObject, NodeLength(thisObject), 0, data)
+
+clause dom-characterdata-insertdata: The `insertData`(_offset_, _data_) method steps are to
+
+  operation CharacterData.insertData(thisObject, offset, data)
+    perform ? ReplaceData(thisObject, offset, 0, data)
+
+clause dom-characterdata-deletedata: The `deleteData`(_offset_, _count_) method steps are to
+
+  operation CharacterData.deleteData(thisObject, offset, count)
+    perform ? ReplaceData(thisObject, offset, count, "")
+
+clause dom-characterdata-replacedata: The `replaceData`(_offset_, _count_, _data_) method steps are to
+
+  operation CharacterData.replaceData(thisObject, offset, count, data)
+    perform ? ReplaceData(thisObject, offset, count, data)

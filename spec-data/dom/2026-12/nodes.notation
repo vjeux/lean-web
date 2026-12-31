@@ -1,0 +1,701 @@
+# Trees (§1.1). An object that participates in a tree has a parent, null or an object, and children, a list.
+
+prose concept-tree-root: The root of an object is itself, if its parent is null, or else it is the root of its parent.
+
+  operation Root(object)
+    let current = object
+    while current.[[parent]] is not null
+      set current = current.[[parent]]
+    return current
+
+prose concept-tree-inclusive-ancestor: An inclusive ancestor is an object or one of its ancestors.
+
+  operation IsInclusiveAncestor(A, B)
+    let current = B
+    while current is not null
+      if current is A then return true
+      set current = current.[[parent]]
+    return false
+
+prose concept-tree-first-child: The first child of an object is its first child or null if it has no children.
+
+  operation FirstChild(object)
+    if #isEmpty(object.[[children]]) then return null
+    return #first(object.[[children]])
+
+prose concept-tree-last-child: The last child of an object is its last child or null if it has no children.
+
+  operation LastChild(object)
+    if #isEmpty(object.[[children]]) then return null
+    return #last(object.[[children]])
+
+prose concept-tree-previous-sibling: The previous sibling of an object is its first preceding sibling or null if it has no preceding sibling.
+
+  operation PreviousSibling(object)
+    if object.[[parent]] is null then return null
+    let siblings = object.[[parent]].[[children]]
+    let index = #indexOf(siblings, object)
+    if index = 0 then return null
+    return siblings[index - 1]
+
+prose concept-tree-next-sibling: The next sibling of an object is its first following sibling or null if it has no following sibling.
+
+  operation NextSibling(object)
+    if object.[[parent]] is null then return null
+    let siblings = object.[[parent]].[[children]]
+    let index = #indexOf(siblings, object)
+    if index = #listLength(siblings) - 1 then return null
+    return siblings[index + 1]
+
+prose concept-tree-order: In tree order is preorder, depth-first traversal of a tree.
+
+  operation InclusiveDescendants(object)
+    let found = « object »
+    for each child in object.[[children]]
+      for each descendant in InclusiveDescendants(child)
+        #append(descendant, found)
+    return found
+
+# Nodes (§4.2).
+
+prose document-element: The document element of a document is the element whose parent is that document, if it exists; otherwise null.
+
+  operation DocumentElement(document)
+    if some child in document.[[children]] satisfies (child is an Object with slot [[Element]]) then return the child in document.[[children]] satisfying (child is an Object with slot [[Element]])
+    return null
+
+prose connected: A node is connected if its shadow-including root is a document.
+
+  operation IsConnected(node)
+    if ShadowIncludingRoot(node) is an Object with slot [[Document]] then return true
+    return false
+
+prose concept-shadow-including-root: The shadow-including root of an object is its root's host's shadow-including root, if the object's root is a shadow root; otherwise its root.
+
+  operation ShadowIncludingRoot(object)
+    let root = Root(object)
+    if root is an Object with slot [[ShadowRoot]] then return ShadowIncludingRoot(root.[[host]])
+    return root
+
+prose concept-shadow-including-inclusive-ancestor: A shadow-including inclusive ancestor is an object or one of its shadow-including ancestors.
+
+  operation IsShadowIncludingInclusiveAncestor(A, B)
+    let current = B
+    while current is not null
+      if current is A then return true
+      if current is an Object with slot [[ShadowRoot]] then set current = current.[[host]] else set current = current.[[parent]]
+    return false
+
+prose concept-tree-host-including-inclusive-ancestor: An object _A_ is a host-including inclusive ancestor of an object _B_, if either _A_ is an inclusive ancestor of _B_, or if _B_'s root has a non-null host and _A_ is a host-including inclusive ancestor of _B_'s root's host.
+
+  operation IsHostIncludingInclusiveAncestor(A, B)
+    if IsInclusiveAncestor(A, B) is true then return true
+    let root = Root(B)
+    if root is an Object with slot [[DocumentFragment]] and root.[[host]] is not null then return IsHostIncludingInclusiveAncestor(A, root.[[host]])
+    return false
+
+prose concept-node-document+1: A node's get the parent algorithm, given _event_, returns the node's assigned slot, if node is assigned; otherwise node's parent.
+  ignores event: the sentence gives it a name and does not use it
+
+  operation GetTheParentOfANode(node, event)
+    if IsAssigned(node) is true then return node.[[assigned slot]]
+    return node.[[parent]]
+
+# Mutation (§4.2.3).
+
+clause concept-node-ensure-pre-insertion-validity: To ensure pre-insert validity given _node_ (a node), _parent_ (a node), _child_ (null or a node), and _childrenToExclude_ (a list of nodes):
+
+  operation EnsurePreInsertValidity(node, parent, child, childrenToExclude): normal(~unused~) | throw
+    if not (parent is an Object with slot [[Document]] or parent is an Object with slot [[DocumentFragment]] or parent is an Object with slot [[Element]]) then return ThrowCompletion(NewDOMException("HierarchyRequestError"))
+    if IsHostIncludingInclusiveAncestor(node, parent) is true then return ThrowCompletion(NewDOMException("HierarchyRequestError"))
+    if child is not null and child.[[parent]] is not parent then return ThrowCompletion(NewDOMException("NotFoundError"))
+    if not (node is an Object with slot [[DocumentFragment]] or node is an Object with slot [[DocumentType]] or node is an Object with slot [[Element]] or node is an Object with slot [[CharacterData]]) then return ThrowCompletion(NewDOMException("HierarchyRequestError"))
+    if parent is not an Object with slot [[Document]] then
+      if node is an Object with slot [[DocumentType]] then return ThrowCompletion(NewDOMException("HierarchyRequestError"))
+      return ~unused~
+    if node is an Object with slot [[Text]] then return ThrowCompletion(NewDOMException("HierarchyRequestError"))
+    if node is an Object with slot [[CharacterData]] then return ~unused~
+    if node is an Object with slot [[DocumentFragment]] then
+      if ElementChildCount(node) > 1 or some c in node.[[children]] satisfies (c is an Object with slot [[Text]]) then return ThrowCompletion(NewDOMException("HierarchyRequestError"))
+      if not some c in node.[[children]] satisfies (c is an Object with slot [[Element]]) then return ~unused~
+    if node is an Object with slot [[DocumentFragment]] or node is an Object with slot [[Element]] then
+      if some c in parent.[[children]] satisfies (c is an Object with slot [[Element]] and childrenToExclude does not contain c) or child is not null and DoctypeIsFollowing(child) is true or child is an Object with slot [[DocumentType]] and childrenToExclude does not contain child then return ThrowCompletion(NewDOMException("HierarchyRequestError"))
+      return ~unused~
+    assert node is an Object with slot [[DocumentType]]
+    if some c in parent.[[children]] satisfies (c is an Object with slot [[DocumentType]] and childrenToExclude does not contain c) or child is not null and ElementIsPreceding(child) is true or child is null and some c in parent.[[children]] satisfies (c is an Object with slot [[Element]] and childrenToExclude does not contain c) then return ThrowCompletion(NewDOMException("HierarchyRequestError"))
+
+clause concept-node-pre-insert: To pre-insert _node_ (a node) into _parent_ (a node) before _child_ (null or a node):
+
+  operation PreInsert(node, parent, child): normal(Object) | throw
+    perform ? EnsurePreInsertValidity(node, parent, child, « »)
+    let referenceChild = child
+    if referenceChild is node then set referenceChild = NextSibling(node)
+    perform Insert(node, parent, referenceChild)
+    return node
+
+clause concept-node-insert: To insert _node_ (a node) into _parent_ (a node) before _child_ (null or a node), given _suppressObservers_ (a boolean) with default false:
+
+  operation Insert(node, parent, child, optional suppressObservers = false)
+    if node is an Object with slot [[DocumentFragment]] then let nodes = #copy(node.[[children]]) else let nodes = « node »
+    let count = #listLength(nodes)
+    if count is 0 then return ~unused~
+    if node is an Object with slot [[DocumentFragment]] then
+      perform RemoveAllChildren(node, true)
+      perform QueueATreeMutationRecord(node, « », nodes, null, null)
+    if child is not null then
+      for each range in LiveRanges() satisfying (StartNode(range) is parent and StartOffset(range) > Index(child))
+        set range.[[start]] = « StartNode(range), StartOffset(range) + count »
+      for each range in LiveRanges() satisfying (EndNode(range) is parent and EndOffset(range) > Index(child))
+        set range.[[end]] = « EndNode(range), EndOffset(range) + count »
+    if child is null then let previousSibling = LastChild(parent) else let previousSibling = PreviousSibling(child)
+    for each node in nodes
+      perform Adopt(node, parent.[[node document]])
+      if child is null then perform AppendAChild(node, parent)
+      else perform InsertAChild(node, parent, Index(child))
+      if IsShadowHost(parent) is true and parent.[[shadow root]].[[slot assignment]] is "named" and IsSlottable(node) is true then perform AssignASlot(node)
+      if Root(parent) is an Object with slot [[ShadowRoot]] and IsSlot(parent) is true and #isEmpty(parent.[[assigned nodes]]) then perform SignalASlotChange(parent)
+      perform AssignSlottablesForATree(Root(node))
+      for each inclusiveDescendant in ShadowIncludingInclusiveDescendants(node)
+        if IsConnected(inclusiveDescendant) is true and inclusiveDescendant is an Object with slot [[Element]] and inclusiveDescendant.[[custom element registry]] is not null then
+          if inclusiveDescendant.[[custom element registry]].[[is scoped]] is true then perform AddToSet(inclusiveDescendant.[[node document]], inclusiveDescendant.[[custom element registry]].[[scoped document set]])
+          if IsCustom(inclusiveDescendant) is true then perform EnqueueACustomElementCallbackReaction(inclusiveDescendant, "connectedCallback", « »)
+          else perform TryToUpgradeAnElement(inclusiveDescendant)
+        else if IsConnected(inclusiveDescendant) is true and inclusiveDescendant is an Object with slot [[ShadowRoot]] and inclusiveDescendant.[[custom element registry]] is not null and inclusiveDescendant.[[custom element registry]].[[is scoped]] is true then perform AddToSet(inclusiveDescendant.[[node document]], inclusiveDescendant.[[custom element registry]].[[scoped document set]])
+        perform RunTheInsertionSteps(inclusiveDescendant)
+    if suppressObservers is false then perform QueueATreeMutationRecord(parent, nodes, « », previousSibling, child)
+    perform RunTheChildrenChangedSteps(parent)
+    let staticNodeList = « »
+    for each node in nodes
+      for each inclusiveDescendant in ShadowIncludingInclusiveDescendants(node)
+        #append(inclusiveDescendant, staticNodeList)
+    for each node in staticNodeList
+      if IsConnected(node) is true then perform RunThePostConnectionSteps(node)
+
+clause concept-node-append: To append _node_ (a node) to _parent_ (a node):
+
+  operation AppendNode(node, parent): normal(Object) | throw
+    return ? PreInsert(node, parent, null)
+
+clause concept-node-replace-all: To replace all with _node_ (a node or null) within _parent_ (a node):
+
+  operation ReplaceAll(node, parent)
+    let removedNodes = #copy(parent.[[children]])
+    let addedNodes = « »
+    if node is an Object with slot [[DocumentFragment]] then set addedNodes = #copy(node.[[children]])
+    else if node is not null then set addedNodes = « node »
+    perform RemoveAllChildren(parent, true)
+    if node is not null then perform Insert(node, parent, null, true)
+    if not #isEmpty(addedNodes) or not #isEmpty(removedNodes) then perform QueueATreeMutationRecord(parent, addedNodes, removedNodes, null, null)
+
+clause concept-node-pre-remove: To pre-remove _child_ (a node) from _parent_ (a node):
+
+  operation PreRemove(child, parent): normal(Object) | throw
+    if child.[[parent]] is not parent then return ThrowCompletion(NewDOMException("NotFoundError"))
+    perform Remove(child)
+    return child
+
+clause concept-node-remove: To remove _node_ (a node), given _suppressObservers_ (a boolean) with default false:
+
+  operation Remove(node, optional suppressObservers = false)
+    let parent = node.[[parent]]
+    assert parent is not null
+    perform LiveRangePreRemoveSteps(node)
+    for each iterator in NodeIterators() satisfying (iterator.[[root]].[[node document]] is node.[[node document]])
+      perform RunTheNodeIteratorPreRemoveSteps(node, iterator)
+    let oldPreviousSibling = PreviousSibling(node)
+    let oldNextSibling = NextSibling(node)
+    perform RemoveAChild(node, parent)
+    if IsAssigned(node) is true then perform AssignSlottables(node.[[assigned slot]])
+    if Root(parent) is an Object with slot [[ShadowRoot]] and IsSlot(parent) is true and #isEmpty(parent.[[assigned nodes]]) then perform SignalASlotChange(parent)
+    if HasASlot(node) is true then
+      perform AssignSlottablesForATree(Root(parent))
+      perform AssignSlottablesForATree(node)
+    let isParentConnected = IsConnected(parent)
+    if IsCustom(node) is true and isParentConnected is true then perform EnqueueACustomElementCallbackReaction(node, "disconnectedCallback", « »)
+    perform RunTheRemovingSteps(node, parent)
+    for each descendant in ShadowIncludingDescendants(node)
+      if IsCustom(descendant) is true and isParentConnected is true then perform EnqueueACustomElementCallbackReaction(descendant, "disconnectedCallback", « »)
+      perform RunTheRemovingSteps(descendant, parent)
+    perform AddTransientRegisteredObservers(node, parent)
+    if suppressObservers is false then perform QueueATreeMutationRecord(parent, « », « node », oldPreviousSibling, oldNextSibling)
+    perform RunTheChildrenChangedSteps(parent)
+
+# Node (§4.4).
+
+clause create-a-node: To create a node that implements _interface_ (an interface), given _document_ (a document):
+
+  operation CreateANode(interface, document)
+    assert Inherits(interface, "Document") is false
+    return NewNode(interface, document.[[Realm]], document)
+
+clause dom-node-isconnected: The `isConnected` getter steps are to
+
+  operation get Node.isConnected(thisObject)
+    if IsConnected(thisObject) is true then return true else return false
+
+clause dom-node-ownerdocument: The `ownerDocument` getter steps are to
+
+  operation get Node.ownerDocument(thisObject)
+    if thisObject is an Object with slot [[Document]] then return null else return thisObject.[[node document]]
+
+clause dom-node-parentnode: The `parentNode` getter steps are to
+
+  operation get Node.parentNode(thisObject)
+    return thisObject.[[parent]]
+
+clause dom-node-parentelement: The `parentElement` getter steps are to
+
+  operation get Node.parentElement(thisObject)
+    return ParentElement(thisObject)
+
+clause dom-node-haschildnodes: The `hasChildNodes()` method steps are to
+
+  operation Node.hasChildNodes(thisObject)
+    if not #isEmpty(thisObject.[[children]]) then return true else return false
+
+clause dom-node-firstchild: The `firstChild` getter steps are to
+
+  operation get Node.firstChild(thisObject)
+    return FirstChild(thisObject)
+
+clause dom-node-lastchild: The `lastChild` getter steps are to
+
+  operation get Node.lastChild(thisObject)
+    return LastChild(thisObject)
+
+clause dom-node-previoussibling: The `previousSibling` getter steps are to
+
+  operation get Node.previousSibling(thisObject)
+    return PreviousSibling(thisObject)
+
+clause dom-node-nextsibling: The `nextSibling` getter steps are to
+
+  operation get Node.nextSibling(thisObject)
+    return NextSibling(thisObject)
+
+clause string-replace-all: To string replace all with _string_ (a string) within _parent_ (a node):
+
+  operation StringReplaceAll(string, parent)
+    let node = null
+    if string is not "" then set node = CreateATextNode(parent.[[node document]], string)
+    perform ReplaceAll(node, parent)
+
+clause dom-node-insertbefore: The `insertBefore`(_node_, _child_) method steps are to
+
+  operation Node.insertBefore(thisObject, node, child): normal(Object) | throw
+    return ? PreInsert(node, thisObject, child)
+
+clause dom-node-appendchild: The `appendChild`(_node_) method steps are to
+
+  operation Node.appendChild(thisObject, node): normal(Object) | throw
+    return ? AppendNode(node, thisObject)
+
+clause dom-node-removechild: The `removeChild`(_child_) method steps are to
+
+  operation Node.removeChild(thisObject, child): normal(Object) | throw
+    return ? PreRemove(child, thisObject)
+
+clause dom-node-nodetype: The `nodeType` getter steps are to return the first matching statement, switching on the interface this implements:
+
+  operation get Node.nodeType(thisObject)
+    if thisObject is an Object with slot [[Element]] then
+      return 1
+    else if thisObject is an Object with slot [[Attr]] then
+      return 2
+    else if thisObject is an Object with slot [[Text]] and thisObject is not an Object with slot [[CDATASection]] then
+      return 3
+    else if thisObject is an Object with slot [[CDATASection]] then
+      return 4
+    else if thisObject is an Object with slot [[ProcessingInstruction]] then
+      return 7
+    else if thisObject is an Object with slot [[Comment]] then
+      return 8
+    else if thisObject is an Object with slot [[Document]] then
+      return 9
+    else if thisObject is an Object with slot [[DocumentType]] then
+      return 10
+    else if thisObject is an Object with slot [[DocumentFragment]] then
+      return 11
+
+clause dom-node-nodename: The `nodeName` getter steps are to return the first matching statement, switching on the interface this implements:
+
+  operation get Node.nodeName(thisObject)
+    if thisObject is an Object with slot [[Element]] then
+      return HTMLUppercasedQualifiedName(thisObject)
+    else if thisObject is an Object with slot [[Attr]] then
+      return QualifiedName(thisObject)
+    else if thisObject is an Object with slot [[Text]] and thisObject is not an Object with slot [[CDATASection]] then
+      return "#text"
+    else if thisObject is an Object with slot [[CDATASection]] then
+      return "#cdata-section"
+    else if thisObject is an Object with slot [[ProcessingInstruction]] then
+      return thisObject.[[target]]
+    else if thisObject is an Object with slot [[Comment]] then
+      return "#comment"
+    else if thisObject is an Object with slot [[Document]] then
+      return "#document"
+    else if thisObject is an Object with slot [[DocumentType]] then
+      return thisObject.[[name]]
+    else if thisObject is an Object with slot [[DocumentFragment]] then
+      return "#document-fragment"
+
+clause dom-node-nodevalue: The `nodeValue` getter steps are to return the following, switching on the interface this implements:
+
+  operation get Node.nodeValue(thisObject)
+    if thisObject is an Object with slot [[Attr]] then
+      return thisObject.[[value]]
+    else if thisObject is an Object with slot [[CharacterData]] then
+      return thisObject.[[data]]
+    else
+      return null
+
+clause get-text-content: To get text content given _node_ (a node), return the following, switching on the interface _node_ implements:
+
+  operation GetTextContent(node)
+    if node is an Object with slot [[DocumentFragment]] or node is an Object with slot [[Element]] then
+      return DescendantTextContent(node)
+    else if node is an Object with slot [[Attr]] then
+      return node.[[value]]
+    else if node is an Object with slot [[CharacterData]] then
+      return node.[[data]]
+    else
+      return null
+
+prose concept-descendant-text-content: The descendant text content of _node_ (a node) is the concatenation of the data of all the `Text` node descendants of _node_, in tree order.
+
+  operation DescendantTextContent(node)
+    let text = ""
+    for each descendant in InclusiveDescendants(node)
+      if descendant is an Object with slot [[Text]] then set text = #stringConcat(text, descendant.[[data]])
+    return text
+
+clause set-text-content: To set text content given _node_ (a node) and _value_ (a string), do as defined below, switching on the interface _node_ implements:
+
+  operation SetTextContent(node, value): normal(~unused~) | throw
+    if node is an Object with slot [[DocumentFragment]] or node is an Object with slot [[Element]] then
+      perform StringReplaceAll(value, node)
+    else if node is an Object with slot [[Attr]] then
+      perform ? SetAnExistingAttributeValue(node, value)
+    else if node is an Object with slot [[CharacterData]] then
+      perform ? ReplaceData(node, 0, NodeLength(node), value)
+    else
+      note "nothing"
+
+clause dom-node-textcontent: The `textContent` getter steps are to
+
+  operation get Node.textContent(thisObject)
+    return GetTextContent(thisObject)
+
+clause dom-node-textcontent+3: The `textContent` setter steps are to
+
+  operation set Node.textContent(thisObject, givenValue): normal(~unused~) | throw
+    perform ? SetTextContent(thisObject, NullToEmptyString(givenValue))
+
+clause concept-node-length: To determine the length of _node_ (a node):
+
+  operation NodeLength(node)
+    if node is an Object with slot [[DocumentType]] or node is an Object with slot [[Attr]] then return 0
+    if node is an Object with slot [[CharacterData]] then return StringLength(node.[[data]])
+    return #listLength(node.[[children]])
+
+# Document (§4.5).
+
+prose concept-document+4: A document is said to be an XML document if its type is *"xml"*; otherwise an HTML document.
+
+  operation IsAnHTMLDocument(document)
+    if document.[[type]] is "xml" then return false
+    return true
+
+clause create-a-document: To create a document that implements _interface_ (an interface), given _realm_ (a realm):
+
+  operation CreateADocument(interface, realm)
+    assert Inherits(interface, "Document") is true
+    return NewNode(interface, realm)
+
+clause dom-document-documentelement: The `documentElement` getter steps are to
+
+  operation get Document.documentElement(thisObject)
+    return DocumentElement(thisObject)
+
+clause dom-document-createelement: The `createElement`(_localName_, _options_) method steps are:
+
+  operation Document.createElement(thisObject, localName, options): normal(Object) | throw
+    if IsAValidElementLocalName(localName) is false then return ThrowCompletion(NewDOMException("InvalidCharacterError"))
+    if IsAnHTMLDocument(thisObject) is true then set localName = AsciiLowercase(localName)
+    let (registry, isValue) = ? FlattenElementCreationOptions(options, thisObject)
+    if IsAnHTMLDocument(thisObject) is true or thisObject.[[content type]] is "application/xhtml+xml" then let namespace = "http://www.w3.org/1999/xhtml" else let namespace = null
+    return CreateAnElement(thisObject, localName, namespace, null, isValue, true, registry)
+
+clause flatten-element-creation-options: To flatten element creation options, given _options_ (a string or an `ElementCreationOptions` dictionary) and _document_ (a document):
+
+  operation FlattenElementCreationOptions(options, document): normal(List) | throw
+    let registry = LookUpACustomElementRegistry(document)
+    let isValue = null
+    if options is an ordered map then
+      if Exists(options, "is") is true then set isValue = options["is"]
+      if Exists(options, "customElementRegistry") is true then
+        if isValue is not null then return ThrowCompletion(NewDOMException("NotSupportedError"))
+        set registry = options["customElementRegistry"]
+      if registry is not null and registry.[[is scoped]] is false and registry is not document.[[custom element registry]] then return ThrowCompletion(NewDOMException("NotSupportedError"))
+    return « registry, isValue »
+
+clause dom-document-createtextnode: The `createTextNode`(_data_) method steps are to
+
+  operation Document.createTextNode(thisObject, data)
+    return CreateATextNode(thisObject, data)
+
+clause concept-node-adopt: To adopt _node_ (a node) into _document_ (a document):
+
+  operation Adopt(node, document)
+    let oldDocument = node.[[node document]]
+    if node.[[parent]] is not null then perform Remove(node)
+    if document is not oldDocument then
+      for each inclusiveDescendant in ShadowIncludingInclusiveDescendants(node)
+        set inclusiveDescendant.[[node document]] = document
+        if inclusiveDescendant is an Object with slot [[ShadowRoot]] and (inclusiveDescendant.[[custom element registry]] is null and inclusiveDescendant.[[keep custom element registry null]] is false or IsAGlobalCustomElementRegistry(inclusiveDescendant.[[custom element registry]]) is true) then set inclusiveDescendant.[[custom element registry]] = EffectiveGlobalCustomElementRegistry(document.[[custom element registry]])
+        else if inclusiveDescendant is an Object with slot [[Element]] then
+          perform SetNodeDocumentOfAttributes(inclusiveDescendant, document)
+          if inclusiveDescendant.[[custom element registry]] is null and inclusiveDescendant.[[keep custom element registry null]] is false or IsAGlobalCustomElementRegistry(inclusiveDescendant.[[custom element registry]]) is true then
+            let registry = null
+            if inclusiveDescendant.[[custom element registry]] is not null or inclusiveDescendant.[[parent]] is null or IsAnExclusiveDocumentFragment(inclusiveDescendant.[[parent]]) is true then set registry = document.[[custom element registry]]
+            else set registry = LookUpACustomElementRegistry(inclusiveDescendant.[[parent]])
+            set inclusiveDescendant.[[custom element registry]] = EffectiveGlobalCustomElementRegistry(registry)
+          if IsCustom(inclusiveDescendant) is true then perform EnqueueACustomElementCallbackReaction(inclusiveDescendant, "adoptedCallback", « oldDocument, document »)
+        perform RunTheAdoptingSteps(inclusiveDescendant, oldDocument)
+
+prose is-a-global-custom-element-registry: Null or a `CustomElementRegistry` object _registry_ is a global custom element registry if _registry_ is non-null and _registry_'s is scoped is false.
+
+  operation IsAGlobalCustomElementRegistry(registry)
+    if registry is not null and registry.[[is scoped]] is false then return true
+    return false
+
+clause effective-global-custom-element-registry: Null or a `CustomElementRegistry` object _registry_'s effective global custom element registry is:
+
+  operation EffectiveGlobalCustomElementRegistry(registry)
+    if IsAGlobalCustomElementRegistry(registry) is true then return registry
+    return null
+
+# Element (§4.9).
+
+prose parent-element: If the node has a parent of a different type, its parent element is null.
+
+  operation ParentElement(node)
+    if node.[[parent]] is an Object with slot [[Element]] then return node.[[parent]]
+    return null
+
+prose concept-element-qualified-name: An element's qualified name is its local name if its namespace prefix is null; otherwise its namespace prefix, followed by *":"*, followed by its local name.
+
+  operation QualifiedName(node)
+    if node.[[namespace prefix]] is null then return node.[[local name]]
+    return #stringConcat(node.[[namespace prefix]], ":", node.[[local name]])
+
+clause element-html-uppercased-qualified-name: An element's HTML-uppercased qualified name is the return value of these steps:
+
+  operation HTMLUppercasedQualifiedName(thisObject)
+    let qualifiedName = QualifiedName(thisObject)
+    if thisObject.[[namespace]] is "http://www.w3.org/1999/xhtml" and IsAnHTMLDocument(thisObject.[[node document]]) is true then return AsciiUppercase(qualifiedName)
+    return qualifiedName
+
+clause create-an-element-internal: To create an element internal given _document_ (a document), _interface_ (an interface), _localName_ (a string), _namespace_ (a string or null), _prefix_ (a string or null), _state_ (a string), _isValue_ (a string or null), and _registry_ (null or a `CustomElementRegistry` object):
+
+  operation CreateAnElementInternal(document, interface, localName, namespace, prefix, state, isValue, registry)
+    let element = CreateANode(interface, document)
+    set element.[[namespace]] = namespace; set element.[[namespace prefix]] = prefix; set element.[[local name]] = localName; set element.[[custom element registry]] = registry; set element.[[custom element state]] = state; set element.[[custom element definition]] = null; set element.[[is value]] = isValue
+    assert #isEmpty(element.[[attribute list]])
+    return element
+
+clause handle-attribute-changes: To handle attribute changes for _attribute_ (an attribute) given _element_, _oldValue_, and _newValue_:
+
+  operation HandleAttributeChanges(attribute, element, oldValue, newValue)
+    perform QueueAMutationRecord("attributes", element, attribute.[[local name]], attribute.[[namespace]], oldValue, « », « », null, null)
+    if IsCustom(element) is true then perform EnqueueACustomElementCallbackReaction(element, "attributeChangedCallback", « attribute.[[local name]], oldValue, newValue, attribute.[[namespace]] »)
+    perform RunTheAttributeChangeSteps(element, attribute.[[local name]], oldValue, newValue, attribute.[[namespace]])
+
+clause concept-element-attributes-change: To change _attribute_ (an attribute) to _value_:
+
+  operation ChangeAnAttribute(attribute, value)
+    let oldValue = attribute.[[value]]
+    set attribute.[[value]] = value
+    perform HandleAttributeChanges(attribute, attribute.[[element]], oldValue, value)
+
+clause concept-element-attributes-append: To append _attribute_ (an attribute) to _element_ (an element):
+
+  operation AppendAnAttribute(attribute, element)
+    #append(attribute, element.[[attribute list]])
+    set attribute.[[element]] = element
+    set attribute.[[node document]] = element.[[node document]]
+    perform HandleAttributeChanges(attribute, element, null, attribute.[[value]])
+
+clause concept-element-attributes-remove: To remove _attribute_ (an attribute):
+
+  operation RemoveAnAttribute(attribute)
+    let element = attribute.[[element]]
+    #remove(attribute, element.[[attribute list]])
+    set attribute.[[element]] = null
+    perform HandleAttributeChanges(attribute, element, attribute.[[value]], null)
+
+clause concept-element-attributes-get-by-name: To get an attribute by name given _qualifiedName_ (a string) and _element_ (an element):
+
+  operation GetAnAttributeByName(qualifiedName, element)
+    if element.[[namespace]] is "http://www.w3.org/1999/xhtml" and IsAnHTMLDocument(element.[[node document]]) is true then set qualifiedName = AsciiLowercase(qualifiedName)
+    return FirstAttributeNamed(element, qualifiedName)
+
+clause concept-element-attributes-get-by-namespace: To get an attribute by namespace and local name given _namespace_ (null or a string), _localName_ (a string), and _element_ (an element):
+
+  operation GetAnAttributeByNamespace(namespace, localName, element)
+    if namespace is "" then set namespace = null
+    return AttributeWith(element, namespace, localName)
+
+clause concept-element-attributes-get-value: To get an attribute value given _element_ (an element), _localName_ (a string), and _namespace_ (null or a string) with default null:
+
+  operation GetAnAttributeValue(element, localName, optional namespace = null)
+    let attr = GetAnAttributeByNamespace(namespace, localName, element)
+    if attr is null then return ""
+    return attr.[[value]]
+
+clause concept-element-attributes-set-value: To set an attribute value given _element_ (an element), _localName_ (a string), _value_ (a string), _prefix_ (null or a string) with default null, and _namespace_ (null or a string) with default null:
+
+  operation SetAnAttributeValue(element, localName, value, optional prefix = null, optional namespace = null)
+    let attribute = GetAnAttributeByNamespace(namespace, localName, element)
+    if attribute is null then perform AppendAnAttribute(CreateAnAttribute(element.[[node document]], localName, namespace, prefix, value), element); return ~unused~
+    perform ChangeAnAttribute(attribute, value)
+
+clause concept-element-attributes-remove-by-name: To remove an attribute by name given _qualifiedName_ (a string) and _element_ (an element):
+
+  operation RemoveAnAttributeByName(qualifiedName, element)
+    let attr = GetAnAttributeByName(qualifiedName, element)
+    if attr is not null then perform RemoveAnAttribute(attr)
+    return attr
+
+clause create-an-attribute: To create an attribute given _document_ (a document), _localName_ (a string), _namespace_ (a string or null) with default null, _prefix_ (a string or null) with default null, and _value_ (a string) with default the empty string:
+
+  operation CreateAnAttribute(document, localName, optional namespace = null, optional prefix = null, optional value = "")
+    let attribute = CreateANode(TheInterface("Attr"), document)
+    set attribute.[[namespace]] = namespace; set attribute.[[namespace prefix]] = prefix; set attribute.[[local name]] = localName; set attribute.[[value]] = value
+    return attribute
+
+clause dom-element-localname: The `localName` getter steps are to
+
+  operation get Element.localName(thisObject)
+    return thisObject.[[local name]]
+
+clause dom-element-tagname: The `tagName` getter steps are to
+
+  operation get Element.tagName(thisObject)
+    return HTMLUppercasedQualifiedName(thisObject)
+
+clause dom-element-getattribute: The `getAttribute`(_qualifiedName_) method steps are:
+
+  operation Element.getAttribute(thisObject, qualifiedName)
+    let attr = GetAnAttributeByName(qualifiedName, thisObject)
+    if attr is null then return null
+    return attr.[[value]]
+
+clause dom-element-setattribute: The `setAttribute`(_qualifiedName_, _value_) method steps are:
+
+  operation Element.setAttribute(thisObject, qualifiedName, value): normal(~unused~) | throw
+    if IsAValidAttributeLocalName(qualifiedName) is false then return ThrowCompletion(NewDOMException("InvalidCharacterError"))
+    if thisObject.[[namespace]] is "http://www.w3.org/1999/xhtml" and IsAnHTMLDocument(thisObject.[[node document]]) is true then set qualifiedName = AsciiLowercase(qualifiedName)
+    let attribute = FirstAttributeNamed(thisObject, qualifiedName)
+    let verifiedValue = ? RunSteps(closure())
+      if attribute is null then return ? GetTrustedTypeCompliantAttributeValue(qualifiedName, null, thisObject, value)
+      return ? GetTrustedTypeCompliantAttributeValue(attribute.[[local name]], attribute.[[namespace]], thisObject, value)
+    set attribute = FirstAttributeNamed(thisObject, qualifiedName)
+    if attribute is not null then perform ChangeAnAttribute(attribute, verifiedValue); return ~unused~
+    set attribute = CreateAnAttribute(thisObject.[[node document]], qualifiedName, null, null, verifiedValue)
+    perform AppendAnAttribute(attribute, thisObject)
+
+clause dom-element-removeattribute: The `removeAttribute`(_qualifiedName_) method steps are to
+
+  operation Element.removeAttribute(thisObject, qualifiedName)
+    perform RemoveAnAttributeByName(qualifiedName, thisObject); return undefined
+
+clause dom-element-hasattribute: The `hasAttribute`(_qualifiedName_) method steps are:
+
+  operation Element.hasAttribute(thisObject, qualifiedName)
+    if thisObject.[[namespace]] is "http://www.w3.org/1999/xhtml" and IsAnHTMLDocument(thisObject.[[node document]]) is true then set qualifiedName = AsciiLowercase(qualifiedName)
+    if FirstAttributeNamed(thisObject, qualifiedName) is not null then return true else return false
+
+prose dom-element-id: The `id` attribute must reflect *"id"*.
+
+  operation get Element.id(thisObject)
+    return GetAnAttributeValue(thisObject, "id", null)
+
+prose dom-element-id: The `id` attribute must reflect *"id"*.
+
+  operation set Element.id(thisObject, givenValue)
+    perform SetAnAttributeValue(thisObject, "id", givenValue, null, null)
+
+prose dom-element-classname: The `className` attribute must reflect *"class"*.
+
+  operation get Element.className(thisObject)
+    return GetAnAttributeValue(thisObject, "class", null)
+
+prose dom-element-classname: The `className` attribute must reflect *"class"*.
+
+  operation set Element.className(thisObject, givenValue)
+    perform SetAnAttributeValue(thisObject, "class", givenValue, null, null)
+
+clause dom-nonelementparentnode-getelementbyid: The `getElementById`(_elementId_) method steps are to
+
+  operation NonElementParentNode.getElementById(thisObject, elementId)
+    return GetAnElementByID(thisObject, elementId)
+
+clause get-an-element-by-id: To get an element by ID, given _node_ (a node) and _elementId_ (a string),
+
+  operation GetAnElementByID(node, elementId)
+    return FirstDescendantWithID(node, elementId)
+
+prose concept-id: An element's unique identifier (ID) is its `id` attribute's value, if it has one and its value is not the empty string; otherwise the element has no ID.
+
+  operation FirstDescendantWithID(node, ID)
+    for each descendant in InclusiveDescendants(node)
+      if descendant is not node and descendant is an Object with slot [[Element]] and ElementID(descendant) is ID then return descendant
+    return null
+
+# CharacterData (§4.10).
+
+clause dom-characterdata-data: The `data` getter steps are to … Its setter steps are to replace data of this with 0, this's length, and the given value.
+
+  operation get CharacterData.data(thisObject)
+    return thisObject.[[data]]
+
+clause dom-characterdata-data: The `data` getter steps are to return this's data. Its setter steps are to
+
+  operation set CharacterData.data(thisObject, givenValue): normal(~unused~) | throw
+    perform ? ReplaceData(thisObject, 0, NodeLength(thisObject), givenValue)
+
+clause dom-characterdata-length: The `length` getter steps are to
+
+  operation get CharacterData.length(thisObject)
+    return NodeLength(thisObject)
+
+clause concept-cd-replace: To replace data of _node_ (a node) given _offset_ (an integer), _count_ (an integer), _data_ (a string), and _piAttributesAlreadyUpdated_ (a boolean) with default false:
+
+  operation ReplaceData(node, offset, count, data, optional piAttributesAlreadyUpdated = false): normal(~unused~) | throw
+    let length = NodeLength(node)
+    if offset > length then return ThrowCompletion(NewDOMException("IndexSizeError"))
+    if offset + count > length then set count = length - offset
+    perform QueueAMutationRecord("characterData", node, null, null, node.[[data]], « », « », null, null)
+    set node.[[data]] = #stringConcat(#substring(node.[[data]], 0, offset), data, #substringFrom(node.[[data]], offset))
+    let deleteOffset = offset + StringLength(data)
+    set node.[[data]] = #stringConcat(#substring(node.[[data]], 0, deleteOffset), #substringFrom(node.[[data]], deleteOffset + count))
+    for each range in LiveRanges() satisfying (StartNode(range) is node and StartOffset(range) > offset and StartOffset(range) <= offset + count)
+      set range.[[start]] = « StartNode(range), offset »
+    for each range in LiveRanges() satisfying (EndNode(range) is node and EndOffset(range) > offset and EndOffset(range) <= offset + count)
+      set range.[[end]] = « EndNode(range), offset »
+    for each range in LiveRanges() satisfying (StartNode(range) is node and StartOffset(range) > offset + count)
+      set range.[[start]] = « StartNode(range), StartOffset(range) + StringLength(data) - count »
+    for each range in LiveRanges() satisfying (EndNode(range) is node and EndOffset(range) > offset + count)
+      set range.[[end]] = « EndNode(range), EndOffset(range) + StringLength(data) - count »
+    if node is an Object with slot [[ProcessingInstruction]] and piAttributesAlreadyUpdated is false then perform UpdateAttributesFromData(node)
+    if node.[[parent]] is not null then perform RunTheChildrenChangedSteps(node.[[parent]])
+
+# Text (§4.11).
+
+clause create-a-text-node: To create a text node given _document_ (a document) and _data_ (a string):
+
+  operation CreateATextNode(document, data)
+    let text = CreateANode(TheInterface("Text"), document)
+    set text.[[data]] = data
+    return text

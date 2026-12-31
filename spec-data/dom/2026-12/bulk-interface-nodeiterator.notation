@@ -1,0 +1,42 @@
+clause nodeiterator-pre-removing-steps: The `NodeIterator` pre-remove steps given _nodeIterator_ (a `NodeIterator` object) and _toBeRemovedNode_ (a node), are:
+
+  operation RunTheNodeIteratorPreRemoveSteps(nodeIterator, toBeRemovedNode)
+    set nodeIterator.[[reference]] = AdjustANodePointer(nodeIterator.[[reference]], nodeIterator, toBeRemovedNode)
+    if nodeIterator.[[candidate reference]] is not null then set nodeIterator.[[candidate reference]] = AdjustANodePointer(nodeIterator.[[candidate reference]], nodeIterator, toBeRemovedNode)
+
+clause nodeiterator-adjust-a-node-pointer: To adjust a node pointer given _nodePointer_ (a node pointer), _nodeIterator_ (a `NodeIterator` object), and _toBeRemovedNode_ (a node), perform the following steps. They return a node pointer.
+
+  operation AdjustANodePointer(nodePointer, nodeIterator, toBeRemovedNode)
+    if IsInclusiveAncestor(toBeRemovedNode, nodePointer.[[node]]) is false or IsInclusiveAncestor(toBeRemovedNode, nodeIterator.[[root]]) is true then return nodePointer
+    if nodePointer.[[pointer before]] is true then
+      let next = FirstFollowingNodeInAndNotIn(toBeRemovedNode, nodeIterator.[[root]], toBeRemovedNode)
+      if next is not null then return ANodePointer(next, true)
+    if PreviousSibling(toBeRemovedNode) is null then let newNode = toBeRemovedNode.[[parent]] else let newNode = #last(InclusiveDescendants(PreviousSibling(toBeRemovedNode)))
+    return ANodePointer(newNode, false)
+
+clause concept-nodeiterator-traverse: To traverse, given _iterator_ (a `NodeIterator` object) and _type_ (*"next"* or *"previous"*):
+
+  operation Traverse(iterator, type): normal | throw
+    set iterator.[[candidate reference]] = iterator.[[reference]]
+    let result = null
+    repeat
+      if type is "next" then
+        if iterator.[[candidate reference]].[[pointer before]] is false then
+          let following = FirstNodeFollowing(iterator.[[candidate reference]].[[node]], TheIteratorCollection(iterator)); if following is null then break
+          set iterator.[[candidate reference]] = ANodePointer(following, false)
+        else set iterator.[[candidate reference]] = ANodePointer(iterator.[[candidate reference]].[[node]], false)
+      else
+        if iterator.[[candidate reference]].[[pointer before]] is true then
+          let preceding = FirstNodePreceding(iterator.[[candidate reference]].[[node]], TheIteratorCollection(iterator)); if preceding is null then break
+          set iterator.[[candidate reference]] = ANodePointer(preceding, true)
+        else set iterator.[[candidate reference]] = ANodePointer(iterator.[[candidate reference]].[[node]], true)
+      let node = iterator.[[candidate reference]].[[node]]
+      in one step
+        let filterResult = ? Filter(node, iterator)
+        if #threw() then set iterator.[[candidate reference]] = null; return ThrowCompletion(#exception())
+      if filterResult is 1 then
+        set iterator.[[reference]] = iterator.[[candidate reference]]
+        set result = node
+        break
+    set iterator.[[candidate reference]] = null
+    return result

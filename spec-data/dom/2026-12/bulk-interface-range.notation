@@ -1,0 +1,287 @@
+clause live-range-pre-remove-steps: The live range pre-remove steps given _node_ (a node), are:
+
+  operation LiveRangePreRemoveSteps(node)
+    let parent = node.[[parent]]
+    assert parent is not null
+    let index = Index(node)
+    for each range in LiveRanges() do if IsInclusiveDescendant(StartNode(range), node) is true then set range.[[start]] = « parent, index »
+    for each range in LiveRanges() do if IsInclusiveDescendant(EndNode(range), node) is true then set range.[[end]] = « parent, index »
+    for each range in LiveRanges() do if StartNode(range) is parent and StartOffset(range) > index then set range.[[start]] = « parent, StartOffset(range) - 1 »
+    for each range in LiveRanges() do if EndNode(range) is parent and EndOffset(range) > index then set range.[[end]] = « parent, EndOffset(range) - 1 »
+
+clause get-the-common-ancestor: To get the common ancestor of _range_ (a live range):
+
+  operation GetTheCommonAncestor(range)
+    let container = StartNode(range)
+    while IsInclusiveAncestor(container, EndNode(range)) is false
+      set container = container.[[parent]]
+    return container
+
+clause concept-range-bp-set: To set the start or end of _range_ to a boundary point (_node_, _offset_):
+
+  operation SetTheStartOrTheEnd(range, node, offset, side): normal | throw
+    if node is an Object with slot [[DocumentType]] then return ThrowCompletion(NewDOMException("InvalidNodeTypeError"))
+    if offset > NodeLength(node) then return ThrowCompletion(NewDOMException("IndexSizeError"))
+    let boundaryPoint = ABoundaryPoint(node, offset)
+    in parts
+      if side is ~start~ then
+        if RootOfARange(range) is not Root(node) or PositionOfABoundaryPoint(boundaryPoint[0], boundaryPoint[1], range.[[end]][0], range.[[end]][1]) is ~after~ then set range.[[end]] = boundaryPoint
+        set range.[[start]] = boundaryPoint
+      else if side is ~end~ then
+        if RootOfARange(range) is not Root(node) or PositionOfABoundaryPoint(boundaryPoint[0], boundaryPoint[1], range.[[start]][0], range.[[start]][1]) is ~before~ then set range.[[start]] = boundaryPoint
+        set range.[[end]] = boundaryPoint
+
+clause dom-range-setstartbefore: The `setStartBefore`(_node_) method steps are:
+
+  operation Range.setStartBefore(thisObject, node)
+    let parent = node.[[parent]]
+    if parent is null then return ThrowCompletion(NewDOMException("InvalidNodeTypeError"))
+    perform ? SetTheStart(thisObject, parent, Index(node))
+
+clause dom-range-setstartafter: The `setStartAfter`(_node_) method steps are:
+
+  operation Range.setStartAfter(thisObject, node)
+    let parent = node.[[parent]]
+    if parent is null then return ThrowCompletion(NewDOMException("InvalidNodeTypeError"))
+    perform ? SetTheStart(thisObject, parent, Index(node) + 1)
+
+clause dom-range-setendbefore: The `setEndBefore`(_node_) method steps are:
+
+  operation Range.setEndBefore(thisObject, node)
+    let parent = node.[[parent]]
+    if parent is null then return ThrowCompletion(NewDOMException("InvalidNodeTypeError"))
+    perform ? SetTheEnd(thisObject, parent, Index(node))
+
+clause dom-range-setendafter: The `setEndAfter`(_node_) method steps are:
+
+  operation Range.setEndAfter(thisObject, node)
+    let parent = node.[[parent]]
+    if parent is null then return ThrowCompletion(NewDOMException("InvalidNodeTypeError"))
+    perform ? SetTheEnd(thisObject, parent, Index(node) + 1)
+
+clause concept-range-select: To select _node_ (a node) within _range_ (a range):
+
+  operation Select(node, range): normal | throw
+    let parent = node.[[parent]]
+    if parent is null then return ThrowCompletion(NewDOMException("InvalidNodeTypeError"))
+    let index = Index(node)
+    set range.[[start]] = ABoundaryPoint(parent, index)
+    set range.[[end]] = ABoundaryPoint(parent, index + 1)
+
+clause dom-range-selectnodecontents: The `selectNodeContents`(_node_) method steps are:
+
+  operation Range.selectNodeContents(thisObject, node)
+    if node is an Object with slot [[DocumentType]] then return ThrowCompletion(NewDOMException("InvalidNodeTypeError"))
+    let length = NodeLength(node)
+    set thisObject.[[start]] = ABoundaryPoint(node, 0)
+    set thisObject.[[end]] = ABoundaryPoint(node, length)
+
+clause dom-range-compareboundarypoints: The `compareBoundaryPoints`(_how_, _sourceRange_) method steps are:
+
+  operation Range.compareBoundaryPoints(thisObject, how, sourceRange)
+    if how is not one of (0, 1, 2, 3) then return ThrowCompletion(NewDOMException("NotSupportedError"))
+    if RootOfARange(thisObject) is not RootOfARange(sourceRange) then return ThrowCompletion(NewDOMException("WrongDocumentError"))
+    let thisPoint = null; let sourcePoint = null
+    in parts
+      if how is 0 then
+        set thisPoint = thisObject.[[start]]; set sourcePoint = sourceRange.[[start]]
+      else if how is 1 then
+        set thisPoint = thisObject.[[end]]; set sourcePoint = sourceRange.[[start]]
+      else if how is 2 then
+        set thisPoint = thisObject.[[end]]; set sourcePoint = sourceRange.[[end]]
+      else if how is 3 then
+        set thisPoint = thisObject.[[start]]; set sourcePoint = sourceRange.[[end]]
+    in parts
+      if PositionOfABoundaryPoint(thisPoint[0], thisPoint[1], sourcePoint[0], sourcePoint[1]) is ~before~ then
+        return - 1
+      else if PositionOfABoundaryPoint(thisPoint[0], thisPoint[1], sourcePoint[0], sourcePoint[1]) is ~equal~ then
+        return 0
+      else if PositionOfABoundaryPoint(thisPoint[0], thisPoint[1], sourcePoint[0], sourcePoint[1]) is ~after~ then
+        return 1
+
+clause dom-range-deletecontents: The `deleteContents()` method steps are:
+
+  operation Range.deleteContents(thisObject)
+    if IsCollapsed(thisObject) is true then return ~unused~
+    let originalStartNode = StartNode(thisObject); let originalStartOffset = StartOffset(thisObject); let originalEndNode = EndNode(thisObject); let originalEndOffset = EndOffset(thisObject)
+    if originalStartNode is originalEndNode and originalStartNode is an Object with slot [[CharacterData]] then
+      perform ? ReplaceData(originalStartNode, originalStartOffset, originalEndOffset - originalStartOffset, "")
+      return ~unused~
+    let nodesToRemove = all node in InclusiveDescendants(RootOfARange(thisObject)) satisfying (IsContained(node, thisObject) is true and (node.[[parent]] is null or IsContained(node.[[parent]], thisObject) is false))
+    let newNode = null; let newOffset = null
+    if IsInclusiveAncestor(originalStartNode, originalEndNode) is true then set newNode = originalStartNode; set newOffset = originalStartOffset
+    else
+      let referenceNode = originalStartNode
+      while referenceNode.[[parent]] is not null and IsInclusiveAncestor(referenceNode.[[parent]], originalEndNode) is false
+        set referenceNode = referenceNode.[[parent]]
+      set newNode = referenceNode.[[parent]]; set newOffset = Index(referenceNode) + 1
+    set thisObject.[[start]] = « newNode, newOffset »; set thisObject.[[end]] = « newNode, newOffset »
+    if originalStartNode is an Object with slot [[CharacterData]] then perform ? ReplaceData(originalStartNode, originalStartOffset, NodeLength(originalStartNode) - originalStartOffset, "")
+    for each node in nodesToRemove
+      perform Remove(node)
+    if originalEndNode is an Object with slot [[CharacterData]] then perform ? ReplaceData(originalEndNode, 0, originalEndOffset, "")
+
+clause clone-part-of-a-characterdata-node: To clone part of a `CharacterData` node given _node_ (a `CharacterData` node), _offset_ (an integer), and _count_ (an integer):
+
+  operation ClonePartOfACharacterDataNode(node, offset, count): normal | throw
+    let clone = ? CloneANode(node)
+    set clone.[[data]] = ? SubstringData(node, offset, count)
+    if clone is an Object with slot [[ProcessingInstruction]] then perform UpdateAttributesFromData(clone)
+    return clone
+
+clause concept-range-extract: To extract _range_ (a live range):
+
+  operation Extract(range): normal | throw
+    let fragment = CreateADocumentFragment(StartNode(range).[[node document]])
+    if IsCollapsed(range) is true then return fragment
+    let originalStartNode = StartNode(range); let originalStartOffset = StartOffset(range); let originalEndNode = EndNode(range); let originalEndOffset = EndOffset(range)
+    if originalStartNode is originalEndNode and originalStartNode is an Object with slot [[CharacterData]] then
+      let clone = ? ClonePartOfACharacterDataNode(originalStartNode, originalStartOffset, originalEndOffset - originalStartOffset)
+      perform ? AppendNode(clone, fragment)
+      perform ? ReplaceData(originalStartNode, originalStartOffset, originalEndOffset - originalStartOffset, "")
+      return fragment
+    let commonAncestor = GetTheCommonAncestor(range)
+    let firstPartiallyContainedChild = null
+    if IsInclusiveAncestor(originalStartNode, originalEndNode) is false then set firstPartiallyContainedChild = #first(all child in commonAncestor.[[children]] satisfying (IsPartiallyContained(child, range) is true))
+    let lastPartiallyContainedChild = null
+    if IsInclusiveAncestor(originalEndNode, originalStartNode) is false then set lastPartiallyContainedChild = #last(all child in commonAncestor.[[children]] satisfying (IsPartiallyContained(child, range) is true))
+    let containedChildren = all child in commonAncestor.[[children]] satisfying (IsContained(child, range) is true)
+    if some x in containedChildren satisfies (x is an Object with slot [[DocumentType]]) then return ThrowCompletion(NewDOMException("HierarchyRequestError"))
+    let newNode = null; let newOffset = null
+    if IsInclusiveAncestor(originalStartNode, originalEndNode) is true then set newNode = originalStartNode; set newOffset = originalStartOffset
+    else
+      let referenceNode = originalStartNode
+      while referenceNode.[[parent]] is not null and IsInclusiveAncestor(referenceNode.[[parent]], originalEndNode) is false
+        set referenceNode = referenceNode.[[parent]]
+      set newNode = referenceNode.[[parent]]; set newOffset = Index(referenceNode) + 1
+    set range.[[start]] = « newNode, newOffset »; set range.[[end]] = « newNode, newOffset »
+    if firstPartiallyContainedChild is an Object with slot [[CharacterData]] then
+      let clone = ? ClonePartOfACharacterDataNode(originalStartNode, originalStartOffset, NodeLength(originalStartNode) - originalStartOffset)
+      perform ? AppendNode(clone, fragment)
+      perform ? ReplaceData(originalStartNode, originalStartOffset, NodeLength(originalStartNode) - originalStartOffset, "")
+    else if firstPartiallyContainedChild is not null then
+      let clone = ? CloneANode(firstPartiallyContainedChild)
+      perform ? AppendNode(clone, fragment)
+      let subrange = NewRange(« originalStartNode, originalStartOffset », « firstPartiallyContainedChild, NodeLength(firstPartiallyContainedChild) »)
+      let subfragment = ? Extract(subrange)
+      perform ? AppendNode(subfragment, clone)
+    for each containedChild in containedChildren
+      perform ? AppendNode(containedChild, fragment)
+    if lastPartiallyContainedChild is an Object with slot [[CharacterData]] then
+      let clone = ? ClonePartOfACharacterDataNode(originalEndNode, 0, originalEndOffset)
+      perform ? AppendNode(clone, fragment)
+      perform ? ReplaceData(originalEndNode, 0, originalEndOffset, "")
+    else if lastPartiallyContainedChild is not null then
+      let clone = ? CloneANode(lastPartiallyContainedChild)
+      perform ? AppendNode(clone, fragment)
+      let subrange = NewRange(« lastPartiallyContainedChild, 0 », « originalEndNode, originalEndOffset »)
+      let subfragment = ? Extract(subrange)
+      perform ? AppendNode(subfragment, clone)
+    return fragment
+
+clause concept-range-clone: To clone the contents of _range_ (a live range):
+
+  operation CloneTheContents(range): normal | throw
+    let fragment = CreateADocumentFragment(StartNode(range).[[node document]])
+    if IsCollapsed(range) is true then return fragment
+    let originalStartNode = StartNode(range); let originalStartOffset = StartOffset(range); let originalEndNode = EndNode(range); let originalEndOffset = EndOffset(range)
+    if originalStartNode is originalEndNode and originalStartNode is an Object with slot [[CharacterData]] then
+      let clone = ? ClonePartOfACharacterDataNode(originalStartNode, originalStartOffset, originalEndOffset - originalStartOffset)
+      perform ? AppendNode(clone, fragment)
+      return fragment
+    let commonAncestor = GetTheCommonAncestor(range)
+    let firstPartiallyContainedChild = null
+    if IsInclusiveAncestor(originalStartNode, originalEndNode) is false then set firstPartiallyContainedChild = #first(all child in commonAncestor.[[children]] satisfying (IsPartiallyContained(child, range) is true))
+    let lastPartiallyContainedChild = null
+    if IsInclusiveAncestor(originalEndNode, originalStartNode) is false then set lastPartiallyContainedChild = #last(all child in commonAncestor.[[children]] satisfying (IsPartiallyContained(child, range) is true))
+    let containedChildren = all child in commonAncestor.[[children]] satisfying (IsContained(child, range) is true)
+    if some x in containedChildren satisfies (x is an Object with slot [[DocumentType]]) then return ThrowCompletion(NewDOMException("HierarchyRequestError"))
+    if firstPartiallyContainedChild is an Object with slot [[CharacterData]] then
+      let clone = ? ClonePartOfACharacterDataNode(originalStartNode, originalStartOffset, NodeLength(originalStartNode) - originalStartOffset)
+      perform ? AppendNode(clone, fragment)
+    else if firstPartiallyContainedChild is not null then
+      let clone = ? CloneANode(firstPartiallyContainedChild)
+      perform ? AppendNode(clone, fragment)
+      let subrange = NewRange(« originalStartNode, originalStartOffset », « firstPartiallyContainedChild, NodeLength(firstPartiallyContainedChild) »)
+      let subfragment = ? CloneTheContents(subrange)
+      perform ? AppendNode(subfragment, clone)
+    for each containedChild in containedChildren
+      let clone = ? CloneANode(containedChild, ~not given~, true)
+      perform ? AppendNode(clone, fragment)
+    if lastPartiallyContainedChild is an Object with slot [[CharacterData]] then
+      let clone = ? ClonePartOfACharacterDataNode(originalEndNode, 0, originalEndOffset)
+      perform ? AppendNode(clone, fragment)
+    else if lastPartiallyContainedChild is not null then
+      let clone = ? CloneANode(lastPartiallyContainedChild)
+      perform ? AppendNode(clone, fragment)
+      let subrange = NewRange(« lastPartiallyContainedChild, 0 », « originalEndNode, originalEndOffset »)
+      let subfragment = ? CloneTheContents(subrange)
+      perform ? AppendNode(subfragment, clone)
+    return fragment
+
+clause concept-range-insert: To insert _node_ (a node) into _range_ (a live range):
+
+  operation InsertInDom(node, range): normal | throw
+    if StartNode(range) is an Object with slot [[ProcessingInstruction]] or StartNode(range) is an Object with slot [[Comment]] or StartNode(range) is an Object with slot [[Text]] and StartNode(range).[[parent]] is null or StartNode(range) is node then return ThrowCompletion(NewDOMException("HierarchyRequestError"))
+    let referenceNode = null
+    if StartNode(range) is an Object with slot [[Text]] then set referenceNode = StartNode(range)
+    else set referenceNode = FirstOrNull(all child in StartNode(range).[[children]] satisfying (Index(child) is StartOffset(range)))
+    if referenceNode is null then let parent = StartNode(range) else let parent = referenceNode.[[parent]]
+    perform ? EnsurePreInsertValidity(node, parent, referenceNode, « »)
+    if StartNode(range) is an Object with slot [[Text]] then set referenceNode = ? Split(StartNode(range), StartOffset(range))
+    if node is referenceNode then set referenceNode = NextSibling(referenceNode)
+    if node.[[parent]] is not null then perform Remove(node)
+    if referenceNode is null then let newOffset = NodeLength(parent) else let newOffset = Index(referenceNode)
+    if node is an Object with slot [[DocumentFragment]] then set newOffset = newOffset + NodeLength(node) else set newOffset = newOffset + 1
+    perform ? PreInsert(node, parent, referenceNode)
+    if IsCollapsed(range) is true then set range.[[end]] = « parent, newOffset »
+
+clause dom-range-surroundcontents: The `surroundContents`(_newParent_) method steps are:
+
+  operation Range.surroundContents(thisObject, newParent)
+    if some node in InclusiveDescendants(RootOfARange(thisObject)) satisfies (node is not an Object with slot [[Text]] and IsPartiallyContained(node, thisObject) is true) then return ThrowCompletion(NewDOMException("InvalidStateError"))
+    if newParent is an Object with slot [[Document]] or newParent is an Object with slot [[DocumentType]] or newParent is an Object with slot [[DocumentFragment]] then return ThrowCompletion(NewDOMException("InvalidNodeTypeError"))
+    let fragment = ? Extract(thisObject)
+    if not #isEmpty(newParent.[[children]]) then perform ReplaceAll(null, newParent)
+    perform ? InsertInDom(newParent, thisObject)
+    perform ? AppendNode(fragment, newParent)
+    perform ? Select(newParent, thisObject)
+
+clause dom-range-ispointinrange: The `isPointInRange`(_node_, _offset_) method steps are:
+
+  operation Range.isPointInRange(thisObject, node, offset)
+    if Root(node) is not RootOfARange(thisObject) then return false
+    if node is an Object with slot [[DocumentType]] then return ThrowCompletion(NewDOMException("InvalidNodeTypeError"))
+    if offset > NodeLength(node) then return ThrowCompletion(NewDOMException("IndexSizeError"))
+    if PositionOfABoundaryPoint(node, offset, StartNode(thisObject), StartOffset(thisObject)) is ~before~ or PositionOfABoundaryPoint(node, offset, EndNode(thisObject), EndOffset(thisObject)) is ~after~ then return false
+    return true
+
+clause dom-range-comparepoint: The `comparePoint`(_node_, _offset_) method steps are:
+
+  operation Range.comparePoint(thisObject, node, offset)
+    if Root(node) is not RootOfARange(thisObject) then return ThrowCompletion(NewDOMException("WrongDocumentError"))
+    if node is an Object with slot [[DocumentType]] then return ThrowCompletion(NewDOMException("InvalidNodeTypeError"))
+    if offset > NodeLength(node) then return ThrowCompletion(NewDOMException("IndexSizeError"))
+    if PositionOfABoundaryPoint(node, offset, StartNode(thisObject), StartOffset(thisObject)) is ~before~ then return -1
+    if PositionOfABoundaryPoint(node, offset, EndNode(thisObject), EndOffset(thisObject)) is ~after~ then return 1
+    return 0
+
+clause dom-range-intersectsnode: The `intersectsNode`(_node_) method steps are:
+
+  operation Range.intersectsNode(thisObject, node)
+    if Root(node) is not RootOfARange(thisObject) then return false
+    let parent = node.[[parent]]
+    if parent is null then return true
+    let offset = Index(node)
+    if PositionOfABoundaryPoint(parent, offset, EndNode(thisObject), EndOffset(thisObject)) is ~before~ and PositionOfABoundaryPoint(parent, offset + 1, StartNode(thisObject), StartOffset(thisObject)) is ~after~ then return true
+    return false
+
+clause dom-range-stringifier: The stringification behavior must run these steps:
+
+  operation stringification behavior of Range(thisObject)
+    let string = ""
+    if StartNode(thisObject) is EndNode(thisObject) and StartNode(thisObject) is an Object with slot [[Text]] then return #substring(StartNode(thisObject).[[data]], StartOffset(thisObject), EndOffset(thisObject))
+    if StartNode(thisObject) is an Object with slot [[Text]] then set string = #stringConcat(string, #substringFrom(StartNode(thisObject).[[data]], StartOffset(thisObject)))
+    for each node in InclusiveDescendants(RootOfARange(thisObject)) do if node is an Object with slot [[Text]] and IsContained(node, thisObject) is true then set string = #stringConcat(string, node.[[data]])
+    if EndNode(thisObject) is an Object with slot [[Text]] then set string = #stringConcat(string, #substring(EndNode(thisObject).[[data]], 0, EndOffset(thisObject)))
+    return string

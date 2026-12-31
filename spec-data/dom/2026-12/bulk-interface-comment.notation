@@ -1,0 +1,6 @@
+clause create-a-comment-node: To create a comment node given _document_ (a document) and _data_ (a string):
+
+  operation CreateACommentNode(document, data)
+    let comment = CreateANode(TheInterface("Comment"), document)
+    set comment.[[data]] = data
+    return comment

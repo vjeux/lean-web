@@ -1,0 +1,4 @@
+clause abortcontroller-signal: An `AbortController` object has an associated signal
+
+  fields AbortController
+    [[signal]]: Object with slot [[AbortSignal]]

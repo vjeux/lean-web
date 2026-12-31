@@ -1,0 +1,724 @@
+# The words of the DOM Standard. The words every web standard uses are in infra.txt.
+#
+# An object of an interface has a slot named after each interface it implements, so “is a node” asks
+# for the slot [[Node]] (`spec-data/page/`, “new object”).
+
+[slots]
+dispatch flag
+stop propagation flag
+stop immediate propagation flag
+canceled flag
+in passive listener flag
+composed flag
+initialized flag
+path
+target
+relatedTarget
+touch target list
+invocation target
+invocation-target-in-shadow-tree
+shadow-adjusted target
+root-of-closed-tree
+slot-in-closed-tree
+event listener list
+type
+callback
+capture
+passive
+once
+signal
+removed
+current event
+abort algorithms
+abort reason
+node document
+parent
+assigned slot
+keep custom element registry null
+custom element definition
+content type
+assigned nodes
+slot assignment
+mode
+host
+shadow root
+custom element registry
+custom element state
+is scoped
+scoped document set
+`is` value = is value
+namespace
+namespace prefix
+local name
+attribute list
+element
+value
+data
+associated `Document` = associated Document
+relevant realm = Realm
+
+[attributes]
+type
+target
+currentTarget
+eventPhase
+bubbles
+cancelable
+composed
+isTrusted
+timeStamp
+
+[single]
+Index($c)
+  the index of $c {index-of}
+GetTextContent($n)
+  the result of running get text content with $n
+DescendantTextContent($n)
+  the descendant text content of $n
+HTMLUppercasedQualifiedName(thisObject)
+  its HTML-uppercased qualified name {its}
+QualifiedName(thisObject)
+  its qualified name {its}
+thisObject.[[name]]
+  its name {its}
+thisObject.[[target]]
+  its target {its}
+GetAnElementByID($n, $i)
+  the result of getting an element by ID given $n and $i
+AsciiUppercase($s)
+  $s in ASCII uppercase
+#copy($x.[[children]])
+  $x:single's children
+#listLength($n.[[children]])
+  the number of $n:single's children
+# Constants of the interface Event.
+0
+  `NONE` {none}
+1
+  `CAPTURING_PHASE` {capturing-phase}
+2
+  `AT_TARGET` {at-target}
+3
+  `BUBBLING_PHASE` {bubbling-phase}
+NextSibling($x)
+  $x:single's next sibling
+PreviousSibling($x)
+  $x:single's previous sibling
+FirstChild($x)
+  $x:single's first child
+LastChild($x)
+  $x:single's last child
+ParentElement($x)
+  $x:single's parent element
+DocumentElement($x)
+  $x:single's document element
+Index($c)
+  $c:single's index
+IsConnected($x)
+  $x:single's connected
+NodeLength(node)
+  _node_'s length
+NodeLength(thisObject)
+  this's length
+#stringLength($s)
+  $s:single's length
+"http://www.w3.org/1999/xhtml"
+  the HTML namespace
+« »
+  the empty set {set}
+? PreInsert($n, $p, $c)
+  the result of pre-inserting $n into $p before $c
+? AppendNode($n, $p)
+  the result of appending $n to $p
+? PreRemove($c, $p)
+  the result of pre-removing $c from $p
+NewNode($i, $d.[[Realm]], $d)
+  a new node that implements $i, in $d:single's relevant realm, with its node document set to $d
+NewNode($i, $r)
+  a new node that implements $i, in $r
+CreateANode($i, $d)
+  the result of creating a node that implements $i, given $d
+CreateATextNode($d, $s)
+  the result of creating a text node given $d and $s
+AsciiLowercase($s)
+  $s in ASCII lowercase
+CreateAnElement($a, $b, $c, $d, $e, $f, $g)
+  the result of creating an element given $a, $b, $c, $d, $e, $f, and $g
+CreateAnElementInternal($a, $b, $c, $d, $e, $f, $g, $h)
+  the result of creating an element internal given $a, $b, $c, $d, $e, $f, $g, and $h
+LookUpACustomElementRegistry($n)
+  the result of looking up a custom element registry given $n
+LookUpACustomElementDefinition($a, $b, $c, $d)
+  the result of looking up a custom element definition given $a, $b, $c, and $d
+EffectiveGlobalCustomElementRegistry($r)
+  $r:single's effective global custom element registry
+ElementInterface($l, $n)
+  the element interface for $l and $n
+CreateAnAttribute($a, $b, $c, $d, $e)
+  the result of creating an attribute given $a, $b, $c, $d, and $e
+GetAnAttributeByNamespace($a, $b, $c)
+  the result of getting an attribute given $a, $b, and $c
+GetAnAttributeByName($a, $b)
+  the result of getting an attribute given $a and $b
+QualifiedName($x)
+  $x:single's qualified name
+HTMLUppercasedQualifiedName($x)
+  $x:single's HTML-uppercased qualified name
+FirstAttributeNamed($e, $q)
+  the first attribute in $e:single's attribute list whose qualified name is $q; otherwise null
+  the first attribute in $e:single's attribute list whose qualified name is $q, and null otherwise {and-null}
+AttributeWith($e, $n, $l)
+  the attribute in $e:single's attribute list whose namespace is $n and local name is $l, if any; otherwise null
+GetTrustedTypeCompliantAttributeValue($a, $b, $c, $d)
+  the result of calling get trusted type compliant attribute value with $a, $b, $c, and $d
+@var(thisInterface)
+  this interface
+InnerEventCreationSteps($i, $r, $t, $d)
+  the result of running the inner event creation steps with $i, $r, $t, and $d
+UnsafeSharedCurrentTime()
+  now
+  the time of the occurrence that the event is signaling {occurrence}
+TheObjectOfAnEvent($i, $r)
+  the result of creating a new object using $i. If $r is non-null, then use that realm; otherwise, use the default behavior defined in Web IDL
+RelativeHighResolutionCoarseTime($t, $g)
+  the relative high resolution coarse time given $t and $g
+event listener { [[type]]: $t, [[callback]]: $c, [[capture]]: $u, [[passive]]: $p, [[once]]: $o, [[signal]]: $s, [[removed]]: false }
+  an event listener whose type is $t, callback is $c, capture is $u, passive is $p, once is $o, and signal is $s
+ItemPreceding($x, $xs)
+  the event path item preceding $x in $xs
+CallbackGlobal($x.[[callback]])
+  $x callback's associated realm's global object
+  $x:single's callback's corresponding JavaScript object's associated realm's global object {corresponding}
+StartRecordingTaskTime($t.[[Realm]].[[HostDefined]])
+  the result of calling start recording task time if needed given $t:single's relevant settings object
+TheInterface("Event")
+  `Event`
+TheInterface("Attr")
+  `Attr`
+TheInterface("Text")
+  `Text`
+TheInterface("MouseEvent")
+  `MouseEvent`
+TheInterface("PointerEvent")
+  `PointerEvent`
+CreateAnEvent($c, $t.[[Realm]])
+  the result of creating an event given $c, in the relevant realm of $t
+Dispatch($e, $t, legacyTargetOverrideFlag)
+  the result of dispatching $e at $t, with _legacyTargetOverrideFlag_ set if set
+Retarget($a, $b)
+  the result of retargeting $a against $b
+GetTheParent($x, $e)
+  the result of invoking $x:single's get the parent with $e
+Root($x)
+  $x:single's root
+RootOfARange($x)
+  $x:single's ⟦root⟧(dom#concept-range-root) {root-of-a-range}
+the item in #reverse($xs) satisfying (item.[[shadow-adjusted target]] is not null)
+  the last event path item in $xs whose shadow-adjusted target is non-null
+InnerInvoke($e, $l, $p, $t, legacyOutputDidListenersThrowFlag)
+  the result of running inner invoke with $e, $l, $p, $t, and _legacyOutputDidListenersThrowFlag_ if given
+Dispatch($e, $t)
+  the result of dispatching $e to $t
+FlattenOptions($o)
+  the result of flattening $o
+FlattenMoreOptions($o)
+  the result of flattening more $o
+DefaultPassiveValue($t, $e)
+  the default passive value given $t and $e
+#listLength(NodesRepresentedBy(thisObject))
+  the number of nodes represented by the collection
+TheListWithQualifiedName($r, $q)
+  the list of elements with qualified name $q for $r
+TheListWithNamespaceAndLocalName($r, $n, $l)
+  the list of elements with namespace $n and local name $l for $r
+TheListWithClassNames($r, $c)
+  the list of elements with class names $c for $r
+OrderedSetParser($x)
+  the result of running the ordered set parser on $x
+TheSerializeSteps(thisObject)
+  the result of running this's serialize steps
+SplitOnASCIIWhitespace($x)
+  the result of splitting $x on ASCII whitespace
+« »
+  a new ordered set {ordered}
+
+[test]
+AreEqualNodes($a, $b) is true
+  $a ⟦equals⟧(dom#concept-node-equals) $b {equals-a-node}
+IsInclusiveAncestor($a, $b) is true
+  $a is an inclusive ancestor of $b
+IsInclusiveAncestor($a, $b) is false
+  $a is not an inclusive ancestor of $b
+IsInclusiveDescendant($a, $b) is true
+  $a is an inclusive descendant of $b
+$x is not an Object with slot [[ShadowRoot]]
+  $x is not a shadow root
+$x is an Object with slot [[Attr]]
+  $x is an attribute
+$x is not an Object with slot [[Attr]]
+  $x is not an attribute
+$c.[[parent]] is not $p
+  $c is not a child of $p
+IsPartiallyContained($n, $r) is true
+  $n is partially contained in $r
+not #isEmpty($n.[[children]])
+  $n has a child {child}
+some x in $xs satisfies (x is an Object with slot [[DocumentType]])
+  any member of $xs is a doctype {member-doctype}
+$x is not an Object with slot [[Document]]
+  $x is not a document
+$x is an Object with slot [[Document]]
+  $x is a document
+$x is an Object with slot [[DocumentType]]
+  $x is a doctype
+$x is an Object with slot [[Element]]
+  $x is an element
+IsHostIncludingInclusiveAncestor($a, $b) is true
+  $a is a host-including inclusive ancestor of $b
+not some c in $n.[[children]] satisfies (c is an Object with slot [[Element]])
+  $n has no element child
+IsConnected($x) is true
+  $x is connected
+IsCustom($x) is true
+  $x is custom
+IsAssigned($x) is true
+  $x is assigned
+IsAValidCustomElementName($x) is true
+  $x is a valid custom element name
+IsAnHTMLDocument($x) is true
+  $x is an HTML document
+IsAGlobalCustomElementRegistry($r) is true
+  $r is a global custom element registry
+IsAValidElementLocalName($n) is false
+  $n is not a valid element local name
+IsAValidAttributeLocalName($n) is false
+  $n is not a valid attribute local name
+Inherits($i, "Document") is false
+  $i is neither `Document` nor an interface that inherits from `Document`
+Inherits($i, "Document") is true
+  $i is `Document` or an interface that inherits from `Document`
+not #isEmpty($x.[[children]])
+  $x has children
+HasASlot($n) is true
+  $n has an inclusive descendant that is a slot
+FirstAttributeNamed($x, $q) is not null
+  $x has an attribute whose qualified name is $q
+not some l in $t.[[event listener list]] satisfies (l.[[type]] is $e.[[type]] and SameCallback(l.[[callback]], $e.[[callback]]) is true and l.[[capture]] is $e.[[capture]])
+  $t:single's event listener list does not contain an event listener whose type is $e:single's type, callback is $e:single's callback, and capture is $e:single's capture
+$x is an Object with slot [[Node]]
+  $x is a node
+$x is an Object with slot [[$i]]
+  $x is a(n) `$i` object
+  $x is a(n) `$i` node {node}
+IsSlot($x) is true
+  $x is a slot
+IsSlottable($x) is true
+  $x is a slottable
+$x is an Object with slot [[ShadowRoot]]
+  $x is a shadow root
+TheActivationBehaviorOf($x) is not null
+  $x has activation behavior
+TheLegacyPreActivationBehaviorOf($x) is not null
+  $x has legacy-pre-activation behavior
+TheLegacyCanceledActivationBehaviorOf($x) is not null
+  $x has legacy-canceled-activation behavior
+IsShadowIncludingInclusiveAncestor($a, $b) is true
+  $a is a shadow-including inclusive ancestor of $b
+$x is a Boolean
+  $x is a boolean
+IsAborted($s) is true
+  $s is aborted
+
+[both]
+not ($x is an Object with slot [[$a]] or $x is an Object with slot [[$b]] or $x is an Object with slot [[$c]])
+  $x is not a(n) `$a`, `$b`, or `$c` node
+not ($x is an Object with slot [[$a]] or $x is an Object with slot [[$b]] or $x is an Object with slot [[$c]] or $x is an Object with slot [[$d]])
+  $x is not a(n) `$a`, `$b`, `$c`, or `$d` node
+$x is not null and $x.[[parent]] is not $y
+  $x is non-null and its parent is not $y
+IsSlottable($x) is true and IsAssigned($x) is true
+  $x is a slottable and is assigned
+Root($p) is an Object with slot [[ShadowRoot]] and IsSlot($p) is true and #isEmpty($p.[[assigned nodes]])
+  $p:single's root is a shadow root, and $p is a slot whose assigned nodes is the empty list
+IsShadowHost($p) is true and $p.[[shadow root]].[[slot assignment]] is "named" and IsSlottable($n) is true
+  $p is a shadow host whose shadow root's slot assignment is *"named"* and $n is a slottable
+$x.[[namespace]] is "http://www.w3.org/1999/xhtml" and IsAnHTMLDocument($x.[[node document]]) is true
+  $x is in the HTML namespace and its node document is an HTML document
+$n is "http://www.w3.org/1999/xhtml" and (IsAValidCustomElementName($l) is true or $i is not null)
+  $n is the HTML namespace, and either $l is a valid custom element name or $i is non-null
+$d is not null and $d.[[name]] is not $d.[[local name]]
+  $d is non-null, and $d:single's name is not equal to its local name (i.e., $d represents a customized built-in element)
+$x is not null and IsAborted($x) is true
+  $x is non-null and is aborted
+$x is an Object with slot [[Node]] and Root($x) is an Object with slot [[ShadowRoot]]
+  $x is a node and its root is a shadow root
+$x is an Object with slot [[ShadowRoot]] and $x.[[mode]] is "closed"
+  $x is a shadow root whose mode is *"closed"*
+IsInAShadowTree($i.[[shadow-adjusted target]]) is true or IsInAShadowTree($i.[[relatedTarget]]) is true or some t in $i.[[touch target list]] satisfies (IsInAShadowTree(t) is true)
+  $i:single's shadow-adjusted target, $i:single's relatedTarget, or an `EventTarget` object in $i:single's touch target list is a node whose root is a shadow root
+
+
+[either]
+$x is an Object with slot [[$a]] or $x is an Object with slot [[$b]]
+  $x is a(n) `$a` or `$b` node
+ElementChildCount($n) > 1 or some c in $n.[[children]] satisfies (c is an Object with slot [[Text]])
+  $n has more than one element child or has a `Text` node child
+not #isEmpty($a) or not #isEmpty($b)
+  either $a or $b is not empty
+$e.[[dispatch flag]] is true or $e.[[initialized flag]] is false
+  $e:single's dispatch flag is set, or if its initialized flag is not set
+IsWindowOfInactiveDocument($a) is true or IsWindowOfInactiveDocument($b) is true
+  $a or $b is a `Window` object whose associated `Document` is not fully active
+
+[step]
+perform ? SetTheStart($r, $n, $o)
+  set the start of $r to boundary point ($n, $o)
+perform ? SetTheEnd($r, $n, $o)
+  set the end of $r to boundary point ($n, $o)
+perform UpdateSteps(thisObject)
+  run the update steps
+perform RunTheAbortSteps($s)
+  run the abort steps for $s
+perform RunTheAttributeChangeSteps($e, $n, $o, $v, $s)
+  run the attribute change steps for $e, $n, $o, $v, and $s {for}
+perform RunTheMovingSteps($n, $a, $r)
+  run the moving steps with $n, $a, and $r
+perform StringReplaceAll($s, $n)
+  string replace all with $s within $n
+perform ? EnsurePreInsertValidity($a, $b, $c, $d)
+  ensure pre-insert validity given $a, $b, $c, and $d
+return ? PreInsert($n, $p, $c)
+  pre-insert $n into $p before $c
+perform AppendAChild($n, $p)
+  ⟦append⟧(infra#set-append) $n to $p:single's children
+set $x.[[reference]] = ANodePointer($n, $b)
+  set $x:single's reference to ($n, $b)
+set $x.[[candidate reference]] = ANodePointer($n, $b)
+  set $x:single's candidate reference to ($n, $b)
+perform InsertAChild($n, $p, $i)
+  insert $n into $p:single's children before $i
+perform RemoveAllChildren($p, true)
+  remove all $p:single's children, in tree order, with suppressObservers set to true
+perform RemoveAllChildren(node, true)
+  remove its children with suppressObservers set to true {its}
+perform RemoveAnAttribute(attr)
+  remove _attr_
+perform QueueATreeMutationRecord($x, $a, $b, $c, $d)
+  queue a tree mutation record for $x with $a, $b, $c, and $d
+perform QueueAMutationRecord($t, $e, $a, $b, $c, $d, $f, $g, $h)
+  queue a mutation record of $t for $e with $a, $b, $c, $d, $f, $g, and $h
+set range.[[start]] = « StartNode(range), StartOffset(range) + $n »
+  increase its start offset by $n
+set range.[[end]] = « EndNode(range), EndOffset(range) + $n »
+  increase its end offset by $n
+set range.[[start]] = « StartNode(range), $n »
+  set its start offset to $n
+set range.[[end]] = « EndNode(range), $n »
+  set its end offset to $n
+set range.[[start]] = « StartNode(range), StartOffset(range) + $a - $b »
+  increase its start offset by $a and decrease it by $b
+set range.[[end]] = « EndNode(range), EndOffset(range) + $a - $b »
+  increase its end offset by $a and decrease it by $b
+perform Adopt($n, $d)
+  adopt $n into $d
+perform AssignASlot($n)
+  assign a slot for $n
+perform SignalASlotChange($p)
+  run signal a slot change for $p
+perform AssignSlottablesForATree($r)
+  run assign slottables for a tree with $r
+perform AssignSlottables($s)
+  run assign slottables for $s
+perform EnqueueACustomElementCallbackReaction($e, $n, $a)
+  enqueue a custom element callback reaction with $e, callback name $n, and $a
+perform EnqueueACustomElementUpgradeReaction($e, $d)
+  enqueue a custom element upgrade reaction given $e and $d
+perform RunTheInsertionSteps($n)
+  run the insertion steps with $n
+perform RunThePostConnectionSteps($n)
+  run the post-connection steps with $n
+perform RunTheChildrenChangedSteps($n)
+  run the children changed steps for $n
+perform RunTheRemovingSteps($n, $p)
+  run the removing steps with $n and $p
+perform RunTheAdoptingSteps($n, $d)
+  run the adopting steps with $n and $d
+perform RunTheAttributeChangeSteps($e, $n, $o, $v, $s)
+  run the attribute change steps with $e, $n, $o, $v, and $s
+perform RunTheNodeIteratorPreRemoveSteps($n, $i)
+  run the `NodeIterator` pre-remove steps given $n and $i
+perform AddTransientRegisteredObservers($n, $p)
+  add transient registered observers given $n and $p
+perform RemoveAChild($n, $p)
+  remove $n from its $p:single's children
+perform ReplaceAll($n, $p)
+  replace all with $n within $p
+perform SetNodeDocumentOfAttributes($e, $d)
+  set the node document of each attribute in $e:single's attribute list to $d
+perform HandleAttributeChanges($a, $e, $o, $v)
+  handle attribute changes for $a with $e, $o, and $v
+perform ChangeAnAttribute($a, $v)
+  change $a to $v
+perform AppendAnAttribute(attribute, thisObject)
+  append _attribute_ to this
+perform AppendAnAttribute(CreateAnAttribute($a, $b, $c, $d, $f), $e)
+  append the result of creating an attribute given $a, $b, $c, $d, and $f to $e
+perform RemoveAnAttributeByName($q, $e)
+  remove an attribute given $q and $e
+set $n.[[data]] = #stringConcat(#substring($n.[[data]], 0, $o), $d, #substringFrom($n.[[data]], $o))
+  insert $d into $n:single's data after $o code units
+set $n.[[data]] = #stringConcat(#substring($n.[[data]], 0, $o), #substringFrom($n.[[data]], $o + $c))
+  starting from $o code units, remove $c code units from $n:single's data
+perform UpdateAttributesFromData($n)
+  update attributes from data given $n
+perform SetTheCanceledFlag($e)
+  set the canceled flag with $e
+perform InitializeEvent($e, $t, $b, $c)
+  initialize $e with $t, $b, and $c
+perform RunTheEventConstructingSteps($e, $d)
+  run the event constructing steps with $e and $d
+#append(event path item { [[invocation target]]: $a, [[invocation-target-in-shadow-tree]]: $b, [[shadow-adjusted target]]: $c, [[relatedTarget]]: $d, [[touch target list]]: $e, [[root-of-closed-tree]]: $f, [[slot-in-closed-tree]]: $g }, $xs)
+  ⟦append⟧(infra#list-append) a new event path item to $xs whose invocation target is $a, invocation-target-in-shadow-tree is $b, shadow-adjusted target is $c, relatedTarget is $d, touch target list is $e, root-of-closed-tree is $f, and slot-in-closed-tree is $g
+perform RecordTimingInfoForEventListener($e, $l)
+  record timing info for event listener given $e and $l
+perform ReportAnException($x, $g)
+  report $x for $g
+perform $f.()
+  run $f
+perform InitializeAttributes($e, attributes)
+  initialize any other IDL attributes of $e as described in the invocation of this algorithm
+perform AppendToAnEventPath($a, $b, $c, $d, $e, $f)
+  append to an event path with $a, $b, $c, $d, $e, and $f
+perform InvokeListeners($i, $e, $p, legacyOutputDidListenersThrowFlag)
+  invoke with $i, $e, $p, and _legacyOutputDidListenersThrowFlag_ if given
+perform InnerInvoke($e, $l, $p, $t, legacyOutputDidListenersThrowFlag)
+  inner invoke with $e, $l, $p, $t, and _legacyOutputDidListenersThrowFlag_ if given
+perform RunTheLegacyPreActivationBehaviorOf($x)
+  run $x's legacy-pre-activation behavior
+perform RunTheActivationBehaviorOf($x, $e)
+  run $x's activation behavior with $e
+perform RunTheLegacyCanceledActivationBehaviorOf($x)
+  run $x's legacy-canceled-activation behavior
+return ThrowCompletion(NewDOMException("$n"))
+  throw a(n) *"$n"* `DOMException`
+perform AddAnEventListener($t, $l)
+  add an event listener with $t and $l
+perform RemoveAnEventListener($t, $l)
+  remove an event listener with $t and $l
+  remove an event listener given $t and $l {given}
+
+[line]
+if $x is an Object with slot [[$a]] then
+  If the interface $x implements is `$a`: {interface}
+else if $x is an Object with slot [[$a]] then
+  Otherwise, if the interface $x implements is `$a`: {interface}
+else if $x is an Object with slot [[$a]] or $x is an Object with slot [[$b]] then
+  Otherwise, if $x ↪ `$a` ↪ `$b`: {cases}
+if $x is an Object with slot [[$a]] or $x is an Object with slot [[$b]] then
+  If $x ↪ `$a` ↪ `$b`:
+if $x is an Object with slot [[$a]] then
+  If $x ↪ `$a`: {case}
+else if $x is an Object with slot [[$a]] then
+  Otherwise, if $x ↪ `$a`: {case}
+else if $x is an Object with slot [[Text]] and $x is not an Object with slot [[CDATASection]] then
+  Otherwise, if $x ↪ An exclusive `Text` node:
+return $e
+  $e:Expr. {value}
+  $e. {value-lower}
+return 1
+  `ELEMENT_NODE` (1) {node-type}
+return 2
+  `ATTRIBUTE_NODE` (2); {node-type}
+return 3
+  `TEXT_NODE` (3); {node-type}
+return 4
+  `CDATA_SECTION_NODE` (4); {node-type}
+return 7
+  `PROCESSING_INSTRUCTION_NODE` (7); {node-type}
+return 8
+  `COMMENT_NODE` (8); {node-type}
+return 9
+  `DOCUMENT_NODE` (9); {node-type}
+return 10
+  `DOCUMENT_TYPE_NODE` (10); {node-type}
+return 11
+  `DOCUMENT_FRAGMENT_NODE` (11). {node-type}
+perform ? SetTextContent($n, NullToEmptyString(givenValue))
+  , if the given value is null, act as if it was the empty string instead, and then run set text content with $n and the given value.
+return FirstDescendantWithID($n, $i)
+  Return the first element, in tree order, within $n:single's descendants, whose ID is $i; otherwise, if there is no such element, null.
+if some c in $p.[[children]] satisfies (c is an Object with slot [[Element]] and $x does not contain c) or $c is not null and DoctypeIsFollowing($c) is true or $c is an Object with slot [[DocumentType]] and $x does not contain $c then $s
+  If any of the following are true: • $p has an element child that $x does not contain; • $c is non-null and a doctype is following $c; or • $c is a doctype that $x does not contain, then $s.
+if some c in $p.[[children]] satisfies (c is an Object with slot [[DocumentType]] and $x does not contain c) or $c is not null and ElementIsPreceding($c) is true or $c is null and some c in $p.[[children]] satisfies (c is an Object with slot [[Element]] and $x does not contain c) then $s
+  If any of the following are true: • $p has a doctype child that $x does not contain; • $c is non-null and an element is preceding $c; or • $c is null and $p has an element child that $x does not contain, then $s.
+for each range in LiveRanges() satisfying (StartNode(range) is $p and StartOffset(range) > $i)
+  For each live range whose start node is $p and start offset is greater than $i:
+for each range in LiveRanges() satisfying (EndNode(range) is $p and EndOffset(range) > $i)
+  For each live range whose end node is $p and end offset is greater than $i:
+for each range in LiveRanges() satisfying (StartNode(range) is $p and StartOffset(range) > $i and StartOffset(range) <= $j)
+  For each live range whose start node is $p and start offset is greater than $i but less than or equal to $j:
+for each range in LiveRanges() satisfying (EndNode(range) is $p and EndOffset(range) > $i and EndOffset(range) <= $j)
+  For each live range whose end node is $p and end offset is greater than $i but less than or equal to $j:
+for each iterator in NodeIterators() satisfying (iterator.[[root]].[[node document]] is $n.[[node document]])
+  For each `NodeIterator` object _iterator_ whose root's node document is $n:single's node document:
+for each $x in $xs
+  For each _$x_ in $xs, in tree order: {in-tree-order}
+  For each _$x_ of $xs, in tree order: {of-tree-order}
+for each $x in ShadowIncludingInclusiveDescendants($n)
+  For each shadow-including inclusive descendant _$x_ of $n, in shadow-including tree order:
+  For each _$x_ of $n:single's shadow-including inclusive descendants, in shadow-including tree order: {of-descendants}
+for each $x in ShadowIncludingDescendants($n)
+  For each shadow-including descendant _$x_ of $n, in shadow-including tree order:
+let $x = « »
+  Let _$x_ be a list of nodes, initially « ».
+let ($a, $b) = ? FlattenElementCreationOptions($o, $d)
+  Let _$a_ and _$b_ be the result of flattening element creation options given $o and $d.
+if $x is an Object with slot [[ShadowRoot]] and ($x.[[custom element registry]] is null and $x.[[keep custom element registry null]] is false or IsAGlobalCustomElementRegistry($x.[[custom element registry]]) is true) then $s
+  If $x is a shadow root and if any of the following are true: • $x:single's custom element registry is null and $x:single's keep custom element registry null is false; or • $x:single's custom element registry is a global custom element registry, then $s.
+if $x.[[custom element registry]] is null and $x.[[keep custom element registry null]] is false or IsAGlobalCustomElementRegistry($x.[[custom element registry]]) is true then
+  If any of the following are true: • $x:single's custom element registry is null and $x:single's keep custom element registry null is false; or • $x:single's custom element registry is a global custom element registry, then:
+if $x.[[custom element registry]] is not null or $x.[[parent]] is null or IsAnExclusiveDocumentFragment($x.[[parent]]) is true then $s
+  If $x:single's custom element registry is non-null, $x:single's parent is null, or $x:single's parent is an exclusive `DocumentFragment` node, then $s.
+set $e.[[namespace]] = $n; set $e.[[namespace prefix]] = $p; set $e.[[local name]] = $l; set $e.[[custom element registry]] = $r; set $e.[[custom element state]] = $s; set $e.[[custom element definition]] = null; set $e.[[is value]] = $i
+  Set $e:single's namespace to $n, namespace prefix to $p, local name to $l, custom element registry to $r, custom element state to $s, custom element definition to null, and `is` value to $i.
+set $e.[[namespace]] = $n; set $e.[[namespace prefix]] = $p; set $e.[[local name]] = $l; set $e.[[value]] = $v
+  Set $e:single's namespace to $n, namespace prefix to $p, local name to $l, and value to $v.
+if $c then $s; return ~unused~
+  If $c, then $s, and then return.
+  If $c, then $s and return. {and}
+$s; return undefined
+  $s:Step, and then return undefined.
+let $x = ? RunSteps(closure())
+  Let _$x_ be the result of running these steps:
+perform InitializeTheAttribute($e, $m, $v)
+  If $e has an attribute whose identifier is $m, then initialize that attribute to $v.
+if some l in $t.[[event listener list]] satisfies (l.[[type]] is $y and SameCallback(l.[[callback]], $c) is true and l.[[capture]] is $u) then perform RemoveAnEventListener($t, the l in $t.[[event listener list]] satisfying (l.[[type]] is $y and SameCallback(l.[[callback]], $c) is true and l.[[capture]] is $u))
+  If $t:single's event listener list contains an event listener whose type is $y, callback is $c, and capture is $u, then remove an event listener with $t and that event listener.
+let $d = DefaultEventInit($i)
+  Let _$d_ be the result of converting the JavaScript value undefined to the dictionary type accepted by $i:single's constructor. (This dictionary type will either be `EventInit` or a dictionary that inherits from it.)
+if $type is one of ("touchstart", "touchmove", "wheel", "mousewheel") and IsAWindowOrItsOutermostNodes($t) is true then return true
+  Return true if all of the following are true: • $type is one of *"touchstart"*, *"touchmove"*, *"wheel"*, or *"mousewheel"*. • $t is a `Window` object, or is a node whose node document is $t, or is a node whose node document's document element is $t, or is a node whose node document's body element is $t.
+if $t is an Object with slot [[ServiceWorkerGlobalScope]] and $t.[[service worker]].[[script resource]].[[has ever been evaluated flag]] is true and IsTheTypeOfAServiceWorkerEvent($l.[[type]]) is true then perform ReportAWarningToTheConsole("this might not give the expected results")
+  If $t is a `ServiceWorkerGlobalScope` object, its service worker's script resource's has ever been evaluated flag is set, and $l:single's type matches the `type` attribute value of any of the service worker events, then report a warning to the console that this might not give the expected results.
+if $t is an Object with slot [[ServiceWorkerGlobalScope]] and $t.[[service worker]].[[set of event types to handle]] contains $l.[[type]] then perform ReportAWarningToTheConsole("this might not give the expected results")
+  If $t is a `ServiceWorkerGlobalScope` object and its service worker's set of event types to handle contains $l:single's type, then report a warning to the console that this might not give the expected results.
+if $s is not null then perform AddAnAbortAlgorithm(closure(), $s)
+  If $s is non-null, then add the following abort steps to it:
+@foreachif($x, $xs, @is(@field(@var($x), removed), @false()))
+  For each _$x_ of $xs, whose removed is false:
+if LegacyEventType($e.[[type]]) is ~empty~ then return ~unused~ else set $e.[[type]] = LegacyEventType($e.[[type]])
+  If $e:single's `type` attribute value is a match for any of the strings in the first column in the following table, set $e:single's `type` attribute value to the string in the second column on the same row as the matching string, and return otherwise. ‖ Event type ‖ Legacy event type ‖ | *"animationend"* | *"webkitAnimationEnd"* | | *"animationiteration"* | *"webkitAnimationIteration"* | | *"animationstart"* | *"webkitAnimationStart"* | | *"transitionend"* | *"webkitTransitionEnd"* |
+if CallAUserObjectsOperation($c, $n, $a, $t) throws $x then
+  Call a user object's operation with $c, $n, $a, and $t. If this throws an exception _$x_:
+if legacyOutputDidListenersThrowFlag is present then set legacyOutputDidListenersThrowFlag = true
+  Set _legacyOutputDidListenersThrowFlag_ if given.
+set $e.[[dispatch flag]] = false; set $e.[[stop propagation flag]] = false; set $e.[[stop immediate propagation flag]] = false
+  Unset $e:single's dispatch flag, stop propagation flag, and stop immediate propagation flag.
+set $e.[[stop propagation flag]] = false; set $e.[[stop immediate propagation flag]] = false; set $e.[[canceled flag]] = false
+  Unset $e:single's stop propagation flag, stop immediate propagation flag, and canceled flag.
+
+# Definitions.
+
+if A is not an Object with slot [[Node]] or Root(A) is not an Object with slot [[ShadowRoot]] or B is an Object with slot [[Node]] and IsShadowIncludingInclusiveAncestor(Root(A), B) is true then return A
+  If one of the following is true • _A_ is not a node • _A_'s root is not a shadow root • _B_ is a node and _A_'s root is a shadow-including inclusive ancestor of _B_ then return _A_.
+return Retarget(Root(A).[[host]], B)
+  Set _A_ to _A_'s root's host.
+let $m = « »
+  Let _$m_ be an empty map.
+let $n = InclusiveAncestors($t)
+  Let _$n_ be the inclusive ancestors of $t.
+for each registered in RegisteredObserversOf($n)
+  For each _node_ of $n, and then for each _registered_ of _node_'s registered observer list:
+for each observer in $m
+  For each _observer_ → _mappedOldValue_ of $m:
+perform QueueAMutationObserverMicrotask()
+  Queue a mutation observer microtask.
+assert not #isEmpty($a) or not #isEmpty($b)
+  Assert: either $a or $b is not empty.
+perform QueueAMutationRecord("childList", $t, null, null, null, $a, $r, $p, $n)
+  Queue a mutation record of *"childList"* for $t with null, null, null, $a, $r, $p, and $n.
+if #stringLength($n) is 0 then return false
+  If $n:single's length is 0, then return false.
+if IsAnASCIIAlpha(#numericValue(#codeUnitAt($n, 0))) is true then
+  If $n:single's 0th code point is an ASCII alpha:
+if ContainsAnyCodeUnitOf($n, « 9, 0xA, 0xC, 0xD, 0x20, 0, 0x2F, 0x3E ») is true then return false
+  If $n contains ASCII whitespace, U+0000 NULL, U+002F (/), or U+003E (>), then return false.
+if not (#numericValue(#codeUnitAt($n, 0)) is one of (0x3A, 0x5F) or #numericValue(#codeUnitAt($n, 0)) >= 0x80) then return false
+  If $n:single's 0th code point is not U+003A (:), U+005F (_), or in the range U+0080 to U+10FFFF, inclusive, then return false.
+if HasOnlyNameCodePoints($n) is false then return false
+  If $n:single's subsequent code points, if any, are not ASCII alphas, ASCII digits, U+002D (-), U+002E (.), U+003A (:), U+005F (_), or in the range U+0080 to U+10FFFF, inclusive, then return false.
+# Collections. A name or a namespace that is `*` matches any.
+
+return NodeAt(thisObject, $i)
+  Return the $i:single<sup>th</sup> node in the collection. If there is no $i:single<sup>th</sup> node in the collection, then the method must return null.
+  Return the $i:single<sup>th</sup> element in the collection. If there is no $i:single<sup>th</sup> element in the collection, then the method must return null. {element}
+let result = « »
+  Let _result_ be an empty list.
+for each element in NodesRepresentedBy(collection)
+  For each _element_ represented by the collection, in tree order:
+if ElementID(element) is not ~none~ and result does not contain ElementID(element) then #append(ElementID(element), result)
+  If _element_ has an ID which is not in _result_, append _element_'s ID to _result_.
+if element.[[namespace]] is "http://www.w3.org/1999/xhtml" and TheAttributeNamed(element, "name") is not null and TheAttributeNamed(element, "name").[[value]] is not "" and result does not contain TheAttributeNamed(element, "name").[[value]] then #append(TheAttributeNamed(element, "name").[[value]], result)
+  If _element_ is in the HTML namespace and has a `name` attribute whose value is neither the empty string nor is in _result_, append _element_'s `name` attribute value to _result_.
+return FirstElementWithIDOrName(thisObject, key)
+  Return the first element in the collection for which at least one of the following is true: • it has an ID which is _key_; • it is in the HTML namespace and has a `name` attribute whose value is _key_; or null if there is no such element.
+if qualifiedName is "*" then return DescendantElementsOf(root)
+  If _qualifiedName_ is U+002A (*), then return an `HTMLCollection` rooted at _root_, whose filter matches only descendant elements.
+else if IsAnHTMLDocument(root.[[node document]]) is true then return DescendantElementsNamedInHTML(root, qualifiedName)
+  Otherwise, if _root_'s node document is an HTML document, return an `HTMLCollection` rooted at _root_, whose filter matches the following descendant elements: • Whose namespace is the HTML namespace and whose qualified name is _qualifiedName_, in ASCII lowercase. • Whose namespace is not the HTML namespace and whose qualified name is _qualifiedName_.
+else return DescendantElementsNamed(root, qualifiedName)
+  Otherwise, return an `HTMLCollection` rooted at _root_, whose filter matches descendant elements whose qualified name is _qualifiedName_.
+if namespace is "" then set namespace = null
+  If _namespace_ is the empty string, then set it to null.
+if namespace is "*" and localName is "*" then return DescendantElementsWith(root, ~any~, ~any~)
+  If both _namespace_ and _localName_ are U+002A (*), then return an `HTMLCollection` rooted at _root_, whose filter matches descendant elements.
+if namespace is "*" then return DescendantElementsWith(root, ~any~, localName)
+  If _namespace_ is U+002A (*), then return an `HTMLCollection` rooted at _root_, whose filter matches descendant elements whose local name is _localName_.
+if localName is "*" then return DescendantElementsWith(root, namespace, ~any~)
+  If _localName_ is U+002A (*), then return an `HTMLCollection` rooted at _root_, whose filter matches descendant elements whose namespace is _namespace_.
+return DescendantElementsWith(root, namespace, localName)
+  Return an `HTMLCollection` rooted at _root_, whose filter matches descendant elements whose namespace is _namespace_ and local name is _localName_.
+if #isEmpty(classes) then return AnEmptyCollection(root)
+  If _classes_ is the empty set, return an empty `HTMLCollection`.
+return DescendantElementsWithClasses(root, classes)
+  Return an `HTMLCollection` rooted at _root_, whose filter matches descendant elements whose classes include every item in _classes_. The comparisons for the classes must be done in an ASCII case-insensitive manner if _root_'s node document's mode is *"quirks"*; otherwise in an identical to manner.
+perform AddToSet(token, tokens)
+  Append _token_ to _tokens_.
+return ChildrenOf(thisObject)
+  Return a `NodeList` rooted at this matching only children.
+return ElementChildrenOf(thisObject)
+  Return an `HTMLCollection` collection rooted at this matching only element children.
+
+[host]
+concept-node-insert-ext: host operation TheAlgorithmsOfAllTexts(purpose)
+dom-node-comparedocumentposition: host operation WasCreatedBefore(a, b)
+concept-event-create: host operation UnsafeSharedCurrentTime()
+
+[definitions]
+slot-name: field slot name
+slotable-name: field slottable name
+get-the-base-url: operation GetTheBaseURL(document)
+eventtarget-activation-behavior: operation TheActivationBehaviorOf(object)
+eventtarget-legacy-pre-activation-behavior: operation TheLegacyPreActivationBehaviorOf(object)
+eventtarget-legacy-canceled-activation-behavior: operation TheLegacyCanceledActivationBehaviorOf(object)
+concept-tree-inclusive-descendant: nothing
+concept-tree-inclusive-ancestor: nothing
+concept-range-bp-before: value ~before~
+concept-range-bp-equal: value ~equal~
+concept-range-bp-after: value ~after~
+concept-range-bp-position: operation PositionOfABoundaryPoint(nodeA, offsetA, nodeB, offsetB)
+concept-range-bp-set: nothing
+transient-registered-observer: thing transient registered observer
+concept-domtokenlist-validation: nothing
+concept-dtl-update: nothing
+concept-ordered-set-serializer: nothing
+concept-element-attributes-change-ext: nothing
+concept-node-move-ext: nothing
+html-document: nothing
+concept-slot: condition IsSlot(node)
+concept-tree-child: nothing
+concept-tree-following: condition IsFollowing(A, B)
+concept-tree-preceding: condition IsPreceding(A, B)
+concept-shadow-including-descendant: condition IsShadowIncludingDescendant(A, B)
+concept-supported-tokens: operation SupportedTokens(element, attributeName)
+concept-element-interface: operation ElementInterface(localName, namespace)

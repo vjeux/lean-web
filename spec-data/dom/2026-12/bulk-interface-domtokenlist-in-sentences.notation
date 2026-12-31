@@ -1,0 +1,19 @@
+clause dom-domtokenlist-length: The `length` getter steps are to
+
+  operation get DOMTokenList.length(thisObject)
+    return #listLength(thisObject.[[token set]])
+
+clause dom-domtokenlist-contains: The `contains`(_token_) method steps are to
+
+  operation DOMTokenList.contains(thisObject, token)
+    if Exists(thisObject.[[token set]], token) is true then return true else return false
+
+clause dom-domtokenlist-value: The `value` getter steps are to
+
+  operation get DOMTokenList.value(thisObject)
+    return TheSerializeSteps(thisObject)
+
+clause interface-domtokenlist/prose-2: The `value` setter steps are to
+
+  operation set DOMTokenList.value(thisObject, givenValue)
+    perform SetAnAttributeValue(thisObject.[[element]], thisObject.[[attribute name]], givenValue)

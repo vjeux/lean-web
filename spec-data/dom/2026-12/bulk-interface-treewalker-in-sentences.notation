@@ -1,0 +1,44 @@
+clause dom-treewalker-root: The `root` getter steps are to
+
+  operation get TreeWalker.root(thisObject)
+    return thisObject.[[root]]
+
+clause dom-treewalker-whattoshow: The `whatToShow` getter steps are to
+
+  operation get TreeWalker.whatToShow(thisObject)
+    return thisObject.[[whatToShow]]
+
+clause dom-treewalker-filter: The `filter` getter steps are to
+
+  operation get TreeWalker.filter(thisObject)
+    return thisObject.[[filter]]
+
+clause dom-treewalker-currentnode: The `currentNode` getter steps are to
+
+  operation get TreeWalker.currentNode(thisObject)
+    return thisObject.[[current]]
+
+clause interface-treewalker/prose-1: The `currentNode` setter steps are to
+
+  operation set TreeWalker.currentNode(thisObject, givenValue)
+    set thisObject.[[current]] = givenValue
+
+clause dom-treewalker-firstchild: The `firstChild()` method steps are to
+
+  operation TreeWalker.firstChild(thisObject)
+    perform ? TraverseChildren(thisObject, "first")
+
+clause dom-treewalker-lastchild: The `lastChild()` method steps are to
+
+  operation TreeWalker.lastChild(thisObject)
+    perform ? TraverseChildren(thisObject, "last")
+
+clause dom-treewalker-nextsibling: The `nextSibling()` method steps are to
+
+  operation TreeWalker.nextSibling(thisObject)
+    perform ? TraverseSiblings(thisObject, "next")
+
+clause dom-treewalker-previoussibling: The `previousSibling()` method steps are to
+
+  operation TreeWalker.previousSibling(thisObject)
+    perform ? TraverseSiblings(thisObject, "previous")

@@ -1,0 +1,49 @@
+clause dom-range-range: The `new Range()` constructor steps are to
+
+  operation new Range(thisObject)
+    set thisObject.[[start]] = « #currentRealm().[[GlobalObject]].[[associated Document]], 0 »; set thisObject.[[end]] = « #currentRealm().[[GlobalObject]].[[associated Document]], 0 »
+
+clause dom-range-commonancestorcontainer: The `commonAncestorContainer` getter steps are to
+
+  operation get Range.commonAncestorContainer(thisObject)
+    return GetTheCommonAncestor(thisObject)
+
+clause dom-range-setstart: The `setStart`(_node_, _offset_) method steps are to
+
+  operation Range.setStart(thisObject, node, offset)
+    perform ? SetTheStart(thisObject, node, offset)
+
+clause dom-range-setend: The `setEnd`(_node_, _offset_) method steps are to
+
+  operation Range.setEnd(thisObject, node, offset)
+    perform ? SetTheEnd(thisObject, node, offset)
+
+clause dom-range-collapse: The `collapse`(_toStart_) method steps are to,
+
+  operation Range.collapse(thisObject, toStart)
+    if toStart is true then set thisObject.[[end]] = thisObject.[[start]] else set thisObject.[[start]] = thisObject.[[end]]
+
+clause dom-range-selectnode: The `selectNode`(_node_) method steps are to
+
+  operation Range.selectNode(thisObject, node)
+    perform ? Select(node, thisObject)
+
+clause dom-range-extractcontents: The `extractContents()` method steps are to
+
+  operation Range.extractContents(thisObject)
+    return ? Extract(thisObject)
+
+clause dom-range-clonecontents: The `cloneContents()` method steps are to
+
+  operation Range.cloneContents(thisObject)
+    return ? CloneTheContents(thisObject)
+
+clause dom-range-insertnode: The `insertNode`(_node_) method steps are to
+
+  operation Range.insertNode(thisObject, node)
+    perform ? InsertInDom(node, thisObject)
+
+clause dom-range-detach: The `detach()` method steps are to
+
+  operation Range.detach(thisObject)
+    note "nothing"

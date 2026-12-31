@@ -1,0 +1,33 @@
+# What is missing here (spec 004 FR17, FR25): the steps that are left out, by algorithm and place, the operations that the algorithms
+# call and nothing defines, and the words of the text that neither a step nor a unit has. A run that gets to such a step or
+# operation stops and names it. `notation web lists` writes this list, and `gen --check` compares it.
+
+[operations]
+CurrentHighResolutionTime: Document.createEvent
+ElementInterfaceForAnElementWithName: ElementInterface
+ElementInterfaceInTheSVGNamespace: ElementInterface
+EnqueueACustomElementCallbackReaction: Adopt, HandleAttributeChanges, Insert, Move, Remove
+EnqueueACustomElementUpgradeReaction: CreateAnElement
+GetTrustedTypeCompliantAttributeValue: Element.setAttribute, Element.setAttributeNS, SetAnAttribute, SetAnExistingAttributeValue
+IsAValidCustomElementName: AttachAShadowRoot, CreateAnElement, IsAValidShadowHostName
+IsFullyActive: IsWindowOfInactiveDocument
+IsTheTypeOfAServiceWorkerEvent: AddAnEventListener
+LookUpACustomElementDefinition: AttachAShadowRoot, CreateAnElement
+LookUpACustomElementRegistry: Adopt, CreateAnElement, Document.importNode, FlattenElementCreationOptions
+MatchASelectorAgainstATree: ScopeMatchASelectorsString
+MatchASelectorAgainstAnElement: Element.closest, Element.matches, Element.webkitMatchesSelector
+ParseASelector: Element.closest, Element.matches, Element.webkitMatchesSelector, ScopeMatchASelectorsString
+QueueAGlobalTask: static AbortSignal.timeout
+QueueAMicrotask: QueueAMutationObserverMicrotask
+RecordTimingInfoForEventListener: InnerInvoke
+RelativeHighResolutionCoarseTime: InnerEventCreationSteps
+RelevantAgent: SignalASlotChange, new MutationObserver
+ReportAWarningToTheConsole: AddAnEventListener, RemoveAnEventListener
+ReportAnException: CreateAnElement, InnerInvoke
+RunStepsAfterATimeout: static AbortSignal.timeout
+SetAnEventHandlerIDLAttribute: set AbortSignal.onabort, set ShadowRoot.onslotchange
+StartRecordingTaskTimeIfNeeded: StartRecordingTaskTime
+TheBodyElement: IsAWindowOrItsOutermostNodes
+TheValueOfAnEventHandlerIDLAttribute: get AbortSignal.onabort, get ShadowRoot.onslotchange
+TryToUpgradeAnElement: Insert
+UpgradeAnElement: CreateAnElement

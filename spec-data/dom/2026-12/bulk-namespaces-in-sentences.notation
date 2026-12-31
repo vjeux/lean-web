@@ -1,0 +1,9 @@
+clause valid-namespace-prefix: A string is a valid namespace prefix if
+
+  operation IsAValidNamespacePrefix(string)
+    if #stringLength(string) >= 1 and ContainsAnyCodeUnitOf(string, « 9, 0xA, 0xC, 0xD, 0x20, 0, 0x2F, 0x3E ») is false then return true else return false
+
+clause valid-doctype-name: A string is a valid doctype name if
+
+  operation IsAValidDoctypeName(string)
+    if ContainsAnyCodeUnitOf(string, « 9, 0xA, 0xC, 0xD, 0x20, 0, 0x3E ») is false then return true else return false
