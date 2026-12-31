@@ -257,9 +257,18 @@ pub fn needs_counts(repo: &Repo, base: &str, is_counted: bool) -> Result<bool> {
     Ok(is_judged && (!is_counted || coverage::has_first_marks(repo, base)?))
 }
 
-/// What each commit has to say, by itself: `cargo xtask pre-push` asks for it too.
+/// What each commit has to say, by itself: `cargo xtask pre-push` asks for it too, with the form of the lines that say what it does besides writing units.
 pub fn check_named(repo: &Repo, base: &str, commits: &[Commit]) -> Result<Vec<Finding>> {
-    Ok(order_at(repo, base)?.map(|lanes| by_lanes(commits, &lanes).1).unwrap_or_default())
+    let of_lanes = order_at(repo, base)?.map(|lanes| by_lanes(commits, &lanes).1).unwrap_or_default();
+    Ok(of_lanes.into_iter().chain(without_a_form(commits)).collect())
+}
+
+/// The lines `Repair:`, `Unlocks:` and `Second-reading:` that don't have their form.
+fn without_a_form(commits: &[Commit]) -> Vec<Finding> {
+    let of = |commit: &Commit| {
+        Way::of(&commit.message).1.into_iter().map(|what| found(commit, what)).collect::<Vec<_>>()
+    };
+    commits.iter().flat_map(of).collect()
 }
 
 /// The commits of each lane, the oldest first, and what is wrong with how they name it.
@@ -1495,5 +1504,17 @@ mod tests {
         assert_eq!(handed.keys().collect::<Vec<_>>(), ["gpu", "media", "tooling"]);
         let wrong: Vec<&str> = findings.iter().map(|own| own.path.as_str()).collect();
         assert_eq!(wrong, ["commit 2", "commit 3", "commit 4", "commit 5", "commit 7"]);
+    }
+
+    /// spec 006 FR14, spec 002 FR15: a line without its form is found before a branch is handed over, and names its commit.
+    #[test]
+    fn lines_without_their_form_are_found_early() {
+        let commits = [
+            commit("1", "A\n\nRepair: a stream gave 3; av1, 7.2 says 4\nUnlocks: av1: a formula", &[]),
+            commit("2", "B\n\nRepair: a stream was 3, and is 4", &[]),
+            commit("3", "C\n\nSecond-reading: svg2, 202 units by machine", &[]),
+        ];
+        let wrong: Vec<String> = without_a_form(&commits).into_iter().map(|own| own.path).collect();
+        assert_eq!(wrong, ["commit 2", "commit 3"]);
     }
 }

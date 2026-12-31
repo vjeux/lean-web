@@ -21,15 +21,16 @@ use crate::suites::{self, Settings};
 use crate::tree::{self, Tree};
 use crate::{
     commits, counts, coverage, cycle, deps, fetch, files, generate, going, lake, large, layout, processes,
-    public_check, readmes, spec_check, specs, units_first,
+    public_check, readmes, spec_check, specs, units_first, words,
 };
 
-/// `cargo xtask pre-push`: everything fast, and a type check of every target.
+/// `cargo xtask pre-push`: everything fast, and a type check of every target. What a landing refuses in the words of a commit and in what was written for it is refused here: a landing has the commits of
+/// many lanes, and one that is wrong keeps all others from `main`.
 pub fn pre_push(repo: &Repo, args: &Args) -> Result<Verdict> {
     let base = base(repo, args)?;
     let mut steps = Steps::start();
     steps.step("format", || format(repo));
-    files_and_specs(repo, &base, false, &mut steps);
+    files_and_specs(repo, &base, &mut steps);
     // Before `deps`: what is generated imports too.
     steps.step("gen", || written(repo));
     steps.step("deps --external", || deps::check_present(repo));
@@ -38,13 +39,31 @@ pub fn pre_push(repo: &Repo, args: &Args) -> Result<Verdict> {
     } else {
         steps.step("public-check", || public_check::check_since(repo, &base));
     }
+    steps.step("words", || words::check(repo, &base).map(said_without));
     steps.step("rust: every target checks", || clippy(repo));
+    // They read the specs, the pages, the modules and the manifests, so that a list which lacks something new is found here.
+    steps.step("rust: tests of the tools", || tests_of_tools(repo));
     steps.step("lean: every library builds", || lake::build_all(repo));
+    // They need what is built. As in a landing, but of a text that is not here nobody can say more here.
+    let changed = reach::since(repo, &base, changed(repo, &base)?)?;
+    let (tree, modules) = (Tree::load(repo)?, modules::present(repo)?);
+    let generated = generate::not_committed(&tree, &changed.generators, &modules)?;
+    let plan = Map::load(repo)?.plan(&changed, &generated, &modules)?;
+    let examples = readmes::of_plan(&tree, &changed, &|module| plan.reaches(module));
+    if !examples.is_empty() {
+        steps.step("readmes", || readmes::hold(repo, &tree, &examples, false));
+    }
     Ok(steps.finish("pre-push", None))
 }
 
-/// The checks that only read what is committed. Only what lands has been read by somebody else.
-fn files_and_specs(repo: &Repo, base: &str, is_landing: bool, steps: &mut Steps) {
+/// The verdict of `words`, once it has said which texts it went without.
+fn said_without((verdict, without): (Verdict, Option<String>)) -> Verdict {
+    without.into_iter().for_each(|without| println!("{without}"));
+    verdict
+}
+
+/// The checks that only read what is committed.
+fn files_and_specs(repo: &Repo, base: &str, steps: &mut Steps) {
     steps.step("files and commits", || {
         let tree = Tree::load(repo)?;
         let mut findings = files::check_repo(repo, &tree)?;
@@ -56,10 +75,8 @@ fn files_and_specs(repo: &Repo, base: &str, is_landing: bool, steps: &mut Steps)
         findings.extend(spec_check::check_renamed(repo, base, &tree, &messages.join("\n"))?);
         findings.extend(large::check(repo, base, &tree)?);
         findings.extend(going::check(repo, base, &tree, &commits)?);
-        if is_landing {
-            findings.extend(commits::check_read(&commits, &Lanes::of(repo)?.names()));
-            findings.extend(commits::check_requirements(&commits, &specs));
-        }
+        findings.extend(commits::check_read(&commits, &Lanes::of(repo)?.names()));
+        findings.extend(commits::check_requirements(&commits, &specs));
         let verdict = tree::report("files and commits", &mut findings);
         println!("{} files, {} commits since {base}", tree.files.len() + tree.binary.len(), commits.len());
         if !commits::is_rebased(repo)? {
@@ -93,6 +110,13 @@ fn clippy(repo: &Repo) -> Result<Verdict> {
     cargo(repo, CLIPPY)
 }
 
+/// The tests of `cargo xtask`, as a landing runs them when no crate is another one.
+fn tests_of_tools(repo: &Repo) -> Result<Verdict> {
+    let mut command = Command::new(std::env::current_exe().context("finding this program")?);
+    command.args(TESTS_OF_TOOLS).current_dir(&repo.root).env("CARGO_MANIFEST_DIR", repo.path("xtask"));
+    Ok(Verdict::pass_if(repo::run(&mut command)?))
+}
+
 /// The longest everything a landing waits for may take (spec 002 FR10).
 const LANDING_LIMIT: Duration = Duration::from_secs(5 * 60);
 
@@ -114,11 +138,10 @@ pub fn full_check(repo: &Repo, args: &Args) -> Result<Verdict> {
 /// `cargo xtask full-check --landing`: what the change can affect, in under five minutes.
 fn landing(repo: &Repo, args: &Args) -> Result<Verdict> {
     let base = base(repo, args)?;
-    let text = std::fs::read_to_string(repo.path(MAP)).with_context(|| format!("reading {MAP}"))?;
-    let map = Map::read(&text)?;
+    let map = Map::load(repo)?;
     let changed = reach::since(repo, &base, changed(repo, &base)?)?;
     let mut steps = Steps::start();
-    files_and_specs(repo, &base, true, &mut steps);
+    files_and_specs(repo, &base, &mut steps);
     // Before `deps`, and before what a change reaches: what is generated imports too, and whatever comes after looks at what stands there now.
     if steps.step("gen", || written(repo)) != Ended::Passed {
         return Ok(steps.finish("full-check --landing", Some(LANDING_LIMIT)));
@@ -648,6 +671,10 @@ impl Plan {
 }
 
 impl Map {
+    fn load(repo: &Repo) -> Result<Map> {
+        Map::read(&std::fs::read_to_string(repo.path(MAP)).with_context(|| format!("reading {MAP}"))?)
+    }
+
     fn read(text: &str) -> Result<Map> {
         toml::from_str(text).with_context(|| format!("reading {MAP}"))
     }
