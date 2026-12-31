@@ -5,10 +5,10 @@
 //! - `LEAN_WEB_MUTATION=<number>`: it makes this one, from its start to its end.
 //! - `LEAN_WEB_REACHED=<file>`: it adds a line there with the number of each place that it comes to, once, before it answers. What it comes to while it starts, every run comes to.
 //!
-//! So a run is asked for the places that it comes to, once, in a program of its own; and then each mutation is asked the runs that come to its place, those that take least first, until one does not pass that passes without it.
+//! So a run is asked for the places that it comes to, once, in a program of its own; and then each mutation is asked the runs that come to its place, the shortest of each directory first, until one does not pass that passes without it.
 //! That is the only way in which one is noticed: Lean that does not type any more is no program, and what no run comes to was never tried.
 
-use std::collections::{BTreeMap, BinaryHeap};
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Mutex, PoisonError};
@@ -156,8 +156,24 @@ struct Passed {
     megabytes: u64,
 }
 
-/// The runs that come to a place: those that take least, each with how long, and how many there are.
-type Reaching = (BinaryHeap<(Duration, usize)>, usize);
+/// The runs that come to a place.
+type Reaching = Vec<u32>;
+
+/// In which order the runs that come to a place are asked. The tests of a directory are much alike, so the shortest run of each directory comes first, and then the second of each: what a hundred
+/// runs of one do not notice, one of another can.
+fn in_turns(runs: Vec<u32>, directory: &[u32], took: &dyn Fn(usize) -> Duration) -> Vec<usize> {
+    let mut own: BTreeMap<u32, Vec<usize>> = BTreeMap::new();
+    for run in runs {
+        own.entry(directory[run as usize]).or_default().push(run as usize);
+    }
+    let mut turns = Vec::new();
+    for mut runs in own.into_values() {
+        runs.sort_by_key(|run| took(*run));
+        turns.extend(runs.into_iter().enumerate());
+    }
+    turns.sort_by_key(|(turn, run)| (*turn, took(*run)));
+    turns.into_iter().map(|(_, run)| run).collect()
+}
 
 /// Try these mutations on the runs of a suite that its expectations say pass, each on at most so many of those that come to its place.
 pub fn try_all<S: Runs>(suite: &S, options: &Options, mutations: &[Mutation], most: usize) -> Result<Tried> {
@@ -273,12 +289,7 @@ fn try_on<S: Asked>(
             let number =
                 number.with_context(|| format!("{} has a line that is no number", file.display()))?;
             let Some(place) = reached.get(number) else { continue };
-            let (runs, count) = &mut *place.lock().unwrap_or_else(PoisonError::into_inner);
-            *count += 1;
-            runs.push((took.time, i));
-            if runs.len() > most {
-                runs.pop();
-            }
+            place.lock().unwrap_or_else(PoisonError::into_inner).push(u32::try_from(i)?);
         }
         Ok(Ok(Passed { time: took.time, megabytes: took.megabytes.unwrap_or_default() }))
     })?;
@@ -291,15 +302,25 @@ fn try_on<S: Asked>(
         suite.name(),
         runner.path.display()
     );
+    let mut directories: BTreeMap<&str, u32> = BTreeMap::new();
+    let directory: Vec<u32> = planned
+        .iter()
+        .map(|((name, _), _)| {
+            let next = u32::try_from(directories.len()).unwrap_or(u32::MAX);
+            *directories.entry(name.rsplit_once('/').map_or("", |(directory, _)| directory)).or_insert(next)
+        })
+        .collect();
     let whole: Vec<&Mutation> = mutations.iter().filter(|own| own.broken.is_none()).collect();
     let fates = in_order(jobs, whole.len(), &|i| {
         let own = whole[i];
-        let (runs, reach) =
+        let runs =
             std::mem::take(&mut *reached[own.number as usize].lock().unwrap_or_else(PoisonError::into_inner));
+        let reach = runs.len();
         let program = told(runner, CHOSEN, &own.number.to_string());
         let mut worker = Worker::new(program.clone(), whole_limits);
         let mut fate = Fate { number: own.number, reach, asked: 0, noticed: None };
-        for (_, run) in runs.into_sorted_vec() {
+        let took = |run: usize| passed[run].as_ref().map_or(Duration::MAX, |own| own.time);
+        for run in in_turns(runs, &directory, &took).into_iter().take(most) {
             let (key, what) = &planned[run];
             let limits = passed[run].as_ref().map_or(whole_limits, |own| limits_of(*own, whole_limits));
             worker.limit(limits);
@@ -437,6 +458,16 @@ done
             place: "lean/Demo.lean:3".into(),
             broken: broken.map(str::to_string),
         }
+    }
+
+    /// spec 004 FR13: the shortest run of each directory comes first, and then the second of each, so that many runs of one kind do not keep the others out.
+    #[test]
+    fn runs_are_asked_in_turns() {
+        // runs 0 to 3 are of one directory, 4 and 5 of another, and 6 of a third
+        let directory = [0, 0, 0, 0, 1, 1, 2];
+        let took = |run: usize| Duration::from_millis([5, 1, 2, 3, 9, 4, 7][run]);
+        assert_eq!(in_turns(vec![0, 1, 2, 3, 4, 5, 6], &directory, &took), [1, 5, 6, 2, 4, 3, 0]);
+        assert_eq!(in_turns(vec![0, 6], &directory, &took), [0, 6]);
     }
 
     /// spec 004 FR13: a mutation is asked the runs that come to its place and pass without it, and is noticed by the first that doesn't pass: by a wrong answer, or by none in ten times the time. One that says the same survives, one that no

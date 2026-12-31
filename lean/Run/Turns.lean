@@ -1,6 +1,7 @@
 import Std.Data.HashSet
 import Ecma.Machine.Again
 import Host.Test.Laws
+import Run.Reached
 
 /-!
 # Agents take turns
@@ -66,6 +67,15 @@ inductive Paused (M : Model) where
   /-- The agent is over, or another one is in the middle of an event. -/
   | cannotGoOn
 
+/-- What came of the agent `k`, whose run ended so, for the others and the runner. -/
+def pausedAt (P : Machine.Program) (agents : List (Agent M)) (jumped k : Nat) : RunResult M (TestHost M) → Paused M × Conf M
+  | .done v c _ => (.done v, ⟨Cluster.put agents k c, jumped⟩)
+  | .stop why c _ => (.stop why, ⟨Cluster.put agents k c, jumped⟩)
+  | .outOfSteps c _ => (.outOfSteps, ⟨Cluster.put agents k c, jumped⟩)
+  | .needsChoice c =>
+    let what := (nextCall P c).map fun (alg, args) => Host.Test.need alg args c.store c.host
+    (.needs what, ⟨Cluster.put agents k c, jumped⟩)
+
 /-- Run the agent `k` until the run has taken `last` steps or it needs something. -/
 def piece (P : Machine.Program) (last k : Nat) (choices : List Choice) (c : Conf M) : Paused M × Conf M :=
   match c with
@@ -73,13 +83,28 @@ def piece (P : Machine.Program) (last k : Nat) (choices : List Choice) (c : Conf
     let agents := C.agents
     match Cluster.config (Host.Test.agents M) C k with
     | none => (.cannotGoOn, ⟨C, jumped⟩)
-    | some c => match Machine.run (last - c.steps) P (TestHost M) c choices with
-      | .done v c _ => (.done v, ⟨Cluster.put agents k c, jumped⟩)
-      | .stop why c _ => (.stop why, ⟨Cluster.put agents k c, jumped⟩)
-      | .outOfSteps c _ => (.outOfSteps, ⟨Cluster.put agents k c, jumped⟩)
-      | .needsChoice c =>
-        let what := (nextCall P c).map fun (alg, args) => Host.Test.need alg args c.store c.host
-        (.needs what, ⟨Cluster.put agents k c, jumped⟩)
+    | some c => pausedAt P agents jumped k (Machine.run (last - c.steps) P (TestHost M) c choices)
+
+/-- The same with notes about the steps on its way. -/
+def notedPiece (P : Machine.Program) (last k : Nat) (choices : List Choice) (notes : Reached.Notes) (c : Conf M) : (Paused M × Reached.Notes) × Conf M :=
+  match c with
+  | ⟨C, jumped⟩ =>
+    let agents := C.agents
+    match Cluster.config (Host.Test.agents M) C k with
+    | none => ((.cannotGoOn, notes), ⟨C, jumped⟩)
+    | some c => match Reached.noting (Reached.Notes.add P) (last - c.steps) P c choices notes with
+      | (r, notes) => match pausedAt P agents jumped k r with
+        | (paused, c) => ((paused, notes), c)
+
+/-- spec 010 FR8, spec 002 FR3: with notes a piece of a run is the same piece. -/
+theorem notedPiece_is_the_piece (P : Machine.Program) (last k : Nat) (choices : List Choice) (notes : Reached.Notes) (c : Conf M) :
+    ((notedPiece P last k choices notes c).1.1, (notedPiece P last k choices notes c).2) = piece P last k choices c := by
+  obtain ⟨C, jumped⟩ := c
+  unfold notedPiece piece
+  simp only
+  split
+  · rfl
+  · next c _ => rw [← Reached.noting_is_the_run (Reached.Notes.add P) P (last - c.steps) c choices notes]
 
 /-! ## What stays in memory -/
 
@@ -226,7 +251,11 @@ inductive Turn (M : Model) where
 /-- Run one agent until it has to wait or the run has taken `last` steps, and give it what it needs. -/
 partial def turn (P : Machine.Program) (l : Limits M) (last k : Nat) (r : Live M) (choices : List Choice) : IO (Turn M × Live M) := do
   let r := r.drop l.dropping l.held
-  let (paused, r) := r.run (piece P (min last (r.dropsAt l.dropping)) k choices)
+  let until_ := min last (r.dropsAt l.dropping)
+  let (paused, r) ← match ← Reached.notes.modifyGet fun notes => (notes, none) with
+    | none => pure (r.run (piece P until_ k choices))
+    | some notes => match r.run (notedPiece P until_ k choices notes) with
+      | ((paused, notes), r) => do Reached.notes.set (some notes); pure (paused, r)
   match paused with
   | .done v => return (.done v, r)
   | .stop why => return (.stop why, r)

@@ -212,6 +212,12 @@ name = "lean-web-run"
 srcDir = "lean"
 root = "Run.Later"
 
+# The same with a single change of a text, to see whether its tests notice it (spec 004 FR13).
+[[lean_exe]]
+name = "lean-web-mutations"
+srcDir = "lean"
+root = "Run.Mutations"
+
 # The answers of ECMA-402's implementation from the locale data, held to what the text asks of them (spec 017 FR4).
 [[lean_exe]]
 name = "lean-web-locales"

@@ -6,10 +6,11 @@ Operations whose compiled code is not the definition the kernel sees, through `@
 |---|---|
 | `Run.counted` | it is the identity, and in compiled code it also counts how often it is called; `a_state_that_is_computed_again_is_a_crash` shows what a suite makes of the count |
 | `Run.recomputations` | the counter itself, made when the program starts (`initialize`); the same test |
+| `Run.Reached.notes` | which steps a run has come to, for `lean-web-mutations` alone (`initialize`); `lean-web-run` leaves it empty. The machine's run with notes is the run without them: the theorems `Run.Reached.noting_is_the_run` and `Run.notedPiece_is_the_piece`; `lean/Run/ReachedTest.lean` holds what they say to the steps of two small runs |
 | `Run.look` | it gives the addresses in a value, and in compiled code it leaves out those in a part of it that the search has been to before; `looks_at_everything_once` holds both to the same addresses, and to one look at each part where there are 2^100 ways to it |
 
-`Run.counted` and `Run.recomputations` are observers. Only the first changes the counter, and only the runner's report reads it, for the field `recomputed` of an
-answer; it decides no result and no step. `Run.look` decides what stays in memory, which is no part of a state: `Ecma.Machine.Again.forget_state` is for every
+`Run.counted`, `Run.recomputations` and `Run.Reached.notes` are observers. Only the first changes the counter, and only the runner's report reads it, for the field `recomputed` of an
+answer; it decides no result and no step. The notes are written after a piece of a run and read before its answer, for the file that `LEAN_WEB_REACHED` names, and decide none either. `Run.look` decides what stays in memory, which is no part of a state: `Ecma.Machine.Again.forget_state` is for every
 function in its place, whatever it gives and remembers. **No operation of the semantics has another definition in compiled code.** Numbers are computed exactly, with natural numbers, in compiled code and in the kernel alike.
 
 Compiled code is faster than its definition in one way that needs no entry here: a `@[csimp]` theorem proves that two functions are equal, and the compiler uses the faster one. The kernel has checked the proof, so nothing is assumed. They are:

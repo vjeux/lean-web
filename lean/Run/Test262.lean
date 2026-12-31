@@ -406,9 +406,10 @@ def readArgs : List String → Request → Except String Request
     if a.startsWith "--" || !r.test.isEmpty then .error s!"unexpected `{a}`"
     else readArgs as { r with test := a }
 
-/-- What the runner is asked for, whatever thread it runs on. `read` gives what a run needs of the locale data, and `what` a model and a program for a profile and these data. -/
-def answerAll {Data : Type} (read : Option String → IO (Except String Data)) (what : Profile → Data → Except String ((_ : Model) × Machine.Program)) (args : List String) :
-    IO UInt32 := do
+/-- What the runner is asked for, whatever thread it runs on. `read` gives what a run needs of the locale data, and `what` a model and a program for a profile and these data. `watch` is told the
+program, and gives what is to be done before each answer. -/
+def answerAll {Data : Type} (read : Option String → IO (Except String Data)) (what : Profile → Data → Except String ((_ : Model) × Machine.Program)) (args : List String)
+    (watch : Machine.Program → IO (IO Unit) := fun _ => return pure ()) : IO UInt32 := do
   let fail (why : String) : IO UInt32 := do
     IO.eprintln s!"lean-web-run: {why}\n{usage}"
     return 2
@@ -428,12 +429,18 @@ def answerAll {Data : Type} (read : Option String → IO (Except String Data)) (
         | .error why => return ← fail why
       match what p data with
       | .error why => fail why
-      | .ok ⟨M, P⟩ => match args with
-        | ["--batch"] => Protocol.serveFrom [] (respond (M := M) P dropping)
+      | .ok ⟨M, P⟩ =>
+       let before ← watch P
+       match args with
+        | ["--batch"] => Protocol.serveFrom [] fun cache j => (respond (M := M) P dropping cache j).map fun ask => do
+          let answer ← ask
+          before
+          return answer
         | args => match readArgs args { test := "" } with
           | .error why => fail why
           | .ok r =>
             let (a, _) ← answerFrom (M := M) P dropping [] r
+            before
             IO.println (toString a.toJson)
             return 0
     catch why =>

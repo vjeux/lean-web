@@ -207,17 +207,22 @@ def lowerSdo (productions : NameMap Production) (o : Sdo) : SdoTable where
 
 /-- An early error rule as a step: it returns *true* when there is an error. The parser finds the errors of
 "must cover" rules, because it parses again what a node covers (spec 015 FR4). -/
-def ruleStep : EarlyRule → List Step
-  | .syntaxErrorIf c => [.if_ 0x01 c [.return_ 0x0100 (.lit (.bool true))] []]
+def ruleStep (p : StepPath) : EarlyRule → List Step
+  | .syntaxErrorIf c => [.if_ p c [.return_ (p * 256) (.lit (.bool true))] []]
   | .mustCover _ _ => []
-  | .when c rule => [.if_ 0x01 c (ruleStep rule) []]
-  | .untranscribed => [.set 0x01 (.lit (.enum n%"early error")) (.lit .undefined)]
+  | .when c rule => [.if_ p c (ruleStep (p * 256) rule) []]
+  | .untranscribed => [.set p (.lit (.enum n%"early error")) (.lit .undefined)]
+
+/-- The rules from number `i` on, one step for each, and at the end that there is no error. -/
+def ruleSteps : (i : Nat) → List EarlyRule → List Step
+  | i, [] => [.return_ i (.lit (.bool false))]
+  | i, r :: rs => ruleStep i r ++ ruleSteps (i + 1) rs
 
 /-- The rules of one clause for one alternative, as an algorithm that says whether there is an error. -/
 def earlyAlg (id : AlgId) (c : EarlyCase) : Alg where
   id
   clause := c.clause
-  body := .steps (c.rules.flatMap ruleStep ++ [.return_ 0x02 (.lit (.bool false))])
+  body := .steps (ruleSteps 1 c.rules)
 
 /-- How many bytes a name has. -/
 def nameLength (x : Name) : Nat := Nat.div (log2 x) 8 + 1
