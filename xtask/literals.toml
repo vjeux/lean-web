@@ -164,6 +164,7 @@
 "0102010203010304010405010506010607" = "ISO 32000-2, Figure 40: the triangles of its second mesh, by the numbers of their vertices, as `edge_flags_of_figure` makes them of its flags"
 "0202020202020202000102030405060708" = "the tags on OpenType's page about `MVAR`: the 2 of eight fields of `OS/2`, and the numbers of `gaspRange` from 0 on"
 "0202020101020101" = "T.81, figure A.3: the sampling factors of its four components"
+"020305070b0d1113171d1f25292b2f35" = "the first 16 primes: libstdc++'s table of the numbers of buckets begins with them, and any other list of primes does"
 "0a030103020303030403050306030703" = "the numbers of the sections of RFC 9260 from §3.3.10.1 on, in the list of the names of its drawings"
 
 # The name of a suite is also the name of something else, in these modules only.

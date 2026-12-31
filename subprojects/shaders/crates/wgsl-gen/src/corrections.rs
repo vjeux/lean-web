@@ -98,6 +98,17 @@ mod tests {
         assert!(read(&format!("{ONE}{ONE}")).is_err());
     }
 
+    /// The words of every module that somebody has written in a directory and in those below it.
+    fn modules_in(directory: &std::path::Path) -> String {
+        let entries = std::fs::read_dir(directory).unwrap_or_else(|e| panic!("{}: {e}", directory.display()));
+        let paths = entries.map(|entry| entry.expect("the entry reads").path());
+        let read = |path: std::path::PathBuf| match path.is_dir() {
+            true => modules_in(&path),
+            false => std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display())),
+        };
+        paths.filter(|path| !path.ends_with("Gen")).map(read).collect()
+    }
+
     /// spec 067 FR17, spec 002 FR1: every correction has a page in docs/spec-issues, a row in its list, an entry in DIFFERENCES.md and a
     /// theorem or a test that names it.
     #[test]
@@ -126,13 +137,8 @@ mod tests {
             assert!(list.contains(&format!("\n| [{name}]({name}.md) | ")), "no row for {name}");
             assert!(tests.contains(&format!("(`{name}`)")), "no test names {name}");
         }
-        // The others are in Lean: what a profile says, or what every profile does, names its page.
-        let modules = std::fs::read_dir(project.join("lean/Shaders/Wgsl")).expect("there are modules");
-        let modules =
-            modules.map(|entry| entry.expect("the entry reads").path()).filter(|path| path.is_file());
-        let modules: String = modules
-            .map(|path| std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display())))
-            .collect();
+        // The others are in Lean: what a profile says, or what every profile does, names its page. What a generator has written says nothing of it.
+        let modules = modules_in(&project.join("lean/Shaders/Wgsl"));
         for entry in entries.iter().filter(|entry| !names.iter().any(|name| name == *entry)) {
             assert!(modules.contains(&format!("`docs/spec-issues/{entry}.md`")), "no Lean names {entry}");
             assert!(list.contains(&format!("\n| [{entry}]({entry}.md) | ")), "no row for {entry}");
