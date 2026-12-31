@@ -12,6 +12,10 @@
 //!   `all`. `forms` has the paragraphs that
 //!   a form holds.
 //! - `h264 marks` writes which sentences of H.264 the reader passes over, by the marks in `spec-data/`.
+//! - `h264 done` has the units that the program accounts for by itself, `h264 idle [<unit> …]` those of which some step is carried out by no example, with these steps,
+//!   `h264 numbered [<function> …]` the steps with their numbers, and `h264 made` each sentence with the functions that carry it out: what a mark can name.
+//! - `h264 wordings` has the units that count only through what `readings.txt` says of their words, `h264 reworded` each paragraph with these words, and `h264 places <file>`
+//!   makes lines `reads-at` of lines `reads`, so that no word of the text is in them.
 //! - `paragraphs <section>` shows the paragraphs with their numbers, `words <section> <paragraph>` the signs of one, and `steps <process>` what is
 //!   made of the words about a process: for what is said by hand (`readings.txt`). `open` has what is not read, and names that do not fit.
 
@@ -21,6 +25,7 @@ use std::process::ExitCode;
 use anyhow::{Context as _, Result, bail};
 use codecs_notation::pdfs::How;
 use codecs_notation::text::Text;
+use codecs_notation::words::forms::Wording;
 use codecs_notation::{count, coverage, laid, markdown, pdfs, placed, read, show, signed, spec, text, texts};
 use versions::{DEFAULT_SET, Versions};
 
@@ -93,6 +98,19 @@ fn run(root: &Path, arguments: &[&str]) -> Result<bool> {
                 .with_context(|| format!("writing {}", to.display()))?;
             Ok(true)
         }
+        // Lines `reads <words> => <words>` of a file that is not here, by the places of their words in the text.
+        ["places", path] => {
+            let sections = whole()?.sections;
+            for line in std::fs::read_to_string(path)?.lines() {
+                let own = line.strip_prefix("reads ").map(|own| Wording::at_its_place(own, &sections));
+                match own.transpose().with_context(|| line.to_string())? {
+                    Some(Some(own)) => println!("{own}"),
+                    Some(None) => println!("nowhere {line}"),
+                    None => println!("{line}"),
+                }
+            }
+            Ok(true)
+        }
         ["paragraphs", section] => {
             print!("{}", show::paragraphs(&whole()?.sections, section));
             Ok(true)
@@ -103,6 +121,105 @@ fn run(root: &Path, arguments: &[&str]) -> Result<bool> {
         }
         ["steps", name] => {
             print!("{}", show::steps(&whole()?, name));
+            Ok(true)
+        }
+        // The units of H.264 that the program accounts for.
+        ["done"] => {
+            codecs_notation::counted::units(&whole()?)?.iter().for_each(|own| println!("{own}"));
+            Ok(true)
+        }
+        // The sentences of which the examples carry something out.
+        ["carried"] => {
+            let text = whole()?;
+            let steps = codecs_notation::carried::Steps::of(&text)?;
+            let own = codecs_notation::carried::Carried::read(text.spec.carried)?.places(&steps);
+            own.iter().for_each(|own| println!("{own}"));
+            Ok(true)
+        }
+        // The sentences of which some steps, or all, are not carried out by any example: which these are.
+        ["idle", rest @ ..] => {
+            let text = whole()?;
+            let steps = codecs_notation::carried::Steps::of(&text)?;
+            let own = codecs_notation::carried::Carried::read(text.spec.carried)?;
+            for (own, parts) in own.parts(&steps) {
+                if rest.is_empty() || rest.contains(&&*own) {
+                    let left: Vec<&String> =
+                        parts.iter().filter(|(_, is)| !**is).map(|(own, _)| own).collect();
+                    let some = if left.len() == parts.len() { "none" } else { "some" };
+                    if !left.is_empty() {
+                        println!(
+                            "{own}\t{some}\t{}",
+                            left.iter().map(|own| own.as_str()).collect::<Vec<_>>().join(" ;; ")
+                        );
+                    }
+                }
+            }
+            Ok(true)
+        }
+        // The sentences that steps are made of, whether one is carried out or not.
+        ["made"] => {
+            let text = whole()?;
+            let steps = codecs_notation::carried::Steps::of(&text)?;
+            let own = codecs_notation::carried::Carried::read(text.spec.carried)?;
+            own.by_sentence(&steps).iter().for_each(|(own, of)| println!("{own}\t{of}"));
+            Ok(true)
+        }
+        // The steps of the program with their sentences: for each function its first number, and with a name each of its steps.
+        ["numbered", rest @ ..] => {
+            let text = whole()?;
+            let steps = codecs_notation::carried::Steps::of(&text)?;
+            let carried = codecs_notation::carried::Carried::read(text.spec.carried)?;
+            let ends = steps.firsts.iter().skip(1).map(|(_, own)| *own).chain([steps.places.len()]);
+            for ((name, first), end) in steps.firsts.iter().zip(ends) {
+                if rest.is_empty() {
+                    println!("{name} {first}");
+                } else if rest.contains(&&**name) {
+                    let own = steps.places[*first..end].iter().enumerate();
+                    let done = carried.0.get(name).map(|(_, own)| own.clone()).unwrap_or_default();
+                    own.for_each(|(at, own)| {
+                        let mark = if done.contains(&at) { "+" } else { "-" };
+                        println!(
+                            "{name} {at} {mark} {}\t{}",
+                            own.as_deref().unwrap_or("?"),
+                            steps.says[first + at]
+                        );
+                    });
+                }
+            }
+            Ok(true)
+        }
+        // Each paragraph that `readings.txt` says in other words, with these.
+        ["reworded"] => {
+            let text = whole()?;
+            for section in &text.sections {
+                for block in &section.blocks {
+                    for (unit, says) in block.units.iter().flat_map(|own| own.numbered()) {
+                        let Ok(own) = codecs_notation::words::Paragraph::cut(says, block.line) else {
+                            continue;
+                        };
+                        let new = text.readings.reworded(own.signs());
+                        if new != own.signs() {
+                            let words: Vec<&str> = new.iter().map(|sign| &*sign.text).collect();
+                            println!("{}/{unit}\t{}", section.number, words.join(" "));
+                        }
+                    }
+                }
+            }
+            Ok(true)
+        }
+        ["wordings"] => {
+            // Each with the Lean that carries it out: for whoever gives it a mark.
+            let text = whole()?;
+            let steps = codecs_notation::carried::Steps::of(&text)?;
+            let of = codecs_notation::carried::Carried::read(text.spec.carried)?.by_sentence(&steps);
+            for own in codecs_notation::counted::by_wordings(&text)? {
+                let by = of.get(&own).map_or("", |own| own);
+                let by = by.split(' ').filter_map(|own| own.strip_prefix('+'));
+                println!(
+                    "{own} {}",
+                    by.map(|own| format!("Codecs.H264.{own}")).collect::<Vec<_>>().join(", ")
+                );
+            }
             Ok(true)
         }
         ["open"] => {

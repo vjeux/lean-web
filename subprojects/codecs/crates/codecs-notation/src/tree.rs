@@ -27,6 +27,8 @@ pub enum Expr {
     There(Box<Expr>),
     /// An array that has this value in all of its places, however many these are. Only words say it.
     Every(Box<Expr>),
+    /// What is made of a sentence, with the place of that: `8.3.1/7`. It is only there while a program is put together (`Stmt::placed`), and in no Lean.
+    Of(String, Box<Expr>),
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -156,6 +158,7 @@ impl Expr {
                 put(out, "=");
                 from.signs(out);
             }
+            Expr::Of(_, own) => own.signs(out),
             Expr::There(own) => {
                 put(out, "there");
                 own.signs(out);
@@ -172,16 +175,21 @@ impl Expr {
         match self {
             Expr::Name(name) => Some(name),
             Expr::At(array, _) => array.base(),
+            Expr::Of(_, own) => own.base(),
             _ => None,
         }
     }
 
-    /// `Ceil( a ÷ b )`, a quotient that is rounded up, in whole numbers: `( a + b - 1 ) / b`. What it is used for is never below 0.
-    pub fn round_up(&mut self) {
+    /// `Ceil( a ÷ b )`, a quotient that is rounded up, in whole numbers: `( a + b - 1 ) / b`. That is right for an `a` that is not below 0 and a `b` above 0, and whoever has a text
+    /// with such a quotient has to say so: `at_least_1` of its `Spec` has these names.
+    pub fn round_up(&mut self, at_least_1: &[&str]) {
+        let is_known = |own: &Expr| matches!(own, Expr::Name(name) if at_least_1.contains(&&**name));
         if let Expr::Call(name, all) = self
             && name == "Ceil"
             && let [Expr::Between(mark, a, b)] = &all[..]
             && mark == "÷"
+            && is_known(a)
+            && is_known(b)
         {
             let more = Expr::Between("+".into(), a.clone(), b.clone());
             let more = Expr::Between("-".into(), Box::new(more), Box::new(Expr::Number("1".into())));
@@ -189,14 +197,17 @@ impl Expr {
         }
         match self {
             Expr::Number(_) | Expr::Name(_) => {}
+            Expr::Of(_, a) => a.round_up(at_least_1),
             Expr::Paren(a) | Expr::Before(_, a) | Expr::After(a, _) | Expr::There(a) | Expr::Every(a) => {
-                a.round_up()
+                a.round_up(at_least_1)
             }
             Expr::At(a, b) | Expr::Between(_, a, b) | Expr::Set(a, b) => {
-                [a, b].into_iter().for_each(|one| one.round_up());
+                [a, b].into_iter().for_each(|one| one.round_up(at_least_1));
             }
-            Expr::Choice(a, b, c) => [a, b, c].into_iter().for_each(|one| one.round_up()),
-            Expr::Call(_, all) | Expr::List(all, _) => all.iter_mut().for_each(Expr::round_up),
+            Expr::Choice(a, b, c) => [a, b, c].into_iter().for_each(|one| one.round_up(at_least_1)),
+            Expr::Call(_, all) | Expr::List(all, _) => {
+                all.iter_mut().for_each(|own| own.round_up(at_least_1))
+            }
         }
     }
 
@@ -215,6 +226,7 @@ impl Expr {
                 }
                 index.rename(to);
             }
+            Expr::Of(_, a) => a.rename(to),
             Expr::Paren(a) | Expr::Before(_, a) | Expr::After(a, _) | Expr::There(a) | Expr::Every(a) => {
                 a.rename(to)
             }
@@ -224,11 +236,29 @@ impl Expr {
         }
     }
 
+    /// Change this expression and those in it, each before what it has then.
+    pub fn each(&mut self, how: &mut dyn FnMut(&mut Expr)) {
+        how(self);
+        match self {
+            Expr::Number(_) | Expr::Name(_) => {}
+            Expr::Of(_, a) => a.each(how),
+            Expr::Paren(a) | Expr::Before(_, a) | Expr::After(a, _) | Expr::There(a) | Expr::Every(a) => {
+                a.each(how);
+            }
+            Expr::At(a, b) | Expr::Between(_, a, b) | Expr::Set(a, b) => {
+                [a, b].into_iter().for_each(|one| one.each(how));
+            }
+            Expr::Choice(a, b, c) => [a, b, c].into_iter().for_each(|one| one.each(how)),
+            Expr::Call(_, all) | Expr::List(all, _) => all.iter_mut().for_each(|one| one.each(how)),
+        }
+    }
+
     /// Call `look` with this expression and with every one in it.
     pub fn walk<'a>(&'a self, look: &mut dyn FnMut(&'a Expr)) {
         look(self);
         match self {
             Expr::Number(_) | Expr::Name(_) => {}
+            Expr::Of(_, a) => a.walk(look),
             Expr::Paren(a) | Expr::Before(_, a) | Expr::After(a, _) | Expr::There(a) | Expr::Every(a) => {
                 a.walk(look);
             }
@@ -241,7 +271,110 @@ impl Expr {
     }
 }
 
+impl Expr {
+    pub fn place(&self) -> Option<&str> {
+        match self {
+            Expr::Of(place, _) => Some(place.split_once(OTHERS).map_or(place, |(own, _)| own)),
+            _ => None,
+        }
+    }
+
+    /// Say which sentence it is made of, when nothing says so yet.
+    fn placed(&mut self, place: &str) {
+        if !matches!(self, Expr::Of(..)) {
+            let own = std::mem::replace(self, Expr::Number(String::new()));
+            *self = Expr::Of(place.to_string(), Box::new(own));
+        }
+    }
+
+    /// The same in a condition, whose parts can be sentences of their own.
+    pub fn condition_placed(mut self, place: &str) -> Expr {
+        self.placed(place);
+        self
+    }
+
+    fn plain(&mut self) {
+        while let Expr::Of(_, own) = self {
+            *self = std::mem::replace(&mut **own, Expr::Number(String::new()));
+        }
+    }
+}
+
+/// What stands between the name of a process and the place of the sentence that invokes it.
+const OF: &str = " of ";
+
+/// What stands between the sentence with the condition of a case and the one with all others.
+const OTHERS: &str = " otherwise ";
+
 impl Stmt {
+    /// The name of the process that is invoked, and the sentence that does it when that is known.
+    pub fn invoked(name: &str) -> (&str, Option<&str>) {
+        name.split_once(OF).map_or((name, None), |(name, place)| (name, Some(place)))
+    }
+
+    /// Say of each statement in it which sentence it is made of, `8.3.1/7`, where nothing says so yet. Its first expression has the place, and with a process its name. What has
+    /// none says nothing of itself: a syntax element that is read, a list of steps.
+    pub fn placed(&mut self, place: &str) {
+        self.each(&mut |own| match own {
+            // What stands for steps that are not there yet, or for a sentence that is not read.
+            Stmt::Do(Expr::Call(name, _))
+                if ["steps", "items"].contains(&&**name) || name.starts_with("section ") => {}
+            // Two conditions stand in one place: that of the case, and that of all others when these are no case of their own.
+            Stmt::If(own, _, no) => {
+                own.placed(place);
+                if matches!(no.as_deref(), Some(other) if !matches!(other, Stmt::If(..)))
+                    && let Expr::Of(is, _) = own
+                    && !is.contains(OTHERS)
+                {
+                    *is = format!("{is}{OTHERS}{place}");
+                }
+            }
+            Stmt::Set(_, _, own)
+            | Stmt::Do(own)
+            | Stmt::While(own, _)
+            | Stmt::DoWhile(_, own)
+            | Stmt::For(_, own, ..)
+            | Stmt::Return(Some(own))
+            | Stmt::Require(own)
+            | Stmt::Forget(own)
+            | Stmt::Copy(_, own) => own.placed(place),
+            Stmt::Read(_, how) => how.iter_mut().for_each(|own| own.placed(place)),
+            Stmt::Invoke(name, ..) => {
+                if Stmt::invoked(name).1.is_none() {
+                    *name = format!("{name}{OF}{place}");
+                }
+            }
+            Stmt::Block(_) | Stmt::Return(None) | Stmt::Break | Stmt::Said(..) => {}
+        });
+    }
+
+    /// The same without any place, as it is written in Lean.
+    pub fn plain(&mut self) {
+        self.each(&mut |own| {
+            if let Stmt::Invoke(name, ..) = own {
+                *name = Stmt::invoked(name).0.to_string();
+            }
+        });
+        self.change(&mut |own| own.each(&mut Expr::plain));
+    }
+
+    /// The sentence of all others, where a case has them without a condition.
+    pub fn place_of_others(&self) -> Option<&str> {
+        let Stmt::If(Expr::Of(own, _), ..) = self else { return None };
+        own.split_once(OTHERS).map(|(_, others)| others)
+    }
+
+    /// The sentence that this statement is made of, and nothing of those in it.
+    pub fn place(&self) -> Option<&str> {
+        match self {
+            Stmt::Invoke(name, ..) => Stmt::invoked(name).1,
+            Stmt::Copy(_, own) => own.place(),
+            Stmt::Set(_, _, own) => own.place(),
+            Stmt::Read(_, how) => how.as_ref()?.place(),
+            other => other.expressions().first().and_then(|own| own.place()),
+        }
+    }
+
     /// Change this statement and those in it, each before what it has then.
     pub fn each(&mut self, how: &mut dyn FnMut(&mut Stmt)) {
         how(self);
@@ -486,5 +619,46 @@ impl Item {
             Item::Step(step) => step.signs(out),
             Item::Value(own) => own.signs(out),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::columns::expression;
+
+    fn says(own: &Expr) -> String {
+        let mut signs = Vec::new();
+        own.signs(&mut signs);
+        signs.concat()
+    }
+
+    /// spec 068 FR9, FR21: a quotient that is rounded up is made of whole numbers only where both of its numbers are known to be at least 1: below 0 the same signs give another number.
+    #[test]
+    fn quotients_are_rounded_up_where_that_is_right() {
+        let of = |source: &str| {
+            let mut own = expression(source, 1).unwrap();
+            own.round_up(&["sheep", "barns"]);
+            says(&own)
+        };
+        assert_eq!(of("Ceil( sheep ÷ barns ) + 1"), "(sheep+barns-1)/barns+1");
+        assert_eq!(of("Wool[ Ceil( sheep ÷ barns ) ]"), "Wool[(sheep+barns-1)/barns]");
+        for other in [
+            "Ceil(sheep÷hay)",
+            "Ceil(hay÷barns)",
+            "Ceil((sheep-9)÷barns)",
+            "Ceil(sheep)",
+            "Floor(sheep÷barns)",
+        ] {
+            assert_eq!(of(other), other);
+        }
+    }
+
+    /// spec 068 FR21: another expression takes the place of a name, but for the name of an array.
+    #[test]
+    fn names_are_other_expressions() {
+        let mut own = expression("wool[ wool ] + ( wet ? wool : shear( hay, -wool ) )", 1).unwrap();
+        own.rename(&|name| (name == "wool").then(|| Expr::Number("7".into())));
+        assert_eq!(says(&own), "wool[7]+(wet?7:shear(hay,-7))");
     }
 }

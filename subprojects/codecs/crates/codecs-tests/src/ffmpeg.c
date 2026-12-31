@@ -3,7 +3,10 @@
 
    `headers h264 <hexadecimal digits> <names>`, the names with commas between them: what these elements of the headers of a byte stream are behind
    its last unit, also where the text infers them; `null` for one that is not there. `{"error": …}` when a unit is outside of what the text allows,
-   and `{"unasked": …}` for a name that nothing here answers. */
+   and `{"unasked": …}` for a name that nothing here answers.
+
+   `pictures h264 <hexadecimal digits>`: how many pictures the stream shows, and MD5 of all of their samples, each picture plane by plane and row by row, a sample
+   of more than 8 bits in two bytes, the lower one first; or `{"error": …}`. */
 
 #include <errno.h>
 #include <stdarg.h>
@@ -20,11 +23,14 @@
 #include "libavcodec/get_bits.h"
 #include "libavcodec/h264_parse.h"
 #include "libavcodec/h264_ps.h"
+#include "libavcodec/h264dec.h"
 #include "libavcodec/h264data.h"
 #include "libavcodec/mathops.h"
 #include "libavcodec/mpegutils.h"
 #include "libavutil/buffer.h"
+#include "libavutil/md5.h"
 #include "libavutil/mem.h"
+#include "libavutil/pixdesc.h"
 
 /* What is between the words of a question, which is a string of JSON. */
 #define BETWEEN " \"\n"
@@ -312,6 +318,72 @@ end:
   avcodec_free_context(&context);
 }
 
+/* The samples of a frame, as they are shown. */
+/* A stream without color has one plane; FFmpeg puts two gray ones behind it, which are not of the stream. */
+static void add(struct AVMD5* sum, const AVFrame* frame, int is_gray) {
+  const AVPixFmtDescriptor* format = av_pix_fmt_desc_get(frame->format);
+  int p, y;
+  for (p = 0; p < (is_gray ? 1 : format->nb_components); p++) {
+    int width = p ? AV_CEIL_RSHIFT(frame->width, format->log2_chroma_w) : frame->width;
+    int height = p ? AV_CEIL_RSHIFT(frame->height, format->log2_chroma_h) : frame->height;
+    for (y = 0; y < height; y++)
+      av_md5_update(sum, frame->data[p] + y * frame->linesize[p], width * (format->comp[p].depth > 8 ? 2 : 1));
+  }
+}
+
+static void pictures(void) {
+  const char* codec = strtok(NULL, BETWEEN);
+  const char* digits = strtok(NULL, BETWEEN);
+  AVCodecContext* context;
+  AVCodecParserContext* parser;
+  AVPacket* packet = av_packet_alloc();
+  AVFrame* frame = av_frame_alloc();
+  struct AVMD5* sum = av_md5_alloc();
+  uint8_t *data, *rest, digest[16];
+  size_t size, i;
+  int count = 0, is_wrong = 0, is_last = 0, is_over = 0;
+  if (!codec || strcmp(codec, "h264") || !digits) fail("no such question");
+  size = strlen(digits) / 2;
+  data = av_mallocz(size + AV_INPUT_BUFFER_PADDING_SIZE);
+  for (i = 0; i < size; i++) data[i] = digit(digits[2 * i]) << 4 | digit(digits[2 * i + 1]);
+  *wrong = 0;
+  context = avcodec_alloc_context3(avcodec_find_decoder(AV_CODEC_ID_H264));
+  context->thread_count = 1;
+  context->err_recognition = AV_EF_EXPLODE | AV_EF_BITSTREAM | AV_EF_BUFFER | AV_EF_CAREFUL;
+  /* What is cut off at the left begins at any sample. */
+  context->flags |= AV_CODEC_FLAG_BITEXACT | AV_CODEC_FLAG_UNALIGNED;
+  if (avcodec_open2(context, NULL, NULL) < 0) fail("the decoder does not open");
+  parser = av_parser_init(AV_CODEC_ID_H264);
+  av_md5_init(sum);
+  for (rest = data; !is_over;) {
+    int used = av_parser_parse2(parser, context, &packet->data, &packet->size, rest, size, AV_NOPTS_VALUE, AV_NOPTS_VALUE, 0);
+    /* The parser gives its last unit when it is asked with nothing. */
+    is_over = is_last && !packet->size;
+    is_last = !size;
+    rest += used, size -= used;
+    if (!packet->size && !is_over) continue;
+    is_wrong |= avcodec_send_packet(context, is_over ? NULL : packet) < 0;
+    while (!avcodec_receive_frame(context, frame)) {
+      const H264Context* own = context->priv_data;
+      count++, is_wrong |= !!frame->decode_error_flags;
+      add(sum, frame, own->ps.sps && !own->ps.sps->chroma_format_idc);
+    }
+  }
+  av_md5_final(sum, digest);
+  if (is_wrong || *wrong || !count) error("no picture");
+  else {
+    printf("{\"frames\": %d, \"md5\": \"", count);
+    for (i = 0; i < 16; i++) printf("%02x", digest[i]);
+    printf("\"}\n");
+  }
+  av_free(data);
+  av_free(sum);
+  av_parser_close(parser);
+  av_packet_free(&packet);
+  av_frame_free(&frame);
+  avcodec_free_context(&context);
+}
+
 int main(void) {
   char* line = NULL;
   size_t size = 0;
@@ -321,6 +393,7 @@ int main(void) {
     if (!what) continue;
     if (!strcmp(what, "version")) printf("{\"version\": \"%s\"}\n", av_version_info());
     else if (!strcmp(what, "headers")) headers();
+    else if (!strcmp(what, "pictures")) pictures();
     else fail("no such question");
     fflush(stdout);
   }

@@ -112,13 +112,17 @@ impl Reader<'_> {
                 Body::Value(value) => steps.all.push(Stmt::Return(Some(value))),
                 Body::Items => self.list(&node.children, &mut steps)?,
                 Body::Sentences(from) => {
-                    let read = words::sentences(&node.signs()[from..], self.phrases)
-                        .and_then(|own| self.sentences(&own, &node.children, &mut steps));
+                    let read = words::sentences(&node.signs()[from..], self.phrases).and_then(|own| {
+                        let units = vec![node.number; own.len()];
+                        self.sentences(&own, &units, &node.children, &mut steps)
+                    });
                     if let Err(why) = read {
                         self.open(node.number, &format!("{why:#}"), &mut steps);
                     }
                 }
             }
+            let place = format!("{}/{}", section.number, node.number);
+            steps.all.iter_mut().for_each(|own| own.placed(&place));
             let (mut parameters, mut body) = (own.parameters, steps.all);
             // One with a number in the place of a parameter is a case of a function.
             for (at, name) in parameters.iter_mut().enumerate().filter(|(_, name)| !parse::is_name(name)) {

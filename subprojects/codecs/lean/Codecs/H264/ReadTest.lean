@@ -35,9 +35,9 @@ def slice : List Nat := [0, 0, 1, 0x25, 0x88, 0x84, 0xe5, 0x80]
 def last (stream : List Nat) (name : String) : Option Int := do
   let l ← linked.toOption
   let (_, own) ← (units (bytes stream)).foldlM (init := (start, none)) fun (s, last) data => do
-    let (s, left) := unit l data s
+    let (after, left) := unit l data s
     if left.signal != .on then none
-    return (s, if left.position = 0 then last else some left)
+    return (after, if passesOver s data then last else some left)
   l.number name (← own)
 
 /-- spec 068 FR9: units of types that Annex A's profiles do not have are passed over and change nothing, and a unit behind a prefix goes with it unless it is a slice
@@ -50,6 +50,13 @@ def units_are_passed_over : Bool :=
     && last (sequence 10 ++ other 14 ++ sequence 11) "level_idc" == some 10
     && last (sequence 10 ++ other 14 ++ sequence 11 ++ sequence 12) "level_idc" == some 12
 #guard units_are_passed_over
+
+/-- spec 068 FR9: the end of a sequence and that of a stream have nothing in them, and are units like any other; what fills a stream is read to its end (H.264 §7.3.2.5 to §7.3.2.7). -/
+def ends_are_units : Bool :=
+  let behind (own : List Nat) (name : String) := last (sequence 10 ++ [0, 0, 1] ++ own) name
+  behind [10] "nal_unit_type" == some 10 && behind [11] "nal_unit_type" == some 11 && behind [12, 0xff, 0xff, 0x80] "nal_unit_type" == some 12
+    && behind [9, 0x30] "primary_pic_type" == some 1
+#guard ends_are_units
 
 /-- spec 068 FR9: a slice needs both of its parameter sets, which can come in any order, and the last one with a number is the one that is in effect (H.264 §7.4.1.2.1). -/
 def slices_have_their_parameters : Bool :=

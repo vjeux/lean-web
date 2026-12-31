@@ -3,12 +3,13 @@
 
 use std::collections::BTreeMap;
 
-use anyhow::{Context as _, Result, ensure};
+use anyhow::{Context as _, Result, bail, ensure};
 
 use crate::constants::{self, Constant};
 use crate::markdown::{Block, Kind, Section};
 use crate::parse;
 use crate::processes::meaning::between;
+use crate::readings::{Rows, numbers};
 use crate::signs::{Form, Piece};
 use crate::tree::{Expr, Function, Stmt};
 
@@ -22,8 +23,266 @@ pub fn table(sections: &[Section], (section, number): Place) -> Result<&Block> {
     own.with(&[Kind::Table], number).with_context(|| format!("{section} has no table {number}"))
 }
 
+/// The table that is a unit of a section, by its number there.
+pub fn block<'a>(sections: &'a [Section], section: &str, number: usize) -> Result<&'a Block> {
+    let own = sections.iter().find(|own| own.number == section);
+    let own = own.with_context(|| format!("no section {section}"))?;
+    own.with(&[Kind::Table], number).with_context(|| format!("{section} has no table {number}"))
+}
+
+/// The number that a cell has, or none where it says that there is none.
+fn cell(own: &str) -> Result<Option<i64>> {
+    let own: String = own.split_whitespace().collect();
+    if ["", "-", "na"].contains(&&*own) {
+        return Ok(None);
+    }
+    own.parse().map(Some).with_context(|| format!("`{own}` is no number"))
+}
+
+fn list(all: &[i64]) -> Vec<Expr> {
+    let number = |own: &i64| match own {
+        0.. => Expr::Number(own.to_string()),
+        _ => Expr::Before("-".into(), Box::new(Expr::Number(own.unsigned_abs().to_string()))),
+    };
+    all.iter().map(number).collect()
+}
+
+/// The picture that has a unit of its section among its own.
+pub fn picture<'a>(sections: &'a [Section], section: &str, unit: usize) -> Result<&'a Block> {
+    let own = sections.iter().find(|own| own.number == section);
+    let own = own.with_context(|| format!("no section {section}"))?;
+    let has_it = |own: &&Block| {
+        own.kind == Kind::Picture
+            && own.units.as_ref().is_some_and(|all| all.numbered().any(|(number, _)| number == unit))
+    };
+    own.blocks.iter().find(has_it).with_context(|| format!("{section} has no picture {unit}"))
+}
+
+/// The names that a table gives to the values of an element, each with its value and what is added to all of them. A row whose value is no number has none.
+pub fn values(block: &Block, value: usize, name: usize, more: usize) -> Result<Vec<(String, Expr)>> {
+    let mut all: Vec<(String, Expr)> = Vec::new();
+    for row in rows(block) {
+        let (Some(value), Some(name)) = (row.get(value - 1), row.get(name - 1)) else { continue };
+        let (Ok(Some(value)), true) = (cell(value), is_name(name)) else { continue };
+        let own = (name.clone(), Expr::Number((value + more as i64).to_string()));
+        // One value has a row for each of two flags.
+        if !all.contains(&own) {
+            ensure!(all.iter().all(|one| one.0 != own.0), "{} has two values", own.0);
+            all.push(own);
+        }
+    }
+    ensure!(!all.is_empty(), "a table without names");
+    Ok(all)
+}
+
+/// The arrays that tables are, as a line of `readings.txt` says it:
+///
+/// - `array 1.2 3 Name 1 2`: each value of the second column stands in `Name` at the place that the first one says.
+/// - `names 1.2 3 Name 1 2 30`: `Name[ 30 + n ]` is what the second column has in the row of `n` in the first one, a name of a number.
+/// - `codes 1.2 3 Name 3 1 2`: the third column has the bits of codes, and the others what each stands for. With `3-5` for the first number it is a code for each of these columns. `Name` is a tree by which they are read bit by bit: the node with
+///   the number `n` goes on at `Name[ 2 * n + bit ]`, and a number below 0 there is an end, `-1 - k` that of the code `k`, and `Name_1[ k ]` and `Name_2[ k ]` what the columns have in its row.
+/// - `places 1.2 3 Name zig-zag c`: the cells of a row are places `c31` of a square, in the order of a list, and `Name` has for each place, row by row, its number in the list.
+/// - `line 1.2 3 Name 1 2 30`: a row has numbers from 30 on, and another one the value for each of them.
+///
+/// An `array` has -1 at a place for which its table says something else than a number.
+pub fn made(own: &Rows, blocks: &[&Block]) -> Result<Vec<(String, Vec<Expr>)>> {
+    let name = &own.name;
+    let column = |at: usize| -> Result<usize> {
+        let own = own.rest.get(at).with_context(|| format!("{name} needs another column"))?;
+        own.parse::<usize>().ok().and_then(|own| own.checked_sub(1)).context("no column")
+    };
+    let rows: Vec<Vec<String>> = blocks.iter().flat_map(|own| rows(own)).collect();
+    // A head says no number in its first column.
+    let is_row =
+        |row: &&Vec<String>, at: usize| row.get(at).is_some_and(|own| matches!(cell(own), Ok(Some(_))));
+    match &*own.kind {
+        "names" => {
+            let (at, value) = (column(0)?, column(1)?);
+            let first: i64 = own.rest.get(2).context("the first number")?.parse()?;
+            let mut all: Vec<Expr> = Vec::new();
+            for row in rows.iter().filter(|row| is_row(row, at)) {
+                let place = cell(&row[at])?.context("no place")?;
+                let value = row.get(value).context("a short row")?;
+                let one = if is_name(value) && value != "na" {
+                    Expr::Name(value.clone())
+                } else {
+                    list(&[cell(value).ok().flatten().unwrap_or(-1)]).remove(0)
+                };
+                if place + first + 1 == all.len() as i64 {
+                    // One value has a row for each of two flags: which of them counts is said by whoever writes the line, for something else has to tell them apart.
+                    let is_first = own.rest.get(3).is_some_and(|own| own == "first");
+                    ensure!(
+                        is_first || all.last() == Some(&one),
+                        "{place} has two names, and the line does not say `first`"
+                    );
+                    continue;
+                }
+                ensure!(place + first >= all.len() as i64, "{place} stands behind a later one");
+                while (all.len() as i64) < place + first {
+                    all.extend(list(&[-1]));
+                }
+                all.push(one);
+            }
+            Ok(vec![(name.clone(), all)])
+        }
+        // A matrix that is drawn: its page has all of its numbers, from the last one to the first, without what stands between them.
+        "drawn" => {
+            let length: usize = own.rest.first().context("how many digits a number has")?.parse()?;
+            let signs = |own: &&Block| own.source.chars().filter(char::is_ascii_digit).collect::<Vec<_>>();
+            let digits: Vec<char> = blocks.iter().flat_map(signs).collect();
+            ensure!(
+                length > 0 && digits.len().is_multiple_of(length),
+                "{} digits are no numbers of {length}",
+                digits.len()
+            );
+            let number = |own: &[char]| own.iter().collect::<String>().parse::<i64>();
+            let all: Vec<i64> = digits.rchunks(length).map(number).collect::<Result<_, _>>()?;
+            let count: usize = own.rest.get(1).context("how many numbers it has")?.parse()?;
+            ensure!(all.len() == count, "the page has {} numbers, and not {count}", all.len());
+            Ok(vec![(name.clone(), list(&all))])
+        }
+        // One of ones, whose page has the signs apart from them: so many ones and so many signs as it has, however often it is drawn there, and lines that are
+        // orthogonal, as those of such a transform are.
+        "signs" => {
+            let all: Vec<i64> = own.rest.iter().map(|own| own.parse()).collect::<Result<_, _>>()?;
+            let size = all.len().isqrt();
+            ensure!(
+                size * size == all.len() && all.iter().all(|own| own.abs() == 1),
+                "{name} is no square of ones"
+            );
+            let of =
+                |a: usize, b: usize| (0..size).map(|at| all[size * a + at] * all[size * b + at]).sum::<i64>();
+            let is_orthogonal = (0..size).all(|a| (0..size).all(|b| (of(a, b) == 0) == (a != b)));
+            ensure!(is_orthogonal, "two lines of {name} are not orthogonal");
+            let count = |sign: char| blocks.iter().map(|own| own.source.matches(sign).count()).sum::<usize>();
+            let minus = all.iter().filter(|own| **own < 0).count();
+            let times = count('−') / minus.max(1);
+            ensure!(
+                times > 0 && count('−') == times * minus,
+                "the page has {} minus signs, and {name} {minus}",
+                count('−')
+            );
+            Ok(vec![(name.clone(), list(&all))])
+        }
+        // A column with a number in each line: what a cell with a name stands for is said behind it, `width=0`.
+        "column" => {
+            let at = column(0)?;
+            let said: BTreeMap<&str, i64> = own.rest[1..]
+                .iter()
+                .map(|own| {
+                    own.split_once('=').context("`name=number`").and_then(|(a, b)| Ok((a, b.parse()?)))
+                })
+                .collect::<Result<_>>()?;
+            let of = |row: &Vec<String>| -> Result<i64> {
+                let own = row.get(at).context("a short row")?;
+                let known = said.get(&**own).copied();
+                known.map_or_else(|| cell(own)?.context("no number"), Ok)
+            };
+            // Its first line is the head.
+            let all: Vec<i64> = rows.iter().skip(1).map(of).collect::<Result<_>>()?;
+            ensure!(!all.is_empty(), "a column without numbers");
+            Ok(vec![(name.clone(), list(&all))])
+        }
+        "array" => {
+            let (at, value) = (column(0)?, column(1)?);
+            let mut all: BTreeMap<i64, i64> = BTreeMap::new();
+            for row in rows.iter().filter(|row| is_row(row, at)) {
+                let place = cell(&row[at])?.context("no place")?;
+                let value = cell(row.get(value).context("a short row")?).ok().flatten().unwrap_or(-1);
+                let old = all.insert(place, value);
+                ensure!(old.is_none_or(|old| old == value), "{place} has two values");
+            }
+            ensure!(all.keys().copied().eq(0..all.len() as i64), "a place without a value");
+            Ok(vec![(name.clone(), list(&all.into_values().collect::<Vec<_>>()))])
+        }
+        "codes" => {
+            // Each column of bits is a code of its own, and the node with its number is where that begins.
+            let bits = numbers(own.rest.first().context("the columns of the bits")?)?;
+            let columns: Vec<usize> = (1..own.rest.len()).map(column).collect::<Result<_>>()?;
+            let mut nodes: Vec<[i64; 2]> = vec![[0; 2]; bits.len()];
+            let mut values: Vec<Vec<i64>> = vec![vec![]; columns.len()];
+            for row in rows.iter().filter(|row| columns.iter().all(|&at| is_row(row, at))) {
+                let number = values[0].len() as i64;
+                for (all, &at) in values.iter_mut().zip(&columns) {
+                    all.push(cell(&row[at])?.context("no value")?);
+                }
+                for (root, &column) in bits.iter().enumerate() {
+                    let code: String =
+                        row.get(column - 1).context("a short row")?.split_whitespace().collect();
+                    if code.is_empty() || code == "-" {
+                        continue;
+                    }
+                    let mut at = root;
+                    for (place, bit) in code.bytes().enumerate() {
+                        ensure!(matches!(bit, b'0' | b'1'), "`{code}` is no code");
+                        let bit = usize::from(bit - b'0');
+                        if place + 1 == code.len() {
+                            ensure!(nodes[at][bit] == 0, "`{code}` begins another code, or is there twice");
+                            nodes[at][bit] = -1 - number;
+                        } else {
+                            if nodes[at][bit] == 0 {
+                                nodes.push([0; 2]);
+                                nodes[at][bit] = nodes.len() as i64 - 1;
+                            }
+                            at = usize::try_from(nodes[at][bit])
+                                .with_context(|| format!("another code begins `{code}`"))?;
+                        }
+                    }
+                }
+            }
+            ensure!(!values[0].is_empty(), "a table without codes");
+            let mut out = vec![(name.clone(), list(&nodes.concat()))];
+            out.extend(values.iter().enumerate().map(|(at, all)| (format!("{name}_{}", at + 1), list(all))));
+            Ok(out)
+        }
+        "places" => {
+            let [row, letter] = &own.rest[..] else { bail!("which row, and the letter before the numbers") };
+            let mut all = Vec::new();
+            for own in rows.iter().filter(|own| own.first() == Some(row)) {
+                for cell in &own[1..] {
+                    let places = cell.strip_prefix(&**letter).context("no place")?;
+                    let digits: Option<Vec<i64>> = places
+                        .chars()
+                        .filter(|c| c.is_ascii_digit())
+                        .map(|c| c.to_digit(10).map(i64::from))
+                        .collect();
+                    let digits = digits
+                        .filter(|own| own.len() == 2)
+                        .with_context(|| format!("`{cell}` is no place"))?;
+                    all.extend(digits);
+                }
+            }
+            let size = (all.len() as i64 / 2).isqrt();
+            ensure!(size > 0 && size * size * 2 == all.len() as i64, "no square");
+            let mut at = vec![-1; all.len() / 2];
+            for (number, place) in all.chunks(2).enumerate() {
+                at[(place[0] * size + place[1]) as usize] = number as i64;
+            }
+            ensure!(!at.contains(&-1), "a place is there twice");
+            Ok(vec![(name.clone(), list(&at))])
+        }
+        "line" => {
+            let (places, values) = (column(0)?, column(1)?);
+            let first: i64 = own.rest.get(2).context("the first number")?.parse()?;
+            let [places, values] = [places, values].map(|at| rows.get(at));
+            let (places, values) = places.zip(values).context("no such rows")?;
+            let mut all = Vec::new();
+            for (place, value) in places.iter().zip(values) {
+                // Its first cells are words.
+                if let (Ok(Some(place)), Ok(Some(value))) = (cell(place), cell(value)) {
+                    ensure!(place == first + all.len() as i64, "{place} is not the next one");
+                    all.push(value);
+                }
+            }
+            ensure!(!all.is_empty(), "no numbers");
+            Ok(vec![(name.clone(), list(&all))])
+        }
+        kind => bail!("`{kind}` is nothing that a table can be"),
+    }
+}
+
 /// The rows of a table. The bar at the end of a line begins no cell.
-fn rows(block: &Block) -> Vec<Vec<String>> {
+pub fn rows(block: &Block) -> Vec<Vec<String>> {
     let mut rows = constants::rows(block);
     for row in rows.iter_mut().filter(|row| row.last().is_some_and(String::is_empty)) {
         row.pop();
@@ -36,7 +295,7 @@ fn is_name(own: &str) -> bool {
     parse::is_name(own) && own.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
 }
 
-fn expression(own: &str, line: usize) -> Result<Expr> {
+pub fn expression(own: &str, line: usize) -> Result<Expr> {
     parse::expression(&Piece::cut(own, Form::Code, line)?.signs)
 }
 
@@ -66,6 +325,23 @@ pub fn names(block: &Block, value: usize, name: usize, is_used: &dyn Fn(&str) ->
     }
     ensure!(!values.is_empty(), "a table without names");
     Ok(Names { element, values })
+}
+
+/// Of tables that say which process each value of an element means: the name, the element and the value.
+pub fn modes(sections: &[Section], places: &[Place]) -> Result<Vec<(String, Expr, Expr)>> {
+    let mut all = Vec::new();
+    for &place in places {
+        let block = table(sections, place)?;
+        let rows = rows(block);
+        let (head, rows) = rows.split_first().context("an empty table")?;
+        let element = expression(head.first().context("no element")?, block.line)?;
+        for row in rows {
+            let [value, name] = &row[..] else { bail!("{}: a row with other cells", place.0) };
+            let name = name.split_whitespace().next().context("no name")?;
+            all.push((name.to_string(), element.clone(), expression(value, block.line)?));
+        }
+    }
+    Ok(all)
 }
 
 /// The constants of such a table: a name with several values has the first one, and what is compared with it is compared with all (`compared`).
@@ -105,6 +381,7 @@ pub fn compared(own: &mut Expr, all: &[Names]) {
         Expr::Paren(a) | Expr::Before(_, a) | Expr::After(a, _) | Expr::There(a) | Expr::Every(a) => {
             compared(a, all)
         }
+        Expr::Of(_, a) => compared(a, all),
         Expr::Choice(a, b, c) => [a, b, c].into_iter().for_each(|own| compared(own, all)),
         Expr::Call(_, inside) | Expr::List(inside, _) => inside.iter_mut().for_each(|own| compared(own, all)),
         Expr::Number(_) | Expr::Name(_) => {}
@@ -255,6 +532,115 @@ mod tests {
             [("Wool", 4), ("Horn", 2)]
         );
         assert!(section("| i | 3 |\n| Wool[ i ] | 7 |\n").is_err());
+    }
+
+    fn all_of(kind: &str, rest: &str, source: &str) -> Result<Vec<(String, Vec<i64>)>> {
+        let own = Rows {
+            section: "7.1".into(),
+            tables: vec![1],
+            name: "Wool".into(),
+            kind: kind.into(),
+            rest: rest.split_whitespace().map(str::to_string).collect(),
+            line: 1,
+        };
+        let number = |own: &Expr| {
+            let mut signs = Vec::new();
+            own.signs(&mut signs);
+            signs.concat().parse::<i64>().unwrap_or(1000)
+        };
+        let all = made(&own, &[&block(source)])?;
+        Ok(all.into_iter().map(|(name, own)| (name, own.iter().map(number).collect())).collect())
+    }
+
+    /// spec 068 FR9, FR21: the arrays that a line of `readings.txt` makes of a table have every place once, and a table that says something twice, or leaves a place out, is refused.
+    #[test]
+    fn arrays_are_made_of_columns_and_lines() {
+        let one =
+            |kind: &str, rest: &str, source: &str| all_of(kind, rest, source).map(|own| own[0].1.clone());
+        let table = "| place | wool |\n| 0 | 5 |\n| 1 | - |\n| 2 | 7 |\n";
+        assert_eq!(one("array", "1 2", table).unwrap(), [5, -1, 7]);
+        assert!(one("array", "1 2", "| p | w |\n| 0 | 5 |\n| 2 | 7 |\n").is_err(), "a place without a value");
+        assert!(one("array", "1 2", "| p | w |\n| 0 | 5 |\n| 0 | 7 |\n").is_err(), "one with two");
+        // A name stands for a constant, and `na` for nothing; the second row of a value is for a flag that is not asked.
+        let named = "| type | mode |\n| 0 | Ewe |\n| 0 | Doe |\n| 1 | na |\n";
+        assert_eq!(one("names", "1 2 0 first", named).unwrap(), [1000, -1]);
+        assert!(
+            one("names", "1 2 0", named).is_err(),
+            "two names for a value, and nobody says which one counts"
+        );
+        assert_eq!(one("names", "1 2 0", "| type | mode |\n| 0 | Ewe |\n| 0 | Ewe |\n").unwrap(), [1000]);
+        assert!(one("names", "1 2 0", "| type | mode |\n| 0 | Ewe |\n| 1 | Doe |\n| 0 | Doe |\n").is_err());
+        assert_eq!(one("names", "1 2 1", "| type | mode |\n| 0 | Ewe |\n").unwrap(), [-1, 1000]);
+        assert_eq!(one("column", "2 width=0", "| N | x |\n| A | -1 |\n| B | width |\n").unwrap(), [-1, 0]);
+        assert!(one("column", "2", "| N | x |\n| A | width |\n").is_err(), "a name that nobody says");
+        assert_eq!(one("line", "1 2 3", "| a | 3 | 4 |\n| b | 9 | 8 |\n").unwrap(), [9, 8]);
+        assert!(one("line", "1 2 3", "| a | 3 | 5 |\n| b | 9 | 8 |\n").is_err(), "one is left out");
+        // Where each number of a line stands in a square, row and column behind a letter: the other way round.
+        assert_eq!(one("places", "idx c", "| idx | c00 | c10 | c01 | c11 |\n").unwrap(), [0, 2, 1, 3]);
+        assert!(one("places", "idx c", "| idx | c00 | c10 | c01 | c01 |\n").is_err(), "a place twice");
+    }
+
+    /// spec 068 FR9, FR21: a table of codes is a tree whose ends are the rows, and codes of which one begins another are refused.
+    #[test]
+    fn codes_are_trees() {
+        let all =
+            all_of("codes", "2-3 1", "| wool | a | b |\n| 4 | 1 | 01 |\n| 6 | 0 1 | - |\n| 8 | 00 | 1 |\n")
+                .unwrap();
+        assert_eq!(all[1], ("Wool_1".to_string(), vec![4, 6, 8]));
+        // Go down from the root of a column by the bits of a code: an end is below zero.
+        let read = |root: i64, code: &str| {
+            code.bytes().fold(root, |at, bit| all[0].1[(2 * at + i64::from(bit - b'0')) as usize])
+        };
+        let ends: Vec<i64> = [(0, "1"), (0, "01"), (0, "00"), (1, "01"), (1, "1")]
+            .iter()
+            .map(|(root, code)| all[1].1[(-1 - read(*root, code)) as usize])
+            .collect();
+        assert_eq!(ends, [4, 6, 8, 4, 8]);
+        assert_eq!(read(1, "00"), 0, "a code that the column does not have goes nowhere");
+        assert!(all_of("codes", "2 1", "| w | a |\n| 4 | 1 |\n| 6 | 10 |\n").is_err());
+        assert!(all_of("codes", "2 1", "| w | a |\n| 4 | 1 |\n| 6 | 1 |\n").is_err());
+    }
+
+    /// spec 068 FR9, FR21: the numbers of a matrix that is drawn are the digits of its page, and signs that are typed are held to how many the page has and to lines that are orthogonal.
+    #[test]
+    fn drawn_matrices_are_those_of_their_page() {
+        let one =
+            |kind: &str, rest: &str, source: &str| all_of(kind, rest, source).map(|own| own[0].1.clone());
+        assert_eq!(one("drawn", "2 3", "] 13 [ 16 10 =").unwrap(), [10, 16, 13]);
+        assert!(one("drawn", "2 4", "] 13 [ 16 10 =").is_err(), "it has another count");
+        assert!(one("drawn", "2 3", "] 13 [ 16 1 =").is_err(), "digits that are no numbers");
+        assert_eq!(one("signs", "1 1 1 -1", "[ 11 11 ] −").unwrap(), [1, 1, 1, -1]);
+        assert!(one("signs", "1 1 1 -1", "[ 11 11 ] − − − [ 1 ]").is_ok(), "it is drawn three times");
+        assert!(one("signs", "1 1 1 1", "[ 11 11 ] −").is_err(), "lines that are not orthogonal");
+        assert!(one("signs", "-1 -1 -1 1", "[ 11 11 ] − −").is_err(), "more signs than the page has");
+    }
+
+    /// spec 068 FR9, FR21: the values of a type have names, and more is added to those of another kind of slices; a table says which process each value means.
+    #[test]
+    fn values_and_processes_have_names() {
+        let own = values(
+            &block("| type | name |\n| 0 | Ewe |\n| 0 | Ewe |\n| 1 | Doe |\n| 2 | a word |\n"),
+            1,
+            2,
+            100,
+        )
+        .unwrap();
+        let own: Vec<(&str, String)> =
+            own.iter().map(|(name, own)| (&**name, signs(&Stmt::Do(own.clone())))).collect();
+        assert_eq!(own, [("Ewe", "100".to_string()), ("Doe", "101".to_string())]);
+        let two = block("| type | name |\n| 0 | Ewe |\n| 1 | Ewe |\n");
+        assert!(values(&two, 1, 2, 0).is_err(), "a name with two values is no constant");
+        let mut barn = crate::markdown::section("7.1", "Barns", "");
+        barn.blocks = vec![block("| mode[ i ] | name |\n| 0 | Shear (it is cut) |\n| 1 | Wash |\n")];
+        let all = modes(std::slice::from_ref(&barn), &[("7.1", 1)]).unwrap();
+        let all: Vec<(&str, String, String)> = all
+            .iter()
+            .map(|(name, of, is)| (&**name, signs(&Stmt::Do(of.clone())), signs(&Stmt::Do(is.clone()))))
+            .collect();
+        assert_eq!(
+            all,
+            [("Shear", "mode [ i ]".into(), "0".into()), ("Wash", "mode [ i ]".into(), "1".into())]
+        );
     }
 
     /// spec 068 FR9, FR21: a table gives variables for the values of others, and none where it has a dash.

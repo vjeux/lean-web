@@ -731,10 +731,10 @@ def residual : Function where
       (.assign (.name "residual_block") .is (.name "residual_block_cavlc"))
       (.assign (.name "residual_block") .is (.name "residual_block_cabac")),
     .step (.call "residual_luma" [.name "i16x16DClevel", .name "i16x16AClevel", .name "level4x4", .name "level8x8", .name "startIdx", .name "endIdx"]),
-    .assign (.name "Intra16x16DCLevel") .is (.name "i16x16DClevel"),
-    .assign (.name "Intra16x16ACLevel") .is (.name "i16x16AClevel"),
-    .assign (.name "LumaLevel4x4") .is (.name "level4x4"),
-    .assign (.name "LumaLevel8x8") .is (.name "level8x8"),
+    .assign (.at (.name "Intra16x16DCLevel_C") (.num 0)) .is (.name "i16x16DClevel"),
+    .assign (.at (.name "Intra16x16ACLevel_C") (.num 0)) .is (.name "i16x16AClevel"),
+    .assign (.at (.name "Level4x4_C") (.num 0)) .is (.name "level4x4"),
+    .assign (.at (.name "Level8x8_C") (.num 0)) .is (.name "level8x8"),
     .branch (.between .or (.between .eq (.name "ChromaArrayType") (.num 1)) (.between .eq (.name "ChromaArrayType") (.num 2)))
       (.block [
         .assign (.name "NumC8x8") .is (.between .over (.num 4) (.paren (.between .times (.name "SubWidthC") (.name "SubHeightC")))),
@@ -753,15 +753,15 @@ def residual : Function where
       (.branch (.between .eq (.name "ChromaArrayType") (.num 3))
         (.block [
           .step (.call "residual_luma" [.name "i16x16DClevel", .name "i16x16AClevel", .name "level4x4", .name "level8x8", .name "startIdx", .name "endIdx"]),
-          .assign (.name "CbIntra16x16DCLevel") .is (.name "i16x16DClevel"),
-          .assign (.name "CbIntra16x16ACLevel") .is (.name "i16x16AClevel"),
-          .assign (.name "CbLevel4x4") .is (.name "level4x4"),
-          .assign (.name "CbLevel8x8") .is (.name "level8x8"),
+          .assign (.at (.name "Intra16x16DCLevel_C") (.num 1)) .is (.name "i16x16DClevel"),
+          .assign (.at (.name "Intra16x16ACLevel_C") (.num 1)) .is (.name "i16x16AClevel"),
+          .assign (.at (.name "Level4x4_C") (.num 1)) .is (.name "level4x4"),
+          .assign (.at (.name "Level8x8_C") (.num 1)) .is (.name "level8x8"),
           .step (.call "residual_luma" [.name "i16x16DClevel", .name "i16x16AClevel", .name "level4x4", .name "level8x8", .name "startIdx", .name "endIdx"]),
-          .assign (.name "CrIntra16x16DCLevel") .is (.name "i16x16DClevel"),
-          .assign (.name "CrIntra16x16ACLevel") .is (.name "i16x16AClevel"),
-          .assign (.name "CrLevel4x4") .is (.name "level4x4"),
-          .assign (.name "CrLevel8x8") .is (.name "level8x8")]) .skip)]
+          .assign (.at (.name "Intra16x16DCLevel_C") (.num 2)) .is (.name "i16x16DClevel"),
+          .assign (.at (.name "Intra16x16ACLevel_C") (.num 2)) .is (.name "i16x16AClevel"),
+          .assign (.at (.name "Level4x4_C") (.num 2)) .is (.name "level4x4"),
+          .assign (.at (.name "Level8x8_C") (.num 2)) .is (.name "level8x8")]) .skip)]
 
 /-- H264 7.3.5.3.1. -/
 def residual_luma : Function where

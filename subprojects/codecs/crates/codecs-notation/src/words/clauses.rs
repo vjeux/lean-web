@@ -118,7 +118,7 @@ pub fn condition(signs: &[Sign], phrases: &Phrases) -> Result<Condition> {
     let mut reader = Reader { signs, at: 0, phrases };
     let own = reader.condition();
     reader.aside();
-    reader.takes(".|,");
+    reader.one_of(&[", or|and", ".|,", ";"]);
     match own {
         Some(own) if reader.at == signs.len() => Ok(own),
         _ => bail!("no condition: `{}`", signs.iter().map(|sign| &*sign.text).collect::<Vec<_>>().join(" ")),
@@ -211,13 +211,18 @@ impl Reader<'_> {
             }
             self.takes("if").is_some()
         } else {
-            self.takes("If|if")?;
+            self.takes("If|if|When|when")?;
             true
         };
         let words: Words = self.signs[start..self.at].iter().map(|sign| sign.text.clone()).collect();
         let condition = if has_condition { Some(self.condition()?) } else { None };
         let mut then = self.aside();
         then.extend(self.one_of(&[", then?", "then"]).unwrap_or_default());
+        // `If a is equal to 1,`, and then nothing: the formula stands below.
+        if self.next().is_none() {
+            let body = Box::new(Clause::Head { words: vec![], ranges: vec![], after: vec![] });
+            return Some(Clause::If { words, is_other, condition, then, body });
+        }
         let body = Box::new(self.clause()?);
         Some(Clause::If { words, is_other, condition, then, body })
     }
@@ -253,6 +258,9 @@ impl Reader<'_> {
         if let Some(words) = self.takes("all of the following conditions? are true") {
             return Some(Condition::All(words));
         }
+        if let Some(words) = self.takes("any of the following conditions? are true") {
+            return Some(Condition::Any(words));
+        }
         if let Some(both) = self.attempt(|own| {
             let mut all = vec![(vec![], own.expression()?)];
             all.push((own.takes("and")?, own.expression()?));
@@ -262,6 +270,12 @@ impl Reader<'_> {
             Some(Condition::Both(all, Test { words, mark, with: vec![(vec![], own.compared()?)] }))
         }) {
             return Some(both);
+        }
+        if let Some(own) = self.attempt(|own| {
+            let (words, places, is_all, is) = own.marked()?;
+            Some(Condition::There { words, places, is_all, is })
+        }) {
+            return Some(own);
         }
         self.attempt(|own| {
             let left = own.expression()?;
@@ -306,6 +320,37 @@ impl Reader<'_> {
         })
     }
 
+    /// Places, each with its ranges, of which it is said that something is there or not: `any samples p[ x ][ 0 ], with x = 0..3, and q are marked as not available`. Gives all of the
+    /// words, the places, whether all of them are meant, and whether something is there.
+    #[allow(clippy::type_complexity)]
+    fn marked(&mut self) -> Option<(Words, Vec<(Expr, Vec<Range>)>, bool, bool)> {
+        let start = self.at;
+        let kinds = ["all|any|some of? the? neighbouring? samples", "the? samples|sample|variable|variables"];
+        let first = self.one_of(&kinds).unwrap_or_default();
+        let is_all = first.first().is_none_or(|own| own != "any" && own != "some");
+        let mut places = Vec::new();
+        loop {
+            let place = self.place()?;
+            places.push((place, self.ranges(&[",? with"]).unwrap_or_default()));
+            let is_more = |own: &mut Self| {
+                own.takes(",? and")?;
+                own.one_of(&kinds);
+                let at = own.at;
+                own.place()?;
+                own.at = at;
+                Some(())
+            };
+            if self.attempt(is_more).is_none() {
+                break;
+            }
+        }
+        self.takes(",");
+        let how = self.one_of(&["is|are marked? as? not available", "is|are marked? as? available"])?;
+        let is = !how.iter().any(|word| word == "not");
+        let words = self.signs[start..self.at].iter().map(|sign| sign.text.clone()).collect();
+        Some((words, places, is_all, is))
+    }
+
     /// What something is compared with: `zero` is a number.
     fn compared(&mut self) -> Option<Expr> {
         match self.takes(parse::ZERO) {
@@ -339,10 +384,19 @@ impl Reader<'_> {
     pub fn ranges(&mut self, first: &[&str]) -> Option<Vec<Range>> {
         let mut all = Vec::new();
         while let Some(own) = self.attempt(|own| {
-            let more = [",? and? for", ",? and", ","];
+            let more = [",? and? for", ",? and with", ",? and", ","];
             let mut words = own.one_of(if all.is_empty() { first } else { &more })?;
             words.extend(own.one_of(&["the variable", "each value of"]).unwrap_or_default());
             let Expr::Name(name) = own.expression()? else { return None };
+            // `x, y = 0..3`: those before the last one have its numbers.
+            let mut names = vec![(words, name)];
+            while let Some(more) = own.attempt(|own| {
+                let words = own.one_of(&[",? and", ","])?;
+                let Expr::Name(name) = own.expression()? else { return None };
+                own.is_at(own.at, "=|,|and").then_some((words, name))
+            }) {
+                names.push(more);
+            }
             let how = own.one_of(&["=", "taking values from", "from"])?;
             let from = own.expression()?;
             let until = own.takes(if how == ["="] { ".." } else { "to" });
@@ -350,9 +404,17 @@ impl Reader<'_> {
                 Some(until) => Some((until, own.expression()?)),
                 None => None,
             };
-            Some(Range { words, name, how, from, to })
+            let last = names.len() - 1;
+            let range = |(at, (words, name)): (usize, (Words, String))| Range {
+                words,
+                name,
+                how: if at == last { how.clone() } else { vec![] },
+                from: from.clone(),
+                to: to.clone(),
+            };
+            Some(names.into_iter().enumerate().map(range).collect::<Vec<_>>())
         }) {
-            all.push(own);
+            all.extend(own);
         }
         (!all.is_empty()).then_some(all)
     }
@@ -366,9 +428,31 @@ impl Reader<'_> {
         self.attempt(|own| {
             Some(Clause::Require { words: own.takes_named(REQUIRES)?, condition: own.condition()? })
         })
-        .or_else(|| self.attempt(Self::invokes))
-        .or_else(|| self.attempt(Self::exchanges))
+        .or_else(|| {
+            self.attempt(|own| {
+                Some(Clause::Require { words: own.takes("require")?, condition: own.condition()? })
+            })
+        })
+        .or_else(|| self.attempt(Self::one_of_several))
+        // What it does not know behind that is about its outputs.
+        .or_else(|| {
+            self.attempt(|own| {
+                let found = own.invokes()?;
+                let end = own.end(own.at);
+                let is_known = !(own.at..end).any(|at| own.is_at(at, "output|outputs|give"));
+                is_known.then_some(found)
+            })
+        })
+        // A function that is called is no process, though its section stands beside it.
         .or_else(|| self.attempt(Self::calls))
+        .or_else(|| self.attempt(Self::starts))
+        .or_else(|| {
+            self.attempt(|own| {
+                let (words, places, is_all, is) = own.marked()?;
+                is_all.then_some(Clause::Mark { words, places, is })
+            })
+        })
+        .or_else(|| self.attempt(Self::exchanges))
         .or_else(|| self.attempt(Self::ends))
         .or_else(|| self.takes_named(NOTHING).map(Clause::Nothing))
         .or_else(|| self.attempt(Self::repeats))
@@ -517,7 +601,7 @@ impl Reader<'_> {
 
     fn receives(&mut self) -> Option<Receives> {
         let words = self.takes(",? and the output|outputs")?;
-        let hows = ["are|is? assigned to", "is merged into", "being"];
+        let hows = ["are|is? assigned to", "is merged into", "being assigned to", "being"];
         let (name, how) = match self.one_of(&hows) {
             Some(how) => (None, how),
             None => {
@@ -690,7 +774,7 @@ fn is_condition(own: &Expr) -> bool {
 }
 
 /// Whether words say neither when something is done nor what it is. What is in parentheses is for people.
-fn is_free(words: &Words) -> bool {
+pub fn is_free(words: &Words) -> bool {
     let mut depth = 0;
     words.iter().all(|word| {
         match &**word {

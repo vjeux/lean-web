@@ -43,6 +43,8 @@ structure Names where
   function : String := ""
   slots : Std.HashMap String Slot := {}
   callees : Std.HashMap String Callee := {}
+  /-- `Program.forgets` -/
+  forgets : Bool := false
 
 /-- What an expression is. -/
 inductive Value where
@@ -273,6 +275,8 @@ def Between.code (mark : Between) : Value → Value → Make Value
 structure Place where
   slot : Slot
   indices : List Num
+  /-- `Program.forgets` -/
+  forgets : Bool := false
 deriving Inhabited
 
 namespace Place
@@ -319,7 +323,9 @@ def forget (p : Place) (site : Site) : Make Cmd := do
   | .sharedNumber x, [] => return .forgetShared x
   | _, _ => do
     let (home, levels) ← p.home
-    if levels = 0 then throw "one number of an array is forgotten"
+    if levels = 0 then
+      if !p.forgets then throw "one number of an array is forgotten"
+      return .putItem home p.indices (.constant nothing) true site
     return .forgetArray home p.indices site
 
 end Place
@@ -502,7 +508,7 @@ def Expr.codes (names : Names) (site : Site) : List Expr → Make (List Value)
 /-- The place that an expression is. -/
 def Expr.place (names : Names) (site : Site) : Expr → Make Place
   | .name x => match names.slots[x]? with
-    | some slot => pure { slot, indices := [] }
+    | some slot => pure { slot, indices := [], forgets := names.forgets }
     | none => throw s!"nobody says what {x} is"
   | .at a i => do
     let p ← Expr.place names site a
@@ -541,6 +547,7 @@ def outputs (names : Names) (site : Site) (callee : Callee) : List Output → Ma
         let (home, levels) ← p.home
         if levels != n then throw "an output with other levels"
         pure (.putMerged home p.indices a site)
+      | .number a, _, _, _ => p.put (.number a) site (isCopy := p.forgets)
       | value, _, _, _ => p.put value site
     let (others, rest) ← outputs names site callee all
     return (targets ++ others, store :: rest)
@@ -719,7 +726,7 @@ def Table.own (t : Table) (names : Names) : Except String (Nat × Arr) := match 
 
 /-- The names of constants, tables and shared variables. -/
 def Program.names (p : Program) : Except String Names := do
-  let mut names : Names := {}
+  let mut names : Names := { forgets := p.forgets }
   for c in p.constants do
     match constantValue names c.value with
     | .ok own => names := { names with slots := names.slots.insert c.name (.constant own) }
@@ -876,6 +883,34 @@ def number (l : Linked) (x : String) (s : State) : Option Int := match l.names.s
 def array (l : Linked) (x : String) (s : State) : Arr := match l.names.slots[x]? with
   | some (.sharedArray x _) => s.sharedArrays.getD x .empty
   | _ => .empty
+
+/-- A shared array with nothing in it any more. -/
+def clear (l : Linked) (x : String) (s : State) : State := match l.names.slots[x]? with
+  | some (.sharedArray x _) => { s with sharedArrays := s.sharedArrays.set! x .empty }
+  | _ => s
+
+/-- spec 068 FR9: what is cleared has nothing in it. -/
+theorem array_clear (l : Linked) (x : String) (s : State) : l.array x (l.clear x s) = .empty := by
+  unfold array clear
+  split
+  · simp only [Array.getD_eq_getD_getElem?, Array.set!_eq_setIfInBounds, Array.getElem?_setIfInBounds]
+    simp only [↓reduceIte]
+    split <;> rfl
+  · rfl
+
+/-- spec 068 FR9: and stays so when another array is cleared. -/
+theorem array_clear_other (l : Linked) (x y : String) (s : State) (h : l.array x s = .empty) : l.array x (l.clear y s) = .empty := by
+  unfold array clear at *
+  split
+  · rename_i a n hx
+    simp only [hx] at h
+    split
+    · simp only [Array.getD_eq_getD_getElem?, Array.set!_eq_setIfInBounds, Array.getElem?_setIfInBounds] at *
+      split
+      · split <;> rfl
+      · exact h
+    · exact h
+  · rfl
 
 end Linked
 

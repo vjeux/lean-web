@@ -50,6 +50,8 @@ structure Program where
   calls : List (String × String) := []
   /-- The variables that have a value from the start, an array in all its places. -/
   given : List (String × Int) := []
+  /-- Whether a place of an array can become nothing: by a step, or by an output that is nothing. Where a text does not say what that would mean, a run stops there. -/
+  forgets : Bool := false
 deriving Inhabited
 
 /-- A program that does something before what one of its functions does, and something after it. -/

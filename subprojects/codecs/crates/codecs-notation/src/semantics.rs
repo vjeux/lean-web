@@ -8,7 +8,7 @@ use crate::processes::meaning::{between, meaning};
 use crate::readings::Readings;
 use crate::signs::Sign;
 use crate::tree::{Expr, Function, Stmt};
-use crate::words::cursor::Reader;
+use crate::words::cursor::{Reader, section};
 use crate::words::phrases::NONE;
 use crate::words::{self, Condition, Paragraph};
 
@@ -158,6 +158,47 @@ impl Reader<'_> {
         Some(Says::Asked { element: element.clone(), when, what })
     }
 
+    /// A sentence by which some elements mean what others do: which one is like which, and the section that explains those, when the sentence names another one than
+    /// its own. What the names were changed for, `l0` for `l1`, they have already.
+    #[allow(clippy::type_complexity)]
+    fn alike(&mut self) -> Option<(Vec<(Expr, Expr)>, Option<String>)> {
+        let own = self.elements()?;
+        self.takes("has|have the same semantics as")?;
+        let place = |own: &mut Self| {
+            own.takes("specified? in")?;
+            let number = section(own.next()?)?;
+            own.at += 1;
+            Some(number)
+        };
+        let (other, from) = match self.attempt(place) {
+            Some(from) => (own.clone(), Some(from)),
+            // As many as there are of the first ones: `respectively` is none.
+            None => {
+                self.takes("the|The");
+                let mut all = vec![self.place()?];
+                while all.len() < own.len() {
+                    self.one_of(&[", and", ",", "and"])?;
+                    all.push(self.place()?);
+                }
+                (all, self.attempt(place))
+            }
+        };
+        self.takes(", respectively");
+        if self.takes(", with").is_some() {
+            self.at = self.end(self.at);
+        }
+        self.is_over()?;
+        // `a[ i ]` is as `b`: with all of its places.
+        let depth = |own: &Expr| std::iter::successors(Some(own), |own| inside(own)).count();
+        let pair = |(own, other): (Expr, Expr)| {
+            let more = depth(&own).checked_sub(depth(&other))?;
+            let own = (0..more).try_fold(own, |own, _| inside(&own).cloned())?;
+            Some((own, other))
+        };
+        (own.len() == other.len()).then_some(())?;
+        Some((own.into_iter().zip(other).map(pair).collect::<Option<_>>()?, from))
+    }
+
     /// The end of a sentence, before which something for people can stand in parentheses.
     fn is_over(&mut self) -> Option<()> {
         // `… for RefPicList0[ i ]`: it counts by the same index.
@@ -183,9 +224,50 @@ pub fn sentences(signs: &[Sign]) -> Vec<&[Sign]> {
     all
 }
 
+/// The array of a place, `a[ 1 ]` of `a[ 1 ][ i ]`.
+fn inside(own: &Expr) -> Option<&Expr> {
+    if let Expr::At(array, _) = own { Some(array) } else { None }
+}
+
+/// Whether a place is this one or lies in it.
+fn lies_in(own: &Expr, place: &Expr) -> bool {
+    std::iter::successors(Some(own), |own| inside(own)).any(|own| own == place)
+}
+
+impl Says {
+    /// The same of the elements that are as these.
+    fn of_those(&self, pairs: &[(Expr, Expr)]) -> Option<Says> {
+        let is_one = |own: &Expr| pairs.iter().any(|(_, other)| lies_in(own, other));
+        let of = |own: &Expr| {
+            let mut own = own.clone();
+            own.each(&mut |one| {
+                if let Some((new, _)) = pairs.iter().find(|(_, other)| *one == *other) {
+                    *one = new.clone();
+                }
+            });
+            own
+        };
+        Some(match self {
+            Says::Inferred { elements, when, value } => {
+                let elements: Vec<Expr> = elements.iter().filter(|own| is_one(own)).map(of).collect();
+                (!elements.is_empty()).then_some(())?;
+                Says::Inferred { elements, when: when.as_ref().map(of), value: of(value) }
+            }
+            Says::Asked { element, when, what } => {
+                is_one(element).then_some(())?;
+                Says::Asked { element: of(element), when: when.as_ref().map(of), what: of(what) }
+            }
+        })
+    }
+}
+
+/// A sentence by which elements are as others: where it stands, its pairs, and the section that explains the others.
+type Alike = (String, usize, usize, Vec<(Expr, Expr)>, String);
+
 /// What the sentences of these sections say of the elements of their syntax.
 pub fn read(sections: &[Section], readings: &Readings, is_semantics: &dyn Fn(&str) -> bool) -> Vec<Said> {
     let mut all = Vec::new();
+    let mut alike: Vec<Alike> = Vec::new();
     for section in sections.iter().filter(|own| is_semantics(&own.number)) {
         for block in section.blocks.iter().filter(|own| own.kind == Kind::Prose) {
             let mut subject = None;
@@ -194,6 +276,11 @@ pub fn read(sections: &[Section], readings: &Readings, is_semantics: &dyn Fn(&st
                 let signs = readings.reworded(own.signs());
                 subject = subject.or_else(|| Reader::new(&signs).place());
                 for (sentence, signs) in sentences(&signs).into_iter().enumerate() {
+                    if let Some((pairs, from)) = (Reader { signs, at: 0, phrases: &NONE }.alike()) {
+                        let from = from.unwrap_or_else(|| section.number.clone());
+                        alike.push((section.number.clone(), unit, sentence, pairs, from));
+                        continue;
+                    }
                     let says = Reader { signs, at: 0, phrases: &NONE }.says(subject.as_ref());
                     all.extend(says.map(|says| Said {
                         section: section.number.clone(),
@@ -212,6 +299,25 @@ pub fn read(sections: &[Section], readings: &Readings, is_semantics: &dyn Fn(&st
         sentence: 0,
         says: Says::Inferred { elements: vec![element.clone()], when: None, value: value.clone() },
     }));
+    // One can be as another that is as a third.
+    for _ in 0..2 {
+        for (section, unit, sentence, pairs, from) in &alike {
+            let of = all
+                .iter()
+                .filter(|own: &&Said| own.section == *from && (&own.section, own.unit) != (section, *unit));
+            let new: Vec<Said> = of
+                .filter_map(|own| {
+                    let says = own.says.of_those(pairs)?;
+                    Some(Said { section: section.clone(), unit: *unit, sentence: *sentence, says })
+                })
+                .collect();
+            for own in new {
+                if !all.contains(&own) {
+                    all.push(own);
+                }
+            }
+        }
+    }
     all
 }
 
@@ -243,17 +349,33 @@ pub fn elements(functions: &[&Function]) -> Elements {
     }
 }
 
-/// Whether a statement reads an element, or calls a function that does.
-fn reads(step: &Stmt, element: &str, all: &Elements) -> bool {
+/// Whether a statement reads an element, or calls a function that does. Of `a[ 0 ]` this is not said by one that reads `a[ 1 ]`.
+fn reads(step: &Stmt, element: &Expr, all: &Elements) -> bool {
+    let Some(name) = element.base() else { return false };
     let mut is_it = false;
     step.walk(&mut |own| {
         is_it |= match own {
-            Stmt::Read(to, _) => to.base() == Some(element),
-            Stmt::Do(Expr::Call(name, _)) => all.get(name).is_some_and(|own| own.contains(element)),
+            Stmt::Read(to, _) => to.base() == Some(name) && !is_another(to, element),
+            Stmt::Do(Expr::Call(called, _)) => all.get(called).is_some_and(|own| own.contains(name)),
             _ => false,
         }
     });
     is_it
+}
+
+/// Whether two places of an array have different numbers in one of their indices, from the first one on.
+fn is_another(a: &Expr, b: &Expr) -> bool {
+    let indices = |own: &Expr| {
+        let mut all = Vec::new();
+        let mut own = own.clone();
+        while let Expr::At(array, index) = own {
+            all.insert(0, *index);
+            own = *array;
+        }
+        all
+    };
+    let (a, b) = (indices(a), indices(b));
+    a.iter().zip(&b).any(|own| matches!(own, (Expr::Number(a), Expr::Number(b)) if a != b))
 }
 
 /// The body of a statement as a list, which a single one becomes.
@@ -272,13 +394,15 @@ fn list(own: &mut Box<Stmt>) -> &mut Vec<Stmt> {
 /// case is so here as well. False when it is always there.
 fn before_its_case(
     steps: &mut Vec<Stmt>,
-    element: &str,
+    element: &Expr,
     set: &Stmt,
     asked: &[String],
     all: &Elements,
 ) -> bool {
     let Some(at) = steps.iter().position(|step| reads(step, element, all)) else { return false };
-    let is_asked_inside = asked.iter().any(|own| own != element && reads(&steps[at], own, all));
+    let is_asked_inside = asked
+        .iter()
+        .any(|own| Some(&**own) != element.base() && reads(&steps[at], &Expr::Name(own.clone()), all));
     match &mut steps[at] {
         // What the value depends on is read in there, too: only behind that is it known.
         Stmt::If(_, yes, no) if is_asked_inside => {
@@ -303,7 +427,7 @@ fn before_its_case(
 }
 
 /// The loops inside of a statement that count what an element has as an index, from the outermost on.
-fn loops(step: &Stmt, element: &str, all: &Elements) -> Vec<Stmt> {
+fn loops(step: &Stmt, element: &Expr, all: &Elements) -> Vec<Stmt> {
     let mut found = Vec::new();
     step.walk(&mut |own| {
         if matches!(own, Stmt::For(..)) && reads(own, element, all) {
@@ -331,14 +455,14 @@ pub fn put(function: &mut Function, said: &[&Said], all: &Elements) -> Vec<usize
         let Says::Inferred { elements, when, value } = &own.says else { continue };
         let mut is_done = false;
         for element in elements {
-            let Some(name) = element.base() else { continue };
-            let set = Stmt::Set(element.clone(), "=".into(), value.clone());
+            let mut set = Stmt::Set(element.clone(), "=".into(), value.clone());
+            set.placed(&format!("{}/{}", own.section, own.unit));
             let set = match when {
                 Some(when) => Stmt::If(when.clone(), Box::new(Stmt::Block(vec![set])), None),
                 None => set,
             };
             let asked = when.as_ref().map(names).unwrap_or_default();
-            is_done |= before_its_case(&mut function.body, name, &set, &asked, all);
+            is_done |= before_its_case(&mut function.body, element, &set, &asked, all);
         }
         if is_done {
             done.push(number);
@@ -661,6 +785,13 @@ mod tests {
         assert_eq!(put(&mut own[0], &all.each_ref(), &known), [0]);
         assert_eq!(signs(&own[0].body), "@big u ( 1 ) lamb = 3 if ( big ) barn ( )");
         assert!(put(&mut own[1], &all.each_ref(), &known).is_empty());
+        // `a[ 1 ]` has its value where that is read, and not where `a[ 0 ]` is.
+        let table = "| pens( ) { | **Type**\n|   if ( big )\n|     @@lamb[ 0 ] | u(1)\n|   if ( small )\n|     @@lamb[ 1 ] | u(1)\n| }\n";
+        let mut own = functions(table);
+        let known = elements(&own.iter().collect::<Vec<_>>());
+        let all = [said("When lamb[ 1 ] is not present here, lamb[ 1 ] is inferred to be 3.")];
+        assert_eq!(put(&mut own[0], &all.each_ref(), &known), [0]);
+        assert!(signs(&own[0].body).contains("lamb [ 1 ] = 3 if ( small )"), "{}", signs(&own[0].body));
     }
 
     /// spec 068 FR9, FR21: what follows from elements is calculated as soon as all of them are read, and in the case where one alone is.
@@ -698,6 +829,53 @@ mod tests {
             "{own}"
         );
         assert_eq!(of("hay shall be equal to 1.").0, 0);
+    }
+
+    /// spec 068 FR9, FR21: what is said of an element holds for one that has the same semantics, with its own names, whether these stand in another section or in the same.
+    #[test]
+    fn elements_are_as_others() {
+        let block = |source: &str| {
+            let own = |(at, one): (usize, &str)| Units { first: at + 1, parts: vec![one.to_string()] };
+            let blocks = source.lines().enumerate().map(|one| crate::markdown::Block {
+                kind: Kind::Prose,
+                source: format!("{}\n", one.1),
+                units: Some(own(one)),
+                line: 1,
+                depth: 0,
+            });
+            blocks.collect::<Vec<_>>()
+        };
+        let section = |number: &str, source: &str| Section {
+            number: number.into(),
+            title: String::new(),
+            file: "",
+            blocks: block(source),
+        };
+        let sections = [
+            section(
+                "7.1",
+                "wool[ 0 ][ i ] shall be greater than 3.\nWhen lamb[ 0 ] is equal to 0, wool[ 0 ][ i ] shall be inferred to be equal to 5.\nlamb[ 1 ], wool[ 1 ] have the same semantics as lamb[ 0 ], wool[ 0 ], respectively, with w0, list 0 replaced by w1, list 1, respectively.",
+            ),
+            section("7.2", "wool has the same semantics as specified in [section 7.1]."),
+        ];
+        let all = read(&sections, &Readings::default(), &|_| true);
+        let of = |own: &Said| {
+            let mut signs = Vec::new();
+            match &own.says {
+                Says::Asked { what, .. } => what.signs(&mut signs),
+                Says::Inferred { elements, when, value } => {
+                    elements.iter().chain(when).chain([value]).for_each(|own| own.signs(&mut signs));
+                }
+            }
+            format!("{}/{} {}", own.section, own.unit, signs.join(" "))
+        };
+        let own: Vec<String> = all.iter().map(of).collect();
+        assert_eq!(
+            own[2..4],
+            ["7.1/3 wool [ 1 ] [ i ] > 3", "7.1/3 wool [ 1 ] [ i ] lamb [ 1 ] == 0 5"],
+            "{own:?}"
+        );
+        assert!(own.contains(&"7.2/1 wool [ 1 ] [ i ] > 3".to_string()), "{own:?}");
     }
 
     /// spec 068 FR6, FR21: between which numbers an element stays, and that a sentence about more than that is not taken for one.

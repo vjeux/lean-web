@@ -148,20 +148,6 @@ after 7.4.2.2 62-64 pic_parameter_set_rbsp pic_scaling_list_present_flag
 # Slices (7.4.3)
 infers 7.4.3 84 delta_pic_order_cnt_bottom 0
 
-# Weights of the second list are as those of the first one (7.4.3.2)
-after 7.4.3.2 19 pred_weight_table luma_weight_l_flag[1]
-  if ( !luma_weight_l_flag[ 1 ] ) {
-    luma_weight_l[ 1 ][ i ] = 1 << luma_log2_weight_denom
-    luma_offset_l[ 1 ][ i ] = 0
-  }
-after 7.4.3.2 19 pred_weight_table chroma_weight_l_flag[1]
-  if ( !chroma_weight_l_flag[ 1 ] ) {
-    for ( j = 0; j < 2; j++ ) {
-      chroma_weight_l[ 1 ][ i ][ j ] = 1 << chroma_log2_weight_denom
-      chroma_offset_l[ 1 ][ i ][ j ] = 0
-    }
-  }
-
 # Exp-Golomb codes (9.1)
 defines 9.1 5
   code_num( ) {
@@ -206,3 +192,851 @@ defines 7.4.1.2.1 7
     type = ue( )
     return ue( )
   }
+
+# What a sentence says of a macroblock, by what is kept of each (`MbTypeOf` and those beside it, below).
+reads-at 6.4.1 14 8 #2-7 coded? #8 => MbIsField[ CurrMbAddr ] is equal to 0
+reads-at 6.4.1 17 11 #3-8 coded? #9 => MbIsField[ CurrMbAddr ] is equal to 1
+reads the macroblock $a is a field coded? macroblock => MbIsField[ $a ] is equal to 1
+reads the macroblock $a is a frame coded? macroblock => MbIsField[ $a ] is equal to 0
+
+reads the macroblock with address $a is => the macroblock $a is
+reads the macroblock $a is not available => $a is not available
+reads-at 9.3.3.1.1.9 86 56 #19-20 $a #25-34 => MbIsInter( $a ) is equal to 1
+reads-at 8.3.1.2 18 21 #1-2 $a #7-14 => MbIsInter( $a ) is equal to 1
+reads-at 8.3.1.1 19 41 #8-9 $a #16-25 => MbModeIsNxN( $a ) is equal to 0
+reads-at 8.3.1.1 20 31 #9-10 $a #17-25 => MbModeIsNxN( $a ) is equal to 1
+reads the macroblock $a is coded in Intra_4x4 macroblock prediction mode => MbModeOf( $a ) is equal to Intra_4x4
+reads the macroblock $a is coded in Intra_8x8 macroblock prediction mode => MbModeOf( $a ) is equal to Intra_8x8
+reads the macroblock $a has mb_type equal to SI => MbTypeOf( $a ) is equal to SiMacroblock
+reads-at 8.3.1.2 19 29 #19-28 => MbTypeOf( CurrMbAddr ) is not equal to SiMacroblock
+reads-at 8.3 4 52 #2 current? #3-6 equal? to? #7-10 => MbModeIsNxN( CurrMbAddr ) is equal to 1 ,
+reads-at 8.5.4 32 101 #8 current? #9-21 => MbIsInter( CurrMbAddr ) is equal to 0 ,
+reads-at 8.3 13 24 #2 current? #3-8 @m => MbModeOf( CurrMbAddr ) is equal to @m
+reads-at 8.5.1 2 47 #2 current? #4-10 @m => MbModeOf( CurrMbAddr ) is not equal to @m
+reads the macroblock with address $a is not available => $a is not available
+reads , or if|when => , or
+reads is invoked with $a given as input => is invoked with $a as the input
+reads is invoked for luma locations with => is invoked with isChroma set equal to 0 ,
+reads is invoked for chroma locations with => is invoked with isChroma set equal to 1 ,
+reads-at 6.4.12 6 10 #2-9 => isChroma is equal to 0
+reads-at 6.4.12 8 12 #3-10 => isChroma is equal to 1
+reads the specification ...t as described in @s is applied => the process in @s is invoked
+reads the derivation of mapUnitToSliceGroupMap as specified in @s applies => the process in @s is invoked
+reads In addition , $a is marked as not available when $b is equal to $c . => When $b is equal to $c , $a is marked as not available .
+reads-at 6.4.8 4 27 #1-27 => If any of the following conditions are true , mbAddr is marked as not available :
+reads-at 6.4.8 7 17 #1-4 $a #6-15 $b => IsOfOther( $a ) is equal to 1
+reads-at 8.5.12 4 19 #2-11 => Component is equal to 0
+reads-at 8.5.12 5 21 #3-12 => Component is greater than 0
+reads Finally , given ...t , the variable @a [ $i ] is derived by applying the following procedure . => The variable @a [ $i ] is derived as follows :
+reads Let the variable $a be set equal to $b => The variable $a is set equal to $b
+reads-at 9.2.2 3 43 #1 ,? #2-9 => i is set equal to 0
+reads The index i is incremented by 1 => i is set equal to i + 1
+
+# What each process is given and what it gives, where its sentences describe it in other words than names.
+takes 6.4.1 mbAddr -> x y
+takes 6.4.3 luma4x4BlkIdx -> x y
+takes 6.4.5 luma8x8BlkIdx -> x y
+takes 6.4.7 chroma4x4BlkIdx -> x y
+takes 6.4.8 mbAddr -> mbAddr
+takes 6.4.9 -> mbAddrN
+takes 6.4.11.1 -> mbAddrN
+takes 6.4.11.2 luma8x8BlkIdx -> mbAddrN luma8x8BlkIdxN
+takes 6.4.11.4 luma4x4BlkIdx -> mbAddrN luma4x4BlkIdxN
+takes 6.4.11.5 chroma4x4BlkIdx -> mbAddrN chroma4x4BlkIdxN
+takes 6.4.12 isChroma xN yN -> mbAddrAt xW yW
+takes 6.4.12.1 xN yN maxW maxH -> mbAddrAt xW yW
+takes 6.4.13.1 xP yP -> luma4x4BlkIdx
+takes 6.4.13.2 xP yP -> chroma4x4BlkIdx
+takes 6.4.13.3 xP yP -> luma8x8BlkIdx
+takes 8.3.1.1 luma4x4BlkIdx ->
+takes 8.3.1.2 luma4x4BlkIdx cS_L ->
+takes 8.3.2.1 luma8x8BlkIdx ->
+takes 8.3.2.2 luma8x8BlkIdx cS_L ->
+takes 8.3.2.2.1 p -> pprime
+takes 8.5.10 bitDepth qP c -> dcY
+takes 8.5.11 c -> dcC
+takes 8.5.11.1 bitDepth c -> f
+takes 8.5.11.2 bitDepth qP f -> dcC
+takes 8.5.12 c -> r
+takes 8.5.12.1 bitDepth qP c -> d
+takes 8.5.12.2 bitDepth d -> r
+takes 8.5.13 c -> r
+takes 8.5.13.1 bitDepth qP c -> d
+takes 8.5.13.2 bitDepth d -> r
+takes 8.5.15 nW nH horPredFlag r -> r
+reads The|the variables @a and @b are set equal to $c and $d , respectively => @a is set equal to $c and @b is set equal to $d
+reads For|for a|an ...t indexed by @a = $b .. $c , =>
+reads For|for all|each ...t @a = $b .. $c , => For @a = $b .. $c ,
+reads The ...t array rMb is derived by processing ...u indexed by @a = $b .. $c ...v , and for each ...w , => For @a = $b .. $c ,
+
+# More wordings of processes.
+reads This process can only be invoked when $a . =>
+reads This clause|process is only invoked when ...a . =>
+reads This specification applies when ...a . =>
+reads This process is invoked ...a . =>
+reads-at 6.4.9 9 50 #1-5 @s #7 $a #12 $b #16-22 $a #27-29 => $a is set equal to $b . The process in @s is invoked with $a give $a .
+reads Input to the process in @s is $a and the output ...o . =>
+reads-at 6.4.11.1 5 19 #1-3 luma|chroma #5-19 => xD is set equal to XD [ N ] and yD is set equal to YD [ N ] .
+reads Outputs of this process are Intra prediction ...a . =>
+reads It specifies how ...a . =>
+reads Samples used in ...a . =>
+reads These blocks are inverse scanned ...a . =>
+reads Let $a with ...b denote ...c . =>
+reads-at 8.3.1.2 7 57 #1 @n #3-4 $a #12-24 ...r #47-57 => For ...r , the following ordered steps are specified :
+reads-at 8.3.4 12 61 #1-3 $a #11-23 ...r #51-61 => For ...r , the following ordered steps are specified :
+
+# Whether a sample can be used for a prediction, and when a mode may be used.
+reads " not available for ...a prediction , " => not available ,
+reads " not available for ...a prediction " => not available
+reads " available for ...a prediction , " => available ,
+reads " available for ...a prediction " => available
+reads This ...a mode shall be used only when ...c . => require ...c .
+reads This ...a mode is invoked when ...c . =>
+reads the sample value of $a is substituted for sample values $b , with ...r , and samples $c , with ...s , are marked as available => $b is set equal to $a with ...r
+process 8.3.1.2
+process 8.3.2.2
+process 6.4.12.1
+process 8.3.1.2.1
+takes 8.3.1.2.1 p ->
+process 8.3.1.2.2
+takes 8.3.1.2.2 p ->
+process 8.3.1.2.3
+takes 8.3.1.2.3 p ->
+process 8.3.1.2.4
+takes 8.3.1.2.4 p ->
+process 8.3.1.2.5
+takes 8.3.1.2.5 p ->
+process 8.3.1.2.6
+takes 8.3.1.2.6 p ->
+process 8.3.1.2.7
+takes 8.3.1.2.7 p ->
+process 8.3.1.2.8
+takes 8.3.1.2.8 p ->
+process 8.3.1.2.9
+takes 8.3.1.2.9 p ->
+process 8.3.2.2.2
+takes 8.3.2.2.2 p pprime ->
+process 8.3.2.2.3
+takes 8.3.2.2.3 p pprime ->
+process 8.3.2.2.4
+takes 8.3.2.2.4 p pprime ->
+process 8.3.2.2.5
+takes 8.3.2.2.5 p pprime ->
+process 8.3.2.2.6
+takes 8.3.2.2.6 p pprime ->
+process 8.3.2.2.7
+takes 8.3.2.2.7 p pprime ->
+process 8.3.2.2.8
+takes 8.3.2.2.8 p pprime ->
+process 8.3.2.2.9
+takes 8.3.2.2.9 p pprime ->
+process 8.3.2.2.10
+takes 8.3.2.2.10 p pprime ->
+process 8.3.3.1
+takes 8.3.3.1 p ->
+process 8.3.4.1
+takes 8.3.4.1 C p ->
+process 8.3.3.2
+takes 8.3.3.2 p ->
+process 8.3.4.2
+takes 8.3.4.2 C p ->
+process 8.3.3.3
+takes 8.3.3.3 p ->
+process 8.3.4.3
+takes 8.3.4.3 C p ->
+process 8.3.3.4
+takes 8.3.3.4 p ->
+process 8.3.4.4
+takes 8.3.4.4 C p ->
+
+# The macroblock types (Tables 7-11 to 7-14): what each value has in its row. In P and SP slices those of Table 7-11 begin with 5, in B slices with 23 and in SI slices with 1, and a
+# macroblock is called by its value in Table 7-11 with 100 more in P, 200 more in B, and 300 more in SI: so each type has one number, whatever the slice.
+values 7.4.5 17 1 2 0
+values 7.4.5 37 1 2 100
+values 7.4.5 51 1 2 200
+constant P_Skip 131 7.4.5 43
+constant B_Skip 249 7.4.5 62
+constant na 0 7.4.5 17
+# The text has one name for this type and for a slice type, whose number is 4.
+constant SiMacroblock 300 7.4.5 32
+constant Intra_4x4 1 7.4.5 17
+constant Intra_8x8 2 7.4.5 17
+constant Intra_16x16 3 7.4.5 17
+constant Pred_L0 4 7.4.5 37
+constant Pred_L1 5 7.4.5 51
+constant BiPred 6 7.4.5 51
+constant Direct 7 7.4.5 51
+# Table 7-11 has two rows for 0, whose modes differ by `transform_size_8x8_flag`: `MbPartPredMode` asks for that itself, and the array has the first one.
+rows names 7.4.5 17 ModeOfI 1 4 0 first
+rows array 7.4.5 17 PredModeOfI 1 5
+rows array 7.4.5 17 ChromaOfI 1 6
+rows array 7.4.5 17 LumaOfI 1 7
+rows names 7.4.5 37 FirstModeOfP 1 4 0
+rows names 7.4.5 37 SecondModeOfP 1 5 0
+rows array 7.4.5 37 PartsOfP 1 3
+rows names 7.4.5 51 FirstModeOfB 1 4 0
+rows names 7.4.5 51 SecondModeOfB 1 5 0
+rows array 7.4.5 51 PartsOfB 1 3
+defines 7.4.5 16,30,36,49
+  type_of_slice( value ) {
+    return slice_type % 5 == 2 ? value : slice_type % 5 == 1 ? ( value < 23 ? 200 + value : value - 23 ) : slice_type % 5 == 4 ? ( value < 1 ? 300 : value - 1 ) : ( value < 5 ? 100 + value : value - 5 )
+  }
+defines 7.4.5 21
+  MbPartPredMode( type, part ) {
+    if ( type < 100 )
+      return type == 0 ? ( transform_size_8x8_flag ? Intra_8x8 : Intra_4x4 ) : type == I_PCM ? na : ModeOfI[ type ]
+    if ( type == 300 )
+      return Intra_4x4
+    if ( type == P_Skip )
+      return Pred_L0
+    if ( type == B_Skip )
+      return Direct
+    if ( type < 200 )
+      return part == 0 ? FirstModeOfP[ type - 100 ] : SecondModeOfP[ type - 100 ]
+    return part == 0 ? FirstModeOfB[ type - 200 ] : SecondModeOfB[ type - 200 ]
+  }
+defines 7.4.5 39
+  NumMbPart( type ) {
+    return type < 200 ? PartsOfP[ type - 100 ] : PartsOfB[ type - 200 ]
+  }
+reads-at 8.3.1.1 21 48 #26-27 $i #32-43 $a => ModesOf4x4[ $a ] [ $i ]
+reads-at 8.3.1.1 22 52 #28-29 $i #36-47 $a => ModesOf8x8[ $a ] [ $i ]
+reads is derived by the following procedure , where ...a . => is derived as follows :
+
+# What is kept of each macroblock, for those that come after it.
+defines 6.4.8 7
+  is_nxn( type ) {
+    return type == 0 || type == 300
+  }
+defines 7.4.5 28
+  MbTypeOf( address ) {
+    return TypeOf[ address ]
+  }
+  MbIsInter( address ) {
+    return TypeOf[ address ] >= 100 && TypeOf[ address ] < 300
+  }
+  MbModeIsNxN( address ) {
+    return is_nxn( TypeOf[ address ] )
+  }
+  MbModeOf( address ) {
+    return TypeOf[ address ] == 300 ? Intra_4x4 : TypeOf[ address ] == 0 ? ( Has8x8Of[ address ] ? Intra_8x8 : Intra_4x4 ) : TypeOf[ address ] < 25 ? Intra_16x16 : na
+  }
+# A macroblock is there once in a picture: where none of it was decoded before, it has no slice (`Codecs.H264.beginning_of_picture`).
+after 7.4.5 19 macroblock_layer mb_type
+  require( !is_written( SliceOf[ CurrMbAddr ] ) )
+  mb_type = type_of_slice( mb_type )
+  begin_quantization( )
+  TypeOf[ CurrMbAddr ] = mb_type
+  SliceOf[ CurrMbAddr ] = SliceNumber
+  MbIsField[ CurrMbAddr ] = field_pic_flag
+  Has8x8Of[ CurrMbAddr ] = 0
+  for ( i = 0; i < 3; i++ )
+    for ( j = 0; j < 16; j++ )
+      CountOf[ i ][ CurrMbAddr ][ j ] = mb_type == I_PCM ? 16 : 0
+  if ( mb_type > 0 && mb_type < 25 ) {
+    Intra16x16PredMode = PredModeOfI[ mb_type ]
+    CodedBlockPatternChroma = ChromaOfI[ mb_type ]
+    CodedBlockPatternLuma = LumaOfI[ mb_type ]
+  }
+after 7.4.5 10 macroblock_layer transform_size_8x8_flag
+  Has8x8Of[ CurrMbAddr ] = transform_size_8x8_flag
+first 7.4.5 107 slice_data
+  QP_Y_PREV = SliceQP_Y
+defines 7.4.5 76
+  bits_of_pcm_sample_luma( i ) {
+    return BitDepth_Y
+  }
+defines 7.4.5 79
+  bits_of_pcm_sample_chroma( i ) {
+    return BitDepth_C
+  }
+
+# The next macroblock (8.2.2). Several groups of slices are not here yet, and stop where a slice begins.
+defines 8.2.2 22
+  NextMbAddress( n ) {
+    return n + 1
+  }
+
+# Codes that stand in tables: each node of a tree has where it goes on for each bit, and a number below 0 is an end.
+defines 9.2.1 5
+  read_code( own, root ) {
+    at = root
+    while ( at >= 0 ) {
+      at = own[ 2 * at + read_bit( ) ]
+      require( at != 0 )
+    }
+    return -1 - at
+  }
+rows codes 9.2.1 52 CoeffTokens 3-8 1 2
+rows codes 9.2.3 23 TotalZeros 2-8 1
+rows codes 9.2.3 24 TotalZerosMore 2-9 1
+rows codes 9.2.3 26 TotalZerosOf4 2-4 1
+rows codes 9.2.3 28 TotalZerosOf8 2-8 1
+rows codes 9.2.3 29 RunsBefore 2-8 1
+rows array 9.1.2 4 PatternsOfIntra 1 2
+rows array 9.1.2 4 PatternsOfInter 1 3
+rows array 9.1.2 5 PatternsOfIntraAlone 1 2
+rows array 9.1.2 5 PatternsOfInterAlone 1 3
+defines 9.1.2 3
+  me( ) {
+    k = code_num( )
+    if ( ChromaArrayType == 1 || ChromaArrayType == 2 )
+      return MbIsInter( CurrMbAddr ) ? PatternsOfInter[ k ] : PatternsOfIntra[ k ]
+    return MbIsInter( CurrMbAddr ) ? PatternsOfInterAlone[ k ] : PatternsOfIntraAlone[ k ]
+  }
+other 9.1.2
+defines 7.4.5.3.2 1
+  TotalCoeff( token ) {
+    return CoeffTokens_2[ token ]
+  }
+defines 7.4.5.3.2 2
+  TrailingOnes( token ) {
+    return CoeffTokens_1[ token ]
+  }
+everywhere zerosLeft suffixLength nC
+defines 9.2.1 6
+  ce_coeff_token( ) {
+    process_9_2_1( )
+    return read_code( CoeffTokens, nC == -1 ? 4 : nC == -2 ? 5 : nC < 2 ? 0 : nC < 4 ? 1 : nC < 8 ? 2 : 3 )
+  }
+defines 9.2.2.1 3
+  ce_level_prefix( ) {
+    count = 0
+    while ( !read_bit( ) )
+      count++
+    return count
+  }
+defines 9.2.2 21
+  bits_of_level_suffix( ) {
+    return level_prefix == 14 && suffixLength == 0 ? 4 : level_prefix >= 15 ? level_prefix - 3 : suffixLength
+  }
+defines 9.2.3 7
+  ce_total_zeros( ) {
+    k = TotalCoeff( coeff_token )
+    if ( BlockSize == 4 )
+      return TotalZerosOf4_1[ read_code( TotalZerosOf4, k - 1 ) ]
+    if ( BlockSize == 8 )
+      return TotalZerosOf8_1[ read_code( TotalZerosOf8, k - 1 ) ]
+    if ( k < 8 )
+      return TotalZeros_1[ read_code( TotalZeros, k - 1 ) ]
+    return TotalZerosMore_1[ read_code( TotalZerosMore, k - 8 ) ]
+  }
+defines 9.2.3 15
+  ce_run_before( ) {
+    return RunsBefore_1[ read_code( RunsBefore, Min( zerosLeft, 7 ) - 1 ) ]
+  }
+
+# The blocks of levels: which one is read, for the codes look at those beside it. 0 and 1 are the DC and AC levels of a whole macroblock, 2 are those of 4x4 samples, and 3 and 4 the
+# chroma's DC and AC levels.
+constant residual_block_cavlc 0 7.3.5.3 1
+constant residual_block_cabac 1 7.3.5.3 1
+defines 7.4.5.3.2 15
+  residual_block( coeffLevel, startIdx, endIdx, maxNumCoeff ) {
+    BlockSize = maxNumCoeff
+    if ( entropy_coding_mode_flag )
+      residual_block_cabac( coeffLevel, startIdx, endIdx, maxNumCoeff )
+    else {
+      residual_block_cavlc( coeffLevel, startIdx, endIdx, maxNumCoeff )
+      if ( BlockKind != 0 && BlockKind != 3 )
+        CountOf[ BlockPlane ][ CurrMbAddr ][ BlockIdx ] = TotalCoeff( coeff_token )
+    }
+  }
+before 7.4.5.3.1 1 residual_luma residual_block:i16x16DClevel
+  BlockKind = 0
+  BlockIdx = 0
+before 7.4.5.3.1 1 residual_luma residual_block:i16x16AClevel
+  BlockKind = 1
+  BlockIdx = i8x8 * 4 + i4x4
+before 7.4.5.3.1 1 residual_luma residual_block:level4x4
+  BlockKind = 2
+  BlockIdx = i8x8 * 4 + i4x4
+before 7.4.5.3.1 1 residual residual_block:ChromaDCLevel
+  BlockKind = 3
+  BlockPlane = 1 + iCbCr
+  BlockIdx = 0
+before 7.4.5.3.1 1 residual residual_block:ChromaACLevel
+  BlockKind = 4
+  BlockPlane = 1 + iCbCr
+  BlockIdx = i8x8 * 4 + i4x4
+first 7.4.5.3.1 1 residual
+  LumaPlane = -1
+before 7.4.5.3.1 1 residual residual_luma
+  LumaPlane = LumaPlane + 1
+  BlockPlane = LumaPlane
+other 9.2
+other 9.2.2
+other 9.2.2.1
+other 9.2.3
+other 9.2.4
+
+# More wordings: what a sentence says is so without doing anything, or says of what stands under it.
+reads the following text specifies ...a . => the following applies :
+reads and let the variable $a be set equal to $b => and $a is set equal to $b
+reads If ( xO , yO ) is equal to ( 0 , 0 ) or xO and yO are greater than 0 , => If ( xO == 0 && yO == 0 ) || ( xO > 0 && yO > 0 ) ,
+reads The variable $a contains the levels ...b . =>
+reads When ...a , the variable $a contains the levels ...b . =>
+reads When ...a , the variables $a and $b contain the levels ...c . =>
+reads The variable $a with ...r contains the levels ...c . =>
+reads For each chroma component , the variables ...a contain the levels ...b . =>
+reads-at 8.5.4 7 16 #1-10 ...a #16 => as follows :
+reads When this clause is invoked with ...a . =>
+reads-at 8.5.12.1 10 22 #1-21 => HasOwnDc( ) is equal to 1
+reads mb_type is equal to SI => mb_type is equal to SiMacroblock
+reads-at 8.5.12 7 27 MbModeOf( CurrMbAddr ) #12-19 => IsInterInSp( CurrMbAddr ) is equal to 1
+reads-at 8.5.9 5 19 #1-12 => If MbIsInter( CurrMbAddr ) is equal to 1 ,
+reads-at 8.5.9 10 22 #2-14 => Component is equal to 0
+reads-at 8.5.9 11 32 #4-16 => Component is greater than 0
+reads the chroma component is equal to Cb => Component is equal to 1
+reads the chroma component is the Cb component => Component is equal to 1
+reads When u is a luma block , for each ...a : => If Component is equal to 0 , the following applies :
+reads When u is a chroma block , for each ...a : => If Component is greater than 0 , the following applies :
+reads-at 8.3.4 6 57 #1-12 ...a #53-55 @s #57 => If ChromaArrayType == 3 , the process in @s is invoked .
+
+# A decoder may do it in any way that gives the same.
+remarks 8.5.12.2 6
+# What is in Table 6-2 stands where it is asked.
+remarks 6.4.11 8
+remarks 6.4.12.1 1,3
+remarks 6.4.9 1
+remarks 6.4.11.2 2
+
+defines 8.6 3
+  IsInterInSp( address ) {
+    return slice_type % 5 == 3 && MbIsInter( address )
+  }
+
+# How far a location is from the block that asks for its neighbour (Table 6-2), and where it lies (Table 6-3).
+defines 6.4.8 5
+  IsOfOther( address ) {
+    if ( is_written( SliceOf[ address ] ) )
+      return SliceOf[ address ] != SliceNumber
+    return 1
+  }
+given SliceNumber 0
+after 6.4.8 7 slice_header first_mb_in_slice
+  SliceNumber = SliceNumber + 1
+rows column 6.4.11 11 XD 2 predPartWidth=0
+rows column 6.4.11 11 YD 3
+means 6.4.12.1 4
+  forget( mbAddrAt )
+  if ( yN < 0 ) {
+    if ( xN < 0 )
+      copy( mbAddrAt, mbAddrN[ 3 ] )
+    else if ( xN < maxW )
+      copy( mbAddrAt, mbAddrN[ 1 ] )
+    else
+      copy( mbAddrAt, mbAddrN[ 2 ] )
+  } else if ( yN < maxH ) {
+    if ( xN < 0 )
+      copy( mbAddrAt, mbAddrN[ 0 ] )
+    else if ( xN < maxW )
+      mbAddrAt = CurrMbAddr
+  }
+process 6.4.12.2
+takes 6.4.12.2 xN yN maxW maxH -> mbAddrAt xW yW
+
+# What a macroblock does (8.3, 8.5): for a mode by blocks each block is predicted and put together before the next one.
+remarks 8.3 4-6
+takes 8.3.3 cS_L ->
+takes 8.5 blkIdx ->
+takes 9.2.1 ->
+process 8.3.4.5
+means 8.3.1 5
+  for ( luma4x4BlkIdx = 0; luma4x4BlkIdx < 16; luma4x4BlkIdx++ ) {
+    process_8_3_1_1( luma4x4BlkIdx )
+    ModesOf4x4[ CurrMbAddr ] = Intra4x4PredMode
+  }
+means 8.3.2 6
+  for ( luma8x8BlkIdx = 0; luma8x8BlkIdx < 4; luma8x8BlkIdx++ ) {
+    process_8_3_2_1( luma8x8BlkIdx )
+    ModesOf8x8[ CurrMbAddr ] = Intra8x8PredMode
+  }
+means 8.5 4
+  if ( transform_size_8x8_flag )
+    process_8_5_3( blkIdx )
+  else
+    process_8_5_1( blkIdx )
+means 8.5 8
+  if ( mb_type == P_Skip || mb_type == B_Skip )
+    no_levels( )
+defines 8 5
+  decode_macroblock( ) {
+    Component = 0
+    if ( mb_type != I_PCM ) {
+      if ( CodedBlockPatternLuma == 0 && CodedBlockPatternChroma == 0 && MbModeOf( CurrMbAddr ) != Intra_16x16 )
+        no_levels( )
+      process_8_5_9( )
+    }
+    process_8_3( )
+    if ( mb_type != I_PCM ) {
+      if ( ChromaArrayType == 3 ) {
+        Component = 0
+        process_8_5_9( )
+      }
+      if ( MbModeOf( CurrMbAddr ) == Intra_16x16 )
+        process_8_5_2( )
+      if ( ChromaArrayType != 0 )
+        process_8_5_4( )
+    }
+  }
+after 7.4.5 106 slice_data macroblock_layer
+  decode_macroblock( )
+  QP_Y_PREV = QP_Y
+defines 7.4.5 103
+  begin_quantization( ) {
+    mb_qp_delta = 0
+    QP_Y = QP_Y_PREV
+    QPprime_Y = QP_Y + QpBdOffset_Y
+    TransformBypassModeFlag = qpprime_y_zero_transform_bypass_flag && QPprime_Y == 0
+  }
+
+each 8.3.4 8-33 C 1 2
+reads p[ $x ][ $y ] = cS_C => p[ $x ][ $y ] = cS_C
+takes 8.3.4 cS_C ->
+defines 7.4.5 77
+  put_raw( own, left, top, step, first ) {
+    for ( j = 0; j < MbHeightC; j++ )
+      for ( i = 0; i < MbWidthC; i++ )
+        own[ left + i ][ top + step * j ] = pcm_sample_chroma[ first + MbWidthC * j + i ]
+  }
+means 8.3.5 9
+  put_raw( Sprime[ 1 ], xP / SubWidthC, ( yP + SubHeightC - 1 ) / SubHeightC, dy, 0 )
+  put_raw( Sprime[ 2 ], xP / SubWidthC, ( yP + SubHeightC - 1 ) / SubHeightC, dy, MbWidthC * MbHeightC )
+
+# Transforms (8.5).
+requires 8.5.1 15
+requires 8.5.2 26
+requires 8.5.3 15
+requires 8.5.4 37
+requires 8.5.10 12,18
+remarks 8.5.10 8
+case 8.5.10 9-18 TransformBypassModeFlag == 0
+requires 8.5.11.2 5,19
+requires 8.5.12.1 5,18
+requires 8.5.12.2 5,13,19,26,32
+requires 8.5.13.1 5,11
+requires 8.5.13.2 5,63-64
+requires 9.2.1 51
+takes 8.5.1 luma4x4BlkIdx ->
+takes 8.5.3 luma8x8BlkIdx ->
+takes 8.5.6 list isScaling -> c
+takes 8.5.7 list isScaling -> c
+takes 8.5.8 -> QP_C QS_C
+takes 8.5.9 -> LevelScale4x4 LevelScale8x8
+takes 8.5.14 u blkSize blkIdx ->
+reads-at 8.5.1 4 39 #26-38 => , isScaling set equal to 0 as the input and c as the output
+reads-at 8.5.9 13 48 #16-20 $a #34-47 => is invoked with ScalingList4x4[ $a ] , isScaling set equal to 1 give WeightScale4x4
+reads-at 8.5.9 23 40 #16-20 $a #26-39 => is invoked with ScalingList8x8[ $a ] , isScaling set equal to 1 give WeightScale8x8
+reads-at 8.5.1 16 21 #12-20 => is invoked with u , blkSize set equal to 4 , blkIdx set equal to luma4x4BlkIdx as the inputs
+reads-at 8.5.3 16 21 #12-20 => is invoked with u , blkSize set equal to 8 , blkIdx set equal to luma8x8BlkIdx as the inputs
+reads-at 8.6.1.1 25 21 #12-20 => is invoked with u , blkSize set equal to 4 , blkIdx set equal to luma4x4BlkIdx as the inputs
+reads-at 8.6.2.1 11 21 #12-20 => is invoked with u , blkSize set equal to 4 , blkIdx set equal to luma4x4BlkIdx as the inputs
+reads is invoked with u as the input => is invoked with u , blkSize set equal to 16 , blkIdx set equal to 0 as the inputs
+reads u is a 16x16 luma block => blkSize is equal to 16
+reads u is an 4x4 luma block => blkSize is equal to 4
+reads-at 8.5.14 22 74 #2-15 => blkSize is equal to 16
+reads u is a 4x4 Cb or Cr block => blkSize is equal to 4
+reads the position ( xO , yO ) of ...a is set equal to ( 0 , 0 ) => xO is set equal to 0 and yO is set equal to 0
+reads-at 8.5.14 9 69 #44-62 => blkIdx give ( xO , yO ) , and the variable
+reads-at 8.5.14 10 69 #44-62 => blkIdx give ( xO , yO ) , and the variable
+reads The subscript C in the variable Sprime[ C ] is replaced with ...a . => C is set equal to Component .
+reads-at 8.5.15 1 65 #41-50 ...a #65 =>
+reads The ...a DC transform coefficients of ...b are decoded . =>
+reads The elements in @l with index @k = $a .. $b are specified as : => For @k = $a .. $b , the following applies :
+rows places 8.5.6 13 ZigZag4x4 zig-zag c
+rows places 8.5.6 13 FieldScan4x4 field c
+rows places 8.5.7 13,15,17,19 ZigZag8x8 zig-zag c
+rows places 8.5.7 13,15,17,19 FieldScan8x8 field c
+means 8.5.6 5,8
+  for ( i = 0; i < 4; i++ )
+    for ( j = 0; j < 4; j++ )
+      c[ i ][ j ] = list[ !isScaling && MbIsField[ CurrMbAddr ] ? FieldScan4x4[ 4 * i + j ] : ZigZag4x4[ 4 * i + j ] ]
+means 8.5.7 5,8
+  for ( i = 0; i < 8; i++ )
+    for ( j = 0; j < 8; j++ )
+      c[ i ][ j ] = list[ !isScaling && MbIsField[ CurrMbAddr ] ? FieldScan8x8[ 8 * i + j ] : ZigZag8x8[ 8 * i + j ] ]
+means 8.5.2 9
+  lumaList[ 0 ] = dcY[ 2 * ( luma4x4BlkIdx / 8 ) + luma4x4BlkIdx % 4 / 2 ][ 2 * ( luma4x4BlkIdx / 4 % 2 ) + luma4x4BlkIdx % 2 ]
+
+each 8.5.4 6-39 iCbCr 0 1
+means 8.5.4 7
+  numChroma4x4Blks = ( MbWidthC / 4 ) * ( MbHeightC / 4 )
+  Component = 1 + iCbCr
+  C = 1 + iCbCr
+  process_8_5_8( )
+  process_8_5_9( )
+  items( )
+means 8.5.4 12
+  for ( i = 0; i < 4; i++ )
+    c[ i / 2 ][ i % 2 ] = ChromaDCLevel[ iCbCr ][ i ]
+rows drawn 8.5.4 15 RasterOfDc 1 8
+means 8.5.4 16
+  for ( i = 0; i < 8; i++ )
+    c[ i / 2 ][ i % 2 ] = ChromaDCLevel[ iCbCr ][ RasterOfDc[ i ] ]
+means 8.5.4 20
+  chromaList[ 0 ] = dcC[ chroma4x4BlkIdx / 2 ][ chroma4x4BlkIdx % 2 ]
+means 8.5.4 26
+  chromaList[ k ] = ChromaACLevel[ iCbCr ][ chroma4x4BlkIdx ][ k - 1 ]
+rows line 8.5.8 19 QpOfIndex 1 2 30
+defines 8.5.8 6,9
+means 8.5.8 17
+  QP_C = qP_I < 30 ? qP_I : QpOfIndex[ qP_I - 30 ]
+  items( )
+means 8.5.8 20
+  if ( slice_type % 5 >= 3 )
+    switching_slices( )
+defines 8.5.12.1 10
+  HasOwnDc( ) {
+    return MbModeOf( CurrMbAddr ) == Intra_16x16 || Component > 0 && ChromaArrayType != 3
+  }
+rows drawn 8.5.9 21 Norms4x4 2 18
+rows drawn 8.5.9 30 Norms8x8 2 36
+defines 8.5.9 14
+  weightScale4x4( i, j ) {
+    return WeightScale4x4[ i ][ j ]
+  }
+  weightScale8x8( i, j ) {
+    return WeightScale8x8[ i ][ j ]
+  }
+defines 8.5.9 18-20,22
+  normAdjust4x4( m, i, j ) {
+    return Norms4x4[ 3 * m + ( i % 2 == 0 && j % 2 == 0 ? 0 : i % 2 == 1 && j % 2 == 1 ? 1 : 2 ) ]
+  }
+defines 8.5.9 27-29,31
+  normAdjust8x8( m, i, j ) {
+    return Norms8x8[ 6 * m + ( i % 4 == 0 && j % 4 == 0 ? 0 : i % 2 == 1 && j % 2 == 1 ? 1 : i % 4 == 2 && j % 4 == 2 ? 2 : i % 4 == 0 && j % 2 == 1 || i % 2 == 1 && j % 4 == 0 ? 3 : i % 4 == 0 && j % 4 == 2 || i % 4 == 2 && j % 4 == 0 ? 4 : 5 ) ]
+  }
+means 8.3.4 6
+  if ( ChromaArrayType == 3 ) {
+    process_8_3_4_5( )
+    return
+  }
+remarks 8.3.4 7
+means 8.5.4 3
+  if ( ChromaArrayType == 3 ) {
+    process_8_5_5( )
+    return
+  }
+remarks 8.5.4 4
+
+# Formulas that are drawn.
+defines 8.3.3.3 3
+  sum_above( p, first, count ) {
+    sum = 0
+    for ( i = first; i < first + count; i++ )
+      sum += p[ i ][ -1 ]
+    return sum
+  }
+  sum_left( p, first, count ) {
+    sum = 0
+    for ( i = first; i < first + count; i++ )
+      sum += p[ -1 ][ i ]
+    return sum
+  }
+defines 8.3.3.3 6
+  fill_block( own, xFrom, yFrom, size, value ) {
+    for ( x = 0; x < size; x++ )
+      for ( y = 0; y < size; y++ )
+        own[ xFrom + x ][ yFrom + y ] = value
+  }
+means 8.3.3.3 4
+  fill_block( pred_C[ 0 ], 0, 0, 16, ( sum_above( p, 0, 16 ) + sum_left( p, 0, 16 ) + 16 ) >> 5 )
+means 8.3.3.3 7
+  fill_block( pred_C[ 0 ], 0, 0, 16, ( sum_left( p, 0, 16 ) + 8 ) >> 4 )
+means 8.3.3.3 9-10
+  fill_block( pred_C[ 0 ], 0, 0, 16, ( sum_above( p, 0, 16 ) + 8 ) >> 4 )
+means 8.3.2.2.4 4-5
+  fill_block( pred8x8_L, 0, 0, 8, ( sum_above( pprime, 0, 8 ) + sum_left( pprime, 0, 8 ) + 8 ) >> 4 )
+means 8.3.2.2.4 7-8
+  fill_block( pred8x8_L, 0, 0, 8, ( sum_left( pprime, 0, 8 ) + 4 ) >> 3 )
+means 8.3.2.2.4 10-11
+  fill_block( pred8x8_L, 0, 0, 8, ( sum_above( pprime, 0, 8 ) + 4 ) >> 3 )
+means 8.3.4.1 7-8
+  fill_block( pred_C[ C ], xO, yO, 4, ( sum_above( p, xO, 4 ) + sum_left( p, yO, 4 ) + 4 ) >> 3 )
+means 8.3.4.1 10-11
+  fill_block( pred_C[ C ], xO, yO, 4, ( sum_left( p, yO, 4 ) + 2 ) >> 2 )
+means 8.3.4.1 13-14
+  fill_block( pred_C[ C ], xO, yO, 4, ( sum_above( p, xO, 4 ) + 2 ) >> 2 )
+means 8.3.4.1 19-20
+  fill_block( pred_C[ C ], xO, yO, 4, ( sum_above( p, xO, 4 ) + 2 ) >> 2 )
+means 8.3.4.1 22-23
+  fill_block( pred_C[ C ], xO, yO, 4, ( sum_left( p, yO, 4 ) + 2 ) >> 2 )
+means 8.3.4.1 28-29
+  fill_block( pred_C[ C ], xO, yO, 4, ( sum_left( p, yO, 4 ) + 2 ) >> 2 )
+means 8.3.4.1 31-32
+  fill_block( pred_C[ C ], xO, yO, 4, ( sum_above( p, xO, 4 ) + 2 ) >> 2 )
+means 8.3.3.4 9-10
+  H = 0
+  for ( i = 0; i <= 7; i++ )
+    H += ( i + 1 ) * ( p[ 8 + i ][ -1 ] - p[ 6 - i ][ -1 ] )
+means 8.3.3.4 11-12
+  V = 0
+  for ( i = 0; i <= 7; i++ )
+    V += ( i + 1 ) * ( p[ -1 ][ 8 + i ] - p[ -1 ][ 6 - i ] )
+means 8.3.4.4 13-14
+  H = 0
+  for ( i = 0; i <= 3 + xCF; i++ )
+    H += ( i + 1 ) * ( p[ 4 + xCF + i ][ -1 ] - p[ 2 + xCF - i ][ -1 ] )
+means 8.3.4.4 15-16
+  V = 0
+  for ( i = 0; i <= 3 + yCF; i++ )
+    V += ( i + 1 ) * ( p[ -1 ][ 4 + yCF + i ] - p[ -1 ][ 2 + yCF - i ] )
+own 8.3.3.4 H V
+own 8.3.4.4 H V
+means 8.5.10 10-11
+  for ( i = 0; i < 4; i++ )
+    for ( j = 0; j < 4; j++ ) {
+      e[ i ][ j ] = 0
+      for ( k = 0; k < 4; k++ )
+        e[ i ][ j ] += Signs4x4[ 4 * i + k ] * c[ k ][ j ]
+    }
+  for ( i = 0; i < 4; i++ )
+    for ( j = 0; j < 4; j++ ) {
+      f[ i ][ j ] = 0
+      for ( k = 0; k < 4; k++ )
+        f[ i ][ j ] += e[ i ][ k ] * Signs4x4[ 4 * k + j ]
+    }
+rows signs 8.5.10 10 Signs4x4 1 1 1 1 1 1 -1 -1 1 -1 -1 1 1 -1 1 -1
+means 8.5.11.1 5-6
+  for ( i = 0; i < 2; i++ ) {
+    f[ 0 ][ i ] = c[ 0 ][ 0 ] + c[ 1 ][ 0 ] + ( 1 - 2 * i ) * ( c[ 0 ][ 1 ] + c[ 1 ][ 1 ] )
+    f[ 1 ][ i ] = c[ 0 ][ 0 ] - c[ 1 ][ 0 ] + ( 1 - 2 * i ) * ( c[ 0 ][ 1 ] - c[ 1 ][ 1 ] )
+  }
+means 8.5.11.1 8-9
+  for ( i = 0; i < 4; i++ ) {
+    left = 0
+    right = 0
+    for ( k = 0; k < 4; k++ ) {
+      left += Signs4x4[ 4 * i + k ] * c[ k ][ 0 ]
+      right += Signs4x4[ 4 * i + k ] * c[ k ][ 1 ]
+    }
+    f[ i ][ 0 ] = left + right
+    f[ i ][ 1 ] = left - right
+  }
+means 8.5.15 12-13
+  for ( j = 0; j < nW; j++ )
+    for ( i = 1; i < nH; i++ )
+      r[ i ][ j ] = r[ i - 1 ][ j ] + f[ i ][ j ]
+means 8.5.15 15-16
+  for ( i = 0; i < nH; i++ )
+    for ( j = 1; j < nW; j++ )
+      r[ i ][ j ] = r[ i ][ j - 1 ] + f[ i ][ j ]
+
+# The first index of `rMb` is the column, and that of an array with subscripts the row (5.8): on its side it is the other direction.
+means 8.5.2 21
+  if ( TransformBypassModeFlag && Intra16x16PredMode < 2 )
+    process_8_5_15( 16, 16, 1 - Intra16x16PredMode, rMb )
+means 8.5.4 32
+  if ( TransformBypassModeFlag && !MbIsInter( CurrMbAddr ) && ( intra_chroma_pred_mode == 1 || intra_chroma_pred_mode == 2 ) )
+    process_8_5_15( MbHeightC, MbWidthC, intra_chroma_pred_mode - 1, rMb )
+
+remarks 6.4.9 8
+
+# How many levels the blocks beside one have (9.2.1): of the block that is read, or of the first one where it is a DC block.
+
+reads-at 9.2.1 8 16 #2-9 => BlockKind is equal to 3
+reads-at 9.2.1 12 20 #1-8 $l #13 @b #15-20 =>
+reads-at 9.2.1 20 111 #2-23 => BlockKind is less than 3 and BlockPlane is equal to 0
+reads-at 9.2.1 22 113 #4-25 => BlockKind is less than 3 and BlockPlane is equal to 1
+reads-at 9.2.1 24 113 #4-25 => BlockKind is less than 3 and BlockPlane is equal to 2
+
+reads-at 9.2.1 32 52 #1-18 $a #23-51 => IsKeptApart( $a ) is equal to 1
+reads The macroblock $a has mb_type equal to P_Skip or B_Skip => HasNoLevels( $a ) is equal to 1
+reads-at 9.2.1 38 45 #1-2 $a #7-16 ...t #41-44 => HasOnlyZeros( $a , BlockKind == 4 ? chroma4x4BlkIdxN[ N ] : luma4x4BlkIdxN[ N ] ) is equal to 1
+reads $a is an I_PCM macroblock => MbTypeOf( $a ) is equal to I_PCM
+
+defines 9.2.1 32
+  IsKeptApart( address ) {
+    return !MbIsInter( CurrMbAddr ) && constrained_intra_pred_flag && MbIsInter( address ) && nal_unit_type >= 2 && nal_unit_type <= 4
+  }
+# A block whose levels were not coded has none that are not zero: its count begins at 0 with the macroblock (7.4.5).
+defines 9.2.1 38
+  HasOnlyZeros( address, block ) {
+    return TypeOf[ address ] != I_PCM && CountOf[ BlockPlane ][ address ][ block ] == 0
+  }
+defines 9.2.1 37
+  HasNoLevels( address ) {
+    return TypeOf[ address ] == P_Skip || TypeOf[ address ] == B_Skip
+  }
+reads-at 9.2.1 40 25 #11-20 $b => CountOf[ BlockPlane ] [ mbAddrN[ N ] ] [ BlockKind == 4 ? chroma4x4BlkIdxN[ N ] : luma4x4BlkIdxN[ N ] ]
+reads-at 9.2.1 20 111 #30-63 => is invoked with BlockIdx give mbAddrN[ 0 ] , luma4x4BlkIdxN[ 0 ] , mbAddrN[ 1 ] , and luma4x4BlkIdxN[ 1 ]
+reads-at 9.2.1 26 102 #18-50 => is invoked with BlockIdx give mbAddrN[ 0 ] , chroma4x4BlkIdxN[ 0 ] , mbAddrN[ 1 ] , and chroma4x4BlkIdxN[ 1 ]
+reads-at 9.2.1 22 113 #32-65 => is invoked with BlockIdx give mbAddrN[ 0 ] , luma4x4BlkIdxN[ 0 ] , mbAddrN[ 1 ] , and luma4x4BlkIdxN[ 1 ]
+reads-at 9.2.1 24 113 #32-65 => is invoked with BlockIdx give mbAddrN[ 0 ] , luma4x4BlkIdxN[ 0 ] , mbAddrN[ 1 ] , and luma4x4BlkIdxN[ 1 ]
+reads The 4x4 ...a block specified by ...b is assigned to ...c , and the 4x4 ...d block specified by ...e is assigned to @f[ 1 ] . =>
+head 9.2.1 4
+reads If BlockKind is equal to 3 , nC is derived as follows : => If BlockKind is equal to 3 , the following applies :
+reads-at 8.3.5 8 23 #1 @l #3-12 ...a #22-23 => If @l != 0 , the following applies :
+constant A 0 6.4.9 3
+defines 8.5 1
+  no_levels( ) {
+    for ( i = 0; i < 16; i++ ) {
+      for ( j = 0; j < 16; j++ )
+        for ( k = 0; k < 3; k++ )
+          Level4x4_C[ k ][ i ][ j ] = 0
+      for ( j = 0; j < 15; j++ ) {
+        ChromaACLevel[ 0 ][ i ][ j ] = 0
+        ChromaACLevel[ 1 ][ i ][ j ] = 0
+      }
+    }
+    for ( i = 0; i < 4; i++ )
+      for ( j = 0; j < 64; j++ )
+        for ( k = 0; k < 3; k++ )
+          Level8x8_C[ k ][ i ][ j ] = 0
+    for ( i = 0; i < 8; i++ ) {
+      ChromaDCLevel[ 0 ][ i ] = 0
+      ChromaDCLevel[ 1 ][ i ] = 0
+    }
+  }
+reads-at 8.3 16 55 #9-18 @s #20-22 ...a #33-35 => the process in @s is invoked with cS_C set equal to Sprime as the input
+
+defines 8.6 1
+  switching_slices( ) {
+    require( 0 )
+  }
+constant B_Direct_8x8 400 7.4.5.2 13
+given QS_C 0
+reads The 4x4 @p block specified by ...b is assigned to blkN[ 0 ] , and the 4x4 @q block specified by ...e is assigned to blkN[ 1 ] . =>
+takes 6.4.11.6 luma4x4BlkIdx -> mbAddrN luma4x4BlkIdxN
+reads-at 6.4.11.6 2 76 #1-30 @s ...a #76 => The process in @s is invoked with luma4x4BlkIdx give mbAddrN and luma4x4BlkIdxN .
+reads The elements rMb[ x ] [ y ] of ...a are derived by => For i = 0 .. 3 and j = 0 .. 3 , the following applies :
+reads The elements rMb[ x ] [ y ] of ...a are derived by : => For i = 0 .. 3 and j = 0 .. 3 , the following applies :
+each 8.5.12.1 6-17 i,j 0 3
+reads-at 8.5.14 25 70 #1-12 ...a #37-50 @s #52 ...b #56-58 => Otherwise , the process in [6.4.3] is invoked with blkIdx as the input
+reads-at 8.5.14 26 89 #1-32 ...a #56-69 @s #71-77 => Otherwise , nW is set equal to 8 , nH is set equal to 8 , and the process in [6.4.5] is invoked with blkIdx as the input
+reads-at 8.5.14 24 58 #26-40 @s #42-46 => is derived by invoking the process in @s with blkIdx as the input
+# The array is the one of the macroblock beside it (unit 21).
+means 8.3.2.1 22
+  intraMxMPredModeN[ N ] = ModesOf4x4[ mbAddrN[ N ] ][ luma8x8BlkIdxN[ N ] * 4 + n ]
+
+# In 4:4:4 the blocks of Cb and Cr go through what is said of luma's (6.4.11.6, 8.3.4.5, 8.5.5): there the arrays are those of the component that is decoded.
+components 8.3.1 8.3.2 8.3.3 8.5.1 8.5.2 8.5.3
+process 8.5.5
+# Its blocks go through 8.3.1 or 8.3.2 again, where the modes come out the same.
+remarks 8.3.4.5 3-5,7-8,12-13,16-17
+each 8.3.4.5 1-18 iCbCr 0 1
+means 8.3.4.5 6
+  Component = 1 + iCbCr
+  process_8_5_8( )
+  process_8_5_9( )
+means 8.3.4.5 11
+  process_8_3_1( )
+means 8.3.4.5 15
+  process_8_3_2( )
+means 8.3.4.5 18
+  if ( MbModeOf( CurrMbAddr ) == Intra_16x16 )
+    process_8_3_3( Sprime[ Component ] )
+takes 8.5.5 ->
+each 8.5.5 1-6 iCbCr 0 1
+# The blocks of the other intra macroblocks were put together behind the prediction of each (8.3.1, 8.3.2).
+means 8.5.5 3
+  if ( MbModeOf( CurrMbAddr ) == Intra_16x16 ) {
+    Component = 1 + iCbCr
+    process_8_5_8( )
+    process_8_5_9( )
+    process_8_5_2( )
+  }
+remarks 8.5.5 5-6
+
+# The value that is read is the one that is compared.
+reads The decoded value of $a shall => The value of $a shall

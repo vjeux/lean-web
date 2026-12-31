@@ -28,9 +28,11 @@ structure State where
   before : Nat := 0
 deriving Inhabited
 
-/-- Before the first unit. -/
+/-- Before the first unit, for a program: its variables have their own places. -/
+def beginning (l : Linked) : State := { own := l.start }
+
 def start : State := match linked with
-  | .ok l => { own := l.start }
+  | .ok l => beginning l
   | .error _ => default
 
 /-- A list with this in the place of what had the same number. -/
@@ -58,6 +60,11 @@ def isPassedOver (type : Nat) : Bool := !([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12
 
 /-- Whether a unit of this type goes with a prefix that stands directly before it (§7.4.1): that is only for a slice. -/
 def goesWithPrefix (before type : Nat) : Bool := before == 14 && type != 1 && type != 5
+
+/-- Whether a unit is passed over, behind this state: then it leaves everything as it was. One that ends a sequence is read, although nothing is in it. -/
+def passesOver (s : State) (data : ByteArray) : Bool :=
+  let type := (byte data 0).elim 0 (·.toNat % 32)
+  isPassedOver type || goesWithPrefix s.before type
 
 /-- What stops a run, with the function that it is in. -/
 def stopped (s : Notation.State) (function : String) : Notation.State := s.stop (.nothing function .skip)

@@ -2,6 +2,7 @@
 //! The suites of codecs: `cargo xtask conformance codecs/<suite>`; and FFmpeg, which `cargo xtask examples <text> --ask` asks for the answers of examples.
 
 mod av1;
+mod carried;
 mod examples;
 mod ffmpeg;
 mod frames;
@@ -12,6 +13,21 @@ mod notation;
 use std::process::ExitCode;
 
 fn main() -> ExitCode {
+    let arguments: Vec<String> = std::env::args().skip(1).collect();
+    if let [command, name] = &arguments[..]
+        && command == "carried"
+    {
+        return match carried::write(std::path::Path::new("."), name) {
+            Ok((all, own)) => {
+                println!("{name}: its examples carry out {own} of {all} steps and conditions");
+                ExitCode::SUCCESS
+            }
+            Err(why) => {
+                eprintln!("{why:#}");
+                ExitCode::from(2)
+            }
+        };
+    }
     conformance::examples::main(
         &[&notation::Notation, &av1::Av1, &frames::VP8, &frames::VP9, &examples::Examples],
         &|source| Ok(Box::new(ffmpeg::Ffmpeg::of(source)?)),

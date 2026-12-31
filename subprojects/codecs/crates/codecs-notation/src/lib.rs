@@ -3,6 +3,7 @@
 //! the same name makes Lean of them, and the suite `codecs/notation` holds the Lean to the texts again.
 
 pub mod amendments;
+pub mod carried;
 pub mod checks;
 pub mod columns;
 pub mod constants;

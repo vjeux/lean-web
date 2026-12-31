@@ -17,10 +17,10 @@ pub struct Signature {
     pub outputs: Vec<String>,
 }
 
-const INPUTS: &[&str] = &["The? input|inputs|Input|Inputs to|for this process|filter|block is|are"];
+const INPUTS: &[&str] = &["The? input|inputs|Input|Inputs to|for|of this process|filter|block is|are"];
 
 const OUTPUTS: &[&str] = &[
-    "The? output|outputs|Output of|from|for this|the process is|are",
+    "The? output|outputs|Output|Outputs of|from|for this|the process is|are",
     "The process returns|outputs",
     "The output is",
 ];

@@ -55,18 +55,17 @@ def valueOf (l : Linked) (s : Notation.State) (name : String) : Option Int :=
 keep to. -/
 def valuesOf (stream : ByteArray) (names : List String) : Except String (List (Option Int)) := do
   let l ← checkedLinked
-  let (_, last) ← (units stream).foldlM (init := (start, none)) fun (s, last) data => do
-    let (s, left) := unit l data s
+  let (_, last) ← (units stream).foldlM (init := (beginning l, none)) fun (s, last) data => do
+    let (after, left) := unit l data s
     if left.signal != .on then throw (ending left)
-    -- A unit that is passed over leaves everything as it was.
-    return (s, if left.position = 0 then last else some left)
+    return (after, if passesOver s data then last else some left)
   let some last := last | throw "no unit is read"
   return names.map (valueOf l last)
 
 /-- What the headers of a byte stream do not keep to, for each NAL unit that has something: its number from 1, and the sentences. -/
 def problems (stream : ByteArray) : Except String (List (Nat × List String)) := do
   let l ← checkedLinked
-  let (_, all) := (units stream).zipIdx.foldl (init := (start, ([] : List (Nat × List String)))) fun (s, all) (data, at_) =>
+  let (_, all) := (units stream).zipIdx.foldl (init := (beginning l, ([] : List (Nat × List String)))) fun (s, all) (data, at_) =>
     let (s, _, own) := checkUnit l data s [] 64
     (s, if own.isEmpty then all else (at_ + 1, own) :: all)
   return all.reverse

@@ -117,6 +117,7 @@ impl Expr {
             }
             Expr::List(all, _) => format!(".list {}", listed(all.iter().map(Expr::lean))?),
             Expr::Set(to, value) => format!(".set {} {}", own(to)?, own(value)?),
+            Expr::Of(place, _) => bail!("{place} is said of a step that is written as it is"),
             Expr::There(of) => format!(".there {}", own(of)?),
             Expr::Every(of) => format!(".every {}", own(of)?),
         })

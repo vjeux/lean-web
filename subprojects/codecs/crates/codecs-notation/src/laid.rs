@@ -20,6 +20,7 @@ use crate::marks::{Mark, Marks};
 use crate::pdfs::{self, How};
 use crate::spec;
 use crate::text::{self, Text};
+use crate::texts;
 use crate::tree::{Expr, Item, Stmt};
 
 /// The file of the text.
@@ -90,10 +91,18 @@ impl Marks {
             let form = match block.kind {
                 Kind::Prose | Kind::Note => Form::Prose,
                 Kind::Syntax | Kind::Code | Kind::Table | Kind::Picture => Form::Notation,
+                // A long heading is counted as a sentence, as `texts` does it.
+                Kind::Heading if texts::says_something(&section.title) => {
+                    passage.push_at(&section.title, Form::Prose, 0.0);
+                    blocks.push(at);
+                    continue;
+                }
                 Kind::Heading | Kind::Caption | Kind::Comment | Kind::Space => continue,
             };
             if !block.source.trim().is_empty() {
-                passage.push_at(block.source.trim(), form, block.depth as f64);
+                // A point that ends the sentence, printed as small as the script before it, is no part of the script.
+                let own = block.source.trim().replace(". }", "}.").replace(".}", "}.");
+                passage.push_at(&own, form, block.depth as f64);
                 blocks.push(at);
             }
         }

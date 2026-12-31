@@ -9,6 +9,7 @@ pub mod cursor;
 mod definitions;
 pub mod forms;
 pub mod phrases;
+mod starts;
 
 pub use clauses::{condition, sentences};
 pub use definitions::{Body, Definition, Probabilities, definition, made, probabilities};
@@ -26,6 +27,7 @@ pub type Words = Vec<String>;
 pub struct Range {
     pub words: Words,
     pub name: String,
+    /// Nothing where the next one has the same numbers, `x, y = 0..3`.
     pub how: Words,
     pub from: Expr,
     /// Nothing when it is one number.
@@ -65,10 +67,18 @@ pub enum Condition {
     Compare(Expr, Vec<Test>),
     /// `a and b are both less than c`
     Both(Vec<(Words, Expr)>, Test),
-    /// `all of the following are true`: they are the items of a list.
+    /// `all of the following are true`: they are the items of a list. Or one of them has to be so.
     All(Words),
+    Any(Words),
     /// Whether something was given a value in this frame.
     Written(Expr, Words, bool),
+    /// `all samples p[ x ], with x = 0..3, are marked as available`: whether something is there at all, or nothing, at each of these places, or at one of them.
+    There {
+        words: Words,
+        places: Vec<(Expr, Vec<Range>)>,
+        is_all: bool,
+        is: bool,
+    },
     /// Several, each with the words before it.
     Several(Vec<(Words, Condition)>),
 }
@@ -144,6 +154,14 @@ pub enum Clause {
         aside: Words,
     },
     Invoke(Box<Invoke>),
+    /// The same in any wording: by its section, with the variables that stand before `as the input` and those behind that.
+    Start(Box<Start>),
+    /// One of several processes, by the sections of the first and of the last one: which one says a table by their titles.
+    OneOf {
+        words: Words,
+        from: String,
+        to: String,
+    },
     /// `invoke B( a ) and B( b )`
     Call {
         words: Words,
@@ -186,6 +204,12 @@ pub enum Clause {
         condition: Condition,
     },
     Nothing(Words),
+    /// `a is marked as not available`: nothing is there any more. The other way round it only says what a value makes true.
+    Mark {
+        words: Words,
+        places: Vec<(Expr, Vec<Range>)>,
+        is: bool,
+    },
     /// A remark for the reader.
     Remark(Words),
     Several(Vec<(Words, Clause)>),
@@ -196,6 +220,17 @@ pub struct Sentence {
     pub clause: Clause,
     /// What ends it.
     pub end: Words,
+}
+
+/// A process by its section, with what it is given and where its outputs go, each by its name or in their order.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Start {
+    /// All of its signs.
+    pub words: Words,
+    pub section: String,
+    pub inputs: Vec<(Option<String>, Expr)>,
+    pub outputs: Vec<Expr>,
+    pub ranges: Vec<Range>,
 }
 
 /// What has no mark of its own: a multiple of something.
@@ -227,7 +262,7 @@ impl Clause {
     /// Whether steps follow.
     pub fn is_head(&self) -> bool {
         match self {
-            Clause::If { condition: Some(Condition::All(_)), .. }
+            Clause::If { condition: Some(Condition::All(_) | Condition::Any(_)), .. }
             | Clause::Head { .. }
             | Clause::While { .. } => true,
             Clause::If { body, .. } | Clause::For { body, .. } => body.is_head(),
@@ -252,6 +287,11 @@ fn put_all(out: &mut Words, all: &[(Words, Expr)]) {
 
 fn put_ranges(out: &mut Words, all: &[Range]) {
     for own in all {
+        if own.how.is_empty() {
+            put(out, &own.words);
+            out.push(own.name.clone());
+            continue;
+        }
         put(out, &own.words);
         out.push(own.name.clone());
         put(out, &own.how);
@@ -296,7 +336,7 @@ impl Condition {
                 put(out, &test.words);
                 put_all(out, &test.with);
             }
-            Condition::All(words) => put(out, words),
+            Condition::All(words) | Condition::Any(words) | Condition::There { words, .. } => put(out, words),
         }
     }
 }
@@ -342,6 +382,8 @@ impl Clause {
                 put(out, aside);
             }
             Clause::Invoke(own) => own.signs(out),
+            Clause::Start(own) => put(out, &own.words),
+            Clause::Mark { words, .. } | Clause::OneOf { words, .. } => put(out, words),
             Clause::Call { words, calls, how, ranges, aside } => {
                 put(out, words);
                 put_all(out, calls);
@@ -416,5 +458,12 @@ impl Sentence {
     fn signs(&self, out: &mut Words) {
         self.clause.signs(out);
         put(out, &self.end);
+    }
+
+    /// How many signs it has.
+    pub fn count(&self) -> usize {
+        let mut out = Words::new();
+        self.signs(&mut out);
+        out.len()
     }
 }

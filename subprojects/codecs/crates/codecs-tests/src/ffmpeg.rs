@@ -70,7 +70,11 @@ impl Asks for Ffmpeg {
 
 /// The line of `ffmpeg.c` that asks the same as this request of the library's program; none for one that it does not know.
 fn question(request: &Value) -> Option<String> {
-    let (codec, stream) = (request["headers"].as_str()?, request["stream"].as_str()?);
+    let stream = request["stream"].as_str()?;
+    if let Some(codec) = request["pictures"].as_str() {
+        return Some(format!("pictures {codec} {stream}"));
+    }
+    let codec = request["headers"].as_str()?;
     let names: Option<Vec<&str>> = request["elements"].as_array()?.iter().map(Value::as_str).collect();
     Some(format!("headers {codec} {stream} {}", names?.join(",")))
 }
@@ -134,6 +138,8 @@ mod tests {
     fn requests_are_questions() {
         let request = json!({ "headers": "h264", "stream": "000001", "elements": ["a", "b[1]"] });
         assert_eq!(question(&request).as_deref(), Some("headers h264 000001 a,b[1]"));
+        let request = json!({ "pictures": "h264", "stream": "000001" });
+        assert_eq!(question(&request).as_deref(), Some("pictures h264 000001"));
         assert_eq!(question(&json!({ "headers": "h264", "stream": "000001" })), None);
         assert_eq!(question(&json!({ "codec": "vp9", "frames": [] })), None);
     }

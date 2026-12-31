@@ -28,8 +28,73 @@ fn several(mark: &str, all: impl IntoIterator<Item = Expr>) -> Option<Expr> {
     all.into_iter().reduce(|all, own| between(mark, all, own))
 }
 
+/// The ranges in groups: `x = -1, y = 0..3 and x = 0..7, y = -1` are two, for no variable goes through two ranges at once.
+fn groups(ranges: &[Range]) -> Vec<&[Range]> {
+    let mut all = Vec::new();
+    let mut start = 0;
+    for (at, own) in ranges.iter().enumerate() {
+        if ranges[start..at].iter().any(|one| one.name == own.name) {
+            all.push(&ranges[start..at]);
+            start = at;
+        }
+    }
+    all.push(&ranges[start..]);
+    all
+}
+
 /// Statements for every number of these ranges, the first one outermost.
 pub fn over(ranges: &[Range], all: Vec<Stmt>) -> Vec<Stmt> {
+    groups(ranges).into_iter().flat_map(|own| over_one(own, all.clone())).collect()
+}
+
+/// Whether something is there, or nothing, at each place of these ranges, or at one of them. The ranges have to be numbers: there is a term for each.
+fn there(places: &[(Expr, Vec<Range>)], is_all: bool, is: bool) -> Result<Expr> {
+    let number = |own: &Expr| -> Option<i64> {
+        match own {
+            Expr::Number(own) => own.parse().ok(),
+            Expr::Before(mark, own) if mark == "-" => match &**own {
+                Expr::Number(own) => own.parse::<i64>().ok().map(|own| -own),
+                _ => None,
+            },
+            _ => None,
+        }
+    };
+    let written = |own: i64| match own {
+        0.. => Expr::Number(own.to_string()),
+        _ => Expr::Before("-".into(), Box::new(Expr::Number(own.unsigned_abs().to_string()))),
+    };
+    let mut all: Vec<Expr> = Vec::new();
+    for (place, ranges) in places {
+        for group in groups(ranges) {
+            let mut own = vec![place.clone()];
+            for range in group {
+                let from = number(&range.from).context("a range that is no number")?;
+                let to = match &range.to {
+                    Some((_, to)) => number(to).context("a range that is no number")?,
+                    None => from,
+                };
+                own = own
+                    .iter()
+                    .flat_map(|one| (from..=to).map(move |at| (one.clone(), at)))
+                    .map(|(mut one, at)| {
+                        one.rename(&|name| (name == range.name).then(|| written(at)));
+                        one
+                    })
+                    .collect();
+            }
+            all.extend(own);
+        }
+    }
+    let there = all.into_iter().map(|own| {
+        let own = Expr::There(Box::new(own));
+        if is { own } else { Expr::Before("!".into(), Box::new(own)) }
+    });
+    let count = there.len();
+    let own = several(if is_all { "&&" } else { "||" }, there).context("no place")?;
+    Ok(if count > 1 { paren(own) } else { own })
+}
+
+fn over_one(ranges: &[Range], all: Vec<Stmt>) -> Vec<Stmt> {
     ranges.iter().rev().fold(all, |all, own| {
         let name = || Expr::Name(own.name.clone());
         let first = set(&own.name, own.from.clone());
@@ -76,7 +141,8 @@ pub fn meaning(own: &Condition) -> Result<Expr> {
             let all = all.iter().map(|(_, left)| tested(left, one)).collect::<Option<Vec<_>>>();
             several("&&", all.context(nothing)?).context("no test")?
         }
-        Condition::All(_) => bail!("conditions that are not listed"),
+        Condition::All(_) | Condition::Any(_) => bail!("conditions that are not listed"),
+        Condition::There { places, is_all, is, .. } => there(places, *is_all, *is)?,
         Condition::Several(all) => {
             // `a, b, and c`: a comma means what comes in the end. `and` binds closer than `or`.
             let mut groups: Vec<Vec<Expr>> = vec![vec![]];

@@ -23,13 +23,20 @@ def PicOrderCnt : Function where
   body := [
     .give (some (.name "follows"))]
 
+/-- H264 8.2.2, from its words. -/
+def NextMbAddress : Function where
+  name := "NextMbAddress"
+  «section» := "8.2.2"
+  parameters := ["n"]
+  body := [
+    .give (some (.between .plus (.name "n") (.num 1)))]
+
 /-- H264 8.2.1, from its words. -/
 def process_8_2_1 : Function where
   name := "process_8_2_1"
   «section» := "8.2.1"
   parameters := []
   body := [
-    .step (.call "section 8.2.1, 1" []),
     .step (.call "section 8.2.1, 4" []),
     .step (.call "section 8.2.1, 5" []),
     .step (.call "section 8.2.1, 6" []),
@@ -47,7 +54,6 @@ def process_8_2_1_1 : Function where
   «section» := "8.2.1.1"
   parameters := []
   body := [
-    .step (.call "section 8.2.1.1, 3" []),
     .step (.call "section 8.2.1.1, 5" []),
     .step (.call "section 8.2.1.1, 6" []),
     .branch (.between .and (.paren (.between .lt (.name "pic_order_cnt_lsb") (.name "prevPicOrderCntLsb"))) (.paren (.between .ge (.paren (.between .minus (.name "prevPicOrderCntLsb") (.name "pic_order_cnt_lsb"))) (.paren (.between .over (.name "MaxPicOrderCntLsb") (.num 2))))))
@@ -65,7 +71,6 @@ def process_8_2_1_2 : Function where
   «section» := "8.2.1.2"
   parameters := []
   body := [
-    .step (.call "section 8.2.1.2, 3" []),
     .step (.call "section 8.2.1.2, 4" []),
     .step (.call "section 8.2.1.2, 6" []),
     .branch (.between .eq (.name "IdrPicFlag") (.num 1))
@@ -78,9 +83,10 @@ def process_8_2_1_2 : Function where
       (.assign (.name "absFrameNum") .is (.num 0)),
     .branch (.between .and (.between .eq (.name "nal_ref_idc") (.num 0)) (.between .gt (.name "absFrameNum") (.num 0)))
       (.assign (.name "absFrameNum") .is (.between .minus (.name "absFrameNum") (.num 1))) .skip,
-    .step (.call "section 8.2.1.2, 14" []),
-    .assign (.name "picOrderCntCycleCnt") .is (.between .over (.paren (.between .minus (.name "absFrameNum") (.num 1))) (.name "num_ref_frames_in_pic_order_cnt_cycle")),
-    .assign (.name "frameNumInPicOrderCntCycle") .is (.between .mod (.paren (.between .minus (.name "absFrameNum") (.num 1))) (.name "num_ref_frames_in_pic_order_cnt_cycle")),
+    .branch (.between .gt (.name "absFrameNum") (.num 0))
+      (.block [
+        .assign (.name "picOrderCntCycleCnt") .is (.between .over (.paren (.between .minus (.name "absFrameNum") (.num 1))) (.name "num_ref_frames_in_pic_order_cnt_cycle")),
+        .assign (.name "frameNumInPicOrderCntCycle") .is (.between .mod (.paren (.between .minus (.name "absFrameNum") (.num 1))) (.name "num_ref_frames_in_pic_order_cnt_cycle"))]) .skip,
     .branch (.between .gt (.name "absFrameNum") (.num 0))
       (.block [
         .assign (.name "expectedPicOrderCnt") .is (.between .times (.name "picOrderCntCycleCnt") (.name "ExpectedDeltaPerPicOrderCntCycle")),
@@ -103,7 +109,6 @@ def process_8_2_1_3 : Function where
   «section» := "8.2.1.3"
   parameters := []
   body := [
-    .step (.call "section 8.2.1.3, 2" []),
     .step (.call "section 8.2.1.3, 3" []),
     .step (.call "section 8.2.1.3, 4" []),
     .branch (.between .eq (.name "IdrPicFlag") (.num 1))
@@ -130,7 +135,6 @@ def process_8_2_2 : Function where
   «section» := "8.2.2"
   parameters := []
   body := [
-    .step (.call "section 8.2.2, 3" []),
     .step (.call "section 8.2.2, 5" []),
     .step (.call "section 8.2.2, table 6" []),
     .step (.call "section 8.2.2, 7" []),
@@ -165,7 +169,6 @@ def process_8_2_4 : Function where
   «section» := "8.2.4"
   parameters := []
   body := [
-    .step (.call "section 8.2.4, 1" []),
     .step (.call "section 8.2.4, 2" []),
     .step (.call "section 8.2.4, 5" []),
     .step (.call "section 8.2.4, 6" []),
@@ -259,7 +262,6 @@ def process_8_2_4_2_5 : Function where
   «section» := "8.2.4.2.5"
   parameters := []
   body := [
-    .step (.call "section 8.2.4.2.5, 1" []),
     .step (.call "section 8.2.4.2.5, 2" [])]
 
 /-- H264 8.2.4.3, from its words. -/
@@ -268,8 +270,14 @@ def process_8_2_4_3 : Function where
   «section» := "8.2.4.3"
   parameters := []
   body := [
-    .step (.call "section 8.2.4.3, 1" []),
-    .step (.call "section 8.2.4.3, 11" [])]
+    .branch (.between .eq (.at (.name "ref_pic_list_modification_flag_l") (.num 0)) (.num 1))
+      (.block [
+        .step (.call "section 8.2.4.3, 2" []),
+        .step (.call "section 8.2.4.3, 5" [])]) .skip,
+    .branch (.between .and (.between .eq (.name "slice_type") (.name "B")) (.between .eq (.at (.name "ref_pic_list_modification_flag_l") (.num 1)) (.num 1)))
+      (.block [
+        .step (.call "section 8.2.4.3, 12" []),
+        .step (.call "section 8.2.4.3, 15" [])]) .skip]
 
 /-- H264 8.2.4.3.1, from its words. -/
 def process_8_2_4_3_1 : Function where
@@ -277,14 +285,15 @@ def process_8_2_4_3_1 : Function where
   «section» := "8.2.4.3.1"
   parameters := []
   body := [
-    .step (.call "section 8.2.4.3.1, 4" []),
-    .branch (.between .lt (.between .minus (.at (.name "picNumLPred") (.name "X")) (.paren (.between .plus (.name "abs_diff_pic_num_minus1") (.num 1)))) (.num 0))
-      (.assign (.at (.name "picNumLNoWrap") (.name "X")) .is (.between .plus (.between .minus (.at (.name "picNumLPred") (.name "X")) (.paren (.between .plus (.name "abs_diff_pic_num_minus1") (.num 1)))) (.name "MaxPicNum")))
-      (.assign (.at (.name "picNumLNoWrap") (.name "X")) .is (.between .minus (.at (.name "picNumLPred") (.name "X")) (.paren (.between .plus (.name "abs_diff_pic_num_minus1") (.num 1))))),
-    .step (.call "section 8.2.4.3.1, 6" []),
-    .branch (.between .ge (.between .plus (.at (.name "picNumLPred") (.name "X")) (.paren (.between .plus (.name "abs_diff_pic_num_minus1") (.num 1)))) (.name "MaxPicNum"))
-      (.assign (.at (.name "picNumLNoWrap") (.name "X")) .is (.between .minus (.between .plus (.at (.name "picNumLPred") (.name "X")) (.paren (.between .plus (.name "abs_diff_pic_num_minus1") (.num 1)))) (.name "MaxPicNum")))
-      (.assign (.at (.name "picNumLNoWrap") (.name "X")) .is (.between .plus (.at (.name "picNumLPred") (.name "X")) (.paren (.between .plus (.name "abs_diff_pic_num_minus1") (.num 1))))),
+    .branch (.between .eq (.name "modification_of_pic_nums_idc") (.num 0))
+      (.block [
+        .branch (.between .lt (.between .minus (.at (.name "picNumLPred") (.name "X")) (.paren (.between .plus (.name "abs_diff_pic_num_minus1") (.num 1)))) (.num 0))
+          (.assign (.at (.name "picNumLNoWrap") (.name "X")) .is (.between .plus (.between .minus (.at (.name "picNumLPred") (.name "X")) (.paren (.between .plus (.name "abs_diff_pic_num_minus1") (.num 1)))) (.name "MaxPicNum")))
+          (.assign (.at (.name "picNumLNoWrap") (.name "X")) .is (.between .minus (.at (.name "picNumLPred") (.name "X")) (.paren (.between .plus (.name "abs_diff_pic_num_minus1") (.num 1)))))])
+      (.block [
+        .branch (.between .ge (.between .plus (.at (.name "picNumLPred") (.name "X")) (.paren (.between .plus (.name "abs_diff_pic_num_minus1") (.num 1)))) (.name "MaxPicNum"))
+          (.assign (.at (.name "picNumLNoWrap") (.name "X")) .is (.between .minus (.between .plus (.at (.name "picNumLPred") (.name "X")) (.paren (.between .plus (.name "abs_diff_pic_num_minus1") (.num 1)))) (.name "MaxPicNum")))
+          (.assign (.at (.name "picNumLNoWrap") (.name "X")) .is (.between .plus (.at (.name "picNumLPred") (.name "X")) (.paren (.between .plus (.name "abs_diff_pic_num_minus1") (.num 1)))))]),
     .step (.call "section 8.2.4.3.1, 8" []),
     .branch (.between .gt (.at (.name "picNumLNoWrap") (.name "X")) (.name "CurrPicNum"))
       (.assign (.at (.name "picNumL") (.name "X")) .is (.between .minus (.at (.name "picNumLNoWrap") (.name "X")) (.name "MaxPicNum")))
@@ -312,7 +321,6 @@ def process_8_2_5 : Function where
   «section» := "8.2.5"
   parameters := []
   body := [
-    .step (.call "section 8.2.5, 1" []),
     .step (.call "section 8.2.5, 3" []),
     .step (.call "section 8.2.5, 8" []),
     .step (.call "section 8.2.5, 13" [])]
@@ -368,7 +376,6 @@ def process_8_2_5_4_1 : Function where
   «section» := "8.2.5.4.1"
   parameters := []
   body := [
-    .step (.call "section 8.2.5.4.1, 1" []),
     .assign (.name "picNumX") .is (.between .minus (.name "CurrPicNum") (.paren (.between .plus (.name "difference_of_pic_nums_minus1") (.num 1)))),
     .step (.call "section 8.2.5.4.1, 5" []),
     .step (.call "section 8.2.5.4.1, 6" [])]
@@ -379,7 +386,6 @@ def process_8_2_5_4_2 : Function where
   «section» := "8.2.5.4.2"
   parameters := []
   body := [
-    .step (.call "section 8.2.5.4.2, 1" []),
     .step (.call "section 8.2.5.4.2, 3" []),
     .step (.call "section 8.2.5.4.2, 4" [])]
 
@@ -389,7 +395,6 @@ def process_8_2_5_4_3 : Function where
   «section» := "8.2.5.4.3"
   parameters := []
   body := [
-    .step (.call "section 8.2.5.4.3, 1" []),
     .step (.call "section 8.2.5.4.3, 2" []),
     .step (.call "section 8.2.5.4.3, 3" []),
     .step (.call "section 8.2.5.4.3, 6" []),
@@ -401,7 +406,6 @@ def process_8_2_5_4_4 : Function where
   «section» := "8.2.5.4.4"
   parameters := []
   body := [
-    .step (.call "section 8.2.5.4.4, 1" []),
     .step (.call "section 8.2.5.4.4, 2" []),
     .step (.call "section 8.2.5.4.4, 4" []),
     .step (.call "section 8.2.5.4.4, 5" [])]
@@ -412,7 +416,7 @@ def process_8_2_5_4_5 : Function where
   «section» := "8.2.5.4.5"
   parameters := []
   body := [
-    .step (.call "section 8.2.5.4.5, 2" [])]
+    .step (.call "section 8.2.5.4.5, 3" [])]
 
 /-- H264 8.2.5.4.6, from its words. -/
 def process_8_2_5_4_6 : Function where
@@ -420,7 +424,6 @@ def process_8_2_5_4_6 : Function where
   «section» := "8.2.5.4.6"
   parameters := []
   body := [
-    .step (.call "section 8.2.5.4.6, 1" []),
     .step (.call "section 8.2.5.4.6, 2" []),
     .step (.call "section 8.2.5.4.6, 4" []),
     .step (.call "section 8.2.5.4.6, 5" []),

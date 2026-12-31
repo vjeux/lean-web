@@ -1,17 +1,20 @@
 # Signs too many or too few, and a wrong name, in H.264's specification
 
-**Clause**: ITU-T H.264, edition of June 2026: §7.3.5.3, §7.4.2.1.1, §8.3.5, §8.5.11.2 in two places, and §8.5.13.1.
+**Clause**: ITU-T H.264, edition of June 2026: §7.3.5.3, §7.4.2.1.1, §8.3.5, §8.5.11, §8.5.11.2 in three places, §8.5.13.1, and §8.5.14 in two places.
 
-**What the text says.** Six places of its notation cannot be meant as they are written. A unit is a sentence, a formula or a table, counted in its section from 1.
+**What the text says.** Ten places of its notation cannot be meant as they are written. A unit is a sentence, a formula or a table, counted in its section from 1.
 
 | Section, and where in it | What is there | What is read |
 |---|---|---|
 | §7.3.5.3, its syntax | one brace fewer closes than opens | one more at its end |
 | §7.4.2.1.1, unit 132 | the cropped width is made from a variable that nothing defines, whose index is missing | the width in luma samples, as the height beside it is made from the height in luma samples |
 | §8.3.5, unit 7 | the second index of the luma samples has a closing parenthesis too much | without it, as for the chroma samples below |
-| §8.5.11.2, unit 19 | an opening parenthesis too much before the sum | without it |
-| §8.5.11.2, unit 19 | the quantization parameter of the chroma DC coefficients has another name in one of its three places | the name of the other two |
+| §8.5.11, unit 7 | the chroma DC coefficients that are not transformed: the first index goes over the width of a macroblock and the second one over its height, though the array has a line for each four samples of the height | the two exchanged, as in Equation 8-328, and as the sizes of the array say (§8.5.11, units 2 and 3) |
+| §8.5.11.2, unit 16 | the scaling of the chroma DC coefficients in 4:2:2 has, twice, the parameter without the offset for DC, though the case around it asks for the one with it | the one with the offset, as in unit 18 beside it |
+| §8.5.11.2, unit 18 | an opening parenthesis too much before the sum | without it |
+| §8.5.11.2, unit 18 | the quantization parameter of the chroma DC coefficients has another name in one of its three places | the name of the other two |
 | §8.5.13.1, unit 10 | the sum is closed before its second part, so a closing parenthesis is left over | closed behind that part, as in §8.5.12.1 |
+| §8.5.14, units 30 and 32 | the width of a chroma sample begins with a small letter, a name that nothing defines | the name with a capital letter, as everywhere else |
 
 **What shows it.** Streams of ITU-T H.264.1 that come to each of these places, decoded on Dec 31 2026 by the JM reference software 19.1 and by FFmpeg 9.1's own decoder, which are written independently of each other. Both give the same bytes.
 
@@ -22,8 +25,10 @@
 | §8.5.13.1 | `HPCV_BRCM_A` | transforms of 8×8 samples | 5eafc104844211893e1d8af0b8b66ed6 |
 | §7.3.5.3, §8.5.11.2 | `Hi422FR1_SONY_A` | chroma in 4:2:2, whose DC coefficients §8.5.11.2 is about | e9828a1e3fdc1e3c1760e736ced80211 |
 
-A program that reads the signs as they are can read none of the first five pieces: a brace or a parenthesis is left over, or an expression is no value. With the name in §7.4.2.1.1 as it is, the cropped width of the second stream has no value.
+The four that came later, in §8.5.11, in §8.5.11.2, unit 16, and in §8.5.14, were looked at with small pictures of our own, the examples of §8.5.11, unit 7, §8.5.11.2, unit 16, and §8.5.14, unit 32, in `examples.txt`: the JM reference software, FFmpeg and the transcription give the same samples.
 
-**What the transcription does.** `corrections.txt` in `subprojects/codecs/crates/codecs-notation/src/h264/` has each sign with its place and what is read instead. The headers are compared with FFmpeg's (suite `codecs/examples`); the pictures of these streams are not decoded here yet.
+A program that reads the signs as they are can read none of the pieces with a brace or a parenthesis: one is left over, or an expression is no value. With the name in §7.4.2.1.1 as it is, the cropped width of the second stream has no value, and those of §8.5.14 are no variables of the text. The parameter in §8.5.11.2, unit 16, has a value, but another one than is meant: where the one with the offset is 36, 37 or 38, the shift is by a number below zero. With the text as it is, 35 of 600 random pictures of our own stop, and 11 have other samples than the JM reference software decodes; with the correction all 600 have the same. With the ranges in §8.5.11, unit 7, as they are, each of 75 random streams in 4:2:2 without transforms stops, for half of the array is never set.
+
+**What the transcription does.** `corrections.txt` in `subprojects/codecs/crates/codecs-notation/src/h264/` has each sign with its place and what is read instead. The headers are compared with FFmpeg's, and small intra pictures with those of both programs (suite `codecs/examples`). The four streams above are not decoded here whole yet: they need CABAC, deblocking, fields or inter prediction.
 
 **Known elsewhere.** Not searched yet. We reported none of it.

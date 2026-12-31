@@ -42,6 +42,8 @@ pub struct Names<'a> {
     pub constants: BTreeSet<&'a str>,
     /// What is the same as another function: a call that starts a process.
     pub calls: BTreeMap<&'a str, &'a str>,
+    /// Variables that all see although their names begin with a small letter.
+    pub everywhere: BTreeSet<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -136,7 +138,9 @@ fn uses(function: &Function, references: &BTreeMap<String, BTreeSet<usize>>) -> 
         match own {
             Expr::Number(_) => {}
             Expr::Name(name) => add(name, false),
-            Expr::Paren(a) | Expr::Before(_, a) | Expr::There(a) | Expr::Every(a) => read(a, add, references),
+            Expr::Paren(a) | Expr::Before(_, a) | Expr::There(a) | Expr::Every(a) | Expr::Of(_, a) => {
+                read(a, add, references)
+            }
             Expr::After(a, _) => {
                 place(a, add, references);
                 read(a, add, references);
@@ -346,7 +350,7 @@ impl Inside<'_> {
                 (None, Some(&levels)) => (0, levels as i32),
                 _ => NUMBER,
             },
-            Expr::Paren(inside) => self.expression(inside),
+            Expr::Paren(inside) | Expr::Of(_, inside) => self.expression(inside),
             Expr::Before(_, a) | Expr::After(a, _) => {
                 self.number(a);
                 NUMBER
@@ -517,7 +521,7 @@ pub fn written(own: &Expr) -> String {
 
 /// Whether a variable is there for all that follows, by its name: it begins with a capital letter, or it is one of those with small letters and
 /// underscores, as syntax elements are called.
-fn is_shared(name: &str) -> bool {
+pub fn is_shared(name: &str) -> bool {
     name.starts_with(|c: char| c.is_ascii_uppercase()) || name.contains('_')
 }
 
@@ -557,8 +561,8 @@ pub fn scopes(routines: &[Routine], names: &Names) -> Result<Scopes> {
     }
     let is_local = |own: &Routine, name: &str| {
         own.function.parameters.iter().any(|one| one == name)
-            || own.own.contains(name)
-            || !is_shared(name) && !elements.contains(name)
+            || own.own.contains(name) && !names.everywhere.contains(name)
+            || !is_shared(name) && !elements.contains(name) && !names.everywhere.contains(name)
     };
     let mut shared: BTreeSet<String> = BTreeSet::new();
     let mut inside: Vec<Own> = Vec::new();
@@ -716,6 +720,7 @@ mod tests {
             tables: BTreeMap::from([("Tt", 2)]),
             constants: BTreeSet::from(["ONE"]),
             calls: BTreeMap::new(),
+            everywhere: BTreeSet::from(["everywhere".into()]),
         };
         scopes(routines, &names).unwrap()
     }

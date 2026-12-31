@@ -46,13 +46,13 @@ def routine (name : String) (body : List Stmt) (parameters : List Parameter := [
   { function := { name, «section» := "1", parameters := parameters.map (·.name), body }, parameters, locals, gives, outputs }
 
 /-- The names of our programs: `A` and `B` are numbers, `S` is an array and `M` one of two levels. -/
-def program (routines : List Routine) : Program :=
+def program (routines : List Routine) (forgets : Bool := false) : Program :=
   { routines, tables := [], constants := [{ name := "TWO", «section» := "1", value := .num 2 }]
-    shared := [⟨"A", 0⟩, ⟨"B", 0⟩, ⟨"S", 1⟩, ⟨"M", 2⟩] }
+    shared := [⟨"A", 0⟩, ⟨"B", 0⟩, ⟨"S", 1⟩, ⟨"M", 2⟩], forgets }
 
 /-- How a run ends: `A`, `B`, the numbers of `S`, and what stopped it. -/
-def ends (routines : List Routine) (isLenient : Bool := false) (input : ByteArray := .empty) : Except String (Int × Int × List Int × String) := do
-  let l ← (program routines).link
+def ends (routines : List Routine) (isLenient : Bool := false) (input : ByteArray := .empty) (forgets : Bool := false) : Except String (Int × Int × List Int × String) := do
+  let l ← (program routines forgets).link
   let l := if isLenient then l.lenient else l
   let s := l.call "f" [] { l.start with input }
   let why := match s.why with
@@ -65,8 +65,8 @@ def ends (routines : List Routine) (isLenient : Bool := false) (input : ByteArra
   return ((l.number "A" s).getD nothing, (l.number "B" s).getD nothing, (l.array "S" s).allNumbers.2.1.toList, why)
 
 /-- The run of one function with these statements. -/
-def run (body : List Stmt) (locals : List Variable := []) (others : List Routine := []) (isLenient : Bool := false) (input : ByteArray := .empty) :=
-  ends (routine "f" body (locals := locals) :: others) isLenient input
+def run (body : List Stmt) (locals : List Variable := []) (others : List Routine := []) (isLenient : Bool := false) (input : ByteArray := .empty) (forgets : Bool := false) :=
+  ends (routine "f" body (locals := locals) :: others) isLenient input forgets
 
 def Expr.is (a b : Expr) : Stmt := .assign a .is b
 local infix:20 " ≔ " => Expr.is
@@ -123,6 +123,16 @@ def processes_leave_their_outputs : Bool :=
   gives (run [S (.num 0) ≔ .num 1, S (.num 1) ≔ .num 2, .invoke "p" [] [⟨some "a", .name "S", true⟩, ⟨some "b", i, false⟩],
     A ≔ .there i, B ≔ .there (S (.num 1))] [⟨"i", 0⟩] [other]) 0 1 [1, 8]
 #guard processes_leave_their_outputs
+
+/-- spec 068 FR9, FR21: where a program says so, as H.264's does, a place of an array becomes nothing, by a step, or by an output that is nothing. In the others a run stops at such an output,
+and such a step is refused. -/
+def places_of_arrays_become_nothing : Bool :=
+  let other := routine "p" [] (locals := [⟨"b", 0⟩]) (outputs := ["b"])
+  let gets := [S (.num 0) ≔ .num 1, S (.num 1) ≔ .num 2, .invoke "p" [] [⟨some "b", S (.num 0), false⟩], A ≔ .there (S (.num 0)), B ≔ .there (S (.num 1))]
+  let step := [S (.num 0) ≔ .num 1, .forget (S (.num 0)), A ≔ .there (S (.num 0))]
+  gives (run gets (others := [other]) (forgets := true)) 0 1 [nothing, 2] && gives (run gets (others := [other])) nothing nothing [1, 2] "nothing in f" &&
+  gives (run step (forgets := true)) 0 nothing [nothing] && refused (run step) "1 f: one number of an array is forgotten"
+#guard places_of_arrays_become_nothing
 
 /-- spec 068 FR16, FR21: the highest bit of a byte comes first, and a run that wants more bits than there are says so. -/
 def bits_are_read_from_the_highest : Bool :=

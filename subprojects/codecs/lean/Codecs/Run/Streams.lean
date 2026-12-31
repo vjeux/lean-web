@@ -1,4 +1,6 @@
 import Codecs.Av1.Tiles
+import Codecs.H264.Check
+import Codecs.H264.Decode
 import Codecs.Vp8.Decode
 import Codecs.Vp9.Decode
 import Crypto.Hash.Function
@@ -158,6 +160,27 @@ def answer (pieces : List ByteArray) : Json :=
   .obj [("ended", .str ended), ("frames", .num frames.length), ("md5", .str (sum (frames.foldl (· ++ ·) .empty))), ("each", .arr (frames.map (.str ∘ sum)))]
 
 end Vp9
+
+namespace H264
+
+open Codecs.H264
+
+def nameOf : Error → String
+  | .refused f => s!"refused.{f}"
+  | .undefined f => s!"undefined.{f}"
+
+/-- The pictures of a byte stream: how many there are and MD5 of all their samples, or why there are none. A stream that is outside of what the text allows has none. -/
+def answer (stream : ByteArray) : Except String Json := do
+  let (frames, ended) := decode (← checkedLinked) stream
+  if ended != .done || frames.isEmpty then return .obj [("error", .str (if ended = .done then "no picture" else ending nameOf ended)), ("frames", .num frames.length)]
+  return .obj [("frames", .num frames.length), ("md5", .str (sum (frames.foldl (fun out frame => out ++ frame.bytes) .empty)))]
+
+end H264
+
+/-- The answer to `{"pictures": "h264", "stream": "<hexadecimal digits>"}`. -/
+def ofPictures (name : String) (request : Json) : Except String Json := do
+  let stream ← request.get "stream" Json.hex?
+  if name == "h264" then H264.answer stream else return unsupported name
 
 /-- The answer to `{"codec": …, "pieces": […], …}`. -/
 def ofCodec (name : String) (request : Json) : Except String Json := do

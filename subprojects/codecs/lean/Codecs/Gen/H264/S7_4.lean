@@ -131,6 +131,139 @@ def bits_of_slice_group_change_cycle : Function where
   body := [
     .give (some (.call "bits_for" [.between .plus (.between .over (.paren (.between .minus (.between .plus (.name "PicSizeInMapUnits") (.name "SliceGroupChangeRate")) (.num 1))) (.name "SliceGroupChangeRate")) (.num 1)]))]
 
+/-- H264 7.4.5, from its words. -/
+def type_of_slice : Function where
+  name := "type_of_slice"
+  «section» := "7.4.5"
+  parameters := ["value"]
+  body := [
+    .give (some (.choice (.between .eq (.between .mod (.name "slice_type") (.num 5)) (.num 2)) (.name "value") (.choice (.between .eq (.between .mod (.name "slice_type") (.num 5)) (.num 1)) (.paren (.choice (.between .lt (.name "value") (.num 23)) (.between .plus (.num 200) (.name "value")) (.between .minus (.name "value") (.num 23)))) (.choice (.between .eq (.between .mod (.name "slice_type") (.num 5)) (.num 4)) (.paren (.choice (.between .lt (.name "value") (.num 1)) (.num 300) (.between .minus (.name "value") (.num 1)))) (.paren (.choice (.between .lt (.name "value") (.num 5)) (.between .plus (.num 100) (.name "value")) (.between .minus (.name "value") (.num 5))))))))]
+
+/-- H264 7.4.5, from its words. -/
+def MbPartPredMode : Function where
+  name := "MbPartPredMode"
+  «section» := "7.4.5"
+  parameters := ["type", "part"]
+  body := [
+    .branch (.between .lt (.name "type") (.num 100))
+      (.give (some (.choice (.between .eq (.name "type") (.num 0)) (.paren (.choice (.name "transform_size_8x8_flag") (.name "Intra_8x8") (.name "Intra_4x4"))) (.choice (.between .eq (.name "type") (.name "I_PCM")) (.name "na") (.at (.name "ModeOfI") (.name "type")))))) .skip,
+    .branch (.between .eq (.name "type") (.num 300))
+      (.give (some (.name "Intra_4x4"))) .skip,
+    .branch (.between .eq (.name "type") (.name "P_Skip"))
+      (.give (some (.name "Pred_L0"))) .skip,
+    .branch (.between .eq (.name "type") (.name "B_Skip"))
+      (.give (some (.name "Direct"))) .skip,
+    .branch (.between .lt (.name "type") (.num 200))
+      (.give (some (.choice (.between .eq (.name "part") (.num 0)) (.at (.name "FirstModeOfP") (.between .minus (.name "type") (.num 100))) (.at (.name "SecondModeOfP") (.between .minus (.name "type") (.num 100)))))) .skip,
+    .give (some (.choice (.between .eq (.name "part") (.num 0)) (.at (.name "FirstModeOfB") (.between .minus (.name "type") (.num 200))) (.at (.name "SecondModeOfB") (.between .minus (.name "type") (.num 200)))))]
+
+/-- H264 7.4.5, from its words. -/
+def MbTypeOf : Function where
+  name := "MbTypeOf"
+  «section» := "7.4.5"
+  parameters := ["address"]
+  body := [
+    .give (some (.at (.name "TypeOf") (.name "address")))]
+
+/-- H264 7.4.5, from its words. -/
+def MbIsInter : Function where
+  name := "MbIsInter"
+  «section» := "7.4.5"
+  parameters := ["address"]
+  body := [
+    .give (some (.between .and (.between .ge (.at (.name "TypeOf") (.name "address")) (.num 100)) (.between .lt (.at (.name "TypeOf") (.name "address")) (.num 300))))]
+
+/-- H264 7.4.5, from its words. -/
+def MbModeIsNxN : Function where
+  name := "MbModeIsNxN"
+  «section» := "7.4.5"
+  parameters := ["address"]
+  body := [
+    .give (some (.call "is_nxn" [.at (.name "TypeOf") (.name "address")]))]
+
+/-- H264 7.4.5, from its words. -/
+def MbModeOf : Function where
+  name := "MbModeOf"
+  «section» := "7.4.5"
+  parameters := ["address"]
+  body := [
+    .give (some (.choice (.between .eq (.at (.name "TypeOf") (.name "address")) (.num 300)) (.name "Intra_4x4") (.choice (.between .eq (.at (.name "TypeOf") (.name "address")) (.num 0)) (.paren (.choice (.at (.name "Has8x8Of") (.name "address")) (.name "Intra_8x8") (.name "Intra_4x4"))) (.choice (.between .lt (.at (.name "TypeOf") (.name "address")) (.num 25)) (.name "Intra_16x16") (.name "na")))))]
+
+/-- H264 7.4.5, from its words. -/
+def NumMbPart : Function where
+  name := "NumMbPart"
+  «section» := "7.4.5"
+  parameters := ["type"]
+  body := [
+    .give (some (.choice (.between .lt (.name "type") (.num 200)) (.at (.name "PartsOfP") (.between .minus (.name "type") (.num 100))) (.at (.name "PartsOfB") (.between .minus (.name "type") (.num 200)))))]
+
+/-- H264 7.4.5, from its words. -/
+def bits_of_pcm_sample_luma : Function where
+  name := "bits_of_pcm_sample_luma"
+  «section» := "7.4.5"
+  parameters := ["i"]
+  body := [
+    .give (some (.name "BitDepth_Y"))]
+
+/-- H264 7.4.5, from its words. -/
+def put_raw : Function where
+  name := "put_raw"
+  «section» := "7.4.5"
+  parameters := ["own", "left", "top", "step", "first"]
+  body := [
+    .forLoop (.assign (.name "j") .is (.num 0)) (.between .lt (.name "j") (.name "MbHeightC")) (.step (.after (.name "j") true))
+      (.forLoop (.assign (.name "i") .is (.num 0)) (.between .lt (.name "i") (.name "MbWidthC")) (.step (.after (.name "i") true))
+        (.assign (.at (.at (.name "own") (.between .plus (.name "left") (.name "i"))) (.between .plus (.name "top") (.between .times (.name "step") (.name "j")))) .is (.at (.name "pcm_sample_chroma") (.between .plus (.between .plus (.name "first") (.between .times (.name "MbWidthC") (.name "j"))) (.name "i")))))]
+
+/-- H264 7.4.5, from its words. -/
+def bits_of_pcm_sample_chroma : Function where
+  name := "bits_of_pcm_sample_chroma"
+  «section» := "7.4.5"
+  parameters := ["i"]
+  body := [
+    .give (some (.name "BitDepth_C"))]
+
+/-- H264 7.4.5, from its words. -/
+def begin_quantization : Function where
+  name := "begin_quantization"
+  «section» := "7.4.5"
+  parameters := []
+  body := [
+    .assign (.name "mb_qp_delta") .is (.num 0),
+    .assign (.name "QP_Y") .is (.name "QP_Y_PREV"),
+    .assign (.name "QPprime_Y") .is (.between .plus (.name "QP_Y") (.name "QpBdOffset_Y")),
+    .assign (.name "TransformBypassModeFlag") .is (.between .and (.name "qpprime_y_zero_transform_bypass_flag") (.between .eq (.name "QPprime_Y") (.num 0)))]
+
+/-- H264 7.4.5.3.2, from its words. -/
+def TotalCoeff : Function where
+  name := "TotalCoeff"
+  «section» := "7.4.5.3.2"
+  parameters := ["token"]
+  body := [
+    .give (some (.at (.name "CoeffTokens_2") (.name "token")))]
+
+/-- H264 7.4.5.3.2, from its words. -/
+def TrailingOnes : Function where
+  name := "TrailingOnes"
+  «section» := "7.4.5.3.2"
+  parameters := ["token"]
+  body := [
+    .give (some (.at (.name "CoeffTokens_1") (.name "token")))]
+
+/-- H264 7.4.5.3.2, from its words. -/
+def residual_block : Function where
+  name := "residual_block"
+  «section» := "7.4.5.3.2"
+  parameters := ["coeffLevel", "startIdx", "endIdx", "maxNumCoeff"]
+  body := [
+    .assign (.name "BlockSize") .is (.name "maxNumCoeff"),
+    .branch (.name "entropy_coding_mode_flag")
+      (.step (.call "residual_block_cabac" [.name "coeffLevel", .name "startIdx", .name "endIdx", .name "maxNumCoeff"]))
+      (.block [
+        .step (.call "residual_block_cavlc" [.name "coeffLevel", .name "startIdx", .name "endIdx", .name "maxNumCoeff"]),
+        .branch (.between .and (.between .ne (.name "BlockKind") (.num 0)) (.between .ne (.name "BlockKind") (.num 3)))
+          (.assign (.at (.at (.at (.name "CountOf") (.name "BlockPlane")) (.name "CurrMbAddr")) (.name "BlockIdx")) .is (.call "TotalCoeff" [.name "coeff_token"])) .skip])]
+
 /-- H264 7.4.2.1.1, from the rows of its tables. -/
 def Default_4x4_Intra : Table where
   name := "Default_4x4_Intra"
@@ -162,5 +295,80 @@ def Default_8x8_Inter : Table where
   sizes := [.num 64]
   values := .numbers [64] 5 (9) [
     0xd6317bdeb5ad6739ce7294a5294210842107bdef7bdef6b5ad6b5ac6318c6294a52908420c431080]
+
+/-- H264 7.4.5, from the rows of its tables. -/
+def ModeOfI : Table where
+  name := "ModeOfI"
+  «section» := "7.4.5"
+  sizes := [.num 26]
+  values := .written (.list [.name "Intra_4x4", .name "Intra_16x16", .name "Intra_16x16", .name "Intra_16x16", .name "Intra_16x16", .name "Intra_16x16", .name "Intra_16x16", .name "Intra_16x16", .name "Intra_16x16", .name "Intra_16x16", .name "Intra_16x16", .name "Intra_16x16", .name "Intra_16x16", .name "Intra_16x16", .name "Intra_16x16", .name "Intra_16x16", .name "Intra_16x16", .name "Intra_16x16", .name "Intra_16x16", .name "Intra_16x16", .name "Intra_16x16", .name "Intra_16x16", .name "Intra_16x16", .name "Intra_16x16", .name "Intra_16x16", .before .minus (.num 1)])
+
+/-- H264 7.4.5, from the rows of its tables. -/
+def PredModeOfI : Table where
+  name := "PredModeOfI"
+  «section» := "7.4.5"
+  sizes := [.num 26]
+  values := .numbers [26] 3 (-1) [
+    0x468c68c68c68c68c688]
+
+/-- H264 7.4.5, from the rows of its tables. -/
+def ChromaOfI : Table where
+  name := "ChromaOfI"
+  «section» := "7.4.5"
+  sizes := [.num 26]
+  values := .numbers [26] 2 (-1) [
+    0x3fea957fea954]
+
+/-- H264 7.4.5, from the rows of its tables. -/
+def LumaOfI : Table where
+  name := "LumaOfI"
+  «section» := "7.4.5"
+  sizes := [.num 26]
+  values := .numbers [26] 5 (-1) [
+    0x10842108421084201084210842108420]
+
+/-- H264 7.4.5, from the rows of its tables. -/
+def FirstModeOfP : Table where
+  name := "FirstModeOfP"
+  «section» := "7.4.5"
+  sizes := [.num 5]
+  values := .written (.list [.name "Pred_L0", .name "Pred_L0", .name "Pred_L0", .before .minus (.num 1), .before .minus (.num 1)])
+
+/-- H264 7.4.5, from the rows of its tables. -/
+def SecondModeOfP : Table where
+  name := "SecondModeOfP"
+  «section» := "7.4.5"
+  sizes := [.num 5]
+  values := .written (.list [.before .minus (.num 1), .name "Pred_L0", .name "Pred_L0", .before .minus (.num 1), .before .minus (.num 1)])
+
+/-- H264 7.4.5, from the rows of its tables. -/
+def PartsOfP : Table where
+  name := "PartsOfP"
+  «section» := "7.4.5"
+  sizes := [.num 5]
+  values := .numbers [5] 2 (1) [
+    0x3d4]
+
+/-- H264 7.4.5, from the rows of its tables. -/
+def FirstModeOfB : Table where
+  name := "FirstModeOfB"
+  «section» := "7.4.5"
+  sizes := [.num 23]
+  values := .written (.list [.name "Direct", .name "Pred_L0", .name "Pred_L1", .name "BiPred", .name "Pred_L0", .name "Pred_L0", .name "Pred_L1", .name "Pred_L1", .name "Pred_L0", .name "Pred_L0", .name "Pred_L1", .name "Pred_L1", .name "Pred_L0", .name "Pred_L0", .name "Pred_L1", .name "Pred_L1", .name "BiPred", .name "BiPred", .name "BiPred", .name "BiPred", .name "BiPred", .name "BiPred", .before .minus (.num 1)])
+
+/-- H264 7.4.5, from the rows of its tables. -/
+def SecondModeOfB : Table where
+  name := "SecondModeOfB"
+  «section» := "7.4.5"
+  sizes := [.num 23]
+  values := .written (.list [.before .minus (.num 1), .before .minus (.num 1), .before .minus (.num 1), .before .minus (.num 1), .name "Pred_L0", .name "Pred_L0", .name "Pred_L1", .name "Pred_L1", .name "Pred_L1", .name "Pred_L1", .name "Pred_L0", .name "Pred_L0", .name "BiPred", .name "BiPred", .name "BiPred", .name "BiPred", .name "Pred_L0", .name "Pred_L0", .name "Pred_L1", .name "Pred_L1", .name "BiPred", .name "BiPred", .before .minus (.num 1)])
+
+/-- H264 7.4.5, from the rows of its tables. -/
+def PartsOfB : Table where
+  name := "PartsOfB"
+  «section» := "7.4.5"
+  sizes := [.num 23]
+  values := .numbers [23] 3 (-1) [
+    0x15b6db6db6db6db490]
 
 end Codecs.H264

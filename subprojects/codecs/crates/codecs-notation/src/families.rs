@@ -56,6 +56,16 @@ const NEIGHBOURS: &[&str] = &[
 /// Before the letters of a component: L, Cb or Cr, or C for any of them.
 const COMPONENTS: &[&str] = &["S", "Sprime", "pred", "predPart", "logWD"];
 
+/// The levels of a macroblock, which each of its components has: what stands before one of these names says of which, and nothing or `Luma` is luma.
+const LEVELS: &[&str] = &["Level4x4", "Level8x8", "Intra16x16DCLevel", "Intra16x16ACLevel"];
+
+/// The arrays by component: the first index of each is 0 for luma, 1 for Cb and 2 for Cr.
+pub const BY_COMPONENT: &[&str] =
+    &["Sprime", "pred_C", "Level4x4_C", "Level8x8_C", "Intra16x16DCLevel_C", "Intra16x16ACLevel_C"];
+
+/// The letter that stands for any of the neighbours.
+pub const ANY: &str = "N";
+
 fn neighbour(letter: &str) -> Option<&'static str> {
     Some(match letter {
         "A" => "0",
@@ -83,6 +93,20 @@ fn place(name: &str) -> Option<String> {
     if let "nA" | "nB" | "nN" = name {
         return Some(format!("n_N[ {} ]", neighbour(&name[1..])?));
     }
+    // The arrays of both components of the chroma, which a process is given together.
+    if name == "cS_C" {
+        return Some("cS_C[ C ]".into());
+    }
+    for own in LEVELS {
+        let index = match name.strip_suffix(own) {
+            Some("Luma") => "0",
+            Some("") if own.starts_with("Intra") => "0",
+            Some("Cb") => "1",
+            Some("Cr") => "2",
+            _ => continue,
+        };
+        return Some(format!("{own}_C[ {index} ]"));
+    }
     if let Some(rest) = name.strip_prefix("w_").or_else(|| name.strip_prefix("o_"))
         && let Some(list @ ("0" | "1")) = rest.strip_suffix('C')
     {
@@ -92,7 +116,8 @@ fn place(name: &str) -> Option<String> {
         && COMPONENTS.contains(&of)
         && let Some(index) = component(letters)
     {
-        return Some(format!("{of}[ {index} ]"));
+        // The prediction of a macroblock is there for what comes after it: its name says so.
+        return Some(if of == "pred" { format!("pred_C[ {index} ]") } else { format!("{of}[ {index} ]") });
     }
     for own in LISTS {
         let Some(rest) = name.strip_prefix(own) else { continue };

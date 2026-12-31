@@ -3,6 +3,7 @@
 use super::*;
 use crate::markdown::section;
 use crate::read::own_pieces;
+use crate::words::forms::Wording;
 
 /// Read sections, each with its number, its title and its source.
 fn read(sections: &[(&str, &str, &str)], readings: &str) -> Processes {
@@ -42,6 +43,28 @@ fn one(source: &str) -> String {
     let open: Vec<_> = all.states.values().filter(|own| matches!(own, State::Open(_))).collect();
     assert!(open.is_empty(), "{open:?}");
     does(&all, "process_7_1")
+}
+
+/// spec 068 FR21: a function that is called is no process, though the section that specifies it stands behind it or in parentheses, as in AV1 §6.8.2 and §7.21.
+#[test]
+fn functions_that_are_called_are_no_processes() {
+    for (words, means) in [
+        ("The function shear( northN ) specified in [section 7.2] is invoked.", "shear ( northN )"),
+        (
+            "If warm is equal to 1, the function shear( northN ) is invoked (see [section 7.2]).",
+            "if ( warm == 1 ) { shear ( northN ) }",
+        ),
+    ] {
+        let all = read(
+            &[
+                ("7.1", "Mill process", words),
+                ("7.2", "Fleece process", "The variable wool is set equal to 1.\n"),
+            ],
+            "",
+        );
+        assert_eq!(does(&all, "process_7_1"), means, "{words}");
+        assert!(all.states.values().all(|own| !matches!(own, State::Open(_))), "{words}");
+    }
 }
 
 /// spec 068 FR21: what a sentence sets, adds, exchanges and copies.
@@ -351,4 +374,228 @@ fn symbols_go_through_their_trees() {
     less[4].2 = "| Name | Variable |\n|------|------|\n| wool | NA |\n";
     let error = tried_as(&crate::spec::VP9, &less, "").unwrap_err();
     assert_eq!(format!("{error:#}"), "nothing says whether milk is counted");
+}
+
+/// The specification whose units are sentences, for a text of our own.
+const COUNTED: crate::spec::Spec = crate::spec::Spec {
+    chapters: &["7"],
+    modes: &[],
+    names: &[],
+    choices: &[],
+    arrays_in_rows: &[],
+    left_out: &[],
+    ..crate::spec::H264
+};
+
+/// Sections in the form that `laid` gives a text: each paragraph with the numbers of its sentences.
+fn counted(sections: &[(&str, &str, &str)], readings: &str) -> Processes {
+    let mut all: Vec<Section> =
+        sections.iter().map(|&(number, title, source)| section(number, title, source)).collect();
+    for own in &mut all {
+        let mut first = 1;
+        for block in own.blocks.iter_mut().filter(|block| block.kind == Kind::Prose) {
+            let parts: Vec<String> = block.source.trim().split_inclusive(". ").map(str::to_string).collect();
+            let count = parts.len();
+            block.units = Some(crate::markdown::Units { first, parts });
+            first += count;
+        }
+    }
+    let pieces = own_pieces(&all);
+    let mut readings = Readings::parse(readings).unwrap();
+    readings.take_wordings(&all).unwrap();
+    processes(&COUNTED, &all, &pieces, &readings).unwrap()
+}
+
+/// spec 068 FR9, FR21: a process is started in whatever words, by its section: `a set equal to b`, two variables at once, `a give b` in short, and a name that is not said is
+/// the same here. What it is given too many of is refused, and a condition among the words is not passed over.
+#[test]
+fn processes_start_in_other_words() {
+    let shear = ("7.2", "Fleece process", "The variable wool is set equal to sheepN * bladeN.\n");
+    let takes = "takes 7.2 sheepN bladeN -> wool\n";
+    let of = |words: &str| {
+        let all = counted(&[("7.1", "Mill process", words), shear], takes);
+        let open = all.states.values().any(|own| matches!(own, State::Open(_)));
+        (does(&all, "process_7_1"), open)
+    };
+    for (words, means) in [
+        (
+            "The process in [section 7.2] is invoked with sheepN set equal to 3 and bladeN set equal to 5 as the inputs and northN as the output.",
+            "invoke process_7_2 ( 3 , 5 ) -> wool : northN",
+        ),
+        (
+            "The process in [section 7.2] is invoked with ( sheepN, bladeN ) set equal to ( 3, 5 ) as the inputs and northN as the output.",
+            "invoke process_7_2 ( 3 , 5 ) -> wool : northN",
+        ),
+        (
+            "The process in [section 7.2] is invoked with bladeN set equal to 5 give northN.",
+            "invoke process_7_2 ( sheepN , 5 ) -> wool : northN",
+        ),
+    ] {
+        assert_eq!(of(words), (means.to_string(), false), "{words}");
+    }
+    for words in [
+        "The process in [section 7.2] is invoked when needed with sheepN set equal to 3 give northN.",
+        "The process in [section 7.2] is invoked with lambN set equal to 3 give northN.",
+        // One of its two inputs, and nobody says which: the first one is a guess.
+        "The process in [section 7.2] is invoked with lambN as the input and northN as the output.",
+        "The process in [section 7.2] is invoked with ( 1, 2 ) and catN as the inputs and northN as the output.",
+    ] {
+        assert!(of(words).1, "{words}: {}", of(words).0);
+    }
+}
+
+/// spec 068 FR9, FR21: what is said of the first component holds for the one that is decoded, where a line says so, and nowhere else.
+#[test]
+fn processes_are_of_each_component() {
+    let source =
+        "Sprime[ 0 ][ 1 ] is set equal to BitDepth_Y. Sprime[ 1 ][ 1 ] is set equal to Clip1_Y( 3 ).\n";
+    let all = counted(&[("7.1", "Mill process", source)], "components 7.1\n");
+    assert_eq!(
+        does(&all, "process_7_1"),
+        "Sprime [ Component ] [ 1 ] = ( Component == 0 ? BitDepth_Y : BitDepth_C )\n\
+        Sprime [ 1 ] [ 1 ] = ( Component == 0 ? Clip1_Y ( 3 ) : Clip1_C ( 3 ) )"
+    );
+    let all = counted(&[("7.1", "Mill process", source)], "");
+    assert_eq!(
+        does(&all, "process_7_1"),
+        "Sprime [ 0 ] [ 1 ] = BitDepth_Y\nSprime [ 1 ] [ 1 ] = Clip1_Y ( 3 )"
+    );
+}
+
+/// spec 068 FR9, FR21: what a step needs is done before it, when the text says it behind that: `… is a + b, where b is …`; what hangs on a number of a loop is done for each.
+#[test]
+fn definitions_come_before_their_use() {
+    let one = |source: &str| does(&counted(&[("7.1", "Mill process", source)], ""), "process_7_1");
+    assert_eq!(
+        one("The variable Barn is set equal to northN + 1.\n\nThe variable northN is set equal to 2.\n"),
+        "northN = 2\nBarn = northN + 1"
+    );
+    // One that has a value already stays where it is.
+    assert_eq!(
+        one(
+            "The variable northN is set equal to 1.\n\nThe variable Barn is set equal to northN.\n\nThe variable northN is set equal to 2.\n"
+        ),
+        "northN = 1\nBarn = northN\nnorthN = 2"
+    );
+    assert_eq!(
+        one("The variable zN is set equal to 2 * x.\n\nWool[ x ] is set equal to zN with x = 0..3.\n"),
+        "for ( x = 0 ; x <= 3 ; x ++ ) { zN = 2 * x Wool [ x ] = zN }"
+    );
+}
+
+/// spec 068 FR9, FR21: samples are there or not, all of them or one of some, for each number of their ranges; and what is marked as not there is forgotten.
+#[test]
+fn samples_are_available_or_not() {
+    let one = |source: &str| does(&counted(&[("7.1", "Mill process", source)], ""), "process_7_1");
+    assert_eq!(
+        one("If all samples p[ x ] with x = -1..1 are marked as available, Barn is set equal to 1.\n"),
+        "if ( ( there p [ - 1 ] && there p [ 0 ] && there p [ 1 ] ) ) { Barn = 1 }"
+    );
+    assert_eq!(
+        one("If any samples p[ x ] with x = 0..1 are marked as not available, Barn is set equal to 1.\n"),
+        "if ( ( ! there p [ 0 ] || ! there p [ 1 ] ) ) { Barn = 1 }"
+    );
+    assert_eq!(
+        one("If Barn is equal to 1, the sample p[ 3 ] is marked as not available.\n"),
+        "if ( Barn == 1 ) { forget p [ 3 ] }"
+    );
+}
+
+/// spec 068 FR21: a line that says by places what words mean has none of them, takes them from the text, and is refused when the paragraph has another count of signs.
+#[test]
+fn wordings_are_said_by_places() {
+    let source = "The current sheep is shorn when it rains.\n\nThe variable Barn is set equal to the wool of the current sheep.\n";
+    let of = |line: &str| {
+        let all = [section("7.1", "Mill process", source)];
+        let mut own = Readings::parse(line).unwrap();
+        own.take_wordings(&all).map(|()| {
+            let read = crate::words::Paragraph::cut(
+                "The variable Barn is set equal to the wool of the current sheep.",
+                1,
+            )
+            .unwrap();
+            let own = own.reworded(read.signs());
+            own.iter().map(|sign| &*sign.text).collect::<Vec<_>>().join(" ")
+        })
+    };
+    assert_eq!(
+        of("reads-at 7.1 2 14 #8-13 => Wool[ Sheep ]").unwrap(),
+        "The variable Barn is set equal to Wool [ Sheep ] ."
+    );
+    assert!(of("reads-at 7.1 2 13 #8-13 => Wool[ Sheep ]").unwrap_err().to_string().contains("14 signs"));
+    // The tool that makes such a line finds the first place of the words.
+    let own = Wording::at_its_place(
+        "the wool of the current sheep => Wool[ Sheep ]",
+        &[section("7.1", "Mill process", source)],
+    );
+    assert_eq!(own.unwrap().as_deref(), Some("reads-at 7.1 2 14 #8-13 => Wool[ Sheep ]"));
+}
+
+/// spec 006 FR16, spec 068 FR21: each step has the sentence that it is made of, also where a paragraph has several and where a case goes on in the next one; without places it is the same.
+#[test]
+fn steps_have_their_sentences() {
+    let source = "The variable Barn is set equal to Sheep. Wool is set equal to 2.\n\n\
+        The following applies:\n\n\
+        \x20 * If Barn is equal to 1, Hay is set equal to 1.\n\n\
+        \x20 * Otherwise, Hay is set equal to 2.\n";
+    let all = counted(&[("7.1", "Mill process", source)], "");
+    let own = &all.placed.0.iter().find(|own| own.function.name == "process_7_1").unwrap().function.body;
+    let mut places = Vec::new();
+    own.iter().for_each(|step| {
+        step.walk(&mut |own| {
+            places.extend(own.place().into_iter().chain(own.place_of_others()).map(str::to_string))
+        });
+    });
+    assert_eq!(places, ["7.1/1", "7.1/2", "7.1/4", "7.1/5", "7.1/4", "7.1/5"]);
+    let mut plain = own.clone();
+    plain.iter_mut().for_each(Stmt::plain);
+    assert_eq!(
+        plain,
+        all.routines.iter().find(|own| own.function.name == "process_7_1").unwrap().function.body
+    );
+}
+
+/// spec 068 FR21: a variable that is made from what it was needs that value, as a range that becomes smaller by a part of itself (H.264 §9.3.3.2.1): the steps stay in their order. And
+/// steps of which each needs another one have none: that is an error, and nothing is written.
+#[test]
+fn what_changes_itself_is_no_definition() {
+    let source = "The variable partN is set equal to PartOf[ sheepN ].\n\nThe variable sheepN is set equal to sheepN - partN.\n";
+    assert_eq!(
+        does(&counted(&[("7.1", "Mill process", source)], ""), "process_7_1"),
+        "partN = PartOf [ sheepN ]\nsheepN = sheepN - partN"
+    );
+    let known = BTreeSet::new();
+    let set = |to: &str, from: &str| {
+        let from = crate::columns::expression(from, 1).unwrap();
+        Stmt::Set(Expr::Name(to.into()), "=".into(), from)
+    };
+    let mut round = vec![set("a", "b"), set("b", "c"), set("c", "b")];
+    let why = steps::definitions_first(&mut round, &known).unwrap_err().to_string();
+    assert!(why.contains("no order"), "{why}");
+    // A case that asks for what it sets is no definition either, and a loop can need one.
+    let case = |is: &str| {
+        let is = crate::columns::expression(is, 1).unwrap();
+        Stmt::If(is, Box::new(set("a", "1")), Some(Box::new(set("a", "2"))))
+    };
+    let mut all = vec![set("b", "a"), case("a == 0")];
+    steps::definitions_first(&mut all, &known).unwrap();
+    assert!(matches!(all[0], Stmt::Set(..)));
+    let mut all = vec![set("b", "a"), case("wet == 0")];
+    steps::definitions_first(&mut all, &known).unwrap();
+    assert!(matches!(all[1], Stmt::Set(..)));
+}
+
+/// spec 068 FR9, FR21: which of several processes is run hangs on a value, whose names a table has (`modes` of the `Spec`): without one that sentence stays open, and so does one that names no last section.
+#[test]
+fn one_of_several_processes_waits_for_its_table() {
+    let shear = ("7.2", "Shear process", "The variable wool is set equal to 1.\n");
+    let wash = ("7.3", "Wash process", "The variable wool is set equal to 2.\n");
+    for words in [
+        "Depending on the kind, one of the processes in clauses 7.2 to 7.3 is invoked.",
+        "One of the processes in clauses 7.2 and further ones is invoked.",
+    ] {
+        let all = counted(&[("7.1", "Mill process", words), shear, wash], "");
+        assert!(all.states.values().any(|own| matches!(own, State::Open(_))), "{words}");
+        assert!(!does(&all, "process_7_1").contains("invoke"), "{words}");
+    }
 }

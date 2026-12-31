@@ -12,6 +12,8 @@ pub struct Spec {
     pub input: &'static str,
     /// Where it is said who has read what (`readings.txt`), from the root of the repository.
     pub data: &'static str,
+    /// What its examples carry out (`carried`): empty where nobody has measured it.
+    pub carried: &'static str,
     /// The chapters that say in words what a decoder does. The others say what the words mean, and where the text comes from.
     pub said: &'static [&'static str],
     /// Whether some of it is not read yet: then its Lean is there as far as it goes, a run stops at the first place that is open, and `open` says all of them.
@@ -51,8 +53,12 @@ pub struct Spec {
     pub forgets: bool,
     /// Whether its sentences, formulas and tables are counted together (`Block::units`): then `readings.txt` can say by its number what a formula or a table does.
     pub counts_together: bool,
+    /// The names that are never below 1, so that a quotient of two of them can be rounded up in whole numbers: `Ceil( a ÷ b )`.
+    pub at_least_1: &'static [&'static str],
     /// The tables that say what the values of an element are called: the columns of the value and of the name, from 1.
     pub names: &'static [(Place, usize, usize)],
+    /// The tables that say which process is meant by each value of an element: the first column has the value, and the second one a name that stands in the title of the process.
+    pub modes: &'static [Place],
     /// The sections with arrays that stand in the rows of tables.
     pub arrays_in_rows: &'static [&'static str],
     /// The tables that say what variables are for the values of others, which are in so many of their first columns.
@@ -117,6 +123,7 @@ pub const AV1: Spec = Spec {
     name: "Av1",
     input: "av1-spec",
     data: "subprojects/codecs/spec-data/av1-spec/2023-06-12",
+    carried: "",
     is_begun: false,
     said: &["5", "6", "7", "8", "A", "B", "E"],
     corrections: include_str!("corrections.txt"),
@@ -156,7 +163,9 @@ pub const AV1: Spec = Spec {
     has_name_tables: true,
     forgets: false,
     counts_together: false,
+    at_least_1: &[],
     names: &[],
+    modes: &[],
     arrays_in_rows: &[],
     choices: &[],
     has_small_tables: false,
@@ -173,6 +182,7 @@ pub const VP9: Spec = Spec {
     name: "Vp9",
     input: "vp9-bitstream",
     data: "subprojects/codecs/spec-data/vp9-bitstream/0.7",
+    carried: "",
     is_begun: false,
     starts: &[],
     said: &["6", "7", "8", "9", "B"],
@@ -196,7 +206,9 @@ pub const VP9: Spec = Spec {
     has_name_tables: true,
     forgets: false,
     counts_together: false,
+    at_least_1: &[],
     names: &[],
+    modes: &[],
     arrays_in_rows: &[],
     choices: &[],
     has_small_tables: true,
@@ -219,6 +231,7 @@ pub const H264: Spec = Spec {
     name: "H264",
     input: "h264",
     data: "subprojects/codecs/spec-data/h264/202606",
+    carried: include_str!("h264/carried.txt"),
     is_begun: true,
     said: &["6", "7", "8", "9"],
     corrections: include_str!("h264/corrections.txt"),
@@ -227,9 +240,8 @@ pub const H264: Spec = Spec {
     // Its marks are in `spec-data/`, and `counted` judges the rest.
     marks: "",
     left_out: &[],
-    // Variables, whose names are capitals with an index; and one type of a macroblock, whose table is not read yet.
+    // Variables, whose names are capitals with an index.
     without_number: &[
-        ("7.3.5", "I_PCM"),
         ("7.4.3", "QS_Y"),
         ("7.4.5", "QP_Y"),
         ("7.4.5", "QP_Y_PREV"),
@@ -256,12 +268,13 @@ pub const H264: Spec = Spec {
     chapters: &["6", "7", "8", "9", "E"],
     tables: "none",
     frame_ends: "",
-    // `Codecs.H264.unit`: slices are read up to their data.
+    // `Codecs.H264.unit` and `decodeUnit`.
     starts: &[
         "nal_unit",
         "seq_parameter_set_rbsp",
         "pic_parameter_set_rbsp",
         "slice_header",
+        "slice_data",
         "access_unit_delimiter_rbsp",
         "end_of_seq_rbsp",
         "end_of_stream_rbsp",
@@ -276,7 +289,10 @@ pub const H264: Spec = Spec {
     has_name_tables: false,
     forgets: true,
     counts_together: true,
+    // A picture has at least one unit, by its width and height in §7.4.2.1.1, and the rate is an element plus 1 (§7.4.2.2).
+    at_least_1: &["PicSizeInMapUnits", "SliceGroupChangeRate"],
     names: &[(("7.4.3", 10), 1, 2), (("E.2.1", 6), 1, 2)],
+    modes: &[("8.3.1.1", 4), ("8.3.2.1", 4), ("8.3.3", 23), ("8.3.4", 32)],
     arrays_in_rows: &["7.4.2.1.1"],
     choices: &[(("6.2", 13), 2)],
     has_small_tables: true,

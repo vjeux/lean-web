@@ -129,6 +129,7 @@ dependencies = [
  "pdf-text",
  "processors",
  "serde_json",
+ "versions",
 ]
 
 [[package]]

@@ -171,8 +171,10 @@ impl Reader<'_> {
                 continue;
             }
             let signs = heads(node.signs()).context("a head")?.1;
-            let read = crate::words::sentences(signs, self.phrases)
-                .and_then(|own| self.sentences(&own, &node.children, &mut steps));
+            let read = crate::words::sentences(signs, self.phrases).and_then(|own| {
+                let units = vec![node.number; own.len()];
+                self.sentences(&own, &units, &node.children, &mut steps)
+            });
             match read {
                 Ok(()) => self.state(node.number, State::Read),
                 Err(why) => self.open(node.number, &format!("{why:#}"), &mut steps),

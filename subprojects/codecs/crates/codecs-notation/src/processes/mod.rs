@@ -14,13 +14,17 @@ use std::collections::{BTreeMap, BTreeSet};
 use anyhow::{Context as _, Result, ensure};
 
 use crate::columns;
+use crate::families;
 use crate::markdown::{Kind, Section};
 use crate::processes::signatures::{Signature, about, is_process, name_of, named, names_one};
-use crate::processes::steps::{Steps, does, first_told, is_open, name_outputs};
+use crate::processes::steps::{
+    Steps, definitions_first, does, first_told, for_each_place, is_open, name_outputs, of_each_component,
+};
 use crate::processes::tree::{Node, nodes};
 use crate::read::Read;
 use crate::readings::{Reading, Readings};
 use crate::scopes::{self, Routine};
+use crate::signs::Sign;
 use crate::spec::{Spec, Symbols};
 use crate::tree::{Expr, Function, Item, Stmt};
 use crate::words::phrases::Phrases;
@@ -53,6 +57,10 @@ pub fn first_open(steps: &[Stmt]) -> Option<Stmt> {
 pub struct Processes {
     pub routines: Vec<Routine>,
     pub tables: Vec<Made>,
+    /// The functions and what is behind the syntax tables once more, where each step has the place of the sentence that it is made of (`Stmt::placed`).
+    pub placed: (Vec<Routine>, BTreeMap<String, Vec<Stmt>>),
+    /// The sentences that others stand under, with all of those.
+    pub heads: BTreeMap<String, BTreeSet<String>>,
     /// The calls that start a process.
     pub calls: BTreeMap<String, String>,
     /// What was done with each paragraph, by its section and number.
@@ -95,6 +103,8 @@ struct Reader<'a> {
     section: String,
     /// The variables that are of the process alone.
     own: BTreeSet<String>,
+    /// The variables of the loops around what is read.
+    around: Vec<String>,
     /// What is written back where the process ends: for what is a reference to something else.
     back: Vec<Stmt>,
     states: BTreeMap<(String, usize), State>,
@@ -103,6 +113,9 @@ struct Reader<'a> {
     hollow: BTreeSet<(String, usize)>,
     notes: Vec<String>,
     sets: Sets,
+    titles: BTreeMap<String, String>,
+    /// What tables call the values of an element, `Name`, the element and the value: each is the name of a process, too.
+    modes: Vec<(String, Expr, Expr)>,
     /// The arrays of which it is asked whether something has been written there for this frame.
     of_frame: BTreeSet<String>,
 }
@@ -122,6 +135,19 @@ pub fn processes(
     for section in sections.iter().filter(is_read) {
         trees.push((section, nodes(section, pieces, readings, &phrases)?));
     }
+    let mut heads: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    for (section, nodes) in &trees {
+        Node::walk(nodes, &mut |own| {
+            let mut under = BTreeSet::new();
+            Node::walk(&own.children, &mut |one| {
+                let units = one.units.iter().chain([&one.number]);
+                under.extend(units.map(|unit| format!("{}/{unit}", section.number)));
+            });
+            if !under.is_empty() {
+                heads.entry(format!("{}/{}", section.number, own.last_unit())).or_default().extend(under);
+            }
+        });
+    }
     let mut reader = Reader {
         spec,
         readings,
@@ -129,6 +155,7 @@ pub fn processes(
         signatures: BTreeMap::new(),
         section: String::new(),
         own: BTreeSet::new(),
+        around: vec![],
         back: vec![],
         states: BTreeMap::new(),
         pieces: BTreeSet::new(),
@@ -136,6 +163,8 @@ pub fn processes(
         hollow: BTreeSet::new(),
         notes: vec![],
         sets: Sets::new(),
+        titles: sections.iter().map(|own| (own.number.clone(), own.title.clone())).collect(),
+        modes: columns::modes(sections, spec.modes)?,
         of_frame: BTreeSet::new(),
     };
     for (section, nodes) in &trees {
@@ -182,7 +211,12 @@ pub fn processes(
         let own = sections.iter().find(|own| own.number == *section);
         let all = [Kind::Prose, Kind::Code, Kind::Syntax, Kind::Table];
         let kinds = if spec.counts_together { &all[..] } else { &all[..1] };
-        let is_there = own.is_some_and(|own| own.numbered(kinds).any(|(at, _)| at == *number));
+        // A sentence in the middle of a paragraph, too, where each has a number.
+        let is_inside = |own: &Section| {
+            own.blocks.iter().filter_map(|one| one.units.as_ref()).any(|one| one.has(*number))
+        };
+        let is_there =
+            own.is_some_and(|own| is_inside(own) || own.numbered(kinds).any(|(at, _)| at == *number));
         ensure!(is_there, "`readings.txt` has {section} {number}, and no paragraph has this number");
         let state = match readings.of(section, *number) {
             Some(Reading::Defines(..)) => State::ByHand,
@@ -198,7 +232,10 @@ pub fn processes(
     routines.iter_mut().flat_map(|own| &mut own.function.body).for_each(|own| name_outputs(own, &outputs));
     let tables = reader.tables(sections)?;
     let Reader { states, pieces, choices, hollow, notes, .. } = reader;
-    Ok(Processes { routines, tables, calls, states, pieces, choices, hollow, behind, notes })
+    let placed = (routines.clone(), behind.clone());
+    let bodies = routines.iter_mut().map(|own| &mut own.function.body);
+    bodies.chain(behind.values_mut()).flatten().for_each(Stmt::plain);
+    Ok(Processes { routines, placed, heads, tables, calls, states, pieces, choices, hollow, behind, notes })
 }
 
 /// The arrays of probabilities, which the functions give their first values that begin with `init_`, and the syntax elements of film grain.
@@ -293,6 +330,48 @@ impl Reader<'_> {
         }
         // What begins with a capital letter is there for all, and no input.
         inputs.retain(|own: &String| own.starts_with(|c: char| c.is_ascii_lowercase()));
+        if let Some((given, gives)) = self.readings.takes(&section.number) {
+            inputs.clone_from(given);
+            outputs.clone_from(gives);
+            // `a: what it is`, or `a (what it is)`, of what goes in or comes out.
+            let mut said = Vec::new();
+            Node::walk(nodes, &mut |own| {
+                let mut reader = words::cursor::Reader::new(own.signs());
+                let is_of = |own: &Expr| {
+                    own.base().is_some_and(|own| inputs.iter().chain(&outputs).any(|one| one == own))
+                };
+                let is_said =
+                    reader.place().is_some_and(|own| is_of(&own)) && (reader.is(":") || reader.is("("));
+                if is_said {
+                    said.push(own.number);
+                }
+            });
+            // A list of what goes in or comes out, at the beginning: its items do nothing.
+            let is_a_list = |own: &Node| {
+                let is_kind =
+                    |sign: &Sign| ["Input", "Inputs", "Output", "Outputs", "as"].contains(&&*sign.text);
+                own.signs().first().is_some_and(is_kind)
+            };
+            for node in nodes.iter().filter(|own| !own.signs().is_empty()) {
+                let is_of =
+                    about(node.signs(), true, self.phrases).or(about(node.signs(), false, self.phrases));
+                let is_item = |own: &Node| {
+                    let first = own.signs().first().map(|sign| &*sign.text);
+                    own.mark() == Some("*")
+                        && !matches!(
+                            first,
+                            None | Some("If" | "Otherwise" | "The" | "Depending" | "When" | "For")
+                        )
+                };
+                // A sentence in the middle of a list of steps is for the reader and says nothing.
+                if !node.children.is_empty() && node.children.iter().all(is_item) && is_a_list(node) {
+                    said.extend(node.children.iter().map(|own| own.number));
+                } else if is_of.is_none() && !node.children.is_empty() {
+                    break;
+                }
+            }
+            said.into_iter().for_each(|number| self.state(number, State::Read));
+        }
         let mut seen = BTreeSet::new();
         outputs.retain(|own| seen.insert(own.clone()));
         Signature { name: name_of(&section.number), inputs, outputs }
@@ -373,8 +452,45 @@ impl Reader<'_> {
         let mut steps = Steps::default();
         self.list(nodes, &mut steps)?;
         let mut body = steps.all;
+        if self.readings.is_of_each_component(&section.number) {
+            for step in &mut body {
+                step.change(&mut |own| own.each(&mut of_each_component));
+                // What was put in is marked, so that it isn't changed again.
+                step.change(&mut |own| {
+                    own.each(&mut |own| {
+                        if let Expr::Name(name) | Expr::Call(name, _) = own {
+                            name.truncate(name.trim_end().len());
+                        }
+                    });
+                });
+            }
+        }
+        // `mbAddrN`, and nothing says which of them: it is one variable.
+        let is_free = |name: &str| {
+            let (mut is_read, mut is_written) = (false, false);
+            for step in &body {
+                step.walk(&mut |one| {
+                    is_written |= matches!(one, Stmt::Set(Expr::Name(own), ..) if own == name);
+                    one.expressions().iter().for_each(|own| {
+                        own.walk(&mut |own| is_read |= matches!(own, Expr::Name(own) if own == name));
+                    });
+                });
+            }
+            is_read && !is_written && !own.inputs.iter().any(|own| own == name)
+        };
+        if is_free(families::ANY) {
+            let zero = Expr::Number("0".into());
+            body.insert(0, Stmt::Set(Expr::Name(families::ANY.into()), "=".into(), zero));
+        }
         first_told(&mut body);
+        if self.spec.counts_together {
+            for_each_place(&mut body, &own.inputs);
+            for_each_place(&mut body, &own.inputs);
+            definitions_first(&mut body, &own.inputs.iter().cloned().collect())
+                .with_context(|| format!("section {}", section.number))?;
+        }
         let functions = pieces.iter().filter(|one| one.section == section.number).flat_map(|one| &one.items);
+        // An input that differs from its name in the text's sentences, and a process that gives back a value: what is said by hand asks for it.
         let functions: Vec<&Function> = functions
             .filter_map(|item| match item {
                 Item::Function(function) => Some(function),
@@ -392,7 +508,7 @@ impl Reader<'_> {
         let mut gives = false;
         for step in &body {
             step.walk(&mut |one| match one {
-                Stmt::Set(to, ..) => written.extend(to.base().map(str::to_string)),
+                Stmt::Set(to, ..) | Stmt::Forget(to) => written.extend(to.base().map(str::to_string)),
                 Stmt::Invoke(_, _, outputs) => {
                     written.extend(outputs.iter().filter_map(|own| own.to.base()).map(str::to_string));
                 }
@@ -400,8 +516,10 @@ impl Reader<'_> {
                 _ => {}
             });
         }
+        // Whoever starts one that is not read to its end still names what it gives.
+        let is_said = self.readings.takes(&section.number).is_some() && first_open(&body).is_some();
         let mut outputs: Vec<String> =
-            own.outputs.into_iter().filter(|name| written.contains(name)).collect();
+            own.outputs.into_iter().filter(|name| is_said || written.contains(name)).collect();
         body.extend(std::mem::take(&mut self.back).into_iter().filter(does));
         if gives {
             // What it gives back in one place it gives back in all.

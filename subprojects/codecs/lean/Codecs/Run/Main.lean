@@ -1,4 +1,5 @@
 import Codecs.Run.Headers
+import Codecs.Run.Noted
 import Codecs.Run.Streams
 import Codecs.Run.Texts
 
@@ -15,7 +16,9 @@ open Protocol
 def answer (request : Json) : Except String (IO Json) := do
   if let some (.str name) := request.field? "text" then return pure (← ofText name request)
   if let some (.str name) := request.field? "codec" then return pure (← ofCodec name request)
+  if let some (.str name) := request.field? "noted" then return pure (← ofNoted name request)
   if let some (.str name) := request.field? "headers" then return pure (← ofHeaders name request)
+  if let some (.str name) := request.field? "pictures" then return pure (← ofPictures name request)
   throw "neither a text nor a codec"
 
 end Codecs.Run

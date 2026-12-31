@@ -438,7 +438,7 @@ What libvpx does otherwise than VP9's specification, version 0.7 of 22 February 
 
 ## ITU-T H.264
 
-What FFmpeg does otherwise than the text, edition of June 2026, in the headers of streams. Seen on Dec 31 2026 by running FFmpeg 9.1 on the examples of `subprojects/codecs/spec-data/h264/202606/examples.txt`, whose names stand here; the suite `codecs/examples` has them, with the text's answer. Chromium decodes H.264 with FFmpeg.
+What FFmpeg does otherwise than the text, edition of June 2026, in the headers of streams and in pictures. Seen on Dec 31 2026 by running FFmpeg 9.1 on the examples of `subprojects/codecs/spec-data/h264/202606/examples.txt`, whose names stand here; the suite `codecs/examples` has them, with the text's answer. Chromium decodes H.264 with FFmpeg.
 
 | Case | What the text says | What they do | Not yet here |
 |---|---|---|---|
@@ -446,6 +446,13 @@ What FFmpeg does otherwise than the text, edition of June 2026, in the headers o
 | – | a stream for fields infers motion for whole blocks of 8×8 samples (§7.4.2.1.1, unit 123; `h264/7.4.2.1.1/123/2`), and three types of slice groups are for two groups (§7.4.2.2, unit 18; `h264/7.4.2.2/18/2`) | FFmpeg's reader of headers takes others without a word | |
 | – | without room for reference frames there is no slice that looks at one (§7.4.3, unit 15; `h264/7.4.3/15/1`), and none that is kept as one (§7.4.3.3, unit 17; `h264/7.4.3.3/17/2`) | FFmpeg's reader of headers takes both without a word | |
 | – | a low delay goes with one buffer and no fixed rate (§E.2.1, unit 253; `h264/E.2.1/253/2`; §E.2.2, unit 6; `h264/E.2.2/6/2`), and a buffer of frames has room for all that are kept or wait (§E.2.1, units 291 and 297; `h264/E.2.1/291/2`, `h264/E.2.1/297/2`) | FFmpeg's reader of headers takes others without a word | |
+| – | the quantization parameter of a macroblock changes by no more than half of its range (§7.4.5, unit 103; `h264/7.4.5/103/2`, `h264/7.4.5/103/4`) | both show a picture, with different samples: FFmpeg 9.1 goes around the range of the parameter, and the JM reference software 19.1 reports the value and takes the nearest one that is allowed | |
+| – | without transforms a sample is the sum of its prediction and its residual, and a stream may not have one that is outside of the range (§8.5.1, unit 15; `h264/8.5.1/15/2`; §8.5.2, unit 26; `h264/8.5.2/26/2`; §8.5.3, unit 15; `h264/8.5.3/15/2`; §8.5.4, unit 37; `h264/8.5.4/37/2`) | FFmpeg shows a picture whose sample has gone around the range. The JM reference software 19.1 shows one, too: the same as FFmpeg's, but for chroma, where it is another | |
+| – | without transforms the levels of chroma are the residual, whatever the offset between the parameters of luma and chroma is (§8.5.12, units 19 and 20; `h264/8.5.12/19/3`, `h264/8.5.12/20/3`) | with an offset of 5 FFmpeg scales them, and gives other samples than the text and the JM reference software 19.1 | |
+| – | samples have 8 to 14 bits in the profile High 4:4:4 Predictive (`h264/8.5.12/4/4` and `h264/8.5.12/5/4` with 11 bits, `h264/8.5.12/4/5` and `h264/8.5.12/5/5` with 13) | FFmpeg gives no picture for 11 and 13 bits. The JM reference software 19.1 gives the text's | |
+| – | two IDR pictures behind one another have two numbers (§7.4.3, unit 75; `h264/7.4.3/75/2`), so that a slice with the number of the picture before it is one of that picture | FFmpeg begins a new picture where a slice begins with the first macroblock, and shows two | |
+| – | the end of a sequence stands behind a picture (§7.4.1.2.3, unit 24; `h264/7.4.1.2.3/24/2`) | FFmpeg and the JM reference software 19.1 go on with the picture behind it | |
+| – | a parameter set can stand between two slices of a picture when it says what the one in effect says (§7.4.1.2.1, unit 10; `h264/7.4.1.2.1/10/1`) | FFmpeg ends the picture there and gives none. The JM reference software 19.1 gives the text's | |
 
 ## RFC 6386, VP8
 

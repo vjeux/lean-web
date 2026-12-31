@@ -12,7 +12,6 @@ def process_8_1 : Function where
   name := "process_8_1"
   «section» := "8.1"
   parameters := []
-  body := [
-    .step (.call "section 8.1, 2" [])]
+  body := []
 
 end Codecs.H264

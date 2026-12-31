@@ -74,7 +74,8 @@ pub fn read(spec: &'static Spec, sections: Vec<Section>) -> Result<Text> {
         spec.described.iter().for_each(|by_element| by_element(own));
     });
     let mut constants = if spec.has_name_tables { constants::constants(&sections)? } else { vec![] };
-    let readings = Readings::parse(spec.readings)?;
+    let mut readings = Readings::parse(spec.readings)?;
+    readings.take_wordings(&sections)?;
     for (is, other) in readings.names() {
         let own = constants.iter().find(|one| one.name == *is);
         let own = own.with_context(|| format!("no table has {is}"))?.clone();
@@ -92,6 +93,25 @@ pub fn read(spec: &'static Spec, sections: Vec<Section>) -> Result<Text> {
         let all = columns::arrays(section).with_context(|| number.to_string())?;
         ensure!(!all.is_empty(), "{number} has no arrays in its tables");
         rows.extend(all.into_iter().map(|(name, own)| (number.to_string(), name, own)));
+    }
+    for own in readings.arrays() {
+        let of = |&number: &usize| match &*own.kind {
+            "drawn" | "signs" => columns::picture(&sections, &own.section, number),
+            _ => columns::block(&sections, &own.section, number),
+        };
+        let all: Vec<&markdown::Block> = own.tables.iter().map(of).collect::<Result<_>>()?;
+        let of = columns::made(own, &all).with_context(|| format!("line {}: {}", own.line, own.name))?;
+        rows.extend(of.into_iter().map(|(name, all)| (own.section.clone(), name, all)));
+    }
+    constants.extend(readings.constants().iter().cloned());
+    for (section, number, value, name, more) in readings.values() {
+        let block = columns::block(&sections, section, *number)?;
+        constants.extend(
+            columns::values(block, *value, *name, *more)
+                .with_context(|| format!("{section}/{number}"))?
+                .into_iter()
+                .map(|(name, value)| Constant { name, section: section.clone(), table: *number, value }),
+        );
     }
     let used = used(&pieces);
     let mut names = Vec::new();
@@ -194,7 +214,9 @@ impl Text {
         for piece in &self.pieces {
             for item in &piece.items {
                 if let Item::Function(function) = item {
-                    done.extend(self.complete(&mut function.clone(), &piece.section, &all, &elements)?);
+                    let behind = &self.processes.behind;
+                    let mut function = function.clone();
+                    done.extend(self.complete(&mut function, &piece.section, &all, &elements, behind)?);
                 }
             }
         }
@@ -221,6 +243,7 @@ impl Text {
         section: &str,
         all: &[Said],
         elements: &semantics::Elements,
+        behind: &BTreeMap<String, Vec<Stmt>>,
     ) -> Result<Vec<usize>> {
         let parameters: BTreeMap<String, Vec<String>> =
             self.functions().map(|own| (own.name.clone(), own.parameters.clone())).collect();
@@ -240,7 +263,7 @@ impl Text {
         let said: Vec<&Said> = of.iter().map(|(_, own)| *own).collect();
         let done = semantics::put(function, &said, elements);
         for one in self.readings.behind(section).chain([&*own]).filter(|own| !self.readings.is_apart(own)) {
-            semantics::follow(function, self.processes.behind.get(one).map_or(&[], |own| own));
+            semantics::follow(function, behind.get(one).map_or(&[], |own| own));
         }
         self.readings.put_after(function)?;
         Ok(done.into_iter().map(|at| of[at].0).collect())
@@ -248,6 +271,12 @@ impl Text {
 
     /// Its functions, to run: but for those that no decoder runs.
     pub fn routines(&self) -> Result<Vec<Routine>> {
+        self.routines_with(false)
+    }
+
+    /// The same, and with `has_places` each step has the place of the sentence that it is made of. No Lean is written of these.
+    fn routines_with(&self, has_places: bool) -> Result<Vec<Routine>> {
+        let (routines, behind) = &self.processes.placed;
         let mut all = Vec::new();
         let elements = self.elements();
         let said: Vec<Said> = self.said.iter().map(|(own, _)| own.clone()).collect();
@@ -256,7 +285,7 @@ impl Text {
             for item in &piece.items {
                 if let Item::Function(function) = item {
                     let mut function = function.clone();
-                    self.complete(&mut function, &piece.section, &said, &elements)?;
+                    self.complete(&mut function, &piece.section, &said, &elements, behind)?;
                     written.push(function);
                 }
             }
@@ -271,6 +300,9 @@ impl Text {
                     let mut function = written.next().context("the same functions")?;
                     let first = self.readings.first(&function.name)?;
                     let count = first.len();
+                    // What is left is of the table itself.
+                    let place = format!("{}/{}", piece.section, piece.piece);
+                    function.body.iter_mut().for_each(|own| own.placed(&place));
                     function.body.splice(0..0, first);
                     all.push(Routine {
                         section: piece.section.clone(),
@@ -284,14 +316,18 @@ impl Text {
             }
         }
         // A process that is not read to its end stops where it begins: what is left of it says nothing about its names.
-        all.extend(self.processes.routines.iter().cloned().map(|mut own| {
+        all.extend(routines.iter().cloned().map(|mut own| {
             if let Some(open) = processes::first_open(&own.function.body) {
-                own.function.body = vec![open];
-                own.outputs.clear();
+                // Whoever asks for its outputs gets nothing.
+                let outputs = own.outputs.iter().map(|own| Stmt::Forget(Expr::Name(own.clone())));
+                own.function.body = std::iter::once(open).chain(outputs).collect();
             }
             own
         }));
         self.whole(&mut all);
+        if !has_places {
+            all.iter_mut().flat_map(|own| &mut own.function.body).for_each(Stmt::plain);
+        }
         Ok(all)
     }
 
@@ -300,14 +336,19 @@ impl Text {
         for step in all.iter_mut().flat_map(|own| &mut own.function.body) {
             step.change(&mut |own| {
                 columns::compared(own, &self.names);
-                own.round_up();
+                own.round_up(self.spec.at_least_1);
             });
         }
     }
 
     /// The same with what the text asks of a stream in its places, and the names of the functions that are others then.
     pub fn checked(&self) -> Result<(Vec<Routine>, BTreeSet<String>)> {
-        let mut all = self.routines()?;
+        self.checked_with(false)
+    }
+
+    /// The same, with the places of `routines_with`.
+    pub fn checked_with(&self, has_places: bool) -> Result<(Vec<Routine>, BTreeSet<String>)> {
+        let mut all = self.routines_with(has_places)?;
         for (section, function) in self.checks.functions() {
             all.push(Routine {
                 section: section.to_string(),
@@ -457,6 +498,7 @@ impl Text {
             tables: tables.chain(made).chain(self.rows.iter().map(|(_, name, _)| (&**name, 1))).collect(),
             constants: self.constants.iter().map(|own| &*own.name).collect(),
             calls: self.processes.calls.iter().map(|(own, process)| (&**own, &**process)).collect(),
+            everywhere: self.readings.everywhere().clone(),
         };
         scopes::scopes(routines, &names)
     }
@@ -680,11 +722,12 @@ pub fn modules(text: &Text) -> Result<Vec<(String, String)>> {
         .collect();
     let program_text = format!(
         "{meant}{}\n{}\n/-- What stays for all that follows. -/\ndef shared : List Variable :=\n  {}\n\n\
-        /-- All of it, to run. -/\ndef program : Program := {{ routines, shared, tables, constants, calls, given := [{}] }}\n",
+        /-- All of it, to run. -/\ndef program : Program := {{ routines, shared, tables, constants, calls, given := [{}]{} }}\n",
         list("routines", "Every function with what its names are.", "Routine", &own),
         list("calls", "The calls that start a process.", "(String × String)", &calls),
         shared,
-        given(&mut text.readings.given().iter())
+        given(&mut text.readings.given().iter()),
+        if text.spec.forgets { ", forgets := true" } else { "" }
     );
     let imports = [&*format!("Codecs.Gen.{cited}.Index"), "Codecs.Notation.Program"];
     all.push((format!("{cited}/Program.lean"), module(&imports, "as a program", &program_text)));

@@ -43,12 +43,46 @@ def signed_code : Function where
     .give (some (.choice (.between .eq (.between .mod (.name "k") (.num 2)) (.num 1)) (.between .over (.paren (.between .plus (.name "k") (.num 1))) (.num 2)) (.before .minus (.paren (.between .over (.name "k") (.num 2))))))]
 
 /-- H264 9.1.2, from its words. -/
-def process_9_1_2 : Function where
-  name := "process_9_1_2"
+def me : Function where
+  name := "me"
   «section» := "9.1.2"
   parameters := []
   body := [
-    .step (.call "section 9.1.2, table 4" []),
-    .step (.call "section 9.1.2, table 5" [])]
+    .assign (.name "k") .is (.call "code_num" []),
+    .branch (.between .or (.between .eq (.name "ChromaArrayType") (.num 1)) (.between .eq (.name "ChromaArrayType") (.num 2)))
+      (.give (some (.choice (.call "MbIsInter" [.name "CurrMbAddr"]) (.at (.name "PatternsOfInter") (.name "k")) (.at (.name "PatternsOfIntra") (.name "k"))))) .skip,
+    .give (some (.choice (.call "MbIsInter" [.name "CurrMbAddr"]) (.at (.name "PatternsOfInterAlone") (.name "k")) (.at (.name "PatternsOfIntraAlone") (.name "k"))))]
+
+/-- H264 9.1.2, from the rows of its tables. -/
+def PatternsOfIntra : Table where
+  name := "PatternsOfIntra"
+  «section» := "9.1.2"
+  sizes := [.num 48]
+  values := .numbers [48] 6 (0) [
+    0xa66a248a181958919851244810206caa58dc6954cc2850d0badae738d2c779d6d700f7ef]
+
+/-- H264 9.1.2, from the rows of its tables. -/
+def PatternsOfInter : Table where
+  name := "PatternsOfInter"
+  «section» := "9.1.2"
+  sizes := [.num 48]
+  values := .numbers [48] 6 (0) [
+    0xa6665679d6d771a553614491badae7a248a1b2a9637c918e34b1ef3cc2850e0204081400]
+
+/-- H264 9.1.2, from the rows of its tables. -/
+def PatternsOfIntraAlone : Table where
+  name := "PatternsOfIntraAlone"
+  «section» := "9.1.2"
+  sizes := [.num 16]
+  values := .numbers [16] 4 (0) [
+    0x968421ca53edb70f]
+
+/-- H264 9.1.2, from the rows of its tables. -/
+def PatternsOfInterAlone : Table where
+  name := "PatternsOfInterAlone"
+  «section» := "9.1.2"
+  sizes := [.num 16]
+  values := .numbers [16] 4 (0) [
+    0x96edb7fca5384210]
 
 end Codecs.H264

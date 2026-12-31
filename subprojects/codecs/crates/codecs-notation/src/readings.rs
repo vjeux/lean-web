@@ -6,6 +6,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use anyhow::{Context as _, Result, bail, ensure};
 
 use crate::checks;
+use crate::constants::Constant;
 use crate::markdown::Section;
 use crate::parse;
 use crate::processes::Sets;
@@ -31,6 +32,8 @@ pub enum Reading {
     Defines(String, usize),
     /// What stands behind it, up to this paragraph, is done when this holds.
     Case(Expr, usize),
+    /// The same for every number of a variable, from one to another.
+    Each(String, Expr, Expr, usize),
     /// A variable is the array of probabilities that another syntax element has.
     As(String, String),
 }
@@ -92,6 +95,12 @@ fn asked(own: Expr) -> Expr {
     }
 }
 
+/// The same with the place of what is said there.
+fn placed(mut all: Vec<Stmt>, section: &str, numbers: &str) -> Vec<Stmt> {
+    all.iter_mut().for_each(|own| own.placed(&format!("{section}/{numbers}")));
+    all
+}
+
 /// What the notation has no signs for is written as a call: `copy( a, b )`, `forget( a )`, `x = every( 0 )`.
 pub fn built_in(own: Stmt) -> Stmt {
     let inside = |own: Box<Stmt>| Box::new(built_in(*own));
@@ -135,7 +144,9 @@ pub struct Readings {
     /// The variables that a decoder has from the start, with their values.
     given: Vec<(String, i64)>,
     /// What functions of the pseudo-code do first, by their names: statements with the line that they begin on.
-    first: Vec<(String, String, usize)>,
+    first: Vec<(String, String, usize, String)>,
+    /// The numbers of a line that says what several sentences do, by the first of them.
+    with_number: BTreeMap<(String, usize), String>,
     /// Signs that are remarks, by section and paragraph: their numbers, from 1.
     remarks: BTreeMap<(String, usize), Vec<usize>>,
     /// Signs of a paragraph that are others than they should be.
@@ -144,6 +155,8 @@ pub struct Readings {
     phrases: Vec<(String, Place)>,
     /// Wordings that mean others.
     forms: Vec<Wording>,
+    /// The sections about luma that hold for each component, with those below them.
+    components: Vec<String>,
     /// What functions of the pseudo-code do behind each place where a name gets its value.
     after: Vec<After>,
     /// The tables that say what is called for each value of an element.
@@ -154,6 +167,15 @@ pub struct Readings {
     apart: BTreeSet<String>,
     /// The values of elements that are not there, by section and unit, where the text does not name the element.
     inferred: Vec<(String, usize, Expr, Expr)>,
+    /// What a process is given and what it gives, where its sentences say it in words of their own: inputs that differ from call to call, or that its text only describes.
+    takes: BTreeMap<String, (Vec<String>, Vec<String>)>,
+    /// Variables of a function that those see which it calls.
+    everywhere: BTreeSet<String>,
+    constants: Vec<Constant>,
+    /// Tables that call the values of an element by names: the section, the table, the columns of the value and of the name, and what the value is more than there.
+    values: Vec<(String, usize, usize, usize, usize)>,
+    /// Tables whose rows are the values of an array: the columns, each with its head's meaning.
+    arrays: Vec<Rows>,
     /// Sections whose variables follow from the elements of a syntax table: they are calculated in the table, before what its own semantics say.
     behind: Vec<(String, String)>,
 }
@@ -173,6 +195,8 @@ struct Slip {
 /// Steps that stand in a function behind each place where a name gets its value, or behind each call of a function with this name.
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct After {
+    /// Before it, and not behind it.
+    is_before: bool,
     function: String,
     name: String,
     steps: Vec<Stmt>,
@@ -188,6 +212,18 @@ pub struct Calls {
     pub call: usize,
     /// What the function is called that does so.
     pub name: String,
+}
+
+/// A table that is an array by its columns, `array 1.2 3 Name 1 2`, or codes of variable length by a column of their bits, `codes 1.2 3 Name 3 1 2`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Rows {
+    pub section: String,
+    pub tables: Vec<usize>,
+    pub name: String,
+    /// `array`, `codes`, `places` or `line`.
+    pub kind: String,
+    pub rest: Vec<String>,
+    pub line: usize,
 }
 
 /// `3-5,8`
@@ -237,10 +273,37 @@ impl Readings {
                     let condition = parse::expression(&Piece::cut(&condition, Form::Code, at + 1)?.signs)?;
                     own.add(section, all[0], Reading::Case(condition, all[all.len() - 1]))?;
                 }
+                // `each 1.2 3-9 C 1 2`
+                ["each", section, all, name, from, to] => {
+                    let all = numbers(all).with_context(what)?;
+                    let of = |own: &str| parse::expression(&Piece::cut(own, Form::Code, at + 1)?.signs);
+                    let own_loop = Reading::Each(name.into(), of(from)?, of(to)?, all[all.len() - 1]);
+                    own.add(section, all[0], own_loop)?;
+                }
                 ["as", section, all, name, element] => {
                     for number in numbers(all).with_context(what)? {
                         own.add(section, number, Reading::As(name.into(), element.into()))?;
                     }
+                }
+                ["everywhere", ..] => own.everywhere.extend(words[1..].iter().map(|own| own.to_string())),
+                // `constant Name 3 1.2 4`, a name that the text gives no number.
+                ["constant", name, value, section, unit] => {
+                    let (value, table): (u32, usize) =
+                        (value.parse().with_context(what)?, unit.parse().with_context(what)?);
+                    own.constants.push(Constant {
+                        name: name.into(),
+                        section: section.into(),
+                        table,
+                        value: Expr::Number(value.to_string()),
+                    });
+                }
+                // `values 1.2 3 1 2 30`: the names of the values of an element, each 30 more than its table says.
+                ["values", section, table, value, name, more] => {
+                    let of = |own: &str| own.parse::<usize>().with_context(what);
+                    let table = of(table)?;
+                    own.values.push((section.into(), table, of(value)?, of(name)?, of(more)?));
+                    let key = (section.to_string(), table);
+                    own.all.entry(key).or_insert(Reading::Defines(String::new(), at + 1));
                 }
                 ["given", name, value] => own.given.push((name.into(), value.parse().with_context(what)?)),
                 ["phrase", name, section, paragraph, signs, of] => {
@@ -257,7 +320,42 @@ impl Readings {
                     let own = line.trim_start().trim_start_matches("reads ");
                     own_forms.push(Wording::read(own).with_context(what)?);
                 }
+                ["reads-at", ..] => {
+                    let own = line.trim_start().trim_start_matches("reads-at ");
+                    own_forms.push(Wording::placed(own).with_context(what)?);
+                }
+                ["components", ref all @ ..] => own.components.extend(all.iter().map(|one| one.to_string())),
                 ["behind", section, table] => own.behind.push((section.into(), table.into())),
+                // `takes 1.2 a b -> c d`
+                ["takes", section, ..] => {
+                    let at = words.iter().position(|own| *own == "->").with_context(what)?;
+                    let of = |own: &[&str]| own.iter().map(|own| own.to_string()).collect();
+                    let old = own.takes.insert(section.into(), (of(&words[2..at]), of(&words[at + 1..])));
+                    ensure!(old.is_none(), "{}: it is there twice", what());
+                }
+                [
+                    "rows",
+                    kind @ ("array" | "names" | "codes" | "places" | "line" | "drawn" | "signs" | "column"),
+                    section,
+                    tables,
+                    name,
+                    ..,
+                ] => {
+                    let tables = numbers(tables).with_context(what)?;
+                    for number in &tables {
+                        if !own.all.contains_key(&(section.to_string(), *number)) {
+                            own.add(section, *number, Reading::Defines(String::new(), at + 1))?;
+                        }
+                    }
+                    own.arrays.push(Rows {
+                        section: section.into(),
+                        tables,
+                        name: name.into(),
+                        kind: kind.into(),
+                        rest: words[5..].iter().map(|own| own.to_string()).collect(),
+                        line: at + 1,
+                    });
+                }
                 ["apart", section] => {
                     own.apart.insert(section.into());
                 }
@@ -298,17 +396,18 @@ impl Readings {
                         page: page.into(),
                     });
                 }
-                [kind @ ("means" | "defines" | "first" | "after"), section, all, ..] => {
+                [kind @ ("means" | "defines" | "first" | "after" | "before"), section, all, ..] => {
                     let mut code = String::new();
                     while let Some((_, line)) = lines.next_if(|(_, line)| line.starts_with(' ')) {
                         code.push_str(line);
                         code.push('\n');
                     }
-                    if let ("after", [function, name]) = (kind, &words[3..]) {
+                    if let ("after" | "before", [function, name]) = (kind, &words[3..]) {
                         own.after.push(After {
+                            is_before: kind == "before",
                             function: function.to_string(),
                             name: name.to_string(),
-                            steps: steps(&code, at + 2)?,
+                            steps: placed(steps(&code, at + 2)?, section, all),
                             line: at + 1,
                         });
                         for number in numbers(all).with_context(what)? {
@@ -319,13 +418,16 @@ impl Readings {
                         continue;
                     }
                     if let ("first", [function]) = (kind, &words[3..]) {
-                        own.first.push((function.to_string(), code, at + 2));
+                        own.first.push((function.to_string(), code, at + 2, format!("{section}/{all}")));
                         for number in numbers(all).with_context(what)? {
-                            own.add(section, number, Reading::Defines(String::new(), at + 2))?;
+                            let key = (section.to_string(), number);
+                            own.all.entry(key).or_insert(Reading::Defines(String::new(), at + 2));
                         }
                         continue;
                     }
                     ensure!(words.len() == 3, "{}: no reading", what());
+                    let first = numbers(all).with_context(what)?[0];
+                    own.with_number.insert((section.to_string(), first), all.to_string());
                     for (index, number) in numbers(all).with_context(what)?.into_iter().enumerate() {
                         // Several paragraphs that say one thing: the first has it.
                         let code = if index == 0 { code.clone() } else { String::new() };
@@ -349,13 +451,17 @@ impl Readings {
     /// The functions that are defined by hand, with their sections.
     pub fn defined(&self, sets: &Sets) -> Result<Vec<(String, Function)>> {
         let mut all = Vec::new();
-        for ((section, _), reading) in &self.all {
+        for ((section, number), reading) in &self.all {
             let Reading::Defines(source, line) = reading else { continue };
+            // The line says several, and its first one has the code.
+            let place = self.with_number.get(&(section.clone(), *number));
+            let place = place.map_or_else(|| format!("{section}/{number}"), |all| format!("{section}/{all}"));
             let items = parse::items(&Piece::cut(&unfold(source, sets), Form::Code, *line)?.signs)
                 .with_context(|| format!("what is defined from line {line} on"))?;
             for item in items {
                 let Item::Function(mut own) = item else { bail!("line {line}: no function") };
                 own.body = own.body.into_iter().map(built_in).collect();
+                own.body.iter_mut().for_each(|own| own.placed(&place));
                 all.push((section.clone(), own));
             }
         }
@@ -399,6 +505,19 @@ impl Readings {
     }
 
     /// The phrases with their words, which are those of the text.
+    /// Whether what a section says of luma is done for each component.
+    pub fn is_of_each_component(&self, section: &str) -> bool {
+        let is_below = |own: &String| {
+            section.strip_prefix(&**own).is_some_and(|rest| rest.is_empty() || rest.starts_with('.'))
+        };
+        self.components.iter().any(is_below)
+    }
+
+    /// Take the signs of wordings that are said by their places.
+    pub fn take_wordings(&mut self, sections: &[Section]) -> Result<()> {
+        self.forms.iter_mut().try_for_each(|own| own.take(sections))
+    }
+
     pub fn phrases(&self, sections: &[Section]) -> Result<Phrases> {
         Phrases::read(&self.phrases, sections)
     }
@@ -410,8 +529,10 @@ impl Readings {
     /// What a function of the pseudo-code does before what its text has.
     pub fn first(&self, function: &str) -> Result<Vec<Stmt>> {
         let mut all = Vec::new();
-        for (_, code, line) in self.first.iter().filter(|(own, ..)| own == function) {
-            all.extend(steps(code, *line)?);
+        for (_, code, line, place) in self.first.iter().filter(|(own, ..)| own == function) {
+            let mut own = steps(code, *line)?;
+            own.iter_mut().for_each(|own| own.placed(place));
+            all.extend(own);
         }
         Ok(all)
     }
@@ -467,15 +588,42 @@ impl Readings {
             // `a[1]` is that place alone, and `a` any.
             let is_place = |to: &Expr| scopes::written(to).replace(' ', "") == own.name;
             let is_it = |step: &Stmt| match step {
-                Stmt::Do(Expr::Call(name, _)) => *name == own.name,
+                // `call:a` is the call whose first argument is `a`, or a place of it.
+                Stmt::Do(Expr::Call(name, all)) => match own.name.split_once(':') {
+                    Some((called, first)) => {
+                        name == called && all.first().and_then(Expr::base) == Some(first)
+                    }
+                    None => *name == own.name,
+                },
                 Stmt::Read(to, _) | Stmt::Set(to, ..) if own.name.contains('[') => is_place(to),
                 other => checks::gives(other, &own.name),
             };
             let steps = Stmt::Block(own.steps.clone());
-            let count = checks::put(&mut function.body, &steps, &is_it, false);
+            let count = checks::put(&mut function.body, &steps, &is_it, own.is_before);
             ensure!(count > 0, "line {}: {} has no such place", own.line, own.function);
         }
         Ok(())
+    }
+
+    /// What a process is given and what it gives, if it is said here.
+    pub fn takes(&self, section: &str) -> Option<&(Vec<String>, Vec<String>)> {
+        self.takes.get(section)
+    }
+
+    pub fn everywhere(&self) -> &BTreeSet<String> {
+        &self.everywhere
+    }
+
+    pub fn constants(&self) -> &[Constant] {
+        &self.constants
+    }
+
+    pub fn values(&self) -> &[(String, usize, usize, usize, usize)] {
+        &self.values
+    }
+
+    pub fn arrays(&self) -> &[Rows] {
+        &self.arrays
     }
 
     pub fn is_process(&self, section: &str) -> bool {
@@ -515,5 +663,51 @@ impl Readings {
     /// The pages that say why a slip is one.
     pub fn pages(&self) -> BTreeSet<&str> {
         self.slips.values().flatten().map(|own| &*own.page).collect()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// spec 068 FR9, FR21: steps stand behind each place where a table gives something a value, or before it; a function gives back what it writes to a number of its caller, who puts
+    /// it there; and a line whose place is not there is an error.
+    #[test]
+    fn steps_stand_beside_others() {
+        let table = |source: &str| {
+            let signs = Piece::cut(source, Form::Code, 1).unwrap().signs;
+            let own = parse::items(&signs).unwrap().into_iter().find_map(|own| match own {
+                Item::Function(own) => Some(own),
+                _ => None,
+            });
+            own.expect("a function")
+        };
+        let says = |own: &Function| {
+            let own = own.body.iter().map(|step| {
+                let mut signs = Vec::new();
+                step.signs(&mut signs);
+                signs.join(" ")
+            });
+            own.collect::<Vec<_>>().join("\n")
+        };
+        let made = |readings: &str| {
+            let mut own = table("shear( ) { wool = 1 if ( wet ) wool = 2 hay = 3 }");
+            Readings::parse(readings)?.put_after(&mut own).map(|()| says(&own))
+        };
+        let own = made("after 7.1 3 shear wool\n  dry = wool\n").unwrap();
+        assert_eq!(own.matches("dry = wool").count(), 2, "{own}");
+        assert!(own.find("wool = 1").unwrap() < own.find("dry = wool").unwrap(), "{own}");
+        let own = made("before 7.1 3 shear hay\n  dry = 1\n").unwrap();
+        assert!(own.find("dry = 1").unwrap() < own.find("hay = 3").unwrap(), "{own}");
+        assert!(made("after 7.1 3 shear goat\n  dry = 1\n").is_err());
+        let own = Readings::parse("gives wash foam\n").unwrap();
+        let parameters = BTreeMap::from([("wash".to_string(), vec!["coat".to_string(), "foam".to_string()])]);
+        let mut wash = table("wash( coat, foam ) { foam = coat * 2 }");
+        own.give(&mut wash, &parameters).unwrap();
+        assert!(says(&wash).ends_with("return foam"), "{}", says(&wash));
+        let mut dry = table("dry( ) { wash( 5, Foam[ 1 ] ) }");
+        own.give(&mut dry, &parameters).unwrap();
+        assert_eq!(says(&dry), "Foam [ 1 ] = wash ( 5 , Foam [ 1 ] )");
+        assert!(own.give(&mut dry, &BTreeMap::from([("wash".to_string(), vec![])])).is_err());
     }
 }

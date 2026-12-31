@@ -1,0 +1,109 @@
+import Codecs.H264.Check
+import Codecs.H264.Decode
+
+/-!
+# Tests of H.264's pictures
+
+What stands around the macroblocks: which pictures come out, how large they are, and that whatever is not decoded yet stops with the section of the text that is missing, and gives no
+picture (spec 068 FR9). What each sample is, is the suite `codecs/examples`.
+
+Each stream has one macroblock of 4x4 blocks, whose first level is 3; its headers are as small as they can be, but for what its name says.
+-/
+
+namespace Codecs.H264.DecodeTest
+
+open Notation
+
+def bytes (hex : String) : ByteArray :=
+  let digit (c : Char) : Nat := if c.isDigit then c.toNat - 48 else c.toNat - 87
+  let rec go : List Char → ByteArray → ByteArray
+    | a :: b :: rest, out => go rest (out.push (16 * digit a + digit b).toUInt8)
+    | _, out => out
+  go hex.toList .empty
+
+/-- The pictures of a stream, each with the sizes of its planes, and how it ended. -/
+def shown (hex : String) : List (List (Nat × Nat)) × Option (End Error) := match checkedLinked with
+  | .error _ => ([], none)
+  | .ok l =>
+    let (frames, own) := decode l (bytes hex)
+    (frames.map fun f => f.planes.toList.map fun p => (p.width, p.height), some own)
+
+/-- spec 068 FR9: a picture comes out when its stream ends, without what its sequence cuts off at the edges (H.264 §7.4.2.1.1). -/
+def pictures_come_out : Bool :=
+  shown "0000012742000ada7900000128ce3c80000001258884affffc3d14fc" == ([[(16, 16), (8, 8), (8, 8)]], some .done)
+    && shown "0000012742000ada7d6d00000128ce3c80000001258884affffc3d14fc" == ([[(14, 12), (7, 6), (7, 6)]], some .done)
+#guard pictures_come_out
+
+/-- spec 068 FR9: what is not decoded yet is said by its section, and gives no picture: CABAC, slices of other kinds, groups of slices, fields, separate planes, deblocking, a slice in three
+parts, a picture that another one stands in for, planes with other depths, pictures that are not in the order in which they are shown, and earlier ones that are not to be shown any more. -/
+def what_is_missing_is_said : Bool :=
+  let is (hex «section» : String) := shown hex == ([], some (.unsupported «section»))
+  is "0000012742000ada7900000128ee3c80000001258884affffc3d14fc" "9.3"
+    && is "0000012742000ada7900000128ce3c80000001219a02bffff0f453f0" "8.4"
+    && is "0000012742000ada7900000128ce3c80000001258a84d7fffe1e8a7e" "8.6"
+    && is "0000012742000ada2e4000000128c5f1e4000001258884affffc3d14fc" "8.2.2.1"
+    && is "0000012742000ada648000000128ce3c8000000125888257fffe1e8a7e" "8.2.1"
+    && is "0000012742000ada7900000128ce3c80000001218882bffff0f453f0" "8.2.1"
+    && is "00000127f4000a93969e4000000128ce3c800000012588812bfffe2e29f8" "8"
+    && is "0000012742000ada7900000128ce3c80000001258884fffffc3d14fc" "8.7"
+    && is "0000012742000ada7900000128ce3c80000001228882bffff0f453f0" "7.3.2.9"
+    && is "0000012742000ada7900000128ce3d8000000125888515ffff87a29f80" "7.4.3"
+    && is "000001276e000aa52d3c8000000128ce3c80000001258884affffc3d14fc" "7.4.2.1.1"
+    && shown "0000012742000ada2e4000000128ce3c80000001258884affffc3d14fffffe1e8a7e000001258882abffff0f4500021fffff87a280010f80" == ([[(32, 16), (16, 8), (16, 8)]], some (.unsupported "C.4.4"))
+#guard what_is_missing_is_said
+
+/-- spec 068 FR9: a picture is given when each of its macroblocks was there once in it, in whatever order its slices come. When one is missing it is an error, and no picture with something of
+the one before; and one that comes twice is refused, also where a second picture has the number of the first one (H.264 §7.4.1.2.4, §7.4.3). -/
+def macroblocks_are_there_once : Bool :=
+  let two : List (Nat × Nat) := [(32, 16), (16, 8), (16, 8)]
+  let missing : Option (End Error) := some (.error (.undefined "picture"))
+  let again : Option (End Error) := some (.error (.refused "macroblock_layer"))
+  -- A picture of two macroblocks, and one of which the second one never came.
+  shown "0000012742000ada2e4000000128ce3c80000001258884affffc3d14fffffe1e8a7e" == ([two], some .done)
+    && shown "0000012742000ada2e4000000128ce3c80000001258884affffc3d14fc" == ([], missing)
+    -- Two whole ones, and two whose second one has the first macroblock alone, or the second one.
+    && shown "0000012742000ada2e4000000128ce3c80000001258884affffc3d14fffffe1e8a7e0000012588822bffff0f4500021fffff87a280010f80" == ([two, two], some .done)
+    && shown "0000012742000ada2e4000000128ce3c80000001258884affffc3d14fffffe1e8a7e0000012588822bffff0f4500021f" == ([two], missing)
+    && shown "0000012742000ada2e4000000128ce3c80000001258884affffc3d14fffffe1e8a7e0000012542208affffc3d1400087c0" == ([two], missing)
+    -- One that comes again, in the same picture and with another one of the same number.
+    && shown "0000012742000ada2e4000000128ce3c80000001258884affffc3d14fffffe1e8a7e0000012542212bffff0f4500021f" == ([], again)
+    && shown "0000012742000ada2e4000000128ce3c80000001258884affffc3d14fffffe1e8a7e000001258884affffc3d1400087ffffe1e8a00043e" == ([], again)
+    -- Two slices of a picture, in both orders.
+    && shown "0000012742000ada2e4000000128ce3c80000001258884affffc3d14fc0000012542212bffff0f4500021f" == ([two], some .done)
+    && shown "0000012742000ada2e4000000128ce3c800000012542212bffff0f4500021f000001258884affffc3d14fc" == ([two], some .done)
+#guard macroblocks_are_there_once
+
+/-- spec 068 FR9: a unit that stands before a picture ends the one before it (H.264 §7.4.1.2.3): here a delimiter, between two slices that are of one picture but for that. -/
+def units_end_pictures : Bool := shown "0000012742000ada2e4000000128ce3c80000001258884affffc3d14fc00000109300000012542212bffff0f4500021f" == ([], some (.error (.undefined "picture")))
+#guard units_end_pictures
+
+/-- spec 068 FR9: a parameter set can stand between two slices of a picture, when those of the picture stay what they are (H.264 §7.4.1.2.1), and behind a picture with whatever it says. -/
+def parameter_sets_stand_between_slices : Bool :=
+  let two : List (Nat × Nat) := [(32, 16), (16, 8), (16, 8)]
+  let changed : List (List (Nat × Nat)) × Option (End Error) := ([], some (.error (.refused "7.4.1.2.1/10")))
+  -- Between two slices: the same picture parameter set, one with another number, and the same sequence.
+  shown "0000012742000ada2e4000000128ce3c80000001258884affffc3d14fc00000128ce3c800000012542212bffff0f4500021f" == ([two], some .done)
+    && shown "0000012742000ada2e4000000128ce3c80000001258884affffc3d14fc0000012853815c800000012542212bffff0f4500021f" == ([two], some .done)
+    && shown "0000012742000ada2e4000000128ce3c80000001258884affffc3d14fc0000012742000ada2e400000012542212bffff0f4500021f" == ([two], some .done)
+    -- And one of each that says something else than before.
+    && shown "0000012742000ada2e4000000128ce3c80000001258884affffc3d14fc00000128ce05720000012542212bffff0f4500021f" == changed
+    && shown "0000012742000ada2e4000000128ce3c80000001258884affffc3d14fc0000012742001fda2e400000012542212bffff0f4500021f" == changed
+    -- Between two pictures it can be the same or another one.
+    && shown "0000012742000ada2e4000000128ce3c80000001258884affffc3d14fffffe1e8a7e00000128ce3c800000012588822bffff0f4500021fffff87a280010f80" == ([two, two], some .done)
+    && shown "0000012742000ada2e4000000128ce3c80000001258884affffc3d14fffffe1e8a7e00000128ce05720000012588822bffff0f4500021fffff87a280010f80" == ([two, two], some .done)
+#guard parameter_sets_stand_between_slices
+
+/-- spec 068 FR1, FR9: what a sequence says of its colors goes with each of its pictures, and with none of the next sequence: one that says nothing has the numbers for that (H.264 §E.2.1),
+also when it has the others of these parameters. -/
+def colors_are_said : Bool :=
+  let of (hex : String) : List Signals := match checkedLinked with
+    | .error _ => []
+    | .ok l => (decode l (bytes hex)).1.map (·.signals)
+  let said : Signals := { primaries := 9, transfer := 16, matrix := 1, isFull := true, chromaPlace := some 2 }
+  let none : Signals := { primaries := 2, transfer := 2, matrix := 2, isFull := false }
+  of "0000012742000ada7a6e122003704000000128ce3c80000001258884affffc3d14fc" == [said]
+    && of "0000012742000ada7a6e122003704000000128ce3c80000001258884affffc3d14fc0000012742000ada7900000128ce3c800000012588822bffff0f453f" == [said, none]
+    && of "0000012742000ada7a6e122003704000000128ce3c80000001258884affffc3d14fc0000012742000ada7a008000000128ce3c800000012588822bffff0f453f0000012742000ada7a6e122003704000000128ce3c80000001258884affffc3d14fc" == [said, none, said]
+#guard colors_are_said
+
+end Codecs.H264.DecodeTest
