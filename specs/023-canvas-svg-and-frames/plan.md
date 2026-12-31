@@ -13,7 +13,7 @@ The drawings of the web platform: the steps of SVG 2, SVG 1.1, SVG Paths, SMIL a
 | `lean/Run/OperationsMain.lean` | the program `lean-web-operations`: it runs the cases of a script, and says of each operation whether a case entered it and whether it stopped there |
 | `tests/operations/` | the scripts, what the browsers show for them, and the page that asks them |
 | `crates/operations-tests/` | the suite `operations`, which holds ours against theirs |
-| `lean/Run/DrawingTest.lean`, `StrokesTest.lean`, `ArcsTest.lean` | what is drawn on a canvas, beside the bytes that engines gave, with steps that are wrong on purpose; the program answers for each by its name, `held/…` in the suite |
+| `lean/Run/DrawingTest.lean`, `StrokesTest.lean`, `ArcsTest.lean`, `VerticesTest.lean` | what is drawn on a canvas and where a path has vertices, beside the bytes that engines gave, with steps that are wrong on purpose; the program answers for each by its name, `held/…` in the suite |
 | `lean/Web/Html/CanvasTest.lean`, `lean/Web/CompositingTest.lean` | small runs of the same operations, while Lean builds |
 | `tests/profiles/svg/`, `tests/profiles/canvas/` | the questions that were asked before anything ran, with the answers of the three |
 

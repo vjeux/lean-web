@@ -60,9 +60,9 @@ helper TermUserCoordinateSystem: the current coordinate system that is active, a
 helper Rendered-vs-NonRendered: may be referenced and used in rendering other elements: what is drawn in the coordinate system of the element that refers to it
 
   operation IsAReferencedEffect(element)
-    return IsAnSVGElementNamedOneOf(element, « "clipPath", "marker", "mask", "pattern" »)
+    return IsAnSVGElementNamedOneOf(element, « "clipPath", "feImage", "marker", "mask", "pattern" »)
 
-helper Rendered-vs-NonRendered: the `clipPath`, `marker`, `mask` or `pattern` that an element is in, `null` when it is in none
+helper Rendered-vs-NonRendered: the `clipPath`, `marker`, `mask`, `pattern` or `feImage` that an element is in, `null` when it is in none
 
   operation TheReferencedEffectAround(element)
     let node = TheParentInTheRenderedTreeOf(element)

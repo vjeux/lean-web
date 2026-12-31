@@ -352,7 +352,7 @@ What HTML leaves open about the canvas (§4.12.5), and what holds here, the same
 
 ## Scalable Vector Graphics (SVG) 2
 
-What SVG 2 leaves open, and what holds here, the same everywhere (spec 065). What Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2 do was seen with the pages of `tests/profiles/svg/`.
+What SVG 2 leaves open, and what holds here, the same everywhere (spec 065). What Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2 do was seen with the pages of `tests/profiles/svg/` and the scripts of `tests/operations/`.
 
 | Place | What the text leaves open | What the engines do | Here |
 |---|---|---|---|
@@ -365,6 +365,9 @@ What SVG 2 leaves open, and what holds here, the same everywhere (spec 065). Wha
 | §13.10.1, `ShapeRendering`, which edges are smooth | “the user agent shall make appropriate tradeoffs” | `crispEdges` without smoothing in all three, `optimizeSpeed` in Chromium and Firefox | Both without |
 | §13.10.2, `TextRendering`, hinted glyphs | “the user agent shall make appropriate tradeoffs” | not asked | Hinted unless `geometricPrecision` is asked for |
 | §15.7, `Focus`, `focusable="true"` of SVG Tiny | “user agents should treat an element with a value of true for that attribute as focusable” | None does | None is |
+| §4.3.5, `TermReserialize`, the digits of a number in an attribute | “an implementation specific string that, if parsed as a \<number> using CSS syntax, would return the number value closest to _value_, given the implementation's supported real number precision” | Six digits that count in Chromium, but for zeros behind the point that it keeps (`1.00000e-10`), and in Firefox; WebKit has up to nine and no exponent for large ones | Six, as Firefox writes them |
+| §13.7.4, `RenderingMarkers`, a marker where the path turns back | “a direction half way between the direction at the end of the preceding segment and the direction at the start of the following segment”: there are two for opposite directions | To the right of the way there in Chromium and Firefox, to its left in WebKit | To the right |
+| §3.2.3, `VisibilityControl`, whether a hidden element can have the focus | It “may receive focus (depending on the value of ‘tabindex’)” | None gives it the focus (`tests/operations/pointers.js`) | It can't |
 
 ## Filter Effects 1
 
@@ -374,6 +377,9 @@ What the Working Draft of Dec 18 2018 leaves open, and what holds here, the same
 |---|---|---|---|
 | §9.14, `feGaussianBlurElement`, a blur with a deviation of 2 or more | “For larger values of "s" (s >= 2.0), an approximation can be used: Three successive box-blurs” | Firefox takes the three box blurs, Chromium and WebKit the Gaussian: 13 and 10 of 255 at one pixel for a deviation of 2 | The box blurs |
 | §10, `ColorInterpolationFiltersProperty`, `auto` | “the user agent can choose either the sRGB or linearRGB spaces” | sRGB in Chromium and WebKit, linearRGB in Firefox | sRGB |
+| §9.9, `feConvolveMatrixElement`, how a picture is resampled for `kernelUnitLength` | “it is recommended that high quality viewers make use of appropriate interpolation techniques, for example bilinear or bicubic” | Only Firefox resamples, to whole pixels | Bilinear |
+| §9.17, `feMorphologyElement`, a radius that isn't whole | The kernel is “a rectangle with a width of 2\*x-radius”, and nothing says which pixels are in it | Chromium takes the nearest whole number, Firefox the next larger and WebKit the next smaller one | The nearest |
+| §9.21, `feTurbulenceElement`, the point of a pixel | The code takes “point”, and nothing says which one of a pixel | Its middle in Chromium and WebKit, its corner in Firefox | Its corner |
 
 ## CSS Color 4
 

@@ -766,28 +766,40 @@ def «FeImage» : Alg :=
         .let_ 0x01 n%"target" (.call n%"TheReferencedElementOf" [.var n%"element"]),
         .if_ 0x02 (.not (.is (.var n%"target") (.lit .null)))
           [
-            .let_ 0x0201 n%"shown"
+            .if_ 0x0201
+              (.is
+                (.call n%"LeadsBackToItself"
+                  [.var n%"element", .var n%"target", .field (.var n%"process") n%"element"])
+                (.lit (.bool true)))
+              [.return_ 0x020100 (.call n%"ATransparentImage" [.var n%"process"])] [],
+            .note 0x0202,
+            .let_ 0x0203 n%"shown"
               (.call n%"PaintInOrder"
-                [.call n%"TheLayersOf" [.var n%"target"], .call n%"TheTransparentBackdrop" []]),
-            .return_ 0x0202
+                [
+                  .call n%"TheLayersOf"
+                    [.call n%"AnInstanceBelowAPrimitive" [.var n%"element", .var n%"target"]],
+                  .call n%"TheTransparentBackdrop" []]),
+            .let_ 0x0204 n%"system"
+              (.call n%"TheSystemOfAReferencedElement" [.var n%"subregion", .var n%"process"]),
+            .return_ 0x0205
               (.call n%"AnImage"
                 [
                   .var n%"process",
                   .lit (.enum n%"sRGB"),
                   .closure false [{ name := n%"x" }, { name := n%"y" }]
-                    [n%"process", n%"shown", n%"target"]
+                    [n%"process", n%"shown", n%"system"]
                     [
-                      .return_ 0x020200
+                      .return_ 0x020500
                         (.call n%"ThePremultiplied"
                           [
                             .call n%"TheColorAt"
                               [
                                 .var n%"shown",
-                                .call n%"TheSameUserPoint"
+                                .call n%"InTheSystemBefore"
                                   [
+                                    .var n%"system",
                                     .call n%"ThePlaceOfAPixelInUserUnits"
-                                      [.var n%"x", .var n%"y", .var n%"process"],
-                                    .var n%"target"]]])]])] [],
+                                      [.var n%"x", .var n%"y", .var n%"process"]]]])]])] [],
         .let_ 0x03 n%"image" (.call n%"TheImageOf" [.var n%"element"]),
         .if_ 0x04 (.is (.var n%"image") (.lit (.enum n%"none")))
           [.return_ 0x0400 (.call n%"ATransparentImage" [.var n%"process"])] [],
@@ -875,19 +887,69 @@ def «ThePictureInARectangle» : Alg :=
                   .lit (.math 0 1),
                   .lit (.math 0 1)]])] }
 
-def «TheSameUserPoint» : Alg :=
-  { id := n%"TheSameUserPoint",
+set_option exponentiation.threshold 16777216 in
+def «AnInstanceBelowAPrimitive» : Alg :=
+  { id := n%"AnInstanceBelowAPrimitive",
     clause := n%"feImageElement",
-    params := [{ name := n%"point" }, { name := n%"target" }],
+    params := [{ name := n%"element" }, { name := n%"target" }],
     quantities := true,
     body := .steps
       [
-        .return_ 0x01
-          (.call n%"TransformedPoint"
+        .let_ 0x01 n%"root"
+          (.call n%"NewNode"
             [
-              .call n%"ItemAt" [.var n%"point", .lit (.math 0 1)],
-              .call n%"ItemAt" [.var n%"point", .lit (.math 1 1)],
-              .call n%"TheUserCoordinateSystemOf" [.var n%"target"]])] }
+              .call n%"TheInterface" [.lit (.string u%"SVGUseElementShadowRoot")],
+              .field (.var n%"element") n%"Realm",
+              .field (.var n%"element") n%"node document"]),
+        .set 0x02 (.field (.var n%"root") n%"host") (.var n%"element"),
+        .set 0x03 (.field (.var n%"root") n%"mode") (.lit (.string u%"closed")),
+        .let_ 0x04 n%"instance"
+          (.call n%"AnInstanceOf" [.var n%"target", .var n%"element", .var n%"root"]),
+        .note 0x05,
+        .set 0x06 (.field (.var n%"instance") n%"computed style")
+          (.call n%"TheComputedStyleOf" [.var n%"target"]),
+        .return_ 0x07 (.var n%"instance")] }
+
+def «TheSystemOfAReferencedElement» : Alg :=
+  { id := n%"TheSystemOfAReferencedElement",
+    clause := n%"feImageElement",
+    params := [{ name := n%"subregion" }, { name := n%"process" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"system"
+          (.call n%"TheSystemInUnitsOfABox"
+            [
+              .call n%"TheValueOfAnAttribute"
+                [.field (.var n%"process") n%"filter", .lit (.string u%"primitiveUnits")],
+              .field (.var n%"process") n%"element"]),
+        .return_ 0x02
+          (.call n%"Matrix2D"
+            [
+              .field (.var n%"system") n%"a",
+              .lit (.math 0 1),
+              .lit (.math 0 1),
+              .field (.var n%"system") n%"d",
+              .field (.var n%"subregion") n%"x",
+              .field (.var n%"subregion") n%"y"])] }
+
+def «LeadsBackToItself» : Alg :=
+  { id := n%"LeadsBackToItself",
+    clause := n%"feImageElement",
+    params := [{ name := n%"element" }, { name := n%"target" }, { name := n%"filtered" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.is (.call n%"IsShadowIncludingInclusiveAncestor" [.var n%"target", .var n%"filtered"])
+            (.lit (.bool true))) [.return_ 0x0100 (.lit (.bool true))] [],
+        .let_ 0x02 n%"node" (.var n%"filtered"),
+        .while_ 0x03 (.not (.is (.var n%"node") (.lit .null)))
+          [
+            .if_ 0x0301 (.is (.var n%"node") (.var n%"element"))
+              [.return_ 0x030100 (.lit (.bool true))] [],
+            .set 0x0302 (.var n%"node") (.call n%"TheParentInTheRenderedTreeOf" [.var n%"node"])],
+        .return_ 0x04 (.lit (.bool false))] }
 
 def «FeOffset» : Alg :=
   { id := n%"FeOffset",

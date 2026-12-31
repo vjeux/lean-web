@@ -230,8 +230,11 @@ prose feImageElement: This filter primitive refers to a graphic external to this
   operation FeImage(element, subregion, process)
     let target = TheReferencedElementOf(element)
     if target is not null then
-      let shown = PaintInOrder(TheLayersOf(target), TheTransparentBackdrop())
-      return AnImage(process, ~sRGB~, steps(given x, y: return ThePremultiplied(TheColorAt(shown, TheSameUserPoint(ThePlaceOfAPixelInUserUnits(x, y, process), target)))))
+      if LeadsBackToItself(element, target, process.[[element]]) is true then return ATransparentImage(process)
+      note "No engine draws a `symbol` here: docs/spec-issues/feimage-of-an-element.md."
+      let shown = PaintInOrder(TheLayersOf(AnInstanceBelowAPrimitive(element, target)), TheTransparentBackdrop())
+      let system = TheSystemOfAReferencedElement(subregion, process)
+      return AnImage(process, ~sRGB~, steps(given x, y: return ThePremultiplied(TheColorAt(shown, InTheSystemBefore(system, ThePlaceOfAPixelInUserUnits(x, y, process))))))
     let image = TheImageOf(element)
     if image is ~none~ then return ATransparentImage(process)
     let picture = ThePictureInARectangle(element, image, subregion)
@@ -257,10 +260,32 @@ prose feImageElement: If the href references a stand-alone image resource such a
     if ratio is not ~none~ then set box = FittedRectangle(ratio, subregion, given.[[align]], given.[[meetOrSlice]])
     return Record { [[kind]]: ~image~, [[image]]: image, [[rectangle]]: box, [[clips]]: « subregion », [[view]]: ~none~, [[resampling]]: TheResamplingOf(element), [[system]]: Matrix2D(1, 0, 0, 1, 0, 0) }
 
-helper feImageElement: “rendered according to the behavior of the use element”: the point of the canvas where the target would be with the user coordinate system of the filtered element
+helper feImageElement: “rendered according to the behavior of the use element”: an instance of the element in a tree of its own
 
-  operation TheSameUserPoint(point, target)
-    return TransformedPoint(point[0], point[1], TheUserCoordinateSystemOf(target))
+  operation AnInstanceBelowAPrimitive(element, target)
+    let root = NewNode(TheInterface("SVGUseElementShadowRoot"), element.[[Realm]], element.[[node document]])
+    set root.[[host]] = element
+    set root.[[mode]] = "closed"
+    let instance = AnInstanceOf(target, element, root)
+    note "It has the style of the element where that stands, as in Chromium and WebKit: docs/spec-issues/feimage-of-an-element.md."
+    set instance.[[computed style]] = TheComputedStyleOf(target)
+    return instance
+
+helper feImageElement: “the current user coordinate system depends on the value of attribute primitiveUnits on the filter element”, and the subregion moves what is shown, as `x` and `y` of a `use` do
+
+  operation TheSystemOfAReferencedElement(subregion, process)
+    let system = TheSystemInUnitsOfABox(TheValueOfAnAttribute(process.[[filter]], "primitiveUnits"), process.[[element]])
+    return Matrix2D(system.[[a]], 0, 0, system.[[d]], subregion.[[x]], subregion.[[y]])
+
+helper feImageElement: a reference is circular when what it shows is filtered by this primitive again: the filtered element is in the target, or in an instance below the primitive
+
+  operation LeadsBackToItself(element, target, filtered)
+    if IsShadowIncludingInclusiveAncestor(target, filtered) is true then return true
+    let node = filtered
+    while node is not null
+      if node is element then return true
+      set node = TheParentInTheRenderedTreeOf(node)
+    return false
 
 # What moves pixels.
 

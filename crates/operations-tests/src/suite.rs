@@ -18,9 +18,9 @@ pub const ANSWERS: &str = "operations/answers";
 const PAGE: &str = "page.js";
 
 /// What no browser is asked, and has to be so of the steps for drawings: the names in the tests beside `lean/Run/OperationsMain.lean`. The program refuses one that it doesn't have.
-/// spec 065 FR8, FR9, FR11, FR12; spec 005 FR13: what is drawn on a canvas and the gradients, strokes and arcs of one, beside the bytes that engines gave for them;
-/// and that a mistake is noticed.
-const HELD: [&str; 10] = [
+/// spec 065 FR8, FR9, FR11, FR12; spec 023 FR10; spec 005 FR13: what is drawn on a canvas and the gradients, strokes and arcs of one, beside the bytes that engines gave for them; where a path has vertices;
+/// and that a mistake in either is noticed.
+const HELD: [&str; 12] = [
     "drawings_are_those_of_two_engines",
     "patterns_are_repeated",
     "gradients_are_even",
@@ -31,6 +31,8 @@ const HELD: [&str; 10] = [
     "cones_are_those_of_the_browsers",
     "vectors_turn_the_axis_to_themselves",
     "exchanged_coordinates_are_noticed",
+    "vertices_behind_a_closepath",
+    "a_second_vertex_is_noticed",
 ];
 
 pub struct Operations;

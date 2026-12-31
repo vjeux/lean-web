@@ -193,6 +193,7 @@ def «IsAReferencedEffect» : Alg :=
               .list
                 [
                   .lit (.string u%"clipPath"),
+                  .lit (.string u%"feImage"),
                   .lit (.string u%"marker"),
                   .lit (.string u%"mask"),
                   .lit (.string u%"pattern")]])] }

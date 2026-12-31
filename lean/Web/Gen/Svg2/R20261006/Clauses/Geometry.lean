@@ -682,25 +682,32 @@ def «TheSegmentBeforeAVertex» : Alg :=
               (.call n%"TheExclusiveRange"
                 [.lit (.math 0 1), .call n%"SizeOf" [.field (.var n%"subpath") n%"segments"]])
               [
-                .if_ 0x020201 (.compare .eq (.var n%"at") (.var n%"index"))
+                .let_ 0x020201 n%"isAVertex"
+                  (.call n%"IsAVertex" [.var n%"subpath", .var n%"place"]),
+                .if_ 0x020202
+                  (.and
+                    [
+                      .is (.var n%"isAVertex") (.lit (.bool true)),
+                      .compare .eq (.var n%"at") (.var n%"index")])
                   [
-                    .if_ 0x02020101 (.compare .eq (.var n%"place") (.lit (.math 0 1)))
+                    .if_ 0x02020201 (.compare .eq (.var n%"place") (.lit (.math 0 1)))
                       [
-                        .if_ 0x0202010101
+                        .if_ 0x0202020101
                           (.is (.field (.var n%"subpath") n%"closed") (.lit (.bool true)))
-                          [.return_ 0x020201010100 (.call n%"TheLastSegmentOf" [.var n%"subpath"])]
+                          [.return_ 0x020202010100 (.call n%"TheLastSegmentOf" [.var n%"subpath"])]
                           [],
-                        .return_ 0x0202010102 (.lit (.enum n%"none"))] [],
-                    .return_ 0x02020102
+                        .return_ 0x0202020102 (.lit (.enum n%"none"))] [],
+                    .return_ 0x02020202
                       (.record n%"drawn segment" [n%"segment", n%"start"]
                         [
                           .call n%"ItemAt" [.field (.var n%"subpath") n%"segments", .var n%"place"],
                           .var n%"start"])] [],
-                .set 0x020202 (.var n%"start")
+                .set 0x020203 (.var n%"start")
                   (.field
                     (.call n%"ItemAt" [.field (.var n%"subpath") n%"segments", .var n%"place"])
                     n%"end"),
-                .set 0x020203 (.var n%"at") (.prim .add [.var n%"at", .lit (.math 1 1)])]],
+                .if_ 0x020204 (.is (.var n%"isAVertex") (.lit (.bool true)))
+                  [.set 0x02020400 (.var n%"at") (.prim .add [.var n%"at", .lit (.math 1 1)])] []]],
         .return_ 0x03 (.lit (.enum n%"none"))] }
 
 def «TheSegmentAfterAVertex» : Alg :=
@@ -718,15 +725,21 @@ def «TheSegmentAfterAVertex» : Alg :=
                 [.call n%"SizeOf" [.field (.var n%"subpath") n%"segments"], .lit (.math 1 1)]),
             .forEach 0x0202 n%"place" (.call n%"TheRange" [.lit (.math 0 1), .var n%"last"])
               [
-                .if_ 0x020201 (.compare .eq (.var n%"at") (.var n%"index"))
+                .let_ 0x020201 n%"isAVertex"
+                  (.call n%"IsAVertex" [.var n%"subpath", .var n%"place"]),
+                .if_ 0x020202
+                  (.and
+                    [
+                      .is (.var n%"isAVertex") (.lit (.bool true)),
+                      .compare .eq (.var n%"at") (.var n%"index")])
                   [
-                    .let_ 0x02020101 n%"start"
+                    .let_ 0x02020201 n%"start"
                       (.field
                         (.call n%"ItemAt" [.field (.var n%"subpath") n%"segments", .var n%"place"])
                         n%"end"),
-                    .if_ 0x02020102 (.compare .lt (.var n%"place") (.var n%"last"))
+                    .if_ 0x02020202 (.compare .lt (.var n%"place") (.var n%"last"))
                       [
-                        .return_ 0x0202010200
+                        .return_ 0x0202020200
                           (.record n%"drawn segment" [n%"segment", n%"start"]
                             [
                               .call n%"ItemAt"
@@ -734,21 +747,37 @@ def «TheSegmentAfterAVertex» : Alg :=
                                   .field (.var n%"subpath") n%"segments",
                                   .prim .add [.var n%"place", .lit (.math 1 1)]],
                               .var n%"start"])] [],
-                    .if_ 0x02020103
+                    .if_ 0x02020203
                       (.and
                         [
                           .is (.field (.var n%"subpath") n%"closed") (.lit (.bool true)),
                           .compare .gt (.var n%"last") (.lit (.math 0 1))])
                       [
-                        .return_ 0x0202010300
+                        .return_ 0x0202020300
                           (.record n%"drawn segment" [n%"segment", n%"start"]
                             [
                               .call n%"ItemAt"
                                 [.field (.var n%"subpath") n%"segments", .lit (.math 1 1)],
                               .var n%"start"])] [],
-                    .return_ 0x02020104 (.lit (.enum n%"none"))] [],
-                .set 0x020202 (.var n%"at") (.prim .add [.var n%"at", .lit (.math 1 1)])]],
+                    .return_ 0x02020204 (.lit (.enum n%"none"))] [],
+                .if_ 0x020203 (.is (.var n%"isAVertex") (.lit (.bool true)))
+                  [.set 0x02020300 (.var n%"at") (.prim .add [.var n%"at", .lit (.math 1 1)])] []]],
         .return_ 0x03 (.lit (.enum n%"none"))] }
+
+def «IsAVertex» : Alg :=
+  { id := n%"IsAVertex",
+    clause := n%"TermVertexMarker",
+    params := [{ name := n%"subpath" }, { name := n%"place" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.and
+            [
+              .compare .eq (.var n%"place") (.lit (.math 0 1)),
+              .hasField (.var n%"subpath") n%"begins where the last one was closed"])
+          [.return_ 0x0100 (.lit (.bool false))] [.return_ 0x0100 (.lit (.bool true))],
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
 
 def «TheLastSegmentOf» : Alg :=
   { id := n%"TheLastSegmentOf",

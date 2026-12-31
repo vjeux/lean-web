@@ -95,6 +95,8 @@ test("points at the edge of two squares that touch, by evenodd", inside(`<path d
 test("points on an open path", inside(`<path d="M2 2H8V8" stroke="red"/>`, "path", [[4, 2], [8, 5], [5, 5], [2, 2], [4, 6]]));
 test("points on a stroke that isn't scaled", inside(`<path transform="scale(2 1)" d="M1 2H4" stroke="red" stroke-width="2" vector-effect="non-scaling-stroke"/>`, "path", [[2, 2.9], [2, 3.1], [1, 2]]));
 const squares = `M0 0H10V10H0zM0 5H10`;
+test("a circle whose stroke is wider than it", draw(12, 12, `<circle cx="6" cy="6" r="1" fill="none" stroke="red" stroke-width="4"/>`));
+test("a square whose stroke is wider than it", draw(12, 12, `<rect x="5" y="5" width="2" height="2" fill="none" stroke="red" stroke-width="6"/>`));
 for (const d of ["M3 3H7V7zz", "M3 3H7V7zM3 3z", "M3 3H7V7zm0 0z", "M3 3H7V7zm4 0z", "M4 4zz", "M3 3H7V7zzz", "M3 3H7V7zzH1"]) test(`caps where "${d}" is closed`, draw(12, 12, `<path d="${d}" fill="none" stroke="red" stroke-width="2" stroke-linecap="square" stroke-linejoin="bevel"/>`));
 for (const [d, points] of [[squares, [[0, 5], [10, 5], [5, 5], [2, 5], [0, 0], [10, 10]]], ["M0 0H5V5H0zM5 0V5H10V0z", [[5, 5], [5, 0], [5, 2], [0, 0], [10, 5]]], ["M0 0H5V5H0zM0 0V5H5V0z", [[0, 0], [5, 5], [5, 0], [2, 0], [0, 2], [2, 2]]], ["M0 0H10V10H0zM3 3H7V7H3z", [[3, 5], [7, 5], [5, 3], [5, 7], [3, 3], [7, 7]]],
   ["M0 0H10V10H0zM3 3V7H7V3z", [[3, 5], [7, 5], [5, 3], [5, 7], [3, 3], [7, 7]]], ["M1 1L9 9M9 1L1 9", [[5, 5], [1, 1], [9, 9], [3, 3], [7, 3]]], ["M2 2L8 8L8 2L2 8z", [[5, 5], [2, 2], [8, 8], [8, 5], [2, 5]]]])

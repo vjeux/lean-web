@@ -8,6 +8,7 @@ InterpolatedAsAnImage: InterpolateFilterImages
 IsSameOrigin: IsTheImagePrivate
 ParseSomethingAccordingToACSSGrammar: TheNumbersOfAList
 SerializeACSSValue: SerializeAFilterFunction
+TheComputedStyleOf: AnInstanceBelowAPrimitive
 TheDeclarationThatWinsFor: DoesAPropertyComputeToCurrentColor
 TheInkOverflowAreaOf: TheVisualContentBoxOf
 TheSumOfTwoLengths: TheSumOfTwoArguments

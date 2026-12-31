@@ -5,7 +5,6 @@
 [operations]
 QueueAGlobalTask: IssueSteps, QueueAGlobalTaskForGPUDevice, QueueAnAutomaticExpiryTask
 SetAnEventHandlerIDLAttribute: set GPUDevice.onuncapturederror
-TheColorConvertedBetween: WithTheColorEncodingOf
 TheNaturalHeightOf: ExternalSourceDimensions
 TheNaturalWidthOf: ExternalSourceDimensions
 TheValueOfAnEventHandlerIDLAttribute: get GPUDevice.onuncapturederror

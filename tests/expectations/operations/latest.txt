@@ -44,17 +44,20 @@ fail: “a box clipped by a triangle” shows 2 and not 6 at 2 (chromium), 2 and
 fail: “a box of overflow that is hidden” shows 3 and not 9 at 2 (chromium), 3 and not 9 at 2 (firefox), 3 and not 9 at 2 (webkit)
   boxes/29
 
+fail: “a filter by an element in units of the box” shows 255,0,0,255 and not 0,0,0,0 at 7 (chromium), 255,0,0,255 and not 0,0,0,0 at 7 (firefox), 255,0,0,255 and not 255,0,0,64 at 7 (webkit)
+  effects/78
+
 fail: “feConvolveMatrix with units” shows 128,192,64,128 and not 0,0,0,0 at 0 (chromium), 128,192,64,128 and not 0,0,0,0 at 0 (firefox), 128,192,64,128 and not 0,0,0,0 at 0 (webkit)
   filters/37
 
 fail: “feConvolveMatrix, kernelUnitLength 2” shows 128,192,64,64 and not 0,0,0,0 at 0 (chromium), 128,192,64,64 and not 0,0,0,0 at 0 (firefox), 128,192,64,64 and not 0,0,0,0 at 0 (webkit)
-  effects/50
+  effects/52
 
 fail: “feDiffuseLighting with units” shows 21,21,21,255 and not 47,47,47,255 at 0 (chromium), 21,21,21,255 and not 46,46,46,255 at 0 (firefox), 21,21,21,255 and not 0,0,0,255 at 0 (webkit)
   filters/61
 
 fail: “feDiffuseLighting, kernelUnitLength 2” shows 15,15,15,255 and not 128,128,128,255 at 0 (chromium), 15,15,15,255 and not 127,127,127,255 at 0 (firefox), 15,15,15,255 and not 127,127,127,255 at 0 (webk…
-  effects/51
+  effects/53
 
 fail: “feGaussianBlur duplicate” shows 128,192,64,64 and not 131,193,62,33 at 0 (chromium), 128,192,64,64 and not 131,193,62,33 at 0 (firefox), 128,192,64,64 and not 0,0,0,0 at 0 (webkit)
   filters/42

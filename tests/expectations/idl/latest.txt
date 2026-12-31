@@ -26,7 +26,7 @@ fail (docs/disagreements.md, webidl/length-of-an-optional-argument-before-anothe
 fail (docs/disagreements.md, webidl/cross-origin-of-an-fe-image): `.prototype.crossOrigin` is get "get crossOrigin"/0 ec, and get "get crossOrigin"/0, set "set crossOrigin"/1 ec in firefox
   window/SVGFEImageElement
 
-fail (docs/disagreements.md, webidl/members-of-svg-1.1): `.prototype.getPathSegAtLength` is "getPathSegAtLength"/1 wec, and "getPathSegAtLength"/0 wec in webkit
+fail (docs/disagreements.md, webidl/members-of-the-first-svg): `.prototype.getPathSegAtLength` is "getPathSegAtLength"/1 wec, and "getPathSegAtLength"/0 wec in webkit
   window/SVGPathElement
 
 fail (docs/disagreements.md, webidl/iterators-that-are-inherited): it lacks `.prototype[@@iterator]`, which every browser has
@@ -42,7 +42,7 @@ fail (docs/disagreements.md, webidl/members-that-no-browser-has): no browser has
   window/MessagePort
   worker/MessagePort
 
-fail (docs/disagreements.md, webidl/members-of-svg-1.1): no browser has `.prototype.viewTarget`, get "get viewTarget"/0 ec
+fail (docs/disagreements.md, webidl/members-of-the-first-svg): no browser has `.prototype.viewTarget`, get "get viewTarget"/0 ec
   window/SVGViewSpec
 
 fail (docs/disagreements.md, webidl/members-that-no-browser-has): no browser has `SVGUseElementShadowRoot`

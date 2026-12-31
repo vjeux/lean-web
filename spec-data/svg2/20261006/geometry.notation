@@ -217,13 +217,14 @@ helper TermVertexMarker: the segment that ends at a vertex
     for each subpath in path.[[subpaths]]
       let start = TheInitialPointOf(subpath)
       for each place in TheExclusiveRange(0, #listLength(subpath.[[segments]]))
-        if at = index then
+        let isAVertex = IsAVertex(subpath, place)
+        if isAVertex is true and at = index then
           if place = 0 then
             if subpath.[[closed]] is true then return TheLastSegmentOf(subpath)
             return ~none~
           return drawn segment { [[segment]]: subpath.[[segments]][place], [[start]]: start }
         set start = subpath.[[segments]][place].[[end]]
-        set at = at + 1
+        if isAVertex is true then set at = at + 1
     return ~none~
 
 helper TermVertexMarker: the segment that begins at a vertex
@@ -233,13 +234,19 @@ helper TermVertexMarker: the segment that begins at a vertex
     for each subpath in path.[[subpaths]]
       let last = #listLength(subpath.[[segments]]) - 1
       for each place in TheRange(0, last)
-        if at = index then
+        let isAVertex = IsAVertex(subpath, place)
+        if isAVertex is true and at = index then
           let start = subpath.[[segments]][place].[[end]]
           if place < last then return drawn segment { [[segment]]: subpath.[[segments]][place + 1], [[start]]: start }
           if subpath.[[closed]] is true and last > 0 then return drawn segment { [[segment]]: subpath.[[segments]][1], [[start]]: start }
           return ~none~
-        set at = at + 1
+        if isAVertex is true then set at = at + 1
     return ~none~
+
+helper TermVertexMarker: whether a place of a subpath is a vertex of its own: a subpath that no moveto began starts at the vertex where the closepath before it ended
+
+  operation IsAVertex(subpath, place)
+    if place = 0 and subpath has field [[begins where the last one was closed]] then return false else return true
 
 helper TermVertexMarker: the last segment of a closed subpath, which ends where the first one begins
 

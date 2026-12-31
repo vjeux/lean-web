@@ -695,10 +695,9 @@ What the browsers do otherwise than the standards of `external.toml`, or than ea
 | `webidl/null-for-a-buffer` | `null` is no buffer source, so `new TextDecoder().decode(null)` is a *TypeError* (Encoding §7.2 with Web IDL §3.2.25) | as the text says | as the text says | the empty String | `webkit` |
 | `webidl/quota-exceeded-error` | `QuotaExceededError` is an interface that inherits from `DOMException` (Web IDL §4.4) | as the text says | has no such interface, only a `DOMException` with this name | as the text says | `firefox` |
 | `webidl/members-that-no-browser-has` | `MessagePort` has `onclose` (HTML §9.4.4), `HTMLImageElement` has `controls` (HTML §4.8.3), the root of a `use` element's shadow tree is an `SVGUseElementShadowRoot` (SVG 2 §5.13.10), and `SVGSVGElement` has the event handlers of a window, such as `onafterprint` (SVG 2 §5.13.2) | has none of these | the same | the same | `chromium`, `firefox`, `webkit` |
-| `webidl/members-of-svg-1.1` | `getPathSegAtLength` takes a distance, so its `length` is 1 (SVG 1.1 §8.5.23), and an `SVGViewSpec` has `viewTarget` and `viewTargetString` (SVG 1.1 §4.5.30). SVG 2 has neither the method nor the interface | has neither | has neither | the method with a `length` of 0, and the interface without these two members | `chromium`, `firefox`, `webkit` |
+| `webidl/members-of-the-first-svg` | `getPathSegAtLength` takes a distance, so its `length` is 1 (SVG 1.1 §8.5.23), and an `SVGViewSpec` has `viewTarget` and `viewTargetString` (SVG 1.1 §4.5.30). SVG 2 has neither the method nor the interface | has neither | has neither | the method with a `length` of 0, and the interface without these two members | `chromium`, `firefox`, `webkit` |
 | `webidl/iterators-that-are-inherited` | An interface has `@@iterator` of its own when it declares an indexed getter (Web IDL §3.7.9, define the iteration methods), so of these three only `HTMLCollection` has it, and `HTMLOptionsCollection` and `HTMLFormControlsCollection` inherit it, as `RadioNodeList` inherits that of `NodeList` | all have their own | the same | only `HTMLCollection` and `HTMLOptionsCollection` | `chromium`, `firefox`, `webkit` |
 | `webidl/cross-origin-of-an-fe-image` | `crossOrigin` of `SVGFEImageElement` is a read-only `SVGAnimatedString` (Filter Effects 1, appendix B) | is not there | a string or *null*, which can be set | is not there | `chromium`, `firefox`, `webkit` |
-| `webidl/interfaces-with-the-names-of-svg` | `SVGPoint`, `SVGRect` and `SVGMatrix` are other names of `DOMPoint`, `DOMRect` and `DOMMatrix` by Geometry 1 (§2, §3 and §6, `[LegacyWindowAlias]`), as web-platform-tests asserts, and interfaces of their own by SVG 2, which took this back (K.2.5) | as SVG 2 says, and so are they here | the same | the same | |
 | `webidl/length-of-an-optional-argument-before-another` | `GPUPipelineError.length` is 2: its constructor has an optional argument and one behind it that has to be there (WebGPU §10), and no argument list of the effective overload set leaves out the first one alone (Web IDL §2.5.8, §3.7.1) | 1: the arguments that are not optional | as the text says | was not asked: the build for Linux has no WebGPU | `chromium` |
 | `webidl/names-of-attributes-in-a-processing-instruction` | `setAttribute` of a processing instruction refuses a name that doesn't match XML's `Name`, and a value with a character that is no `Char`, as web-platform-tests asserts (DOM §4.13; [the correction](spec-issues/names-of-processing-instruction-attributes.md)) | takes both, as DOM's Review Draft of December 2026 says | has no such method | the same | `chromium`, `firefox`, `webkit` |
 | – | Nothing says in which order an interface has its members; here it is that of the text's steps, and behind these the class string, the stringifier and what a maplike or setlike declaration brings (`Reflect.ownKeys` of the prototypes of `Headers`, `URLSearchParams`, `URL`, `Text`, `DOMMatrixReadOnly`, `FontFaceSet`, `CustomStateSet`, `DOMRectList`, `DOMTokenList`) | attributes, operations, `constructor`, `@@toStringTag`, `@@iterator`; what an iterable or setlike declaration brings stands among the operations | operations, attributes, `constructor`, and then the symbols | `constructor`, attributes, operations, `@@iterator`, `@@toStringTag` | |
@@ -755,6 +754,10 @@ What the browsers do otherwise than HTML's Review Draft of July 2026 with a canv
 | – | The path is in the coordinates of the bitmap, so `clip()` clips by it also under a matrix without an inverse (§4.12.5.1.13) | clips nothing | clips everything | clips nothing | |
 | – | `width` and `height` of a `canvas` element reflect its attributes, also when its context for `ImageBitmap`s was given an image of another size (§4.12.5) | as the text says | they are those of the image | not asked | |
 | – | `getContextAttributes()` has a member `colorType` (§4.12.5.1.2) | as the text says | has none | not asked | |
+| – | The members of what it returns are those of the dictionary (§4.12.5.1.2; `operations/canvas`, without alpha) | has a `toneMapping` too | has no such method for an `OffscreenCanvas` | has no `alpha` and no `colorType` | |
+| – | `filter`, `reset()` and `isContextLost()` (§4.12.5.1; the state, save and restore, filter invert(1)) | as the text says | as the text says | has no `filter`, and no `isContextLost` for an `OffscreenCanvas` | |
+| – | `imageSmoothingQuality` (§4.12.5.1.15; the state) | as the text says | has none | as the text says | |
+| – | An `ImageData` has a `pixelFormat` (§8.11.1; getImageData) | as the text says | has none | has none | |
 | – | An `ImageData` has a `colorSpace` (§8.11.1) | as the text says | has none | not asked | |
 | – | “Composite _B_ within the clipping region” (§4.12.5.1.22), and nothing is said of a pixel that the edge of a clip crosses ([open points](open-points.md)). `clips`, 14 clips on four kinds of canvases | the covered part, for a rectangle and an image in sixteenths: 96 of 255 for 0.4. A second clip by the same path changes nothing, 128 stays 128. With `willReadFrequently` a `canvas` does as the others, and an `OffscreenCanvas` draws whole pixels for every clip | the covered part, 102 for 0.4, and the product of both for a second clip, 64 for two halves | as Firefox | |
 | – | “When the filtering algorithm requires a pixel value from outside the source rectangle but inside the original image data, then the value from the original image data must be used” (§4.12.5.1.15; `drawn`, a part, larger, smooth) | as the text says | takes the nearest pixel inside the source rectangle | as Firefox | |
@@ -776,7 +779,7 @@ What the browsers do otherwise than the Candidate Recommendation Draft of Dec 4 
 
 ## Scalable Vector Graphics (SVG) 2
 
-What the browsers do otherwise than the text of Oct 6 2026. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2 ran the pages of `tests/profiles/svg/` on Dec 30 and 31 2026, without a graphics card; in brackets is the page and the name of its question. Where all three agree against the text there is a page, and an entry in [DIFFERENCES.md](../DIFFERENCES.md#pictures-and-geometry). No profile draws SVG yet, so the cases are still to be written.
+What the browsers do otherwise than the text of Oct 6 2026. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2 ran the pages of `tests/profiles/svg/` on Dec 30 and 31 2026, and the scripts of `tests/operations/` on Dec 31, without a graphics card; in brackets is the page or the script and the name of its question. Where all three agree against the text there is a page, and an entry in [DIFFERENCES.md](../DIFFERENCES.md#pictures-and-geometry). No profile draws SVG yet, so the cases are still to be written.
 
 | Case | What the text says | Chromium | Firefox | WebKit | Not yet here |
 |---|---|---|---|---|---|
@@ -804,6 +807,42 @@ What the browsers do otherwise than the text of Oct 6 2026. Chromium 159.0.8154.
 | – | `crossOrigin` of an `SVGScriptElement` (§15.10.1) | has none | has it | has it | |
 | – | A box is in the coordinates of its element, and can be asked of a `rect` in a `pattern` (§8.10; `systems`, in a pattern) | as the text says | 0, 0, 0, 0 | as the text says | |
 | – | `getCTM` goes from the coordinates of an element to those of the nearest viewport around it (§4.4.2; an svg inside: `x="5"`, and a `viewBox` that doubles) | 2, 0, 0, 2, 5, 0 for the inner `svg` itself | 1, 0, 0, 1, 0, 0 | as Chromium | |
+| – | A closed subpath without a length has its caps with dashes too (§13.5.4, §13.5.6; `operations/strokes`, a closed point, dashed) | nothing is drawn | as the text says | as the text says | |
+| – | A subpath without a length whose point is in a gap of the dashes has no dash and no caps (§13.5.6; a point in a gap) | has caps | as the text says | has caps | |
+| – | With `pathLength="0"` “a value of zero scaled infinitely must remain zero”, so a dash of 0 stays a point (§9.6.1; pathLength of 0 and a dash of 0) | as the text says | the whole line is drawn | the whole line is drawn | |
+| – | One dash over all of a closed subpath has caps and no join (§13.5.7, [point 7](spec-issues/svg-stroke-shape.md); a closed line with one dash, a dash over all of a closed line) | as the text says | has a join | as the text says | |
+| – | Two dashes that meet where a subpath is closed keep their caps (§13.5.7, [point 7](spec-issues/svg-stroke-shape.md); wide dashes that meet at the start of a closed line, square) | have only a join there | as the text says | have only a join there | |
+| – | A line without a length behind a `closepath` has caps (§13.5.4; closed, and a line without a length) | as the text says | has none | as the text says | |
+| – | A stroke wider than its circle covers the middle (§13.5.7; a circle whose stroke is wider than it) | as the text says | leaves it open | as the text says | |
+| – | `isPointInStroke` with a `stroke-width` of 0: there is no stroke (§4.4.3, §13.5.7; points on a stroke without a width) | *true* on the line, but not at its ends | as the text says | as Chromium | |
+| – | Numbers of any size are numbers: a `rect` with `width="1e400"` fills everything to its right (§4.2.1; a number that is too large, in a rect) | as the text says | draws nothing | draws nothing | |
+| – | The box of a path has every point that the path goes to, also a last `moveto` that draws nothing: `M7 8zM1 1` (§8.10; `operations/boxes`, the box of "M7 8zM1 1"). Here only what is drawn counts | 1, 1, 6, 7 | 1, 1, 6, 7 | 7, 8, 0, 0, as here | |
+| – | A segment without a length counts for the box: `M7 8h0M1 1z`, `M1 1H5M8 8M20 20h0` (§8.10) | as the text says | only the lines with a length: 1, 1, 0, 0 and 1, 1, 4, 0 | as the text says | |
+| – | “A `rect` element with a zero width or height still has a bounding box, with a positive value for the positive dimension” (§8.10; the box and the length of a rect with x="5" y="6" width="3", and of an ellipse and a circle) | as the text says | 0, 0, 0, 0 | 0, 0, 0, 0 | |
+| – | `getBBox({ clipped: true })` cuts the box off at the clip (§8.10; a box clipped by a circle and four more) | the box of the fill | as the text says, but for the row below | the box of the fill | |
+| – | What is left is the box of “the intersection of _box_ and the clipping path” (§8.10; a box clipped by a triangle): 4, 4, 2, 2 of a square of 6 at (4, 4) and a triangle that covers its corner | 4, 4, 6, 6 | 4, 4, 6, 6, with the triangle's box | 4, 4, 6, 6 | |
+| – | An `overflow` that isn't `visible` cuts it off too (§8.10; a box of overflow that is hidden) | 1, 1, 9, 9 of a viewport of 3 by 3 | the same | the same | |
+| – | `getBBox({ markers: true })` has the markers (§8.10; a box with its markers) | the box of the fill | as the text says | the box of the fill | |
+| – | The boxes of `defs`, a hidden group and a `symbol`, by the example of §8.10 ([the page](spec-issues/box-of-a-hidden-container.md)) | that of the children for each | 0, 0, 0, 0 for each, and for a `rect` in a hidden group | 0, 0, 0, 0 for each | |
+| – | `getPointAtLength(10)` of `M0 0H10M20 20V30` is the end of the first line (§4.4.3) | as the text says | 20, 20 | as the text says | |
+| – | A `rect` or a `circle` without a size has a point at 0, where its path begins (§4.4.3; the point at 0 of \<circle cx="3" cy="4"/> and three more) | an InvalidStateError, unless one side has a length | an InvalidStateError | 0, 0 | |
+| – | `getTotalLength` of an ellipse with radii of 3 and 2 is 15.8654 (§4.4.3) | 15.4627 | 15.8660 | 15.8678 | |
+| – | `isPointInFill` says nothing of `display: none` (§4.4.3; a path without data, with data, hidden) | *false* | *true* | *false* | |
+| – | A subpath that goes on behind a `closepath` has no vertex of its own at its start, so one marker stands there, turned half way between the line that closes and the one that opens (§13.7.4; `operations/markers`, turned markers on "M3 3H7V7zV10") | as the text says | turned half way between the line that closes and the subpath's first one | as Firefox for `V10`, and otherwise for `L9 9` | |
+| – | A marker where the path turns back ([open points](open-points.md); a marker where "M2 6H8H2" turns back) | to the right of the way there, as here | the same | to its left | |
+| – | “If there is no context element and these keywords are used, then no paint is applied” (§13.2; `operations/paints`, fill="context-fill") | as the text says | black | black | |
+| – | `orientAngle` of a marker is the value of `orient` with its unit (§13.12.1; `operations/reflecting`, marker orient=".25turn") | 0 | as the text says | as the text says | |
+| – | `orientType` of `orient="auto-start-reverse"` is 3 (§13.12.1) | 0 | as the text says | as the text says | |
+| – | `setMatrix`, `createSVGTransformFromMatrix` and the methods of a list of transforms take what a matrix can be made from (§8.14; transforms that are set, a list of transforms that is changed) | a TypeError for a dictionary | as the text says | as the text says | |
+| – | A point is written with a comma between its numbers (§4.3.5; points of a polygon) | `1 9` | as the text says: `1,9` | `1 9` | |
+| – | A transform is written as CSS writes it, `translate(5, 6)`, and “omitting components when possible” (§4.3.5, CSS Transforms 1 §9; transforms that are set, a point and a transform of 0.3333333333333333) | `translate(5 6)`, `translate(0.333333 0)` | as the text says | as Chromium | |
+| – | `consolidate()` leaves one `matrix` in the attribute (§8.14.2; a list of transforms that is changed) | the attribute stays as it was | as the text says | as the text says | |
+| – | `convertToSpecifiedUnits` keeps the length (§4.5.2; a length that is set) | as the text says | 3e-22px of 0.36px | as the text says | |
+| – | `ex` is the x-height of the font (CSS Values 4 §6.1.1; units of lengths). Here no element has a font yet, and it is half of the size | 8.576px of 16 | 9px | 9px | |
+| – | `getIntersectionList` and `checkIntersection` have an element of which a part is in the rectangle (§5.13.2; `operations/pointers`, what a rectangle 2,2,1,1 meets) | as the text says | has neither | no, where the rectangle is inside of the element | |
+| – | `getEnclosureList` and `checkEnclosure` have the elements that lie in the rectangle, a `use` where it is shown (§5.13.2; what a rectangle 0,0,5,5 has inside) | also a `use` that is shown outside of it | has neither | none | |
+| – | `pointer-events` has the value `bounding-box` (§15.6; pointer-events: bounding-box, not filled) | as the text says | has it not | as the text says | |
+| – | A `foreignObject` can be the target of a pointer (§15.5.1; a foreignObject) | as the text says | as the text says | the `svg` around it is | |
 
 ## CSS Masking 1
 
@@ -820,6 +859,11 @@ What the browsers do otherwise than the Candidate Recommendation Draft of Aug 5 
 | – | `mask-repeat`, `mask-position`, `mask-clip`, `mask-origin` and `mask-size` have no effect with a `mask` element (§7.9; mask element, position and size) | as the text says | as the text says | the box isn't drawn | |
 | – | `mask-border` and its longhands (§8; `newer-texts`) | only as `-webkit-mask-box-image` | has none | has them, and `-webkit-mask-box-image` too | |
 | – | A `clipPath` can be used also when an ancestor has `display: none` (§6.1; `masks`, in a hidden group) | clips | doesn't clip | clips | |
+| – | `clip` “applies to elements which establish a new viewport” (appendix A; `operations/masks`, clip) | does nothing for an inner `svg` | as the text says | does nothing for an inner `svg` | |
+| – | A basic shape as the `clip-path` of a `clipPath` is in the box of the element that is clipped, and cuts off (§5.1, §6.1; a clipPath that is clipped by a circle, by an inset, by a polygon) | as the text says | is in another box, and cuts off less | as Firefox | |
+| – | `mask-mode: alpha` counts for a `mask` element too (§7.2; a mask by its alpha, as the element says) | as the text says | as the text says | nothing is drawn | |
+| – | Two `mask` elements are two layers, put together by `mask-composite` (§7.8; `operations/effects`, masks by mask-image: url(#a), url(#b)) | as the text says | as the text says | only the first one masks | |
+| – | A `use` of a group in a `clipPath`, beside a `rect` ([the page](spec-issues/clip-path-of-an-indirect-use.md); a clip by \<use href="#g"/>) | the `rect` clips, as here | nothing is drawn | the `rect` clips | |
 
 ## Filter Effects 1
 
@@ -838,6 +882,25 @@ What the browsers do otherwise than the Working Draft of Dec 18 2018. The same t
 | – | No light goes outside of the cone of a `feSpotLight` (§11.4; `filters-2`, cone of 0) | an angle of 0 is none | as the text says | an angle of 0 is none | |
 | – | `lighter` of `feComposite` is the sum of both pictures (§9.8; `filters`, composite lighter) | as the text says: 175, 125, 138, 255 | 125, 100, 124, 191, and nothing where one of the two is alone | as the text says | |
 | – | `StrokePaint` is the paint of the stroke, and an element without a stroke has none (§9.2; `newer-texts`, StrokePaint) | gives the element's own picture | as the text says | gives the element's own picture | |
+| – | `FillPaint` is the paint of the fill without an end (§9.2; `operations/filters`, the paint of the fill) | gives the element's own picture | as the text says | gives the element's own picture | |
+| – | `feOffset` by half a pixel gives each pixel a half of two others (§9.18; feOffset by a half) | the same, without the last column | moves by a whole pixel | the same | |
+| – | `edgeMode="wrap"` takes the pixels from the other side (§9.9; feConvolveMatrix wrap) | as the text says | takes transparent black | as the text says | |
+| – | `edgeMode` of a blur (§9.14; feGaussianBlur duplicate, wrap) | blurs as without it | blurs as without it | doesn't blur | |
+| – | `kernelUnitLength` is the distance of two values of the kernel (§9.9, §9.10; feConvolveMatrix with units, feDiffuseLighting with units) | does nothing | works on a smaller picture and draws that larger, pixel by pixel, where the text recommends to interpolate | does nothing | |
+| – | `feColorMatrix` with a wrong number of values “acts as a pass through filter” (§9.6; feColorMatrix with too few values) | as the text says | as the text says | transparent black | |
+| – | “References to non-existent results will be treated as if no result was specified” (§9.2; an input that is not there) | as the text says | as the text says | transparent black | |
+| – | An `in2=""` names no result either, so the one before counts (§9.2; feDisplacementMap) | as the text says | as the text says | another map | |
+| – | `feMorphology` finds the edge of a flood at the edge of its region (§9.13, §9.17; feMorphology of a flood) | as the text says | as the text says | finds none | |
+| – | The subregion of a primitive cuts its result off, and the filter region its input (§9.4), so it sees what lies beside its subregion (`operations/effects`, a tile of a dilated paint, of an eroded paint) | as the text says | as the text says | sees only what lies in its subregion | |
+| – | The rectangle of `feMorphology` is twice the radius wide (§9.17), and a pixel is in it or not (`operations/effects`, feMorphology dilate 0.4, 0.6, 1.4 and 1.5) | the radius is 0, 1, 1 and 2, as here | 1, 1, 2 and 2 | 0, 0, 1 and 1 | |
+| – | `specularExponent` of `feSpecularLighting` is any number (§9.19; feSpecularLighting with 0, 0.5 and 200) | 1 for the first two, and lighter than the formula for the last one | no light for any of them | as Chromium | |
+| – | `specularExponent` of a spot light is any number (§9.10; feSpotLight with 0.5) | 1 | as the text says | 1 | |
+| – | A light at the corner of the picture has the table's normal for corners (§9.10; feDiffuseLighting, none, and the three lights) | another one | another one | as the text says | |
+| – | `feTurbulence` calls the noise at “the point” of a pixel ([open points](open-points.md); feTurbulence) | at its middle | at its corner, as here | at its middle | |
+| – | `feImage` of an element of the document shows it as a `use` would (§9.15, [the page](spec-issues/feimage-of-an-element.md); `operations/effects`, a filter by an element of the document) | as the text says | nothing, unless the element is rendered itself | the same, without the element's `transform` | |
+| – | A filter whose region has no width is for nothing, and the element isn't drawn (§8; a region without a width) | as here | paints the first column of each row | as here | |
+| – | A filter in units of the box “will be ignored” for a line without a height (SVG 2 §8.11; a filter on a line, in units of its box) | the line isn't drawn | as the text says | the line isn't drawn | |
+| – | `setStdDeviation` of an `SVGFEDropShadowElement` sets the attribute (interface SVGFEDropShadowElement; SVGFEDropShadowElement.setStdDeviation) | does nothing | as the text says | does nothing | |
 | – | `filter()` is an image (§12) | has none | has none | has it | |
 | – | Two filters are added by putting one list behind the other (§14.2; `filters-2`, blur(1px) with url(#a)) | only the second one stays when one has a `url()` | as the text says | as the text says | |
 
@@ -858,6 +921,7 @@ What the browsers do otherwise than the Candidate Recommendation Draft of March 
 | – | In SVG a 2D transform must not (§3.3; transform) | as the text says | isolates | as the text says | |
 | – | In SVG a filter isolates a group (§3.3; filter) | as the text says | as the text says | doesn't | |
 | – | In SVG masking isolates a group (§3.3; mask, a gradient as the `mask-image` of a `g`) | as the text says | draws nothing of the group | as the text says | |
+| – | `plus-lighter` adds both, each with its opacity (Compositing 2, “Plus-lighter”; `operations/blending`, plus-lighter) | as the text says | as the text says | white, where the text has 0, 136, 255 | |
 
 ## CSS Color 4
 
@@ -878,6 +942,9 @@ What the browsers do otherwise than the Candidate Recommendation Draft of Dec 17
 | – | A saturation is clamped at 0% only, so `hsl(700 200% 50%)` is `rgb(255, 0, 43)` (§7, §7.1; `colors`) | `rgb(255, 0, 85)`, as with 100% | `rgb(255, 0, 85)` | as the text says | |
 | – | `color(rec2020 …)` has a gamma of 2.4 (§10.8), which makes 139, 30, 196 of `color(rec2020 .5 .25 .75)` (on a canvas) | 158, 64, 206 | 158, 64, 206 | as the text says | |
 | – | `AccentColor` takes its value from `accent-color` (§6.2; `colors-2`, accent-color) | as the text says | stays the same | as the text says | |
+| – | An opacity below 1 makes an `rgba()` (§16.2.2; `operations/colors`, rgb with spaces: `rgb(1.5 2.5 3.5 / 0.999)`) | `rgb(2, 3, 4)` | as the text says, with the opacity as 1 | `rgb(2, 3, 4)` | |
+| – | Red and blue have no green in `a98-rgb` (§10.6; red and blue in a98-rgb) | −0.00755 | −0.000185 | −0.000185 | |
+| – | Three missing components of `rgb()` are “carried forward” to `oklab`, as all of a set is missing, and take the values of the other color (§13.4; rgb(none none none / 50%) and oklab(.5 .1 .1) in oklab) | as the text says | two thirds of them, as from black | as the text says | |
 
 ## SVG 1.1
 

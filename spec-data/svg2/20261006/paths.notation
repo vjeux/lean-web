@@ -215,10 +215,17 @@ prose PathDataMovetoCommands: When a relative m command is used, the position mo
 prose TermPathSegment: A path is made up of multiple segments, and every command, either explicit or implicit, other than moveto or closepath, defines one path segment.
 
   operation AddASegmentTo(path, pen, segment)
-    if #last(path.[[subpaths]]).[[closed]] is true then perform MoveTheCurrentPoint(path, pen, « pen.[[x]], pen.[[y]] »)
+    if #last(path.[[subpaths]]).[[closed]] is true then perform BeginASubpathAtTheCurrentPoint(path, pen)
     #append(segment, #last(path.[[subpaths]]).[[segments]])
     set pen.[[x]] = segment.[[end]][0]
     set pen.[[y]] = segment.[[end]][1]
+
+prose PathDataClosePathCommand: If a *"closepath"* is followed immediately by any other command, then the next subpath starts at the same initial point as the current subpath.
+
+  operation BeginASubpathAtTheCurrentPoint(path, pen)
+    perform MoveTheCurrentPoint(path, pen, « pen.[[x]], pen.[[y]] »)
+    let subpath = #last(path.[[subpaths]])
+    set subpath.[[begins where the last one was closed]] = true
 
 prose PathDataLinetoCommands: When a relative l command is used, the end point of the line is (_cpx_ + _x_, _cpy_ + _y_).
 
@@ -242,7 +249,7 @@ prose PathDataClosePathCommand: The *"closepath"* (Z or z) ends the current subp
   operation CloseTheSubpath(path, pen)
     let subpath = #last(path.[[subpaths]])
     if subpath.[[closed]] is true then
-      perform MoveTheCurrentPoint(path, pen, « pen.[[x]], pen.[[y]] »)
+      perform BeginASubpathAtTheCurrentPoint(path, pen)
       set subpath = #last(path.[[subpaths]])
       set subpath.[[begun by a closepath]] = true
     let start = TheInitialPointOf(subpath)
@@ -384,7 +391,9 @@ prose ZeroLengthSegments: If markers are specified, then a marker is drawn on ev
   operation TheVerticesOf(path)
     let vertices = « »
     for each subpath in path.[[subpaths]]
-      for each segment in subpath.[[segments]] do #append(segment.[[end]], vertices)
+      let segments = subpath.[[segments]]
+      if subpath has field [[begins where the last one was closed]] then set segments = #drop(segments, 1)
+      for each segment in segments do #append(segment.[[end]], vertices)
     return vertices
 
 prose TheDProperty: The d property is used to specify the shape of a 'path' element.

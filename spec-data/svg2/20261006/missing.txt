@@ -7,13 +7,10 @@ ContentDocument: TheDocumentReferencedBy
 CreateAPotentialCORSRequest: IsAccessPrevented, TheRequestFor
 DocumentBaseURL: IsASameDocumentURLReference, IsInTheSameDocument, MakeTheURLReferencesAbsolute, TheBaseURLFor, TheBaseURLOfTheStyleSheetWith, TheStyleSheetsOfAnExternalDocument, TheXMLBaseOf
 EncodingParseAURL: SetTheURLOfAnSVGAElement
-ExtractAMIMEType: TheMIMETypeOf
-Fetch: FetchTheDocument
 FollowTheHyperlink: WhenALinkIsActivated
 GetTrustedTypeCompliantString: set SVGAnimatedString.baseVal
 HasDecodingErrors: TheDecodedImageOf
 IsAJavaScriptMIMETypeEssenceMatch: IsAScriptThatCanRun
-IsANetworkError: DoesFetchingGiveNothing
 IsAScrollContainer: IsAFocusableElement
 IsAnXMLMIMEType: IsATypeWithADocumentObjectModel
 IsSameOrigin: IsTheDocumentOfAUseElementRestricted

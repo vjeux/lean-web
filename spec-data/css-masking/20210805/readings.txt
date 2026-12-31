@@ -6,6 +6,7 @@ ClipPathElement/prose-11 2e5e8a9d070ff83c images
 ClipPathElement/prose-12 0e939ed56ca21c71 images
 ClipPathElement/prose-13 c5761bcd73434e0a images
 ClipPathElement/prose-14 9a9e4a7ff55017eb images
+ClipPathElement/prose-15 8c4d17a4bb2e08a6 images
 ClipPathElement/prose-16 50558352899803b7 images
 ClipPathElement/prose-2 281175c2de350816 images
 ClipPathElement/prose-3 465fcde852c3a438 images
@@ -15,6 +16,7 @@ ClipPathElement/prose-6 a5e99e241432284b images
 ClipPathElement/prose-7 6fffbd938ad92c54 images
 ClipPathElement/prose-8 695cb89eb0b85ade images
 ClipPathElement/prose-9 0263b2a4364d58fc images
+ClipPathElement/requirement-1 7d62f72bb9f17409 images
 ClipPathElement/table-1 ec6361aef74d0f27 images
 InterfaceSVGClipPathElement/prose-1 6bc41e057209f942 images
 InterfaceSVGClipPathElement/prose-2 3fd7a73432656e44 images
@@ -93,6 +95,7 @@ helper:IntersectedWithTheClipOfAClipPath 02371fc856c780af images
 helper:IsAMaskReferenceIgnored e64d7d7f0fa42d58 images
 helper:TheAttributesOfTheMaskingElements 291e34ddf970736f images
 helper:TheBoxForUnits 029a42eb23cad35f images
+helper:TheClipOfAPartOfAClipPath d47f90b8b1443e60 images
 helper:TheEdgeOfAClip 6695f1a730a1756d images
 helper:TheGivenOrInitialValuesOf 42fdda1f40dc9b05 images
 helper:TheListOfAProperty 52b2c7e2219c6077 images

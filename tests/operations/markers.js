@@ -19,3 +19,5 @@ for (const [name, markup] of [["a rect", `<rect x="2" y="2" width="6" height="6"
   ["a polygon", `<polygon points="2,2 8,2 8,8" ${S} ${all}/>`], ["a polyline", `<polyline points="2,2 8,2 8,8" ${S} ${all}/>`]]) test(`markers on ${name}`, draw(small + markup));
 test("a marker behind a curve and a line without a length", draw(`${arrow}<path d="M2 9C2 2 10 2 10 9L10 9L6 5" fill="none" marker-mid="url(#m)"/>`));
 for (const d of ["M3 3h5v5zz", "M3 3h5zz", "M3 3zz", "M3 3h5zM1 9H4", "M3 3h5zh4"]) test(`markers where "${d}" is closed`, draw(small + `<path d="${d}" ${S} ${all}/>`));
+for (const d of ["M6 6", "M2 2M6 6", "M2 2H4M6 6"]) test(`markers on "${d}"`, draw(small + `<path d="${d}" ${S} ${all}/>`));
+for (const d of ["M3 3H7V7zV10", "M3 3H7V7zL9 9"]) test(`turned markers on "${d}"`, draw(`${arrow}<path d="${d}" ${S} marker-mid="url(#m)"/>`));

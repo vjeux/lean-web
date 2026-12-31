@@ -1144,13 +1144,8 @@ def «AddASegmentTo» : Alg :=
         .if_ 0x01
           (.is (.field (.prim .last [.field (.var n%"path") n%"subpaths"]) n%"closed")
             (.lit (.bool true)))
-          [
-            .perform 0x0100
-              (.call n%"MoveTheCurrentPoint"
-                [
-                  .var n%"path",
-                  .var n%"pen",
-                  .list [.field (.var n%"pen") n%"x", .field (.var n%"pen") n%"y"]])] [],
+          [.perform 0x0100 (.call n%"BeginASubpathAtTheCurrentPoint" [.var n%"path", .var n%"pen"])]
+          [],
         .act 0x02 .append
           [
             .var n%"segment",
@@ -1160,6 +1155,24 @@ def «AddASegmentTo» : Alg :=
         .set 0x04 (.field (.var n%"pen") n%"y")
           (.call n%"ItemAt" [.field (.var n%"segment") n%"end", .lit (.math 1 1)]),
         .return_ 0x05 (.lit (.enum n%"unused"))] }
+
+def «BeginASubpathAtTheCurrentPoint» : Alg :=
+  { id := n%"BeginASubpathAtTheCurrentPoint",
+    clause := n%"PathDataClosePathCommand",
+    params := [{ name := n%"path" }, { name := n%"pen" }],
+    quantities := true,
+    body := .steps
+      [
+        .perform 0x01
+          (.call n%"MoveTheCurrentPoint"
+            [
+              .var n%"path",
+              .var n%"pen",
+              .list [.field (.var n%"pen") n%"x", .field (.var n%"pen") n%"y"]]),
+        .let_ 0x02 n%"subpath" (.prim .last [.field (.var n%"path") n%"subpaths"]),
+        .set 0x03 (.field (.var n%"subpath") n%"begins where the last one was closed")
+          (.lit (.bool true)),
+        .return_ 0x04 (.lit (.enum n%"unused"))] }
 
 def «DrawALineTo» : Alg :=
   { id := n%"DrawALineTo",
@@ -1216,12 +1229,7 @@ def «CloseTheSubpath» : Alg :=
         .let_ 0x01 n%"subpath" (.prim .last [.field (.var n%"path") n%"subpaths"]),
         .if_ 0x02 (.is (.field (.var n%"subpath") n%"closed") (.lit (.bool true)))
           [
-            .perform 0x0201
-              (.call n%"MoveTheCurrentPoint"
-                [
-                  .var n%"path",
-                  .var n%"pen",
-                  .list [.field (.var n%"pen") n%"x", .field (.var n%"pen") n%"y"]]),
+            .perform 0x0201 (.call n%"BeginASubpathAtTheCurrentPoint" [.var n%"path", .var n%"pen"]),
             .set 0x0202 (.var n%"subpath") (.prim .last [.field (.var n%"path") n%"subpaths"]),
             .set 0x0203 (.field (.var n%"subpath") n%"begun by a closepath") (.lit (.bool true))] [],
         .let_ 0x03 n%"start" (.call n%"TheInitialPointOf" [.var n%"subpath"]),
@@ -1778,8 +1786,13 @@ def «TheVerticesOf» : Alg :=
         .let_ 0x01 n%"vertices" (.list []),
         .forEach 0x02 n%"subpath" (.field (.var n%"path") n%"subpaths")
           [
-            .forEach 0x0201 n%"segment" (.field (.var n%"subpath") n%"segments")
-              [.act 0x020100 .append [.field (.var n%"segment") n%"end", .var n%"vertices"]]],
+            .let_ 0x0201 n%"segments" (.field (.var n%"subpath") n%"segments"),
+            .if_ 0x0202 (.hasField (.var n%"subpath") n%"begins where the last one was closed")
+              [
+                .set 0x020200 (.var n%"segments")
+                  (.prim .drop [.var n%"segments", .lit (.math 1 1)])] [],
+            .forEach 0x0203 n%"segment" (.var n%"segments")
+              [.act 0x020300 .append [.field (.var n%"segment") n%"end", .var n%"vertices"]]],
         .return_ 0x03 (.var n%"vertices")] }
 
 def «ThePathOfAPathElement» : Alg :=
