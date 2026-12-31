@@ -9755,6 +9755,51 @@ paths = ["AuthoringTool", "Decoder", "Format", "README.md"]
 hash = "sha256:ac6f83d5634c0f1647e12441519f6b501b146540ec8a2cd5dcdef0629fb11c63"
 license = "W3C Software and Document License (that of w3c/woff, which its README names)"
 
+[fontations-ift]
+title = "Fontations' client for Incremental Font Transfer, with the crates that it needs, in the versions that Chromium has"
+used-by = ["differential fonts/ift"]
+latest = { fixed = "what `third_party/rust/chromium_crates_io/Cargo.lock` of the Chromium above has" }
+
+[fontations-ift.versions."0.10.0"]
+hash = "sha256:2087ff8c2da7a9369b9beb987be3a81fab0a6219ad4fb5561d72eed35017b652"
+license = "MIT or Apache-2.0; of the crates that it needs also BSD-3-Clause, MIT, Zlib and Unicode-3.0 (the LICENSE files of each)"
+
+[fontations-ift.versions."0.10.0".archives]
+alloc-no-stdlib = "https://static.crates.io/crates/alloc-no-stdlib/alloc-no-stdlib-3.0.0.crate"
+alloc-stdlib = "https://static.crates.io/crates/alloc-stdlib/alloc-stdlib-0.3.0.crate"
+brotli-decompressor = "https://static.crates.io/crates/brotli-decompressor/brotli-decompressor-6.0.1.crate"
+bytemuck = "https://static.crates.io/crates/bytemuck/bytemuck-1.25.2.crate"
+bytemuck_derive = "https://static.crates.io/crates/bytemuck_derive/bytemuck_derive-1.12.1.crate"
+cfg-if = "https://static.crates.io/crates/cfg-if/cfg-if-1.0.5.crate"
+foldhash = "https://static.crates.io/crates/foldhash/foldhash-0.2.0.crate"
+font-types = "https://static.crates.io/crates/font-types/font-types-0.12.7.crate"
+hashbrown = "https://static.crates.io/crates/hashbrown/hashbrown-0.17.1.crate"
+incremental-font-transfer = "https://static.crates.io/crates/incremental-font-transfer/incremental-font-transfer-0.10.0.crate"
+log = "https://static.crates.io/crates/log/log-0.4.34.crate"
+once_cell = "https://static.crates.io/crates/once_cell/once_cell-1.21.4.crate"
+proc-macro2 = "https://static.crates.io/crates/proc-macro2/proc-macro2-1.0.107.crate"
+quote = "https://static.crates.io/crates/quote/quote-1.0.47.crate"
+read-fonts = "https://static.crates.io/crates/read-fonts/read-fonts-0.46.0.crate"
+rustversion = "https://static.crates.io/crates/rustversion/rustversion-1.0.23.crate"
+serde = "https://static.crates.io/crates/serde/serde-1.0.229.crate"
+serde_core = "https://static.crates.io/crates/serde_core/serde_core-1.0.229.crate"
+serde_derive = "https://static.crates.io/crates/serde_derive/serde_derive-1.0.229.crate"
+shared-brotli-patch-decoder = "https://static.crates.io/crates/shared-brotli-patch-decoder/shared-brotli-patch-decoder-0.1.7.crate"
+skera = "https://static.crates.io/crates/skera/skera-0.9.0.crate"
+skrifa = "https://static.crates.io/crates/skrifa/skrifa-0.49.0.crate"
+smallvec = "https://static.crates.io/crates/smallvec/smallvec-1.16.4.crate"
+stable_deref_trait = "https://static.crates.io/crates/stable_deref_trait/stable_deref_trait-1.2.1.crate"
+syn = "https://static.crates.io/crates/syn/syn-3.0.9.crate"
+synstructure = "https://static.crates.io/crates/synstructure/synstructure-0.14.0.crate"
+thiserror = "https://static.crates.io/crates/thiserror/thiserror-2.0.21.crate"
+thiserror-impl = "https://static.crates.io/crates/thiserror-impl/thiserror-impl-2.0.21.crate"
+unicode-ident = "https://static.crates.io/crates/unicode-ident/unicode-ident-1.0.27.crate"
+write-fonts = "https://static.crates.io/crates/write-fonts/write-fonts-0.55.0.crate"
+yoke = "https://static.crates.io/crates/yoke/yoke-0.8.4.crate"
+yoke-derive = "https://static.crates.io/crates/yoke-derive/yoke-derive-0.8.4.crate"
+zerofrom = "https://static.crates.io/crates/zerofrom/zerofrom-0.1.8.crate"
+zerofrom-derive = "https://static.crates.io/crates/zerofrom-derive/zerofrom-derive-0.1.8.crate"
+
 [ift]
 title = "Incremental Font Transfer"
 used-by = ["coverage"]

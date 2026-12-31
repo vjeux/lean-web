@@ -1,0 +1,11 @@
+# A font that has `IFTX` and no `IFT `. "If extended font subset does not have an 'IFT ' table, then it is not an incremental font and cannot be extended"
+# (Incremental Font Transfer §4.3, step 2). Chromium takes a font with either of them for one.
+
+{"font":"00010000000200200001000049465458cc872401000000300000002b5345454e6e6f6e650000002c000000046e6f6e650200000000000000000000000000000000000000010200000100000026000000000003016180200041050100","patches":[["a04","6966746b00000000000000000000000000000000000000010002000000260000002f000000404946545802000000005345454e01000000030c1000086f6e6503"]],"characters":[65],"features":[],"space":[]}
+
+standard:
+asks
+font 1410746001
+chromium:
+asks a04
+font 1312565658

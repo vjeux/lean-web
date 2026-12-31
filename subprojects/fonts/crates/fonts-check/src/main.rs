@@ -7,6 +7,7 @@
 //! fonts-check units [<page or unit> …]
 //! fonts-check mark <file>
 //! fonts-check shape [<beginning of a test's name> …] [--all]
+//! fonts-check compare <comparison> …
 //! ```
 //!
 //! `units` prints what units say for people, with what ties them to the library, and `mark` puts marks into `marks.txt` (`marks.rs`). `shape` prints tests of `fonts/shaping` with what the library makes of them.
@@ -14,6 +15,7 @@
 mod corpus;
 mod coverage;
 mod examples;
+mod ift;
 mod marks;
 mod shaping;
 mod structures;
@@ -30,12 +32,24 @@ fn main() -> ExitCode {
         Some(("units", names)) => coverage::show(names),
         Some(("mark", [file])) => coverage::mark(file),
         Some(("shape", rest)) => shaping::show(rest),
+        Some(("compare", rest)) => return compare(rest),
         _ => return suites(),
     };
     match ran {
         Ok(()) => ExitCode::SUCCESS,
         Err(why) => {
             eprintln!("fonts-check: {why:#}");
+            ExitCode::from(2)
+        }
+    }
+}
+
+/// A comparison, as `cargo xtask differential fonts/<name>` calls it.
+fn compare(arguments: &[String]) -> ExitCode {
+    match arguments.split_first().map(|(name, rest)| (name.as_str(), rest)) {
+        Some(("ift", rest)) => ift::main(rest.iter().cloned()),
+        other => {
+            eprintln!("no comparison `{}`: there is `ift`", other.map_or("", |(name, _)| name));
             ExitCode::from(2)
         }
     }
@@ -50,5 +64,6 @@ fn suites() -> ExitCode {
         &shaping::Shaping,
         &woff::ONE,
         &woff::TWO,
+        &ift::Ift,
     ])
 }

@@ -1,5 +1,7 @@
+import Fonts.Run.Extended
 import Fonts.Run.Fitted
 import Fonts.Run.Glyphs
+import Fonts.Run.Incremental
 import Fonts.Run.Packed
 import Fonts.Run.Shaping
 import Fonts.Run.Structures
@@ -52,6 +54,13 @@ def answer (request : Json) : Except String (IO Json) := do
         | .ok answer => return answer
         | .error why => throw (.userError why)
   let asks (name : String) : Bool := (request.field? name).isSome
+  let client : Incremental.Client := match request.field? "client" with
+    | some (.str "chromium") => Incremental.chromium
+    | _ => {}
+  if let some made := request.field? "incremental" then return pure (← incrementalOf made client)
+  if asks "extended" then
+    let some (.str path) := request.field? "of" | throw "the request is about a file"
+    return do extendedOf path (← IO.FS.readBinFile path) client request
   if asks "unpacked" || asks "packed" then
     let own? := (request.field? "file").bind Json.hex?
     let path? := match request.field? "of" with

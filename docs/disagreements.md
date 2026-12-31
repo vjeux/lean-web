@@ -379,6 +379,22 @@ And what the decoder of the browsers does, Google's `woff2`, which Chromium, Fir
 |---|---|---|---|
 | `woff2/a-byte-behind-the-last-block` | Up to three null bytes fill up a block, and with any others behind it a file MUST be rejected (WOFF 2.0 §3, §4.1) | counts these bytes and doesn't look at them (`ReadWOFF2Header` of `src/woff2_dec.cc`), so it takes both incremental fonts of fontations' tests, which end with another byte. `Woff.Two.unpack` does so with `takesAnyPadding` | |
 
+## Incremental Font Transfer
+
+What the client of Chromium 159 does otherwise than the W3C's Candidate Recommendation Draft of October 13 2026 says: fontations' `incremental-font-transfer` 0.10.0 with a loop around it, behind the flag `IncrementalFontTransfer`. Each is a field of
+`Fonts.Incremental.Client`, and `chromium` has them all; with them it and Chromium end alike on every font that `cargo xtask differential fonts/ift` makes. The other browsers have no client.
+
+| Case | What the text says | Chromium | Not yet here |
+|---|---|---|---|
+| `ift/half-of-a-number-below-0` | An identifier grows by 1 + floor(`entryIdDelta` / 2) (§5.3, §5.3.1, step 8) | takes the next number towards 0 for one below 0 (`halvesTowardsZero`), and so does the working group's own encoder at 46bc01c4 when it writes one ([spec-issues](spec-issues/incremental-fonts-half-of-a-delta.md)) | |
+| `ift/only-the-second-map` | A font without `IFT ` "is not an incremental font and cannot be extended" (§4.3, step 2) | extends one that has only `IFTX` (`takesSecondAlone`) | |
+| `ift/two-maps-with-one-identifier` | Two maps with the same identifier are an error, before the entries are looked at (§4.3, step 3) | only when an entry is of use (`comparesLate`) | |
+| `ift/an-address-that-was-applied` | An entry whose patch was applied before is taken out of the list (§4.3, step 5) | leaves it there; if it is the one to be selected of those that invalidate others, none of these is applied any more, and only its other addresses are asked for (`keepsApplied`) | |
+| `ift/an-entry-that-is-within-another` | The entry that is selected has an intersection that is no strict subset of another one's (§4.4, step 4) | compares how many characters and features and how long the parts of each axis are together, the axes by their names, which can find one that is a strict subset (`takesLargest`) | |
+| `ift/two-patches-for-a-glyph` | Patches that invalidate nothing are applied one after the other in the order of the maps (§4.3, steps 8 and 10), so the last one's data stay | applies all in one pass, in which the first one's data stay (`appliesAtOnce`) | |
+| `ift/a-patch-without-variations` | – | the same pass fails if no glyph has any data in `gvar` after it, from a patch that has places for it | |
+| `ift/the-sum-in-head` | A client needs new sums in the font's directory only (§6.2.1, step 4; §6.3.1, step 7) | writes the whole font anew after each patch, with the sum of all in `head`, and its tables in the order of OpenType's `recom` (`writesAnew`) | |
+
 ## CFF and Type 2 charstrings
 
 What the same three do otherwise than Adobe's Technical Notes #5176 and #5177 say, seen in the same way.

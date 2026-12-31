@@ -82,8 +82,53 @@ def chain (b : Bytes) (more : Nat → Bool) : (fuel at_ : Nat) → Read (List Na
       return (n :: rest, at_)
     else return ([n], at_ + 3)
 
+/-- What a client asks for besides the patch that it needs next: "the client may optionally start loads using the same procedure for any entries in entry list which will not be invalidated by entry" (§4.3,
+step 9). -/
+inductive Ahead where
+  /-- Nothing. -/
+  | nothing
+  /-- Whatever stays of use. -/
+  | everything
+  /-- What can all be applied one after the other: for each map one patch that takes the use of the map's others, or all of these. It asks only when the patch that it needs next isn't there. -/
+  | together
+deriving Repr, DecidableEq, Inhabited
+
+/-- What a client does otherwise than the text says, or where it leaves a choice (`docs/disagreements.md`, `docs/open-points.md`). -/
+structure Client where
+  asksFor : Ahead := .nothing
+  /-- Half of a delta below 0 is the next number towards 0, and not the next one below. -/
+  halvesTowardsZero : Bool := false
+  /-- Of several entries whose first patch is at an address all are taken out of the map, and not the first one alone. -/
+  removesAll : Bool := false
+  /-- Of several entries it is the one that has the most in common with what is wanted: the most characters, then features, then parts of the design space, as the note there has it
+  (§4.4), and not the first one that can be selected. These parts are compared axis by axis, by the names of the axes first, so an entry can be taken that is a strict subset of another one, though step 4 says that it is none. -/
+  takesLargest : Bool := false
+  /-- After each patch the font is written as a new one, its tables in the order that Windows loads fastest, with the checksum of the whole font in `head`. The text asks for neither. A later
+  patch of `head` that takes these four bytes from the table before it, as the encoder left them, gives another table then, or none. -/
+  writesAnew : Bool := false
+  /-- A font that has `IFTX` and no `IFT ` is an incremental one, too. -/
+  takesSecondAlone : Bool := false
+  /-- That both maps have one identifier is an error only when a patch is of use. -/
+  comparesLate : Bool := false
+  /-- An entry whose patch was applied before stays in the list (§4.3, step 5), and when it is the one to be selected of those that invalidate others, none of these is applied any more. -/
+  keepsApplied : Bool := false
+  /-- A patch that can't be loaded ends the extension, whether it is the next one or was only asked for besides, though the client "may continue trying" ("Handle errors"). -/
+  givesUp : Bool := false
+  /-- All patches of glyphs that are left are applied in one pass, and of several with the same glyph the first one counts. By the order of the text (§4.3, step 8) it is the last one. A pass after which no
+  glyph has any data in `gvar` is an error. -/
+  appliesAtOnce : Bool := false
+deriving Repr, DecidableEq, Inhabited
+
+/-- Chromium 159, whose client for incremental fonts is fontations' `incremental-font-transfer` 0.10.0 with a loop around it (`ift_patcher.rs`). -/
+def chromium : Client :=
+  { asksFor := .together, halvesTowardsZero := true, removesAll := true, takesLargest := true, writesAnew := true, takesSecondAlone := true, comparesLate := true, keepsApplied := true, givesUp := true,
+    appliesAtOnce := true }
+
+/-- How much the last identifier grows by (§5.3, `entryIdDelta`). -/
+def Client.half (client : Client) (delta : Int) : Int := if client.halvesTowardsZero then Int.tdiv delta 2 else delta / 2
+
 /-- Steps 8 and 9 of "Interpret Patch Map Entry": the addresses of an entry. `strings?` are the identifiers that are bytes, if they are. -/
-def urlsAt (b : Bytes) (strings? : Option Bytes) (template : Bytes) (hasIds : Bool) (c : Cursor) : Read (List ByteArray × Cursor) := do
+def urlsAt (b : Bytes) (strings? : Option Bytes) (template : Bytes) (hasIds : Bool) (c : Cursor) (client : Client := {}) : Read (List ByteArray × Cursor) := do
   match strings? with
   | none =>
     -- without deltas there is one that is 0
@@ -91,7 +136,7 @@ def urlsAt (b : Bytes) (strings? : Option Bytes) (template : Bytes) (hasIds : Bo
     let (urls, last) ← deltas.foldlM (init := (([] : List ByteArray), c.last)) fun (urls, last) delta => do
       let before := match last with | .number n => n | .bytes _ => 0
       -- floor(delta / 2), of a number with a sign
-      let next := (before : Int) + 1 + Bytes.signed 24 delta / 2
+      let next := (before : Int) + 1 + client.half (Bytes.signed 24 delta)
       if next < 0 ∨ next > 4294967295 then throw "an identifier of a patch that is no number of 32 bits"
       let id := EntryId.number next.toNat
       return (urls ++ [← Template.expand template id], id)
@@ -106,7 +151,7 @@ def urlsAt (b : Bytes) (strings? : Option Bytes) (template : Bytes) (hasIds : Bo
     return (urls, { at_, ids, last })
 
 /-- "Interpret Patch Map Entry" (§5.3.1), of the entry with a number. -/
-def entryAt (b : Bytes) (strings? : Option Bytes) (template : Bytes) (standard : PatchFormat) (index : Nat) (c : Cursor) : Read (Entry × Cursor) := do
+def entryAt (b : Bytes) (strings? : Option Bytes) (template : Bytes) (standard : PatchFormat) (index : Nat) (c : Cursor) (client : Client := {}) : Read (Entry × Cursor) := do
   let place := c.at_
   let flags ← b.u8 place
   let mut at_ := place + 1
@@ -133,7 +178,7 @@ def entryAt (b : Bytes) (strings? : Option Bytes) (template : Bytes) (standard :
       return child
     at_ := from_ + 3 * (mode % 128)
     entry := { entry with children, isConjunctive := mode.testBit 7 }
-  let (urls, c) ← urlsAt b strings? template (flags.testBit 2) { c with at_ }
+  let (urls, c) ← urlsAt b strings? template (flags.testBit 2) { c with at_ } client
   at_ := c.at_
   entry := { entry with urls }
   if flags.testBit 3 then
@@ -179,11 +224,11 @@ def MapHeader.read (b : Bytes) : Read MapHeader := do
            entries := ← b.drop start, strings? := ← if ids = 0 then pure none else some <$> b.drop ids, template, standard }
 
 /-- "Interpret Patch Map" (§5.3.1). The entries that are ignored are there too, since others can name them; their places are those in the table. -/
-def PatchMap.read (b : Bytes) : Read PatchMap := do
+def PatchMap.read (b : Bytes) (client : Client := {}) : Read PatchMap := do
   let h ← MapHeader.read b
   let first : EntryId := if h.strings?.isSome then .bytes .empty else .number 0
   let (entries, _) ← (List.range h.entryCount).foldlM (init := (([] : List Entry), ({ at_ := 0, ids := 0, last := first } : Cursor))) fun (all, c) k => do
-    let (entry, c) ← entryAt h.entries h.strings? h.template h.standard k c
+    let (entry, c) ← entryAt h.entries h.strings? h.template h.standard k c client
     return ({ entry with place := h.start + entry.place } :: all, c)
   return { h.map with entries := entries.reverse }
 
@@ -204,12 +249,11 @@ def PatchMap.intersects (m : PatchMap) (target : Target) (index : Nat) : Bool :=
 def PatchMap.coverage (m : PatchMap) : Array Definition := m.along {} fun e children => children.foldl .union e.definition
 
 /-- "Remove Entries from a Patch Map" (§5.3.2): the entries whose first patch is at an address are ignored from now on, by a bit in the table that is as long as
-before. The first such entry ends the search, as the text has it: "Stop the interpretation process at this point" (`docs/open-points.md`). -/
-def removeEntries (table : ByteArray) (url : ByteArray) : Read ByteArray := do
-  let m ← PatchMap.read (.ofFile table)
-  match m.entries.find? fun e => e.urls.head? = some url with
-  | none => return table
-  | some e =>
+before. The first such entry ends the search, as the text has it: "Stop the interpretation process at this point" (`docs/open-points.md`), or none does. -/
+def removeEntries (table : ByteArray) (url : ByteArray) (client : Client := {}) : Read ByteArray := do
+  let m ← PatchMap.read (.ofFile table) client
+  let own := m.entries.filter fun e => e.urls.head? = some url
+  (if client.removesAll then own else own.take 1).foldlM (init := table) fun table e =>
     if inside : e.place < table.size then return table.set e.place (table[e.place] ||| 0x40)
     else throw "an entry outside of its table"
 

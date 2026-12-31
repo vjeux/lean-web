@@ -194,7 +194,7 @@ def Way.on (load : ByteArray → Loaded) (target : Target) (w : Way) : Read (Lis
     let one : Read Way := do
       if !p.mayTake c then throw "a font that asks for too many patches"
       let choice := choiceOf all target p.asked.contains p.failed.contains c
-      let progress ← p.add choice (load c.url)
+      let progress ← p.add choice load
       return { progress, content := ← contentOf progress.font, possible := (choice.optional ++ w.possible).eraseDups }
     match one with
     | .ok way => return some (c, way)

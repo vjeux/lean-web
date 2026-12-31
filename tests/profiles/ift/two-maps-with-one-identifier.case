@@ -1,0 +1,11 @@
+# Two maps with the same identifier, and a character that no patch is for. That they have the same one "is an error" (Incremental Font Transfer §4.3, step 3), which is
+# before the entries are looked at. Chromium asks only when an entry is of use.
+
+{"font":"00010000000300200001001049465420cc872401000000400000002b49465458cd8724010000006c0000002b5345454e6e6f6e650000003c000000046e6f6e6502000000000000000000000000000000000000000102000001000000260000000000030161802000410501000200000000000000000000000000000000000000010200000100000026000000000003016180200042050100","patches":[],"characters":[67],"features":[],"space":[]}
+
+standard:
+asks
+fails
+chromium:
+asks
+font 1670680578

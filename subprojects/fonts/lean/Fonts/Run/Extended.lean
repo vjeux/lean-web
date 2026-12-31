@@ -1,0 +1,103 @@
+import Compression.Crc32
+import Fonts.Characters
+import Fonts.Incremental.Encode
+import Fonts.Run.Metrics
+
+/-!
+# Fonts that grow by patches
+
+`{"extended": [65, 66], "of": "<path>", "features": ["smcp"], "space": [["wght", 400, 700]], "initial": "https://x/f/font.ift"}`: a font of Incremental Font Transfer for the characters of a text, with some features and parts of the design
+space, in whole units of an axis. Its patches are files beside it, or in the folder `beside`, by their addresses; `"extended": "everything"` takes them all. The answer has the addresses whose patches were applied, in their order, as a map
+has them and as requests when there is an `initial` address; how it ended; the size of the font and its CRC-32; whether the font shows each character by itself, before and after; whether it is a font that an encoder may make (Incremental Font Transfer §7), on
+every way that the text leaves open; and what its maps tell a server (§8). With `like`, the path of a whole font, it says also whether the font with all patches is equivalent to that; and with `anyPadding` a file of WOFF 2.0 may be one
+whose blocks are filled up with other bytes than null ones, which browsers take.
+-/
+
+namespace Fonts.Run
+
+open Protocol Incremental
+
+/-- The last part of an address, below the folder of a font: patches are files beside it. An address that leads anywhere else has none. -/
+private def fileOf (folder : String) (address : ByteArray) : Option String := do
+  let text ← String.fromUTF8? address
+  if text.contains '/' || text = ".." || text.isEmpty then none else some s!"{folder}/{text}"
+
+/-- What a URL is with an address of its own folder as its base, for addresses that are only a name (URL Standard, "path state"). -/
+private def addressOf (input base : String) : Option String :=
+  let folder := "/".intercalate ((base.splitOn "/").dropLast)
+  if input.isEmpty || input.any fun c => c = '/' || c = ':' || c = '?' || c = '#' || c.val ≤ 0x20 then none else some s!"{folder}/{input}"
+
+/-- Every patch that a font can ask for on its way to a target, from the files beside it: what is asked for next is only known when the last one is there. -/
+private def collect (folder : String) (font : ByteArray) (target : Target) (client : Client) : (rounds : Nat) → List (ByteArray × ByteArray) → IO (List (ByteArray × ByteArray))
+  | 0, there => return there
+  | left + 1, there => do
+    let load (url : ByteArray) : Loaded := (there.find? (·.1 = url)).map (·.2)
+    let (p, _) := extend load target mostRounds { font, client }
+    let missing := p.asked.eraseDups.filter fun url => !there.any (·.1 = url)
+    let found ← missing.filterMapM fun url => do
+      let some path := fileOf folder url | return none
+      try return some (url, ← IO.FS.readBinFile path) catch _ => return none
+    if found.isEmpty then return there else collect folder font target client left (there ++ found)
+
+private def words? (request : Json) (name : String) : List String := (((request.field? name).bind Json.arr?).getD []).filterMap fun | .str s => some s | _ => none
+
+def extendedOf (path : String) (file : ByteArray) (client : Client) (request : Json) : IO Json := do
+  let folder := match request.field? "beside" with
+    | some (.str folder) => folder
+    | _ => "/".intercalate ((path.splitOn "/").dropLast)
+  let characters := (((request.field? "extended").bind Json.arr?).getD []).filterMap Json.nat?
+  let space := (((request.field? "space").bind Json.arr?).getD []).filterMap fun
+    | .arr [.str tag, .num first, .num last] => some ({ tag := .of tag, first := first * 0x10000, last := last * 0x10000 } : Segment)
+    | _ => none
+  let features := (words? request "features").map Tag.of
+  let letters : List Letter := characters.map fun c => { character := c, features := featuresOf features }
+  let wanted : Definition := { definitionOf letters with space }
+  let target : Target := match request.field? "extended" with
+    | some (.str "everything") => .everything
+    | _ => .some wanted
+  let refused (fault : Fault) : Json := .obj [("fault", .str (words fault))]
+  match unpacked file (((request.field? "anyPadding").bind Json.bool?).getD false) with
+  | .error fault => return refused fault
+  | .ok font =>
+    let there ← collect folder font target client 200 []
+    let load (url : ByteArray) : Loaded := (there.find? (·.1 = url)).map (·.2)
+    let (p, outcome) := extend load target mostRounds { font, client }
+    let name (url : ByteArray) : Json := .str ((String.fromUTF8? url).getD "?")
+    let shownWith (font : ByteArray) : Read Json := do
+      let f ← Font.ofFile font
+      let m ← f.mapping
+      return .arr ((← shown f m.glyph (letters.map fun l => [l])).map .bool)
+    let spansWith (font : ByteArray) : Read Json := do
+      let f ← Font.ofFile font
+      let m ← f.mapping
+      return .arr ((← supportedSpans f m.glyph letters.toArray).map fun (a, b) => .arr [.num (a : Int), .num (b : Int)])
+    let maps : Read (List (Bool × PatchMap)) := return (← mapsOf (← Font.ofFile font) client).getD []
+    let of {α : Type} (r : Read α) (json : α → Json) : Json := match r with
+      | .ok a => json a
+      | .error fault => .str (words fault)
+    let requests : List (String × Json) := match request.field? "initial" with
+      | some (.str initial) => [("requests", .arr (p.applied.reverse.map fun url => optional (requestFor addressOf initial url) fun r => .str r.url))]
+      | _ => []
+    let like : List (String × Json) ← match request.field? "like" with
+      | some (.str path) => do
+        let original ← IO.FS.readBinFile path
+        let all ← collect folder font .everything client 200 there
+        let load (url : ByteArray) : Loaded := (all.find? (·.1 = url)).map (·.2)
+        let (expanded, ended) := fullyExpanded load font client
+        pure [("equivalent", if ended = .complete then of (isEquivalent expanded original) .bool else .bool false)]
+      | _ => pure []
+    match request.field? "into" with
+    | some (.str path) => IO.FS.writeBinFile path p.font
+    | _ => pure ()
+    let ended := ("ended", Json.str (match outcome with | .complete => "complete" | .failed why => words why))
+    if (request.field? "bare").isSome then return .obj [("applied", .arr (p.applied.reverse.map name)), ("asked", .arr (p.asked.map name)), ended, ("crc", .num ((Compression.Crc32.of p.font).toNat : Int))]
+    return .obj ([
+      ("applied", .arr (p.applied.reverse.map name)), ("failed", .arr (p.failed.reverse.map name)),
+      ended,
+      ("size", .num (p.font.size : Int)), ("crc", .num ((Compression.Crc32.of p.font).toNat : Int)),
+      ("before", of (shownWith font) id), ("shown", of (shownWith p.font) id), ("spans", of (spansWith p.font) id),
+      ("valid", of (isValid load font [target] 5) .bool),
+      ("tellsTooMuch", of maps fun all => .arr (all.map fun (_, m) => numbers m.tooTelling)), ("groups", of maps fun all => .arr (all.map fun (_, m) => .arr (m.groupSizes.toList.map fun (n : Option Nat) => optional n fun n => .num (n : Int))))]
+      ++ requests ++ like)
+
+end Fonts.Run

@@ -20,6 +20,20 @@ def tableChecksum (tag : Tag) (b : Bytes) : Nat :=
 (`otff#calculating-checksums`). With it the font adds up to that constant. -/
 def checksumAdjustment (font : Bytes) : Nat := (0xB1B0AFBA + 0x100000000 - checksum font) % 0x100000000
 
+/-- "Optimized Table Ordering" (OpenType 1.9.1, `recom`): the tables of a font in the order in which Windows loads them fastest, one for fonts with TrueType outlines and one for those with `CFF `. The
+others stand behind them, "as convenient": here by their tags, but for `DSIG`, which is the last one. -/
+def optimizedOrder (hasCff : Bool) : List String :=
+  if hasCff then ["head", "hhea", "maxp", "OS/2", "name", "cmap", "post", "CFF "]
+  else ["head", "hhea", "maxp", "OS/2", "hmtx", "LTSH", "VDMX", "hdmx", "cmap", "fpgm", "prep", "cvt ", "loca", "glyf", "kern", "name", "post", "gasp", "PCLT"]
+
+/-- Where a table stands in that order: its place, and among those that the order doesn't name its tag. -/
+def optimizedPlace (hasCff : Bool) (tag : Tag) : Nat :=
+  let order := optimizedOrder hasCff
+  let others := order.length
+  match order.idxOf? tag.toString with
+  | some k => k
+  | none => if tag = .of "DSIG" then others + 0x100000000 else others + tag.code
+
 /-- The tags of a list. -/
 def tagsOf (tables : List Values) : List Tag := tables.flatMap fun list => list.rows.map fun (code, _, _) => ⟨code.toNat⟩
 

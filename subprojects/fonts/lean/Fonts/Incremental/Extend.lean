@@ -26,14 +26,15 @@ def Candidate.url (c : Candidate) : ByteArray := c.entry.urls.headD .empty
 
 /-- Both patch maps of a font (§4.3, steps 2 and 3). Each that is there has to be valid, which is asked before anything else, so a font with a broken `IFTX` alone is an error too.
 Then one without `IFT ` is not incremental, and has `none`. The two cannot have the same identifier. -/
-def mapsOf (f : Font) : Read (Option (List (Bool × PatchMap))) := do
-  let first? ← (← f.table? (.of "IFT ")).mapM PatchMap.read
-  let second? ← (← f.table? (.of "IFTX")).mapM PatchMap.read
+def mapsOf (f : Font) (client : Client := {}) : Read (Option (List (Bool × PatchMap))) := do
+  let first? ← (← f.table? (.of "IFT ")).mapM (PatchMap.read · client)
+  let second? ← (← f.table? (.of "IFTX")).mapM (PatchMap.read · client)
   match first?, second? with
-  | none, _ => return none
+  | none, none => return none
+  | none, some second => return if client.takesSecondAlone then some [(true, second)] else none
   | some first, none => return some [(false, first)]
   | some first, some second =>
-    if first.compatibilityId = second.compatibilityId then throw "two patch maps with the same identifier"
+    if first.compatibilityId = second.compatibilityId && !client.comparesLate then throw "two patch maps with the same identifier"
     return some [(false, first), (true, second)]
 
 /-- Steps 4 and 5 (§4.3): the entries that a target asks for, in their order, without those whose patch was applied before. -/
@@ -58,8 +59,39 @@ def selections (all : List Candidate) (target : Target) (isLoading : ByteArray �
   let largest := sized.filter fun (_, d) => !sized.any fun (_, other) => d.isStrictlyWithin other
   (largest.filter fun (c, d) => !largest.any fun (o, own) => o.isSecond = c.isSecond && o.index < c.index && own.isWithin d && d.isWithin own).map (·.1)
 
-/-- The one that is selected here: "Find an entry" leaves it open which of several, and this is the first of them in the order of the maps. -/
-def select (all : List Candidate) (target : Target) (isLoading : ByteArray → Bool) : Option Candidate := (selections all target isLoading).head?
+/-- How much is common: the number of characters and of features, and for each axis how long its parts are together, by which "a fast and efficient way" finds an entry (§4.4, the note
+at its end). -/
+def Definition.size (d : Definition) : Nat × Nat × List (Nat × Int) :=
+  let tags := (d.space.map (·.tag.code)).mergeSort.eraseDups
+  -- the parts of an axis can overlap, so each adds only what is behind the ones before it
+  let long (tag : Nat) : Int := (((d.space.filter (·.tag.code = tag)).mergeSort fun a b => a.first ≤ b.first).foldl (init := ((0 : Int), (none : Option Int))) fun (sum, reach?) s =>
+    let from_ := match reach? with | some reach => max reach s.first | none => s.first
+    (sum + max 0 (s.last - from_), some (max from_ s.last))).1
+  (d.codePoints.count, d.features.eraseDups.length, tags.map fun tag => (tag, long tag))
+
+/-- How two lists of axes compare: by the first one that differs, its tag and then its length; one that is longer comes after what it begins with. -/
+def compareAxes : List (Nat × Int) → List (Nat × Int) → Ordering
+  | [], [] => .eq
+  | [], _ => .lt
+  | _, [] => .gt
+  | (s, m) :: xs, (t, n) :: ys => ((compare s t).then (compare m n)).then (compareAxes xs ys)
+
+/-- Whether an entry comes before another one when both are sorted by what they have in common with the target, the largest first. Of equal ones it is the one with the lower number, whichever map it is from,
+and with the same number that of `IFTX`: the text only orders those of one map. -/
+def Candidate.isLarger (target : Target) (a b : Candidate) : Bool :=
+  let ((m, k, x), (n, l, y)) := ((a.common target).size, (b.common target).size)
+  match ((compare m n).then (compare k l)).then (compareAxes x y) with
+  | .gt => true
+  | .lt => false
+  | .eq => a.index < b.index || (a.index = b.index && a.isSecond)
+
+/-- The one that is selected here: "Find an entry" leaves it open which of several, and this is the first of them in the order of the maps, or of all entries the one that has the most in
+common with the target. -/
+def select (all : List Candidate) (target : Target) (isLoading : ByteArray → Bool) (client : Client := {}) : Option Candidate :=
+  if !client.takesLargest then (selections all target isLoading).head?
+  else
+    let ready := all.filter fun c => isLoading c.url
+    (if ready.isEmpty then all else ready).foldl (fun best? c => match best? with | none => some c | some best => if best.isLarger target c then some best else some c) none
 
 /-- Which patches a client has to ask for next, and what may be asked for beside it (§4.3, step 7 to 9). -/
 structure Choice where
@@ -69,6 +101,10 @@ structure Choice where
   others : List ByteArray
   /-- What the client may ask for as well: the patches of the candidates that applying this one leaves of use, in the order in which they would be selected. -/
   optional : List ByteArray
+  /-- What it asks for now, in this order: the addresses of the entry, and those that it wants besides. -/
+  ask : List ByteArray
+  /-- The entries whose patches are applied in this round, of which the first one is `next`. -/
+  pass : List Candidate
 deriving Inhabited
 
 /-- Whether an entry is still of use after a patch (§4.1): not after one that takes all of them, nor after one that takes those of its own table. -/
@@ -78,11 +114,11 @@ def staysOfUse (applied c : Candidate) : Bool := match applied.entry.format.inva
   | .none => true
 
 /-- Some candidates in the order in which step 8 would take them: first those that invalidate others, by §4.4, and then the rest in the order of the maps. -/
-def inOrder (all : List Candidate) (target : Target) (isLoading : ByteArray → Bool) : List Candidate :=
+def inOrder (all : List Candidate) (target : Target) (isLoading : ByteArray → Bool) (client : Client := {}) : List Candidate :=
   let group (i : Invalidation) := all.filter (·.entry.format.invalidation = i)
   let rec go : (fuel : Nat) → List Candidate → List Candidate
     | 0, left => left
-    | fuel + 1, left => match select left target isLoading with
+    | fuel + 1, left => match select left target isLoading client with
       | none => []
       | some c => c :: go fuel (left.filter fun o => o.isSecond ≠ c.isSecond || o.index ≠ c.index)
   let sorted (i : Invalidation) := let own := group i; go own.length own
@@ -94,20 +130,58 @@ def groupOf (all : List Candidate) : List Candidate × Bool :=
   let group (i : Invalidation) := all.filter (·.entry.format.invalidation = i)
   if !(group .full).isEmpty then (group .full, true) else if !(group .partially).isEmpty then (group .partially, true) else (group .none, false)
 
-/-- What is asked for together with an entry that was selected (§4.3, step 9). -/
-def choiceOf (all : List Candidate) (target : Target) (isLoading failed : ByteArray → Bool) (next : Candidate) : Choice :=
-  let optional := (inOrder (all.filter fun c => staysOfUse next c && c.url ≠ next.url && !failed c.url) target isLoading).flatMap (·.entry.urls)
-  { next, others := next.entry.urls.drop 1, optional := optional.filter fun u => !isLoading u }
+/-- The candidates whose patches can all be applied one after the other, for none of them takes the use of another one: one that takes that of all; or for each map one that takes that of the
+map's own, or where there is none all that take none, each address once. They are in the order of step 8. -/
+def together (all : List Candidate) (target : Target) (isLoading : ByteArray → Bool) (client : Client := {}) : List Candidate :=
+  let group (i : Invalidation) := all.filter (·.entry.format.invalidation = i)
+  let own (isSecond : Bool) (i : Invalidation) := (group i).filter (·.isSecond = isSecond)
+  match select (group .full) target isLoading client with
+  | some c => [c]
+  | none =>
+    let first? := select (own false .partially) target isLoading client
+    let second? := select ((own true .partially).filter fun c => first?.all (·.url ≠ c.url)) target isLoading client
+    let plain := (if first?.isNone then own false .none else []) ++ if second?.isNone then own true .none else []
+    plain.foldl (fun kept c => if kept.any (·.url = c.url) then kept else kept ++ [c]) (first?.toList ++ second?.toList)
+
+/-- The addresses of candidates that a client asks for at once: the first patch of each, and then all others in the order of their addresses. -/
+def asksTogether (own : List Candidate) : List ByteArray :=
+  own.map Candidate.url ++ (own.flatMap fun c => c.entry.urls.drop 1).mergeSort fun a b => !(compare b.toList a.toList).isLT
+
+/-- Of some addresses those that were not asked for before, each once. -/
+def unasked (isLoading : ByteArray → Bool) (urls : List ByteArray) : List ByteArray :=
+  (urls.filter fun u => !isLoading u).foldl (fun kept u => if kept.contains u then kept else kept ++ [u]) []
+
+/-- What is asked for together with an entry that was selected (§4.3, step 9), whose patch is applied next, with those of `also` in one pass. -/
+def choiceOf (all : List Candidate) (target : Target) (isLoading failed : ByteArray → Bool) (next : Candidate) (client : Client := {}) (also : List Candidate := []) : Choice :=
+  let pass := next :: also
+  let optional := (inOrder (all.filter fun c => staysOfUse next c && c.url ≠ next.url && !failed c.url) target isLoading client).flatMap (·.entry.urls)
+  let optional := optional.filter fun u => !isLoading u
+  let ask := match client.asksFor with
+    | .nothing => next.entry.urls
+    | .everything => next.entry.urls ++ optional
+    | .together => if pass.all fun c => isLoading c.url then [] else asksTogether (together all target isLoading client)
+  { next, others := next.entry.urls.drop 1, optional, ask := unasked isLoading ask, pass }
 
 /-- Steps 6 to 9 (§4.3): of the patches that invalidate others the one of §4.4, and of those that invalidate nothing the first one. `none` when there is nothing left to do. `failed` are
-patches that couldn't be loaded, which are left out within their group; when a group has no others the extension has failed ("Handle errors"). -/
-def choose (all : List Candidate) (target : Target) (isLoading failed : ByteArray → Bool) : Read (Option Choice) := do
+patches that couldn't be loaded, which are left out within their group; when a group has no others the extension has failed ("Handle errors"). `applied` counts only for a client that keeps the entries of patches that were
+applied. -/
+def choose (all : List Candidate) (target : Target) (isLoading failed : ByteArray → Bool) (client : Client := {}) (applied : ByteArray → Bool := fun _ => false) : Read (Option Choice) := do
   if all.isEmpty then return none
+  if client.keepsApplied then
+    let own := together all target isLoading client
+    let isPlain (c : Candidate) : Bool := c.entry.format.invalidation = .none
+    let next? := match own.find? (!isPlain ·) with
+      | some c => if applied c.url then none else some c
+      | none => none
+    match next?, own.filter fun c => isPlain c && !applied c.url with
+    | some next, _ => return some (choiceOf all target isLoading failed next client)
+    | none, next :: others => return some (choiceOf all target isLoading failed next client (if client.appliesAtOnce then others else []))
+    | none, [] => return none
   let (own, isInvalidating) := groupOf all
   let left := own.filter fun c => !failed c.url
-  let next? := if isInvalidating then select left target isLoading else left.head?
+  let next? := if isInvalidating then select left target isLoading client else left.head?
   let some next := next? | throw "a font that cannot be extended, since none of its patches could be loaded"
-  return some (choiceOf all target isLoading failed next)
+  return some (choiceOf all target isLoading failed next client)
 
 /-! ## The algorithm -/
 
@@ -120,11 +194,13 @@ structure Progress where
   /-- The addresses of the patches that were applied, and of those that could not be loaded. -/
   applied : List ByteArray := []
   failed : List ByteArray := []
-  /-- The addresses that were asked for, which count when one of several patches is selected (§4.4, step 1). -/
+  /-- The addresses that were asked for, in their order, which count when one of several patches is selected (§4.4, step 1). -/
   asked : List ByteArray := []
   /-- How many of the applied ones invalidated others, and how many there were at all. -/
   invalidating : Nat := 0
   total : Nat := 0
+  /-- What its client does otherwise. -/
+  client : Client := {}
 deriving Inhabited
 
 /-- "At most 100 patches which are Partial Invalidation or Full Invalidation. At most 2000 patches of any type" (§4.3, step 9). -/
@@ -142,45 +218,79 @@ def Progress.mayTake (p : Progress) (c : Candidate) : Bool := p.total < mostPatc
 
 /-- One round of "Extend an Incremental Font Subset" (§4.3, steps 2 to 9), up to what has to be loaded. -/
 def Progress.next (p : Progress) (target : Target) : Read (Option Choice) := do
-  let some maps ← mapsOf (← Font.ofFile p.font) | return none
-  let choice? ← choose (candidates maps target p.applied) target p.asked.contains p.failed.contains
+  let some maps ← mapsOf (← Font.ofFile p.font) p.client | return none
+  let all := candidates maps target (if p.client.keepsApplied then [] else p.applied)
+  if let [(_, first), (_, second)] := maps then
+    if !all.isEmpty && first.compatibilityId = second.compatibilityId then throw "two patch maps with the same identifier"
+  let choice? ← choose all target p.asked.contains p.failed.contains p.client p.applied.contains
   let some choice := choice? | return none
   if !p.mayTake choice.next then throw "a font that asks for too many patches"
   return some choice
 
-/-- Steps 9 and 10 (§4.3): the patches of a choice are asked for, those that the client may ask for as well if it is `eager`, and the first one is applied, or remembered as
-one that could not be loaded, after which others can still be tried. -/
-def Progress.add (p : Progress) (choice : Choice) (patch : Loaded) (eager : Bool := false) : Read Progress := do
-  let c := choice.next
-  let p := { p with asked := c.entry.urls ++ (if eager then choice.optional else []) ++ p.asked }
+/-- Step 10 (§4.3): the patch of an entry is applied, or remembered as one that could not be loaded, after which others can still be tried. -/
+def Progress.take (p : Progress) (c : Candidate) (patch : Loaded) : Read Progress := do
   match patch with
   | none => return { p with failed := c.url :: p.failed }
   | some data =>
-    let font ← apply p.font data c.url c.entry.format c.compatibilityId
+    let font ← apply p.font data c.url c.entry.format c.compatibilityId p.client
     return { p with font, applied := c.url :: p.applied, total := p.total + 1, invalidating := p.invalidating + if c.entry.format.invalidation = .none then 0 else 1 }
+
+/-- Whether `gvar` is there and has nothing for any glyph: its places are all the same. -/
+def hasNoVariations (font : ByteArray) : Read Bool := do
+  let f ← Font.ofFile font
+  let some b ← f.table? (.of "gvar") | return false
+  let (count, long) := (← b.u16 12, (← b.u16 14).testBit 0)
+  let at_ (k : Nat) := if long then b.u32 (20 + 4 * k) else b.u16 (20 + 2 * k)
+  return (← at_ 0) = (← at_ count)
+
+/-- Steps 9 and 10 (§4.3): the patches of a choice are asked for, and those of this round are applied, the last one first where there are several, since the first one counts. -/
+def Progress.add (p : Progress) (choice : Choice) (load : ByteArray → Loaded) : Read Progress := do
+  let p := { p with asked := p.asked ++ choice.ask }
+  let p ← choice.pass.foldrM (fun c p => p.take c (load c.url)) p
+  let changesThem (c : Candidate) : Bool := (load c.url).any fun data => match readGlyphKeyed (.ofFile data) with
+    | .ok (_, g) => g.tables.contains (.of "gvar")
+    | .error _ => false
+  if p.client.appliesAtOnce && choice.next.entry.format.invalidation = .none && choice.pass.any changesThem && (← hasNoVariations p.font) then
+    throw "a pass after which no glyph has any variations"
+  return p
+
+/-- What a client still asks for when no patch is left to be applied: one that keeps the entries of the patches that it has applied asks for the other addresses of these. With them another entry can be the one that is
+selected (§4.4, step 1), so it begins again then. -/
+def Progress.last (p : Progress) (target : Target) : Read (List ByteArray) := do
+  if !p.client.keepsApplied then return []
+  let some maps ← mapsOf (← Font.ofFile p.font) p.client | return []
+  return unasked p.asked.contains (asksTogether (together (candidates maps target []) target p.asked.contains p.client))
 
 /-- "Extend an Incremental Font Subset" (§4.3), with something that loads patches: `load` gets the address as it is in the map and gives the bytes, or nothing when
 that failed. Every round applies one patch or drops one that couldn't be loaded. -/
-def extend (load : ByteArray → Loaded) (target : Target) (eager : Bool := false) : (fuel : Nat) → Progress → Progress × Outcome
+def extend (load : ByteArray → Loaded) (target : Target) : (fuel : Nat) → Progress → Progress × Outcome
   | 0, p => (p, .failed (.limit "patches of a font"))
   | fuel + 1, p => match p.next target with
     | .error e => (p, .failed e)
-    | .ok none => (p, .complete)
-    | .ok (some choice) => match p.add choice (load choice.next.url) eager with
+    | .ok none => match p.last target with
       | .error e => (p, .failed e)
-      | .ok p => extend load target eager fuel p
+      | .ok ask =>
+        let p := { p with asked := p.asked ++ ask }
+        if p.client.givesUp && ask.any fun u => (load u).isNone then (p, .failed (.broken "a patch that could not be loaded"))
+        else if ask.isEmpty then (p, .complete)
+        else extend load target fuel p
+    | .ok (some choice) =>
+      if p.client.givesUp && choice.ask.any fun u => (load u).isNone then ({ p with asked := p.asked ++ choice.ask }, .failed (.broken "a patch that could not be loaded"))
+      else match p.add choice load with
+        | .error e => ({ p with asked := p.asked ++ choice.ask }, .failed e)
+        | .ok p => extend load target fuel p
 
 /-- More rounds than there can be: after each of 2,000 patches there can be two new maps of 2^24 entries, and each of these can fail once. -/
 def mostRounds : Nat := (mostPatches + 1) * 2 ^ 25
 
 /-- The whole algorithm for a font. -/
-def extended (load : ByteArray → Loaded) (font : ByteArray) (target : Target) (eager : Bool := false) : ByteArray × Outcome :=
-  let (p, outcome) := extend load target eager mostRounds { font }
+def extended (load : ByteArray → Loaded) (font : ByteArray) (target : Target) (client : Client := {}) : ByteArray × Outcome :=
+  let (p, outcome) := extend load target mostRounds { font, client }
   (p.font, outcome)
 
 /-- "Fully Expand a Font Subset" (§4.7): extended to everything there is. So "a single static font file that contains no further patches to be applied" has no
 entry left that is of use. -/
-def fullyExpanded (load : ByteArray → Loaded) (font : ByteArray) : ByteArray × Outcome := extended load font .everything
+def fullyExpanded (load : ByteArray → Loaded) (font : ByteArray) (client : Client := {}) : ByteArray × Outcome := extended load font .everything client
 
 /-! ## Loading (§4.3, "Load patch file") -/
 

@@ -83,6 +83,31 @@ def names_of_patches : Bool :=
 
 #guard names_of_patches
 
+/-- spec 064 FR25: half of a number below 0 is the next one below, as `floor` says, and towards 0 for the client that Chromium has; one above 0 has the same half for both. -/
+def halves_of_numbers_below_0 : Bool :=
+  let map := writeMap 1 1 (templateOf "a" 128) [{ ids := [.number 5] }, { ids := [.number 3, .number 9] }, { ids := [.number 20, .number 21] }]
+  let numbers (client : Client) := (ok (PatchMap.read (.ofFile map) client)).map fun m => m.entries.map (·.urls)
+  let urls (all : List (List Nat)) := some (all.map (·.map fun n => (Template.expand (.ofFile (templateOf "a" 128)) (.number n)).toOption.getD .empty))
+  -- everything behind the number below 0 is moved with it
+  numbers {} = urls [[5], [3, 9], [20, 21]] && numbers chromium = urls [[5], [4, 10], [21, 22]] &&
+    [-5, -4, -3, -1, 0, 3].map ({} : Client).half = [-3, -2, -2, -1, 0, 1] && [-5, -4, -3, -1, 0, 3].map chromium.half = [-2, -2, -1, 0, 0, 1]
+
+#guard halves_of_numbers_below_0
+
+/-- spec 064 FR25: the order of what is common, for a client that takes the largest: characters, features, then the axes by their names and how long each is; parts that overlap count once. Of equal ones the lower number is first. -/
+def what_is_larger : Bool :=
+  let space (l : List (String × Int × Int)) : List Segment := l.map fun (t, a, b) => ⟨.of t, a, b⟩
+  let one (d : Definition) (index : Nat := 0) (isSecond : Bool := false) : Candidate := { (default : Candidate) with covers := d, index, isSecond }
+  let larger (a b : Candidate) := a.isLarger .everything b
+  let some_ : Definition := { codePoints := .of [1, 2] }
+  larger (one some_) (one { codePoints := .of [9], features := [.of "liga", .of "smcp"] }) && larger (one { some_ with features := [.of "liga"] }) (one { some_ with space := space [("wght", 0, 900)] }) &&
+    ({ space := space [("wght", 0, 10), ("wdth", 5, 5), ("wght", 5, 20)] } : Definition).size = (0, 0, [((Tag.of "wdth").code, 0), ((Tag.of "wght").code, 20)]) &&
+    -- an axis whose name comes later is larger than any length of one before it
+    larger (one { space := space [("wght", 0, 1)] }) (one { space := space [("wdth", 0, 900)] }) && larger (one { space := space [("wdth", 0, 1), ("wght", 0, 1)] }) (one { space := space [("wdth", 0, 1)] }) &&
+    larger (one some_ 2) (one some_ 3) && !larger (one some_ 3 true) (one some_ 2) && larger (one some_ 2 true) (one some_ 2)
+
+#guard what_is_larger
+
 /-- spec 064 FR25: what makes a map no map: another format of the table or of the patches, a child that comes later, an identifier below 0, an axis that ends before it begins, and a
 table that ends too early. -/
 def maps_that_are_refused : Bool :=

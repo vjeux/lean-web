@@ -485,10 +485,12 @@ lean = ["Fonts.Woff.Two", "Fonts.Woff.Wire", "Fonts.Woff.Metadata", "Fonts.Woff.
 
 [ift]
 lean = ["Fonts.Incremental"]
-suites = "none: the text's repository and WPT have no tests of it, and the encoder's own are for its code"
+
+[ift.suites]
+"fonts/ift" = "8 cases of the rows of docs/disagreements.md, each for the text and for Chromium. None is published: the text's repository and WPT have no tests of it, and the encoder's own are for its code"
 
 [ift.comparisons]
-"fonts/ift" = "fonts that the working group's encoder 46bc01c4 cuts into patches, extended for random sets of characters, features and axes, in fontations 47a30161"
+"fonts/ift" = "small fonts in patches of both kinds, with maps of every form that the text allows and some that are wrong, extended for random characters, features and axes, in fontations' `incremental-font-transfer` 0.10.0 as Chromium 159 calls it"
 
 [jpeg]
 # T.83 has test data for T.81, and is sold. What browsers show is libjpeg-turbo's, so its sums and its own decoder are the answers.

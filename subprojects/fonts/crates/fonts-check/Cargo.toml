@@ -7,10 +7,22 @@ license.workspace = true
 repository.workspace = true
 publish.workspace = true
 
+# Fonts in patches with which Chromium does something else than Incremental Font Transfer says.
+[package.metadata.suites.ift]
+runner = "lean-web-fonts"
+inputs = []
+
+# Such fonts that nobody made, in the client that Chromium has: fontations' library with the loop around it.
+[package.metadata.comparisons.ift]
+runner = "lean-web-fonts"
+inputs = ["fontations-ift"]
+refuses = "wrong_answers_about_fonts_are_refused"
+
 [dependencies]
 anyhow.workspace = true
 conformance.workspace = true
 fonts-pages = { path = "../fonts-pages" }
+processors.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true

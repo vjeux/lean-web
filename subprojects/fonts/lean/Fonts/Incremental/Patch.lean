@@ -25,6 +25,17 @@ whole font too: the next patch is made for these bytes, and the text asks for no
 def fontWith (version : Nat) (tables : List (Tag × ByteArray)) : ByteArray :=
   Woff.fontOf version (tables.map fun (tag, data) => { tag, data, checksum := Woff.checksumOf tag data })
 
+/-- The font of some tables as a client leaves it after a patch: with them in their order and as they are, or written as a new one (`Client.writesAnew`). -/
+def Client.fontOf (client : Client) (version : Nat) (tables : List (Tag × ByteArray)) : ByteArray :=
+  if !client.writesAnew then fontWith version tables
+  else
+    let hasCff := tables.any (·.1 = .of "CFF ")
+    let ordered := tables.mergeSort fun a b => optimizedPlace hasCff a.1 ≤ optimizedPlace hasCff b.1
+    -- the four bytes of `head` that make up for the checksum of the rest
+    let with_ (sum : Nat) := ordered.map fun (tag, data) =>
+      if tag = .of "head" && 12 ≤ data.size then (tag, data.extract 0 8 ++ Woff.put32 .empty sum ++ data.extract 12 data.size) else (tag, data)
+    fontWith version (with_ (checksumAdjustment (.ofFile (fontWith version (with_ 0)))))
+
 /-- What a Brotli stream decodes to, no more than so many bytes, with the bytes that both sides know. Of a patch of tables nothing may be behind the stream (§6.2.1,
 step 5), which the text doesn't ask of a patch of glyphs (§6.3.1, step 3). -/
 def decodeStream (stream : Bytes) (most : Nat) (known : ByteArray := .empty) (isWhole : Bool := true) : Read ByteArray := do
@@ -72,7 +83,7 @@ def checkCompatibility (tables : List (Tag × ByteArray)) (own listed : Nat) : R
   unless tables.any fun t => t.1 = .of "IFT " || t.1 = .of "IFTX" do throw "a patch for a font that is not incremental"
 
 /-- "Apply table keyed patch" (§6.2.1). `listed` is the identifier of the patch map that listed the patch. -/
-def applyTableKeyed (font : ByteArray) (patch : ByteArray) (listed : Nat) : Read ByteArray := do
+def applyTableKeyed (font : ByteArray) (patch : ByteArray) (listed : Nat) (client : Client := {}) : Read ByteArray := do
   let f ← Font.ofFile font
   let old ← tablesOf f
   let (id, patches) ← readTableKeyed (.ofFile patch)
@@ -86,7 +97,7 @@ def applyTableKeyed (font : ByteArray) (patch : ByteArray) (listed : Nat) : Read
       | none => throw "a patch for a table that is not there"
     return done ++ [(p.tag, some (← decodeStream p.stream p.maxUncompressedLength known))]
   let kept := old.filter fun t => !changed.any (·.1 = t.1)
-  return fontWith f.sfntVersion (changed.filterMap (fun (tag, data?) => data?.map ((tag, ·))) ++ kept)
+  return client.fontOf f.sfntVersion (changed.filterMap (fun (tag, data?) => data?.map ((tag, ·))) ++ kept)
 
 /-! ## Patches of glyphs (§6.3) -/
 
@@ -194,7 +205,7 @@ def newCharStrings (f : Font) (cff2 : Bool) (charStrings? : Option Nat) (glyphId
   return [(tag, all.foldl (· ++ ·) (putOffsets size (Woff.put8 out size) places))]
 
 /-- "Apply glyph keyed patch" (§6.3.1). `url` is where the patch was, by which the entries for it are removed from the map that listed it. -/
-def applyGlyphKeyed (font : ByteArray) (patch : ByteArray) (url : ByteArray) (listed : Nat) : Read ByteArray := do
+def applyGlyphKeyed (font : ByteArray) (patch : ByteArray) (url : ByteArray) (listed : Nat) (client : Client := {}) : Read ByteArray := do
   let f ← Font.ofFile font
   let old ← tablesOf f
   let (id, patches) ← readGlyphKeyed (.ofFile patch)
@@ -211,14 +222,14 @@ def applyGlyphKeyed (font : ByteArray) (patch : ByteArray) (url : ByteArray) (li
       else pure []
     return done ++ new
   let some (tag, table, _) := maps.find? (·.2.2.compatibilityId = listed) | throw "a patch that no map lists"
-  let changed := changed ++ [(tag, ← removeEntries table url)]
-  return fontWith f.sfntVersion (changed ++ old.filter fun t => !changed.any (·.1 = t.1))
+  let changed := changed ++ [(tag, ← removeEntries table url client)]
+  return client.fontOf f.sfntVersion (changed ++ old.filter fun t => !changed.any (·.1 = t.1))
 
 /-- The patch of an entry, applied (§4.3, step 10). -/
-def apply (font patch url : ByteArray) (format : PatchFormat) (listed : Nat) : Read ByteArray :=
+def apply (font patch url : ByteArray) (format : PatchFormat) (listed : Nat) (client : Client := {}) : Read ByteArray :=
   match format with
-  | .tableKeyed _ => applyTableKeyed font patch listed
-  | .glyphKeyed => applyGlyphKeyed font patch url listed
+  | .tableKeyed _ => applyTableKeyed font patch listed client
+  | .glyphKeyed => applyGlyphKeyed font patch url listed client
 
 /-! ## Making them -/
 

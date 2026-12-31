@@ -285,6 +285,7 @@ dependencies = [
  "anyhow",
  "conformance",
  "fonts-pages",
+ "processors",
  "serde",
  "serde_json",
  "sha2",
