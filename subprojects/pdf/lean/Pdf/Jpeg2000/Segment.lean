@@ -31,6 +31,13 @@ def refuse {α : Type} (part : String) : Reader α := fun s => .error (.wrong �
 def note (part : String) (isWrong : Bool := true) : Reader Unit :=
   if isWrong then modify fun s => { s with faults := ⟨s.pos, .jpeg2000 part⟩ :: s.faults } else pure ()
 
+/-- Bits that T.800 has nothing for. Where CAP names another text, here by its `extension`, that one can give them a meaning (A.5.2/29), and nobody here knows it. Else
+they are ignored, and no encoder should have set them (A.6.1/39, 73, 74). -/
+def reserved (part : String) (extension : Option String) (areSet : Bool) : Reader Unit :=
+  match areSet, extension with
+  | true, some what => throw (.unsupported what)
+  | _, _ => note part areSet
+
 /-- Some bytes as a number, the first one the highest (A.1.3). -/
 def number (count : Nat) : Reader Nat := fun s =>
   if s.pos + count ≤ s.stop then
@@ -129,10 +136,18 @@ def readSize : Reader Size := do
   note "A.5.1" (0 < (← left))
   return { capabilities, x, y, xo, yo, xt, yt, xto, yto, components }
 
-/-- What CAP says beside that (A.5.2): which of 32 parts of the standard a decoder needs, each with a number of its own. -/
+/-- What CAP says beside that (A.5.2): which of 32 parts of the standard a decoder needs, each with a number of its own, and nothing behind them (A.5.2/13). -/
 def readCapabilities : Reader (List (Nat × Nat)) := do
   let all ← number 4
-  ((List.range 32).filter fun i => all.testBit (31 - i)).mapM fun i => return (i + 1, ← number 2)
+  let own ← ((List.range 32).filter fun i => all.testBit (31 - i)).mapM fun i => return (i + 1, ← number 2)
+  note "A.5.2" (0 < (← left))
+  return own
+
+/-- What a stream needs beside T.800, by the parts of the standard that CAP names. The number of T.814 there is 15 (T.803, 6.4). -/
+def textOf (parts : List Nat) : Option String :=
+  if parts.isEmpty then none
+  else if parts = [15] then some "JPEG 2000 with high throughput (ITU-T T.814)"
+  else some s!"JPEG 2000 with what its parts {parts} have beside ITU-T T.800 (A.5.2)"
 
 /-- PRF (A.5.3): the number of a profile that has no place in `Rsiz`, in words of 16 bits, the lowest one first. -/
 def readProfile : Reader Nat := do

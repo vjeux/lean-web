@@ -286,9 +286,14 @@ def groups {α : Type} (count : Nat) : (fuel : Nat) → List α → List (List �
   | 0, _ => []
   | fuel + 1, all => if all.isEmpty then [] else all.take count :: groups count fuel (all.drop count)
 
-/-- Pieces behind each other in segments that are numbered (A.7.2 to A.7.5), a few in each. -/
-def numbered (marker : Marker) (pieces : List ByteArray) : ByteArray :=
-  joinAll <| (groups (pieces.length / 200 + 3) (pieces.length + 1) pieces).zipIdx.map fun (own, i) => segment marker (be i 1 :: own)
+/-- Pieces behind each other in segments that are numbered (A.7.2 to A.7.5), a few in each. One with fewer than `least` bytes has those of the next one, too, for no segment
+is shorter than its table says: that of PPM can't be shorter than 7 bytes (table A.38), also where it only goes on with what the one before it began. -/
+def numbered (marker : Marker) (pieces : List ByteArray) (least : Nat := 1) : ByteArray :=
+  let all := (groups (pieces.length / 200 + 3) (pieces.length + 1) pieces).map joinAll
+  let all := all.foldr (init := []) fun own rest => match rest with
+    | next :: rest => if own.size < least || next.size < least then (own ++ next) :: rest else own :: next :: rest
+    | [] => [own]
+  joinAll <| all.zipIdx.map fun (own, i) => segment marker [be i 1, own]
 
 /-- A codestream: its samples are whole planes of the components. The parts of all tiles stand between each other (B.11). -/
 def codestream (plan : Plan) (planes : Array (Array Int)) : ByteArray :=
@@ -332,7 +337,7 @@ def codestream (plan : Plan) (planes : Array (Array Int)) : ByteArray :=
     be lengths.size 1 ++ lengths
   joinAll <| [be (codeOf .SOC) 2, sizeSegment plan.size, main, plan.others,
     if plan.saysParts then segment .TLM ([be 0 1, be 0x60 1] ++ written.map fun (t, length, _) => be t 2 ++ be length 4) else .empty,
-    if plan.saysAllPackets then numbered .PLM all else .empty, if plan.headersIn = 2 then numbered .PPM packed else .empty] ++
+    if plan.saysAllPackets then numbered .PLM all else .empty, if plan.headersIn = 2 then numbered .PPM packed (least := 4) else .empty] ++
     written.map (·.2.2) ++ [be (codeOf .EOC) 2]
 
 /-! ## Files (annex I) -/

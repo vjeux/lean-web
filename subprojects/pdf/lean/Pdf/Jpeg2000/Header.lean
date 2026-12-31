@@ -40,17 +40,18 @@ structure Coding where
   precincts : Option (List (Nat × Nat)) := none
 deriving Repr, DecidableEq, Inhabited
 
-/-- What stands behind the coding style, for a component (table A.15), and for tables A.18 to A.21 the values in it. -/
-def readCoding (hasPrecincts : Bool) : Reader Coding := do
+/-- What stands behind the coding style, for a component (table A.15), and for tables A.18 to A.21 the values in it. The upper four bits for the size of
+a block are none of its value: they have to be 0, and a decoder ignores them (A.1.3/15, 16; table A.18). So it does with the upper two of the style, but where
+the stream needs another text, whose coder has blocks of its own there. -/
+def readCoding (extension : Option String) (hasPrecincts : Bool) : Reader Coding := do
   let levels ← number 1
   if 32 < levels then refuse "A.6.1"
-  let xcb := (← number 1) + 2
-  let ycb := (← number 1) + 2
+  let (wide, high) := (← number 1, ← number 1)
+  note "A.1.3" (16 ≤ wide || 16 ≤ high)
+  let (xcb, ycb) := (wide % 16 + 2, high % 16 + 2)
   if 10 < xcb || 10 < ycb || 12 < xcb + ycb then refuse "A.6.1"
   let style ← number 1
-  -- The coder of T.814, which says so in a CAP segment, has blocks of its own here.
-  if style.testBit 6 then throw (.unsupported "JPEG 2000 with high throughput (ITU-T T.814)")
-  note "A.6.1" (style.testBit 7)
+  reserved "A.6.1" extension (64 ≤ style)
   let isReversible ← match ← number 1 with
     | 0 => pure false
     | 1 => pure true
@@ -97,9 +98,9 @@ structure Style where
   coding : Coding
 deriving Repr, DecidableEq, Inhabited
 
-def readStyle : Reader Style := do
+def readStyle (extension : Option String) : Reader Style := do
   let style ← number 1
-  note "A.6.1" (8 ≤ style)
+  reserved "A.6.1" extension (8 ≤ style)
   let progression ← readProgression
   let layers ← number 2
   if layers = 0 then refuse "A.6.1"
@@ -109,7 +110,7 @@ def readStyle : Reader Style := do
     | _ => refuse "A.6.1"
   return {
     marksPackets := style.testBit 1, marksHeaders := style.testBit 2, progression, layers, isTransformed
-    coding := ← readCoding (style.testBit 0) }
+    coding := ← readCoding extension (style.testBit 0) }
 
 /-- Which component a segment is about: one byte, or two where there are more than 256 of them. -/
 def readComponent (count : Nat) (part : String) : Reader Nat := do
@@ -117,17 +118,19 @@ def readComponent (count : Nat) (part : String) : Reader Nat := do
   if own < count then return own else refuse part
 
 /-- COC (A.6.2). -/
-def readComponentStyle (count : Nat) : Reader (Nat × Coding) := do
+def readComponentStyle (extension : Option String) (count : Nat) : Reader (Nat × Coding) := do
   let component ← readComponent count "A.6.2"
   let style ← number 1
   note "A.6.2" (2 ≤ style)
-  return (component, ← readCoding (style.testBit 0))
+  return (component, ← readCoding extension (style.testBit 0))
 
 /-- RGN (A.6.3): by how many bits the coefficients of a region stand above the others (annex H). -/
 def readRegion (count : Nat) : Reader (Nat × Nat) := do
   let component ← readComponent count "A.6.3"
   if (← number 1) ≠ 0 then refuse "A.6.3"
-  return (component, ← number 1)
+  let shift ← number 1
+  note "A.6.3" (0 < (← left))
+  return (component, shift)
 
 /-! ## Quantization (A.6.4, A.6.5) -/
 
@@ -225,14 +228,16 @@ def packetLengths (data : ByteArray) : List Nat :=
     if byte.toNat < 128 then (value :: all, 0) else (all, value)
   all.reverse
 
-/-- What stands behind each other in several parts, each behind a number that says how long it is (PLM and PPM: A.7.2, A.7.4). -/
-def counted (data : ByteArray) (bytes : Nat) : (fuel pos : Nat) → List ByteArray
-  | 0, _ => []
+/-- What stands behind each other in several parts, each behind a number that says how long it is (PLM and PPM: A.7.2, A.7.4), and whether they are over exactly where
+the data are. -/
+def counted (data : ByteArray) (bytes : Nat) : (fuel pos : Nat) → List ByteArray × Bool
+  | 0, _ => ([], false)
   | fuel + 1, pos =>
-    if data.size < pos + bytes then []
+    if data.size < pos + bytes then ([], pos = data.size)
     else
       let count := bytes.fold (init := 0) fun i _ value => 256 * value + (data[pos + i]?.getD 0).toNat
-      data.extract (pos + bytes) (pos + bytes + count) :: counted data bytes fuel (pos + bytes + count)
+      let (rest, isWhole) := counted data bytes fuel (pos + bytes + count)
+      (data.extract (pos + bytes) (pos + bytes + count) :: rest, isWhole)
 
 /-! ## A header (A.3) -/
 
@@ -255,6 +260,9 @@ structure Settings where
   /-- COM (A.9.2): what a comment is made of, and its bytes. -/
   comments : List (Nat × ByteArray) := []
   capabilities : List (Nat × Nat) := []
+  /-- Whether `Rsiz` says that CAP names what a decoder needs (A.5.1, table A.10), and the text that it names. -/
+  isExtended : Bool := false
+  extension : Option String := none
   profile : Option Nat := none
   /-- The markers that T.800 does not have, whose segments were passed over (A.1). -/
   unknown : List Nat := []
@@ -274,13 +282,17 @@ def readSegment (count : Nat) (marker : Marker) (all : Settings) : Reader Settin
   | .CAP =>
     once "A.5.2"
     note "A.5.2" (all.markers.length ≠ 1)
-    return { all with capabilities := ← readCapabilities }
+    let own ← readCapabilities
+    let extension := textOf (own.map (·.1))
+    -- A decoder without what is named here can't decode the stream (A.5.1/14, 48; A.5.2/31).
+    if let (true, some what) := (all.isExtended, extension) then throw (.unsupported what)
+    return { all with capabilities := own, extension }
   | .PRF =>
     once "A.5.3"
     note "A.5.3" (all.markers.any fun own => own ≠ .PRF && own ≠ .CAP)
     return { all with profile := some (← readProfile) }
-  | .COD => once "A.6.1"; return { all with style := some (← readStyle) }
-  | .COC => return { all with codings := ← addFor all.codings (← readComponentStyle count) "A.6.2" }
+  | .COD => once "A.6.1"; return { all with style := some (← readStyle all.extension) }
+  | .COC => return { all with codings := ← addFor all.codings (← readComponentStyle all.extension count) "A.6.2" }
   | .RGN => return { all with regions := ← addFor all.regions (← readRegion count) "A.6.3" }
   | .QCD => once "A.6.4"; return { all with quantization := some (← readQuantization) }
   | .QCC =>
@@ -303,6 +315,25 @@ def readSegment (count : Nat) (marker : Marker) (all : Settings) : Reader Settin
     return { all with comments := (kind, s.data.extract s.pos s.stop) :: all.comments }
   | _ => return all
 
+/-- How long a segment can be, by the table of its section. -/
+def lengthIn : Marker → Option (Parameter × String)
+  | .CAP => some (.Lcap, "A.5.2")
+  | .PRF => some (.Lprf, "A.5.3")
+  | .COD => some (.Lcod, "A.6.1")
+  | .COC => some (.Lcoc, "A.6.2")
+  | .RGN => some (.Lrgn, "A.6.3")
+  | .QCD => some (.Lqcd, "A.6.4")
+  | .QCC => some (.Lqcc, "A.6.5")
+  | .POC => some (.Lpoc, "A.6.6")
+  | .TLM => some (.Ltlm, "A.7.1")
+  | .PLM => some (.Lplm, "A.7.2")
+  | .PLT => some (.Lplt, "A.7.3")
+  | .PPM => some (.Lppm, "A.7.4")
+  | .PPT => some (.Lppt, "A.7.5")
+  | .CRG => some (.Lcrg, "A.9.1")
+  | .COM => some (.Lcom, "A.9.2")
+  | _ => none
+
 /-- The markers that no list of segments has: they begin and end the parts of a codestream, or stand among the packets (A.3, A.8). -/
 def outside : List Marker := [.SOC, .SOT, .SOD, .EOC, .SIZ, .SOP, .EPH]
 
@@ -322,6 +353,7 @@ def readSettings (count : Nat) (isMain : Bool) (ends : List Marker) : (fuel : Na
         if (if isMain then need.1 else need.2) = .notAllowed || outside.contains marker then refuse "A.2"
       let length ← number 2
       if length < 2 then refuse "A.1"
+      if let some (parameter, part) := marker.bind lengthIn then note part (!parameter.allows length)
       let all ← within (length - 2) <| match marker with
         | some marker => readSegment count marker all
         | none => pure { all with unknown := code :: all.unknown }

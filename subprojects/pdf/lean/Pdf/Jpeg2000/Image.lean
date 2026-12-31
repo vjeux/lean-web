@@ -83,18 +83,19 @@ def defined (header : FileHeader) (planes : Array Plane) : Except Stop (Array Ch
   return own.toArray
 
 /-- What else holds for the channels of an image, by their definitions and the space that the first color specification names (I.5.3.6, table I.10): the values of
-opacity have no sign, and those of a color none in the spaces of T.800. No two channels are the same thing, no color has opacity of both kinds, and none is a color that
-the space doesn't have. -/
+opacity have no sign, and those of a color none in the spaces of T.800. No two channels are the same thing, and none is a color that the space doesn't have. No color has
+opacity twice, be it of both kinds or once for itself and once with the image as a whole (I.5.3.6/45, 65). -/
 def channelsAgree (channels : Array ChannelPlane) (colors : List ColorSpecification) : Bool :=
   let all := channels.toList.filter fun own => own.kind ≠ 65535 && own.association ≠ 65535
   let areOnce := (all.map fun own => (own.kind, own.association)).eraseDups.length = all.length
   let isOpacity (own : ChannelPlane) : Bool := own.kind = 1 || own.kind = 2
-  let hasOneKind := all.all fun own => own.kind ≠ 1 || all.all fun other => other.kind ≠ 2 || other.association ≠ own.association
+  let opaque_ := (all.filter isOpacity).map (·.association)
+  let hasOne := opaque_.length ≤ 1 || (!opaque_.contains 0 && opaque_.eraseDups.length = opaque_.length)
   let count := match (colors.head?.map (·.method)) with
     | some (.enumerated 17) => some 1
     | some (.enumerated 16) | some (.enumerated 18) => some 3
     | _ => none
-  areOnce && hasOneKind && all.all fun own =>
+  areOnce && hasOne && all.all fun own =>
     let isSigned := own.plane.component.isSigned
     if isOpacity own then !isSigned else own.kind ≠ 0 || count.all fun count => !isSigned && 1 ≤ own.association && own.association ≤ count
 

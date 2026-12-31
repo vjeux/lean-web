@@ -36,7 +36,7 @@ deriving Inhabited
 
 /-- A tile-part from behind its first marker on (A.4.2), whose length counts from that marker. The last one can leave its length open, and then has
 all data up to the end. What is cut off is taken as far as it goes (B.11). -/
-def readTilePart (components : Nat) : Reader TilePart := do
+def readTilePart (components : Nat) (extension : Option String) : Reader TilePart := do
   let start := (← get).pos - 2
   let length ← parameter .Lsot 2 "A.4.2"
   let _ := length
@@ -46,7 +46,7 @@ def readTilePart (components : Nat) : Reader TilePart := do
   let count ← number 1
   note "A.4.2" (0 < count && count ≤ index)
   let s ← get
-  let (settings, _) ← readSettings components false [.SOD] s.data.size {}
+  let (settings, _) ← readSettings components false [.SOD] s.data.size { extension }
   let s ← get
   let ends := if psot = 0 then
       -- Up to the marker that ends the codestream, if it is there.
@@ -61,15 +61,15 @@ def readTilePart (components : Nat) : Reader TilePart := do
            place := s.pos }
 
 /-- The tile-parts, each behind the marker that begins it. Where the data are over before their end is said, what is there counts (A.4.4). -/
-def readTileParts (components : Nat) : (fuel : Nat) → List TilePart → Reader (List TilePart × Bool)
+def readTileParts (components : Nat) (extension : Option String) : (fuel : Nat) → List TilePart → Reader (List TilePart × Bool)
   | 0, all => return (all.reverse, false)
   | fuel + 1, all => do
-    let part ← readTilePart components
+    let part ← readTilePart components extension
     if (← left) < 2 then
       note "A.4.4"
       return ((part :: all).reverse, false)
     match markerOf? (← number 2) with
-    | some .SOT => readTileParts components fuel (part :: all)
+    | some .SOT => readTileParts components extension fuel (part :: all)
     | some .EOC => return ((part :: all).reverse, true)
     | _ =>
       note "A.4.3"
@@ -82,10 +82,10 @@ def readCodestream : Reader Codestream := do
   let length ← parameter .Lsiz 2 "A.5.1"
   let size ← within (length - 2) readSize
   let components := size.components.size
-  let (main, _) ← readSettings components true [.SOT] (← get).data.size {}
+  let (main, _) ← readSettings components true [.SOT] (← get).data.size { isExtended := size.capabilities.testBit 14 }
   if main.style.isNone then refuse "A.6.1"
   if main.quantization.isNone then refuse "A.6.4"
-  let (parts, isWhole) ← readTileParts components (← get).data.size []
+  let (parts, isWhole) ← readTileParts components main.extension (← get).data.size []
   return { size, main, parts, isWhole, faults := (← get).faults.reverse }
 
 /-! ## What holds for a tile (A.6) -/
@@ -98,6 +98,13 @@ structure Choice where
   shift : Nat := 0
 deriving Repr, DecidableEq, Inhabited
 
+/-- A tile-part among the data of its tile: where these end there, and the lengths of its packets if they are said, with the section of the segments that say
+them (A.7.2, A.7.3). -/
+structure PartOfTile where
+  ends : Nat
+  lengths : Option (String × List Nat) := none
+deriving Repr, Inhabited
+
 /-- What a tile is: its settings, the headers of its packets if they stand apart, and its data in their pieces. -/
 structure Tile where
   index : Nat
@@ -109,8 +116,11 @@ structure Tile where
   data : ByteArray
   /-- Where the data begin in the codestream, for what is wrong with them. -/
   place : Nat
-  /-- The lengths of its packets, if they are said (A.7.2, A.7.3). -/
-  lengths : List Nat := []
+  parts : List PartOfTile := []
+  /-- From where on in the data of the tile the packets of each order in `changes` can stand, for no order is said behind its first packet (A.6.6). -/
+  begins : List Nat := []
+  /-- The section of the segments that have the headers, where they stand apart. -/
+  headersPart : String := "A.7.5"
 deriving Inhabited
 
 /-- What goes before what: the segment for the component in the tile's own header, then the one for all components there, and then those of the
@@ -125,7 +135,14 @@ def packedInMain (main : Settings) : Option (List ByteArray) :=
   if main.packed.isEmpty then none
   else
     let all := joined main.packed
-    some (counted all 4 (all.size + 1) 0)
+    some (counted all 4 (all.size + 1) 0).1
+
+/-- The lengths of the packets of each tile-part, where the main header has all of them (A.7.2). -/
+def lengthsInMain (main : Settings) : Option (List ByteArray) :=
+  if main.lengths.isEmpty then none
+  else
+    let all := joined main.lengths
+    some (counted all 1 (all.size + 1) 0).1
 
 /-- The segments that only the first part of a tile can have (A.6.1 to A.6.5). -/
 def onlyFirst : List Marker := [.COD, .COC, .RGN, .QCD, .QCC]
@@ -151,12 +168,16 @@ def tileOf (stream : Codestream) (index : Nat) : Except Fault Tile := do
   let headers := match packed with
     | some packed => some (own.foldl (init := .empty) fun all (_, i) => all ++ packed.getD i .empty)
     | none => if inTile then some (own.foldl (init := .empty) fun all (part, _) => all ++ joined part.settings.packed) else none
-  let ofMain := joined stream.main.lengths
-  let lengths := own.flatMap fun (part, i) =>
-    if part.settings.lengths.isEmpty then packetLengths ((counted ofMain 1 (ofMain.size + 1) 0).getD i .empty)
-    else packetLengths (joined part.settings.lengths)
+  -- PLT is about the packets of its own part, and PLM has an entry for each part of the codestream.
+  let ofMain := lengthsInMain stream.main
+  let (parts, begins, _) := own.foldl (init := (([] : List PartOfTile), ([] : List (List Nat)), 0)) fun (parts, begins, place) (part, i) =>
+    let lengths := if part.settings.lengths.isEmpty then ofMain.map fun all => ("A.7.2", packetLengths (all.getD i .empty))
+      else some ("A.7.3", packetLengths (joined part.settings.lengths))
+    let ends := place + part.data.size
+    ({ ends, lengths } :: parts, ((part.settings.changes.getD []).map fun _ => place) :: begins, ends)
   return {
-    index, style, choices := choices.toArray, headers, lengths
+    index, style, choices := choices.toArray, headers, parts := parts.reverse, begins := begins.reverse.flatten
+    headersPart := if packed.isSome then "A.7.4" else "A.7.5"
     changes := if changes.isEmpty then stream.main.changes else some changes.flatten
     data := own.foldl (init := .empty) fun all (part, _) => all ++ part.data
     place := first.place }
@@ -166,19 +187,26 @@ nobody here knows; what it can say in the fields of T.800's own segments is refu
 def needsMore (stream : Codestream) : Bool :=
   stream.size.capabilities.testBit 15 && (stream.main.unknown ≠ [] || stream.parts.any (·.settings.unknown ≠ []))
 
-/-- What else a codestream says of itself has to agree with what it is: the number of a tile's parts, each time that it is said (A.4.2), the
-lengths of the tile-parts in front of them all (A.7.1), and a profile, which `Rsiz` says or PRF, but not both (A.5.3). It changes nothing in the image. -/
+/-- What else a codestream says of itself has to agree with what it is, and changes nothing in the image. A stream of which not all is there has it said once
+(A.4.4), and then nothing is said of the parts that it lacks. -/
 def disagreements (stream : Codestream) : List Fault :=
-  let counts := stream.parts.filter fun part =>
-    part.count.any (· ≠ (stream.parts.filter (·.tile = part.tile)).length)
-  let said := ((stream.main.tileParts.mergeSort fun a b => a.1 ≤ b.1).flatMap (·.2)).zipIdx
-  let others := said.filter fun ((tile, length), i) =>
-    match stream.parts[i]? with
+  let { size, main, parts, isWhole, faults := _ } := stream
+  let says (part : String) (isWrong : Bool) : List Fault := if isWrong then [⟨0, .jpeg2000 part⟩] else []
+  -- The number of a tile's parts, each time that it is said (A.4.2).
+  let counts := parts.any fun part => part.count.any (· ≠ (parts.filter (·.tile = part.tile)).length)
+  -- The lengths of the tile-parts in front of them all, one for each (A.7.1).
+  let said := (main.tileParts.mergeSort fun a b => a.1 ≤ b.1).flatMap (·.2)
+  let measures := said.length ≠ parts.length || (said.zip parts).zipIdx.any fun (((tile, length), part), i) =>
     -- Without its number the tile is the next one.
-    | some part => tile.getD i ≠ part.tile || length ≠ part.length
-    | none => true
-  (if counts.isEmpty || !stream.isWhole then [] else [⟨0, .jpeg2000 "A.4.2"⟩]) ++
-    (if others.isEmpty || !stream.isWhole then [] else [⟨0, .jpeg2000 "A.7.1"⟩]) ++
-    if stream.main.profile.isSome && stream.size.capabilities < 4095 then [⟨0, .jpeg2000 "A.5.3"⟩] else []
+    tile.getD i ≠ part.tile || length ≠ part.length
+  -- The lengths of all packets and their headers in the main header have an entry for each tile-part (A.7.2, A.7.4).
+  let entries (pieces : List Piece) (bytes : Nat) : Bool :=
+    let all := joined pieces
+    let (own, isRight) := counted all bytes (all.size + 1) 0
+    !isRight || own.length ≠ parts.length
+  says "A.4.2" (isWhole && counts) ++ says "A.7.1" (isWhole && main.tileParts ≠ [] && measures) ++
+    says "A.7.2" (isWhole && main.lengths ≠ [] && entries main.lengths 1) ++ says "A.7.4" (isWhole && main.packed ≠ [] && entries main.packed 4) ++
+    -- A profile, which `Rsiz` says or PRF, but not both (A.5.3), and CAP, which is there if `Rsiz` says so (A.5.2).
+    says "A.5.3" (main.profile.isSome && size.capabilities < 4095) ++ says "A.5.2" (size.capabilities.testBit 14 && !main.markers.contains .CAP)
 
 end Pdf.Jpeg2000

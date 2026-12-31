@@ -399,8 +399,8 @@ A.1.3/11 Pdf.Jpeg2000.readSettings
 A.1.3/12 Pdf.Jpeg2000.readSettings
 A.1.3/13 reader
 A.1.3/14 reader
-A.1.3/15 Pdf.Jpeg2000.readStyle, Pdf.Jpeg2000.readCoding
-A.1.3/16 Pdf.Jpeg2000.readStyle, Pdf.Jpeg2000.readCoding
+A.1.3/15 Pdf.Jpeg2000.readStyle, Pdf.Jpeg2000.readCoding, Pdf.Jpeg2000.reserved
+A.1.3/16 Pdf.Jpeg2000.readStyle, Pdf.Jpeg2000.readCoding, Pdf.Jpeg2000.reserved
 A.1.3/17 reader
 A.1.3/18 reader
 A.1.4/1 reader
@@ -543,7 +543,7 @@ A.5.1/9 Pdf.Jpeg2000.Gen.markers
 A.5.1/10 head
 A.5.1/11 Pdf.Jpeg2000.readSize
 A.5.1/12 Pdf.Jpeg2000.readSize
-A.5.1/14 Pdf.Jpeg2000.needsMore
+A.5.1/14 Pdf.Jpeg2000.readSegment, Pdf.Jpeg2000.needsMore
 A.5.1/15 Pdf.Jpeg2000.readSize, Pdf.Jpeg2000.Size
 A.5.1/16 Pdf.Jpeg2000.readSize, Pdf.Jpeg2000.Size
 A.5.1/17 Pdf.Jpeg2000.readSize, Pdf.Jpeg2000.Size
@@ -571,7 +571,7 @@ A.5.1/43 out it is for whoever writes a file, and a reader takes any
 A.5.1/44 out it is for whoever writes a file, and a reader takes any
 A.5.1/45 out it is for whoever writes a file, and a reader takes any
 A.5.1/46 Pdf.Jpeg2000.needsMore
-A.5.1/48 Pdf.Jpeg2000.needsMore
+A.5.1/48 Pdf.Jpeg2000.readCodestream, Pdf.Jpeg2000.readSegment, Pdf.Jpeg2000.disagreements
 A.5.1/49 Pdf.Jpeg2000.needsMore
 A.5.1/50 out it is for whoever writes a file, and a reader takes any
 A.5.1/51 head
@@ -581,13 +581,14 @@ A.5.1/55 reader
 A.5.2/1 Pdf.Jpeg2000.readCapabilities
 A.5.2/2 Pdf.Jpeg2000.readSegment
 A.5.2/3 Pdf.Jpeg2000.readSegment
-A.5.2/4 reader
+A.5.2/4 Pdf.Jpeg2000.readCodestream, Pdf.Jpeg2000.disagreements
 A.5.2/6 head
 A.5.2/8 head
 A.5.2/9 Pdf.Jpeg2000.Gen.markers
 A.5.2/10 head
 A.5.2/11 Pdf.Jpeg2000.readCapabilities
 A.5.2/12 Pdf.Jpeg2000.readCapabilities
+A.5.2/13 Pdf.Jpeg2000.readCapabilities, Pdf.Jpeg2000.lengthIn
 A.5.2/14 Pdf.Jpeg2000.readCapabilities
 A.5.2/15 Pdf.Jpeg2000.readCapabilities
 A.5.2/16 Pdf.Jpeg2000.readCapabilities
@@ -602,7 +603,7 @@ A.5.2/27 Pdf.Jpeg2000.readCapabilities
 A.5.2/28 Pdf.Jpeg2000.readCapabilities
 A.5.2/29 Pdf.Jpeg2000.readCapabilities
 A.5.2/30 Pdf.Jpeg2000.readCapabilities
-A.5.2/31 Pdf.Jpeg2000.readCapabilities
+A.5.2/31 Pdf.Jpeg2000.readSegment, Pdf.Jpeg2000.textOf
 A.5.3/1 Pdf.Jpeg2000.readProfile
 A.5.3/2 reader
 A.5.3/3 Pdf.Jpeg2000.disagreements
@@ -655,7 +656,7 @@ A.6.1/35 head
 A.6.1/36 head
 A.6.1/37 Pdf.Jpeg2000.readStyle, Pdf.Jpeg2000.readCoding, Pdf.Jpeg2000.levelsOf, Pdf.Jpeg2000.passMarker, Pdf.Jpeg2000.readPacket
 A.6.1/38 Pdf.Jpeg2000.readStyle
-A.6.1/39 Pdf.Jpeg2000.readStyle
+A.6.1/39 Pdf.Jpeg2000.readStyle, Pdf.Jpeg2000.reserved
 A.6.1/40 out it is for whoever writes a file, and a reader takes any
 A.6.1/41 reader
 A.6.1/42 head
@@ -680,7 +681,7 @@ A.6.1/68 Pdf.Jpeg2000.readCoding
 A.6.1/69 head
 A.6.1/70 head
 A.6.1/72 Pdf.Jpeg2000.readCoding
-A.6.1/73 Pdf.Jpeg2000.readCoding
+A.6.1/73 Pdf.Jpeg2000.readCoding, Pdf.Jpeg2000.reserved
 A.6.1/74 out it is for whoever writes a file, and a reader takes any
 A.6.1/75 reader
 A.6.1/76 head
@@ -737,13 +738,14 @@ A.6.3/9 head
 A.6.3/11 head
 A.6.3/12 Pdf.Jpeg2000.Gen.markers
 A.6.3/13 head
-A.6.3/14 Pdf.Jpeg2000.readRegion
+A.6.3/14 Pdf.Jpeg2000.readRegion, Pdf.Jpeg2000.lengthIn
 A.6.3/15 Pdf.Jpeg2000.readComponent
 A.6.3/16 Pdf.Jpeg2000.readComponent
 A.6.3/17 Pdf.Jpeg2000.readRegion
 A.6.3/18 Pdf.Jpeg2000.readRegion
 A.6.3/19 Pdf.Jpeg2000.readRegion
 A.6.3/20 head
+A.6.3/22 Pdf.Jpeg2000.readRegion, Pdf.Jpeg2000.lengthIn
 A.6.3/24 head
 A.6.3/25 head
 A.6.3/26 Pdf.Jpeg2000.readRegion
@@ -773,13 +775,14 @@ A.6.4/25 Pdf.Jpeg2000.readQuantization
 A.6.4/26 Pdf.Jpeg2000.readQuantization, Pdf.Jpeg2000.stepOf
 A.6.4/27 Pdf.Jpeg2000.stepOf
 A.6.4/28 head
+A.6.4/30 Pdf.Jpeg2000.readQuantization, Pdf.Jpeg2000.lengthIn
 A.6.4/31 head
 A.6.4/35 Pdf.Jpeg2000.readQuantization, Pdf.Jpeg2000.Quantization, Pdf.Jpeg2000.Steps
-A.6.4/36 head
+A.6.4/36 Pdf.Jpeg2000.Choice.hasItsSteps
 A.6.4/37 head
 A.6.4/38 Pdf.Jpeg2000.readQuantization; issue jpeg2000-tables-and-numbers
 A.6.4/40 Pdf.Jpeg2000.readQuantization
-A.6.4/41 head
+A.6.4/41 Pdf.Jpeg2000.Choice.hasItsSteps
 A.6.4/42 head
 A.6.4/43 Pdf.Jpeg2000.readQuantization
 A.6.4/46 Pdf.Jpeg2000.readQuantization
@@ -810,6 +813,7 @@ A.6.5/28 Pdf.Jpeg2000.readQuantization
 A.6.5/29 Pdf.Jpeg2000.readQuantization
 A.6.5/30 Pdf.Jpeg2000.readQuantization
 A.6.5/31 head
+A.6.5/33 Pdf.Jpeg2000.readQuantization, Pdf.Jpeg2000.lengthIn
 A.6.6/1 Pdf.Jpeg2000.Change
 A.6.6/2 Pdf.Jpeg2000.Gen.markers
 A.6.6/3 Pdf.Jpeg2000.readSegment
@@ -820,7 +824,7 @@ A.6.6/7 Pdf.Jpeg2000.changesOf, Pdf.Jpeg2000.tileOf
 A.6.6/8 Pdf.Jpeg2000.changesOf, Pdf.Jpeg2000.tileOf
 A.6.6/9 Pdf.Jpeg2000.changesOf, Pdf.Jpeg2000.tileOf
 A.6.6/10 Pdf.Jpeg2000.readPackets
-A.6.6/11 Pdf.Jpeg2000.tileOf
+A.6.6/11 Pdf.Jpeg2000.tileOf, Pdf.Jpeg2000.readPackets
 A.6.6/12 Pdf.Jpeg2000.readSegment
 A.6.6/13 head
 A.6.6/15 head
@@ -863,7 +867,7 @@ A.7/8 Pdf.Jpeg2000.readTilePart
 A.7/9 head
 A.7/10 Pdf.Jpeg2000.Gen.markers
 A.7/11 Pdf.Jpeg2000.Gen.markers
-A.7/12 Pdf.Jpeg2000.packetLengths, Pdf.Jpeg2000.Packets.agree
+A.7/12 Pdf.Jpeg2000.packetLengths, Pdf.Jpeg2000.areLengths
 A.7/14 head
 A.7.1/1 Pdf.Jpeg2000.disagreements
 A.7.1/2 Pdf.Jpeg2000.disagreements
@@ -892,6 +896,7 @@ A.7.1/26 reader
 A.7.1/27 Pdf.Jpeg2000.readTilePartLength, Pdf.Jpeg2000.disagreements
 A.7.1/28 Pdf.Jpeg2000.readTilePartLength, Pdf.Jpeg2000.disagreements
 A.7.1/29 head
+A.7.1/31 Pdf.Jpeg2000.readTilePartLengths, Pdf.Jpeg2000.lengthIn
 A.7.1/33 head
 A.7.1/34 head
 A.7.1/35 Pdf.Jpeg2000.readTilePartLengths, Pdf.Jpeg2000.disagreements
@@ -918,11 +923,12 @@ A.7.2/20 out it is for whoever writes a file, and a reader takes any
 A.7.2/21 reader
 A.7.2/22 reader
 A.7.2/23 Pdf.Jpeg2000.packetLengths
-A.7.2/24 Pdf.Jpeg2000.readPacket, Pdf.Jpeg2000.Packets.agree
-A.7.2/25 Pdf.Jpeg2000.readPacket, Pdf.Jpeg2000.Packets.agree
+A.7.2/24 Pdf.Jpeg2000.readPacket, Pdf.Jpeg2000.areLengths
+A.7.2/25 Pdf.Jpeg2000.readPacket, Pdf.Jpeg2000.areLengths
 A.7.2/26 Pdf.Jpeg2000.tileOf
-A.7.2/27 Pdf.Jpeg2000.tileOf
+A.7.2/27 Pdf.Jpeg2000.tileOf, Pdf.Jpeg2000.areLengths
 A.7.2/28 head
+A.7.2/30 Pdf.Jpeg2000.readPiece, Pdf.Jpeg2000.lengthIn
 A.7.2/31 head
 A.7.2/32 head
 A.7.2/37 Pdf.Jpeg2000.packetLengths
@@ -931,7 +937,7 @@ A.7.2/40 Pdf.Jpeg2000.packetLengths
 A.7.2/41 Pdf.Jpeg2000.packetLengths
 A.7.2/42 Pdf.Jpeg2000.packetLengths
 A.7.2/43 reader
-A.7.3/1 Pdf.Jpeg2000.tileOf, Pdf.Jpeg2000.packetLengths
+A.7.3/1 Pdf.Jpeg2000.tileOf, Pdf.Jpeg2000.Packets.otherLengths
 A.7.3/2 Pdf.Jpeg2000.Gen.markers
 A.7.3/3 Pdf.Jpeg2000.readSegment
 A.7.3/4 Pdf.Jpeg2000.tileOf
@@ -946,9 +952,10 @@ A.7.3/13 Pdf.Jpeg2000.readPiece, Pdf.Jpeg2000.joined
 A.7.3/14 Pdf.Jpeg2000.readPiece, Pdf.Jpeg2000.joined
 A.7.3/15 out it is for whoever writes a file, and a reader takes any
 A.7.3/16 Pdf.Jpeg2000.packetLengths; issue jpeg2000-tables-and-numbers
-A.7.3/17 Pdf.Jpeg2000.readPacket, Pdf.Jpeg2000.Packets.agree
-A.7.3/18 Pdf.Jpeg2000.readPacket, Pdf.Jpeg2000.Packets.agree
+A.7.3/17 Pdf.Jpeg2000.readPacket, Pdf.Jpeg2000.areLengths
+A.7.3/18 Pdf.Jpeg2000.readPacket, Pdf.Jpeg2000.areLengths
 A.7.3/19 head
+A.7.3/21 Pdf.Jpeg2000.readPiece, Pdf.Jpeg2000.lengthIn
 A.7.4/1 Pdf.Jpeg2000.packedInMain
 A.7.4/2 reader
 A.7.4/3 Pdf.Jpeg2000.Gen.markers, Pdf.Jpeg2000.tileOf
@@ -968,7 +975,7 @@ A.7.4/17 head
 A.7.4/18 Pdf.Jpeg2000.readPiece, Pdf.Jpeg2000.joined
 A.7.4/19 Pdf.Jpeg2000.readPiece, Pdf.Jpeg2000.joined
 A.7.4/20 Pdf.Jpeg2000.packedInMain
-A.7.4/21 Pdf.Jpeg2000.packedInMain
+A.7.4/21 Pdf.Jpeg2000.packedInMain, Pdf.Jpeg2000.disagreements
 A.7.4/22 out it is for whoever writes a file, and a reader takes any
 A.7.4/23 Pdf.Jpeg2000.packedInMain
 A.7.4/24 Pdf.Jpeg2000.packedInMain
@@ -977,6 +984,7 @@ A.7.4/26 Pdf.Jpeg2000.counted, Pdf.Jpeg2000.packedInMain
 A.7.4/27 Pdf.Jpeg2000.readPacket
 A.7.4/28 Pdf.Jpeg2000.readPacket
 A.7.4/29 head
+A.7.4/31 Pdf.Jpeg2000.readPiece, Pdf.Jpeg2000.lengthIn
 A.7.5/1 Pdf.Jpeg2000.Gen.markers, Pdf.Jpeg2000.tileOf
 A.7.5/2 Pdf.Jpeg2000.Gen.markers, Pdf.Jpeg2000.tileOf
 A.7.5/3 out it is for whoever writes a file, and a reader takes any
@@ -1000,6 +1008,7 @@ A.7.5/21 Pdf.Jpeg2000.readPacket
 A.7.5/22 Pdf.Jpeg2000.readPacket
 A.7.5/23 Pdf.Jpeg2000.readPacket
 A.7.5/24 head
+A.7.5/26 Pdf.Jpeg2000.readPiece, Pdf.Jpeg2000.lengthIn
 A.8/1 reader
 A.8/2 reader
 A.8/3 Pdf.Jpeg2000.readPacket
@@ -1069,6 +1078,7 @@ A.9.2/11 Pdf.Jpeg2000.readSegment
 A.9.2/12 Pdf.Jpeg2000.readSegment
 A.9.2/13 Pdf.Jpeg2000.readSegment
 A.9.2/14 head
+A.9.2/16 Pdf.Jpeg2000.readSegment, Pdf.Jpeg2000.lengthIn
 A.9.2/17 head
 A.9.2/19 Pdf.Jpeg2000.readSegment
 B/1 reader
@@ -1300,7 +1310,7 @@ B.10.7.1/9 Pdf.Jpeg2000.readGrowth, Pdf.Jpeg2000.readBlock
 B.10.7.1/10 Pdf.Jpeg2000.readBlock, Pdf.Jpeg2000.Examples.oneLength
 B.10.7.1/11 Pdf.Jpeg2000.readBlock, Pdf.Jpeg2000.Examples.oneLength
 B.10.7.1/12 Pdf.Jpeg2000.readBlock, Pdf.Jpeg2000.Examples.oneLength
-B.10.7.1/13 reader
+B.10.7.1/13 Pdf.Jpeg2000.readGrowth, Pdf.Jpeg2000.bits
 B.10.7.2/1 Pdf.Jpeg2000.pieces, Pdf.Jpeg2000.readBlock
 B.10.7.2/2 Pdf.Jpeg2000.pieces, Pdf.Jpeg2000.readBlock
 B.10.7.2/3 Pdf.Jpeg2000.pieces, Pdf.Jpeg2000.readBlock
@@ -1351,8 +1361,8 @@ B.11/5 Pdf.Jpeg2000.readPacket, Pdf.Jpeg2000.readPackets
 B.11/6 out it is for whoever writes a file, and a reader takes any
 B.11/7 Pdf.Jpeg2000.tileOf
 B.11/8 Pdf.Jpeg2000.tileOf
-B.11/9 Pdf.Jpeg2000.tileOf
-B.11/10 out it is for whoever writes a file, and a reader takes any
+B.11/9 Pdf.Jpeg2000.tileOf, Pdf.Jpeg2000.decode
+B.11/10 Pdf.Jpeg2000.readPackets, Pdf.Jpeg2000.Packets.divideParts
 B.11/11 Pdf.Jpeg2000.tileOf
 B.11/12 Pdf.Jpeg2000.readTilePart
 B.11/13 Pdf.Jpeg2000.tileOf
@@ -1446,6 +1456,7 @@ B.12.3/13 Pdf.Jpeg2000.tileOf
 B.12.3/14 reader
 B.12.3/15 reader
 B.12.3/16 reader
+B.12.3/17 Pdf.Jpeg2000.tileOf, Pdf.Jpeg2000.readPackets
 B.12.3/18 reader
 C/1 reader
 C.1/1 head
@@ -2542,7 +2553,7 @@ I.5.3.1/33 Pdf.Jpeg2000.readImageHeader, Pdf.Jpeg2000.agrees
 I.5.3.1/34 Pdf.Jpeg2000.readImageHeader, Pdf.Jpeg2000.agrees
 I.5.3.1/35 Pdf.Jpeg2000.readImageHeader, Pdf.Jpeg2000.depthOf, Pdf.Jpeg2000.agrees
 I.5.3.1/36 Pdf.Jpeg2000.readImageHeader, Pdf.Jpeg2000.depthOf, Pdf.Jpeg2000.agrees
-I.5.3.1/37 Pdf.Jpeg2000.readImageHeader, Pdf.Jpeg2000.depthOf, Pdf.Jpeg2000.agrees
+I.5.3.1/37 Pdf.Jpeg2000.readImageHeader, Pdf.Jpeg2000.depthOf, Pdf.Jpeg2000.checkHeader, Pdf.Jpeg2000.agrees
 I.5.3.1/38 Pdf.Jpeg2000.readImageHeader, Pdf.Jpeg2000.checkHeader
 I.5.3.1/39 Pdf.Jpeg2000.depthOf
 I.5.3.1/40 Pdf.Jpeg2000.depthOf
@@ -2562,8 +2573,8 @@ I.5.3.1/53 Pdf.Filter.Jpx.spaceOf
 I.5.3.1/54 Pdf.Jpeg2000.readImageHeader
 I.5.3.1/55 Pdf.Jpeg2000.readImageHeader, Pdf.Jpeg2000.readFile
 I.5.3.1/56 Pdf.Jpeg2000.readImageHeader, Pdf.Jpeg2000.readFile
-I.5.3.1/57 Pdf.Jpeg2000.readImageHeader, Pdf.Jpeg2000.readFile
-I.5.3.1/58 Pdf.Jpeg2000.readImageHeader, Pdf.Jpeg2000.readFile
+I.5.3.1/57 Pdf.Jpeg2000.readImageHeader, Pdf.Jpeg2000.RightsBoxes.agree, Pdf.Jpeg2000.readFile
+I.5.3.1/58 Pdf.Jpeg2000.readImageHeader, Pdf.Jpeg2000.RightsBoxes.agree, Pdf.Jpeg2000.readFile
 I.5.3.1/59 Pdf.Jpeg2000.readImageHeader
 I.5.3.1/60 head
 I.5.3.1/63 head
@@ -2638,7 +2649,7 @@ I.5.3.3/25 head
 I.5.3.3/26 Pdf.Jpeg2000.readColor
 I.5.3.3/27 Pdf.Jpeg2000.readColor
 I.5.3.3/28 Pdf.Jpeg2000.readColor
-I.5.3.3/29 Pdf.Jpeg2000.readColor
+I.5.3.3/29 Pdf.Jpeg2000.readColor, Pdf.Jpeg2000.ColorSpecification.isOwn
 I.5.3.3/30 head
 I.5.3.3/32 Pdf.Jpeg2000.readColor
 I.5.3.3/33 Pdf.Jpeg2000.readColor
@@ -2670,7 +2681,7 @@ I.5.3.3/58 Pdf.Jpeg2000.readColor, Pdf.Filter.Jpx.spaceOf?
 I.5.3.3/59 Pdf.Filter.Jpx.spaceOf?
 I.5.3.3/60 Pdf.Jpeg2000.readColor
 I.5.3.3/61 Pdf.Jpeg2000.readColor
-I.5.3.3/62 Pdf.Filter.Jpx.spaceOf?
+I.5.3.3/62 Pdf.Jpeg2000.ColorSpecification.isOwn, Pdf.Jpeg2000.readFile
 I.5.3.3/63 head
 I.5.3.3/65 Pdf.Filter.Jpx.spaceOf?
 I.5.3.3/66 Pdf.Jpeg2000.channelsAgree
@@ -2917,7 +2928,7 @@ I.6/3 reader
 I.6/4 Pdf.Jpeg2000.readFileBox
 I.6/5 reader
 I.6/6 reader
-I.6/7 reader
+I.6/7 Pdf.Jpeg2000.RightsBoxes.and
 I.6/8 reader
 I.6/9 Pdf.Jpeg2000.Gen.boxes, Pdf.Jpeg2000.boxOf?
 I.7/1 reader
@@ -2928,7 +2939,7 @@ I.7.1/3 Pdf.Jpeg2000.Gen.boxes, Pdf.Jpeg2000.boxOf?
 I.7.1/4 head
 I.7.1/5 Pdf.Jpeg2000.readFileBox
 I.7.1/6 head
-I.7.1/7 Pdf.Jpeg2000.readFileBox
+I.7.1/7 out it is for whoever writes a file, and a reader takes any
 I.7.1/8 reader
 I.7.1/9 out it is for whoever writes a file, and a reader takes any
 I.7.1/10 reader

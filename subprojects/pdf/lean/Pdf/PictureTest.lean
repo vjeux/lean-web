@@ -5,16 +5,16 @@ import Pdf.PageTest
 /-!
 # Pictures of small pages (ISO 32000-2, 10.7; spec 070 FR14)
 
-Each page is 40 points wide and high, with one pixel for each. A picture is compared with the sheet itself at every pixel: the program goes
-row by row, and what the definition says is asked by itself here.
+Each page is 40 points wide and high, where nothing else is said, with one pixel for each. A picture is compared with the sheet itself at
+every pixel: the program goes row by row, and what the definition says is asked by itself here.
 -/
 
 namespace Pdf.PictureTest
 
 open PageTest
 
-def small (draws : String) (resources : Dictionary := []) (others : List Object := []) : Case :=
-  { draws, resources, others, page := [("MediaBox", integers [0, 0, 40, 40])] }
+def small (draws : String) (resources : Dictionary := []) (others : List Object := []) (side : Nat := 40) : Case :=
+  { draws, resources, others, page := [("MediaBox", integers [0, 0, side, side])] }
 
 def sheet (own : Case) (asPixels : Bool) (reading : Page.Reading := reading) : Except Stop Page.Sheet := do
   let file ← File.read own.bytes
@@ -22,17 +22,17 @@ def sheet (own : Case) (asPixels : Bool) (reading : Page.Reading := reading) : E
   page.sheet file reading screen 1 asPixels
 
 /-- Whether a picture has at each pixel what the sheet has there, and how many pixels are not white. -/
-def painted (own : Case) (asPixels : Bool) : Except Stop (Bool × Nat) := do
+def painted (own : Case) (asPixels : Bool) (side : Nat) : Except Stop (Bool × Nat) := do
   let sheet ← sheet own asPixels
   let picture ← sheet.picture
-  let colors ← (List.range 1600).mapM fun i => sheet.pixelColor (i % 40 : Nat) (i / 40 : Nat)
-  let same := picture.bytes.toList == colors.flatten.map Picture.byteOf && picture.width == 40 && picture.height == 40 && picture.size == 3
+  let colors ← (List.range (side * side)).mapM fun i => sheet.pixelColor (i % side : Nat) (i / side : Nat)
+  let same := picture.bytes.toList == colors.flatten.map Picture.byteOf && picture.width == side && picture.height == side && picture.size == 3
   return (same, (colors.filter (· != white)).length)
 
 /-- Which rule paints how many pixels: that of the text, and that of the middles. -/
-def counts (own : Case) : Option (Nat × Nat) := do
-  let (same, touched) ← (painted own true).toOption
-  let (same', middles) ← (painted own false).toOption
+def counts (own : Case) (side : Nat := 40) : Option (Nat × Nat) := do
+  let (same, touched) ← (painted own true side).toOption
+  let (same', middles) ← (painted own false side).toOption
   guard (same && same')
   return (touched, middles)
 
@@ -51,7 +51,7 @@ def pictures_are_their_sheets : Bool :=
     (sheet.pixelColor x y).toOption
   (counts adjusted).isSome && pixel adjusted 20 7 == some black && pixel adjusted 20 6 == some white
     && counts (small s!"0 g {great} f") == some (800, 792) && counts (small s!"{great} W n 0 g 0 0 40 40 re f") == some (800, 792)
-    && counts (small (String.join (List.replicate 1100 "0 0 10 10 re f "))) == some (100, 100)
+    && counts (small (String.join (List.replicate 1100 "0 0 2 2 re f ")) (side := 4)) (side := 4) == some (4, 4)
     && counts (small "0 g 10.5 10.5 9 9 re f") == some (100, 81)
 
 #guard pictures_are_their_sheets

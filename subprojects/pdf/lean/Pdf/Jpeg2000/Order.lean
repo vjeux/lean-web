@@ -108,6 +108,23 @@ def partsOf (own : TileComponent) (precinct : Precinct) : Array Part :=
     { kind, level := n, wide := blocks.wide, blocks := blocks.areas.map fun area => { area }
       inclusion := .new blocks.wide blocks.high, missing := .new blocks.wide blocks.high }).toArray
 
+/-- Where a packet is in the data of its tile, so far as it is there, with the marker in front of it, and how long that is. -/
+structure PacketPlace where
+  first : Nat
+  last : Nat
+  marker : Nat
+  isCut : Bool
+deriving Repr, Inhabited
+
+/-- Whether some lengths are those of these packets, one after the other (A.7/12; A.7.2/23, 27; A.7.3/1). Nobody says whether the markers in front of them count, so that
+both can be meant. A packet that is cut off can have the length that it had. One without any byte, whose header stands apart, is passed over, for nobody can
+see in which of two tile-parts it is. -/
+def areLengths (packets : List PacketPlace) (said : List Nat) : Bool :=
+  let said := said.filter (0 < ·)
+  [true, false].any fun isWithMarker =>
+    let own := (packets.map fun own => (own.last - own.first - if isWithMarker then 0 else own.marker, own.isCut)).filter (0 < ·.1)
+    own.length = said.length && (own.zip said).all fun ((length, isCut), said) => if isCut then length ≤ said else length = said
+
 /-- Where the reader of a tile is: in its data, and in the headers of its packets if they stand apart. -/
 structure Packets where
   pos : Nat := 0
@@ -119,8 +136,9 @@ structure Packets where
   left : Nat := 2 ^ 26
   /-- Whether the data ended within a packet. -/
   isCut : Bool := false
-  /-- How long each packet was that came with its length said, the last one in front, and the marker before it. -/
-  sizes : List (Nat × Nat) := []
+  /-- The packets that were there, the last one in front, where the tile has several parts or the lengths of some packets are said. -/
+  areMeasured : Bool := false
+  places : List PacketPlace := []
   faults : List Fault := []
 deriving Inhabited
 
@@ -170,12 +188,13 @@ def readPacket (tile : Tile) (components : Array TileComponent) (s : Packets) (a
       let place := (min pos size, min (pos + bytes) size)
       let add (part : Part) : Part := { part with blocks := part.blocks.modify share.block fun block => block.add style passes place }
       (parts.modify share.part add, pos + bytes)
+  let isCut := bits.isOver || size < ends
   { pos := min ends size
     headerPos := if tile.headers.isSome then pos else s.headerPos
     precincts := precincts.setIfInBounds at_ { precinct with parts := if parts.isEmpty then none else some parts }
-    count := s.count + 1, left := s.left, isCut := bits.isOver || size < ends, faults := s.faults
+    count := s.count + 1, left := s.left, isCut, faults := s.faults, areMeasured := s.areMeasured
     -- Its header counts where it stands in front of it (A.7.2).
-    sizes := if tile.lengths.isEmpty then [] else (ends - s.pos, s.pos - before) :: s.sizes }
+    places := if s.areMeasured then { first := before, last := min ends size, marker := s.pos - before, isCut } :: s.places else [] }
 
 /-- Whether a tile has nothing more. -/
 def Packets.isOver (s : Packets) (tile : Tile) : Bool :=
@@ -192,27 +211,44 @@ def readRun (tile : Tile) (components : Array TileComponent) (run : Run) : (fuel
       let isNext := (s.precincts[at_]?.map (·.next)) = some layer
       readRun tile components run fuel (i + 1) (if isNext then readPacket tile components s at_ layer else s)
 
-/-- Whether the lengths that are said of the packets are those that they have (A.7.2, A.7.3), so far as they were there. Whether a marker in front of a
-packet belongs to it nobody says, so that both can be meant. -/
-def Packets.agree (s : Packets) (said : List Nat) : Bool :=
-  (s.sizes.reverse.zip said).all fun ((size, marker), own) => own = size || own = size + marker
+/-- The sections of the segments whose lengths are not those of the packets that begin in their tile-part. -/
+def Packets.otherLengths (s : Packets) (parts : List PartOfTile) : List String :=
+  let (_, all) := parts.foldl (init := (s.places.reverse, ([] : List String))) fun (packets, all) part =>
+    let (own, packets) := packets.span (·.first < part.ends)
+    (packets, match part.lengths with
+      | some (section_, said) => if areLengths own said then all else section_ :: all
+      | none => all)
+  all.eraseDups
+
+/-- Whether each tile-part ends where a packet does (B.11/10): no packet begins before the end of one and goes on behind it. -/
+def Packets.divideParts (s : Packets) (parts : List PartOfTile) : Bool :=
+  let (_, isRight) := parts.foldl (init := (s.places.reverse, true)) fun (packets, isRight) part =>
+    let (own, packets) := packets.span (·.first < part.ends)
+    (packets, isRight && own.getLast?.all (·.last ≤ part.ends))
+  isRight
 
 /-- Whether a number is a power of two. -/
 def isPower (n : Nat) : Bool := n ≠ 0 && 2 ^ n.log2 = n
 
-/-- All packets of a tile, up to where its data are over. -/
+/-- All packets of a tile, up to where its data are over. A tile can end early, within a packet or behind any of them, and its last order need not be whole (B.11/4, 5;
+B.12.3/10). But all that is there belongs to a packet, and each packet to one tile-part (B.11/1, 10) and to an order (B.12.3/8), which is said before its first one
+comes (A.6.6/11). -/
 def readPackets (size : Size) (tile : Tile) (components : Array TileComponent) : Except Stop Packets := do
-  let start : Packets := { precincts := precinctsOf (size.tile tile.index) components }
-  let all := (changesOf tile).foldl (init := start) fun s change =>
-    (runsOf s.precincts change).foldl (init := s) fun s run => readRun tile components run run.count 0 s
+  let start : Packets := { precincts := precinctsOf (size.tile tile.index) components, areMeasured := 1 < tile.parts.length || tile.parts.any (·.lengths.isSome) }
+  let (all, _) := (changesOf tile).foldl (init := (start, tile.begins)) fun (s, begins) change =>
+    let next := (runsOf s.precincts change).foldl (init := s) fun s run => readRun tile components run run.count 0 s
+    let isLate := next.count ≠ s.count && s.pos < begins.headD 0
+    (if isLate then { next with faults := ⟨tile.place + s.pos, .jpeg2000 "A.6.6"⟩ :: next.faults } else next, begins.tail)
   if all.left = 0 then throw (.limit "packets")
-  -- Whether all layers of all precincts were there, and nothing else (B.11, B.12.3).
-  let isWhole := !all.isCut && all.precincts.all (·.next = tile.style.layers) && all.pos = tile.data.size
-  let faults := if isWhole then all.faults else ⟨tile.place + all.pos, .jpeg2000 "B.11"⟩ :: all.faults
+  let hasAll := all.isCut || all.precincts.all (·.next = tile.style.layers)
+  let faults := if tile.data.size ≤ all.pos then all.faults
+    else ⟨tile.place + all.pos, .jpeg2000 (if hasAll then "B.11" else "B.12.3")⟩ :: all.faults
+  let faults := if all.divideParts tile.parts then faults else ⟨tile.place, .jpeg2000 "B.11"⟩ :: faults
+  let faults := if !all.isCut && tile.headers.any (all.headerPos < ·.size) then ⟨tile.place, .jpeg2000 tile.headersPart⟩ :: faults else faults
   -- Two orders are only for samples whose distances are powers of two (B.12.1.3, B.12.1.4).
   let isByPlace := (changesOf tile).any fun change => change.progression = .RPCL || change.progression = .PCRL
   let faults := if isByPlace && !(components.all fun own => isPower own.component.dx && isPower own.component.dy) then
       ⟨tile.place, .jpeg2000 "B.12.1"⟩ :: faults else faults
-  return { all with faults := if all.agree tile.lengths then faults else ⟨tile.place, .jpeg2000 "A.7.3"⟩ :: faults }
+  return { all with faults := (all.otherLengths tile.parts).map (⟨tile.place, .jpeg2000 ·⟩) ++ faults }
 
 end Pdf.Jpeg2000

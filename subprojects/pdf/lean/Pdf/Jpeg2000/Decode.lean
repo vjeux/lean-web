@@ -167,6 +167,10 @@ def unmixed (own : Array TileComponent) (samples : Array Samples) : Except Stop 
 
 /-! ## The whole image -/
 
+/-- Whether a component has the steps that belong to its filter: exponents alone for the reversible one (table A.29), and steps for the other one (table A.30). -/
+def Choice.hasItsSteps (own : Choice) : Bool :=
+  own.coding.isReversible = match own.quantization.steps with | .none _ => true | _ => false
+
 /-- A component of an image: its samples row by row. -/
 structure Plane where
   component : Component
@@ -208,6 +212,7 @@ def decodeTile (stream : Codestream) (index reduction : Nat) : Except Stop (Arra
   let samples := all.map (·.1)
   let samples ← if tile.style.isTransformed then unmixed components samples else pure samples
   let faults := if isWrong then ⟨tile.place, .jpeg2000 "D.5"⟩ :: packets.faults else packets.faults
+  let faults := if tile.choices.all (·.hasItsSteps) then faults else ⟨tile.place, .jpeg2000 "A.6.4"⟩ :: faults
   -- The three have as many bits as each other, too.
   let depths := (components.toList.take 3).map (·.component.bits)
   let faults := if tile.style.isTransformed && depths.any (· ≠ depths.headD 0) then ⟨tile.place, .jpeg2000 "G.2"⟩ :: faults else faults
@@ -231,6 +236,8 @@ def decode (data : ByteArray) (most : Nat) (first : Nat := 0) (last : Option Nat
     let planes := own.zipIdx.foldl (init := planes) fun planes ((own, values), c) => planes.modify c fun plane =>
       place ((areas[c]?.map (·.2)).getD default) own.area plane values
     return (planes, faults ++ more)
-  return { size, planes, faults := stream.faults ++ disagreements stream ++ faults }
+  -- Each tile has a part at least (B.11).
+  let isWhole := !stream.isWhole || size.tilesWide * size.tilesHigh ≤ tiles.length
+  return { size, planes, faults := stream.faults ++ disagreements stream ++ (if isWhole then [] else [⟨0, .jpeg2000 "B.11"⟩]) ++ faults }
 
 end Pdf.Jpeg2000

@@ -32,9 +32,24 @@ def bit : StateM Bits Bool := fun s =>
     else (false, { s with isOver := true })
   else (s.byte.toNat.testBit (s.left - 1), { s with left := s.left - 1 })
 
-/-- Some bits as a number, the first one the highest. -/
-def bits (count : Nat) : StateM Bits Nat :=
-  count.foldM (init := 0) fun _ _ value => return 2 * value + (if ← bit then 1 else 0)
+/-- How many bits there can still be. -/
+def Bits.rest (s : Bits) : Nat := 8 * (s.data.size - s.pos) + s.left
+
+/-- Some bits as a number, the first one the highest. A header can ask for any number of them (B.10.7.1). Where there are fewer, nothing of it counts, and many are read in
+halves, for one after the other would take as long as the square of their number. -/
+def bits (count : Nat) : StateM Bits Nat := do
+  let s ← get
+  if s.rest < count then
+    set { s with pos := s.data.size, left := 0, isOver := true }
+    return 0
+  go count
+where
+  go (count : Nat) : StateM Bits Nat :=
+    if count ≤ 64 then count.foldM (init := 0) fun _ _ value => return 2 * value + (if ← bit then 1 else 0)
+    else do
+      let high ← go (count - count / 2)
+      return high <<< (count / 2) + (← go (count / 2))
+  termination_by count
 
 /-- The place behind a header: what is left of its last byte is for nothing, and so is the byte behind one that is 0xFF. -/
 def Bits.behind (s : Bits) : Nat := if s.byte = 0xFF then s.pos + 1 else s.pos
@@ -110,10 +125,25 @@ def readPasses : StateM Bits Nat :=
       | none => go fuel (count + 1) word
   go 16 0 0
 
-/-- By how much `Lblock` grows: a 1 for each time (B.10.7.1). -/
-def readGrowth : (fuel : Nat) → StateM Bits Nat
-  | 0 => return 0
-  | fuel + 1 => do if ← bit then return (← readGrowth fuel) + 1 else return 0
+/-- A bit that is 1 was there, so that fewer are left. -/
+theorem rest_bit (s : Bits) (h : (bit s).1 = true) : (bit s).2.rest < s.rest := by
+  by_cases hleft : s.left = 0
+  · by_cases hdata : s.pos < s.data.size
+    · simp only [bit, Bits.rest, hleft, hdata, ↓reduceIte, ↓reduceDIte]
+      split <;> omega
+    · simp [bit, hleft, hdata] at h
+  · simp only [bit, Bits.rest, hleft, ↓reduceIte]
+    omega
+
+/-- By how much `Lblock` grows: as many 1s as there are in front of a 0, however many these are (B.10.7.1/9). -/
+def readGrowth (s : Bits) (known : Nat := 0) : Nat × Bits :=
+  match _h : bit s with
+  | (true, next) => readGrowth next (known + 1)
+  | (false, next) => (known, next)
+termination_by s.rest
+decreasing_by
+  have own := rest_bit s (by rw [_h])
+  rwa [_h] at own
 
 /-! ## What is known of code-blocks -/
 
@@ -178,7 +208,7 @@ def readBlock (style : BlockStyle) (layer x y : Nat) (part : Part) (block : Bloc
       let (missing, count) ← readTree missing x y 1000
       pure (missing, { block with isIncluded := true, missing := count.getD 1000 })
   let count ← readPasses
-  let lblock := block.lblock + (← readGrowth 64)
+  let lblock := block.lblock + (← modifyGet readGrowth)
   let own ← (pieces style block.passes count).mapM fun passes => return (passes, ← bits (lblock + passes.log2))
   return ({ kind, level, wide, blocks, inclusion, missing }, { block with lblock }, some own)
 

@@ -226,7 +226,7 @@ def headers_of_the_text : Bool :=
   -- What `Lblock` grows by, and the lengths, of so many passes each.
   let lengths (own : List String) (passes : List Nat) (isOnce : Bool) : List Nat :=
     ((passes.zipIdx.foldlM (init := (3, ([] : List Nat))) fun (lblock, all) (count, i) => do
-      let lblock := lblock + (← if isOnce && 0 < i then pure 0 else readGrowth 64)
+      let lblock := lblock + (← if isOnce && 0 < i then pure 0 else modifyGet readGrowth)
       return (lblock, (← bits (lblock + count.log2)) :: all) : StateM Jpeg2000.Bits (Nat × List Nat)).run (bitsOf (String.join own))).1.2.reverse
   -- A precinct with three code-blocks in a row and two rows, and what is said of each block.
   let start : Part := { kind := .HL, level := 1, wide := 3, blocks := .replicate 6 { area := ⟨0, 0, 1, 1⟩ }, inclusion := .new 3 2, missing := .new 3 2 }
@@ -363,9 +363,9 @@ def every_break_is_said : Bool :=
     && stops "A.5.1" 40 [0, 0] && stops "A.5.1" 42 [38] && stops "A.5.1" 43 [0]
     -- Quantization of another kind, a step without a sub-band, and one with more behind it.
     && stops "A.6.4" 49 [0x43] && stops "A.6.4" 47 [0, 5, 0x40, 0x40, 0x48] 7 && notes ["A.6.4"] 51 [0x49]
-    -- The style: an order, no layer, a transform of components that aren't there, 33 levels, blocks that are too large, T.814, another filter.
+    -- The style: an order, no layer, a transform of components that aren't there, 33 levels, blocks that are too large, bits that are reserved, another filter.
     && notes ["A.6.1"] 58 [8] && stops "A.6.1" 59 [5] && stops "A.6.1" 60 [0, 0] && stops "G.2" 62 [1] && stops "A.6.1" 63 [33]
-    && stops "A.6.1" 64 [7, 6] && stops "JPEG 2000 with high throughput (ITU-T T.814)" 66 [0x40] && notes ["A.6.1"] 66 [0x80] && stops "A.6.1" 67 [2]
+    && stops "A.6.1" 64 [7, 6] && notes ["A.6.1"] 66 [0x40] && notes ["A.6.1"] 66 [0x80] && stops "A.6.1" 67 [2]
     -- The tile-part: another tile, a second one of its tile, too short, longer than the data.
     && stops "A.4.2" 72 [0, 1] && stops "A.4.2" 78 [1, 2] && stops "A.4.2" 74 [0, 0, 0, 13] && notes ["A.4.2", "A.4.4", "B.11"] 74 [0, 0, 0, 99]
     -- A marker that nobody knows is passed over, one of those that have no segment too, and one in the wrong header isn't.
@@ -373,7 +373,7 @@ def every_break_is_said : Bool :=
     -- A second one of a kind that is there once.
     && stops "A.6.1" 54 (Examples.stream.extract 54 68) 0
     -- The end: without its marker, with something else in its place, and cut within a block.
-    && notes ["A.4.4"] 98 [] 2 && notes ["A.4.3"] 98 [0xFF, 0x64] && notes ["A.4.2", "A.4.4", "B.11"] 95 [] 5
+    && notes ["A.4.4"] 98 [] 2 && notes ["A.4.3"] 98 [0xFF, 0x64] && notes ["A.4.2", "A.4.4"] 95 [] 5
     -- More in a tile than its packets have.
     && notes ["B.11"] 74 ([0, 0, 0, 31] ++ Examples.stream.extract 78 98 ++ [0]) 24
 
@@ -404,7 +404,7 @@ def errors_in_files_are_said : Bool :=
   let of (header : FileHeader) := problems (file header [] stream)
   let own := header 4 2 1
   of own == .inl [] && of { own with width := 5 } == .inl [.jpeg2000 "I.5.3.1"] && of { own with depth := some (7, false) } == .inl [.jpeg2000 "I.5.3.1"]
-    && of { own with depth := none } == .inl [.jpeg2000 "I.5.3.2", .jpeg2000 "I.5.3.1"] && of { own with depth := none, depths := some [(8, false)] } == .inl []
+    && of { own with depth := none } == .inl [.jpeg2000 "I.5.3.2", .jpeg2000 "I.5.3.1"] && of { own with depth := none, depths := some [(8, false)] } == .inl [.jpeg2000 "I.5.3.2"]
     && of { own with colors := [] } == .inl [.jpeg2000 "I.5.3"] && of { own with mappings := some [⟨0, none⟩] } == .inl [.jpeg2000 "I.5.3.4"]
     && of { own with palette := some { columns := [(8, false)], entries := #[#[1]] } } == .inr "I.5.3.4"
     && of { own with mappings := some [⟨1, none⟩] } == .inr "I.5.3.5" && of { own with channels := some [⟨1, 0, 1⟩] } == .inr "I.5.3.6"
@@ -452,5 +452,201 @@ def what_does_not_agree_is_said : Bool :=
     && ordered .LRCP == .inl [] && ordered .RPCL == .inl [.jpeg2000 "B.12.1"]
 
 #guard what_does_not_agree_is_said
+
+/-- The place of a marker in a codestream, from its second byte. -/
+def placeOf (data : ByteArray) (code : UInt8) (first : Nat := 0) : Nat :=
+  first + (List.range (data.size - first)).findIdx fun i => data[first + i]? = some 0xFF && data[first + i + 1]? = some code
+
+/-- A main header, and one tile in some parts, each with a header and with data of its own. -/
+def inParts (whole : ByteArray) (parts : List (ByteArray × ByteArray)) : ByteArray :=
+  joinAll <| [whole.extract 0 (placeOf whole 0x90)] ++ (parts.zipIdx.map fun ((header, data), i) =>
+    joinAll [segment .SOT [be 0 2, be (14 + header.size + data.size) 4, be i 1, be parts.length 1], header, be (codeOf .SOD) 2, data]) ++ [be (codeOf .EOC) 2]
+
+/-- spec 070 FR7: a tile can end behind any of its packets, with its length saying so, and the last order of several need not be whole (B.11, B.12.3). Data that no
+order names are said, and so is an order that comes behind the first of its packets (A.6.6). -/
+def tiles_can_end_early : Bool :=
+  let plan := { simple (sized 16 16) (reversible 2) with
+    style := { coding := reversible 2, layers := 3 }, layerEnd := fun _ layer count => count * (layer + 1) / 3 }
+  let planes := #[picture 8 16 16 5]
+  let packetsOf (plan : Plan) : List ByteArray := (packets plan planes 0).map fun (header, data) => header ++ data
+  let first (plan : Plan) (count : Nat) := problems (inParts (codestream plan planes) [(.empty, joinAll ((packetsOf plan).take count))])
+  let whole : Change := { firstLevel := 0, firstComponent := 0, lastLayer := 3, lastLevel := 3, lastComponent := 1, progression := .LRCP }
+  let own := { plan with changes := some [{ whole with lastLayer := 1, progression := .RLCP }, whole] }
+  let one := { plan with changes := some [{ whole with lastLayer := 1 }] }
+  let all := packetsOf plan
+  let order (own : Change) : ByteArray := changesSegment 1 [own]
+  all.length = 9 && (List.range 10).all (first plan · == .inl []) && (List.range 10).all (first own · == .inl [])
+    && problems (codestream one planes) == .inl [] && problems (inParts (codestream one planes) [(.empty, joinAll all)]) == .inl [.jpeg2000 "B.12.3"]
+    -- The packets of the second layer in the first part, and the order for them in the second one.
+    && problems (inParts (codestream plan planes)
+      [(order { whole with lastLayer := 1 }, joinAll (all.take 3)), (order whole, joinAll (all.drop 3))]) == .inl []
+    && problems (inParts (codestream plan planes)
+      [(order { whole with lastLayer := 1 }, joinAll (all.take 4)), (order whole, joinAll (all.drop 4))]) == .inl [.jpeg2000 "A.6.6"]
+
+#guard tiles_can_end_early
+
+/-- spec 070 FR7: the two ways of Figure B.15 to say three orders in three tile-parts, where the second order goes on in the second part: all of them in the
+first one, or the third one where its packets are. Both give the same picture. -/
+def orders_stand_as_in_the_figure : Bool :=
+  let plan := { simple (sized 16 16) (reversible 2) with
+    style := { coding := reversible 2, layers := 3 }, layerEnd := fun _ layer count => count * (layer + 1) / 3 }
+  let planes := #[picture 8 16 16 5]
+  let order (lastLayer : Nat) (progression : Progression) : Change :=
+    { firstLevel := 0, firstComponent := 0, lastLayer, lastLevel := 3, lastComponent := 1, progression }
+  let (first, second, third) := (order 1 .LRCP, order 2 .RLCP, order 3 .RPCL)
+  let all := (packets { plan with changes := some [first, second, third] } planes 0).map fun (header, data) => header ++ data
+  let main := codestream plan planes
+  -- Three packets of the first order and one of the second, the two others of this one, and the three of the last one.
+  let parts (headers : List ByteArray) : ByteArray :=
+    inParts main (headers.zip [joinAll (all.take 4), joinAll ((all.drop 4).take 2), joinAll (all.drop 6)])
+  let samples (stream : ByteArray) : Option (Array (Array Int)) := (Jpeg2000.readImage stream 100000).toOption.map fun own => own.channels.map (·.plane.values)
+  let a := parts [changesSegment 1 [first, second, third], .empty, .empty]
+  let b := parts [changesSegment 1 [first, second], .empty, changesSegment 1 [third]]
+  all.length = 9 && [a, b].all (problems · == .inl []) && samples a == samples main && samples b == samples main && (samples main).isSome
+
+#guard orders_stand_as_in_the_figure
+
+/-- spec 070 FR7: PLT says the lengths of the packets of its own tile-part, as many as there are (A.7.2, A.7.3), and TLM that of each tile-part (A.7.1). Each tile has a
+part (B.11). -/
+def lengths_are_those_of_their_part : Bool :=
+  let plan := simple (sized 16 16) (reversible 2)
+  let planes := #[picture 8 16 16 5]
+  let main := codestream plan planes
+  let all := (packets plan planes 0).map fun (header, data) => header ++ data
+  let lengths (own : List ByteArray) : ByteArray := segment .PLT (be 0 1 :: own.map fun data => packetLength data.size)
+  let (a, b) := (all.take 1, all.drop 1)
+  let says (first second : ByteArray) := problems (inParts main [(first, joinAll a), (second, joinAll b)])
+  let two := simple { sized 32 16 with xt := 16, yt := 16 } (reversible 1)
+  let wide := #[picture 8 32 16 5]
+  let part (own : List (Nat × Nat)) := problems (codestream { two with others := segment .TLM ([be 0 1, be 0x60 1] ++ own.map fun (tile, length) => be tile 2 ++ be length 4) } wide)
+  let tiles := codestream two wide
+  let second := placeOf tiles 0x90 (placeOf tiles 0x90 + 2)
+  let (one, other) := (second - placeOf tiles 0x90, tiles.size - 2 - second)
+  says (lengths a) (lengths b) == .inl [] && says (lengths a) .empty == .inl [] && says .empty (lengths b) == .inl []
+    && says (lengths all) .empty == .inl [.jpeg2000 "A.7.3"] && says .empty (lengths (b.take 1)) == .inl [.jpeg2000 "A.7.3"]
+    && part [(0, one), (1, other)] == .inl [] && part [(0, one)] == .inl [.jpeg2000 "A.7.1"] && part [(1, one), (0, other)] == .inl [.jpeg2000 "A.7.1"]
+    && problems (tiles.extract 0 second ++ be (codeOf .EOC) 2) == .inl [.jpeg2000 "B.11"]
+
+#guard lengths_are_those_of_their_part
+
+/-- spec 070 FR7: tile-parts divide a tile between two packets, and anywhere else that is said, with the same picture (B.11). -/
+def tile_parts_have_whole_packets : Bool :=
+  let plan := simple (sized 16 16) (reversible 2)
+  let planes := #[picture 8 16 16 5]
+  let main := codestream plan planes
+  let all := (packets plan planes 0).map fun (header, data) => header ++ data
+  let data := joinAll all
+  let edges := (List.range (all.length + 1)).map fun k => (joinAll (all.take k)).size
+  let samples (stream : ByteArray) : Option (Array (Array Int)) := (Jpeg2000.readImage stream 100000).toOption.map fun own => own.channels.map (·.plane.values)
+  all.length = 3 && (List.range (data.size + 1)).all fun cut =>
+    let own := inParts main [(.empty, data.extract 0 cut), (.empty, data.extract cut data.size)]
+    problems own == .inl (if edges.contains cut then [] else [.jpeg2000 "B.11"]) && samples own == samples main
+
+#guard tile_parts_have_whole_packets
+
+/-- spec 070 FR7: bits that T.800 has nothing for are ignored and said (A.1.3, A.6.1). A stream says by CAP which other text it needs, and with the second highest bit of
+`Rsiz` that it can't be decoded without that (A.5.1, A.5.2). -/
+def other_texts_are_named : Bool :=
+  let plan := simple (sized 16 16) (reversible 1)
+  let planes := #[picture 8 16 16 5]
+  let data := codestream plan planes
+  let style := placeOf data 0x52
+  let with_ (needs : Nat) (parts : Nat) (more : ByteArray := .empty) (own : ByteArray → ByteArray := id) :=
+    let data := codestream { plan with size := { plan.size with capabilities := needs } } planes
+    let cap := segment .CAP [be parts 4, joinAll (List.replicate ((List.range 32).filter parts.testBit).length (be 5 2)), more]
+    problems (own (changed data (placeOf data 0x52) cap.toList 0))
+  let set (place : Nat) (value : UInt8) (data : ByteArray) : ByteArray := changed data (placeOf data 0x52 + place) [value]
+  let high := "JPEG 2000 with high throughput (ITU-T T.814)"
+  let other := "JPEG 2000 with what its parts [2] have beside ITU-T T.800 (A.5.2)"
+  problems (changed data (style + 10) [0x12]) == .inl [.jpeg2000 "A.1.3"] && problems (changed data (style + 11) [0x82]) == .inl [.jpeg2000 "A.1.3"]
+    && problems (changed data (style + 12) [0x40]) == .inl [.jpeg2000 "A.6.1"]
+    -- The part 15 is T.814. Without that bit of `Rsiz` the stream is read, as long as nothing in it is of the other text.
+    && with_ 0x4000 0x20000 == .inr high && with_ 0x4000 0x40000000 == .inr other && with_ 0 0x20000 == .inl []
+    && with_ 0 0x20000 (own := set 12 0x40) == .inr high && with_ 0 0x40000000 (own := set 4 8) == .inr other
+    -- Something behind what CAP names, a CAP that names nothing, and none where `Rsiz` says that it is there.
+    && with_ 0 0x20000 (be 9 2) == .inl [.jpeg2000 "A.5.2"] && with_ 0x4000 0 == .inl [.jpeg2000 "A.5.2"]
+    && problems (codestream { plan with size := { plan.size with capabilities := 0x4000 } } planes) == .inl [.jpeg2000 "A.5.2"]
+
+#guard other_texts_are_named
+
+/-- spec 070 FR7: each filter has the steps of its own table (A.6.4), a segment is as long as its table says (A.6.3 to A.9.2), and the lengths and headers in the main
+header have an entry for each tile-part and nothing else (A.7.2, A.7.4). -/
+def segments_are_as_their_tables_say : Bool :=
+  let plan := simple (sized 16 16) (reversible 1)
+  let planes := #[picture 8 16 16 5]
+  let says (plan : Plan) (parts : List String) : Bool := problems (codestream plan planes) == .inl (parts.map .jpeg2000)
+  let with_ (own : ByteArray) : Plan := { plan with others := own }
+  let steps : Steps := .expounded #[(9, 0), (10, 0), (10, 0), (11, 0)]
+  let more (count : Nat) : Steps := .none ([9, 10, 10, 11] ++ List.replicate (count - 4) 9).toArray
+  let own := packets plan planes 0
+  let (headers, data) := (joinAll (own.map (·.1)), joinAll (own.map (·.2)))
+  let main := codestream plan planes
+  let packed (own : List ByteArray) := problems (inParts (changed main (placeOf main 0x90) (joinAll own).toList 0) [(.empty, data)])
+  says plan [] && says { plan with quantization := { guardBits := 2, steps } } ["A.6.4"]
+    && says { plan with quantization := { guardBits := 2, steps := .derived 10 0 } } ["A.6.4"]
+    && says (simple (sized 16 16) { reversible 1 with isReversible := false }) ["A.6.4"]
+    && says { plan with quantization := { guardBits := 2, steps := more 97 } } [] && says { plan with quantization := { guardBits := 2, steps := more 200 } } ["A.6.4"]
+    && says (with_ (segment .RGN [be 0 1, be 0 1, be 0 1])) [] && says (with_ (segment .RGN [be 0 1, be 0 1, be 0 1, be 7 2])) ["A.6.3"]
+    && says (with_ (segment .COM [be 1 2, be 65 1])) [] && says (with_ (segment .COM [be 1 2])) ["A.9.2"]
+    -- Nine headers of one byte behind the length of all, in segments of three, of which none can be by itself.
+    && (numbered .PPM (be 9 4 :: List.replicate 9 (be 0 1)) (least := 4)).size = 2 * 5 + 4 + 9 && (numbered .PPT (List.replicate 9 (be 0 1))).size = 3 * 5 + 9
+    && says (with_ (segment .TLM [be 0 1, be 0x60 1])) ["A.7.1"] && says (with_ (segment .PLM [be 0 1])) ["A.7.2"]
+    && packed [segment .PPM [be 0 1, be headers.size 4, headers]] == .inl []
+    && packed [segment .PPM [be 0 1, be headers.size 4, headers, be 0 4]] == .inl [.jpeg2000 "A.7.4"]
+    && packed [segment .PPM [be 0 1, be (headers.size + 1) 4, headers]] == .inl [.jpeg2000 "A.7.4"]
+    && packed [segment .PPM [be 0 1, be (headers.size + 1) 4, headers, be 0 1]] == .inl [.jpeg2000 "A.7.4"]
+    && problems (inParts main [(segment .PPT [be 0 1, headers, be 0 1], data)]) == .inl [.jpeg2000 "A.7.5"]
+
+#guard segments_are_as_their_tables_say
+
+/-- spec 070 FR7: `Lblock` grows by as many 1s as there are in front of a 0, also by more than 64 (B.10.7.1), and a header that asks for more bits than there are has
+nothing. -/
+def lengths_can_grow_far : Bool :=
+  let written := (List.replicate 70 true ++ [false, true, false, true]).foldl Encode.Bits.push {}
+  let (grown, rest) := readGrowth { data := written.finish, pos := 0 }
+  let (own, rest) := (bits 3).run rest
+  -- As many bits as a number of 2,000 digits has, and one more than there are.
+  let many : ByteArray := ⟨(List.replicate 250 0x55).toArray⟩
+  let (long, last) := (bits 2000).run { data := many, pos := 0 }
+  let (_, over) := (bits 2001).run { data := many, pos := 0 }
+  grown = 70 && own = 5 && !rest.isOver && long = (List.replicate 250 0x55).foldl (fun all byte => 256 * all + byte) 0 && !last.isOver && over.isOver
+
+#guard lengths_can_grow_far
+
+/-- spec 070 FR7: what a file says of rights can stand in any of its boxes (I.6). A box that T.800 doesn't have is passed over (I.8), and it can't stand in front of the image
+header or between two color specifications (I.5.3). The first of these names a space of T.800 (I.5.3.3), and what else has a form has it (I.5.3.4, I.7.3). -/
+def boxes_have_their_places : Bool :=
+  let gray := codestream (simple (sized 4 2) (reversible 0)) #[#[0, 1, 2, 9, 0, 0, 1, 1]]
+  let of (inner : List ByteArray) (others : List ByteArray := []) := problems <| joinAll <|
+    [box .jP [be 0x0D0A870A 4], box .ftyp [be ownBrand 4, be 0 4, be ownBrand 4], box .jp2h inner] ++ others ++ [box .jp2c [gray]]
+  let first (rights : Nat) : ByteArray := box .ihdr [be 2 4, be 4 4, be 1 2, be 7 1, be 7 1, be 0 1, be rights 1]
+  let color (method space : Nat) : ByteArray := box .colr [be method 1, be 0 2, be space 4]
+  let own := color 1 17
+  let unknown (all : List ByteArray) : ByteArray := let data := joinAll all; joinAll [be (data.size + 8) 4, be 0x41424344 4, data]
+  let rights := box .jp2i [be 1 4]
+  let says (found : List Wrong ⊕ String) (parts : List String) : Bool := found == .inl (parts.map .jpeg2000)
+  let palette (first second : Nat) : List ByteArray := [box .pclr [be 2 2, be 1 1, be 3 1, be first 1, be second 1], box .cmap [be 0 2, be 1 1, be 0 1]]
+  let link (list url : List ByteArray) : ByteArray := box .uinf [box .ulst list, box .url url]
+  says (of [first 0, own]) [] && says (of [first 1, own]) ["I.5.3.1"] && says (of [first 1, own] [rights]) [] && says (of [first 1, own, rights]) []
+    && says (of [first 1, own] [box .uinf [rights]]) [] && says (of [first 1, own] [unknown [rights]]) [] && says (of [first 0, own, rights]) ["I.5.3.1"]
+    && says (of [first 0, own] [unknown [be 0 4]]) [] && says (of [unknown [be 0 4], first 0, own]) ["I.5.3.1"]
+    && says (of [first 0, own, own]) [] && says (of [first 0, own, unknown [], own]) ["I.5.3"] && says (of [first 0, unknown [], own, own]) []
+    && says (of [first 0, color 3 17, own]) ["I.5.3.3"] && says (of [first 0, color 1 99]) ["I.5.3.3"] && says (of [first 0, own, color 1 99]) []
+    && says (of ([first 0, own] ++ palette 5 10)) [] && says (of ([first 0, own] ++ palette 0xF5 10)) ["I.5.3.4"]
+    && says (of [first 0, own] [link [be 1 2, be 7 16] [be 0 4, be 65 1, be 0 1]]) [] && says (of [first 0, own] [link [be 1 2, be 7 16] [be 0 4, be 65 1]]) ["I.7.3.2"]
+    && says (of [first 0, own] [link [be 1 2, be 7 16] [be 0 4, be 0xFF 1, be 0 1]]) ["I.7.3.2"]
+    && says (of [first 0, own] [link [be 1 2, be 7 16, be 8 16] [be 0 4, be 65 1, be 0 1]]) ["I.7.3.1"]
+
+#guard boxes_have_their_places
+
+/-- spec 070 FR7: a color has opacity once, by itself or with the image as a whole (I.5.3.6). -/
+def a_color_has_opacity_once : Bool :=
+  let three := codestream (simple (sized 2 1 #[component, component, component]) (reversible 0)) #[#[3, 4], #[5, 6], #[7, 8]]
+  let of (space : Nat) (channels : List Channel) (count : Nat := 3) := problems (file { header 2 1 count with
+    colors := [⟨0, 0, .enumerated space⟩], channels := some channels } [] three)
+  of 17 [⟨0, 0, 1⟩, ⟨1, 1, 0⟩, ⟨2, 65535, 65535⟩] == .inl [] && of 17 [⟨0, 0, 1⟩, ⟨1, 1, 0⟩, ⟨2, 1, 1⟩] == .inl [.jpeg2000 "I.5.3.6"]
+    && of 17 [⟨0, 0, 1⟩, ⟨1, 1, 0⟩, ⟨2, 2, 1⟩] == .inl [.jpeg2000 "I.5.3.6"] && of 17 [⟨0, 0, 1⟩, ⟨1, 1, 1⟩, ⟨2, 65535, 65535⟩] == .inl []
+
+#guard a_color_has_opacity_once
 
 end Pdf.Jpeg2000Test
