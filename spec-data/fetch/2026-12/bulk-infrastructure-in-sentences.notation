@@ -1,0 +1,14 @@
+clause fetch-controller-terminate: To terminate _controller_ (a fetch controller),
+
+  operation Terminate(controller)
+    set controller.[[state]] = "terminated"
+
+clause fetch-params-aborted: A fetch params _fetchParams_ is aborted if
+
+  operation IsAbortedInFetch(fetchParams)
+    if fetchParams.[[controller]].[[state]] is "aborted" then return true else return false
+
+clause fetch-params-canceled: A fetch params _fetchParams_ is canceled if
+
+  operation IsCanceled(fetchParams)
+    if fetchParams.[[controller]].[[state]] is one of ("aborted", "terminated") then return true else return false

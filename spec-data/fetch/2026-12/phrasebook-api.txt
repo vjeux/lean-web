@@ -1,0 +1,188 @@
+# The words of §4.12 to §6 of the Fetch Standard: deferred fetches, headers, bodies, Request, Response, `fetch()`, and `data:` URLs.
+
+[definitions]
+concept-body-body: operation TheBodyOf(object)
+dom-body-formdata: operation TheFormDataOf(thisObject, bytes): normal(anything) | throw
+deferred-fetch-control-document: operation DeferredFetchControlDocument(document)
+headers-validate: operation ValidateAHeaderFor(name, value, headers): normal | throw
+concept-headers-append: operation AppendAHeaderToHeaders(name, value, headers): normal | throw
+concept-headers-fill: operation FillHeaders(headers, object): normal | throw
+reserved-deferred-fetch-quota-minimal-quota: value 0x2000
+reserved-deferred-fetch-quota-normal-quota: value 0x10000
+quota-reserved-for-deferred-fetch-minimal: value 0x20000
+
+[line]
+let deferredRecord = new deferred fetch record { [[request]]: request, [[notify invoked]]: onActivatedWithoutTermination, [[invoke state]]: "pending" }
+  Let _deferredRecord_ be a new deferred fetch record whose request is _request_, and whose notify invoked is _onActivatedWithoutTermination_.
+if activateAfter is not null then perform InParallel(closure())
+  If _activateAfter_ is non-null, then run the following steps in parallel:
+perform WaitForMillisecondsOrTheLastOpportunity(activateAfter, GlobalObjectOf(request.[[client]]))
+  The user agent should wait until any of the following conditions is met: • At least _activateAfter_ milliseconds have passed. • The user agent has a reason to believe that it is about to lose the opportunity to execute scripts, e.g., when the browser is moved to the background, or when _request_'s client's global object is a `Window` object whose associated document had a *"hidden"* visibility state for a long period of time.
+for each header in request.[[header list]] do set totalRequestLength = totalRequestLength + ByteSequenceLength(header[0]) + ByteSequenceLength(header[1])
+  For each (_name_, _value_) of _request_'s header list, increment _totalRequestLength_ by _name_'s length + _value_'s length.
+for each deferredRecord in #copy(fetchGroup.[[deferred fetch records]]) do perform ProcessADeferredFetch(deferredRecord)
+  For each deferred fetch record _deferredRecord_ of _fetchGroup_'s deferred fetch records, process a deferred fetch _deferredRecord_.
+if IsAllowedToUse(controlDocument, "deferred-fetch") is true then let deferredFetchAllowed = true else let deferredFetchAllowed = false
+  Let _deferredFetchAllowed_ be true if _controlDocument_ is allowed to use the policy-controlled feature *"deferred-fetch"*; otherwise false.
+if IsAllowedToUse(controlDocument, "deferred-fetch-minimal") is true then let deferredFetchMinimalAllowed = true else let deferredFetchMinimalAllowed = false
+  Let _deferredFetchMinimalAllowed_ be true if _controlDocument_ is allowed to use the policy-controlled feature *"deferred-fetch-minimal"*; otherwise false.
+let quota = 0x10000
+  normal quota
+let quota = 0x2000
+  minimal quota
+else if deferredFetchAllowed is true and ContainerOf(navigable).[[reserved deferred-fetch quota]] is 0x10000 then
+  Otherwise, if _deferredFetchAllowed_ is true, and _navigable_'s navigable container's reserved deferred-fetch quota is normal quota:
+else if deferredFetchMinimalAllowed is true and ContainerOf(navigable).[[reserved deferred-fetch quota]] is 0x2000 then
+  Otherwise, if _deferredFetchMinimalAllowed_ is true, and _navigable_'s navigable container's reserved deferred-fetch quota is minimal quota:
+for each one in InclusiveDescendantNavigables(controlDocument) satisfying (DeferredFetchControlDocument(ActiveDocument(one)) is controlDocument)
+  For each _navigable_ in _controlDocument_'s node navigable's inclusive descendant navigables whose active document's deferred-fetch control document is _controlDocument_:
+for each container in (all c in ShadowIncludingInclusiveDescendants(ActiveDocument(one)) satisfying (c has slot [[content navigable]])) do set quota = quota - container.[[reserved deferred-fetch quota]]
+  For each _container_ in _navigable_'s active document's shadow-including inclusive descendants which is a navigable container, decrement _quota_ by _container_'s reserved deferred-fetch quota.
+for each deferredRecord in TheFetchGroupOf(ActiveDocument(one).[[Realm]].[[HostDefined]]).[[deferred fetch records]]
+  For each deferred fetch record _deferredRecord_ of _navigable_'s active document's relevant settings object's fetch group's deferred fetch records:
+if quota <= 0 then return 0
+  If _quota_ is equal or less than 0, then return 0.
+if TheInheritedPolicyFor("deferred-fetch", container, originToNavigateTo) is "Enabled" and AvailableDeferredFetchQuota(controlDocument, null) >= 0x10000 then set container.[[reserved deferred-fetch quota]] = 0x10000; return ~unused~
+  If the inherited policy for *"deferred-fetch"*, _container_ and _originToNavigateTo_ is *"Enabled"*, and the available deferred-fetch quota for _controlDocument_ is equal or greater than normal quota, then set _container_'s reserved deferred-fetch quota to normal quota and return.
+if IsATopLevelTraversable(NodeNavigable(controlDocument)) is true and TheInheritedPolicyFor("deferred-fetch-minimal", container, originToNavigateTo) is "Enabled" and #listLength(all one in DescendantNavigables(controlDocument) satisfying (ContainerOf(one).[[reserved deferred-fetch quota]] is 0x2000)) < 0x20000 / 0x2000 then set container.[[reserved deferred-fetch quota]] = 0x2000
+  If all of the following conditions are true: • _controlDocument_'s node navigable is a top-level traversable; • the inherited policy for *"deferred-fetch-minimal"*, _container_ and _originToNavigateTo_ is *"Enabled"*; and • the size of _controlDocument_'s node navigable's descendant navigables, removing any navigable whose navigable container's reserved deferred-fetch quota is not minimal quota, is less than quota reserved for `deferred-fetch-minimal` / minimal quota, then set _container_'s reserved deferred-fetch quota to minimal quota.
+let containerDocument = ContainerDocument(NodeNavigable(document)); if containerDocument is null or IsSameOrigin(containerDocument.[[origin]], document.[[origin]]) is false then return document else return DeferredFetchControlDocument(containerDocument)
+  If _document_' node navigable's container document is null or a document whose origin is not same origin with _document_, then return _document_; otherwise, return the deferred-fetch control document given _document_'s node navigable's container document.
+if headers.[[guard]] is "request" and IsForbiddenRequestHeader(name, value) is true then return false
+  If _headers_'s guard is *"request"* and (_name_, _value_) is a forbidden request-header, then return false.
+if ? ValidateAHeaderFor(name, value, headers) is false then return ~unused~
+  If validating (_name_, _value_) for _headers_ returns false, then return.
+set method = NormalizeAMethod(method)
+  Normalize _method_.
+set value = NormalizeAHeaderValue(value)
+  Normalize _value_.
+else set temporaryValue = ByteSequenceOf(« temporaryValue, 0x2C, 0x20, value »)
+  Otherwise, set _temporaryValue_ to _temporaryValue_, followed by 0x2C 0x20, followed by _value_.
+if IsNoCORSSafelistedRequestHeader(name, temporaryValue) is false then return ~unused~
+  If (_name_, _temporaryValue_) is not a no-CORS-safelisted request-header, then return.
+if object is a List then
+  If _object_ is a sequence:
+if #listLength(header) is not 2 then throw TypeError
+  If _header_'s size is not 2, then throw a `TypeError`.
+else for each pair in PairsOf(object) do perform ? AppendAHeaderToHeaders(pair[0], pair[1], headers)
+  Otherwise, _object_ is a record, then for each _key_ → _value_ of _object_, append (_key_, _value_) to _headers_.
+for each headerName in PrivilegedNoCORSRequestHeaderNames()
+  For each _headerName_ of privileged no-CORS request-header names:
+if ? ValidateAHeaderFor(name, ByteSequenceOf(« »), thisObject) is false then return ~unused~
+  If validating (_name_, ``) for this returns false, then return.
+return ValuesOfTheHeadersNamed(`Set-Cookie`, thisObject.[[header list]])
+  Return the values of all headers in this's header list whose name is a byte-case-insensitive match for ``Set-Cookie``, in order.
+if ? ValidateAHeaderFor(name, value, thisObject) is false then return ~unused~
+  If validating (_name_, _value_) for this returns false, then return.
+if thisObject.[[guard]] is "request-no-cors" and IsNoCORSSafelistedRequestHeader(name, value) is false then return ~unused~
+  If this's guard is *"request-no-cors"* and (_name_, _value_) is not a no-CORS-safelisted request-header, then return.
+assert IsDisturbed(object) is false and IsLocked(object) is false
+  Assert: _object_ is neither disturbed nor locked.
+else if object is an Object with slot [[Blob]] then set stream = ? GetTheStreamOfABlob(object)
+  Otherwise, if _object_ is a `Blob` object, set _stream_ to the result of running _object_'s get stream.
+else set stream = NewObject(TheInterface("ReadableStream")); perform ? SetUpWithByteReadingSupport(stream)
+  Otherwise, set _stream_ to a new `ReadableStream` object, and set up _stream_ with byte reading support.
+set source = object; set length = TheSizeOfABlob(object); if TheTypeOfABlob(object) is not "" then set type = IsomorphicEncode(TheTypeOfABlob(object))
+  Set _source_ to _object_. Set _length_ to _object_'s `size`. If _object_'s `type` attribute is not the empty byte sequence, set _type_ to its value.
+set source = ? GetACopyOfTheBytesHeldByTheBufferSource(object)
+  Set _source_ to a copy of the bytes held by _object_.
+let encoded = MultipartFormDataEncodingAlgorithm(object.[[entry list]], ~UTF-8~); set action = steps(return encoded.[[body]]); set source = object; set type = ByteSequenceOf(« `multipart/form-data; boundary=`, encoded.[[boundary string]] »)
+  Set _action_ to this step: run the `multipart/form-data` encoding algorithm, with _object_'s entry list and UTF-8. Set _source_ to _object_. Set _length_ to unclear, see html/6424 for improving this. Set _type_ to ``multipart/form-data; boundary=``, followed by the `multipart/form-data` boundary string generated by the `multipart/form-data` encoding algorithm.
+if keepalive is true or IsDisturbed(object) is true or IsLocked(object) is true then throw TypeError
+  If _keepalive_ is true, then throw a `TypeError`. If _object_ is disturbed or locked, then throw a `TypeError`.
+if source is a byte sequence then set action = steps(return source); set length = ByteSequenceLength(source)
+  If _source_ is a byte sequence, then set _action_ to a step that returns _source_ and _length_ to _source_'s length.
+if action is not null then perform InParallel(closure())
+  If _action_ is non-null, then run these steps in parallel:
+for each bytes in ThePiecesThatAreAvailable(action.()) do if IsErrored(stream) is false then perform ? EnqueueTheJavaScriptValueInStreams(? CreateAnArrayBufferView(TheIDLType("Uint8Array"), bytes, stream.[[Realm]]), stream); perform ? CloseAReadableStream(stream)
+  Run _action_. Whenever one or more bytes are available and _stream_ is not errored, enqueue the result of creating a `Uint8Array` from the available bytes into _stream_. When running _action_ is done, close _stream_.
+let entries = ParseMultipartFormData(bytes, mimeType)
+  Parse _bytes_, using the value of the ``boundary`` parameter from _mimeType_, per the rules set forth in Returning Values from Forms: multipart/form-data. Each part whose ``Content-Disposition`` header contains a ``filename`` parameter must be parsed into an entry whose value is a `File` object whose contents are the contents of the part. The `name` attribute of the `File` object must have the value of the ``filename`` parameter of the part. The `type` attribute of the `File` object must have the value of the ``Content-Type`` header of the part if the part has such header, and ``text/plain`` (the default defined by section 4.4) otherwise. Each part whose ``Content-Disposition`` header does not contain a ``filename`` parameter must be parsed into an entry whose value is the UTF-8 decoded without BOM content of the part.
+if entries is ~failure~ then throw TypeError
+  If that fails for some reason, then throw a `TypeError`.
+return AFormDataObjectWith(entries, thisObject.[[Realm]])
+  Return a new `FormData` object, appending each entry, resulting from the parsing operation, to its entry list.
+return ? PipedThrough(stream, decoder)
+  Return the result of _stream_, piped through _decoder_.
+set request = new request { [[URL]]: parsedURL, [[URL list]]: « parsedURL » }
+  Set _request_ to a new request whose URL is _parsedURL_.
+if IsAnEnvironmentSettingsObject(request.[[traversable for user prompts]]) is true and IsSameOrigin(request.[[traversable for user prompts]].[[origin]], origin) is true then set traversableForUserPrompts = request.[[traversable for user prompts]]
+  If _request_'s traversable for user prompts is an environment settings object and its origin is same origin with _origin_, then set _traversableForUserPrompts_ to _request_'s traversable for user prompts.
+set request = new request { [[URL]]: request.[[URL]], [[method]]: request.[[method]], [[header list]]: #copy(request.[[header list]]), [[unsafe-request flag]]: true, [[client]]: thisObject.[[Realm]].[[HostDefined]], [[traversable for user prompts]]: traversableForUserPrompts, [[internal priority]]: request.[[internal priority]], [[origin]]: request.[[origin]], [[referrer]]: request.[[referrer]], [[referrer policy]]: request.[[referrer policy]], [[mode]]: request.[[mode]], [[credentials mode]]: request.[[credentials mode]], [[cache mode]]: request.[[cache mode]], [[redirect mode]]: request.[[redirect mode]], [[integrity metadata]]: request.[[integrity metadata]], [[keepalive]]: request.[[keepalive]], [[reload-navigation flag]]: request.[[reload-navigation flag]], [[history-navigation flag]]: request.[[history-navigation flag]], [[URL list]]: #copy(request.[[URL list]]), [[initiator type]]: "fetch" }
+  Set _request_ to a new request, with { URL → _request_'s URL ⁏ method → _request_'s method ⁏ header list → A copy of _request_'s header list ⁏ unsafe-request flag → Set ⁏ client → This's relevant settings object ⁏ traversable for user prompts → _traversableForUserPrompts_ ⁏ internal priority → _request_'s internal priority ⁏ origin → _request_'s origin ⁏ referrer → _request_'s referrer ⁏ referrer policy → _request_'s referrer policy ⁏ mode → _request_'s mode ⁏ credentials mode → _request_'s credentials mode ⁏ cache mode → _request_'s cache mode ⁏ redirect mode → _request_'s redirect mode ⁏ integrity metadata → _request_'s integrity metadata ⁏ keepalive → _request_'s keepalive ⁏ reload-navigation flag → _request_'s reload-navigation flag ⁏ history-navigation flag → _request_'s history-navigation flag ⁏ URL list → A clone of _request_'s URL list ⁏ initiator type → *"fetch"* }.
+if parsedReferrer.[[scheme]] is "about" and parsedReferrer.[[path]] is "client" or IsSameOrigin(OriginOfURL(parsedReferrer), origin) is false then set request.[[referrer]] = "client"
+  If one of the following is true • _parsedReferrer_'s scheme is *"about"* and path is the string *"client"* • _parsedReferrer_'s origin is not same origin with _origin_ then set _request_'s referrer to *"client"*.
+if request.[[internal priority]] is not null then set request.[[internal priority]] = AnInternalPriority(init["priority"], request.[[initiator]], request.[[destination]], request.[[render-blocking]])
+  If _request_'s internal priority is not null, then update _request_'s internal priority in an implementation-defined manner.
+set thisObject.[[headers]] = AHeadersObjectWith(request.[[header list]], "request", thisObject.[[Realm]])
+  Set this's headers to a new `Headers` object with this's relevant realm, whose header list is _request_'s header list and guard is *"request"*.
+let headers = ACopyOfHeaders(thisObject.[[headers]])
+  Let _headers_ be a copy of this's headers and its associated header list.
+for each header in headers.[[header list]] do perform ? AppendAHeaderToHeaders(header[0], header[1], thisObject.[[headers]])
+  For each _header_ of its header list, append _header_ to this's headers.
+if (Exists(init, "body") is true and init["body"] is not null or inputBody is not null) and request.[[method]] is one of (`GET`, `HEAD`) then throw TypeError
+  If either _init_[*"body"*] exists and is non-null or _inputBody_ is non-null, and _request_'s method is ``GET`` or ``HEAD``, then throw a `TypeError`.
+if initBody is not null then let inputOrInitBody = initBody else let inputOrInitBody = inputBody
+  Let _inputOrInitBody_ be _initBody_ if it is non-null; otherwise _inputBody_.
+if init["statusText"] is not "" and MatchesTheReasonPhraseProduction(init["statusText"]) is false then throw TypeError
+  If _init_[*"statusText"*] is not the empty string and does not match the reason-phrase token production, then throw a `TypeError`.
+set thisObject.[[response]] = new response { }
+  Set this's response to a new response.
+set thisObject.[[headers]] = AHeadersObjectWith(thisObject.[[response]].[[header list]], "response", thisObject.[[Realm]])
+  Set this's headers to a new `Headers` object with this's relevant realm, whose header list is this's response's header list and guard is *"response"*.
+let parsedURL = URLParser(url, TheCurrentSettingsObject().[[API base URL]])
+  Let _parsedURL_ be the result of parsing _url_ with current settings object's API base URL.
+let responseObject = CreateAResponseObject(new response { }, "immutable", #currentRealm())
+  Let _responseObject_ be the result of creating a `Response` object, given a new response, *"immutable"*, and the current realm.
+let value = IsomorphicEncode(URLSerializer(parsedURL))
+  Let _value_ be _parsedURL_, serialized and isomorphic encoded.
+let bytes = ? SerializeAJavaScriptValueToJSONBytes(data)
+  Let _bytes_ the result of running serialize a JavaScript value to JSON bytes on _data_.
+let responseObject = CreateAResponseObject(new response { }, "response", #currentRealm())
+  Let _responseObject_ be the result of creating a `Response` object, given a new response, *"response"*, and the current realm.
+perform ? InitializeAResponse(responseObject, init, new body with type { [[body]]: body.[[body]], [[type]]: `application/json` })
+  Perform initialize a response given _responseObject_, _init_, and (_body_, *"application/json"*).
+let requestObject = ARequestObjectOrWhatItThrew(input, init, #currentRealm()); if requestObject has field [[thrown]] then perform Reject(p, requestObject.[[thrown]]); return p
+  Let _requestObject_ be the result of invoking the initial value of `Request` as constructor with _input_ and _init_ as arguments. If this throws an exception, reject _p_ with it and return _p_.
+perform AddAnAbortAlgorithm(closure(), requestObject.[[signal]])
+  Add the following abort steps to _requestObject_'s signal:
+set controller = Fetch(request, ~not given~, ~not given~, ~not given~, closure(response))
+  Set _controller_ to the result of calling fetch given _request_ and processResponse given _response_ being these steps:
+if request.[[body]] is not null and IsReadable(request.[[body]].[[stream]]) is true then perform CancelAReadableStream(request.[[body]].[[stream]], error)
+  If _request_'s body is non-null and its stream is readable, then cancel _request_'s body's stream with _error_.
+if response.[[body]] is not null and IsReadable(response.[[body]].[[stream]]) is true then perform ErrorAReadableStream(response.[[body]].[[stream]], error)
+  If _response_'s body is non-null and its stream is readable, then error _response_'s body's stream with _error_.
+let requestObject = ? ARequestObjectFrom(input, init, #currentRealm())
+  Let _requestObject_ be the result of invoking the initial value of `Request` as constructor with _input_ and _init_ as arguments.
+if IsAborted(requestObject.[[signal]]) is true then return ThrowCompletion(requestObject.[[signal]].[[abort reason]])
+  If _requestObject_'s signal is aborted, then throw signal's abort reason.
+if request.[[body]] is not null and request.[[body]].[[length]] is null then throw TypeError
+  If _request_'s body is not null, and _request_'s body length is null, then throw a `TypeError`.
+if quota < requested then return ThrowCompletion(AQuotaExceededErrorWith(quota, requested))
+  If _quota_ is less than _requested_, then throw a `QuotaExceededError` whose quota is _quota_ and requested is _requested_.
+let deferredRecord = QueueADeferredFetch(request, activateAfter, steps(set activated = true))
+  Let _deferredRecord_ be the result of calling queue a deferred fetch given _request_, _activateAfter_, and the following step: set _activated_ to true.
+perform AddAnAbortAlgorithm(steps(set deferredRecord.[[invoke state]] = "aborted"), requestObject.[[signal]])
+  Add the following abort steps to _requestObject_'s signal: Set _deferredRecord_'s invoke state to *"aborted"*.
+return AFetchLaterResultWith(steps(return activated), thisObject.[[Realm]])
+  Return a new `FetchLaterResult` whose activated getter steps are to return _activated_.
+let input = #substringFrom(URLSerializer(dataURL, true), StringLength("data:"))
+  Let _input_ be the result of running the URL serializer on _dataURL_ with exclude scheme and exclude fragment set to true.
+let position = NewPosition(input)
+  Let _position_ point at the start of _input_.
+let mimeType = CollectASequenceOfCodePoints(NoneOf(« <U+002C (,)> »), input, position)
+  Let _mimeType_ be the result of collecting a sequence of code points that are not equal to U+002C (,), given _position_.
+let encodedBody = #substringFrom(input, position.[[index]])
+  Let _encodedBody_ be the remainder of _input_.
+if EndsInSemicolonSpacesAndBase64(mimeType) is true then
+  If _mimeType_ ends with U+003B (;), followed by zero or more U+0020 SPACE, followed by an ASCII case-insensitive match for *"base64"*, then:
+set mimeType = #substring(mimeType, 0, StringLength(mimeType) - 6)
+  Remove the last 6 code points from _mimeType_.
+set mimeType = WithoutTrailing(mimeType, <U+0020 SPACE>)
+  Remove trailing U+0020 SPACE code points from _mimeType_, if any.
+set mimeType = #substring(mimeType, 0, StringLength(mimeType) - 1)
+  Remove the last U+003B (;) from _mimeType_.
+if mimeTypeRecord is ~failure~ then set mimeTypeRecord = ParseAMIMEType("text/plain;charset=US-ASCII")
+  If _mimeTypeRecord_ is failure, then set _mimeTypeRecord_ to `text/plain;charset=US-ASCII`.
+return new data URL struct { [[MIME type]]: mimeTypeRecord, [[body]]: body }
+  Return a new `data:` URL struct whose MIME type is _mimeTypeRecord_ and body is _body_.

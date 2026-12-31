@@ -1,0 +1,48 @@
+clause concept-http-fetch: To HTTP fetch, given _fetchParams_ (a fetch params) and _makeCORSPreflight_ (a boolean) with default false:
+
+  operation HTTPFetch(fetchParams, optional makeCORSPreflight = false): normal | throw
+    let request = fetchParams.[[request]]
+    let response = null; let internalResponse = null
+    if request.[[service-workers mode]] is "all" then
+      let requestForServiceWorker = CloneARequest(request)
+      if requestForServiceWorker.[[body]] is not null then
+        let transformStream = NewObject(TheInterface("TransformStream"))
+        let transformAlgorithm = closure(chunk)
+          if IsCanceled(fetchParams) is true then return ~unused~
+          if IsAValueOfTheIDLType(chunk, TheIDLType("Uint8Array")) is false then perform Terminate(fetchParams.[[controller]])
+          else perform ? EnqueueTheJavaScriptValueInStreams(chunk, transformStream)
+        perform ? SetUpInStreams3(transformStream, transformAlgorithm)
+        set requestForServiceWorker.[[body]].[[stream]] = ? PipedThrough(requestForServiceWorker.[[body]].[[stream]], transformStream)
+      let serviceWorkerStartTime = CoarsenedSharedCurrentTime(fetchParams.[[cross-origin isolated capability]])
+      let fetchResponse = ? HandleFetch(requestForServiceWorker, fetchParams.[[controller]], fetchParams.[[cross-origin isolated capability]])
+      if fetchResponse is a response then
+        set response = fetchResponse
+        set fetchParams.[[timing info]].[[final service worker start time]] = serviceWorkerStartTime
+        set fetchParams.[[timing info]].[[service worker timing info]] = TheResponseThatHas(response, "service worker timing info").[[service worker timing info]]
+        if request.[[body]] is not null then perform CancelAReadableStream(request.[[body]].[[stream]], undefined)
+        if IsAFilteredResponse(response) is false then set internalResponse = response else set internalResponse = InternalResponse(response)
+        perform WebDriverBiDiResponseStarted(request, response)
+        if response.[[type]] is "error" or request.[[mode]] is "same-origin" and response.[[type]] is "cors" or request.[[mode]] is not "no-cors" and response.[[type]] is "opaque" or request.[[redirect mode]] is not "manual" and response.[[type]] is "opaqueredirect" or request.[[redirect mode]] is not "follow" and #listLength(response.[[URL list]]) > 1 then return ANetworkError()
+      else if fetchResponse is a service worker timing info then set fetchParams.[[timing info]].[[service worker timing info]] = fetchResponse
+    if response is null then
+      if makeCORSPreflight is true and (IsMethodCacheEntryMatch(request.[[method]], request) is false and (IsACORSSafelistedMethod(request.[[method]]) is false or request.[[use-CORS-preflight flag]] is true) or some unsafeName in CORSUnsafeRequestHeaderNames(request.[[header list]]) satisfies (IsHeaderNameCacheEntryMatch(unsafeName, request) is false)) then
+        let preflightResponse = ? CORSPreflightFetch(fetchParams)
+        if IsANetworkError(preflightResponse) is true then return preflightResponse
+      if request.[[redirect mode]] is "follow" then set request.[[service-workers mode]] = "none"
+      let it = ? HTTPNetworkOrCacheFetch(fetchParams); set response = it; set internalResponse = it
+      if request.[[response tainting]] is "cors" and CORSCheck(request, response) is ~failure~ then return ANetworkError()
+      if TAOCheck(request, response) is ~failure~ then set request.[[timing allow failed flag]] = true
+    if (request.[[response tainting]] is "opaque" or response.[[type]] is "opaque") and CrossOriginResourcePolicyCheck(request.[[origin]], request.[[client]], request.[[destination]], internalResponse) is ~blocked~ then return ANetworkError()
+    if IsARedirectStatus(TheResponseThatHas(internalResponse, "status").[[status]]) is true then
+      if IsANavigationRequest(request) is true then perform AppendToARequestSNavigationTimingAllowValuesList(request, internalResponse)
+      if internalResponse.[[status]] is not 303 and request.[[body]] is not null then perform MayTransmitAnRSTSTREAMFrame(request)
+      in parts
+        if request.[[redirect mode]] is "error" then
+          set response = ANetworkError()
+        else if request.[[redirect mode]] is "manual" then
+          if request.[[mode]] is "navigate" then set fetchParams.[[controller]].[[next manual redirect steps]] = steps(perform ? HTTPRedirectFetch(fetchParams, response))
+          else set response = AnOpaqueRedirectFilteredResponse(internalResponse)
+        else if request.[[redirect mode]] is "follow" then
+          perform WebDriverBiDiResponseCompleted(request, response)
+          set response = ? HTTPRedirectFetch(fetchParams, response)
+    return response

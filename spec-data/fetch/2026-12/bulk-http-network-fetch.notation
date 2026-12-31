@@ -1,0 +1,95 @@
+clause concept-http-network-fetch: To HTTP-network fetch, given _fetchParams_ (a fetch params), _includeCredentials_ (a boolean) with default false, and _forceNewConnection_ (a boolean) with default false:
+
+  operation HTTPNetworkFetch(fetchParams, optional includeCredentials = false, optional forceNewConnection = false): normal | throw
+    let request = fetchParams.[[request]]
+    if IsOffline(request.[[client]]) is true then return ANetworkError()
+    let response = null
+    let timingInfo = fetchParams.[[timing info]]
+    let networkPartitionKey = DetermineTheNetworkPartitionKeyInFetch(request)
+    if forceNewConnection is true then let newConnection = "yes" else let newConnection = "no"
+    in parts
+      if request.[[mode]] is "websocket" then
+        let connection = ObtainAWebSocketConnection(CurrentURL(request))
+      else if request.[[mode]] is "webtransport" then
+        let connection = ObtainAWebTransportConnection(networkPartitionKey, request)
+      else
+        let connection = ObtainAConnection(networkPartitionKey, CurrentURL(request), includeCredentials, newConnection)
+    abort when IsCanceled(fetchParams) is true
+      if connection is ~failure~ then return ANetworkError()
+      set timingInfo.[[final connection timing info]] = ClampAndCoarsenConnectionTimingInfo(connection.[[timing info]], timingInfo.[[post-redirect start time]], fetchParams.[[cross-origin isolated capability]])
+      if UsesHTTP1(connection) is true and request.[[body]] is not null and request.[[body]].[[source]] is null then return ANetworkError()
+      set timingInfo.[[final network-request start time]] = CoarsenedSharedCurrentTime(fetchParams.[[cross-origin isolated capability]])
+      let exchange = MakeAnHTTPRequest(connection, request, 0x10000) and then
+        if ResultsInATLSClientCertificateDialog(exchange) is false or request.[[traversable for user prompts]] is a traversable navigable and MakeTheDialogAvailable(exchange, request.[[traversable for user prompts]]) is ~unused~ then note "nothing"
+        else return ANetworkError()
+      let body = request.[[body]] and then
+        if body is null and fetchParams.[[process request end-of-body]] is not null then perform QueueAFetchTask(fetchParams.[[task destination]], steps(perform fetchParams.[[process request end-of-body]].()))
+        else if body is not null then
+          let processBodyChunk = closure(bytes)
+            if IsCanceled(fetchParams) is true then return ~unused~
+            perform InParallel(steps(perform Transmit(exchange, bytes)))
+            if fetchParams.[[process request body chunk length]] is not null then perform fetchParams.[[process request body chunk length]].(ByteSequenceLength(bytes))
+          let processEndOfBody = closure()
+            if IsCanceled(fetchParams) is true then return ~unused~
+            if fetchParams.[[process request end-of-body]] is not null then perform fetchParams.[[process request end-of-body]].()
+          let processBodyError = closure(e)
+            if IsCanceled(fetchParams) is true then return ~unused~
+            if e is NewDOMException("AbortError") then perform Abort(fetchParams.[[controller]])
+            else perform Terminate(fetchParams.[[controller]])
+          perform ? IncrementallyRead(request.[[body]], processBodyChunk, processEndOfBody, processBodyError, fetchParams.[[task destination]])
+      while response is null
+        perform WaitForTheFirstByteOfTheResponse(exchange); set timingInfo.[[final network-response start time]] = CoarsenedSharedCurrentTime(fetchParams.[[cross-origin isolated capability]])
+        let head = TheHeadOfTheResponse(exchange); if head is ~failure~ then return ANetworkError()
+        let receivedResponse = new response { [[status]]: head.[[status code]], [[status message]]: head.[[reason phrase]], [[header list]]: head.[[headers]], [[URL list]]: #copy(request.[[URL list]]) }
+        if receivedResponse.[[status]] >= 100 and receivedResponse.[[status]] <= 199 then
+          if timingInfo.[[first interim network-response start time]] is 0 then set timingInfo.[[first interim network-response start time]] = timingInfo.[[final network-response start time]]
+          if request.[[mode]] is "websocket" and TheResponseThatHas(receivedResponse, "status").[[status]] is 101 then set response = receivedResponse
+          else if TheResponseThatHas(receivedResponse, "status").[[status]] is 103 and fetchParams.[[process early hints response]] is not null then perform QueueAFetchTask(fetchParams.[[task destination]], steps(perform fetchParams.[[process early hints response]].(receivedResponse)))
+        else set response = receivedResponse
+      perform WebDriverBiDiResponseStarted(request, response)
+    if #aborted() then
+      if UsesHTTP2(connection) is true then perform TransmitAnRSTSTREAMFrame(connection)
+      return AppropriateNetworkError(fetchParams)
+    let buffer = ByteSequenceOf(« »)
+    let stream = NewObject(TheInterface("ReadableStream"))
+    let pullAlgorithm = closure()
+      let promise = ! ANewPromise(TheRealmOfTheObjectOperatedOn())
+      perform InParallel(closure())
+        if ByteSequenceLength(buffer) < LowerLimitOfTheBuffer() and IsSuspended(fetchParams) is true then perform ResumeTheFetch(fetchParams)
+        perform WaitUntil(steps(if not #isEmpty(buffer) then return true else return false))
+        perform QueueAFetchTask(fetchParams.[[task destination]], closure())
+          perform ? PullFromBytes(buffer, stream)
+          if IsErrored(stream) is true then perform Terminate(fetchParams.[[controller]])
+          perform Resolve(promise, undefined)
+      return promise
+    let cancelAlgorithm = steps(given reason: perform Abort(fetchParams.[[controller]], reason))
+    perform ? SetUpWithByteReadingSupport(stream, pullAlgorithm, cancelAlgorithm)
+    set TheResponseThatHas(response, "body").[[body]] = new body { [[stream]]: stream }
+    perform WebDriverBiDiCloneNetworkResponseBody(request, response)
+    if includeCredentials is true then perform ParseAndStoreResponseSetCookieHeaders(request, response)
+    perform InParallel(closure())
+      abort when IsCanceled(fetchParams) is true
+        repeat
+          if HasMoreOfTheMessageBody(exchange) is true then
+            let bytes = TheTransmittedBytes(exchange)
+            let codings = ExtractHeaderListValues(`Content-Encoding`, TheResponseThatHas(response, "header list").[[header list]])
+            let filteredCoding = "@unknown"
+            if codings is one of (null, ~failure~) then set filteredCoding = ""
+            else if #listLength(codings) > 1 then set filteredCoding = "multiple"
+            else if codings[0] is "" or IsSupportedByTheUserAgent(codings[0]) is true and IsInTheHTTPContentCodingRegistry(codings[0]) is true then set filteredCoding = IsomorphicDecode(ByteLowercase(codings[0]))
+            set TheResponseThatHas(response, "body info").[[body info]].[[content encoding]] = filteredCoding
+            let it = TheResponseThatHas(response, "body info"); set it.[[body info]].[[encoded size]] = it.[[body info]].[[encoded size]] + ByteSequenceLength(bytes)
+            set bytes = HandleContentCodings(codings, bytes)
+            let it = TheResponseThatHas(response, "body info"); set it.[[body info]].[[decoded size]] = it.[[body info]].[[decoded size]] + ByteSequenceLength(bytes)
+            if bytes is ~failure~ then perform Terminate(fetchParams.[[controller]])
+            set buffer = Appended(buffer, bytes)
+            if ByteSequenceLength(buffer) > UpperLimitOfTheBuffer() then perform SuspendTheFetch(fetchParams)
+          else if IsReadable(stream) is true and TheMessageBodyIsDone(exchange) is true then perform ? CloseAReadableStream(stream); return ~unused~
+      if #aborted() then
+        if IsAbortedInFetch(fetchParams) is true then
+          set TheResponseThatHas(response, "aborted flag").[[aborted flag]] = true
+          if IsReadable(stream) is true then perform ErrorAReadableStream(stream, DeserializeASerializedAbortReason(fetchParams.[[controller]].[[serialized abort reason]], ARealmForTheReason(request)))
+        else if IsReadable(stream) is true then perform ErrorAReadableStream(stream, #newError(~TypeError~))
+        if UsesHTTP2(connection) is true then perform TransmitAnRSTSTREAMFrame(connection)
+        else perform CloseAConnectionUnlessItIsBadForPerformance(connection)
+    return response

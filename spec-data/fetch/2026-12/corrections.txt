@@ -1,0 +1,30 @@
+# What is generated differently from how the Fetch Standard writes it, because its steps ask for something that is not there (spec 010 FR7). Each has a page in docs/spec-issues/ and an entry in DIFFERENCES.md.
+# The transcription itself says what the text says.
+
+correction value-of-a-header-that-is-no-list
+  in concept-response-location-url LocationURL
+  step 2
+    let location = ExtractHeaderListValues(`Location`, TheResponseThatHas(response, "header list").[[header list]])
+  becomes
+    let location = TheOnlyValueAmong(ExtractHeaderListValues(`Location`, TheResponseThatHas(response, "header list").[[header list]]))
+
+correction value-of-a-header-that-is-no-list
+  in cors-preflight-fetch-0 CORSPreflightFetch
+  step 8.8
+    let maxAge = ExtractHeaderListValues(`Access-Control-Max-Age`, TheResponseThatHas(response, "header list").[[header list]])
+  becomes
+    let maxAge = TheOnlyValueAmong(ExtractHeaderListValues(`Access-Control-Max-Age`, TheResponseThatHas(response, "header list").[[header list]]))
+
+correction fetch-params-without-timing-info
+  in cors-preflight-fetch-0 CORSPreflightFetch
+  step 7
+    let response = ? HTTPNetworkOrCacheFetch(new fetch params { [[request]]: preflight, [[controller]]: fetchParams.[[controller]] })
+  becomes
+    let response = ? HTTPNetworkOrCacheFetch(new fetch params { [[request]]: preflight, [[controller]]: fetchParams.[[controller]], [[timing info]]: new fetch timing info { } })
+
+correction fetch-params-without-timing-info
+  in concept-http-network-or-cache-fetch HTTPNetworkOrCacheFetch
+  step 8.26.2.1.7
+    perform InParallel(steps(perform ? MainFetch(FetchParamsOf(revalidateRequest))))
+  becomes
+    perform InParallel(steps(perform ? MainFetch(new fetch params { [[request]]: revalidateRequest, [[timing info]]: new fetch timing info { } })))

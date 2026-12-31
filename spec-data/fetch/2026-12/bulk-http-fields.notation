@@ -1,0 +1,294 @@
+clause concept-body-stream: A body consists of:
+
+  fields body
+    [[stream]]: Object with slot [[ReadableStream]]
+
+clause concept-body-source: A body consists of:
+
+  fields body
+    [[source]]: (null | byte sequence | Object with slot [[Blob]] | Object with slot [[FormData]]) default null
+
+clause concept-body-total-bytes: A body consists of:
+
+  fields body
+    [[length]]: (null | integer) default null
+
+clause body-with-type-body: A body with type is a tuple that consists of a body
+
+  fields body with type
+    [[body]]: body
+
+clause body-with-type-type: A body with type is a tuple that consists of a body (a body) and a type
+
+  fields body with type
+    [[type]]: HeaderValue | null
+
+clause concept-request-method: A request has an associated method
+
+  fields request
+    [[method]]: Method default `GET`
+
+clause concept-request-url: A request has an associated URL
+
+  fields request
+    [[URL]]: URL
+
+clause local-urls-only-flag: A request has an associated local-URLs-only flag
+
+  fields request
+    [[local-URLs-only flag]]: Boolean default false
+
+clause concept-request-header-list: A request has an associated header list
+
+  fields request
+    [[header list]]: header list default « »
+
+clause unsafe-request-flag: A request has an associated unsafe-request flag
+
+  fields request
+    [[unsafe-request flag]]: Boolean default false
+
+clause concept-request-body: A request has an associated body
+
+  fields request
+    [[body]]: (null | byte sequence | body) default null
+
+clause concept-request-client: A request has an associated client
+
+  fields request
+    [[client]]: null | Record
+
+clause concept-request-reserved-client: A request has an associated reserved client
+
+  fields request
+    [[reserved client]]: (null | Record) default null
+
+clause concept-request-replaces-client-id: A request has an associated replaces client id
+
+  fields request
+    [[replaces client id]]: String default ""
+
+clause request-keepalive-flag: A request has an associated boolean keepalive
+
+  fields request
+    [[keepalive]]: anything default false
+
+clause request-initiator-type: A request has an associated initiator type
+
+  fields request
+    [[initiator type]]: (null | "audio" | "beacon" | "body" | "css" | "early-hints" | "embed" | "fetch" | "font" | "frame" | "iframe" | "image" | "img" | "input" | "link" | "object" | "ping" | "script" | "track" | "video" | "xmlhttprequest" | "other") default null
+
+clause concept-request-initiator: A request has an associated initiator
+
+  fields request
+    [[initiator]]: ("" | "download" | "imageset" | "manifest" | "prefetch" | "prerender" | "xslt") default ""
+
+clause concept-request-destination: A request has an associated destination
+
+  fields request
+    [[destination]]: String default ""
+
+clause request-priority: A request has an associated priority
+
+  fields request
+    [[priority]]: ("high" | "low" | "auto") default "auto"
+
+clause request-internal-priority: A request has an associated internal priority
+
+  fields request
+    [[internal priority]]: (null | Record) default null
+
+clause concept-request-origin: A request has an associated origin
+
+  fields request
+    [[origin]]: anything default "client"
+
+clause request-top-level-navigation-initiator-origin: A request has an associated top-level navigation initiator origin
+
+  fields request
+    [[top-level navigation initiator origin]]: anything default null
+
+clause concept-request-policy-container: A request has an associated policy container
+
+  fields request
+    [[policy container]]: anything default "client"
+
+clause concept-request-referrer: A request has an associated referrer
+
+  fields request
+    [[referrer]]: anything default "client"
+
+clause concept-request-referrer-policy: A request has an associated referrer policy
+
+  fields request
+    [[referrer policy]]: String default ""
+
+clause concept-request-mode: A request has an associated mode
+
+  fields request
+    [[mode]]: ("same-origin" | "cors" | "no-cors" | "navigate" | "websocket" | "webtransport") default "no-cors"
+
+clause use-cors-preflight-flag: A request has an associated use-CORS-preflight flag
+
+  fields request
+    [[use-CORS-preflight flag]]: Boolean default false
+
+clause concept-request-credentials-mode: A request has an associated credentials mode
+
+  fields request
+    [[credentials mode]]: ("omit" | "same-origin" | "include") default "same-origin"
+
+clause concept-request-use-url-credentials-flag: A request has an associated use-URL-credentials flag
+
+  fields request
+    [[use-URL-credentials flag]]: Boolean default false
+
+clause concept-request-cache-mode: A request has an associated cache mode
+
+  fields request
+    [[cache mode]]: ("default" | "no-store" | "reload" | "no-cache" | "force-cache" | "only-if-cached") default "default"
+
+clause concept-request-redirect-mode: A request has an associated redirect mode
+
+  fields request
+    [[redirect mode]]: ("follow" | "error" | "manual") default "follow"
+
+clause concept-request-integrity-metadata: A request has associated integrity metadata
+
+  fields request
+    [[integrity metadata]]: String default ""
+
+clause concept-request-nonce-metadata: A request has associated cryptographic nonce metadata
+
+  fields request
+    [[cryptographic nonce metadata]]: String default ""
+
+clause concept-request-reload-navigation-flag: A request has an associated reload-navigation flag
+
+  fields request
+    [[reload-navigation flag]]: Boolean default false
+
+clause concept-request-history-navigation-flag: A request has an associated history-navigation flag
+
+  fields request
+    [[history-navigation flag]]: Boolean default false
+
+clause request-user-activation: A request has an associated boolean user-activation
+
+  fields request
+    [[user-activation]]: anything default false
+
+clause request-webdriver-navigation-id: A request has an associated WebDriver navigation id
+
+  fields request
+    [[webDriver navigation id]]: (null | String) default null
+
+clause request-render-blocking: A request has an associated boolean render-blocking
+
+  fields request
+    [[render-blocking]]: anything default false
+
+clause request-webtransport-hash-list: A request has an associated WebTransport-hash list
+
+  fields request
+    [[webTransport-hash list]]: List of WebTransport hash default « »
+
+clause concept-request-redirect-count: A request has an associated redirect count
+
+  fields request
+    [[redirect count]]: nonnegative integer default 0
+
+clause concept-request-response-tainting: A request has an associated response tainting
+
+  fields request
+    [[response tainting]]: ("basic" | "cors" | "opaque") default "basic"
+
+clause no-cache-prevent-cache-control: A request has an associated prevent no-cache cache-control header modification flag
+
+  fields request
+    [[prevent no-cache cache-control header modification flag]]: Boolean default false
+
+clause done-flag: A request has an associated done flag
+
+  fields request
+    [[done flag]]: Boolean default false
+
+clause timing-allow-failed: A request has an associated timing allow failed flag
+
+  fields request
+    [[timing allow failed flag]]: Boolean default false
+
+clause request-navigation-timing-allow-values-list: A request has an associated navigation timing allow values list
+
+  fields request
+    [[navigation timing allow values list]]: List of List of String default « »
+
+clause concept-response-aborted: A response can have an associated aborted flag
+
+  fields response
+    [[aborted flag]]: Boolean default false
+
+clause concept-response-url-list: A response has an associated URL list
+
+  fields response
+    [[URL list]]: List of URL default « »
+
+clause concept-response-status: A response has an associated status
+
+  fields response
+    [[status]]: nonnegative integer default 200
+
+clause concept-response-status-message: A response has an associated status message
+
+  fields response
+    [[status message]]: anything default ByteSequenceOf(« »)
+
+clause concept-response-header-list: A response has an associated header list
+
+  fields response
+    [[header list]]: header list default « »
+
+clause concept-response-body: A response has an associated body
+
+  fields response
+    [[body]]: (null | body) default null
+
+clause concept-response-cache-state: A response has an associated cache state
+
+  fields response
+    [[cache state]]: ("" | "local" | "validated") default ""
+
+clause concept-response-range-requested-flag: A response has an associated range-requested flag
+
+  fields response
+    [[range-requested flag]]: Boolean default false
+
+clause response-request-includes-credentials: A response has an associated request-includes-credentials
+
+  fields response
+    [[request-includes-credentials]]: Boolean default true
+
+clause concept-response-timing-allow-passed: A response has an associated timing allow passed flag
+
+  fields response
+    [[timing allow passed flag]]: Boolean default false
+
+clause response-navigation-timing-allow-values-list: A response has an associated navigation timing allow values list
+
+  fields response
+    [[navigation timing allow values list]]: List of List of String default « »
+
+clause concept-response-body-info: A response has an associated body info
+
+  fields response
+    [[body info]]: response body info default new response body info { }
+
+clause response-service-worker-timing-info: A response has an associated service worker timing info
+
+  fields response
+    [[service worker timing info]]: (null | service worker timing info) default null
+
+clause response-redirect-taint: A response has an associated redirect taint
+
+  fields response
+    [[redirect taint]]: ("same-origin" | "same-site" | "cross-site") default "same-origin"

@@ -1,0 +1,9 @@
+clause concept-headers-header-list: A `Headers` object has an associated header list
+
+  fields Headers
+    [[header list]]: header list default « »
+
+clause concept-headers-guard: A `Headers` object also has an associated guard
+
+  fields Headers
+    [[guard]]: "immutable" | "request" | "request-no-cors" | "response" | "none"

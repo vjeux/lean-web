@@ -1,0 +1,42 @@
+clause finalize-and-report-timing: To report timing for _controller_ (a fetch controller) given _global_ (a global object):
+
+  operation ReportTiming(controller, global)
+    assert controller.[[report timing steps]] is not null
+    perform controller.[[report timing steps]].(global)
+
+clause fetch-controller-process-the-next-manual-redirect: To process the next manual redirect for _controller_ (a fetch controller):
+
+  operation ProcessTheNextManualRedirect(controller)
+    assert controller.[[next manual redirect steps]] is not null
+    perform controller.[[next manual redirect steps]].()
+
+clause extract-full-timing-info: To extract full timing info given _controller_ (a fetch controller):
+
+  operation ExtractFullTimingInfo(controller)
+    assert controller.[[full timing info]] is not null
+    return controller.[[full timing info]]
+
+clause fetch-controller-abort: To abort _controller_ (a fetch controller) given an optional _error_:
+
+  operation Abort(controller, optional error)
+    set controller.[[state]] = "aborted"
+    let fallbackError = NewDOMException("AbortError")
+    if error is not present then set error = fallbackError
+    in one step
+      let serializedError = StructuredSerialize(error)
+      if #threw() then note "catch"; let serializedError = StructuredSerialize(fallbackError)
+    set controller.[[serialized abort reason]] = serializedError
+
+clause deserialize-a-serialized-abort-reason: To deserialize a serialized abort reason, given _abortReason_ (null or a Record) and _realm_ (a realm):
+
+  operation DeserializeASerializedAbortReason(abortReason, realm)
+    let fallbackError = NewDOMException("AbortError")
+    let deserializedError = fallbackError
+    if abortReason is not null then set deserializedError = ! TheDeserializedReasonOr(abortReason, realm, fallbackError)
+    return deserializedError
+
+clause queue-a-fetch-task: To queue a fetch task, given _taskDestination_ (a global object or a parallel queue) and _algorithm_ (an algorithm):
+
+  operation QueueAFetchTask(taskDestination, algorithm)
+    if taskDestination is ~parallel queue~ then perform EnqueueToAParallelQueue(algorithm, taskDestination)
+    else perform QueueAGlobalTask(~networking task source~, taskDestination, algorithm)

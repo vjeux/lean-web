@@ -1,0 +1,23 @@
+clause data-url-processor: The `data:` URL processor, given _dataURL_ (a URL), runs these steps:
+
+  operation DataURLProcessor(dataURL)
+    assert dataURL.[[scheme]] is "data"
+    let input = #substringFrom(URLSerializer(dataURL, true), StringLength("data:"))
+    let position = NewPosition(input)
+    let mimeType = CollectASequenceOfCodePoints(NoneOf(« <U+002C (,)> »), input, position)
+    set mimeType = StripLeadingAndTrailingASCIIWhitespace(mimeType)
+    if IsPastTheEnd(position, input) is true then return ~failure~
+    perform AdvanceThePosition(position, 1)
+    let encodedBody = #substringFrom(input, position.[[index]])
+    let body = PercentDecodeAScalarValueString(encodedBody)
+    if EndsInSemicolonSpacesAndBase64(mimeType) is true then
+      let stringBody = IsomorphicDecode(body)
+      set body = ForgivingBase64Decode(stringBody)
+      if body is ~failure~ then return ~failure~
+      set mimeType = #substring(mimeType, 0, StringLength(mimeType) - 6)
+      set mimeType = WithoutTrailing(mimeType, <U+0020 SPACE>)
+      set mimeType = #substring(mimeType, 0, StringLength(mimeType) - 1)
+    if StartsWith(mimeType, ";") is true then set mimeType = Prepended(mimeType, "text/plain")
+    let mimeTypeRecord = ParseAMIMEType(mimeType)
+    if mimeTypeRecord is ~failure~ then set mimeTypeRecord = ParseAMIMEType("text/plain;charset=US-ASCII")
+    return new data URL struct { [[MIME type]]: mimeTypeRecord, [[body]]: body }

@@ -1,0 +1,312 @@
+# What the structs of this standard have that no sentence says with a form of its own. A struct is a Record, and `[[…]]` a field of it; “a new
+# request” has what the caller says, and otherwise what the text says that it has at first (`gen` makes that from the entries with `fields`).
+
+prose concept-response-type: A response has an associated type which is *"basic"*, *"cors"*, *"default"*, *"error"*, *"opaque"*, or *"opaqueredirect"*. Unless stated otherwise, it is *"default"*.
+
+  fields response
+    [[type]]: ("basic" | "cors" | "default" | "error" | "opaque" | "opaqueredirect") default "default"
+
+prose request-service-workers-mode: A request has an associated service-workers mode, that is *"all"* or *"none"*. Unless stated otherwise it is *"all"*.
+
+  fields request
+    [[service-workers mode]]: ("all" | "none") default "all"
+
+prose concept-request-window: A request has an associated traversable for user prompts, that is *"no-traversable"*, *"client"*, or a traversable navigable. Unless stated otherwise it is *"client"*.
+
+  fields request
+    [[traversable for user prompts]]: ("no-traversable" | "client" | Record) default "client"
+
+prose concept-webdriver-id: A request has an associated WebDriver id which is the result of generating a random UUID, set when the request is created.
+
+  fields request
+    [[webDriver id]]: String default GenerateARandomUUID()
+
+prose reserved-deferred-fetch-quota: Each navigable container has an associated number reserved deferred-fetch quota. Its possible values are minimal quota, which is 8 kibibytes, and normal quota, which is 0 or 64 kibibytes. Unless stated otherwise, it is 0.
+
+  fields HTMLIFrameElement
+    [[reserved deferred-fetch quota]]: nonnegative integer default 0
+
+prose concept-response-cors-exposed-header-name-list: The list is empty unless otherwise specified.
+
+  fields response
+    [[CORS-exposed header-name list]]: List of byte sequence default « »
+
+prose concept-WebTransport-hash: A WebTransport-hash is a tuple consisting of an algorithm (a string) and a value (a byte sequence).
+
+  fields WebTransport hash
+    [[algorithm]]: String
+
+prose concept-WebTransport-hash: A WebTransport-hash is a tuple consisting of an algorithm (a string) and a value (a byte sequence).
+
+  fields WebTransport hash
+    [[value]]: byte sequence
+
+prose network-partition-key: A network partition key is a tuple consisting of a site and null or an implementation-defined value.
+
+  operation IsANetworkPartitionKey(value)
+    if value is a List and #listLength(value) is 2 then return true
+    return false
+
+prose ok-status: An ok status is a status in the range 200 to 299, inclusive.
+
+  operation IsAnOKStatus(status)
+    if status >= 200 and status <= 299 then return true
+    return false
+
+prose credentials: Credentials are HTTP cookies, TLS client certificates, and authentication entries (for HTTP authentication).
+
+  operation HasCredentials(httpRequest)
+    if HeaderListContains(httpRequest.[[header list]], `Cookie`) is true or HeaderListContains(httpRequest.[[header list]], `Authorization`) is true then return true
+    return false
+
+prose cors-request: A CORS request is an HTTP request that includes an ``Origin`` header.
+
+  operation IsACORSRequest(httpRequest)
+    return HeaderListContains(httpRequest.[[header list]], `Origin`)
+
+prose cors-preflight-request: A CORS-preflight request is a CORS request that checks to see if the CORS protocol is understood. It uses ``OPTIONS`` as method and includes the following header:
+
+  operation IsACORSPreflightRequest(httpRequest)
+    if IsACORSRequest(httpRequest) is true and httpRequest.[[method]] is `OPTIONS` and HeaderListContains(httpRequest.[[header list]], `Access-Control-Request-Method`) is true then return true
+    return false
+
+prose body-with-type: A body with type is a tuple that consists of a body (a body) and a type (a header value or null).
+
+  fields body with type
+    [[body]]: body
+
+prose body-with-type: A body with type is a tuple that consists of a body (a body) and a type (a header value or null).
+
+  fields body with type
+    [[type]]: null | byte sequence
+
+prose data-url-struct: A `data:` URL struct is a struct that consists of a MIME type (a MIME type) and a body (a byte sequence).
+
+  fields data URL struct
+    [[MIME type]]: Record
+
+prose data-url-struct: A `data:` URL struct is a struct that consists of a MIME type (a MIME type) and a body (a byte sequence).
+
+  fields data URL struct
+    [[body]]: byte sequence
+
+prose concept-request-url-list: Unless stated otherwise, it is a list containing a copy of request's URL.
+
+  operation a new request(given)
+    let request = WithTheFirstValuesOfARequest(given)
+    if request has no field [[URL list]] and request has field [[URL]] then set request.[[URL list]] = « #copy(request.[[URL]]) »
+    return request
+
+# Responses (§2.2.6). “Unless stated otherwise a filtered response's associated concepts (such as its body) refer to the associated concepts of its
+# internal response”: a filtered response has the fields that its definition says and its `[[internal response]]`, and what the steps say of
+# another one is said of that. So a field of a response is asked of the one that has it. And where the steps to initialize a response say “_response_'s
+# status” of a `Response` object, that is the one of the response it has (§5.5).
+
+prose concept-filtered-response: This associated response can be accessed through filtered response's internal response (a response that is neither a network error nor a filtered response).
+
+  operation TheResponseThatHas(response, name)
+    if response is an Object with slot [[Response]] then return TheResponseThatHas(response.[[response]], name)
+    if response has no field [[internal response]] or #hasFieldNamed(response, name) then return response
+    return TheResponseThatHas(response.[[internal response]], name)
+
+prose concept-filtered-response: A filtered response is a response that offers a limited view on an associated response.
+
+  operation IsAFilteredResponse(response)
+    if response has field [[internal response]] then return true
+    return false
+
+prose concept-internal-response: This associated response can be accessed through filtered response's internal response (a response that is neither a network error nor a filtered response).
+
+  operation InternalResponse(filteredResponse)
+    return filteredResponse.[[internal response]]
+
+prose concept-network-error: A network error is a response whose type is *"error"*, status is 0, status message is the empty byte sequence, header list is « », body is null, and body info is a new response body info.
+
+  operation ANetworkError()
+    return new response { [[type]]: "error", [[status]]: 0, [[status message]]: ByteSequenceOf(« »), [[header list]]: « », [[body]]: null, [[body info]]: new response body info { } }
+
+prose concept-network-error: A network error is a response whose type is *"error"*, status is 0, status message is the empty byte sequence, header list is « », body is null, and body info is a new response body info.
+
+  operation IsANetworkError(response)
+    if response is a response and TheResponseThatHas(response, "type").[[type]] is "error" then return true
+    return false
+
+prose concept-aborted-network-error: An aborted network error is a network error whose aborted flag is set.
+
+  operation AnAbortedNetworkError()
+    let response = ANetworkError()
+    set response.[[aborted flag]] = true
+    return response
+
+prose concept-filtered-response-basic: A basic filtered response is a filtered response whose type is *"basic"* and header list excludes any headers in internal response's header list whose name is a forbidden response-header name.
+
+  operation ABasicFilteredResponse(internalResponse)
+    let headers = all header in internalResponse.[[header list]] satisfying (IsAForbiddenResponseHeaderName(header[0]) is false)
+    return response { [[type]]: "basic", [[header list]]: headers, [[internal response]]: internalResponse }
+
+prose concept-filtered-response-cors: A CORS filtered response is a filtered response whose type is *"cors"* and header list excludes any headers in internal response's header list whose name is not a CORS-safelisted response-header name, given internal response's CORS-exposed header-name list.
+
+  operation ACORSFilteredResponse(internalResponse)
+    let exposed = internalResponse.[[CORS-exposed header-name list]]
+    let headers = all header in internalResponse.[[header list]] satisfying (IsACORSSafelistedResponseHeaderName(header[0], exposed) is true)
+    return response { [[type]]: "cors", [[header list]]: headers, [[internal response]]: internalResponse }
+
+prose concept-filtered-response-opaque: An opaque filtered response is a filtered response whose type is *"opaque"*, URL list is « », status is 0, status message is the empty byte sequence, header list is « », body is null, and body info is a new response body info.
+
+  operation AnOpaqueFilteredResponse(internalResponse)
+    return response { [[type]]: "opaque", [[URL list]]: « », [[status]]: 0, [[status message]]: ByteSequenceOf(« »), [[header list]]: « », [[body]]: null, [[body info]]: new response body info { }, [[internal response]]: internalResponse }
+
+prose concept-filtered-response-opaque-redirect: An opaque-redirect filtered response is a filtered response whose type is *"opaqueredirect"*, status is 0, status message is the empty byte sequence, header list is « », body is null, and body info is a new response body info.
+
+  operation AnOpaqueRedirectFilteredResponse(internalResponse)
+    return response { [[type]]: "opaqueredirect", [[status]]: 0, [[status message]]: ByteSequenceOf(« »), [[header list]]: « », [[body]]: null, [[body info]]: new response body info { }, [[internal response]]: internalResponse }
+
+helper concept-response-clone: “a new identical filtered response whose internal response is …”
+
+  operation AnIdenticalFilteredResponse(response, internalResponse)
+    let copy = #copy(response)
+    set copy.[[header list]] = #copy(response.[[header list]])
+    set copy.[[internal response]] = internalResponse
+    return copy
+
+prose concept-fresh-response: A fresh response is a response whose current age is within its freshness lifetime.
+
+  operation IsAFreshResponse(response)
+    if CurrentAge(response) < FreshnessLifetime(response) then return true
+    return false
+
+prose concept-stale-while-revalidate-response: A stale-while-revalidate response is a response that is not a fresh response and whose current age is within the stale-while-revalidate lifetime.
+
+  operation IsAStaleWhileRevalidateResponse(response)
+    if IsAFreshResponse(response) is false and CurrentAge(response) < FreshnessLifetime(response) + StaleWhileRevalidateLifetime(response) then return true
+    return false
+
+prose concept-stale-response: A stale response is a response that is not a fresh response or a stale-while-revalidate response.
+
+  operation IsAStaleResponse(response)
+    if IsAFreshResponse(response) is false and IsAStaleWhileRevalidateResponse(response) is false then return true
+    return false
+
+# Copies. A struct is a value that changes, so a copy has fields of its own.
+
+helper concept-request-clone: “a copy of _request_, except for its body and WebDriver id”
+
+  operation ACopyOfARequest(request)
+    let copy = #copy(request)
+    set copy.[[header list]] = #copy(request.[[header list]])
+    set copy.[[URL list]] = #copy(request.[[URL list]])
+    set copy.[[navigation timing allow values list]] = #copy(request.[[navigation timing allow values list]])
+    set copy.[[body]] = null
+    set copy.[[webDriver id]] = null
+    return copy
+
+helper concept-response-clone: “a copy of _response_, except for its body”
+
+  operation ACopyOfAResponse(response)
+    let copy = #copy(response)
+    set copy.[[header list]] = #copy(response.[[header list]])
+    set copy.[[URL list]] = #copy(response.[[URL list]])
+    set copy.[[CORS-exposed header-name list]] = #copy(response.[[CORS-exposed header-name list]])
+    set copy.[[body info]] = #copy(response.[[body info]])
+    set copy.[[body]] = null
+    return copy
+
+prose concept-request-current-url: It is a pointer to the last URL in request's URL list.
+
+  operation CurrentURL(request)
+    return #last(request.[[URL list]])
+
+prose concept-response-url: It is a pointer to the last URL in response's URL list and null if response's URL list is empty.
+
+  operation URLOfAResponse(response)
+    let urls = TheResponseThatHas(response, "URL list").[[URL list]]
+    if #isEmpty(urls) then return null
+    return #last(urls)
+
+prose byte-sequence-as-a-body: To get _bytes_ (a byte sequence) as a body, return the body of the result of safely extracting _bytes_.
+
+  operation ByteSequenceAsABody(bytes)
+    return (! SafelyExtract(bytes)).[[body]]
+
+prose byte-serializing-a-request-origin: Byte-serializing a request origin, given _request_ (a request), is to return the result of serializing a request origin with _request_, isomorphic encoded.
+
+  operation ByteSerializingARequestOrigin(request)
+    return IsomorphicEncode(SerializingARequestOrigin(request))
+
+prose serialize-an-integer: To serialize _integer_ (an integer), represent _integer_ as a string of the shortest possible decimal number.
+
+  operation SerializedInteger(integer)
+    if integer < 0 then return #stringConcat("-", #radixString(- integer, 10))
+    return #radixString(integer, 10)
+
+prose create-an-opaque-timing-info: To create an opaque timing info, given _timingInfo_ (a fetch timing info), return a new fetch timing info whose start time and post-redirect start time are _timingInfo_'s start time, end time is _timingInfo_'s end time, and render-blocking is _timingInfo_'s render-blocking.
+
+  operation CreateAnOpaqueTimingInfo(timingInfo)
+    return new fetch timing info { [[start time]]: timingInfo.[[start time]], [[post-redirect start time]]: timingInfo.[[start time]], [[end time]]: timingInfo.[[end time]], [[render-blocking]]: timingInfo.[[render-blocking]] }
+
+prose is-offline: To check if the environment settings object _environment_ is offline:
+
+  operation IsOffline(environment)
+    if TheUserAgentAssumesThatItHasNoInternetConnectivity() is true then return true
+    if environment is null then return false
+    return WebDriverBiDiNetworkIsOffline(environment)
+
+helper deserialize-a-serialized-abort-reason: “set _deserializedError_ to StructuredDeserialize(_abortReason_, _realm_). If that threw an exception or returned undefined, then set _deserializedError_ to _fallbackError_”
+
+  operation TheDeserializedReasonOr(abortReason, realm, fallbackError): normal | throw
+    let deserializedError = ? StructuredDeserialize(abortReason, realm)
+    if #threw() then return fallbackError
+    if deserializedError is undefined then return fallbackError
+    return deserializedError
+
+# Destinations (§2.2.5).
+
+prose destination-type: A destination type is one of: the empty string, *"audio"*, *"audioworklet"*, *"document"*, *"embed"*, *"font"*, *"frame"*, *"iframe"*, *"image"*, *"json"*, *"manifest"*, *"object"*, *"paintworklet"*, *"report"*, *"script"*, *"serviceworker"*, *"sharedworker"*, *"style"*, *"text"*, *"track"*, *"video"*, *"webidentity"*, *"worker"*, or *"xslt"*.
+
+  operation IsADestination(value)
+    if value is one of ("", "audio", "audioworklet", "document", "embed", "font", "frame", "iframe", "image", "json", "manifest", "object", "paintworklet", "report", "script", "serviceworker", "sharedworker", "style", "text", "track", "video", "webidentity", "worker", "xslt") then return true
+    return false
+
+prose concept-potential-destination: A potential destination is *"fetch"* or a destination which is not the empty string.
+
+  operation IsAPotentialDestination(value)
+    if value is "fetch" or value is not "" and IsADestination(value) is true then return true
+    return false
+
+prose subresource-request: A subresource request is a request whose destination is *"audio"*, *"audioworklet"*, *"font"*, *"image"*, *"json"*, *"manifest"*, *"paintworklet"*, *"script"*, *"style"*, *"text"*, *"track"*, *"video"*, *"xslt"*, or the empty string.
+
+  operation IsASubresourceRequest(request)
+    if request.[[destination]] is one of ("audio", "audioworklet", "font", "image", "json", "manifest", "paintworklet", "script", "style", "text", "track", "video", "xslt", "") then return true
+    return false
+
+prose non-subresource-request: A non-subresource request is a request whose destination is *"document"*, *"embed"*, *"frame"*, *"iframe"*, *"object"*, *"report"*, *"serviceworker"*, *"sharedworker"*, or *"worker"*.
+
+  operation IsANonSubresourceRequest(request)
+    if request.[[destination]] is one of ("document", "embed", "frame", "iframe", "object", "report", "serviceworker", "sharedworker", "worker") then return true
+    return false
+
+prose navigation-request: A navigation request is a request whose destination is *"document"*, *"embed"*, *"frame"*, *"iframe"*, or *"object"*.
+
+  operation IsANavigationRequest(request)
+    if request.[[destination]] is one of ("document", "embed", "frame", "iframe", "object") then return true
+    return false
+
+# Schemes (§2.1).
+
+prose local-scheme: A local scheme is *"about"*, *"blob"*, or *"data"*.
+
+  operation IsALocalScheme(scheme)
+    if scheme is one of ("about", "blob", "data") then return true
+    return false
+
+prose http-scheme: An HTTP(S) scheme is *"http"* or *"https"*.
+
+  operation IsAnHTTPSScheme(scheme)
+    if scheme is one of ("http", "https") then return true
+    return false
+
+prose fetch-scheme: A fetch scheme is *"about"*, *"blob"*, *"data"*, *"file"*, or an HTTP(S) scheme.
+
+  operation IsAFetchScheme(scheme)
+    if scheme is one of ("about", "blob", "data", "file") or IsAnHTTPSScheme(scheme) is true then return true
+    return false

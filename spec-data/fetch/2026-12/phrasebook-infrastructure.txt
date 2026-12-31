@@ -1,0 +1,309 @@
+# The words of §2 of the Fetch Standard: headers, bodies, requests, responses. A header is a tuple of its name and its value, which is a List of the two.
+
+[definitions]
+concept-filtered-response: kind filtered response
+concept-internal-response: operation InternalResponse(filteredResponse)
+queue-a-fetch-task: operation QueueAFetchTask(taskDestination, algorithm)
+concept-status: kind status
+concept-body: thing body
+fetch-params: thing fetch params
+fetch-controller: thing fetch controller
+fetch-timing-info: thing fetch timing info
+response-body-info: thing response body info
+connection-timing-info: thing connection timing info
+serialize-an-integer: operation SerializedInteger(integer)
+header-list-contains: condition HeaderListContains(list, name)
+concept-request-current-url: operation CurrentURL(request)
+concept-response-url: operation URLOfAResponse(response)
+concept-method-normalize: operation NormalizeAMethod(method)
+concept-header-value-normalize: operation NormalizeAHeaderValue(potentialValue)
+concept-header-list-delete: operation DeleteAHeader(name, list)
+concept-header-list-get: operation GetAHeader(name, list)
+header-value-get-decode-and-split: operation GetDecodeAndSplitAValue(value)
+concept-header-list-append: operation AppendAHeader(name, value, list)
+concept-header-list-set: operation SetAHeader(name, value, list)
+concept-header-list-combine: operation CombineAHeader(name, value, list)
+concept-header-list-set-structured-header: operation SetAStructuredFieldValue(name, structuredValue, list)
+concept-body-clone: operation CloneABody(body)
+concept-request-clone: operation CloneARequest(request)
+concept-response-clone: operation CloneAResponse(response)
+body-fully-read: operation FullyReadABody(body, processBody, processBodyError, optional taskDestination = null)
+concept-response-type: field type through TheResponseThatHas
+concept-response-aborted: field aborted flag through TheResponseThatHas
+concept-response-url-list: field URL list through TheResponseThatHas
+concept-response-status: field status through TheResponseThatHas
+concept-response-status-message: field status message through TheResponseThatHas
+concept-response-header-list: field header list through TheResponseThatHas
+concept-response-body: field body through TheResponseThatHas
+concept-response-cache-state: field cache state through TheResponseThatHas
+concept-response-cors-exposed-header-name-list: field CORS-exposed header-name list through TheResponseThatHas
+concept-response-range-requested-flag: field range-requested flag through TheResponseThatHas
+response-request-includes-credentials: field request-includes-credentials through TheResponseThatHas
+concept-response-timing-allow-passed: field timing allow passed flag through TheResponseThatHas
+response-navigation-timing-allow-values-list: field navigation timing allow values list through TheResponseThatHas
+concept-response-body-info: field body info through TheResponseThatHas
+response-service-worker-timing-info: field service worker timing info through TheResponseThatHas
+response-redirect-taint: field redirect taint through TheResponseThatHas
+concept-network-error: nothing
+concept-aborted-network-error: nothing
+extract-header-values: operation ExtractHeaderValues(header)
+byte-serializing-a-request-origin: operation ByteSerializingARequestOrigin(request)
+byte-sequence-as-a-body: operation ByteSequenceAsABody(bytes)
+is-offline: condition IsOffline(environment)
+bad-port: condition IsABadPort(port)
+data-url-struct: thing data URL struct
+data-url-struct-mime-type: field MIME type
+data-url-struct-body: field body
+body-with-type-body: field body
+body-with-type-type: field type
+connection-key: field key
+connection-origin: field origin
+connection-credentials: field credentials
+concept-connection: thing connection
+concept-request: thing request
+concept-response: thing response
+concept-fetch-group: thing fetch group
+environment-settings-object-fetch-group: operation TheFetchGroupOf(settingsObject)
+concept-fetch-record: thing fetch record
+deferred-fetch-record: thing deferred fetch record
+
+[atom]
+ANetworkError()
+  a ⟦network⟧(fetch#concept-network-error) error
+  a new ⟦network⟧(fetch#concept-network-error) error {new}
+
+[single]
+$x[0]
+  $x:single's ⟦name⟧(fetch#concept-header-name) {header-name}
+$x[1]
+  $x:single's ⟦value⟧(fetch#concept-header-value) {header-value}
+IsomorphicEncode(SerializedInteger($x))
+  $x:single, ⟦serialized⟧(fetch#serialize-an-integer) and isomorphic encoded {integer}
+? ValidateAHeaderFor($n, $v, $h)
+  ⟦validating⟧(fetch#headers-validate) ($n, $v) for $h
+ByteSequenceAsABody($b)
+  $b:single ⟦as⟧(fetch#byte-sequence-as-a-body) a body
+
+[test]
+IsANetworkError($x) is true
+  $x is a ⟦network⟧(fetch#concept-network-error) error
+IsANetworkError($x) is false
+  $x is not a ⟦network⟧(fetch#concept-network-error) error
+IsForbiddenRequestHeader($n, $v) is true
+  ($n, $v) is a ⟦forbidden⟧(fetch#forbidden-request-header) request-header
+IsNoCORSSafelistedRequestHeader($n, $v) is false
+  ($n, $v) is not a ⟦no-CORS-safelisted⟧(fetch#no-cors-safelisted-request-header) request-header
+$x is $y
+  $x:single returns $y {returns}
+IsABadPort($p) is true
+  $p is a ⟦bad⟧(fetch#bad-port) port
+
+[step]
+perform AppendAHeader($n, $v, $l)
+  ⟦append⟧(fetch#concept-header-list-append) ($n, $v) to $l {header}
+perform SetAHeader($n, $v, $l)
+  ⟦set⟧(fetch#concept-header-list-set) ($n, $v) in $l {header}
+perform ? AppendAHeaderToHeaders($n, $v, $h)
+  ⟦append⟧(fetch#concept-headers-append) ($n, $v) to $h {headers}
+
+[holds]
+request
+  A request.
+  (a request).
+response
+  (a response).
+(null | Object | parallel queue) default null
+  Null, a global object, or a parallel queue. (default null)
+fetch controller default new fetch controller { }
+  A fetch controller. (default a new fetch controller)
+("ongoing" | "terminated" | "aborted") default "ongoing"
+  *"ongoing"*, *"terminated"*, or *"aborted"* (default *"ongoing"*)
+(null | "pending" | response) default null
+  Null, *"pending"*, or a response. (default null)
+(null | closure(Object): anything) default null
+  Null or an algorithm accepting a global object. (default null)
+(null | Record) default null
+  Null or a Record (result of StructuredSerialize). (default null)
+nonnegative integer default 0
+  A `DOMHighResTimeStamp`. (default 0)
+String default ""
+  An ASCII string. (default the empty string)
+(null | Record)
+  (null or an environment settings object).
+(null | Record) default null
+  (null or an environment). Unless stated otherwise it is null.
+  (null or an implementation-defined object). Unless otherwise stated it is null. {internal-priority}
+null | fetch controller
+  A fetch controller or null.
+closure(): Boolean
+  , which is an algorithm returning a boolean.
+List of byte sequence default « »
+  (a list of zero or more header names)
+header list default « »
+  (a header list), which is initially empty.
+Boolean default false
+  , which is initially unset.
+(null | "audio" | "beacon" | "body" | "css" | "early-hints" | "embed" | "fetch" | "font" | "frame" | "iframe" | "image" | "img" | "input" | "link" | "object" | "ping" | "script" | "track" | "video" | "xmlhttprequest" | "other") default null
+  , which is null, *"audio"*, *"beacon"*, *"body"*, *"css"*, *"early-hints"*, *"embed"*, *"fetch"*, *"font"*, *"frame"*, *"iframe"*, *"image"*, *"img"*, *"input"*, *"link"*, *"object"*, *"ping"*, *"script"*, *"track"*, *"video"*, *"xmlhttprequest"*, or *"other"*. Unless stated otherwise it is null.
+("" | "download" | "imageset" | "manifest" | "prefetch" | "prerender" | "xslt") default ""
+  , which is the empty string, *"download"*, *"imageset"*, *"manifest"*, *"prefetch"*, *"prerender"*, or *"xslt"*. Unless stated otherwise it is the empty string.
+String default ""
+  , which is destination type. Unless stated otherwise it is the empty string.
+  , which is a referrer policy. Unless stated otherwise it is the empty string.
+("high" | "low" | "auto") default "auto"
+  , which is *"high"*, *"low"*, or *"auto"*. Unless stated otherwise it is *"auto"*.
+anything default "client"
+  , which is *"client"* or an origin. Unless stated otherwise it is *"client"*.
+  , which is *"client"* or a policy container. Unless stated otherwise it is *"client"*.
+  , which is *"no-referrer"*, *"client"*, or a URL. Unless stated otherwise it is *"client"*.
+  , that is *"no-traversable"*, *"client"*, or a traversable navigable. Unless stated otherwise it is *"client"*. {traversable}
+anything default null
+  , which is an origin or null. Unless stated otherwise it is null.
+("same-origin" | "cors" | "no-cors" | "navigate" | "websocket" | "webtransport") default "no-cors"
+  , which is *"same-origin"*, *"cors"*, *"no-cors"*, *"navigate"*, *"websocket"*, or *"webtransport"*. Unless stated otherwise, it is *"no-cors"*.
+("omit" | "same-origin" | "include") default "same-origin"
+  , which is *"omit"*, *"same-origin"*, or *"include"*. Unless stated otherwise, it is *"same-origin"*.
+("default" | "no-store" | "reload" | "no-cache" | "force-cache" | "only-if-cached") default "default"
+  , which is *"default"*, *"no-store"*, *"reload"*, *"no-cache"*, *"force-cache"*, or *"only-if-cached"*. Unless stated otherwise, it is *"default"*.
+("follow" | "error" | "manual") default "follow"
+  , which is *"follow"*, *"error"*, or *"manual"*. Unless stated otherwise, it is *"follow"*.
+nonempty List of URL
+  (a list of one or more URLs). Unless stated otherwise, it is a list containing a copy of request's URL.
+nonnegative integer default 0
+  . Unless stated otherwise, it is zero.
+List of WebTransport hash default « »
+  (a WebTransport-hash list). Unless stated otherwise it is « ».
+("basic" | "cors" | "opaque") default "basic"
+  , which is *"basic"*, *"cors"*, or *"opaque"*. Unless stated otherwise, it is *"basic"*.
+nonnegative integer default 200
+  , which is a status. Unless stated otherwise it is 200.
+("immutable" | "request" | "request-no-cors" | "response" | "none")
+  , which is a headers guard.
+Record
+  (a MIME type)
+
+[line]
+let (out1, out2) = TeeAReadableStream(body.[[stream]])
+  Let « _out1_, _out2_ » be the result of teeing _body_'s stream.
+perform controller.[[report timing steps]].(global)
+  Call _controller_'s report timing steps with _global_.
+perform controller.[[next manual redirect steps]].()
+  Call _controller_'s next manual redirect steps.
+if error is not present then set error = fallbackError
+  Set _error_ to _fallbackError_ if it is not given.
+if abortReason is not null then set deserializedError = ! TheDeserializedReasonOr(abortReason, realm, fallbackError)
+  If _abortReason_ is non-null, then set _deserializedError_ to StructuredDeserialize(_abortReason_, _realm_). If that threw an exception or returned undefined, then set _deserializedError_ to _fallbackError_.
+let positionStart = #copy(position)
+  Let _positionStart_ be _position_. {by name}
+return #substring(input, positionStart.[[index]], position.[[index]] + 1)
+  Return the code points from _positionStart_ to _position_, inclusive, within _input_.
+let result = ParsingStructuredFields(value, type)
+  Let _result_ be the result of parsing structured fields with _inputString_ set to _value_ and _headerType_ set to _type_.
+if result is ~failure~ then return null
+  If parsing failed, then return null.
+let serializedValue = SerializingStructuredFields(structuredValue)
+  Let _serializedValue_ be the result of executing the serializing structured fields algorithm on _structuredValue_.
+return SeparatedFromEachOther(ValuesOfTheHeadersNamed(name, list), ByteSequenceOf(« 0x2C, 0x20 »))
+  Return the values of all headers in _list_ whose name is a byte-case-insensitive match for _name_, separated from each other by 0x2C 0x20, in order.
+let values = « »
+  Let _values_ be a list of strings, initially « ».
+set temporaryValue = WithoutLeadingAndTrailing(temporaryValue, « algorithm "IsAnHTTPTabOrSpace" »)
+  Remove all HTTP tab or space from the start and end of _temporaryValue_.
+if HeaderListContains(list, name) is true then set name = #first(HeadersNamed(name, list))[0]
+  If _list_ contains _name_, then set _name_ to the first such header's name.
+if HeaderListContains(list, name) is true then perform SetTheValueOfTheFirstAndRemoveTheOthers(name, value, list)
+  If _list_ contains _name_, then set the value of the first such header to _value_ and remove the others.
+if HeaderListContains(list, name) is true then perform SetTheValueOfTheFirst(name, ByteSequenceOf(« #first(HeadersNamed(name, list))[1], 0x2C, 0x20, value »), list)
+  If _list_ contains _name_, then set the value of the first such header to its value, followed by 0x2C 0x20, followed by _value_.
+return SortInAscendingOrder(headerNamesSet, algorithm "IsByteLessThan")
+  Return the result of sorting _headerNamesSet_ in ascending order with byte less than.
+let headers = « »
+  Let _headers_ be a header list.
+let names = ConvertHeaderNamesToASortedLowercaseSet(NamesOfTheHeaders(list))
+  Let _names_ be the result of convert header names to a sorted-lowercase set with all the names of the headers in _list_.
+let values = ValuesOfTheHeadersNamed(name, list)
+  Let _values_ be a list of all values of headers in _list_ whose name is a byte-case-insensitive match for _name_, in order.
+let lowercased = ByteLowercase(name) and then
+  Byte-lowercase _name_ and switch on the result:
+if lowercased is `accept` then
+  If the result is ``accept``:
+else if lowercased is one of (`accept-language`, `content-language`) then
+  Otherwise, if the result is ``accept-language`` or ``content-language``:
+else if lowercased is `content-type` then
+  Otherwise, if the result is ``content-type``:
+else if lowercased is `range` then
+  Otherwise, if the result is ``range``:
+if some byte in BytesOf(value) satisfies (IsACORSUnsafeRequestHeaderByte(byte) is true) then return false
+  If _value_ contains a CORS-unsafe request-header byte, then return false.
+if some byte in BytesOf(value) satisfies (not (byte >= 0x30 and byte <= 0x39) and not (byte >= 0x41 and byte <= 0x5A) and not (byte >= 0x61 and byte <= 0x7A) and byte is not one of (0x20, 0x2A, 0x2C, 0x2D, 0x2E, 0x3B, 0x3D)) then return false
+  If _value_ contains a byte that is not in the range 0x30 (0) to 0x39 (9), inclusive, is not in the range 0x41 (A) to 0x5A (Z), inclusive, is not in the range 0x61 (a) to 0x7A (z), inclusive, and is not 0x20 (SP), 0x2A (*), 0x2C (,), 0x2D (-), 0x2E (.), 0x3B (;), or 0x3D (=), then return false.
+if IsCORSSafelistedRequestHeader(header[0], header[1]) is false then #append(header[0], unsafeNames)
+  If _header_ is not a CORS-safelisted request-header, then append _header_'s name to _unsafeNames_.
+return IsCORSSafelistedRequestHeader(name, value)
+  Return whether (_name_, _value_) is a CORS-safelisted request-header.
+if IsAByteCaseInsensitiveMatchForOneOf(name, « `Accept-Charset`, `Accept-Encoding`, `Access-Control-Request-Headers`, `Access-Control-Request-Method`, `Connection`, `Content-Length`, `Cookie`, `Cookie2`, `Date`, `DNT`, `Expect`, `Host`, `Keep-Alive`, `Origin`, `Referer`, `Set-Cookie`, `TE`, `Trailer`, `Transfer-Encoding`, `Upgrade`, `Via` ») is true then return true
+  If _name_ is a byte-case-insensitive match for one of: • ``Accept-Charset`` • ``Accept-Encoding`` • ``Access-Control-Request-Headers`` • ``Access-Control-Request-Method`` • ``Connection`` • ``Content-Length`` • ``Cookie`` • ``Cookie2`` • ``Date`` • ``DNT`` • ``Expect`` • ``Host`` • ``Keep-Alive`` • ``Origin`` • ``Referer`` • ``Set-Cookie`` • ``TE`` • ``Trailer`` • ``Transfer-Encoding`` • ``Upgrade`` • ``Via`` then return true.
+if ByteSequenceStartsWith(ByteLowercase(name), `proxy-`) is true or ByteSequenceStartsWith(ByteLowercase(name), `sec-`) is true then return true
+  If _name_ when byte-lowercased starts with ``proxy-`` or ``sec-``, then return true.
+if IsAByteCaseInsensitiveMatchForOneOf(name, « `X-HTTP-Method`, `X-HTTP-Method-Override`, `X-Method-Override` ») is true then
+  If _name_ is a byte-case-insensitive match for one of: • ``X-HTTP-Method`` • ``X-HTTP-Method-Override`` • ``X-Method-Override`` then:
+if ParsingPerTheABNFFor(header[0], header[1]) is ~failure~ then return ~failure~
+  If parsing _header_'s value, per the ABNF for _header_'s name, fails, then return failure.
+return ParsingPerTheABNFFor(header[0], header[1])
+  Return one or more values resulting from parsing _header_'s value, per the ABNF for _header_'s name.
+if TheABNFAllowsASingleHeader(name) is true and #listLength(HeadersNamed(name, list)) > 1 then return ~failure~
+  If the ABNF for _name_ allows a single header and _list_ contains more than one, then return failure.
+for each header in HeadersNamed(name, list)
+  For each header _header_ _list_ contains whose name is _name_:
+let extract = ExtractHeaderValues(header)
+  Let _extract_ be the result of extracting header values from _header_.
+#appendAll(extract, values)
+  Append each value in _extract_, in order, to _values_.
+set contentRange = Appended(contentRange, IsomorphicEncode(SerializedInteger(rangeStart)))
+  Append _rangeStart_, serialized and isomorphic encoded, to _contentRange_.
+set contentRange = Appended(contentRange, IsomorphicEncode(SerializedInteger(rangeEnd)))
+  Append _rangeEnd_, serialized and isomorphic encoded to _contentRange_.
+set contentRange = Appended(contentRange, IsomorphicEncode(SerializedInteger(fullLength)))
+  Append _fullLength_, serialized and isomorphic encoded to _contentRange_.
+let position = NewPosition(data); perform AdvanceThePosition(position, 5)
+  Let _position_ be a position variable for _data_, initially pointing at the 6th code point of _data_.
+if allowWhitespace is true then perform CollectASequenceOfCodePoints(algorithm "IsAnHTTPTabOrSpace", data, position)
+  If _allowWhitespace_ is true, collect a sequence of code points that are HTTP tab or space, from _data_ given _position_.
+if $s is not "" then let $x = IntegerRepresentedBy($s, 10) else let $x = null
+  Let _$x_ be $s:atom, interpreted as decimal number, if $s:atom is not the empty string; otherwise null.
+if rangeStartValue is not null and rangeEndValue is not null and rangeStartValue > rangeEndValue then return ~failure~
+  If _rangeStartValue_ and _rangeEndValue_ are numbers, and _rangeStartValue_ is greater than _rangeEndValue_, then return failure.
+return DefaultUserAgentValue()
+  Return the default ``User-Agent`` value.
+return new body { [[stream]]: out2, [[source]]: body.[[source]], [[length]]: body.[[length]] }
+  Return a body whose stream is _out2_ and other members are copied from _body_.
+if IsAValueOfTheIDLType(chunk, TheIDLType("Uint8Array")) is false then set continueAlgorithm = steps(perform processBodyError.(#newError(~TypeError~)))
+  If _chunk_ is not a `Uint8Array` object, then set _continueAlgorithm_ to this step: run _processBodyError_ given a `TypeError`.
+let successSteps = steps(given bytes: perform QueueAFetchTask(taskDestination, steps(perform processBody.(bytes))))
+  Let _successSteps_ given _bytes_ (a byte sequence) be to queue a fetch task given _taskDestination_ to run _processBody_ given _bytes_.
+let errorSteps = steps(given optional exception: perform QueueAFetchTask(taskDestination, steps(perform processBodyError.(exception))))
+  Let _errorSteps_ given an optional _exception_ (an exception) be to queue a fetch task given _taskDestination_ to run _processBodyError_ given _exception_.
+perform ReadAllBytes(reader, successSteps, errorSteps)
+  Read all bytes from _reader_, given _successSteps_ and _errorSteps_.
+if AreSupportedContentCodings(codings) is false then return bytes
+  If _codings_ are not supported, then return _bytes_.
+return DecodingWithContentCodings(bytes, codings)
+  Return the result of decoding _bytes_ with _codings_ as explained in HTTP, if decoding does not result in an error, and failure otherwise.
+return SerializationOfAnOrigin(request.[[origin]])
+  Return _request_'s origin, serialized.
+let newRequest = ACopyOfARequest(request)
+  Let _newRequest_ be a copy of _request_, except for its body and WebDriver id.
+set rangeValue = Appended(rangeValue, IsomorphicEncode(SerializedInteger(first)))
+  Serialize and isomorphic encode _first_, and append the result to _rangeValue_.
+if last is present then set rangeValue = Appended(rangeValue, IsomorphicEncode(SerializedInteger(last)))
+  If _last_ is given, then serialize and isomorphic encode it, and append the result to _rangeValue_.
+if IsAbortedInFetch(fetchParams) is true then return AnAbortedNetworkError() else return ANetworkError()
+  Return an aborted network error if _fetchParams_ is aborted; otherwise return a network error.
+if IsAFilteredResponse(response) is true then return AnIdenticalFilteredResponse(response, CloneAResponse(InternalResponse(response)))
+  If _response_ is a filtered response, then return a new identical filtered response whose internal response is a clone of _response_'s internal response.
+let newResponse = ACopyOfAResponse(response)
+  Let _newResponse_ be a copy of _response_, except for its body.
+assert IsADestination(potentialDestination) is true
+  Assert: _potentialDestination_ is a destination.
+for each record in fetchGroup.[[fetch records]] do if record.[[controller]] is not null and record.[[request]].[[done flag]] is false and record.[[request]].[[keepalive]] is false then perform Terminate(record.[[controller]])
+  For each fetch record _record_ of _fetchGroup_'s fetch records, if _record_'s controller is non-null and _record_'s request's done flag is unset and keepalive is false, terminate _record_'s controller.

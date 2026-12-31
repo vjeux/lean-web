@@ -1,0 +1,58 @@
+# The words of the Fetch Standard. The words every web standard uses are in the phrasebook of the Infra
+# Standard.
+
+[slots]
+response
+status
+status message = status message
+body
+
+[line]
+set $x.[[headers]] = NewObject(TheInterface("Headers"), $r); set $x.[[headers]].[[header list]] = $l; set $x.[[headers]].[[guard]] = $g
+  Set $x:single's headers to a new `Headers` object with $r, whose headers list is $l and guard is $g.
+
+[callers]
+ComesBeforeOtherTasks: html#event-loop-processing-model
+
+[host]
+fetch-method: host operation StartARequest(method, url, processResponse)
+
+[single]
+$x.[[type]]
+  $x:single's type
+CreateAPlatformResponse($r)
+  a new `Response` object with $r
+ConsumeBody($x, $s)
+  the result of running consume body with $x and $s
+algorithm "UTF8Decode"
+  UTF-8 decode
+algorithm "ParseJSONFromBytes"
+  parse JSON from bytes
+
+[line]
+@note($t)
+  $t:rest {unread}
+if IsAnOKStatus($s) is true then return true else return false
+  Return true if $s is an ok status; otherwise false.
+let $x = NewObjectImplementing(TheInterface("Response"), $r)
+  Let _$x_ be a new `Response` object with $r.
+if IsUnusable($x) is true then return ! APromiseRejectedWith(#newError(~TypeError~), $x.[[Realm]])
+  If $x is unusable, then return a promise rejected with a `TypeError`.
+let promise = ! ANewPromise(TheRealmOfTheObjectOperatedOn())
+  Let _promise_ be a new promise.
+return new body with type { [[body]]: body, [[type]]: type }
+  Return (_body_, _type_). {by name}
+let errorSteps = RejectWithAnError(promise)
+  Let _errorSteps_ given _error_ be to reject _promise_ with _error_.
+let successSteps = ResolveWithTheResultOf(promise, convertBytesToJSValue)
+  Let _successSteps_ given _data_ (a byte sequence) be to resolve _promise_ with the result of running _convertBytesToJSValue_ with _data_. If that threw an exception, then run _errorSteps_ with that exception.
+if TheBodyOf(object) is null then perform successSteps.("")
+  If _object_'s body is null, then run _successSteps_ with an empty byte sequence.
+else perform FullyReadABody(TheBodyOf(object), successSteps, errorSteps, object.[[Realm]].[[GlobalObject]])
+  Otherwise, fully read _object_'s body given _successSteps_, _errorSteps_, and _object_'s relevant global object.
+if TheBodyOf($x) is not null and IsDisturbed(TheBodyOf($x).[[stream]]) is true then return true else return false
+  Return true if $x:single's body is non-null and $x:single's body's stream is disturbed; otherwise false.
+if taskDestination is ~parallel queue~ then perform EnqueueToAParallelQueue(algorithm, taskDestination)
+  If _taskDestination_ is a parallel queue, then enqueue _algorithm_ to _taskDestination_.
+else perform QueueAGlobalTask(~networking task source~, taskDestination, algorithm)
+  Otherwise, queue a global task on the networking task source with _taskDestination_ and _algorithm_.

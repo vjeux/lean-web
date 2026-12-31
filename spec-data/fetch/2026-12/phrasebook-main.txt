@@ -1,0 +1,237 @@
+# The words of §2.6 to §4.4 of the Fetch Standard: connections, what is blocked, and how a fetch goes on up to HTTP.
+
+[definitions]
+concept-override-fetch: operation OverrideFetch(type, fetchParams, optional makeCORSPreflight = false)
+potentially-override-response-for-a-request: operation PotentiallyOverrideResponseForARequest(request)
+potentially-override-response-for-a-request+1: operation PotentiallyOverrideResponseForARequest(request)
+should-response-to-request-be-blocked-due-to-mime-type?: operation ShouldResponseToRequestBeBlockedDueToItsMIMEType(response, request)
+should-response-to-request-be-blocked-due-to-nosniff?: operation ShouldResponseToRequestBeBlockedDueToNosniff(response, request)
+block-bad-port: operation ShouldRequestBeBlockedDueToABadPort(request)
+concept-fetch: operation Fetch(request, optional processRequestBodyChunkLength = null, optional processRequestEndOfBody = null, optional processEarlyHintsResponse = null, optional processResponse = null, optional processResponseEndOfBody = null, optional processResponseConsumeBody = null, optional useParallelQueue = false)
+concept-fetch-suspend: operation Fetch(request, optional processRequestBodyChunkLength = null, optional processRequestEndOfBody = null, optional processEarlyHintsResponse = null, optional processResponse = null, optional processResponseEndOfBody = null, optional processResponseConsumeBody = null, optional useParallelQueue = false)
+concept-fetch-resume: nothing
+
+[atom]
+~blocked~
+  blocked
+~allowed~
+  allowed
+UnsafeSharedCurrentTime()
+  the unsafe shared current time
+[single]
+$n * 1024
+  $n:atom kibibytes
+
+[line]
+assert request.[[mode]] is "navigate" or processEarlyHintsResponse is not present or processEarlyHintsResponse is null
+  Assert: _request_'s mode is *"navigate"* or _processEarlyHintsResponse_ is null.
+if useParallelQueue is present and useParallelQueue is true then set taskDestination = StartANewParallelQueue()
+  If _useParallelQueue_ is true, then set _taskDestination_ to the result of starting a new parallel queue.
+let fetchParams = new fetch params { [[request]]: request, [[timing info]]: timingInfo, [[task destination]]: taskDestination, [[cross-origin isolated capability]]: crossOriginIsolatedCapability }; if processRequestBodyChunkLength is present then set fetchParams.[[process request body chunk length]] = processRequestBodyChunkLength; if processRequestEndOfBody is present then set fetchParams.[[process request end-of-body]] = processRequestEndOfBody; if processEarlyHintsResponse is present then set fetchParams.[[process early hints response]] = processEarlyHintsResponse; if processResponse is present then set fetchParams.[[process response]] = processResponse; if processResponseConsumeBody is present then set fetchParams.[[process response consume body]] = processResponseConsumeBody; if processResponseEndOfBody is present then set fetchParams.[[process response end-of-body]] = processResponseEndOfBody
+  Let _fetchParams_ be a new fetch params whose request is _request_, timing info is _timingInfo_, process request body chunk length is _processRequestBodyChunkLength_, process request end-of-body is _processRequestEndOfBody_, process early hints response is _processEarlyHintsResponse_, process response is _processResponse_, process response consume body is _processResponseConsumeBody_, process response end-of-body is _processResponseEndOfBody_, task destination is _taskDestination_, and cross-origin isolated capability is _crossOriginIsolatedCapability_.
+let rangeStart = rangeValue[0]; let rangeEnd = rangeValue[1]
+  Let (_rangeStart_, _rangeEnd_) be _rangeValue_. {by name}
+let it = ? HTTPNetworkOrCacheFetch(fetchParams); set response = it; set internalResponse = it
+  Set _response_ and _internalResponse_ to the result of running HTTP-network-or-cache fetch given _fetchParams_. {by name}
+if IsANetworkError(response) is true then perform WebDriverBiDiFetchError(fetchParams.[[request]]) else perform WebDriverBiDiResponseCompleted(fetchParams.[[request]], response)
+  If _response_ is a network error, then run the WebDriver BiDi fetch error steps with _request_. Otherwise, run the WebDriver BiDi response completed steps with _request_ and _response_.
+if PublicSuffix(origin.[[host]]) is one of ("localhost", "localhost.") then return « IPAddressWritten("::1"), IPAddressWritten("127.0.0.1") »
+  If _origin_'s host's public suffix is *"localhost"* or *"localhost."*, then return « `::1`, `127.0.0.1` ».
+let addresses = TurnAnOriginIntoIPAddresses(origin); if addresses is not ~failure~ then return addresses
+  Perform an implementation-defined operation to turn _origin_ into a set of one or more IP addresses. It is also implementation-defined whether other operations might be performed to get connection information beyond just IP addresses. For example, if _origin_'s scheme is an HTTP(S) scheme, the implementation might perform a DNS query for HTTPS RRs. If this operation succeeds, return the set of IP addresses and any additional implementation-defined information.
+let connections = ConnectionsInThePool(key, OriginOfURL(url), credentials)
+  Let _connections_ be a set of connections in the user agent's connection pool whose key equals _key_, origin is same origin with _url_'s origin, and credentials is _credentials_.
+if not #isEmpty(connections) and requireUnreliable is false then return OneOfTheConnections(connections)
+  If _connections_ is not empty and _requireUnreliable_ is false, then return one of _connections_.
+if some connection in connections satisfies (SupportsUnreliableTransport(connection) is true) then return #first(all connection in connections satisfying (SupportsUnreliableTransport(connection) is true))
+  If there is a connection capable of supporting unreliable transport in _connections_, e.g., HTTP/3, then return that connection.
+let proxies = FindProxies(url); if #isEmpty(proxies) then set proxies = « "DIRECT" »
+  Let _proxies_ be the result of finding proxies for _url_ in an implementation-defined manner. If there are no proxies, let _proxies_ be « *"DIRECT"* ».
+let connection = TheFirstConnectionOfSeveral(hosts, steps(given host: return CreateAConnection(key, OriginOfURL(url), credentials, proxy, host, timingInfo, requireUnreliable, webTransportHashes)))
+  Let _connection_ be the result of running this step: run create a connection given _key_, _url_'s origin, _credentials_, _proxy_, an implementation-defined host from _hosts_, _timingInfo_, _requireUnreliable_, and _webTransportHashes_ an implementation-defined number of times, in parallel from each other, and wait for at least 1 to return a value. In an implementation-defined manner, select a value to return from the returned values and return it. Any other returned values that are connections may be closed.
+if newValue is not "yes-and-dedicated" then perform AddToSet(connection, TheConnectionPool())
+  If _newValue_ is not *"yes-and-dedicated"*, then append _connection_ to the user agent's connection pool.
+let connection = new connection { [[key]]: key, [[origin]]: origin, [[credentials]]: credentials, [[timing info]]: timingInfo }; let established = EstablishAnHTTPConnection(connection, host, proxy, origin, requireUnreliable, credentials, webTransportHashes); perform RecordConnectionTimingInfo(connection, timingInfo); if established is ~failure~ then return ~failure~
+  Let _connection_ be a new connection whose key is _key_, origin is _origin_, credentials is _credentials_, and timing info is _timingInfo_. Record connection timing info given _connection_ and use _connection_ to establish an HTTP connection to _host_, taking _proxy_ and _origin_ into account, with the following caveats: • If _requireUnreliable_ is true, then establish a connection capable of unreliable transport, e.g., an HTTP/3 connection. • When establishing a connection capable of unreliable transport, enable options that are necessary for WebTransport. For HTTP/3, this means including `SETTINGS_ENABLE_WEBTRANSPORT` with a value of 1 and `H3_DATAGRAM` with a value of 1 in the initial `SETTINGS` frame. • If _credentials_ is false, then do not send a TLS client certificate. • If _webTransportHashes_ is not empty, instead of using the default certificate verification algorithm, consider the server certificate valid if it meets the custom certificate requirements and if verifying the certificate hash against _webTransportHashes_ returns true. If either condition is not met, then return failure. • If establishing a connection does not succeed (e.g., a UDP, TCP, or TLS error), then return failure.
+set timingInfo.[[ALPN negotiated protocol]] = TheALPNProtocolIDToReport(connection, proxy)
+  Set _timingInfo_'s ALPN negotiated protocol to _connection_'s ALPN Protocol ID, with the following caveats: • When a proxy is configured, if a tunnel connection is established then this must be the ALPN Protocol ID of the tunneled protocol, otherwise it must be the ALPN Protocol ID of the first hop to the proxy. • In case the user agent is using an experimental, non-registered protocol, the user agent must use the used ALPN Protocol ID, if any. If ALPN was not used for protocol negotiations, the user agent may use another descriptive string.
+let secondKey = TheSecondKeyOfANetworkPartition(environment)
+  Let _secondKey_ be null or an implementation-defined value.
+return TheHTTPCacheAssociatedWith(key)
+  Return the unique HTTP cache associated with _key_.
+if IsScriptLike(request.[[destination]]) is true and (StartsWith(Essence(mimeType), "audio/") is true or StartsWith(Essence(mimeType), "image/") is true or StartsWith(Essence(mimeType), "video/") is true or Essence(mimeType) is "text/csv") then return ~blocked~
+  If _destination_ is script-like and one of the following is true, then return blocked: • _mimeType_'s essence starts with *"audio/"*, *"image/"*, or *"video/"*. • _mimeType_'s essence is *"text/csv"*.
+if TheUserAgentIsConfiguredToDisableCookies(request) is true then return ~unused~
+  If the user agent is configured to disable cookies for _request_, then it should return.
+let cookies = RetrieveCookies(isSecure, CurrentURL(request).[[host]], CurrentURL(request).[[path]], httpOnlyAllowed, sameSite)
+  Let _cookies_ be the result of running retrieve cookies given _isSecure_, _request_'s current URL's host, _request_'s current URL's path, _httpOnlyAllowed_, and _sameSite_.
+let value = SerializeCookies(cookies)
+  Let _value_ be the result of running serialize cookies given _cookies_.
+if IsAByteCaseInsensitiveMatch(header[0], `Set-Cookie`) is false then continue
+  If _header_'s name is not a byte-case-insensitive match for ``Set-Cookie``, then continue.
+perform ParseAndStoreACookie(header[1], isSecure, CurrentURL(request).[[host]], CurrentURL(request).[[path]], httpOnlyAllowed, allowNonHostOnlyCookieForPublicSuffix, sameSiteStrictOrLaxAllowed)
+  Parse and store a cookie given _header_'s value, _isSecure_, _request_'s current URL's host, _request_'s current URL's path, _httpOnlyAllowed_, _allowNonHostOnlyCookieForPublicSuffix_, and _sameSiteStrictOrLaxAllowed_.
+perform GarbageCollectCookies(CurrentURL(request).[[host]])
+  Garbage collect cookies given _request_'s current URL's host.
+set cloneURL.[[path]] = CookieDefaultPath(cloneURL.[[path]])
+  Set _cloneURL_'s path to the cookie default path of _cloneURL_'s path.
+let serializedOrigin = ByteSerializingARequestOrigin(request)
+  Let _serializedOrigin_ be the result of byte-serializing a request origin with _request_.
+if request.[[origin]] is a tuple origin and request.[[origin]].[[scheme]] is "https" and CurrentURL(request).[[scheme]] is not "https" then set serializedOrigin = `null`
+  If _request_'s origin is a tuple origin, its _scheme_ is *"https"*, and _request_'s current URL's _scheme_ is not *"https"*, then set _serializedOrigin_ to ``null``.
+if candidateValue is "" or some c in StringToCodePoints(candidateValue) satisfies (IsAnASCIIDigit(c) is false) then return null
+  If _candidateValue_ is the empty string or has a code point that is not an ASCII digit, then return null.
+return IntegerRepresentedBy(candidateValue, 10)
+  Return _candidateValue_, interpreted as decimal number.
+if IsScriptLike(request.[[destination]]) is true and (mimeType is ~failure~ or IsAJavaScriptMIMEType(mimeType) is false) then return ~blocked~
+  If _destination_ is script-like and _mimeType_ is failure or is not a JavaScript MIME type, then return blocked.
+if destination is "style" and (mimeType is ~failure~ or Essence(mimeType) is not "text/css") then return ~blocked~
+  If _destination_ is *"style"* and _mimeType_ is failure or its essence is not *"text/css"*, then return blocked.
+if forNavigation is not present then set forNavigation = false
+  Set _forNavigation_ to false if it is not given.
+if CrossOriginResourcePolicyInternalCheck(origin, "unsafe-none", response, forNavigation) is ~blocked~ then return ~blocked~
+  If the cross-origin resource policy internal check with _origin_, *"unsafe-none"*, _response_, and _forNavigation_ returns blocked, then return blocked.
+if CrossOriginResourcePolicyInternalCheck(origin, embedderPolicy.[[report-only value]], response, forNavigation) is ~blocked~ then perform QueueACrossOriginEmbedderPolicyCORPViolationReport(response, settingsObject, destination, true)
+  If the cross-origin resource policy internal check with _origin_, _embedderPolicy_'s report-only value, _response_, and _forNavigation_ returns blocked, then queue a cross-origin embedder policy CORP violation report with _response_, _settingsObject_, _destination_, and true.
+if CrossOriginResourcePolicyInternalCheck(origin, embedderPolicy.[[value]], response, forNavigation) is ~allowed~ then return ~allowed~
+  If the cross-origin resource policy internal check with _origin_, _embedderPolicy_'s value, _response_, and _forNavigation_ returns allowed, then return allowed.
+if policy is not one of (`same-origin`, `same-site`, `cross-origin`) then set policy = null
+  If _policy_ is neither ``same-origin``, ``same-site``, nor ``cross-origin``, then set _policy_ to null.
+if response.[[request-includes-credentials]] is true or forNavigation is true then set policy = `same-origin`
+  Set _policy_ to ``same-origin`` if: • _response_'s request-includes-credentials is true, or • _forNavigation_ is true.
+if IsSchemelesslySameSite(origin, OriginOfURL(URLOfAResponse(response))) is true and (origin.[[scheme]] is "https" or URLOfAResponse(response).[[scheme]] is not "https") then return ~allowed~ else return ~blocked~
+  If all of the following are true • _origin_ is schemelessly same site with _response_'s URL's origin • _origin_'s scheme is *"https"* or _response_'s URL's scheme is not *"https"* then return allowed. Otherwise, return blocked.
+if reportOnly is true then let endpoint = settingsObject.[[policy container]].[[embedder policy]].[[report-only reporting endpoint]] else let endpoint = settingsObject.[[policy container]].[[embedder policy]].[[reporting endpoint]]
+  Let _endpoint_ be _settingsObject_'s policy container's embedder policy's report-only reporting endpoint if _reportOnly_ is true and _settingsObject_'s policy container's embedder policy's reporting endpoint otherwise.
+let body = ANewObjectWith(MapOf(« "type", "corp" », « "blockedURL", serializedURL », « "destination", destination », « "disposition", disposition »), settingsObject)
+  Let _body_ be a new object containing the following properties: ‖ key ‖ value ‖ | *"type"* | *"corp"* | | *"blockedURL"* | _serializedURL_ | | *"destination"* | _destination_ | | *"disposition"* | _disposition_ |
+perform GenerateAndQueueAReport(GlobalObjectOf(settingsObject), "coep", endpoint, body)
+  Generate and queue a report for _settingsObject_'s global object given the *"coep"* report type, _endpoint_, and _body_.
+let now = CoarsenedSharedCurrentTime(crossOriginIsolatedCapability); let timingInfo = new fetch timing info { [[start time]]: now, [[post-redirect start time]]: now, [[render-blocking]]: request.[[render-blocking]] }
+  Let _timingInfo_ be a new fetch timing info whose start time and post-redirect start time are the coarsened shared current time given _crossOriginIsolatedCapability_, and render-blocking is set to _request_'s render-blocking.
+if request.[[body]] is a byte sequence then set request.[[body]] = ByteSequenceAsABody(request.[[body]])
+  If _request_'s body is a byte sequence, then set _request_'s body to _request_'s body as a body.
+if IsAnHTTPSScheme(request.[[URL]].[[scheme]]) is true and request.[[mode]] is one of ("same-origin", "cors", "no-cors") and request.[[client]] is not null and GlobalObjectOf(request.[[client]]) is an Object with slot [[Window]] and request.[[method]] is `GET` and (request.[[unsafe-request flag]] is false or #isEmpty(request.[[header list]])) then
+  If all of the following conditions are true: • _request_'s URL's scheme is an HTTP(S) scheme • _request_'s mode is *"same-origin"*, *"cors"*, or *"no-cors"* • _request_'s client is not null, and _request_'s client's global object is a `Window` object • _request_'s method is ``GET`` • _request_'s unsafe-request flag is not set or _request_'s header list is empty then:
+if request.[[initiator]] is "prefetch" then set value = DocumentAcceptHeaderValue()
+  If _request_'s initiator is *"prefetch"*, then set _value_ to the document ``Accept`` header value.
+else
+  Otherwise, the user agent should set _value_ to the first matching statement, if any, switching on _request_'s destination:
+set value = DocumentAcceptHeaderValue()
+  the document ``Accept`` header value
+set value = `image/png,image/svg+xml,image/*;q=0.8,*/*;q=0.5`
+  ``image/png,image/svg+xml,image/*;q=0.8,*/*;q=0.5``
+set value = `application/json,*/*;q=0.5`
+  ``application/json,*/*;q=0.5``
+set value = `text/css,*/*;q=0.1`
+  ``text/css,*/*;q=0.1``
+set value = `text/plain,*/*;q=0.5`
+  ``text/plain,*/*;q=0.5``
+if HeaderListContains(request.[[header list]], `Accept-Language`) is false then perform AppendAHeader(`Accept-Language`, AnAppropriateAcceptLanguageValue(), request.[[header list]])
+  If _request_'s header list does not contain ``Accept-Language``, then user agents should append (``Accept-Language`, an appropriate header value) to _request_'s header list.
+if request.[[internal priority]] is null then set request.[[internal priority]] = AnInternalPriority(request.[[priority]], request.[[initiator]], request.[[destination]], request.[[render-blocking]])
+  If _request_'s internal priority is null, then use _request_'s priority, initiator, destination, and render-blocking in an implementation-defined manner to set _request_'s internal priority to an implementation-defined object.
+let record = new fetch record { [[request]]: request, [[controller]]: fetchParams.[[controller]] }
+  Let _record_ be a new fetch record whose request is _request_ and controller is _fetchParams_'s controller.
+if request.[[local-URLs-only flag]] is true and IsLocal(CurrentURL(request)) is false then set response = ANetworkError()
+  If _request_'s local-URLs-only flag is set and _request_'s current URL is not local, then set _response_ to a network error.
+perform ReportContentSecurityPolicyViolationsForRequest(request)
+  Run report Content Security Policy violations for _request_.
+perform UpgradeAMixedContentRequestToAPotentiallyTrustworthyURLIfAppropriate(request)
+  Upgrade a mixed content _request_ to a potentially trustworthy URL, if appropriate.
+if ShouldRequestBeBlockedDueToABadPort(request) is ~blocked~ or ShouldFetchingRequestBeBlockedAsMixedContent(request) is ~blocked~ or ShouldRequestBeBlockedByContentSecurityPolicy(request) is ~blocked~ or ShouldRequestBeBlockedByIntegrityPolicy(request) is ~blocked~ then set response = ANetworkError()
+  If should _request_ be blocked due to a bad port, should fetching _request_ be blocked as mixed content, should _request_ be blocked by Content Security Policy, or should _request_ be blocked by Integrity Policy Policy returns blocked, then set _response_ to a network error.
+if request.[[referrer]] is not "no-referrer" then set request.[[referrer]] = DetermineRequestSReferrer(request)
+  If _request_'s referrer is not *"no-referrer"*, then set _request_'s referrer to the result of invoking determine _request_'s referrer.
+if CurrentURL(request).[[scheme]] is "http" and IsADomain(CurrentURL(request).[[host]]) is true and PublicSuffix(CurrentURL(request).[[host]]) is not one of ("localhost", "localhost.") and (KnownHSTSHostDomainNameMatching(CurrentURL(request).[[host]]) is true or DNSResolutionFindsAMatchingHTTPSRecord(request) is true) then set CurrentURL(request).[[scheme]] = "https"
+  Set _request_'s current URL's scheme to *"https"* if all of the following conditions are true: • _request_'s current URL's scheme is *"http"* • _request_'s current URL's host is a domain • _request_'s current URL's host's public suffix is not *"localhost"* or *"localhost."* • Matching _request_'s current URL's host per Known HSTS Host Domain Name Matching results in either a superdomain match with an asserted `includeSubDomains` directive or a congruent match (with or without an asserted `includeSubDomains` directive) ; or DNS resolution for the request finds a matching HTTPS RR per section 9.5 of.
+if response is null then set response = ? RunSteps(closure())
+  If _response_ is null, then set _response_ to the result of running the steps corresponding to the first matching statement:
+assert fetchParams.[[preloaded response candidate]] is a response
+  Assert: _fetchParams_'s preloaded response candidate is a response.
+else if IsSameOrigin(OriginOfURL(CurrentURL(request)), request.[[origin]]) is true and request.[[response tainting]] is "basic" or CurrentURL(request).[[scheme]] is "data" or request.[[mode]] is one of ("navigate", "websocket", "webtransport") then
+  Otherwise, if _request_'s current URL's origin is same origin with _request_'s origin, and _request_'s response tainting is *"basic"*, or if _request_'s current URL's scheme is *"data"*, or if _request_'s mode is *"navigate"*, *"websocket"* or *"webtransport"*:
+return ANetworkError()
+  Return a network error.
+if request.[[redirect mode]] is not "follow" then return ANetworkError()
+  If _request_'s redirect mode is not *"follow"*, then return a network error.
+else if request.[[use-CORS-preflight flag]] is true or request.[[unsafe-request flag]] is true and (IsACORSSafelistedMethod(request.[[method]]) is false or not #isEmpty(CORSUnsafeRequestHeaderNames(request.[[header list]]))) then
+  Otherwise, if _request_'s use-CORS-preflight flag is set, or if _request_'s unsafe-request flag is set and either _request_'s method is not a CORS-safelisted method or CORS-unsafe request-header names with _request_'s header list is not empty:
+if request.[[credentials mode]] is not "include" and headerNames is a List and headerNames contains `*` then set response.[[CORS-exposed header-name list]] = CreateASet(NamesOfTheHeaders(response.[[header list]]))
+  If _request_'s credentials mode is not *"include"* and _headerNames_ contains ``*``, then set _response_'s CORS-exposed header-name list to all unique header names in _response_'s header list.
+else if headerNames is not one of (null, ~failure~) then set response.[[CORS-exposed header-name list]] = headerNames
+  Otherwise, if _headerNames_ is non-null or failure, then set _response_'s CORS-exposed header-name list to _headerNames_.
+in parts
+  Set _response_ to the following filtered response with _response_ as its internal response, depending on _request_'s response tainting:
+set response = ABasicFilteredResponse(response)
+  basic filtered response
+set response = ACORSFilteredResponse(response)
+  CORS filtered response.
+set response = AnOpaqueFilteredResponse(response)
+  opaque filtered response
+if IsANetworkError(response) is false and (ShouldResponseToRequestBeBlockedAsMixedContent(request, internalResponse) is ~blocked~ or ShouldResponseToRequestBeBlockedByContentSecurityPolicy(internalResponse, request) is ~blocked~ or ShouldResponseToRequestBeBlockedDueToItsMIMEType(internalResponse, request) is ~blocked~ or ShouldResponseToRequestBeBlockedDueToNosniff(internalResponse, request) is ~blocked~) then set response = ANetworkError(); set internalResponse = response
+  If _response_ is not a network error and any of the following returns blocked • should _internalResponse_ to _request_ be blocked as mixed content • should _internalResponse_ to _request_ be blocked by Content Security Policy • should _internalResponse_ to _request_ be blocked due to its MIME type • should _internalResponse_ to _request_ be blocked due to nosniff then set _response_ and _internalResponse_ to a network error.
+if response.[[type]] is "opaque" and IsARangeStatus(internalResponse.[[status]]) is true and internalResponse.[[range-requested flag]] is true and HeaderListContains(request.[[header list]], `Range`) is false then set response = ANetworkError(); set internalResponse = response
+  If _response_'s type is *"opaque"*, _internalResponse_'s status is a range status, _internalResponse_'s range-requested flag is set, and _request_'s header list does not contain ``Range``, then set _response_ and _internalResponse_ to a network error.
+if IsANetworkError(response) is false and (request.[[method]] is one of (`HEAD`, `CONNECT`) or IsANullBodyStatus(internalResponse.[[status]]) is true) then set internalResponse.[[body]] = null
+  If _response_ is not a network error and either _request_'s method is ``HEAD`` or ``CONNECT``, or _internalResponse_'s status is a null body status, set _internalResponse_'s body to null and disregard any enqueuing toward it (if any).
+let processBodyError = steps(given optional reason: perform ? FetchResponseHandover(fetchParams, ANetworkError()))
+  Let _processBodyError_ be this step: run fetch response handover given _fetchParams_ and a network error.
+if DoBytesMatchMetadataList(bytes, request.[[integrity metadata]]) is false then perform processBodyError.(); return ~unused~
+  If _bytes_ do not match _request_'s integrity metadata, then run _processBodyError_ and abort these steps.
+set response.[[body]] = ByteSequenceAsABody(bytes)
+  Set _response_'s body to _bytes_ as a body.
+if IsANetworkError(response) is false and MayExposeServerTiming(fetchParams.[[request]].[[client]]) is true then set timingInfo.[[server-timing headers]] = GetDecodeAndSplit(`Server-Timing`, InternalResponse(response).[[header list]])
+  If _response_ is not a network error and _fetchParams_'s request's client is a secure context, then set _timingInfo_'s server-timing headers to the result of getting, decoding, and splitting ``Server-Timing`` from _response_'s internal response's header list. The user agent may decide to expose ``Server-Timing`` headers to non-secure contexts requests as well.
+if fetchParams.[[request]].[[initiator type]] is not null then perform MarkResourceTiming(timingInfo, fetchParams.[[request]].[[URL]], fetchParams.[[request]].[[initiator type]], global, cacheState, bodyInfo, responseStatus)
+  If _fetchParams_'s request's initiator type is non-null, then mark resource timing given _timingInfo_, _fetchParams_'s request's URL, _fetchParams_'s request's initiator type, _global_, _cacheState_, _bodyInfo_, and _responseStatus_.
+set internalResponse.[[body]].[[stream]] = ? PipedThrough(internalResponse.[[body]].[[stream]], transformStream)
+  Set _internalResponse_'s body's stream to the result of _internalResponse_'s body's stream piped through _transformStream_.
+let processBody = steps(given nullOrBytes: perform fetchParams.[[process response consume body]].(response, nullOrBytes))
+  Let _processBody_ given _nullOrBytes_ be this step: run _fetchParams_'s process response consume body given _response_ and _nullOrBytes_.
+let processBodyError = steps(given optional reason: perform fetchParams.[[process response consume body]].(response, ~failure~))
+  Let _processBodyError_ be this step: run _fetchParams_'s process response consume body given _response_ and failure.
+let response = PotentiallyOverrideResponseForARequest(request)
+  Let _response_ be the result of executing potentially override response for a request on _request_.
+set response = ? SchemeFetch(fetchParams)
+  Set _response_ be the result of running scheme fetch given _fetchParams_.
+set response = ? HTTPFetch(fetchParams, makeCORSPreflight)
+  Set _response_ be the result of running HTTP fetch given _fetchParams_ and _makeCORSPreflight_.
+if CurrentURL(request).[[path]] is "blank" then return new response { [[status message]]: `OK`, [[header list]]: « « `Content-Type`, `text/html;charset=utf-8` » », [[body]]: ByteSequenceAsABody(ByteSequenceOf(« »)) }
+  If _request_'s current URL's path is the string *"blank"*, then return a new response whose status message is ``OK``, header list is « (``Content-Type``, ``text/html;charset=utf-8``) », and body is the empty byte sequence as a body.
+if global is an Object with slot [[Window]] and Navigable(global) is not null and Navigable(global).[[parent]] is null and EqualsURL(requestEnvironment.[[creation URL]], CurrentURL(request)) is true then set isTopLevelSelfFetch = true
+  If all of the following conditions are true: • _global_ is a `Window` object; • _global_'s navigable is not null; • _global_'s navigable's parent is null; and • _requestEnvironment_'s creation URL equals _request_'s current URL, then set _isTopLevelSelfFetch_ to true.
+let stringOrEnvironment = ? RunSteps(closure())
+  Let _stringOrEnvironment_ be the result of these steps:
+let response = new response { }
+  Let _response_ be a new response.
+return new response { [[status message]]: `OK`, [[header list]]: « « `Content-Type`, mimeType » », [[body]]: ByteSequenceAsABody(dataURLStruct.[[body]]) }
+  Return a new response whose status message is ``OK``, header list is « (``Content-Type``, _mimeType_) », and body is _dataURLStruct_'s body as a body.
+return TheResponseForAFileURL(request)
+  For now, unfortunate as it is, `file:` URLs are left as an exercise for the reader. When in doubt, return a network error.
+else perform ? EnqueueTheJavaScriptValueInStreams(chunk, transformStream)
+  Otherwise, enqueue _chunk_ in _transformStream_. The user agent may split the chunk into implementation-defined practical sizes and enqueue each of them. The user agent also may concatenate the chunks into an implementation-defined practical size and enqueue it.
+set requestForServiceWorker.[[body]].[[stream]] = ? PipedThrough(requestForServiceWorker.[[body]].[[stream]], transformStream)
+  Set _requestForServiceWorker_'s body's stream to the result of _requestForServiceWorker_'s body's stream piped through _transformStream_.
+if fetchResponse is a response then
+  If _fetchResponse_ is a response:
+if IsAFilteredResponse(response) is false then set internalResponse = response else set internalResponse = InternalResponse(response)
+  Set _internalResponse_ to _response_, if _response_ is not a filtered response; otherwise to _response_'s internal response.
+if response.[[type]] is "error" or request.[[mode]] is "same-origin" and response.[[type]] is "cors" or request.[[mode]] is not "no-cors" and response.[[type]] is "opaque" or request.[[redirect mode]] is not "manual" and response.[[type]] is "opaqueredirect" or request.[[redirect mode]] is not "follow" and #listLength(response.[[URL list]]) > 1 then return ANetworkError()
+  If one of the following is true • _response_'s type is *"error"* • _request_'s mode is *"same-origin"* and _response_'s type is *"cors"* • _request_'s mode is not *"no-cors"* and _response_'s type is *"opaque"* • _request_'s redirect mode is not *"manual"* and _response_'s type is *"opaqueredirect"* • _request_'s redirect mode is not *"follow"* and _response_'s URL list has more than one item then return a network error.
+if makeCORSPreflight is true and (IsMethodCacheEntryMatch(request.[[method]], request) is false and (IsACORSSafelistedMethod(request.[[method]]) is false or request.[[use-CORS-preflight flag]] is true) or some unsafeName in CORSUnsafeRequestHeaderNames(request.[[header list]]) satisfies (IsHeaderNameCacheEntryMatch(unsafeName, request) is false)) then
+  If _makeCORSPreflight_ is true and one of these conditions is true: • There is no method cache entry match for _request_'s method using _request_, and either _request_'s method is not a CORS-safelisted method or _request_'s use-CORS-preflight flag is set. • There is at least one item in the CORS-unsafe request-header names with _request_'s header list for which there is no header-name cache entry match using _request_. Then:
+if request.[[response tainting]] is "cors" and CORSCheck(request, response) is ~failure~ then return ANetworkError()
+  If _request_'s response tainting is *"cors"* and a CORS check for _request_ and _response_ returns failure, then return a network error.
+if TAOCheck(request, response) is ~failure~ then set request.[[timing allow failed flag]] = true
+  If the TAO check for _request_ and _response_ returns failure, then set _request_'s timing allow failed flag.
+if (request.[[response tainting]] is "opaque" or response.[[type]] is "opaque") and CrossOriginResourcePolicyCheck(request.[[origin]], request.[[client]], request.[[destination]], internalResponse) is ~blocked~ then return ANetworkError()
+  If either _request_'s response tainting or _response_'s type is *"opaque"*, and the cross-origin resource policy check with _request_'s origin, _request_'s client, _request_'s destination, and _internalResponse_ returns blocked, then return a network error.
+if internalResponse.[[status]] is not 303 and request.[[body]] is not null then perform MayTransmitAnRSTSTREAMFrame(request)
+  If _internalResponse_'s status is not 303, _request_'s body is non-null, and the connection uses HTTP/2, then user agents may, and are even encouraged to, transmit an `RST_STREAM` frame.
+set response = ANetworkError()
+  Set _response_ to a network error.
+if request.[[mode]] is "navigate" then set fetchParams.[[controller]].[[next manual redirect steps]] = steps(perform ? HTTPRedirectFetch(fetchParams, response))
+  If _request_'s mode is *"navigate"*, then set _fetchParams_'s controller's next manual redirect steps to run HTTP-redirect fetch given _fetchParams_ and _response_.
+else set response = AnOpaqueRedirectFilteredResponse(internalResponse)
+  Otherwise, set _response_ to an opaque-redirect filtered response whose internal response is _internalResponse_.

@@ -1,0 +1,80 @@
+clause queue-a-deferred-fetch: To queue a deferred fetch given _request_ (a request), _activateAfter_ (null or a `DOMHighResTimeStamp`), and _onActivatedWithoutTermination_ (an algorithm that takes no arguments):
+
+  operation QueueADeferredFetch(request, activateAfter, onActivatedWithoutTermination)
+    perform PopulateRequestFromClient(request)
+    set request.[[service-workers mode]] = "none"
+    set request.[[keepalive]] = true
+    let deferredRecord = new deferred fetch record { [[request]]: request, [[notify invoked]]: onActivatedWithoutTermination, [[invoke state]]: "pending" }
+    #append(deferredRecord, TheFetchGroupOf(request.[[client]]).[[deferred fetch records]])
+    if activateAfter is not null then perform InParallel(closure())
+      perform WaitForMillisecondsOrTheLastOpportunity(activateAfter, GlobalObjectOf(request.[[client]]))
+      perform ProcessADeferredFetch(deferredRecord)
+    return deferredRecord
+
+clause total-request-length: To compute the total request length of _request_ (a request):
+
+  operation TotalRequestLength(request)
+    let totalRequestLength = StringLength(URLSerializer(request.[[URL]], true))
+    set totalRequestLength = totalRequestLength + StringLength(URLSerializer(request.[[referrer]]))
+    for each header in request.[[header list]] do set totalRequestLength = totalRequestLength + ByteSequenceLength(header[0]) + ByteSequenceLength(header[1])
+    set totalRequestLength = totalRequestLength + request.[[body]].[[length]]
+    return totalRequestLength
+
+clause process-deferred-fetches: To process deferred fetches given _fetchGroup_ (a fetch group):
+
+  operation ProcessDeferredFetches(fetchGroup)
+    for each deferredRecord in #copy(fetchGroup.[[deferred fetch records]]) do perform ProcessADeferredFetch(deferredRecord)
+
+clause process-a-deferred-fetch: To process a deferred fetch _deferredRecord_:
+
+  operation ProcessADeferredFetch(deferredRecord)
+    if deferredRecord.[[invoke state]] is not "pending" then return ~unused~
+    set deferredRecord.[[invoke state]] = "sent"
+    perform Fetch(deferredRecord.[[request]])
+    perform QueueAGlobalTask(~deferred fetch task source~, GlobalObjectOf(deferredRecord.[[request]].[[client]]), steps(perform deferredRecord.[[notify invoked]].()))
+
+clause available-deferred-fetch-quota: To get the available deferred-fetch quota given _document_ (a document) and _origin_ (an origin or null):
+
+  operation AvailableDeferredFetchQuota(document, origin)
+    let controlDocument = DeferredFetchControlDocument(document)
+    let navigable = NodeNavigable(controlDocument)
+    if NodeNavigable(controlDocument) is a top level traversable then let isTopLevel = true else let isTopLevel = false
+    if IsAllowedToUse(controlDocument, "deferred-fetch") is true then let deferredFetchAllowed = true else let deferredFetchAllowed = false
+    if IsAllowedToUse(controlDocument, "deferred-fetch-minimal") is true then let deferredFetchMinimalAllowed = true else let deferredFetchMinimalAllowed = false
+    in parts
+      if isTopLevel is true and deferredFetchAllowed is false then
+        let quota = 0
+      else if isTopLevel is true and deferredFetchMinimalAllowed is false then
+        let quota = 640 * 1024
+      else if isTopLevel is true then
+        let quota = 512 * 1024
+      else if deferredFetchAllowed is true and ContainerOf(navigable).[[reserved deferred-fetch quota]] is 0x10000 then
+        let quota = 0x10000
+      else if deferredFetchMinimalAllowed is true and ContainerOf(navigable).[[reserved deferred-fetch quota]] is 0x2000 then
+        let quota = 0x2000
+      else
+        let quota = 0
+    let quotaForRequestOrigin = 64 * 1024
+    for each one in InclusiveDescendantNavigables(controlDocument) satisfying (DeferredFetchControlDocument(ActiveDocument(one)) is controlDocument)
+      for each container in all c in ShadowIncludingInclusiveDescendants(ActiveDocument(one)) satisfying (c has slot [[content navigable]]) do set quota = quota - container.[[reserved deferred-fetch quota]]
+      for each deferredRecord in TheFetchGroupOf(ActiveDocument(one).[[Realm]].[[HostDefined]]).[[deferred fetch records]]
+        if deferredRecord.[[invoke state]] is not "pending" then continue
+        let requestLength = TotalRequestLength(deferredRecord.[[request]])
+        set quota = quota - requestLength
+        if IsSameOrigin(OriginOfURL(deferredRecord.[[request]].[[URL]]), origin) is true then set quotaForRequestOrigin = quotaForRequestOrigin - requestLength
+    if quota <= 0 then return 0
+    if quota < quotaForRequestOrigin then return quota
+    return quotaForRequestOrigin
+
+clause reserve-deferred-fetch-quota: To reserve deferred-fetch quota for _container_ (a navigable container) given _originToNavigateTo_ (an origin):
+
+  operation ReserveDeferredFetchQuota(container, originToNavigateTo): normal | throw
+    set container.[[reserved deferred-fetch quota]] = 0
+    let controlDocument = DeferredFetchControlDocument(container.[[node document]])
+    if TheInheritedPolicyFor("deferred-fetch", container, originToNavigateTo) is "Enabled" and AvailableDeferredFetchQuota(controlDocument, null) >= 0x10000 then set container.[[reserved deferred-fetch quota]] = 0x10000; return ~unused~
+    if IsATopLevelTraversable(NodeNavigable(controlDocument)) is true and TheInheritedPolicyFor("deferred-fetch-minimal", container, originToNavigateTo) is "Enabled" and #listLength(all one in DescendantNavigables(controlDocument) satisfying (ContainerOf(one).[[reserved deferred-fetch quota]] is 0x2000)) < 0x20000 / 0x2000 then set container.[[reserved deferred-fetch quota]] = 0x2000
+
+clause deferred-fetch-control-document: To get the deferred-fetch control document of _document_ (a document):
+
+  operation DeferredFetchControlDocument(document)
+    let containerDocument = ContainerDocument(NodeNavigable(document)); if containerDocument is null or IsSameOrigin(containerDocument.[[origin]], document.[[origin]]) is false then return document else return DeferredFetchControlDocument(containerDocument)

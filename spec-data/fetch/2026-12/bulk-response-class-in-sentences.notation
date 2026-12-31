@@ -1,0 +1,39 @@
+clause dom-response-error: The static `error()` method steps are to
+
+  operation static Response.error()
+    return CreateAResponseObject(ANetworkError(), "immutable", #currentRealm())
+
+clause dom-response-type: The `type` getter steps are to
+
+  operation get Response.type(thisObject)
+    return TheResponseThatHas(thisObject.[[response]], "type").[[type]]
+
+clause dom-response-url: The `url` getter steps are to
+
+  operation get Response.url(thisObject)
+    if URLOfAResponse(thisObject.[[response]]) is null then return "" else return URLSerializer(URLOfAResponse(thisObject.[[response]]), true)
+
+clause dom-response-redirected: The `redirected` getter steps are to
+
+  operation get Response.redirected(thisObject)
+    if #listLength(TheResponseThatHas(thisObject.[[response]], "URL list").[[URL list]]) > 1 then return true else return false
+
+clause dom-response-status: The `status` getter steps are to
+
+  operation get Response.status(thisObject)
+    return TheResponseThatHas(thisObject.[[response]], "status").[[status]]
+
+clause dom-response-ok: The `ok` getter steps are to
+
+  operation get Response.ok(thisObject)
+    if IsAnOKStatus(TheResponseThatHas(thisObject.[[response]], "status").[[status]]) is true then return true else return false
+
+clause dom-response-statustext: The `statusText` getter steps are to
+
+  operation get Response.statusText(thisObject)
+    return TheResponseThatHas(thisObject.[[response]], "status message").[[status message]]
+
+clause dom-response-headers: The `headers` getter steps are to
+
+  operation get Response.headers(thisObject)
+    return thisObject.[[headers]]

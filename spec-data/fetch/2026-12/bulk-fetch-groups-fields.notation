@@ -1,0 +1,29 @@
+clause fetch-group-deferred-fetch-records: A fetch group has associated:
+
+  fields fetch group
+    [[deferred fetch records]]: List of deferred fetch record
+
+clause concept-fetch-record-request: A fetch record is a struct with the following items:
+
+  fields fetch record
+    [[request]]: request
+
+clause concept-fetch-record-fetch: A fetch record is a struct with the following items:
+
+  fields fetch record
+    [[controller]]: null | fetch controller
+
+clause deferred-fetch-record-request: A deferred fetch record is a struct used to maintain state needed to invoke a fetch at a later time, e.g., when a document is unloaded or becomes not fully active. It has the following items:
+
+  fields deferred fetch record
+    [[request]]: request
+
+clause deferred-fetch-record-notify-invoked: A deferred fetch record is a struct used to maintain state needed to invoke a fetch at a later time, e.g., when a document is unloaded or becomes not fully active. It has the following items:
+
+  fields deferred fetch record
+    [[notify invoked]]: closure(): anything
+
+clause deferred-fetch-record-invoke-state: A deferred fetch record is a struct used to maintain state needed to invoke a fetch at a later time, e.g., when a document is unloaded or becomes not fully active. It has the following items:
+
+  fields deferred fetch record
+    [[invoke state]]: ("pending" | "sent" | "aborted") default "pending"

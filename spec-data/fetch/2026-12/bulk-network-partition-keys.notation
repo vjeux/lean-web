@@ -1,0 +1,16 @@
+clause determine-the-network-partition-key: To determine the network partition key, given _environment_ (an environment):
+
+  operation DetermineTheNetworkPartitionKey(environment)
+    let topLevelOrigin = environment.[[top-level origin]]
+    if topLevelOrigin is null then set topLevelOrigin = OriginOfURL(environment.[[top-level creation URL]])
+    assert IsAnOrigin(topLevelOrigin) is true
+    let topLevelSite = ObtainASite(topLevelOrigin)
+    let secondKey = TheSecondKeyOfANetworkPartition(environment)
+    return « topLevelSite, secondKey »
+
+clause request-determine-the-network-partition-key: To determine the network partition key, given _request_ (a request):
+
+  operation DetermineTheNetworkPartitionKeyInFetch(request)
+    if request.[[reserved client]] is not null then return DetermineTheNetworkPartitionKey(request.[[reserved client]])
+    if request.[[client]] is not null then return DetermineTheNetworkPartitionKey(request.[[client]])
+    return null

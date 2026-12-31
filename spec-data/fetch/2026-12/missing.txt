@@ -1,0 +1,133 @@
+# What is missing here (spec 004 FR17, FR25): the steps that are left out, by algorithm and place, the operations that the algorithms
+# call and nothing defines, and the words of the text that neither a step nor a unit has. A run that gets to such a step or
+# operation stops and names it. `notation web lists` writes this list, and `gen --check` compares it.
+
+[operations]
+ABlobWith: Body.blob
+AFileWith: AnEntryOfAPart
+AToken: HTTPNetworkOrCacheFetch
+ActiveDocument: AvailableDeferredFetchQuota
+AppendTheFetchMetadataHeadersForARequest: HTTPNetworkOrCacheFetch
+AskForACertificate: MakeTheDialogAvailable
+AskForAUsernameAndPassword: PromptTheEndUserForAUsernameAndPassword, PromptTheEndUserForTheProxy
+CancelAReadableStream: AbortAFetchCall, HTTPFetch
+CloneAPolicyContainer: PopulateRequestFromClient
+CloseAConnection: CloseAConnectionUnlessItIsBadForPerformance
+CloseAReadableStream: Body.textStream, ExtractABodyWithTypeFrom, HTTPNetworkFetch
+CoarsenedSharedCurrentTime: Fetch, HTTPFetch, HTTPNetworkFetch, HTTPRedirectFetch
+ConnectToAServer: EstablishAnHTTPConnection
+ConsumeAPreloadedResource: Fetch
+ContainerDocument: DeferredFetchControlDocument, PotentiallyFreeDeferredFetchQuota
+ContainerOf: AvailableDeferredFetchQuota, PotentiallyFreeDeferredFetchQuota, ReserveDeferredFetchQuota
+ConvertToJavaScriptValue: ANewObjectWith
+CookieDefaultPath: SerializedCookieDefaultPath
+CreateAProxy: new Request
+CurrentAge: IsAFreshResponse, IsAStaleWhileRevalidateResponse
+DNSResolutionFindsAMatchingHTTPSRecord: MainFetch
+DecodingWithContentCodings: HandleContentCodings
+DefineAnInheritedPolicyForFeatureInContainerAtOrigin: TheInheritedPolicyFor
+DescendantNavigables: ReserveDeferredFetchQuota
+DetermineRequestSReferrer: MainFetch
+DoBytesMatchMetadataList: MainFetch
+EnqueueTheJavaScriptValueInStreams: ExtractABodyWithTypeFrom, FetchResponseHandover, HTTPFetch
+EnqueueToAParallelQueue: QueueAFetchTask
+ErrorAReadableStream: AbortAFetchCall, HTTPNetworkFetch
+Essence: ExtractAMIMEType, IsCORSSafelistedRequestHeader, ShouldResponseToRequestBeBlockedDueToItsMIMEType, ShouldResponseToRequestBeBlockedDueToNosniff, TheFormDataOf
+FreshenAStoredResponse: HTTPNetworkOrCacheFetch
+FreshnessLifetime: IsAFreshResponse, IsAStaleWhileRevalidateResponse
+GarbageCollectCookies: ParseAndStoreResponseSetCookieHeaders
+GenerateARandomUUID: CloneARequest, WithTheFirstValuesOfARequest
+GenerateAndQueueAReport: QueueACrossOriginEmbedderPolicyCORPViolationReport
+GetAReader: FullyReadABody, IncrementallyRead
+GetTheStreamOfABlob: ExtractABodyWithTypeFrom
+GlobalObjectOf: Fetch, FetchResponseHandover, PopulateRequestFromClient, ProcessADeferredFetch, QueueACrossOriginEmbedderPolicyCORPViolationReport, QueueADeferredFetch, SchemeFetch, WindowOrWorkerGlobalScope.fetch
+HandleFetch: HTTPFetch
+InParallel: ExtractABodyWithTypeFrom, HTTPNetworkFetch, HTTPNetworkOrCacheFetch, MainFetch, QueueADeferredFetch
+InclusiveDescendantNavigables: AvailableDeferredFetchQuota
+InvalidateStoredResponses: HTTPNetworkOrCacheFetch
+IsAJavaScriptMIMEType: ShouldResponseToRequestBeBlockedDueToNosniff
+IsAPotentiallyTrustworthyURL: Window.fetchLater
+IsATopLevelTraversable: ReserveDeferredFetchQuota
+IsAllowedToUse: AvailableDeferredFetchQuota
+IsAnEnvironmentSettingsObject: new Request
+IsAnOrigin: DetermineTheNetworkPartitionKey
+IsDisturbed: ExtractABodyWithTypeFrom, IsUnusable, SafelyExtract, get Body.bodyUsed
+IsErrored: ExtractABodyWithTypeFrom, HTTPNetworkFetch
+IsFullyActive: Window.fetchLater
+IsLocked: ExtractABodyWithTypeFrom, IsUnusable, SafelyExtract
+IsReadable: AbortAFetchCall, HTTPNetworkFetch
+IsSameOrigin: AppendARequestOriginHeader, AuthenticationEntryFor, AvailableDeferredFetchQuota, ConnectionsInThePool, CrossOriginEmbedderPolicyAllowsCredentials, CrossOriginResourcePolicyInternalCheck, DeferredFetchControlDocument, Fetch, HTTPRedirectFetch, MainFetch, PotentiallyFreeDeferredFetchQuota, RedirectTaint, TAOCheck, new Request
+IsSameSiteInHtml: DetermineTheSameSiteMode, RedirectTaint
+IsSchemelesslySameSite: CrossOriginResourcePolicyInternalCheck
+IsSecureContext: MayExposeServerTiming
+KnownHSTSHostDomainNameMatching: MainFetch
+MarkResourceTiming: FetchResponseHandover
+MinimizeASupportedMIMEType: FetchResponseHandover
+MultipartFormDataEncodingAlgorithm: ExtractABodyWithTypeFrom
+Navigable: PopulateRequestFromClient, SchemeFetch
+NewObjectWith: TheFormDataOf
+NodeNavigable: AvailableDeferredFetchQuota, DeferredFetchControlDocument, PotentiallyFreeDeferredFetchQuota, ReserveDeferredFetchQuota
+ObtainABlobObject: SchemeFetch
+ObtainASite: DetermineTheNetworkPartitionKey
+ObtainAWebSocketConnection: HTTPNetworkFetch
+ObtainAWebTransportConnection: HTTPNetworkFetch
+ParseAMIMEType: DataURLProcessor, ExtractAMIMEType, IsCORSSafelistedRequestHeader
+ParseAndStoreACookie: ParseAndStoreResponseSetCookieHeaders
+ParsingStructuredFields: GetAStructuredFieldValue
+PipedThrough: Body.textStream, FetchResponseHandover, HTTPFetch
+PullFromBytes: HTTPNetworkFetch
+QueueAGlobalTask: ProcessADeferredFetch, QueueAFetchTask
+ReadAChunk: IncrementallyReadLoop
+ReadAllBytes: FullyReadABody
+RealmOf: ANewObjectWith, ARealmForTheReason
+ReceiveBytes: HasMoreOfTheMessageBody
+ReceiveTheHeadOfAResponse: WaitForTheFirstByteOfTheResponse
+RelativeHighResolutionTime: FetchResponseHandover
+ReportContentSecurityPolicyViolationsForRequest: MainFetch
+ResetAStream: TransmitAnRSTSTREAMFrame
+ResolveAHost: TurnAnOriginIntoIPAddresses
+RetrieveCookies: AppendARequestCookieHeader
+SelectAStoredResponse: HTTPNetworkOrCacheFetch
+SendBytes: Transmit
+SendTheHeadOfARequest: MakeAnHTTPRequest
+SerializationOfAnOrigin: NavigationTAOCheck, SerializingARequestOrigin
+SerializeAMIMEType: Body.blob
+SerializeAMIMETypeToBytes: SchemeFetch
+SerializeCookies: AppendARequestCookieHeader
+SerializingStructuredFields: SetAStructuredFieldValue
+SetRequestSReferrerPolicyOnRedirect: HTTPRedirectFetch
+SetUp: Body.textStream
+SetUpInStreams3: FetchResponseHandover, HTTPFetch
+SetUpWithByteReadingSupport: ExtractABodyWithTypeFrom, HTTPNetworkFetch
+ShouldFetchingRequestBeBlockedAsMixedContent: MainFetch
+ShouldRequestBeBlockedByContentSecurityPolicy: MainFetch
+ShouldRequestBeBlockedByIntegrityPolicy: MainFetch
+ShouldResponseToRequestBeBlockedAsMixedContent: MainFetch
+ShouldResponseToRequestBeBlockedByContentSecurityPolicy: MainFetch
+SliceBlob: SchemeFetch
+StaleWhileRevalidateLifetime: IsAStaleWhileRevalidateResponse
+StartANewParallelQueue: Fetch, FullyReadABody, IncrementallyRead
+StoreAResponseInACache: HTTPNetworkOrCacheFetch
+StructuredDeserialize: TheDeserializedReasonOr
+StructuredSerialize: Abort
+TeeAReadableStream: CloneABody
+TheCurrentSettingsObject: static Response.redirect
+TheLanguagesOfTheUser: AnAppropriateAcceptLanguageValue
+TheSizeOfABlob: ExtractABodyWithTypeFrom
+TheTypeOfABlob: ExtractABodyWithTypeFrom
+TheUserAgentOfTheHost: DefaultUserAgentValue
+TraversableNavigable: PopulateRequestFromClient
+UpgradeAMixedContentRequestToAPotentiallyTrustworthyURLIfAppropriate: MainFetch
+UpgradeRequestToAPotentiallySecureURLIfAppropriate: MainFetch
+VerifyACertificateHash: EstablishAnHTTPConnection
+WebDriverBiDiBeforeRequestSent: HTTPNetworkOrCacheFetch
+WebDriverBiDiCloneNetworkRequestBody: Fetch
+WebDriverBiDiCloneNetworkResponseBody: HTTPNetworkFetch
+WebDriverBiDiEmulatedLanguage: Fetch
+WebDriverBiDiEmulatedUserAgent: EnvironmentDefaultUserAgentValue
+WebDriverBiDiFetchError: FetchResponseHandover
+WebDriverBiDiNetworkIsOffline: IsOffline
+WebDriverBiDiResponseCompleted: FetchResponseHandover, HTTPFetch
+WebDriverBiDiResponseStarted: HTTPFetch, HTTPNetworkFetch, HTTPNetworkOrCacheFetch
+a new policy container: PopulateRequestFromClient
+a new read request: IncrementallyReadLoop

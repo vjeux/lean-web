@@ -1,0 +1,303 @@
+# HTTP's words of §2.2: tabs and spaces, methods, headers, statuses. A header is a tuple of its name and its value, and names, values and methods are byte
+# sequences.
+
+prose http-tab-or-space: An HTTP tab or space is U+0009 TAB or U+0020 SPACE.
+
+  operation IsAnHTTPTabOrSpace(c)
+    if c is one of (0x9, 0x20) then return true
+    return false
+
+prose http-whitespace: HTTP whitespace is U+000A LF, U+000D CR, or an HTTP tab or space.
+
+  operation IsHTTPWhitespace(c)
+    if c is one of (0xA, 0xD) or IsAnHTTPTabOrSpace(c) is true then return true
+    return false
+
+prose http-newline-byte: An HTTP newline byte is 0x0A (LF) or 0x0D (CR).
+
+  operation IsAnHTTPNewlineByte(byte)
+    if byte is one of (0xA, 0xD) then return true
+    return false
+
+prose http-tab-or-space-byte: An HTTP tab or space byte is 0x09 (HT) or 0x20 (SP).
+
+  operation IsAnHTTPTabOrSpaceByte(byte)
+    if byte is one of (0x9, 0x20) then return true
+    return false
+
+prose http-whitespace-byte: An HTTP whitespace byte is an HTTP newline byte or HTTP tab or space byte.
+
+  operation IsAnHTTPWhitespaceByte(byte)
+    if IsAnHTTPNewlineByte(byte) is true or IsAnHTTPTabOrSpaceByte(byte) is true then return true
+    return false
+
+prose concept-method: A method is a byte sequence that matches the method token production.
+
+  operation IsAMethod(value)
+    return MatchesTheTokenProduction(value)
+
+helper concept-method: the production `token` of HTTP (RFC 9110 §5.6.2), which `method` and `field-name` are: one or more of its characters
+
+  operation MatchesTheTokenProduction(value)
+    let bytes = BytesOf(value)
+    if #isEmpty(bytes) then return false
+    if every byte in bytes satisfies (byte >= 0x30 and byte <= 0x39 or byte >= 0x41 and byte <= 0x5A or byte >= 0x61 and byte <= 0x7A or byte is one of (0x21, 0x23, 0x24, 0x25, 0x26, 0x27, 0x2A, 0x2B, 0x2D, 0x2E, 0x5E, 0x5F, 0x60, 0x7C, 0x7E)) then return true
+    return false
+
+prose cors-safelisted-method: A CORS-safelisted method is a method that is ``GET``, ``HEAD``, or ``POST``.
+
+  operation IsACORSSafelistedMethod(method)
+    if method is one of (`GET`, `HEAD`, `POST`) then return true
+    return false
+
+prose forbidden-method: A forbidden method is a method that is a byte-case-insensitive match for ``CONNECT``, ``TRACE``, or ``TRACK``.
+
+  operation IsAForbiddenMethod(method)
+    return IsAByteCaseInsensitiveMatchForOneOf(method, « `CONNECT`, `TRACE`, `TRACK` »)
+
+prose concept-method-normalize: byte-uppercase _method_
+
+  operation NormalizeAMethod(method)
+    if IsAByteCaseInsensitiveMatchForOneOf(method, « `DELETE`, `GET`, `HEAD`, `OPTIONS`, `POST`, `PUT` ») is true then return ByteUppercase(method)
+    return method
+
+helper forbidden-request-header: “_name_ is a byte-case-insensitive match for one of …”
+
+  operation IsAByteCaseInsensitiveMatchForOneOf(value, all)
+    if some one in all satisfies (IsAByteCaseInsensitiveMatch(value, one) is true) then return true
+    return false
+
+# Header lists.
+
+helper concept-header-list: the headers of a list that have a name, in order: names are the same whatever the case of their letters
+
+  operation HeadersNamed(name, list)
+    return all header in list satisfying (IsAByteCaseInsensitiveMatch(header[0], name) is true)
+
+helper concept-header-list: the values of the headers with a name, in order
+
+  operation ValuesOfTheHeadersNamed(name, list)
+    let values = « »
+    for each header in HeadersNamed(name, list) do #append(header[1], values)
+    return values
+
+helper concept-header-list: the names of all headers of a list, in order
+
+  operation NamesOfTheHeaders(list)
+    let names = « »
+    for each header in list do #append(header[0], names)
+    return names
+
+helper concept-header-list-get: byte sequences “separated from each other by …”
+
+  operation SeparatedFromEachOther(values, separator)
+    let parts = « »
+    for each value in values
+      if not #isEmpty(parts) then #append(separator, parts)
+      #append(value, parts)
+    return ByteSequenceOf(parts)
+
+helper concept-header-list-set: “set the value of the first such header to _value_”: a header is a tuple, so another one takes its place
+
+  operation SetTheValueOfTheFirst(name, value, list)
+    for each i in IndicesOf(list)
+      if IsAByteCaseInsensitiveMatch(list[i][0], name) is true then set list[i] = « list[i][0], value »; return ~unused~
+
+helper concept-header-list-set: “set the value of the first such header to _value_ and remove the others”
+
+  operation SetTheValueOfTheFirstAndRemoveTheOthers(name, value, list)
+    let rest = « »
+    let isDone = false
+    for each header in list
+      if IsAByteCaseInsensitiveMatch(header[0], name) is false then #append(header, rest)
+      else if isDone is false then #append(« header[0], value », rest); set isDone = true
+    set list = Emptied(list)
+    #appendAll(rest, list)
+
+prose header-list-contains: A header list _list_ contains a header name _name_ if _list_ contains a header whose name is a byte-case-insensitive match for _name_.
+
+  operation HeaderListContains(list, name)
+    if #isEmpty(HeadersNamed(name, list)) then return false
+    return true
+
+prose concept-header-list-delete: To delete _name_ (a header name) from _list_ (a header list), remove all headers whose name is a byte-case-insensitive match for _name_ from _list_.
+
+  operation DeleteAHeader(name, list)
+    perform RemoveAllThatMatch(steps(given header: return IsAByteCaseInsensitiveMatch(header[0], name)), list)
+
+prose header-name: A header name is a byte sequence that matches the field-name token production.
+
+  operation IsAHeaderName(value)
+    return MatchesTheTokenProduction(value)
+
+prose header-value: A header value is a byte sequence that matches the following conditions: • Has no leading or trailing HTTP tab or space bytes. • Contains no 0x00 (NUL) or HTTP newline bytes.
+
+  operation IsAHeaderValue(value)
+    if value is not a byte sequence then return false
+    let bytes = BytesOf(value)
+    if #isEmpty(bytes) then return true
+    if IsAnHTTPTabOrSpaceByte(#first(bytes)) is true or IsAnHTTPTabOrSpaceByte(#last(bytes)) is true then return false
+    if some byte in bytes satisfies (byte is 0 or IsAnHTTPNewlineByte(byte) is true) then return false
+    return true
+
+prose concept-header-value-normalize: To normalize _potentialValue_ (a byte sequence), remove any leading and trailing HTTP whitespace bytes from _potentialValue_.
+
+  operation NormalizeAHeaderValue(potentialValue)
+    let bytes = BytesOf(potentialValue)
+    let start = 0
+    let end = #listLength(bytes)
+    while start < end and IsAnHTTPWhitespaceByte(bytes[start]) is true do set start = start + 1
+    while end > start and IsAnHTTPWhitespaceByte(bytes[end - 1]) is true do set end = end - 1
+    return ByteSequenceOf(#drop(#take(bytes, end), start))
+
+prose cors-unsafe-request-header-byte: A CORS-unsafe request-header byte is a byte _byte_ for which one of the following is true: • _byte_ is less than 0x20 and is not 0x09 HT • _byte_ is 0x22 ("), 0x28 (left parenthesis), 0x29 (right parenthesis), 0x3A (:), 0x3C (<), 0x3E (>), 0x3F (?), 0x40 (@), 0x5B ([), 0x5C (\), 0x5D (]), 0x7B ({), 0x7D (}), or 0x7F DEL.
+
+  operation IsACORSUnsafeRequestHeaderByte(byte)
+    if byte < 0x20 and byte is not 0x9 or byte is one of (0x22, 0x28, 0x29, 0x3A, 0x3C, 0x3E, 0x3F, 0x40, 0x5B, 0x5C, 0x5D, 0x7B, 0x7D, 0x7F) then return true
+    return false
+
+prose cors-non-wildcard-request-header-name: A CORS non-wildcard request-header name is a header name that is a byte-case-insensitive match for ``Authorization``.
+
+  operation IsACORSNonWildcardRequestHeaderName(name)
+    return IsAByteCaseInsensitiveMatch(name, `Authorization`)
+
+prose privileged-no-cors-request-header-name: A privileged no-CORS request-header name is a header name that is a byte-case-insensitive match for one of
+
+  operation IsAPrivilegedNoCORSRequestHeaderName(name)
+    return IsAByteCaseInsensitiveMatchForOneOf(name, PrivilegedNoCORSRequestHeaderNames())
+
+prose privileged-no-cors-request-header-name: A privileged no-CORS request-header name is a header name that is a byte-case-insensitive match for one of
+
+  operation PrivilegedNoCORSRequestHeaderNames()
+    return « `Range` »
+
+prose cors-safelisted-response-header-name: A CORS-safelisted response-header name, given a list of header names _list_, is a header name that is a byte-case-insensitive match for one of
+
+  operation IsACORSSafelistedResponseHeaderName(name, list)
+    if IsAByteCaseInsensitiveMatchForOneOf(name, « `Cache-Control`, `Content-Language`, `Content-Length`, `Content-Type`, `Expires`, `Last-Modified`, `Pragma` ») is true then return true
+    return IsAByteCaseInsensitiveMatchForOneOf(name, all item in list satisfying (IsAForbiddenResponseHeaderName(item) is false))
+
+prose no-cors-safelisted-request-header-name: A no-CORS-safelisted request-header name is a header name that is a byte-case-insensitive match for one of
+
+  operation IsANoCORSSafelistedRequestHeaderName(name)
+    return IsAByteCaseInsensitiveMatchForOneOf(name, « `Accept`, `Accept-Language`, `Content-Language`, `Content-Type` »)
+
+prose forbidden-response-header-name: A forbidden response-header name is a header name that is a byte-case-insensitive match for one of: • ``Set-Cookie`` • ``Set-Cookie2``
+
+  operation IsAForbiddenResponseHeaderName(name)
+    return IsAByteCaseInsensitiveMatchForOneOf(name, « `Set-Cookie`, `Set-Cookie2` »)
+
+prose request-body-header-name: A request-body-header name is a header name that is a byte-case-insensitive match for one of: • ``Content-Encoding`` • ``Content-Language`` • ``Content-Location`` • ``Content-Type``
+
+  operation IsARequestBodyHeaderName(name)
+    return IsAByteCaseInsensitiveMatchForOneOf(name, « `Content-Encoding`, `Content-Language`, `Content-Location`, `Content-Type` »)
+
+prose document-accept-header-value: The document ``Accept`` header value is ``text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8``.
+
+  operation DocumentAcceptHeaderValue()
+    return `text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8`
+
+# Statuses (§2.2.3).
+
+prose null-body-status: A null body status is a status that is 101, 103, 204, 205, or 304.
+
+  operation IsANullBodyStatus(status)
+    if status is one of (101, 103, 204, 205, 304) then return true
+    return false
+
+prose range-status: A range status is a status that is 206 or 416.
+
+  operation IsARangeStatus(status)
+    if status is one of (206, 416) then return true
+    return false
+
+prose redirect-status: A redirect status is a status that is 301, 302, 303, 307, or 308.
+
+  operation IsARedirectStatus(status)
+    if status is one of (301, 302, 303, 307, 308) then return true
+    return false
+
+prose initialize-a-response#2: does not match the reason-phrase token production
+
+  operation MatchesTheReasonPhraseProduction(value)
+    if every byte in BytesOf(value) satisfies (byte is one of (0x9, 0x20) or byte >= 0x21 and byte <= 0x7E or byte >= 0x80) then return true
+    return false
+
+# Port blocking (§2.10).
+
+prose bad-port: A port is a bad port if it is listed in the first column of the following table.
+
+  operation IsABadPort(port)
+    if port is one of (0, 1, 7, 9, 11, 13, 15, 17, 19, 20, 21, 22, 23, 25, 37, 42, 43, 53, 69, 77, 79, 87, 95, 101, 102, 103, 104, 109, 110, 111, 113, 115, 117, 119, 123, 135, 137, 139, 143, 161, 179, 389, 427, 465) then return true
+    if port is one of (512, 513, 514, 515, 526, 530, 531, 532, 540, 548, 554, 556, 563, 587, 601, 636, 989, 990, 993, 995, 1719, 1720, 1723, 2049, 3659, 4045, 4190, 5060, 5061, 6000, 6566, 6665, 6666, 6667, 6668, 6669, 6679, 6697, 10080) then return true
+    return false
+
+# The CORS-preflight cache (§4.9). A cache entry is a Record with the fields that the text lists; one is there as long as its max-age says.
+
+helper concept-cache-create-entry: “a cache entry, initialized as follows: …”, with the time when it is stored
+
+  operation ACacheEntry(request, maxAge, credentials, method, headerName)
+    return cache entry { [[key]]: DetermineTheNetworkPartitionKeyInFetch(request), [[byte-serialized origin]]: ByteSerializingARequestOrigin(request), [[URL]]: CurrentURL(request), [[max-age]]: maxAge, [[credentials]]: credentials, [[method]]: method, [[header name]]: headerName, [[stored at]]: UnsafeSharedCurrentTime() }
+
+prose concept-cache: A user agent has an associated CORS-preflight cache. A CORS-preflight cache is a list of cache entries.
+
+  operation TheCORSPreflightCache()
+    let agent = #agentRecord()
+    if agent has no field [[CORS-preflight cache]] then set agent.[[CORS-preflight cache]] = « »
+    perform RemoveAllThatMatch(algorithm "IsOutOfDate", agent.[[CORS-preflight cache]])
+    return agent.[[CORS-preflight cache]]
+
+prose concept-cache: A CORS-preflight cache is a list of cache entries.
+
+  operation IsOutOfDate(entry)
+    if UnsafeSharedCurrentTime() > entry.[[stored at]] + entry.[[max-age]] * 1000 then return true
+    return false
+
+prose concept-cache-clear: To clear cache entries, given _request_, remove any cache entries in the user agent's CORS-preflight cache whose key equals the result of determining the network partition key given _request_, byte-serialized origin is the result of byte-serializing a request origin with _request_, and URL equals _request_'s current URL.
+
+  operation ClearCacheEntries(request)
+    perform RemoveAllThatMatch(steps(given entry: return IsAboutTheSameRequest(entry, request)), TheCORSPreflightCache())
+
+helper concept-cache-clear: “whose key equals the result of determining the network partition key given _request_, byte-serialized origin is the result of byte-serializing a request origin with _request_, and URL equals _request_'s current URL”
+
+  operation IsAboutTheSameRequest(entry, request)
+    if AreTheSame(entry.[[key]], DetermineTheNetworkPartitionKeyInFetch(request)) is true and entry.[[byte-serialized origin]] is ByteSerializingARequestOrigin(request) and EqualsURL(entry.[[URL]], CurrentURL(request)) is true then return true
+    return false
+
+prose concept-cache-match: There is a cache entry match for a cache entry _entry_ with _request_ if _entry_'s key equals the result of determining the network partition key given _request_, _entry_'s byte-serialized origin is the result of byte-serializing a request origin with _request_, _entry_'s URL equals _request_'s current URL, and one of
+
+  operation IsACacheEntryMatch(entry, request)
+    if IsAboutTheSameRequest(entry, request) is true and (entry.[[credentials]] is true or request.[[credentials mode]] is not "include") then return true
+    return false
+
+prose concept-cache-match-method: There is a method cache entry match for _method_ using _request_ when there is a cache entry in the user agent's CORS-preflight cache for which there is a cache entry match with _request_ and its method is _method_ or ``*``.
+
+  operation MethodCacheEntries(method, request)
+    return all entry in TheCORSPreflightCache() satisfying (IsACacheEntryMatch(entry, request) is true and entry.[[method]] is one of (method, `*`))
+
+prose concept-cache-match-method: There is a method cache entry match for _method_ using _request_ when there is a cache entry in the user agent's CORS-preflight cache for which there is a cache entry match with _request_ and its method is _method_ or ``*``.
+
+  operation IsMethodCacheEntryMatch(method, request)
+    if #isEmpty(MethodCacheEntries(method, request)) then return false
+    return true
+
+prose concept-cache-match-header: There is a header-name cache entry match for _headerName_ using _request_ when there is a cache entry in the user agent's CORS-preflight cache for which there is a cache entry match with _request_ and one of
+
+  operation HeaderNameCacheEntries(headerName, request)
+    return all entry in TheCORSPreflightCache() satisfying (IsACacheEntryMatch(entry, request) is true and entry.[[header name]] is not null and (IsAByteCaseInsensitiveMatch(entry.[[header name]], headerName) is true or entry.[[header name]] is `*` and IsACORSNonWildcardRequestHeaderName(headerName) is false))
+
+prose concept-cache-match-header: There is a header-name cache entry match for _headerName_ using _request_ when there is a cache entry in the user agent's CORS-preflight cache for which there is a cache entry match with _request_ and one of
+
+  operation IsHeaderNameCacheEntryMatch(headerName, request)
+    if #isEmpty(HeaderNameCacheEntries(headerName, request)) then return false
+    return true
+
+helper cors-preflight-fetch-0: “set matching entry's max-age to _maxAge_”
+
+  operation SetTheMaxAgeOfTheMethodEntries(method, request, maxAge)
+    for each entry in MethodCacheEntries(method, request) do set entry.[[max-age]] = maxAge
+
+helper cors-preflight-fetch-0: “set matching entry's max-age to _maxAge_”
+
+  operation SetTheMaxAgeOfTheHeaderNameEntries(headerName, request, maxAge)
+    for each entry in HeaderNameCacheEntries(headerName, request) do set entry.[[max-age]] = maxAge

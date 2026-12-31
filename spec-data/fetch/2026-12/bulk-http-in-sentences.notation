@@ -1,0 +1,4 @@
+clause request-destination-script-like: A request's destination is script-like if
+
+  operation IsScriptLike(requestSDestination)
+    if requestSDestination is one of ("audioworklet", "paintworklet", "script", "serviceworker", "sharedworker", "worker") then return true else return false

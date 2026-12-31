@@ -1,0 +1,4 @@
+clause fetchlaterresult-activated-getter-steps: A `FetchLaterResult` has an associated activated getter steps
+
+  fields FetchLaterResult
+    [[activated getter steps]]: closure(): Boolean

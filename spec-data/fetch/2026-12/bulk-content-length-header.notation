@@ -1,0 +1,11 @@
+clause header-list-extract-a-length: To extract a length from _headers_ (a header list):
+
+  operation ExtractALength(headers)
+    let values = GetDecodeAndSplit(`Content-Length`, headers)
+    if values is null then return null
+    let candidateValue = null
+    for each value in values
+      if candidateValue is null then set candidateValue = value
+      else if value is not candidateValue then return ~failure~
+    if candidateValue is "" or some c in StringToCodePoints(candidateValue) satisfies (IsAnASCIIDigit(c) is false) then return null
+    return IntegerRepresentedBy(candidateValue, 10)

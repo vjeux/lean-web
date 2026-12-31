@@ -1,0 +1,108 @@
+clause concept-main-fetch: To main fetch, given _fetchParams_ (a fetch params) and _recursive_ (a boolean) with default false:
+
+  operation MainFetch(fetchParams, optional recursive = false): normal | throw
+    let request = fetchParams.[[request]]
+    let response = null
+    if request.[[local-URLs-only flag]] is true and IsLocal(CurrentURL(request)) is false then set response = ANetworkError()
+    perform ReportContentSecurityPolicyViolationsForRequest(request)
+    perform ? UpgradeRequestToAPotentiallySecureURLIfAppropriate()
+    perform UpgradeAMixedContentRequestToAPotentiallyTrustworthyURLIfAppropriate(request)
+    if ShouldRequestBeBlockedDueToABadPort(request) is ~blocked~ or ShouldFetchingRequestBeBlockedAsMixedContent(request) is ~blocked~ or ShouldRequestBeBlockedByContentSecurityPolicy(request) is ~blocked~ or ShouldRequestBeBlockedByIntegrityPolicy(request) is ~blocked~ then set response = ANetworkError()
+    if request.[[referrer policy]] is "" then set request.[[referrer policy]] = request.[[policy container]].[[referrer policy]]
+    if request.[[referrer]] is not "no-referrer" then set request.[[referrer]] = DetermineRequestSReferrer(request)
+    if CurrentURL(request).[[scheme]] is "http" and IsADomain(CurrentURL(request).[[host]]) is true and PublicSuffix(CurrentURL(request).[[host]]) is not one of ("localhost", "localhost.") and (KnownHSTSHostDomainNameMatching(CurrentURL(request).[[host]]) is true or DNSResolutionFindsAMatchingHTTPSRecord(request) is true) then set CurrentURL(request).[[scheme]] = "https"
+    if recursive is false then perform InParallel(rest()); return ~unused~
+    if response is null then set response = ? RunSteps(closure())
+      if fetchParams.[[preloaded response candidate]] is not null then
+        perform WaitUntil(steps(if fetchParams.[[preloaded response candidate]] is not "pending" then return true else return false))
+        assert fetchParams.[[preloaded response candidate]] is a response
+        return fetchParams.[[preloaded response candidate]]
+      else if IsSameOrigin(OriginOfURL(CurrentURL(request)), request.[[origin]]) is true and request.[[response tainting]] is "basic" or CurrentURL(request).[[scheme]] is "data" or request.[[mode]] is one of ("navigate", "websocket", "webtransport") then
+        set request.[[response tainting]] = "basic"
+        return OverrideFetch("scheme-fetch", fetchParams)
+      else if request.[[mode]] is "same-origin" then
+        return ANetworkError()
+      else if request.[[mode]] is "no-cors" then
+        if request.[[redirect mode]] is not "follow" then return ANetworkError()
+        set request.[[response tainting]] = "opaque"
+        return OverrideFetch("scheme-fetch", fetchParams)
+      else if IsAnHTTPSScheme(CurrentURL(request).[[scheme]]) is false then
+        return ANetworkError()
+      else if request.[[use-CORS-preflight flag]] is true or request.[[unsafe-request flag]] is true and (IsACORSSafelistedMethod(request.[[method]]) is false or not #isEmpty(CORSUnsafeRequestHeaderNames(request.[[header list]]))) then
+        set request.[[response tainting]] = "cors"
+        let corsWithPreflightResponse = OverrideFetch("http-fetch", fetchParams, true)
+        if IsANetworkError(corsWithPreflightResponse) is true then perform ClearCacheEntries(request)
+        return corsWithPreflightResponse
+      else
+        set request.[[response tainting]] = "cors"
+        return OverrideFetch("http-fetch", fetchParams)
+    if recursive is true then return response
+    if IsANetworkError(response) is false and IsAFilteredResponse(response) is false then
+      if request.[[response tainting]] is "cors" then
+        let headerNames = ExtractHeaderListValues(`Access-Control-Expose-Headers`, TheResponseThatHas(response, "header list").[[header list]])
+        if request.[[credentials mode]] is not "include" and headerNames is a List and headerNames contains `*` then set response.[[CORS-exposed header-name list]] = CreateASet(NamesOfTheHeaders(response.[[header list]]))
+        else if headerNames is not one of (null, ~failure~) then set response.[[CORS-exposed header-name list]] = headerNames
+      in parts
+        if request.[[response tainting]] is "basic" then
+          set response = ABasicFilteredResponse(response)
+        else if request.[[response tainting]] is "cors" then
+          set response = ACORSFilteredResponse(response)
+        else if request.[[response tainting]] is "opaque" then
+          set response = AnOpaqueFilteredResponse(response)
+    if IsANetworkError(response) is true then let internalResponse = response else let internalResponse = InternalResponse(response)
+    if #isEmpty(TheResponseThatHas(internalResponse, "URL list").[[URL list]]) then set TheResponseThatHas(internalResponse, "URL list").[[URL list]] = #copy(request.[[URL list]])
+    set TheResponseThatHas(internalResponse, "redirect taint").[[redirect taint]] = RedirectTaint(request)
+    if IsANavigationRequest(request) is true then set TheResponseThatHas(internalResponse, "navigation timing allow values list").[[navigation timing allow values list]] = #copy(request.[[navigation timing allow values list]])
+    if request.[[timing allow failed flag]] is false then set TheResponseThatHas(internalResponse, "timing allow passed flag").[[timing allow passed flag]] = true
+    if IsANetworkError(response) is false and (ShouldResponseToRequestBeBlockedAsMixedContent(request, internalResponse) is ~blocked~ or ShouldResponseToRequestBeBlockedByContentSecurityPolicy(internalResponse, request) is ~blocked~ or ShouldResponseToRequestBeBlockedDueToItsMIMEType(internalResponse, request) is ~blocked~ or ShouldResponseToRequestBeBlockedDueToNosniff(internalResponse, request) is ~blocked~) then set response = ANetworkError(); set internalResponse = response
+    if response.[[type]] is "opaque" and IsARangeStatus(internalResponse.[[status]]) is true and internalResponse.[[range-requested flag]] is true and HeaderListContains(request.[[header list]], `Range`) is false then set response = ANetworkError(); set internalResponse = response
+    if IsANetworkError(response) is false and (request.[[method]] is one of (`HEAD`, `CONNECT`) or IsANullBodyStatus(internalResponse.[[status]]) is true) then set internalResponse.[[body]] = null
+    if request.[[integrity metadata]] is not "" then
+      let processBodyError = steps(given optional reason: perform ? FetchResponseHandover(fetchParams, ANetworkError()))
+      if TheResponseThatHas(response, "body").[[body]] is null then perform processBodyError.(); return ~unused~
+      let processBody = closure(bytes)
+        if DoBytesMatchMetadataList(bytes, request.[[integrity metadata]]) is false then perform processBodyError.(); return ~unused~
+        set response.[[body]] = ByteSequenceAsABody(bytes)
+        perform ? FetchResponseHandover(fetchParams, response)
+      perform FullyReadABody(TheResponseThatHas(response, "body").[[body]], processBody, processBodyError)
+    else perform ? FetchResponseHandover(fetchParams, response)
+
+clause fetch-finale: The fetch response handover, given _fetchParams_ (a fetch params) and _response_ (a response), run these steps:
+
+  operation FetchResponseHandover(fetchParams, response): normal | throw
+    let timingInfo = fetchParams.[[timing info]]
+    if IsANetworkError(response) is false and MayExposeServerTiming(fetchParams.[[request]].[[client]]) is true then set timingInfo.[[server-timing headers]] = GetDecodeAndSplit(`Server-Timing`, InternalResponse(response).[[header list]])
+    if fetchParams.[[request]].[[destination]] is "document" then set fetchParams.[[controller]].[[full timing info]] = fetchParams.[[timing info]]
+    let processResponseEndOfBody = closure()
+      let unsafeEndTime = UnsafeSharedCurrentTime()
+      set fetchParams.[[controller]].[[report timing steps]] = closure(global)
+        if IsAnHTTPSScheme(fetchParams.[[request]].[[URL]].[[scheme]]) is false then return ~unused~
+        set timingInfo.[[end time]] = RelativeHighResolutionTime(unsafeEndTime, global)
+        let cacheState = TheResponseThatHas(response, "cache state").[[cache state]]
+        let bodyInfo = TheResponseThatHas(response, "body info").[[body info]]
+        if TheResponseThatHas(response, "timing allow passed flag").[[timing allow passed flag]] is false then set timingInfo = CreateAnOpaqueTimingInfo(timingInfo); set cacheState = ""
+        let responseStatus = 0
+        if fetchParams.[[request]].[[mode]] is not "navigate" or TheResponseThatHas(response, "redirect taint").[[redirect taint]] is "same-origin" then
+          set responseStatus = TheResponseThatHas(response, "status").[[status]]
+          let mimeType = ExtractAMIMEType(TheResponseThatHas(response, "header list").[[header list]])
+          if mimeType is not ~failure~ then set bodyInfo.[[content type]] = MinimizeASupportedMIMEType(mimeType)
+        if fetchParams.[[request]].[[initiator type]] is not null then perform MarkResourceTiming(timingInfo, fetchParams.[[request]].[[URL]], fetchParams.[[request]].[[initiator type]], global, cacheState, bodyInfo, responseStatus)
+      let processResponseEndOfBodyTask = closure()
+        set fetchParams.[[request]].[[done flag]] = true
+        if fetchParams.[[process response end-of-body]] is not null then perform fetchParams.[[process response end-of-body]].(response)
+        if fetchParams.[[request]].[[initiator type]] is not null and GlobalObjectOf(fetchParams.[[request]].[[client]]) is fetchParams.[[task destination]] then perform fetchParams.[[controller]].[[report timing steps]].(GlobalObjectOf(fetchParams.[[request]].[[client]]))
+      perform QueueAFetchTask(fetchParams.[[task destination]], processResponseEndOfBodyTask)
+    if fetchParams.[[process response]] is not null then perform QueueAFetchTask(fetchParams.[[task destination]], steps(perform fetchParams.[[process response]].(response)))
+    if IsANetworkError(response) is true then let internalResponse = response else let internalResponse = InternalResponse(response)
+    if IsANetworkError(response) is true then perform WebDriverBiDiFetchError(fetchParams.[[request]]) else perform WebDriverBiDiResponseCompleted(fetchParams.[[request]], response)
+    if TheResponseThatHas(internalResponse, "body").[[body]] is null then perform processResponseEndOfBody.()
+    else
+      let transformStream = NewObject(TheInterface("TransformStream"))
+      let identityTransformAlgorithm = steps(given chunk: perform EnqueueTheJavaScriptValueInStreams(chunk, transformStream))
+      perform ? SetUpInStreams3(transformStream, identityTransformAlgorithm, processResponseEndOfBody)
+      set internalResponse.[[body]].[[stream]] = ? PipedThrough(internalResponse.[[body]].[[stream]], transformStream)
+    if fetchParams.[[process response consume body]] is not null then
+      let processBody = steps(given nullOrBytes: perform fetchParams.[[process response consume body]].(response, nullOrBytes))
+      let processBodyError = steps(given optional reason: perform fetchParams.[[process response consume body]].(response, ~failure~))
+      if TheResponseThatHas(internalResponse, "body").[[body]] is null then perform QueueAFetchTask(fetchParams.[[task destination]], steps(perform processBody.(null)))
+      else perform FullyReadABody(TheResponseThatHas(internalResponse, "body").[[body]], processBody, processBodyError, fetchParams.[[task destination]])

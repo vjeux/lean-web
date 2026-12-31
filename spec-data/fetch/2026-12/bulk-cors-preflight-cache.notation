@@ -1,0 +1,5 @@
+clause concept-cache-create-entry: To create a new cache entry, given _request_, _maxAge_, _method_, and _headerName_:
+
+  operation CreateANewCacheEntry(request, maxAge, method, headerName)
+    if request.[[credentials mode]] is "include" then let credentials = true else let credentials = false; let entry = ACacheEntry(request, maxAge, credentials, method, headerName)
+    #append(entry, TheCORSPreflightCache())

@@ -1,0 +1,17 @@
+clause concept-override-fetch: To override fetch, given _type_ (*"scheme-fetch"* or *"http-fetch"*), _fetchParams_ (a fetch params), and _makeCORSPreflight_ (a boolean) with default false:
+
+  operation OverrideFetch(type, fetchParams, optional makeCORSPreflight = false)
+    let request = fetchParams.[[request]]
+    let response = PotentiallyOverrideResponseForARequest(request)
+    if response is not null then return response
+    in parts
+      if type is "scheme fetch" then
+        set response = ? SchemeFetch(fetchParams)
+      else if type is "HTTP fetch" then
+        set response = ? HTTPFetch(fetchParams, makeCORSPreflight)
+    return response
+
+clause potentially-override-response-for-a-request+1: By default, the algorithm has the following trivial implementation:
+
+  operation PotentiallyOverrideResponseForARequest(request)
+    return null

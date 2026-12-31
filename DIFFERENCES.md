@@ -205,6 +205,26 @@ Each entry gives: the reference and the clause or API, what the reference does, 
 - **Approval**: the rule for the web at the top of this page: "the standards profile does what WPT asserts, and follows the text where WPT is silent".
 - **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`, and the case `webidl/names-of-attributes-in-a-processing-instruction`.
 
+## Fetch Standard
+
+### The steps for `Location` and `Access-Control-Max-Age` take the value of the header, and not the list of its values (Fetch §2.2.6, the location URL of a response, step 2, and §4.8, step 8.8)
+
+- **The reference**: "extract header list values" returns a list, and the next step asks whether that is a header value, or greater than a number.
+- **Here** ([value-of-a-header-that-is-no-list](docs/spec-issues/value-of-a-header-that-is-no-list.md)): the one value of the list. Both headers can have one only, and with several the list is failure. The corrections are in `spec-data/fetch/2026-12/corrections.txt`, and hold in every profile.
+- **Why**: read as written, no redirect is ever followed.
+- **All three browsers** follow redirects.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`.
+
+### A CORS-preflight fetch, and one that revalidates a stale response, have a timing info (Fetch §4.8, step 7, and §4.6)
+
+- **The reference**: both run with "a new fetch params" of which only the request, or the request and the controller, is said. Its timing info has no default, and HTTP-network fetch sets three items of it.
+- **Here** ([fetch-params-without-timing-info](docs/spec-issues/fetch-params-without-timing-info.md)): a new fetch timing info, which nobody reads afterwards. The corrections are in `spec-data/fetch/2026-12/corrections.txt`, and hold in every profile.
+- **Why**: read as written, no preflight can be sent.
+- **All three browsers** send preflights.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`.
+
 ## ECMA-262
 
 Each difference here is a correction in `spec-data/ecma262/es2026/corrections.txt`, with the name in brackets: the transcription says what the standard says, and the generated Lean has another step in its place. A page in `docs/spec-issues/` has the steps, a small program and what is known about it upstream. “All three engines” are V8 (Node 26.15.1), SpiderMonkey 164.0a1 and JavaScriptCore 331672@main, which ran the page's program on Dec 28 2026. Each entry holds in every profile unless it says otherwise.

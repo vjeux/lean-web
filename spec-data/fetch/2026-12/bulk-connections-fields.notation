@@ -1,0 +1,34 @@
+clause concept-connection-timing-info: Each connection has an associated timing info
+
+  fields connection
+    [[timing info]]: connection timing info
+
+clause connection-timing-info-domain-lookup-start-time: A connection timing info is a struct used to maintain timing information pertaining to the process of obtaining a connection. It has the following items:
+
+  fields connection timing info
+    [[domain lookup start time]]: nonnegative integer default 0
+
+clause connection-timing-info-domain-lookup-end-time: A connection timing info is a struct used to maintain timing information pertaining to the process of obtaining a connection. It has the following items:
+
+  fields connection timing info
+    [[domain lookup end time]]: nonnegative integer default 0
+
+clause connection-timing-info-connection-start-time: A connection timing info is a struct used to maintain timing information pertaining to the process of obtaining a connection. It has the following items:
+
+  fields connection timing info
+    [[connection start time]]: nonnegative integer default 0
+
+clause connection-timing-info-connection-end-time: A connection timing info is a struct used to maintain timing information pertaining to the process of obtaining a connection. It has the following items:
+
+  fields connection timing info
+    [[connection end time]]: nonnegative integer default 0
+
+clause connection-timing-info-secure-connection-start-time: A connection timing info is a struct used to maintain timing information pertaining to the process of obtaining a connection. It has the following items:
+
+  fields connection timing info
+    [[secure connection start time]]: nonnegative integer default 0
+
+clause connection-timing-info-alpn-negotiated-protocol: A connection timing info is a struct used to maintain timing information pertaining to the process of obtaining a connection. It has the following items:
+
+  fields connection timing info
+    [[ALPN negotiated protocol]]: byte sequence default ByteSequenceOf(« »)

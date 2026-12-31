@@ -433,6 +433,9 @@ const MEMBERS: &[(&str, &[Wording])] = &[
         ],
     ),
 ];
+/// The label of a phrase that is about just the names in it (`Phrasebook::is_by_name`).
+const BY_NAME: &str = "by name";
+
 /// The sections that are not a category of phrases.
 const SECTIONS: &[&str] = &[
     "typenames",
@@ -552,6 +555,7 @@ impl Phrasebook {
             let read = !labels.contains(&"unread");
             let mut sorts = BTreeMap::new();
             places(pattern, whole(category), &mut sorts)?;
+            ensure!(!labels.contains(&BY_NAME) || sorts.is_empty(), "a phrase by name has no places");
             for name in sorts.keys().filter(|_| read) {
                 let shown = template.iter().any(|piece| piece.part.place() == Some(name));
                 ensure!(shown, "the words do not say what `${name}` is");
@@ -889,14 +893,22 @@ impl Phrasebook {
     /// The phrase without any place that says exactly this text, if there is one: the phrasebook says
     /// what the text means as a whole, and no other reading of it counts.
     pub fn exact(&self, category: &str, text: &str) -> Option<&Phrase> {
-        let tokens = prose::tokens(text);
+        self.exactly(category, &prose::tokens(text))
+    }
+
+    /// Whether some words are those of a phrase that is about just these names, which `{by name}` behind it says: the same words with other names mean something else, or can.
+    pub fn is_by_name(&self, category: &str, words: &[Token]) -> bool {
+        self.exactly(category, words).is_some_and(|phrase| phrase.label.as_deref() == Some(BY_NAME))
+    }
+
+    fn exactly(&self, category: &str, tokens: &[Token]) -> Option<&Phrase> {
         let is_it = |phrase: &&Phrase| {
             let same = |(i, (piece, token)): (usize, (&Piece, &Token))| {
                 piece.part == Part::Fixed(token.kind.clone()) && (i == 0 || piece.space == token.space)
             };
             phrase.read
                 && phrase.template.len() == tokens.len()
-                && phrase.template.iter().zip(&tokens).enumerate().all(same)
+                && phrase.template.iter().zip(tokens).enumerate().all(same)
         };
         self.of_category(category).find(is_it)
     }

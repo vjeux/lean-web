@@ -1,0 +1,17 @@
+clause determine-nosniff: To determine nosniff, given _list_ (a header list):
+
+  operation DetermineNosniff(list)
+    let values = GetDecodeAndSplit(`X-Content-Type-Options`, list)
+    if values is null then return false
+    if IsAnASCIICaseInsensitiveMatch(values[0], "nosniff") is true then return true
+    return false
+
+clause should-response-to-request-be-blocked-due-to-nosniff?: Run these steps:
+
+  operation ShouldResponseToRequestBeBlockedDueToNosniff(response, request)
+    if DetermineNosniff(TheResponseThatHas(response, "header list").[[header list]]) is false then return ~allowed~
+    let mimeType = ExtractAMIMEType(TheResponseThatHas(response, "header list").[[header list]])
+    let destination = request.[[destination]]
+    if IsScriptLike(request.[[destination]]) is true and (mimeType is ~failure~ or IsAJavaScriptMIMEType(mimeType) is false) then return ~blocked~
+    if destination is "style" and (mimeType is ~failure~ or Essence(mimeType) is not "text/css") then return ~blocked~
+    return ~allowed~

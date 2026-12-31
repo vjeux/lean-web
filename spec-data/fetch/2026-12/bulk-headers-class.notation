@@ -1,0 +1,78 @@
+clause headers-validate: To validate a header (_name_, _value_) for _headers_ (a `Headers` object):
+
+  operation ValidateAHeaderFor(name, value, headers): normal | throw
+    if IsAHeaderName(name) is false or IsAHeaderValue(value) is false then throw TypeError
+    if headers.[[guard]] is "immutable" then throw TypeError
+    if headers.[[guard]] is "request" and IsForbiddenRequestHeader(name, value) is true then return false
+    if headers.[[guard]] is "response" and IsAForbiddenResponseHeaderName(name) is true then return false
+    return true
+
+clause concept-headers-append: To append a header (_name_, _value_) to _headers_ (a `Headers` object):
+
+  operation AppendAHeaderToHeaders(name, value, headers): normal | throw
+    set value = NormalizeAHeaderValue(value)
+    if ? ValidateAHeaderFor(name, value, headers) is false then return ~unused~
+    if headers.[[guard]] is "request-no-cors" then
+      let temporaryValue = GetAHeader(name, headers.[[header list]])
+      if temporaryValue is null then set temporaryValue = value
+      else set temporaryValue = ByteSequenceOf(« temporaryValue, 0x2C, 0x20, value »)
+      if IsNoCORSSafelistedRequestHeader(name, temporaryValue) is false then return ~unused~
+    perform AppendAHeader(name, value, headers.[[header list]])
+    if headers.[[guard]] is "request-no-cors" then perform RemovePrivilegedNoCORSRequestHeaders(headers)
+
+clause concept-headers-fill: To fill _headers_ (a `Headers` object) with _object_ (an object):
+
+  operation FillHeaders(headers, object): normal | throw
+    if object is a List then
+      for each header in object
+        if #listLength(header) is not 2 then throw TypeError
+        perform ? AppendAHeaderToHeaders(header[0], header[1], headers)
+    else for each pair in PairsOf(object) do perform ? AppendAHeaderToHeaders(pair[0], pair[1], headers)
+
+clause concept-headers-remove-privileged-no-cors-request-headers: To remove privileged no-CORS request-headers from _headers_ (a `Headers` object):
+
+  operation RemovePrivilegedNoCORSRequestHeaders(headers)
+    for each headerName in PrivilegedNoCORSRequestHeaderNames()
+      perform DeleteAHeader(headerName, headers.[[header list]])
+
+clause dom-headers: The `new` `Headers`(_init_) constructor steps are:
+
+  operation new Headers(thisObject, optional init)
+    set thisObject.[[guard]] = "none"
+    if init is present then perform ? FillHeaders(thisObject, init)
+
+clause dom-headers-delete: The `delete`(_name_) method steps are:
+
+  operation Headers.delete(thisObject, name)
+    if ? ValidateAHeaderFor(name, ByteSequenceOf(« »), thisObject) is false then return ~unused~
+    if thisObject.[[guard]] is "request-no-cors" and IsANoCORSSafelistedRequestHeaderName(name) is false and IsAPrivilegedNoCORSRequestHeaderName(name) is false then return ~unused~
+    if HeaderListContains(thisObject.[[header list]], name) is false then return ~unused~
+    perform DeleteAHeader(name, thisObject.[[header list]])
+    if thisObject.[[guard]] is "request-no-cors" then perform RemovePrivilegedNoCORSRequestHeaders(thisObject)
+
+clause dom-headers-get: The `get`(_name_) method steps are:
+
+  operation Headers.get(thisObject, name)
+    if IsAHeaderName(name) is false then throw TypeError
+    return GetAHeader(name, thisObject.[[header list]])
+
+clause dom-headers-getsetcookie: The `getSetCookie()` method steps are:
+
+  operation Headers.getSetCookie(thisObject)
+    if HeaderListContains(thisObject.[[header list]], `Set-Cookie`) is false then return « »
+    return ValuesOfTheHeadersNamed(`Set-Cookie`, thisObject.[[header list]])
+
+clause dom-headers-has: The `has`(_name_) method steps are:
+
+  operation Headers.has(thisObject, name)
+    if IsAHeaderName(name) is false then throw TypeError
+    if HeaderListContains(thisObject.[[header list]], name) is true then return true else return false
+
+clause dom-headers-set: The `set`(_name_, _value_) method steps are:
+
+  operation Headers.set(thisObject, name, value)
+    set value = NormalizeAHeaderValue(value)
+    if ? ValidateAHeaderFor(name, value, thisObject) is false then return ~unused~
+    if thisObject.[[guard]] is "request-no-cors" and IsNoCORSSafelistedRequestHeader(name, value) is false then return ~unused~
+    perform SetAHeader(name, value, thisObject.[[header list]])
+    if thisObject.[[guard]] is "request-no-cors" then perform RemovePrivilegedNoCORSRequestHeaders(thisObject)

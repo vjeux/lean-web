@@ -1,0 +1,169 @@
+clause fetch-params-request: A fetch params is a struct used as a bookkeeping detail by the fetch algorithm. It has the following items:
+
+  fields fetch params
+    [[request]]: request
+
+clause fetch-params-process-request-body: A fetch params is a struct used as a bookkeeping detail by the fetch algorithm. It has the following items:
+
+  fields fetch params
+    [[process request body chunk length]]: (null | Abstract Closure) default null
+
+clause fetch-params-process-request-end-of-body: A fetch params is a struct used as a bookkeeping detail by the fetch algorithm. It has the following items:
+
+  fields fetch params
+    [[process request end-of-body]]: (null | Abstract Closure) default null
+
+clause fetch-params-process-early-hints-response: A fetch params is a struct used as a bookkeeping detail by the fetch algorithm. It has the following items:
+
+  fields fetch params
+    [[process early hints response]]: (null | Abstract Closure) default null
+
+clause fetch-params-process-response: A fetch params is a struct used as a bookkeeping detail by the fetch algorithm. It has the following items:
+
+  fields fetch params
+    [[process response]]: (null | Abstract Closure) default null
+
+clause fetch-params-process-response-end-of-body: A fetch params is a struct used as a bookkeeping detail by the fetch algorithm. It has the following items:
+
+  fields fetch params
+    [[process response end-of-body]]: (null | Abstract Closure) default null
+
+clause fetch-params-process-response-consume-body: A fetch params is a struct used as a bookkeeping detail by the fetch algorithm. It has the following items:
+
+  fields fetch params
+    [[process response consume body]]: (null | Abstract Closure) default null
+
+clause fetch-params-task-destination: A fetch params is a struct used as a bookkeeping detail by the fetch algorithm. It has the following items:
+
+  fields fetch params
+    [[task destination]]: (null | Object | parallel queue) default null
+
+clause fetch-params-cross-origin-isolated-capability: A fetch params is a struct used as a bookkeeping detail by the fetch algorithm. It has the following items:
+
+  fields fetch params
+    [[cross-origin isolated capability]]: Boolean default false
+
+clause fetch-params-controller: A fetch params is a struct used as a bookkeeping detail by the fetch algorithm. It has the following items:
+
+  fields fetch params
+    [[controller]]: fetch controller default new fetch controller { }
+
+clause fetch-params-timing-info: A fetch params is a struct used as a bookkeeping detail by the fetch algorithm. It has the following items:
+
+  fields fetch params
+    [[timing info]]: fetch timing info
+
+clause fetch-params-preloaded-response-candidate: A fetch params is a struct used as a bookkeeping detail by the fetch algorithm. It has the following items:
+
+  fields fetch params
+    [[preloaded response candidate]]: (null | "pending" | response) default null
+
+clause fetch-controller-state: A fetch controller is a struct used to enable callers of fetch to perform certain operations on it after it has started. It has the following items:
+
+  fields fetch controller
+    [[state]]: ("ongoing" | "terminated" | "aborted") default "ongoing"
+
+clause fetch-controller-full-timing-info: A fetch controller is a struct used to enable callers of fetch to perform certain operations on it after it has started. It has the following items:
+
+  fields fetch controller
+    [[full timing info]]: (null | fetch timing info) default null
+
+clause fetch-controller-report-timing-steps: A fetch controller is a struct used to enable callers of fetch to perform certain operations on it after it has started. It has the following items:
+
+  fields fetch controller
+    [[report timing steps]]: (null | closure(Object): anything) default null
+
+clause fetch-controller-serialized-abort-reason: A fetch controller is a struct used to enable callers of fetch to perform certain operations on it after it has started. It has the following items:
+
+  fields fetch controller
+    [[serialized abort reason]]: (null | Record) default null
+
+clause fetch-controller-next-manual-redirect-steps: A fetch controller is a struct used to enable callers of fetch to perform certain operations on it after it has started. It has the following items:
+
+  fields fetch controller
+    [[next manual redirect steps]]: (null | closure(): anything) default null
+
+clause fetch-timing-info-start-time: A fetch timing info is a struct used to maintain timing information needed by Resource Timing and Navigation Timing. It has the following items:
+
+  fields fetch timing info
+    [[start time]]: nonnegative integer default 0
+
+clause fetch-timing-info-redirect-start-time: A fetch timing info is a struct used to maintain timing information needed by Resource Timing and Navigation Timing. It has the following items:
+
+  fields fetch timing info
+    [[redirect start time]]: nonnegative integer default 0
+
+clause fetch-timing-info-redirect-end-time: A fetch timing info is a struct used to maintain timing information needed by Resource Timing and Navigation Timing. It has the following items:
+
+  fields fetch timing info
+    [[redirect end time]]: nonnegative integer default 0
+
+clause fetch-timing-info-post-redirect-start-time: A fetch timing info is a struct used to maintain timing information needed by Resource Timing and Navigation Timing. It has the following items:
+
+  fields fetch timing info
+    [[post-redirect start time]]: nonnegative integer default 0
+
+clause fetch-timing-info-final-service-worker-start-time: A fetch timing info is a struct used to maintain timing information needed by Resource Timing and Navigation Timing. It has the following items:
+
+  fields fetch timing info
+    [[final service worker start time]]: nonnegative integer default 0
+
+clause fetch-timing-info-final-network-request-start-time: A fetch timing info is a struct used to maintain timing information needed by Resource Timing and Navigation Timing. It has the following items:
+
+  fields fetch timing info
+    [[final network-request start time]]: nonnegative integer default 0
+
+clause fetch-timing-info-first-interim-network-response-start-time: A fetch timing info is a struct used to maintain timing information needed by Resource Timing and Navigation Timing. It has the following items:
+
+  fields fetch timing info
+    [[first interim network-response start time]]: nonnegative integer default 0
+
+clause fetch-timing-info-final-network-response-start-time: A fetch timing info is a struct used to maintain timing information needed by Resource Timing and Navigation Timing. It has the following items:
+
+  fields fetch timing info
+    [[final network-response start time]]: nonnegative integer default 0
+
+clause fetch-timing-info-end-time: A fetch timing info is a struct used to maintain timing information needed by Resource Timing and Navigation Timing. It has the following items:
+
+  fields fetch timing info
+    [[end time]]: nonnegative integer default 0
+
+clause fetch-timing-info-final-connection-timing-info: A fetch timing info is a struct used to maintain timing information needed by Resource Timing and Navigation Timing. It has the following items:
+
+  fields fetch timing info
+    [[final connection timing info]]: (null | connection timing info) default null
+
+clause fetch-timing-info-service-worker-timing-info: A fetch timing info is a struct used to maintain timing information needed by Resource Timing and Navigation Timing. It has the following items:
+
+  fields fetch timing info
+    [[service worker timing info]]: (null | service worker timing info) default null
+
+clause fetch-timing-info-server-timing-headers: A fetch timing info is a struct used to maintain timing information needed by Resource Timing and Navigation Timing. It has the following items:
+
+  fields fetch timing info
+    [[server-timing headers]]: List of String default « »
+
+clause fetch-timing-info-render-blocking: A fetch timing info is a struct used to maintain timing information needed by Resource Timing and Navigation Timing. It has the following items:
+
+  fields fetch timing info
+    [[render-blocking]]: Boolean default false
+
+clause fetch-timing-info-encoded-body-size: A response body info is a struct used to maintain information needed by Resource Timing and Navigation Timing. It has the following items:
+
+  fields response body info
+    [[encoded size]]: integer default 0
+
+clause fetch-timing-info-decoded-body-size: A response body info is a struct used to maintain information needed by Resource Timing and Navigation Timing. It has the following items:
+
+  fields response body info
+    [[decoded size]]: integer default 0
+
+clause response-body-info-content-type: A response body info is a struct used to maintain information needed by Resource Timing and Navigation Timing. It has the following items:
+
+  fields response body info
+    [[content type]]: String default ""
+
+clause response-body-info-content-encoding: A response body info is a struct used to maintain information needed by Resource Timing and Navigation Timing. It has the following items:
+
+  fields response body info
+    [[content encoding]]: String default ""

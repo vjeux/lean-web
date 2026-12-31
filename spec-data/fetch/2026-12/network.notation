@@ -1,0 +1,381 @@
+# What the steps of §2.4 to §4.8 call: what the text leaves to the user agent, the network, HTTP's credentials and caches, and bodies. The network is the
+# host's: `ResolveAHost`, `ConnectToAServer`, `SendTheHeadOfARequest`, `SendBytes`, `ReceiveTheHeadOfAResponse`, `ReceiveBytes`, `ResetAStream` and
+# `CloseAConnection` are all that a run asks it.
+
+# What is left to the user agent.
+
+open default-user-agent-value: A default ``User-Agent`` value is an implementation-defined header value for the ``User-Agent`` header.
+  chosen: what the host says that it is. A page sees it as `navigator.userAgent`
+
+  operation DefaultUserAgentValue()
+    return IsomorphicEncode(TheUserAgentOfTheHost())
+
+open is-offline: If the user agent assumes it does not have internet connectivity, then return true.
+  chosen: it assumes that there is a network, and finds out when a connection fails
+
+  operation TheUserAgentAssumesThatItHasNoInternetConnectivity()
+    return false
+
+open concept-fetch-suspend#14: then user agents should append (``Accept-Language`, an appropriate header value) to _request_'s header list
+  chosen: the languages that `navigator.languages` has, each after the first with a lower quality
+
+  operation AnAppropriateAcceptLanguageValue()
+    let parts = « »
+    let quality = 10
+    for each language in TheLanguagesOfTheUser()
+      if quality is 10 then #append(language, parts)
+      else #append(#stringConcat(",", language, ";q=0.", #radixString(quality, 10)), parts)
+      if quality > 1 then set quality = quality - 1
+    return IsomorphicEncode(ConcatenationOf(parts))
+
+open concept-fetch-suspend#15: then use _request_'s priority, initiator, destination, and render-blocking in an implementation-defined manner to set _request_'s internal priority to an implementation-defined object
+  chosen: a Record with the four. Requests are sent in the order in which they are made, so nothing reads it
+
+  operation AnInternalPriority(priority, initiator, destination, renderBlocking)
+    return Record { [[priority]]: priority, [[initiator]]: initiator, [[destination]]: destination, [[render-blocking]]: renderBlocking }
+
+open append-a-request-cookie-header#1: If the user agent is configured to disable cookies for _request_, then it should return.
+  chosen: cookies are not disabled
+  ignores request: they are not disabled for any
+
+  operation TheUserAgentIsConfiguredToDisableCookies(request)
+    return false
+
+open cors-preflight-fetch-0#8.10: If _maxAge_ is greater than an imposed limit on max-age, then set _maxAge_ to the imposed limit.
+  chosen: two hours. A page can measure when the next CORS-preflight request is sent
+
+  operation TheImposedLimitOnMaxAge()
+    return 7200
+
+open cors-preflight-fetch-0#8.11: If the user agent does not provide for a cache, then return _response_.
+  chosen: there is one
+
+  operation TheUserAgentProvidesForACORSPreflightCache()
+    return true
+
+open determine-the-network-partition-key#5: Let _secondKey_ be null or an implementation-defined value.
+  chosen: null, so that the site of the top-level document alone parts them
+  ignores environment: it is null for all
+
+  operation TheSecondKeyOfANetworkPartition(environment)
+    return null
+
+open concept-scheme-fetch#3.4.1: For now, unfortunate as it is, `file:` URLs are left as an exercise for the reader. When in doubt, return a network error.
+  chosen: a network error
+
+  operation TheResponseForAFileURL(request)
+    assert CurrentURL(request).[[scheme]] is "file"
+    return ANetworkError()
+
+open fetch-finale#2: The user agent may decide to expose ``Server-Timing`` headers to non-secure contexts requests as well.
+  chosen: only secure contexts get them
+
+  operation MayExposeServerTiming(client)
+    if client is null then return false
+    return ! IsSecureContext(client)
+
+open concept-http-fetch#6.2: then user agents may, and are even encouraged to, transmit an `RST_STREAM` frame
+  chosen: none is sent. The server gets the whole body
+  ignores request: it is the same for each
+
+  operation MayTransmitAnRSTSTREAMFrame(request)
+    note "nothing"
+
+open concept-http-network-fetch#12.2.1: smaller than a lower limit chosen by the user agent
+  chosen: 64 kibibytes
+
+  operation LowerLimitOfTheBuffer()
+    return 0x10000
+
+open concept-http-network-fetch#18.1.1.1.13: larger than an upper limit chosen by the user agent
+  chosen: one mebibyte. A page sees neither limit
+
+  operation UpperLimitOfTheBuffer()
+    return 0x100000
+
+prose concept-fetch-suspend: The user agent may be asked to suspend the ongoing fetch.
+
+  operation SuspendTheFetch(fetchParams)
+    set fetchParams.[[is suspended]] = true
+    perform WaitUntil(steps(if IsSuspended(fetchParams) is false or IsCanceled(fetchParams) is true then return true else return false))
+
+prose concept-fetch-suspend: The suspended fetch can be resumed.
+
+  operation ResumeTheFetch(fetchParams)
+    set fetchParams.[[is suspended]] = false
+
+prose concept-fetch-suspend: The user agent may either accept or ignore the suspension request.
+
+  operation IsSuspended(fetchParams)
+    if fetchParams has field [[is suspended]] and fetchParams.[[is suspended]] is true then return true
+    return false
+
+open concept-http-network-fetch#18.2.1.2: and an implementation-defined realm
+  chosen: the realm of the request's client, where the error can only be seen; the current one when it has none
+
+  operation ARealmForTheReason(request)
+    if request.[[client]] is null then return #currentRealm()
+    return RealmOf(request.[[client]])
+
+open queue-a-deferred-fetch#6.1: The user agent has a reason to believe that it is about to lose the opportunity to execute scripts
+  chosen: it has none before the time has passed, and a document that goes away has its deferred fetches processed by its fetch group
+
+  operation WaitForMillisecondsOrTheLastOpportunity(milliseconds, global)
+    let end = UnsafeSharedCurrentTime() + milliseconds
+    perform WaitUntil(steps(if UnsafeSharedCurrentTime() >= end or global has slot [[is closing]] then return true else return false))
+
+# Fetch groups (§2.4).
+
+prose environment-settings-object-fetch-group: Each environment settings object has an associated fetch group, which holds a fetch group.
+
+  operation TheFetchGroupOf(settingsObject)
+    if settingsObject has no field [[fetch group]] then set settingsObject.[[fetch group]] = new fetch group { }
+    return settingsObject.[[fetch group]]
+
+prose fetch-groups/prose-2: A list of fetch records.
+
+  fields fetch group
+    [[fetch records]]: List of fetch record default « »
+
+# Connections (§2.6). What a connection has besides its key, origin, credentials and timing info comes from the server with which the host has made it (`ConnectToAServer`), a Record: the version of HTTP, what ALPN agreed on, the
+# certificates, and when it was there.
+
+helper concept-connection: what the server and the host have agreed on; null until the connection is made
+
+  fields connection
+    [[made]]: null | Record default null
+
+prose concept-connection: A user agent has an associated connection pool.
+
+  operation TheConnectionPool()
+    let agent = #agentRecord()
+    if agent has no field [[connection pool]] then set agent.[[connection pool]] = « »
+    return agent.[[connection pool]]
+
+helper concept-connection-obtain: “a set of connections in the user agent's connection pool whose key equals _key_, origin is same origin with _url_'s origin, and credentials is _credentials_”
+
+  operation ConnectionsInThePool(key, origin, credentials)
+    return all connection in TheConnectionPool() satisfying (AreTheSame(connection.[[key]], key) is true and IsSameOrigin(connection.[[origin]], origin) is true and connection.[[credentials]] is credentials)
+
+open concept-connection-obtain#2: Let _proxies_ be the result of finding proxies for _url_ in an implementation-defined manner. If there are no proxies, let _proxies_ be « *"DIRECT"* ».
+  chosen: there are none
+  ignores url: there is none for any
+
+  operation FindProxies(url)
+    return « »
+
+open concept-connection-obtain#4.6: In an implementation-defined manner, select a value to return from the returned values and return it.
+  chosen: one address after the other, the first that gives a connection, or the failure of the last
+
+  operation TheFirstConnectionOfSeveral(hosts, connect)
+    let result = ~failure~
+    for each host in hosts
+      set result = connect.(host)
+      if result is not ~failure~ then return result
+    return result
+
+helper concept-connection-obtain: “return one of _connections_”: which one is left open, and it is the one that was made first
+
+  operation OneOfTheConnections(connections)
+    return #first(connections)
+
+helper concept-connection-obtain: “a connection capable of supporting unreliable transport …, e.g., HTTP/3”
+
+  operation SupportsUnreliableTransport(connection)
+    if connection.[[made]].[[HTTP version]] is "HTTP/3" then return true
+    return false
+
+prose resolve-an-origin#3: Perform an implementation-defined operation to turn _origin_ into a set of one or more IP addresses.
+
+  operation TurnAnOriginIntoIPAddresses(origin)
+    return ResolveAHost(HostSerializer(origin.[[host]]))
+
+helper resolve-an-origin: an address that the text writes, `::1`, as the host that it is
+
+  operation IPAddressWritten(string)
+    if string contains ":" then return IPv6Parser(string)
+    return IPv4Parser(string)
+
+helper create-a-connection: “use _connection_ to establish an HTTP connection to _host_, taking _proxy_ and _origin_ into account, with the following caveats: …”
+
+  operation EstablishAnHTTPConnection(connection, host, proxy, origin, requireUnreliable, credentials, webTransportHashes)
+    let made = ConnectToAServer(host, proxy, origin, Record { [[is capable of unreliable transport]]: requireUnreliable, [[sends a client certificate]]: credentials })
+    if made is ~failure~ then return ~failure~
+    if not #isEmpty(webTransportHashes) and VerifyACertificateHash(made.[[certificate chain]], webTransportHashes) is false then return ~failure~
+    set connection.[[made]] = made
+    return ~established~
+
+prose record-connection-timing-info: To record connection timing info given _connection_ (a connection), let _timingInfo_ be _connection_'s timing info and observe these requirements:
+
+  operation RecordConnectionTimingInfo(connection, timingInfo)
+    let made = connection.[[made]]
+    if made is null then return ~unused~
+    set timingInfo.[[connection end time]] = made.[[time]]
+    if made.[[start of the secure transport]] is not null then set timingInfo.[[secure connection start time]] = made.[[start of the secure transport]]
+    if made.[[HTTP version]] is "HTTP/3" then set timingInfo.[[secure connection start time]] = timingInfo.[[connection start time]]
+
+prose create-a-connection#3: When a proxy is configured, if a tunnel connection is established then this must be the ALPN Protocol ID of the tunneled protocol, otherwise it must be the ALPN Protocol ID of the first hop to the proxy.
+
+  operation TheALPNProtocolIDToReport(connection, proxy)
+    if proxy is not "DIRECT" and connection.[[made]].[[is a tunnel]] is false then return connection.[[made]].[[ALPN of the first hop]]
+    return connection.[[made]].[[ALPN]]
+
+# The exchange over HTTP (§4.7). It is a Record with the connection, the request and what came back so far.
+
+prose concept-http-network-fetch#8.5: Make an HTTP request over _connection_ using _request_ with the following caveats:
+
+  operation MakeAnHTTPRequest(connection, request, bufferSize)
+    let exchange = Record { [[connection]]: connection, [[request]]: request, [[buffer]]: bufferSize, [[head]]: null, [[is done]]: false, [[asks for a certificate]]: false }
+    let sent = SendTheHeadOfARequest(exchange, request.[[method]], CurrentURL(request), request.[[header list]])
+    if sent is ~certificate~ then set exchange.[[asks for a certificate]] = true
+    return exchange
+
+helper concept-http-network-fetch: “If the HTTP request results in a TLS client certificate dialog”: when the server asks for a certificate
+
+  operation ResultsInATLSClientCertificateDialog(exchange)
+    return exchange.[[asks for a certificate]]
+
+helper concept-http-network-fetch: “make the dialog available in _request_'s traversable for user prompts”: what the user chooses there, a certificate or none, comes from the host
+
+  operation MakeTheDialogAvailable(exchange, traversable)
+    set exchange.[[asks for a certificate]] = false
+    perform AskForACertificate(exchange, traversable)
+
+helper concept-http-network-fetch: “transmit _bytes_”
+
+  operation Transmit(exchange, bytes)
+    perform SendBytes(exchange, bytes)
+
+helper concept-http-network-fetch: “the user agent's HTTP parser receives the first byte of the HTTP response”
+
+  operation WaitForTheFirstByteOfTheResponse(exchange)
+    set exchange.[[head]] = ReceiveTheHeadOfAResponse(exchange)
+
+helper concept-http-network-fetch: “Wait until all the HTTP response headers are transmitted.” The head is a Record with the status code, the reason phrase and the headers, or failure when the connection ends before it
+
+  operation TheHeadOfTheResponse(exchange)
+    return exchange.[[head]]
+
+helper concept-http-network-fetch: “one or more bytes have been transmitted from the HTTP response's message body”
+
+  operation HasMoreOfTheMessageBody(exchange)
+    set exchange.[[bytes]] = ReceiveBytes(exchange)
+    if exchange.[[bytes]] is ~done~ then set exchange.[[is done]] = true; return false
+    return true
+
+helper concept-http-network-fetch: “the transmitted bytes”
+
+  operation TheTransmittedBytes(exchange)
+    return exchange.[[bytes]]
+
+helper concept-http-network-fetch: “the bytes transmission for the HTTP response's message body is done normally”
+
+  operation TheMessageBodyIsDone(exchange)
+    return exchange.[[is done]]
+
+helper concept-http-network-fetch: “_connection_ is an HTTP/1.x connection”
+
+  operation UsesHTTP1(connection)
+    if connection.[[made]].[[HTTP version]] is one of ("HTTP/1.0", "HTTP/1.1") then return true
+    return false
+
+helper concept-http-network-fetch: “_connection_ uses HTTP/2”
+
+  operation UsesHTTP2(connection)
+    if connection.[[made]].[[HTTP version]] is "HTTP/2" then return true
+    return false
+
+helper concept-http-network-fetch: “transmit an `RST_STREAM` frame”
+
+  operation TransmitAnRSTSTREAMFrame(connection)
+    perform ResetAStream(connection)
+
+open concept-http-network-fetch#18.2.4: Otherwise, the user agent should close _connection_ unless it would be bad for performance to do so.
+  chosen: it is closed
+
+  operation CloseAConnectionUnlessItIsBadForPerformance(connection)
+    perform CloseAConnection(connection)
+    #remove(connection, TheConnectionPool())
+
+prose handle-content-codings#1: If _codings_ are not supported, then return _bytes_.
+
+  operation AreSupportedContentCodings(codings)
+    if codings is a List and every coding in codings satisfies (IsSupportedByTheUserAgent(coding) is true) then return true
+    return false
+
+open concept-http-network-fetch#18.1.1.1.6: or it is supported by the user agent
+  chosen: gzip, deflate, br and zstd, which a request names in ``Accept-Encoding``, and `identity`
+
+  operation IsSupportedByTheUserAgent(coding)
+    return IsAByteCaseInsensitiveMatchForOneOf(coding, « `gzip`, `x-gzip`, `deflate`, `br`, `zstd`, `identity` »)
+
+helper concept-http-network-fetch: “an entry listed in the HTTP Content Coding Registry” of IANA, as it was on Dec 30 2026
+
+  operation IsInTheHTTPContentCodingRegistry(coding)
+    return IsAByteCaseInsensitiveMatchForOneOf(coding, « `aes128gcm`, `br`, `compress`, `dcb`, `dcz`, `deflate`, `exi`, `gzip`, `identity`, `pack200-gzip`, `x-compress`, `x-gzip`, `zstd` »)
+
+# Values of headers by their ABNF (§2.2.2, §3).
+
+prose extract-header-values: To extract header values given _header_ (a header):
+
+  operation ParsingPerTheABNFFor(name, value)
+    if IsAByteCaseInsensitiveMatchForOneOf(name, « `Access-Control-Allow-Headers`, `Access-Control-Allow-Methods`, `Access-Control-Expose-Headers`, `Content-Encoding` ») is true then return ListOfTokens(value)
+    if IsAByteCaseInsensitiveMatchForOneOf(name, « `Access-Control-Max-Age`, `Age`, `Content-Length` ») is true then
+      if #isEmpty(BytesOf(value)) or some byte in BytesOf(value) satisfies (not (byte >= 0x30 and byte <= 0x39)) then return ~failure~
+      return « IntegerRepresentedBy(IsomorphicDecode(value), 10) »
+    return « value »
+
+helper extract-header-values: the production `#token` of HTTP (RFC 9110 §5.6.1): tokens with commas between them, and with empty elements that a recipient passes over
+
+  operation ListOfTokens(value)
+    let values = « »
+    for each part in SplitAtEachByte(value, 0x2C)
+      let token = NormalizeAHeaderValue(part)
+      if not #isEmpty(BytesOf(token)) then
+        if MatchesTheTokenProduction(token) is false then return ~failure~
+        #append(token, values)
+    return values
+
+helper extract-header-list-values: the value of a header that is no list, of the list with this one value; what is no list, null or failure, stays (docs/spec-issues/value-of-a-header-that-is-no-list.md)
+
+  operation TheOnlyValueAmong(values)
+    if values is a List and #listLength(values) is 1 then return values[0]
+    return values
+
+helper extract-header-list-values: “the ABNF for _name_ allows a single header”: one that is no list
+
+  operation TheABNFAllowsASingleHeader(name)
+    if IsAByteCaseInsensitiveMatchForOneOf(name, « `Access-Control-Allow-Headers`, `Access-Control-Allow-Methods`, `Access-Control-Expose-Headers`, `Content-Encoding` ») is true then return false
+    return true
+
+prose concept-http-network-or-cache-fetch#8.20: Modify _httpRequest_'s header list per HTTP.
+
+  operation HeadersThatHTTPAdds(httpRequest)
+    if HeaderListContains(httpRequest.[[header list]], `Accept-Encoding`) is true then return « »
+    return « « `Accept-Encoding`, `gzip, deflate, br, zstd` » »
+
+prose concept-http-network-or-cache-fetch#11.3: If _httpRequest_'s method is unsafe
+
+  operation IsAnUnsafeMethod(method)
+    if method is one of (`GET`, `HEAD`, `OPTIONS`, `TRACE`) then return false
+    return true
+
+# Authentication entries (§2.3): tuples of username, password, and realm, each associated with the origin whose requests it is for (RFC 9110 §11).
+
+prose authentication-entry: An authentication entry and a proxy-authentication entry are tuples of username, password, and realm, used for HTTP authentication and HTTP proxy authentication, and associated with one or more requests.
+
+  operation TheAuthenticationEntries()
+    let agent = #agentRecord()
+    if agent has no field [[authentication entries]] then set agent.[[authentication entries]] = « »
+    return agent.[[authentication entries]]
+
+prose authentication-entry: associated with one or more requests
+
+  operation AuthenticationEntryFor(request)
+    return FirstOrNull(all entry in TheAuthenticationEntries() satisfying (IsSameOrigin(entry.[[origin]], OriginOfURL(CurrentURL(request))) is true and entry.[[is for a proxy]] is false))
+
+prose proxy-authentication-entry: An authentication entry and a proxy-authentication entry are tuples of username, password, and realm
+  ignores request: a proxy is the same for all requests
+
+  operation ProxyAuthenticationEntryFor(request)
+    return FirstOrNull(all entry in TheAuthenticationEntries() satisfying (entry.[[is for a proxy]] is true))

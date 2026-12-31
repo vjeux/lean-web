@@ -1,0 +1,11 @@
+clause concept-cors-check: To perform a CORS check for _request_ and _response_:
+
+  operation CORSCheck(request, response)
+    let origin = GetAHeader(`Access-Control-Allow-Origin`, TheResponseThatHas(response, "header list").[[header list]])
+    if origin is null then return ~failure~
+    if request.[[credentials mode]] is not "include" and origin is `*` then return ~success~
+    if ByteSerializingARequestOrigin(request) is not origin then return ~failure~
+    if request.[[credentials mode]] is not "include" then return ~success~
+    let credentials = GetAHeader(`Access-Control-Allow-Credentials`, TheResponseThatHas(response, "header list").[[header list]])
+    if credentials is `true` then return ~success~
+    return ~failure~

@@ -1,0 +1,30 @@
+clause cors-preflight-fetch-0: To CORS-preflight fetch, given _fetchParams_ (a fetch params):
+
+  operation CORSPreflightFetch(fetchParams): normal | throw
+    let request = fetchParams.[[request]]
+    let preflight = new request { [[method]]: `OPTIONS`, [[URL list]]: #copy(request.[[URL list]]), [[client]]: request.[[client]], [[reserved client]]: request.[[reserved client]], [[initiator]]: request.[[initiator]], [[destination]]: request.[[destination]], [[origin]]: request.[[origin]], [[referrer]]: request.[[referrer]], [[referrer policy]]: request.[[referrer policy]], [[mode]]: "cors", [[response tainting]]: "cors", [[webDriver id]]: request.[[webDriver id]] }
+    perform AppendAHeader(`Accept`, `*/*`, preflight.[[header list]])
+    perform AppendAHeader(`Access-Control-Request-Method`, request.[[method]], preflight.[[header list]])
+    let headers = CORSUnsafeRequestHeaderNames(request.[[header list]])
+    if not #isEmpty(headers) then
+      let value = SeparatedFromEachOther(headers, `,`)
+      perform AppendAHeader(`Access-Control-Request-Headers`, value, preflight.[[header list]])
+    let response = ? HTTPNetworkOrCacheFetch(new fetch params { [[request]]: preflight, [[controller]]: fetchParams.[[controller]] })
+    if CORSCheck(request, response) is ~success~ and IsAnOKStatus(response.[[status]]) is true then
+      let methods = ExtractHeaderListValues(`Access-Control-Allow-Methods`, TheResponseThatHas(response, "header list").[[header list]])
+      let headerNames = ExtractHeaderListValues(`Access-Control-Allow-Headers`, TheResponseThatHas(response, "header list").[[header list]])
+      if methods is ~failure~ or headerNames is ~failure~ then return ANetworkError()
+      if methods is null and request.[[use-CORS-preflight flag]] is true then set methods = « request.[[method]] »
+      if methods does not contain request.[[method]] and IsACORSSafelistedMethod(request.[[method]]) is false and (request.[[credentials mode]] is "include" or methods does not contain `*`) then return ANetworkError()
+      if some name in NamesOfTheHeaders(request.[[header list]]) satisfies (IsACORSNonWildcardRequestHeaderName(name) is true and IsAByteCaseInsensitiveMatchForOneOf(name, headerNames) is false) then return ANetworkError()
+      for each unsafeName in CORSUnsafeRequestHeaderNames(request.[[header list]]) do if IsAByteCaseInsensitiveMatchForOneOf(unsafeName, headerNames) is false and (request.[[credentials mode]] is "include" or headerNames does not contain `*`) then return ANetworkError()
+      let maxAge = ExtractHeaderListValues(`Access-Control-Max-Age`, TheResponseThatHas(response, "header list").[[header list]])
+      if maxAge is one of (~failure~, null) then set maxAge = 5
+      if maxAge > TheImposedLimitOnMaxAge() then set maxAge = TheImposedLimitOnMaxAge()
+      if TheUserAgentProvidesForACORSPreflightCache() is false then return response
+      for each method in methods do if IsMethodCacheEntryMatch(method, request) is true then perform SetTheMaxAgeOfTheMethodEntries(method, request, maxAge)
+      for each method in methods do if IsMethodCacheEntryMatch(method, request) is false then perform CreateANewCacheEntry(request, maxAge, method, null)
+      for each headerName in headerNames do if IsHeaderNameCacheEntryMatch(headerName, request) is true then perform SetTheMaxAgeOfTheHeaderNameEntries(headerName, request, maxAge)
+      for each headerName in headerNames do if IsHeaderNameCacheEntryMatch(headerName, request) is false then perform CreateANewCacheEntry(request, maxAge, null, headerName)
+      return response
+    else return ANetworkError()

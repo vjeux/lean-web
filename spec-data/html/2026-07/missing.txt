@@ -174,9 +174,12 @@ CanvasTransform.[[current transformation matrix]]: CanvasTransform.getTransform,
 OffscreenCanvas.[[bitmap]]: OffscreenCanvas.convertToBlob, OffscreenCanvas.transferToImageBitmap, new OffscreenCanvas
 OffscreenCanvas.[[height]]: get OffscreenCanvas.height, new OffscreenCanvas, set OffscreenCanvas.height
 OffscreenCanvas.[[width]]: get OffscreenCanvas.width, new OffscreenCanvas, set OffscreenCanvas.width
-[[cross-origin isolated capability]]: IsExposed
 [[current request]]: CheckTheUsabilityOfTheImageArgument, IsNotOriginClean
+[[embedder policy]]: CrossOriginEmbedderPolicyAllowsCredentials, CrossOriginResourcePolicyCheck, QueueACrossOriginEmbedderPolicyCORPViolationReport
 [[is scoped]]: CloneASingleNode, Document.importNode, Element.attachShadow, FlattenElementCreationOptions, Insert, IsAGlobalCustomElementRegistry
 [[manually assigned nodes]]: FindASlot, FindSlottables
+[[report-only reporting endpoint]]: QueueACrossOriginEmbedderPolicyCORPViolationReport
+[[report-only value]]: CrossOriginResourcePolicyCheck
+[[reporting endpoint]]: QueueACrossOriginEmbedderPolicyCORPViolationReport
 [[scoped document set]]: Insert
 [[url]]: SetTheURLOfAnSVGAElement, UpdateHrefOfAnSVGAElement

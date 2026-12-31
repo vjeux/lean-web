@@ -78,7 +78,7 @@ skip: no text here declares `attributeStyleMap`, `offsetHeight`, `offsetLeft`, `
 skip: no text here declares `attributeStyleMap`, `onanimationcancel`, `onanimationend`, `onanimationiteration`, `onanimationstart`, `oncontentvisibilityautostatechange`, `ongotpointercapture`, `onlostpointe…
   window/SVGElement
 
-skip: no text here declares `caches`, `crypto`, `fetch`, `fonts`, `indexedDB`, `performance`, `trustedTypes`
+skip: no text here declares `caches`, `crypto`, `fonts`, `indexedDB`, `performance`, `trustedTypes`
   worker/WorkerGlobalScope
 
 skip: no text here declares `cancelVideoFrameCallback`, `getVideoPlaybackQuality`, `requestVideoFrameCallback`
@@ -325,7 +325,6 @@ skip: no text here declares it yet
   window/EyeDropper
   window/FeaturePolicy
   window/FederatedCredential
-  window/FetchLaterResult
   window/File
   window/FileList
   window/FileReader
@@ -368,7 +367,6 @@ skip: no text here declares it yet
   window/HTMLInstallElement
   window/HTMLMicrophoneElement
   window/HTMLUserMediaElement
-  window/Headers
   window/Highlight
   window/HighlightRegistry
   window/IDBCursor
@@ -570,11 +568,9 @@ skip: no text here declares it yet
   window/RemotePlayback
   window/ReportBody
   window/ReportingObserver
-  window/Request
   window/ResizeObserver
   window/ResizeObserverEntry
   window/ResizeObserverSize
-  window/Response
   window/RestrictionTarget
   window/SQLTransaction
   window/SVGAnimateElement
@@ -862,7 +858,6 @@ skip: no text here declares it yet
   worker/HIDConnectionEvent
   worker/HIDDevice
   worker/HIDInputReportEvent
-  worker/Headers
   worker/IDBCursor
   worker/IDBCursorWithValue
   worker/IDBDatabase
@@ -923,8 +918,6 @@ skip: no text here declares it yet
   worker/ReadableStreamDefaultReader
   worker/ReportBody
   worker/ReportingObserver
-  worker/Request
-  worker/Response
   worker/RestrictionTarget
   worker/Scheduler
   worker/SecurityPolicyViolationEvent

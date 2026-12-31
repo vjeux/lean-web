@@ -1,0 +1,30 @@
+# Why a meaning here does not call what a link in its words leads to (spec 020 FR1): each reason stands before the meanings that it is true of. `notation web passed fetch` lists those without one, and
+# `gen --check` refuses them, and a reason that is about nothing any more.
+
+ANetworkError: the words ask whether a response is one, or say what else happens where a network error is returned; `ANetworkError` makes one
+  IsANetworkError($a) is false
+  IsANetworkError($a) is true
+  if IsANetworkError($a) is false and ($b.[[method]] is one of (`HEAD`, `CONNECT`) or IsANullBodyStatus($c.[[status]]) is true) then set $c.[[body]] = null
+  if IsANetworkError($a) is false and MayExposeServerTiming($b.[[request]].[[client]]) is true then set $c.[[server-timing headers]] = GetDecodeAndSplit(`Server-Timing`, InternalResponse($a).[[header list]])
+  let exchange = MakeAnHTTPRequest($a, $b, 0x10000) and then
+CurrentURL: each case asks for the URL's scheme
+  in parts
+Fetch: the word “suspend” stands in the paragraph that defines “fetch” too, and an operation of ours does what it asks for
+  if ByteSequenceLength($a) < LowerLimitOfTheBuffer() and IsSuspended(fetchParams) is true then perform ResumeTheFetch(fetchParams)
+  if ByteSequenceLength($a) > UpperLimitOfTheBuffer() then perform SuspendTheFetch(fetchParams)
+HeaderListContains: the words ask for the headers with that name, and not whether there is one
+  for each $c in HeadersNamed($b, $a)
+  if TheABNFAllowsASingleHeader($a) is true and #listLength(HeadersNamed($a, $b)) > 1 then return ~failure~
+InternalResponse: the operation of ours for this kind of response is given it, and puts it there
+  else set $a = AnOpaqueRedirectFilteredResponse($b)
+  in parts
+IsAnHTTPSScheme: that sentence is an example, “For example, if _origin_'s scheme is an HTTP(S) scheme, the implementation might perform a DNS query for HTTPS RRs”
+  let addresses = TurnAnOriginIntoIPAddresses($a); if addresses is not ~failure~ then return addresses
+ProxyAuthenticationEntryFor: the words store an entry, and `ProxyAuthenticationEntryFor` looks for one
+  perform PromptTheEndUserForTheProxy($a.[[traversable for user prompts]], response)
+RemoveItemsThat: an operation of ours for the whole sentence keeps the first header with that name and none of the others
+  if HeaderListContains($a, $b) is true then perform SetTheValueOfTheFirstAndRemoveTheOthers($b, $c, $a)
+RemoveItemsThat: the list is one that the words make, and what is not removed from it is counted
+  if IsATopLevelTraversable(NodeNavigable($a)) is true and TheInheritedPolicyFor("deferred-fetch-minimal", $b, $c) is $d and #listLength(all one in DescendantNavigables($a) satisfying (ContainerOf(one).[[reserved deferred-fetch quota]] is 0x2000)) < 0x20000 / 0x2000 then set $b.[[reserved deferred-fetch quota]] = 0x2000
+TheCORSPreflightCache: the words ask whether the user agent has one, and the steps after them use it
+  if TheUserAgentProvidesForACORSPreflightCache() is false then return $a

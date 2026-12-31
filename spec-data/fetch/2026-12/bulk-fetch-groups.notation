@@ -1,0 +1,5 @@
+clause concept-fetch-group-terminate: When a fetch group _fetchGroup_ is terminated:
+
+  operation IsTerminated(fetchGroup)
+    for each record in fetchGroup.[[fetch records]] do if record.[[controller]] is not null and record.[[request]].[[done flag]] is false and record.[[request]].[[keepalive]] is false then perform Terminate(record.[[controller]])
+    perform ProcessDeferredFetches(fetchGroup)

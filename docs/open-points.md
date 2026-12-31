@@ -361,6 +361,28 @@ What the Web IDL Standard leaves open, and what holds here, the same everywhere.
 | §4.4 `DOMException`, serialization steps | What is serialized of the stack is "an implementation-defined string derived from" it, and other data "should" be attached | The same String, and no other data |
 | §3.14.1, the [[Stack]] of a `DOMException` | That there is one, and nothing about what is in it. ECMA-262 has no such slot for its errors | The empty String, and nothing shows it. Firefox has a getter `stack` on `DOMException.prototype`, WebKit an own property `stack` on each exception, and Chromium neither (seen on Dec 30 2026) |
 
+## Fetch Standard
+
+What the Fetch Standard leaves to the user agent or calls implementation-defined, and what holds here, the same everywhere. The entries of `spec-data/fetch/` that begin with `open` have the same words.
+
+| Section | What it says | Here |
+|---|---|---|
+| §2.2.2 Headers, the default ``User-Agent`` value | "an implementation-defined header value" | What the host says that it is, which a page reads as `navigator.userAgent` |
+| §2.2.7, is offline | Whether "the user agent assumes it does not have internet connectivity" | It assumes that there is a network, and finds out when a connection fails |
+| §2.5 Resolving domains | "Perform an implementation-defined operation to turn _origin_ into a set of one or more IP addresses" | The host's |
+| §2.6 Connections | Which proxies there are; which of the addresses a connection is made to, and whether several are tried at once; which of several connections in the pool is taken | No proxies. One address after the other: the first that gives a connection, or the failure of the last. The connection that was made first |
+| §2.7 Network partition keys | "Let _secondKey_ be null or an implementation-defined value" | Null: the site of the top-level document alone parts them |
+| §3.1 Cookies | Whether the user has disabled cookies | They are not disabled |
+| §4 Fetching, step 14 | ``Accept-Language`, an appropriate header value", which user agents "should append" | The languages that `navigator.languages` has, each after the first with a lower quality |
+| §4 Fetching, step 15 | The internal priority of a request, "in an implementation-defined manner" | A Record with what it is made of. Requests are sent in the order in which they are made, so nothing reads it |
+| §4.1 Main fetch, fetch response handover | "The user agent may decide to expose ``Server-Timing`` headers to non-secure contexts requests as well" | Only secure contexts get them |
+| §4.2 Override fetch | "Its behavior is implementation-defined, allowing user agents to intervene on the request by returning a response directly, or allowing the request to proceed by returning null" | Null, as the text's own trivial implementation: every request proceeds |
+| §4.3 Scheme fetch, `file:` | "unfortunate as it is, `file:` URLs are left as an exercise for the reader. When in doubt, return a network error" | A network error |
+| §4.4 HTTP fetch, step 6 | User agents "may, and are even encouraged to, transmit an `RST_STREAM` frame" after a redirect | None is sent, and the server gets the whole body |
+| §4.7 HTTP-network fetch | The limits at which the stream of a response asks for more bytes, and at which the fetch is suspended; the realm of an abort reason that is read back; whether a connection is closed; which content codings are supported besides those of the registry | 64 kibibytes and one mebibyte. The realm of the request's client, where alone the reason can be seen. It is closed. `gzip`, `deflate`, `br`, `zstd` and `identity` |
+| §4.8 CORS-preflight fetch | A limit on ``Access-Control-Max-Age``, and whether there is a cache at all | There is one, and it keeps nothing longer than two hours. What the browsers' limits are has not been measured yet |
+| §4.12 Deferred fetching | When "the user agent has a reason to believe that it is about to lose the opportunity to execute scripts" | Never before the time has passed. A document that goes away has its deferred fetches processed by its fetch group |
+
 ## WebAssembly
 
 What the core specification at the commit of the W3C draft of Dec 11 2026 leaves to an implementation about numbers, and what V8 (Node 26.15.1), SpiderMonkey 162.0.2 and JavaScriptCore 331672 do: all *seen* on x86-64 only, on Dec 29 2026, in 69 calls of the relaxed vector operations, once at the start and again after up to 200,000 calls. Which choices allow each result was computed with the generated Lean. Where an engine does what no choice allows, it is in [disagreements.md](disagreements.md).

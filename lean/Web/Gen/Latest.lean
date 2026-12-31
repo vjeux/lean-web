@@ -3,6 +3,7 @@ import Web.Gen.Infra.R202607.Program
 import Web.Gen.Webidl.R202609.Program
 import Web.Gen.Dom.R202612.Program
 import Web.Gen.Html.R202607.Program
+import Web.Gen.Fetch.R202612.Program
 import Web.Gen.Url.R202608.Program
 import Web.Gen.Encoding.R202612.Program
 import Web.Gen.Geometry.R20251204.Program
@@ -27,6 +28,7 @@ import Web.Gen.Woff2.R20240808.Program
 import Web.Gen.Webidl.R202609.Declared
 import Web.Gen.Dom.R202612.Declared
 import Web.Gen.Html.R202607.Declared
+import Web.Gen.Fetch.R202612.Declared
 import Web.Gen.Url.R202608.Declared
 import Web.Gen.Encoding.R202612.Declared
 import Web.Gen.Geometry.R20251204.Declared
@@ -49,6 +51,7 @@ def programs : List Program :=
     Web.Gen.Webidl.R202609.program,
     Web.Gen.Dom.R202612.program,
     Web.Gen.Html.R202607.program,
+    Web.Gen.Fetch.R202612.program,
     Web.Gen.Url.R202608.program,
     Web.Gen.Encoding.R202612.program,
     Web.Gen.Geometry.R20251204.program,
@@ -77,6 +80,7 @@ def declared : List (List Web.Idl.Definition) :=
     Web.Gen.Webidl.R202609.Declared.declarations,
     Web.Gen.Dom.R202612.Declared.declarations,
     Web.Gen.Html.R202607.Declared.declarations,
+    Web.Gen.Fetch.R202612.Declared.declarations,
     Web.Gen.Url.R202608.Declared.declarations,
     Web.Gen.Encoding.R202612.Declared.declarations,
     Web.Gen.Geometry.R20251204.Declared.declarations,
@@ -92,6 +96,7 @@ def otherNames : List (List (Name × Name)) :=
     Web.Gen.Webidl.R202609.Declared.otherNames,
     Web.Gen.Dom.R202612.Declared.otherNames,
     Web.Gen.Html.R202607.Declared.otherNames,
+    Web.Gen.Fetch.R202612.Declared.otherNames,
     Web.Gen.Url.R202608.Declared.otherNames,
     Web.Gen.Encoding.R202612.Declared.otherNames,
     Web.Gen.Geometry.R20251204.Declared.otherNames,
@@ -107,6 +112,7 @@ def firstStates : List (List (Name × Name × List Name)) :=
     Web.Gen.Webidl.R202609.Declared.firstStates,
     Web.Gen.Dom.R202612.Declared.firstStates,
     Web.Gen.Html.R202607.Declared.firstStates,
+    Web.Gen.Fetch.R202612.Declared.firstStates,
     Web.Gen.Url.R202608.Declared.firstStates,
     Web.Gen.Encoding.R202612.Declared.firstStates,
     Web.Gen.Geometry.R20251204.Declared.firstStates,

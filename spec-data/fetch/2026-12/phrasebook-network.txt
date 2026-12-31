@@ -1,0 +1,152 @@
+# The words of §4.5 to §4.9 of the Fetch Standard: redirects, HTTP with its caches and credentials, the network, and the CORS-preflight fetch.
+
+[definitions]
+concept-cache-match-method: operation IsMethodCacheEntryMatch(method, request)
+concept-cache-match-header: operation IsHeaderNameCacheEntryMatch(headerName, request)
+concept-cache-match: operation IsACacheEntryMatch(entry, request)
+
+[line]
+let connection = new connection { [[key]]: key, [[origin]]: origin, [[credentials]]: credentials, [[timing info]]: timingInfo }
+  Let _connection_ be a new connection whose key is _key_, origin is _origin_, credentials is _credentials_, and timing info is _timingInfo_.
+let established = EstablishAnHTTPConnection(connection, host, proxy, origin, requireUnreliable, credentials, webTransportHashes); perform RecordConnectionTimingInfo(connection, timingInfo); if established is ~failure~ then return ~failure~
+  Record connection timing info given _connection_ and use _connection_ to establish an HTTP connection to _host_, taking _proxy_ and _origin_ into account, with the following caveats: • If _requireUnreliable_ is true, then establish a connection capable of unreliable transport, e.g., an HTTP/3 connection. • When establishing a connection capable of unreliable transport, enable options that are necessary for WebTransport. For HTTP/3, this means including `SETTINGS_ENABLE_WEBTRANSPORT` with a value of `1` and `H3_DATAGRAM` with a value of `1` in the initial `SETTINGS` frame. • If _credentials_ is false, then do not send a TLS client certificate. • If _webTransportHashes_ is not empty, instead of using the default certificate verification algorithm, consider the server certificate valid if it meets the custom certificate requirements and if verifying the certificate hash against _webTransportHashes_ returns true. If either condition is not met, then return failure. • If establishing a connection does not succeed (e.g., a UDP, TCP, or TLS error), then return failure.
+let locationURL = LocationURL(internalResponse, CurrentURL(request).[[fragment]])
+  Let _locationURL_ be _internalResponse_'s location URL given _request_'s current URL's fragment.
+if internalResponse.[[status]] is one of (301, 302) and request.[[method]] is `POST` or internalResponse.[[status]] is 303 and request.[[method]] is not one of (`GET`, `HEAD`) then
+  If one of the following is true • _internalResponse_'s status is 301 or 302 and _request_'s method is ``POST`` • _internalResponse_'s status is 303 and _request_'s method is not ``GET`` or ``HEAD`` then:
+for each headerName in NamesOfTheHeaders(request.[[header list]]) do if IsARequestBodyHeaderName(headerName) is true then perform DeleteAHeader(headerName, request.[[header list]])
+  For each _headerName_ of request-body-header name, delete _headerName_ from _request_'s header list.
+for each headerName in NamesOfTheHeaders(request.[[header list]]) do if IsACORSNonWildcardRequestHeaderName(headerName) is true then perform DeleteAHeader(headerName, request.[[header list]])
+  For each _headerName_ of CORS non-wildcard request-header name, delete _headerName_ from _request_'s header list.
+set timingInfo.[[redirect end time]] = CoarsenedSharedCurrentTime(fetchParams.[[cross-origin isolated capability]]); set timingInfo.[[post-redirect start time]] = timingInfo.[[redirect end time]]
+  Set _timingInfo_'s redirect end time and post-redirect start time to the coarsened shared current time given _fetchParams_'s cross-origin isolated capability.
+let revalidatingFlag = false
+  Let the _revalidatingFlag_ be unset.
+if request.[[credentials mode]] is "include" or request.[[credentials mode]] is "same-origin" and request.[[response tainting]] is "basic" then let includeCredentials = true else let includeCredentials = false
+  Let _includeCredentials_ be true if one of • _request_'s credentials mode is *"include"* • _request_'s credentials mode is *"same-origin"* and _request_'s response tainting is *"basic"* is true; otherwise false.
+let inflightRecords = all record in group.[[fetch records]] satisfying (record.[[request]].[[keepalive]] is true and record.[[request]].[[done flag]] is false)
+  Let _inflightRecords_ be the set of fetch records in _group_ whose request's keepalive is true and done flag is unset.
+let referrerValue = IsomorphicEncode(URLSerializer(httpRequest.[[referrer]]))
+  Let _referrerValue_ be _httpRequest_'s referrer, serialized and isomorphic encoded.
+perform AppendTheFetchMetadataHeadersForARequest(httpRequest)
+  Append the Fetch metadata headers for _httpRequest_.
+if httpRequest.[[initiator]] is "prefetch" then perform SetAStructuredFieldValue(`Sec-Purpose`, AToken("prefetch"), httpRequest.[[header list]])
+  If _httpRequest_'s initiator is *"prefetch"*, then set a structured field value given (``Sec-Purpose``, the token `prefetch`) in _httpRequest_'s header list.
+if HeaderListContains(httpRequest.[[header list]], `User-Agent`) is false then
+  If _httpRequest_'s header list does not contain ``User-Agent``, then user agents should:
+let userAgent = EnvironmentDefaultUserAgentValue(httpRequest.[[client]])
+  Let _userAgent_ be _httpRequest_'s client's environment default ``User-Agent`` value.
+if httpRequest.[[cache mode]] is "default" and some name in « `If-Modified-Since`, `If-None-Match`, `If-Unmodified-Since`, `If-Match`, `If-Range` » satisfies (HeaderListContains(httpRequest.[[header list]], name) is true) then set httpRequest.[[cache mode]] = "no-store"
+  If _httpRequest_'s cache mode is *"default"* and _httpRequest_'s header list contains ``If-Modified-Since``, ``If-None-Match``, ``If-Unmodified-Since``, ``If-Match``, or ``If-Range``, then set _httpRequest_'s cache mode to *"no-store"*.
+for each header in HeadersThatHTTPAdds(httpRequest) do if HeaderListContains(httpRequest.[[header list]], header[0]) is false then perform AppendAHeader(header[0], header[1], httpRequest.[[header list]])
+  Modify _httpRequest_'s header list per HTTP. Do not append a given header if _httpRequest_'s header list contains that header's name. ``Accept``, ``Accept-Charset``, and ``Accept-Language`` must not be included at this point.
+if AuthenticationEntryFor(httpRequest) is not null and (httpRequest.[[use-URL-credentials flag]] is false or IncludesCredentials(CurrentURL(httpRequest)) is false) then set authorizationValue = AuthorizationValueOf(AuthenticationEntryFor(httpRequest))
+  If there's an authentication entry for _httpRequest_ and either _httpRequest_'s use-URL-credentials flag is unset or _httpRequest_'s current URL does not include credentials, then set _authorizationValue_ to authentication entry.
+else if IncludesCredentials(CurrentURL(httpRequest)) is true and isAuthenticationFetch is true then set authorizationValue = AuthorizationValueOfAURL(CurrentURL(httpRequest))
+  Otherwise, if _httpRequest_'s current URL does include credentials and _isAuthenticationFetch_ is true, set _authorizationValue_ to _httpRequest_'s current URL, converted to an ``Authorization`` value.
+let proxyEntry = ProxyAuthenticationEntryFor(httpRequest); if proxyEntry is not null then perform UseAProxyAuthenticationEntry(proxyEntry, httpRequest)
+  If there's a proxy-authentication entry, use it as appropriate.
+set storedResponse = SelectAStoredResponse(httpCache, httpRequest)
+  Set _storedResponse_ to the result of selecting a response from the _httpCache_, possibly needing validation, as per the *"Constructing Responses from Caches"* chapter of HTTP Caching, if any.
+if httpRequest.[[cache mode]] is "default" and IsAStaleWhileRevalidateResponse(storedResponse) is true and httpRequest.[[client]] is not null then
+  If cache mode is *"default"*, _storedResponse_ is a stale-while-revalidate response, and _httpRequest_'s client is non-null, then:
+set revalidateRequest.[[cache mode]] = "no-cache"
+  Set _revalidateRequest_'s cache mode set to *"no-cache"*.
+set revalidateRequest.[[service-workers mode]] = "none"
+  Set _revalidateRequest_'s service-workers mode set to *"none"*.
+perform InParallel(steps(perform ? MainFetch(FetchParamsOf(revalidateRequest))))
+  In parallel, run main fetch given a new fetch params whose request is _revalidateRequest_.
+if IsAStaleResponse(storedResponse) is true then set revalidatingFlag = true
+  If _storedResponse_ is a stale response, then set the _revalidatingFlag_.
+if revalidatingFlag is true and httpRequest.[[cache mode]] is not one of ("force-cache", "only-if-cached") then
+  If the _revalidatingFlag_ is set and _httpRequest_'s cache mode is neither *"force-cache"* nor *"only-if-cached"*, then:
+if IsAnUnsafeMethod(httpRequest.[[method]]) is true and forwardResponse.[[status]] >= 200 and forwardResponse.[[status]] <= 399 then perform InvalidateStoredResponses(httpCache, httpRequest, forwardResponse); set storedResponse = null
+  If _httpRequest_'s method is unsafe and _forwardResponse_'s status is in the range 200 to 399, inclusive, invalidate appropriate stored responses in _httpCache_, as per the *"Invalidating Stored Responses"* chapter of HTTP Caching, and set _storedResponse_ to null.
+if revalidatingFlag is true and forwardResponse.[[status]] is 304 then
+  If the _revalidatingFlag_ is set and _forwardResponse_'s status is 304, then:
+perform FreshenAStoredResponse(storedResponse, forwardResponse)
+  Update _storedResponse_'s header list using _forwardResponse_'s header list, as per the *"Freshening Stored Responses upon Validation"* chapter of HTTP Caching.
+perform StoreAResponseInACache(httpCache, httpRequest, forwardResponse)
+  Store _httpRequest_ and _forwardResponse_ in _httpCache_, as per the *"Storing Responses in Caches"* chapter of HTTP Caching.
+let (username, password) = PromptTheEndUserForAUsernameAndPassword(request.[[traversable for user prompts]], response)
+  Let _username_ and _password_ be the result of prompting the end user for a username and password, respectively, in _request_'s traversable for user prompts.
+perform PromptTheEndUserForTheProxy(request.[[traversable for user prompts]], response)
+  Prompt the end user as appropriate in _request_'s traversable for user prompts and store the result as a proxy-authentication entry.
+if response.[[status]] is 421 and isNewConnectionFetch is false and (request.[[body]] is null or request.[[body]].[[source]] is not null) then
+  If all of the following are true • _response_'s status is 421 • _isNewConnectionFetch_ is false • _request_'s body is null, or _request_'s body is non-null and _request_'s body's source is non-null then:
+if isAuthenticationFetch is true then perform CreateAnAuthenticationEntry(request, TheRealmOfAChallenge(response))
+  If _isAuthenticationFetch_ is true, then create an authentication entry for _request_ and the given realm.
+if UsesHTTP1(connection) is true and request.[[body]] is not null and request.[[body]].[[source]] is null then return ANetworkError()
+  If _connection_ is an HTTP/1.x connection, _request_'s body is non-null, and _request_'s body's source is null, then return a network error.
+let exchange = MakeAnHTTPRequest(connection, request, 0x10000) and then
+  Make an HTTP request over _connection_ using _request_ with the following caveats: • Follow the relevant requirements from HTTP. • If _request_'s body is non-null, and _request_'s body's source is null, then the user agent may have a buffer of up to 64 kibibytes and store a part of _request_'s body in that buffer. If the user agent reads from _request_'s body beyond that buffer's size and the user agent needs to resend _request_, then instead return a network error. If the HTTP request results in a TLS client certificate dialog, then:
+if ResultsInATLSClientCertificateDialog(exchange) is false or request.[[traversable for user prompts]] is a traversable navigable and MakeTheDialogAvailable(exchange, request.[[traversable for user prompts]]) is ~unused~ then note "nothing"
+  If _request_'s traversable for user prompts is a traversable navigable, then make the dialog available in _request_'s traversable for user prompts.
+let body = request.[[body]] and then
+  To transmit _request_'s body _body_:
+perform InParallel(steps(perform Transmit(exchange, bytes)))
+  Run this step in parallel: transmit _bytes_.
+perform WaitForTheFirstByteOfTheResponse(exchange); set timingInfo.[[final network-response start time]] = CoarsenedSharedCurrentTime(fetchParams.[[cross-origin isolated capability]])
+  Set _timingInfo_'s final network-response start time to the coarsened shared current time given _fetchParams_'s cross-origin isolated capability, immediately after the user agent's HTTP parser receives the first byte of the HTTP response (e.g., frame header bytes for HTTP/2 or response status line for HTTP/1.x).
+let head = TheHeadOfTheResponse(exchange); if head is ~failure~ then return ANetworkError()
+  Wait until all the HTTP response headers are transmitted.
+let receivedResponse = new response { [[status]]: head.[[status code]], [[status message]]: head.[[reason phrase]], [[header list]]: head.[[headers]], [[URL list]]: #copy(request.[[URL list]]) }
+  Let _receivedResponse_ be a new response whose status is the HTTP response's status code, status message is the HTTP response's reason phrase, header list is the HTTP response's headers, and URL list is a clone of _request_'s URL list.
+if UsesHTTP2(connection) is true then perform TransmitAnRSTSTREAMFrame(connection)
+  If _connection_ uses HTTP/2, then transmit an `RST_STREAM` frame.
+if ByteSequenceLength(buffer) < LowerLimitOfTheBuffer() and IsSuspended(fetchParams) is true then perform ResumeTheFetch(fetchParams)
+  If the size of _buffer_ is smaller than a lower limit chosen by the user agent and the ongoing fetch is suspended, resume the fetch.
+perform QueueAFetchTask(fetchParams.[[task destination]], closure())
+  Queue a fetch task to run the following steps, with _fetchParams_'s task destination.
+perform ? SetUpWithByteReadingSupport(stream, pullAlgorithm, cancelAlgorithm)
+  Set up _stream_ with byte reading support with _pullAlgorithm_ set to _pullAlgorithm_, _cancelAlgorithm_ set to _cancelAlgorithm_.
+if includeCredentials is true then perform ParseAndStoreResponseSetCookieHeaders(request, response)
+  If _includeCredentials_ is true, then the user agent should parse and store response ``Set-Cookie`` headers given _request_ and _response_.
+if HasMoreOfTheMessageBody(exchange) is true then
+  If one or more bytes have been transmitted from the HTTP response's message body, then:
+let bytes = TheTransmittedBytes(exchange)
+  Let _bytes_ be the transmitted bytes.
+else if codings[0] is "" or IsSupportedByTheUserAgent(codings[0]) is true and IsInTheHTTPContentCodingRegistry(codings[0]) is true then set filteredCoding = IsomorphicDecode(ByteLowercase(codings[0]))
+  Otherwise, if _codings_[0] is the empty string, or it is supported by the user agent, and is a byte-case-insensitive match for an entry listed in the HTTP Content Coding Registry, then set _filteredCoding_ to the result of byte-lowercasing _codings_[0].
+if ByteSequenceLength(buffer) > UpperLimitOfTheBuffer() then perform SuspendTheFetch(fetchParams)
+  If the size of _buffer_ is larger than an upper limit chosen by the user agent, ask the user agent to suspend the ongoing fetch.
+else if IsReadable(stream) is true and TheMessageBodyIsDone(exchange) is true then perform ? CloseAReadableStream(stream); return ~unused~
+  Otherwise, if the bytes transmission for the HTTP response's message body is done normally and _stream_ is readable, then close _stream_, and abort these in-parallel steps.
+if IsReadable(stream) is true then perform ErrorAReadableStream(stream, DeserializeASerializedAbortReason(fetchParams.[[controller]].[[serialized abort reason]], ARealmForTheReason(request)))
+  If _stream_ is readable, then error _stream_ with the result of deserialize a serialized abort reason given _fetchParams_'s controller's serialized abort reason and an implementation-defined realm.
+else perform CloseAConnectionUnlessItIsBadForPerformance(connection)
+  Otherwise, the user agent should close _connection_ unless it would be bad for performance to do so.
+let preflight = new request { [[method]]: `OPTIONS`, [[URL list]]: #copy(request.[[URL list]]), [[client]]: request.[[client]], [[reserved client]]: request.[[reserved client]], [[initiator]]: request.[[initiator]], [[destination]]: request.[[destination]], [[origin]]: request.[[origin]], [[referrer]]: request.[[referrer]], [[referrer policy]]: request.[[referrer policy]], [[mode]]: "cors", [[response tainting]]: "cors", [[webDriver id]]: request.[[webDriver id]] }
+  Let _preflight_ be a new request whose method is ``OPTIONS``, URL list is a clone of _request_'s URL list, client is _request_'s client, reserved client is _request_'s reserved client, initiator is _request_'s initiator, destination is _request_'s destination, origin is _request_'s origin, referrer is _request_'s referrer, referrer policy is _request_'s referrer policy, mode is *"cors"*, response tainting is *"cors"*, and WebDriver id is _request_'s WebDriver id.
+let value = SeparatedFromEachOther(headers, `,`)
+  Let _value_ be the items in _headers_ separated from each other by ``,``.
+if CORSCheck(request, response) is ~success~ and IsAnOKStatus(response.[[status]]) is true then
+  If a CORS check for _request_ and _response_ returns success and _response_'s status is an ok status, then:
+if methods is ~failure~ or headerNames is ~failure~ then return ANetworkError()
+  If either _methods_ or _headerNames_ is failure, return a network error.
+if methods does not contain request.[[method]] and IsACORSSafelistedMethod(request.[[method]]) is false and (request.[[credentials mode]] is "include" or methods does not contain `*`) then return ANetworkError()
+  If _request_'s method is not in _methods_, _request_'s method is not a CORS-safelisted method, and _request_'s credentials mode is *"include"* or _methods_ does not contain ``*``, then return a network error.
+if some name in NamesOfTheHeaders(request.[[header list]]) satisfies (IsACORSNonWildcardRequestHeaderName(name) is true and IsAByteCaseInsensitiveMatchForOneOf(name, headerNames) is false) then return ANetworkError()
+  If one of _request_'s header list's names is a CORS non-wildcard request-header name and is not a byte-case-insensitive match for an item in _headerNames_, then return a network error.
+for each unsafeName in CORSUnsafeRequestHeaderNames(request.[[header list]]) do if IsAByteCaseInsensitiveMatchForOneOf(unsafeName, headerNames) is false and (request.[[credentials mode]] is "include" or headerNames does not contain `*`) then return ANetworkError()
+  For each _unsafeName_ of the CORS-unsafe request-header names with _request_'s header list, if _unsafeName_ is not a byte-case-insensitive match for an item in _headerNames_ and _request_'s credentials mode is *"include"* or _headerNames_ does not contain ``*``, return a network error.
+if maxAge > TheImposedLimitOnMaxAge() then set maxAge = TheImposedLimitOnMaxAge()
+  If _maxAge_ is greater than an imposed limit on max-age, then set _maxAge_ to the imposed limit.
+if TheUserAgentProvidesForACORSPreflightCache() is false then return response
+  If the user agent does not provide for a cache, then return _response_.
+for each method in methods do if IsMethodCacheEntryMatch(method, request) is true then perform SetTheMaxAgeOfTheMethodEntries(method, request, maxAge)
+  For each _method_ in _methods_ for which there is a method cache entry match using _request_, set matching entry's max-age to _maxAge_.
+for each method in methods do if IsMethodCacheEntryMatch(method, request) is false then perform CreateANewCacheEntry(request, maxAge, method, null)
+  For each _method_ in _methods_ for which there is no method cache entry match using _request_, create a new cache entry with _request_, _maxAge_, _method_, and null.
+for each headerName in headerNames do if IsHeaderNameCacheEntryMatch(headerName, request) is true then perform SetTheMaxAgeOfTheHeaderNameEntries(headerName, request, maxAge)
+  For each _headerName_ in _headerNames_ for which there is a header-name cache entry match using _request_, set matching entry's max-age to _maxAge_.
+for each headerName in headerNames do if IsHeaderNameCacheEntryMatch(headerName, request) is false then perform CreateANewCacheEntry(request, maxAge, null, headerName)
+  For each _headerName_ in _headerNames_ for which there is no header-name cache entry match using _request_, create a new cache entry with _request_, _maxAge_, null, and _headerName_.
+if request.[[credentials mode]] is "include" then let credentials = true else let credentials = false; let entry = ACacheEntry(request, maxAge, credentials, method, headerName)
+  Let _entry_ be a cache entry, with { key → The result of determining the network partition key given _request_ ⁏ byte-serialized origin → The result of byte-serializing a request origin with _request_ ⁏ URL → _request_'s current URL ⁏ max-age → _maxAge_ ⁏ credentials → True if _request_'s credentials mode is *"include"*, and false otherwise ⁏ method → _method_ ⁏ header name → _headerName_ }.
+#append(entry, TheCORSPreflightCache())
+  Append _entry_ to the user agent's CORS-preflight cache.
+if ByteSerializingARequestOrigin(request) is not origin then return ~failure~
+  If the result of byte-serializing a request origin with _request_ is not _origin_, then return failure.
+if taoValues contains SerializationOfAnOrigin(destinationOrigin) then continue
+  If _taoValues_ contains _destinationOrigin_, serialized, then continue.

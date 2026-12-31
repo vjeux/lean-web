@@ -1,0 +1,7 @@
+clause resolve-an-origin: To resolve an origin, given _key_ (a network partition key) and _origin_ (an origin):
+
+  operation ResolveAnOrigin(key, origin)
+    if IsAnIPAddress(origin.[[host]]) is true then return « origin.[[host]] »
+    if PublicSuffix(origin.[[host]]) is one of ("localhost", "localhost.") then return « IPAddressWritten("::1"), IPAddressWritten("127.0.0.1") »
+    let addresses = TurnAnOriginIntoIPAddresses(origin); if addresses is not ~failure~ then return addresses
+    return ~failure~

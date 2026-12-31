@@ -1,0 +1,48 @@
+clause concept-body-mime-type: To get the MIME type, given _requestOrResponse_ (a `Request` or `Response` object):
+
+  operation GetTheMIMEType(requestOrResponse)
+    let headers = null
+    if requestOrResponse is an Object with slot [[Request]] then set headers = requestOrResponse.[[request]].[[header list]]
+    else set headers = TheResponseThatHas(requestOrResponse.[[response]], "header list").[[header list]]
+    let mimeType = ExtractAMIMEType(headers)
+    if mimeType is ~failure~ then return null
+    return mimeType
+
+clause concept-body-consume-body: The consume body algorithm, given _object_ (an object that includes `Body`) and _convertBytesToJSValue_ (an algorithm that takes a byte sequence and returns a JavaScript value or throws an exception), runs these steps:
+
+  operation ConsumeBody(object, convertBytesToJSValue): normal | throw
+    if IsUnusable(object) is true then return ! APromiseRejectedWith(#newError(~TypeError~), object.[[Realm]])
+    let promise = ! ANewPromise(TheRealmOfTheObjectOperatedOn())
+    let errorSteps = RejectWithAnError(promise)
+    let successSteps = ResolveWithTheResultOf(promise, convertBytesToJSValue)
+    if TheBodyOf(object) is null then perform successSteps.("")
+    else perform FullyReadABody(TheBodyOf(object), successSteps, errorSteps, object.[[Realm]].[[GlobalObject]])
+    return promise
+
+clause dom-body-formdata: The `formData()` method steps are to return the result of running consume body with this and the following steps given _bytes_ (a byte sequence):
+
+  operation TheFormDataOf(thisObject, bytes): normal | throw
+    let mimeType = GetTheMIMEType(thisObject)
+    if mimeType is not null then
+      if Essence(mimeType) is "multipart/form-data" then
+        let entries = ParseMultipartFormData(bytes, mimeType)
+        if entries is ~failure~ then throw TypeError
+        return AFormDataObjectWith(entries, thisObject.[[Realm]])
+      else if Essence(mimeType) is "application/x-www-form-urlencoded" then
+        let entries = ApplicationXWwwFormUrlencodedParser(bytes)
+        return NewObjectWith(TheInterface("FormData"), Record { [[entry list]]: entries })
+    throw TypeError
+
+clause dom-body-textstream: The `textStream()` method steps are:
+
+  operation Body.textStream(thisObject)
+    if IsUnusable(thisObject) is true then throw TypeError
+    if TheBodyOf(thisObject) is null then
+      let emptyStream = NewObject(TheInterface("ReadableStream"), thisObject.[[Realm]])
+      perform ? SetUp(emptyStream)
+      perform ? CloseAReadableStream(emptyStream)
+      return emptyStream
+    let stream = TheBodyOf(thisObject).[[stream]]
+    let decoder = NewObject(TheInterface("TextDecoderStream"), thisObject.[[Realm]])
+    perform ? SetUpATextDecoderStream(decoder, ~UTF-8~)
+    return ? PipedThrough(stream, decoder)

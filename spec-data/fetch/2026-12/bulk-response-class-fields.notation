@@ -1,0 +1,9 @@
+clause concept-response-response: A `Response` object has an associated response
+
+  fields Response
+    [[response]]: response
+
+clause response-headers: A `Response` object also has an associated headers
+
+  fields Response
+    [[headers]]: (null | Object with slot [[Headers]]) default null

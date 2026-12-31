@@ -1,0 +1,62 @@
+clause concept-fetch-suspend: The user agent may be asked to suspend the ongoing fetch. The user agent may either accept or ignore the suspension request. The suspended fetch can be resumed. The user agent should ignore the suspension request if the ongoing fetch is updating the response in the HTTP cache for the request.
+
+  operation Fetch(request, optional processRequestBodyChunkLength, optional processRequestEndOfBody, optional processEarlyHintsResponse, optional processResponse, optional processResponseEndOfBody, optional processResponseConsumeBody, optional useParallelQueue)
+    assert request.[[mode]] is "navigate" or processEarlyHintsResponse is not present or processEarlyHintsResponse is null
+    let taskDestination = null
+    let crossOriginIsolatedCapability = false
+    perform PopulateRequestFromClient(request)
+    if request.[[client]] is not null then
+      set taskDestination = GlobalObjectOf(request.[[client]])
+      set crossOriginIsolatedCapability = request.[[client]].[[cross-origin isolated capability]]
+    if useParallelQueue is present and useParallelQueue is true then set taskDestination = StartANewParallelQueue()
+    let now = CoarsenedSharedCurrentTime(crossOriginIsolatedCapability); let timingInfo = new fetch timing info { [[start time]]: now, [[post-redirect start time]]: now, [[render-blocking]]: request.[[render-blocking]] }
+    let fetchParams = new fetch params { [[request]]: request, [[timing info]]: timingInfo, [[task destination]]: taskDestination, [[cross-origin isolated capability]]: crossOriginIsolatedCapability }; if processRequestBodyChunkLength is present then set fetchParams.[[process request body chunk length]] = processRequestBodyChunkLength; if processRequestEndOfBody is present then set fetchParams.[[process request end-of-body]] = processRequestEndOfBody; if processEarlyHintsResponse is present then set fetchParams.[[process early hints response]] = processEarlyHintsResponse; if processResponse is present then set fetchParams.[[process response]] = processResponse; if processResponseConsumeBody is present then set fetchParams.[[process response consume body]] = processResponseConsumeBody; if processResponseEndOfBody is present then set fetchParams.[[process response end-of-body]] = processResponseEndOfBody
+    if request.[[body]] is a byte sequence then set request.[[body]] = ByteSequenceAsABody(request.[[body]])
+    perform WebDriverBiDiCloneNetworkRequestBody(request)
+    if IsAnHTTPSScheme(request.[[URL]].[[scheme]]) is true and request.[[mode]] is one of ("same-origin", "cors", "no-cors") and request.[[client]] is not null and GlobalObjectOf(request.[[client]]) is an Object with slot [[Window]] and request.[[method]] is `GET` and (request.[[unsafe-request flag]] is false or #isEmpty(request.[[header list]])) then
+      assert IsSameOrigin(request.[[origin]], request.[[client]].[[origin]]) is true
+      let onPreloadedResponseAvailable = steps(given response: set fetchParams.[[preloaded response candidate]] = response)
+      let foundPreloadedResource = ConsumeAPreloadedResource(request.[[client]], request.[[URL]], request.[[destination]], request.[[mode]], request.[[credentials mode]], request.[[integrity metadata]], onPreloadedResponseAvailable)
+      if foundPreloadedResource is true and fetchParams.[[preloaded response candidate]] is null then set fetchParams.[[preloaded response candidate]] = "pending"
+    if HeaderListContains(request.[[header list]], `Accept`) is false then
+      let value = `*/*`
+      if request.[[initiator]] is "prefetch" then set value = DocumentAcceptHeaderValue()
+      else
+        if request.[[destination]] is one of ("document", "frame", "iframe") then
+          set value = DocumentAcceptHeaderValue()
+        else if request.[[destination]] is "image" then
+          set value = `image/png,image/svg+xml,image/*;q=0.8,*/*;q=0.5`
+        else if request.[[destination]] is "json" then
+          set value = `application/json,*/*;q=0.5`
+        else if request.[[destination]] is "style" then
+          set value = `text/css,*/*;q=0.1`
+        else if request.[[destination]] is "text" then
+          set value = `text/plain,*/*;q=0.5`
+      perform AppendAHeader(`Accept`, value, request.[[header list]])
+    if HeaderListContains(request.[[header list]], `Accept-Language`) is false and request.[[client]] is not null then
+      let emulatedLanguage = WebDriverBiDiEmulatedLanguage(request.[[client]])
+      if emulatedLanguage is not null then
+        let encodedEmulatedLanguage = IsomorphicEncode(emulatedLanguage)
+        perform AppendAHeader(`Accept-Language`, encodedEmulatedLanguage, request.[[header list]])
+    if HeaderListContains(request.[[header list]], `Accept-Language`) is false then perform AppendAHeader(`Accept-Language`, AnAppropriateAcceptLanguageValue(), request.[[header list]])
+    if request.[[internal priority]] is null then set request.[[internal priority]] = AnInternalPriority(request.[[priority]], request.[[initiator]], request.[[destination]], request.[[render-blocking]])
+    if IsASubresourceRequest(request) is true then
+      let record = new fetch record { [[request]]: request, [[controller]]: fetchParams.[[controller]] }
+      #append(record, TheFetchGroupOf(request.[[client]]).[[fetch records]])
+    perform ? MainFetch(fetchParams)
+    return fetchParams.[[controller]]
+
+clause populate-request-from-client: To populate request from client given _request_ (a request):
+
+  operation PopulateRequestFromClient(request)
+    if request.[[traversable for user prompts]] is "client" then
+      set request.[[traversable for user prompts]] = "no-traversable"
+      if request.[[client]] is not null then
+        let global = GlobalObjectOf(request.[[client]])
+        if global is an Object with slot [[Window]] and Navigable(global) is not null then set request.[[traversable for user prompts]] = TraversableNavigable(Navigable(global))
+    if request.[[origin]] is "client" then
+      assert request.[[client]] is not null
+      set request.[[origin]] = request.[[client]].[[origin]]
+    if request.[[policy container]] is "client" then
+      if request.[[client]] is not null then set request.[[policy container]] = CloneAPolicyContainer(request.[[client]].[[policy container]])
+      else set request.[[policy container]] = new policy container { }

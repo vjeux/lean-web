@@ -1,0 +1,6 @@
+clause block-bad-port: To determine whether fetching _request_ (a request) should be blocked due to a bad port:
+
+  operation ShouldRequestBeBlockedDueToABadPort(request)
+    let url = CurrentURL(request)
+    if IsAnHTTPSScheme(url.[[scheme]]) is true and IsABadPort(url.[[port]]) is true then return ~blocked~
+    return ~allowed~

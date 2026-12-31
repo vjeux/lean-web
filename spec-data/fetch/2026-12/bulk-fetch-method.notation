@@ -1,0 +1,60 @@
+clause dom-global-fetch: The `fetch`(_input_, _init_) method steps are:
+
+  operation WindowOrWorkerGlobalScope.fetch(thisObject, input, init)
+    let p = ? ANewPromise(#currentRealm())
+    let requestObject = ARequestObjectOrWhatItThrew(input, init, #currentRealm()); if requestObject has field [[thrown]] then perform Reject(p, requestObject.[[thrown]]); return p
+    let request = requestObject.[[request]]
+    if IsAborted(requestObject.[[signal]]) is true then
+      perform AbortAFetchCall(p, request, null, requestObject.[[signal]].[[abort reason]])
+      return p
+    let globalObject = GlobalObjectOf(request.[[client]])
+    if globalObject is an Object with slot [[ServiceWorkerGlobalScope]] then set request.[[service-workers mode]] = "none"
+    let responseObject = null
+    let relevantRealm = thisObject.[[Realm]]
+    let locallyAborted = false
+    let controller = null
+    perform AddAnAbortAlgorithm(closure(), requestObject.[[signal]])
+      set locallyAborted = true
+      assert controller is not null
+      perform Abort(controller, requestObject.[[signal]].[[abort reason]])
+      perform AbortAFetchCall(p, request, responseObject, requestObject.[[signal]].[[abort reason]])
+    set controller = Fetch(request, ~not given~, ~not given~, ~not given~, closure(response))
+      if locallyAborted is true then return ~unused~
+      if TheResponseThatHas(response, "aborted flag").[[aborted flag]] is true then
+        let deserializedError = DeserializeASerializedAbortReason(controller.[[serialized abort reason]], relevantRealm)
+        perform AbortAFetchCall(p, request, responseObject, deserializedError)
+        return ~unused~
+      if IsANetworkError(response) is true then perform Reject(p, #newError(~TypeError~)); return ~unused~
+      set responseObject = CreateAResponseObject(response, "immutable", relevantRealm)
+      perform Resolve(p, responseObject)
+    return p
+
+clause abort-fetch: To abort a `fetch()` call given _promise_, _request_, _responseObject_, and _error_:
+
+  operation AbortAFetchCall(promise, request, responseObject, error)
+    perform Reject(promise, error)
+    if request.[[body]] is not null and IsReadable(request.[[body]].[[stream]]) is true then perform CancelAReadableStream(request.[[body]].[[stream]], error)
+    if responseObject is null then return ~unused~
+    let response = responseObject.[[response]]
+    if response.[[body]] is not null and IsReadable(response.[[body]].[[stream]]) is true then perform ErrorAReadableStream(response.[[body]].[[stream]], error)
+
+clause dom-window-fetchlater: The `fetchLater`(_input_, _init_) method steps are:
+
+  operation Window.fetchLater(thisObject, input, init)
+    let requestObject = ? ARequestObjectFrom(input, init, #currentRealm())
+    if IsAborted(requestObject.[[signal]]) is true then return ThrowCompletion(requestObject.[[signal]].[[abort reason]])
+    let request = requestObject.[[request]]
+    let activateAfter = null
+    if init is present and Exists(init, "activateAfter") is true then set activateAfter = init["activateAfter"]
+    if activateAfter < 0 then throw RangeError
+    if IsFullyActive(thisObject.[[Realm]].[[GlobalObject]].[[associated Document]]) is false then throw TypeError
+    if IsAnHTTPSScheme(request.[[URL]].[[scheme]]) is false then throw TypeError
+    if IsAPotentiallyTrustworthyURL(request.[[URL]]) is false then throw TypeError
+    if request.[[body]] is not null and request.[[body]].[[length]] is null then throw TypeError
+    let quota = AvailableDeferredFetchQuota(request.[[client]], OriginOfURL(request.[[URL]]))
+    let requested = TotalRequestLength(request)
+    if quota < requested then return ThrowCompletion(AQuotaExceededErrorWith(quota, requested))
+    let activated = false
+    let deferredRecord = QueueADeferredFetch(request, activateAfter, steps(set activated = true))
+    perform AddAnAbortAlgorithm(steps(set deferredRecord.[[invoke state]] = "aborted"), requestObject.[[signal]])
+    return AFetchLaterResultWith(steps(return activated), thisObject.[[Realm]])

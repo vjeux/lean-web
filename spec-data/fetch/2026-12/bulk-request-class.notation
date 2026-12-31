@@ -1,0 +1,117 @@
+clause request-create: To create a `Request` object, given _request_ (a request), _guard_ (a headers guard), _signal_ (an `AbortSignal` object), and _realm_ (a realm):
+
+  operation CreateARequestObject(request, guard, signal, realm)
+    let requestObject = NewObject(TheInterface("Request"), realm)
+    set requestObject.[[request]] = request
+    set requestObject.[[headers]] = NewObject(TheInterface("Headers"), realm); set requestObject.[[headers]].[[header list]] = request.[[header list]]; set requestObject.[[headers]].[[guard]] = guard
+    set requestObject.[[signal]] = signal
+    return requestObject
+
+clause dom-request: The `new` `Request`(_input_, _init_) constructor steps are:
+
+  operation new Request(thisObject, input, init)
+    let request = null
+    let fallbackMode = null
+    let baseURL = thisObject.[[Realm]].[[HostDefined]].[[API base URL]]
+    let signal = null
+    if input is a String then
+      let parsedURL = URLParser(input, baseURL)
+      if parsedURL is ~failure~ then throw TypeError
+      if IncludesCredentials(parsedURL) is true then throw TypeError
+      set request = new request { [[URL]]: parsedURL, [[URL list]]: « parsedURL » }
+      set fallbackMode = "cors"
+    else
+      assert input is an Object with slot [[Request]]
+      set request = input.[[request]]
+      set signal = input.[[signal]]
+    let origin = thisObject.[[Realm]].[[HostDefined]].[[origin]]
+    let traversableForUserPrompts = "client"
+    if IsAnEnvironmentSettingsObject(request.[[traversable for user prompts]]) is true and IsSameOrigin(request.[[traversable for user prompts]].[[origin]], origin) is true then set traversableForUserPrompts = request.[[traversable for user prompts]]
+    if Exists(init, "window") is true and init["window"] is not null then throw TypeError
+    if Exists(init, "window") is true then set traversableForUserPrompts = "no-traversable"
+    set request = new request { [[URL]]: request.[[URL]], [[method]]: request.[[method]], [[header list]]: #copy(request.[[header list]]), [[unsafe-request flag]]: true, [[client]]: thisObject.[[Realm]].[[HostDefined]], [[traversable for user prompts]]: traversableForUserPrompts, [[internal priority]]: request.[[internal priority]], [[origin]]: request.[[origin]], [[referrer]]: request.[[referrer]], [[referrer policy]]: request.[[referrer policy]], [[mode]]: request.[[mode]], [[credentials mode]]: request.[[credentials mode]], [[cache mode]]: request.[[cache mode]], [[redirect mode]]: request.[[redirect mode]], [[integrity metadata]]: request.[[integrity metadata]], [[keepalive]]: request.[[keepalive]], [[reload-navigation flag]]: request.[[reload-navigation flag]], [[history-navigation flag]]: request.[[history-navigation flag]], [[URL list]]: #copy(request.[[URL list]]), [[initiator type]]: "fetch" }
+    if not #isEmpty(init) then
+      if request.[[mode]] is "navigate" then set request.[[mode]] = "same-origin"
+      set request.[[reload-navigation flag]] = false
+      set request.[[history-navigation flag]] = false
+      set request.[[origin]] = "client"
+      set request.[[referrer]] = "client"
+      set request.[[referrer policy]] = ""
+      set request.[[URL]] = CurrentURL(request)
+      set request.[[URL list]] = « request.[[URL]] »
+    if Exists(init, "referrer") is true then
+      let referrer = init["referrer"]
+      if referrer is "" then set request.[[referrer]] = "no-referrer"
+      else
+        let parsedReferrer = URLParser(referrer, baseURL)
+        if parsedReferrer is ~failure~ then throw TypeError
+        if parsedReferrer.[[scheme]] is "about" and parsedReferrer.[[path]] is "client" or IsSameOrigin(OriginOfURL(parsedReferrer), origin) is false then set request.[[referrer]] = "client"
+        else set request.[[referrer]] = parsedReferrer
+    if Exists(init, "referrerPolicy") is true then set request.[[referrer policy]] = init["referrerPolicy"]
+    if MapHas(init, "mode") is true then let mode = init["mode"] else let mode = fallbackMode
+    if mode is "navigate" then throw TypeError
+    if mode is not null then set request.[[mode]] = mode
+    if Exists(init, "credentials") is true then set request.[[credentials mode]] = init["credentials"]
+    if Exists(init, "cache") is true then set request.[[cache mode]] = init["cache"]
+    if request.[[cache mode]] is "only-if-cached" and request.[[mode]] is not "same-origin" then throw TypeError
+    if Exists(init, "redirect") is true then set request.[[redirect mode]] = init["redirect"]
+    if Exists(init, "integrity") is true then set request.[[integrity metadata]] = init["integrity"]
+    if Exists(init, "keepalive") is true then set request.[[keepalive]] = init["keepalive"]
+    if Exists(init, "method") is true then
+      let method = init["method"]
+      if IsAMethod(method) is false or IsAForbiddenMethod(method) is true then throw TypeError
+      set method = NormalizeAMethod(method)
+      set request.[[method]] = method
+    if Exists(init, "signal") is true then set signal = init["signal"]
+    if Exists(init, "priority") is true then
+      if request.[[internal priority]] is not null then set request.[[internal priority]] = AnInternalPriority(init["priority"], request.[[initiator]], request.[[destination]], request.[[render-blocking]])
+      else set request.[[priority]] = init["priority"]
+    set thisObject.[[request]] = request
+    if signal is not null then let signals = « signal » else let signals = « »
+    set thisObject.[[signal]] = CreateADependentAbortSignal(signals, TheInterface("AbortSignal"), thisObject.[[Realm]])
+    set thisObject.[[headers]] = AHeadersObjectWith(request.[[header list]], "request", thisObject.[[Realm]])
+    if thisObject.[[request]].[[mode]] is "no-cors" then
+      if IsACORSSafelistedMethod(thisObject.[[request]].[[method]]) is false then throw TypeError
+      set thisObject.[[headers]].[[guard]] = "request-no-cors"
+    if not #isEmpty(init) then
+      let headers = ACopyOfHeaders(thisObject.[[headers]])
+      if Exists(init, "headers") is true then set headers = init["headers"]
+      set thisObject.[[headers]].[[header list]] = Emptied(thisObject.[[headers]].[[header list]])
+      if headers is an Object with slot [[Headers]] then
+        for each header in headers.[[header list]] do perform ? AppendAHeaderToHeaders(header[0], header[1], thisObject.[[headers]])
+      else perform ? FillHeaders(thisObject.[[headers]], headers)
+    if input is an Object with slot [[Request]] then let inputBody = input.[[request]].[[body]] else let inputBody = null
+    if (Exists(init, "body") is true and init["body"] is not null or inputBody is not null) and request.[[method]] is one of (`GET`, `HEAD`) then throw TypeError
+    let initBody = null
+    if Exists(init, "body") is true and init["body"] is not null then
+      let bodyWithType = ? ExtractABodyWithTypeFrom(init["body"], request.[[keepalive]])
+      set initBody = bodyWithType.[[body]]
+      let type = bodyWithType.[[type]]
+      if type is not null and HeaderListContains(thisObject.[[headers]].[[header list]], `Content-Type`) is false then perform ? AppendAHeaderToHeaders(`Content-Type`, type, thisObject.[[headers]])
+    if initBody is not null then let inputOrInitBody = initBody else let inputOrInitBody = inputBody
+    if inputOrInitBody is not null and inputOrInitBody.[[source]] is null then
+      if initBody is not null and Exists(init, "duplex") is false then throw TypeError
+      if thisObject.[[request]].[[mode]] is not one of ("same-origin", "cors") then throw TypeError
+      set thisObject.[[request]].[[use-CORS-preflight flag]] = true
+    let finalBody = inputOrInitBody
+    if initBody is null and inputBody is not null then
+      if IsUnusable(inputBody) is true then throw TypeError
+      set finalBody = ? CreateAProxy(inputBody)
+    set thisObject.[[request]].[[body]] = finalBody
+
+clause dom-request-referrer: The `referrer` getter steps are:
+
+  operation get Request.referrer(thisObject)
+    if thisObject.[[request]].[[referrer]] is "no-referrer" then return ""
+    if thisObject.[[request]].[[referrer]] is "client" then return "about:client"
+    return URLSerializer(thisObject.[[request]].[[referrer]])
+
+clause dom-request-clone: The `clone()` method steps are:
+
+  operation Request.clone(thisObject)
+    if IsUnusable(thisObject) is true then throw TypeError
+    let clonedRequest = CloneARequest(thisObject.[[request]])
+    assert thisObject.[[signal]] is not null
+    let clonedSignal = CreateADependentAbortSignal(« thisObject.[[signal]] », TheInterface("AbortSignal"), thisObject.[[Realm]])
+    let clonedRequestObject = CreateARequestObject(clonedRequest, thisObject.[[headers]].[[guard]], clonedSignal, thisObject.[[Realm]])
+    return clonedRequestObject

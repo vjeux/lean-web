@@ -1,0 +1,2104 @@
+# What the words of this text's steps mean here: under each meaning the wordings that say it, with a place for each part ($a) and
+# with the links of the words. The steps are printed back with them, and what is printed is the published text (docs/notation.md,
+# "The dictionary of a text"). `notation web lists` writes this file, and `gen --check` compares it.
+#
+# In a web standard these words of the notation call what the Infra Standard defines (spec-data/infra/): x[i] is ItemAt, set x[i] = v is
+# SetItemAt, x contains i is IsAnItemOf, #isEmpty(x) is HasNoItems, #listLength(x) is SizeOf, #copy(x) is CloneOf, #remove(i, x) is
+# RemoveItem, and for each (k, v) in x goes through PairsOf(x).
+
+[expr]
+""
+  the empty string
+"activateAfter"
+  ⟦*"activateAfter"*⟧(#dom-deferredrequestinit-activateafter)
+"body"
+  ⟦*"body"*⟧(#dom-requestinit-body)
+"cache"
+  ⟦*"cache"*⟧(#dom-requestinit-cache)
+"credentialless"
+  ⟦*"credentialless"*⟧(html#coep-credentialless)
+"credentials"
+  ⟦*"credentials"*⟧(#dom-requestinit-credentials)
+"duplex"
+  ⟦*"duplex"*⟧(#dom-requestinit-duplex)
+"headers"
+  ⟦*"headers"*⟧(#dom-requestinit-headers)
+  ⟦*"headers"*⟧(#dom-responseinit-headers)
+"integrity"
+  ⟦*"integrity"*⟧(#dom-requestinit-integrity)
+"keepalive"
+  ⟦*"keepalive"*⟧(#dom-requestinit-keepalive)
+"method"
+  ⟦*"method"*⟧(#dom-requestinit-method)
+"mode"
+  ⟦*"mode"*⟧(#dom-requestinit-mode)
+"priority"
+  ⟦*"priority"*⟧(#dom-requestinit-priority)
+"redirect"
+  ⟦*"redirect"*⟧(#dom-requestinit-redirect)
+"referrer"
+  ⟦*"referrer"*⟧(#dom-requestinit-referrer)
+"referrerPolicy"
+  ⟦*"referrerPolicy"*⟧(#dom-requestinit-referrerpolicy)
+"require-corp"
+  ⟦*"require-corp"*⟧(html#coep-require-corp)
+"signal"
+  ⟦*"signal"*⟧(#dom-requestinit-signal)
+"status"
+  ⟦*"status"*⟧(#dom-responseinit-status)
+"statusText"
+  ⟦*"statusText"*⟧(#dom-responseinit-statustext)
+"unsafe-none"
+  ⟦*"unsafe-none"*⟧(html#coep-unsafe-none)
+"window"
+  ⟦*"window"*⟧(#dom-requestinit-window)
+#copy($a)
+  a clone of $a
+  a copy of $a
+  a ⟦clone⟧(infra#list-clone) of $a
+#currentRealm()
+  the ⟦current realm⟧(ecma262#current-realm)
+#exception()
+  that exception
+#listLength($a)
+  $a's ⟦size⟧(infra#list-size)
+#newError(~TypeError~)
+  a ⟦`TypeError`⟧(webidl#exceptiondef-typeerror)
+$a * 1024
+  $a kibibytes
+$a + $b
+  $a + $b
+  the sum of $a and $b
+$a - $b
+  $a − $b
+$a.[[ALPN negotiated protocol]]
+  $a's ⟦ALPN negotiated protocol⟧(#connection-timing-info-alpn-negotiated-protocol)
+$a.[[API base URL]]
+  $a's ⟦API base URL⟧(html#api-base-url)
+$a.[[MIME type]]
+  $a's ⟦MIME type⟧(#data-url-struct-mime-type)
+$a.[[Realm]]
+  $a's ⟦relevant realm⟧(html#concept-relevant-realm)
+$a.[[Realm]].[[GlobalObject]]
+  $a's ⟦relevant global object⟧(html#concept-relevant-global)
+$a.[[Realm]].[[HostDefined]]
+  $a's ⟦relevant settings object⟧(html#relevant-settings-object)
+$a.[[URL list]]
+  $a's ⟦URL list⟧(#concept-request-url-list)
+$a.[[URL]]
+  $a's ⟦URL⟧(#concept-request-url)
+$a.[[abort reason]]
+  $a's ⟦abort reason⟧(dom#abortsignal-abort-reason)
+$a.[[associated Document]]
+  $a's ⟦associated document⟧(html#concept-document-window)
+$a.[[blob URL entry]]
+  $a's ⟦blob URL entry⟧(url#concept-url-blob-entry)
+$a.[[body]]
+  $a's ⟦body⟧(#body-with-type-body)
+  $a's ⟦body⟧(#concept-body)
+  $a's ⟦body⟧(#concept-request-body)
+  the ⟦body⟧(#body-with-type-body) of $a
+$a.[[cache mode]]
+  $a's ⟦cache mode⟧(#concept-request-cache-mode)
+$a.[[client]]
+  $a's ⟦client⟧(#concept-request-client)
+$a.[[connection end time]]
+  $a's ⟦connection end time⟧(#connection-timing-info-connection-end-time)
+$a.[[connection start time]]
+  $a's ⟦connection start time⟧(#connection-timing-info-connection-start-time)
+$a.[[content encoding]]
+  $a's ⟦content encoding⟧(#response-body-info-content-encoding)
+$a.[[content type]]
+  $a's ⟦content type⟧(#response-body-info-content-type)
+$a.[[controller]]
+  $a's ⟦controller⟧(#fetch-params-controller)
+$a.[[credentials mode]]
+  $a's ⟦credentials mode⟧(#concept-request-credentials-mode)
+$a.[[cross-origin isolated capability]]
+  $a's ⟦cross-origin isolated capability⟧(#fetch-params-cross-origin-isolated-capability)
+  $a's ⟦cross-origin isolated capability⟧(html#concept-settings-object-cross-origin-isolated-capability)
+$a.[[deferred fetch records]]
+  $a's ⟦deferred fetch records⟧(#fetch-group-deferred-fetch-records)
+$a.[[destination]]
+  $a's ⟦destination⟧(#concept-request-destination)
+$a.[[domain lookup end time]]
+  $a's ⟦domain lookup end time⟧(#connection-timing-info-domain-lookup-end-time)
+$a.[[domain lookup start time]]
+  $a's ⟦domain lookup start time⟧(#connection-timing-info-domain-lookup-start-time)
+$a.[[done flag]]
+  $a's ⟦done flag⟧(#done-flag)
+$a.[[embedder policy]]
+  $a's ⟦embedder policy⟧(html#policy-container-embedder-policy)
+$a.[[end time]]
+  $a's ⟦end time⟧(#fetch-timing-info-end-time)
+$a.[[fetch records]]
+  $a's ⟦fetch records⟧(#concept-fetch-record)
+$a.[[final connection timing info]]
+  $a's ⟦final connection timing info⟧(#fetch-timing-info-final-connection-timing-info)
+$a.[[final network-request start time]]
+  $a's ⟦final network-request start time⟧(#fetch-timing-info-final-network-request-start-time)
+$a.[[final network-response start time]]
+  $a's ⟦final network-response start time⟧(#fetch-timing-info-final-network-response-start-time)
+$a.[[final service worker start time]]
+  $a's ⟦final service worker start time⟧(#fetch-timing-info-final-service-worker-start-time)
+$a.[[first interim network-response start time]]
+  $a's ⟦first interim network-response start time⟧(#fetch-timing-info-first-interim-network-response-start-time)
+$a.[[fragment]]
+  $a's ⟦fragment⟧(url#concept-url-fragment)
+$a.[[full timing info]]
+  $a's ⟦full timing info⟧(#fetch-controller-full-timing-info)
+$a.[[guard]]
+  $a's ⟦guard⟧(#concept-headers-guard)
+$a.[[has cross-site ancestor]]
+  $a's ⟦has cross-site ancestor⟧(html#concept-settings-object-has-cross-site-ancestor)
+$a.[[header list]]
+  $a's ⟦header list⟧(#concept-headers-header-list)
+  $a's ⟦header list⟧(#concept-request-header-list)
+  $a's ⟦headers list⟧(#concept-request-header-list)
+$a.[[headers]]
+  $a's ⟦headers⟧(#request-headers)
+  $a's ⟦headers⟧(#response-headers)
+$a.[[history-navigation flag]]
+  $a's ⟦history-navigation flag⟧(#concept-request-history-navigation-flag)
+$a.[[host]]
+  $a's ⟦host⟧(html#concept-origin-host)
+$a.[[initiator type]]
+  $a's ⟦initiator type⟧(#request-initiator-type)
+$a.[[integrity metadata]]
+  $a's ⟦integrity metadata⟧(#concept-request-integrity-metadata)
+$a.[[invoke state]]
+  $a's ⟦invoke state⟧(#deferred-fetch-record-invoke-state)
+$a.[[keepalive]]
+  $a's ⟦keepalive⟧(#request-keepalive-flag)
+$a.[[length]]
+  $a's ⟦length⟧(#concept-body-total-bytes)
+$a.[[list]]
+  $a's ⟦list⟧(url#concept-urlsearchparams-list)
+$a.[[method]]
+  $a's ⟦method⟧(#concept-request-method)
+$a.[[mode]]
+  $a's ⟦mode⟧(#concept-request-mode)
+$a.[[navigation timing allow values list]]
+  $a's ⟦navigation timing allow values list⟧(#request-navigation-timing-allow-values-list)
+$a.[[next manual redirect steps]]
+  $a's ⟦next manual redirect steps⟧(#fetch-controller-next-manual-redirect-steps)
+$a.[[node document]]
+  $a's ⟦node document⟧(dom#concept-node-document)
+$a.[[notify invoked]]
+  $a's ⟦notify invoked⟧(#deferred-fetch-record-notify-invoked)
+$a.[[origin]]
+  $a's ⟦origin⟧(#concept-request-origin)
+  $a's ⟦origin⟧(html#concept-settings-object-origin)
+$a.[[parameters]]
+  $a's ⟦parameters⟧(mimesniff#parameters)
+$a.[[policy container]]
+  $a's ⟦policy container⟧(#concept-request-policy-container)
+  $a's ⟦policy container⟧(html#concept-settings-object-policy-container)
+$a.[[port]]
+  $a's ⟦port⟧(url#concept-url-port)
+$a.[[post-redirect start time]]
+  $a's ⟦post-redirect start time⟧(#fetch-timing-info-post-redirect-start-time)
+$a.[[preloaded response candidate]]
+  $a's ⟦preloaded response candidate⟧(#fetch-params-preloaded-response-candidate)
+$a.[[prevent no-cache cache-control header modification flag]]
+  $a's ⟦prevent no-cache cache-control header modification flag⟧(#no-cache-prevent-cache-control)
+$a.[[priority]]
+  $a's ⟦priority⟧(#request-priority)
+$a.[[process early hints response]]
+  $a's ⟦process early hints response⟧(#fetch-params-process-early-hints-response)
+$a.[[process request body chunk length]]
+  $a's ⟦process request body chunk length⟧(#fetch-params-process-request-body)
+$a.[[process request end-of-body]]
+  $a's ⟦process request end-of-body⟧(#fetch-params-process-request-end-of-body)
+$a.[[process response consume body]]
+  $a's ⟦process response consume body⟧(#fetch-params-process-response-consume-body)
+$a.[[process response end-of-body]]
+  $a's ⟦process response end-of-body⟧(#fetch-params-process-response-end-of-body)
+$a.[[process response]]
+  $a's ⟦process response⟧(#fetch-params-process-response)
+$a.[[redirect count]]
+  $a's ⟦redirect count⟧(#concept-request-redirect-count)
+$a.[[redirect mode]]
+  $a's ⟦redirect mode⟧(#concept-request-redirect-mode)
+$a.[[redirect start time]]
+  $a's ⟦redirect start time⟧(#fetch-timing-info-redirect-start-time)
+$a.[[referrer policy]]
+  $a's ⟦referrer policy⟧(#concept-request-referrer-policy)
+  $a's ⟦referrer policy⟧(html#policy-container-referrer-policy)
+$a.[[referrer]]
+  $a's ⟦referrer⟧(#concept-request-referrer)
+$a.[[reload-navigation flag]]
+  $a's ⟦reload-navigation flag⟧(#concept-request-reload-navigation-flag)
+$a.[[report timing steps]]
+  $a's ⟦report timing steps⟧(#fetch-controller-report-timing-steps)
+$a.[[request]]
+  $a' ⟦request⟧(#fetch-params-request)
+  $a's ⟦request⟧(#concept-fetch-record-request)
+  $a's ⟦request⟧(#concept-request-request)
+  $a's ⟦request⟧(#deferred-fetch-record-request)
+  $a's ⟦request⟧(#fetch-params-request)
+$a.[[reserved client]]
+  $a's ⟦reserved client⟧(#concept-request-reserved-client)
+$a.[[reserved deferred-fetch quota]]
+  $a's ⟦reserved deferred-fetch quota⟧(#reserved-deferred-fetch-quota)
+$a.[[response tainting]]
+  $a's ⟦response tainting⟧(#concept-request-response-tainting)
+$a.[[response]]
+  $a's ⟦response⟧(#concept-response-response)
+$a.[[scheme]]
+  $a's ⟦scheme⟧(url#concept-url-scheme)
+$a.[[serialized abort reason]]
+  $a's ⟦serialized abort reason⟧(#fetch-controller-serialized-abort-reason)
+$a.[[service worker timing info]]
+  $a's ⟦service worker timing info⟧(#fetch-timing-info-service-worker-timing-info)
+$a.[[service-workers mode]]
+  $a's ⟦service-workers mode⟧(#request-service-workers-mode)
+$a.[[signal]]
+  $a's ⟦signal⟧(#request-signal)
+$a.[[size]]
+  $a's ⟦`size`⟧(file-api#dfn-size)
+$a.[[source]]
+  $a's ⟦source⟧(#concept-body-source)
+$a.[[start time]]
+  $a's ⟦start time⟧(#fetch-timing-info-start-time)
+$a.[[state]]
+  $a's ⟦state⟧(#fetch-controller-state)
+$a.[[status]]
+  $a's ⟦status⟧(#concept-response-status)
+$a.[[stream]]
+  $a's ⟦stream⟧(#concept-body-stream)
+$a.[[task destination]]
+  $a's ⟦task destination⟧(#fetch-params-task-destination)
+$a.[[timing allow failed flag]]
+  $a's ⟦timing allow failed flag⟧(#timing-allow-failed)
+$a.[[timing info]]
+  $a's ⟦timing info⟧(#concept-connection-timing-info)
+  $a's ⟦timing info⟧(#fetch-params-timing-info)
+$a.[[top-level creation URL]]
+  $a's ⟦top-level creation URL⟧(html#concept-environment-top-level-creation-url)
+$a.[[top-level navigation initiator origin]]
+  $a's ⟦top-level navigation initiator origin⟧(#request-top-level-navigation-initiator-origin)
+$a.[[top-level origin]]
+  $a's ⟦top-level origin⟧(html#concept-environment-top-level-origin)
+$a.[[traversable for user prompts]]
+  $a's ⟦traversable for user prompts⟧(#concept-request-window)
+$a.[[type]]
+  $a's ⟦`type`⟧(file-api#dfn-type)
+  $a's ⟦type⟧(#body-with-type-type)
+$a.[[use-CORS-preflight flag]]
+  $a's ⟦use-CORS-preflight flag⟧(#use-cors-preflight-flag)
+$a.[[use-URL-credentials flag]]
+  $a's ⟦use-URL-credentials flag⟧(#concept-request-use-url-credentials-flag)
+$a.[[value]]
+  $a's ⟦value⟧(html#embedder-policy-value-2)
+$a.[[webDriver id]]
+  $a's ⟦WebDriver id⟧(#concept-webdriver-id)
+$a[$b]
+  $a[$b]
+$a[0]
+  $a's ⟦name⟧(#concept-header-name)
+  $a[0]
+$a[1]
+  $a's ⟦value⟧(#concept-header-value)
+  $a[1]
+0x2D
+  0x2D (-)
+0x2F
+  0x2F (/)
+<U+0022 (")>
+  U+0022 (")
+<U+002C (,)>
+  U+002C (,)
+<U+002D (-)>
+  U+002D (-)
+<U+003D (=)>
+  U+003D (=)
+<U+005C (\)>
+  U+005C (\)
+? ANewPromise(#currentRealm())
+  ⟦a new promise⟧(webidl#a-new-promise)
+? CORSPreflightFetch($a)
+  the result of running ⟦CORS-preflight fetch⟧(#cors-preflight-fetch-0) given $a
+? CreateAProxy($a)
+  the result of ⟦creating a proxy⟧(streams#readablestream-create-a-proxy) for $a
+? ExtractABodyWithTypeFrom($a)
+  the result of ⟦extracting⟧(#concept-bodyinit-extract) $a
+? ExtractABodyWithTypeFrom($a, $b)
+  the result of ⟦extracting⟧(#concept-bodyinit-extract) $a, with ⟦keepalive⟧(#keepalive) set to $b
+? GetACopyOfTheBytesHeldByTheBufferSource($a)
+  a ⟦copy of⟧(webidl#dfn-get-buffer-source-copy) $a
+? HTTPFetch($a)
+  the result of running ⟦HTTP fetch⟧(#concept-http-fetch) given $a
+? HTTPNetworkFetch($a, $b, $c)
+  the result of running ⟦HTTP-network fetch⟧(#concept-http-network-fetch) given $a, $b, and $c
+? HTTPNetworkOrCacheFetch($a)
+  the result of running ⟦HTTP-network-or-cache fetch⟧(#concept-http-network-or-cache-fetch) given $a
+? HTTPNetworkOrCacheFetch($a, $b)
+  the result of running ⟦HTTP-network-or-cache fetch⟧(#concept-http-network-or-cache-fetch) given $a and $b
+? HTTPNetworkOrCacheFetch($a, $b, $c)
+  the result of running ⟦HTTP-network-or-cache fetch⟧(#concept-http-network-or-cache-fetch) given $a, $b, and $c
+? HTTPRedirectFetch($a, $b)
+  the result of running ⟦HTTP-redirect fetch⟧(#concept-http-redirect-fetch) given $a and $b
+? HandleFetch($a, $b, $c)
+  the result of invoking ⟦handle fetch⟧(service-workers#handle-fetch) for $a, with $b and $c
+? MainFetch($a, $b)
+  the result of running ⟦main fetch⟧(#concept-main-fetch) given $a and $b
+? SafelyExtract($a)
+  the result of ⟦safely extracting⟧(#bodyinit-safely-extract) $a
+ANetworkError()
+  a new ⟦network error⟧(#concept-network-error)
+  a ⟦network error⟧(#concept-network-error)
+ApplicationXWwwFormUrlencodedParser($a)
+  the result of ⟦parsing⟧(url#concept-urlencoded-parser) $a
+ApplicationXWwwFormUrlencodedSerializer($a)
+  the result of running the ⟦`application/x-www-form-urlencoded` serializer⟧(url#concept-urlencoded-serializer) with $a
+AppropriateNetworkError($a)
+  the ⟦appropriate network error⟧(#appropriate-network-error) for $a
+AvailableDeferredFetchQuota($a, $b)
+  the ⟦available deferred-fetch quota⟧(#available-deferred-fetch-quota) given $a and $b
+BuildAContentRange($a, $b, $c)
+  the result of invoking ⟦build a content range⟧(#build-a-content-range) given $a, $b, and $c
+ByteLowercase($a)
+  the result of ⟦byte-lowercasing⟧(infra#byte-lowercase) $a
+ByteSequenceLength($a)
+  $a's ⟦length⟧(infra#byte-sequence-length)
+ByteSequenceOf(« »)
+  an empty ⟦byte sequence⟧(infra#byte-sequence)
+CORSUnsafeRequestHeaderNames($a)
+  the ⟦CORS-unsafe request-header names⟧(#cors-unsafe-request-header-names) with $a
+ClampAndCoarsenConnectionTimingInfo($a, $b, $c)
+  the result of calling ⟦clamp and coarsen connection timing info⟧(#clamp-and-coarsen-connection-timing-info) with $a, $b, and $c
+CloneABody($a)
+  the result of ⟦cloning⟧(#concept-body-clone) $a
+CloneAPolicyContainer($a)
+  a ⟦clone⟧(html#clone-a-policy-container) of $a
+CloneARequest($a)
+  a ⟦clone⟧(#concept-request-clone) of $a
+  the result of ⟦cloning⟧(#concept-request-clone) $a
+CloneAResponse($a)
+  the result of ⟦cloning⟧(#concept-response-clone) $a
+CoarsenTime($a, $b)
+  the result of ⟦coarsen time⟧(hr-time#dfn-coarsen-time) given $a and $b
+CoarsenedSharedCurrentTime($a)
+  the ⟦coarsened shared current time⟧(hr-time#dfn-coarsened-shared-current-time) given $a
+CodePointAtPosition($a, $b)
+  the ⟦code point⟧(infra#code-point) at $a within $b
+CollectASequenceOfCodePoints($a, $b, $c)
+  the result of ⟦collecting a sequence of code points⟧(infra#collect-a-sequence-of-code-points) $a from $b, given $c
+  the result of ⟦collecting a sequence of code points⟧(infra#collect-a-sequence-of-code-points) $a, from $b given $c
+CollectAnHTTPQuotedString($a, $b)
+  the result of ⟦collecting an HTTP quoted string⟧(#collect-an-http-quoted-string) from $a, given $b
+ConsumeAPreloadedResource($a, $b, $c, $d, $e, $f, $g)
+  the result of invoking ⟦consume a preloaded resource⟧(html#consume-a-preloaded-resource) for $a, given $b, $c, $d, $e, $f, and $g
+ConvertHeaderNamesToASortedLowercaseSet($a)
+  the result of ⟦convert header names to a sorted-lowercase set⟧(#convert-header-names-to-a-sorted-lowercase-set) with $a
+CreateADependentAbortSignal($a, $b, $c)
+  the result of ⟦creating a dependent abort signal⟧(dom#create-a-dependent-abort-signal) from $a, using $b and $c
+CreateARequestObject($a, $b, $c, $d)
+  the result of ⟦creating⟧(#request-create) a ⟦`Request`⟧(#request) object, given $a, $b, $c and $d
+CreateAResponseObject($a, $b, $c)
+  the result of ⟦creating⟧(#response-create) a ⟦`Response`⟧(#response) object, given $a, $b, and $c
+CreateAnOpaqueTimingInfo($a)
+  the result of ⟦creating an opaque timing info⟧(#create-an-opaque-timing-info) for $a
+CurrentURL($a)
+  $a's ⟦current URL⟧(#concept-request-current-url)
+DataURLProcessor($a)
+  the result of running the ⟦`data:` URL processor⟧(#data-url-processor) on $a
+DeferredFetchControlDocument($a)
+  $a's ⟦deferred-fetch control document⟧(#deferred-fetch-control-document)
+DeserializeASerializedAbortReason($a, $b)
+  the result of ⟦deserialize a serialized abort reason⟧(#deserialize-a-serialized-abort-reason) given $a and $b
+DetermineTheEnvironment($a)
+  the result of ⟦determining the environment⟧(#request-determine-the-environment) given $a
+DetermineTheHTTPCachePartition($a)
+  the result of ⟦determining the HTTP cache partition⟧(#determine-the-http-cache-partition), given $a
+DetermineTheNetworkPartitionKey($a)
+  the result of ⟦determining the network partition key⟧(#determine-the-network-partition-key) given $a
+DetermineTheNetworkPartitionKeyInFetch($a)
+  the result of ⟦determining the network partition key⟧(#request-determine-the-network-partition-key) given $a
+DetermineTheSameSiteMode($a)
+  the result of ⟦determine the same-site mode⟧(#determine-the-same-site-mode) for $a
+  the result of ⟦determining the same-site mode⟧(#determine-the-same-site-mode) for $a
+Essence($a)
+  $a's ⟦essence⟧(mimesniff#mime-type-essence)
+ExtractAMIMEType($a)
+  the result of ⟦extracting a MIME type⟧(#concept-header-extract-mime-type) from $a
+ExtractHeaderListValues($a, $b)
+  the result of ⟦extracting header list values⟧(#extract-header-list-values) given $a and $b
+ForgivingBase64Decode($a)
+  the ⟦forgiving-base64 decode⟧(infra#forgiving-base64-decode) of $a
+GenerateARandomUUID()
+  the result of ⟦generating a random UUID⟧(webcrypto-2#dfn-generate-a-random-uuid)
+GetAHeader($a, $b)
+  the result of ⟦getting⟧(#concept-header-list-get) $a from $b
+GetAReader($a)
+  the result of ⟦getting a reader⟧(streams#readablestream-get-a-reader) for $a
+GetAnEncoding($a)
+  the result of ⟦getting an encoding⟧(encoding#concept-encoding-get) from $a
+GetDecodeAndSplit($a, $b)
+  the result of ⟦getting, decoding, and splitting⟧(#concept-header-list-get-decode-split) $a from $b
+GetDecodeAndSplitAValue($a)
+  the result of ⟦getting, decoding, and splitting⟧(#header-value-get-decode-and-split) $a
+GetTheMIMEType($a)
+  the result of ⟦get the MIME type⟧(#concept-body-mime-type) with $a
+GlobalObjectOf($a)
+  $a's ⟦global object⟧(html#concept-settings-object-global)
+HandleContentCodings($a, $b)
+  the result of ⟦handling content codings⟧(#handle-content-codings) given $a and $b
+InternalResponse($a)
+  $a's ⟦internal response⟧(#concept-internal-response)
+IsomorphicDecode($a)
+  the result of ⟦isomorphic decoding⟧(infra#isomorphic-decode) $a
+  the ⟦isomorphic decode⟧(infra#isomorphic-decode) of $a
+  the ⟦isomorphic decoding⟧(infra#isomorphic-decode) of $a
+IsomorphicEncode($a)
+  $a, ⟦isomorphic encoded⟧(infra#isomorphic-encode)
+  the ⟦isomorphic encoding⟧(infra#isomorphic-encode) of $a
+IsomorphicEncode(SerializedInteger($a))
+  $a, ⟦serialized⟧(#serialize-an-integer) and ⟦isomorphic encoded⟧(infra#isomorphic-encode)
+MinimizeASupportedMIMEType($a)
+  the result of ⟦minimizing a supported MIME type⟧(mimesniff#minimize-a-supported-mime-type) given $a
+Navigable($a)
+  $a's ⟦navigable⟧(html#window-navigable)
+NewDOMException("AbortError")
+  an ⟦*"AbortError"*⟧(webidl#aborterror) ⟦`DOMException`⟧(webidl#idl-DOMException)
+NewObject(TheInterface("ReadableStream"))
+  a ⟦new⟧(webidl#new) ⟦`ReadableStream`⟧(streams#readablestream)
+NewObject(TheInterface("ReadableStream"), $a)
+  a new ⟦`ReadableStream`⟧(streams#readablestream) in $a
+NewObject(TheInterface("Request"), $a)
+  a ⟦new⟧(webidl#new) ⟦`Request`⟧(#request) object with $a
+NewObject(TheInterface("TextDecoderStream"), $a)
+  a new ⟦`TextDecoderStream`⟧(encoding#textdecoderstream) object in $a
+NewObject(TheInterface("TransformStream"))
+  a new ⟦`TransformStream`⟧(streams#transformstream)
+NewObjectWith(TheInterface("FormData"), Record { [[entry list]]: $a })
+  a new ⟦`FormData`⟧(xhr#formdata) object whose ⟦entry list⟧(xhr#concept-formdata-entry-list) is $a
+NewPosition($a)
+  a ⟦position variable⟧(infra#string-position-variable) for $a, initially pointing at the start of $a
+NodeNavigable($a)
+  $a's ⟦node navigable⟧(html#node-navigable)
+NoneOf(« $a, $b »)
+  that are not $a or $b
+ObtainABlobObject($a, $b)
+  the result of ⟦obtaining a blob object⟧(file-api#blob-url-obtain-object) given $a and $b
+ObtainAConnection($a, $b, $c, $d)
+  the result of ⟦obtaining a connection⟧(#concept-connection-obtain), given $a, $b, $c, and $d
+ObtainASite($a)
+  the result of ⟦obtaining a site⟧(html#obtain-a-site), given $a
+ObtainAWebSocketConnection($a)
+  the result of ⟦obtaining a WebSocket connection⟧(websockets#concept-websocket-connection-obtain), given $a
+ObtainAWebTransportConnection($a, $b)
+  the result of ⟦obtaining a WebTransport connection⟧(webtransport#obtain-a-webtransport-connection), given $a and $b
+OneOf(« $a »)
+  that are $a
+OriginOfURL($a)
+  $a's ⟦origin⟧(url#concept-url-origin)
+OverrideFetch($a, $b)
+  the result of running ⟦override fetch⟧(#concept-override-fetch) given $a and $b
+OverrideFetch($a, $b, $c)
+  the result of running ⟦override fetch⟧(#concept-override-fetch) given $a, $b, and $c
+ParseAMIMEType($a)
+  the result of ⟦parsing⟧(mimesniff#parse-a-mime-type) $a
+ParseASingleRangeHeaderValue($a, $b)
+  the result of ⟦parsing a single range header value⟧(#simple-range-header-value) given $a and $b
+PercentDecodeAScalarValueString($a)
+  the ⟦percent-decoding⟧(url#string-percent-decode) of $a
+RedirectTaint($a)
+  $a's ⟦redirect-taint⟧(#concept-request-tainted-origin)
+RelativeHighResolutionTime($a, $b)
+  the ⟦relative high resolution time⟧(hr-time#dfn-relative-high-resolution-time) given $a and $b
+ResolveAnOrigin($a, $b)
+  the result of running ⟦resolve an origin⟧(#resolve-an-origin) given $a and $b
+SerializeAMIMETypeToBytes($a)
+  $a, ⟦serialized⟧(mimesniff#serialize-a-mime-type-to-bytes)
+SerializeAResponseURLForReporting($a)
+  the result of ⟦serializing a response URL for reporting⟧(#serialize-a-response-url-for-reporting) with $a
+SerializingARequestOrigin($a)
+  the result of ⟦serializing a request origin⟧(#serializing-a-request-origin) with $a
+SliceBlob($a, $b, $c, $d)
+  the result of invoking ⟦slice blob⟧(file-api#slice-blob) given $a, $b, $c, and $d
+StartANewParallelQueue()
+  the result of ⟦starting a new parallel queue⟧(html#starting-a-new-parallel-queue)
+StringLength($a)
+  the ⟦length⟧(infra#string-length) of $a
+StructuredSerialize($a)
+  ⟦StructuredSerialize⟧(html#structuredserialize)($a)
+TheBodyOf($a)
+  $a's ⟦body⟧(#concept-body-body)
+TheFetchGroupOf($a)
+  $a's ⟦fetch group⟧(#environment-settings-object-fetch-group)
+TheInterface("AbortSignal")
+  ⟦`AbortSignal`⟧(dom#abortsignal)
+TheResponseThatHas($a, "URL list").[[URL list]]
+  $a's ⟦URL list⟧(#concept-response-url-list)
+TheResponseThatHas($a, "aborted flag").[[aborted flag]]
+  $a's ⟦aborted flag⟧(#concept-response-aborted)
+TheResponseThatHas($a, "body info").[[body info]]
+  $a's ⟦body info⟧(#concept-response-body-info)
+TheResponseThatHas($a, "body").[[body]]
+  $a's ⟦body⟧(#concept-response-body)
+TheResponseThatHas($a, "cache state").[[cache state]]
+  $a's ⟦cache state⟧(#concept-response-cache-state)
+TheResponseThatHas($a, "header list").[[header list]]
+  $a's ⟦header list⟧(#concept-response-header-list)
+  $a's ⟦headers list⟧(#concept-response-header-list)
+TheResponseThatHas($a, "navigation timing allow values list").[[navigation timing allow values list]]
+  $a's ⟦navigation timing allow values list⟧(#response-navigation-timing-allow-values-list)
+TheResponseThatHas($a, "range-requested flag").[[range-requested flag]]
+  $a's ⟦range-requested flag⟧(#concept-response-range-requested-flag)
+TheResponseThatHas($a, "redirect taint").[[redirect taint]]
+  $a's ⟦redirect taint⟧(#response-redirect-taint)
+TheResponseThatHas($a, "request-includes-credentials").[[request-includes-credentials]]
+  $a's ⟦request-includes-credentials⟧(#response-request-includes-credentials)
+TheResponseThatHas($a, "service worker timing info").[[service worker timing info]]
+  $a's ⟦service worker timing info⟧(#response-service-worker-timing-info)
+TheResponseThatHas($a, "status message").[[status message]]
+  $a's ⟦status message⟧(#concept-response-status-message)
+TheResponseThatHas($a, "status").[[status]]
+  $a's ⟦status⟧(#concept-response-status)
+TheResponseThatHas($a, "timing allow passed flag").[[timing allow passed flag]]
+  $a's ⟦timing allow passed flag⟧(#concept-response-timing-allow-passed)
+TheResponseThatHas($a, "type").[[type]]
+  $a's ⟦type⟧(#concept-response-type)
+TotalRequestLength($a)
+  $a's ⟦total request length⟧(#total-request-length)
+  the ⟦total request length⟧(#total-request-length) of $a
+TraversableNavigable($a)
+  $a's ⟦traversable navigable⟧(html#nav-traversable)
+URLOfAResponse($a)
+  $a's ⟦URL⟧(#concept-response-url)
+URLParser($a, $b)
+  the result of ⟦parsing⟧(url#concept-url-parser) $a with $b
+URLPathSerializer($a)
+  the ⟦URL path serialization⟧(url#url-path-serializer) of $a
+URLSerializer($a)
+  $a, ⟦serialized⟧(url#concept-url-serializer)
+URLSerializer($a, $b)
+  $a, ⟦serialized⟧(url#concept-url-serializer) with ⟦exclude fragment⟧(url#url-serializer-exclude-fragment) set to $b
+  the ⟦serialization⟧(url#concept-url-serializer) of $a with ⟦exclude fragment⟧(url#url-serializer-exclude-fragment) set to $b
+UTF8Encode($a)
+  the ⟦UTF-8 encoding⟧(encoding#utf-8-encode) of $a
+UnsafeSharedCurrentTime()
+  the ⟦unsafe shared current time⟧(hr-time#dfn-unsafe-shared-current-time)
+WebDriverBiDiEmulatedLanguage($a)
+  the ⟦WebDriver BiDi emulated language⟧(webdriver-bidi#webdriver-bidi-emulated-language) for $a
+WebDriverBiDiEmulatedUserAgent($a)
+  the ⟦WebDriver BiDi emulated User-Agent⟧(webdriver-bidi#webdriver-bidi-emulated-user-agent) for $a
+`*/*`
+  ``*/*``
+`*`
+  ``*``
+`0`
+  ``0``
+`Accept-Encoding`
+  ``Accept-Encoding``
+`Accept-Language`
+  ``Accept-Language``
+`Accept`
+  ``Accept``
+`Access-Control-Allow-Credentials`
+  ⟦``Access-Control-Allow-Credentials``⟧(#http-access-control-allow-credentials)
+`Access-Control-Allow-Headers`
+  ⟦``Access-Control-Allow-Headers``⟧(#http-access-control-allow-headers)
+`Access-Control-Allow-Methods`
+  ⟦``Access-Control-Allow-Methods``⟧(#http-access-control-allow-methods)
+`Access-Control-Allow-Origin`
+  ⟦``Access-Control-Allow-Origin``⟧(#http-access-control-allow-origin)
+`Access-Control-Expose-Headers`
+  ⟦``Access-Control-Expose-Headers``⟧(#http-access-control-expose-headers)
+`Access-Control-Max-Age`
+  ⟦``Access-Control-Max-Age``⟧(#http-access-control-max-age)
+`Access-Control-Request-Headers`
+  ⟦``Access-Control-Request-Headers``⟧(#http-access-control-request-headers)
+`Access-Control-Request-Method`
+  ⟦``Access-Control-Request-Method``⟧(#http-access-control-request-method)
+`Authorization`
+  ``Authorization``
+`Cache-Control`
+  ``Cache-Control``
+`Content-Encoding`
+  ``Content-Encoding``
+`Content-Length`
+  ``Content-Length``
+`Content-Range`
+  ``Content-Range``
+`Content-Type`
+  ``Content-Type``
+`Cookie`
+  ``Cookie``
+`Cross-Origin-Resource-Policy`
+  ⟦``Cross-Origin-Resource-Policy``⟧(#http-cross-origin-resource-policy)
+`ETag`
+  ``ETag``
+`GET`
+  ``GET``
+`HEAD`
+  ``HEAD``
+`If-Modified-Since`
+  ``If-Modified-Since``
+`If-None-Match`
+  ``If-None-Match``
+`Last-Modified`
+  ``Last-Modified``
+`Location`
+  ``Location``
+`OK`
+  ``OK``
+`Origin`
+  ``Origin``
+`POST`
+  ``POST``
+`PUT`
+  ``PUT``
+`Partial Content`
+  ``Partial Content``
+`Pragma`
+  ``Pragma``
+`Range`
+  ``Range``
+`Referer`
+  ``Referer``
+`Set-Cookie`
+  ``Set-Cookie``
+`Timing-Allow-Origin`
+  ``Timing-Allow-Origin``
+`User-Agent`
+  ``User-Agent``
+`X-Content-Type-Options`
+  ⟦``X-Content-Type-Options``⟧(#http-x-content-type-options)
+`application/x-www-form-urlencoded;charset=UTF-8`
+  ``application/x-www-form-urlencoded;charset=UTF-8``
+`bytes `
+  ``bytes ``
+`bytes=`
+  ``bytes=``
+`cross-origin`
+  ``cross-origin``
+`identity`
+  ``identity``
+`max-age=0`
+  ``max-age=0``
+`no-cache`
+  ``no-cache``
+`null`
+  ``null``
+`same-origin`
+  ``same-origin``
+`same-site`
+  ``same-site``
+`set-cookie`
+  ``set-cookie``
+`text/plain;charset=UTF-8`
+  ``text/plain;charset=UTF-8``
+`true`
+  ``true``
+closure($a)
+  the following steps given _$a_ (a ⟦global object⟧(html#global-object))
+closure()
+  these steps
+false
+  false
+new body { [[stream]]: $a }
+  a new ⟦body⟧(#concept-body) whose ⟦stream⟧(#concept-body-stream) is $a
+new body { [[stream]]: $a, [[source]]: $b, [[length]]: $c }
+  a ⟦body⟧(#concept-body) whose ⟦stream⟧(#concept-body-stream) is $a, ⟦source⟧(#concept-body-source) is $b, and ⟦length⟧(#concept-body-total-bytes) is $c
+new connection timing info { [[domain lookup start time]]: $a, [[domain lookup end time]]: $a, [[connection start time]]: $a, [[connection end time]]: $a, [[secure connection start time]]: $a, [[ALPN negotiated protocol]]: $b }
+  a new ⟦connection timing info⟧(#connection-timing-info) whose ⟦domain lookup start time⟧(#connection-timing-info-domain-lookup-start-time) is $a, ⟦domain lookup end time⟧(#connection-timing-info-domain-lookup-end-time) is $a, ⟦connection start time⟧(#connection-timing-info-connection-start-time) is $a, ⟦connection end time⟧(#connection-timing-info-connection-end-time) is $a, ⟦secure connection start time⟧(#connection-timing-info-secure-connection-start-time) is $a, and ⟦ALPN negotiated protocol⟧(#connection-timing-info-alpn-negotiated-protocol) is $b
+new connection timing info { [[domain lookup start time]]: $a, [[domain lookup end time]]: $b, [[connection start time]]: $c, [[connection end time]]: $d, [[secure connection start time]]: $d, [[ALPN negotiated protocol]]: $e }
+  a new ⟦connection timing info⟧(#connection-timing-info) whose ⟦domain lookup start time⟧(#connection-timing-info-domain-lookup-start-time) is $a, ⟦domain lookup end time⟧(#connection-timing-info-domain-lookup-end-time) is $b, ⟦connection start time⟧(#connection-timing-info-connection-start-time) is $c, ⟦connection end time⟧(#connection-timing-info-connection-end-time) is $d, ⟦secure connection start time⟧(#connection-timing-info-secure-connection-start-time) is $d, and ⟦ALPN negotiated protocol⟧(#connection-timing-info-alpn-negotiated-protocol) is $e
+new connection timing info { }
+  a new ⟦connection timing info⟧(#connection-timing-info)
+new fetch params { [[request]]: $a, [[controller]]: $b }
+  a new ⟦fetch params⟧(#fetch-params) whose ⟦request⟧(#fetch-params-request) is $a and ⟦controller⟧(#fetch-params-controller) is $b
+new policy container { }
+  a new ⟦policy container⟧(html#policy-container)
+null
+  null
+steps(given $b: $a)
+  an algorithm that $a, given _$b_
+  an algorithm that runs the following step given _$b_ (a ⟦response⟧(#concept-response)): $a
+  an algorithm which, given _$b_, $a
+thisObject
+  this
+  ⟦this⟧(webidl#this)
+true
+  true
+undefined
+  undefined
+~UTF-8~
+  ⟦UTF-8⟧(encoding#utf-8)
+~allowed~
+  allowed
+~blocked~
+  blocked
+~deferred fetch task source~
+  the ⟦deferred fetch task source⟧(#deferred-fetch-task-source)
+~failure~
+  failure
+« $a »
+  a new list containing $a
+  « $a »
+« $a, $b »
+  ($a, $b)
+  « $a, $b »
+« $a, $b, $c »
+  « $a, $b, $c »
+« »
+  a new ⟦list⟧(infra#list)
+  a new ⟦ordered set⟧(infra#ordered-set)
+  an empty ⟦list⟧(infra#list)
+  « »
+
+[cond]
+#isEmpty($a)
+  $a ⟦is empty⟧(infra#list-is-empty)
+#threw()
+  that threw an exception
+$a < $b
+  $a is less than $b
+$a <= $b
+  $a is less than or equal to $b
+$a > $b
+  $a is greater than $b
+$a >= $b
+  $a is greater than or equal to $b
+$a >= $b and $a <= $c
+  $a is in the range $b to $c, inclusive
+$a and $b
+  $a and $b
+  $a, and $b
+$a and $b and $c
+  $a, $b, and $c
+$a and $b and $c and $d
+  $a, $b, $c, and $d
+$a and $c.[[fragment]] is $b
+  $a whose ⟦fragment⟧(url#concept-url-fragment) is $b {$c is not named}
+$a contains $b
+  $a ⟦contains⟧(infra#list-contain) $b
+$a is ""
+  $a is the empty string
+$a is $b
+  $a is $b
+$a is $c and $b is $c
+  $a and $b are $c
+$a is a $b
+  $a is $b
+$a is an Object with slot [[Headers]]
+  $a is a ⟦`Headers`⟧(#headers) object
+$a is an Object with slot [[ReadableStream]]
+  $a is a ⟦`ReadableStream`⟧(streams#readablestream) object
+$a is an Object with slot [[Request]]
+  $a is a ⟦`Request`⟧(#request) object
+$a is an Object with slot [[ServiceWorkerGlobalScope]]
+  $a is a ⟦`ServiceWorkerGlobalScope`⟧(service-workers#serviceworkerglobalscope) object
+$a is an Object with slot [[Window]]
+  $a is a ⟦`Window`⟧(html#window) object
+$a is false
+  $a is not set
+  $a is unset
+$a is not $b
+  $a is not $b
+$a is not an Object with slot [[Blob]]
+  $a is not a ⟦`Blob`⟧(file-api#dfn-Blob) object
+$a is not null
+  $a is non-null
+  $a is not null
+$a is not one of ($b, $c)
+  $a is neither $b nor $c
+$a is not one of ($b, $c, $d)
+  $a is not $b, $c, or $d
+$a is not present
+  $a is not given
+$a is one of ($b, $c)
+  $a is $b or $c
+  $a is either $b or $c
+$a is one of ($b, $c, $d)
+  $a is one of $b, $c, or $d
+$a is present
+  $a is given
+$a is true
+  $a is set
+$a or $b
+  $a or $b
+  $a, or $b
+CrossOriginEmbedderPolicyAllowsCredentials($a) is false
+  ⟦Cross-Origin-Embedder-Policy allows credentials⟧(#cross-origin-embedder-policy-allows-credentials) with $a returns false
+DetermineNosniff($a) is false
+  ⟦determine nosniff⟧(#determine-nosniff) with $a is false
+Exists($a, $b) is false
+  $a[$b] does not ⟦exist⟧(infra#map-exists)
+Exists($a, $b) is true
+  $a[$b] ⟦exists⟧(infra#map-exists)
+HeaderListContains($a, $b) is false
+  $a ⟦does not contain⟧(#header-list-contains) $b
+HeaderListContains($a, $b) is true
+  $a ⟦contains⟧(#header-list-contains) $b
+IncludesCredentials($a) is true
+  $a ⟦includes credentials⟧(url#include-credentials)
+IsABadPort($a) is true
+  $a is a ⟦bad port⟧(#bad-port)
+IsACORSSafelistedMethod($a) is false
+  $a is not a ⟦CORS-safelisted method⟧(#cors-safelisted-method)
+IsAFilteredResponse($a) is false
+  $a is not a ⟦filtered response⟧(#concept-filtered-response)
+IsAForbiddenMethod($a) is true
+  $a is a ⟦forbidden method⟧(#forbidden-method)
+IsAForbiddenResponseHeaderName($a) is true
+  $a is a ⟦forbidden response-header name⟧(#forbidden-response-header-name)
+IsAHeaderName($a) is false
+  $a is not a ⟦header name⟧(#header-name)
+IsAHeaderValue($a) is false
+  $a is not a ⟦header value⟧(#header-value)
+IsAHeaderValue($a) is true
+  $a is a ⟦header value⟧(#header-value)
+IsAMethod($a) is false
+  $a is not a ⟦method⟧(#concept-method)
+IsANavigationRequest($a) is true
+  $a is a ⟦navigation request⟧(#navigation-request)
+IsANetworkError($a) is false
+  $a is not a ⟦network error⟧(#concept-network-error)
+IsANetworkError($a) is true
+  $a is a ⟦network error⟧(#concept-network-error)
+IsANoCORSSafelistedRequestHeaderName($a) is false
+  $a is not a ⟦no-CORS-safelisted request-header name⟧(#no-cors-safelisted-request-header-name)
+IsANullBodyStatus($a) is true
+  $a is a ⟦null body status⟧(#null-body-status)
+IsAPotentiallyTrustworthyURL($a) is false
+  $a is not a ⟦potentially trustworthy URL⟧(secure-contexts#potentially-trustworthy-url)
+IsAPrivilegedNoCORSRequestHeaderName($a) is false
+  $a is not a ⟦privileged no-CORS request-header name⟧(#privileged-no-cors-request-header-name)
+IsARedirectStatus($a) is false
+  $a is not a ⟦redirect status⟧(#redirect-status)
+IsARedirectStatus($a) is true
+  $a is a ⟦redirect status⟧(#redirect-status)
+IsASubresourceRequest($a) is true
+  $a is a ⟦subresource request⟧(#subresource-request)
+IsAValueOfTheIDLType($a, TheIDLType("Uint8Array")) is false
+  $a is not a ⟦`Uint8Array`⟧(webidl#idl-Uint8Array) object
+IsAborted($a) is true
+  $a is ⟦aborted⟧(dom#abortsignal-aborted)
+IsAbortedInFetch($a) is true
+  $a is ⟦aborted⟧(#fetch-params-aborted)
+IsAnASCIICaseInsensitiveMatch($a, $b) is true
+  $a is an ⟦ASCII case-insensitive⟧(infra#ascii-case-insensitive) match for $b
+IsAnHTTPSScheme($a) is false
+  $a is not an ⟦HTTP(S) scheme⟧(#http-scheme)
+IsAnHTTPSScheme($a) is true
+  $a is an ⟦HTTP(S) scheme⟧(#http-scheme)
+IsAnIPAddress($a) is true
+  $a is an ⟦IP address⟧(url#ip-address)
+IsAnOrigin($a) is true
+  $a is an ⟦origin⟧(html#concept-origin)
+IsCanceled($a) is true
+  $a is ⟦canceled⟧(#fetch-params-canceled)
+IsErrored($a) is true
+  $a is ⟦errored⟧(streams#readablestream-errored)
+IsFullyActive($a) is false
+  $a is not ⟦fully active⟧(html#fully-active)
+IsOffline($a) is true
+  $a ⟦is offline⟧(#is-offline)
+IsPastTheEnd($a, $b) is false
+  $a is not past the end of $b
+IsPastTheEnd($a, $b) is true
+  $a is past the end of $b
+IsReadable($a) is true
+  $a is ⟦readable⟧(streams#readablestream-readable)
+IsSameOrigin($a, $b) is false
+  $a is not ⟦same origin⟧(html#same-origin) with $b
+IsSameOrigin($a, $b) is true
+  $a is ⟦same origin⟧(html#same-origin) with $b
+IsSameSiteInHtml($a, $b) is false
+  $a is not ⟦same site⟧(html#same-site) with $b
+IsUnusable($a) is true
+  $a is ⟦unusable⟧(#body-unusable)
+StartsWith($a, $b) is false
+  $a does not ⟦start with⟧(infra#string-starts-with) $b
+StartsWith($a, $b) is true
+  $a ⟦starts with⟧(infra#string-starts-with) $b
+not #isEmpty($a)
+  $a is not empty
+  $a ⟦is not empty⟧(infra#list-is-empty)
+  $a ⟦is not empty⟧(infra#map-is-empty)
+not ($a >= $b and $a <= $c)
+  $a is not in the range $b to $c, inclusive
+
+[type]
+String
+  a string
+URL
+  a ⟦URL⟧(url#concept-url)
+service worker timing info
+  a ⟦service worker timing info⟧(service-workers#service-worker-timing-info)
+top level traversable
+  a ⟦top-level traversable⟧(html#top-level-traversable)
+traversable navigable
+  a ⟦traversable navigable⟧(html#traversable-navigable)
+
+[step]
+#append($a, $b)
+  ⟦append⟧(infra#list-append) $a to $b
+$a; $b
+  $a and $b
+  $a, and $b
+break
+  ⟦break⟧(infra#iteration-break)
+continue
+  ⟦continue⟧(infra#iteration-continue)
+let $b = $a
+  let _$b_ be $a
+note "catch"
+  catch it
+perform $a.($b)
+  run $a given $b
+  run $a with $b
+perform $a.()
+  run $a
+perform ? AppendAHeaderToHeaders($a, $b, $c)
+  ⟦append⟧(#concept-headers-append) ($a, $b) to $c
+perform ? FetchResponseHandover($a, $b)
+  run ⟦fetch response handover⟧(#fetch-finale) given $a and $b
+perform ? FillHeaders($a, $b)
+  ⟦fill⟧(#concept-headers-fill) $a with $b
+perform Abort($a)
+  ⟦abort⟧(#fetch-controller-abort) $a
+perform Abort($a, $b)
+  ⟦aborts⟧(#fetch-controller-abort) $a with $b
+perform AddToSet($a, $b)
+  ⟦append⟧(infra#set-append) $a to $b
+perform AppendAHeader($a, $b, $c)
+  ⟦append⟧(#concept-header-list-append) ($a, $b) to $c
+perform AppendToARequestSNavigationTimingAllowValuesList($a, $b)
+  ⟦append to a request's navigation timing allow values list⟧(#append-to-a-requests-navigation-timing-allow-values-list) given $a and $b
+perform CancelAReadableStream($a, $b)
+  ⟦cancel⟧(streams#readablestream-cancel) $a with $b
+perform ClearCacheEntries($a)
+  ⟦clear cache entries⟧(#concept-cache-clear) using $a
+perform EnqueueTheJavaScriptValueInStreams($a, $b)
+  ⟦enqueues⟧(streams#transformstream-enqueue) $a in $b
+perform ErrorAReadableStream($a, $b)
+  ⟦error⟧(streams#readablestream-error) $a with $b
+perform FullyReadABody($a, $d, $b, $c)
+  ⟦fully read⟧(#body-fully-read) $a given $d, $b, and $c
+perform InParallel(rest()); return ~unused~
+  run the remaining steps ⟦in parallel⟧(html#in-parallel)
+perform QueueAFetchTask($a, steps($b))
+  ⟦queue a fetch task⟧(#queue-a-fetch-task) given $a to $b
+perform Reject($a, $b)
+  ⟦reject⟧(webidl#reject) $a with $b
+perform RemovePrivilegedNoCORSRequestHeaders($a)
+  ⟦remove privileged no-CORS request-headers⟧(#concept-headers-remove-privileged-no-cors-request-headers) from $a
+perform Terminate($a)
+  ⟦terminate⟧(#fetch-controller-terminate) $a
+perform WebDriverBiDiResponseStarted($a, $b)
+  run the ⟦WebDriver BiDi response started⟧(webdriver-bidi#webdriver-bidi-response-started) steps with $a and $b
+return $a
+  return $a
+return ~failure~
+  return failure
+return ~success~
+  return success
+return ~unused~
+  abort these steps
+  return
+set $a = $a + $b
+  increase $a by $b
+set $a = $a - $b
+  decrement $a by $b
+set $a = $b
+  set $a to $b
+set $a = $b; set $c = $d
+  set $a to $b and $c to $d
+set $a = true
+  set $a
+set $b = Appended($b, $a)
+  append $a to $b
+set $b = Prepended($b, $a)
+  prepend $a to $b
+throw RangeError
+  throw a ⟦`RangeError`⟧(webidl#exceptiondef-rangeerror)
+  ⟦throw⟧(webidl#dfn-throw) a ⟦`RangeError`⟧(webidl#exceptiondef-rangeerror)
+throw TypeError
+  throw a ⟦`TypeError`⟧(webidl#exceptiondef-typeerror)
+  ⟦throw⟧(webidl#dfn-throw) a ⟦`TypeError`⟧(webidl#exceptiondef-typeerror)
+
+[line]
+#append($a, $b)
+  ⟦Append⟧(infra#list-append) $a to $b.
+#append($a, TheCORSPreflightCache())
+  ⟦Append⟧(infra#list-append) $a to the user agent's ⟦CORS-preflight cache⟧(#concept-cache).
+#appendAll($a, $b)
+  Append each ⟦value⟧(#concept-header-value) in $a, in order, to $b.
+abort when $a
+  Run these steps, but ⟦abort when⟧(infra#abort-when) $a:
+assert $a
+  ⟦Assert⟧(infra#assert): $a.
+assert $a.[[mode]] is $b or $c is not present or $c is null
+  ⟦Assert⟧(infra#assert): $a's ⟦mode⟧(#concept-request-mode) is $b or $c is null.
+assert $a.[[preloaded response candidate]] is a response
+  ⟦Assert⟧(infra#assert): $a's ⟦preloaded response candidate⟧(#fetch-params-preloaded-response-candidate) is a ⟦response⟧(#concept-response).
+assert IsADestination($a) is true
+  ⟦Assert⟧(infra#assert): $a is a ⟦destination⟧(#concept-request-destination).
+assert IsDisturbed($a) is false and IsLocked($a) is false
+  ⟦Assert⟧(infra#assert): $a is neither ⟦disturbed⟧(streams#is-readable-stream-disturbed) nor ⟦locked⟧(streams#readablestream-locked).
+break
+  ⟦Break⟧(infra#iteration-break).
+else
+  Otherwise, the user agent should set _value_ to the first matching statement, if any, switching on _request_'s ⟦destination⟧(#concept-request-destination):
+  Otherwise:
+  ↪ Otherwise
+else $a
+  Otherwise, $a.
+else for each pair in PairsOf($a) do perform ? AppendAHeaderToHeaders(pair[0], pair[1], $b)
+  Otherwise, $a is a ⟦record⟧(ecma262#sec-list-and-record-specification-type), then ⟦for each⟧(infra#map-iterate) _key_ → _value_ of $a, ⟦append⟧(#concept-headers-append) (_key_, _value_) to $b.
+else if $a is a byte sequence then
+  ↪ ⟦byte sequence⟧(infra#byte-sequence) {$a is not named}
+else if $a is an Object with slot [[Blob]] then set $b = ? GetTheStreamOfABlob($a)
+  Otherwise, if $a is a ⟦`Blob`⟧(file-api#dfn-Blob) object, set $b to the result of running $a's ⟦get stream⟧(file-api#blob-get-stream).
+else if $a is an Object with slot [[FormData]] then
+  ↪ ⟦`FormData`⟧(xhr#formdata) {$a is not named}
+else if $a is an Object with slot [[ReadableStream]] then
+  ↪ ⟦`ReadableStream`⟧(streams#readablestream) {$a is not named}
+else if $a is an Object with slot [[URLSearchParams]] then
+  ↪ ⟦`URLSearchParams`⟧(url#urlsearchparams) {$a is not named}
+else if $a is not one of (null, ~failure~) then set $b.[[CORS-exposed header-name list]] = $a
+  Otherwise, if $a is non-null or failure, then set $b's ⟦CORS-exposed header-name list⟧(#concept-response-cors-exposed-header-name-list) to $a.
+else if $a is true and ContainerOf($b).[[reserved deferred-fetch quota]] is 0x10000 then
+  ↪ $a is true, and $b's ⟦navigable container⟧(html#navigable-container)'s ⟦reserved deferred-fetch quota⟧(#reserved-deferred-fetch-quota) is ⟦normal quota⟧(#reserved-deferred-fetch-quota-normal-quota)
+else if $a is true and ContainerOf($b).[[reserved deferred-fetch quota]] is 0x2000 then
+  ↪ $a is true, and $b's ⟦navigable container⟧(html#navigable-container)'s ⟦reserved deferred-fetch quota⟧(#reserved-deferred-fetch-quota) is ⟦minimal quota⟧(#reserved-deferred-fetch-quota-minimal-quota)
+else if $a then
+  Otherwise, if $a, then:
+  Otherwise, if $a:
+  ↪ $a
+else if $a then $b
+  Otherwise, if $a, $b.
+  Otherwise, if $a, then $b.
+else if $a.[[use-CORS-preflight flag]] is true or $a.[[unsafe-request flag]] is true and (IsACORSSafelistedMethod($a.[[method]]) is false or not #isEmpty(CORSUnsafeRequestHeaderNames($a.[[header list]]))) then
+  ↪ $a's ⟦use-CORS-preflight flag⟧(#use-cors-preflight-flag) is set ↪ $a's ⟦unsafe-request flag⟧(#unsafe-request-flag) is set and either $a's ⟦method⟧(#concept-request-method) is not a ⟦CORS-safelisted method⟧(#cors-safelisted-method) or ⟦CORS-unsafe request-header names⟧(#cors-unsafe-request-header-names) with $a's ⟦header list⟧(#concept-request-header-list) ⟦is not empty⟧(infra#list-is-empty)
+else if $a[0] is "" or IsSupportedByTheUserAgent($a[0]) is true and IsInTheHTTPContentCodingRegistry($a[0]) is true then set $b = IsomorphicDecode(ByteLowercase($a[0]))
+  Otherwise, if $a[0] is the empty string, or it is supported by the user agent, and is a ⟦byte-case-insensitive⟧(infra#byte-case-insensitive) match for an entry listed in the HTTP Content Coding Registry, then set $b to the result of ⟦byte-lowercasing⟧(infra#byte-lowercase) $a[0].
+else if $b is $a then
+  ↪ $a {$b is not named}
+else if $d is one of ($a, $b, $c) then
+  ↪ $a ↪ $b ↪ $c {$d is not named}
+else if IncludesCredentials(CurrentURL($a)) is true and $b is true then set $c = AuthorizationValueOfAURL(CurrentURL($a))
+  Otherwise, if $a's ⟦current URL⟧(#concept-request-current-url) does ⟦include credentials⟧(url#include-credentials) and $b is true, set $c to $a's ⟦current URL⟧(#concept-request-current-url), converted to an ``Authorization`` value.
+else if IsAScalarValueString($a) is true then
+  ↪ ⟦scalar value string⟧(infra#scalar-value-string) {$a is not named}
+else if IsAValueOfTheIDLType($a, TheIDLType("BufferSource")) is true then
+  ↪ ⟦`BufferSource`⟧(webidl#BufferSource) {$a is not named}
+else if IsAnHTTPSScheme($a) is true then
+  ↪ ⟦HTTP(S) scheme⟧(#http-scheme) {$a is not named}
+else if IsReadable($a) is true and TheMessageBodyIsDone(exchange) is true then perform ? CloseAReadableStream($a); return ~unused~
+  Otherwise, if the bytes transmission for the HTTP response's message body is done normally and $a is ⟦readable⟧(streams#readablestream-readable), then ⟦close⟧(streams#readablestream-close) $a, and abort these in-parallel steps.
+else if IsSameOrigin(OriginOfURL(CurrentURL($a)), $a.[[origin]]) is true and $a.[[response tainting]] is $b or CurrentURL($a).[[scheme]] is $c or $a.[[mode]] is one of ($d, $e, $f) then
+  ↪ $a's ⟦current URL⟧(#concept-request-current-url)'s ⟦origin⟧(url#concept-url-origin) is ⟦same origin⟧(html#same-origin) with $a's ⟦origin⟧(#concept-request-origin), and $a's ⟦response tainting⟧(#concept-request-response-tainting) is $b ↪ $a's ⟦current URL⟧(#concept-request-current-url)'s ⟦scheme⟧(url#concept-url-scheme) is $c ↪ $a's ⟦mode⟧(#concept-request-mode) is $d, $e or $f
+else if lowercased is `content-type` then
+  ↪ ``content-type``
+else if lowercased is `range` then
+  ↪ ``range``
+else if lowercased is one of (`accept-language`, `content-language`) then
+  ↪ ``accept-language`` ↪ ``content-language``
+else perform ? EnqueueTheJavaScriptValueInStreams($a, $b)
+  Otherwise, ⟦enqueue⟧(streams#readablestream-enqueue) $a in $b. The user agent may split the chunk into ⟦implementation-defined⟧(infra#implementation-defined) practical sizes and ⟦enqueue⟧(streams#readablestream-enqueue) each of them. The user agent also may concatenate the chunks into an ⟦implementation-defined⟧(infra#implementation-defined) practical size and ⟦enqueue⟧(streams#readablestream-enqueue) it.
+else perform CloseAConnectionUnlessItIsBadForPerformance($a)
+  Otherwise, the user agent should close $a unless it would be bad for performance to do so.
+else perform FullyReadABody(TheBodyOf($a), $b, $c, $a.[[Realm]].[[GlobalObject]])
+  Otherwise, ⟦fully read⟧(#body-fully-read) $a's ⟦body⟧(#concept-body-body) given $b, $c, and $a's ⟦relevant global object⟧(html#concept-relevant-global).
+else perform QueueAGlobalTask(~networking task source~, $a, $b)
+  Otherwise, ⟦queue a global task⟧(html#queue-a-global-task) on the ⟦networking task source⟧(html#networking-task-source) with $a and $b.
+else set $a = AnOpaqueRedirectFilteredResponse($b)
+  Otherwise, set $a to an ⟦opaque-redirect filtered response⟧(#concept-filtered-response-opaque-redirect) whose ⟦internal response⟧(#concept-internal-response) is $b.
+else set $a = ByteSequenceOf(« $a, 0x2C, 0x20, $b »)
+  Otherwise, set $a to $a, followed by 0x2C 0x20, followed by $b.
+else set $a = NewObject(TheInterface("ReadableStream")); perform ? SetUpWithByteReadingSupport($a)
+  Otherwise, set $a to a ⟦new⟧(webidl#new) ⟦`ReadableStream`⟧(streams#readablestream) object, and ⟦set up⟧(streams#readablestream-set-up-with-byte-reading-support) $a with byte reading support.
+for each $a in PrivilegedNoCORSRequestHeaderNames()
+  ⟦For each⟧(infra#list-iterate) _$a_ of ⟦privileged no-CORS request-header names⟧(#privileged-no-cors-request-header-name):
+for each $a in TheFetchGroupOf(ActiveDocument(one).[[Realm]].[[HostDefined]]).[[deferred fetch records]]
+  ⟦For each⟧(infra#list-iterate) ⟦deferred fetch record⟧(#deferred-fetch-record) _$a_ of _navigable_'s ⟦active document⟧(html#nav-document)'s ⟦relevant settings object⟧(html#relevant-settings-object)'s ⟦fetch group⟧(#environment-settings-object-fetch-group)'s ⟦deferred fetch records⟧(#fetch-group-deferred-fetch-records):
+for each $b in $a
+  ⟦For each⟧(infra#list-iterate) _$b_ of $a:
+  ⟦for each⟧(infra#list-iterate) _$b_ of $a:
+for each $b in headers.[[header list]] do perform ? AppendAHeaderToHeaders($a[0], $a[1], thisObject.[[headers]])
+  ⟦for each⟧(infra#list-iterate) $a of its ⟦header list⟧(#concept-headers-header-list), ⟦append⟧(#concept-headers-append) _$b_ to ⟦this⟧(webidl#this)'s ⟦headers⟧(#request-headers).
+for each $c in #copy($b.[[deferred fetch records]]) do perform ProcessADeferredFetch($a)
+  ⟦For each⟧(infra#list-iterate) ⟦deferred fetch record⟧(#fetch-group-deferred-fetch-records) $a of $b's ⟦deferred fetch records⟧(#fetch-group-deferred-fetch-records), ⟦process a deferred fetch⟧(#process-a-deferred-fetch) _$c_.
+for each $c in $a do $b
+  ⟦For each⟧(infra#list-iterate) _$c_ of $a, $b.
+  ⟦for each⟧(infra#list-iterate) _$c_ of $a, $b.
+for each $c in $b.[[fetch records]] do if $a.[[controller]] is not null and $a.[[request]].[[done flag]] is false and $a.[[request]].[[keepalive]] is false then perform Terminate($a.[[controller]])
+  ⟦For each⟧(infra#list-iterate) ⟦fetch record⟧(#concept-fetch-record) $a of $b's ⟦fetch records⟧(#concept-fetch-record), if _$c_'s ⟦controller⟧(#concept-fetch-record-fetch) is non-null and _$c_'s ⟦request⟧(#concept-fetch-record-request)'s ⟦done flag⟧(#done-flag) is unset and ⟦keepalive⟧(#request-keepalive-flag) is false, ⟦terminate⟧(#fetch-controller-terminate) _$c_'s ⟦controller⟧(#concept-fetch-record-fetch).
+for each $c in HeadersNamed($b, $a)
+  For each ⟦header⟧(#concept-header) _$c_ $a ⟦contains⟧(#header-list-contains) whose ⟦name⟧(#concept-header-name) is $b:
+for each $c in NamesOfTheHeaders($b.[[header list]]) do if IsACORSNonWildcardRequestHeaderName($a) is true then perform DeleteAHeader($a, $b.[[header list]])
+  ⟦for each⟧(infra#list-iterate) $a of ⟦CORS non-wildcard request-header name⟧(#cors-non-wildcard-request-header-name), ⟦delete⟧(#concept-header-list-delete) _$c_ from $b's ⟦header list⟧(#concept-request-header-list).
+for each $c in NamesOfTheHeaders($b.[[header list]]) do if IsARequestBodyHeaderName($a) is true then perform DeleteAHeader($a, $b.[[header list]])
+  ⟦For each⟧(infra#list-iterate) $a of ⟦request-body-header name⟧(#request-body-header-name), ⟦delete⟧(#concept-header-list-delete) _$c_ from $b's ⟦header list⟧(#concept-request-header-list).
+for each $c in all c in ShadowIncludingInclusiveDescendants(ActiveDocument(one)) satisfying (c has slot [[content navigable]]) do set $b = $b - $a.[[reserved deferred-fetch quota]]
+  ⟦For each⟧(infra#list-iterate) $a in _navigable_'s ⟦active document⟧(html#nav-document)'s ⟦shadow-including inclusive descendants⟧(dom#concept-shadow-including-inclusive-descendant) which is a ⟦navigable container⟧(html#navigable-container), decrement $b by _$c_'s ⟦reserved deferred-fetch quota⟧(#reserved-deferred-fetch-quota).
+for each $e in $b do if IsHeaderNameCacheEntryMatch($a, $c) is false then perform CreateANewCacheEntry($c, $d, null, $a)
+  For each $a in $b for which there is no ⟦header-name cache entry match⟧(#concept-cache-match-header) using $c, ⟦create a new cache entry⟧(#concept-cache-create-entry) with $c, $d, null, and _$e_.
+for each $e in $b do if IsMethodCacheEntryMatch($a, $c) is false then perform CreateANewCacheEntry($c, $d, $a, null)
+  For each $a in $b for which there is no ⟦method cache entry match⟧(#concept-cache-match-method) using $c, ⟦create a new cache entry⟧(#concept-cache-create-entry) with $c, $d, _$e_, and null.
+for each $e in CORSUnsafeRequestHeaderNames($b.[[header list]]) do if IsAByteCaseInsensitiveMatchForOneOf($a, $c) is false and ($b.[[credentials mode]] is $d or $c does not contain `*`) then return ANetworkError()
+  ⟦For each⟧(infra#list-iterate) $a of the ⟦CORS-unsafe request-header names⟧(#cors-unsafe-request-header-names) with $b's ⟦header list⟧(#concept-request-header-list), if _$e_ is not a ⟦byte-case-insensitive⟧(infra#byte-case-insensitive) match for an ⟦item⟧(infra#list-item) in $c and $b's ⟦credentials mode⟧(#concept-request-credentials-mode) is $d or $c does not contain ``*``, return a ⟦network error⟧(#concept-network-error).
+for each bytes in ThePiecesThatAreAvailable($a.()) do if IsErrored($b) is false then perform ? EnqueueTheJavaScriptValueInStreams(? CreateAnArrayBufferView(TheIDLType("Uint8Array"), bytes, $b.[[Realm]]), $b); perform ? CloseAReadableStream($b)
+  Run $a. Whenever one or more bytes are available and $b is not ⟦errored⟧(streams#readablestream-errored), ⟦enqueue⟧(streams#readablestream-enqueue) the result of ⟦creating⟧(webidl#arraybufferview-create) a ⟦`Uint8Array`⟧(webidl#idl-Uint8Array) from the available bytes into $b. When running $a is done, ⟦close⟧(streams#readablestream-close) $b.
+for each header in $a.[[header list]] do set $b = $b + ByteSequenceLength(header[0]) + ByteSequenceLength(header[1])
+  ⟦For each⟧(infra#list-iterate) (_name_, _value_) of $a's ⟦header list⟧(#concept-request-header-list), increment $b by _name_'s ⟦length⟧(infra#byte-sequence-length) + _value_'s ⟦length⟧(infra#byte-sequence-length).
+for each header in HeadersThatHTTPAdds($a) do if HeaderListContains($a.[[header list]], header[0]) is false then perform AppendAHeader(header[0], header[1], $a.[[header list]])
+  Modify $a's ⟦header list⟧(#concept-request-header-list) per HTTP. Do not ⟦append⟧(#concept-header-list-append) a given ⟦header⟧(#concept-header) if $a's ⟦header list⟧(#concept-request-header-list) ⟦contains⟧(#header-list-contains) that ⟦header⟧(#concept-header)'s ⟦name⟧(#concept-header-name). ``Accept``, ``Accept-Charset``, and ``Accept-Language`` must not be included at this point.
+for each headerName in $b do if IsHeaderNameCacheEntryMatch($a, $c) is true then perform SetTheMaxAgeOfTheHeaderNameEntries($a, $c, $d)
+  For each $a in $b for which there is a ⟦header-name cache entry match⟧(#concept-cache-match-header) using $c, set matching entry's ⟦max-age⟧(#concept-cache-max-age) to $d.
+for each method in $b do if IsMethodCacheEntryMatch($a, $c) is true then perform SetTheMaxAgeOfTheMethodEntries($a, $c, $d)
+  For each $a in $b for which there is a ⟦method cache entry match⟧(#concept-cache-match-method) using $c, set matching entry's ⟦max-age⟧(#concept-cache-max-age) to $d.
+for each one in InclusiveDescendantNavigables($a) satisfying (DeferredFetchControlDocument(ActiveDocument(one)) is $a)
+  ⟦For each⟧(infra#list-iterate) _navigable_ in $a's ⟦node navigable⟧(html#node-navigable)'s ⟦inclusive descendant navigables⟧(html#inclusive-descendant-navigables) whose ⟦active document⟧(html#nav-document)'s ⟦deferred-fetch control document⟧(#deferred-fetch-control-document) is $a:
+if #aborted() then
+  ⟦If aborted⟧(infra#if-aborted), then:
+if #aborted() then $a
+  ⟦If aborted⟧(infra#if-aborted), then $a.
+if #listLength($a) is not 2 then throw TypeError
+  If $a's ⟦size⟧(infra#list-size) is not 2, then ⟦throw⟧(webidl#dfn-throw) a ⟦`TypeError`⟧(webidl#exceptiondef-typeerror).
+if $a < $b then return ThrowCompletion(AQuotaExceededErrorWith($a, $b))
+  If $a is less than $b, then ⟦throw⟧(webidl#dfn-throw) a ⟦`QuotaExceededError`⟧(webidl#quotaexceedederror) whose ⟦quota⟧(webidl#quotaexceedederror-quota) is $a and ⟦requested⟧(webidl#quotaexceedederror-requested) is $b.
+if $a <= 0 then return 0
+  If $a is equal or less than 0, then return 0.
+if $a > TheImposedLimitOnMaxAge() then set $a = TheImposedLimitOnMaxAge()
+  If $a is greater than an imposed limit on ⟦max-age⟧(#concept-cache-max-age), then set $a to the imposed limit.
+if $a and $b is not null then
+  If $a and is non-null, then: {$b is not named}
+if $a and $c is not null then $b
+  If $a and is non-null, then $b. {$c is not named}
+if $a and IsSameSiteInHtml($d, $b) is false then $c
+  If $a and is not ⟦same site⟧(html#same-site) with $b, then $c. {$d is not named}
+if $a contains SerializationOfAnOrigin($b) then continue
+  If $a ⟦contains⟧(infra#list-contain) $b, ⟦serialized⟧(html#ascii-serialisation-of-an-origin), then ⟦continue⟧(infra#iteration-continue).
+if $a is "" or some c in StringToCodePoints($a) satisfies (IsAnASCIIDigit(c) is false) then return null
+  If $a is the empty string or has a ⟦code point⟧(infra#code-point) that is not an ⟦ASCII digit⟧(infra#ascii-digit), then return null.
+if $a is $b and ($c is ~failure~ or Essence($c) is not $d) then return ~blocked~
+  If $a is $b and $c is failure or its ⟦essence⟧(mimesniff#mime-type-essence) is not $d, then return blocked.
+if $a is $b then set $a = $c
+  If $a is $b, then set it to $c.
+if $a is a List then
+  If $a is a ⟦sequence⟧(webidl#idl-sequence), then
+if $a is a byte sequence then set $b = steps(return $a); set $c = ByteSequenceLength($a)
+  If $a is a ⟦byte sequence⟧(infra#byte-sequence), then set $b to a step that returns $a and $c to $a's ⟦length⟧(infra#byte-sequence-length).
+if $a is a response then
+  If $a is a ⟦response⟧(#concept-response):
+if $a is an Object with slot [[Blob]] then
+  ↪ ⟦`Blob`⟧(file-api#dfn-Blob) {$a is not named}
+if $a is an Object with slot [[Window]] and Navigable($a) is not null and Navigable($a).[[parent]] is null and EqualsURL($b.[[creation URL]], CurrentURL($c)) is true then set $d = true
+  If all of the following conditions are true: • $a is a ⟦`Window`⟧(html#window) object; • $a's ⟦navigable⟧(html#window-navigable) is not null; • $a's ⟦navigable⟧(html#window-navigable)'s ⟦parent⟧(html#nav-parent) is null; and • $b's ⟦creation URL⟧(html#concept-environment-creation-url) ⟦equals⟧(url#concept-url-equals) $c's ⟦current URL⟧(#concept-request-current-url), then set $d to true.
+if $a is not "" then let $b = IntegerRepresentedBy($a, 10) else let $b = null
+  Let _$b_ be $a, interpreted as decimal number, if $a is not the empty string; otherwise null.
+if $a is not $b then perform AddToSet($c, TheConnectionPool())
+  If $a is not $b, then ⟦append⟧(infra#set-append) $c to the user agent's ⟦connection pool⟧(#concept-connection-pool).
+if $a is not null and $b is not null and $a > $b then return ~failure~
+  If $a and $b are numbers, and $a is greater than $b, then return failure.
+if $a is not null then let $c = $a else let $c = $b
+  Let _$c_ be $a if it is non-null; otherwise $b.
+if $a is not null then perform InParallel(closure())
+  If $a is non-null, then run the following steps ⟦in parallel⟧(html#in-parallel):
+  If $a is non-null, then run these steps ⟦in parallel⟧(html#in-parallel):
+if $a is not null then set $b = ! TheDeserializedReasonOr($a, $c, $d)
+  If $a is non-null, then set $b to ⟦StructuredDeserialize⟧(html#structureddeserialize)($a, $c). If that threw an exception or returned undefined, then set $b to $d.
+if $a is not one of (`same-origin`, `same-site`, `cross-origin`) then set $a = null
+  If $a is neither ``same-origin``, ``same-site``, nor ``cross-origin``, then set $a to null.
+if $a is not present then set $a = $b
+  Set $a to $b if it is not given.
+if $a is not present then set $a = false
+  Set $a to false if it is not given.
+if $a is null then set $a = ? RunSteps(closure())
+  If $a is null, then set $a to the result of running the steps corresponding to the first matching statement:
+if $a is present and $a is true then set $b = StartANewParallelQueue()
+  If $a is true, then set $b to the result of ⟦starting a new parallel queue⟧(html#starting-a-new-parallel-queue).
+if $a is present then set $b = Appended($b, IsomorphicEncode(SerializedInteger($a)))
+  If $a is given, then ⟦serialize⟧(#serialize-an-integer) and ⟦isomorphic encode⟧(infra#isomorphic-encode) it, and append the result to $b.
+if $a is true and $b.[[cache mode]] is not one of ($c, $d) then
+  If the $a is set and $b's ⟦cache mode⟧(#concept-request-cache-mode) is neither $c nor $d, then:
+if $a is true and $b.[[status]] is 304 then
+  If the $a is set and $b's ⟦status⟧(#concept-response-status) is 304, then:
+if $a is true and (IsMethodCacheEntryMatch($b.[[method]], $b) is false and (IsACORSSafelistedMethod($b.[[method]]) is false or $b.[[use-CORS-preflight flag]] is true) or some unsafeName in CORSUnsafeRequestHeaderNames($b.[[header list]]) satisfies (IsHeaderNameCacheEntryMatch(unsafeName, $b) is false)) then
+  If $a is true and one of these conditions is true: • There is no ⟦method cache entry match⟧(#concept-cache-match-method) for $b's ⟦method⟧(#concept-request-method) using $b, and either $b's ⟦method⟧(#concept-request-method) is not a ⟦CORS-safelisted method⟧(#cors-safelisted-method) or $b's ⟦use-CORS-preflight flag⟧(#use-cors-preflight-flag) is set. • There is at least one ⟦item⟧(infra#list-item) in the ⟦CORS-unsafe request-header names⟧(#cors-unsafe-request-header-names) with $b's ⟦header list⟧(#concept-request-header-list) for which there is no ⟦header-name cache entry match⟧(#concept-cache-match-header) using $b. Then:
+if $a is true or IsDisturbed($b) is true or IsLocked($b) is true then throw TypeError
+  If $a is true, then ⟦throw⟧(webidl#dfn-throw) a ⟦`TypeError`⟧(webidl#exceptiondef-typeerror). If $b is ⟦disturbed⟧(streams#is-readable-stream-disturbed) or ⟦locked⟧(streams#readablestream-locked), then ⟦throw⟧(webidl#dfn-throw) a ⟦`TypeError`⟧(webidl#exceptiondef-typeerror).
+if $a is true then perform CollectASequenceOfCodePoints(algorithm "IsAnHTTPTabOrSpace", $b, $c)
+  If $a is true, ⟦collect a sequence of code points⟧(infra#collect-a-sequence-of-code-points) that are ⟦HTTP tab or space⟧(#http-tab-or-space), from $b given $c.
+if $a is true then perform CreateAnAuthenticationEntry($b, TheRealmOfAChallenge(response))
+  If $a is true, then create an ⟦authentication entry⟧(#authentication-entry) for $b and the given realm.
+if $a is true then perform ParseAndStoreResponseSetCookieHeaders($b, $c)
+  If $a is true, then the user agent should ⟦parse and store response ``Set-Cookie`` headers⟧(#parse-and-store-response-set-cookie-headers) given $b and $c.
+if $a is ~failure~ or $b is ~failure~ then return ANetworkError()
+  If either $a or $b is failure, return a ⟦network error⟧(#concept-network-error).
+if $a is ~failure~ then set $a = ParseAMIMEType("$b")
+  If $a is failure, then set $a to `$b`.
+if $a is ~parallel queue~ then perform EnqueueToAParallelQueue($b, $a)
+  If $a is a ⟦parallel queue⟧(html#parallel-queue), then ⟦enqueue⟧(html#enqueue-the-following-steps) $b to $a.
+if $a or Essence($d) is $b then $c
+  If $a or its ⟦essence⟧(mimesniff#mime-type-essence) is $b, then $c. {$d is not named}
+if $a then
+  If $a, then
+  If $a, then switch on _embedderPolicyValue_:
+  If $a, then switch on _mimeType_'s ⟦essence⟧(mimesniff#mime-type-essence) and run the corresponding steps:
+  If $a, then switch on _request_'s ⟦referrer policy⟧(#concept-request-referrer-policy):
+  If $a, then:
+  If $a:
+  ↪ $a
+if $a then $b
+  If $a, $b.
+  If $a, then $b.
+  if $a, then $b.
+if $a then $b else $c
+  If $a, then $b. Otherwise, $c.
+if $a then $b; break
+  If $a, then $b and ⟦break⟧(infra#iteration-break).
+if $a then return true else return false
+  Return true if $a; otherwise false.
+  The ⟦`isHistoryNavigation`⟧(=dom-request-ishistorynavigation) getter steps are to return true if $a; otherwise false.
+  The ⟦`isReloadNavigation`⟧(=dom-request-isreloadnavigation) getter steps are to return true if $a; otherwise false.
+  The ⟦`redirected`⟧(=dom-response-redirected) getter steps are to return true if $a; otherwise false.
+if $a then set $c = $b
+  If $a, then set it to $b. {$c is not named}
+if $a.[[body]] is a byte sequence then set $a.[[body]] = ByteSequenceAsABody($a.[[body]])
+  If $a's ⟦body⟧(#concept-request-body) is a ⟦byte sequence⟧(infra#byte-sequence), then set $a's ⟦body⟧(#concept-request-body) to $a's ⟦body⟧(#concept-request-body) ⟦as a body⟧(#byte-sequence-as-a-body).
+if $a.[[body]] is not null and $a.[[body]].[[length]] is null then throw TypeError
+  If $a's ⟦body⟧(#concept-request-body) is not null, and $a's ⟦body⟧(#concept-request-body) ⟦length⟧(#concept-body-total-bytes) is null, then throw a ⟦`TypeError`⟧(webidl#exceptiondef-typeerror).
+if $a.[[body]] is not null and IsReadable($a.[[body]].[[stream]]) is true then perform CancelAReadableStream($a.[[body]].[[stream]], $b)
+  If $a's ⟦body⟧(#concept-request-body) is non-null and its ⟦stream⟧(#concept-body-stream) is ⟦readable⟧(streams#readablestream-readable), then ⟦cancel⟧(streams#readablestream-cancel) $a's ⟦body⟧(#concept-request-body)'s ⟦stream⟧(#concept-body-stream) with $b.
+if $a.[[body]] is not null and IsReadable($a.[[body]].[[stream]]) is true then perform ErrorAReadableStream($a.[[body]].[[stream]], $b)
+  If $a's ⟦body⟧(#concept-response-body) is non-null and its ⟦stream⟧(#concept-body-stream) is ⟦readable⟧(streams#readablestream-readable), then ⟦error⟧(streams#readablestream-error) $a's ⟦body⟧(#concept-response-body)'s ⟦stream⟧(#concept-body-stream) with $b.
+if $a.[[cache mode]] is $b and some name in « `If-Modified-Since`, `If-None-Match`, `If-Unmodified-Since`, `If-Match`, `If-Range` » satisfies (HeaderListContains($a.[[header list]], name) is true) then set $a.[[cache mode]] = $c
+  If $a's ⟦cache mode⟧(#concept-request-cache-mode) is $b and $a's ⟦header list⟧(#concept-request-header-list) ⟦contains⟧(#header-list-contains) ``If-Modified-Since``, ``If-None-Match``, ``If-Unmodified-Since``, ``If-Match``, or ``If-Range``, then set $a's ⟦cache mode⟧(#concept-request-cache-mode) to $c.
+if $a.[[credentials mode]] is $b or $a.[[credentials mode]] is $c and $a.[[response tainting]] is $d then let $e = true else let $e = false
+  Let _$e_ be true if one of • $a's ⟦credentials mode⟧(#concept-request-credentials-mode) is $b • $a's ⟦credentials mode⟧(#concept-request-credentials-mode) is $c and $a's ⟦response tainting⟧(#concept-request-response-tainting) is $d is true; otherwise false.
+if $a.[[credentials mode]] is $c then let credentials = true else let credentials = false; let $f = ACacheEntry($a, $b, credentials, $d, $e)
+  Let _$f_ be a ⟦cache entry⟧(#cache-entry), initialized as follows: ↪ ⟦key⟧(#concept-cache-key) The result of ⟦determining the network partition key⟧(#request-determine-the-network-partition-key) given $a ↪ ⟦byte-serialized origin⟧(#concept-cache-origin) The result of ⟦byte-serializing a request origin⟧(#byte-serializing-a-request-origin) with $a ↪ ⟦URL⟧(#concept-cache-url) $a's ⟦current URL⟧(#concept-request-current-url) ↪ ⟦max-age⟧(#concept-cache-max-age) $b ↪ ⟦credentials⟧(#concept-cache-credentials) True if $a's ⟦credentials mode⟧(#concept-request-credentials-mode) is $c, and false otherwise ↪ ⟦method⟧(#concept-cache-method) $d ↪ ⟦header name⟧(#concept-cache-header-name) $e
+if $a.[[credentials mode]] is not $b and $c is a List and $c contains `*` then set $d.[[CORS-exposed header-name list]] = CreateASet(NamesOfTheHeaders($d.[[header list]]))
+  If $a's ⟦credentials mode⟧(#concept-request-credentials-mode) is not $b and $c contains ``*``, then set $d's ⟦CORS-exposed header-name list⟧(#concept-response-cors-exposed-header-name-list) to all unique ⟦header⟧(#concept-header) ⟦names⟧(#concept-header-name) in $d's ⟦header list⟧(#concept-response-header-list).
+if $a.[[guard]] is $b and IsForbiddenRequestHeader($c, $d) is true then return false
+  If $a's ⟦guard⟧(#concept-headers-guard) is $b and ($c, $d) is a ⟦forbidden request-header⟧(#forbidden-request-header), then return false.
+if $a.[[initiator]] is $b then perform SetAStructuredFieldValue(`Sec-Purpose`, AToken($b), $a.[[header list]])
+  If $a's ⟦initiator⟧(#concept-request-initiator) is $b, then ⟦set a structured field value⟧(#concept-header-list-set-structured-header) given (⟦``Sec-Purpose``⟧(#http-sec-purpose), the ⟦token⟧(https://httpwg.org/specs/rfc9651.html#token) `prefetch`) in $a's ⟦header list⟧(#concept-request-header-list).
+if $a.[[initiator]] is $b then set $c = DocumentAcceptHeaderValue()
+  If $a's ⟦initiator⟧(#concept-request-initiator) is $b, then set $c to the ⟦document ``Accept`` header value⟧(#document-accept-header-value).
+if $a.[[internal priority]] is not null then set $a.[[internal priority]] = AnInternalPriority(init["priority"], $a.[[initiator]], $a.[[destination]], $a.[[render-blocking]])
+  If $a's ⟦internal priority⟧(#request-internal-priority) is not null, then update $a's ⟦internal priority⟧(#request-internal-priority) in an ⟦implementation-defined⟧(infra#implementation-defined) manner.
+if $a.[[internal priority]] is null then set $a.[[internal priority]] = AnInternalPriority($a.[[priority]], $a.[[initiator]], $a.[[destination]], $a.[[render-blocking]])
+  If $a's ⟦internal priority⟧(#request-internal-priority) is null, then use $a's ⟦priority⟧(#request-priority), ⟦initiator⟧(#concept-request-initiator), ⟦destination⟧(#concept-request-destination), and ⟦render-blocking⟧(#request-render-blocking) in an ⟦implementation-defined⟧(infra#implementation-defined) manner to set $a's ⟦internal priority⟧(#request-internal-priority) to an ⟦implementation-defined⟧(infra#implementation-defined) object.
+if $a.[[local-URLs-only flag]] is true and IsLocal(CurrentURL($a)) is false then set $b = ANetworkError()
+  If $a's ⟦local-URLs-only flag⟧(#local-urls-only-flag) is set and $a's ⟦current URL⟧(#concept-request-current-url) is not ⟦local⟧(#is-local), then set $b to a ⟦network error⟧(#concept-network-error).
+if $a.[[mode]] is $b then set $c.[[controller]].[[next manual redirect steps]] = steps(perform ? HTTPRedirectFetch($c, $d))
+  If $a's ⟦mode⟧(#concept-request-mode) is $b, then set $c's ⟦controller⟧(#fetch-params-controller)'s ⟦next manual redirect steps⟧(#fetch-controller-next-manual-redirect-steps) to run ⟦HTTP-redirect fetch⟧(#concept-http-redirect-fetch) given $c and $d.
+if $a.[[origin]] is a tuple origin and $a.[[origin]].[[scheme]] is $b and CurrentURL($a).[[scheme]] is not $b then set $c = `null`
+  If $a's ⟦origin⟧(#concept-request-origin) is a ⟦tuple origin⟧(html#concept-origin-tuple), its _scheme_ is $b, and $a's ⟦current URL⟧(#concept-request-current-url)'s _scheme_ is not $b, then set $c to ``null``.
+if $a.[[redirect mode]] is not $b then return ANetworkError()
+  If $a's ⟦redirect mode⟧(#concept-request-redirect-mode) is not $b, then return a ⟦network error⟧(#concept-network-error).
+if $a.[[referrer]] is not $b then set $a.[[referrer]] = DetermineRequestSReferrer($a)
+  If $a's ⟦referrer⟧(#concept-request-referrer) is not $b, then set $a's ⟦referrer⟧(#concept-request-referrer) to the result of invoking ⟦determine $a's referrer⟧(referrer-policy#determine-requests-referrer).
+if $a.[[request]].[[initiator type]] is not null then perform MarkResourceTiming($b, $a.[[request]].[[URL]], $a.[[request]].[[initiator type]], $c, $d, $e, $f)
+  If $a's ⟦request⟧(#fetch-params-request)'s ⟦initiator type⟧(#request-initiator-type) is non-null, then ⟦mark resource timing⟧(resource-timing#dfn-mark-resource-timing) given $b, $a's ⟦request⟧(#fetch-params-request)'s ⟦URL⟧(#concept-request-url), $a's ⟦request⟧(#fetch-params-request)'s ⟦initiator type⟧(#request-initiator-type), $c, $d, $e, and $f.
+if $a.[[response tainting]] is $b and CORSCheck($a, $c) is ~failure~ then return ANetworkError()
+  If $a's ⟦response tainting⟧(#concept-request-response-tainting) is $b and a ⟦CORS check⟧(#concept-cors-check) for $a and $c returns failure, then return a ⟦network error⟧(#concept-network-error).
+if $a.[[scheme]] is $b and $a.[[path]] is $c or IsSameOrigin(OriginOfURL($a), $d) is false then set $e.[[referrer]] = $c
+  If one of the following is true • $a's ⟦scheme⟧(url#concept-url-scheme) is $b and ⟦path⟧(url#concept-url-path) is the string $c • $a's ⟦origin⟧(url#concept-url-origin) is not ⟦same origin⟧(html#same-origin) with $d then set $e's ⟦referrer⟧(#concept-request-referrer) to $c.
+if $a.[[status]] is 421 and $b is false and ($c.[[body]] is null or $c.[[body]].[[source]] is not null) then
+  If all of the following are true • $a's ⟦status⟧(#concept-response-status) is 421 • $b is false • $c's ⟦body⟧(#concept-request-body) is null, or $c's ⟦body⟧(#concept-request-body) is non-null and $c's ⟦body⟧(#concept-request-body)'s ⟦source⟧(#concept-body-source) is non-null then:
+if $a.[[status]] is not 303 and $b.[[body]] is not null then perform MayTransmitAnRSTSTREAMFrame($b)
+  If $a's ⟦status⟧(#concept-response-status) is not 303, $b's ⟦body⟧(#concept-request-body) is non-null, and the ⟦connection⟧(#concept-connection) uses HTTP/2, then user agents may, and are even encouraged to, transmit an `RST_STREAM` frame.
+if $a.[[status]] is one of (301, 302) and $b.[[method]] is `POST` or $a.[[status]] is 303 and $b.[[method]] is not one of (`GET`, `HEAD`) then
+  If one of the following is true • $a's ⟦status⟧(#concept-response-status) is 301 or 302 and $b's ⟦method⟧(#concept-request-method) is ``POST`` • $a's ⟦status⟧(#concept-response-status) is 303 and $b's ⟦method⟧(#concept-request-method) is not ``GET`` or ``HEAD`` then:
+if $a.[[type]] is $b and IsARangeStatus($c.[[status]]) is true and $c.[[range-requested flag]] is true and HeaderListContains($d.[[header list]], `Range`) is false then set $a = ANetworkError(); set $c = $a
+  If $a's ⟦type⟧(#concept-response-type) is $b, $c's ⟦status⟧(#concept-response-status) is a ⟦range status⟧(#range-status), $c's ⟦range-requested flag⟧(#concept-response-range-requested-flag) is set, and $d's ⟦header list⟧(#concept-request-header-list) ⟦does not contain⟧(#header-list-contains) ``Range``, then set $a and $c to a ⟦network error⟧(#concept-network-error).
+if $a.[[type]] is $b or $c.[[mode]] is $d and $a.[[type]] is $e or $c.[[mode]] is not $f and $a.[[type]] is $g or $c.[[redirect mode]] is not $h and $a.[[type]] is $i or $c.[[redirect mode]] is not $j and #listLength($a.[[URL list]]) > 1 then return ANetworkError()
+  If one of the following is true • $a's ⟦type⟧(#concept-response-type) is $b • $c's ⟦mode⟧(#concept-request-mode) is $d and $a's ⟦type⟧(#concept-response-type) is $e • $c's ⟦mode⟧(#concept-request-mode) is not $f and $a's ⟦type⟧(#concept-response-type) is $g • $c's ⟦redirect mode⟧(#concept-request-redirect-mode) is not $h and $a's ⟦type⟧(#concept-response-type) is $i • $c's ⟦redirect mode⟧(#concept-request-redirect-mode) is not $j and $a's ⟦URL list⟧(#concept-response-url-list) has more than one item then return a ⟦network error⟧(#concept-network-error).
+if $a["statusText"] is not "" and MatchesTheReasonPhraseProduction($a["statusText"]) is false then throw TypeError
+  If $a[⟦*"statusText"*⟧(#dom-responseinit-statustext)] is not the empty string and does not match the ⟦reason-phrase⟧(https://httpwg.org/specs/rfc9112.html#status.line) token production, then ⟦throw⟧(webidl#dfn-throw) a ⟦`TypeError`⟧(webidl#exceptiondef-typeerror).
+if $b does not contain $a.[[method]] and IsACORSSafelistedMethod($a.[[method]]) is false and ($a.[[credentials mode]] is $c or $b does not contain `*`) then return ANetworkError()
+  If $a's ⟦method⟧(#concept-request-method) is not in $b, $a's ⟦method⟧(#concept-request-method) is not a ⟦CORS-safelisted method⟧(#cors-safelisted-method), and $a's ⟦credentials mode⟧(#concept-request-credentials-mode) is $c or $b does not contain ``*``, then return a ⟦network error⟧(#concept-network-error).
+if $b is $a then
+  ↪ $a {$b is not named}
+if $b is true then let $c = $a.[[policy container]].[[embedder policy]].[[report-only reporting endpoint]] else let $c = $a.[[policy container]].[[embedder policy]].[[reporting endpoint]]
+  Let _$c_ be $a's ⟦policy container⟧(html#concept-settings-object-policy-container)'s ⟦embedder policy⟧(html#policy-container-embedder-policy)'s ⟦report-only reporting endpoint⟧(html#embedder-policy-report-only-reporting-endpoint) if $b is true and $a's ⟦policy container⟧(html#concept-settings-object-policy-container)'s ⟦embedder policy⟧(html#policy-container-embedder-policy)'s ⟦reporting endpoint⟧(html#embedder-policy-reporting-endpoint) otherwise.
+if $b then let $d = $a else let $d = $c
+  Let _$d_ be $a if $b; otherwise $c.
+  Let _$d_ be $a, if $b; otherwise $c.
+if $b then return $a else return $c
+  The ⟦`body`⟧(=dom-body-body) getter steps are to return $a if $b; otherwise $c.
+  The ⟦`url`⟧(=dom-response-url) getter steps are to return $a if $b; otherwise $c.
+if $b.[[controller]].[[state]] is $a then return true else return false
+  A ⟦fetch params⟧(#fetch-params) $b is ⟦aborted⟧(=fetch-params-aborted) if its ⟦controller⟧(#fetch-params-controller)'s ⟦state⟧(#fetch-controller-state) is $a.
+if $b.[[request-includes-credentials]] is true or $c is true then set $a = `same-origin`
+  Set $a to ``same-origin`` if: • $b's ⟦request-includes-credentials⟧(#response-request-includes-credentials) is true, or • $c is true.
+if $c is one of ($a, $b) then
+  ↪ $a ↪ $b {$c is not named}
+if $c.[[cache mode]] is $a and IsAStaleWhileRevalidateResponse($b) is true and $c.[[client]] is not null then
+  If ⟦cache mode⟧(#concept-request-cache-mode) is $a, $b is a ⟦stale-while-revalidate response⟧(#concept-stale-while-revalidate-response), and $c's ⟦client⟧(#concept-request-client) is non-null, then:
+if $c.[[controller]].[[state]] is one of ($a, $b) then return true else return false
+  A ⟦fetch params⟧(#fetch-params) $c is ⟦canceled⟧(=fetch-params-canceled) if its ⟦controller⟧(#fetch-params-controller)'s ⟦state⟧(#fetch-controller-state) is $a or $b.
+if $d is one of ($a, $b, $c) then
+  ↪ $a ↪ $b ↪ $c {$d is not named}
+if $g is one of ($a, $b, $c, $d, $e, $f) then return true else return false
+  A ⟦request⟧(#concept-request)'s ⟦destination⟧(#concept-request-destination) is ⟦script-like⟧(=request-destination-script-like) if it is $a, $b, $c, $d, $e, or $f. {$g is not named}
+if ($a.[[response tainting]] is $c or $b.[[type]] is $c) and CrossOriginResourcePolicyCheck($a.[[origin]], $a.[[client]], $a.[[destination]], $d) is ~blocked~ then return ANetworkError()
+  If either $a's ⟦response tainting⟧(#concept-request-response-tainting) or $b's ⟦type⟧(#concept-response-type) is $c, and the ⟦cross-origin resource policy check⟧(#cross-origin-resource-policy-check) with $a's ⟦origin⟧(#concept-request-origin), $a's ⟦client⟧(#concept-request-client), $a's ⟦destination⟧(#concept-request-destination), and $d returns blocked, then return a ⟦network error⟧(#concept-network-error).
+if (Exists($a, "body") is true and $a["body"] is not null or $b is not null) and $c.[[method]] is one of (`GET`, `HEAD`) then throw TypeError
+  If either $a[⟦*"body"*⟧(#dom-requestinit-body)] ⟦exists⟧(infra#map-exists) and is non-null or $b is non-null, and $c's ⟦method⟧(#concept-request-method) is ``GET`` or ``HEAD``, then ⟦throw⟧(webidl#dfn-throw) a ⟦`TypeError`⟧(webidl#exceptiondef-typeerror).
+if ? ValidateAHeaderFor($a, $b, $c) is false then return ~unused~
+  If ⟦validating⟧(#headers-validate) ($a, $b) for $c returns false, then return.
+if ? ValidateAHeaderFor($a, $b, thisObject) is false then return ~unused~
+  If ⟦validating⟧(#headers-validate) ($a, $b) for ⟦this⟧(webidl#this) returns false, then return.
+if ? ValidateAHeaderFor($a, ByteSequenceOf(« »), thisObject) is false then return ~unused~
+  If ⟦validating⟧(#headers-validate) ($a, ``) for ⟦this⟧(webidl#this) returns false, then return.
+if AreSupportedContentCodings($a) is false then return $b
+  If $a are not supported, then return $b.
+if AuthenticationEntryFor($a) is not null and ($a.[[use-URL-credentials flag]] is false or IncludesCredentials(CurrentURL($a)) is false) then set $b = AuthorizationValueOf(AuthenticationEntryFor($a))
+  If there's an ⟦authentication entry⟧(#authentication-entry) for $a and either $a's ⟦use-URL-credentials flag⟧(#concept-request-use-url-credentials-flag) is unset or $a's ⟦current URL⟧(#concept-request-current-url) does not ⟦include credentials⟧(url#include-credentials), then set $b to ⟦authentication entry⟧(#authentication-entry).
+if ByteSequenceLength($a) < LowerLimitOfTheBuffer() and IsSuspended(fetchParams) is true then perform ResumeTheFetch(fetchParams)
+  If the size of $a is smaller than a lower limit chosen by the user agent and the ongoing fetch is ⟦suspended⟧(#concept-fetch-suspend), ⟦resume⟧(#concept-fetch-resume) the fetch.
+if ByteSequenceLength($a) > UpperLimitOfTheBuffer() then perform SuspendTheFetch(fetchParams)
+  If the size of $a is larger than an upper limit chosen by the user agent, ask the user agent to ⟦suspend⟧(#concept-fetch-suspend) the ongoing fetch.
+if ByteSequenceStartsWith(ByteLowercase($a), `proxy-`) is true or ByteSequenceStartsWith(ByteLowercase($a), `sec-`) is true then return true
+  If $a when ⟦byte-lowercased⟧(infra#byte-lowercase) ⟦starts with⟧(infra#byte-sequence-starts-with) ``proxy-`` or ``sec-``, then return true.
+if ByteSerializingARequestOrigin($a) is not $b then return ~failure~
+  If the result of ⟦byte-serializing a request origin⟧(#byte-serializing-a-request-origin) with $a is not $b, then return failure.
+if CORSCheck($a, $b) is ~success~ and IsAnOKStatus($b.[[status]]) is true then
+  If a ⟦CORS check⟧(#concept-cors-check) for $a and $b returns success and $b's ⟦status⟧(#concept-response-status) is an ⟦ok status⟧(#ok-status), then:
+if CrossOriginResourcePolicyInternalCheck($a, "unsafe-none", $b, $c) is ~blocked~ then return ~blocked~
+  If the ⟦cross-origin resource policy internal check⟧(#cross-origin-resource-policy-internal-check) with $a, ⟦*"unsafe-none"*⟧(html#coep-unsafe-none), $b, and $c returns blocked, then return blocked.
+if CrossOriginResourcePolicyInternalCheck($a, $b.[[report-only value]], $c, $d) is ~blocked~ then perform QueueACrossOriginEmbedderPolicyCORPViolationReport($c, $e, $f, true)
+  If the ⟦cross-origin resource policy internal check⟧(#cross-origin-resource-policy-internal-check) with $a, $b's ⟦report-only value⟧(html#embedder-policy-report-only-value), $c, and $d returns blocked, then ⟦queue a cross-origin embedder policy CORP violation report⟧(#queue-a-cross-origin-embedder-policy-corp-violation-report) with $c, $e, $f, and true.
+if CrossOriginResourcePolicyInternalCheck($a, $b.[[value]], $c, $d) is ~allowed~ then return ~allowed~
+  If the ⟦cross-origin resource policy internal check⟧(#cross-origin-resource-policy-internal-check) with $a, $b's ⟦value⟧(html#embedder-policy-value-2), $c, and $d returns allowed, then return allowed.
+if CurrentURL($a).[[path]] is $b then return new response { [[status message]]: `OK`, [[header list]]: « « `Content-Type`, `text/html;charset=utf-8` » », [[body]]: ByteSequenceAsABody(ByteSequenceOf(« »)) }
+  If $a's ⟦current URL⟧(#concept-request-current-url)'s ⟦path⟧(url#concept-url-path) is the string $b, then return a new ⟦response⟧(#concept-response) whose ⟦status message⟧(#concept-response-status-message) is ``OK``, ⟦header list⟧(#concept-response-header-list) is « (``Content-Type``, ``text/html;charset=utf-8``) », and ⟦body⟧(#concept-response-body) is the empty byte sequence ⟦as a body⟧(#byte-sequence-as-a-body).
+if CurrentURL($a).[[scheme]] is $c and IsADomain(CurrentURL($a).[[host]]) is true and PublicSuffix(CurrentURL($a).[[host]]) is not one of ($d, $e) and (KnownHSTSHostDomainNameMatching(CurrentURL($a).[[host]]) is true or DNSResolutionFindsAMatchingHTTPSRecord($a) is true) then set CurrentURL($a).[[scheme]] = $b
+  Set $a's ⟦current URL⟧(#concept-request-current-url)'s ⟦scheme⟧(url#concept-url-scheme) to $b if all of the following conditions are true: • $a's ⟦current URL⟧(#concept-request-current-url)'s ⟦scheme⟧(url#concept-url-scheme) is $c • $a's ⟦current URL⟧(#concept-request-current-url)'s ⟦host⟧(url#concept-url-host) is a ⟦domain⟧(url#concept-domain) • $a's ⟦current URL⟧(#concept-request-current-url)'s ⟦host⟧(url#concept-url-host)'s ⟦public suffix⟧(url#host-public-suffix) is not $d or $e • Matching $a's ⟦current URL⟧(#concept-request-current-url)'s ⟦host⟧(url#concept-url-host) per ⟦Known HSTS Host Domain Name Matching⟧(https://www.rfc-editor.org/rfc/rfc6797.html#section-8.2) results in either a superdomain match with an asserted `includeSubDomains` directive or a congruent match (with or without an asserted `includeSubDomains` directive) ; or DNS resolution for the request finds a matching HTTPS RR per ⟦section 9.5⟧(https://datatracker.ietf.org/doc/html/draft-ietf-dnsop-svcb-https#section-9.5) of.
+if DoBytesMatchMetadataList($a, $b.[[integrity metadata]]) is false then perform $c.(); return ~unused~
+  If $a do not ⟦match⟧(sri#does-response-match-metadatalist) $b's ⟦integrity metadata⟧(#concept-request-integrity-metadata), then run $c and abort these steps.
+if EndsInSemicolonSpacesAndBase64($a) is true then
+  If $a ends with U+003B (;), followed by zero or more U+0020 SPACE, followed by an ⟦ASCII case-insensitive⟧(infra#ascii-case-insensitive) match for *"base64"*, then:
+if Exists($a, $b) is true then set $c = $a[$b]
+  If $a[$b] ⟦exists⟧(infra#map-exists), then set $c to it.
+if HasMoreOfTheMessageBody(exchange) is true then
+  If one or more bytes have been transmitted from the HTTP response's message body, then:
+if HeaderListContains($a, $b) is true then perform SetTheValueOfTheFirst($b, ByteSequenceOf(« #first(HeadersNamed($b, $a))[1], 0x2C, 0x20, $c »), $a)
+  If $a ⟦contains⟧(#header-list-contains) $b, then set the ⟦value⟧(#concept-header-value) of the first such ⟦header⟧(#concept-header) to its ⟦value⟧(#concept-header-value), followed by 0x2C 0x20, followed by $c.
+if HeaderListContains($a, $b) is true then perform SetTheValueOfTheFirstAndRemoveTheOthers($b, $c, $a)
+  If $a ⟦contains⟧(#header-list-contains) $b, then set the ⟦value⟧(#concept-header-value) of the first such ⟦header⟧(#concept-header) to $c and ⟦remove⟧(infra#list-remove) the others.
+if HeaderListContains($a, $b) is true then set $b = #first(HeadersNamed($b, $a))[0]
+  If $a ⟦contains⟧(#header-list-contains) $b, then set $b to the first such ⟦header⟧(#concept-header)'s ⟦name⟧(#concept-header-name).
+if HeaderListContains($a.[[header list]], `Accept-Language`) is false then perform AppendAHeader(`Accept-Language`, AnAppropriateAcceptLanguageValue(), $a.[[header list]])
+  If $a's ⟦header list⟧(#concept-request-header-list) ⟦does not contain⟧(#header-list-contains) ``Accept-Language``, then user agents should ⟦append⟧(#concept-header-list-append) (``Accept-Language`, an appropriate ⟦header value⟧(#header-value)) to $a's ⟦header list⟧(#concept-request-header-list).
+if HeaderListContains($a.[[header list]], `User-Agent`) is false then
+  If $a's ⟦header list⟧(#concept-request-header-list) ⟦does not contain⟧(#header-list-contains) ``User-Agent``, then user agents should:
+if IsAByteCaseInsensitiveMatch($a[0], `Set-Cookie`) is false then continue
+  If $a's ⟦name⟧(#concept-header-name) is not a ⟦byte-case-insensitive⟧(infra#byte-case-insensitive) match for ``Set-Cookie``, then ⟦continue⟧(infra#iteration-continue).
+if IsAByteCaseInsensitiveMatchForOneOf($a, « `Accept-Charset`, `Accept-Encoding`, `Access-Control-Request-Headers`, `Access-Control-Request-Method`, `Connection`, `Content-Length`, `Cookie`, `Cookie2`, `Date`, `DNT`, `Expect`, `Host`, `Keep-Alive`, `Origin`, `Referer`, `Set-Cookie`, `TE`, `Trailer`, `Transfer-Encoding`, `Upgrade`, `Via` ») is true then return true
+  If $a is a ⟦byte-case-insensitive⟧(infra#byte-case-insensitive) match for one of: • ``Accept-Charset`` • ``Accept-Encoding`` • ⟦``Access-Control-Request-Headers``⟧(#http-access-control-request-headers) • ⟦``Access-Control-Request-Method``⟧(#http-access-control-request-method) • ``Connection`` • ``Content-Length`` • ``Cookie`` • ``Cookie2`` • ``Date`` • ``DNT`` • ``Expect`` • ``Host`` • ``Keep-Alive`` • ⟦``Origin``⟧(#http-origin) • ``Referer`` • ``Set-Cookie`` • ``TE`` • ``Trailer`` • ``Transfer-Encoding`` • ``Upgrade`` • ``Via`` then return true.
+if IsAByteCaseInsensitiveMatchForOneOf($a, « `X-HTTP-Method`, `X-HTTP-Method-Override`, `X-Method-Override` ») is true then
+  If $a is a ⟦byte-case-insensitive⟧(infra#byte-case-insensitive) match for one of: • ``X-HTTP-Method`` • ``X-HTTP-Method-Override`` • ``X-Method-Override`` then:
+if IsAFilteredResponse($a) is true then return AnIdenticalFilteredResponse($a, CloneAResponse(InternalResponse($a)))
+  If $a is a ⟦filtered response⟧(#concept-filtered-response), then return a new identical ⟦filtered response⟧(#concept-filtered-response) whose ⟦internal response⟧(#concept-internal-response) is a ⟦clone⟧(#concept-response-clone) of $a's ⟦internal response⟧(#concept-internal-response).
+if IsAFilteredResponse($b) is false then set $a = $b else set $a = InternalResponse($b)
+  Set $a to $b, if $b is not a ⟦filtered response⟧(#concept-filtered-response); otherwise to $b's ⟦internal response⟧(#concept-internal-response).
+if IsALocalScheme($a.[[scheme]]) is true then return true else return false
+  A ⟦URL⟧(url#concept-url) ⟦is local⟧(=is-local) if its ⟦scheme⟧(url#concept-url-scheme) is a ⟦local scheme⟧(#local-scheme). {$a is not named}
+if IsANetworkError($a) is false and ($b.[[method]] is one of (`HEAD`, `CONNECT`) or IsANullBodyStatus($c.[[status]]) is true) then set $c.[[body]] = null
+  If $a is not a ⟦network error⟧(#concept-network-error) and either $b's ⟦method⟧(#concept-request-method) is ``HEAD`` or ``CONNECT``, or $c's ⟦status⟧(#concept-response-status) is a ⟦null body status⟧(#null-body-status), set $c's ⟦body⟧(#concept-response-body) to null and disregard any enqueuing toward it (if any).
+if IsANetworkError($a) is false and (ShouldResponseToRequestBeBlockedAsMixedContent($c, $b) is ~blocked~ or ShouldResponseToRequestBeBlockedByContentSecurityPolicy($b, $c) is ~blocked~ or ShouldResponseToRequestBeBlockedDueToItsMIMEType($b, $c) is ~blocked~ or ShouldResponseToRequestBeBlockedDueToNosniff($b, $c) is ~blocked~) then set $a = ANetworkError(); set $b = $a
+  If $a is not a ⟦network error⟧(#concept-network-error) and any of the following returns blocked • ⟦should $b to $c be blocked as mixed content⟧(mixed-content#should-block-response) • ⟦should $b to $c be blocked by Content Security Policy⟧(csp#should-block-response) • ⟦should $b to $c be blocked due to its MIME type⟧(#should-response-to-request-be-blocked-due-to-mime-type?) • ⟦should $b to $c be blocked due to nosniff⟧(#should-response-to-request-be-blocked-due-to-nosniff?) then set $a and $b to a ⟦network error⟧(#concept-network-error).
+if IsANetworkError($a) is false and MayExposeServerTiming($b.[[request]].[[client]]) is true then set $c.[[server-timing headers]] = GetDecodeAndSplit(`Server-Timing`, InternalResponse($a).[[header list]])
+  If $a is not a ⟦network error⟧(#concept-network-error) and $b's ⟦request⟧(#fetch-params-request)'s ⟦client⟧(#concept-request-client) is a ⟦secure context⟧(html#secure-context), then set $c's ⟦server-timing headers⟧(#fetch-timing-info-server-timing-headers) to the result of ⟦getting, decoding, and splitting⟧(#concept-header-list-get-decode-split) ``Server-Timing`` from $a's ⟦internal response⟧(#concept-internal-response)'s ⟦header list⟧(#concept-response-header-list). The user agent may decide to expose ``Server-Timing`` headers to non-secure contexts requests as well.
+if IsANetworkError($a) is true then perform WebDriverBiDiFetchError(fetchParams.[[request]]) else perform WebDriverBiDiResponseCompleted(fetchParams.[[request]], $a)
+  If $a is a ⟦network error⟧(#concept-network-error), then run the ⟦WebDriver BiDi fetch error⟧(webdriver-bidi#webdriver-bidi-fetch-error) steps with _request_. Otherwise, run the ⟦WebDriver BiDi response completed⟧(webdriver-bidi#webdriver-bidi-response-completed) steps with _request_ and $a.
+if IsAStaleResponse($a) is true then set $b = true
+  If $a is a ⟦stale response⟧(#concept-stale-response), then set the $b.
+if IsATopLevelTraversable(NodeNavigable($a)) is true and TheInheritedPolicyFor("deferred-fetch-minimal", $b, $c) is $d and #listLength(all one in DescendantNavigables($a) satisfying (ContainerOf(one).[[reserved deferred-fetch quota]] is 0x2000)) < 0x20000 / 0x2000 then set $b.[[reserved deferred-fetch quota]] = 0x2000
+  If all of the following conditions are true: • $a's ⟦node navigable⟧(html#node-navigable) is a ⟦top-level traversable⟧(html#top-level-traversable); • the ⟦inherited policy⟧(permissions-policy#algo-define-inherited-policy-in-container) for ⟦*"deferred-fetch-minimal"*⟧(#dom-permissionspolicy-deferred-fetch-minimal), $b and $c is $d; and • the ⟦size⟧(infra#list-size) of $a's ⟦node navigable⟧(html#node-navigable)'s ⟦descendant navigables⟧(html#descendant-navigables), ⟦removing⟧(infra#list-remove) any ⟦navigable⟧(html#navigable) whose ⟦navigable container⟧(html#navigable-container)'s ⟦reserved deferred-fetch quota⟧(#reserved-deferred-fetch-quota) is not ⟦minimal quota⟧(#reserved-deferred-fetch-quota-minimal-quota), is less than ⟦quota reserved for `deferred-fetch-minimal`⟧(#quota-reserved-for-deferred-fetch-minimal) / ⟦minimal quota⟧(#reserved-deferred-fetch-quota-minimal-quota), then set $b's ⟦reserved deferred-fetch quota⟧(#reserved-deferred-fetch-quota) to ⟦minimal quota⟧(#reserved-deferred-fetch-quota-minimal-quota).
+if IsAValueOfTheIDLType($a, TheIDLType("Uint8Array")) is false then set $b = steps(perform $c.(#newError(~TypeError~)))
+  If $a is not a ⟦`Uint8Array`⟧(webidl#idl-Uint8Array) object, then set $b to this step: run $c given a ⟦`TypeError`⟧(webidl#exceptiondef-typeerror).
+if IsAborted($a.[[signal]]) is true then return ThrowCompletion($a.[[signal]].[[abort reason]])
+  If $a's ⟦signal⟧(#request-signal) is ⟦aborted⟧(dom#abortsignal-aborted), then throw ⟦signal⟧(#request-signal)'s ⟦abort reason⟧(dom#abortsignal-abort-reason).
+if IsAbortedInFetch($a) is true then return AnAbortedNetworkError() else return ANetworkError()
+  Return an ⟦aborted network error⟧(#concept-aborted-network-error) if $a is ⟦aborted⟧(#fetch-params-aborted); otherwise return a ⟦network error⟧(#concept-network-error).
+if IsAllowedToUse($a, "deferred-fetch") is true then let $b = true else let $b = false
+  Let _$b_ be true if $a is ⟦allowed to use⟧(html#allowed-to-use) the ⟦policy-controlled feature⟧(permissions-policy#policy-controlled-feature) ⟦*"deferred-fetch"*⟧(#dom-permissionspolicy-deferred-fetch); otherwise false.
+if IsAllowedToUse($a, "deferred-fetch-minimal") is true then let $b = true else let $b = false
+  Let _$b_ be true if $a is ⟦allowed to use⟧(html#allowed-to-use) the ⟦policy-controlled feature⟧(permissions-policy#policy-controlled-feature) ⟦*"deferred-fetch-minimal"*⟧(#dom-permissionspolicy-deferred-fetch-minimal); otherwise false.
+if IsAnEnvironmentSettingsObject($a.[[traversable for user prompts]]) is true and IsSameOrigin($a.[[traversable for user prompts]].[[origin]], $b) is true then set $c = $a.[[traversable for user prompts]]
+  If $a's ⟦traversable for user prompts⟧(#concept-request-window) is an ⟦environment settings object⟧(html#environment-settings-object) and its ⟦origin⟧(html#concept-settings-object-origin) is ⟦same origin⟧(html#same-origin) with $b, then set $c to $a's ⟦traversable for user prompts⟧(#concept-request-window).
+if IsAnHTTPSScheme($a.[[URL]].[[scheme]]) is true and $a.[[mode]] is one of ($b, $c, $d) and $a.[[client]] is not null and GlobalObjectOf($a.[[client]]) is an Object with slot [[Window]] and $a.[[method]] is `GET` and ($a.[[unsafe-request flag]] is false or #isEmpty($a.[[header list]])) then
+  If all of the following conditions are true: • $a's ⟦URL⟧(#concept-request-url)'s ⟦scheme⟧(url#concept-url-scheme) is an ⟦HTTP(S) scheme⟧(#http-scheme) • $a's ⟦mode⟧(#concept-request-mode) is $b, $c, or $d • $a's ⟦client⟧(#concept-request-client) is not null, and $a's ⟦client⟧(#concept-request-client)'s ⟦global object⟧(html#concept-settings-object-global) is a ⟦`Window`⟧(html#window) object • $a's ⟦method⟧(#concept-request-method) is ``GET`` • $a's ⟦unsafe-request flag⟧(#unsafe-request-flag) is not set or $a's ⟦header list⟧(#concept-request-header-list) ⟦is empty⟧(infra#list-is-empty) then:
+if IsAnOKStatus($a) is true then return true else return false
+  The ⟦`ok`⟧(=dom-response-ok) getter steps are to return true if $a is an ⟦ok status⟧(#ok-status); otherwise false.
+if IsAnUnsafeMethod($a.[[method]]) is true and $b.[[status]] >= 200 and $b.[[status]] <= 399 then perform InvalidateStoredResponses($c, $a, $b); set $d = null
+  If $a's ⟦method⟧(#concept-request-method) is ⟦unsafe⟧(https://httpwg.org/specs/rfc9110.html#rfc.section.9.2.1) and $b's ⟦status⟧(#concept-response-status) is in the range 200 to 399, inclusive, invalidate appropriate stored responses in $c, as per the ⟦*"Invalidating Stored Responses"*⟧(https://httpwg.org/specs/rfc9111.html#invalidation) chapter of HTTP Caching, and set $d to null.
+if IsCORSSafelistedRequestHeader($a[0], $a[1]) is false then #append($a[0], $b)
+  If $a is not a ⟦CORS-safelisted request-header⟧(#cors-safelisted-request-header), then ⟦append⟧(infra#list-append) $a's ⟦name⟧(#concept-header-name) to $b.
+if IsNoCORSSafelistedRequestHeader($a, $b) is false then return ~unused~
+  If ($a, $b) is not a ⟦no-CORS-safelisted request-header⟧(#no-cors-safelisted-request-header), then return.
+if IsReadable($a) is true then perform ErrorAReadableStream($a, DeserializeASerializedAbortReason($b.[[controller]].[[serialized abort reason]], ARealmForTheReason(request)))
+  If $a is ⟦readable⟧(streams#readablestream-readable), then ⟦error⟧(streams#readablestream-error) $a with the result of ⟦deserialize a serialized abort reason⟧(#deserialize-a-serialized-abort-reason) given $b's ⟦controller⟧(#fetch-params-controller)'s ⟦serialized abort reason⟧(#fetch-controller-serialized-abort-reason) and an ⟦implementation-defined⟧(infra#implementation-defined) ⟦realm⟧(ecma262#realm).
+if IsSchemelesslySameSite($a, OriginOfURL(URLOfAResponse($b))) is true and ($a.[[scheme]] is $c or URLOfAResponse($b).[[scheme]] is not $c) then return ~allowed~ else return ~blocked~
+  If all of the following are true • $a is ⟦schemelessly same site⟧(html#schemelessly-same-site) with $b's ⟦URL⟧(#concept-response-url)'s ⟦origin⟧(url#concept-url-origin) • $a's ⟦scheme⟧(url#concept-url-scheme) is $c or $b's ⟦URL⟧(#concept-response-url)'s ⟦scheme⟧(url#concept-url-scheme) is not $c then return allowed. Otherwise, return blocked.
+if IsScriptLike(request.[[destination]]) is true and ($a is ~failure~ or IsAJavaScriptMIMEType($a) is false) then return ~blocked~
+  If _destination_ is ⟦script-like⟧(#request-destination-script-like) and $a is failure or is not a ⟦JavaScript MIME type⟧(mimesniff#javascript-mime-type), then return blocked.
+if IsScriptLike(request.[[destination]]) is true and (StartsWith(Essence($a), $b) is true or StartsWith(Essence($a), $c) is true or StartsWith(Essence($a), $d) is true or Essence($a) is $e) then return ~blocked~
+  If _destination_ is ⟦script-like⟧(#request-destination-script-like) and one of the following is true, then return blocked: • $a's ⟦essence⟧(mimesniff#mime-type-essence) ⟦starts with⟧(infra#string-starts-with) $b, $c, or $d. • $a's ⟦essence⟧(mimesniff#mime-type-essence) is $e.
+if IsUnusable($a) is true then return ! APromiseRejectedWith(#newError(~TypeError~), $a.[[Realm]])
+  If $a is ⟦unusable⟧(#body-unusable), then return ⟦a promise rejected with⟧(webidl#a-promise-rejected-with) a ⟦`TypeError`⟧(webidl#exceptiondef-typeerror).
+if MapHas(init, "mode") is true then let $c = $a else let $c = $b
+  Let _$c_ be $a if it ⟦exists⟧(infra#map-exists), and $b otherwise.
+if ParsingPerTheABNFFor($a[0], $a[1]) is ~failure~ then return ~failure~
+  If parsing $a's ⟦value⟧(#concept-header-value), per the ⟦ABNF⟧(#abnf) for $a's ⟦name⟧(#concept-header-name), fails, then return failure.
+if PublicSuffix($a.[[host]]) is one of ($b, $c) then return « IPAddressWritten("$d"), IPAddressWritten("$e") »
+  If $a's ⟦host⟧(html#concept-origin-host)'s ⟦public suffix⟧(url#host-public-suffix) is $b or $c, then return « `$d`, `$e` ».
+if ResultsInATLSClientCertificateDialog(exchange) is false or $a.[[traversable for user prompts]] is a traversable navigable and MakeTheDialogAvailable(exchange, $a.[[traversable for user prompts]]) is ~unused~ then note "nothing"
+  If $a's ⟦traversable for user prompts⟧(#concept-request-window) is a ⟦traversable navigable⟧(html#traversable-navigable), then make the dialog available in $a's ⟦traversable for user prompts⟧(#concept-request-window).
+if ShouldRequestBeBlockedDueToABadPort($a) is ~blocked~ or ShouldFetchingRequestBeBlockedAsMixedContent($a) is ~blocked~ or ShouldRequestBeBlockedByContentSecurityPolicy($a) is ~blocked~ or ShouldRequestBeBlockedByIntegrityPolicy($a) is ~blocked~ then set $b = ANetworkError()
+  If ⟦should $a be blocked due to a bad port⟧(#block-bad-port), ⟦should fetching $a be blocked as mixed content⟧(mixed-content#should-block-fetch), ⟦should $a be blocked by Content Security Policy⟧(csp#should-block-request), or ⟦should $a be blocked by Integrity Policy Policy⟧(sri#should-request-be-blocked-by-integrity-policy) returns blocked, then set $b to a ⟦network error⟧(#concept-network-error).
+if TAOCheck($a, $b) is ~failure~ then set $a.[[timing allow failed flag]] = true
+  If the ⟦TAO check⟧(#concept-tao-check) for $a and $b returns failure, then set $a's ⟦timing allow failed flag⟧(#timing-allow-failed).
+if TheABNFAllowsASingleHeader($a) is true and #listLength(HeadersNamed($a, $b)) > 1 then return ~failure~
+  If the ⟦ABNF⟧(#abnf) for $a allows a single ⟦header⟧(#concept-header) and $b ⟦contains⟧(#header-list-contains) more than one, then return failure.
+if TheBodyOf($a) is not null and IsDisturbed(TheBodyOf($a).[[stream]]) is true then return true else return false
+  The ⟦`bodyUsed`⟧(=dom-body-bodyused) getter steps are to return true if $a's ⟦body⟧(#concept-body-body) is non-null and $a's ⟦body⟧(#concept-body-body)'s ⟦stream⟧(#concept-body-stream) is ⟦disturbed⟧(streams#is-readable-stream-disturbed); otherwise false.
+if TheBodyOf($a) is null then perform $b.("")
+  If $a's ⟦body⟧(#concept-body-body) is null, then run $b with an empty ⟦byte sequence⟧(infra#byte-sequence).
+if TheInheritedPolicyFor("deferred-fetch", $a, $b) is $c and AvailableDeferredFetchQuota($d, null) >= 0x10000 then set $a.[[reserved deferred-fetch quota]] = 0x10000; return ~unused~
+  If the ⟦inherited policy⟧(permissions-policy#algo-define-inherited-policy-in-container) for ⟦*"deferred-fetch"*⟧(#dom-permissionspolicy-deferred-fetch), $a and $b is $c, and the ⟦available deferred-fetch quota⟧(#available-deferred-fetch-quota) for $d is equal or greater than ⟦normal quota⟧(#reserved-deferred-fetch-quota-normal-quota), then set $a's ⟦reserved deferred-fetch quota⟧(#reserved-deferred-fetch-quota) to ⟦normal quota⟧(#reserved-deferred-fetch-quota-normal-quota) and return.
+if TheUserAgentIsConfiguredToDisableCookies($a) is true then return ~unused~
+  If the user agent is configured to disable cookies for $a, then it should return.
+if TheUserAgentProvidesForACORSPreflightCache() is false then return $a
+  If the user agent does not provide for a ⟦cache⟧(#concept-cache), then return $a.
+if UsesHTTP1($a) is true and $b.[[body]] is not null and $b.[[body]].[[source]] is null then return ANetworkError()
+  If $a is an HTTP/1.x connection, $b's ⟦body⟧(#concept-request-body) is non-null, and $b's ⟦body⟧(#concept-request-body)'s ⟦source⟧(#concept-body-source) is null, then return a ⟦network error⟧(#concept-network-error).
+if UsesHTTP2($a) is true then perform TransmitAnRSTSTREAMFrame($a)
+  If $a uses HTTP/2, then transmit an `RST_STREAM` frame.
+if entries is ~failure~ then throw TypeError
+  If that fails for some reason, then ⟦throw⟧(webidl#dfn-throw) a ⟦`TypeError`⟧(webidl#exceptiondef-typeerror).
+if lowercased is `accept` then
+  ↪ ``accept``
+if not #isEmpty($a) and $b is false then return OneOfTheConnections($a)
+  If $a is not empty and $b is false, then return one of $a.
+if result is ~failure~ then return null
+  If parsing failed, then return null.
+if some byte in BytesOf($a) satisfies (IsACORSUnsafeRequestHeaderByte(byte) is true) then return false
+  If $a contains a ⟦CORS-unsafe request-header byte⟧(#cors-unsafe-request-header-byte), then return false.
+if some byte in BytesOf($a) satisfies (not (byte >= 0x30 and byte <= 0x39) and not (byte >= 0x41 and byte <= 0x5A) and not (byte >= 0x61 and byte <= 0x7A) and byte is not one of (0x20, 0x2A, 0x2C, 0x2D, 0x2E, 0x3B, 0x3D)) then return false
+  If $a contains a byte that is not in the range 0x30 (0) to 0x39 (9), inclusive, is not in the range 0x41 (A) to 0x5A (Z), inclusive, is not in the range 0x61 (a) to 0x7A (z), inclusive, and is not 0x20 (SP), 0x2A (*), 0x2C (,), 0x2D (-), 0x2E (.), 0x3B (;), or 0x3D (=), then return false.
+if some connection in $a satisfies (SupportsUnreliableTransport(connection) is true) then return #first(all connection in $a satisfying (SupportsUnreliableTransport(connection) is true))
+  If there is a ⟦connection⟧(#concept-connection) capable of supporting unreliable transport in $a, e.g., HTTP/3, then return that ⟦connection⟧(#concept-connection).
+if some name in NamesOfTheHeaders($a.[[header list]]) satisfies (IsACORSNonWildcardRequestHeaderName(name) is true and IsAByteCaseInsensitiveMatchForOneOf(name, $b) is false) then return ANetworkError()
+  If one of $a's ⟦header list⟧(#concept-request-header-list)'s ⟦names⟧(#concept-header-name) is a ⟦CORS non-wildcard request-header name⟧(#cors-non-wildcard-request-header-name) and is not a ⟦byte-case-insensitive⟧(infra#byte-case-insensitive) match for an ⟦item⟧(infra#list-item) in $b, then return a ⟦network error⟧(#concept-network-error).
+if thisObject.[[guard]] is $a and IsNoCORSSafelistedRequestHeader($b, $c) is false then return ~unused~
+  If ⟦this⟧(webidl#this)'s ⟦guard⟧(#concept-headers-guard) is $a and ($b, $c) is not a ⟦no-CORS-safelisted request-header⟧(#no-cors-safelisted-request-header), then return.
+in parts
+  Let _quota_ be the result of the first matching statement:
+  Set _response_ to the following ⟦filtered response⟧(#concept-filtered-response) with _response_ as its ⟦internal response⟧(#concept-internal-response), depending on _request_'s ⟦response tainting⟧(#concept-request-response-tainting):
+  Switch on _object_:
+  Switch on _policy_:
+  Switch on _request_'s ⟦current URL⟧(#concept-request-current-url)'s ⟦scheme⟧(url#concept-url-scheme) and run the associated steps:
+  Switch on _request_'s ⟦mode⟧(#concept-request-mode):
+  Switch on _request_'s ⟦redirect mode⟧(#concept-request-redirect-mode):
+  Switch on _type_ and run the associated step:
+let $a = ! ANewPromise(TheRealmOfTheObjectOperatedOn())
+  Let _$a_ be ⟦a new promise⟧(webidl#a-new-promise).
+let $a = ? RunSteps(closure())
+  Let _$a_ be the result of these steps:
+let $a = ACopyOfHeaders(thisObject.[[headers]])
+  Let _$a_ be a copy of ⟦this⟧(webidl#this)'s ⟦headers⟧(#request-headers) and its associated ⟦header list⟧(#concept-headers-header-list).
+let $a = TheSecondKeyOfANetworkPartition(environment)
+  Let _$a_ be null or an ⟦implementation-defined⟧(infra#implementation-defined) value.
+let $a = TheTransmittedBytes(exchange)
+  Let _$a_ be the transmitted bytes.
+let $a = closure($b)
+  Let _$a_ given _$b_ be these steps:
+let $a = closure()
+  Let _$a_ be the following steps:
+  Let _$a_ be these steps:
+let $a = false
+  Let the _$a_ be unset.
+let $a = new read request { } and then
+  Let _$a_ be the following ⟦read request⟧(streams#read-request):
+let $a = new response { }
+  Let _$a_ be a new ⟦response⟧(#concept-response).
+let $a = « »
+  Let _$a_ be a ⟦header list⟧(#concept-header-list).
+  Let _$a_ be a ⟦list⟧(infra#list) of ⟦strings⟧(infra#string), initially « ».
+let $b = #substringFrom($a, position.[[index]])
+  Let _$b_ be the remainder of $a.
+let $b = #substringFrom(URLSerializer($a, true), StringLength("data:"))
+  Let _$b_ be the result of running the ⟦URL serializer⟧(url#concept-url-serializer) on $a with ⟦exclude scheme⟧(url#url-serializer-exclude-scheme) and ⟦exclude fragment⟧(url#url-serializer-exclude-fragment) set to true.
+let $b = $a
+  Let _$b_ be $a.
+let $b = $a.[[body]] and then
+  To transmit $a's ⟦body⟧(#concept-request-body) _$b_:
+let $b = $a; let $c = $a
+  Let _$b_ and _$c_ be $a.
+let $b = ? SerializeAJavaScriptValueToJSONBytes($a)
+  Let _$b_ the result of running ⟦serialize a JavaScript value to JSON bytes⟧(infra#serialize-a-javascript-value-to-json-bytes) on $a.
+let $b = ACopyOfARequest($a)
+  Let _$b_ be a copy of $a, except for its ⟦body⟧(#concept-request-body) and ⟦WebDriver id⟧(#concept-webdriver-id).
+let $b = ACopyOfAResponse($a)
+  Let _$b_ be a copy of $a, except for its ⟦body⟧(#concept-response-body).
+let $b = ByteSerializingARequestOrigin($a)
+  Let _$b_ be the result of ⟦byte-serializing a request origin⟧(#byte-serializing-a-request-origin) with $a.
+let $b = CollectASequenceOfCodePoints(NoneOf(« <U+002C (,)> »), input, $a)
+  Let _$b_ be the result of ⟦collecting a sequence of code points⟧(infra#collect-a-sequence-of-code-points) that are not equal to U+002C (,), given $a.
+let $b = ConvertHeaderNamesToASortedLowercaseSet(NamesOfTheHeaders($a))
+  Let _$b_ be the result of ⟦convert header names to a sorted-lowercase set⟧(#convert-header-names-to-a-sorted-lowercase-set) with all the ⟦names⟧(#concept-header-name) of the ⟦headers⟧(#concept-header) in $a.
+let $b = CreateAResponseObject(new response { }, $a, #currentRealm())
+  Let _$b_ be the result of ⟦creating⟧(#response-create) a ⟦`Response`⟧(#response) object, given a new ⟦response⟧(#concept-response), $a, and the ⟦current realm⟧(ecma262#current-realm).
+let $b = EnvironmentDefaultUserAgentValue($a.[[client]])
+  Let _$b_ be $a's ⟦client⟧(#concept-request-client)'s ⟦environment default ``User-Agent`` value⟧(#environment-default-user-agent-value).
+let $b = ExtractHeaderValues($a)
+  Let _$b_ be the result of ⟦extracting header values⟧(#extract-header-values) from $a.
+let $b = IsomorphicEncode(URLSerializer($a))
+  Let _$b_ be $a, ⟦serialized⟧(url#concept-url-serializer) and ⟦isomorphic encoded⟧(infra#isomorphic-encode).
+let $b = IsomorphicEncode(URLSerializer($a.[[referrer]]))
+  Let _$b_ be $a's ⟦referrer⟧(#concept-request-referrer), ⟦serialized⟧(url#concept-url-serializer) and ⟦isomorphic encoded⟧(infra#isomorphic-encode).
+let $b = NewObjectImplementing(TheInterface("Response"), $a)
+  Let _$b_ be a ⟦new⟧(webidl#new) ⟦`Response`⟧(#response) object with $a.
+let $b = NewPosition($a)
+  Let _$b_ point at the start of $a.
+let $b = PotentiallyOverrideResponseForARequest($a)
+  Let _$b_ be the result of executing ⟦potentially override response for a request⟧(#potentially-override-response-for-a-request) on $a.
+let $b = RejectWithAnError($a)
+  Let _$b_ given _error_ be to ⟦reject⟧(webidl#reject) $a with _error_.
+let $b = SeparatedFromEachOther($a, `,`)
+  Let _$b_ be the items in $a separated from each other by ``,``.
+let $b = SerializeCookies($a)
+  Let _$b_ be the result of running ⟦serialize cookies⟧(https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-layered-cookies#name-serialize-cookies) given $a.
+let $b = SerializingStructuredFields($a)
+  Let _$b_ be the result of executing the ⟦serializing structured fields⟧(https://httpwg.org/specs/rfc9651.html#text-serialize) algorithm on $a.
+let $b = URLParser($a, TheCurrentSettingsObject().[[API base URL]])
+  Let _$b_ be the result of ⟦parsing⟧(url#concept-url-parser) $a with ⟦current settings object⟧(html#current-settings-object)'s ⟦API base URL⟧(html#api-base-url).
+let $b = all record in $a.[[fetch records]] satisfying (record.[[request]].[[keepalive]] is true and record.[[request]].[[done flag]] is false)
+  Let _$b_ be the set of ⟦fetch records⟧(#concept-fetch-record) in $a whose ⟦request⟧(#concept-fetch-record-request)'s ⟦keepalive⟧(#request-keepalive-flag) is true and ⟦done flag⟧(#done-flag) is unset.
+let $b = new response { [[status]]: head.[[status code]], [[status message]]: head.[[reason phrase]], [[header list]]: head.[[headers]], [[URL list]]: #copy($a.[[URL list]]) }
+  Let _$b_ be a new ⟦response⟧(#concept-response) whose ⟦status⟧(#concept-response-status) is the HTTP response's status code, ⟦status message⟧(#concept-response-status-message) is the HTTP response's reason phrase, ⟦header list⟧(#concept-response-header-list) is the HTTP response's headers, and ⟦URL list⟧(#concept-response-url-list) is a ⟦clone⟧(infra#list-clone) of $a's ⟦URL list⟧(#concept-request-url-list).
+let $b = steps(given optional reason: perform ? FetchResponseHandover($a, ANetworkError()))
+  Let _$b_ be this step: run ⟦fetch response handover⟧(#fetch-finale) given $a and a ⟦network error⟧(#concept-network-error).
+let $c = ? ARequestObjectFrom($a, $b, #currentRealm())
+  Let _$c_ be the result of invoking the initial value of ⟦`Request`⟧(#request) as constructor with $a and $b as arguments.
+let $c = LocationURL($a, CurrentURL($b).[[fragment]])
+  Let _$c_ be $a's ⟦location URL⟧(#concept-response-location-url) given $b's ⟦current URL⟧(#concept-request-current-url)'s ⟦fragment⟧(url#concept-url-fragment).
+let $c = ParsingStructuredFields($a, $b)
+  Let _$c_ be the result of ⟦parsing structured fields⟧(https://httpwg.org/specs/rfc9651.html#text-parse) with _inputString_ set to $a and _headerType_ set to $b.
+let $c = ResolveWithTheResultOf($a, $b)
+  Let _$c_ given _data_ (a ⟦byte sequence⟧(infra#byte-sequence)) be to ⟦resolve⟧(webidl#resolve) $a with the result of running $b with _data_. If that threw an exception, then run _errorSteps_ with that exception.
+let $c = ValuesOfTheHeadersNamed($b, $a)
+  Let _$c_ be a list of all ⟦values⟧(#concept-header-value) of ⟦headers⟧(#concept-header) in $a whose ⟦name⟧(#concept-header-name) is a ⟦byte-case-insensitive⟧(infra#byte-case-insensitive) match for $b, in order.
+let $c = new deferred fetch record { [[request]]: $a, [[notify invoked]]: $b, [[invoke state]]: "pending" }
+  Let _$c_ be a new ⟦deferred fetch record⟧(#deferred-fetch-record) whose ⟦request⟧(#deferred-fetch-record-request) is $a, and whose ⟦notify invoked⟧(#deferred-fetch-record-notify-invoked) is $b.
+let $c = new fetch record { [[request]]: $a, [[controller]]: $b.[[controller]] }
+  Let _$c_ be a new ⟦fetch record⟧(#concept-fetch-record) whose ⟦request⟧(#concept-fetch-record-request) is $a and ⟦controller⟧(#concept-fetch-record-fetch) is $b's ⟦controller⟧(#fetch-params-controller).
+let $c = new request { [[method]]: `OPTIONS`, [[URL list]]: #copy($a.[[URL list]]), [[client]]: $a.[[client]], [[reserved client]]: $a.[[reserved client]], [[initiator]]: $a.[[initiator]], [[destination]]: $a.[[destination]], [[origin]]: $a.[[origin]], [[referrer]]: $a.[[referrer]], [[referrer policy]]: $a.[[referrer policy]], [[mode]]: $b, [[response tainting]]: $b, [[webDriver id]]: $a.[[webDriver id]] }
+  Let _$c_ be a new ⟦request⟧(#concept-request) whose ⟦method⟧(#concept-request-method) is ``OPTIONS``, ⟦URL list⟧(#concept-request-url-list) is a ⟦clone⟧(infra#list-clone) of $a's ⟦URL list⟧(#concept-request-url-list), ⟦client⟧(#concept-request-client) is $a's ⟦client⟧(#concept-request-client), ⟦reserved client⟧(#concept-request-reserved-client) is $a's ⟦reserved client⟧(#concept-request-reserved-client), ⟦initiator⟧(#concept-request-initiator) is $a's ⟦initiator⟧(#concept-request-initiator), ⟦destination⟧(#concept-request-destination) is $a's ⟦destination⟧(#concept-request-destination), ⟦origin⟧(#concept-request-origin) is $a's ⟦origin⟧(#concept-request-origin), ⟦referrer⟧(#concept-request-referrer) is $a's ⟦referrer⟧(#concept-request-referrer), ⟦referrer policy⟧(#concept-request-referrer-policy) is $a's ⟦referrer policy⟧(#concept-request-referrer-policy), ⟦mode⟧(#concept-request-mode) is $b, ⟦response tainting⟧(#concept-request-response-tainting) is $b, and ⟦WebDriver id⟧(#concept-webdriver-id) is $a's ⟦WebDriver id⟧(#concept-webdriver-id).
+let $c = steps(given optional reason: perform $a.[[process response consume body]].($b, ~failure~))
+  Let _$c_ be this step: run $a's ⟦process response consume body⟧(#fetch-params-process-response-consume-body) given $b and failure.
+let $d = ConnectionsInThePool($a, OriginOfURL($b), $c)
+  Let _$d_ be a set of ⟦connections⟧(#concept-connection) in the user agent's ⟦connection pool⟧(#concept-connection-pool) whose ⟦key⟧(#connection-key) ⟦equals⟧(infra#equal) $a, ⟦origin⟧(#connection-origin) is ⟦same origin⟧(html#same-origin) with $b's ⟦origin⟧(url#concept-url-origin), and ⟦credentials⟧(#connection-credentials) is $c.
+let $d = FindProxies($b); if #isEmpty($a) then set $a = « $c »
+  Let $a be the result of finding proxies for $b in an ⟦implementation-defined⟧(infra#implementation-defined) manner. If there are no proxies, let _$d_ be « $c ».
+let $d = QueueADeferredFetch($a, $b, steps(set $c = true))
+  Let _$d_ be the result of calling ⟦queue a deferred fetch⟧(#queue-a-deferred-fetch) given $a, $b, and the following step: set $c to true.
+let $d = steps(given $e: perform $b.[[process response consume body]].($c, $a))
+  Let _$d_ given $a be this step: run $b's ⟦process response consume body⟧(#fetch-params-process-response-consume-body) given $c and _$e_.
+let $d = steps(given $e: perform QueueAFetchTask($b, steps(perform $c.($a))))
+  Let _$d_ given $a (a ⟦byte sequence⟧(infra#byte-sequence)) be to ⟦queue a fetch task⟧(#queue-a-fetch-task) given $b to run $c given _$e_.
+let $d = steps(given optional $e: perform QueueAFetchTask($b, steps(perform $c.($a))))
+  Let _$d_ given an optional $a (an ⟦exception⟧(webidl#dfn-exception)) be to ⟦queue a fetch task⟧(#queue-a-fetch-task) given $b to run $c given _$e_.
+let $e = RetrieveCookies($a, CurrentURL($b).[[host]], CurrentURL($b).[[path]], $c, $d)
+  Let _$e_ be the result of running ⟦retrieve cookies⟧(https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-layered-cookies#name-retrieve-cookies) given $a, $b's ⟦current URL⟧(#concept-request-current-url)'s ⟦host⟧(url#concept-url-host), $b's ⟦current URL⟧(#concept-request-current-url)'s ⟦path⟧(url#concept-url-path), $c, and $d.
+let $i = ANewObjectWith(MapOf(« $a, $b », « $c, $d », « $e, $f », « $g, $h »), settingsObject)
+  Let _$i_ be a new object containing the following properties: ‖ key ‖ value ‖ | $a | $b | | $c | $d | | $e | $f | | $g | $h |
+let $i = TheFirstConnectionOfSeveral($e, steps(given host: return CreateAConnection($a, OriginOfURL($b), $c, $d, host, $f, $g, $h)))
+  Let _$i_ be the result of running this step: run ⟦create a connection⟧(#create-a-connection) given $a, $b's ⟦origin⟧(url#concept-url-origin), $c, $d, an ⟦implementation-defined⟧(infra#implementation-defined) ⟦host⟧(url#concept-host) from $e, $f, $g, and $h an ⟦implementation-defined⟧(infra#implementation-defined) number of times, ⟦in parallel⟧(html#in-parallel) from each other, and wait for at least 1 to return a value. In an ⟦implementation-defined⟧(infra#implementation-defined) manner, select a value to return from the returned values and return it. Any other returned values that are ⟦connections⟧(#concept-connection) may be closed.
+let $j = new connection { [[key]]: $b, [[origin]]: $c, [[credentials]]: $d, [[timing info]]: $e }; let established = EstablishAnHTTPConnection($a, $f, $g, $c, $h, $d, $i); perform RecordConnectionTimingInfo($a, $e); if established is ~failure~ then return ~failure~
+  Let $a be a new ⟦connection⟧(#concept-connection) whose ⟦key⟧(#connection-key) is $b, ⟦origin⟧(#connection-origin) is $c, ⟦credentials⟧(#connection-credentials) is $d, and ⟦timing info⟧(#concept-connection-timing-info) is $e. ⟦Record connection timing info⟧(#record-connection-timing-info) given _$j_ and use _$j_ to establish an HTTP connection to $f, taking $g and $c into account, with the following caveats: • If $h is true, then establish a connection capable of unreliable transport, e.g., an HTTP/3 connection. • When establishing a connection capable of unreliable transport, enable options that are necessary for WebTransport. For HTTP/3, this means including `SETTINGS_ENABLE_WEBTRANSPORT` with a value of `1` and `H3_DATAGRAM` with a value of `1` in the initial `SETTINGS` frame. • If $d is false, then do not send a TLS client certificate. • If $i ⟦is not empty⟧(infra#list-is-empty), instead of using the default certificate verification algorithm, consider the server certificate valid if it meets the ⟦custom certificate requirements⟧(webtransport#custom-certificate-requirements) and if ⟦verifying the certificate hash⟧(webtransport#verify-a-certificate-hash) against $i returns true. If either condition is not met, then return failure. • If establishing a connection does not succeed (e.g., a UDP, TCP, or TLS error), then return failure.
+let ($b, $c) = PromptTheEndUserForAUsernameAndPassword($a.[[traversable for user prompts]], response)
+  Let _$b_ and _$c_ be the result of prompting the end user for a username and password, respectively, in $a's ⟦traversable for user prompts⟧(#concept-request-window).
+let ($b, $c) = TeeAReadableStream($a.[[stream]])
+  Let « _$b_, _$c_ » be the result of ⟦teeing⟧(streams#readablestream-tee) $a's ⟦stream⟧(#concept-body-stream).
+let addresses = TurnAnOriginIntoIPAddresses($a); if addresses is not ~failure~ then return addresses
+  Perform an ⟦implementation-defined⟧(infra#implementation-defined) operation to turn $a into a ⟦set⟧(infra#ordered-set) of one or more ⟦IP addresses⟧(url#ip-address). It is also ⟦implementation-defined⟧(infra#implementation-defined) whether other operations might be performed to get connection information beyond just ⟦IP addresses⟧(url#ip-address). For example, if $a's ⟦scheme⟧(html#concept-origin-scheme) is an ⟦HTTP(S) scheme⟧(#http-scheme), the implementation might perform a DNS query for HTTPS RRs. If this operation succeeds, return the ⟦set⟧(infra#ordered-set) of ⟦IP addresses⟧(url#ip-address) and any additional ⟦implementation-defined⟧(infra#implementation-defined) information.
+let containerDocument = ContainerDocument(NodeNavigable($a)); if containerDocument is null or IsSameOrigin(containerDocument.[[origin]], $a.[[origin]]) is false then return $a else return DeferredFetchControlDocument(containerDocument)
+  If $a' ⟦node navigable⟧(html#node-navigable)'s ⟦container document⟧(html#nav-container-document) is null or a ⟦document⟧(dom#concept-document) whose ⟦origin⟧(dom#concept-document-origin) is not ⟦same origin⟧(html#same-origin) with $a, then return $a; otherwise, return the ⟦deferred-fetch control document⟧(#deferred-fetch-control-document) given $a's ⟦node navigable⟧(html#node-navigable)'s ⟦container document⟧(html#nav-container-document).
+let encoded = MultipartFormDataEncodingAlgorithm($b.[[entry list]], ~UTF-8~); set $a = steps(return encoded.[[body]]); set $c = $b; set $d = ByteSequenceOf(« `multipart/form-data; boundary=`, encoded.[[boundary string]] »)
+  Set $a to this step: run the ⟦`multipart/form-data` encoding algorithm⟧(html#multipart/form-data-encoding-algorithm), with $b's ⟦entry list⟧(xhr#concept-formdata-entry-list) and ⟦UTF-8⟧(encoding#utf-8). Set $c to $b. Set _length_ to unclear, see ⟦html/6424⟧(https://github.com/whatwg/html/issues/6424) for improving this. Set $d to ``multipart/form-data; boundary=``, followed by the ⟦`multipart/form-data` boundary string⟧(html#multipart/form-data-boundary-string) generated by the ⟦`multipart/form-data` encoding algorithm⟧(html#multipart/form-data-encoding-algorithm).
+let entries = ParseMultipartFormData($a, $b)
+  Parse $a, using the value of the ``boundary`` parameter from $b, per the rules set forth in Returning Values from Forms: multipart/form-data. Each part whose ``Content-Disposition`` header contains a ``filename`` parameter must be parsed into an ⟦entry⟧(html#form-entry) whose value is a ⟦`File`⟧(file-api#dfn-file) object whose contents are the contents of the part. The ⟦`name`⟧(file-api#dfn-name) attribute of the ⟦`File`⟧(file-api#dfn-file) object must have the value of the ``filename`` parameter of the part. The ⟦`type`⟧(file-api#dfn-type) attribute of the ⟦`File`⟧(file-api#dfn-file) object must have the value of the ``Content-Type`` header of the part if the part has such header, and ``text/plain`` (the default defined by section 4.4) otherwise. Each part whose ``Content-Disposition`` header does not contain a ``filename`` parameter must be parsed into an ⟦entry⟧(html#form-entry) whose value is the ⟦UTF-8 decoded without BOM⟧(encoding#utf-8-decode-without-bom) content of the part.
+let exchange = MakeAnHTTPRequest($a, $b, 0x10000) and then
+  Make an HTTP request over $a using $b with the following caveats: • Follow the relevant requirements from HTTP. • If $b's ⟦body⟧(#concept-request-body) is non-null, and $b's ⟦body⟧(#concept-request-body)'s ⟦source⟧(#concept-body-source) is null, then the user agent may have a buffer of up to 64 kibibytes and store a part of $b's ⟦body⟧(#concept-request-body) in that buffer. If the user agent reads from $b's ⟦body⟧(#concept-request-body) beyond that buffer's size and the user agent needs to resend $b, then instead return a ⟦network error⟧(#concept-network-error). If the HTTP request results in a TLS client certificate dialog, then:
+let fetchParams = new fetch params { [[request]]: $b, [[timing info]]: $c, [[task destination]]: $j, [[cross-origin isolated capability]]: $k }; if $d is present then set $a.[[process request body chunk length]] = $d; if $e is present then set $a.[[process request end-of-body]] = $e; if $f is present then set $a.[[process early hints response]] = $f; if $g is present then set $a.[[process response]] = $g; if $h is present then set $a.[[process response consume body]] = $h; if $i is present then set $a.[[process response end-of-body]] = $i
+  Let $a be a new ⟦fetch params⟧(#fetch-params) whose ⟦request⟧(#fetch-params-request) is $b, ⟦timing info⟧(#fetch-params-timing-info) is $c, ⟦process request body chunk length⟧(#fetch-params-process-request-body) is $d, ⟦process request end-of-body⟧(#fetch-params-process-request-end-of-body) is $e, ⟦process early hints response⟧(#fetch-params-process-early-hints-response) is $f, ⟦process response⟧(#fetch-params-process-response) is $g, ⟦process response consume body⟧(#fetch-params-process-response-consume-body) is $h, ⟦process response end-of-body⟧(#fetch-params-process-response-end-of-body) is $i, ⟦task destination⟧(#fetch-params-task-destination) is $j, and ⟦cross-origin isolated capability⟧(#fetch-params-cross-origin-isolated-capability) is $k.
+let head = TheHeadOfTheResponse(exchange); if head is ~failure~ then return ANetworkError()
+  Wait until all the HTTP response headers are transmitted.
+let it = ? HTTPNetworkOrCacheFetch(fetchParams); set response = it; set internalResponse = it
+  Set _response_ and _internalResponse_ to the result of running ⟦HTTP-network-or-cache fetch⟧(#concept-http-network-or-cache-fetch) given _fetchParams_.
+let it = TheResponseThatHas($a, "body info"); set it.[[body info]].[[decoded size]] = it.[[body info]].[[decoded size]] + $b
+  Increase $a's ⟦body info⟧(#concept-response-body-info)'s ⟦decoded size⟧(#fetch-timing-info-decoded-body-size) by $b.
+let it = TheResponseThatHas($a, "body info"); set it.[[body info]].[[encoded size]] = it.[[body info]].[[encoded size]] + $b
+  Increase $a's ⟦body info⟧(#concept-response-body-info)'s ⟦encoded size⟧(#fetch-timing-info-encoded-body-size) by $b.
+let lowercased = ByteLowercase($a) and then
+  ⟦Byte-lowercase⟧(infra#byte-lowercase) $a and switch on the result:
+let now = CoarsenedSharedCurrentTime($a); let $c = new fetch timing info { [[start time]]: now, [[post-redirect start time]]: now, [[render-blocking]]: $b.[[render-blocking]] }
+  Let _$c_ be a new ⟦fetch timing info⟧(#fetch-timing-info) whose ⟦start time⟧(#fetch-timing-info-start-time) and ⟦post-redirect start time⟧(#fetch-timing-info-post-redirect-start-time) are the ⟦coarsened shared current time⟧(hr-time#dfn-coarsened-shared-current-time) given $a, and ⟦render-blocking⟧(#fetch-timing-info-render-blocking) is set to $b's ⟦render-blocking⟧(#request-render-blocking).
+let position = NewPosition($b); perform AdvanceThePosition($a, 5)
+  Let $a be a ⟦position variable⟧(infra#string-position-variable) for $b, initially pointing at the 6th ⟦code point⟧(infra#code-point) of $b.
+let positionStart = #copy(position)
+  Let _positionStart_ be _position_.
+let proxyEntry = ProxyAuthenticationEntryFor(httpRequest); if proxyEntry is not null then perform UseAProxyAuthenticationEntry(proxyEntry, httpRequest)
+  If there's a ⟦proxy-authentication entry⟧(#proxy-authentication-entry), use it as appropriate.
+let quota = $a
+  $a
+let quota = 0x10000
+  ⟦normal quota⟧(#reserved-deferred-fetch-quota-normal-quota)
+let quota = 0x2000
+  ⟦minimal quota⟧(#reserved-deferred-fetch-quota-minimal-quota)
+let rangeStart = rangeValue[0]; let rangeEnd = rangeValue[1]
+  Let (_rangeStart_, _rangeEnd_) be _rangeValue_.
+let requestObject = ARequestObjectOrWhatItThrew($b, $c, #currentRealm()); if $a has field [[thrown]] then perform Reject($d, $a.[[thrown]]); return $d
+  Let $a be the result of invoking the initial value of ⟦`Request`⟧(#request) as constructor with $b and $c as arguments. If this throws an exception, ⟦reject⟧(webidl#reject) $d with it and return $d.
+note "nothing"
+  Do nothing.
+perform $a.($b)
+  Run $a given $b.
+perform $a.[[next manual redirect steps]].()
+  Call $a's ⟦next manual redirect steps⟧(#fetch-controller-next-manual-redirect-steps).
+perform $a.[[report timing steps]].($b)
+  Call $a's ⟦report timing steps⟧(#fetch-controller-report-timing-steps) with $b.
+perform ? AppendAHeaderToHeaders($a, $b, $c)
+  ⟦Append⟧(#concept-headers-append) ($a, $b) to $c.
+perform ? CloseAReadableStream($a)
+  ⟦Close⟧(streams#readablestream-close) $a.
+perform ? FetchResponseHandover($a, $b)
+  Run ⟦fetch response handover⟧(#fetch-finale) given $a and $b.
+perform ? IncrementallyRead($a, $e, $b, $c, $d)
+  ⟦Incrementally read⟧(#body-incrementally-read) $a given $e, $b, $c, and $d.
+perform ? IncrementallyReadLoop($a, $b, $c, $d, $e)
+  Perform the ⟦incrementally-read loop⟧(#incrementally-read-loop) given $a, $b, $c, $d, and $e.
+perform ? InitializeAResponse($a, $b, $c)
+  Perform ⟦initialize a response⟧(#initialize-a-response) given $a, $b, and $c.
+perform ? InitializeAResponse($a, $b, new body with type { [[body]]: $c.[[body]], [[type]]: `$d` })
+  Perform ⟦initialize a response⟧(#initialize-a-response) given $a, $b, and ($c, *"$d"*).
+perform ? MainFetch($a)
+  Run ⟦main fetch⟧(#concept-main-fetch) given $a.
+perform ? PullFromBytes($a, $b)
+  ⟦Pull from bytes⟧(streams#readablestream-pull-from-bytes) $a into $b.
+perform ? SetUp($a)
+  ⟦Set up⟧(streams#readablestream-set-up) $a.
+perform ? SetUpATextDecoderStream($a, $b)
+  ⟦Set up⟧(encoding#set-up-a-text-decoder-stream) $a with $b.
+perform ? SetUpInStreams3($a, $b)
+  ⟦Set up⟧(streams#transformstream-set-up) $a with ⟦transformAlgorithm⟧(streams#transformstream-set-up-transformalgorithm) set to $b.
+perform ? SetUpInStreams3($a, $b, $c)
+  ⟦Set up⟧(streams#transformstream-set-up) $a with ⟦transformAlgorithm⟧(streams#transformstream-set-up-transformalgorithm) set to $b and ⟦flushAlgorithm⟧(streams#transformstream-set-up-flushalgorithm) set to $c.
+perform ? SetUpWithByteReadingSupport($a, $b, $c)
+  ⟦Set up⟧(streams#readablestream-set-up-with-byte-reading-support) $a with byte reading support with $b set to $b, $c set to $c.
+perform ? UpgradeRequestToAPotentiallySecureURLIfAppropriate()
+  ⟦Upgrade _request_ to a potentially trustworthy URL, if appropriate⟧(upgrade-insecure-requests#upgrade-request).
+perform Abort($a, $b)
+  ⟦Abort⟧(#fetch-controller-abort) $a with $b.
+perform AbortAFetchCall($a, $b, $c, $d)
+  ⟦Abort the `fetch()` call⟧(#abort-fetch) with $a, $b, $c, and $d.
+perform AddAnAbortAlgorithm(closure(), $a.[[signal]])
+  ⟦Add the following abort steps⟧(dom#abortsignal-add) to $a's ⟦signal⟧(#request-signal):
+perform AddAnAbortAlgorithm(steps(set $b.[[invoke state]] = $c), $a.[[signal]])
+  ⟦Add the following abort steps⟧(dom#abortsignal-add) to $a's ⟦signal⟧(#request-signal): Set $b's ⟦invoke state⟧(#deferred-fetch-record-invoke-state) to $c.
+perform AdvanceThePosition($a, 1)
+  Advance $a by 1.
+perform AppendAHeader($a, $b, $c)
+  ⟦Append⟧(#concept-header-list-append) ($a, $b) to $c.
+perform AppendARequestCookieHeader($a)
+  ⟦Append a request ``Cookie`` header⟧(#append-a-request-cookie-header) for $a.
+perform AppendARequestOriginHeader($a)
+  ⟦Append a request ``Origin`` header⟧(#append-a-request-origin-header) for $a.
+perform AppendTheFetchMetadataHeadersForARequest($a)
+  ⟦Append the Fetch metadata headers for $a⟧(fetch-metadata#abstract-opdef-append-the-fetch-metadata-headers-for-a-request).
+perform DeleteAHeader($a, $b)
+  ⟦Delete⟧(#concept-header-list-delete) $a from $b.
+perform Fetch($a)
+  ⟦Fetch⟧(#concept-fetch) $a.
+perform FreshenAStoredResponse($a, $b)
+  Update $a's ⟦header list⟧(#concept-response-header-list) using $b's ⟦header list⟧(#concept-response-header-list), as per the ⟦*"Freshening Stored Responses upon Validation"*⟧(https://httpwg.org/specs/rfc9111.html#freshening.responses) chapter of HTTP Caching.
+perform FullyReadABody($a, $c, $b)
+  ⟦Fully read⟧(#body-fully-read) $a given $c and $b.
+perform GarbageCollectCookies(CurrentURL($a).[[host]])
+  ⟦Garbage collect cookies⟧(https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-layered-cookies#name-garbage-collect-cookies) given $a's ⟦current URL⟧(#concept-request-current-url)'s ⟦host⟧(url#concept-url-host).
+perform GenerateAndQueueAReport(GlobalObjectOf($a), "coep", $b, $c)
+  ⟦Generate and queue a report⟧(reporting#generate-and-queue-a-report) for $a's ⟦global object⟧(html#concept-settings-object-global) given the ⟦*"coep"* report type⟧(html#coep-report-type), $b, and $c.
+perform InParallel(closure())
+  Run the following steps ⟦in parallel⟧(html#in-parallel):
+  Run these steps ⟦in parallel⟧(html#in-parallel):
+perform InParallel(steps(perform ? MainFetch(FetchParamsOf($a))))
+  ⟦In parallel⟧(html#in-parallel), run ⟦main fetch⟧(#concept-main-fetch) given a new ⟦fetch params⟧(#fetch-params) whose ⟦request⟧(#fetch-params-request) is $a.
+perform InParallel(steps(perform Transmit(exchange, $a)))
+  Run this step ⟦in parallel⟧(html#in-parallel): transmit $a.
+perform ParseAndStoreACookie($a[1], $b, CurrentURL($c).[[host]], CurrentURL($c).[[path]], $d, $e, $f)
+  ⟦Parse and store a cookie⟧(https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-layered-cookies#name-parse-and-store-a-cookie) given $a's ⟦value⟧(#concept-header-value), $b, $c's ⟦current URL⟧(#concept-request-current-url)'s ⟦host⟧(url#concept-url-host), $c's ⟦current URL⟧(#concept-request-current-url)'s ⟦path⟧(url#concept-url-path), $d, $e, and $f.
+perform PopulateRequestFromClient($a)
+  ⟦Populate request from client⟧(#populate-request-from-client) given $a.
+perform ProcessADeferredFetch($a)
+  ⟦Process⟧(#process-a-deferred-fetch) $a.
+perform ProcessDeferredFetches($a)
+  ⟦Process deferred fetches⟧(#process-deferred-fetches) for $a.
+perform PromptTheEndUserForTheProxy($a.[[traversable for user prompts]], response)
+  Prompt the end user as appropriate in $a's ⟦traversable for user prompts⟧(#concept-request-window) and store the result as a ⟦proxy-authentication entry⟧(#proxy-authentication-entry).
+perform QueueACrossOriginEmbedderPolicyCORPViolationReport($a, $b, $c, $d)
+  ⟦Queue a cross-origin embedder policy CORP violation report⟧(#queue-a-cross-origin-embedder-policy-corp-violation-report) with $a, $b, $c, and $d.
+perform QueueAFetchTask($a, $b)
+  ⟦Queue a fetch task⟧(#queue-a-fetch-task) given $a to run $b.
+perform QueueAFetchTask($a, steps($b))
+  ⟦Queue a fetch task⟧(#queue-a-fetch-task) given $a to $b.
+perform QueueAFetchTask($a.[[task destination]], closure())
+  ⟦Queue a fetch task⟧(#queue-a-fetch-task) to run the following steps, with $a's ⟦task destination⟧(#fetch-params-task-destination).
+perform QueueAGlobalTask($a, $b, steps($c))
+  ⟦Queue a global task⟧(html#queue-a-global-task) on $a with $b to $c.
+perform ReadAChunk($a, $b)
+  ⟦Read a chunk⟧(streams#readablestreamdefaultreader-read-a-chunk) from $a given $b.
+perform ReadAllBytes($a, $b, $c)
+  ⟦Read all bytes⟧(streams#readablestreamdefaultreader-read-all-bytes) from $a, given $b and $c.
+perform Reject($a, $b)
+  ⟦Reject⟧(webidl#reject) $a with $b.
+perform ReportContentSecurityPolicyViolationsForRequest($a)
+  Run ⟦report Content Security Policy violations for $a⟧(csp#report-for-request).
+perform Resolve($a, $b)
+  ⟦Resolve⟧(webidl#resolve) $a with $b.
+perform SetAHeader($a, $b, $c)
+  ⟦Set⟧(#concept-header-list-set) ($a, $b) in $c.
+perform SetRequestSReferrerPolicyOnRedirect($a, $b)
+  Invoke ⟦set $a's referrer policy on redirect⟧(referrer-policy#set-requests-referrer-policy-on-redirect) on $a and $b.
+perform SetThePassword($a, $b)
+  ⟦Set the password⟧(url#set-the-password) given $a and $b.
+perform SetTheUsername($a, $b)
+  ⟦Set the username⟧(url#set-the-username) given $a and $b.
+perform StoreAResponseInACache($c, $a, $b)
+  Store $a and $b in $c, as per the ⟦*"Storing Responses in Caches"*⟧(https://httpwg.org/specs/rfc9111.html#response.cacheability) chapter of HTTP Caching.
+perform UpgradeAMixedContentRequestToAPotentiallyTrustworthyURLIfAppropriate($a)
+  ⟦Upgrade a mixed content $a to a potentially trustworthy URL, if appropriate⟧(mixed-content#upgrade-algorithm).
+perform WaitForMillisecondsOrTheLastOpportunity($a, GlobalObjectOf($b.[[client]]))
+  The user agent should wait until any of the following conditions is met: • At least $a milliseconds have passed. • The user agent has a reason to believe that it is about to lose the opportunity to execute scripts, e.g., when the browser is moved to the background, or when $b's ⟦client⟧(#concept-request-client)'s ⟦global object⟧(html#concept-settings-object-global) is a ⟦`Window`⟧(html#window) object whose ⟦associated document⟧(html#concept-document-window) had a *"hidden"* ⟦visibility state⟧(html#visibility-state) for a long period of time.
+perform WaitForTheFirstByteOfTheResponse(exchange); set $a.[[final network-response start time]] = CoarsenedSharedCurrentTime($b.[[cross-origin isolated capability]])
+  Set $a's ⟦final network-response start time⟧(#fetch-timing-info-final-network-response-start-time) to the ⟦coarsened shared current time⟧(hr-time#dfn-coarsened-shared-current-time) given $b's ⟦cross-origin isolated capability⟧(#fetch-params-cross-origin-isolated-capability), immediately after the user agent's HTTP parser receives the first byte of the HTTP response (e.g., frame header bytes for HTTP/2 or response status line for HTTP/1.x).
+perform WaitUntil(steps(if $a then return true else return false))
+  Wait until $a.
+perform WebDriverBiDiBeforeRequestSent($a)
+  Run the ⟦WebDriver BiDi before request sent⟧(webdriver-bidi#webdriver-bidi-before-request-sent) steps with $a.
+perform WebDriverBiDiCloneNetworkRequestBody($a)
+  Run the ⟦WebDriver BiDi clone network request body⟧(webdriver-bidi#webdriver-bidi-clone-network-request-body) steps with $a.
+perform WebDriverBiDiCloneNetworkResponseBody($a, $b)
+  Run the ⟦WebDriver BiDi clone network response body⟧(webdriver-bidi#webdriver-bidi-clone-network-response-body) steps with $a and $b.
+perform WebDriverBiDiResponseCompleted($a, $b)
+  Run the ⟦WebDriver BiDi response completed⟧(webdriver-bidi#webdriver-bidi-response-completed) steps with $a and $b.
+perform WebDriverBiDiResponseStarted($a, $b)
+  Run the ⟦WebDriver BiDi response started⟧(webdriver-bidi#webdriver-bidi-response-started) steps with $a and $b.
+repeat
+  While true:
+return #substring($c, $a.[[index]], $b.[[index]] + 1)
+  Return the ⟦code points⟧(infra#code-point) from $a to $b, inclusive, within $c.
+return $a
+  Return $a.
+  The static ⟦`error()`⟧(=dom-response-error) method steps are to return $a.
+  The ⟦`cache`⟧(=dom-request-cache) getter steps are to return $a.
+  The ⟦`credentials`⟧(=dom-request-credentials) getter steps are to return $a.
+  The ⟦`duplex`⟧(=dom-request-duplex) getter steps are to return $a.
+  The ⟦`headers`⟧(=dom-request-headers) getter steps are to return $a.
+  The ⟦`headers`⟧(=dom-response-headers) getter steps are to return $a.
+  The ⟦`integrity`⟧(=dom-request-integrity) getter steps are to return $a.
+  The ⟦`keepalive`⟧(=dom-request-keepalive) getter steps are to return $a.
+  The ⟦`method`⟧(=dom-request-method) getter steps are to return $a.
+  The ⟦`mode`⟧(=dom-request-mode) getter steps are to return $a.
+  The ⟦`redirect`⟧(=dom-request-redirect) getter steps are to return $a.
+  The ⟦`referrerPolicy`⟧(=dom-request-referrerpolicy) getter steps are to return $a.
+  The ⟦`signal`⟧(=dom-request-signal) getter steps are to return $a.
+  The ⟦`statusText`⟧(=dom-response-statustext) getter steps are to return $a.
+  The ⟦`status`⟧(=dom-response-status) getter steps are to return $a.
+  The ⟦`type`⟧(=dom-response-type) getter steps are to return $a.
+  The ⟦`url`⟧(=dom-request-url) getter steps are to return $a.
+return ? PipedThrough($a, $b)
+  Return the result of $a, ⟦piped through⟧(streams#readablestream-pipe-through) $b.
+return AFetchLaterResultWith(steps(return $a), thisObject.[[Realm]])
+  Return a new ⟦`FetchLaterResult`⟧(#fetchlaterresult) whose ⟦activated getter steps⟧(#fetchlaterresult-activated-getter-steps) are to return $a.
+return AFormDataObjectWith(entries, thisObject.[[Realm]])
+  Return a new ⟦`FormData`⟧(xhr#formdata) object, appending each ⟦entry⟧(html#form-entry), resulting from the parsing operation, to its ⟦entry list⟧(xhr#concept-formdata-entry-list).
+return ANetworkError()
+  Return a ⟦network error⟧(#concept-network-error).
+return DecodingWithContentCodings($a, $b)
+  Return the result of decoding $a with $b as explained in HTTP, if decoding does not result in an error, and failure otherwise.
+return DefaultUserAgentValue()
+  Return the ⟦default ``User-Agent`` value⟧(#default-user-agent-value).
+return IntegerRepresentedBy($a, 10)
+  Return $a, interpreted as decimal number.
+return IsCORSSafelistedRequestHeader($a, $b)
+  Return whether ($a, $b) is a ⟦CORS-safelisted request-header⟧(#cors-safelisted-request-header).
+return ParsingPerTheABNFFor($a[0], $a[1])
+  Return one or more ⟦values⟧(#concept-header-value) resulting from parsing $a's ⟦value⟧(#concept-header-value), per the ⟦ABNF⟧(#abnf) for $a's ⟦name⟧(#concept-header-name).
+return SeparatedFromEachOther(ValuesOfTheHeadersNamed($b, $a), ByteSequenceOf(« 0x2C, 0x20 »))
+  Return the ⟦values⟧(#concept-header-value) of all ⟦headers⟧(#concept-header) in $a whose ⟦name⟧(#concept-header-name) is a ⟦byte-case-insensitive⟧(infra#byte-case-insensitive) match for $b, separated from each other by 0x2C 0x20, in order.
+return SerializationOfAnOrigin($a.[[origin]])
+  Return $a's ⟦origin⟧(#concept-request-origin), ⟦serialized⟧(html#ascii-serialisation-of-an-origin).
+return SortInAscendingOrder($a, algorithm "IsByteLessThan")
+  Return the result of ⟦sorting⟧(infra#list-sort-in-ascending-order) $a in ascending order with ⟦byte less than⟧(infra#byte-less-than).
+return TheHTTPCacheAssociatedWith($a)
+  Return the unique HTTP cache associated with $a.
+return TheResponseForAFileURL(request)
+  For now, unfortunate as it is, `file:` ⟦URLs⟧(url#concept-url) are left as an exercise for the reader. When in doubt, return a ⟦network error⟧(#concept-network-error).
+return ValuesOfTheHeadersNamed(`Set-Cookie`, thisObject.[[header list]])
+  Return the ⟦values⟧(#concept-header-value) of all ⟦headers⟧(#concept-header) in ⟦this⟧(webidl#this)'s ⟦header list⟧(#concept-headers-header-list) whose ⟦name⟧(#concept-header-name) is a ⟦byte-case-insensitive⟧(infra#byte-case-insensitive) match for ``Set-Cookie``, in order.
+return new body with type { [[body]]: body, [[type]]: type }
+  Return (_body_, _type_).
+return new body { [[stream]]: $a, [[source]]: $b.[[source]], [[length]]: $b.[[length]] }
+  Return a ⟦body⟧(#concept-body) whose ⟦stream⟧(#concept-body-stream) is $a and other members are copied from $b.
+return new data URL struct { [[MIME type]]: $a, [[body]]: $b }
+  Return a new ⟦`data:` URL struct⟧(#data-url-struct) whose ⟦MIME type⟧(#data-url-struct-mime-type) is $a and ⟦body⟧(#data-url-struct-body) is $b.
+return new response { [[status message]]: `OK`, [[header list]]: « « `Content-Type`, $a » », [[body]]: ByteSequenceAsABody($b.[[body]]) }
+  Return a new ⟦response⟧(#concept-response) whose ⟦status message⟧(#concept-response-status-message) is ``OK``, ⟦header list⟧(#concept-response-header-list) is « (``Content-Type``, $a) », and ⟦body⟧(#concept-response-body) is $b's ⟦body⟧(#data-url-struct-body) ⟦as a body⟧(#byte-sequence-as-a-body).
+return ~failure~
+  Return failure.
+  Return ⟦failure⟧(infra#failure).
+return ~success~
+  Return ⟦success⟧(infra#success).
+return ~unused~
+  Abort these steps.
+return « $a, $b »
+  Return ($a, $b).
+set $a = #substring($a, 0, StringLength($a) - 1)
+  Remove the last U+003B (;) from $a.
+set $a = #substring($a, 0, StringLength($a) - 6)
+  Remove the last 6 ⟦code points⟧(infra#code-point) from $a.
+set $a = $a + $b
+  Increase $a by $b.
+  Increment $a by $b.
+set $a = $a - $b
+  Decrement $a by $b.
+set $a = $b
+  Set $a to $b.
+  Set $a to $b:
+  To ⟦terminate⟧(=fetch-controller-terminate) _controller_ (a ⟦fetch controller⟧(#fetch-controller)), set $a to $b.
+set $a = $b; set $c = $d
+  Set $a to $b and $c to $d.
+set $a = $b; set $c = TheSizeOfABlob($b); if TheTypeOfABlob($b) is not "" then set $d = IsomorphicEncode(TheTypeOfABlob($b))
+  Set $a to $b. Set $c to $b's ⟦`size`⟧(file-api#dfn-size). If $b's ⟦`type`⟧(file-api#dfn-type) attribute is not the empty byte sequence, set $d to its value.
+set $a = ? GetACopyOfTheBytesHeldByTheBufferSource($b)
+  Set $a to a ⟦copy of the bytes⟧(webidl#dfn-get-buffer-source-copy) held by $b.
+set $a = ? HTTPFetch($b, $c)
+  Set $a be the result of running ⟦HTTP fetch⟧(#concept-http-fetch) given $b and $c.
+set $a = ? SchemeFetch($b)
+  Set $a be the result of running ⟦scheme fetch⟧(#concept-scheme-fetch) given $b.
+set $a = ANetworkError()
+  Set $a to a ⟦network error⟧(#concept-network-error).
+set $a = Emptied($a)
+  Empty $a.
+set $a = Fetch($b, ~not given~, ~not given~, ~not given~, closure($c))
+  Set $a to the result of calling ⟦fetch⟧(#concept-fetch) given $b and ⟦processResponse⟧(#process-response) given _$c_ being these steps:
+set $a = NormalizeAHeaderValue($a)
+  ⟦Normalize⟧(#concept-header-value-normalize) $a.
+set $a = NormalizeAMethod($a)
+  ⟦Normalize⟧(#concept-method-normalize) $a.
+set $a = SelectAStoredResponse($b, httpRequest)
+  Set $a to the result of selecting a response from the $b, possibly needing validation, as per the ⟦*"Constructing Responses from Caches"*⟧(https://httpwg.org/specs/rfc9111.html#constructing.responses.from.caches) chapter of HTTP Caching, if any.
+set $a = StripLeadingAndTrailingASCIIWhitespace($a)
+  ⟦Strip leading and trailing ASCII whitespace⟧(infra#strip-leading-and-trailing-ascii-whitespace) from $a.
+set $a = WithoutLeadingAndTrailing($a, « algorithm "IsAnHTTPTabOrSpace" »)
+  Remove all ⟦HTTP tab or space⟧(#http-tab-or-space) from the start and end of $a.
+set $a = WithoutTrailing($a, <U+0020 SPACE>)
+  Remove trailing U+0020 SPACE ⟦code points⟧(infra#code-point) from $a, if any.
+set $a = false
+  Unset $a.
+set $a = new request { [[URL]]: $a.[[URL]], [[method]]: $a.[[method]], [[header list]]: #copy($a.[[header list]]), [[unsafe-request flag]]: true, [[client]]: thisObject.[[Realm]].[[HostDefined]], [[traversable for user prompts]]: $b, [[internal priority]]: $a.[[internal priority]], [[origin]]: $a.[[origin]], [[referrer]]: $a.[[referrer]], [[referrer policy]]: $a.[[referrer policy]], [[mode]]: $a.[[mode]], [[credentials mode]]: $a.[[credentials mode]], [[cache mode]]: $a.[[cache mode]], [[redirect mode]]: $a.[[redirect mode]], [[integrity metadata]]: $a.[[integrity metadata]], [[keepalive]]: $a.[[keepalive]], [[reload-navigation flag]]: $a.[[reload-navigation flag]], [[history-navigation flag]]: $a.[[history-navigation flag]], [[URL list]]: #copy($a.[[URL list]]), [[initiator type]]: $c }
+  Set $a to a new ⟦request⟧(#concept-request) with the following properties: ↪ ⟦URL⟧(#concept-request-url) $a's ⟦URL⟧(#concept-request-url). ↪ ⟦method⟧(#concept-request-method) $a's ⟦method⟧(#concept-request-method). ↪ ⟦header list⟧(#concept-request-header-list) A copy of $a's ⟦header list⟧(#concept-request-header-list). ↪ ⟦unsafe-request flag⟧(#unsafe-request-flag) Set. ↪ ⟦client⟧(#concept-request-client) ⟦This⟧(webidl#this)'s ⟦relevant settings object⟧(html#relevant-settings-object). ↪ ⟦traversable for user prompts⟧(#concept-request-window) $b. ↪ ⟦internal priority⟧(#request-internal-priority) $a's ⟦internal priority⟧(#request-internal-priority). ↪ ⟦origin⟧(#concept-request-origin) $a's ⟦origin⟧(#concept-request-origin). ↪ ⟦referrer⟧(#concept-request-referrer) $a's ⟦referrer⟧(#concept-request-referrer). ↪ ⟦referrer policy⟧(#concept-request-referrer-policy) $a's ⟦referrer policy⟧(#concept-request-referrer-policy). ↪ ⟦mode⟧(#concept-request-mode) $a's ⟦mode⟧(#concept-request-mode). ↪ ⟦credentials mode⟧(#concept-request-credentials-mode) $a's ⟦credentials mode⟧(#concept-request-credentials-mode). ↪ ⟦cache mode⟧(#concept-request-cache-mode) $a's ⟦cache mode⟧(#concept-request-cache-mode). ↪ ⟦redirect mode⟧(#concept-request-redirect-mode) $a's ⟦redirect mode⟧(#concept-request-redirect-mode). ↪ ⟦integrity metadata⟧(#concept-request-integrity-metadata) $a's ⟦integrity metadata⟧(#concept-request-integrity-metadata). ↪ ⟦keepalive⟧(#request-keepalive-flag) $a's ⟦keepalive⟧(#request-keepalive-flag). ↪ ⟦reload-navigation flag⟧(#concept-request-reload-navigation-flag) $a's ⟦reload-navigation flag⟧(#concept-request-reload-navigation-flag). ↪ ⟦history-navigation flag⟧(#concept-request-history-navigation-flag) $a's ⟦history-navigation flag⟧(#concept-request-history-navigation-flag). ↪ ⟦URL list⟧(#concept-request-url-list) A ⟦clone⟧(infra#list-clone) of $a's ⟦URL list⟧(#concept-request-url-list). ↪ ⟦initiator type⟧(#request-initiator-type) $c.
+set $a = new request { [[URL]]: $b, [[URL list]]: « $b » }
+  Set $a to a new ⟦request⟧(#concept-request) whose ⟦URL⟧(#concept-request-url) is $b.
+set $a = true
+  Set $a.
+set $a.[[ALPN negotiated protocol]] = TheALPNProtocolIDToReport($b, proxy)
+  Set $a's ⟦ALPN negotiated protocol⟧(#connection-timing-info-alpn-negotiated-protocol) to $b's ALPN Protocol ID, with the following caveats: • When a proxy is configured, if a tunnel connection is established then this must be the ALPN Protocol ID of the tunneled protocol, otherwise it must be the ALPN Protocol ID of the first hop to the proxy. • In case the user agent is using an experimental, non-registered protocol, the user agent must use the used ALPN Protocol ID, if any. If ALPN was not used for protocol negotiations, the user agent may use another descriptive string.
+set $a.[[body]] = ByteSequenceAsABody($b)
+  Set $a's ⟦body⟧(#concept-response-body) to $b ⟦as a body⟧(#byte-sequence-as-a-body).
+set $a.[[body]].[[stream]] = ? PipedThrough($a.[[body]].[[stream]], $b)
+  Set $a's ⟦body⟧(#concept-body)'s ⟦stream⟧(#concept-body-stream) to the result of $a's ⟦body⟧(#concept-body)'s ⟦stream⟧(#concept-body-stream) ⟦piped through⟧(streams#readablestream-pipe-through) $b.
+  Set $a's ⟦body⟧(#concept-response-body)'s ⟦stream⟧(#concept-body-stream) to the result of $a's ⟦body⟧(#concept-response-body)'s ⟦stream⟧(#concept-body-stream) ⟦piped through⟧(streams#readablestream-pipe-through) $b.
+set $a.[[cache mode]] = $b
+  Set $a's ⟦cache mode⟧(#concept-request-cache-mode) set to $b.
+set $a.[[chunk steps]] = closure($b)
+  ↪ ⟦chunk steps⟧(streams#read-request-chunk-steps), given _$b_ {$a is not named}
+set $a.[[close steps]] = closure()
+  ↪ ⟦close steps⟧(streams#read-request-close-steps) {$a is not named}
+set $a.[[error steps]] = closure($b)
+  ↪ ⟦error steps⟧(streams#read-request-error-steps), given _$b_ {$a is not named}
+set $a.[[headers]] = NewObject(TheInterface("Headers"), $b); set $a.[[headers]].[[header list]] = $c; set $a.[[headers]].[[guard]] = $d
+  Set $a's ⟦headers⟧(#request-headers) to a ⟦new⟧(webidl#new) ⟦`Headers`⟧(#headers) object with $b, whose ⟦headers list⟧(#concept-headers-header-list) is $c and ⟦guard⟧(#concept-headers-guard) is $d.
+  Set $a's ⟦headers⟧(#response-headers) to a ⟦new⟧(webidl#new) ⟦`Headers`⟧(#headers) object with $b, whose ⟦headers list⟧(#concept-headers-header-list) is $c and ⟦guard⟧(#concept-headers-guard) is $d.
+set $a.[[path]] = CookieDefaultPath($a.[[path]])
+  Set $a's ⟦path⟧(url#concept-url-path) to the ⟦cookie default path⟧(https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-layered-cookies#name-cookie-default-path) of $a's ⟦path⟧(url#concept-url-path).
+set $a.[[redirect end time]] = CoarsenedSharedCurrentTime($b.[[cross-origin isolated capability]]); set $a.[[post-redirect start time]] = $a.[[redirect end time]]
+  Set $a's ⟦redirect end time⟧(#fetch-timing-info-redirect-end-time) and ⟦post-redirect start time⟧(#fetch-timing-info-post-redirect-start-time) to the ⟦coarsened shared current time⟧(hr-time#dfn-coarsened-shared-current-time) given $b's ⟦cross-origin isolated capability⟧(#fetch-params-cross-origin-isolated-capability).
+set $a.[[service-workers mode]] = $b
+  Set $a's ⟦service-workers mode⟧(#request-service-workers-mode) set to $b.
+set $b = Appended($b, $a)
+  Append $a to $b.
+  Append $a, to $b.
+set $b = Appended($b, IsomorphicEncode(SerializedInteger($a)))
+  Append $a, ⟦serialized⟧(#serialize-an-integer) and ⟦isomorphic encoded⟧(infra#isomorphic-encode) to $b.
+  Append $a, ⟦serialized⟧(#serialize-an-integer) and ⟦isomorphic encoded⟧(infra#isomorphic-encode), to $b.
+  ⟦Serialize⟧(#serialize-an-integer) and ⟦isomorphic encode⟧(infra#isomorphic-encode) $a, and append the result to $b.
+set response = ABasicFilteredResponse(response)
+  ⟦basic filtered response⟧(#concept-filtered-response-basic)
+set response = ACORSFilteredResponse(response)
+  ⟦CORS filtered response⟧(#concept-filtered-response-cors)
+set response = AnOpaqueFilteredResponse(response)
+  ⟦opaque filtered response⟧(#concept-filtered-response-opaque)
+set thisObject.[[headers]] = AHeadersObjectWith($a.[[header list]], $b, thisObject.[[Realm]])
+  Set ⟦this⟧(webidl#this)'s ⟦headers⟧(#request-headers) to a ⟦new⟧(webidl#new) ⟦`Headers`⟧(#headers) object with ⟦this⟧(webidl#this)'s ⟦relevant realm⟧(html#concept-relevant-realm), whose ⟦header list⟧(#concept-headers-header-list) is $a's ⟦header list⟧(#concept-request-header-list) and ⟦guard⟧(#concept-headers-guard) is $b.
+set thisObject.[[headers]] = AHeadersObjectWith(thisObject.[[response]].[[header list]], $a, thisObject.[[Realm]])
+  Set ⟦this⟧(webidl#this)'s ⟦headers⟧(#response-headers) to a ⟦new⟧(webidl#new) ⟦`Headers`⟧(#headers) object with ⟦this⟧(webidl#this)'s ⟦relevant realm⟧(html#concept-relevant-realm), whose ⟦header list⟧(#concept-headers-header-list) is ⟦this⟧(webidl#this)'s ⟦response⟧(#concept-response-response)'s ⟦header list⟧(#concept-response-header-list) and ⟦guard⟧(#concept-headers-guard) is $a.
+set thisObject.[[response]] = new response { }
+  Set ⟦this⟧(webidl#this)'s ⟦response⟧(#concept-response-response) to a new ⟦response⟧(#concept-response).
+set value = DocumentAcceptHeaderValue()
+  the ⟦document ``Accept`` header value⟧(#document-accept-header-value)
+set value = `application/json,*/*;q=0.5`
+  ``application/json,*/*;q=0.5``
+set value = `image/png,image/svg+xml,image/*;q=0.8,*/*;q=0.5`
+  ``image/png,image/svg+xml,image/*;q=0.8,*/*;q=0.5``
+set value = `text/css,*/*;q=0.1`
+  ``text/css,*/*;q=0.1``
+set value = `text/plain,*/*;q=0.5`
+  ``text/plain,*/*;q=0.5``
+throw TypeError
+  ⟦Throw⟧(webidl#dfn-throw) a ⟦`TypeError`⟧(webidl#exceptiondef-typeerror).
+while $a
+  While $a:
+
+[plural]
+<U+0022 (")>
+  U+0022 (")
+<U+002C (,)>
+  U+002C (,)
+<U+005C (\)>
+  U+005C (\)
+algorithm "IsAnASCIIDigit"
+  ⟦ASCII digits⟧(infra#ascii-digit)
+
+[holds]
+"immutable" | "request" | "request-no-cors" | "response" | "none"
+  , which is a ⟦headers guard⟧(=headers-guard).
+$a default $b
+  (a boolean), which is initially true. {$a is not named} {$b is not named}
+  (a string). Unless stated otherwise it is the empty string. {$a is not named} {$b is not named}
+  (a string). Unless stated otherwise, it is the empty string. {$a is not named} {$b is not named}
+  (a ⟦header list⟧(#concept-header-list)). Unless stated otherwise it is « ». {$a is not named} {$b is not named}
+  (a ⟦list⟧(infra#list) of zero or more ⟦URLs⟧(url#concept-url)). Unless stated otherwise, it is « ». {$a is not named} {$b is not named}
+  (a ⟦list⟧(infra#list) of ⟦lists⟧(infra#list) of ⟦strings⟧(infra#string)). Unless stated otherwise, it is « ». {$a is not named} {$b is not named}
+  (a ⟦method⟧(#concept-method)). Unless stated otherwise it is ``GET``. {$a is not named} {$b is not named}
+  (a ⟦response body info⟧(#response-body-info)). Unless stated otherwise, it is a new ⟦response body info⟧(#response-body-info). {$a is not named} {$b is not named}
+  (null or a string). Unless stated otherwise, it is null. {$a is not named} {$b is not named}
+  (null or a ⟦`Headers`⟧(#headers) object), initially null. {$a is not named} {$b is not named}
+  (null or a ⟦body⟧(#concept-body)). Unless stated otherwise it is null. {$a is not named} {$b is not named}
+  (null or a ⟦service worker timing info⟧(service-workers#service-worker-timing-info)), which is initially null. {$a is not named} {$b is not named}
+  (null or an integer), initially null. {$a is not named} {$b is not named}
+  (null or an ⟦`AbortSignal`⟧(dom#abortsignal) object), initially null. {$a is not named} {$b is not named}
+  (null, a ⟦byte sequence⟧(infra#byte-sequence), a ⟦`Blob`⟧(file-api#dfn-Blob) object, or a ⟦`FormData`⟧(xhr#formdata) object), initially null. {$a is not named} {$b is not named}
+  (null, a ⟦byte sequence⟧(infra#byte-sequence), or a ⟦body⟧(#concept-body)). Unless stated otherwise it is null. {$a is not named} {$b is not named}
+  A boolean. (default false) {$a is not named} {$b is not named}
+  A number. (default 0) {$a is not named} {$b is not named}
+  A ⟦byte sequence⟧(infra#byte-sequence). (default the empty ⟦byte sequence⟧(infra#byte-sequence)) {$a is not named} {$b is not named}
+  A ⟦list⟧(infra#list) of strings. (default « ») {$a is not named} {$b is not named}
+  Null or a ⟦connection timing info⟧(#connection-timing-info). (default null) {$a is not named} {$b is not named}
+  Null or a ⟦fetch timing info⟧(#fetch-timing-info). (default null) {$a is not named} {$b is not named}
+  Null or a ⟦service worker timing info⟧(service-workers#service-worker-timing-info). (default null) {$a is not named} {$b is not named}
+  Null or an algorithm accepting nothing. (default null) {$a is not named} {$b is not named}
+  Null or an algorithm. (default null) {$a is not named} {$b is not named}
+$a | $b
+  (a ⟦header value⟧(#header-value) or null). {$a is not named} {$b is not named}
+(null | Object | parallel queue) default null
+  Null, a ⟦global object⟧(html#global-object), or a ⟦parallel queue⟧(html#parallel-queue). (default null)
+(null | Record) default null
+  (null or an ⟦environment⟧(html#environment)). Unless stated otherwise it is null.
+  (null or an ⟦implementation-defined⟧(infra#implementation-defined) object). Unless otherwise stated it is null.
+  Null or a ⟦Record⟧(ecma262#sec-list-and-record-specification-type) (result of ⟦StructuredSerialize⟧(html#structuredserialize)). (default null)
+(null | closure(Object): anything) default null
+  Null or an algorithm accepting a ⟦global object⟧(html#global-object). (default null)
+@tdefault(@teither([@tvalue($a), @tvalue($b), @tvalue($c), @tvalue($d), @tvalue($e), @tvalue($f)]), $a)
+  , which is $a, $b, $c, $d, $e, or $f. Unless stated otherwise, it is $a.
+@tdefault(@teither([@tvalue($a), @tvalue($b), @tvalue($c), @tvalue($d), @tvalue($e), @tvalue($f)]), $c)
+  , which is $a, $b, $c, $d, $e, or $f. Unless stated otherwise, it is $c.
+@tdefault(@teither([@tvalue($a), @tvalue($b), @tvalue($c)]), $a)
+  $a, $b, or $c (default $a)
+  $a, $b, or $c. (default $a)
+  ($a, $b, or $c), which is initially $a.
+  , which is $a, $b, or $c. Unless stated otherwise, it is $a.
+@tdefault(@teither([@tvalue($a), @tvalue($b), @tvalue($c)]), $b)
+  , which is $a, $b, or $c. Unless stated otherwise, it is $b.
+@tdefault(@teither([@tvalue($a), @tvalue($b), @tvalue($c)]), $c)
+  , which is $a, $b, or $c. Unless stated otherwise it is $c.
+@tdefault(@teither([@tvalue($c), @tvalue($a), @tvalue($b)]), $c)
+  (the empty string, $a, or $b). Unless stated otherwise, it is the empty string. {$c is not named}
+@tdefault(@teither([@tvalue(@null()), @tvalue($a), @tname(response)]), @null())
+  Null, $a, or a ⟦response⟧(#concept-response). (default null)
+@tdefault(@teither([@tvalue(@null()), @tvalue($a), @tvalue($b), @tvalue($c), @tvalue($d), @tvalue($e), @tvalue($f), @tvalue($g), @tvalue($h), @tvalue($i), @tvalue($j), @tvalue($k), @tvalue($l), @tvalue($m), @tvalue($n), @tvalue($o), @tvalue($p), @tvalue($q), @tvalue($r), @tvalue($s), @tvalue($t), @tvalue($u)]), @null())
+  , which is null, $a, $b, $c, $d, $e, $f, $g, $h, $i, $j, $k, $l, $m, $n, $o, $p, $q, $r, $s, $t, or $u. Unless stated otherwise it is null.
+@tdefault(@teither([@tvalue(@string()), @tvalue($a), @tvalue($b), @tvalue($c), @tvalue($d), @tvalue($e), @tvalue($f)]), @string())
+  , which is the empty string, $a, $b, $c, $d, $e, or $f. Unless stated otherwise it is the empty string.
+Boolean default false
+  , which is initially unset.
+  . Unless stated otherwise it is unset.
+  . Unless stated otherwise, it is unset.
+List of $a
+  A ⟦list⟧(infra#list) of ⟦deferred fetch records⟧(#deferred-fetch-record). {$a is not named}
+List of WebTransport hash default « »
+  (a ⟦WebTransport-hash list⟧(#webtransport-hash-list)). Unless stated otherwise it is « ».
+Object with slot [[ReadableStream]]
+  (a ⟦`ReadableStream`⟧(streams#readablestream) object).
+Record
+  (a ⟦MIME type⟧(mimesniff#mime-type))
+String default ""
+  , which is a ⟦referrer policy⟧(referrer-policy#referrer-policy). Unless stated otherwise it is the empty string.
+  , which is ⟦destination type⟧(#destination-type). Unless stated otherwise it is the empty string.
+  An ⟦ASCII string⟧(infra#ascii-string). (default the empty string)
+URL
+  (a ⟦URL⟧(url#concept-url)).
+anything default $a
+  , which is $a or a ⟦policy container⟧(html#policy-container). Unless stated otherwise it is $a.
+  , which is $a or an ⟦origin⟧(html#concept-origin). Unless stated otherwise it is $a.
+  , which is *"no-referrer"*, $a, or a ⟦URL⟧(url#concept-url). Unless stated otherwise it is $a.
+  . Unless stated otherwise it is false. {$a is not named}
+  . Unless stated otherwise it is the empty byte sequence. {$a is not named}
+  . Unless stated otherwise, it is false. {$a is not named}
+anything default null
+  , which is an ⟦origin⟧(html#concept-origin) or null. Unless stated otherwise it is null.
+body
+  (a ⟦body⟧(#concept-body))
+byte sequence
+  (a ⟦byte sequence⟧(infra#byte-sequence)).
+closure(): Boolean
+  , which is an algorithm returning a boolean.
+closure(): anything
+  An algorithm accepting no arguments.
+connection timing info
+  (a ⟦connection timing info⟧(#connection-timing-info)).
+fetch controller default new fetch controller { }
+  A ⟦fetch controller⟧(#fetch-controller). (default a new ⟦fetch controller⟧(#fetch-controller))
+fetch timing info
+  A ⟦fetch timing info⟧(#fetch-timing-info).
+header list default « »
+  (a ⟦header list⟧(#concept-header-list)), which is initially empty.
+nonnegative integer default 0
+  . Unless stated otherwise, it is zero.
+  A ⟦`DOMHighResTimeStamp`⟧(hr-time#dom-domhighrestimestamp). (default 0)
+nonnegative integer default 200
+  , which is a ⟦status⟧(#concept-status). Unless stated otherwise it is 200.
+null | Record
+  (null or an ⟦environment settings object⟧(html#environment-settings-object)).
+null | fetch controller
+  A ⟦fetch controller⟧(#fetch-controller) or null.
+request
+  (a ⟦request⟧(#concept-request)).
+  A ⟦request⟧(#concept-request).
+response
+  (a ⟦response⟧(#concept-response)).

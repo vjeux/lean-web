@@ -1,0 +1,9 @@
+clause dom-body-body: The `body` getter steps are to
+
+  operation get Body.body(thisObject)
+    if TheBodyOf(thisObject) is null then return null else return TheBodyOf(thisObject).[[stream]]
+
+clause dom-body-bodyused: The `bodyUsed` getter steps are to
+
+  operation get Body.bodyUsed(thisObject)
+    if TheBodyOf(thisObject) is not null and IsDisturbed(TheBodyOf(thisObject).[[stream]]) is true then return true else return false

@@ -1,0 +1,69 @@
+clause dom-request-method: The `method` getter steps are to
+
+  operation get Request.method(thisObject)
+    return thisObject.[[request]].[[method]]
+
+clause dom-request-url: The `url` getter steps are to
+
+  operation get Request.url(thisObject)
+    return URLSerializer(thisObject.[[request]].[[URL]])
+
+clause dom-request-headers: The `headers` getter steps are to
+
+  operation get Request.headers(thisObject)
+    return thisObject.[[headers]]
+
+clause dom-request-referrerpolicy: The `referrerPolicy` getter steps are to
+
+  operation get Request.referrerPolicy(thisObject)
+    return thisObject.[[request]].[[referrer policy]]
+
+clause dom-request-mode: The `mode` getter steps are to
+
+  operation get Request.mode(thisObject)
+    return thisObject.[[request]].[[mode]]
+
+clause dom-request-credentials: The `credentials` getter steps are to
+
+  operation get Request.credentials(thisObject)
+    return thisObject.[[request]].[[credentials mode]]
+
+clause dom-request-cache: The `cache` getter steps are to
+
+  operation get Request.cache(thisObject)
+    return thisObject.[[request]].[[cache mode]]
+
+clause dom-request-redirect: The `redirect` getter steps are to
+
+  operation get Request.redirect(thisObject)
+    return thisObject.[[request]].[[redirect mode]]
+
+clause dom-request-integrity: The `integrity` getter steps are to
+
+  operation get Request.integrity(thisObject)
+    return thisObject.[[request]].[[integrity metadata]]
+
+clause dom-request-keepalive: The `keepalive` getter steps are to
+
+  operation get Request.keepalive(thisObject)
+    return thisObject.[[request]].[[keepalive]]
+
+clause dom-request-isreloadnavigation: The `isReloadNavigation` getter steps are to
+
+  operation get Request.isReloadNavigation(thisObject)
+    if thisObject.[[request]].[[reload-navigation flag]] is true then return true else return false
+
+clause dom-request-ishistorynavigation: The `isHistoryNavigation` getter steps are to
+
+  operation get Request.isHistoryNavigation(thisObject)
+    if thisObject.[[request]].[[history-navigation flag]] is true then return true else return false
+
+clause dom-request-signal: The `signal` getter steps are to
+
+  operation get Request.signal(thisObject)
+    return thisObject.[[signal]]
+
+clause dom-request-duplex: The `duplex` getter steps are to
+
+  operation get Request.duplex(thisObject)
+    return "half"

@@ -1,0 +1,8 @@
+clause should-response-to-request-be-blocked-due-to-mime-type?: Run these steps:
+
+  operation ShouldResponseToRequestBeBlockedDueToItsMIMEType(response, request)
+    let mimeType = ExtractAMIMEType(TheResponseThatHas(response, "header list").[[header list]])
+    if mimeType is ~failure~ then return ~allowed~
+    let destination = request.[[destination]]
+    if IsScriptLike(request.[[destination]]) is true and (StartsWith(Essence(mimeType), "audio/") is true or StartsWith(Essence(mimeType), "image/") is true or StartsWith(Essence(mimeType), "video/") is true or Essence(mimeType) is "text/csv") then return ~blocked~
+    return ~allowed~

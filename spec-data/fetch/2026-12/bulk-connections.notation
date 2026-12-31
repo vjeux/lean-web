@@ -1,0 +1,35 @@
+clause clamp-and-coarsen-connection-timing-info: To clamp and coarsen connection timing info, given _timingInfo_ (a connection timing info), _defaultStartTime_ (a `DOMHighResTimeStamp`), and _crossOriginIsolatedCapability_ (a boolean):
+
+  operation ClampAndCoarsenConnectionTimingInfo(timingInfo, defaultStartTime, crossOriginIsolatedCapability)
+    if timingInfo.[[connection start time]] < defaultStartTime then return new connection timing info { [[domain lookup start time]]: defaultStartTime, [[domain lookup end time]]: defaultStartTime, [[connection start time]]: defaultStartTime, [[connection end time]]: defaultStartTime, [[secure connection start time]]: defaultStartTime, [[ALPN negotiated protocol]]: timingInfo.[[ALPN negotiated protocol]] }
+    return new connection timing info { [[domain lookup start time]]: CoarsenTime(timingInfo.[[domain lookup start time]], crossOriginIsolatedCapability), [[domain lookup end time]]: CoarsenTime(timingInfo.[[domain lookup end time]], crossOriginIsolatedCapability), [[connection start time]]: CoarsenTime(timingInfo.[[connection start time]], crossOriginIsolatedCapability), [[connection end time]]: CoarsenTime(timingInfo.[[connection end time]], crossOriginIsolatedCapability), [[secure connection start time]]: CoarsenTime(timingInfo.[[connection end time]], crossOriginIsolatedCapability), [[ALPN negotiated protocol]]: timingInfo.[[ALPN negotiated protocol]] }
+
+clause concept-connection-obtain: To obtain a connection, given _key_ (a network partition key), _url_ (a URL), _credentials_ (a boolean), _newValue_ (a new connection setting) with default *"no"*, _requireUnreliable_ (a boolean) with default false, and _webTransportHashes_ (a WebTransport-hash list) with default « »:
+
+  operation ObtainAConnection(key, url, credentials, optional newValue = "no", optional requireUnreliable = false, optional webTransportHashes = « »)
+    if newValue is "no" then
+      assert #isEmpty(webTransportHashes)
+      let connections = ConnectionsInThePool(key, OriginOfURL(url), credentials)
+      if not #isEmpty(connections) and requireUnreliable is false then return OneOfTheConnections(connections)
+      if some connection in connections satisfies (SupportsUnreliableTransport(connection) is true) then return #first(all connection in connections satisfying (SupportsUnreliableTransport(connection) is true))
+    let proxies = FindProxies(url); if #isEmpty(proxies) then set proxies = « "DIRECT" »
+    let timingInfo = new connection timing info { }
+    for each proxy in proxies
+      set timingInfo.[[domain lookup start time]] = UnsafeSharedCurrentTime()
+      let hosts = « OriginOfURL(url).[[host]] »
+      if proxy is "DIRECT" then set hosts = ResolveAnOrigin(key, OriginOfURL(url))
+      if hosts is ~failure~ then continue
+      set timingInfo.[[domain lookup end time]] = UnsafeSharedCurrentTime()
+      let connection = TheFirstConnectionOfSeveral(hosts, steps(given host: return CreateAConnection(key, OriginOfURL(url), credentials, proxy, host, timingInfo, requireUnreliable, webTransportHashes)))
+      if connection is ~failure~ then continue
+      if newValue is not "yes-and-dedicated" then perform AddToSet(connection, TheConnectionPool())
+      return connection
+    return ~failure~
+
+clause create-a-connection: To create a connection, given _key_ (a network partition key), _origin_ (an origin), _credentials_ (a boolean), _proxy_ (a string), _host_ (a host), _timingInfo_ (a connection timing info), _requireUnreliable_ (a boolean), and _webTransportHashes_ (a WebTransport-hash list):
+
+  operation CreateAConnection(key, origin, credentials, proxy, host, timingInfo, requireUnreliable, webTransportHashes)
+    set timingInfo.[[connection start time]] = UnsafeSharedCurrentTime()
+    let connection = new connection { [[key]]: key, [[origin]]: origin, [[credentials]]: credentials, [[timing info]]: timingInfo }; let established = EstablishAnHTTPConnection(connection, host, proxy, origin, requireUnreliable, credentials, webTransportHashes); perform RecordConnectionTimingInfo(connection, timingInfo); if established is ~failure~ then return ~failure~
+    set timingInfo.[[ALPN negotiated protocol]] = TheALPNProtocolIDToReport(connection, proxy)
+    return connection

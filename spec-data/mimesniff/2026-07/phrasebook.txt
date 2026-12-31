@@ -1,0 +1,5 @@
+# What the definitions of MIME Sniffing are called that steps of other texts name. Its own steps nobody has written yet.
+
+[definitions]
+xml-mime-type: condition IsAnXMLMIMEType(type)
+javascript-mime-type-essence-match: condition IsAJavaScriptMIMETypeEssenceMatch(string)

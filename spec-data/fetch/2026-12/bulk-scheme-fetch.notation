@@ -1,0 +1,69 @@
+clause concept-scheme-fetch: To scheme fetch, given _fetchParams_ (a fetch params):
+
+  operation SchemeFetch(fetchParams): normal | throw
+    if IsCanceled(fetchParams) is true then return AppropriateNetworkError(fetchParams)
+    let request = fetchParams.[[request]]
+    in parts
+      if CurrentURL(request).[[scheme]] is "about" then
+        if CurrentURL(request).[[path]] is "blank" then return new response { [[status message]]: `OK`, [[header list]]: « « `Content-Type`, `text/html;charset=utf-8` » », [[body]]: ByteSequenceAsABody(ByteSequenceOf(« »)) }
+      else if CurrentURL(request).[[scheme]] is "blob" then
+        let blobURLEntry = CurrentURL(request).[[blob URL entry]]
+        if request.[[method]] is not `GET` or blobURLEntry is null then return ANetworkError()
+        let requestEnvironment = DetermineTheEnvironment(request)
+        let isTopLevelSelfFetch = false
+        if request.[[client]] is not null then
+          let global = GlobalObjectOf(request.[[client]])
+          if global is an Object with slot [[Window]] and Navigable(global) is not null and Navigable(global).[[parent]] is null and EqualsURL(requestEnvironment.[[creation URL]], CurrentURL(request)) is true then set isTopLevelSelfFetch = true
+        let stringOrEnvironment = ? RunSteps(closure())
+          if request.[[destination]] is "document" then return "top-level-navigation"
+          if isTopLevelSelfFetch is true then return "top-level-self-fetch"
+          return requestEnvironment
+        let blob = ObtainABlobObject(blobURLEntry, stringOrEnvironment)
+        if blob is not an Object with slot [[Blob]] then return ANetworkError()
+        let response = new response { }
+        let fullLength = blob.[[size]]
+        let serializedFullLength = IsomorphicEncode(SerializedInteger(fullLength))
+        let type = blob.[[type]]
+        if HeaderListContains(request.[[header list]], `Range`) is false then
+          let bodyWithType = ? SafelyExtract(blob)
+          set TheResponseThatHas(response, "status message").[[status message]] = `OK`
+          set TheResponseThatHas(response, "body").[[body]] = bodyWithType.[[body]]
+          set TheResponseThatHas(response, "header list").[[header list]] = « « `Content-Length`, serializedFullLength », « `Content-Type`, type » »
+        else
+          set TheResponseThatHas(response, "range-requested flag").[[range-requested flag]] = true
+          let rangeHeader = GetAHeader(`Range`, request.[[header list]])
+          let rangeValue = ParseASingleRangeHeaderValue(rangeHeader, true)
+          if rangeValue is ~failure~ then return ANetworkError()
+          let rangeStart = rangeValue[0]; let rangeEnd = rangeValue[1]
+          if rangeStart is null then
+            set rangeStart = fullLength - rangeEnd
+            set rangeEnd = rangeStart + rangeEnd - 1
+          else
+            if rangeStart >= fullLength then return ANetworkError()
+            if rangeEnd is null or rangeEnd >= fullLength then set rangeEnd = fullLength - 1
+          let slicedBlob = SliceBlob(blob, rangeStart, rangeEnd + 1, type)
+          let slicedBodyWithType = ? SafelyExtract(slicedBlob)
+          set TheResponseThatHas(response, "body").[[body]] = slicedBodyWithType.[[body]]
+          let serializedSlicedLength = IsomorphicEncode(SerializedInteger(slicedBlob.[[size]]))
+          let contentRange = BuildAContentRange(rangeStart, rangeEnd, fullLength)
+          set TheResponseThatHas(response, "status").[[status]] = 206
+          set TheResponseThatHas(response, "status message").[[status message]] = `Partial Content`
+          set TheResponseThatHas(response, "header list").[[header list]] = « « `Content-Length`, serializedSlicedLength », « `Content-Type`, type », « `Content-Range`, contentRange » »
+        return response
+      else if CurrentURL(request).[[scheme]] is "data" then
+        let dataURLStruct = DataURLProcessor(CurrentURL(request))
+        if dataURLStruct is ~failure~ then return ANetworkError()
+        let mimeType = SerializeAMIMETypeToBytes(dataURLStruct.[[MIME type]])
+        return new response { [[status message]]: `OK`, [[header list]]: « « `Content-Type`, mimeType » », [[body]]: ByteSequenceAsABody(dataURLStruct.[[body]]) }
+      else if CurrentURL(request).[[scheme]] is "file" then
+        return TheResponseForAFileURL(request)
+      else if IsAnHTTPSScheme(CurrentURL(request).[[scheme]]) is true then
+        return ? HTTPFetch(fetchParams)
+    return ANetworkError()
+
+clause request-determine-the-environment: To determine the environment, given _request_ (a request):
+
+  operation DetermineTheEnvironment(request)
+    if request.[[reserved client]] is not null then return request.[[reserved client]]
+    if request.[[client]] is not null then return request.[[client]]
+    return null

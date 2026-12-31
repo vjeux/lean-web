@@ -1,0 +1,438 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+goals/prose-1 reader
+  The goal is to unify fetching across the web platform and provide
+goals/prose-2 reader
+  URL schemes
+goals/prose-3 reader
+  Redirects
+goals/prose-4 reader
+  Cross-origin semantics
+goals/prose-5 reader
+  CSP
+goals/prose-6 reader
+  Fetch Metadata
+goals/prose-7 reader
+  Service workers
+goals/prose-8 reader
+  Mixed Content
+goals/prose-9 reader
+  Upgrade Insecure Requests
+goals/prose-10 reader
+  ``Referer``
+goals/prose-11 reader
+  To do so it also supersedes the HTTP ``Origin`` header semantics
+preface/prose-1 reader
+  At a high level, fetching a resource is a fairly simple operation. A
+preface/prose-2 reader
+  Numerous APIs provide the ability to fetch a resource, e.g. HTML's `img`
+preface/prose-3 reader
+  The Fetch Standard also defines the `fetch()` JavaScript API, which
+infrastructure/prose-1 reader
+  This specification depends on the Infra Standard.
+infrastructure/prose-2 reader
+  This specification uses terminology from ABNF, Encoding, HTML, HTTP, MIME
+abnf steps extract-header-values, concept-header-list-get-structured-header
+  ABNF means ABNF as augmented by HTTP (in particular the addition of `#`)
+infrastructure/prose-3 data fetch-params-request
+  A request.
+infrastructure/prose-4 data fetch-params-process-request-body
+  Null or an algorithm.
+infrastructure/prose-5 data fetch-params-task-destination
+  Null, a global object, or a parallel queue.
+infrastructure/prose-6 data fetch-params-cross-origin-isolated-capability
+  A boolean.
+infrastructure/prose-7 data fetch-params-controller
+  A fetch controller.
+infrastructure/prose-8 data fetch-params-timing-info
+  A fetch timing info.
+infrastructure/prose-9 data fetch-params-preloaded-response-candidate
+  Null, *"pending"*, or a response.
+infrastructure/prose-10 data fetch-controller-state
+  *"ongoing"*, *"terminated"*, or *"aborted"*
+infrastructure/prose-11 data fetch-controller-full-timing-info
+  Null or a fetch timing info.
+infrastructure/prose-12 data fetch-controller-report-timing-steps
+  Null or an algorithm accepting a global object.
+infrastructure/prose-13 data fetch-controller-serialized-abort-reason
+  Null or a Record (result of StructuredSerialize).
+infrastructure/prose-14 data fetch-controller-next-manual-redirect-steps
+  Null or an algorithm accepting nothing.
+infrastructure/prose-15 data fetch-timing-info-start-time
+  A `DOMHighResTimeStamp`.
+infrastructure/prose-16 data fetch-timing-info-final-connection-timing-info
+  Null or a connection timing info.
+infrastructure/prose-17 data fetch-timing-info-service-worker-timing-info
+  Null or a service worker timing info.
+infrastructure/prose-18 data fetch-timing-info-server-timing-headers
+  A list of strings.
+infrastructure/prose-19 data fetch-timing-info-render-blocking
+  A boolean.
+infrastructure/prose-20 data fetch-timing-info-encoded-body-size
+  A number.
+infrastructure/prose-21 data response-body-info-content-type
+  An ASCII string.
+infrastructure/prose-22 data response-body-info-content-encoding
+  An ASCII string.
+infrastructure/prose-24 steps is-offline
+  Return _environment_'s WebDriver BiDi network is offline.
+infrastructure/prose-25 reader
+  This will be replaced by a more descriptive algorithm in Infra. See
+http/prose-1 reader
+  While fetching encompasses more than just HTTP, it borrows a number of
+concept-header-name steps concept-header-list-get, header-list-contains
+  A header is a tuple that consists of a name (a header name) and value (a
+concept-header-value steps concept-header-list-get, concept-header-list-set
+  A header is a tuple that consists of a name (a header name) and value (a
+terminology-headers/prose-3 reader
+  This intentionally does not use extract a MIME type as that algorithm is
+terminology-headers/prose-6 steps privileged-no-cors-request-header-name
+  ``Range``.
+terminology-headers/prose-7 steps cors-safelisted-response-header-name
+  ``Cache-Control``
+terminology-headers/prose-8 steps cors-safelisted-response-header-name
+  ``Content-Language``
+terminology-headers/prose-9 steps cors-safelisted-response-header-name
+  ``Content-Length``
+terminology-headers/prose-10 steps cors-safelisted-response-header-name
+  ``Content-Type``
+terminology-headers/prose-11 steps cors-safelisted-response-header-name
+  ``Expires``
+terminology-headers/prose-12 steps cors-safelisted-response-header-name
+  ``Last-Modified``
+terminology-headers/prose-13 steps cors-safelisted-response-header-name
+  ``Pragma``
+terminology-headers/prose-14 steps cors-safelisted-response-header-name
+  Any item in _list_ that is not a forbidden response-header name.
+terminology-headers/prose-15 steps no-cors-safelisted-request-header-name
+  ``Accept``
+terminology-headers/prose-16 steps no-cors-safelisted-request-header-name
+  ``Accept-Language``
+terminology-headers/prose-17 steps no-cors-safelisted-request-header-name
+  ``Content-Language``
+terminology-headers/prose-18 steps no-cors-safelisted-request-header-name
+  ``Content-Type``
+concept-status steps concept-response-status, initialize-a-response, concept-filtered-response-opaque
+  A status is an integer in the range 0 to 999, inclusive.
+statuses/prose-1 reader
+  Various edge cases in mapping HTTP/1's `status-code` to this concept are
+requests/requirement-1 out it says what others may consider
+  When displaying a user interface associated with a request in that
+requests/requirement-2 out it says how standards are to be written
+  Algorithms that use script-like should also consider *"xslt"* as that too
+webtransport-hash-list steps request-webtransport-hash-list, concept-connection-obtain
+  A WebTransport-hash list is a list of zero or more WebTransport-hashes.
+webtransport-hash-algorithm data concept-WebTransport-hash
+  A WebTransport-hash is a tuple consisting of an algorithm (a string) and
+webtransport-hash-value data concept-WebTransport-hash
+  A WebTransport-hash is a tuple consisting of an algorithm (a string) and
+responses/prose-1 steps concept-filtered-response
+  Unless stated otherwise a filtered response's associated concepts (such
+authentication-entries/requirement-1 out it says what others may consider
+  User agents should allow both to be cleared together with HTTP cookies
+authentication-entries/prose-1 reader
+  Further details are defined by HTTP.
+fetch-groups/prose-1 head
+  A fetch group has associated:
+fetch-groups/prose-2 data concept-fetch-record
+  A list of fetch records.
+fetch-groups/prose-3 data fetch-group-deferred-fetch-records
+  A list of deferred fetch records.
+fetch-groups/prose-4 data concept-fetch-record-request
+  A request.
+fetch-groups/prose-5 data concept-fetch-record-fetch
+  A fetch controller or null.
+fetch-groups/prose-6 data deferred-fetch-record-request
+  A request.
+fetch-groups/prose-7 data deferred-fetch-record-notify-invoked
+  An algorithm accepting no arguments.
+fetch-groups/prose-8 data deferred-fetch-record-invoke-state
+  *"pending"*, *"sent"*, or *"aborted"*.
+resolving-domains/requirement-1 out it says what others may consider
+  The results of resolve an origin may be cached. If they are cached, _key_
+connections/prose-1 data connection-timing-info-domain-lookup-start-time, connection-timing-info-domain-lookup-end-time, connection-timing-info-connection-start-time, connection-timing-info-connection-end-time, connection-timing-info-secure-connection-start-time
+  A `DOMHighResTimeStamp`.
+connections/prose-2 data connection-timing-info-alpn-negotiated-protocol
+  A byte sequence.
+new-connection-setting steps concept-connection-obtain
+  A new connection setting is *"no"*, *"yes"*, or *"yes-and-dedicated"*.
+connections/requirement-1 steps record-connection-timing-info
+  _timingInfo_'s connection end time should be the unsafe shared current
+connections/requirement-2 steps record-connection-timing-info
+  The returned time must include the time interval to establish the
+connections/requirement-3 steps record-connection-timing-info
+  If the user agent used TLS False Start for this connection, this interval
+connections/requirement-4 steps record-connection-timing-info
+  If the user agent sends the request with early data without waiting for
+connections/prose-3 steps record-connection-timing-info
+  If the user agent waits for full handshake completion to send the
+connections/requirement-5 steps record-connection-timing-info
+  If a secure transport is used, _timingInfo_'s secure connection start
+connections/requirement-6 steps record-connection-timing-info
+  If _connection_ is an HTTP/3 connection, _timingInfo_'s connection start
+network-partition-keys/prose-1 reader
+  The second key is intentionally a little vague as the finer points are
+port-blocking/table-1 data bad-port
+  ‖ Port ‖ Typical service ‖ | 0 | —​ | | 1 | tcpmux | | 7 | echo
+cookies/prose-1 reader
+  The ``Cookie`` request header and ``Set-Cookie`` response headers are
+http-origin steps append-a-request-origin-header
+  The ``Origin`` request header indicates where a fetch originates from.
+origin-header/prose-1 head
+  Its possible values are all the return values of byte-serializing a
+cors-protocol steps cors-check, cors-preflight-fetch-0, concept-main-fetch
+  To allow sharing responses cross-origin and allow for more versatile
+http-cors-protocol/prose-1 reader
+  This section explains the CORS protocol as it pertains to server
+general/prose-1 reader
+  The CORS protocol consists of a set of headers that indicates whether a
+general/prose-2 reader
+  For requests that are more involved than what is possible with HTML's
+http-access-control-request-method steps cors-preflight-fetch-0
+  ``Access-Control-Request-Method``
+http-requests/prose-1 reader
+  Indicates which method a future CORS request to the same resource might
+http-requests/prose-2 reader
+  A CORS-preflight request can also include the following header:
+http-access-control-request-headers steps cors-preflight-fetch-0
+  ``Access-Control-Request-Headers``
+http-requests/prose-3 reader
+  Indicates which headers a future CORS request to the same resource might
+http-responses/prose-1 reader
+  An HTTP response to a CORS request can include the following headers:
+http-access-control-allow-origin steps cors-check
+  ``Access-Control-Allow-Origin``
+http-responses/prose-2 reader
+  Indicates whether the response can be shared, via returning the literal
+http-access-control-allow-credentials steps cors-check
+  ``Access-Control-Allow-Credentials``
+http-responses/prose-3 reader
+  Indicates whether the response can be shared when request's credentials
+http-responses/prose-4 reader
+  An HTTP response to a CORS-preflight request can include the following
+http-access-control-allow-methods steps cors-preflight-fetch-0
+  ``Access-Control-Allow-Methods``
+http-responses/prose-5 reader
+  Indicates which methods are supported by the response's URL for the
+http-access-control-allow-headers steps cors-preflight-fetch-0
+  ``Access-Control-Allow-Headers``
+http-responses/prose-6 reader
+  Indicates which headers are supported by the response's URL for the
+http-access-control-max-age steps cors-preflight-fetch-0
+  ``Access-Control-Max-Age``
+http-responses/prose-7 reader
+  Indicates the number of seconds (5 by default) the information provided
+http-responses/prose-8 reader
+  An HTTP response to a CORS request that is not a CORS-preflight request
+http-access-control-expose-headers steps concept-main-fetch
+  ``Access-Control-Expose-Headers``
+http-responses/prose-9 reader
+  Indicates which headers can be exposed as part of the response by listing
+http-responses/prose-10 reader
+  A successful HTTP response, i.e., one where the server developer intends
+http-responses/prose-11 reader
+  A successful HTTP response to a CORS-preflight request is similar, except
+http-responses/prose-12 reader
+  Any other kind of HTTP response is not successful and will either end up
+http-responses/prose-13 reader
+  Ultimately server developers have a lot of freedom in how they handle
+http-responses/prose-14 reader
+  They can provide a static response. This can be helpful when working with
+http-responses/prose-15 reader
+  They can provide a dynamic response, tuned to CORS request. This can be
+http-new-header-syntax/prose-1 head
+  ABNF for the values of the headers used by the CORS protocol:
+cors-protocol-and-credentials/prose-1 reader
+  When request's credentials mode is *"include"* it has an impact on the
+cors-protocol-and-credentials/prose-2 reader
+  A request's credentials mode is not necessarily observable on the server;
+cors-protocol-and-credentials/prose-3 reader
+  The server developer therefore needs to decide whether or not responses
+cors-protocol-and-credentials/prose-4 reader
+  To share responses with credentials, the ``Access-Control-Allow-Origin``
+cors-protocol-and-credentials/table-1 reader
+  ‖ Request's credentials mode ‖ ``Access-Control-Allow-Origin`` ‖
+cors-protocol-and-credentials/prose-5 reader
+  Similarly, ``Access-Control-Expose-Headers``,
+cors-protocol-exceptions/requirement-1 out it says how standards are to be written
+  Specifications have allowed limited exceptions to the CORS safelist for
+cors-protocol-exceptions/prose-1 out it says how standards are to be written
+  ``application/csp-report``
+cors-protocol-exceptions/prose-2 out it says how standards are to be written
+  ``application/expect-ct-report+json``
+cors-protocol-exceptions/prose-3 out it says how standards are to be written
+  ``application/xss-auditor-report``
+cors-protocol-exceptions/prose-4 out it says how standards are to be written
+  ``application/ocsp-request``
+cors-protocol-exceptions/requirement-2 out it says how standards are to be written
+  Specifications should avoid introducing new exceptions and should only do
+content-length-header/prose-1 reader
+  The ``Content-Length`` header is largely defined in HTTP. Its processing
+content-type-header/prose-1 reader
+  The ``Content-Type`` header is largely defined in HTTP. Its processing
+content-type-header/prose-2 out it says how standards are to be written
+  When extract a MIME type returns failure or a MIME type whose essence is
+http-x-content-type-options steps determine-nosniff, should-response-to-request-be-blocked-due-to-nosniff?
+  The ``X-Content-Type-Options`` response header can be used to require
+x-content-type-options-header/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  Web developers and conformance checkers must use the following value ABNF
+http-cross-origin-resource-policy steps cross-origin-resource-policy-check, cross-origin-resource-policy-internal-check
+  The ``Cross-Origin-Resource-Policy`` response header can be used to
+cross-origin-resource-policy-header/prose-1 head
+  Its value ABNF:
+http-sec-purpose steps concept-http-network-or-cache-fetch
+  The ``Sec-Purpose`` HTTP request header specifies that the request serves
+sec-purpose-header/requirement-1 steps concept-http-network-or-cache-fetch
+  The ``Sec-Purpose`` header field is a structured header whose value must
+sec-purpose-header/prose-1 reader
+  The sole token defined is `prefetch`. It indicates the request's purpose
+concept-fetch steps concept-fetch-suspend
+  To fetch, given _request_ (a request), an optional
+process-request-body steps concept-fetch-suspend
+  To fetch, given _request_ (a request), an optional
+process-request-end-of-body steps concept-fetch-suspend
+  To fetch, given _request_ (a request), an optional
+fetch-processearlyhintsresponse steps concept-fetch-suspend
+  To fetch, given _request_ (a request), an optional
+process-response steps concept-fetch-suspend
+  To fetch, given _request_ (a request), an optional
+fetch-processresponseendofbody steps concept-fetch-suspend
+  To fetch, given _request_ (a request), an optional
+process-response-end-of-body steps concept-fetch-suspend
+  To fetch, given _request_ (a request), an optional
+fetch-useparallelqueue steps concept-fetch-suspend
+  To fetch, given _request_ (a request), an optional
+override-fetch/prose-1 choice
+  The potentially override response for a request algorithm, given
+http-network-or-cache-fetch/prose-1 reader
+  Needs testing: multiple ``WWW-Authenticate`` headers, missing, parsing
+http-network-or-cache-fetch/prose-2 reader
+  Needs testing: multiple ``Proxy-Authenticate`` headers, missing, parsing
+cors-preflight-cache/requirement-1 steps concept-cache
+  Cache entries must be removed after the seconds specified in their
+cors-preflight-cache/prose-1 steps concept-cache-match
+  _entry_'s credentials is true
+cors-preflight-cache/prose-2 steps concept-cache-match
+  _entry_'s credentials is false and _request_'s credentials mode is not
+cors-preflight-cache/prose-3 steps concept-cache-match
+  is true.
+cors-preflight-cache/prose-4 steps concept-cache-match-header
+  its header name is a byte-case-insensitive match for _headerName_
+cors-preflight-cache/prose-5 steps concept-cache-match-header
+  its header name is ``*`` and _headerName_ is not a CORS non-wildcard
+cors-preflight-cache/prose-6 steps concept-cache-match-header
+  is true.
+deferred-fetch/prose-1 reader
+  Deferred fetching allows callers to request that a fetch is invoked at
+dom-permissionspolicy-deferred-fetch steps available-deferred-fetch-quota
+  This specification defines a policy-controlled feature identified by the
+dom-permissionspolicy-deferred-fetch-minimal steps available-deferred-fetch-quota
+  This specification defines a policy-controlled feature identified by the
+body-mixin/prose-1 reader
+  The above is a rough approximation of what is needed for
+request-class/prose-1 steps concept-body-body
+  A `Request` object's body is its request's body.
+response-class/prose-1 steps concept-body-body
+  A `Response` object's body is its response's body.
+garbage-collection/requirement-1 out it says what others may consider
+  The user agent may terminate an ongoing fetch if that termination is not
+data-urls/prose-1 reader
+  For an informative description of `data:` URLs, see RFC 2397. This
+background-reading/prose-1 reader
+  This section and its subsections are informative only.
+http-header-layer-division/prose-1 reader
+  For the purposes of fetching, there is an API layer (HTML's `img`, CSS's
+atomic-http-redirect-handling/prose-1 reader
+  Redirects (a response whose status or internal response's (if any) status
+basic-safe-cors-protocol-setup/prose-1 reader
+  For resources where data is protected through IP authentication or a
+basic-safe-cors-protocol-setup/prose-2 reader
+  However, otherwise using the following header is safe:
+basic-safe-cors-protocol-setup/prose-3 reader
+  Even if a resource exposes additional information based on cookie or HTTP
+basic-safe-cors-protocol-setup/prose-4 reader
+  Thus in other words, if a resource cannot be accessed from a random
+cors-protocol-and-http-caches/prose-1 reader
+  If CORS protocol requirements are more complicated than setting
+cors-protocol-and-http-caches/prose-2 reader
+  In particular, consider what happens if ``Vary`` is not used and a server
+cors-protocol-and-http-caches/prose-3 reader
+  But if ``Vary: Origin`` is used in the same scenario described above, it
+cors-protocol-and-http-caches/prose-4 reader
+  However, if ``Access-Control-Allow-Origin`` is set to `*` or a static
+websocket-protocol/prose-1 reader
+  As part of establishing a connection, the `WebSocket` object initiates a
+fetch-elsewhere/prose-1 out it says how standards are to be written
+  In its essence fetching is an exchange of a request for a response. In
+fetch-elsewhere/prose-2 out it says how standards are to be written
+  Always ask domain experts for review.
+fetch-elsewhere/prose-3 out it says how standards are to be written
+  This is a work in progress.
+fetch-elsewhere-request/prose-1 out it says how standards are to be written
+  The first step in fetching is to create a request, and populate its
+fetch-elsewhere-request/prose-2 out it says how standards are to be written
+  Start by setting the request's URL and method, as defined by HTTP. If
+fetch-elsewhere-request/prose-3 out it says how standards are to be written
+  Choose your request's destination using the guidance in the destination
+fetch-elsewhere-request/requirement-1 out it says how standards are to be written
+  Set your request's client to the environment settings object you're
+fetch-elsewhere-request/prose-4 out it says how standards are to be written
+  If your fetching is not directly web-exposed, e.g., it is sent in the
+fetch-elsewhere-request/requirement-2 out it says how standards are to be written
+  Think through the way you intend to handle cross-origin resources. Some
+fetch-elsewhere-request/prose-5 out it says how standards are to be written
+  For cross-origin requests, also determines if credentials are to be
+fetch-elsewhere-request/prose-6 out it says how standards are to be written
+  Figure out if your fetch needs to be reported to Resource Timing, and
+fetch-elsewhere-request/requirement-3 out it says how standards are to be written
+  If your request requires additional HTTP headers, set its header list to
+fetch-elsewhere-request/prose-7 out it says how standards are to be written
+  If you want to override the default caching mechanism, e.g., disable
+fetch-elsewhere-request/prose-8 out it says how standards are to be written
+  Determine whether you want your request to support redirects. If you
+fetch-elsewhere-request/prose-9 out it says how standards are to be written
+  Browse through the rest of the parameters for request to see if something
+fetch-elsewhere-fetch/requirement-1 out it says how standards are to be written
+  Aside from a request the fetch operation takes several optional
+fetch-elsewhere-fetch/prose-1 out it says how standards are to be written
+  Once the request is set up, to determine which algorithms to pass to
+fetch-elsewhere-fetch/prose-2 out it says how standards are to be written
+  Upon completion
+fetch-elsewhere-fetch/prose-3 out it says how standards are to be written
+  This is how most callers handle a response, for example scripts and style
+fetch-elsewhere-fetch/prose-4 out it says how standards are to be written
+  To process a response upon completion, pass an algorithm as the
+fetch-elsewhere-fetch/prose-5 reader
+  null
+fetch-elsewhere-fetch/prose-6 reader
+  The response's body is null, due to the response being a network error or
+fetch-elsewhere-fetch/prose-7 reader
+  failure
+fetch-elsewhere-fetch/prose-8 reader
+  Attempting to fully read the contents of the response's body failed,
+fetch-elsewhere-fetch/prose-9 reader
+  a byte sequence
+fetch-elsewhere-fetch/prose-10 reader
+  Fully reading the contents of the response's internal response's body
+fetch-elsewhere-fetch/requirement-2 out it says how standards are to be written
+  A byte sequence containing the full contents will be passed also for a
+fetch-elsewhere-fetch/prose-11 reader
+  Headers first, then chunk-by-chunk
+fetch-elsewhere-fetch/prose-12 reader
+  In some cases, for example when playing video or progressively loading
+fetch-elsewhere-fetch/requirement-3 out it says how standards are to be written
+  To process a response chunk-by-chunk, pass an algorithm to the
+fetch-elsewhere-fetch/prose-13 reader
+  The processResponse argument is also useful for handling the response's
+fetch-elsewhere-fetch/prose-14 reader
+  Ignore the response
+fetch-elsewhere-fetch/requirement-4 out it says how standards are to be written
+  In some cases, there is no need for a response at all, e.g., in the case
+fetch-elsewhere-fetch/prose-15 reader
+  Apart from the callbacks to handle responses, fetch accepts additional
+fetch-elsewhere-fetch/prose-16 out it says how standards are to be written
+  Note that the fetch operation starts in the same thread from which it was
+fetch-elsewhere-ongoing/requirement-1 out it says how standards are to be written
+  To manipulate a fetch operation that has already started, use the fetch
+fetch-elsewhere-ongoing/requirement-2 out it says how standards are to be written
+  In addition to terminating and aborting, callers may report timing if

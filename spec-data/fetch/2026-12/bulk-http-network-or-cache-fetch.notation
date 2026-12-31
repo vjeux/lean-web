@@ -1,0 +1,111 @@
+clause concept-http-network-or-cache-fetch: To HTTP-network-or-cache fetch, given _fetchParams_ (a fetch params), _isAuthenticationFetch_ (a boolean) with default false, and _isNewConnectionFetch_ (a boolean) with default false:
+
+  operation HTTPNetworkOrCacheFetch(fetchParams, optional isAuthenticationFetch = false, optional isNewConnectionFetch = false): normal | throw
+    let request = fetchParams.[[request]]
+    let httpFetchParams = null
+    let httpRequest = null
+    let response = null
+    let storedResponse = null
+    let httpCache = null
+    let revalidatingFlag = false
+    abort when IsCanceled(fetchParams) is true
+      if request.[[traversable for user prompts]] is "no-traversable" and request.[[redirect mode]] is "error" then set httpFetchParams = fetchParams; set httpRequest = request
+      else
+        set httpRequest = CloneARequest(request)
+        set httpFetchParams = #copy(fetchParams)
+        set httpFetchParams.[[request]] = httpRequest
+      if request.[[credentials mode]] is "include" or request.[[credentials mode]] is "same-origin" and request.[[response tainting]] is "basic" then let includeCredentials = true else let includeCredentials = false
+      if CrossOriginEmbedderPolicyAllowsCredentials(request) is false then set includeCredentials = false
+      if httpRequest.[[body]] is not null then let contentLength = httpRequest.[[body]].[[length]] else let contentLength = null
+      let contentLengthHeaderValue = null
+      if httpRequest.[[body]] is null and httpRequest.[[method]] is one of (`POST`, `PUT`) then set contentLengthHeaderValue = `0`
+      if contentLength is not null then set contentLengthHeaderValue = IsomorphicEncode(SerializedInteger(contentLength))
+      if contentLengthHeaderValue is not null then perform AppendAHeader(`Content-Length`, contentLengthHeaderValue, httpRequest.[[header list]])
+      if contentLength is not null and httpRequest.[[keepalive]] is true then
+        let inflightKeepaliveBytes = 0
+        let group = TheFetchGroupOf(httpRequest.[[client]])
+        let inflightRecords = all record in group.[[fetch records]] satisfying (record.[[request]].[[keepalive]] is true and record.[[request]].[[done flag]] is false)
+        for each fetchRecord in inflightRecords
+          let inflightRequest = fetchRecord.[[request]]
+          set inflightKeepaliveBytes = inflightKeepaliveBytes + inflightRequest.[[body]].[[length]]
+        if contentLength + inflightKeepaliveBytes > 64 * 1024 then return ANetworkError()
+      if httpRequest.[[referrer]] is an URL then
+        let referrerValue = IsomorphicEncode(URLSerializer(httpRequest.[[referrer]]))
+        perform AppendAHeader(`Referer`, referrerValue, httpRequest.[[header list]])
+      perform AppendARequestOriginHeader(httpRequest)
+      perform AppendTheFetchMetadataHeadersForARequest(httpRequest)
+      if httpRequest.[[initiator]] is "prefetch" then perform SetAStructuredFieldValue(`Sec-Purpose`, AToken("prefetch"), httpRequest.[[header list]])
+      if HeaderListContains(httpRequest.[[header list]], `User-Agent`) is false then
+        let userAgent = EnvironmentDefaultUserAgentValue(httpRequest.[[client]])
+        perform AppendAHeader(`User-Agent`, userAgent, httpRequest.[[header list]])
+      if httpRequest.[[cache mode]] is "default" and some name in « `If-Modified-Since`, `If-None-Match`, `If-Unmodified-Since`, `If-Match`, `If-Range` » satisfies (HeaderListContains(httpRequest.[[header list]], name) is true) then set httpRequest.[[cache mode]] = "no-store"
+      if httpRequest.[[cache mode]] is "no-cache" and httpRequest.[[prevent no-cache cache-control header modification flag]] is false and HeaderListContains(httpRequest.[[header list]], `Cache-Control`) is false then perform AppendAHeader(`Cache-Control`, `max-age=0`, httpRequest.[[header list]])
+      if httpRequest.[[cache mode]] is one of ("no-store", "reload") then
+        if HeaderListContains(httpRequest.[[header list]], `Pragma`) is false then perform AppendAHeader(`Pragma`, `no-cache`, httpRequest.[[header list]])
+        if HeaderListContains(httpRequest.[[header list]], `Cache-Control`) is false then perform AppendAHeader(`Cache-Control`, `no-cache`, httpRequest.[[header list]])
+      if HeaderListContains(httpRequest.[[header list]], `Range`) is true then perform AppendAHeader(`Accept-Encoding`, `identity`, httpRequest.[[header list]])
+      for each header in HeadersThatHTTPAdds(httpRequest) do if HeaderListContains(httpRequest.[[header list]], header[0]) is false then perform AppendAHeader(header[0], header[1], httpRequest.[[header list]])
+      if includeCredentials is true then
+        perform AppendARequestCookieHeader(httpRequest)
+        if HeaderListContains(httpRequest.[[header list]], `Authorization`) is false then
+          let authorizationValue = null
+          if AuthenticationEntryFor(httpRequest) is not null and (httpRequest.[[use-URL-credentials flag]] is false or IncludesCredentials(CurrentURL(httpRequest)) is false) then set authorizationValue = AuthorizationValueOf(AuthenticationEntryFor(httpRequest))
+          else if IncludesCredentials(CurrentURL(httpRequest)) is true and isAuthenticationFetch is true then set authorizationValue = AuthorizationValueOfAURL(CurrentURL(httpRequest))
+          if authorizationValue is not null then perform AppendAHeader(`Authorization`, authorizationValue, httpRequest.[[header list]])
+      let proxyEntry = ProxyAuthenticationEntryFor(httpRequest); if proxyEntry is not null then perform UseAProxyAuthenticationEntry(proxyEntry, httpRequest)
+      perform WebDriverBiDiBeforeRequestSent(request)
+      set httpCache = DetermineTheHTTPCachePartition(httpRequest)
+      if httpCache is null then set httpRequest.[[cache mode]] = "no-store"
+      if httpRequest.[[cache mode]] is not one of ("no-store", "reload") then
+        set storedResponse = SelectAStoredResponse(httpCache, httpRequest)
+        if storedResponse is not null then
+          if httpRequest.[[cache mode]] is "default" and IsAStaleWhileRevalidateResponse(storedResponse) is true and httpRequest.[[client]] is not null then
+            set response = storedResponse
+            set TheResponseThatHas(response, "cache state").[[cache state]] = "local"
+            let revalidateRequest = CloneARequest(request)
+            set revalidateRequest.[[cache mode]] = "no-cache"
+            set revalidateRequest.[[prevent no-cache cache-control header modification flag]] = true
+            set revalidateRequest.[[service-workers mode]] = "none"
+            perform InParallel(steps(perform ? MainFetch(FetchParamsOf(revalidateRequest))))
+          else
+            if IsAStaleResponse(storedResponse) is true then set revalidatingFlag = true
+            if revalidatingFlag is true and httpRequest.[[cache mode]] is not one of ("force-cache", "only-if-cached") then
+              if HeaderListContains(TheResponseThatHas(storedResponse, "header list").[[header list]], `ETag`) is true then perform AppendAHeader(`If-None-Match`, `ETag`[1], httpRequest.[[header list]])
+              if HeaderListContains(TheResponseThatHas(storedResponse, "header list").[[header list]], `Last-Modified`) is true then perform AppendAHeader(`If-Modified-Since`, `Last-Modified`[1], httpRequest.[[header list]])
+            else set response = storedResponse; set TheResponseThatHas(response, "cache state").[[cache state]] = "local"
+    if #aborted() then return AppropriateNetworkError(fetchParams)
+    if response is not null then perform WebDriverBiDiResponseStarted(request, response)
+    if response is null then
+      if httpRequest.[[cache mode]] is "only-if-cached" then return ANetworkError()
+      let forwardResponse = ? HTTPNetworkFetch(httpFetchParams, includeCredentials, isNewConnectionFetch)
+      if IsAnUnsafeMethod(httpRequest.[[method]]) is true and forwardResponse.[[status]] >= 200 and forwardResponse.[[status]] <= 399 then perform InvalidateStoredResponses(httpCache, httpRequest, forwardResponse); set storedResponse = null
+      if revalidatingFlag is true and forwardResponse.[[status]] is 304 then
+        perform FreshenAStoredResponse(storedResponse, forwardResponse)
+        set response = storedResponse
+        set TheResponseThatHas(response, "cache state").[[cache state]] = "validated"
+      if response is null then
+        set response = forwardResponse
+        perform StoreAResponseInACache(httpCache, httpRequest, forwardResponse)
+    set TheResponseThatHas(response, "URL list").[[URL list]] = #copy(httpRequest.[[URL list]])
+    if HeaderListContains(httpRequest.[[header list]], `Range`) is true then set TheResponseThatHas(response, "range-requested flag").[[range-requested flag]] = true
+    set TheResponseThatHas(response, "request-includes-credentials").[[request-includes-credentials]] = includeCredentials
+    if TheResponseThatHas(response, "status").[[status]] is 401 and httpRequest.[[response tainting]] is not "cors" and includeCredentials is true and request.[[traversable for user prompts]] is a traversable navigable then
+      if request.[[body]] is not null then
+        if request.[[body]].[[source]] is null then return ANetworkError()
+        set request.[[body]] = (? SafelyExtract(request.[[body]].[[source]])).[[body]]
+      if request.[[use-URL-credentials flag]] is false or isAuthenticationFetch is true then
+        if IsCanceled(fetchParams) is true then return AppropriateNetworkError(fetchParams)
+        let (username, password) = PromptTheEndUserForAUsernameAndPassword(request.[[traversable for user prompts]], response)
+        perform SetTheUsername(CurrentURL(request), username)
+        perform SetThePassword(CurrentURL(request), password)
+      set response = ? HTTPNetworkOrCacheFetch(fetchParams, true)
+    if TheResponseThatHas(response, "status").[[status]] is 407 then
+      if request.[[traversable for user prompts]] is "no-traversable" then return ANetworkError()
+      if IsCanceled(fetchParams) is true then return AppropriateNetworkError(fetchParams)
+      perform PromptTheEndUserForTheProxy(request.[[traversable for user prompts]], response)
+      set response = ? HTTPNetworkOrCacheFetch(fetchParams)
+    if response.[[status]] is 421 and isNewConnectionFetch is false and (request.[[body]] is null or request.[[body]].[[source]] is not null) then
+      if IsCanceled(fetchParams) is true then return AppropriateNetworkError(fetchParams)
+      set response = ? HTTPNetworkOrCacheFetch(fetchParams, isAuthenticationFetch, true)
+    if isAuthenticationFetch is true then perform CreateAnAuthenticationEntry(request, TheRealmOfAChallenge(response))
+    return response

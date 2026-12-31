@@ -1,0 +1,28 @@
+clause concept-tao-check: To perform a TAO check for _request_ and _response_:
+
+  operation TAOCheck(request, response)
+    assert request.[[origin]] is not "client"
+    if request.[[timing allow failed flag]] is true then return ~failure~
+    let values = GetDecodeAndSplit(`Timing-Allow-Origin`, TheResponseThatHas(response, "header list").[[header list]])
+    if values contains "*" then return ~success~
+    if values contains SerializingARequestOrigin(request) then return ~success~
+    if request.[[mode]] is "navigate" and IsSameOrigin(OriginOfURL(CurrentURL(request)), request.[[origin]]) is false then return ~failure~
+    if request.[[response tainting]] is "basic" then return ~success~
+    return ~failure~
+
+clause append-to-a-requests-navigation-timing-allow-values-list: To append to a request's navigation timing allow values list, given _request_ (a request) and _response_ (a response):
+
+  operation AppendToARequestSNavigationTimingAllowValuesList(request, response)
+    assert IsANavigationRequest(request) is true
+    let taoValues = GetDecodeAndSplit(`Timing-Allow-Origin`, TheResponseThatHas(response, "header list").[[header list]])
+    if taoValues is null then set taoValues = « »
+    #append(taoValues, request.[[navigation timing allow values list]])
+
+clause navigation-tao-check: To perform a navigation TAO check for _response_ (a response) and _destinationOrigin_ (an origin):
+
+  operation NavigationTAOCheck(response, destinationOrigin)
+    for each taoValues in TheResponseThatHas(response, "navigation timing allow values list").[[navigation timing allow values list]]
+      if taoValues contains "*" then continue
+      if taoValues contains SerializationOfAnOrigin(destinationOrigin) then continue
+      return ~failure~
+    return ~success~

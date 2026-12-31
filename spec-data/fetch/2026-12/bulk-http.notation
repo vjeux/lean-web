@@ -1,0 +1,358 @@
+clause collect-an-http-quoted-string: To collect an HTTP quoted string from _input_ (a string), given _position_ (a position variable for _input_) and _extractValue_ (a boolean) with default false:
+
+  operation CollectAnHTTPQuotedString(input, position, optional extractValue = false)
+    let positionStart = #copy(position)
+    let value = ""
+    assert CodePointAtPosition(position, input) is <U+0022 (")>
+    perform AdvanceThePosition(position, 1)
+    repeat
+      set value = Appended(value, CollectASequenceOfCodePoints(NoneOf(« <U+0022 (")>, <U+005C (\)> »), input, position))
+      if IsPastTheEnd(position, input) is true then break
+      let quoteOrBackslash = CodePointAtPosition(position, input)
+      perform AdvanceThePosition(position, 1)
+      if quoteOrBackslash is <U+005C (\)> then
+        if IsPastTheEnd(position, input) is true then set value = Appended(value, <U+005C (\)>); break
+        set value = Appended(value, CodePointAtPosition(position, input))
+        perform AdvanceThePosition(position, 1)
+      else
+        assert quoteOrBackslash is <U+0022 (")>
+        break
+    if extractValue is true then return value
+    return #substring(input, positionStart.[[index]], position.[[index]] + 1)
+
+clause concept-header-list-get-structured-header: To get a structured field value given _name_ (a header name) and _type_ (a string) from _list_ (a header list), run these steps. They return null or a structured field value.
+
+  operation GetAStructuredFieldValue(name, type, list)
+    assert type is one of ("dictionary", "list", "item")
+    let value = GetAHeader(name, list)
+    if value is null then return null
+    let result = ParsingStructuredFields(value, type)
+    if result is ~failure~ then return null
+    return result
+
+clause concept-header-list-set-structured-header: To set a structured field value given a tuple (header name _name_, structured field value _structuredValue_), in _list_ (a header list):
+
+  operation SetAStructuredFieldValue(name, structuredValue, list)
+    let serializedValue = SerializingStructuredFields(structuredValue)
+    perform SetAHeader(name, serializedValue, list)
+
+clause concept-header-list-get: To get _name_ (a header name) from _list_ (a header list), run these steps. They return null or a header value.
+
+  operation GetAHeader(name, list)
+    if HeaderListContains(list, name) is false then return null
+    return SeparatedFromEachOther(ValuesOfTheHeadersNamed(name, list), ByteSequenceOf(« 0x2C, 0x20 »))
+
+clause concept-header-list-get-decode-split: To get, decode, and split _name_ (a header name) from _list_ (a header list), run these steps. They return null or a list of strings.
+
+  operation GetDecodeAndSplit(name, list)
+    let value = GetAHeader(name, list)
+    if value is null then return null
+    return GetDecodeAndSplitAValue(value)
+
+clause header-value-get-decode-and-split: To get, decode, and split _value_ (a header value), run these steps. They return a list of strings.
+
+  operation GetDecodeAndSplitAValue(value)
+    let input = IsomorphicDecode(value)
+    let position = NewPosition(input)
+    let values = « »
+    let temporaryValue = ""
+    repeat
+      set temporaryValue = Appended(temporaryValue, CollectASequenceOfCodePoints(NoneOf(« <U+0022 (")>, <U+002C (,)> »), input, position))
+      if IsPastTheEnd(position, input) is false and CodePointAtPosition(position, input) is <U+0022 (")> then
+        set temporaryValue = Appended(temporaryValue, CollectAnHTTPQuotedString(input, position))
+        if IsPastTheEnd(position, input) is false then continue
+      set temporaryValue = WithoutLeadingAndTrailing(temporaryValue, « algorithm "IsAnHTTPTabOrSpace" »)
+      #append(temporaryValue, values)
+      set temporaryValue = ""
+      if IsPastTheEnd(position, input) is true then return values
+      assert CodePointAtPosition(position, input) is <U+002C (,)>
+      perform AdvanceThePosition(position, 1)
+
+clause concept-header-list-append: To append a header (_name_, _value_) to _list_ (a header list):
+
+  operation AppendAHeader(name, value, list)
+    if HeaderListContains(list, name) is true then set name = #first(HeadersNamed(name, list))[0]
+    #append(« name, value », list)
+
+clause concept-header-list-set: To set a header (_name_, _value_) in _list_ (a header list):
+
+  operation SetAHeader(name, value, list)
+    if HeaderListContains(list, name) is true then perform SetTheValueOfTheFirstAndRemoveTheOthers(name, value, list)
+    else #append(« name, value », list)
+
+clause concept-header-list-combine: To combine a header (_name_, _value_) in _list_ (a header list):
+
+  operation CombineAHeader(name, value, list)
+    if HeaderListContains(list, name) is true then perform SetTheValueOfTheFirst(name, ByteSequenceOf(« #first(HeadersNamed(name, list))[1], 0x2C, 0x20, value »), list)
+    else #append(« name, value », list)
+
+clause convert-header-names-to-a-sorted-lowercase-set: To convert header names to a sorted-lowercase set, given _headerNames_ (a list of header names), run these steps. They return an ordered set of header names.
+
+  operation ConvertHeaderNamesToASortedLowercaseSet(headerNames)
+    let headerNamesSet = « »
+    for each name in headerNames do perform AddToSet(ByteLowercase(name), headerNamesSet)
+    return SortInAscendingOrder(headerNamesSet, algorithm "IsByteLessThan")
+
+clause concept-header-list-sort-and-combine: To sort and combine _list_ (a header list), run these steps. They return a header list.
+
+  operation SortAndCombine(list)
+    let headers = « »
+    let names = ConvertHeaderNamesToASortedLowercaseSet(NamesOfTheHeaders(list))
+    for each name in names
+      if name is `set-cookie` then
+        let values = ValuesOfTheHeadersNamed(name, list)
+        for each value in values
+          #append(« name, value », headers)
+      else
+        let value = GetAHeader(name, list)
+        assert value is not null
+        #append(« name, value », headers)
+    return headers
+
+clause cors-safelisted-request-header: To determine whether a header (_name_, _value_) is a CORS-safelisted request-header:
+
+  operation IsCORSSafelistedRequestHeader(name, value)
+    if ByteSequenceLength(value) > 128 then return false
+    let lowercased = ByteLowercase(name) and then
+      if lowercased is `accept` then
+        if some byte in BytesOf(value) satisfies (IsACORSUnsafeRequestHeaderByte(byte) is true) then return false
+      else if lowercased is one of (`accept-language`, `content-language`) then
+        if some byte in BytesOf(value) satisfies (not (byte >= 0x30 and byte <= 0x39) and not (byte >= 0x41 and byte <= 0x5A) and not (byte >= 0x61 and byte <= 0x7A) and byte is not one of (0x20, 0x2A, 0x2C, 0x2D, 0x2E, 0x3B, 0x3D)) then return false
+      else if lowercased is `content-type` then
+        if some byte in BytesOf(value) satisfies (IsACORSUnsafeRequestHeaderByte(byte) is true) then return false
+        let mimeType = ParseAMIMEType(IsomorphicDecode(value))
+        if mimeType is ~failure~ then return false
+        if Essence(mimeType) is not one of ("application/x-www-form-urlencoded", "multipart/form-data", "text/plain") then return false
+      else if lowercased is `range` then
+        let rangeValue = ParseASingleRangeHeaderValue(value, false)
+        if rangeValue is ~failure~ then return false
+        if rangeValue[0] is null then return false
+      else
+        return false
+    return true
+
+clause cors-unsafe-request-header-names: The CORS-unsafe request-header names, given _headers_ (a header list), are determined as follows:
+
+  operation CORSUnsafeRequestHeaderNames(headers)
+    let unsafeNames = « »
+    let potentiallyUnsafeNames = « »
+    let safelistValueSize = 0
+    for each header in headers
+      if IsCORSSafelistedRequestHeader(header[0], header[1]) is false then #append(header[0], unsafeNames)
+      else #append(header[0], potentiallyUnsafeNames); set safelistValueSize = safelistValueSize + ByteSequenceLength(header[1])
+    if safelistValueSize > 1024 then
+      for each name in potentiallyUnsafeNames do #append(name, unsafeNames)
+    return ConvertHeaderNamesToASortedLowercaseSet(unsafeNames)
+
+clause no-cors-safelisted-request-header: To determine whether a header (_name_, _value_) is a no-CORS-safelisted request-header:
+
+  operation IsNoCORSSafelistedRequestHeader(name, value)
+    if IsANoCORSSafelistedRequestHeaderName(name) is false then return false
+    return IsCORSSafelistedRequestHeader(name, value)
+
+clause forbidden-request-header: A header (_name_, _value_) is forbidden request-header if these steps return true:
+
+  operation IsForbiddenRequestHeader(name, value)
+    if IsAByteCaseInsensitiveMatchForOneOf(name, « `Accept-Charset`, `Accept-Encoding`, `Access-Control-Request-Headers`, `Access-Control-Request-Method`, `Connection`, `Content-Length`, `Cookie`, `Cookie2`, `Date`, `DNT`, `Expect`, `Host`, `Keep-Alive`, `Origin`, `Referer`, `Set-Cookie`, `TE`, `Trailer`, `Transfer-Encoding`, `Upgrade`, `Via` ») is true then return true
+    if ByteSequenceStartsWith(ByteLowercase(name), `proxy-`) is true or ByteSequenceStartsWith(ByteLowercase(name), `sec-`) is true then return true
+    if IsAByteCaseInsensitiveMatchForOneOf(name, « `X-HTTP-Method`, `X-HTTP-Method-Override`, `X-Method-Override` ») is true then
+      let parsedValues = GetDecodeAndSplitAValue(value)
+      for each method in parsedValues
+        if IsAForbiddenMethod(IsomorphicEncode(method)) is true then return true
+    return false
+
+clause extract-header-values: To extract header values given _header_ (a header):
+
+  operation ExtractHeaderValues(header)
+    if ParsingPerTheABNFFor(header[0], header[1]) is ~failure~ then return ~failure~
+    return ParsingPerTheABNFFor(header[0], header[1])
+
+clause extract-header-list-values: To extract header list values given _name_ (a header name) and _list_ (a header list):
+
+  operation ExtractHeaderListValues(name, list)
+    if HeaderListContains(list, name) is false then return null
+    if TheABNFAllowsASingleHeader(name) is true and #listLength(HeadersNamed(name, list)) > 1 then return ~failure~
+    let values = « »
+    for each header in HeadersNamed(name, list)
+      let extract = ExtractHeaderValues(header)
+      if extract is ~failure~ then return ~failure~
+      #appendAll(extract, values)
+    return values
+
+clause build-a-content-range: To build a content range given _rangeStart_ (an integer), _rangeEnd_ (an integer), and _fullLength_ (an integer):
+
+  operation BuildAContentRange(rangeStart, rangeEnd, fullLength)
+    let contentRange = `bytes `
+    set contentRange = Appended(contentRange, IsomorphicEncode(SerializedInteger(rangeStart)))
+    set contentRange = Appended(contentRange, 0x2D)
+    set contentRange = Appended(contentRange, IsomorphicEncode(SerializedInteger(rangeEnd)))
+    set contentRange = Appended(contentRange, 0x2F)
+    set contentRange = Appended(contentRange, IsomorphicEncode(SerializedInteger(fullLength)))
+    return contentRange
+
+clause simple-range-header-value: To parse a single range header value from _value_ (a byte sequence) and _allowWhitespace_ (a boolean):
+
+  operation ParseASingleRangeHeaderValue(value, allowWhitespace)
+    let data = IsomorphicDecode(value)
+    if StartsWith(data, "bytes") is false then return ~failure~
+    let position = NewPosition(data); perform AdvanceThePosition(position, 5)
+    if allowWhitespace is true then perform CollectASequenceOfCodePoints(algorithm "IsAnHTTPTabOrSpace", data, position)
+    if CodePointAtPosition(position, data) is not <U+003D (=)> then return ~failure~
+    perform AdvanceThePosition(position, 1)
+    if allowWhitespace is true then perform CollectASequenceOfCodePoints(algorithm "IsAnHTTPTabOrSpace", data, position)
+    let rangeStart = CollectASequenceOfCodePoints(OneOf(« algorithm "IsAnASCIIDigit" »), data, position)
+    if rangeStart is not "" then let rangeStartValue = IntegerRepresentedBy(rangeStart, 10) else let rangeStartValue = null
+    if allowWhitespace is true then perform CollectASequenceOfCodePoints(algorithm "IsAnHTTPTabOrSpace", data, position)
+    if CodePointAtPosition(position, data) is not <U+002D (-)> then return ~failure~
+    perform AdvanceThePosition(position, 1)
+    if allowWhitespace is true then perform CollectASequenceOfCodePoints(algorithm "IsAnHTTPTabOrSpace", data, position)
+    let rangeEnd = CollectASequenceOfCodePoints(OneOf(« algorithm "IsAnASCIIDigit" »), data, position)
+    if rangeEnd is not "" then let rangeEndValue = IntegerRepresentedBy(rangeEnd, 10) else let rangeEndValue = null
+    if IsPastTheEnd(position, data) is false then return ~failure~
+    if rangeEndValue is null and rangeStartValue is null then return ~failure~
+    if rangeStartValue is not null and rangeEndValue is not null and rangeStartValue > rangeEndValue then return ~failure~
+    return « rangeStartValue, rangeEndValue »
+
+clause environment-default-user-agent-value: To get the environment settings object _environment_'s environment default ``User-Agent`` value:
+
+  operation EnvironmentDefaultUserAgentValue(environment)
+    let userAgent = WebDriverBiDiEmulatedUserAgent(environment)
+    if userAgent is not null then return IsomorphicEncode(userAgent)
+    return DefaultUserAgentValue()
+
+clause concept-body-clone: To clone _body_ (a body):
+
+  operation CloneABody(body)
+    let (out1, out2) = TeeAReadableStream(body.[[stream]])
+    set body.[[stream]] = out1
+    return new body { [[stream]]: out2, [[source]]: body.[[source]], [[length]]: body.[[length]] }
+
+clause body-incrementally-read: To incrementally read _body_ (a body), given _processBodyChunk_ (an algorithm), _processEndOfBody_ (an algorithm), _processBodyError_ (an algorithm), and _taskDestination_ (null, a parallel queue, or a global object) with default null, run these steps. _processBodyChunk_ must be an algorithm accepting a byte sequence. _processEndOfBody_ must be an algorithm accepting no arguments. _processBodyError_ must be an algorithm accepting an exception.
+
+  operation IncrementallyRead(body, processBodyChunk, processEndOfBody, processBodyError, optional taskDestination = null): normal | throw
+    if taskDestination is null then set taskDestination = StartANewParallelQueue()
+    let reader = GetAReader(body.[[stream]])
+    perform ? IncrementallyReadLoop(reader, taskDestination, processBodyChunk, processEndOfBody, processBodyError)
+
+clause incrementally-read-loop: To perform the incrementally-read loop, given _reader_ (a `ReadableStreamDefaultReader` object), _taskDestination_ (a parallel queue or a global object), _processBodyChunk_ (an algorithm), _processEndOfBody_ (an algorithm), and _processBodyError_ (an algorithm):
+
+  operation IncrementallyReadLoop(reader, taskDestination, processBodyChunk, processEndOfBody, processBodyError): normal | throw
+    let readRequest = new read request { } and then
+      set readRequest.[[chunk steps]] = closure(chunk)
+        let continueAlgorithm = null
+        if IsAValueOfTheIDLType(chunk, TheIDLType("Uint8Array")) is false then set continueAlgorithm = steps(perform processBodyError.(#newError(~TypeError~)))
+        else
+          let bytes = ? GetACopyOfTheBytesHeldByTheBufferSource(chunk)
+          set continueAlgorithm = closure()
+            perform processBodyChunk.(bytes)
+            perform ? IncrementallyReadLoop(reader, taskDestination, processBodyChunk, processEndOfBody, processBodyError)
+        perform QueueAFetchTask(taskDestination, continueAlgorithm)
+      set readRequest.[[close steps]] = closure()
+        perform QueueAFetchTask(taskDestination, processEndOfBody)
+      set readRequest.[[error steps]] = closure(e)
+        perform QueueAFetchTask(taskDestination, steps(perform processBodyError.(e)))
+    perform ReadAChunk(reader, readRequest)
+
+clause body-fully-read: To fully read _body_ (a body), given _processBody_ (an algorithm), _processBodyError_ (an algorithm), and _taskDestination_ (null, a parallel queue, or a global object) with default null, run these steps. _processBody_ must be an algorithm accepting a byte sequence. _processBodyError_ must be an algorithm optionally accepting an exception.
+
+  operation FullyReadABody(body, processBody, processBodyError, optional taskDestination = null)
+    if taskDestination is null then set taskDestination = StartANewParallelQueue()
+    let successSteps = steps(given bytes: perform QueueAFetchTask(taskDestination, steps(perform processBody.(bytes))))
+    let errorSteps = steps(given optional exception: perform QueueAFetchTask(taskDestination, steps(perform processBodyError.(exception))))
+    in one step
+      let reader = GetAReader(body.[[stream]])
+      if #threw() then perform errorSteps.(#exception()); return ~unused~
+    perform ReadAllBytes(reader, successSteps, errorSteps)
+
+clause handle-content-codings: To handle content codings given _codings_ and _bytes_:
+
+  operation HandleContentCodings(codings, bytes)
+    if AreSupportedContentCodings(codings) is false then return bytes
+    return DecodingWithContentCodings(bytes, codings)
+
+clause concept-request-tainted-origin: To compute the redirect-taint of _request_ (a request), perform the following steps. They return *"same-origin"*, *"same-site"*, or *"cross-site"*.
+
+  operation RedirectTaint(request)
+    assert request.[[origin]] is not "client"
+    let lastURL = null
+    let taint = "same-origin"
+    for each url in request.[[URL list]]
+      if lastURL is null then set lastURL = url; continue
+      if IsSameSiteInHtml(OriginOfURL(url), OriginOfURL(lastURL)) is false and IsSameSiteInHtml(request.[[origin]], OriginOfURL(lastURL)) is false then return "cross-site"
+      if IsSameOrigin(OriginOfURL(url), OriginOfURL(lastURL)) is false and IsSameOrigin(request.[[origin]], OriginOfURL(lastURL)) is false then set taint = "same-site"
+      set lastURL = url
+    return taint
+
+clause serializing-a-request-origin: Serializing a request origin, given _request_ (a request), is to run these steps:
+
+  operation SerializingARequestOrigin(request)
+    assert request.[[origin]] is not "client"
+    if RedirectTaint(request) is not "same-origin" then return "null"
+    return SerializationOfAnOrigin(request.[[origin]])
+
+clause concept-request-clone: To clone _request_ (a request):
+
+  operation CloneARequest(request)
+    let newRequest = ACopyOfARequest(request)
+    set newRequest.[[webDriver id]] = GenerateARandomUUID()
+    if request.[[body]] is not null then set newRequest.[[body]] = CloneABody(request.[[body]])
+    return newRequest
+
+clause concept-request-add-range-header: To add a range header to _request_ (a request), given _first_ (an integer) and an optional _last_ (an integer):
+
+  operation AddARangeHeader(request, first, optional last)
+    assert last is not present or first <= last
+    let rangeValue = `bytes=`
+    set rangeValue = Appended(rangeValue, IsomorphicEncode(SerializedInteger(first)))
+    set rangeValue = Appended(rangeValue, 0x2D)
+    if last is present then set rangeValue = Appended(rangeValue, IsomorphicEncode(SerializedInteger(last)))
+    perform AppendAHeader(`Range`, rangeValue, request.[[header list]])
+
+clause serialize-a-response-url-for-reporting: To serialize a response URL for reporting, given _response_ (a response):
+
+  operation SerializeAResponseURLForReporting(response)
+    assert not #isEmpty(TheResponseThatHas(response, "URL list").[[URL list]])
+    let url = #copy(TheResponseThatHas(response, "URL list").[[URL list]][0])
+    perform SetTheUsername(url, "")
+    perform SetThePassword(url, "")
+    return URLSerializer(url, true)
+
+clause cross-origin-embedder-policy-allows-credentials: To check if Cross-Origin-Embedder-Policy allows credentials, given _request_ (a request):
+
+  operation CrossOriginEmbedderPolicyAllowsCredentials(request)
+    assert request.[[origin]] is not "client"
+    if request.[[mode]] is not "no-cors" then return true
+    if request.[[client]] is null then return true
+    if request.[[client]].[[policy container]].[[embedder policy]].[[value]] is not "credentialless" then return true
+    if IsSameOrigin(request.[[origin]], OriginOfURL(CurrentURL(request))) is true and RedirectTaint(request) is "same-origin" then return true
+    return false
+
+clause appropriate-network-error: To create the appropriate network error given _fetchParams_ (a fetch params):
+
+  operation AppropriateNetworkError(fetchParams)
+    assert IsCanceled(fetchParams) is true
+    if IsAbortedInFetch(fetchParams) is true then return AnAbortedNetworkError() else return ANetworkError()
+
+clause concept-response-clone: To clone _response_ (a response):
+
+  operation CloneAResponse(response)
+    if IsAFilteredResponse(response) is true then return AnIdenticalFilteredResponse(response, CloneAResponse(InternalResponse(response)))
+    let newResponse = ACopyOfAResponse(response)
+    if TheResponseThatHas(response, "body").[[body]] is not null then set TheResponseThatHas(newResponse, "body").[[body]] = CloneABody(TheResponseThatHas(response, "body").[[body]])
+    return newResponse
+
+clause concept-response-location-url: The location URL of _response_ (a response), given _requestFragment_ (null or an ASCII string), is the value returned by the following steps. They return null, failure, or a URL.
+
+  operation LocationURL(response, requestFragment)
+    if IsARedirectStatus(TheResponseThatHas(response, "status").[[status]]) is false then return null
+    let location = ExtractHeaderListValues(`Location`, TheResponseThatHas(response, "header list").[[header list]])
+    if IsAHeaderValue(location) is true then set location = URLParser(location, URLOfAResponse(response))
+    if location is an URL and location.[[fragment]] is null then set location.[[fragment]] = requestFragment
+    return location
+
+clause concept-potential-destination-translate: To translate _potentialDestination_ (a potential destination):
+
+  operation Translate(potentialDestination)
+    if potentialDestination is "fetch" then return ""
+    assert IsADestination(potentialDestination) is true
+    return potentialDestination

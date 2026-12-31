@@ -1,0 +1,28 @@
+clause concept-header-extract-mime-type: To extract a MIME type from _headers_ (a header list), run these steps. They return failure or a MIME type.
+
+  operation ExtractAMIMEType(headers)
+    let charset = null
+    let essence = null
+    let mimeType = null
+    let values = GetDecodeAndSplit(`Content-Type`, headers)
+    if values is null then return ~failure~
+    for each value in values
+      let temporaryMimeType = ParseAMIMEType(value)
+      if temporaryMimeType is ~failure~ or Essence(temporaryMimeType) is "*/*" then continue
+      set mimeType = temporaryMimeType
+      if Essence(mimeType) is not essence then
+        set charset = null
+        if Exists(mimeType.[[parameters]], "charset") is true then set charset = mimeType.[[parameters]]["charset"]
+        set essence = Essence(mimeType)
+      else if Exists(mimeType.[[parameters]], "charset") is false and charset is not null then set mimeType.[[parameters]]["charset"] = charset
+    if mimeType is null then return ~failure~
+    return mimeType
+
+clause legacy-extract-an-encoding: To legacy extract an encoding given _mimeType_ (failure or a MIME type) and _fallbackEncoding_ (an encoding):
+
+  operation LegacyExtractAnEncoding(mimeType, fallbackEncoding)
+    if mimeType is ~failure~ then return fallbackEncoding
+    if Exists(mimeType, "charset") is false then return fallbackEncoding
+    let tentativeEncoding = GetAnEncoding(mimeType["charset"])
+    if tentativeEncoding is ~failure~ then return fallbackEncoding
+    return tentativeEncoding

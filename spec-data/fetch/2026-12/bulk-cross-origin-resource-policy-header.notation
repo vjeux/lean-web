@@ -1,0 +1,40 @@
+clause cross-origin-resource-policy-check: To perform a cross-origin resource policy check, given _origin_ (an origin), _settingsObject_ (an environment settings object), _destination_ (a string), _response_ (a response), and an optional _forNavigation_ (a boolean):
+
+  operation CrossOriginResourcePolicyCheck(origin, settingsObject, destination, response, optional forNavigation)
+    if forNavigation is not present then set forNavigation = false
+    let embedderPolicy = settingsObject.[[policy container]].[[embedder policy]]
+    if CrossOriginResourcePolicyInternalCheck(origin, "unsafe-none", response, forNavigation) is ~blocked~ then return ~blocked~
+    if CrossOriginResourcePolicyInternalCheck(origin, embedderPolicy.[[report-only value]], response, forNavigation) is ~blocked~ then perform QueueACrossOriginEmbedderPolicyCORPViolationReport(response, settingsObject, destination, true)
+    if CrossOriginResourcePolicyInternalCheck(origin, embedderPolicy.[[value]], response, forNavigation) is ~allowed~ then return ~allowed~
+    perform QueueACrossOriginEmbedderPolicyCORPViolationReport(response, settingsObject, destination, false)
+    return ~blocked~
+
+clause cross-origin-resource-policy-internal-check: To perform a cross-origin resource policy internal check, given _origin_ (an origin), _embedderPolicyValue_ (an embedder policy value), _response_ (a response), and _forNavigation_ (a boolean):
+
+  operation CrossOriginResourcePolicyInternalCheck(origin, embedderPolicyValue, response, forNavigation)
+    if forNavigation is true and embedderPolicyValue is "unsafe-none" then return ~allowed~
+    let policy = GetAHeader(`Cross-Origin-Resource-Policy`, TheResponseThatHas(response, "header list").[[header list]])
+    if policy is not one of (`same-origin`, `same-site`, `cross-origin`) then set policy = null
+    if policy is null then
+      if embedderPolicyValue is "unsafe-none" then
+        note "nothing"
+      else if embedderPolicyValue is "credentialless" then
+        if response.[[request-includes-credentials]] is true or forNavigation is true then set policy = `same-origin`
+      else if embedderPolicyValue is "require-corp" then
+        set policy = `same-origin`
+    in parts
+      if policy is one of (null, `cross-origin`) then
+        return ~allowed~
+      else if policy is `same-origin` then
+        if IsSameOrigin(origin, OriginOfURL(URLOfAResponse(response))) is true then return ~allowed~ else return ~blocked~
+      else if policy is `same-site` then
+        if IsSchemelesslySameSite(origin, OriginOfURL(URLOfAResponse(response))) is true and (origin.[[scheme]] is "https" or URLOfAResponse(response).[[scheme]] is not "https") then return ~allowed~ else return ~blocked~
+
+clause queue-a-cross-origin-embedder-policy-corp-violation-report: To queue a cross-origin embedder policy CORP violation report, given _response_ (a response), _settingsObject_ (an environment settings object), _destination_ (a string), and _reportOnly_ (a boolean):
+
+  operation QueueACrossOriginEmbedderPolicyCORPViolationReport(response, settingsObject, destination, reportOnly)
+    if reportOnly is true then let endpoint = settingsObject.[[policy container]].[[embedder policy]].[[report-only reporting endpoint]] else let endpoint = settingsObject.[[policy container]].[[embedder policy]].[[reporting endpoint]]
+    let serializedURL = SerializeAResponseURLForReporting(response)
+    if reportOnly is true then let disposition = "reporting" else let disposition = "enforce"
+    let body = ANewObjectWith(MapOf(« "type", "corp" », « "blockedURL", serializedURL », « "destination", destination », « "disposition", disposition »), settingsObject)
+    perform GenerateAndQueueAReport(GlobalObjectOf(settingsObject), "coep", endpoint, body)

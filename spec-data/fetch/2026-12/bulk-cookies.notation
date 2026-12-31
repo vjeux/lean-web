@@ -1,0 +1,41 @@
+clause append-a-request-cookie-header: To append a request ``Cookie`` header, given _request_ (a request):
+
+  operation AppendARequestCookieHeader(request)
+    if TheUserAgentIsConfiguredToDisableCookies(request) is true then return ~unused~
+    let sameSite = DetermineTheSameSiteMode(request)
+    if CurrentURL(request).[[scheme]] is "https" then let isSecure = true else let isSecure = false
+    let httpOnlyAllowed = true
+    let cookies = RetrieveCookies(isSecure, CurrentURL(request).[[host]], CurrentURL(request).[[path]], httpOnlyAllowed, sameSite)
+    if #isEmpty(cookies) then return ~unused~
+    let value = SerializeCookies(cookies)
+    perform AppendAHeader(`Cookie`, value, request.[[header list]])
+
+clause parse-and-store-response-set-cookie-headers: To parse and store response ``Set-Cookie`` headers, given _request_ (a request) and _response_ (a response):
+
+  operation ParseAndStoreResponseSetCookieHeaders(request, response)
+    if TheUserAgentIsConfiguredToDisableCookies(request) is true then return ~unused~
+    let allowNonHostOnlyCookieForPublicSuffix = false
+    if CurrentURL(request).[[scheme]] is "https" then let isSecure = true else let isSecure = false
+    let httpOnlyAllowed = true
+    if DetermineTheSameSiteMode(request) is "strict-or-less" then let sameSiteStrictOrLaxAllowed = true else let sameSiteStrictOrLaxAllowed = false
+    for each header in TheResponseThatHas(response, "header list").[[header list]]
+      if IsAByteCaseInsensitiveMatch(header[0], `Set-Cookie`) is false then continue
+      perform ParseAndStoreACookie(header[1], isSecure, CurrentURL(request).[[host]], CurrentURL(request).[[path]], httpOnlyAllowed, allowNonHostOnlyCookieForPublicSuffix, sameSiteStrictOrLaxAllowed)
+      perform GarbageCollectCookies(CurrentURL(request).[[host]])
+
+clause determine-the-same-site-mode: To determine the same-site mode for _request_ (a request):
+
+  operation DetermineTheSameSiteMode(request)
+    assert request.[[method]] is one of ("GET", "POST")
+    if request.[[top-level navigation initiator origin]] is not null and IsSameSiteInHtml(request.[[top-level navigation initiator origin]], OriginOfURL(request.[[URL]])) is false then return "unset-or-less"
+    if request.[[method]] is "GET" and request.[[destination]] is "document" then return "lax-or-less"
+    if request.[[client]].[[has cross-site ancestor]] is true then return "unset-or-less"
+    if RedirectTaint(request) is "cross-site" then return "unset-or-less"
+    return "strict-or-less"
+
+clause serialized-cookie-default-path: To obtain a serialized cookie default path given _url_ (a URL):
+
+  operation SerializedCookieDefaultPath(url)
+    let cloneURL = #copy(url)
+    set cloneURL.[[path]] = CookieDefaultPath(cloneURL.[[path]])
+    return URLPathSerializer(cloneURL)

@@ -1,0 +1,4 @@
+clause is-local: A URL is local if
+
+  operation IsLocal(subject)
+    if IsALocalScheme(subject.[[scheme]]) is true then return true else return false

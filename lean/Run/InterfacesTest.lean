@@ -86,10 +86,21 @@ def equal_nodes (R : Ready) : Bool := isTrueInAWindow R "
   xml.append(f);
   before && !xml.isEqualNode(plain) && (plain.append(plain.importNode(f)), xml.isEqualNode(plain))" matches .ok true
 
-/-- What has to be so of a realm, each by its name. The compiled program answers them for the suite `idl` (`own/<name>`), and no `#guard` asks here: Lean would have to interpret what links every
+/-- spec 020 FR1 (Fetch §5.1, append a header, step 1, and set; §2.2.6): a header has its value without the white space around it, several values of one name are joined with a comma, and an iterator goes through them by name, with each
+`Set-Cookie` alone. A response from a script has the status, the reason and the headers that it was given, and one of `Response.error()` takes no header. -/
+def headers_and_responses (R : Ready) : Bool := isTrueInAWindow R "
+  const headers = new Headers({ 'X-B': '1' });
+  headers.append('a', ' 2\\t'); headers.append('x-b', '3 '); headers.append('Set-Cookie', 'c'); headers.append('set-cookie', 'd');
+  const response = new Response(null, { status: 201, statusText: 'made', headers: { a: '\\n b ' } });
+  const refuses = (f) => { try { f(); return false; } catch (error) { return error instanceof TypeError; } };
+  [...headers].map((pair) => pair.join('=')).join('|') === 'a=2|set-cookie=c|set-cookie=d|x-b=1, 3' && headers.getSetCookie().length === 2 &&
+    response.status === 201 && response.statusText === 'made' && response.ok && response.headers.get('A') === 'b' && response.body === null &&
+    refuses(() => Response.error().headers.append('a', 'b')) && refuses(() => headers.append('a b', 'c'))" matches .ok true
+
+/-- What has to be so of a realm, each by its name. The compiled program answers them for the suite `idl` (`held/<name>`), and no `#guard` asks here: Lean would have to interpret what links every
 algorithm of ECMA-262 and of the web, which takes stock Lean four minutes and the program a second. -/
 def all : List (String × (Ready → Bool)) :=
   [("a_page_keeps_the_functions_of_a_table", a_page_keeps_the_functions_of_a_table), ("names_of_attributes_in_a_processing_instruction", names_of_attributes_in_a_processing_instruction),
-    ("equal_nodes", equal_nodes)]
+    ("equal_nodes", equal_nodes), ("headers_and_responses", headers_and_responses)]
 
 end Run.InterfacesTest

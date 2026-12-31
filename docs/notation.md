@@ -440,6 +440,7 @@ Steps look something up by the names of the columns, `#tableValue(~svg2-properti
 
 - The tool writes it: `web lists <text>`. Nobody edits it, and the check compares it with what the transcription needs.
 - `{$c is not named}` behind some words: they say something of what stands elsewhere, as in “its ⟦size⟧”.
+- **Words that mean something else in one place** make every sentence with them, in all texts, one that is read in its place: “Let _x_ be _y_.” is `let x = y`, and in Fetch §2.2, where _position_ is a position variable, it takes a copy. Such a phrase has the names and no places, and `{by name}` behind it: its line in the dictionary has the names too, and says nothing of the same words with other names.
 - A name in its mark, a string and a number say what they are, and have no line. `${a}th` is the place `$a` with a word right behind it.
 - The wordings come from the reader itself. It keeps which parts each reading is made of (`crates/notation/src/trace.rs`), and the words around them are the wording (`wording.rs`).
 

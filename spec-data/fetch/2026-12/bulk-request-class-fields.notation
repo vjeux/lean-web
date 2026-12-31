@@ -1,0 +1,14 @@
+clause concept-request-request: A `Request` object has an associated request
+
+  fields Request
+    [[request]]: request
+
+clause request-headers: A `Request` object also has an associated headers
+
+  fields Request
+    [[headers]]: (null | Object with slot [[Headers]]) default null
+
+clause request-signal: A `Request` object has an associated signal
+
+  fields Request
+    [[signal]]: (null | Object with slot [[AbortSignal]]) default null

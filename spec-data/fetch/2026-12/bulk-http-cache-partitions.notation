@@ -1,0 +1,6 @@
+clause determine-the-http-cache-partition: To determine the HTTP cache partition, given _request_ (a request):
+
+  operation DetermineTheHTTPCachePartition(request)
+    let key = DetermineTheNetworkPartitionKeyInFetch(request)
+    if key is null then return null
+    return TheHTTPCacheAssociatedWith(key)

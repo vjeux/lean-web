@@ -1,0 +1,43 @@
+clause bodyinit-safely-extract: To safely extract a body with type from _object_ (a byte sequence or `BodyInit` object):
+
+  operation SafelyExtract(object): normal | throw
+    if object is an Object with slot [[ReadableStream]] then
+      assert IsDisturbed(object) is false and IsLocked(object) is false
+    return ? ExtractABodyWithTypeFrom(object)
+
+clause concept-bodyinit-extract: To extract a body with type from _object_ (a byte sequence or `BodyInit` object), given _keepalive_ (a boolean) with default false:
+
+  operation ExtractABodyWithTypeFrom(object, optional keepalive = false): normal | throw
+    let stream = null
+    if object is an Object with slot [[ReadableStream]] then set stream = object
+    else if object is an Object with slot [[Blob]] then set stream = ? GetTheStreamOfABlob(object)
+    else set stream = NewObject(TheInterface("ReadableStream")); perform ? SetUpWithByteReadingSupport(stream)
+    assert stream is an Object with slot [[ReadableStream]]
+    let action = null
+    let source = null
+    let length = null
+    let type = null
+    in parts
+      if object is an Object with slot [[Blob]] then
+        set source = object; set length = TheSizeOfABlob(object); if TheTypeOfABlob(object) is not "" then set type = IsomorphicEncode(TheTypeOfABlob(object))
+      else if object is a byte sequence then
+        set source = object
+      else if IsAValueOfTheIDLType(object, TheIDLType("BufferSource")) is true then
+        set source = ? GetACopyOfTheBytesHeldByTheBufferSource(object)
+      else if object is an Object with slot [[FormData]] then
+        let encoded = MultipartFormDataEncodingAlgorithm(object.[[entry list]], ~UTF-8~); set action = steps(return encoded.[[body]]); set source = object; set type = ByteSequenceOf(« `multipart/form-data; boundary=`, encoded.[[boundary string]] »)
+      else if object is an Object with slot [[URLSearchParams]] then
+        in one step
+          set source = ApplicationXWwwFormUrlencodedSerializer(object.[[list]])
+          set type = `application/x-www-form-urlencoded;charset=UTF-8`
+      else if IsAScalarValueString(object) is true then
+        in one step
+          set source = UTF8Encode(object)
+          set type = `text/plain;charset=UTF-8`
+      else if object is an Object with slot [[ReadableStream]] then
+        if keepalive is true or IsDisturbed(object) is true or IsLocked(object) is true then throw TypeError
+    if source is a byte sequence then set action = steps(return source); set length = ByteSequenceLength(source)
+    if action is not null then perform InParallel(closure())
+      for each bytes in ThePiecesThatAreAvailable(action.()) do if IsErrored(stream) is false then perform ? EnqueueTheJavaScriptValueInStreams(? CreateAnArrayBufferView(TheIDLType("Uint8Array"), bytes, stream.[[Realm]]), stream); perform ? CloseAReadableStream(stream)
+    let body = new body { [[stream]]: stream, [[source]]: source, [[length]]: length }
+    return new body with type { [[body]]: body, [[type]]: type }

@@ -1,0 +1,334 @@
+# What the steps of §5 and §6 call: bodies, `Headers`, `Request`, `Response` and `fetchLater()`; and what HTTP says of credentials and caches.
+
+helper concept-http-network-or-cache-fetch: “set _authorizationValue_ to authentication entry”, as the ``Authorization`` value for it: HTTP's scheme `Basic` (RFC 7617 §2)
+
+  operation AuthorizationValueOf(entry)
+    return IsomorphicEncode(#stringConcat("Basic ", ForgivingBase64Encode(UTF8Encode(#stringConcat(entry.[[username]], ":", entry.[[password]])))))
+
+helper concept-http-network-or-cache-fetch: “_httpRequest_'s current URL, converted to an ``Authorization`` value”
+
+  operation AuthorizationValueOfAURL(url)
+    return AuthorizationValueOf(Record { [[username]]: UTF8DecodeWithoutBOM(PercentDecodeAByteSequence(UTF8Encode(url.[[username]]))), [[password]]: UTF8DecodeWithoutBOM(PercentDecodeAByteSequence(UTF8Encode(url.[[password]]))) })
+
+helper concept-http-network-or-cache-fetch: “create an authentication entry for _request_ and the given realm”
+
+  operation CreateAnAuthenticationEntry(request, realm)
+    let url = CurrentURL(request)
+    #prepend(Record { [[origin]]: OriginOfURL(url), [[username]]: url.[[username]], [[password]]: url.[[password]], [[realm]]: realm, [[is for a proxy]]: false }, TheAuthenticationEntries())
+
+helper concept-http-network-or-cache-fetch: “the given realm”: the `realm` of the challenge in ``WWW-Authenticate`` (RFC 9110 §11.5), and the empty String when it has none
+
+  operation TheRealmOfAChallenge(response)
+    let value = GetAHeader(`WWW-Authenticate`, TheResponseThatHas(response, "header list").[[header list]])
+    if value is null then return ""
+    let input = IsomorphicDecode(value)
+    let at = StringIndexOf(AsciiLowercase(input), "realm=\"", 0)
+    if at is ~not-found~ then return ""
+    return CollectAnHTTPQuotedString(input, Record { [[string]]: input, [[index]]: at + 6 }, true)
+
+helper concept-http-network-or-cache-fetch: “the result of prompting the end user for a username and password, respectively, in _request_'s traversable for user prompts”: what the host answers for the user, from the traversable and the realm, which a browser shows
+
+  operation PromptTheEndUserForAUsernameAndPassword(traversable, response)
+    return AskForAUsernameAndPassword(traversable, TheRealmOfAChallenge(response), false)
+
+helper concept-http-network-or-cache-fetch: “Prompt the end user as appropriate in _request_'s traversable for user prompts and store the result as a proxy-authentication entry”
+
+  operation PromptTheEndUserForTheProxy(traversable, response)
+    let (username, password) = AskForAUsernameAndPassword(traversable, TheRealmOfAChallenge(response), true)
+    #prepend(Record { [[origin]]: null, [[username]]: username, [[password]]: password, [[realm]]: TheRealmOfAChallenge(response), [[is for a proxy]]: true }, TheAuthenticationEntries())
+
+helper concept-http-network-or-cache-fetch: “If there's a proxy-authentication entry, use it as appropriate.”
+
+  operation UseAProxyAuthenticationEntry(entry, request)
+    perform SetAHeader(`Proxy-Authorization`, AuthorizationValueOf(entry), request.[[header list]])
+
+helper concept-http-network-or-cache-fetch: “a new fetch params whose request is _revalidateRequest_”
+
+  operation FetchParamsOf(request)
+    return new fetch params { [[request]]: request }
+
+prose determine-the-http-cache-partition#3: Return the unique HTTP cache associated with _key_.
+
+  operation TheHTTPCacheAssociatedWith(key)
+    let agent = #agentRecord()
+    if agent has no field [[HTTP caches]] then set agent.[[HTTP caches]] = « »
+    for each cache in agent.[[HTTP caches]]
+      if AreTheSame(cache.[[key]], key) is true then return cache
+    let cache = Record { [[key]]: key, [[stored responses]]: « » }
+    #append(cache, agent.[[HTTP caches]])
+    return cache
+
+# Bodies (§2.2.4, §5.3).
+
+prose body-unusable: An object including the `Body` interface mixin is said to be unusable if its body is non-null and its body's stream is disturbed or locked.
+
+  operation IsUnusable(object)
+    let body = TheBodyOf(object)
+    if body is not null and (IsDisturbed(body.[[stream]]) is true or IsLocked(body.[[stream]]) is true) then return true
+    return false
+
+prose concept-body-body: Objects including the `Body` interface mixin have an associated body (null or a body).
+
+  operation TheBodyOf(object)
+    if object is an Object with slot [[Request]] then return object.[[request]].[[body]]
+    if object is an Object with slot [[Response]] then return TheResponseThatHas(object.[[response]], "body").[[body]]
+    return object
+
+helper concept-body-consume-body: “Let _errorSteps_ given _error_ be to reject _promise_ with _error_.”
+
+  operation RejectWithAnError(promise)
+    return steps(given error: perform Reject(promise, error))
+
+helper concept-body-consume-body: “Let _successSteps_ given _data_ (a byte sequence) be to resolve _promise_ with the result of running _convertBytesToJSValue_ with _data_. If that threw an exception, then run _errorSteps_ with that exception.”
+
+  operation ResolveWithTheResultOf(promise, convertBytesToJSValue)
+    return closure(data)
+      let value = ? convertBytesToJSValue.(data)
+      if #threw(exception) then perform Reject(promise, exception); return ~unused~
+      perform Resolve(promise, value)
+
+prose dom-body-arraybuffer: The `arrayBuffer()` method steps are to return the result of running consume body with this and the following step given _bytes_ (a byte sequence): return the result of creating an `ArrayBuffer` from _bytes_ in this's relevant realm.
+
+  operation Body.arrayBuffer(thisObject)
+    return ConsumeBody(thisObject, steps(given bytes: return ? CreateAnArrayBufferFromAByteSequence(bytes, thisObject.[[Realm]])))
+
+prose dom-body-blob: The `blob()` method steps are to return the result of running consume body with this and the following step given _bytes_ (a byte sequence): return a `Blob` whose contents are _bytes_ and whose `type` attribute is the result of get the MIME type with this.
+
+  operation Body.blob(thisObject)
+    return ConsumeBody(thisObject, closure(bytes))
+      let mimeType = GetTheMIMEType(thisObject)
+      if mimeType is null then let type = "" else let type = SerializeAMIMEType(mimeType)
+      return ABlobWith(bytes, type, thisObject.[[Realm]])
+
+prose dom-body-bytes: The `bytes()` method steps are to return the result of running consume body with this and the following step given _bytes_ (a byte sequence): return the result of creating a `Uint8Array` from _bytes_ in this's relevant realm.
+
+  operation Body.bytes(thisObject)
+    return ConsumeBody(thisObject, steps(given bytes: return ? CreateAnArrayBufferView(TheIDLType("Uint8Array"), bytes, thisObject.[[Realm]])))
+
+prose dom-body-formdata: The `formData()` method steps are to return the result of running consume body with this and the following steps given _bytes_ (a byte sequence)
+
+  operation Body.formData(thisObject)
+    return ConsumeBody(thisObject, closure(bytes))
+      return ? TheFormDataOf(thisObject, bytes)
+
+prose dom-body-text: The `text()` method steps are to return the result of running consume body with this and UTF-8 decode.
+
+  operation Body.text(thisObject)
+    return ConsumeBody(thisObject, steps(given bytes: return NormalCompletion(UTF8Decode(bytes))))
+
+prose dom-body-json: The `json()` method steps are to return the result of running consume body with this and parse JSON from bytes.
+
+  operation Body.json(thisObject)
+    return ConsumeBody(thisObject, algorithm "ParseJSONBytesToAJavaScriptValue")
+
+helper concept-bodyinit-extract: “Whenever one or more bytes are available”: the bytes of an action that has all of them at once are one piece
+
+  operation ThePiecesThatAreAvailable(bytes)
+    if #isEmpty(BytesOf(bytes)) then return « »
+    return « bytes »
+
+prose dom-body-formdata#2.1.1: Parse _bytes_, using the value of the ``boundary`` parameter from _mimeType_, per the rules set forth in Returning Values from Forms: multipart/form-data.
+
+  operation ParseMultipartFormData(bytes, mimeType)
+    if MapHas(mimeType.[[parameters]], "boundary") is false then return ~failure~
+    let delimiter = BytesOf(IsomorphicEncode(#stringConcat("--", mimeType.[[parameters]]["boundary"])))
+    let parts = PartsBetweenDelimiters(BytesOf(bytes), delimiter)
+    if parts is ~failure~ then return ~failure~
+    let entries = « »
+    for each part in parts
+      let entry = AnEntryOfAPart(part)
+      if entry is ~failure~ then return ~failure~
+      #append(entry, entries)
+    return entries
+
+helper dom-body-formdata: the parts of a `multipart/form-data` body (RFC 2046 §5.1.1): each stands between a line with the delimiter and the line end in front of the next one, and `--` follows the last
+
+  operation PartsBetweenDelimiters(bytes, delimiter)
+    let parts = « »
+    let at = PlaceOfBytes(delimiter, bytes, 0)
+    if at is null then return ~failure~
+    repeat
+      set at = at + #listLength(delimiter)
+      if HasBytesAt(bytes, at, « 0x2D, 0x2D ») is true then return parts
+      while at < #listLength(bytes) and bytes[at] is one of (0x9, 0x20) do set at = at + 1
+      if HasBytesAt(bytes, at, « 0xD, 0xA ») is false then return ~failure~
+      let start = at + 2
+      let end = PlaceOfBytes(#listConcat(« 0xD, 0xA », delimiter), bytes, start)
+      if end is null then return ~failure~
+      #append(#take(#drop(bytes, start), end - start), parts)
+      set at = end + 2
+
+helper dom-body-formdata: where some bytes stand in others, from a place on
+
+  operation PlaceOfBytes(some, bytes, start)
+    let at = start
+    while at + #listLength(some) <= #listLength(bytes)
+      if HasBytesAt(bytes, at, some) is true then return at
+      set at = at + 1
+    return null
+
+helper dom-body-formdata: whether some bytes stand at a place
+
+  operation HasBytesAt(bytes, at, some)
+    if AreTheSame(#take(#drop(bytes, at), #listLength(some)), some) is true then return true
+    return false
+
+prose dom-body-formdata#2.1.1: Each part whose ``Content-Disposition`` header contains a ``filename`` parameter must be parsed into an entry whose value is a `File` object whose contents are the contents of the part.
+
+  operation AnEntryOfAPart(part)
+    let end = PlaceOfBytes(« 0xD, 0xA, 0xD, 0xA », part, 0)
+    if end is null then return ~failure~
+    let contents = ByteSequenceOf(#drop(part, end + 4))
+    let headers = « »
+    for each line in LinesOf(#take(part, end))
+      let colon = #indexOf(line, 0x3A)
+      if colon < 1 then return ~failure~
+      #append(« ByteSequenceOf(#take(line, colon)), NormalizeAHeaderValue(ByteSequenceOf(#drop(line, colon + 1))) », headers)
+    let disposition = GetAHeader(`Content-Disposition`, headers)
+    if disposition is null then return ~failure~
+    let name = AParameterOfAPart(disposition, "name")
+    if name is null then return ~failure~
+    let filename = AParameterOfAPart(disposition, "filename")
+    if filename is null then return Record { [[name]]: name, [[value]]: UTF8DecodeWithoutBOM(contents) }
+    let type = GetAHeader(`Content-Type`, headers)
+    if type is null then set type = `text/plain`
+    return Record { [[name]]: name, [[value]]: AFileWith(contents, filename, IsomorphicDecode(type)) }
+
+helper dom-body-formdata: the lines of the headers of a part
+
+  operation LinesOf(bytes)
+    let lines = « »
+    let start = 0
+    repeat
+      let end = PlaceOfBytes(« 0xD, 0xA », bytes, start)
+      if end is null then #append(#drop(bytes, start), lines); return lines
+      #append(#take(#drop(bytes, start), end - start), lines)
+      set start = end + 2
+
+helper dom-body-formdata: a parameter of a ``Content-Disposition`` header of a part, `name="…"`, whose value has UTF-8 and the escapes that HTML writes: `%0A`, `%0D` and `%22`
+
+  operation AParameterOfAPart(value, name)
+    let input = IsomorphicDecode(value)
+    let position = NewPosition(input)
+    repeat
+      perform CollectASequenceOfCodePoints(NoneOf(« <U+003B (;)> »), input, position)
+      if IsPastTheEnd(position, input) is true then return null
+      perform AdvanceThePosition(position, 1)
+      perform CollectASequenceOfCodePoints(algorithm "IsAnHTTPTabOrSpace", input, position)
+      let own = CollectASequenceOfCodePoints(NoneOf(« <U+003D (=)>, <U+003B (;)> »), input, position)
+      if IsPastTheEnd(position, input) is true then return null
+      perform AdvanceThePosition(position, 1)
+      if IsPastTheEnd(position, input) is false and CodePointAtPosition(position, input) is <U+0022 (")> then let given = CollectAnHTTPQuotedString(input, position, true)
+      else let given = CollectASequenceOfCodePoints(NoneOf(« <U+003B (;)> »), input, position)
+      if AsciiLowercase(own) is name then return WithoutTheEscapesOfForms(UTF8DecodeWithoutBOM(IsomorphicEncode(given)))
+
+helper dom-body-formdata: a value without the escapes that HTML's encoding algorithm writes
+
+  operation WithoutTheEscapesOfForms(string)
+    return #replaceAll(#replaceAll(#replaceAll(string, "%0A", "\n"), "%0D", "\r"), "%22", "\"")
+
+# The objects of the API (§5).
+
+helper headers-class: “a new `Headers` object with _realm_, whose header list is _list_ and guard is _guard_”
+
+  operation AHeadersObjectWith(list, guard, realm)
+    let headers = NewObject(TheInterface("Headers"), realm)
+    set headers.[[header list]] = list
+    set headers.[[guard]] = guard
+    return headers
+
+prose dom-request#33.1: Let _headers_ be a copy of this's headers and its associated header list.
+
+  operation ACopyOfHeaders(headers)
+    return AHeadersObjectWith(#copy(headers.[[header list]]), headers.[[guard]], headers.[[Realm]])
+
+prose headers-class: The value pairs to iterate over are the return value of running sort and combine with this's header list.
+
+  operation value pairs to iterate over of Headers(thisObject)
+    let pairs = « »
+    for each header in SortAndCombine(thisObject.[[header list]]) do #append(Record { [[key]]: header[0], [[value]]: header[1] }, pairs)
+    return pairs
+
+prose dom-headers-append: The `append`(_name_, _value_) method steps are to append (_name_, _value_) to this.
+
+  operation Headers.append(thisObject, name, value)
+    perform ? AppendAHeaderToHeaders(name, value, thisObject)
+
+helper dom-body-formdata: “Return a new `FormData` object, appending each entry … to its entry list.”
+
+  operation AFormDataObjectWith(entries, realm)
+    let formData = NewObject(TheInterface("FormData"), realm)
+    set formData.[[entry list]] = entries
+    return formData
+
+helper dom-global-fetch: “the result of invoking the initial value of `Request` as constructor with _input_ and _init_ as arguments”
+
+  operation ARequestObjectFrom(input, init, realm): normal | throw
+    let requestObject = NewObjectImplementing(TheInterface("Request"), realm)
+    perform ? algorithm "new Request".(requestObject, input, init)
+    return requestObject
+
+helper dom-global-fetch: the same, or a Record with the exception that it threw
+
+  operation ARequestObjectOrWhatItThrew(input, init, realm)
+    let requestObject = ? ARequestObjectFrom(input, init, realm)
+    if #threw(reason) then return Record { [[thrown]]: reason }
+    return requestObject
+
+helper dom-window-fetchlater: “a new `FetchLaterResult` whose activated getter steps are …”
+
+  operation AFetchLaterResultWith(activatedGetterSteps, realm)
+    let result = NewObject(TheInterface("FetchLaterResult"), realm)
+    set result.[[activated getter steps]] = activatedGetterSteps
+    return result
+
+prose dom-fetchlaterresult-activated: The `activated` getter steps are to return the result of running this's activated getter steps.
+
+  operation get FetchLaterResult.activated(thisObject)
+    return thisObject.[[activated getter steps]].()
+
+helper dom-window-fetchlater: “a `QuotaExceededError` whose quota is _quota_ and requested is _requested_”
+
+  operation AQuotaExceededErrorWith(quota, requested)
+    let error = NewObjectImplementing(TheInterface("QuotaExceededError"), #currentRealm())
+    set error.[[name]] = "QuotaExceededError"
+    set error.[[message]] = ""
+    set error.[[quota]] = #toNumber(quota)
+    set error.[[requested]] = #toNumber(requested)
+    return error
+
+helper queue-a-cross-origin-embedder-policy-corp-violation-report: “a new object containing the following properties”: the members of a dictionary, which the report's `toJSON` gives
+
+  operation ANewObjectWith(properties, settingsObject)
+    return ? ConvertToJavaScriptValue(NewDictionary("CoepViolationReportBody", properties), RealmOf(settingsObject))
+
+helper data-url-processor: “_mimeType_ ends with U+003B (;), followed by zero or more U+0020 SPACE, followed by an ASCII case-insensitive match for *"base64"*”
+
+  operation EndsInSemicolonSpacesAndBase64(mimeType)
+    if StringLength(mimeType) < 7 then return false
+    if IsAnASCIICaseInsensitiveMatch(#substringFrom(mimeType, StringLength(mimeType) - 6), "base64") is false then return false
+    return EndsWith(WithoutTrailing(#substring(mimeType, 0, StringLength(mimeType) - 6), <U+0020 SPACE>), ";")
+
+helper data-url-processor: a string without the code points of one kind at its end
+
+  operation WithoutTrailing(string, codePoint)
+    let codePoints = StringToCodePoints(string)
+    while not #isEmpty(codePoints) and #last(codePoints) is codePoint do #removeLast(codePoints)
+    return CodePointsToString(codePoints)
+
+prose deferred-fetch-task-source: User agents must prioritize tasks in this task source before other task sources, specifically task sources that can result in running scripts such as the DOM manipulation task source, to reflect the most recent state of a `fetchLater()` call before running any scripts that might depend on it.
+
+  operation ComesBeforeOtherTasks(source)
+    if source is ~deferred fetch task source~ then return true
+    return false
+
+helper reserve-deferred-fetch-quota: “the inherited policy for *"deferred-fetch"*, _container_ and _originToNavigateTo_”
+
+  operation TheInheritedPolicyFor(feature, container, origin)
+    return DefineAnInheritedPolicyForFeatureInContainerAtOrigin(feature, container, origin)
+
+prose potentially-free-deferred-fetch-quota: To potentially free deferred-fetch quota for _document_ (a document), if _document_'s node navigable's container document is not null, and its origin is same origin with _document_, then set _document_'s node navigable's navigable container's reserved deferred-fetch quota to 0.
+
+  operation PotentiallyFreeDeferredFetchQuota(document)
+    let containerDocument = ContainerDocument(NodeNavigable(document))
+    if containerDocument is not null and IsSameOrigin(containerDocument.[[origin]], document.[[origin]]) is true then set ContainerOf(NodeNavigable(document)).[[reserved deferred-fetch quota]] = 0

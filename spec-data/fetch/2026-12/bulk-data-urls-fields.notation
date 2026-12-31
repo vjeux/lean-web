@@ -1,0 +1,9 @@
+clause data-url-struct-mime-type: A `data:` URL struct is a struct that consists of a MIME type
+
+  fields data URL struct
+    [[MIME type]]: Record
+
+clause data-url-struct-body: A `data:` URL struct is a struct that consists of a MIME type (a MIME type) and a body
+
+  fields data URL struct
+    [[body]]: byte sequence

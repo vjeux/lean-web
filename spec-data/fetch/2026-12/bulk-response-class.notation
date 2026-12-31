@@ -1,0 +1,57 @@
+clause response-create: To create a `Response` object, given _response_ (a response), _guard_ (a headers guard), and _realm_ (a realm):
+
+  operation CreateAResponseObject(response, guard, realm)
+    let responseObject = NewObjectImplementing(TheInterface("Response"), realm)
+    set responseObject.[[response]] = response
+    set responseObject.[[headers]] = NewObject(TheInterface("Headers"), realm); set responseObject.[[headers]].[[header list]] = TheResponseThatHas(response, "header list").[[header list]]; set responseObject.[[headers]].[[guard]] = guard
+    return responseObject
+
+clause initialize-a-response: To initialize a response, given _response_ (a `Response` object), _init_ (a `ResponseInit`), and _body_ (null or a body with type):
+
+  operation InitializeAResponse(response, init, body): normal | throw
+    if not (init["status"] >= 200 and init["status"] <= 599) then throw RangeError
+    if init["statusText"] is not "" and MatchesTheReasonPhraseProduction(init["statusText"]) is false then throw TypeError
+    set TheResponseThatHas(response.[[response]], "status").[[status]] = init["status"]
+    set TheResponseThatHas(response.[[response]], "status message").[[status message]] = init["statusText"]
+    if Exists(init, "headers") is true then perform ? FillHeaders(response.[[headers]], init["headers"])
+    if body is not null then
+      if IsANullBodyStatus(TheResponseThatHas(response, "status").[[status]]) is true then throw TypeError
+      set TheResponseThatHas(response, "body").[[body]] = body.[[body]]
+      if body.[[type]] is not null and HeaderListContains(TheResponseThatHas(response, "header list").[[header list]], `Content-Type`) is false then perform AppendAHeader(`Content-Type`, body.[[type]], TheResponseThatHas(response, "header list").[[header list]])
+
+clause dom-response: The `new` `Response`(_body_, _init_) constructor steps are:
+
+  operation new Response(thisObject, body, init)
+    set thisObject.[[response]] = new response { }
+    set thisObject.[[headers]] = AHeadersObjectWith(thisObject.[[response]].[[header list]], "response", thisObject.[[Realm]])
+    let bodyWithType = null
+    if body is not null then set bodyWithType = ? ExtractABodyWithTypeFrom(body)
+    perform ? InitializeAResponse(thisObject, init, bodyWithType)
+
+clause dom-response-redirect: The static `redirect`(_url_, _status_) method steps are:
+
+  operation static Response.redirect(url, status)
+    let parsedURL = URLParser(url, TheCurrentSettingsObject().[[API base URL]])
+    if parsedURL is ~failure~ then throw TypeError
+    if IsARedirectStatus(status) is false then throw RangeError
+    let responseObject = CreateAResponseObject(new response { }, "immutable", #currentRealm())
+    set TheResponseThatHas(responseObject.[[response]], "status").[[status]] = status
+    let value = IsomorphicEncode(URLSerializer(parsedURL))
+    perform AppendAHeader(`Location`, value, TheResponseThatHas(responseObject.[[response]], "header list").[[header list]])
+    return responseObject
+
+clause dom-response-json: The static `json`(_data_, _init_) method steps are:
+
+  operation static Response.json(data, init)
+    let bytes = ? SerializeAJavaScriptValueToJSONBytes(data)
+    let body = ? ExtractABodyWithTypeFrom(bytes)
+    let responseObject = CreateAResponseObject(new response { }, "response", #currentRealm())
+    perform ? InitializeAResponse(responseObject, init, new body with type { [[body]]: body.[[body]], [[type]]: `application/json` })
+    return responseObject
+
+clause dom-response-clone: The `clone()` method steps are:
+
+  operation Response.clone(thisObject)
+    if IsUnusable(thisObject) is true then throw TypeError
+    let clonedResponse = CloneAResponse(thisObject.[[response]])
+    return CreateAResponseObject(clonedResponse, thisObject.[[headers]].[[guard]], thisObject.[[Realm]])

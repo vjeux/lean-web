@@ -262,6 +262,10 @@ fn told(language: Language, item: &Sentence, words: &Words, line: &Term) -> Resu
             // A call that has no `?` of its own says that what it throws goes on when the next sentence does.
             let said = if said != *line && passes_on(&said) == *line { passes_on(&said) } else { said };
             ensure!(said == *line, "the transcription has something else: {}", print::step(line));
+            // “Let _positionStart_ be _position_.” takes a copy of this one thing: the wording has the names, and says nothing of the same words with others.
+            if language.book.is_by_name("line", &tokens) {
+                return Ok(Some(Said::Words(Wording::of_words("line", said, &tokens), BTreeMap::new())));
+            }
             let origin = words.origin(text);
             let sayer = Sayer { tokens: &tokens, origin: &origin, vocabulary: language.vocabulary };
             Ok(Some(sayer.sentence("line", &said, *cost)?))
@@ -583,6 +587,29 @@ mod tests {
         for words in ["  Switch on _x_:", "  ↪ $a ↪ $b {$c is not named}", "  ↪ Otherwise"] {
             assert!(wordings.contains(&words.to_string()), "{words}: {wordings:?}");
         }
+    }
+
+    /// spec 020 FR1, spec 006 FR15: a phrase that is about just its names keeps them in its wording, so the same words with other names have the meaning that they have everywhere, and one with a place is refused.
+    #[test]
+    fn a_phrase_by_name_says_nothing_of_other_names() {
+        let page = "<p>To <dfn id=a>do it</dfn>:<ol><li>Return <var>x</var>.<li>Return <var>y</var>.</ol>";
+        let page = Standard::parse(page).expect("the page reads");
+        let own = "return RootOf(x)\n  Return _x_. {by name}\n";
+        let book = Phrasebook::parse(&format!("{BOOK}{own}")).expect("the phrasebook reads");
+        let vocabulary = Vocabulary::default();
+        let language = Language { book: &book, vocabulary: &vocabulary, standard: "a", own: None };
+        let steps = &page.lists()[0].algorithm.steps;
+        let mut left = 0;
+        let lines = read_steps(language, steps, &mut left);
+        let mut back = Back::default();
+        back.steps(language, &lines, steps, "a");
+        assert_eq!((back.same, &back.wrong), (2, &vec![]));
+        let shown = back.dictionary.show();
+        assert!(shown.contains("return RootOf(x)\n  Return _x_.\n"), "{shown}");
+        assert!(shown.contains("return $a\n  Return $a.\n"), "{shown}");
+        let refused =
+            Phrasebook::parse("[line]\nreturn $x\n  Return $x. {by name}\n").err().expect("it has a place");
+        assert!(format!("{refused:#}").contains("a phrase by name has no places"), "{refused:#}");
     }
 
     /// spec 020 FR1: “it” is printed as the text has it, and the wording says that it names nothing.

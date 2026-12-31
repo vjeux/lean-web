@@ -520,7 +520,14 @@ impl Correction {
     }
 
     pub fn apply(&self, parts: &mut [Transcribed]) -> Result<()> {
-        let clause = parts.iter_mut().flat_map(|part| &mut part.clauses).find(|c| c.id == self.clause);
+        // A text of the web has several entries with one id: the algorithm, and the operations of ours beside it. The algorithm that is corrected says which.
+        let has_it = |clause: &crate::file::Clause| {
+            let is_it = |item: &Item| matches!(item, Item::Algorithm(header, _) if self.is_of_the_steps_of(&header.name));
+            clause.id == self.clause && clause.items.iter().any(is_it)
+        };
+        let is_there = parts.iter().flat_map(|part| &part.clauses).any(&has_it);
+        let clauses = &mut parts.iter_mut().flat_map(|part| &mut part.clauses);
+        let clause = clauses.find(|clause| if is_there { has_it(clause) } else { clause.id == self.clause });
         let clause = clause.with_context(|| format!("no clause {}", self.clause))?;
         let Step { item, path, written, becomes, keeps, part } = match &self.change {
             Change::Step(step) => step.as_ref(),
@@ -712,6 +719,29 @@ mod tests {
         let parts = apply(vec![part], &corrections)?;
         let shown = file::show(&parts[0].clauses);
         Ok(shown.split_once(": String\n").context("the operation is there")?.1.to_string())
+    }
+
+    /// spec 010 FR7, spec 020 FR1: of several entries with one id, as a text of the web has them, the one with the algorithm is corrected, wherever it stands.
+    #[test]
+    fn the_entry_with_the_algorithm_is_corrected() {
+        const BOTH: &str = "clause sec-a\n\n  operation G(x: String): String\n    return x\n\nclause sec-a\n\n  operation F(x: String): String\n    return x\n";
+        let correct = |item: &str| {
+            let text = format!(
+                "correction x\n  in sec-a {item}\n  step 1\n    return x\n  becomes\n    return \"b\"\n"
+            );
+            parse(&text).and_then(|corrections| apply(vec![part(BOTH)], &corrections))
+        };
+        let shown = |item: &str| file::show(&correct(item).expect("it is corrected")[0].clauses);
+        let with = |item: &str| {
+            BOTH.replacen(
+                &format!("{item}(x: String): String\n    return x"),
+                &format!("{item}(x: String): String\n    return \"b\""),
+                1,
+            )
+        };
+        assert_eq!(shown("F").trim_end(), with("F").trim_end());
+        assert_eq!(shown("G").trim_end(), with("G").trim_end());
+        assert!(format!("{:#}", correct("H").expect_err("nothing is called H")).contains("no item `H`"));
     }
 
     /// spec 010 FR7: a correction of a step that the standard does not have is refused, also when only the steps
