@@ -237,7 +237,20 @@ impl Has {
                 }
             }
         }
+        found.add_wholes(units);
         Ok(found)
+    }
+
+    /// The mark of a whole clause or table, `11.3.8` or `table 29`, is for those of its sentences that are written and have nothing of their own.
+    fn add_wholes(&mut self, units: &[Listed]) {
+        for unit in units.iter().filter(|unit| is_written(unit)) {
+            let [own, whole] = [unit.unit.as_str(), section_of(&unit.unit)]
+                .map(|name| (unit.text.clone(), in_one_word(name)));
+            let names = self.0.get(&whole).map(|whole| whole.names.clone()).unwrap_or_default();
+            if !names.is_empty() && !self.0.contains_key(&own) {
+                self.0.insert(own, Lean { names, ..Lean::default() });
+            }
+        }
     }
 
     fn add(&mut self, text: &str, unit: &str, names: impl IntoIterator<Item = String>) {
@@ -1118,6 +1131,29 @@ mod tests {
         let said = without_lean("pdf", &units, &has);
         assert!(said.starts_with("\npdf: 1 units have neither") && said.ends_with(": 3\n"), "{said}");
         assert_eq!(without_lean("pdf", &units[..2], &has), "");
+    }
+
+    /// spec 006 FR17: the mark of a whole clause counts for each of its sentences that has nothing of its own, and not for one that has a mark or is still open.
+    #[test]
+    fn the_mark_of_a_clause_is_for_its_sentences() {
+        let units = [
+            unit("pdf:7.1/1", State::ReadOnce),
+            unit("pdf:7.1/2", State::ReadOnce),
+            unit("pdf:7.1/3", State::ToWrite(["a table".to_string()].into())),
+            unit("pdf:7.2/1", State::Done),
+        ];
+        let mut has = Has::default();
+        ["7.1 A.dead, A.used", "7.1/2 A.used", "7.2 reader"]
+            .iter()
+            .for_each(|line| has.add_mark("pdf", line));
+        has.add_wholes(&units);
+        let of = |unit: &str| {
+            let own = has.0.get(&("pdf".to_string(), unit.to_string()));
+            own.map(|own| own.names.iter().map(String::as_str).collect::<Vec<_>>())
+        };
+        assert_eq!(of("7.1/1").unwrap(), ["A.dead", "A.used"]);
+        assert_eq!(of("7.1/2").unwrap(), ["A.used"]);
+        assert_eq!([of("7.1/3"), of("7.2/1")], [None, None]);
     }
 
     /// spec 006 FR17: what nothing uses is no written unit, for whoever shows or judges how far units are; whether somebody has read it is kept, and one that lacks more than that is said to.

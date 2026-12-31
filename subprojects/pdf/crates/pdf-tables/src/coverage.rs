@@ -46,10 +46,13 @@ pub fn print_units(arguments: &[String]) -> Result<()> {
     let directory = |name: &str| inputs.get(name).cloned().with_context(|| format!("no `--input {name}=…`"));
     let text = Text::with(directory, listed)?;
     let marked = Marked::read(&text)?;
-    let found = units(&text, &Cited::read()?, &marked)?;
+    let cited = Cited::read()?;
+    let found = units(&text, &cited, &marked)?;
     let mut out = std::io::stdout().lock();
     let read = BTreeMap::from([(FILE.to_string(), found.len())]);
     writeln!(out, "{}", units::read_line(TEXT, &read))?;
+    let units: BTreeSet<&str> = found.iter().map(|unit| unit.unit.as_str()).collect();
+    writeln!(out, "{}", units::cited_line(TEXT, &cited.by_unit(&placed(&text)?, &units)))?;
     for unit in found {
         writeln!(out, "{}", unit.line()?)?;
     }
@@ -249,6 +252,8 @@ pub struct Cited {
     sentences: BTreeMap<u32, BTreeSet<String>>,
     /// `Figure 5`
     figures: BTreeMap<String, BTreeSet<String>>,
+    /// `table 29`, where a generated module has it as terms.
+    tables: BTreeMap<String, BTreeSet<String>>,
     /// The Lean beside the comments, and who has read what of it.
     pub beside: Beside,
     readings: Readings,
@@ -274,6 +279,16 @@ impl Cited {
             is_one.then(|| Accounted { name, words, by: by.clone() })
         });
         Ok(own.collect())
+    }
+
+    /// The comments that name each of these units, for whoever asks whether anything uses the Lean beside them (`units::cited_line`): those of a sentence, wherever it stands, and
+    /// of a figure, and for a table those of the terms that are made of it.
+    fn by_unit(&self, placed: &[Placed], units: &BTreeSet<&str>) -> BTreeMap<String, Vec<String>> {
+        let sentence = |own: &Placed| Some((own.unit.clone(), self.sentences.get(&number(&own.words))?));
+        let others = self.figures.iter().chain(&self.tables).map(|(name, by)| (name.clone(), by));
+        let all = placed.iter().filter_map(sentence).chain(others);
+        let own = all.filter(|(unit, _)| units.contains(unit.as_str()));
+        own.map(|(unit, by)| (unit, by.iter().cloned().collect())).collect()
     }
 
     /// Whether a second agent has read what comments cite of this.
@@ -306,11 +321,14 @@ impl Cited {
             if let Some(Ok(sentence)) = sentence {
                 self.sentences.entry(sentence).or_default().insert(place.to_string());
             }
-            if *word == "Figure"
-                && let Some(number) = all.get(at + 1)
+            let next = all.get(at + 1).map(|number| number.trim_end_matches('.'));
+            if let (&"Figure", Some(number)) = (word, next) {
+                self.figures.entry(format!("Figure {number}")).or_default().insert(place.to_string());
+            }
+            if let (&"Table", Some(number)) = (word, next)
+                && place.contains("/Gen/")
             {
-                let name = format!("Figure {}", number.trim_end_matches('.'));
-                self.figures.entry(name).or_default().insert(place.to_string());
+                self.tables.entry(format!("table {number}")).or_default().insert(place.to_string());
             }
         }
     }
@@ -515,6 +533,25 @@ mod tests {
         let mut made = Cited::default();
         made.add(&comment, "lean/Pdf/Gen/A.lean:1");
         assert!(made.state(&sentence, &none).0.is_none());
+    }
+
+    /// spec 006 FR17: whoever asks what uses the Lean of a unit gets the comments that name it: one sentence for all its places, and a table by its terms, which a comment by hand
+    /// that names it is not. A figure of another text is none of this one.
+    #[test]
+    fn units_have_the_comments_that_name_them() {
+        let mut cited = Cited::default();
+        let own = one("A key shall have a name.");
+        let again = Placed { unit: "table 9/2".into(), ..one("A key shall have a name.") };
+        let comment = format!("Table 9 ({:#010x}), Figure 5 and T.88's Figure 77.", number(&own.words));
+        cited.add(&comment, "lean/Pdf/B.lean:7");
+        cited.add(&comment, "lean/Pdf/A.lean:1");
+        cited.add("Table 9.", "lean/Pdf/Gen/C.lean:3");
+        let units = BTreeSet::from(["7.1/1", "table 9/2", "table 9", "Figure 5", "7.1/2"]);
+        let by_hand = ["lean/Pdf/A.lean:1", "lean/Pdf/B.lean:7"].map(str::to_string).to_vec();
+        let wanted =
+            ["7.1/1", "table 9/2", "Figure 5"].map(|unit| (unit.to_string(), by_hand.clone())).into_iter();
+        let wanted = wanted.chain([("table 9".to_string(), vec!["lean/Pdf/Gen/C.lean:3".to_string()])]);
+        assert_eq!(cited.by_unit(&[own, again], &units), wanted.collect());
     }
 
     /// spec 004 FR25: the mark of a clause is for its sentences in which no word binds, and that of a sentence goes before it.

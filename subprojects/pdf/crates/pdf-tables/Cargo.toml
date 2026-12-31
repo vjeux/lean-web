@@ -17,6 +17,7 @@ inputs = ["iso32000-2"]
 reads = ["adobe-core14-metrics", "adobe-glyph-list", "encoding"]
 sees = ["docs/spec-issues", "subprojects/pdf/crates/pdf-tables/src", "subprojects/pdf/lean"]
 takes = { megabytes = 1_536 }
+cites = true
 
 [dependencies]
 anyhow.workspace = true
