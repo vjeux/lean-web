@@ -15,7 +15,8 @@
 //!
 //! A mark counts when a second agent has read it, which `readings.txt` keeps with a number for the words, the mark and the Lean: when one of them
 //! changes, it has to be read again. The same goes for a sentence or a figure that a comment names, with the Lean beside that (`coverage::Cited`). `read marks` prints them with their words and their Lean, and
-//! `sign --by <lane>` says that they are right, all or those whose names start so, but for those behind `--but`.
+//! `sign --by <lane>` says that they are right: all, those whose names start so, or those of a clause with all below it, but for those behind
+//! `--but`. `read waiting` says how many wait in each clause, and `read waiting 7.5` prints these.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -27,7 +28,7 @@ use units::marks::{
 };
 
 use crate::Text;
-use crate::coverage::{Cited, marked_things};
+use crate::coverage::{Cited, is_below, marked_things, places};
 
 /// Where the marks and the readings are, in the tree that is counted: its marks name its own Lean, and another commit has others.
 const DIRECTORY: &str = "subprojects/pdf/crates/pdf-tables/src";
@@ -129,11 +130,44 @@ impl Whole {
         Ok(out)
     }
 
-    /// The names that start with one of these, or all.
-    fn asked(&self, starts: &[&str]) -> Vec<String> {
-        let is_asked =
-            |name: &&String| starts.is_empty() || starts.iter().any(|start| name.starts_with(start));
-        self.marks.keys().filter(is_asked).cloned().collect()
+    /// What waits for a second reader, each with its number: a mark, and what comments name.
+    fn waiting(&self, cited: &Cited, all: &[Accounted]) -> Result<Vec<(String, u64)>> {
+        let mut waits = Vec::new();
+        for name in self.marks.keys() {
+            let number = self.number(name)?;
+            if !self.readings.has(name, number) {
+                waits.push((name.clone(), number));
+            }
+        }
+        let unread = cited.beside.unread(&self.readings, all)?.into_iter();
+        waits.extend(unread.map(|(own, number)| (name_of(&own.name), number)));
+        Ok(waits)
+    }
+}
+
+/// Which things somebody means by a clause, or by how their names start.
+struct Places {
+    /// By their names in the files, the clauses in which things stand.
+    clauses: BTreeMap<String, BTreeSet<String>>,
+}
+
+impl Places {
+    fn read(text: &Text) -> Result<Places> {
+        let own = places(text)?.into_iter().map(|(name, clauses)| (name_of(&name), clauses));
+        Ok(Places { clauses: own.collect() })
+    }
+
+    /// Whether a thing is meant: by its clause where the word is one, and `F` is an annex and no figure; and otherwise by its name.
+    fn is_meant(&self, name: &str, asked: &str) -> bool {
+        let is_in = |clauses: &BTreeSet<String>| clauses.iter().any(|clause| is_below(clause, asked));
+        match self.clauses.values().any(is_in) {
+            true => self.clauses.get(name).is_some_and(is_in),
+            false => name.starts_with(asked),
+        }
+    }
+
+    fn is_one_of(&self, name: &str, asked: &[&str]) -> bool {
+        asked.iter().any(|one| self.is_meant(name, one))
     }
 }
 
@@ -174,48 +208,75 @@ impl Marked {
     }
 }
 
-/// Print the marks whose names start so, or all, with their words and what their Lean says; and behind them the sentences and figures that comments name, those that wait for a second agent, or all whose
-/// names start so.
-pub fn show(text: &Text, starts: &[&str]) -> Result<()> {
+/// Print the marks that are meant (`Places`), or all, with their words and what their Lean says; and behind them the sentences and figures that comments name, those that wait for a second agent, or
+/// all that are meant.
+pub fn show(text: &Text, asked: &[&str]) -> Result<()> {
     let whole = Whole::read(text)?;
-    for name in whole.asked(starts) {
-        let is_read = whole.readings.has(&name, whole.number(&name)?);
-        println!("== {name}: {}{}", whole.marks[&name], if is_read { " (read)" } else { "" });
-        println!("{}", whole.things[&name]);
-        for said in whole.lean_of(&whole.marks[&name])? {
+    let places = Places::read(text)?;
+    let is_asked = |name: &str| asked.is_empty() || places.is_one_of(name, asked);
+    print(whole, text, &is_asked, asked.is_empty())
+}
+
+/// The same for all that waits in these clauses; and without any how many wait in each clause of the first two levels, where a sentence that stands in several counts in the first one.
+pub fn show_waiting(text: &Text, asked: &[&str]) -> Result<()> {
+    let whole = Whole::read(text)?;
+    let places = Places::read(text)?;
+    let cited = Cited::read()?;
+    let waits = whole.waiting(&cited, &accounted(text, &cited, &whole)?)?;
+    let waits: BTreeSet<String> = waits.into_iter().map(|(name, _)| name).collect();
+    if !asked.is_empty() {
+        return print(whole, text, &|name| waits.contains(name) && places.is_one_of(name, asked), false);
+    }
+    let mut counts: BTreeMap<(u32, String), usize> = BTreeMap::new();
+    for name in &waits {
+        let clause =
+            places.clauses.get(name).and_then(BTreeSet::first).map_or("in no clause", String::as_str);
+        let clause = clause.split('.').take(2).collect::<Vec<_>>().join(".");
+        // Clauses by their numbers, and behind them the annexes.
+        let first = clause.split('.').next().and_then(|first| first.parse().ok()).unwrap_or(u32::MAX);
+        *counts.entry((first, clause)).or_default() += 1;
+    }
+    for ((_, clause), count) in &counts {
+        println!("{count:>6}  {clause}");
+    }
+    println!("{:>6}  wait for a second reader", waits.len());
+    Ok(())
+}
+
+fn print(whole: Whole, text: &Text, is_asked: &dyn Fn(&str) -> bool, is_all: bool) -> Result<()> {
+    for name in whole.marks.keys().filter(|name| is_asked(name)) {
+        let is_read = whole.readings.has(name, whole.number(name)?);
+        println!("== {name}: {}{}", whole.marks[name], if is_read { " (read)" } else { "" });
+        println!("{}", whole.things[name]);
+        for said in whole.lean_of(&whole.marks[name])? {
             said.lines().for_each(|line| println!("  | {line}"));
         }
     }
     let cited = Cited::read()?;
     let all = accounted(text, &cited, &whole)?;
-    let is_asked = |own: &&Accounted| starts.iter().any(|start| name_of(&own.name).starts_with(start));
+    let is_asked = |own: &&Accounted| !is_all && is_asked(&name_of(&own.name));
     let names: Vec<&str> = all.iter().filter(is_asked).map(|own| own.name.as_str()).collect();
-    if starts.is_empty() || !names.is_empty() {
+    if is_all || !names.is_empty() {
         print!("{}", cited.beside.answer(whole.readings, &all, &[&["show"], &names[..]].concat())?);
     }
     Ok(())
 }
 
-/// Say that a lane has read the marks and the sentences and figures that comments name, those whose names start so, or all; but for those whose names start as one behind `--but`.
+/// Say that a lane has read the marks and the sentences and figures that comments name, those that are meant (`Places`), or all; but for those that are meant behind `--but`.
 pub fn sign(text: &Text, lane: &str, asked: &[&str]) -> Result<usize> {
     let mut whole = Whole::read(text)?;
     let signed = Signed::of(asked)?;
+    let places = Places::read(text)?;
     let cited = Cited::read()?;
     let all = accounted(text, &cited, &whole)?;
-    let mut waits: Vec<Waiting> = Vec::new();
-    for name in whole.marks.keys() {
-        let number = whole.number(name)?;
-        if !whole.readings.has(name, number) {
-            waits.push((name.clone(), (name.clone(), number)));
-        }
-    }
-    let unread = cited.beside.unread(&whole.readings, &all)?.into_iter();
-    waits.extend(unread.map(|(own, number)| (name_of(&own.name), (name_of(&own.name), number))));
-    let is_named = |name: &str, start: &str| name.starts_with(start);
-    waits.retain(|(name, _)| {
-        signed.names.is_empty() || signed.names.iter().any(|start| is_named(name, start))
-    });
-    ensure!(!waits.is_empty(), "nothing that waits for a second reader has a name that starts so");
+    let waits = whole.waiting(&cited, &all)?.into_iter();
+    let mut waits: Vec<Waiting> = waits.map(|(name, number)| (name.clone(), (name, number))).collect();
+    let is_named = |name: &str, asked: &str| places.is_meant(name, asked);
+    waits.retain(|(name, _)| signed.names.is_empty() || places.is_one_of(name, &signed.names));
+    ensure!(
+        !waits.is_empty(),
+        "nothing that waits for a second reader stands there or has a name that starts so"
+    );
     let (read, _) = signed.of_waiting(&waits, is_named)?;
     let count = read.len();
     whole.readings.sign(read, lane);
@@ -256,6 +317,31 @@ mod tests {
         );
         assert_eq!((marked.nothing("7.1"), marked.nothing("Figure 5")), (None, Some("a remark")));
         assert!(parse("7.1 head\n7.1 reader\n").is_err() && parse("7.1 no mark\n").is_err());
+    }
+
+    /// spec 006 FR15: a reader asks for a clause with all below it, and an annex is no figure.
+    #[test]
+    fn a_clause_has_what_stands_below_it() {
+        let of = |name: &str, clauses: &[&str]| {
+            (name.to_string(), clauses.iter().map(|clause| clause.to_string()).collect::<BTreeSet<_>>())
+        };
+        let clauses = [
+            of("0x00000001", &["7.5.4", "8.1"]),
+            of("0x00000002", &["7.50"]),
+            of("Figure_5", &["7.5"]),
+            of("0x00000003", &["F.3"]),
+        ];
+        let places = Places { clauses: clauses.into_iter().collect() };
+        let meant = |asked: &str| {
+            let own = places.clauses.keys().filter(|name| places.is_meant(name, asked));
+            own.map(String::as_str).collect::<Vec<_>>()
+        };
+        assert_eq!(meant("7.5"), ["0x00000001", "Figure_5"]);
+        assert_eq!((meant("8"), meant("F")), (vec!["0x00000001"], vec!["0x00000003"]));
+        assert_eq!(
+            (meant("Figure"), meant("0x")),
+            (vec!["Figure_5"], vec!["0x00000001", "0x00000002", "0x00000003"])
+        );
     }
 
     /// spec 004 FR25: every mark of the list has a form that the project knows.

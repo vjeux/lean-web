@@ -60,11 +60,7 @@ pub fn print_units(arguments: &[String]) -> Result<()> {
 pub fn show_open(text: &Text, clause: &str) -> Result<()> {
     let cited = Cited::read()?;
     let marked = Marked::read(text)?;
-    let is_below = |own: &str| {
-        ["all", "every"].contains(&clause)
-            || own == clause
-            || own.strip_prefix(clause).is_some_and(|rest| rest.starts_with('.'))
-    };
+    let is_below = |own: &str| ["all", "every"].contains(&clause) || is_below(own, clause);
     let is_open = |sentence: &[Word]| {
         clause == "every" || binds(sentence).is_some() && !cited.has(sentence) && !marked.has(&said(sentence))
     };
@@ -128,6 +124,46 @@ pub fn show_unseen(text: &Text, is_all: bool) -> Result<()> {
 fn name_of(section: &Section) -> String {
     let title = || print(&words(&section.title)).to_lowercase();
     if section.clause.is_empty() { title() } else { section.clause.clone() }
+}
+
+/// The clauses in which each thing stands that a mark can stand for, by its name: a sentence can be in several, and a remark that puts something into the text is in none.
+pub fn places(text: &Text) -> Result<BTreeMap<String, BTreeSet<String>>> {
+    let mut found: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    let mut add = |name: String, clause: &str| {
+        found.entry(name).or_default().insert(clause.to_string());
+    };
+    let whole = &text.whole;
+    for section in whole.sections.iter().chain(&whole.corrections) {
+        let clause = name_of(section);
+        add(clause.clone(), &clause);
+        for paragraph in section.paragraphs.iter().filter(|own| own.form != Form::Figure) {
+            let words = words(&paragraph.letters);
+            figure(&words).into_iter().for_each(|name| add(name, &clause));
+            sentences(&words).into_iter().for_each(|sentence| add(said(sentence), &clause));
+        }
+    }
+    let clause_of = |number: &str| {
+        let table = whole.tables.iter().find(|table| table.number == number);
+        table.map_or(String::new(), |table| table.clause.clone())
+    };
+    for table in &whole.tables {
+        add(format!("table {}", table.number), &table.clause);
+        below(table).iter().for_each(|sentence| add(said(sentence), &table.clause));
+    }
+    for (table, entries) in text.of_entries()? {
+        let prose = entries.iter().flat_map(|entry| &entry.prose);
+        prose.for_each(|sentence| add(said(sentence), &table.clause));
+    }
+    for (form, rows) in text.of_rows()? {
+        let clause = clause_of(form.number);
+        rows.iter().flat_map(|row| &row.prose).for_each(|sentence| add(said(sentence), &clause));
+    }
+    Ok(found)
+}
+
+/// Whether a clause is another one or stands below it.
+pub fn is_below(clause: &str, above: &str) -> bool {
+    clause.strip_prefix(above).is_some_and(|rest| rest.is_empty() || rest.starts_with('.'))
 }
 
 /// All that a mark can stand for, by its name, with its words: a clause, a figure, and a sentence by its number.

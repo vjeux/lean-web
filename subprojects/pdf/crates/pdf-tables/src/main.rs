@@ -6,6 +6,8 @@
 //!   writes what they say; `read` lists the clauses, `read open 7.5` has the sentences of a clause and those below it that ask for something and
 //!   that no comment of the library names, and `read phrases` prints `phrases.txt` with the words that stand at its places. They print the text,
 //!   which is for the eyes of whoever has it.
+//! - `read waiting` says how many things of each clause wait for a second reader, `read waiting 7.5` prints those of a clause and of all below
+//!   it with their Lean, and `sign --by <lane> 7.5 --but <name> …` says that a lane has read them (`marks.rs`).
 //! - `places <file>` takes such a list with words, changed by whoever has the text, and prints it with places, as `phrases.txt` has to be.
 //! - `try <file> [<errata>]` shows every table of entries of another tagged PDF whose tables have this form, with what is said of its corrections
 //!   in a file like `errata.txt`; one that has none needs none.
@@ -76,6 +78,10 @@ fn run(arguments: &[&str]) -> Result<bool> {
         }
         ["read", "marks", starts @ ..] => {
             marks::show(&Text::read()?, starts)?;
+            Ok(true)
+        }
+        ["read", "waiting", clauses @ ..] => {
+            marks::show_waiting(&Text::read()?, clauses)?;
             Ok(true)
         }
         ["sign", "--by", lane, starts @ ..] => {
