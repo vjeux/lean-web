@@ -29,7 +29,7 @@ def shown (format : String) (behind : List Behind) : Option (Int × String) :=
     let n ← snprintf to_ 100 (← textOf format) rest
     return (toInt n, String.fromUTF8! ⟨(← bytesAt to_).toArray⟩)
   match program.run #[] with
-  | .ok (all, _) => some all
+  | .ok all _ => some all
   | .error _ => none
 
 /-- spec 021 FR25: `printf` as the manual says, with glibc's answer where C leaves it open. -/
@@ -52,7 +52,7 @@ def printf_as_the_manual_says : Bool :=
 #guard shown "%5.1f|%-7.2f|%07.2f|%+.1f" [.double (.ofFraction 314 100), .double (.ofFraction (-5) 2), .double (.ofFraction (-5) 2), .double (.ofFraction 0 1)] == some (26, "  3.1|-2.50  |-002.50|+0.0")
 
 /-- What a program gives, or why it stops. -/
-def after {α : Type} (program : M α) : Except Stop α := (program.run #[]).map (·.1)
+def after {α : Type} (program : M α) : Except Stop α := (program #[]).value
 
 -- spec 021 FR25: `strcmp` reads up to the first byte that differs, and no further.
 #guard (after do strcmp (← textOf "one") (← textOf "ones")).toOption == some (-1)
@@ -65,8 +65,25 @@ def after {α : Type} (program : M α) : Except Stop α := (program.run #[]).map
 #guard (after do memchr (← allocWith #[.number 1, .number 2]) 3 2).toOption == some .null
 #guard (after do memchr (← allocWith #[.number 1, .number 2]) 3 10) matches .error (.undefined "a read outside of an object")
 
--- spec 021 FR25: no machine gives a program more than half of its addresses, and what one has no room for nobody knows.
+/-- spec 021 FR25: a bit field is read with its own bits only, also as a `bool`: those above belong to its neighbors. 128 bits have the lowest byte first. -/
+def fields_have_their_own_bits : Bool :=
+  (after do loadBits Bool 1 1 (← allocWith #[.number 0b101])).toOption == some false
+    && (after do loadBits UInt8 2 3 (← allocWith #[.number 0b10110100])).toOption == some 5
+    && (after do let p ← alloc 16; store p (2 ^ 64 + 3 : UInt128); load UInt64 (p +ₚ 8)).toOption == some 1
+
+#guard fields_have_their_own_bits
+
+/-- spec 021 FR25: `strtol` gives the nearest number when there is no room, and `fabs` has no sign for zero. -/
+def numbers_as_the_manual_says : Bool :=
+  (after do strtol (← textOf " -99999999999999999999x") .null 10).toOption == some (-9223372036854775808)
+    && (after do strtol (← textOf "99999999999999999999") .null 10).toOption == some 9223372036854775807
+    && ((after (fabs (Double.ofFraction 0 1).neg)).toOption.map EcmaEngine.Binary64.toBits) == some 0
+
+#guard numbers_as_the_manual_says
+
+-- spec 021 FR25: a program on x86-64 has 2 ^ 47 bytes of addresses, and what a machine has no room for nobody knows.
 #guard (after (malloc (2 ^ 63))).toOption == some .null
+#guard (after (malloc (2 ^ 47))).toOption == some .null
 #guard (after (calloc (2 ^ 32) (2 ^ 32))).toOption == some .null
 #guard after (malloc (2 ^ 40)) matches .error (.missing _)
 

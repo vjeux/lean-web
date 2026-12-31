@@ -56,14 +56,14 @@ def about (numbers : List Int64) : Except Stop (Int64 × Int64) := do
     for n in numbers do
       let _ ← hdr_record_value own n
     return (← hdr_value_at_percentile own (.ofWhole (50 : Int32)), ← hdr_max own)
-  return (← program.run variables).1
+  (program.run variables).value
 
 #eval about [1, 2, 3, 4, 100]
 -- Except.ok (3, 100)
 #eval about [70000, 70001, 70002]
 -- Except.ok (70015, 70015)
 
-#eval ((hdr_max .null).run variables).map (·.1)
+#eval ((hdr_max .null).run variables).value
 -- Except.error (Node.Cpp.Stop.undefined "a read of what is no object")
 
 /-- The places of a structure have names. -/

@@ -24,6 +24,9 @@ structure Single where
 instance : Inhabited Double := ⟨Binary64.zero false⟩
 instance : Inhabited Single := ⟨⟨default⟩⟩
 
+/-- `unsigned __int128` -/
+abbrev UInt128 := BitVec 128
+
 /-- A whole number of C++. -/
 class Whole (α : Type) where
   bytes : Nat
@@ -38,6 +41,7 @@ instance : Whole UInt8 := ⟨1, false, (·.toNat), UInt8.ofInt⟩
 instance : Whole UInt16 := ⟨2, false, (·.toNat), UInt16.ofInt⟩
 instance : Whole UInt32 := ⟨4, false, (·.toNat), UInt32.ofInt⟩
 instance : Whole UInt64 := ⟨8, false, (·.toNat), UInt64.ofInt⟩
+instance : Whole UInt128 := ⟨16, false, (·.toNat), BitVec.ofInt 128⟩
 instance : Whole Int8 := ⟨1, true, Int8.toInt, Int8.ofInt⟩
 instance : Whole Int16 := ⟨2, true, Int16.toInt, Int16.ofInt⟩
 instance : Whole Int32 := ⟨4, true, Int32.toInt, Int32.ofInt⟩
@@ -192,6 +196,7 @@ instance : Scalar UInt8 := ofWhole _
 instance : Scalar UInt16 := ofWhole _
 instance : Scalar UInt32 := ofWhole _
 instance : Scalar UInt64 := ofWhole _
+instance : Scalar UInt128 := ofWhole _
 instance : Scalar Int8 := ofWhole _
 instance : Scalar Int16 := ofWhole _
 instance : Scalar Int32 := ofWhole _
@@ -205,7 +210,7 @@ instance : Scalar Ptr := { size := 8, toBytes := bytesOf, at_ := pointerAt }
 def load (α : Type) [Scalar α] (p : Ptr) : M α := fun σ => match p with
   | .to o k => match objectOf σ o with
     | .ok b => match Scalar.at_ b k with
-      | .ok a => .ok (a, σ)
+      | .ok a => .ok a σ
       | .error why => .error why
     | .error why => .error why
   | _ => .error (.undefined "a read of what is no object")
@@ -217,7 +222,8 @@ def store {α : Type} [Scalar α] (p : Ptr) (a : α) : M Unit := writeBytes p (S
 def loadBits (α : Type) [Whole α] (first width : Nat) (p : Ptr) : M α := fun σ => match p with
   | .to o k => match objectOf σ o with
     | .ok b => match numberAt b k ((first + width + 7) / 8) with
-      | .ok n => .ok (inBits width (ofInt (n / 2 ^ first : Nat)), σ)
+      -- The bits first, then what they are in the type: for a `bool` every number but 0 is `true`.
+      | .ok n => .ok (inBits width (ofInt (n / 2 ^ first % 2 ^ width : Nat))) σ
       | .error why => .error why
     | .error why => .error why
   | _ => .error (.undefined "a read of what is no object")

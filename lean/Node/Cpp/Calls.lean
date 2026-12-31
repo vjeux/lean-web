@@ -63,7 +63,7 @@ where
         let bytes := (all.extract (k + 40) (k + 40 + min size most)).toList
         go (k + 40 + size) left <| if of ≠ n ∨ bytes.isEmpty then σ else match args.getD (i + 1) .none with
           | .pointer p => match writeBytes p bytes σ with
-            | .ok (_, σ) => σ
+            | .ok _ σ => σ
             | .error _ => σ
           | _ => σ
       | _, _, _, _, _ => σ
@@ -85,14 +85,14 @@ def asked (log : Nat) (fills : List (Nat × Nat)) (args : Array Arg) : M Arg := 
     let place (k : Nat) : Ptr := match args.getD (k + 1) .none with | .pointer p => p | _ => .null
     let own := match args.getD 0 .none with | .pointer (.code f) => ((fills.find? (·.1 = f)).map (·.2)).getD 0 | _ => 0
     let σ := if zeros.isEmpty then σ else match writeBytes (place own) zeros σ with
-      | .ok (_, σ) => σ
+      | .ok _ σ => σ
       | .error _ => σ
     let σ := writes more n args σ
     if 8 * n + 8 ≤ answers.size then match pointerAt answers (8 * n) with
-      | .ok (.address a) => .ok (.number a, σ)
-      | .ok p => .ok (.pointer p, σ)
+      | .ok (.address a) => .ok (.number a) σ
+      | .ok p => .ok (.pointer p) σ
       | .error why => .error why
-    else .ok (.number 0, σ)
+    else .ok (.number 0) σ
   | _, _, _, _ => .error (.missing "the log")
 
 /-- The place of a variable of others, that has a pointer to something that nobody knows. -/
@@ -214,7 +214,7 @@ structure State where
 
 /-- The pointer at a place; null when there is none. -/
 def pointer (σ : Store) (p : Ptr) : Ptr := match load Ptr p σ with
-  | .ok (q, _) => q
+  | .ok q _ => q
   | .error _ => .null
 
 def behind (p : Ptr) (n : Nat) : Ptr := match p with
@@ -276,7 +276,7 @@ def step (p : Program) (s : State) (line : String) : IO State := do
       -- The script changes only what it made itself, or what a call made.
       if let .to o _ := q then if o < p.variables.size + 4 then return s
       match writeBytes q ((argument s value).bytes.take size) s.store with
-      | .ok (_, σ) => return { s with store := σ }
+      | .ok _ σ => return { s with store := σ }
       | .error _ => return s
     | _ => return s
   | "call" :: f :: rest =>
@@ -299,7 +299,7 @@ def step (p : Program) (s : State) (line : String) : IO State := do
     | .error why =>
       IO.println s!"stop {(reprStr why).replace "\n" " "}"
       return { s with isOver := true }
-    | .ok (r, σ) =>
+    | .ok r σ =>
       let mut known := s.known
       let mut next : List Nat := []
       for call in said ((σ[log]?.bind id).getD #[]) do
@@ -338,7 +338,7 @@ partial def run (p : Program) : IO Unit := do
   let input ← IO.getStdin
   let first := (((p.variables.push (some #[])).push (some #[])).push (some #[])).push (some #[])
   let first : Store := match p.begin first with
-    | .ok (_, σ) => σ
+    | .ok _ σ => σ
     | .error _ => first
   let rec go (s : State) : IO Unit := do
     let line ← input.getLine

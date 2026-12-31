@@ -50,7 +50,7 @@ def strcmp (p q : Ptr) (n : Option Nat := none) : M Int32 := fun σ => match p, 
   | .to o _, .to _ _ => match objectOf σ o with
     | .ok b => go (min (b.size + 1) (n.getD (b.size + 1))) p q σ
     | .error why => .error why
-  | _, _ => if n = some 0 then .ok (0, σ) else .error (.undefined "a read of what is no object")
+  | _, _ => if n = some 0 then .ok 0 σ else .error (.undefined "a read of what is no object")
 where
   go : Nat → Ptr → Ptr → M Int32
     | 0, _, _ => pure 0
@@ -80,7 +80,7 @@ def memchr (p : Ptr) (value : Int32) (n : UInt64) : M Ptr := fun σ => match p w
   | .to o k => match objectOf σ o with
     | .ok b => go b k (min n.toNat (b.size - k + 1)) σ
     | .error why => .error why
-  | _ => if n = 0 then .ok (.null, σ) else .error (.undefined "a read of what is no object")
+  | _ => if n = 0 then .ok .null σ else .error (.undefined "a read of what is no object")
 where
   go (b : Array Byte) (k : Nat) : Nat → M Ptr
     | 0 => pure .null
@@ -129,10 +129,11 @@ where
 /-- `free(3)` -/
 def free (p : Ptr) : M Unit := Node.Cpp.free p
 
-/-- `malloc(3)`: more than `PTRDIFF_MAX` bytes is an error, and so is a number of elements whose bytes have no number. What a machine has no room for nobody knows here. -/
-def malloc (n : UInt64) : M Ptr := if n.toNat ≥ 2 ^ 63 then pure .null else if n.toNat > 2 ^ 32 then missing "so much memory" else alloc n.toNat
+/-- `malloc(3)`: a program on x86-64 has 2 ^ 47 bytes of addresses, so for more there is never room, and that is so of a number of elements whose bytes have no number, too. Whether a machine
+has room for less nobody knows here. -/
+def malloc (n : UInt64) : M Ptr := if n.toNat ≥ 2 ^ 47 then pure .null else if n.toNat > 2 ^ 32 then missing "so much memory" else alloc n.toNat
 def calloc (n size : UInt64) : M Ptr :=
-  if n.toNat * size.toNat ≥ 2 ^ 63 then pure .null
+  if n.toNat * size.toNat ≥ 2 ^ 47 then pure .null
   else if n.toNat * size.toNat > 2 ^ 32 then missing "so much memory"
   else allocWith (Array.replicate (n.toNat * size.toNat) (.number 0))
 
@@ -144,9 +145,9 @@ def realloc (p : Ptr) (n : UInt64) : M Ptr := do
     if n = 0 then
       free p
       return .null
-    if n.toNat ≥ 2 ^ 63 then return .null
+    if n.toNat ≥ 2 ^ 47 then return .null
     if n.toNat > 2 ^ 32 then missing "so much memory"
-    let old ← (fun σ => (objectOf σ o).map fun b => (b, σ) : M (Array Byte))
+    let old ← objectAt o
     let q ← allocWith (old.extract 0 n.toNat ++ Array.replicate (n.toNat - old.size) .blank)
     free p
     return q
@@ -162,11 +163,12 @@ def number (all : List UInt8) (base : Nat) : Int × Nat :=
   (if rest.head? == some 45 then -(n : Int) else n, if digits.isEmpty then 0 else blank.length + sign + digits.length)
 
 def atoi (p : Ptr) : M Int32 := do exact (number (← bytesAt p) 10).1
+/-- `strtol(3)`: a number that has no room gives the nearest one that has. That it sets `errno` then nobody sees here. -/
 def strtol (p end_ : Ptr) (base : Int32) : M Int64 := do
   if base ≠ 10 then missing "strtol in another base than 10"
   let (n, k) := number (← bytesAt p) 10
   if end_ ≠ .null then store end_ (← forward p k 1)
-  exact n
+  return Int64.ofInt (max (least Int64) (min n (most Int64)))
 
 def absolute (n : Int32) : M Int32 := if n < 0 then negate n else pure n
 
@@ -181,7 +183,10 @@ def ceil (x : Double) : M Double := return rounded Rat.ceil x
 def round (x : Double) : M Double := return rounded halfAway x
 def lround (x : Double) : M Int64 := (rounded halfAway x).toWhole
 def ceilf (x : Single) : M Single := return (rounded Rat.ceil x.double).toSingle
-def fabs (x : Double) : M Double := return if x.lt (EcmaEngine.Binary64.zero false) then x.neg else x
+def fabs (x : Double) : M Double := return match x with
+  | .finite _ m e h => .finite false m e h
+  | .inf _ => .inf false
+  | .nan => .nan
 def sqrt (x : Double) : M Double := return EcmaEngine.Binary64.sqrt x
 
 def leading (bits n : Nat) : M Int32 := if n = 0 then undefined "the leading zeros of zero" else pure (Int32.ofNat (bits - 1 - Nat.log2 n))

@@ -46,25 +46,58 @@ deriving DecidableEq, Repr, Inhabited
 /-- The objects, each with its bytes; nothing where one has ended. -/
 abbrev Store := Array (Option (Array Byte))
 
+/-- What a function of C++ gives: its value with the memory behind it, or why it stopped. -/
+inductive Answer (α : Type) where
+  | ok (value : α) (σ : Store)
+  | error (why : Stop)
+deriving Inhabited
+
+/-- The value alone, or why there is none. -/
+def Answer.value {α : Type} : Answer α → Except Stop α
+  | .ok a _ => .ok a
+  | .error why => .error why
+
+/-- A function of C++. -/
+def M (α : Type) := Store → Answer α
+
+namespace M
+
+@[always_inline, inline] protected def pure {α : Type} (a : α) : M α := fun σ => .ok a σ
+@[always_inline, inline] protected def bind {α β : Type} (x : M α) (f : α → M β) : M β := fun σ => match x σ with
+  | .ok a σ => f a σ
+  | .error why => .error why
+@[always_inline, inline] def run {α : Type} (x : M α) (σ : Store) : Answer α := x σ
+
+end M
+
+instance : Monad M where
+  pure := M.pure
+  bind := M.bind
+
 section Order
 
 open Lean.Order
 
 /-- The least of all answers is that of a function that never ends. So a function can call itself without a proof that it ends. -/
-instance {α : Type} : CCPO (Except Stop α) := inferInstanceAs (CCPO (FlatOrder (Except.error Stop.forever : Except Stop α)))
+instance {α : Type} : CCPO (Answer α) := inferInstanceAs (CCPO (FlatOrder (Answer.error Stop.forever : Answer α)))
+instance {α : Type} : CCPO (M α) := inferInstanceAs (CCPO (Store → Answer α))
 
-instance : MonoBind (Except Stop) where
-  bind_mono_left h := by cases h with
+instance : MonoBind M where
+  bind_mono_left {_ _ a₁ a₂ f} h := fun σ => by
+    have h := h σ
+    show (match a₁ σ with | .ok a σ => f a σ | .error why => .error why) ⊑ (match a₂ σ with | .ok a σ => f a σ | .error why => .error why)
+    generalize a₁ σ = x at h
+    generalize a₂ σ = y at h
+    cases h with
     | bot => exact FlatOrder.rel.bot
     | refl => exact FlatOrder.rel.refl
-  bind_mono_right {_ _ a _ _} h := by cases a with
+  bind_mono_right {_ _ a f₁ f₂} h := fun σ => by
+    show (match a σ with | .ok a σ => f₁ a σ | .error why => .error why) ⊑ (match a σ with | .ok a σ => f₂ a σ | .error why => .error why)
+    cases a σ with
     | error _ => exact FlatOrder.rel.refl
-    | ok a => exact h a
+    | ok a σ => exact h a σ
 
 end Order
-
-/-- A function of C++. -/
-abbrev M := StateT Store (Except Stop)
 
 /-- What a loop of C++ goes over: as many rounds as it takes. -/
 structure Rounds
@@ -183,6 +216,11 @@ def patch (b : Array Byte) (k : Nat) : List Byte → Array Byte
   | [] => b
   | x :: xs => patch (b.setIfInBounds k x) (k + 1) xs
 
+/-- The bytes of an object, all of them. -/
+def objectAt (o : Nat) : M (Array Byte) := fun σ => match objectOf σ o with
+  | .ok b => .ok b σ
+  | .error why => .error why
+
 /-- How many bytes an object has. -/
 def sizeAt (σ : Store) (o : Nat) : Except Stop Nat := match σ[o]? with
   | some (some b) => .ok b.size
@@ -191,14 +229,14 @@ def sizeAt (σ : Store) (o : Nat) : Except Stop Nat := match σ[o]? with
 /-- Writes bytes one behind the other. -/
 def writeBytes (p : Ptr) (bytes : List Byte) : M Unit := fun σ => match p with
   | .to o k => match sizeAt σ o with
-    | .ok n => if k + bytes.length ≤ n then .ok ((), σ.modify o (·.map (patch · k bytes))) else .error (.undefined "a write outside of an object")
+    | .ok n => if k + bytes.length ≤ n then .ok () (σ.modify o (·.map (patch · k bytes))) else .error (.undefined "a write outside of an object")
     | .error why => .error why
   | _ => .error (.undefined "a write to what is no object")
 
 /-- `n` bytes as they are, also those that nobody has written. -/
 def readBytes (p : Ptr) (n : Nat) : M (List Byte) := fun σ => match p with
   | .to o k => match objectOf σ o with
-    | .ok b => if k + n ≤ b.size then .ok ((b.extract k (k + n)).toList, σ) else .error (.undefined "a read outside of an object")
+    | .ok b => if k + n ≤ b.size then .ok (b.extract k (k + n)).toList σ else .error (.undefined "a read outside of an object")
     | .error why => .error why
   | _ => .error (.undefined "a read of what is no object")
 
@@ -212,25 +250,31 @@ def zero (n : Nat) (p : Ptr) : M Unit := if n = 0 then pure () else writeBytes p
 def blankOut (n : Nat) (p : Ptr) : M Unit := if n = 0 then pure () else writeBytes p (List.replicate n .blank)
 
 /-- A new object, with a pointer to it. -/
-def alloc (n : Nat) : M Ptr := fun σ => .ok (.to σ.size 0, σ.push (some (Array.replicate n .blank)))
+def alloc (n : Nat) : M Ptr := fun σ => .ok (.to σ.size 0) (σ.push (some (Array.replicate n .blank)))
 
 /-- A new object with these bytes. -/
-def allocWith (b : Array Byte) : M Ptr := fun σ => .ok (.to σ.size 0, σ.push (some b))
+def allocWith (b : Array Byte) : M Ptr := fun σ => .ok (.to σ.size 0) (σ.push (some b))
 
 /-- `operator delete(p)` -/
 def free (p : Ptr) : M Unit := fun σ => match p with
-  | .null => .ok ((), σ)
+  | .null => .ok () σ
   | .to o 0 => match σ[o]? with
-    | some (some _) => .ok ((), σ.setIfInBounds o none)
+    | some (some _) => .ok () (σ.setIfInBounds o none)
     | _ => .error (.undefined "memory that was given back already")
   | _ => .error (.undefined "memory that nobody gave")
 
+/-- The beginning of the object that a pointer leads into: what `delete` gives back when it had a base. -/
+def beginning (p : Ptr) : M Ptr := match p with
+  | .to o _ => pure (.to o 0)
+  | p => pure p
+
 /-- How many elements of so many bytes an array from `new T[n]` has. -/
+
 def countOf (p : Ptr) (size : Nat) : M Nat := fun σ => match p with
   | .to o _ => match sizeAt σ o with
-    | .ok n => .ok (n / size, σ)
+    | .ok n => .ok (n / size) σ
     | .error why => .error why
-  | _ => .ok (0, σ)
+  | _ => .ok 0 σ
 
 /-! ## The variables of a program, as they are before it begins -/
 
