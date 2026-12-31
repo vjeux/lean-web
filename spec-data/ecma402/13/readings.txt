@@ -144,7 +144,7 @@ sec-case-sensitivity-and-case-mapping/definition-3 f0d33c62269c6620 parser
 sec-case-sensitivity-and-case-mapping/prose-1 e0b8aa463d9f9d7a parser
 sec-coerceoptionstoobject/prose-2 f79e1ddf8ba4041d parser
 sec-collapsenumberrange/prose-2 3b3171fa356d843d node
-sec-collapsenumberrange/requirement-1 91c40ddfdef22298 node
+sec-collapsenumberrange/requirement-1 7a4fbb95bc4f5a6a node
 sec-collapsenumberrange/requirement-2 66ef47f528e18fb6 parser
 sec-collapsenumberrange/requirement-3 f68b221bfeea2460 parser
 sec-collation-types/definition-1 89c6986a8b8ea473 node

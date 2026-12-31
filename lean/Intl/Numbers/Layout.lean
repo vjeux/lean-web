@@ -65,27 +65,42 @@ def View.compactTextFor? (v : View) (c : Compact) (s : Shown) : Option String :=
   | some symbol => v.compactCurrencyText? symbol magnitude (v.powerCategory s)
   | none => v.byCount? s.explicit? (v.powerCategory s) (compactPath v c.length magnitude)
 
-/-- What stands for the power of ten in a compact pattern, on one side of the number. -/
-def powerIn (pattern : String) (isBefore : Bool) : String :=
-  let p := (Pattern.read pattern).positive
-  String.join ((if isBefore then p.before else p.after).filterMap fun
-    | .literal t => some (splitSpacing t).2.1
-    | _ => none)
+/-- The pieces of one side of a pattern, each with how many texts stand in front of it there. A compact pattern can have several on one side: in Tupi a hyphen, which is a sign, parts the name in `0 miliãu-ita`. -/
+def withTexts (ps : List Piece) : List (Nat × Piece) :=
+  let isText : Piece → Bool
+    | .literal _ => true
+    | _ => false
+  (List.range ps.length).filterMap fun i => (ps[i]?).map (((ps.take i).filter isText).length, ·)
 
-/-- What stands for the power of ten beside a number, on one side. -/
-def View.power? (v : View) (c : Compact) (s : Shown) (isBefore : Bool) : Option String := (v.compactTextFor? c s).map (powerIn · isBefore)
+/-- What stands for the power of ten in a compact pattern, on one side of the number: each text of it for itself. -/
+def powersIn (pattern : String) (isBefore : Bool) : List String :=
+  let p := (Pattern.read pattern).positive
+  (if isBefore then p.before else p.after).filterMap fun
+    | .literal t => some (splitSpacing t).2.1
+    | _ => none
+
+/-- The place for one of them, by how many stand in front of it. -/
+def powerPlace (name : String) (isBefore : Bool) (texts : Nat) : String := name ++ (if isBefore then "Prefix" else "Suffix") ++ if texts == 0 then "" else toString texts
+
+/-- What stands for the power of ten beside a number at such a place. -/
+def View.power? (v : View) (c : Compact) (s : Shown) (place : String) : Option String := do
+  let powers := powersIn (← v.compactTextFor? c s)
+  let own (isBefore : Bool) : Option String := (List.range (powers isBefore).length).findSome? fun i => if place.endsWith (powerPlace "" isBefore i) then (powers isBefore)[i]? else none
+  own true <|> own false
 
 /-! ## Pattern strings -/
 
-/-- One sign of a pattern as a pattern string. `write` says what stands there for a piece, by whether it is before the number. A pattern without digits is for exactly one number, and has no place for it. -/
-def Subpattern.string (p : Subpattern) (write : Bool → Piece → String) : String :=
-  String.join (p.before.map (write true)) ++ (if p.number.isEmpty then "" else place "number") ++ String.join (p.after.map (write false))
+/-- One sign of a pattern as a pattern string. `write` says what stands there for a piece, by whether it is before the number and by how many texts stand in front of it on that side. A pattern without digits is for exactly one number, and
+has no place for it. -/
+def Subpattern.string (p : Subpattern) (write : Bool → Nat → Piece → String) : String :=
+  let side (isBefore : Bool) (ps : List Piece) : String := String.join ((withTexts ps).map fun (texts, q) => write isBefore texts q)
+  side true p.before ++ (if p.number.isEmpty then "" else place "number") ++ side false p.after
 
 /-- What stands in a pattern string for a piece of a pattern: for a symbol its place, with the spaces and the marks of direction at the edges of the symbol around it as literals, since the minus sign of Arabic has such a mark in front.
 `currency` is the text for the currency and its place, by whether it is before the number, and `power` the place for what stands for a power of ten, in a compact pattern: one can be on each side, as in Burmese. -/
-def View.write (v : View) (currency : Bool → String × String) (power : Option String) (isBefore : Bool) : Piece → String
+def View.write (v : View) (currency : Bool → String × String) (power : Option String) (isBefore : Bool) (texts : Nat) : Piece → String
   | .literal t => match power with
-    | some name => withPlace t (name ++ if isBefore then "Prefix" else "Suffix")
+    | some name => withPlace t (powerPlace name isBefore texts)
     | none => t
   | .perMille => "‰"
   | .minus => symbol "minusSign"
@@ -187,7 +202,7 @@ def typeOfPlace (name : String) : String :=
 def View.textAt (v : View) (style : Style) (compact : Option String) (l : Layout) (s : Shown) (name : String) : String :=
   let middle (t : String) : String := (splitSpacing t).2.1
   match typeOfPlace name with
-  | "compact" => (v.power? (v.compactOf style (compact.getD "short")) s (name.endsWith "Prefix")).getD ""
+  | "compact" => (v.power? (v.compactOf style (compact.getD "short")) s name).getD ""
   | "currency" | "unit" => match l.around, style with
     | some (before, after), _ => middle (if name.endsWith "Prefix" then before else after)
     | none, .currency code display _ => middle (v.currencyText code display)

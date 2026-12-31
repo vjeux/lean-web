@@ -21,10 +21,11 @@ variable {O : Ops}
 /-- Where the names stand that Intl.DisplayNames gives: in a sentence, or alone. -/
 def contextOf (I : Implementation) : Numbers.Context := if I.choices.namesStandAlone then .alone else .middle
 
-/-- The name that Intl.DisplayNames has for a currency. V8 gives the whole name whatever is asked for, and the two others the code where the locale data have the currency without what is asked for. -/
+/-- The name that Intl.DisplayNames has for a currency. V8 gives the whole name whatever is asked for, and the two others the code where the locale data have the currency without what is asked for. It is written as it stands in the
+data in every engine, also where the others stand alone. -/
 def currencyName? (I : Implementation) (name style code : String) : Option String :=
   let path := Numbers.currencyPath code
-  let long : Option String := (I.text? name (path ++ (["displayName"] : Data.Path))).map (Numbers.inContext I name "currencyName" (contextOf I))
+  let long : Option String := I.text? name (path ++ (["displayName"] : Data.Path))
   -- A locale without a narrow symbol has the ordinary one, and ICU asks its parents for a narrow one first, as beside a number.
   let ordinary := I.text? name (path ++ (["symbol"] : Data.Path))
   let narrow : Data.Path := path ++ [.of "symbol" [("alt", "narrow")]]
@@ -36,8 +37,8 @@ def currencyName? (I : Implementation) (name style code : String) : Option Strin
   | .symbols => own
   | .names => long
   | .orCode inRoot =>
-    -- What stands beside a number, by its category, is apart from the names and the symbols.
-    let isName (e : Data.Element) : Bool := e.name == "symbol" || e.name == "displayName" && e.key.isEmpty
+    -- What stands beside a number, by its category, is apart from the names and the symbols, and so is every other form of a symbol.
+    let isName (e : Data.Element) : Bool := (e.name == "symbol" || e.name == "displayName") && e.key.isEmpty
     let has (name : String) : Bool := (I.source.document s!"main/{name}").any fun root => (root.find? path).any fun e => e.children.any isName
     own <|> if ((Data.chain I.source.parents I.source.likely 16 name).filter fun name => inRoot || name != "root").any has then some code else none
 
@@ -49,12 +50,15 @@ def regionName? (I : Implementation) (v : Names.View) (code : String) : Option S
     if I.choices.oldRegions.has code then (I.aliases.region? code).bind (if I.choices.oldRegions == .listed then { v with alt := none } else v).region?
     else none
 
+/-- The identifier whose name is looked for: ICU has the name of `root` for a language that nobody knows, which few locales have. -/
+def askedFor (I : Implementation) (id : Locale.LanguageId) : Locale.LanguageId := if I.asIcu && id.language.getD "und" == "und" then { id with language := some "root" } else id
+
 /-- The name of a code, of a type and in a style of §12.2.3; `none` where the data has none. -/
 def displayName? (I : Implementation) (name type display style code : String) : Option String :=
   let v : Names.View := { I, name, alt := if style == "long" then none else some "short", hasFixedBrackets := I.choices.hasFixedBrackets }
   let asItStands (usage : String) : Option String → Option String := Option.map (Numbers.inContext I name usage (contextOf I))
   match type with
-  | "language" => asItStands "languages" ((Locale.Id.read I.grammars.core code).bind fun id => v.language? (display == "dialect") id.language)
+  | "language" => asItStands "languages" ((Locale.Id.read I.grammars.core code).bind fun id => v.language? (display == "dialect") (askedFor I id.language))
   | "region" => asItStands "territory" (regionName? I v code)
   | "script" => asItStands "script" (match I.choices.scriptNames with
     | .alone => v.scriptAlone? code

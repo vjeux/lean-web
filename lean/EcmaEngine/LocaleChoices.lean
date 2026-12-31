@@ -16,7 +16,7 @@ inductive CurrencyNames where
   | symbols
   /-- The whole name, whatever is asked for. -/
   | names
-  /-- As `symbols`, and the code where the data have the currency without what is asked for; `inRoot` says whether it is enough that `root` has it, from which every locale inherits. -/
+  /-- As `symbols`, and the code where the data have the currency with a name or an ordinary symbol, but without what is asked for; `inRoot` says whether it is enough that `root` has it, from which every locale inherits. -/
   | orCode (inRoot : Bool)
 deriving DecidableEq, Repr
 
@@ -79,7 +79,7 @@ deriving DecidableEq, Repr
 
 /-- What an engine chooses where ECMA-402 leaves the texts of a locale to it. ECMA-262 alone reads nothing of it. What a field has by default is what the texts say. -/
 structure LocaleChoices where
-  /-- Whether Intl.DisplayNames gives names as they stand alone, with a capital where the language has one then (`names-that-stand-alone`). -/
+  /-- Whether Intl.DisplayNames gives names as they stand alone, with a capital where the language has one then (`names-that-stand-alone`). Those of currencies have none in any engine. -/
   namesStandAlone : Bool := false
   scriptNames : ScriptNames := .alone
   /-- Whether brackets inside of the brackets of a language's name get their other form by a rule of the engine, and not by what the locale data have for them since CLDR 48.2 (`brackets-inside-of-names`). -/
@@ -101,6 +101,8 @@ structure LocaleChoices where
   hasThinSpaces : Bool := true
   /-- Whether `getHourCycles` gives the most common one alone, and `getCalendars` also those that ECMA-402 does not have (`preferences-of-a-region`). -/
   regionsAsData : Bool := false
+  /-- Whether a sign in the pattern of a number has its type from the number, which is not negative or is, and not from the pattern (`signs-inside-of-names`). -/
+  signsByNumber : Bool := false
 deriving DecidableEq, Repr
 
 end EcmaEngine

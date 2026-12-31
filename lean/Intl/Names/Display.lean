@@ -20,12 +20,13 @@ structure View where
   /-- Whether brackets inside of brackets get their other form by the rule of the engines, and not by the locale data. -/
   hasFixedBrackets : Bool := false
 
-/-- The text at a path whose last step has a `type`, in the preferred form if there is one. -/
+/-- The text at a path whose last step has a `type`, in the preferred form if there is one. A locale that has only the ordinary form has that one (`#Lateral_Inheritance`); ICU asks its parents for the preferred form first. -/
 def View.named? (v : View) (path : Path) (element type : String) (alt : Option String := v.alt) : Option String :=
   let key := [("type", type)] ++ match alt with
     | some alt => [("alt", alt)]
     | none => []
-  v.I.text? v.name (path ++ [Step.of element (key.mergeSort fun a b => a.1 ≤ b.1)])
+  let path := path ++ [Step.of element (key.mergeSort fun a b => a.1 ≤ b.1)]
+  (if v.I.asIcu && alt.isSome then v.I.source.exactText? v.name path else none) <|> v.I.text? v.name path
 
 def names : Path := ["localeDisplayNames"]
 

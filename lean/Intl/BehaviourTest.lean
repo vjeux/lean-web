@@ -91,13 +91,16 @@ def erasOfAnotherCalendar : Bool :=
   [at_ 100 6 1, at_ (-1) 6 1, at_ 1868 10 22, at_ 1868 10 23, at_ 1870 1 1] == [some ("AD", 100), some ("BC", -1), some ("AD", 1868), some ("Meiji", 1), some ("Meiji", 3)] &&
     Answers.readEra "BC" == (none, 0) && Answers.readEra "AD" == (none, 1) && Answers.readEra "236" == (none, 236)
 
-/-- The same locales as an engine has them that chooses otherwise, and that finds the data as ICU does. -/
-def chosen (choices : EcmaEngine.LocaleChoices) : Implementation := Implementation.ofRelease Syntax.latest (IdentifiersTest.releaseOf [
-  ("main/nn", ["0|ldml", "1|numbers", "2|currencies", "3|currency|@type=NOK", "4|displayName|\"norske kroner", "4|symbol|\"kr", "3|currency|@type=DKK", "4|symbol|@alt=narrow|\"d", "3|currency|@type=SEK", "4|displayName|@count=one|\"svensk krone",
-    "1|localeDisplayNames", "2|territories", "3|territory|@type=RS|\"Serbia", "3|territory|@type=DE|\"Tyskland"]),
-  ("main/root", ["0|ldml", "1|numbers", "2|currencies", "3|currency|@type=USD", "4|symbol|\"US$"]),
+/-- The same locales as an engine has them that chooses otherwise, and that finds the data as ICU does. The one with a region has a whole name where its parent has a short one. -/
+def chosen (choices : EcmaEngine.LocaleChoices) (asIcu : Bool := true) : Implementation := Implementation.ofRelease Syntax.latest (IdentifiersTest.releaseOf [
+  ("main/nn", ["0|ldml", "1|numbers", "2|currencies", "3|currency|@type=NOK", "4|displayName|\"norske kroner", "4|symbol|\"kr", "3|currency|@type=DKK", "4|symbol|@alt=narrow|\"d", "3|currency|@type=SEK", "4|displayName|@count=one|\"svensk krone", "3|currency|@type=ISK", "4|displayName|\"islandske kroner",
+    "1|localeDisplayNames", "2|localeDisplayPattern", "3|localePattern|\"{0} ({1})", "3|localeSeparator|\"{0}, {1}", "2|languages", "3|language|@type=root|\"rot", "3|language|@type=und|\"ukjent", "3|language|@type=se|\"nordsamisk",
+    "2|territories", "3|territory|@type=RS|\"Serbia", "3|territory|@type=DE|\"Tyskland", "3|territory|@alt=short|@type=DE|\"D",
+    "1|contextTransforms", "2|contextTransformUsage|@type=currencyName", "3|contextTransform|@type=stand-alone|\"titlecase-firstword", "2|contextTransformUsage|@type=languages", "3|contextTransform|@type=stand-alone|\"titlecase-firstword"]),
+  ("main/nn_NO", ["0|ldml", "1|localeDisplayNames", "2|territories", "3|territory|@type=DE|\"Forbundsrepublikken", "3|territory|@type=RS|\"Republikken"]),
+  ("main/root", ["0|ldml", "1|numbers", "2|currencies", "3|currency|@type=USD", "4|symbol|\"US$", "3|currency|@type=CAD", "4|symbol|@alt=narrow|\"$", "3|currency|@type=TRY", "4|symbol|@alt=variant|\"TL"]),
   ("supplemental/supplementalMetadata", ["0|supplementalData", "1|metadata", "2|alias", "3|territoryAlias|@type=CS|%replacement=RS ME", "3|territoryAlias|@type=276|%replacement=DE"])])
-  (Zones.Database.of { version := "", main := [], backzone := "", zoneTab := "" } { countryOf := fun _ => none }) "nn" id choices (asIcu := true)
+  (Zones.Database.of { version := "", main := [], backzone := "", zoneTab := "" } { countryOf := fun _ => none }) "nn" id choices asIcu
 
 /-- spec 017 FR5, FR13 (§12.2.3): what Intl.DisplayNames gives for a currency and for an old region, by the engine. V8 has the whole name for every style; the two others have the code of a currency that the data know without what is
 asked for, SpiderMonkey only where the locale or a parent has it, and JavaScriptCore where `root` has it. `CS` is Serbia in all of them, and `276` Germany in SpiderMonkey. -/
@@ -107,10 +110,23 @@ def choices : Bool :=
   let (none_, names, own, inRoot) : EcmaEngine.LocaleChoices × EcmaEngine.LocaleChoices × EcmaEngine.LocaleChoices × EcmaEngine.LocaleChoices :=
     ({}, { currencyNames := .names }, { currencyNames := .orCode false }, { currencyNames := .orCode true })
   [none_, names, own, inRoot].map (currency · "short" "NOK") == [some "kr", some "norske kroner", some "kr", some "kr"] &&
-    [none_, names, own, inRoot].map (currency · "long" "DKK") == [none, none, some "DKK", some "DKK"] && [none_, names, own, inRoot].map (currency · "long" "USD") == [none, none, none, some "USD"] &&
-    -- What stands beside a number is no name.
-    [none_, names, own, inRoot].map (currency · "long" "SEK") == [none, none, none, none] && [none_, own, inRoot].map (currency · "narrow" "DKK") == [some "d", some "d", some "d"] &&
+    [none_, names, own, inRoot].map (currency · "short" "ISK") == [none, some "islandske kroner", some "ISK", some "ISK"] && [none_, names, own, inRoot].map (currency · "long" "USD") == [none, none, none, some "USD"] &&
+    -- What stands beside a number is no name, and neither is another form of a symbol: `DKK` and `CAD` have a narrow one alone, as the rouble of Belarus in Maltese, and `TRY` one that is a variant.
+    ["SEK", "DKK", "CAD", "TRY"].all (fun code => [none_, names, own, inRoot].all fun choices => (currency choices "long" code).isNone) && [own, inRoot].map (currency · "short" "DKK") == [none, none] &&
+    [none_, own, inRoot].map (currency · "narrow" "DKK") == [some "d", some "d", some "d"] && [own, inRoot].map (currency · "narrow" "CAD") == [some "$", some "$"] && [own, inRoot].map (currency · "short" "TRY") == [none, none] &&
     [region .none "CS", region .listed "CS", region .all "CS", region .listed "276", region .all "276", region .all "RS"] == [none, some "Serbia", some "Serbia", none, some "Tyskland", some "Serbia"]
+
+/-- spec 017 FR13 (§12.2.3; UTS #35 Part 1, `#Lateral_Inheritance`, Part 2, `#Display_Name_Elements` and `#Context_Transform_Elements`): names in their short form, of a language that nobody knows, and as they stand alone. By the text a
+locale has its own whole name before the short one of its parent, and in every engine that one before its own. A language that nobody knows has the name of `root` in every engine, where there is one, and else none. An engine that gives
+names as they stand alone has the capital that the data ask for there, but not in front of a currency. -/
+def namesInOtherForms : Bool :=
+  let I (asIcu isAlone : Bool) : Implementation := chosen { namesStandAlone := isAlone } asIcu
+  let name (asIcu isAlone : Bool) (locale type style code : String) : Option String := Answers.displayName? (I asIcu isAlone) locale type "standard" style code
+  [name false false "nn_NO" "region" "short" "DE", name true false "nn_NO" "region" "short" "DE", name true false "nn_NO" "region" "long" "DE", name true false "nn_NO" "region" "narrow" "RS"] ==
+      [some "Forbundsrepublikken", some "D", some "Forbundsrepublikken", some "Republikken"] &&
+    [name false false "nn" "language" "long" "und", name true false "nn" "language" "long" "und", name true true "nn" "language" "long" "und", name true true "nn" "language" "long" "und-DE", name true false "root" "language" "long" "und"] ==
+      [some "ukjent", some "rot", some "Rot", some "Rot (Tyskland)", none] &&
+    [name true true "nn" "language" "long" "se", name true true "nn" "currency" "long" "NOK", name true false "nn" "currency" "long" "NOK"] == [some "Nordsamisk", some "norske kroner", some "norske kroner"]
 
 /-- spec 017 FR12 (§11.5.12): what the engines have of calendars otherwise. V8 and JavaScriptCore reckon by the Julian calendar before October 15, 1582, so that the day before that one is October 4; and each has its own eras
 before the first one of the Japanese, the Islamic and the Coptic calendar. -/
@@ -162,6 +178,27 @@ def percentAsAUnit : Bool :=
     signs true "short" (some "short") == asInTheText &&
     [false, true].all fun asIcu => signs asIcu "long" none == some ["{unitPrefix} {number}", "{unitPrefix} {plusSign}{number}", "{unitPrefix} {minusSign}{number}"]
 
+/-- A language with a hyphen in a compact name, as Nheengatu has it, and one with a name on both sides of the number, of which the one behind it has two hyphens. -/
+def hyphens : Implementation :=
+  let numbers (pattern : String) : List String := ["0|ldml", "1|numbers", "2|defaultNumberingSystem|\"latn", "2|symbols|@numberSystem=latn", "3|minusSign|\"−", "3|plusSign|\"+", "2|decimalFormats|@numberSystem=latn", "3|decimalFormatLength",
+    "4|decimalFormat|@type=standard", "5|pattern|@type=standard|\"#,##0.###", "3|decimalFormatLength|@type=long", "4|decimalFormat|@type=standard", s!"5|pattern|@count=other|@type=1000000|\"{pattern}"]
+  Implementation.ofRelease Syntax.latest (IdentifiersTest.releaseOf [("main/yrl", numbers "0 miliãu-ita"), ("main/my", numbers "a 0 b-c-d"), ("main/root", ["0|ldml"]), ("supplemental/supplementalMetadata", ["0|supplementalData", "1|metadata", "2|alias"])])
+    (Zones.Database.of { version := "", main := [], backzone := "", zoneTab := "" } { countryOf := fun _ => none }) "yrl"
+
+/-- spec 017 FR17 (UTS #35 Part 3, `#Special_Pattern_Characters`, table 1, `#Compact_Number_Formats`): a hyphen that is not quoted is the minus sign of the locale, also inside of a compact name, and each part of the name stands where the pattern
+has it. V8, SpiderMonkey and JavaScriptCore write `-99 miliãu-ita`; the two last ones call the sign in the name of a number that is not negative a plus sign, and write a minus sign. -/
+def compactNamesWithASign : Bool :=
+  let parts (locale : String) (isNegative : Bool) : Option (List (String × String)) :=
+    let v := hyphens.numbers locale
+    let s : Numbers.Shown := { written := Numbers.Written.read "99", exponent := 6, isNegative }
+    (v.layout? {} .decimal (some "long") false s).map fun l =>
+      (Numbers.partsBy (v.textAt .decimal (some "long") l s) [{ type := "integer", text := "99" }] (if isNegative then l.strings.negative else l.strings.zero)).map fun p => (p.type, p.text)
+  let named (byNumber isNegative : Bool) : List String := (Answers.namedParts (chosen { signsByNumber := byNumber }) isNegative [{ type := "minusSign", text := "-" }, { type := "compact", text := "ita" }]).map (·.type)
+  parts "yrl" true == some [("minusSign", "−"), ("integer", "99"), ("literal", " "), ("compact", "miliãu"), ("minusSign", "−"), ("compact", "ita")] &&
+    parts "yrl" false == some [("integer", "99"), ("literal", " "), ("compact", "miliãu"), ("minusSign", "−"), ("compact", "ita")] &&
+    parts "my" false == some [("compact", "a"), ("literal", " "), ("integer", "99"), ("literal", " "), ("compact", "b"), ("minusSign", "−"), ("compact", "c"), ("minusSign", "−"), ("compact", "d")] &&
+    [named false false, named false true, named true false, named true true] == [["minusSign", "compact"], ["minusSign", "compact"], ["plusSign", "compact"], ["minusSign", "compact"]]
+
 end Intl.BehaviourTest
 
 open Intl.BehaviourTest
@@ -176,6 +213,8 @@ open Intl.BehaviourTest
 #guard erasOfAnotherCalendar
 #guard withoutTheirScript
 #guard choices
+#guard namesInOtherForms
 #guard oldYears
 #guard julianYears
 #guard percentAsAUnit
+#guard compactNamesWithASign

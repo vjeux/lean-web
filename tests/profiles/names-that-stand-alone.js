@@ -3,10 +3,18 @@
 const name = (locale, type, code) => new Intl.DisplayNames(locale, { type }).of(code);
 log(name('cs', 'language', 'fr'), name('fr', 'language', 'en'), name('ru', 'language', 'de'), name('sv', 'calendar', 'gregory'), name('en', 'language', 'fr'));
 log(name('it', 'script', 'Latn'), name('es', 'region', 'GB'), name('da', 'currency', 'EUR'), name('uk', 'script', 'Cyrl'));
-/* v8, spidermonkey, test262:
+// The locale data ask for a capital in front of these names of currencies, too, and no engine writes one.
+log(name('ru', 'currency', 'USD'), name('sv', 'currency', 'XPT'));
+/* v8, spidermonkey:
 "francouzština" "anglais" "немецкий" "gregoriansk kalender" "French"
 "latino" "Reino Unido" "euro" "кирилиця"
+"доллар США" "platina"
 javascriptcore:
 "Francouzština" "anglais" "Немецкий" "gregoriansk kalender" "French"
 "latino" "Reino Unido" "euro" "кирилиця"
+"доллар США" "platina"
+test262:
+"francouzština" "anglais" "немецкий" "gregoriansk kalender" "French"
+"latino" "Reino Unido" "euro" "кирилиця"
+"доллар США" "platina"
 */

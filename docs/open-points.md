@@ -162,7 +162,7 @@ By the sections of its 13th edition. What an answer has to be like is `Intl.Lawf
 | §13.2.3 | The separators of hours, minutes and seconds, and how many digits an hour has | CLDR's | profile |
 | §14.2.3, §14.5.2 | The patterns of lists, and which one is taken | CLDR's, with the two rules of ICU for Spanish and Hebrew | profile |
 | §15.5.9, §15.5.11, §15.5.13, §15.5.14, §15.5.17 | What is in use in a region: calendars, hour cycles, time zones; the direction of a script; the week | CLDR's (UTS #35, Parts 1 and 4); V8 and JavaScriptCore give one hour cycle, and calendars that ECMA-402 does not have (*seen*) | profile (`locales`: `regionsAsData`) |
-| §16.2.3, §16.4, §16.5.1, §16.5.4, §16.5.5, §16.5.14 | The patterns, symbols and names in a number, the digits of a currency, where groups are separated, and the steps of the compact notation | CLDR's | profile |
+| §16.2.3, §16.4, §16.5.1, §16.5.4, §16.5.5, §16.5.14 | The patterns, symbols and names in a number, the digits of a currency, where groups are separated, and the steps of the compact notation | CLDR's; what a sign inside of a name is called differs (*seen*) | profile (`locales`: `signsByNumber`) |
 | §16.5.20, §16.5.21 | How a number that is only near is marked, and what is left out of a range | ICU's | profile |
 | §17.5.1, §17.5.3 | The plural category of a number and of a range | CLDR's rules (UTS #35 Part 3) | profile |
 | §18.2.3 | The patterns of relative times | CLDR's | profile |

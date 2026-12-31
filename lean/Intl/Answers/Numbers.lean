@@ -135,8 +135,12 @@ def signumOf? (I : Implementation) (v : View) (σ : O.Store) (format : Val O.toS
   let known ← signsOfStyle I { v with system := I.defaultSystem v.name } style
   some (if pattern == known.zero then .zero else if pattern == known.positive then .positive else .negative)
 
+/-- The parts of a number as an engine names them: some call every sign in the pattern a plus sign where the number is not negative, also a hyphen that is in a name. -/
+def namedParts (I : Implementation) (isNegative : Bool) (parts : List Part) : List Part :=
+  if I.choices.signsByNumber && !isNegative then parts.map fun p => if p.type == "minusSign" then { p with type := "plusSign" } else p else parts
+
 /-- `PatternPartsInLocale ( _numberFormat_, _pattern_, _whole_, _digits_, _exponent_ )`: the parts of the pattern string of the locale for this number, of the same sign as the one that the text has found (`intl-pattern-of-a-number`). What the
-text has steps for, the digits and the signs, has no value. -/
+text has steps for, the digits and the signs, has no value; a sign that an engine calls by another name has one. -/
 def patternPartsInLocale (I : Implementation) : Operation O
   | [format, pattern, whole, digits, exponent] => fun σ => orMissing n%"PatternPartsInLocale" (do
     let v ← viewOf I σ format
@@ -144,8 +148,8 @@ def patternPartsInLocale (I : Implementation) : Operation O
     let l ← layoutOf? I v σ format false s
     -- One part stands for all digits.
     let parts := partsBy (v.textAt (styleOf I σ format) (compactLength? σ format) l s) [{ type := "integer", text := "" }] (l.strings.of (← signumOf? I v σ format (← textOf pattern)))
-    some (.listOf (parts.map fun p => .record n%"Record" [(n%"Type", .text (if p.type == "integer" then "number" else p.type)),
-      (n%"Value", if ["literal", "unit", "currency", "compact"].contains p.type then .text p.text else .pure .undefined)]))) σ
+    some (.listOf ((parts.zip (namedParts I s.isNegative parts)).map fun (p, q) => .record n%"Record" [(n%"Type", .text (if q.type == "integer" then "number" else q.type)),
+      (n%"Value", if ["literal", "unit", "currency", "compact"].contains p.type || p.type != q.type then .text p.text else .pure .undefined)]))) σ
   | _ => .missing n%"PatternPartsInLocale"
 
 /-- `CompactExponent ( _numberFormat_, _magnitude_ )` -/
@@ -205,7 +209,8 @@ def recordOf (source : Option String) (p : Part) : Answer O :=
 def approximationInLocale (I : Implementation) : Operation O
   | [format, _, number] => fun σ => orMissing n%"ApproximationInLocale" (do
     let v ← viewOf I σ format
-    some (.listOf ((← v.approximate? (unitTypes I.data) (styleOf I σ format) (compactLength? σ format) (← formattedOf? I v σ format number)).map (recordOf none)))) σ
+    let number ← formattedOf? I v σ format number
+    some (.listOf ((namedParts I number.shown.isNegative (← v.approximate? (unitTypes I.data) (styleOf I σ format) (compactLength? σ format) number)).map (recordOf none)))) σ
   | _ => .missing n%"ApproximationInLocale"
 
 /-- `CollapseNumberRange ( _numberFormat_, _result_ )`: the text leaves open what is there once. Here it is all that both have, by `RangeInLocale` (`intl-pattern-of-a-number`). -/
@@ -217,7 +222,10 @@ def collapseNumberRange : Operation O
 def rangeInLocale (I : Implementation) : Operation O
   | [format, _, first, last] => fun σ => orMissing n%"RangeInLocale" (do
     let v ← viewOf I σ format
-    let r ← v.range? (unitTypes I.data) (styleOf I σ format) (compactLength? σ format) (← formattedOf? I v σ format first) (← formattedOf? I v σ format last)
+    let (first, last) := (← formattedOf? I v σ format first, ← formattedOf? I v σ format last)
+    let r ← v.range? (unitTypes I.data) (styleOf I σ format) (compactLength? σ format) first last
+    -- What stands there once has the sign of the last number: the two can differ where no sign is shown.
+    let r := { r with before := namedParts I last.shown.isNegative r.before, first := namedParts I first.shown.isNegative r.first, last := namedParts I last.shown.isNegative r.last, after := namedParts I last.shown.isNegative r.after }
     let of (source : String) (ps : List Part) : List (Answer O) := ps.map (recordOf (some source))
     -- A mark of direction that the second number begins with is one literal with the sign between them, as V8 and JavaScriptCore have it.
     let (mark, last) := match r.last with

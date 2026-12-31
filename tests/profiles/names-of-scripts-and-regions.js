@@ -1,7 +1,7 @@
 // What Intl.DisplayNames gives in its three styles for a script, a currency and a region that is not in use any more (ECMA-402 §12.2.3 leaves the names to the implementation).
 const names = (locale, type, code) => ['long', 'short', 'narrow'].map((style) => String(new Intl.DisplayNames(locale, { type, style, fallback: 'none' }).of(code))).join(' / ');
 for (const [locale, code] of [['en', 'Hans'], ['de', 'Hant'], ['en', 'Latn']]) log(locale, code, names(locale, 'script', code));
-for (const [locale, code] of [['en', 'EUR'], ['en', 'AUD'], ['en', 'ZWR'], ['bem', 'ZMW'], ['bo', 'EUR'], ['bs', 'ARL'], ['en', 'QQQ']]) log(locale, code, names(locale, 'currency', code));
+for (const [locale, code] of [['en', 'EUR'], ['en', 'AUD'], ['en', 'ZWR'], ['bem', 'ZMW'], ['bo', 'EUR'], ['bs', 'ARL'], ['en', 'QQQ'], ['mt', 'BYN'], ['ee', 'SSP'], ['oc', 'SAR']]) log(locale, code, names(locale, 'currency', code));
 for (const code of ['GB', 'CS', 'SU', 'UK', 'NT', '276', '062', 'QQ']) log(code, names('en', 'region', code));
 /* v8:
 "en" "Hans" "Simplified / Simplified / Simplified"
@@ -14,6 +14,9 @@ for (const code of ['GB', 'CS', 'SU', 'UK', 'NT', '276', '062', 'QQ']) log(code,
 "bo" "EUR" "undefined / undefined / undefined"
 "bs" "ARL" "undefined / undefined / undefined"
 "en" "QQQ" "undefined / undefined / undefined"
+"mt" "BYN" "undefined / undefined / undefined"
+"ee" "SSP" "undefined / undefined / undefined"
+"oc" "SAR" "undefined / undefined / undefined"
 "GB" "United Kingdom / UK / UK"
 "CS" "Serbia / Serbia / Serbia"
 "SU" "Russia / Russia / Russia"
@@ -33,6 +36,9 @@ spidermonkey:
 "bo" "EUR" "undefined / € / €"
 "bs" "ARL" "undefined / undefined / undefined"
 "en" "QQQ" "undefined / undefined / undefined"
+"mt" "BYN" "undefined / undefined / р."
+"ee" "SSP" "undefined / undefined / £"
+"oc" "SAR" "undefined / undefined / undefined"
 "GB" "United Kingdom / UK / UK"
 "CS" "Serbia / Serbia / Serbia"
 "SU" "Russia / Russia / Russia"
@@ -52,6 +58,9 @@ javascriptcore:
 "bo" "EUR" "EUR / € / €"
 "bs" "ARL" "undefined / undefined / undefined"
 "en" "QQQ" "undefined / undefined / undefined"
+"mt" "BYN" "undefined / undefined / р."
+"ee" "SSP" "undefined / undefined / £"
+"oc" "SAR" "undefined / undefined / undefined"
 "GB" "United Kingdom / UK / UK"
 "CS" "Serbia / Serbia / Serbia"
 "SU" "Russia / Russia / Russia"
@@ -71,6 +80,9 @@ test262:
 "bo" "EUR" "undefined / € / €"
 "bs" "ARL" "undefined / undefined / undefined"
 "en" "QQQ" "undefined / undefined / undefined"
+"mt" "BYN" "undefined / undefined / р."
+"ee" "SSP" "undefined / undefined / £"
+"oc" "SAR" "undefined / undefined / undefined"
 "GB" "United Kingdom / UK / UK"
 "CS" "undefined / undefined / undefined"
 "SU" "undefined / undefined / undefined"

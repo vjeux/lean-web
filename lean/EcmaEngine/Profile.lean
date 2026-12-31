@@ -134,7 +134,7 @@ def spidermonkey : Profile where
   timeZones := .spidermonkey
   locales := {
     scriptNames := .longAlone, hasFixedBrackets := true, currencyNames := .orCode false, oldRegions := .all, japaneseEras := .sinceMeiji, beforeHijra := .none, rangesByRequest := true
-    stylesByFields := true, keepsWidthOfHours := false, hasThinSpaces := false }
+    stylesByFields := true, keepsWidthOfHours := false, hasThinSpaces := false, signsByNumber := true }
 
 /-- JavaScriptCore, as WebKit runs it. -/
 def javascriptcore : Profile where
@@ -156,7 +156,7 @@ def javascriptcore : Profile where
   timeZones := .javascriptcore
   locales := {
     namesStandAlone := true, scriptNames := .beside, hasFixedBrackets := true, currencyNames := .orCode true, oldRegions := .listed, japaneseEras := .own, beforeHijra := .inEnglish
-    beforeMartyrs := .inEnglish, hasJulianDays := true, stylesByFields := true, hasThinSpaces := false, regionsAsData := true }
+    beforeMartyrs := .inEnglish, hasJulianDays := true, stylesByFields := true, hasThinSpaces := false, regionsAsData := true, signsByNumber := true }
 
 /-- What test262 asserts: ECMA-262 as it is written, with Annex B (spec 002 FR1). -/
 def test262 : Profile where
