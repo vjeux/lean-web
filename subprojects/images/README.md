@@ -181,8 +181,8 @@ def webp : Option ByteArray := leaf.file { transforms := [.predictor 2], cacheBi
 **A bitmap file,** compressed by its runs, and an icon file with the same picture:
 
 ```lean
+import Images.Bmp.Browser
 import Images.Bmp.Check
-import Images.Ico.File
 
 open Images.Bmp
 
@@ -198,6 +198,11 @@ def bmp : Option ByteArray := flag.file? { bits := 8, compression := .BI_RLE8 }
 --   Images.Bmp.Step.endOfBitmap]
 #eval bmp.bind fun file => (problems (file.extract 0 66)).toOption
 -- some [Images.Bmp.Problem.fileSize 70 66, Images.Bmp.Problem.runs]
+
+-- what a page in WebKit has of the file without its last 4 bytes: the row that is there, and nothing above it
+#eval (bmp.bind fun file => Browser.Profile.webkit.bitmap? (file.extract 0 66)) ==
+  some { flag with pixels := .replicate 6 0 ++ .replicate 6 0xff0000ff }
+-- true
 #eval ((Images.Ico.write .cursor [(flag, 2, 1)]).bind fun file => (Images.Ico.read file).toOption).bind (·.hotSpot? 0)
 -- some (2, 1)
 ```

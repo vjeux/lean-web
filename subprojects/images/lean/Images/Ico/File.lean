@@ -141,6 +141,8 @@ inductive Problem where
   | size (entry : Nat)
   /-- There is no picture: why. -/
   | picture (entry : Nat) (why : Stop)
+  /-- The entry says fewer bytes than its pixels and the mask behind them have: they are "the size of the resource, in bytes" (*RESDIR*). -/
+  | cut (entry : Nat)
 deriving Repr, DecidableEq
 
 /-- Everything in which a file breaks a rule. -/
@@ -150,7 +152,9 @@ def File.problems (f : File) (limits : Limits := Bmp.usual) : List Problem :=
     ask (f.kind = .cursor || [0, 2, 8, 16].contains e.size.colorCount) (.colorCount i e.size.colorCount) ++ ask (e.size.reserved = 0) (.reserved i) ++
       ask (NEWHEADER.size + f.entries.size * entrySize ≤ e.imageOffset && e.imageOffset + e.bytesInRes ≤ f.data.size) (.place i) ++
       match picture (f.bytes e) limits with
-      | .ok p => ask (p.width = sideOf e.size.width && p.height = sideOf e.size.height) (.size i)
+      | .ok p => ask (p.width = sideOf e.size.width && p.height = sideOf e.size.height) (.size i) ++ ask (match bitmapOf (f.bytes e) with
+          | .ok (b, mask) => isPng (f.bytes e) || Bmp.strideOf b.width 1 * b.height ≤ mask.size
+          | .error _ => true) (.cut i)
       | .error why => [.picture i why]
 
 /-! ## Writing -/

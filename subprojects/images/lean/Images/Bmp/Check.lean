@@ -65,11 +65,11 @@ def runsAreRight (width height : Nat) (steps : Array Step × Bool) : Bool :=
     | .endOfBitmap => (x, y, isRight)
   isRight && steps.2
 
-/-- Whether what stands behind the last pixel of each row is 0. -/
+/-- Whether what stands behind the last pixel of each row is 0, as far as the file has rows. -/
 def rowsAreFilled (data : ByteArray) (width height bits : Nat) : Bool :=
   let (used, stride) := (width * bits, strideOf width bits)
   let byte (i : Nat) : Nat := (data[i]?.getD 0).toNat
-  (List.range height).all fun y =>
+  (List.range (min height (data.size / stride + 1))).all fun y =>
     let stop := y * stride + (used + 7) / 8
     (used % 8 = 0 || byte (stop - 1) % 2 ^ (8 - used % 8) = 0) && (List.range (stride - (used + 7) / 8)).all fun k => byte (stop + k) = 0
 
@@ -82,6 +82,21 @@ def runsAreFilled (data : ByteArray) : (fuel i : Nat) → Bool
       let count := (data[i + 1]?.getD 0).toNat
       (data[i]! ≠ 0 || count < 3 || count % 2 = 0 || data[next - 1]?.getD 0 = 0) && runsAreFilled data fuel next
 
+/-- Which indices the pixels have, each once. A file of a few bytes can say that it has 2^62 pixels, so this looks only at those that are there. -/
+def Bitmap.used (b : Bitmap) (runs : Option Depth) : List Nat :=
+  let none_ : Array Bool := .replicate 256 false
+  let seen := match runs with
+    | some depth => ((steps depth b.bits (b.bits.size + 1) 0 #[]).1.foldl (init := (0, 0, none_)) fun (x, y, seen) (step : Step) => match step with
+      | .pixels indices => (x + indices.length, y, if b.height ≤ y then seen else (indices.take (b.width - x)).foldl (fun (seen : Array Bool) index => seen.set! index true) seen)
+      | .move right up => (x + right, y + up, seen)
+      | .endOfLine => (0, y + 1, seen)
+      | .endOfBitmap => (x, y, seen)).2.2
+    | none =>
+      let (bits, stride) := (b.header.bitCount, strideOf b.width b.header.bitCount)
+      Nat.fold (min b.height (b.bits.size / stride + 1)) (init := none_) fun y _ seen => Nat.fold (min b.width ((b.bits.size - y * stride) * 8 / bits)) (init := seen) fun x _ seen =>
+        (pixelAt? b.bits (y * stride) bits x).elim seen fun index => seen.set! index true
+  (List.range 256).filter (seen[·]!)
+
 /-- What is wrong with a bitmap, but for the header of its file. -/
 def Bitmap.problems (b : Bitmap) : List Problem :=
   let ask (isRight : Bool) (p : Problem) : List Problem := if isRight then [] else [p]
@@ -93,9 +108,7 @@ def Bitmap.problems (b : Bitmap) : List Problem :=
     | _ => none
   let isInside := h.compression? = some .BI_JPEG || h.compression? = some .BI_PNG
   let count := h.tableSize
-  let used : List Nat := match runs with
-    | some depth => ((b.indices depth).toList.filterMap id).eraseDups
-    | none => if 8 < bits || isInside then [] else ((List.range (width * height)).filterMap fun i => pixelAt? b.bits (i / width * strideOf width bits) bits (i % width)).eraseDups
+  let used : List Nat := if 8 < bits || isInside then [] else b.used runs
   let whole := strideOf width bits * height
   let (planes, reserved, type, intent) : Nat × Nat × Option Nat × Option Nat := match h with
     | .core own => (own.bcPlanes, 0, none, none)

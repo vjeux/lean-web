@@ -4994,6 +4994,218 @@ files = { "iso21496-1.pdf" = "sha256:636e44e700ffa5cc84fcbbb7b57cf7d9f5094bd6362
 hash = "sha256:0a16ea4bddbf73e0aa44bda120e69ad388eef806dc2e5dc4be2ce9b15097d95b"
 license = "ISO's, all rights reserved (\"COPYRIGHT PROTECTED DOCUMENT\")"
 
+# The files of decoders' suites (spec 066 FR10). Where a project has releases and its tests have grown since the last one, a version is the newest commit of the day it is named for.
+[bmpsuite]
+title = "BMP Suite, 91 bitmaps: good ones, questionable ones and bad ones, with a picture of what most of them show"
+used-by = ["conformance images/bmp"]
+latest = { page = "https://entropymine.com/jason/bmpsuite/", pattern = "releases/bmpsuite-{version}.zip" }
+
+[bmpsuite.versions."2.8"]
+archives = { suite = "https://entropymine.com/jason/bmpsuite/releases/bmpsuite-2.8.zip" }
+hash = "sha256:e1ea6f905dbcc6067184ef9b2e5b82e656b4d3f6439d1a2b20879e3467aaea8a"
+license = "its images are in the public domain, but for the ICC profiles in some; the program that makes them is GPL-3.0-or-later (`readme.txt`)"
+
+[firefox-images]
+title = "The images of Firefox's own tests, and the lists that say which picture each one shows"
+used-by = ["conformance images/bmp", "conformance images/jpeg", "conformance images/png", "conformance images/gif", "conformance images/webp", "conformance images/avif", "conformance images/jxl"]
+latest = { fixed = "the version of the Firefox above" }
+
+[firefox-images.versions."162.0.2"]
+git = "https://github.com/mozilla-firefox/firefox"
+commit = "240969af5975604545e2a230c17bcb3868808f45"
+paths = ["LICENSE", "image/test"]
+hash = "sha256:d7f451ff76a034d31386a490edbd43e32169f1b7f127faa85a5a45fdaacf2120"
+license = "MPL-2.0 or the public domain, as their files say"
+
+[chromium-images]
+title = "The images of Blink's tests"
+used-by = ["conformance images/avif", "conformance images/jxl"]
+latest = { fixed = "the version of the Chromium above" }
+
+[chromium-images.versions."159.0.8154.112"]
+git = "https://github.com/chromium/chromium"
+commit = "320e043c27115e490236803d38a3bac84239eff5"
+paths = ["LICENSE", "third_party/blink/web_tests/images/resources"]
+hash = "sha256:be70c1e002359e78a1dd7622b12b6203aed5f123f2aa2214d22f1f84ad724ee9"
+license = "BSD-3-Clause (LICENSE)"
+
+[wpt-images]
+title = "The images of web-platform-tests"
+used-by = ["conformance images/avif", "conformance images/jxl"]
+latest = { head = "https://github.com/web-platform-tests/wpt" }
+
+[wpt-images.versions.2026-12-28]
+git = "https://github.com/web-platform-tests/wpt"
+commit = "66e15b9aa6c1b32b58fcc693237ea83a25262b27"
+paths = ["LICENSE.md", "avif", "images", "jpegxl", "webcodecs"]
+hash = "sha256:dc91c8452e49fa3802ec392499f93edb1d0aa63dd6b4b59570d9da7602ed41b9"
+license = "BSD-3-Clause (LICENSE.md)"
+
+[wuffs-images]
+title = "The images of Wuffs, with a sum of the pixels that it decodes each to, of BMP Suite's and PngSuite's as well"
+used-by = ["conformance images/bmp", "conformance images/png", "conformance images/gif", "conformance images/webp"]
+latest = { head = "https://github.com/google/wuffs" }
+
+[wuffs-images.versions.2026-12-30]
+git = "https://github.com/google/wuffs"
+commit = "1dc7f334b42bf9374489086e90bdd6fa4d018913"
+paths = ["LICENSE", "LICENSE-APACHE", "LICENSE-MIT", "doc/spec/nie-spec.md", "example/convert-to-nia", "test/3pdata", "test/data", "test/nia-checksums-of-data.txt"]
+hash = "sha256:5d1920bca085028ffb4bbf49ceefac4c786f59b1c25ad3d9e42d17169527e24f"
+license = "Apache-2.0 or MIT (LICENSE)"
+
+[image-rs-tests]
+title = "The images of the crate `image`, with the picture that each decodes to"
+used-by = ["conformance images/bmp", "conformance images/jpeg", "conformance images/gif", "conformance images/webp"]
+latest = { head = "https://github.com/image-rs/image" }
+
+[image-rs-tests.versions.2026-12-28]
+git = "https://github.com/image-rs/image"
+commit = "4da0cb2d131d0497809edd8aab857403cae86aca"
+paths = [
+  "LICENSE-APACHE", "LICENSE-MIT", "tests/bad", "tests/images/bmp", "tests/images/gif", "tests/images/ico", "tests/images/jpg", "tests/images/png", "tests/images/webp",
+  "tests/reference/bmp", "tests/reference/gif", "tests/reference/ico", "tests/reference/jpg", "tests/reference/png", "tests/reference/webp", "tests/regression/ico",
+]
+hash = "sha256:213747e6951e3af1e05882f2fe746e00fbc2946690dc3d1914863cd9dca1051f"
+license = "MIT or Apache-2.0 (LICENSE-MIT, LICENSE-APACHE)"
+
+[jpeg-decoder-tests]
+title = "The images of the crate `jpeg-decoder`, with the picture that each decodes to"
+used-by = ["conformance images/jpeg"]
+latest = { head = "https://github.com/image-rs/jpeg-decoder" }
+
+[jpeg-decoder-tests.versions.2025-06-21]
+git = "https://github.com/image-rs/jpeg-decoder"
+commit = "eb2d7c0f6a2d0298aba7a7f8b9ca1440353e8f8c"
+paths = ["LICENSE-APACHE", "LICENSE-MIT", "tests"]
+hash = "sha256:51c1d297805f6868cfde1bddc6987fa927c4c9e5c13a8fda5377f452245a86c1"
+license = "MIT or Apache-2.0 (LICENSE-MIT, LICENSE-APACHE)"
+
+[libjpeg-turbo-tests]
+title = "The images of libjpeg-turbo's own tests, with the MD5 of what its programs write for them"
+used-by = ["conformance images/jpeg"]
+latest = { head = "https://github.com/libjpeg-turbo/libjpeg-turbo" }
+
+[libjpeg-turbo-tests.versions.2026-12-15]
+git = "https://github.com/libjpeg-turbo/libjpeg-turbo"
+commit = "1c00544ba99ec151c3f4aa3c93c099f9079950cc"
+paths = ["CMakeLists.txt", "LICENSE.md", "README.ijg", "testimages"]
+hash = "sha256:4f2e2a4dfab282e091567c4155434a34be28881de229264626a065d1f00afdeb"
+license = "IJG AND BSD-3-Clause (LICENSE.md)"
+
+[exif-orientation-examples]
+title = "18 photographs, one for each orientation that Exif has, lying and standing"
+used-by = ["conformance images/jpeg"]
+latest = { head = "https://github.com/recurser/exif-orientation-examples" }
+
+[exif-orientation-examples.versions.2021-10-23]
+git = "https://github.com/recurser/exif-orientation-examples"
+commit = "219294e144531b0c01247913cb58b6f5531b5081"
+hash = "sha256:64d86e6e9c39ba98ccc16234030d071549844ad0c94665f62693fcf739141819"
+license = "MIT (LICENSE)"
+
+[pngsuite]
+title = "PngSuite of July 19 2017, 176 files, in a repository that has the pixels of most as lists of numbers. Its author's own server has no HTTPS; the files are the same as there, byte by byte"
+used-by = ["conformance images/png"]
+latest = { fixed = "the last version, of July 19 2017" }
+
+[pngsuite.versions.2017-07-19]
+git = "https://github.com/lunapaint/pngsuite"
+commit = "8cd768dd0d0063195174d0d01cacbd5a7d1e5605"
+paths = ["LICENSE", "PngSuite.README", "PngSuite.png", "json", "png"]
+hash = "sha256:3d1a5d239024e3b68f1c467dfbf03b589ed916b373b36a0f8aaf9a77656f3ba4"
+license = "free for any purpose (LICENSE)"
+
+[libpng-tests]
+title = "The images of libpng's own tests: every kind of image with every way to say its colors, bad palettes, and files that made a program end"
+used-by = ["conformance images/png"]
+latest = { head = "https://github.com/pnggroup/libpng" }
+
+[libpng-tests.versions.2026-12-18]
+git = "https://github.com/pnggroup/libpng"
+commit = "cd08bc1a156bbea2a981977936c7405d985a06f6"
+paths = ["LICENSE.md", "contrib/pngsuite", "contrib/testpngs"]
+hash = "sha256:2dd007e289f56af0cf77b377d5d5121e422814d1cf378f1e8570e41450a13ef7"
+license = "libpng-2.0 (LICENSE.md)"
+
+[libwebp-test-data]
+title = "The test data of libwebp: 131 files, each with the MD5 of what `dwebp` writes for it"
+used-by = ["conformance images/webp"]
+latest = { head = "https://github.com/webmproject/libwebp-test-data" }
+
+[libwebp-test-data.versions.2025-08-26]
+git = "https://github.com/webmproject/libwebp-test-data"
+commit = "06ddd96e276c2c638a72d39d3c0f340afd61978c"
+hash = "sha256:b87286d2b9bbd7b48f22eb41b75465e87114c6bb9cd1e3351860b0c9289c0566"
+license = "the repository names none"
+
+[av1-avif-files]
+title = "The test files of the AV1 Image File Format, from those who wrote encoders of it, some with a picture beside them"
+used-by = ["conformance images/avif"]
+latest = { head = "https://github.com/AOMediaCodec/av1-avif" }
+
+[av1-avif-files.versions.2025-12-07]
+git = "https://github.com/AOMediaCodec/av1-avif"
+commit = "bf4c18d1f3971069b75e87d6ee469790589f4f09"
+paths = ["LICENSE", "testFiles"]
+hash = "sha256:a2fb559936f60ea72298d86a03efa52893150182eae472d7763b7474b98a4483"
+license = "what each folder of `testFiles` says"
+
+[libavif-tests]
+title = "The images of libavif's own tests"
+used-by = ["conformance images/avif"]
+latest = { head = "https://github.com/AOMediaCodec/libavif" }
+
+[libavif-tests.versions.2026-12-30]
+git = "https://github.com/AOMediaCodec/libavif"
+commit = "32150627f2fa8dc3215e492c20d9e90836489cbe"
+paths = ["LICENSE", "tests/data"]
+hash = "sha256:8b5cb00d1d49caed28c0118ca5727b5d382388601aac427f5eb5a6182376e1b4"
+license = "BSD-2-Clause (LICENSE)"
+
+[jxl-conformance]
+title = "The conformance suite of JPEG XL: its 27 codestreams, how far a decoder may be from each, their exact pictures and the JPEG files that three were packed from"
+used-by = ["conformance images/jxl"]
+latest = { head = "https://github.com/libjxl/conformance" }
+
+# The repository names what is large by its SHA-256 (`testcases/*/test.json`), and a bucket has it by that name.
+[jxl-conformance.versions.2026-09-05.files]
+"alpha_nonpremultiplied.npy" = "https://storage.googleapis.com/jxl-conformance/objects/cad070b944d8aff6b7865c211e44bc469b08addf5b4a19d11fdc4ef2f7494d1b"
+"alpha_premultiplied.npy" = "https://storage.googleapis.com/jxl-conformance/objects/073c1d942ba408f94f6c0aed2fef3d442574899901c616afa060dbd8044bbdb9"
+"alpha_triangles.npy" = "https://storage.googleapis.com/jxl-conformance/objects/1d8471e3b7f0768f408b5e5bf5fee0de49ad6886d846712b1aaa702379722e2b"
+"animation_icos4d.npy" = "https://storage.googleapis.com/jxl-conformance/objects/77a060cfa0d4df183255424e13e4f41a90b3edcea1248e3f22a3b7fcafe89e49"
+"animation_newtons_cradle.npy" = "https://storage.googleapis.com/jxl-conformance/objects/4309286cd22fa4008db3dcceee6a72a806c9291bd7e035cf555f3b470d0693d8"
+"animation_spline.npy" = "https://storage.googleapis.com/jxl-conformance/objects/a571c5cbba58affeeb43c44c13f81e2b1962727eb9d4e017e4f25d95c7388f10"
+"bench_oriented_brg.jpg" = "https://storage.googleapis.com/jxl-conformance/objects/cad665c67d74e3e5cf775ef618c73b0e70dfece33db7dbe0130bc889f2214e1b"
+"bench_oriented_brg.npy" = "https://storage.googleapis.com/jxl-conformance/objects/eac8c30907e41e53a73a0c002bc39e998e0ceb021bd523f5bff4580b455579e6"
+"bicycles.npy" = "https://storage.googleapis.com/jxl-conformance/objects/6f71d8ca122872e7d850b672e7fb46b818c2dfddacd00b3934fe70aa8e0b327e"
+"bike.npy" = "https://storage.googleapis.com/jxl-conformance/objects/815c89d1fe0bf67b6a1c8139d0af86b6e3f11d55c5a0ed9396256fb05744469e"
+"blendmodes.npy" = "https://storage.googleapis.com/jxl-conformance/objects/6ef265631818f313a70cb23788d1185408ce07243db8d5940553e7ea7467b786"
+"cafe.jpg" = "https://storage.googleapis.com/jxl-conformance/objects/b6f6e4f820ac69234184434e5b77156401fb782bb46b96e26255ff51be1ec290"
+"cafe.npy" = "https://storage.googleapis.com/jxl-conformance/objects/4aaea4e1bda3771e62643fcdf2003ffe6048ee2870c93f67d34d6cc16cb7da4b"
+"cmyk_layers.npy" = "https://storage.googleapis.com/jxl-conformance/objects/a01913d4e4b1a89bd96e5de82a5dfb9925c7827ee6380ad60c0b1c4becb53880"
+"delta_palette.npy" = "https://storage.googleapis.com/jxl-conformance/objects/952b9e16aa0ae23df38c6b358cb4835b5f9479838f6855b96845ea54b0528c1f"
+"grayscale.npy" = "https://storage.googleapis.com/jxl-conformance/objects/59162e158e042dc44710eb4d334cea78135399613461079582d963fe79251b68"
+"grayscale_jpeg.jpg" = "https://storage.googleapis.com/jxl-conformance/objects/a170600cc02b2b029dc79c5ee72dbf9107e8de5a64f1d8b1732c759e09a3d41d"
+"grayscale_jpeg.npy" = "https://storage.googleapis.com/jxl-conformance/objects/c0b86989e287649b944f1734ce182d1c1ac0caebf12cec7d487d9793f51f5b8f"
+"grayscale_public_university.npy" = "https://storage.googleapis.com/jxl-conformance/objects/851abd36b93948cfaeabeb65c8bb8727ebca4bb1d2697bce73461e05ccf24c1e"
+"lossless_pfm.npy" = "https://storage.googleapis.com/jxl-conformance/objects/1eac3ced5c60ef8a3a602f54c6a9d28162dfee51cd85b8dd7e52f6e3212bbb52"
+"lz77_flower.npy" = "https://storage.googleapis.com/jxl-conformance/objects/953d3ada476e3218653834c9addc9c16bb6f9f03b18be1be8a85c07a596ea32d"
+"noise.npy" = "https://storage.googleapis.com/jxl-conformance/objects/b7bb25b911ab5f4b9a6a6da9c220c9ea738de685f9df25eb860e6bbe1302237d"
+"opsin_inverse.npy" = "https://storage.googleapis.com/jxl-conformance/objects/a3142a144c112160b8e5a12eb17723fa5fe0cfeb00577e4fb59a5f6cea126a9b"
+"patches.npy" = "https://storage.googleapis.com/jxl-conformance/objects/7f1309014d9c30efe4342a0e0a46767967b756fdfdc393e2e702edea4b1fd0bd"
+"patches_lossless.npy" = "https://storage.googleapis.com/jxl-conformance/objects/806201a2c99d27a54c400134b3db7bfc57476f9bc0775e59eea802d28aba75de"
+"progressive.npy" = "https://storage.googleapis.com/jxl-conformance/objects/5a9d25412e2393ee11632942b4b683cda3f838dd72ab2550cfffc8f34d69c852"
+"spot.npy" = "https://storage.googleapis.com/jxl-conformance/objects/82de72e756db992792b8e3eb5eac5194ef83e9ab4dc03e846492fbedde7b58da"
+"sunset_logo.npy" = "https://storage.googleapis.com/jxl-conformance/objects/bf1c1d5626ced3746df867cf3e3a25f3d17512c2e837b5e3a04743660e42ad81"
+"upsampling.npy" = "https://storage.googleapis.com/jxl-conformance/objects/9b83952c4bba9dc93fd5c5c49e27eab29301e848bf70dceccfec96b48d3ab975"
+
+[jxl-conformance.versions.2026-09-05]
+git = "https://github.com/libjxl/conformance"
+commit = "b1d0f990b03e57bf6d137c365cd5dc8b470b9191"
+paths = ["LICENSE", "testcases"]
+hash = "sha256:d32238591865fdc7bfb50512953b6db33102396763444c9e08491aad0c07995f"
+license = "BSD-3-Clause (LICENSE)"
+
 [iso14496-1]
 title = "ISO/IEC 14496-1:2026, Coding of audio-visual objects — Part 1: Systems"
 used-by = ["coverage"]

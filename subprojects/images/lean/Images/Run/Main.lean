@@ -1,17 +1,21 @@
 import Images.Jpeg.Files
 import Images.Jpeg.Libjpeg.Shown
 import Images.Webp.Decode
-import Images.Ico.File
+import Images.Bmp.Browser
+import Images.Bmp.Check
 import Crypto.Hash.Function
 import Protocol.Batch
 
 /-!
 # Images, decoded, for the suites (spec 066 FR10)
 
-`lean-web-images` answers a line of JSON for each line of JSON. `{"format": "jpeg", "data": "<hexadecimal digits>"}` asks for an image, and may say
+`lean-web-images` answers a line of JSON for each line of JSON. `{"format": "jpeg", "file": "<path>"}` asks for an image, or with `"data": "<hexadecimal digits>"` in the place of the path, and may say
 
-* `"profile": "browser"`, for what browsers show of it, by libjpeg-turbo's rules, in the place of what the text says;
+* `"profile": "browser"`, for what browsers show of a JPEG file, by libjpeg-turbo's rules, or of a WebP file, in the place of what the text says, and for a bitmap or an icon `"chromium"`, `"firefox"` or `"webkit"`, for the picture that a
+  page has of it there;
 * `"side"` and `"pixels"`, the largest image that is decoded (FR9);
+* `"to": "<path>"`, for a file with the pixels of a bitmap, or of all pictures of an icon or a cursor, each as red, green, blue and alpha;
+* `"rules": true`, for the rules of Microsoft's pages that a bitmap or an icon breaks, `"problems"`;
 * `"samples": <bytes>`, by the text, for the samples of each component as hexadecimal digits, if it has no more bytes of them.
 
 The answer has `"ended"`, `done` or the name of what stopped it, and then `"profile"`, `"width"`, `"height"` and `"bits"` for a sample. By the text it has also `"process"`, `"arithmetic"`, `"problems"`, `"whole"`, whether the end
@@ -33,6 +37,11 @@ def nameOf {α : Type} [Repr α] (a : α) : String :=
     let last := (word.splitOn ".").getLastD word
     String.ofList (last.toList.filter fun c => c ≠ '(' && c ≠ ')')
   " ".intercalate words
+
+/-- What is said of a file, and the pixels of its pictures, one after the other. -/
+structure Said where
+  json : Json
+  bytes : ByteArray := .empty
 
 namespace Jpeg
 
@@ -93,35 +102,71 @@ namespace Bmp
 
 open Images.Bmp
 
-def shownOf (p : Picture) : List (String × Json) :=
-  [("ended", .str "done"), ("width", .num p.width), ("height", .num p.height), ("md5", .str (sum (Webp.bytesOf { width := p.width, height := p.height, pixels := p.pixels })))]
+/-- A picture. Its sum is only for who does not get the pixels. -/
+def shownOf (hasSum : Bool) (p : Picture) : Said :=
+  let bytes := Webp.bytesOf { width := p.width, height := p.height, pixels := p.pixels }
+  { json := .obj ([("ended", .str "done"), ("width", .num p.width), ("height", .num p.height)] ++ if hasSum then [("md5", .str (sum bytes))] else []), bytes }
 
 /-- What a bitmap file shows. -/
-def shown (data : ByteArray) (limits : Limits) : Json := match picture data limits with
-  | .error why => .obj [("ended", .str (nameOf why))]
-  | .ok p => .obj (shownOf p)
+def shown (hasSum : Bool) (limits : Limits) (data : ByteArray) : Said := match picture data limits with
+  | .error why => { json := .obj [("ended", .str (nameOf why))] }
+  | .ok p => shownOf hasSum p
+
+/-- The same with which rules the file breaks, by their names. -/
+def Said.breaking {α : Type} [Repr α] (own : Said) (rules : List α) : Said := match own.json with
+  | .obj members => { own with json := .obj (members ++ [("problems", .arr (rules.map (.str <| nameOf ·)))]) }
+  | _ => own
+
+/-- A browser by its name. -/
+def profile (name : String) : Except String Browser.Profile := match name with
+  | "chromium" => .ok .chromium
+  | "firefox" => .ok .firefox
+  | "webkit" => .ok .webkit
+  | other => .error s!"no profile `{other}`"
+
+/-- What a page has of a file. -/
+def onPage (hasSum : Bool) (show_ : ByteArray → Option Picture) (data : ByteArray) : Said := (show_ data).elim { json := .obj [("ended", .str "refused")] } (shownOf hasSum)
 
 /-- What each entry of an icon or cursor file shows. -/
-def icons (data : ByteArray) (limits : Limits) : Json := match Ico.read data with
-  | .error why => .obj [("ended", .str (nameOf why))]
-  | .ok f => .obj [("ended", .str "done"), ("entries", .arr (f.entries.toList.map fun e => match Ico.picture (f.bytes e) limits with
-    | .error why => .obj [("ended", .str (nameOf why))]
-    | .ok p => .obj (shownOf p)))]
+def icons (hasSum : Bool) (limits : Limits) (data : ByteArray) : Said := match Ico.read data with
+  | .error why => { json := .obj [("ended", .str (nameOf why))] }
+  | .ok f =>
+    let all : List Said := f.entries.toList.map fun e => match Ico.picture (f.bytes e) limits with
+      | .error why => { json := .obj [("ended", .str (nameOf why))] }
+      | .ok p => shownOf hasSum p
+    { json := .obj [("ended", .str "done"), ("entries", .arr (all.map (·.json)))], bytes := all.foldl (fun out one => out ++ one.bytes) .empty }
 
 end Bmp
 
-def answer (request : Json) : Except String (IO Json) := do
-  let data ← request.get "data" Json.hex?
+/-- What is said of the bytes of a file, by what the request asks. -/
+def sayer (request : Json) : Except String (ByteArray → Said) := do
   let limits : Limits := { side := ← request.getD "side" (Option.map some ∘ Json.nat?) none, pixels := ← request.getD "pixels" (Option.map some ∘ Json.nat?) none }
   let most ← request.getD "samples" Json.nat? 0
+  let ofBitmaps := if limits = {} then Images.Bmp.usual else limits
+  let asksRules ← request.getD "rules" Json.bool? false
+  let hasSum := (← request.getD "to" (Option.map some ∘ Json.str?) none).isNone
   match ← request.get "format" Json.str?, ← request.getD "profile" Json.str? "text" with
-  | "jpeg", "text" => return pure (Jpeg.byText data limits most)
-  | "jpeg", "browser" => return pure (Jpeg.inBrowsers data limits)
+  | "jpeg", "text" => return fun data => { json := Jpeg.byText data limits most }
+  | "jpeg", "browser" => return fun data => { json := Jpeg.inBrowsers data limits }
   | "jpeg", other => throw s!"no profile `{other}`"
-  | "bmp", _ => return pure (Bmp.shown data (if limits = {} then Images.Bmp.usual else limits))
-  | "ico", _ => return pure (Bmp.icons data (if limits = {} then Images.Bmp.usual else limits))
-  | "webp", profile => return pure (Webp.shown data limits (profile = "browser"))
+  | "bmp", "text" => return fun data => Bmp.Said.breaking (Bmp.shown hasSum ofBitmaps data) (if asksRules then ((Images.Bmp.problems data).toOption.getD []) else [])
+  | "ico", "text" => return fun data => Bmp.Said.breaking (Bmp.icons hasSum ofBitmaps data) (if asksRules then ((Images.Ico.read data).toOption.map (·.problems ofBitmaps)).getD [] else [])
+  | "bmp", name => return Bmp.onPage hasSum (← Bmp.profile name).bitmap?
+  | "ico", name => return Bmp.onPage hasSum ((← Bmp.profile name).icon? · ofBitmaps)
+  | "webp", profile => return fun data => { json := Webp.shown data limits (profile = "browser") }
   | other, _ => throw s!"no format `{other}`"
+
+def answer (request : Json) : Except String (IO Json) := do
+  let say ← sayer request
+  let named (name : String) : Except String (Option String) := request.getD name (Option.map some ∘ Json.str?) none
+  let to ← named "to"
+  let data : IO ByteArray ← match ← named "file" with
+    | some path => pure (IO.FS.readBinFile path)
+    | none => pure <$> request.get "data" Json.hex?
+  return do
+    let own := say (← data)
+    if let some path := to then IO.FS.writeBinFile path own.bytes
+    return own.json
 
 end Images.Run
 

@@ -1,3 +1,4 @@
+import Images.Bmp.Browser
 import Images.Bmp.Check
 import Images.Bmp.Encode
 import Images.Gen.Bmp.Examples
@@ -101,6 +102,15 @@ def files_can_be_cut : Bool :=
       -- 2^62 pixels, asked for by 54 bytes.
       (match Bmp.picture (Raster.littleEndianBytes (Raster.littleEndianBytes (data.extract 0 18) 4 (2 ^ 31 - 1)) 4 (2 ^ 31 - 1) ++ data.extract 26 54) with | .error (.limit .pixels) => true | _ => false)
 #guard files_can_be_cut
+
+/-- spec 066 FR9: a header that says 2^62 pixels takes no more time or memory than the bytes behind it, in what `problems` looks at as well. -/
+def many_pixels_cost_nothing : Bool :=
+  let of (plan : Plan) : Option (List Problem) := do
+    let data ← (picture 21 9 16).file? plan
+    let many := Raster.littleEndianBytes (Raster.littleEndianBytes (data.extract 0 18) 4 (2 ^ 31 - 1)) 4 (2 ^ 31 - 1) ++ data.extract 26 data.size
+    (problems many).toOption
+  of { bits := 24 } = some [.imageSize 576, .cut] && of { bits := 4 } = some [.imageSize 108, .cut] && of { bits := 4, compression := .BI_RLE4 } = some []
+#guard many_pixels_cost_nothing
 
 /-- The bytes of a file with other ones from byte `i` on. -/
 def with_ (data : ByteArray) (i : Nat) (bytes : List UInt8) : ByteArray := data.extract 0 i ++ ⟨bytes.toArray⟩ ++ data.extract (i + bytes.length) data.size
@@ -229,8 +239,77 @@ def icons_break_rules : Bool :=
   | some data, some core =>
     let of (i : Nat) (byte : UInt8) : Option (List Ico.Problem) := (Ico.read (Compression.setByte data i byte)).toOption.map (·.problems)
     of 0 0 = some [] && of 8 5 = some [.colorCount 0 5] && of 9 1 = some [.reserved 0] && of 6 14 = some [.size 0] && of 7 0 = some [.size 0] && (of 21 1).map (·.head?) = some (some (.place 0)) && (of 18 6).map (·.head?) = some (some (.place 0)) &&
+      -- 40 bytes for the header, 8 for the table, and 28 for each of the rows and the mask.
+      of 14 103 = some [.cut 0] && of 14 104 = some [] &&
       (match Ico.picture core with | .error (.bitmap (.file (.header 12))) => true | _ => false)
   | _, _ => false
 #guard icons_break_rules
+
+/-! ## What browsers show -/
+
+open Images.Bmp.Browser (Profile)
+
+/-- What each of the three shows: Chromium, Firefox and WebKit. -/
+def seen (data : ByteArray) : List (Option (List UInt32)) := [Profile.chromium, .firefox, .webkit].map fun p => (p.bitmap? data).map (·.pixels.toList)
+
+/-- Numbers with 32 bits as bytes, the lowest one first. -/
+def words (all : List Nat) : ByteArray := all.foldl (Raster.littleEndianBytes · 4 ·) .empty
+
+/-- A file with a header of so many bytes for a picture of 2 pixels by 1, and what stands behind the header. -/
+def small (size bits compression : Nat) (rest pixels : ByteArray) (height : Nat := 1) : ByteArray :=
+  let header := words [size, 2, height, 1 + bits * 65536, compression, 0, 0, 0, 0, 0] ++ rest
+  "BM".toUTF8 ++ words [14 + header.size + pixels.size, 0, 14 + header.size] ++ header ++ pixels
+
+/-- spec 066 FR6, FR15: headers of 52 and 56 bytes have masks, which WebKit does not know. Four masks behind the first header, 2 bits for a pixel and the number of `BI_JPEG` for runs of whole colors are Chromium's, the last one with a header of OS/2, which has 64 bytes. -/
+def browsers_read_more_headers : Bool :=
+  let pixels := words [0x80010203, 0x00040506]
+  let masks := words [0xff0000, 0xff00, 0xff]
+  let (opaque_, clear) : List UInt32 × List UInt32 := ([0xff010203, 0xff040506], [0x80010203, 0x00040506])
+  seen (small 52 32 3 masks pixels) = [some opaque_, some opaque_, none] && seen (small 56 32 3 (masks ++ words [0xff000000]) pixels) = [some clear, some clear, none] &&
+    seen (small 40 32 6 (masks ++ words [0xff000000]) pixels) = [some clear, none, none] && seen (small 40 2 0 (words [1, 2, 3, 4]) (words [0x60])) = [some [0xff000002, 0xff000003], none, none] &&
+    -- Two pixels in red, and the end.
+    seen (small 64 24 4 (words [0, 0, 0, 0, 0, 0]) ⟨#[2, 0, 0, 255, 0, 1]⟩) = [some [0xffff0000, 0xffff0000], none, some [0xffff0000, 0xffff0000]] &&
+    -- 41 bytes are no size for a header but in Firefox.
+    seen (small 41 24 0 ⟨#[0]⟩ pixels) = [none, some [0xff010203, 0xff050680], none]
+#guard browsers_read_more_headers
+
+/-- spec 066 FR6, FR15: 9 of 31 is 74.03 of 255; its bits again and again are 01001010, and with zeros behind them 01001000. Alpha values that are all 0 are none in WebKit, and with the first other one all pixels before it are gone. -/
+def browsers_round_in_three_ways : Bool :=
+  let v5 (alpha : Nat) (pixels : ByteArray) : ByteArray :=
+    let b := small 124 32 3 (words [0xff0000, 0xff00, 0xff, alpha, 0x73524742] ++ ⟨.replicate 64 0⟩) pixels
+    b
+  seen (small 40 16 0 .empty (words [9 ||| 31 * 1024])) = [some [0xffff004a, 0xff000000], some [0xffff004a, 0xff000000], some [0xfff80048, 0xff000000]] &&
+    seen (small 40 16 0 .empty (words [3])) = [some [0xff000019, 0xff000000], some [0xff000018, 0xff000000], some [0xff000018, 0xff000000]] &&
+    seen (v5 0xff000000 (words [0x00010203, 0x00040506])) = [some [0x00010203, 0x00040506], some [0x00010203, 0x00040506], some [0xff010203, 0xff040506]] &&
+    seen (v5 0xff000000 (words [0x00010203, 0x80040506])) = [some [0x00010203, 0x80040506], some [0x00010203, 0x80040506], some [0, 0x80040506]]
+#guard browsers_round_in_three_ways
+
+/-- spec 066 FR6, FR9, FR15: a row that is missing is clear, clear and black; an index without a color is black but in WebKit, where the picture ends; pixels that no run has are black in Chromium, and clear in the others; and three pixels that stand as they are where there is
+room for two are cut in Chromium, and end the picture in the others. -/
+def browsers_end_pictures_in_three_ways : Bool :=
+  let table := words (0x00ff0000 :: 0x0000ff00 :: List.replicate 254 0)
+  let runs (bytes : Array UInt8) (height : Nat) : ByteArray := small 40 8 1 table ⟨bytes⟩ height
+  let (red, green, black) : UInt32 × UInt32 × UInt32 := (0xffff0000, 0xff00ff00, 0xff000000)
+  seen (small 40 24 0 .empty ⟨#[0, 0, 255, 0, 255, 0, 0, 0]⟩ 2) = [some [0, 0, red, green], some [black, black, red, green], some [0, 0, red, green]] &&
+    seen ((small 40 8 0 (words [0x00ff0000]) ⟨#[0, 1, 0, 0]⟩).extract 0 46 ++ words [1, 0] ++ words [0x00ff0000] ++ ⟨#[0, 1, 0, 0]⟩) = [some [red, black], some [red, black], some [red, 0]] &&
+    seen (runs #[1, 0, 0, 1] 1) = [some [red, black], some [red, black], some [red, 0]] && seen (runs #[1, 0, 0, 0, 0, 1] 1) = [some [red, black], some [red, 0], some [red, 0]] &&
+    seen (runs #[0, 3, 0, 1, 1, 0, 0, 1] 1) = [some [red, green], some [black, black], some [0, 0]]
+#guard browsers_end_pictures_in_three_ways
+
+/-- spec 066 FR6, FR15: the largest entry is an icon's picture; of two as large Chromium and WebKit take the one with more bits, and Firefox the last one that has no fewer. An entry whose picture has another size than it says has a clear one of the size that it says, but where two have
+the same size Firefox looks for itself. -/
+def browsers_choose_an_entry : Bool :=
+  let plain (width height : Nat) (color : UInt32) : Picture := { width, height, pixels := .replicate (width * height) color }
+  let of (pictures : List Picture) (change : ByteArray → ByteArray := id) : List (Option (Nat × Nat × UInt32)) := match Ico.write .icon (pictures.map fun p => (p, 1, 32)) 32 with
+    | none => []
+    | some data => [Profile.chromium, .firefox, .webkit].map fun p => (p.icon? (change data)).map fun q => (q.width, q.height, q.pixels[0]!)
+  let (red, green) : UInt32 × UInt32 := (0xffff0000, 0xff00ff00)
+  let all (p : Nat × Nat × UInt32) := List.replicate 3 (some p)
+  of [plain 4 4 red, plain 8 8 green] = all (8, 8, green) && of [plain 8 8 red, plain 4 4 green] = all (8, 8, red) &&
+    of [plain 8 8 red, plain 8 8 green] = [some (8, 8, red), some (8, 8, green), some (8, 8, red)] &&
+    -- The width that an entry says is at its first byte.
+    of [plain 4 4 red] (with_ · 6 [9]) = all (9, 4, 0) && of [plain 4 4 red, plain 4 4 green] (with_ · 6 [9]) = [some (9, 4, 0), some (9, 4, 0), some (9, 4, 0)] &&
+    of [plain 4 4 red, plain 2 2 green] (with_ · 22 [4, 4]) = [some (4, 4, red), some (4, 4, red), some (4, 4, red)] && of [plain 4 4 red] (·.extract 0 21) = [none, none, none]
+#guard browsers_choose_an_entry
 
 end Images.BmpTest

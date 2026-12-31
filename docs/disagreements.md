@@ -556,6 +556,19 @@ What browsers do otherwise than the text (June 24 2025). Seen in Chromium 159.0.
 |---|---|---|---|
 | – | An index that the palette has no color for is a pixel in opaque black, which is “now required by this specification” (§13.1) | Chromium shows the last color of the palette, in an image and in a frame of an animation. Firefox and WebKit do as the text says | |
 
+## Microsoft's pages on bitmaps, icons and cursors
+
+What browsers do otherwise than the pages on `wingdi.h` and on resource files. Seen in Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413 on Dec 31 2026 with the 398 files of the suite `images/bmp`, and read in their sources; `Images.Bmp.Browser` has all rules of the three. What the pages leave open is in [open points](open-points.md#image-formats).
+
+| Case | What the text says | What they do | Not yet here |
+|---|---|---|---|
+| – | the pixels can be a JPEG or a PNG file (*BITMAPINFOHEADER*, `BI_JPEG` and `BI_PNG`) | none of the three shows such a bitmap. With 24 bits Chromium and WebKit take the number of `BI_JPEG` for runs of whole colors, which OS/2 had; Chromium only with a header of OS/2 | |
+| – | a bitmap whose first row is the topmost one can't be compressed (*BITMAPINFOHEADER*) | Chromium and Firefox show it, and WebKit does not | |
+| – | a pixel has 0, 1, 4, 8, 16, 24 or 32 bits (*BITMAPINFOHEADER*) | Chromium also shows bitmaps with 2 | |
+| – | there are six numbers for a compression (*BITMAPINFOHEADER*) | Chromium also knows 6, with which four masks stand behind the header, the last one for alpha | |
+| – | coordinates of three colors and three exponents, or a profile, say what the numbers mean (*BITMAPV4HEADER*, *BITMAPV5HEADER*) | Firefox goes by both, Chromium by a profile, and in an icon by both, and WebKit by neither. Chromium shows no bitmap whose profile is not in the file. None of them looks for one in another file | all three: no profile gives colors yet (spec 065 FR14), so a picture has the numbers of the file |
+| – | an entry of an icon says how many bytes its picture has (*RESDIR*) | Chromium and WebKit don't look at that, and read on up to the end of the file | |
+
 ## AVIF, with HEIF and MIAF
 
 What browsers do otherwise than AVIF 1.2, ISO/IEC 23008-12 (HEIF) and ISO/IEC 23000-22 (MIAF), and than ISO/IEC 14496-12, whose boxes they have. Seen in Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413 on Dec 30 and 31 2026. A program of ours wrote 426 files, each with one feature; `tests/profiles/heif/features.txt` says what each asks, and the file of a browser beside it what an image element showed, with the frames of `ImageDecoder` for sequences. A case is the first file that shows it, and other numbers are other files. Half of them, 213, are in all three what they are here. `Heif.Profile.text` does what the texts say, and a profile of a browser is still to be written. What a text leaves open is among the [open points](open-points.md#image-formats).

@@ -1,0 +1,26 @@
+[package]
+name = "images-tests"
+description = "The suites of images: files of others, each with what it shows by whoever made it (spec 066 FR10)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+# Bitmaps, icons and cursors.
+[package.metadata.suites.bmp]
+runner = "lean-web-images"
+inputs = ["bmpsuite", "firefox-images", "image-rs-tests", "wuffs-images"]
+seconds = 60
+megabytes = 4096
+
+[dependencies]
+anyhow.workspace = true
+conformance.workspace = true
+flate2.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+
+[lints]
+workspace = true
