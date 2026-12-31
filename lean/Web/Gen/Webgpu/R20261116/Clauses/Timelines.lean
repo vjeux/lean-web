@@ -830,7 +830,9 @@ def «DepthSliceOfAView» : Alg :=
               .field (.var n%"view") n%"texture",
               .call n%"ItemAt" [.var n%"descriptor", .lit (.string u%"baseArrayLayer")]]),
         .set 0x04 (.field (.var n%"region") n%"slice") (.var n%"slice"),
-        .return_ 0x05
+        .set 0x05 (.field (.var n%"region") n%"format")
+          (.call n%"ItemAt" [.var n%"descriptor", .lit (.string u%"format")]),
+        .return_ 0x06
           (.call n%"AspectOf"
             [
               .call n%"MipLevelOf"

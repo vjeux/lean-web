@@ -6,6 +6,8 @@
 QueueAGlobalTask: IssueSteps, QueueAGlobalTaskForGPUDevice, QueueAnAutomaticExpiryTask
 SetAnEventHandlerIDLAttribute: set GPUDevice.onuncapturederror
 TheColorConvertedBetween: WithTheColorEncodingOf
+TheNaturalHeightOf: ExternalSourceDimensions
+TheNaturalWidthOf: ExternalSourceDimensions
 TheValueOfAnEventHandlerIDLAttribute: get GPUDevice.onuncapturederror
 
 # The slots that the steps of a member read of its object, and those that a definition names and steps read, that no text gives: they need an entry `fields X`, or a run stops there.

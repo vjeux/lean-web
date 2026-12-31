@@ -143,10 +143,12 @@ helper depth-formats: “Aspect-specific format” of the aspect of a subresourc
 
 # The canvas (§21). A bitmap has four components in rows from the top, each a byte or an `f16`.
 
-helper abstract-opdef-get-a-copy-of-the-image-contents-of-a-context: what the texture holds goes to the drawing buffer, which is “the `GPUTexture`'s underlying storage”
+helper abstract-opdef-get-a-copy-of-the-image-contents-of-a-context: what the texture holds goes to the drawing buffer, which is “the `GPUTexture`'s underlying storage”. An invalid texture has no memory, and an image that is too large for the page has no pixels: nothing was drawn there
 
   operation WriteTheTextureToItsDrawingBuffer(texture)
+    if MapHas(texture.[[device]].[[allocations]], texture) is false then return ~unused~
     let drawingBuffer = texture.[[device]].[[drawing buffers]][texture]
+    if drawingBuffer.[[data]] is ~none~ then return ~unused~
     let data = AllocationOf(texture)[0].[[data]]
     let bytes = BytesOfMemory(data, 0, data.[[size]])
     if texture.[[format]] is not "bgra8unorm" then #storeBytes(bytes, drawingBuffer.[[data]], 0)
@@ -169,7 +171,11 @@ helper dom-gpuqueue-copyexternalimagetotexture: “the color-managed color value
       let array = source.[[data]]
       let bytes = #bytesAt(array.[[ViewedArrayBuffer]].[[ArrayBufferData]], array.[[ByteOffset]] + (y * source.[[width]] + x) * size, size)
       return color-managed color { [[components]]: ComponentsOfATexel(bytes, format), [[color space]]: source.[[colorSpace]], [[premultiplied]]: false }
-    let image = TheSourceImageOf(source)
+    return ColorOfThePixelOfABitmap(TheSourceImageOf(source), x, y)
+
+helper dom-gpuqueue-copyexternalimagetotexture: the same for a bitmap, which has its color space and its alpha with it
+
+  operation ColorOfThePixelOfABitmap(image, x, y)
     let format = FormatOfABitmap(image)
     let size = BytesOfATexelBlock(format)
     let components = ComponentsOfATexel(#bytesAt(image.[[data]], (y * image.[[width]] + x) * size, size), format)
@@ -233,7 +239,7 @@ helper dom-gpudevice-importexternaltexture: “converting the current image cont
     let format = FormatOfABitmap(image)
     let size = BytesOfATexelBlock(format)
     for each i in IntegersBetween(0, image.[[width]] * image.[[height]] - 1)
-      let color = ColorManagedColorOfThePixel(image, i modulo image.[[width]], #floor(i / image.[[width]]))
+      let color = ColorOfThePixelOfABitmap(image, i modulo image.[[width]], #floor(i / image.[[width]]))
       #storeBytes(TexelBlockOfTheColor(WithTheColorEncodingOf(color, colorSpace, false), format), image.[[data]], i * size)
     set image.[[color space]] = colorSpace
     set image.[[premultiplied]] = false

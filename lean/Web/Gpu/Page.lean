@@ -3,6 +3,7 @@ import Ecma.Lower.Program
 import Ecma.Machine.Run
 import EcmaEngine.Model
 import EcmaParse.Es2026.Parser
+import Web.Gen.Html.R202607.Program
 import Web.Gen.Infra.R202607.Program
 import Web.Gen.Webgpu.R20261116.Program
 import Web.Gen.Webidl.R202609.Program
@@ -14,7 +15,8 @@ import Web.Laws
 
 The steps of WebGPU (spec 026) make objects of its interfaces, dictionaries with the values that members have by default, promises and tasks. What of this the host of a page gives comes from the
 declarations in the IDL (`TheInterface`, `TheIDLType`) and from HTML's event loop (`QueueAGlobalTask`). For the tests this file has a page of its own: its interfaces are the ones that WebGPU's entries of
-the kind `fields` name, its dictionaries are written out below, and a task runs when the script asks for it. A script is a list of calls of the steps; no program of JavaScript is there.
+the kind `fields` name, its dictionaries are written out below, and a task runs when the script asks for it. A script is a list of calls of the steps; no program of JavaScript is there. The bitmaps of
+canvases, frames and images are HTML's, with its steps for them, in objects that have a size and a bitmap and nothing else of their interfaces.
 -/
 
 namespace Web.Gpu.Page
@@ -40,7 +42,7 @@ def interfaces : List (Name × List Name) := [
   (n%"GPURenderBundle", [n%"GPUObjectBase"]),
   (n%"GPURenderBundleEncoder", [n%"GPUObjectBase", n%"GPUCommandsMixin", n%"GPUDebugCommandsMixin", n%"GPUBindingCommandsMixin", n%"GPURenderCommandsMixin"]),
   (n%"GPUError", []), (n%"GPUValidationError", [n%"GPUError"]), (n%"GPUOutOfMemoryError", [n%"GPUError"]), (n%"GPUInternalError", [n%"GPUError"]),
-  (n%"GPUPipelineError", [n%"DOMException"]), (n%"DOMException", []), (n%"GPUCompilationInfo", []), (n%"GPUCompilationMessage", [])]
+  (n%"GPUPipelineError", [n%"DOMException"]), (n%"DOMException", []), (n%"GPUCompilationInfo", []), (n%"GPUCompilationMessage", []), (n%"GPUCanvasContext", [])]
 
 /-- The value of a member that is not given. -/
 inductive Default where
@@ -96,7 +98,11 @@ def dictionaries : List (Name × Option Name × List (Utf16 × Default)) := [
   (n%"GPURenderPassDepthStencilAttachment", none, [(u%"depthReadOnly", f), (u%"stencilClearValue", n 0), (u%"stencilReadOnly", f)]),
   (n%"GPURenderPassLayout", some n%"GPUObjectDescriptorBase", [(u%"sampleCount", n 1)]),
   (n%"GPURenderBundleEncoderDescriptor", some n%"GPURenderPassLayout", [(u%"depthReadOnly", f), (u%"stencilReadOnly", f)]), (n%"GPURenderBundleDescriptor", some n%"GPUObjectDescriptorBase", []),
-  (n%"GPUQuerySetDescriptor", some n%"GPUObjectDescriptorBase", [])]
+  (n%"GPUQuerySetDescriptor", some n%"GPUObjectDescriptorBase", []),
+  (n%"GPUCanvasConfiguration", none, [(u%"usage", n 16), (u%"viewFormats", .emptySequence), (u%"colorSpace", s u%"srgb"), (u%"toneMapping", .dictionary n%"CanvasToneMapping"), (u%"alphaMode", s u%"opaque")]),
+  (n%"CanvasToneMapping", none, [(u%"mode", s u%"standard")]), (n%"GPUExternalTextureDescriptor", some n%"GPUObjectDescriptorBase", [(u%"colorSpace", s u%"srgb")]),
+  (n%"GPUCopyExternalImageDestInfo", some n%"GPUTexelCopyTextureInfo", [(u%"colorSpace", s u%"srgb"), (u%"premultipliedAlpha", f)]),
+  (n%"GPUCopyExternalImageSourceInfo", none, [(u%"origin", .dictionary n%"GPUOrigin2DDict"), (u%"flipY", f)]), (n%"GPUOrigin2DDict", none, [(u%"x", n 0), (u%"y", n 0)])]
 
 /-! ## What the host of a page would give -/
 
@@ -175,9 +181,28 @@ def runTheTasks : Alg := alg n%"RunTheTasks" [] [
   .while_ 1 (.not (.pred .isEmpty [.field (.prim .currentRealm []) n%"tasks"])) [
     .let_ 2 n%"task" (.prim .first [.field (.prim .currentRealm []) n%"tasks"]), .act 3 .removeFirst [.field (.prim .currentRealm []) n%"tasks"], .perform 4 (.apply (x n%"task") [])], .return_ 5 (enum n%"unused")]
 
-/-- A list of names and algorithms in place of those of ECMA-262, Web IDL, DOM and Infra with the same names: what a page's host would be asked for, and the realm of ECMA-262 with nothing of a page in it. -/
+/-- `APicture ( name, width, height, bytes )`: an object with a bitmap of HTML, in the slots that HTML's steps have for it. A canvas element has its size in its content attributes alone. -/
+def aPicture : Alg :=
+  let make (interface : Name) (slots : List (Name × Expr)) : Name × List Step := (interface,
+    [.let_ 3 n%"object" (.call n%"MakeBasicObject" [.list (([n%"Prototype", n%"Extensible", n%"interface", interface, n%"bitmap"] ++ slots.map (·.1)).map fun slot => .lit (.field slot))]),
+      .set 4 (.field (x n%"object") n%"interface") (x n%"name"), .set 5 (.field (x n%"object") n%"bitmap") (x n%"bitmap")] ++
+      slots.map fun (slot, value) => .set 6 (.field (x n%"object") slot) value)
+  alg n%"APicture" [n%"name", n%"width", n%"height", n%"bytes"] ([
+    .let_ 1 n%"bitmap" (.call n%"NewTransparentBlackBitmap" [x n%"width", x n%"height", str u%"unorm8", str u%"srgb"]),
+    .act 2 .storeBytes [x n%"bytes", .field (x n%"bitmap") n%"data", .lit (.math 0 1)]] ++ cases [
+    make n%"HTMLCanvasElement" [(n%"canvas context mode", enum n%"webgpu"), (n%"content attributes", .list [x n%"width", x n%"height"])],
+    make n%"OffscreenCanvas" [(n%"context mode", enum n%"2d"), (n%"width", x n%"width"), (n%"height", x n%"height")],
+    make n%"VideoFrame" [(n%"Detached", .lit (.bool false)), (n%"display width", x n%"width"), (n%"display height", x n%"height"), (n%"steps when it is closed", .list [])]] ++ [.return_ 7 (x n%"object")])
+
+/-- `TheNumericValueOf ( element, name )` (HTML §4.12.5), for a canvas element of this page. -/
+def theNumericValueOf : Alg := alg n%"TheNumericValueOf" [n%"element", n%"name"] [
+  .if_ 1 (.is (x n%"name") (str u%"width")) [.return_ 2 (.index (.field (x n%"element") n%"content attributes") (.lit (.math 0 1)))] [],
+  .return_ 3 (.index (.field (x n%"element") n%"content attributes") (.lit (.math 1 1)))]
+
+/-- A list of names and algorithms in place of those of ECMA-262, Web IDL, DOM, HTML and Infra with the same names: what a page's host would be asked for, and the realm of ECMA-262 with nothing of a page in it. -/
 def own (program : Notation.Program) : List Alg := [
-  theInterface, newObject program, aNewDictionary, newDictionary, theIDLType, isAValueOfTheIDLType, queueAGlobalTask, runTheTasks,
+  theInterface, newObject program, aNewDictionary, newDictionary, theIDLType, isAValueOfTheIDLType, queueAGlobalTask, runTheTasks, aPicture, theNumericValueOf,
+  alg n%"ThePixelDataOfAVideoFrame" [n%"frame"] [.return_ 1 (.field (x n%"frame") n%"bitmap")],
   alg n%"NewObjectImplementing" [n%"interface", n%"realm"] [.return_ 1 (.call n%"NewObject" [x n%"interface"])],
   alg n%"HostRequiresGlobalObject" [n%"realm"] [.return_ 1 (.lit (.bool false))], alg n%"HostRequiresGlobalThis" [n%"realm"] [.return_ 1 (.lit (.bool false))],
   alg n%"HostDefineGlobalProperties" [n%"global"] [.return_ 1 (enum n%"unused")], alg n%"HostPromiseRejectionTracker" [n%"promise", n%"operation"] [.return_ 1 (enum n%"unused")]]
@@ -235,6 +260,8 @@ inductive Line where
   | bytes (to : String) (bytes : List Nat)
   /-- writes bytes into an ArrayBuffer -/
   | store (target : String) (offset : Nat) (bytes : List Nat)
+  /-- `APicture`: an object of this interface with a bitmap, so wide and so high, and the bytes of its pixels: red, green and blue multiplied by the alpha, and the alpha -/
+  | picture (to interface : String) (width height : Nat) (bytes : List Nat)
   /-- what an attribute without steps gives -/
   | slot (to object name : String)
   /-- `to = object[i]` for a List that an attribute gives -/
@@ -262,6 +289,8 @@ private def Line.steps : Line → List Step
   | .bytes to data => [.let_ 1 (.ofString to) (.mustBeNormal (.call n%"AllocateArrayBuffer" [.lit (.intrinsic n%"ArrayBuffer"), .lit (.math data.length 1)])),
       .act 2 .storeBytes [.list (data.map fun (b : Nat) => .lit (.math b 1)), .field (v to) n%"ArrayBufferData", .lit (.math 0 1)]]
   | .store target offset data => [.act 1 .storeBytes [.list (data.map fun (b : Nat) => .lit (.math b 1)), .field (v target) n%"ArrayBufferData", .lit (.math offset 1)]]
+  | .picture to interface width height data => [.let_ 1 (.ofString to)
+      (.call n%"APicture" [str (.ofString interface), .lit (.math width 1), .lit (.math height 1), .list (data.map fun (b : Nat) => .lit (.math b 1))])]
   | .slot to object name => [.let_ 1 (.ofString to) (.field (v object) (.ofString name))]
   | .item to list i => [.let_ 1 (.ofString to) (.index (v list) (.lit (.math i 1)))]
 
@@ -274,11 +303,11 @@ def main (script : List Line) (results : List String) : Alg := alg n%"Main" [] (
         [.set 6 (v result) (.prim .bytesAt [.field (v result) n%"ArrayBufferData", .lit (.math 0 1), .field (v result) n%"ArrayBufferByteLength"])]] []) ++
     [.return_ 9 (.list (results.map v))])
 
-/-- ECMA-262, Infra, Web IDL and WebGPU, with what this page has in place of its host. A Number of a dictionary stands beside a mathematical value in WebGPU's steps (`Notation.Alg.quantities`). -/
+/-- ECMA-262, Infra, Web IDL, HTML and WebGPU, with what this page has in place of its host. A Number of a dictionary stands beside a mathematical value in WebGPU's steps (`Notation.Alg.quantities`). -/
 def notationOf (script : List Line) (results : List String) : Notation.Program :=
   let es := Ecma.Gen.Es2026.program
   let webgpu := Gen.Webgpu.R20261116.program
-  let others := [Gen.Webidl.R202609.program, Gen.Infra.R202607.program, webgpu]
+  let others := [Gen.Webidl.R202609.program, Gen.Infra.R202607.program, Gen.Html.R202607.program, webgpu]
   let own := main script results :: own { webgpu with members := .ofEntries (webgpu.members.toList ++ Gen.Webidl.R202609.program.members.toList) }
   let all := es.algs.toList ++ (others.flatMap (·.algs.toList)).map fun (id, a) => (id, { a with quantities := true })
   { es with

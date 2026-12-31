@@ -109,4 +109,52 @@ def requirements_make_errors : Bool :=
 
 #guard requirements_make_errors
 
+def texture (name format : String) (size : List J) (usage : Nat) (more : List (String × J) := []) : Line :=
+  .call name "GPUDevice.createTexture" "device" [.m "GPUTextureDescriptor" (("size", J.xs size) :: ("format", J.s format) :: ("usage", J.n usage) :: more)]
+
+/-- The first bytes of a texture. -/
+def ofTexture (name : String) (count : Nat) : List Line := reading 256 [("read", 0, count)] (.call "_" "GPUCommandEncoder.copyTextureToBuffer" "encoder" [.m "GPUTexelCopyTextureInfo" [("texture", .x name)],
+  .m "GPUTexelCopyBufferInfo" [("buffer", .x "back"), ("bytesPerRow", 256)], .xs [1, 1]])
+
+/-- spec 026 FR9: a pass clears in the format of its view, of a slice of a texture with three dimensions as of one with two: half of the light is 188 of 255 in sRGB (WebGPU §17.1.1, §23.2.7). -/
+def views_clear_in_their_format : Bool :=
+  let cleared (dimension : String) (more : List (String × J)) : String := answer (device ++ [
+    texture "t" "rgba8unorm" [1, 1, 1] 17 [("dimension", dimension), ("viewFormats", .xs ["rgba8unorm-srgb"])],
+    .call "view" "GPUTexture.createView" "t" [.m "GPUTextureViewDescriptor" [("format", "rgba8unorm-srgb")]], encoder,
+    .call "pass" "GPUCommandEncoder.beginRenderPass" "encoder" [.m "GPURenderPassDescriptor" [("colorAttachments", .xs [.m "GPURenderPassColorAttachment"
+      (("view", J.x "view") :: ("loadOp", J.s "clear") :: ("storeOp", J.s "store") :: ("clearValue", J.xs [.d 1 1, .d 0, .d 1, .d 1 1]) :: more)])]],
+    .call "_" "GPURenderPassEncoder.end" "pass"] ++ submit ++ ofTexture "t" 4) ["read"]
+  cleared "2d" [] == "[[188,0,255,128]]" ∧ cleared "3d" [("depthSlice", 0)] == "[[188,0,255,128]]"
+
+#guard views_clear_in_their_format
+
+/-- spec 026 FR12: a pixel of a canvas goes into a texture without its alpha, divided by it, or as it is (WebGPU §19.2). It is that of `rgba(200, 100, 50, 0.3)`: 60 of 77 is 198.7 of 255, which is 199 here and in
+Chromium, and 198 in Firefox. The same in linear light for a texture of sRGB, whose bytes are the same again. -/
+def pixels_are_divided_by_their_alpha : Bool :=
+  let copied (format : String) (more : List (String × J)) : String := answer (device ++ [.picture "canvas" "OffscreenCanvas" 1 1 [60, 30, 15, 77], texture "t" format [1, 1] 19,
+    .call "_" "GPUQueue.copyExternalImageToTexture" "queue" [.m "GPUCopyExternalImageSourceInfo" [("source", .x "canvas")], .m "GPUCopyExternalImageDestInfo" (("texture", .x "t") :: more), .xs [1, 1]]] ++
+    ofTexture "t" 4) ["read"]
+  copied "rgba8unorm" [] == "[[199,99,50,77]]" ∧ copied "rgba8unorm" [("premultipliedAlpha", true)] == "[[60,30,15,77]]" ∧ copied "rgba8unorm-srgb" [] == "[[199,99,50,77]]"
+
+#guard pixels_are_divided_by_their_alpha
+
+/-- spec 026 FR9, FR12: the contents of a frame are imported without the premultiplied alpha, and the texture knows its device (WebGPU §6.4.1). -/
+def frames_are_imported : Bool :=
+  answer (device ++ [.picture "frame" "VideoFrame" 1 1 [60, 30, 15, 77], .call "external" "GPUDevice.importExternalTexture" "device" [.m "GPUExternalTextureDescriptor" [("source", .x "frame"), ("label", "of a frame")]],
+    .slot "label" "external" "label", .slot "expired" "external" "expired"]) ["external", "label", "expired"] == "[\"GPUExternalTexture\",\"of a frame\",false]"
+
+#guard frames_are_imported
+
+/-- spec 026 FR12: a canvas has a texture of its size, a canvas element too, whose size is in its attributes. When the device ends, and with a usage of 0, the texture is an invalid one, and the canvas goes on: the next one is
+as wide as the canvas is then (WebGPU §21.2, §21.4). -/
+def canvases_have_textures : Bool :=
+  let script (interface : String) (usage : Nat) (ends : List Line) : String := answer (device ++ [.picture "canvas" interface 2 5 [], .call "context" "CreateAWebgpuContextOnACanvas" "canvas",
+    .call "_" "GPUCanvasContext.configure" "context" [.m "GPUCanvasConfiguration" [("device", .x "device"), ("format", "rgba8unorm"), ("usage", usage)]], .call "first" "GPUCanvasContext.getCurrentTexture" "context"] ++ ends ++ [
+    .call "_" "UpdatingTheRenderingOfAWebGPUCanvas" "context", .call "second" "GPUCanvasContext.getCurrentTexture" "context", .slot "width" "second" "width", .slot "height" "second" "height"])
+    ["first", "second", "width", "height"]
+  let isRight (answer : String) : Bool := answer == "[\"GPUTexture\",\"GPUTexture\",2,5]"
+  isRight (script "OffscreenCanvas" 16 []) ∧ isRight (script "HTMLCanvasElement" 16 []) ∧ isRight (script "OffscreenCanvas" 0 []) ∧ isRight (script "OffscreenCanvas" 16 [.call "_" "GPUDevice.destroy" "device"])
+
+#guard canvases_have_textures
+
 end Web.Gpu.Page

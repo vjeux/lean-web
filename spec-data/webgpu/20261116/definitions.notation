@@ -450,7 +450,7 @@ prose abstract-opdef-gputexturedescriptor-for-the-canvas-and-configuration: The 
 
   operation GPUTextureDescriptorForTheCanvasAndConfiguration(canvas, configuration)
     let descriptor = ANewDictionary("GPUTextureDescriptor")
-    set descriptor["size"] = « canvas.[[width]], canvas.[[height]], 1 »
+    set descriptor["size"] = « TheWidthOfACanvas(canvas), TheHeightOfACanvas(canvas), 1 »
     set descriptor["format"] = configuration["format"]
     set descriptor["usage"] = configuration["usage"]
     set descriptor["viewFormats"] = configuration["viewFormats"]

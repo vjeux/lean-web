@@ -2,7 +2,7 @@
 
 **Clause**: WebGPU, the Candidate Recommendation Draft of Nov 16 2026, by row.
 
-**What the text says, and the problem.** Rows 1 to 7 and 12 to 53 stop a run or make it wrong, and so do 55 to 62 and 64 to 69. They are corrected in `spec-data/webgpu/20261116/corrections.txt`, but for 29, 33, 40, 57, 59 and 68, which are in entries of our own. The others (8 to 11, 54, 58 and 63) are slips in the words, or read as they stand.
+**What the text says, and the problem.** Rows 1 to 7 and 12 to 53 stop a run or make it wrong, and so do 55 to 62 and 64 to 69. They are corrected in `spec-data/webgpu/20261116/corrections.txt`, but for 29, 33, 40, 57, 59 and 68, which are in entries of our own. The others (8 to 11, 54, 58, 63 and 70) are slips in the words, or read as they stand.
 
 | | Place | What it says | The problem | What is read |
 |---|---|---|---|---|
@@ -75,6 +75,7 @@
 | 67 | §10.3.7.1, validating GPUVertexState | “Every location must be unique within the `GPUVertexState`.” in the description of `shaderLocation` | No requirement of the steps asks for it | One does |
 | 68 | §3.6.1.2, feature dependencies | “*"texture-compression-bc-sliced-3d"*” beside *"texture-compression-bc"*, and the same for ASTC | A device with the first one alone would have the 2D formats, too | It has the one that was asked for |
 | 69 | §10.1.1, default pipeline layout, step 3, and others | “the descriptor used to create _pipeline_” | “To create a new WebGPU object” gets the descriptor and takes only its `label`, so no step has it later | The device keeps it with the object |
+| 70 | §11.2.5, external source dimensions | “`HTMLImageElement.naturalWidth`, `HTMLImageElement.naturalHeight`” | An image whose density is not 1 has another size than its pixels, and it is its pixels that are copied | As it is written, for the conformance suite is silent. The profiles of the browsers have to take the pixels: decided, not built |
 
 **What the transcription does.** Rows 1 to 7, 12 to 28, 30 to 32, 34 to 39, 41 to 53, 55, 56, 60 to 62, 64 to 67 and 69 are corrections, and every other step stands as the text has it.
 
@@ -97,6 +98,8 @@ For rows 36 to 68, run the same way on Dec 31, both do what is read, but for wha
 - A closed `ImageBitmap` is an *InvalidStateError*, whatever the size (65). A canvas without a context is an *OperationError* in Chromium, and so the conformance suite has it (`source_canvas,state`). Firefox copies from one of 1 × 1, and an empty canvas is an *InvalidStateError* there (66).
 - What row 69 says can only be seen in what the pipelines do.
 - Two attributes with one location are a validation error, in one buffer and in two (67). A device that is asked for *"texture-compression-bc-sliced-3d"* has that and `core-features-and-limits`, and no 2D formats (68). The conformance suite asks for it (`texture_compression_bc_sliced_3d`).
+
+For row 70 both do otherwise, run the same way on Dec 31: of an image of 4 × 4 pixels in a `srcset` with `2x`, whose `naturalWidth` is 2, both copy 4 × 4 texels, each pixel once, and refuse 5 × 5. By vjeux's rule for the web (at the top of [DIFFERENCES.md](../../DIFFERENCES.md)) the profiles of both have to do the same (coordinator, Dec 31 2026).
 
 WebKit's build for Linux has no WebGPU and was not run.
 

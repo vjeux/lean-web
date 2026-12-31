@@ -486,22 +486,29 @@ def «WriteTheTextureToItsDrawingBuffer» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"drawingBuffer"
+        .if_ 0x01
+          (.is
+            (.call n%"MapHas"
+              [.field (.field (.var n%"texture") n%"device") n%"allocations", .var n%"texture"])
+            (.lit (.bool false))) [.return_ 0x0100 (.lit (.enum n%"unused"))] [],
+        .let_ 0x02 n%"drawingBuffer"
           (.call n%"ItemAt"
             [.field (.field (.var n%"texture") n%"device") n%"drawing buffers", .var n%"texture"]),
-        .let_ 0x02 n%"data"
+        .if_ 0x03 (.is (.field (.var n%"drawingBuffer") n%"data") (.lit (.enum n%"none")))
+          [.return_ 0x0300 (.lit (.enum n%"unused"))] [],
+        .let_ 0x04 n%"data"
           (.field (.call n%"ItemAt" [.call n%"AllocationOf" [.var n%"texture"], .lit (.math 0 1)])
             n%"data"),
-        .let_ 0x03 n%"bytes"
+        .let_ 0x05 n%"bytes"
           (.call n%"BytesOfMemory"
             [.var n%"data", .lit (.math 0 1), .field (.var n%"data") n%"size"]),
-        .if_ 0x04
+        .if_ 0x06
           (.not (.is (.field (.var n%"texture") n%"format") (.lit (.string u%"bgra8unorm"))))
           [
-            .act 0x0400 .storeBytes
+            .act 0x0600 .storeBytes
               [.var n%"bytes", .field (.var n%"drawingBuffer") n%"data", .lit (.math 0 1)]]
           [
-            .forEach 0x0501 n%"i"
+            .forEach 0x0701 n%"i"
               (.call n%"IntegersBetween"
                 [
                   .lit (.math 0 1),
@@ -510,7 +517,7 @@ def «WriteTheTextureToItsDrawingBuffer» : Alg :=
                       .prim .div [.call n%"SizeOf" [.var n%"bytes"], .lit (.math 4 1)],
                       .lit (.math 1 1)]])
               [
-                .act 0x050101 .storeBytes
+                .act 0x070101 .storeBytes
                   [
                     .list
                       [
@@ -529,7 +536,7 @@ def «WriteTheTextureToItsDrawingBuffer» : Alg :=
                             .prim .add [.prim .mul [.lit (.math 4 1), .var n%"i"], .lit (.math 3 1)]]],
                     .field (.var n%"drawingBuffer") n%"data",
                     .prim .mul [.lit (.math 4 1), .var n%"i"]]]],
-        .return_ 0x06 (.lit (.enum n%"unused"))] }
+        .return_ 0x08 (.lit (.enum n%"unused"))] }
 
 def «FormatOfABitmap» : Alg :=
   { id := n%"FormatOfABitmap",
@@ -578,10 +585,20 @@ def «ColorManagedColorOfThePixel» : Alg :=
                   .call n%"ComponentsOfATexel" [.var n%"bytes", .var n%"format"],
                   .field (.var n%"source") n%"colorSpace",
                   .lit (.bool false)])] [],
-        .let_ 0x02 n%"image" (.call n%"TheSourceImageOf" [.var n%"source"]),
-        .let_ 0x03 n%"format" (.call n%"FormatOfABitmap" [.var n%"image"]),
-        .let_ 0x04 n%"size" (.call n%"BytesOfATexelBlock" [.var n%"format"]),
-        .let_ 0x05 n%"components"
+        .return_ 0x02
+          (.call n%"ColorOfThePixelOfABitmap"
+            [.call n%"TheSourceImageOf" [.var n%"source"], .var n%"x", .var n%"y"])] }
+
+def «ColorOfThePixelOfABitmap» : Alg :=
+  { id := n%"ColorOfThePixelOfABitmap",
+    clause := n%"dom-gpuqueue-copyexternalimagetotexture",
+    params := [{ name := n%"image" }, { name := n%"x" }, { name := n%"y" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"format" (.call n%"FormatOfABitmap" [.var n%"image"]),
+        .let_ 0x02 n%"size" (.call n%"BytesOfATexelBlock" [.var n%"format"]),
+        .let_ 0x03 n%"components"
           (.call n%"ComponentsOfATexel"
             [
               .prim .bytesAt
@@ -594,7 +611,7 @@ def «ColorManagedColorOfThePixel» : Alg :=
                       .var n%"size"],
                   .var n%"size"],
               .var n%"format"]),
-        .return_ 0x06
+        .return_ 0x04
           (.record n%"color-managed color" [n%"components", n%"color space", n%"premultiplied"]
             [
               .var n%"components",
@@ -766,7 +783,7 @@ def «CurrentImageContentsConvertedTo» : Alg :=
                   .lit (.math 1 1)]])
           [
             .let_ 0x0401 n%"color"
-              (.call n%"ColorManagedColorOfThePixel"
+              (.call n%"ColorOfThePixelOfABitmap"
                 [
                   .var n%"image",
                   .prim .modulo [.var n%"i", .field (.var n%"image") n%"width"],

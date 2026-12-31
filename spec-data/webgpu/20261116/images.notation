@@ -92,7 +92,7 @@ helper dom-gpubindingcommandsmixin-setbindgroup: “a list containing the range,
 helper abstract-opdef-get-a-copy-of-the-image-contents-of-a-context: “a transparent black image of the same size as _canvas_”
 
   operation ATransparentBlackImageOfTheSizeOf(canvas)
-    return NewTransparentBlackBitmap(canvas.[[width]], canvas.[[height]], "unorm8", "srgb")
+    return NewTransparentBlackBitmap(TheWidthOfACanvas(canvas), TheHeightOfACanvas(canvas), "unorm8", "srgb")
 
 helper abstract-opdef-replace-the-drawing-buffer: “a transparent black image of the same size as _context_.`canvas`”, tagged with the color space of the configuration, and with "srgb" without one
 
@@ -157,8 +157,14 @@ helper abstract-opdef-expire-the-current-texture: “Call _texture_.`destroy()` 
 helper dom-gpuqueue-copyexternalimagetotexture: “the width of _sourceImage_”
 
   operation WidthOfTheSource(source)
-    if source is an Object with slot [[ImageData]] then return source.[[width]]
-    return TheSourceImageOf(source).[[width]]
+    return ExternalSourceDimensions(source)[0]
+
+helper dom-gpuqueue-copyexternalimagetotexture: the “external source dimensions” (§11.2.5), by the table: `naturalWidth` and `naturalHeight` of an image, `displayWidth` and `displayHeight` of a frame. Both browsers take the pixels of an image instead (docs/spec-issues/webgpu-names.md, row 70)
+
+  operation ExternalSourceDimensions(source)
+    if source is an Object with slot [[ImageData]] then return « source.[[width]], source.[[height]] »
+    if source is an Object with slot [[HTMLImageElement]] then return « TheNaturalWidthOf(source), TheNaturalHeightOf(source) »
+    return TheSourceDimensionsOf(source)
 
 helper dom-gpuqueue-copyexternalimagetotexture: “check the usability of the image argument”, and what both browsers do with an `ImageData` whose buffer was detached (docs/spec-issues/webgpu-names.md, row 65)
 
@@ -180,8 +186,7 @@ helper dom-gpuqueue-copyexternalimagetotexture: whether a source is a canvas tha
 helper dom-gpuqueue-copyexternalimagetotexture: “the height of _sourceImage_”
 
   operation HeightOfTheSource(source)
-    if source is an Object with slot [[ImageData]] then return source.[[height]]
-    return TheSourceImageOf(source).[[height]]
+    return ExternalSourceDimensions(source)[1]
 
 # Passes.
 
@@ -336,7 +341,7 @@ helper dom-gpucommandencoder-beginrenderpass: “Set every texel of the framebuf
     if region is an Object and value is not a Number and value is not a mathematical value then
       let texel = ! ToATexelValueOfTextureFormat(value, GetAsTextureView(region).[[descriptor]]["format"])
     else if region is not an Object and region.[[aspect]] is "color" then
-      let texel = ! ToATexelValueOfTextureFormat(value, image.[[format]])
+      let texel = ! ToATexelValueOfTextureFormat(value, region.[[format]])
     else if region is not an Object and region.[[aspect]] is "stencil" then
       let texel = « value modulo 256 »
     else

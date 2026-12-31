@@ -18,11 +18,17 @@ open Ecma Shaders.Wgsl
 
 variable {M : Model}
 
-/-- The four numbers of a WGSL value of the steps, each exact. -/
+/-- A component of a color. One that is divided by the alpha (§19.2) can have digits without an end. Then it is the next number above it that has 64 of them, less than 2⁻⁶³ of its size away. -/
+def componentOf (v : Value M) : Option Dyadic := match scalarOf.dyadicOf v, v with
+  | some x, _ => some x
+  | none, .math (.frac q _) => some (Raster.Real.quotient 64 (q.num : Dyadic) (q.den : Dyadic)).high
+  | none, _ => none
+
+/-- The four numbers of a WGSL value of the steps. -/
 def componentsOf (σ : M.Store) (v : Ref) : Option (List Approx) := match M.field σ v n%"type", M.field σ v n%"components" with
   | .str type, .list r => (M.elems σ r).mapM fun
     | n => match text type with
-      | "f32" => (scalarOf.dyadicOf n).map .ofFloat
+      | "f32" => (componentOf n).map .ofFloat
       | _ => (scalarOf.integerOf n).map .ofInt
   | _, _ => none
 
@@ -54,7 +60,7 @@ where
 
 /-- `LinearFromSRGBOfAnySize ( c )`: “the sRGB non-linear-to-linear conversion” (WebGPU §19.2) of a component, which can be below zero there: its size is converted (CSS Color 4 §10.2, “let sign = val < 0? -1 : 1; let abs =
 Math.abs(val)”). -/
-def linearFromSRGB (c : Value M) : StoreOp M := fun σ => match (scalarOf.dyadicOf c).map fun x => if x < 0 then -(fromSRGB (-x)).middle else (fromSRGB x).middle with
+def linearFromSRGB (c : Value M) : StoreOp M := fun σ => match (componentOf c).map fun x => if x < 0 then -(fromSRGB (-x)).middle else (fromSRGB x).middle with
   | some y => .value (.math (.ofRat y.toRat)) σ ()
   | none => .stop (.stuck n%"LinearFromSRGBOfAnySize" 0 n%"no number")
 

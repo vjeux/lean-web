@@ -38,4 +38,6 @@ Lane: gpu, which has spec 067, too. The text first, every unit of it, then the L
 ## Needed from other lanes
 
 - **check**: HTML's and DOM's programs with the shell, for piece 3.
-- **raster-images**: the bitmap of a canvas, for pieces 3 and 5.
+- **raster-images**: the bitmap of a canvas, for pieces 3 and 5. HTML and WebGPU don't call each other yet, so a canvas with this context works only in the tests of `Web.Gpu.Page`. HTML waits for `IsWebGPUSupported`,
+  `FollowTheCanvasRenderingOfWebGPU` and `FollowTheResizingOfWebGPU`, as its `missing.txt` says. Nobody calls `HTMLSpecificationHooks`, `UpdateTheCanvasSize`, `UpdatingTheRenderingOfAWebGPUCanvas` and
+  `TransferToImageBitmapFromWebGPU` of WebGPU's §21.3 and §21.4.1, so a canvas that is read has HTML's own bitmap and not what was drawn. Piece 3 ties them together.

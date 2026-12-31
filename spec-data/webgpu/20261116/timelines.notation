@@ -328,6 +328,7 @@ helper dom-gpucommandencoder-beginrenderpass: “_depthSlice_ of _colorView_”
     let descriptor = view.[[descriptor]]
     let region = ArrayLayerOf(view.[[texture]], descriptor["baseArrayLayer"])
     set region.[[slice]] = slice
+    set region.[[format]] = descriptor["format"]
     return AspectOf(MipLevelOf(region, descriptor["baseMipLevel"]), descriptor["aspect"])
 
 helper dom-gpucommandencoder-beginrenderpass: “the depth subresource of _depthStencilView_”

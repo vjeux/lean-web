@@ -77,9 +77,9 @@ open Ecma Ecma.Notation
 
 /-- The algorithms, by id. -/
 def algs : NameMap Alg :=
-  .node n%"HaveTheSameRenderExtent" «HaveTheSameRenderExtent»
-    (.node n%"ItsValueOrNoItems" «ItsValueOrNoItems»
-      (.node n%"IsAMultipleOf" «IsAMultipleOf»
+  .node n%"ImmediateDataVariableOf" «ImmediateDataVariableOf»
+    (.node n%"ResourceToRunWith" «ResourceToRunWith»
+      (.node n%"LoseTheDevice" «LoseTheDevice»
         (.node n%"LocatedOnes" «LocatedOnes»
           (.node n%"IssueSteps" «IssueSteps»
             (.node n%"Succeeds" «Succeeds»
@@ -123,7 +123,7 @@ def algs : NameMap Alg :=
                   (.node n%"IsASubsetOf" «IsASubsetOf»
                     (.node n%"IsASequence" «IsASequence» .leaf .leaf) .leaf)
                   (.node n%"IsTheExtent" «IsTheExtent» .leaf .leaf)))))
-          (.node n%"DescriptorOf" «DescriptorOf»
+          (.node n%"EntryPointOf" «EntryPointOf»
             (.node n%"AListOfNulls" «AListOfNulls»
               (.node n%"WGSLValueOf" «WGSLValueOf»
                 (.node n%"StoreTypeOf" «StoreTypeOf»
@@ -145,392 +145,395 @@ def algs : NameMap Alg :=
                 (.node n%"DecorationOf" «DecorationOf»
                   (.node n%"ClearValueOf" «ClearValueOf»
                     (.node n%"ByTheirIndex" «ByTheirIndex» .leaf .leaf) .leaf)
-                  (.node n%"DepthSliceOf" «DepthSliceOf» .leaf .leaf))))
-            (.node n%"TexelBlockOf" «TexelBlockOf»
-              (.node n%"LineNumberOf" «LineNumberOf»
-                (.node n%"IsEnabledFor" «IsEnabledFor»
-                  (.node n%"IsBetterThan" «IsBetterThan»
-                    (.node n%"EntryPointOf" «EntryPointOf» .leaf .leaf) .leaf)
-                  (.node n%"IsRenderable" «IsRenderable»
-                    (.node n%"IsFilterable" «IsFilterable» .leaf .leaf) .leaf))
-                (.node n%"ScalarTypeOf" «ScalarTypeOf»
-                  (.node n%"ScalarKindOf" «ScalarKindOf»
-                    (.node n%"MaximumKeyIn" «MaximumKeyIn» .leaf .leaf) .leaf)
-                  (.node n%"TexelBlockAt" «TexelBlockAt»
-                    (.node n%"SetOfAspects" «SetOfAspects» .leaf .leaf) .leaf)))
-              (.node n%"AspectOfAView" «AspectOfAView»
-                (.node n%"ADeviceObject" «ADeviceObject»
-                  (.node n%"a new device" «a new device»
-                    (.node n%"UseResources" «UseResources» .leaf .leaf) .leaf)
-                  (.node n%"AnInvalidated" «AnInvalidated»
-                    (.node n%"AlphaOfAColor" «AlphaOfAColor» .leaf .leaf) .leaf))
-                (.node n%"EndOfABinding" «EndOfABinding»
-                  (.node n%"ElementTypeOf" «ElementTypeOf»
-                    (.node n%"BytesOfMemory" «BytesOfMemory» .leaf .leaf) .leaf)
-                  (.node n%"GreenOfAColor" «GreenOfAColor» .leaf .leaf))))))
-        (.node n%"MergeUsageScope" «MergeUsageScope»
-          (.node n%"SetBytesToZero" «SetBytesToZero»
-            (.node n%"WriteToMemory" «WriteToMemory»
-              (.node n%"SampledTypeOf" «SampledTypeOf»
-                (.node n%"MemoryOfZeros" «MemoryOfZeros»
-                  (.node n%"MakeItACopyOf" «MakeItACopyOf»
-                    (.node n%"LoseTheDevice" «LoseTheDevice» .leaf .leaf) .leaf)
-                  (.node n%"SampleTypesOf" «SampleTypesOf»
-                    (.node n%"OptionalEntry" «OptionalEntry» .leaf .leaf) .leaf))
-                (.node n%"SizeOfTheType" «SizeOfTheType»
-                  (.node n%"SetTexelBlock" «SetTexelBlock»
-                    (.node n%"SetOfValuesIn" «SetOfValuesIn» .leaf .leaf) .leaf)
-                  (.node n%"TheLastItemOf" «TheLastItemOf»
-                    (.node n%"TexelFormatOf" «TexelFormatOf» .leaf .leaf) .leaf)))
-              (.node n%"IsAnSRGBFormat" «IsAnSRGBFormat»
-                (.node n%"AppendACommand" «AppendACommand»
-                  (.node n%"AddressSpaceOf" «AddressSpaceOf»
-                    (.node n%"a new adapter" «a new adapter» .leaf .leaf) .leaf)
-                  (.node n%"IsAFiniteValue" «IsAFiniteValue»
-                    (.node n%"CopyOfTheImage" «CopyOfTheImage» .leaf .leaf) .leaf))
-                (.node n%"LinePositionOf" «LinePositionOf»
-                  (.node n%"ItsValueOrZero" «ItsValueOrZero»
-                    (.node n%"ItsValueOrNull" «ItsValueOrNull» .leaf .leaf) .leaf)
-                  (.node n%"NewAdapterInfo" «NewAdapterInfo»
-                    (.node n%"NameOfTheStage" «NameOfTheStage» .leaf .leaf) .leaf))))
-            (.node n%"ExecuteACommand" «ExecuteACommand»
-              (.node n%"AddASubresource" «AddASubresource»
-                (.node n%"UnionOfTheBits" «UnionOfTheBits»
-                  (.node n%"TheSetObjectOf" «TheSetObjectOf»
-                    (.node n%"TheGPUDeviceOf" «TheGPUDeviceOf» .leaf .leaf) .leaf)
-                  (.node n%"ANewRenderState" «ANewRenderState»
-                    (.node n%"WriteIndicesOf" «WriteIndicesOf» .leaf .leaf) .leaf))
-                (.node n%"ComponentTypeOf" «ComponentTypeOf»
-                  (.node n%"ArrayLayerCount" «ArrayLayerCount»
-                    (.node n%"AreTheSameValue" «AreTheSameValue» .leaf .leaf) .leaf)
-                  (.node n%"EqualsTheLayout" «EqualsTheLayout»
-                    (.node n%"EnqueueACommand" «EnqueueACommand» .leaf .leaf) .leaf)))
-              (.node n%"ImageToDrawInto" «ImageToDrawInto»
-                (.node n%"GPUQueue.submit" «GPUQueue.submit»
-                  (.node n%"GPUBuffer.unmap" «GPUBuffer.unmap»
-                    (.node n%"FormatOfABitmap" «FormatOfABitmap» .leaf .leaf) .leaf)
-                  (.node n%"HasASampledType" «HasASampledType»
-                    (.node n%"HasADepthAspect" «HasADepthAspect» .leaf .leaf) .leaf))
-                (.node n%"IsADepthTexture" «IsADepthTexture»
-                  (.node n%"IntegersBetween" «IntegersBetween»
-                    (.node n%"IncludesTheBits" «IncludesTheBits» .leaf .leaf) .leaf)
-                  (.node n%"IssueTheStepsOf" «IssueTheStepsOf» .leaf .leaf)))))
-          (.node n%"VertexDataTypeOf" «VertexDataTypeOf»
-            (.node n%"ImageOfTheAspect" «ImageOfTheAspect»
-              (.node n%"TexelOfTheValue" «TexelOfTheValue»
-                (.node n%"SetTheContentOf" «SetTheContentOf»
-                  (.node n%"RangesVisibleTo" «RangesVisibleTo»
-                    (.node n%"NonNullValuesOf" «NonNullValuesOf» .leaf .leaf) .leaf)
-                  (.node n%"TexelBlockWidth" «TexelBlockWidth»
-                    (.node n%"SupportsResolve" «SupportsResolve» .leaf .leaf) .leaf))
-                (.node n%"GetTheEntryPoint" «GetTheEntryPoint»
-                  (.node n%"GetAsTextureView" «GetAsTextureView»
-                    (.node n%"WidthOfAnExtent" «WidthOfAnExtent» .leaf .leaf) .leaf)
-                  (.node n%"HeightOfAnExtent" «HeightOfAnExtent»
-                    (.node n%"HasANonNullValue" «HasANonNullValue» .leaf .leaf) .leaf)))
-              (.node n%"TexelBlockHeight" «TexelBlockHeight»
-                (.node n%"IsValidToUseWith" «IsValidToUseWith»
-                  (.node n%"IsTheVendorKnown" «IsTheVendorKnown»
-                    (.node n%"InvalidateEachOf" «InvalidateEachOf» .leaf .leaf) .leaf)
-                  (.node n%"RunTheWorkgroups" «RunTheWorkgroups»
-                    (.node n%"ResourcesOfAPass" «ResourcesOfAPass» .leaf .leaf) .leaf))
-                (.node n%"TheErrorOfAStage" «TheErrorOfAStage»
-                  (.node n%"TextureToRunWith" «TextureToRunWith»
-                    (.node n%"TextOfTheMessage" «TextOfTheMessage» .leaf .leaf) .leaf)
-                  (.node n%"TheInternalUsage" «TheInternalUsage» .leaf .leaf))))
-            (.node n%"DynamicBindingsOf" «DynamicBindingsOf»
-              (.node n%"BoundBufferRanges" «BoundBufferRanges»
-                (.node n%"ANewAdapterOrNull" «ANewAdapterOrNull»
-                  (.node n%"ADrawingBufferFor" «ADrawingBufferFor»
-                    (.node n%"WidthOfTheSource" «WidthOfTheSource» .leaf .leaf) .leaf)
-                  (.node n%"AttachmentUsageOf" «AttachmentUsageOf»
-                    (.node n%"AreCopyCompatible" «AreCopyCompatible» .leaf .leaf) .leaf))
-                (.node n%"DispatchAGPUError" «DispatchAGPUError»
-                  (.node n%"DepthSliceOfAView" «DepthSliceOfAView»
-                    (.node n%"CurrentErrorScope" «CurrentErrorScope» .leaf .leaf) .leaf)
-                  (.node n%"DrawWithTheStates" «DrawWithTheStates»
-                    (.node n%"DividedByTheAlpha" «DividedByTheAlpha» .leaf .leaf) .leaf)))
-              (.node n%"HasAStencilAspect" «HasAStencilAspect»
-                (.node n%"FormatOfTheAspect" «FormatOfTheAspect»
-                  (.node n%"F32ConvertedToF16" «F32ConvertedToF16»
-                    (.node n%"ExpireAGPUAdapter" «ExpireAGPUAdapter» .leaf .leaf) .leaf)
-                  (.node n%"GPUDevice.destroy" «GPUDevice.destroy»
-                    (.node n%"GPUBuffer.destroy" «GPUBuffer.destroy» .leaf .leaf) .leaf))
-                (.node n%"IsAnInternalError" «IsAnInternalError»
-                  (.node n%"HeightOfTheSource" «HeightOfTheSource»
-                    (.node n%"HasAnAlphaChannel" «HasAnAlphaChannel» .leaf .leaf) .leaf)
-                  (.node n%"IsGroupEquivalent" «IsGroupEquivalent» .leaf .leaf)))))))
-      (.node n%"MaximumMipLevelCount" «MaximumMipLevelCount»
-        (.node n%"AllowedBufferUsages" «AllowedBufferUsages»
-          (.node n%"IsASubsetOfTheBits" «IsASubsetOfTheBits»
-            (.node n%"BytesOfTheElements" «BytesOfTheElements»
-              (.node n%"TypeOfTheConstant" «TypeOfTheConstant»
-                (.node n%"SupportedLimitsOf" «SupportedLimitsOf»
-                  (.node n%"SignedInteger32At" «SignedInteger32At»
-                    (.node n%"ResourceToRunWith" «ResourceToRunWith» .leaf .leaf) .leaf)
-                  (.node n%"ThePreviousItemOf" «ThePreviousItemOf»
-                    (.node n%"TheLimitsObjectOf" «TheLimitsObjectOf» .leaf .leaf) .leaf))
-                (.node n%"AspectsOfTheFormat" «AspectsOfTheFormat»
-                  (.node n%"WriteTexelBlockAt" «WriteTexelBlockAt»
-                    (.node n%"UnmapAllBuffersOf" «UnmapAllBuffersOf» .leaf .leaf) .leaf)
-                  (.node n%"BytesOfATexelBlock" «BytesOfATexelBlock»
-                    (.node n%"BaseTwoLogarithmOf" «BaseTwoLogarithmOf» .leaf .leaf) .leaf)))
-              (.node n%"GPU.requestAdapter" «GPU.requestAdapter»
-                (.node n%"ElementsOfTheRange" «ElementsOfTheRange»
-                  (.node n%"ComponentsOfATexel" «ComponentsOfATexel»
-                    (.node n%"CaptureTheErrorsOf" «CaptureTheErrorsOf» .leaf .leaf) .leaf)
-                  (.node n%"FeaturesRequiredBy" «FeaturesRequiredBy»
-                    (.node n%"EncapsulateADevice" «EncapsulateADevice» .leaf .leaf) .leaf))
-                (.node n%"GetAsBufferBinding" «GetAsBufferBinding»
-                  (.node n%"GPUTexture.destroy" «GPUTexture.destroy»
-                    (.node n%"GPUBuffer.mapAsync" «GPUBuffer.mapAsync» .leaf .leaf) .leaf)
-                  (.node n%"IsAFallbackAdapter" «IsAFallbackAdapter»
-                    (.node n%"HasAMatchingOutput" «HasAMatchingOutput» .leaf .leaf) .leaf))))
-            (.node n%"SubresourcesSeenBy" «SubresourcesSeenBy»
-              (.node n%"OffsetOfTheMessage" «OffsetOfTheMessage»
-                (.node n%"IsUsedWithASampler" «IsUsedWithASampler»
-                  (.node n%"IsStaticallyUsedBy" «IsStaticallyUsedBy»
-                    (.node n%"IsAValidationError" «IsAValidationError» .leaf .leaf) .leaf)
-                  (.node n%"NumberOfElementsOf" «NumberOfElementsOf»
-                    (.node n%"LengthOfTheMessage" «LengthOfTheMessage» .leaf .leaf) .leaf))
-                (.node n%"RenderPassLayoutOf" «RenderPassLayoutOf»
-                  (.node n%"RefersToAllAspects" «RefersToAllAspects»
-                    (.node n%"PlaceOfATexelBlock" «PlaceOfATexelBlock» .leaf .leaf) .leaf)
-                  (.node n%"ResourcesToRunWith" «ResourcesToRunWith»
-                    (.node n%"RequirementsAreMet" «RequirementsAreMet» .leaf .leaf) .leaf)))
-              (.node n%"WhenInformedOrLost" «WhenInformedOrLost»
-                (.node n%"TheQueueTimelineOf" «TheQueueTimelineOf»
-                  (.node n%"TheAllocationFails" «TheAllocationFails»
-                    (.node n%"Supports3DTextures" «Supports3DTextures» .leaf .leaf) .leaf)
-                  (.node n%"ValidToDrawIndexed" «ValidToDrawIndexed»
-                    (.node n%"TheWorkgroupSizeOf" «TheWorkgroupSizeOf» .leaf .leaf) .leaf))
-                (.node n%"get GPUBuffer.size" «get GPUBuffer.size»
-                  (.node n%"WriteTheQueryValue" «WriteTheQueryValue»
-                    (.node n%"WithEachEntryFalse" «WithEachEntryFalse» .leaf .leaf) .leaf)
-                  (.node n%"get GPUDevice.lost" «get GPUDevice.lost» .leaf .leaf)))))
-          (.node n%"UserDefinedInputsOf" «UserDefinedInputsOf»
-            (.node n%"IsForAStorageBuffer" «IsForAStorageBuffer»
-              (.node n%"EntriesOfAllLayouts" «EntriesOfAllLayouts»
-                (.node n%"ComputeRenderExtent" «ComputeRenderExtent»
-                  (.node n%"ArePairwiseDisjoint" «ArePairwiseDisjoint»
-                    (.node n%"AnAllocationOfZeros" «AnAllocationOfZeros» .leaf .leaf) .leaf)
-                  (.node n%"CountTheSlotsUsedBy" «CountTheSlotsUsedBy»
-                    (.node n%"ContentsOfTheBuffer" «ContentsOfTheBuffer» .leaf .leaf) .leaf))
-                (.node n%"IsACompressedFormat" «IsACompressedFormat»
-                  (.node n%"InterpolationTypeOf" «InterpolationTypeOf»
-                    (.node n%"GPUQuerySet.destroy" «GPUQuerySet.destroy» .leaf .leaf) .leaf)
-                  (.node n%"IsForABufferBinding" «IsForABufferBinding»
-                    (.node n%"IsADescriptionKnown" «IsADescriptionKnown» .leaf .leaf) .leaf)))
-              (.node n%"SupportedFeaturesOf" «SupportedFeaturesOf»
-                (.node n%"PrepareAPassEncoder" «PrepareAPassEncoder»
-                  (.node n%"MakeItOfTheDeviceOf" «MakeItOfTheDeviceOf»
-                    (.node n%"LengthOfATypedArray" «LengthOfATypedArray» .leaf .leaf) .leaf)
-                  (.node n%"SetEveryTexelToZero" «SetEveryTexelToZero»
-                    (.node n%"ResolveTheSamplesOf" «ResolveTheSamplesOf» .leaf .leaf) .leaf))
-                (.node n%"TheDeviceTimelineOf" «TheDeviceTimelineOf»
-                  (.node n%"TakeTheBytesOfAView" «TakeTheBytesOfAView»
-                    (.node n%"TagWithTheAlphaMode" «TagWithTheAlphaMode» .leaf .leaf) .leaf)
-                  (.node n%"UpdateTheCanvasSize" «UpdateTheCanvasSize» .leaf .leaf))))
-            (.node n%"ContainsExactlyOneOf" «ContainsExactlyOneOf»
-              (.node n%"get GPUDevice.queue" «get GPUDevice.queue»
-                (.node n%"WriteTheQueryResult" «WriteTheQueryResult»
-                  (.node n%"VariableWithTheName" «VariableWithTheName»
-                    (.node n%"UsesTheBuiltinValue" «UsesTheBuiltinValue» .leaf .leaf) .leaf)
-                  (.node n%"get GPUBuffer.usage" «get GPUBuffer.usage»
-                    (.node n%"get GPUAdapter.info" «get GPUAdapter.info» .leaf .leaf) .leaf))
-                (.node n%"AreTheEntryMapsEqual" «AreTheEntryMapsEqual»
-                  (.node n%"AreTheBindingsUnique" «AreTheBindingsUnique»
-                    (.node n%"AllowedTextureUsages" «AllowedTextureUsages» .leaf .leaf) .leaf)
-                  (.node n%"BytesOfTheTexelBlock" «BytesOfTheTexelBlock»
-                    (.node n%"AspectSpecificFormat" «AspectSpecificFormat» .leaf .leaf) .leaf)))
-              (.node n%"GPUQueue.writeBuffer" «GPUQueue.writeBuffer»
-                (.node n%"DynamicOffsetCountOf" «DynamicOffsetCountOf»
-                  (.node n%"DefinedBindingMember" «DefinedBindingMember»
-                    (.node n%"ConvertedToTheFormat" «ConvertedToTheFormat» .leaf .leaf) .leaf)
-                  (.node n%"EntryPointOfAStageOf" «EntryPointOfAStageOf»
-                    (.node n%"EntryCorrespondingTo" «EntryCorrespondingTo» .leaf .leaf) .leaf))
-                (.node n%"IsACallToTextureLoad" «IsACallToTextureLoad»
-                  (.node n%"InterStageBuiltinsOf" «InterStageBuiltinsOf»
-                    (.node n%"HasTheSameValueInAll" «HasTheSameValueInAll» .leaf .leaf) .leaf)
-                  (.node n%"IsForASamplerBinding" «IsForASamplerBinding» .leaf .leaf))))))
-        (.node n%"RoundedToThePrecision" «RoundedToThePrecision»
-          (.node n%"new GPUInternalError" «new GPUInternalError»
-            (.node n%"TexelBlockOfTheColor" «TexelBlockOfTheColor»
-              (.node n%"SizeOfTheElementType" «SizeOfTheElementType»
-                (.node n%"NumberOfComponentsOf" «NumberOfComponentsOf»
-                  (.node n%"NewGPUDeviceLostInfo" «NewGPUDeviceLostInfo»
-                    (.node n%"MultipliedByTheAlpha" «MultipliedByTheAlpha» .leaf .leaf) .leaf)
-                  (.node n%"ShaderStageOutputsOf" «ShaderStageOutputsOf»
-                    (.node n%"SamplerBindingUsedIn" «SamplerBindingUsedIn» .leaf .leaf) .leaf))
-                (.node n%"SupportsStorageUsage" «SupportsStorageUsage»
-                  (.node n%"SortedByTheirBinding" «SortedByTheirBinding»
-                    (.node n%"SnapshotOfTheStateOf" «SnapshotOfTheStateOf» .leaf .leaf) .leaf)
-                  (.node n%"TexelBlockByteOffset" «TexelBlockByteOffset»
-                    (.node n%"TagWithTheColorSpace" «TagWithTheColorSpace» .leaf .leaf) .leaf)))
-              (.node n%"get GPUDevice.limits" «get GPUDevice.limits»
-                (.node n%"TheContentTimelineOf" «TheContentTimelineOf»
-                  (.node n%"TextureCopySubRegion" «TextureCopySubRegion»
-                    (.node n%"TextureBindingUsedIn" «TextureBindingUsedIn» .leaf .leaf) .leaf)
-                  (.node n%"WithoutTrailingNulls" «WithoutTrailingNulls»
-                    (.node n%"UserDefinedOutputsOf" «UserDefinedOutputsOf» .leaf .leaf) .leaf))
-                (.node n%"get GPUTexture.usage" «get GPUTexture.usage»
-                  (.node n%"get GPUQuerySet.type" «get GPUQuerySet.type»
-                    (.node n%"get GPUError.message" «get GPUError.message» .leaf .leaf) .leaf)
-                  (.node n%"get NavigatorGPU.gpu" «get NavigatorGPU.gpu»
-                    (.node n%"get GPUTexture.width" «get GPUTexture.width» .leaf .leaf) .leaf))))
-            (.node n%"GPUQueue.writeTexture" «GPUQueue.writeTexture»
-              (.node n%"CurrentQueueTimestamp" «CurrentQueueTimestamp»
-                (.node n%"AnAttachmentWithViews" «AnAttachmentWithViews»
-                  (.node n%"AListOfNewDescriptors" «AListOfNewDescriptors»
-                    (.node n%"new GPUPipelineError" «new GPUPipelineError» .leaf .leaf) .leaf)
-                  (.node n%"ConsiderSlotsToBeUsed" «ConsiderSlotsToBeUsed»
-                    (.node n%"AreSampleTypesUnequal" «AreSampleTypesUnequal» .leaf .leaf) .leaf))
-                (.node n%"EnqueueARenderCommand" «EnqueueARenderCommand»
-                  (.node n%"DefaultPipelineLayout" «DefaultPipelineLayout»
-                    (.node n%"DefaultFeatureNamesOf" «DefaultFeatureNamesOf» .leaf .leaf) .leaf)
-                  (.node n%"EntryPointWithTheName" «EntryPointWithTheName»
-                    (.node n%"EntriesWithTheBinding" «EntriesWithTheBinding» .leaf .leaf) .leaf)))
-              (.node n%"IsAnAspectOfTheFormat" «IsAnAspectOfTheFormat»
-                (.node n%"IsARuntimeSizedBuffer" «IsARuntimeSizedBuffer»
-                  (.node n%"IsAFeatureLevelString" «IsAFeatureLevelString»
-                    (.node n%"GPUTexture.createView" «GPUTexture.createView» .leaf .leaf) .leaf)
-                  (.node n%"IsAWritableAccessMode" «IsAWritableAccessMode»
-                    (.node n%"IsAShaderStageInputOf" «IsAShaderStageInputOf» .leaf .leaf) .leaf))
-                (.node n%"NumberOfAllAttributes" «NumberOfAllAttributes»
-                  (.node n%"IsEveryLocationUnique" «IsEveryLocationUnique»
-                    (.node n%"IsDeclaredWithTheType" «IsDeclaredWithTheType» .leaf .leaf) .leaf)
-                  (.node n%"RefersToASingleAspect" «RefersToASingleAspect» .leaf .leaf)))))
-          (.node n%"IsAShaderCreationError" «IsAShaderCreationError»
-            (.node n%"get GPUQuerySet.count" «get GPUQuerySet.count»
-              (.node n%"ValidateGPUColorShape" «ValidateGPUColorShape»
-                (.node n%"TextureViewsVisibleTo" «TextureViewsVisibleTo»
-                  (.node n%"SupportsMultisampling" «SupportsMultisampling»
-                    (.node n%"SRGBNonLinearToLinear" «SRGBNonLinearToLinear» .leaf .leaf) .leaf)
-                  (.node n%"UseDualSourceBlending" «UseDualSourceBlending»
-                    (.node n%"TheInterfaceOfAModule" «TheInterfaceOfAModule» .leaf .leaf) .leaf))
-                (.node n%"ViewsOfTheAttachments" «ViewsOfTheAttachments»
-                  (.node n%"ValidateSwizzleString" «ValidateSwizzleString»
-                    (.node n%"ValidateImmediateData" «ValidateImmediateData» .leaf .leaf) .leaf)
-                  (.node n%"get GPUAdapter.limits" «get GPUAdapter.limits»
-                    (.node n%"a new GPU error scope" «a new GPU error scope» .leaf .leaf) .leaf)))
-              (.node n%"ExtentOfTheAttachments" «ExtentOfTheAttachments»
-                (.node n%"AnyOneOfTheItemsOrNull" «AnyOneOfTheItemsOrNull»
-                  (.node n%"get GPUTexture.height" «get GPUTexture.height»
-                    (.node n%"get GPUTexture.format" «get GPUTexture.format» .leaf .leaf) .leaf)
-                  (.node n%"CreateANewWebGPUObject" «CreateANewWebGPUObject»
-                    (.node n%"AreTextureViewAliasing" «AreTextureViewAliasing» .leaf .leaf) .leaf))
-                (.node n%"HaveTheSameSampleCount" «HaveTheSameSampleCount»
-                  (.node n%"HTMLSpecificationHooks" «HTMLSpecificationHooks»
-                    (.node n%"GPUDevice.createBuffer" «GPUDevice.createBuffer» .leaf .leaf) .leaf)
-                  (.node n%"IsACompatibleUsageList" «IsACompatibleUsageList» .leaf .leaf))))
-            (.node n%"WorkgroupStorageUsedBy" «WorkgroupStorageUsedBy»
-              (.node n%"ResidesInsideTheBuffer" «ResidesInsideTheBuffer»
-                (.node n%"ListenForTimelineEvent" «ListenForTimelineEvent»
-                  (.node n%"IsTheArchitectureKnown" «IsTheArchitectureKnown»
-                    (.node n%"IsAShaderStageOutputOf" «IsAShaderStageOutputOf» .leaf .leaf) .leaf)
-                  (.node n%"OverlapsAnotherRangeIn" «OverlapsAnotherRangeIn»
-                    (.node n%"OutputsWithTheLocation" «OutputsWithTheLocation» .leaf .leaf) .leaf))
-                (.node n%"SupportsStorageBinding" «SupportsStorageBinding»
-                  (.node n%"SubresourcesOfATexture" «SubresourcesOfATexture»
-                    (.node n%"RoundedUpToAMultipleOf" «RoundedUpToAMultipleOf» .leaf .leaf) .leaf)
-                  (.node n%"WithTheColorEncodingOf" «WithTheColorEncodingOf»
-                    (.node n%"WasWrittenToInThisPass" «WasWrittenToInThisPass» .leaf .leaf) .leaf)))
-              (.node n%"ExpireTheCurrentTexture" «ExpireTheCurrentTexture»
-                (.node n%"new GPUValidationError" «new GPUValidationError»
-                  (.node n%"get GPUDevice.features" «get GPUDevice.features»
-                    (.node n%"get GPUBuffer.mapState" «get GPUBuffer.mapState» .leaf .leaf) .leaf)
-                  (.node n%"CopyOfADictionaryOrNull" «CopyOfADictionaryOrNull»
-                    (.node n%"ComputedWorkgroupSizeOf" «ComputedWorkgroupSizeOf» .leaf .leaf) .leaf))
-                (.node n%"GPUDevice.popErrorScope" «GPUDevice.popErrorScope»
-                  (.node n%"GPUDevice.createTexture" «GPUDevice.createTexture»
-                    (.node n%"GPUDevice.createSampler" «GPUDevice.createSampler» .leaf .leaf) .leaf)
-                  (.node n%"GenerateAnInternalError" «GenerateAnInternalError» .leaf .leaf))))))))
+                  (.node n%"DescriptorOf" «DescriptorOf»
+                    (.node n%"DepthSliceOf" «DepthSliceOf» .leaf .leaf) .leaf))))
+            (.node n%"UseResources" «UseResources»
+              (.node n%"MaximumKeyIn" «MaximumKeyIn»
+                (.node n%"IsFilterable" «IsFilterable»
+                  (.node n%"IsEnabledFor" «IsEnabledFor»
+                    (.node n%"IsBetterThan" «IsBetterThan» .leaf .leaf) .leaf)
+                  (.node n%"LineNumberOf" «LineNumberOf»
+                    (.node n%"IsRenderable" «IsRenderable» .leaf .leaf) .leaf))
+                (.node n%"SetOfAspects" «SetOfAspects»
+                  (.node n%"ScalarTypeOf" «ScalarTypeOf»
+                    (.node n%"ScalarKindOf" «ScalarKindOf» .leaf .leaf) .leaf)
+                  (.node n%"TexelBlockOf" «TexelBlockOf»
+                    (.node n%"TexelBlockAt" «TexelBlockAt» .leaf .leaf) .leaf)))
+              (.node n%"BytesOfMemory" «BytesOfMemory»
+                (.node n%"AlphaOfAColor" «AlphaOfAColor»
+                  (.node n%"ADeviceObject" «ADeviceObject»
+                    (.node n%"a new device" «a new device» .leaf .leaf) .leaf)
+                  (.node n%"AspectOfAView" «AspectOfAView»
+                    (.node n%"AnInvalidated" «AnInvalidated» .leaf .leaf) .leaf))
+                (.node n%"GreenOfAColor" «GreenOfAColor»
+                  (.node n%"EndOfABinding" «EndOfABinding»
+                    (.node n%"ElementTypeOf" «ElementTypeOf» .leaf .leaf) .leaf)
+                  (.node n%"IsAMultipleOf" «IsAMultipleOf» .leaf .leaf))))))
+        (.node n%"NonNullValuesOf" «NonNullValuesOf»
+          (.node n%"TheGPUDeviceOf" «TheGPUDeviceOf»
+            (.node n%"a new adapter" «a new adapter»
+              (.node n%"SetOfValuesIn" «SetOfValuesIn»
+                (.node n%"OptionalEntry" «OptionalEntry»
+                  (.node n%"MemoryOfZeros" «MemoryOfZeros»
+                    (.node n%"MakeItACopyOf" «MakeItACopyOf» .leaf .leaf) .leaf)
+                  (.node n%"SampledTypeOf" «SampledTypeOf»
+                    (.node n%"SampleTypesOf" «SampleTypesOf» .leaf .leaf) .leaf))
+                (.node n%"TexelFormatOf" «TexelFormatOf»
+                  (.node n%"SizeOfTheType" «SizeOfTheType»
+                    (.node n%"SetTexelBlock" «SetTexelBlock» .leaf .leaf) .leaf)
+                  (.node n%"WriteToMemory" «WriteToMemory»
+                    (.node n%"TheLastItemOf" «TheLastItemOf» .leaf .leaf) .leaf)))
+              (.node n%"ItsValueOrNull" «ItsValueOrNull»
+                (.node n%"CopyOfTheImage" «CopyOfTheImage»
+                  (.node n%"AppendACommand" «AppendACommand»
+                    (.node n%"AddressSpaceOf" «AddressSpaceOf» .leaf .leaf) .leaf)
+                  (.node n%"IsAnSRGBFormat" «IsAnSRGBFormat»
+                    (.node n%"IsAFiniteValue" «IsAFiniteValue» .leaf .leaf) .leaf))
+                (.node n%"NameOfTheStage" «NameOfTheStage»
+                  (.node n%"LinePositionOf" «LinePositionOf»
+                    (.node n%"ItsValueOrZero" «ItsValueOrZero» .leaf .leaf) .leaf)
+                  (.node n%"SetBytesToZero" «SetBytesToZero»
+                    (.node n%"NewAdapterInfo" «NewAdapterInfo» .leaf .leaf) .leaf))))
+            (.node n%"FormatOfABitmap" «FormatOfABitmap»
+              (.node n%"AreTheSameValue" «AreTheSameValue»
+                (.node n%"WriteIndicesOf" «WriteIndicesOf»
+                  (.node n%"UnionOfTheBits" «UnionOfTheBits»
+                    (.node n%"TheSetObjectOf" «TheSetObjectOf» .leaf .leaf) .leaf)
+                  (.node n%"AddASubresource" «AddASubresource»
+                    (.node n%"ANewRenderState" «ANewRenderState» .leaf .leaf) .leaf))
+                (.node n%"EnqueueACommand" «EnqueueACommand»
+                  (.node n%"ComponentTypeOf" «ComponentTypeOf»
+                    (.node n%"ArrayLayerCount" «ArrayLayerCount» .leaf .leaf) .leaf)
+                  (.node n%"ExecuteACommand" «ExecuteACommand»
+                    (.node n%"EqualsTheLayout" «EqualsTheLayout» .leaf .leaf) .leaf)))
+              (.node n%"IncludesTheBits" «IncludesTheBits»
+                (.node n%"HasADepthAspect" «HasADepthAspect»
+                  (.node n%"GPUQueue.submit" «GPUQueue.submit»
+                    (.node n%"GPUBuffer.unmap" «GPUBuffer.unmap» .leaf .leaf) .leaf)
+                  (.node n%"ImageToDrawInto" «ImageToDrawInto»
+                    (.node n%"HasASampledType" «HasASampledType» .leaf .leaf) .leaf))
+                (.node n%"IssueTheStepsOf" «IssueTheStepsOf»
+                  (.node n%"IsADepthTexture" «IsADepthTexture»
+                    (.node n%"IntegersBetween" «IntegersBetween» .leaf .leaf) .leaf)
+                  (.node n%"MergeUsageScope" «MergeUsageScope» .leaf .leaf)))))
+          (.node n%"WidthOfTheSource" «WidthOfTheSource»
+            (.node n%"InvalidateEachOf" «InvalidateEachOf»
+              (.node n%"WidthOfAnExtent" «WidthOfAnExtent»
+                (.node n%"SupportsResolve" «SupportsResolve»
+                  (.node n%"SetTheContentOf" «SetTheContentOf»
+                    (.node n%"RangesVisibleTo" «RangesVisibleTo» .leaf .leaf) .leaf)
+                  (.node n%"TexelOfTheValue" «TexelOfTheValue»
+                    (.node n%"TexelBlockWidth" «TexelBlockWidth» .leaf .leaf) .leaf))
+                (.node n%"HasANonNullValue" «HasANonNullValue»
+                  (.node n%"GetTheEntryPoint" «GetTheEntryPoint»
+                    (.node n%"GetAsTextureView" «GetAsTextureView» .leaf .leaf) .leaf)
+                  (.node n%"ImageOfTheAspect" «ImageOfTheAspect»
+                    (.node n%"HeightOfAnExtent" «HeightOfAnExtent» .leaf .leaf) .leaf)))
+              (.node n%"TextOfTheMessage" «TextOfTheMessage»
+                (.node n%"ResourcesOfAPass" «ResourcesOfAPass»
+                  (.node n%"IsValidToUseWith" «IsValidToUseWith»
+                    (.node n%"IsTheVendorKnown" «IsTheVendorKnown» .leaf .leaf) .leaf)
+                  (.node n%"TexelBlockHeight" «TexelBlockHeight»
+                    (.node n%"RunTheWorkgroups" «RunTheWorkgroups» .leaf .leaf) .leaf))
+                (.node n%"TheInternalUsage" «TheInternalUsage»
+                  (.node n%"TheErrorOfAStage" «TheErrorOfAStage»
+                    (.node n%"TextureToRunWith" «TextureToRunWith» .leaf .leaf) .leaf)
+                  (.node n%"VertexDataTypeOf" «VertexDataTypeOf» .leaf .leaf))))
+            (.node n%"ExpireAGPUAdapter" «ExpireAGPUAdapter»
+              (.node n%"CurrentErrorScope" «CurrentErrorScope»
+                (.node n%"AreCopyCompatible" «AreCopyCompatible»
+                  (.node n%"ANewAdapterOrNull" «ANewAdapterOrNull»
+                    (.node n%"ADrawingBufferFor" «ADrawingBufferFor» .leaf .leaf) .leaf)
+                  (.node n%"BoundBufferRanges" «BoundBufferRanges»
+                    (.node n%"AttachmentUsageOf" «AttachmentUsageOf» .leaf .leaf) .leaf))
+                (.node n%"DividedByTheAlpha" «DividedByTheAlpha»
+                  (.node n%"DispatchAGPUError" «DispatchAGPUError»
+                    (.node n%"DepthSliceOfAView" «DepthSliceOfAView» .leaf .leaf) .leaf)
+                  (.node n%"DynamicBindingsOf" «DynamicBindingsOf»
+                    (.node n%"DrawWithTheStates" «DrawWithTheStates» .leaf .leaf) .leaf)))
+              (.node n%"HasAnAlphaChannel" «HasAnAlphaChannel»
+                (.node n%"GPUBuffer.destroy" «GPUBuffer.destroy»
+                  (.node n%"FormatOfTheAspect" «FormatOfTheAspect»
+                    (.node n%"F32ConvertedToF16" «F32ConvertedToF16» .leaf .leaf) .leaf)
+                  (.node n%"HasAStencilAspect" «HasAStencilAspect»
+                    (.node n%"GPUDevice.destroy" «GPUDevice.destroy» .leaf .leaf) .leaf))
+                (.node n%"IsGroupEquivalent" «IsGroupEquivalent»
+                  (.node n%"IsAnInternalError" «IsAnInternalError»
+                    (.node n%"HeightOfTheSource" «HeightOfTheSource» .leaf .leaf) .leaf)
+                  (.node n%"ItsValueOrNoItems" «ItsValueOrNoItems» .leaf .leaf)))))))
+      (.node n%"MultipliedByTheAlpha" «MultipliedByTheAlpha»
+        (.node n%"AnAllocationOfZeros" «AnAllocationOfZeros»
+          (.node n%"IsAValidationError" «IsAValidationError»
+            (.node n%"CaptureTheErrorsOf" «CaptureTheErrorsOf»
+              (.node n%"UnmapAllBuffersOf" «UnmapAllBuffersOf»
+                (.node n%"TheLimitsObjectOf" «TheLimitsObjectOf»
+                  (.node n%"SupportedLimitsOf" «SupportedLimitsOf»
+                    (.node n%"SignedInteger32At" «SignedInteger32At» .leaf .leaf) .leaf)
+                  (.node n%"TypeOfTheConstant" «TypeOfTheConstant»
+                    (.node n%"ThePreviousItemOf" «ThePreviousItemOf» .leaf .leaf) .leaf))
+                (.node n%"BaseTwoLogarithmOf" «BaseTwoLogarithmOf»
+                  (.node n%"AspectsOfTheFormat" «AspectsOfTheFormat»
+                    (.node n%"WriteTexelBlockAt" «WriteTexelBlockAt» .leaf .leaf) .leaf)
+                  (.node n%"BytesOfTheElements" «BytesOfTheElements»
+                    (.node n%"BytesOfATexelBlock" «BytesOfATexelBlock» .leaf .leaf) .leaf)))
+              (.node n%"GPUBuffer.mapAsync" «GPUBuffer.mapAsync»
+                (.node n%"EncapsulateADevice" «EncapsulateADevice»
+                  (.node n%"ElementsOfTheRange" «ElementsOfTheRange»
+                    (.node n%"ComponentsOfATexel" «ComponentsOfATexel» .leaf .leaf) .leaf)
+                  (.node n%"GPU.requestAdapter" «GPU.requestAdapter»
+                    (.node n%"FeaturesRequiredBy" «FeaturesRequiredBy» .leaf .leaf) .leaf))
+                (.node n%"HasAMatchingOutput" «HasAMatchingOutput»
+                  (.node n%"GetAsBufferBinding" «GetAsBufferBinding»
+                    (.node n%"GPUTexture.destroy" «GPUTexture.destroy» .leaf .leaf) .leaf)
+                  (.node n%"IsASubsetOfTheBits" «IsASubsetOfTheBits»
+                    (.node n%"IsAFallbackAdapter" «IsAFallbackAdapter» .leaf .leaf) .leaf))))
+            (.node n%"Supports3DTextures" «Supports3DTextures»
+              (.node n%"PlaceOfATexelBlock" «PlaceOfATexelBlock»
+                (.node n%"LengthOfTheMessage" «LengthOfTheMessage»
+                  (.node n%"IsUsedWithASampler" «IsUsedWithASampler»
+                    (.node n%"IsStaticallyUsedBy" «IsStaticallyUsedBy» .leaf .leaf) .leaf)
+                  (.node n%"OffsetOfTheMessage" «OffsetOfTheMessage»
+                    (.node n%"NumberOfElementsOf" «NumberOfElementsOf» .leaf .leaf) .leaf))
+                (.node n%"RequirementsAreMet" «RequirementsAreMet»
+                  (.node n%"RenderPassLayoutOf" «RenderPassLayoutOf»
+                    (.node n%"RefersToAllAspects" «RefersToAllAspects» .leaf .leaf) .leaf)
+                  (.node n%"SubresourcesSeenBy" «SubresourcesSeenBy»
+                    (.node n%"ResourcesToRunWith" «ResourcesToRunWith» .leaf .leaf) .leaf)))
+              (.node n%"WithEachEntryFalse" «WithEachEntryFalse»
+                (.node n%"TheWorkgroupSizeOf" «TheWorkgroupSizeOf»
+                  (.node n%"TheQueueTimelineOf" «TheQueueTimelineOf»
+                    (.node n%"TheAllocationFails" «TheAllocationFails» .leaf .leaf) .leaf)
+                  (.node n%"WhenInformedOrLost" «WhenInformedOrLost»
+                    (.node n%"ValidToDrawIndexed" «ValidToDrawIndexed» .leaf .leaf) .leaf))
+                (.node n%"get GPUDevice.lost" «get GPUDevice.lost»
+                  (.node n%"get GPUBuffer.size" «get GPUBuffer.size»
+                    (.node n%"WriteTheQueryValue" «WriteTheQueryValue» .leaf .leaf) .leaf)
+                  (.node n%"AllowedBufferUsages" «AllowedBufferUsages» .leaf .leaf)))))
+          (.node n%"UsesTheBuiltinValue" «UsesTheBuiltinValue»
+            (.node n%"LengthOfATypedArray" «LengthOfATypedArray»
+              (.node n%"GPUQuerySet.destroy" «GPUQuerySet.destroy»
+                (.node n%"ContentsOfTheBuffer" «ContentsOfTheBuffer»
+                  (.node n%"ComputeRenderExtent" «ComputeRenderExtent»
+                    (.node n%"ArePairwiseDisjoint" «ArePairwiseDisjoint» .leaf .leaf) .leaf)
+                  (.node n%"EntriesOfAllLayouts" «EntriesOfAllLayouts»
+                    (.node n%"CountTheSlotsUsedBy" «CountTheSlotsUsedBy» .leaf .leaf) .leaf))
+                (.node n%"IsADescriptionKnown" «IsADescriptionKnown»
+                  (.node n%"IsACompressedFormat" «IsACompressedFormat»
+                    (.node n%"InterpolationTypeOf" «InterpolationTypeOf» .leaf .leaf) .leaf)
+                  (.node n%"IsForAStorageBuffer" «IsForAStorageBuffer»
+                    (.node n%"IsForABufferBinding" «IsForABufferBinding» .leaf .leaf) .leaf)))
+              (.node n%"TagWithTheAlphaMode" «TagWithTheAlphaMode»
+                (.node n%"ResolveTheSamplesOf" «ResolveTheSamplesOf»
+                  (.node n%"PrepareAPassEncoder" «PrepareAPassEncoder»
+                    (.node n%"MakeItOfTheDeviceOf" «MakeItOfTheDeviceOf» .leaf .leaf) .leaf)
+                  (.node n%"SupportedFeaturesOf" «SupportedFeaturesOf»
+                    (.node n%"SetEveryTexelToZero" «SetEveryTexelToZero» .leaf .leaf) .leaf))
+                (.node n%"UpdateTheCanvasSize" «UpdateTheCanvasSize»
+                  (.node n%"TheDeviceTimelineOf" «TheDeviceTimelineOf»
+                    (.node n%"TakeTheBytesOfAView" «TakeTheBytesOfAView» .leaf .leaf) .leaf)
+                  (.node n%"UserDefinedInputsOf" «UserDefinedInputsOf» .leaf .leaf))))
+            (.node n%"ConvertedToTheFormat" «ConvertedToTheFormat»
+              (.node n%"AllowedTextureUsages" «AllowedTextureUsages»
+                (.node n%"get GPUAdapter.info" «get GPUAdapter.info»
+                  (.node n%"WriteTheQueryResult" «WriteTheQueryResult»
+                    (.node n%"VariableWithTheName" «VariableWithTheName» .leaf .leaf) .leaf)
+                  (.node n%"get GPUDevice.queue" «get GPUDevice.queue»
+                    (.node n%"get GPUBuffer.usage" «get GPUBuffer.usage» .leaf .leaf) .leaf))
+                (.node n%"AspectSpecificFormat" «AspectSpecificFormat»
+                  (.node n%"AreTheEntryMapsEqual" «AreTheEntryMapsEqual»
+                    (.node n%"AreTheBindingsUnique" «AreTheBindingsUnique» .leaf .leaf) .leaf)
+                  (.node n%"ContainsExactlyOneOf" «ContainsExactlyOneOf»
+                    (.node n%"BytesOfTheTexelBlock" «BytesOfTheTexelBlock» .leaf .leaf) .leaf)))
+              (.node n%"HasTheSameValueInAll" «HasTheSameValueInAll»
+                (.node n%"EntryCorrespondingTo" «EntryCorrespondingTo»
+                  (.node n%"DynamicOffsetCountOf" «DynamicOffsetCountOf»
+                    (.node n%"DefinedBindingMember" «DefinedBindingMember» .leaf .leaf) .leaf)
+                  (.node n%"GPUQueue.writeBuffer" «GPUQueue.writeBuffer»
+                    (.node n%"EntryPointOfAStageOf" «EntryPointOfAStageOf» .leaf .leaf) .leaf))
+                (.node n%"IsForASamplerBinding" «IsForASamplerBinding»
+                  (.node n%"IsACallToTextureLoad" «IsACallToTextureLoad»
+                    (.node n%"InterStageBuiltinsOf" «InterStageBuiltinsOf» .leaf .leaf) .leaf)
+                  (.node n%"MaximumMipLevelCount" «MaximumMipLevelCount» .leaf .leaf))))))
+        (.node n%"SRGBNonLinearToLinear" «SRGBNonLinearToLinear»
+          (.node n%"new GPUPipelineError" «new GPUPipelineError»
+            (.node n%"TextureBindingUsedIn" «TextureBindingUsedIn»
+              (.node n%"SnapshotOfTheStateOf" «SnapshotOfTheStateOf»
+                (.node n%"SamplerBindingUsedIn" «SamplerBindingUsedIn»
+                  (.node n%"NumberOfComponentsOf" «NumberOfComponentsOf»
+                    (.node n%"NewGPUDeviceLostInfo" «NewGPUDeviceLostInfo» .leaf .leaf) .leaf)
+                  (.node n%"SizeOfTheElementType" «SizeOfTheElementType»
+                    (.node n%"ShaderStageOutputsOf" «ShaderStageOutputsOf» .leaf .leaf) .leaf))
+                (.node n%"TagWithTheColorSpace" «TagWithTheColorSpace»
+                  (.node n%"SupportsStorageUsage" «SupportsStorageUsage»
+                    (.node n%"SortedByTheirBinding" «SortedByTheirBinding» .leaf .leaf) .leaf)
+                  (.node n%"TexelBlockOfTheColor" «TexelBlockOfTheColor»
+                    (.node n%"TexelBlockByteOffset" «TexelBlockByteOffset» .leaf .leaf) .leaf)))
+              (.node n%"get GPUError.message" «get GPUError.message»
+                (.node n%"UserDefinedOutputsOf" «UserDefinedOutputsOf»
+                  (.node n%"TheContentTimelineOf" «TheContentTimelineOf»
+                    (.node n%"TextureCopySubRegion" «TextureCopySubRegion» .leaf .leaf) .leaf)
+                  (.node n%"get GPUDevice.limits" «get GPUDevice.limits»
+                    (.node n%"WithoutTrailingNulls" «WithoutTrailingNulls» .leaf .leaf) .leaf))
+                (.node n%"get GPUTexture.width" «get GPUTexture.width»
+                  (.node n%"get GPUTexture.usage" «get GPUTexture.usage»
+                    (.node n%"get GPUQuerySet.type" «get GPUQuerySet.type» .leaf .leaf) .leaf)
+                  (.node n%"new GPUInternalError" «new GPUInternalError»
+                    (.node n%"get NavigatorGPU.gpu" «get NavigatorGPU.gpu» .leaf .leaf) .leaf))))
+            (.node n%"GPUTexture.createView" «GPUTexture.createView»
+              (.node n%"DefaultFeatureNamesOf" «DefaultFeatureNamesOf»
+                (.node n%"AreSampleTypesUnequal" «AreSampleTypesUnequal»
+                  (.node n%"AnAttachmentWithViews" «AnAttachmentWithViews»
+                    (.node n%"AListOfNewDescriptors" «AListOfNewDescriptors» .leaf .leaf) .leaf)
+                  (.node n%"CurrentQueueTimestamp" «CurrentQueueTimestamp»
+                    (.node n%"ConsiderSlotsToBeUsed" «ConsiderSlotsToBeUsed» .leaf .leaf) .leaf))
+                (.node n%"EntriesWithTheBinding" «EntriesWithTheBinding»
+                  (.node n%"EnqueueARenderCommand" «EnqueueARenderCommand»
+                    (.node n%"DefaultPipelineLayout" «DefaultPipelineLayout» .leaf .leaf) .leaf)
+                  (.node n%"GPUQueue.writeTexture" «GPUQueue.writeTexture»
+                    (.node n%"EntryPointWithTheName" «EntryPointWithTheName» .leaf .leaf) .leaf)))
+              (.node n%"IsDeclaredWithTheType" «IsDeclaredWithTheType»
+                (.node n%"IsAShaderStageInputOf" «IsAShaderStageInputOf»
+                  (.node n%"IsARuntimeSizedBuffer" «IsARuntimeSizedBuffer»
+                    (.node n%"IsAFeatureLevelString" «IsAFeatureLevelString» .leaf .leaf) .leaf)
+                  (.node n%"IsAnAspectOfTheFormat" «IsAnAspectOfTheFormat»
+                    (.node n%"IsAWritableAccessMode" «IsAWritableAccessMode» .leaf .leaf) .leaf))
+                (.node n%"RefersToASingleAspect" «RefersToASingleAspect»
+                  (.node n%"NumberOfAllAttributes" «NumberOfAllAttributes»
+                    (.node n%"IsEveryLocationUnique" «IsEveryLocationUnique» .leaf .leaf) .leaf)
+                  (.node n%"RoundedToThePrecision" «RoundedToThePrecision» .leaf .leaf)))))
+          (.node n%"IsAShaderStageOutputOf" «IsAShaderStageOutputOf»
+            (.node n%"get GPUTexture.format" «get GPUTexture.format»
+              (.node n%"ValidateImmediateData" «ValidateImmediateData»
+                (.node n%"TheInterfaceOfAModule" «TheInterfaceOfAModule»
+                  (.node n%"TextureViewsVisibleTo" «TextureViewsVisibleTo»
+                    (.node n%"SupportsMultisampling" «SupportsMultisampling» .leaf .leaf) .leaf)
+                  (.node n%"ValidateGPUColorShape" «ValidateGPUColorShape»
+                    (.node n%"UseDualSourceBlending" «UseDualSourceBlending» .leaf .leaf) .leaf))
+                (.node n%"a new GPU error scope" «a new GPU error scope»
+                  (.node n%"ViewsOfTheAttachments" «ViewsOfTheAttachments»
+                    (.node n%"ValidateSwizzleString" «ValidateSwizzleString» .leaf .leaf) .leaf)
+                  (.node n%"get GPUQuerySet.count" «get GPUQuerySet.count»
+                    (.node n%"get GPUAdapter.limits" «get GPUAdapter.limits» .leaf .leaf) .leaf)))
+              (.node n%"GPUDevice.createBuffer" «GPUDevice.createBuffer»
+                (.node n%"AreTextureViewAliasing" «AreTextureViewAliasing»
+                  (.node n%"AnyOneOfTheItemsOrNull" «AnyOneOfTheItemsOrNull»
+                    (.node n%"get GPUTexture.height" «get GPUTexture.height» .leaf .leaf) .leaf)
+                  (.node n%"ExtentOfTheAttachments" «ExtentOfTheAttachments»
+                    (.node n%"CreateANewWebGPUObject" «CreateANewWebGPUObject» .leaf .leaf) .leaf))
+                (.node n%"IsACompatibleUsageList" «IsACompatibleUsageList»
+                  (.node n%"HaveTheSameSampleCount" «HaveTheSameSampleCount»
+                    (.node n%"HTMLSpecificationHooks" «HTMLSpecificationHooks» .leaf .leaf) .leaf)
+                  (.node n%"IsAShaderCreationError" «IsAShaderCreationError» .leaf .leaf))))
+            (.node n%"get GPUBuffer.mapState" «get GPUBuffer.mapState»
+              (.node n%"RoundedUpToAMultipleOf" «RoundedUpToAMultipleOf»
+                (.node n%"OutputsWithTheLocation" «OutputsWithTheLocation»
+                  (.node n%"ListenForTimelineEvent" «ListenForTimelineEvent»
+                    (.node n%"IsTheArchitectureKnown" «IsTheArchitectureKnown» .leaf .leaf) .leaf)
+                  (.node n%"ResidesInsideTheBuffer" «ResidesInsideTheBuffer»
+                    (.node n%"OverlapsAnotherRangeIn" «OverlapsAnotherRangeIn» .leaf .leaf) .leaf))
+                (.node n%"WasWrittenToInThisPass" «WasWrittenToInThisPass»
+                  (.node n%"SupportsStorageBinding" «SupportsStorageBinding»
+                    (.node n%"SubresourcesOfATexture" «SubresourcesOfATexture» .leaf .leaf) .leaf)
+                  (.node n%"WorkgroupStorageUsedBy" «WorkgroupStorageUsedBy»
+                    (.node n%"WithTheColorEncodingOf" «WithTheColorEncodingOf» .leaf .leaf) .leaf)))
+              (.node n%"GPUDevice.createSampler" «GPUDevice.createSampler»
+                (.node n%"ComputedWorkgroupSizeOf" «ComputedWorkgroupSizeOf»
+                  (.node n%"new GPUValidationError" «new GPUValidationError»
+                    (.node n%"get GPUDevice.features" «get GPUDevice.features» .leaf .leaf) .leaf)
+                  (.node n%"ExpireTheCurrentTexture" «ExpireTheCurrentTexture»
+                    (.node n%"CopyOfADictionaryOrNull" «CopyOfADictionaryOrNull» .leaf .leaf) .leaf))
+                (.node n%"GenerateAnInternalError" «GenerateAnInternalError»
+                  (.node n%"GPUDevice.popErrorScope" «GPUDevice.popErrorScope»
+                    (.node n%"GPUDevice.createTexture" «GPUDevice.createTexture» .leaf .leaf) .leaf)
+                  (.node n%"HaveTheSameRenderExtent" «HaveTheSameRenderExtent» .leaf .leaf))))))))
     (.node n%"RenderTargetComponentAlignment" «RenderTargetComponentAlignment»
       (.node n%"GreatestEndOfTheAttributes" «GreatestEndOfTheAttributes»
-        (.node n%"IsValidGPUBlendComponent" «IsValidGPUBlendComponent»
-          (.node n%"AccessibleSlotsOfTheType" «AccessibleSlotsOfTheType»
-            (.node n%"ReplaceTheDrawingBuffer" «ReplaceTheDrawingBuffer»
-              (.node n%"IsRenderableTextureView" «IsRenderableTextureView»
-                (.node n%"IsADepthOrStencilFormat" «IsADepthOrStencilFormat»
-                  (.node n%"InterpolationSamplingOf" «InterpolationSamplingOf»
-                    (.node n%"ImmediateDataVariableOf" «ImmediateDataVariableOf» .leaf .leaf) .leaf)
-                  (.node n%"IsForSlicedTexturesOnly" «IsForSlicedTexturesOnly»
-                    (.node n%"IsAValidTexelCopySource" «IsAValidTexelCopySource» .leaf .leaf) .leaf))
-                (.node n%"MergeTheUsedResourcesOf" «MergeTheUsedResourcesOf»
-                  (.node n%"LinearFromSRGBOfAnySize" «LinearFromSRGBOfAnySize»
-                    (.node n%"IsSupportedByTheAdapter" «IsSupportedByTheAdapter» .leaf .leaf) .leaf)
-                  (.node n%"PrefixOfTheVertexFormat" «PrefixOfTheVertexFormat»
-                    (.node n%"PhysicalSubresourceSize" «PhysicalSubresourceSize» .leaf .leaf) .leaf)))
-              (.node n%"ValidatingShaderBinding" «ValidatingShaderBinding»
-                (.node n%"TheErrorThatWasCaptured" «TheErrorThatWasCaptured»
-                  (.node n%"TexelBlockCopyFootprint" «TexelBlockCopyFootprint»
-                    (.node n%"StagesOfTheDescriptorOf" «StagesOfTheDescriptorOf» .leaf .leaf) .leaf)
-                  (.node n%"ValidateTimestampWrites" «ValidateTimestampWrites»
-                    (.node n%"ValidateTheEncoderState" «ValidateTheEncoderState» .leaf .leaf) .leaf))
-                (.node n%"get GPUObjectBase.label" «get GPUObjectBase.label»
-                  (.node n%"get GPUAdapter.features" «get GPUAdapter.features»
-                    (.node n%"VertexBuffersToDrawWith" «VertexBuffersToDrawWith» .leaf .leaf) .leaf)
-                  (.node n%"set GPUObjectBase.label" «set GPUObjectBase.label»
-                    (.node n%"new GPUOutOfMemoryError" «new GPUOutOfMemoryError» .leaf .leaf) .leaf))))
-            (.node n%"GPUDevice.createQuerySet" «GPUDevice.createQuerySet»
+        (.node n%"IsTheAdaptersDeviceKnown" «IsTheAdaptersDeviceKnown»
+          (.node n%"AreBufferBindingAliasing" «AreBufferBindingAliasing»
+            (.node n%"StagesOfTheDescriptorOf" «StagesOfTheDescriptorOf»
+              (.node n%"IsSupportedByTheAdapter" «IsSupportedByTheAdapter»
+                (.node n%"IsAValidTexelCopySource" «IsAValidTexelCopySource»
+                  (.node n%"IsADepthOrStencilFormat" «IsADepthOrStencilFormat»
+                    (.node n%"InterpolationSamplingOf" «InterpolationSamplingOf» .leaf .leaf) .leaf)
+                  (.node n%"IsRenderableTextureView" «IsRenderableTextureView»
+                    (.node n%"IsForSlicedTexturesOnly" «IsForSlicedTexturesOnly» .leaf .leaf) .leaf))
+                (.node n%"PhysicalSubresourceSize" «PhysicalSubresourceSize»
+                  (.node n%"MergeTheUsedResourcesOf" «MergeTheUsedResourcesOf»
+                    (.node n%"LinearFromSRGBOfAnySize" «LinearFromSRGBOfAnySize» .leaf .leaf) .leaf)
+                  (.node n%"ReplaceTheDrawingBuffer" «ReplaceTheDrawingBuffer»
+                    (.node n%"PrefixOfTheVertexFormat" «PrefixOfTheVertexFormat» .leaf .leaf) .leaf)))
+              (.node n%"VertexBuffersToDrawWith" «VertexBuffersToDrawWith»
+                (.node n%"ValidateTheEncoderState" «ValidateTheEncoderState»
+                  (.node n%"TheErrorThatWasCaptured" «TheErrorThatWasCaptured»
+                    (.node n%"TexelBlockCopyFootprint" «TexelBlockCopyFootprint» .leaf .leaf) .leaf)
+                  (.node n%"ValidatingShaderBinding" «ValidatingShaderBinding»
+                    (.node n%"ValidateTimestampWrites" «ValidateTimestampWrites» .leaf .leaf) .leaf))
+                (.node n%"new GPUOutOfMemoryError" «new GPUOutOfMemoryError»
+                  (.node n%"get GPUObjectBase.label" «get GPUObjectBase.label»
+                    (.node n%"get GPUAdapter.features" «get GPUAdapter.features» .leaf .leaf) .leaf)
+                  (.node n%"AccessibleSlotsOfTheType" «AccessibleSlotsOfTheType»
+                    (.node n%"set GPUObjectBase.label" «set GPUObjectBase.label» .leaf .leaf) .leaf))))
+            (.node n%"GPUCommandEncoder.finish" «GPUCommandEncoder.finish»
               (.node n%"EntriesWithADefinedValue" «EntriesWithADefinedValue»
-                (.node n%"CanBeConvertedToWGSLType" «CanBeConvertedToWGSLType»
-                  (.node n%"ByteSizeOfTheIndexFormat" «ByteSizeOfTheIndexFormat»
-                    (.node n%"AreBufferBindingAliasing" «AreBufferBindingAliasing» .leaf .leaf)
+                (.node n%"ColorOfThePixelOfABitmap" «ColorOfThePixelOfABitmap»
+                  (.node n%"CanBeConvertedToWGSLType" «CanBeConvertedToWGSLType»
+                    (.node n%"ByteSizeOfTheIndexFormat" «ByteSizeOfTheIndexFormat» .leaf .leaf)
                     .leaf)
                   (.node n%"CreateTheInfoOfAnAdapter" «CreateTheInfoOfAnAdapter»
                     (.node n%"CreateAPipelineLayoutFor" «CreateAPipelineLayoutFor» .leaf .leaf)
                     .leaf))
-                (.node n%"GPUAdapter.requestDevice" «GPUAdapter.requestDevice»
+                (.node n%"ExternalSourceDimensions" «ExternalSourceDimensions»
                   (.node n%"ExecuteAGridOfWorkgroups" «ExecuteAGridOfWorkgroups»
                     (.node n%"ExecuteACommandOfABundle" «ExecuteACommandOfABundle» .leaf .leaf)
                     .leaf)
-                  (.node n%"GPUCommandEncoder.finish" «GPUCommandEncoder.finish»
-                    (.node n%"GPUBuffer.getMappedRange" «GPUBuffer.getMappedRange» .leaf .leaf)
+                  (.node n%"GPUBuffer.getMappedRange" «GPUBuffer.getMappedRange»
+                    (.node n%"GPUAdapter.requestDevice" «GPUAdapter.requestDevice» .leaf .leaf)
                     .leaf)))
-              (.node n%"IsAColorRenderableFormat" «IsAColorRenderableFormat»
-                (.node n%"GenerateAValidationError" «GenerateAValidationError»
-                  (.node n%"GPURenderPassEncoder.end" «GPURenderPassEncoder.end»
-                    (.node n%"GPUDevice.pushErrorScope" «GPUDevice.pushErrorScope» .leaf .leaf)
+              (.node n%"IsACanvasWithoutAContext" «IsACanvasWithoutAContext»
+                (.node n%"GPURenderPassEncoder.end" «GPURenderPassEncoder.end»
+                  (.node n%"GPUDevice.pushErrorScope" «GPUDevice.pushErrorScope»
+                    (.node n%"GPUDevice.createQuerySet" «GPUDevice.createQuerySet» .leaf .leaf)
                     .leaf)
-                  (.node n%"IsACanvasWithoutAContext" «IsACanvasWithoutAContext»
-                    (.node n%"GlobalObjectUsedToCreate" «GlobalObjectUsedToCreate» .leaf .leaf)
+                  (.node n%"GlobalObjectUsedToCreate" «GlobalObjectUsedToCreate»
+                    (.node n%"GenerateAValidationError" «GenerateAValidationError» .leaf .leaf)
                     .leaf))
-                (.node n%"IsCompatibleWithTheEntry" «IsCompatibleWithTheEntry»
-                  (.node n%"IsAccessibleFromTheStage" «IsAccessibleFromTheStage»
-                    (.node n%"IsASampledOrDepthTexture" «IsASampledOrDepthTexture» .leaf .leaf)
+                (.node n%"IsAccessibleFromTheStage" «IsAccessibleFromTheStage»
+                  (.node n%"IsASampledOrDepthTexture" «IsASampledOrDepthTexture»
+                    (.node n%"IsAColorRenderableFormat" «IsAColorRenderableFormat» .leaf .leaf)
                     .leaf)
-                  (.node n%"IsTheAdaptersDeviceKnown" «IsTheAdaptersDeviceKnown» .leaf .leaf)))))
+                  (.node n%"IsCompatibleWithTheEntry" «IsCompatibleWithTheEntry» .leaf .leaf)))))
           (.node n%"InvocationsPerWorkgroupOf" «InvocationsPerWorkgroupOf»
-            (.node n%"ClearTheAlphaChannelToOne" «ClearTheAlphaChannelToOne»
-              (.node n%"ValidateGPUExtent3DShape" «ValidateGPUExtent3DShape»
-                (.node n%"RegionsOfTheOtherAspects" «RegionsOfTheOtherAspects»
-                  (.node n%"OnlyEntryPointOfTheStage" «OnlyEntryPointOfTheStage»
-                    (.node n%"MinimumBufferBindingSize" «MinimumBufferBindingSize» .leaf .leaf)
+            (.node n%"AttributesWithTheLocation" «AttributesWithTheLocation»
+              (.node n%"SupportsRenderAttachment" «SupportsRenderAttachment»
+                (.node n%"OnlyEntryPointOfTheStage" «OnlyEntryPointOfTheStage»
+                  (.node n%"MinimumBufferBindingSize" «MinimumBufferBindingSize»
+                    (.node n%"IsValidGPUBlendComponent" «IsValidGPUBlendComponent» .leaf .leaf)
                     .leaf)
-                  (.node n%"SupportsRenderAttachment" «SupportsRenderAttachment»
-                    (.node n%"SubresourcesOfTheRegions" «SubresourcesOfTheRegions» .leaf .leaf)
+                  (.node n%"SubresourcesOfTheRegions" «SubresourcesOfTheRegions»
+                    (.node n%"RegionsOfTheOtherAspects" «RegionsOfTheOtherAspects» .leaf .leaf)
                     .leaf))
-                (.node n%"ValidatingGPUVertexState" «ValidatingGPUVertexState»
-                  (.node n%"ValidateGPUOrigin3DShape" «ValidateGPUOrigin3DShape»
-                    (.node n%"ValidateGPUOrigin2DShape" «ValidateGPUOrigin2DShape» .leaf .leaf)
+                (.node n%"ValidateGPUOrigin3DShape" «ValidateGPUOrigin3DShape»
+                  (.node n%"ValidateGPUOrigin2DShape" «ValidateGPUOrigin2DShape»
+                    (.node n%"ValidateGPUExtent3DShape" «ValidateGPUExtent3DShape» .leaf .leaf)
                     .leaf)
-                  (.node n%"AttributesWithTheLocation" «AttributesWithTheLocation»
-                    (.node n%"get GPUTexture.dimension" «get GPUTexture.dimension» .leaf .leaf)
+                  (.node n%"get GPUTexture.dimension" «get GPUTexture.dimension»
+                    (.node n%"ValidatingGPUVertexState" «ValidatingGPUVertexState» .leaf .leaf)
                     .leaf)))
-              (.node n%"GPUComputePassEncoder.end" «GPUComputePassEncoder.end»
-                (.node n%"CreateABindGroupLayoutFor" «CreateABindGroupLayoutFor»
-                  (.node n%"ContainsOnlyBitsDefinedIn" «ContainsOnlyBitsDefinedIn»
-                    (.node n%"ConstantsStaticallyUsedBy" «ConstantsStaticallyUsedBy» .leaf .leaf)
+              (.node n%"FunctionsInTheShaderStage" «FunctionsInTheShaderStage»
+                (.node n%"ContainsOnlyBitsDefinedIn" «ContainsOnlyBitsDefinedIn»
+                  (.node n%"ConstantsStaticallyUsedBy" «ConstantsStaticallyUsedBy»
+                    (.node n%"ClearTheAlphaChannelToOne" «ClearTheAlphaChannelToOne» .leaf .leaf)
                     .leaf)
-                  (.node n%"FunctionsInTheShaderStage" «FunctionsInTheShaderStage»
-                    (.node n%"DifferOnlyInTheSRGBSuffix" «DifferOnlyInTheSRGBSuffix» .leaf .leaf)
+                  (.node n%"DifferOnlyInTheSRGBSuffix" «DifferOnlyInTheSRGBSuffix»
+                    (.node n%"CreateABindGroupLayoutFor" «CreateABindGroupLayoutFor» .leaf .leaf)
                     .leaf))
-                (.node n%"HasTheWidthAndTheHeightOf" «HasTheWidthAndTheHeightOf»
-                  (.node n%"HasPipelineCreationErrors" «HasPipelineCreationErrors»
-                    (.node n%"GPUDevice.createBindGroup" «GPUDevice.createBindGroup» .leaf .leaf)
+                (.node n%"HasPipelineCreationErrors" «HasPipelineCreationErrors»
+                  (.node n%"GPUDevice.createBindGroup" «GPUDevice.createBindGroup»
+                    (.node n%"GPUComputePassEncoder.end" «GPUComputePassEncoder.end» .leaf .leaf)
                     .leaf)
-                  (.node n%"InterfaceOfTheShaderStage" «InterfaceOfTheShaderStage» .leaf .leaf))))
+                  (.node n%"InterfaceOfTheShaderStage" «InterfaceOfTheShaderStage»
+                    (.node n%"HasTheWidthAndTheHeightOf" «HasTheWidthAndTheHeightOf» .leaf .leaf)
+                    .leaf))))
             (.node n%"TheSamplesThatADrawPasses" «TheSamplesThatADrawPasses»
               (.node n%"RenderTargetPixelByteCost" «RenderTargetPixelByteCost»
                 (.node n%"IsAssociatedWithAPosition" «IsAssociatedWithAPosition»

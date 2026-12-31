@@ -223,8 +223,8 @@ def «ATransparentBlackImageOfTheSizeOf» : Alg :=
         .return_ 0x01
           (.call n%"NewTransparentBlackBitmap"
             [
-              .field (.var n%"canvas") n%"width",
-              .field (.var n%"canvas") n%"height",
+              .call n%"TheWidthOfACanvas" [.var n%"canvas"],
+              .call n%"TheHeightOfACanvas" [.var n%"canvas"],
               .lit (.string u%"unorm8"),
               .lit (.string u%"srgb")])] }
 
@@ -383,9 +383,28 @@ def «WidthOfTheSource» : Alg :=
     quantities := true,
     body := .steps
       [
+        .return_ 0x01
+          (.call n%"ItemAt" [.call n%"ExternalSourceDimensions" [.var n%"source"], .lit (.math 0 1)])] }
+
+def «ExternalSourceDimensions» : Alg :=
+  { id := n%"ExternalSourceDimensions",
+    clause := n%"dom-gpuqueue-copyexternalimagetotexture",
+    params := [{ name := n%"source" }],
+    quantities := true,
+    body := .steps
+      [
         .if_ 0x01 (.isA (.var n%"source") (.withSlot n%"ImageData"))
-          [.return_ 0x0100 (.field (.var n%"source") n%"width")] [],
-        .return_ 0x02 (.field (.call n%"TheSourceImageOf" [.var n%"source"]) n%"width")] }
+          [
+            .return_ 0x0100
+              (.list [.field (.var n%"source") n%"width", .field (.var n%"source") n%"height"])] [],
+        .if_ 0x02 (.isA (.var n%"source") (.withSlot n%"HTMLImageElement"))
+          [
+            .return_ 0x0200
+              (.list
+                [
+                  .call n%"TheNaturalWidthOf" [.var n%"source"],
+                  .call n%"TheNaturalHeightOf" [.var n%"source"]])] [],
+        .return_ 0x03 (.call n%"TheSourceDimensionsOf" [.var n%"source"])] }
 
 def «CheckTheUsabilityOfTheSource» : Alg :=
   { id := n%"CheckTheUsabilityOfTheSource",
@@ -432,9 +451,8 @@ def «HeightOfTheSource» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01 (.isA (.var n%"source") (.withSlot n%"ImageData"))
-          [.return_ 0x0100 (.field (.var n%"source") n%"height")] [],
-        .return_ 0x02 (.field (.call n%"TheSourceImageOf" [.var n%"source"]) n%"height")] }
+        .return_ 0x01
+          (.call n%"ItemAt" [.call n%"ExternalSourceDimensions" [.var n%"source"], .lit (.math 1 1)])] }
 
 def «WasWrittenToInThisPass» : Alg :=
   { id := n%"WasWrittenToInThisPass",
@@ -842,7 +860,7 @@ def «SetEveryTexelOfTheFramebufferMemory» : Alg :=
                 .let_ 0x0301 n%"texel"
                   (.mustBeNormal
                     (.call n%"ToATexelValueOfTextureFormat"
-                      [.var n%"value", .field (.var n%"image") n%"format"]))]
+                      [.var n%"value", .field (.var n%"region") n%"format"]))]
               [
                 .if_ 0x04
                   (.and

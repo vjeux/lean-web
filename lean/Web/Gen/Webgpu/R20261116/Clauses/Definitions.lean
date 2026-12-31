@@ -12079,8 +12079,8 @@ def «GPUTextureDescriptorForTheCanvasAndConfiguration» : Alg :=
               .lit (.string u%"size"),
               .list
                 [
-                  .field (.var n%"canvas") n%"width",
-                  .field (.var n%"canvas") n%"height",
+                  .call n%"TheWidthOfACanvas" [.var n%"canvas"],
+                  .call n%"TheHeightOfACanvas" [.var n%"canvas"],
                   .lit (.math 1 1)]]),
         .perform 0x03
           (.call n%"SetItemAt"
