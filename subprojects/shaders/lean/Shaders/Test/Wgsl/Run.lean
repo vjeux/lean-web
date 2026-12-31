@@ -56,6 +56,14 @@ def programs_leave_their_results : Bool := programs.all fun (declarations, body,
 
 #guard programs_leave_their_results
 
+/-- spec 067 FR15, spec 004 FR4: a run that has more requests than it may stops, and says that it is at this limit, which is no part of the language that is missing. With as many as it needs it ends. -/
+def runs_stop_at_their_limit : Bool :=
+  let body := "for (var j = 0u; j < 100u; j++) { a[0] += 1u; }"
+  let stopped (mostRequests : Nat) : Option (Option String) := (outcome "" body [0] (choices := { mostRequests })).map (·.stopped)
+  stopped 50 = some (some tooManyRequests) ∧ stopped 1000 = some none
+
+#guard runs_stop_at_their_limit
+
 /-- spec 067 FR2: a buffer has the least size of the types that a pointer to it went through, also where more is bound to it (§17.14.3, and its example). -/
 def buffers_have_the_size_of_their_types : Bool :=
   let text := "@group(0) @binding(0) var<storage, read_write> a: array<u32>; @group(0) @binding(1) var<storage> b: buffer<20>; @group(0) @binding(2) var<storage> c: buffer;

@@ -164,6 +164,9 @@ def overlaps (stage : ShaderStage) (bound : List Bound) : List (String × String
 private def said (errors : List DynamicError) (isUnsure : Bool) (more : List (String × Json) := []) : Json :=
   .obj ([("errors", .arr (errors.map fun e => .str (reprStr e))), ("isUnsure", .bool isUnsure)] ++ more)
 
+/-- Why a run has no result: at a limit of ours it could have gone on, and else something is not written. -/
+private def stoppedBy (what : String) : Json := if what = tooManyRequests then Protocol.limit what else Protocol.unsupported what
+
 /-- Run a compute shader. -/
 def dispatch (d : Gpu) (stage : ShaderStage) (count : Nat × Nat × Nat) (bound : List Bound) (immediates : ByteArray) : Json × Gpu :=
   let d := d.looking [stage] bound
@@ -173,7 +176,7 @@ def dispatch (d : Gpu) (stage : ShaderStage) (count : Nat × Nat × Nat) (bound 
     let (buffers, handles) := resourcesOf stage bindings (writeBytes (.zero immediates.size) 0 immediates)
     let o := Wgsl.dispatch stage count buffers { overlaps := overlaps stage bound } handles
     match o.stopped with
-    | some what => (Protocol.unsupported what, d)
+    | some what => (stoppedBy what, d)
     | none => (said o.errors o.isUnsure, d.putBack [stage] bound (bindings.after stage o))
 
 /-- The attachments of a pass. -/
@@ -202,7 +205,7 @@ def draw (d : Gpu) (p : RenderPipeline) (s : RenderState) (call : DrawCall) (pas
     let stencil := pass.depthStencil.bind fun a => d.attachment? a "stencil-only"
     let o := Render.draw p { s with bindings } call { colors := colors.map (·.map (·.2)), depthStencil := { depth := depth.map (·.2), stencil := stencil.map (·.2) } }
     match o.stopped with
-    | some what => (Protocol.unsupported what, d)
+    | some what => (stoppedBy what, d)
     | none =>
       let d := (pass.colors.zip (colors.zip o.attachments.colors)).foldl (init := d) fun d (a, own, after) => d.putAttachment a own after
       let d := d.putAttachment pass.depthStencil depth o.attachments.depthStencil.depth

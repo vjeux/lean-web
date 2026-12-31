@@ -10,6 +10,8 @@ publish.workspace = true
 [package.metadata.suites.cts]
 runner = "lean-web-shaders"
 inputs = ["webgpu-cts", "node", "node-source"]
+# Of `shader/execution/memory_model` some take 60 to 490 s: they have 131,072 invocations with 1,024 steps of stress for each, many times. 36 of these end at a limit.
+seconds = 900
 # All but the built-in functions, the uniformity analysis and the restrictions of functions: those take nine tenths of the time.
 landing = [
     "shader/validation/const_assert",

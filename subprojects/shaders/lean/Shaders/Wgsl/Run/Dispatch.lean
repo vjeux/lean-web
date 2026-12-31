@@ -22,6 +22,9 @@ structure Choices where
   /-- The pairs of variables whose buffers or textures overlap, which whoever binds them knows. -/
   overlaps : List (String × String) := []
 
+/-- What stops a run after `Choices.mostRequests`. It is a limit of ours and nothing that is missing. -/
+def tooManyRequests : String := "the number of requests"
+
 /-- What a run gives. -/
 structure Outcome where
   /-- The contents of the buffers, by the names of their variables. -/
@@ -112,7 +115,7 @@ def outcomeOf (stage : ShaderStage) (s : Machine) : Outcome :=
       | _ => false
     stopped := s.members.toList.findSome? fun m => match m.status with
       | .stopped what => some what
-      | .running _ | .waiting .. => some "the number of requests"
+      | .running _ | .waiting .. => some tooManyRequests
       | .finished .. => none }
 
 /-- Run a compute shader for “(group_count_x, group_count_y, group_count_z)” workgroups. -/
