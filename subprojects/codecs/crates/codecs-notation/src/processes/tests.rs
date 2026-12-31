@@ -496,6 +496,18 @@ fn functions_are_defined_where_nothing_is_done() {
     );
 }
 
+/// spec 068 FR21: a sentence that only introduces what stands under it has no condition of its own: called one, it would have its steps done always, so it is refused.
+#[test]
+fn heads_have_no_condition() {
+    let of = |head: &str| {
+        let source = format!("{head}\n\n- The variable Wool is set equal to 1.\n");
+        tried_counted(&[("7.1", "Mill process", &source)], "head 7.1 1\n")
+    };
+    assert!(of("The following applies:").is_ok());
+    let why = of("When Barn is 7, the following applies:").unwrap_err().to_string();
+    assert_eq!(why, "7.1 1: a head with a condition, and steps under it");
+}
+
 /// spec 068 FR9, FR21: a process is started in whatever words, by its section: `a set equal to b`, two variables at once, `a give b` in short, and a name that is not said is
 /// the same here. What it is given too many of is refused, and a condition among the words is not passed over.
 #[test]

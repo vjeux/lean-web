@@ -1437,6 +1437,55 @@ def Checked.hrd_parameters : Function where
     .read (.name "dpb_output_delay_length_minus1") (some (.call "read_bits" [.num 5])),
     .read (.name "time_offset_length") (some (.call "read_bits" [.num 5]))]
 
+/-- H264 8.2.5.1, with what it asks of streams. -/
+def Checked.process_8_2_5_1 : Function where
+  name := "process_8_2_5_1"
+  «section» := "8.2.5.1"
+  parameters := []
+  body := [
+    .branch (.between .eq (.name "IdrPicFlag") (.num 1))
+      (.block [
+        .forLoop (.assign (.name "s") .is (.num 0)) (.between .lt (.name "s") (.num 16)) (.step (.after (.name "s") true))
+          (.step (.call "mark_frame" [.name "s", .num 0])),
+        .branch (.between .eq (.name "long_term_reference_flag") (.num 0))
+          (.block [
+            .step (.call "mark_current" [.num 1]),
+            .assign (.name "MaxLongTermFrameIdx") .is (.before .minus (.num 1))]) .skip,
+        .branch (.between .eq (.name "long_term_reference_flag") (.num 1))
+          (.block [
+            .step (.call "mark_current" [.num 2]),
+            .assign (.at (.name "LongTermFrameIdxOf") (.name "CurrPic")) .is (.num 0),
+            .assign (.name "MaxLongTermFrameIdx") .is (.num 0)]) .skip])
+      (.block [
+        .branch (.between .eq (.name "adaptive_ref_pic_marking_mode_flag") (.num 0))
+          (.block [
+            .invoke "process_8_2_5_3" [] []])
+          (.block [
+            .invoke "process_8_2_5_4" [] []])]),
+    .branch (.between .and (.before .not (.name "IdrPicFlag")) (.between .ne (.at (.at (.name "MarkOf") (.name "CurrPic")) (.name "bottom_field_flag")) (.num 2)))
+      (.step (.call "mark_current" [.num 1])) .skip,
+    .said "8.2.5.1/16" [
+      .require (.between .le (.call "references" []) (.call "Max" [.name "max_num_ref_frames", .num 1]))]]
+
+/-- H264 8.2.5.4.6, with what it asks of streams. -/
+def Checked.process_8_2_5_4_6 : Function where
+  name := "process_8_2_5_4_6"
+  «section» := "8.2.5.4.6"
+  parameters := []
+  body := [
+    .block [
+      .block [
+        .require (.between .le (.name "long_term_frame_idx") (.name "MaxLongTermFrameIdx")),
+        .step (.call "free_index" [.name "CurrPic"])]],
+    .block [
+      .block [
+        .assign (.at (.at (.name "MarkOf") (.name "CurrPic")) (.name "bottom_field_flag")) .is (.num 2),
+        .assign (.at (.name "LongTermFrameIdxOf") (.name "CurrPic")) .is (.name "long_term_frame_idx")]],
+    .branch (.between .eq (.name "field_pic_flag") (.num 0))
+      (.step (.call "mark_frame" [.name "CurrPic", .num 2])) .skip,
+    .said "8.2.5.4.6/7" [
+      .require (.between .le (.call "references" []) (.call "Max" [.name "max_num_ref_frames", .num 1]))]]
+
 /-- H264 8.5.1, with what it asks of streams. -/
 def Checked.process_8_5_1 : Function where
   name := "process_8_5_1"
@@ -1564,6 +1613,17 @@ def Checked.process_8_5_4 : Function where
                       .said "8.5.4/37" [
                         .require (.between .or (.before .not (.name "TransformBypassModeFlag")) (.between .eq (.at (.at (.name "u") (.name "i")) (.name "j")) (.between .plus (.at (.at (.at (.name "pred_C") (.name "C")) (.name "j")) (.name "i")) (.at (.at (.name "rMb") (.name "j")) (.name "i")))))]])]),
               .invoke "process_8_5_14" [.name "u", .num 16, .num 0] []]]]])]
+
+/-- H264 8.2.5.1, with what it asks of streams. -/
+def Checked.references : Function where
+  name := "references"
+  «section» := "8.2.5.1"
+  parameters := []
+  body := [
+    .assign (.name "count") .is (.call "IsReference" [.name "CurrPic"]),
+    .forLoop (.assign (.name "s") .is (.num 0)) (.between .lt (.name "s") (.num 16)) (.step (.after (.name "s") true))
+      (.assign (.name "count") .plus (.call "IsReference" [.name "s"])),
+    .give (some (.name "count"))]
 
 /-- Every function, those with checks among them. -/
 def checkedRoutines : List Routine := [
@@ -1758,7 +1818,7 @@ def checkedRoutines : List Routine := [
   { function := Meant.process_8_2_4_3_1, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
   { function := Meant.process_8_2_4_3_2, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
   { function := process_8_2_5, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
-  { function := process_8_2_5_1, parameters := [], locals := [⟨"s", 0⟩], outer := [], gives := none, outputs := [] },
+  { function := Checked.process_8_2_5_1, parameters := [], locals := [⟨"s", 0⟩], outer := [], gives := none, outputs := [] },
   { function := process_8_2_5_2, parameters := [], locals := [⟨"number", 0⟩], outer := [], gives := none, outputs := [] },
   { function := process_8_2_5_3, parameters := [], locals := [⟨"numShortTerm", 0⟩, ⟨"numLongTerm", 0⟩, ⟨"s", 0⟩, ⟨"least", 0⟩], outer := [], gives := none, outputs := [] },
   { function := process_8_2_5_4, parameters := [], locals := [⟨"n", 0⟩], outer := [], gives := none, outputs := [] },
@@ -1767,7 +1827,7 @@ def checkedRoutines : List Routine := [
   { function := process_8_2_5_4_3, parameters := [], locals := [⟨"picNumX", 0⟩, ⟨"at", 0⟩], outer := [], gives := none, outputs := [] },
   { function := process_8_2_5_4_4, parameters := [], locals := [⟨"s", 0⟩, ⟨"f", 0⟩], outer := [], gives := none, outputs := [] },
   { function := process_8_2_5_4_5, parameters := [], locals := [⟨"s", 0⟩], outer := [], gives := none, outputs := [] },
-  { function := process_8_2_5_4_6, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
+  { function := Checked.process_8_2_5_4_6, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
   { function := process_8_3, parameters := [], locals := [], outer := [], gives := none, outputs := [] },
   { function := process_8_3_1, parameters := [], locals := [⟨"luma4x4BlkIdx", 0⟩, ⟨"xO", 0⟩, ⟨"yO", 0⟩, ⟨"x", 0⟩, ⟨"y", 0⟩], outer := [], gives := none, outputs := [] },
   { function := process_8_3_1_1, parameters := [{ name := "luma4x4BlkIdx", levels := 0 }], locals := [⟨"mbAddrN", 1⟩, ⟨"luma4x4BlkIdxN", 1⟩, ⟨"dcPredModePredictedFlag", 0⟩, ⟨"intraMxMPredModeN", 1⟩, ⟨"predIntra4x4PredMode", 0⟩], outer := [], gives := none, outputs := [] },
@@ -1896,7 +1956,8 @@ def checkedRoutines : List Routine := [
   { function := Meant.process_9_3_3_2_1_1, parameters := [{ name := "values", levels := 0 }], locals := [⟨"valMPS", 0⟩], outer := [], gives := none, outputs := ["valMPS"] },
   { function := Meant.process_9_3_3_2_2, parameters := [{ name := "bits", levels := 0 }], locals := [], outer := [], gives := none, outputs := [] },
   { function := Meant.process_9_3_3_2_3, parameters := [{ name := "bits", levels := 0 }], locals := [], outer := [], gives := none, outputs := [] },
-  { function := process_9_3_3_2_4, parameters := [{ name := "bits", levels := 0 }], locals := [], outer := [], gives := none, outputs := [] }]
+  { function := process_9_3_3_2_4, parameters := [{ name := "bits", levels := 0 }], locals := [], outer := [], gives := none, outputs := [] },
+  { function := Checked.references, parameters := [], locals := [⟨"count", 0⟩, ⟨"s", 0⟩], outer := [], gives := some 0, outputs := [] }]
 
 /-- The program, with what its text asks of a stream. -/
 def checked : Program := { program with

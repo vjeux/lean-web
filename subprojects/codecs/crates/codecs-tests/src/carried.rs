@@ -23,14 +23,20 @@ pub fn write(root: &Path, name: &str) -> Result<(usize, usize)> {
     let set = versions.set(DEFAULT_SET)?;
     let text = laid::read(&set.directory(spec::H264.input)?, &pdfs::names(&set)?)?;
     let steps = Steps::of(&text)?;
-    let mut requests = Vec::new();
+    // Many sentences have the same stream, and what it carries out it does each time: each is asked once, and the long ones go to different programs.
+    let mut requests: BTreeMap<String, Value> = BTreeMap::new();
     for case in examples::cases(&root.join("subprojects/codecs/spec-data"))? {
         if case.id.starts_with(&format!("{name}/")) {
-            requests.push(case.request);
+            requests.insert(case.request.to_string(), case.request);
         }
     }
+    let mut requests: Vec<(usize, Value)> =
+        requests.into_iter().map(|(words, request)| (words.len(), request)).collect();
+    requests.sort_by_key(|(size, _)| std::cmp::Reverse(*size));
     let count = std::thread::available_parallelism().map_or(4, |own| own.get()).min(64);
-    let parts: Vec<&[Value]> = requests.chunks(requests.len().div_ceil(count).max(1)).collect();
+    let mut parts: Vec<Vec<Value>> = vec![vec![]; count.min(requests.len()).max(1)];
+    let many = parts.len();
+    requests.into_iter().enumerate().for_each(|(at, (_, request))| parts[at % many].push(request));
     let program = root.join(PROGRAM);
     let all: Vec<Result<Carried>> = std::thread::scope(|scope| {
         let own = parts.iter().map(|part| scope.spawn(|| ask(&program, name, &steps, part)));

@@ -282,6 +282,16 @@ impl Clause {
         }
     }
 
+    /// Whether what stands under it is done in some cases only.
+    pub fn has_case(&self) -> bool {
+        match self {
+            Clause::If { .. } | Clause::While { .. } => true,
+            Clause::For { body, .. } => body.has_case(),
+            Clause::Several(all) => all.iter().any(|(_, own)| own.has_case()),
+            _ => false,
+        }
+    }
+
     /// Whether steps follow.
     pub fn is_head(&self) -> bool {
         match self {

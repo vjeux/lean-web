@@ -395,7 +395,16 @@ impl Reader<'_> {
                 }
                 Reading::Elsewhere => State::Elsewhere,
                 Reading::Head => {
+                    let before = steps.all.len();
                     self.list(&node.children, steps)?;
+                    // What stands under it would be done always, and its condition would go by unseen.
+                    let has_case = read.as_ref().is_ok_and(|all| all.iter().any(|own| own.clause.has_case()));
+                    ensure!(
+                        !has_case || steps.all.len() == before,
+                        "{} {}: a head with a condition, and steps under it",
+                        self.section,
+                        node.number
+                    );
                     State::ByHand
                 }
                 Reading::Means(..) => {
