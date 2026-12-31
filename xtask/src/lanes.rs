@@ -411,8 +411,13 @@ impl Lacks {
     /// What is lacking, and beside it what waits for others and what nothing measures.
     pub fn show(&self) -> String {
         let mut out = String::new();
-        for (text, Measured { lacks, again, later, none, .. }) in &self.of {
-            if lacks.is_empty() && again.is_empty() && later.is_empty() && none.is_empty() {
+        for (text, Measured { lacks, again, later, none, mutations, .. }) in &self.of {
+            if lacks.is_empty()
+                && again.is_empty()
+                && later.is_empty()
+                && none.is_empty()
+                && mutations.is_none()
+            {
                 continue;
             }
             let _ = writeln!(out, "  {text}:");
@@ -428,6 +433,12 @@ impl Lacks {
             }
             for none in none {
                 let _ = writeln!(out, "    - {none}");
+            }
+            if let Some(lack) = mutations {
+                let _ = writeln!(
+                    out,
+                    "    - {lack}, which holds no lane while `cargo xtask mutate` is to be built"
+                );
             }
         }
         for (text, units) in &self.unused {

@@ -27,6 +27,8 @@ pub const FILE: &str = "xtask/measures.toml";
 
 /// Where the records are.
 const RECORDS: &str = "tests/measured/";
+/// The one of an entry that is about mutations, below its name, where those of comparisons are called by these.
+const MUTATIONS: &str = "mutations";
 
 /// What begins the reason of a text that nobody has published a suite of, or that nothing does the same as.
 const NONE: &str = "none: ";
@@ -305,6 +307,10 @@ pub enum Lack {
     TooFew { name: String, cases: usize, least: usize },
     /// Cases of a comparison that differ and that nothing explains.
     Differs { name: String, cases: usize },
+    /// No mutation of its Lean was tried, or some of other Lean.
+    NotMutated { is_void: bool },
+    /// Mutations that nothing notices, and that nobody has said why nobody can tell from the original.
+    NotNoticed { open: usize, all: usize },
 }
 
 /// How far a suite is, or a slice of one, of all that is published of it.
@@ -334,13 +340,16 @@ impl Lack {
         match self {
             Lack::Nothing => (0, 0, 0),
             Lack::NotBuilt { .. } => (1, 0, 0),
-            Lack::NotKnown { .. } | Lack::NotCompared { is_void: false, .. } => (2, 0, 0),
-            Lack::NotCompared { is_void: true, .. } => (3, 0, 0),
+            Lack::NotKnown { .. }
+            | Lack::NotCompared { is_void: false, .. }
+            | Lack::NotMutated { is_void: false } => (2, 0, 0),
+            Lack::NotCompared { is_void: true, .. } | Lack::NotMutated { is_void: true } => (3, 0, 0),
             Lack::TooFew { cases, .. } => (3, number(*cases), 0),
             Lack::Runs { open: Open { all, open, asked, .. }, .. } => {
                 (4, number(*all) - number(*open), number(*asked))
             }
             Lack::Differs { cases, .. } => (4, -number(*cases), 0),
+            Lack::NotNoticed { open, all } => (4, number(*all) - number(*open), 0),
         }
     }
 
@@ -354,6 +363,7 @@ impl Lack {
             | Lack::NotCompared { name, .. }
             | Lack::TooFew { name, .. }
             | Lack::Differs { name, .. } => Some(name),
+            Lack::NotMutated { .. } | Lack::NotNoticed { .. } => Some(MUTATIONS),
         }
     }
 }
@@ -388,6 +398,15 @@ impl std::fmt::Display for Lack {
             Lack::Differs { name, cases } => {
                 write!(f, "{name}: {} cases differ and nothing explains them", grouped(*cases))
             }
+            Lack::NotMutated { is_void: false } => {
+                write!(f, "{MUTATIONS}: nobody has tried one of its Lean (spec 004 FR13)")
+            }
+            Lack::NotMutated { is_void: true } => {
+                write!(f, "{MUTATIONS}: its Lean or an input is another one since they were tried")
+            }
+            Lack::NotNoticed { open, all } => {
+                write!(f, "{MUTATIONS}: {} of {} are noticed by nothing", grouped(*open), grouped(*all))
+            }
         }
     }
 }
@@ -412,6 +431,9 @@ pub struct Measured {
     /// Why it has no suites, or no comparisons.
     #[serde(default)]
     pub none: Vec<String>,
+    /// What it lacks of its mutations. It isn't through without them, and they hold no lane while `cargo xtask mutate` is to be built.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mutations: Option<Lack>,
 }
 
 impl Measured {
@@ -462,6 +484,8 @@ struct There {
     comparisons: BTreeMap<String, BTreeMap<String, String>>,
     /// The records, by the comparison below its entry.
     records: BTreeMap<String, Record>,
+    /// Those of mutations, by their entry.
+    mutated: BTreeMap<String, Mutated>,
 }
 
 /// Ask every suite that is there and that an entry names for all that it has: only a suite knows what its expectations do not say.
@@ -492,7 +516,8 @@ const TEST262: &str = "test262";
 impl There {
     fn of(tree: &Tree, suites: Suites) -> Result<There> {
         let own = comparisons(tree)?.into_iter().map(|(name, inputs)| Ok((name, inputs_of(tree, &inputs)?)));
-        Ok(There { suites, comparisons: own.collect::<Result<_>>()?, records: records(tree)? })
+        let (records, mutated) = (records(tree)?, mutated(tree)?);
+        Ok(There { suites, comparisons: own.collect::<Result<_>>()?, records, mutated })
     }
 
     /// What is open of a suite or of a slice of one, of which so many tests are published; none when no crate has the suite. `longer` are the slices of it that other
@@ -610,6 +635,30 @@ impl Record {
     }
 }
 
+/// The record of an entry's mutations, `tests/measured/<entry>/mutations.toml` (spec 004 FR13): `cargo xtask mutate` writes it and nobody else.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "kebab-case")]
+pub struct Mutated {
+    /// A number of the Lean that it is about.
+    pub lean: String,
+    /// What the runs read that were asked, each with its version and hash.
+    pub inputs: BTreeMap<String, String>,
+    pub seed: String,
+    /// How many single mutations there are of each kind of FR13, 0 too: a kind that nobody has looked for isn't there.
+    pub places: BTreeMap<String, usize>,
+    /// How many of them are no program: the Lean with them doesn't type. Nothing was asked of these, and nothing has noticed them.
+    pub broken: usize,
+    /// How many each suite and comparison noticed, the first that did.
+    pub noticed: BTreeMap<String, usize>,
+    /// How many have a line, signed by a second agent, that says why nobody can tell them from the original.
+    pub same: usize,
+    /// How many no run comes to, and how many some do and none notices, without those.
+    pub not_reached: usize,
+    pub survived: usize,
+    /// When that was, in seconds since 1970.
+    pub time: i64,
+}
+
 /// How long a record of other Lean still counts for the order of the texts, in seconds: Lean that several lanes write changes every hour.
 const DAY: i64 = 86_400;
 
@@ -618,8 +667,24 @@ fn records(tree: &Tree) -> Result<BTreeMap<String, Record>> {
     let own = tree.files.iter().filter_map(|(path, text)| {
         Some((path, path.strip_prefix(RECORDS)?.strip_suffix(".toml")?.to_string(), text))
     });
-    own.map(|(path, name, text)| Ok((name, toml::from_str(text).with_context(|| format!("reading {path}"))?)))
+    own.filter(|(_, name, _)| !name.ends_with(&format!("/{MUTATIONS}")))
+        .map(|(path, name, text)| {
+            Ok((name, toml::from_str(text).with_context(|| format!("reading {path}"))?))
+        })
         .collect()
+}
+
+/// The records of mutations in a checkout, by their entries.
+fn mutated(tree: &Tree) -> Result<BTreeMap<String, Mutated>> {
+    let end = format!("/{MUTATIONS}.toml");
+    let own = tree
+        .files
+        .iter()
+        .filter_map(|(path, text)| Some((path, path.strip_prefix(RECORDS)?.strip_suffix(&end)?, text)));
+    own.map(|(path, entry, text)| {
+        Ok((entry.to_string(), toml::from_str(text).with_context(|| format!("reading {path}"))?))
+    })
+    .collect()
 }
 
 /// How long a comparison looks at least for a record of it to count, and at how many cases where its entry does not say how many.
@@ -760,7 +825,7 @@ pub struct Gate {
     there: There,
     /// The runs that are as they are meant to be, by what explains them.
     explained: BTreeSet<String>,
-    /// A number of the Lean of each entry that is compared with something.
+    /// A number of the Lean of each entry that is compared with something or has a record of its mutations.
     lean: BTreeMap<String, String>,
     /// When its newest commit was made.
     time: i64,
@@ -790,8 +855,11 @@ impl Gate {
             .filter(|cause| explains.is_meant(cause))
             .filter_map(|cause| cause.explained.clone())
             .collect();
-        let compared = measures.0.iter().filter(|(_, own)| own.comparisons.named().next().is_some());
-        let lean = compared.map(|(entry, own)| (entry.clone(), number_of_lean(modules, &own.lean))).collect();
+        let is_asked = |entry: &String, own: &Measure| {
+            own.comparisons.named().next().is_some() || there.mutated.contains_key(entry)
+        };
+        let asked = measures.0.iter().filter(|(entry, own)| is_asked(entry, own));
+        let lean = asked.map(|(entry, own)| (entry.clone(), number_of_lean(modules, &own.lean))).collect();
         Ok(Gate { measures, asks: true, there, explained, lean, time })
     }
 
@@ -835,18 +903,21 @@ impl Gate {
         let mut out = String::from(
             "\nWhich texts are through (spec 006 FR16): written, used and read, their suites run, compared, and each mutation noticed:\n\n",
         );
-        out.push_str("| Subsystem | Texts | Written | Read | Through |\n|---|---|---|---|---|\n");
-        let mut by_subsystem: BTreeMap<&str, [usize; 4]> = BTreeMap::new();
+        out.push_str(
+            "| Subsystem | Texts | Written | Read | All but mutations | Through |\n|---|---|---|---|---|---|\n",
+        );
+        let mut by_subsystem: BTreeMap<&str, [usize; 5]> = BTreeMap::new();
         let (mut open, mut later, mut none) = (BTreeSet::new(), BTreeSet::new(), BTreeSet::new());
         let mut done = BTreeSet::new();
         for (&(text, subsystem), stand) in stands.0.iter().filter(|((_, subsystem), _)| is_asked(subsystem)) {
             let measured = self.measured((text, subsystem), &|text| stands.is_written(text));
-            let Measured { entry, lacks, again, later: waits, none: nothing, whose } = &measured;
+            let Measured { entry, lacks, again, later: waits, none: nothing, whose, mutations } = &measured;
             let is_used = stand.is_written && stand.is_used;
             let is_read = stand.is_read && is_used;
-            let is_through = is_read && lacks.is_empty() && again.is_empty() && waits.is_empty();
+            let is_measured = is_read && lacks.is_empty() && again.is_empty() && waits.is_empty();
+            let is_through = is_measured && mutations.is_none();
             let counts = by_subsystem.entry(subsystem).or_default();
-            for (count, is_so) in counts.iter_mut().zip([true, is_used, is_read, is_through]) {
+            for (count, is_so) in counts.iter_mut().zip([true, is_used, is_read, is_measured, is_through]) {
                 *count += usize::from(is_so);
             }
             let own = self.there.records.iter().filter_map(|(name, record)| {
@@ -867,6 +938,8 @@ impl Gate {
                     format!("{entry}: {name} is to be compared again, for its Lean is another one since")
                 }));
             }
+            // Of those that lack nothing else: for all others it's no news.
+            open.extend(mutations.iter().filter(|_| is_measured).map(|lack| format!("{entry}: {lack}")));
             later.extend(
                 waits.iter().map(|(lack, after)| format!("{entry}: when {after} is written, {lack}")),
             );
@@ -982,10 +1055,28 @@ impl Gate {
                 }
             }
         }
+        out.mutations = self.lacks_mutations(entry, measure);
         let none = [("suites", &measure.suites), ("comparisons", &measure.comparisons)];
         out.none
             .extend(none.iter().filter_map(|(what, own)| Some(format!("no {what}: {}", own.why_none()?))));
         out
+    }
+
+    /// What an entry lacks of its mutations. A record counts for the Lean that it is about, and for what its suites and comparisons read now.
+    fn lacks_mutations(&self, entry: &str, measure: &Measure) -> Option<Lack> {
+        let Some(record) = self.there.mutated.get(entry) else {
+            return Some(Lack::NotMutated { is_void: false });
+        };
+        let comparisons =
+            measure.comparisons.named().filter_map(|(name, _)| self.there.comparisons.get(name));
+        let is_as_now = |inputs: &BTreeMap<String, String>| {
+            inputs.iter().all(|(input, version)| record.inputs.get(input).is_none_or(|own| own == version))
+        };
+        if self.lean.get(entry) != Some(&record.lean) || !comparisons.into_iter().all(is_as_now) {
+            return Some(Lack::NotMutated { is_void: true });
+        }
+        let open = record.not_reached + record.survived;
+        (open > 0).then(|| Lack::NotNoticed { open, all: record.places.values().sum() })
     }
 }
 
@@ -1246,6 +1337,56 @@ pub mod tests {
         let few = MEASURES.replace("random streams", "200 streams, for each takes a minute:");
         assert_eq!(lacks(&with(&[(RECORD, record(200, 0)), (FILE, few.clone())])), [""; 0]);
         assert_eq!(lacks(&with(&[(RECORD, record(199, 0)), (FILE, few)])).len(), 1);
+    }
+
+    /// spec 006 FR16, spec 004 FR13: a text that lacks nothing else is not through before every mutation of its Lean is noticed, or a second agent has signed why nobody can tell it from the original: a record of other Lean or of other
+    /// inputs says nothing, one that no run comes to is open as much as one that all runs pass with, and what is no program was never tried. Until the command is there it holds no lane.
+    #[test]
+    fn a_text_is_not_through_before_its_mutations_are() {
+        let path = "tests/measured/av1/mutations.toml";
+        let lean = number_of_lean(&[Module::new(LEAN, "def a := 1\n")], &["Codecs.Av1".to_string()]);
+        let of = |not_reached: usize, survived: usize| {
+            let record = Mutated {
+                lean: lean.clone(),
+                inputs: [("dav1d".to_string(), format!("1 sha256:{}", "0".repeat(64)))].into(),
+                seed: "1".into(),
+                places: [("condition".to_string(), 6), ("step".to_string(), 4)].into(),
+                broken: 1,
+                noticed: [("codecs/av1".to_string(), 9 - not_reached - survived)].into(),
+                same: 0,
+                not_reached,
+                survived,
+                time: BEFORE,
+            };
+            (path, toml::to_string(&record).unwrap())
+        };
+        let gate = |files: &[(&str, String)]| gate_of(&[&[compared()], files].concat(), &suite(120, 0));
+        let lack = |files: &[(&str, String)]| {
+            let measured = gate(files).measured(("av1", "Codecs"), &|_| true);
+            assert_eq!((measured.lacks, measured.again), (vec![], vec![]));
+            measured.mutations.map(|lack| lack.to_string()).unwrap_or_default()
+        };
+        assert_eq!(lack(&[]), "mutations: nobody has tried one of its Lean (spec 004 FR13)");
+        assert_eq!(lack(&[of(0, 0)]), "");
+        for open in [of(2, 0), of(0, 2), of(1, 1)] {
+            assert_eq!(lack(&[open]), "mutations: 2 of 10 are noticed by nothing");
+        }
+        let (_, good) = of(0, 0);
+        assert!(lack(&[(path, good.replace(&lean, "0"))]).contains("another one since they were tried"));
+        assert!(
+            lack(&[(path, good.replace("\"1 sha", "\"2 sha"))]).contains("another one since they were tried")
+        );
+        // The table says how many lack nothing else, and never calls these through.
+        let units =
+            [Listed { text: "av1".into(), unit: "1".into(), subsystem: "Codecs".into(), state: State::Done }];
+        let shown = |files: &[(&str, String)]| gate(files).show(&units, &[]);
+        let before = shown(&[]);
+        assert!(before.contains("| Codecs | 1 | 1 | 1 | 1 | 0 |"), "{before}");
+        assert!(before.contains("- av1: mutations: nobody has tried one"), "{before}");
+        assert!(shown(&[of(0, 0)]).contains("| Codecs | 1 | 1 | 1 | 1 | 1 |"));
+        // No lane waits for it.
+        let measured = gate(&[]).measured(("av1", "Codecs"), &|_| true);
+        assert_eq!((measured.by_name().len(), measured.of_lane("media").0.len()), (0, 0));
     }
 
     /// spec 006 FR16: a suite has run when all that is published of it has: what no slice of the expectations has is open, and so are tests that the suite does not know.

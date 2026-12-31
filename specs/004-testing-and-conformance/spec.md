@@ -262,6 +262,8 @@ The sub-project's crate says what the library and each implementation give for s
 
 **A result of a benchmark** (FR12), `target/bench/<scenario>.json`: the scenario, the commit and the version set, the machine by its processor, their number and its memory, the stack of layers, and for each of the six runs the seconds and the largest resident memory in megabytes.
 
+**The record of a text's mutations** (FR13, spec 006 FR16), `tests/measured/<entry>/mutations.toml`, which `cargo xtask mutate <entry>` writes and nobody else: a number of the Lean (`lean`), the inputs that its runs read, each with version and hash, the seed, and when it was; how many single mutations there are of each kind (`places`, 0 too), how many of them are no program (`broken`), how many each suite and comparison noticed first (`noticed`), how many have a signed line that says why nobody can tell them from the original (`same`), how many no run comes to (`not-reached`), and how many some run does and none notices (`survived`). These add up. A text is through when the last two are 0.
+
 **The report of a mutation campaign** (FR13), `target/mutate/<seed>.jsonl`: first the seed, the commit and the number of mutations, then a line for each: the standard, the algorithm or production, the step, the kind of mutation, how many runs it was tried on, and the first run that caught it, or null.
 
 ## Annex B — The suites
