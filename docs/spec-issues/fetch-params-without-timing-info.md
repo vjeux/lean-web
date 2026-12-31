@@ -12,7 +12,7 @@
 await fetch("https://other.example/", { method: "PUT" });
 ```
 
-**What browsers do.** All of them send a preflight for it. What the network writes into a timing info of a preflight no step gives to a page: only what the caller of fetch passes is handed over at the end.
+**What browsers do.** Run on Dec 31 2026 in Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit: `fetch(other, { headers: { "x-a": "1" } })`, with `other` at another origin that allows this header, sends an `OPTIONS` request and then the `GET`, and a second one only the `GET`. Where the header isn't allowed, only the `OPTIONS` request is sent, and the promise is rejected with a `TypeError`. A `PUT`, as in the program above, and a stale response that is revalidated have not been run. What the network writes into a timing info of a preflight no step gives to a page: only what the caller of fetch passes is handed over at the end.
 
 **What the transcription does.** Both get a new fetch timing info (`spec-data/fetch/2026-12/corrections.txt`, `fetch-params-without-timing-info`), which nobody reads afterwards. [DIFFERENCES.md](../../DIFFERENCES.md) lists it.
 

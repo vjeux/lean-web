@@ -212,18 +212,20 @@ Each entry gives: the reference and the clause or API, what the reference does, 
 - **The reference**: "extract header list values" returns a list, and the next step asks whether that is a header value, or greater than a number.
 - **Here** ([value-of-a-header-that-is-no-list](docs/spec-issues/value-of-a-header-that-is-no-list.md)): the one value of the list. Both headers can have one only, and with several the list is failure. The corrections are in `spec-data/fetch/2026-12/corrections.txt`, and hold in every profile.
 - **Why**: read as written, no redirect is ever followed.
-- **All three browsers** follow redirects.
+- **What runs here today**: none of it. `fetch("http://localhost/a")` stops in `new Request`, step 3, at "API base URL", which a window here doesn't have yet. Behind that, the next step gives the URL parser the bytes of the header where it wants a string, so a redirect would stop there (seen in a run of the location URL alone, Dec 31 2026). The correction is needed for a redirect, and isn't enough for one.
+- **All three browsers** follow a redirect with one `Location`: run on Dec 31 2026 in Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit. With two that are the same all three follow it too, where the text has a failure, and so a network error; the page has the runs.
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
-- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`, which holds that the correction fits the text. No test runs a redirect yet.
 
 ### A CORS-preflight fetch, and one that revalidates a stale response, have a timing info (Fetch §4.8, step 7, and §4.6)
 
 - **The reference**: both run with "a new fetch params" of which only the request, or the request and the controller, is said. Its timing info has no default, and HTTP-network fetch sets three items of it.
 - **Here** ([fetch-params-without-timing-info](docs/spec-issues/fetch-params-without-timing-info.md)): a new fetch timing info, which nobody reads afterwards. The corrections are in `spec-data/fetch/2026-12/corrections.txt`, and hold in every profile.
 - **Why**: read as written, no preflight can be sent.
-- **All three browsers** send preflights.
+- **What runs here today**: none of it. A fetch stops before, as in the entry above. Behind that, an answer to a preflight without `Access-Control-Allow-Methods` or `Access-Control-Allow-Headers` would stop in §4.8, steps 8.4 to 8.15, which ask null what it contains (seen in a run of these steps alone, Dec 31 2026).
+- **All three browsers** send a preflight for a `GET` of another origin with a header `x-a`: run on Dec 31 2026 in Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit. That one of them revalidates a stale response has not been run.
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
-- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`, which holds that the corrections fit the text. No test runs a preflight yet.
 
 ## ECMA-262
 

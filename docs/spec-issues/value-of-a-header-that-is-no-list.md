@@ -13,7 +13,19 @@ const response = await fetch("/redirect.py?location=/common/blank.html");
 console.log(response.redirected, response.url);
 ```
 
-**What browsers do.** All of them follow redirects, to the address in `Location`.
+**What browsers do.** Run on Dec 31 2026 in Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit, `fetch()` of an address of the page's own origin that answers 302:
+
+| The answer has | Chromium | Firefox | WebKit |
+|---|---|---|---|
+| one `Location` | follows it, `redirected` is true | the same | the same |
+| two `Location`s, the same address | follows it | follows it | follows it |
+| two `Location`s, `/a` and `/b` | a `TypeError` | a `TypeError` | asks for `/a, /b` |
+| no `Location` | gives the answer itself, 302 | the same | the same |
+| `Location: http://:` | a `TypeError` | a `TypeError` | a `TypeError` |
+
+For two headers the text has a failure (“If the ABNF for _name_ allows a single header and _list_ contains more than one, then return failure”), and so a network error, whether they are the same or not. All three depart from that where they are the same, and WebKit where they aren't. Rows of `docs/disagreements.md` come with their cases, as soon as a fetch gets through here.
+
+With an `Access-Control-Max-Age` of 600, and without one, a second fetch sends no preflight in any of the three; with 0 each sends it again; with `x` only Firefox does.
 
 **What the transcription does.** Of the list with one value that such a header gives, both steps take the value (`spec-data/fetch/2026-12/corrections.txt`, `value-of-a-header-that-is-no-list`). For these two headers there is never more than one: the ABNF of each allows a single header, and “extract header list values” returns failure for several. [DIFFERENCES.md](../../DIFFERENCES.md) lists it.
 
