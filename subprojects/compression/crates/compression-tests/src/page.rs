@@ -8,7 +8,7 @@ use std::time::Duration;
 
 use anyhow::Result;
 use browsers::{Browser, Certificate, Kind, Request, Response, Site};
-use conformance::{Limits, Program};
+use conformance::{Limits, Outcome, Program};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use sha2::{Digest as _, Sha256};
@@ -17,6 +17,9 @@ use crate::case::{Hex, answer};
 use crate::node;
 
 const PAGE: &str = include_str!("page.js");
+
+/// What the page throws when the browser does not offer a dictionary that it was given. Chromium was seen to stop offering any after some thousands of them.
+const NOT_OFFERED: &str = "the browser offers no dictionary";
 
 /// A browser takes longer than another program to start, and more memory.
 const FOR_A_BROWSER: Limits = Limits { steps: 0, time: Duration::from_secs(60), memory: 8_192 };
@@ -94,6 +97,8 @@ pub struct Page {
     there: Arc<Mutex<There>>,
     /// The number of the last body.
     number: usize,
+    /// How many bytes the head of its response had.
+    head: usize,
 }
 
 impl Page {
@@ -111,7 +116,12 @@ impl Page {
             let [certificate, key] = ["agent2-cert.pem", "agent2-key.pem"].map(|name| keys.join(name));
             browser = browser.over_tls(Certificate { node: program, certificate, key });
         }
-        Ok(Page { kind, browser, there, number: 0 })
+        Ok(Page { kind, browser, there, number: 0, head: 0 })
+    }
+
+    /// How much of the last body WebKit has read with its head: it reads 8,192 bytes at a time.
+    pub fn first(&self) -> usize {
+        8_192 - self.head
     }
 
     /// What the page gets.
@@ -122,6 +132,7 @@ impl Page {
                 self.number += 1;
                 let body = Response::new("application/octet-stream", case.data.0.clone())
                     .with("Content-Encoding", case.codings.join(", "));
+                self.head = body.head().len();
                 let mut there = self.there.lock().unwrap_or_else(PoisonError::into_inner);
                 there.bodies = BTreeMap::from([(self.number.to_string(), body)]);
                 if let Some(Hex(own)) = &case.dictionary {
@@ -136,7 +147,12 @@ impl Page {
                 json!({ "path": format!("/body/{}", self.number), "dictionary": dictionary })
             }
         };
-        answer(self.browser.ask(&question)?)
+        let mut said = self.browser.ask(&question)?;
+        // A new browser, which it is after anything but an answer, has room for one again.
+        if matches!(&said, Outcome::Broken(why) if why.contains(NOT_OFFERED)) {
+            said = self.browser.ask(&question)?;
+        }
+        answer(said)
     }
 }
 
@@ -164,6 +180,12 @@ mod tests {
             ["", "f", "fo", "foo", "foob"].map(|text| base64(text.as_bytes())),
             ["", "Zg==", "Zm8=", "Zm9v", "Zm9vYg=="]
         );
+    }
+
+    /// spec 062 FR16: what the page throws when the browser offers no dictionary is what is looked for here.
+    #[test]
+    fn a_browser_that_offers_nothing_is_started_again() {
+        assert!(PAGE.contains(&format!("throw new Error(\"{NOT_OFFERED}\")")));
     }
 
     /// spec 062 FR16: a body is there under its number, and a dictionary is offered when the browser sends its hash.

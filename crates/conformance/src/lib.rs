@@ -24,7 +24,7 @@ mod test262;
 
 pub use budget::{Budget, Budgets, MOST, Occasion};
 pub use cases::{Asked, Case, Inputs, Over, Suite, main};
-pub use compared::Compared;
+pub use compared::{Compared, grouped, of_node};
 pub use drive::{
     DEPTH, Long, NOT_ASKED, Options, Reason, Summary, Whole, drive, expected, show_counts, whole,
 };

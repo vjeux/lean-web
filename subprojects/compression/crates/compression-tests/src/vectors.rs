@@ -35,7 +35,7 @@ impl Suite for Vectors {
         cases.extend(wuffs::cases(&inputs.directory("wuffs")?.join("test/data"))?);
         cases.extend(golden::cases(inputs.directory("zstd")?, &mut node)?);
         cases.extend(edges::cases(&mut node)?);
-        let mut programs = profiles::Programs { node: Some(node), brotli: None };
+        let mut programs = profiles::Programs { node: Some(node), ..profiles::Programs::default() };
         cases.extend(profiles::cases(inputs.own(), &profiles::TEXTS, &mut programs)?);
         Ok(cases)
     }

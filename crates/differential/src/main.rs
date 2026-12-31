@@ -367,7 +367,10 @@ impl Search<'_> {
         let not_there: usize = tally.unsupported.values().sum();
         let known: usize = tally.known.values().sum();
         let differ = tally.different.len();
-        conformance::Compared { cases: tally.same + known + differ, differ }.say()?;
+        let named = tally.known.iter().map(|(name, count)| (name.as_str(), *count));
+        let compared =
+            conformance::Compared::of(Path::new("."), (tally.same + known + differ, differ), named)?;
+        compared.say()?;
         println!("seeds {} to {last}, in {} s", self.settings.seed, self.settings.seconds);
         println!(
             "{} programs did the same, {not_there} the same until something is not there yet, {} took too long, {} are \

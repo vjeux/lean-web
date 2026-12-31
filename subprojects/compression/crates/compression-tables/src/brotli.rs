@@ -1112,6 +1112,8 @@ pub fn elements(rfc: &mut Reading, out: &mut Module) -> Result<()> {
         (code(6).len() as u64, format!("prefix code {}", code(6))),
         (last.0, format!("integer value {}", last.1)),
     ];
+    let all: u64 = elements.iter().map(|(bits, _)| bits).sum();
+    ensure!(all == 8 * bytes.len() as u64, "the elements have {all} bits");
     let mut at = 0;
     let mut expected = Vec::new();
     for (bits, what) in &elements {
@@ -1121,7 +1123,6 @@ pub fn elements(rfc: &mut Reading, out: &mut Module) -> Result<()> {
         expected.push((usize::try_from(place)?, what.clone()));
     }
     expected.reverse();
-    ensure!(at == 8 * bytes.len() as u64, "the elements have {at} bits");
     let arrows = drawn.arrows()?;
     ensure!(arrows == expected, "the arrows are {arrows:?}, and not {expected:?}");
     out.define("packed", "The bytes of the example (§1.5.1).", "List UInt8", list(&bytes, 8));

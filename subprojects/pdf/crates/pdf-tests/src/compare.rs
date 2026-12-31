@@ -205,7 +205,7 @@ fn run<C: Comparison>(own: &C, name: &str, options: &Options) -> Result<bool> {
     let cases =
         counts.iter().filter(|(what, _)| !what.ends_with("not compared")).map(|(_, count)| count).sum();
     ensure!(cases > 0, "nothing was compared");
-    Compared { cases, differ: finds }.say()?;
+    Compared::of(Path::new("."), (cases, finds), [])?.say()?;
     Ok(is_good && finds == 0)
 }
 

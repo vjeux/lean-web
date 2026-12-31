@@ -549,7 +549,7 @@ fn recorded(page: &str) -> Result<Vec<(String, Vec<String>)>> {
 /// that the semantics goes by, and what a text leaves open (spec 004 FR26).
 #[cfg(test)]
 fn named_elsewhere(differences: &str, open_points: &str) -> Vec<String> {
-    let node = differences.split("\n## ").find(|section| section.starts_with("Node\n")).unwrap_or_default();
+    let node = conformance::of_node(differences);
     let names = |page: &str| -> Vec<String> {
         let paths = page.split("`tests/profiles/").skip(1).filter_map(|rest| rest.split_once('`'));
         paths.filter_map(|(path, _)| path.strip_suffix(".case")).map(str::to_string).collect()

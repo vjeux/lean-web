@@ -318,22 +318,18 @@ The reference decoder does not look whether what a header announces is there, an
 
 ## RFC 8878, Zstandard
 
-The reference decoder takes frames that the text does not allow, and Node, Chromium and Firefox have it.
+The reference decoder takes frames that the text does not allow, and Node, Chromium and Firefox have it. The profiles of the two browsers do as they do (`Zstd.Rules.reference`, and `Zstd.Rules.before16` for Chromium, which has the rules of versions before 1.6). Node is in [DIFFERENCES.md](../DIFFERENCES.md#node), and what only Node does has no line here.
 
 | Case | What the text says | What they do | Not yet here |
 |---|---|---|---|
 | `rfc8878/distribution-of-1-symbol` | “Note that there must be two or more symbols with nonzero probability” (§4.1.1) | all three take a table with one | |
 | `rfc8878/13-symbols-of-weights` | a table has no more symbols than expected (§4.1.1), and weights are from 0 to 11 | all three take more. When the accuracy log is 5, up to 92 | |
 | `rfc8878/trees-of-12-bits` | “This specification limits the maximum code length to 11 bits” (§4.2.1) | all three take codes of 12 bits; one of the dictionaries in Zstandard's own tests has such codes | |
-| `rfc8878/table-after-its-block` | nothing of a table whose description needs more bits than its block has | all three go on with the last four bytes of the block again, and take what they find | `chromium`, `firefox`, `node` |
-| `rfc8878/literals-left-over` | “If a bitstream is not entirely and exactly consumed […] the decoding process is considered faulty” (§4.2.2) | all three take some of these: where they decode two literals at once, and in four streams of eight bytes and more each on 64-bit processors, on x86 only on those with BMI2 | `chromium`, `firefox`, `node` |
-| `rfc8878/offset-beyond-the-window` | an offset is not larger than Window_Size (§3.1.1.4, [corrected](spec-issues/zstandard-offsets-of-the-window.md)) | all three do not look, and go back as far as their memory has data, which depends on the pieces in which the input comes | `chromium`, `firefox`, `node` |
-| `rfc8878/window-above-128-MB` | windows have up to 3.75 TB, and a decoder may refuse what is too large for it (§3.1.1.1.2) | Node takes 2²⁷ bytes unless it is told otherwise. When all of a frame is there at the first call and the frame says its size, the reference decoder does not look, and so all three take it | `chromium`, `firefox`, `node-at-once` |
-| `rfc8878/rle-block-in-a-frame-without-content` | Block_Maximum_Size is the smallest of Window_Size and 128 KB (§3.1.1.2.4), so in a frame without content a block has no room for its byte | the reference decoder takes an RLE_Block that repeats its byte no time when it decodes the frame at once, and Chromium and Firefox with it; in pieces it refuses it | `node-at-once` |
-| `rfc8878/dictionary-of-7-bytes` | dictionaries of raw content “must be at least 8 bytes” (§5) | Node takes shorter ones. Browsers have dictionaries only in the content coding `dcz` | |
-| `rfc8878/dictionary-with-the-number-0` | “Dictionary_ID can be any value, except 0” (§5) | Node takes it as one without a number | |
-| `rfc8878/dictionary-in-the-last-block` | a dictionary is in reach “[a]s long as the amount of data decoded from this frame is less than or equal to Window_Size” (§5) | Node asks at the beginning of a block, so all of one that begins before that reaches it | |
-| `rfc8878/dictionary-after-the-window` | after that it “is no longer accessible” (§5) | in Node it still is when all of the frame was there at the first call and the frame says its size | `node-at-once` |
+| `rfc8878/table-after-its-block` | nothing of a table whose description needs more bits than its block has | all three go on with the last four bytes of the block again, and take what they find (`Zstd.wrappedDistribution`) | |
+| `rfc8878/literals-left-over` | “If a bitstream is not entirely and exactly consumed […] the decoding process is considered faulty” (§4.2.2) | all three take some of these: where they decode two literals at once, and in four streams of eight bytes and more each on 64-bit processors, on x86 only on those with BMI2 (`Compression/Zstd/Loose.lean`). So the same body can be taken on one machine and refused on another: which one it is is a free choice of the profile, `Coding.Rules.isFast`. This case is taken on both | |
+| `rfc8878/offset-beyond-the-window` | an offset is not larger than Window_Size (§3.1.1.4, [corrected](spec-issues/zstandard-offsets-of-the-window.md)) | all three do not look, and go back as far as the buffer has data into which they decode (`Zstd.History`). That depends on the pieces in which a Raw_Block comes over the network, which is a free choice of the profile, `Zstd.Rules.rawPiece`; this case and the next one have none | |
+| `rfc8878/offset-of-almost-two-windows` | the same | when that buffer begins again, Chromium reaches all that was in it before, and Firefox and Node only as much as makes a window | |
+| `rfc8878/window-above-128-MB` | windows have up to 3.75 TB, and a decoder may refuse what is too large for it (§3.1.1.1.2) | Node takes 2²⁷ bytes unless it is told otherwise. When all of a frame is there at the first call and the frame says its size, the reference decoder does not look, and so all three take it | |
 
 ## RFC 9659, the content coding zstd
 
@@ -369,7 +365,7 @@ What the browsers make of the body of a response that is not what its codings sa
 | `rfc9110/deflate-read-again-from-a-piece` | a zlib stream whose ADLER32 is wrong is wrong (RFC 1950 §2.2), and RFC 9110 §8.4.1.2 knows `deflate` without a wrapper | Firefox's converters give their output to the next coding in buffers of three times their first piece of input (and again three times a larger one, when the buffer is less than twice that), and Firefox reads a stream that fails as zlib again without its wrapper from the beginning of the piece of input in which it failed, keeping what it gave out before; the bytes in its buffer then are lost (`Rules.hasBuffers`) | |
 | `rfc9110/br-with-bytes-behind-it` | nothing of bytes behind a stream of Brotli | all three don't look at them | |
 | `rfc9110/br-that-ends-in-its-data` | nothing of a body that ends before its stream | all three take what there is | |
-| – | the same | of a body in `br` that is cut after more than 8,192 bytes of output, WebKit was seen to give all of it, or only the first 8,192 bytes, or those and a part of the rest; `compare webkit` knows it, and a case that gives the same every time is yet to be found | |
+| `rfc9110/br-that-is-cut-behind-8-KB` | the same | Chromium and Firefox give all that there is. libsoup calls Brotli's decoder with room for 8,192 bytes, for each piece of the body once, and again for the same piece only when the decoder's window is full of what it could not give, so WebKit loses what the decoder still has at the end. The first piece of a body has what the head of the response leaves of 8,192 bytes, a free choice of the profile, `Coding.Rules.comesFirst` | |
 | `rfc9110/coding-that-nobody-knows` | a recipient that doesn't know a coding may answer 415 (§15.5.16), and `identity`, which has a role of its own in Accept-Encoding, “SHOULD NOT be included” (§8.4) | Chromium and WebKit give a body with a name that they don't know as it came. Firefox passes over such a name and undoes the rest | |
 | `rfc9110/ten-codings` | nothing of how many codings a body may have | all three undo ten | |
 | `rfc9110/gzip-as-the-sixteenth-coding` | the same | Firefox looks at the first sixteen names only. It gives a body whose seventeenth coding is `gzip` as it came, and so do the others, since they don't know the names before it | |
@@ -395,10 +391,10 @@ What the browsers make of the body of a response that is not what its codings sa
 
 | Case | What the text says | What they do | Not yet here |
 |---|---|---|---|
-| `rfc9841/copy-over-the-end-of-the-dictionary` | a copy that goes over the end of the LZ77 dictionary “continues to copy […] from the regular LZ77 window starting at the beginning” (§3.2) | Node, whose Brotli is the reference decoder, refuses it | |
 | `rfc9841/empty-word-near-the-output` | nothing of a word that its transformation leaves empty | the reference decoder refuses one at a distance of 120 or less, since a stream could have any number of them without a bit for each. mbrotli does the same | |
 | `rfc9841/length-of-a-dictionary-in-six-bytes` | a varint has nine bytes at most (§4) | the reference decoder takes five for the length of an LZ77 dictionary. mbrotli takes nine | |
 | `rfc9841/bytes-behind-a-dictionary` | nothing of bytes behind the stream of a dictionary (§5) | the reference decoder and mbrotli don't look at them | |
+| `rfc9841/chunks-in-another-order` | repeated metadata chunks “must appear in the same order as the chunks appear in the container” (§8.4.9), and nothing of what stands between them or behind them | mbrotli takes them only in one piece right before the central directory or the final footer, and nothing but the final footer behind a central directory. `compare mbrotli` counts such files as known | |
 | `rfc9841/dictionary-of-a-gigabyte` | an LZ77 dictionary can have as many bytes as the largest window (§5) | the reference decoder takes fewer than 2³⁰ | |
 
 ## GIF89a, LZW

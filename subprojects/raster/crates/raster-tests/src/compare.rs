@@ -143,7 +143,8 @@ fn search(options: &Options) -> Result<bool> {
     left_out.iter().for_each(|(why, count)| println!("not compared: {count}, for {why}"));
     let mut found = found.into_inner().unwrap_or_else(|poisoned| poisoned.into_inner());
     let count = found.len();
-    conformance::Compared { cases: shapes - left_out.values().sum::<usize>(), differ: count }.say()?;
+    let cases = shapes - left_out.values().sum::<usize>();
+    conformance::Compared::of(Path::new("."), (cases, count), [])?.say()?;
     // The smallest are the quickest to understand.
     found.sort_by_key(|different| different.scene.path.len());
     found.truncate(FINDS);

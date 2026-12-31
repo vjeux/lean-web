@@ -493,7 +493,8 @@ fn prelude_of(about: About, zones: &[String]) -> String {
 /// Say what came of it.
 fn report(mut tally: Tally, directory: &Path, prelude: &str) -> Result<bool> {
     let differ = tally.different.len();
-    Compared { cases: tally.cases, differ }.say()?;
+    let named = tally.known.iter().map(|(row, count)| (*row, *count));
+    Compared::of(Path::new("."), (tally.cases, differ), named)?.say()?;
     let known: usize = tally.known.values().sum();
     let not_there: usize = tally.unsupported.values().sum();
     println!(

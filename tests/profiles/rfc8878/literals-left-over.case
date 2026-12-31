@@ -1,7 +1,6 @@
-# not yet: chromium, firefox, node
 # A stream of literals with a bit left when all of them are decoded. "If a bitstream is not entirely and exactly consumed […] the
 # decoding process is considered faulty" (RFC 8878 §4.2.2). The reference decoder lets some through, where it decodes two symbols at once
-# or, on some processors, four streams together. The library has an error for every profile.
+# or, on some processors, four streams together; this one it takes on every processor.
 
 zstd 28b52ffd000084030006301b801019001900190000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000001002d00001340000400
 

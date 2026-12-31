@@ -7,11 +7,12 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use anyhow::Result;
+use conformance::grouped;
 
 use crate::callers::Unused;
 use crate::cli::{Args, Verdict};
 use crate::commits::{self, Commit};
-use crate::coverage::{self, Explains, Listed, Listing, State, Texts, grouped};
+use crate::coverage::{self, Explains, Listed, Listing, State, Texts};
 use crate::lanes::{self, At, Lacks, Lane, Lanes, Part, Step};
 use crate::layout;
 use crate::measures::{self, Gate, Progress};

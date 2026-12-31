@@ -46,12 +46,24 @@ structure Rules where
   in a frame that it decodes at once, and Chromium, which has its rules from before 1.6, in every frame. -/
   keepsDictionary : Bool := false
   /-- Whether offsets are held to the window. "[A]ll offsets leading to previously decoded data must be smaller than Window_Size"
-  (§3.1.1.4), which the reference decoder does not check: how far they may go there is how much of the content it still has. -/
+  (§3.1.1.4), which the reference decoder does not check in a frame that it decodes at once: all of its content is there. -/
   holdsOffsets : Bool := true
   /-- Whether a Compressed_Block may have a Block_Size of 0, which has no room for its two sections, and whether an empty last block ends a
   frame without a look at Frame_Content_Size. The reference decoder went over empty blocks like that before its version 1.6, unless it
   decoded a frame at once. -/
   skipsEmpty : Bool := false
+  /-- Whether literals are decoded once more as the reference decoder does it when their streams are not "entirely and exactly consumed" (§4.2.2), which lets
+  some of them through (`Loose`); and whether its loop for four streams at once is there, which is for processors with 64 bits, on x86 with BMI2. -/
+  looseLiterals : Option Bool := none
+  /-- Whether the description of a table that needs more bits than there are goes on with the last four bytes of its block, as in the reference decoder
+  (`Loose`). -/
+  wrapsTables : Bool := false
+  /-- Whether offsets reach as far as the buffer has data in which the reference decoder puts out a frame that comes in pieces (`History`), and whether that is
+  held to Window_Size once so much is decoded, as in Firefox's copy of 1.6. -/
+  ring : Option Bool := none
+  /-- How many bytes of a Raw_Block are put into that buffer at once. The reference decoder takes as many as the piece of its input has, so the network decides that,
+  and this is a free choice: 128 KB is all of a block. -/
+  rawPiece : Nat := Gen.Zstd.mostBlock
 deriving Repr, DecidableEq
 
 /-- What RFC 8878 says. -/
@@ -59,19 +71,16 @@ def Rules.standard : Rules :=
   { depth := Gen.Zstd.mostTreeDepth, weights := (12, 12), dictionaryByBlock := false, symbols := 2, anyDictionary := false,
     offsetCode := Gen.Zstd.mostSymbols - 1 }
 
-/-- What the reference decoder does, since its version 1.6, but for three things that it lets through and that are errors by these
-rules too: a stream of literals that is not used up, an offset beyond Window_Size into the frame's own content, and the
-description of a table that goes on after its block. What it lets through of the first depends on its processor, and of the
-second on what its memory has. -/
+/-- What the reference decoder does, since its version 1.6, with a frame that comes in pieces, on a processor with all that its loops are for. -/
 def Rules.reference : Rules :=
   { depth := 12, weights := (92, 12), dictionaryByBlock := true, symbols := 1, anyDictionary := true,
-    offsetCode := Gen.Zstd.mostOffsetCode }
+    offsetCode := Gen.Zstd.mostOffsetCode, looseLiterals := some true, wrapsTables := true, ring := some true }
 
 /-- What the reference decoder does when it has all of a frame and room for all of its content, and decodes it at once. -/
-def Rules.atOnce : Rules := { Rules.reference with holdsOffsets := false, keepsDictionary := true, holdsEmptyRepeat := false }
+def Rules.atOnce : Rules := { Rules.reference with holdsOffsets := false, ring := none, keepsDictionary := true, holdsEmptyRepeat := false }
 
 /-- What it did before its version 1.6 with a frame that comes in pieces. -/
-def Rules.before16 : Rules := { Rules.reference with skipsEmpty := true, keepsDictionary := true }
+def Rules.before16 : Rules := { Rules.reference with skipsEmpty := true, keepsDictionary := true, ring := some false }
 
 /-- And with one that it decoded at once: a block and what its sequences add were held to the largest block, 128 KB, and not to Block_Maximum_Size. -/
 def Rules.atOnceBefore16 : Rules := { Rules.atOnce with holdsBlocks := false, holdsDecoded := false }

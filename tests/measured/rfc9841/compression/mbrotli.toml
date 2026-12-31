@@ -1,10 +1,12 @@
 # Written by `cargo xtask measure rfc9841` (spec 006 FR16), and by nobody else.
 lean = "bd8400a25ce69b2725abac56dac40975"
-seed = "1798689522275"
+seed = "1798731240384"
 seconds = 600
-cases = 4658365
+cases = 4234749
 differ = 0
-time = 1798690129
+known = 208120
+kinds = 1
+time = 1798731841
 
 [inputs]
 brotli-source = "1.2.1 sha256:8cdbedce29dee2578c20e8a71817a831f001fd877bcd10f4461a76069411a5ba"

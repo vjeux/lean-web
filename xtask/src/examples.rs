@@ -6,10 +6,11 @@ use std::path::PathBuf;
 
 use anyhow::{Context as _, Result, bail, ensure};
 use conformance::examples::{self, Examples, FILE, Of, TEXT};
+use conformance::grouped;
 use versions::{DEFAULT_SET, Versions};
 
 use crate::cli::{Args, Verdict};
-use crate::coverage::{Listed, State, Texts, grouped};
+use crate::coverage::{Listed, State, Texts};
 use crate::layout::{self, Crate};
 use crate::repo::{self, Repo};
 use crate::tree::{self, Finding, Tree};

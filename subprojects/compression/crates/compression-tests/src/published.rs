@@ -47,7 +47,8 @@ impl Suite for Shared {
         let mut reference = Driver::new(BROTLI.build(source)?);
         cases.extend(triplets(&mut reference, &mut follower)?);
         let node = Node::new(node::program(inputs.directory("node")?)?, LIMITS);
-        let mut programs = profiles::Programs { node: Some(node), brotli: Some(reference) };
+        let mut programs =
+            profiles::Programs { node: Some(node), brotli: Some(reference), mbrotli: Some(follower) };
         cases.extend(profiles::cases(inputs.own(), &profiles::OF_SHARED, &mut programs)?);
         Ok(cases)
     }

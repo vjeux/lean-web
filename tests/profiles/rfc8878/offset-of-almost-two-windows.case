@@ -1,0 +1,12 @@
+# Three blocks of 1,024 bytes in a window of 1,024, and a copy from 2,000 bytes back, that a correction holds to Window_Size (RFC 8878 §3.1.1.4). The buffer
+# of the reference decoder has room for 3,136 bytes here, so it begins again behind the third block, and what was there before stays in reach. Since its version
+# 1.6 no more than a window of that is; Chromium has the version before.
+
+zstd 28b52ffd000002200078022000790220007a4d000008610154010a00d307
+
+standard:
+error.windowOffset
+chromium:
+done 3076 bytes, CRC-32 94f48bf9
+firefox, node:
+error

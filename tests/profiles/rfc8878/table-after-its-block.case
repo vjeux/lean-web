@@ -1,6 +1,5 @@
-# not yet: chromium, firefox, node
 # The description of a table that needs more bits than its block has. The text says nothing of that; the reference decoder goes on with the
-# last four bytes of the block again, and here it finds a whole description like this. The library has an error for every profile.
+# last four bytes of the block again, and here it finds a whole description like this.
 
 zstd 28b52ffd000075000008610158010082aa8ac160c290a5
 

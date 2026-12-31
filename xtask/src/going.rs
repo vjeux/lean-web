@@ -7,10 +7,10 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 
 use anyhow::{Context as _, Result, ensure};
+use conformance::grouped;
 use serde::Deserialize;
 
 use crate::commits::{Commit, is_read_by};
-use crate::coverage::grouped;
 use crate::modules::Module;
 use crate::repo::{self, Repo};
 use crate::tree::{Finding, Tree};

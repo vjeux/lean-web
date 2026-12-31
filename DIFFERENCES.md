@@ -2420,6 +2420,74 @@ Those about the network were seen with Node 26.15.1 (llhttp 9.5.0, nghttp2 1.71.
 - **Node** does for a program that names one with `@SECLEVEL=0`, as a client and as a server.
 - **Tests**: `tests/profiles/rfc9325/a-suite-that-encrypts-nothing.case`.
 
+Those about the compressed formats were seen with Node 26.15.1 (zlib 1.4, Brotli 1.2.1, Zstandard 1.6.0) on Dec 31 2026. The rules `standard` of `Compression` are the RFCs with their corrections ([compression formats](#compression-formats)), and they are what a library in Node goes by. Browsers have the same decoders, so where a browser does as Node, the case has its line in [disagreements.md](docs/disagreements.md#rfc-1951-deflate), and `Compression` has rules for the browsers that do it. By these rules Node's decoders are known as well: `cargo xtask differential compression/node` finds no stream in which they do something else, and `cargo xtask conformance compression/vectors` and `compression/shared` ask Node itself about each case each time.
+
+### A header of DEFLATE has up to 32 distance codes (RFC 1951 §3.2.7, §3.3)
+
+- **The standard**: “HDIST, # of Distance codes - 1 (1 - 32)”, and “A compliant decompressor must accept the full range of possible values defined in the previous section”.
+- **Node** refuses 31 and 32 with the error `Z_DATA_ERROR`.
+- **Tests**: `rfc1951/distance-codes-31`, `rfc1951/distance-codes-32` in disagreements.md, for all browsers do the same.
+
+### What a header of Brotli announces is there (RFC 7932 §2, §6 and §7.3)
+
+- **The standard**: “The subsequent blocks within each block category must have different block types”, the number of block types “must equal to the largest block type plus one in that block category”, and the number of trees “must equal the number of different values in the context map”.
+- **Node** takes a switch to the same block type, a block type that no block has, and a prefix code that no context uses.
+- **Tests**: `rfc7932/same-block-type`, `rfc7932/unused-block-type`, `rfc7932/unused-tree` in disagreements.md, for all browsers do the same.
+
+### A table of Zstandard has two symbols at least, and no more than are expected (RFC 8878 §4.1.1)
+
+- **The standard**: “Note that there must be two or more symbols with nonzero probability.” And: “If the number of symbols decoded is not equal to the expected, the header should be considered corrupt.”
+- **Node** takes a table with one symbol, and one with more symbols than there are weights, up to 92 when its accuracy log is 5.
+- **Tests**: `rfc8878/distribution-of-1-symbol`, `rfc8878/13-symbols-of-weights` in disagreements.md, for Chromium and Firefox do the same.
+
+### The description of a table ends within its block (RFC 8878 §4.1.1)
+
+- **The standard** has the description in the block, and says nothing of one that goes on where the block has ended. Here that is an error, `tableEnd`.
+- **Node** goes on with the last four bytes of the block again, and takes the table when it is one. The frame `28b52ffd000075000008610158010082aa8ac160c290a5` gives `61616161` there.
+- **Tests**: `rfc8878/table-after-its-block` in disagreements.md, for Chromium and Firefox do the same.
+
+### Codes of literals have up to 11 bits (RFC 8878 §4.2.1)
+
+- **The standard**: “This specification limits the maximum code length to 11 bits.”
+- **Node** takes codes of 12 bits.
+- **Tests**: `rfc8878/trees-of-12-bits` in disagreements.md, for Chromium and Firefox do the same.
+
+### Literals use up their bitstream (RFC 8878 §4.2.2)
+
+- **The standard**: “If a bitstream is not entirely and exactly consumed, hence reaching exactly its beginning position with all bits consumed, the decoding process is considered faulty.”
+- **Node** takes some that are not, where it decodes two literals at once, and, on a processor that its fast loop is for, in four streams together. The case has 129 bytes and gives 769 there, on every processor.
+- **Tests**: `rfc8878/literals-left-over` in disagreements.md, for Chromium and Firefox do the same.
+
+### An offset is no larger than the window (RFC 8878 §3.1.1.4)
+
+- **The standard**, [corrected](docs/spec-issues/zstandard-offsets-of-the-window.md): an offset is not larger than Window_Size.
+- **Node** does not look, and goes back as far as its buffer has data. The frame `28b52ffd000002200078022000794d000008610154010a000404` with a window of 1,024 bytes copies from 1,025 bytes back there.
+- **Tests**: `rfc8878/offset-beyond-the-window`, `rfc8878/offset-of-almost-two-windows` in disagreements.md, for Chromium and Firefox do the same, or more.
+
+### A frame without content has no block with a byte (RFC 8878 §3.1.1.2.4)
+
+- **The standard**: the size of Block_Content is limited by Block_Maximum_Size, the smallest of Window_Size and 128 KB. Without content both are 0.
+- **Node** takes an RLE_Block that repeats its byte no time in `zstdDecompressSync`, which gives all of the frame to the decoder at once. Its stream gives it in pieces, and refuses it with the error `ZSTD_error_corruption_detected`.
+- **Tests**: `tests/profiles/rfc8878/rle-block-in-a-frame-without-content.case`.
+
+### A dictionary of Zstandard has eight bytes at least, and a number that is not 0 (RFC 8878 §5)
+
+- **The standard**: dictionaries of raw content “must be at least 8 bytes”, and “Dictionary_ID can be any value, except 0”.
+- **Node** takes shorter ones, and one with the number 0 as one that has no number.
+- **Tests**: `tests/profiles/rfc8878/dictionary-of-7-bytes.case`, `tests/profiles/rfc8878/dictionary-with-the-number-0.case`.
+
+### A dictionary of Zstandard is in reach for a window (RFC 8878 §5)
+
+- **The standard**: it is in reach “As long as the amount of data decoded from this frame is less than or equal to Window_Size”, and after that it “is no longer accessible”.
+- **Node** looks at the beginning of each block, so all of a block that begins before that reaches it. When `zstdDecompressSync` has all of a frame that says its size, the dictionary stays in reach to its end.
+- **Tests**: `tests/profiles/rfc8878/dictionary-in-the-last-block.case`, `tests/profiles/rfc8878/dictionary-after-the-window.case`.
+
+### A copy goes on from the end of the dictionary into the window (RFC 9841 §3.2)
+
+- **The standard**: a copy that goes over the end of the LZ77 dictionary “continues to copy […] from the regular LZ77 window starting at the beginning”.
+- **Node** refuses the stream with the error `ERR__ERROR_COMPOUND_DICTIONARY`.
+- **Tests**: `tests/profiles/rfc9841/copy-over-the-end-of-the-dictionary.case`.
+
 ## Khronos Data Format Specification
 
 The reference is the text's sources at commit abe23d00, of Dec 29 2026. A correction is in `subprojects/shaders/spec-data/khronos-data-format/2026-12-29/corrections.txt`, by its table or its piece of code and with the name of its page. It holds for every profile.

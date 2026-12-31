@@ -1,0 +1,11 @@
+# A file with repeated metadata between two resources (RFC 9841 §8.4.9). The text says of repeated chunks only that they are in the order of those that
+# they repeat. mbrotli takes them in one piece right before the central directory or the footer alone, and nothing but the footer behind a central directory.
+
+brotli-file 910a42520406010069640161040200007807080001696401610402000079030a0000
+
+standard:
+done
+78
+79
+mbrotli:
+error

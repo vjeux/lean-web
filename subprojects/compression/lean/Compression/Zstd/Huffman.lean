@@ -1,5 +1,4 @@
-import Compression.Zstd.Fse
-import Compression.Zstd.Rules
+import Compression.Zstd.Wrapped
 
 /-!
 # Huffman codes of literals (RFC 8878 §4.2)
@@ -37,15 +36,14 @@ Compressed size is provided by headerByte. It's also necessary to know its maxim
 literal values span from 0 to 255, and the last symbol's Weight is not represented. An FSE bitstream starts by a header,
 describing probabilities distribution. It will create a decoding table" (§4.2.1.2) -/
 def compressedWeights (rules : Rules) (bytes : ByteArray) : Except Error (Array Nat) :=
-  match readDistribution Gen.Zstd.mostWeightLog 256 rules.symbols bytes 0 with
-  | .needsInput => .error .tableEnd
+  match describedTable rules Gen.Zstd.mostWeightLog 256 bytes 0 with
   | .error e => .error e
-  | .ok distribution pos =>
+  | .ok (distribution, stop) =>
     let most := if distribution.log = 5 then rules.weights.1 else rules.weights.2
     if most < distribution.points.size then .error .distribution
     else
       let table := Table.of distribution
-      let stream := bytes.extract (pos / 8) bytes.size
+      let stream := bytes.extract stop bytes.size
       let weights := do
         let (state1, pos) ← takeBefore stream (← lastBit? stream) table.log
         let (state2, pos) ← takeBefore stream pos table.log
@@ -70,6 +68,8 @@ structure Huffman where
   depth : Nat
   /-- The symbol whose code the number begins with, and how many bits the code has. -/
   cells : Array (UInt8 × Nat)
+  /-- Whether the reference decoder has a table of two symbols at a time for it (`Loose`). -/
+  isDouble : Bool := false
 deriving Repr, DecidableEq
 
 /-- The code of a series of weights, whose longest codes have `most` bits at most. "The prefix code must not exceed a maximum code

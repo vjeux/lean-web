@@ -214,4 +214,43 @@ def empty_repeats : Bool :=
 
 #guard empty_repeats
 
+/-- spec 062 FR16: 20,000 times "a" in `br` without an end, with windows of 2¹⁰, 2¹³, 2¹⁴ and 2²² bytes. libsoup calls the decoder with room for 8,192 bytes, and not again when it
+asks for more input and there is none, which it does as soon as its window isn't full of what is left (`br-that-is-cut-behind-8-KB`). -/
+def bodies_in_br_that_are_cut_short : Bool :=
+  let bodies := [hex "217c38c12f11168f0502d94500", hex "517c38c12f11168f0502d94500", hex "617c38c12f11168f0502d94500", hex "8b0f27f825c2e2b14020bb08c000"]
+  let size (rules : Rules) (body : ByteArray) := (get rules ["br"] body).map (·.size)
+  bodies.all (fun body => size .chromium body == some 20000 && size .firefox body == some 20000 && (size .standard body).isNone) &&
+  bodies.map (size .webkit) == [some 20000, some 16384, some 16384, some 8192] &&
+  -- Undone twice, a small one is one piece of input for the second decoder too.
+  size .webkit (bodies.getD 3 .empty) == (get .webkit ["br", "br"] (Gen.Brotli.BrotliCompressTrivial (bodies.getD 3 .empty))).map (·.size) &&
+  -- Two pieces of input: a call with the second one gives what there is room for, too.
+  brotliCalls 8192 (2 ^ 22) (fun _ => 0) [(8040, 47000), (8041, 47003)] == [8192, 16384] &&
+  brotliCalls 8192 (2 ^ 22) (fun _ => 0) [(8040, 47000)] == [8192] &&
+  -- With a window that is full of what is left the first piece is given once more, if it has the bytes for that; otherwise it is used, and the next one comes.
+  brotliCalls 8192 (2 ^ 13) (· / 8) [(3000, 20000), (6000, 24000)] == [8192, 16384, 24000] &&
+  brotliCalls 8192 (2 ^ 13) (· / 4) [(3000, 20000), (6000, 24000)] == [8192, 16384] &&
+  brotliCalls 8192 (2 ^ 13) (fun out => if out < 24576 then out / 4 else 8039) [(8039, 24576), (10048, 28835)] == [8192, 16384, 24576] &&
+  Rules.webkit.pieces 8192 20000 == [8192, 16384, 20000] && { Rules.webkit with comesFirst := 8038 }.pieces 8192 16230 == [8038, 16230] &&
+  { Rules.webkit with comesFirst := 8038 }.pieces 8192 16231 == [8038, 16230, 16231] && Rules.webkit.pieces 8192 0 == [0]
+
+#guard bodies_in_br_that_are_cut_short
+
+/-- spec 062 FR16: WebKit gives a body back as it came when the first call of its decoder fails: one whose error comes behind no more than 8,192 bytes of output, in the
+first piece of the body. With 8,192 and 8,193 times "a", and another CRC-32 behind them, or a block that is none; and with content that is only stored, of which the
+first piece has the CRC-32, or not. -/
+def bodies_that_are_given_back : Bool :=
+  let same (rules : Rules) (body : ByteArray) := get rules ["gzip"] body == some body
+  let fails (rules : Rules) (body : ByteArray) := (get rules ["gzip"] body).isNone
+  let stored (n : Nat) : ByteArray :=
+    ⟨#[0x1F, 0x8B, 8, 0, 0, 0, 0, 0, 0, 3, 1, (n % 256).toUInt8, (n / 256).toUInt8, (255 - n % 256).toUInt8, (255 - n / 256).toUInt8] ++
+      Array.replicate n 0x61 ++ Array.replicate 8 0⟩
+  let webkit := { Rules.webkit with comesFirst := 8038 }
+  same .webkit (hex "1f8b0800000000000003edc1010d000000c2a0acef5fc21c6e400100000000000000ef06d4666f0d00200000") && fails .webkit (hex "1f8b0800000000000003edc1010d000000c2a0acef5fc21c6e400100000000000000f7067ff7031e01200000") && same .webkit (hex "1f8b0800000000000003ecc1010d000000c2a0acef5fc21c6e400100000000000000ef060000ffff070000000000") && fails .webkit (hex "1f8b0800000000000003ecc1010d000000c2a0acef5fc21c6e400100000000000000f7060000ffff070000000000") &&
+  same webkit (stored 8019) && fails webkit (stored 8020) && same .webkit (stored 8020) && fails .webkit (stored 8192) &&
+  -- Where the calls of zlib end: with a piece that it has used, or without room.
+  zlibCalls 8192 (fun out => out / 10) [(500, 5000), (3000, 30000)] == [5000, 13192, 21384, 29576, 30000] && zlibCalls 8192 id [(0, 0)] == [0] &&
+  placesOf [5000, 5000, 13192, 13192] == [5000, 13192]
+
+#guard bodies_that_are_given_back
+
 end Compression.Coding.CodingTest

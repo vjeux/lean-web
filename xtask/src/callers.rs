@@ -18,13 +18,14 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use anyhow::{Context as _, Result, bail, ensure};
+use conformance::grouped;
 use processors::in_parallel;
 use serde::{Deserialize, Serialize};
 use units::marks::{Mark, marks};
 
 use crate::citations::{Citation, Item, citations};
 use crate::cli::{Args, Verdict};
-use crate::coverage::{self, Listed, State, THEOREM, Texts, USER, grouped};
+use crate::coverage::{self, Listed, State, THEOREM, Texts, USER};
 use crate::modules::Module;
 use crate::repo::{self, Repo};
 use crate::specs::{self, Entry};

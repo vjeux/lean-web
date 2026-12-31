@@ -20,9 +20,6 @@ use crate::{containers, decoders, messages, pages, shared, xxhash};
 /// The most differences that a search looks for.
 const FINDS: usize = 20;
 
-/// What is said of a case that ends otherwise for a reason that is written down.
-const KNOWN: &str = "and the other one goes on, which is known";
-
 /// The two that are compared: the Lean program, and somebody else.
 pub trait Sides: Sized {
     /// Something to give both.
@@ -47,8 +44,8 @@ pub trait Sides: Sized {
 pub enum Compared {
     /// Both ended like this.
     Alike(String),
-    /// This one ended like this, and the other one does something else, which `docs/disagreements.md` has.
-    Known(String),
+    /// The other one does something else, as this case of `tests/profiles/` says, by its name: `rfc8878/literals-left-over`.
+    Known(&'static str),
     Different(Difference),
 }
 
@@ -182,7 +179,7 @@ pub fn run<S: Sides>(options: &Options, sides: impl Fn() -> Result<S> + Sync) ->
         let case = serde_json::from_str(&text).with_context(|| format!("reading {shown}"))?;
         match sides.compare(&case)? {
             Compared::Alike(ended) => println!("{shown}: alike, {ended}"),
-            Compared::Known(ended) => println!("{shown}: {ended}, {KNOWN}"),
+            Compared::Known(name) => println!("{shown}: known, {name}"),
             Compared::Different(difference) => {
                 println!("{shown}: {difference}");
                 good = false;
@@ -198,6 +195,8 @@ fn search<S: Sides>(options: &Options, sides: impl Fn() -> Result<S> + Sync) -> 
     let end = Instant::now() + Duration::from_secs(options.seconds);
     // What each case was, and how it ended: a comparison is worth what it reaches.
     let counts: Mutex<BTreeMap<String, usize>> = Mutex::default();
+    // And how many are known, by the case that says so.
+    let known: Mutex<BTreeMap<&str, usize>> = Mutex::default();
     // And how many were not the same as another one: a count of cases says nothing when they are.
     let seen: Mutex<HashSet<u64>> = Mutex::default();
     let finds = AtomicUsize::new(0);
@@ -205,11 +204,12 @@ fn search<S: Sides>(options: &Options, sides: impl Fn() -> Result<S> + Sync) -> 
     std::thread::scope(|scope| {
         let workers: Vec<_> = (0..threads)
             .map(|thread| {
-                let (counts, seen, finds, sides) = (&counts, &seen, &finds, &sides);
+                let (counts, known, seen, finds, sides) = (&counts, &known, &seen, &finds, &sides);
                 scope.spawn(move || -> Result<()> {
                     let mut sides = sides()?;
                     let mut random = Random(options.seed.wrapping_mul(1_000).wrapping_add(thread as u64));
                     let mut own: BTreeMap<String, usize> = BTreeMap::new();
+                    let mut own_known: BTreeMap<&str, usize> = BTreeMap::new();
                     let mut own_seen = HashSet::new();
                     while Instant::now() < end && finds.load(Ordering::Relaxed) < FINDS {
                         let (case, compared) = sides.fresh(&mut random)?;
@@ -218,7 +218,10 @@ fn search<S: Sides>(options: &Options, sides: impl Fn() -> Result<S> + Sync) -> 
                         own_seen.insert(hasher.finish());
                         let ended = match compared {
                             Compared::Alike(ended) => ended,
-                            Compared::Known(ended) => format!("{ended}, {KNOWN}"),
+                            Compared::Known(name) => {
+                                *own_known.entry(name).or_default() += 1;
+                                format!("known, {name}")
+                            }
                             Compared::Different(difference) => {
                                 let (case, difference) = smaller(&mut sides, case.clone(), difference)?;
                                 let number = finds.fetch_add(1, Ordering::Relaxed);
@@ -230,6 +233,8 @@ fn search<S: Sides>(options: &Options, sides: impl Fn() -> Result<S> + Sync) -> 
                     }
                     let mut counts = counts.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
                     own.into_iter().for_each(|(what, count)| *counts.entry(what).or_default() += count);
+                    let mut known = known.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+                    own_known.into_iter().for_each(|(name, count)| *known.entry(name).or_default() += count);
                     seen.lock().unwrap_or_else(|poisoned| poisoned.into_inner()).extend(own_seen);
                     Ok(())
                 })
@@ -243,10 +248,13 @@ fn search<S: Sides>(options: &Options, sides: impl Fn() -> Result<S> + Sync) -> 
     let counts = counts.into_inner().unwrap_or_else(|poisoned| poisoned.into_inner());
     let seen = seen.into_inner().unwrap_or_else(|poisoned| poisoned.into_inner());
     let cases = counts.values().sum();
-    println!("{cases} cases, {} of them different:", seen.len());
+    println!("{cases} cases, {} of them distinct:", seen.len());
     counts.iter().for_each(|(what, count)| println!("{count:>9}  {what}"));
     let finds = finds.into_inner();
-    conformance::Compared { cases, differ: finds }.say()?;
+    let known = known.into_inner().unwrap_or_else(|poisoned| poisoned.into_inner());
+    let compared = conformance::Compared::of(Path::new("."), (cases, finds), known)?;
+    compared.say()?;
+    println!("{}", compared.shown());
     if finds > 0 {
         println!("{finds} differences, in {}", options.found.display());
     }

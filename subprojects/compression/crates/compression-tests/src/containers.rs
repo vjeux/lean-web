@@ -525,6 +525,19 @@ impl File {
     }
 }
 
+impl File {
+    /// A line for each resource, and one for an error, whose name only the text has.
+    pub fn lines(&self, is_named: bool) -> Vec<String> {
+        if self.ended != "done" {
+            return vec![if is_named { self.ended.clone() } else { "error".to_string() }];
+        }
+        let shown = |resource: &Resource| -> String {
+            resource.data.0.iter().map(|byte| format!("{byte:02x}")).collect()
+        };
+        std::iter::once("done".to_string()).chain(self.resources.iter().map(shown)).collect()
+    }
+}
+
 /// What mbrotli says of a file.
 pub fn ask(theirs: &mut Driver, known: &[Own], data: &Hex) -> Result<File> {
     read(&theirs.ask(&format!("read {} {}", word_of_known(known), word(&data.0)))?)
@@ -733,7 +746,7 @@ impl compare::Sides for Sides {
         let is_refused = is_refused(&ours.chunks);
         let what = match (ours.ended.as_str(), theirs.ended.as_str()) {
             ("done", "error.InvalidOrder" | "error.InvalidMetadata") if is_refused => {
-                return Ok(Compared::Known("done".to_string()));
+                return Ok(Compared::Known("rfc9841/chunks-in-another-order"));
             }
             ("done", "done") if is_refused => "order of chunks",
             _ if ours.is(&theirs) => return Ok(Compared::Alike(ours.ended)),
@@ -764,6 +777,24 @@ impl compare::Sides for Sides {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// spec 062 FR13: a case of `tests/profiles/` has a line for each resource of a file behind `done`, and the name of an error only where the text gives it.
+    #[test]
+    fn files_have_a_line_for_each_resource() {
+        let file = |said: &str| read(said).unwrap();
+        assert_eq!(file("error order").lines(true), ["error.order"]);
+        assert_eq!(file("error order").lines(false), ["error"]);
+        let resource = |data: &[u8]| Resource {
+            data: Hex(data.to_vec()),
+            hidden: false,
+            hash: None,
+            metadata: vec![],
+            footer: vec![],
+        };
+        let resources = vec![resource(b"x"), resource(b""), resource(b"yz")];
+        let done = File { ended: "done".into(), metadata: vec![], resources, chunks: vec![] };
+        assert_eq!(done.lines(true), ["done", "78", "", "797a"]);
+    }
 
     /// spec 062 FR5, FR9: what mbrotli's driver says is read as the Lean program has it.
     #[test]

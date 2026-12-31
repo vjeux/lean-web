@@ -39,7 +39,11 @@ What is no stream by itself has a format and an answer of its own:
   what a server says to the offer, and what the client makes of the response (§7.1).
 * `"dcb"` and `"dcz"` are bodies (RFC 9842) with their `"dictionary"` and its `"hash"`.
 * `"body"` is the body of a response with its `"codings"`, and a `"dictionary"` with its `"hash"` if there is one. It takes the rules `"chromium"`,
-  `"firefox"` and `"webkit"`, with `"inPieces": true` when not all of it is there at the beginning.
+  `"firefox"` and `"webkit"`, with `"inPieces": true` when not all of it is there at the beginning, and `"first"` with how many bytes of it come with the head
+  of the response.
+* Zstandard by the rules `"reference"` is what the reference decoder makes of a frame that comes in pieces, or, with `"atOnce": true`, that it decodes at once; and by
+  these rules or a browser's it is as on a processor that has that decoder's fast loop, or, with `"slow": true`, on another one, and takes a Raw_Block at once, or
+  `"piece"` bytes of it at a time.
 * `"xxhash"` has the `"digest"`: `xxh32`, `xxh64`, `xxh3` or `xxh128`, and the `"seed"` or the `"secret"` or both.
 -/
 
@@ -292,7 +296,14 @@ def respond (request : Json) : Except String (IO Json) := do
       | "firefox" => .firefox
       | "webkit" => .webkit
       | _ => .standard
-    let rules := { rules with comesWhole := !isSet "inPieces" request }
+    let comesFirst ← optional "first" Json.nat? request
+    let rawPiece ← optional "piece" Json.nat? request
+    let reference := rules.reference.map fun z => { z with rawPiece := rawPiece.getD z.rawPiece }
+    let rules := { rules with
+      comesWhole := !isSet "inPieces" request
+      comesFirst := comesFirst.getD rules.comesFirst
+      isFast := !isSet "slow" request
+      reference }
     answer (Coding.decode codings · limits rules (dictionary.map fun content => { content, hash := hash.getD .empty }))
   | "xxhash" => let digits ← digest request data; return pure (.obj [("digest", .str digits)])
   | "lzw" =>
@@ -302,7 +313,11 @@ def respond (request : Json) : Except String (IO Json) := do
     let all ← request.get "images" fun images => images.arr? >>= (·.mapM image?)
     return pure (.obj [("images", .arr (images lzw all #[]))])
   | "zstd" | "zstd-file" =>
-    let rules : Zstd.Rules := if isReference then .reference else .standard
+    let reference : Zstd.Rules := if isSet "atOnce" request then .atOnce else .reference
+    let rawPiece ← optional "piece" Json.nat? request
+    let rules : Zstd.Rules := if isReference then
+        { reference with looseLiterals := some !isSet "slow" request, rawPiece := rawPiece.getD reference.rawPiece }
+      else .standard
     let known : Except Zstd.Error Zstd.Dictionary := match dictionary with
       | none => .ok .none
       | some bytes => Zstd.Dictionary.of bytes rules

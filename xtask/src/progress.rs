@@ -11,6 +11,7 @@ use std::sync::Mutex;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use anyhow::{Context as _, Result, ensure};
+use conformance::grouped;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest as _, Sha256};
 
@@ -18,7 +19,7 @@ use units::scope;
 
 use crate::callers::Unused;
 use crate::cli::{Args, Verdict};
-use crate::coverage::{self, AllStates, Listed, State, THEOREM, Texts, UNSEEN, grouped, what_does_nothing};
+use crate::coverage::{self, AllStates, Listed, State, THEOREM, Texts, UNSEEN, what_does_nothing};
 use crate::lanes::{self, Lanes, Part, Step};
 use crate::repo::{self, Repo};
 use crate::tree::Tree;

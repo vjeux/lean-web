@@ -3,10 +3,10 @@
 //!
 //! An input is a line with a format, a stream, and a dictionary if there is one: `zstd 28b5… with 3132…`; one of Brotli with shared dictionaries, each
 //! bytes or a stream of RFC 9841 §5: `brotli-shared 82… with raw 6162, stream 9100…`; the body of a response with its content codings, as its header has them
-//! but without spaces: `body gzip,br 0b02…`, and `body dcb ff44… with 6162` with a dictionary; or the images of a GIF, each with its minimum code size, how many
-//! values it has, and its codes: `gif 2 3 4c2a05, 2 2 8c05`. A profile gives a line, or one for each image. A stream is `done` with its output, or an
-//! `error`, whose name only the text's own profile has, because implementations have other ones. An image has its values, up to an error, and nobody sees
-//! the rest.
+//! but without spaces: `body gzip,br 0b02…`, and `body dcb ff44… with 6162` with a dictionary; a file in the framing format of RFC 9841 §8: `brotli-file 910a…`; or the
+//! images of a GIF, each with its minimum code size, how many values it has, and its codes: `gif 2 3 4c2a05, 2 2 8c05`. A profile gives a line, or one for each image or
+//! resource of a file. A stream is `done` with its output, or an `error`, whose name only the text's own profile has, because implementations have other ones. An image has its
+//! values, up to an error, and nobody sees the rest.
 //!
 //! What gives an answer does not judge: `answers` has what the library says and what the implementation does, each where there is one. The
 //! suites `compression/vectors` and `compression/shared` hold both to the files, and each comparison with a browser that one, until `cargo xtask profiles` does.
@@ -20,6 +20,7 @@ use conformance::{Case, GIVEN, Given, Program, Verdict, Worker};
 use serde_json::{Value, json};
 
 use crate::case::{self, Decoded, Format, Hex, SHOWN, WINDOW, answer, crc32, read_hex};
+use crate::containers;
 use crate::driver::{self, Driver};
 use crate::node::{self, LIMITS, Node};
 use crate::page::{self, Page};
@@ -38,19 +39,19 @@ pub const OF_SHARED: [&str; 1] = ["rfc9841"];
 const STANDARD: &str = "standard";
 /// Brotli's reference decoder, which takes more dictionaries than Node gives it.
 const BROTLI: &str = "brotli";
+/// mbrotli, the only program that reads the framing format.
+const MBROTLI: &str = "mbrotli";
 /// Node, whose decoders get their input in pieces; and Zstandard's when all of a frame is there at the first call, which has fewer checks.
 const NODE: &str = "node";
 const NODE_AT_ONCE: &str = "node-at-once";
 /// The browsers, which have rules of their own for the body of a response.
 const BROWSERS: [&str; 3] = ["chromium", "firefox", "webkit"];
 
-/// The largest window that Chromium and Firefox take for the content coding `zstd` (RFC 9659 §3).
-const CODING: usize = 1 << 23;
-
 /// What a case is about.
 enum Input {
     Stream(case::Case),
     Shared(shared::Case),
+    File(Hex),
     Body(page::Case),
     Images(Vec<Image>),
 }
@@ -66,6 +67,9 @@ impl Input {
         let (format, rest) = line.split_once(' ').with_context(|| format!("`{line}` has no input"))?;
         if format == "gif" {
             return Ok(Input::Images(rest.split(", ").map(Image::read).collect::<Result<_>>()?));
+        }
+        if format == "brotli-file" {
+            return Ok(Input::File(Hex(read_hex(rest)?)));
         }
         if format == "body" {
             let (codings, rest) = rest.split_once(' ').unwrap_or((rest, ""));
@@ -109,17 +113,25 @@ impl Input {
     fn request(&self, profile: &str) -> Option<Value> {
         match self {
             Input::Stream(stream) => {
+                // A browser decodes a stream of Zstandard as the body that has it (`of_page`), and is asked so.
+                if stream.format.is_zstd() && BROWSERS.contains(&profile) {
+                    let body = Input::Stream(stream.clone()).body().map(Input::Body);
+                    return if profile == "webkit" { None } else { body?.request(profile) };
+                }
                 let (rules, window) = match profile {
                     STANDARD => ("standard", None),
+                    // The window is looked at only in a frame that comes in pieces.
+                    NODE_AT_ONCE if stream.format.is_zstd() => ("reference", None),
                     NODE => ("reference", stream.format.is_zstd().then_some(WINDOW)),
-                    "chromium" | "firefox" => ("reference", stream.format.is_zstd().then_some(CODING)),
-                    // WebKit's build for Linux decodes no Zstandard.
-                    "webkit" if !stream.format.is_zstd() => ("reference", None),
+                    _ if BROWSERS.contains(&profile) => ("reference", None),
                     _ => return None,
                 };
                 let mut request = json!(stream);
                 request["rules"] = json!(rules);
                 request["show"] = json!(SHOWN);
+                if profile == NODE_AT_ONCE {
+                    request["atOnce"] = json!(true);
+                }
                 if let Some(window) = window {
                     request["window"] = json!(window);
                 }
@@ -137,11 +149,18 @@ impl Input {
                 request["show"] = json!(SHOWN);
                 Some(request)
             }
+            Input::File(data) if profile == STANDARD => {
+                let mut request = containers::request(&[], data);
+                request["rules"] = json!(STANDARD);
+                Some(request)
+            }
+            // Nothing here does as mbrotli.
+            Input::File(_) => None,
             Input::Body(body) => {
                 if profile != STANDARD && !BROWSERS.contains(&profile) {
                     return None;
                 }
-                let mut request = pages::request(body, profile, false);
+                let mut request = pages::request(body, profile, pages::Comes::Whole);
                 request["show"] = json!(SHOWN);
                 Some(request)
             }
@@ -189,6 +208,9 @@ impl Input {
     /// What the implementation of a profile gives, if it is one that runs here.
     fn of(&self, programs: &mut Programs, profile: &str) -> Result<Option<Vec<String>>> {
         let said = match (self, profile, programs) {
+            (Input::File(data), MBROTLI, Programs { mbrotli: Some(program), .. }) => {
+                return Ok(Some(containers::ask(program, &[], data)?.lines(false)));
+            }
             (Input::Stream(stream), NODE | NODE_AT_ONCE, Programs { node: Some(node), .. }) => {
                 node.shown(stream, profile == NODE_AT_ONCE)?
             }
@@ -251,6 +273,7 @@ fn files(folder: &Path) -> Result<Vec<PathBuf>> {
 pub struct Programs {
     pub node: Option<Node>,
     pub brotli: Option<Driver>,
+    pub mbrotli: Option<Driver>,
 }
 
 impl Image {
@@ -279,6 +302,10 @@ fn line(profile: &str, decoded: &Decoded) -> String {
 
 /// What the library gives, a line for a stream and one for each image.
 fn lines(profile: &str, answer: &Value) -> Result<Vec<String>> {
+    if answer.get("used").is_none() && answer.get("images").is_none() {
+        let file: containers::File = serde_json::from_value(answer.clone())?;
+        return Ok(file.lines(profile == STANDARD));
+    }
     let Some(images) = answer.get("images").and_then(Value::as_array) else {
         return Ok(vec![line(profile, &serde_json::from_value(answer.clone())?)]);
     };
@@ -332,9 +359,11 @@ fn cases_of(id: &str, path: &Path, programs: &mut Programs) -> Result<Vec<Case>>
                 request,
                 expected: json!({ "profile": profile, "gives": gives, "notYet": is_not_yet }),
             }),
-            None => {
-                ensure!(is_not_yet, "the library has no profile `{profile}` for this, and it does not say so")
-            }
+            // mbrotli stands beside the text here, and nothing has its rules.
+            None => ensure!(
+                is_not_yet || profile == MBROTLI,
+                "the library has no profile `{profile}` for this, and it does not say so"
+            ),
         }
     }
     Ok(cases)
@@ -354,7 +383,7 @@ pub fn judge(case: &Case, answer: &Value) -> Verdict {
     }
 }
 
-/// `profiles --runner <program> [--input node=<directory>] [--input brotli-source=<directory>] <file>…`: a line of JSON for each case and profile, with
+/// `profiles --runner <program> [--input node=<directory>] [--input brotli-source=<directory>] [--input mbrotli=<directory>] <file>…`: a line of JSON for each case and profile, with
 /// what the library gives and what the implementation does. One of the two is missing where there is none.
 pub fn main(arguments: impl Iterator<Item = String>) -> ExitCode {
     match run(arguments) {
@@ -389,6 +418,7 @@ fn run(mut arguments: impl Iterator<Item = String>) -> Result<()> {
             .get("brotli-source")
             .map(|input| driver::BROTLI.build(input).map(Driver::new))
             .transpose()?,
+        mbrotli: inputs.get("mbrotli").map(|input| driver::mbrotli(input).map(Driver::new)).transpose()?,
     };
     for path in files {
         let part = |path: Option<&Path>| -> Result<String> {
@@ -427,9 +457,13 @@ mod tests {
     #[test]
     fn cases_say_what_a_profile_gives() {
         let stream = Input::read("zstd 28b5 with 3132").unwrap();
-        let request = stream.request("chromium").unwrap();
-        assert_eq!((&request["dictionary"], &request["window"]), (&json!("3132"), &json!(1 << 23)));
-        assert!(stream.request("webkit").is_none() && stream.request(NODE_AT_ONCE).is_none());
+        let request = stream.request(NODE).unwrap();
+        assert_eq!((&request["dictionary"], &request["window"]), (&json!("3132"), &json!(WINDOW)));
+        assert!(stream.request("webkit").is_none() && stream.request("chromium").is_none());
+        let request = stream.request(NODE_AT_ONCE).unwrap();
+        assert_eq!((&request["window"], &request["atOnce"]), (&Value::Null, &json!(true)));
+        let request = Input::read("zstd 28b5").unwrap().request("chromium").unwrap();
+        assert_eq!((&request["format"], &request["codings"]), (&json!("body"), &json!(["zstd"])));
         assert_eq!(Input::read("brotli 21").unwrap().request("webkit").unwrap()["rules"], "reference");
         let images = Input::read("gif 2 3 4c2a05, 9 2 00").unwrap();
         assert_eq!(

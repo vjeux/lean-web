@@ -1,0 +1,11 @@
+# A stream of Brotli with 10,000 times "a" that has no end. libsoup calls the decoder with room for 8,192 bytes, and not again when all of the body
+# is used, so what the decoder still has is lost to WebKit.
+
+body br 8b8713f825c2e2b14020d903c000
+
+standard:
+needs input
+chromium, firefox:
+done 10000 bytes, CRC-32 467ed497
+webkit:
+done 8192 bytes, CRC-32 0d6f66d5

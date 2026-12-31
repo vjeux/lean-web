@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use anyhow::{Context as _, Result, anyhow, bail, ensure};
-use conformance::{Cause, NO_EDITION, NO_TEST, Reason, Status, Summary};
+use conformance::{Cause, NO_EDITION, NO_TEST, Reason, Status, Summary, grouped};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest as _, Sha256};
 use units::UNDEFINED;
@@ -522,19 +522,6 @@ impl Count {
             grouped(self.prose)
         )
     }
-}
-
-/// `12,345`.
-pub fn grouped(number: usize) -> String {
-    let digits = number.to_string();
-    let mut shown = String::new();
-    for (i, digit) in digits.chars().enumerate() {
-        if i > 0 && (digits.len() - i) % 3 == 0 {
-            shown.push(',');
-        }
-        shown.push(digit);
-    }
-    shown
 }
 
 /// What there is and what is done.

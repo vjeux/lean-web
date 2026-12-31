@@ -56,10 +56,11 @@ impl compare::Sides for Sides {
             return self.compare(&cut(case, ours.used));
         }
         let what = match ours.ended.as_str() {
-            "error.literalsStream" | "error.windowOffset" | "error.tableEnd"
-                if theirs.seen > ours.seen || !node::is_called(&ours.ended, &theirs.ended) =>
+            ended
+                if known(ended).is_some()
+                    && (theirs.seen > ours.seen || !node::is_called(ended, &theirs.ended)) =>
             {
-                return Ok(Compared::Known(ours.ended));
+                return Ok(Compared::Known(known(ended).unwrap_or_default()));
             }
             ended if !node::is_called(ended, &theirs.ended) => "end",
             "done" if ours.used != theirs.used => "number of bytes used",
@@ -71,7 +72,7 @@ impl compare::Sides for Sides {
                 let before = cut(case, ours.seen.saturating_sub(1));
                 let is_first = ours.seen == 0;
                 match if is_first { Compared::Alike(String::new()) } else { self.compare(&before)? } {
-                    Compared::Known(ended) => return Ok(Compared::Known(ended)),
+                    Compared::Known(name) => return Ok(Compared::Known(name)),
                     // A part of a file may be a whole one.
                     Compared::Alike(ended)
                         if is_first
@@ -94,6 +95,16 @@ impl compare::Sides for Sides {
 
     fn bytes(case: &mut Case) -> &mut Vec<u8> {
         &mut case.data.0
+    }
+}
+
+/// The case of `tests/profiles/` that says what Zstandard's reference decoder lets through where the text has this error: Node's section of `DIFFERENCES.md` has them.
+fn known(ended: &str) -> Option<&'static str> {
+    match ended {
+        "error.literalsStream" => Some("rfc8878/literals-left-over"),
+        "error.windowOffset" => Some("rfc8878/offset-beyond-the-window"),
+        "error.tableEnd" => Some("rfc8878/table-after-its-block"),
+        _ => None,
     }
 }
 

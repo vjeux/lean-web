@@ -1,4 +1,4 @@
-import Compression.Zstd.Huffman
+import Compression.Zstd.Loose
 
 /-!
 # The literals of a block (RFC 8878 §3.1.1.3.1)
@@ -47,6 +47,18 @@ def readFourStreams (tree : Huffman) (streams : ByteArray) (count : Nat) : Excep
   let out ← readStream tree (streams.extract start2 start3) each out
   let out ← readStream tree (streams.extract start3 start4) each out
   readStream tree (streams.extract start4 streams.size) (count - 3 * each) out
+
+/-- The literals of one stream or four; when they are not as the text says, those that the reference decoder takes from them, if the rules have that. -/
+def readStreams (rules : Rules) (tree : Huffman) (streams : ByteArray) (isOne : Bool) (count : Nat) : Except Error ByteArray :=
+  match if isOne then readStream tree streams count (.emptyWithCapacity count) else readFourStreams tree streams count, rules.looseLiterals with
+  | .error .literalsStream, some isFast =>
+    let table := Gen.Zstd.jumpTableBytes
+    let sizes := [little streams 0 2, little streams 2 2, little streams 4 2]
+    match if isOne then looseStream tree streams 0 streams.size count .empty
+      else looseStreams isFast tree streams table (sizes ++ [streams.size - table - sizes.sum]) count with
+    | some bytes => .ok bytes
+    | none => .error .literalsStream
+  | read, _ => read
 
 /-- What the first byte says of the header. "The Size_Format is divided into two families: For Raw_Literals_Block and
 RLE_Literals_Block, it's only necessary to decode Regenerated_Size. There is no Compressed_Size field. For Compressed_Block and
@@ -119,11 +131,12 @@ def literalsSection (rules : Rules) (most : Nat) (room : Option Nat) (tree : Opt
     let own := block.extract format.bytes used
     let (tree, start) ← match (if isTreeless then tree else none) with
       | some tree => pure (tree, 0)
-      | none => treeDescription rules own
+      | none =>
+        let (tree, start) ← treeDescription rules own
+        pure ({ tree with isDouble := format.streams ≠ 1 ∧ takesPairs size own.size }, start)
     let streams := own.extract start own.size
     if !isTreeless && streams.size = 0 then throw .literalsEnd
-    let bytes ← if format.streams = 1 then readStream tree streams size (.emptyWithCapacity size)
-      else readFourStreams tree streams size
+    let bytes ← readStreams rules tree streams (format.streams = 1) size
     return { bytes, used, tree := some tree }
 
 end Compression.Zstd

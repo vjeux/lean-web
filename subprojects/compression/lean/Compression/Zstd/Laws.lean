@@ -339,10 +339,16 @@ theorem execute_after (before : ByteArray) (c : Context) (literals : ByteArray) 
   have : (c.after before).decoded = c.decoded := by
     show (before ++ c.out).size - (before.size + c.start) = c.out.size - c.start
     rw [ByteArray.size_append, Nat.add_sub_add_left]
+  have over (h : History) (back : Nat) (content : ByteArray) :
+      copyOver (c.after before) h back matchLength content = copyOver c h back matchLength content := by
+    have earlier (i : Nat) : (c.after before).earlier i = c.earlier i := by
+      show (before ++ c.out)[before.size + c.start + i]! = c.out[c.start + i]!
+      rw [Nat.add_assoc, getElem!_append_add]
+    simp only [copyOver, Context.inBuffer, earlier, this]
   unfold execute
-  rw [this]
+  simp only [this, over]
   dsimp only [Context.after]
-  rw [copyFrom_append]
+  simp only [copyFrom_append]
   rfl
 
 theorem runSequences_after (before : ByteArray) (c : Context) (t : Tables) (literals stream : ByteArray) : ∀ (count pos : Nat)
@@ -428,14 +434,14 @@ theorem next_after (before : ByteArray) (s : State) (out : ByteArray) :
     simp only [next, State.after, decoded]
     exact after_bind _ fun b => after_ite (after_fail ..) (after_ite (after_fail ..) (endBlock_after ..))
   | compressed f e isLast more =>
-    have context :
-        (f.after before.size).context rules dictionary (before ++ out) = (f.context rules dictionary out).after before := by
+    have context (h : History) :
+        (f.after before.size).context rules dictionary h (before ++ out) = (f.context rules dictionary h out).after before := by
       unfold Frame.context
       simp only [decoded]
       rfl
     simp only [next, State.after, decoded, context, decodeBlock_after]
     refine after_bind _ fun block => ?_
-    cases decodeBlock (f.context rules dictionary out) e block with
+    cases decodeBlock (f.context rules dictionary e.history out) e block with
     | error e => exact after_fail ..
     | ok decoded => exact endBlock_after ..
   | checksum f =>
@@ -493,7 +499,7 @@ theorem next_within (s : State) (out : ByteArray) : TakesNothing (next rules dic
     exact takes_bind fun b => takes_ite (takes_fail _) (takes_ite (takes_fail _) (takes_endBlock _ _ _ _ fun _ => trivial))
   | compressed f e isLast more =>
     refine takes_bind fun block => ?_
-    cases decodeBlock (f.context rules dictionary out) e block with
+    cases decodeBlock (f.context rules dictionary e.history out) e block with
     | error e => exact takes_fail _
     | ok decoded => exact takes_endBlock _ _ _ _ fun _ => trivial
   | checksum f => exact takes_bind fun _ => takes_ite (takes_pure fun _ => trivial) (takes_fail _)

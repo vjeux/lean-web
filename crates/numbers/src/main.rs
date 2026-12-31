@@ -77,6 +77,7 @@ fn run(args: &[String]) -> Result<bool> {
         let text: String = differing.iter().map(|line| format!("{line}\n")).collect();
         std::fs::write(&file, text).with_context(|| format!("writing {}", file.display()))?;
     }
-    conformance::Compared { cases: same + differing.len(), differ: differing.len() }.say()?;
+    let cases = (same + differing.len(), differing.len());
+    conformance::Compared::of(std::path::Path::new("."), cases, [])?.say()?;
     Ok(differing.is_empty())
 }

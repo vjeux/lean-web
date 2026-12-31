@@ -6,12 +6,13 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 
 use anyhow::{Context as _, Result, bail, ensure};
+use conformance::grouped;
 use serde::Deserialize;
 
 use crate::callers::Unused;
 use crate::cli::{Args, Verdict};
 use crate::coverage::{
-    self, CALLER, DEFINITION, Explains, Listed, State, THEOREM, Texts, UNSEEN, grouped, what_does_nothing,
+    self, CALLER, DEFINITION, Explains, Listed, State, THEOREM, Texts, UNSEEN, what_does_nothing,
 };
 use crate::measures::{All, Gate, Lack, Measured, Progress};
 use crate::progress;

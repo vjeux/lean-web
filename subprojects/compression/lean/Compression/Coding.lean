@@ -89,14 +89,17 @@ structure Rules where
   /-- Whether `deflate` may come without its zlib wrapper: "Some non-conformant implementations send the "deflate" compressed data without the zlib
   wrapper" (RFC 9110 §8.4.1.2). -/
   takesRaw : Bool := false
-  /-- Whether what follows such a stream is ignored too. Otherwise the stream is given a wrapper, and what follows it is read as its ADLER32. -/
-  isRawAlone : Bool := false
   /-- Whether the codings give their output to the next one in buffers, as Firefox's converters do (`Coding.buffersOf`), and `deflate` that fails as zlib is
   read again without the wrapper from the beginning of the piece of input in which it failed, keeping only the full buffers that it gave out before. Without it
   each coding gives all of its output at once, and such a stream is read again from its beginning. -/
   hasBuffers : Bool := false
-  /-- A body in `gzip` or `deflate` whose error shows before so many bytes of output is given as it came, as if it had not been encoded. -/
-  givesBack : Option Nat := none
+  /-- Whether each coding is undone in calls of its decoder with room for so many bytes, as libsoup does it for WebKit (`Coding.undoInCalls`). -/
+  givesAtATime : Option Nat := none
+  /-- How many bytes of a body its first piece has then. It comes with the head of the response, and libsoup reads 8,192 bytes at a time, so it has as many as the
+  head leaves of these. -/
+  comesFirst : Nat := 8192
+  /-- Whether a body in `gzip` or `deflate` is given as it came, as if it had not been encoded, when the first of these calls fails. -/
+  givesBack : Bool := false
   /-- The largest Window_Size of a body in `zstd`: "decoders MUST support a Window_Size of up to and including 8 MB" (RFC 9659 §3). -/
   window : Nat := Gen.Zstd.mostCodingWindow
   /-- The rules of the decoder for `br` and `dcb`. -/
@@ -109,6 +112,9 @@ structure Rules where
   room : Nat := 0
   /-- The rules by which it decodes a frame at once. -/
   atOnce : Zstd.Rules := .atOnce
+  /-- Whether the processor has what the fast loop of that decoder needs (`Zstd.Rules.looseLiterals`): the same body can be taken on one machine and refused on
+  another. -/
+  isFast : Bool := true
   /-- Whether all of a body is there when the decoder begins. That is a matter of how it comes over the network, and browsers give both answers to the same
   one. -/
   comesWhole : Bool := true
@@ -159,8 +165,7 @@ def Rules.firefox : Rules where
   readsDczHeader := false
   dczWindow := fun _ => 2 ^ 23
 
-/-- What WebKit does on Linux, where libsoup undoes the codings. When a body in `br` ends before its stream does, WebKit gives the first 8 KB of what there is, and
-may lose some of the rest; here all of it is given. -/
+/-- What WebKit does on Linux, where libsoup undoes the codings. -/
 def Rules.webkit : Rules where
   deflate := .zlib
   isKnown := fun coding => coding matches .gzip | .deflate | .br
@@ -169,9 +174,9 @@ def Rules.webkit : Rules where
   takesCut := true
   ignoresRest := true
   takesRaw := true
-  isRawAlone := true
   brotli := .reference
-  givesBack := some 8192
+  givesAtATime := some 8192
+  givesBack := true
 
 /-! ## One coding -/
 
@@ -221,9 +226,6 @@ def inflate (rules : Rules) (body : ByteArray) (limits : Limits) : Decoded Zlib.
   match d.ended with
   | .error _ =>
     if ¬ rules.takesRaw then d
-    -- A recipient that gives back what it can't undo has begun to give out by then, and reads nothing again (WebKit).
-    else if rules.givesBack.any (· ≤ d.output.size) then d
-    else if rules.isRawAlone then (Deflate.decode body limits rules.deflate).asPartOf .deflate
     else
       let raw := Zlib.decode (wrapper ++ body) limits rules.deflate
       { raw with used := raw.used - wrapper.size }
@@ -322,14 +324,17 @@ def needs (body : ByteArray) (pos : Nat) : Nat :=
     | _ => 0
   | _ => 0
 
+/-- The rules of that decoder on the processor that there is. -/
+def Rules.here (rules : Rules) (z : Zstd.Rules) : Zstd.Rules := { z with looseLiterals := z.looseLiterals.map fun _ => rules.isFast }
+
 /-- The frame that begins at the byte `start` of a body, after `out`: decoded at once when it fits into the room and all of it is there, and in pieces
 otherwise. Then the decoder keeps the room that it has made, which is given with it. -/
 def frame (rules : Rules) (reference : Zstd.Rules) (window : Nat) (limits : Limits) (dictionary : Zstd.Dictionary) (body : ByteArray) (start : Nat)
     (out : ByteArray) : Stop Zstd.State Zstd.Error × Nat :=
-  let inPieces := fun () => ((Zstd.format reference dictionary).runFrom { limits with window := some window } body (8 * start) out .start,
+  let inPieces := fun () => ((Zstd.format (rules.here reference) dictionary).runFrom { limits with window := some window } body (8 * start) out .start,
     max reference.buffer (needs body (8 * start)))
   let atOnce := fun (limits : Limits) =>
-    (Zstd.format rules.atOnce dictionary).runFrom { limits with window := some (2 ^ 32 - 1) } body (8 * start) out .start
+    (Zstd.format (rules.here rules.atOnce) dictionary).runFrom { limits with window := some (2 ^ 32 - 1) } body (8 * start) out .start
   if ¬ (rules.comesWhole ∧ fits rules.room body (8 * start)) then inPieces ()
   else
     let stop := atOnce limits
@@ -368,16 +373,11 @@ def settle {ε : Type} (rules : Rules) (body : ByteArray) (error : ε → Error)
     ⟨d.output, d.used, if isTaken then .done else .needsInput⟩
   | .limit l => ⟨d.output, d.used, .limit l⟩
 
-/-- The same for the codings that some recipients give back. -/
-def settleOrGive {ε : Type} (rules : Rules) (body : ByteArray) (error : ε → Error) (d : Decoded ε) : Decoded Error :=
-  let settled := settle rules body error d
-  if settled.ended matches .error _ ∧ rules.givesBack.any (d.output.size < ·) then ⟨body, body.size, .done⟩ else settled
-
 /-- One coding undone. -/
 def undo (rules : Rules) (dictionary : Option DictionaryCoding.Raw) (limits : Limits) (coding : Coding) (body : ByteArray) : Decoded Error :=
   match coding with
-  | .gzip => settleOrGive rules body .gzip (gunzip rules body limits)
-  | .deflate => settleOrGive rules body .deflate (inflate rules body limits)
+  | .gzip => settle rules body .gzip (gunzip rules body limits)
+  | .deflate => settle rules body .deflate (inflate rules body limits)
   | .br => settle rules body .br (Brotli.decode body limits rules.brotli)
   | .zstd => settle rules body .zstd (zstandard rules rules.window limits .none body)
   | .dcb => match dictionary with
@@ -399,13 +399,87 @@ def undo (rules : Rules) (dictionary : Option DictionaryCoding.Raw) (limits : Li
           if rules.readsDczHeader then DictionaryCoding.behindHeader Gen.Zstd.dczMagic d body fun stream => .ok (frames stream)
           else (frames body).asPartOf .stream)
 
+/-! ## Codings that are undone in calls
+
+libsoup undoes a coding with a decoder that it calls again and again, with a piece of the input and with room for 8,192 bytes (`Rules.givesAtATime`). A body whose
+first call fails is given as it came. And when Brotli says that it needs more input, it is not called again without any: so of a stream that is cut short, what the
+decoder still has beyond that room is lost. -/
+
+/-- How much Brotli's decoder has given after each call, by where each piece of input ends and how much output there is then. A call gives what there is room for. It
+ends when its piece is used, or when its window, of `ring` bytes, is full of what it could not give: then it is called again, with the rest of the piece, or with the
+next one when nothing is left of it, or with nothing when that was the last. `usedAt` is how much input it needs for so much output. -/
+def brotliCalls (room ring : Nat) (usedAt : Nat → Nat) (pieces : List (Nat × Nat)) : List Nat :=
+  let rec go : (fuel : Nat) → List (Nat × Nat) → (before : Nat) → List Nat
+    | 0, _, _ | _, [], _ => []
+    | fuel + 1, (stop, out) :: rest, before =>
+      let upTo := min (before + room) out
+      let full := (upTo / ring + 1) * ring
+      let goesOn := full ≤ out ∧ (rest = [] ∨ usedAt full < stop)
+      upTo :: go fuel (if goesOn then (stop, out) :: rest else rest) upTo
+  go (pieces.length + (pieces.getLast?.map (·.2)).getD 0 / max room 1 + 1) pieces 0
+
+/-- How much zlib has given after each call, by where each piece of input ends and how much output there is then; `usedAt` is how much input it needs for so much
+output. It keeps nothing but the rest of a copy, and gets the next piece when it has used all of this one. -/
+def zlibCalls (room : Nat) (usedAt : Nat → Nat) (pieces : List (Nat × Nat)) : List Nat :=
+  let rec go : (fuel : Nat) → List (Nat × Nat) → (before : Nat) → List Nat
+    | 0, _, _ | _, [], _ => []
+    | fuel + 1, (stop, out) :: rest, before =>
+      let upTo := min (before + room) out
+      let isUsed := upTo = out ∨ stop ≤ usedAt upTo
+      upTo :: if isUsed ∧ rest ≠ [] then go fuel rest upTo else if upTo = out then [] else go fuel ((stop, out) :: rest) upTo
+  go (pieces.length + (pieces.getLast?.map (·.2)).getD 0 / max room 1 + 1) pieces 0
+
+/-- Where the pieces of output end, by how much there is after each call: some calls give nothing. -/
+def placesOf (calls : List Nat) : List Nat := calls.foldl (init := []) fun places n => if places.getLastD 0 < n then places ++ [n] else places
+
+/-- One coding undone, of a body in pieces that end at `ends`, in calls with room for `room` bytes; with where the pieces of its output end. -/
+def undoInCalls (rules : Rules) (room : Nat) (dictionary : Option DictionaryCoding.Raw) (limits : Limits) (coding : Coding) (body : ByteArray)
+    (ends : List Nat) : Decoded Error × List Nat :=
+  let asItCame : Decoded Error × List Nat := (⟨body, body.size, .done⟩, ends)
+  let failsAtOnce {ε : Type} (decode : ByteArray → Limits → Decoded ε) : Bool :=
+    let d := decode (body.extract 0 (ends.headD body.size)) limits
+    d.ended matches .error _ && d.output.size ≤ room
+  let zlib {ε : Type} (decode : ByteArray → Limits → Decoded ε) (error : ε → Error) : Decoded Error × List Nat :=
+    let usedAt (out : Nat) := (decode body { limits with output := some out }).used
+    (settle rules body error (decode body limits),
+      placesOf (zlibCalls room usedAt (ends.map fun n => (n, (decode (body.extract 0 n) limits).output.size))))
+  match coding with
+  | .gzip => if rules.givesBack ∧ failsAtOnce (gunzip rules) then asItCame else zlib (gunzip rules) .gzip
+  | .deflate =>
+    let wrapped := fun bytes limits => Zlib.decode bytes limits rules.deflate
+    let raw := fun bytes limits => Deflate.decode bytes limits rules.deflate
+    if ¬ (rules.takesRaw ∧ failsAtOnce wrapped) then zlib wrapped .deflate
+    else if rules.givesBack ∧ failsAtOnce raw then asItCame
+    else zlib raw fun e => .deflate (.deflate e)
+  | .br =>
+    let outAt (n : Nat) := (Brotli.decode (body.extract 0 n) limits rules.brotli).output.size
+    let usedAt (out : Nat) := (Brotli.decode body { limits with output := some (out - 1) } rules.brotli).used
+    let ring := match Brotli.readWindow rules.brotli body 0 with
+      | .ok window _ => window.size + 16
+      | _ => 1
+    let calls := brotliCalls room ring usedAt (ends.map fun n => (n, outAt n))
+    let given := calls.getLastD 0
+    let d := Brotli.decode body limits rules.brotli
+    let settled := settle rules body .br d
+    if d.ended = .needsInput then ({ settled with output := d.output.extract 0 given }, placesOf calls)
+    else
+      -- At the end of the stream it is called until there is nothing more.
+      let more := (List.range ((d.output.size - given) / max room 1)).map fun k => given + (k + 1) * room
+      (settled, placesOf (calls ++ more ++ [d.output.size]))
+  | _ => (undo rules dictionary limits coding body, ends)
+
+/-- The pieces in which a body comes: with the head of its response, and then `room` bytes at a time. -/
+def Rules.pieces (rules : Rules) (room size : Nat) : List Nat :=
+  let first := max 1 rules.comesFirst
+  ((List.range (size / max room 1 + 2)).map fun k => min size (first + k * room)).eraseDups
+
 /-- One coding undone, of a body in pieces of input that end at `ends`, by a recipient with buffers; with where the pieces of its output end. -/
 def undoIn (rules : Rules) (dictionary : Option DictionaryCoding.Raw) (limits : Limits) (coding : Coding) (body : ByteArray) (ends : List Nat) :
     Decoded Error × List Nat :=
   match coding with
   | .deflate =>
     let (d, outEnds) := inflateIn rules body limits ends
-    (settleOrGive rules body .deflate d, outEnds)
+    (settle rules body .deflate d, outEnds)
   | .gzip =>
     let d := undo rules dictionary limits coding body
     let header := gzipHeader body
@@ -440,7 +514,12 @@ def decode (names : List String) (body : ByteArray) (limits : Limits := {}) (rul
   | .error e => ⟨.empty, 0, .error e⟩
   | .ok [] => ⟨body, body.size, .done⟩
   | .ok (last :: codings) =>
-    if rules.hasBuffers then
+    if let some room := rules.givesAtATime then
+      (codings.foldl (fun (outer, ends) coding =>
+        let (inner, ends) := undoInCalls rules room dictionary limits coding outer.output ends
+        ({ outer with output := inner.output, ended := if outer.ended = .done then inner.ended else outer.ended }, ends))
+        (undoInCalls rules room dictionary limits last body (rules.pieces room body.size))).1
+    else if rules.hasBuffers then
       (codings.foldl (fun (outer, ends) coding =>
         let (inner, ends) := undoIn rules dictionary limits coding outer.output ends
         ({ outer with output := inner.output, ended := if outer.ended = .done then inner.ended else outer.ended }, ends))

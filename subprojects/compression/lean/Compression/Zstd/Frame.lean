@@ -134,6 +134,10 @@ structure Frame where
 /-- The frame as if it did not say how much content it has. -/
 def Frame.unsized (f : Frame) : Frame := { f with header := { f.header with size := none } }
 
+/-- What a block of `size` bytes leaves, for a decoder that puts it into its buffer, `piece` bytes at a time. -/
+def Frame.wrote (rules : Rules) (f : Frame) (piece size : Nat) (e : Entropy) : Entropy :=
+  if rules.ring.isNone then e else { e with history := e.history.wrote (max rules.buffer f.header.needs) f.header.size f.header.most piece size }
+
 /-- Where in a frame a decoder is. "After Magic_Number and Frame_Header, there are some number of blocks. Each frame must have at
 least 1 block, but there is no upper limit on the number of blocks per frame" (§3.1.1.2). "Data_Block: Detailed in Section
 3.1.1.2. This is where data appears" (§3.1.1) -/
@@ -201,12 +205,12 @@ def readBlockHeader (rules : Rules) (f : Frame) (e : Entropy) (decoded : Nat) : 
   match Gen.Zstd.BlockType.of (Gen.Zstd.Block_Type.of header), size with
   | .raw_Block, 0 => empty
   | .raw_Block, more + 1 =>
-    if rules.holdsBlocks ∧ f.header.most < size then .fail .blockSize else pure (.more .nothing (.raw f e isLast more))
+    if rules.holdsBlocks ∧ f.header.most < size then .fail .blockSize else pure (.more .nothing (.raw f (f.wrote rules rules.rawPiece size e) isLast more))
   -- An RLE_Block has its byte, so it is one byte of Block_Content, whatever its Block_Size; in a frame without content Block_Maximum_Size is 0. The reference
   -- decoder takes one that repeats its byte no time there when it decodes the frame at once (`Rules.holdsEmptyRepeat`).
   | .rle_Block, _ =>
     if rules.holdsBlocks ∧ f.header.most = 0 ∧ ¬ (size = 0 ∧ ¬ rules.holdsEmptyRepeat) then .fail .blockSize
-    else pure (.more .nothing (.repeated f e isLast size))
+    else pure (.more .nothing (.repeated f (f.wrote rules size size e) isLast size))
   | .compressed_Block, 0 => if rules.skipsEmpty then empty else .fail .literalsEnd
   | .compressed_Block, more + 1 =>
     if f.header.most < size then .fail .blockSize else pure (.more .nothing (.compressed f e isLast more))
@@ -223,16 +227,19 @@ def State.window : State → Nat
   | .block f _ | .raw f _ _ _ | .repeated f _ _ _ | .compressed f _ _ _ | .checksum f => f.header.window
 
 /-- What the next block of a frame is decoded in. -/
-def Frame.context (rules : Rules) (dictionary : Dictionary) (f : Frame) (out : ByteArray) : Context :=
+def Frame.context (rules : Rules) (dictionary : Dictionary) (f : Frame) (h : History) (out : ByteArray) : Context :=
   let decoded := out.size - f.start
-  let isKnown := rules.keepsDictionary || !rules.dictionaryByBlock || decoded < f.header.window
+  -- The smallest window of the reference decoder has 1,024 bytes.
+  let window := max f.header.window Gen.Zstd.leastWindow
+  let isKnown := (rules.keepsDictionary || !rules.dictionaryByBlock || decoded < f.header.window) && !(rules.ring.isSome && h.isAgain)
   { rules
     window := f.header.window
     most := if rules.holdsDecoded then f.header.most else Gen.Zstd.mostBlock
     literals := f.header.most
     room := (f.header.room rules.buffer).map (· - decoded)
     known := if isKnown then dictionary.content else .empty
-    out, start := f.start }
+    out, start := f.start
+    history := rules.ring.map fun isHeld => (h, h.reach isHeld window decoded) }
 
 /-- The next element. -/
 def next (rules : Rules) (dictionary : Dictionary) : State → (out : ByteArray) → Reader Error (Next State)
@@ -265,9 +272,9 @@ def next (rules : Rules) (dictionary : Dictionary) : State → (out : ByteArray)
     else endBlock f e isLast (.bytes ⟨Array.replicate size b.toUInt8⟩) decoded
   | .compressed f e isLast more, out => do
     let block ← .bytes (more + 1)
-    match decodeBlock (f.context rules dictionary out) e block with
+    match decodeBlock (f.context rules dictionary e.history out) e block with
     | .error e => .fail e
-    | .ok (content, e) => endBlock f e isLast (.bytes content) (out.size - f.start + content.size)
+    | .ok (content, e) => endBlock f (f.wrote rules content.size content.size e) isLast (.bytes content) (out.size - f.start + content.size)
   | .checksum f, out => do
     let check ← .number (8 * Gen.Zstd.checksumBytes)
     if check = (XxHash.digest64 (out.extract f.start out.size)).toNat % 2 ^ 32 then pure (.last .nothing) else .fail .checksum

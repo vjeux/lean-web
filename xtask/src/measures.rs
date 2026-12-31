@@ -9,13 +9,13 @@ use std::thread::ScopedJoinHandle;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use anyhow::{Context as _, Result, bail, ensure};
-use conformance::{Cause, Compared, DEPTH, NO_EDITION, NO_TEST, Status, Whole, is_in};
+use conformance::{Cause, Compared, DEPTH, NO_EDITION, NO_TEST, Status, Whole, grouped, is_in};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest as _, Sha256};
 use versions::{DEFAULT_SET, Versions};
 
 use crate::cli::{Args, Verdict};
-use crate::coverage::{self, Explains, Listed, State, Texts, grouped};
+use crate::coverage::{self, Explains, Listed, State, Texts};
 use crate::lanes::{Lanes, Name};
 use crate::modules::{self, Module};
 use crate::own_suites::OwnSuite;
@@ -585,8 +585,25 @@ pub struct Record {
     pub cases: usize,
     /// How many of them differ and are not explained.
     pub differ: usize,
+    /// How many differ for a reason that is written down, and how many such reasons there are, 0 too. A record from before Dec 31 2026 doesn't say.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub known: Option<usize>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub kinds: Option<usize>,
     /// When that was, in seconds since 1970.
     pub time: i64,
+}
+
+impl Record {
+    /// How it went, which is never said without how many cases are known.
+    fn shown(&self) -> String {
+        match (self.known, self.kinds) {
+            (Some(known), Some(kinds)) => {
+                Compared { cases: self.cases, differ: self.differ, known, kinds }.shown()
+            }
+            _ => format!("{} of them differ, and nobody has said how many are known", grouped(self.differ)),
+        }
+    }
 }
 
 /// How long a record of other Lean still counts for the order of the texts, in seconds: Lean that several lanes write changes every hour.
@@ -634,11 +651,7 @@ pub fn measure(repo: &Repo, args: &Args) -> Result<Verdict> {
                 toml::to_string(&record)?
             );
             std::fs::write(&path, text).with_context(|| format!("writing {file}"))?;
-            println!(
-                "{name}: {} cases with {comparison}, {} of them differ: {file}",
-                grouped(record.cases),
-                grouped(record.differ)
-            );
+            println!("{name}: {} cases with {comparison}, {}: {file}", grouped(record.cases), record.shown());
             if record.differ > 0 {
                 verdict = Verdict::Fail;
             }
@@ -672,15 +685,28 @@ fn compared(repo: &Repo, tree: &Tree, measure: &Measure, name: &str, inputs: &[S
         )?,
         false => differential::compare(repo, DEFAULT_SET, name, &seed, &seconds)?,
     };
-    let Compared { cases, differ } = Compared::read(&repo.root)?;
-    ensure!(cases > 0, "{name} has compared nothing");
+    let compared = Compared::read(&repo.root)?;
+    ensure!(compared.cases > 0, "{name} has compared nothing");
     ensure!(
         number_of_lean(&modules::load(repo)?, &measure.lean) == lean,
         "its Lean has changed while it was compared"
     );
     let time =
         i64::try_from(SystemTime::now().duration_since(UNIX_EPOCH).context("reading the clock")?.as_secs())?;
-    Ok(Record { lean, inputs: inputs_of(tree, inputs)?, seed, seconds: SECONDS, cases, differ, time })
+    Ok(recorded(lean, inputs_of(tree, inputs)?, seed, compared, time))
+}
+
+/// The record of a comparison that went so.
+fn recorded(
+    lean: String,
+    inputs: BTreeMap<String, String>,
+    seed: String,
+    compared: Compared,
+    time: i64,
+) -> Record {
+    let Compared { cases, differ, known, kinds } = compared;
+    let (known, kinds) = (Some(known), Some(kinds));
+    Record { lean, inputs, seed, seconds: SECONDS, cases, differ, known, kinds, time }
 }
 
 /// How far each text is, by its name and a subsystem.
@@ -808,6 +834,7 @@ impl Gate {
         out.push_str("| Subsystem | Texts | Written | Read | Through |\n|---|---|---|---|---|\n");
         let mut by_subsystem: BTreeMap<&str, [usize; 4]> = BTreeMap::new();
         let (mut open, mut later, mut none) = (BTreeSet::new(), BTreeSet::new(), BTreeSet::new());
+        let mut done = BTreeSet::new();
         for (&(text, subsystem), stand) in stands.0.iter().filter(|((_, subsystem), _)| is_asked(subsystem)) {
             let measured = self.measured((text, subsystem), &|text| stands.is_written(text));
             let Measured { entry, lacks, again, later: waits, none: nothing, whose } = &measured;
@@ -818,6 +845,12 @@ impl Gate {
             for (count, is_so) in counts.iter_mut().zip([true, is_used, is_read, is_through]) {
                 *count += usize::from(is_so);
             }
+            let own = self.there.records.iter().filter_map(|(name, record)| {
+                Some((name.strip_prefix(entry.as_str())?.strip_prefix('/')?, record))
+            });
+            done.extend(own.map(|(name, record)| {
+                format!("{entry}: {} cases with {name}, {}", grouped(record.cases), record.shown())
+            }));
             if stand.is_written {
                 open.extend(lacks.iter().map(|lack| match whose.get(lack.name().unwrap_or_default()) {
                     Some(lanes) => {
@@ -841,6 +874,7 @@ impl Gate {
         for (what, all) in [
             ("What texts lack that are written", open),
             ("Suites and comparisons that wait for another text, so that nobody measures them yet", later),
+            ("What was compared, and how that went", done),
             ("What nothing measures, and why", none),
         ] {
             if !all.is_empty() {
@@ -1040,6 +1074,28 @@ pub mod tests {
     /// The entries with something more for AV1.
     pub fn by_lane(more: &str) -> String {
         MEASURES.replace("[vp8]", &format!("{more}[vp8]"))
+    }
+
+    /// spec 006 FR16: how many cases are known goes from what a comparison says into its record, 0 too, and stands wherever the record is shown; one from before that was
+    /// said stands, and says so.
+    #[test]
+    fn what_is_known_stands_in_the_record() {
+        let of = |known: usize, kinds: usize| {
+            let compared = Compared { cases: LEAST, differ: 0, known, kinds };
+            recorded("1".into(), BTreeMap::new(), "1".into(), compared, BEFORE)
+        };
+        let text = toml::to_string(&of(2_230, 3)).unwrap();
+        assert!(text.contains("differ = 0\nknown = 2230\nkinds = 3\n"), "{text}");
+        assert!(toml::to_string(&of(0, 0)).unwrap().contains("known = 0\nkinds = 0\n"));
+        assert_eq!(toml::from_str::<Record>(&text).unwrap(), of(2_230, 3));
+        assert_eq!(of(2_230, 3).shown(), "0 of them differ, 2,230 are known in 3 kinds");
+        let old: Record = toml::from_str(&record(LEAST, 0)).unwrap();
+        assert_eq!(old.shown(), "0 of them differ, and nobody has said how many are known");
+        assert_eq!(lacks(&through()), [""; 0]);
+        let state = State::Undecided("1".into());
+        let units = [Listed { text: "av1".into(), unit: "1".into(), subsystem: "Codecs".into(), state }];
+        let shown = through().show(&units, &[]);
+        assert!(shown.contains("\n- av1: 10,000 cases with codecs/dav1d, 0 of them differ, and nobody has said how many are known\n"), "{shown}");
     }
 
     /// spec 006 FR16: one comparison of an entry can be done again by itself, and a name that the entry has not is refused.

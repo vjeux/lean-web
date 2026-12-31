@@ -163,7 +163,7 @@ fn search<C: Comparison>(options: &Options) -> Result<bool> {
     let kinds = kinds.into_inner().unwrap_or_else(|poisoned| poisoned.into_inner());
     kinds.iter().for_each(|(what, count)| println!("{count:>9}  differ: {what}"));
     let differ = finds.into_inner();
-    Compared { cases, differ }.say()?;
+    Compared::of(std::path::Path::new("."), (cases, differ), [])?.say()?;
     if differ > 0 {
         println!("{differ} differences, in {}", options.found.display());
     }

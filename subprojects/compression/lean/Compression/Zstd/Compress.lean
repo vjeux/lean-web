@@ -55,7 +55,7 @@ def isWritable (rules : Rules) (dictionary : Dictionary) : State → (out : Byte
     -- The descriptor is the byte after the magic number of a Zstandard frame.
     bytesFrom (pack bits) 0 Gen.Zstd.magicBytes ≠ Gen.Zstd.Magic_Number ||
       Gen.Zstd.unused.of (bytesFrom (pack bits) Gen.Zstd.magicBytes 1) = 0
-  | .compressed f e _ _, out, bits => tablesAreNeeded (f.context rules dictionary out) e (pack bits)
+  | .compressed f e _ _, out, bits => tablesAreNeeded (f.context rules dictionary e.history out) e (pack bits)
   | _, _, _ => true
 
 /-- The frames that a compressor may write, as a format of their own. -/
@@ -254,7 +254,7 @@ theorem raw_header (isLast : Bool) {size : Nat} (h : size ≤ 131072) :
 theorem finds_rawHeader (isLast : Bool) {size : Nat} (h : size ≤ 131072) (e : Entropy) (out : ByteArray) (pos : Nat) :
     Finds ((written rules dictionary).next (.block storedFrame e) out) pos (rawHeader isLast size)
       (if size = 0 then if isLast then .last .nothing else .more .nothing (.block storedFrame e)
-        else .more .nothing (.raw storedFrame e isLast (size - 1))) := by
+        else .more .nothing (.raw storedFrame (storedFrame.wrote rules rules.rawPiece size e) isLast (size - 1))) := by
   have ⟨h1, h2, h3, h4⟩ := raw_header isLast h
   have hl : decide (Gen.Zstd.Last_Block.of (isLast.toNat + 2 ^ 3 * size) = 1) = isLast := by
     cases isLast
@@ -277,19 +277,22 @@ theorem finds_rawHeader (isLast : Bool) {size : Nat} (h : size ≤ 131072) (e : 
     rw [ite_eq_right fun h => this h.2]
     exact finds_pure _ _
 
+theorem wrote_nothing (rules : Rules) (f : Frame) (piece : Nat) (e : Entropy) : f.wrote rules piece 0 e = e := by unfold Frame.wrote; split <;> rfl
+
 /-- A Raw_Block that is not the last one. -/
 theorem goes_raw {bytes : ByteArray} (h : bytes.size ≤ 131072) (e : Entropy) (out : ByteArray) (pos : Nat) :
     Goes (written rules dictionary) pos out (.block storedFrame e) (rawHeader false bytes.size ++ bytesBits bytes) (out ++ bytes)
-      (.block storedFrame e) := by
+      (.block storedFrame (storedFrame.wrote rules rules.rawPiece bytes.size e)) := by
   have head := finds_rawHeader (rules := rules) (dictionary := dictionary) false h e out pos
   by_cases h0 : bytes.size = 0
   · have : bytes = .empty := ByteArray.ext (Array.eq_empty_of_size_eq_zero h0)
     subst this
-    rw [bytesBits_empty, List.append_nil, ByteArray.append_empty]
+    rw [bytesBits_empty, List.append_nil, ByteArray.append_empty, show ByteArray.empty.size = 0 from rfl, wrote_nothing]
     exact .one (p := .nothing) head
   · rw [ite_eq_right h0] at head
     refine .step head ?_
-    refine goes_all_bytes (F := written rules dictionary) (.raw storedFrame e false) (.block storedFrame e)
+    refine goes_all_bytes (F := written rules dictionary) (.raw storedFrame (storedFrame.wrote rules rules.rawPiece bytes.size e) false)
+      (.block storedFrame (storedFrame.wrote rules rules.rawPiece bytes.size e))
       (fun more b out pos => ?_) (fun _ => rfl) (bytes := bytes) (by omega) out _
     by_cases hb : b < 2 ^ 8
     · refine .inl ?_
@@ -301,27 +304,30 @@ theorem goes_raw {bytes : ByteArray} (h : bytes.size ≤ 131072) (e : Entropy) (
       cases more <;> exact finds_pure _ _
     · exact .inr hb
 
-theorem goes_storeBits (e : Entropy) (n : Nat) : ∀ (input out : ByteArray) (pos : Nat), input.size ≤ 131072 * n →
-    Goes (written rules dictionary) pos out (.block storedFrame e) (storeBits n input) (out ++ input) (.block storedFrame e) := by
+theorem goes_storeBits (n : Nat) : ∀ (e : Entropy) (input out : ByteArray) (pos : Nat), input.size ≤ 131072 * n →
+    ∃ e', Goes (written rules dictionary) pos out (.block storedFrame e) (storeBits n input) (out ++ input) (.block storedFrame e') := by
   induction n with
   | zero =>
-    intro input out pos h
+    intro e input out pos h
     have : input = .empty := ByteArray.ext (Array.eq_empty_of_size_eq_zero (show input.size = 0 by omega))
     subst this
     rw [ByteArray.append_empty]
-    exact .here
+    exact ⟨e, .here⟩
   | succ n ih =>
-    intro input out pos h
+    intro e input out pos h
     have whole : input.extract 0 131072 ++ input.extract 131072 input.size = input := by
       rw [ByteArray.extract_append_extract, Nat.zero_min]
       apply ByteArray.ext
       rw [ByteArray.data_extract, Array.extract_eq_self_of_le]
       show input.size ≤ max 131072 input.size
       omega
-    have := (goes_raw (rules := rules) (dictionary := dictionary) (bytes := input.extract 0 131072)
-      (by rw [ByteArray.size_extract]; omega) e out pos).trans
-      (ih (input.extract 131072 input.size) (out ++ input.extract 0 131072) _ (by rw [ByteArray.size_extract]; omega))
-    rwa [ByteArray.append_assoc, whole] at this
+    have first := goes_raw (rules := rules) (dictionary := dictionary) (bytes := input.extract 0 131072)
+      (by rw [ByteArray.size_extract]; omega) e out pos
+    have ⟨e', rest⟩ := ih (storedFrame.wrote rules rules.rawPiece (input.extract 0 131072).size e) (input.extract 131072 input.size)
+      (out ++ input.extract 0 131072) (pos + (rawHeader false (input.extract 0 131072).size ++ bytesBits (input.extract 0 131072)).length)
+      (by rw [ByteArray.size_extract]; omega)
+    rw [ByteArray.append_assoc, whole] at rest
+    exact ⟨e', first.trans rest⟩
 
 theorem storeBits_length (n : Nat) : ∀ input : ByteArray, input.size ≤ 131072 * n →
     (storeBits n input).length = 8 * (input.size + 3 * n) := by
@@ -338,8 +344,8 @@ theorem storeBits_length (n : Nat) : ∀ input : ByteArray, input.size ≤ 13107
 /-- spec 062 FR3: what `store` writes is one of the frames that a compressor may write. -/
 theorem stored_compresses (input : ByteArray) : Compresses rules dictionary input (storedBits input) := by
   have h : input.size ≤ 131072 * ((input.size + 131071) / 131072) := by omega
-  have go := (goes_storedHead (rules := rules) (dictionary := dictionary)).trans
-    (goes_storeBits dictionary.entropy _ input .empty _ h)
+  have ⟨_, stored⟩ := goes_storeBits (rules := rules) (dictionary := dictionary) _ dictionary.entropy input .empty (0 + storedHead.length) h
+  have go := (goes_storedHead (rules := rules) (dictionary := dictionary)).trans stored
   rw [ByteArray.empty_append] at go
   exact ⟨_, _, _, _, .nothing, go, finds_rawHeader true (by omega) _ _ _, rfl, rfl⟩
 

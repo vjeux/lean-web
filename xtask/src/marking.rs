@@ -36,9 +36,10 @@ use std::fmt::Write as _;
 use std::path::PathBuf;
 
 use anyhow::{Context as _, Result, bail, ensure};
+use conformance::grouped;
 
 use crate::cli::{Args, Verdict};
-use crate::coverage::{self, grouped};
+use crate::coverage;
 use crate::generate;
 use crate::repo::Repo;
 use crate::seen::{self, is_range, range};

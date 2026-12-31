@@ -56,10 +56,7 @@ def readTable (rules : Rules) (mode : Gen.Zstd.CompressionMode) (default : Table
     else
       let symbol := block[start]!.toNat
       if symbols ≤ symbol then .error .symbol else .ok (.always symbol, start + 1)
-  | .fse_Compressed_Mode => match readDistribution mostLog symbols rules.symbols block (8 * start) with
-    | .ok distribution pos => .ok (.of distribution, pos / 8)
-    | .needsInput => .error .tableEnd
-    | .error e => .error e
+  | .fse_Compressed_Mode => (describedTable rules mostLog symbols block start).map fun (distribution, stop) => (.of distribution, stop)
   | .repeat_Mode => match before with
     | some table => .ok (table, start)
     | none => .error .noTable
@@ -157,6 +154,31 @@ def Recent.resolve (r : Recent) (value literalsLength : Nat) : Nat × Recent :=
 
 /-! ## Execution (§3.1.1.4) -/
 
+/-- What the buffer of a frame that comes in pieces has of its content (`Rules.ring`): the content since the decoder began to fill it again from its beginning,
+and what lies behind that from the time before. -/
+structure History where
+  own : Nat := 0
+  before : Nat := 0
+  /-- Whether it was filled again. -/
+  isAgain : Bool := false
+deriving Repr, DecidableEq
+
+/-- The history after `size` more bytes, `piece` at a time, in a buffer of `room`, whose blocks have up to `most`: when the next one might not fit, and there is more
+than the buffer has, it goes to the beginning (`zdss_flush` in `ZSTD_decompressStream`, `ZSTD_checkContinuity`). -/
+def History.wrote (room : Nat) (content : Option Nat) (most piece size : Nat) (h : History) : History :=
+  let rec go : (fuel left : Nat) → History → History
+    | 0, _, h => h
+    | fuel + 1, left, h =>
+      if left = 0 then h
+      else
+        let own := h.own + min (max piece 1) left
+        go fuel (left - max piece 1) (if content.all (room < ·) ∧ room < own + most then { own := 0, before := own, isAgain := true } else { h with own })
+  go (size + 1) size h
+
+/-- How much of what lies there from the time before a block may use, when `decoded` bytes of the frame are: all of it, or, where it is held to the window then,
+what the window has of it. -/
+def History.reach (h : History) (isHeld : Bool) (window decoded : Nat) : Nat := if isHeld ∧ window ≤ decoded then min h.before (window - h.own) else h.before
+
 /-- What a block is decoded in. -/
 structure Context where
   rules : Rules
@@ -173,14 +195,31 @@ structure Context where
   /-- All of the output, whose bytes from `start` on are the frame's. -/
   out : ByteArray
   start : Nat
+  /-- What the buffer has, when the offsets are held to that, and how much of the time before is in reach. -/
+  history : Option (History × Nat) := none
 
 /-- How much of the frame is decoded before the block. -/
 def Context.decoded (c : Context) : Nat := c.out.size - c.start
+
+/-- The byte `i` of that. -/
+def Context.earlier (c : Context) (i : Nat) : UInt8 := c.out[c.start + i]!
 
 /-- `count` bytes of `from` from `i` on, after `to`. -/
 def appendSlice (source : ByteArray) : (count i : Nat) → (to : ByteArray) → ByteArray
   | 0, _, to => to
   | count + 1, i, to => appendSlice source count (i + 1) (to.push source[i]!)
+
+/-- The byte at the place `i` of the buffer, while the block has `content`: the content is there since it was filled again, and behind that what it had before. -/
+def Context.inBuffer (c : Context) (h : History) (content : ByteArray) (i : Nat) : UInt8 :=
+  if i < h.own then c.earlier (c.decoded - h.own + i)
+  else if i - h.own < content.size then content[i - h.own]!
+  else c.earlier (c.decoded - h.own - h.before + i)
+
+/-- `length` more bytes after `content`, by an offset that leads `back` bytes behind the content that is there since the buffer was filled again: first from the
+end of what it had before, and then from its beginning (`ZSTD_execSequence`). -/
+def copyOver (c : Context) (h : History) (back length : Nat) (content : ByteArray) : ByteArray :=
+  let first := (List.range (min back length)).foldl (init := content) fun to k => to.push (c.inBuffer h content (h.before - back + k))
+  (List.range (length - back)).foldl (init := first) fun to i => to.push (c.inBuffer h to i)
 
 /-- A sequence. "Once literals and sequences have been decoded, they are combined to produce the decoded content of a block. Each
 sequence consists of a tuple of (literals_length, offset_value, match_length), decoded as described in the Sequences_Section
@@ -204,6 +243,12 @@ def execute (c : Context) (literals : ByteArray) (literalsLength matchLength off
   else
     let decoded := c.decoded + content.size + literalsLength
     if offset = 0 || decoded + c.known.size < offset then .error .offset
+    else if let some (h, reach) := c.history then
+      let content := appendSlice literals literalsLength used content
+      let own := h.own + content.size
+      if offset ≤ own ∨ ¬ h.isAgain then .ok (used + literalsLength, copyFrom c.known c.out c.start offset matchLength content)
+      else if own + reach < offset then .error .offset
+      else .ok (used + literalsLength, copyOver c h (offset - own) matchLength content)
     else if c.rules.holdsOffsets ∧ c.window < offset ∧ offset ≤ decoded then .error .windowOffset
     else if c.window < decoded ∧ decoded < offset ∧ ¬ c.rules.dictionaryByBlock then .error .windowOffset
     else
@@ -300,6 +345,8 @@ structure Entropy where
   tables : Option Tables := none
   /-- "List of "recent offsets" from the previous Compressed_Block" (§3.1.1.3) -/
   recent : Recent := .start
+  /-- What the reference decoder's buffer has after it. -/
+  history : History := {}
 
 /-- What a Compressed_Block decodes to. "To decompress a compressed block, the compressed size must be provided from the
 Block_Size field within Block_Header. A compressed block consists of two sections: a Literals_Section (Section 3.1.1.3.1) and a
@@ -326,6 +373,6 @@ def decodeBlock (c : Context) (before : Entropy) (block : ByteArray) : Except Er
   if c.most < size then throw .blockSize
   let content := if executed.used = 0 && executed.content.size = 0 then literals.bytes
     else appendSlice literals.bytes (literals.bytes.size - executed.used) executed.used executed.content
-  return (content, { tree := literals.tree, tables, recent := executed.recent })
+  return (content, { before with tree := literals.tree, tables, recent := executed.recent })
 
 end Compression.Zstd

@@ -1,7 +1,5 @@
-# not yet: chromium, firefox, node
 # A copy from 1,025 bytes back in a frame whose window has 1,024. Offsets may not be larger than Window_Size (RFC 8878 §3.1.1.4, with the
-# correction zstandard-offsets-of-the-window). The reference decoder does not look, and goes as far back as its memory has data, which
-# depends on the pieces in which the frame comes. The library has an error for every profile.
+# correction zstandard-offsets-of-the-window). The reference decoder does not look, and goes as far back as its buffer has data.
 
 zstd 28b52ffd000002200078022000794d000008610154010a000404
 

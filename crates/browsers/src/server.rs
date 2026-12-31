@@ -53,7 +53,8 @@ impl Response {
         self
     }
 
-    fn head(&self) -> String {
+    /// What stands before the body.
+    pub fn head(&self) -> String {
         let length = self.length.unwrap_or(self.body.len());
         let connection = if self.length.is_some() { "close" } else { "keep-alive" };
         let mut head = format!("HTTP/1.1 {} {}\r\n", self.status, reason(self.status));
@@ -130,10 +131,12 @@ fn serve(stream: &TcpStream, answers: &Answers) -> Result<()> {
     let mut output = stream;
     while let Some(request) = read(&mut input)? {
         let response = answers(&request);
-        output.write_all(response.head().as_bytes())?;
+        // In one go, so that how much of the body comes with the head is always the same.
+        let mut all = response.head().into_bytes();
         if request.method != "HEAD" {
-            output.write_all(&response.body)?;
+            all.extend(&response.body);
         }
+        output.write_all(&all)?;
         if response.length.is_some() {
             output.shutdown(Shutdown::Both)?;
             return Ok(());

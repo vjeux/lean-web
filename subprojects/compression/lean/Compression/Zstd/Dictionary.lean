@@ -78,7 +78,7 @@ def Dictionary.of (bytes : ByteArray) (rules : Rules := .standard) : Except Erro
   let recent ← readRecent bytes start
   return {
     id
-    entropy := { tree := some tree, tables := some { literalsLengths, offsets, matchLengths }, recent }
+    entropy := { tree := some { tree with isDouble := true }, tables := some { literalsLengths, offsets, matchLengths }, recent }
     content := bytes.extract (start + 3 * Gen.Zstd.dictionaryOffsetBytes) bytes.size }
 
 end Compression.Zstd

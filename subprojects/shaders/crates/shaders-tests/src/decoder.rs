@@ -352,7 +352,7 @@ fn run(options: &Options) -> Result<bool> {
     counts.iter().for_each(|(what, count)| println!("{count:>9}  {what}"));
     let (cases, differ) = (counts.values().sum(), finds.into_inner());
     ensure!(cases > 0, "nothing was compared");
-    Compared { cases, differ }.say()?;
+    Compared::of(std::path::Path::new("."), (cases, differ), [])?.say()?;
     Ok(differ == 0)
 }
 
