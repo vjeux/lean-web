@@ -213,7 +213,6 @@ fail: other glyphs
   in-house/arabic-fallback-shaping/12
   in-house/arabic-fallback-shaping/14
   in-house/arabic-fallback-shaping/16
-  in-house/arabic-fallback-shaping/17
   in-house/arabic-fallback-shaping/3
   in-house/arabic-fallback-shaping/5
   in-house/arabic-fallback-shaping/6
@@ -408,8 +407,6 @@ fail: there are too many glyphs
   in-house/arabic-fallback-shaping/10
   in-house/arabic-fallback-shaping/13
   in-house/arabic-fallback-shaping/15
-  in-house/arabic-fallback-shaping/18
-  in-house/arabic-fallback-shaping/2
   in-house/arabic-fallback-shaping/4
   in-house/arabic-fallback-shaping/7
   in-house/arabic-fallback-shaping/9

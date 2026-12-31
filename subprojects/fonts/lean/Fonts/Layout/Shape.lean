@@ -3,6 +3,7 @@ import Fonts.Layout.Lines
 import Fonts.Layout.Features
 import Fonts.Layout.Languages
 import Fonts.Layout.Profile
+import Fonts.Script.Presentation
 import Fonts.Script.Universal
 import Fonts.Script.Khmer
 import Fonts.Script.Indic
@@ -571,7 +572,17 @@ def Font.layout (f : Font) (instance_ : Coordinates) (text : List Nat) (o : Text
     | _ => b
   let own (tag : String) : Nat := if model.off.contains tag then 0 else if occasion.default?.isSome then value tag else Script.needed model.features value tag
   let others := there.eraseDups.filter fun tag => !firstOfAll.contains tag && !(tag = "vert" && there.contains "vrt2" && !o.turnsGlyphs) && !(o.profile.hasCharactersFirst && shaper ≠ .standard && ofCharacters tag)
-  let b ← subs.run ((staging?.map (·.stages)).getD model.stages) (model.orders.map (· circles)) others own (staging?.map (·.manner)) b
+  let stages := (staging?.map (·.stages)).getD model.stages
+  -- a font without rules for the forms of its letters: they come where those would be, behind the first stages
+  let formsOf := ["isol", "fina", "medi", "init"]
+  let b ← if o.profile.hasPresentationForms && shaper = .arabic && !isVertical && !formsOf.any there.contains then do
+      let front := stages.takeWhile fun stage => !stage.features.any formsOf.contains
+      let behind := (stages.drop front.length).dropWhile fun stage => stage.features.any formsOf.contains
+      let orders := model.orders.map (· circles)
+      let b ← subs.run front orders [] own (staging?.map (·.manner)) b
+      let b := { b with items := (Script.Presentation.apply db glyphOf d (fun x => !x.isMade && x.veil != .seen && x.char ≠ 0x200C) o.profile.presentationLigatures o.profile.ownLigatures (fun x tag => Script.valueOf own x tag asked?) b.items.toList).toArray }
+      subs.run behind (orders.drop (front.countP fun | .order => true | _ => false)) others own (staging?.map (·.manner)) b
+    else subs.run stages (model.orders.map (· circles)) others own (staging?.map (·.manner)) b
   -- `GPOS`
   let head ← f.head
   let vertical? ← if isVertical then f.verticalMetrics? else pure none

@@ -132,6 +132,23 @@ def kerning_of_a_vertical_line : Bool :=
 
 #guard kerning_of_a_vertical_line
 
+/-- `hasPresentationForms`: letters of a font without `GSUB` get Unicode's characters for their forms, two marks and some letters become one (`presentationLigatures`), and Lam, Lam and Heh are `U+F201` (`ownLigatures`). By the
+page the forms are in `GSUB` alone (`script-arabic#features`). -/
+def forms_without_rules : Bool :=
+  -- each character is a glyph, by its place in the list
+  let own := [0x0628, 0x0644, 0x0627, 0x0647, 0x064E, 0x0651, 0x200C, 0xF201, 0xFC60, 0xFE8D, 0xFE8E, 0xFE8F, 0xFE90, 0xFE91, 0xFE92, 0xFEDF, 0xFEE0, 0xFEEA, 0xFEFB, 0xFEFC]
+  let count := own.length + 1
+  let font := FileTest.fontFile 0x00010000 [
+    ("cmap", Script.Test.cmap own), ("head", FileTest.headTable 1000 100), ("hhea", FileTest.metricsHeader count), ("hmtx", FileTest.words ((List.range count).flatMap fun _ => [600, 0])),
+    ("maxp", FileTest.words [0, 0x5000, count])]
+  let of (profile : Profile) (text : List Nat) : Option (List Nat) := shaped font { profile, script := "Arab", direction := .rightToLeft } text
+  let place (chars : List Nat) : Option (List Nat) := (chars.reverse.mapM fun c => own.findIdx? (· = c)).map (·.map (· + 1))
+  of {} [0x0628, 0x0628, 0x0628] = place [0x0628, 0x0628, 0x0628] && of .harfBuzz [0x0628, 0x0628, 0x0628] = place [0xFE91, 0xFE92, 0xFE90] && of .harfBuzz [0x0628] = place [0xFE8F] &&
+  of .harfBuzz [0x0628, 0x0644, 0x0627] = place [0xFE91, 0xFEFC] && of .harfBuzz [0x0644, 0x0627] = place [0xFEFB] && of .harfBuzz [0x0644, 0x0644, 0x0647] = place [0xF201] &&
+  of .harfBuzz [0x0628, 0x064E, 0x0651] = place [0xFE8F, 0xFC60] && of .harfBuzz [0x0644, 0x064E, 0x0627] = place [0xFEFB, 0x064E]
+
+#guard forms_without_rules
+
 /-! ## The Indic scripts
 
 What HarfBuzz gave for each text in these five fonts, in the order of the line: each glyph by its place in the list, and the ones that rules make behind it. -/

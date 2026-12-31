@@ -87,6 +87,11 @@ structure Profile where
   /-- Whether each jamo of a syllable of Hangul is one letter. By the page several letters can be one (`script-hangul#appendix-b-standard-composition-for-old-hangul-jamos`), and a syllable that lacks its
   first jamo or its vowel gets a filler (`script-hangul#analyze-the-syllables`). -/
   hasSingleJamo : Bool := false
+  /-- Whether letters of Arabic have the characters of Unicode for their forms in a font without rules for these (`Script.Presentation`). The page has the forms in `GSUB` alone (`script-arabic#features`). -/
+  hasPresentationForms : Bool := false
+  /-- The characters for several letters or marks that it takes then, and one that Unicode doesn't have, with what each stands for. -/
+  presentationLigatures : List Nat := []
+  ownLigatures : List (Nat × List Nat) := []
   /-- By the name of a model: whether the table `kern` counts. The page has it for each font whose `GPOS` has no kerning (`recom#kern-table:2`). -/
   usesKern : String → Bool := fun _ => true
   /-- Whether the kerning of `kern` between two glyphs is on both of them, half on each side. The page changes the space behind the first one. -/
