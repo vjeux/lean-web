@@ -1025,7 +1025,19 @@ impl Reader<'_> {
 
     /// What a phrase means with these parts. In a text of the web, what the words have once and the meaning twice is computed once.
     fn filled(&self, phrase: &Phrase, found: &[(String, Term)]) -> Option<Term> {
-        phrase.filled(found).or_else(|| self.links.and_then(|_| once::filled(phrase, found)))
+        let term = phrase.filled(found).or_else(|| self.links.and_then(|_| once::filled(phrase, found)))?;
+        // “When the `pause()` method is invoked, … If the media element's `networkState` attribute has the value …” (HTML §4.8.11.8): in the steps of a
+        // member of an element, the element is the object itself, unless an argument is called so.
+        let is_the_element = matches!(&term, Term::Node("var", name) if name[0] == Term::word("element"));
+        let own = self.own.filter(|own| {
+            own.has_this
+                && own.interface.ends_with("Element")
+                && !own.arguments.iter().any(|(name, _)| name == "element")
+        });
+        match own.filter(|_| is_the_element) {
+            Some(_) => Some(Term::node("var", vec![Term::word("thisObject")])),
+            None => Some(term),
+        }
     }
 
     /// What the link at a token means, and the category of that.
@@ -1275,6 +1287,17 @@ impl Reader<'_> {
                 out.push((read(at + 1, term, CLOSED, Cost::of(NAME)), "atom"));
             }
             out.extend(self.this_object(at).map(|(end, term)| (read(end, term, CLOSED, link), "atom")));
+            // “the rest of this algorithm starting with the step labeled _Fetch_” (HTML §4.8.8)
+            let words = "the rest of this algorithm starting with the step labeled";
+            if words.split(' ').enumerate().all(|(i, word)| self.plain_at(at + i) == word) {
+                let start = at + words.split(' ').count();
+                let end = (start..self.tokens.len()).find(|&i| matches!(self.plain_at(i), "." | ","));
+                let end = end.unwrap_or(self.tokens.len());
+                let label = whatwg::label_of(&words_of(&self.tokens[start..end]));
+                let label = Term::node("string", vec![Term::word(label)]);
+                let term = Term::node("restfrom", vec![Term::List(vec![label])]);
+                out.push((read(end, term, CLOSED, Cost::of(PHRASE)), "atom"));
+            }
             if let Some(Kind::Marked(Mark::Bytes, text)) = self.tokens.get(at).map(|t| &t.kind) {
                 let bytes = Term::node("text", vec![Term::word(text.clone())]);
                 out.push((read(at + 1, bytes, CLOSED, name), "atom"));
@@ -4290,6 +4313,38 @@ $a + $b
         assert_eq!(read(&book, &Names::default(), "single", text).expect("it is short"), vec![]);
         let names = Names::of(&["length"]);
         assert_eq!(read(&book, &names, "single", text).expect("it is short").len(), 2);
+    }
+
+    /// spec 020 FR1: “When the `pause()` method is invoked, … If the media element's `networkState` attribute has the value …” (HTML §4.8.11.8): where a phrase
+    /// says “the element” in the steps of a member of an element, it is the object itself. It is not in other interfaces, in an algorithm, or beside an
+    /// argument with that name.
+    #[test]
+    fn the_element_is_the_object_in_the_members_of_an_element() {
+        let book = "[atom]\nelement\n  the element\n[test]\n$x is null\n  $x is null\n[step]\nreturn ~unused~\n  return\n[line]\nif $c then $s\n  If $c, then $s.\n";
+        let book = Phrasebook::parse(book).expect("the phrasebook reads");
+        let vocabulary = Vocabulary::default();
+        let read_as = |own: Option<Own>| {
+            let language =
+                Language { book: &book, vocabulary: &vocabulary, standard: "html", own: own.as_ref() };
+            let readings =
+                every(language, "line", &"If the element is null, then return.".into()).expect("it is short");
+            readings.iter().map(|(term, _)| print::step(term)).collect::<Vec<_>>()
+        };
+        let of = |interface: &str, has_this: bool, argument: &str| {
+            let arguments = vec![(argument.to_string(), false)];
+            Some(Own { interface: interface.to_string(), has_this, arguments, it: None })
+        };
+        let (object, given) =
+            (["if thisObject is null then return ~unused~"], ["if element is null then return ~unused~"]);
+        assert_eq!(read_as(of("HTMLMediaElement", true, "x")), object);
+        for own in [
+            of("HTMLMediaElement", true, "element"),
+            of("HTMLMediaElement", false, "x"),
+            of("CustomElementRegistry", true, "x"),
+            None,
+        ] {
+            assert_eq!(read_as(own), given);
+        }
     }
 
     /// spec 020 FR1: the name of an argument in the marks of code is that argument, but not where it is the name of something's member; and an

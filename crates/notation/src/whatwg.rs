@@ -840,10 +840,70 @@ fn do_something(steps: &[Step]) -> bool {
 /// The words with which a step says where to go on.
 pub const JUMPS: &[&str] = &["jump", "return", "go", "skip", "move", "continue", "proceed", "goto"];
 
+/// The step that some words name without a “labeled”: “jump down to the failed with elements step below” (HTML §4.8.11.5).
+fn jump_to_a_named_step(lower: &str) -> Option<(usize, usize, String)> {
+    const PLACES: &[&str] = &[
+        "next",
+        "previous",
+        "last",
+        "first",
+        "following",
+        "appropriate",
+        "final",
+        "second",
+        "remaining",
+        "above",
+        "below",
+    ];
+    for (start, words) in lower.match_indices(" to the ") {
+        let Some(verb) = JUMPS.iter().find_map(|verb| {
+            [verb.to_string(), format!("{verb} back"), format!("{verb} down")]
+                .iter()
+                .find(|said| lower[..start].ends_with(said.as_str()))
+                .map(|said| start - said.len())
+                .filter(|at| *at == 0 || lower[..*at].ends_with(' '))
+        }) else {
+            continue;
+        };
+        let rest = &lower[start + words.len()..];
+        let Some(end) = rest.find(" step").filter(|end| {
+            let name = &rest[..*end];
+            !name.contains(['.', ',', ':', ';'])
+                && name.split(' ').count() < 7
+                && !name.split(' ').next().is_some_and(|word| PLACES.contains(&word))
+                && !name.split(' ').any(|word| word == "step" || word == "of")
+        }) else {
+            continue;
+        };
+        let after = &rest[end + " step".len()..];
+        if after.starts_with(|c: char| c.is_ascii_alphanumeric())
+            || after.starts_with(" labeled")
+            || after.starts_with(" labelled")
+        {
+            continue;
+        }
+        let place =
+            [" above", " below"].iter().find(|word| after.starts_with(**word)).map_or(0, |word| word.len());
+        let name = label_of(&rest[..end]);
+        return Some((verb, start + words.len() + end + " step".len() + place, name));
+    }
+    None
+}
+
+/// The step that “the rest of this algorithm starting with the step labeled _Fetch_” (HTML §4.8.8) starts with.
+fn starting_with(text: &str) -> Option<String> {
+    let words = "starting with the step labeled ";
+    let rest = &text[text.find(words)? + words.len()..];
+    Some(label_of(&rest[..rest.find(['.', ',']).unwrap_or(rest.len())]))
+}
+
 /// The name of the step that some words say to go to, with the place where they start and end: “jump to the step below labeled
 /// _fallback_” (HTML §4.8.7), “continue with the steps labeled *property loop*”.
 pub fn jump(text: &str) -> Option<(usize, usize, String)> {
     let lower = text.to_ascii_lowercase();
+    if ![" labeled ", " labelled ", " marked "].iter().any(|word| lower.contains(word)) {
+        return jump_to_a_named_step(&lower);
+    }
     let at = [" labeled ", " labelled ", " marked "]
         .iter()
         .find_map(|word| lower.find(word).map(|at| at + word.len()))?;
@@ -892,7 +952,7 @@ pub fn jump(text: &str) -> Option<(usize, usize, String)> {
 }
 
 /// A label without its marks: `*fallback*`, “Base mode”.
-fn label_of(text: &str) -> String {
+pub fn label_of(text: &str) -> String {
     text.chars()
         .filter(|c| !matches!(c, '*' | '_' | '`' | '"' | '“' | '”'))
         .collect::<String>()
@@ -911,6 +971,7 @@ fn with_labels(mut steps: Vec<Step>) -> Vec<Step> {
                 out.insert(name);
                 rest = &rest[end..];
             }
+            out.extend(starting_with(&step.text));
             targets(&step.body, out);
         }
     }
@@ -918,7 +979,8 @@ fn with_labels(mut steps: Vec<Step>) -> Vec<Step> {
         let mut out: Vec<Step> = Vec::new();
         for mut step in std::mem::take(steps) {
             take(&mut step.body, names);
-            let text = step.text.strip_prefix("⌛ ").map_or(&*step.text, |rest| rest);
+            let text = &*step.text;
+            let is_named_by_its_words = names.contains(&label_of(text.trim_end_matches('.')));
             let found = text.find(':').map(|end| (end, label_of(&text[..end]))).filter(|(_, name)| {
                 let short: String = name.split(' ').collect();
                 names.contains(name) || names.iter().any(|known| known.replace(' ', "") == short)
@@ -939,6 +1001,9 @@ fn with_labels(mut steps: Vec<Step>) -> Vec<Step> {
                     continue;
                 }
                 step = Step { label: Some(name), ..one_line(&rest) }.with(step.body);
+            } else if is_named_by_its_words {
+                // “the step labeled _Let mode be remote_” is “Let _mode_ be _remote_.” (HTML §4.8.11.5)
+                step.label = Some(label_of(step.text.trim_end_matches('.')));
             }
             out.push(step);
         }
@@ -1064,7 +1129,10 @@ fn item_steps(nodes: &[Node]) -> Vec<Step> {
     // What follows a step that says a value case by case: `Let _x_ be determined as follows:`
     let mut after = Vec::new();
     let finish = |lines: &mut Vec<Text>, body: &mut Vec<Step>, after: &mut Vec<Step>, out: &mut Vec<Step>| {
-        let mut line = one_line(&Text::join(&std::mem::take(lines), " "));
+        // “⌛” in front of a step says that it is one of a synchronous section (HTML §8.1.7.3), which the step says that starts it.
+        let line = Text::join(&std::mem::take(lines), " ");
+        let start = if line.starts_with("⌛ ") { "⌛ ".len() } else { 0 };
+        let mut line = one_line(&line.slice(start, line.len()));
         let body = std::mem::take(body);
         // The steps under a line belong to the last thing it opens: `If c, then for each x of xs:`
         let mut last = &mut line;
@@ -1788,6 +1856,20 @@ fn definitions_in<'a>(element: &Element, nodes: impl IntoIterator<Item = &'a Nod
     out
 }
 
+/// Whether the definition of a text with this id only names what another text defines: all of its words are a link there, as in HTML's list of what it
+/// takes from others.
+pub fn is_defined_elsewhere(text: &Text, id: &str) -> bool {
+    let own = format!("{DEFINES}{id}");
+    let is_elsewhere = |target: &str| !target.starts_with(['#', '=']);
+    // `` `both` ``: the marks of code can be outside of the link.
+    let words = |link: &Link| text[link.start..link.end].trim_matches('`').len();
+    text.links().iter().filter(|link| link.target == own).any(|own| {
+        let is_all =
+            |link: &&Link| link.start >= own.start && link.end <= own.end && words(link) == words(own);
+        text.links().iter().filter(is_all).any(|link| is_elsewhere(&link.target))
+    })
+}
+
 /// Whether a text says something: `'*' | '/'` does, and the marks between blocks do not.
 fn says_something(text: &str) -> bool {
     text.chars().any(|c| !c.is_whitespace() && !",.;:?!…↑()[]{}\"=–—-".contains(c))
@@ -2379,7 +2461,7 @@ impl Standard {
                     _ => None,
                 });
                 let around = || found.before_the_box.as_ref().map(|(words, _)| words.clone());
-                cases::switch(&intro.or_else(around).unwrap_or_default(), steps)
+                with_labels(cases::switch(&intro.or_else(around).unwrap_or_default(), steps))
             } else {
                 steps
             };
@@ -3097,7 +3179,7 @@ impl Standard {
             };
             let (steps, next) = match &nodes[place] {
                 Node::Element(list) if list.name == "dl" => {
-                    (cases::switch(&step(&nodes[..place]).text, cases_of(list)), place + 1)
+                    (with_labels(cases::switch(&step(&nodes[..place]).text, cases_of(list))), place + 1)
                 }
                 _ => steps_of(nodes, place),
             };
@@ -3113,7 +3195,7 @@ impl Standard {
                     break;
                 }
                 Node::Element(element) if element.name == "dl" => {
-                    found = cases::switch(&intro, cases_of(element));
+                    found = with_labels(cases::switch(&intro, cases_of(element)));
                     break;
                 }
                 Node::Element(element)
@@ -3610,11 +3692,48 @@ mod tests {
         for (text, found) in [
             ("skip to the step below labeled _Fraction loop_ and go on", Some("fraction loop")),
             ("continue with the steps labeled *property loop*", Some("property loop")),
+            ("jump down to the failed with elements step below", Some("failed with elements")),
+            ("Otherwise, jump back to the process candidate step.", Some("process candidate")),
+            ("Jump back to the find next candidate step above.", Some("find next candidate")),
+            ("jump to the next step", None),
+            ("Jump to the appropriate set of steps from this list", None),
+            ("return to the first step of these", None),
             ("the step labeled *x* is where it is", None),
             ("return the step labeled *x*", None),
         ] {
             assert_eq!(jump(text).map(|(.., label)| label).as_deref(), found, "{text}");
         }
+    }
+
+    /// spec 020 FR1: the steps of a case that others jump to have their labels too, when the cases are the algorithm itself (HTML §13.2.6.4.7).
+    #[test]
+    fn a_step_in_a_case_has_its_label() {
+        let page = page(
+            "<p>When the <dfn id=x>rules</dfn> apply, the user agent must handle the token as follows:</p><dl class=switch><dt>A start tag\
+             <dd><ol><li><p>If <var>x</var> is null, then jump to the step labeled <i>done</i> below.<li><p><i>Done</i>: Return.</ol></dl>",
+        );
+        let page = Standard::of(page.expect("a page"));
+        let mut out = String::new();
+        show(&page.lists()[0].algorithm.steps, 0, &mut out);
+        assert!(out.contains("  [done] Return.\n"), "{out}");
+    }
+
+    /// spec 020 FR1: “⌛” in front of a step is no part of what it says, and its label comes behind it. A step that others name by all of its words has them
+    /// as its label.
+    #[test]
+    fn a_mark_of_a_synchronous_section_is_no_word() {
+        let page = page(
+            "<p>To <dfn id=x>do it</dfn>:<ol><li><p>⌛ <i>Loop</i>: If <var>x</var> is null, then jump back to the loop step above.\
+             <li><p>Let <var>r</var> be the rest of this algorithm starting with the step labeled <i>Let mode be remote</i>.\
+             <li><p>⌛ Let <var>mode</var> be <i>remote</i>.<li><p>⌛ For each <var>x</var> of <var>xs</var>: return.</ol>",
+        );
+        let page = Standard::of(page.expect("a page"));
+        let mut out = String::new();
+        show(&page.lists()[0].algorithm.steps, 0, &mut out);
+        let expected = "[loop] If _x_ is null, then jump back to the loop step above.\n\
+                        Let _r_ be the rest of this algorithm starting with the step labeled Let mode be remote.\n\
+                        [let mode be remote] Let _mode_ be remote.\nFor each _x_ of _xs_:\n  Return.\n";
+        assert_eq!(out, expected);
     }
 
     /// spec 020 FR1: a line ends as the WHATWG's texts end one, however its own text does. A value, an item and what goes on in another

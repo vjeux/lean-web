@@ -633,6 +633,19 @@ fn meaning(definition: &Definition) -> Option<Meaning> {
     if let Some(code) = definition.id.strip_prefix("parse-error-") {
         return Some(Meaning::Value(Term::node("enum", vec![Term::word(code)])));
     }
+    // `*"⟦unsafe-none⟧"*`: a String that the text gives a meaning to is that String, also as an item of a list that says what each is for.
+    let is_mark = |at: Option<&Token>| {
+        at.is_some_and(|t| is_plain(t, "\"") || is_plain(t, "*\"") || is_plain(t, "\"*"))
+    };
+    // The names of exceptions in Web IDL's table stand like that, too, and “an ⟦`AbortError`⟧” is an exception.
+    if !own.trim_matches(['*', '"', '`']).ends_with("Error") {
+        if let [Token { kind: Kind::Marked(Mark::Str, own), .. }] = parts.words.as_slice() {
+            return Some(Meaning::Value(Term::node("string", vec![Term::word(own.clone())])));
+        }
+        if definition.is_code && is_mark(parts.before.last()) && is_mark(parts.after.first()) {
+            return Some(Meaning::Value(Term::node("string", vec![Term::word(own)])));
+        }
+    }
     // “⟦Data state⟧” over the section that says what happens in it.
     if definition.is_title && own.ends_with(" state") {
         return Some(Meaning::Value(Term::node("enum", vec![Term::word(small(&own))])));

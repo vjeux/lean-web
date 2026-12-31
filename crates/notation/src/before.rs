@@ -16,6 +16,14 @@
 //! - `#aborted()` says that the condition of the `abort when` in front of the line ended its steps.
 //! - `#following()` is the closure that the next step behind it makes: “Call the following procedure with the 'text' element node.” (SVG 2 §11.5)
 //!   The closure is made right before the call then, under the number that its step has.
+//! - `#anythingElse()` is what the last case of the algorithm does: “act as described in the *"anything else"* entry below” (HTML §13.2.6.4), and
+//!   `#asInCase(9)` what is under its step 9. The step gets a copy of those steps, which keep their numbers.
+//! - `#goTo(2)` is “return to step 2”, a step of the whole algorithm, `#goTo(5, 10)` one inside of its step 5, and `#goBack()` “return to the previous step” of the same list. That step gets a
+//!   label, and they become a `jump`.
+//! - `restFrom("fetch")` is a closure with the steps from the one with this label on: “the rest of this algorithm starting with the step labeled
+//!   _Fetch_” (HTML §4.8.8). A step that runs later, in the closure of a `rest()`, can also jump to a label in front of it (HTML §4.8.11.5).
+//! - `stepsOf(7)` is the closure that step 7 makes, or one with the steps under it, for a step that names them and is not behind it: “run the first
+//!   appropriate steps from the media data processing steps list below” (HTML §4.8.11.5). `restFrom(3, 6)` names a step by its place too.
 //! - `earlier set x = Op(x)` is what a paragraph behind some steps says of a value that one of them gave: “User agents may limit values of _σ_ to
 //!   an implementation-specific maximum value” (HTML §4.12.5.1.19), behind the step that uses _σ_. It is done right after _x_ has its value.
 //!
@@ -30,7 +38,18 @@ use crate::given::given_by;
 use crate::term::{BEFORE, Line, SEVERAL, Term};
 
 /// The words of the notation that `settle` puts something else in for, beside `rest()`, which stands where a call does. No primitive of the machine has such a name.
-pub const WORDS: &[&str] = &["threw", "exception", "result", "target", "aborted", "following"];
+pub const WORDS: &[&str] = &[
+    "threw",
+    "exception",
+    "result",
+    "target",
+    "aborted",
+    "following",
+    "anythingElse",
+    "asInCase",
+    "goTo",
+    "goBack",
+];
 
 /// The steps after a line with `rest()`, which have their numbers in the list that they are in: the place of that list in the algorithm and the
 /// number of the first of them are its parts.
@@ -677,18 +696,7 @@ fn take_the_rest(lines: &mut Vec<Line>, after: Option<&[Line]>, path: &[usize], 
                 !goes_on || ends_all(step),
                 "`rest()` behind a condition, and then the same steps again: no “return” ends the case"
             );
-            let mut body = Vec::new();
-            for (n, mut one) in rest.iter().cloned().enumerate() {
-                let Term::Node(FOLLOWING, parts) = &one.step else { unreachable!("they are made here") };
-                let (place, first) = place_of(parts).context("the place of the steps")?;
-                // They can have such words of their own, which are about all that comes after them. Nothing comes after a “return”.
-                let is_the_end = one.body.last().is_some_and(|line| ends_all(&line.step));
-                take_the_rest(&mut one.body, Some(&rest[n + 1..]), &place, first)?;
-                body.push(one);
-                if is_the_end {
-                    break;
-                }
-            }
+            let mut body = with_their_rest(&rest)?;
             if body.is_empty() {
                 body.push(Line::of(Term::node(
                     "return",
@@ -725,6 +733,23 @@ fn take_the_rest(lines: &mut Vec<Line>, after: Option<&[Line]>, path: &[usize], 
         i += 1;
     }
     Ok(())
+}
+
+/// Steps that keep the places that they have in the text, as those of a closure: they can have a `rest()` of their own, which is about all that comes after
+/// it. Nothing comes after a “return”.
+fn with_their_rest(rest: &[Line]) -> Result<Vec<Line>> {
+    let mut body = Vec::new();
+    for (n, mut one) in rest.iter().cloned().enumerate() {
+        let Term::Node(FOLLOWING, parts) = &one.step else { unreachable!("they are made here") };
+        let (place, first) = place_of(parts).context("the place of the steps")?;
+        let is_the_end = one.body.last().is_some_and(|line| ends_all(&line.step));
+        take_the_rest(&mut one.body, Some(&rest[n + 1..]), &place, first)?;
+        body.push(one);
+        if is_the_end {
+            break;
+        }
+    }
+    Ok(body)
 }
 
 /// The lines with `rest()` where the steps after them are not those of a whole algorithm or closure.
@@ -871,13 +896,452 @@ fn say_procedures(lines: &mut [Line]) -> Vec<Vec<usize>> {
     wrong
 }
 
+/// Which case of the algorithm a step says to do as: “act as described in the *"anything else"* entry below”. The number of its step, and 0 for the last.
+fn case_of(step: &Term) -> Option<usize> {
+    let Term::Node("act", parts) = step else { return None };
+    match (parts[0].text(), parts[1].parts()) {
+        ("anythingElse", []) => Some(0),
+        ("asInCase", [Term::Node("math", n)]) => n[0].text().parse().ok(),
+        _ => None,
+    }
+}
+
+/// Whether some step says so, or one on the same line or under it.
+fn names_a_case(line: &Line) -> bool {
+    fn in_term(term: &Term) -> bool {
+        case_of(term).is_some() || term.parts().iter().any(in_term)
+    }
+    in_term(&line.step) || line.body.iter().any(names_a_case)
+}
+
+/// Give each step that says to do as in another case of the algorithm a copy of the steps of that one.
+fn say_cases(lines: &mut [Line]) -> Result<()> {
+    /// The steps of a line, one for each, those of the cases in the places of the words for them.
+    fn does(step: &Term, all: &[Line]) -> Result<Vec<Line>> {
+        if let Term::Node("steps", parts) = step {
+            return Ok(parts[0]
+                .parts()
+                .iter()
+                .map(|one| does(one, all))
+                .collect::<Result<Vec<_>>>()?
+                .concat());
+        }
+        let Some(asked) = case_of(step) else { return Ok(vec![Line::of(step.clone())]) };
+        let number = if asked == 0 { all.len() } else { asked };
+        let case = number.checked_sub(1).and_then(|at| all.get(at));
+        let case = case.with_context(|| format!("no step {number}, whose case another step names"))?;
+        let body = match &case.step {
+            Term::Node("else" | "if" | "elseif", _) if asked != 0 || case.step.is("else") => {
+                case.body.clone()
+            }
+            Term::Node("elsedo", parts) => does(&parts[0], &[])?,
+            Term::Node("ifthen" | "elseifthen", parts) if asked != 0 => does(&parts[1], &[])?,
+            _ => bail!("step {number} is no case that another step could name"),
+        };
+        ensure!(
+            !body.iter().any(names_a_case),
+            "step {number}, whose case another step names, names one itself"
+        );
+        Ok(vec![following(&[number], 1, body)])
+    }
+    fn go(lines: &mut [Line], all: &[Line]) -> Result<()> {
+        for line in lines {
+            go(&mut line.body, all)?;
+            if !names_a_case(&Line { body: vec![], ..line.clone() }) {
+                continue;
+            }
+            let (head, then) = match &line.step {
+                Term::Node("elsedo", parts) => (Term::node("else", vec![]), parts[0].clone()),
+                Term::Node("ifthen", parts) => (Term::node("if", vec![parts[0].clone()]), parts[1].clone()),
+                Term::Node("elseifthen", parts) => {
+                    (Term::node("elseif", vec![parts[0].clone()]), parts[1].clone())
+                }
+                step => (Term::node(SEVERAL, vec![]), step.clone()),
+            };
+            ensure!(line.body.is_empty(), "steps under a line that names a case");
+            line.body = does(&then, all)?;
+            line.step = head;
+        }
+        Ok(())
+    }
+    let all = lines.to_vec();
+    go(lines, &all)
+}
+
+/// Make “return to step 2” and “return to the previous step” jumps to a step that has a label.
+fn say_numbers(lines: &mut [Line]) -> Result<()> {
+    /// The places of the steps that some say to go to, by their list and number, and the words changed to a jump.
+    fn go(step: &mut Term, own: &[usize], found: &mut BTreeSet<Vec<usize>>) -> Result<()> {
+        let numbers = |parts: &[Term]| {
+            let number = |part: &Term| part.parts().first().and_then(|n| n.text().parse().ok());
+            parts.iter().map(number).collect::<Option<Vec<usize>>>().context("the place of a step is numbers")
+        };
+        if let Term::Node("restfrom" | "stepsof", parts) = step
+            && let [Term::Node("math", _), ..] = parts[0].parts()
+        {
+            let to = numbers(parts[0].parts())?;
+            parts[0] = Term::List(vec![Term::node("string", vec![Term::word(label_at(&to))])]);
+            found.insert(to);
+            return Ok(());
+        }
+        if let Term::Node("act", parts) = step {
+            let to = match (parts[0].text(), parts[1].parts()) {
+                ("goTo", [Term::Node("math", _), ..]) => numbers(parts[1].parts())?,
+                ("goBack", []) => {
+                    let (last, list) = own.split_last().expect("a step has a place");
+                    ensure!(*last > 1, "no step before the first one of a list");
+                    [list, &[last - 1]].concat()
+                }
+                _ => return Ok(()),
+            };
+            *step = Term::node("jumpto", vec![Term::word(label_at(&to))]);
+            found.insert(to);
+            return Ok(());
+        }
+        if let Term::Node(_, parts) | Term::List(parts) = step {
+            for part in parts {
+                go(part, own, found)?;
+            }
+        }
+        Ok(())
+    }
+    fn label_at(place: &[usize]) -> String {
+        format!("step {}", place.iter().map(usize::to_string).collect::<Vec<_>>().join("."))
+    }
+    fn all(lines: &mut [Line], path: &[usize], found: &mut BTreeSet<Vec<usize>>) -> Result<()> {
+        for (i, line) in lines.iter_mut().enumerate() {
+            let place: Vec<usize> = path.iter().copied().chain([i + 1]).collect();
+            go(&mut line.step, &place, found)?;
+            all(&mut line.body, &place, found)?;
+        }
+        Ok(())
+    }
+    let mut found = BTreeSet::new();
+    all(lines, &[], &mut found)?;
+    let mut others: Vec<(String, String)> = Vec::new();
+    for place in found {
+        let (last, list) = place.split_last().expect("a step has a place");
+        let own = list.iter().try_fold(&mut *lines, |lines, n| Some(&mut lines.get_mut(n - 1)?.body[..]));
+        let line = own.and_then(|own| own.get_mut(last - 1));
+        let line = line.with_context(|| format!("no {}, which another step goes to", label_at(&place)))?;
+        match &line.label {
+            // One that others jump to by its name keeps it.
+            Some(name) => others.push((label_at(&place), name.clone())),
+            None => line.label = Some(label_at(&place)),
+        }
+    }
+    fn renamed(lines: &mut [Line], others: &[(String, String)]) {
+        for line in lines {
+            line.step = line.step.map_words(&|word| {
+                others.iter().find(|(old, _)| old == word).map_or(word, |(_, name)| name).to_string()
+            });
+            renamed(&mut line.body, others);
+        }
+    }
+    if !others.is_empty() {
+        renamed(lines, &others);
+    }
+    Ok(())
+}
+
+/// Steps that go on at a step with a label from somewhere else: “Set _x_'s lazy load resumption steps to the rest of this algorithm starting with the step
+/// labeled _Fetch_.” (HTML §4.8.8) is `restFrom("fetch")`, and one that runs at another time, such as those of a `rest()`, can say “jump back to the search
+/// loop step” (HTML §4.8.11.5), which is in front of it.
+///
+/// Each such step gets a closure with all steps from there on, which is made before the first step. The aliases that it needs from the steps in front of
+/// that one are there from the start too, and every `let` of theirs sets them: they are the same ones, whichever of the steps run.
+mod restarts {
+    use super::*;
+
+    fn parts_of(list: Term) -> Vec<Term> {
+        if let Term::List(parts) = list { parts } else { vec![list] }
+    }
+
+    /// The place of the step with a label.
+    fn place_with(lines: &[Line], label: &str, path: &[usize]) -> Option<Vec<usize>> {
+        lines.iter().enumerate().find_map(|(i, line)| {
+            let place = [path, &[i + 1]].concat();
+            match line.label.as_deref() == Some(label) {
+                true => Some(place),
+                false => place_with(&line.body, label, &place),
+            }
+        })
+    }
+
+    /// The steps from a place on: those of its list, and those after each list that it is in.
+    fn from_place(all: &[Line], place: &[usize]) -> Result<Vec<Line>> {
+        let list_at = |list: &[usize]| if list.is_empty() { all } else { &found_at(all, list).body[..] };
+        let (last, list) = place.split_last().expect("a place has a number");
+        let mut out = vec![following(list, *last, list_at(list)[last - 1..].to_vec())];
+        for depth in (1..place.len()).rev() {
+            let step = &found_at(all, &place[..depth]).step;
+            let goes_on = matches!(step, Term::Node("if" | "elseif" | "else" | "parts", _));
+            ensure!(goes_on, "steps that others go on at are in a loop or a closure");
+            let (at, list) = (place[depth - 1], &place[..depth - 1]);
+            let lines = list_at(list);
+            let next = (at..lines.len()).find(|&n| !is_else(&lines[n].step)).unwrap_or(lines.len());
+            if next < lines.len() {
+                out.push(following(list, next + 1, lines[next..].to_vec()));
+            }
+        }
+        Ok(out)
+    }
+
+    /// What some steps ask for: the steps from one on, or those of one.
+    #[derive(Clone, PartialEq)]
+    struct Wanted {
+        label: String,
+        is_from: bool,
+    }
+
+    impl Wanted {
+        /// What `restFrom("fetch")` and `stepsOf("step 7")` name.
+        fn by(term: &Term) -> Option<Wanted> {
+            let Term::Node(head @ ("restfrom" | "stepsof"), parts) = term else { return None };
+            let [Term::Node("string", label)] = parts[0].parts() else { return None };
+            Some(Wanted { label: label[0].text().to_string(), is_from: *head == "restfrom" })
+        }
+
+        fn alias(&self) -> Term {
+            var(&format!("the steps {} {}", if self.is_from { "from" } else { "of" }, self.label))
+        }
+
+        /// The parameters of the closure, and its steps with their places.
+        fn steps(&self, all: &[Line]) -> Result<(Term, Vec<Line>)> {
+            let label = &self.label;
+            let place =
+                place_with(all, label, &[]).with_context(|| format!("no step has the label `{label}`"))?;
+            if self.is_from {
+                return Ok((Term::List(vec![]), from_place(all, &place)?));
+            }
+            let line = found_at(all, &place);
+            let made = crate::aliases::closures(&line.step);
+            let params = made.first().map_or(Term::List(vec![]), |closure| closure.parts()[0].clone());
+            // The steps under a line with several sentences are under the last of them.
+            let line =
+                if line.step.is(SEVERAL) { line.body.last().context("a line with sentences")? } else { line };
+            ensure!(!line.body.is_empty(), "no steps are under the step with the label `{label}`");
+            Ok((params, vec![following(&place, 1, line.body.clone())]))
+        }
+    }
+
+    /// The labels that `restFrom` names in some steps and that no step has, or one where others cannot go on: the places of these lines.
+    pub fn without_a_step(lines: &[Line]) -> Vec<Vec<usize>> {
+        fn is_wrong(term: &Term, all: &[Line]) -> bool {
+            matches!(term, Term::Node("restfrom" | "stepsof", _))
+                && !Wanted::by(term).is_some_and(|wanted| wanted.steps(all).is_ok())
+                || term.parts().iter().any(|part| is_wrong(part, all))
+        }
+        fn go(lines: &[Line], all: &[Line], path: &[usize], out: &mut Vec<Vec<usize>>) {
+            for (i, line) in lines.iter().enumerate() {
+                let place = [path, &[i + 1]].concat();
+                go(&line.body, all, &place, out);
+                if is_wrong(&line.step, all) {
+                    out.push(place);
+                }
+            }
+        }
+        let mut out = Vec::new();
+        go(lines, lines, &[], &mut out);
+        out
+    }
+
+    /// Finds what the steps ask for, and puts the closures in.
+    struct Asked<'a> {
+        all: &'a [Line],
+        wanted: Vec<Wanted>,
+    }
+
+    impl Asked<'_> {
+        fn of(&mut self, wanted: Wanted) -> Term {
+            let alias = wanted.alias();
+            if !self.wanted.contains(&wanted) {
+                self.wanted.push(wanted);
+            }
+            alias
+        }
+
+        /// A step or an expression. `own` has the labels that a jump can go to by itself, and `later` says that the steps run at another time.
+        fn term(&mut self, term: &mut Term, own: &[&str], later: bool) {
+            if let Some(wanted) = Wanted::by(term) {
+                *term = self.of(wanted);
+                return;
+            }
+            match term {
+                Term::Node("jumpto", parts)
+                    if later
+                        && !own.contains(&parts[0].text())
+                        && place_with(self.all, parts[0].text(), &[]).is_some() =>
+                {
+                    let wanted = Wanted { label: parts[0].text().to_string(), is_from: true };
+                    let runs = Term::node("apply", vec![self.of(wanted), Term::List(vec![])]);
+                    let unused = Term::node("enum", vec![Term::word("unused")]);
+                    *term =
+                        steps(vec![Term::node("perform", vec![runs]), Term::node("return", vec![unused])]);
+                }
+                Term::Node("inline", parts) => self.term(&mut parts[0], &[], true),
+                Term::Node("steps", parts) => {
+                    let mut all = Vec::new();
+                    for mut one in parts_of(std::mem::replace(&mut parts[0], Term::List(vec![]))) {
+                        self.term(&mut one, own, later);
+                        match one {
+                            Term::Node("steps", mut inner) => all.extend(parts_of(inner.remove(0))),
+                            one => all.push(one),
+                        }
+                    }
+                    parts[0] = Term::List(all);
+                }
+                Term::Node(_, parts) | Term::List(parts) => {
+                    parts.iter_mut().for_each(|part| self.term(part, own, later));
+                }
+                Term::Word(_) | Term::Meta(_) => {}
+            }
+        }
+
+        fn lines(&mut self, lines: &mut [Line], own: &[&str], later: bool) {
+            let here: Vec<String> = lines.iter().filter_map(|line| line.label.clone()).collect();
+            let own: Vec<&str> = own.iter().copied().chain(here.iter().map(String::as_str)).collect();
+            for line in lines {
+                self.term(&mut line.step, &own, later);
+                match has(&line.step, &["closure"]) {
+                    true => self.lines(&mut line.body, &[], true),
+                    false => self.lines(&mut line.body, &own, later),
+                }
+            }
+        }
+    }
+
+    /// The aliases that these steps read where they have no value of their own.
+    fn needed(params: &Term, lines: &[Line]) -> BTreeSet<String> {
+        fn defined(lines: &[Line], out: &mut BTreeSet<String>) {
+            for line in lines {
+                out.extend(given_by(&line.step));
+                defined(&line.body, out);
+            }
+        }
+        let mut own = BTreeSet::new();
+        defined(lines, &mut own);
+        let mut out = crate::given::follow(&own, params.parts(), lines).unsure;
+        out.extend(crate::aliases::taken_by(params, lines));
+        out
+    }
+
+    /// What the closures that some steps make are given.
+    fn parameters_of_closures(lines: &[Line], out: &mut BTreeSet<String>) {
+        fn of(term: &Term, out: &mut BTreeSet<String>) {
+            match term {
+                Term::Node("closure" | "rest", parts) => out.extend(crate::aliases::params_of(&parts[0])),
+                Term::Node("inline", parts) => out.extend(crate::aliases::params_of(&parts[2])),
+                _ => {}
+            }
+            term.parts().iter().for_each(|part| of(part, out));
+        }
+        for line in lines {
+            of(&line.step, out);
+            parameters_of_closures(&line.body, out);
+        }
+    }
+
+    /// Let every step that gives one of these a value set the one that is there.
+    fn set_these(term: &mut Term, names: &BTreeSet<String>) -> Result<()> {
+        let is_one = |name: &Term| matches!(name, Term::Word(name) if names.contains(name));
+        match term {
+            Term::Node("let", parts) if is_one(&parts[0]) => {
+                *term = Term::node("set", vec![var(parts[0].text()), parts[1].clone()]);
+            }
+            Term::Node("lets", parts) if parts[0].parts().iter().any(is_one) => {
+                let own = |name: &Term| {
+                    if is_one(name) { Term::word(format!("{} now", name.text())) } else { name.clone() }
+                };
+                let all = parts[0].parts();
+                let first =
+                    Term::node("lets", vec![Term::List(all.iter().map(own).collect()), parts[1].clone()]);
+                let set = |name: &Term| Term::node("set", vec![var(name.text()), var(own(name).text())]);
+                *term = steps(
+                    std::iter::once(first).chain(all.iter().filter(|name| is_one(name)).map(set)).collect(),
+                );
+            }
+            Term::Node(
+                "foreach" | "foreachif" | "foreachdo" | "foreachpair" | "foreachat" | "catch" | "letorjump",
+                parts,
+            ) if parts.iter().any(is_one) => {
+                bail!("a loop gives an alias its value that steps which others go on at need")
+            }
+            Term::Node(_, parts) | Term::List(parts) => {
+                parts.iter_mut().try_for_each(|part| set_these(part, names))?;
+            }
+            Term::Word(_) | Term::Meta(_) => {}
+        }
+        Ok(())
+    }
+
+    fn set_all(lines: &mut [Line], names: &BTreeSet<String>) -> Result<()> {
+        for line in lines {
+            set_these(&mut line.step, names)?;
+            set_all(&mut line.body, names)?;
+        }
+        Ok(())
+    }
+
+    /// Put in the closures. `all` are the steps as they were before `rest()` got what it stands for.
+    pub fn say(params: &[Term], lines: &mut Vec<Line>, all: &[Line]) -> Result<()> {
+        let mut asked = Asked { all, wanted: vec![] };
+        asked.lines(lines, &[], false);
+        let mut made: Vec<(Term, Term, Vec<Line>)> = Vec::new();
+        while let Some(wanted) = asked.wanted.get(made.len()).cloned() {
+            let (params, steps) = wanted.steps(all)?;
+            let mut body = with_their_rest(&steps)?;
+            asked.lines(&mut body, &[], true);
+            made.push((wanted.alias(), params, body));
+        }
+        if made.is_empty() {
+            return Ok(());
+        }
+        let mut own = BTreeSet::new();
+        parameters_of_closures(all, &mut own);
+        let is_given = |name: &String| {
+            params.iter().any(|param| param.parts()[1].text() == name)
+                || made.iter().any(|(alias, ..)| alias.parts()[0].text() == name)
+        };
+        let names: BTreeSet<String> = made
+            .iter()
+            .flat_map(|(_, params, body)| needed(params, body))
+            .filter(|name| !is_given(name))
+            .collect();
+        if let Some(name) = names.iter().find(|name| own.contains(*name)) {
+            bail!("steps that others go on at need _{name}_, which a closure in front of them is given");
+        }
+        set_all(lines, &names)?;
+        let unused = || Term::node("enum", vec![Term::word("unused")]);
+        for name in &names {
+            in_front(lines, Term::node("let", vec![Term::word(name), unused()]));
+        }
+        let mut closures = Vec::new();
+        for (alias, params, mut body) in made {
+            set_all(&mut body, &names)?;
+            let closure = Term::node("closure", vec![params, Term::List(vec![])]);
+            let step = Term::node("let", vec![alias.parts()[0].clone(), closure]);
+            closures.push(Line { label: None, step, body });
+        }
+        match lines.last_mut() {
+            Some(last) if last.step.is(BEFORE) => last.body.extend(closures),
+            _ => lines.push(Line { label: None, step: Term::node(BEFORE, vec![]), body: closures }),
+        }
+        Ok(())
+    }
+}
+
 /// Put in what the words about the step before and the steps after stand for.
-pub fn settle(lines: &mut Vec<Line>) -> Result<()> {
+pub fn settle(params: &[Term], lines: &mut Vec<Line>) -> Result<()> {
+    say_numbers(lines)?;
+    say_cases(lines)?;
     let mut wrong = say_procedures(lines);
     ensure!(wrong.is_empty(), "no step behind {wrong:?} has the procedure that it calls");
     say_earlier(lines, &[], &mut wrong);
     ensure!(wrong.is_empty(), "no step in front of {wrong:?} gives the value that it is about");
+    let all = lines.clone();
     take_the_rest(lines, Some(&[]), &[], 1)?;
+    restarts::say(params, lines, &all)?;
     Settling { made: BTreeSet::new(), wrong: None }.list(lines, &About::default(), &[], 1)
 }
 
@@ -888,7 +1352,9 @@ pub fn unanswered(lines: &[Line]) -> Vec<Vec<usize>> {
     let wrong = settling.wrong.as_mut().expect("just made");
     wrong.extend(say_procedures(&mut lines));
     say_earlier(&mut lines, &[], wrong);
-    rest_elsewhere(&lines, true, &[], settling.wrong.as_mut().expect("just made"));
+    let wrong = settling.wrong.as_mut().expect("just made");
+    rest_elsewhere(&lines, true, &[], wrong);
+    wrong.extend(restarts::without_a_step(&lines));
     match settling.list(&mut lines, &About::default(), &[], 1).context("only looked for") {
         Ok(()) => settling.wrong.unwrap_or_default(),
         Err(_) => (1..=lines.len()).map(|n| vec![n]).collect(),
@@ -964,10 +1430,126 @@ mod tests {
             ),
         ] {
             let mut lines = steps_of(steps);
-            settle(&mut lines).unwrap_or_else(|e| panic!("{e:#}\n{steps}"));
+            settle(&[], &mut lines).unwrap_or_else(|e| panic!("{e:#}\n{steps}"));
             let mut out = String::new();
             shown(&lines, 0, &mut out);
             assert_eq!(out, expected, "{steps}");
+        }
+    }
+
+    /// spec 020 FR1: “return to step 2” and “return to the previous step” are jumps to a step that gets a label, or has one. A step that is not there is
+    /// refused.
+    #[test]
+    fn a_step_goes_to_another_by_its_number() {
+        let mut lines = steps_of(
+            "let z = 1\n[loop] set z = z + 1\nif z is 2 then\n  let y = 1\n  if y is 1 then #goBack()\n  if y is 2 then #goTo(3, 1)\n  #goTo(2)\nif z is 3 then jump to \"loop\"\n\
+             perform Op(z); #goBack()\nif z is 4 then #goTo(1)",
+        );
+        settle(&[], &mut lines).expect("each has its step");
+        let mut out = String::new();
+        shown(&lines, 0, &mut out);
+        assert_eq!(
+            out,
+            "let z = 1\nset z = z + 1\nif z is 2 then\n  let y = 1\n  if y is 1 then jump to \"step 3.1\"\n  if y is 2 then jump to \"step 3.1\"\n  jump to \"loop\"\n\
+             if z is 3 then jump to \"loop\"\nperform Op(z); jump to \"step 4\"\nif z is 4 then jump to \"step 1\"\n"
+        );
+        let label = |line: &Line| line.label.clone();
+        assert_eq!(
+            lines.iter().map(label).collect::<Vec<_>>(),
+            [Some("step 1"), Some("loop"), None, Some("step 4"), None, None].map(|l| l.map(str::to_string))
+        );
+        assert_eq!(label(&lines[2].body[0]).as_deref(), Some("step 3.1"));
+        for (wrong, why) in
+            [("perform Op(x)\n#goTo(3)", "no step 3"), ("#goBack()\nreturn x", "before the first one")]
+        {
+            let mut lines = steps_of(wrong);
+            assert!(settle(&[], &mut lines).is_err_and(|e| format!("{e:#}").contains(why)), "{wrong}");
+        }
+    }
+
+    /// spec 020 FR1: “the rest of this algorithm starting with the step labeled _Fetch_” (HTML §4.8.8) is a closure with those steps, and a step that runs
+    /// later can go back to one with a label. What they need from the steps in front of them is there for each, and one that would need what a closure is
+    /// given is refused.
+    #[test]
+    fn steps_go_on_at_a_label_from_elsewhere() {
+        let mut lines = steps_of(
+            "let z = x\nif y is 1 then\n  set y.[[later]] = restFrom(\"fetch\")\n  return ~unused~\n[fetch] perform Op(z)\nlet w = z\n[loop] set w = w + 1\n\
+             perform InParallel(rest()); return ~unused~\nif w is 2 then jump to \"loop\"\nreturn w",
+        );
+        settle(&[], &mut lines).expect("each has its step");
+        let mut out = String::new();
+        shown(&lines, 0, &mut out);
+        let rest = "perform InParallel(closure()); return ~unused~";
+        let again = "if w is 2 then perform the steps from loop.(); return ~unused~";
+        for words in [
+            "set z = x\nif y is 1 then\n  set y.[[later]] = the steps from fetch\n  return ~unused~\nperform Op(z)\nset w = z\n",
+            "before the first step\n  let w = ~unused~\n  let z = ~unused~\n",
+            "  let the steps from fetch = closure()\n",
+            "  let the steps from loop = closure()\n",
+            rest,
+            again,
+        ] {
+            assert!(out.contains(words), "`{words}` is not in\n{out}");
+        }
+        let mut lines = steps_of(
+            "perform Later(stepsOf(3)); perform Later(stepsOf(2))\nlet z = closure(w)\n  perform Op(w)\nif x is 1 then\n  perform Op(y)\nreturn x",
+        );
+        settle(&[], &mut lines).expect("each has its steps");
+        let mut named = String::new();
+        shown(&lines, 0, &mut named);
+        for words in [
+            "  let the steps of step 3 = closure()\n",
+            "  let the steps of step 2 = closure(w)\n    from step 2.1\n      perform Op(w)\n",
+        ] {
+            assert!(named.contains(words), "`{words}` is not in\n{named}");
+        }
+        // Once each in the steps, in those from `fetch` on, and in those from `loop` on.
+        assert_eq!((out.matches(rest).count(), out.matches(again).count()), (3, 3), "{out}");
+        for (wrong, why) in [
+            ("set y = restFrom(\"end\")\nreturn y", "no step has the label `end`"),
+            ("for each z in x\n  [end] perform Op(z)\nset y = restFrom(\"end\")", "in a loop or a closure"),
+            (
+                "let z = closure(a)\n  perform Op(a)\nset y = restFrom(\"end\")\n[end] perform Op(a)",
+                "is given",
+            ),
+        ] {
+            let mut lines = steps_of(wrong);
+            assert!(settle(&[], &mut lines).is_err_and(|e| format!("{e:#}").contains(why)), "{wrong}");
+        }
+        assert_eq!(unanswered(&steps_of("set y = restFrom(\"end\")\nreturn y")), [[1]]);
+    }
+
+    /// spec 020 FR1: “act as described in the *"anything else"* entry below” gives a step what the last case does, behind a condition and beside other steps,
+    /// and a case can be named by the number of its step. One that is not there, or that is no case, is refused.
+    #[test]
+    fn a_step_does_as_another_case() {
+        let steps = "if x is 1 then\n  if y is 1 then return 1\n  else #anythingElse()\nelse if x is 2 then #anythingElse()\n\
+                     else if x is 3 then perform Op(x); #asInCase(1)\nelse\n  perform Op(y)\n  return y";
+        // The first case names the last one, so another case cannot do as that one does.
+        let mut lines = steps_of(steps);
+        assert!(settle(&[], &mut lines).is_err_and(|e| format!("{e:#}").contains("names one itself")));
+        let mut lines = steps_of(&steps.replace("#asInCase(1)", "#anythingElse()"));
+        settle(&[], &mut lines).expect("each has its case");
+        let mut out = String::new();
+        shown(&lines, 0, &mut out);
+        let last = |depth: usize| {
+            let at = "  ".repeat(depth);
+            format!("{at}from step 4.1\n{at}  perform Op(y)\n{at}  return y\n")
+        };
+        let expected = format!(
+            "if x is 1 then\n  if y is 1 then return 1\n  else\n{}else if x is 2 then\n{}else if x is 3 then\n  perform Op(x)\n{}else\n  perform Op(y)\n  \
+             return y\n",
+            last(2),
+            last(1),
+            last(1)
+        );
+        assert_eq!(out, expected);
+        for (wrong, why) in [
+            ("perform Op(x)\n#anythingElse()", "is no case"),
+            ("if x is 1 then return 1\n#asInCase(5)", "no step 5"),
+        ] {
+            let mut lines = steps_of(wrong);
+            assert!(settle(&[], &mut lines).is_err_and(|e| format!("{e:#}").contains(why)), "{wrong}");
         }
     }
 
@@ -988,7 +1570,7 @@ mod tests {
         ] {
             let mut lines = steps_of(steps);
             assert_eq!(unanswered(&lines), Vec::<Vec<usize>>::new(), "{steps}");
-            settle(&mut lines).unwrap_or_else(|e| panic!("{e:#}\n{steps}"));
+            settle(&[], &mut lines).unwrap_or_else(|e| panic!("{e:#}\n{steps}"));
             let mut out = String::new();
             shown(&lines, 0, &mut out);
             assert_eq!(out, expected, "{steps}");
@@ -1027,7 +1609,7 @@ mod tests {
             ("let z = 1\nfor each (y, z) in x\n  perform Op(z)\nearlier set z = Least(z)", vec![3]),
         ] {
             assert_eq!(unanswered(&steps_of(steps)), [place], "{steps}");
-            assert!(settle(&mut steps_of(steps)).is_err(), "{steps}");
+            assert!(settle(&[], &mut steps_of(steps)).is_err(), "{steps}");
         }
     }
 
@@ -1046,7 +1628,7 @@ mod tests {
             ("for each z in x do perform Op(z); #append(#result(), y)\nreturn #result()", vec![2]),
             ("for each z in x do set z.[[n]] = 1\nset #target() = 0", vec![2]),
         ] {
-            assert!(settle(&mut steps_of(steps)).is_err(), "{steps}");
+            assert!(settle(&[], &mut steps_of(steps)).is_err(), "{steps}");
             assert_eq!(unanswered(&steps_of(steps)), [place], "{steps}");
         }
         assert!(unanswered(&steps_of("perform Op(x)\nif #threw() then return #exception()")).is_empty());
@@ -1055,7 +1637,7 @@ mod tests {
     /// The steps after `settle`, as they are shown.
     fn settled(steps: &str) -> String {
         let mut lines = steps_of(steps);
-        settle(&mut lines).unwrap_or_else(|e| panic!("{e:#}\n{steps}"));
+        settle(&[], &mut lines).unwrap_or_else(|e| panic!("{e:#}\n{steps}"));
         let mut out = String::new();
         shown(&lines, 0, &mut out);
         out
@@ -1129,7 +1711,7 @@ mod tests {
             "if x is null then set x = 1\nelse perform Later(rest())\nreturn y",
             "if x is null then\n  if y is null then perform Later(rest())\nreturn y",
         ] {
-            let error = settle(&mut steps_of(steps)).expect_err(steps).to_string();
+            let error = settle(&[], &mut steps_of(steps)).expect_err(steps).to_string();
             assert!(error.contains("the same steps again"), "{steps}: {error}");
         }
         for steps in [
@@ -1139,7 +1721,7 @@ mod tests {
             "perform Later(rest())\nreturn y",
             "set x = 1\nif x is null then perform Later(rest())",
         ] {
-            assert!(settle(&mut steps_of(steps)).is_ok(), "{steps}");
+            assert!(settle(&[], &mut steps_of(steps)).is_ok(), "{steps}");
         }
     }
 
@@ -1150,14 +1732,17 @@ mod tests {
             "for each z in x\n  perform InParallel(rest())\n  return y\nreturn x",
             "in one step\n  perform InParallel(rest())\nreturn x",
         ] {
-            assert!(settle(&mut steps_of(steps)).is_err(), "{steps}");
+            assert!(settle(&[], &mut steps_of(steps)).is_err(), "{steps}");
             assert_eq!(unanswered(&steps_of(steps)).len(), 1, "{steps}");
         }
         for (steps, expected) in [
             ("for each z in x do perform InParallel(rest())\nreturn x", "in a loop on its line"),
             ("if x is null then return y else return Later(rest())\nreturn x", "with its “else” on one line"),
         ] {
-            assert!(settle(&mut steps_of(steps)).expect_err(steps).to_string().contains(expected), "{steps}");
+            assert!(
+                settle(&[], &mut steps_of(steps)).expect_err(steps).to_string().contains(expected),
+                "{steps}"
+            );
         }
     }
 }

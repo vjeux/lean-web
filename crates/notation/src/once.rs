@@ -35,6 +35,8 @@ const COMPUTED: &[&str] = &[
     "jobclosure",
     "inline",
     "rest",
+    "restfrom",
+    "stepsof",
 ];
 
 /// The primitives that make something new, or say what is there now (`lean/Ecma/Notation/Prim.lean`). The others compute, and give the same for

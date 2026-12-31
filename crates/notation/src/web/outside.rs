@@ -681,7 +681,11 @@ impl<'a> Outside<'a> {
                         // Two definitions in one heading have the heading's id.
                         let n = number_under(id, "definition");
                         let unit = if n == 1 { id.clone() } else { format!("{id}+{n}") };
-                        let unit = one(unit, "definition", "");
+                        let mut unit = one(unit, "definition", "");
+                        // Its paragraph can ask for something beside the names.
+                        if !asks && whatwg::is_defined_elsewhere(&other.text, id) && !is_called {
+                            unit.excluded = unit.excluded.or(Some(coverage::ELSEWHERE));
+                        }
                         found.push((unit, Some(id.clone()), other.text.clone(), Some(at)));
                     }
                 }
@@ -1643,7 +1647,11 @@ mod tests {
              <pre><code class=css>p { }</code></pre><pre>p</pre><aside class=dfn-panel>It must not.</aside>\
              <h2 id=b>B</h2><p><em>This section is not normative.</em></p><p>It must be so.</p>\
              <p>To <dfn id=other>do</dfn> it:</p><ol><li><p>Return 1.</ol><p>To <dfn id=third>do more</dfn>:</p><ol><li><p>Return 2.</ol>\
-             <h2 id=index>Index</h2><ul><li>It must not.</ul>";
+             <h2 id=index>Index</h2><ul><li>It must not.</ul>\
+             <h2 id=c>C</h2><p>The following terms are used:<ul><li><dfn id=there><a href=https://dom.spec.whatwg.org/#there>there</a></dfn>\
+             <li>The <dfn id=both><code><a href=https://dom.spec.whatwg.org/#both>both</a></code></dfn> interface</ul>\
+             <p>It is <dfn id=partly>a <a href=https://dom.spec.whatwg.org/#tree>tree</a></dfn>, and <dfn id=own><a href=#thing>one here</a></dfn>.</p>\
+             <p>It must be <dfn id=asked><a href=https://dom.spec.whatwg.org/#asked>there</a></dfn>.</p>";
         let project = Project::new("units");
         project.write("a/entries.notation", "");
         let units = project.with(page, |outside, web| outside.units(web)).expect("they read");
@@ -1674,12 +1682,19 @@ mod tests {
                 ("a/data-2", "data", false),
                 ("b/requirement-1", "requirement", false),
                 ("index/requirement-1", "requirement", false),
+                ("c/prose-1", "prose", true),
+                ("there", "definition", false),
+                ("both", "definition", false),
+                ("partly", "definition", true),
+                ("own", "definition", true),
+                ("asked", "definition", true),
             ]
         );
         let why =
             |name: &str| units.iter().find(|read| read.unit.unit == name).and_then(|read| read.unit.excluded);
         assert_eq!(why("b/requirement-1"), Some("the text says that its section is informative"));
         assert_eq!(why("index/requirement-1"), Some("its section is an index or a list of references"));
+        assert_eq!(why("there"), Some(coverage::ELSEWHERE));
         assert!(units[0].unit.uses.contains("a:other"));
         assert!(units.iter().all(|read| !read.unit.waits.is_empty() || read.unit.excluded.is_some()));
         // Words that the reader takes for nothing are a unit too, which waits for a reader of them.

@@ -137,6 +137,8 @@ fn shown(term: &Term) -> (String, Level) {
             format!("#{}({})", name(primitive), arguments(args))
         }
         ("rest", [params]) => format!("rest({})", joined(params, ", ", param_of_closure)),
+        ("restfrom", [from]) => format!("restFrom({})", arguments(from)),
+        ("stepsof", [of]) => format!("stepsOf({})", arguments(of)),
         ("inline", [steps, captures, params]) => {
             let given = match params.parts() {
                 [] => String::new(),

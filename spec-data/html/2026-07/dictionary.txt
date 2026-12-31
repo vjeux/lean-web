@@ -730,13 +730,13 @@ if IsAnHTMLElementNamed($a, "img") is true or $a is an Object with slot [[Blob]]
   If $a is an ⟦`img`⟧(#the-img-element) element or a ⟦`Blob`⟧(file-api#dfn-Blob) object, let _val_ be the value of the ⟦`colorSpaceConversion`⟧(=dom-imagebitmapoptions-colorspaceconversion) member of _options_, and then run these substeps:
 if IsAnHTMLElementNamed(TheFontStyleSourceObjectOf($a), "canvas") is true then return TheFontStyleSourceObjectOf($a).[[node document]]
   If $a's ⟦font style source object⟧(#font-style-source-object) is a ⟦`canvas`⟧(#canvas) element, return the element's ⟦node document⟧(dom#concept-node-document).
-if IsFocused($a) is false or IsDescendant($a, $b.[[canvas]]) is false then return ~unused~
 if IsAnOpaqueOrigin($a) is false and IsAnOpaqueOrigin($b) is false and $a.[[scheme]] is $b.[[scheme]] and HostEquals($a.[[host]], $b.[[host]]) is true and $a.[[port]] is $b.[[port]] then return true
   If $a and $b are both ⟦tuple origins⟧(#concept-origin-tuple) and their ⟦schemes⟧(#concept-origin-scheme), ⟦hosts⟧(#concept-origin-host), and ⟦port⟧(#concept-origin-port) are identical, then return true.
 if IsAnOpaqueOrigin($a) is false and IsAnOpaqueOrigin($b) is false then
   If $a and $b are both ⟦tuple origins⟧(#concept-origin-tuple):
 if IsAnOpaqueOrigin($a) is true and $a is $b then return true
   If $a and $b are the same ⟦opaque origin⟧(#concept-origin-opaque), then return true.
+if IsFocused($a) is false or IsDescendant($a, $b.[[canvas]]) is false then return ~unused~
   If $a is not ⟦focused⟧(#focused) or is not a descendant of $b's ⟦`canvas`⟧(#canvas) element, then return.
 if IsFullyDecodable($a) is false then return ~bad~
   If $a is not ⟦fully decodable⟧(#img-good), then return bad.

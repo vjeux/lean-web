@@ -81,6 +81,7 @@ pub fn signature(head: &str) -> Option<&'static [Sort]> {
         // `steps(given x: perform F(x))`: a closure whose steps are on the line, with what it captures and its parameters.
         "inline" => &[Steps, Names, Params],
         "rest" => &[Params],
+        "restfrom" | "stepsof" => &[Exprs],
         // `new request { [[URL]]: x }`: a struct with these items, and the others as they are initially.
         "new" => &[Name, Fields],
         "param" => &[Name, Name, Type],

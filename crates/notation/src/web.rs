@@ -2225,8 +2225,13 @@ fn passes_on_what_is_thrown(sentence: &str) -> bool {
 /// What the words of a line can mean: the readings with the largest phrases, without those that do
 /// nothing.
 fn readings(language: Language, text: &Text) -> Result<Vec<Term>> {
-    // “Switch on _x_: ↪”: the cases under it say the rest.
+    // “Switch on _x_: ↪”: the cases under it say the rest. What somebody has read is that: “The media data processing steps list is as follows: ↪”
+    // (HTML §4.8.11.5).
     if let Some(left) = notation::cases::left(text) {
+        let whole = readings_of(language, text).unwrap_or_default();
+        if !whole.is_empty() {
+            return Ok(whole);
+        }
         let Some(left) = left else { return Ok(vec![Term::node("parts", vec![])]) };
         return Ok(readings(language, &left)?.into_iter().map(goes_on).collect());
     }
@@ -2509,7 +2514,8 @@ fn only_tells(language: Language, sentence: &str) -> bool {
 fn read_step(language: Language, step: &Step) -> Option<Line> {
     let whole = readings(language, &step.text).unwrap_or_default();
     let line = |term: &Term| Line { label: None, step: term.clone(), body: vec![] };
-    if whole.is_empty() && notation::cases::left(&step.text).is_some() {
+    // “Do it. If _c_: ↪”: the cases are under the last of the sentences.
+    if whole.is_empty() && notation::cases::left(&step.text).is_some() && sentences(&step.text).len() < 2 {
         return None;
     }
     if let [one] = whole.as_slice() {
@@ -2579,7 +2585,8 @@ fn does_something(term: &Term) -> bool {
     let is_copy = |t: &Term| t.is("prim") && t.parts()[0].text() == "copy";
     let here = match term {
         Term::Node("perform", parts) => is_call(&parts[0]),
-        Term::Node("act", parts) => !parts[1].parts().iter().any(is_copy),
+        // What it changes comes last: “append a copy of _policy_ into the list” changes the list and not the copy.
+        Term::Node("act", parts) => !parts[1].parts().last().is_some_and(is_copy),
         _ => true,
     };
     here && term.parts().iter().all(does_something)
@@ -3240,7 +3247,9 @@ fn check_entry(language: Language, page: Option<&Standard>, entry: &Entry) -> Re
     // The default of what a host defines can be one answer, where its words say that it is the default. And a method answers for the kind of Record that it is of.
     let is_default = header.kind == Kind::Host && entry.words.contains("default");
     let is_of_a_kind = header.kind == Kind::Method;
-    if is_answer && !is_default && !is_of_a_kind && is_constant(lines) && !says_so {
+    // “must do nothing”: the words themselves have the only answer.
+    let does_nothing = ["must do nothing", "are to do nothing"].iter().any(|says| entry.words.contains(says));
+    if is_answer && !is_default && !is_of_a_kind && is_constant(lines) && !says_so && !does_nothing {
         found.wrong.push(format!(
             "it answers the same whatever it is asked: write what the words say, or `{UNTRANSCRIBED}`"
         ));
@@ -3807,7 +3816,7 @@ impl Web {
                 {
                     let at = || format!("in {}: {}", part.id, header.name);
                     without_remarks(lines);
-                    before::settle(lines).with_context(at)?;
+                    before::settle(&header.params, lines).with_context(at)?;
                     with_the_realm_of_this(header, lines);
                     aliases::resolve(&header.given(), lines).with_context(at)?;
                     stop_where_left_out(lines, &header.name, &[], 1);
@@ -4307,6 +4316,58 @@ mod tests {
         assert_eq!(found.wrong.len(), 1, "{:?}", found.wrong);
     }
 
+    /// spec 020 FR1: a String that a text gives a meaning to, `"⟦unsafe-none⟧"` (HTML §7.1.4), is that String where it is linked. The name of an exception stands
+    /// in the same marks in Web IDL's table, and “an ⟦`AbortError`⟧” is an exception that a step makes.
+    #[test]
+    fn a_defined_string_is_a_string_and_an_error_is_none() {
+        let page = Standard::parse(
+            "<h2 id=a>A</h2><dl><dt>\"<dfn id=none><code>unsafe-none</code></dfn>\"<dd><p>This is the default.</dl>\
+             <table><tr><td>\"<dfn id=aborterror><code>AbortError</code></dfn>\"<td>The operation was aborted.</table>",
+        )
+        .expect("a page");
+        let mut words = Vocabulary::default();
+        words.add("a", &page.definitions());
+        let value = |id: &str| match words.meaning(id) {
+            Some(Meaning::Value(value)) => print::expr(value),
+            other => format!("{}", other.is_some()),
+        };
+        assert_eq!(value("a#none"), "\"unsafe-none\"");
+        assert_ne!(value("a#aborterror"), "\"AbortError\"");
+    }
+
+    /// spec 020 FR1: “Do it. If _x_ is null: ↪” opens the cases under it with its last sentence, and does the first one before; a sentence that only
+    /// opens cases is read with them. One that somebody has read as a whole is that, and not its cases.
+    #[test]
+    fn cases_can_stand_under_the_last_of_several_sentences() {
+        let book = Phrasebook::parse(&BOOK.replace("[line]\n", "[line]\nif $c then\n  If $c:\n"))
+            .expect("the phrasebook reads");
+        let whole =
+            BOOK.replace("[line]\n", "[line]\nset it = closure()\n  The steps for _x_ are as follows: ↪\n");
+        let whole = Phrasebook::parse(&whole).expect("the phrasebook reads");
+        let vocabulary = Vocabulary::default();
+        let of = |book: &Phrasebook, words: &str| {
+            let language = Language { book, vocabulary: &vocabulary, standard: "a", own: None };
+            let step = Step { label: None, text: words.into(), body: vec![] };
+            read_step(language, &step).map(|line| {
+                (
+                    print::step(&line.step),
+                    line.body.iter().map(|one| print::step(&one.step)).collect::<Vec<_>>(),
+                )
+            })
+        };
+        let text = |words: &str| words.to_string();
+        assert_eq!(
+            of(&book, "Append _y_ to _z_. If _x_ is null: ↪"),
+            Some((text("in one step"), vec![text("#append(y, z)"), text("if x is null then")]))
+        );
+        assert_eq!(of(&book, "Switch on _x_: ↪"), Some((text("in parts"), vec![])));
+        assert_eq!(of(&book, "The steps for _x_ are as follows: ↪"), None);
+        assert_eq!(
+            of(&whole, "The steps for _x_ are as follows: ↪"),
+            Some((text("set it = closure()"), vec![]))
+        );
+    }
+
     /// spec 020 FR1, spec 004 FR25, spec 002 FR13: a sentence only explains something when the phrasebook lists it word for word. Any other has to
     /// be read, however it begins, and takes the whole step with it when it is not.
     #[test]
@@ -4484,6 +4545,10 @@ mod tests {
         let [Item::Algorithm(header, steps)] = lines.as_mut_slice() else { panic!("a method") };
         assert!(aliases::resolve(&header.params, &mut steps.clone()).is_err(), "nothing defines _tree_");
         aliases::resolve(&header.given(), steps).expect("the Record is given");
+        // The words can say that it has only one answer.
+        let nothing = "prose root: The root of a node must do nothing.\n\n  operation Root(node)\n    note \"nothing\"\n";
+        assert!(!wrong(nothing).contains("answers the same"), "{}", wrong(nothing));
+        assert!(wrong(&nothing.replace("must do nothing", "is one")).contains("answers the same"));
         assert_eq!(wrong(&root("", "    return Record { [[parent]]: null }\n")), "");
         assert!(
             wrong(&root("node", "    return Record { [[parent]]: null }\n")).contains("never looks at node")

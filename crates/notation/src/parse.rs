@@ -401,6 +401,16 @@ impl Parser {
                 self.symbol("(")?;
                 return Ok(Term::node("rest", vec![self.items(")", Parser::closure_param)?]));
             }
+            // `restFrom("fetch")`, `restFrom(3, 6)`: a closure with the steps from the one with this label, or at this place, on.
+            "restFrom" if self.is_symbol("(") => {
+                self.symbol("(")?;
+                return Ok(Term::node("restfrom", vec![self.items(")", Parser::expr)?]));
+            }
+            // `stepsOf(7)`: the steps under step 7, or the closure that it makes.
+            "stepsOf" if self.is_symbol("(") => {
+                self.symbol("(")?;
+                return Ok(Term::node("stepsof", vec![self.items(")", Parser::expr)?]));
+            }
             "steps" if self.is_symbol("(") => {
                 self.symbol("(")?;
                 // `steps(given x, y: s; t)`

@@ -273,6 +273,10 @@ fn told(language: Language, item: &Sentence, words: &Words, line: &Term) -> Resu
     };
     let same = |term: Term| term;
     let said = match notation::cases::left(&item.read) {
+        // A sentence that somebody has read as a whole.
+        Some(_) if readings_of(language, &item.read).is_ok_and(|read| !read.is_empty()) => {
+            of(&item.read, &same)?
+        }
         // “Switch on _x_:” has no meaning of its own beside its cases.
         Some(None) => {
             ensure!(line.is("parts"), "the transcription has something else: {}", print::step(line));

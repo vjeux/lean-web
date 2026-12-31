@@ -7,7 +7,13 @@ import Web.Gen.Html.R202607.Clauses.CanvasDrawing
 import Web.Gen.Html.R202607.Clauses.CanvasPaths
 import Web.Gen.Html.R202607.Clauses.CanvasState
 import Web.Gen.Html.R202607.Clauses.CanvasStrokes
+import Web.Gen.Html.R202607.Clauses.Definitions
+import Web.Gen.Html.R202607.Clauses.EventLoops
 import Web.Gen.Html.R202607.Clauses.ForWebgpu
+import Web.Gen.Html.R202607.Clauses.Origins
+import Web.Gen.Html.R202607.Clauses.Scripts
+import Web.Gen.Html.R202607.Clauses.NewStructs
+import Web.Gen.Html.R202607.Clauses.HostOperations
 
 /-! The tables of HTML Standard, 2026-07, and its program. -/
 
@@ -17,564 +23,601 @@ open Ecma Ecma.Notation
 
 /-- The algorithms, by id. -/
 def algs : NameMap Alg :=
-  .node n%"TheBitmapOfAnImageData" «TheBitmapOfAnImageData»
-    (.node n%"InTheColorSpaceOf" «InTheColorSpaceOf»
-      (.node n%"CanvasPath.arc" «CanvasPath.arc»
-        (.node n%"InTheColumn" «InTheColumn»
+  .node n%"ConvertToPremultiplied" «ConvertToPremultiplied»
+    (.node n%"CanvasPath.lineTo" «CanvasPath.lineTo»
+      (.node n%"new ImageData" «new ImageData»
+        (.node n%"HasNoPixels" «HasNoPixels»
           (.node n%"IsAPixelOf" «IsAPixelOf»
-            (.node n%"FillAPath" «FillAPath»
-              (.node n%"TheEndOf" «TheEndOf»
+            (.node n%"ClipSteps" «ClipSteps»
+              (.node n%"Matrix2D" «Matrix2D»
                 (.node n%"NewPath" «NewPath»
                   (.node n%"TheXAt" «TheXAt» (.node n%"Pi" «Pi» .leaf .leaf) .leaf)
-                  (.node n%"Matrix2D" «Matrix2D» .leaf .leaf))
-                (.node n%"AddAnArea" «AddAnArea» (.node n%"TheSumOf" «TheSumOf» .leaf .leaf)
-                  (.node n%"ClipSteps" «ClipSteps» .leaf .leaf)))
+                  (.node n%"RealmOf" «RealmOf» .leaf .leaf))
+                (.node n%"TheSumOf" «TheSumOf» (.node n%"TheEndOf" «TheEndOf» .leaf .leaf)
+                  (.node n%"AddAnArea" «AddAnArea» .leaf .leaf)))
               (.node n%"TheSignOf" «TheSignOf»
-                (.node n%"TheBendOf" «TheBendOf» (.node n%"FillSteps" «FillSteps» .leaf .leaf)
-                  (.node n%"TheFontOf" «TheFontOf» .leaf .leaf))
+                (.node n%"TheBendOf" «TheBendOf»
+                  (.node n%"FillSteps" «FillSteps» (.node n%"FillAPath" «FillAPath» .leaf .leaf)
+                    .leaf) (.node n%"TheFontOf" «TheFontOf» .leaf .leaf))
                 (.node n%"TheTurnAt" «TheTurnAt» (.node n%"TheSineOf" «TheSineOf» .leaf .leaf)
                   (.node n%"AsAPixelOf" «AsAPixelOf» .leaf .leaf))))
-            (.node n%"AddASegment" «AddASegment»
-              (.node n%"ThePixelAt" «ThePixelAt»
-                (.node n%"QuotientOf" «QuotientOf» (.node n%"IsSingular" «IsSingular» .leaf .leaf)
-                  (.node n%"RadiiAlong" «RadiiAlong» .leaf .leaf))
-                (.node n%"new Path2D" «new Path2D» (.node n%"TraceAPath" «TraceAPath» .leaf .leaf)
-                  (.node n%"ABitmapLike" «ABitmapLike» .leaf .leaf)))
-              (.node n%"CutOffAlike" «CutOffAlike»
-                (.node n%"AddThePoint" «AddThePoint»
-                  (.node n%"AddTheCapAt" «AddTheCapAt» .leaf .leaf)
-                  (.node n%"CopyOfAPath" «CopyOfAPath» .leaf .leaf))
-                (.node n%"HasNoLength" «HasNoLength»
-                  (.node n%"DrawAnImage" «DrawAnImage» .leaf .leaf)
-                  (.node n%"HasNoPixels" «HasNoPixels» .leaf .leaf)))))
-          (.node n%"TheLinesNear" «TheLinesNear»
-            (.node n%"TheHeightAt" «TheHeightAt»
+            (.node n%"ABitmapLike" «ABitmapLike»
+              (.node n%"SameOrigin" «SameOrigin»
+                (.node n%"QuotientOf" «QuotientOf»
+                  (.node n%"QueueATask" «QueueATask» (.node n%"IsSingular" «IsSingular» .leaf .leaf)
+                    .leaf) (.node n%"RadiiAlong" «RadiiAlong» .leaf .leaf))
+                (.node n%"TraceAPath" «TraceAPath» (.node n%"ThePixelAt" «ThePixelAt» .leaf .leaf)
+                  (.node n%"new Path2D" «new Path2D» .leaf .leaf)))
+              (.node n%"CopyOfAPath" «CopyOfAPath»
+                (.node n%"AddTheCapAt" «AddTheCapAt»
+                  (.node n%"AddASegment" «AddASegment» .leaf .leaf)
+                  (.node n%"AddThePoint" «AddThePoint» .leaf .leaf))
+                (.node n%"DrawAnImage" «DrawAnImage»
+                  (.node n%"CutOffAlike" «CutOffAlike» .leaf .leaf)
+                  (.node n%"HasNoLength" «HasNoLength» .leaf .leaf)))))
+          (.node n%"HowManyLines" «HowManyLines»
+            (.node n%"TheCosineOf" «TheCosineOf»
               (.node n%"ScaledRadii" «ScaledRadii»
                 (.node n%"IsOnTheLine" «IsOnTheLine»
-                  (.node n%"InitialPath" «InitialPath» .leaf .leaf)
+                  (.node n%"InitialPath" «InitialPath»
+                    (.node n%"InTheColumn" «InTheColumn» .leaf .leaf) .leaf)
                   (.node n%"IsOnThePath" «IsOnThePath» .leaf .leaf))
                 (.node n%"StrokeSteps" «StrokeSteps»
                   (.node n%"SetThePixel" «SetThePixel» .leaf .leaf)
-                  (.node n%"TheCosineOf" «TheCosineOf» .leaf .leaf)))
-              (.node n%"ALineThrough" «ALineThrough»
-                (.node n%"TheShadowOf" «TheShadowOf»
-                  (.node n%"ThePixelsOf" «ThePixelsOf» .leaf .leaf)
-                  (.node n%"WithAHeight" «WithAHeight» .leaf .leaf))
-                (.node n%"HowManyLines" «HowManyLines»
-                  (.node n%"GaussianBlur" «GaussianBlur» .leaf .leaf)
-                  (.node n%"IntendedPath" «IntendedPath» .leaf .leaf))))
-            (.node n%"The2DMatrixOf" «The2DMatrixOf»
-              (.node n%"FixTheAlphaOf" «FixTheAlphaOf»
-                (.node n%"CopyOfABitmap" «CopyOfABitmap»
-                  (.node n%"AnImageFileOf" «AnImageFileOf» .leaf .leaf)
-                  (.node n%"FillTheBitmap" «FillTheBitmap» .leaf .leaf))
-                (.node n%"PlaceANewStop" «PlaceANewStop»
-                  (.node n%"HasNoSubpaths" «HasNoSubpaths» .leaf .leaf)
-                  (.node n%"SortedNumbers" «SortedNumbers» .leaf .leaf)))
-              (.node n%"WithEachColor" «WithEachColor»
-                (.node n%"TheSubpathsOf" «TheSubpathsOf»
-                  (.node n%"TheColorAlong" «TheColorAlong» .leaf .leaf)
-                  (.node n%"TheUnitVector" «TheUnitVector» .leaf .leaf))
-                (.node n%"ATimesTheAlpha" «ATimesTheAlpha»
-                  (.node n%"new ImageData" «new ImageData» .leaf .leaf)
-                  (.node n%"AddTheSubpaths" «AddTheSubpaths» .leaf .leaf))))))
-        (.node n%"TheDimensionsOf" «TheDimensionsOf»
-          (.node n%"ThePointBeside" «ThePointBeside»
-            (.node n%"ScaledAtALevel" «ScaledAtALevel»
-              (.node n%"LinearFunction" «LinearFunction»
-                (.node n%"InitialLineCap" «InitialLineCap»
-                  (.node n%"ClearThePixels" «ClearThePixels» .leaf .leaf)
-                  (.node n%"InitialSpacing" «InitialSpacing» .leaf .leaf))
-                (.node n%"NewAnchorPoint" «NewAnchorPoint»
-                  (.node n%"MixedByThePart" «MixedByThePart» .leaf .leaf)
-                  (.node n%"Path2D.addPath" «Path2D.addPath» .leaf .leaf)))
-              (.node n%"TheLastPointOf" «TheLastPointOf»
-                (.node n%"TheInlineBoxOf" «TheInlineBoxOf»
-                  (.node n%"TheEllipseWith" «TheEllipseWith» .leaf .leaf)
-                  (.node n%"TheKernelOfAll" «TheKernelOfAll» .leaf .leaf))
-                (.node n%"ThePlaceBefore" «ThePlaceBefore»
-                  (.node n%"ThePartOfALine" «ThePartOfALine» .leaf .leaf)
-                  (.node n%"ThePointBefore" «ThePointBefore» .leaf .leaf))))
-            (.node n%"InitialLanguage" «InitialLanguage»
-              (.node n%"AreShadowsDrawn" «AreShadowsDrawn»
-                (.node n%"initial Path2D" «initial Path2D»
-                  (.node n%"TheSourceWidth" «TheSourceWidth» .leaf .leaf)
-                  (.node n%"ANewDOMMatrixOf" «ANewDOMMatrixOf» .leaf .leaf))
-                (.node n%"FromLeftToRight" «FromLeftToRight»
-                  (.node n%"CanvasPath.rect" «CanvasPath.rect» .leaf .leaf)
-                  (.node n%"InitialDashList" «InitialDashList» .leaf .leaf)))
-              (.node n%"ResizeTheBitmap" «ResizeTheBitmap»
-                (.node n%"IsInsideByTurns" «IsInsideByTurns»
-                  (.node n%"InitialLineJoin" «InitialLineJoin» .leaf .leaf)
-                  (.node n%"IsInsideThePath" «IsInsideThePath» .leaf .leaf))
-                (.node n%"ScaledToTheSize" «ScaledToTheSize»
-                  (.node n%"ScaledPixelated" «ScaledPixelated» .leaf .leaf)
-                  (.node n%"TheColorBetween" «TheColorBetween» .leaf .leaf)))))
-          (.node n%"IsNotOriginClean" «IsNotOriginClean»
-            (.node n%"WhereLinesCross" «WhereLinesCross»
-              (.node n%"TheSourceHeight" «TheSourceHeight»
-                (.node n%"TheLinesBetween" «TheLinesBetween»
-                  (.node n%"TheFontSourceOf" «TheFontSourceOf» .leaf .leaf)
-                  (.node n%"ThePointsAround" «ThePointsAround» .leaf .leaf))
-                (.node n%"TransformedPath" «TransformedPath»
-                  (.node n%"TheSquareRootOf" «TheSquareRootOf» .leaf .leaf)
-                  (.node n%"WeakReferenceTo" «WeakReferenceTo» .leaf .leaf)))
-              (.node n%"CanvasState.save" «CanvasState.save»
-                (.node n%"AnInfiniteBitmap" «AnInfiniteBitmap»
-                  (.node n%"ANewOutputBitmap" «ANewOutputBitmap» .leaf .leaf)
-                  (.node n%"CanvasPath.arcTo" «CanvasPath.arcTo» .leaf .leaf))
-                (.node n%"InitialTextAlign" «InitialTextAlign»
-                  (.node n%"InitialDirection" «InitialDirection» .leaf .leaf)
-                  (.node n%"IsFullyDecodable" «IsFullyDecodable» .leaf .leaf))))
-            (.node n%"TransformedPoint" «TransformedPoint»
-              (.node n%"TheContextModeOf" «TheContextModeOf»
-                (.node n%"NewCanvasPattern" «NewCanvasPattern»
-                  (.node n%"IsOutsideThePath" «IsOutsideThePath» .leaf .leaf)
-                  (.node n%"ScaledBilinearly" «ScaledBilinearly» .leaf .leaf))
+                  (.node n%"TaskQueueOf" «TaskQueueOf» .leaf .leaf)))
+              (.node n%"WithAHeight" «WithAHeight»
+                (.node n%"ThePixelsOf" «ThePixelsOf»
+                  (.node n%"TheHeightAt" «TheHeightAt» .leaf .leaf)
+                  (.node n%"TheShadowOf" «TheShadowOf» .leaf .leaf))
+                (.node n%"ALineThrough" «ALineThrough»
+                  (.node n%"a new agent" «a new agent» .leaf .leaf)
+                  (.node n%"GaussianBlur" «GaussianBlur» .leaf .leaf))))
+            (.node n%"PlaceANewStop" «PlaceANewStop»
+              (.node n%"FillTheBitmap" «FillTheBitmap»
+                (.node n%"AnImageFileOf" «AnImageFileOf»
+                  (.node n%"TheLinesNear" «TheLinesNear»
+                    (.node n%"IntendedPath" «IntendedPath» .leaf .leaf) .leaf)
+                  (.node n%"CopyOfABitmap" «CopyOfABitmap» .leaf .leaf))
+                (.node n%"HasAMicrotask" «HasAMicrotask»
+                  (.node n%"FixTheAlphaOf" «FixTheAlphaOf» .leaf .leaf)
+                  (.node n%"HasNoSubpaths" «HasNoSubpaths» .leaf .leaf)))
+              (.node n%"TheColorAlong" «TheColorAlong»
+                (.node n%"SortedNumbers" «SortedNumbers»
+                  (.node n%"RelevantAgent" «RelevantAgent» .leaf .leaf)
+                  (.node n%"The2DMatrixOf" «The2DMatrixOf» .leaf .leaf))
+                (.node n%"TheUnitVector" «TheUnitVector»
+                  (.node n%"TheSubpathsOf" «TheSubpathsOf» .leaf .leaf)
+                  (.node n%"WithEachColor" «WithEachColor» .leaf .leaf))))))
+        (.node n%"ScaledToTheSize" «ScaledToTheSize»
+          (.node n%"ThePlaceBefore" «ThePlaceBefore»
+            (.node n%"MixedByThePart" «MixedByThePart»
+              (.node n%"GlobalObjectOf" «GlobalObjectOf»
+                (.node n%"CanvasPath.arc" «CanvasPath.arc»
+                  (.node n%"AddTheSubpaths" «AddTheSubpaths»
+                    (.node n%"ATimesTheAlpha" «ATimesTheAlpha» .leaf .leaf) .leaf)
+                  (.node n%"ClearThePixels" «ClearThePixels» .leaf .leaf))
+                (.node n%"InitialSpacing" «InitialSpacing»
+                  (.node n%"InitialLineCap" «InitialLineCap» .leaf .leaf)
+                  (.node n%"LinearFunction" «LinearFunction» .leaf .leaf)))
+              (.node n%"TheInlineBoxOf" «TheInlineBoxOf»
+                (.node n%"ScaledAtALevel" «ScaledAtALevel»
+                  (.node n%"Path2D.addPath" «Path2D.addPath»
+                    (.node n%"NewAnchorPoint" «NewAnchorPoint» .leaf .leaf) .leaf)
+                  (.node n%"TheEllipseWith" «TheEllipseWith» .leaf .leaf))
+                (.node n%"TheLastPointOf" «TheLastPointOf»
+                  (.node n%"TheKernelOfAll" «TheKernelOfAll» .leaf .leaf)
+                  (.node n%"ThePartOfALine" «ThePartOfALine» .leaf .leaf))))
+            (.node n%"InitialDashList" «InitialDashList»
+              (.node n%"ANewDOMMatrixOf" «ANewDOMMatrixOf»
+                (.node n%"TheSourceWidth" «TheSourceWidth»
+                  (.node n%"ThePointBeside" «ThePointBeside»
+                    (.node n%"ThePointBefore" «ThePointBefore» .leaf .leaf) .leaf)
+                  (.node n%"initial Path2D" «initial Path2D» .leaf .leaf))
+                (.node n%"CanvasPath.rect" «CanvasPath.rect»
+                  (.node n%"AreShadowsDrawn" «AreShadowsDrawn» .leaf .leaf)
+                  (.node n%"FromLeftToRight" «FromLeftToRight» .leaf .leaf)))
+              (.node n%"IsInsideThePath" «IsInsideThePath»
+                (.node n%"InitialLineJoin" «InitialLineJoin»
+                  (.node n%"InitialLanguage" «InitialLanguage» .leaf .leaf)
+                  (.node n%"IsInsideByTurns" «IsInsideByTurns» .leaf .leaf))
+                (.node n%"ResizeTheBitmap" «ResizeTheBitmap»
+                  (.node n%"QueueAMicrotask" «QueueAMicrotask» .leaf .leaf)
+                  (.node n%"ScaledPixelated" «ScaledPixelated» .leaf .leaf)))))
+          (.node n%"IsASecureContext" «IsASecureContext»
+            (.node n%"WeakReferenceTo" «WeakReferenceTo»
+              (.node n%"ThePointsAround" «ThePointsAround»
+                (.node n%"TheFontSourceOf" «TheFontSourceOf»
+                  (.node n%"TheDimensionsOf" «TheDimensionsOf»
+                    (.node n%"TheColorBetween" «TheColorBetween» .leaf .leaf) .leaf)
+                  (.node n%"TheLinesBetween" «TheLinesBetween» .leaf .leaf))
+                (.node n%"TheSquareRootOf" «TheSquareRootOf»
+                  (.node n%"TheSourceHeight" «TheSourceHeight» .leaf .leaf)
+                  (.node n%"TransformedPath" «TransformedPath» .leaf .leaf)))
+              (.node n%"CanvasPath.arcTo" «CanvasPath.arcTo»
+                (.node n%"ANewOutputBitmap" «ANewOutputBitmap»
+                  (.node n%"WhereLinesCross" «WhereLinesCross» .leaf .leaf)
+                  (.node n%"AnInfiniteBitmap" «AnInfiniteBitmap» .leaf .leaf))
+                (.node n%"InitialDirection" «InitialDirection»
+                  (.node n%"CanvasState.save" «CanvasState.save» .leaf .leaf)
+                  (.node n%"InitialTextAlign" «InitialTextAlign» .leaf .leaf))))
+            (.node n%"TheContextModeOf" «TheContextModeOf»
+              (.node n%"NewCanvasPattern" «NewCanvasPattern»
+                (.node n%"IsNotOriginClean" «IsNotOriginClean»
+                  (.node n%"IsFullyDecodable" «IsFullyDecodable»
+                    (.node n%"IsAnOpaqueOrigin" «IsAnOpaqueOrigin» .leaf .leaf) .leaf)
+                  (.node n%"IsOutsideThePath" «IsOutsideThePath» .leaf .leaf))
+                (.node n%"SameOriginDomain" «SameOriginDomain»
+                  (.node n%"QueueAGlobalTask" «QueueAGlobalTask» .leaf .leaf)
+                  (.node n%"ScaledBilinearly" «ScaledBilinearly» .leaf .leaf)))
+              (.node n%"TransformedPoint" «TransformedPoint»
                 (.node n%"TheSourceImageOf" «TheSourceImageOf»
                   (.node n%"TheLastSubpathOf" «TheLastSubpathOf» .leaf .leaf)
-                  (.node n%"TheStoredColorAt" «TheStoredColorAt» .leaf .leaf)))
-              (.node n%"CanvasState.reset" «CanvasState.reset»
-                (.node n%"CanvasPath.lineTo" «CanvasPath.lineTo»
-                  (.node n%"AddTheJoinBetween" «AddTheJoinBetween» .leaf .leaf)
-                  (.node n%"CanvasPath.moveTo" «CanvasPath.moveTo» .leaf .leaf))
-                (.node n%"DrawFocusIfNeeded" «DrawFocusIfNeeded»
-                  (.node n%"CopyOfTheSubpaths" «CopyOfTheSubpaths» .leaf .leaf)
-                  (.node n%"ImageBitmap.close" «ImageBitmap.close» .leaf .leaf)))))))
-      (.node n%"AreOnOneStraightLine" «AreOnOneStraightLine»
-        (.node n%"NewBlankBitmapLike" «NewBlankBitmapLike»
-          (.node n%"ThePixelOfACopyAt" «ThePixelOfACopyAt»
-            (.node n%"TheColorOnTheCone" «TheColorOnTheCone»
-              (.node n%"SetThePixelValues" «SetThePixelValues»
-                (.node n%"PaintTheRectangle" «PaintTheRectangle»
-                  (.node n%"InitialShadowBlur" «InitialShadowBlur»
-                    (.node n%"InitialMiterLimit" «InitialMiterLimit» .leaf .leaf) .leaf)
-                  (.node n%"SetTheColorTypeOf" «SetTheColorTypeOf» .leaf .leaf))
-                (.node n%"TheBlurredAlphaAt" «TheBlurredAlphaAt»
-                  (.node n%"TheBitmapAsStored" «TheBitmapAsStored» .leaf .leaf)
-                  (.node n%"TheColorOfACopyAt" «TheColorOfACopyAt» .leaf .leaf)))
-              (.node n%"TheImageOnABitmap" «TheImageOnABitmap»
-                (.node n%"TheDefaultImageOf" «TheDefaultImageOf»
-                  (.node n%"TheComputedFontOf" «TheComputedFontOf» .leaf .leaf)
-                  (.node n%"TheDrawingStateOf" «TheDrawingStateOf» .leaf .leaf))
-                (.node n%"TheNearestPixelTo" «TheNearestPixelTo»
-                  (.node n%"TheLineOfASegment" «TheLineOfASegment» .leaf .leaf)
-                  (.node n%"TheNumericValueOf" «TheNumericValueOf» .leaf .leaf))))
-            (.node n%"AsAddedToThePathOf" «AsAddedToThePathOf»
-              (.node n%"TransformedBitmap" «TransformedBitmap»
-                (.node n%"TheShapeOnABitmap" «TheShapeOnABitmap»
-                  (.node n%"ThePointOfALineAt" «ThePointOfALineAt» .leaf .leaf)
-                  (.node n%"TheWidthOfACanvas" «TheWidthOfACanvas» .leaf .leaf))
-                (.node n%"WithTheLeastFirst" «WithTheLeastFirst»
-                  (.node n%"TransformedPoints" «TransformedPoints» .leaf .leaf)
-                  (.node n%"AddASubpathOfLines" «AddASubpathOfLines» .leaf .leaf)))
-              (.node n%"InitialCanvasState" «InitialCanvasState»
-                (.node n%"EllipseMethodSteps" «EllipseMethodSteps»
-                  (.node n%"CanvasPath.ellipse" «CanvasPath.ellipse» .leaf .leaf)
-                  (.node n%"InfiniteBitmapWith" «InfiniteBitmapWith» .leaf .leaf))
-                (.node n%"InitialFontStretch" «InitialFontStretch»
-                  (.node n%"InitialFontKerning" «InitialFontKerning» .leaf .leaf)
-                  (.node n%"IsPointInPathSteps" «IsPointInPathSteps» .leaf .leaf)))))
-          (.node n%"CreateAnImageBitmap" «CreateAnImageBitmap»
-            (.node n%"TransformedSegment" «TransformedSegment»
-              (.node n%"TheColorOfAStyleAt" «TheColorOfAStyleAt»
-                (.node n%"SetTheDrawingState" «SetTheDrawingState»
-                  (.node n%"PaintAShapeOrImage" «PaintAShapeOrImage» .leaf .leaf)
-                  (.node n%"TheBilinearColorAt" «TheBilinearColorAt» .leaf .leaf))
-                (.node n%"TheLevelOfAQuality" «TheLevelOfAQuality»
-                  (.node n%"TheHeightOfACanvas" «TheHeightOfACanvas» .leaf .leaf)
-                  (.node n%"TheTopOfTheEmBoxOf" «TheTopOfTheEmBoxOf» .leaf .leaf)))
-              (.node n%"CanvasDrawPath.fill" «CanvasDrawPath.fill»
-                (.node n%"get ImageData.data" «get ImageData.data»
-                  (.node n%"WhereTwoLinesCross" «WhereTwoLinesCross» .leaf .leaf)
-                  (.node n%"CanvasDrawPath.clip" «CanvasDrawPath.clip» .leaf .leaf))
-                (.node n%"CanvasState.restore" «CanvasState.restore»
-                  (.node n%"CanvasRect.fillRect" «CanvasRect.fillRect» .leaf .leaf)
-                  (.node n%"CanvasText.fillText" «CanvasText.fillText» .leaf .leaf))))
-            (.node n%"TheRectangleAsAPath" «TheRectangleAsAPath»
-              (.node n%"TheAlphaComponentOf" «TheAlphaComponentOf»
-                (.node n%"InitialTextBaseline" «InitialTextBaseline»
-                  (.node n%"DrawAStraightLineTo" «DrawAStraightLineTo» .leaf .leaf)
-                  (.node n%"SetBitmapDimensions" «SetBitmapDimensions» .leaf .leaf))
-                (.node n%"TheFormatForTheType" «TheFormatForTheType»
-                  (.node n%"TheColorOfARegionAt" «TheColorOfARegionAt» .leaf .leaf)
-                  (.node n%"TheLargestStretchOf" «TheLargestStretchOf» .leaf .leaf)))
-              (.node n%"initial ImageBitmap" «initial ImageBitmap»
-                (.node n%"TheWidthOfTheBitmap" «TheWidthOfTheBitmap»
-                  (.node n%"TheStyleToPaintWith" «TheStyleToPaintWith» .leaf .leaf)
-                  (.node n%"get ImageData.width" «get ImageData.width» .leaf .leaf))
-                (.node n%"AddTheArcOfAnEllipse" «AddTheArcOfAnEllipse»
-                  (.node n%"new OffscreenCanvas" «new OffscreenCanvas» .leaf .leaf)
-                  (.node n%"AddTheAreaSweptAlong" «AddTheAreaSweptAlong» .leaf .leaf))))))
-        (.node n%"InitialLineDashOffset" «InitialLineDashOffset»
-          (.node n%"TheHeightOfTheBitmap" «TheHeightOfTheBitmap»
-            (.node n%"IsPointInStrokeSteps" «IsPointInStrokeSteps»
-              (.node n%"InitialCanvasFilters" «InitialCanvasFilters»
-                (.node n%"CanvasPath.roundRect" «CanvasPath.roundRect»
-                  (.node n%"CanvasPath.closePath" «CanvasPath.closePath» .leaf .leaf)
-                  (.node n%"CanvasRect.clearRect" «CanvasRect.clearRect» .leaf .leaf))
-                (.node n%"InitialTextRendering" «InitialTextRendering»
-                  (.node n%"InitialShadowOffsets" «InitialShadowOffsets» .leaf .leaf)
-                  (.node n%"IsAnHTMLElementNamed" «IsAnHTMLElementNamed» .leaf .leaf)))
-              (.node n%"TheCanvasAttributeOf" «TheCanvasAttributeOf»
-                (.node n%"PremultipliedByAlpha" «PremultipliedByAlpha»
-                  (.node n%"PaintARadialGradient" «PaintARadialGradient» .leaf .leaf)
-                  (.node n%"ResetTheDrawingState" «ResetTheDrawingState» .leaf .leaf))
-                (.node n%"TheEccentricCircleOf" «TheEccentricCircleOf»
-                  (.node n%"TheContentsOfACanvas" «TheContentsOfACanvas» .leaf .leaf)
-                  (.node n%"TheFallbackContentOf" «TheFallbackContentOf» .leaf .leaf))))
-            (.node n%"CanvasRect.strokeRect" «CanvasRect.strokeRect»
-              (.node n%"TheSizeThatIsDrawnOf" «TheSizeThatIsDrawnOf»
-                (.node n%"TheProductsOfWeights" «TheProductsOfWeights»
-                  (.node n%"TheProductOfMatrices" «TheProductOfMatrices» .leaf .leaf)
-                  (.node n%"TheResultOfTheFilter" «TheResultOfTheFilter» .leaf .leaf))
-                (.node n%"get ImageData.height" «get ImageData.height»
-                  (.node n%"TransformTheSubpaths" «TransformTheSubpaths» .leaf .leaf)
-                  (.node n%"CanvasDrawPath.stroke" «CanvasDrawPath.stroke» .leaf .leaf)))
-              (.node n%"DrawTheArcOfACornerTo" «DrawTheArcOfACornerTo»
-                (.node n%"CanvasTransform.scale" «CanvasTransform.scale»
-                  (.node n%"CanvasText.strokeText" «CanvasText.strokeText» .leaf .leaf)
-                  (.node n%"CopyTheAlphaComponent" «CopyTheAlphaComponent» .leaf .leaf))
-                (.node n%"InitialCanvasSettings" «InitialCanvasSettings»
-                  (.node n%"EnsureThereIsASubpath" «EnsureThereIsASubpath» .leaf .leaf)
-                  (.node n%"InitialClippingRegion" «InitialClippingRegion» .leaf .leaf)))))
-          (.node n%"TheMatrixAfterScaling" «TheMatrixAfterScaling»
-            (.node n%"TheCSSConicGradientOf" «TheCSSConicGradientOf»
-              (.node n%"SupportsColorProfiles" «SupportsColorProfiles»
-                (.node n%"SetTheBitmapOfACanvas" «SetTheBitmapOfACanvas»
-                  (.node n%"PlaceCopiesOfTheImage" «PlaceCopiesOfTheImage» .leaf .leaf)
-                  (.node n%"SetTheColorComponents" «SetTheColorComponents» .leaf .leaf))
-                (.node n%"TheBitmapOfANewObject" «TheBitmapOfANewObject»
-                  (.node n%"TheBitDepthForTheFile" «TheBitDepthForTheFile» .leaf .leaf)
-                  (.node n%"TheBottomOfTheEmBoxOf" «TheBottomOfTheEmBoxOf» .leaf .leaf)))
-              (.node n%"TheContextReturnedFor" «TheContextReturnedFor»
-                (.node n%"TheColorOfAGradientAt" «TheColorOfAGradientAt»
-                  (.node n%"TheColorBetweenPixels" «TheColorBetweenPixels» .leaf .leaf)
-                  (.node n%"TheColorOfTheElements" «TheColorOfTheElements» .leaf .leaf))
-                (.node n%"TheHeightsOfTheStrips" «TheHeightsOfTheStrips»
-                  (.node n%"TheDestinationAsAPath" «TheDestinationAsAPath» .leaf .leaf)
-                  (.node n%"TheLengthOfTheLinesOf" «TheLengthOfTheLinesOf» .leaf .leaf))))
-            (.node n%"CanvasText.measureText" «CanvasText.measureText»
-              (.node n%"TheSourceDimensionsOf" «TheSourceDimensionsOf»
-                (.node n%"ThePathOfTheRectangle" «ThePathOfTheRectangle»
-                  (.node n%"ThePartOfAStripInside" «ThePartOfAStripInside» .leaf .leaf)
-                  (.node n%"ThePixelOfAnImageData" «ThePixelOfAnImageData» .leaf .leaf))
-                (.node n%"get ImageBitmap.width" «get ImageBitmap.width»
-                  (.node n%"WhatACanvasRepresents" «WhatACanvasRepresents» .leaf .leaf)
-                  (.node n%"initial CanvasPattern" «initial CanvasPattern» .leaf .leaf)))
-              (.node n%"EmptyTheListOfSubpaths" «EmptyTheListOfSubpaths»
-                (.node n%"ConvertToPremultiplied" «ConvertToPremultiplied»
-                  (.node n%"CanvasTransform.rotate" «CanvasTransform.rotate» .leaf .leaf)
-                  (.node n%"ConvertedToAColorSpace" «ConvertedToAColorSpace» .leaf .leaf))
-                (.node n%"InitialFontVariantCaps" «InitialFontVariantCaps»
-                  (.node n%"InitialCanvasTransform" «InitialCanvasTransform» .leaf .leaf)
-                  (.node n%"MarkTheSubpathAsClosed" «MarkTheSubpathAsClosed» .leaf .leaf))))))))
-    (.node n%"TheEdgeOfTheAreaThatALineSweeps" «TheEdgeOfTheAreaThatALineSweeps»
-      (.node n%"WhenTheSizeOfACanvasIsSet" «WhenTheSizeOfACanvasIsSet»
-        (.node n%"HTMLCanvasElement.toBlob" «HTMLCanvasElement.toBlob»
-          (.node n%"TheColorOfFloatElements" «TheColorOfFloatElements»
-            (.node n%"TheWidthOfTheRectangle" «TheWidthOfTheRectangle»
-              (.node n%"TheLastPointOfASubpath" «TheLastPointOfASubpath»
-                (.node n%"TheCrossingsOfARayFrom" «TheCrossingsOfARayFrom»
-                  (.node n%"TheCoordinateLineAlong" «TheCoordinateLineAlong»
-                    (.node n%"TheColorAtTheSamePoint" «TheColorAtTheSamePoint» .leaf .leaf) .leaf)
-                  (.node n%"TheFontFacesToDrawWith" «TheFontFacesToDrawWith» .leaf .leaf))
-                (.node n%"ThePointWithoutLinesAt" «ThePointWithoutLinesAt»
-                  (.node n%"TheMatrixAfterRotating" «TheMatrixAfterRotating» .leaf .leaf)
-                  (.node n%"TheRectangleOnThePlane" «TheRectangleOnThePlane» .leaf .leaf)))
-              (.node n%"ClearToTransparentBlack" «ClearToTransparentBlack»
-                (.node n%"get ImageBitmap.height" «get ImageBitmap.height»
-                  (.node n%"WithOpenSubpathsClosed" «WithOpenSubpathsClosed» .leaf .leaf)
-                  (.node n%"initial CanvasGradient" «initial CanvasGradient» .leaf .leaf))
+                  (.node n%"TheStoredColorAt" «TheStoredColorAt» .leaf .leaf))
+                (.node n%"AddTheJoinBetween" «AddTheJoinBetween»
+                  (.node n%"a new event loop" «a new event loop» .leaf .leaf)
+                  (.node n%"AppendToTaskQueue" «AppendToTaskQueue» .leaf .leaf)))))))
+      (.node n%"TheStyleToPaintWith" «TheStyleToPaintWith»
+        (.node n%"EllipseMethodSteps" «EllipseMethodSteps»
+          (.node n%"TheComputedFontOf" «TheComputedFontOf»
+            (.node n%"InitialMiterLimit" «InitialMiterLimit»
+              (.node n%"DrawFocusIfNeeded" «DrawFocusIfNeeded»
+                (.node n%"CopyOfTheSubpaths" «CopyOfTheSubpaths»
+                  (.node n%"CanvasState.reset" «CanvasState.reset»
+                    (.node n%"CanvasPath.moveTo" «CanvasPath.moveTo» .leaf .leaf) .leaf)
+                  (.node n%"DequeueAMicrotask" «DequeueAMicrotask» .leaf .leaf))
+                (.node n%"ImageBitmap.close" «ImageBitmap.close»
+                  (.node n%"EnqueueAMicrotask" «EnqueueAMicrotask» .leaf .leaf)
+                  (.node n%"InTheColorSpaceOf" «InTheColorSpaceOf» .leaf .leaf)))
+              (.node n%"TheBitmapAsStored" «TheBitmapAsStored»
+                (.node n%"SetTheColorTypeOf" «SetTheColorTypeOf»
+                  (.node n%"PaintTheRectangle" «PaintTheRectangle»
+                    (.node n%"InitialShadowBlur" «InitialShadowBlur» .leaf .leaf) .leaf)
+                  (.node n%"SetThePixelValues" «SetThePixelValues» .leaf .leaf))
+                (.node n%"TheColorOfACopyAt" «TheColorOfACopyAt»
+                  (.node n%"TheBlurredAlphaAt" «TheBlurredAlphaAt» .leaf .leaf)
+                  (.node n%"TheColorOnTheCone" «TheColorOnTheCone» .leaf .leaf))))
+            (.node n%"TheShapeOnABitmap" «TheShapeOnABitmap»
+              (.node n%"TheNearestPixelTo" «TheNearestPixelTo»
+                (.node n%"TheImageOnABitmap" «TheImageOnABitmap»
+                  (.node n%"TheDrawingStateOf" «TheDrawingStateOf»
+                    (.node n%"TheDefaultImageOf" «TheDefaultImageOf» .leaf .leaf) .leaf)
+                  (.node n%"TheLineOfASegment" «TheLineOfASegment» .leaf .leaf))
+                (.node n%"ThePixelOfACopyAt" «ThePixelOfACopyAt»
+                  (.node n%"TheNumericValueOf" «TheNumericValueOf» .leaf .leaf)
+                  (.node n%"ThePointOfALineAt" «ThePointOfALineAt» .leaf .leaf)))
+              (.node n%"WithTheLeastFirst" «WithTheLeastFirst»
+                (.node n%"TransformedBitmap" «TransformedBitmap»
+                  (.node n%"TheWidthOfACanvas" «TheWidthOfACanvas» .leaf .leaf)
+                  (.node n%"TransformedPoints" «TransformedPoints» .leaf .leaf))
+                (.node n%"AsAddedToThePathOf" «AsAddedToThePathOf»
+                  (.node n%"AddASubpathOfLines" «AddASubpathOfLines» .leaf .leaf)
+                  (.node n%"CanvasPath.ellipse" «CanvasPath.ellipse» .leaf .leaf)))))
+          (.node n%"WhereTwoLinesCross" «WhereTwoLinesCross»
+            (.node n%"QueueAnElementTask" «QueueAnElementTask»
+              (.node n%"IsPointInPathSteps" «IsPointInPathSteps»
+                (.node n%"InitialFontKerning" «InitialFontKerning»
+                  (.node n%"InitialCanvasState" «InitialCanvasState»
+                    (.node n%"InfiniteBitmapWith" «InfiniteBitmapWith» .leaf .leaf) .leaf)
+                  (.node n%"InitialFontStretch" «InitialFontStretch» .leaf .leaf))
+                (.node n%"PaintAShapeOrImage" «PaintAShapeOrImage»
+                  (.node n%"NewBlankBitmapLike" «NewBlankBitmapLike» .leaf .leaf)
+                  (.node n%"PrepareToRunScript" «PrepareToRunScript» .leaf .leaf)))
+              (.node n%"TheHeightOfACanvas" «TheHeightOfACanvas»
+                (.node n%"TheBilinearColorAt" «TheBilinearColorAt»
+                  (.node n%"SetTheDrawingState" «SetTheDrawingState» .leaf .leaf)
+                  (.node n%"TheColorOfAStyleAt" «TheColorOfAStyleAt» .leaf .leaf))
+                (.node n%"TheTopOfTheEmBoxOf" «TheTopOfTheEmBoxOf»
+                  (.node n%"TheLevelOfAQuality" «TheLevelOfAQuality» .leaf .leaf)
+                  (.node n%"TransformedSegment" «TransformedSegment» .leaf .leaf))))
+            (.node n%"InitialTextBaseline" «InitialTextBaseline»
+              (.node n%"CanvasState.restore" «CanvasState.restore»
+                (.node n%"CanvasDrawPath.fill" «CanvasDrawPath.fill»
+                  (.node n%"CanvasDrawPath.clip" «CanvasDrawPath.clip»
+                    (.node n%"get ImageData.data" «get ImageData.data» .leaf .leaf) .leaf)
+                  (.node n%"CanvasRect.fillRect" «CanvasRect.fillRect» .leaf .leaf))
+                (.node n%"CreateAnImageBitmap" «CreateAnImageBitmap»
+                  (.node n%"CanvasText.fillText" «CanvasText.fillText» .leaf .leaf)
+                  (.node n%"DrawAStraightLineTo" «DrawAStraightLineTo» .leaf .leaf)))
+              (.node n%"TheColorOfARegionAt" «TheColorOfARegionAt»
+                (.node n%"SetBitmapDimensions" «SetBitmapDimensions»
+                  (.node n%"IsANonSecureContext" «IsANonSecureContext» .leaf .leaf)
+                  (.node n%"TheAlphaComponentOf" «TheAlphaComponentOf» .leaf .leaf))
+                (.node n%"TheLargestStretchOf" «TheLargestStretchOf»
+                  (.node n%"TheFormatForTheType" «TheFormatForTheType» .leaf .leaf)
+                  (.node n%"TheRectangleAsAPath" «TheRectangleAsAPath» .leaf .leaf))))))
+        (.node n%"CopyTheAlphaComponent" «CopyTheAlphaComponent»
+          (.node n%"PremultipliedByAlpha" «PremultipliedByAlpha»
+            (.node n%"CanvasPath.roundRect" «CanvasPath.roundRect»
+              (.node n%"AddTheArcOfAnEllipse" «AddTheArcOfAnEllipse»
+                (.node n%"initial ImageBitmap" «initial ImageBitmap»
+                  (.node n%"get ImageData.width" «get ImageData.width»
+                    (.node n%"TheWidthOfTheBitmap" «TheWidthOfTheBitmap» .leaf .leaf) .leaf)
+                  (.node n%"new OffscreenCanvas" «new OffscreenCanvas» .leaf .leaf))
+                (.node n%"AreOnOneStraightLine" «AreOnOneStraightLine»
+                  (.node n%"AddTheAreaSweptAlong" «AddTheAreaSweptAlong» .leaf .leaf)
+                  (.node n%"CanvasPath.closePath" «CanvasPath.closePath» .leaf .leaf)))
+              (.node n%"InitialTextRendering" «InitialTextRendering»
+                (.node n%"InitialCanvasFilters" «InitialCanvasFilters»
+                  (.node n%"CanvasRect.clearRect" «CanvasRect.clearRect» .leaf .leaf)
+                  (.node n%"InitialShadowOffsets" «InitialShadowOffsets» .leaf .leaf))
+                (.node n%"IsPointInStrokeSteps" «IsPointInStrokeSteps»
+                  (.node n%"IsAnHTMLElementNamed" «IsAnHTMLElementNamed» .leaf .leaf)
+                  (.node n%"PaintARadialGradient" «PaintARadialGradient» .leaf .leaf))))
+            (.node n%"TheResultOfTheFilter" «TheResultOfTheFilter»
+              (.node n%"TheFallbackContentOf" «TheFallbackContentOf»
+                (.node n%"TheContentsOfACanvas" «TheContentsOfACanvas»
+                  (.node n%"TheCanvasAttributeOf" «TheCanvasAttributeOf»
+                    (.node n%"ResetTheDrawingState" «ResetTheDrawingState» .leaf .leaf) .leaf)
+                  (.node n%"TheEccentricCircleOf" «TheEccentricCircleOf» .leaf .leaf))
+                (.node n%"TheProductOfMatrices" «TheProductOfMatrices»
+                  (.node n%"TheHeightOfTheBitmap" «TheHeightOfTheBitmap» .leaf .leaf)
+                  (.node n%"TheProductsOfWeights" «TheProductsOfWeights» .leaf .leaf)))
+              (.node n%"CanvasDrawPath.stroke" «CanvasDrawPath.stroke»
+                (.node n%"TransformTheSubpaths" «TransformTheSubpaths»
+                  (.node n%"TheSizeThatIsDrawnOf" «TheSizeThatIsDrawnOf» .leaf .leaf)
+                  (.node n%"get ImageData.height" «get ImageData.height» .leaf .leaf))
+                (.node n%"CanvasText.strokeText" «CanvasText.strokeText»
+                  (.node n%"CanvasRect.strokeRect" «CanvasRect.strokeRect» .leaf .leaf)
+                  (.node n%"CanvasTransform.scale" «CanvasTransform.scale» .leaf .leaf)))))
+          (.node n%"TheColorBetweenPixels" «TheColorBetweenPixels»
+            (.node n%"PrepareToRunACallback" «PrepareToRunACallback»
+              (.node n%"InitialClippingRegion" «InitialClippingRegion»
+                (.node n%"EnsureThereIsASubpath" «EnsureThereIsASubpath»
+                  (.node n%"DrawTheArcOfACornerTo" «DrawTheArcOfACornerTo»
+                    (.node n%"CrossOriginProperties" «CrossOriginProperties» .leaf .leaf) .leaf)
+                  (.node n%"InitialCanvasSettings" «InitialCanvasSettings» .leaf .leaf))
+                (.node n%"PerformASecurityCheck" «PerformASecurityCheck»
+                  (.node n%"InitialLineDashOffset" «InitialLineDashOffset» .leaf .leaf)
+                  (.node n%"PlaceCopiesOfTheImage" «PlaceCopiesOfTheImage» .leaf .leaf)))
+              (.node n%"TheBitDepthForTheFile" «TheBitDepthForTheFile»
+                (.node n%"SetTheColorComponents" «SetTheColorComponents»
+                  (.node n%"SetTheBitmapOfACanvas" «SetTheBitmapOfACanvas» .leaf .leaf)
+                  (.node n%"SupportsColorProfiles" «SupportsColorProfiles» .leaf .leaf))
+                (.node n%"TheBottomOfTheEmBoxOf" «TheBottomOfTheEmBoxOf»
+                  (.node n%"TheBitmapOfANewObject" «TheBitmapOfANewObject» .leaf .leaf)
+                  (.node n%"TheCSSConicGradientOf" «TheCSSConicGradientOf» .leaf .leaf))))
+            (.node n%"ThePathOfTheRectangle" «ThePathOfTheRectangle»
+              (.node n%"TheHeightsOfTheStrips" «TheHeightsOfTheStrips»
+                (.node n%"TheContextReturnedFor" «TheContextReturnedFor»
+                  (.node n%"TheColorOfTheElements" «TheColorOfTheElements»
+                    (.node n%"TheColorOfAGradientAt" «TheColorOfAGradientAt» .leaf .leaf) .leaf)
+                  (.node n%"TheDestinationAsAPath" «TheDestinationAsAPath» .leaf .leaf))
+                (.node n%"TheMatrixAfterScaling" «TheMatrixAfterScaling»
+                  (.node n%"TheLengthOfTheLinesOf" «TheLengthOfTheLinesOf» .leaf .leaf)
+                  (.node n%"ThePartOfAStripInside" «ThePartOfAStripInside» .leaf .leaf)))
+              (.node n%"get ImageBitmap.width" «get ImageBitmap.width»
+                (.node n%"TheSourceDimensionsOf" «TheSourceDimensionsOf»
+                  (.node n%"ThePixelOfAnImageData" «ThePixelOfAnImageData» .leaf .leaf)
+                  (.node n%"WhatACanvasRepresents" «WhatACanvasRepresents» .leaf .leaf))
+                (.node n%"CanvasText.measureText" «CanvasText.measureText»
+                  (.node n%"initial CanvasPattern" «initial CanvasPattern» .leaf .leaf)
+                  (.node n%"CanvasTransform.rotate" «CanvasTransform.rotate» .leaf .leaf))))))))
+    (.node n%"PlacedOnATransparentBlackPlane" «PlacedOnATransparentBlackPlane»
+      (.node n%"SerializeTheBitmapAsAFile" «SerializeTheBitmapAsAFile»
+        (.node n%"CanvasDrawPath.beginPath" «CanvasDrawPath.beginPath»
+          (.node n%"initial CanvasGradient" «initial CanvasGradient»
+            (.node n%"TheCrossingsOfARayFrom" «TheCrossingsOfARayFrom»
+              (.node n%"MarkTheSubpathAsClosed" «MarkTheSubpathAsClosed»
+                (.node n%"InitialCanvasTransform" «InitialCanvasTransform»
+                  (.node n%"EmptyTheListOfSubpaths" «EmptyTheListOfSubpaths»
+                    (.node n%"ConvertedToAColorSpace" «ConvertedToAColorSpace» .leaf .leaf) .leaf)
+                  (.node n%"InitialFontVariantCaps" «InitialFontVariantCaps» .leaf .leaf))
+                (.node n%"TheColorAtTheSamePoint" «TheColorAtTheSamePoint»
+                  (.node n%"TheBitmapOfAnImageData" «TheBitmapOfAnImageData» .leaf .leaf)
+                  (.node n%"TheCoordinateLineAlong" «TheCoordinateLineAlong» .leaf .leaf)))
+              (.node n%"TheRectangleOnThePlane" «TheRectangleOnThePlane»
+                (.node n%"TheMatrixAfterRotating" «TheMatrixAfterRotating»
+                  (.node n%"TheLastPointOfASubpath" «TheLastPointOfASubpath»
+                    (.node n%"TheFontFacesToDrawWith" «TheFontFacesToDrawWith» .leaf .leaf) .leaf)
+                  (.node n%"ThePointWithoutLinesAt" «ThePointWithoutLinesAt» .leaf .leaf))
+                (.node n%"WithOpenSubpathsClosed" «WithOpenSubpathsClosed»
+                  (.node n%"TheWidthOfTheRectangle" «TheWidthOfTheRectangle» .leaf .leaf)
+                  (.node n%"get ImageBitmap.height" «get ImageBitmap.height» .leaf .leaf))))
+            (.node n%"ThePaintSourceOfACanvas" «ThePaintSourceOfACanvas»
+              (.node n%"TheColorOfFloatElements" «TheColorOfFloatElements»
                 (.node n%"NotPremultipliedByAlpha" «NotPremultipliedByAlpha»
-                  (.node n%"DrawTheCirclesOfTheCone" «DrawTheCirclesOfTheCone» .leaf .leaf)
-                  (.node n%"TheAngleThatAnArcCovers" «TheAngleThatAnArcCovers» .leaf .leaf))))
-            (.node n%"ThePremultipliedColorAt" «ThePremultipliedColorAt»
-              (.node n%"ThePaintSourceOfACanvas" «ThePaintSourceOfACanvas»
+                  (.node n%"DrawTheCirclesOfTheCone" «DrawTheCirclesOfTheCone»
+                    (.node n%"ClearToTransparentBlack" «ClearToTransparentBlack» .leaf .leaf) .leaf)
+                  (.node n%"TheAngleThatAnArcCovers" «TheAngleThatAnArcCovers» .leaf .leaf))
                 (.node n%"TheFontSizeForTheFilter" «TheFontSizeForTheFilter»
                   (.node n%"TheElementOfATypedArray" «TheElementOfATypedArray» .leaf .leaf)
-                  (.node n%"TheHeightOfTheRectangle" «TheHeightOfTheRectangle» .leaf .leaf))
+                  (.node n%"TheHeightOfTheRectangle" «TheHeightOfTheRectangle» .leaf .leaf)))
+              (.node n%"ThePremultipliedColorAt" «ThePremultipliedColorAt»
                 (.node n%"ThePixelsInTheRectangle" «ThePixelsInTheRectangle»
                   (.node n%"ThePartOfThePixelInside" «ThePartOfThePixelInside» .leaf .leaf)
-                  (.node n%"ThePlaceByAnOrientation" «ThePlaceByAnOrientation» .leaf .leaf)))
-              (.node n%"CanvasDrawPath.beginPath" «CanvasDrawPath.beginPath»
+                  (.node n%"ThePlaceByAnOrientation" «ThePlaceByAnOrientation» .leaf .leaf))
                 (.node n%"initial OffscreenCanvas" «initial OffscreenCanvas»
                   (.node n%"TransparentBlackOutside" «TransparentBlackOutside» .leaf .leaf)
-                  (.node n%"AsShownOnTheOutputDevice" «AsShownOnTheOutputDevice» .leaf .leaf))
-                (.node n%"ConvertFromPremultiplied" «ConvertFromPremultiplied»
-                  (.node n%"CanvasPath.bezierCurveTo" «CanvasPath.bezierCurveTo» .leaf .leaf)
-                  (.node n%"CreateANewSubpathOfLines" «CreateANewSubpathOfLines» .leaf .leaf)))))
-          (.node n%"CanvasDrawImage.drawImage" «CanvasDrawImage.drawImage»
-            (.node n%"TheColorSpaceOfTheDevice" «TheColorSpaceOfTheDevice»
-              (.node n%"PaintTheRegionOfTheImage" «PaintTheRegionOfTheImage»
-                (.node n%"InTheColorSpaceOfTheFile" «InTheColorSpaceOfTheFile»
-                  (.node n%"InTheColorSpaceOfABitmap" «InTheColorSpaceOfABitmap» .leaf .leaf)
-                  (.node n%"InitialCanvasCompositing" «InitialCanvasCompositing» .leaf .leaf))
-                (.node n%"TheBitmapWithoutAContext" «TheBitmapWithoutAContext»
-                  (.node n%"SetThePixelOfAnImageData" «SetThePixelOfAnImageData» .leaf .leaf)
-                  (.node n%"TheColorConvertedBetween" «TheColorConvertedBetween» .leaf .leaf)))
-              (.node n%"get CanvasFilters.filter" «get CanvasFilters.filter»
+                  (.node n%"AsShownOnTheOutputDevice" «AsShownOnTheOutputDevice» .leaf .leaf)))))
+          (.node n%"get CanvasFilters.filter" «get CanvasFilters.filter»
+            (.node n%"SetThePixelOfAnImageData" «SetThePixelOfAnImageData»
+              (.node n%"InTheColorSpaceOfABitmap" «InTheColorSpaceOfABitmap»
+                (.node n%"CreateANewSubpathOfLines" «CreateANewSubpathOfLines»
+                  (.node n%"ConvertFromPremultiplied" «ConvertFromPremultiplied»
+                    (.node n%"CanvasPath.bezierCurveTo" «CanvasPath.bezierCurveTo» .leaf .leaf)
+                    .leaf)
+                  (.node n%"HTMLCanvasElement.toBlob" «HTMLCanvasElement.toBlob» .leaf .leaf))
+                (.node n%"InitialCanvasCompositing" «InitialCanvasCompositing»
+                  (.node n%"InTheColorSpaceOfTheFile" «InTheColorSpaceOfTheFile» .leaf .leaf)
+                  (.node n%"PaintTheRegionOfTheImage" «PaintTheRegionOfTheImage» .leaf .leaf)))
+              (.node n%"TheCurrentSettingsObject" «TheCurrentSettingsObject»
+                (.node n%"TheColorConvertedBetween" «TheColorConvertedBetween»
+                  (.node n%"TheBitmapWithoutAContext" «TheBitmapWithoutAContext» .leaf .leaf)
+                  (.node n%"TheColorSpaceOfTheDevice" «TheColorSpaceOfTheDevice» .leaf .leaf))
                 (.node n%"TheLineOfTheTextBaseline" «TheLineOfTheTextBaseline»
                   (.node n%"TheLevelOfAResizeQuality" «TheLevelOfAResizeQuality» .leaf .leaf)
-                  (.node n%"WhatIsRenderedOfAPattern" «WhatIsRenderedOfAPattern» .leaf .leaf))
-                (.node n%"set CanvasFilters.filter" «set CanvasFilters.filter»
-                  (.node n%"get ImageData.colorSpace" «get ImageData.colorSpace» .leaf .leaf)
-                  (.node n%"AsStoredInTheOutputBitmap" «AsStoredInTheOutputBitmap» .leaf .leaf))))
-            (.node n%"MultiplyTheAlphaComponent" «MultiplyTheAlphaComponent»
-              (.node n%"CompositedOntoOpaqueBlack" «CompositedOntoOpaqueBlack»
-                (.node n%"CanvasTransform.transform" «CanvasTransform.transform»
-                  (.node n%"CanvasState.isContextLost" «CanvasState.isContextLost» .leaf .leaf)
-                  (.node n%"CanvasTransform.translate" «CanvasTransform.translate» .leaf .leaf))
+                  (.node n%"WhatIsRenderedOfAPattern" «WhatIsRenderedOfAPattern» .leaf .leaf))))
+            (.node n%"CompositedOntoOpaqueBlack" «CompositedOntoOpaqueBlack»
+              (.node n%"CanvasState.isContextLost" «CanvasState.isContextLost»
+                (.node n%"AsStoredInTheOutputBitmap" «AsStoredInTheOutputBitmap»
+                  (.node n%"set CanvasFilters.filter" «set CanvasFilters.filter»
+                    (.node n%"get ImageData.colorSpace" «get ImageData.colorSpace» .leaf .leaf)
+                    .leaf)
+                  (.node n%"CanvasDrawImage.drawImage" «CanvasDrawImage.drawImage» .leaf .leaf))
+                (.node n%"CanvasTransform.translate" «CanvasTransform.translate»
+                  (.node n%"CanvasTransform.transform" «CanvasTransform.transform» .leaf .leaf)
+                  (.node n%"CleanUpAfterRunningScript" «CleanUpAfterRunningScript» .leaf .leaf)))
+              (.node n%"MultiplyTheAlphaComponent" «MultiplyTheAlphaComponent»
                 (.node n%"InitialCanvasShadowStyles" «InitialCanvasShadowStyles»
                   (.node n%"FlippedVerticallyAsStored" «FlippedVerticallyAsStored» .leaf .leaf)
-                  (.node n%"IsOutsideByTheEvenOddRule" «IsOutsideByTheEvenOddRule» .leaf .leaf)))
-              (.node n%"SerializeTheBitmapAsAFile" «SerializeTheBitmapAsAFile»
+                  (.node n%"IsOutsideByTheEvenOddRule" «IsOutsideByTheEvenOddRule» .leaf .leaf))
                 (.node n%"PremultipliedAsForDrawing" «PremultipliedAsForDrawing»
                   (.node n%"NewTransparentBlackBitmap" «NewTransparentBlackBitmap» .leaf .leaf)
-                  (.node n%"RepresentsEmbeddedContent" «RepresentsEmbeddedContent» .leaf .leaf))
-                (.node n%"TheInterpolationQualityOf" «TheInterpolationQualityOf»
-                  (.node n%"TheColorWithTheComponents" «TheColorWithTheComponents» .leaf .leaf)
-                  (.node n%"TheMatrixAfterTranslating" «TheMatrixAfterTranslating» .leaf .leaf))))))
-        (.node n%"ANewTypedArrayOnItsOwnBuffer" «ANewTypedArrayOnItsOwnBuffer»
-          (.node n%"get OffscreenCanvas.height" «get OffscreenCanvas.height»
-            (.node n%"OffscreenCanvas.getContext" «OffscreenCanvas.getContext»
-              (.node n%"set OffscreenCanvas.width" «set OffscreenCanvas.width»
-                (.node n%"get OffscreenCanvas.width" «get OffscreenCanvas.width»
-                  (.node n%"get ImageData.pixelFormat" «get ImageData.pixelFormat» .leaf .leaf)
-                  (.node n%"initial HTMLCanvasElement" «initial HTMLCanvasElement» .leaf .leaf))
-                (.node n%"CanvasPattern.setTransform" «CanvasPattern.setTransform»
-                  (.node n%"AnInfiniteBitmapInTheSpace" «AnInfiniteBitmapInTheSpace» .leaf .leaf)
-                  (.node n%"InitialCompositingOperator" «InitialCompositingOperator» .leaf .leaf)))
-              (.node n%"TheFontStyleSourceObjectOf" «TheFontStyleSourceObjectOf»
+                  (.node n%"RepresentsEmbeddedContent" «RepresentsEmbeddedContent» .leaf .leaf))))))
+        (.node n%"TheRegionThatReachesABitmap" «TheRegionThatReachesABitmap»
+          (.node n%"TheFontStyleSourceObjectOf" «TheFontStyleSourceObjectOf»
+            (.node n%"AnInfiniteBitmapInTheSpace" «AnInfiniteBitmapInTheSpace»
+              (.node n%"get ImageData.pixelFormat" «get ImageData.pixelFormat»
+                (.node n%"TheMatrixAfterTranslating" «TheMatrixAfterTranslating»
+                  (.node n%"TheInterpolationQualityOf" «TheInterpolationQualityOf»
+                    (.node n%"TheColorWithTheComponents" «TheColorWithTheComponents» .leaf .leaf)
+                    .leaf)
+                  (.node n%"WhenTheSizeOfACanvasIsSet" «WhenTheSizeOfACanvasIsSet» .leaf .leaf))
+                (.node n%"initial HTMLCanvasElement" «initial HTMLCanvasElement»
+                  (.node n%"get OffscreenCanvas.width" «get OffscreenCanvas.width» .leaf .leaf)
+                  (.node n%"set OffscreenCanvas.width" «set OffscreenCanvas.width» .leaf .leaf)))
+              (.node n%"OffscreenCanvas.getContext" «OffscreenCanvas.getContext»
+                (.node n%"InitialCompositingOperator" «InitialCompositingOperator»
+                  (.node n%"CanvasPattern.setTransform" «CanvasPattern.setTransform» .leaf .leaf)
+                  (.node n%"IsPlatformObjectSameOrigin" «IsPlatformObjectSameOrigin» .leaf .leaf))
                 (.node n%"TheColorOfAFilteredImageAt" «TheColorOfAFilteredImageAt»
                   (.node n%"ScaledByTheNearestNeighbor" «ScaledByTheNearestNeighbor» .leaf .leaf)
-                  (.node n%"TheEndAngleAheadOfTheStart" «TheEndAngleAheadOfTheStart» .leaf .leaf))
+                  (.node n%"TheEndAngleAheadOfTheStart" «TheEndAngleAheadOfTheStart» .leaf .leaf))))
+            (.node n%"CanvasPath.quadraticCurveTo" «CanvasPath.quadraticCurveTo»
+              (.node n%"get OffscreenCanvas.height" «get OffscreenCanvas.height»
                 (.node n%"ThePixelOfAnInfiniteBitmap" «ThePixelOfAnInfiniteBitmap»
-                  (.node n%"ThePartInTheClippingRegion" «ThePartInTheClippingRegion» .leaf .leaf)
-                  (.node n%"TheRectangleWithTheCorners" «TheRectangleWithTheCorners» .leaf .leaf))))
-            (.node n%"NewImageBitmapWithTheDataOf" «NewImageBitmapWithTheDataOf»
-              (.node n%"CanvasPath.quadraticCurveTo" «CanvasPath.quadraticCurveTo»
+                  (.node n%"ThePartInTheClippingRegion" «ThePartInTheClippingRegion»
+                    (.node n%"TheIncumbentSettingsObject" «TheIncumbentSettingsObject» .leaf .leaf)
+                    .leaf)
+                  (.node n%"TheRectangleWithTheCorners" «TheRectangleWithTheCorners» .leaf .leaf))
                 (.node n%"AreTheExternalFiltersLoaded" «AreTheExternalFiltersLoaded»
                   (.node n%"set OffscreenCanvas.height" «set OffscreenCanvas.height» .leaf .leaf)
-                  (.node n%"CanvasGradient.addColorStop" «CanvasGradient.addColorStop» .leaf .leaf))
+                  (.node n%"CanvasGradient.addColorStop" «CanvasGradient.addColorStop» .leaf .leaf)))
+              (.node n%"NewImageBitmapWithTheDataOf" «NewImageBitmapWithTheDataOf»
                 (.node n%"InitialCanvasImageSmoothing" «InitialCanvasImageSmoothing»
                   (.node n%"HTMLCanvasElement.toDataURL" «HTMLCanvasElement.toDataURL» .leaf .leaf)
-                  (.node n%"InitializeAnImageDataObject" «InitializeAnImageDataObject» .leaf .leaf)))
-              (.node n%"TheTextPreparationAlgorithm" «TheTextPreparationAlgorithm»
-                (.node n%"TheIntegerMultipleClosestTo" «TheIntegerMultipleClosestTo»
-                  (.node n%"TheColorThatAGradientPaints" «TheColorThatAGradientPaints» .leaf .leaf)
-                  (.node n%"TheRegionThatReachesABitmap" «TheRegionThatReachesABitmap» .leaf .leaf))
+                  (.node n%"InitializeAnImageDataObject" «InitializeAnImageDataObject» .leaf .leaf))
+                (.node n%"TheColorThatAGradientPaints" «TheColorThatAGradientPaints»
+                  (.node n%"PerformAMicrotaskCheckpoint" «PerformAMicrotaskCheckpoint» .leaf .leaf)
+                  (.node n%"TheIntegerMultipleClosestTo" «TheIntegerMultipleClosestTo» .leaf .leaf)))))
+          (.node n%"CloseTheClosedSubpathsByLines" «CloseTheClosedSubpathsByLines»
+            (.node n%"CanvasTransform.getTransform" «CanvasTransform.getTransform»
+              (.node n%"ANewTypedArrayOnItsOwnBuffer" «ANewTypedArrayOnItsOwnBuffer»
                 (.node n%"get HTMLCanvasElement.width" «get HTMLCanvasElement.width»
-                  (.node n%"WithoutColorSpaceConversion" «WithoutColorSpaceConversion» .leaf .leaf)
-                  (.node n%"set HTMLCanvasElement.width" «set HTMLCanvasElement.width» .leaf .leaf)))))
-          (.node n%"PushTheBitmapToThePlaceholder" «PushTheBitmapToThePlaceholder»
-            (.node n%"ReplaceTheInnerPointsByJoins" «ReplaceTheInnerPointsByJoins»
-              (.node n%"CanvasTransform.getTransform" «CanvasTransform.getTransform»
+                  (.node n%"WithoutColorSpaceConversion" «WithoutColorSpaceConversion»
+                    (.node n%"TheTextPreparationAlgorithm" «TheTextPreparationAlgorithm» .leaf .leaf)
+                    .leaf)
+                  (.node n%"set HTMLCanvasElement.width" «set HTMLCanvasElement.width» .leaf .leaf))
                 (.node n%"CanvasImageData.getImageData" «CanvasImageData.getImageData»
                   (.node n%"CanvasDrawPath.isPointInPath" «CanvasDrawPath.isPointInPath» .leaf .leaf)
-                  (.node n%"CanvasImageData.putImageData" «CanvasImageData.putImageData» .leaf .leaf))
-                (.node n%"HTMLCanvasElement.getContext" «HTMLCanvasElement.getContext»
+                  (.node n%"CanvasImageData.putImageData" «CanvasImageData.putImageData» .leaf .leaf)))
+              (.node n%"InitialImageSmoothingQuality" «InitialImageSmoothingQuality»
+                (.node n%"CleanUpAfterRunningACallback" «CleanUpAfterRunningACallback»
                   (.node n%"CanvasTransform.setTransform" «CanvasTransform.setTransform» .leaf .leaf)
-                  (.node n%"InitialImageSmoothingQuality" «InitialImageSmoothingQuality» .leaf .leaf)))
-              (.node n%"CreateANewSubpathWithThePoint" «CreateANewSubpathWithThePoint»
-                (.node n%"set HTMLCanvasElement.height" «set HTMLCanvasElement.height»
-                  (.node n%"get HTMLCanvasElement.height" «get HTMLCanvasElement.height» .leaf .leaf)
-                  (.node n%"CloseTheClosedSubpathsByLines" «CloseTheClosedSubpathsByLines» .leaf
-                    .leaf))
+                  (.node n%"HTMLCanvasElement.getContext" «HTMLCanvasElement.getContext» .leaf .leaf))
+                (.node n%"get HTMLCanvasElement.height" «get HTMLCanvasElement.height»
+                  (.node n%"ReplaceTheInnerPointsByJoins" «ReplaceTheInnerPointsByJoins» .leaf .leaf)
+                  (.node n%"set HTMLCanvasElement.height" «set HTMLCanvasElement.height» .leaf .leaf))))
+            (.node n%"TheNaturalDimensionsOfACanvas" «TheNaturalDimensionsOfACanvas»
+              (.node n%"OffscreenCanvas.convertToBlob" «OffscreenCanvas.convertToBlob»
                 (.node n%"InitialCanvasFillStrokeStyles" «InitialCanvasFillStrokeStyles»
-                  (.node n%"CutTheLineShortAndPlaceAPoint" «CutTheLineShortAndPlaceAPoint» .leaf
-                    .leaf)
-                  (.node n%"OffscreenCanvas.convertToBlob" «OffscreenCanvas.convertToBlob» .leaf
-                    .leaf))))
-            (.node n%"InitialCanvasPathDrawingStyles" «InitialCanvasPathDrawingStyles»
-              (.node n%"WithOpenSubpathsClosedByALine" «WithOpenSubpathsClosedByALine»
-                (.node n%"The2DContextCreationAlgorithm" «The2DContextCreationAlgorithm»
-                  (.node n%"RemoveTheSubpathsWithoutLines" «RemoveTheSubpathsWithoutLines» .leaf
-                    .leaf)
-                  (.node n%"TheNaturalDimensionsOfACanvas" «TheNaturalDimensionsOfACanvas» .leaf
+                  (.node n%"CutTheLineShortAndPlaceAPoint" «CutTheLineShortAndPlaceAPoint»
+                    (.node n%"CreateANewSubpathWithThePoint" «CreateANewSubpathWithThePoint» .leaf
+                      .leaf) .leaf)
+                  (.node n%"IsAnEnvironmentSettingsObject" «IsAnEnvironmentSettingsObject» .leaf
                     .leaf))
-                (.node n%"CanvasTransform.resetTransform" «CanvasTransform.resetTransform»
-                  (.node n%"CanvasDrawPath.isPointInStroke" «CanvasDrawPath.isPointInStroke» .leaf
+                (.node n%"RemoveTheSubpathsWithoutLines" «RemoveTheSubpathsWithoutLines»
+                  (.node n%"PushTheBitmapToThePlaceholder" «PushTheBitmapToThePlaceholder» .leaf
                     .leaf)
-                  (.node n%"InfiniteTransparentBlackBitmap" «InfiniteTransparentBlackBitmap» .leaf
+                  (.node n%"The2DContextCreationAlgorithm" «The2DContextCreationAlgorithm» .leaf
                     .leaf)))
-              (.node n%"TheColorOfAGradientOnTheBitmap" «TheColorOfAGradientOnTheBitmap»
-                (.node n%"PlacedOnATransparentBlackPlane" «PlacedOnATransparentBlackPlane»
-                  (.node n%"InitialCanvasTextDrawingStyles" «InitialCanvasTextDrawingStyles» .leaf
+              (.node n%"CanvasTransform.resetTransform" «CanvasTransform.resetTransform»
+                (.node n%"the first event loop of agent" «the first event loop of agent»
+                  (.node n%"WithOpenSubpathsClosedByALine" «WithOpenSubpathsClosedByALine» .leaf
                     .leaf)
-                  (.node n%"PruneAllZeroLengthLineSegments" «PruneAllZeroLengthLineSegments» .leaf
+                  (.node n%"CanvasDrawPath.isPointInStroke" «CanvasDrawPath.isPointInStroke» .leaf
                     .leaf))
-                (.node n%"NewOffscreenCanvasWithTheSizeOf" «NewOffscreenCanvasWithTheSizeOf»
-                  (.node n%"CanvasImageData.createImageData" «CanvasImageData.createImageData» .leaf
+                (.node n%"InitialCanvasPathDrawingStyles" «InitialCanvasPathDrawingStyles»
+                  (.node n%"InfiniteTransparentBlackBitmap" «InfiniteTransparentBlackBitmap» .leaf
                     .leaf)
-                  (.node n%"SetThePixelsOfTheDirtyRectangle" «SetThePixelsOfTheDirtyRectangle» .leaf
+                  (.node n%"InitialCanvasTextDrawingStyles" «InitialCanvasTextDrawingStyles» .leaf
                     .leaf)))))))
-      (.node n%"get CanvasTextDrawingStyles.direction" «get CanvasTextDrawingStyles.direction»
-        (.node n%"CanvasSettings.getContextAttributes" «CanvasSettings.getContextAttributes»
-          (.node n%"TheSourceAndDestinationRectangles" «TheSourceAndDestinationRectangles»
-            (.node n%"get CanvasTextDrawingStyles.lang" «get CanvasTextDrawingStyles.lang»
-              (.node n%"FollowTheCanvasRenderingOfWebGPU" «FollowTheCanvasRenderingOfWebGPU»
-                (.node n%"CompositeWithinTheClippingRegion" «CompositeWithinTheClippingRegion»
-                  (.node n%"WithoutAlphaWhereTheTypeHasNone" «WithoutAlphaWhereTheTypeHasNone» .leaf
+      (.node n%"SkipWhenDeterminingIncumbentCounterOf" «SkipWhenDeterminingIncumbentCounterOf»
+        (.node n%"set CanvasShadowStyles.shadowColor" «set CanvasShadowStyles.shadowColor»
+          (.node n%"CutTheLinesAndRemoveWhatIsBetween" «CutTheLinesAndRemoveWhatIsBetween»
+            (.node n%"ConnectTheLastPointByACubicCurve" «ConnectTheLastPointByACubicCurve»
+              (.node n%"SetThePixelsOfTheDirtyRectangle" «SetThePixelsOfTheDirtyRectangle»
+                (.node n%"CanvasImageData.createImageData" «CanvasImageData.createImageData»
+                  (.node n%"TheColorOfAGradientOnTheBitmap" «TheColorOfAGradientOnTheBitmap»
+                    (.node n%"PruneAllZeroLengthLineSegments" «PruneAllZeroLengthLineSegments» .leaf
+                      .leaf) .leaf)
+                  (.node n%"NewOffscreenCanvasWithTheSizeOf" «NewOffscreenCanvasWithTheSizeOf» .leaf
+                    .leaf))
+                (.node n%"WithoutAlphaWhereTheTypeHasNone" «WithoutAlphaWhereTheTypeHasNone»
+                  (.node n%"TheEdgeOfTheAreaThatALineSweeps" «TheEdgeOfTheAreaThatALineSweeps» .leaf
                     .leaf)
-                  (.node n%"ConnectTheLastPointByACubicCurve" «ConnectTheLastPointByACubicCurve»
-                    .leaf .leaf))
+                  (.node n%"CompositeWithinTheClippingRegion" «CompositeWithinTheClippingRegion»
+                    .leaf .leaf)))
+              (.node n%"get CanvasTextDrawingStyles.lang" «get CanvasTextDrawingStyles.lang»
                 (.node n%"TheUserAgentSupportsTheImageType" «TheUserAgentSupportsTheImageType»
                   (.node n%"IsOutsideByTheNonzeroWindingRule" «IsOutsideByTheNonzeroWindingRule»
-                    .leaf .leaf)
+                    (.node n%"FollowTheCanvasRenderingOfWebGPU" «FollowTheCanvasRenderingOfWebGPU»
+                      .leaf .leaf) .leaf)
                   (.node n%"get CanvasTextDrawingStyles.font" «get CanvasTextDrawingStyles.font»
-                    .leaf .leaf)))
-              (.node n%"CutTheLinesAndRemoveWhatIsBetween" «CutTheLinesAndRemoveWhatIsBetween»
+                    .leaf .leaf))
                 (.node n%"set CanvasTextDrawingStyles.font" «set CanvasTextDrawingStyles.font»
                   (.node n%"initial CanvasRenderingContext2D" «initial CanvasRenderingContext2D»
                     .leaf .leaf)
                   (.node n%"set CanvasTextDrawingStyles.lang" «set CanvasTextDrawingStyles.lang»
-                    .leaf .leaf))
-                (.node n%"TheColorOfALinearGradientAtAPoint" «TheColorOfALinearGradientAtAPoint»
-                  (.node n%"DetermineThePointOnAnEllipseSteps" «DetermineThePointOnAnEllipseSteps»
-                    .leaf .leaf)
-                  (.node n%"TheColorOfARadialGradientAtAPoint" «TheColorOfARadialGradientAtAPoint»
                     .leaf .leaf))))
-            (.node n%"ConnectTheLastPointByAStraightLine" «ConnectTheLastPointByAStraightLine»
-              (.node n%"set CanvasCompositing.globalAlpha" «set CanvasCompositing.globalAlpha»
-                (.node n%"get CanvasCompositing.globalAlpha" «get CanvasCompositing.globalAlpha»
-                  (.node n%"TheTransferStepsOfOffscreenCanvas" «TheTransferStepsOfOffscreenCanvas»
-                    .leaf .leaf)
-                  (.node n%"get CanvasShadowStyles.shadowBlur" «get CanvasShadowStyles.shadowBlur»
+            (.node n%"set CanvasShadowStyles.shadowBlur" «set CanvasShadowStyles.shadowBlur»
+              (.node n%"TheTransferStepsOfOffscreenCanvas" «TheTransferStepsOfOffscreenCanvas»
+                (.node n%"TheColorOfARadialGradientAtAPoint" «TheColorOfARadialGradientAtAPoint»
+                  (.node n%"TheColorOfALinearGradientAtAPoint" «TheColorOfALinearGradientAtAPoint»
+                    (.node n%"DetermineThePointOnAnEllipseSteps" «DetermineThePointOnAnEllipseSteps»
+                      .leaf .leaf) .leaf)
+                  (.node n%"TheSourceAndDestinationRectangles" «TheSourceAndDestinationRectangles»
                     .leaf .leaf))
-                (.node n%"AddAStraightLineToTheStartOfTheArc" «AddAStraightLineToTheStartOfTheArc»
-                  (.node n%"set CanvasShadowStyles.shadowBlur" «set CanvasShadowStyles.shadowBlur»
+                (.node n%"get CanvasShadowStyles.shadowBlur" «get CanvasShadowStyles.shadowBlur»
+                  (.node n%"get CanvasCompositing.globalAlpha" «get CanvasCompositing.globalAlpha»
                     .leaf .leaf)
-                  (.node n%"CanvasDrawImage.drawImageWithASize" «CanvasDrawImage.drawImageWithASize»
+                  (.node n%"set CanvasCompositing.globalAlpha" «set CanvasCompositing.globalAlpha»
                     .leaf .leaf)))
-              (.node n%"get CanvasShadowStyles.shadowColor" «get CanvasShadowStyles.shadowColor»
-                (.node n%"InfiniteTransparentBlackBitmapLike" «InfiniteTransparentBlackBitmapLike»
-                  (.node n%"ConvertedToTheColorSpaceForDrawing" «ConvertedToTheColorSpaceForDrawing»
+              (.node n%"ConvertedToTheColorSpaceForDrawing" «ConvertedToTheColorSpaceForDrawing»
+                (.node n%"CanvasDrawImage.drawImageWithASize" «CanvasDrawImage.drawImageWithASize»
+                  (.node n%"AddAStraightLineToTheStartOfTheArc" «AddAStraightLineToTheStartOfTheArc»
                     .leaf .leaf)
-                  (.node n%"ThePerpendicularFromTheMajorAxisTo" «ThePerpendicularFromTheMajorAxisTo»
+                  (.node n%"ConnectTheLastPointByAStraightLine" «ConnectTheLastPointByAStraightLine»
                     .leaf .leaf))
-                (.node n%"CanvasPathDrawingStyles.getLineDash" «CanvasPathDrawingStyles.getLineDash»
-                  (.node n%"set CanvasShadowStyles.shadowColor" «set CanvasShadowStyles.shadowColor»
+                (.node n%"ThePerpendicularFromTheMajorAxisTo" «ThePerpendicularFromTheMajorAxisTo»
+                  (.node n%"InfiniteTransparentBlackBitmapLike" «InfiniteTransparentBlackBitmapLike»
                     .leaf .leaf)
+                  (.node n%"get CanvasShadowStyles.shadowColor" «get CanvasShadowStyles.shadowColor»
+                    .leaf .leaf)))))
+          (.node n%"CanvasFillStrokeStyles.createPattern" «CanvasFillStrokeStyles.createPattern»
+            (.node n%"TopmostScriptHavingExecutionContext" «TopmostScriptHavingExecutionContext»
+              (.node n%"ClearTheImageDataToTransparentBlack" «ClearTheImageDataToTransparentBlack»
+                (.node n%"CanvasSettings.getContextAttributes" «CanvasSettings.getContextAttributes»
                   (.node n%"CanvasPathDrawingStyles.setLineDash"
-                    «CanvasPathDrawingStyles.setLineDash» .leaf .leaf)))))
-          (.node n%"WhereTheChordCrossesTheCircumference" «WhereTheChordCrossesTheCircumference»
-            (.node n%"get CanvasRenderingContext2D.canvas" «get CanvasRenderingContext2D.canvas»
-              (.node n%"TheColorOfACSSConicGradientAtAPoint" «TheColorOfACSSConicGradientAtAPoint»
-                (.node n%"ClearTheImageDataToTransparentBlack" «ClearTheImageDataToTransparentBlack»
+                    «CanvasPathDrawingStyles.setLineDash»
+                    (.node n%"CanvasPathDrawingStyles.getLineDash"
+                      «CanvasPathDrawingStyles.getLineDash» .leaf .leaf) .leaf)
                   (.node n%"CheckTheUsabilityOfTheImageArgument"
-                    «CheckTheUsabilityOfTheImageArgument» .leaf .leaf)
+                    «CheckTheUsabilityOfTheImageArgument» .leaf .leaf))
+                (.node n%"TheColorOfACSSConicGradientAtAPoint" «TheColorOfACSSConicGradientAtAPoint»
                   (.node n%"PutPixelsFromAnImageDataOntoABitmap"
-                    «PutPixelsFromAnImageDataOntoABitmap» .leaf .leaf))
-                (.node n%"WhenTheSizeOfAnOffscreenCanvasIsSet" «WhenTheSizeOfAnOffscreenCanvasIsSet»
+                    «PutPixelsFromAnImageDataOntoABitmap» .leaf .leaf)
                   (.node n%"TheLastPointBeforeTheTransformation"
-                    «TheLastPointBeforeTheTransformation» .leaf .leaf)
-                  (.node n%"get CanvasPathDrawingStyles.lineCap"
-                    «get CanvasPathDrawingStyles.lineCap» .leaf .leaf)))
-              (.node n%"CanvasDrawImage.drawImageWithASource" «CanvasDrawImage.drawImageWithASource»
-                (.node n%"new ImageDataOfDomImagedataWithData" «new ImageDataOfDomImagedataWithData»
-                  (.node n%"initial ImageBitmapRenderingContext"
-                    «initial ImageBitmapRenderingContext» .leaf .leaf)
-                  (.node n%"set CanvasPathDrawingStyles.lineCap"
-                    «set CanvasPathDrawingStyles.lineCap» .leaf .leaf))
-                (.node n%"ConnectTheLastPointByAQuadraticCurve"
-                  «ConnectTheLastPointByAQuadraticCurve»
-                  (.node n%"CanvasFillStrokeStyles.createPattern"
-                    «CanvasFillStrokeStyles.createPattern» .leaf .leaf)
+                    «TheLastPointBeforeTheTransformation» .leaf .leaf)))
+              (.node n%"initial ImageBitmapRenderingContext" «initial ImageBitmapRenderingContext»
+                (.node n%"get CanvasPathDrawingStyles.lineCap" «get CanvasPathDrawingStyles.lineCap»
+                  (.node n%"WhenTheSizeOfAnOffscreenCanvasIsSet"
+                    «WhenTheSizeOfAnOffscreenCanvasIsSet» .leaf .leaf)
+                  (.node n%"get CanvasRenderingContext2D.canvas"
+                    «get CanvasRenderingContext2D.canvas» .leaf .leaf))
+                (.node n%"set CanvasPathDrawingStyles.lineCap" «set CanvasPathDrawingStyles.lineCap»
+                  (.node n%"new ImageDataOfDomImagedataWithData"
+                    «new ImageDataOfDomImagedataWithData» .leaf .leaf)
+                  (.node n%"CanvasDrawImage.drawImageWithASource"
+                    «CanvasDrawImage.drawImageWithASource» .leaf .leaf))))
+            (.node n%"set CanvasPathDrawingStyles.lineJoin" «set CanvasPathDrawingStyles.lineJoin»
+              (.node n%"get CanvasPathDrawingStyles.lineJoin" «get CanvasPathDrawingStyles.lineJoin»
+                (.node n%"WhereTheChordCrossesTheCircumference"
+                  «WhereTheChordCrossesTheCircumference»
                   (.node n%"TheImageBitmapInterfaceTransferSteps"
-                    «TheImageBitmapInterfaceTransferSteps» .leaf .leaf))))
-            (.node n%"set CanvasShadowStyles.shadowOffsetY" «set CanvasShadowStyles.shadowOffsetY»
-              (.node n%"get CanvasShadowStyles.shadowOffsetY" «get CanvasShadowStyles.shadowOffsetY»
-                (.node n%"get CanvasPathDrawingStyles.lineJoin"
-                  «get CanvasPathDrawingStyles.lineJoin»
+                    «TheImageBitmapInterfaceTransferSteps»
+                    (.node n%"ConnectTheLastPointByAQuadraticCurve"
+                      «ConnectTheLastPointByAQuadraticCurve» .leaf .leaf) .leaf)
                   (.node n%"get CanvasFillStrokeStyles.fillStyle"
-                    «get CanvasFillStrokeStyles.fillStyle» .leaf .leaf)
+                    «get CanvasFillStrokeStyles.fillStyle» .leaf .leaf))
+                (.node n%"get CanvasShadowStyles.shadowOffsetY"
+                  «get CanvasShadowStyles.shadowOffsetY»
                   (.node n%"get CanvasShadowStyles.shadowOffsetX"
-                    «get CanvasShadowStyles.shadowOffsetX» .leaf .leaf))
-                (.node n%"set CanvasPathDrawingStyles.lineJoin"
-                  «set CanvasPathDrawingStyles.lineJoin»
+                    «get CanvasShadowStyles.shadowOffsetX» .leaf .leaf)
                   (.node n%"set CanvasFillStrokeStyles.fillStyle"
-                    «set CanvasFillStrokeStyles.fillStyle» .leaf .leaf)
+                    «set CanvasFillStrokeStyles.fillStyle» .leaf .leaf)))
+              (.node n%"CanvasUserInterface.drawFocusIfNeeded"
+                «CanvasUserInterface.drawFocusIfNeeded»
+                (.node n%"set CanvasShadowStyles.shadowOffsetY"
+                  «set CanvasShadowStyles.shadowOffsetY»
                   (.node n%"set CanvasShadowStyles.shadowOffsetX"
-                    «set CanvasShadowStyles.shadowOffsetX» .leaf .leaf)))
-              (.node n%"OffscreenCanvas.transferToImageBitmap"
-                «OffscreenCanvas.transferToImageBitmap»
-                (.node n%"CanvasUserInterface.drawFocusIfNeeded"
-                  «CanvasUserInterface.drawFocusIfNeeded»
+                    «set CanvasShadowStyles.shadowOffsetX» .leaf .leaf)
                   (.node n%"AtMostAnImplementationSpecificMaximum"
-                    «AtMostAnImplementationSpecificMaximum» .leaf .leaf)
+                    «AtMostAnImplementationSpecificMaximum» .leaf .leaf))
+                (.node n%"OffscreenCanvas.transferToImageBitmap"
+                  «OffscreenCanvas.transferToImageBitmap»
                   (.node n%"InitializeACanvasSettingsOutputBitmap"
-                    «InitializeACanvasSettingsOutputBitmap» .leaf .leaf))
-                (.node n%"ThePointAtAnAngleFromTheSemiMajorAxis"
-                  «ThePointAtAnAngleFromTheSemiMajorAxis»
+                    «InitializeACanvasSettingsOutputBitmap» .leaf .leaf)
                   (.node n%"SetThePixelsOutsideToTransparentBlack"
-                    «SetThePixelsOutsideToTransparentBlack» .leaf .leaf)
+                    «SetThePixelsOutsideToTransparentBlack» .leaf .leaf))))))
+        (.node n%"initial OffscreenCanvasRenderingContext2D"
+          «initial OffscreenCanvasRenderingContext2D»
+          (.node n%"get CanvasTextDrawingStyles.fontStretch"
+            «get CanvasTextDrawingStyles.fontStretch»
+            (.node n%"TheOffscreen2DContextCreationAlgorithm"
+              «TheOffscreen2DContextCreationAlgorithm»
+              (.node n%"set CanvasPathDrawingStyles.lineWidth"
+                «set CanvasPathDrawingStyles.lineWidth»
+                (.node n%"get CanvasTextDrawingStyles.direction"
+                  «get CanvasTextDrawingStyles.direction»
                   (.node n%"get CanvasPathDrawingStyles.lineWidth"
-                    «get CanvasPathDrawingStyles.lineWidth» .leaf .leaf))))))
-        (.node n%"set CanvasTextDrawingStyles.letterSpacing"
-          «set CanvasTextDrawingStyles.letterSpacing»
-          (.node n%"set CanvasTextDrawingStyles.fontKerning"
-            «set CanvasTextDrawingStyles.fontKerning»
-            (.node n%"get CanvasPathDrawingStyles.miterLimit"
-              «get CanvasPathDrawingStyles.miterLimit»
-              (.node n%"set CanvasTextDrawingStyles.textAlign"
-                «set CanvasTextDrawingStyles.textAlign»
-                (.node n%"set CanvasPathDrawingStyles.lineWidth"
-                  «set CanvasPathDrawingStyles.lineWidth»
+                    «get CanvasPathDrawingStyles.lineWidth»
+                    (.node n%"ThePointAtAnAngleFromTheSemiMajorAxis"
+                      «ThePointAtAnAngleFromTheSemiMajorAxis» .leaf .leaf) .leaf)
                   (.node n%"get CanvasTextDrawingStyles.textAlign"
-                    «get CanvasTextDrawingStyles.textAlign» .leaf .leaf)
+                    «get CanvasTextDrawingStyles.textAlign» .leaf .leaf))
+                (.node n%"set CanvasTextDrawingStyles.textAlign"
+                  «set CanvasTextDrawingStyles.textAlign»
                   (.node n%"set CanvasTextDrawingStyles.direction"
-                    «set CanvasTextDrawingStyles.direction» .leaf .leaf))
-                (.node n%"TheOffscreen2DContextCreationAlgorithm"
-                  «TheOffscreen2DContextCreationAlgorithm»
+                    «set CanvasTextDrawingStyles.direction» .leaf .leaf)
                   (.node n%"TheEventTypeOfAnOffscreenCanvasHandler"
-                    «TheEventTypeOfAnOffscreenCanvasHandler» .leaf .leaf)
+                    «TheEventTypeOfAnOffscreenCanvasHandler» .leaf .leaf)))
+              (.node n%"set CanvasFillStrokeStyles.strokeStyle"
+                «set CanvasFillStrokeStyles.strokeStyle»
+                (.node n%"get CanvasPathDrawingStyles.miterLimit"
+                  «get CanvasPathDrawingStyles.miterLimit»
                   (.node n%"get CanvasFillStrokeStyles.strokeStyle"
-                    «get CanvasFillStrokeStyles.strokeStyle» .leaf .leaf)))
-              (.node n%"TheImageDataInterfaceSerializationSteps"
-                «TheImageDataInterfaceSerializationSteps»
-                (.node n%"set CanvasFillStrokeStyles.strokeStyle"
-                  «set CanvasFillStrokeStyles.strokeStyle»
+                    «get CanvasFillStrokeStyles.strokeStyle» .leaf .leaf)
                   (.node n%"get ImageBitmapRenderingContext.canvas"
-                    «get ImageBitmapRenderingContext.canvas» .leaf .leaf)
+                    «get ImageBitmapRenderingContext.canvas» .leaf .leaf))
+                (.node n%"TheImageDataInterfaceSerializationSteps"
+                  «TheImageDataInterfaceSerializationSteps»
                   (.node n%"set CanvasPathDrawingStyles.miterLimit"
-                    «set CanvasPathDrawingStyles.miterLimit» .leaf .leaf))
-                (.node n%"get CanvasTextDrawingStyles.fontStretch"
-                  «get CanvasTextDrawingStyles.fontStretch»
+                    «set CanvasPathDrawingStyles.miterLimit» .leaf .leaf)
                   (.node n%"get CanvasTextDrawingStyles.fontKerning"
-                    «get CanvasTextDrawingStyles.fontKerning» .leaf .leaf)
-                  (.node n%"get CanvasTextDrawingStyles.wordSpacing"
-                    «get CanvasTextDrawingStyles.wordSpacing» .leaf .leaf))))
-            (.node n%"CanvasDrawPath.fillOfDomContext2dFillPath"
-              «CanvasDrawPath.fillOfDomContext2dFillPath»
-              (.node n%"ConnectToThePreviousPointByAStraightLine"
-                «ConnectToThePreviousPointByAStraightLine»
-                (.node n%"set CanvasTextDrawingStyles.wordSpacing"
-                  «set CanvasTextDrawingStyles.wordSpacing»
-                  (.node n%"set CanvasTextDrawingStyles.fontStretch"
-                    «set CanvasTextDrawingStyles.fontStretch» .leaf .leaf)
-                  (.node n%"AddTheShortestArcBetweenTheTangentPoints"
-                    «AddTheShortestArcBetweenTheTangentPoints» .leaf .leaf))
-                (.node n%"set CanvasTextDrawingStyles.textBaseline"
-                  «set CanvasTextDrawingStyles.textBaseline»
-                  (.node n%"get CanvasTextDrawingStyles.textBaseline"
-                    «get CanvasTextDrawingStyles.textBaseline» .leaf .leaf)
-                  (.node n%"CanvasDrawPath.clipOfDomContext2dClipPath"
-                    «CanvasDrawPath.clipOfDomContext2dClipPath» .leaf .leaf)))
-              (.node n%"TheImageDataInterfaceDeserializationSteps"
-                «TheImageDataInterfaceDeserializationSteps»
-                (.node n%"ResetTheRenderingContextToItsDefaultState"
-                  «ResetTheRenderingContextToItsDefaultState»
-                  (.node n%"CroppedToTheSourceRectangleWithFormatting"
-                    «CroppedToTheSourceRectangleWithFormatting» .leaf .leaf)
-                  (.node n%"TheImageBitmapInterfaceSerializationSteps"
-                    «TheImageBitmapInterfaceSerializationSteps» .leaf .leaf))
-                (.node n%"get CanvasTextDrawingStyles.textRendering"
-                  «get CanvasTextDrawingStyles.textRendering»
-                  (.node n%"get CanvasTextDrawingStyles.letterSpacing"
-                    «get CanvasTextDrawingStyles.letterSpacing» .leaf .leaf)
-                  (.node n%"initial OffscreenCanvasRenderingContext2D"
-                    «initial OffscreenCanvasRenderingContext2D» .leaf .leaf)))))
+                    «get CanvasTextDrawingStyles.fontKerning» .leaf .leaf))))
+            (.node n%"CanvasDrawPath.clipOfDomContext2dClipPath"
+              «CanvasDrawPath.clipOfDomContext2dClipPath»
+              (.node n%"AddTheShortestArcBetweenTheTangentPoints"
+                «AddTheShortestArcBetweenTheTangentPoints»
+                (.node n%"set CanvasTextDrawingStyles.fontStretch"
+                  «set CanvasTextDrawingStyles.fontStretch»
+                  (.node n%"set CanvasTextDrawingStyles.fontKerning"
+                    «set CanvasTextDrawingStyles.fontKerning»
+                    (.node n%"get CanvasTextDrawingStyles.wordSpacing"
+                      «get CanvasTextDrawingStyles.wordSpacing» .leaf .leaf) .leaf)
+                  (.node n%"set CanvasTextDrawingStyles.wordSpacing"
+                    «set CanvasTextDrawingStyles.wordSpacing» .leaf .leaf))
+                (.node n%"get CanvasTextDrawingStyles.textBaseline"
+                  «get CanvasTextDrawingStyles.textBaseline»
+                  (.node n%"ConnectToThePreviousPointByAStraightLine"
+                    «ConnectToThePreviousPointByAStraightLine» .leaf .leaf)
+                  (.node n%"set CanvasTextDrawingStyles.textBaseline"
+                    «set CanvasTextDrawingStyles.textBaseline» .leaf .leaf)))
+              (.node n%"TheImageBitmapInterfaceSerializationSteps"
+                «TheImageBitmapInterfaceSerializationSteps»
+                (.node n%"CroppedToTheSourceRectangleWithFormatting"
+                  «CroppedToTheSourceRectangleWithFormatting»
+                  (.node n%"CanvasDrawPath.fillOfDomContext2dFillPath"
+                    «CanvasDrawPath.fillOfDomContext2dFillPath» .leaf .leaf)
+                  (.node n%"ResetTheRenderingContextToItsDefaultState"
+                    «ResetTheRenderingContextToItsDefaultState» .leaf .leaf))
+                (.node n%"get CanvasTextDrawingStyles.letterSpacing"
+                  «get CanvasTextDrawingStyles.letterSpacing»
+                  (.node n%"TheImageDataInterfaceDeserializationSteps"
+                    «TheImageDataInterfaceDeserializationSteps» .leaf .leaf)
+                  (.node n%"get CanvasTextDrawingStyles.textRendering"
+                    «get CanvasTextDrawingStyles.textRendering» .leaf .leaf)))))
           (.node n%"SetAnImageBitmapRenderingContextsOutputBitmap"
             «SetAnImageBitmapRenderingContextsOutputBitmap»
             (.node n%"CanvasFillStrokeStyles.createLinearGradient"
@@ -584,7 +627,9 @@ def algs : NameMap Alg :=
                 (.node n%"CanvasFillStrokeStyles.createConicGradient"
                   «CanvasFillStrokeStyles.createConicGradient»
                   (.node n%"set CanvasTextDrawingStyles.textRendering"
-                    «set CanvasTextDrawingStyles.textRendering» .leaf .leaf)
+                    «set CanvasTextDrawingStyles.textRendering»
+                    (.node n%"set CanvasTextDrawingStyles.letterSpacing"
+                      «set CanvasTextDrawingStyles.letterSpacing» .leaf .leaf) .leaf)
                   (.node n%"IsBeingUsedAsRelevantCanvasFallbackContent"
                     «IsBeingUsedAsRelevantCanvasFallbackContent» .leaf .leaf))
                 (.node n%"get CanvasPathDrawingStyles.lineDashOffset"
@@ -607,30 +652,32 @@ def algs : NameMap Alg :=
                     «HTMLCanvasElement.transferControlToOffscreen» .leaf .leaf)
                   (.node n%"CanvasDrawPath.strokeOfDomContext2dStrokePath"
                     «CanvasDrawPath.strokeOfDomContext2dStrokePath» .leaf .leaf))))
-            (.node n%"CanvasImageData.putImageDataWithADirtyRectangle"
-              «CanvasImageData.putImageDataWithADirtyRectangle»
-              (.node n%"get CanvasImageSmoothing.imageSmoothingQuality"
-                «get CanvasImageSmoothing.imageSmoothingQuality»
-                (.node n%"get CanvasCompositing.globalCompositeOperation"
-                  «get CanvasCompositing.globalCompositeOperation»
-                  (.node n%"TheImageBitmapInterfaceTransferReceivingSteps"
-                    «TheImageBitmapInterfaceTransferReceivingSteps» .leaf .leaf)
-                  (.node n%"get CanvasImageSmoothing.imageSmoothingEnabled"
-                    «get CanvasImageSmoothing.imageSmoothingEnabled» .leaf .leaf))
-                (.node n%"set CanvasImageSmoothing.imageSmoothingEnabled"
-                  «set CanvasImageSmoothing.imageSmoothingEnabled»
-                  (.node n%"set CanvasCompositing.globalCompositeOperation"
-                    «set CanvasCompositing.globalCompositeOperation» .leaf .leaf)
-                  (.node n%"set CanvasImageSmoothing.imageSmoothingQuality"
-                    «set CanvasImageSmoothing.imageSmoothingQuality» .leaf .leaf)))
-              (.node n%"CanvasTransform.setTransformOfDomContext2dSettransformMatrix"
-                «CanvasTransform.setTransformOfDomContext2dSettransformMatrix»
-                (.node n%"ImageBitmapRenderingContext.transferFromImageBitmap"
-                  «ImageBitmapRenderingContext.transferFromImageBitmap»
-                  (.node n%"TheImageBitmapRenderingContextCreationAlgorithm"
-                    «TheImageBitmapRenderingContextCreationAlgorithm» .leaf .leaf)
-                  (.node n%"CanvasDrawPath.isPointInPathOfDomContext2dIspointinpathPath"
-                    «CanvasDrawPath.isPointInPathOfDomContext2dIspointinpathPath» .leaf .leaf))
+            (.node n%"TheImageBitmapRenderingContextCreationAlgorithm"
+              «TheImageBitmapRenderingContextCreationAlgorithm»
+              (.node n%"set CanvasCompositing.globalCompositeOperation"
+                «set CanvasCompositing.globalCompositeOperation»
+                (.node n%"get CanvasImageSmoothing.imageSmoothingEnabled"
+                  «get CanvasImageSmoothing.imageSmoothingEnabled»
+                  (.node n%"get CanvasCompositing.globalCompositeOperation"
+                    «get CanvasCompositing.globalCompositeOperation»
+                    (.node n%"TheImageBitmapInterfaceTransferReceivingSteps"
+                      «TheImageBitmapInterfaceTransferReceivingSteps» .leaf .leaf) .leaf)
+                  (.node n%"get CanvasImageSmoothing.imageSmoothingQuality"
+                    «get CanvasImageSmoothing.imageSmoothingQuality» .leaf .leaf))
+                (.node n%"set CanvasImageSmoothing.imageSmoothingQuality"
+                  «set CanvasImageSmoothing.imageSmoothingQuality»
+                  (.node n%"set CanvasImageSmoothing.imageSmoothingEnabled"
+                    «set CanvasImageSmoothing.imageSmoothingEnabled» .leaf .leaf)
+                  (.node n%"CanvasImageData.putImageDataWithADirtyRectangle"
+                    «CanvasImageData.putImageDataWithADirtyRectangle» .leaf .leaf)))
+              (.node n%"the first backup incumbent settings object stack of event loop"
+                «the first backup incumbent settings object stack of event loop»
+                (.node n%"CanvasDrawPath.isPointInPathOfDomContext2dIspointinpathPath"
+                  «CanvasDrawPath.isPointInPathOfDomContext2dIspointinpathPath»
+                  (.node n%"ImageBitmapRenderingContext.transferFromImageBitmap"
+                    «ImageBitmapRenderingContext.transferFromImageBitmap» .leaf .leaf)
+                  (.node n%"CanvasTransform.setTransformOfDomContext2dSettransformMatrix"
+                    «CanvasTransform.setTransformOfDomContext2dSettransformMatrix» .leaf .leaf))
                 (.node n%"CanvasImageData.createImageDataOfDomContext2dCreateimagedataImagedata"
                   «CanvasImageData.createImageDataOfDomContext2dCreateimagedataImagedata»
                   (.node n%"CanvasDrawPath.isPointInStrokeOfDomContext2dIspointinstrokePath"
@@ -662,17 +709,29 @@ def tables : NameMap (List (Lit × Lit)) :=
 
 /-- What the Records of a schema, the objects of a kind, properties, execution contexts and interfaces have. -/
 def members : NameMap (List Member) :=
-  .node n%"ImageBitmap"
+  .node n%"event loop"
     [
-      { name := n%"Detached", type := .boolean, default := some (.bool false) },
-      { name := n%"bitmap", type := .any, default := some .null }]
+      { name := n%"currently running task",
+        type := .either [.null, .record n%"task"],
+        default := some .null },
+      { name := n%"performing a microtask checkpoint",
+        type := .boolean,
+        default := some (.bool false) },
+      { name := n%"backup incumbent settings object stack",
+        type := .listOf (.record n%"environment settings object"),
+        steps := some n%"the first backup incumbent settings object stack of event loop" }]
     (.node n%"ImageData"
       [
         { name := n%"data", type := .any, default := some .null },
         { name := n%"width", type := .kind .nonNegativeInteger, default := some (.math 0 1) },
         { name := n%"height", type := .kind .nonNegativeInteger, default := some (.math 0 1) },
         { name := n%"pixelFormat", type := .string, default := some (.string u%"rgba-unorm8") },
-        { name := n%"colorSpace", type := .string, default := some (.string u%"srgb") }] .leaf .leaf)
+        { name := n%"colorSpace", type := .string, default := some (.string u%"srgb") }]
+      (.node n%"agent"
+        [
+          { name := n%"event loop",
+            type := .record n%"event loop",
+            steps := some n%"the first event loop of agent" }] .leaf .leaf) .leaf)
     (.node n%"OffscreenCanvas"
       [
         { name := n%"bitmap", type := .any, default := some .null },
@@ -685,7 +744,11 @@ def members : NameMap (List Member) :=
           default := some .null },
         { name := n%"inherited language", type := .any, default := some (.string u%"") },
         { name := n%"inherited direction", type := .string, default := some (.string u%"ltr") },
-        { name := n%"Detached", type := .boolean, default := some (.bool false) }] .leaf .leaf)
+        { name := n%"Detached", type := .boolean, default := some (.bool false) }]
+      (.node n%"ImageBitmap"
+        [
+          { name := n%"Detached", type := .boolean, default := some (.bool false) },
+          { name := n%"bitmap", type := .any, default := some .null }] .leaf .leaf) .leaf)
 
 /-- The abstract methods of the Records of a schema. -/
 def abstractMethods : NameMap (List Name) :=

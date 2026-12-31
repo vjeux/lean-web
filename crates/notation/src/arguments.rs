@@ -238,6 +238,9 @@ mod tests {
         );
         // Words that stand for something else, which `before::settle` knows.
         assert_eq!(found("    perform ? Throws(P)\n    if #threw(e) then return e\n"), [""; 0]);
+        for step in ["#goTo(1)", "#goBack()", "#asInCase(1)", "#anythingElse()"] {
+            assert_eq!(found(&format!("    #append(P, list)\n    {step}\n")), [""; 0]);
+        }
         assert_eq!(
             found("    return #surroundings(list)\n"),
             ["`#surroundings(…)`: there is no such primitive"]

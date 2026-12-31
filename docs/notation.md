@@ -545,6 +545,10 @@ A step can say something of the one in front of it, in the same list or in the s
 | … and let _x_ be the result, "that value" | `let x = #result()` |
 | Otherwise, set it to _x_. | `else set #target() = x`: what the last step sets |
 | Call the following procedure with _x_. | `perform #following().(x)`: the closure that the next step makes, also when that is in the list around this one (SVG 2 §11.5) |
+| return to step 2, return to the previous step | `#goTo(2)`, or `#goTo(5, 10)` for step 10 in the list under step 5, and `#goBack()`: jumps, for which the step gets a label (HTML §2.3.4.6) |
+| act as described in the *"anything else"* entry below, … as described in step 9 | `#anythingElse()`, `#asInCase(9)`: what the last case of the algorithm does, or the one with that number. The step gets a copy of its steps, which keep their numbers (HTML §13.2.6.4) |
+| … to the rest of this algorithm starting with the step labeled _Fetch_ | `restFrom("fetch")`, or `restFrom(3, 6)` by its place: a closure with all steps from that one on, for a step that runs at another time (HTML §4.8.8). A jump out of such a step to one in front of it does the same by itself |
+| run the first appropriate steps from the … steps list below | `stepsOf(7)`: the closure that step 7 makes, or one with the steps under it (HTML §4.8.11.5) |
 | User agents may limit _x_ to … (a paragraph behind some steps) | `earlier set x = AtMostAnImplementationSpecificMaximum(x)`: it runs right after the last step before it that gave _x_ a value (HTML §4.12.5.1.19). That step has to be in the same list, or the line is refused |
 
 The generator keeps the completion of the step before in an alias and puts it in where these words stand (`crates/notation/src/before.rs`). A step whose words are about no step in front of it is left out, with the number of its place.

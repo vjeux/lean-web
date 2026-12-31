@@ -1541,7 +1541,7 @@ clause sec-c
                 .expect("the notation reads");
             let mut clauses = clauses;
             let Item::Algorithm(_, lines) = &mut clauses[0].items[0] else { panic!("an algorithm") };
-            crate::before::settle(lines)?;
+            crate::before::settle(&[], lines)?;
             let (id, top) = ("sec-pad".into(), "sec-a".into());
             let part = Transcribed { id, top, clauses, layout: String::new(), words: Default::default() };
             let mut files = generate(&target, &book, &[&part], &[])?;

@@ -6,15 +6,6 @@
 ASCIILowercase: TheFormatForTheType
 CanvasBlobSerializationTaskSource: HTMLCanvasElement.toBlob, OffscreenCanvas.convertToBlob
 CleanupIndexedDatabaseTransactions: PerformAMicrotaskCheckpoint
-ClearTheImageDataToTransparentBlack: CanvasImageData.createImageData, CanvasImageData.createImageDataOfDomContext2dCreateimagedataImagedata, new ImageData
-CloseTheClosedSubpathsByLines: TraceAPath
-CompositedBy: CompositeWithinTheClippingRegion
-CompositedOntoOpaqueBlack: TheContentsOfACanvas, WithoutAlphaWhereTheTypeHasNone
-ConvertedToAColorSpace: AsShownOnTheOutputDevice, InTheColorSpaceOfTheFile, PaintAShapeOrImage, TheColorOfAGradientAt, TheColorOfAStyleAt
-ConvertedToTheColorSpaceForDrawing: CroppedToTheSourceRectangleWithFormatting
-CopyTheAlphaComponent: TheShadowOf
-CutTheLineShortAndPlaceAPoint: TraceAPath
-CutTheLinesAndRemoveWhatIsBetween: TraceAPath
 DataURLRepresenting: HTMLCanvasElement.toDataURL
 Directionality: HTMLCanvasElement.transferControlToOffscreen, TheTextPreparationAlgorithm, new OffscreenCanvas
 DrawAFocusRing: DrawFocusIfNeeded
@@ -34,28 +25,15 @@ IsBeingRendered: IsBeingUsedAsRelevantCanvasFallbackContent
 IsCORSCrossOrigin: IsNotOriginClean
 IsFocused: DrawFocusIfNeeded
 IsScriptingEnabledFor: RepresentsEmbeddedContent
-IsTheDocumentLoaded: AreTheExternalFiltersLoaded
 IsUrlPotentiallyTrustworthy: IsASecureContext
 IsWebGLSupported: HTMLCanvasElement.getContext
 IsWebGPUSupported: HTMLCanvasElement.getContext
 Language: HTMLCanvasElement.transferControlToOffscreen, TheTextPreparationAlgorithm, new OffscreenCanvas
 MovedShapes: CanvasText.fillText, CanvasText.strokeText
 NewBlobRepresenting: HTMLCanvasElement.toBlob, OffscreenCanvas.convertToBlob
-PaintTheShapesOfGlyphs: CanvasText.fillText, CanvasText.strokeText
-ParseSomethingAccordingToACSSGrammar: AreTheExternalFiltersLoaded, InitialSpacing, TheFontOf, TheResultOfTheFilter, set CanvasFilters.filter, set CanvasTextDrawingStyles.font, set CanvasTextDrawingStyles.letterSpacing, set CanvasTextDrawingStyles.wordSpacing
-QueueAGlobalTask: CreateAnImageBitmap, OffscreenCanvas.convertToBlob
-QueueAnElementTask: HTMLCanvasElement.toBlob
-NotPremultipliedByAlpha: CroppedToTheSourceRectangleWithFormatting
 NotifyAboutRejectedPromises: PerformAMicrotaskCheckpoint
 PaintTheShapesOfGlyphs: CanvasText.fillText, CanvasText.strokeText
-ParseACSSColorValue: CanvasGradient.addColorStop, InitialCanvasFillStrokeStyles, set CanvasFillStrokeStyles.fillStyle, set CanvasFillStrokeStyles.strokeStyle, set CanvasShadowStyles.shadowColor
-ParseAFilterValueList: TheResultOfTheFilter, set CanvasFilters.filter
-ParseSomethingAccordingToACSSGrammar: InitialSpacing, TheFontOf, set CanvasTextDrawingStyles.font, set CanvasTextDrawingStyles.letterSpacing, set CanvasTextDrawingStyles.wordSpacing
-Pi: AddTheArcOfAnEllipse, DrawTheArcOfACornerTo, TheAngleThatAnArcCovers, TheCSSConicGradientOf, TheEndAngleAheadOfTheStart
-PlaceCopiesOfTheImage: WhatIsRenderedOfAPattern
-PlacedOnATransparentBlackPlane: CroppedToTheSourceRectangleWithFormatting
-PremultipliedAsForDrawing: CroppedToTheSourceRectangleWithFormatting
-PremultipliedByAlpha: CroppedToTheSourceRectangleWithFormatting
+ParseSomethingAccordingToACSSGrammar: AreTheExternalFiltersLoaded, InitialSpacing, TheFontOf, TheResultOfTheFilter, set CanvasFilters.filter, set CanvasTextDrawingStyles.font, set CanvasTextDrawingStyles.letterSpacing, set CanvasTextDrawingStyles.wordSpacing
 RecordTimingInfoForMicrotaskCheckpoint: PerformAMicrotaskCheckpoint
 ReflectTheUnsignedLong: set HTMLCanvasElement.height, set HTMLCanvasElement.width
 RenderedToABitmapOfTheSize: CreateAnImageBitmap
@@ -63,10 +41,7 @@ RulesForParsingNonNegativeIntegers: TheNumericValueOf
 ShortestNonNegativeInteger: SetBitmapDimensions
 SubDeserialization: TheImageDataInterfaceDeserializationSteps
 SubSerialization: TheImageDataInterfaceSerializationSteps
-SupportsColorProfiles: InTheColorSpaceOfTheFile
 TheAgentWithTheSignifier: RelevantAgent
-TheAlphaComponentOf: AreShadowsDrawn, TheShadowOf
-TheAngleOfTheVector: AddTheShortestArcBetweenTheTangentPoints
 TheAscentMetricOf: CanvasText.measureText
 TheBaselineOf: CanvasText.measureText, TheBottomOfTheEmBoxOf, TheLineOfTheTextBaseline, TheTextPreparationAlgorithm, TheTopOfTheEmBoxOf
 TheBoundingRectangleOf: CanvasText.measureText
@@ -90,9 +65,6 @@ TheResultOfReading: CreateAnImageBitmap
 TheRightEdgeOf: TheTextPreparationAlgorithm
 TheSerializedFormOf: get CanvasTextDrawingStyles.letterSpacing, get CanvasTextDrawingStyles.wordSpacing
 TheSettingsObjectsOf: PerformAMicrotaskCheckpoint
-TheSineOf: DetermineThePointOnAnEllipseSteps, HasNoLength, TheMatrixAfterRotating, ThePerpendicularFromTheMajorAxisTo, ThePointAtAnAngleFromTheSemiMajorAxis
-TheSourceAndDestinationRectangles: DrawAnImage
-TheSquareRootOf: TheUnitVector
 TheTaskQueueOfAnotherAgent: TaskQueueOf
 TheWidthOf: CanvasText.measureText, TheTextPreparationAlgorithm
 TracedShapes: CanvasText.strokeText
@@ -128,7 +100,6 @@ CanvasState.[[drawing state stack]]: CanvasState.restore, CanvasState.save
 CanvasTransform.[[current transformation matrix]]: CanvasTransform.getTransform, CanvasTransform.resetTransform, CanvasTransform.rotate, CanvasTransform.scale, CanvasTransform.setTransform, CanvasTransform.setTransformOfDomContext2dSettransformMatrix, CanvasTransform.transform, CanvasTransform.translate
 [[current document readiness]]: IsParsed
 [[current request]]: CheckTheUsabilityOfTheImageArgument, IsNotOriginClean
-[[document]]: QueueAMicrotask, QueueATask
 [[embedder policy]]: CrossOriginEmbedderPolicyAllowsCredentials, CrossOriginResourcePolicyCheck, QueueACrossOriginEmbedderPolicyCORPViolationReport
 [[is scoped]]: CloneASingleNode, Document.importNode, Element.attachShadow, FlattenElementCreationOptions, Insert, IsAGlobalCustomElementRegistry
 [[manually assigned nodes]]: FindASlot, FindSlottables
