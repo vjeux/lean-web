@@ -20,6 +20,9 @@ pub enum Is {
     Function,
     /// A constant or a variable with its value.
     Table,
+    /// What the preprocessor of C puts for a name: something with parameters, or a value.
+    MacroWithParameters,
+    Macro,
 }
 
 /// A function or a table, by its lines from 1.
@@ -160,6 +163,42 @@ fn is_of_a_name(c: char) -> bool {
     c.is_alphanumeric() || c == '_'
 }
 
+/// What each class of a file in C++ is made from, `class A final : public B`.
+pub fn bases(text: &str) -> BTreeMap<String, Vec<String>> {
+    let mut out = BTreeMap::new();
+    for (_, behind) in words(text).into_iter().filter(|(word, _)| *word == "class") {
+        let head = &behind[..behind.find(['{', ';', '(']).unwrap_or(0)];
+        let Some((own, of)) = head.split_once(':') else { continue };
+        let is_how = |word: &str| ["public", "protected", "private", "virtual"].contains(&word);
+        let of = words(of).into_iter().map(|(word, _)| word).filter(|word| !is_how(word));
+        if let Some((name, _)) = words(own).first() {
+            out.insert(name.to_string(), of.map(str::to_string).collect());
+        }
+    }
+    out
+}
+
+/// The words of a text that are names, but not what stands in strings, each with what stands behind it.
+pub fn words(text: &str) -> Vec<(&str, &str)> {
+    let (mut found, mut i) = (Vec::new(), 0);
+    while let Some(c) = text[i..].chars().next() {
+        if c == '"' {
+            i = quoted(text.as_bytes(), i, Language::C).unwrap_or(text.len());
+            // A string can end in the middle of what this takes for a character.
+            while !text.is_char_boundary(i) {
+                i += 1;
+            }
+            continue;
+        }
+        let to = text[i..].find(|c| !is_of_a_name(c)).map_or(text.len(), |at| i + at);
+        if to > i && !c.is_ascii_digit() {
+            found.push((&text[i..to], &text[to..]));
+        }
+        i = to.max(i + c.len_utf8());
+    }
+    found
+}
+
 impl<'a> Head<'a> {
     /// Whether one of its words outside of all parentheses is this one.
     fn has(&self, word: &str) -> bool {
@@ -282,7 +321,8 @@ enum Opens {
     Nothing,
 }
 
-fn opens(head: &str, language: Language, is_block: bool) -> Opens {
+/// `is_member` says that it stands in a class or a structure.
+fn opens(head: &str, language: Language, is_block: bool, is_member: bool) -> Opens {
     // An attribute of Rust says nothing here.
     let mut own = head.trim();
     while let Some(rest) = own.strip_prefix('#') {
@@ -332,7 +372,9 @@ fn opens(head: &str, language: Language, is_block: bool) -> Opens {
     if let Some(to) = head.equals() {
         // `= default` and `= 0` stand behind the parameters of a function.
         let is_table = !own[..to].trim_end().ends_with(')');
-        let name = head.variable().filter(|_| is_table);
+        // What a member that is no constant has at first is for the functions of its class.
+        let is_constant = !is_member || head.has("const") || head.has("constexpr");
+        let name = head.variable().filter(|_| is_table && is_constant);
         return name.map_or(Opens::Nothing, |name| Opens::Item(name, Is::Table));
     }
     if !is_block {
@@ -341,8 +383,12 @@ fn opens(head: &str, language: Language, is_block: bool) -> Opens {
     if head.has("namespace") || head.has("extern") && !own.contains('(') {
         return Opens::Around(None);
     }
-    if ["struct", "union", "enum", "class", "typedef"].iter().any(|word| head.has(word)) && !own.contains('(')
-    {
+    let has = |words: &[&str]| words.iter().any(|word| head.has(word));
+    if has(&["class", "struct"]) && !has(&["typedef", "enum"]) && !own.contains('(') {
+        let word = if head.has("class") { "class" } else { "struct" };
+        return Opens::Around(head.behind(word).map(plain));
+    }
+    if has(&["struct", "union", "enum", "typedef"]) && !own.contains('(') {
         return Opens::Nothing;
     }
     head.function_of_c().map_or(Opens::Nothing, |name| Opens::Item(name, Is::Function))
@@ -408,7 +454,8 @@ pub fn items(text: &str, language: Language) -> Vec<Item> {
             mark @ (b'{' | b';') => {
                 let head = String::from_utf8_lossy(&clean.mask[from..i]).into_owned();
                 let head = head.strip_suffix(BODY_IN).map_or(head.clone(), str::to_string);
-                match opens(&head, language, mark == b'{') {
+                let is_member = language == Language::C && matches!(around.last(), Some(Some(_)));
+                match opens(&head, language, mark == b'{', is_member) {
                     Opens::Around(name) => {
                         // Tests are compiled for nobody.
                         if head.contains("cfg(test)") {
@@ -542,10 +589,29 @@ A::A(int x) : y(x), z{1} {}
 A::~A() = default;
 [[nodiscard]] int A::f(int x) const { return x; }
 void A::D::operator()(int* x) { }
+class Ball final : public A {
+ public:
+  static Ball of(int x) { return Ball(x); }
+  int f() const override { return 1; }
+ private:
+  explicit Ball(int x)
+      : y(x) {
+  }
+  int g();
+  using C = D<int>;
+  static constexpr int kSize = 1 << 4;
+  bool is_ = false;
+  bool was_ { false };
+};
+enum class E { a = 0, b };
 }  // namespace a::b
 ";
         let found: Vec<_> = items(text, Language::C).into_iter().map(|own| own.name).collect();
-        assert_eq!(found, ["A::A", "A::f", "A::D::operator()"]);
+        assert_eq!(
+            found,
+            ["A::A", "A::f", "A::D::operator()", "Ball::of", "Ball::f", "Ball::Ball", "Ball::kSize"]
+        );
+        assert_eq!(bases(text), [("Ball".to_string(), vec!["A".to_string()])].into());
     }
 
     /// spec 004 FR25, spec 062 FR17: and of Rust, with the types and modules around them, but for tests.

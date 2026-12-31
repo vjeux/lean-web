@@ -11,6 +11,8 @@ publish.workspace = true
 [package.metadata.coverage]
 inputs = ["chromium-compression", "chromium-zstd", "firefox-compression", "ubuntu-zlib", "webkit-compression"]
 reads = ["zig"]
+# rustc is started with the toolchain that this says.
+sees = ["rust-toolchain.toml"]
 words = { "*" = ["show", "<text>", "<units>", "<inputs>"] }
 
 [dependencies]

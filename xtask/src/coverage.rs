@@ -3567,8 +3567,8 @@ impl Whose {
         Ok(whose)
     }
 
-    /// The same with what another checkout says of the files of these inputs that are no text, instead of what this one says of them. All
-    /// other lines stay: whether an input is a text at all, and which texts it has.
+    /// The same with what another checkout says of the files of these inputs that are no text, instead of what this one says of them, and of those that are the text where both have the same texts of an input.
+    /// All other lines stay: whether an input is a text at all, and which texts it has.
     fn with_files_of(&self, other: &Whose, inputs: &BTreeSet<&str>) -> Whose {
         let is_text = |name: &String| self.texts.values().flatten().any(|text| text == name);
         let is_about_files =
@@ -3576,7 +3576,25 @@ impl Whose {
         let own = self.no_text.iter().filter(|(name, _)| !is_about_files(name));
         let others = other.no_text.iter().filter(|(name, _)| is_about_files(name) && !is_text(name));
         let no_text = own.chain(others).map(|(name, why)| (name.clone(), why.clone())).collect();
-        Whose { no_text, ..self.clone() }
+        // Files that have come to one text can have been another's, so nothing of an input changes that is divided otherwise.
+        let texts_of = |whose: &Whose, input: &str| -> BTreeSet<String> {
+            let is_one = |text: &&String| text.split('/').next() == Some(input);
+            whose.texts.values().flatten().filter(is_one).cloned().collect()
+        };
+        let mut parts = self.parts.clone();
+        for input in inputs {
+            let own = texts_of(self, input);
+            if own != texts_of(other, input) {
+                continue;
+            }
+            for text in own {
+                match other.parts.get(&text) {
+                    Some(files) => parts.insert(text, files.clone()),
+                    None => parts.remove(&text),
+                };
+            }
+        }
+        Whose { no_text, parts, ..self.clone() }
     }
 
     /// Everything that has to say why.
@@ -4305,6 +4323,19 @@ mod tests {
             ["old/index.html", "one/cover.html", "suite"]
         );
         assert_eq!(read.texts, base.texts);
+
+        // The same is so of the files that are the text, unless they are divided into other texts here.
+        let of = |texts: &[&str], parts: &[(&str, &str)]| Whose {
+            texts: [("Shapes".to_string(), texts.iter().map(|text| text.to_string()).collect())].into(),
+            parts: parts.iter().map(|(text, file)| (text.to_string(), vec![file.to_string()])).collect(),
+            ..Whose::default()
+        };
+        let base = of(&["one", "two", "three", "old"], &[("one", "a.c"), ("three", "a"), ("old", "a")]);
+        let ours =
+            of(&["one", "two", "three/a", "three", "old"], &[("one", "a.h"), ("two", "b"), ("three", "b")]);
+        let read = base.with_files_of(&ours, &["one", "two", "three"].into());
+        assert_eq!(read.parts, of(&[], &[("one", "a.h"), ("two", "b"), ("three", "a"), ("old", "a")]).parts);
+        assert_eq!(read.with_files_of(&base, &["two"].into()).parts.get("two"), None);
     }
 
     /// spec 004 FR25: when this checkout counts the base, an input that the base does not pin is there as this checkout pins it, in every set of

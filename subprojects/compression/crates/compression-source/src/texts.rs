@@ -9,6 +9,8 @@ pub struct Used {
     pub starts: &'static [&'static str],
     /// What it calls that is in none of its files here: functions of C's library by their names, and what is Rust's own by a part of it that they are in.
     pub others: &'static [&'static str],
+    /// Functions of a decoder that do something which its standard does not say, and that the library follows, each with its file.
+    pub followed: &'static [(&'static str, &'static [&'static str])],
 }
 
 pub struct Text {
@@ -21,8 +23,6 @@ pub struct Text {
     pub of_a_standard: &'static [&'static str],
     /// What does not count though the code of the browser comes to it: functions by their names, or all of a file, each group with why.
     pub closed: &'static [(&'static str, &'static [&'static str])],
-    /// Functions of a decoder that do something which its standard does not say, and that the library follows, each with its file.
-    pub followed: &'static [(&'static str, &'static [&'static str])],
 }
 
 /// Why something does not count that the code of a browser comes to (`units::scope`): its settings never do.
@@ -38,11 +38,18 @@ const OF_BASE64: &str =
 const OF_A_HEADER: &str = "nothing that a browser or Node does reaches it: nobody gives a header for gzip";
 const FOR_DEBUGGING: &str =
     "nothing that a browser or Node does reaches it: it does something only in a build for debugging";
+const OF_AN_ERROR: &str =
+    "nothing that a browser or Node does reaches it: no browser calls it with what it refuses";
+const OF_APPLE: &str = "nothing that a browser or Node does reaches it: it is for Apple's systems";
+const OF_ANOTHER_HASH: &str =
+    "nothing that a browser or Node does reaches it: Chromium has a hash of its own";
 const ITS_OWN_WORDS: &str =
     "nothing that a browser or Node does reaches it: the browser has words of its own for an error";
 
 /// Or it does nothing that a program could see (spec 062 DEC-8).
 const MEMORY: &str = "spec 062 DEC-8: it takes memory, looks into it or gives it back";
+const A_NAME: &str = "spec 062 DEC-8: it only makes a name, for a function, a type or what the language has";
+const NOBODY_ASKS: &str = "spec 062 DEC-8: it says something of the input that no browser asks for";
 const A_PROCESSOR: &str =
     "spec 062 DEC-8: it gives what another function here gives, on some processors faster";
 
@@ -94,9 +101,39 @@ const LOOSE: &[(&str, &[&str])] = &[
     ("decompress/zstd_decompress_block.c", &["ZSTD_checkContinuity"]),
 ];
 
+/// The decoder of Zstandard, whose standard says what most of it does.
+const fn zstandard(folder: &'static str) -> Used {
+    Used {
+        library: Library::C(OfC {
+            folder,
+            files: &[
+                "common/entropy_common.c",
+                "decompress/huf_decompress.c",
+                "decompress/zstd_decompress_block.c",
+            ],
+            defines: &["XXH_NAMESPACE=ZSTD_", "DEBUGLEVEL=0"],
+            includes: &["decompress"],
+            moved: &[],
+        }),
+        starts: &[],
+        others: &[],
+        followed: LOOSE,
+    }
+}
+
 /// What an encoder of zlib does that no stream of the web asks for.
-const STRATEGIES: (&str, &[&str]) = (OF_A_STRATEGY, &["deflate_rle", "deflate_huff"]);
-const FLUSHES: (&str, &[&str]) = (OF_A_FLUSH, &["_tr_align"]);
+const STRATEGIES: (&str, &[&str]) =
+    (OF_A_STRATEGY, &["deflate_rle", "deflate_huff", "Z_FIXED", "Z_HUFFMAN_ONLY", "Z_RLE", "Z_FILTERED"]);
+const FLUSHES: (&str, &[&str]) = (OF_A_FLUSH, &["_tr_align", "Z_PARTIAL_FLUSH", "Z_FULL_FLUSH", "Z_BLOCK"]);
+const LEVELS: (&str, &[&str]) =
+    (OF_ANOTHER_LEVEL, &["deflate_stored", "deflate_fast", "Z_DEFAULT_COMPRESSION"]);
+const HEADERS: (&str, &[&str]) =
+    (OF_A_HEADER, &["EXTRA_STATE", "NAME_STATE", "COMMENT_STATE", "HCRC_STATE", "HCRC_UPDATE"]);
+const ERRORS: (&str, &[&str]) =
+    (OF_AN_ERROR, &["Z_STREAM_ERROR", "Z_MEM_ERROR", "Z_VERSION_ERROR", "ZLIB_VERSION", "MAX_MEM_LEVEL"]);
+const ASKED_BY_NOBODY: (&str, &[&str]) =
+    (NOBODY_ASKS, &["detect_data_type", "Z_BINARY", "Z_TEXT", "Z_UNKNOWN"]);
+const NAMES: (&str, &[&str]) = (A_NAME, &["zmemcpy", "zmemzero", "Z_NULL"]);
 
 pub const TEXTS: &[Text] = &[
     Text {
@@ -107,6 +144,8 @@ pub const TEXTS: &[Text] = &[
             "decompression_stream.cc",
             "deflate_transformer.cc",
             "inflate_transformer.cc",
+            "deflate_transformer.h",
+            "inflate_transformer.h",
         ],
         used: &[Used {
             library: Library::C(OfC {
@@ -124,12 +163,17 @@ pub const TEXTS: &[Text] = &[
             }),
             starts: &["Cr_z_deflateInit2_", "Cr_z_deflate", "Cr_z_deflateEnd"],
             others: &["malloc", "free"],
+            followed: &[],
         }],
         of_a_standard: &["adler32.c", "crc32.c", "crc32.h"],
         closed: &[
-            (OF_ANOTHER_LEVEL, &["deflate_stored", "deflate_fast"]),
+            LEVELS,
             STRATEGIES,
             FLUSHES,
+            HEADERS,
+            ERRORS,
+            ASKED_BY_NOBODY,
+            NAMES,
             (
                 MEMORY,
                 &[
@@ -142,8 +186,17 @@ pub const TEXTS: &[Text] = &[
                     "deflateEnd",
                     "zcalloc (3)",
                     "zcfree (3)",
+                    "ZALLOC",
+                    "ZFREE",
+                    "TRY_FREE",
+                    "WINDOW_PADDING",
+                    "WIN_INIT",
+                    "DeflateTransformer::GetScriptState",
+                    "InflateTransformer::GetScriptState",
                 ],
             ),
+            (OF_A_DICTIONARY, &["PRESET_DICT"]),
+            (OF_ANOTHER_HASH, &["UPDATE_HASH"]),
             (A_PROCESSOR, &["read16", "compare256_diff", "slide_hash_simd"]),
             (
                 THE_STREAMS,
@@ -156,9 +209,8 @@ pub const TEXTS: &[Text] = &[
                     "DecompressionStream::writable",
                 ],
             ),
-            (ITS_OWN_WORDS, &["z_errmsg"]),
+            (ITS_OWN_WORDS, &["z_errmsg", "ERR_MSG", "ERR_RETURN"]),
         ],
-        followed: &[],
     },
     Text {
         name: "webkit-compression",
@@ -167,14 +219,16 @@ pub const TEXTS: &[Text] = &[
             "CompressionStreamEncoder.cpp",
             "DecompressionStreamDecoder.cpp",
             "ZStream.cpp",
+            "CompressionStreamEncoder.h",
+            "DecompressionStreamDecoder.h",
+            "ZStream.h",
         ],
         used: &[],
         of_a_standard: &[],
-        closed: &[(
-            MEMORY,
-            &["CompressionStream::~CompressionStream", "ZStream::ZStream", "ZStream::~ZStream"],
-        )],
-        followed: &[],
+        closed: &[
+            (MEMORY, &["CompressionStream::~CompressionStream", "ZStream::ZStream", "ZStream::~ZStream"]),
+            (OF_APPLE, &["CompressionStream::CompressionStream", "CompressionStream::initializeIfNecessary"]),
+        ],
     },
     Text {
         name: "ubuntu-zlib",
@@ -189,6 +243,7 @@ pub const TEXTS: &[Text] = &[
             }),
             starts: &["deflateInit2_", "deflate", "deflateEnd"],
             others: &["malloc", "free"],
+            followed: &[],
         }],
         of_a_standard: &[
             "original/zlib-1.3.dfsg/adler32.c",
@@ -196,13 +251,17 @@ pub const TEXTS: &[Text] = &[
             "original/zlib-1.3.dfsg/crc32.h",
         ],
         closed: &[
-            (OF_ANOTHER_LEVEL, &["deflate_stored", "deflate_fast"]),
+            LEVELS,
             STRATEGIES,
             FLUSHES,
-            (MEMORY, &["deflateEnd", "zcalloc (3)", "zcfree (3)"]),
-            (ITS_OWN_WORDS, &["z_errmsg"]),
+            HEADERS,
+            ERRORS,
+            ASKED_BY_NOBODY,
+            NAMES,
+            (MEMORY, &["deflateEnd", "zcalloc (3)", "zcfree (3)", "ZALLOC", "ZFREE", "TRY_FREE", "WIN_INIT"]),
+            (OF_A_DICTIONARY, &["PRESET_DICT"]),
+            (ITS_OWN_WORDS, &["z_errmsg", "ERR_MSG", "ERR_RETURN"]),
         ],
-        followed: &[],
     },
     Text {
         name: "firefox-compression",
@@ -213,6 +272,12 @@ pub const TEXTS: &[Text] = &[
             "dom/compression/FormatBrotli.cpp",
             "dom/compression/FormatZlib.cpp",
             "dom/compression/FormatZstd.cpp",
+            "dom/compression/BaseAlgorithms.h",
+            "dom/compression/CompressionStream.h",
+            "dom/compression/DecompressionStream.h",
+            "dom/compression/FormatBrotli.h",
+            "dom/compression/FormatZlib.h",
+            "dom/compression/FormatZstd.h",
         ],
         used: &[
             Used {
@@ -235,6 +300,7 @@ pub const TEXTS: &[Text] = &[
                     "memcmp",
                     "strlen",
                 ],
+                followed: &[],
             },
             Used {
                 library: Library::C(OfC {
@@ -281,7 +347,9 @@ pub const TEXTS: &[Text] = &[
                     "BrotliEncoderDestroyInstance",
                 ],
                 others: &["malloc", "free", "exit", "log2", "memchr", "memcmp"],
+                followed: &[],
             },
+            zstandard("third_party/zstd/lib"),
         ],
         of_a_standard: &[
             "third_party/rust/zlib-rs/src/adler32",
@@ -335,6 +403,10 @@ pub const TEXTS: &[Text] = &[
                     "StoreTrivialContextMap",
                     "InitCommandPrefixCodes",
                     "ShouldUseSimdHasher",
+                    "BROTLI_DEFAULT_SIMD_HASHER",
+                    "FOR_GENERIC_HASHERS",
+                    "MAX_ZOPFLI_LEN_QUALITY_10",
+                    "kCompressFragmentTwoPassBlockSize",
                 ],
             ),
             (OF_A_FLUSH, &["InjectBytePaddingBlock", "ProcessMetadata"]),
@@ -350,7 +422,13 @@ pub const TEXTS: &[Text] = &[
             ),
             (
                 OF_BASE64,
-                &["AppendBase64Histogram", "ForceBase64LiteralSplits", "MapBase64RegionsToLiteralPositions"],
+                &[
+                    "AppendBase64Histogram",
+                    "ForceBase64LiteralSplits",
+                    "MapBase64RegionsToLiteralPositions",
+                    "BROTLI_DEFAULT_MAX_BASE64_REGIONS",
+                    "BROTLI_DEFAULT_MIN_BASE64_REGION_LEN",
+                ],
             ),
             (
                 MEMORY,
@@ -371,6 +449,7 @@ pub const TEXTS: &[Text] = &[
                     "DeflateAllocOffsets::new",
                     "end",
                     "modules/brotli/enc/memory.c",
+                    "modules/brotli/enc/memory.h",
                     "CleanupZopfliCostModel",
                     "DestroyMetaBlockSplit",
                     "HasherSize",
@@ -415,32 +494,47 @@ pub const TEXTS: &[Text] = &[
                     "BitWriter::cmpr_bits_align",
                     "BitWriter::sent_bits_add",
                     "BitWriter::sent_bits_align",
+                    "BROTLI_ENCODER_ON_START",
                 ],
             ),
             (ITS_OWN_WORDS, &["third_party/rust/zlib-rs/src/lib.rs"]),
+            (OF_AN_ERROR, &["MAX_MEM_LEVEL"]),
+            (NOBODY_ASKS, &["State::detect_data_type", "Z_UNKNOWN"]),
+            (
+                A_NAME,
+                &[
+                    "FN",
+                    "HASHER",
+                    "HistogramType",
+                    "DataType",
+                    "HashToBinaryTree",
+                    "BrotliEncoderState",
+                    "BROTLI_BOOL",
+                    "BROTLI_TRUE",
+                    "BROTLI_FALSE",
+                    "TO_BROTLI_BOOL",
+                    "BROTLI_UINT32_MAX",
+                    "BROTLI_MAKE_UINT64_T",
+                    "EXPAND_CAT",
+                    "CODE",
+                ],
+            ),
         ],
-        followed: LOOSE,
     },
     Text {
         name: "chromium-zstd",
         own: &[],
-        used: &[],
+        used: &[zstandard("lib")],
         of_a_standard: &["lib/"],
         closed: &[],
-        followed: LOOSE,
     },
 ];
-
-/// Where the decoder of Zstandard is in a text that has one.
-pub const ZSTANDARD: &[(&str, &str)] =
-    &[("firefox-compression", "third_party/zstd/lib"), ("chromium-zstd", "lib")];
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    /// spec 062 FR17, DEC-8, spec 004 FR25: what does not count has a reason that `cargo xtask coverage` knows: a decision, a text that has it, or that no browser comes to it. And what the library
-    /// follows of a decoder is in a text that has one.
+    /// spec 062 FR17, DEC-8, spec 004 FR25: what does not count has a reason that `cargo xtask coverage` knows: a decision, a text that has it, or that no browser comes to it.
     #[test]
     fn what_does_not_count_has_a_reason() {
         for text in TEXTS {
@@ -448,7 +542,6 @@ mod tests {
                 assert!(units::scope::is_a_reason(why), "{why}");
                 assert!(!names.is_empty(), "{why}");
             }
-            assert_eq!(!text.followed.is_empty(), ZSTANDARD.iter().any(|(name, _)| *name == text.name));
         }
     }
 }

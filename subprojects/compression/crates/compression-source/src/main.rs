@@ -9,6 +9,7 @@
 
 mod compile;
 mod graph;
+mod macros;
 mod scan;
 mod texts;
 mod units_of;
