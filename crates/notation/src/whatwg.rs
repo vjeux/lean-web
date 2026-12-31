@@ -1014,10 +1014,21 @@ fn steps(list: &Element) -> Vec<Step> {
     for node in &list.children {
         let Node::Element(item) = node else { continue };
         if item.name == "li" && !aside(item) {
+            let first = out.len();
             out.extend(item_steps(&item.children));
+            with_its_mark(item, out.get_mut(first));
         }
     }
     out
+}
+
+/// What has to be so keeps the mark of its point (`timelines.rs`).
+fn with_its_mark(item: &Element, step: Option<&mut Step>) {
+    if item.attributes.iter().any(|(name, _)| name == crate::timelines::REQUIRED)
+        && let Some(step) = step
+    {
+        step.text = Text::of(&[&"• ", &step.text]).into_published();
+    }
 }
 
 /// The step of an element's content; with what follows a list of steps, more than one.
@@ -1501,7 +1512,9 @@ fn cases_of(list: &Element) -> Vec<Step> {
             },
             "dd" => {
                 let Some(case) = out.last_mut() else { continue };
-                for step in item_steps(&part.children) {
+                let mut steps = item_steps(&part.children);
+                with_its_mark(part, steps.first_mut());
+                for step in steps {
                     match step.text.is_empty() {
                         true => case.body.extend(step.body),
                         false => case.body.push(step),

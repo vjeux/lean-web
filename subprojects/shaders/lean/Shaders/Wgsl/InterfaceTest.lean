@@ -72,6 +72,8 @@ def constantsAreAllThatAreNeeded : Bool :=
   of "override n : u32; var<workgroup> w : array<u32, n>; @compute @workgroup_size(1) fn c() { w[0] = 1; }" = [["n"]] ∧
   of "override n : u32; override m = n * 2; override k : u32; var<workgroup> w : array<array<u32, 4>, m + 1>; fn g() { w[0][1] = 1; } @compute @workgroup_size(1) fn c() { g(); } @compute @workgroup_size(k) fn d() { }" =
     [["n", "m"], ["k"]] ∧
+  -- The order in the text does not matter: what an initializer names is there, too, when it is declared behind it.
+  of "override m = n * 2; override n : u32; var<workgroup> w : array<u32, m>; @compute @workgroup_size(1) fn c() { w[0] = 1; }" = [["n", "m"]] ∧
   of "override n : u32; var<workgroup> w : array<u32, n>; @compute @workgroup_size(1) fn c() { }" = [[]]
 
 #guard constantsAreAllThatAreNeeded

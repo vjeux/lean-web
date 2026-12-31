@@ -7,8 +7,9 @@
 //! several do, the block stays where it is, as steps of its own that nobody has transcribed. No word can go: `of_page` gives back what is nowhere any more.
 //!
 //! What such a text requires stands in a box, as points that can have points of their own: “If any of the following conditions are unsatisfied, invalidate
-//! _this_ and return. • _size_ must be > 0. • If _x_ is null: • _y_ must be 1.” Each point there is a step, as those of a list with numbers are. And
-//! “<var>must</var>” is a word, and no name. No word is changed.
+//! _this_ and return. • _size_ must be > 0. • If _x_ is null: • _y_ must be 1.” Each point there is a step, as those of a list with numbers are. One that
+//! says what has to be so keeps its `•`, for its words alone do not tell that it is a requirement: “_x_ is null.” One that does something or opens a list is
+//! a step as any other. And “<var>must</var>” is a word, and no name. No word is changed.
 
 use std::collections::BTreeMap;
 
@@ -20,12 +21,31 @@ const TIMELINE: &str = "data-timeline";
 /// The class of a box with requirements.
 const REQUIREMENTS: &str = "validusage";
 
+/// The attribute of an item of a list that says what has to be so. No page has one with this name.
+pub const REQUIRED: &str = "#required";
+
 /// What the line in front of points says that are cases, and not requirements which all have to be met.
 const CASES: &[&str] =
     &["one of ", "either", "any of the following are true", "types", "must be provided if"];
 
 /// How a point begins that is a step: “If _x_ is `false`: • Let _y_ be 1.”
 const DOES: &[&str] = &["Let ", "Set ", "Execute "];
+
+/// The same in a box with requirements, in small letters.
+const DOES_IN_A_BOX: &[&str] = &[
+    "let ",
+    "set ",
+    "execute ",
+    "assert",
+    "increment ",
+    "decrement ",
+    "append ",
+    "add ",
+    "throw ",
+    "invalidate ",
+    "otherwise return ",
+    "return ",
+];
 
 /// Put each block of the page's algorithms where its steps are issued, if the page has such blocks, and make its boxes of requirements steps. What is
 /// nowhere in the page any more comes back: these are words that got lost here.
@@ -67,10 +87,20 @@ fn nest(element: &mut Element) {
         // “If any of the following conditions are unsatisfied:” has the points of its box in the line when the list behind the box has what is done then.
         let next = element.children[i + 1..].iter().find(|node| !is_blank(node));
         let is_followed = matches!(next, Some(Node::Element(e)) if e.name == "ol");
+        // “All of the requirements in the following steps must be met.” in front of a list without a box (§10.1.2).
+        let asks = element.children[..i].iter().rfind(|node| !is_blank(node)).is_some_and(|node| {
+            words(std::slice::from_ref(node)).contains("the requirements in the following steps")
+        });
         let Node::Element(child) = &mut element.children[i] else { continue };
-        if child.has_class(REQUIREMENTS) && !is_followed {
-            join_points(child);
-            number(child);
+        if asks && child.name == "ol" {
+            ask(child);
+        }
+        if child.has_class(REQUIREMENTS) {
+            if !is_followed {
+                join_points(child);
+                number(child);
+            }
+            ask(child);
         }
         // “If _x_ is `false`: • Let _y_ be 1.” in a list of steps.
         if child.name == "li" {
@@ -118,6 +148,31 @@ fn number(element: &mut Element) {
         number(child);
         if child.name == "ul" && !CASES.iter().any(|case| before.contains(case)) {
             child.name = "ol".to_string();
+        }
+    }
+}
+
+/// Give each item of the lists and of the cases in a box its mark that says what has to be so. One with steps or cases under it says when they are asked:
+/// “If _x_ is `null`: …”. The cases of “Let _x_ be:” are values.
+fn ask(element: &mut Element) {
+    let opens = |node: &Node| matches!(node, Node::Element(e) if e.name == "ol" || e.name == "dl");
+    let is_list = element.name == "ol" || element.name == "dl";
+    if element.name == "li" && words(&element.children).to_lowercase().starts_with("let ") {
+        return;
+    }
+    for node in &mut element.children {
+        let Node::Element(child) = node else { continue };
+        ask(child);
+        let says = words(&child.children).to_lowercase();
+        // A line that opens something has a colon at its end, whatever kind of list is behind it.
+        let line = child.children.iter().find(|node| !is_blank(node));
+        let line = line.map(|node| words(std::slice::from_ref(node)).to_lowercase()).unwrap_or_default();
+        let does = DOES_IN_A_BOX.iter().any(|start| says.starts_with(start))
+            || [", continue.", ", return false.", ":"].iter().any(|end| says.ends_with(end))
+            || line.ends_with(':') && ["for each ", "if "].iter().any(|start| line.starts_with(start))
+            || child.children.iter().any(opens);
+        if is_list && (child.name == "li" || child.name == "dd") && !does && !says.is_empty() {
+            child.attributes.push((REQUIRED.to_string(), String::new()));
         }
     }
 }
@@ -369,13 +424,14 @@ mod tests {
         assert_eq!(steps(page), "Maps\n  Return 1.\nMaps\n  Return 2.\n");
     }
 
-    /// spec 020 FR1: each requirement in a box is a step, and what is under one that has a condition stays under it. Cases stay in their line.
+    /// spec 020 FR1: each requirement in a box is a step with its mark, and what is under one that has a condition stays under it. Cases stay in their line. What does something in a box
+    /// has no mark, and neither has a list outside of one, but for one that all have to be met of (WebGPU §10.1.2).
     #[test]
     fn a_requirement_is_a_step() {
         let page = "<h2 id=s>Maps</h2><p>To <dfn id=x>do it</dfn>:<ol><li><p>If any are unmet, return.<div class=validusage><ul><li><p><var>a</var> \
                     must be 1.<li><p>If <var>b</var> is 2:<ul><li><p><var>c</var> must be 3.</ul><li><p>One of the following is true:<ul><li>\
                     <p><var>d</var> is 4<li><p><var>e</var> is 5</ul></ul></div><li><p>Return: <ul><li>1<li>2</ul></ol>";
-        let expected = "To do it:\n  If any are unmet, return.\n    _a_ must be 1.\n    If _b_ is 2:\n      _c_ must be 3.\n    One of the following is true: • _d_ is 4 • _e_ is 5.\n  Return: • 1 • 2\n";
+        let expected = "To do it:\n  If any are unmet, return.\n    • _a_ must be 1.\n    If _b_ is 2:\n      • _c_ must be 3.\n    • One of the following is true: • _d_ is 4 • _e_ is 5.\n  Return: • 1 • 2\n";
         assert_eq!(steps(page), expected);
     }
 
@@ -384,8 +440,16 @@ mod tests {
     fn a_line_in_a_box_with_points_is_a_requirement() {
         let page = "<h2 id=s>Maps</h2><p>To <dfn id=x>do it</dfn>:<ol><li><p>If any are unmet, return.<div class=validusage><ul><li><p><var>a</var> \
                     must be 1.</ul><p>For each <var>b</var> in <var>c</var>:<ul><li><p><var>b</var> must be 2.</ul></div><li><p>Return.</ol>";
-        let expected = "To do it:\n  If any are unmet, return.\n    _a_ must be 1.\n    For each _b_ in _c_:\n      _b_ must be 2.\n  Return.\n";
+        let expected = "To do it:\n  If any are unmet, return.\n    • _a_ must be 1.\n    For each _b_ in _c_:\n      • _b_ must be 2.\n  Return.\n";
         assert_eq!(steps(page), expected);
+        let does = "<h2 id=s>Maps</h2><p>To <dfn id=x>do it</dfn>:<ol><li><p>Return whether all are met.<div class=validusage><ul><li><p>Let <var>a</var> be 1.<li><p>If <var>b</var> is null, continue.<li>\
+                    <p><var>a</var> is 1.</ul></div></ol>";
+        let expected = "To do it:\n  Return whether all are met.\n    Let _a_ be 1.\n    If _b_ is null, continue.\n    • _a_ is 1.\n";
+        assert_eq!(steps(does), expected);
+        // A list without a box, behind the line that asks for all of it (WebGPU §10.1.2). Only a page with blocks or boxes is read so.
+        let list = "<h2 id=s>Maps</h2><div class=algorithm data-algorithm=x><p><dfn id=x>asking</dfn>(<var>a</var>)<p>All of the requirements in the following steps must be met. If any are unmet, return no.\
+                    <ol><li><p><var>a</var> must be 1.<li><p>Let <var>b</var> be 2.</ol></div><h2 id=t>Hats</h2><div class=validusage></div>";
+        assert!(steps(list).contains("  • _a_ must be 1.\n  Let _b_ be 2.\n"), "{}", steps(list));
         let remark = "<h2 id=s>Maps</h2><p>To <dfn id=x>do it</dfn>:<ol><li><p>If any are unmet, return.<div class=validusage><ul><li><p><var>a</var> \
                     must be 1.</ul><p class=note>Note: So <var>a</var> is:<ul><li><p>1</ul></div></ol>";
         assert!(!steps(remark).contains("Note"), "{}", steps(remark));
