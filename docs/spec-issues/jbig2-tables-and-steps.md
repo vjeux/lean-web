@@ -23,6 +23,8 @@
 | 7.4.8.6 | The size of the first stripe is how far its last row is from 0, so that one of five rows fits a largest size of four | From the row above the page: by 8.2, step 2, a page has as many rows at first as the largest stripe |
 | B.5, table B.7 | The row from −64 on goes to −32, where the next one begins | To −33: it has five bits |
 | E.2.5 | The decimals of table E.1 are the numbers divided by 4/3 of 0x8000 | They are divided by 43690, not 43690 2/3, so that the last digits differ: 0x5601 is 0.503937 there and would be 0.503929 |
+| E.2.6, figure E.8 | The loop goes back behind the box that shifts A and C, so that it never ends where one shift isn't enough | In front of that box: “one bit at a time” is what E.2.6 says beside it, and figure C.8 of ITU-T T.800, for the same procedure, goes there |
+| E.2.7, figure E.9 | Behind a byte of eight 1s the code keeps the bits of `0x7FFFFF`, three of which have just been written | `0xFFFFF`, as figure C.9 of T.800 has it, and as the example of H.2 needs it: with the other mask its 23rd byte becomes 0x38, and the text has 0x37 |
 | H.1, step 9 j xvii | The fourth instance has its corner at (8, 5) | (23, 5), as the list behind it has |
 | H.1, steps 37 f xi and 39 d ix | The second instance is called the first one | The second |
 | H.1, step 39 d xviii | The fourth instance is called the third one | The fourth |
