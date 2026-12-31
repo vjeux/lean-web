@@ -5,16 +5,22 @@ helper concept-http-network-or-cache-fetch: “set _authorizationValue_ to authe
   operation AuthorizationValueOf(entry)
     return IsomorphicEncode(#stringConcat("Basic ", ForgivingBase64Encode(UTF8Encode(#stringConcat(entry.[[username]], ":", entry.[[password]])))))
 
+helper concept-http-network-or-cache-fetch: the username and the password of a URL without their percent-encoding, as an ``Authorization`` value has them
+
+  operation TheCredentialsOfAURL(url)
+    return Record { [[username]]: UTF8DecodeWithoutBOM(PercentDecodeAByteSequence(UTF8Encode(url.[[username]]))), [[password]]: UTF8DecodeWithoutBOM(PercentDecodeAByteSequence(UTF8Encode(url.[[password]]))) }
+
 helper concept-http-network-or-cache-fetch: “_httpRequest_'s current URL, converted to an ``Authorization`` value”
 
   operation AuthorizationValueOfAURL(url)
-    return AuthorizationValueOf(Record { [[username]]: UTF8DecodeWithoutBOM(PercentDecodeAByteSequence(UTF8Encode(url.[[username]]))), [[password]]: UTF8DecodeWithoutBOM(PercentDecodeAByteSequence(UTF8Encode(url.[[password]]))) })
+    return AuthorizationValueOf(TheCredentialsOfAURL(url))
 
 helper concept-http-network-or-cache-fetch: “create an authentication entry for _request_ and the given realm”
 
   operation CreateAnAuthenticationEntry(request, realm)
     let url = CurrentURL(request)
-    #prepend(Record { [[origin]]: OriginOfURL(url), [[username]]: url.[[username]], [[password]]: url.[[password]], [[realm]]: realm, [[is for a proxy]]: false }, TheAuthenticationEntries())
+    let credentials = TheCredentialsOfAURL(url)
+    #prepend(Record { [[origin]]: OriginOfURL(url), [[username]]: credentials.[[username]], [[password]]: credentials.[[password]], [[realm]]: realm, [[is for a proxy]]: false }, TheAuthenticationEntries())
 
 helper concept-http-network-or-cache-fetch: “the given realm”: the `realm` of the challenge in ``WWW-Authenticate`` (RFC 9110 §11.5), and the empty String when it has none
 
@@ -127,6 +133,13 @@ helper concept-bodyinit-extract: “Whenever one or more bytes are available”:
     if #isEmpty(BytesOf(bytes)) then return « »
     return « bytes »
 
+helper concept-bodyinit-extract: “Run _action_. Whenever one or more bytes are available and _stream_ is not errored, enqueue …. When running _action_ is done, close _stream_”: it is closed once, behind all pieces, and also when there are none
+
+  operation EnqueueWhatComesAndClose(action, stream): normal | throw
+    for each bytes in ThePiecesThatAreAvailable(action.())
+      if IsErrored(stream) is false then perform ? EnqueueTheJavaScriptValueInStreams(? CreateAnArrayBufferView(TheIDLType("Uint8Array"), bytes, stream.[[Realm]]), stream)
+    perform ? CloseAReadableStream(stream)
+
 prose dom-body-formdata#2.1.1: Parse _bytes_, using the value of the ``boundary`` parameter from _mimeType_, per the rules set forth in Returning Values from Forms: multipart/form-data.
 
   operation ParseMultipartFormData(bytes, mimeType)
@@ -205,7 +218,7 @@ helper dom-body-formdata: the lines of the headers of a part
       #append(#take(#drop(bytes, start), end - start), lines)
       set start = end + 2
 
-helper dom-body-formdata: a parameter of a ``Content-Disposition`` header of a part, `name="…"`, whose value has UTF-8 and the escapes that HTML writes: `%0A`, `%0D` and `%22`
+helper dom-body-formdata: a parameter of a ``Content-Disposition`` header of a part, `name="…"`, whose value has UTF-8. RFC 7578 has no step that would undo the `%22` with which HTML writes a quotation mark, and neither does a browser
 
   operation AParameterOfAPart(value, name)
     let input = IsomorphicDecode(value)
@@ -220,12 +233,14 @@ helper dom-body-formdata: a parameter of a ``Content-Disposition`` header of a p
       perform AdvanceThePosition(position, 1)
       if IsPastTheEnd(position, input) is false and CodePointAtPosition(position, input) is <U+0022 (")> then let given = CollectAnHTTPQuotedString(input, position, true)
       else let given = CollectASequenceOfCodePoints(NoneOf(« <U+003B (;)> »), input, position)
-      if AsciiLowercase(own) is name then return WithoutTheEscapesOfForms(UTF8DecodeWithoutBOM(IsomorphicEncode(given)))
+      if AsciiLowercase(own) is name then return UTF8DecodeWithoutBOM(IsomorphicEncode(given))
 
-helper dom-body-formdata: a value without the escapes that HTML's encoding algorithm writes
+helper dom-window-fetchlater: the referrer of a request as a string, which the text only has for one that is a URL: as the `referrer` getter of `Request` says it, and as Chromium counts it (docs/spec-issues/fetch-slips.md)
 
-  operation WithoutTheEscapesOfForms(string)
-    return #replaceAll(#replaceAll(#replaceAll(string, "%0A", "\n"), "%0D", "\r"), "%22", "\"")
+  operation TheReferrerAsAString(request)
+    if request.[[referrer]] is "no-referrer" then return ""
+    if request.[[referrer]] is "client" then return "about:client"
+    return URLSerializer(request.[[referrer]])
 
 # The objects of the API (§5).
 

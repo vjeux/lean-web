@@ -116,7 +116,7 @@ concept-status steps concept-response-status, initialize-a-response, concept-fil
   A status is an integer in the range 0 to 999, inclusive.
 statuses/prose-1 reader
   Various edge cases in mapping HTTP/1's `status-code` to this concept are
-requests/requirement-1 out it says what others may consider
+requests/requirement-1 out it is about a user interface, which no program can see
   When displaying a user interface associated with a request in that
 requests/requirement-2 out it says how standards are to be written
   Algorithms that use script-like should also consider *"xslt"* as that too
@@ -128,7 +128,7 @@ webtransport-hash-value data concept-WebTransport-hash
   A WebTransport-hash is a tuple consisting of an algorithm (a string) and
 responses/prose-1 steps concept-filtered-response
   Unless stated otherwise a filtered response's associated concepts (such
-authentication-entries/requirement-1 out it says what others may consider
+authentication-entries/requirement-1 out it is about a user interface, which no program can see
   User agents should allow both to be cleared together with HTTP cookies
 authentication-entries/prose-1 reader
   Further details are defined by HTTP.

@@ -326,7 +326,7 @@ prose extract-header-values: To extract header values given _header_ (a header):
       return « IntegerRepresentedBy(IsomorphicDecode(value), 10) »
     return « value »
 
-helper extract-header-values: the production `#token` of HTTP (RFC 9110 §5.6.1): tokens with commas between them, and with empty elements that a recipient passes over
+helper extract-header-values: the production `#token` of HTTP (RFC 9110 §5.6.1): tokens with commas between them, and with empty elements that a recipient passes over. “Return one or more values”: where no element has a token, the one value is empty, as HTTP-network fetch asks for it (“if _codings_[0] is the empty string”)
 
   operation ListOfTokens(value)
     let values = « »
@@ -335,6 +335,7 @@ helper extract-header-values: the production `#token` of HTTP (RFC 9110 §5.6.1)
       if not #isEmpty(BytesOf(token)) then
         if MatchesTheTokenProduction(token) is false then return ~failure~
         #append(token, values)
+    if #isEmpty(values) then return « ByteSequenceOf(« ») »
     return values
 
 helper extract-header-list-values: the value of a header that is no list, of the list with this one value; what is no list, null or failure, stays (docs/spec-issues/value-of-a-header-that-is-no-list.md)
@@ -342,6 +343,14 @@ helper extract-header-list-values: the value of a header that is no list, of the
   operation TheOnlyValueAmong(values)
     if values is a List and #listLength(values) is 1 then return values[0]
     return values
+
+helper concept-response-location-url: the string that the URL parser gets of the bytes of ``Location``, for which the text has no step: a byte beyond ASCII is percent-encoded as it is, as Chromium and Firefox do it (docs/spec-issues/address-of-a-redirect-in-bytes.md)
+
+  operation TheAddressInBytes(bytes)
+    let address = ""
+    for each byte in BytesOf(bytes)
+      if byte <= 0x7F then set address = #stringConcat(address, IsomorphicDecode(ByteSequenceOf(« byte »))) else set address = #stringConcat(address, PercentEncodeAByte(byte))
+    return address
 
 helper extract-header-list-values: “the ABNF for _name_ allows a single header”: one that is no list
 
@@ -373,7 +382,7 @@ prose authentication-entry: An authentication entry and a proxy-authentication e
 prose authentication-entry: associated with one or more requests
 
   operation AuthenticationEntryFor(request)
-    return FirstOrNull(all entry in TheAuthenticationEntries() satisfying (SameOrigin(entry.[[origin]], OriginOfURL(CurrentURL(request))) is true and entry.[[is for a proxy]] is false))
+    return FirstOrNull(all entry in TheAuthenticationEntries() satisfying (entry.[[is for a proxy]] is false and SameOrigin(entry.[[origin]], OriginOfURL(CurrentURL(request))) is true))
 
 prose proxy-authentication-entry: An authentication entry and a proxy-authentication entry are tuples of username, password, and realm
   ignores request: a proxy is the same for all requests

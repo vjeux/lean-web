@@ -22,6 +22,8 @@ for each header in request.[[header list]] do set totalRequestLength = totalRequ
   For each (_name_, _value_) of _request_'s header list, increment _totalRequestLength_ by _name_'s length + _value_'s length.
 for each deferredRecord in #copy(fetchGroup.[[deferred fetch records]]) do perform ProcessADeferredFetch(deferredRecord)
   For each deferred fetch record _deferredRecord_ of _fetchGroup_'s deferred fetch records, process a deferred fetch _deferredRecord_.
+if IsATopLevelTraversable(NodeNavigable(controlDocument)) is true then let isTopLevel = true else let isTopLevel = false
+  Let _isTopLevel_ be true if _controlDocument_'s node navigable is a top-level traversable; otherwise false.
 if IsAllowedToUse(controlDocument, "deferred-fetch") is true then let deferredFetchAllowed = true else let deferredFetchAllowed = false
   Let _deferredFetchAllowed_ be true if _controlDocument_ is allowed to use the policy-controlled feature *"deferred-fetch"*; otherwise false.
 if IsAllowedToUse(controlDocument, "deferred-fetch-minimal") is true then let deferredFetchMinimalAllowed = true else let deferredFetchMinimalAllowed = false
@@ -94,7 +96,7 @@ if source is a byte sequence then set action = steps(return source); set length 
   If _source_ is a byte sequence, then set _action_ to a step that returns _source_ and _length_ to _source_'s length.
 if action is not null then perform InParallel(closure())
   If _action_ is non-null, then run these steps in parallel:
-for each bytes in ThePiecesThatAreAvailable(action.()) do if IsErrored(stream) is false then perform ? EnqueueTheJavaScriptValueInStreams(? CreateAnArrayBufferView(TheIDLType("Uint8Array"), bytes, stream.[[Realm]]), stream); perform ? CloseAReadableStream(stream)
+perform ? EnqueueWhatComesAndClose(action, stream)
   Run _action_. Whenever one or more bytes are available and _stream_ is not errored, enqueue the result of creating a `Uint8Array` from the available bytes into _stream_. When running _action_ is done, close _stream_.
 let entries = ParseMultipartFormData(bytes, mimeType)
   Parse _bytes_, using the value of the ``boundary`` parameter from _mimeType_, per the rules set forth in Returning Values from Forms: multipart/form-data. Each part whose ``Content-Disposition`` header contains a ``filename`` parameter must be parsed into an entry whose value is a `File` object whose contents are the contents of the part. The `name` attribute of the `File` object must have the value of the ``filename`` parameter of the part. The `type` attribute of the `File` object must have the value of the ``Content-Type`` header of the part if the part has such header, and ``text/plain`` (the default defined by section 4.4) otherwise. Each part whose ``Content-Disposition`` header does not contain a ``filename`` parameter must be parsed into an entry whose value is the UTF-8 decoded without BOM content of the part.
@@ -104,7 +106,7 @@ return AFormDataObjectWith(entries, thisObject.[[Realm]])
   Return a new `FormData` object, appending each entry, resulting from the parsing operation, to its entry list.
 return ? PipedThrough(stream, decoder)
   Return the result of _stream_, piped through _decoder_.
-set request = new request { [[URL]]: parsedURL, [[URL list]]: « parsedURL » }
+set request = new request { [[URL]]: parsedURL }
   Set _request_ to a new request whose URL is _parsedURL_.
 if IsAnEnvironmentSettingsObject(request.[[traversable for user prompts]]) is true and SameOrigin(request.[[traversable for user prompts]].[[origin]], origin) is true then set traversableForUserPrompts = request.[[traversable for user prompts]]
   If _request_'s traversable for user prompts is an environment settings object and its origin is same origin with _origin_, then set _traversableForUserPrompts_ to _request_'s traversable for user prompts.
@@ -150,7 +152,7 @@ set controller = Fetch(request, ~not given~, ~not given~, ~not given~, closure(r
   Set _controller_ to the result of calling fetch given _request_ and processResponse given _response_ being these steps:
 if request.[[body]] is not null and IsReadable(request.[[body]].[[stream]]) is true then perform CancelAReadableStream(request.[[body]].[[stream]], error)
   If _request_'s body is non-null and its stream is readable, then cancel _request_'s body's stream with _error_.
-if response.[[body]] is not null and IsReadable(response.[[body]].[[stream]]) is true then perform ErrorAReadableStream(response.[[body]].[[stream]], error)
+if TheResponseThatHas(response, "body").[[body]] is not null and IsReadable(TheResponseThatHas(response, "body").[[body]].[[stream]]) is true then perform ErrorAReadableStream(TheResponseThatHas(response, "body").[[body]].[[stream]], error)
   If _response_'s body is non-null and its stream is readable, then error _response_'s body's stream with _error_.
 let requestObject = ? ARequestObjectFrom(input, init, #currentRealm())
   Let _requestObject_ be the result of invoking the initial value of `Request` as constructor with _input_ and _init_ as arguments.

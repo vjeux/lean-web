@@ -49,10 +49,7 @@ def «new Request» : Alg :=
               (.is (.call n%"IncludesCredentials" [.var n%"parsedURL"]) (.lit (.bool true)))
               [.throw_ 0x050300 n%"TypeError"] [],
             .set 0x0504 (.var n%"request")
-              (.call n%"a new request"
-                [
-                  .record n%"request" [n%"URL", n%"URL list"]
-                    [.var n%"parsedURL", .list [.var n%"parsedURL"]]]),
+              (.call n%"a new request" [.record n%"request" [n%"URL"] [.var n%"parsedURL"]]),
             .set 0x0505 (.var n%"fallbackMode") (.lit (.string u%"cors"))]
           [
             .assert 0x0601 (.isA (.var n%"input") (.withSlot n%"Request")),

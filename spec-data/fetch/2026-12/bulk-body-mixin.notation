@@ -15,7 +15,7 @@ clause concept-body-consume-body: The consume body algorithm, given _object_ (an
     let promise = ! ANewPromise(TheRealmOfTheObjectOperatedOn())
     let errorSteps = RejectWithAnError(promise)
     let successSteps = ResolveWithTheResultOf(promise, convertBytesToJSValue)
-    if TheBodyOf(object) is null then perform successSteps.("")
+    if TheBodyOf(object) is null then perform successSteps.(ByteSequenceOf(« »))
     else perform FullyReadABody(TheBodyOf(object), successSteps, errorSteps, object.[[Realm]].[[GlobalObject]])
     return promise
 

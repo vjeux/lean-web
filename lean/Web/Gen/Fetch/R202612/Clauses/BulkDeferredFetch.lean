@@ -63,8 +63,7 @@ def «TotalRequestLength» : Alg :=
           (.prim .add
             [
               .var n%"totalRequestLength",
-              .call n%"StringLength"
-                [.call n%"URLSerializer" [.field (.var n%"request") n%"referrer"]]]),
+              .call n%"StringLength" [.call n%"TheReferrerAsAString" [.var n%"request"]]]),
         .forEach 0x03 n%"header" (.field (.var n%"request") n%"header list")
           [
             .set 0x0300 (.var n%"totalRequestLength")
@@ -77,9 +76,13 @@ def «TotalRequestLength» : Alg :=
                         [.call n%"ItemAt" [.var n%"header", .lit (.math 0 1)]]],
                   .call n%"ByteSequenceLength"
                     [.call n%"ItemAt" [.var n%"header", .lit (.math 1 1)]]])],
-        .set 0x04 (.var n%"totalRequestLength")
-          (.prim .add
-            [.var n%"totalRequestLength", .field (.field (.var n%"request") n%"body") n%"length"]),
+        .if_ 0x04 (.not (.is (.field (.var n%"request") n%"body") (.lit .null)))
+          [
+            .set 0x0400 (.var n%"totalRequestLength")
+              (.prim .add
+                [
+                  .var n%"totalRequestLength",
+                  .field (.field (.var n%"request") n%"body") n%"length"])] [],
         .return_ 0x05 (.var n%"totalRequestLength")] }
 
 def «ProcessDeferredFetches» : Alg :=
@@ -130,8 +133,9 @@ def «AvailableDeferredFetchQuota» : Alg :=
         .let_ 0x01 n%"controlDocument" (.call n%"DeferredFetchControlDocument" [.var n%"document"]),
         .let_ 0x02 n%"navigable" (.call n%"NodeNavigable" [.var n%"controlDocument"]),
         .if_ 0x03
-          (.isA (.call n%"NodeNavigable" [.var n%"controlDocument"])
-            (.record n%"top level traversable")) [.let_ 0x0300 n%"isTopLevel" (.lit (.bool true))]
+          (.is
+            (.call n%"IsATopLevelTraversable" [.call n%"NodeNavigable" [.var n%"controlDocument"]])
+            (.lit (.bool true))) [.let_ 0x0300 n%"isTopLevel" (.lit (.bool true))]
           [.let_ 0x0300 n%"isTopLevel" (.lit (.bool false))],
         .if_ 0x04
           (.is

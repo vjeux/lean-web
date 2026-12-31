@@ -60,10 +60,10 @@ open Ecma Ecma.Notation
 
 /-- The algorithms, by id. -/
 def algs : NameMap Alg :=
-  .node n%"get Request.referrer" «get Request.referrer»
-    (.node n%"IsANetworkError" «IsANetworkError»
-      (.node n%"IsTerminated" «IsTerminated»
-        (.node n%"GetAHeader" «GetAHeader»
+  .node n%"get Request.redirect" «get Request.redirect»
+    (.node n%"IsAnHTTPSScheme" «IsAnHTTPSScheme»
+      (.node n%"ListOfTokens" «ListOfTokens»
+        (.node n%"HasBytesAt" «HasBytesAt»
           (.node n%"IsAMethod" «IsAMethod»
             (.node n%"Transmit" «Transmit»
               (.node n%"IsLocal" «IsLocal»
@@ -78,114 +78,116 @@ def algs : NameMap Alg :=
                 (.node n%"Translate" «Translate» (.node n%"TheBodyOf" «TheBodyOf» .leaf .leaf) .leaf))
               (.node n%"CloneABody" «CloneABody»
                 (.node n%"Body.bytes" «Body.bytes» (.node n%"UsesHTTP2" «UsesHTTP2» .leaf .leaf)
-                  .leaf) (.node n%"CurrentURL" «CurrentURL» .leaf .leaf))))
-          (.node n%"Headers.has" «Headers.has»
-            (.node n%"a new body" «a new body»
-              (.node n%"IsCanceled" «IsCanceled»
-                (.node n%"IsABadPort" «IsABadPort» (.node n%"HasBytesAt" «HasBytesAt» .leaf .leaf)
                   .leaf)
-                (.node n%"SetAHeader" «SetAHeader» (.node n%"IsUnusable" «IsUnusable» .leaf .leaf)
+                (.node n%"GetAHeader" «GetAHeader» (.node n%"CurrentURL" «CurrentURL» .leaf .leaf)
+                  .leaf))))
+          (.node n%"Headers.set" «Headers.set»
+            (.node n%"ACacheEntry" «ACacheEntry»
+              (.node n%"IsUnusable" «IsUnusable»
+                (.node n%"IsCanceled" «IsCanceled» (.node n%"IsABadPort" «IsABadPort» .leaf .leaf)
+                  .leaf)
+                (.node n%"a new body" «a new body» (.node n%"SetAHeader" «SetAHeader» .leaf .leaf)
                   .leaf))
-              (.node n%"FillHeaders" «FillHeaders»
-                (.node n%"ConsumeBody" «ConsumeBody»
-                  (.node n%"ACacheEntry" «ACacheEntry» .leaf .leaf) .leaf)
-                (.node n%"Headers.get" «Headers.get»
-                  (.node n%"FindProxies" «FindProxies» .leaf .leaf) .leaf)))
-            (.node n%"new Headers" «new Headers»
-              (.node n%"IsSuspended" «IsSuspended»
-                (.node n%"IsOutOfDate" «IsOutOfDate»
-                  (.node n%"Headers.set" «Headers.set» .leaf .leaf) .leaf)
-                (.node n%"SchemeFetch" «SchemeFetch»
-                  (.node n%"LocationURL" «LocationURL» .leaf .leaf) .leaf))
-              (.node n%"IsAnOKStatus" «IsAnOKStatus»
-                (.node n%"HeadersNamed" «HeadersNamed»
-                  (.node n%"new Request" «new Request» .leaf .leaf) .leaf)
-                (.node n%"IsScriptLike" «IsScriptLike» .leaf .leaf)))))
-        (.node n%"CloneAResponse" «CloneAResponse»
-          (.node n%"OverrideFetch" «OverrideFetch»
-            (.node n%"AppendAHeader" «AppendAHeader»
-              (.node n%"ReportTiming" «ReportTiming»
-                (.node n%"PlaceOfBytes" «PlaceOfBytes»
-                  (.node n%"ListOfTokens" «ListOfTokens» .leaf .leaf) .leaf)
-                (.node n%"ANetworkError" «ANetworkError»
-                  (.node n%"new Response" «new Response» .leaf .leaf) .leaf))
-              (.node n%"DeleteAHeader" «DeleteAHeader»
-                (.node n%"CloneARequest" «CloneARequest»
-                  (.node n%"Body.formData" «Body.formData» .leaf .leaf) .leaf)
-                (.node n%"IsAHeaderName" «IsAHeaderName»
-                  (.node n%"FetchParamsOf" «FetchParamsOf» .leaf .leaf) .leaf)))
-            (.node n%"a new request" «a new request»
-              (.node n%"SafelyExtract" «SafelyExtract»
-                (.node n%"Request.clone" «Request.clone»
-                  (.node n%"RedirectTaint" «RedirectTaint» .leaf .leaf) .leaf)
-                (.node n%"TheFormDataOf" «TheFormDataOf»
-                  (.node n%"StartARequest" «StartARequest» .leaf .leaf) .leaf))
-              (.node n%"ANewObjectWith" «ANewObjectWith»
-                (.node n%"ACopyOfHeaders" «ACopyOfHeaders»
-                  (.node n%"get Body.body" «get Body.body» .leaf .leaf) .leaf)
-                (.node n%"AnEntryOfAPart" «AnEntryOfAPart» .leaf .leaf))))
-          (.node n%"IsALocalScheme" «IsALocalScheme»
-            (.node n%"Headers.append" «Headers.append»
-              (.node n%"FullyReadABody" «FullyReadABody»
-                (.node n%"ExtractALength" «ExtractALength»
-                  (.node n%"CombineAHeader" «CombineAHeader» .leaf .leaf) .leaf)
-                (.node n%"HasCredentials" «HasCredentials»
-                  (.node n%"GetTheMIMEType" «GetTheMIMEType» .leaf .leaf) .leaf))
-              (.node n%"IsADestination" «IsADestination»
-                (.node n%"IsACORSRequest" «IsACORSRequest»
-                  (.node n%"Headers.delete" «Headers.delete» .leaf .leaf) .leaf)
-                (.node n%"IsAHeaderValue" «IsAHeaderValue»
-                  (.node n%"IsAFetchScheme" «IsAFetchScheme» .leaf .leaf) .leaf)))
-            (.node n%"a new response" «a new response»
-              (.node n%"ResumeTheFetch" «ResumeTheFetch»
-                (.node n%"Response.clone" «Response.clone»
-                  (.node n%"IsARangeStatus" «IsARangeStatus» .leaf .leaf) .leaf)
-                (.node n%"URLOfAResponse" «URLOfAResponse»
-                  (.node n%"SortAndCombine" «SortAndCombine» .leaf .leaf) .leaf))
-              (.node n%"AddARangeHeader" «AddARangeHeader»
-                (.node n%"AbortAFetchCall" «AbortAFetchCall»
-                  (.node n%"ACopyOfARequest" «ACopyOfARequest» .leaf .leaf) .leaf)
-                (.node n%"Body.textStream" «Body.textStream» .leaf .leaf))))))
+              (.node n%"FindProxies" «FindProxies»
+                (.node n%"FillHeaders" «FillHeaders»
+                  (.node n%"ConsumeBody" «ConsumeBody» .leaf .leaf) .leaf)
+                (.node n%"Headers.has" «Headers.has»
+                  (.node n%"Headers.get" «Headers.get» .leaf .leaf) .leaf)))
+            (.node n%"new Request" «new Request»
+              (.node n%"LocationURL" «LocationURL»
+                (.node n%"IsSuspended" «IsSuspended»
+                  (.node n%"IsOutOfDate" «IsOutOfDate» .leaf .leaf) .leaf)
+                (.node n%"new Headers" «new Headers»
+                  (.node n%"SchemeFetch" «SchemeFetch» .leaf .leaf) .leaf))
+              (.node n%"IsScriptLike" «IsScriptLike»
+                (.node n%"IsAnOKStatus" «IsAnOKStatus»
+                  (.node n%"HeadersNamed" «HeadersNamed» .leaf .leaf) .leaf)
+                (.node n%"IsTerminated" «IsTerminated» .leaf .leaf)))))
+        (.node n%"CombineAHeader" «CombineAHeader»
+          (.node n%"RedirectTaint" «RedirectTaint»
+            (.node n%"Body.formData" «Body.formData»
+              (.node n%"new Response" «new Response»
+                (.node n%"ReportTiming" «ReportTiming»
+                  (.node n%"PlaceOfBytes" «PlaceOfBytes» .leaf .leaf) .leaf)
+                (.node n%"AppendAHeader" «AppendAHeader»
+                  (.node n%"ANetworkError" «ANetworkError» .leaf .leaf) .leaf))
+              (.node n%"FetchParamsOf" «FetchParamsOf»
+                (.node n%"DeleteAHeader" «DeleteAHeader»
+                  (.node n%"CloneARequest" «CloneARequest» .leaf .leaf) .leaf)
+                (.node n%"OverrideFetch" «OverrideFetch»
+                  (.node n%"IsAHeaderName" «IsAHeaderName» .leaf .leaf) .leaf)))
+            (.node n%"get Body.body" «get Body.body»
+              (.node n%"StartARequest" «StartARequest»
+                (.node n%"SafelyExtract" «SafelyExtract»
+                  (.node n%"Request.clone" «Request.clone» .leaf .leaf) .leaf)
+                (.node n%"a new request" «a new request»
+                  (.node n%"TheFormDataOf" «TheFormDataOf» .leaf .leaf) .leaf))
+              (.node n%"AnEntryOfAPart" «AnEntryOfAPart»
+                (.node n%"ANewObjectWith" «ANewObjectWith»
+                  (.node n%"ACopyOfHeaders" «ACopyOfHeaders» .leaf .leaf) .leaf)
+                (.node n%"CloneAResponse" «CloneAResponse» .leaf .leaf))))
+          (.node n%"IsARangeStatus" «IsARangeStatus»
+            (.node n%"Headers.delete" «Headers.delete»
+              (.node n%"GetTheMIMEType" «GetTheMIMEType»
+                (.node n%"FullyReadABody" «FullyReadABody»
+                  (.node n%"ExtractALength" «ExtractALength» .leaf .leaf) .leaf)
+                (.node n%"Headers.append" «Headers.append»
+                  (.node n%"HasCredentials" «HasCredentials» .leaf .leaf) .leaf))
+              (.node n%"IsAFetchScheme" «IsAFetchScheme»
+                (.node n%"IsADestination" «IsADestination»
+                  (.node n%"IsACORSRequest" «IsACORSRequest» .leaf .leaf) .leaf)
+                (.node n%"IsALocalScheme" «IsALocalScheme»
+                  (.node n%"IsAHeaderValue" «IsAHeaderValue» .leaf .leaf) .leaf)))
+            (.node n%"ACopyOfARequest" «ACopyOfARequest»
+              (.node n%"SortAndCombine" «SortAndCombine»
+                (.node n%"ResumeTheFetch" «ResumeTheFetch»
+                  (.node n%"Response.clone" «Response.clone» .leaf .leaf) .leaf)
+                (.node n%"a new response" «a new response»
+                  (.node n%"URLOfAResponse" «URLOfAResponse» .leaf .leaf) .leaf))
+              (.node n%"Body.textStream" «Body.textStream»
+                (.node n%"AddARangeHeader" «AddARangeHeader»
+                  (.node n%"AbortAFetchCall" «AbortAFetchCall» .leaf .leaf) .leaf)
+                (.node n%"IsANetworkError" «IsANetworkError» .leaf .leaf))))))
       (.node n%"AHeadersObjectWith" «AHeadersObjectWith»
-        (.node n%"a new connection" «a new connection»
-          (.node n%"DetermineNosniff" «DetermineNosniff»
-            (.node n%"WithoutTrailing" «WithoutTrailing»
-              (.node n%"ResolveAnOrigin" «ResolveAnOrigin»
-                (.node n%"QueueAFetchTask" «QueueAFetchTask»
-                  (.node n%"IsAnHTTPSScheme" «IsAnHTTPSScheme» .leaf .leaf) .leaf)
-                (.node n%"TheFetchGroupOf" «TheFetchGroupOf»
-                  (.node n%"SuspendTheFetch" «SuspendTheFetch» .leaf .leaf) .leaf))
-              (.node n%"ACopyOfAResponse" «ACopyOfAResponse»
-                (.node n%"get Response.ok" «get Response.ok»
-                  (.node n%"get Request.url" «get Request.url» .leaf .leaf) .leaf)
-                (.node n%"DataURLProcessor" «DataURLProcessor»
-                  (.node n%"Body.arrayBuffer" «Body.arrayBuffer» .leaf .leaf) .leaf)))
-            (.node n%"IsAStaleResponse" «IsAStaleResponse»
-              (.node n%"IPAddressWritten" «IPAddressWritten»
-                (.node n%"HTTPNetworkFetch" «HTTPNetworkFetch»
-                  (.node n%"ExtractAMIMEType" «ExtractAMIMEType» .leaf .leaf) .leaf)
-                (.node n%"IsAFreshResponse" «IsAFreshResponse»
-                  (.node n%"InternalResponse" «InternalResponse» .leaf .leaf) .leaf))
-              (.node n%"IsHTTPWhitespace" «IsHTTPWhitespace»
-                (.node n%"IsAnUnsafeMethod" «IsAnUnsafeMethod»
-                  (.node n%"IsAbortedInFetch" «IsAbortedInFetch» .leaf .leaf) .leaf)
-                (.node n%"NormalizeAMethod" «NormalizeAMethod» .leaf .leaf))))
-          (.node n%"NamesOfTheHeaders" «NamesOfTheHeaders»
-            (.node n%"GetDecodeAndSplit" «GetDecodeAndSplit»
-              (.node n%"AParameterOfAPart" «AParameterOfAPart»
-                (.node n%"get Response.url" «get Response.url»
-                  (.node n%"get Request.mode" «get Request.mode» .leaf .leaf) .leaf)
-                (.node n%"CreateAConnection" «CreateAConnection»
-                  (.node n%"ClearCacheEntries" «ClearCacheEntries» .leaf .leaf) .leaf))
-              (.node n%"IsANullBodyStatus" «IsANullBodyStatus»
-                (.node n%"IncrementallyRead" «IncrementallyRead»
-                  (.node n%"HTTPRedirectFetch" «HTTPRedirectFetch» .leaf .leaf) .leaf)
-                (.node n%"MakeAnHTTPRequest" «MakeAnHTTPRequest»
-                  (.node n%"IsARedirectStatus" «IsARedirectStatus» .leaf .leaf) .leaf)))
+        (.node n%"get Request.mode" «get Request.mode»
+          (.node n%"ExtractAMIMEType" «ExtractAMIMEType»
+            (.node n%"get Request.url" «get Request.url»
+              (.node n%"SuspendTheFetch" «SuspendTheFetch»
+                (.node n%"ResolveAnOrigin" «ResolveAnOrigin»
+                  (.node n%"QueueAFetchTask" «QueueAFetchTask» .leaf .leaf) .leaf)
+                (.node n%"WithoutTrailing" «WithoutTrailing»
+                  (.node n%"TheFetchGroupOf" «TheFetchGroupOf» .leaf .leaf) .leaf))
+              (.node n%"Body.arrayBuffer" «Body.arrayBuffer»
+                (.node n%"ACopyOfAResponse" «ACopyOfAResponse»
+                  (.node n%"get Response.ok" «get Response.ok» .leaf .leaf) .leaf)
+                (.node n%"DetermineNosniff" «DetermineNosniff»
+                  (.node n%"DataURLProcessor" «DataURLProcessor» .leaf .leaf) .leaf)))
+            (.node n%"IsAbortedInFetch" «IsAbortedInFetch»
+              (.node n%"InternalResponse" «InternalResponse»
+                (.node n%"IPAddressWritten" «IPAddressWritten»
+                  (.node n%"HTTPNetworkFetch" «HTTPNetworkFetch» .leaf .leaf) .leaf)
+                (.node n%"IsAStaleResponse" «IsAStaleResponse»
+                  (.node n%"IsAFreshResponse" «IsAFreshResponse» .leaf .leaf) .leaf))
+              (.node n%"NormalizeAMethod" «NormalizeAMethod»
+                (.node n%"IsHTTPWhitespace" «IsHTTPWhitespace»
+                  (.node n%"IsAnUnsafeMethod" «IsAnUnsafeMethod» .leaf .leaf) .leaf)
+                (.node n%"a new connection" «a new connection» .leaf .leaf))))
+          (.node n%"ObtainAConnection" «ObtainAConnection»
+            (.node n%"HTTPRedirectFetch" «HTTPRedirectFetch»
+              (.node n%"ClearCacheEntries" «ClearCacheEntries»
+                (.node n%"AParameterOfAPart" «AParameterOfAPart»
+                  (.node n%"get Response.url" «get Response.url» .leaf .leaf) .leaf)
+                (.node n%"GetDecodeAndSplit" «GetDecodeAndSplit»
+                  (.node n%"CreateAConnection" «CreateAConnection» .leaf .leaf) .leaf))
+              (.node n%"IsARedirectStatus" «IsARedirectStatus»
+                (.node n%"IsANullBodyStatus" «IsANullBodyStatus»
+                  (.node n%"IncrementallyRead" «IncrementallyRead» .leaf .leaf) .leaf)
+                (.node n%"NamesOfTheHeaders" «NamesOfTheHeaders»
+                  (.node n%"MakeAnHTTPRequest" «MakeAnHTTPRequest» .leaf .leaf) .leaf)))
             (.node n%"Window.fetchLater" «Window.fetchLater»
-              (.node n%"SerializedInteger" «SerializedInteger»
-                (.node n%"RejectWithAnError" «RejectWithAnError»
-                  (.node n%"ObtainAConnection" «ObtainAConnection» .leaf .leaf) .leaf)
+              (.node n%"TheAddressInBytes" «TheAddressInBytes»
+                (.node n%"SerializedInteger" «SerializedInteger»
+                  (.node n%"RejectWithAnError" «RejectWithAnError» .leaf .leaf) .leaf)
                 (.node n%"TheOnlyValueAmong" «TheOnlyValueAmong»
                   (.node n%"TheConnectionPool" «TheConnectionPool» .leaf .leaf) .leaf))
               (.node n%"get Request.cache" «get Request.cache»
@@ -215,7 +217,7 @@ def algs : NameMap Alg :=
                 (.node n%"AFormDataObjectWith" «AFormDataObjectWith»
                   (.node n%"get Request.signal" «get Request.signal» .leaf .leaf) .leaf)
                 (.node n%"ExtractHeaderValues" «ExtractHeaderValues» .leaf .leaf))))
-          (.node n%"CreateANewCacheEntry" «CreateANewCacheEntry»
+          (.node n%"CreateARequestObject" «CreateARequestObject»
             (.node n%"TheTransmittedBytes" «TheTransmittedBytes»
               (.node n%"IsAnHTTPNewlineByte" «IsAnHTTPNewlineByte»
                 (.node n%"IsAFilteredResponse" «IsAFilteredResponse»
@@ -225,230 +227,233 @@ def algs : NameMap Alg :=
               (.node n%"AuthorizationValueOf" «AuthorizationValueOf»
                 (.node n%"get Response.status" «get Response.status»
                   (.node n%"get Request.headers" «get Request.headers» .leaf .leaf) .leaf)
-                (.node n%"ConnectionsInThePool" «ConnectionsInThePool» .leaf .leaf)))
+                (.node n%"CreateANewCacheEntry" «CreateANewCacheEntry»
+                  (.node n%"ConnectionsInThePool" «ConnectionsInThePool» .leaf .leaf) .leaf)))
             (.node n%"TheHeadOfTheResponse" «TheHeadOfTheResponse»
-              (.node n%"Headers.getSetCookie" «Headers.getSetCookie»
-                (.node n%"HandleContentCodings" «HandleContentCodings»
-                  (.node n%"CreateARequestObject" «CreateARequestObject» .leaf .leaf) .leaf)
-                (.node n%"ParsingPerTheABNFFor" «ParsingPerTheABNFFor»
-                  (.node n%"IsANavigationRequest" «IsANavigationRequest» .leaf .leaf) .leaf))
-              (.node n%"a new body with type" «a new body with type»
+              (.node n%"IsANavigationRequest" «IsANavigationRequest»
+                (.node n%"Headers.getSetCookie" «Headers.getSetCookie»
+                  (.node n%"HandleContentCodings" «HandleContentCodings» .leaf .leaf) .leaf)
+                (.node n%"TheCredentialsOfAURL" «TheCredentialsOfAURL»
+                  (.node n%"ParsingPerTheABNFFor" «ParsingPerTheABNFFor» .leaf .leaf) .leaf))
+              (.node n%"TheReferrerAsAString" «TheReferrerAsAString»
                 (.node n%"TheRealmOfAChallenge" «TheRealmOfAChallenge»
                   (.node n%"TheMessageBodyIsDone" «TheMessageBodyIsDone» .leaf .leaf) .leaf)
-                (.node n%"get Request.redirect" «get Request.redirect» .leaf .leaf)))))))
-    (.node n%"TheHTTPCacheAssociatedWith" «TheHTTPCacheAssociatedWith»
-      (.node n%"HTTPNetworkOrCacheFetch" «HTTPNetworkOrCacheFetch»
-        (.node n%"get Request.integrity" «get Request.integrity»
-          (.node n%"IsASubresourceRequest" «IsASubresourceRequest»
-            (.node n%"ComesBeforeOtherTasks" «ComesBeforeOtherTasks»
-              (.node n%"ACORSFilteredResponse" «ACORSFilteredResponse»
-                (.node n%"static Response.json" «static Response.json»
-                  (.node n%"get Response.headers" «get Response.headers» .leaf .leaf) .leaf)
-                (.node n%"AnAbortedNetworkError" «AnAbortedNetworkError»
-                  (.node n%"AFetchLaterResultWith" «AFetchLaterResultWith» .leaf .leaf) .leaf))
-              (.node n%"ExtractFullTimingInfo" «ExtractFullTimingInfo»
-                (.node n%"DefaultUserAgentValue" «DefaultUserAgentValue»
-                  (.node n%"CreateAResponseObject" «CreateAResponseObject» .leaf .leaf) .leaf)
-                (.node n%"IncrementallyReadLoop" «IncrementallyReadLoop»
-                  (.node n%"FetchResponseHandover" «FetchResponseHandover» .leaf .leaf) .leaf)))
-            (.node n%"SetTheValueOfTheFirst" «SetTheValueOfTheFirst»
-              (.node n%"MayExposeServerTiming" «MayExposeServerTiming»
-                (.node n%"LowerLimitOfTheBuffer" «LowerLimitOfTheBuffer»
-                  (.node n%"IsAboutTheSameRequest" «IsAboutTheSameRequest» .leaf .leaf) .leaf)
-                (.node n%"ProcessADeferredFetch" «ProcessADeferredFetch»
-                  (.node n%"NormalizeAHeaderValue" «NormalizeAHeaderValue» .leaf .leaf) .leaf))
-              (.node n%"UpperLimitOfTheBuffer" «UpperLimitOfTheBuffer»
-                (.node n%"TheInheritedPolicyFor" «TheInheritedPolicyFor»
-                  (.node n%"TheCORSPreflightCache" «TheCORSPreflightCache» .leaf .leaf) .leaf)
-                (.node n%"a new data URL struct" «a new data URL struct» .leaf .leaf))))
-          (.node n%"PartsBetweenDelimiters" «PartsBetweenDelimiters»
-            (.node n%"HeaderNameCacheEntries" «HeaderNameCacheEntries»
-              (.node n%"ABasicFilteredResponse" «ABasicFilteredResponse»
-                (.node n%"static Response.error" «static Response.error»
-                  (.node n%"get Request.keepalive" «get Request.keepalive» .leaf .leaf) .leaf)
-                (.node n%"AuthenticationEntryFor" «AuthenticationEntryFor»
-                  (.node n%"AppendAHeaderToHeaders" «AppendAHeaderToHeaders» .leaf .leaf) .leaf))
-              (.node n%"IsAnHTTPWhitespaceByte" «IsAnHTTPWhitespaceByte»
-                (.node n%"IsAnHTTPTabOrSpaceByte" «IsAnHTTPTabOrSpaceByte»
-                  (.node n%"IsANetworkPartitionKey" «IsANetworkPartitionKey» .leaf .leaf) .leaf)
-                (.node n%"ParseMultipartFormData" «ParseMultipartFormData»
-                  (.node n%"MakeTheDialogAvailable" «MakeTheDialogAvailable» .leaf .leaf) .leaf)))
-            (.node n%"AQuotaExceededErrorWith" «AQuotaExceededErrorWith»
-              (.node n%"SeparatedFromEachOther" «SeparatedFromEachOther»
-                (.node n%"ResolveWithTheResultOf" «ResolveWithTheResultOf»
-                  (.node n%"ProcessDeferredFetches" «ProcessDeferredFetches» .leaf .leaf) .leaf)
-                (.node n%"a new fetch controller" «a new fetch controller»
-                  (.node n%"TheResponseForAFileURL" «TheResponseForAFileURL» .leaf .leaf) .leaf))
-              (.node n%"ExtractHeaderListValues" «ExtractHeaderListValues»
-                (.node n%"DetermineTheEnvironment" «DetermineTheEnvironment»
-                  (.node n%"AppropriateNetworkError" «AppropriateNetworkError» .leaf .leaf) .leaf)
-                (.node n%"GetDecodeAndSplitAValue" «GetDecodeAndSplitAValue» .leaf .leaf)))))
-        (.node n%"IsForbiddenRequestHeader" «IsForbiddenRequestHeader»
-          (.node n%"get Request.credentials" «get Request.credentials»
-            (.node n%"LegacyExtractAnEncoding" «LegacyExtractAnEncoding»
-              (.node n%"IsACORSSafelistedMethod" «IsACORSSafelistedMethod»
-                (.node n%"IsACORSPreflightRequest" «IsACORSPreflightRequest»
-                  (.node n%"HasMoreOfTheMessageBody" «HasMoreOfTheMessageBody» .leaf .leaf) .leaf)
-                (.node n%"IsMethodCacheEntryMatch" «IsMethodCacheEntryMatch»
-                  (.node n%"IsAPotentialDestination" «IsAPotentialDestination» .leaf .leaf) .leaf))
-              (.node n%"ValuesOfTheHeadersNamed" «ValuesOfTheHeadersNamed»
-                (.node n%"TheImposedLimitOnMaxAge" «TheImposedLimitOnMaxAge»
-                  (.node n%"TheDeserializedReasonOr" «TheDeserializedReasonOr» .leaf .leaf) .leaf)
-                (.node n%"a new fetch timing info" «a new fetch timing info»
-                  (.node n%"a new WebTransport hash" «a new WebTransport hash» .leaf .leaf) .leaf)))
-            (.node n%"DetermineTheSameSiteMode" «DetermineTheSameSiteMode»
-              (.node n%"AnOpaqueFilteredResponse" «AnOpaqueFilteredResponse»
-                (.node n%"get Response.statusText" «get Response.statusText»
-                  (.node n%"get Response.redirected" «get Response.redirected» .leaf .leaf) .leaf)
-                (.node n%"CreateAnOpaqueTimingInfo" «CreateAnOpaqueTimingInfo»
-                  (.node n%"AuthorizationValueOfAURL" «AuthorizationValueOfAURL» .leaf .leaf) .leaf))
-              (.node n%"IsANonSubresourceRequest" «IsANonSubresourceRequest»
-                (.node n%"GetAStructuredFieldValue" «GetAStructuredFieldValue»
-                  (.node n%"ExtractABodyWithTypeFrom" «ExtractABodyWithTypeFrom» .leaf .leaf) .leaf)
-                (.node n%"IsARequestBodyHeaderName" «IsARequestBodyHeaderName» .leaf .leaf))))
-          (.node n%"MatchesTheTokenProduction" «MatchesTheTokenProduction»
-            (.node n%"static Response.redirect" «static Response.redirect»
-              (.node n%"TransmitAnRSTSTREAMFrame" «TransmitAnRSTSTREAMFrame»
+                (.node n%"a new body with type" «a new body with type» .leaf .leaf)))))))
+    (.node n%"TheABNFAllowsASingleHeader" «TheABNFAllowsASingleHeader»
+      (.node n%"GetDecodeAndSplitAValue" «GetDecodeAndSplitAValue»
+        (.node n%"a new data URL struct" «a new data URL struct»
+          (.node n%"IncrementallyReadLoop" «IncrementallyReadLoop»
+            (.node n%"AnAbortedNetworkError" «AnAbortedNetworkError»
+              (.node n%"static Response.json" «static Response.json»
+                (.node n%"get Response.headers" «get Response.headers»
+                  (.node n%"get Request.referrer" «get Request.referrer» .leaf .leaf) .leaf)
+                (.node n%"AFetchLaterResultWith" «AFetchLaterResultWith»
+                  (.node n%"ACORSFilteredResponse" «ACORSFilteredResponse» .leaf .leaf) .leaf))
+              (.node n%"DefaultUserAgentValue" «DefaultUserAgentValue»
+                (.node n%"CreateAResponseObject" «CreateAResponseObject»
+                  (.node n%"ComesBeforeOtherTasks" «ComesBeforeOtherTasks» .leaf .leaf) .leaf)
+                (.node n%"FetchResponseHandover" «FetchResponseHandover»
+                  (.node n%"ExtractFullTimingInfo" «ExtractFullTimingInfo» .leaf .leaf) .leaf)))
+            (.node n%"ProcessADeferredFetch" «ProcessADeferredFetch»
+              (.node n%"LowerLimitOfTheBuffer" «LowerLimitOfTheBuffer»
+                (.node n%"IsAboutTheSameRequest" «IsAboutTheSameRequest»
+                  (.node n%"IsASubresourceRequest" «IsASubresourceRequest» .leaf .leaf) .leaf)
+                (.node n%"NormalizeAHeaderValue" «NormalizeAHeaderValue»
+                  (.node n%"MayExposeServerTiming" «MayExposeServerTiming» .leaf .leaf) .leaf))
+              (.node n%"TheInheritedPolicyFor" «TheInheritedPolicyFor»
+                (.node n%"TheCORSPreflightCache" «TheCORSPreflightCache»
+                  (.node n%"SetTheValueOfTheFirst" «SetTheValueOfTheFirst» .leaf .leaf) .leaf)
+                (.node n%"UpperLimitOfTheBuffer" «UpperLimitOfTheBuffer» .leaf .leaf))))
+          (.node n%"ParseMultipartFormData" «ParseMultipartFormData»
+            (.node n%"AuthenticationEntryFor" «AuthenticationEntryFor»
+              (.node n%"static Response.error" «static Response.error»
+                (.node n%"get Request.keepalive" «get Request.keepalive»
+                  (.node n%"get Request.integrity" «get Request.integrity» .leaf .leaf) .leaf)
+                (.node n%"AppendAHeaderToHeaders" «AppendAHeaderToHeaders»
+                  (.node n%"ABasicFilteredResponse" «ABasicFilteredResponse» .leaf .leaf) .leaf))
+              (.node n%"IsAnHTTPTabOrSpaceByte" «IsAnHTTPTabOrSpaceByte»
+                (.node n%"IsANetworkPartitionKey" «IsANetworkPartitionKey»
+                  (.node n%"HeaderNameCacheEntries" «HeaderNameCacheEntries» .leaf .leaf) .leaf)
+                (.node n%"MakeTheDialogAvailable" «MakeTheDialogAvailable»
+                  (.node n%"IsAnHTTPWhitespaceByte" «IsAnHTTPWhitespaceByte» .leaf .leaf) .leaf)))
+            (.node n%"a new fetch controller" «a new fetch controller»
+              (.node n%"ResolveWithTheResultOf" «ResolveWithTheResultOf»
+                (.node n%"ProcessDeferredFetches" «ProcessDeferredFetches»
+                  (.node n%"PartsBetweenDelimiters" «PartsBetweenDelimiters» .leaf .leaf) .leaf)
+                (.node n%"TheResponseForAFileURL" «TheResponseForAFileURL»
+                  (.node n%"SeparatedFromEachOther" «SeparatedFromEachOther» .leaf .leaf) .leaf))
+              (.node n%"DetermineTheEnvironment" «DetermineTheEnvironment»
+                (.node n%"AppropriateNetworkError" «AppropriateNetworkError»
+                  (.node n%"AQuotaExceededErrorWith" «AQuotaExceededErrorWith» .leaf .leaf) .leaf)
+                (.node n%"ExtractHeaderListValues" «ExtractHeaderListValues» .leaf .leaf)))))
+        (.node n%"GetAStructuredFieldValue" «GetAStructuredFieldValue»
+          (.node n%"a new fetch timing info" «a new fetch timing info»
+            (.node n%"IsMethodCacheEntryMatch" «IsMethodCacheEntryMatch»
+              (.node n%"IsACORSPreflightRequest" «IsACORSPreflightRequest»
+                (.node n%"HasMoreOfTheMessageBody" «HasMoreOfTheMessageBody»
+                  (.node n%"HTTPNetworkOrCacheFetch" «HTTPNetworkOrCacheFetch» .leaf .leaf) .leaf)
+                (.node n%"IsAPotentialDestination" «IsAPotentialDestination»
+                  (.node n%"IsACORSSafelistedMethod" «IsACORSSafelistedMethod» .leaf .leaf) .leaf))
+              (.node n%"TheImposedLimitOnMaxAge" «TheImposedLimitOnMaxAge»
+                (.node n%"TheDeserializedReasonOr" «TheDeserializedReasonOr»
+                  (.node n%"LegacyExtractAnEncoding" «LegacyExtractAnEncoding» .leaf .leaf) .leaf)
+                (.node n%"a new WebTransport hash" «a new WebTransport hash»
+                  (.node n%"ValuesOfTheHeadersNamed" «ValuesOfTheHeadersNamed» .leaf .leaf) .leaf)))
+            (.node n%"AuthorizationValueOfAURL" «AuthorizationValueOfAURL»
+              (.node n%"get Response.redirected" «get Response.redirected»
+                (.node n%"get Request.destination" «get Request.destination»
+                  (.node n%"get Request.credentials" «get Request.credentials» .leaf .leaf) .leaf)
+                (.node n%"AnOpaqueFilteredResponse" «AnOpaqueFilteredResponse»
+                  (.node n%"get Response.statusText" «get Response.statusText» .leaf .leaf) .leaf))
+              (.node n%"EnqueueWhatComesAndClose" «EnqueueWhatComesAndClose»
+                (.node n%"DetermineTheSameSiteMode" «DetermineTheSameSiteMode»
+                  (.node n%"CreateAnOpaqueTimingInfo" «CreateAnOpaqueTimingInfo» .leaf .leaf) .leaf)
+                (.node n%"ExtractABodyWithTypeFrom" «ExtractABodyWithTypeFrom» .leaf .leaf))))
+          (.node n%"IsSupportedByTheUserAgent" «IsSupportedByTheUserAgent»
+            (.node n%"TransmitAnRSTSTREAMFrame" «TransmitAnRSTSTREAMFrame»
+              (.node n%"IsForbiddenRequestHeader" «IsForbiddenRequestHeader»
+                (.node n%"IsARequestBodyHeaderName" «IsARequestBodyHeaderName»
+                  (.node n%"IsANonSubresourceRequest" «IsANonSubresourceRequest» .leaf .leaf) .leaf)
                 (.node n%"TheAuthenticationEntries" «TheAuthenticationEntries»
-                  (.node n%"SetAStructuredFieldValue" «SetAStructuredFieldValue» .leaf .leaf) .leaf)
-                (.node n%"a new response body info" «a new response body info»
-                  (.node n%"WithoutTheEscapesOfForms" «WithoutTheEscapesOfForms» .leaf .leaf) .leaf))
-              (.node n%"EstablishAnHTTPConnection" «EstablishAnHTTPConnection»
-                (.node n%"DocumentAcceptHeaderValue" «DocumentAcceptHeaderValue»
-                  (.node n%"CollectAnHTTPQuotedString" «CollectAnHTTPQuotedString» .leaf .leaf)
-                  .leaf)
-                (.node n%"IsSupportedByTheUserAgent" «IsSupportedByTheUserAgent» .leaf .leaf)))
-            (.node n%"AppendARequestCookieHeader" «AppendARequestCookieHeader»
-              (.node n%"SerializingARequestOrigin" «SerializingARequestOrigin»
-                (.node n%"ReserveDeferredFetchQuota" «ReserveDeferredFetchQuota»
-                  (.node n%"PopulateRequestFromClient" «PopulateRequestFromClient» .leaf .leaf)
-                  .leaf)
-                (.node n%"ThePiecesThatAreAvailable" «ThePiecesThatAreAvailable»
-                  (.node n%"TheALPNProtocolIDToReport" «TheALPNProtocolIDToReport» .leaf .leaf)
-                  .leaf))
-              (.node n%"RecordConnectionTimingInfo" «RecordConnectionTimingInfo»
-                (.node n%"AreSupportedContentCodings" «AreSupportedContentCodings»
-                  (.node n%"AppendARequestOriginHeader" «AppendARequestOriginHeader» .leaf .leaf)
-                  .leaf)
-                (.node n%"TheABNFAllowsASingleHeader" «TheABNFAllowsASingleHeader» .leaf .leaf))))))
-      (.node n%"the first header list of Headers" «the first header list of Headers»
-        (.node n%"IsCORSSafelistedRequestHeader" «IsCORSSafelistedRequestHeader»
-          (.node n%"TheFirstConnectionOfSeveral" «TheFirstConnectionOfSeveral»
-            (.node n%"IsHeaderNameCacheEntryMatch" «IsHeaderNameCacheEntryMatch»
-              (.node n%"AnIdenticalFilteredResponse" «AnIdenticalFilteredResponse»
-                (.node n%"ARequestObjectOrWhatItThrew" «ARequestObjectOrWhatItThrew»
-                  (.node n%"get Request.referrerPolicy" «get Request.referrerPolicy» .leaf .leaf)
-                  .leaf)
-                (.node n%"CreateAnAuthenticationEntry" «CreateAnAuthenticationEntry»
-                  (.node n%"AvailableDeferredFetchQuota" «AvailableDeferredFetchQuota» .leaf .leaf)
-                  .leaf))
-              (.node n%"ProxyAuthenticationEntryFor" «ProxyAuthenticationEntryFor»
-                (.node n%"PromptTheEndUserForTheProxy" «PromptTheEndUserForTheProxy»
-                  (.node n%"MayTransmitAnRSTSTREAMFrame" «MayTransmitAnRSTSTREAMFrame» .leaf .leaf)
-                  .leaf)
-                (.node n%"SupportsUnreliableTransport" «SupportsUnreliableTransport»
-                  (.node n%"SerializedCookieDefaultPath" «SerializedCookieDefaultPath» .leaf .leaf)
+                  (.node n%"SetAStructuredFieldValue" «SetAStructuredFieldValue» .leaf .leaf) .leaf))
+              (.node n%"CollectAnHTTPQuotedString" «CollectAnHTTPQuotedString»
+                (.node n%"static Response.redirect" «static Response.redirect»
+                  (.node n%"a new response body info" «a new response body info» .leaf .leaf) .leaf)
+                (.node n%"EstablishAnHTTPConnection" «EstablishAnHTTPConnection»
+                  (.node n%"DocumentAcceptHeaderValue" «DocumentAcceptHeaderValue» .leaf .leaf)
                   .leaf)))
-            (.node n%"ProcessTheNextManualRedirect" «ProcessTheNextManualRedirect»
-              (.node n%"CORSUnsafeRequestHeaderNames" «CORSUnsafeRequestHeaderNames»
-                (.node n%"a new deferred fetch record" «a new deferred fetch record»
-                  (.node n%"TurnAnOriginIntoIPAddresses" «TurnAnOriginIntoIPAddresses» .leaf .leaf)
+            (.node n%"ThePiecesThatAreAvailable" «ThePiecesThatAreAvailable»
+              (.node n%"ReserveDeferredFetchQuota" «ReserveDeferredFetchQuota»
+                (.node n%"PopulateRequestFromClient" «PopulateRequestFromClient»
+                  (.node n%"MatchesTheTokenProduction" «MatchesTheTokenProduction» .leaf .leaf)
                   .leaf)
-                (.node n%"ParseASingleRangeHeaderValue" «ParseASingleRangeHeaderValue»
-                  (.node n%"DeferredFetchControlDocument" «DeferredFetchControlDocument» .leaf .leaf)
+                (.node n%"TheALPNProtocolIDToReport" «TheALPNProtocolIDToReport»
+                  (.node n%"SerializingARequestOrigin" «SerializingARequestOrigin» .leaf .leaf)
                   .leaf))
-              (.node n%"a new connection timing info" «a new connection timing info»
-                (.node n%"WithTheFirstValuesOfARequest" «WithTheFirstValuesOfARequest»
-                  (.node n%"UseAProxyAuthenticationEntry" «UseAProxyAuthenticationEntry» .leaf .leaf)
+              (.node n%"AreSupportedContentCodings" «AreSupportedContentCodings»
+                (.node n%"AppendARequestOriginHeader" «AppendARequestOriginHeader»
+                  (.node n%"AppendARequestCookieHeader" «AppendARequestCookieHeader» .leaf .leaf)
                   .leaf)
-                (.node n%"ByteSerializingARequestOrigin" «ByteSerializingARequestOrigin» .leaf .leaf))))
-          (.node n%"IsNoCORSSafelistedRequestHeader" «IsNoCORSSafelistedRequestHeader»
-            (.node n%"SetTheMaxAgeOfTheMethodEntries" «SetTheMaxAgeOfTheMethodEntries»
-              (.node n%"EndsInSemicolonSpacesAndBase64" «EndsInSemicolonSpacesAndBase64»
-                (.node n%"DetermineTheHTTPCachePartition" «DetermineTheHTTPCachePartition»
-                  (.node n%"CrossOriginResourcePolicyCheck" «CrossOriginResourcePolicyCheck» .leaf
+                (.node n%"RecordConnectionTimingInfo" «RecordConnectionTimingInfo» .leaf .leaf))))))
+      (.node n%"WaitForTheFirstByteOfTheResponse" «WaitForTheFirstByteOfTheResponse»
+        (.node n%"ByteSerializingARequestOrigin" «ByteSerializingARequestOrigin»
+          (.node n%"SupportsUnreliableTransport" «SupportsUnreliableTransport»
+            (.node n%"CreateAnAuthenticationEntry" «CreateAnAuthenticationEntry»
+              (.node n%"ARequestObjectOrWhatItThrew" «ARequestObjectOrWhatItThrew»
+                (.node n%"get Request.referrerPolicy" «get Request.referrerPolicy»
+                  (.node n%"TheHTTPCacheAssociatedWith" «TheHTTPCacheAssociatedWith» .leaf .leaf)
+                  .leaf)
+                (.node n%"AvailableDeferredFetchQuota" «AvailableDeferredFetchQuota»
+                  (.node n%"AnIdenticalFilteredResponse" «AnIdenticalFilteredResponse» .leaf .leaf)
+                  .leaf))
+              (.node n%"PromptTheEndUserForTheProxy" «PromptTheEndUserForTheProxy»
+                (.node n%"MayTransmitAnRSTSTREAMFrame" «MayTransmitAnRSTSTREAMFrame»
+                  (.node n%"IsHeaderNameCacheEntryMatch" «IsHeaderNameCacheEntryMatch» .leaf .leaf)
+                  .leaf)
+                (.node n%"SerializedCookieDefaultPath" «SerializedCookieDefaultPath»
+                  (.node n%"ProxyAuthenticationEntryFor" «ProxyAuthenticationEntryFor» .leaf .leaf)
+                  .leaf)))
+            (.node n%"ParseASingleRangeHeaderValue" «ParseASingleRangeHeaderValue»
+              (.node n%"a new deferred fetch record" «a new deferred fetch record»
+                (.node n%"TurnAnOriginIntoIPAddresses" «TurnAnOriginIntoIPAddresses»
+                  (.node n%"TheFirstConnectionOfSeveral" «TheFirstConnectionOfSeveral» .leaf .leaf)
+                  .leaf)
+                (.node n%"DeferredFetchControlDocument" «DeferredFetchControlDocument»
+                  (.node n%"CORSUnsafeRequestHeaderNames" «CORSUnsafeRequestHeaderNames» .leaf .leaf)
+                  .leaf))
+              (.node n%"WithTheFirstValuesOfARequest" «WithTheFirstValuesOfARequest»
+                (.node n%"UseAProxyAuthenticationEntry" «UseAProxyAuthenticationEntry»
+                  (.node n%"ProcessTheNextManualRedirect" «ProcessTheNextManualRedirect» .leaf .leaf)
+                  .leaf)
+                (.node n%"a new connection timing info" «a new connection timing info» .leaf .leaf))))
+          (.node n%"IsAStaleWhileRevalidateResponse" «IsAStaleWhileRevalidateResponse»
+            (.node n%"IsAForbiddenResponseHeaderName" «IsAForbiddenResponseHeaderName»
+              (.node n%"DetermineTheHTTPCachePartition" «DetermineTheHTTPCachePartition»
+                (.node n%"CrossOriginResourcePolicyCheck" «CrossOriginResourcePolicyCheck»
+                  (.node n%"IsCORSSafelistedRequestHeader" «IsCORSSafelistedRequestHeader» .leaf
                     .leaf) .leaf)
-                (.node n%"IsAForbiddenResponseHeaderName" «IsAForbiddenResponseHeaderName»
-                  (.node n%"IsACORSUnsafeRequestHeaderByte" «IsACORSUnsafeRequestHeaderByte» .leaf
+                (.node n%"IsACORSUnsafeRequestHeaderByte" «IsACORSUnsafeRequestHeaderByte»
+                  (.node n%"EndsInSemicolonSpacesAndBase64" «EndsInSemicolonSpacesAndBase64» .leaf
                     .leaf) .leaf))
-              (.node n%"the first URL list of response" «the first URL list of response»
-                (.node n%"get Request.isReloadNavigation" «get Request.isReloadNavigation»
-                  (.node n%"get FetchLaterResult.activated" «get FetchLaterResult.activated» .leaf
+              (.node n%"get Request.isReloadNavigation" «get Request.isReloadNavigation»
+                (.node n%"get FetchLaterResult.activated" «get FetchLaterResult.activated»
+                  (.node n%"SetTheMaxAgeOfTheMethodEntries" «SetTheMaxAgeOfTheMethodEntries» .leaf
                     .leaf) .leaf)
-                (.node n%"IsAStaleWhileRevalidateResponse" «IsAStaleWhileRevalidateResponse»
-                  (.node n%"DetermineTheNetworkPartitionKey" «DetermineTheNetworkPartitionKey» .leaf
+                (.node n%"DetermineTheNetworkPartitionKey" «DetermineTheNetworkPartitionKey»
+                  (.node n%"the first URL list of response" «the first URL list of response» .leaf
                     .leaf) .leaf)))
-            (.node n%"AnOpaqueRedirectFilteredResponse" «AnOpaqueRedirectFilteredResponse»
-              (.node n%"get Request.isHistoryNavigation" «get Request.isHistoryNavigation»
-                (.node n%"WindowOrWorkerGlobalScope.fetch" «WindowOrWorkerGlobalScope.fetch»
-                  (.node n%"TheSecondKeyOfANetworkPartition" «TheSecondKeyOfANetworkPartition» .leaf
+            (.node n%"AnAppropriateAcceptLanguageValue" «AnAppropriateAcceptLanguageValue»
+              (.node n%"WindowOrWorkerGlobalScope.fetch" «WindowOrWorkerGlobalScope.fetch»
+                (.node n%"TheSecondKeyOfANetworkPartition" «TheSecondKeyOfANetworkPartition»
+                  (.node n%"IsNoCORSSafelistedRequestHeader" «IsNoCORSSafelistedRequestHeader» .leaf
                     .leaf) .leaf)
-                (.node n%"AnAppropriateAcceptLanguageValue" «AnAppropriateAcceptLanguageValue»
-                  (.node n%"the first body info of response" «the first body info of response» .leaf
+                (.node n%"the first body info of response" «the first body info of response»
+                  (.node n%"get Request.isHistoryNavigation" «get Request.isHistoryNavigation» .leaf
                     .leaf) .leaf))
-              (.node n%"MatchesTheReasonPhraseProduction" «MatchesTheReasonPhraseProduction»
-                (.node n%"IsInTheHTTPContentCodingRegistry" «IsInTheHTTPContentCodingRegistry»
-                  (.node n%"EnvironmentDefaultUserAgentValue" «EnvironmentDefaultUserAgentValue»
+              (.node n%"IsInTheHTTPContentCodingRegistry" «IsInTheHTTPContentCodingRegistry»
+                (.node n%"EnvironmentDefaultUserAgentValue" «EnvironmentDefaultUserAgentValue»
+                  (.node n%"AnOpaqueRedirectFilteredResponse" «AnOpaqueRedirectFilteredResponse»
                     .leaf .leaf) .leaf)
-                (.node n%"WaitForTheFirstByteOfTheResponse" «WaitForTheFirstByteOfTheResponse» .leaf
+                (.node n%"MatchesTheReasonPhraseProduction" «MatchesTheReasonPhraseProduction» .leaf
                   .leaf)))))
-        (.node n%"PotentiallyOverrideResponseForARequest" «PotentiallyOverrideResponseForARequest»
-          (.node n%"IsACORSSafelistedResponseHeaderName" «IsACORSSafelistedResponseHeaderName»
-            (.node n%"the first webDriver id of request" «the first webDriver id of request»
-              (.node n%"PotentiallyFreeDeferredFetchQuota" «PotentiallyFreeDeferredFetchQuota»
-                (.node n%"DeserializeASerializedAbortReason" «DeserializeASerializedAbortReason»
-                  (.node n%"the first header list of request" «the first header list of request»
+        (.node n%"DetermineTheNetworkPartitionKeyInFetch" «DetermineTheNetworkPartitionKeyInFetch»
+          (.node n%"IsACORSNonWildcardRequestHeaderName" «IsACORSNonWildcardRequestHeaderName»
+            (.node n%"the first header list of response" «the first header list of response»
+              (.node n%"DeserializeASerializedAbortReason" «DeserializeASerializedAbortReason»
+                (.node n%"the first header list of request" «the first header list of request»
+                  (.node n%"the first header list of Headers" «the first header list of Headers»
                     .leaf .leaf) .leaf)
-                (.node n%"the first header list of response" «the first header list of response»
-                  (.node n%"SerializeAResponseURLForReporting" «SerializeAResponseURLForReporting»
+                (.node n%"SerializeAResponseURLForReporting" «SerializeAResponseURLForReporting»
+                  (.node n%"PotentiallyFreeDeferredFetchQuota" «PotentiallyFreeDeferredFetchQuota»
                     .leaf .leaf) .leaf))
-              (.node n%"ClampAndCoarsenConnectionTimingInfo" «ClampAndCoarsenConnectionTimingInfo»
-                (.node n%"SetTheMaxAgeOfTheHeaderNameEntries" «SetTheMaxAgeOfTheHeaderNameEntries»
-                  (.node n%"PrivilegedNoCORSRequestHeaderNames" «PrivilegedNoCORSRequestHeaderNames»
+              (.node n%"SetTheMaxAgeOfTheHeaderNameEntries" «SetTheMaxAgeOfTheHeaderNameEntries»
+                (.node n%"PrivilegedNoCORSRequestHeaderNames" «PrivilegedNoCORSRequestHeaderNames»
+                  (.node n%"the first webDriver id of request" «the first webDriver id of request»
                     .leaf .leaf) .leaf)
-                (.node n%"IsACORSNonWildcardRequestHeaderName" «IsACORSNonWildcardRequestHeaderName»
-                  (.node n%"IsAByteCaseInsensitiveMatchForOneOf"
-                    «IsAByteCaseInsensitiveMatchForOneOf» .leaf .leaf) .leaf)))
-            (.node n%"the first controller of fetch params" «the first controller of fetch params»
-              (.node n%"IsAPrivilegedNoCORSRequestHeaderName" «IsAPrivilegedNoCORSRequestHeaderName»
-                (.node n%"IsANoCORSSafelistedRequestHeaderName"
-                  «IsANoCORSSafelistedRequestHeaderName»
-                  (.node n%"ShouldRequestBeBlockedDueToABadPort"
-                    «ShouldRequestBeBlockedDueToABadPort» .leaf .leaf) .leaf)
-                (.node n%"ResultsInATLSClientCertificateDialog"
-                  «ResultsInATLSClientCertificateDialog»
-                  (.node n%"RemovePrivilegedNoCORSRequestHeaders"
-                    «RemovePrivilegedNoCORSRequestHeaders» .leaf .leaf) .leaf))
-              (.node n%"CrossOriginResourcePolicyInternalCheck"
-                «CrossOriginResourcePolicyInternalCheck»
-                (.node n%"ParseAndStoreResponseSetCookieHeaders"
-                  «ParseAndStoreResponseSetCookieHeaders»
-                  (.node n%"the first status message of response"
-                    «the first status message of response» .leaf .leaf) .leaf)
-                (.node n%"DetermineTheNetworkPartitionKeyInFetch"
-                  «DetermineTheNetworkPartitionKeyInFetch» .leaf .leaf))))
+                (.node n%"IsAByteCaseInsensitiveMatchForOneOf" «IsAByteCaseInsensitiveMatchForOneOf»
+                  (.node n%"ClampAndCoarsenConnectionTimingInfo"
+                    «ClampAndCoarsenConnectionTimingInfo» .leaf .leaf) .leaf)))
+            (.node n%"ResultsInATLSClientCertificateDialog" «ResultsInATLSClientCertificateDialog»
+              (.node n%"IsANoCORSSafelistedRequestHeaderName" «IsANoCORSSafelistedRequestHeaderName»
+                (.node n%"ShouldRequestBeBlockedDueToABadPort" «ShouldRequestBeBlockedDueToABadPort»
+                  (.node n%"IsACORSSafelistedResponseHeaderName"
+                    «IsACORSSafelistedResponseHeaderName» .leaf .leaf) .leaf)
+                (.node n%"RemovePrivilegedNoCORSRequestHeaders"
+                  «RemovePrivilegedNoCORSRequestHeaders»
+                  (.node n%"IsAPrivilegedNoCORSRequestHeaderName"
+                    «IsAPrivilegedNoCORSRequestHeaderName» .leaf .leaf) .leaf))
+              (.node n%"ParseAndStoreResponseSetCookieHeaders"
+                «ParseAndStoreResponseSetCookieHeaders»
+                (.node n%"the first status message of response"
+                  «the first status message of response»
+                  (.node n%"the first controller of fetch params"
+                    «the first controller of fetch params» .leaf .leaf) .leaf)
+                (.node n%"CrossOriginResourcePolicyInternalCheck"
+                  «CrossOriginResourcePolicyInternalCheck» .leaf .leaf))))
           (.node n%"the first webTransport-hash list of request"
             «the first webTransport-hash list of request»
-            (.node n%"WaitForMillisecondsOrTheLastOpportunity"
-              «WaitForMillisecondsOrTheLastOpportunity»
-              (.node n%"ConvertHeaderNamesToASortedLowercaseSet"
-                «ConvertHeaderNamesToASortedLowercaseSet»
-                (.node n%"value pairs to iterate over of Headers"
-                  «value pairs to iterate over of Headers»
-                  (.node n%"the first fetch records of fetch group"
-                    «the first fetch records of fetch group» .leaf .leaf) .leaf)
-                (.node n%"SetTheValueOfTheFirstAndRemoveTheOthers"
-                  «SetTheValueOfTheFirstAndRemoveTheOthers»
-                  (.node n%"PromptTheEndUserForAUsernameAndPassword"
-                    «PromptTheEndUserForAUsernameAndPassword» .leaf .leaf) .leaf))
-              (.node n%"TheUserAgentProvidesForACORSPreflightCache"
-                «TheUserAgentProvidesForACORSPreflightCache»
-                (.node n%"CrossOriginEmbedderPolicyAllowsCredentials"
-                  «CrossOriginEmbedderPolicyAllowsCredentials»
-                  (.node n%"TheUserAgentIsConfiguredToDisableCookies"
-                    «TheUserAgentIsConfiguredToDisableCookies» .leaf .leaf) .leaf)
+            (.node n%"SetTheValueOfTheFirstAndRemoveTheOthers"
+              «SetTheValueOfTheFirstAndRemoveTheOthers»
+              (.node n%"value pairs to iterate over of Headers"
+                «value pairs to iterate over of Headers»
+                (.node n%"the first fetch records of fetch group"
+                  «the first fetch records of fetch group»
+                  (.node n%"PotentiallyOverrideResponseForARequest"
+                    «PotentiallyOverrideResponseForARequest» .leaf .leaf) .leaf)
+                (.node n%"PromptTheEndUserForAUsernameAndPassword"
+                  «PromptTheEndUserForAUsernameAndPassword»
+                  (.node n%"ConvertHeaderNamesToASortedLowercaseSet"
+                    «ConvertHeaderNamesToASortedLowercaseSet» .leaf .leaf) .leaf))
+              (.node n%"CrossOriginEmbedderPolicyAllowsCredentials"
+                «CrossOriginEmbedderPolicyAllowsCredentials»
+                (.node n%"TheUserAgentIsConfiguredToDisableCookies"
+                  «TheUserAgentIsConfiguredToDisableCookies»
+                  (.node n%"WaitForMillisecondsOrTheLastOpportunity"
+                    «WaitForMillisecondsOrTheLastOpportunity» .leaf .leaf) .leaf)
                 (.node n%"CloseAConnectionUnlessItIsBadForPerformance"
-                  «CloseAConnectionUnlessItIsBadForPerformance» .leaf .leaf)))
+                  «CloseAConnectionUnlessItIsBadForPerformance»
+                  (.node n%"TheUserAgentProvidesForACORSPreflightCache"
+                    «TheUserAgentProvidesForACORSPreflightCache» .leaf .leaf) .leaf)))
             (.node n%"the first CORS-exposed header-name list of response"
               «the first CORS-exposed header-name list of response»
               (.node n%"ShouldResponseToRequestBeBlockedDueToItsMIMEType"
@@ -490,6 +495,7 @@ def objects : NameMap (List (Name × Name)) :=
 def tables : NameMap (List (Lit × Lit)) :=
   .leaf
 
+set_option exponentiation.threshold 16777216 in
 /-- What the Records of a schema, the objects of a kind, properties, execution contexts and interfaces have. -/
 def members : NameMap (List Member) :=
   .node n%"body with type"
@@ -740,7 +746,14 @@ def members : NameMap (List Member) :=
                 default := some (.string u%"client") },
               { name := n%"webDriver id",
                 type := .string,
-                steps := some n%"the first webDriver id of request" }] .leaf .leaf) .leaf))
+                steps := some n%"the first webDriver id of request" },
+              { name := n%"parser metadata",
+                type := .either
+                  [
+                    .lit (.string u%""),
+                    .lit (.string u%"parser-inserted"),
+                    .lit (.string u%"not-parser-inserted")],
+                default := some (.string u%"") }] .leaf .leaf) .leaf))
       (.node n%"fetch params"
         [
           { name := n%"request", type := .record n%"request" },

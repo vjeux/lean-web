@@ -36,7 +36,7 @@ clause abort-fetch: To abort a `fetch()` call given _promise_, _request_, _respo
     if request.[[body]] is not null and IsReadable(request.[[body]].[[stream]]) is true then perform CancelAReadableStream(request.[[body]].[[stream]], error)
     if responseObject is null then return ~unused~
     let response = responseObject.[[response]]
-    if response.[[body]] is not null and IsReadable(response.[[body]].[[stream]]) is true then perform ErrorAReadableStream(response.[[body]].[[stream]], error)
+    if TheResponseThatHas(response, "body").[[body]] is not null and IsReadable(TheResponseThatHas(response, "body").[[body]].[[stream]]) is true then perform ErrorAReadableStream(TheResponseThatHas(response, "body").[[body]].[[stream]], error)
 
 clause dom-window-fetchlater: The `fetchLater`(_input_, _init_) method steps are:
 

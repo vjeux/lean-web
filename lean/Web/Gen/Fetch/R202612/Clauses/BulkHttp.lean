@@ -68,7 +68,7 @@ def «CollectAnHTTPQuotedString» : Alg :=
             [
               .var n%"input",
               .field (.var n%"positionStart") n%"index",
-              .prim .add [.field (.var n%"position") n%"index", .lit (.math 1 1)]])] }
+              .field (.var n%"position") n%"index"])] }
 
 def «GetAStructuredFieldValue» : Alg :=
   { id := n%"GetAStructuredFieldValue",
@@ -814,9 +814,12 @@ def «ParseASingleRangeHeaderValue» : Alg :=
               (.call n%"CollectASequenceOfCodePoints"
                 [.lit (.algorithm n%"IsAnHTTPTabOrSpace"), .var n%"data", .var n%"position"])] [],
         .if_ 0x05
-          (.not
-            (.is (.call n%"CodePointAtPosition" [.var n%"position", .var n%"data"])
-              (.lit (.codePoint 0x003D)))) [.return_ 0x0500 (.lit (.enum n%"failure"))] [],
+          (.or
+            [
+              .is (.call n%"IsPastTheEnd" [.var n%"position", .var n%"data"]) (.lit (.bool true)),
+              .not
+                (.is (.call n%"CodePointAtPosition" [.var n%"position", .var n%"data"])
+                  (.lit (.codePoint 0x003D)))]) [.return_ 0x0500 (.lit (.enum n%"failure"))] [],
         .perform 0x06 (.call n%"AdvanceThePosition" [.var n%"position", .lit (.math 1 1)]),
         .if_ 0x07 (.is (.var n%"allowWhitespace") (.lit (.bool true)))
           [
@@ -840,9 +843,12 @@ def «ParseASingleRangeHeaderValue» : Alg :=
               (.call n%"CollectASequenceOfCodePoints"
                 [.lit (.algorithm n%"IsAnHTTPTabOrSpace"), .var n%"data", .var n%"position"])] [],
         .if_ 0x0B
-          (.not
-            (.is (.call n%"CodePointAtPosition" [.var n%"position", .var n%"data"])
-              (.lit (.codePoint 0x002D)))) [.return_ 0x0B00 (.lit (.enum n%"failure"))] [],
+          (.or
+            [
+              .is (.call n%"IsPastTheEnd" [.var n%"position", .var n%"data"]) (.lit (.bool true)),
+              .not
+                (.is (.call n%"CodePointAtPosition" [.var n%"position", .var n%"data"])
+                  (.lit (.codePoint 0x002D)))]) [.return_ 0x0B00 (.lit (.enum n%"failure"))] [],
         .perform 0x0C (.call n%"AdvanceThePosition" [.var n%"position", .lit (.math 1 1)]),
         .if_ 0x0D (.is (.var n%"allowWhitespace") (.lit (.bool true)))
           [
@@ -1326,8 +1332,10 @@ def «LocationURL» : Alg :=
         .if_ 0x03 (.is (.call n%"IsAHeaderValue" [.var n%"location"]) (.lit (.bool true)))
           [
             .set 0x0300 (.var n%"location")
-              (.call n%"URLParser" [.var n%"location", .call n%"URLOfAResponse" [.var n%"response"]])]
-          [],
+              (.call n%"URLParser"
+                [
+                  .call n%"TheAddressInBytes" [.var n%"location"],
+                  .call n%"URLOfAResponse" [.var n%"response"]])] [],
         .if_ 0x04
           (.and
             [

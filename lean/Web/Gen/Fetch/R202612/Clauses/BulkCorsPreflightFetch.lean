@@ -239,6 +239,10 @@ def «CORSPreflightFetch» : Alg :=
                   .is (.var n%"methods") (.lit .null),
                   .is (.field (.var n%"request") n%"use-CORS-preflight flag") (.lit (.bool true))])
               [.set 0x080400 (.var n%"methods") (.list [.field (.var n%"request") n%"method"])] [],
+            .if_ 0x0804 (.is (.var n%"methods") (.lit .null))
+              [.set 0x080400 (.var n%"methods") (.list [])] [],
+            .if_ 0x0804 (.is (.var n%"headerNames") (.lit .null))
+              [.set 0x080400 (.var n%"headerNames") (.list [])] [],
             .if_ 0x0805
               (.and
                 [

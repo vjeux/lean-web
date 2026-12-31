@@ -62,6 +62,7 @@ def «CrossOriginResourcePolicyCheck» : Alg :=
             [.var n%"response", .var n%"settingsObject", .var n%"destination", .lit (.bool false)]),
         .return_ 0x07 (.lit (.enum n%"blocked"))] }
 
+set_option exponentiation.threshold 16777216 in
 def «CrossOriginResourcePolicyInternalCheck» : Alg :=
   { id := n%"CrossOriginResourcePolicyInternalCheck",
     clause := n%"cross-origin-resource-policy-internal-check",
@@ -135,8 +136,11 @@ def «CrossOriginResourcePolicyInternalCheck» : Alg :=
                     .if_ 0x040201
                       (.or
                         [
-                          .is (.field (.var n%"response") n%"request-includes-credentials")
-                            (.lit (.bool true)),
+                          .is
+                            (.field
+                              (.call n%"TheResponseThatHas"
+                                [.var n%"response", .lit (.string u%"request-includes-credentials")])
+                              n%"request-includes-credentials") (.lit (.bool true)),
                           .is (.var n%"forNavigation") (.lit (.bool true))])
                       [
                         .set 0x04020100 (.var n%"policy")

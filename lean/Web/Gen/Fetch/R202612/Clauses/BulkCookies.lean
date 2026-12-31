@@ -96,9 +96,7 @@ def «DetermineTheSameSiteMode» : Alg :=
     quantities := true,
     body := .steps
       [
-        .assert 0x01
-          (.isOneOf (.field (.var n%"request") n%"method")
-            [.lit (.string u%"GET"), .lit (.string u%"POST")]),
+        .note 0x01,
         .if_ 0x02
           (.and
             [
@@ -114,7 +112,7 @@ def «DetermineTheSameSiteMode» : Alg :=
         .if_ 0x03
           (.and
             [
-              .is (.field (.var n%"request") n%"method") (.lit (.string u%"GET")),
+              .is (.field (.var n%"request") n%"method") (.lit (.text [0x47, 0x45, 0x54])),
               .is (.field (.var n%"request") n%"destination") (.lit (.string u%"document"))])
           [.return_ 0x0300 (.lit (.string u%"lax-or-less"))] [],
         .if_ 0x04

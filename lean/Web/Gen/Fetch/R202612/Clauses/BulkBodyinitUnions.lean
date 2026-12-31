@@ -249,29 +249,10 @@ def «ExtractABodyWithTypeFrom» : Alg :=
                 [
                   .closure false [] [n%"action", n%"stream"]
                     [
-                      .forEach 0x0C0001 n%"bytes"
-                        (.call n%"ThePiecesThatAreAvailable"
-                          [.apply (.field (.var n%"action") n%"value") []])
-                        [
-                          .if_ 0x0C000100
-                            (.is (.call n%"IsErrored" [.field (.var n%"stream") n%"value"])
-                              (.lit (.bool false)))
-                            [
-                              .perform 0x0C00010000
-                                (.returnIfAbrupt
-                                  (.call n%"EnqueueTheJavaScriptValueInStreams"
-                                    [
-                                      .returnIfAbrupt
-                                        (.call n%"CreateAnArrayBufferView"
-                                          [
-                                            .call n%"TheIDLType" [.lit (.string u%"Uint8Array")],
-                                            .var n%"bytes",
-                                            .field (.field (.var n%"stream") n%"value") n%"Realm"]),
-                                      .field (.var n%"stream") n%"value"])),
-                              .perform 0x0C00010000
-                                (.returnIfAbrupt
-                                  (.call n%"CloseAReadableStream"
-                                    [.field (.var n%"stream") n%"value"]))] []],
+                      .perform 0x0C0001
+                        (.returnIfAbrupt
+                          (.call n%"EnqueueWhatComesAndClose"
+                            [.field (.var n%"action") n%"value", .field (.var n%"stream") n%"value"])),
                       .return_ 0x0C0002 (.lit (.enum n%"unused"))]])] [],
         .let_ 0x0D n%"body"
           (.call n%"a new body"

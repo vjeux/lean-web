@@ -29,7 +29,7 @@ def «MainFetch» : Alg :=
           [.set 0x0300 (.field (.var n%"response") n%"value") (.call n%"ANetworkError" [])] [],
         .perform 0x04 (.call n%"ReportContentSecurityPolicyViolationsForRequest" [.var n%"request"]),
         .perform 0x05
-          (.returnIfAbrupt (.call n%"UpgradeRequestToAPotentiallySecureURLIfAppropriate" [])),
+          (.call n%"UpgradeRequestToAPotentiallySecureURLIfAppropriate" [.var n%"request"]),
         .perform 0x06
           (.call n%"UpgradeAMixedContentRequestToAPotentiallyTrustworthyURLIfAppropriate"
             [.var n%"request"]),
@@ -530,7 +530,11 @@ def «MainFetch» : Alg :=
                                     .perform 0x17030100 (.apply (.var n%"processBodyError") []),
                                     .return_ 0x17030100 (.lit (.enum n%"unused"))] [],
                                 .set 0x170302
-                                  (.field (.field (.var n%"response") n%"value") n%"body")
+                                  (.field
+                                    (.call n%"TheResponseThatHas"
+                                      [
+                                        .field (.var n%"response") n%"value",
+                                        .lit (.string u%"body")]) n%"body")
                                   (.call n%"ByteSequenceAsABody" [.var n%"bytes"]),
                                 .perform 0x170303
                                   (.returnIfAbrupt
@@ -927,7 +931,10 @@ def «MainFetch» : Alg :=
                     [
                       .perform 0x17030100 (.apply (.var n%"processBodyError") []),
                       .return_ 0x17030100 (.lit (.enum n%"unused"))] [],
-                  .set 0x170302 (.field (.field (.var n%"response") n%"value") n%"body")
+                  .set 0x170302
+                    (.field
+                      (.call n%"TheResponseThatHas"
+                        [.field (.var n%"response") n%"value", .lit (.string u%"body")]) n%"body")
                     (.call n%"ByteSequenceAsABody" [.var n%"bytes"]),
                   .perform 0x170303
                     (.returnIfAbrupt

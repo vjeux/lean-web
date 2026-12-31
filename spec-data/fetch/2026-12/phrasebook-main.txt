@@ -97,7 +97,7 @@ if CrossOriginResourcePolicyInternalCheck(origin, embedderPolicy.[[value]], resp
   If the cross-origin resource policy internal check with _origin_, _embedderPolicy_'s value, _response_, and _forNavigation_ returns allowed, then return allowed.
 if policy is not one of (`same-origin`, `same-site`, `cross-origin`) then set policy = null
   If _policy_ is neither ``same-origin``, ``same-site``, nor ``cross-origin``, then set _policy_ to null.
-if response.[[request-includes-credentials]] is true or forNavigation is true then set policy = `same-origin`
+if TheResponseThatHas(response, "request-includes-credentials").[[request-includes-credentials]] is true or forNavigation is true then set policy = `same-origin`
   Set _policy_ to ``same-origin`` if: • _response_'s request-includes-credentials is true, or • _forNavigation_ is true.
 if IsSchemelesslySameSite(origin, OriginOfURL(URLOfAResponse(response))) is true and (origin.[[scheme]] is "https" or URLOfAResponse(response).[[scheme]] is not "https") then return ~allowed~ else return ~blocked~
   If all of the following are true • _origin_ is schemelessly same site with _response_'s URL's origin • _origin_'s scheme is *"https"* or _response_'s URL's scheme is not *"https"* then return allowed. Otherwise, return blocked.
@@ -137,6 +137,8 @@ if request.[[local-URLs-only flag]] is true and IsLocal(CurrentURL(request)) is 
   If _request_'s local-URLs-only flag is set and _request_'s current URL is not local, then set _response_ to a network error.
 perform ReportContentSecurityPolicyViolationsForRequest(request)
   Run report Content Security Policy violations for _request_.
+perform UpgradeRequestToAPotentiallySecureURLIfAppropriate(request)
+  Upgrade _request_ to a potentially trustworthy URL, if appropriate.
 perform UpgradeAMixedContentRequestToAPotentiallyTrustworthyURLIfAppropriate(request)
   Upgrade a mixed content _request_ to a potentially trustworthy URL, if appropriate.
 if ShouldRequestBeBlockedDueToABadPort(request) is ~blocked~ or ShouldFetchingRequestBeBlockedAsMixedContent(request) is ~blocked~ or ShouldRequestBeBlockedByContentSecurityPolicy(request) is ~blocked~ or ShouldRequestBeBlockedByIntegrityPolicy(request) is ~blocked~ then set response = ANetworkError()
@@ -179,7 +181,7 @@ let processBodyError = steps(given optional reason: perform ? FetchResponseHando
   Let _processBodyError_ be this step: run fetch response handover given _fetchParams_ and a network error.
 if DoBytesMatchMetadataList(bytes, request.[[integrity metadata]]) is false then perform processBodyError.(); return ~unused~
   If _bytes_ do not match _request_'s integrity metadata, then run _processBodyError_ and abort these steps.
-set response.[[body]] = ByteSequenceAsABody(bytes)
+set TheResponseThatHas(response, "body").[[body]] = ByteSequenceAsABody(bytes)
   Set _response_'s body to _bytes_ as a body.
 if IsANetworkError(response) is false and MayExposeServerTiming(fetchParams.[[request]].[[client]]) is true then set timingInfo.[[server-timing headers]] = GetDecodeAndSplit(`Server-Timing`, InternalResponse(response).[[header list]])
   If _response_ is not a network error and _fetchParams_'s request's client is a secure context, then set _timingInfo_'s server-timing headers to the result of getting, decoding, and splitting ``Server-Timing`` from _response_'s internal response's header list. The user agent may decide to expose ``Server-Timing`` headers to non-secure contexts requests as well.
@@ -217,7 +219,7 @@ if fetchResponse is a response then
   If _fetchResponse_ is a response:
 if IsAFilteredResponse(response) is false then set internalResponse = response else set internalResponse = InternalResponse(response)
   Set _internalResponse_ to _response_, if _response_ is not a filtered response; otherwise to _response_'s internal response.
-if response.[[type]] is "error" or request.[[mode]] is "same-origin" and response.[[type]] is "cors" or request.[[mode]] is not "no-cors" and response.[[type]] is "opaque" or request.[[redirect mode]] is not "manual" and response.[[type]] is "opaqueredirect" or request.[[redirect mode]] is not "follow" and #listLength(response.[[URL list]]) > 1 then return ANetworkError()
+if response.[[type]] is "error" or request.[[mode]] is "same-origin" and response.[[type]] is "cors" or request.[[mode]] is not "no-cors" and response.[[type]] is "opaque" or request.[[redirect mode]] is not "manual" and response.[[type]] is "opaqueredirect" or request.[[redirect mode]] is not "follow" and #listLength(TheResponseThatHas(response, "URL list").[[URL list]]) > 1 then return ANetworkError()
   If one of the following is true • _response_'s type is *"error"* • _request_'s mode is *"same-origin"* and _response_'s type is *"cors"* • _request_'s mode is not *"no-cors"* and _response_'s type is *"opaque"* • _request_'s redirect mode is not *"manual"* and _response_'s type is *"opaqueredirect"* • _request_'s redirect mode is not *"follow"* and _response_'s URL list has more than one item then return a network error.
 if makeCORSPreflight is true and (IsMethodCacheEntryMatch(request.[[method]], request) is false and (IsACORSSafelistedMethod(request.[[method]]) is false or request.[[use-CORS-preflight flag]] is true) or some unsafeName in CORSUnsafeRequestHeaderNames(request.[[header list]]) satisfies (IsHeaderNameCacheEntryMatch(unsafeName, request) is false)) then
   If _makeCORSPreflight_ is true and one of these conditions is true: • There is no method cache entry match for _request_'s method using _request_, and either _request_'s method is not a CORS-safelisted method or _request_'s use-CORS-preflight flag is set. • There is at least one item in the CORS-unsafe request-header names with _request_'s header list for which there is no header-name cache entry match using _request_. Then:

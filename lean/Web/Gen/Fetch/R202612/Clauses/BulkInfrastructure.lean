@@ -90,7 +90,7 @@ def «QueueAFetchTask» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01 (.is (.var n%"taskDestination") (.lit (.enum n%"parallel queue")))
+        .if_ 0x01 (.isA (.var n%"taskDestination") (.record n%"parallel queue"))
           [
             .perform 0x0100
               (.call n%"EnqueueToAParallelQueue" [.var n%"algorithm", .var n%"taskDestination"])]

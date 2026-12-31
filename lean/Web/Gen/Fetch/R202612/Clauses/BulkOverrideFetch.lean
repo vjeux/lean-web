@@ -24,12 +24,12 @@ def «OverrideFetch» : Alg :=
           (.call n%"PotentiallyOverrideResponseForARequest" [.var n%"request"]),
         .if_ 0x03 (.not (.is (.var n%"response") (.lit .null)))
           [.return_ 0x0300 (.var n%"response")] [],
-        .if_ 0x0401 (.is (.var n%"type") (.lit (.string u%"scheme fetch")))
+        .if_ 0x0401 (.is (.var n%"type") (.lit (.string u%"scheme-fetch")))
           [
             .set 0x040101 (.var n%"response")
               (.returnIfAbrupt (.call n%"SchemeFetch" [.var n%"fetchParams"]))]
           [
-            .if_ 0x0402 (.is (.var n%"type") (.lit (.string u%"HTTP fetch")))
+            .if_ 0x0402 (.is (.var n%"type") (.lit (.string u%"http-fetch")))
               [
                 .set 0x040201 (.var n%"response")
                   (.returnIfAbrupt

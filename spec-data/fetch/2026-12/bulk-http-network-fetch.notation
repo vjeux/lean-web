@@ -34,7 +34,7 @@ clause concept-http-network-fetch: To HTTP-network fetch, given _fetchParams_ (a
             if fetchParams.[[process request end-of-body]] is not null then perform fetchParams.[[process request end-of-body]].()
           let processBodyError = closure(e)
             if IsCanceled(fetchParams) is true then return ~unused~
-            if e is NewDOMException("AbortError") then perform Abort(fetchParams.[[controller]])
+            if Implements(e, TheInterface("DOMException")) is true and e.[[name]] is "AbortError" then perform Abort(fetchParams.[[controller]])
             else perform Terminate(fetchParams.[[controller]])
           perform ? IncrementallyRead(request.[[body]], processBodyChunk, processEndOfBody, processBodyError, fetchParams.[[task destination]])
       while response is null
@@ -58,7 +58,7 @@ clause concept-http-network-fetch: To HTTP-network fetch, given _fetchParams_ (a
         if ByteSequenceLength(buffer) < LowerLimitOfTheBuffer() and IsSuspended(fetchParams) is true then perform ResumeTheFetch(fetchParams)
         perform WaitUntil(steps(if not #isEmpty(buffer) then return true else return false))
         perform QueueAFetchTask(fetchParams.[[task destination]], closure())
-          perform ? PullFromBytes(buffer, stream)
+          set buffer = ? PullFromBytes(buffer, stream)
           if IsErrored(stream) is true then perform Terminate(fetchParams.[[controller]])
           perform Resolve(promise, undefined)
       return promise
@@ -76,7 +76,7 @@ clause concept-http-network-fetch: To HTTP-network fetch, given _fetchParams_ (a
             let filteredCoding = "@unknown"
             if codings is one of (null, ~failure~) then set filteredCoding = ""
             else if #listLength(codings) > 1 then set filteredCoding = "multiple"
-            else if codings[0] is "" or IsSupportedByTheUserAgent(codings[0]) is true and IsInTheHTTPContentCodingRegistry(codings[0]) is true then set filteredCoding = IsomorphicDecode(ByteLowercase(codings[0]))
+            else if #isEmpty(BytesOf(codings[0])) or IsSupportedByTheUserAgent(codings[0]) is true and IsInTheHTTPContentCodingRegistry(codings[0]) is true then set filteredCoding = IsomorphicDecode(ByteLowercase(codings[0]))
             set TheResponseThatHas(response, "body info").[[body info]].[[content encoding]] = filteredCoding
             let it = TheResponseThatHas(response, "body info"); set it.[[body info]].[[encoded size]] = it.[[body info]].[[encoded size]] + ByteSequenceLength(bytes)
             set bytes = HandleContentCodings(codings, bytes)

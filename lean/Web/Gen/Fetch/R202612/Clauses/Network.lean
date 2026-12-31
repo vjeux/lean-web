@@ -849,7 +849,9 @@ def «ListOfTokens» : Alg :=
                   (.is (.call n%"MatchesTheTokenProduction" [.var n%"token"]) (.lit (.bool false)))
                   [.return_ 0x02020100 (.lit (.enum n%"failure"))] [],
                 .act 0x020202 .append [.var n%"token", .var n%"values"]] []],
-        .return_ 0x03 (.var n%"values")] }
+        .if_ 0x03 (.is (.call n%"HasNoItems" [.var n%"values"]) (.lit (.bool true)))
+          [.return_ 0x0300 (.list [.call n%"ByteSequenceOf" [.list []]])] [],
+        .return_ 0x04 (.var n%"values")] }
 
 def «TheOnlyValueAmong» : Alg :=
   { id := n%"TheOnlyValueAmong",
@@ -865,6 +867,29 @@ def «TheOnlyValueAmong» : Alg :=
               .is (.call n%"SizeOf" [.var n%"values"]) (.lit (.math 1 1))])
           [.return_ 0x0100 (.call n%"ItemAt" [.var n%"values", .lit (.math 0 1)])] [],
         .return_ 0x02 (.var n%"values")] }
+
+def «TheAddressInBytes» : Alg :=
+  { id := n%"TheAddressInBytes",
+    clause := n%"concept-response-location-url",
+    params := [{ name := n%"bytes" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"address" (.lit (.string u%"")),
+        .forEach 0x02 n%"byte" (.call n%"BytesOf" [.var n%"bytes"])
+          [
+            .if_ 0x0201 (.compare .le (.var n%"byte") (.lit (.math 0x7F 1)))
+              [
+                .set 0x020100 (.var n%"address")
+                  (.prim .stringConcat
+                    [
+                      .var n%"address",
+                      .call n%"IsomorphicDecode" [.call n%"ByteSequenceOf" [.list [.var n%"byte"]]]])]
+              [
+                .set 0x020100 (.var n%"address")
+                  (.prim .stringConcat
+                    [.var n%"address", .call n%"PercentEncodeAByte" [.var n%"byte"]])]],
+        .return_ 0x03 (.var n%"address")] }
 
 def «TheABNFAllowsASingleHeader» : Alg :=
   { id := n%"TheABNFAllowsASingleHeader",
@@ -1123,15 +1148,15 @@ def «AuthenticationEntryFor» : Alg :=
                           .if_ 0x00
                             (.and
                               [
+                                .is (.field (.var n%"entry") n%"is for a proxy")
+                                  (.lit (.bool false)),
                                 .is
                                   (.call n%"SameOrigin"
                                     [
                                       .field (.var n%"entry") n%"origin",
                                       .call n%"OriginOfURL"
                                         [.call n%"CurrentURL" [.var n%"request"]]])
-                                  (.lit (.bool true)),
-                                .is (.field (.var n%"entry") n%"is for a proxy")
-                                  (.lit (.bool false))])
+                                  (.lit (.bool true))])
                             [.act 0x00 .append [.var n%"entry", .var n%"the entry there are"]] []],
                       .return_ 0x00 (.var n%"the entry there are")]) [])])] }
 

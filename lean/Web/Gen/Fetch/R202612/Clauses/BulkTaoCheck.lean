@@ -45,6 +45,7 @@ def «TAOCheck» : Alg :=
               .field
                 (.call n%"TheResponseThatHas" [.var n%"response", .lit (.string u%"header list")])
                 n%"header list"]),
+        .if_ 0x03 (.is (.var n%"values") (.lit .null)) [.set 0x0300 (.var n%"values") (.list [])] [],
         .if_ 0x04
           (.is (.call n%"IsAnItemOf" [.lit (.string u%"*"), .var n%"values"]) (.lit (.bool true)))
           [.return_ 0x0400 (.lit (.enum n%"success"))] [],

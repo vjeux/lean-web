@@ -311,7 +311,9 @@ def «WithTheFirstValuesOfARequest» : Alg :=
           [
             .set 0x2900 (.field (.var n%"given") n%"webDriver id")
               (.call n%"GenerateARandomUUID" [])] [],
-        .return_ 0x2A (.var n%"given")] }
+        .if_ 0x2A (.not (.hasField (.var n%"given") n%"parser metadata"))
+          [.set 0x2A00 (.field (.var n%"given") n%"parser metadata") (.lit (.string u%""))] [],
+        .return_ 0x2B (.var n%"given")] }
 
 def «a new response» : Alg :=
   { id := n%"a new response",

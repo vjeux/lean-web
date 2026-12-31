@@ -70,8 +70,8 @@ clause concept-http-network-or-cache-fetch: To HTTP-network-or-cache fetch, give
           else
             if IsAStaleResponse(storedResponse) is true then set revalidatingFlag = true
             if revalidatingFlag is true and httpRequest.[[cache mode]] is not one of ("force-cache", "only-if-cached") then
-              if HeaderListContains(TheResponseThatHas(storedResponse, "header list").[[header list]], `ETag`) is true then perform AppendAHeader(`If-None-Match`, `ETag`[1], httpRequest.[[header list]])
-              if HeaderListContains(TheResponseThatHas(storedResponse, "header list").[[header list]], `Last-Modified`) is true then perform AppendAHeader(`If-Modified-Since`, `Last-Modified`[1], httpRequest.[[header list]])
+              if HeaderListContains(TheResponseThatHas(storedResponse, "header list").[[header list]], `ETag`) is true then perform AppendAHeader(`If-None-Match`, GetAHeader(`ETag`, TheResponseThatHas(storedResponse, "header list").[[header list]]), httpRequest.[[header list]])
+              if HeaderListContains(TheResponseThatHas(storedResponse, "header list").[[header list]], `Last-Modified`) is true then perform AppendAHeader(`If-Modified-Since`, GetAHeader(`Last-Modified`, TheResponseThatHas(storedResponse, "header list").[[header list]]), httpRequest.[[header list]])
             else set response = storedResponse; set TheResponseThatHas(response, "cache state").[[cache state]] = "local"
     if #aborted() then return AppropriateNetworkError(fetchParams)
     if response is not null then perform WebDriverBiDiResponseStarted(request, response)

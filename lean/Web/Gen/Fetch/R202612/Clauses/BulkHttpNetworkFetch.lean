@@ -210,8 +210,15 @@ def «HTTPNetworkFetch» : Alg :=
                             (.is (.call n%"IsCanceled" [.var n%"fetchParams"]) (.lit (.bool true)))
                             [.return_ 0x080602030100 (.lit (.enum n%"unused"))] [],
                           .if_ 0x0806020302
-                            (.is (.var n%"e")
-                              (.call n%"NewDOMException" [.lit (.string u%"AbortError")]))
+                            (.and
+                              [
+                                .is
+                                  (.call n%"Implements"
+                                    [
+                                      .var n%"e",
+                                      .call n%"TheInterface" [.lit (.string u%"DOMException")]])
+                                  (.lit (.bool true)),
+                                .is (.field (.var n%"e") n%"name") (.lit (.string u%"AbortError"))])
                             [
                               .perform 0x080602030200
                                 (.call n%"Abort" [.field (.var n%"fetchParams") n%"controller"])]
@@ -400,7 +407,7 @@ def «HTTPNetworkFetch» : Alg :=
                               .closure false []
                                 [n%"buffer", n%"fetchParams", n%"promise", n%"stream"]
                                 [
-                                  .perform 0x0C020301
+                                  .set 0x0C020301 (.field (.var n%"buffer") n%"value")
                                     (.returnIfAbrupt
                                       (.call n%"PullFromBytes"
                                         [.field (.var n%"buffer") n%"value", .var n%"stream"])),
@@ -547,8 +554,13 @@ def «HTTPNetworkFetch» : Alg :=
                                         (.or
                                           [
                                             .is
-                                              (.call n%"ItemAt" [.var n%"codings", .lit (.math 0 1)])
-                                              (.lit (.string u%"")),
+                                              (.call n%"HasNoItems"
+                                                [
+                                                  .call n%"BytesOf"
+                                                    [
+                                                      .call n%"ItemAt"
+                                                        [.var n%"codings", .lit (.math 0 1)]]])
+                                              (.lit (.bool true)),
                                             .and
                                               [
                                                 .is
@@ -621,17 +633,23 @@ def «HTTPNetworkFetch» : Alg :=
                                   .set 0x120101010A (.var n%"whether step 18.1 was aborted")
                                     (.lit (.bool true)),
                                   .break_ 0x120101010A] [],
-                              .let_ 0x120101010A n%"it"
-                                (.call n%"TheResponseThatHas"
-                                  [
-                                    .field (.var n%"response") n%"value",
-                                    .lit (.string u%"body info")]),
-                              .set 0x120101010A
-                                (.field (.field (.var n%"it") n%"body info") n%"decoded size")
-                                (.prim .add
-                                  [
-                                    .field (.field (.var n%"it") n%"body info") n%"decoded size",
-                                    .call n%"ByteSequenceLength" [.field (.var n%"bytes") n%"value"]]),
+                              .if_ 0x120101010A
+                                (.not
+                                  (.is (.field (.var n%"bytes") n%"value")
+                                    (.lit (.enum n%"failure"))))
+                                [
+                                  .let_ 0x120101010A00 n%"it"
+                                    (.call n%"TheResponseThatHas"
+                                      [
+                                        .field (.var n%"response") n%"value",
+                                        .lit (.string u%"body info")]),
+                                  .set 0x120101010A00
+                                    (.field (.field (.var n%"it") n%"body info") n%"decoded size")
+                                    (.prim .add
+                                      [
+                                        .field (.field (.var n%"it") n%"body info") n%"decoded size",
+                                        .call n%"ByteSequenceLength"
+                                          [.field (.var n%"bytes") n%"value"]])] [],
                               .if_ 0x120101010B
                                 (.is (.call n%"IsCanceled" [.var n%"fetchParams"])
                                   (.lit (.bool true)))

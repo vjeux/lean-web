@@ -22,7 +22,7 @@ clause concept-http-fetch: To HTTP fetch, given _fetchParams_ (a fetch params) a
         if request.[[body]] is not null then perform CancelAReadableStream(request.[[body]].[[stream]], undefined)
         if IsAFilteredResponse(response) is false then set internalResponse = response else set internalResponse = InternalResponse(response)
         perform WebDriverBiDiResponseStarted(request, response)
-        if response.[[type]] is "error" or request.[[mode]] is "same-origin" and response.[[type]] is "cors" or request.[[mode]] is not "no-cors" and response.[[type]] is "opaque" or request.[[redirect mode]] is not "manual" and response.[[type]] is "opaqueredirect" or request.[[redirect mode]] is not "follow" and #listLength(response.[[URL list]]) > 1 then return ANetworkError()
+        if response.[[type]] is "error" or request.[[mode]] is "same-origin" and response.[[type]] is "cors" or request.[[mode]] is not "no-cors" and response.[[type]] is "opaque" or request.[[redirect mode]] is not "manual" and response.[[type]] is "opaqueredirect" or request.[[redirect mode]] is not "follow" and #listLength(TheResponseThatHas(response, "URL list").[[URL list]]) > 1 then return ANetworkError()
       else if fetchResponse is a service worker timing info then set fetchParams.[[timing info]].[[service worker timing info]] = fetchResponse
     if response is null then
       if makeCORSPreflight is true and (IsMethodCacheEntryMatch(request.[[method]], request) is false and (IsACORSSafelistedMethod(request.[[method]]) is false or request.[[use-CORS-preflight flag]] is true) or some unsafeName in CORSUnsafeRequestHeaderNames(request.[[header list]]) satisfies (IsHeaderNameCacheEntryMatch(unsafeName, request) is false)) then

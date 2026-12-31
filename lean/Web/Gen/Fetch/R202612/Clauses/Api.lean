@@ -30,6 +30,25 @@ def «AuthorizationValueOf» : Alg :=
                               .lit (.string u%":"),
                               .field (.var n%"entry") n%"password"]]]]])] }
 
+def «TheCredentialsOfAURL» : Alg :=
+  { id := n%"TheCredentialsOfAURL",
+    clause := n%"concept-http-network-or-cache-fetch",
+    params := [{ name := n%"url" }],
+    quantities := true,
+    body := .steps
+      [
+        .return_ 0x01
+          (.record n%"Record" [n%"username", n%"password"]
+            [
+              .call n%"UTF8DecodeWithoutBOM"
+                [
+                  .call n%"PercentDecodeAByteSequence"
+                    [.call n%"UTF8Encode" [.field (.var n%"url") n%"username"]]],
+              .call n%"UTF8DecodeWithoutBOM"
+                [
+                  .call n%"PercentDecodeAByteSequence"
+                    [.call n%"UTF8Encode" [.field (.var n%"url") n%"password"]]]])] }
+
 def «AuthorizationValueOfAURL» : Alg :=
   { id := n%"AuthorizationValueOfAURL",
     clause := n%"concept-http-network-or-cache-fetch",
@@ -38,18 +57,7 @@ def «AuthorizationValueOfAURL» : Alg :=
     body := .steps
       [
         .return_ 0x01
-          (.call n%"AuthorizationValueOf"
-            [
-              .record n%"Record" [n%"username", n%"password"]
-                [
-                  .call n%"UTF8DecodeWithoutBOM"
-                    [
-                      .call n%"PercentDecodeAByteSequence"
-                        [.call n%"UTF8Encode" [.field (.var n%"url") n%"username"]]],
-                  .call n%"UTF8DecodeWithoutBOM"
-                    [
-                      .call n%"PercentDecodeAByteSequence"
-                        [.call n%"UTF8Encode" [.field (.var n%"url") n%"password"]]]]])] }
+          (.call n%"AuthorizationValueOf" [.call n%"TheCredentialsOfAURL" [.var n%"url"]])] }
 
 def «CreateAnAuthenticationEntry» : Alg :=
   { id := n%"CreateAnAuthenticationEntry",
@@ -59,18 +67,19 @@ def «CreateAnAuthenticationEntry» : Alg :=
     body := .steps
       [
         .let_ 0x01 n%"url" (.call n%"CurrentURL" [.var n%"request"]),
-        .act 0x02 .prepend
+        .let_ 0x02 n%"credentials" (.call n%"TheCredentialsOfAURL" [.var n%"url"]),
+        .act 0x03 .prepend
           [
             .record n%"Record"
               [n%"origin", n%"username", n%"password", n%"realm", n%"is for a proxy"]
               [
                 .call n%"OriginOfURL" [.var n%"url"],
-                .field (.var n%"url") n%"username",
-                .field (.var n%"url") n%"password",
+                .field (.var n%"credentials") n%"username",
+                .field (.var n%"credentials") n%"password",
                 .var n%"realm",
                 .lit (.bool false)],
             .call n%"TheAuthenticationEntries" []],
-        .return_ 0x03 (.lit (.enum n%"unused"))] }
+        .return_ 0x04 (.lit (.enum n%"unused"))] }
 
 def «TheRealmOfAChallenge» : Alg :=
   { id := n%"TheRealmOfAChallenge",
@@ -427,6 +436,33 @@ def «ThePiecesThatAreAvailable» : Alg :=
           [.return_ 0x0100 (.list [])] [],
         .return_ 0x02 (.list [.var n%"bytes"])] }
 
+def «EnqueueWhatComesAndClose» : Alg :=
+  { id := n%"EnqueueWhatComesAndClose",
+    clause := n%"concept-bodyinit-extract",
+    params := [{ name := n%"action" }, { name := n%"stream" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps
+      [
+        .forEach 0x01 n%"bytes" (.call n%"ThePiecesThatAreAvailable" [.apply (.var n%"action") []])
+          [
+            .if_ 0x0101 (.is (.call n%"IsErrored" [.var n%"stream"]) (.lit (.bool false)))
+              [
+                .perform 0x010100
+                  (.returnIfAbrupt
+                    (.call n%"EnqueueTheJavaScriptValueInStreams"
+                      [
+                        .returnIfAbrupt
+                          (.call n%"CreateAnArrayBufferView"
+                            [
+                              .call n%"TheIDLType" [.lit (.string u%"Uint8Array")],
+                              .var n%"bytes",
+                              .field (.var n%"stream") n%"Realm"]),
+                        .var n%"stream"]))] []],
+        .perform 0x02 (.returnIfAbrupt (.call n%"CloseAReadableStream" [.var n%"stream"])),
+        .return_ 0x03 (.lit (.enum n%"unused"))] }
+
 def «ParseMultipartFormData» : Alg :=
   { id := n%"ParseMultipartFormData",
     clause := n%"dom-body-formdata#2.1.1",
@@ -720,29 +756,21 @@ def «AParameterOfAPart» : Alg :=
             .if_ 0x030A (.is (.call n%"AsciiLowercase" [.var n%"own"]) (.var n%"name"))
               [
                 .return_ 0x030A00
-                  (.call n%"WithoutTheEscapesOfForms"
-                    [.call n%"UTF8DecodeWithoutBOM" [.call n%"IsomorphicEncode" [.var n%"given"]]])]
-              []],
+                  (.call n%"UTF8DecodeWithoutBOM" [.call n%"IsomorphicEncode" [.var n%"given"]])] []],
         .return_ 0x04 (.lit (.enum n%"unused"))] }
 
-def «WithoutTheEscapesOfForms» : Alg :=
-  { id := n%"WithoutTheEscapesOfForms",
-    clause := n%"dom-body-formdata",
-    params := [{ name := n%"string" }],
+def «TheReferrerAsAString» : Alg :=
+  { id := n%"TheReferrerAsAString",
+    clause := n%"dom-window-fetchlater",
+    params := [{ name := n%"request" }],
     quantities := true,
     body := .steps
       [
-        .return_ 0x01
-          (.prim .replaceAll
-            [
-              .prim .replaceAll
-                [
-                  .prim .replaceAll
-                    [.var n%"string", .lit (.string u%"%0A"), .lit (.string u%"\\n")],
-                  .lit (.string u%"%0D"),
-                  .lit (.string u%"\\r")],
-              .lit (.string u%"%22"),
-              .lit (.string u%"\\\"")])] }
+        .if_ 0x01 (.is (.field (.var n%"request") n%"referrer") (.lit (.string u%"no-referrer")))
+          [.return_ 0x0100 (.lit (.string u%""))] [],
+        .if_ 0x02 (.is (.field (.var n%"request") n%"referrer") (.lit (.string u%"client")))
+          [.return_ 0x0200 (.lit (.string u%"about:client"))] [],
+        .return_ 0x03 (.call n%"URLSerializer" [.field (.var n%"request") n%"referrer"])] }
 
 def «AHeadersObjectWith» : Alg :=
   { id := n%"AHeadersObjectWith",

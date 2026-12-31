@@ -5,7 +5,7 @@ clause concept-main-fetch: To main fetch, given _fetchParams_ (a fetch params) a
     let response = null
     if request.[[local-URLs-only flag]] is true and IsLocal(CurrentURL(request)) is false then set response = ANetworkError()
     perform ReportContentSecurityPolicyViolationsForRequest(request)
-    perform ? UpgradeRequestToAPotentiallySecureURLIfAppropriate()
+    perform UpgradeRequestToAPotentiallySecureURLIfAppropriate(request)
     perform UpgradeAMixedContentRequestToAPotentiallyTrustworthyURLIfAppropriate(request)
     if ShouldRequestBeBlockedDueToABadPort(request) is ~blocked~ or ShouldFetchingRequestBeBlockedAsMixedContent(request) is ~blocked~ or ShouldRequestBeBlockedByContentSecurityPolicy(request) is ~blocked~ or ShouldRequestBeBlockedByIntegrityPolicy(request) is ~blocked~ then set response = ANetworkError()
     if request.[[referrer policy]] is "" then set request.[[referrer policy]] = request.[[policy container]].[[referrer policy]]
@@ -62,7 +62,7 @@ clause concept-main-fetch: To main fetch, given _fetchParams_ (a fetch params) a
       if TheResponseThatHas(response, "body").[[body]] is null then perform processBodyError.(); return ~unused~
       let processBody = closure(bytes)
         if DoBytesMatchMetadataList(bytes, request.[[integrity metadata]]) is false then perform processBodyError.(); return ~unused~
-        set response.[[body]] = ByteSequenceAsABody(bytes)
+        set TheResponseThatHas(response, "body").[[body]] = ByteSequenceAsABody(bytes)
         perform ? FetchResponseHandover(fetchParams, response)
       perform FullyReadABody(TheResponseThatHas(response, "body").[[body]], processBody, processBodyError)
     else perform ? FetchResponseHandover(fetchParams, response)

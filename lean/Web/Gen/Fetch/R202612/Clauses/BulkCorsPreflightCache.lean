@@ -18,19 +18,9 @@ def «CreateANewCacheEntry» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01
-          (.is (.field (.var n%"request") n%"credentials mode") (.lit (.string u%"include")))
-          [.let_ 0x0100 n%"credentials" (.lit (.bool true))]
-          [
-            .let_ 0x0100 n%"credentials" (.lit (.bool false)),
-            .let_ 0x0100 n%"entry"
-              (.call n%"ACacheEntry"
-                [
-                  .var n%"request",
-                  .var n%"maxAge",
-                  .var n%"credentials",
-                  .var n%"method",
-                  .var n%"headerName"])],
+        .let_ 0x01 n%"entry"
+          (.call n%"ACacheEntry"
+            [.var n%"request", .var n%"maxAge", .var n%"method", .var n%"headerName"]),
         .act 0x02 .append [.var n%"entry", .call n%"TheCORSPreflightCache" []],
         .return_ 0x03 (.lit (.enum n%"unused"))] }
 

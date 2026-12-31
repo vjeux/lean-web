@@ -18,7 +18,7 @@ clause dom-request: The `new` `Request`(_input_, _init_) constructor steps are:
       let parsedURL = URLParser(input, baseURL)
       if parsedURL is ~failure~ then throw TypeError
       if IncludesCredentials(parsedURL) is true then throw TypeError
-      set request = new request { [[URL]]: parsedURL, [[URL list]]: « parsedURL » }
+      set request = new request { [[URL]]: parsedURL }
       set fallbackMode = "cors"
     else
       assert input is an Object with slot [[Request]]

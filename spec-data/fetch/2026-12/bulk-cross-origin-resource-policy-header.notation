@@ -19,7 +19,7 @@ clause cross-origin-resource-policy-internal-check: To perform a cross-origin re
       if embedderPolicyValue is "unsafe-none" then
         note "nothing"
       else if embedderPolicyValue is "credentialless" then
-        if response.[[request-includes-credentials]] is true or forNavigation is true then set policy = `same-origin`
+        if TheResponseThatHas(response, "request-includes-credentials").[[request-includes-credentials]] is true or forNavigation is true then set policy = `same-origin`
       else if embedderPolicyValue is "require-corp" then
         set policy = `same-origin`
     in parts

@@ -204,7 +204,7 @@ def «SchemeFetch» : Alg :=
                                     0x79,
                                     0x70,
                                     0x65]),
-                              .var n%"type"]])]
+                              .call n%"IsomorphicEncode" [.var n%"type"]]])]
                   [
                     .set 0x03020E01
                       (.field
@@ -331,7 +331,7 @@ def «SchemeFetch» : Alg :=
                                     0x79,
                                     0x70,
                                     0x65]),
-                              .var n%"type"],
+                              .call n%"IsomorphicEncode" [.var n%"type"]],
                           .list
                             [
                               .lit

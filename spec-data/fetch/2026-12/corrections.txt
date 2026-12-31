@@ -15,6 +15,20 @@ correction value-of-a-header-that-is-no-list
   becomes
     let maxAge = TheOnlyValueAmong(ExtractHeaderListValues(`Access-Control-Max-Age`, TheResponseThatHas(response, "header list").[[header list]]))
 
+correction address-of-a-redirect-in-bytes
+  in concept-response-location-url LocationURL
+  step 3
+    if IsAHeaderValue(location) is true then set location = URLParser(location, URLOfAResponse(response))
+  becomes
+    if IsAHeaderValue(location) is true then set location = URLParser(TheAddressInBytes(location), URLOfAResponse(response))
+
+correction end-of-a-quoted-string
+  in collect-an-http-quoted-string CollectAnHTTPQuotedString
+  step 7
+    return #substring(input, positionStart.[[index]], position.[[index]] + 1)
+  becomes
+    return #substring(input, positionStart.[[index]], position.[[index]])
+
 correction fetch-params-without-timing-info
   in cors-preflight-fetch-0 CORSPreflightFetch
   step 7
@@ -28,3 +42,143 @@ correction fetch-params-without-timing-info
     perform InParallel(steps(perform ? MainFetch(FetchParamsOf(revalidateRequest))))
   becomes
     perform InParallel(steps(perform ? MainFetch(new fetch params { [[request]]: revalidateRequest, [[timing info]]: new fetch timing info { } })))
+
+correction keepalive-request-that-counts-itself
+  in concept-http-network-or-cache-fetch HTTPNetworkOrCacheFetch
+  step 8.10.3
+    let inflightRecords = all record in group.[[fetch records]] satisfying (record.[[request]].[[keepalive]] is true and record.[[request]].[[done flag]] is false)
+  becomes
+    let inflightRecords = all record in group.[[fetch records]] satisfying (record.[[request]] is not request and record.[[request]].[[keepalive]] is true and record.[[request]].[[done flag]] is false)
+
+# The slips, each by its place, as the page has them in its table.
+
+# Main fetch and the header of this algorithm say *"scheme-fetch"* and *"http-fetch"*.
+correction fetch-slips
+  in concept-override-fetch OverrideFetch
+  step 4.1
+    if type is "scheme fetch" then …
+  becomes
+    if type is "scheme-fetch" then …
+
+correction fetch-slips
+  in concept-override-fetch OverrideFetch
+  step 4.2
+    else if type is "HTTP fetch" then …
+  becomes
+    else if type is "http-fetch" then …
+
+# A list that is null, because the header isn't there. (The one on step 8.8 above is before the first of these, which changes its place.)
+correction fetch-slips
+  in cors-preflight-fetch-0 CORSPreflightFetch
+  step 8.4
+    if methods is null and request.[[use-CORS-preflight flag]] is true then set methods = « request.[[method]] »
+  becomes
+    if methods is null and request.[[use-CORS-preflight flag]] is true then set methods = « request.[[method]] »
+    if methods is null then set methods = « »
+    if headerNames is null then set headerNames = « »
+
+correction fetch-slips
+  in concept-tao-check TAOCheck
+  step 3
+    let values = GetDecodeAndSplit(`Timing-Allow-Origin`, TheResponseThatHas(response, "header list").[[header list]])
+  becomes
+    let values = GetDecodeAndSplit(`Timing-Allow-Origin`, TheResponseThatHas(response, "header list").[[header list]])
+    if values is null then set values = « »
+
+# A method is a byte sequence, and a request with cookies can have any.
+correction fetch-slips
+  in determine-the-same-site-mode DetermineTheSameSiteMode
+  step 1
+    assert request.[[method]] is one of ("GET", "POST")
+  becomes
+    note "(left out) a request with cookies can have any method"
+
+correction fetch-slips
+  in determine-the-same-site-mode DetermineTheSameSiteMode
+  step 3
+    if request.[[method]] is "GET" and request.[[destination]] is "document" then return "lax-or-less"
+  becomes
+    if request.[[method]] is `GET` and request.[[destination]] is "document" then return "lax-or-less"
+
+# A parameter of a MIME type is in its parameters.
+correction fetch-slips
+  in legacy-extract-an-encoding LegacyExtractAnEncoding
+  step 2
+    if Exists(mimeType, "charset") is false then return fallbackEncoding
+  becomes
+    if Exists(mimeType.[[parameters]], "charset") is false then return fallbackEncoding
+
+correction fetch-slips
+  in legacy-extract-an-encoding LegacyExtractAnEncoding
+  step 3
+    let tentativeEncoding = GetAnEncoding(mimeType["charset"])
+  becomes
+    let tentativeEncoding = GetAnEncoding(mimeType.[[parameters]]["charset"])
+
+# A header value is a byte sequence, and the type of a Blob a string.
+correction fetch-slips
+  in concept-scheme-fetch SchemeFetch
+  step 3.2.13.4
+    set TheResponseThatHas(response, "header list").[[header list]] = « « `Content-Length`, serializedFullLength », « `Content-Type`, type » »
+  becomes
+    set TheResponseThatHas(response, "header list").[[header list]] = « « `Content-Length`, serializedFullLength », « `Content-Type`, IsomorphicEncode(type) » »
+
+correction fetch-slips
+  in concept-scheme-fetch SchemeFetch
+  step 3.2.14.15
+    set TheResponseThatHas(response, "header list").[[header list]] = « « `Content-Length`, serializedSlicedLength », « `Content-Type`, type », « `Content-Range`, contentRange » »
+  becomes
+    set TheResponseThatHas(response, "header list").[[header list]] = « « `Content-Length`, serializedSlicedLength », « `Content-Type`, IsomorphicEncode(type) », « `Content-Range`, contentRange » »
+
+# A failure has no length; the next step asks for it.
+correction fetch-slips
+  in concept-http-network-fetch HTTPNetworkFetch
+  step 18.1.1.1.10
+    let it = TheResponseThatHas(response, "body info"); set it.[[body info]].[[decoded size]] = it.[[body info]].[[decoded size]] + ByteSequenceLength(bytes)
+  becomes
+    if bytes is not ~failure~ then let it = TheResponseThatHas(response, "body info"); set it.[[body info]].[[decoded size]] = it.[[body info]].[[decoded size]] + ByteSequenceLength(bytes)
+
+# A request without a body, or whose body has no length, adds nothing.
+correction fetch-slips
+  in concept-http-network-or-cache-fetch HTTPNetworkOrCacheFetch
+  step 8.10.4.2
+    set inflightKeepaliveBytes = inflightKeepaliveBytes + inflightRequest.[[body]].[[length]]
+  becomes
+    if inflightRequest.[[body]] is not null and inflightRequest.[[body]].[[length]] is not null then set inflightKeepaliveBytes = inflightKeepaliveBytes + inflightRequest.[[body]].[[length]]
+
+# “_request_'s referrer, serialized”, where a referrer needn't be a URL, and a body needn't be there.
+correction fetch-slips
+  in total-request-length TotalRequestLength
+  step 2
+    set totalRequestLength = totalRequestLength + StringLength(URLSerializer(request.[[referrer]]))
+  becomes
+    set totalRequestLength = totalRequestLength + StringLength(TheReferrerAsAString(request))
+
+correction fetch-slips
+  in total-request-length TotalRequestLength
+  step 4
+    set totalRequestLength = totalRequestLength + request.[[body]].[[length]]
+  becomes
+    if request.[[body]] is not null then set totalRequestLength = totalRequestLength + request.[[body]].[[length]]
+
+correction fetch-slips
+  in dom-window-fetchlater Window.fetchLater
+  step 6
+    if activateAfter < 0 then throw RangeError
+  becomes
+    if activateAfter is not null and activateAfter < 0 then throw RangeError
+
+# What wants a document, and what wants a window, get the client of a request.
+correction fetch-slips
+  in dom-window-fetchlater Window.fetchLater
+  step 11
+    let quota = AvailableDeferredFetchQuota(request.[[client]], OriginOfURL(request.[[URL]]))
+  becomes
+    let quota = AvailableDeferredFetchQuota(GlobalObjectOf(request.[[client]]).[[associated Document]], OriginOfURL(request.[[URL]]))
+
+correction fetch-slips
+  in concept-fetch-suspend Fetch
+  step 11.3
+    let foundPreloadedResource = ConsumeAPreloadedResource(request.[[client]], request.[[URL]], request.[[destination]], request.[[mode]], request.[[credentials mode]], request.[[integrity metadata]], onPreloadedResponseAvailable)
+  becomes
+    let foundPreloadedResource = ConsumeAPreloadedResource(GlobalObjectOf(request.[[client]]), request.[[URL]], request.[[destination]], request.[[mode]], request.[[credentials mode]], request.[[integrity metadata]], onPreloadedResponseAvailable)

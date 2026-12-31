@@ -13,7 +13,7 @@ AskForAUsernameAndPassword: PromptTheEndUserForAUsernameAndPassword, PromptTheEn
 CancelAReadableStream: AbortAFetchCall, HTTPFetch
 CloneAPolicyContainer: PopulateRequestFromClient
 CloseAConnection: CloseAConnectionUnlessItIsBadForPerformance
-CloseAReadableStream: Body.textStream, ExtractABodyWithTypeFrom, HTTPNetworkFetch
+CloseAReadableStream: Body.textStream, EnqueueWhatComesAndClose, HTTPNetworkFetch
 CoarsenedSharedCurrentTime: Fetch, HTTPFetch, HTTPNetworkFetch, HTTPRedirectFetch
 ConnectToAServer: EstablishAnHTTPConnection
 ConsumeAPreloadedResource: Fetch
@@ -29,7 +29,7 @@ DefineAnInheritedPolicyForFeatureInContainerAtOrigin: TheInheritedPolicyFor
 DescendantNavigables: ReserveDeferredFetchQuota
 DetermineRequestSReferrer: MainFetch
 DoBytesMatchMetadataList: MainFetch
-EnqueueTheJavaScriptValueInStreams: ExtractABodyWithTypeFrom, FetchResponseHandover, HTTPFetch
+EnqueueTheJavaScriptValueInStreams: EnqueueWhatComesAndClose, FetchResponseHandover, HTTPFetch
 EnqueueToAParallelQueue: QueueAFetchTask
 ErrorAReadableStream: AbortAFetchCall, HTTPNetworkFetch
 Essence: ExtractAMIMEType, IsCORSSafelistedRequestHeader, ShouldResponseToRequestBeBlockedDueToItsMIMEType, ShouldResponseToRequestBeBlockedDueToNosniff, TheFormDataOf
@@ -46,11 +46,11 @@ InclusiveDescendantNavigables: AvailableDeferredFetchQuota
 InvalidateStoredResponses: HTTPNetworkOrCacheFetch
 IsAJavaScriptMIMEType: ShouldResponseToRequestBeBlockedDueToNosniff
 IsAPotentiallyTrustworthyURL: Window.fetchLater
-IsATopLevelTraversable: ReserveDeferredFetchQuota
+IsATopLevelTraversable: AvailableDeferredFetchQuota, ReserveDeferredFetchQuota
 IsAllowedToUse: AvailableDeferredFetchQuota
 IsAnOrigin: DetermineTheNetworkPartitionKey
 IsDisturbed: ExtractABodyWithTypeFrom, IsUnusable, SafelyExtract, get Body.bodyUsed
-IsErrored: ExtractABodyWithTypeFrom, HTTPNetworkFetch
+IsErrored: EnqueueWhatComesAndClose, HTTPNetworkFetch
 IsFullyActive: Window.fetchLater
 IsLocked: ExtractABodyWithTypeFrom, IsUnusable, SafelyExtract
 IsReadable: AbortAFetchCall, HTTPNetworkFetch

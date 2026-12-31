@@ -150,6 +150,15 @@ def «IsACORSPreflightRequest» : Alg :=
                           0x64])]) (.lit (.bool true))]) [.return_ 0x0100 (.lit (.bool true))] [],
         .return_ 0x02 (.lit (.bool false))] }
 
+def «get Request.destination» : Alg :=
+  { id := n%"get Request.destination",
+    clause := n%"dom-request-destination",
+    params := [{ name := n%"thisObject" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps [.return_ 0x01 (.field (.field (.var n%"thisObject") n%"request") n%"destination")] }
+
 def «a new request» : Alg :=
   { id := n%"a new request",
     clause := n%"concept-request-url-list",

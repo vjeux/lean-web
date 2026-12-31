@@ -77,11 +77,15 @@ def «LegacyExtractAnEncoding» : Alg :=
         .if_ 0x01 (.is (.var n%"mimeType") (.lit (.enum n%"failure")))
           [.return_ 0x0100 (.var n%"fallbackEncoding")] [],
         .if_ 0x02
-          (.is (.call n%"Exists" [.var n%"mimeType", .lit (.string u%"charset")])
+          (.is
+            (.call n%"Exists"
+              [.field (.var n%"mimeType") n%"parameters", .lit (.string u%"charset")])
             (.lit (.bool false))) [.return_ 0x0200 (.var n%"fallbackEncoding")] [],
         .let_ 0x03 n%"tentativeEncoding"
           (.call n%"GetAnEncoding"
-            [.call n%"ItemAt" [.var n%"mimeType", .lit (.string u%"charset")]]),
+            [
+              .call n%"ItemAt"
+                [.field (.var n%"mimeType") n%"parameters", .lit (.string u%"charset")]]),
         .if_ 0x04 (.is (.var n%"tentativeEncoding") (.lit (.enum n%"failure")))
           [.return_ 0x0400 (.var n%"fallbackEncoding")] [],
         .return_ 0x05 (.var n%"tentativeEncoding")] }

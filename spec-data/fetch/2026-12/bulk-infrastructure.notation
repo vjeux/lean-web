@@ -38,5 +38,5 @@ clause deserialize-a-serialized-abort-reason: To deserialize a serialized abort 
 clause queue-a-fetch-task: To queue a fetch task, given _taskDestination_ (a global object or a parallel queue) and _algorithm_ (an algorithm):
 
   operation QueueAFetchTask(taskDestination, algorithm)
-    if taskDestination is ~parallel queue~ then perform EnqueueToAParallelQueue(algorithm, taskDestination)
+    if taskDestination is a parallel queue then perform EnqueueToAParallelQueue(algorithm, taskDestination)
     else perform QueueAGlobalTask(~networking task source~, taskDestination, algorithm)

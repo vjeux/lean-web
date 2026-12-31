@@ -38,7 +38,7 @@ clause available-deferred-fetch-quota: To get the available deferred-fetch quota
   operation AvailableDeferredFetchQuota(document, origin)
     let controlDocument = DeferredFetchControlDocument(document)
     let navigable = NodeNavigable(controlDocument)
-    if NodeNavigable(controlDocument) is a top level traversable then let isTopLevel = true else let isTopLevel = false
+    if IsATopLevelTraversable(NodeNavigable(controlDocument)) is true then let isTopLevel = true else let isTopLevel = false
     if IsAllowedToUse(controlDocument, "deferred-fetch") is true then let deferredFetchAllowed = true else let deferredFetchAllowed = false
     if IsAllowedToUse(controlDocument, "deferred-fetch-minimal") is true then let deferredFetchMinimalAllowed = true else let deferredFetchMinimalAllowed = false
     in parts

@@ -187,6 +187,7 @@ def «HTTPNetworkOrCacheFetch» : Alg :=
                     .if_ 0x080A03
                       (.and
                         [
+                          .not (.is (.field (.var n%"record") n%"request") (.var n%"request")),
                           .is (.field (.field (.var n%"record") n%"request") n%"keepalive")
                             (.lit (.bool true)),
                           .is (.field (.field (.var n%"record") n%"request") n%"done flag")
@@ -210,11 +211,19 @@ def «HTTPNetworkOrCacheFetch» : Alg :=
                       [
                         .set 0x080A0402 (.var n%"whether step 8 was aborted") (.lit (.bool true)),
                         .break_ 0x080A0402] [],
-                    .set 0x080A0402 (.var n%"inflightKeepaliveBytes")
-                      (.prim .add
+                    .if_ 0x080A0402
+                      (.and
                         [
-                          .var n%"inflightKeepaliveBytes",
-                          .field (.field (.var n%"inflightRequest") n%"body") n%"length"])],
+                          .not (.is (.field (.var n%"inflightRequest") n%"body") (.lit .null)),
+                          .not
+                            (.is (.field (.field (.var n%"inflightRequest") n%"body") n%"length")
+                              (.lit .null))])
+                      [
+                        .set 0x080A040200 (.var n%"inflightKeepaliveBytes")
+                          (.prim .add
+                            [
+                              .var n%"inflightKeepaliveBytes",
+                              .field (.field (.var n%"inflightRequest") n%"body") n%"length"])] []],
                 .if_ 0x080A04 (.is (.var n%"whether step 8 was aborted") (.lit (.bool true)))
                   [.break_ 0x080A04] [],
                 .if_ 0x080A05
@@ -883,8 +892,14 @@ def «HTTPNetworkOrCacheFetch» : Alg :=
                                             0x74,
                                             0x63,
                                             0x68]),
-                                      .call n%"ItemAt"
-                                        [.lit (.text [0x45, 0x54, 0x61, 0x67]), .lit (.math 1 1)],
+                                      .call n%"GetAHeader"
+                                        [
+                                          .lit (.text [0x45, 0x54, 0x61, 0x67]),
+                                          .field
+                                            (.call n%"TheResponseThatHas"
+                                              [
+                                                .var n%"storedResponse",
+                                                .lit (.string u%"header list")]) n%"header list"],
                                       .field (.var n%"httpRequest") n%"header list"])] [],
                             .if_ 0x081A02020202
                               (.is (.call n%"IsCanceled" [.var n%"fetchParams"]) (.lit (.bool true)))
@@ -940,7 +955,7 @@ def «HTTPNetworkOrCacheFetch» : Alg :=
                                             0x6E,
                                             0x63,
                                             0x65]),
-                                      .call n%"ItemAt"
+                                      .call n%"GetAHeader"
                                         [
                                           .lit
                                             (.text
@@ -958,7 +973,11 @@ def «HTTPNetworkOrCacheFetch» : Alg :=
                                                 0x69,
                                                 0x65,
                                                 0x64]),
-                                          .lit (.math 1 1)],
+                                          .field
+                                            (.call n%"TheResponseThatHas"
+                                              [
+                                                .var n%"storedResponse",
+                                                .lit (.string u%"header list")]) n%"header list"],
                                       .field (.var n%"httpRequest") n%"header list"])] []]
                           [
                             .set 0x081A02020300 (.var n%"response") (.var n%"storedResponse"),

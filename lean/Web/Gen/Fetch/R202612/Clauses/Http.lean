@@ -967,13 +967,16 @@ def «ACacheEntry» : Alg :=
     params := [
       { name := n%"request" },
       { name := n%"maxAge" },
-      { name := n%"credentials" },
       { name := n%"method" },
       { name := n%"headerName" }],
     quantities := true,
     body := .steps
       [
-        .return_ 0x01
+        .let_ 0x01 n%"credentials" (.lit (.bool false)),
+        .if_ 0x02
+          (.is (.field (.var n%"request") n%"credentials mode") (.lit (.string u%"include")))
+          [.set 0x0200 (.var n%"credentials") (.lit (.bool true))] [],
+        .return_ 0x03
           (.record n%"cache entry"
             [
               n%"key",

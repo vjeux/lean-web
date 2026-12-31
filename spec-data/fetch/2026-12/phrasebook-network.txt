@@ -58,6 +58,14 @@ perform InParallel(steps(perform ? MainFetch(FetchParamsOf(revalidateRequest))))
   In parallel, run main fetch given a new fetch params whose request is _revalidateRequest_.
 if IsAStaleResponse(storedResponse) is true then set revalidatingFlag = true
   If _storedResponse_ is a stale response, then set the _revalidatingFlag_.
+if HeaderListContains(TheResponseThatHas(storedResponse, "header list").[[header list]], `ETag`) is true then perform AppendAHeader(`If-None-Match`, GetAHeader(`ETag`, TheResponseThatHas(storedResponse, "header list").[[header list]]), httpRequest.[[header list]])
+  If _storedResponse_'s header list contains ``ETag``, then append (``If-None-Match``, ``ETag``'s value) to _httpRequest_'s header list.
+if HeaderListContains(TheResponseThatHas(storedResponse, "header list").[[header list]], `Last-Modified`) is true then perform AppendAHeader(`If-Modified-Since`, GetAHeader(`Last-Modified`, TheResponseThatHas(storedResponse, "header list").[[header list]]), httpRequest.[[header list]])
+  If _storedResponse_'s header list contains ``Last-Modified``, then append (``If-Modified-Since``, ``Last-Modified``'s value) to _httpRequest_'s header list.
+if Implements(e, TheInterface("DOMException")) is true and e.[[name]] is "AbortError" then perform Abort(fetchParams.[[controller]])
+  If _e_ is an *"AbortError"* `DOMException`, then abort _fetchParams_'s controller.
+set buffer = ? PullFromBytes(buffer, stream)
+  Pull from bytes _buffer_ into _stream_. {by name}
 if revalidatingFlag is true and httpRequest.[[cache mode]] is not one of ("force-cache", "only-if-cached") then
   If the _revalidatingFlag_ is set and _httpRequest_'s cache mode is neither *"force-cache"* nor *"only-if-cached"*, then:
 if IsAnUnsafeMethod(httpRequest.[[method]]) is true and forwardResponse.[[status]] >= 200 and forwardResponse.[[status]] <= 399 then perform InvalidateStoredResponses(httpCache, httpRequest, forwardResponse); set storedResponse = null
@@ -106,7 +114,7 @@ if HasMoreOfTheMessageBody(exchange) is true then
   If one or more bytes have been transmitted from the HTTP response's message body, then:
 let bytes = TheTransmittedBytes(exchange)
   Let _bytes_ be the transmitted bytes.
-else if codings[0] is "" or IsSupportedByTheUserAgent(codings[0]) is true and IsInTheHTTPContentCodingRegistry(codings[0]) is true then set filteredCoding = IsomorphicDecode(ByteLowercase(codings[0]))
+else if #isEmpty(BytesOf(codings[0])) or IsSupportedByTheUserAgent(codings[0]) is true and IsInTheHTTPContentCodingRegistry(codings[0]) is true then set filteredCoding = IsomorphicDecode(ByteLowercase(codings[0]))
   Otherwise, if _codings_[0] is the empty string, or it is supported by the user agent, and is a byte-case-insensitive match for an entry listed in the HTTP Content Coding Registry, then set _filteredCoding_ to the result of byte-lowercasing _codings_[0].
 if ByteSequenceLength(buffer) > UpperLimitOfTheBuffer() then perform SuspendTheFetch(fetchParams)
   If the size of _buffer_ is larger than an upper limit chosen by the user agent, ask the user agent to suspend the ongoing fetch.
@@ -142,7 +150,7 @@ for each headerName in headerNames do if IsHeaderNameCacheEntryMatch(headerName,
   For each _headerName_ in _headerNames_ for which there is a header-name cache entry match using _request_, set matching entry's max-age to _maxAge_.
 for each headerName in headerNames do if IsHeaderNameCacheEntryMatch(headerName, request) is false then perform CreateANewCacheEntry(request, maxAge, null, headerName)
   For each _headerName_ in _headerNames_ for which there is no header-name cache entry match using _request_, create a new cache entry with _request_, _maxAge_, null, and _headerName_.
-if request.[[credentials mode]] is "include" then let credentials = true else let credentials = false; let entry = ACacheEntry(request, maxAge, credentials, method, headerName)
+let entry = ACacheEntry(request, maxAge, method, headerName)
   Let _entry_ be a cache entry, with { key → The result of determining the network partition key given _request_ ⁏ byte-serialized origin → The result of byte-serializing a request origin with _request_ ⁏ URL → _request_'s current URL ⁏ max-age → _maxAge_ ⁏ credentials → True if _request_'s credentials mode is *"include"*, and false otherwise ⁏ method → _method_ ⁏ header name → _headerName_ }.
 #append(entry, TheCORSPreflightCache())
   Append _entry_ to the user agent's CORS-preflight cache.

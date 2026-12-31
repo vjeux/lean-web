@@ -2,12 +2,11 @@
 # `stops`: every run that comes to this step stops there, but one can go another way in the same algorithm. `may stop`: it stops only what those behind `from` give. What hangs on a condition in front of a step isn't here,
 # and much the rules can't see (docs/notation.md): a text without a list can stop too. `gen --check` refuses what isn't here (spec 020 FR1), and nobody writes a line in (`xtask/src/stops.rs`): `notation web lists` takes one
 # out when its step is repaired. `notation web stops <text>` says at which step each is, and what comes there.
-CrossOriginEmbedderPolicyAllowsCredentials: stops: nothing gives: [[embedder policy]]
-CrossOriginResourcePolicyCheck: stops: nothing gives: [[embedder policy]]
-DetermineTheNetworkPartitionKey: stops: nothing gives: [[top-level origin]]
-DetermineTheSameSiteMode: stops: nothing gives: [[has cross-site ancestor]]
-QueueACrossOriginEmbedderPolicyCORPViolationReport: stops: nothing gives: [[embedder policy]]
-SchemeFetch: stops: nothing gives: [[creation URL]]
+CrossOriginEmbedderPolicyAllowsCredentials: may stop: nothing gives: [[embedder policy]], from CORSPreflightFetch
+CrossOriginResourcePolicyCheck: may stop: nothing gives: [[embedder policy]], from HTTPFetch
+DetermineTheNetworkPartitionKey: may stop: nothing gives: [[top-level origin]], from DetermineTheNetworkPartitionKeyInFetch
+DetermineTheSameSiteMode: may stop: nothing gives: [[has cross-site ancestor]], from CORSPreflightFetch
+QueueACrossOriginEmbedderPolicyCORPViolationReport: may stop: nothing gives: [[embedder policy]], from CrossOriginResourcePolicyCheck
+SchemeFetch: may stop: nothing gives: [[creation URL]], from OverrideFetch
 SupportsUnreliableTransport: stops: nothing gives: [[HTTP version]]
-WithoutTheEscapesOfForms: stops: another kind: #replaceAll
 static Response.redirect: stops: nothing gives: [[API base URL]]

@@ -38,6 +38,6 @@ clause concept-bodyinit-extract: To extract a body with type from _object_ (a by
         if keepalive is true or IsDisturbed(object) is true or IsLocked(object) is true then throw TypeError
     if source is a byte sequence then set action = steps(return source); set length = ByteSequenceLength(source)
     if action is not null then perform InParallel(closure())
-      for each bytes in ThePiecesThatAreAvailable(action.()) do if IsErrored(stream) is false then perform ? EnqueueTheJavaScriptValueInStreams(? CreateAnArrayBufferView(TheIDLType("Uint8Array"), bytes, stream.[[Realm]]), stream); perform ? CloseAReadableStream(stream)
+      perform ? EnqueueWhatComesAndClose(action, stream)
     let body = new body { [[stream]]: stream, [[source]]: source, [[length]]: length }
     return new body with type { [[body]]: body, [[type]]: type }

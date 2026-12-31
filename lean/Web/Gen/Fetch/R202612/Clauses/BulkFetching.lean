@@ -135,7 +135,7 @@ def «Fetch» : Alg :=
             .let_ 0x0B03 n%"foundPreloadedResource"
               (.call n%"ConsumeAPreloadedResource"
                 [
-                  .field (.var n%"request") n%"client",
+                  .call n%"GlobalObjectOf" [.field (.var n%"request") n%"client"],
                   .field (.var n%"request") n%"URL",
                   .field (.var n%"request") n%"destination",
                   .field (.var n%"request") n%"mode",

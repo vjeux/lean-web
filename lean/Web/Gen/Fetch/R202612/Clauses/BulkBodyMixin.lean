@@ -52,7 +52,7 @@ def «ConsumeBody» : Alg :=
         .let_ 0x04 n%"successSteps"
           (.call n%"ResolveWithTheResultOf" [.var n%"promise", .var n%"convertBytesToJSValue"]),
         .if_ 0x05 (.is (.call n%"TheBodyOf" [.var n%"object"]) (.lit .null))
-          [.perform 0x0500 (.apply (.var n%"successSteps") [.lit (.string u%"")])]
+          [.perform 0x0500 (.apply (.var n%"successSteps") [.call n%"ByteSequenceOf" [.list []]])]
           [
             .perform 0x0600
               (.call n%"FullyReadABody"

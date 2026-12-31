@@ -230,17 +230,53 @@ Each entry gives: the reference and the clause or API, what the reference does, 
 - **The reference**: "extract header list values" returns a list, and the next step asks whether that is a header value, or greater than a number.
 - **Here** ([value-of-a-header-that-is-no-list](docs/spec-issues/value-of-a-header-that-is-no-list.md)): the one value of the list. Both headers can have one only, and with several the list is failure. The corrections are in `spec-data/fetch/2026-12/corrections.txt`, and hold in every profile.
 - **Why**: read as written, no redirect is ever followed.
-- **What runs here today**: none of it. `fetch("http://localhost/a")` stops in `new Request`, step 3, at "API base URL", which a window here doesn't have yet. Behind that, the next step gives the URL parser the bytes of the header where it wants a string, so a redirect would stop there (seen in a run of the location URL alone, Dec 31 2026). The correction is needed for a redirect, and isn't enough for one.
+- **What runs here today**: these steps by themselves. A whole `fetch("http://localhost/a")` stops in `new Request`, step 3, at "API base URL", which a window here doesn't have yet, and behind that at `ReadableStream`, which nobody has written.
 - **All three browsers** follow a redirect with one `Location`: run on Dec 31 2026 in Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit. With two that are the same all three follow it too, where the text has a failure, and so a network error; the page has the runs.
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
-- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`, which holds that the correction fits the text. No test runs a redirect yet.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `locations` and `preflights` in `lean/Run/FetchTest.lean`, which the suite `idl` asks (`held/…`).
+
+### The URL parser gets the address of a redirect with its bytes above 0x7F percent-encoded (Fetch §2.2.6, the location URL of a response, step 3)
+
+- **The reference**: it gives the header value, a byte sequence, to the URL parser, which takes a string. No step says which string is meant.
+- **Here** ([address-of-a-redirect-in-bytes](docs/spec-issues/address-of-a-redirect-in-bytes.md)): a byte up to 0x7F is its character, and one above that is percent-encoded as it is.
+- **Why**: read as written, every redirect stops at the URL parser.
+- **Who does so**: Chromium 159.0.8154.112 and Firefox 162.0.2, run on Dec 31 2026. Playwright's build 2413 of WebKit asks for another address when there is a byte above 0x7F; the page has the runs.
+- **Approval**: vjeux's rule above, Dec 28 2026, as the decisions inbox applied it to the web the same day. Where the three disagree this is the reading of two of them, which is this lane's choice, and nobody has approved it by itself.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `locations` in `lean/Run/FetchTest.lean`.
+
+### An HTTP quoted string ends with its quotation mark (Fetch §2.2, "collect an HTTP quoted string", step 7)
+
+- **The reference**: it returns the code points from the start to the position, "inclusive", when the position is behind the quotation mark already.
+- **Here** ([end-of-a-quoted-string](docs/spec-issues/end-of-a-quoted-string.md)): up to the position, without the one at it.
+- **Why**: the table of examples under the algorithm says so in all three rows: for `"Hello" World` it has `"Hello"` and the position 7. As the step is written the output is one character longer, and for the other two rows there is no such character.
+- **All three browsers** take a header whose value ends with a quoted string, `text/html;charset="a,b"`: run on Dec 31 2026 in Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit. As written the run would stop there.
+- **Approval**: the rule above for a text that contradicts itself, the decisions inbox, Dec 31 2026: its example is what the other statements of the text are here. This lane applied it, and nobody has approved it by itself.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `quoted_strings_and_lists` in `lean/Run/FetchTest.lean`, with the text's rows.
+
+### A keepalive request doesn't count its own body among those in flight (Fetch §4.6, step 8.10.3)
+
+- **The reference**: the records of the fetch group whose request is kept alive and not done. The one of this very request is among them, since "fetch" puts it there before.
+- **Here** ([keepalive-request-that-counts-itself](docs/spec-issues/keepalive-request-that-counts-itself.md)): the records of other requests.
+- **Why**: WPT asserts that a body of 64 kibibytes goes through (`fetch/api/request/request-keepalive-quota.html`). As written it would be counted twice, and half of that is the most.
+- **All three browsers** send a body of 65,536 bytes and refuse one of 65,537: run on Dec 31 2026 in Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit.
+- **Approval**: the rule for the web at the top of this page: "the standards profile does what WPT asserts, and follows the text where WPT is silent".
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`, which holds that the correction fits the text. No test runs a keepalive request yet: it needs a network.
+
+### Ten places that ask for something that isn't there (Fetch §3.1, §3.5, §4, §4.2, §4.3, §4.6, §4.7, §4.8, §4.11, §4.12, §5.6)
+
+- **The reference**: ten places name a kind of fetch as nobody else names it, ask null what it contains, compare bytes with a string, read a parameter of a MIME type where it isn't, or give a settings object to what wants a document or a window.
+- **Here** ([fetch-slips](docs/spec-issues/fetch-slips.md)): each as the steps around it have it. The page has what shows it for each.
+- **Why**: read as written, the first makes every fetch give null, two more stop for most responses, and the others stop where their case comes up.
+- **All three browsers** fetch an address, send a `PUT` with cookies, and send a preflight whose answer says nothing of methods or headers. What `fetchLater` counts was run in Chromium, which alone has it. Dec 31 2026 and Jan 1 2027, Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit; the page has the runs.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `overridden_fetches`, `preflights`, `ranges_and_encodings` and `what_requests_have` in `lean/Run/FetchTest.lean`. No test runs the places of §4, §4.3, §4.6 and §4.7, nor step 6 and step 11 of `fetchLater()`: they need a network, a `Blob` or a document with an address.
 
 ### A CORS-preflight fetch, and one that revalidates a stale response, have a timing info (Fetch §4.8, step 7, and §4.6)
 
 - **The reference**: both run with "a new fetch params" of which only the request, or the request and the controller, is said. Its timing info has no default, and HTTP-network fetch sets three items of it.
 - **Here** ([fetch-params-without-timing-info](docs/spec-issues/fetch-params-without-timing-info.md)): a new fetch timing info, which nobody reads afterwards. The corrections are in `spec-data/fetch/2026-12/corrections.txt`, and hold in every profile.
 - **Why**: read as written, no preflight can be sent.
-- **What runs here today**: none of it. A fetch stops before, as in the entry above. Behind that, an answer to a preflight without `Access-Control-Allow-Methods` or `Access-Control-Allow-Headers` would stop in §4.8, steps 8.4 to 8.15, which ask null what it contains (seen in a run of these steps alone, Dec 31 2026).
+- **What runs here today**: the steps of a preflight behind its answer. What sends it needs a network, which no page here has.
 - **All three browsers** send a preflight for a `GET` of another origin with a header `x-a`: run on Dec 31 2026 in Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit. That one of them revalidates a stale response has not been run.
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
 - **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`, which holds that the corrections fit the text. No test runs a preflight yet.

@@ -135,7 +135,12 @@ def «HTTPFetch» : Alg :=
                               (.lit (.string u%"follow"))),
                           .compare .gt
                             (.call n%"SizeOf"
-                              [.field (.field (.var n%"response") n%"value") n%"URL list"])
+                              [
+                                .field
+                                  (.call n%"TheResponseThatHas"
+                                    [
+                                      .field (.var n%"response") n%"value",
+                                      .lit (.string u%"URL list")]) n%"URL list"])
                             (.lit (.math 1 1))]]) [.return_ 0x03050700 (.call n%"ANetworkError" [])]
                   []]
               [

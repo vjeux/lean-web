@@ -197,13 +197,13 @@ clause simple-range-header-value: To parse a single range header value from _val
     if StartsWith(data, "bytes") is false then return ~failure~
     let position = NewPosition(data); perform AdvanceThePosition(position, 5)
     if allowWhitespace is true then perform CollectASequenceOfCodePoints(algorithm "IsAnHTTPTabOrSpace", data, position)
-    if CodePointAtPosition(position, data) is not <U+003D (=)> then return ~failure~
+    if IsPastTheEnd(position, data) is true or CodePointAtPosition(position, data) is not <U+003D (=)> then return ~failure~
     perform AdvanceThePosition(position, 1)
     if allowWhitespace is true then perform CollectASequenceOfCodePoints(algorithm "IsAnHTTPTabOrSpace", data, position)
     let rangeStart = CollectASequenceOfCodePoints(OneOf(« algorithm "IsAnASCIIDigit" »), data, position)
     if rangeStart is not "" then let rangeStartValue = IntegerRepresentedBy(rangeStart, 10) else let rangeStartValue = null
     if allowWhitespace is true then perform CollectASequenceOfCodePoints(algorithm "IsAnHTTPTabOrSpace", data, position)
-    if CodePointAtPosition(position, data) is not <U+002D (-)> then return ~failure~
+    if IsPastTheEnd(position, data) is true or CodePointAtPosition(position, data) is not <U+002D (-)> then return ~failure~
     perform AdvanceThePosition(position, 1)
     if allowWhitespace is true then perform CollectASequenceOfCodePoints(algorithm "IsAnHTTPTabOrSpace", data, position)
     let rangeEnd = CollectASequenceOfCodePoints(OneOf(« algorithm "IsAnASCIIDigit" »), data, position)

@@ -195,6 +195,10 @@ if abortReason is not null then set deserializedError = ! TheDeserializedReasonO
   If _abortReason_ is non-null, then set _deserializedError_ to StructuredDeserialize(_abortReason_, _realm_). If that threw an exception or returned undefined, then set _deserializedError_ to _fallbackError_.
 let positionStart = #copy(position)
   Let _positionStart_ be _position_. {by name}
+if IsPastTheEnd(position, data) is true or CodePointAtPosition(position, data) is not <U+003D (=)> then return ~failure~
+  If the code point at _position_ within _data_ is not U+003D (=), then return failure. {by name}
+if IsPastTheEnd(position, data) is true or CodePointAtPosition(position, data) is not <U+002D (-)> then return ~failure~
+  If the code point at _position_ within _data_ is not U+002D (-), then return failure. {by name}
 return #substring(input, positionStart.[[index]], position.[[index]] + 1)
   Return the code points from _positionStart_ to _position_, inclusive, within _input_.
 let result = ParsingStructuredFields(value, type)

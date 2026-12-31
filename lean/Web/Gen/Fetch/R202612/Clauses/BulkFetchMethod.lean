@@ -157,13 +157,27 @@ def «AbortAFetchCall» : Alg :=
         .if_ 0x05
           (.and
             [
-              .not (.is (.field (.var n%"response") n%"body") (.lit .null)),
-              .is (.call n%"IsReadable" [.field (.field (.var n%"response") n%"body") n%"stream"])
-                (.lit (.bool true))])
+              .not
+                (.is
+                  (.field
+                    (.call n%"TheResponseThatHas" [.var n%"response", .lit (.string u%"body")])
+                    n%"body") (.lit .null)),
+              .is
+                (.call n%"IsReadable"
+                  [
+                    .field
+                      (.field
+                        (.call n%"TheResponseThatHas" [.var n%"response", .lit (.string u%"body")])
+                        n%"body") n%"stream"]) (.lit (.bool true))])
           [
             .perform 0x0500
               (.call n%"ErrorAReadableStream"
-                [.field (.field (.var n%"response") n%"body") n%"stream", .var n%"error"])] [],
+                [
+                  .field
+                    (.field
+                      (.call n%"TheResponseThatHas" [.var n%"response", .lit (.string u%"body")])
+                      n%"body") n%"stream",
+                  .var n%"error"])] [],
         .return_ 0x06 (.lit (.enum n%"unused"))] }
 
 def «Window.fetchLater» : Alg :=
@@ -196,7 +210,11 @@ def «Window.fetchLater» : Alg :=
           [
             .set 0x0500 (.var n%"activateAfter")
               (.call n%"ItemAt" [.var n%"init", .lit (.string u%"activateAfter")])] [],
-        .if_ 0x06 (.compare .lt (.var n%"activateAfter") (.lit (.math 0 1)))
+        .if_ 0x06
+          (.and
+            [
+              .not (.is (.var n%"activateAfter") (.lit .null)),
+              .compare .lt (.var n%"activateAfter") (.lit (.math 0 1))])
           [.throw_ 0x0600 n%"RangeError"] [],
         .if_ 0x07
           (.is
@@ -219,7 +237,8 @@ def «Window.fetchLater» : Alg :=
         .let_ 0x0B n%"quota"
           (.call n%"AvailableDeferredFetchQuota"
             [
-              .field (.var n%"request") n%"client",
+              .field (.call n%"GlobalObjectOf" [.field (.var n%"request") n%"client"])
+                n%"associated Document",
               .call n%"OriginOfURL" [.field (.var n%"request") n%"URL"]]),
         .let_ 0x0C n%"requested" (.call n%"TotalRequestLength" [.var n%"request"]),
         .if_ 0x0D (.compare .lt (.var n%"quota") (.var n%"requested"))

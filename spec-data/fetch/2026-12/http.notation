@@ -236,7 +236,9 @@ prose bad-port: A port is a bad port if it is listed in the first column of the 
 
 helper concept-cache-create-entry: “a cache entry, initialized as follows: …”, with the time when it is stored
 
-  operation ACacheEntry(request, maxAge, credentials, method, headerName)
+  operation ACacheEntry(request, maxAge, method, headerName)
+    let credentials = false
+    if request.[[credentials mode]] is "include" then set credentials = true
     return cache entry { [[key]]: DetermineTheNetworkPartitionKeyInFetch(request), [[byte-serialized origin]]: ByteSerializingARequestOrigin(request), [[URL]]: CurrentURL(request), [[max-age]]: maxAge, [[credentials]]: credentials, [[method]]: method, [[header name]]: headerName, [[stored at]]: UnsafeSharedCurrentTime() }
 
 prose concept-cache: A user agent has an associated CORS-preflight cache. A CORS-preflight cache is a list of cache entries.
