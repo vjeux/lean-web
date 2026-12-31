@@ -207,6 +207,9 @@ pub struct Counts {
     pub sees: Vec<String>,
     /// How much memory it takes for all of its texts, when that is more than a gigabyte. Whoever asks many readers at the same time starts no more than there is room for (`room.rs`).
     pub takes: Option<Needs>,
+    /// Whether it says which comments name each unit (`units::cited_line`): of its texts nobody else can tell that, and `callers` goes by it.
+    #[serde(default)]
+    pub cites: bool,
     /// What its program is asked for what units say (`cargo xtask next --words`), by the text, or `*` for every other one. `<text>` stands for the name of
     /// the text and `<units>` for those of the units, and `<inputs>` for the inputs, as for `coverage`. When the first word is the name of another crate with a
     /// program, that one is asked.

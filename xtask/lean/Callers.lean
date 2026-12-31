@@ -16,7 +16,8 @@ tabs between the fields: `declared  <module>  <first line>  <last line>  <name> 
 * `asked` for one that was reached, for a constructor and a field of a type that was, and for a theorem whose statement is about something that was; and for an example of a text, in a
   module `…Examples`, that a test tries, for that is what it is there for;
 * `proved` for a relation that a theorem says to hold of something that was reached, for a definition that a theorem says to give the same as one that was, and for all that
-  these are made of. Nothing runs them, and they say what runs. A theorem of a test says nothing here, and neither does one that Lean makes by itself;
+  these are made of. Nothing runs them, and they say what runs. It has to be what the theorem comes to: a relation that it only takes for granted, `Valid m → run m ≠ trap`, can be one that nothing
+  fulfills, and what runs need not keep to it. A theorem of a test says nothing here, and neither does one that Lean makes by itself;
 * `unproved` for any other relation, for all that such a one is made of, and for a theorem that is only about such ones: nobody can run a relation, and no theorem says that what runs
   keeps to it;
 * `nothing` for every other one.
@@ -152,6 +153,76 @@ def subjects (env : Environment) (statement : Expr) : Subjects := Id.run do
       else found := { found with types := found.types.push (whole env name) }
   return found
 
+/-- Whether something of ours is a relation or a question. -/
+def isOurs (env : Environment) (name : Name) : Bool :=
+  !isLeans (moduleOf env name) && (env.find? name).any fun info => isRelation info.type || isQuestion info.type
+
+/-- The types of the fields of a structure, by its constructor and how many parameters it has. -/
+def fieldsOf : Expr → Nat → List Expr
+  | .forallE _ _ body _, count + 1 => fieldsOf body count
+  | .forallE _ type body _, 0 => type :: fieldsOf body 0
+  | _, _ => []
+
+/-- What a relation says that only puts a statement in other words: a definition, or a structure of several. An inductive one with its rules says something of its own. -/
+def inOtherWords (env : Environment) (name : Name) : Option (List Expr) := match env.find? name with
+  | some (.defnInfo v) => if isRelation v.type then some [v.value] else none
+  | some (.inductInfo v) => if isRelation v.type && isStructure env name then (v.ctors.head?.bind env.find?).map fun one => fieldsOf one.type v.numParams else none
+  | _ => none
+
+/-- What statements say to hold. -/
+structure Said where
+  /-- The relations and questions. -/
+  relations : NameHashSet := {}
+  /-- What else those are made of that only put a statement in other words. -/
+  parts : NameHashSet := {}
+  /-- The relations in a statement and in those that it puts in other words, for each that was asked for. -/
+  below : NameMap (Array Name) := {}
+
+/-- A relation with all that it only puts in other words. -/
+partial def withBelow (env : Environment) (name : Name) : StateM Said (Array Name) := do
+  if let some known := (← get).below.find? name then return known
+  modify fun said => { said with below := said.below.insert name #[name] }
+  let mut found := #[name]
+  for part in (inOtherWords env name).getD [] do
+    for own in part.getUsedConstants do if isOurs env own then found := found ++ (← withBelow env own)
+  modify fun said => { said with below := said.below.insert name found }
+  return found
+
+/-- How often what is put in other words is looked through once more, for one that is given relations: `Always (Holds p)`. -/
+def deep : Nat := 8
+
+/-- The relations that a statement says to hold: those that it comes to behind all that it takes for granted, but for these themselves. `run m = r → Steps m r` and `check m = true ↔ Valid m` say it of `Steps` and `Valid`. `Valid m → run m ≠ trap`
+says nothing of `Valid`, and neither do `run m = trap → ¬ Valid m`, which is the same, and `Valid m → Valid (run m)`: all of these are so of a relation that nothing fulfills. Only on a side of `↔` does `¬` say something. One that only puts a
+statement in other words is looked through on either side, so that nothing gets in by that. -/
+partial def comesTo (env : Environment) (taken : NameHashSet) (isInWords isSame : Bool) (depth : Nat) : Expr → StateM Said Unit
+  | .forallE _ type body _ => do
+    let mut all := taken
+    for own in type.getUsedConstants do if isOurs env own then all := all.insertMany (← withBelow env own)
+    comesTo env all isInWords isSame depth body
+  | .lam _ _ body _ | .mdata _ body | .proj _ _ body => comesTo env taken isInWords isSame depth body
+  | .letE _ _ value body _ => do comesTo env taken isInWords isSame depth value; comesTo env taken isInWords isSame depth body
+  | e@(.app ..) | e@(.const ..) => do
+    let args := e.getAppArgs
+    let some name := e.getAppFn.constName? | args.forM (comesTo env taken isInWords isSame depth)
+    if (name == ``Not || name == ``Ne) && !isSame then return
+    if !isOurs env name then
+      if isInWords && !isLeans (moduleOf env name) then modify fun said => { said with parts := said.parts.insert name }
+      return ← args.forM (comesTo env taken isInWords (isSame || name == ``Iff) depth)
+    if taken.contains name then return
+    modify fun said => { said with relations := said.relations.insert name }
+    let some words := inOtherWords env name | args.forM (comesTo env taken isInWords isSame depth)
+    -- What stands beside it in the words of another one is a part of these.
+    if isInWords then args.forM (comesTo env taken true isSame depth)
+    if depth == 0 then return
+    -- Its own words, without what it is said of: a function that stands there is no part of it.
+    words.forM (comesTo env taken true false (depth - 1))
+    -- And with that, where it is said of other relations.
+    if args.any fun arg => arg.getUsedConstants.any (isOurs env) then
+      match env.find? name with
+      | some (.defnInfo v) => comesTo env taken false false (depth - 1) (v.value.beta args)
+      | _ => args.forM (comesTo env taken isInWords isSame depth)
+  | _ => return
+
 /-- Whether somebody has written it as a theorem: not the equations of a definition, `f.eq_1`, nor what goes with a type, `T.brecOn`, for these say of it only what it says itself. Neither does a field of a
 statement: `Lawful.sorted : Lawful t → IsSorted t` is a part of what `Lawful` says, and not that anything is so. -/
 def isWritten (env : Environment) (name : Name) : Bool :=
@@ -200,14 +271,17 @@ def judge (modules : List String) (names : List String) : IO Unit := do
     if isOfExamples module then
       for name in data.constNames do if ofTests.contains name then asked := asked.insert name
   -- What theorems say of what is asked for.
+  let mut said : Said := {}
   let mut tied := #[]
   for statement in theorems do
     let about := subjects env statement
-    if (about.functions ++ about.values ++ about.relations).any asked.contains then tied := tied ++ about.relations
+    if (about.functions ++ about.values ++ about.relations).any asked.contains then said := (comesTo env {} false false deep statement |>.run said).2
     if let some (one, other) := sides statement then
       if asked.contains one then tied := tied.push other
       if asked.contains other then tied := tied.push one
-  let proved := reached env tied
+  -- One that only puts a statement in other words is tied by itself, and what it takes for granted there is not.
+  tied := tied ++ said.parts.toArray ++ said.relations.toArray.filter fun name => (inOtherWords env name).isNone
+  let proved := said.relations.fold (·.insert ·) (reached env tied)
   -- What a relation is made of lacks the same theorem as the relation: `Store`, which only `Step` has.
   let mut rules := #[]
   for module in env.header.moduleNames, data in env.header.moduleData do

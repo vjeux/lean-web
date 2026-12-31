@@ -85,14 +85,19 @@ pub struct Judged(BTreeMap<String, Vec<Declared>>);
 impl Judged {
     /// What the modules that are built here say, slean's, which run; or what was kept of that for the same modules.
     fn of(repo: &Repo) -> Result<Judged> {
+        let source = repo.path(format!("xtask/lean/{PROGRAM}.lean"));
+        let source =
+            std::fs::read_to_string(&source).with_context(|| format!("reading {}", source.display()))?;
+        Judged::by(repo, &source)
+    }
+
+    /// The same by a program with this text, as another commit has it.
+    fn by(repo: &Repo, source: &str) -> Result<Judged> {
         let build = |repo: &Repo| lake::build_libraries(repo, &[]);
         let modules = modules::after(repo, build)?;
         let built = repo.path(lake::BUILD).join(lake::MODULES);
         let stock = Stock::find(repo)?;
-        let source = repo.path(format!("xtask/lean/{PROGRAM}.lean"));
-        let source =
-            std::fs::read_to_string(&source).with_context(|| format!("reading {}", source.display()))?;
-        let mut parts = vec![(PROGRAM.to_string(), source)];
+        let mut parts = vec![(PROGRAM.to_string(), source.to_string())];
         let hash = |module: &Module| -> Result<(String, String)> {
             let path = built.join(module.name.replace('.', "/")).with_extension("olean");
             let bytes = std::fs::read(&path).with_context(|| format!("reading {}", path.display()))?;
@@ -102,7 +107,7 @@ impl Judged {
         // Another place to start from gives other answers of the same modules.
         parts.push(("by name".to_string(), format!("{BY_NAME:?}")));
         let number = answers::number_of_parts(&parts);
-        let ask = || judge(repo, &stock, &built, &modules);
+        let ask = || judge(repo, &stock, &stock.compiled_from(repo, PROGRAM, source)?, &built, &modules);
         answers::kept(&repo.path(KEPT), Some(&number), counts::is_own(), ask)
     }
 
@@ -152,10 +157,9 @@ impl Judged {
 }
 
 /// Ask Lean: first what each program and each text comes to, and then what that makes of every declaration.
-fn judge(repo: &Repo, stock: &Stock, built: &Path, modules: &[Module]) -> Result<Judged> {
-    let program = stock.compiled(repo, PROGRAM)?;
+fn judge(repo: &Repo, stock: &Stock, program: &Path, built: &Path, modules: &[Module]) -> Result<Judged> {
     let start = |arguments: &[&str], input: &str| -> Result<String> {
-        let mut command: Command = stock.command(repo, &program, built);
+        let mut command: Command = stock.command(repo, program, built);
         processes::answer(command.args(arguments), input)
             .with_context(|| format!("{PROGRAM} {}", arguments.join(" ")))
     };
@@ -198,8 +202,13 @@ struct Lean {
 }
 
 impl Has {
-    /// By the files of marks of a checkout, for these units, and by the comments of its Lean.
-    fn of(repo: &Repo, tree: &Tree, units: &[Listed]) -> Result<Has> {
+    /// By the files of marks of a checkout, for these units, and by the comments of its Lean: where these name a unit in a way that only the text's reader knows, `cited` has them.
+    fn of(
+        repo: &Repo,
+        tree: &Tree,
+        units: &[Listed],
+        mut cited: BTreeMap<(String, String), BTreeSet<String>>,
+    ) -> Result<Has> {
         let mut found = Has::default();
         for (path, text) in &tree.files {
             let inside: Vec<&str> = layout::part(path).1.split('/').collect();
@@ -217,12 +226,14 @@ impl Has {
         }
         let said = units::Tree::read(&repo.root)?;
         for unit in units.iter().filter(|unit| is_written(unit)) {
-            let comments = said.places_of(&unit.text, section_of(&unit.unit));
+            let mut comments = cited.remove(&(unit.text.clone(), unit.unit.clone())).unwrap_or_default();
+            comments
+                .extend(said.places_of(&unit.text, section_of(&unit.unit)).into_iter().map(str::to_string));
             if !comments.is_empty() {
                 let own = found.0.entry((unit.text.clone(), in_one_word(&unit.unit))).or_default();
                 // Whoever marks a unit says what does it, and a comment that cites the same place may be about something else there.
                 if own.names.is_empty() {
-                    own.comments.extend(comments.into_iter().map(str::to_string));
+                    own.comments.extend(comments);
                 }
             }
         }
@@ -453,6 +464,11 @@ impl Lacks {
     /// Whether nobody has said what is to come.
     fn is_open(&self) -> bool {
         matches!(self, Lacks::Caller | Lacks::Theorem)
+    }
+
+    /// Whether it is a theorem, also one that somebody has said will come.
+    fn is_theorem(&self) -> bool {
+        matches!(self, Lacks::Theorem | Lacks::ToBeProved(_))
     }
 }
 
@@ -689,10 +705,18 @@ pub fn callers(repo: &Repo, args: &Args) -> Result<Verdict> {
         later.wrong(&judged, &units, &|spec, requirement| to_be_proved.contains(&(spec, requirement))),
     );
     units.retain(|unit| is_named(&unit.text));
-    let has = Has::of(repo, &tree, &units)?;
+    let cited = texts.cited(repo, &units.iter().map(|unit| unit.text.as_str()).collect())?;
+    let has = Has::of(repo, &tree, &units, cited)?;
     let commit = repo::output(repo.command("git").args(["rev-parse", "HEAD"]))?.trim().to_string();
     let found = Found { commit, rule: rule(), ..found(&units, &has, &judged, &later) };
     ensure!(!found.written.is_empty(), "nothing of it is written");
+    if let Some(other) = args.value("rule-of") {
+        let source = format!("{other}:xtask/lean/{PROGRAM}.lean");
+        let source = repo::output(repo.command("git").args(["show", &source]))?;
+        let before = self::found(&units, &has, &Judged::by(repo, &source)?, &later);
+        print!("{}", changed(&before, &found, other, !named.is_empty()));
+        return Ok(Verdict::Pass);
+    }
     // What a commit has is known also when a change may not bring it.
     if named.is_empty() && wrong.is_empty() && repo.is_clean()? {
         answers::keep(&repo.path(COUNTED), &repo.tree_of("HEAD")?, &serde_json::to_string(&found)?)?;
@@ -702,7 +726,56 @@ pub fn callers(repo: &Repo, args: &Args) -> Result<Verdict> {
     }
     let verdict = tree::report("callers", &mut wrong);
     print!("{}", show(&found, !named.is_empty()));
+    for name in named {
+        print!("{}", without_lean(name, &units, &has));
+    }
     Ok(verdict)
+}
+
+/// What another rule makes of the same units: how many of each subsystem lack a caller or a theorem by it that they had by the one before, and how many no longer.
+fn changed(before: &Found, now: &Found, other: &str, is_each: bool) -> String {
+    let by = |found: &Found| -> BTreeMap<(String, String, String), Lacks> {
+        let own = found.unasked.iter();
+        own.map(|own| ((own.subsystem.clone(), own.text.clone(), own.unit.clone()), own.lacks.clone()))
+            .collect()
+    };
+    let (before, now) = (by(before), by(now));
+    let lost = now.iter().filter(|(name, _)| !before.contains_key(*name));
+    let lost = lost
+        .map(|(name, lacks)| (name, usize::from(lacks.is_theorem()), format!("lacks {lacks}, and did not")));
+    let gained = before.iter().filter(|(name, _)| !now.contains_key(*name));
+    let gained = gained.map(|(name, lacks)| (name, 2, format!("lacked {lacks}, and does not")));
+    let mut of: BTreeMap<&str, [usize; 3]> = BTreeMap::new();
+    let mut each = String::new();
+    for ((subsystem, text, unit), column, says) in lost.chain(gained) {
+        of.entry(subsystem).or_default()[column] += 1;
+        each += &format!("{text}:{unit}\t{says}\n");
+    }
+    let mut out = if is_each { each + "\n" } else { String::new() };
+    out += &format!(
+        "By the rule here and not by that of {other}, of the units that are written:\n\n| Subsystem | Nothing asks for its Lean | No theorem ties it to what runs | Has what it lacked |\n|---|---|---|---|\n"
+    );
+    let row = |name: &str, own: &[usize; 3]| format!("| {name} | {} |\n", own.map(grouped).join(" | "));
+    of.iter().for_each(|(name, own)| out += &row(name, own));
+    let sum = of.values().fold([0; 3], |sum, own| std::array::from_fn(|i| sum[i] + own[i]));
+    out + &row("**All**", &sum)
+}
+
+/// Of a text that is asked for by its name, the written units that nobody can ask about: neither a mark names Lean for them nor does a comment. For generated steps, data and tables that is right; for other ones it hides whether something uses them, as it did for all of
+/// ISO 32000-2, whose reader alone knew what the comments name (Dec 31 2026).
+fn without_lean(text: &str, units: &[Listed], has: &Has) -> String {
+    let is_known = |unit: &&Listed| has.0.contains_key(&(unit.text.clone(), in_one_word(&unit.unit)));
+    let own = units.iter().filter(|unit| unit.text == text && is_written(unit));
+    let without: Vec<&str> = own.filter(|unit| !is_known(unit)).map(|unit| unit.unit.as_str()).collect();
+    if without.is_empty() {
+        return String::new();
+    }
+    let more = if without.len() > NAMED { ", …" } else { "" };
+    format!(
+        "\n{text}: {} units have neither a mark that names Lean nor a comment, which is right only for what is generated or data: {}{more}\n",
+        grouped(without.len()),
+        without.iter().take(NAMED).copied().collect::<Vec<_>>().join(", ")
+    )
 }
 
 /// What the commits since a base may not bring.
@@ -981,9 +1054,70 @@ mod tests {
         assert_eq!(kept, found);
     }
 
+    /// spec 006 FR17: whoever changes what counts as asked for sees what that makes of the units that are there: how many of each part lose what they had, and which.
+    #[test]
+    fn another_rule_says_what_it_changes() {
+        let of = |unasked: &[(&str, Lacks)]| Found {
+            unasked: unasked.iter().map(|(place, lacks)| self::unasked(place, lacks.clone())).collect(),
+            ..Found::default()
+        };
+        let before = of(&[("one:1", Lacks::Caller), ("one:2", Lacks::Theorem)]);
+        let now = of(&[
+            ("one:2", Lacks::Theorem),
+            ("one:3", Lacks::Theorem),
+            ("two:1", Lacks::Caller),
+            // One whose theorem somebody has said will come has lost it as well.
+            ("two:2", Lacks::ToBeProved("spec 016 FR2".into())),
+        ]);
+        let shown = changed(&before, &now, "0123", true);
+        let each = "one:3\tlacks a theorem, and did not\ntwo:1\tlacks a caller, and did not\ntwo:2\tlacks a theorem: spec 016 FR2, and did not\none:1\tlacked a caller, and does not\n\n";
+        assert!(shown.starts_with(each), "{shown}");
+        assert!(shown.contains("| Shapes | 1 | 2 | 1 |\n| **All** | 1 | 2 | 1 |\n"), "{shown}");
+        assert!(changed(&now, &now, "0123", false).ends_with("|---|---|---|---|\n| **All** | 0 | 0 | 0 |\n"));
+    }
+
     fn unasked(place: &str, lacks: Lacks) -> Unasked {
         let Listed { text, unit, subsystem, .. } = unit(place, State::Done);
         Unasked { text, unit, subsystem, lacks, what: vec!["A.dead".to_string()] }
+    }
+
+    /// spec 006 FR17: a unit that only its text's reader finds in a comment, `0x89eb6e57`, goes by the Lean at that comment, as one does whose comment has its section; and where it has a mark, by what this names.
+    #[test]
+    fn comments_that_a_reader_finds_count() {
+        let root = std::env::temp_dir().join(format!("lean-web-cited-{}", std::process::id()));
+        std::fs::create_dir_all(root.join("lean/A")).unwrap();
+        std::fs::write(root.join("lean/A/One.lean"), "/-- (0x89eb6e57) -/\ndef dead := 1\n").unwrap();
+        let tree = Tree {
+            files: BTreeMap::from([(
+                "subprojects/a/spec-data/pdf/2/marks.txt".to_string(),
+                "2 A.used\n".to_string(),
+            )]),
+            ..Tree::default()
+        };
+        let units: Vec<Listed> = ["pdf:1", "pdf:2", "pdf:3"].map(|place| unit(place, State::ReadOnce)).into();
+        let by = |unit: &str| {
+            (("pdf".to_string(), unit.to_string()), BTreeSet::from(["lean/A/One.lean:1".to_string()]))
+        };
+        let has = Has::of(
+            &Repo { root: root.clone() },
+            &tree,
+            &units,
+            BTreeMap::from([by("1"), by("2"), by("gone")]),
+        )
+        .unwrap();
+        std::fs::remove_dir_all(&root).unwrap();
+        let judged =
+            Judged::read("declared\tA.One\t1\t2\tdead\tnothing\ndeclared\tA.One\t4\t5\tA.used\tasked")
+                .unwrap();
+        let found = found(&units, &has, &judged, &Later::default());
+        let open: Vec<(&str, &Lacks, String)> =
+            found.unasked.iter().map(|own| (own.unit.as_str(), &own.lacks, own.what.join(" "))).collect();
+        assert_eq!(open, [("1", &Lacks::Caller, "lean/A/One.lean:1".to_string())]);
+        // The third has no Lean that anybody could ask about, and that is said.
+        assert_eq!(found.written["Shapes"], [3, 1]);
+        let said = without_lean("pdf", &units, &has);
+        assert!(said.starts_with("\npdf: 1 units have neither") && said.ends_with(": 3\n"), "{said}");
+        assert_eq!(without_lean("pdf", &units[..2], &has), "");
     }
 
     /// spec 006 FR17: what nothing uses is no written unit, for whoever shows or judges how far units are; whether somebody has read it is kept, and one that lacks more than that is said to.
@@ -1140,6 +1274,24 @@ mod tests {
                  theorem loop_is_slow : ∀ n, loop n = slow n\n  | 0 => rfl\n  | n + 1 => by simp [loop, step, slow, loop_is_slow n]\n\
                  end Net\n",
             ),
+            (
+                "Net.Said",
+                "import Net.Http\nnamespace Net\n\
+                 inductive Taken : Nat → Prop where\n  | zero : Taken 0\ntheorem loop_if_taken (n : Nat) (_ : Taken n) : loop 0 = 0 := rfl\n\
+                 inductive Hidden : Nat → Prop where\n  | zero : Hidden 0\ndef Good (f : Nat → Nat) : Prop := ∀ n, Hidden n → f 0 = 0\ntheorem loop_is_good : Good loop := fun _ _ => rfl\n\
+                 inductive Given : Nat → Prop where\n  | zero : Given 0\ninductive Kept : Nat → Prop where\n  | mk (n : Nat) : Kept n\n\
+                 structure Both (f : Nat → Nat) : Prop where\n  one : ∀ n, Given n → f 0 = 0\n  two : Kept (f 0)\ntheorem loop_has_both : Both loop := ⟨fun _ _ => rfl, .mk _⟩\n\
+                 inductive Bad : Nat → Prop where\n  | one : Bad 1\ntheorem loop_is_not_bad : ¬ Bad (loop 0) := by intro h; cases h\n\
+                 inductive Even : Nat → Prop where\n  | zero : Even 0\ntheorem loop_tells : loop 0 = 0 ↔ Even 0 := ⟨fun _ => .zero, fun _ => rfl⟩\n\
+                 inductive Odd : Nat → Prop where\n  | one : Odd 1\ntheorem loop_refuses : loop 0 = 0 ↔ ¬ Odd 0 := ⟨fun _ => (nomatch ·), fun _ => rfl⟩\n\
+                 inductive Steps : Nat → Nat → Prop where\n  | mk (n : Nat) : Steps n (loop n)\n\
+                 inductive Stays : Nat → Prop where\n  | zero : Stays 0\ntheorem loop_stays (n : Nat) (_ : Stays n) : Stays (loop 0) := .zero\n\
+                 def outside : Nat := 3\ninductive Inner : Nat → Prop where\n  | zero : Inner 0\nstructure Outer (f : Nat → Nat) : Prop where\n  inner : Inner (f 0)\n  size : f 0 < outside\ntheorem loop_inner (h : Outer loop) : Inner (loop 0) := h.inner\n\
+                 def unheard (n : Nat) : Nat := n\ntheorem both_of_unheard (_ : loop 0 = 0) : Both unheard := ⟨fun _ _ => rfl, .mk _⟩\n\
+                 def entry (n : Nat) : Nat := n\ndef ByEntry (f : Nat → Nat) : Prop := Holds (f 0) (entry 0)\ntheorem loop_by_entry : ByEntry loop := rfl\n\
+                 theorem loop_steps (n r : Nat) (_ : Taken n) (h : loop n = r) : ∃ m, m = r ∧ Steps n m := ⟨r, rfl, h ▸ .mk n⟩\n\
+                 end Net\n",
+            ),
             ("Net.Examples", "namespace Net\ndef shown : Nat := 5\ndef unseen : Nat := 6\nend Net\n"),
             (
                 "Net.HttpTest",
@@ -1148,7 +1300,7 @@ mod tests {
             ),
             (
                 "Net.Run.Main",
-                "import Net.Http\ndef main : IO Unit := IO.println (Net.loop 2 + Net.area ⟨1, 2⟩)\n",
+                "import Net.Said\ndef main : IO Unit := IO.println (Net.loop 2 + Net.area ⟨1, 2⟩)\n",
             ),
         ];
         let mut built = Vec::new();
@@ -1162,7 +1314,8 @@ mod tests {
             repo::output(&mut lean).unwrap();
             built.push(Module::new(&format!("subprojects/net/lean/{}.lean", name.replace('.', "/")), text));
         }
-        let judged = judge(&repo, &stock, &place, &built).unwrap();
+        let program = stock.compiled(&repo, PROGRAM).unwrap();
+        let judged = judge(&repo, &stock, &program, &place, &built).unwrap();
         std::fs::remove_dir_all(&place).unwrap();
         let names = judged.by_name();
         for (name, asks) in [
@@ -1187,6 +1340,27 @@ mod tests {
             ("Net.never_holds", Asks::Nothing),
             ("Net.unsaid", Asks::Nothing),
             ("Net.ofTest", Asks::Nothing),
+            // A relation is tied to what runs by what a theorem comes to, also behind `∃` and `∧` and on one side of `↔`, and not by what it takes for granted: that can be one that nothing fulfills. Neither does it help to put that in other words, a
+            // definition or a structure, for these are looked through on both sides.
+            ("Net.Steps", Asks::Proved),
+            ("Net.Taken", Asks::Unproved),
+            ("Net.Good", Asks::Proved),
+            ("Net.Hidden", Asks::Unproved),
+            ("Net.Both", Asks::Proved),
+            ("Net.Kept", Asks::Proved),
+            ("Net.Given", Asks::Unproved),
+            // That something is not so says the same as that it's no such thing where that is so: nothing.
+            ("Net.Bad", Asks::Unproved),
+            ("Net.Even", Asks::Proved),
+            ("Net.Odd", Asks::Proved),
+            // One that goes on holding is one that nothing has to fulfill either, and so is one that is only taken out of what was taken for granted.
+            ("Net.Stays", Asks::Unproved),
+            ("Net.Inner", Asks::Unproved),
+            ("Net.Outer", Asks::Unproved),
+            ("Net.outside", Asks::Unproved),
+            // What a relation is said of is no part of it, and what stands in its own words is.
+            ("Net.unheard", Asks::Nothing),
+            ("Net.entry", Asks::Proved),
             // What a text gives as an example is there for the tests.
             ("Net.shown", Asks::Asked),
             ("Net.unseen", Asks::Nothing),

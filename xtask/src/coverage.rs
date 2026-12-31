@@ -1136,6 +1136,47 @@ impl Texts {
         Counted::new(known.rows.clone(), units, &known.there, &known.whose)
     }
 
+    /// By the text and the unit the comments that name it, of the readers that say so: `<path>:<line>`. Only those run that have such a text among these.
+    pub fn cited(
+        &self,
+        repo: &Repo,
+        texts: &BTreeSet<&str>,
+    ) -> Result<BTreeMap<(String, String), BTreeSet<String>>> {
+        let Texts(known) = self;
+        let all = readers_in(&known.tree)?;
+        let (of_each, _) = readers(&all, &known.there, files_of)?;
+        let is_asked = |text: &&Text| texts.contains(text.name.as_str());
+        let of_each: Vec<_> = of_each
+            .into_iter()
+            .filter(|(reader, own)| reader.counts.cites && own.iter().any(is_asked))
+            .collect();
+        let (set, start) = (known.versions.set(DEFAULT_SET)?, of_this(repo));
+        let to_ask = ToAsk {
+            repo,
+            tree: &known.tree,
+            versions: &known.versions,
+            sources: &known.tree,
+            start: &start,
+            said: None,
+        };
+        let mut found = BTreeMap::new();
+        for ((reader, own), lines) in of_each.iter().zip(to_ask.lines(set, &of_each)?) {
+            let package = &reader.package;
+            let said = cited(package, &lines.with_context(|| format!("{package} counts its texts"))?)?;
+            if let Some(silent) = own.iter().find(|text| !said.contains_key(&text.name)) {
+                bail!(
+                    "{package} does not say which comments name the units of {}: `cites` in its Cargo.toml",
+                    silent.name
+                );
+            }
+            let said = said.into_iter().filter(|(text, _)| texts.contains(text.as_str()));
+            found.extend(said.flat_map(|(text, units)| {
+                units.into_iter().map(move |(unit, by)| ((text.clone(), unit), by))
+            }));
+        }
+        Ok(found)
+    }
+
     /// What these units of a text say, as its reader shows them, with their Lean where `is_beside` asks for it; none when that has no command for it.
     pub fn words(&self, repo: &Repo, name: &str, units: &[&str], is_beside: bool) -> Result<Option<String>> {
         let Texts(known) = self;
@@ -2467,6 +2508,14 @@ struct Read {
     read: BTreeMap<String, usize>,
 }
 
+/// Which comments name each unit of a text, where only its reader can tell that.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Cited {
+    text: String,
+    cited: BTreeMap<String, BTreeSet<String>>,
+}
+
 /// What its reader says is wrong with how the repository names what a text says: a line of these beside those of the units. A text with a file of
 /// rules has one also where nothing is wrong, so that nobody takes a file for right that was not looked at.
 #[derive(Debug, Deserialize)]
@@ -2496,6 +2545,10 @@ fn said(
             let Wrong { text, wrong } = serde_json::from_value(value).with_context(context)?;
             findings.extend(wrong.into_iter().map(|message| Finding::new(&text, 0, message)));
             held.insert(text);
+            continue;
+        }
+        if value.get("cited").is_some() {
+            // Only `callers` goes by these.
             continue;
         }
         if value.get("read").is_none() {
@@ -2535,6 +2588,24 @@ fn said(
         ensure!(all == of_files, "{package} counts {all} units of {text}, and {of_files} in its files");
     }
     Ok((units, read, findings))
+}
+
+/// The lines of a reader that say which comments name what: by the text and its unit.
+fn cited(package: &str, lines: &str) -> Result<BTreeMap<String, BTreeMap<String, BTreeSet<String>>>> {
+    let mut found = BTreeMap::new();
+    for line in lines.lines().filter(|line| line.contains("\"cited\"")) {
+        let context = || format!("{package} prints `{line}`");
+        let value: serde_json::Value = serde_json::from_str(line).with_context(context)?;
+        if value.get("cited").is_some() {
+            let Cited { text, cited } = serde_json::from_value(value).with_context(context)?;
+            ensure!(
+                !found.contains_key(&text),
+                "{package} says twice which comments name the units of {text}"
+            );
+            found.insert(text, cited);
+        }
+    }
+    Ok(found)
 }
 
 /// What shows the words of a text's units: a program and what it is asked, by the manifest of the text's reader. With `is_beside` it is what shows their Lean, too,
@@ -3967,6 +4038,20 @@ mod tests {
     fn counted() -> Counted {
         Counted::new(rows(), units(LINES), &[text("one", "Shapes"), text("two", "Words")], &Whose::default())
             .unwrap()
+    }
+
+    /// spec 006 FR17: a reader says once for a text which comments name its units, and counts none by that.
+    #[test]
+    fn readers_say_which_comments_name_a_unit() {
+        let line = units::cited_line(
+            "one",
+            &BTreeMap::from([("a/1".to_string(), vec!["lean/A.lean:3".to_string()])]),
+        );
+        let found = cited("a-gen", &format!("{LINES}\n{line}")).unwrap();
+        assert_eq!(found["one"]["a/1"], BTreeSet::from(["lean/A.lean:3".to_string()]));
+        assert_eq!(found.len(), 1);
+        let twice = cited("a-gen", &format!("{line}\n{line}")).unwrap_err().to_string();
+        assert_eq!(twice, "a-gen says twice which comments name the units of one");
     }
 
     /// spec 004 FR25: units count for the subsystem of their text, or for the one that they name; what waits is not transcribed, also

@@ -504,6 +504,11 @@ pub const COMMANDS: &[Command] = &[
                 value: "rev",
                 help: "refuse those that are written since this commit, and those that something asked for there",
             },
+            Arg::Value {
+                name: "rule-of",
+                value: "rev",
+                help: "say what the rule here for what is asked for changes against that of another commit, on the Lean that is here",
+            },
             Arg::Positional {
                 name: "text",
                 help: "texts whose units are named, each with its Lean that nothing asks for",

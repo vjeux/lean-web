@@ -112,11 +112,20 @@ Wasm.Spec.TuN: a theorem: spec 016 FR2
 # Matching of types: what decides it answers what the relations say (`Wasm.matches_spec`).
 Wasm.Embed.match_externtype: a theorem: spec 016 FR9
 Wasm.Embed.match_valtype: a theorem: spec 016 FR9
+Wasm.Spec.Deftype_sub: a theorem: spec 016 FR9
+Wasm.Spec.Deftype_sub.*: a theorem: spec 016 FR9
+Wasm.Spec.Expand: a theorem: spec 016 FR9
 Wasm.Spec.Expand_use: a theorem: spec 016 FR9
 Wasm.Spec.Externtype_sub.*: a theorem: spec 016 FR9
+Wasm.Spec.Heaptype_sub: a theorem: spec 016 FR9
+Wasm.Spec.Heaptype_sub.*: a theorem: spec 016 FR9
 Wasm.Spec.Instrtype_sub: a theorem: spec 016 FR9
 Wasm.Spec.Memtype_sub: a theorem: spec 016 FR9
+Wasm.Spec.Reftype_sub: a theorem: spec 016 FR9
+Wasm.Spec.Resulttype_sub: a theorem: spec 016 FR9
 Wasm.Spec.Tagtype_sub: a theorem: spec 016 FR9
+Wasm.Spec.Valtype_sub: a theorem: spec 016 FR9
+Wasm.Spec.Valtype_sub.*: a theorem: spec 016 FR9
 
 # Validation: a module is accepted exactly when the rules derive its type (`Wasm.validate_spec`).
 Wasm.Algorithm.Checks: a theorem: spec 016 FR16
@@ -127,8 +136,10 @@ Wasm.Spec.Blocktype_ok: a theorem: spec 016 FR16
 Wasm.Spec.Blocktype_ok.*: a theorem: spec 016 FR16
 Wasm.Spec.Clause_ok: a theorem: spec 016 FR16
 Wasm.Spec.Clause_ok.*: a theorem: spec 016 FR16
+Wasm.Spec.Comptype_ok: a theorem: spec 016 FR16
 Wasm.Spec.Data_ok: a theorem: spec 016 FR16
 Wasm.Spec.Datamode_ok: a theorem: spec 016 FR16
+Wasm.Spec.Deftype_ok: a theorem: spec 016 FR16
 Wasm.Spec.Elem_ok: a theorem: spec 016 FR16
 Wasm.Spec.Elemmode_ok: a theorem: spec 016 FR16
 Wasm.Spec.Export_ok: a theorem: spec 016 FR16
@@ -155,16 +166,25 @@ Wasm.Spec.Memarg_ok: a theorem: spec 016 FR16
 Wasm.Spec.Memarg_ok_atomic: a theorem: spec 016 FR16
 Wasm.Spec.Memtype_ok: a theorem: spec 016 FR16
 Wasm.Spec.Module_ok: a theorem: spec 016 FR16
+Wasm.Spec.Numtype_ok: a theorem: spec 016 FR16
+Wasm.Spec.Packtype_ok: a theorem: spec 016 FR16
 Wasm.Spec.Rectype_ok: a theorem: spec 016 FR16
+Wasm.Spec.Rectype_ok2: a theorem: spec 016 FR16
+Wasm.Spec.Reftype_ok: a theorem: spec 016 FR16
 Wasm.Spec.Rethrow: a theorem: spec 016 FR16
 Wasm.Spec.Rethrow.*: a theorem: spec 016 FR16
 Wasm.Spec.Subtype_ok: a theorem: spec 016 FR16
+Wasm.Spec.Subtype_ok2: a theorem: spec 016 FR16
 Wasm.Spec.Table_ok: a theorem: spec 016 FR16
 Wasm.Spec.Tabletype_ok: a theorem: spec 016 FR16
 Wasm.Spec.Tag_ok: a theorem: spec 016 FR16
 Wasm.Spec.Tagtype_ok: a theorem: spec 016 FR16
 Wasm.Spec.Types_ok: a theorem: spec 016 FR16
+Wasm.Spec.Typeuse_ok: a theorem: spec 016 FR16
+Wasm.Spec.Valtype_ok: a theorem: spec 016 FR16
+Wasm.Spec.Vectype_ok: a theorem: spec 016 FR16
 Wasm.Spec.blocktype_: a theorem: spec 016 FR16
+Wasm.Spec.clos_deftype: a theorem: spec 016 FR16
 Wasm.Spec.with_locals: a theorem: spec 016 FR16
 Wasm.Test.Notes.*: a theorem: spec 016 FR16
 Wasm.Test.empty_module_is_valid: a theorem: spec 016 FR16

@@ -234,6 +234,11 @@ impl Stock {
         let source = repo.path("xtask/lean").join(format!("{name}.lean"));
         let text =
             std::fs::read_to_string(&source).with_context(|| format!("reading {}", source.display()))?;
+        self.compiled_from(repo, name, &text)
+    }
+
+    /// The same for one with this text, as another commit has it.
+    pub fn compiled_from(&self, repo: &Repo, name: &str, text: &str) -> Result<PathBuf> {
         let directory = repo.path(OUTPUT);
         std::fs::create_dir_all(&directory).with_context(|| format!("creating {}", directory.display()))?;
         // Its name says what it is made of and by which Lean, so that no other one is ever taken for it: a program that slean has
@@ -247,11 +252,14 @@ impl Stock {
             return Ok(program);
         }
         let made = directory.join(format!("making-{name}-{}", std::process::id()));
-        let code = made.with_extension("c");
+        let (code, source) = (made.with_extension("c"), made.with_extension("lean"));
+        std::fs::write(&source, text).with_context(|| format!("writing {}", source.display()))?;
         let run = |program: &str| self.toolchain.run(repo, &self.program(program));
         repo::output(run("lean").args(OPTIONS).arg(&source).arg("-c").arg(&code))?;
         repo::output(run("leanc").args(["-O3", "-DNDEBUG", "-o"]).arg(&made).arg(&code))?;
-        std::fs::remove_file(&code).with_context(|| format!("removing {}", code.display()))?;
+        for file in [&code, &source] {
+            std::fs::remove_file(file).with_context(|| format!("removing {}", file.display()))?;
+        }
         // The one that it takes the place of has 130 MB.
         for entry in
             std::fs::read_dir(&directory).with_context(|| format!("reading {}", directory.display()))?
