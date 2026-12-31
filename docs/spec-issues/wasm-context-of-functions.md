@@ -17,7 +17,7 @@
 (module (func))
 ```
 
-**What the transcription does.** It stays as it is written. Nothing uses the rule, neither the rest of the source nor the document, whose appendix on soundness has its section on valid contexts commented out. `Wasm.Test.one_value_to_one` is the proof, so that nobody builds on the rule unawares.
+**What the transcription does.** It stays as it is written. Nothing in the source uses the rule, and the document has its section on valid contexts commented out. `Wasm.Test.one_value_to_one` is the proof, so that nobody builds on the rule unawares. The theorems of the appendix are about valid contexts, and `Wasm.Principal` states them with this rule. So that they say something of modules, those that are proved are proved for more: for every context whose types are valid, whatever its functions are (`Wasm.Types.ValidTypes`, `Wasm.Lattice`).
 
 **What others do.** Nothing here reaches them.
 

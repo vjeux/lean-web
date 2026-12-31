@@ -6,7 +6,7 @@ import Wasm.Soundness
 "The typing rules still allow deriving *principal types* for instruction sequences. That is, every valid instruction sequence has one particular type scheme, possibly containing some unconstrained place holder *type variables*, that is
 a subtype of all its valid instruction types, after substituting its type variables with suitable specific types." (`appendix/properties.rst`)
 
-Here are these types, and what the appendix says of them and of subtyping, each statement under its name. None of the statements is proved yet: a proof is a theorem with that type (spec 016 FR16, spec 001 DEC-12).
+Here are these types, and what the appendix says of them and of subtyping, each statement under its name. A proof is a theorem with that type: `Wasm.Lattice` has those of the four statements about bounds of value types, and the others are not proved yet (spec 016 FR16, spec 001 DEC-12).
 -/
 
 namespace Wasm.Principal

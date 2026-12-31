@@ -4,8 +4,8 @@ import Wasm.Gen.ExecutionInstructions
 /-!
 # What the appendix on soundness writes itself
 
-`appendix/properties.rst` has rules that the source does not: for results, and for the instances of host functions. They are here with its sentences (spec 016 FR1). The theorems of that
-appendix are not proved yet.
+`appendix/properties.rst` has rules that the source does not: for results, and for the instances of host functions. They are here with its sentences (spec 016 FR1). Of the theorems of that
+appendix only those about bounds of value types are proved yet (`Wasm.Lattice`).
 -/
 
 namespace Wasm

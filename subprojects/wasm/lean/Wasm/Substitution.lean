@@ -73,6 +73,13 @@ end
 
 def DefType.subst (d : DefType) (σ : Subst) : DefType := ⟨d.rectype.subst σ, d.n⟩
 
+def ExternType.subst : ExternType → Subst → ExternType
+  | .TAG tu, σ => .TAG (tu.subst σ)
+  | .GLOBAL gt, σ => .GLOBAL ⟨gt.mut?, gt.valtype.subst σ⟩
+  | .MEM mt, _ => .MEM mt
+  | .TABLE tt, σ => .TABLE ⟨tt.addrtype, tt.limits, ⟨tt.reftype.null?, tt.reftype.heaptype.subst σ⟩⟩
+  | .FUNC tu, σ => .FUNC (tu.subst σ)
+
 theorem usesSubst_eq (σ : Subst) : (tus : List TypeUse) → usesSubst tus σ = tus.map (·.subst σ)
   | [] => rfl
   | tu :: tus => by simp only [usesSubst, usesSubst_eq σ tus, List.map_cons]
@@ -163,6 +170,13 @@ end
 theorem subst_deftype_eq (d : DefType) {tvs : List TypeVar} {tus : List TypeUse} (h : tvs.length = tus.length) : Spec.subst_deftype d tvs tus = some (d.subst (look tvs tus)) := by
   obtain ⟨rt, i⟩ := d
   simp [Spec.subst_deftype, DefType.subst, subst_rectype_eq rt h]
+
+theorem subst_externtype_eq (x : ExternType) {tvs : List TypeVar} {tus : List TypeUse} (h : tvs.length = tus.length) : Spec.subst_externtype x tvs tus = some (x.subst (look tvs tus)) := by
+  cases x with
+  | TAG tu | FUNC tu => simp [Spec.subst_externtype, Spec.subst_tagtype, ExternType.subst, subst_typeuse_eq tu h]
+  | GLOBAL gt => obtain ⟨m, t⟩ := gt; simp [Spec.subst_externtype, Spec.subst_globaltype, ExternType.subst, subst_valtype_eq t h]
+  | MEM mt => obtain ⟨t, l, s⟩ := mt; rfl
+  | TABLE tt => obtain ⟨t, l, ⟨n, r⟩⟩ := tt; simp [Spec.subst_externtype, Spec.subst_tabletype, Spec.subst_reftype, ExternType.subst, subst_heaptype_eq r h]
 
 /-! ## Two laws -/
 

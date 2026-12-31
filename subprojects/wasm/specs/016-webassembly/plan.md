@@ -111,7 +111,7 @@ Beside the source the document has 1,735 units of its own in its seven chapters,
 - **Limits** (`Wasm.Limit`), all 61 dimensions, each with a function that counts it in a module, its bytes, its text or a configuration. `Allowed` has the most that is allowed, which is nothing by default. That a whole run stays below them is for the machine to watch (step 5).
 - **Custom sections and annotations** (`Wasm.Custom`): the grammar of the name section, name annotations, custom annotations, and where a section stands in the module. No reader of them yet.
 - **The validation algorithm** (`Wasm.Algorithm`), every function of the appendix beside its lines. A test compares these with the page. That it answers what the typing rules say is `TODO theorem Wasm.validate_spec` (step 4).
-- **Soundness**: what the document writes beside the source's rules is in `Wasm.Soundness` and `Wasm.Closed`. `Wasm.Principal` has types with variables and states the 11 theorems of the appendix. None of these is proved, and their units stay open until it is (spec 001 DEC-12).
+- **Soundness**: what the document writes beside the source's rules is in `Wasm.Soundness` and `Wasm.Closed`. `Wasm.Principal` has types with variables and states the 11 theorems of the appendix. The four about value types are proved (`Wasm.Lattice`): greatest lower bounds, conditional least upper bounds, the lattice, and disjoint hierarchies. The other seven are not, and their units stay open until they are (spec 001 DEC-12).
 - **The examples of the notes** are theorems in `Wasm.Test.Notes`.
 
 ## Decisions
