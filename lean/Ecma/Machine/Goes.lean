@@ -94,7 +94,7 @@ theorem goes_ret {e : Exp} {v : Value M} {a' : AlgId} {pc' : Nat} {L' : Locals M
 
 theorem goes_call {d : Nat} {f : AlgId} {args : List Exp} {vs vs' : List (Value M)} {q : Proc} {σ₃ : M.Store}
     (hf : fetch P a pc = some ⟨p, .call d (.alg f) args⟩) (ha : evalArgs ⟨P, below, cx, ag⟩ L args σ = .ok vs σ') (hd : P.def? f = some (.proc q))
-    (hb : bindArgs false q.params vs σ' = .ok vs' σ'') (hk : q.known P cx vs' σ'' = (none, σ₃)) :
+    (hb : bindArgs false q.params vs σ' = .ok vs' σ'') (hk : q.known P cx ag vs' σ'' = (none, σ₃)) :
     GoesTo P H cx ag 1 (.alg a pc L dst :: below) σ (.alg q.id 0 (initialLocals vs' q.size) d :: .alg a (pc + 1) L dst :: below) σ₃ :=
   .one fun h m => by
     rw [step_at hf]
@@ -110,13 +110,13 @@ theorem goes_call {d : Nat} {f : AlgId} {args : List Exp} {vs vs' : List (Value 
     rfl
 
 /-- A call of an algorithm that has no shortcut. -/
-theorem known_plain {q : Proc} (h : q.shortcut = none) (P : Program) (cx : List Ref) (vs : List (Value M)) (σ : M.Store) : q.known P cx vs σ = (none, σ) := by
+theorem known_plain {q : Proc} (h : q.shortcut = none) (P : Program) (cx : List Ref) (ag : Ref) (vs : List (Value M)) (σ : M.Store) : q.known P cx ag vs σ = (none, σ) := by
   unfold Proc.known; rw [h]
 
 /-- A call of any kind, when it is known what it runs. -/
 theorem goes_to {d : Nat} {f : Callee} {args : List Exp} {vs vs' : List (Value M)} {t : Target M} {q : Proc} {σ₃ : M.Store} (hf : fetch P a pc = some ⟨p, .call d f args⟩)
     (ha : evalArgs ⟨P, below, cx, ag⟩ L args σ = .ok vs σ') (hm : tooMuch σ' cx f vs = none) (ht : resolve ⟨P, below, cx, ag⟩ σ' f vs = .ok t)
-    (hd : P.def? t.alg = some (.proc q)) (hb : bindArgs t.lenient q.params t.args σ' = .ok vs' σ'') (hk : q.known P cx vs' σ'' = (none, σ₃)) :
+    (hd : P.def? t.alg = some (.proc q)) (hb : bindArgs t.lenient q.params t.args σ' = .ok vs' σ'') (hk : q.known P cx ag vs' σ'' = (none, σ₃)) :
     GoesTo P H cx ag 1 (.alg a pc L dst :: below) σ (.alg q.id 0 (initialLocals vs' q.size) d :: .alg a (pc + 1) L dst :: below) σ₃ :=
   .one fun h m => by
     rw [step_at hf]
@@ -150,7 +150,7 @@ theorem goes_sdo {d : Nat} {op : Name} {args : List Exp} {vs vs' : List (Value M
     {n' : ParseNode} {q : Proc} {σ₃ : M.Store} (hf : fetch P a pc = some ⟨p, .call d (.sdo op) args⟩)
     (ha : evalArgs ⟨P, below, cx, ag⟩ L args σ = .ok (.node tree n :: vs) σ') (ht : P.sdos.find? op = some table)
     (hr : findRule table n = some (r, n')) (he : Nat.beq op n%"Evaluation" = false) (hd : P.def? r.proc = some (.proc q))
-    (hb : bindArgs false q.params (.node tree n' :: kidArgs tree n'.kids r.kids ++ vs) σ' = .ok vs' σ'') (hk : q.known P cx vs' σ'' = (none, σ₃)) :
+    (hb : bindArgs false q.params (.node tree n' :: kidArgs tree n'.kids r.kids ++ vs) σ' = .ok vs' σ'') (hk : q.known P cx ag vs' σ'' = (none, σ₃)) :
     GoesTo P H cx ag 1 (.alg a pc L dst :: below) σ (.alg q.id 0 (initialLocals vs' q.size) d :: .alg a (pc + 1) L dst :: below) σ₃ :=
   .one fun h m => by
     rw [step_at hf]

@@ -15,7 +15,7 @@ namespace EcmaEngine.ShortcutCorrect.Variables
 open Ecma Ecma.Machine KernelTest
 open EcmaEngine.ShortcutCorrect.Dates (eval_field test_is eval_var evalAll_cons eval_record test_not)
 
-variable {M : Model} {H : HostOps M} {P : Machine.Program} {σ σ' σ'' : M.Store} {cx : List Ref} {K : List (Frame M.toSorts) → Prop}
+variable {M : Model} {H : HostOps M} {P : Machine.Program} {σ σ' σ'' : M.Store} {cx : List Ref} {ag : Ref} {K : List (Frame M.toSorts) → Prop}
 
 /-! ## The program -/
 
@@ -154,14 +154,14 @@ include has
 
 /-- A reference to a variable is not unresolvable (§6.2.5.2). -/
 theorem is_resolvable {ref env : Ref} (hb : M.field σ ref n%"Base" = .record env) :
-    EndsIn P H cx σ n%"IsUnresolvableReference" [.record ref] fun v σ' => v = .bool false ∧ σ' = σ := by
+    EndsIn P H cx ag σ n%"IsUnresolvableReference" [.record ref] fun v σ' => v = .bool false ∧ σ' = σ := by
   have at_ := has.fetch (a := n%"IsUnresolvableReference") (by decide)
   refine ⟨_, has.steps n%"IsUnresolvableReference" (by decide), rfl, rfl, .no (at_ 0) (fun E _ => ?_) (.ret (at_ 2) (fun _ _ => rfl) ⟨rfl, rfl⟩)⟩
   exact test_is (v := .record env) (w := .enum n%"unresolvable") (eval_field rfl hb nofun) rfl
 
 /-- Nor is it one to a property (§6.2.5.1). -/
 theorem is_no_property {ref env : Ref} (hb : M.field σ ref n%"Base" = .record env) (hd : isDeclarative σ env = true) :
-    EndsIn P H cx σ n%"IsPropertyReference" [.record ref] fun v σ' => v = .bool false ∧ σ' = σ := by
+    EndsIn P H cx ag σ n%"IsPropertyReference" [.record ref] fun v σ' => v = .bool false ∧ σ' = σ := by
   have at_ := has.fetch (a := n%"IsPropertyReference") (by decide)
   refine ⟨_, has.steps n%"IsPropertyReference" (by decide), rfl, rfl, .no (at_ 0) (fun E _ => ?_) (.yes (at_ 2) (fun E hE => ?_) (.ret (at_ 3) (fun _ _ => rfl) ⟨rfl, rfl⟩))⟩
   · exact test_is (v := .record env) (w := .enum n%"unresolvable") (eval_field rfl hb nofun) rfl
@@ -169,7 +169,7 @@ theorem is_no_property {ref env : Ref} (hb : M.field σ ref n%"Base" = .record e
 
 /-! ## The methods of a declarative Environment Record (§9.1.1.1) -/
 
-theorem has_binding {env : Ref} {n : M.Str} : EndsIn P H cx σ n%"Declarative Environment Record.HasBinding" [.record env, .str n] fun v σ' =>
+theorem has_binding {env : Ref} {n : M.Str} : EndsIn P H cx ag σ n%"Declarative Environment Record.HasBinding" [.record env, .str n] fun v σ' =>
     v = .normal (.bool (M.binding σ env n).isSome) ∧ σ' = σ := by
   have at_ := has.fetch (a := n%"Declarative Environment Record.HasBinding") (by decide)
   refine ⟨_, has.steps n%"Declarative Environment Record.HasBinding" (by decide), rfl, rfl, .branch (at_ 0) (fun E _ => rfl) (fun h => ?_) fun h => ?_⟩
@@ -177,7 +177,7 @@ theorem has_binding {env : Ref} {n : M.Str} : EndsIn P H cx σ n%"Declarative En
   · exact .ret (at_ 2) (fun _ _ => rfl) ⟨by rw [h], rfl⟩
 
 theorem get_binding {env : Ref} {n : M.Str} {s m st d : Bool} {v : LanguageValue M.toSorts} (hb : M.binding σ env n = some (.direct v m st d)) :
-    EndsIn P H cx σ n%"Declarative Environment Record.GetBindingValue" [.record env, .str n, .bool s] fun w σ' => w = .normal v.val ∧ σ' = σ := by
+    EndsIn P H cx ag σ n%"Declarative Environment Record.GetBindingValue" [.record env, .str n, .bool s] fun w σ' => w = .normal v.val ∧ σ' = σ := by
   have at_ := has.fetch (a := n%"Declarative Environment Record.GetBindingValue") (by decide)
   refine ⟨_, has.steps n%"Declarative Environment Record.GetBindingValue" (by decide), rfl, rfl,
     .assert (at_ 0) (fun E _ => ?_) (.no (at_ 1) (fun E _ => ?_) (.ret (at_ 3) (fun E _ => ?_) ⟨rfl, rfl⟩))⟩
@@ -207,7 +207,7 @@ theorem test_binding {E : Env M} {L : Locals M} {env : Ref} {n : M.Str} {b : Bin
 
 /-- A variable that is mutable gets the value (§9.1.1.1.5). -/
 theorem set_binding {env : Ref} {n : M.Str} {s st d : Bool} {v w : LanguageValue M.toSorts} (hb : M.binding σ env n = some (.direct v true st d)) :
-    EndsIn P H cx σ n%"Declarative Environment Record.SetMutableBinding" [.record env, .str n, w.val, .bool s] fun r σ' =>
+    EndsIn P H cx ag σ n%"Declarative Environment Record.SetMutableBinding" [.record env, .str n, w.val, .bool s] fun r σ' =>
       r = .normal (.enum n%"unused") ∧ σ' = M.setBinding σ env n (.direct w true st d) := by
   have at_ := has.fetch (a := n%"Declarative Environment Record.SetMutableBinding") (by decide)
   refine ⟨_, has.steps n%"Declarative Environment Record.SetMutableBinding" (by decide), rfl, rfl, .no (at_ 0) (fun E _ => ?_) ?_⟩
@@ -215,7 +215,7 @@ theorem set_binding {env : Ref} {n : M.Str} {s st d : Bool} {v w : LanguageValue
     show Res.ok (M.binding σ env n).isSome σ = _
     rw [hb]; rfl
   have written {L : Locals M} (h0 : local? L 0 = .record env) (h1 : local? L 1 = .str n) (h2 : local? L 2 = w.val) :
-      Ends P H cx anywhere σ n%"Declarative Environment Record.SetMutableBinding" 10 L fun r σ' =>
+      Ends P H cx ag anywhere σ n%"Declarative Environment Record.SetMutableBinding" 10 L fun r σ' =>
         r = .normal (.enum n%"unused") ∧ σ' = M.setBinding σ env n (.direct w true st d) := by
     refine .no (at_ 10) (fun E _ => test_binding (f := fun | .uninitialized .. => true | _ => false) (fun _ => rfl) h0 h1 hb) ?_
     refine .yes (at_ 13) (fun E _ => test_binding (f := fun | .direct _ m _ _ | .uninitialized m _ _ => m | _ => false) (fun _ => rfl) h0 h1 hb) ?_
@@ -235,7 +235,7 @@ theorem set_binding {env : Ref} {n : M.Str} {s st d : Bool} {v w : LanguageValue
 /-! ## The three operations -/
 
 /-- GetValue of a value of the language (§6.2.5.5, step 1). -/
-theorem value_of_value {v : Value M} (hv : v.isLanguageValue = true) : EndsIn P H cx σ n%"GetValue" [v] fun w σ' => w = .normal v ∧ σ' = σ := by
+theorem value_of_value {v : Value M} (hv : v.isLanguageValue = true) : EndsIn P H cx ag σ n%"GetValue" [v] fun w σ' => w = .normal v ∧ σ' = σ := by
   have at_ := has.fetch (a := n%"GetValue") (by decide)
   have read : ∀ E : Env M, eval E (initialLocals [v] 7) (.var 0) σ = .ok v σ := fun E => eval_var (L := initialLocals [v] 7) rfl (by rintro rfl; cases hv)
   refine ⟨_, has.steps n%"GetValue" (by decide), rfl, rfl, .yes (at_ 0) (fun E _ => ?_) (.ret (at_ 1) (fun E _ => ?_) ⟨rfl, rfl⟩)⟩
@@ -250,7 +250,7 @@ theorem value_of_value {v : Value M} (hv : v.isLanguageValue = true) : EndsIn P 
 
 /-- GetValue of a reference to a variable that has a value. -/
 theorem value_of_variable {ref env : Ref} {n : M.Str} {s m st d : Bool} {v : LanguageValue M.toSorts} (h : IsVariable σ ref env n s (.direct v m st d)) :
-    EndsIn P H cx σ n%"GetValue" [.record ref] fun w σ' => w = .normal v.val ∧ σ' = σ := by
+    EndsIn P H cx ag σ n%"GetValue" [.record ref] fun w σ' => w = .normal v.val ∧ σ' = σ := by
   have at_ := has.fetch (a := n%"GetValue") (by decide)
   refine ⟨_, has.steps n%"GetValue" (by decide), rfl, rfl, .no (at_ 0) (fun E _ => test_not (b := true) (test_record rfl (isReference h.kind))) ?_⟩
   refine .gives (at_ 2) (fun _ _ => rfl) (is_resolvable has h.base) fun w σ₁ ⟨e, k⟩ => ?_
@@ -270,7 +270,7 @@ theorem value_of_variable {ref env : Ref} {n : M.Str} {s m st d : Bool} {v : Lan
 
 /-- PutValue of a reference to a variable that is mutable. -/
 theorem put_in_variable {ref env : Ref} {n : M.Str} {s st d : Bool} {v w : LanguageValue M.toSorts} (h : IsVariable σ ref env n s (.direct v true st d)) :
-    EndsIn P H cx σ n%"PutValue" [.record ref, w.val] fun r σ' => r = .normal (.enum n%"unused") ∧ σ' = M.setBinding σ env n (.direct w true st d) := by
+    EndsIn P H cx ag σ n%"PutValue" [.record ref, w.val] fun r σ' => r = .normal (.enum n%"unused") ∧ σ' = M.setBinding σ env n (.direct w true st d) := by
   have at_ := has.fetch (a := n%"PutValue") (by decide)
   refine ⟨_, has.steps n%"PutValue" (by decide), rfl, rfl, .no (at_ 0) (fun E _ => test_not (b := true) (test_record rfl (isReference h.kind))) ?_⟩
   refine .gives (at_ 2) (fun _ _ => rfl) (is_resolvable has h.base) fun w' σ₁ ⟨e, k⟩ => ?_
@@ -294,7 +294,7 @@ theorem not_absent (n : M.Str) : ∀ fuel : Nat, environmentOf σ n fuel .absent
 
 /-- GetIdentifierReference: the first Environment Record that has the name is in a new Reference Record (§9.1.2.1). -/
 theorem reference_to {n : M.Str} {s : Bool} : ∀ {fuel : Nat} {env : Value M} {r : Ref}, environmentOf σ n fuel env = some r →
-    EndsIn P H cx σ n%"GetIdentifierReference" [env, .str n, .bool s] fun v σ' =>
+    EndsIn P H cx ag σ n%"GetIdentifierReference" [env, .str n, .bool s] fun v σ' =>
       v = .normal (.record (M.alloc σ n%"Reference Record" (referenceTo r n s)).1) ∧ σ' = (M.alloc σ n%"Reference Record" (referenceTo r n s)).2
   | 0, _, _, h => by unfold environmentOf at h; cases h
   | fuel + 1, env, r, h => by
@@ -382,7 +382,7 @@ theorem evaluates_of {a : AlgId} {q : Proc} {slot pc dst : Nat} {L : Locals M} {
 
 omit has in
 /-- §11.2.2: IsStrict. -/
-theorem is_strict (tails : HasTails P) (t : Ref) (n : ParseNode) : EndsIn P H cx σ n%"IsStrict" [.node t n] fun w σ' => w = .bool n.strict ∧ σ' = σ := by
+theorem is_strict (tails : HasTails P) (t : Ref) (n : ParseNode) : EndsIn P H cx ag σ n%"IsStrict" [.node t n] fun w σ' => w = .bool n.strict ∧ σ' = σ := by
   have at_ := fetch_same (tails n%"IsStrict" (by decide))
   refine ⟨_, tails n%"IsStrict" (by decide), rfl, rfl, .branch (at_ 0) (fun E _ => rfl) (fun h => ?_) fun h => ?_⟩
   · exact .ret (at_ 1) (fun _ _ => rfl) ⟨by rw [h], rfl⟩
@@ -392,7 +392,7 @@ theorem is_strict (tails : HasTails P) (t : Ref) (n : ParseNode) : EndsIn P H cx
 theorem resolved (tails : HasTails P) {n : M.Str} {t c r : Ref} {node : ParseNode} {rest : List Ref} (hc : cx = c :: rest)
     (h : environmentOf σ n deepest (M.field σ c n%"LexicalEnvironment") = some r) :
     ∃ q, P.def? n%"ResolveBinding" = some (.proc q) ∧ q.shortcut = none ∧ q.params = [.required, .optional] ∧
-      Ends P H cx (Evaluates P t node) σ q.id 0 (initialLocals [.str n, .absent] q.size) fun v σ' =>
+      Ends P H cx ag (Evaluates P t node) σ q.id 0 (initialLocals [.str n, .absent] q.size) fun v σ' =>
         v = .normal (.record (M.alloc σ n%"Reference Record" (referenceTo r n node.strict)).1) ∧ σ' = (M.alloc σ n%"Reference Record" (referenceTo r n node.strict)).2 := by
   have at_ := has.fetch (a := n%"ResolveBinding") (by decide)
   obtain ⟨_, env, he, hd⟩ := environmentOf_there h
@@ -417,7 +417,7 @@ theorem resolved (tails : HasTails P) {n : M.Str} {t c r : Ref} {node : ParseNod
 /-- Evaluation of an |IdentifierReference|: a new Reference Record to the variable. The steps make Lists on the way, for the name, so the Record can have another address. -/
 theorem identifier_evaluates (names : HasNames P) (tails : HasTails P) {n : M.Str} {t t' c r : Ref} {node i : ParseNode} {rest : List Ref} (hc : cx = c :: rest)
     (hn : nameOfIdentifier σ t i = some n) (h : environmentOf σ n deepest (M.field σ c n%"LexicalEnvironment") = some r) :
-    EndsIn P H cx σ n%"Evaluation@IdentifierReference.1" [.node t' node, .node t i] fun v σ' => Keeps σ σ' ∧ ∃ σ₁, Keeps σ σ₁ ∧
+    EndsIn P H cx ag σ n%"Evaluation@IdentifierReference.1" [.node t' node, .node t i] fun v σ' => Keeps σ σ' ∧ ∃ σ₁, Keeps σ σ₁ ∧
       v = .normal (.record (M.alloc σ₁ n%"Reference Record" (referenceTo r n node.strict)).1) ∧ σ' = (M.alloc σ₁ n%"Reference Record" (referenceTo r n node.strict)).2 := by
   have at_ := has.fetch (a := n%"Evaluation@IdentifierReference.1") (by decide)
   obtain ⟨_, env, he, _⟩ := environmentOf_there h
@@ -464,7 +464,7 @@ theorem newReference_is {n : M.Str} {s : Bool} {env v : Value M} (h : newReferen
 
 /-- spec 011 FR4, spec 002 FR3 (§13.1.3, §9.4.2, §9.1.2.1): where the function for evaluating an identifier has an answer, the steps return the same reference. -/
 theorem evaluations_are_the_steps (names : HasNames P) (tails : HasTails P) {P' : Machine.Program} {vs : List (Value M)} {v : Value M}
-    (ha : Shortcut.evaluateIdentifier.answer P' cx vs σ = (some v, σ')) : StepsGive P H cx σ n%"Evaluation@IdentifierReference.1" vs v σ' := by
+    (ha : Shortcut.evaluateIdentifier.answer P' cx ag vs σ = (some v, σ')) : StepsGive P H cx ag σ n%"Evaluation@IdentifierReference.1" vs v σ' := by
   unfold Shortcut.answer at ha
   simp only at ha
   split at ha
@@ -479,8 +479,8 @@ theorem evaluations_are_the_steps (names : HasNames P) (tails : HasTails P) {P' 
   · cases ha
 
 /-- spec 011 FR4, spec 002 FR3 (§9.1.2.1): the same for the reference to a name that somebody else asks for, such as a `for` loop. -/
-theorem references_are_the_steps {P' : Machine.Program} {vs : List (Value M)} {v : Value M} (ha : Shortcut.identifierReference.answer P' cx vs σ = (some v, σ')) :
-    StepsGive P H cx σ n%"GetIdentifierReference" vs v σ' := by
+theorem references_are_the_steps {P' : Machine.Program} {vs : List (Value M)} {v : Value M} (ha : Shortcut.identifierReference.answer P' cx ag vs σ = (some v, σ')) :
+    StepsGive P H cx ag σ n%"GetIdentifierReference" vs v σ' := by
   unfold Shortcut.answer at ha
   simp only at ha
   split at ha
@@ -492,8 +492,8 @@ theorem references_are_the_steps {P' : Machine.Program} {vs : List (Value M)} {v
   · cases ha
 
 /-- spec 011 FR4, spec 002 FR3 (§6.2.5.5, §9.1.1.1.6): where the function for reading a variable has an answer, the steps return the same value. -/
-theorem values_are_the_steps {P' : Machine.Program} {vs : List (Value M)} {v : Value M} (ha : Shortcut.getValue.answer P' cx vs σ = (some v, σ')) :
-    StepsGive P H cx σ n%"GetValue" vs v σ' := by
+theorem values_are_the_steps {P' : Machine.Program} {vs : List (Value M)} {v : Value M} (ha : Shortcut.getValue.answer P' cx ag vs σ = (some v, σ')) :
+    StepsGive P H cx ag σ n%"GetValue" vs v σ' := by
   unfold Shortcut.answer at ha
   simp only at ha
   split at ha
@@ -516,12 +516,12 @@ theorem values_are_the_steps {P' : Machine.Program} {vs : List (Value M)} {v : V
 
 /-- spec 011 FR4, spec 002 FR3 (§6.2.5.6, §9.1.1.1.5): when a variable is written, the steps return, and every place that was in the store is as they leave it. -/
 theorem variables_are_written {ref env : Ref} {n : M.Str} {x : LanguageValue M.toSorts} {st d : Bool} (hv : variableOf σ ref = some (env, n, .direct x true st d)) (w : LanguageValue M.toSorts) :
-    StepsGive P H cx σ n%"PutValue" [.record ref, w.val] (.normal (.enum n%"unused")) (M.setBinding σ env n (.direct w true st d)) := by
+    StepsGive P H cx ag σ n%"PutValue" [.record ref, w.val] (.normal (.enum n%"unused")) (M.setBinding σ env n (.direct w true st d)) := by
       obtain ⟨s, h⟩ := variableOf_is hv
       refine EndsIn.steps ((put_in_variable has h).imp fun w σ₁ ⟨e, e'⟩ => ?_)
       subst e; subst e'
       obtain ⟨k, _, hr⟩ := kind_of h.declarative
-      refine .normal (.changed (isThere h.declarative) (M.laws.setBinding_eq _ _ _ _ (by rw [hr]; exact nofun)) (fun x hx => absurd hx List.not_mem_nil) (fun x hx => ?_)
+      refine .normal (.changed (r := env) (by show M.kind σ env ≠ none; rw [hr]; exact nofun) (M.laws.setBinding_eq _ _ _ _ (by rw [hr]; exact nofun)) (fun x hx => absurd hx List.not_mem_nil) (fun x hx => ?_)
         fun _ _ => rfl)
       cases hx with
       | binding hb hx =>

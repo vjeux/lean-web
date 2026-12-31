@@ -755,9 +755,9 @@ def indexOfPoint : (count : Nat) → List Nat → (done : Nat) → Nat
 
 /-! ## Asking -/
 
-/-- What an algorithm with these arguments returns when the execution context stack is `cx`, if that is known, and the store after it. Without an answer
+/-- What an algorithm with these arguments returns when the execution context stack is `cx` and the Agent Record is `ag`, if that is known, and the store after it. Without an answer
 the store is as it was. -/
-def Shortcut.answer (s : Shortcut) (P : Program) (cx : List Ref) (args : List (Value M)) (σ : M.Store) : Option (Value M) × M.Store :=
+def Shortcut.answer (s : Shortcut) (P : Program) (cx : List Ref) (_ag : Ref) (args : List (Value M)) (σ : M.Store) : Option (Value M) × M.Store :=
   match s with
   -- The rule for |Identifier| has the |IdentifierName| behind its own node.
   | .identifierName => match args with

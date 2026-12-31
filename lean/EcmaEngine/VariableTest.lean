@@ -108,8 +108,8 @@ theorem not_past_an_object : (found Es2026.plain scopes.2.1 u%"x").map (·.1) = 
 there (`variableOf`, `Shortcut.answer`), and the steps run. -/
 theorem not_without_a_value_nor_to_a_constant :
     (called Es2026.plain n%"GetValue" [.record (reference u%"z").1] (reference u%"z").2 (fun v _ => (numberOf v scopes.1).map (·.1))).map (·.1) = some (some n%"throw") ∧
-    (Shortcut.getValue.answer Es2026 [] [.record (reference u%"z").1] (reference u%"z").2).1.isNone = true ∧
+    (Shortcut.getValue.answer Es2026 [] 0 [.record (reference u%"z").1] (reference u%"z").2).1.isNone = true ∧
     (written Es2026.plain u%"c").map (·.1) = some (some n%"throw", some 3) ∧
-    (Shortcut.putValue.answer Es2026 [] [.record (reference u%"c").1, .num (M.numOf (.int 7))] (reference u%"c").2).1.isNone = true := by decide +kernel
+    (Shortcut.putValue.answer Es2026 [] 0 [.record (reference u%"c").1, .num (M.numOf (.int 7))] (reference u%"c").2).1.isNone = true := by decide +kernel
 
 end EcmaEngine.VariableTest

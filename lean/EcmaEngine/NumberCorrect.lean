@@ -14,7 +14,7 @@ namespace EcmaEngine.ShortcutCorrect.Numbers
 open Ecma Ecma.Machine KernelTest Dates
 open Properties (test_isA test_pred)
 
-variable {M : Model} {H : HostOps M} {P : Machine.Program} {σ σ' : M.Store} {cx : List Ref} {K : List (Frame M.toSorts) → Prop}
+variable {M : Model} {H : HostOps M} {P : Machine.Program} {σ σ' : M.Store} {cx : List Ref} {ag : Ref} {K : List (Frame M.toSorts) → Prop}
 
 /-- A program has the steps of ES2026 for these operations. -/
 structure HasNumbers (P : Machine.Program) : Prop where
@@ -81,7 +81,7 @@ variable (has : HasNumbers P)
 include has
 
 /-- Number::lessThan (§6.1.6.1.12) -/
-theorem less_than (x y : M.Number) : EndsIn P H cx σ n%"Number::lessThan" [.num x, .num y] fun v σ' => v = numbersLess x y ∧ σ' = σ := by
+theorem less_than (x y : M.Number) : EndsIn P H cx ag σ n%"Number::lessThan" [.num x, .num y] fun v σ' => v = numbersLess x y ∧ σ' = σ := by
   have at_ := has.fetch (a := n%"Number::lessThan") (by decide)
   refine ⟨_, has.steps n%"Number::lessThan" (by decide), rfl, rfl, ?_⟩
   generalize hx : M.numView x = v
@@ -155,7 +155,7 @@ theorem test_infinite {E : Env M} {L : Locals M} {i : Nat} {x : M.Number} {v : N
   cases decide (v = .posInf) <;> cases decide (v = .negInf) <;> rfl
 
 /-- Number::add (§6.1.6.1.7) -/
-theorem sum (x y : M.Number) : EndsIn P H cx σ n%"Number::add" [.num x, .num y] fun v σ' => v = .num (M.numAdd x y) ∧ σ' = σ := by
+theorem sum (x y : M.Number) : EndsIn P H cx ag σ n%"Number::add" [.num x, .num y] fun v σ' => v = .num (M.numAdd x y) ∧ σ' = σ := by
   have at_ := has.fetch (a := n%"Number::add") (by decide)
   refine ⟨_, has.steps n%"Number::add" (by decide), rfl, rfl, ?_⟩
   generalize hx : M.numView x = v
@@ -222,15 +222,15 @@ theorem sum (x y : M.Number) : EndsIn P H cx σ n%"Number::add" [.num x, .num y]
 /-! ## What comes before them -/
 
 /-- ToPrimitive, ToNumber and ToNumeric (§7.1.1, §7.1.4, §7.1.3) of a Number are the Number. -/
-theorem primitive {x : M.Number} : EndsIn P H cx σ n%"ToPrimitive" [.num x, .enum n%"number"] fun v σ' => v = .normal (.num x) ∧ σ' = σ := by
+theorem primitive {x : M.Number} : EndsIn P H cx ag σ n%"ToPrimitive" [.num x, .enum n%"number"] fun v σ' => v = .normal (.num x) ∧ σ' = σ := by
   have at_ := has.keys.fetch (a := n%"ToPrimitive") (by decide)
   exact ⟨_, has.keys.steps n%"ToPrimitive" (by decide), rfl, rfl, .no (at_ 0) (fun E _ => rfl) (.ret (at_ 22) (fun E _ => rfl) ⟨rfl, rfl⟩)⟩
 
-theorem number {x : M.Number} : EndsIn P H cx σ n%"ToNumber" [.num x] fun v σ' => v = .normal (.num x) ∧ σ' = σ := by
+theorem number {x : M.Number} : EndsIn P H cx ag σ n%"ToNumber" [.num x] fun v σ' => v = .normal (.num x) ∧ σ' = σ := by
   have at_ := has.keys.fetch (a := n%"ToNumber") (by decide)
   exact ⟨_, has.keys.steps n%"ToNumber" (by decide), rfl, rfl, .yes (at_ 0) (fun E _ => rfl) (.ret (at_ 1) (fun E _ => rfl) ⟨rfl, rfl⟩)⟩
 
-theorem numeric {x : M.Number} : EndsIn P H cx σ n%"ToNumeric" [.num x] fun v σ' => v = .normal (.num x) ∧ σ' = σ := by
+theorem numeric {x : M.Number} : EndsIn P H cx ag σ n%"ToNumeric" [.num x] fun v σ' => v = .normal (.num x) ∧ σ' = σ := by
   have at_ := has.fetch (a := n%"ToNumeric") (by decide)
   refine ⟨_, has.steps n%"ToNumeric" (by decide), rfl, rfl, .gives (at_ 0) (vs := [.num x, .enum n%"number"]) (fun E _ => rfl) (primitive has) fun v σ₁ ⟨e, k⟩ => ?_⟩
   subst e; subst k
@@ -239,11 +239,11 @@ theorem numeric {x : M.Number} : EndsIn P H cx σ n%"ToNumeric" [.num x] fun v �
   exact .unwrap (at_ 5) rfl (.ret (at_ 6) (fun E _ => rfl) ⟨rfl, rfl⟩)
 
 /-- IsLessThan (§7.2.12) of two Numbers. -/
-theorem is_less (x y : M.Number) (leftFirst : Bool) : EndsIn P H cx σ n%"IsLessThan" [.num x, .num y, .bool leftFirst] fun v σ' => v = .normal (numbersLess x y) ∧ σ' = σ := by
+theorem is_less (x y : M.Number) (leftFirst : Bool) : EndsIn P H cx ag σ n%"IsLessThan" [.num x, .num y, .bool leftFirst] fun v σ' => v = .normal (numbersLess x y) ∧ σ' = σ := by
   have at_ := has.fetch (a := n%"IsLessThan") (by decide)
   -- from step 3 on
   have last {L : Locals M} (hs : L.size = 13) (h3 : local? L 3 = .num x) (h4 : local? L 4 = .num y) :
-      Ends P H cx anywhere σ n%"IsLessThan" 10 L fun v σ' => v = .normal (numbersLess x y) ∧ σ' = σ := by
+      Ends P H cx ag anywhere σ n%"IsLessThan" 10 L fun v σ' => v = .normal (numbersLess x y) ∧ σ' = σ := by
     have no {t u : Notation.Ty} (ht : ∀ E : Env M, isA E σ t (.num x) = false) : ∀ E : Env M, test E L (.and [.isA (.var 3) t, .isA (.var 4) u]) σ = .ok false σ := fun E =>
       test_and (b := false) (b' := false) (test_isA (eval_var h3 nofun) (ht E)) nofun fun _ => rfl
     refine .no (at_ 10) (fun E _ => no (fun _ => rfl) E) (.no (at_ 25) (fun E _ => no (fun _ => rfl) E) (.no (at_ 31) (fun E _ => no (fun _ => rfl) E) (.gives (at_ 37) (vs := [.num x]) (fun E _ => ?_) (numeric has)
@@ -286,7 +286,7 @@ theorem is_less (x y : M.Number) (leftFirst : Bool) : EndsIn P H cx σ n%"IsLess
 /-! ## What the functions answer -/
 
 /-- spec 011 FR4, spec 002 FR3 (§7.2.12, §6.1.6.1.12): of two Numbers IsLessThan returns what the function says. -/
-theorem less_is_the_steps {P' : Machine.Program} {vs : List (Value M)} {v : Value M} (ha : Shortcut.less.answer P' cx vs σ = (some v, σ')) : StepsGive P H cx σ n%"IsLessThan" vs v σ' := by
+theorem less_is_the_steps {P' : Machine.Program} {vs : List (Value M)} {v : Value M} (ha : Shortcut.less.answer P' cx ag vs σ = (some v, σ')) : StepsGive P H cx ag σ n%"IsLessThan" vs v σ' := by
   unfold Shortcut.answer at ha
   simp only at ha
   split at ha
@@ -298,8 +298,8 @@ theorem less_is_the_steps {P' : Machine.Program} {vs : List (Value M)} {v : Valu
   · cases ha
 
 /-- spec 011 FR4, spec 002 FR3 (§7.1.3, §7.1.4): ToNumeric and ToNumber of a Number return it. -/
-theorem numeric_is_the_steps {P' : Machine.Program} {vs : List (Value M)} {v : Value M} (ha : Shortcut.numeric.answer P' cx vs σ = (some v, σ')) :
-    StepsGive P H cx σ n%"ToNumeric" vs v σ' ∧ StepsGive P H cx σ n%"ToNumber" vs v σ' := by
+theorem numeric_is_the_steps {P' : Machine.Program} {vs : List (Value M)} {v : Value M} (ha : Shortcut.numeric.answer P' cx ag vs σ = (some v, σ')) :
+    StepsGive P H cx ag σ n%"ToNumeric" vs v σ' ∧ StepsGive P H cx ag σ n%"ToNumber" vs v σ' := by
   unfold Shortcut.answer at ha
   simp only at ha
   split at ha
@@ -313,7 +313,7 @@ theorem numeric_is_the_steps {P' : Machine.Program} {vs : List (Value M)} {v : V
   · cases ha
 
 /-- spec 011 FR4, spec 002 FR3 (§6.1.6.1.7): Number::add returns the sum that IEEE 754-2019 says. -/
-theorem sum_is_the_steps {P' : Machine.Program} {vs : List (Value M)} {v : Value M} (ha : Shortcut.addNumbers.answer P' cx vs σ = (some v, σ')) : StepsGive P H cx σ n%"Number::add" vs v σ' := by
+theorem sum_is_the_steps {P' : Machine.Program} {vs : List (Value M)} {v : Value M} (ha : Shortcut.addNumbers.answer P' cx ag vs σ = (some v, σ')) : StepsGive P H cx ag σ n%"Number::add" vs v σ' := by
   unfold Shortcut.answer at ha
   simp only at ha
   split at ha

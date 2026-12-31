@@ -15,7 +15,7 @@ open EcmaEngine.ListCorrect (MakesList makesList_of)
 open EcmaEngine.ShortcutCorrect.Dates (eval_field test_is eval_var eval_prim evalArgs_one args_var test_not)
 open EcmaEngine.ShortcutCorrect.Variables (HasVariables test_binding get_binding kind_of kinds methods)
 
-variable {M : Model} {H : HostOps M} {P : Machine.Program} {σ σ' σ'' : M.Store} {cx : List Ref} {K : List (Frame M.toSorts) → Prop}
+variable {M : Model} {H : HostOps M} {P : Machine.Program} {σ σ' σ'' : M.Store} {cx : List Ref} {ag : Ref} {K : List (Frame M.toSorts) → Prop}
 
 /-- A program has the steps of ES2026 for the next turn of a loop, and makes a declarative Environment Record as ES2026 does or as the texts after it. -/
 structure HasTurns (P : Machine.Program) : Prop where
@@ -92,7 +92,7 @@ variable (has : HasTurns P)
 include has
 
 /-- NewDeclarativeEnvironment makes the store that `newEnvironment` has, in ES2026 and with the texts after it. -/
-theorem new_environment {outer : Ref} : EndsIn P H cx σ n%"NewDeclarativeEnvironment" [.record outer] fun v σ' =>
+theorem new_environment {outer : Ref} : EndsIn P H cx ag σ n%"NewDeclarativeEnvironment" [.record outer] fun v σ' =>
     v = .record (newEnvironment (hasResources P) σ (.record outer)).1 ∧ σ' = (newEnvironment (hasResources P) σ (.record outer)).2 := by
   rcases has.environments with h | h
   · have none : hasResources P = false := by unfold hasResources; rw [h]; rfl
@@ -106,7 +106,7 @@ theorem new_environment {outer : Ref} : EndsIn P H cx σ n%"NewDeclarativeEnviro
 
 /-! ## A variable (§9.1.1.1.2, §9.1.1.1.4) -/
 
-theorem create_binding {r : Ref} {n : M.Str} (hb : M.binding σ r n = none) : EndsIn P H cx σ n%"Declarative Environment Record.CreateMutableBinding" [.record r, .str n, .bool false] fun v σ' =>
+theorem create_binding {r : Ref} {n : M.Str} (hb : M.binding σ r n = none) : EndsIn P H cx ag σ n%"Declarative Environment Record.CreateMutableBinding" [.record r, .str n, .bool false] fun v σ' =>
     v = .normal (.enum n%"unused") ∧ σ' = M.setBinding σ r n (.uninitialized true false false) := by
   have at_ := has.fetch (a := n%"Declarative Environment Record.CreateMutableBinding") (by decide)
   refine ⟨_, has.steps n%"Declarative Environment Record.CreateMutableBinding" (by decide), rfl, rfl, .assert (at_ 0) (fun E _ => test_not (b := false) ?_)
@@ -115,7 +115,7 @@ theorem create_binding {r : Ref} {n : M.Str} (hb : M.binding σ r n = none) : En
   rw [hb]; rfl
 
 theorem initialize_binding {r : Ref} {n : M.Str} {m s d : Bool} {v : LanguageValue M.toSorts} (hr : M.kind σ r ≠ none) (hb : M.binding σ r n = some (.uninitialized m s d)) :
-    EndsIn P H cx σ n%"Declarative Environment Record.InitializeBinding" [.record r, .str n, v.val] fun w σ' => w = .normal (.enum n%"unused") ∧ σ' = M.setBinding σ r n (.direct v m s d) := by
+    EndsIn P H cx ag σ n%"Declarative Environment Record.InitializeBinding" [.record r, .str n, v.val] fun w σ' => w = .normal (.enum n%"unused") ∧ σ' = M.setBinding σ r n (.direct v m s d) := by
   have at_ := has.fetch (a := n%"Declarative Environment Record.InitializeBinding") (by decide)
   refine ⟨_, has.steps n%"Declarative Environment Record.InitializeBinding" (by decide), rfl, rfl,
     .assert (at_ 0) (fun E _ => test_binding (f := fun | .uninitialized .. => true | _ => false) (fun _ => rfl) rfl rfl hb)
@@ -147,7 +147,7 @@ theorem isNew_says {n : M.Str} : ∀ {bs : List (M.Str × LanguageValue M.toSort
 theorem copied {context r last : Ref} {others : List Ref} {σ₀ : M.Store} (hd : isDeclarative σ₀ last = true) (new : M.contents σ₀ r = .none M.toSorts) :
     ∀ (ns : List (Value M)) (bs : List (M.Str × LanguageValue M.toSorts)) (τ : M.Store) (L : Locals M), valuesIn σ₀ last ns = some bs → areNew bs = true →
       (∀ p ∈ bs, M.binding τ r p.1 = none) → Keeps σ₀ τ → M.kind τ r = some n%"Declarative Environment Record" → L.size = 8 → local? L 1 = .record last → local? L 3 = .record r → local? L 6 = .rest ns →
-      Ends P H (context :: others) K τ n%"CreatePerIterationEnvironment" 6 L fun v σ' =>
+      Ends P H (context :: others) ag K τ n%"CreatePerIterationEnvironment" 6 L fun v σ' =>
         v = .normal (.enum n%"unused") ∧ σ' = M.setField (makeVariables r bs τ) context n%"LexicalEnvironment" (.record r) := by
   intro ns
   have at_ := has.fetch (a := n%"CreatePerIterationEnvironment") (by decide)
@@ -233,7 +233,7 @@ theorem nextTurn_is {context names outer : Ref} {bs : List (M.Str × LanguageVal
 
 /-- CreatePerIterationEnvironment, when the loop has variables. -/
 theorem next_turn {context names outer : Ref} {others : List Ref} {bs : List (M.Str × LanguageValue M.toSorts)} (hn : M.elems σ names ≠ []) (h : nextTurn σ context names = some (bs, outer)) :
-    EndsIn P H (context :: others) σ n%"CreatePerIterationEnvironment" [.list names] fun v σ' => v = .normal (.enum n%"unused") ∧ σ' = startTurn P σ context outer bs := by
+    EndsIn P H (context :: others) ag σ n%"CreatePerIterationEnvironment" [.list names] fun v σ' => v = .normal (.enum n%"unused") ∧ σ' = startTurn P σ context outer bs := by
   have at_ := has.fetch (a := n%"CreatePerIterationEnvironment") (by decide)
   obtain ⟨last, hl, hd, hv, ho, fresh⟩ := nextTurn_is h
   have size : Nat.beq (M.length σ names) 0 = false := by
@@ -261,15 +261,15 @@ theorem next_turn {context names outer : Ref} {others : List Ref} {bs : List (M.
   rw [k', k]; rfl
 
 /-- The same, when it has none: nothing happens. -/
-theorem no_variables {names : Ref} (hn : M.elems σ names = []) : EndsIn P H cx σ n%"CreatePerIterationEnvironment" [.list names] fun v σ' => v = .normal (.enum n%"unused") ∧ σ' = σ := by
+theorem no_variables {names : Ref} (hn : M.elems σ names = []) : EndsIn P H cx ag σ n%"CreatePerIterationEnvironment" [.list names] fun v σ' => v = .normal (.enum n%"unused") ∧ σ' = σ := by
   have at_ := has.fetch (a := n%"CreatePerIterationEnvironment") (by decide)
   refine ⟨_, has.steps n%"CreatePerIterationEnvironment" (by decide), rfl, rfl, .no (at_ 0) (fun E _ => test_not (b := true) ?_) (.ret (at_ 15) (fun E _ => rfl) ⟨rfl, rfl⟩)⟩
   show Res.ok (Nat.beq (M.length σ names) 0) σ = _
   rw [M.laws.length_eq, hn]; rfl
 
 /-- spec 011 FR4, spec 002 FR3 (§14.7.4.4): where the function has the next turn of a loop, the steps return the same and leave the very same store. -/
-theorem turns_are_the_steps {P' : Machine.Program} (hR : hasResources P' = hasResources P) {vs : List (Value M)} {v : Value M} (ha : Shortcut.copyVariables.answer P' cx vs σ = (some v, σ')) :
-    StepsGive P H cx σ n%"CreatePerIterationEnvironment" vs v σ' := by
+theorem turns_are_the_steps {P' : Machine.Program} (hR : hasResources P' = hasResources P) {vs : List (Value M)} {v : Value M} (ha : Shortcut.copyVariables.answer P' cx ag vs σ = (some v, σ')) :
+    StepsGive P H cx ag σ n%"CreatePerIterationEnvironment" vs v σ' := by
   unfold Shortcut.answer at ha
   simp only at ha
   split at ha

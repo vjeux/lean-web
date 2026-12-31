@@ -69,7 +69,7 @@ inductive Step (P : Program) (H : HostOps M) : Config M H → Option H.Choice �
       (ht : resolve (env P c fs) σ f vs = .ok t)
       (hp : P.def? t.alg = some (.proc q))
       (hb : bindArgs t.lenient q.params t.args σ = .ok vs' σ')
-      (hk : q.known P c.context vs' σ' = (none, σ'')) :
+      (hk : q.known P c.context c.agent vs' σ' = (none, σ'')) :
       Step P H c none { tick c with
         frames := .alg q.id 0 (initialLocals vs' q.size) d :: .alg alg (pc + 1) L dst :: fs, store := σ'' }
   /-- A call of one whose result is known without its steps (`Shortcut.answer`). -/
@@ -80,7 +80,7 @@ inductive Step (P : Program) (H : HostOps M) : Config M H → Option H.Choice �
       (ht : resolve (env P c fs) σ f vs = .ok t)
       (hp : P.def? t.alg = some (.proc q))
       (hb : bindArgs t.lenient q.params t.args σ = .ok vs' σ')
-      (hk : q.known P c.context vs' σ' = (some v, σ'')) :
+      (hk : q.known P c.context c.agent vs' σ' = (some v, σ'')) :
       Step P H c none { tick c with frames := .alg alg (pc + 1) (setLocal L d v) dst :: fs, store := σ'' }
   /-- A function call that goes over a limit throws an error (spec 011 FR8). -/
   | callTooMuch {c alg pc L dst fs p d f args vs σ which e σ'}

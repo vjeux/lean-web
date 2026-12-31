@@ -16,7 +16,7 @@ open EcmaEngine.ShortcutCorrect.Dates (args_var eval_field eval_record evalAll_t
 open Keys (HasKeys)
 open Variables (HasVariables)
 
-variable {M : Model} {H : HostOps M} {P : Machine.Program} {σ σ₁ σ₂ σ' σ'' : M.Store} {cx : List Ref} {K : List (Frame M.toSorts) → Prop}
+variable {M : Model} {H : HostOps M} {P : Machine.Program} {σ σ₁ σ₂ σ' σ'' : M.Store} {cx : List Ref} {ag : Ref} {K : List (Frame M.toSorts) → Prop}
 
 /-! ## The program -/
 
@@ -30,11 +30,6 @@ structure HasProperties (P : Machine.Program) : Prop where
 theorem HasProperties.fetch (has : HasProperties P) {a : AlgId} (ha : a ∈ writing) (pc : Nat) : Machine.fetch P a pc = Machine.fetch Es2026 a pc := fetch_same (has.steps a ha) pc
 
 /-! ## Places in the store -/
-
-/-- There is something at an address. -/
-abbrev There (σ : M.Store) (r : Ref) : Prop := M.contents σ r ≠ .none M.toSorts
-
-theorem there_of_kind {r : Ref} (h : M.kind σ r ≠ none) : There σ r := fun e => h (congrArg Contents.kind e)
 
 theorem kept_field (h : Keeps σ σ') {r : Ref} (hr : There σ r) (f : Name) : M.field σ' r f = M.field σ r f := by
   rw [M.laws.fields_eq, M.laws.fields_eq, show M.fields σ' r = M.fields σ r from congrArg Contents.fields (h r hr)]
@@ -207,16 +202,16 @@ variable (has : HasProperties P)
 include has
 
 /-- §6.2.6.1 and §6.2.6.2, of the Property Descriptor of a data property. -/
-theorem not_accessor {d : Ref} {v : LanguageValue M.toSorts} (h : IsData σ d v) : EndsIn P H cx σ n%"IsAccessorDescriptor" [.record d] fun w σ' => w = .bool false ∧ σ' = σ := by
+theorem not_accessor {d : Ref} {v : LanguageValue M.toSorts} (h : IsData σ d v) : EndsIn P H cx ag σ n%"IsAccessorDescriptor" [.record d] fun w σ' => w = .bool false ∧ σ' = σ := by
   have at_ := has.fetch (a := n%"IsAccessorDescriptor") (by decide)
   exact ⟨_, has.steps n%"IsAccessorDescriptor" (by decide), rfl, rfl, .no (at_ 0) (fun E _ => test_hasnt rfl h.get h.asked) (.no (at_ 2) (fun E _ => test_hasnt rfl h.set h.asked)
     (.ret (at_ 4) (fun E _ => rfl) ⟨rfl, rfl⟩))⟩
 
-theorem is_data {d : Ref} {v : LanguageValue M.toSorts} (h : IsData σ d v) : EndsIn P H cx σ n%"IsDataDescriptor" [.record d] fun w σ' => w = .bool true ∧ σ' = σ := by
+theorem is_data {d : Ref} {v : LanguageValue M.toSorts} (h : IsData σ d v) : EndsIn P H cx ag σ n%"IsDataDescriptor" [.record d] fun w σ' => w = .bool true ∧ σ' = σ := by
   have at_ := has.fetch (a := n%"IsDataDescriptor") (by decide)
   exact ⟨_, has.steps n%"IsDataDescriptor" (by decide), rfl, rfl, .yes (at_ 0) (fun E _ => test_has rfl h.value (value_there v)) (.ret (at_ 1) (fun E _ => rfl) ⟨rfl, rfl⟩)⟩
 
-theorem not_generic {d : Ref} {v : LanguageValue M.toSorts} (h : IsData σ d v) : EndsIn P H cx σ n%"IsGenericDescriptor" [.record d] fun w σ' => w = .bool false ∧ σ' = σ := by
+theorem not_generic {d : Ref} {v : LanguageValue M.toSorts} (h : IsData σ d v) : EndsIn P H cx ag σ n%"IsGenericDescriptor" [.record d] fun w σ' => w = .bool false ∧ σ' = σ := by
   have at_ := has.fetch (a := n%"IsGenericDescriptor") (by decide)
   refine ⟨_, has.steps n%"IsGenericDescriptor" (by decide), rfl, rfl, .gives (at_ 0) (fun E _ => rfl) (not_accessor has h) fun w σ₁ ⟨e, k⟩ => ?_⟩
   subst e; subst k
@@ -226,7 +221,7 @@ theorem not_generic {d : Ref} {v : LanguageValue M.toSorts} (h : IsData σ d v) 
 
 /-! ## The own property of an object (§10.1.5.1) -/
 
-theorem get_nothing {o : Ref} {k : Key M.toSorts} (h : M.prop σ o k = none) : EndsIn P H cx σ n%"OrdinaryGetOwnProperty" [.obj o, k.val] fun v σ' => v = .undefined ∧ σ' = σ := by
+theorem get_nothing {o : Ref} {k : Key M.toSorts} (h : M.prop σ o k = none) : EndsIn P H cx ag σ n%"OrdinaryGetOwnProperty" [.obj o, k.val] fun v σ' => v = .undefined ∧ σ' = σ := by
   have at_ := has.fetch (a := n%"OrdinaryGetOwnProperty") (by decide)
   refine ⟨_, has.steps n%"OrdinaryGetOwnProperty" (by decide), rfl, rfl, .yes (at_ 0) (fun E _ => test_not (b := false) (test_pred (evalAll_two rfl (eval_var rfl (key_there k))) ?_))
     (.ret (at_ 1) (fun E _ => rfl) ⟨rfl, rfl⟩)⟩
@@ -235,7 +230,7 @@ theorem get_nothing {o : Ref} {k : Key M.toSorts} (h : M.prop σ o k = none) : E
 
 /-- The Property Descriptor that is made for a data property is new, and says all of it. -/
 theorem get_data {o : Ref} {k : Key M.toSorts} {v : LanguageValue M.toSorts} {w e c : Bool} (there : There σ o) (h : M.prop σ o k = some (.data v w e c)) :
-    EndsIn P H cx σ n%"OrdinaryGetOwnProperty" [.obj o, k.val] fun x σ' => Keeps σ σ' ∧ ∃ d, x = .record d ∧ M.contents σ d = .none M.toSorts ∧ IsFull σ' d v w e c := by
+    EndsIn P H cx ag σ n%"OrdinaryGetOwnProperty" [.obj o, k.val] fun x σ' => Keeps σ σ' ∧ ∃ d, x = .record d ∧ M.contents σ d = .none M.toSorts ∧ IsFull σ' d v w e c := by
   have at_ := has.fetch (a := n%"OrdinaryGetOwnProperty") (by decide)
   let d := (M.alloc σ n%"Property Descriptor" []).1
   let σ₁ := (M.alloc σ n%"Property Descriptor" []).2
@@ -337,13 +332,13 @@ variable (has : HasProperties P)
 include has
 
 /-- §7.2.5, §10.1.3 -/
-theorem is_extensible {o : Ref} {b : Bool} (h : IsPlain σ o b) : EndsIn P H cx σ n%"IsExtensible" [.obj o] fun v σ' => v = .normal (.bool b) ∧ σ' = σ := by
+theorem is_extensible {o : Ref} {b : Bool} (h : IsPlain σ o b) : EndsIn P H cx ag σ n%"IsExtensible" [.obj o] fun v σ' => v = .normal (.bool b) ∧ σ' = σ := by
   have at₁ := has.fetch (a := n%"IsExtensible") (by decide)
   have at₂ := has.fetch (a := n%"ordinary object.[[IsExtensible]]") (by decide)
   have at₃ := has.fetch (a := n%"OrdinaryIsExtensible") (by decide)
-  have slot : EndsIn P H cx σ n%"OrdinaryIsExtensible" [.obj o] fun v σ' => v = .bool b ∧ σ' = σ :=
+  have slot : EndsIn P H cx ag σ n%"OrdinaryIsExtensible" [.obj o] fun v σ' => v = .bool b ∧ σ' = σ :=
     ⟨_, has.steps n%"OrdinaryIsExtensible" (by decide), rfl, rfl, .ret (at₃ 0) (fun E _ => eval_slot rfl h.slot nofun) ⟨rfl, rfl⟩⟩
-  have method : EndsIn P H cx σ n%"ordinary object.[[IsExtensible]]" [.obj o] fun v σ' => v = .normal (.bool b) ∧ σ' = σ := by
+  have method : EndsIn P H cx ag σ n%"ordinary object.[[IsExtensible]]" [.obj o] fun v σ' => v = .normal (.bool b) ∧ σ' = σ := by
     refine ⟨_, has.steps n%"ordinary object.[[IsExtensible]]" (by decide), rfl, rfl, .gives (at₂ 0) (fun E _ => rfl) slot fun v σ₁ ⟨e, k⟩ => ?_⟩
     subst e; subst k
     exact .ret (at₂ 1) (fun E _ => rfl) ⟨rfl, rfl⟩
@@ -352,7 +347,7 @@ theorem is_extensible {o : Ref} {b : Bool} (h : IsPlain σ o b) : EndsIn P H cx 
   exact .unwrap (at₁ 1) rfl (.ret (at₁ 2) (fun E _ => rfl) ⟨rfl, rfl⟩)
 
 /-- [[GetOwnProperty]] of an ordinary object (§10.1.5), when it has no such property. -/
-theorem own_nothing {o : Ref} {k : Key M.toSorts} (h : M.prop σ o k = none) : EndsIn P H cx σ n%"ordinary object.[[GetOwnProperty]]" [.obj o, k.val] fun v σ' => v = .normal .undefined ∧ σ' = σ := by
+theorem own_nothing {o : Ref} {k : Key M.toSorts} (h : M.prop σ o k = none) : EndsIn P H cx ag σ n%"ordinary object.[[GetOwnProperty]]" [.obj o, k.val] fun v σ' => v = .normal .undefined ∧ σ' = σ := by
   have at_ := has.fetch (a := n%"ordinary object.[[GetOwnProperty]]") (by decide)
   refine ⟨_, has.steps n%"ordinary object.[[GetOwnProperty]]" (by decide), rfl, rfl, .gives (at_ 0) (vs := [.obj o, k.val]) (fun E _ => rfl) (get_nothing has h) fun v σ₁ ⟨e, k⟩ => ?_⟩
   subst e; subst k
@@ -360,7 +355,7 @@ theorem own_nothing {o : Ref} {k : Key M.toSorts} (h : M.prop σ o k = none) : E
 
 /-- The same, when it has a data property. -/
 theorem own_data {o : Ref} {k : Key M.toSorts} {v : LanguageValue M.toSorts} {w e c : Bool} (there : There σ o) (h : M.prop σ o k = some (.data v w e c)) :
-    EndsIn P H cx σ n%"ordinary object.[[GetOwnProperty]]" [.obj o, k.val] fun x σ' => Keeps σ σ' ∧ ∃ d, x = .normal (.record d) ∧ M.contents σ d = .none M.toSorts ∧ IsFull σ' d v w e c := by
+    EndsIn P H cx ag σ n%"ordinary object.[[GetOwnProperty]]" [.obj o, k.val] fun x σ' => Keeps σ σ' ∧ ∃ d, x = .normal (.record d) ∧ M.contents σ d = .none M.toSorts ∧ IsFull σ' d v w e c := by
   have at_ := has.fetch (a := n%"ordinary object.[[GetOwnProperty]]") (by decide)
   refine ⟨_, has.steps n%"ordinary object.[[GetOwnProperty]]" (by decide), rfl, rfl, .gives (at_ 0) (vs := [.obj o, k.val]) (fun E _ => rfl) (get_data has there h) fun x σ₁ ⟨hk, d, e, new, hd⟩ => ?_⟩
   subst e
@@ -368,7 +363,7 @@ theorem own_data {o : Ref} {k : Key M.toSorts} {v : LanguageValue M.toSorts} {w 
 
 /-- ValidateAndApplyPropertyDescriptor (§10.1.6.3) for a new property. -/
 theorem applied_new {o : Ref} {k : Key M.toSorts} {d : Ref} {v : LanguageValue M.toSorts} {w e c : Bool} (hd : IsFull σ d v w e c) :
-    EndsIn P H cx σ n%"ValidateAndApplyPropertyDescriptor" [.obj o, k.val, .bool true, .record d, .undefined] fun x σ' => x = .bool true ∧ σ' = M.setProp σ o k (.data v w e c) := by
+    EndsIn P H cx ag σ n%"ValidateAndApplyPropertyDescriptor" [.obj o, k.val, .bool true, .record d, .undefined] fun x σ' => x = .bool true ∧ σ' = M.setProp σ o k (.data v w e c) := by
   have at_ := has.fetch (a := n%"ValidateAndApplyPropertyDescriptor") (by decide)
   refine ⟨_, has.steps n%"ValidateAndApplyPropertyDescriptor" (by decide), rfl, rfl, .assert (at_ 0) (fun E _ => test_isA (eval_var rfl (key_there k)) (by cases k <;> rfl)) ?_⟩
   refine .yes (at_ 1) (fun E _ => rfl) (.no (at_ 2) (fun E _ => rfl) (.no (at_ 4) (fun E _ => rfl) (.gives (at_ 6) (vs := [.record d]) (fun E _ => rfl) (not_accessor has hd.toIsData) fun x σ₁ ⟨e, k'⟩ => ?_)))
@@ -381,12 +376,12 @@ theorem applied_new {o : Ref} {k : Key M.toSorts} {d : Ref} {v : LanguageValue M
 
 /-- The same, when the property is writable and gets another value. -/
 theorem applied_old {o : Ref} {k : Key M.toSorts} {d d₀ : Ref} {v v₀ : LanguageValue M.toSorts} {b e c : Bool} (h : M.prop σ o k = some (.data v₀ true e c)) (hd : IsChange σ d v e c)
-    (h₀ : IsFull σ d₀ v₀ true e c) : EndsIn P H cx σ n%"ValidateAndApplyPropertyDescriptor" [.obj o, k.val, .bool b, .record d, .record d₀] fun x σ' =>
+    (h₀ : IsFull σ d₀ v₀ true e c) : EndsIn P H cx ag σ n%"ValidateAndApplyPropertyDescriptor" [.obj o, k.val, .bool b, .record d, .record d₀] fun x σ' =>
       x = .bool true ∧ σ' = M.setProp σ o k (.data v true e c) := by
   have at_ := has.fetch (a := n%"ValidateAndApplyPropertyDescriptor") (by decide)
   -- from step 5 on
   have last {L : Locals M} (hs : L.size = 13) (h0 : local? L 0 = .obj o) (h1 : local? L 1 = k.val) (h3 : local? L 3 = .record d) (h4 : local? L 4 = .record d₀) :
-      Ends P H cx anywhere σ n%"ValidateAndApplyPropertyDescriptor" 44 L fun x σ' => x = .bool true ∧ σ' = M.setProp σ o k (.data v true e c) := by
+      Ends P H cx ag anywhere σ n%"ValidateAndApplyPropertyDescriptor" 44 L fun x σ' => x = .bool true ∧ σ' = M.setProp σ o k (.data v true e c) := by
     refine .yes (at_ 44) (fun E _ => test_not (b := false) (test_is (v := .obj o) (w := .undefined) (eval_var h0 nofun) rfl)) (.gives (at_ 45) (vs := [.record d₀]) (fun E _ => ?_) (is_data has h₀.toIsData)
       fun x σ₁ ⟨e, k'⟩ => ?_)
     · show prependTo (local? L 4) (.ok [] σ) = _; rw [h4]; rfl
@@ -451,7 +446,7 @@ theorem applied_old {o : Ref} {k : Key M.toSorts} {d d₀ : Ref} {v v₀ : Langu
 
 /-- OrdinaryDefineOwnProperty (§10.1.6.1). The steps make a Property Descriptor of the property that is there. -/
 theorem defined {o : Ref} {k : Key M.toSorts} {d : Ref} {b : Bool} {p : Property M.toSorts} (plain : IsPlain σ o b) (h : Makes σ o k d b p) :
-    EndsIn P H cx σ n%"OrdinaryDefineOwnProperty" [.obj o, k.val, .record d] fun x σ' => x = .normal (.bool true) ∧ Keeps (M.setProp σ o k p) σ' := by
+    EndsIn P H cx ag σ n%"OrdinaryDefineOwnProperty" [.obj o, k.val, .record d] fun x σ' => x = .normal (.bool true) ∧ Keeps (M.setProp σ o k p) σ' := by
   have at_ := has.fetch (a := n%"OrdinaryDefineOwnProperty") (by decide)
   refine ⟨_, has.steps n%"OrdinaryDefineOwnProperty" (by decide), rfl, rfl, ?_⟩
   cases h with
@@ -568,7 +563,7 @@ include has
 /-- An array has a key that is not the length and no array index (§10.4.2.1, step 3). -/
 theorem array_other {o : Ref} {k : Key M.toSorts} {d : Ref} {b : Bool} {p : Property M.toSorts} (plain : IsPlain σ o b) (h : Makes σ o k d b p)
     (h₁ : isSame (M := M) k.val (.str (M.strLit u%"length")) = false) (h₂ : ∀ E : Env M, isKind E σ k.val .arrayIndex = false) :
-    EndsIn P H cx σ n%"Array exotic object.[[DefineOwnProperty]]" [.obj o, k.val, .record d] (Left σ o k p none) := by
+    EndsIn P H cx ag σ n%"Array exotic object.[[DefineOwnProperty]]" [.obj o, k.val, .record d] (Left σ o k p none) := by
   have at_ := has.fetch (a := n%"Array exotic object.[[DefineOwnProperty]]") (by decide)
   refine ⟨_, has.steps n%"Array exotic object.[[DefineOwnProperty]]" (by decide), rfl, rfl, .no (at_ 0) (fun E _ => ?_) (.no (at_ 4) (fun E _ => test_isA (eval_var rfl (key_there k)) (h₂ E))
     (.gives (at_ 26) (vs := [.obj o, k.val, .record d]) (fun E _ => rfl) (defined has plain h) fun x σ₁ ⟨e, hk⟩ => ?_))⟩
@@ -582,7 +577,7 @@ theorem array_index {o : Ref} {s : M.Str} {d : Ref} {b : Bool} {p : Property M.t
     (hl : M.prop σ o (lengthKey (M := M)) = some (.data ⟨.num x, hx⟩ w e false)) (hm : Prim.intOfNum x = some (.ofNat m)) {length : Option (Property M.toSorts)}
     (small : reaches (M.numOf (.int n)) x = false → length = none)
     (large : reaches (M.numOf (.int n)) x = true → w = true ∧ length = some (.data (.num (M.numAdd (M.numOf (.int n)) (M.numOf (.int 1)))) true e false)) :
-    EndsIn P H cx σ n%"Array exotic object.[[DefineOwnProperty]]" [.obj o, .str s, .record d] (Left σ o (.str s) p length) := by
+    EndsIn P H cx ag σ n%"Array exotic object.[[DefineOwnProperty]]" [.obj o, .str s, .record d] (Left σ o (.str s) p length) := by
   have at_ := has.fetch (a := n%"Array exotic object.[[DefineOwnProperty]]") (by decide)
   refine ⟨_, has.steps n%"Array exotic object.[[DefineOwnProperty]]" (by decide), rfl, rfl, .no (at_ 0) (fun E _ => ?_) (.yes (at_ 4) (fun E _ => ?_) (.gives (at_ 5) (vs := [.obj o, (lengthKey (M := M)).val])
     (fun E _ => rfl) (get_data has plain.there hl) fun y σ₁ ⟨k₁, d₃, e₃, new₃, full₁⟩ => ?_))⟩
@@ -640,7 +635,7 @@ theorem array_index {o : Ref} {s : M.Str} {d : Ref} {b : Bool} {p : Property M.t
 /-- The [[DefineOwnProperty]] of an ordinary object, and of an array, writes the property and the length that `lengthSet` says. -/
 theorem defines_own {o : Ref} {k : Key M.toSorts} {d : Ref} {b : Bool} {p : Property M.toSorts} {length : Option (Property M.toSorts)} (plain : IsPlain σ o b) (h : Makes σ o k d b p)
     (hl : lengthSet P σ o k = some length) : ∃ a, (∀ E : Env M, E.prog = P → internalMethodOf E σ o n%"DefineOwnProperty" = .alg a) ∧
-      EndsIn P H cx σ a [.obj o, k.val, .record d] (Left σ o k p length) := by
+      EndsIn P H cx ag σ a [.obj o, k.val, .record d] (Left σ o k p length) := by
   unfold lengthSet at hl
   split at hl
   case h_3 => cases hl
@@ -784,7 +779,7 @@ include has
 
 /-- §10.1.1 -/
 theorem prototype_of {c : Ref} {v : Value M} (h : M.field σ c n%"Prototype" = v) (hv : v = .null ∨ ∃ c', v = .obj c') :
-    EndsIn P H cx σ n%"ordinary object.[[GetPrototypeOf]]" [.obj c] fun x σ' => x = .normal v ∧ σ' = σ := by
+    EndsIn P H cx ag σ n%"ordinary object.[[GetPrototypeOf]]" [.obj c] fun x σ' => x = .normal v ∧ σ' = σ := by
   have at₁ := has.fetch (a := n%"ordinary object.[[GetPrototypeOf]]") (by decide)
   have at₂ := has.fetch (a := n%"OrdinaryGetPrototypeOf") (by decide)
   refine ⟨_, has.steps n%"ordinary object.[[GetPrototypeOf]]" (by decide), rfl, rfl, .gives (at₁ 0) (vs := [.obj c]) (Q₁ := fun x σ' => x = v ∧ σ' = σ) (fun E _ => rfl)
@@ -794,7 +789,7 @@ theorem prototype_of {c : Ref} {v : Value M} (h : M.field σ c n%"Prototype" = v
 
 /-- CreateDataProperty (§7.3.5) -/
 theorem creates {o : Ref} {k : Key M.toSorts} {v : LanguageValue M.toSorts} {length : Option (Property M.toSorts)} (plain : IsPlain σ o true) (h : M.prop σ o k = none)
-    (hl : lengthSet P σ o k = some length) : EndsIn P H cx σ n%"CreateDataProperty" [.obj o, k.val, v.val] (Left σ o k (.data v true true true) length) := by
+    (hl : lengthSet P σ o k = some length) : EndsIn P H cx ag σ n%"CreateDataProperty" [.obj o, k.val, v.val] (Left σ o k (.data v true true true) length) := by
   have at_ := has.fetch (a := n%"CreateDataProperty") (by decide)
   have full := made_full σ v true true true
   have hk : Keeps σ (M.alloc σ n%"Property Descriptor" [(n%"Value", v.val), (n%"Writable", .bool true), (n%"Enumerable", .bool true), (n%"Configurable", .bool true)]).2 := Keeps.alloc _ _ _
@@ -808,7 +803,7 @@ theorem creates {o : Ref} {k : Key M.toSorts} {v : LanguageValue M.toSorts} {len
 /-- OrdinarySetWithOwnDescriptor (§10.1.9.2) from its step 2 on, when the property that was found is a writable data property. -/
 theorem sets_own {o : Ref} {k : Key M.toSorts} {v v₄ : LanguageValue M.toSorts} {p : Property M.toSorts} {b e₄ c₄ : Bool} {length : Option (Property M.toSorts)} {d : Ref} {L : Locals M}
     (plain : IsPlain σ o b) (h : Sets σ o k v b p) (hl : lengthSet P σ o k = some length) (hd : IsFull σ d v₄ true e₄ c₄) (hs : L.size = 11) (h1 : local? L 1 = k.val) (h2 : local? L 2 = v.val)
-    (h3 : local? L 3 = .obj o) (h4 : local? L 4 = .record d) : Ends P H cx K σ n%"OrdinarySetWithOwnDescriptor" 8 L (Left σ o k p length) := by
+    (h3 : local? L 3 = .obj o) (h4 : local? L 4 = .record d) : Ends P H cx ag K σ n%"OrdinarySetWithOwnDescriptor" 8 L (Left σ o k p length) := by
   have at_ := has.fetch (a := n%"OrdinarySetWithOwnDescriptor") (by decide)
   refine .gives (at_ 8) (vs := [.record d]) (fun E _ => args_var h4 rfl) (is_data has hd.toIsData) fun x σ₁ ⟨e, k'⟩ => ?_
   subst e; subst k'
@@ -847,7 +842,7 @@ theorem sets_own {o : Ref} {k : Key M.toSorts} {v v₄ : LanguageValue M.toSorts
 /-- [[Set]] of an ordinary object (§10.1.9), for the receiver `o`: from `c` on up nothing keeps the property from being written there. -/
 theorem sets {o : Ref} {k : Key M.toSorts} {v : LanguageValue M.toSorts} {p : Property M.toSorts} {b : Bool} {length : Option (Property M.toSorts)} (plain : IsPlain σ o b) (h : Sets σ o k v b p)
     (hl : lengthSet P σ o k = some length) : ∀ (fuel : Nat) (c : Ref), isFreeAbove σ k fuel (.obj c) = true →
-      EndsIn P H cx σ n%"ordinary object.[[Set]]" [.obj c, k.val, v.val, .obj o] (Left σ o k p length)
+      EndsIn P H cx ag σ n%"ordinary object.[[Set]]" [.obj c, k.val, v.val, .obj o] (Left σ o k p length)
   | 0, _, hf => by unfold isFreeAbove at hf; cases hf
   | fuel + 1, c, hf => by
     have at₁ := has.fetch (a := n%"ordinary object.[[Set]]") (by decide)
@@ -962,18 +957,18 @@ variable (has : HasProperties P)
 include has
 
 /-- §6.2.5.1 to §6.2.5.4 and §7.1.18, of such a reference -/
-theorem resolvable {ref o : Ref} (hb : M.field σ ref n%"Base" = .obj o) : EndsIn P H cx σ n%"IsUnresolvableReference" [.record ref] fun v σ' => v = .bool false ∧ σ' = σ := by
+theorem resolvable {ref o : Ref} (hb : M.field σ ref n%"Base" = .obj o) : EndsIn P H cx ag σ n%"IsUnresolvableReference" [.record ref] fun v σ' => v = .bool false ∧ σ' = σ := by
   have at_ := has.variables.fetch (a := n%"IsUnresolvableReference") (by decide)
   exact ⟨_, has.variables.steps n%"IsUnresolvableReference" (by decide), rfl, rfl, .no (at_ 0) (fun E _ => test_is (v := .obj o) (w := .enum n%"unresolvable") (eval_field rfl hb nofun) rfl)
     (.ret (at_ 2) (fun _ _ => rfl) ⟨rfl, rfl⟩)⟩
 
-theorem is_property {ref o : Ref} (hb : M.field σ ref n%"Base" = .obj o) : EndsIn P H cx σ n%"IsPropertyReference" [.record ref] fun v σ' => v = .bool true ∧ σ' = σ := by
+theorem is_property {ref o : Ref} (hb : M.field σ ref n%"Base" = .obj o) : EndsIn P H cx ag σ n%"IsPropertyReference" [.record ref] fun v σ' => v = .bool true ∧ σ' = σ := by
   have at_ := has.variables.fetch (a := n%"IsPropertyReference") (by decide)
   exact ⟨_, has.variables.steps n%"IsPropertyReference" (by decide), rfl, rfl, .no (at_ 0) (fun E _ => test_is (v := .obj o) (w := .enum n%"unresolvable") (eval_field rfl hb nofun) rfl)
     (.no (at_ 2) (fun E _ => test_isA (eval_field rfl hb nofun) rfl) (.ret (at_ 4) (fun _ _ => rfl) ⟨rfl, rfl⟩))⟩
 
 theorem is_not_private {ref : Ref} {v : Value M} (hn : M.field σ ref n%"ReferencedName" = v) (hv : v.key? ≠ none ∨ ∃ x, v = .num x) :
-    EndsIn P H cx σ n%"IsPrivateReference" [.record ref] fun v σ' => v = .bool false ∧ σ' = σ := by
+    EndsIn P H cx ag σ n%"IsPrivateReference" [.record ref] fun v σ' => v = .bool false ∧ σ' = σ := by
   have at_ := has.fetch (a := n%"IsPrivateReference") (by decide)
   refine ⟨_, has.steps n%"IsPrivateReference" (by decide), rfl, rfl, .no (at_ 0) (fun E _ => test_isA (eval_field rfl hn ?_) ?_) (.ret (at_ 2) (fun _ _ => rfl) ⟨rfl, rfl⟩)⟩
   · rcases hv with hv | ⟨x, rfl⟩
@@ -983,13 +978,13 @@ theorem is_not_private {ref : Ref} {v : Value M} (hn : M.field σ ref n%"Referen
     · cases v <;> first | rfl | exact absurd rfl hv
     · rfl
 
-theorem to_object {o : Ref} : EndsIn P H cx σ n%"ToObject" [.obj o] fun v σ' => v = .normal (.obj o) ∧ σ' = σ := by
+theorem to_object {o : Ref} : EndsIn P H cx ag σ n%"ToObject" [.obj o] fun v σ' => v = .normal (.obj o) ∧ σ' = σ := by
   have at_ := has.fetch (a := n%"ToObject") (by decide)
   exact ⟨_, has.steps n%"ToObject" (by decide), rfl, rfl, .no (at_ 0) (fun E _ => rfl) (.no (at_ 2) (fun E _ => rfl) (.no (at_ 4) (fun E _ => rfl) (.no (at_ 6) (fun E _ => rfl)
     (.no (at_ 9) (fun E _ => rfl) (.no (at_ 11) (fun E _ => rfl) (.assert (at_ 13) (fun E _ => rfl) (.ret (at_ 14) (fun E _ => rfl) ⟨rfl, rfl⟩)))))))⟩
 
 theorem this_value {ref o : Ref} (hb : M.field σ ref n%"Base" = .obj o) (ht : M.field σ ref n%"ThisValue" = .enum n%"empty") :
-    EndsIn P H cx σ n%"GetThisValue" [.record ref] fun v σ' => v = .obj o ∧ σ' = σ := by
+    EndsIn P H cx ag σ n%"GetThisValue" [.record ref] fun v σ' => v = .obj o ∧ σ' = σ := by
   have at₁ := has.fetch (a := n%"GetThisValue") (by decide)
   have at₂ := has.fetch (a := n%"IsSuperReference") (by decide)
   refine ⟨_, has.steps n%"GetThisValue" (by decide), rfl, rfl, .gives (at₁ 0) (fun E _ => rfl) (is_property has hb) fun v σ₁ ⟨e, k'⟩ => ?_⟩
@@ -1003,14 +998,14 @@ theorem this_value {ref o : Ref} (hb : M.field σ ref n%"Base" = .obj o) (ht : M
 /-- PutValue of a reference to a property. -/
 theorem put_in_property {ref o : Ref} {k : Key M.toSorts} {isNew : Bool} {v : LanguageValue M.toSorts} {p : Property M.toSorts} {length : Option (Property M.toSorts)}
     (h : propertyPut P σ ref v = some (o, k, isNew, p, length)) :
-    EndsIn P H cx σ n%"PutValue" [.record ref, v.val] fun x σ' => x = .normal (.enum n%"unused") ∧ Keeps (writeBoth (keepKey σ ref k isNew) o k p length) σ' := by
+    EndsIn P H cx ag σ n%"PutValue" [.record ref, v.val] fun x σ' => x = .normal (.enum n%"unused") ∧ Keeps (writeBoth (keepKey σ ref k isNew) o k p length) σ' := by
   have at_ := has.variables.fetch (a := n%"PutValue") (by decide)
   obtain ⟨hr, hp, hl⟩ := propertyPut_is h
   obtain ⟨b, plain, sets_, method, free⟩ := propertySet_is hp
   have there : M.kind σ ref ≠ none := by rw [hr.kind]; exact nofun
   -- from step 3.e on, when the reference has the key
   have last {τ : M.Store} {L : Locals M} (ha : Alike σ τ) (hk : Keeps (keepKey σ ref k isNew) τ) (hn : M.field τ ref n%"ReferencedName" = k.val) (hs : L.size = 10) (h0 : local? L 0 = .record ref)
-      (h1 : local? L 1 = v.val) (h3 : local? L 3 = .obj o) : Ends P H cx anywhere τ n%"PutValue" 23 L fun x σ' =>
+      (h1 : local? L 1 = v.val) (h3 : local? L 3 = .obj o) : Ends P H cx ag anywhere τ n%"PutValue" 23 L fun x σ' =>
         x = .normal (.enum n%"unused") ∧ Keeps (writeBoth (keepKey σ ref k isNew) o k p length) σ' := by
     have same (f : Name) (hf : f ≠ n%"ReferencedName") := ha.field ref (there_of_kind there) f hf
     have kind : M.kind (keepKey σ ref k isNew) o ≠ none := by
@@ -1176,7 +1171,7 @@ theorem Quiet.keepKey {vs : List (Value M)} {ref : Ref} {k : Key M.toSorts} (the
 
 /-- Two stores say the same of a call that wrote a property: the steps have what the function has, and more. -/
 theorem written_same {vs : List (Value M)} {v : Value M} {τ σ'' : M.Store} (hv : v.refs = []) (quiet : Quiet σ vs τ) (alive : ∀ s, There σ s → There τ s) (h : Keeps τ σ'') : SaySame σ vs v τ v σ'' :=
-  .same (fun s hs => by rw [hv] at hs; exact absurd hs List.not_mem_nil) quiet.nothing (fun s hs => h s (alive s hs)) fun s t _ ht => quiet.refers s t ht
+  .same (fun s hs => by rw [hv] at hs; exact absurd hs List.not_mem_nil) alive (fun s hs => h s (alive s hs)) fun s t _ ht => quiet.refers s t ht
 
 theorem there_setProp {o : Ref} (ho : M.kind σ o ≠ none) (k : Key M.toSorts) (p : Property M.toSorts) {s : Ref} (hs : There σ s) : There (M.setProp σ o k p) s := by
   by_cases e : s = o
@@ -1199,8 +1194,8 @@ include has
 
 /-- spec 011 FR4, spec 002 FR3 (§10.1.9, §10.4.2.1): where the function for [[Set]] of an ordinary object has an answer, the steps return the same, and every place that was in the store is as
 they leave it. -/
-theorem sets_are_the_steps {P' : Machine.Program} (hP : P'.parser = P.parser) {vs : List (Value M)} {x : Value M} (ha : Shortcut.setProperty.answer P' cx vs σ = (some x, σ')) :
-    StepsGive P H cx σ n%"ordinary object.[[Set]]" vs x σ' := by
+theorem sets_are_the_steps {P' : Machine.Program} (hP : P'.parser = P.parser) {vs : List (Value M)} {x : Value M} (ha : Shortcut.setProperty.answer P' cx ag vs σ = (some x, σ')) :
+    StepsGive P H cx ag σ n%"ordinary object.[[Set]]" vs x σ' := by
   unfold Shortcut.answer at ha
   simp only at ha
   split at ha
@@ -1227,7 +1222,7 @@ theorem sets_are_the_steps {P' : Machine.Program} (hP : P'.parser = P.parser) {v
 /-- spec 011 FR4, spec 002 FR3 (§6.2.5.6, §10.1.9, §10.4.2.1): the same for PutValue of a reference to a property. -/
 theorem properties_are_written {P' : Machine.Program} (hP : P'.parser = P.parser) {ref o : Ref} {k : Key M.toSorts} {isNew : Bool} {v : LanguageValue M.toSorts} {p : Property M.toSorts}
     {length : Option (Property M.toSorts)} (h : propertyPut P' σ ref v = some (o, k, isNew, p, length)) :
-    StepsGive P H cx σ n%"PutValue" [.record ref, v.val] (.normal (.enum n%"unused")) (writeBoth (keepKey σ ref k isNew) o k p length) := by
+    StepsGive P H cx ag σ n%"PutValue" [.record ref, v.val] (.normal (.enum n%"unused")) (writeBoth (keepKey σ ref k isNew) o k p length) := by
   have h : propertyPut P σ ref v = some (o, k, isNew, p, length) := by unfold propertyPut at h ⊢; simp only [lengthSet_parser hP] at h; exact h
   obtain ⟨hr, hp, hl⟩ := propertyPut_is h
   obtain ⟨b, plain, sets_, _, _⟩ := propertySet_is hp
@@ -1260,8 +1255,8 @@ theorem properties_are_written {P' : Machine.Program} (hP : P'.parser = P.parser
 
 /-- spec 011 FR4, spec 002 FR3 (§6.2.5.6): where the function for PutValue has an answer, for a variable or a property, the steps return the same, and every place that was in the store is as they
 leave it. -/
-theorem writes_are_the_steps {P' : Machine.Program} (hP : P'.parser = P.parser) {vs : List (Value M)} {x : Value M} (ha : Shortcut.putValue.answer P' cx vs σ = (some x, σ')) :
-    StepsGive P H cx σ n%"PutValue" vs x σ' := by
+theorem writes_are_the_steps {P' : Machine.Program} (hP : P'.parser = P.parser) {vs : List (Value M)} {x : Value M} (ha : Shortcut.putValue.answer P' cx ag vs σ = (some x, σ')) :
+    StepsGive P H cx ag σ n%"PutValue" vs x σ' := by
   unfold Shortcut.answer at ha
   simp only at ha
   split at ha

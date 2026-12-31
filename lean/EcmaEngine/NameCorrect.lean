@@ -692,9 +692,9 @@ theorem identifier_gives {P : Machine.Program} (has : HasNames P) {σ : M.Store}
 /-- spec 011 FR4, spec 002 FR3 (§12.7.1.2, §12.7.1.3, §13.1.2): the two algorithms that return the name of an identifier return what `nameOf`
 has, for all arguments: also for a name with `\u0061` or `\u{61}` in it, and for one that strict mode code cannot have. -/
 theorem names_are_the_steps {P : Machine.Program} (has : HasNames P) {a : AlgId} (which : a = n%"StringValue@IdentifierName.1" ∨ a = n%"StringValue@Identifier.1")
-    {q : Proc} (hq : Es2026.def? a = some (.proc q)) {P' : Machine.Program} {cx : List Ref} {vs : List (Value M)} (hv : vs.length = q.params.length)
+    {q : Proc} (hq : Es2026.def? a = some (.proc q)) {P' : Machine.Program} {cx : List Ref} {ag : Ref} {vs : List (Value M)} (hv : vs.length = q.params.length)
     {σ σ' : M.Store} {v : Value M}
-    (ha : Shortcut.identifierName.answer P' cx vs σ = (some v, σ')) : StepsGive P H cx σ a vs v σ' := by
+    (ha : Shortcut.identifierName.answer P' cx ag vs σ = (some v, σ')) : StepsGive P H cx ag σ a vs v σ' := by
   have said : ∀ {w : Value M}, (nameOfNode σ w, σ) = (some v, σ') → ∃ t n s, w = .node t n ∧ nameOf σ t n = some s ∧ v = .str s ∧ σ' = σ := by
     intro w h
     injection h with h hσ
@@ -710,12 +710,12 @@ theorem names_are_the_steps {P : Machine.Program} (has : HasNames P) {a : AlgId}
     match vs, hv with
     | [w], _ =>
       obtain ⟨t, n, s, rfl, hn, rfl, rfl⟩ := said ha
-      exact ⟨_, has.steps n%"StringValue@IdentifierName.1" (by decide), rfl, .imp ((name_gives has hn).ends _ _) fun w _ ⟨k, s', e, h⟩ => by rw [e, M.laws.strUnits_inj _ _ h]; exact .alone rfl k⟩
+      exact ⟨_, has.steps n%"StringValue@IdentifierName.1" (by decide), rfl, .imp ((name_gives has hn).ends _ _ _) fun w _ ⟨k, s', e, h⟩ => by rw [e, M.laws.strUnits_inj _ _ h]; exact .alone rfl k⟩
   · cases hq
     match vs, hv with
     | [first, w], _ =>
     obtain ⟨t, n, s, rfl, hn, rfl, rfl⟩ := said ha
-    refine ⟨_, has.steps n%"StringValue@Identifier.1" (by decide), rfl, .imp (Returns.ends (Q := fun v _ => v = .str s) ?_ _ _) fun w _ ⟨k, e⟩ => by rw [e]; exact .alone rfl k⟩
+    refine ⟨_, has.steps n%"StringValue@Identifier.1" (by decide), rfl, .imp (Returns.ends (Q := fun v _ => v = .str s) ?_ _ _ _) fun w _ ⟨k, e⟩ => by rw [e]; exact .alone rfl k⟩
     have at_ := has.fetch (a := n%"StringValue@Identifier.1") (by decide)
     have inner : Does P H σ' n%"StringValue" t n fun v _ => IsString s v := by
       have alt := alternative_of hn

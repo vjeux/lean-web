@@ -58,9 +58,9 @@ theorem hasResources_plain (P : Machine.Program) : hasResources P = hasResources
 /-- spec 011 FR4, spec 002 FR3: where lowering puts something in place of the steps of an algorithm, and that has an answer, the steps that the standard writes return the
 same, in every model, with every host and store, for all arguments. `P` is the program that runs, `P.plain` the same with the steps alone, and `q` the algorithm in it. -/
 theorem answers_are_the_steps {P : Machine.Program} (has : HasShortcuts P) {a : AlgId} {s : Shortcut} (h : find? a Lower.shortcuts = some s)
-    {q : Proc} (hq : P.def? a = some (.proc q)) {cx : List Ref} {vs : List (Value M)} (hv : vs.length = q.params.length) {σ σ' : M.Store} {v : Value M}
-    (ha : s.answer P cx vs σ = (some v, σ')) :
-    StepsGive P.plain H cx σ a vs v σ' := by
+    {q : Proc} (hq : P.def? a = some (.proc q)) {cx : List Ref} {ag : Ref} {vs : List (Value M)} (hv : vs.length = q.params.length) {σ σ' : M.Store} {v : Value M}
+    (ha : s.answer P cx ag vs σ = (some v, σ')) :
+    StepsGive P.plain H cx ag σ a vs v σ' := by
   -- its parameters are those of the text
   have params {d : Machine.Program} {q' : Proc} (hd : P.plain.def? a = (d.def? a).map Def.plain) (hq' : d.def? a = some (.proc q')) : q.params = q'.params := by
     rw [def?_plain, hq, hq'] at hd
@@ -68,7 +68,7 @@ theorem answers_are_the_steps {P : Machine.Program} (has : HasShortcuts P) {a : 
   have which := shortcuts_are h
   unfold Lower.shortcuts at which
   simp only [List.mem_cons, Prod.mk.injEq, List.not_mem_nil, or_false] at which
-  have names (is : a = n%"StringValue@IdentifierName.1" ∨ a = n%"StringValue@Identifier.1") (hs : s = .identifierName) : StepsGive P.plain H cx σ a vs v σ' := by
+  have names (is : a = n%"StringValue@IdentifierName.1" ∨ a = n%"StringValue@Identifier.1") (hs : s = .identifierName) : StepsGive P.plain H cx ag σ a vs v σ' := by
     subst hs
     obtain ⟨q', hq'⟩ : ∃ q', Es2026.def? a = some (.proc q') := by rcases is with rfl | rfl <;> exact ⟨_, rfl⟩
     have hd : P.plain.def? a = (Es2026.def? a).map Def.plain := by rcases is with rfl | rfl <;> exact has.names.steps _ (by decide)

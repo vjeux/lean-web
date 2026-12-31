@@ -1307,8 +1307,8 @@ theorem dateIn_is {r : Ref} {d : IsoDate} (h : dateIn σ r = some d) : HasDate �
   · cases h
 
 /-- spec 011 FR4: what the function for CalendarDateUntil answers is what the steps return: a new Date Duration Record with the same four numbers. -/
-theorem dates_are_the_steps {P' : Machine.Program} {cx : List Ref} {vs : List (Value M)} {σ' : M.Store} {v : Value M} (ha : Shortcut.dateUntil.answer P' cx vs σ = (some v, σ')) :
-    StepsGive P H cx σ n%"CalendarDateUntil" vs v σ' := by
+theorem dates_are_the_steps {P' : Machine.Program} {cx : List Ref} {ag : Ref} {vs : List (Value M)} {σ' : M.Store} {v : Value M} (ha : Shortcut.dateUntil.answer P' cx ag vs σ = (some v, σ')) :
+    StepsGive P H cx ag σ n%"CalendarDateUntil" vs v σ' := by
   unfold Shortcut.answer at ha
   simp only at ha
   split at ha
@@ -1320,7 +1320,7 @@ theorem dates_are_the_steps {P' : Machine.Program} {cx : List Ref} {vs : List (V
       obtain ⟨hr, av⟩ := dateIn_is hr
       obtain ⟨hs, bv⟩ := dateIn_is hs
       obtain ⟨q, hd, _, hq, steps⟩ := until_is (H := H) has hl.1.1 hr hs av bv hl.2 hl.1.2 unit
-      refine ⟨q, hd, hq, .imp (steps.ends _ _) fun w σ₁ ⟨k, t, e, new, fields⟩ => ?_⟩
+      refine ⟨q, hd, hq, .imp (steps.ends _ _ _) fun w σ₁ ⟨k, t, e, new, fields⟩ => ?_⟩
       subst e
       have there := M.laws.alloc_contents σ n%"Date Duration Record" (a.countTo unit b).fields
       refine .record (M.laws.alloc_new ..) new ((there _).trans (ite_eq_left rfl)) fields (fun p hp s hs => ?_) (fun s hs => (there s).trans (ite_eq_right hs)) k

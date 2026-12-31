@@ -1,6 +1,6 @@
-import Ecma.Machine.Goes
 import EcmaEngine.KernelProgram
 import EcmaEngine.ListCorrect
+import EcmaEngine.SaySame
 
 /-!
 # What an activation returns
@@ -17,14 +17,6 @@ open EcmaEngine.ListCorrect (MakesList makesList_of concatenates)
 variable {M : Model} {H : HostOps M} {P : Machine.Program} {σ σ' σ'' : M.Store}
 
 /-! ## What stays in the store -/
-
-/-- What was in the store is there still, and is the same. -/
-def Keeps (σ σ' : M.Store) : Prop := ∀ r, M.contents σ r ≠ .none M.toSorts → M.contents σ' r = M.contents σ r
-
-theorem Keeps.refl (σ : M.Store) : Keeps σ σ := fun _ _ => rfl
-
-theorem Keeps.trans (h : Keeps σ σ') (h' : Keeps σ' σ'') : Keeps σ σ'' := fun r hr =>
-  (h' r (by rw [h r hr]; exact hr)).trans (h r hr)
 
 theorem Keeps.list {r : Ref} {vs : List (Value M)} (h : MakesList σ σ' r vs) : Keeps σ σ' := fun r' hr' => by
   have ne : r' ≠ r := by rintro rfl; exact hr' h.1
@@ -190,106 +182,35 @@ theorem findOnly_term {table : SdoTable} {u v : Nat} {ks : List ParseNode} : fin
 
 /-! ## What lowering puts in place of the steps -/
 
-/-- What there is at an address refers to `s`. -/
-inductive RefersTo (c : Contents M.toSorts) (s : Ref) : Prop where
-  | field {f : Name} {v : Value M} (h : (f, v) ∈ c.fields) (hs : s ∈ v.refs)
-  | elem {v : Value M} (h : v ∈ c.elems) (hs : s ∈ v.refs)
-  | prop {k : Key M.toSorts} {p : Property M.toSorts} (h : c.prop k = some p) (hs : s ∈ p.refs)
-  | key {k : Key M.toSorts} (h : k ∈ c.propKeys) (hs : s ∈ k.val.refs)
-  | binding {n : M.Str} {b : Binding M.toSorts} (h : c.binding n = some b) (hs : s ∈ b.refs)
-  | frame {f : Frame M.toSorts} (h : f ∈ c.suspended) (hs : s ∈ f.refs)
-
-/-- An address that is known when an algorithm is called with the values `vs` and the store `σ`: something is there, or something that is there refers to it, or an argument does. -/
-inductive Known (σ : M.Store) (vs : List (Value M)) (s : Ref) : Prop where
-  | there (h : M.contents σ s ≠ .none M.toSorts)
-  | from_ {t : Ref} (h : RefersTo (M.contents σ t) s)
-  | argument {v : Value M} (h : v ∈ vs) (hs : s ∈ v.refs)
-
-/-- What there is where a List with these elements was made. -/
-def listOf (es : List (Value M)) : Contents M.toSorts := { Contents.none M.toSorts with kind := some n%"List", elems := es }
-
-/-- Two answers to a call with the values `vs` and the store `σ` say the same, `v` with the store `σ'` after it and `w` with the store `σ''`.
-- They are the same value, and the two stores are the same.
-- Or they are the same value, and the two stores have the same in all places where `σ` has something, whether the call has changed it or not. `σ'` has nothing else; `σ''` can have
-  more. Neither the value nor what is in these places refers to an address that was not known. So nobody has what `σ''` has more, where everything that is known is in the store (`SaySame.nobody`).
-- Or each is a Record that was not in `σ`, with the same fields and nothing else, which refer to what was known, and all that was in `σ` is as it was.
-- Or each is a List that was not in `σ`, and the same is so of its elements.
-- Or normal completions with such values. -/
-inductive SaySame (σ : M.Store) (vs : List (Value M)) : (v : Value M) → (σ' : M.Store) → (w : Value M) → (σ'' : M.Store) → Prop where
-  | exactly {v : Value M} {σ' : M.Store} : SaySame σ vs v σ' v σ'
-  | same {v : Value M} {σ' σ'' : M.Store} (known : ∀ s ∈ v.refs, Known σ vs s) (nothing : ∀ s, M.contents σ s = .none M.toSorts → M.contents σ' s = .none M.toSorts)
-      (alike : ∀ s, M.contents σ s ≠ .none M.toSorts → M.contents σ'' s = M.contents σ' s)
-      (refers : ∀ s t, M.contents σ s ≠ .none M.toSorts → RefersTo (M.contents σ' s) t → Known σ vs t) : SaySame σ vs v σ' v σ''
-  | record {r r' : Ref} {σ' σ'' : M.Store} {k : Name} {fs : List (Name × Value M)} (new : M.contents σ r = .none M.toSorts) (new' : M.contents σ r' = .none M.toSorts)
-      (has : M.contents σ' r = { Contents.none M.toSorts with kind := some k, fields := fs }) (has' : M.contents σ'' r' = { Contents.none M.toSorts with kind := some k, fields := fs })
-      (known : ∀ p ∈ fs, ∀ s ∈ p.2.refs, Known σ vs s) (only : ∀ s, s ≠ r → M.contents σ' s = M.contents σ s) (keeps : Keeps σ σ'') :
-      SaySame σ vs (.record r) σ' (.record r') σ''
-  | list {r r' : Ref} {σ' σ'' : M.Store} {es : List (Value M)} (new : M.contents σ r = .none M.toSorts) (new' : M.contents σ r' = .none M.toSorts) (has : M.contents σ' r = listOf es)
-      (has' : M.contents σ'' r' = listOf es) (known : ∀ e ∈ es, ∀ s ∈ e.refs, Known σ vs s) (only : ∀ s, s ≠ r → M.contents σ' s = M.contents σ s) (keeps : Keeps σ σ'') :
-      SaySame σ vs (.list r) σ' (.list r') σ''
-  | normal {v w : Value M} {σ' σ'' : M.Store} (h : SaySame σ vs v σ' w σ'') : SaySame σ vs (.normal v) σ' (.normal w) σ''
-
-/-- Nothing that is known when an algorithm is called leads to an address where nothing is. No law of a model says it: with a reference that leads nowhere, the next `alloc` may give just that address. -/
-def Closed (σ : M.Store) (vs : List (Value M)) : Prop := ∀ s, Known σ vs s → M.contents σ s ≠ .none M.toSorts
-
-/-- spec 011 FR4: what the steps have made beside an answer is nobody's: they have made nothing beside it, or no place that was in the store refers to one that was not, when all that is
-known is in the store. -/
-theorem SaySame.nobody {σ σ' σ'' : M.Store} {vs : List (Value M)} {v w : Value M} (closed : Closed σ vs) (h : SaySame σ vs v σ' w σ'') :
-    σ' = σ'' ∨ ∀ s t, M.contents σ s = .none M.toSorts → M.contents σ t ≠ .none M.toSorts → ¬ RefersTo (M.contents σ'' t) s := by
-  induction h with
-  | exactly => exact .inl rfl
-  | same known nothing alike refers => exact .inr fun s t hs ht hr => by rw [alike t ht] at hr; exact closed s (refers t s ht hr) hs
-  | record new new' has has' known only keeps => exact .inr fun s t hs ht hr => by rw [keeps t ht] at hr; exact closed s (.from_ hr) hs
-  | list new new' has has' known only keeps => exact .inr fun s t hs ht hr => by rw [keeps t ht] at hr; exact closed s (.from_ hr) hs
-  | normal _ ih => exact ih
-
-/-- The same value, when neither changes anything. -/
-theorem SaySame.unchanged {σ σ'' : M.Store} {vs : List (Value M)} {v : Value M} (h : ∀ s ∈ v.refs, Known σ vs s) (hk : Keeps σ σ'') : SaySame σ vs v σ v σ'' :=
-  .same h (fun _ h => h) hk fun _ _ _ h => .from_ h
-
-/-- A value that refers to nothing. -/
-theorem SaySame.alone {σ σ'' : M.Store} {vs : List (Value M)} {v : Value M} (h : v.refs = []) (hk : Keeps σ σ'') : SaySame σ vs v σ v σ'' :=
-  .unchanged (fun s hs => by rw [h] at hs; exact absurd hs List.not_mem_nil) hk
-
-/-- The same value, when one place that was there is changed, and refers to nothing new. The steps can have made more. -/
-theorem SaySame.changed {σ σ' σ'' : M.Store} {vs : List (Value M)} {v : Value M} {r : Ref} {c : Contents M.toSorts} (there : M.contents σ r ≠ .none M.toSorts)
-    (hc : M.Changed σ σ' r c) (hv : ∀ s ∈ v.refs, Known σ vs s) (known : ∀ s, RefersTo c s → Known σ vs s)
-    (alike : ∀ s, M.contents σ s ≠ .none M.toSorts → M.contents σ'' s = M.contents σ' s) : SaySame σ vs v σ' v σ'' := by
-  refine .same hv (fun s h => ?_) alike fun s t _ h => ?_
-  · rw [hc s, ite_eq_right (by rintro rfl; exact there h)]; exact h
-  · rw [hc s] at h
-    split at h
-    · exact known t h
-    · exact .from_ h
-
-/-- What is around an activation in the execution context stack `cx`: `K` is so of the activations that called it. An expression there can read them (`Env`). -/
-structure In (P : Machine.Program) (cx : List Ref) (K : List (Frame M.toSorts) → Prop) (E : Env M) : Prop where
+/-- What is around an activation in the execution context stack `cx`, for the agent `ag`: `K` is so of the activations that called it. An expression there can read them (`Env`). -/
+structure In (P : Machine.Program) (cx : List Ref) (ag : Ref) (K : List (Frame M.toSorts) → Prop) (E : Env M) : Prop where
   prog : E.prog = P
   context : E.context = cx
+  agent : E.agent = ag
   callers : K E.callers
 
-/-- The activation of `a` at the instruction `pc`, with the locals `L` and in the execution context stack `cx`, returns a value to whatever called it, if `K` is so of
+/-- The activation of `a` at the instruction `pc`, with the locals `L`, in the execution context stack `cx` and for the agent `ag`, returns a value to whatever called it, if `K` is so of
 the activations below it. `Q` says of the value and the store what is known. -/
-def Ends (P : Machine.Program) (H : HostOps M) (cx : List Ref) (K : List (Frame M.toSorts) → Prop) (σ : M.Store) (a : AlgId) (pc : Nat) (L : Locals M)
+def Ends (P : Machine.Program) (H : HostOps M) (cx : List Ref) (ag : Ref) (K : List (Frame M.toSorts) → Prop) (σ : M.Store) (a : AlgId) (pc : Nat) (L : Locals M)
     (Q : Value M → M.Store → Prop) : Prop :=
-  ∀ ag dst a' pc' L' dst' below, K (.alg a' pc' L' dst' :: below) → ∃ k v σ',
+  ∀ dst a' pc' L' dst' below, K (.alg a' pc' L' dst' :: below) → ∃ k v σ',
     GoesTo P H cx ag k (.alg a pc L dst :: .alg a' pc' L' dst' :: below) σ (.alg a' pc' (setLocal L' dst v) dst' :: below) σ' ∧ Q v σ'
 
-theorem Ends.imp {cx : List Ref} {K : List (Frame M.toSorts) → Prop} {a : AlgId} {pc : Nat} {L : Locals M} {Q Q₁ : Value M → M.Store → Prop} (h : Ends P H cx K σ a pc L Q₁)
-    (hq : ∀ v σ', Q₁ v σ' → Q v σ') : Ends P H cx K σ a pc L Q := fun ag dst a' pc' L' dst' below hK => by
-  obtain ⟨k, v, σ', hg, h⟩ := h ag dst a' pc' L' dst' below hK
+theorem Ends.imp {cx : List Ref} {ag : Ref} {K : List (Frame M.toSorts) → Prop} {a : AlgId} {pc : Nat} {L : Locals M} {Q Q₁ : Value M → M.Store → Prop} (h : Ends P H cx ag K σ a pc L Q₁)
+    (hq : ∀ v σ', Q₁ v σ' → Q v σ') : Ends P H cx ag K σ a pc L Q := fun dst a' pc' L' dst' below hK => by
+  obtain ⟨k, v, σ', hg, h⟩ := h dst a' pc' L' dst' below hK
   exact ⟨k, v, σ', hg, hq v σ' h⟩
 
 /-- Wherever the call comes from. -/
 abbrev anywhere : List (Frame M.toSorts) → Prop := fun _ => True
 
-theorem Returns.ends {a : AlgId} {pc : Nat} {L : Locals M} {Q : Value M → M.Store → Prop} (h : Returns P H σ a pc L Q) (cx : List Ref) (K : List (Frame M.toSorts) → Prop) :
-    Ends P H cx K σ a pc L fun v σ' => Keeps σ σ' ∧ Q v σ' := fun ag dst a' pc' L' dst' below _ => h cx ag dst a' pc' L' dst' below
+theorem Returns.ends {a : AlgId} {pc : Nat} {L : Locals M} {Q : Value M → M.Store → Prop} (h : Returns P H σ a pc L Q) (cx : List Ref) (ag : Ref) (K : List (Frame M.toSorts) → Prop) :
+    Ends P H cx ag K σ a pc L fun v σ' => Keeps σ σ' ∧ Q v σ' := fun dst a' pc' L' dst' below _ => h cx ag dst a' pc' L' dst' below
 
 /-- The steps of `P` for the algorithm `a` return what `v` in the store `σ'` says, for these values of its parameters and wherever the call comes from. `cx` is the execution
-context stack. They are the steps alone: none of them has an answer in their place. -/
-def StepsGive (P : Machine.Program) (H : HostOps M) (cx : List Ref) (σ : M.Store) (a : AlgId) (vs : List (Value M)) (v : Value M) (σ' : M.Store) : Prop :=
-  ∃ q, P.def? a = some (.proc q) ∧ q.shortcut = none ∧ Ends P H cx anywhere σ q.id 0 (initialLocals vs q.size) (SaySame σ vs v σ')
+context stack, and `ag` the Agent Record. They are the steps alone: none of them has an answer in their place. -/
+def StepsGive (P : Machine.Program) (H : HostOps M) (cx : List Ref) (ag : Ref) (σ : M.Store) (a : AlgId) (vs : List (Value M)) (v : Value M) (σ' : M.Store) : Prop :=
+  ∃ q, P.def? a = some (.proc q) ∧ q.shortcut = none ∧ Ends P H cx ag anywhere σ q.id 0 (initialLocals vs q.size) (SaySame σ vs v σ')
 
 /-! ## A program without shortcuts -/
 

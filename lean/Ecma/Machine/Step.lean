@@ -258,14 +258,14 @@ def putInList : Res M (List (Value M)) → StepResult M H
 
 /-- What the algorithm returns for these values of its parameters, when that is known without its steps (`Shortcut.answer`), and the store after it.
 Without an answer the store is as it was. -/
-def Proc.known (q : Proc) (P : Program) (cx : List Ref) (vs : List (Value M)) (σ : M.Store) : Option (Value M) × M.Store :=
+def Proc.known (q : Proc) (P : Program) (cx : List Ref) (ag : Ref) (vs : List (Value M)) (σ : M.Store) : Option (Value M) × M.Store :=
   match q.shortcut with
   | none => (none, σ)
-  | some s => s.answer P cx vs σ
+  | some s => s.answer P cx ag vs σ
 
 /-- Start an algorithm that has steps, unless its result is known: then this step puts it in the local `d`. -/
 @[inline] def asked (P : Program) (q : Proc) (d : Nat) : Res M (List (Value M)) → StepResult M H
-  | .ok vs σ => match q.known P cx vs σ with
+  | .ok vs σ => match q.known P cx ag vs σ with
     | (none, σ) => started alg pc L dst fs cx ag h k p q d (.ok vs σ)
     | (some v, σ) => goOnWith alg pc L dst fs cx ag h k d v σ
   | .fail why σ => stopHere alg pc L dst fs cx ag h k p why σ

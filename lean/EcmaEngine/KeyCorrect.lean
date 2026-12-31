@@ -18,7 +18,7 @@ open EcmaEngine.ListCorrect (MakesList)
 open EcmaEngine.ShortcutCorrect.Dates (eval_field test_is test_compare test_not test_or test_and eval_var evalArgs_one evalArgs_two eval_prim eval_add eval_mul eval_pow eval_modulo eval_record evalAll_cons
   field_new view_int math_int)
 
-variable {M : Model} {H : HostOps M} {P : Machine.Program} {σ σ' σ'' : M.Store} {cx : List Ref} {K : List (Frame M.toSorts) → Prop}
+variable {M : Model} {H : HostOps M} {P : Machine.Program} {σ σ' σ'' : M.Store} {cx : List Ref} {ag : Ref} {K : List (Frame M.toSorts) → Prop}
 
 /-! ## The program -/
 
@@ -100,7 +100,7 @@ include has
 
 /-- Number::toString with the radix 10 (§6.1.6.1.20). -/
 theorem number_text {x : M.Number} {s : M.Str} (h : textOfNumber x = some s) :
-    EndsIn P H cx σ n%"Number::toString" [.num x, Prim.nat 10] fun v σ' => v = .str s ∧ Keeps σ σ' := by
+    EndsIn P H cx ag σ n%"Number::toString" [.num x, Prim.nat 10] fun v σ' => v = .str s ∧ Keeps σ σ' := by
   have at_ := has.fetch (a := n%"Number::toString") (by decide)
   unfold textOfNumber at h
   split at h
@@ -170,7 +170,7 @@ theorem number_text {x : M.Number} {s : M.Str} (h : textOfNumber x = some s) :
 
 /-- ToString (§7.1.17) of a Number. -/
 theorem string_of_number {x : M.Number} {s : M.Str} (h : textOfNumber x = some s) :
-    EndsIn P H cx σ n%"ToString" [.num x] fun v σ' => v = .normal (.str s) ∧ Keeps σ σ' := by
+    EndsIn P H cx ag σ n%"ToString" [.num x] fun v σ' => v = .normal (.str s) ∧ Keeps σ σ' := by
   have at_ := has.fetch (a := n%"ToString") (by decide)
   refine ⟨_, has.steps n%"ToString" (by decide), rfl, rfl, .no (at_ 0) (fun E _ => rfl) (.no (at_ 2) (fun E _ => rfl) (.no (at_ 4) (fun E _ => rfl) (.no (at_ 6) (fun E _ => rfl)
     (.no (at_ 8) (fun E _ => rfl) (.no (at_ 10) (fun E _ => rfl) (.yes (at_ 12) (fun E _ => rfl) ?_))))))⟩
@@ -180,9 +180,9 @@ theorem string_of_number {x : M.Number} {s : M.Str} (h : textOfNumber x = some s
 
 /-- ToPropertyKey (§7.1.19) of a Number. -/
 theorem key_of_number {x : M.Number} {s : M.Str} (h : textOfNumber x = some s) :
-    EndsIn P H cx σ n%"ToPropertyKey" [.num x] fun v σ' => v = .normal (.str s) ∧ Keeps σ σ' := by
+    EndsIn P H cx ag σ n%"ToPropertyKey" [.num x] fun v σ' => v = .normal (.str s) ∧ Keeps σ σ' := by
   have at_ := has.fetch (a := n%"ToPropertyKey") (by decide)
-  have primitive : EndsIn P H cx σ n%"ToPrimitive" [.num x, .enum n%"string"] fun v σ' => v = .normal (.num x) ∧ σ' = σ := by
+  have primitive : EndsIn P H cx ag σ n%"ToPrimitive" [.num x, .enum n%"string"] fun v σ' => v = .normal (.num x) ∧ σ' = σ := by
     have at_ := has.fetch (a := n%"ToPrimitive") (by decide)
     exact ⟨_, has.steps n%"ToPrimitive" (by decide), rfl, rfl, .no (at_ 0) (fun E _ => rfl) (.ret (at_ 22) (fun E _ => rfl) ⟨rfl, rfl⟩)⟩
   refine ⟨_, has.steps n%"ToPropertyKey" (by decide), rfl, rfl, .gives (at_ 0) (fun E _ => rfl) primitive fun v σ₁ ⟨e, k⟩ => ?_⟩
@@ -386,7 +386,7 @@ include has
 /-- ParseText (§11.1.6) of an array index, which the parser finds to be decimal digits. -/
 theorem parses {s : M.Str} {i n : Nat} {root : ParseNode} (hi : Prim.arrayIndex? s = some i) (hp : P.parser.parse n%"StringNumericLiteral" 0 false (M.strUnits s) = .ok root)
     (hw : wholeOf root = some n) :
-    Ends P H cx (noStrictEval P) σ n%"ParseText" 0 (initialLocals [.str s, .enum n%"StringNumericLiteral"] 8) fun v σ' => Keeps σ σ' ∧ ∃ t, v = .node t root := by
+    Ends P H cx ag (noStrictEval P) σ n%"ParseText" 0 (initialLocals [.str s, .enum n%"StringNumericLiteral"] 8) fun v σ' => Keeps σ σ' ∧ ∃ t, v = .node t root := by
   have at_ := has.fetch (a := n%"ParseText") (by decide)
   have digits := digits_of_index hi
   obtain ⟨same₁, same₂⟩ := encode_digits _ digits
@@ -428,7 +428,7 @@ theorem parses {s : M.Str} {i n : Nat} {root : ParseNode} (hi : Prim.arrayIndex?
 /-- StringToNumber (§7.1.4.1.1) of an array index. -/
 theorem number_of {s : M.Str} {i n : Nat} {root : ParseNode} (bits : 64 ≤ M.limits.bigIntBits) (hi : Prim.arrayIndex? s = some i)
     (hp : P.parser.parse n%"StringNumericLiteral" 0 false (M.strUnits s) = .ok root) (hw : wholeOf root = some n) (hn : n < 4294967296) :
-    EndsIn P H cx σ n%"StringToNumber" [.str s] fun v σ' => Keeps σ σ' ∧ v = .num (M.numOf (.int n)) := by
+    EndsIn P H cx ag σ n%"StringToNumber" [.str s] fun v σ' => Keeps σ σ' ∧ v = .num (M.numOf (.int n)) := by
   have at_ := has.fetch (a := n%"StringToNumber") (by decide)
   refine ⟨_, has.steps n%"StringToNumber" (by decide), rfl, rfl, .call (K' := noStrictEval P) (at_ 0) (vs := [.str s, .enum n%"StringNumericLiteral"]) (fun E _ => rfl)
     (has.steps n%"ParseText" (by decide)) rfl rfl (fun _ _ _ => rfl) (parses has hi hp hw) fun v σ₁ ⟨hk, t, e⟩ => ?_⟩
@@ -440,7 +440,7 @@ theorem number_of {s : M.Str} {i n : Nat} {root : ParseNode} (bits : 64 ≤ M.li
 /-- ToNumber (§7.1.4) of an array index. -/
 theorem to_number {s : M.Str} {i n : Nat} {root : ParseNode} (bits : 64 ≤ M.limits.bigIntBits) (hi : Prim.arrayIndex? s = some i)
     (hp : P.parser.parse n%"StringNumericLiteral" 0 false (M.strUnits s) = .ok root) (hw : wholeOf root = some n) (hn : n < 4294967296) :
-    EndsIn P H cx σ n%"ToNumber" [.str s] fun v σ' => Keeps σ σ' ∧ v = .normal (.num (M.numOf (.int n))) := by
+    EndsIn P H cx ag σ n%"ToNumber" [.str s] fun v σ' => Keeps σ σ' ∧ v = .normal (.num (M.numOf (.int n))) := by
   have at_ := has.fetch (a := n%"ToNumber") (by decide)
   refine ⟨_, has.steps n%"ToNumber" (by decide), rfl, rfl, .no (at_ 0) (fun E _ => rfl) (.no (at_ 2) (fun E _ => rfl) (.no (at_ 4) (fun E _ => rfl) (.no (at_ 6) (fun E _ => rfl)
     (.no (at_ 8) (fun E _ => rfl) (.yes (at_ 10) (fun E _ => rfl) (.gives (at_ 11) (fun E _ => rfl) (number_of has bits hi hp hw hn) fun v σ₁ ⟨hk, e⟩ => ?_))))))⟩
@@ -467,7 +467,7 @@ theorem parsedIndex_is {s : M.Str} {n : Nat} (h : parsedIndex P s = some n) : 64
 
 /-- spec 011 FR4 (§7.1.7): ToUint32 of an array index is the Number of the index that `parsedIndex` finds. -/
 theorem index_of {s : M.Str} {n : Nat} (h : parsedIndex P s = some n) :
-    EndsIn P H cx σ n%"ToUint32" [.str s] fun v σ' => Keeps σ σ' ∧ v = .normal (.num (M.numOf (.int n))) := by
+    EndsIn P H cx ag σ n%"ToUint32" [.str s] fun v σ' => Keeps σ σ' ∧ v = .normal (.num (M.numOf (.int n))) := by
   obtain ⟨bits, hn, i, root, hi, hp, hw⟩ := parsedIndex_is h
   have at_ := has.fetch (a := n%"ToUint32") (by decide)
   have small : (n : Int).natAbs ≤ 2 ^ 53 := by rw [Int.natAbs_natCast]; exact Nat.le_trans (Nat.le_of_lt hn) (by decide)
@@ -494,8 +494,8 @@ theorem index_of {s : M.Str} {n : Nat} (h : parsedIndex P s = some n) :
       rw [Int.emod_eq_of_lt (Int.natCast_nonneg _) (by omega)]
 
 /-- spec 011 FR4, spec 002 FR3 (§7.1.7): ToUint32 of the text of an array index returns the Number of it, as the program's parser finds it. -/
-theorem index_numbers_are_the_steps {P' : Machine.Program} (hP : P'.parser = P.parser) {vs : List (Value M)} {v : Value M} (ha : Shortcut.indexNumber.answer P' cx vs σ = (some v, σ')) :
-    StepsGive P H cx σ n%"ToUint32" vs v σ' := by
+theorem index_numbers_are_the_steps {P' : Machine.Program} (hP : P'.parser = P.parser) {vs : List (Value M)} {v : Value M} (ha : Shortcut.indexNumber.answer P' cx ag vs σ = (some v, σ')) :
+    StepsGive P H cx ag σ n%"ToUint32" vs v σ' := by
   unfold Shortcut.answer at ha
   simp only at ha
   split at ha

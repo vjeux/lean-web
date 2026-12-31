@@ -850,8 +850,8 @@ end
 
 /-- spec 011 FR4, spec 002 FR3 (§15.10): where IsInTailPosition has an answer without its steps, the steps return it, whatever the rules of
 HasCallInTailPosition are: those of ES2026, or of a later text that asks of a list of statements, too, whether it has a declaration with `using`. -/
-theorem tails_are_the_steps {P₀ : Machine.Program} (reads : Reads P₀ P) (has : HasTails P) {cx : List Ref} {vs : List (Value M)} (hv : vs.length = 1) {σ σ' : M.Store}
-    {v : Value M} (ha : Shortcut.tailPosition.answer P₀ cx vs σ = (some v, σ')) : StepsGive P H cx σ n%"IsInTailPosition" vs v σ' := by
+theorem tails_are_the_steps {P₀ : Machine.Program} (reads : Reads P₀ P) (has : HasTails P) {cx : List Ref} {ag : Ref} {vs : List (Value M)} (hv : vs.length = 1) {σ σ' : M.Store}
+    {v : Value M} (ha : Shortcut.tailPosition.answer P₀ cx ag vs σ = (some v, σ')) : StepsGive P H cx ag σ n%"IsInTailPosition" vs v σ' := by
   match vs, hv with
   | [w], _ =>
     cases w with
@@ -860,7 +860,7 @@ theorem tails_are_the_steps {P₀ : Machine.Program} (reads : Reads P₀ P) (has
       split at ha
       · next b hb =>
         cases ha
-        exact ⟨_, has n%"IsInTailPosition" (by decide), rfl, .imp ((tail_is has reads hb).ends _ _) fun w _ ⟨k, e⟩ => by rw [e]; exact .alone rfl k⟩
+        exact ⟨_, has n%"IsInTailPosition" (by decide), rfl, .imp ((tail_is has reads hb).ends _ _ _) fun w _ ⟨k, e⟩ => by rw [e]; exact .alone rfl k⟩
       · cases ha
     | _ => cases ha
 
