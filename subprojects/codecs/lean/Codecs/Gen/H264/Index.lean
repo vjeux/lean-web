@@ -16,7 +16,9 @@ import Codecs.Gen.H264.S9
 import Codecs.Gen.H264.S9_1
 import Codecs.Gen.H264.S9_2
 import Codecs.Gen.H264.S9_3
+import Codecs.Gen.H264.SA_3
 import Codecs.Gen.H264.SB_1
+import Codecs.Gen.H264.SC_4
 import Codecs.Gen.H264.SE_1
 
 /-! # H264, all that it defines -/
@@ -74,7 +76,6 @@ def functions : List Function := [
 
 /-- What the words describe: processes, and functions. -/
 def processes : List Function := [
-  PicOrderCnt,
   rbsp,
   bits_for,
   Clip3,
@@ -95,6 +96,7 @@ def processes : List Function := [
   bits_of_frame_num,
   bits_of_pic_order_cnt_lsb,
   bits_of_slice_group_change_cycle,
+  place_of,
   type_of_slice,
   MbPartPredMode,
   MbTypeOf,
@@ -110,7 +112,17 @@ def processes : List Function := [
   TrailingOnes,
   residual_block,
   decode_macroblock,
+  begin_picture,
+  end_picture,
+  IsTopField,
+  PicOrderCnt,
   NextMbAddress,
+  IsSecondOfShort,
+  mark_current,
+  IsReference,
+  mark_frame,
+  IsFrameMarked,
+  free_index,
   sum_above,
   sum_left,
   fill_block,
@@ -148,6 +160,19 @@ def processes : List Function := [
   ce_level_prefix,
   ce_total_zeros,
   ce_run_before,
+  dpb_size,
+  begin_place,
+  fullness,
+  empty_place,
+  store_missing,
+  empty_unneeded,
+  drop_all,
+  store_current,
+  store_unreferenced,
+  first_needed,
+  bump,
+  make_room,
+  flush,
   process_6_4,
   process_6_4_1,
   process_6_4_2,
@@ -385,7 +410,8 @@ def tables : List Table := [
   BetaOf,
   ThresholdOf1,
   ThresholdOf2,
-  ThresholdOf3]
+  ThresholdOf3,
+  MaxDpbMbsOf]
 
 /-- Every name for a number. -/
 def constants : List Constant := [

@@ -131,6 +131,20 @@ def bits_of_slice_group_change_cycle : Function where
   body := [
     .give (some (.call "bits_for" [.between .plus (.between .over (.paren (.between .minus (.between .plus (.name "PicSizeInMapUnits") (.name "SliceGroupChangeRate")) (.num 1))) (.name "SliceGroupChangeRate")) (.num 1)]))]
 
+/-- H264 7.4.3.3, from its words. -/
+def place_of : Function where
+  name := "place_of"
+  «section» := "7.4.3.3"
+  parameters := ["mark", "number"]
+  body := [
+    .forLoop (.assign (.name "s") .is (.num 0)) (.between .lt (.name "s") (.num 16)) (.step (.after (.name "s") true))
+      (.branch (.choice (.name "field_pic_flag") (.between .or (.between .eq (.at (.at (.name "MarkOf") (.name "s")) (.num 0)) (.name "mark")) (.between .eq (.at (.at (.name "MarkOf") (.name "s")) (.num 1)) (.name "mark"))) (.call "IsFrameMarked" [.name "s", .name "mark"]))
+        (.forLoop (.assign (.name "f") .is (.num 0)) (.between .lt (.name "f") (.num 2)) (.step (.after (.name "f") true))
+          (.branch (.between .and (.between .eq (.at (.at (.name "MarkOf") (.name "s")) (.name "f")) (.name "mark")) (.between .eq (.at (.at (.name "PicNumOf") (.name "s")) (.name "f")) (.name "number")))
+            (.give (some (.between .plus (.between .times (.num 2) (.name "s")) (.name "f")))) .skip)) .skip),
+    .require (.num 0),
+    .give (some (.num 0))]
+
 /-- H264 7.4.5, from its words. -/
 def type_of_slice : Function where
   name := "type_of_slice"

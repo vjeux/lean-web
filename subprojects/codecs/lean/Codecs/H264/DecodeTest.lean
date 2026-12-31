@@ -34,21 +34,20 @@ def pictures_come_out : Bool :=
     && shown "0000012742000ada7d6d00000128ce3c80000001258884affffc3d14fc" == ([[(14, 12), (7, 6), (7, 6)]], some .done)
 #guard pictures_come_out
 
-/-- spec 068 FR9: what is not decoded yet is said by its section, and gives no picture: CABAC, slices of other kinds, groups of slices, fields, separate planes, a slice in three
-parts, a picture that another one stands in for, planes with other depths, pictures that are not in the order in which they are shown, and earlier ones that are not to be shown any more. -/
+/-- spec 068 FR9: what is not decoded yet is said by its section, and gives no picture: CABAC, slices of other kinds, groups of slices, fields, pairs of macroblocks, separate
+planes, a slice in three parts, a picture that another one stands in for, and planes with other depths. -/
 def what_is_missing_is_said : Bool :=
   let is (hex «section» : String) := shown hex == ([], some (.unsupported «section»))
   is "0000012742000ada7900000128ee3c80000001258884affffc3d14fc" "9.3"
     && is "0000012742000ada7900000128ce3c80000001219a02bffff0f453f0" "8.4"
     && is "0000012742000ada7900000128ce3c80000001258a84d7fffe1e8a7e" "8.6"
     && is "0000012742000ada2e4000000128c5f1e4000001258884affffc3d14fc" "8.2.2.1"
-    && is "0000012742000ada648000000128ce3c8000000125888257fffe1e8a7e" "8.2.1"
-    && is "0000012742000ada7900000128ce3c80000001218882bffff0f453f0" "8.2.1"
+    && is "0000012742000ada648000000128ce3c800000012588852bffff0f453f" "C.4.5.1"
+    && is "0000012742000ada6c8000000128ce3c8000000125888257fffe1e8a7e" "6.4.10"
     && is "00000127f4000a93969e4000000128ce3c800000012588812bfffe2e29f8" "8"
     && is "0000012742000ada7900000128ce3c80000001228882bffff0f453f0" "7.3.2.9"
     && is "0000012742000ada7900000128ce3d8000000125888515ffff87a29f80" "7.4.3"
     && is "000001276e000aa52d3c8000000128ce3c80000001258884affffc3d14fc" "7.4.2.1.1"
-    && shown "0000012742000ada2e4000000128ce3c80000001258884affffc3d14fffffe1e8a7e000001258882abffff0f4500021fffff87a280010f80" == ([[(32, 16), (16, 8), (16, 8)]], some (.unsupported "C.4.4"))
 #guard what_is_missing_is_said
 
 /-- spec 068 FR9: a picture is given when each of its macroblocks was there once in it, in whatever order its slices come. When one is missing it is an error, and no picture with something of
@@ -118,5 +117,37 @@ def edges_are_filtered : Bool :=
     && across "0000012742000ada2e4000000128ce029c80000001258884f262f00000012542213c9bc0" == [0x85, 0x84, 0x83, 0x82, 0x81, 0x80, 0x7f, 0x7e]
     && across "0000012742000ada2e4000000128ce029c80000001258884bc98bc0000012542212f26f0" == [0x85, 0x85, 0x85, 0x85, 0x7e, 0x7e, 0x7e, 0x7e]
 #guard edges_are_filtered
+
+
+/-- The first sample of each picture, in the order in which they are shown, and how the stream ended. In these streams each picture is of one color, so that says which one it is. -/
+def order (hex : String) : List Nat × Option (End Error) := match checkedLinked with
+  | .error _ => ([], none)
+  | .ok l =>
+    let (frames, own) := decode l (bytes hex)
+    (frames.map fun f => ((f.planes[0]?.bind (·.samples[0]?)).getD 0).toNat, some own)
+
+/-- spec 068 FR9: pictures come out by their counts and not as they stand in the stream, also where the low bits of a count go around (H.264 §8.2.1.1), and with counts of type 2 as they
+stand there (§8.2.1.3). -/
+def pictures_come_out_by_their_counts : Bool :=
+  -- The stream has 125, 135, 118 and 141, with the low bits 0, 7, 15 and 3 of 16: the third one is before the first by its count, but the first was shown when it began a sequence.
+  order "0000012742000af6f200000128ce3c800000012588840affffc3d7f000000121888babffff0f45fc000001018897d7fffe1e8a3f000001018891d7fffe1e8a1f80" == ([125, 141, 135, 118], some .done)
+    && order "0000012742000adb7900000128ce3c80000001258884affffc3d7f00000121888abffff0f45fc00000010188957fffe1e8a3f0000001218892bffff0f450fc" == ([125, 135, 118, 141], some .done)
+#guard pictures_come_out_by_their_counts
+
+/-- spec 068 FR9: behind a picture that takes all references away its own count is 0, and those behind it count from there (H.264 §8.2.1, §8.2.5.4.5). -/
+def counts_begin_anew_behind_operation_5 : Bool :=
+  order "0000012742000af6f200000128ce3c800000012588840affffc3d7f000000121888b2bffff0f45fc0000012188954daffffc3d147e00000101888a57fffe1e8a1f8000000101888957fffe1e8a03f0" == ([125, 135, 118, 112, 141], some .done)
+#guard counts_begin_anew_behind_operation_5
+
+/-- spec 068 FR9: a picture that begins a sequence can say that those before it, which nobody has seen yet, are not to be shown (H.264 §C.4.4). -/
+def pictures_can_be_dropped : Bool :=
+  shown "0000012742000ada2e4000000128ce3c80000001258884affffc3d14fffffe1e8a7e000001258882abffff0f4500021fffff87a280010f80" == ([[(32, 16), (16, 8), (16, 8)]], some .done)
+#guard pictures_can_be_dropped
+
+/-- spec 068 FR9: a whole picture is given although the unit behind it can't be read: here a slice names a parameter set that isn't there. -/
+def pictures_before_a_wrong_unit_come_out : Bool :=
+  shown "0000012742000ada7900000128ce3c80000001258884affffc3d14fc0000012588" == ([[(16, 16), (8, 8), (8, 8)]], some (.error (.undefined "slice_header")))
+    && shown "0000012742000ada7900000128ce3c80000001258884affffc3d14fc00000125884fffff" == ([[(16, 16), (8, 8), (8, 8)]], some (.error (.undefined "slice_header")))
+#guard pictures_before_a_wrong_unit_come_out
 
 end Codecs.H264.DecodeTest

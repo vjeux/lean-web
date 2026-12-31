@@ -92,7 +92,7 @@ def key : ByteArray := ⟨#[
 
 `Vp9.check` holds a stream to what the text asks of it, and `Vp9.Levels` says what of it is beyond a level (`import Codecs.Vp9.Check`). It gives libvpx's samples for the small streams that we made with libvpx's encoder; libvpx's own test vectors, with frames that change their size, 4:4:4 and more than 8 bits, have not run yet.
 
-**H.264: its headers only.** `Codecs.H264` cuts a byte stream into NAL units and reads the parameter sets and the headers of slices, with every value that the specification infers for what is not there. Pictures come next.
+**H.264: headers and intra pictures.** `Codecs.H264` cuts a byte stream into NAL units and reads the parameter sets and the headers of slices, with every value that the specification infers for what is not there. `H264.decode` gives the pictures of I slices in frames with codes of variable length (CAVLC), behind the deblocking filter and in the order in which they are shown. CABAC, P and B slices, fields and slice groups stop as `unsupported` with the section that is missing.
 
 ```lean
 import Codecs.H264.Check
@@ -171,12 +171,11 @@ def halve : Stmt := .give (some (.choice (.between .gt (.name "n") (.num 1)) (.b
 -- "return n > 1 ? n / 2 : n"
 ```
 
-**Not there yet:** H.264's pictures, every other codec, every container, and color ([spec 068](specs/068-media-codecs/spec.md) has them all).
 **Not there yet:** every other codec, every other container, and color ([spec 068](specs/068-media-codecs/spec.md) has them all).
 
 ## What is where
 
-- [Spec 068](specs/068-media-codecs/spec.md) says what it has to do, and which tests hold it to that. Its [plan](specs/068-media-codecs/plan.md) has the order of the work.
+- [Spec 068](specs/068-media-codecs/spec.md) says what it has to do, and which tests hold it to that. Its [plan](specs/068-media-codecs/plan.md) has the order of the work, and who begins a text of sound or of a container reads [its last part](specs/068-media-codecs/plan.md#before-you-start-on-a-text-of-sound-or-of-a-container) first.
 - `lean/Codecs/` is its library, `Codecs`. It may import `Raster`, `Compression` and `Crypto`, and Lean's own library. `Codecs/Gen/` is generated from the texts. `lean/Mp4/` is a library of its own, `Mp4`, with the boxes of ISO/IEC 14496-12.
 - `crates/` has its Rust tools: `codecs-notation` reads the texts, `codecs-c` the programs in C that some of them have, `boxes` the classes of boxes, and `codecs-tests` has the suites. `cargo xtask conformance codecs/notation` compares everything that the library has of a text with the text, sign by sign; `codecs/av1` and `codecs/vp8` decode the streams of dav1d's test data and of libvpx's test vectors and compare the sums of their samples, and `codecs/vp9` those of `tests/profiles/vp9-bitstream/`.
 

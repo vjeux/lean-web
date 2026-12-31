@@ -349,6 +349,8 @@ static void pictures(void) {
   *wrong = 0;
   context = avcodec_alloc_context3(avcodec_find_decoder(AV_CODEC_ID_H264));
   context->thread_count = 1;
+  /* It waits with a picture for as many as the level allows, as the text does, and doesn't guess how many are out of order. */
+  context->strict_std_compliance = FF_COMPLIANCE_STRICT;
   context->err_recognition = AV_EF_EXPLODE | AV_EF_BITSTREAM | AV_EF_BUFFER | AV_EF_CAREFUL;
   /* What is cut off at the left begins at any sample. */
   context->flags |= AV_CODEC_FLAG_BITEXACT | AV_CODEC_FLAG_UNALIGNED;

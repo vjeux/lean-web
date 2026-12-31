@@ -30,7 +30,7 @@ def notesOf (l : Linked) (before : Arr) (request : Json) : Except String Arr := 
   let stream ← request.get "stream" Json.hex?
   let first := beginning l
   let isOfPictures := (request.field? "pictures").isSome
-  let (d, _) := (units stream).foldl (init := (({ own := { first with own := withNotes l before first.own } } : Decoder), true)) fun (d, isGood) data =>
+  let (d, isGood) := (units stream).foldl (init := (({ own := { first with own := withNotes l before first.own } } : Decoder), true)) fun (d, isGood) data =>
     if !isGood then (d, false)
     else if isOfPictures then
       let (d, _, end_) := decodeUnit l data d
@@ -40,7 +40,7 @@ def notesOf (l : Linked) (before : Arr) (request : Json) : Except String Arr := 
       let (s, left) := unit l data d.own
       ({ d with own := { s with own := withNotes l (l.array noted left) s.own } }, left.signal == .on)
   -- The last picture ends with its stream.
-  return l.array noted (close l d.own.own d.last.isSome).1
+  return l.array noted (finish l d (if isGood then .done else .error (.undefined "picture"))).1.own.own
 
 end H264
 

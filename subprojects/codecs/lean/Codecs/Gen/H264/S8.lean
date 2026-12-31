@@ -32,6 +32,69 @@ def decode_macroblock : Function where
           (.step (.call "process_8_5_4" [])) .skip]) .skip]
 
 /-- H264 8, from its words. -/
+def begin_picture : Function where
+  name := "begin_picture"
+  «section» := "8"
+  parameters := []
+  body := [
+    .branch (.between .eq (.name "PictureCount") (.num 0))
+      (.forLoop (.assign (.name "s") .is (.num 0)) (.between .le (.name "s") (.num 16)) (.step (.after (.name "s") true))
+        (.step (.call "begin_place" [.name "s"]))) .skip,
+    .step (.after (.name "PictureCount") true),
+    .assign (.name "HasOperation5") .is (.num 0),
+    .assign (.name "PairOf") .is (.before .minus (.num 1)),
+    .assign (.name "ReferenceOfPicture") .is (.name "nal_ref_idc"),
+    .assign (.name "IdrFlagOfPicture") .is (.name "IdrPicFlag"),
+    .step (.call "begin_place" [.name "CurrPic"]),
+    .branch (.between .and (.between .ne (.name "frame_num") (.name "PrevRefFrameNum")) (.between .ne (.name "frame_num") (.between .mod (.paren (.between .plus (.name "PrevRefFrameNum") (.num 1))) (.name "MaxFrameNum"))))
+      (.step (.call "process_8_2_5_2" [])) .skip,
+    .step (.call "process_8_2_1" []),
+    .assign (.at (.name "HasTop") (.name "CurrPic")) .is (.num 1),
+    .assign (.at (.name "HasBottom") (.name "CurrPic")) .is (.num 1),
+    .assign (.at (.name "TopOf") (.name "CurrPic")) .is (.name "TopFieldOrderCnt"),
+    .assign (.at (.name "BottomOf") (.name "CurrPic")) .is (.name "BottomFieldOrderCnt")]
+
+/-- H264 8, from its words. -/
+def end_picture : Function where
+  name := "end_picture"
+  «section» := "8"
+  parameters := []
+  body := [
+    .assign (.name "nal_ref_idc") .is (.name "ReferenceOfPicture"),
+    .assign (.name "IdrPicFlag") .is (.name "IdrFlagOfPicture"),
+    .branch (.between .and (.name "IdrPicFlag") (.name "no_output_of_prior_pics_flag"))
+      (.step (.call "drop_all" [])) .skip,
+    .branch (.name "nal_ref_idc")
+      (.block [
+        .step (.call "process_8_2_5" []),
+        .step (.call "process_8_2_5_1" [])]) .skip,
+    .branch (.name "HasOperation5")
+      (.block [
+        .assign (.name "tempPicOrderCnt") .is (.call "PicOrderCnt" [.name "CurrPic"]),
+        .assign (.at (.name "TopOf") (.name "CurrPic")) .is (.between .minus (.at (.name "TopOf") (.name "CurrPic")) (.name "tempPicOrderCnt")),
+        .assign (.at (.name "BottomOf") (.name "CurrPic")) .is (.between .minus (.at (.name "BottomOf") (.name "CurrPic")) (.name "tempPicOrderCnt"))]) .skip,
+    .step (.call "empty_unneeded" []),
+    .branch (.between .or (.name "IdrPicFlag") (.name "HasOperation5"))
+      (.step (.call "flush" [])) .skip,
+    .branch (.name "nal_ref_idc")
+      (.block [
+        .step (.call "make_room" []),
+        .step (.call "store_current" []),
+        .assign (.name "HasGapBehind") .is (.num 0),
+        .assign (.name "FrameNumOfReference") .is (.choice (.name "HasOperation5") (.num 0) (.name "frame_num")),
+        .assign (.name "PrevRefHasOperation5") .is (.name "HasOperation5"),
+        .assign (.name "PrevRefIsBottom") .is (.name "bottom_field_flag"),
+        .assign (.name "PrevRefTopFieldOrderCnt") .is (.at (.name "TopOf") (.name "CurrPic")),
+        .branch (.between .eq (.name "pic_order_cnt_type") (.num 0))
+          (.block [
+            .assign (.name "PrevRefPicOrderCntMsb") .is (.name "PicOrderCntMsb"),
+            .assign (.name "PrevRefPicOrderCntLsb") .is (.name "pic_order_cnt_lsb")]) .skip])
+      (.step (.call "store_unreferenced" [])),
+    .assign (.name "PrevHasOperation5") .is (.name "HasOperation5"),
+    .assign (.name "PrevFrameNum") .is (.choice (.name "HasOperation5") (.num 0) (.name "frame_num")),
+    .assign (.name "PrevFrameNumOffset") .is (.name "FrameNumOffset")]
+
+/-- H264 8, from its words. -/
 def process_8 : Function where
   name := "process_8"
   «section» := "8"
@@ -41,8 +104,6 @@ def process_8 : Function where
     .step (.call "section 8, 4" []),
     .step (.call "section 8, 12" []),
     .step (.call "section 8, 13" []),
-    .step (.call "section 8, 29" []),
-    .step (.call "section 8, 31" []),
     .step (.call "section 8, 44" [])]
 
 end Codecs.H264

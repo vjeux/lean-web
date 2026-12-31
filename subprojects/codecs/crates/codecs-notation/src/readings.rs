@@ -335,7 +335,8 @@ impl Readings {
                 }
                 [
                     "rows",
-                    kind @ ("array" | "names" | "codes" | "places" | "line" | "drawn" | "signs" | "column"),
+                    kind @ ("array" | "names" | "codes" | "places" | "line" | "drawn" | "signs" | "column"
+                    | "levels"),
                     section,
                     tables,
                     name,

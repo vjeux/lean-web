@@ -1181,3 +1181,516 @@ defines 8.7.2.3 19
 means 8.7.2.4 3
   a_p = Abs( p[ 2 ] - p[ 0 ] )
   a_q = Abs( q[ 2 ] - q[ 0 ] )
+
+# The buffer of pictures (8.2.1, 8.2.5, C.4): 16 places for frames, and `CurrPic` is one more, for the picture that is decoded. Of each place is kept whether something is in it, its number
+# for whoever has the samples, whether it is still to be shown, its two order counts, and of each of its fields (0 top, 1 bottom) whether it is a reference: 0 no, 1 short-term, 2 long-term.
+given CurrPic 16
+given PictureCount 0
+given HasOperation5 0
+given FrameNumOfReference 0
+given FrameNumOfGap 0
+given HasGapBehind 0
+given PrevRefHasOperation5 0
+given PrevRefIsBottom 0
+given PrevRefPicOrderCntMsb 0
+given PrevRefPicOrderCntLsb 0
+given PrevRefTopFieldOrderCnt 0
+given PrevHasOperation5 0
+given PrevFrameNumOffset 0
+given PrevFrameNum 0
+given MaxLongTermFrameIdx -1
+given FrameNumOffset 0
+given PicOrderCntMsb 0
+
+reads the current picture is an IDR picture => IdrPicFlag is equal to 1
+reads-at 7.4.3 24 18 #3-10 => IdrPicFlag is equal to 0
+
+# Whether frames that are missing were put behind the last reference picture, for one that is none itself (7.4.3), and the last number of these.
+reads-at 7.4.3 25 77 #2-42 => HasGapBehind is equal to 1
+reads-at 7.4.3 25 77 #49-76 => FrameNumOfGap
+reads-at 7.4.3 26 25 #8-24 => FrameNumOfReference
+
+# The operations of a slice header are kept, for they are done when the picture is there.
+first 7.4.3.3 23 dec_ref_pic_marking
+  OperationCount = 0
+after 7.4.3.3 23 dec_ref_pic_marking memory_management_control_operation
+  OperationOf[ OperationCount ] = memory_management_control_operation
+  OperationCount++
+after 7.4.3.3 23 dec_ref_pic_marking difference_of_pic_nums_minus1
+  DifferenceOf[ OperationCount - 1 ] = difference_of_pic_nums_minus1
+after 7.4.3.3 23 dec_ref_pic_marking long_term_pic_num
+  LongNumberOf[ OperationCount - 1 ] = long_term_pic_num
+after 7.4.3.3 23 dec_ref_pic_marking long_term_frame_idx
+  LongIndexOf[ OperationCount - 1 ] = long_term_frame_idx
+after 7.4.3.3 23 dec_ref_pic_marking max_long_term_frame_idx_plus1
+  LongMostOf[ OperationCount - 1 ] = max_long_term_frame_idx_plus1
+
+# Order counts (8.2.1)
+remarks 8.2.1 3,7
+defines 8.2.1 4-6
+  IsTopField( ) {
+    return field_pic_flag && !bottom_field_flag
+  }
+requires 8.2.1 12
+head 8.2.1 14
+requires 8.2.1 15,24,29
+requires 8.2.1 34,37
+means 8.2.1 8
+  if ( pic_order_cnt_type == 0 )
+    process_8_2_1_1( )
+  else if ( pic_order_cnt_type == 1 )
+    process_8_2_1_2( )
+  else
+    process_8_2_1_3( )
+defines 8.2.1 30-31
+  PicOrderCnt( picX ) {
+    if ( HasTop[ picX ] && HasBottom[ picX ] )
+      return Min( TopOf[ picX ], BottomOf[ picX ] )
+    return HasTop[ picX ] ? TopOf[ picX ] : BottomOf[ picX ]
+  }
+reads-at 8.2.1.1 7 19 #2-14 => PrevRefHasOperation5 is equal to 1
+reads-at 8.2.1.1 8 39 #2-13 => PrevRefIsBottom is equal to 0
+reads-at 8.2.1.1 8 39 #27-38 => PrevRefTopFieldOrderCnt
+reads-at 8.2.1.1 9 29 #3-13 => PrevRefIsBottom is equal to 1
+reads-at 8.2.1.1 10 52 #3-17 => PrevRefHasOperation5 is equal to 0
+reads-at 8.2.1.1 10 52 #25-33 => PrevRefPicOrderCntMsb
+reads-at 8.2.1.1 10 52 #40-51 => PrevRefPicOrderCntLsb
+reads-at 8.2.1.1 13 14 #2-9 => bottom_field_flag is equal to 0
+reads-at 8.2.1.1 15 22 #2-9 => IsTopField( ) is equal to 0
+means 8.2.1.2 4
+  prevFrameNum = PrevFrameNum
+means 8.2.1.3 3
+  prevFrameNum = PrevFrameNum
+reads-at 8.2.1.2 7 21 #2-13 => PrevHasOperation5 is equal to 1
+reads-at 8.2.1.2 8 35 #3-16 => PrevHasOperation5 is equal to 0
+reads-at 8.2.1.2 8 35 #24-34 => PrevFrameNumOffset
+
+# Numbers of pictures (8.2.4.1)
+means 8.2.4.1 3
+  for ( s = 0; s < 16; s++ )
+    if ( IsReference( s ) ) {
+      FrameNum = FrameNumOf[ s ]
+      items( )
+      FrameNumWrapOf[ s ] = FrameNumWrap
+    }
+remarks 8.2.4.1 7-8
+head 8.2.4.1 9
+means 8.2.4.1 12
+  for ( s = 0; s < 16; s++ )
+    if ( IsFrameMarked( s, 1 ) ) {
+      FrameNumWrap = FrameNumWrapOf[ s ]
+      items( )
+      PicNumOf[ s ][ 0 ] = PicNum
+      PicNumOf[ s ][ 1 ] = PicNum
+    }
+means 8.2.4.1 15
+  for ( s = 0; s < 16; s++ )
+    if ( IsFrameMarked( s, 2 ) ) {
+      LongTermFrameIdx = LongTermFrameIdxOf[ s ]
+      items( )
+      PicNumOf[ s ][ 0 ] = LongTermPicNum
+      PicNumOf[ s ][ 1 ] = LongTermPicNum
+    }
+means 8.2.4.1 20
+  for ( s = 0; s < 16; s++ )
+    for ( f = 0; f < 2; f++ )
+      if ( MarkOf[ s ][ f ] == 1 ) {
+        IsSameParity = f == bottom_field_flag
+        FrameNumWrap = FrameNumWrapOf[ s ]
+        items( )
+        PicNumOf[ s ][ f ] = PicNum
+      }
+means 8.2.4.1 26
+  for ( s = 0; s < 16; s++ )
+    for ( f = 0; f < 2; f++ )
+      if ( MarkOf[ s ][ f ] == 2 ) {
+        IsSameParity = f == bottom_field_flag
+        LongTermFrameIdx = LongTermFrameIdxOf[ s ]
+        items( )
+        PicNumOf[ s ][ f ] = LongTermPicNum
+      }
+reads-at 8.2.4.1 22 12 #2-12 => IsSameParity is equal to 1
+reads-at 8.2.4.1 24 15 #3-13 => IsSameParity is equal to 0
+
+# Marks of reference pictures (8.2.5)
+defines 8.2.5 3-7
+  IsSecondOfShort( ) {
+    return PairOf >= 0 && MarkOf[ PairOf ][ !bottom_field_flag ] == 1
+  }
+  mark_current( mark ) {
+    MarkOf[ CurrPic ][ bottom_field_flag ] = mark
+    if ( !field_pic_flag )
+      MarkOf[ CurrPic ][ 1 ] = mark
+  }
+  IsReference( s ) {
+    return MarkOf[ s ][ 0 ] > 0 || MarkOf[ s ][ 1 ] > 0
+  }
+  mark_frame( s, mark ) {
+    MarkOf[ s ][ 0 ] = mark
+    MarkOf[ s ][ 1 ] = mark
+  }
+defines 8.2.5 11
+  IsFrameMarked( s, mark ) {
+    return MarkOf[ s ][ 0 ] == mark && MarkOf[ s ][ 1 ] == mark
+  }
+remarks 8.2.5 8-9
+remarks 8.2.5.1 2-3
+means 8.2.5.1 7
+  for ( s = 0; s < 16; s++ )
+    mark_frame( s, 0 )
+means 8.2.5.1 9
+  if ( long_term_reference_flag == 0 ) {
+    mark_current( 1 )
+    MaxLongTermFrameIdx = -1
+  }
+means 8.2.5.1 10
+  if ( long_term_reference_flag == 1 ) {
+    mark_current( 2 )
+    LongTermFrameIdxOf[ CurrPic ] = 0
+    MaxLongTermFrameIdx = 0
+  }
+means 8.2.5.1 14
+  if ( !IdrPicFlag && MarkOf[ CurrPic ][ bottom_field_flag ] != 2 )
+    mark_current( 1 )
+requires 8.2.5.1 16
+
+# The smallest wrapped number leaves (8.2.5.3).
+reads-at 8.2.5.3 3 62 #2-39 => IsSecondOfShort( ) is equal to 1
+reads-at 8.2.5.3 3 62 #41-61 => MarkOf[ CurrPic ] [ bottom_field_flag ] is set equal to 1
+means 8.2.5.3 5
+  numShortTerm = 0
+  numLongTerm = 0
+  for ( s = 0; s < 16; s++ ) {
+    if ( MarkOf[ s ][ 0 ] == 1 || MarkOf[ s ][ 1 ] == 1 )
+      numShortTerm++
+    if ( MarkOf[ s ][ 0 ] == 2 || MarkOf[ s ][ 1 ] == 2 )
+      numLongTerm++
+  }
+means 8.2.5.3 8
+  if ( numShortTerm + numLongTerm == Max( max_num_ref_frames, 1 ) ) {
+    require( numShortTerm > 0 )
+    least = -1
+    for ( s = 0; s < 16; s++ )
+      if ( MarkOf[ s ][ 0 ] == 1 || MarkOf[ s ][ 1 ] == 1 )
+        if ( least < 0 || FrameNumWrapOf[ s ] < FrameNumWrapOf[ least ] )
+          least = s
+    mark_frame( least, 0 )
+  }
+
+# The operations one after the other (8.2.5.4). One can name a picture that an earlier one has made a long-term one (7.4.3.3, 39), so each finds the numbers as they are then.
+means 8.2.5.4 2
+  for ( n = 0; n < OperationCount; n++ ) {
+    process_8_2_4_1( )
+    memory_management_control_operation = OperationOf[ n ]
+    if ( memory_management_control_operation == 1 ) {
+      difference_of_pic_nums_minus1 = DifferenceOf[ n ]
+      process_8_2_5_4_1( )
+    } else if ( memory_management_control_operation == 2 ) {
+      long_term_pic_num = LongNumberOf[ n ]
+      process_8_2_5_4_2( )
+    } else if ( memory_management_control_operation == 3 ) {
+      difference_of_pic_nums_minus1 = DifferenceOf[ n ]
+      long_term_frame_idx = LongIndexOf[ n ]
+      process_8_2_5_4_3( )
+    } else if ( memory_management_control_operation == 4 ) {
+      max_long_term_frame_idx_plus1 = LongMostOf[ n ]
+      process_8_2_5_4_4( )
+    } else if ( memory_management_control_operation == 5 )
+      process_8_2_5_4_5( )
+    else if ( memory_management_control_operation == 6 ) {
+      long_term_frame_idx = LongIndexOf[ n ]
+      process_8_2_5_4_6( )
+    }
+  }
+remarks 8.2.5.4 6-7
+# Where a picture with this number is; the run ends where the header names one that is not there.
+defines 7.4.3.3 27-29
+  place_of( mark, number ) {
+    for ( s = 0; s < 16; s++ )
+      if ( field_pic_flag ? MarkOf[ s ][ 0 ] == mark || MarkOf[ s ][ 1 ] == mark : IsFrameMarked( s, mark ) )
+        for ( f = 0; f < 2; f++ )
+          if ( MarkOf[ s ][ f ] == mark && PicNumOf[ s ][ f ] == number )
+            return 2 * s + f
+    require( 0 )
+    return 0
+  }
+means 8.2.5.4.1 5
+  if ( field_pic_flag == 0 )
+    mark_frame( place_of( 1, picNumX ) / 2, 0 )
+means 8.2.5.4.1 6
+  if ( field_pic_flag == 1 ) {
+    at = place_of( 1, picNumX )
+    MarkOf[ at / 2 ][ at % 2 ] = 0
+  }
+means 8.2.5.4.2 3
+  if ( field_pic_flag == 0 )
+    mark_frame( place_of( 2, long_term_pic_num ) / 2, 0 )
+means 8.2.5.4.2 4
+  if ( field_pic_flag == 1 ) {
+    at = place_of( 2, long_term_pic_num )
+    MarkOf[ at / 2 ][ at % 2 ] = 0
+  }
+defines 8.2.5.4.3 4
+  free_index( but ) {
+    for ( s = 0; s < 16; s++ )
+      if ( s != but )
+        for ( f = 0; f < 2; f++ )
+          if ( MarkOf[ s ][ f ] == 2 && LongTermFrameIdxOf[ s ] == long_term_frame_idx )
+            MarkOf[ s ][ f ] = 0
+  }
+means 8.2.5.4.3 2
+  picNumX = CurrPicNum - ( difference_of_pic_nums_minus1 + 1 )
+  at = place_of( 1, picNumX )
+  require( !IsMissing[ at / 2 ] && long_term_frame_idx <= MaxLongTermFrameIdx )
+means 8.2.5.4.3 3
+  free_index( at / 2 )
+means 8.2.5.4.3 6
+  if ( field_pic_flag == 0 ) {
+    mark_frame( at / 2, 2 )
+    LongTermFrameIdxOf[ at / 2 ] = long_term_frame_idx
+  }
+means 8.2.5.4.3 7
+  if ( field_pic_flag == 1 ) {
+    MarkOf[ at / 2 ][ at % 2 ] = 2
+    LongTermFrameIdxOf[ at / 2 ] = long_term_frame_idx
+  }
+means 8.2.5.4.4 2
+  for ( s = 0; s < 16; s++ )
+    for ( f = 0; f < 2; f++ )
+      if ( MarkOf[ s ][ f ] == 2 && LongTermFrameIdxOf[ s ] > max_long_term_frame_idx_plus1 - 1 )
+        MarkOf[ s ][ f ] = 0
+means 8.2.5.4.4 4
+  if ( max_long_term_frame_idx_plus1 == 0 )
+    MaxLongTermFrameIdx = -1
+means 8.2.5.4.4 5
+  if ( max_long_term_frame_idx_plus1 > 0 )
+    MaxLongTermFrameIdx = max_long_term_frame_idx_plus1 - 1
+means 8.2.5.4.5 3
+  for ( s = 0; s < 16; s++ )
+    mark_frame( s, 0 )
+  MaxLongTermFrameIdx = -1
+  HasOperation5 = 1
+means 8.2.5.4.6 2
+  require( long_term_frame_idx <= MaxLongTermFrameIdx )
+  free_index( CurrPic )
+means 8.2.5.4.6 4
+  MarkOf[ CurrPic ][ bottom_field_flag ] = 2
+  LongTermFrameIdxOf[ CurrPic ] = long_term_frame_idx
+means 8.2.5.4.6 5
+  if ( field_pic_flag == 0 )
+    mark_frame( CurrPic, 2 )
+remarks 8.2.5.4.6 6
+requires 8.2.5.4.6 7
+
+# Numbers that no picture has (8.2.5.2): a frame without samples takes the place of each.
+means 8.2.5.2 6
+  number = frame_num
+means 8.2.5.2 7
+  UnusedShortTermFrameNum = ( PrevRefFrameNum + 1 ) % MaxFrameNum
+  while ( UnusedShortTermFrameNum != number ) {
+    frame_num = UnusedShortTermFrameNum
+    items( )
+    UnusedShortTermFrameNum = ( UnusedShortTermFrameNum + 1 ) % MaxFrameNum
+  }
+  frame_num = number
+means 8.2.5.2 12
+  store_missing( )
+head 8.2.5.2 15
+requires 8.2.5.2 16,17,18,19
+remarks 8.2.5.2 21
+
+# The buffer itself (C.4). A frame that is missing in a gap has its order counts too, unless they are of type 0, where they'd come from its slices.
+rows levels A.3.1 48 MaxDpbMbsOf 1 4 10
+defines A.3.1 9
+  dpb_size( ) {
+    is1b = level_idc == 11 && constraint_set3_flag && ( profile_idc == 66 || profile_idc == 77 || profile_idc == 88 )
+    level = is1b ? 9 : level_idc
+    most = level <= 62 && MaxDpbMbsOf[ level ] > 0 ? Min( MaxDpbMbsOf[ level ] / ( PicWidthInMbs * FrameHeightInMbs ), 16 ) : 16
+    return Max( Max( most, max_num_ref_frames ), 1 )
+  }
+defines C.4.1 1-7
+  begin_place( s ) {
+    IsUsed[ s ] = 0
+    IsNeeded[ s ] = 0
+    IsMissing[ s ] = 0
+    HasTop[ s ] = 0
+    HasBottom[ s ] = 0
+    FrameNumOf[ s ] = 0
+    FrameNumWrapOf[ s ] = 0
+    LongTermFrameIdxOf[ s ] = 0
+    mark_frame( s, 0 )
+  }
+  fullness( ) {
+    count = 0
+    for ( s = 0; s < 16; s++ )
+      count += IsUsed[ s ]
+    return count
+  }
+  empty_place( ) {
+    for ( s = 0; s < 16; s++ )
+      if ( !IsUsed[ s ] )
+        return s
+    require( 0 )
+    return 0
+  }
+defines C.4.5.3 9-38
+  first_needed( ) {
+    first = -1
+    for ( s = 0; s < 16; s++ )
+      if ( IsUsed[ s ] && IsNeeded[ s ] )
+        if ( first < 0 || PicOrderCnt( s ) < PicOrderCnt( first ) )
+          first = s
+    return first
+  }
+  bump( ) {
+    first = first_needed( )
+    require( first >= 0 )
+    show( NumberOf[ first ] )
+    IsNeeded[ first ] = 0
+    if ( !IsReference( first ) )
+      IsUsed[ first ] = 0
+  }
+  make_room( ) {
+    while ( fullness( ) >= dpb_size( ) )
+      bump( )
+  }
+  flush( ) {
+    while ( first_needed( ) >= 0 )
+      bump( )
+  }
+defines C.4.4 17-31
+  empty_unneeded( ) {
+    for ( s = 0; s < 16; s++ )
+      if ( IsUsed[ s ] && !IsNeeded[ s ] && !IsReference( s ) )
+        IsUsed[ s ] = 0
+  }
+  drop_all( ) {
+    for ( s = 0; s < 16; s++ )
+      IsNeeded[ s ] = 0
+  }
+defines C.4.2 5-12
+  store_missing( ) {
+    if ( pic_order_cnt_type != 0 ) {
+      isField = field_pic_flag
+      isBottom = bottom_field_flag
+      reference = nal_ref_idc
+      first = pic_order_cnt_type == 1 ? delta_pic_order_cnt[ 0 ] : 0
+      second = pic_order_cnt_type == 1 ? delta_pic_order_cnt[ 1 ] : 0
+      field_pic_flag = 0
+      bottom_field_flag = 0
+      nal_ref_idc = 1
+      delta_pic_order_cnt[ 0 ] = 0
+      delta_pic_order_cnt[ 1 ] = 0
+      process_8_2_1( )
+      field_pic_flag = isField
+      bottom_field_flag = isBottom
+      nal_ref_idc = reference
+      delta_pic_order_cnt[ 0 ] = first
+      delta_pic_order_cnt[ 1 ] = second
+    }
+    empty_unneeded( )
+    make_room( )
+    at = empty_place( )
+    begin_place( at )
+    IsUsed[ at ] = 1
+    IsMissing[ at ] = 1
+    HasTop[ at ] = 1
+    HasBottom[ at ] = 1
+    TopOf[ at ] = pic_order_cnt_type != 0 ? TopFieldOrderCnt : 0
+    BottomOf[ at ] = pic_order_cnt_type != 0 ? BottomFieldOrderCnt : 0
+    FrameNumOf[ at ] = frame_num
+    mark_frame( at, 1 )
+    PrevFrameNum = frame_num
+    PrevFrameNumOffset = FrameNumOffset
+    PrevHasOperation5 = 0
+    if ( !ReferenceOfPicture ) {
+      HasGapBehind = 1
+      FrameNumOfGap = frame_num
+    }
+  }
+defines C.4.5.1 1-11
+  store_current( ) {
+    at = empty_place( )
+    IsUsed[ at ] = 1
+    IsNeeded[ at ] = 1
+    IsMissing[ at ] = 0
+    NumberOf[ at ] = PictureCount
+    HasTop[ at ] = HasTop[ CurrPic ]
+    HasBottom[ at ] = HasBottom[ CurrPic ]
+    TopOf[ at ] = TopOf[ CurrPic ]
+    BottomOf[ at ] = BottomOf[ CurrPic ]
+    FrameNumOf[ at ] = HasOperation5 ? 0 : frame_num
+    LongTermFrameIdxOf[ at ] = LongTermFrameIdxOf[ CurrPic ]
+    MarkOf[ at ][ 0 ] = MarkOf[ CurrPic ][ 0 ]
+    MarkOf[ at ][ 1 ] = MarkOf[ CurrPic ][ 1 ]
+  }
+defines C.4.5.2 4-20
+  store_unreferenced( ) {
+    while ( fullness( ) >= dpb_size( ) ) {
+      first = first_needed( )
+      if ( first < 0 || PicOrderCnt( CurrPic ) < PicOrderCnt( first ) ) {
+        show( PictureCount )
+        return 0
+      }
+      bump( )
+    }
+    store_current( )
+    return 1
+  }
+
+# Where a picture begins and where it ends (8, C.4.1). What a unit between its last slice and its end says of itself is of that unit: a parameter set is one that others refer to.
+defines 8 29
+  begin_picture( ) {
+    if ( PictureCount == 0 )
+      for ( s = 0; s <= 16; s++ )
+        begin_place( s )
+    PictureCount++
+    HasOperation5 = 0
+    PairOf = -1
+    ReferenceOfPicture = nal_ref_idc
+    IdrFlagOfPicture = IdrPicFlag
+    begin_place( CurrPic )
+    if ( frame_num != PrevRefFrameNum && frame_num != ( PrevRefFrameNum + 1 ) % MaxFrameNum )
+      process_8_2_5_2( )
+    process_8_2_1( )
+    HasTop[ CurrPic ] = 1
+    HasBottom[ CurrPic ] = 1
+    TopOf[ CurrPic ] = TopFieldOrderCnt
+    BottomOf[ CurrPic ] = BottomFieldOrderCnt
+  }
+defines 8 31
+  end_picture( ) {
+    nal_ref_idc = ReferenceOfPicture
+    IdrPicFlag = IdrFlagOfPicture
+    if ( IdrPicFlag && no_output_of_prior_pics_flag )
+      drop_all( )
+    if ( nal_ref_idc ) {
+      process_8_2_5( )
+      process_8_2_5_1( )
+    }
+    if ( HasOperation5 ) {
+      tempPicOrderCnt = PicOrderCnt( CurrPic )
+      TopOf[ CurrPic ] = TopOf[ CurrPic ] - tempPicOrderCnt
+      BottomOf[ CurrPic ] = BottomOf[ CurrPic ] - tempPicOrderCnt
+    }
+    empty_unneeded( )
+    if ( IdrPicFlag || HasOperation5 )
+      flush( )
+    if ( nal_ref_idc ) {
+      make_room( )
+      store_current( )
+      HasGapBehind = 0
+      FrameNumOfReference = HasOperation5 ? 0 : frame_num
+      PrevRefHasOperation5 = HasOperation5
+      PrevRefIsBottom = bottom_field_flag
+      PrevRefTopFieldOrderCnt = TopOf[ CurrPic ]
+      if ( pic_order_cnt_type == 0 ) {
+        PrevRefPicOrderCntMsb = PicOrderCntMsb
+        PrevRefPicOrderCntLsb = pic_order_cnt_lsb
+      }
+    } else
+      store_unreferenced( )
+    PrevHasOperation5 = HasOperation5
+    PrevFrameNum = HasOperation5 ? 0 : frame_num
+    PrevFrameNumOffset = FrameNumOffset
+  }

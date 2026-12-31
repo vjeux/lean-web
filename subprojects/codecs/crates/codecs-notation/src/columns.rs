@@ -195,6 +195,30 @@ pub fn made(own: &Rows, blocks: &[&Block]) -> Result<Vec<(String, Vec<Expr>)>> {
             ensure!(all.keys().copied().eq(0..all.len() as i64), "a place without a value");
             Ok(vec![(name.clone(), list(&all.into_values().collect::<Vec<_>>()))])
         }
+        // The rows of a table of levels, each at so many times its number; `1b` is the one that its own flag says, and stands at 9.
+        "levels" => {
+            let (at, value) = (column(0)?, column(1)?);
+            let times: i64 = own.rest.get(2).context("how many times its number")?.parse()?;
+            let mut all: BTreeMap<i64, i64> = BTreeMap::new();
+            for row in &rows {
+                let place = match row.get(at).map(|own| own.trim()) {
+                    Some("1b") => 9,
+                    Some(own) => {
+                        let (whole, tenth) = own.split_once('.').unwrap_or((own, "0"));
+                        let (Ok(whole), Ok(tenth)) = (whole.parse::<i64>(), tenth.parse::<i64>()) else {
+                            continue;
+                        };
+                        whole * times + tenth * times / 10
+                    }
+                    None => continue,
+                };
+                let value = cell(row.get(value).context("a short row")?)?.context("no value")?;
+                ensure!(all.insert(place, value).is_none(), "level {place} is there twice");
+            }
+            let last = all.keys().next_back().copied().context("no level")?;
+            let own: Vec<i64> = (0..=last).map(|place| all.get(&place).copied().unwrap_or(-1)).collect();
+            Ok(vec![(name.clone(), list(&own))])
+        }
         "codes" => {
             // Each column of bits is a code of its own, and the node with its number is where that begins.
             let bits = numbers(own.rest.first().context("the columns of the bits")?)?;
@@ -571,6 +595,16 @@ mod tests {
         assert_eq!(of("| place | 2 | 3 |\n| wool | 7 | 8 |\n").unwrap()[0].1, list(&[5, 6, 7, 8]));
         assert!(of("| place | 3 | 4 |\n| wool | 7 | 8 |\n").is_err(), "a place is missing");
         assert!(of("| place | 2 | 3 |\n").is_err(), "the row is missing");
+    }
+
+    /// spec 068 FR9, FR21: a table of levels is an array by ten times their numbers, where `1b` has the place 9 and a number that is no level has none (H.264's Table A-1).
+    #[test]
+    fn levels_stand_at_ten_times_their_numbers() {
+        let one = |source: &str| all_of("levels", "1 2 10", source).map(|own| own[0].1.clone());
+        let own = one("| level | wool |\n| 1 | 5 |\n| 1b | 6 |\n| 1.1 | 7 |\n| 2 | 1 800 |\n").unwrap();
+        assert_eq!((own.len(), &own[8..13], own[20]), (21, &[-1, 6, 5, 7, -1][..], 1800));
+        assert!(one("| level | wool |\n| 1 | 5 |\n| 1.0 | 6 |\n").is_err(), "a level is there twice");
+        assert!(one("| level | wool |\n| 1 | - |\n").is_err(), "a level without a number");
     }
 
     /// spec 068 FR9, FR21: the arrays that a line of `readings.txt` makes of a table have every place once, and a table that says something twice, or leaves a place out, is refused.
