@@ -194,8 +194,8 @@ fn is_another_number_of_months(line: &str, ours: &str, theirs: &str) -> bool {
 }
 
 /// Whether both are the months between two days of the Hebrew calendar where JavaScriptCore counts one too many at times: 222 to 234 months, up to
-/// nineteen years, after which the years of this calendar are as before. It refuses what is left then, and gives the month too many where no days are
-/// asked for.
+/// nineteen years, after which the years of this calendar are as before, or 235 more for each nineteen years more. It refuses what is left then, and
+/// gives the month too many where no days are asked for.
 fn has_a_hebrew_month_too_many(line: &str, ours: &str, theirs: &str) -> bool {
     // A line can have the second day in front of what is between the two.
     let months = |text: &str| -> Option<f64> {
@@ -203,7 +203,7 @@ fn has_a_hebrew_month_too_many(line: &str, ours: &str, theirs: &str) -> bool {
         let months = text.strip_prefix('P').and_then(|rest| rest.split_once('M')).map(|(months, _)| months);
         months.unwrap_or(text).parse().ok()
     };
-    let Some(own) = months(ours).filter(|own| (222.0..235.0).contains(own)) else { return false };
+    let Some(own) = months(ours).filter(|own| (222.0..235.0).contains(&(own % 235.0))) else { return false };
     let is_one_more = ours.ends_with('M') && theirs.ends_with('M') && months(theirs) == Some(own + 1.0);
     with_other_months(line) == Some("hebrew") && (theirs == REFUSED || is_one_more)
 }
@@ -712,6 +712,12 @@ mod tests {
             "day('hebrew', '1903-03-14').until(day('hebrew', '1922-03-14'), { smallestUnit: 'month' })",
             "P234M",
             "P235M",
+            Some("temporal-hebrew-months-of-nineteen-years"),
+        ),
+        (
+            "Temporal.PlainDate.from('2023-07-30[UTC][u-ca=hebrew]').until(Temporal.PlainDate.from('2080-02-29[UTC][u-ca=hebrew]'), { largestUnit: 'months' })",
+            "P699M27D",
+            REFUSED,
             Some("temporal-hebrew-months-of-nineteen-years"),
         ),
         (
