@@ -1088,10 +1088,8 @@ def «AreEqualNodes» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01
-          (.not
-            (.is (.field (.var n%"A") n%"PrimaryInterface")
-              (.field (.var n%"B") n%"PrimaryInterface"))) [.return_ 0x0100 (.lit (.bool false))] [],
+        .if_ 0x01 (.not (.is (.call n%"NodeType" [.var n%"A"]) (.call n%"NodeType" [.var n%"B"])))
+          [.return_ 0x0100 (.lit (.bool false))] [],
         .if_ 0x02
           (.is (.call n%"AreEqualSwitchingOnTheInterface" [.var n%"A", .var n%"B"])
             (.lit (.bool false))) [.return_ 0x0200 (.lit (.bool false))] [],

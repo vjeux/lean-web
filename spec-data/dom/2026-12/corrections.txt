@@ -22,6 +22,13 @@ correction pre-remove-steps-of-an-iterator
   becomes
     perform RunTheNodeIteratorPreRemoveSteps(iterator, node)
 
+correction equal-nodes-of-different-interfaces
+  in concept-node-equals AreEqualNodes
+  step 1
+    if A.[[PrimaryInterface]] is not B.[[PrimaryInterface]] then return false
+  becomes
+    if NodeType(A) is not NodeType(B) then return false
+
 correction names-of-processing-instruction-attributes
   in dom-processinginstruction-setattribute ProcessingInstruction.setAttribute
   step 1

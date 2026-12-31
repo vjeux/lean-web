@@ -187,6 +187,15 @@ Each entry gives: the reference and the clause or API, what the reference does, 
 - **Approval**: vjeux's rule above, Dec 28 2026, as the decisions inbox applied it to the web the same day. Coordinator's decision that it covers this place: Dec 31 2026.
 - **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`.
 
+### Nodes of one type are compared, whatever they implement (DOM §4.4, a node equals a node)
+
+- **The reference**: they are equal only when both "implement the same interfaces", so that no `XMLDocument` equals a `Document`, and no shadow root a document fragment.
+- **Here** ([equal-nodes-of-different-interfaces](docs/spec-issues/equal-nodes-of-different-interfaces.md)): both have the same `nodeType`. The correction is in `spec-data/dom/2026-12/corrections.txt`, and holds in every profile.
+- **Why**: WPT asserts it for a document that `createDocument()` has made and one of `createHTMLDocument()` (`dom/nodes/Node-isEqualNode.html`).
+- **All three browsers** compare the types: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, run on Dec 31 2026.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`, and `equal_nodes` in `lean/Run/InterfacesTest.lean`.
+
 ### An attribute of a processing instruction has a name and a value of XML (DOM §4.13, `setAttribute` and `toggleAttribute`, step 1)
 
 - **The reference**: the Review Draft of December 2026 takes every valid attribute local name, `a$b` and `0` too, and every value.

@@ -83,4 +83,15 @@ def names_of_attributes_in_a_processing_instruction : Bool := isTrueInAWindow "
 
 #guard names_of_attributes_in_a_processing_instruction
 
+/-- spec 020 FR1, spec 002 FR1 (DOM §4.4, a node equals a node, as web-platform-tests asserts it): nodes with one type are compared by what is in them, though the one is an `XMLDocument` and the other a `Document`, or a shadow root and
+a document fragment. A CDATA section is no text, though its interface inherits from `Text`. -/
+def equal_nodes : Bool := isTrueInAWindow "
+  const xml = document.implementation.createDocument(null, ''), plain = new Document(), e = document.createElementNS('urn:x', 'e'), f = xml.createElementNS('urn:x', 'e');
+  const fragment = document.createDocumentFragment(), text = document.createTextNode('a'), section = xml.createCDATASection('a');
+  const before = xml.isEqualNode(plain) && plain.isEqualNode(xml) && e.isEqualNode(f) && !text.isEqualNode(section) && !section.isEqualNode(text) && !fragment.isEqualNode(plain);
+  xml.append(f);
+  before && !xml.isEqualNode(plain) && (plain.append(plain.importNode(f)), xml.isEqualNode(plain))" matches .ok true
+
+#guard equal_nodes
+
 end Run.InterfacesTest
