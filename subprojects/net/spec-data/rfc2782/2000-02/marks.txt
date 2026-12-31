@@ -1,0 +1,211 @@
+# What makes true here what this text says, and what of it needs nothing: a unit, or a part of it by its place there (`5.3/2`), with its mark
+# (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
+Overview_and_rationale/1 reader
+  Currently, one must either know the exact address of a server to contact
+Overview_and_rationale/2 reader
+  The SRV RR allows administrators to use several servers for a single
+Overview_and_rationale/3 reader
+  Clients ask for a specific service/protocol for a specific domain (the
+Overview_and_rationale/4 Net.Dns.addressesOf
+  Note that where this document refers to "address records", it means A
+Applicability_Statement/1 reader
+  In general, it is expected that SRV records will be used by clients for
+Applicability_Statement/2 out it says how standards are to be written
+  Such specification MUST define the symbolic name to be used in the
+Applicability_Statement/3 out it says how standards are to be written
+  It also MUST include security considerations.
+Applicability_Statement/4 out nothing that a browser or Node does reaches it
+  Service SRV records SHOULD NOT be used in the absence of such
+Introductory_example/1 head
+  If a SRV-cognizant LDAP client wants to discover a LDAP server that
+Introductory_example/2 Net.Dns.Srv.question?
+  _ldap._tcp.example.com
+Introductory_example/3 reader
+  as described in [ARM].
+Introductory_example/4 reader
+  The example zone file near the end of this memo contains answering RRs
+Introductory_example/5 reader
+  Note: LDAP is chosen as an example for illustrative purposes only, and
+Introductory_example/6 reader
+  As described in the earlier applicability section, consult the
+The_format_of_the_SRV_RR/1 Net.Dns.Type.service
+  Here is the format of the SRV RR, whose DNS type code is 33:
+The_format_of_the_SRV_RR/2 Net.Dns.Srv.codec, Net.Dns.Srv.question?
+  _Service._Proto.Name TTL Class SRV Priority Weight Port Target
+The_format_of_the_SRV_RR/3 reader
+  (There is an example near the end of this document.)
+The_format_of_the_SRV_RR/4 Net.Dns.Srv.question?
+  Service The symbolic name of the desired service, as defined in Assigned
+The_format_of_the_SRV_RR/5 Net.Dns.Srv.question?
+  An underscore (_) is prepended to the service identifier to avoid
+The_format_of_the_SRV_RR/6 reader
+  Some widely used services, notably POP, don't have a single universal
+The_format_of_the_SRV_RR/7 out nothing that a browser or Node does reaches it
+  If Assigned Numbers names the service indicated, that name is the only
+The_format_of_the_SRV_RR/8 Net.Dns.Name.isSame, Net.Dns.recordsOf
+  The Service is case insensitive.
+The_format_of_the_SRV_RR/9 Net.Dns.Srv.question?
+  Proto The symbolic name of the desired protocol, with an underscore (_)
+The_format_of_the_SRV_RR/10 reader
+  _TCP and _UDP are at present the most useful values for this field,
+The_format_of_the_SRV_RR/11 Net.Dns.Name.isSame, Net.Dns.recordsOf
+  The Proto is case insensitive.
+The_format_of_the_SRV_RR/12 Net.Dns.Srv.question?
+  Name The domain this RR refers to.
+The_format_of_the_SRV_RR/13 reader
+  The SRV RR is unique in that the name one searches for is not this name;
+The_format_of_the_SRV_RR/14 Net.Dns.Record
+  TTL Standard DNS meaning [RFC 1035].
+The_format_of_the_SRV_RR/15 Net.Dns.Record
+  Class Standard DNS meaning [RFC 1035].
+The_format_of_the_SRV_RR/16 Net.Dns.recordsOf, Net.Dns.Class.internet
+  SRV records occur in the IN Class.
+The_format_of_the_SRV_RR/17 Net.Dns.Srv, Net.Dns.Srv.ordered
+  Priority The priority of this target host.
+The_format_of_the_SRV_RR/18 Net.Dns.Srv.ordered, Net.Dns.Srv.byWeight, Net.Dns.Srv.Found.attempts
+  A client MUST attempt to contact the target host with the lowest-numbered
+The_format_of_the_SRV_RR/19 Net.Dns.Srv.codec
+  The range is 0-65535.
+The_format_of_the_SRV_RR/20 Net.Dns.Srv.codec
+  This is a 16 bit unsigned integer in network byte order.
+The_format_of_the_SRV_RR/21 reader
+  Weight A server selection mechanism.
+The_format_of_the_SRV_RR/22 Net.Dns.Srv.select, Net.Dns.Srv.byWeight
+  The weight field specifies a relative weight for entries with the same
+The_format_of_the_SRV_RR/23 Net.Dns.Srv.select, Net.Dns.Srv.byWeight
+  Larger weights SHOULD be given a proportionately higher probability of
+The_format_of_the_SRV_RR/24 Net.Dns.Srv.codec
+  The range of this number is 0-65535.
+The_format_of_the_SRV_RR/25 Net.Dns.Srv.codec
+  This is a 16 bit unsigned integer in network byte order.
+The_format_of_the_SRV_RR/26 out it asks something of authors, and nothing of who reads what they make
+  Domain administrators SHOULD use Weight 0 when there isn't any server
+The_format_of_the_SRV_RR/27 Net.Dns.Srv.arranged, Net.Dns.Srv.select
+  In the presence of records containing weights greater than 0, records
+The_format_of_the_SRV_RR/28 Net.Dns.Srv.byWeight
+  In the absence of a protocol whose specification calls for the use of
+The_format_of_the_SRV_RR/29 Net.Dns.Srv.byWeight
+  The following algorithm SHOULD be used to order the SRV RRs of the same
+The_format_of_the_SRV_RR/30 Net.Dns.Srv.arranged
+  To select a target to be contacted next, arrange all SRV RRs (that have
+The_format_of_the_SRV_RR/31 Net.Dns.Srv.sum, Net.Dns.Srv.select
+  Compute the sum of the weights of those RRs, and with each RR associate
+The_format_of_the_SRV_RR/32 Net.Dns.Srv.select, Net.Dns.Srv.byWeight
+  Then choose a uniform random number between 0 and the sum computed
+The_format_of_the_SRV_RR/33 Net.Dns.Srv.byWeight
+  The target host specified in the selected SRV RR is the next one to be
+The_format_of_the_SRV_RR/34 Net.Dns.Srv.byWeight
+  Remove this SRV RR from the set of the unordered SRV RRs and apply the
+The_format_of_the_SRV_RR/35 Net.Dns.Srv.byWeight
+  Continue the ordering process until there are no unordered SRV RRs.
+The_format_of_the_SRV_RR/36 Net.Dns.Srv.ordered
+  This process is repeated for each Priority.
+The_format_of_the_SRV_RR/37 Net.Dns.Srv.Found.attempts
+  Port The port on this target host of this service.
+The_format_of_the_SRV_RR/38 Net.Dns.Srv.codec
+  The range is 0- 65535.
+The_format_of_the_SRV_RR/39 Net.Dns.Srv.codec
+  This is a 16 bit unsigned integer in network byte order.
+The_format_of_the_SRV_RR/40 reader
+  This is often as specified in Assigned Numbers but need not be.
+The_format_of_the_SRV_RR/41 Net.Dns.Srv.codec
+  Target The domain name of the target host.
+The_format_of_the_SRV_RR/42 out it asks something of authors, and nothing of who reads what they make
+  There MUST be one or more address records for this name, the name MUST
+The_format_of_the_SRV_RR/43 out what a server does is a choice
+  Implementors are urged, but not required, to return the address record(s)
+The_format_of_the_SRV_RR/44 Net.Dns.Srv.codec
+  Unless and until permitted by future standards action, name compression
+The_format_of_the_SRV_RR/45 Net.Dns.Reply.locate?, Net.Dns.Srv.Found
+  A Target of "." means that the service is decidedly not available at this
+Domain_administrator_advice/9 Net.Dns.Reply.locate?
+  Clients for such protocols may use or ignore SRV RRs with Priority higher
+Usage_rules/1 Net.Dns.Reply.locate?
+  A SRV-cognizant client SHOULD use this procedure to locate a list of
+Usage_rules/2 Net.Dns.Srv.question?, Net.Dns.Type.service, Net.Dns.Class.internet
+  Do a lookup for QNAME=_service._protocol.target, QCLASS=IN, QTYPE=SRV.
+Usage_rules/3 Net.Dns.Reply.locate?, Net.Dns.Reply.services?
+  If the reply is NOERROR, ANCOUNT>0 and there is at least one SRV RR which
+Usage_rules/4 Net.Dns.Reply.locate?
+  If there is precisely one SRV RR, and its Target is "."
+Usage_rules/5 Net.Dns.Reply.locate?
+  (the root domain), abort.
+Usage_rules/6 Net.Dns.Reply.services?
+  Else, for all such RR's, build a list of (Priority, Weight, Target)
+Usage_rules/7 Net.Dns.Srv.ordered
+  Sort the list by priority (lowest number first)
+Usage_rules/8 Net.Dns.Srv.ordered
+  Create a new empty list
+Usage_rules/9 Net.Dns.Srv.ordered
+  For each distinct priority level While there are still elements left at
+Usage_rules/10 Net.Dns.Srv.byWeight, Net.Dns.Srv.ordered
+  Select an element as specified above, in the description of Weight in
+Usage_rules/11 Net.Dns.Srv.Found.attempts
+  For each element in the new list
+Usage_rules/12 Net.Dns.Srv.Found.unknown, Net.Dns.Reply.locate?
+  query the DNS for address records for the Target or use any such records
+Usage_rules/13 Net.Dns.Srv.Found.attempts
+  for each address record found, try to connect to the (protocol, address,
+Usage_rules/14 Net.Dns.Reply.locate?
+  else
+Usage_rules/15 Net.Dns.Reply.locate?, Net.Dns.Srv.Found.unknown, Net.Dns.Type.address
+  Do a lookup for QNAME=target, QCLASS=IN, QTYPE=A
+Usage_rules/16 Net.Dns.Srv.Found.attempts
+  for each address record found, try to connect to the (protocol, address,
+Notes/1 Net.Dns.Srv.question?
+  - Port numbers SHOULD NOT be used in place of the symbolic service or
+Notes/2 Net.Dns.Reply.locate?, Net.Dns.Reply
+  - If a truncated response comes back from an SRV query, the rules
+Notes/3 Net.Dns.Reply.services?
+  - A client MUST parse all of the RR's in the reply.
+Notes/4 Net.Dns.Srv.Found.unknown
+  - If the Additional Data section doesn't contain address records for all
+Notes/5 reader
+  (This happens quite often when the address record has shorter TTL than
+Notes/6 reader
+  - Future protocols could be designed to use SRV RR lookups as the means
+Fictional_example/1 reader
+  This example uses fictional service "foobar" as an aid in understanding
+Fictional_example/2 reader
+  If ever service "foobar" is implemented, it is not intended that it will
+Fictional_example/3 head
+  This is (part of) the zone file for example.com, a still-unused domain:
+Fictional_example/4 reader
+  $ORIGIN example.com.
+Fictional_example/5 reader
+  @ SOA server.example.com. root.example.com.
+Fictional_example/6 reader
+  ( 1995032001 3600 3600 604800 86400 ) NS server.example.com.
+Fictional_example/7 reader
+  NS ns1.ip-provider.net.
+Fictional_example/8 reader
+  NS ns2.ip-provider.net.
+Fictional_example/9 Net.Dns.Srv.byWeight
+  ; foobar - use old-slow-box or new-fast-box if either is ; available,
+Fictional_example/10 Net.Dns.Reply.locate?
+  _foobar._tcp SRV 0 1 9 old-slow-box.example.com.
+Fictional_example/11 Net.Dns.Reply.locate?
+  SRV 0 3 9 new-fast-box.example.com.
+Fictional_example/12 Net.Dns.Reply.locate?
+  ; if neither old-slow-box or new-fast-box is up, switch to ; using the
+Fictional_example/13 Net.Dns.Reply.locate?
+  SRV 1 0 9 server.example.com. server A 172.30.79.10 old-slow-box A
+Fictional_example/14 Net.Dns.Reply.locate?
+  *._udp SRV 0 0 0 .
+Fictional_example/15 Net.Dns.Srv.question?, Net.Dns.Srv.Found.unknown
+  In this example, a client of the "foobar" service in the "example.com."
+Fictional_example/16 reader
+  The size of the SRV reply is approximately 365 bytes:
+Fictional_example/17 reader
+  30 bytes general overhead 20 bytes for the query string,
+Fictional_example/18 reader
+  130 bytes for 4 SRV RR's, 20 bytes each plus the lengths of "new-
+Fictional_example/19 reader
+  75 bytes for 3 NS RRs, 15 bytes each plus the lengths of "server",
+Fictional_example/20 reader
+  120 bytes for the 6 address records (assuming IPv4 only) mentioned by the
+IANA_Considerations/1 Net.Dns.Type.service
+  The IANA has assigned RR type value 33 to the SRV RR.
+IANA_Considerations/2 reader
+  No other IANA services are required by this document.
+erratum_8120 Net.Dns.Srv.arranged, Net.Dns.Srv.select

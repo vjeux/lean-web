@@ -6,6 +6,8 @@
   Each node and leaf on the tree corresponds to a resource set (which may
 3.1/3 reader
   The domain system makes no distinctions between the uses of the interior
+3.1/4 Net.Dns.Name.isValid
+  Each node has a label, which is zero to 63 octets in length.
 3.1/5 reader
   Brother nodes may not have the same label, although the same label can be
 3.1/6 reader
@@ -14,10 +16,22 @@
   The domain name of a node is the list of the labels on the path from the
 3.1/8 reader
   By convention, the labels that compose a domain name are printed or read
+3.1/9 Net.Dns.nextLabel, Net.Dns.labels
+  Internally, programs that manipulate domain names should represent them
+3.1/10 Net.Dns.nextLabel, Net.Dns.labels
+  Because all domain names end at the root, which has a null string for a
+3.1/11 Net.Dns.Name.isSame
+  By convention, domain names can be stored with arbitrary case, but domain
+3.1/12 Net.Dns.Name.isSame
+  This means that you are free to create a node with label "A" or a node
+3.1/13 Net.Dns.Name.codec, Net.Dns.Name.read_write
+  When you receive a domain name or label, you should preserve its case.
 3.1/14 reader
   The rationale for this choice is that we may someday need to add full
-3.1/15 reader
+3.1/15 Net.Dns.Name.write, Net.Dns.Name.read?
   When a user needs to type a domain name, the length of each label is
+3.1/16 Net.Dns.Name.write
+  Since a complete domain name ends with the root label, this leads to a
 3.1/17 head
   We use this property to distinguish between:
 3.1/18 reader
@@ -34,6 +48,8 @@
   Relative names appear mostly at the user interface, where their
 3.1/24 reader
   The most common interpretation uses the root "." as either the single
+3.1/25 Net.Dns.Name.isValid
+  To simplify implementations, the total number of octets that represent a
 3.1/26 reader
   A domain is identified by a domain name, and consists of that part of the
 3.1/27 reader
@@ -176,6 +192,8 @@
   Most of these systems have a notion that one of the equivalent set of
 3.6.2/5 reader
   The domain system provides such a feature using the canonical name
+3.6.2/6 Net.Dns.canonical?
+  A CNAME RR identifies its owner name as an alias, and specifies the
 3.6.2/7 out what a server does is a choice
   If a CNAME RR is present at a node, no other data should be present; this
 3.6.2/8 reader
@@ -204,6 +222,8 @@
   52.0.0.10.IN-ADDR.ARPA IN PTR C.ISI.EDU
 3.6.2/21 reader
   rather than pointing at USC-ISIC.ARPA.
+3.6.2/22 Net.Dns.canonical?
+  Of course, by the robustness principle, domain software should not fail
 3.7/1 reader
   Queries are messages which may be sent to a name server to provoke a
 3.7/2 reader

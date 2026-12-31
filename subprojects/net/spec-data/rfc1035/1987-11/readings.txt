@@ -1,5 +1,6 @@
-# The marks that a second agent has read (`marks.txt`): the unit or its part, the number of the words, the mark and the Lean that it named then,
-# and the lane of the reader. `cargo xtask coverage --sign <text> --by <lane> …` writes it. When a number changes, it has to be read again.
+# What a second agent has read, a mark (`marks.txt`) or the Lean beside the comments that account for a sentence: the unit or its part, the number of
+# the words, the mark and the Lean, and the lane of the reader. `cargo xtask coverage --sign <text> --by <lane> …` writes it. When a number changes, it
+# has to be read again.
 2.3.1/1 3c77519cf3db5a17 compression-unicode
 2.3.1/17 ddf1712974af3704 compression-unicode
 2.3.1/2 95ee2bb3b02b84ce compression-unicode
@@ -15,20 +16,32 @@
 2.3.2/3 a202c9f610eed345 compression-unicode
 2.3.2/6 e26fad5ce0785406 compression-unicode
 2.3.2/7 12f125ab771e158f compression-unicode
+2.3.3/1 38cc20cd1cffde10 crypto
 2.3.3/10 b8b1d7f52a48ec7a compression-unicode
 2.3.3/11 c77766ca2d0c40d2 compression-unicode
 2.3.3/12 a91ac6eb9c59ea9a compression-unicode
 2.3.3/2 d805a0c7fcd6cc5a compression-unicode
 2.3.3/3 1ddb9748f7f1d370 compression-unicode
+2.3.3/4 e3c9f0f959cb6c5f crypto
 2.3.3/5 2d7c30a854a29981 compression-unicode
 2.3.3/6 dab185e9951bb7bf compression-unicode
+2.3.3/7 53b0dcdb76542adb crypto
 2.3.3/8 fd42142d4adb370e compression-unicode
 2.3.3/9 645638fcfa8ee6d5 compression-unicode
 2.3.4/1 43b74362821b0fea compression-unicode
 2.3.4/2 28ef4ce2c38bbf84 compression-unicode
 2.3.4/3 194efaec91ce11e8 compression-unicode
+2.3.4/4 6ba6c3cdbcc3b4e8 crypto
+2.3.4/5 dffdf4542a9f0382 crypto
 2.3/1 633649231557485f compression-unicode
+3.1/1 6450d208231fd995 crypto
+3.1/2 ccb16cce529eb2c0 crypto
+3.1/3 424c98aee422e950 crypto
+3.1/4 2ff10fea83c366ac crypto
+3.1/5 6ccfbe0cbff0cbaf crypto
 3.1/6 17b5ed53424a1cdd compression-unicode
+3.1/7 7dc9a0836fe48817 crypto
+3.1/8 af443e613bf72662 crypto
 3.2.1/1 a1509bf7a2d9218e compression-unicode
 3.2.1/10 db696fbec246d205 compression-unicode
 3.2.1/13 66f770759d1043db compression-unicode
@@ -146,8 +159,11 @@
 4.1.1/14 67dfcfa5a7d3eb6a compression-unicode
 4.1.1/15 c1f4fa9a55644bbc compression-unicode
 4.1.1/16 eb1feaf39930b654 compression-unicode
+4.1.1/2 a5248b457a94d0d3 crypto
 4.1.1/20 b94301fabc5b60ab compression-unicode
 4.1.1/25 4c261d2c168d16f8 compression-unicode
+4.1.1/26 89563ecde2147fe7 crypto
+4.1.1/3 68ea696616d8c45a crypto
 4.1.1/32 e52876fc57a975ff compression-unicode
 4.1.1/33 4e5e2c72dfb14944 compression-unicode
 4.1.1/9 e6bcf89fcc5aeb26 compression-unicode

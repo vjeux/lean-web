@@ -405,7 +405,11 @@ fn is_about_the_text(section: &Section, rfc: &Rfc) -> bool {
     let is_named = ABOUT_THE_TEXT.contains(&own.as_str())
         || own.starts_with("changes from")
         || own.starts_with("changes since");
-    let has_no_number = section.number.is_none() && !is_data(section, rfc) && !own.starts_with("appendix");
+    // Where others have one. In a text without any, a section is not apart for that.
+    let has_no_number = section.number.is_none()
+        && rfc.sections.iter().any(|section| section.number.is_some())
+        && !is_data(section, rfc)
+        && !own.starts_with("appendix");
     is_named || discusses || has_no_number
 }
 

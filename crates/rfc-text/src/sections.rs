@@ -264,7 +264,8 @@ impl Rfc {
             }
         }
         let (mut found, mut missing) = if entries.is_empty() {
-            (by_numbers(&lines, &headings), vec![])
+            let found = by_numbers(&lines, &headings);
+            (if found.is_empty() { by_titles(&lines, &headings) } else { found }, vec![])
         } else {
             by_contents(&entries, &headings, &lines, list.end)
         };
@@ -452,6 +453,21 @@ fn by_numbers(lines: &[String], headings: &[Heading]) -> Vec<Place> {
     found
 }
 
+/// The headings of a text in which none has a number, RFC 2782 for one: each line that stands alone at the margin, from the first one that every such text has on. What stands before that is the title of
+/// the text and who wrote it. A text that has a number at the margin is none of these, for then its headings were not found.
+fn by_titles(lines: &[String], headings: &[Heading]) -> Vec<Place> {
+    if headings.iter().any(|heading| heading.is_apart && indentation(&lines[heading.at]) == 0) {
+        return vec![];
+    }
+    let is_empty = |i: usize| lines.get(i).is_none_or(String::is_empty);
+    let is_heading = |i: &usize| {
+        !is_empty(*i) && *i > 0 && is_empty(i - 1) && is_empty(i + 1) && indentation(&lines[*i]) == 0
+    };
+    let all = (0..lines.len()).filter(is_heading).skip_while(|i| !is_back(&lines[*i]));
+    all.map(|at| Place { at, number: None, title: lines[at].trim().trim_end_matches(':').to_string() })
+        .collect()
+}
+
 /// The headings that have another title than the table of contents gives them.
 fn renamed(entries: &[Entry], found: &[Place]) -> Vec<(String, String)> {
     let mut all = Vec::new();
@@ -619,5 +635,45 @@ Appendix -- Sample Code
             rfc.sections[0].paragraphs[0].text(),
             "1. MUST   This word means that\n   it is required."
         );
+    }
+
+    /// spec 004 FR25: where no heading has a number, each is a line alone at the margin, and its title is its name. The first lines of the text are none, and where a heading has a number that does not fit, nothing is
+    /// taken for one.
+    #[test]
+    fn sections_are_found_by_their_titles() {
+        let text = "\
+Network Working Group                          A. Author
+
+Request for Comments: 1
+
+       A Text
+
+Status of this Memo
+
+   It is one.
+
+The format of it
+
+   Words, and
+
+   1. a list.
+
+and a line that goes on
+   in the next one.
+
+Notes:
+
+   - One.
+
+   An example
+
+References
+
+   None.
+";
+        assert_eq!(names(text), "Status of this Memo, The format of it, Notes, References");
+        let rfc = Rfc::read(text);
+        assert_eq!(rfc.section("The format of it").unwrap().paragraphs.len(), 3);
+        assert_eq!(names(&text.replace("Notes:", "2. Notes")), "Status of this Memo, References");
     }
 }

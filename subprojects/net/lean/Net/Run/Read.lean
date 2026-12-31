@@ -58,9 +58,10 @@ def ofParameters (own : List Parameter) : Json :=
 
 def ofUri (own : Uri) : Json := .ofBytes own.write
 
-/-- The name of a value without arguments, or of the first word of one that has some. -/
+/-- The name of a value without arguments, or of the first word of one that has some. What is long is shown in several lines, and then the
+end of one stands behind that word. -/
 def nameOf {α : Type} [Repr α] (own : α) : String :=
-  let word := ((toString (repr own)).splitOn " ").headD ""
+  let word := ((toString (repr own)).takeWhile (!·.isWhitespace)).toString
   ((word.replace "(" "").splitOn ".").getLastD word
 
 def named {α : Type} [Repr α] (own : α) : Json := .str (nameOf own)

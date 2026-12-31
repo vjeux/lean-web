@@ -8158,6 +8158,36 @@ files = { "rfc5746.txt" = "https://www.rfc-editor.org/rfc/rfc5746.txt" }
 hash = "sha256:39557baf742ebd0e5333822482c19f5a8fbfd8d9f72892cb5c0b3d72d16ff569"
 license = """IETF Trust's Legal Provisions, with Simplified BSD for code (its section "Copyright Notice")"""
 
+[rfc2181]
+title = "RFC 2181, Clarifications to the DNS Specification"
+used-by = ["coverage"]
+latest = { fixed = "an RFC does not change" }
+
+[rfc2181.versions.1997-07]
+files = { "rfc2181.txt" = "https://www.rfc-editor.org/rfc/rfc2181.txt" }
+hash = "sha256:5d59a10894a62c8850b519a49be0b26217ec6b7636a295d28058428e02c41ac6"
+license = 'distribution is unlimited ("Status of This Memo")'
+
+[rfc4343]
+title = "RFC 4343, Domain Name System (DNS) Case Insensitivity Clarification"
+used-by = ["coverage"]
+latest = { fixed = "an RFC does not change" }
+
+[rfc4343.versions.2006-01]
+files = { "rfc4343.txt" = "https://www.rfc-editor.org/rfc/rfc4343.txt" }
+hash = "sha256:57becef499f6178021adf95c7218820a242ac35caaf923443633199cdba4f7da"
+license = """BCP 78's, which permits copying it and implementing it ("Full Copyright Statement")"""
+
+[rfc2782]
+title = "RFC 2782, A DNS RR for specifying the location of services (DNS SRV)"
+used-by = ["coverage"]
+latest = { fixed = "an RFC does not change" }
+
+[rfc2782.versions.2000-02]
+files = { "rfc2782.txt" = "https://www.rfc-editor.org/rfc/rfc2782.txt" }
+hash = "sha256:3b127429868d06f64a8e0d1b40ad6155368d4e0e80f32b2fe0112550c1baa844"
+license = "the Internet Society's, which permits copying it and implementing it (\"Full Copyright Statement\")"
+
 [rfc3403]
 title = "RFC 3403, Dynamic Delegation Discovery System (DDDS) Part Three: The Domain Name System (DNS) Database"
 used-by = ["coverage"]

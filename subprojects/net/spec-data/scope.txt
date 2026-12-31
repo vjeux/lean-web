@@ -80,9 +80,16 @@ rfc1034 without 4: only a server or an intermediary does it
 rfc1035 without 2.1, 2.2, 9: it only introduces, compares or registers
 rfc1035 without 5, 6: only a server or an intermediary does it
 rfc1035 without 3.6, 8: people do it: new types, and mail
+rfc2181 without 1, 2, 12: it only introduces, compares or registers
+rfc2181 without 4.1, 4.2, 5.1, 5.4/1-7, 5.4.1/1-14, 5.4.1/17-29, 5.5, 6: only a server or an intermediary does it
+rfc2181 without 5.3: nothing that a browser or Node does reaches it: DNS Security, in its first form
 rfc2308 without Abstract, 9, 10, 11: it only introduces, compares or registers
 rfc2308 without 3: only a server or an intermediary does it
+rfc2782 without Abstract, Definitions, The "Weight" field, The Port number, Changes from RFC 2052, Security Considerations: it only introduces, compares or registers
+rfc2782 without Domain administrator advice/1-8, Domain administrator advice/10-14: people do it: what a domain says of its servers
 rfc3596 without 1, 5, A: it only introduces, compares or registers
+rfc4343 without 1, 6: it only introduces, compares or registers
+rfc4343 without 4.2: only a server or an intermediary does it
 rfc6724 without 1.1, 10.1, 10.3, 10.4, 10.5, 10.6, 10.7, B: it only introduces, compares or registers
 rfc6724 without 4, 5, 7: nothing that a browser or Node does reaches it: the operating system picks the address that one sends from
 rfc6761 without Abstract, 1, 3, 4, 5, 8: it only introduces, compares or registers

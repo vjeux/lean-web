@@ -1,5 +1,6 @@
 import Net.Run.Client
 import Net.Run.Connections
+import Net.Run.Dns
 import Net.Run.Named
 import Net.Run.Secured
 import Net.Run.Tls
@@ -13,6 +14,7 @@ import Net.Run.Tls
 - what a client does, and a cache that lasts from one line to the next: `Net.Run.Client`;
 - a connection of HTTP/1.1 or HTTP/2, or messages of the first, which last until the next one: `Net.Run.Connections`;
 - a connection of TLS, which has its own lines, `Net.Run.Tls`, and what else TLS has, `Net.Run.Secured`;
+- names of domains, and which servers have a service: `Net.Run.Dns`;
 - every structure, rule, table and range of codes by the name that its text gives it: `Net.Run.Named`.
 
 So a program that is asked for a TLS connection has a `connect`, and one for HTTP an `http1`, `messages` or `http2`; `over` hands what comes
@@ -32,7 +34,7 @@ structure All where
   isHttp : Bool := false
 
 /-- The questions that have an answer by themselves. -/
-def alone : List (String × (Json → Answer)) := readings ++ meanings ++ contents ++ decisions ++ byName ++ ofTls
+def alone : List (String × (Json → Answer)) := readings ++ meanings ++ contents ++ decisions ++ ofNames ++ byName ++ ofTls
 
 /-- The answer to a line, and what lasts. -/
 def respondAll (own : All) (r : Json) : Except String (IO (Json × All)) := do

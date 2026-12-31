@@ -45,7 +45,8 @@ pub fn coverage(inputs: &[(String, PathBuf)], tree: &Tree) -> Result<Vec<Counted
         let rfc = Rfc::read(&text);
         let missing: Vec<&str> = rfc.missing.iter().map(|entry| entry.title.as_str()).collect();
         ensure!(missing.is_empty(), "{name}: the table of contents has what the text has not: {missing:?}");
-        ensure!(rfc.sections.iter().any(|section| section.number.is_some()), "{name} has no sections");
+        let is_one = |section: &Section| section.number.is_some() || !units::is_apart(section);
+        ensure!(rfc.sections.iter().any(is_one), "{name} has no sections");
         let units = units::units(&Text { name, cited: &cited, text: &text }, &errata, tree);
         Ok(Counted { text: name.clone(), cited, file: file(name), units })
     });
