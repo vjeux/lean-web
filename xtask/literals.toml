@@ -72,6 +72,7 @@
 "TypeOfKind" = "our name for a helper of Web IDL, section 2.13.32: the first of some types that is of a kind"
 "UTF8Decode" = "our name for an algorithm of the Encoding Standard"
 "wrong arguments" = "of an error message of our own, about a line of a file of choices"
+"}))\n                            " = "RFC 9881, 6: the braces and spaces between two components of a type, as `asn1-gen` reads them from the text"
 
 # Of fonts (spec 064).
 "AttachList" = "a structure on OpenType's page about `GDEF`"

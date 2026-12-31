@@ -70,20 +70,560 @@
   This is done by using both the module name (as specified in the IMPORT
 1.1/13 reader
   For example, in the module for RFC 5280:
+1.1/14 reader
+  PublicKeys FROM PKIXAlgs-2008 { 1 3 6 1 5 5 7 0 995 } PublicKeys FROM
+1.1/15 Crypto.Pieces.Rfc5912.section_1_1
+  PublicKeyAlgorithms PUBLIC-KEY ::= { PKIXAlgs-2008.PublicKeys, ...,
 2/1 reader
   This section contains a module that is imported by many other modules in
 2/2 reader
   This module does not come from any existing RFC.
+2/5 reader
+  -- ATTRIBUTE --
+2/6 reader
+  -- Describe the set of data associated with an attribute of some type --
+2/8 reader
+  -- Currently we are using two different prefixes for attributes. --
+2/9 reader
+  -- at- for certificate attributes -- aa- for CMS attributes --
+2/11 reader
+  -- Specification of MATCHING-RULE information object class --
+2/13 reader
+  -- AttributeSet --
+2/14 reader
+  -- Used when a set of attributes is to occur. --
+2/15 reader
+  -- type contains the identifier of the attribute -- values contains a set
+2/16 reader
+  -- The parameter contains the set of objects describing -- those
+2/18 reader
+  -- SingleAttribute --
+2/19 reader
+  -- Used for a single valued attribute --
+2/20 reader
+  -- The parameter contains the set of objects describing the -- attributes
+2/22 reader
+  -- EXTENSION --
+2/23 reader
+  -- This class definition is used to describe the association of -- object
+2/24 reader
+  -- All extensions are prefixed with ext- --
+2/27 reader
+  -- Extensions --
+2/28 reader
+  -- Used for a sequence of extensions. --
+2/29 reader
+  -- The parameter contains the set of legal extensions that can -- occur
+2/31 reader
+  -- Extension --
+2/32 reader
+  -- Used for a single extension --
+2/33 reader
+  -- The parameter contains the set of legal extensions that can -- occur
+2/34 reader
+  -- The restriction on the critical field has been commented out -- the
+2/37 reader
+  -- Security Category --
+2/38 reader
+  -- Security categories are used both for specifying clearances and -- for
 3/1 reader
   This section contains a module that is imported by many other modules in
 3/2 reader
   Note that this module is also given in [RFC5911].
 3/3 reader
   This module does not come from any existing RFC.
+3/7 reader
+  -- Suggested prefixes for algorithm objects are: --
+3/8 reader
+  -- mda- Message Digest Algorithms -- sa- Signature Algorithms -- kta- Key
+3/10 reader
+  -- DIGEST-ALGORITHM --
+3/11 reader
+  -- Describes the basic information for ASN.1 and a digest -- algorithm.
+3/12 reader
+  -- &id - contains the OID identifying the digest algorithm -- &Params -
+3/13 reader
+  -- Additional information such as the length of the hash could have --
+3/14 reader
+  -- Example: -- mda-sha1 DIGEST-ALGORITHM ::= { -- IDENTIFIER id-sha1 --
+3/17 reader
+  -- SIGNATURE-ALGORITHM --
+3/18 reader
+  -- Describes the basic properties of a signature algorithm --
+3/19 reader
+  -- &id - contains the OID identifying the signature algorithm -- &Value -
+3/20 reader
+  -- Example: -- sig-RSA-PSS SIGNATURE-ALGORITHM ::= { -- IDENTIFIER
+3/22 reader
+  -- PUBLIC-KEY --
+3/23 reader
+  -- Describes the basic properties of a public key --
+3/25 reader
+  -- Example: -- pk-rsa-pss PUBLIC-KEY ::= { -- IDENTIFIER id-RSASSA-PSS --
+3/27 reader
+  -- KEY-TRANSPORT --
+3/28 reader
+  -- Describes the basic properties of a key transport algorithm --
+3/29 reader
+  -- &id - contains the OID identifying the key transport algorithm --
+3/30 reader
+  -- &paramPresence - parameter presence requirement -- &PublicKeySet -
+3/31 reader
+  -- Example: -- kta-rsaTransport KEY-TRANSPORT ::= { -- IDENTIFIER &id --
+3/33 reader
+  -- KEY-AGREE --
+3/34 reader
+  -- Describes the basic properties of a key agreement algorithm --
+3/35 reader
+  -- &id - contains the OID identifying the key agreement algorithm --
+3/36 reader
+  -- Example: -- kaa-dh-static-ephemeral KEY-AGREE ::= { -- IDENTIFIER
+3/39 reader
+  -- KEY-WRAP --
+3/40 reader
+  -- Describes the basic properties of a key wrap algorithm --
+3/41 reader
+  -- &id - contains the OID identifying the key wrap algorithm -- &Params -
+3/42 reader
+  -- Example: -- kwa-cms3DESwrap KEY-WRAP ::= { -- IDENTIFIER
+3/44 reader
+  -- KEY-DERIVATION --
+3/45 reader
+  -- Describes the basic properties of a key derivation algorithm --
+3/46 reader
+  -- &id - contains the OID identifying the key derivation algorithm --
+3/47 reader
+  -- Example: -- kda-pbkdf2 KEY-DERIVATION ::= { -- IDENTIFIER id-PBKDF2 --
+3/49 reader
+  -- MAC-ALGORITHM --
+3/50 reader
+  -- Describes the basic properties of a message -- authentication code
+3/51 reader
+  -- &id - contains the OID identifying the MAC algorithm -- &Params - if
+3/53 reader
+  -- Example: -- maca-hmac-sha1 MAC-ALGORITHM ::= { -- IDENTIFIER hMAC-SHA1
+3/54 reader
+  -- PARAMS TYPE NULL ARE preferredAbsent -- IS KEYED MAC TRUE --
+3/56 reader
+  -- CONTENT-ENCRYPTION --
+3/57 reader
+  -- Describes the basic properties of a content encryption -- algorithm --
+3/58 reader
+  -- &id - contains the OID identifying the content -- encryption algorithm
+3/59 reader
+  -- Example: -- cea-3DES-cbc CONTENT-ENCRYPTION ::= { -- IDENTIFIER
+3/61 reader
+  -- ALGORITHM --
+3/62 reader
+  -- Describes a generic algorithm identifier --
+3/63 reader
+  -- &id - contains the OID identifying the algorithm -- &Params - if
+3/66 reader
+  -- AlgorithmIdentifier --
+3/67 reader
+  -- Provides the generic structure that is used to encode algorithm --
+3/69 reader
+  -- The object class ALGORITHM can be used for generic unspecified --
+3/70 reader
+  -- Example:
+3/71 reader
+  -- SignatureAlgorithmIdentifier ::= --
+3/73 reader
+  -- S/MIME Capabilities --
+3/74 reader
+  -- We have moved the SMIME-CAPS from the module for RFC 3851 to here --
+3/75 reader
+  -- This class is used to represent an S/MIME capability. S/MIME --
+3/76 reader
+  -- cap-RC2CBC SMIME-CAPS ::= { -- TYPE INTEGER ( 40 | 128 ) IDENTIFIED BY
+3/77 reader
+  -- where 40 and 128 represent the RC2 key length in number of bits. --
+3/78 reader
+  -- Another example where information needs to be shown is for -- RSA-OAEP
+3/79 reader
+  -- SMIME-CAP --
+3/80 reader
+  -- This class is used to associate the type that describes the --
+3/82 reader
+  -- -- Generic type - this is used for defining values. --
+3/83 reader
+  -- Define a single S/MIME capability encoding
+3/85 reader
+  -- Define a sequence of S/MIME capability values
+4/33 reader
+  -- Request Extensions
+4/35 reader
+  -- Response Extensions
+4/37 reader
+  -- Object Identifiers
 6/1 reader
   Note that this module also contains information from RFC 5480 [RFC5480].
+6/6 reader
+  -- -- Public Key (pk-) Algorithms --
+6/8 reader
+  -- -- Signature Algorithms (sa-) --
+6/10 reader
+  -- -- S/MIME CAPS for algorithms in this document -- -- For all of the
+6/11 reader
+  --
+6/13 reader
+  -- RSA PK Algorithm, Parameters, and Keys
+6/17 reader
+  -- DSA PK Algorithm, Parameters, and Keys
+6/22 reader
+  -- Diffie-Hellman PK Algorithm, Parameters, and Keys
+6/28 reader
+  -- KEA PK Algorithm and Parameters
+6/31 reader
+  -- Elliptic Curve (EC) Signatures: Unrestricted Algorithms -- (Section
+6/32 reader
+  -- EC Unrestricted Algorithm ID -- -- this is used for ECDSA
+6/36 reader
+  -- Elliptic Curve (EC) Signatures: Restricted Algorithms -- (Section
+6/37 reader
+  -- EC Diffie-Hellman Algorithm ID
+6/40 reader
+  -- EC Menezes-Qu-Vanstone Algorithm ID
+6/42 reader
+  -- Parameters and Keys for both Restricted and Unrestricted EC
+6/45 reader
+  -- If you need to be able to decode ANSI X.9 parameter structures, --
+6/46 reader
+  -- Sec 2.1.1.1 Named Curve
+6/49 reader
+  -- Note in [X9.62] the curves are referred to as 'ansiX9' as -- opposed
+6/50 reader
+  -- Note that in [PKI-ALG] the secp192r1 curve was referred to as --
+6/51 reader
+  -- Note that [FIPS186-3] refers to secp192r1 as P-192, -- secp224r1 as
+6/70 reader
+  -- RSA with MD-5
+6/73 reader
+  -- RSA with SHA-1
+6/76 reader
+  -- DSA with SHA-1
+6/79 reader
+  -- DSA with SHA-224
+6/82 reader
+  -- DSA with SHA-256
+6/85 reader
+  -- ECDSA with SHA-1
+6/89 reader
+  -- ECDSA with SHA-224
+6/92 reader
+  -- ECDSA with SHA-256
+6/95 reader
+  -- ECDSA with SHA-384
+6/99 reader
+  -- -- Signature Values --
+6/100 reader
+  -- DSA
+6/102 reader
+  -- ECDSA
+6/104 reader
+  -- -- Message Digest Algorithms (mda-) --
+6/107 reader
+  -- MD-5
+6/110 reader
+  -- SHA-1
+7/7 reader
+  -- Definition extracted from X.509-1997 [X.509-97], but -- different type
+8/4 reader
+  -- ============================ -- Object Set exports --
+8/5 reader
+  -- Define top-level symbols with all of the objects defined for -- export
+8/7 reader
+  -- ============================= -- Algorithm Objects --
+8/8 reader
+  -- -- Public key object for PSS signatures --
+8/10 reader
+  -- -- Signature algorithm definition for PSS signatures --
+8/12 reader
+  -- -- Signature algorithm definitions for PKCS v1.5 signatures --
+8/17 reader
+  -- -- Public key definition for OAEP encryption --
+8/19 reader
+  -- -- Key transport key lock definition for OAEP encryption --
+8/23 reader
+  -- rsaEncryption OBJECT IDENTIFIER ::= { pkcs-1 1 }
+8/33 reader
+  -- -- id-sha1 is imported from RFC 3279. Additionally, the v1.5 --
+8/40 reader
+  -- ============= -- Constants -- =============
+8/44 reader
+  -- ========================= -- Algorithm Identifiers --
+8/52 reader
+  -- -- Define the set of known source algorithms for PSS --
+8/55 reader
+  -- =================== -- Main structures -- ===================
+8/56 reader
+  -- AlgorithmIdentifier parameters for id-RSASSA-PSS. -- Note that the
+9/8 reader
+  -- the rest of the module contains locally defined OIDs and -- constructs
+9/10 reader
+  -- CMPCertificate ::= Certificate
+9/31 reader
+  -- the MAC AlgId (e.g., DES-MAC, Triple-DES-MAC [PKCS11], -- or HMAC
+9/80 reader
+  -- One INTEGER per encryption key certification request (in the -- same
+9/104 reader
+  -- Example InfoTypeAndValue contents include, but are not limited -- to,
+9/105 reader
+  -- -- id-it-caProtEncCert OBJECT IDENTIFIER ::= {id-it 1} --
+10/8 reader
+  -- arc for Internet X.509 PKI protocols and their components
+10/12 reader
+  -- Core definitions for this module
+10/19 reader
+  -- Attributes affecting issuance
+10/30 reader
+  -- -- Define the currently only acceptable MAC algorithm to be used --
+10/44 reader
+  -- requests that CA engage in challenge-response exchange with -- end
+10/45 reader
+  -- -- id-ct-encKeyWithID content type used as the content type for the --
+10/52 reader
+  -- -- 6. Registration Controls in CRMF --
+10/55 reader
+  -- -- 6.1. Registration Token Control --
+10/59 reader
+  -- -- 6.2. Authenticator Control --
+10/63 reader
+  -- -- 6.3. Publication Information Control --
+10/68 reader
+  -- -- 6.4. Archive Options Control --
+10/74 reader
+  -- set to TRUE if sender wishes receiver to archive the private -- key of
+10/76 reader
+  -- -- We skipped doing the full constraints here since this structure --
+10/82 reader
+  -- a brief description or identifier of the encValue content -- (may be
+10/86 reader
+  -- -- 6.5. OldCert ID Control --
+10/91 reader
+  -- -- 6.6. Protocol Encryption Key Control --
+10/94 reader
+  -- -- 7. Registration Info in CRMF --
+10/98 reader
+  -- -- 7.1. utf8Pairs RegInfo Control --
+10/101 reader
+  -- -- 7.2. certReq RegInfo Control --
+11/15 reader
+  -- SCVP Certificate Validation Request
+11/17 reader
+  -- Set of signature algorithms is coming from RFC 5280 --
+11/49 reader
+  -- SCVP Certificate Validation Response
+11/68 reader
+  -- SCVP Validation Policies Request
+11/72 reader
+  -- SCVP Validation Policies Response
+11/79 reader
+  -- SCVP Check Identifiers
+11/86 reader
+  -- SCVP WantBack Identifiers
+11/103 reader
+  -- SCVP Validation Policy and Algorithm Identifiers
+11/107 reader
+  -- SCVP Basic Validation Algorithm Identifier
+11/110 reader
+  -- SCVP Basic Validation Algorithm Errors
+11/115 reader
+  -- SCVP Name Validation Algorithm Identifier
+11/118 reader
+  -- SCVP Name Validation Algorithm DN comparison algorithm
+11/124 reader
+  -- SCVP Extended Key Usage Key Purpose Identifiers
+12/12 reader
+  -- Signature Algorithms defined in this document
+12/14 reader
+  -- CMS Unsigned Attributes
+12/16 reader
+  -- --
+12/18 reader
+  -- This is the content type for a request message in the protocol
+12/26 reader
+  -- We do not define any other requests in this document; -- examples
+12/33 reader
+  -- No other messages currently defined
+12/36 reader
+  -- This defines the response message in the protocol
+12/40 reader
+  -- The following controls have the type OCTET STRING
+12/48 reader
+  -- The following controls have the type UTF8String
+12/50 reader
+  -- The following controls have the type INTEGER
+12/52 reader
+  -- The following controls have the type OCTET STRING
+12/56 reader
+  -- Used to return status in a response
+12/61 reader
+  -- Note: -- The spelling of unsupportedExt is corrected in this version.
+12/63 reader
+  -- Used for RAs to add extensions to certification requests
+12/74 reader
+  --
+12/84 reader
+  -- The following allows Diffie-Hellman Certification Request -- Messages
+12/90 reader
+  -- Replaces CMC Status Info --
+12/97 reader
+  -- Allow for distribution of trust anchors --
+12/110 reader
+  -- Inform follow-on servers that one or more controls have -- already
+12/113 reader
+  -- Identity Proof control w/ algorithm agility
+13/9 reader
+  -- Define the set of extensions that can appear. -- Some of these are
+13/16 reader
+  -- Define the set of attributes used here
+13/26 reader
+  -- -- OIDs used by Attribute Certificate Extensions --
+13/28 reader
+  -- -- OIDs used by Attribute Certificate Attributes --
+13/32 reader
+  -- Uncomment the following declaration and comment the above line if --
+13/33 reader
+  -- id-at-clearance ::= id-at-clearance-3281
+13/35 reader
+  -- -- The syntax of an Attribute Certificate --
+13/49 reader
+  -- -- Syntax used by Attribute Certificate Extensions --
+13/61 reader
+  -- Uncomment the following lines to support deprecated clearance --
+13/62 reader
+  -- Clearance ::= Clearance-rfc3281
 14/1 reader
   Note that many of the changes in this module are similar or the same as
+14/10 reader
+  -- PKIX arcs
+14/12 reader
+  -- policyQualifierIds for Internet policy qualifiers
+14/14 reader
+  -- access descriptor definitions
+14/17 reader
+  -- Replaced by SingleAttribute{} --
+14/18 reader
+  -- AttributeTypeAndValue ::= SEQUENCE { -- type
+14/20 reader
+  -- Arc for standard naming attributes
+14/22 reader
+  -- Naming attributes of type X520name
+14/28 reader
+  -- Directory string type --
+14/31 reader
+  -- Naming attributes of type X520CommonName
+14/35 reader
+  -- Naming attributes of type X520LocalityName
+14/38 reader
+  -- Naming attributes of type X520StateOrProvinceName
+14/41 reader
+  -- Naming attributes of type X520OrganizationName
+14/46 reader
+  -- Naming attributes of type X520Title
+14/49 reader
+  -- Naming attributes of type X520dnQualifier
+14/52 reader
+  -- Naming attributes of type X520countryName (digraph from IS 3166)
+14/55 reader
+  -- Naming attributes of type X520SerialNumber
+14/58 reader
+  -- Naming attributes of type X520Pseudonym
+14/61 reader
+  -- Naming attributes of type DomainComponent (from RFC 2247)
+14/64 reader
+  -- Legacy attributes
+14/67 reader
+  -- naming data types --
+14/72 reader
+  -- These are the known name elements for a DN
+14/74 reader
+  -- -- Certificate- and CRL-specific structures begin here --
+14/83 reader
+  -- CRL structures
+14/87 reader
+  -- Version, Time, CertificateSerialNumber, and Extensions were -- defined
+14/88 reader
+  -- -- The two object sets below should be expanded to include -- those
+14/91 reader
+  -- Upper Bounds
+14/94 reader
+  -- Information object classes used in the definition -- of certificates
+14/95 reader
+  -- Parameterized Type SIGNED --
+14/96 reader
+  -- Three different versions of doing SIGNED: -- 1. Simple and close to
+14/97 reader
+  -- SIGNED{ToBeSigned} ::= SEQUENCE { -- toBeSigned ToBeSigned, --
+14/98 reader
+  -- 2. From Authenticated Framework --
+14/99 reader
+  -- SIGNED{ToBeSigned} ::= SEQUENCE { -- toBeSigned ToBeSigned, --
+14/111 reader
+  -- authority key identifier OID and syntax
+14/115 reader
+  -- subject key identifier OID and syntax
+14/117 reader
+  -- key usage extension OID and syntax
+14/121 reader
+  -- private key usage period extension OID and syntax
+14/124 reader
+  -- certificate policies extension OID and syntax
+14/134 reader
+  -- CPS pointer qualifier
+14/136 reader
+  -- user notice qualifier
+14/138 reader
+  -- -- This is not made explicit in the text -- -- {WITH COMPONENTS {...,
+14/141 reader
+  -- policy mapping extension OID and syntax
+14/147 reader
+  -- AnotherName replaces OTHER-NAME ::= TYPE-IDENTIFIER, as --
+14/150 reader
+  -- issuer alternative name extension OID and syntax
+14/154 reader
+  -- basic constraints extension OID and syntax
+14/161 reader
+  -- policy constraints extension OID and syntax
+14/165 reader
+  -- CRL distribution points extension OID and syntax
+14/170 reader
+  -- extended key usage extension OID and syntax
+14/175 reader
+  -- extended key purpose OIDs
+14/177 reader
+  -- inhibit any policy OID and syntax
+14/179 reader
+  -- freshest (delta)CRL extension OID and syntax
+14/181 reader
+  -- authority info access
+14/185 reader
+  -- subject info access
+14/190 reader
+  -- issuing distribution point extension OID and syntax
+14/194 reader
+  -- CRL reasons extension OID and syntax
+14/199 reader
+  -- ANSI x9 holdinstructions
+14/201 reader
+  -- invalidity date CRL entry extension OID and syntax
+14/206 reader
+  -- X.400 address syntax starts here
+14/209 reader
+  -- Built-in Standard Attributes
+14/214 reader
+  -- see also teletex-organizational-unit-names
+14/222 reader
+  -- see also teletex-organization-name
+14/228 reader
+  -- Built-in Domain-defined Attributes
+14/231 reader
+  -- Extension Attributes
+14/237 reader
+  -- Extension types and attribute values
+14/263 reader
+  -- Extension Domain-defined Attributes
 15/1 reader
   Even though all the RFCs in this document are security-related, the
 15/2 reader

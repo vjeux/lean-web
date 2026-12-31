@@ -189,13 +189,19 @@ Introduction/35 reader
 11.4/2 Crypto.Ber.decode, Crypto.Ber.encode
 11.4/3 Crypto.Ber.decode, Crypto.Ber.encode
 11.4/4 Crypto.Ber.checkRoom
+11.4/5 Crypto.Asn1.hasNoRoom, Crypto.Asn1.wrongConstraint
 11.6/1 Crypto.Ber.rulesInside, Crypto.Ber.encode, Crypto.Ber.decode
 11.6/2 Crypto.Ber.decode, Crypto.Ber.encode
 11.6/3 Crypto.Ber.decode, Crypto.Ber.encode
 11.6/4 Crypto.Ber.checkRoom
+11.6/5 Crypto.Asn1.hasNoRoom, Crypto.Asn1.wrongConstraint
 A/1 reader
 A.1/1 Crypto.Asn1.form
 A.2/1 Crypto.Asn1.wrongConstraint
+A.2/2 Crypto.Asn1.form, Crypto.Test.Examples.Asn1.instance_of_as_the_texts_write_it
+A.2/3 Crypto.Asn1.form, Crypto.Test.Examples.Asn1.instance_of_as_the_texts_write_it
+A.2/4 Crypto.Asn1.form, Crypto.Test.Examples.Asn1.instance_of_as_the_texts_write_it
+A.2/5 Crypto.Asn1.form, Crypto.Test.Examples.Asn1.instance_of_as_the_texts_write_it
 A.2/6 Crypto.Asn1.form
 A.3/1 Crypto.Asn1.form
 A.4/1 reader

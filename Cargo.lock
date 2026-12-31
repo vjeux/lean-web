@@ -28,6 +28,8 @@ dependencies = [
  "anyhow",
  "generated",
  "pdf-text",
+ "rfc-text",
+ "units",
  "versions",
 ]
 
@@ -225,6 +227,7 @@ name = "crypto-vectors"
 version = "0.0.0"
 dependencies = [
  "anyhow",
+ "asn1-gen",
  "conformance",
  "serde_json",
 ]

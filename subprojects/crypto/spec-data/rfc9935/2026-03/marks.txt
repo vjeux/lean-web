@@ -116,6 +116,12 @@ A/1 reader
   This appendix includes the ASN.1 module [X680] for the ML-KEM.
 A/2 reader
   Note that as per [RFC5280], certificates use the Distinguished Encoding
+A/10 reader
+  -- -- ML-KEM Identifiers --
+A/16 reader
+  -- -- Public Key Algorithms --
+A/18 reader
+  -- -- ML-KEM Public Keys --
 B/1 reader
   Instead of defining the strength of a quantum algorithm in a typical
 B/2 reader

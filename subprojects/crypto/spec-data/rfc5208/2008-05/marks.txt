@@ -68,3 +68,13 @@
   Protection of the private-key information is vital to public-key
 7/2 reader
   Disclosure of the private-key material to another entity can lead to
+A/2 reader
+  -- $Revision: 1.5 $
+A/3 reader
+  -- This module has been checked for conformance with the ASN.1 --
+A/6 reader
+  -- EXPORTS All -- -- All types and values defined in this module is
+A/11 reader
+  -- Private-key information syntax
+A/16 reader
+  -- Encrypted private-key information syntax

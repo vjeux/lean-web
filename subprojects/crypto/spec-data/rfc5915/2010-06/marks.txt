@@ -26,6 +26,8 @@ Abstract/2 reader
   The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
 3/1 reader
   This section gives the syntax for an EC private key.
+3/3 Crypto.Pieces.Rfc5915.section_3
+  ECPrivateKey ::= SEQUENCE { version INTEGER { ecPrivkeyVer1(1) }
 3/4 reader
   o version specifies the syntax version number of the elliptic curve
 3/6 reader
@@ -80,6 +82,8 @@ Abstract/2 reader
   The encryption algorithm used in the encryption process must be as
 A/1 reader
   This appendix provides ASN.1 definitions for the structures described in
+A/5 reader
+  -- EXPORTS ALL;
 A/6 reader
   IMPORTS
 A/7 reader

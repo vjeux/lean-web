@@ -1,0 +1,13 @@
+# What is read of RFC 5958 otherwise than it is written (spec 063 FR8): an erratum that the RFC Editor verified belongs to the text, and every other
+# correction has a page in docs/spec-issues/. The words of an erratum are the RFC Editor's, and read from there.
+
+erratum 2653 (§2, §A)
+erratum 8490 (§A)
+correction asn1-modules (§A)
+    PrivateKeyAlgorithms ALGORITHM ::= {
+  becomes
+    PrivateKeyAlgorithms PUBLIC-KEY ::= {
+correction asn1-modules (§A)
+    KeyEncryptionAlgorithms ALGORITHM ::= {
+  becomes
+    KeyEncryptionAlgorithms CONTENT-ENCRYPTION ::= {

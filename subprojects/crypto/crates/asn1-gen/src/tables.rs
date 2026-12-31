@@ -1,6 +1,6 @@
 //! The tables and lists of the texts, and what they write in ASN.1 itself: associated types, useful types, classes and modules.
 
-use anyhow::{Context as _, Result, ensure};
+use anyhow::{Context as _, Result, bail, ensure};
 use pdf_text::Document;
 use pdf_text::document::Placed;
 
@@ -495,11 +495,58 @@ pub fn encoding_rules(document: &Document) -> Result<Vec<String>> {
     ["12.2", "12.3", "12.4"].into_iter().map(one).collect()
 }
 
-/// The items of a text in ASN.1 as Lean, line by line, without its comments: `.name "BIT"`, `.sign "::="`. A string of settings is one of each, and a
-/// resource identifier one of its labels.
+/// An item of the notation (X.680, 12), as it is read here and not by the Lean.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Item {
+    Name(String),
+    Number(String),
+    Sign(String),
+    Field(String),
+    Quoted(String),
+    Bits(String),
+    Hex(String),
+}
+
+impl Item {
+    /// The same in Lean.
+    pub fn lean(&self) -> String {
+        let (kind, text) = match self {
+            Item::Name(own) => ("name", own),
+            Item::Number(own) => ("number", own),
+            Item::Sign(own) => ("sign", own),
+            Item::Field(own) => ("field", own),
+            Item::Quoted(own) => ("quoted", own),
+            Item::Bits(own) => ("bits", own),
+            Item::Hex(own) => ("hex", own),
+        };
+        format!(".{kind} {}", string(text))
+    }
+
+    /// The same as a text has it.
+    pub fn written(&self) -> String {
+        match self {
+            Item::Name(own) | Item::Number(own) | Item::Sign(own) => own.clone(),
+            Item::Field(own) => format!("&{own}"),
+            Item::Quoted(own) => format!("\"{own}\""),
+            Item::Bits(own) => format!("'{own}'B"),
+            Item::Hex(own) => format!("'{own}'H"),
+        }
+    }
+}
+
+/// What a text writes in ASN.1, line by line, in Lean: its comments are gone, and a string in quotation marks says what is in it.
 pub fn items(text: &str) -> Result<Vec<Vec<String>>> {
+    let lean = |item: &Item| match item {
+        Item::Quoted(own) => quoted(own),
+        own => own.lean(),
+    };
+    Ok(items_of(text)?.iter().map(|line| line.iter().map(lean).collect()).collect())
+}
+
+/// The items of each line that has some.
+pub fn items_of(text: &str) -> Result<Vec<Vec<Item>>> {
     const SIGNS: [&str; 5] = ["::=", "...", "..", "[[", "]]"];
-    let mut found: Vec<Vec<String>> = vec![vec![]];
+    let mut found: Vec<Vec<Item>> = vec![vec![]];
     let mut rest = text;
     while let Some(first) = rest.chars().next() {
         let length = if first == '\n' {
@@ -507,6 +554,8 @@ pub fn items(text: &str) -> Result<Vec<Vec<String>>> {
             1
         } else if first == ' ' {
             1
+        } else if rest.starts_with("/*") {
+            rest.find("*/").with_context(|| format!("a comment is open: `{rest}`"))? + 2
         } else if let Some(comment) = rest.strip_prefix("--") {
             // A comment ends with its line, or with two hyphens (X.680, 12.6.3).
             let line = comment.find('\n').unwrap_or(comment.len());
@@ -515,19 +564,32 @@ pub fn items(text: &str) -> Result<Vec<Vec<String>>> {
             let is_name = |c: char| c.is_ascii_alphanumeric() || c == '-';
             let (item, length) = if first == '"' {
                 let end = rest[1..].find('"').with_context(|| format!("a string is open: `{rest}`"))?;
-                (quoted(&rest[1..=end].replace('\n', " ")), end + 2)
+                (Item::Quoted(rest[1..=end].replace('\n', " ")), end + 2)
+            } else if first == '\'' {
+                // `'0110'B` and `'6E'H` (X.680, 12.10 and 12.12).
+                let end = rest[1..].find('\'').with_context(|| format!("a string is open: `{rest}`"))? + 1;
+                let digits: String = rest[1..end].split_whitespace().collect();
+                let item = match rest[end + 1..].chars().next() {
+                    Some('B') => Item::Bits(digits),
+                    Some('H') => Item::Hex(digits),
+                    other => bail!("a string with {other:?} behind it"),
+                };
+                (item, end + 2)
             } else if first == '&' {
                 let end = rest[1..].find(|c| !is_name(c)).unwrap_or(rest.len() - 1);
-                (format!(".field {}", string(&rest[1..=end])), end + 1)
+                (Item::Field(rest[1..=end].to_string()), end + 1)
             } else if first.is_ascii_alphabetic() {
                 let end = rest.find(|c| !is_name(c)).unwrap_or(rest.len());
-                (format!(".name {}", string(&rest[..end])), end)
+                (Item::Name(rest[..end].to_string()), end)
             } else if first.is_ascii_digit() {
                 let end = rest.find(|c: char| !c.is_ascii_digit()).unwrap_or(rest.len());
-                (format!(".number {}", string(&rest[..end])), end)
+                (Item::Number(rest[..end].to_string()), end)
             } else {
-                let sign = SIGNS.into_iter().find(|sign| rest.starts_with(sign)).unwrap_or(&rest[..1]);
-                (format!(".sign {}", string(sign)), sign.len())
+                let sign = SIGNS
+                    .into_iter()
+                    .find(|sign| rest.starts_with(sign))
+                    .unwrap_or(&rest[..first.len_utf8()]);
+                (Item::Sign(sign.to_string()), sign.len())
             };
             found.last_mut().expect("there is a line").push(item);
             length

@@ -334,6 +334,18 @@ C/19 reader
   This section is here for two reasons: first, to enable backwards
 D/1 reader
   This appendix documents all ASN.1 types, values, and object sets defined
+D/4 reader
+  -- PKCS #12 v1.1 ASN.1 Module -- Revised October 27, 2012
+D/5 reader
+  -- This module has been checked for conformance with the ASN.1 standard
+D/8 reader
+  -- EXPORTS ALL -- All types and values defined in this module are
+D/15 reader
+  -- ============================ -- Object identifiers --
+D/18 reader
+  -- ============================ -- The PFX PDU --
+D/23 reader
+  -- ============================ -- Bag types --
 E/1 reader
   EMC Corporation makes no patent claims on the general constructions
 E/2 reader

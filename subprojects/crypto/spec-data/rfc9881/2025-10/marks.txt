@@ -204,6 +204,16 @@ A/1 reader
   This appendix includes the ASN.1 module [X680] for the ML-DSA.
 A/2 reader
   Note that as per [RFC5280], certificates use the Distinguished Encoding
+A/9 reader
+  -- -- ML-DSA Identifiers --
+A/15 reader
+  -- -- Public Key Algorithms --
+A/17 reader
+  -- -- ML-DSA Public Keys --
+A/27 reader
+  -- -- Signature Algorithms --
+A/29 reader
+  -- -- ML-DSA Signature Algorithm Identifiers --
 B/1 reader
   Instead of defining the strength of a quantum algorithm using the common
 B/2 reader

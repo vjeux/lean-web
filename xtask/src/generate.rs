@@ -1286,19 +1286,10 @@ mod tests {
         let inputs =
             |names: &[&str]| inputs_of(&repo, &names.iter().map(|name| name.to_string()).collect::<Vec<_>>());
         assert_eq!(inputs(&["Unicode"]).unwrap(), set(&["cldr", "unicode"]));
-        assert_eq!(
-            inputs(&["Crypto"]).unwrap(),
-            set(&[
-                "adobe-core14-metrics",
-                "adobe-glyph-list",
-                "encoding",
-                "x680",
-                "x681",
-                "x682",
-                "x683",
-                "x690"
-            ])
-        );
+        // A generator can read many texts, and its own `reads` has them all.
+        let own = reads(&Tree::load(&repo).unwrap()).unwrap()["asn1-gen"].iter().cloned().collect();
+        assert_eq!(inputs(&["Crypto"]).unwrap(), own);
+        assert!(set(&["encoding", "rfc5280", "x680"]).is_subset(&own));
         assert_eq!(
             inputs(&["Run"]).unwrap(),
             set(&[

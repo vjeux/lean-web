@@ -10,7 +10,7 @@ The units and paragraphs are what `coverage` counts on Dec 30 2026, and the case
 
 | | Piece | Tasks | Units, and done | Paragraphs | Cases |
 |---|---|---|---|---|---|
-| 1 | **ASN.1 and DER**: a reader of the texts that are PDFs; X.680 to X.683 and X.690; the 66 modules that the texts of all pieces print, with their errata, as Lean | 11 | 1,502, 3 | 6 | 7,256 |
+| 1 | **ASN.1 and DER**: a reader of the texts that are PDFs; X.680 to X.683 and X.690; the 73 modules that the texts of all pieces print, with their errata, as Lean | 11 | 1,502, 3 | 6 | 7,256 |
 | 2 | **ML-KEM, ML-DSA and SLH-DSA** from the 95 algorithms of FIPS 203, 204 and 205 | 10, 18 | 257, 73 | 37 | 2,940 |
 | 3 | **Curves and RSA**: every curve, X448, Ed448, SM2, and the schemes on them | 6 to 9, 18, 20 | 1,472, 37 | 102 | 31,237, and 5,399 that are skipped |
 | 4 | **Ciphers**, each with every mode | 4, 5, 18, 20 | 573, 36 | 52 | 82,852 |
@@ -34,7 +34,7 @@ The suites (task 3) grow with each piece.
 8. **X25519 and Ed25519** (FR3, FR5), with the rules of verification as an argument. Shown by `theorem Crypto.Edwards.add_on_curve` and `suite crypto/wycheproof`.
 9. **RSA** (FR3, FR5, FR14): the primitives, OAEP, PSS and PKCS #1 v1.5, for signatures and for encryption. Shown by `theorem Crypto.Rsa.dp_ep`, `theorem Crypto.Rsa.pkcs1Verify_iff`, `theorem Crypto.Rsa.pssVerify_iff` and the three suites.
 10. **ML-KEM and ML-DSA** (FR7, FR5, FR14), and X25519MLKEM768 and MLKEM768-X25519. ML-KEM comes first, with the transform that both use. Shown by `theorem Crypto.MlKem.ntt_eq`, `theorem Crypto.MlKem.decaps_encaps_of_small`, `theorem Crypto.MlDsa.verify_sign`, `suite crypto/acvp` and `suite crypto/wycheproof`.
-11. **ASN.1 and DER** (FR8, FR5): the notation, read by its own grammar, and BER, CER and DER for every type. Shown by `Crypto.Test.Asn1.der_refuses_what_is_not_canonical` and `theorem Crypto.Ber.write_read` (what is read is written back, so nothing has two encodings). To come with the suites: that what is written is read back, on the examples of the texts and with values made at random, and the 66 modules of the RFCs with their errata as Lean.
+11. **ASN.1 and DER** (FR8, FR5): the notation, read by its own grammar, and BER, CER and DER for every type. Shown by `Crypto.Test.Asn1.der_refuses_what_is_not_canonical` and `theorem Crypto.Ber.write_read` (what is read is written back, so nothing has two encodings). The 73 modules that the texts print are Lean, with their errata, and `suite crypto/modules` holds each to its text and to the others. To come with the suites: that what is written is read back, on the examples of the texts and with values made at random.
 12. **Keys** (FR9): SubjectPublicKeyInfo, PKCS #8, JWK, raw, COSE and PEM for every algorithm so far. Shown by `suite crypto/wycheproof` (the vectors whose keys are in these formats) and `keys_read_back`.
 13. **Certificates** (FR10): every field and extension, read and written. Shown by `certificate_extensions_cases` and `suite crypto/x509`.
 14. **Path validation** (FR4). Shown by `certificate_paths_cases` and `suite crypto/x509`: x509-limbo's 9,810 cases and NIST's PKITS.

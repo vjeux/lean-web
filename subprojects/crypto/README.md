@@ -170,7 +170,30 @@ def decode (octets : List UInt8) : Except String String := do
 -- Except.error "X.690, 8.3.2"
 ```
 
-`Spec.of` takes several modules that import from each other, `Spec.wrong` says what the texts are against in them, and `Val` has the forms of all values. That what is read by DER is written back as it was, is `Crypto.Ber.write_read`.
+**Use what a text defines.** The modules of the RFCs, of SEC 1 and of the ITU's directories are in the library, as `Crypto.Modules.all` has them; `Crypto.Pkix.specOf` reads some of them together:
+
+```lean
+import Crypto.Pkix.Modules
+import Crypto.Ber.Decode
+
+open Crypto.Asn1 Crypto.Ber Crypto.Pkix
+
+/-- What some octets are as a type of RFC 5280, or the clause that is against them. -/
+def inCertificates (module type : String) (octets : List UInt8) : Except String Val := do
+  let spec := specOf ["PKIX1Explicit88", "PKIX1Implicit88"]
+  let type ← (spec.type? module type).mapError (·.what)
+  (Crypto.Ber.read? spec .distinguished type ⟨octets.toArray⟩).mapError (·.rule)
+
+-- The bits of a key's usage, in a certificate for signatures alone:
+#eval (inCertificates "PKIX1Implicit88" "KeyUsage" [3, 2, 7, 0x80]).toOption.map fun
+  | .bits own => own
+  | _ => []
+-- some [true]
+#eval (inCertificates "PKIX1Explicit88" "Validity" [0x30, 0]).toOption.isSome
+-- false
+```
+
+`Spec.of` takes several modules that import from each other, `Spec.wrong` says what the texts are against in them, and `Val` has the forms of all values. The suite `crypto/modules` holds the library's modules to their texts. That what is read by DER is written back as it was, is `Crypto.Ber.write_read`.
 
 **Prove something about it:**
 
@@ -191,7 +214,7 @@ There are also CBC, CTR and key wrap (`Crypto.Cipher.Cbc`, `Crypto.Cipher.Ctr`, 
 
 - [Spec 063](specs/063-cryptography/spec.md) says what it has to do, and which tests hold it to that.
 - `lean/Crypto/` is its library, `Crypto`. It imports nothing but Lean's own library.
-- `crates/asn1-gen` reads the grammar and the tables of ASN.1 from the ITU's texts when the project is built.
+- `crates/asn1-gen` reads the grammar and the tables of ASN.1 from the ITU's texts, and the modules that the texts of cryptography print. What it writes is in `lean/Crypto/Gen/`.
 - `crates/crypto-vectors` reads the test vectors that others publish, and `lean/Crypto/Run/` answers them. `tests/expectations/` has what does not pass, and why.
 - `spec-data/` has the notices of the texts that the project quotes, and is for what it transcribes from them.
 

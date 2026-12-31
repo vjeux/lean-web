@@ -156,3 +156,203 @@
   Additionally, an object identifier is used to identify the ASN.1 module
 6/4 reader
   No further action by IANA is necessary for this document or any
+A/1 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part1
+  PKIX1Algorithms2008 { iso(1) identified-organization(3) dod(6)
+A/2 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part2
+  DEFINITIONS EXPLICIT TAGS ::=
+A/3 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part3
+  BEGIN
+A/4 reader
+  -- EXPORTS ALL;
+A/5 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part5
+  IMPORTS
+A/6 reader
+  -- From RFC 4055 [RSAOAEP]
+A/7 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part7
+  id-sha224, id-sha256, id-sha384, id-sha512 FROM PKIX1-PSS-OAEP-Algorithms
+A/8 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part4
+  ;
+A/9 reader
+  -- -- Message Digest Algorithms --
+A/10 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part10
+  -- MD-2 -- Parameters are NULL
+A/11 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part11
+  id-md2 OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
+A/12 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part12
+  -- MD-5 -- Parameters are NULL
+A/13 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part13
+  id-md5 OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
+A/14 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part14
+  -- SHA-1 -- Parameters are preferred absent
+A/15 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part15
+  id-sha1 OBJECT IDENTIFIER ::= { iso(1) identified-organization(3) oiw(14)
+A/16 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part16
+  -- SHA-224 -- Parameters are preferred absent
+A/17 reader
+  -- id-sha224 OBJECT IDENTIFIER ::= { -- joint-iso-itu-t(2) country(16)
+A/18 reader
+  -- id-sha256 OBJECT IDENTIFIER ::= { -- joint-iso-itu-t(2) country(16)
+A/19 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part19
+  -- SHA-384 -- Parameters are preferred absent
+A/20 reader
+  -- id-sha384 OBJECT IDENTIFIER ::= { -- joint-iso-itu-t(2) country(16)
+A/21 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part21
+  -- SHA-512 -- Parameters are preferred absent
+A/22 reader
+  -- id-sha512 OBJECT IDENTIFIER ::= { -- joint-iso-itu-t(2) country(16)
+A/23 reader
+  -- -- Public Key (PK) Algorithms --
+A/24 reader
+  -- RSA PK Algorithm and Key
+A/25 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part25
+  rsaEncryption OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
+A/26 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part26
+  RSAPublicKey ::= SEQUENCE { modulus INTEGER, -- n publicExponent INTEGER
+A/27 reader
+  -- DSA PK Algorithm, Key, and Parameters
+A/28 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part28
+  id-dsa OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840) x9-57(10040)
+A/29 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part29
+  DSAPublicKey ::= INTEGER -- public key, y DSS-Parms ::= SEQUENCE { p
+A/30 reader
+  -- Diffie-Hellman PK Algorithm, Key, and Parameters
+A/31 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part31
+  dhpublicnumber OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
+A/32 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part32
+  DHPublicKey ::= INTEGER -- public key, y = g^x mod p
+A/33 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part33
+  DomainParameters ::= SEQUENCE { p INTEGER, -- odd prime, p=jq +1 g
+A/34 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part34
+  ValidationParms ::= SEQUENCE { seed BIT STRING, pgenCounter INTEGER }
+A/35 reader
+  -- KEA PK Algorithm and Parameters
+A/36 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part36
+  id-keyExchangeAlgorithm OBJECT IDENTIFIER ::= { joint-iso-itu-t(2)
+A/37 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part37
+  KEA-Parms-Id ::= OCTET STRING
+A/38 reader
+  -- Sec 2.1.1 Unrestricted Algorithm ID, Key, and Parameters -- (ECDSA
+A/39 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part39
+  id-ecPublicKey OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
+A/40 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part40
+  ECPoint ::= OCTET STRING
+A/41 reader
+  -- Parameters for both Restricted and Unrestricted
+A/42 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part42
+  ECParameters ::= CHOICE { namedCurve OBJECT IDENTIFIER -- implicitCurve
+A/43 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part43
+  -- specifiedCurve SpecifiedECDomain }
+A/44 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part44
+  -- implicitCurve and specifiedCurve MUST NOT be used in PKIX. -- Details
+A/45 reader
+  -- Sec 2.1.2 Restricted Algorithm IDs, Key, and Parameters: ECDH
+A/46 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part46
+  id-ecDH OBJECT IDENTIFIER ::= { iso(1) identified-organization(3)
+A/47 reader
+  -- ECPoint ::= OCTET STRING
+A/48 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part48
+  -- Parameters are ECParameters.
+A/49 reader
+  -- Sec 2.1.2 Restricted Algorithm IDs, Key, and Parameters: ECMQV
+A/50 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part50
+  id-ecMQV OBJECT IDENTIFIER ::= { iso(1) identified-organization(3)
+A/51 reader
+  -- ECPoint ::= OCTET STRING
+A/52 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part48
+  -- Parameters are ECParameters.
+A/53 reader
+  -- -- Signature Algorithms --
+A/54 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part54
+  -- RSA with MD-2 -- Parameters are NULL
+A/55 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part55
+  md2WithRSAEncryption OBJECT IDENTIFIER ::= { iso(1) member-body(2)
+A/56 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part56
+  -- RSA with MD-5 -- Parameters are NULL
+A/57 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part57
+  md5WithRSAEncryption OBJECT IDENTIFIER ::= { iso(1) member-body(2)
+A/58 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part58
+  -- RSA with SHA-1 -- Parameters are NULL
+A/59 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part59
+  sha1WithRSAEncryption OBJECT IDENTIFIER ::= { iso(1) member-body(2)
+A/60 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part60
+  -- DSA with SHA-1 -- Parameters are ABSENT
+A/61 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part61
+  id-dsa-with-sha1 OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
+A/62 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part62
+  -- DSA with SHA-224 -- Parameters are ABSENT
+A/63 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part63
+  id-dsa-with-sha224 OBJECT IDENTIFIER ::= { joint-iso-ccitt(2) country(16)
+A/64 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part64
+  -- DSA with SHA-256 -- Parameters are ABSENT
+A/65 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part65
+  id-dsa-with-sha256 OBJECT IDENTIFIER ::= { joint-iso-ccitt(2) country(16)
+A/66 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part66
+  -- ECDSA with SHA-1 -- Parameters are ABSENT
+A/67 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part67
+  ecdsa-with-SHA1 OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
+A/68 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part68
+  -- ECDSA with SHA-224 -- Parameters are ABSENT
+A/69 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part69
+  ecdsa-with-SHA224 OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
+A/70 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part70
+  -- ECDSA with SHA-256 -- Parameters are ABSENT
+A/71 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part71
+  ecdsa-with-SHA256 OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
+A/72 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part72
+  -- ECDSA with SHA-384 -- Parameters are ABSENT
+A/73 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part73
+  ecdsa-with-SHA384 OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
+A/74 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part74
+  -- ECDSA with SHA-512 -- Parameters are ABSENT
+A/75 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part75
+  ecdsa-with-SHA512 OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
+A/76 reader
+  -- -- Signature Values --
+A/77 reader
+  -- DSA
+A/78 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part78
+  DSA-Sig-Value ::= SEQUENCE { r INTEGER, s INTEGER }
+A/79 reader
+  -- ECDSA
+A/80 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part80
+  ECDSA-Sig-Value ::= SEQUENCE { r INTEGER, s INTEGER }
+A/81 reader
+  -- -- Named Elliptic Curves --
+A/82 reader
+  -- Note that in [X9.62] the curves are referred to as 'ansiX9' as --
+A/83 reader
+  -- Note that in [PKI-ALG] the secp192r1 curve was referred to as --
+A/84 reader
+  -- Note that [FIPS186-3] refers to secp192r1 as P-192, secp224r1 as --
+A/85 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part85
+  secp192r1 OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
+A/86 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part86
+  sect163k1 OBJECT IDENTIFIER ::= { iso(1) identified-organization(3)
+A/87 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part87
+  sect163r2 OBJECT IDENTIFIER ::= { iso(1) identified-organization(3)
+A/88 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part88
+  secp224r1 OBJECT IDENTIFIER ::= { iso(1) identified-organization(3)
+A/89 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part89
+  sect233k1 OBJECT IDENTIFIER ::= { iso(1) identified-organization(3)
+A/90 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part90
+  sect233r1 OBJECT IDENTIFIER ::= { iso(1) identified-organization(3)
+A/91 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part91
+  secp256r1 OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
+A/92 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part92
+  sect283k1 OBJECT IDENTIFIER ::= { iso(1) identified-organization(3)
+A/93 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part93
+  sect283r1 OBJECT IDENTIFIER ::= { iso(1) identified-organization(3)
+A/94 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part94
+  secp384r1 OBJECT IDENTIFIER ::= { iso(1) identified-organization(3)
+A/95 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part95
+  sect409k1 OBJECT IDENTIFIER ::= { iso(1) identified-organization(3)
+A/96 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part96
+  sect409r1 OBJECT IDENTIFIER ::= { iso(1) identified-organization(3)
+A/97 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part97
+  secp521r1 OBJECT IDENTIFIER ::= { iso(1) identified-organization(3)
+A/98 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part98
+  sect571k1 OBJECT IDENTIFIER ::= { iso(1) identified-organization(3)
+A/99 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part99
+  sect571r1 OBJECT IDENTIFIER ::= { iso(1) identified-organization(3)
+A/100 Crypto.Modules.Rfc5480.PKIX1Algorithms2008.part100
+  END

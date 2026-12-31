@@ -46,3 +46,13 @@ B/2 reader
   It does so by providing an ASN.1 module called PKCS12-PBMAC1-2023.
 B/3 reader
   Combine this module with the PKCS-12 ASN.1 module found in Appendix D of
+B/8 reader
+  -- object identifier arcs
+B/12 reader
+  -- HMAC object identifiers
+B/20 reader
+  -- PBKDF2-PRF algorithm identifiers
+B/22 reader
+  -- HMAC algorithm identifiers
+B/30 reader
+  -- PBMAC1-params

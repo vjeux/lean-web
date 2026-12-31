@@ -1,0 +1,13 @@
+# What is read of RFC 7914 otherwise than it is written (spec 063 FR8): an erratum that the RFC Editor verified belongs to the text, and every other
+# correction has a page in docs/spec-issues/. The words of an erratum are the RFC Editor's, and read from there.
+
+erratum 5871 (§7.1)
+
+correction asn1-modules (§7, §7.1)
+    scrypt-params ::= SEQUENCE { salt OCTET STRING, costParameter INTEGER (1..MAX), blockSize INTEGER (1..MAX), parallelizationParameter INTEGER (1..MAX), keyLength INTEGER (1..MAX) OPTIONAL }
+    [...]
+    { {scrypt-params IDENTIFIED BY id-scrypt}, ... }
+  becomes
+    Scrypt-params ::= SEQUENCE { salt OCTET STRING, costParameter INTEGER (1..MAX), blockSize INTEGER (1..MAX), parallelizationParameter INTEGER (1..MAX), keyLength INTEGER (1..MAX) OPTIONAL }
+    [...]
+    { {Scrypt-params IDENTIFIED BY id-scrypt}, ... }

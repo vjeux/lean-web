@@ -1,5 +1,197 @@
 # What makes true here what this text says, and what of it needs nothing: a unit, or a part of it by its place there (`5.3/2`), with its mark
 # (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
+A/1 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part1
+  CryptographicMessageSyntax { iso(1) member-body(2) us(840) rsadsi(113549)
+A/2 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part2
+  DEFINITIONS IMPLICIT TAGS ::= BEGIN
+A/3 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part3
+  -- EXPORTS All -- The types and values defined in this module are
+A/4 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part4
+  IMPORTS
+A/5 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part5
+  -- Directory Information Framework (X.501) Name FROM InformationFramework
+A/6 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part6
+  -- Directory Authentication Framework (X.509) AlgorithmIdentifier,
+A/7 reader
+  -- Cryptographic Message Syntax
+A/8 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part8
+  ContentInfo ::= SEQUENCE { contentType ContentType, content [0] EXPLICIT
+A/9 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part9
+  ContentType ::= OBJECT IDENTIFIER
+A/10 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part10
+  SignedData ::= SEQUENCE { version CMSVersion, digestAlgorithms
+A/11 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part11
+  DigestAlgorithmIdentifiers ::= SET OF DigestAlgorithmIdentifier
+A/12 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part12
+  SignerInfos ::= SET OF SignerInfo EncapsulatedContentInfo ::= SEQUENCE {
+A/13 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part13
+  SignerInfo ::= SEQUENCE { version CMSVersion, sid SignerIdentifier,
+A/14 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part14
+  SignerIdentifier ::= CHOICE { issuerAndSerialNumber
+A/15 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part15
+  SignedAttributes ::= SET SIZE (1..MAX) OF Attribute
+A/16 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part16
+  UnsignedAttributes ::= SET SIZE (1..MAX) OF Attribute
+A/17 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part17
+  Attribute ::= SEQUENCE { attrType OBJECT IDENTIFIER, attrValues SET OF
+A/18 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part18
+  AttributeValue ::= ANY
+A/19 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part19
+  SignatureValue ::= OCTET STRING
+A/20 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part20
+  EnvelopedData ::= SEQUENCE { version CMSVersion, originatorInfo [0]
+A/21 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part21
+  OriginatorInfo ::= SEQUENCE { certs [0] IMPLICIT CertificateSet OPTIONAL,
+A/22 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part22
+  RecipientInfos ::= SET OF RecipientInfo
+A/23 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part23
+  EncryptedContentInfo ::= SEQUENCE { contentType ContentType,
+A/24 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part24
+  EncryptedContent ::= OCTET STRING UnprotectedAttributes ::= SET SIZE
+A/25 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part25
+  RecipientInfo ::= CHOICE { ktri KeyTransRecipientInfo, kari [1]
+A/26 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part26
+  EncryptedKey ::= OCTET STRING
+A/27 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part27
+  KeyTransRecipientInfo ::= SEQUENCE { version CMSVersion, -- always set to
+A/28 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part28
+  RecipientIdentifier ::= CHOICE { issuerAndSerialNumber
+A/29 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part29
+  KeyAgreeRecipientInfo ::= SEQUENCE { version CMSVersion, -- always set to
+A/30 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part30
+  OriginatorIdentifierOrKey ::= CHOICE { issuerAndSerialNumber
+A/31 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part31
+  OriginatorPublicKey ::= SEQUENCE { algorithm AlgorithmIdentifier,
+A/32 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part32
+  RecipientEncryptedKeys ::= SEQUENCE OF RecipientEncryptedKey
+A/33 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part33
+  RecipientEncryptedKey ::= SEQUENCE { rid KeyAgreeRecipientIdentifier,
+A/34 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part34
+  KeyAgreeRecipientIdentifier ::= CHOICE { issuerAndSerialNumber
+A/35 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part35
+  RecipientKeyIdentifier ::= SEQUENCE { subjectKeyIdentifier
+A/36 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part36
+  SubjectKeyIdentifier ::= OCTET STRING
+A/37 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part37
+  KEKRecipientInfo ::= SEQUENCE { version CMSVersion, -- always set to 4
+A/38 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part38
+  KEKIdentifier ::= SEQUENCE { keyIdentifier OCTET STRING, date
+A/39 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part39
+  DigestedData ::= SEQUENCE { version CMSVersion, digestAlgorithm
+A/40 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part40
+  Digest ::= OCTET STRING
+A/41 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part41
+  EncryptedData ::= SEQUENCE { version CMSVersion, encryptedContentInfo
+A/42 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part42
+  AuthenticatedData ::= SEQUENCE { version CMSVersion, originatorInfo [0]
+A/43 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part43
+  AuthAttributes ::= SET SIZE (1..MAX) OF Attribute
+A/44 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part44
+  UnauthAttributes ::= SET SIZE (1..MAX) OF Attribute
+A/45 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part45
+  MessageAuthenticationCode ::= OCTET STRING DigestAlgorithmIdentifier ::=
+A/46 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part46
+  SignatureAlgorithmIdentifier ::= AlgorithmIdentifier
+A/47 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part47
+  KeyEncryptionAlgorithmIdentifier ::= AlgorithmIdentifier
+A/48 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part48
+  ContentEncryptionAlgorithmIdentifier ::= AlgorithmIdentifier
+A/49 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part49
+  MessageAuthenticationCodeAlgorithm ::= AlgorithmIdentifier
+A/50 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part50
+  CertificateRevocationLists ::= SET OF CertificateList
+A/51 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part51
+  CertificateChoices ::= CHOICE { certificate Certificate, -- See X.509
+A/52 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part52
+  CertificateSet ::= SET OF CertificateChoices
+A/53 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part53
+  IssuerAndSerialNumber ::= SEQUENCE { issuer Name, serialNumber
+A/54 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part54
+  CMSVersion ::= INTEGER { v0(0), v1(1), v2(2), v3(3), v4(4) }
+A/55 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part55
+  UserKeyingMaterial ::= OCTET STRING
+A/56 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part56
+  OtherKeyAttribute ::= SEQUENCE { keyAttrId OBJECT IDENTIFIER, keyAttr ANY
+A/57 reader
+  -- CMS Attributes
+A/58 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part58
+  MessageDigest ::= OCTET STRING
+A/59 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part59
+  SigningTime ::= Time
+A/60 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part60
+  Time ::= CHOICE { utcTime UTCTime, generalTime GeneralizedTime }
+A/61 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part61
+  Countersignature ::= SignerInfo
+A/62 reader
+  -- Algorithm Identifiers
+A/63 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part63
+  sha-1 OBJECT IDENTIFIER ::= { iso(1) identified-organization(3) oiw(14)
+A/64 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part64
+  md5 OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840) rsadsi(113549)
+A/65 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part65
+  id-dsa-with-sha1 OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
+A/66 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part66
+  rsaEncryption OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
+A/67 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part67
+  dh-public-number OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
+A/68 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part68
+  id-alg-ESDH OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
+A/69 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part69
+  id-alg-CMS3DESwrap OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
+A/70 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part70
+  id-alg-CMSRC2wrap OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
+A/71 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part71
+  des-ede3-cbc OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
+A/72 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part72
+  rc2-cbc OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
+A/73 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part73
+  hMAC-SHA1 OBJECT IDENTIFIER ::= { iso(1) identified-organization(3)
+A/74 reader
+  -- Algorithm Parameters
+A/75 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part75
+  KeyWrapAlgorithm ::= AlgorithmIdentifier
+A/76 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part76
+  RC2wrapParameter ::= RC2ParameterVersion
+A/77 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part77
+  RC2ParameterVersion ::= INTEGER
+A/78 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part78
+  CBCParameter ::= IV
+A/79 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part79
+  IV ::= OCTET STRING -- exactly 8 octets RC2CBCParameter ::= SEQUENCE {
+A/80 reader
+  -- Content Type Object Identifiers
+A/81 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part81
+  id-ct-contentInfo OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
+A/82 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part82
+  id-data OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
+A/83 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part83
+  id-signedData OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
+A/84 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part84
+  id-envelopedData OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
+A/85 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part85
+  id-digestedData OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
+A/86 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part86
+  id-encryptedData OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
+A/87 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part87
+  id-ct-authData OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
+A/88 reader
+  -- Attribute Object Identifiers
+A/89 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part89
+  id-contentType OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
+A/90 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part90
+  id-messageDigest OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
+A/91 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part91
+  id-signingTime OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
+A/92 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part92
+  id-countersignature OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
+A/93 reader
+  -- Obsolete Extended Certificate syntax from PKCS#6
+A/94 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part94
+  ExtendedCertificate ::= SEQUENCE { extendedCertificateInfo
+A/95 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part95
+  ExtendedCertificateInfo ::= SEQUENCE { version CMSVersion, certificate
+A/96 Crypto.Modules.Rfc2630.CryptographicMessageSyntax.part96
+  Signature ::= BIT STRING
 A/98 reader
   3DES American National Standards Institute.
 A/99 reader

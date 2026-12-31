@@ -226,9 +226,7 @@ def isGreater : Octets → Octets → Bool
   | a :: as, b :: bs => if a = b then isGreater as bs else b < a
 
 /-- Whether one is not greater than another one, the shorter one with zeros behind it (X.690, 11.6). -/
-def isUpToPadded : Octets → Octets → Bool
-  | [], _ => true
-  | a :: as, [] => a = 0 && isUpToPadded as []
-  | a :: as, b :: bs => if a = b then isUpToPadded as bs else a < b
+def isUpToPadded (a b : Octets) : Bool :=
+  !isGreater (a ++ List.replicate (b.length - a.length) 0) (b ++ List.replicate (a.length - b.length) 0)
 
 end Crypto.Ber

@@ -60,3 +60,25 @@
   This attribute is referenced in [17].
 A/1 reader
   This appendix includes all of the ASN.1 type and value definitions
+A/5 reader
+  -- EXPORTS All -- -- All types and values defined in this module is
+A/16 reader
+  -- Upper bounds
+A/18 reader
+  -- Object Identifiers
+A/24 reader
+  -- Obsolete (?) attribute identifiers, purportedly from "tentative --
+A/26 reader
+  -- Unused (?) -- pkcs-9-at-? OBJECT IDENTIFIER ::= {pkcs-9 17} --
+A/35 reader
+  -- Main arc for crl types defined in PKCS #12
+A/37 reader
+  -- Useful types
+A/39 reader
+  -- Object classes
+A/42 reader
+  -- Attribute sets
+A/44 reader
+  -- Attributes
+A/78 reader
+  -- Matching rules

@@ -129,10 +129,20 @@ def value (r : Json) : Answer := about r fun spec => do
     | some rules => return .obj (answer ++ [("octets", Json.ofHex (← write spec rules type value (optionsOf r)))])
     | none => return .obj answer
 
-/-- What octets are as a value of a type. -/
+/-- What octets are as a value of a type, or of an abstract syntax by its name (X.681, B.2; X.683, 10.2). Where that says that invalid encodings are handled, octets that are no value are no error:
+the answer has them with what is wrong, and who asked decides (X.681, B.2, sentence 4). -/
 def read (r : Json) : Answer := about r fun spec => do
-  let (module, type, rules, octets) := (← string r "module", ← string r "type", ← rulesOf r, ← bytes r "octets")
-  return do return .obj [("value", json (← read? spec rules (← spec.type? module type) octets (optionsOf r)))]
+  let (module, rules, octets) := (← string r "module", ← rulesOf r, ← bytes r "octets")
+  match (r.field? "abstract syntax").bind Json.str? with
+  | none => do
+    let type ← string r "type"
+    return do return .obj [("value", json (← read? spec rules (← spec.type? module type) octets (optionsOf r)))]
+  | some name => return do
+    let own ← abstractSyntax spec module name
+    let (type, isHandled) := (← abstractSyntaxType spec own, ← handlesInvalidEncodings spec own)
+    match read? spec rules type octets (optionsOf r) with
+    | .ok value => return .obj [("value", json value)]
+    | .error why => if isHandled then return .obj [("invalid", Json.ofHex octets), ("why", fault why)] else throw why
 
 /-- A value that goes through a program with another version of its type (X.680, 6 and 7), and whether that is an older one. -/
 def relay (r : Json) : Answer := about r fun spec => do

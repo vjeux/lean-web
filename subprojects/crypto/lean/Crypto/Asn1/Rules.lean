@@ -1,4 +1,5 @@
 import Crypto.Asn1.Constraints
+import Crypto.Ber.Contents
 
 /-!
 # What makes modules illegal
@@ -262,9 +263,7 @@ def Form.samples? (own : Form) (spec : Spec) : Option (List Val) := match own.ki
   | .boolean => some [.boolean true, .boolean false]
   | .null => some [.null]
   | .enumerated root more => some ((root ++ more.getD []).map fun (name, _) => .enumerated name)
-  | .integer _ => do
-    let numbers ← own.constraints.mapM fun (scope, by_) => numbersBy spec spec.fuel scope own by_
-    return (0 :: numbers.flatten).eraseDups.map .integer
+  | .integer _ => (numbersWritten spec spec.fuel own).map fun numbers => (0 :: numbers).eraseDups.map .integer
   | _ => none
 
 /-- The value of a kind that has no element, for the kinds whose values have a size (X.680, 51.5.4). -/
@@ -343,6 +342,57 @@ can be tried. A table behind it is no set of values, and may leave none. `false`
 def isEmptyType (spec : Spec) (own : Form) : Bool :=
   let own := { own with constraints := (own.constraints.reverse.dropWhile (!own.isSet spec ·)).reverse }.settled spec
   !own.constraints.isEmpty && (own.places? spec).any (·.all fun place => (own.answerAt? spec place).any (!·.isIn))
+
+/-! ## Room for contents -/
+
+/-- How many octets a character of a type of strings has at least (X.690, 8.23.7 to 8.23.9). -/
+def octetsOfCharacter : String → Nat
+  | "BMPString" => 2
+  | "UniversalString" => 4
+  | _ => 1
+
+/-- No encoding of a value of a type by BER, CER or DER has fewer octets than this: two for each tag and the length behind it, and what the shortest of its values has (X.690, 8.1 to
+8.14). Where nobody can say which values its constraints let through, all count. -/
+def leastOctets (spec : Spec) : (fuel : Nat) → Form → Nat
+  | 0, _ => 0
+  | fuel + 1, own =>
+    let least (all : List Nat) (otherwise : Nat) : Nat := match all with
+      | [] => otherwise
+      | first :: more => more.foldl min first
+    let among (octets : Sample → Nat) (otherwise : Nat) : Nat := match own.places? spec with
+      | some all => least ((all.filter fun one => (own.answerAt? spec one).any fun answer => answer.isIn || answer.isExtensible).map octets) otherwise
+      | none => otherwise
+    let ofSizes (octets : Nat → Nat) : Nat := among (fun | .size n => octets n | .value _ => 0) (octets 0)
+    let ofComponent (one : Component) : Nat := match componentForm spec spec.fuel one with
+      | .ok inner => leastOctets spec fuel inner
+      | .error _ => 0
+    2 * own.tags.length + match own.kind with
+      | .boolean | .objectIdentifier | .relativeOid => 1
+      | .integer _ => among (fun | .value (.integer n) => (Ber.writeInteger n).length | _ => 1) 1
+      | .enumerated root more =>
+        among (fun | .value (.enumerated name) => (((root ++ more.getD []).lookup name).map fun n => (Ber.writeInteger n).length).getD 1 | _ => 1) 1
+      -- With names for its bits, zeros at the end can be left out (X.690, 8.6.2.4 and 11.2.2).
+      | .bitString (_ :: _) => 1
+      | .bitString [] => ofSizes fun n => 1 + (n + 7) / 8
+      | .octetString => ofSizes id
+      | .string name => ofSizes (octetsOfCharacter name * ·)
+      | .sequenceOf _ place of | .setOf _ place of => match form spec spec.fuel place of with
+        | .ok inner => ofSizes (leastOctets spec fuel inner * ·)
+        | .error _ => 0
+      | .sequence members | .set members => ((members.root.filter (·.presence matches .required)).map ofComponent).sum
+      | .choice members => least (members.all.map ofComponent) 0
+      | .open_ => 2
+      | _ => 0
+
+/-- Whether no value of the type behind CONTAINING has an encoding with room in the bits or octets that contain it, by BER, CER or DER (X.682, 11.4, sentence 5, and 11.6, sentence 5).
+`false` says nothing: there is one, or nobody can say that there is none. -/
+def hasNoRoom (spec : Spec) (parent inner : Form) : Bool :=
+  let unit := if parent.kind matches .bitString _ then 8 else 1
+  let least := unit * leastOctets spec spec.fuel inner
+  -- What is let through is what stands between two samples, and an encoding is whole octets: so there is a size with room if this one has it, or the first whole one behind a sample.
+  (parent.places? spec).any fun places =>
+    (least :: places.filterMap fun | .size n => if least ≤ n then some ((n + unit - 1) / unit * unit) else none | .value _ => none).all fun n =>
+      (parent.answerAt? spec (.size n)).any fun answer => !(answer.isIn || answer.isExtensible)
 
 mutual
 /-- What is wrong with the elements of a set for a type (X.680, 50 and 51): each has to be one that the type allows (X.680, 51.1), each value in it has
@@ -563,10 +613,19 @@ def wrongConstraint (spec : Spec) (fuel : Nat) (scope : Scope) (parent : Form) (
         | .octetString | .bitString [] => []
         | .bitString _ => [⟨"X.682, 11.3", "the bits have names"⟩]
         | _ => [⟨"X.682, 11.3", "these are no bits or octets"⟩]) ++
+      let rules := by_.map (valueOf spec spec.fuel scope { kind := .objectIdentifier, tags := [universal 6], builtin := "ObjectIdentifierType", base := (default, .objectIdentifier) })
       (match type.map (form spec spec.fuel scope) with
         | some (.error why) => [why]
-        | _ => []) ++
-      match by_.map (valueOf spec spec.fuel scope { kind := .objectIdentifier, tags := [universal 6], builtin := "ObjectIdentifierType", base := (default, .objectIdentifier) }) with
+        | some (.ok inner) =>
+          -- By which other rules something is encoded says nothing of its octets here (X.690, 12.2 to 12.4).
+          let isByOthers := match rules with
+            | none => false
+            | some (.ok (.arcs own)) => (Ber.Rules.named? own).isNone
+            | some _ => true
+          if !isByOthers && hasNoRoom spec parent inner then
+            [⟨if by_.isNone then "X.682, 11.4" else "X.682, 11.6", "no value of the type has room in the string that contains it"⟩] else []
+        | none => []) ++
+      match rules with
         | some (.error why) => [why]
         | _ => []
     | .user all => all.flatMap wrongParameter) ++

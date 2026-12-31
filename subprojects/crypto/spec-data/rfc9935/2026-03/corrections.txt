@@ -1,0 +1,11 @@
+# What is read of RFC 9935 otherwise than it is written (spec 063 FR8): an erratum that the RFC Editor verified belongs to the text, and every other
+# correction has a page in docs/spec-issues/. The words of an erratum are the RFC Editor's, and read from there.
+
+correction asn1-modules (§6)
+    {@privateKeyAlgorithm.algorithm}) OPTIONAL} privateKey OCTET STRING
+    [...]
+    {@privateKeyAlgorithm.algorithm}) OPTIONAL ]],
+  becomes
+    {@privateKeyAlgorithm.algorithm}) OPTIONAL}, privateKey OCTET STRING
+    [...]
+    {@privateKeyAlgorithm.algorithm})) OPTIONAL ]],

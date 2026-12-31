@@ -78,5 +78,6 @@
 7.3/35 reader
 7.3/37 reader
 7.3/38 reader
+7.3/40 Crypto.Pieces.X509.section_7_3.part1
 A/1 reader
 A/2 reader

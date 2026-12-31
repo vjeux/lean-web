@@ -594,6 +594,8 @@ Version_1.0,_A/1 reader
   This section discusses the representation of elliptic curve domain
 Version_1.0,_A.1/1 reader
   There are a number of ways of representing elliptic curve domain
+Version_1.0,_A.1/4 reader
+  where
 Version_1.0,_A.1/10 reader
   See SEC 1 [12] for more details on the explicit representation of
 Version_1.0,_A.2/1 reader
@@ -1240,6 +1242,8 @@ A/1 reader
   This section discusses the representation of elliptic curve domain
 A.1/1 reader
   There are a number of ways of representing elliptic curve domain
+A.1/5 reader
+  where
 A.1/12 reader
   See SEC 1 [SEC 1] for more details on the explicit representation of
 A.2/1 reader

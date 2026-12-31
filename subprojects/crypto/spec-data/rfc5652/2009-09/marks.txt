@@ -616,6 +616,20 @@
   The UnsignedAttributes syntax is defined as a SET OF Attributes.
 12/1 reader
   Section 12.1 contains the ASN.1 module for the CMS, and Section 12.2
+12.1/8 reader
+  -- Cryptographic Message Syntax
+12.1/67 reader
+  -- Content Type Object Identifiers
+12.1/75 reader
+  -- The CMS Attributes
+12.1/80 reader
+  -- Attribute Object Identifiers
+12.1/85 reader
+  -- Obsolete Extended Certificate syntax from PKCS #6
+12.2/3 reader
+  -- EXPORTS All
+12.2/8 reader
+  -- Definition extracted from X.509-1997 [X.509-97], but -- different type
 14/1 reader
   The Cryptographic Message Syntax provides a method for digitally signing
 14/3 reader

@@ -4,8 +4,9 @@ use std::fmt::Write as _;
 
 use anyhow::Result;
 
+use crate::modules::{self, Printed};
 use crate::productions::{Grammar, Symbol};
-use crate::tables::{Piece, Table, items};
+use crate::tables::{Item, Piece, Table, items, items_of};
 
 /// A string of Lean.
 pub fn string(text: &str) -> String {
@@ -29,9 +30,27 @@ fn name(own: &str) -> String {
     if own == "Type" { "«Type»".to_string() } else { own.to_string() }
 }
 
-/// `X.680`, as comments cite it.
+/// `X.680`, `RFC 5280`, `SEC 1`, as comments cite it.
 fn cited(text: &str) -> String {
-    format!("X.{}", &text[1..])
+    match text {
+        "sec2-1.0" => "SEC 2 version 1.0".to_string(),
+        _ if text.starts_with("rfc") => format!("RFC {}", &text[3..]),
+        _ if text.starts_with("sec") => format!("SEC {}", &text[3..]),
+        _ if text.starts_with("pkcs") => format!("PKCS #{}", &text[4..]),
+        _ => format!("X.{}", &text[1..]),
+    }
+}
+
+/// A section of a text as comments cite it, with the errata that are read in it. One that is a letter needs the word before it, since a letter alone could be anything.
+fn place(text: &str, section: &str, errata: &[u32]) -> String {
+    let is_letter = section.len() == 1 && section.starts_with(|c: char| c.is_ascii_uppercase());
+    let word = match is_letter {
+        true if text.starts_with('x') => "annex ",
+        true => "appendix ",
+        false => "",
+    };
+    let errata: String = errata.iter().map(|number| format!(", erratum {number}")).collect();
+    format!("{word}{section}{errata}")
 }
 
 /// The modules, by their names in the directory.
@@ -41,6 +60,8 @@ pub fn files(
     pieces: &[(&'static Piece, String)],
     words: &[String],
     rules: &[String],
+    modules: &[Printed],
+    printed: &[modules::Piece],
 ) -> Result<Vec<(String, String)>> {
     let mut files = vec![
         ("Asn1/Tables.lean".to_string(), of_tables(tables)),
@@ -77,7 +98,161 @@ pub fn files(
         let _ = writeln!(out, "end Crypto.Asn1.Gen.{}", cited.replace('.', ""));
         files.push((format!("Asn1/{}.lean", cited.replace('.', "")), out));
     }
+    for of_text in modules.chunk_by(|one, other| one.text == other.text) {
+        let name = file_name(&of_text[0].text);
+        files.push((format!("Modules/{name}.lean"), of_modules(&name, of_text)?));
+    }
+    files.push(("Modules/All.lean".to_string(), all_modules(modules)));
+    for of_text in printed.chunk_by(|one, other| one.text == other.text) {
+        let name = file_name(&of_text[0].text);
+        files.push((format!("Pieces/{name}.lean"), of_pieces_beside(&name, of_text)?));
+    }
+    files.push(("Pieces/All.lean".to_string(), all_pieces(printed)));
     Ok(files)
+}
+
+/// The module of Lean that has those of a text: `Rfc5280`, `X509`, `Sec1`.
+fn file_name(text: &str) -> String {
+    let (first, rest) = text.split_at(1);
+    format!("{}{}", first.to_uppercase(), rest.replace("-1.0", "V1"))
+}
+
+/// What a text prints of ASN.1, each of its paragraphs in a definition of its own, and all of them as one string: as it is printed, or of a text whose words may not be here
+/// (spec 003 FR14) its items, without its comments and lines. Both are the same for who reads them by the grammar.
+fn defined(
+    text: &str,
+    section: &str,
+    place: &str,
+    name: &str,
+    written: &str,
+    is_beside_others: bool,
+) -> Result<String> {
+    let see = if is_beside_others { "see " } else { "" };
+    let comment = format!("/-- ({see}{}, {place}) -/\n", cited(text));
+    let is_as_printed = may_be_here(text);
+    let mut parts: Vec<String> = Vec::new();
+    for paragraph in modules::paragraphs(text, written) {
+        if is_as_printed {
+            parts.push(string(&paragraph));
+            continue;
+        }
+        // Lean reads no definition with thousands of items: at most two hundred in each, which are one behind the other.
+        let mut own: Vec<(usize, Vec<String>)> = Vec::new();
+        for line in items_of(&paragraph)? {
+            let items = line.iter().map(|item| as_it_may_be_here(text, section, item).lean());
+            let items = items.collect::<Vec<_>>().join(", ");
+            match own.last_mut().filter(|(count, _)| count + line.len() <= 200) {
+                Some((count, lines)) => {
+                    *count += line.len();
+                    lines.push(items);
+                }
+                None => own.push((line.len(), vec![items])),
+            }
+        }
+        parts.extend(own.iter().map(|(_, lines)| format!("[\n  {}]", lines.join(",\n  "))));
+    }
+    if let ([only], true) = (&parts[..], is_as_printed) {
+        return Ok(format!("{comment}def {name} : String := {only}\n\n"));
+    }
+    let kind = if is_as_printed { "String" } else { "List Asn1.Item" };
+    let mut out = String::new();
+    for (i, own) in parts.iter().enumerate() {
+        let _ = write!(out, "{comment}def {name}.part{} : {kind} := {own}\n\n", i + 1);
+    }
+    let names: Vec<String> = (1..=parts.len()).map(|i| format!("{name}.part{i}")).collect();
+    let groups: Vec<String> = names.chunks(50).map(|own| format!("[{}]", own.join(", "))).collect();
+    let all = groups.join(" ++\n  ");
+    let whole = match is_as_printed {
+        true => format!("\"\\n\\n\".intercalate ({all})"),
+        false => format!("Asn1.textOf ({all}).flatten"),
+    };
+    let _ = write!(out, "/-- All of it. -/\ndef {name} : String := {whole}\n\n");
+    Ok(out)
+}
+
+/// Whether what a text prints may be here as it is printed: that of RFCs and of SEC may, and that of the ITU's texts about directories may not.
+fn may_be_here(text: &str) -> bool {
+    !text.starts_with('x')
+}
+
+/// An item of a module as it may be here (spec 003 FR14): of a text whose words may not be, a string of several words is a description in these words, and the section where it stands is there for it.
+pub fn as_it_may_be_here(text: &str, section: &str, item: &Item) -> Item {
+    match item {
+        Item::Quoted(own) if !may_be_here(text) && own.contains(' ') => {
+            Item::Quoted(format!("words of {}, {section}", cited(text)))
+        }
+        own => own.clone(),
+    }
+}
+
+/// What the file of a text needs for that.
+fn import_of(text: &str) -> &'static str {
+    if may_be_here(text) { "" } else { "import Crypto.Asn1.Lexical\n\n" }
+}
+
+/// The modules of one text, each as a string.
+fn of_modules(name: &str, modules: &[Printed]) -> Result<String> {
+    let cited = cited(&modules[0].text);
+    let mut out = format!(
+        "{}/-!\n# The modules of {cited}\n\nWritten by `asn1-gen` from the text with its errata. Not a file to change.\n-/\n\nnamespace Crypto.Modules.{name}\n\n",
+        import_of(&modules[0].text)
+    );
+    for own in modules {
+        let place = place(&own.text, &own.section, &own.errata);
+        out += &defined(&own.text, &own.section, &place, &own.lean(), &own.written, own.is_beside_others)?;
+    }
+    Ok(out + &format!("end Crypto.Modules.{name}\n"))
+}
+
+/// What the sections of one text print of assignments outside of a module, each as a string.
+fn of_pieces_beside(name: &str, pieces: &[modules::Piece]) -> Result<String> {
+    let cited = cited(&pieces[0].text);
+    let mut out = format!(
+        "{}/-!\n# What {cited} prints of ASN.1 beside what it says\n\nWritten by `asn1-gen` from the text with its errata. Not a file to change. The suite `crypto/modules` holds each to the module that has it.\n-/\n\nnamespace Crypto.Pieces.{name}\n\n",
+        import_of(&pieces[0].text)
+    );
+    for (number, own) in modules::numbered(pieces) {
+        let place = place(&own.text, &own.section, &own.errata);
+        out +=
+            &defined(&own.text, &own.section, &place, &own.lean(number), &own.written, own.is_beside_others)?;
+    }
+    Ok(out + &format!("end Crypto.Pieces.{name}\n"))
+}
+
+/// All of them in a list, each with its text and its section.
+fn all_pieces(pieces: &[modules::Piece]) -> String {
+    let mut names: Vec<String> = pieces.iter().map(|own| file_name(&own.text)).collect();
+    names.dedup();
+    let imports: Vec<String> =
+        names.iter().map(|name| format!("import Crypto.Gen.Pieces.{name}\n")).collect();
+    let one = |(number, own): &(usize, &modules::Piece)| {
+        let name = file_name(&own.text);
+        format!("({}, {}, {name}.{})", string(&own.text), string(&own.section), own.lean(*number))
+    };
+    format!(
+        "{}\n/-!\n# What the texts print of ASN.1 beside what they say\n\nWritten by `asn1-gen`. Not a file to change.\n-/\n\nnamespace Crypto.Pieces\n\n/-- Each piece with its text and its section. -/\n\
+         def all : List (String × String × String) := [\n  {}]\n\nend Crypto.Pieces\n",
+        imports.concat(),
+        modules::numbered(pieces).iter().map(one).collect::<Vec<_>>().join(",\n  ")
+    )
+}
+
+/// All of them in a list, each with its text and whether it is in the notation of 1988.
+fn all_modules(modules: &[Printed]) -> String {
+    let mut names: Vec<String> = modules.iter().map(|own| file_name(&own.text)).collect();
+    names.dedup();
+    let imports: Vec<String> =
+        names.iter().map(|name| format!("import Crypto.Gen.Modules.{name}\n")).collect();
+    let one = |own: &Printed| {
+        let name = file_name(&own.text);
+        format!("({}, {}, {}, {name}.{})", string(&own.text), string(&own.name), own.is_old, own.lean())
+    };
+    format!(
+        "{}\n/-!\n# The modules of all texts\n\nWritten by `asn1-gen`. Not a file to change.\n-/\n\nnamespace Crypto.Modules\n\n/-- Each module with its text and its name, and whether it is in the notation of 1988. -/\n\
+         def all : List (String × String × Bool × String) := [\n  {}]\n\nend Crypto.Modules\n",
+        imports.concat(),
+        modules.iter().map(one).collect::<Vec<_>>().join(",\n  ")
+    )
 }
 
 fn of_tables(tables: &[Table]) -> String {
@@ -118,4 +293,20 @@ fn of_pieces(pieces: &[(&'static Piece, String)], words: &[String], rules: &[Str
         rules.join(",\n  ")
     );
     Ok(out + "end Crypto.Asn1.Gen\n")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// spec 003 FR14: the ITU's words stay out of what is generated, with their place in their stead; its names, and the words of an RFC, may be here.
+    #[test]
+    fn words_that_may_not_be_here_are_not() {
+        let item =
+            |text: &str, own: &str| as_it_may_be_here(text, "A", &Item::Quoted(own.to_string())).written();
+        assert_eq!(item("x509", "a lid for each box"), "\"words of X.509, A\"");
+        assert_eq!(item("x509", "lidOfBox"), "\"lidOfBox\"");
+        assert_eq!(item("rfc5280", "a lid for each box"), "\"a lid for each box\"");
+        assert_eq!(as_it_may_be_here("x509", "A", &Item::Name("a-lid".to_string())).written(), "a-lid");
+    }
 }

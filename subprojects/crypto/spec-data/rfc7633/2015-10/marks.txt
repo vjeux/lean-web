@@ -74,3 +74,5 @@
   IANA has added the following entry in the "SMI Security for PKIX
 6/4 reader
   IANA has added the following entry in the "SMI Security for PKIX Module
+A/7 reader
+  -- TLS Features Extension

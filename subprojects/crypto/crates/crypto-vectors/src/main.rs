@@ -9,6 +9,7 @@ mod examples;
 mod files;
 mod json;
 mod judge;
+mod modules;
 mod response;
 mod wycheproof;
 
@@ -16,7 +17,7 @@ use std::process::ExitCode;
 
 fn main() -> ExitCode {
     conformance::examples::main(
-        &[&acvp::Acvp, &cavp::Cavp, &examples::Examples, &wycheproof::Wycheproof],
+        &[&acvp::Acvp, &cavp::Cavp, &examples::Examples, &modules::Modules, &wycheproof::Wycheproof],
         &|node| Ok(Box::new(examples::OpenSsl::of(node)?)),
     )
 }

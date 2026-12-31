@@ -1,0 +1,4 @@
+# What is read of RFC 4055 otherwise than it is written (spec 063 FR8): an erratum that the RFC Editor verified belongs to the text, and every other
+# correction has a page in docs/spec-issues/. The words of an erratum are the RFC Editor's, and read from there.
+
+correction asn1-modules, erratum 2724 (§2.1)

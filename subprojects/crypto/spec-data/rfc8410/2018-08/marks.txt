@@ -74,6 +74,8 @@
   Additional encoding information is provided below for each of these
 4/1 head
   In the X.509 certificate, the subjectPublicKeyInfo field has the
+4/2 Crypto.Pieces.Rfc8410.section_4
+  SubjectPublicKeyInfo ::= SEQUENCE { algorithm AlgorithmIdentifier,
 4/3 reader
   o algorithm is the algorithm identifier and parameters for the public key
 4/5 reader
@@ -102,8 +104,16 @@
   For illustration, the ASN.1 structure OneAsymmetricKey is replicated
 7/3 reader
   The algorithm- specific details of how a private key is encoded are left
+7/4 Crypto.Pieces.Rfc8410.section_7.part1
+  OneAsymmetricKey ::= SEQUENCE { version Version, privateKeyAlgorithm
+7/5 Crypto.Pieces.Rfc8410.section_7.part2
+  PrivateKey ::= OCTET STRING
+7/6 Crypto.Pieces.Rfc8410.section_7.part3
+  PublicKey ::= BIT STRING
 7/7 reader
   For the keys defined in this document, the private key is always an
+7/10 Crypto.Pieces.Rfc8410.section_7'1
+  CurvePrivateKey ::= OCTET STRING
 7/15 reader
   The following is an example of a private key encoded using the textual
 7/17 reader

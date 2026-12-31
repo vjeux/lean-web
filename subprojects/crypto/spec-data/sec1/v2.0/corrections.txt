@@ -1,0 +1,6 @@
+# What is read of SEC 1 otherwise than it is written (spec 063 FR8): each correction has a page in docs/spec-issues/.
+
+correction asn1-modules (§C.2, §C.8)
+    ... -- Additional hash functions may be added in the future }
+  becomes
+    ... -- Additional hash functions may be added in the future -- }

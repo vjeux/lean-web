@@ -562,10 +562,13 @@ B.1/2 out it says how standards are to be written
 B.2/1 Crypto.Asn1.Gen.abstractSyntax
 B.2/2 Crypto.Asn1.Gen.abstractSyntax
 B.2/3 Crypto.Asn1.Gen.abstractSyntax, Crypto.Asn1.usefulClasses
+B.2/4 Crypto.Asn1.handlesInvalidEncodings, Crypto.Run.Notation.read
 B.3/1 Crypto.Asn1.usefulClasses, Crypto.Asn1.classNamed
 B.4/1 reader
 B.4/2 reader
 B.4/3 reader
+B.5/1 Crypto.Asn1.abstractSyntax
+B.5/2 Crypto.Asn1.abstractSyntax
 C.1/1 Crypto.Asn1.Ty, Crypto.Asn1.form
 C.1/2 Crypto.Asn1.Ty, Crypto.Asn1.form
 C.2/1 Crypto.Asn1.Gen.X681.InstanceOfType
@@ -579,6 +582,10 @@ C.5/1 Crypto.Asn1.form
 C.5/2 reader
 C.5/3 reader
 C.6/1 Crypto.Asn1.form
+C.7/1 Crypto.Asn1.form, Crypto.Test.Examples.Asn1.instance_of_as_the_texts_write_it
+C.7/2 Crypto.Asn1.form, Crypto.Test.Examples.Asn1.instance_of_as_the_texts_write_it
+C.7/3 Crypto.Asn1.form, Crypto.Test.Examples.Asn1.instance_of_as_the_texts_write_it
+C.7/4 Crypto.Asn1.form, Crypto.Test.Examples.Asn1.instance_of_as_the_texts_write_it
 C.7/5 Crypto.Asn1.form
 C.8/1 Crypto.Asn1.valueOf, Crypto.Asn1.xmlValueOf
 C.8/2 Crypto.Asn1.Gen.X681.InstanceOfValue

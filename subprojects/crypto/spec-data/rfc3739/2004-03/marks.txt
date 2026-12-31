@@ -28,3 +28,31 @@ A/4 reader
   Appendix A.2 is in the 1997 syntax.
 A/5 reader
   In case of discrepancies between these modules, the 1988 module is the
+A.1/4 reader
+  -- EXPORTS ALL --
+A.1/8 reader
+  -- Locally defined OIDs
+A.1/11 reader
+  -- Personal data attributes
+A.1/17 reader
+  -- ISO 3166 Country Code
+A.1/19 reader
+  -- ISO 3166 Country Code
+A.1/20 reader
+  -- Certificate extensions
+A.1/21 reader
+  -- Biometric info extension
+A.2/12 reader
+  -- Locally defined OIDs
+A.2/15 reader
+  -- Personal data attributes
+A.2/17 reader
+  -- Certificate extensions
+A.2/19 reader
+  -- QC statements
+A.2/21 reader
+  -- Personal data attributes
+A.2/27 reader
+  -- Certificate extensions
+A.2/28 reader
+  -- Biometric info extension

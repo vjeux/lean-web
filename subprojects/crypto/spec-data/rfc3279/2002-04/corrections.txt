@@ -1,0 +1,17 @@
+# What is read of RFC 3279 otherwise than it is written (spec 063 FR8): an erratum that the RFC Editor verified belongs to the text, and every other
+# correction has a page in docs/spec-issues/. The words of an erratum are the RFC Editor's, and read from there.
+
+erratum 2048 (§2.3.5)
+
+correction asn1-modules (§2.2.1, §2.3.5)
+    md2 OBJECT IDENTIFIER ::= { iso(1) member-body(2) US(840) rsadsi(113549)
+    [...]
+    md5 OBJECT IDENTIFIER ::= { iso(1) member-body(2) US(840) rsadsi(113549)
+    [...]
+    id-public-key-type OBJECT IDENTIFIER ::= { ansi-X9.62 2 }
+  becomes
+    md2 OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840) rsadsi(113549)
+    [...]
+    md5 OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840) rsadsi(113549)
+    [...]
+    id-publicKeyType OBJECT IDENTIFIER ::= { ansi-X9-62 2 }

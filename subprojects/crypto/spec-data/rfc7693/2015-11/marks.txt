@@ -92,6 +92,14 @@
   Developers adapting BLAKE2 to ASN.1-based message formats SHOULD use the
 4/4 reader
   The same OID can be used for both keyed and unkeyed hashing since in the
+4/6 Crypto.Pieces.Rfc7693.section_4.part1
+  hashAlgs OBJECT IDENTIFIER ::= { iso(1) identified-organization(3) dod(6)
+4/7 Crypto.Pieces.Rfc7693.section_4.part2
+  -- the two BLAKE2 variants -- blake2b OBJECT IDENTIFIER ::= { hashAlgs 1
+4/8 Crypto.Pieces.Rfc7693.section_4.part3
+  -- BLAKE2b Identifiers -- id-blake2b160 OBJECT IDENTIFIER ::= { blake2b 5
+4/9 Crypto.Pieces.Rfc7693.section_4.part4
+  -- BLAKE2s Identifiers -- id-blake2s128 OBJECT IDENTIFIER ::= { blake2s 4
 5/1 reader
   This document is intended to provide convenient open-source access by the
 5/2 reader

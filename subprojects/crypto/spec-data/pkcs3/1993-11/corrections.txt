@@ -1,0 +1,6 @@
+# What is read of PKCS #3 otherwise than it is written (spec 063 FR8): each correction has a page in docs/spec-issues/.
+
+correction asn1-modules (§9)
+    { iso(1) member-body(2) US(840) rsadsi(113549) pkcs(1) 3 }
+  becomes
+    { iso(1) member-body(2) us(840) rsadsi(113549) pkcs(1) 3 }

@@ -170,8 +170,14 @@
   This section identifies preferred OIDs and parameters for the RSA, DSA,
 2.3/5 reader
   Conforming CAs MUST use the identified OIDs when issuing certificates
+2.3.1/2 Crypto.Pieces.Rfc3279.section_2_3_1.part1
+  pkcs-1 OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
+2.3.1/3 Crypto.Pieces.Rfc3279.section_2_3_1.part2
+  rsaEncryption OBJECT IDENTIFIER ::= { pkcs-1 1}
 2.3.1/4 reader
   The rsaEncryption OID is intended to be used in the algorithm field of a
+2.3.1/7 Crypto.Pieces.Rfc3279.section_2_3_1'1
+  RSAPublicKey ::= SEQUENCE { modulus INTEGER, -- n publicExponent INTEGER
 2.3.1/9 reader
   This OID is used in public key certificates for both RSA signature keys
 2.3.1/10 reader
@@ -182,10 +188,16 @@
   The Digital Signature Algorithm (DSA) is defined in the Digital Signature
 2.3.2/2 head
   The DSA OID supported by this profile is:
+2.3.2/3 Crypto.Pieces.Rfc3279.section_2_3_2
+  id-dsa OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840) x9-57(10040)
 2.3.2/7 head
   If the DSA domain parameters are present in the subjectPublicKeyInfo
+2.3.2/8 Crypto.Pieces.Rfc3279.section_2_3_2'1
+  Dss-Parms ::= SEQUENCE { p INTEGER, q INTEGER, g INTEGER }
 2.3.2/9 reader
   The AlgorithmIdentifier within subjectPublicKeyInfo is the only place
+2.3.2/14 Crypto.Pieces.Rfc3279.section_2_3_2'2
+  DSAPublicKey ::= INTEGER -- public key, Y
 2.3.3/1 head
   The Diffie-Hellman OID supported by this profile is defined in [X9.42].
 2.3.3/3 reader
@@ -266,8 +278,186 @@
   It has the following value:
 2.3.5/66 head
   They have the following values:
+2.3.5/68 reader
+  -- for gnBasis, the value of the parameters field is NULL
+2.3.5/70 reader
+  -- type of parameters field for tpBasis is Trinomial
+2.3.5/73 reader
+  -- type of parameters field for ppBasis is Pentanomial
 2.3.5/76 reader
   Note that this octet string may represent an elliptic curve point in
+3/1 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part1
+  PKIX1Algorithms88 { iso(1) identified-organization(3) dod(6) internet(1)
+3/2 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part2
+  DEFINITIONS EXPLICIT TAGS ::= BEGIN
+3/3 reader
+  -- EXPORTS All;
+3/4 reader
+  -- IMPORTS NONE;
+3/5 reader
+  -- -- One-way Hash Functions --
+3/6 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part6
+  md2 OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840) rsadsi(113549)
+3/7 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part7
+  md5 OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840) rsadsi(113549)
+3/8 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part8
+  id-sha1 OBJECT IDENTIFIER ::= { iso(1) identified-organization(3) oiw(14)
+3/9 reader
+  -- -- DSA Keys and Signatures --
+3/10 reader
+  -- OID for DSA public key
+3/11 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part11
+  id-dsa OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840) x9-57(10040)
+3/12 reader
+  -- encoding for DSA public key
+3/13 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part13
+  DSAPublicKey ::= INTEGER -- public key, y
+3/14 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part14
+  Dss-Parms ::= SEQUENCE { p INTEGER, q INTEGER, g INTEGER }
+3/15 reader
+  -- OID for DSA signature generated with SHA-1 hash
+3/16 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part16
+  id-dsa-with-sha1 OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
+3/17 reader
+  -- encoding for DSA signature generated with SHA-1 hash
+3/18 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part18
+  Dss-Sig-Value ::= SEQUENCE { r INTEGER, s INTEGER }
+3/19 reader
+  -- -- RSA Keys and Signatures --
+3/20 reader
+  -- arc for RSA public key and RSA signature OIDs
+3/21 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part21
+  pkcs-1 OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
+3/22 reader
+  -- OID for RSA public keys
+3/23 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part23
+  rsaEncryption OBJECT IDENTIFIER ::= { pkcs-1 1 }
+3/24 reader
+  -- OID for RSA signature generated with MD2 hash
+3/25 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part25
+  md2WithRSAEncryption OBJECT IDENTIFIER ::= { pkcs-1 2 }
+3/26 reader
+  -- OID for RSA signature generated with MD5 hash
+3/27 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part27
+  md5WithRSAEncryption OBJECT IDENTIFIER ::= { pkcs-1 4 }
+3/28 reader
+  -- OID for RSA signature generated with SHA-1 hash
+3/29 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part29
+  sha1WithRSAEncryption OBJECT IDENTIFIER ::= { pkcs-1 5 }
+3/30 reader
+  -- encoding for RSA public key
+3/31 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part31
+  RSAPublicKey ::= SEQUENCE { modulus INTEGER, -- n publicExponent INTEGER
+3/32 reader
+  -- -- Diffie-Hellman Keys --
+3/33 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part33
+  dhpublicnumber OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
+3/34 reader
+  -- encoding for DSA public key
+3/35 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part35
+  DHPublicKey ::= INTEGER -- public key, y = g^x mod p
+3/36 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part36
+  DomainParameters ::= SEQUENCE { p INTEGER, -- odd prime, p=jq +1 g
+3/37 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part37
+  ValidationParms ::= SEQUENCE { seed BIT STRING, pgenCounter INTEGER }
+3/38 reader
+  -- -- KEA Keys --
+3/39 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part39
+  id-keyExchangeAlgorithm OBJECT IDENTIFIER ::= { 2 16 840 1 101 2 1 1 22 }
+3/40 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part40
+  KEA-Parms-Id ::= OCTET STRING
+3/41 reader
+  -- -- Elliptic Curve Keys, Signatures, and Curves --
+3/42 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part42
+  ansi-X9-62 OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840) 10045 }
+3/43 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part43
+  FieldID ::= SEQUENCE { -- Finite field fieldType OBJECT IDENTIFIER,
+3/44 reader
+  -- Arc for ECDSA signature OIDS
+3/45 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part45
+  id-ecSigType OBJECT IDENTIFIER ::= { ansi-X9-62 signatures(4) }
+3/46 reader
+  -- OID for ECDSA signatures with SHA-1
+3/47 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part47
+  ecdsa-with-SHA1 OBJECT IDENTIFIER ::= { id-ecSigType 1 }
+3/48 reader
+  -- OID for an elliptic curve signature -- format for the value of an
+3/49 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part49
+  ECDSA-Sig-Value ::= SEQUENCE { r INTEGER, s INTEGER }
+3/50 reader
+  -- recognized field type OIDs are defined in the following arc
+3/51 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part51
+  id-fieldType OBJECT IDENTIFIER ::= { ansi-X9-62 fieldType(1) }
+3/52 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part52
+  -- where fieldType is prime-field, the parameters are of type Prime-p
+3/53 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part53
+  prime-field OBJECT IDENTIFIER ::= { id-fieldType 1 }
+3/54 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part54
+  Prime-p ::= INTEGER -- Finite field F(p), where p is an odd prime
+3/55 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part55
+  -- where fieldType is characteristic-two-field, the parameters are -- of
+3/56 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part56
+  characteristic-two-field OBJECT IDENTIFIER ::= { id-fieldType 2 }
+3/57 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part57
+  Characteristic-two ::= SEQUENCE { m INTEGER, -- Field size 2^m basis
+3/58 reader
+  -- recognized basis type OIDs are defined in the following arc
+3/59 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part59
+  id-characteristic-two-basis OBJECT IDENTIFIER ::= {
+3/60 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part60
+  -- gnbasis is identified by OID gnBasis and indicates -- parameters are
+3/61 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part61
+  gnBasis OBJECT IDENTIFIER ::= { id-characteristic-two-basis 1 }
+3/62 reader
+  -- parameters for this basis are NULL
+3/63 reader
+  -- trinomial basis is identified by OID tpBasis and indicates --
+3/64 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part64
+  tpBasis OBJECT IDENTIFIER ::= { id-characteristic-two-basis 2 }
+3/65 reader
+  -- Trinomial basis representation of F2^m -- Integer k for reduction
+3/66 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part66
+  Trinomial ::= INTEGER
+3/67 reader
+  -- for pentanomial basis is identified by OID ppBasis and indicates --
+3/68 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part68
+  ppBasis OBJECT IDENTIFIER ::= { id-characteristic-two-basis 3 }
+3/69 reader
+  -- Pentanomial basis representation of F2^m -- reduction polynomial
+3/70 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part70
+  Pentanomial ::= SEQUENCE { k1 INTEGER, k2 INTEGER, k3 INTEGER }
+3/71 reader
+  -- The object identifiers gnBasis, tpBasis and ppBasis name -- three
+3/72 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part72
+  FieldElement ::= OCTET STRING -- Finite field element
+3/73 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part73
+  ECPoint ::= OCTET STRING -- Elliptic curve point
+3/74 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part74
+  -- Elliptic Curve parameters may be specified explicitly, -- specified
+3/75 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part75
+  EcpkParameters ::= CHOICE { ecParameters ECParameters, namedCurve OBJECT
+3/76 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part76
+  ECParameters ::= SEQUENCE { -- Elliptic curve parameters version ECPVer,
+3/77 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part77
+  ECPVer ::= INTEGER {ecpVer1(1)} Curve ::= SEQUENCE { a FieldElement, --
+3/78 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part78
+  id-publicKeyType OBJECT IDENTIFIER ::= { ansi-X9-62 keyType(2) }
+3/79 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part79
+  id-ecPublicKey OBJECT IDENTIFIER ::= { id-publicKeyType 1 }
+3/80 reader
+  -- Named Elliptic Curves in ANSI X9.62.
+3/81 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part81
+  ellipticCurve OBJECT IDENTIFIER ::= { ansi-X9-62 curves(3) }
+3/82 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part82
+  c-TwoCurve OBJECT IDENTIFIER ::= { ellipticCurve characteristicTwo(0) }
+3/83 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part83
+  c2pnb163v1 OBJECT IDENTIFIER ::= { c-TwoCurve 1 } c2pnb163v2 OBJECT
+3/84 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part84
+  primeCurve OBJECT IDENTIFIER ::= { ellipticCurve prime(1) }
+3/85 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part85
+  prime192v1 OBJECT IDENTIFIER ::= { primeCurve 1 } prime192v2 OBJECT
+3/86 Crypto.Modules.Rfc3279.PKIX1Algorithms88.part86
+  END
 5/1 reader
   This specification does not constrain the size of public keys or their
 5/2 reader

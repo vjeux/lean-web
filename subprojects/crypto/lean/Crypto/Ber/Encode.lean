@@ -289,14 +289,6 @@ end
 def write (spec : Spec) (rules : Rules) (type : Form) (own : Val) (options : Options := {}) : Result ByteArray := do
   return ⟨(← encode spec rules options spec.fuel type own).write.toArray⟩
 
-/-- That some value has an encoding with room in the bits or octets that contain it, as each such type needs one (X.682, 11.4, sentence 5, and 11.6, sentence 5). -/
-def HasRoom (spec : Spec) (rules : Rules) (type : Form) : Prop :=
-  ∃ own tree, encode spec rules {} spec.fuel type (.containing own) = .ok tree
-
-/-- That all that a procedure makes has room in the bits or octets that are encoded by it: `ENCODED BY` alone names such a procedure (X.682, 11.5). -/
-def HasRoomFor {α : Type} (spec : Spec) (type : Form) (procedure : α → Val) : Prop :=
-  ∀ own, type.kind.takes (procedure own) = true ∧ checkRoom spec type (procedure own) = .ok ()
-
 /-- The abstract syntax of the strings of a type, for the two that X.680 names (X.680, 41.3 and 41.5). -/
 def characterSyntax? (name : String) : Option (List Nat) := do
   let items ← match name with

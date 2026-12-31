@@ -64,6 +64,10 @@
   This may be | determined by obtaining the appropriate CRL (Section 6.3),
 5/1 reader
   This section provides an ASN.1 module [X.680] for the noRevAvail
+5/5 reader
+  -- noRevAvail Certificate Extension
+5/7 reader
+  -- noRevAvail Certificate Extension OID
 6/1 reader
   The Security Considerations in [RFC5280] are relevant.
 6/2 reader

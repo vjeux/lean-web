@@ -1,0 +1,6 @@
+# What is read of RFC 1320 otherwise than it is written (spec 063 FR8): each correction has a page in docs/spec-issues/.
+
+correction asn1-modules (§1)
+    {iso(1) member-body(2) US(840) rsadsi(113549) digestAlgorithm(2) 4}
+  becomes
+    {iso(1) member-body(2) us(840) rsadsi(113549) digestAlgorithm(2) 4}

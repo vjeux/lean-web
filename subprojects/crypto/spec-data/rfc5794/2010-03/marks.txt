@@ -52,3 +52,13 @@ Abstract/3 reader
   Its security was analyzed by the COSIC group of K.U.Leuven in Belgium
 B/1 reader
   Here is an ASN.1 module conforming to the 2002 version of ASN.1
+B/5 reader
+  -- Synonyms --
+B/9 reader
+  -- confidentiality modes: -- ECB, CBC, CFB, OFB, CTR
+B/12 reader
+  -- authentication modes: CMAC
+B/14 reader
+  -- modes for both confidentiality and authentication -- OCB 2.0, GCM,
+B/19 reader
+  -- ARIA Key-Wrap with Padding Algorithm (AES version: RFC 5649)

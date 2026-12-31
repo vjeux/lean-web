@@ -186,3 +186,11 @@ Abstract/4 reader
   Restrictions on usage: none
 A/1 reader
   This annex provides the normative ASN.1 definitions for the structures
+A/5 reader
+  -- EXPORTS ALL
+A/7 reader
+  -- FROM New SMIME ASN.1 [RFC5911]
+A/10 reader
+  -- From New PKIX ASN.1 [RFC5912]
+A/25 reader
+  -- An alternate representation that makes full use of ASN.1 --

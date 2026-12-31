@@ -95,6 +95,7 @@
 13.4.8/27 reader
 13.4.8/28 reader
 13.5.2/1 head
+13.5.2/2 Crypto.Pieces.X501.section_13_5_2.part1
 13.5.2/3 head
 13.5.2/13 reader
 13.5.2/18 head
@@ -105,8 +106,10 @@
 13.5.2/31 reader
 13.5.2/32 reader
 13.5.2/33 head
+13.5.2/34 Crypto.Pieces.X501.section_13_5_2'1.part1
 13.5.2/36 reader
 13.5.2/37 head
+13.5.2/38 Crypto.Pieces.X501.section_13_5_2'2.part1
 13.5.2/39 head
 A/1 reader
 A/2 reader

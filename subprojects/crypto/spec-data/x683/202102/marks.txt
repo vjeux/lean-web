@@ -163,10 +163,15 @@ Introduction/18 reader
 9.8/19 reader
 9.8/20 reader
 9.8/21 reader
+10.1/1 Crypto.Asn1.abstractSyntax
+10.2/1 Crypto.Asn1.abstractSyntax, Crypto.Asn1.openParameter
 10.2/2 reader
 10.2/3 reader
 10.2/4 reader
 10.2/5 reader
+10.2/6 Crypto.Asn1.isOpen
+10.2/7 Crypto.Asn1.isOpen
+10.2/8 Crypto.Asn1.isOpen
 10.2/9 reader
 10.3/1 Crypto.Asn1.isOpen, Crypto.Asn1.permits
 10.3/2 Crypto.Asn1.isOpen, Crypto.Asn1.permits

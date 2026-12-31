@@ -33,6 +33,12 @@
 6.1/1 reader
 6.1/2 reader
 6.2/1 Crypto.Ber.Octets, Crypto.Asn1.bitsOf
+6.3/1 Crypto.Ber.isGreater
+6.3/2 Crypto.Ber.isGreater
+6.3/3 Crypto.Ber.isGreater
+6.3/4 Crypto.Ber.isGreater
+6.3/5 Crypto.Ber.isGreater
+6.3/6 Crypto.Ber.isGreater
 7.1/1 reader
 7.2/1 reader
 7.3/1 Crypto.Ber.Options
@@ -303,6 +309,9 @@
 8.14.4/23 reader
 8.15/1 Crypto.Ber.encode, Crypto.Ber.resolve
 8.15/2 Crypto.Ber.encode, Crypto.Ber.resolve
+8.16.1/1 Crypto.Asn1.form, Crypto.Test.Examples.Asn1.instance_of_as_the_texts_write_it
+8.16.1/2 Crypto.Asn1.form, Crypto.Test.Examples.Asn1.instance_of_as_the_texts_write_it
+8.16.1/3 Crypto.Asn1.form, Crypto.Test.Examples.Asn1.instance_of_as_the_texts_write_it
 8.16.1/4 reader
 8.16.2/1 Crypto.Asn1.form, Crypto.Ber.encode
 8.17.1/1 Crypto.Ber.encode, Crypto.Ber.decode

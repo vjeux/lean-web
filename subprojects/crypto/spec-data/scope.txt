@@ -50,7 +50,7 @@ rfc2630 only A: in rfc5652: it replaced it; RFC 2985 imports from its module
 rfc2315 only 7, 8, 9.4, 13, 14: in rfc5652: it replaced it; RFC 7292 takes ContentInfo and DigestInfo from it
 rfc5652 without 7, 9: nothing that a browser or Node does reaches it: messages of CMS that are only digested or authenticated; ISO 32000-2, 7.6.5 asks for the enveloped ones
 rfc2985 only 1, 2, 5.5, 6.1, A: nothing that a browser or Node does reaches it: attributes of directories and of signed messages; PKCS #12 takes two from it
-rfc3281 only B: nothing that a browser or Node does reaches it: attribute certificates
+rfc3281 only B, erratum 302, erratum 1479: nothing that a browser or Node does reaches it: attribute certificates
 rfc3739 only 3.2.6, A: nothing that a browser or Node does reaches it: what whoever makes a certificate for a person writes in it; Firefox reads its statements
 rfc8692 only -: nothing that a browser or Node does reaches it: signatures with SHAKE in certificates
 rfc9629 only 6: nothing that a browser or Node does reaches it: messages of CMS; RFC 9935 imports from its module

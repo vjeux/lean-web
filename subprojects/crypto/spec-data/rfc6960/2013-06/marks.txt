@@ -306,6 +306,16 @@ B/5 reader
   This module replaces the modules in Section 12 of [RFC5912] and Appendix
 B/6 reader
   Although a 2008 ASN.1 module is provided, the module in Appendix B.1
+B.1/29 reader
+  -- Object Identifiers
+B.2/36 reader
+  -- Certificate Extensions
+B.2/38 reader
+  -- Request Extensions
+B.2/43 reader
+  -- Response Extensions
+B.2/47 reader
+  -- Object Identifiers
 C.1/1 reader
   To: ietf-types@iana.org Subject: Registration of MIME media type
 C.1/2 reader

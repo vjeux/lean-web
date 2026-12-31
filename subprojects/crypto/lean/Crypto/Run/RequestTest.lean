@@ -1,4 +1,5 @@
 import Crypto.Run.Asn1
+import Crypto.Pkix.Modules
 
 /-!
 # What the runner takes
@@ -47,5 +48,33 @@ def asn1_by_requests : Bool :=
   said "asn1 xml string" [("text", .str "a<b--")] == some "{\"xml\":\"a&lt;b--\"}"
 
 #guard asn1_by_requests
+
+/-- spec 063 FR8: octets are read by the name of an abstract syntax: as its one type, with what its parameters leave open (X.681, B.2 and B.5; X.683, 10.1 and 10.2). Octets that are no value are
+an error, unless it says that invalid encodings are handled: then the answer has them and why, and who asked decides (X.681, B.2, sentence 4). -/
+def abstract_syntaxes_by_requests : Bool :=
+  let own := modules "Pdu ::= SEQUENCE { a INTEGER } strict ABSTRACT-SYNTAX ::= { Pdu IDENTIFIED BY { 1 2 3 } }
+    lax ABSTRACT-SYNTAX ::= { Pdu IDENTIFIED BY { 1 2 4 } HAS PROPERTY { handles-invalid-encodings } }
+    Sized { INTEGER : bound } ::= SEQUENCE { a INTEGER (0..bound) } sized { INTEGER : bound } ABSTRACT-SYNTAX ::= { Sized { bound } IDENTIFIED BY { 1 2 5 } } other INTEGER ::= 5"
+  let read (name octets : String) := said "asn1 read" [own, ("module", .str "M"), ("abstract syntax", .str name), ("rules", .str "DER"), ("octets", .str octets)]
+  let wrong := "{\"rule\":\"X.690, 8.3.2\",\"what\":\"a whole number has more octets than it needs\"}"
+  read "strict" "3003800107" == some "{\"value\":{\"a\":7}}" && read "lax" "3003800107" == some "{\"value\":{\"a\":7}}" &&
+    read "sized" "300480020400" == some "{\"value\":{\"a\":1024}}" &&
+    read "strict" "300480020007" == some wrong && read "lax" "300480020007" == some s!"\{\"invalid\":\"300480020007\",\"why\":{wrong}}" &&
+    (read "other" "020107").any (·.contains "\"X.681, B.2\"") && (read "none" "020107").any (·.contains "\"14.4\"")
+
+#guard abstract_syntaxes_by_requests
+
+/-- spec 063 FR8 to FR13: numbers that everybody knows, from the modules of the library and from what a text prints that has none: MD5's (RFC 1321), of Brainpool's curve with 256 bits (RFC 5639), of
+secp256k1 (SEC 2) and of BLAKE2b with 64 octets (RFC 7693); and an extension of certificates by RFC 5280's module, which takes its first numbers from another one. -/
+def numbers_that_everybody_knows : Bool :=
+  let alone (text name : String) : Option (List Nat) := (Crypto.Pkix.ofPieces text).bind (Crypto.Pkix.arcsIn · name)
+  let spec := Crypto.Pkix.specOf ["PKIX1Explicit88", "PKIX1Implicit88"]
+  let keyUsage := do
+    let module ← spec.modules.find? (·.name == "PKIX1Implicit88")
+    spec.arcsAt spec.fuel module (← module.assigned? "id-ce-keyUsage").body
+  alone "rfc1321" "md5" == some [1, 2, 840, 113549, 2, 5] && alone "rfc5639" "brainpoolP256r1" == some [1, 3, 36, 3, 3, 2, 8, 1, 1, 7] &&
+    alone "sec2" "secp256k1" == some [1, 3, 132, 0, 10] && alone "rfc7693" "id-blake2b512" == some [1, 3, 6, 1, 4, 1, 1722, 12, 2, 1, 16] && keyUsage == some [2, 5, 29, 15]
+
+#guard numbers_that_everybody_knows
 
 end Crypto.Run.RequestTest

@@ -178,7 +178,7 @@ license = "CC-BY-4.0; BSD-3-Clause for portions in source code"
 
 [encoding]
 title = "Encoding Standard"
-used-by = ["gen", "conformance codecs/notation", "conformance pdf/jpx", "conformance pdf/pages"]
+used-by = ["gen", "conformance codecs/notation", "conformance pdf/jpx", "conformance pdf/pages", "conformance crypto/modules"]
 latest = { page = "https://encoding.spec.whatwg.org/review-drafts/", pattern = '"{version}/"' }
 
 [encoding.without]
@@ -2544,7 +2544,7 @@ license = "MIT or Apache-2.0 (license-mit, license-apache-2.0)"
 
 [rfc1320]
 title = "RFC 1320, The MD4 Message-Digest Algorithm"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change; RFC 6150 came after it" }
 
 [rfc1320.versions.1992-04]
@@ -2554,7 +2554,7 @@ license = "distribution is unlimited (\"Status of This Memo\"); RSA Data Securit
 
 [rfc1321]
 title = "RFC 1321, The MD5 Message-Digest Algorithm"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc1321.versions.1992-04]
@@ -2604,7 +2604,7 @@ license = "the Internet Society's, which permits copying it and implementing it 
 
 [rfc2315]
 title = "RFC 2315, PKCS #7: Cryptographic Message Syntax Version 1.5"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc2315.versions.1998-03]
@@ -2624,7 +2624,7 @@ license = "the Internet Society's, which permits copying it and implementing it 
 
 [rfc2630]
 title = "RFC 2630, Cryptographic Message Syntax"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change; RFC 3370 came after it" }
 
 [rfc2630.versions.1999-06]
@@ -2644,7 +2644,7 @@ license = "the Internet Society's, which permits copying it and implementing it 
 
 [rfc2985]
 title = "RFC 2985, PKCS #9: Selected Object Classes and Attribute Types Version 2.0"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc2985.versions.2000-11]
@@ -2664,7 +2664,7 @@ license = "the Internet Society's, which permits copying it and implementing it 
 
 [rfc3217]
 title = "RFC 3217, Triple-DES and RC2 Key Wrapping"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc3217.versions.2001-12]
@@ -2674,7 +2674,7 @@ license = "the Internet Society's, which permits copying it and implementing it 
 
 [rfc3279]
 title = "RFC 3279, Algorithms and Identifiers for the Internet X.509 Public Key Infrastructure Certificate and Certificate Revocation List (CRL) Profile"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc3279.versions.2002-04]
@@ -2684,7 +2684,7 @@ license = "the Internet Society's, which permits copying it and implementing it 
 
 [rfc3281]
 title = "RFC 3281, An Internet Attribute Certificate Profile for Authorization"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change; RFC 5755 came after it" }
 
 [rfc3281.versions.2002-04]
@@ -2704,7 +2704,7 @@ license = "the Internet Society's, which permits copying it and implementing it 
 
 [rfc3394]
 title = "RFC 3394, Advanced Encryption Standard (AES) Key Wrap Algorithm"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc3394.versions.2002-09]
@@ -2744,7 +2744,7 @@ license = "the Internet Society's, which permits copying it and implementing it 
 
 [rfc3713]
 title = "RFC 3713, A Description of the Camellia Encryption Algorithm"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc3713.versions.2004-04]
@@ -2754,7 +2754,7 @@ license = "BCP 78's, which permits copying it and implementing it (\"Full Copyri
 
 [rfc3739]
 title = "RFC 3739, Internet X.509 Public Key Infrastructure: Qualified Certificates Profile"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc3739.versions.2004-03]
@@ -2764,7 +2764,7 @@ license = "BCP 78's, which permits copying it and implementing it (\"Full Copyri
 
 [rfc4055]
 title = "RFC 4055, Additional Algorithms and Identifiers for RSA Cryptography for use in the Internet X.509 Public Key Infrastructure Certificate and Certificate Revocation List (CRL) Profile"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc4055.versions.2005-06]
@@ -2774,7 +2774,7 @@ license = "BCP 78's, which permits copying it and implementing it (\"Full Copyri
 
 [rfc4231]
 title = "RFC 4231, Identifiers and Test Vectors for HMAC-SHA-224, HMAC-SHA-256, HMAC-SHA-384, and HMAC-SHA-512"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc4231.versions.2005-12]
@@ -2844,7 +2844,7 @@ license = "BCP 78's, which permits copying it and implementing it (\"Full Copyri
 
 [rfc5208]
 title = "RFC 5208, Public-Key Cryptography Standards (PKCS) #8: Private-Key Information Syntax Specification Version 1.2"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change; RFC 5958 came after it" }
 
 [rfc5208.versions.2008-05]
@@ -2854,7 +2854,7 @@ license = "BCP 78's, which permits copying it and implementing it (\"Full Copyri
 
 [rfc5280]
 title = "RFC 5280, Internet X.509 Public Key Infrastructure Certificate and Certificate Revocation List (CRL) Profile"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc5280.versions.2008-05]
@@ -2874,7 +2874,7 @@ license = "BCP 78's, which permits copying it and implementing it (\"Full Copyri
 
 [rfc5480]
 title = "RFC 5480, Elliptic Curve Cryptography Subject Public Key Information"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc5480.versions.2009-03]
@@ -2894,7 +2894,7 @@ license = "IETF Trust's Legal Provisions (its section \"Copyright Notice\")"
 
 [rfc5639]
 title = "RFC 5639, Elliptic Curve Cryptography (ECC) Brainpool Standard Curves and Curve Generation"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc5639.versions.2010-03]
@@ -2904,7 +2904,7 @@ license = "IETF Trust's Legal Provisions (its section \"Copyright Notice\")"
 
 [rfc5649]
 title = "RFC 5649, Advanced Encryption Standard (AES) Key Wrap with Padding Algorithm"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc5649.versions.2009-08]
@@ -2914,7 +2914,7 @@ license = "IETF Trust's Legal Provisions, with Simplified BSD for code (its sect
 
 [rfc5652]
 title = "RFC 5652, Cryptographic Message Syntax (CMS)"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc5652.versions.2009-09]
@@ -2934,7 +2934,7 @@ license = "IETF Trust's Legal Provisions, with Simplified BSD for code (its sect
 
 [rfc5756]
 title = "RFC 5756, Updates for RSAES-OAEP and RSASSA-PSS Algorithm Parameters"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc5756.versions.2010-01]
@@ -2944,7 +2944,7 @@ license = "IETF Trust's Legal Provisions, with Simplified BSD for code (its sect
 
 [rfc5758]
 title = "RFC 5758, Internet X.509 Public Key Infrastructure: Additional Algorithms and Identifiers for DSA and ECDSA"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc5758.versions.2010-01]
@@ -2954,7 +2954,7 @@ license = "IETF Trust's Legal Provisions, with Simplified BSD for code (its sect
 
 [rfc5794]
 title = "RFC 5794, A Description of the ARIA Encryption Algorithm"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc5794.versions.2010-03]
@@ -2974,7 +2974,7 @@ license = "IETF Trust's Legal Provisions, with Simplified BSD for code (its sect
 
 [rfc5911]
 title = "RFC 5911, New ASN.1 Modules for Cryptographic Message Syntax (CMS) and S/MIME"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc5911.versions.2010-06]
@@ -2984,7 +2984,7 @@ license = "IETF Trust's Legal Provisions, with Simplified BSD for code (its sect
 
 [rfc5912]
 title = "RFC 5912, New ASN.1 Modules for the Public Key Infrastructure Using X.509 (PKIX)"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc5912.versions.2010-06]
@@ -2994,7 +2994,7 @@ license = "IETF Trust's Legal Provisions, with Simplified BSD for code (its sect
 
 [rfc5915]
 title = "RFC 5915, Elliptic Curve Private Key Structure"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc5915.versions.2010-06]
@@ -3004,7 +3004,7 @@ license = "IETF Trust's Legal Provisions, with Simplified BSD for code (its sect
 
 [rfc5958]
 title = "RFC 5958, Asymmetric Key Packages"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc5958.versions.2010-08]
@@ -3044,7 +3044,7 @@ license = "IETF Trust's Legal Provisions, with Simplified BSD for code (its sect
 
 [rfc6818]
 title = "RFC 6818, Updates to the Internet X.509 Public Key Infrastructure Certificate and Certificate Revocation List (CRL) Profile"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc6818.versions.2013-01]
@@ -3054,7 +3054,7 @@ license = "IETF Trust's Legal Provisions, with Simplified BSD for code (its sect
 
 [rfc6960]
 title = "RFC 6960, X.509 Internet Public Key Infrastructure Online Certificate Status Protocol - OCSP"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc6960.versions.2013-06]
@@ -3084,7 +3084,7 @@ license = "IETF Trust's Legal Provisions (its section \"Copyright Notice\")"
 
 [rfc7292]
 title = "RFC 7292, PKCS #12: Personal Information Exchange Syntax v1.1"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc7292.versions.2014-07]
@@ -3094,7 +3094,7 @@ license = "IETF Trust's Legal Provisions, with Simplified BSD for code (its sect
 
 [rfc7468]
 title = "RFC 7468, Textual Encodings of PKIX, PKCS, and CMS Structures"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc7468.versions.2015-04]
@@ -3144,7 +3144,7 @@ license = "IETF Trust's Legal Provisions, with Simplified BSD for code (its sect
 
 [rfc7633]
 title = "RFC 7633, X.509v3 Transport Layer Security (TLS) Feature Extension"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc7633.versions.2015-10]
@@ -3164,7 +3164,7 @@ license = "IETF Trust's Legal Provisions, with Simplified BSD for code (its sect
 
 [rfc7693]
 title = "RFC 7693, The BLAKE2 Cryptographic Hash and Message Authentication Code (MAC)"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc7693.versions.2015-11]
@@ -3184,7 +3184,7 @@ license = "IETF Trust's Legal Provisions (its section \"Copyright Notice\")"
 
 [rfc7914]
 title = "RFC 7914, The scrypt Password-Based Key Derivation Function"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc7914.versions.2016-08]
@@ -3204,7 +3204,7 @@ license = "IETF Trust's Legal Provisions, with Simplified BSD for code (its sect
 
 [rfc8017]
 title = "RFC 8017, PKCS #1: RSA Cryptography Specifications Version 2.2"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc8017.versions.2016-11]
@@ -3214,7 +3214,7 @@ license = "IETF Trust's Legal Provisions, with Simplified BSD for code (its sect
 
 [rfc8018]
 title = "RFC 8018, PKCS #5: Password-Based Cryptography Specification Version 2.1"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc8018.versions.2017-01]
@@ -3284,7 +3284,7 @@ license = "IETF Trust's Legal Provisions, with Simplified BSD for code (its sect
 
 [rfc8410]
 title = "RFC 8410, Algorithm Identifiers for Ed25519, Ed448, X25519, and X448 for Use in the Internet X.509 Public Key Infrastructure"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc8410.versions.2018-08]
@@ -3344,7 +3344,7 @@ license = "IETF Trust's Legal Provisions, with Simplified BSD for code (its sect
 
 [rfc8813]
 title = "RFC 8813, Clarifications for Elliptic Curve Cryptography Subject Public Key Information"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc8813.versions.2020-08]
@@ -3414,7 +3414,7 @@ license = "IETF Trust's Legal Provisions (its section \"Copyright Notice\")"
 
 [rfc9295]
 title = "RFC 9295, Clarifications for Ed25519, Ed448, X25519, and X448 Algorithm Identifiers"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc9295.versions.2022-09]
@@ -3454,7 +3454,7 @@ license = "IETF Trust's Legal Provisions (its section \"Copyright Notice\")"
 
 [rfc9549]
 title = "RFC 9549, Internationalization Updates to RFC 5280"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc9549.versions.2024-03]
@@ -3474,7 +3474,7 @@ license = "IETF Trust's Legal Provisions, with Revised BSD for code (its section
 
 [rfc9598]
 title = "RFC 9598, Internationalized Email Addresses in X.509 Certificates"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc9598.versions.2024-05]
@@ -3484,7 +3484,7 @@ license = "IETF Trust's Legal Provisions, with Revised BSD for code (its section
 
 [rfc9608]
 title = "RFC 9608, No Revocation Available for X.509 Public Key Certificates"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc9608.versions.2024-06]
@@ -3494,7 +3494,7 @@ license = "IETF Trust's Legal Provisions, with Revised BSD for code (its section
 
 [rfc9618]
 title = "RFC 9618, Updates to X.509 Policy Validation"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc9618.versions.2024-08]
@@ -3504,7 +3504,7 @@ license = "IETF Trust's Legal Provisions, with Revised BSD for code (its section
 
 [rfc9629]
 title = "RFC 9629, Using Key Encapsulation Mechanism (KEM) Algorithms in the Cryptographic Message Syntax (CMS)"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc9629.versions.2024-08]
@@ -3514,7 +3514,7 @@ license = "IETF Trust's Legal Provisions, with Revised BSD for code (its section
 
 [rfc9654]
 title = "RFC 9654, Online Certificate Status Protocol (OCSP) Nonce Extension"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc9654.versions.2024-08]
@@ -3524,7 +3524,7 @@ license = "IETF Trust's Legal Provisions, with Revised BSD for code (its section
 
 [rfc9814]
 title = "RFC 9814, Use of the SLH-DSA Signature Algorithm in the Cryptographic Message Syntax (CMS)"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc9814.versions.2025-07]
@@ -3554,7 +3554,7 @@ license = "IETF Trust's Legal Provisions, with Revised BSD for code (its section
 
 [rfc9879]
 title = "RFC 9879, Use of Password-Based Message Authentication Code 1 (PBMAC1) in PKCS #12 Syntax"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc9879.versions.2025-09]
@@ -3564,7 +3564,7 @@ license = "IETF Trust's Legal Provisions, with Revised BSD for code (its section
 
 [rfc9881]
 title = "RFC 9881, Internet X.509 Public Key Infrastructure -- Algorithm Identifiers for the Module-Lattice-Based Digital Signature Algorithm (ML-DSA)"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc9881.versions.2025-10]
@@ -3574,7 +3574,7 @@ license = "IETF Trust's Legal Provisions, with Revised BSD for code (its section
 
 [rfc9909]
 title = "RFC 9909, Internet X.509 Public Key Infrastructure -- Algorithm Identifiers for the Stateless Hash-Based Digital Signature Algorithm (SLH-DSA)"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc9909.versions.2025-12]
@@ -3584,7 +3584,7 @@ license = "IETF Trust's Legal Provisions, with Revised BSD for code (its section
 
 [rfc9919]
 title = "RFC 9919, The Lightweight Online Certificate Status Protocol (OCSP) Profile for High-Volume Environments"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc9919.versions.2026-07]
@@ -3594,7 +3594,7 @@ license = "IETF Trust's Legal Provisions, with Revised BSD for code (its section
 
 [rfc9925]
 title = "RFC 9925, Unsigned X.509 Certificates"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc9925.versions.2026-02]
@@ -3604,7 +3604,7 @@ license = "IETF Trust's Legal Provisions, with Revised BSD for code (its section
 
 [rfc9935]
 title = "RFC 9935, Internet X.509 Public Key Infrastructure - Algorithm Identifiers for the Module-Lattice-Based Key-Encapsulation Mechanism (ML-KEM)"
-used-by = ["coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc9935.versions.2026-03]
@@ -3648,7 +3648,7 @@ license = "IETF Trust's Legal Provisions, with Revised BSD for code (its section
 
 [rfc-errata]
 title = "The RFC Editor's errata, all of them, as of February 12 2026"
-used-by = ["gen", "coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "its address gives the list of today, so this repository has the copy that is read" }
 
 [rfc-errata.versions.2026-02-12]
@@ -3936,7 +3936,7 @@ license = "Public domain in the United States, as works of the National Institut
 
 [sec1]
 title = "SEC 1, Elliptic Curve Cryptography"
-used-by = ["coverage", "conformance pdf/pages"]
+used-by = ["gen", "coverage", "conformance pdf/pages", "conformance crypto/modules"]
 latest = { fixed = "the last version, of May 2009" }
 
 [sec1.versions."v2.0"]
@@ -3946,7 +3946,7 @@ license = "SECG's, free to copy when it is named (on its first page)"
 
 [sec2]
 title = "SEC 2, Recommended Elliptic Curve Domain Parameters, versions 2 and 1"
-used-by = ["coverage", "conformance pdf/pages"]
+used-by = ["gen", "coverage", "conformance pdf/pages", "conformance crypto/modules"]
 latest = { fixed = "the last version, of January 2010" }
 
 [sec2.versions."v2.0".files]
@@ -4019,7 +4019,7 @@ license = "the ITU's, which gives it out free of charge and keeps its rights"
 
 [x501]
 title = "ITU-T X.501, The Directory: Models, whose modules the older ASN.1 modules import from"
-used-by = ["coverage", "conformance pdf/pages"]
+used-by = ["gen", "coverage", "conformance pdf/pages", "conformance crypto/modules"]
 latest = { page = "https://www.itu.int/rec/T-REC-X.501/en", pattern = "T-REC-X.501-{version}-I\"" }
 
 [x501.versions.201910]
@@ -4029,7 +4029,7 @@ license = "the ITU's, which gives it out free of charge and keeps its rights"
 
 [x520]
 title = "ITU-T X.520, The Directory: Selected attribute types, whose modules the older ASN.1 modules import from"
-used-by = ["coverage", "conformance pdf/pages"]
+used-by = ["gen", "coverage", "conformance pdf/pages", "conformance crypto/modules"]
 latest = { page = "https://www.itu.int/rec/T-REC-X.520/en", pattern = "T-REC-X.520-{version}-I\"" }
 
 [x520.versions.201910]
@@ -4039,7 +4039,7 @@ license = "the ITU's, which gives it out free of charge and keeps its rights"
 
 [pkcs3]
 title = "PKCS #3, Diffie-Hellman Key-Agreement Standard, version 1.4"
-used-by = ["coverage", "conformance pdf/files", "conformance pdf/pages"]
+used-by = ["gen", "coverage", "conformance pdf/files", "conformance pdf/pages", "conformance crypto/modules"]
 latest = { fixed = "the last version" }
 
 [pkcs3.versions.1993-11]
@@ -4157,7 +4157,7 @@ license = "its authors', only to read"
 # stand for, and how wide the letters of the 14 fonts are that a file can name without having them.
 [adobe-glyph-list]
 title = "Adobe's lists of the names of glyphs, with their characters"
-used-by = ["gen", "conformance codecs/notation", "coverage", "conformance pdf/jpx", "conformance pdf/pages"]
+used-by = ["gen", "conformance codecs/notation", "coverage", "conformance pdf/jpx", "conformance pdf/pages", "conformance crypto/modules"]
 latest = { head = "https://github.com/adobe-type-tools/agl-aglfn" }
 
 # No releases since: a version is the day of its commit, the newest one.
@@ -4171,7 +4171,7 @@ license = "BSD-3-Clause (in each file)"
 
 [adobe-core14-metrics]
 title = "The metrics of the 14 standard fonts of PostScript, by Adobe, as Apache PDFBox has them"
-used-by = ["gen", "conformance codecs/notation", "coverage", "conformance pdf/jpx", "conformance pdf/pages"]
+used-by = ["gen", "conformance codecs/notation", "coverage", "conformance pdf/jpx", "conformance pdf/pages", "conformance crypto/modules"]
 latest = { fixed = "Adobe's of May 1997, which no longer change" }
 
 [adobe-core14-metrics.versions.1997-05]
@@ -4766,7 +4766,7 @@ license = "the ITU's, which gives it out free of charge and keeps its rights"
 
 [x509]
 title = "ITU-T X.509, The Directory: Public-key and attribute certificate frameworks"
-used-by = ["coverage", "conformance pdf/pages"]
+used-by = ["gen", "coverage", "conformance pdf/pages", "conformance crypto/modules"]
 latest = { page = "https://www.itu.int/rec/T-REC-X.509/en", pattern = "T-REC-X.509-{version}-I\"" }
 
 [x509.versions.201910]
@@ -8920,7 +8920,7 @@ license = """IETF Trust's Legal Provisions, with Revised BSD for code (its secti
 
 [rfc9345]
 title = "RFC 9345, Delegated Credentials for TLS and DTLS"
-used-by = ["gen", "coverage"]
+used-by = ["gen", "coverage", "conformance crypto/modules"]
 latest = { fixed = "an RFC does not change" }
 
 [rfc9345.versions.2023-07]

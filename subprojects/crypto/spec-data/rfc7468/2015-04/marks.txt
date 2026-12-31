@@ -90,6 +90,10 @@
   The choice of parsing strategy depends on the context of use.
 4/1 head
   For convenience, these figures summarize the structures, encodings, and
+4/3 head
+  Figure 4: Convenience Guide
+4/4 Crypto.Pieces.Rfc7468.section_4
+  -----------------------------------------------------------------------
 4/5 reader
   * This OID does not actually appear in PKCS #7 v1.5 [RFC2315].
 4/6 reader

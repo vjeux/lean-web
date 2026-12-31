@@ -242,6 +242,12 @@ A/2 reader
   Note that as per [RFC5280], certificates use the Distinguished Encoding
 A/3 reader
   This module imports objects from [RFC5912] and [RFC9814].
+A/9 reader
+  -- -- HashSLH-DSA object identifiers from [CSOR] --
+A/24 reader
+  -- -- HashSLH-DSA public key identifiers --
+A/37 reader
+  -- -- HashSLH-DSA signature algorithm identifiers --
 B/1 reader
   Instead of defining the strength of a quantum algorithm using the number
 B/2 reader

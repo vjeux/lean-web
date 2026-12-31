@@ -141,6 +141,11 @@ impl Correction {
         Ok(Correction { page, erratum, sections, written: String::new(), becomes: String::new() })
     }
 
+    /// Whether it changes a section, by its name without `§`.
+    pub fn changes(&self, section: &str) -> bool {
+        self.sections.iter().any(|own| own.strip_prefix('§') == Some(section))
+    }
+
     fn shown(&self) -> String {
         let erratum = self.erratum.map(|number| format!("erratum {number}"));
         erratum.or(self.page.clone()).unwrap_or_default()
@@ -316,6 +321,11 @@ pub(crate) fn of_errata(changes: &[Changed], is_one: impl Fn(u32) -> bool) -> Ve
 /// The text with the corrections, without its pages.
 pub fn text(text: &str, corrections: &[Correction]) -> Result<String> {
     Ok(corrected(text, corrections)?.0)
+}
+
+/// The same for a text that is given by its sections, as a PDF is.
+pub fn sections(text: &Rfc, corrections: &[Correction]) -> Result<Rfc> {
+    Ok(corrected_sections(text, corrections)?.0)
 }
 
 /// The text with the corrections, without its pages, and what they do to the words of each section in one line, by its number, one after the

@@ -60,6 +60,8 @@
   This is, however, a placeholder value.
 3.2/12 out it asks something of authors, and nothing of who reads what they make
   Senders MAY alternatively use a short placeholder issuer consisting of a
+3.2/13 Crypto.Pieces.Rfc9925.section_3_2
+  id-rdna-unsigned OBJECT IDENTIFIER ::= {1 3 6 1 5 5 7 25 1}
 3.2/14 head
   This placeholder name, in the string representation of [RFC4514], is:
 3.2/16 out it asks something of authors, and nothing of who reads what they make
@@ -156,3 +158,5 @@
   Future updates to this table are to be made according to the
 A/1 reader
   This ASN.1 module uses the conventions established by [RFC5912].
+A/5 reader
+  -- Unsigned Signature Algorithm

@@ -592,7 +592,9 @@ def listsOf (fuel : Nat) (own : Tree) : Option Lists := do
           return .group version (← list [tree])
         else partOf fuel tree
       | none => none
-    let last ← if behind.isEmpty then pure none else some <$> list behind
+    -- A second marker can stand at the end, with nothing behind it.
+    let isClosed := (own.all "OptionalExtensionMarker").any fun tree => !tree.tokens.isEmpty
+    let last ← if behind.isEmpty then pure (if isClosed then some [] else none) else some <$> list behind
     return .mk first (some more) last exception
 
 def partOf (fuel : Nat) (own : Tree) : Option Part := do

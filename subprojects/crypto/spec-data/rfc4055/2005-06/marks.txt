@@ -196,6 +196,22 @@
   The object identifier used to identify the PKCS #1 version 1.5 signature
 5/23 reader
   The RSA signature generation process and the encoding of the result are
+6/3 reader
+  -- EXPORTS All;
+6/6 reader
+  -- ============================ -- Basic object identifiers --
+6/29 reader
+  -- ============= -- Constants -- =============
+6/32 reader
+  -- ========================= -- Algorithm Identifiers --
+6/64 reader
+  -- =================== -- Main structures -- ===================
+6/65 reader
+  -- Used in SubjectPublicKeyInfo of X.509 Certificate.
+6/67 reader
+  -- AlgorithmIdentifier parameters for id-RSASSA-PSS. -- Note that the
+6/71 reader
+  -- AlgorithmIdentifier parameters for id-RSAES-OAEP. -- Note that the
 8/1 reader
   This specification supplements RFC 3280 [PROFILE].
 8/2 reader

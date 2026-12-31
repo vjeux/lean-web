@@ -108,7 +108,7 @@ lean = ["Crypto"]
 [asn1.suites]
 "crypto/asn1c" = "296 modules, all of asn1c's `tests/tests-asn1c-compiler`"
 "crypto/asn1-otp" = "360 modules, all of Erlang/OTP's `lib/asn1/test/asn1_SUITE_data`"
-"crypto/modules" = "66 modules of the RFCs that this project reads: each parses, is printed back, and has no name without a definition"
+"crypto/modules" = "515 cases: the 73 modules that the texts of cryptography print, each printed back item for item and held to the rules beside the others, and 369 pieces that they print beside what they say"
 
 [asn1.comparisons]
 "crypto/asn1ct" = "modules that a grammar writes, in Erlang's `asn1ct`"

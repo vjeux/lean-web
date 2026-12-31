@@ -1172,17 +1172,17 @@ impl<'a> Wanted<'a> {
     /// What was found of each, with what a test has as a whole and one of these has in it.
     fn found(self, in_tests: &HashMap<Key, String>) -> impl Iterator<Item = Sought<'a>> {
         // By their beginnings, for there can be many.
-        let mut wholes: HashMap<&[u8], Vec<&[u8]>> = HashMap::new();
+        let mut wholes = Sequences::default();
         for key in in_tests.keys() {
             if let Key::Bytes(bytes) = key {
-                wholes.entry(&bytes[..LEAST]).or_default().push(bytes);
+                wholes.add(bytes);
             }
         }
         self.all.into_iter().map(move |mut sought| {
             let mut inside = Vec::new();
             let is_row = matches!(sought.literal, Literal::Row(_));
-            for (at, start) in sought.bytes.windows(LEAST).enumerate().filter(|_| !is_row) {
-                let here = wholes.get(start).into_iter().flatten().filter(|whole| sought.has(at, whole));
+            for at in (0..sought.bytes.len()).filter(|_| !is_row) {
+                let here = wholes.at_the_start_of(&sought.bytes[at..]).filter(|whole| sought.has(at, whole));
                 inside.extend(here.map(|whole| (at..at + whole.len(), Key::Bytes(whole.to_vec()))));
             }
             sought.parts.extend(inside);
@@ -1224,10 +1224,25 @@ fn of_numbers(numbers: &[u64]) -> Vec<(Range<usize>, Key)> {
     parts
 }
 
+/// Sequences of bytes by their first eight and by how long they are: thousands can begin alike, with the spaces of a text that is set in columns.
+#[derive(Default)]
+struct Sequences<'a>(HashMap<&'a [u8], BTreeMap<usize, HashSet<&'a [u8]>>>);
+
+impl<'a> Sequences<'a> {
+    fn add(&mut self, whole: &'a [u8]) {
+        self.0.entry(&whole[..LEAST]).or_default().entry(whole.len()).or_default().insert(whole);
+    }
+
+    /// Those with which some bytes begin.
+    fn at_the_start_of<'b>(&'b self, bytes: &'b [u8]) -> impl Iterator<Item = &'a [u8]> + 'b {
+        let all = bytes.get(..LEAST).and_then(|start| self.0.get(start));
+        all.into_iter().flatten().filter_map(|(length, all)| all.get(bytes.get(..*length)?).copied())
+    }
+}
+
 /// What is looked for, in a form in which a gigabyte is read in seconds.
 struct Index<'a> {
-    /// By their first eight bytes.
-    sequences: HashMap<&'a [u8], Vec<&'a [u8]>>,
+    sequences: Sequences<'a>,
     /// The places where something that a test has as a whole could begin, by the eight bytes there.
     places: HashMap<&'a [u8], Vec<(&'a Sought<'a>, usize)>>,
     /// A bit for each beginning of the two, by its hash: most places of a text are no beginning.
@@ -1248,7 +1263,7 @@ fn hash(start: &[u8]) -> usize {
 impl<'a> Index<'a> {
     fn of(keys: impl Iterator<Item = &'a Key>) -> Index<'a> {
         let mut index = Index {
-            sequences: HashMap::new(),
+            sequences: Sequences::default(),
             places: HashMap::new(),
             beginnings: vec![0; 1 << (HASH_BITS - 6)],
             numbers: Default::default(),
@@ -1259,7 +1274,7 @@ impl<'a> Index<'a> {
             match key {
                 Key::Bytes(bytes) => {
                     index.mark(&bytes[..LEAST]);
-                    index.sequences.entry(&bytes[..LEAST]).or_default().push(bytes);
+                    index.sequences.add(bytes);
                 }
                 Key::Number(hexadecimal, decimal) => {
                     index.numbers[0].insert(hexadecimal, key);
@@ -1307,12 +1322,9 @@ impl<'a> Index<'a> {
 
     /// What is in these bytes.
     fn in_bytes(&self, bytes: &[u8], found: &mut HashSet<Key>) {
-        for (at, start) in bytes.windows(LEAST).enumerate().filter(|(_, start)| self.is_marked(start)) {
-            for whole in self.sequences.get(start).into_iter().flatten() {
-                if bytes[at..].starts_with(whole) {
-                    found.insert(Key::Bytes(whole.to_vec()));
-                }
-            }
+        for (at, _) in bytes.windows(LEAST).enumerate().filter(|(_, start)| self.is_marked(start)) {
+            found
+                .extend(self.sequences.at_the_start_of(&bytes[at..]).map(|whole| Key::Bytes(whole.to_vec())));
         }
     }
 

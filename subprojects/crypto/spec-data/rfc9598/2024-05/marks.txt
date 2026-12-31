@@ -22,6 +22,10 @@
   The GeneralName structure [RFC5280] supports many different name forms
 3/2 reader
   This section specifies the SmtpUTF8Mailbox name form of otherName so that
+3/3 Crypto.Pieces.Rfc9598.section_3.part1
+  id-on-SmtpUTF8Mailbox OBJECT IDENTIFIER ::= { id-on 9 }
+3/4 Crypto.Pieces.Rfc9598.section_3.part2
+  SmtpUTF8Mailbox ::= UTF8String (SIZE (1..MAX))
 3/6 out it asks something of authors, and nothing of who reads what they make
   When the subjectAltName (or issuerAltName) extension contains an
 3/7 reader
@@ -138,3 +142,27 @@ A/2 reader
   This specification uses the ASN.1 definitions from [RFC5912] with the
 A/3 reader
   [RFC5912] updates normative documents using older ASN.1 notation.
+A/4 Crypto.Modules.Rfc9598.LAMPS_EaiAddresses_2016.part1
+  LAMPS-EaiAddresses-2016 { iso(1) identified-organization(3) dod(6)
+A/5 Crypto.Modules.Rfc9598.LAMPS_EaiAddresses_2016.part2
+  DEFINITIONS IMPLICIT TAGS ::= BEGIN
+A/6 Crypto.Modules.Rfc9598.LAMPS_EaiAddresses_2016.part3
+  IMPORTS OTHER-NAME FROM PKIX1Implicit-2009 { iso(1)
+A/7 Crypto.Modules.Rfc9598.LAMPS_EaiAddresses_2016.part4
+  id-pkix FROM PKIX1Explicit-2009 { iso(1) identified-organization(3)
+A/8 reader
+  -- -- otherName carries additional name types for subjectAltName, --
+A/9 Crypto.Modules.Rfc9598.LAMPS_EaiAddresses_2016.part6
+  id-on OBJECT IDENTIFIER ::= { id-pkix 8 }
+A/10 Crypto.Modules.Rfc9598.LAMPS_EaiAddresses_2016.part7
+  SmtpUtf8OtherNames OTHER-NAME ::= { on-SmtpUTF8Mailbox, ... }
+A/11 Crypto.Modules.Rfc9598.LAMPS_EaiAddresses_2016.part8
+  on-SmtpUTF8Mailbox OTHER-NAME ::= { SmtpUTF8Mailbox IDENTIFIED BY
+A/12 Crypto.Modules.Rfc9598.LAMPS_EaiAddresses_2016.part9
+  id-on-SmtpUTF8Mailbox OBJECT IDENTIFIER ::= { id-on 9 }
+A/13 Crypto.Modules.Rfc9598.LAMPS_EaiAddresses_2016.part10
+  SmtpUTF8Mailbox ::= UTF8String (SIZE (1..MAX))
+A/14 Crypto.Modules.Rfc9598.LAMPS_EaiAddresses_2016.part11
+  -- SmtpUTF8Mailbox conforms to Mailbox as specified -- in Section 3.3 of
+A/15 Crypto.Modules.Rfc9598.LAMPS_EaiAddresses_2016.part12
+  END

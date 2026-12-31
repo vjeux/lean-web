@@ -124,5 +124,11 @@ A/1 reader
   The following ASN.1 module provides the complete definition of the
 A/2 head
   The ASN.1 module makes imports from [RFC5912].
+A/5 reader
+  -- EXPORT ALL
+A/8 reader
+  -- OID
+A/10 reader
+  -- EXTENSION
 B/1 head
   The following is an example of a delegation certificate that satisfies

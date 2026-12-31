@@ -2,6 +2,3 @@
 
 # It says something of all values of a type, which nobody can try value by value: what runs can only refuse a type that it finds to have none.
 Crypto.Asn1.HasValue: a theorem: spec 063 FR8
-# Whoever gets a value of an abstract syntax asks for its type, with what its parameters leave open, and whether what does not decode is an error. The request "asn1 abstract syntax" comes with X.681.
-Crypto.Asn1.abstractSyntaxType: a caller: x683#10.2/1
-Crypto.Asn1.handlesInvalidEncodings: a caller: x681#B.2/4

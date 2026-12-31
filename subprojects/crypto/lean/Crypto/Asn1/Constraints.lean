@@ -242,37 +242,77 @@ def rowsOf (spec : Spec) : (fuel : Nat) → (columns : List (List String)) → O
 def Row.cell? (own : Row) (path : List String) : Option (Class × Setting) :=
   own.cells.lookup path
 
+/-- A column with that of the field that says its type, where another field does (X.681, 9.8 and 9.10). -/
+def withGovernor (spec : Spec) (of : Class) (column : List String) : List (List String) := match fieldAt spec spec.fuel of column with
+  | .ok (_, .variableValue _ link _) | .ok (_, .variableValueSet _ link _) => [column, column.dropLast ++ link]
+  | _ => [column]
+
+/-- What a cell of a table lets through (X.682, 10.6 and 10.19): nothing, the values of a type, one value, or a set of them, which is the last constraint on its type. A value whose
+type another field has comes with that type (X.681, 14.2), and is looked at without it. -/
+inductive Cell where
+  | empty
+  | type (place : Scope) (own : Ty)
+  | value (own : Val) (isVariable : Bool)
+  | set (own : Form) (isVariable : Bool)
+
+/-- What stands in a column of a row, by what kind of field that is (X.681, 9.5 to 9.10 and 13.3). -/
+def Row.read (own : Row) (spec : Spec) (path : List String) : Result Cell := do
+  let some (of, setting) := own.cell? path | return .empty
+  -- What a field of the same object has as its type (X.681, 9.8 and 9.10).
+  let governor (link : List String) : Result Form := match own.cell? (path.dropLast ++ link) with
+    | some (_, .type place type) => form spec spec.fuel place type
+    | _ => .error ⟨"X.681, 9.8", "the other field has no type"⟩
+  let set (place : Scope) (type : Form) (written : Written) : Result Form := do
+    let some (root, more) := readValueSet written | throw ⟨"16.7", "this is no set of values"⟩
+    return { type with constraints := type.constraints ++ [(place, .mk (.subtype root more) none)] }
+  match (path.getLast?).bind of.field?, setting with
+  | some (.type ..), .type place type => return .type place type
+  | some (.value _ type _ _), .written place written => return .value (← valueOf spec spec.fuel place (← form spec spec.fuel of.scope type) written) false
+  | some (.valueSet _ type _), .written place written => return .set (← set place (← form spec spec.fuel of.scope type) written) false
+  | some (.variableValue _ link _), .written place written => return .value (← valueOf spec spec.fuel place (← governor link) written) true
+  | some (.variableValueSet _ link _), .written place written => return .set (← set place (← governor link) written) true
+  | _, _ => throw ⟨"X.681, 14.5", "an object is no value"⟩
+
 mutual
-/-- The whole numbers at which the answer of a constraint can change, with their neighbours: enough to see whether it lets any number through. A type
-in it brings the numbers of its own constraints. None where one definition leads to the next without end, so that nobody can say it. -/
+/-- The whole numbers at which the answer of a set can change, with their neighbours: enough to see whether it lets any number through. A type in it brings the numbers of its own
+constraints. None where nobody can say it: something can't be read, or one definition leads to the next without end. So what is missing here is never taken for a set without numbers. -/
 def numbersIn (spec : Spec) : (fuel : Nat) → Scope → Form → Elements → Option (List Int)
   | 0, _, _, _ => none
   | fuel + 1, scope, type, own =>
-    let ofType (inner : Ty) : Option (List Int) := match form spec spec.fuel scope inner with
-      | .ok it => List.flatten <$> it.constraints.mapM fun (place, by_) => numbersBy spec fuel place it by_
-      | .error _ => some []
-    let around (written : Written) : List Int := match valueOf spec spec.fuel scope { type with constraints := [] } written with
-      | .ok (.integer n) => [n - 1, n, n + 1]
-      | _ => []
+    let value (written : Written) : Result Val := valueOf spec spec.fuel scope { type with constraints := [] } written
+    let ofType (inner : Ty) : Option (List Int) := (form spec spec.fuel scope inner).toOption.bind (numbersWritten spec fuel)
+    let end_ (written : Written) : Option (List Int) := match value written with
+      | .ok (.integer n) => some [n - 1, n, n + 1]
+      | _ => none
     match own with
-    | .one written => match readType written, around written with
-      | some inner, [] => ofType inner
-      | _, numbers => some numbers
+    | .one written => match readType written, value written with
+      | _, .ok (.integer n) => some [n - 1, n, n + 1]
+      | some inner, .error _ => ofType inner
+      | _, _ => none
     | .includes inner => ofType inner
-    | .range low _ high _ => some ((low.toList ++ high.toList).flatMap around ++ [0])
+    | .range low _ high _ => List.flatten <$> (low.toList ++ high.toList).mapM end_
     | .union a b | .intersection a b | .except a b => do return (← numbersIn spec fuel scope type a) ++ (← numbersIn spec fuel scope type b)
-    | _ => some [0]
+    | .all => some []
+    | .size _ | .alphabet _ | .component _ | .components .. | .pattern _ | .settings _ => none
 
-/-- The same for a whole constraint. `({Set})` on a field of a class is a table (X.681, 14.3, sentences 2 and 3). -/
+/-- The same for a whole type: those of all of its constraints. One of another kind has no number, whatever its constraints say. -/
+def numbersWritten (spec : Spec) : (fuel : Nat) → Form → Option (List Int)
+  | 0, _ => none
+  | fuel + 1, type =>
+    if type.kind matches .integer _ then List.flatten <$> type.constraints.mapM fun (scope, by_) => numbersBy spec fuel scope type by_ else some []
+
+/-- The same for a whole constraint. `({Set})` on a field of a class is a table (X.681, 14.3, sentences 2 and 3). One that needs a parameter of the abstract syntax, one on what
+something contains, and one that a comment says let all numbers through (X.683, 10.3; X.680, 50.11, sentence 9). -/
 def numbersBy (spec : Spec) : (fuel : Nat) → Scope → Form → Constraint → Option (List Int)
   | 0, _, _, _ => none
-  | fuel + 1, scope, type, .mk constraint _ => match constraint with
+  | fuel + 1, scope, type, .mk constraint exception =>
+    if isOpen spec.fuel scope ((Constraint.mk constraint exception).written spec.fuel) then some [] else match constraint with
     | .relation set _ => numbersInTable spec fuel scope type set
     | .subtype root more =>
       match root with
       | .one written => if type.isTable spec spec.fuel scope written then numbersInTable spec fuel scope type written else numbersBySet spec fuel scope type root more
       | _ => numbersBySet spec fuel scope type root more
-    | _ => some [0]
+    | .contents .. | .user _ => some []
 
 def numbersBySet (spec : Spec) : (fuel : Nat) → Scope → Form → Elements → Option (Option Elements) → Option (List Int)
   | 0, _, _, _, _ => none
@@ -282,58 +322,56 @@ def numbersBySet (spec : Spec) : (fuel : Nat) → Scope → Form → Elements �
     | some (some more) => return own ++ (← numbersIn spec fuel scope type more)
     | _ => return own
 
-/-- The whole numbers that the objects of a table have in the column of a type, with their neighbours (X.681, 15.7 and 15.8). -/
+/-- The whole numbers at which the answer of a table can change: those of each cell in the column of a type (X.681, 15.7 and 15.8). -/
 def numbersInTable (spec : Spec) : (fuel : Nat) → Scope → Form → Written → Option (List Int)
   | 0, _, _, _ => none
-  | fuel + 1, scope, type, set =>
-    let path := match type.field? with
-      | some (_, _, path) => path
-      | none => []
-    match (do
-      let objects ← objectsOf spec spec.fuel scope (← type.classOf spec spec.fuel) set
-      return (← objects.all.mapM (rowsOf spec spec.fuel [path])).flatten) with
-    | .error _ => some [0]
-    | .ok rows => List.flatten <$> (rows.filterMap (·.cell? path)).mapM fun (of, setting) => match (path.getLast?).bind of.field?, setting with
-      | some (.value _ inner _ _), .written place written =>
-        match (do valueOf spec spec.fuel place (← form spec spec.fuel of.scope inner) written) with
-        | .ok (.integer n) => some [n - 1, n, n + 1]
-        | _ => some []
-      | some (.valueSet _ inner _), .written place written => match readValueSet written, form spec spec.fuel of.scope inner with
-        | some (root, more), .ok inner => do
-          let own ← numbersIn spec fuel place inner root
-          match more with
-          | some (some more) => return own ++ (← numbersIn spec fuel place inner more)
-          | _ => return own
-        | _, _ => some []
-      | _, _ => some []
+  | fuel + 1, scope, type, set => do
+    let (_, _, path) ← type.field?
+    let rows ← (do
+      let class_ ← type.classOf spec spec.fuel
+      let objects ← objectsOf spec spec.fuel scope class_ set
+      return (← objects.all.mapM (rowsOf spec spec.fuel (withGovernor spec class_ path))).flatten : Result (List Row)).toOption
+    List.flatten <$> rows.mapM fun row => match row.read spec path with
+      | .ok .empty => some []
+      | .ok (.value (.integer n) _) => some [n - 1, n, n + 1]
+      | .ok (.value ..) => some []
+      | .ok (.type place inner) => (form spec spec.fuel place inner).toOption.bind (numbersWritten spec fuel)
+      | .ok (.set inner _) => numbersWritten spec fuel inner
+      | .error _ => none
 end
 
-/-- The sizes at which the answer of a type's constraints can change, with their neighbours, also those of the types in them. None where one definition leads to the next without end. -/
+/-- The sizes at which the answer of a type's constraints can change, with their neighbours, also those of the types in them. None where nobody can say it: something can't be read, or one
+definition leads to the next without end. -/
 def sizesWritten (spec : Spec) : (fuel : Nat) → Form → Option (List Nat)
   | 0, _ => none
-  | fuel + 1, type => List.flatten <$> type.constraints.mapM fun (scope, .mk constraint _) => match constraint with
+  | fuel + 1, type => List.flatten <$> type.constraints.mapM fun (scope, .mk constraint exception) =>
+    if isOpen spec.fuel scope ((Constraint.mk constraint exception).written spec.fuel) then some [] else match constraint with
     | .subtype root more => do
-      let own ← inElements fuel scope root
+      let own ← inElements fuel scope type root
       match more with
-      | some (some more) => return own ++ (← inElements fuel scope more)
+      | some (some more) => return own ++ (← inElements fuel scope type more)
       | _ => return own
-    | _ => some []
+    -- In a table each value has the size that it has.
+    | .relation .. | .contents .. | .user _ => some []
 where
-  inElements : (fuel : Nat) → Scope → Elements → Option (List Nat)
-    | 0, _, _ => none
-    | fuel + 1, scope, own =>
-      let integers : Form := { kind := .integer [], tags := [universal 2], builtin := "IntegerType" }
-      let ofType (inner : Ty) : Option (List Nat) := match form spec spec.fuel scope inner with
-        | .ok it => sizesWritten spec fuel it
-        | .error _ => some []
+  inElements : (fuel : Nat) → Scope → Form → Elements → Option (List Nat)
+    | 0, _, _, _ => none
+    | fuel + 1, scope, type, own =>
+      let ofType (inner : Ty) : Option (List Nat) := (form spec spec.fuel scope inner).toOption.bind (sizesWritten spec fuel)
       match own with
-      | .size by_ => (numbersBy spec spec.fuel scope integers by_).map (·.filterMap fun (n : Int) => if 0 ≤ n then some n.toNat else none)
+      | .size by_ =>
+        let sizes : Form := { kind := .integer [], tags := [], builtin := "IntegerType", constraints := [(scope, by_)] }
+        (numbersWritten spec spec.fuel sizes).map (·.filterMap fun (n : Int) => if 0 ≤ n then some n.toNat else none)
       | .includes inner => ofType inner
-      | .one written => match readType written with
-        | some inner => ofType inner
-        | none => some []
-      | .union a b | .intersection a b | .except a b => do return (← inElements fuel scope a) ++ (← inElements fuel scope b)
-      | _ => some []
+      | .one written =>
+        if type.kind matches .open_ then some []
+        else match readType written, valueOf spec spec.fuel scope { type with constraints := [] } written with
+          | _, .ok _ => some []
+          | some inner, .error _ => ofType inner
+          | none, .error _ => none
+      | .union a b | .intersection a b | .except a b => do return (← inElements fuel scope type a) ++ (← inElements fuel scope type b)
+      -- No other element says how long a value is.
+      | .all | .range .. | .alphabet _ | .component _ | .components .. | .pattern _ | .settings _ => some []
 
 /-- Whether a set is made of constraints on the components of a type alone, which change nothing in what the type can get (X.680, 52.6, note). -/
 def Elements.isInner : Elements → Bool
@@ -574,10 +612,9 @@ def characterNamed (spec : Spec) (fuel : Nat) (scope : Scope) (name : String) : 
       | _ => none
     else
       let type : Ty := if Gen.stringTypes.any (·.1 == name) then .string name else .defined ⟨none, name⟩ none
-      match form spec spec.fuel scope type with
-      | .ok _ => some fun code => match characterOfType spec fuel scope type code with
-        | .ok answer => answer.inRoot
-        | .error _ => false
+      -- Whether a type can be read is the same for each character that it can have, and all types of strings have the space (X.680, 41).
+      match characterOfType spec fuel scope type 32 with
+      | .ok _ => some fun code => (characterOfType spec fuel scope type code).toOption.any (·.inRoot)
       | .error _ => none
 
 /-- A range of numbers, characters, times, durations or recurrences (X.680, 51.4 and 51.11 to 51.13). Each end is a value of the parent (X.680, 50.7).
@@ -725,9 +762,7 @@ def chosenRows (spec : Spec) (fuel : Nat) (scope : Scope) (around : Around) (typ
     if referenced.any (·.isNone) then return none
     let referenced := referenced.filterMap id
     -- A column whose type another one says needs that one, too (X.681, 9.8 and 9.10).
-    let columns := (path :: referenced.map (·.1)).flatMap fun column => match fieldAt spec spec.fuel class_ column with
-      | .ok (_, .variableValue _ link _) | .ok (_, .variableValueSet _ link _) => [column, column.dropLast ++ link]
-      | _ => [column]
+    let columns := (path :: referenced.map (·.1)).flatMap (withGovernor spec class_)
     let rows := (← objects.all.mapM (rowsOf spec spec.fuel columns.eraseDups)).flatten
     let selected ← rows.filterM fun row => referenced.allM fun (column, value) => cellHas spec fuel row column value
     return some (class_, objects, path, referenced, rows, selected)
@@ -765,33 +800,13 @@ def cellHas (spec : Spec) (fuel : Nat) (row : Row) (path : List String) (own : V
     let bare := match own with
       | .open_ _ _ own => own
       | own => own
-    -- What a field of the same object has as its type (X.681, 9.8 and 9.10).
-    let governor (link : List String) : Result (Scope × Ty) := match row.cell? (path.dropLast ++ link) with
-      | some (_, .type place type) => .ok (place, type)
-      | _ => .error ⟨"X.681, 9.8", "the other field has no type"⟩
-    match row.cell? path with
-    -- An empty cell has none.
-    | none => return false
-    | some (of, setting) => match (path.getLast?).bind of.field?, setting with
-      | some (.type ..), .type place type => inType spec fuel place type own
-      | some (.value _ type _ _), .written place written =>
-        return (← valueOf spec spec.fuel place (← form spec spec.fuel of.scope type) written).same own
-      | some (.valueSet _ type _), .written place written => inValueSet spec fuel place (← form spec spec.fuel of.scope type) written own
-      | some (.variableValue _ link _), .written place written => do
-        let (other, type) ← governor link
-        return (← valueOf spec spec.fuel place (← form spec spec.fuel other type) written).same bare
-      | some (.variableValueSet _ link _), .written place written => do
-        let (other, type) ← governor link
-        inValueSet spec fuel place (← form spec spec.fuel other type) written bare
-      | _, _ => throw ⟨"X.681, 14.5", "an object is no value"⟩
-
-/-- Whether a value is in a set of values between braces (X.680, 16.7). -/
-def inValueSet (spec : Spec) (fuel : Nat) (scope : Scope) (type : Form) (written : Written) (own : Val) : Result Bool := do
-  match fuel with
-  | 0 => circle
-  | fuel + 1 =>
-    let some (root, more) := readValueSet written | throw ⟨"16.7", "this is no set of values"⟩
-    return type.kind.takes own && (← permits spec fuel [] { type with constraints := type.constraints ++ [(scope, .mk (.subtype root more) none)] } own).isIn
+    match ← row.read spec path with
+    | .empty => return false
+    | .type place type => inType spec fuel place type own
+    | .value one isVariable => return one.same (if isVariable then bare else own)
+    | .set of isVariable =>
+      let own := if isVariable then bare else own
+      return of.kind.takes own && (← permits spec fuel [] of own).isIn
 end
 
 /-- The type that a value of any type has, as the table on it says by what is around it (X.682, 10.5 and 10.6): the type in its cell, or that in the field
@@ -802,9 +817,7 @@ def typeInTable (spec : Spec) (fuel : Nat) (around : Around) (type : Form) : Res
     | _ => none
   let some (scope, set, at_) := relation | return none
   let some (class_, _, path, _, _, selected) ← chosenRows spec fuel scope around type set at_ | return none
-  let column := match fieldAt spec fuel class_ path with
-    | .ok (_, .variableValue _ link _) => path.dropLast ++ link
-    | _ => path
+  let column := ((withGovernor spec class_ path).getLast?).getD path
   return selected.findSome? fun row => match row.cell? column with
     | some (_, .type place type) => some (place, type)
     | _ => none
@@ -965,26 +978,29 @@ def isExtendedBy (spec : Spec) (own other : Form) : Result Bool := do
 
 /-! ## Abstract syntaxes -/
 
-/-- The type of an abstract syntax, an object of the class ABSTRACT-SYNTAX, with its parameters left open (X.681, B.2 and B.5; X.683, 10.1 and 10.2).
-They can only be used in constraints: anywhere else nothing can be read for one (X.683, 10.2). -/
-def abstractSyntaxType (spec : Spec) (module name : String) : Result Form := do
+/-- An abstract syntax: an object of the class ABSTRACT-SYNTAX, with its parameters left open (X.681, B.2 and B.5; X.683, 10.1 and 10.2). They can only be used in constraints: anywhere
+else nothing can be read for one (X.683, 10.2). -/
+def abstractSyntax (spec : Spec) (module name : String) : Result Object := do
   let some module := spec.modules.find? (·.name == module) | throw ⟨"13.10", s!"`{module}` is no module that is here"⟩
   let some (place, found) := spec.assigned? spec.fuel module name | throw ⟨"14.4", s!"`{name}` is no name here"⟩
   let some inside := bind? default place found (found.parameters.map fun all => all.map fun _ => openParameter) |
     throw ⟨"X.683, 9.6", s!"`{name}` has other parameters"⟩
   let .object link written := found.meaning | throw ⟨"X.681, B.2", s!"`{name}` is no abstract syntax"⟩
-  let of ← classNamed spec spec.fuel inside link none
-  match (← objectOf spec spec.fuel inside of "" written).setting? "Type" with
+  objectOf spec spec.fuel inside (← classNamed spec spec.fuel inside link none) "" written
+
+/-- The one type whose values are those of an abstract syntax (X.681, B.2, sentence 3). -/
+def abstractSyntaxType (spec : Spec) (own : Object) : Result Form :=
+  match own.setting? "Type" with
   | some (.type place type) => form spec spec.fuel place type
   | _ => throw ⟨"X.681, B.2", "the abstract syntax says no type"⟩
 
 /-- Whether an abstract syntax says that whoever decodes takes invalid encodings, too, and decides what to do with them (X.681, B.2, sentence 4). -/
-def handlesInvalidEncodings (spec : Spec) (own : Object) : Bool :=
+def handlesInvalidEncodings (spec : Spec) (own : Object) : Result Bool :=
   match own.setting? "property", own.of.field? "property" with
-  | some (.written scope written), some (.value _ type _ _) =>
-    match (do valueOf spec spec.fuel scope (← form spec spec.fuel own.of.scope type) written) with
-    | .ok (.bits bits) => bits.head?.getD false
-    | _ => false
-  | _, _ => false
+  | some (.written scope written), some (.value _ type _ _) => do
+    match ← valueOf spec spec.fuel scope (← form spec spec.fuel own.of.scope type) written with
+    | .bits bits => return bits.head?.getD false
+    | _ => throw ⟨"X.681, B.2", "the property is no string of bits"⟩
+  | _, _ => throw ⟨"X.681, B.2", "this is no abstract syntax"⟩
 
 end Crypto.Asn1

@@ -60,12 +60,212 @@
   This is done by using both the module name (as specified in the IMPORT
 1.1/13 reader
   For example, in the module for RFC 5280:
+1.1/14 reader
+  PublicKeys FROM PKIXAlgs-2008 { 1 3 6 1 5 5 7 0 995 } PublicKeys FROM
+1.1/15 Crypto.Pieces.Rfc5911.section_1_1
+  PublicKeyAlgorithms PUBLIC-KEY ::= { PKIXAlgs-2008.PublicKeys, ...,
 2/1 reader
   This section contains a module that is imported by many other modules in
 2/2 reader
   Note that this module is also given in [RFC5912].
 2/3 reader
   This module does not come from any existing RFC.
+2/7 reader
+  -- Suggested prefixes for algorithm objects are: --
+2/8 reader
+  -- mda- Message Digest Algorithms -- sa- Signature Algorithms -- kta- Key
+2/10 reader
+  -- DIGEST-ALGORITHM --
+2/11 reader
+  -- Describes the basic information for ASN.1 and a digest -- algorithm.
+2/12 reader
+  -- &id - contains the OID identifying the digest algorithm -- &Params -
+2/13 reader
+  -- Additional information such as the length of the hash could have --
+2/14 reader
+  -- -- Example: -- mda-sha1 DIGEST-ALGORITHM ::= { -- IDENTIFIER id-sha1
+2/16 reader
+  -- SIGNATURE-ALGORITHM --
+2/17 reader
+  -- Describes the basic properties of a signature algorithm --
+2/18 reader
+  -- &id - contains the OID identifying the signature algorithm -- &Value -
+2/19 reader
+  -- Example: -- sig-RSA-PSS SIGNATURE-ALGORITHM ::= { -- IDENTIFIER
+2/21 reader
+  -- PUBLIC-KEY --
+2/22 reader
+  -- Describes the basic properties of a public key --
+2/24 reader
+  -- Example: -- pk-rsa-pss PUBLIC-KEY ::= { -- IDENTIFIER id-RSASSA-PSS --
+2/26 reader
+  -- KEY-TRANSPORT --
+2/27 reader
+  -- Describes the basic properties of a key transport algorithm --
+2/28 reader
+  -- &id - contains the OID identifying the key transport algorithm --
+2/29 reader
+  -- Example: -- kta-rsaTransport KEY-TRANSPORT ::= { -- IDENTIFIER &id --
+2/31 reader
+  -- KEY-AGREE --
+2/32 reader
+  -- Describes the basic properties of a key agreement algorithm --
+2/33 reader
+  -- &id - contains the OID identifying the key agreement algorithm --
+2/34 reader
+  -- Example: -- kaa-dh-static-ephemeral KEY-AGREE ::= { -- IDENTIFIER
+2/36 reader
+  -- KEY-WRAP --
+2/37 reader
+  -- Describes the basic properties of a key wrap algorithm --
+2/38 reader
+  -- &id - contains the OID identifying the key wrap algorithm -- &Params -
+2/39 reader
+  -- Example: -- kwa-cms3DESwrap KEY-WRAP ::= { -- IDENTIFIER
+2/41 reader
+  -- KEY-DERIVATION --
+2/42 reader
+  -- Describes the basic properties of a key derivation algorithm --
+2/43 reader
+  -- &id - contains the OID identifying the key derivation algorithm --
+2/44 reader
+  -- Example: -- kda-pbkdf2 KEY-DERIVATION ::= { -- IDENTIFIER id-PBKDF2 --
+2/46 reader
+  -- MAC-ALGORITHM --
+2/47 reader
+  -- Describes the basic properties of a message -- authentication code
+2/48 reader
+  -- &id - contains the OID identifying the MAC algorithm -- &Params - if
+2/49 reader
+  -- -- Some parameters that perhaps should have been added would be --
+2/51 reader
+  -- CONTENT-ENCRYPTION --
+2/52 reader
+  -- Describes the basic properties of a content encryption -- algorithm --
+2/53 reader
+  -- &id - contains the OID identifying the content -- encryption algorithm
+2/54 reader
+  -- Example: -- cea-3DES-cbc CONTENT-ENCRYPTION ::= { -- IDENTIFIER
+2/56 reader
+  -- ALGORITHM --
+2/57 reader
+  -- Describes a generic algorithm identifier --
+2/58 reader
+  -- &id - contains the OID identifying the algorithm -- &Params - if
+2/61 reader
+  -- AlgorithmIdentifier --
+2/62 reader
+  -- Provides the generic structure that is used to encode algorithm --
+2/64 reader
+  -- occur to the right of an extension marker. --
+2/65 reader
+  -- The object class ALGORITHM can be used for generic unspecified --
+2/66 reader
+  -- Example: -- SignatureAlgorithmIdentifier ::= --
+2/68 reader
+  -- S/MIME Capabilities --
+2/69 reader
+  -- We have moved the SMIME-CAPS from the module for RFC 3851 to here --
+2/70 reader
+  -- This class is used to represent an S/MIME capability. S/MIME --
+2/71 reader
+  -- cap-RC2CBC SMIME-CAPS ::= { -- TYPE INTEGER ( 40 | 128 ) IDENTIFIED BY
+2/72 reader
+  -- where 40 and 128 represent the RC2 key length in number of bits. --
+2/73 reader
+  -- Another example where information needs to be shown is for -- RSA-OAEP
+2/74 reader
+  -- SMIME-CAP --
+2/75 reader
+  -- This class is used to associate the type that describes the --
+2/77 reader
+  -- -- Generic type - this is used for defining values. --
+2/78 reader
+  -- Define a single S/MIME capability encoding
+2/80 reader
+  -- Define a sequence of S/MIME capability values
+3/5 reader
+  -- 2. Hash algorithms in this document
+3/7 reader
+  -- 3. Signature algorithms in this document
+3/9 reader
+  -- 4. Key Management Algorithms -- 4.1 Key Agreement Algorithms
+3/11 reader
+  -- 4.2 Key Transport Algorithms
+3/13 reader
+  -- 4.3 Symmetric Key-Encryption Key Algorithms
+3/15 reader
+  -- 4.4 Key Derivation Algorithms
+3/17 reader
+  -- 5. Content Encryption Algorithms
+3/20 reader
+  -- S/MIME Capabilities for these items
+3/22 reader
+  -- -- --
+3/23 reader
+  -- Algorithm Identifiers
+3/24 reader
+  -- rsaEncryption OBJECT IDENTIFIER ::= { iso(1) member-body(2) -- us(840)
+3/33 reader
+  -- Algorithm Identifier Parameter Types
+3/47 reader
+  -- -- This object is included for completeness. It should not be used --
+3/59 reader
+  -- S/MIME Capabilities - most have no label.
+4/1 Crypto.Modules.Rfc5911.CMSAesRsaesOaep_2009.part1
+  CMSAesRsaesOaep-2009 {iso(1) member-body(2) us(840) rsadsi(113549)
+4/2 Crypto.Modules.Rfc5911.CMSAesRsaesOaep_2009.part2
+  CONTENT-ENCRYPTION, KEY-WRAP, SMIME-CAPS FROM AlgorithmInformation-2009
+4/3 Crypto.Modules.Rfc5911.CMSAesRsaesOaep_2009.part3
+  AES-ContentEncryption CONTENT-ENCRYPTION ::= { cea-aes128-cbc |
+4/4 Crypto.Modules.Rfc5911.CMSAesRsaesOaep_2009.part4
+  AES-KeyWrap KEY-WRAP ::= { kwa-aes128-wrap | kwa-aes192-wrap |
+4/5 Crypto.Modules.Rfc5911.CMSAesRsaesOaep_2009.part5
+  SMimeCaps SMIME-CAPS ::= { cea-aes128-cbc.&smimeCaps |
+4/6 reader
+  -- AES information object identifiers --
+4/7 Crypto.Modules.Rfc5911.CMSAesRsaesOaep_2009.part7
+  aes OBJECT IDENTIFIER ::= { joint-iso-itu-t(2) country(16) us(840)
+4/8 reader
+  -- AES using CBC mode for key sizes of 128, 192, 256
+4/9 Crypto.Modules.Rfc5911.CMSAesRsaesOaep_2009.part9
+  cea-aes128-cbc CONTENT-ENCRYPTION ::= { IDENTIFIER id-aes128-CBC PARAMS
+4/10 Crypto.Modules.Rfc5911.CMSAesRsaesOaep_2009.part10
+  cea-aes192-cbc CONTENT-ENCRYPTION ::= { IDENTIFIER id-aes192-CBC PARAMS
+4/11 Crypto.Modules.Rfc5911.CMSAesRsaesOaep_2009.part11
+  cea-aes256-cbc CONTENT-ENCRYPTION ::= { IDENTIFIER id-aes256-CBC PARAMS
+4/12 reader
+  -- AES-IV is the parameter for all the above object identifiers.
+4/13 Crypto.Modules.Rfc5911.CMSAesRsaesOaep_2009.part13
+  AES-IV ::= OCTET STRING (SIZE(16))
+4/14 Crypto.Modules.Rfc5911.CMSAesRsaesOaep_2009.part14
+  -- AES Key Wrap Algorithm Identifiers - Parameter is absent
+4/15 Crypto.Modules.Rfc5911.CMSAesRsaesOaep_2009.part15
+  kwa-aes128-wrap KEY-WRAP ::= { IDENTIFIER id-aes128-wrap PARAMS ARE
+4/16 Crypto.Modules.Rfc5911.CMSAesRsaesOaep_2009.part16
+  kwa-aes192-wrap KEY-WRAP ::= { IDENTIFIER id-aes192-wrap PARAMS ARE
+4/17 Crypto.Modules.Rfc5911.CMSAesRsaesOaep_2009.part17
+  kwa-aes256-wrap KEY-WRAP ::= { IDENTIFIER id-aes256-wrap PARAMS ARE
+4/18 Crypto.Modules.Rfc5911.CMSAesRsaesOaep_2009.part18
+  END
+5/13 reader
+  -- Encryption Key Preference provides a method of broadcasting the --
+5/17 reader
+  -- receipentKeyId is spelt incorrectly, but kept for historical --
+5/20 reader
+  -- The preferBinaryInside indicates an ability to receive messages --
+5/24 reader
+  -- The following list OIDs to be used with S/MIME V3
+5/25 reader
+  -- Signature Algorithms Not Found in [RFC3370] --
+5/26 reader
+  -- md2WithRSAEncryption OBJECT IDENTIFIER ::= -- {iso(1) member-body(2)
+5/27 reader
+  -- Other Signed Attributes --
+5/28 reader
+  -- signingTime OBJECT IDENTIFIER ::= -- {iso(1) member-body(2) us(840)
+5/31 reader
+  -- (RC2 Key Length (number of bits))
 6/1 reader
   This module has an ASN.1 idiom for noting in which version of CMS changes
 6/2 reader
@@ -74,8 +274,98 @@
   Similarly, this module adds the ASN.1 idiom for extensibility (the
 6/5 reader
   See the example above.
+6/11 reader
+  -- Cryptographic Message Syntax
+6/12 reader
+  -- The following are used for version numbers using the ASN.1 -- idiom
+6/27 reader
+  -- If you want to do constraints, you might use: -- EncryptedContentInfo
+6/57 reader
+  -- -- General algorithm definitions --
+6/89 reader
+  -- Content Type Object Identifiers
+6/103 reader
+  -- -- The CMS Attributes --
+6/108 reader
+  -- Attribute Object Identifiers
+6/113 reader
+  -- -- Obsolete Extended Certificate syntax from PKCS#6 --
+7/7 reader
+  -- Firmware Package Content Type and Object Identifier
+7/11 reader
+  -- Firmware Package Signed Attributes and Object Identifiers
+7/37 reader
+  -- Firmware Package Unsigned Attributes and Object Identifiers
+7/40 reader
+  -- Firmware Package Load Receipt Content Type and Object Identifier
+7/44 reader
+  -- Firmware Package Load Error Report Content Type -- and Object
+7/51 reader
+  -- Other Name syntax for Hardware Module Name
 9/1 reader
   Section numbers in the module refer to the sections of RFC 2634 as
+9/11 reader
+  -- Extended Security Services -- The construct "SEQUENCE SIZE (1..MAX)
+9/22 reader
+  -- Section 2.8
+9/25 reader
+  -- Section 2.9
+9/28 reader
+  -- Section 2.10
+9/31 reader
+  -- Section 2.11
+9/34 reader
+  -- Section 3.2
+9/45 reader
+  -- Section 3.4
+9/48 reader
+  -- Section 4.4
+9/55 reader
+  -- Section 5.4
+11/3 reader
+  -- Add this algorithm set to include all of the algorithms defined in --
+11/6 reader
+  -- Defining objects
+11/14 reader
+  -- Parameters for AlgorithmIdentifier
+12/12 reader
+  -- This defines the GL Use KEK control attribute
+12/20 reader
+  -- -- The advertised set of algorithm capabilities for the document --
+12/23 reader
+  -- -- The set of key wrap algorithms supported by this specification --
+12/26 reader
+  -- This defines the Delete GL control attribute. -- It has the simple
+12/29 reader
+  -- This defines the Add GL Member control attribute
+12/38 reader
+  -- This defines the Delete GL Member control attribute
+12/42 reader
+  -- This defines the Delete GL Member control attribute
+12/47 reader
+  -- This defines the Add and Delete GL Owner control attributes
+12/52 reader
+  -- This defines the GL Key Compromise control attribute. -- It has the
+12/55 reader
+  -- This defines the GL Key Refresh control attribute.
+12/60 reader
+  -- This defines the GLA Query Request control attribute.
+12/65 reader
+  -- This defines the GLA Query Response control attribute.
+12/71 reader
+  -- This defines the GLA Request/Response (glaRR) arc for --
+12/73 reader
+  -- This defines the Algorithm Request
+12/76 reader
+  -- This defines the Algorithm Response
+12/79 reader
+  -- This defines the control attribute to request an updated --
+12/83 reader
+  -- This defines the control attribute to return an updated -- certificate
+12/86 reader
+  -- This defines the control attribute to distribute the GL shared -- KEK.
+12/90 reader
+  -- This defines the CMC error types
 13/1 reader
   Even though all the RFCs in this document are security-related, the
 13/2 reader

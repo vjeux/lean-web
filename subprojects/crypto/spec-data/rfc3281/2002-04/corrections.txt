@@ -1,0 +1,6 @@
+# What is read of RFC 3281 otherwise than it is written (spec 063 FR8): an erratum that the RFC Editor verified belongs to the text, and every other
+# correction has a page in docs/spec-issues/. The words of an erratum are the RFC Editor's, and read from there.
+
+erratum 302 (§4.4.6, §B)
+erratum 303 (§4.1, §B)
+erratum 1479 (§4.4.6, §B)

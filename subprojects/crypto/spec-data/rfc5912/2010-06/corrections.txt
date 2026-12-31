@@ -1,0 +1,67 @@
+# What is read of RFC 5912 otherwise than it is written (spec 063 FR8): an erratum that the RFC Editor verified belongs to the text, and every other
+# correction has a page in docs/spec-issues/. The words of an erratum are the RFC Editor's, and read from there.
+
+erratum 6806 (§6)
+
+erratum 3626 (§14)
+
+correction asn1-modules (§4, §7, §10, §11, §12, §14)
+    AuthorityInfoAccessSyntax, GeneralName, CrlEntryExtensions FROM PKIX1Implicit-2009
+    [...]
+    UnknownInfo ::= NULL CRLReason ::= INTEGER
+    [...]
+    AttributeCertificateVersion1-2009 {iso(1) member-body(2) us(840) rsadsi(113549) pkcs(1) pkcs-9(9) smime(16) modules(0) id-mod-v1AttrCert-02(49)}
+    [...]
+    ct-encKeyWithID CONTENT-TYPE ::= { EncKeyWithID IDENTIFIED BY id-ct-encKeyWithID }
+    [...]
+    ct-scvp-certValRequest CONTENT-TYPE ::= { CVRequest IDENTIFIED BY id-ct-scvp-certValRequest }
+    [...]
+    ct-scvp-certValResponse CONTENT-TYPE ::= { CVResponse IDENTIFIED BY id-ct-scvp-certValResponse }
+    [...]
+    ct-scvp-valPolRequest CONTENT-TYPE ::= { ValPolRequest IDENTIFIED BY id-ct-scvp-valPolRequest }
+    [...]
+    ct-scvp-valPolResponse CONTENT-TYPE ::= { ValPolResponse IDENTIFIED BY id-ct-scvp-valPolResponse }
+    [...]
+    ct-PKIData CONTENT-TYPE ::= { PKIData IDENTIFIED BY id-cct-PKIData }
+    [...]
+    ct-PKIResponse CONTENT-TYPE ::= { PKIResponse IDENTIFIED BY id-cct-PKIResponse }
+    [...]
+    id-ce-certificatePolicies OBJECT IDENTIFIER ::= { id-ce 32 }
+    [...]
+    ext-IssuingDistributionPoint | ext-FreshestCRL, ... }
+    [...]
+    at-x520StateOrProvinceName ATTRIBUTE ::= { TYPE DirectoryString {ub-state-name} IDENTIFIED BY
+    [...]
+    at-x520OrganizationName ATTRIBUTE ::= { TYPE DirectoryString {ub-organization-name} IDENTIFIED BY
+    [...]
+    at-x520OrganizationalUnitName ATTRIBUTE ::= { TYPE DirectoryString {ub-organizational-unit-name} IDENTIFIED BY
+  becomes
+    AuthorityInfoAccessSyntax, GeneralName, CrlEntryExtensions, CRLReason FROM PKIX1Implicit-2009
+    [...]
+    UnknownInfo ::= NULL
+    [...]
+    AttributeCertificateVersion1-2009 {iso(1) identified-organization(3) dod(6) internet(1) security(5) mechanisms(5) pkix(7) id-mod(0) id-mod-v1AttrCert-02(49)}
+    [...]
+    ct-encKeyWithID CONTENT-TYPE ::= { TYPE EncKeyWithID IDENTIFIED BY id-ct-encKeyWithID }
+    [...]
+    ct-scvp-certValRequest CONTENT-TYPE ::= { TYPE CVRequest IDENTIFIED BY id-ct-scvp-certValRequest }
+    [...]
+    ct-scvp-certValResponse CONTENT-TYPE ::= { TYPE CVResponse IDENTIFIED BY id-ct-scvp-certValResponse }
+    [...]
+    ct-scvp-valPolRequest CONTENT-TYPE ::= { TYPE ValPolRequest IDENTIFIED BY id-ct-scvp-valPolRequest }
+    [...]
+    ct-scvp-valPolResponse CONTENT-TYPE ::= { TYPE ValPolResponse IDENTIFIED BY id-ct-scvp-valPolResponse }
+    [...]
+    ct-PKIData CONTENT-TYPE ::= { TYPE PKIData IDENTIFIED BY id-cct-PKIData }
+    [...]
+    ct-PKIResponse CONTENT-TYPE ::= { TYPE PKIResponse IDENTIFIED BY id-cct-PKIResponse }
+    [...]
+    id-ce-certificatePolicies OBJECT IDENTIFIER ::= { id-ce 32 } anyPolicy OBJECT IDENTIFIER ::= { id-ce-certificatePolicies 0 }
+    [...]
+    ext-IssuingDistributionPoint | ext-FreshestCRL | ext-AuthorityInfoAccess, ... }
+    [...]
+    at-x520StateOrProvinceName ATTRIBUTE ::= { TYPE X520StateOrProvinceName IDENTIFIED BY
+    [...]
+    at-x520OrganizationName ATTRIBUTE ::= { TYPE X520OrganizationName IDENTIFIED BY
+    [...]
+    at-x520OrganizationalUnitName ATTRIBUTE ::= { TYPE X520OrganizationalUnitName IDENTIFIED BY

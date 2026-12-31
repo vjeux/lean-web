@@ -2654,6 +2654,8 @@ C.1/12 reader
   The component relation constraint {IOSet}{@fieldType} binds the argument
 C.1/13 reader
   Only two field types are permitted, namely, prime fields and
+C.1/21 reader
+  where
 C.1/29 reader
   The basis types of interest are normal bases (that are not used here),
 C.1/30 reader
@@ -2688,6 +2690,8 @@ C.3/1 reader
   Elliptic curve public keys may need to be specified, for example, during
 C.3/3 reader
   Here the following syntax is recommended (following [3279, Int06b, 5480])
+C.3/23 reader
+  where
 C.3/40 reader
   (Thus the component algorithm indicates that SubjectPublicKeyInfo not
 C.3/46 reader
@@ -2698,6 +2702,8 @@ C.3/51 reader
   These multiples can be used to accelerate the public key operations
 C.4/1 reader
   An elliptic curve private key may need to be conveyed, for example,
+C.4/6 reader
+  where
 C.4/14 reader
   Public keys were discussed in Section C.3.
 C.4/15 reader

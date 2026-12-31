@@ -9,6 +9,7 @@ publish.workspace = true
 
 [dependencies]
 anyhow.workspace = true
+asn1-gen = { path = "../asn1-gen" }
 conformance.workspace = true
 serde_json.workspace = true
 
@@ -36,6 +37,20 @@ megabytes = 2048
 # Who is asked for their answers: OpenSSL, in Node.
 [package.metadata.examples]
 inputs = ["node"]
+
+# What the texts themselves print in ASN.1, read by `asn1-gen` and by the library (spec 063 FR8).
+[package.metadata.suites.modules]
+runner = "lean-web-crypto"
+inputs = [
+  "adobe-core14-metrics", "adobe-glyph-list", "encoding", "rfc-errata", "pkcs3", "sec1", "sec2", "x501", "x509", "x520",
+  "rfc1320", "rfc1321", "rfc2315", "rfc2630", "rfc2985", "rfc3217", "rfc3279", "rfc3281", "rfc3394", "rfc3713", "rfc3739",
+  "rfc4055", "rfc4231", "rfc5208", "rfc5280", "rfc5480", "rfc5639", "rfc5649", "rfc5652", "rfc5756", "rfc5758", "rfc5794",
+  "rfc5911", "rfc5912", "rfc5915", "rfc5958", "rfc6818", "rfc6960", "rfc7292", "rfc7468", "rfc7633", "rfc7693", "rfc7914",
+  "rfc8017", "rfc8018", "rfc8410", "rfc8813", "rfc9295", "rfc9345", "rfc9549", "rfc9598", "rfc9608", "rfc9618", "rfc9629",
+  "rfc9654", "rfc9814", "rfc9879", "rfc9881", "rfc9909", "rfc9919", "rfc9925", "rfc9935",
+]
+seconds = 60
+megabytes = 2048
 
 [package.metadata.suites.wycheproof]
 runner = "lean-web-crypto"

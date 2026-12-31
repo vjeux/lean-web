@@ -16,6 +16,9 @@ open Crypto.Asn1 Crypto.Ber
 def specOf (texts : List String) : Option Spec := do
   return Spec.of (← texts.mapM fun text => (readModule text).toOption)
 
+/-- A module of one name around these assignments. -/
+def withIn (body : String) (tags : String := "AUTOMATIC TAGS") : String := s!"M DEFINITIONS {tags} ::= BEGIN {body} END"
+
 /-- The rules that a module breaks. -/
 def broken (text : String) : Option (List String) := do
   return ((← specOf [text]).wrong.map (·.rule)).eraseDups
@@ -249,6 +252,32 @@ def room_for_contents : Bool :=
 
 #guard room_for_contents
 
+/-- Types, each with one of its shortest values, and how many octets that has. -/
+def shortest : List (String × String × Nat) := [
+  ("BOOLEAN", "TRUE", 3), ("NULL", "NULL", 2), ("INTEGER (200..300)", "200", 4), ("INTEGER (-300..-200 | 70000)", "-200", 4), ("ENUMERATED { a(300), b(40000) }", "a", 4),
+  ("SEQUENCE { a BOOLEAN, b INTEGER OPTIONAL, c NULL DEFAULT NULL, ..., d BOOLEAN }", "{ a TRUE }", 5), ("CHOICE { a BOOLEAN, b NULL }", "b : NULL", 2),
+  ("BMPString (SIZE (2))", "\"ab\"", 6), ("[1] EXPLICIT BOOLEAN", "TRUE", 5), ("SEQUENCE (SIZE (2..3)) OF NULL", "{ NULL, NULL }", 6), ("BIT STRING (SIZE (9))", "'000000000'B", 5),
+  ("BIT STRING { a(20) } (SIZE (21))", "{}", 3), ("OCTET STRING (SIZE (5, ...))", "'0000000000'H", 2), ("OBJECT IDENTIFIER", "{ 1 2 }", 3), ("REAL", "0", 2)]
+
+/-- spec 063 FR8: contents for whose values the size leaves no room are an error of the module (X.682, 11.4, sentence 5, and 11.6, sentence 5): types like the two that the text gives, with NULL in three
+bits, are refused (X.682, 11.3), and so is each size of one octet or one bit less than the shortest value has, which DER writes in just so many. -/
+def contents_need_room : Bool :=
+  let faults (type : String) : Option (List String) := (specOf [withIn s!"T ::= {type}"]).map fun spec => spec.wrong.map (·.rule)
+  let ber := "ENCODED BY { 2 1 1 }"
+  faults "BIT STRING (CONTAINING NULL) (SIZE (3))" == some ["X.682, 11.3"] && faults "BIT STRING (SIZE (3)) (CONTAINING NULL)" == some ["X.682, 11.4"] &&
+    faults s!"OCTET STRING (SIZE (2)) (CONTAINING BOOLEAN {ber})" == some ["X.682, 11.6"] && faults s!"OCTET STRING (SIZE (3)) (CONTAINING BOOLEAN {ber})" == some [] &&
+    faults "OCTET STRING (SIZE (2)) (CONTAINING BOOLEAN ENCODED BY { 1 2 3 })" == some [] && faults "BIT STRING (SIZE (25..31)) (CONTAINING BOOLEAN)" == some ["X.682, 11.4"] &&
+    faults "OCTET STRING (SIZE (1..2, ...)) (CONTAINING BOOLEAN)" == some [] &&
+    shortest.all fun (type, value, n) =>
+      let isLeast := (specOf [withIn s!"T ::= {type} v T ::= {value}"]).any fun spec => match spec.type? "M" "T" with
+        -- What can get more can have shorter values than those that are written.
+        | .ok own => leastOctets spec spec.fuel own == n && (own.isExtensible || (encoded spec "T" "v").any (·.length == n))
+        | .error _ => false
+      isLeast && faults s!"OCTET STRING (SIZE ({n})) (CONTAINING {type})" == some [] && faults s!"OCTET STRING (SIZE (0..{n - 1})) (CONTAINING {type})" == some ["X.682, 11.4"] &&
+        faults s!"BIT STRING (SIZE ({8 * n}..MAX)) (CONTAINING {type})" == some [] && faults s!"BIT STRING (SIZE (0..{8 * n - 1})) (CONTAINING {type})" == some ["X.682, 11.4"]
+
+#guard contents_need_room
+
 /-- spec 063 FR8: EXTERNAL with each of its three encodings comes back as it was (X.690, 8.18.5 to 8.18.9). -/
 def data_in_external : Bool :=
   let isRight (all : List UInt8) (rules : Rules := .distinguished) := (containers.bind fun own => refused own "Ext" all rules) == some none
@@ -279,9 +308,6 @@ def alphabets_in_order : Bool :=
 #guard alphabets_in_order
 
 /-! ## What the second reading of X.680 found -/
-
-/-- A module of one name around these assignments. -/
-def withIn (body : String) (tags : String := "AUTOMATIC TAGS") : String := s!"M DEFINITIONS {tags} ::= BEGIN {body} END"
 
 /-- Whether each pair of modules is right on one side and wrong on the other, by the rule that it names. -/
 def isOnBothSides (all : List (String × String × String)) : Bool :=
