@@ -100,6 +100,19 @@ def waiting_alone_traps : Bool :=
 
 #guard waiting_alone_traps
 
+/-- spec 016 FR7, FR9: an import of a memory takes a shared one if it says so, and one that is not shared if it doesn't. V8, SpiderMonkey and JavaScriptCore throw a LinkError where the two differ. -/
+def shared_memories_match_shared_ones : Bool :=
+  let links (wanted given : String) : Option Bool := do
+    let m ← (Binary.decode (hex s!"0061736d01000000 0209 01 0161 0162 02{wanted}") {} .all).toOption
+    let own ← (Binary.decode (hex s!"0061736d01000000 0504 01{given}") {} .all).toOption
+    let (_, c) ← (instantiate .deterministic {} own []).toOption
+    let .done s (.values _) := run .deterministic Machine.first 1000 c | none
+    some (instantiate .deterministic s m [.MEM 0]).isOk
+  let (plain, shared) := ("010102", "030102")
+  links plain plain = some true ∧ links shared shared = some true ∧ links plain shared = some false ∧ links shared plain = some false
+
+#guard shared_memories_match_shared_ones
+
 /-- spec 016 FR4: a module with a legacy instruction has none of the newer exceptions, and nothing in its bytes that came after release 3.0. V8 and JavaScriptCore refuse the first one, V8 with "module uses a
 mix of legacy and new exception handling instructions", and SpiderMonkey takes it. All three take the second one, a fence, against the document's chapter on the binary format (docs/disagreements.md). -/
 def legacy_beside_the_newer : Bool :=

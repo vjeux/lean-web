@@ -157,7 +157,7 @@ def matchesExtern : ExternType → ExternType → Bool
     | some a, some b => matchesDef a b && matchesDef b a
     | _, _ => false
   | .GLOBAL a, .GLOBAL b => matchesGlobal a b
-  | .MEM a, .MEM b => a.addrtype == b.addrtype && matchesLimits a.limits b.limits
+  | .MEM a, .MEM b => a.addrtype == b.addrtype && matchesLimits a.limits b.limits && a.share? == b.share?
   | .TABLE a, .TABLE b => a.addrtype == b.addrtype && matchesLimits a.limits b.limits && matchesRef a.reftype b.reftype && matchesRef b.reftype a.reftype
   | .FUNC a, .FUNC b => match Spec.as_deftype a, Spec.as_deftype b with
     | some a, some b => matchesDef a b
