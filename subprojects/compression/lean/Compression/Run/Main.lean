@@ -3,6 +3,7 @@ import Compression.Deflate.Negotiation
 import Compression.Deflate.Send
 import Compression.Coding
 import Compression.Encoders.Chromium
+import Compression.Encoders.WebKit
 import Compression.Gzip
 import Compression.Lzw.Expand
 import Compression.XxHash.Digest
@@ -45,7 +46,7 @@ What is no stream by itself has a format and an answer of its own:
 * Zstandard by the rules `"reference"` is what the reference decoder makes of a frame that comes in pieces, or, with `"atOnce": true`, that it decodes at once; and by
   these rules or a browser's it is as on a processor that has that decoder's fast loop, or, with `"slow": true`, on another one, and takes a Raw_Block at once, or
   `"piece"` bytes of it at a time.
-* `"compress"` has the `"chunks"` that a page writes to a `CompressionStream` with the format `"to"`, and the rules `"chromium"`. The answer has the `"pieces"`: a list for each chunk, and one for the end.
+* `"compress"` has the `"chunks"` that a page writes to a `CompressionStream` with the format `"to"`, and the rules `"chromium"` or `"webkit"`. The answer has the `"pieces"`: a list for each chunk, and one for the end.
 * `"xxhash"` has the `"digest"`: `xxh32`, `xxh64`, `xxh3` or `xxh128`, and the `"seed"` or the `"secret"` or both.
 -/
 
@@ -285,11 +286,13 @@ def respond (request : Json) : Except String (IO Json) := do
     let a ← agreement request
     return pure (.obj [("payloads", .arr ((← items "inputs" Json.hex? request).map fun input => .ofHex (a.compress input)))])
   | "compress" =>
-    let some to := Encoders.StreamFormat.named (← request.get "to" Json.str?) | .error "no such format"
-    let chunks ← items "chunks" Json.hex? request
-    let compress ← match named with
-      | "chromium" => pure Encoders.Chromium.compress
+    -- Each browser reads the name of the format in its own way.
+    let (read, compress) ← match named with
+      | "chromium" => pure (Encoders.StreamFormat.named, Encoders.Chromium.compress)
+      | "webkit" => pure (Encoders.WebKit.named, Encoders.WebKit.compress)
       | other => .error s!"no encoder of `{other}`"
+    let some to := read (← request.get "to" Json.str?) | .error "no such format"
+    let chunks ← items "chunks" Json.hex? request
     return pure (.obj [("pieces", .arr ((compress to chunks).map fun all => .arr (all.map .ofHex)))])
   | "negotiation" => let answered ← negotiation request; return pure answered
   | "dcb" | "dcz" =>

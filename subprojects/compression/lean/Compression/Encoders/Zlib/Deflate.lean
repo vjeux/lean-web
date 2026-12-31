@@ -14,7 +14,6 @@ What is otherwise than there, and nobody can tell from the bytes:
 * A match is kept with its distance, not with its place (`match_start`, `prev_match`), so nothing changes in it when the window slides.
 * `insert` is 0 all the time: it is for strings before a flush, and no browser asks for one.
 * `high_water` only has bytes set to 0 that nobody has written yet, and here the window begins with zeros, as Chromium's does.
-* How much room there is for the output (`avail_out`) only says in which call the same bytes come out. That is in the module of each browser.
 -/
 
 namespace Compression.Encoders.Zlib
@@ -94,7 +93,11 @@ structure State where
   /-- `match_available`: whether the byte before `start` still waits for the next step to decide. -/
   isOpen : Bool := false
   symbols : Array Symbol := #[]
+  /-- What is written and hasn't come out (`pending_buf`), with the bits that are no whole byte yet. -/
   out : Bits := {}
+  /-- What has come out in the call that goes on (`next_out`), and for how many bytes more there is room (`avail_out`). -/
+  given : ByteArray := .empty
+  room : Nat := 0
 
 /-! ## Matches -/
 
@@ -145,11 +148,19 @@ def fill (input : ByteArray) : (fuel pos : Nat) → State → Nat × State
 
 /-! ## The steps -/
 
+/-- `flush_pending`: "Flush as much pending output as possible." -/
+def State.give (s : State) : State :=
+  let count := min s.room s.out.bytes.size
+  { s with
+    given := s.given ++ s.out.bytes.extract 0 count
+    room := s.room - count
+    out := { s.out with bytes := s.out.bytes.extract count s.out.bytes.size } }
+
 /-- `FLUSH_BLOCK_ONLY`: a block with all symbols that there are, which end before `start`. -/
 def State.flush (s : State) (last : Bool) : State :=
   let size := (s.start - s.blockStart).toNat
   let stored := if 0 ≤ s.blockStart then some (s.window.extract s.blockStart.toNat s.start) else none
-  { s with out := flushBlock s.symbols stored size last s.out, symbols := #[], blockStart := s.start }
+  State.give { s with out := flushBlock s.symbols stored size last s.out, symbols := #[], blockStart := s.start }
 
 /-- The same when there are as many symbols as a block can have. -/
 @[inline] def State.flushFull (s : State) : State := if s.symbols.size = mostSymbols then s.flush false else s
@@ -157,8 +168,8 @@ def State.flush (s : State) (last : Bool) : State :=
 /-- The match of the string before `start` is copied, and the strings that it goes over have been in the window: "strstart - 1 and strstart are already inserted. If there is not enough lookahead, the last two
 strings are not inserted in the hash table." -/
 def State.copy (s : State) (c : Config) (length : Nat) : State :=
-  let { window, chains, start, ahead, blockStart, distance, symbols, out, .. } := s
-  { window, blockStart, out
+  let { window, chains, start, ahead, blockStart, distance, symbols, out, given, room, .. } := s
+  { window, blockStart, out, given, room
     chains := chains.insertAll c.hashesFour window (min (length - 2) (ahead - 3)) (start + 1)
     start := start + (length - 1)
     ahead := ahead - (length - 1)
@@ -192,19 +203,19 @@ def State.step (c : Config) (s : State) : State :=
     -- "There is no previous match to compare with, wait for the next step to decide."
     { s with start := start + 1, ahead := ahead - 1, length, distance, isOpen := true }
 
-/-- The loop of `deflate_slow`. "Make sure that we always have enough lookahead, except at the end of the input file": without `isLast` it ends when there is less. -/
-def slow (c : Config) (input : ByteArray) (isLast : Bool) : (fuel pos : Nat) → State → State
-  | 0, _, s => s
+/-- The loop of `deflate_slow`. "Make sure that we always have enough lookahead, except at the end of the input file": without `isLast` it ends when there is less. It ends as well when there is no more room for the output, and
+goes on from there in the next call. Gives how much of the input has been read. -/
+def slow (c : Config) (input : ByteArray) (isLast : Bool) : (fuel pos : Nat) → State → Nat × State
+  | 0, pos, s => (pos, s)
   | fuel + 1, pos, s =>
     let (pos, s) := if s.ahead < minLookahead then fill input (input.size - pos + 1) pos s else (pos, s)
-    if s.ahead < minLookahead && !isLast || s.ahead = 0 then s else slow c input isLast fuel pos (s.step c)
+    if s.ahead < minLookahead && !isLast || s.ahead = 0 then (pos, s)
+    else
+      let s := s.step c
+      if s.room = 0 then (pos, s) else slow c input isLast fuel pos s
 
-/-- What `deflate` does with some input and `Z_NO_FLUSH`. -/
-def State.write (c : Config) (s : State) (input : ByteArray) : State := slow c input false (s.ahead + input.size + 1) 0 s
-
-/-- What it does with `Z_FINISH`: the rest of the steps, and the last block. -/
-def State.finish (c : Config) (s : State) : State :=
-  let s := slow c .empty true (s.ahead + 1) 0 s
+/-- What `deflate_slow` does behind its loop with `Z_FINISH`: the byte that still waits, and the last block. -/
+def State.finish (s : State) : State :=
   let s := if s.isOpen then { s with symbols := s.symbols.push (.literal s.window[s.start - 1]!), isOpen := false } else s
   s.flush true
 

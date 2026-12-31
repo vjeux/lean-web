@@ -10,15 +10,15 @@ configuration_table_(2)/1 Compression.Encoders.Chromium.config, Compression.Enco
   local const config configuration_table[10] = { {0, 0, 0, 0,
 slide_hash/1 Compression.Encoders.Zlib.State.slide
   __attribute__((no_sanitize("memory"))) local void
-read_buf/1 Compression.Encoders.Zlib.fill, Compression.Encoders.Zlib.Stream.write
+read_buf/1 Compression.Encoders.Zlib.fill, Compression.Encoders.Zlib.Stream.read
   local unsigned read_buf(z_streamp strm, Bytef *buf, unsigned size) {
 fill_window/1 Compression.Encoders.Zlib.fill, Compression.Encoders.Zlib.State.slide
   local void fill_window(deflate_state *s) { unsigned n; unsigned more;
 deflateInit2_/1 Compression.Encoders.Zlib.State, Compression.Encoders.Zlib.Stream, Compression.Encoders.Zlib.windowSize, Compression.Encoders.Zlib.mostSymbols, Compression.Encoders.Chromium.start
   int ZEXPORT deflateInit2_(z_streamp strm, int level, int method, int
-deflateStateCheck/1 Compression.Encoders.Zlib.Stream
+deflateStateCheck/1 Compression.Encoders.Zlib.Status
   local int deflateStateCheck(z_streamp strm) { deflate_state *s; if (strm
-deflateResetKeep/1 Compression.Encoders.Zlib.Stream, Compression.Encoders.Zlib.State
+deflateResetKeep/1 Compression.Encoders.Zlib.Stream, Compression.Encoders.Zlib.State, Compression.Encoders.Zlib.Status
   int ZEXPORT deflateResetKeep(z_streamp strm) { deflate_state *s; if
 lm_init/1 Compression.Encoders.Zlib.State, Compression.Encoders.Zlib.Chains, Compression.Encoders.Zlib.Config
   local void lm_init(deflate_state *s) { s->window_size =
@@ -26,9 +26,9 @@ deflateReset/1 Compression.Encoders.Zlib.Stream, Compression.Encoders.Zlib.State
   int ZEXPORT deflateReset(z_streamp strm) { int ret; ret =
 putShortMSB/1 Compression.Encoders.Zlib.headerOf, Compression.Encoders.Zlib.trailerOf
   local void putShortMSB(deflate_state *s, uInt b) { put_byte(s, (Byte)(b
-flush_pending/1 Compression.Encoders.Zlib.Stream.take, Compression.Encoders.Chromium.buffers
+flush_pending/1 Compression.Encoders.Zlib.State.give
   local void flush_pending(z_streamp strm) { unsigned len; deflate_state *s
-deflate/1 Compression.Encoders.Zlib.headerOf, Compression.Encoders.Zlib.trailerOf, Compression.Encoders.Zlib.Stream.begin, Compression.Encoders.Zlib.Stream.write, Compression.Encoders.Zlib.Stream.finish, Compression.Encoders.Zlib.State.write, Compression.Encoders.Zlib.State.finish
+deflate/1 Compression.Encoders.Zlib.Stream.deflate, Compression.Encoders.Zlib.Stream.blocks, Compression.Encoders.Zlib.Stream.close, Compression.Encoders.Zlib.Stream.put, Compression.Encoders.Zlib.headerOf, Compression.Encoders.Zlib.trailerOf, Compression.Encoders.Zlib.rank, Compression.Encoders.Zlib.Status, Compression.Encoders.Zlib.Returned
   int ZEXPORT deflate(z_streamp strm, int flush) { int old_flush;
 longest_match/1 Compression.Encoders.Zlib.longestMatch, Compression.Encoders.Zlib.State.step
   local uInt longest_match(deflate_state *s, IPos cur_match) { unsigned
@@ -38,11 +38,11 @@ NIL/1 Compression.Encoders.Zlib.Chains
   #define NIL 0
 CLEAR_HASH/1 Compression.Encoders.Zlib.Chains
   #define CLEAR_HASH(s) do { s->head[s->hash_size - 1] = NIL;
-RANK/1 Compression.Encoders.Zlib.Stream.write
+RANK/1 Compression.Encoders.Zlib.rank
   #define RANK(f) (((f) * 2) - ((f) > 4 ? 9 : 0))
 FLUSH_BLOCK_ONLY/1 Compression.Encoders.Zlib.State.flush
   #define FLUSH_BLOCK_ONLY(s,last) { _tr_flush_block(s, (s->block_start >=
-FLUSH_BLOCK/1 Compression.Encoders.Zlib.State.flushFull, Compression.Encoders.Zlib.State.finish
+FLUSH_BLOCK/1 Compression.Encoders.Zlib.State.flushFull, Compression.Encoders.Zlib.slow, Compression.Encoders.Zlib.Stream.deflate, Compression.Encoders.Zlib.Stream.endsAtOnce
   #define FLUSH_BLOCK(s,last) { FLUSH_BLOCK_ONLY(s, last); if
 TOO_FAR/1 Compression.Encoders.Zlib.tooFar
   #define TOO_FAR 4096
@@ -50,15 +50,15 @@ MIN_LOOKAHEAD/1 Compression.Encoders.Zlib.minLookahead
   #define MIN_LOOKAHEAD (MAX_MATCH+MIN_MATCH+1)
 MAX_DIST/1 Compression.Encoders.Zlib.maxDistance
   #define MAX_DIST(s) ((s)->w_size-MIN_LOOKAHEAD)
-INIT_STATE/1 Compression.Encoders.Zlib.Stream
+INIT_STATE/1 Compression.Encoders.Zlib.Status
   #define INIT_STATE 42
-FINISH_STATE/1 Compression.Encoders.Zlib.Stream
+FINISH_STATE/1 Compression.Encoders.Zlib.Status
   #define FINISH_STATE 666
-GZIP_STATE/1 Compression.Encoders.Zlib.Stream
+GZIP_STATE/1 Compression.Encoders.Zlib.Status
   #define GZIP_STATE 57
-BUSY_STATE/1 Compression.Encoders.Zlib.Stream
+BUSY_STATE/1 Compression.Encoders.Zlib.Status
   #define BUSY_STATE 113
-put_byte/1 Compression.Encoders.Zlib.Bits.out, Compression.Encoders.Zlib.headerOf, Compression.Encoders.Zlib.trailerOf
+put_byte/1 Compression.Encoders.Zlib.Bits.out, Compression.Encoders.Zlib.Stream.put
   #define put_byte(s,c) {s->pending_buf[s->pending++] = (Bytef)(c);}
 LITERALS/1 Compression.Encoders.Zlib.literalsDescription
   #define LITERALS 256
@@ -96,7 +96,7 @@ DeflateTransformer::Transform/1 Compression.Encoders.Chromium.pieces
   ScriptPromise<IDLUndefined> DeflateTransformer::Transform(
 DeflateTransformer::Flush/1 Compression.Encoders.Chromium.pieces
   ScriptPromise<IDLUndefined> DeflateTransformer::Flush(
-DeflateTransformer::Deflate/1 Compression.Encoders.Chromium.buffers, Compression.Encoders.Chromium.pieces
+DeflateTransformer::Deflate/1 Compression.Encoders.Chromium.deflate
   void DeflateTransformer::Deflate(const uint8_t* start, wtf_size_t length,
 DeflateTransformer::kBufferSize/1 Compression.Encoders.Chromium.bufferSize
   static constexpr wtf_size_t kBufferSize = 16384;
@@ -148,7 +148,7 @@ send_all_trees/1 Compression.Encoders.Zlib.Trees.send
   local void send_all_trees(deflate_state *s, int lcodes, int dcodes, int
 _tr_stored_block/1 Compression.Encoders.Zlib.storedBlock
   void ZLIB_INTERNAL _tr_stored_block(deflate_state *s, charf *buf, ulg
-_tr_flush_bits/1 Compression.Encoders.Zlib.Bits.out, Compression.Encoders.Zlib.Stream.take
+_tr_flush_bits/1 Compression.Encoders.Zlib.Bits.out
   void ZLIB_INTERNAL _tr_flush_bits(deflate_state *s) { bi_flush(s); }
 compress_block/1 Compression.Encoders.Zlib.compressBlock, Compression.Encoders.Zlib.sendSymbol
   local void compress_block(deflate_state *s, const ct_data *ltree, const
@@ -190,15 +190,15 @@ base_dist/1 Compression.Encoders.Zlib.baseDist
   local const int base_dist[D_CODES] = { 0, 1, 2, 3, 4, 6, 8, 12, 16, 24,
 Z_DEFLATED/1 Compression.Encoders.Zlib.headerOf
   #define Z_DEFLATED 8
-Z_OK/1 Compression.Encoders.Zlib.Stream.write
+Z_OK/1 Compression.Encoders.Zlib.Returned
   #define Z_OK 0
-Z_NO_FLUSH/1 Compression.Encoders.Zlib.Stream.write
+Z_NO_FLUSH/1 Compression.Encoders.Zlib.Stream.deflate, Compression.Encoders.Zlib.rank
   #define Z_NO_FLUSH 0
-Z_FINISH/1 Compression.Encoders.Zlib.Stream.finish
+Z_FINISH/1 Compression.Encoders.Zlib.Stream.deflate, Compression.Encoders.Zlib.rank
   #define Z_FINISH 4
-Z_STREAM_END/1 Compression.Encoders.Zlib.Stream.finish
+Z_STREAM_END/1 Compression.Encoders.Zlib.Returned
   #define Z_STREAM_END 1
-Z_BUF_ERROR/1 Compression.Encoders.Zlib.Stream.write
+Z_BUF_ERROR/1 Compression.Encoders.Zlib.Returned
   #define Z_BUF_ERROR (-5)
 MIN_MATCH/1 Compression.Encoders.Zlib.State.step, Compression.Encoders.Zlib.sendSymbol
   #define MIN_MATCH 3

@@ -23,7 +23,10 @@ const STREAMS: [(&str, Format, &[Kind]); 4] = [
 ];
 
 /// The names of `CompressionStream` for its formats in the browsers whose encoders are here.
-const ENCODERS: [(Kind, &[&str]); 1] = [(Kind::Chromium, &["deflate", "deflate-raw", "gzip"])];
+const ENCODERS: [(Kind, &[&str]); 2] = [
+    (Kind::Chromium, &["deflate", "deflate-raw", "gzip"]),
+    (Kind::Webkit, &["deflate", "deflate-raw", "gzip"]),
+];
 
 /// The names of codings, with a format whose streams are bodies in them.
 const CODINGS: [(&str, Format); 13] = [

@@ -1,0 +1,200 @@
+# What makes true here what this text says, and what of it needs nothing: a unit, or a part of it by its place there (`5.3/2`), with its mark
+# (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
+configuration_table_(2)/1 Compression.Encoders.WebKit.config, Compression.Encoders.Zlib.Config
+  local const config configuration_table[10] = { {0, 0, 0, 0,
+slide_hash/1 Compression.Encoders.Zlib.State.slide
+  __attribute__((no_sanitize("memory"))) local void
+read_buf/1 Compression.Encoders.Zlib.fill, Compression.Encoders.Zlib.Stream.read
+  local unsigned read_buf(z_streamp strm, Bytef *buf, unsigned size) {
+fill_window/1 Compression.Encoders.Zlib.fill, Compression.Encoders.Zlib.State.slide
+  local void fill_window(deflate_state *s) { unsigned n; unsigned more;
+deflateInit2_/1 Compression.Encoders.Zlib.State, Compression.Encoders.Zlib.Stream, Compression.Encoders.Zlib.windowSize, Compression.Encoders.Zlib.mostSymbols, Compression.Encoders.WebKit.start
+  int ZEXPORT deflateInit2_(z_streamp strm, int level, int method, int
+deflateStateCheck/1 Compression.Encoders.Zlib.Status
+  local int deflateStateCheck(z_streamp strm) { deflate_state *s; if (strm
+deflateResetKeep/1 Compression.Encoders.Zlib.Stream, Compression.Encoders.Zlib.State, Compression.Encoders.Zlib.Status
+  int ZEXPORT deflateResetKeep(z_streamp strm) { deflate_state *s; if
+lm_init/1 Compression.Encoders.Zlib.State, Compression.Encoders.Zlib.Chains, Compression.Encoders.Zlib.Config
+  local void lm_init(deflate_state *s) { s->window_size =
+deflateReset/1 Compression.Encoders.Zlib.Stream, Compression.Encoders.Zlib.State
+  int ZEXPORT deflateReset(z_streamp strm) { int ret; ret =
+putShortMSB/1 Compression.Encoders.Zlib.headerOf, Compression.Encoders.Zlib.trailerOf
+  local void putShortMSB(deflate_state *s, uInt b) { put_byte(s, (Byte)(b
+flush_pending/1 Compression.Encoders.Zlib.State.give
+  local void flush_pending(z_streamp strm) { unsigned len; deflate_state *s
+deflate/1 Compression.Encoders.Zlib.Stream.deflate, Compression.Encoders.Zlib.Stream.blocks, Compression.Encoders.Zlib.Stream.close, Compression.Encoders.Zlib.Stream.put, Compression.Encoders.Zlib.headerOf, Compression.Encoders.Zlib.trailerOf, Compression.Encoders.Zlib.rank, Compression.Encoders.Zlib.Status, Compression.Encoders.Zlib.Returned
+  int ZEXPORT deflate(z_streamp strm, int flush) { int old_flush;
+longest_match/1 Compression.Encoders.Zlib.longestMatch, Compression.Encoders.Zlib.sameBytes, Compression.Encoders.Zlib.State.step
+  local uInt longest_match(deflate_state *s, IPos cur_match) { unsigned
+deflate_slow/1 Compression.Encoders.Zlib.State.step, Compression.Encoders.Zlib.State.copy, Compression.Encoders.Zlib.slow, Compression.Encoders.Zlib.State.finish
+  local block_state deflate_slow(deflate_state *s, int flush) { IPos
+NIL/1 Compression.Encoders.Zlib.Chains
+  #define NIL 0
+UPDATE_HASH/1 Compression.Encoders.Zlib.updateHash
+  #define UPDATE_HASH(s,h,c) (h = (((h) << s->hash_shift) ^ (c)) &
+CLEAR_HASH/1 Compression.Encoders.Zlib.Chains
+  #define CLEAR_HASH(s) do { s->head[s->hash_size - 1] = NIL;
+RANK/1 Compression.Encoders.Zlib.rank
+  #define RANK(f) (((f) * 2) - ((f) > 4 ? 9 : 0))
+INSERT_STRING/1 Compression.Encoders.Zlib.hashAt, Compression.Encoders.Zlib.Chains.insert
+  #define INSERT_STRING(s,str,match_head) (UPDATE_HASH(s, s->ins_h,
+FLUSH_BLOCK_ONLY/1 Compression.Encoders.Zlib.State.flush
+  #define FLUSH_BLOCK_ONLY(s,last) { _tr_flush_block(s, (s->block_start >=
+FLUSH_BLOCK/1 Compression.Encoders.Zlib.State.flushFull, Compression.Encoders.Zlib.slow, Compression.Encoders.Zlib.Stream.deflate, Compression.Encoders.Zlib.Stream.endsAtOnce
+  #define FLUSH_BLOCK(s,last) { FLUSH_BLOCK_ONLY(s, last); if
+TOO_FAR/1 Compression.Encoders.Zlib.tooFar
+  #define TOO_FAR 4096
+MIN_LOOKAHEAD/1 Compression.Encoders.Zlib.minLookahead
+  #define MIN_LOOKAHEAD (MAX_MATCH+MIN_MATCH+1)
+MAX_DIST/1 Compression.Encoders.Zlib.maxDistance
+  #define MAX_DIST(s) ((s)->w_size-MIN_LOOKAHEAD)
+INIT_STATE/1 Compression.Encoders.Zlib.Status
+  #define INIT_STATE 42
+FINISH_STATE/1 Compression.Encoders.Zlib.Status
+  #define FINISH_STATE 666
+GZIP_STATE/1 Compression.Encoders.Zlib.Status
+  #define GZIP_STATE 57
+BUSY_STATE/1 Compression.Encoders.Zlib.Status
+  #define BUSY_STATE 113
+put_byte/1 Compression.Encoders.Zlib.Bits.out, Compression.Encoders.Zlib.Stream.put
+  #define put_byte(s,c) {s->pending_buf[s->pending++] = (Bytef)(c);}
+LITERALS/1 Compression.Encoders.Zlib.literalsDescription
+  #define LITERALS 256
+Freq/1 Compression.Encoders.Zlib.Node, Compression.Encoders.Zlib.tally
+  #define Freq fc.freq
+d_code/1 Compression.Encoders.Zlib.dCode
+  #define d_code(dist) ((dist) < 256 ? _dist_code[dist] :
+_tr_tally_lit/1 Compression.Encoders.Zlib.tally, Compression.Encoders.Zlib.State.step, Compression.Encoders.Zlib.State.flushFull
+  #define _tr_tally_lit(s,c,flush) { uch cc = (c);
+_tr_tally_dist/1 Compression.Encoders.Zlib.tally, Compression.Encoders.Zlib.State.copy, Compression.Encoders.Zlib.State.flushFull
+  #define _tr_tally_dist(s,distance,length,flush) { uch len =
+LENGTH_CODES/1 Compression.Encoders.Zlib.literalsDescription
+  #define LENGTH_CODES 29
+D_CODES/1 Compression.Encoders.Zlib.distancesDescription
+  #define D_CODES 30
+BL_CODES/1 Compression.Encoders.Zlib.lengthsDescription
+  #define BL_CODES 19
+L_CODES/1 Compression.Encoders.Zlib.literalsDescription
+  #define L_CODES (LITERALS+1+LENGTH_CODES)
+MAX_BITS/1 Compression.Encoders.Zlib.literalsDescription, Compression.Encoders.Zlib.distancesDescription, Compression.Encoders.Zlib.genCodes
+  #define MAX_BITS 15
+Code/1 Compression.Encoders.Zlib.genCodes
+  #define Code fc.code
+Len/1 Compression.Encoders.Zlib.buildTree, Compression.Encoders.Zlib.genCodes
+  #define Len dl.len
+HEAP_SIZE/1 Compression.Encoders.Zlib.buildTree
+  #define HEAP_SIZE (2*L_CODES+1)
+Dad/1 Compression.Encoders.Zlib.Shape
+  #define Dad dl.dad
+Buf_size/1 Compression.Encoders.Zlib.Bits
+  #define Buf_size 16
+extra_lbits/1 Compression.Encoders.Zlib.extraLengthBits
+  local const int extra_lbits[LENGTH_CODES] =
+extra_dbits/1 Compression.Encoders.Zlib.extraDistanceBits
+  local const int extra_dbits[D_CODES] =
+extra_blbits/1 Compression.Encoders.Zlib.extraLengthLengthBits
+  local const int extra_blbits[BL_CODES] =
+bl_order/1 Compression.Encoders.Zlib.lengthOrder
+  local const uch bl_order[BL_CODES] =
+static_l_desc/1 Compression.Encoders.Zlib.literalsDescription
+  local TCONST static_tree_desc static_l_desc = {static_ltree, extra_lbits,
+static_d_desc/1 Compression.Encoders.Zlib.distancesDescription
+  local TCONST static_tree_desc static_d_desc = {static_dtree, extra_dbits,
+static_bl_desc/1 Compression.Encoders.Zlib.lengthsDescription
+  local TCONST static_tree_desc static_bl_desc = {(const ct_data *)0,
+bi_reverse/1 Compression.Encoders.Zlib.reverseBits
+  local unsigned bi_reverse(unsigned code, int len) { register unsigned res
+bi_flush/1 Compression.Encoders.Zlib.Bits.out
+  local void bi_flush(deflate_state *s) { if (s->bi_valid == 16) {
+bi_windup/1 Compression.Encoders.Zlib.Bits.windup
+  local void bi_windup(deflate_state *s) { if (s->bi_valid > 8) {
+gen_codes/1 Compression.Encoders.Zlib.genCodes, Compression.Encoders.Zlib.genCodesFrom
+  local void gen_codes(ct_data *tree, int max_code, ushf *bl_count) { ush
+tr_static_init/1 Compression.Encoders.Zlib.staticLiterals, Compression.Encoders.Zlib.staticDistances, Compression.Encoders.Zlib.distCode, Compression.Encoders.Zlib.lengthCode, Compression.Encoders.Zlib.baseLength, Compression.Encoders.Zlib.baseDist
+  local void tr_static_init(void) { }
+init_block/1 Compression.Encoders.Zlib.tally, Compression.Encoders.Zlib.State.flush
+  local void init_block(deflate_state *s) { int n; for (n = 0; n < L_CODES;
+_tr_init/1 Compression.Encoders.Zlib.State, Compression.Encoders.Zlib.literalsDescription, Compression.Encoders.Zlib.distancesDescription, Compression.Encoders.Zlib.lengthsDescription
+  void ZLIB_INTERNAL _tr_init(deflate_state *s) { tr_static_init();
+pqdownheap/1 Compression.Encoders.Zlib.downHeap
+  local void pqdownheap(deflate_state *s, ct_data *tree, int k) { int v =
+gen_bitlen/1 Compression.Encoders.Zlib.bitLengths, Compression.Encoders.Zlib.Shape.leaves, Compression.Encoders.Zlib.Shape.overflow, Compression.Encoders.Zlib.countLengths, Compression.Encoders.Zlib.moveOverflow, Compression.Encoders.Zlib.spread, Compression.Encoders.Zlib.costOf
+  local void gen_bitlen(deflate_state *s, tree_desc *desc) { ct_data *tree
+build_tree/1 Compression.Encoders.Zlib.buildTree, Compression.Encoders.Zlib.forced, Compression.Encoders.Zlib.combineAll
+  local void build_tree(deflate_state *s, tree_desc *desc) { ct_data *tree
+scan_tree/1 Compression.Encoders.Zlib.scanTree, Compression.Encoders.Zlib.scan, Compression.Encoders.Zlib.runsOf, Compression.Encoders.Zlib.countRuns
+  local void scan_tree(deflate_state *s, ct_data *tree, int max_code) { int
+send_tree/1 Compression.Encoders.Zlib.sendTree, Compression.Encoders.Zlib.scan, Compression.Encoders.Zlib.runsOf
+  local void send_tree(deflate_state *s, ct_data *tree, int max_code) { int
+build_bl_tree/1 Compression.Encoders.Zlib.Trees.of, Compression.Encoders.Zlib.lengthsSent, Compression.Encoders.Zlib.Trees.cost
+  local int build_bl_tree(deflate_state *s) { int max_blindex; scan_tree(s,
+send_all_trees/1 Compression.Encoders.Zlib.Trees.send
+  local void send_all_trees(deflate_state *s, int lcodes, int dcodes, int
+_tr_stored_block/1 Compression.Encoders.Zlib.storedBlock
+  void ZLIB_INTERNAL _tr_stored_block(deflate_state *s, charf *buf, ulg
+_tr_flush_bits/1 Compression.Encoders.Zlib.Bits.out
+  void ZLIB_INTERNAL _tr_flush_bits(deflate_state *s) { bi_flush(s); }
+compress_block/1 Compression.Encoders.Zlib.compressBlock, Compression.Encoders.Zlib.sendSymbol
+  local void compress_block(deflate_state *s, const ct_data *ltree, const
+_tr_flush_block/1 Compression.Encoders.Zlib.flushBlock
+  void ZLIB_INTERNAL _tr_flush_block(deflate_state *s, charf *buf, ulg
+MAX_BL_BITS/1 Compression.Encoders.Zlib.lengthsDescription
+  #define MAX_BL_BITS 7
+put_short/1 Compression.Encoders.Zlib.Bits.send
+  #define put_short(s,w) { put_byte(s, (uch)((w) & 0xff)); put_byte(s,
+END_BLOCK/1 Compression.Encoders.Zlib.compressBlock, Compression.Encoders.Zlib.tally
+  #define END_BLOCK 256
+smaller/1 Compression.Encoders.Zlib.smaller
+  #define smaller(tree,n,m,depth) (tree[n].Freq < tree[m].Freq ||
+SMALLEST/1 Compression.Encoders.Zlib.combineAll
+  #define SMALLEST 1
+pqremove/1 Compression.Encoders.Zlib.combineAll
+  #define pqremove(s,tree,top) { top = s->heap[SMALLEST]; s->heap[SMALLEST]
+REP_3_6/1 Compression.Encoders.Zlib.runsOf
+  #define REP_3_6 16
+REPZ_3_10/1 Compression.Encoders.Zlib.runsOf
+  #define REPZ_3_10 17
+REPZ_11_138/1 Compression.Encoders.Zlib.runsOf
+  #define REPZ_11_138 18
+send_code/1 Compression.Encoders.Zlib.sendSymbol, Compression.Encoders.Zlib.sendTree, Compression.Encoders.Zlib.compressBlock
+  #define send_code(s,c,tree) send_bits(s, tree[c].Code, tree[c].Len)
+send_bits/1 Compression.Encoders.Zlib.Bits.send
+  #define send_bits(s,value,length) { int len = length; if (s->bi_valid >
+DIST_CODE_LEN/1 Compression.Encoders.Zlib.distCode
+  #define DIST_CODE_LEN 512
+static_ltree/1 Compression.Encoders.Zlib.staticLiterals
+  local const ct_data static_ltree[L_CODES+2] = { {{ 12},{ 8}}, {{140},{
+static_dtree/1 Compression.Encoders.Zlib.staticDistances
+  local const ct_data static_dtree[D_CODES] = { {{ 0},{ 5}}, {{16},{ 5}},
+_dist_code/1 Compression.Encoders.Zlib.distCode
+  const uch ZLIB_INTERNAL _dist_code[DIST_CODE_LEN] = { 0, 1, 2, 3, 4, 4,
+_length_code/1 Compression.Encoders.Zlib.lengthCode
+  const uch ZLIB_INTERNAL _length_code[MAX_MATCH-MIN_MATCH+1]= { 0, 1, 2,
+base_length/1 Compression.Encoders.Zlib.baseLength
+  local const int base_length[LENGTH_CODES] = { 0, 1, 2, 3, 4, 5, 6, 7, 8,
+base_dist/1 Compression.Encoders.Zlib.baseDist
+  local const int base_dist[D_CODES] = { 0, 1, 2, 3, 4, 6, 8, 12, 16, 24,
+Z_DEFLATED/1 Compression.Encoders.Zlib.headerOf
+  #define Z_DEFLATED 8
+Z_OK/1 Compression.Encoders.Zlib.Returned
+  #define Z_OK 0
+Z_NO_FLUSH/1 Compression.Encoders.Zlib.Stream.deflate, Compression.Encoders.Zlib.rank
+  #define Z_NO_FLUSH 0
+Z_FINISH/1 Compression.Encoders.Zlib.Stream.deflate, Compression.Encoders.Zlib.rank
+  #define Z_FINISH 4
+Z_STREAM_END/1 Compression.Encoders.Zlib.Returned
+  #define Z_STREAM_END 1
+Z_BUF_ERROR/1 Compression.Encoders.Zlib.Returned
+  #define Z_BUF_ERROR (-5)
+MIN_MATCH/1 Compression.Encoders.Zlib.State.step, Compression.Encoders.Zlib.sendSymbol
+  #define MIN_MATCH 3
+MAX_MATCH/1 Compression.Encoders.Zlib.longestMatch
+  #define MAX_MATCH 258
+OS_CODE/1 Compression.Encoders.Zlib.headerOf
+  #define OS_CODE 3
+STORED_BLOCK/1 Compression.Encoders.Zlib.storedBlock
+  #define STORED_BLOCK 0
+STATIC_TREES/1 Compression.Encoders.Zlib.flushBlock
+  #define STATIC_TREES 1
+DYN_TREES/1 Compression.Encoders.Zlib.flushBlock
+  #define DYN_TREES 2

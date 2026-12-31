@@ -3,8 +3,8 @@
 These modules are ported from [Chromium](https://chromium.googlesource.com/chromium/src) 159.0.8154.112, whose files `external.toml` pins as `chromium-compression`:
 
 - `Compression.Encoders.Zlib.Trees` and `Compression.Encoders.Zlib.Tables`, from `third_party/zlib/trees.c` and `trees.h`;
-- `Compression.Encoders.Zlib.Deflate`, from `third_party/zlib/deflate.c`, `deflate.h`, `contrib/optimizations/insert_string.h` and `compare256.h`;
-- `Compression.Encoders.Chromium`, from `third_party/blink/renderer/modules/compression/`, and what `deflate.c` writes around the blocks.
+- `Compression.Encoders.Zlib.Deflate` and `Compression.Encoders.Zlib.Stream`, from `third_party/zlib/deflate.c`, `deflate.h`, `contrib/optimizations/insert_string.h` and `compare256.h`;
+- `Compression.Encoders.Chromium`, from `third_party/blink/renderer/modules/compression/`.
 
 They are altered: written in Lean, without what no browser asks for, with whole numbers in the place of the hardware's and with functions that give a new state in the place of memory that changes. What else is
 otherwise than there stands at the top of each module.
