@@ -59,22 +59,20 @@ impl Read {
         Ok(())
     }
 
-    /// Whether the parts print the text, and `missing.txt` lists what is not transcribed.
-    pub fn check(&self, spec: &Spec) -> Result<bool> {
+    /// Whether the parts print the text, and `missing.txt` lists what is not transcribed; and what there is to say of that.
+    pub fn check(&self, spec: &Spec) -> Result<(bool, String)> {
         let names = self.edition.names(spec, &self.book)?;
         self.edition.check_old_steps(&self.transcribed)?;
         let wrong = check::check(&self.book, &names, spec, &self.transcribed);
-        for message in &wrong {
-            println!("{message}");
-        }
+        let mut says: String = wrong.iter().map(|message| format!("{message}\n")).collect();
         let equal = self.transcribed.len() - wrong.len();
-        println!("round trip: {equal} of {} parts equal the standard", self.transcribed.len());
+        says += &format!("round trip: {equal} of {} parts equal the standard\n", self.transcribed.len());
         let missing = check::missing(spec, &self.transcribed);
         let is_listed = !self.edition.is_committed() || missing == self.edition.missing()?;
         if !is_listed {
-            println!("missing.txt does not list what is missing: `notation draft --write` writes it");
+            says += "missing.txt does not list what is missing: `notation draft --write` writes it\n";
         }
-        Ok(wrong.is_empty() && is_listed)
+        Ok((wrong.is_empty() && is_listed, says))
     }
 }
 

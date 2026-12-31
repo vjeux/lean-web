@@ -81,8 +81,9 @@ mod web;
 mod wording;
 
 use std::collections::BTreeMap;
+use std::os::unix::process::CommandExt as _;
 use std::path::{Path, PathBuf};
-use std::process::ExitCode;
+use std::process::{Command, ExitCode};
 
 use anyhow::{Context, Result, bail, ensure};
 use notation::code;
@@ -94,11 +95,27 @@ use corrections::Correction;
 use edition::{Edition, Transcribed};
 use later::{Later, Meanings};
 use layers::Layer;
+use notation::library::in_parallel;
 use program::{Files, LayerTexts, Target};
 use texts::Read;
 
+/// How much more than it needs a thread asks the system for, as `.cargo/config.toml` says it for all that cargo starts: 64 MiB, of which only what it writes to becomes memory. With the 128 KiB that it is otherwise,
+/// 160 threads ask so often that the system works for half as long as this program does.
+const PAD: (&str, &str) = ("MALLOC_TOP_PAD_", "67108864");
+
+/// Begin again with that, when whoever has started this program did not say it: the C library reads it once, at the beginning, and nothing but unsafe code could tell it later.
+fn ask_for_more_at_once(args: &[String]) {
+    if std::env::var_os(PAD.0).is_none()
+        && let Ok(own) = std::env::current_exe()
+    {
+        // It takes the place of this one, with its number and all that is open. When that cannot be, this one goes on.
+        let _ = Command::new(own).args(args).env(PAD.0, PAD.1).exec();
+    }
+}
+
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
+    ask_for_more_at_once(&args);
     match run(&args) {
         Ok(true) => ExitCode::SUCCESS,
         Ok(false) => ExitCode::from(1),
@@ -174,7 +191,7 @@ fn run(args: &[String]) -> Result<bool> {
             let mut ecma = generated::Files::new();
             // Every text that is transcribed says which intrinsic objects ECMA-262's program has to have.
             let named = web::named_intrinsics(&versions)?;
-            let mut known = Vec::new();
+            let (mut known, mut marks) = (Vec::new(), Vec::new());
             for (name, source) in versions.every("ecma262")? {
                 let edition = Edition::new(name, &source);
                 let check = flags.contains(&"--check");
@@ -189,7 +206,7 @@ fn run(args: &[String]) -> Result<bool> {
                 match edition.data.is_dir() {
                     true => {
                         let own = Read { named: named.clone(), ..Read::new(&edition)? };
-                        let later = later.iter().map(Read::new).collect::<Result<Vec<_>>>()?;
+                        let later = in_parallel(&later, Read::new).into_iter().collect::<Result<Vec<_>>>()?;
                         let made =
                             generate(&own, &later, &there, check, flags.contains(&"--coverage"), &mut ok)?;
                         for (directory, files) in made.directories(&edition, &all)? {
@@ -209,7 +226,7 @@ fn run(args: &[String]) -> Result<bool> {
                         if check {
                             let texts: Vec<&Edition> =
                                 [&own].into_iter().chain(&later).map(|text| &text.edition).collect();
-                            ok &= marking::check(&clauses::project(&versions)?, &texts)?;
+                            marks.extend(texts.into_iter().cloned());
                         }
                     }
                     false => println!("{name}: not transcribed"),
@@ -223,14 +240,30 @@ fn run(args: &[String]) -> Result<bool> {
                 let read = Read::new(&Edition::json(&versions)?)?;
                 read.show()?;
                 if check {
-                    ok &= read.check(&read.edition.text()?)?;
-                    ok &= marking::check(&clauses::project(&versions)?, &[&read.edition])?;
+                    let (is_right, says) = read.check(&read.edition.text()?)?;
+                    print!("{says}");
+                    ok &= is_right;
+                    marks.push(read.edition.clone());
                 }
                 let (path, module) = json::module(&read)?;
                 ecma.insert(path, module);
                 ok &= written(Path::new(ECMA), &ecma, check)?;
-                let web = web::generate(&versions, check, &mut ok)?;
-                ok &= written(Path::new(web::LEAN), &web, check)?;
+            }
+            let check = flags.contains(&"--check");
+            // The marks need nothing of the web's texts.
+            let (of_the_web, of_the_marks) = std::thread::scope(|scope| {
+                let of_the_marks = (!marks.is_empty())
+                    .then(|| scope.spawn(|| marking::check(&clauses::project(&versions)?, &marks)));
+                let of_the_web = names.is_empty().then(|| web::generate(&versions, check, &mut ok));
+                (of_the_web, of_the_marks.map(|found| found.join().expect("no thread ends early")))
+            });
+            if let Some(files) = of_the_web {
+                ok &= written(Path::new(web::LEAN), &files?, check)?;
+            }
+            if let Some(found) = of_the_marks {
+                let (is_right, says) = found?;
+                print!("{says}");
+                ok &= is_right;
             }
             Ok(ok)
         }
@@ -363,13 +396,17 @@ fn generate(
         println!("generating twice gives two results");
         *ok = false;
     }
-    for read in [own].into_iter().chain(later).filter(|_| check || coverage) {
-        let spec = read.edition.text()?;
-        if check {
-            *ok &= read.check(&spec)?;
+    let texts: Vec<&Read> = [own].into_iter().chain(later).collect();
+    let checked = in_parallel(if check { &texts } else { &[] }, |read| read.check(&read.edition.text()?));
+    let mut checked = checked.into_iter();
+    for read in texts {
+        if let Some(found) = checked.next() {
+            let (is_right, says) = found?;
+            print!("{says}");
+            *ok &= is_right;
         }
         if coverage {
-            show_coverage(&spec, &read.transcribed)?;
+            show_coverage(&read.edition.text()?, &read.transcribed)?;
         }
     }
     Ok(made)
@@ -391,12 +428,14 @@ fn lean_of(own: &Read, later: &[Read], layers: &[Layer]) -> Result<Made> {
     let mut corrected = corrections::apply(own.transcribed.clone(), &corrections[&edition.name])?;
     program::implement(&mut corrected, &own.book.implementation)?;
     let (main, annex) = main_and_annex(&corrected);
-    let mut texts: BTreeMap<&str, Later> = BTreeMap::new();
-    for read in later {
-        let name = &read.edition.name;
-        let text = later_of(read, &corrections).with_context(|| format!("in the text {name}"))?;
-        texts.insert(name, text);
-    }
+    let texts = in_parallel(later, |read| {
+        later_of(read, &corrections).with_context(|| format!("in the text {}", read.edition.name))
+    });
+    let texts: BTreeMap<&str, Later> = later
+        .iter()
+        .zip(texts)
+        .map(|(read, text)| Ok((read.edition.name.as_str(), text?)))
+        .collect::<Result<_>>()?;
     let mut of_layers = Vec::new();
     for layer in layers {
         let names = layers::texts_of(layers, layer);

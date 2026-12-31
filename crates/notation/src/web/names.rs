@@ -79,6 +79,11 @@ pub fn leaves_out(lines: &[Line]) -> bool {
     lines.iter().any(|line| line.step.is(UNTRANSCRIBED) || leaves_out(&line.body))
 }
 
+/// Whether an entry with an algorithm is made from a sentence, which stands somewhere in the text.
+fn is_of_a_sentence(entry: &Entry) -> bool {
+    !matches!(entry.source, Source::Clause | Source::Helper | Source::Own) && algorithm(entry).is_some()
+}
+
 /// The algorithm of an entry.
 fn algorithm(entry: &Entry) -> Option<(&Header, &[Line])> {
     match entry.clause.items.as_slice() {
@@ -115,23 +120,41 @@ impl<'a> Names<'a> {
         let calls = calls.into_iter().collect::<Result<Vec<_>>>()?;
         let calls: BTreeMap<_, _> = library.webs.iter().map(|web| web.name.as_str()).zip(calls).collect();
         let ops = of_the_host(root)?;
+        // The entries of each text, and of each that has no steps in it the unit that it is about: for that somebody goes through all that the text says.
+        let entries = in_parallel(&library.webs, |web| -> Result<Vec<Entry>> {
+            Ok(web.sections()?.into_iter().flat_map(|section| section.entries).collect())
+        });
+        let entries = entries.into_iter().collect::<Result<Vec<_>>>()?;
+        let asked: Vec<(&Standard, &Entry)> = library
+            .webs
+            .iter()
+            .zip(&entries)
+            .filter_map(|(web, entries)| Some((web.standard.as_ref()?, entries)))
+            .flat_map(|(page, entries)| entries.iter().map(move |entry| (page, entry)))
+            .filter(|(_, entry)| is_of_a_sentence(entry))
+            .collect();
+        let units = in_parallel(&asked, |(page, entry)| outside::unit_of(page, entry));
+        let mut units = units.into_iter();
         let (mut helpers, mut defined, mut declared) = (BTreeMap::new(), BTreeMap::new(), BTreeMap::new());
         let mut tables = BTreeMap::new();
         // What stands as steps in a text comes before what a sentence of another one says.
         let mut by_steps: BTreeSet<String> = BTreeSet::new();
-        for web in &library.webs {
+        for (web, entries) in library.webs.iter().zip(&entries) {
             let readings = Readings::at(&web.data)?;
-            for entry in web.sections()?.into_iter().flat_map(|section| section.entries) {
+            for entry in entries {
+                // In the order in which they were asked for.
+                let unit =
+                    (web.standard.is_some() && is_of_a_sentence(entry)).then(|| units.next()).flatten();
                 for table in entry.clause.items.iter().filter_map(Item::table) {
                     let unit = table.id.contains("/table-").then(|| format!("{}:{}", web.name, table.id));
                     tables.entry(table.id.clone()).or_insert(unit);
                 }
-                let Some((header, lines)) = algorithm(&entry) else { continue };
+                let Some((header, lines)) = algorithm(entry) else { continue };
                 let name = header.name.clone();
                 if let Source::Helper | Source::Own = entry.source {
                     let mut helper = Helper {
                         text: web.name.clone(),
-                        shown: show(std::slice::from_ref(&entry)),
+                        shown: show(std::slice::from_ref(entry)),
                         called: calls[web.name.as_str()].get(&name).cloned().unwrap_or_default(),
                         is_read: false,
                         leaves_out: leaves_out(lines),
@@ -142,11 +165,10 @@ impl<'a> Names<'a> {
                 }
                 let is_by_steps = entry.source == Source::Clause;
                 if !defined.contains_key(&name) || is_by_steps && !by_steps.contains(&name) {
-                    let unit = match (is_by_steps, &web.standard) {
-                        (false, Some(page)) => outside::unit_of(page, &entry),
-                        // Whoever asks without the pages wants to know which names there are, and not where.
-                        _ => entry.clause.id.split('#').next().unwrap_or(&entry.clause.id).to_string(),
-                    };
+                    // Whoever asks without the pages wants to know which names there are, and not where.
+                    let of_its_id =
+                        || entry.clause.id.split('#').next().unwrap_or(&entry.clause.id).to_string();
+                    let unit = unit.unwrap_or_else(of_its_id);
                     defined.insert(name.clone(), format!("{}:{unit}", web.name));
                 }
                 if is_by_steps {

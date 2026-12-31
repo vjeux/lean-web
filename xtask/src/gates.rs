@@ -259,16 +259,20 @@ fn has_room(all: Share) -> bool {
 mod takes {
     /// What a command takes that reads the repository, or a suite whose cases are small.
     pub const LITTLE: u64 = 2_000;
-    /// The counts: ECMA-262's reader alone takes 3.9 GB, and a machine that lands asks each reader twice, where it can open everything and where it cannot.
-    pub const COUNTS: u64 = 19_000;
-    /// A generator's check, which writes everything twice: ECMA-262's and the web's take 4.2 GB.
+    /// The counts: the reader of ECMA-262 and of the web's texts alone takes 5.5 GB, and a machine that lands asks each reader twice, where it can open everything and where it cannot, and each of the base's too
+    /// when that has other ones: 30 GB for everything anew, measured on Dec 31 2026.
+    pub const COUNTS: u64 = 31_000;
+    /// A generator's check, which writes everything twice, and that of ECMA-262 and the web, which holds both to their texts at the same time.
     pub const GENERATOR: u64 = 5_000;
+    pub const NOTATION: u64 = 7_000;
     /// Compilers, and then the programs of the tests.
     pub const TESTS: u64 = 10_000;
     pub const CLIPPY: u64 = 6_000;
-    pub const PROFILES: u64 = 6_000;
+    pub const PROFILES: u64 = 9_000;
+    /// Each example is a program of its own, with all of its system.
+    pub const EXAMPLES: u64 = 7_000;
     /// All that is built here in one process, and a process for each program.
-    pub const CALLERS: u64 = 16_000;
+    pub const CALLERS: u64 = 18_000;
     /// Suites with an engine for each case.
     pub const ENGINES: u64 = 6_500;
     /// Both builds together, and `replay`: with more than this neither is quicker.
@@ -345,7 +349,8 @@ impl Jobs<'_> {
             .into_iter()
             .flatten()
         {
-            jobs.push(job(&format!("gen --check: {package}"), command, &[], 16, takes::GENERATOR));
+            let memory = if package == "notation" { takes::NOTATION } else { takes::GENERATOR };
+            jobs.push(job(&format!("gen --check: {package}"), command, &[], 16, memory));
         }
         if has(Check::Rust) {
             jobs.push(job("rust: tests", self.xtask(TESTS)?, &[], 24, takes::TESTS));
@@ -386,7 +391,7 @@ impl Jobs<'_> {
         if !examples.is_empty() {
             let mut readmes = self.xtask(&["readmes"])?;
             readmes.args(examples);
-            jobs.push(job("readmes", readmes, &[BUILDS], 16, takes::PROFILES));
+            jobs.push(job("readmes", readmes, &[BUILDS], 16, takes::EXAMPLES));
         }
         if has(Check::Profiles) {
             let profiles = self.xtask(&["profiles", "--versions", set])?;

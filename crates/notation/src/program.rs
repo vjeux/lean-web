@@ -9,6 +9,7 @@ use std::collections::{BTreeMap, BTreeSet, HashSet};
 
 use anyhow::{Context, Result, bail, ensure};
 use notation::grammar::Production;
+use notation::library::in_parallel;
 
 use crate::alternatives::{Alternatives, Case};
 use crate::annex;
@@ -283,7 +284,8 @@ pub fn with_layers(
     let title = format!("{title} and the texts that came after it");
     // The grammar of modules of each layer, by its name, where it is not that of the edition.
     let mut of_modules: BTreeMap<&str, Definitions> = BTreeMap::new();
-    for one in layers {
+    // Each needs nothing of the others: what of it is not the same in the one around it is found behind that, in their order.
+    let made = in_parallel(layers, |one| {
         let of_layer = || -> Result<(String, String, Modules, BTreeSet<String>, Definitions)> {
             // What the texts change is what the edition says, and the annex then changes that: `for (var x = 1 in y)` is one more alternative also of
             // a production that a text has another one for.
@@ -320,8 +322,10 @@ pub fn with_layers(
             let ours = corrections::asked_for(&parts)?;
             Ok((one.layer.modules()?, namespace, whole, ours, grammar))
         };
-        let (own, namespace, whole, ours, grammar) =
-            of_layer().with_context(|| format!("in the layer {}", one.layer.name))?;
+        of_layer().with_context(|| format!("in the layer {}", one.layer.name))
+    });
+    for (one, made) in layers.iter().zip(made) {
+        let (own, namespace, whole, ours, grammar) = made?;
         let outer = &around[one.layer.outer().unwrap_or_default()];
         let own_corrections = &ours - &asked[one.layer.outer().unwrap_or_default()];
         let definitions = definitions_of(&whole);

@@ -77,16 +77,16 @@ pub fn print(texts: &[Units], names: &[&str], asked: &Asked) -> Result<()> {
     Ok(())
 }
 
-/// Whether every mark of these texts names what there is, and every reading is of a sentence that there is. Each is read beside the others, and what is said of them stands in their order.
-pub fn check(project: &Known, texts: &[&Edition]) -> Result<bool> {
+/// Whether every mark of these texts names what there is, and every reading is of a sentence that there is; and what there is to say of each. They are read beside each other, and what is said of them stands in their order.
+pub fn check(project: &Known, texts: &[Edition]) -> Result<(bool, String)> {
     let before = Before::default();
-    let mut ok = true;
+    let (mut ok, mut all) = (true, String::new());
     for one in in_parallel(texts, |text| check_one(&Units::with(project, text, &before)?)) {
         let (is_right, says) = one?;
-        print!("{says}");
+        all += &says;
         ok &= is_right;
     }
-    Ok(ok)
+    Ok((ok, all))
 }
 
 fn check_one(units: &Units) -> Result<(bool, String)> {

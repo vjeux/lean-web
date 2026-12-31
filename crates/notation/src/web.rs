@@ -55,6 +55,7 @@
 //! constructs with the same words can be mixed up, and no list of wordings is kept.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, OnceLock};
 
@@ -582,7 +583,7 @@ pub fn run(versions: &Versions, names: &[&str]) -> Result<bool> {
     {
         return crate::todo::show(standard, range).map(|()| true);
     }
-    let read = if counts_units(command) { Library::read_with_the_language } else { Library::read };
+    let read = if needs_the_language(command) { Library::read_with_the_language } else { Library::read };
     let mut library = to_the_end(read(root, versions)?);
     if *command == "shell" {
         return shell(root, &mut library).map(|()| true);
@@ -638,9 +639,14 @@ fn shell(root: &Path, library: &mut Library) -> Result<()> {
     Ok(())
 }
 
-/// Whether a command wants to know which units of ECMA-262 define what the texts call.
+/// Whether a command counts the units of texts.
 fn counts_units(command: &str) -> bool {
     ["units", "listing", "mark", "agree", "wordings"].contains(&command)
+}
+
+/// Whether a command wants to know which units of ECMA-262 define what the texts call: these are read beside the texts then, and not behind them.
+fn needs_the_language(command: &str) -> bool {
+    counts_units(command) || ["check", "left", "lists", "passed"].contains(&command)
 }
 
 /// Run a command on the texts.
@@ -3449,10 +3455,11 @@ impl<'a> Calls<'a> {
     }
 }
 
-/// Every committed file against its standard.
+/// Every committed file against its standard. How much of what it says is to be repaired is on its last line: a call for one text says forty lines that are none of that.
 fn check(library: &Library, names: &[&str], what: Show) -> Result<bool> {
-    let mut ok = true;
-    for web in library.wanted(names)? {
+    let mut wrong = 0;
+    let texts = library.wanted(names)?;
+    for &web in &texts {
         if let (Show::Lists, Some(page), true) = (what, &web.standard, library::is_transcribed(&web.data)) {
             // First the tables, which the steps look something up in.
             let forms = tables::forms(web, page).with_context(|| format!("in {}", web.name))?;
@@ -3466,21 +3473,65 @@ fn check(library: &Library, names: &[&str], what: Show) -> Result<bool> {
             }
         }
     }
-    let words = vocabulary(library)?;
-    let defined = names::Names::of(library, Path::new("."))?;
+    // What needs nothing of each other goes beside each other. The operations that nobody calls need the words and the names.
+    let (words, defined, calls, slots) = std::thread::scope(|scope| {
+        let words = scope.spawn(|| vocabulary(library));
+        let calls = scope.spawn(|| Calls::of(library));
+        let slots = scope.spawn(|| declared::AllSlots::of(library));
+        let defined = names::Names::of(library, Path::new("."));
+        let ended = "no thread ends early";
+        anyhow::Ok((
+            words.join().expect(ended)?,
+            defined?,
+            calls.join().expect(ended)?,
+            slots.join().expect(ended)?,
+        ))
+    })?;
     let uncalled = defined.uncalled(library)?;
-    let calls = Calls::of(library)?;
     let idl = all_idl(library)?;
     // Whoever pins a text that defines elements says which namespace they are in, for “is an ⟦`a`⟧ element” asks for that too.
     for (target, _) in words.iter().filter(|(_, meaning)| matches!(meaning, Meaning::Element(_))) {
         if vocabulary::element_kind(target).is_none() {
             println!("{target} is an element, and `element_kind` does not say of which namespace");
-            ok = false;
+            wrong += 1;
         }
     }
-    for web in library.wanted(names)? {
-        if !library::is_transcribed(&web.data) {
-            continue;
+    let texts: Vec<&Web> = texts.into_iter().filter(|web| library::is_transcribed(&web.data)).collect();
+    // Beside each other: whoever asks for one text waits for the reading of all, and with this for no more when they ask for all.
+    let read = Compared { library, words, defined, uncalled, calls, slots, idl };
+    for said in library::few_at_once(&texts, |web| read.check(web, what)) {
+        let (said, own) = said?;
+        print!("{said}");
+        wrong += own;
+    }
+    to_repair(wrong).iter().for_each(|line| println!("{line}"));
+    Ok(wrong == 0)
+}
+
+/// The last line of what is said of texts, when something of that is to be repaired.
+fn to_repair(wrong: usize) -> Option<String> {
+    let things = if wrong == 1 { "thing" } else { "things" };
+    (wrong > 0).then(|| format!("{wrong} {things} to repair, in the lines above"))
+}
+
+/// What every text is held to, read of all of them.
+struct Compared<'a> {
+    library: &'a Library<'a>,
+    words: Arc<Vocabulary>,
+    defined: names::Names<'a>,
+    uncalled: BTreeMap<&'a str, Vec<names::Uncalled>>,
+    calls: Calls<'a>,
+    slots: declared::AllSlots,
+    idl: Arc<Idl>,
+}
+
+impl Compared<'_> {
+    /// Every committed file of a text against its standard: what there is to say, and how much of that is to be repaired.
+    fn check(&self, web: &Web, what: Show) -> Result<(String, usize)> {
+        let Compared { library, words, defined, uncalled, calls, slots, idl } = self;
+        let (mut out, mut wrong) = (String::new(), 0);
+        macro_rules! say {
+            ($($what:tt)*) => {{ let _ = writeln!(out, $($what)*); }};
         }
         let (name, page) = (&web.name, web.standard.as_ref());
         let (mut algorithms, mut quoted) = (0, 0);
@@ -3498,27 +3549,27 @@ fn check(library: &Library, names: &[&str], what: Show) -> Result<bool> {
                 );
                 algorithms += usize::from(!is_data);
                 quoted += usize::from(entry.source != Source::Clause && !is_data);
-                let mut found = check_entry(web.language(&words), page, entry)
+                let mut found = check_entry(web.language(words), page, entry)
                     .with_context(|| format!("{name}/{}: {}", section.name, entry.clause.id))?;
                 if let [Item::Algorithm(header, _)] = entry.clause.items.as_slice() {
-                    found.wrong.extend(bulk::wrongly_also(&idl, header));
+                    found.wrong.extend(bulk::wrongly_also(idl, header));
                 }
                 lists.add(entry, &found);
                 for message in &found.wrong {
-                    println!("{name}/{}: {}: {message}", section.name, entry.clause.id);
+                    say!("{name}/{}: {}: {message}", section.name, entry.clause.id);
                 }
                 all.wrong.extend(found.wrong);
                 all.compared += found.compared;
                 if what == Show::LeftOut && !found.left_out.is_empty() {
-                    println!("{name}/{}: {}: {}", section.name, entry.clause.id, entry.words);
+                    say!("{name}/{}: {}: {}", section.name, entry.clause.id, entry.words);
                     for (place, text) in &found.left_out {
-                        println!("  {}{place}. {text}", "  ".repeat(place.matches('.').count()));
+                        say!("  {}{place}. {text}", "  ".repeat(place.matches('.').count()));
                     }
                 }
                 all.left_out.extend(found.left_out);
             }
         }
-        println!(
+        say!(
             "{name}: {algorithms} algorithms ({quoted} from a sentence or our own), {} corrections, {} steps equal the \
              standard's, {} left out, {} wrong",
             web.corrections()?.len(),
@@ -3528,45 +3579,45 @@ fn check(library: &Library, names: &[&str], what: Show) -> Result<bool> {
         );
         let added = answers_added(&web.corrected()?);
         if added > 0 {
-            println!(
+            say!(
                 "{name}: {added} algorithms say only when their answer is no, and have the answer yes at their end from us"
             );
         }
         let calls = calls.wrong_in(web)?;
         let callers = names::wrong_callers(library, web, &uncalled[web.name.as_str()]);
-        calls.iter().chain(&callers).for_each(|message| println!("{name}: {message}"));
-        ok &= all.wrong.is_empty() && calls.is_empty() && callers.is_empty();
-        lists.add_missing(&defined, web);
+        calls.iter().chain(&callers).for_each(|message| say!("{name}: {message}"));
+        wrong += all.wrong.len() + calls.len() + callers.len();
+        lists.add_missing(defined, web);
         if page.is_some() {
-            lists.add_slots(&declared::missing_slots(library, web, &words)?);
+            lists.add_slots(&declared::missing_slots(slots, web, words)?);
         }
         let mut files = vec![lists.file(&web.data)];
         if page.is_some() {
             for message in declared::wrong_arguments(library, web)? {
-                println!("{name}: {message}");
-                ok = false;
+                say!("{name}: {message}");
+                wrong += 1;
             }
             files.extend(declared::files(library, web)?);
-            let back = back::back(web, &words)?;
+            let back = back::back(web, words)?;
             for (place, text, why) in &back.wrong {
-                println!("{name}: {place}: {why}\n  standard: {text}");
+                say!("{name}: {place}: {why}\n  standard: {text}");
             }
-            println!(
+            say!(
                 "{name}: {} sentences are printed back with {} wordings, {} are not",
                 back.same,
                 back.dictionary.len(),
                 back.wrong.len()
             );
-            ok &= back.wrong.is_empty();
+            wrong += back.wrong.len();
             let is_a_thing = |target: &str| library.is_a_thing(target);
-            let passed = passed::all(name, &words, &defined, &back.dictionary, is_a_thing);
+            let passed = passed::all(name, words, defined, &back.dictionary, is_a_thing);
             if what == Show::Passed {
-                print!("{name}\n{}", passed::show(&web.data, &passed)?);
-                continue;
+                out.push_str(&format!("{name}\n{}", passed::show(&web.data, &passed)?));
+                return Ok((out, wrong));
             }
             let passed = passed::wrong(&web.data, &passed)?;
-            passed.iter().for_each(|message| println!("{name}: {message}"));
-            ok &= passed.is_empty();
+            passed.iter().for_each(|message| say!("{name}: {message}"));
+            wrong += passed.len();
             files.push((web.data.join("dictionary.txt"), back.dictionary.show()));
         }
         if let Some(page) = page {
@@ -3575,18 +3626,15 @@ fn check(library: &Library, names: &[&str], what: Show) -> Result<bool> {
             if !text.is_empty() {
                 files.push((path, text));
             } else if path.is_file() {
-                println!("{} has tables, and the page has none of these", path.display());
-                ok = false;
+                say!("{} has tables, and the page has none of these", path.display());
+                wrong += 1;
             }
             let rows: usize = forms.tables.values().map(|table| table.rows.len()).sum();
             if rows > 0 {
-                println!("{name}: {rows} rows of {} tables are the page's", forms.tables.len());
+                say!("{name}: {rows} rows of {} tables are the page's", forms.tables.len());
             }
             for (words, why) in &forms.others {
-                println!(
-                    "{name}: a table is not read, {why}: {}",
-                    words.chars().take(120).collect::<String>()
-                );
+                say!("{name}: a table is not read, {why}: {}", words.chars().take(120).collect::<String>());
             }
         }
         for (path, text) in files {
@@ -3595,17 +3643,14 @@ fn check(library: &Library, names: &[&str], what: Show) -> Result<bool> {
             }
             if what == Show::Lists {
                 edition::write(&path, &text)?;
-                println!("wrote {}", path.display());
+                say!("wrote {}", path.display());
             } else {
-                println!(
-                    "{} is not what the transcription has: `notation web lists` writes it",
-                    path.display()
-                );
-                ok = false;
+                say!("{} is not what the transcription has: `notation web lists` writes it", path.display());
+                wrong += 1;
             }
         }
+        Ok((out, wrong))
     }
-    Ok(ok)
 }
 
 impl Web {
@@ -4002,25 +4047,19 @@ pub fn generate(versions: &Versions, compare: bool, ok: &mut bool) -> Result<gen
     let mut all = generated::Files::new();
     let (mut programs, mut declaring) = (Vec::new(), Vec::new());
     let states = declared::first_states(&library)?;
-    for web in &library.webs {
-        let name = &web.name;
-        let mut files = web.lean().with_context(|| format!("in {name}"))?;
-        if compare && web.lean()? != files {
-            println!("{name}: generating twice gives two results");
+    // Each text by itself, beside the others.
+    let made = in_parallel(&library.webs, |web| {
+        lean_of(&library, web, compare, states.get(&web.name).map_or(&[][..], Vec::as_slice))
+            .with_context(|| format!("in {}", web.name))
+    });
+    for (web, made) in library.webs.iter().zip(made) {
+        let (files, is_the_same) = made?;
+        if !is_the_same {
+            println!("{}: generating twice gives two results", web.name);
             *ok = false;
         }
-        if let Some((file, grammar)) = web.grammar(&library.versions).with_context(|| format!("in {name}"))? {
-            files.insert(file, grammar);
-        }
-        if let Some(indexes) = web.indexes(&library.versions).with_context(|| format!("in {name}"))? {
-            files.insert("Indexes.lean".to_string(), indexes);
-        }
         let edition = web.edition();
-        let states = states.get(name).map_or(&[][..], Vec::as_slice);
-        if let Some(module) =
-            declared::module(web, &edition.namespace, states).with_context(|| format!("in {name}"))?
-        {
-            files.insert("Declared.lean".to_string(), module);
+        if files.contains_key("Declared.lean") {
             declaring.push(edition.namespace.clone());
         }
         programs.push(edition.namespace);
@@ -4029,10 +4068,31 @@ pub fn generate(versions: &Versions, compare: bool, ok: &mut bool) -> Result<gen
         all.extend(files.into_iter().map(|(path, text)| (format!("{}/{path}", inside.display()), text)));
     }
     if compare {
-        *ok &= check(&Library::read(root, versions)?, &[], Show::Wrong)?;
+        *ok &= check(&to_the_end(Library::read_with_the_language(root, versions)?), &[], Show::Wrong)?;
     }
     all.insert("Latest.lean".to_string(), latest(&programs, &declaring));
     Ok(all)
+}
+
+/// The Lean of one of the texts, and whether it is the same when it is made twice, for whoever compares.
+fn lean_of(
+    library: &Library,
+    web: &Web,
+    compare: bool,
+    states: &[declared::FirstState],
+) -> Result<(generated::Files, bool)> {
+    let mut files = web.lean()?;
+    let is_the_same = !compare || web.lean()? == files;
+    if let Some((file, grammar)) = web.grammar(&library.versions)? {
+        files.insert(file, grammar);
+    }
+    if let Some(indexes) = web.indexes(&library.versions)? {
+        files.insert("Indexes.lean".to_string(), indexes);
+    }
+    if let Some(module) = declared::module(web, &web.edition().namespace, states)? {
+        files.insert("Declared.lean".to_string(), module);
+    }
+    Ok((files, is_the_same))
 }
 
 /// The module that names the versions of the default set, so that no other does (spec 003 FR13): `declaring` are those that declare something in IDL.
@@ -4164,6 +4224,16 @@ mod tests {
         {
             assert_eq!(in_one_call(command, names), None, "{command}");
         }
+    }
+
+    /// spec 020 FR1: whoever compares a text with its standard sees on the last line how much is to be repaired: most of what stands above it only says how much there is.
+    #[test]
+    fn what_is_to_be_repaired_is_counted() {
+        let last = |wrong: usize| to_repair(wrong).unwrap_or_default();
+        assert_eq!(
+            [0, 1, 12].map(last),
+            ["", "1 thing to repair, in the lines above", "12 things to repair, in the lines above"]
+        );
     }
 
     const PAGE: &str = "<p>To <dfn id=append>append</dfn> a <var>node</var> to a <var>parent</var>:\

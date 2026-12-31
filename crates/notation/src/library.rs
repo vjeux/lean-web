@@ -586,6 +586,11 @@ pub fn in_parallel<T: Sync, R: Send>(items: &[T], f: impl Fn(&T) -> R + Sync) ->
     at_once(usize::MAX, items, f)
 }
 
+/// The same for what takes all processors itself.
+pub fn few_at_once<T: Sync, R: Send>(items: &[T], f: impl Fn(&T) -> R + Sync) -> Vec<R> {
+    at_once(PAGES, items, f)
+}
+
 /// The same with this many at once at most.
 fn at_once<T: Sync, R: Send>(most: usize, items: &[T], f: impl Fn(&T) -> R + Sync) -> Vec<R> {
     let n = processors::share().min(items.len().max(1)).min(most);

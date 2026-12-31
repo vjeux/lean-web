@@ -120,21 +120,28 @@ pub fn print(versions: &Versions, inputs: &[&str]) -> Result<bool> {
     let json = wanted.contains_key(edition::JSON).then(|| Edition::json(versions)).transpose()?;
     let json = json.filter(|json| json.data.join("phrasebook.txt").is_file());
     let ours: Vec<Edition> = [edition].into_iter().chain(later).chain(json).collect();
-    let project = crate::clauses::project(versions)?;
-    // Side by side, for one after the other they take ten times as long as all of the web's.
+    let is_ours = |name: &str| ours.iter().any(|text| text.input == name);
+    let names: BTreeSet<&str> = wanted.keys().copied().filter(|name| !is_ours(name)).collect();
     let asked: Vec<&Edition> = ours.iter().filter(|text| wanted.contains_key(text.input.as_str())).collect();
-    let before = Before::default();
-    let of_each =
-        in_parallel(&asked, |text| own_units(Units::with(&project, text, &before)?.all()?, text, &ours));
+    // Side by side, and beside the web's: they wait for each other's definitions, one text for the one that it is after, and keep few processors busy.
+    let (of_each, of_the_web) = std::thread::scope(|scope| {
+        let of_the_web = scope.spawn(|| web::units(versions, &names));
+        let of_each = || {
+            let (project, before) = (crate::clauses::project(versions)?, Before::default());
+            let units =
+                |text: &&Edition| own_units(Units::with(&project, text, &before)?.all()?, text, &ours);
+            anyhow::Ok(in_parallel(&asked, units))
+        };
+        (of_each(), of_the_web.join().expect("no thread ends early"))
+    });
+    let (of_each, of_the_web) = (of_each?, of_the_web?);
     for (text, units) in asked.into_iter().zip(of_each) {
         out.extend(units?);
         let spec = text.text()?;
         let files = spec.imports.iter().map(String::as_str).chain([crate::spec::MAIN]);
         read.entry(text.input.clone()).or_default().extend(files.map(|name| (text.page(name), 0)));
     }
-    let is_ours = |name: &str| ours.iter().any(|text| text.input == name);
-    let names: BTreeSet<&str> = wanted.keys().copied().filter(|name| !is_ours(name)).collect();
-    out.extend(web::units(versions, &names)?);
+    out.extend(of_the_web);
     for text in library::pinned(versions, &set)?.into_iter().filter(|text| names.contains(&text.name[..])) {
         let directory = set.directory(&text.name)?;
         let own = text.pages.iter().map(|page| Ok((page.strip_prefix(&directory)?.to_path_buf(), 0)));

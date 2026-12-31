@@ -374,26 +374,52 @@ fn slots_that_are_set(
     }
 }
 
+/// What the transcriptions of all texts say of slots: whoever asks for one text needs all, and whoever asks for many reads them once.
+pub struct AllSlots {
+    idl: Arc<Idl>,
+    /// The slots and fields that each interface and each thing is given somewhere.
+    fields: BTreeMap<String, BTreeSet<String>>,
+    /// What the steps of each algorithm read and make.
+    read: Vec<(String, Slots)>,
+}
+
+impl AllSlots {
+    pub fn of(library: &Library) -> Result<AllSlots> {
+        let mut fields: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+        for section in in_parallel(&library.webs, Web::sections) {
+            for entry in section?.iter().flat_map(|section| &section.entries) {
+                for (of, field) in fields::members_of(entry) {
+                    fields.entry(of.to_string()).or_default().insert(field.to_string());
+                }
+            }
+        }
+        for state in first_states(library)?.into_values().flatten() {
+            fields.entry(state.interface).or_default().extend(state.slots);
+        }
+        let read = in_parallel(&library.webs, |web: &Web| -> Result<Vec<(String, Slots)>> {
+            let entries = web.sections()?.into_iter().flat_map(|section| section.entries);
+            let of = |entry: Entry| {
+                let [Item::Algorithm(header, lines)] = entry.clause.items.as_slice() else { return None };
+                let mut slots = Slots::default();
+                slots.add(lines);
+                Some((header.name.clone(), slots))
+            };
+            Ok(entries.filter_map(of).collect())
+        });
+        let read = read.into_iter().collect::<Result<Vec<_>>>()?.into_iter().flatten().collect();
+        Ok(AllSlots { idl: all_idl(library)?, fields, read })
+    }
+}
+
 /// The slots that the steps of a member read of its object, and that no text says an object of that interface has (spec 020 FR1), each with the steps that read it: “_x_ has an associated …” is an
 /// entry `fields X`, and an attribute that “must return the value it was initialized to” needs one too. A run that comes to such a step stops there, for nobody made the slot. So does one that
 /// comes to what a definition of the text says that something has, and that nothing gives it: that is listed by its name alone.
 pub fn missing_slots(
-    library: &Library,
+    all: &AllSlots,
     web: &Web,
     words: &Vocabulary,
 ) -> Result<BTreeMap<String, BTreeSet<String>>> {
-    let idl = all_idl(library)?;
-    let mut fields: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
-    for section in in_parallel(&library.webs, Web::sections) {
-        for entry in section?.iter().flat_map(|section| &section.entries) {
-            for (of, field) in fields::members_of(entry) {
-                fields.entry(of.to_string()).or_default().insert(field.to_string());
-            }
-        }
-    }
-    for state in first_states(library)?.into_values().flatten() {
-        fields.entry(state.interface).or_default().extend(state.slots);
-    }
+    let AllSlots { idl, fields, read } = all;
     // An interface has what its mixins and those above it have, a mixin what all of its hosts have, and steps that ask first which interface their object implements read what an heir has.
     let has = |interface: &str, slot: &str| {
         let (mut next, mut seen) = (vec![interface.to_string()], BTreeSet::new());
@@ -438,18 +464,6 @@ pub fn missing_slots(
     // What a definition of this text says that something has at first, “has associated abort algorithms …, which is initially empty”: an entry has to say it, or the steps that make a Record have to
     // give it, before other steps read it.
     let mut given: BTreeSet<String> = fields.values().flatten().cloned().collect();
-    let read = in_parallel(&library.webs, |web: &Web| -> Result<Vec<(String, Slots)>> {
-        let entries = web.sections()?.into_iter().flat_map(|section| section.entries);
-        let of = |entry: Entry| {
-            let [Item::Algorithm(header, lines)] = entry.clause.items.as_slice() else { return None };
-            let mut slots = Slots::default();
-            slots.add(lines);
-            Some((header.name.clone(), slots))
-        };
-        Ok(entries.filter_map(of).collect())
-    });
-    let read: Vec<(String, Slots)> =
-        read.into_iter().collect::<Result<Vec<_>>>()?.into_iter().flatten().collect();
     given.extend(read.iter().flat_map(|(_, slots)| slots.made.iter().cloned()));
     let own = format!("{}#", web.name);
     let page = web.standard()?;
@@ -468,7 +482,7 @@ pub fn missing_slots(
         .filter(|(id, _)| says_its_first_value(id))
         .map(|(_, slot)| slot)
         .collect();
-    for (name, slots) in &read {
+    for (name, slots) in read {
         for slot in slots.read.iter().filter(|slot| named.contains(slot.as_str())) {
             out.entry(format!("[[{slot}]]")).or_default().insert(name.clone());
         }

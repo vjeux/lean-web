@@ -1175,7 +1175,7 @@ $n - 2
     fn a_later_text_goes_around() {
         let texts = Texts::new("around");
         let spec = texts.proposal.text().expect("it reads");
-        assert!(Read::new(&texts.proposal).expect("it reads").check(&spec).expect("it is compared"));
+        assert!(Read::new(&texts.proposal).expect("it reads").check(&spec).expect("it is compared").0);
     }
 
     /// spec 010 FR10: what a text takes the place of is there, and it says so where it defines something again.
@@ -1561,8 +1561,10 @@ $n - 2
     fn what_a_text_was_written_for_is_what_the_edition_has() {
         let texts = Texts::new("base");
         let spec = texts.proposal.text().expect("it reads");
-        let check =
-            || Read::new(&texts.proposal).expect("it reads").check(&spec).map_err(|e| format!("{e:#}"));
+        let check = || {
+            let found = Read::new(&texts.proposal).expect("it reads").check(&spec);
+            found.map(|(is_right, _)| is_right).map_err(|e| format!("{e:#}"))
+        };
         assert_eq!(check(), Ok(true));
         let edition = texts.edition.source.join("spec.html");
         texts.write(&edition, &EDITION.replace("Return _n_ - 1.", "Return _n_ - 3."));
@@ -1642,7 +1644,7 @@ $n - 2
             read.transcribed.len()
         );
         assert_eq!(file::parse(&shown).expect("it reads"), transcribed);
-        assert!(read.check(&caps.text().expect("it is there")).expect("nothing differs"));
+        assert!(read.check(&caps.text().expect("it is there")).expect("nothing differs").0);
         texts.write(&caps.source.join("spec.html"), &chapter("sec-one", &[clause("sec-closed")]));
         assert!(made().expect_err("it is nowhere").contains("the edition has no sec-closed"));
     }
@@ -1715,6 +1717,7 @@ $n - 2
                 .expect("it reads")
                 .check(&seals.text().expect("it reads"))
                 .expect("it is checked")
+                .0
         );
         // A program with it has every text that it comes after.
         let error = format!("{:#}", texts.made_of(&all, "Caps: caps/1, seals").expect_err("one is missing"));
@@ -1880,7 +1883,7 @@ $n - 2
             let read = Read::new(&seals)?;
             read.check(&seals.text()?)
         };
-        assert!(check().expect("it is as it was"));
+        assert!(check().expect("it is as it was").0);
         texts.write(
             &seals.source.join("spec.html"),
             &struck.replace("Return Cap(_n_).", "Return Cap(_n_) - 1."),
