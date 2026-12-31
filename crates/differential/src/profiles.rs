@@ -6,6 +6,7 @@
 //! * `// parse`: it is only parsed, and is a program for some and none for others (spec 015 FR7). A module has to say so
 //! * `// also: <text>`: another text of which everybody says the same, for the same reason; `⏎` in it ends a line. If
 //!   it is parsed in another mode than the program: `// also in strict code:`, `in sloppy code` or `in a module`
+//! * `// beside: <text>`: a text of the neighborhood of which every engine says what the semantics says, so a search that comes upon a difference there has found something new; with a mode as above
 //! * `// not yet: <profile>, …`: with these profiles the semantics does something else yet
 //! * `// open since: <date>`: since when nobody has said who is right
 //!
@@ -51,6 +52,8 @@ struct Case {
     /// Other texts that are only parsed, for the same reason with the same answers, each with its mode if that is not the
     /// program's.
     also: Vec<(Option<&'static str>, String)>,
+    /// Texts of the neighborhood, where nobody does anything else.
+    beside: Vec<(Option<&'static str>, String)>,
     /// The comments at the top that say none of this, and the program.
     program: String,
     /// What each profile prints, if the program says it.
@@ -64,6 +67,12 @@ const ALSO: [(Option<&str>, &str); 4] = [
     (Some("strict"), "// also in strict code: "),
     (Some("non-strict"), "// also in sloppy code: "),
     (Some("module"), "// also in a module: "),
+];
+const BESIDE: [(Option<&str>, &str); 4] = [
+    (None, "// beside: "),
+    (Some("strict"), "// beside in strict code: "),
+    (Some("non-strict"), "// beside in sloppy code: "),
+    (Some("module"), "// beside in a module: "),
 ];
 /// What a text that is only parsed is said to be.
 const PROGRAM: &str = "is a program";
@@ -82,6 +91,7 @@ impl Case {
             not_yet: Vec::new(),
             open_since: None,
             also: Vec::new(),
+            beside: Vec::new(),
             program: String::new(),
             prints: BTreeMap::new(),
         };
@@ -102,18 +112,24 @@ impl Case {
                 _ if is_top && said(line, OPEN_SINCE).is_some() => {
                     case.open_since = said(line, OPEN_SINCE).map(str::to_string);
                 }
-                _ => match ALSO.into_iter().find(|(_, start)| is_top && line.starts_with(start)) {
-                    Some((mode, start)) => {
-                        case.also.push((mode, line[start.len()..].replace(NEW_LINE, "\n")));
+                _ => {
+                    let of = |starts: [(Option<&'static str>, &str); 4]| {
+                        let (mode, start) =
+                            starts.into_iter().find(|(_, start)| is_top && line.starts_with(start))?;
+                        Some((mode, line[start.len()..].replace(NEW_LINE, "\n")))
+                    };
+                    match (of(ALSO), of(BESIDE)) {
+                        (Some(also), _) => case.also.push(also),
+                        (_, Some(beside)) => case.beside.push(beside),
+                        _ => case.program += &format!("{line}\n"),
                     }
-                    None => case.program += &format!("{line}\n"),
-                },
+                }
             }
         }
         for name in &case.not_yet {
             ensure!(PROFILES.contains(&name.as_str()), "no profile `{name}`");
         }
-        let is_parsed = case.way.mode == "module" || !case.also.is_empty();
+        let is_parsed = case.way.mode == "module" || !case.also.is_empty() || !case.beside.is_empty();
         ensure!(case.way.parse || !is_parsed, "it is only parsed: `{PARSE}` is missing");
         // The mode is that of the last one only.
         let is_plain = case.way == Way { mode: "non-strict", parse: false };
@@ -156,13 +172,16 @@ impl Case {
             text += &format!("{COMMENT}{OPEN_SINCE}{date}\n");
         }
         // What the comments say comes first, and then what else it is about.
-        let is_comment = |line: &&str| line.starts_with("//") && !self.also.is_empty();
+        let is_comment =
+            |line: &&str| line.starts_with("//") && !(self.also.is_empty() && self.beside.is_empty());
         let comments: String =
             self.program.lines().take_while(is_comment).map(|line| format!("{line}\n")).collect();
         text += &comments;
-        for (mode, also) in &self.also {
-            let start = ALSO.into_iter().find(|(name, _)| name == mode).map_or("", |(_, start)| start);
-            text += &format!("{start}{}\n", also.replace('\n', NEW_LINE));
+        for (starts, texts) in [(ALSO, &self.also), (BESIDE, &self.beside)] {
+            for (mode, own) in texts {
+                let start = starts.into_iter().find(|(name, _)| name == mode).map_or("", |(_, start)| start);
+                text += &format!("{start}{}\n", own.replace('\n', NEW_LINE));
+            }
         }
         text += &self.program[comments.len()..];
         // Who prints the same is said together.
@@ -242,10 +261,28 @@ fn say_all(
     Ok(said)
 }
 
+/// What a runner says of the texts beside a program, each with the text.
+fn say_beside(
+    request: &Request,
+    case: &Case,
+    file: &Path,
+    mut ask: impl FnMut(&Request) -> Result<Outcome>,
+) -> Result<Vec<(String, String)>> {
+    let say = |(mode, text): &(Option<&'static str>, String)| {
+        std::fs::write(file, text).with_context(|| format!("writing {}", file.display()))?;
+        let test = file.to_str().context("a path is not UTF-8")?.to_string();
+        let request = Request { test, mode: mode.unwrap_or(request.mode), ..request.clone() };
+        Ok((text.replace('\n', NEW_LINE), lines(ask(&request)?, case.way).join(" ")))
+    };
+    case.beside.iter().map(say).collect()
+}
+
 /// What the semantics says with a profile, and its engine if that is there.
 struct Said {
     ours: Lines,
     theirs: Option<Lines>,
+    /// The texts beside the program of which the two do not say the same.
+    apart: Vec<String>,
 }
 
 /// What an engine did. Without an answer there is nothing to hold it to, and nothing that an update could write.
@@ -278,15 +315,22 @@ fn say(
         can_block: None,
         parse: case.way.parse,
     };
+    let mut apart = Vec::new();
     let theirs = match engine {
         Some(engine) => {
             // A process for each program: what one does to `RegExp[Symbol.species]`, V8 remembers for all realms.
             let mut engine = Worker::new(engine.clone(), limits);
+            let here = say_beside(&request, case, also, |request| ours.ask(request))?;
+            let there = say_beside(&request, case, also, |request| answered(engine.ask(request)?, path))?;
+            let pairs = here.into_iter().zip(there).filter(|(here, there)| here != there);
+            apart.extend(pairs.map(|((text, here), (_, there))| {
+                format!("beside it, `{text}` {there}, and the semantics says that it {here}")
+            }));
             Some(say_all(&request, case, also, |request| answered(engine.ask(request)?, path))?)
         }
         None => None,
     };
-    Ok(Said { ours: say_all(&request, case, also, |request| ours.ask(request))?, theirs })
+    Ok(Said { ours: say_all(&request, case, also, |request| ours.ask(request))?, theirs, apart })
 }
 
 /// Run every program with every profile, `jobs` at once: what is said, by the profile and then by the program.
@@ -353,6 +397,12 @@ pub fn check(
     let mut wrong = 0;
     for (i, (path, case)) in cases.iter_mut().enumerate() {
         let said = PROFILES.iter().zip(&said).map(|(profile, said)| (*profile, &said[i]));
+        for (profile, Said { apart, .. }) in said.clone() {
+            for text in apart {
+                wrong += 1;
+                println!("{}: with `{profile}`, {text}", path.display());
+            }
+        }
         if update {
             update_case(case, said);
             std::fs::write(path.as_path(), case.write())
@@ -374,7 +424,7 @@ pub fn check(
 /// written or read it. When nothing is there, it is what the semantics prints, for somebody to read.
 fn update_case<'a>(case: &mut Case, said: impl Iterator<Item = (&'static str, &'a Said)>) {
     case.not_yet.clear();
-    for (profile, Said { ours, theirs }) in said {
+    for (profile, Said { ours, theirs, .. }) in said {
         let prints = theirs.as_ref().or(case.prints.get(profile)).unwrap_or(ours).clone();
         if prints != *ours {
             case.not_yet.push(profile.to_string());
@@ -384,7 +434,7 @@ fn update_case<'a>(case: &mut Case, said: impl Iterator<Item = (&'static str, &'
 }
 
 /// What is not as a program says, for one profile.
-fn complaints(case: &Case, profile: &str, Said { ours, theirs }: &Said) -> Vec<String> {
+fn complaints(case: &Case, profile: &str, Said { ours, theirs, .. }: &Said) -> Vec<String> {
     let Some(prints) = case.prints.get(profile) else {
         return vec![format!(
             "it does not say what `{profile}` prints; `cargo xtask profiles --update` does"
@@ -433,10 +483,12 @@ pub struct Known {
 
 /// A kept program that is only parsed, or a text that it stands for.
 struct Kept {
-    /// The name of the program's file.
+    /// The name of the case, as its row has it.
     name: String,
     mode: &'static str,
     shape: String,
+    /// The profiles that do not do as their engine yet.
+    not_yet: Vec<String>,
     /// What the engines say about it.
     prints: BTreeMap<String, Lines>,
 }
@@ -448,8 +500,9 @@ impl Known {
             let text =
                 std::fs::read_to_string(&path).with_context(|| format!("reading {}", path.display()))?;
             let case = Case::read(&text).with_context(|| format!("reading {}", path.display()))?;
-            if case.way.parse {
-                let name = path.file_name().and_then(|name| name.to_str()).context("a file has a name")?;
+            // One about which nobody says anything else than the text shows no difference: one that a search finds there is ours.
+            if case.way.parse && !case.not_yet.is_empty() {
+                let name = path.file_stem().and_then(|name| name.to_str()).context("a file has a name")?;
                 texts.extend(Kept::of(name, &case));
             }
         }
@@ -468,8 +521,10 @@ impl Known {
                 _ => false,
             }
         };
+        let own = engines.iter().find(|engine| engine.name == difference.engine).map(|engine| engine.profile);
         let is_it = |kept: &&Kept| {
             (kept.mode, &kept.shape) == (mode, &shape)
+                && own.is_some_and(|own| kept.not_yet.iter().any(|profile| profile == own))
                 && difference.answers().all(|(name, said)| says(kept, name, said))
         };
         self.texts.iter().find(is_it).map(|kept| kept.name.as_str())
@@ -486,6 +541,7 @@ impl Kept {
             name: name.to_string(),
             mode: mode.unwrap_or(case.way.mode),
             shape: shape(text),
+            not_yet: case.not_yet.clone(),
             prints: case.prints.clone(),
         };
         case.also.iter().chain([&program]).map(kept).collect()
@@ -614,9 +670,9 @@ mod tests {
     fn known_programs_are_found_again() {
         let engines = [("V8", "v8"), ("SpiderMonkey", "spidermonkey"), ("JavaScriptCore", "javascriptcore")]
             .map(|(name, profile)| Engine { name, profile });
-        let kept = "// mode: strict\n// parse\n// Why.\n// also: f()++\n// also in sloppy code: f() ??= 1\nf() = 1;\n\
+        let kept = "// mode: strict\n// parse\n// not yet: v8\n// Why.\n// also: f()++\n// also in sloppy code: f() ??= 1\nf() = 1;\n\
                     /* v8:\nis a program\nspidermonkey, javascriptcore, test262:\nis no program\n*/\n";
-        let known = Known { texts: Kept::of("a.js", &Case::read(kept).unwrap()) };
+        let known = Known { texts: Kept::of("a", &Case::read(kept).unwrap()) };
         let difference = |others: [&str; 2]| Difference {
             engine: "V8".into(),
             what: "whether it is a program",
@@ -630,12 +686,47 @@ mod tests {
         };
         let name = |text: &str, mode: &str, others| known.name(text, mode, &difference(others), &engines);
         let alone = [REFUSES, REFUSES];
-        assert_eq!(name("name ( ) = 2;\n", "strict", alone), Some("a.js"));
-        assert_eq!(name("g()++", "strict", alone), Some("a.js"));
-        assert_eq!(name("g() ??= 2", "non-strict", alone), Some("a.js"));
+        assert_eq!(name("name ( ) = 2;\n", "strict", alone), Some("a"));
+        assert_eq!(name("g()++", "strict", alone), Some("a"));
+        assert_eq!(name("g() ??= 2", "non-strict", alone), Some("a"));
         assert_eq!(name("g()--", "strict", alone), None);
         assert_eq!(name("g()++", "non-strict", alone), None);
         assert_eq!(name("g()++", "strict", [TAKES, REFUSES]), None);
+        // Where the profile does as its engine, a difference is ours, and new.
+        let known =
+            Known { texts: Kept::of("a", &Case::read(&kept.replace("not yet: v8", "Done.")).unwrap()) };
+        assert_eq!(known.name("g()++", "strict", &difference(alone), &engines), None);
+    }
+
+    /// spec 004 FR6: what a search takes for known is what the kept programs show, and nothing beside it: each of them that an engine does otherwise has a text of the neighborhood, and none of those has
+    /// the shape of a kept one in the same mode.
+    #[test]
+    fn texts_beside_a_kept_one_are_new() {
+        let directory = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/profiles");
+        let known = Known::load(&directory).unwrap();
+        // Each has the name by which its row goes, or a search that comes upon it would stop (`conformance::Compared`).
+        let page = std::fs::read_to_string(directory.join("../../docs/disagreements.md")).unwrap();
+        let rows: Vec<String> = recorded(&page).unwrap().into_iter().map(|(name, _)| name).collect();
+        let nowhere: Vec<&String> =
+            known.texts.iter().map(|kept| &kept.name).filter(|name| !rows.contains(name)).collect();
+        assert_eq!(nowhere, Vec::<&String>::new());
+        let (mut without, mut taken) = (Vec::new(), Vec::new());
+        for path in crate::programs(&directory).unwrap() {
+            let case = Case::read(&std::fs::read_to_string(&path).unwrap()).unwrap();
+            let name = path.file_name().unwrap().to_str().unwrap().to_string();
+            if !case.way.parse || case.not_yet.is_empty() {
+                continue;
+            }
+            if case.beside.is_empty() {
+                without.push(name.clone());
+            }
+            for (mode, text) in &case.beside {
+                let (mode, shape) = (mode.unwrap_or(case.way.mode), shape(text));
+                let found = known.texts.iter().filter(|kept| (kept.mode, &kept.shape) == (mode, &shape));
+                taken.extend(found.map(|kept| format!("{name}: `{text}` is taken for {}", kept.name)));
+            }
+        }
+        assert_eq!((without, taken), (Vec::<String>::new(), Vec::<String>::new()));
     }
 
     /// spec 002 FR1, spec 012 FR8: every program gets an engine that has run no other one, for an engine can remember what a program did in
@@ -689,7 +780,8 @@ mod tests {
         let lines = |text: &str| -> Lines { text.lines().map(str::to_string).collect() };
         let mut found = |profile: &str, not_yet: &[&str], ours: &str, theirs: Option<&str>| {
             case.not_yet = not_yet.iter().map(|name| name.to_string()).collect();
-            complaints(&case, profile, &Said { ours: lines(ours), theirs: theirs.map(lines) }).len()
+            let said = Said { ours: lines(ours), theirs: theirs.map(lines), apart: Vec::new() };
+            complaints(&case, profile, &said).len()
         };
         assert_eq!(found("v8", &[], "1\n2:", Some("1\n2:")), 0);
         assert_eq!(found("v8", &[], "1", Some("1\n2:")), 1);
@@ -699,7 +791,11 @@ mod tests {
         assert_eq!(found("v8", &[], "1", Some("1")), 2);
         assert_eq!(found("test262", &[], "throws RangeError", None), 0);
         // An update takes over what the engines print, and leaves the lines of test262's profile alone.
-        let said = |ours: &str, theirs: Option<&str>| Said { ours: lines(ours), theirs: theirs.map(lines) };
+        let said = |ours: &str, theirs: Option<&str>| Said {
+            ours: lines(ours),
+            theirs: theirs.map(lines),
+            apart: Vec::new(),
+        };
         let now = [said("1", Some("3")), said("1", None), said("4", Some("4")), said("5", None)];
         update_case(&mut case, PROFILES.into_iter().zip(&now));
         assert_eq!(case.prints["v8"], ["3"]);
@@ -708,7 +804,8 @@ mod tests {
         assert_eq!(case.prints["test262"], ["throws RangeError"]);
         assert_eq!(case.not_yet, ["v8", "spidermonkey", "test262"]);
         case.prints.remove("v8");
-        assert_eq!(complaints(&case, "v8", &Said { ours: Vec::new(), theirs: None }).len(), 1);
+        let nothing = Said { ours: Vec::new(), theirs: None, apart: Vec::new() };
+        assert_eq!(complaints(&case, "v8", &nothing).len(), 1);
     }
 
     /// spec 004 FR26, FR20, spec 002 FR1, spec 003 FR15: every program and every input in which not all do the same, of every text, has one place: a line in the page of where

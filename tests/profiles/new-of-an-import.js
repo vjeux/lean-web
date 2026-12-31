@@ -5,6 +5,9 @@
 // also: new import(a).a
 // also: new import(a)[a]
 // also: new import(a)``
+// beside: new(import(a))
+// beside: new import(a)
+// beside in a module: new import.meta.a
 () => new import('').a;
 /* v8:
 is a program

@@ -15,6 +15,10 @@
 // also in a module: +function await(){}
 // also in a module: !function await(){}
 // also: a=async function aw\u0061it(){}
+// beside: (function*yield(){})
+// beside: (async function await(){})
+// beside: (function yi\u0065ld(){})
+// beside in a module: function await(){}
 (function* yi\u0065ld() {});
 /* v8, spidermonkey, test262:
 is no program

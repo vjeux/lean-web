@@ -10,6 +10,9 @@
 // also in strict code: class a extends /a/.b{}
 // also in strict code: class a extends/=a/{}
 // also in strict code: class a extends/|/{}
+// beside: class a extends b{}
+// beside: class a extends(/a/){}
+// beside: class a extends b/c/d{}
 class A extends /a/ {}
 /* v8, javascriptcore, test262:
 is a program

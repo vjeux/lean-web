@@ -5,6 +5,9 @@
 // nothing, and test262 has one in both. V8 and SpiderMonkey refuse it.
 // also: class a{static{arguments:a}}
 // also: class a{a=a=>{arguments:a}}
+// beside: class a{static{b:a}}
+// beside: arguments:a
+// beside: class a{static{arguments}}
 class A {
   static {
     arguments: while (true) break arguments;

@@ -8,6 +8,9 @@
 // also: class A{}static
 // also: class A{}implements
 // also: a=class{}⏎08
+// beside: class A{}⏎1
+// beside: function a(){}08
+// beside: class A{};08
 class A { }
 08;
 /* v8, spidermonkey, test262:

@@ -5,6 +5,8 @@
 // breaks it takes.
 // also: a//⏎:a
 // also in sloppy code: a//⏎:a
+// beside: a?b/**/:c
+// beside: ({a/**/:b})
 b /* a comment */ : while (true) break b;
 /* v8, spidermonkey, test262:
 is a program

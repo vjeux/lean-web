@@ -6,6 +6,9 @@
 // also: a<!--b.c
 // also: a⏎<!--b
 // also: a<!--a
+// beside: a<! --b
+// beside: a< !--b
+// beside in sloppy code: a<!--b
 a<!--b;
 /* v8:
 is no program

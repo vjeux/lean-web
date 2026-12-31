@@ -23,6 +23,9 @@
 // also: class a{set l\u0065t(a){}}
 // also: class a{set aw\u0061it(a){}}
 // also: class a{set yi\u0065ld(a){}}
+// beside: class A{\u0069f(){}}
+// beside: ({\u0069f:1})
+// beside: ({get \u0069f(){}})
 class A { get \u0069f() {} }
 /* v8, spidermonkey, test262:
 is a program

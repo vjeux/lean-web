@@ -6,6 +6,9 @@
 // also: class a{static{({arguments})}}
 // also: class a{a={arguments}}
 // also: class a{static{a=>arguments}}
+// beside: class a{static{({b})}}
+// beside: class a{static{arguments}}
+// beside: class a{static{(function(){arguments})}}
 class A {
   a = { arguments };
 }

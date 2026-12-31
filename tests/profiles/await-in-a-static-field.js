@@ -5,6 +5,10 @@
 // initializer of a static field as well.
 // also: class a{static a=await}
 // also: class a{static[a]=await}
+// beside: class a{b=await}
+// beside: class a{static b=()=>await}
+// beside: class a{static{await}}
+// beside: class a{static await}
 class A {
   static a = await;
 }

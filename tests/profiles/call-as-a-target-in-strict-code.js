@@ -14,6 +14,10 @@
 // also: ``()=a
 // also: ``()++
 // also: ℘()++
+// beside: a()&&=a
+// beside: [a()]=a
+// beside: new a()=a
+// beside: a.b=a
 f() = 1;
 /* v8:
 is a program

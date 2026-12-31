@@ -12,6 +12,10 @@
 // also in strict code: class a{#b;c(){a?.#b+=a}}
 // also in strict code: class a{#b;c(){a?.#b++}}
 // also in strict code: class a{#b;c(){[a?.#b]=a}}
+// beside: class a{#b;c(){a?.b=a}}
+// beside: class a{#b;c(){a.#b=a}}
+// beside: class a{#b;c(){a?.#b.d=a}}
+// beside: class a{c(){a?.#b=a}}
 class A { #b; c() { a?.#b = a; } }
 /* v8:
 is a program

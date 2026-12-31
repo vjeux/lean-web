@@ -7,6 +7,11 @@
 // also: class a{static set a(a,){}}
 // also in strict code: class a{set a(a,){}}
 // also in strict code: class a{static set a(a,){}}
+// beside: ({ set a(a) {} })
+// beside: ({ set a(a,b) {} })
+// beside: ({ a(a,) {} })
+// beside: ({ set a(,) {} })
+// beside: ({ set a(...a,) {} })
 ({ set a(a,) {} });
 /* v8:
 is a program

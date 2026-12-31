@@ -15,6 +15,9 @@
 // also in strict code: ({l\u0065t})
 // also in strict code: ({st\u0061tic})
 // also in a module: ({aw\u0061it})
+// beside: ({this})
+// beside: ({\u0074his:1})
+// beside: ({\u0061b})
 ({ \u0074his });
 /* v8, spidermonkey, test262:
 is no program

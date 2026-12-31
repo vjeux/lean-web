@@ -9,6 +9,10 @@
 // also in strict code: async function a(){class a{a=aw\u0061it}}
 // also in strict code: async()=>class{a=aw\u0061it}
 // also in strict code: async function a(){class a{a=[aw\u0061it]}}
+// beside in strict code: async function a(){class b{c=await}}
+// beside in strict code: async function a(){class b{c=()=>aw\u0061it}}
+// beside in strict code: function a(){class b{c=aw\u0061it}}
+// beside in strict code: async function a(){aw\u0061it}
 async function f() { class A { a = await => a; } }
 /* v8, spidermonkey, test262:
 is a program

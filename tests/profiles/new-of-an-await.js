@@ -12,6 +12,10 @@
 // also: async()=>class extends await a{}
 // also in a module: class a extends await b{}
 // also in a module: export default class extends await a{}
+// beside: async function a(){new(await a)}
+// beside: async function a(){new typeof a}
+// beside: async function a(){new a.await}
+// beside: async function a(){new await.b}
 async () => { new await f(); };
 /* v8, spidermonkey, test262:
 is no program

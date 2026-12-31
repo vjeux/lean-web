@@ -10,6 +10,9 @@
 // also: function*a(){([b=(yield)=>1])=>1}
 // also: function*a(){async(b=(yield)=>1)=>1}
 // also: async function*a(){(b=(yield)=>1)=>1}
+// beside: function*a(){(b=yield)=>1}
+// beside: function*a(){(b=(c)=>1)=>1}
+// beside: function a(){(b=(yield)=>1)=>1}
 function* g() { (x = (yield) => 1) => 1; }
 /* v8, spidermonkey, test262:
 is no program

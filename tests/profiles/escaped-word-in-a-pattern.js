@@ -23,6 +23,11 @@
 // also: ({l\u0065t})=>a
 // also: function a({l\u0065t}){}
 // also in strict code: function a({\u0061wait}){}
+// beside: var{let}=a
+// beside: var{a:l\u0065t}=a
+// beside: ({l\u0065t})
+// beside: [l\u0065t]=a
+// beside in strict code: var{l\u0065t}=a
 const f = ({ l\u0065t }) => 1;
 /* v8, spidermonkey, test262:
 is a program

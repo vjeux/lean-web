@@ -10,6 +10,9 @@
 // also: const{...l\u0065t}=a
 // also: for(let[l\u0065t]of a);
 // also: for(let[l\u0065t]=a;;)a
+// beside: let l\u0065t
+// beside: let[let]=a
+// beside: var[l\u0065t]=a
 let [l\u0065t] = a;
 /* v8, spidermonkey, test262:
 is no program

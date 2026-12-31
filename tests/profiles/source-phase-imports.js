@@ -11,6 +11,8 @@
 // also in sloppy code: import.source(a)
 // also in a module: import.source(a)
 // also in sloppy code: async () => await import.source(x);
+// beside in a module: import a, { b } from 'm';
+// beside in sloppy code: import('m')
 import source s from 'm';
 /* v8, spidermonkey, test262:
 is a program

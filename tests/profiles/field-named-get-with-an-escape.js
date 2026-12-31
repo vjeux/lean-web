@@ -11,6 +11,9 @@
 // also: class a{\u0067et⏎#a}
 // also: class a{\u0067et⏎a(){}}
 // also: class a{static \u0067et⏎a}
+// beside: class a{get⏎a}
+// beside: class a{\u0067et;a}
+// beside: class a{b⏎c}
 class A {
   \u0067et
   a

@@ -10,6 +10,8 @@
 // also: export*from''with{a:''}
 // also: export{}from''with{a:''}
 // also: import a from''with{type:''}
+// beside: import a from''with{}
+// beside: import a from''with{a:'',a:''}
 import a from '' with { a: '' };
 /* v8, spidermonkey, test262:
 is a program

@@ -21,6 +21,8 @@
 // also: function a(){do return⏎-->⏎;while(a)}
 // also: do break<!--⏎;while(a)
 // also: do continue<!--⏎;while(a)
+// beside: a?b/**/:c
+// beside: ({a/**/:b})
 a // a line
 --> and another
 : 1;

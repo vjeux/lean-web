@@ -7,6 +7,8 @@
 // also: class a{static{arguments/**/:a}}
 // also in sloppy code: class a{static{arguments/**/:a}}
 // also in sloppy code: class a{static{arguments//⏎:a}}
+// beside: class a{static{b :a}}
+// beside: class a{static{b:/**/a}}
 class A {
   static {
     arguments /* a comment */ : while (true) break arguments;

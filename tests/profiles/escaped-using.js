@@ -11,6 +11,9 @@
 // also in strict code: for(\u0075sing a=a;;)a
 // also in strict code: async function a(){aw\u0061it using a=a}
 // also in strict code: async function a(){await \u0075sing a=a}
+// beside: { using a=b }
+// beside: { \u0075sing=a }
+// beside: { \u0075sing.a }
 { \u0075sing a = a }
 /* v8:
 is a program

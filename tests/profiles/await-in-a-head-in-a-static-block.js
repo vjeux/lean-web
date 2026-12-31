@@ -8,6 +8,9 @@
 // also: class C{static{(a=aw\u0061it=>1)=>1}}
 // also: class C{static{(a=class aw\u0061it{})=>1}}
 // also: class C{static{(a={await})=>1}}
+// beside: class C{static{(await)=>1}}
+// beside: class C{static{aw\u0061it}}
+// beside: (aw\u0061it)=>1
 class C { static { (aw\u0061it) => 1; } }
 /* v8, spidermonkey, test262:
 is no program
