@@ -188,6 +188,13 @@ correction await-in-field-initializers
     FieldDefinition[Yield, Await] :
       ClassElementName[?Yield, ?Await] Initializer[+In, ~Yield, ~Await]?
 
+# The rule asks the cover, in which `await + a` is a sum outside of an async function. The head that it covers has it as an operator.
+correction await-in-the-parameters-of-an-async-arrow-function
+  in sec-async-arrow-function-definitions-static-semantics-early-errors
+  adds
+    errors AsyncArrowFunction : CoverCallExpressionAndAsyncArrowHead `=>` AsyncConciseBody
+      error if Contains of #covered(symbol |AsyncArrowHead|, |CoverCallExpressionAndAsyncArrowHead|) with (symbol |AwaitExpression|) is true
+
 correction lone-unicode-property
   in sec-compiletocharset UnicodePropertyValueExpression :: LoneUnicodePropertyNameOrValue
   step 2

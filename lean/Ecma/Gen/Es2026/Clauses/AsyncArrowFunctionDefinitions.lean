@@ -39,6 +39,17 @@ def «EarlyErrors@AsyncArrowFunction.2» : List EarlyRule :=
             (.sdo n%"IsSimpleParameterList" (.child n%"CoverCallExpressionAndAsyncArrowHead" 0) [])
             (.lit (.bool false))])]
 
+def «EarlyErrors@AsyncArrowFunction.2'» : List EarlyRule :=
+  [
+    .syntaxErrorIf
+      (.is
+        (.sdo n%"Contains"
+          (.prim .covered
+            [
+              .lit (.nonterminal n%"AsyncArrowHead"),
+              .child n%"CoverCallExpressionAndAsyncArrowHead" 0])
+          [.lit (.nonterminal n%"AwaitExpression")]) (.lit (.bool true)))]
+
 def «AsyncConciseBodyContainsUseStrict@AsyncConciseBody.1» : Body :=
   .steps [.return_ 0x01 (.lit (.bool false))]
 

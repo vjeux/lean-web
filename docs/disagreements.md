@@ -138,6 +138,7 @@ Found by comparing the engines with the semantics (spec 004 FR6). The versions a
 | `temporal-month-and-day-of-the-last-year` | a month and a day can come with a year, whose date has to be one that there is (`sup-temporal-nonisomonthdaytoisoreferencedate` of the proposal "Intl era and monthCode") | also asks whether the date is in the range of all dates: 3 December 275760 is not | `spidermonkey` |
 | `temporal-leap-month-of-a-year` | a month and a day that come with a year are those of a date in this year, so a leap month that it does not have is the month before or behind (the same section) | keeps the leap month | `spidermonkey` |
 | `temporal-first-day-behind-utc` | on the day before the first one that points in time have in UTC, which a time zone behind UTC still has, a date with an offset that has to fit is refused (`sec-temporal-interpretisodatetimeoffset` of the proposal) | takes it | `spidermonkey` |
+| `let-before-instanceof-in-a-for` | in sloppy code `let` is a name, and `for (let instanceof a; ; )` begins with an expression (§14.7.4) | refuses it there, and takes `let` before every other operator | `spidermonkey` |
 
 ### JavaScriptCore
 

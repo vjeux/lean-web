@@ -111,8 +111,9 @@ pub fn tokens(text: &str) -> Vec<String> {
             run(char::is_whitespace)
         } else if rest.starts_with("//") {
             rest.find('\n').unwrap_or(rest.len())
-        } else if rest.starts_with("/*") {
-            rest.find("*/").map_or(rest.len(), |end| end + 2)
+        } else if let Some(comment) = rest.strip_prefix("/*") {
+            // The `*` that begins it does not end it: `/*/*/` is one comment.
+            comment.find("*/").map_or(rest.len(), |end| end + 4)
         } else if matches!(first, '\'' | '"') {
             quoted(rest, first)
         } else {
@@ -478,6 +479,7 @@ mod tests {
         }
         assert_eq!(tokens("a??=b=>'\\''"), ["a", "??=", "b", "=>", "'\\''"]);
         assert_eq!(tokens("\\u{61}wait{"), ["\\u{61}wait", "{"]);
+        assert_eq!(tokens("a/*/*/:/**/b/*/c"), ["a", "/*/*/", ":", "/**/", "b", "/*/c"]);
     }
 
     /// spec 015 FR7: programs that differ in names, numbers and white space have one shape, and a word that the grammar
@@ -485,6 +487,7 @@ mod tests {
     #[test]
     fn shapes_leave_names_out() {
         assert_eq!(shape("foo( 12 , 'x')/* c */ = this ;\n"), shape("b(3,\"yz\")=this"));
+        assert_eq!(shape("a/*/*/:b"), shape("a/**/:a"));
         assert_eq!(shape("class C{\n\n g\\u0065t // x\n b }"), "class a { \n \\get \n a }");
         assert_eq!(shape("\\u{61}wait"), "\\await");
         assert_eq!(shape("class ℘{e\u{301}}"), "class a { a }");

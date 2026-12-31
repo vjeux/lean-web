@@ -6668,7 +6668,9 @@ def earlyErrors : NameMap (List EarlyCase) :=
               (.node n%"AsyncArrowFunction.2"
                 [
                   { clause := n%"sec-async-arrow-function-definitions-static-semantics-early-errors",
-                    rules := «EarlyErrors@AsyncArrowFunction.2» }]
+                    rules := «EarlyErrors@AsyncArrowFunction.2» },
+                  { clause := n%"sec-async-arrow-function-definitions-static-semantics-early-errors",
+                    rules := «EarlyErrors@AsyncArrowFunction.2'» }]
                 (.node n%"AsyncArrowFunction.1"
                   [
                     { clause := n%"sec-async-arrow-function-definitions-static-semantics-early-errors",

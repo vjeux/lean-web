@@ -326,6 +326,15 @@ Each difference here is a correction in `spec-data/ecma262/es2026/corrections.tx
 - **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
 - **Tests**: `corrections_have_a_page_and_fit`; `tests/profiles/await-in-a-field.js`; test262: the 3 runs of `staging/sm/fields/await-identifier-script.js` and `await-identifier-module-3.js` fail without the correction and pass with it.
 
+### `await` in the parameters of an async arrow function (ES2026 §15.9.1)
+
+- **The reference**: "It is a Syntax Error if |CoverCallExpressionAndAsyncArrowHead| Contains |AwaitExpression| is *true*." Outside of async functions the cover has `await + a` as a sum, so `async (a = await + a) => a` is accepted, though the |AsyncArrowHead| that it covers has an |AwaitExpression| there.
+- **Here** ([await-in-the-parameters-of-an-async-arrow-function](docs/spec-issues/await-in-the-parameters-of-an-async-arrow-function.md)): it is a *SyntaxError* too if the |AsyncArrowHead| contains an |AwaitExpression|.
+- **Why**: the parameters are evaluated before the function can wait, and a call would take the running execution context from the stack. The same text is refused inside of async functions, and so is `await a` everywhere.
+- **All three engines** refuse it.
+- **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md". That it covers this case, found on Dec 31, was decided by the project's coordinator on that day.
+- **Tests**: `corrections_have_a_page_and_fit`; `tests/profiles/await-in-the-parameters-of-an-async-arrow-function.js`.
+
 ### A binary Unicode property in a pattern (ES2026 §22.2.2.9, step 2 for a lone name)
 
 - **The reference**: the rule for `\p{X}` finds out whether _X_ is a value of General_Category by asking UnicodeMatchPropertyValue for it, whose first assertion is that it is one. Every binary property, such as `\p{Alphabetic}`, stops a run there.
