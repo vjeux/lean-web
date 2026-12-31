@@ -151,18 +151,20 @@ def hashName? (own : Bytes) : Option Bytes := do
   | [(0x06, name), (0x05, parameters)] => if parameters.size = 0 then some name else none
   | _ => none
 
-/-- The parameters of RSASSA-PSS in a certificate as a scheme and the length of a salt (RFC 4055, 3.1): the hash, MGF1 with the
-same hash, and at least that hash's length for the salt, as "[t]he length of the Salt MUST be equal to the length of the digest
-algorithm". "When used in certificate signatures, the algorithm parameters MUST be DER encoded" (RFC 9846, 4.3.3). -/
+/-- The parameters of RSASSA-PSS in a certificate as a scheme and the length of a salt (see RFC 4055, 3.1): the hash, MGF1 with the
+same hash, and a salt that is not longer than that hash. "When used in certificate signatures, the algorithm parameters MUST be DER
+encoded" (RFC 9846, 4.3.3). A key can say a shorter salt than its signatures have, and whoever reads either compares the length, for
+"[t]he length of the Salt MUST be equal to the length of the digest algorithm" (RFC 9846, 4.3.3; `isCompatible`). `none` is for
+parameters that no scheme of TLS has, which is something else than a key without any. -/
 def pssParameters? (own : Bytes) : Option (Tls.SignatureScheme × Nat) := do
   let [(0x30, own)] ← elements own | none
-  let own ← elements own
-  let inside (tag : UInt8) : Option (List (UInt8 × Bytes)) := do elements (← own.lookup tag)
-  let [(0x30, hash)] ← inside 0xa0 | none
-  let [(0x30, mask)] ← inside 0xa1 | none
-  let [(0x02, salt)] ← inside 0xa2 | none
-  -- The field for the trailer has only its default, which DER leaves out.
-  guard ((own.lookup 0xa3).isNone && own.length = 3 && Der.tlv 0x02 salt == Tls.derInteger (toNatBE salt))
+  -- They stand in the order of their type (see X.690, 8.9.2), and a fourth one, for the trailer, has only its default, which DER
+  -- leaves out.
+  let [(0xa0, hash), (0xa1, mask), (0xa2, salt)] ← elements own | none
+  let [(0x30, hash)] ← elements hash | none
+  let [(0x30, mask)] ← elements mask | none
+  let [(0x02, salt)] ← elements salt | none
+  guard (Der.tlv 0x02 salt == Tls.derInteger (toNatBE salt))
   let name ← hashName? hash
   let [(0x06, generator), (0x30, inside)] ← elements mask | none
   guard (Der.tlv 0x06 generator == Der.objectIdentifier [1, 2, 840, 113549, 1, 1, 8] && hashName? inside == some name)

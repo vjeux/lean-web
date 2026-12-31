@@ -77,7 +77,7 @@ def randomSize (isFromClient : Bool) (group : Tls.NamedGroup) : Nat :=
   ((partsOf group).map (·.randomSize isFromClient)).sum
 
 /-- The private key of a curve in random bytes: as many of their last bits as the order of the group has, for of P-521 the 66
-bytes have seven more. A number that is 0 or not below the order is no key, and others have to be tried (FIPS 186-5, A.2.2). -/
+bytes have seven more. A number that is 0 or not below the order is no key, and others have to be tried (see FIPS 186-5, A.2.2). -/
 def scalarOf (own : Curve) (random : Bytes) : Nat :=
   toNatBE random % 2 ^ (own.n.log2 + 1)
 
