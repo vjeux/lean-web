@@ -816,3 +816,16 @@ Where the RFC leaves something to whoever uses a decoder of VP8 (spec 068 FR8). 
 | RFC 6386 §20.4, a frame without bytes | It is refused, like every one that is too short | FFmpeg passes over it. libvpx refuses it, or takes it for a lost frame, by how it is given | It is refused, and the next frame is made from what was there |
 | RFC 6386 §20.4, a frame that is cut | Behind the end there are zeros, and no error | Chromium 159 asks libvpx whether a frame is damaged, and ends the stream then, by its source (`media/filters/vpx_video_decoder.cc`) | It is a frame like any other |
 
+
+## C++ and its library
+
+What C++20, by its draft N4861, leaves to a library, for the C++ that Node is made of (spec 021 FR25). The pinned Node 26.15.1 is built with GNU's library, and does what that does; everything here was *seen* on Dec 31 2026 with libstdc++ of GCC 14.4.1. A program in Node sees
+the order of an `unordered_map` in `process.allowedNodeEnvironmentFlags`, and sizes and capacities in a heap snapshot (`v8.writeHeapSnapshot`), where `src/histogram.cc` and `src/node_sqlite.cc` add them up.
+
+| Where | What the text says | What GNU's library does | Here |
+|---|---|---|---|
+| [unord.req], the order of the elements | It is not said, but that equivalent keys stand together | A new element goes to the front of those in its bucket, and to the front of all when the bucket is empty; more buckets give an order of their own | The same: `Table.link`, `Table.rehash` (`a_table_has_the_order_of_gnus`) |
+| [unord.req], how many buckets there are | So many that no bucket has more than `max_load_factor` elements on average | 1 without elements, then 13, and then the first of 304 primes that is at least twice as many as before | The same: `Open.buckets`, `Open.bucketsBefore` (`a_reserved_table_has_the_buckets_of_gnus`) |
+| [unord.hash], the value of `std::hash` | The same for equal keys, and seldom the same for different ones | A number is its own hash, and a text has that of MurmurHash64A, begun with 0xC70F6907 | The same: `Open.ofBytes` (`hashes_are_gnus`). The hash of a pointer is another one in each run there, and here it is made of its place (`Open.ofPointer`) |
+| [vector.capacity], [vector.modifiers], how much memory a vector takes | At least what `reserve` asks for, and an element behind the last one takes the same time on average | Twice as much as before, or as much as it needs | The same: `Open.ofVector` (`a_vector_grows_as_gnus`) |
+| [string.capacity], how much memory a string takes | At least what `reserve` asks for | 15 characters of one byte are in the string itself; then it has twice as much as before, or as much as it needs | The same: `Open.inString`, `Open.ofString` (`a_string_grows_as_gnus`) |

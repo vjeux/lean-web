@@ -2608,6 +2608,15 @@ Those about the compressed formats were seen with Node 26.15.1 (zlib 1.4, Brotli
 - **Node** refuses the stream with the error `ERR__ERROR_COMPOUND_DICTIONARY`.
 - **Tests**: `tests/profiles/rfc9841/copy-over-the-end-of-the-dictionary.case`.
 
+### A path that is only separators keeps them all (C++20, [fs.path.generic])
+
+- **The reference**: several directory separators one after the other are taken for one, everywhere but in a root name, and Linux has none of these. So the root directory of `//` is written like that of `/`.
+- **Here**: `Node.Cpp.Std.PathOf.root` keeps the whole text of a path that has nothing but separators, so `path("//")` has one element, `//`, and is its own parent. As soon as a name follows, they count as one: the elements of `//a` are `/` and `a`.
+- **Node** 26.15.1 is built with GNU's library, which does this. Seen on Dec 31 2026 with libstdc++ of GCC 14.4.1: all texts of up to seven characters from `/`, `a` and `.`, 3,280 paths, give the same here in their elements, parent, name, normal form and extension, and 14,641 pairs of
+  them in `operator/`, `compare` and `lexically_relative`.
+- **Approval**: vjeux's rule of Dec 28 2026 for the literal text against what is live, applied to C++'s library.
+- **Tests**: `Node.Cpp.Std.OpenTest.a_path_of_separators_keeps_them`.
+
 ## Khronos Data Format Specification
 
 The reference is the text's sources at commit abe23d00, of Dec 29 2026. A correction is in `subprojects/shaders/spec-data/khronos-data-format/2026-12-29/corrections.txt`, by its table or its piece of code and with the name of its page. It holds for every profile.
