@@ -162,6 +162,15 @@ def ends_are_reached : Bool :=
 
 #guard ends_are_reached
 
+/-- spec 067 FR13, FR15: a subnormal number is true, and can be false where the shader runs, as the conformance suite takes both and browsers give the other one (`docs/spec-issues/wgsl-subnormal-numbers-as-truth-values.md`). What is no
+such number, and what is known before, is as the text says (§17.1.2.2). -/
+def subnormal_numbers_can_be_false : Bool :=
+  let of (isEarly : Bool) (s : Scalar) (n : Int) (places : Nat) : Option Approx := (convertScalar isEarly s .bool (.ofFloat ((n : Dyadic) * twoTo (-places)))).toOption
+  of false .f32 1 140 = some (.bool true false) ∧ of false .f32 (-1) 149 = some (.bool true false) ∧ of false .f16 1 20 = some (.bool true false) ∧ of true .f32 1 140 = some (.bool true true) ∧
+  of false .f32 1 126 = some (.bool true true) ∧ of false .f16 (-1) 14 = some (.bool true true) ∧ of false .f32 0 0 = some (.bool false true)
+
+#guard subnormal_numbers_can_be_false
+
 /-- What each of these is where it has to be known before the shader runs: a number, or an error because something overflows, first for functions that IEEE 754 has and then for others (§15.7.2, §15.7.4). -/
 def earlyResults : List (Scalar × String × Option Fault) := [
     -- By the formula of the table the first two overflow, and the third one is `log(0)`.

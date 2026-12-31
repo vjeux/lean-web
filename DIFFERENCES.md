@@ -2354,6 +2354,15 @@ The reference is the W3C Candidate Recommendation Draft of Nov 28 2026. A correc
 - **Approval**: the rule for the web at the top of this page: "the standards profile does what WPT asserts, and follows the text where WPT is silent". Coordinator's decision that the conformance suite of WebGPU is what counts here, Dec 30 2026.
 - **Tests**: `Shaders.Test.Wgsl.Check.names_are_declared_once_in_a_scope`; `shader/execution/shadow` of the suite `shaders/cts`.
 
+### A subnormal number can be false (§17.1.2.2)
+
+- **The reference**: `bool(e)` is false for a zero, and true for every other number. Only the operations that §15.7.4 and three other sections list may take a subnormal number for 0.
+- **Here** ([wgsl-subnormal-numbers-as-truth-values](docs/spec-issues/wgsl-subnormal-numbers-as-truth-values.md)): such a number is true, and false is allowed too where the shader runs, with every profile. In a const-expression it is only true.
+- **Why**: the conformance suite of WebGPU takes both answers (`bool_conversion.cache.ts` in `shader/execution/expression/unary`, gpuweb/cts at commit 0042084b).
+- **Who does so**: Chromium and Firefox give false for 10⁻⁴⁰ from a buffer, and true for the same number as a constant, run on SwiftShader on Dec 31 2026.
+- **Approval**: the rule for the web at the top of this page: "the standards profile does what WPT asserts, and follows the text where WPT is silent". Coordinator's decision that the conformance suite of WebGPU is what counts here, Dec 30 2026.
+- **Tests**: `Shaders.Test.Wgsl.Numeric.subnormal_numbers_can_be_false`.
+
 ### What the name of a rule for diagnostics can be, by profile (§3.7, §3.8)
 
 - **The reference**: such a name is no identifier, so it may start with two underscores; and it may not be a keyword or a reserved word.

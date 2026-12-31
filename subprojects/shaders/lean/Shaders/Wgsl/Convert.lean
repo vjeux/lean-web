@@ -110,7 +110,8 @@ def convertScalar (isEarly : Bool) (from_ to : Scalar) (x : Approx) : Evaluated 
         else .ok (.int (wrap to n) to.range.1 to.range.2)
     | .float x range _, some f => toFloat f isEarly x.exact range
     | .float x range _, none => match to with
-      | .bool => .ok (.bool (!x.isZero) (range.any fun i => i = .point 0 ∨ !i.has 0))
+      -- Where the shader runs a subnormal number can count as 0, as the conformance suite has it (`docs/spec-issues/wgsl-subnormal-numbers-as-truth-values.md`).
+      | .bool => .ok (.bool (!x.isZero) ((if isEarly then range else range.map (flushed (from_.format?.getD binary32))).any fun i => i = .point 0 ∨ !i.has 0))
       | _ => .ok (toInteger (from_.format?.getD binary32) to x range)
 
 /-- The scalar that a numeric literal stands for, with its type. “When a numeric literal has a suffix, the literal denotes a value in a specific
