@@ -680,7 +680,9 @@ impl Judge<'_> {
                 judged.findings.extend(wrong.map(|what| found(commit, format!("{what} (spec 006 FR16)"))));
             }
             // What brings a suite further is often several commits: its runner, its expectations, what it found.
-            if ways.is_empty() && !is_said && further.is_empty() && !is_only_of_scope(commit) {
+            // And a theorem that a requirement asks for by its name measures nothing and is no less part of it (FR14).
+            let is_by_itself = is_only_of_scope(commit) || !commit.proved.is_empty();
+            if ways.is_empty() && !is_said && further.is_empty() && !is_by_itself {
                 judged.findings.push(found(
                     commit,
                     format!(
@@ -967,6 +969,24 @@ mod tests {
         assert_eq!(of(std::slice::from_ref(&proves)), [""; 0]);
         assert_eq!(of(&[commit("0", "Prove more", &["specs/068-codecs/spec.md"])]), ["commit 0"]);
         assert_eq!(of(&[proves, commit("1", "Run more", &[])]), ["commit 1"]);
+    }
+
+    /// spec 006 FR14, FR16: so it does where every unit is written and something has yet to measure them; and what else brings nothing there waits, as before.
+    #[test]
+    fn a_theorem_that_was_asked_for_lands_beside_a_text_that_is_measured() {
+        let lanes = Lanes::read(ORDER).unwrap();
+        let subsystems = BTreeMap::from([("av1", vec!["Codecs"])]);
+        let all = listing(&["av1:1 done", "vp8:1 done", "opus:1 done"]);
+        let gate = measures::gate_of(&[], &measures::suite(100, 2));
+        let all = Listing { measured: gate.all(&all.units), ..all };
+        let lane = lanes.lane("media").unwrap();
+        let judge =
+            Judge { name: "media", lane, lanes: &lanes, before: &all, now: &all, subsystems: &subsystems };
+        let of = |proved: Vec<String>| {
+            let commit = Commit { proved, ..commit("0", "Prove it", &["specs/068-codecs/spec.md"]) };
+            judge.judge(&[&commit], &|_, _| Ok(None)).unwrap().findings.len()
+        };
+        assert_eq!((of(vec!["decodes".into()]), of(Vec::new())), (0, 1));
     }
 
     /// spec 004 FR25, spec 006 FR14: a commit that only says which sections of texts do not count lands though it writes no unit, and one that does something else beside
