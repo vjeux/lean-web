@@ -59,11 +59,11 @@ fn spidermonkey(line: &str, ours: &str, theirs: &str) -> Option<&'static str> {
         let is_behind = line.contains("[-") || line.contains("'-") || theirs.contains("[-");
         return is_behind.then_some("temporal-first-day-behind-utc");
     }
-    let is_from = line.contains("PlainMonthDay.from(");
-    if is_from && theirs == REFUSED && (line.contains("275760") || line.contains("-271821")) {
+    let has_a_year = line.contains("PlainMonthDay.from(")
+        || (line.contains("toPlainMonthDay().with(") && line.contains("year:"));
+    if has_a_year && theirs == REFUSED && (line.contains("275760") || line.contains("-271821")) {
         return Some("temporal-month-and-day-of-the-last-year");
     }
-    let has_a_year = is_from || (line.contains("toPlainMonthDay().with(") && line.contains("year:"));
     (has_a_year && theirs.contains('L') && !ours.contains('L')).then_some("temporal-leap-month-of-a-year")
 }
 
@@ -454,7 +454,7 @@ fn has_one_character_more(text: &str, is_without: bool) -> bool {
             Some(("u-ca", _)) if std::mem::take(&mut is_asked_for) => false,
             Some((key, value)) => {
                 key.ends_with(|c: char| is_none(c) || c.is_ascii_uppercase())
-                    || value.starts_with(is_none)
+                    || value.split('-').any(|part| part.starts_with(is_none))
                     || value.ends_with(is_none)
             }
             None => own.ends_with(is_none),
@@ -615,6 +615,13 @@ mod tests {
             "0109-01-01",
             Some("temporal-names-in-annotations"),
         ),
+        (
+            "Temporal.PlainTime.from(broken('1500[u-ca=islamic-umalqura]', 18, ':'))",
+            REFUSED,
+            "15:00:00",
+            Some("temporal-names-in-annotations"),
+        ),
+        ("Temporal.PlainTime.from('1500[u-ca=islamic:umalqura]')", REFUSED, "15:00:00", None),
         ("Temporal.PlainDate.from('2020-01-01[u-ca=gregory[]')", REFUSED, "2020-01-01", None),
         ("Temporal.PlainDate.from('2020-01-01[foo=b]ar]')", REFUSED, "2020-01-01", None),
         ("Temporal.Duration.from('P1Y2M2M')", REFUSED, "P1Y2M", Some("temporal-duration-with-a-unit-twice")),
@@ -627,6 +634,18 @@ mod tests {
             "12-03",
             REFUSED,
             Some("temporal-month-and-day-of-the-last-year"),
+        ),
+        (
+            "day('chinese', '1900-01-14').toPlainMonthDay().with({ year: 275760 }, { overflow: 'constrain' })",
+            "1972-01-29[u-ca=chinese] M12/14",
+            REFUSED,
+            Some("temporal-month-and-day-of-the-last-year"),
+        ),
+        (
+            "day('chinese', '1900-01-14').toPlainMonthDay().with({ year: 2760 }, { overflow: 'constrain' })",
+            "1972-01-29[u-ca=chinese] M12/14",
+            REFUSED,
+            None,
         ),
         ("Temporal.PlainMonthDay.from({ month: 12, day: 3, year: 2020 })", "12-03", REFUSED, None),
         (
