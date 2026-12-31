@@ -201,7 +201,8 @@ def Tree.spaceOf (tree : Tree) (identifier : Option (Nat × Nat)) : Space := mat
 
 /-- `H` with a number from 1 on, without zeros before it (table 366, 0xa8ba6079). -/
 def headingLevel? (type : String) : Option Nat := match type.toList with
-  | 'H' :: first :: rest => if first != '0' && (first :: rest).all Char.isDigit then (String.ofList (first :: rest)).toNat? else none
+  | 'H' :: first :: rest =>
+    if first != '0' && (first :: rest).all Char.isDigit then some ((first :: rest).foldl (fun n c => 10 * n + (c.toNat - 48)) 0) else none
   | _ => none
 
 /-- The types of tables 364 to 375. -/

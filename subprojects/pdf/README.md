@@ -210,7 +210,7 @@ def clicks : Except Stop (Option String × List String) := do
   let (session, _) ← Session.opened (← File.read bytes) viewer
   let (session, _) ← session.clicked viewer ⟨10, 10⟩
   let (session, effects) ← session.clicked viewer ⟨60, 10⟩
-  let value := ((session.file.form?).bind (·.field? "agreed")).bind (·.value? session.file.place)
+  let value := (session.file.form?.toOption.join.bind (·.field? "agreed")).bind (·.value? session.file.place)
   return (value.map nameIn, effects.map fun | .uri _ uri => uri | _ => "something else")
 
 #eval clicks.toOption
