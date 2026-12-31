@@ -304,10 +304,13 @@ def checkStmt (a : Around) : Stmt → Check (Env × List Command)
       | some e => do
         let e ← e.as env t .selectorType
         match e.value with
-        | some (.scalar _ (.int n _ _)) => pure (some n)
+        | some (.scalar s (.int n low high)) => pure (some (n, some (.scalar s (.int n low high))))
         | _ => reject e.place .selectorNotConst
     let numbers := values.flatten.filterMap id
-    if let some n := numbers.find? fun n => (numbers.filter (· = n)).length > 1 then reject place (.sameSelector n)
+    let unsure := (numbers.filterMap (·.2)).find? (!·.isSure)
+    let same := numbers.find? fun (n, _) => (numbers.filter (·.1 = n)).length > 1
+    refuseFor place unsure same.isSome (.sameSelector ((same.map (·.1)).getD 0))
+    let values := values.map (·.map (·.map (·.1)))
     return (a.env, [.switch selector.term ((values.zip bodies).map fun (selectors, body) => .mk selectors body)])
   | .loop attributes _ (.mk bodyAttributes _ statements) continuing => do
     let env ← withFilters (← withFilters a.env attributes) bodyAttributes

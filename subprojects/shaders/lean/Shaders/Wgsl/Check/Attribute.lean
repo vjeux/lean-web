@@ -75,7 +75,8 @@ def checkNumber (env : Env) (a : Attribute) (name : AttributeName) (e : Expr) : 
     | .oneOf values => n ∈ values.map Int.ofNat
     | _ => true
   let _ := a
-  if ((Gen.attributes.lookup name).getD []).all isAllowed then return n.toNat else reject e.place wrong
+  refuseFor e.place e.value (!((Gen.attributes.lookup name).getD []).all isAllowed) wrong
+  return n.toNat
 
 /-- A dimension of the grid, or a size: “must be a const-expression or an override-expression that resolves to an i32 or u32.” -/
 def checkEarlyNumber (env : Env) (name : AttributeName) (e : Expr) : Check Typed := do
@@ -88,8 +89,7 @@ def checkEarlyNumber (env : Env) (name : AttributeName) (e : Expr) : Check Typed
   -- “A shader-creation error results if any specified parameter is a const-expression that evaluates to a non-positive value.” “If the value is not a
   -- power of two, then: It is a shader-creation error if the expression is a const-expression.”
   match e.value with
-  | some (.scalar _ (.int n _ _)) =>
-    if n ≤ 0 ∨ name = .subgroup_size ∧ 2 ^ n.toNat.log2 ≠ n then reject e.place wrong
+  | some (.scalar _ (.int n _ _)) => refuseFor e.place e.value (n ≤ 0 ∨ name = .subgroup_size ∧ 2 ^ n.toNat.log2 ≠ n) wrong
   | _ => pure ()
   return e
 

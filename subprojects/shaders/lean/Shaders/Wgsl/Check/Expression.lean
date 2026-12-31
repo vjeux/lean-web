@@ -41,6 +41,12 @@ def hasNoBounds (v : Value) : Bool := v.scalars.any fun | (_, .float _ none _) =
 /-- Note that a module is taken where another implementation can refuse it, for the text allows other numbers there. -/
 def noteChoice (place : Place) : Check Unit := modify fun notes => { notes with unsure := place :: notes.unsure }
 
+/-- An integer that something is decided by, a size, an index, a selector or a parameter of an attribute, and what is refused for it. Where the text allows others in its place, each of them can decide otherwise. -/
+def refuseFor (place : Place) (v : Option Value) (isRefused : Bool) (why : Rejection) : Check Unit := do
+  let isChoice := v.any (!·.isSure)
+  if isRefused then throw { place, why, isChoice }
+  if isChoice then noteChoice place
+
 /-- An expression whose value is worked out of some others, if it is a const-expression that is evaluated. -/
 def known (env : Env) (place : Place) (term : Term) (type : Ty) (kind : ExpressionKind) (value : Evaluated Value) (operands : List (Option Value) := []) : Check Typed := do
   if kind = .constant ∧ env.isEvaluated then
@@ -175,8 +181,7 @@ def checkIndex (env : Env) (place : Place) (base index : Typed) : Check Typed :=
   -- is a shader-creation error if i is a const-expression.”
   if env.isEvaluated then
     match index.value with
-    | some (.scalar _ (.int i _ _)) =>
-      if i < 0 ∨ base.type.partCount?.any (· ≤ i) then reject index.place (.fault .outOfBounds)
+    | some (.scalar _ (.int i _ _)) => refuseFor index.place index.value (i < 0 ∨ base.type.partCount?.any (· ≤ i)) (.fault .outOfBounds)
     | _ => pure ()
   let kind := base.kind.join index.kind
   let value : Evaluated Value := match base.value, index.value with
@@ -327,7 +332,9 @@ def checkCount (env : Env) (e : Typed) (source : Expr) : Check (Slot Nat) := do
   let e ← e.concrete env
   if !(e.type = .scalar .i32 ∨ e.type = .scalar .u32) then reject e.place .countNotInteger
   match e.value with
-  | some (.scalar _ (.int n _ _)) => if n ≤ 0 then reject e.place .countNotPositive else return .is n.toNat
+  | some (.scalar _ (.int n _ _)) =>
+    refuseFor e.place e.value (n ≤ 0) .countNotPositive
+    return .is n.toNat
   | _ =>
     -- “They are both fixed-sized with element counts specified as identifiers resolving to the same declaration of a pipeline-overridable
     -- constant.” Any other expression makes a type of its own, for which its place stands.
