@@ -529,6 +529,24 @@ fn blame(
     if left.leave(&blamed) {
         return Ok(());
     }
+    // Where a type has a value, it can matter that this is a function now. Then its places cost more, and nothing is lost.
+    let near = blamed.near.iter().map(|(declarations, _)| (declarations, found.values(declarations, left)));
+    let near: Vec<(&Vec<String>, BTreeSet<String>)> = near.filter(|(_, own)| !own.is_empty()).collect();
+    let helps = in_parallel(&near, |(declarations, values)| {
+        let mut all = left.clone();
+        all.constants.extend(values.iter().cloned());
+        builds(&all, declarations)
+    });
+    let mut is_better = false;
+    for ((_, values), helps) in near.into_iter().zip(helps) {
+        if helps? {
+            left.constants.extend(values);
+            is_better = true;
+        }
+    }
+    if is_better {
+        return Ok(());
+    }
     let first =
         || errors.first().map_or(String::new(), |own| format!("{}:{}: {}", own.line, own.column, own.what));
     // What has the same suspects has the same cause most of the time, and is gone with the first one's.

@@ -31,6 +31,18 @@ pub struct Module {
     pub places: Vec<Place>,
     others: Vec<Other>,
     declared: Vec<Declared>,
+    constants: Vec<Constant>,
+}
+
+/// A value that a program works out while it starts, whatever it is asked. So that only who needs it comes to its places, it's a function in the copy, and its name calls that.
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct Constant {
+    declaration: String,
+    /// Behind its name, and behind the whole command.
+    behind: usize,
+    to: usize,
+    /// What stands behind the command then.
+    now: String,
 }
 
 /// One change: the words between two bytes, and what stands there with it.
@@ -84,6 +96,8 @@ pub struct Left {
     /// By the number, with why.
     pub places: BTreeMap<u32, String>,
     ends: BTreeSet<String>,
+    /// The values that stay as they are, so that every run comes to their places. The kernel sees no difference, and the elaborator can.
+    pub constants: BTreeSet<String>,
 }
 
 /// What stands where in a copy.
@@ -149,6 +163,17 @@ impl Found {
                         uses: uses.split(';').filter(|name| !name.is_empty()).map(str::to_string).collect(),
                     });
                 }
+                ["constant", module, name, behind, to, own, front, type_] => {
+                    let own = unescaped(own);
+                    let now = format!("\n{} {own} {} := {own}._now ()", unescaped(front), unescaped(type_));
+                    let (behind, to) = (behind.parse()?, to.parse()?);
+                    found.of(module)?.constants.push(Constant {
+                        declaration: name.to_string(),
+                        behind,
+                        to,
+                        now,
+                    });
+                }
                 ["not-parsed", module, why] => bail!("{module} can't be read: {}", unescaped(why)),
                 _ => bail!("{PROGRAM} says `{line}`"),
             }
@@ -206,6 +231,28 @@ impl Found {
             blamed.near.push((block.iter().map(|own| own.name.clone()).collect(), error.what.clone()));
         }
         Ok(blamed)
+    }
+
+    /// The values that can be to blame for what is wrong with these declarations, since they are functions now: they themselves and what they use, and what this uses, and so on.
+    pub fn values(&self, declarations: &[String], left: &Left) -> BTreeSet<String> {
+        let mut by_name: BTreeMap<&str, &Declared> = BTreeMap::new();
+        let mut constants: BTreeSet<&str> = BTreeSet::new();
+        for module in self.modules.values() {
+            by_name.extend(module.declared.iter().map(|own| (own.name.as_str(), own)));
+            constants.extend(module.constants.iter().map(|own| own.declaration.as_str()));
+        }
+        let mut seen: BTreeSet<&str> = BTreeSet::new();
+        let mut open: Vec<&str> = declarations.iter().map(String::as_str).collect();
+        while let Some(name) = open.pop() {
+            let mut written =
+                std::iter::successors(Some(name), |name| name.rsplit_once('.').map(|(front, _)| front));
+            let Some(own) = written.find_map(|name| by_name.get(name)) else { continue };
+            if seen.insert(&own.name) {
+                open.extend(own.uses.iter().map(String::as_str));
+            }
+        }
+        let is_there = |name: &&str| constants.contains(name) && !left.constants.contains(*name);
+        seen.into_iter().filter(is_there).map(str::to_string).collect()
     }
 
     /// The places that can be to blame for what is wrong with these declarations, by how far they are: their own first, then those of what they use, and so on. Those that are left already are none.
@@ -268,6 +315,7 @@ impl Left {
     pub fn join(&mut self, other: Left) {
         self.places.extend(other.places);
         self.ends.extend(other.ends);
+        self.constants.extend(other.constants);
     }
 }
 
@@ -301,6 +349,16 @@ impl Module {
                 if from == to { "\ndecreasing_by all_goals sorry" } else { "decreasing_by all_goals sorry" },
             )
         }));
+        for own in self.constants.iter().filter(|own| !left.constants.contains(&own.declaration)) {
+            // One without places is what it was, however it's written.
+            let has_places = self.places.iter().any(|place| {
+                place.declaration == own.declaration && !left.places.contains_key(&place.number)
+            });
+            if has_places {
+                pieces.push(Piece::Other(own.behind, own.behind, "._now (_ : Unit)"));
+                pieces.push(Piece::Other(own.to, own.to, &own.now));
+            }
+        }
         // The outer one first, and of a place and a proof with the same words the place.
         pieces.sort_by_key(|own| (own.from(), std::cmp::Reverse(own.to()), matches!(own, Piece::Other(..))));
         let mut stands = Stands::default();
@@ -322,7 +380,9 @@ impl Module {
         let mut at = from;
         let mut rest = pieces;
         while let Some((piece, others)) = rest.split_first() {
-            let count = others.iter().take_while(|own| own.from() < piece.to()).count();
+            // One without words stands beside what begins or ends there.
+            let is_within = |own: &&Piece<'_>| own.from() < piece.to() && own.to() <= piece.to();
+            let count = others.iter().take_while(is_within).count();
             let (within, behind) = others.split_at(count);
             rest = behind;
             out.push_str(&self.text[at..piece.from()]);
@@ -618,6 +678,66 @@ mod tests {
         assert_eq!(
             [with(0), with(3), with(9), with(11)],
             ["Except.ok 5", "Except.error \"small\"", "Except.ok 0", "Except.ok 0"]
+        );
+    }
+
+    /// spec 004 FR13: a value that a program works out while it starts, whatever it's asked, is worked out in the copy when somebody needs it, so that only these runs come to its places. For the kernel and for a type it's the same value, and one that has
+    /// an attribute about how it runs, or is one of several, stays as it is.
+    #[test]
+    fn a_value_is_reached_by_who_needs_it() {
+        let tried = Tried::of(
+            "values",
+            "structure Rules where\n  least : Nat := 3\n  most : Nat\n\
+             def Rules.first : Rules where\n  most := 7\n\
+             abbrev Rules.second : Rules := { Rules.first with least := 1 }\n\
+             private def table : Array Nat := #[2, 4]\n\
+             @[noinline] def slow : Nat := 5\n\
+             theorem is : Rules.second.most = 7 := rfl\n\
+             def ask (what : Nat) : Nat := match what with\n  | 0 => Rules.first.least\n  | 1 => Rules.second.most\n  | 2 => table[1]!\n  | _ => slow\n",
+        );
+        let copy = tried.found.copy("One", &Left::default()).unwrap();
+        assert_eq!(tried.errors(&copy), []);
+        assert!(copy.contains("def Rules.first._now (_ : Unit) : Rules where"), "{copy}");
+        assert!(
+            copy.contains("\n@[macro_inline] private def table : Array Nat := table._now ()\n"),
+            "{copy}"
+        );
+        assert!(copy.contains("@[noinline] def slow : Nat := (if Mutate.at"), "{copy}");
+        let number = |name: &str| {
+            let all = tried.found.mutations(&Left::default());
+            all.iter().find(|own| own.name() == name).unwrap_or_else(|| panic!("{name}: {all:#?}")).number
+        };
+        let reached = |what: usize| {
+            let file = tried.directory.join(format!("reached-{what}"));
+            let more = format!(
+                "\ndef main : IO Unit := do\n  IO.FS.writeFile \"{0}\" \"\"\n  IO.println (ask {what})\n",
+                file.display()
+            );
+            assert!(!tried.printed(&Left::default(), 0, &more).is_empty());
+            let path = tried.directory.join("Run.lean");
+            let mut command =
+                tried.toolchain.on(&tried.repo, &tried.toolchain.program("lean"), &tried.directory);
+            command.current_dir(&tried.directory).arg("--run").arg(&path).env("LEAN_WEB_REACHED", &file);
+            assert!(command.output().unwrap().status.success());
+            let text = std::fs::read_to_string(&file).unwrap();
+            text.lines().map(|line| line.parse::<u32>().unwrap()).collect::<BTreeSet<_>>()
+        };
+        let [first, second, third] = [reached(0), reached(1), reached(2)];
+        assert!(
+            first.contains(&number("Rules.first neighbor/1"))
+                && !first.contains(&number("Rules.second neighbor/1"))
+        );
+        assert!(second.contains(&number("Rules.first neighbor/1")));
+        assert!(
+            third.contains(&number("table neighbor/1")) && !third.contains(&number("Rules.first neighbor/1"))
+        );
+        // Left as it is, it has its places all the same.
+        let left = Left { constants: BTreeSet::from(["table".to_string()]), ..Left::default() };
+        let copy = tried.found.copy("One", &left).unwrap();
+        assert!(copy.contains("private def table : Array Nat := #[(if Mutate.at"), "{copy}");
+        assert_eq!(
+            tried.found.values(&["ask".to_string()], &left).into_iter().collect::<Vec<_>>(),
+            ["Rules.first", "Rules.second"]
         );
     }
 

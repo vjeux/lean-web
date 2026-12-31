@@ -9,11 +9,13 @@ use std::ffi::OsString;
 use std::fs::File;
 use std::io::{BufRead as _, BufReader, Write as _};
 use std::os::unix::process::CommandExt as _;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode, Stdio};
 
 use anyhow::{Context as _, Result};
 use conformance::mutations::Kept;
+
+use crate::repo::Repo;
 
 /// What it is told: where to write, and what it stands for.
 pub const KEEP: &str = "LEAN_WEB_KEEP";
@@ -33,6 +35,23 @@ pub fn in_its_place() -> Option<Result<ExitCode>> {
         Some(file) => help(Path::new(&file)),
         None => stand(Path::new(&directory)),
     })
+}
+
+/// A copy of this program that stays: cargo puts a new one in its place when somebody builds it meanwhile, and a comparison starts the runner again and again.
+pub fn of_itself(repo: &Repo) -> Result<PathBuf> {
+    let place = repo.path("target/mutate/in-its-place");
+    // The system still has the one that runs, also when its file is gone.
+    let running = Path::new("/proc/self/exe");
+    let own = if running.exists() {
+        running.into()
+    } else {
+        std::env::current_exe().context("where this program is")?
+    };
+    let new = place.with_extension(std::process::id().to_string());
+    std::fs::create_dir_all(place.parent().context("a file is in a directory")?)?;
+    std::fs::copy(&own, &new).with_context(|| format!("copying {}", own.display()))?;
+    std::fs::rename(&new, &place).with_context(|| format!("creating {}", place.display()))?;
+    Ok(place)
 }
 
 /// Start both helpers, and become the runner.

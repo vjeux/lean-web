@@ -178,7 +178,7 @@ impl OwnComparison {
     pub fn keep(&self, repo: &Repo, set: &str, options: &[&str], directory: &Path) -> Result<Verdict> {
         empty(directory)?;
         let runner = repo.path(".lake/build/bin").join(&self.entry.runner);
-        let own = std::env::current_exe().context("where this program is")?;
+        let own = keep::of_itself(repo)?;
         let told = [(keep::KEEP, directory.as_os_str()), (keep::KEPT, runner.as_os_str())];
         self.compare(repo, set, options, &own, &told)
     }

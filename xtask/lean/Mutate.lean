@@ -14,6 +14,8 @@ and `\\` stand for what they say. `<from>` and `<to>` are bytes of the file.
 * `other  <module>  <from>  <to>  <now>`: a proof, and what stands there in the copy.
 * `declared  <module>  <declaration>  <from>  <to>  <block>  <from>  <to>  <what it uses>`: a declaration, the byte where the `mutual` or the command begins that it is in, where it says that it ends, or can say so, and 0 twice where it can't, and the names of what it uses
   of these modules, with `;` between them.
+* `constant  <module>  <declaration>  <behind its name>  <behind the command>  <its name>  <words in front of its name>  <its type>`: a declaration that the compiler takes for a value and no function. A program works it out while it starts, whatever it is asked, unless it
+  is made a function that whoever needs it calls: with `_now (_ : Unit)` behind its name, and behind the command `<words> <its name> <its type> := <its name>_now ()`.
 * `not-parsed  <module>  <why>`
 
 The kinds, each with what it is made of:
@@ -320,6 +322,33 @@ def endsAt (body : Syntax) : Option (Nat × Nat) := do
   let (_, stop) ← rangeOf suffix <|> (parts[at_ - 1]? >>= rangeOf)
   return (stop, stop)
 
+/-- A value that a program works out while it starts, with what makes it one that is worked out when somebody needs it: the byte behind its name, the name, the words in front of that in the second definition, and its type. An attribute that says how it runs or
+that it can be a pattern has to stay with the name, so that such a one stays as it is. -/
+def constantOf (source : String) (command : Syntax) : Option (Nat × String × String × String) := do
+  let (modifiers, declaration) := (command[0], command[1])
+  let isShort := declaration.getKind == ``Lean.Parser.Command.abbrev
+  guard (declaration.getKind == ``Lean.Parser.Command.definition || isShort)
+  let words (stx : Syntax) : String := (rangeOf stx).elim "" fun (start, stop) => textOf source start stop
+  let attributes := words modifiers[1]
+  guard (!["implemented_by", "extern", "export", "init", "macro_inline", "match_pattern", "noinline"].any fun own => (attributes.splitOn own).length > 1)
+  let id := declaration[1]
+  guard (id[1].getNumArgs == 0 && declaration[2][0].getNumArgs == 0)
+  let (_, stop) ← rangeOf id[0]
+  let own := words id[0]
+  guard (!own.endsWith "»")
+  let front := " ".intercalate (["@[macro_inline" ++ (if isShort then ", reducible]" else "]"), words modifiers[2], words modifiers[3], "def"].filter (!·.isEmpty))
+  return (stop, own, front, words declaration[2][1])
+
+/-- Whether a declaration is a value that runs, and not a function, a type, a proof or something that is one or the other of these by a name. -/
+def isValue (env : Environment) (own : ConstantInfo) : IO Bool := do
+  let look : MetaM Bool := do
+    let type ← Meta.whnf own.type
+    return !type.isForall && !type.isSort && !(← Meta.isProp type) && !(← Meta.isClass? own.type).isSome
+  let context : Core.Context := { fileName := "", fileMap := default, maxHeartbeats := 0 }
+  match ← ((look.run' : CoreM Bool).run' context { env }).toBaseIO with
+  | .ok isSo => return isSo
+  | .error _ => return false
+
 /-- What would break a line or a field. -/
 def escaped (text : String) : String :=
   text.foldl (init := "") fun out c => match c with
@@ -360,8 +389,8 @@ def run (env : Environment) (here : NameSet) (file : File) (first : Nat) : IO Na
       | .error _ => pure ()
     -- What stands in a `mutual`, too.
     let block := ((rangeOf command).map (·.1)).getD 0
-    let own := if command.getKind == ``Lean.Parser.Command.mutual then command[1].getArgs else #[declares command]
-    for command in own do
+    let all := if command.getKind == ``Lean.Parser.Command.mutual then command[1].getArgs else #[declares command]
+    for command in all do
       let start := input.fileMap.toPosition ((command.getPos?).getD 0)
       let named := names.get? (start.line, start.column)
       if let (some name, some (start, stop)) := (named, rangeOf command) then
@@ -370,6 +399,9 @@ def run (env : Environment) (here : NameSet) (file : File) (first : Nat) : IO Na
             own != name && (env.getModuleIdxFor? own).any fun index => env.header.moduleNames[index.toNat]?.any here.contains
           let (from_, to) := ((defined command) >>= endsAt).getD (0, 0)
           IO.println s!"declared\t{file.module}\t{privateToUserName name}\t{start}\t{stop}\t{block}\t{from_}\t{to}\t{";".intercalate (uses.map fun own => (privateToUserName own).toString)}"
+          if all.size == 1 && (← isValue env own) then
+            if let some (behind, own, front, type) := constantOf source command then
+              IO.println s!"constant\t{file.module}\t{privateToUserName name}\t{behind}\t{stop}\t{escaped own}\t{escaped front}\t{escaped type}"
       if let some (start, stop) := provedBy command >>= rangeOf then
         found := { found with others := found.others.push { start, stop, now := ":= by sorry" } }
       if file.hasPlaces && command[1].getKind == ``Lean.Parser.Command.structure then
