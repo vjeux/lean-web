@@ -52,7 +52,7 @@ def documents_are_found_their_way_through : Bool :=
             ("Dest", .array [.reference 3 0, name "Fit"])],
         .dictionary [("Title", text "Two"), ("Parent", .reference 10 0), ("Prev", .reference 11 0),
           ("A", .dictionary [("S", name "GoTo"), ("D", text "two")])]]
-    let items := file.outline
+    let items ← file.outline.toOption
     let index (goal : Object) : Option Nat :=
       (GoTo.read? file goal).toOption.join.bind fun goTo => (goTo.pageIndex? file).toOption.join
     let goals := items.map fun item => match item with
@@ -64,6 +64,31 @@ def documents_are_found_their_way_through : Bool :=
   found == some ([("One", some 0, none), ("Two", none, some 1)], some 1, ["i", "A-7"], none)
 
 #guard documents_are_found_their_way_through
+
+/-- A document with so many bookmarks in a row, the last one of which names what is given, and the entry of its catalog that is given. -/
+def inARow? (key : String) (count : Nat) (last : Dictionary) (catalog : Dictionary) : Option File :=
+  file? catalog [] ((List.range count).map fun i => .dictionary ([("Title", text s!"{i}")]
+    ++ if i + 1 < count then [(key, .reference (11 + i) 0)] else last))
+
+/-- spec 070 FR15, FR16: a list of bookmarks or of folders has all of its items, however many there are, and one that leads in a circle ends with the number of an object;
+so do things that are in themselves. A thread is a ring, and all of its beads are there. -/
+def lists_are_whole : Bool :=
+  let outline (count : Nat) (last : Dictionary) : Except Stop (List OutlineItem) := match inARow? "Next" count last [("Outlines", .dictionary [("First", .reference 10 0)])] with
+    | some file => file.outline
+    | none => .ok []
+  let size {α : Type} : Except Stop (List α) → Nat ⊕ Stop | .ok all => .inl all.length | .error stop => .inr stop
+  let circle (number : Nat) : Nat ⊕ Stop := .inr (.wrong (noNode (some (number, 0))))
+  let beads (count : Nat) (last : Dictionary) : List Nat ⊕ Fault := match inARow? "N" count last [("Threads", .array [.dictionary [("F", .reference 10 0)]])] with
+    | some file => match file.articles with | .ok all => .inl (all.map (·.beads.length)) | .error fault => .inr fault
+    | none => .inl []
+  let folders (last : Dictionary) := match inARow? "Next" 1500 last [("Collection", .dictionary [("Folders", .dictionary [("ID", .integer 0), ("Child", .reference 10 0)])])] with
+    | some file => (Collection.read? file).map fun one => ((one.bind (·.root)).map fun folder => (Collection.folderIds folder)).getD []
+    | none => .ok []
+  size (outline 1500 []) = .inl 1500 && size (outline 20 [("Next", .reference 12 0)]) = circle 12 && size (outline 20 [("First", .reference 29 0)]) = circle 29
+    && size (folders []) = .inl 1501 && size (folders [("Child", .reference 15 0)]) = circle 1509
+    && beads 1500 [("N", .reference 10 0)] = .inl [1500] && beads 5 [("N", .reference 11 0)] = .inr (noNode (some (11, 0)))
+
+#guard lists_are_whole
 
 /-! ## Metadata, identifiers and piece information (14.3 to 14.5) -/
 
@@ -233,7 +258,7 @@ def forms_have_fields : Bool :=
         .dictionary [("Type", name "Annot"), ("Subtype", name "Widget"), ("Rect", integers [0, 20, 10, 30]), ("Parent", .reference 10 0),
           ("T", text "name"), ("V", text "Ada"), ("DV", text "Eve")],
         .stream [("Type", name "XObject"), ("Subtype", name "Form"), ("BBox", integers [0, 0, 10, 10])] .empty]
-    let form ← file.form?
+    let form ← (← file.form?.toOption)
     let place := file.place
     let shown (form : Form) := form.fields.map fun field => (field.name, field.type place, match field.type place with
       | "Tx" => ((field.text? place).toOption.join).getD ""

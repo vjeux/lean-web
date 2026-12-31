@@ -204,20 +204,23 @@ def update? (bytes : ByteArray) (before : File) (changed : List (Nat × Object))
     | some (.free next _) => next
     | _ => 0
   -- A number that is used again is no longer in the list.
-  let rest := following known (known.size + 1) head
+  let rest := following known head
   let free := (0, 65535) :: gone.map (fun number => (number, min 65535 (generation number + 1)))
     ++ rest.filter fun (number, _) => !(changed.any (·.1 = number))
   let own := changed.map (·.1) ++ gone
   let count := max (size own) (((before.trailer.lookup "Size").bind Object.natural?).getD 1)
   draft.withTable? free (set (before.trailer.filter (·.1 != "XRefStm")) (trailer ++ [("Size", .integer count), ("Prev", .integer last)]))
 where
-  /-- The free numbers from one on, each with its generation. -/
-  following (known : Locations) : (fuel number : Nat) → List (Nat × Nat)
-    | 0, _ | _, 0 => []
-    | fuel + 1, number =>
-      match known[number]? with
-      | some (.free next generation) => (number, generation) :: following known fuel next
+  /-- The free numbers from one on, each with its generation and once, also where a file has them in a circle. -/
+  following (left : Locations) (number : Nat) : List (Nat × Nat) :=
+    if number = 0 then []
+    else if is : left.contains number then
+      have := size_erase_lt is
+      match left[number]? with
+      | some (.free next generation) => (number, generation) :: following (left.erase number) next
       | _ => []
+    else []
+  termination_by left.size
 
 /-! ## Objects and sections in streams (7.5.7, 7.5.8) -/
 

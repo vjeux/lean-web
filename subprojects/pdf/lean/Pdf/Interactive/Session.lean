@@ -113,7 +113,7 @@ inductive Effect where
 scripts that compute further values then, in their order (table 224, 0x5ac81e6b; 12.6.3, 0x07099a0c). -/
 def withForm (session : Session) (viewer : Viewer) (form : Form) : Except Stop (Session × List Effect) := do
   let limits := viewer.reading.limits
-  let before := ((session.file.form? limits).map (·.fields)).getD []
+  let before := ((← session.file.form? limits).map (·.fields)).getD []
   let isChanged (field : Field) : Bool := match before.find? (·.name == field.name) with
     | some own => own.value? session.file.place != field.value? session.file.place
     | none => true
@@ -135,7 +135,7 @@ def withData (session : Session) (viewer : Viewer) (bytes : ByteArray) : Except 
   let script (text : String) : Effect := .other (.script text)
   let (data, file) ← read.broughtInto session.file viewer.find limits
   let session := { session with file }
-  let (session, calculations) ← match file.form? limits with
+  let (session, calculations) ← match ← file.form? limits with
     | some form => session.withForm viewer (data.importedIntoForm file.place form)
     | none => pure (session, [])
   return (session, scripts.forDocument.map (script ·.2) ++ (scripts.before.map script).toList ++ calculations
@@ -163,7 +163,7 @@ def does (session : Session) (viewer : Viewer) (click : Option (Annotation × Po
   | .named name => return (((Action.pageAfter? name session.page (← file.pages).length).elim session session.turnedTo), [])
   -- 12.6.4.7, 0xd9cf4fca; table 209: 0xab871a43, 0xe3e86dfe, 0x45817ccb, 0x1308d7ec, 0xe8c1d444
   | .article none article bead =>
-    let some article := Action.articleOf? place file.articles article | return (session, [])
+    let some article := Action.articleOf? place (← file.articles) article | return (session, [])
     let own := match place.follow bead with
       | .integer n => if 0 ≤ n then article.beads[n.toNat]? else none
       | _ => article.beads.find? fun one => place.identifier? bead = some one.identifier
@@ -177,7 +177,7 @@ def does (session : Session) (viewer : Viewer) (click : Option (Annotation × Po
     return (session, [.uri file.baseUri? (Action.uriAt uri isMap (click.map fun (annotation, p) => (annotation.area, p)))])
   -- 12.6.4.11, 0xe106bd5d; table 214: 0x48eb9e53, 0x0b6b6d77, 0x947af4ff
   | .hide targets isHidden =>
-    let form := file.form? limits
+    let form ← file.form? limits
     let all := targets.flatMap fun
       | .inl identifier => [identifier]
       | .inr name => match form with
@@ -193,10 +193,10 @@ def does (session : Session) (viewer : Viewer) (click : Option (Annotation × Po
     let switched := after.filter fun (group, isOn) => states.any (·.1 = group) || before.lookup group != some isOn
     return ({ session with byHand := switched ++ session.byHand.filter fun (group, _) => (switched.lookup group).isNone }, [])
   | .resetForm entries =>
-    let some form := file.form? limits | return (session, [])
+    let some form ← file.form? limits | return (session, [])
     return ← session.withForm viewer (form.reset place entries)
   | .submitForm entries =>
-    let some form := file.form? limits | return (session, [])
+    let some form ← file.form? limits | return (session, [])
     return (session, [.submit (← form.submission place entries (click.map fun (annotation, p) => (annotation.area, p)) limits)])
   | .importData other =>
     let data ← match other.embedded, other.target with
@@ -302,7 +302,7 @@ def clicked (session : Session) (viewer : Viewer) (p : Point) : Except Stop (Ses
   let some annotation ← session.hit? viewer p | return (session, [])
   let place := session.file.place
   let limits := viewer.reading.limits
-  let field := (session.file.form? limits).bind fun form => (form.fields.findSome? fun field =>
+  let field := (← session.file.form? limits).bind fun form => (form.fields.findSome? fun field =>
     (field.widgets.findIdx? fun (identifier, _) => identifier.isSome && identifier = annotation.identifier).map ((form, field, ·)))
   let (session, scripts) ← match field with
     | some (form, field, which) =>

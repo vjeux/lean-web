@@ -199,7 +199,7 @@ abbrev Numbers := Std.TreeSet Nat
 43: 0x0b221ba6, 0x2cb08cd3, 0x19b44664, 0xfbaa91c7). Each of the two is a dictionary with the keys that such a specification has, which a
 resource with the name `EF` is not. In `RF` each of them has an array of names and files (7.11.4.2: 0x4a43239f, 0x54463d61). -/
 def embeddedFiles (place : Place) : Numbers :=
-  place.objects.foldl (init := {}) fun found _ object => inObject (object.size + 1) [object] found
+  place.objects.foldl (init := {}) fun found _ object => inObject [object] found
 where
   /-- What an entry of a file specification has for each of its names. -/
   below (entries : Dictionary) (key : String) : List Object :=
@@ -211,15 +211,15 @@ where
       match place.follow related with
       | .array items => items
       | _ => []
-  inObject : (fuel : Nat) → (rest : List Object) → Numbers → Numbers
-    | 0, _, found | _, [], found => found
-    | fuel + 1, object :: rest, found =>
-      match object with
-      | .array items => inObject fuel (items ++ rest) found
-      | .dictionary entries | .stream entries _ =>
-        let numbers := (files entries).filterMap fun file => file.reference?.map (·.1)
-        inObject fuel (entries.map (·.2) ++ rest) (numbers.foldl (·.insert ·) found)
-      | _ => inObject fuel rest found
+  inObject (waiting : List Object) (found : Numbers) : Numbers := match waiting with
+    | [] => found
+    | object :: rest =>
+      let numbers := (files object.entries).filterMap fun file => file.reference?.map (·.1)
+      inObject (object.parts ++ rest) (numbers.foldl (·.insert ·) found)
+  termination_by Object.sizeOfItems waiting
+  decreasing_by rw [Object.sizeOfItems_append, Object.sizeOfItems, Object.size_of_parts object]; omega
+
+
 
 /-- The data of all streams without their encryption. -/
 def withoutEncryption (place : Place) (security : Security) : Objects × List Fault :=

@@ -388,7 +388,6 @@ end Linearized
 first page (F.3.7: 0xcb0ecdf6, 0x95ab7a06, 0x9c80321f), and what may be in no object stream (F.3.1: 0x479ddf69, 0x10427be3): the parameters,
 the catalog and the pages. -/
 def File.linearizationProblems (file : File) (parameters : Linearized.Parameters) : Except Fault (List String) := do
-  let place := file.place
   let numbers := file.objects.toList.map (·.1)
   let first := file.sections.head?
   let main := file.sections[1]?
@@ -410,15 +409,13 @@ def File.linearizationProblems (file : File) (parameters : Linearized.Parameters
         || (page.entries.lookup "MediaBox").isNone)
     ++ say "F.3.7: index" (pages.findIdx? (·.identifier = (parameters.firstPage, 0)) != some parameters.firstIndex)
     ++ say "F.3.3: references" (file.objects.toList.any fun (_, object) =>
-      (referencesIn place.objects.size [object]).contains (parameters.number, 0))
+      (referencesIn [object]).contains (parameters.number, 0))
 where
   /-- All references in some objects. -/
-  referencesIn : (fuel : Nat) → List Object → List (Nat × Nat)
-    | 0, _ | _, [] => []
-    | fuel + 1, object :: rest => match object with
-      | .reference number generation => (number, generation) :: referencesIn fuel rest
-      | .array items => referencesIn fuel (items ++ rest)
-      | .dictionary entries | .stream entries _ => referencesIn fuel (entries.map (·.2) ++ rest)
-      | _ => referencesIn fuel rest
+  referencesIn (waiting : List Object) : List (Nat × Nat) := match waiting with
+    | [] => []
+    | object :: rest => object.reference?.toList ++ referencesIn (object.parts ++ rest)
+  termination_by Object.sizeOfItems waiting
+  decreasing_by rw [Object.sizeOfItems_append, Object.sizeOfItems, Object.size_of_parts object]; omega
 
 end Pdf

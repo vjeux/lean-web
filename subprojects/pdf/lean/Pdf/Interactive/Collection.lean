@@ -84,22 +84,23 @@ structure Collection where
 
 namespace Collection
 
-/-- The folders from one on. -/
-def foldersFrom (place : Place) : (fuel : Nat) → Option Object → List Folder
-  | 0, _ => []
-  | fuel + 1, object => match object.map place.follow with
-    | some (.dictionary entries) =>
-      let get := Gen.Folder.get place entries
-      let id := match get Gen.Folder.ID with | some (.integer n) => n | _ => 0
-      .mk id ((textOf? (get Gen.Folder.Name)).getD "") entries (foldersFrom place fuel (place.find? entries "Child"))
-          :: foldersFrom place fuel (place.find? entries "Next")
-    | _ => []
+/-- The folders of the lists that begin with some, each with those in it (table 159, `Child` and `Next`). -/
+def foldersFrom (place : Place) (limits : Limits) (first : Option Object) : Except Stop (List Folder) := do
+  let list (first : Option Object) : Except Fault (List (Unit × Object)) :=
+    return (← place.chain (fun _ => some "Next") first).map ((), ·)
+  let step (_ : Unit) (object : Object) : Except Stop (Step Unit Folder) := do
+    let entries := (place.follow object).entries
+    let get := Gen.Folder.get place entries
+    let id := match get Gen.Folder.ID with | some (.integer n) => n | _ => 0
+    return .around (← list (place.find? entries "Child")) (.mk id ((textOf? (get Gen.Folder.Name)).getD "") entries)
+  place.nested limits "folders" .copied step (← list first)
 
 /-- The collection of a document. `known` says which layouts a viewer can show, of which the first in the list is taken (12.3.6, 0x49961f8a;
 table 160, 0xfa460c40). -/
-def read? (file : File) (known : String → Bool := fun _ => false) : Option Collection := do
+def read? (file : File) (known : String → Bool := fun _ => false) (limits : Limits := {}) : Except Stop (Option Collection) := do
   let place := file.place
-  let entries := (← Gen.Catalog.get place file.catalog Gen.Catalog.Collection).entries
+  let some own := Gen.Catalog.get place file.catalog Gen.Catalog.Collection | return none
+  let entries := own.entries
   let get := Gen.Collection.get place entries
   let columns := (((get Gen.Collection.Schema).map Object.entries).getD []).filterMap fun (key, object) =>
     if key == "Type" then none
@@ -143,13 +144,13 @@ def read? (file : File) (known : String → Bool := fun _ => false) : Option Col
       | _, _ => ranges rest
     | _ => []
   let root := ((place.find? entries "Folders").map fun object => (place.follow object).entries).getD []
-  return {
+  return some {
     columns := columns.mergeSort fun a b => a.order ≤ b.order, first := match get Gen.Collection.D with
       | some (.string name) => some name
       | _ => none, view
     -- 0xd084ad8d, 0xa58798c9
     sort := keys.mapIdx fun i key => (key, (ascending[i]?).getD true)
-    root := (foldersFrom place (file.objects.size + 1) (place.find? entries "Folders")).head?
+    root := (← foldersFrom place limits (place.find? entries "Folders")).head?
     split :=
       (direction, if direction == "N" then none else (Gen.CollectionSplit.get place split Gen.CollectionSplit.Position).bind Object.number?)
     colors := {
@@ -256,14 +257,24 @@ def isSameName (db : Unicode.Database) (a b : String) : Bool :=
   let folded (s : String) := db.toCasefold (s.toList.map Char.toNat)
   folded a == folded b
 
+mutual
+
+/-- The numbers of a folder and of all in it. -/
+def folderIds : Folder → List Int
+  | .mk id _ _ kids => id :: folderIdsOf kids
+
+def folderIdsOf : List Folder → List Int
+  | [] => []
+  | one :: rest => folderIds one ++ folderIdsOf rest
+
+end
+
 /-- The files of a collection, each with its folder: 0 for those that name none, or one that is not there (0x225b23ba). Without folders it
 is one list (0x1abd190e). -/
 def filesOf (collection : Collection) (files : List (ByteArray × FileSpecification)) : List (Int × String × FileSpecification) :=
-  let rec ids : (fuel : Nat) → List Folder → List Int
-    | 0, _ | _, [] => []
-    | fuel + 1, .mk id _ _ kids :: rest => id :: (ids fuel kids ++ ids fuel rest)
+
   let root := match collection.root with | some (.mk id _ _ _) => id | none => 0
-  let known := match collection.root with | some folder => ids 100000 [folder] | none => []
+  let known := match collection.root with | some folder => folderIds folder | none => []
   files.map fun (name, file) =>
     let (folder, own) := folderOf (textOf name)
     match folder with

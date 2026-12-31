@@ -246,7 +246,7 @@ def markedText? (place : Place) (bytes : ByteArray) (limits : Limits) : (fuel po
 the appearance that a widget has, the text and the resources that it needs, and for one without any the whole form. The buttons have their
 states already, and those of them that look as their values say keep their appearances. -/
 def File.withLooks (file : File) (context : Context) (isChanged : Field → Bool) : Except Stop File := do
-  let some form := file.form? context.limits | return file
+  let some form ← file.form? context.limits | return file
   form.fields.foldlM (init := file) fun file field => do
     if !isChanged field || field.type file.place == "Btn" then return file
     field.widgets.foldlM (init := file) fun file (identifier, widget) => do

@@ -290,14 +290,13 @@ def negative_byterange_and_out_of_range_docmdp : Bool :=
 
 /-- What is different in a later revision of a document (12.8.2.2.2, 0x85f0fc72), object by object. The value of a field and what it looks
 like are one change; a new signature field with its value is a signing. -/
-def changes (before after : File) (limits : Limits := {}) : List Change :=
-  let (old, new) := (before.place, after.place)
-  let fieldOf (file : File) : List (Nat × Nat × String × String) := match file.form? limits with
+def changes (before after : File) (limits : Limits := {}) : Except Stop (List Change) := do
+  let new := after.place
+  let fields : List (Nat × Nat × String × String) := match ← after.form? limits with
     | some form => form.fields.flatMap fun field =>
-        let type := field.type file.place
+        let type := field.type after.place
         (field.identifier.toList ++ field.widgets.filterMap (·.1)).map fun (number, generation) => (number, generation, field.name, type)
     | none => []
-  let fields := fieldOf after
   let ofForm := (Gen.Catalog.get new after.catalog Gen.Catalog.AcroForm).isSome
   let changed := after.objects.foldl (init := ([] : List ((Nat × Nat) × Object))) fun all key object =>
     match (before.objects[key]? : Option Object) with
@@ -328,8 +327,7 @@ def changes (before after : File) (limits : Limits := {}) : List Change :=
       -- An appearance or data that did not exist before: what refers to it says what it is.
       | _, .stream .. => if isNew then none else some .other
       | _, _ => if isNew && ofForm then none else some .other
-  let _ := old
-  (changed.filterMap one).eraseDups ++ if isGone then [.other] else []
+  return (changed.filterMap one).eraseDups ++ if isGone then [.other] else []
 
 /-- Whether a rule stands there that nobody knows, and that has to be known for a verdict: with 1 for `V` (table 255: 0x480abd2a,
 0x19b8ecd4). -/
@@ -443,9 +441,9 @@ deriving Repr, DecidableEq, Inhabited
 
 /-- The signatures of a document with the fields that they are in, in the order in which they were made (table 255: 0xee9858d8,
 0x3e3399a0). -/
-def _root_.Pdf.File.signatures (file : File) (limits : Limits := {}) : List (Option Field × Role × Signature) :=
+def _root_.Pdf.File.signatures (file : File) (limits : Limits := {}) : Except Stop (List (Option Field × Role × Signature)) := do
   let place := file.place
-  let inFields : List (Field × Signature) := match file.form? limits with
+  let inFields : List (Field × Signature) := match ← file.form? limits with
     | some form => form.fields.filterMap fun (field : Field) => if field.type place == "Sig" then
       (field.value? place).map fun value => (field, Signature.read place value.entries) else none
     | none => []
@@ -455,7 +453,7 @@ def _root_.Pdf.File.signatures (file : File) (limits : Limits := {}) : List (Opt
     if signature.format = some .timestamp || nameIn ((place.find? signature.entries "Type").map place.follow) == "DocTimeStamp" then
       .documentTime
     else if (signature.rules place).any fun | .document _ => true | _ => false then .certification else .approval
-  (inFields.mergeSort fun a b => a.2.revisionEnd ≤ b.2.revisionEnd).map (fun (field, signature) => (some field, role signature, signature))
+  return (inFields.mergeSort fun a b => a.2.revisionEnd ≤ b.2.revisionEnd).map (fun (field, signature) => (some field, role signature, signature))
       ++ (rights.map fun signature => (none, .usageRights, signature)).toList
 
 /-- What the document allows to whoever has it open (12.8.6: 0xa241474a, 0x8714b9c1, 0xa3715dcd; table 29: 0x6d0c89ca, 0x15fd142b; table

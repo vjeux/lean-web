@@ -192,6 +192,37 @@ def entries : Object → Dictionary
   | .dictionary entries | .stream entries _ => entries
   | _ => []
 
+/-- The objects that stand in an object itself: those of an array, and the values of a dictionary. A walk over an object with all that is in it goes
+on with these, and has less before it each time. -/
+def parts : Object → List Object
+  | .array items => items
+  | object => object.entries.map (·.2)
+
+theorem sizeOfItems_append (first second : List Object) : sizeOfItems (first ++ second) = sizeOfItems first + sizeOfItems second := by
+  induction first with
+  | nil => simp [sizeOfItems]
+  | cons one rest again => simp only [List.cons_append, sizeOfItems, again]; omega
+
+theorem sizeOfItems_values (entries : Dictionary) : sizeOfItems (entries.map (·.2)) = sizeOfEntries entries := by
+  induction entries with
+  | nil => rfl
+  | cons one rest again => simp only [List.map_cons, sizeOfItems, sizeOfEntries, again]
+
+theorem size_of_parts (object : Object) : object.size = sizeOfItems object.parts + 1 := by
+  cases object <;> simp [size, parts, entries, sizeOfItems_values, sizeOfItems]
+
+theorem size_of_lookup {entries : Dictionary} {key : String} {value : Object} (is : entries.lookup key = some value) :
+    value.size ≤ sizeOfEntries entries := by
+  induction entries with
+  | nil => simp at is
+  | cons one rest again =>
+    obtain ⟨own, object⟩ := one
+    rw [List.lookup_cons] at is
+    rw [sizeOfEntries]
+    split at is
+    · cases is; omega
+    · have := again is; omega
+
 end Object
 
 end Pdf

@@ -127,7 +127,7 @@ def Page.annotationMarks (page : Page) (file : File) (reading : Page.Reading) (m
   let along := if matrix.a = 0 then matrix.b else matrix.a
   let media := (page.mediaBox? file).getD box
   let canvas : Canvas := {
-    form := file.form? reading.limits, quarters := page.quarters file, zoom := if along < 0 then -along else along
+    form := ← file.form? reading.limits, quarters := page.quarters file, zoom := if along < 0 then -along else along
     isPrinting := reading.occasion = .print
     paper := match reading.occasion, paper with
       | .print, some paper => paper

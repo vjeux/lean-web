@@ -24,6 +24,9 @@ def data (entries : Dictionary) (others : List Object := []) (header : String :=
   s!"%FDF-{header}\n".toUTF8 ++ ⟨(one 1 (.dictionary ([("FDF", .dictionary entries)] ++ catalog))
     ++ (others.mapIdx fun i value => one (i + 2) value).flatten).toArray⟩ ++ "trailer\n<</Root 1 0 R>>\n".toUTF8
 
+/-- The form of a document that can be read. -/
+def ownForm? (file : File) : Option Form := (file.form?).toOption.join
+
 /-- A form with a text, a choice and a push button, each its own widget; and its document. -/
 def form? : Option File :=
   let field (type : String) (label : String) (more : Dictionary) : Object := .dictionary ([("Type", name "Annot"), ("Subtype", name "Widget"),
@@ -46,7 +49,7 @@ def data_go_into_their_fields : Bool :=
     let viewer : Viewer := { reading := DocumentTest.reading, width := 100, height := 100, unicode := Unicode.reference
                              decode := fun encoding bytes => if encoding == "Turned" then some (.ofList (textOf bytes).toList.reverse) else none }
     return (← ((({ file := ← form? } : Session).withData viewer (data entries others)).toOption)).1.file
-  let field (file : Option File) (label : String) : Option Field := do (← (← file).form?).field? label
+  let field (file : Option File) (label : String) : Option Field := do (← ownForm? (← file)).field? label
   let value (file : Option File) (label key : String) : Option Object := do (← field file label).entries.lookup key
   let widget (file : Option File) (label key : String) : Option Object := do
     let file ← file
@@ -174,7 +177,7 @@ def data_bring_new_pages : Bool :=
         DocumentTest.reading.limits.operators marks).toOption
     return (pages.length, points.mapM fun (x, y) =>
       (Render.pageAt { device := screen, place := file.place } [1, 1, 1] false none layers ⟨x, box.top - y⟩).toOption.filter fun _ => 0 < sheet.width)
-  let names (file : Option File) := (file.bind (·.form?)).map fun form => form.fields.map fun one => (one.name, textOf? (one.entries.lookup "V"))
+  let names (file : Option File) := (file.bind ownForm?).map fun form => form.fields.map fun one => (one.name, textOf? (one.entries.lookup "V"))
   let plain := after [template "one" [field]]
   let kept := after [template "one" [field, ("Rename", .boolean false)]]
   let elsewhere := after [.dictionary [("TRef", .dictionary [("Name", text "one"), ("F", text "o.pdf")])]] (file? [] []) fun _ => templates?
@@ -182,7 +185,7 @@ def data_bring_new_pages : Bool :=
   colors plain [(80, 40), (15, 18), (80, 49)] == some (3, some [[1, 0, 0], [0, 0, 1], [1, 0, 0]])
     && names plain == some [("Form.t", none), ("Form.u", none), ("c", none), ("P3.one_0.Form.t", some "a"), ("P3.one_0.c", none)]
     && names kept == some [("Form.t", some "a"), ("Form.u", none), ("c", none), ("Form.t", some "a"), ("c", none)]
-    && ((plain.bind (·.form?)).bind (·.field? "P3.one_0.c")).map (fun one => (one.widgets.length, one.entries.lookup "V")) == some (2, some (name "Off"))
+    && ((plain.bind ownForm?).bind (·.field? "P3.one_0.c")).map (fun one => (one.widgets.length, one.entries.lookup "V")) == some (2, some (name "Off"))
     && names elsewhere == some [("Form.t", none), ("c", none)] && colors elsewhere [(80, 40)] == some (3, some [[1, 0, 0]])
     && colors (after [template "one", template "two"]) [(25, 25), (75, 25), (75, 60)] == some (3, some [[0, 1, 0], [1, 0, 0], [1, 1, 1]])
     && colors (after [template "none"]) [] == some (2, some []) && (plain.bind (·.pages.toOption)).map (·.map (·.entries.lookup "TemplateInstantiated"))
@@ -224,7 +227,7 @@ def data_have_a_version_and_a_password : Bool :=
 /-- What a submit-form action with some flags sends, from the document with a form. -/
 def submitted? (flags : Int) (more : Dictionary := []) (extras : Fdf.Extras := {}) : Option (Submission × Option Fdf) := do
   let file ← form?
-  let submission ← ((← file.form?).submission file.place ([("S", name "SubmitForm"), ("F", text "u"), ("Flags", .integer flags)] ++ more)
+  let submission ← ((← ownForm? file).submission file.place ([("S", name "SubmitForm"), ("F", text "u"), ("Flags", .integer flags)] ++ more)
     (some (⟨10, 10, 30, 30⟩, ⟨15, 22⟩))).toOption
   return (submission, (Fdf.file? file.place submission extras).bind fun bytes => (Fdf.read bytes).toOption)
 
@@ -325,8 +328,8 @@ def signatures_say_what_their_tables_say : Bool :=
 def forms_say_what_their_signatures_need : Bool :=
   let file (flags : Int) : Option File := file? [("AcroForm", .dictionary [("SigFlags", .integer flags), ("Fields", .array [.dictionary [
     ("T", text "s"), ("FT", name "Sig"), ("Lock", .dictionary [("Action", name "All")])]])])] []
-  let said (flags : Int) := (file flags).bind fun file => file.form?.map (·.signatures file.place)
-  let signing := (file 0).bind fun file => (file.form?).bind fun form => (form.fields.head?).map (·.signing file.place)
+  let said (flags : Int) := (file flags).bind fun file => (ownForm? file).map (·.signatures file.place)
+  let signing := (file 0).bind fun file => (ownForm? file).bind fun form => (form.fields.head?).map (·.signing file.place)
   said 0 == some (false, false) && said 1 == some (true, false) && said 3 == some (true, true)
     && signing.map (fun (lock, seed) => (lock.isSome, seed.isSome)) == some (true, false)
 
@@ -432,7 +435,7 @@ def collections_have_colors_and_numbers : Bool :=
   let own := do
     let file ← file? [("Collection", .dictionary [("Colors", .dictionary [("Background", integers [1, 0, 2]), ("CardBorder", integers [0, 1])]),
       ("Folders", .dictionary [("ID", .integer 0), ("Name", text "r"), ("Free", integers [3, 5, 9, 7, 8, 8])])])] []
-    Collection.read? file
+    (Collection.read? file).toOption.join
   own.map (fun one => (one.colors.background, one.colors.card, one.colors.border)) == some (some [1, 0, 1], none, none)
     && own.map (·.free) == some [(3, 5), (8, 8)]
 

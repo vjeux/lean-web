@@ -65,15 +65,15 @@ def objectsFrom (bytes : ByteArray) (limits : Limits) : (fuel pos : Nat) → Obj
       else objectsFrom bytes limits fuel (behindLineEnd bytes (lineEnd bytes bytes.size pos)) objects
 
 /-- The fields at and below some of the tree (table 249, 0xec4cb572): one can be a dictionary by itself. -/
-def fieldsFrom (place : Place) (textOf : ByteArray → String) : (fuel : Nat) → (name : String) → List Object → List FdfField
-  | 0, _, _ | _, _, [] => []
-  | fuel + 1, name, object :: rest =>
+def fieldsFrom (place : Place) (textOf : ByteArray → String) (limits : Limits) (objects : List Object) : Except Stop (List FdfField) := do
+  let step (name : String) (object : Object) : Except Stop (Step String (List FdfField)) := .ok <|
     let entries := (place.follow object).entries
     let own := match (place.find? entries "T").map place.follow with | some (.string bytes) => textOf bytes | _ => ""
     let full := if name == "" then own else if own == "" then name else name ++ "." ++ own
     let kids := match (place.find? entries "Kids").map place.follow with | some (.array kids) => kids | _ => []
-    (if entries.any fun (key, _) => key != "T" && key != "Kids" then [{ name := full, entries }] else [])
-      ++ fieldsFrom place textOf fuel full kids ++ fieldsFrom place textOf fuel name rest
+    let one := if entries.any fun (key, _) => key != "T" && key != "Kids" then [{ name := full, entries }] else []
+    .around (kids.map (full, ·)) fun below => one ++ below.flatten
+  return (← place.nested limits "fields of a form" .copied step (objects.map ("", ·))).flatten
 
 /-- Read an FDF file (12.7.8.2.2, 0xef9a0b3f). `decode` has the encodings that `Encoding` can name, by their names. -/
 def read (bytes : ByteArray) (limits : Limits := {}) (decode : (encoding : String) → ByteArray → Option String := fun _ _ => none)
@@ -97,7 +97,7 @@ def read (bytes : ByteArray) (limits : Limits := {}) (decode : (encoding : Strin
   let text (bytes : ByteArray) : String :=
     let isMarked := bytes[0]? = some 0xfe && bytes[1]? = some 0xff
     if isMarked || isPlain then Pdf.textOf bytes else (decode encoding bytes).getD "\uFFFD"
-  return { version, place, entries, fields := fieldsFrom place text (min limits.data (bytes.size + 1)) "" roots, textOf := text }
+  return { version, place, entries, fields := ← fieldsFrom place text limits roots, textOf := text }
 
 /-- The key of an FDF file that is encrypted inside of another one (12.7.8.3.1: 0x40c540ab, 0xdceeac1b, 0xbd1c63c5; table 247): the first
 five bytes of a digest of the password, which is made as long as those of a PDF file. The rest is as for these, with RC4. -/
@@ -204,12 +204,12 @@ def importedIntoForm (fdf : Fdf) (place : Place) (form : Form) : Form :=
     | all => (all.foldl (fun field own => fdf.importedInto place own field) field).settled place }
 
 /-- The data with numbers that are free in a document, and the document with all of their objects: whatever they refer to goes with them. -/
-def within (fdf : Fdf) (file : File) (limits : Limits := {}) : Fdf × File :=
+def within (fdf : Fdf) (file : File) (limits : Limits := {}) : Except Stop (Fdf × File) := do
   let (own, others) := fdf.place.copied file.firstFree (.dictionary fdf.entries)
   let file := file.withObjects others
   let place := { file.place with version := fdf.version, isSo := fdf.place.isSo }
   let roots := match Gen.Fdf.get place own.entries Gen.Fdf.Fields with | some (.array items) => items | _ => []
-  ({ fdf with place, entries := own.entries, fields := fieldsFrom place fdf.textOf limits.data "" roots }, file)
+  return ({ fdf with place, entries := own.entries, fields := ← fieldsFrom place fdf.textOf limits roots }, file)
 
 /-- The types of annotations that such data can't have (table 246, 0xb0bd7012). -/
 def notInData : List String := ["Link", "Movie", "Widget", "PrinterMark", "Screen", "TrapNet"]
@@ -247,21 +247,21 @@ structure Template where
   fields : List FdfField
   renames : Bool
 
-def pages (fdf : Fdf) (limits : Limits := {}) : List (List Template) :=
+def pages (fdf : Fdf) (limits : Limits := {}) : Except Stop (List (List Template)) :=
   let place := fdf.place
-  let template (object : Object) : Option Template := do
+  let template (object : Object) : Except Stop (Option Template) := do
     let get := Gen.FdfTemplate.get place (place.follow object).entries
-    let reference := (← get Gen.FdfTemplate.TRef).entries
-    let .string name ← Gen.FdfNamedPageReference.get place reference Gen.FdfNamedPageReference.Name | none
+    let reference := ((get Gen.FdfTemplate.TRef).map Object.entries).getD []
+    let some (.string name) := Gen.FdfNamedPageReference.get place reference Gen.FdfNamedPageReference.Name | return none
     let roots := match get Gen.FdfTemplate.Fields with | some (.array items) => items | _ => []
-    return { file := (Gen.FdfNamedPageReference.get place reference Gen.FdfNamedPageReference.F).bind place.fileSpecification?, name
-             fields := fieldsFrom place fdf.textOf limits.data "" roots
-             renames := get Gen.FdfTemplate.Rename != some (.boolean false) }
+    return some { file := (Gen.FdfNamedPageReference.get place reference Gen.FdfNamedPageReference.F).bind place.fileSpecification?, name
+                  fields := ← fieldsFrom place fdf.textOf limits roots
+                  renames := get Gen.FdfTemplate.Rename != some (.boolean false) }
   match Gen.Fdf.get place fdf.entries Gen.Fdf.Pages with
-  | some (.array items) => items.map fun item => match Gen.FdfPage.get place (place.follow item).entries Gen.FdfPage.Templates with
-    | some (.array templates) => templates.filterMap template
-    | _ => []
-  | _ => []
+  | some (.array items) => items.mapM fun item => match Gen.FdfPage.get place (place.follow item).entries Gen.FdfPage.Templates with
+    | some (.array templates) => templates.filterMapM template
+    | _ => .ok []
+  | _ => .ok []
 
 /-- A name for a field that has one which is there already: with the number of the page, the template and one more number before it. -/
 def renamed (page : Nat) (template name : String) (taken : List String) : String :=

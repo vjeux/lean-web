@@ -61,11 +61,11 @@ def value? (field : Field) (place : Place) : Option Object := field.get place Ge
 def shownName (field : Field) (place : Place) : String := (textOf? (field.get place Gen.Field Gen.Field.TU)).getD field.name
 def mappingName (field : Field) (place : Place) : String := (textOf? (field.get place Gen.Field Gen.Field.TM)).getD field.name
 
-/-- The fields at and below an object of the tree (12.7.2). What has no `T` of its own below a field is a widget of that one (12.7.4.2,
-0x092dbcac). -/
-def readFrom (place : Place) : (fuel : Nat) → (name : String) → (above : List Dictionary) → List Object → List Field
-  | 0, _, _, _ | _, _, _, [] => []
-  | fuel + 1, name, above, object :: rest =>
+/-- The fields at and below some objects of the tree (12.7.2), each with the dictionaries above it. What has no `T` of its own below a field is a widget of that one
+(12.7.4.2, 0x092dbcac). -/
+def readFrom (place : Place) (limits : Limits) (above : List Dictionary) (objects : List Object) : Except Stop (List Field) := do
+  let step (around : String × List Dictionary) (object : Object) : Except Stop (Step (String × List Dictionary) (List Field)) := .ok <|
+    let (name, above) := around
     let entries := (place.follow object).entries
     let own := (textOf? ((place.find? entries "T").map place.follow)).getD ""
     let full := if name == "" then own else if own == "" then name else name ++ "." ++ own
@@ -74,11 +74,11 @@ def readFrom (place : Place) : (fuel : Nat) → (name : String) → (above : Lis
     let fields := kids.filter isField
     let widgets := (kids.filter (!isField ·)).map fun kid => (place.identifier? kid, (place.follow kid).entries)
     let isWidget := nameIn ((place.find? entries "Subtype").map place.follow) == "Widget"
-    let found : List Field := if fields.isEmpty then
-        [{ identifier := place.identifier? object, name := full, entries, above
-           widgets := if isWidget then [(place.identifier? object, entries)] else widgets }]
-      else readFrom place fuel full (entries :: above) fields
-    found ++ readFrom place fuel name above rest
+    if fields.isEmpty then
+      .single [{ identifier := place.identifier? object, name := full, entries, above
+                 widgets := if isWidget then [(place.identifier? object, entries)] else widgets }]
+    else .around (fields.map ((full, entries :: above), ·)) List.flatten
+  return (← place.nested limits "fields of a form" .copied step (objects.map (("", above), ·))).flatten
 
 end Field
 
@@ -101,13 +101,14 @@ def Form.signatures (form : Form) (place : Place) : Bool × Bool :=
   let bits := ((Gen.InteractiveForm.get place form.entries Gen.InteractiveForm.SigFlags).bind Object.flags?).getD 0
   (bits.testBit 0, bits.testBit 1)
 
-def File.form? (file : File) (limits : Limits := {}) : Option Form := do
+def File.form? (file : File) (limits : Limits := {}) : Except Stop (Option Form) := do
   let place := file.place
-  let entries := (← Gen.Catalog.get place file.catalog Gen.Catalog.AcroForm).entries
+  let some form := Gen.Catalog.get place file.catalog Gen.Catalog.AcroForm | return none
+  let entries := form.entries
   let roots := match Gen.InteractiveForm.get place entries Gen.InteractiveForm.Fields with | some (.array items) => items | _ => []
   -- `DA` and `Q` of the form hold for all fields, and nothing else of it does.
   let own := entries.filter fun (key, _) => key == "DA" || key == "Q"
-  return { entries, fields := Field.readFrom place (min limits.data (4 * file.objects.size + 4)) "" [own] roots }
+  return some { entries, fields := ← Field.readFrom place limits [own] roots }
 
 namespace Form
 

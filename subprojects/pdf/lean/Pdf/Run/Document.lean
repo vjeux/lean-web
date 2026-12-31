@@ -152,8 +152,9 @@ def measures (file : File) (page : Page) : Json :=
 /-! ## Forms and signatures (12.7, 12.8) -/
 
 def form (file : File) : Json := match file.form? limits with
-  | none => .null
-  | some form =>
+  | .error stop => ofStop stop
+  | .ok none => .null
+  | .ok (some form) =>
     let place := file.place
     .arr (form.fields.map fun field => .obj [("name", .str field.name), ("type", .str (field.type place)),
       ("value", orNull ofObject (field.value? place)), ("shown", .str (field.shownName place)),
@@ -162,8 +163,8 @@ def form (file : File) : Json := match file.form? limits with
       ("widgets", .num field.widgets.length)])
 
 /-- The signatures with what their format allows, and whether they are over all of a revision (12.8.1, 12.8.3; table 260). -/
-def signatures (file : File) : Json :=
-  .arr ((file.signatures limits).map fun (field, role, signature) =>
+def signatures (file : File) : Json := orStop .arr <|
+  (file.signatures limits).map (·.map fun (field, role, signature) =>
     let said := signature.statement file.place
     .obj [("field", orNull (fun field => .str field.name) field), ("role", .str (wordOf role)),
     ("format", orNull (fun format => .str (wordOf format)) signature.format),
@@ -276,7 +277,7 @@ def presented (file : File) (moves : List String) : Except Stop Json := do
 
 /-- What can be asked for of a whole document, and of one of its pages. -/
 def aboutFile : List (String × (File → Json)) :=
-  [("information", information), ("outline", fun file => .arr ((file.outline limits).map ofItem)),
+  [("information", information), ("outline", fun file => orStop (fun items => .arr (items.map ofItem)) (file.outline limits)),
     ("text", fun file => orStop (fun runs => .arr (runs.map ofRun)) (file.text { reading with program := (Program.forText · (cutsMaps := true)), hasImages := false })),
     ("structure", structure'), ("form", form),
     ("signatures", signatures), ("files", files)]

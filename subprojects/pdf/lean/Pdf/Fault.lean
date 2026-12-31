@@ -154,6 +154,9 @@ structure Limits where
   functions : Nat := 10000
   /-- How many operators a page can run across all of its content streams together. -/
   operators : Nat := 10000000
+  /-- How many things there can be that are in each other, such as the elements of a structure, beyond the number of objects that the file has: one that
+  stands at several places is there as often. -/
+  parts : Nat := 10000000
 deriving Repr, DecidableEq
 
 end Pdf

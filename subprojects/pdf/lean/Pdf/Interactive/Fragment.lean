@@ -191,7 +191,7 @@ def after (viewer : Viewer) : List Parameter → Session → Except Stop (Sessio
       | .element name =>
         let root := ((Gen.Catalog.get place file.catalog Gen.Catalog.StructTreeRoot).map Object.entries).getD []
         let element := (← place.namesIn root "IDTree").lookup name
-        let page := element.bind fun object => GoTo.pageOfElement? place limits.depth (place.follow object).entries
+        let page := (← element.mapM (GoTo.pageOfElement? place limits)).join
         pure (session.turnedTo ((page.bind fun page => pages.findIdx? (·.identifier = page)).getD 0), [])
       | .comment name =>
         -- It is one of the page that is selected here (RFC 8118, §3).

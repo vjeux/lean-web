@@ -2,6 +2,7 @@ import Pdf.Gen.Data.Interaction
 import Pdf.Gen.Interactive
 import Pdf.Gen.Interchange
 import Pdf.Graphics.Page
+import Pdf.Reach
 
 /-!
 # How a document is shown (ISO 32000-2, 12.2, 12.3.2 to 12.3.4 and 12.4)
@@ -213,36 +214,37 @@ def read? (file : File) (object : Object) (isStructure : Bool := false) : Except
   | _ => return none
 
 /-- The page of a structure element (12.3.2.3: 0xb8de0fa6, 0x85c10c6e, 0xebd4bf03, 0xb3d4e33f, 0x5cc23d91, 0x00bfb14c, 0xca161142): that of
-the first of its kids that is content or an object, however deep it is. -/
-def pageOfElement? (place : Place) : (depth : Nat) → (element : Dictionary) → Option (Nat × Nat)
-  | 0, _ => none
-  | depth + 1, element =>
-    let own := (place.find? element "Pg").bind place.identifier?
-    let kids := match (place.find? element "K").map place.follow with
-      | some (.array kids) => kids
-      | some kid => [kid]
-      | none => []
-    kids.findSome? fun kid => match place.follow kid with
-      | .integer _ => own
-      | .dictionary entries =>
-        let type := nameIn ((place.find? entries "Type").map place.follow)
-        if type == "MCR" || type == "OBJR" then ((place.find? entries "Pg").bind place.identifier?) <|> own
-        else pageOfElement? place depth entries
-      | _ => none
+the first of its kids that is content or an object, however deep it is. An element that has been looked at already has none. -/
+def pageOfElement? (place : Place) (limits : Limits) (element : Object) : Except Stop (Option (Nat × Nat)) := do
+  let step (above : Option (Nat × Nat)) (object : Object) : Except Stop (Step (Option (Nat × Nat)) (Option (Nat × Nat))) := .ok <|
+    match place.follow object with
+    | .integer _ => .single above
+    | .dictionary entries =>
+      let own := (place.find? entries "Pg").bind place.identifier?
+      let type := nameIn ((place.find? entries "Type").map place.follow)
+      if type == "MCR" || type == "OBJR" then .single (own <|> above)
+      else
+        let kids := match (place.find? entries "K").map place.follow with
+          | some (.array kids) => kids
+          | some _ => (place.find? entries "K").toList
+          | none => []
+        .around (kids.map (own, ·)) (·.findSome? id)
+    | _ => .nothing
+  return (← place.nested limits "elements of a structure" .known step [(none, element)]).findSome? id
 
 /-- The place of a page in its document, from 0 (12.4.2, 0xca3abc00). Content that is on none stands for the first one (12.3.2.3,
 0x61b50d34). -/
-def pageIndex? (goTo : GoTo) (file : File) (limits : Limits := {}) : Except Fault (Option Nat) := do
+def pageIndex? (goTo : GoTo) (file : File) (limits : Limits := {}) : Except Stop (Option Nat) := do
   let pages ← file.pages
   let indexOf (identifier : Nat × Nat) : Option Nat := pages.findIdx? (·.identifier = identifier)
-  let ofElement (entries : Dictionary) : Nat := ((pageOfElement? file.place limits.depth entries).bind indexOf).getD 0
+  let ofElement (element : Object) : Except Stop Nat := do return ((← pageOfElement? file.place limits element).bind indexOf).getD 0
   match goTo.page with
   | .index n => return if n < pages.length then some n else none
   | .object identifier => return indexOf identifier
-  | .element identifier => return some (ofElement ((file.objects[identifier]?.map Object.entries).getD []))
+  | .element identifier => return some (← ofElement (.reference identifier.1 identifier.2))
   | .elementNamed name =>
     let root := ((Gen.Catalog.get file.place file.catalog Gen.Catalog.StructTreeRoot).map Object.entries).getD []
-    return ((← file.place.namesIn root "IDTree").lookup name).map fun object => ofElement (file.place.follow object).entries
+    ((← file.place.namesIn root "IDTree").lookup name).mapM ofElement
 
 end GoTo
 
@@ -268,21 +270,20 @@ namespace OutlineItem
 def isOpen : OutlineItem → Bool | mk _ _ _ _ _ _ _ isOpen _ => isOpen
 def kids : OutlineItem → List OutlineItem | mk _ _ _ _ _ _ _ _ kids => kids
 
-/-- The items from one on, in the order of their list (0x4618cb88; table 151, 0xc4e31a54). An item that is in it twice ends it: `fuel` goes
-down for each. -/
-def readFrom (place : Place) : (fuel : Nat) → Option Object → List OutlineItem
-  | 0, _ => []
-  | fuel + 1, object => match object.map place.follow with
-    | some (.dictionary entries) =>
-      let get := Gen.OutlineItem.get place entries
-      let flags := ((get Gen.OutlineItem.F).bind Object.flags?).getD 0
-      let kids := readFrom place fuel (place.find? entries "First")
-      let isOpen := match get Gen.OutlineItem.Count with | some (.integer n) => decide (0 < n) | _ => false
+/-- The items of the lists that begin with some, each in the order of its list (0x4618cb88; table 151, 0xc4e31a54). -/
+def readFrom (place : Place) (limits : Limits) (first : Option Object) : Except Stop (List OutlineItem) := do
+  let list (first : Option Object) : Except Fault (List (Unit × Object)) :=
+    return (← place.chain (fun _ => some "Next") first).map ((), ·)
+  let step (_ : Unit) (object : Object) : Except Stop (Step Unit OutlineItem) := do
+    let entries := (place.follow object).entries
+    let get := Gen.OutlineItem.get place entries
+    let flags := ((get Gen.OutlineItem.F).bind Object.flags?).getD 0
+    let isOpen := match get Gen.OutlineItem.Count with | some (.integer n) => decide (0 < n) | _ => false
+    return .around (← list (place.find? entries "First")) fun kids =>
       mk ((textOf? (get Gen.OutlineItem.Title)).getD "") (place.find? entries "Dest") ((get Gen.OutlineItem.A).map Object.entries)
           (place.find? entries "SE")
         (((get Gen.OutlineItem.C).bind (Function.numbers? place)).getD [0, 0, 0]) (flags.testBit 0) (flags.testBit 1) isOpen kids
-        :: readFrom place fuel (place.find? entries "Next")
-    | _ => []
+  place.nested limits "items of an outline" .copied step (← list first)
 
 mutual
 
@@ -312,11 +313,10 @@ theorem counts_of_the_examples :
 end OutlineItem
 
 /-- The outline of a document (table 29, 0x93d3bb12; table 150). -/
-def File.outline (file : File) (limits : Limits := {}) : List OutlineItem :=
+def File.outline (file : File) (limits : Limits := {}) : Except Stop (List OutlineItem) :=
   match Gen.Catalog.get file.place file.catalog Gen.Catalog.Outlines with
-  | some (.dictionary entries) =>
-    OutlineItem.readFrom file.place (min limits.depth file.objects.size + 1) (file.place.find? entries "First")
-  | _ => []
+  | some (.dictionary entries) => OutlineItem.readFrom file.place limits (file.place.find? entries "First")
+  | _ => .ok []
 
 /-- The small picture of a page (12.3.4: 0xacb42f8f, 0x6c33dac5, 0x41a18ac6, 0x45ab7eca; table 31, 0x08716d9e): an image of which only five
 entries count. -/
@@ -388,32 +388,21 @@ structure Article where
 
 /-- The beads from one on, each leading to the next until the first one is there again (0x4fb3bab3; table 163: 0xf9ffd1ca, 0x49ae5ef0,
 0x7645603a, 0x6f24580b). -/
-def beadsFrom (place : Place) (first : Nat × Nat) : (fuel : Nat) → Option Object → List Bead
-  | 0, _ => []
-  | fuel + 1, object => match object with
-    | none => []
-    | some object => match place.identifier? object with
-      | none => []
-      | some identifier =>
-        let entries := (place.follow object).entries
-        let own : Bead := { identifier, page := (place.find? entries "P").bind place.identifier?
-                            area := (place.find? entries "R").bind place.rectangle? }
-        let next := place.find? entries "N"
-        own :: if next.bind place.identifier? = some first then [] else beadsFrom place first fuel next
+def beadsFrom (place : Place) (first : Option Object) : Except Fault (List Bead) := do
+  return (← place.chain (fun _ => some "N") first true).filterMap fun object => (place.identifier? object).map fun identifier =>
+    let entries := (place.follow object).entries
+    { identifier, page := (place.find? entries "P").bind place.identifier?, area := (place.find? entries "R").bind place.rectangle? }
 
 /-- The articles of a document (table 29, 0x7bd01fa4). A page names the beads that are on it, in the order in which one reads them
 (0xa5b5ccf0; table 31: 0x209d5fa2, 0xd9ab8749). -/
-def File.articles (file : File) : List Article :=
+def File.articles (file : File) : Except Fault (List Article) :=
   let place := file.place
   match Gen.Catalog.get place file.catalog Gen.Catalog.Threads with
-  | some (.array threads) => threads.map fun thread =>
+  | some (.array threads) => threads.mapM fun thread => do
     let entries := (place.follow thread).entries
-    let first := place.find? entries "F"
-    { information := ((Gen.Thread.get place entries Gen.Thread.I).map Object.entries).getD []
-      beads := match first.bind place.identifier? with
-        | some identifier => beadsFrom place identifier (file.objects.size + 1) first
-        | none => [] }
-  | _ => []
+    return { information := ((Gen.Thread.get place entries Gen.Thread.I).map Object.entries).getD []
+             beads := ← beadsFrom place (place.find? entries "F") }
+  | _ => .ok []
 
 /-! ## Presentations (12.4.4) -/
 
@@ -486,17 +475,12 @@ goes to the next page as well. -/
 def navigate (file : File) (current : Option Object) (index : Nat) (move : Move)
     : Except Fault (List Dictionary × Option Object × Option Page) := do
   let pages ← file.pages
-  /- Whether some actions go to a page. -/
-  let rec leaves : (fuel : Nat) → List Object → Bool
-    | 0, _ | _, [] => false
-    | fuel + 1, action :: rest =>
-      let entries := (file.place.follow action).entries
-      let next := match (file.place.find? entries "Next").map file.place.follow with
-        | some (.array items) => items
-        | some one => [one]
-        | none => []
-      ["GoTo", "GoToR", "GoToE", "GoToDp", "Thread", "Named"].contains (nameIn ((file.place.find? entries "S").map file.place.follow))
-          || leaves fuel (next ++ rest)
+  /- Whether some actions go to a page, or one of those that follow them. -/
+  let leaves (actions : List Object) : Bool :=
+    (file.place.visit (fun _ _ key => if key == "Next" then some () else none) (actions.map ((), ·))).any fun (_, action) =>
+      ["GoTo", "GoToR", "GoToE", "GoToDp", "Thread", "Named"].contains
+        (nameIn ((file.place.find? (file.place.follow action).entries "S").map file.place.follow))
+
   let toPage (page : Page) (isBack : Bool) : List Dictionary × Option Object × Option Page :=
     match (page.place file).find? page.entries "PresSteps" with
     | none => ([], none, some page)
@@ -513,7 +497,7 @@ def navigate (file : File) (current : Option Object) (index : Nat) (move : Move)
       let (actions, next) := if isBack then (node.back.toList, node.previous) else (node.forward.toList, node.next)
       match next, other with
       | some next, _ => (actions, some next, none)
-      | none, some page => if leaves 1000 (actions.map .dictionary) then (actions, some object, none)
+      | none, some page => if leaves (actions.map .dictionary) then (actions, some object, none)
         else let (more, node, page) := toPage page isBack; (actions ++ more, node, page)
       | none, none => (actions, some object, none)
   return match move with

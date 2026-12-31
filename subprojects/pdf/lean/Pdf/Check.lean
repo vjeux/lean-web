@@ -16,6 +16,18 @@ namespace Pdf
 /-- The objects of a file, by their numbers and generations (7.3.10, 0x55de1bb2). -/
 abbrev Objects := Std.TreeMap (Nat × Nat) Object (compareLex (compareOn Prod.fst) (compareOn Prod.snd))
 
+/-- A map gets smaller when something is taken out of it that is there: so whoever does that at each step comes to an end. -/
+theorem size_erase_lt {α β : Type} {cmp : α → α → Ordering} [Std.TransCmp cmp] {left : Std.TreeMap α β cmp} {key : α} (is : left.contains key = true) :
+    (left.erase key).size < left.size := by
+  have some : 0 < left.size := by
+    rcases Nat.eq_zero_or_pos left.size with none | some
+    · have empty : left.isEmpty = true := by rw [Std.TreeMap.isEmpty_eq_size_eq_zero]; simp [none]
+      rw [Std.TreeMap.contains_of_isEmpty empty] at is
+      contradiction
+    · exact some
+  rw [Std.TreeMap.size_erase, ite_eq_left is]
+  omega
+
 /-- Objects by their numbers, all of the generation 0. -/
 def Objects.of (objects : List (Nat × Object)) : Objects :=
   Std.TreeMap.ofList (objects.map fun (number, object) => ((number, 0), object)) _

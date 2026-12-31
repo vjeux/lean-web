@@ -99,10 +99,10 @@ structure FieldOnPage where
   entries : Dictionary
   widgets : List Nat
 
-def Page.fieldsOn (page : Page) (file : File) (limits : Limits) : List FieldOnPage :=
+def Page.fieldsOn (page : Page) (file : File) (limits : Limits) : Except Stop (List FieldOnPage) := do
   let place := file.place
   let annotations := (page.annotations file).map (·.identifier)
-  ((file.form? limits).map (·.fields)).getD [] |>.filterMap fun field =>
+  return ((← file.form? limits).map (·.fields)).getD [] |>.filterMap fun field =>
     let widgets := field.widgets.filterMap fun (identifier, _) => identifier.bind fun own => annotations.findIdx? (· = some own)
     let own := Gen.Field.entries ++ Gen.VariableTextField.entries ++ Gen.TextField.entries ++ Gen.ChoiceField.entries
       ++ Gen.CheckBoxRadioButtonField.entries
@@ -130,9 +130,9 @@ def Annotation.entriesOfCopy (annotation : Annotation) : Dictionary :=
 
 /-- The annotations of a page of another file, or of this one, put on a page here with the fields that they belong to, whose names are
 changed by `rename`. -/
-def File.withPageAnnotations (file : File) (number : Nat) (source : File) (page : Page) (limits : Limits) (rename : String → String) : File :=
+def File.withPageAnnotations (file : File) (number : Nat) (source : File) (page : Page) (limits : Limits) (rename : String → String) : Except Stop File := do
   let annotations := page.annotations source
-  let fields := page.fieldsOn source limits
+  let fields ← page.fieldsOn source limits
   -- All go at once, so that what refers to another annotation of the page, such as a window for its text, still does.
   let plain := annotations.foldl (init := source) fun source annotation => match annotation.identifier with
     | some identifier => source.withEntries identifier annotation.entriesOfCopy
@@ -169,7 +169,7 @@ def File.withPageAnnotations (file : File) (number : Nat) (source : File) (page 
   let file := if tree.isEmpty then file else file.withFormEntries [("Fields", .array (before ++ tree))]
   let entries := (file.objects.getD (number, 0) .null).entries
   let lying := match (file.place.find? entries "Annots").map file.place.follow with | some (.array items) => items | _ => []
-  if numbers.isEmpty then file
+  return if numbers.isEmpty then file
   else file.withEntries (number, 0)
     (("Annots", .array (lying ++ numbers.map fun own => .reference own 0)) :: entries.filter (·.1 != "Annots"))
 
@@ -202,10 +202,10 @@ def File.withTemplates (file : File) (templates : List Fdf.Template) (find : Fil
   -- Table 31: 0xa3fc6493, 0xdf54efaa, 0xb41d3ed3.
   let (file, number) := file.withPage (entries ++ [("TemplateInstantiated", .name (textOf first.name))])
   found.foldlM (init := (file, [])) fun (file, fields) (template, source, page) => do
-    let taken := ((file.form? limits).map fun form => form.fields.map (·.name)).getD []
+    let taken := ((← file.form? limits).map fun form => form.fields.map (·.name)).getD []
     let rename (name : String) : String :=
       if template.renames && taken.contains name then Fdf.renamed (index + 1) (textOf template.name) name taken else name
-    return (file.withPageAnnotations number source page limits rename,
+    return (← file.withPageAnnotations number source page limits rename,
       fields ++ template.fields.map fun one => { one with name := rename one.name })
 
 /-! ## All that an FDF file brings -/
@@ -267,8 +267,8 @@ def broughtInto (fdf : Fdf) (file : File) (find : FileSpecification → Option F
   let bytesOf (name : String) : ByteArray := match Write.text name with | .string bytes => bytes | _ => .empty
   let file ← file.withNames "JavaScript" (scripts.forDocument.map fun (name, text) =>
     (bytesOf name, .dictionary [("S", .name "JavaScript"), ("JS", Write.text text)]))
-  let (data, file) := fdf.within file limits
-  let (fields, file) ← (data.pages limits).foldlM (init := (data.fields, file)) fun (fields, file) templates => do
+  let (data, file) ← fdf.within file limits
+  let (fields, file) ← (← data.pages limits).foldlM (init := (data.fields, file)) fun (fields, file) templates => do
     let (file, more) ← file.withTemplates templates find limits
     return (fields ++ more, file)
   let (data, file) ← { data with fields }.withForms file find limits

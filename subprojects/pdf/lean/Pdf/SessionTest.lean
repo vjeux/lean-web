@@ -70,7 +70,7 @@ on in the next one, before a word. -/
 def fields_say_their_values : Bool :=
   let setting (type : String) (more : Dictionary) : Option (Option Setting) := do
     let file ← field? type more
-    let field ← (← file.form?).fields.head?
+    let field ← (← (← file.form?.toOption)).fields.head?
     (field.setting? file.place {}).toOption
   let flags (n : Int) := ("Ff", Object.integer n)
   let options := ("Opt", Object.array [.array [text "1", text "one"], text "two", text "three"])
@@ -98,7 +98,7 @@ def buttons_have_captions_and_icons : Bool :=
   let icon := ("I", Object.reference 11 0)
   let looks (more : Dictionary) (touch : Annotation.Touch) : Option (Option String × Bool × CaptionPlace) := do
     let file ← field? "Btn" (push :: more)
-    let field ← (← file.form?).fields.head?
+    let field ← (← (← file.form?.toOption)).fields.head?
     let look := field.buttonLook file.place (file.objects.getD (10, 0) .null).entries touch
     return (look.caption, look.icon.isSome, look.captionPlace)
   let captions := characteristics [("CA", text "a"), ("RC", text "b"), icon, ("TP", .integer 2)]
@@ -175,7 +175,7 @@ def short : Session.Effect → String
 def clicked (action : Dictionary) (page : Dictionary := []) (p : Point := ⟨5, 5⟩) : Option (Nat × String × List String) := do
   let file ← acting? action page
   let (session, effects) ← (({ file } : Session).clicked viewer p).toOption
-  let value := do ((← (← session.file.form?).field? "f").text? session.file.place).toOption.join
+  let value := do ((← (← (← session.file.form?.toOption)).field? "f").text? session.file.place).toOption.join
   return (session.page, value.getD "", effects.map short)
 
 /-- spec 070 FR16: an action is done with all that follow it, each before its own `Next`; the page that is left has its actions before the

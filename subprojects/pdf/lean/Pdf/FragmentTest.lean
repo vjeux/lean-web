@@ -106,7 +106,7 @@ def words_are_found : Bool :=
 def fragments_bring_data : Bool :=
   let value (fragment : String) : Option (Option String) := do
     let file := (← seen fragment).file
-    return (file.form?).bind fun form => (form.field? "who").bind fun field => (field.text? file.place).toOption.join
+    return (file.form?).toOption.join.bind fun form => (form.field? "who").bind fun field => (field.text? file.place).toOption.join
   value "fdf=data.fdf" == some (some "Eve") && value "fdf=none.fdf" == some (some "Ada")
     && (do return (opened (← document?) viewer "fdf=data.xfdf") matches .error (.unsupported _)) == some true
 
