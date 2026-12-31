@@ -164,10 +164,6 @@ fail: other advances and other places, in vertical text
   in-house/kern-vertical/12
   in-house/kern-vertical/15
   in-house/kern-vertical/16
-  in-house/kern-vertical/3
-  in-house/kern-vertical/4
-  in-house/kern-vertical/7
-  in-house/kern-vertical/8
   in-house/vertical/24
 
 fail: other advances, in vertical text

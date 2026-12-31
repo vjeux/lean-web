@@ -430,29 +430,36 @@ def usesKernTable (hasKern : Bool) (gposKernLookups : Option Nat) : Bool := hasK
 /-- The kerning of the table `kern` for a line (`kern#`), on the spots of its glyphs. A pair is two letters side by side, whatever marks stand
 between them (`docs/open-points.md`), in the order in which the line shows them. The space behind the first of the two changes; what is across the
 line moves the second one and all that follows. `isOn` says which glyphs are kerned. -/
-def Shaping.kern (all : List Kern.KernSubtable) (d : Direction) (isOn : Item → Bool) (page : Page) (isSplit : Bool := false) : Read Page := do
+def Shaping.kern (all : List Kern.KernSubtable) (d : Direction) (isOn : Item → Bool) (page : Page) (isSplit isUpwards : Bool := false) : Read Page := do
   let isAlong := d.isHorizontal
   let letters := (List.range page.items.size).filter fun k => page.items[k]?.any (·.class_ ≠ Gdef.GlyphClass.markGlyph)
   let mut spots := page.spots
   let mut shift : Int := 0
   for (i, j) in letters.zip (letters.drop 1) do
     let (some x, some y) := (page.items[i]?, page.items[j]?) | continue
-    let (left, right) := if d.isBackward then (y.glyph, x.glyph) else (x.glyph, y.glyph)
+    -- in a vertical line the upper glyph is the first one of its pair
+    let (left, right) := if d.isReversed then (y.glyph, x.glyph) else (x.glyph, y.glyph)
     let values ← if isOn x && isOn y then all.mapM fun t => return (t.coverage, ← t.value left right) else pure []
     let along : Rat := ((Kern.total values isAlong false : Int) : Rat)
     shift := Kern.shiftBehind shift values isAlong
     let across : Rat := ((shift : Int) : Rat)
     -- what is attached to a letter goes with it, as `GPOS` puts it there afterwards
-    if isAlong && isSplit then
+    if isSplit then
       -- half of it, rounded down, in front of the second one in the order of the text
       let (first, second) : Rat × Rat := ((along / 2).floor, along - (along / 2).floor)
-      spots := spots.modify i fun s => { s with xAdvance := s.xAdvance + first }
-      spots := spots.modify j fun s => { s with xAdvance := s.xAdvance + second, xPlacement := s.xPlacement + second, yPlacement := s.yPlacement + across }
+      if isAlong then
+        spots := spots.modify i fun s => { s with xAdvance := s.xAdvance + first }
+        spots := spots.modify j fun s => { s with xAdvance := s.xAdvance + second, xPlacement := s.xPlacement + second, yPlacement := s.yPlacement + across }
+      else
+        -- a height goes down, and a place up
+        let sign : Rat := if isUpwards then -1 else 1
+        spots := spots.modify i fun s => { s with yAdvance := s.yAdvance + sign * first }
+        spots := spots.modify j fun s => { s with yAdvance := s.yAdvance + sign * second, yPlacement := s.yPlacement - sign * second, xPlacement := s.xPlacement + across }
     else if isAlong then
       spots := spots.modify i fun s => { s with xAdvance := s.xAdvance + along }
       spots := spots.modify j fun s => { s with yPlacement := s.yPlacement + across }
     else
-      spots := spots.modify i fun s => { s with yAdvance := s.yAdvance + along }
+      spots := spots.modify i fun s => { s with yAdvance := s.yAdvance + (if isUpwards then -along else along) }
       spots := spots.modify j fun s => { s with xPlacement := s.xPlacement + across }
   return { page with spots }
 
@@ -611,7 +618,7 @@ def Font.layout (f : Font) (instance_ : Coordinates) (text : List Nat) (o : Text
   let page ← match ← f.known? (.of "kern") Kern.KernHeader.read with
     | some (b, _) => do
       if !usesKernTable true kernLookups? || !o.profile.usesKern shaper.name then pure page
-      else kern (← Kern.subtables b) direction (fun x => Script.valueOf value x kernTag asked? ≠ 0) page o.profile.splitsKerning
+      else kern (← Kern.subtables b) direction (fun x => Script.valueOf value x kernTag asked? ≠ 0) page o.profile.splitsKerning o.profile.kernsUpwards
     | none => pure page
   let page ← match pos.choices? with
     | none => pure page

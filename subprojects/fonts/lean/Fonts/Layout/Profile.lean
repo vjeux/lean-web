@@ -91,6 +91,8 @@ structure Profile where
   usesKern : String → Bool := fun _ => true
   /-- Whether the kerning of `kern` between two glyphs is on both of them, half on each side. The page changes the space behind the first one. -/
   splitsKerning : Bool := false
+  /-- Whether the values of `kern` for a vertical line count upwards, so that one below 0 moves two glyphs apart. By the page such a value moves them "closer together" (`kern#format-0`). -/
+  kernsUpwards : Bool := false
   /-- Whether two joined glyphs both end at the joint (`Setting.cutsAtJoints`), and how marks follow their bases (`Setting.attachesAtOnce`). -/
   cutsAtJoints : Bool := false
   attachesAtOnce : Bool := false

@@ -109,6 +109,29 @@ def a_glyph_that_goes_away : Bool :=
 #guard a_mark_at_the_beginning
 #guard a_glyph_that_goes_away
 
+/-- The lines of glyphs with their heights: where each one is and how far the pen goes on. -/
+def heights (data : ByteArray) (o : TextOptions) (text : List Nat) : Option (List (Nat × Rat × Rat)) :=
+  (do (← Font.ofFile data).layout #[] text o : Read (List PlacedGlyph)).toOption.map fun line => line.map fun g => (g.glyph, g.y, g.advance)
+
+/-- spec 064 FR6: a pair of `kern` for vertical lines is an upper glyph and the one below it, and a value above 0 moves them apart (`kern#format-0`). `kernsUpwards`: in HarfBuzz it moves them together, half of it on each of the
+two. -/
+def kerning_of_a_vertical_line : Bool :=
+  -- one subtable without the bit for horizontal text: 100 between glyph 1 and glyph 2
+  let kern := FileTest.words [0, 1, 0, 20, 0, 1, 6, 0, 0, 1, 2, 100]
+  let count := 3
+  let font := FileTest.fontFile 0x00010000 [
+    ("cmap", Script.Test.cmap [0x61, 0x62]), ("head", FileTest.headTable 1000 100), ("hhea", FileTest.metricsHeader count), ("hmtx", FileTest.words [0, 0, 100, 0, 100, 0]), ("kern", kern),
+    ("maxp", FileTest.words [0, 0x5000, count])]
+  let of (profile : Profile) (text : List Nat) := (heights font { profile, direction := .topToBottom, features := [("vkrn", 1)] } text).map (·.map (·.2.2))
+  let last (profile : Profile) (text : List Nat) : Option Rat := do
+    let line ← heights font { profile, direction := .topToBottom, features := [("vkrn", 1)] } text
+    return (← line[0]?).2.1 - (← line[1]?).2.1
+  -- each glyph is as high as the line of `hhea`, 1000
+  of {} [0x61, 0x62] = some [1100, 1000] && of {} [0x62, 0x61] = some [1000, 1000] && of .harfBuzz [0x61, 0x62] = some [950, 950] && of .harfBuzz [0x62, 0x61] = some [1000, 1000] &&
+  last {} [0x61, 0x62] = some 1100 && last .harfBuzz [0x61, 0x62] = some 900
+
+#guard kerning_of_a_vertical_line
+
 /-! ## The Indic scripts
 
 What HarfBuzz gave for each text in these five fonts, in the order of the line: each glyph by its place in the list, and the ones that rules make behind it. -/

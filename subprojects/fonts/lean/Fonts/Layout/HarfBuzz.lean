@@ -249,6 +249,7 @@ def Profile.harfBuzz : Profile where
   hasSingleJamo := true
   usesKern := ["standard", "arabic", "syriac", "hebrew", "thaana", "hangul"].contains
   splitsKerning := true
+  kernsUpwards := true
   amPasses := [(0x0E31, 0x0E31), (0x0E34, 0x0E37), (0x0E3B, 0x0E3B), (0x0E47, 0x0E4E), (0x0EB1, 0x0EB1), (0x0EB4, 0x0EB7), (0x0EBB, 0x0EBB), (0x0EC7, 0x0ECE)]
   joining script := { joinersHaveForms := true, hasIsolated := false, follows := fun c => script = "mong" && (0x180B ≤ c && c ≤ 0x180D || c = 0x180F) }
   splitsAllAm := true
