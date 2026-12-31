@@ -172,6 +172,22 @@ Every subsystem of spec 001 FR10's items 1 to 4, who works on it now, and where 
 | Browser extensions | 043, to be written | at the end, after WebDriver | M26 |
 | Developer tools | 044, to be written | at the end, after the extensions | M26 |
 
+## The parts of the codecs and the media
+
+These two are the largest subsystems of the map, and one agent alone has them. When an agent's own subsystem is complete and nothing else that is started needs it (FR13), it takes one of these parts, whole, from the first: each shares nothing with the others or with H.264, H.265, AV1, VP8, VP9 and IAMF, which stay with media. The counts are media's of Dec 31 2026, 20:00 Paris: units to write, and paragraphs that nobody has looked at.
+
+| Part | Texts | To write | Not looked at |
+|---|---|---|---|
+| FLAC, Vorbis, Ogg | RFC 9639, Vorbis I, RFC 3533 | 575 | 788 |
+| Opus | RFC 6716, RFC 8251, RFC 7845 | 640 | 1,904 |
+| Matroska and WebM | RFC 8794, RFC 9559 | 817 | 1,512 |
+| MP4 and its family | ISO/IEC 14496-1, -12, -14, -15, 23001-7; images has their reader | 1,360 | 3,780 |
+| MPEG-2 streams and HLS | H.222.0, RFC 8216 | 1,022 | 1,950 |
+| MP3, G.711, loudness, ID3 | ISO/IEC 11172-3, 13818-3, minimp3, G.711, EBU Tech 3306, ID3v2 | 599 | 2,128 |
+| AAC | ISO/IEC 14496-3, 14496-26, 13818-7 | 2,130 | 8,749 |
+| Web Audio | the Web Audio API | 881 | 946 |
+| The web's media | the other texts of spec 027, 93 of them | 9,042 | |
+
 ## Requirements
 
 - **FR1 — Started subsystems to complete, one agent each, horizontally within each.** *(review)* Each agent MUST work on one subsystem of the map at a time and take it to complete (Milestones) before it takes another (DEC-9): written, read, its suites run, compared and its mutations tried (FR16). Nobody, the coordinator included, MAY move an agent off a part that is not finished, or propose to, whatever the pace is (DEC-19); where a part is held up, what holds it up is named and removed. Three programs hold everybody to it, and none of them makes an exception for what somebody was told to do. The order MUST NOT join two parts: a step of `xtask/lanes.toml` has texts of one subsystem, all steps of a subsystem stand one behind the other, and the only texts of another subsystem in a step are those of a list that vjeux alone adds to. A text without which the public suites of a part cannot run counts with that part, whole (DEC-20). `cargo xtask units-first` MUST refuse units of a text whose lane has a part in front of it to finish, whoever lands them, the coordinator and the other lanes included, whether a file of the text says that they are written or a comment in the Lean that is about it. And `cargo xtask progress`, which runs every half hour, MUST say first who has worked outside of their part since the last count, by the units and by the files and the Lean of their texts, on every branch of the hub, whatever it is called, and fail; whoever it names goes back at once. So a false name there is worse than one that is missing: to cite a text in the Lean of another one is what FR15 asks for and no work on it, and names nobody. The subsystems go on side by side, one agent each (DEC-10); a second agent works on a subsystem only where the work splits with nothing shared (ECMA-262's text and its machine). Within its subsystem an agent MUST work by construct across all of its texts (DEC-8; spec 002 FR18), not in the order that examples need, and no lane MAY hold work back because its milestone has a larger number. No subsystem of the queue MAY start while a started one has no agent, and none MAY start the work of M5 to M8 or of M24 before every subsystem milestone holds (DEC-6, DEC-7). Readings for other lanes are part of every agent's work and no subsystem of their own, and neither is a reader that only counts the units of texts (spec 004 FR25). A row of the map is complete as Milestones defines it. Exit criteria MUST be checked on `main` by the command or theorem they name before a milestone is called done.
