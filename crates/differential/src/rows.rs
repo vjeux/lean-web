@@ -138,7 +138,8 @@ const PUBLISHED: [(&str, std::ops::RangeInclusive<i64>, &[i64]); 2] = [
 /// The row for a call about a day in one of these calendars.
 fn calendar(line: &str, ours: &str, theirs: &str) -> Option<&'static str> {
     let is_in = |name: &str| line.contains(&format!("'{name}")) || line.contains(&format!("u-ca={name}"));
-    let years: Vec<i64> = years(&[line, ours, theirs]).into_iter().map(|(year, _)| year).collect();
+    let named = years(&[line, ours, theirs]).into_iter().map(|(year, _)| year);
+    let years: Vec<i64> = named.chain(years_on_the_way(line)).collect();
     for (_, published, others) in PUBLISHED.iter().filter(|(name, ..)| is_in(name)) {
         // A year of these calendars begins in one of ISO 8601, and ends in the next.
         if years.iter().any(|year| others.iter().any(|other| other.abs_diff(*year) <= 1)) {
@@ -206,6 +207,46 @@ fn has_a_hebrew_month_too_many(line: &str, ours: &str, theirs: &str) -> bool {
     let Some(own) = months(ours).filter(|own| (222.0..235.0).contains(&(own % 235.0))) else { return false };
     let is_one_more = ours.ends_with('M') && theirs.ends_with('M') && months(theirs) == Some(own + 1.0);
     with_other_months(line) == Some("hebrew") && (theirs == REFUSED || is_one_more)
+}
+
+/// The years that a line with a length leads to: the one after its years and months, where the days are added, and the one after those. `1989-11-01` and `{ years: 29, days: 999 }` lead to 2018
+/// and then to 2021, and only the last is in what comes of it; where a duration is counted from a day on, none is.
+fn years_on_the_way(line: &str) -> Vec<i64> {
+    let Some(parts) = length(line) else { return Vec::new() };
+    let sign = if line.contains(".subtract(") { -1 } else { 1 };
+    let [years, months, weeks, days] = parts.map(|part| part.saturating_mul(sign));
+    let way = years.saturating_add(months / 12);
+    let end = way.saturating_add(weeks.saturating_mul(7).saturating_add(days) / 365);
+    years_of(&[line]).into_iter().flat_map(|year| [way, end].map(|more| year.saturating_add(more))).collect()
+}
+
+/// The years, months, weeks and days of the length that a line has: as fields, as a text, or in the order in which `Temporal.Duration` takes them.
+fn length(line: &str) -> Option<[i64; 4]> {
+    let whole = |text: &str| -> i64 {
+        let end = text.char_indices().find(|(i, c)| !(c.is_ascii_digit() || *i == 0 && *c == '-'));
+        text[..end.map_or(text.len(), |(end, _)| end)].parse().unwrap_or(0)
+    };
+    if let Some((_, values)) = line.split_once("Temporal.Duration(") {
+        let mut values = values.split([',', ')']).map(|value| whole(value.trim()));
+        return Some([(); 4].map(|()| values.next().unwrap_or(0)));
+    }
+    let names = ["years", "months", "weeks", "days"];
+    let fields = names.map(|name| line.split_once(&format!("{name}: ")).map(|(_, rest)| whole(rest)));
+    if fields.iter().any(Option::is_some) {
+        return Some(fields.map(|field| field.unwrap_or(0)));
+    }
+    let (before, text) = line.split('\'').find_map(|text| text.split_once(['P', 'p']))?;
+    if !matches!(before, "" | "+" | "-" | "\\u2212") {
+        return None;
+    }
+    let days = text.split(['T', 't']).next().unwrap_or_default().to_ascii_uppercase();
+    let sign = if before.is_empty() || before == "+" { 1 } else { -1 };
+    let part = |letter: char| {
+        let digits = days.split_once(letter).map_or("", |(before, _)| before);
+        let start = digits.rfind(|c: char| !c.is_ascii_digit()).map_or(0, |at| at + 1);
+        sign * whole(&digits[start..])
+    };
+    Some(['Y', 'M', 'W', 'D'].map(part))
 }
 
 /// The years of ISO 8601 that some texts name: those of the dates in them.
@@ -650,6 +691,38 @@ mod tests {
             Some("temporal-years-that-nobody-published"),
         ),
         ("day('chinese', '1980-01-18').toPlainDateTime()", "x", "y", None),
+        (
+            "day('chinese', '1989-11-01').add({ years: 29, days: 999 })",
+            "2021-08-06[u-ca=chinese] //2021/6/M06/28",
+            "2021-08-05[u-ca=chinese] //2021/6/M06/27",
+            Some("temporal-published-years"),
+        ),
+        (
+            "day('chinese', '1989-11-01').add({ years: 3, days: 999 })",
+            "1995-07-24[u-ca=chinese] //1995/6/M06/27",
+            "1995-07-23[u-ca=chinese] //1995/6/M06/26",
+            None,
+        ),
+        ("day('chinese', '2047-11-01').subtract('P28Y12MT5H')", "x", "y", Some("temporal-published-years")),
+        ("day('chinese', '2047-11-01').add('P28Y12MT5H')", "x", "y", None),
+        (
+            "new Temporal.Duration(29, 0, 0, 999).round({ largestUnit: 'years', relativeTo: day('chinese', '1989-11-01') })",
+            "P31Y8M24D",
+            "P31Y8M23D",
+            Some("temporal-published-years"),
+        ),
+        (
+            "new Temporal.Duration(29, 0, 0, 999).total({ unit: 'days', relativeTo: day('chinese', '1989-11-01') })",
+            "11601",
+            "11600",
+            Some("temporal-published-years"),
+        ),
+        (
+            "day('dangi', '2049-01-18').add({ months: 40, days: 999 })",
+            "x",
+            "y",
+            Some("temporal-years-that-nobody-published"),
+        ),
         ("day('dangi', '1955-01-18').toPlainDateTime()", "x", "y", None),
         (
             "day('dangi', '2060-01-18').toPlainDateTime()",
