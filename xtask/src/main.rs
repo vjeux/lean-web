@@ -37,6 +37,7 @@ mod marking;
 mod measures;
 mod modules;
 mod moved;
+mod mutate;
 mod own_comparisons;
 mod own_suites;
 mod pin;
@@ -227,6 +228,28 @@ pub const COMMANDS: &[Command] = &[
             },
         ],
         run: measures::measure,
+    },
+    Command {
+        name: "mutate",
+        summary: "Try every single change of a text's Lean on the runs of its suites that come to it, and name what nothing notices.",
+        serves: &[Req(4, 13), Req(6, 16)],
+        args: &[
+            Arg::Value { name: "suite", value: "suite", help: "only this suite, which writes no record" },
+            Arg::Value {
+                name: "most",
+                value: "number",
+                help: "how many runs a change is asked at most, 100 without it; with it nothing is recorded",
+            },
+            Arg::Flag { name: "all", help: "Name everything that nothing notices" },
+            Arg::Positional {
+                name: "text",
+                help: "an entry of xtask/measures.toml",
+                min: 1,
+                max: 1,
+                one_of: &[],
+            },
+        ],
+        run: mutate::mutate,
     },
     Command {
         name: "next",

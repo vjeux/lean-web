@@ -49,6 +49,32 @@ pub enum Kind {
     Early,
 }
 
+impl Kind {
+    pub const ALL: [Kind; 8] = [
+        Kind::Step,
+        Kind::Condition,
+        Kind::Exchange,
+        Kind::Neighbor,
+        Kind::Bang,
+        Kind::Return,
+        Kind::Production,
+        Kind::Early,
+    ];
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Kind::Step => "step",
+            Kind::Condition => "condition",
+            Kind::Exchange => "exchange",
+            Kind::Neighbor => "neighbor",
+            Kind::Bang => "bang",
+            Kind::Return => "return",
+            Kind::Production => "production",
+            Kind::Early => "early",
+        }
+    }
+}
+
 /// One single change of some Lean: a line of `places.jsonl`.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -72,8 +98,7 @@ pub struct Mutation {
 impl Mutation {
     /// `Compression.Kraft.sum neighbor/2`.
     pub fn name(&self) -> String {
-        let kind = serde_json::to_value(self.kind).ok().and_then(|kind| kind.as_str().map(str::to_string));
-        format!("{} {}/{}", self.declaration, kind.unwrap_or_default(), self.at)
+        format!("{} {}/{}", self.declaration, self.kind.name(), self.at)
     }
 }
 

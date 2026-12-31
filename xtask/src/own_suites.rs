@@ -3,9 +3,11 @@
 //! suite changes nothing outside of its folder but the inputs and the executables that it adds.
 
 use std::collections::BTreeSet;
+use std::path::Path;
 use std::process::Command;
 
 use anyhow::{Context as _, Result, ensure};
+use conformance::mutations::{Mutation, Tried};
 use conformance::{Occasion, Summary, Whole, examples};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
@@ -18,7 +20,7 @@ use crate::reach::{self, Differences};
 use crate::repo::{self, Repo};
 use crate::suites::Settings;
 use crate::tree::{Finding, Tree};
-use crate::{answers, counts, fetch, lake, layout, processes, programs, suites};
+use crate::{answers, counts, fetch, lake, layout, mutate, processes, programs, suites};
 
 /// What the name of the suite ends with that runs the examples of a part's texts (`crypto/examples`, spec 006 FR17). They are in its `spec-data/`.
 const OF_EXAMPLES: &str = "/examples";
@@ -282,6 +284,43 @@ impl OwnSuite {
         ];
         command.args(flags.iter().filter(|(_, is_set)| *is_set).map(|(flag, _)| flag)).args(&settings.slices);
         self.summary(repo, command, set)
+    }
+
+    /// What it reads of `external.toml`.
+    pub fn inputs(&self) -> &[String] {
+        &self.entry.inputs
+    }
+
+    /// Whether its runs notice these changes, which a program makes that stands for its runner (`conformance::mutations`), each asked at most so many of the runs that come to it.
+    pub fn try_mutations(
+        &self,
+        repo: &Repo,
+        set: &str,
+        program: &Path,
+        slices: &[String],
+        mutations: &[&Mutation],
+        most: usize,
+    ) -> Result<Tried> {
+        let layout::Suite { seconds, megabytes, .. } = &self.entry;
+        let versions = Versions::load(&repo.root)?;
+        let (places, tried) = mutate::files(repo, &self.name);
+        mutate::write_places(&places, mutations)?;
+        let _ = std::fs::remove_file(&tried);
+        let mut command = self.command(repo, versions.set(set)?)?;
+        command.arg("--runner").arg(program).arg("--mutations").arg(&places).arg("--tried").arg(&tried);
+        let jobs = suites::default_jobs().min(processes::jobs(*megabytes)).to_string();
+        command.args([
+            "--seconds",
+            &seconds.to_string(),
+            "--megabytes",
+            &megabytes.to_string(),
+            "--jobs",
+            &jobs,
+        ]);
+        command.args(["--most", &most.to_string()]).args(slices);
+        ensure!(repo::run(&mut command)?, "{} could not try them", self.name);
+        let text = std::fs::read_to_string(&tried).with_context(|| format!("reading {}", tried.display()))?;
+        serde_json::from_str(&text).with_context(|| format!("reading {}", tried.display()))
     }
 
     /// How its cases end by what is expected of them: nothing is run.

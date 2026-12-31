@@ -74,7 +74,7 @@ pub enum Several {
 }
 
 impl Several {
-    fn named(&self) -> impl Iterator<Item = (&String, &String)> {
+    pub fn named(&self) -> impl Iterator<Item = (&String, &String)> {
         let named = if let Several::Named(named) = self { Some(named) } else { None };
         named.into_iter().flatten()
     }
@@ -144,6 +144,12 @@ impl Measures {
     }
 
     /// The entry of a text, or of what is one subsystem's of it, with its name. One that names the text itself comes before one for many.
+    /// An entry by its name.
+    pub fn get_entry(&self, name: &str) -> Result<&Measure> {
+        let all = || self.0.keys().map(String::as_str).collect::<Vec<_>>().join(", ");
+        self.0.get(name).with_context(|| format!("{FILE} has no `{name}`: there are {}", all()))
+    }
+
     fn get(&self, text: &str, subsystem: &str) -> Option<(&String, &Measure)> {
         let own = |is_one: bool| {
             self.each().find(|(name, _)| name.is_one() == is_one && name.is_for(text, subsystem))
@@ -280,7 +286,7 @@ impl Measure {
     }
 }
 
-fn is_within(module: &str, start: &str) -> bool {
+pub fn is_within(module: &str, start: &str) -> bool {
     module.strip_prefix(start).is_some_and(|rest| rest.is_empty() || rest.starts_with('.'))
 }
 
@@ -486,6 +492,8 @@ struct There {
     records: BTreeMap<String, Record>,
     /// Those of mutations, by their entry.
     mutated: BTreeMap<String, Mutated>,
+    /// Every input that such a record names, with its version and hash now.
+    inputs: BTreeMap<String, String>,
 }
 
 /// Ask every suite that is there and that an entry names for all that it has: only a suite knows what its expectations do not say.
@@ -517,7 +525,9 @@ impl There {
     fn of(tree: &Tree, suites: Suites) -> Result<There> {
         let own = comparisons(tree)?.into_iter().map(|(name, inputs)| Ok((name, inputs_of(tree, &inputs)?)));
         let (records, mutated) = (records(tree)?, mutated(tree)?);
-        Ok(There { suites, comparisons: own.collect::<Result<_>>()?, records, mutated })
+        let named: BTreeSet<String> = mutated.values().flat_map(|own| own.inputs.keys().cloned()).collect();
+        let inputs = inputs_of(tree, &named.into_iter().collect::<Vec<_>>())?;
+        Ok(There { suites, comparisons: own.collect::<Result<_>>()?, records, mutated, inputs })
     }
 
     /// What is open of a suite or of a slice of one, of which so many tests are published; none when no crate has the suite. `longer` are the slices of it that other
@@ -633,6 +643,39 @@ impl Record {
             _ => format!("{} of them differ, and nobody has said how many are known", grouped(self.differ)),
         }
     }
+}
+
+/// A number of the Lean of an entry as it is here.
+pub fn number_of(repo: &Repo, measure: &Measure) -> Result<String> {
+    Ok(number_of_lean(&modules::load(repo)?, &measure.lean))
+}
+
+/// What the suites of an entry read that a crate has, each input with its version and hash.
+pub fn inputs_of_suites(tree: &Tree, measure: &Measure) -> Result<BTreeMap<String, String>> {
+    let all = own_suites::all(tree)?;
+    let own = all.iter().filter(|suite| measure.suites.named().any(|(name, _)| is_in(name, &suite.name)));
+    let names: BTreeSet<String> = own.flat_map(|suite| suite.inputs().to_vec()).collect();
+    inputs_of(tree, &names.into_iter().collect::<Vec<_>>())
+}
+
+pub fn now() -> Result<i64> {
+    let now = SystemTime::now().duration_since(UNIX_EPOCH).context("reading the clock")?;
+    Ok(i64::try_from(now.as_secs())?)
+}
+
+/// Write the record of an entry's mutations, and say where that is.
+pub fn write_mutated(repo: &Repo, entry: &str, record: &Mutated) -> Result<String> {
+    let file = format!("{RECORDS}{entry}/{MUTATIONS}.toml");
+    let path = repo.path(&file);
+    std::fs::create_dir_all(path.parent().context("a file is in a directory")?)?;
+    let head = format!("# Written by `cargo xtask mutate {entry}` (spec 004 FR13), and by nobody else.\n");
+    std::fs::write(&path, head + &toml::to_string(record)?).with_context(|| format!("writing {file}"))?;
+    let all: usize = record.places.values().sum();
+    Ok(format!(
+        "{entry}: {} changes, {} that nothing notices: {file}",
+        grouped(all),
+        grouped(record.not_reached + record.survived)
+    ))
 }
 
 /// The record of an entry's mutations, `tests/measured/<entry>/mutations.toml` (spec 004 FR13): `cargo xtask mutate` writes it and nobody else.
@@ -760,9 +803,7 @@ fn compared(repo: &Repo, tree: &Tree, measure: &Measure, name: &str, inputs: &[S
         number_of_lean(&modules::load(repo)?, &measure.lean) == lean,
         "its Lean has changed while it was compared"
     );
-    let time =
-        i64::try_from(SystemTime::now().duration_since(UNIX_EPOCH).context("reading the clock")?.as_secs())?;
-    Ok(recorded(lean, inputs_of(tree, inputs)?, seed, compared, time))
+    Ok(recorded(lean, inputs_of(tree, inputs)?, seed, compared, now()?))
 }
 
 /// The record of a comparison that went so.
@@ -1055,7 +1096,7 @@ impl Gate {
                 }
             }
         }
-        out.mutations = self.lacks_mutations(entry, measure);
+        out.mutations = self.lacks_mutations(entry);
         let none = [("suites", &measure.suites), ("comparisons", &measure.comparisons)];
         out.none
             .extend(none.iter().filter_map(|(what, own)| Some(format!("no {what}: {}", own.why_none()?))));
@@ -1063,16 +1104,13 @@ impl Gate {
     }
 
     /// What an entry lacks of its mutations. A record counts for the Lean that it is about, and for what its suites and comparisons read now.
-    fn lacks_mutations(&self, entry: &str, measure: &Measure) -> Option<Lack> {
+    fn lacks_mutations(&self, entry: &str) -> Option<Lack> {
         let Some(record) = self.there.mutated.get(entry) else {
             return Some(Lack::NotMutated { is_void: false });
         };
-        let comparisons =
-            measure.comparisons.named().filter_map(|(name, _)| self.there.comparisons.get(name));
-        let is_as_now = |inputs: &BTreeMap<String, String>| {
-            inputs.iter().all(|(input, version)| record.inputs.get(input).is_none_or(|own| own == version))
-        };
-        if self.lean.get(entry) != Some(&record.lean) || !comparisons.into_iter().all(is_as_now) {
+        // An input that nobody reads any more is one that no run was asked for.
+        let is_as_now = |(input, version): (&String, &String)| self.there.inputs.get(input) == Some(version);
+        if self.lean.get(entry) != Some(&record.lean) || !record.inputs.iter().all(is_as_now) {
             return Some(Lack::NotMutated { is_void: true });
         }
         let open = record.not_reached + record.survived;
