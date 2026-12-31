@@ -413,6 +413,16 @@ def suites_are_told_from_the_text : Bool :=
 
 #guard suites_are_told_from_the_text
 
+/-- spec 067 FR1, FR15: which declarations in a function can have one name. In the body of a `for` loop a name of its header can be declared again, as WebGPU's conformance suite has it
+(`docs/spec-issues/wgsl-names-in-a-for-loop.md`), and two in the body can't have one name. A continuing block and a block have a scope of their own, and the body of a function goes with its parameters. -/
+def names_are_declared_once_in_a_scope : Bool :=
+  ["for (var i = 0; i < 2; i++) { let k = i; let i = 5; _ = i + k; }", "for (var i = 0; i < 2; i++) { { let i = 5; } }", "loop { var i = 1; continuing { var i = 2; break if i == 2; } }",
+    "var i = 1; loop { var i = 1; if i == 1 { break; } }", "{ let a = 1; }"].all (fun s => isModule s!"fn f(a: i32) \{ {s} }") ∧
+  ["for (var i = 0; i < 2; i++) { let k = 1; let k = 5; }", "while true { var k = 1; let k = 2; }", "let k = 1; for (;;) { break; } let k = 2;", "var k = a; { let k = 2; } var k = 3;"].all fun s =>
+    refusal s!"fn f(a: i32) \{ {s} }" = some (some (.declaredTwice "k"))
+
+#guard names_are_declared_once_in_a_scope
+
 /-- spec 067 FR1: the numbers of the tables of §6.2.3 and §6.2.4 are the same in decimal and in hexadecimal. -/
 def limits_are_the_same : Bool :=
   let same (a b : String) : Bool := isModule s!"enable f16; const_assert {a} == {b};"

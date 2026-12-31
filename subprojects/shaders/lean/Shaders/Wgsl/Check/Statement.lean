@@ -322,7 +322,8 @@ def checkStmt (a : Around) : Stmt → Check (Env × List Command)
       let condition ← breakIf.mapM (checkCondition env)
       return (a.env, [.loop body last condition])
   | .«for» attributes _ initializer condition update (.mk bodyAttributes _ statements) => do
-    -- “The scope of a declaration in the initializer extends to the end of the loop body.”
+    -- “The scope of a declaration in the initializer extends to the end of the loop body.” By these words it ends where that of a declaration in the body ends, and two of one name would be an error (§5). The
+    -- conformance suite has such a loop, and runs it (`docs/spec-issues/wgsl-names-in-a-for-loop.md`): the body has a scope of its own.
     let env ← withFilters a.env attributes
     let outer := a.inside env
     let (env, first) ← match initializer with
@@ -333,7 +334,7 @@ def checkStmt (a : Around) : Stmt → Check (Env × List Command)
     let last ← match update with
       | none => pure []
       | some s => (checkStmt { outer with env } s).map (·.2)
-    let inner : Around := { a with env := ← withFilters env bodyAttributes, «break» := .allowed, «continue» := .allowed }
+    let inner : Around := { a.inside (← withFilters env bodyAttributes) with «break» := .allowed, «continue» := .allowed }
     let (_, body) ← checkStmts inner statements
     return (a.env, [.block (first ++ [.loop (leaving check ++ body) last none])])
   | .«while» attributes _ condition (.mk bodyAttributes _ statements) => do

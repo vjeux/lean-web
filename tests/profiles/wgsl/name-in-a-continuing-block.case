@@ -1,0 +1,10 @@
+# not yet: firefox
+# A continuing block is a compound statement, so what is declared in it is in scope until its own end (§9.1), and not until that of the loop's body around it (§9.4.3). Firefox 162.0.2 has one scope
+# for both and refuses the second name. Chromium 159.0.8154.112 takes it (both were run with WebGPU on SwiftShader, Dec 31 2026). WebKit was not looked at.
+
+fn f() { loop { var a = 1; continuing { var a = 2; break if a == 2; } } }
+
+standard, chromium:
+a module
+firefox:
+an error

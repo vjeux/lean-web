@@ -17,6 +17,7 @@ run comment-without-an-end
 run greatest-literal
 run ldexp-of-an-abstract-number
 run list-behind-an-assignment
+run name-in-a-continuing-block
 run power-of-zero
 run rule-with-a-reserved-word
 run rule-with-two-underscores

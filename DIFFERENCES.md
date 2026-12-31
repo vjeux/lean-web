@@ -2318,6 +2318,15 @@ The reference is the W3C Candidate Recommendation Draft of Nov 28 2026. A correc
 - **Approval**: the rule for the web at the top of this page: "the standards profile does what WPT asserts, and follows the text where WPT is silent". Coordinator's decision that the conformance suite of WebGPU is what counts here, Dec 30 2026.
 - **Tests**: `Shaders.Test.Wgsl.Numeric.browsers_are_inside`.
 
+### A name of a `for` loop's header can be declared again in its body (§5, §9.4.4)
+
+- **The reference**: the scope of a declaration in the header ends at the end of the loop's body, and so does that of one in the body. Two declarations with one name and one end of their scopes are an error.
+- **Here** ([wgsl-names-in-a-for-loop](docs/spec-issues/wgsl-names-in-a-for-loop.md)): the body has a scope of its own, with every profile, so `for (var i = 0; i < 2; i++) { let i = 5; }` is a module.
+- **Why**: the conformance suite of WebGPU has such a loop and checks what it gives (`for_loop` in `shader/execution/shadow.spec.ts`, gpuweb/cts at commit 0042084b). The desugaring in §9.4.4 has the two scopes, too.
+- **Who does so**: Chromium and Firefox, run on Dec 31 2026.
+- **Approval**: the rule for the web at the top of this page: "the standards profile does what WPT asserts, and follows the text where WPT is silent". Coordinator's decision that the conformance suite of WebGPU is what counts here, Dec 30 2026.
+- **Tests**: `Shaders.Test.Wgsl.Check.names_are_declared_once_in_a_scope`; `shader/execution/shadow` of the suite `shaders/cts`.
+
 ### What the name of a rule for diagnostics can be, by profile (§3.7, §3.8)
 
 - **The reference**: such a name is no identifier, so it may start with two underscores; and it may not be a keyword or a reserved word.
