@@ -22,8 +22,7 @@ def «EnqueueARenderCommand» : Alg :=
               .closure false [{ name := n%"commandBuffer" }] [n%"command"]
                 [
                   .perform 0x0201
-                    (.call n%"IssueTheStepsOf"
-                      [.var n%"command", .field (.var n%"commandBuffer") n%"renderState"]),
+                    (.apply (.var n%"command") [.field (.var n%"commandBuffer") n%"renderState"]),
                   .return_ 0x0202 (.lit (.enum n%"unused"))]]),
         .return_ 0x03 (.lit (.enum n%"unused"))] }
 

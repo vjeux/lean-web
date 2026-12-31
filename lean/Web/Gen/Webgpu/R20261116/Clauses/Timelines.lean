@@ -161,18 +161,6 @@ def «WhenExecutedAsPartOfACommandBuffer» : Alg :=
             .field (.var n%"encoder") n%"commands"],
         .return_ 0x03 (.lit (.enum n%"unused"))] }
 
-def «IssueTheStepsOf» : Alg :=
-  { id := n%"IssueTheStepsOf",
-    clause := n%"abstract-opdef-enqueue-a-render-command",
-    params := [{ name := n%"command" }, { name := n%"renderState", mode := .optional }],
-    quantities := true,
-    body := .steps
-      [
-        .if_ 0x01 (.isPresent (.var n%"renderState"))
-          [.perform 0x0100 (.apply (.var n%"command") [.var n%"renderState"])]
-          [.perform 0x0200 (.apply (.var n%"command") [])],
-        .return_ 0x03 (.lit (.enum n%"unused"))] }
-
 def «ExecuteACommand» : Alg :=
   { id := n%"ExecuteACommand",
     clause := n%"dom-gpuqueue-submit",

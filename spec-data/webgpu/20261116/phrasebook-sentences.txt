@@ -918,7 +918,7 @@ if layout["offset"] + requiredBytesInCopy > byteSize then return false
   • The layout fits inside the linear data: _layout_.`offset` + _requiredBytesInCopy_ ≤ _byteSize_.
 perform WhenExecutedAsPartOfACommandBuffer(encoder, closure(commandBuffer))
   When _command_ is executed as part of a `GPUCommandBuffer`:
-perform IssueTheStepsOf(command)
+perform command.()
   Issue the steps of _command_.
 let attachmentRegions = « »
   Let _attachmentRegions_ be a list of [texture subresource, `depthSlice`?] pairs, initially empty.
@@ -1150,7 +1150,7 @@ perform SetEveryTexelToZero(AspectOfAView(depthStencilView, "stencil"))
   Set every texel in the stencil subresource _depthStencilView_ to zero.
 perform WhenExecutedAsPartOfACommandBuffer(encoder, closure(commandBuffer))
   When _command_ is executed as part of a `GPUCommandBuffer` _commandBuffer_:
-perform IssueTheStepsOf(command, commandBuffer.[[renderState]])
+perform command.(commandBuffer.[[renderState]])
   Issue the steps of _command_ with _commandBuffer_.[[renderState]] as _renderState_.
 if pipeline.[[writesDepth]] is true and thisObject.[[depthReadOnly]] is not false then return false
   • If _pipeline_.[[writesDepth]]: _thisObject_.[[depthReadOnly]] must be `false`.

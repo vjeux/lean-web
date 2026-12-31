@@ -14,4 +14,4 @@ clause abstract-opdef-enqueue-a-command: To Enqueue a command on `GPUCommandsMix
   operation EnqueueACommand(encoder, command)
     #append(command, encoder.[[commands]])
     perform WhenExecutedAsPartOfACommandBuffer(encoder, closure(commandBuffer))
-      perform IssueTheStepsOf(command)
+      perform command.()

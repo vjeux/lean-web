@@ -3,7 +3,7 @@ clause abstract-opdef-enqueue-a-render-command: To Enqueue a render command on `
   operation EnqueueARenderCommand(encoder, command)
     #append(command, encoder.[[commands]])
     perform WhenExecutedAsPartOfACommandBuffer(encoder, closure(commandBuffer))
-      perform IssueTheStepsOf(command, commandBuffer.[[renderState]])
+      perform command.(commandBuffer.[[renderState]])
 
 clause dom-gpurendercommandsmixin-setpipeline: Content timeline steps:
 

@@ -2365,6 +2365,10 @@ note "nothing"
   (This follows from the above rules.)
 perform $a.($b, $c, $d)
   Call $a with $b, $c, and $d.
+perform $a.($b.[[renderState]])
+  Issue the steps of $a with $b.⟦[[renderState]]⟧(#dom-gpucommandbuffer-renderstate-slot) as _renderState_.
+perform $a.()
+  Issue the steps of $a.
 perform ? ValidateGPUColorShape($a)
   ⟦?⟧(ecma262#sec-returnifabrupt-shorthands) ⟦validate GPUColor shape⟧(#abstract-opdef-validate-gpucolor-shape)($a).
 perform ? ValidateGPUExtent3DShape($a)
@@ -2485,10 +2489,6 @@ perform IssueStepsAtAnUnspecifiedPoint($a, closure())
   At an unspecified point now or in the future, issue the subsequent steps on $a. ⟦Content timeline⟧(#content-timeline) steps:
 perform IssueStepsWhenTheBufferIsNoLongerUsedOrTheDeviceIsLost($a, TheDeviceTimelineOf($a.[[device]]), closure())
   When either of the following events occur (whichever comes first), or if either has already occurred: • The ⟦device timeline⟧(#device-timeline) becomes informed of the completion of an unspecified ⟦queue timeline⟧(#queue-timeline) point: • after the completion of currently-enqueued operations that use $a • and no later than the completion of all currently-enqueued operations (regardless of whether they use $a). • $a.⟦[[device]]⟧(#dom-gpuobjectbase-device-slot) ⟦becomes lost⟧(#becomes-lost). Then issue the subsequent steps on the ⟦device timeline⟧(#device-timeline) of $a.⟦[[device]]⟧(#dom-gpuobjectbase-device-slot). ⟦Device timeline⟧(#device-timeline) steps:
-perform IssueTheStepsOf($a)
-  Issue the steps of $a.
-perform IssueTheStepsOf($a, $b.[[renderState]])
-  Issue the steps of $a with $b.⟦[[renderState]]⟧(#dom-gpucommandbuffer-renderstate-slot) as _renderState_.
 perform ListenForTimelineEvent($a, $b, closure(), $c)
   ⟦Listen for timeline event⟧(#abstract-opdef-listen-for-timeline-event) $a on $b, handled by the subsequent steps on $c. ⟦Content timeline⟧(#content-timeline) steps:
   ⟦Listen for timeline event⟧(#abstract-opdef-listen-for-timeline-event) $a on $b, handled by the subsequent steps on $c. ⟦Device timeline⟧(#device-timeline) steps:

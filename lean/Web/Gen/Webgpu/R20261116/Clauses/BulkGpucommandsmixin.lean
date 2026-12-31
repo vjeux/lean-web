@@ -44,7 +44,7 @@ def «EnqueueACommand» : Alg :=
               .var n%"encoder",
               .closure false [{ name := n%"commandBuffer" }] [n%"command"]
                 [
-                  .perform 0x0201 (.call n%"IssueTheStepsOf" [.var n%"command"]),
+                  .perform 0x0201 (.apply (.var n%"command") []),
                   .return_ 0x0202 (.lit (.enum n%"unused"))]]),
         .return_ 0x03 (.lit (.enum n%"unused"))] }
 

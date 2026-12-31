@@ -82,12 +82,6 @@ helper abstract-opdef-enqueue-a-command: “When _command_ is executed as part o
     #removeLast(encoder.[[commands]])
     #append(GPU command { [[steps]]: steps, [[takes the buffer]]: true }, encoder.[[commands]])
 
-helper abstract-opdef-enqueue-a-render-command: “Issue the steps of _command_ with _commandBuffer_.[[renderState]] as _renderState_.”
-
-  operation IssueTheStepsOf(command, optional renderState)
-    if renderState is present then perform command.(renderState)
-    else perform command.()
-
 helper dom-gpuqueue-submit: “Execute each command in _commandBuffer_.[[command_list]].” The device keeps which command buffer is executing
 
   operation ExecuteACommand(command, commandBuffer)
