@@ -1,0 +1,22 @@
+# What proposals add to the IDL of this text: only what stands in a proposal's own document at the commit that `external.toml` pins, each definition as it is written there, under the file and the section that have it.
+# `notation web lists` puts the definitions behind those of the page into `idl.txt`. It refuses one that the document does not have so, and one that the page has too, as it will when the proposal is part of the text. A
+# member that a document has within a definition of the page's stands here in a partial one. What a document adds and is not wanted here has a line `# not <name>: <why>`, and a name with neither is an error.
+
+# from wasm-js-promise-integration, document/js-api/index.bs, JavaScript Promise Integration
+[Exposed=*]
+partial namespace WebAssembly {
+    Function promising(Function wasmFunc);
+};
+
+[LegacyNamespace=WebAssembly, Exposed=*]
+interface Suspending {
+    constructor(Function jsFun);
+};
+
+# from wasm-threads, document/js-api/index.bs, Memories
+partial dictionary MemoryDescriptor {
+  boolean shared = false;
+};
+
+# from wasm-esm-integration, document/js-api/index.bs, The WebAssembly Namespace
+# not WebAssembly.namespaceInstance: no engine has it (docs/disagreements.md), and its steps are written

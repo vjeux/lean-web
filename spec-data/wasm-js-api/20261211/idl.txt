@@ -143,3 +143,17 @@ interface Exception {
   boolean is(Tag exceptionTag);
   readonly attribute (DOMString or undefined) stack;
 };
+
+[Exposed=*]
+partial namespace WebAssembly {
+    Function promising(Function wasmFunc);
+};
+
+[LegacyNamespace=WebAssembly, Exposed=*]
+interface Suspending {
+    constructor(Function jsFun);
+};
+
+partial dictionary MemoryDescriptor {
+  boolean shared = false;
+};

@@ -27,10 +27,6 @@ fail (docs/disagreements.md, webidl/interfaces-with-the-names-of-svg): `` is DOM
 fail (docs/disagreements.md, webidl/interfaces-with-the-names-of-svg): `` is DOMRect wc, and SVGRect wc in chromium, firefox, webkit
   window/SVGRect
 
-skip: no text here declares `Suspending`, `promising`
-  window/WebAssembly
-  worker/WebAssembly
-
 skip: no text here declares `ariaActiveDescendantElement`, `ariaAtomic`, `ariaAutoComplete`, `ariaBrailleLabel`, `ariaBrailleRoleDescription`, `ariaBusy`, `ariaChecked`, `ariaColCount` and 40 more
   window/ElementInternals
 

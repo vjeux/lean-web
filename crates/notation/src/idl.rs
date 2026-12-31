@@ -4,7 +4,7 @@
 //! interfaces, and mixins that others include. `Idl::read` takes all blocks of a page; `Idl::interface`
 //! puts an interface together.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use anyhow::{Context, Result, bail, ensure};
 
@@ -498,6 +498,44 @@ impl Idl {
         self.parts().flat_map(|one| &one.members)
     }
 
+    /// Everything that is declared by its name, with what is said of it: a member behind the name of what has it, `WebAssembly.promising`, and the extended attributes of a definition as `[WebAssembly]`. A definition
+    /// that only adds members to another one is these members.
+    pub fn declared(&self) -> BTreeSet<(String, String)> {
+        let mut out = BTreeSet::new();
+        let mut add = |name: String, says: String| {
+            out.insert((name, says));
+        };
+        for one in self.parts() {
+            for extended in &one.extended {
+                let Extended { name, values, arguments, .. } = extended;
+                add(format!("[{}]", one.name), format!("{name} {values:?} {arguments:?}"));
+            }
+            for member in &one.members {
+                let Member { kind, extended, is_static, of, .. } = member;
+                let own = match kind {
+                    MemberKind::Constructor { .. } => "constructor",
+                    _ => member.name(),
+                };
+                add(format!("{of}.{own}"), format!("{is_static} {kind:?} {extended:?}"));
+            }
+        }
+        for one in [&self.interfaces, &self.mixins, &self.callback_interfaces].into_iter().flatten() {
+            add(one.0.clone(), format!("{:?}", one.1.parent));
+        }
+        for (name, one) in &self.dictionaries {
+            for Field { name: own, ty, required, default, .. } in &one.members {
+                add(format!("{name}.{own}"), format!("{ty:?} {required} {default:?}"));
+            }
+        }
+        self.enumerations.iter().for_each(|(name, one)| add(name.clone(), format!("{one:?}")));
+        self.typedefs.iter().for_each(|(name, one)| add(name.clone(), format!("{one:?}")));
+        self.callbacks.iter().for_each(|(name, one)| add(name.clone(), format!("{one:?}")));
+        for (name, mixins) in &self.includes {
+            mixins.iter().for_each(|mixin| add(format!("{name} includes {mixin}"), String::new()));
+        }
+        out
+    }
+
     /// The names of the interfaces, mixins and namespaces whose member leads to the same definition as this one, but for its own: “The ⟦`x`⟧ attribute”
     /// is defined once for `DOMPointReadOnly` and `DOMPoint` (Geometry §2), and its steps are those of both. In alphabetical order.
     pub fn also<'a>(&'a self, member: &'a Member) -> Vec<&'a str> {
@@ -720,6 +758,11 @@ pub fn in_text(block: &str, name: &str) -> String {
 /// The words of a block, without where they lead.
 pub fn without_links(block: &str) -> String {
     block.split(LINK).step_by(2).collect()
+}
+
+/// Whether a name of `Idl::declared` is about the extended attributes of a definition.
+pub fn is_of_attributes(name: &str) -> bool {
+    name.starts_with('[')
 }
 
 /// The text of the IDL blocks in an element: `<pre class="… idl …">`, and `<pre><code class="idl">`. An example

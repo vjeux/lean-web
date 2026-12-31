@@ -1565,6 +1565,7 @@ fn declarations(library: &Library) -> Result<(Idl, BTreeMap<String, Idl>)> {
         if left > 0 {
             eprintln!("{}: {left} blocks of IDL are not read, the first {first}", web.name);
         }
+        declared::more_idl(web)?.into_iter().for_each(|more| idl.add(more));
         // What other texts say goes first, then the next version of this one, which WPT can have, and then what only the old blocks have; and of it all only what has steps is there.
         if is_old {
             let own: BTreeSet<String> =

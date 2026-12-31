@@ -33,6 +33,9 @@ idl_fragment declarations :=
   "[LegacyNamespace=WebAssembly, Exposed=*]\ninterface Tag {\n  constructor(TagType type);\n};"
   "dictionary ExceptionOptions {\n  boolean traceStack = false;\n};"
   "[LegacyNamespace=WebAssembly, Exposed=*]\ninterface Exception {\n  constructor(Tag exceptionTag, sequence<any> payload, optional ExceptionOptions options = {});\n  any getArg(Tag exceptionTag, [EnforceRange] unsigned long index);\n  boolean is(Tag exceptionTag);\n  readonly attribute (DOMString or undefined) stack;\n};"
+  "[Exposed=*]\npartial namespace WebAssembly {\n    Function promising(Function wasmFunc);\n};"
+  "[LegacyNamespace=WebAssembly, Exposed=*]\ninterface Suspending {\n    constructor(Function jsFun);\n};"
+  "partial dictionary MemoryDescriptor {\n  boolean shared = false;\n};"
 
 /-- The algorithms that have the steps of a member and another name than the member's own. -/
 def otherNames : List (Name × Name) :=

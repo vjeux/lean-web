@@ -13,6 +13,123 @@ use notation::idl::MemberKind;
 pub const IDL: &str = "idl.txt";
 pub const MEMBERS: &str = "members.txt";
 
+/// What proposals add to the IDL of a text, by hand (`more-idl.txt`).
+pub const MORE: &str = "more-idl.txt";
+
+/// What a document of another input adds to the IDL of a text.
+struct More {
+    input: String,
+    /// The path of the document in the input.
+    file: String,
+    definitions: Vec<String>,
+    /// The names that it adds and that are not wanted here, each with its reason in the file.
+    left_out: Vec<String>,
+}
+
+/// What some IDL declares, as `Idl::declared` says it.
+type Declared = BTreeSet<(String, String)>;
+
+/// The file with what proposals add: under a line `# from <input>, <file>, <section>` the definitions that stand there, and a line `# not <name>: <why>` for each name of that file that is left out.
+fn more_in(text: &str) -> Result<Vec<More>> {
+    const FROM: &str = "# from ";
+    const NOT: &str = "# not ";
+    let mut out: Vec<(More, String)> = Vec::new();
+    for line in text.lines() {
+        if let Some(from) = line.strip_prefix(FROM) {
+            let words: Vec<&str> = from.splitn(3, ", ").collect();
+            let [input, file, _] = words[..] else {
+                bail!("`{line}` is not `{FROM}<input>, <file>, <section>`");
+            };
+            let (input, file) = (input.to_string(), file.to_string());
+            out.push((More { input, file, definitions: vec![], left_out: vec![] }, String::new()));
+        } else if let Some(name) = line.strip_prefix(NOT) {
+            let (name, why) = name.split_once(": ").unwrap_or_default();
+            ensure!(!name.is_empty() && !why.trim().is_empty(), "`{line}` is not `{NOT}<name>: <why>`");
+            let (more, _) = out.last_mut().with_context(|| format!("`{line}` stands under no `{FROM}…`"))?;
+            more.left_out.push(name.to_string());
+        } else if !line.starts_with('#') {
+            match out.last_mut() {
+                Some((_, part)) => part.push_str(&format!("{line}\n")),
+                None => ensure!(line.is_empty(), "`{line}` stands under no `{FROM}…`"),
+            }
+        }
+    }
+    let mut all = Vec::new();
+    for (mut more, part) in out {
+        more.definitions = definitions(&part).iter().map(|one| tidy(one)).collect();
+        let says_something = !more.definitions.is_empty() || !more.left_out.is_empty();
+        ensure!(says_something, "nothing is from {} of {}", more.file, more.input);
+        all.push(more);
+    }
+    Ok(all)
+}
+
+/// What proposals add to a text, if they add something.
+fn more_of(web: &Web) -> Result<Vec<More>> {
+    let path = web.data.join(MORE);
+    if !path.is_file() {
+        return Ok(vec![]);
+    }
+    more_in(&edition::read(&path)?).with_context(|| format!("in {}", path.display()))
+}
+
+/// The same as declarations, for whoever looks at those of all texts.
+pub fn more_idl(web: &Web) -> Result<Vec<Idl>> {
+    more_of(web)?.iter().flat_map(|more| &more.definitions).map(|one| Idl::of(one)).collect()
+}
+
+/// What all of these definitions declare.
+fn declared_by(all: &[More]) -> Result<Declared> {
+    let mut out = Declared::new();
+    for definition in all.iter().flat_map(|more| &more.definitions) {
+        out.append(&mut Idl::of(definition)?.declared());
+    }
+    Ok(out)
+}
+
+/// The IDL in the source of a document that is written for Bikeshed.
+fn idl_of_a_source(source: &str) -> Result<Idl> {
+    let blocks = source.split("<pre class=\"idl\">").skip(1);
+    let mut out = Idl::default();
+    for block in blocks {
+        let (block, _) = block.split_once("</pre>").context("a block of IDL without its end")?;
+        out.add_text(&block.replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&"))?;
+    }
+    Ok(out)
+}
+
+/// What is wrong with what is said of a document: a definition that it does not have so, one of which the page has something too, or something that it adds and that is neither among all that is `written` nor
+/// left out. The document can be older than the page, so nothing is asked about what the page names itself.
+fn wrongly_more(
+    more: &More,
+    written: &Declared,
+    page: &Declared,
+    document: &Declared,
+) -> Result<Option<String>> {
+    let has = |all: &Declared, name: &str| all.iter().any(|(other, _)| other == name);
+    for definition in &more.definitions {
+        let own = Idl::of(definition)?.declared();
+        if let Some((name, _)) = own.iter().find(|one| !document.contains(one)) {
+            return Ok(Some(format!("{name} does not stand so in the document that it is said to be from")));
+        }
+        let again = own.iter().find(|(name, _)| !idl::is_of_attributes(name) && has(page, name));
+        if let Some((name, _)) = again {
+            return Ok(Some(format!("the page has {name} too, so {MORE} is out of date")));
+        }
+    }
+    let is_old = |name: &&String| !has(document, name) || has(page, name) || has(written, name);
+    if let Some(name) = more.left_out.iter().find(is_old) {
+        return Ok(Some(format!("{name} is no name that the document adds and that is not here")));
+    }
+    let is_forgotten = |one: &&(String, String)| {
+        !has(page, &one.0) && !written.contains(one) && !more.left_out.contains(&one.0)
+    };
+    let forgotten = document.iter().find(is_forgotten);
+    Ok(forgotten.map(|(name, says)| {
+        format!("the document declares {name} ({says}), and neither the page nor {MORE} has that")
+    }))
+}
+
 /// The definitions of a block of IDL, each as it is written: they end at a semicolon that is in no braces, no string and no comment.
 fn definitions(block: &str) -> Vec<String> {
     let (mut out, mut from, mut depth) = (Vec::new(), 0, 0);
@@ -72,12 +189,28 @@ fn words_of(definition: &str) -> String {
     words.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
-/// The IDL of a text's page, and what of it is none. One in the syntax of its time is written in that of today, and only what has steps and what nobody declares otherwise.
+/// The IDL of a text's page, and what of it is none. One in the syntax of its time is written in that of today, and only what has steps and what nobody declares otherwise. Behind it stands what proposals
+/// add, which `more-idl.txt` says; what the file says of a document and is not so, or does not say, is an error.
 pub fn idl_of(library: &Library, web: &Web) -> Result<(String, Vec<String>)> {
-    match idl_of_its_time(library, &web.name)? {
-        Some(old) => Ok((old.written().with_context(|| format!("the old IDL of {}", web.name))?, vec![])),
-        None => Ok(idl_in(&web.standard()?.idl())),
+    let (mut out, wrong) = match idl_of_its_time(library, &web.name)? {
+        Some(old) => (old.written().with_context(|| format!("the old IDL of {}", web.name))?, vec![]),
+        None => idl_in(&web.standard()?.idl()),
+    };
+    let all = more_of(web)?;
+    if all.is_empty() {
+        return Ok((out, wrong));
     }
+    let (page, written) = (Idl::of(&out)?.declared(), declared_by(&all)?);
+    for more in &all {
+        let path = library.versions.directory(&more.input)?.join(&more.file);
+        let document = idl_of_a_source(&edition::read(&path)?)
+            .with_context(|| format!("the IDL in {}", path.display()))?;
+        if let Some(why) = wrongly_more(more, &written, &page, &document.declared())? {
+            bail!("{}, {}: {why}", web.name, more.input);
+        }
+        more.definitions.iter().for_each(|definition| out += &format!("\n{definition}\n"));
+    }
+    Ok((out, wrong))
 }
 
 /// The definitions of a file `idl.txt`, as `idl_in` wrote them: a blank line in front of each that begins at the start of a line, and inside of one only in front of a line with space in front of it.
@@ -649,6 +782,73 @@ mod tests {
                 "enum E { \"e\" };"
             ]
         );
+    }
+
+    /// spec 020 FR2, spec 016 FR5: what a proposal adds to a page's IDL stands so in the proposal's own document, and the page does not have it yet. A member can stand there within a whole definition and here
+    /// in a partial one.
+    #[test]
+    fn what_proposals_add_is_in_their_documents() {
+        let page = Idl::of("dictionary D { required long a; }; namespace N { undefined f(); };").unwrap();
+        let document = idl_of_a_source(
+            "text <pre class=\"idl\">dictionary D { required long a; boolean b = false; };\nnamespace N { undefined f(); };</pre> and\n\
+             <pre class=\"idl\">partial namespace N { Promise&lt;any> g(any x); };\n[Exposed=*] interface I { constructor(any x); };</pre>",
+        )
+        .unwrap();
+        let (page, document) = (page.declared(), document.declared());
+        let wrong = |lines: &[&str]| {
+            let all = more_in(&format!("# from i, f, s\n{}\n", lines.join("\n"))).unwrap();
+            wrongly_more(&all[0], &declared_by(&all).unwrap(), &page, &document).unwrap()
+        };
+        let b = "partial dictionary D { boolean b = false; };";
+        let g = "partial namespace N { Promise<any> g(any x); };";
+        let i = "[Exposed=*] interface I { constructor(any x); };";
+        assert_eq!(wrong(&[b, g, i]), None);
+        assert_eq!(wrong(&[b, "# not N.g: nobody has it", i]), None);
+        for (lines, says) in [
+            // Another default value, another argument, another place where it is, and a member that nobody has.
+            ([b, g, i, "partial dictionary D { boolean b = true; };"], "D.b does not stand so"),
+            ([b, g, i, "partial namespace N { Promise<any> g(long x); };"], "N.g does not stand so"),
+            ([b, g, i, "[Exposed=Window] interface I { constructor(any x); };"], "[I] does not stand so"),
+            ([b, g, i, "partial namespace N { undefined h(); };"], "N.h does not stand so"),
+            // What the page has got since.
+            ([b, g, i, "partial namespace N { undefined f(); };"], "the page has N.f too"),
+            // What the document has besides: a whole definition, a member of one, an attribute, and a member of one of the page's.
+            ([b, g, "", ""], "the document declares I "),
+            ([b, g, "[Exposed=*] interface I { };", ""], "the document declares I.constructor "),
+            ([b, g, "interface I { constructor(any x); };", ""], "the document declares [I] "),
+            ([b, i, "", ""], "the document declares N.g "),
+            // A name that is written down all the same, one that the document has not, and one that the page has.
+            ([b, g, i, "# not N.g: nobody has it"], "N.g is no name"),
+            ([b, g, i, "# not N.h: nobody has it"], "N.h is no name"),
+            ([b, g, i, "# not N.f: nobody has it"], "N.f is no name"),
+        ] {
+            let found = wrong(&lines).unwrap_or_default();
+            assert!(found.starts_with(says), "{lines:?}: {found}");
+        }
+    }
+
+    /// spec 020 FR2: the file says of each definition which document it is from.
+    #[test]
+    fn what_proposals_add_has_its_document() {
+        let all = more_in(
+            "# Why.\n\n# from i, a/b.bs, A section, or two\ninterface A {};\n\n# from j, c, d\ntypedef long B;\ntypedef long C;\n",
+        );
+        let of = |more: &More| (more.input.clone(), more.file.clone(), more.definitions.len());
+        assert_eq!(
+            all.unwrap().iter().map(of).collect::<Vec<_>>(),
+            [("i".into(), "a/b.bs".into(), 1), ("j".into(), "c".into(), 2)]
+        );
+        for wrong in [
+            "interface A {};\n",
+            "# from i, a\ninterface A {};\n",
+            "# from i, a, b\n# from j, c, d\ntypedef long B;\n",
+            // A name that is left out has a reason, and stands under its document.
+            "# from i, a, b\n# not A.b\n",
+            "# from i, a, b\n# not A.b: \n",
+            "# not A.b: nobody has it\n",
+        ] {
+            assert!(more_in(wrong).is_err(), "{wrong}");
+        }
     }
 
     /// spec 020 FR2 (Web IDL §2.5.6, §2.5.8): what the steps of a member are called when nothing else is said.

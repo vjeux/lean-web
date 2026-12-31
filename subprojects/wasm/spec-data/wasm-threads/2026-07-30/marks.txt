@@ -552,6 +552,7 @@ js-api/index:_Internal_storage,_Interaction_of_the_WebAssembly_Store_with_JavaSc
 js-api/index:_Internal_storage,_Interaction_of_the_WebAssembly_Store_with_JavaScript/3 Web.Assembly; text wasm-js-api#associated-store
 js-api/index:_Internal_storage,_Interaction_of_the_WebAssembly_Store_with_JavaScript/4 Web.Assembly; text wasm-js-api#associated-store
 js-api/index:_The_WebAssembly_Namespace/1 text wasm-js-api#dom-instance-instance-moduleobject-importobject
+js-api/index:_The_WebAssembly_Namespace,_Memories/1 text wasm-js-api#memories; text wasm-js-api#dom-memory-buffer; issue wasm-js-shared-memories
 js-api/index:_The_WebAssembly_Namespace,_Memories/2 text wasm-js-api#memories
 js-api/index:_The_WebAssembly_Namespace,_Memories/3 text wasm-js-api#create-a-fixed-length-memory-buffer; issue wasm-js-shared-memories
 js-api/index:_The_WebAssembly_Namespace,_Memories/4 reader
