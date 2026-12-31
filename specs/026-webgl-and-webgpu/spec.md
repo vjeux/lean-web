@@ -93,7 +93,7 @@ theorem invalid_executes_nothing (d : Device) (cb : CommandBuffer) :
 | FR5 | `TODO suite webgl-cts/conformance/extensions`, `TODO suite webgl-cts/conformance2/extensions` | conformance |
 | FR6 | `TODO suite webgl-cts/conformance/context` (context loss); `TODO theorem Web.Gpu.lost_draws_nothing` | conformance, proof |
 | FR7 | `Web.Gpu.Page.buffers_are_mapped_and_copied` (an adapter gives one device); `TODO suite webgpu-cts/api/operation/adapter`, `TODO suite webgpu-cts/api/operation/device` | unit, conformance |
-| FR8 | `Web.InfraTest.requirements_are_run` (what is required is asked, met and unmet, with the steps of §3.1.2), `Web.Gpu.Page.requirements_make_errors`, `Web.Gpu.NamesTest.names_are_those_of_the_interface`; `theorem Web.Gpu.Memory.write_eq`, `theorem Web.Gpu.Memory.read_eq` (the pages of a buffer are its bytes); `TODO suite webgpu-cts/api/validation`; `TODO theorem Web.Gpu.mapping_exclusive` | unit, conformance, proof |
+| FR8 | `Web.InfraTest.requirements_are_run` (what is required is asked, met and unmet, with the steps of §3.1.2), `Web.Gpu.Page.requirements_make_errors`, `Web.Gpu.Page.ranges_end_and_do_not_overlap`, `Web.Gpu.NamesTest.names_are_those_of_the_interface`; `theorem Web.Gpu.Memory.write_eq`, `theorem Web.Gpu.Memory.read_eq` (the pages of a buffer are its bytes); `TODO suite webgpu-cts/api/validation`; `TODO theorem Web.Gpu.mapping_exclusive` | unit, conformance, proof |
 | FR9 | `Web.Gpu.Page.dispatches_run_their_shader`, `Web.Gpu.Page.passes_draw_triangles`; `TODO suite webgpu-cts/api/operation`; `TODO theorem Web.Gpu.invalid_executes_nothing` | unit, conformance, proof |
 | FR10 | `TODO promise_ordering_cases` | unit |
 | FR11 | `TODO suite webgpu-cts/api/validation/error_scope` | conformance |

@@ -2673,7 +2673,7 @@ The reference is the W3C Candidate Recommendation Draft of Nov 16 2026. The corr
 - **Here** ([webgpu-names](docs/spec-issues/webgpu-names.md), rows 6, 7 and 14 to 44): each object has what its descriptions say when it is made, and each step uses the object that is meant. A blend factor whose feature is not enabled is a requirement that is not met.
 - **Why**: read as written, every command of a pass stops a run, a buffer could be read and written in one dispatch, and an adapter would give any number of devices.
 - **Who does so**: Chromium 159.0.8154.112 and Firefox 162.0.2, run on SwiftShader on Dec 30 and 31 2026, but for two things: Chromium throws a *TypeError* for the blend factor, and Firefox reports a validation error; and only Chromium refuses a submit whose pass has a query set that was destroyed. WebKit was not run.
-- **Approval**: vjeux's rule above, Dec 28 2026, which the decisions inbox applied to the web the same day. Nobody has decided on these by themselves, and which of the two the standards profile should do for the blend factor is open.
+- **Approval**: vjeux's rule above, Dec 28 2026, which the decisions inbox applied to the web the same day. Coordinator's decision for rows 6, 7 and 14 to 44, Dec 31 2026: both browsers do it, so the rule covers it. Which of the two the standards profile should do for the blend factor is open.
 - **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`.
 
 ### Names that no step defines, and a value that is changed where it is kept (§8.2, §10.1.1, §10.2.1, §14.1, §17.1.2, §17.2.1, §19.2)

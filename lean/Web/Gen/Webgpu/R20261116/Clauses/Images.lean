@@ -481,9 +481,9 @@ def «UnmapAllBuffersOf» : Alg :=
     body := .steps
       [
         .forEach 0x01 n%"object"
-          (.call n%"PairsOf" [.field (.field (.var n%"device") n%"device") n%"allocations"])
+          (.call n%"PairsOf" [.field (.field (.var n%"device") n%"device") n%"descriptors"])
           [
-            .lets 0x01 [n%"object", n%"allocation"] (.var n%"object"),
+            .lets 0x01 [n%"object", n%"descriptor"] (.var n%"object"),
             .if_ 0x0101 (.isA (.var n%"object") (.withSlot n%"GPUBuffer"))
               [
                 .perform 0x010100

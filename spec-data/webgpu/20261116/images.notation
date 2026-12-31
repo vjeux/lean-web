@@ -63,7 +63,7 @@ helper dom-gpubuffer-unmap: what was written to a view is in the data that it re
     for each part in mapping.[[parts]] satisfying (part.[[view]] is view)
       if IsDetachedBuffer(view) is false then #storeBytes(#bytesAt(view.[[ArrayBufferData]], 0, part.[[size]]), mapping.[[data]], part.[[offset]])
 
-helper dom-gpubuffer-getmappedrange: “does not overlap another range”, by the place that each view has in the mapping
+helper dom-gpubuffer-getmappedrange: “does not overlap another range”, by the place that each view has in the mapping. An empty range inside of another one does, as both browsers and the conformance suite have it, and on its border it does not
 
   operation OverlapsAnotherRangeIn(range, mapping)
     if mapping has no field [[parts]] then return false
@@ -204,10 +204,10 @@ helper dom-gpudevice-createcomputepipeline: “the sum of roundUp(16, SizeOf(_T_
       set sum = sum + RoundedUpToAMultipleOf(size, 16)
     return sum
 
-helper lose-the-device: “`unmap()` all `GPUBuffer`s from this device.”
+helper lose-the-device: “`unmap()` all `GPUBuffer`s from this device.” The device has the descriptor of each object that it has made. An allocation has only a buffer that is valid, and one that is not can be mapped too
 
   operation UnmapAllBuffersOf(device)
-    for each (object, allocation) in device.[[device]].[[allocations]]
+    for each (object, descriptor) in device.[[device]].[[descriptors]]
       if object is an Object with slot [[GPUBuffer]] then perform ! algorithm "GPUBuffer.unmap".(object)
 
 helper abstract-opdef-default-pipeline-layout: “roundUp(_k_, SizeOf(_T_))” (WGSL §14.4.1)

@@ -41,6 +41,17 @@ def buffers_are_mapped_and_copied : Bool :=
 
 #guard buffers_are_mapped_and_copied
 
+/-- spec 026 FR8: the end of a device takes the ranges of all its buffers, also of one that is invalid, for it has a usage of 0, and was mapped all the same (WebGPU §4.4, §5.1.3). A range without a byte is refused inside
+of another one and not on its border (§5.2; docs/open-points.md). -/
+def ranges_end_and_do_not_overlap : Bool :=
+  let mapped (name : String) (size usage : Nat) : Line := .call name "GPUDevice.createBuffer" "device" [.m "GPUBufferDescriptor" [("size", size), ("usage", usage), ("mappedAtCreation", true)]]
+  let range (name buffer : String) (offset size : Nat) : Line := .call name "GPUBuffer.getMappedRange" buffer [offset, size]
+  answer (device ++ [mapped "a" 8 0, mapped "b" 8 4, range "ofA" "a" 0 8, range "ofB" "b" 0 8, .call "_" "GPUDevice.destroy" "device"]) ["ofA", "ofB"] == "[\"detached\",\"detached\"]" ∧
+  answer (device ++ [mapped "a" 32 4, range "x" "a" 0 16, range "inside" "a" 8 0, range "first" "a" 0 0, range "behind" "a" 16 0, range "next" "a" 16 8]) ["inside", "first", "behind", "next"] ==
+    "[\"OperationError\",[],[],[0,0,0,0,0,0,0,0]]"
+
+#guard ranges_end_and_do_not_overlap
+
 /-- spec 026 FR9: a dispatch runs its shader once for each workgroup, on the buffer that is bound (WebGPU §16.1.2, §23.1). -/
 def dispatches_run_their_shader : Bool :=
   answer (device ++ [

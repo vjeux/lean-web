@@ -171,7 +171,7 @@ def boundOf (σ : M.Store) (v : Value M) : Except String Bound := do
   let r ← need "a binding" (recordOf v)
   let group ← need "a group" (naturalOf (M.field σ r n%"group"))
   let binding ← need "a binding number" (naturalOf (M.field σ r n%"binding"))
-  let record ← need "an external texture in a shader" (recordOf (M.field σ r n%"resource"))
+  let record ← need "WebGPU §6.5, an external texture in a shader" (recordOf (M.field σ r n%"resource"))
   let is (kind : Ecma.Name) : Bool := (M.kind σ record).any (Nat.beq · kind)
   let resource : Resource ←
     if is n%"shader buffer" then do
