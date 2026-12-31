@@ -389,13 +389,24 @@ impl<F: FnMut(&str) -> bool> Reduction<F> {
         }
     }
 
-    /// Write a class or a function that is given to a name as a declaration of that name.
+    /// Write a class or a function of any kind that is given to a name as a declaration of that name.
     fn declare(&mut self) {
+        const KINDS: [&[&str]; 5] = [
+            &["class"],
+            &["async", " ", "function", "*"],
+            &["async", " ", "function"],
+            &["function", "*"],
+            &["function"],
+        ];
         let mut at = 0;
         while at + 2 < self.tokens.len() {
-            let [name, equals, word] = [at, at + 1, at + 2].map(|i| self.tokens[i].clone());
-            if equals == "=" && ["class", "function"].contains(&word.as_str()) {
-                self.replace(at..at + 3, &[&word, &name]);
+            let (name, equals) = (self.tokens[at].clone(), &self.tokens[at + 1]);
+            let is_next = |kind: &&&[&str]| {
+                self.tokens[at + 2..].iter().zip(**kind).filter(|(token, word)| token == *word).count()
+                    == kind.len()
+            };
+            if let Some(kind) = KINDS.iter().find(is_next).filter(|_| equals == "=") {
+                self.replace(at..at + 2 + kind.len(), &[*kind, &[name.as_str()]].concat());
             }
             at += 1;
         }
@@ -578,6 +589,21 @@ mod tests {
         assert_eq!(reduce("--b(function(){})", 1000, is_call), "++a()");
         let is_function = |text: &str| ["function*b(){}", "function b(){}", "function a(){}"].contains(&text);
         assert_eq!(reduce("function*b(){}", 1000, is_function), "function a(){}");
+        // A function without a name is written as one with a name, of whatever kind: without one it is a program only as a value.
+        for (text, kind, by) in [
+            ("a=async function(){new await a}", "async function", "async function a(){new await a}"),
+            ("a=async function*(){new await a}", "async function", "async function a(){new await a}"),
+            ("a=function*(){new await a}", "function *", "function*a(){new await a}"),
+        ] {
+            let is_a_program = |text: &str| {
+                let shape = shape(text);
+                let has_no_name =
+                    ["function (", "function * (", "class {"].iter().any(|head| shape.contains(head));
+                let is_there = shape.contains(kind) && text.contains("(){new await a}") && balanced(text);
+                is_there && (shape.starts_with("a = ") || !has_no_name)
+            };
+            assert_eq!(reduce(text, 1000, is_a_program), by, "{text}");
+        }
         // A run of tokens that says it alone, also from the middle of a statement, or as the value of a name.
         let is_call = |text: &str| ["switch(b){case b()=b:}", "b()=b", "a()=b", "a()=a"].contains(&text);
         assert_eq!(reduce("switch(b){case b()=b:}", 1000, is_call), "a()=a");
