@@ -135,6 +135,7 @@
 "preserves alpha" = "our name for what Filter Effects 1 §9.9 calls `preserveAlpha`, whether a convolution leaves the alpha as it is"
 
 [numbers]
+"3141592653589793" = "π to 15 places behind the point, as many as a number of 64 bits keeps: for the cosine of ISO 32000-2, 13.6.3.2"
 "1599,1601,1610,1646,1647,1649,1749,1774,1775,1786,1788,1791,1791,1808,1808,1810,1839,1869" = "letters of Arabic and Syriac, from U+0620 to U+074D, as HarfBuzz 15.2.0 has them in the Universal engine"
 "3760,3762,3763,3773,3780,3792,3801,3804,3807" = "letters, digits and vowels of Lao, from U+0EB0 to U+0EDF, as HarfBuzz 15.2.0 has them in the Universal engine"
 "2631,2632,2635,2636" = "the signs of vowels U+0A47, U+0A48, U+0A4B and U+0A4C of Gurmukhi, by the place where HarfBuzz 15.2.0 puts them"

@@ -430,12 +430,20 @@ theorem add_color_is_basic (first pile : Pile) (color : List Rat) (alpha : Rat) 
 
 /-! ## The page (11.4.7) -/
 
-/-- The color of a page on something with a color of its own: paper or a screen (0xefc2f38c, 0x6d6499ad, 0x433f5124, 0x268d612b, 0x9164700d;
-table 141). The page is a group that is isolated there, whatever it says itself (table 145: 0x1c115343, 0x80bda570, 0xf6ef6f6c). As a part
-of another page it is a group like any other (0x361d0168). -/
-def pageColor (medium : List Rat) (isKnockout : Bool) (elements : List Element) : Except FunctionFailure (List Rat) := do
-  let page ← composite medium 0 true isKnockout elements
-  return (medium.zip page.color).map fun (w, c) => (1 - page.alpha) * w + page.alpha * c
+/-- The color of a page on something with a color of its own, paper or a screen (0x9164700d; table 141): of each component as much is the page's
+as its alpha says, and the rest the medium's. -/
+def onMedium (medium color : List Rat) (alpha : Rat) : List Rat := (medium.zip color).map fun (w, c) => (1 - alpha) * w + alpha * c
+
+/-- spec 070 FR13: where nothing is painted the medium is seen, and where a page lets nothing through only the page (11.4.7). -/
+theorem onMedium_ends (medium color : List Rat) (h : medium.length = color.length) :
+    onMedium medium color 0 = medium ∧ onMedium medium color 1 = color := by
+  constructor
+  · refine List.ext_getElem (by simp [onMedium, h]) fun i _ _ => ?_
+    simp only [onMedium, List.getElem_map, List.getElem_zip]
+    grind
+  · refine List.ext_getElem (by simp [onMedium, h]) fun i _ _ => ?_
+    simp only [onMedium, List.getElem_map, List.getElem_zip]
+    grind
 
 /-! ## Soft masks (11.5) -/
 

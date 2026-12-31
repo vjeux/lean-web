@@ -106,7 +106,7 @@ structure Command where
 def Command.read (place : Place) (entries : Dictionary) : Command :=
   let get := Gen.WebCaptureCommand.get place entries
   let flags := ((get Gen.WebCaptureCommand.F).bind Object.flags?).getD 0
-  let has (name : String) : Bool := (Gen.webCaptureFlags.find? (·.name == some name)).any fun flag => flags.testBit (flag.bits.1 - 1)
+  let has (name : String) : Bool := Flag.isSet Gen.webCaptureFlags name flags
   let posted := match get Gen.WebCaptureCommand.P with | some (.string bytes) => some bytes | some (.stream _ data) => some data | _ => none
   { url := (textOf? (get Gen.WebCaptureCommand.URL)).getD "", levels := ((get Gen.WebCaptureCommand.L).bind Object.natural?).getD 1
     isSameSite := has "SameSite", isSamePath := has "SamePath", method := if posted.isSome then "POST" else "GET", posted

@@ -179,7 +179,7 @@ def FileSpecification.isPdf? (file : FileSpecification) (place : Place) : Option
   | some type, _ => some (type.toLower == mediaType)
   | none, .name name => name.components.getLast?.bind fun last =>
     let last := (textOf last).toLower
-    if last.endsWith fileExtension then some true else if last.contains '.' then some false else none
+    if last.endsWith fileExtension then some true else if last.toList.contains '.' then some false else none
   | none, _ => none
 
 /-- The files that a document carries as a whole, by their names in the tree of the catalog (table 32, 0x8380c754). -/

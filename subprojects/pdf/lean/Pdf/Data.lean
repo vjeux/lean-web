@@ -45,6 +45,10 @@ structure Flag where
   prose : List Nat := []
 deriving Inhabited
 
+/-- Whether one of some flags is set in an integer, by its name in their table. -/
+def Flag.isSet (flags : List Flag) (name : String) (bits : Nat) : Bool :=
+  (flags.find? (·.name == some name)).any fun flag => bits.testBit (flag.bits.1 - 1)
+
 /-- What stands for a character in a literal string (table 3): `\n`. -/
 structure EscapeSequence where
   sequence : String

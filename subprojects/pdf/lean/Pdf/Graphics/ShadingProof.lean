@@ -748,6 +748,19 @@ theorem coons_corners (p : Fin 4 → Fin 4 → Rat) :
   · simp [coons_v0, bernstein_one]; grind
   · simp [coons_v1, bernstein_one]; grind
 
+/-- spec 070 FR13: a patch of type 6 has only the points of its four sides in the file (8.7.4.5.7). With the four inner ones that 8.7.4.5.8
+computes of them its surface is the one of 8.7.4.5.7 at every place: `S = S_C + S_D - S_B`. -/
+theorem patch_of_sides_is_coons (patch : Patch) (inner : ∀ i ∈ ([1, 2] : List (Fin 4)), ∀ j ∈ ([1, 2] : List (Fin 4)),
+      patch.point i j = innerPoint patch.point i j) (u v : Rat) :
+    patch.at u v = ⟨coons (fun i j => (patch.point i j).x) u v, coons (fun i j => (patch.point i j).y) u v⟩ := by
+  have a := inner 1 (by simp) 1 (by simp)
+  have b := inner 1 (by simp) 2 (by simp)
+  have c := inner 2 (by simp) 1 (by simp)
+  have d := inner 2 (by simp) 2 (by simp)
+  simp only [innerPoint] at a b c d
+  simp only [Patch.at, List.foldl_cons, List.foldl_nil, a, b, c, d, coons, bernstein, Point.mk.injEq]
+  constructor <;> simp <;> grind
+
 /-- spec 070 FR13, FR22: `Patch.valuesAt` returns `[]` if `corners` does not have four entries. -/
 theorem patch_valuesAt_non4 {patch : Patch} (h : patch.corners.length ≠ 4) (u v : Rat) :
     patch.valuesAt u v = [] := by

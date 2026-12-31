@@ -144,12 +144,12 @@ def Field.setting? (field : Field) (place : Place) (limits : Limits) : Except St
   match field.type place with
   | "Tx" =>
     let text := (← field.text? place limits).getD ""
-    let text := if field.has place 14 then String.ofList (text.toList.map fun _ => '*') else text
-    return if text == "" then none else if field.has place 13 then some (.lines text) else some (.line text (field.cells? place))
+    let text := if field.has place "Password" then String.ofList (text.toList.map fun _ => '*') else text
+    return if text == "" then none else if field.has place "Multiline" then some (.lines text) else some (.line text (field.cells? place))
   | "Ch" =>
     let options := field.options place
     let selected := field.selected place
-    if field.has place 18 then
+    if field.has place "Combo" then
       let own ← match selected with
         | i :: _ => pure ((options[i]?).map (·.1))
         | [] => field.text? place limits
@@ -191,7 +191,7 @@ def Field.madeLook? (field : Field) (context : Context) (form : Form) (annotatio
     let some appearance := appearance | throw (.wrong ⟨0, .operands "Tf"⟩)
     return some (madeForm resources width height turns (← setting.content context resources appearance width height padding))
   let look := field.buttonLook place widget touch
-  let isPush := field.has place 17
+  let isPush := field.has place "Pushbutton"
   let caption := if isPush || field.stateOf place widget != "Off" then look.caption.filter (· != "") else none
   let icon := if isPush then look.icon else none
   if caption.isNone && icon.isNone then return none

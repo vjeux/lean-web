@@ -36,17 +36,24 @@ def get (field : Field) (place : Place) (table : Table) (entry : Entry) : Option
 /-- `Btn`, `Tx`, `Ch` or `Sig` (12.7.5.3, 0x41cc5309; 12.7.5.4, 0x9ee03863; 12.7.5.5, 0xd9bdba17). -/
 def type (field : Field) (place : Place) : String := nameIn (field.get place Gen.Field Gen.Field.FT)
 
-/-- Whether one of its flags is set, by its place in tables 227, 229, 231 and 233 (12.7.5.2.1: 0x4859bbe6, 0xc77811bf; 12.7.5.3,
+/-- The flags that a field can have: those of table 227, and those of its type. -/
+def flags (field : Field) (place : Place) : List Flag := Gen.fieldFlags ++ match field.type place with
+  | "Btn" => Gen.buttonFieldFlags
+  | "Tx" => Gen.textFieldFlags
+  | "Ch" => Gen.choiceFieldFlags
+  | _ => []
+
+/-- Whether one of its flags is set, by its name in tables 227, 229, 231 and 233 (12.7.5.2.1: 0x4859bbe6, 0xc77811bf; 12.7.5.3,
 0x7a2a7056). What they mean is for whoever shows the field: 1 and 2 (0x80a8e0b7, 0x42404009, 0x1f2bc26d), 3 (0x9bbf4c74), 13 to 26 for text
 (0x20cf32a8, 0x8fafede7, 0xc187ce82, 0xb0eeaa15, 0x61f79a8a, 0x21df691d, 0x018c723a, 0x8183e0de, 0x4d6a19bf, 0x03739d5f), 18 to 27 for a
 choice (0x0c04c7ae, 0xa8cf83a7, 0x9cd36d2b, 0x7c533e8d, 0x271126be, 0x0c96e971, 0x5c90a19a), and 15 for a radio button (0x5cd44884). -/
-def has (field : Field) (place : Place) (bit : Nat) : Bool :=
-  ((field.get place Gen.Field Gen.Field.Ff).bind Object.flags?).any (·.testBit (bit - 1))
+def has (field : Field) (place : Place) (name : String) : Bool :=
+  ((field.get place Gen.Field Gen.Field.Ff).bind Object.flags?).any (Flag.isSet (field.flags place) name)
 
 /-- What is around a widget of a field, for the tables about it: whether that is a button, a push button, or a choice. -/
 def around (field : Field) (place : Place) : Place :=
   let isButton := field.type place == "Btn"
-  let isPush := isButton && field.has place 17
+  let isPush := isButton && field.has place "Pushbutton"
   let isChoice := field.type place == "Ch"
   { field.place place with isSo := fun
     | .isButtonField => some isButton
@@ -99,7 +106,7 @@ def Form.needsAppearances (form : Form) (place : Place) : Bool :=
 that whoever saves it only appends to it, since a signature could be lost otherwise (0x88d158cc). -/
 def Form.signatures (form : Form) (place : Place) : Bool × Bool :=
   let bits := ((Gen.InteractiveForm.get place form.entries Gen.InteractiveForm.SigFlags).bind Object.flags?).getD 0
-  (bits.testBit 0, bits.testBit 1)
+  (Flag.isSet Gen.signatureFlags "SignaturesExist" bits, Flag.isSet Gen.signatureFlags "AppendOnly" bits)
 
 def File.form? (file : File) (limits : Limits := {}) : Except Stop (Option Form) := do
   let place := file.place
@@ -143,7 +150,8 @@ def mostCharacters? (field : Field) (place : Place) : Option Nat := (field.get p
 /-- How many cells of the same width the text of a field is laid out in, one for each character (table 231: 0x8183e0de, 0xcee70f51): only
 where it says how many characters it has at most, and is neither of several lines, nor a password, nor the name of a file. -/
 def cells? (field : Field) (place : Place) : Option Nat :=
-  if field.type place == "Tx" && field.has place 25 && ![13, 14, 21].any (field.has place) then field.mostCharacters? place else none
+  if field.type place == "Tx" && field.has place "Comb" && !["Multiline", "Password", "FileSelect"].any (field.has place) then
+    field.mostCharacters? place else none
 
 /-- The options of a choice: what is shown of each, and what it is outside of the document (12.7.5.4: 0x4a4f1610, 0x092830e1; table 234:
 0xb53a8b3b, 0x4226cac3, 0xa6566405). -/
@@ -205,13 +213,13 @@ def clicked (field : Field) (place : Place) (which : Nat) : List String × Strin
   let before := nameIn (field.value? place) "Off"
   let isOn := (states[which]?.getD "Off") != "Off"
   let name := names[which]?.getD "Yes"
-  let isRadio := field.has place 16
-  if field.has place 17 then (states, before)
-  else if isOn && isRadio && field.has place 15 then (states, before)
+  let isRadio := field.has place "Radio"
+  if field.has place "Pushbutton" then (states, before)
+  else if isOn && isRadio && field.has place "NoToggleToOff" then (states, before)
   else
     let next := if isOn then "Off" else name
     let states := names.mapIdx fun i own =>
-      let isSame := own == name && (!isRadio || field.has place 26)
+      let isSame := own == name && (!isRadio || field.has place "RadiosInUnison")
       if i = which || isSame then next else if isRadio then "Off" else if next == "Off" then states[i]?.getD "Off" else "Off"
     (states, next)
 
@@ -511,14 +519,15 @@ names a file sends nothing in XFDF (0xe8da4486). With the flag for the whole doc
 def Form.submission (form : Form) (place : Place) (action : Dictionary) (click : Option (Rectangle × Raster.Point))
     (limits : Limits := {}) : Except Stop Submission := do
   let get := Gen.SubmitFormAction.get place action
-  let has := flagBit (get Gen.SubmitFormAction.Flags)
-  let format : SubmitFormat := if has 9 then .pdf (has 4) else if has 6 then .xfdf else if has 3 then .html (has 4) else .fdf
+  let has (name : String) : Bool := ((get Gen.SubmitFormAction.Flags).bind Object.flags?).any (Flag.isSet Gen.submitFormFlags name)
+  let format : SubmitFormat := if has "SubmitPDF" then .pdf (has "GetMethod") else if has "XFDF" then .xfdf
+    else if has "ExportFormat" then .html (has "GetMethod") else .fdf
   let list := get Gen.SubmitFormAction.Fields
   let fields := if format matches .pdf _ then []
-    else (form.chosen place list (has 1)).filter fun field => !field.has place 3
+    else (form.chosen place list (has "Include/Exclude")).filter fun field => !field.has place "NoExport"
   let isFdf := format = .fdf
   let value (field : Field) : Except Stop (Option SubmittedValue) := match field.type place with
-    | "Btn" => return if field.has place 17 then (if !isFdf || list.isNone then none
+    | "Btn" => return if field.has place "Pushbutton" then (if !isFdf || list.isNone then none
         else (field.widgets.findSome? fun (_, widget) => (place.find? widget "AP").map place.follow).map fun own => .appearance own.entries)
       else match field.value? place with
         | none => none
@@ -531,27 +540,28 @@ def Form.submission (form : Form) (place : Place) (action : Dictionary) (click :
         | [] => (textOf? (field.value? place)).map .text
         | places => some (.text (",".intercalate (places.filterMap fun i => (options[i]?).map (·.2))))
     | "Tx" => return (← field.text? place limits).bind fun text =>
-        if !field.has place 21 then some (.text text) else if format = .xfdf then none else some (.file text)
+        if !field.has place "FileSelect" then some (.text text) else if format = .xfdf then none else some (.file text)
     | _ => return (← field.text? place limits).map .text
   let values ← fields.filterMapM fun field => do
-    let isPushButton := field.type place == "Btn" && field.has place 17
+    let isPushButton := field.type place == "Btn" && field.has place "Pushbutton"
     return match ← value field with
       | some value => some (field.name, value)
-      | none => if has 2 && !isPushButton then some (field.name, .none) else none
+      | none => if has "IncludeNoValueFields" && !isPushButton then some (field.name, .none) else none
   return {
     file := (get Gen.SubmitFormAction.F).bind place.fileSpecification?, format, values
-    charset := textOf? (get Gen.SubmitFormAction.CharSet), hasPlainDates := has 10 && !(format matches .pdf _)
-    accompaniment := if isFdf then { hasUpdates := has 7, hasAnnotations := has 8, ofUserOnly := has 8 && has 11, hasFile := !has 12
-                                     embedsFile := has 14 && !has 12 }
+    charset := textOf? (get Gen.SubmitFormAction.CharSet), hasPlainDates := has "CanonicalFormat" && !(format matches .pdf _)
+    accompaniment := if isFdf then {
+        hasUpdates := has "IncludeAppendSaves", hasAnnotations := has "IncludeAnnotations", hasFile := !has "ExclFKey"
+        ofUserOnly := has "IncludeAnnotations" && has "ExclNonUserAnnots", embedsFile := has "EmbedForm" && !has "ExclFKey" }
       else { hasFile := false }
-    coordinates := match has 5 && format matches .html _, click with
+    coordinates := match has "SubmitCoordinates" && format matches .html _, click with
       | true, some (area, p) => some ((p.x - area.left).floor, (area.top - p.y).floor)
       | _, _ => none }
 
 /-- A field whose widgets are in the state that its value says (12.7.5.2.3, 0x2a82fa3a; 12.7.5.2.4, 0xc8e71b61): that of a check box or a
 radio button is `AS`, which would count before the value (0xac113172). -/
 def Field.settled (field : Field) (place : Place) : Field :=
-  if field.type place != "Btn" || field.has place 17 then field
+  if field.type place != "Btn" || field.has place "Pushbutton" then field
   else
     let value := nameIn (field.value? place) "Off"
     { field with widgets := field.widgets.map fun (identifier, widget) =>
@@ -561,7 +571,7 @@ def Field.settled (field : Field) (place : Place) : Field :=
 /-- A field after a reset-form action (12.7.6.3: 0x0d9ef5a2, 0x3de8a6a2): with its default value, or without any. A push button stays as it
 is. -/
 def Field.reset (field : Field) (place : Place) : Field :=
-  if field.type place == "Btn" && field.has place 17 then field
+  if field.type place == "Btn" && field.has place "Pushbutton" then field
   else
     let entries := field.entries.filter (·.1 != "V")
     let next := match field.get place Gen.Field Gen.Field.DV with | some value => ("V", value) :: entries | none => entries
@@ -570,7 +580,8 @@ def Field.reset (field : Field) (place : Place) : Field :=
 /-- The form after it (tables 241 and 242). -/
 def Form.reset (form : Form) (place : Place) (action : Dictionary) : Form :=
   let get := Gen.ResetFormAction.get place action
-  let chosen := (form.chosen place (get Gen.ResetFormAction.Fields) (flagBit (get Gen.ResetFormAction.Flags) 1)).map (·.name)
+  let isExcluding := ((get Gen.ResetFormAction.Flags).bind Object.flags?).any (Flag.isSet Gen.resetFormFlags "Include/Exclude")
+  let chosen := (form.chosen place (get Gen.ResetFormAction.Fields) isExcluding).map (·.name)
   { form with fields := form.fields.map fun field => if chosen.contains field.name then field.reset place else field }
 
 /-- The fields whose values are computed again when one changes, in their order (table 199, 0xd6f7be62), each with its script. -/

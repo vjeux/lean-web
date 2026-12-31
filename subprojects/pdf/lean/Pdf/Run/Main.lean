@@ -10,7 +10,9 @@ import Pdf.Run.Tables
 `lean-web-pdf` answers a line of JSON for a line of JSON: `{"file": "<path>"}` asks what is read of a file, and how many of its streams can
 be decoded. `"password"` has a password for it. `{"page": …}` shows a page (`Pdf.Run.Page`), `{"document": …}` says what a viewer has beside
 the pages (`Pdf.Run.Document`), and `{"entry": …}` what the tables of entries say (`Pdf.Run.Tables`). `{"jbig2": …}` and `{"jpx": …}` are
-for the suites and the comparisons of these filters (`Pdf.Run.Streams`, `Pdf.Run.Jpx`).
+for the suites and the comparisons of these filters (`Pdf.Run.Streams`, `Pdf.Run.Jpx`). `{"print": …}` makes a page for a device that is no
+screen (`Pdf.Run.Print`), `{"bytes": …}` is about how a file lies in its bytes, `{"write": …}` writes it again, `{"send": …}` says what a
+form of it sends, and `{"data": …}` reads the data of a form (`Pdf.Run.Written`).
 -/
 
 namespace Pdf.Run
@@ -142,6 +144,11 @@ def answer (request : Json) : Except String (IO Json) := do
   if let some own := request.field? "entry" then return pure (← Tables.answer own)
   if let some own := request.field? "page" then return ← Pages.answer own
   if let some own := request.field? "document" then return ← Documents.answer own
+  if let some own := request.field? "print" then return ← Printed.answer own
+  if let some own := request.field? "bytes" then return ← Documents.ofBytes own
+  if let some own := request.field? "write" then return ← Documents.ofWriting own
+  if let some own := request.field? "send" then return ← Documents.ofSending own
+  if let some own := request.field? "data" then return ← Documents.ofData own
   let (path, isWhole) ← match request.field? "file", request.field? "objects" with
     | some (.str path), _ => pure (path, false)
     | _, some (.str path) => pure (path, true)

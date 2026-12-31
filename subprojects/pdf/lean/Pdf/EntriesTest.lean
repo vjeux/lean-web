@@ -589,7 +589,8 @@ def flags_are_bits_of_any_integer : Bool :=
     | .ok fdf => ((fdf.importedInto place { name := "t", entries := own } (field before)).entries.lookup "Ff")
     | .error _ => none
   [.integer 5, .integer (-1), .integer (-2), .integer (2 ^ 32 + 1), .real 1].map Object.flags? == [some 5, some (2 ^ 32 - 1), some (2 ^ 32 - 2), some 1, none]
-    && (field (-1)).has place 1 && (field (-1)).has place 32 && !(field (-2)).has place 1 && (field (-2)).has place 2 && !(field (-1)).has place 33
+    && (field (-1)).has place "ReadOnly" && (field (-1)).has place "RichText" && !(field (-2)).has place "ReadOnly"
+    && (field (-2)).has place "Required" && !(field (-1)).has place "Radio"
     && set [("SetFf", .integer 1)] (-8) == some (.integer (2 ^ 32 - 7)) && set [("ClrFf", .integer (-1))] 7 == some (.integer 0)
 
 #guard flags_are_bits_of_any_integer

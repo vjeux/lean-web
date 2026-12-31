@@ -306,7 +306,7 @@ def clicked (session : Session) (viewer : Viewer) (p : Point) : Except Stop (Ses
     (field.widgets.findIdx? fun (identifier, _) => identifier.isSome && identifier = annotation.identifier).map ((form, field, ·)))
   let (session, scripts) ← match field with
     | some (form, field, which) =>
-      if field.type place == "Btn" && !field.has place 17 && !field.has place 1 then
+      if field.type place == "Btn" && !field.has place "Pushbutton" && !field.has place "ReadOnly" then
         let (states, value) := field.clicked place which
         let next : Field := { field with
           entries := ("V", .name value) :: field.entries.filter (·.1 != "V")

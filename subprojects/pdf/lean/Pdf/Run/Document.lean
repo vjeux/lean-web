@@ -1,20 +1,22 @@
-import Pdf.Compatibility
-import Pdf.Interactive.Collection
-import Pdf.Interactive.Comment
 import Pdf.Interactive.Fragment
-import Pdf.Interactive.Model
-import Pdf.Interactive.Signature
-import Pdf.Interchange.WebCapture
-import Pdf.Run.Page
+import Pdf.Run.Annotations
+import Pdf.Run.Fonts
+import Pdf.Run.Media
+import Pdf.Run.Models
+import Pdf.Run.Print
+import Pdf.Run.Signatures
+import Pdf.Run.Structure
+import Pdf.Run.Written
 import Unicode.Gen.Editions
 
 /-!
 # What a viewer has of a document beside its pages (spec 070 FR16, FR18, FR24 to FR26)
 
-`{"document": {"file": "<path>"}}` asks what a file says as a document. `"about"` names what is asked for: `information`, `outline`,
-`text`, `structure`, `annotations`, `form`, `signatures`, `files`, `actions`, `models` and `measures`, or all of these. `"fragment"` opens
-it as a URL with that behind it does (RFC 8118), `"clicks"` has points of the page that is shown then as `[x, y]` in hundredths of a point,
-and `"moves"` are `forward` and `back` in a presentation.
+`{"document": {"file": "<path>"}}` asks what a file says as a document. `"about"` names what is asked for: `information`, `outline`, `text`,
+`structure`, `form`, `signatures`, `files`, `media`, `captured`, `optional` and `parts`, and of each page `annotations`, `actions`,
+`models`, `measures`, `production`, `redactions`, `fonts` and `beside`, or all of these. `"fragment"` opens it as a URL with that behind it
+does (RFC 8118), `"clicks"` has points of the page that is shown then as `[x, y]` in hundredths of a point, `"pointer"` moves over the first
+page, and `"moves"` are `forward` and `back` in a presentation.
 -/
 
 namespace Pdf.Run.Documents
@@ -24,167 +26,80 @@ open Protocol (Json)
 /-- What a window is here, for whatever is fitted into it: as large as a sheet of paper of 8.5 by 11 inches at its own size. -/
 def viewer : Viewer := { reading, width := 816, height := 1056, unicode := Unicode.reference, runsScripts := true }
 
-def limits : Limits := {}
-
 /-! ## What the file says of itself -/
 
-def ofDate (date : Date) : Json :=
-  .str s!"{date.year}-{date.month}-{date.day} {date.hour}:{date.minute}:{date.second} {date.offset}"
+/-- What a document needs, by what a request says that somebody can do, `"can"`: all types of requirements that this program knows are met
+without it. -/
+def requirements (request : Json) (file : File) : Json :=
+  let can := ((request.field? "can").bind Json.arr?).map (·.filterMap Json.str?)
+  let canDo (one : Requirement) : Option Bool :=
+    if !isRequirementType one.type then none else some ((can.map (·.contains one.type)).getD true)
+  let (lacks, goesOn, scripts) := evaluate file.requirements canDo
+  .obj [("lacks", .num lacks), ("goesOn", .bool goesOn), ("without", .num scripts.length), ("all", words (file.requirements.map (·.type)))]
+
+/-- What programs have left at the document, each with whether it is of what is there now (14.5). -/
+def pieces (place : Place) (entries : Dictionary) : Json :=
+  let programs := ((((place.find? entries "PieceInfo").map place.follow).map Object.entries).getD []).map (·.1)
+  .arr (programs.filterMap fun program => (place.leftBy? entries program none).map fun (_, isCurrent) =>
+    .arr [.str (Pdf.nameText program), .bool isCurrent])
 
 /-- The extensions of developers and all else that a viewer looks at first (7.12, 12.11, 14.3, annex I). -/
-def information (file : File) : Json :=
+def information (request : Json) (file : File) : Json :=
   let own := file.information
   let warnings := file.warnings ⟨2, 0⟩ (fun _ => false) isRequirementType (file.requirements.map (·.type))
+  let pages := (file.pages.toOption).getD []
+  let shown (i : Nat) : Json := .arr ((file.opened.together i pages.length).map fun (n : Nat) => .num n)
   .obj [("version", ofVersion file.place.version), ("created", orNull ofDate own.created), ("modified", orNull ofDate own.modified),
     ("texts", .obj (own.texts.map fun (key, text) => (key, .str text))), ("trapped", orNull .bool own.isTrapped),
     ("extensions", .arr (file.extensions.map fun one => .obj [("developer", .str one.developer), ("version", ofVersion one.version),
-    ("level", .num one.level),
-      ("url", orNull .str one.url)])),
-    ("later", orNull ofVersion warnings.version), ("needs", words warnings.requirements),
+      ("level", .num one.level), ("url", orNull .str one.url)])),
+    ("later", orNull ofVersion warnings.version), ("needs", words warnings.requirements), ("requirements", requirements request file),
     ("preferences", .str (nameOf file.preferences)), ("opened", .str (nameOf file.opened)),
+    ("together", .arr ((List.range (min pages.length 12)).map shown)),
+    ("labels", orFault words (file.pageLabels pages.length)), ("pieces", pieces file.place file.catalog),
     ("metadata", orStop (orNull fun bytes => .num bytes.size) (file.place.metadata? file.catalog limits))]
 
-/-- An item of the outline with those below it. -/
-def ofItem : OutlineItem → Json
+/-- An item of the outline with those below it, and how many lines it adds when it is opened, or below 0 how many it has while it is
+closed. -/
+def ofItem (item : OutlineItem) : Json := match item with
   | .mk title goal action element color isItalic isBold isOpen kids => .obj [("title", .str title), ("goal", orNull ofObject goal),
     ("action", orNull (fun entries => ofObject (.dictionary entries)) action), ("element", orNull ofObject element),
     ("color", numbers color), ("italic", .bool isItalic),
-    ("bold", .bool isBold), ("open", .bool isOpen), ("kids", .arr (ofItems kids))]
+    ("bold", .bool isBold), ("open", .bool isOpen), ("count", .num item.count), ("kids", .arr (ofItems kids))]
 where
   ofItems : List OutlineItem → List Json
     | [] => []
     | item :: rest => ofItem item :: ofItems rest
 
-/-! ## Text and structure (14.7, 14.8) -/
+/-! ## Optional content, and parts of a document (8.11, 14.12) -/
 
-def ofRun (run : Structure.Run) : Json := .obj [("text", .str run.text), ("language", .str run.language), ("apart", .bool run.isApart)]
+def ofEntry : OptionalContent.Entry → Json
+  | .group _ name isLocked => .arr [.str name, .bool isLocked]
+  | .list label entries => .obj [("label", orNull .str label), ("groups", .arr (ofEntries entries))]
+where
+  ofEntries : List OptionalContent.Entry → List Json
+    | [] => []
+    | one :: rest => ofEntry one :: ofEntries rest
 
-/-- A cell with its headers, by their places. -/
-def ofCell (tree : Structure.Tree) (cells : List Structure.Cell) (cell : Structure.Cell) : Json :=
-  let place (one : Structure.Cell) : Json := .arr [.num one.row, .num one.column]
-  let (ofRow, ofColumn) := tree.headers cells cell
-  .obj [("at", place cell), ("rows", .num cell.rows), ("columns", .num cell.columns), ("header", .bool cell.isHeader),
-    ("scope", if cell.isHeader then .str (tree.scope cell) else .null),
-    ("short", orNull .str (tree.short? cell)), ("ofRow", .arr (ofRow.map place)), ("ofColumn", .arr (ofColumn.map place))]
+/-- What a user sees of the groups while each of the pages is to be seen. -/
+def optional (file : File) : Json := match OptionalContent.properties? file.place file.catalog with
+  | none => .null
+  | some properties =>
+    let panel (page : Page) : Json := orStop (fun all => .arr (ofEntry.ofEntries all)) (file.optionalContentPanel [page] limits)
+    .obj [("configurations", words ((OptionalContent.configurations file.place properties).map (·.1))),
+      ("panels", orFault (fun pages => .arr (pages.map panel)) file.pages)]
 
-/-- An element with its type, and what the standard attributes say of it. -/
-def ofElement (tree : Structure.Tree) (element : Structure.Element) (above : List Structure.Element) : Json :=
-  let (role, _) := tree.role element
-  let cells := if role == "Table" then tree.cells above element else []
-  let own : List (String × Json) := [("type", .str element.type), ("role", .str role), ("depth", .num above.length)]
-  let table : List (String × Json) := if cells.isEmpty then [] else [("cells", .arr (cells.map (ofCell tree cells)))]
-  let list : List (String × Json) := if role == "L" then [("numbering", .str (tree.numbering above element))] else []
-  let field : List (String × Json) := (tree.printedField? element).toList.map fun one =>
-    ("field", .obj [("role", .str one.role), ("state", .str one.state), ("description", .str one.description)])
-  let artifact : List (String × Json) := if role == "Artifact" then
-    let one := tree.artifact [] element
-    [("artifact", .obj [("type", .str one.type), ("subtype", .str one.subtype), ("box", orNull ofRectangle one.box),
-      ("attached", words one.attached)])] else []
-  let properties := tree.userProperties element
-  let ofUser : List (String × Json) := if properties.isEmpty then [] else [("properties", .arr (properties.map fun one =>
-    .obj [("name", .str one.name), ("shown", .str one.shown), ("hidden", .bool one.isHidden)]))]
-  .obj (own ++ table ++ list ++ field ++ artifact ++ ofUser)
-
-def structure' (file : File) : Json := match file.structure? limits with
-  | .error stop => ofStop stop
-  | .ok none => .null
-  | .ok (some tree) => .obj [("tagged", .bool tree.isTagged), ("doubtful", .bool tree.isDoubtful),
-    ("elements", .arr (tree.all.map fun (element, above) => ofElement tree element above)),
-    ("problems", .arr (tree.problems.map fun (element, why) => .obj [("type", .str element.type), ("wrong", words why)])),
-    ("objects", .arr (tree.objectsInOrder.map fun (number, _) => .num number))]
-
-/-! ## Annotations and what they show (12.5, 13.6, 13.7) -/
-
-def ofFile (place : Place) (file : FileSpecification) : Json :=
-  let target := match file.target with | .name name => name.url | .url text => text | .other system => s!"{system}:"
-  .obj [("target", .str target), ("embedded", .bool file.embedded.isSome), ("pdf", orNull .bool (file.isPdf? place)),
-    ("type", orNull .str (file.embedded.bind (·.mediaType? place)))]
-
-/-- The annotations of a page in the order in which a key goes from one to the next (12.5.1). -/
-def annotations (file : File) (page : Page) : Json :=
-  let place := page.place file
-  let all := page.annotations file
-  orStop .arr <| (page.annotationsInTabOrder file limits).map (·.map fun one => .obj [("type", .str one.type), ("known", .bool one.isKnown),
-    ("markup", .bool one.isMarkup),
-    ("area", ofRectangle one.area), ("contents", .str (one.contents place)), ("author", .str (one.author place)),
-      ("intent", .str (one.intent place)),
-    ("state", .str (Annotation.stateFor place all one "" "Review")), ("answers", .bool (one.answers? place).isSome),
-      ("number", ofIdentifier one.identifier)])
-
-def ofVector (v : Model.Vector) : Json := numbers [v.x, v.y, v.z]
-
-/-- A view of a model (13.6.4, table 315). -/
-def ofView (view : Model.View) : Json :=
-  let camera : Json := match view.camera with
-    | .matrix m => .arr [ofVector m.x, ofVector m.y, ofVector m.z, ofVector m.origin]
-    | .path nodes => words nodes
-    | .ofModel => .null
-  .obj [("name", .str view.name), ("internal", .str view.internalName), ("camera", camera),
-    ("orbit", orNull (fun n => .str (near n)) view.orbit),
-    ("projection", .str (nameOf view.projection)), ("background", numbers view.background),
-      ("sections", .num view.sections.length), ("nodes", .num view.nodes.length)]
-
-/-- Annotations with a model or with rich media: what the model is, and the view that is shown first (13.6.2, 13.6.3, 13.7.2). -/
-def models (file : File) (page : Page) : Json :=
-  let place := page.place file
-  .arr ((page.annotations file).filterMap fun annotation => match annotation.type with
-    | "3D" => (Model.Scene.read? place annotation).map fun scene => orStop id do
-      let some model ← Model.Model.read? place limits scene.model | return .null
-      let view ← model.firstView? place limits scene.view
-      return .obj [("format", .str model.format), ("known", .bool (Model.isFormat place false model.format)),
-      ("size", .num model.data.size), ("views", .arr (model.views.map ofView)),
-        ("first", orNull ofView view), ("activation", .str (nameOf scene.activation)), ("box", ofRectangle scene.box)]
-    | "RichMedia" => some <| orStop id do
-      let media ← Model.RichMedia.read place limits annotation
-      return .obj [("type", .str media.type), ("assets", .arr (media.assets.map fun (name, file) => .arr [.str name, ofFile place file])),
-        ("views", .arr (media.views.map ofView)),
-        ("first", orNull ofView media.view), ("starts", .str media.starts), ("stops", .str media.stops)]
-    | _ => none)
-
-/-- The measures of a page with what an inch of it is in their units (12.9). -/
-def measures (file : File) (page : Page) : Json :=
-  let place := page.place file
-  .arr ((page.viewports file).map fun port =>
-    let measure := Measure.read place port.measure port.axes
-    let inch := [⟨port.box.left, port.box.bottom⟩, ⟨port.box.left + 72, port.box.bottom⟩]
-    .obj [("name", .str port.name), ("box", ofRectangle port.box), ("scale", .str measure.scale),
-      ("inch", orNull (fun length => .str (NumberFormat.text measure.distance length)) (measure.length? inch))])
-
-/-! ## Forms and signatures (12.7, 12.8) -/
-
-def form (file : File) : Json := match file.form? limits with
-  | .error stop => ofStop stop
-  | .ok none => .null
-  | .ok (some form) =>
-    let place := file.place
-    .arr (form.fields.map fun field => .obj [("name", .str field.name), ("type", .str (field.type place)),
-      ("value", orNull ofObject (field.value? place)), ("shown", .str (field.shownName place)),
-      ("options", .arr ((field.options place).map fun (value, text) => .arr [.str value, .str text])),
-      ("selected", .arr ((field.selected place).map fun (i : Nat) => .num i)),
-      ("widgets", .num field.widgets.length)])
-
-/-- The signatures with what their format allows, and whether they are over all of a revision (12.8.1, 12.8.3; table 260). -/
-def signatures (file : File) : Json := orStop .arr <|
-  (file.signatures limits).map (·.map fun (field, role, signature) =>
-    let said := signature.statement file.place
-    .obj [("field", orNull (fun field => .str field.name) field), ("role", .str (wordOf role)),
-    ("format", orNull (fun format => .str (wordOf format)) signature.format),
-      ("deprecated", orNull ofVersion (signature.format.bind (·.deprecated?))),
-      ("digests", .arr ((signature.format.map (·.digests)).getD [] |>.map fun (name, since, last) => .arr [.str name, ofVersion since,
-        orNull ofVersion last])),
-      ("keys", .arr ((signature.format.map (·.keys)).getD [] |>.map fun (name, most, since) => .arr [.str name,
-        orNull (fun n => .num n) most, ofVersion since])),
-      ("covers", .bool (signature.coversRevision file.bytes)), ("end", .num signature.revisionEnd),
-      ("name", orNull .str said.name), ("time", orNull ofDate said.time),
-      ("reason", orNull .str said.reason), ("rules", .arr ((signature.rules file.place).map fun rule => .str (nameOf rule)))])
+def parts (file : File) : Json := orStop id do
+  let some (root, names, level) ← file.parts? limits | return .null
+  let place := file.place
+  let ofPart : Nat × DocumentPart → Json := fun (depth, .mk _ pages metadata files _) =>
+    .obj [("depth", .num depth), ("level", orNull .str names[depth]?),
+      ("pages", orNull (fun (first, last) => .arr [.num first, .num last]) pages),
+      ("metadata", .arr [.num metadata.length, .bool (place.isPartMetadata (.dictionary metadata))]), ("files", .num files.length)]
+  return .obj [("parts", .arr (root.all.map ofPart)), ("record", orNull (fun (n : Nat) => .num n) level),
+    ("problems", words (← file.partProblems limits))]
 
 /-! ## Files and actions -/
-
-def files (file : File) : Json :=
-  let place := file.place
-  .obj [("attached", orFault (fun all => .arr (all.map fun (name, one) => .arr [.str (textOf name), ofFile place one])) file.attachments),
-    ("associated", .arr ((place.associatedFiles file.catalog).map fun (one, relationship) => .arr [ofFile place one, .str relationship])),
-    ("captured", .arr (file.captureCommands.map fun command => .arr [.str command.url, .num command.levels]))]
 
 /-- What an action asks of whoever shows the document. -/
 def ofAction (action : Action) : String × List (String × Json) := match action with
@@ -220,6 +135,25 @@ def actions (file : File) (page : Page) : Json :=
     orStop (fun all => .arr (all.map ofAct)) (Action.sequence place limits Session.most [object])
   .obj [("opening", orFault (fun | .inl _ => .str "a page" | .inr action => .arr (ofEntry [("A", .dictionary action)] "A")) file.opening),
     ("annotations", .arr ((page.annotations file).flatMap fun one => ofEntry one.entries "A"))]
+
+/-- What a page has beside its content: its small picture, what programs have left at it, and the files that belong to parts of its content
+(14.13.5). -/
+def beside (file : File) (page : Page) : Json :=
+  let place := page.place file
+  let thumbnail := orStop (orNull fun (image : Image) =>
+    .arr [.num image.samples.width, .num image.samples.height, .str image.space.family]) (page.thumbnail? file limits)
+  let rec filesIn : List Structure.Content → List Json
+    | [] => []
+    | .text .. :: rest => filesIn rest
+    | .sequence tag properties contents :: rest =>
+      (place.filesOfContent tag properties).map (fun (one, relationship) => .arr [ofFile place one, .str relationship]) ++ filesIn contents
+        ++ filesIn rest
+    | .xobject _ _ contents :: rest => filesIn contents ++ filesIn rest
+  let own := do
+    let some box := page.shownBox? file | throw (.wrong ⟨0, .node⟩)
+    let (_, _, marks, _) ← page.marks file { reading with program := (Program.forText · (cutsMaps := true)), hasImages := false } {} box
+    return Json.arr (filesIn (Structure.contentsOf marks))
+  .obj [("thumbnail", thumbnail), ("pieces", pieces place page.entries), ("files", orStop id own)]
 
 /-! ## A document that is open -/
 
@@ -258,7 +192,8 @@ def opened (file : File) (fragment : String) (clicks : List Raster.Point) : Exce
     return (session, ofSession session effects :: all)
   return .arr all.reverse
 
-/-- A presentation from its first page on: for each move the page that is shown then, and the actions on the way (12.4.4). -/
+/-- A presentation from its first page on: for each move the page that is shown then, and the actions on the way (12.4.4). What flies comes
+in three steps. -/
 def presented (file : File) (moves : List String) : Except Stop Json := do
   let pages ← file.pages
   let moves : List Move := match pages.head? with
@@ -269,44 +204,86 @@ def presented (file : File) (moves : List String) : Except Stop Json := do
     let index := (page.bind fun page => pages.findIdx? (·.identifier = page.identifier)).getD index
     let own := pages[index]?
     let (seconds, transition) := (own.map (·.presentation file)).getD (none, none)
+    let sizes := transition.map fun one => numbers ([0, 1 / 2, 1].map one.scaleAt)
     return (node, index, Json.obj [("page", .num index), ("changed", .bool page.isSome), ("actions", .num actions.length),
       ("seconds", orNull (fun n => .str (near n)) seconds),
-      ("transition", orNull (fun one => .str one.style) transition), ("node", orNull ofObject node)] :: all)
+      ("transition", orNull (fun one => .str one.style) transition), ("sizes", orNull id sizes), ("node", orNull ofObject node)] :: all)
   return .arr all.reverse
 
 /-! ## Answers -/
 
-/-- What can be asked for of a whole document, and of one of its pages. -/
-def aboutFile : List (String × (File → Json)) :=
-  [("information", information), ("outline", fun file => orStop (fun items => .arr (items.map ofItem)) (file.outline limits)),
-    ("text", fun file => orStop (fun runs => .arr (runs.map ofRun)) (file.text { reading with program := (Program.forText · (cutsMaps := true)), hasImages := false })),
-    ("structure", structure'), ("form", form),
-    ("signatures", signatures), ("files", files)]
+/-- What can be asked for of a whole document, and of one of its pages, for a request with more words about it. -/
+def aboutFile (request : Json) : List (String × (File → Json)) :=
+  [("information", information request), ("outline", fun file => orStop (fun items => .arr (items.map ofItem)) (file.outline limits)),
+    ("text", Structured.text), ("structure", Structured.structure' request), ("form", Signed.form request),
+    ("signatures", Signed.signatures request), ("files", Attached.files request), ("media", Playing.media request),
+    ("captured", Written.captured request),
+    ("optional", optional), ("parts", parts)]
 
-def aboutPage : List (String × (File → Page → Json)) :=
-  [("annotations", annotations), ("actions", actions), ("models", models), ("measures", measures)]
+def aboutPage (request : Json) : List (String × (File → Page → Json)) :=
+  [("annotations", OnPages.annotations), ("actions", actions), ("models", Models.models request), ("measures", Models.measures request),
+    ("production", Printed.production), ("redactions", OnPages.redactions), ("fonts", Fonts.fonts request), ("beside", beside)]
 
 def answer (request : Json) : Except String (IO Json) := do
   let file ← fileOf request
+  let (ofFile, ofPage) := (aboutFile request, aboutPage request)
   let about ← match request.field? "about" with
-    | none => pure ((aboutFile.map (·.1)) ++ aboutPage.map (·.1))
+    | none => pure (ofFile.map (·.1) ++ ofPage.map (·.1))
     | some (.arr names) => names.mapM fun | .str name => .ok name | _ => .error "`about` has names"
     | _ => throw "`about` is a list"
-  if let some name := about.find? fun name => (aboutFile.lookup name).isNone && (aboutPage.lookup name).isNone then
+  if let some name := about.find? fun name => (ofFile.lookup name).isNone && (ofPage.lookup name).isNone then
     throw s!"nothing here is about `{name}`"
   let clicks ← match request.field? "clicks" with | some (.arr points) => points.mapM pointOf | _ => pure []
   let moves := match request.field? "moves" with | some (.arr moves) => some (moves.filterMap Json.str?) | _ => none
+  let pointer := (request.field? "pointer").bind Json.arr?
   return do
     let file ← file
     return orStop id do
       let file ← file
-      let ofFile := about.filterMap fun name => (aboutFile.lookup name).map fun of => (name, of file)
+      let ofFile := about.filterMap fun name => (ofFile.lookup name).map fun of => (name, of file)
       let pages ← file.pages
-      let ofPages := about.filterMap fun name => (aboutPage.lookup name).map fun of => (name, .arr (pages.map (of file)))
+      let ofPages := about.filterMap fun name => (ofPage.lookup name).map fun of => (name, .arr (pages.map (of file)))
       let session : List (String × Json) := match request.field? "fragment" with
         | some (.str fragment) => [("opened", orStop id (opened file fragment clicks))]
         | _ => []
       let shown : List (String × Json) := moves.toList.map fun moves => ("presented", orStop id (presented file moves))
-      return .obj (ofFile ++ ofPages ++ session ++ shown)
+      let pointed : List (String × Json) := match pointer, pages.head? with
+        | some events, some page => [("pointed", match OnPages.pointed file page events with | .ok own => own | .error why => .str why)]
+        | _, _ => []
+      return .obj (ofFile ++ ofPages ++ session ++ shown ++ pointed)
+
+/-! ## Bytes, writing and sending -/
+
+/-- A second file of a request, if it names one. -/
+def otherOf (request : Json) (name : String) : IO (Option File) := match request.field? name with
+  | some (.str path) => return (File.read (← IO.FS.readBinFile path)).toOption
+  | _ => return none
+
+def ofBytes (request : Json) : Except String (IO Json) := do
+  let file ← fileOf request
+  return do
+    let other ← otherOf request "other"
+    return orStop (fun file => match Written.bytes request file, other with
+      | .obj fields, some other => .obj (fields ++ [("match", Written.matchOf file other)])
+      | own, _ => own) (← file)
+
+def ofWriting (request : Json) : Except String (IO Json) := do
+  let file ← fileOf request
+  return do match ← file with
+    | .error stop => return ofStop stop
+    | .ok file => match Written.written request file with
+      | .ok own => return orStop id own
+      | .error why => return .obj [("error", .str why)]
+
+def ofSending (request : Json) : Except String (IO Json) := do
+  let file ← fileOf request
+  return do
+    let file ← file
+    return orStop id do Written.sent request (← file) viewer
+
+/-- What is in a file with the data of a form (12.7.8). -/
+def ofData (request : Json) : Except String (IO Json) := do
+  let some (.str path) := request.field? "file" | throw "no `file`"
+  return do return orStop id (Written.dataIn (← IO.FS.readBinFile path) ((request.field? "password").bind Json.str?))
 
 end Pdf.Run.Documents

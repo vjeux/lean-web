@@ -33,20 +33,20 @@ namespace Annotation
 def get (annotation : Annotation) (place : Place) (entry : Entry) : Option Object := Gen.Annotation.get place annotation.entries entry
 
 def has (annotation : Annotation) (place : Place) (flag : AnnotationFlag) : Bool :=
-  let bits := ((annotation.get place Gen.Annotation.F).bind Object.flags?).getD 0
+  let isSet (name : String) : Bool := Flag.isSet Gen.annotationFlags name (((annotation.get place Gen.Annotation.F).bind Object.flags?).getD 0)
   match flag with
-  | .invisible => bits.testBit 0
-  | .hidden => bits.testBit 1
-  | .print => bits.testBit 2
+  | .invisible => isSet "Invisible"
+  | .hidden => isSet "Hidden"
+  | .print => isSet "Print"
   -- 12.5.6.4, 0x05cd51f1
-  | .noZoom => bits.testBit 3 || annotation.type == "Text"
-  | .noRotate => bits.testBit 4 || annotation.type == "Text"
-  | .noView => bits.testBit 5
+  | .noZoom => isSet "NoZoom" || annotation.type == "Text"
+  | .noRotate => isSet "NoRotate" || annotation.type == "Text"
+  | .noView => isSet "NoView"
   -- Table 167, 0x744f9117
-  | .readOnly => bits.testBit 6 && annotation.type != "Widget"
-  | .locked => bits.testBit 7
-  | .toggleNoView => bits.testBit 8
-  | .lockedContents => bits.testBit 9
+  | .readOnly => isSet "ReadOnly" && annotation.type != "Widget"
+  | .locked => isSet "Locked"
+  | .toggleNoView => isSet "ToggleNoView"
+  | .lockedContents => isSet "LockedContents"
 
 /-- The name of an annotation, which no other one of its page has (table 166, 0x6edafad9). -/
 def uniqueName? (annotation : Annotation) (place : Place) : Option ByteArray := match annotation.get place Gen.Annotation.NM with
@@ -291,10 +291,10 @@ def clouded (intensity : Rat) (path : Raster.Path) : Raster.Path :=
   else path.map fun contour =>
     let pieces := Raster.Path.pieces [contour]
     -- Twice the area: above 0 where the inside is on the left.
-    let area := (Raster.flattenAll 4 pieces).foldl (fun sum edge => sum + (edge.a.x * edge.b.y - edge.b.x * edge.a.y)) 0
+    let area := (pieces.flatMap cut).foldl (fun sum edge => sum + (edge.a.x * edge.b.y - edge.b.x * edge.a.y)) 0
     let side : Rat := if area < 0 then -1 else 1
     let points := pieces.flatMap fun piece =>
-      let edges := (piece.flatten 4).map fun edge => (edge, distance edge.a edge.b)
+      let edges := (cut piece).map fun edge => (edge, distance edge.a edge.b)
       let length := edges.foldl (fun sum (_, length) => sum + length) 0
       let count := max 1 (length / (8 * intensity) + 1 / 2).floor.toNat
       if length = 0 then [] else (List.range count).map fun (i : Nat) => pointAt edges (length * i / count)

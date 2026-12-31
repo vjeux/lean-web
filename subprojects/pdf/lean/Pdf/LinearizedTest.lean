@@ -37,85 +37,103 @@ def some_objects_are_in_no_stream : Bool :=
 
 /-! ## Hint streams (annex F) -/
 
-/-- Packed page-offset and shared-object tables for a one-page file (`S` is byte 38). -/
-def hintData : ByteArray :=
-  ⟨#[0, 0, 0, 5, 0, 0, 1, 244, 0, 0, 0, 0, 1, 44, 0, 0, 0, 0, 0, 40, 0, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 4, 0, 8, 0, 64, 0, 0, 0, 0, 0, 7,
-    0, 0, 2, 88, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 244, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]⟩
+/-- A file that is being written, with the place where each object begins and where it ends. -/
+structure Made where
+  bytes : ByteArray := .empty
+  places : List (Nat × Nat × Nat) := []
+  /-- Where the first table begins, and the one at the end. -/
+  tables : Nat × Nat := (0, 0)
 
-def linearizedFile : ByteArray :=
-  ⟨#[
-    37, 80, 68, 70, 45, 49, 46, 52, 10, 49, 32, 48, 32, 111, 98, 106, 10, 60, 60, 47,
-    76, 105, 110, 101, 97, 114, 105, 122, 101, 100, 32, 49, 47, 76, 32, 57, 55, 53, 47, 72,
-    32, 91, 54, 53, 51, 32, 56, 48, 93, 47, 79, 32, 52, 47, 69, 32, 54, 53, 51, 47,
-    78, 32, 49, 47, 84, 32, 55, 56, 55, 47, 80, 32, 48, 62, 62, 10, 101, 110, 100, 111,
-    98, 106, 10, 37, 32, 112, 97, 100, 10, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46,
-    46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46,
-    46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46,
-    46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46,
-    46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46,
-    46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46,
-    46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46,
-    46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46,
-    46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46,
-    46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46,
-    46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46,
-    46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46,
-    46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46,
-    46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46,
-    46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46,
-    46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46,
-    46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46,
-    46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46,
-    46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46,
-    46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46,
-    46, 46, 46, 46, 46, 46, 46, 46, 46, 10, 50, 32, 48, 32, 111, 98, 106, 10, 60, 60,
-    47, 84, 121, 112, 101, 47, 67, 97, 116, 97, 108, 111, 103, 47, 80, 97, 103, 101, 115, 32,
-    51, 32, 48, 32, 82, 62, 62, 10, 101, 110, 100, 111, 98, 106, 10, 51, 32, 48, 32, 111,
-    98, 106, 10, 60, 60, 47, 84, 121, 112, 101, 47, 80, 97, 103, 101, 115, 47, 67, 111, 117,
-    110, 116, 32, 49, 47, 75, 105, 100, 115, 91, 52, 32, 48, 32, 82, 93, 62, 62, 10, 101,
-    110, 100, 111, 98, 106, 10, 52, 32, 48, 32, 111, 98, 106, 10, 60, 60, 47, 84, 121, 112,
-    101, 47, 80, 97, 103, 101, 47, 80, 97, 114, 101, 110, 116, 32, 51, 32, 48, 32, 82, 47,
-    82, 101, 115, 111, 117, 114, 99, 101, 115, 60, 60, 62, 62, 47, 77, 101, 100, 105, 97, 66,
-    111, 120, 91, 48, 32, 48, 32, 57, 32, 57, 93, 62, 62, 10, 101, 110, 100, 111, 98, 106,
-    10, 53, 32, 48, 32, 111, 98, 106, 10, 60, 60, 47, 76, 101, 110, 103, 116, 104, 32, 56,
-    48, 32, 47, 83, 32, 51, 56, 62, 62, 10, 115, 116, 114, 101, 97, 109, 10, 0, 0, 0,
-    5, 0, 0, 1, 244, 0, 0, 0, 0, 1, 44, 0, 0, 0, 0, 0, 40, 0, 0, 0,
-    0, 0, 100, 0, 0, 0, 0, 0, 4, 0, 8, 0, 64, 0, 0, 0, 0, 0, 7, 0,
-    0, 2, 88, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 244, 0, 4, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 101, 110,
-    100, 115, 116, 114, 101, 97, 109, 10, 101, 110, 100, 111, 98, 106, 10, 120, 114, 101, 102, 10,
-    48, 32, 54, 10, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 32, 54, 53, 53, 51, 53,
-    32, 102, 32, 10, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 32, 48, 48, 48, 48, 48,
-    32, 110, 32, 10, 48, 48, 48, 48, 48, 48, 48, 52, 57, 48, 32, 48, 48, 48, 48, 48,
-    32, 110, 32, 10, 48, 48, 48, 48, 48, 48, 48, 53, 51, 53, 32, 48, 48, 48, 48, 48,
-    32, 110, 32, 10, 48, 48, 48, 48, 48, 48, 48, 53, 56, 54, 32, 48, 48, 48, 48, 48,
-    32, 110, 32, 10, 48, 48, 48, 48, 48, 48, 48, 54, 54, 49, 32, 48, 48, 48, 48, 48,
-    32, 110, 32, 10, 116, 114, 97, 105, 108, 101, 114, 10, 60, 60, 47, 83, 105, 122, 101, 32,
-    54, 47, 82, 111, 111, 116, 32, 50, 32, 48, 32, 82, 62, 62, 10, 115, 116, 97, 114, 116,
-    120, 114, 101, 102, 10, 55, 57, 53, 10, 37, 37, 69, 79, 70, 10
-  ]⟩
+def Made.add (made : Made) (more : ByteArray) : Made := { made with bytes := made.bytes ++ more }
 
-/-- Read hint tables from packed data and linearization parameters (as `hints?` does for a hint stream). -/
-def hintsFromData? (parameters : Parameters) : Option Hints := do
-  let pages ← pageTable? hintData parameters.pages
-  let shared ← sharedTable? hintData (38 * 8) parameters pages
-  return { parameters, pages, shared, thumbnails := none, others := [], files := [] }
+def Made.object (made : Made) (number : Nat) (value : ByteArray) : Made :=
+  let next := made.add (s!"{number} 0 obj\n".toUTF8 ++ value ++ "\nendobj\n".toUTF8)
+  { next with places := made.places ++ [(number, made.bytes.size, next.bytes.size)] }
 
-/-- spec 070 FR1: what a linearized file says of itself — parameters, packed hint tables, byte ranges and unchanged pages. -/
+def Made.place (made : Made) (number : Nat) : Nat := ((made.places.lookup number).map (·.1)).getD 0
+def Made.stop (made : Made) (number : Nat) : Nat := ((made.places.lookup number).map (·.2)).getD 0
+
+/-- Numbers of so many bits one behind the other, the high ones first, and zeros up to the end of a byte (F.4.1). -/
+def packed (all : List (Nat × Nat)) : List UInt8 :=
+  let bits := all.flatMap fun (width, value) => (List.range width).map fun i => value.testBit (width - 1 - i)
+  (List.range ((bits.length + 7) / 8)).map fun i =>
+    ((List.range 8).foldl (fun byte k => 2 * byte + if (bits[8 * i + k]?).getD false then 1 else 0) 0).toUInt8
+
+/-- An entry of a table for an object that begins there (7.5.4). -/
+def entry (place : Nat) : String := s!"{FileTest.digits 10 place} 00000 n \n"
+
+/-- A document of three pages in the order of annex F, whose second page comes first. That one has the objects 11 and 12. The first page has 1
+and 2, the third 3, 4 and 5, and both use 6; behind them stands the tree of pages, 7. `known` is the same file as it was made before, since
+places stand in front of what is there. -/
+def threePages (known : Made) : Made :=
+  let (place, stop) := (known.place, known.stop)
+  let hint := stop 10 - place 10
+  -- The places in the tables are those of a file without them (F.4.1).
+  let bare (at' : Nat) : Nat := if place 10 < at' then at' - hint else at'
+  -- The pages in the order of the file: the first and the last object of each, and its content.
+  let pages := [(11, 12, 12), (1, 2, 2), (3, 5, 4)]
+  let least (all : List Nat) : Nat := all.foldl min (all.headD 0)
+  let (lengths, offsets, contents) := (pages.map fun (first, last, _) => stop last - place first,
+    pages.map fun (first, _, content) => place content - place first, pages.map fun (_, _, content) => stop content - place content)
+  let column (width : Nat) (all : List Nat) : List UInt8 := packed (all.map (width, ·))
+  let more (all : List Nat) : List UInt8 := column 8 (all.map (· - least all))
+  -- Tables F.3 and F.4: 2, 2 and 3 objects; the last two pages use the third group, an eighth and three eighths behind the beginning.
+  let ofPages := packed [(32, 2), (32, bare (place 11)), (16, 1), (32, least lengths), (16, 8), (32, least offsets), (16, 8),
+    (32, least contents),
+      (16, 8), (16, 1), (16, 2), (16, 4), (16, 8)]
+    ++ column 1 [0, 0, 1] ++ more lengths ++ column 1 [0, 1, 1] ++ column 2 [2, 2] ++ column 4 [1, 3] ++ more offsets ++ more contents
+  -- Tables F.5 and F.6: the two objects of the first page, and the one that is shared, which alone has a signature.
+  let groups := [11, 12, 6].map fun number => stop number - place number
+  let ofShared := packed [(32, 6), (32, bare (place 6)), (32, 2), (32, 3), (16, 1), (32, least groups), (16, 8)]
+    ++ more groups ++ column 1 [0, 0, 1] ++ column 128 [7] ++ column 1 [0, 0, 0]
+  let hints : ByteArray := ⟨(ofPages ++ ofShared).toArray⟩
+  let number (n : Nat) : String := FileTest.digits 5 n
+  let page (more contents : String) : ByteArray :=
+    s!"<</Type/Page/Parent 7 0 R/MediaBox[0 0 9 9]/Resources<<{more}>>/Contents {contents}>>".toUTF8
+  let content (n : Nat) : ByteArray := s!"<</Length {FileTest.digits 2 n}>>\nstream\n{String.ofList (List.replicate n 'n')}\nendstream".toUTF8
+  let font := "/Font<</F 6 0 R>>"
+  let made : Made := ({ bytes := "%PDF-1.4\n".toUTF8 } : Made).object 8
+    (s!"<</Linearized 1/L {number known.bytes.size}/H[{number (place 10)} "
+    ++ s!"{number hint}]/O 11/E {number (stop 12)}/N 3/P 1/T {number (known.tables.2 + 8)}>>").toUTF8
+  let first := made.bytes.size
+  let made := made.add (s!"xref\n8 5\n{String.join ([8, 9, 10, 11, 12].map fun n => entry (place n))}"
+    ++ s!"trailer\n<</Size 13/Root 9 0 R/Prev {number known.tables.2}>>\nstartxref\n0\n%%EOF\n").toUTF8
+  let made := (made.object 9 "<</Type/Catalog/Pages 7 0 R>>".toUTF8).object 10
+    (s!"<</S {number ofPages.length}/Length {number hints.size}>>\nstream\n".toUTF8 ++ hints ++ "\nendstream".toUTF8)
+  let made := (made.object 11 (page "" "12 0 R")).object 12 (content 10)
+  let made := ((((made.object 1 (page font "2 0 R")).object 2 (content 20)).object 3 (page font "[4 0 R 5 0 R]")).object 4
+    (content 30)).object
+    5 (content 40)
+  let made := (made.object 6 "<</BaseFont/Helvetica/Type/Font/Subtype/Type1>>".toUTF8).object 7
+    "<</Type/Pages/Kids[1 0 R 11 0 R 3 0 R]/Count 3>>".toUTF8
+  let last := made.bytes.size
+  { made.add (s!"xref\n0 8\n0000000000 65535 f \n{String.join ([1, 2, 3, 4, 5, 6, 7].map fun n => entry (place n))}"
+    ++ s!"trailer\n<</Size 8>>\nstartxref\n{number first}\n%%EOF\n").toUTF8 with tables := (first, last) }
+
+/-- The file, whose places are known when it is made the second time: every number in it is as long as before. -/
+def linearized : Made := threePages (threePages {})
+
+/-- spec 070 FR1: whoever has the beginning of a file for a slow way knows which bytes each page needs (annexes F and G): all of its own
+objects, those that it shares, and for each of them its entry in the table at the end, and no byte more. The first page comes by itself. And
+after a change the tables count for all pages that have none of the changed objects (G.7). -/
 def hint_tables_are_read : Bool :=
-  match parameters? linearizedFile, pageTable? hintData 1 with
-  | some parameters, some pages =>
-    match sharedTable? hintData (38 * 8) parameters pages with
-    | some shared =>
-      let hints := { parameters, pages, shared, thumbnails := none, others := [], files := [] }
-      parameters.number == 1 && parameters.length == linearizedFile.size && parameters.firstPage == 4
-        && parameters.pages == 1 && parameters.hints == [(653, hintData.size)]
-        && pages.first == 500 && pages.pages.length == 1 && pages.pages[0]!.objects == 5
-        && pages.pages[0]!.length == 300 && shared.length == 1 && shared[0]!.number == 4
-        && (hintsFromData? parameters).isSome && rangesFor hints 0 == [(0, parameters.firstPageEnd)]
-        && unchanged hints [10] == [0]
-    | none => false
-  | _, _ => false
+  let file := linearized.bytes
+  let has (whole part : ByteArray) : Bool := (List.range (whole.size + 1 - part.size)).any fun i => whole.extract i (i + part.size) = part
+  let needs (hints : Hints) (index : Nat) (objects : List Nat) : Bool :=
+    let ranges := rangesFor hints index
+    let parts := ranges.map fun (start, length) => file.extract start (start + length)
+    objects.all (fun n => parts.any (has · (file.extract (linearized.place n) (linearized.stop n)))
+      && parts.any (has · (entry (linearized.place n)).toUTF8))
+      && (ranges.map (·.2)).sum == (objects.map fun n => linearized.stop n - linearized.place n + 20).sum
+  match (File.read file).toOption, parameters? file, hints? file with
+  | some read, some parameters, some hints =>
+    read.faults.isEmpty && (read.linearizationProblems parameters).toOption == some [] && parameters.firstIndex == 1
+      && rangesFor hints 1 == [(0, linearized.stop 12)] && needs hints 0 [1, 2, 6] && needs hints 2 [3, 4, 5, 6]
+      && hints.pages.pages.map (·.shared) == [[], [(2, 1 / 8)], [(2, 3 / 8)]] && hints.shared.map (·.signature) == [none, none, some 7]
+      && [[4], [2], [6], [12], [7]].map (unchanged hints) == [[0, 1], [1, 2], [1], [0, 2], [0, 1, 2]]
+      -- One byte more, and the tables say nothing until somebody has looked (table F.1, `L`).
+      && (parameters? (file.push 10)).isNone
+  | _, _, _ => false
 
 #guard hint_tables_are_read
 

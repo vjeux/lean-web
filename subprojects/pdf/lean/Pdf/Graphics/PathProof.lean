@@ -198,7 +198,7 @@ theorem empty_contours : ({} : CurrentPath).contours = [] := rfl
 
 theorem add_eq_none_iff (path : CurrentPath) (seg : Point → Segment) :
     path.add seg = none ↔ path.last = .nothing := by
-  cases h : path.last <;> simp [CurrentPath.add, h]
+  cases h : path.last <;> simp [CurrentPath.add, CurrentPath.point?, h]
 
 theorem add_eq_none_iff_point?_none (path : CurrentPath) (seg : Point → Segment) :
     path.add seg = none ↔ path.point? = none := by
@@ -308,25 +308,25 @@ theorem move_move (path : CurrentPath) (p q : Point) :
 theorem add_after_ended (path : CurrentPath) (start : Point) (seg : Point → Segment)
     (h : path.last = .ended start) :
     path.add seg = some { path with last := .going start [seg start] } := by
-  simp [CurrentPath.add, h]
+  simp [CurrentPath.add, CurrentPath.point?, h]
 
 theorem add_after_close_preserves_done {path path' : CurrentPath} {seg : Point → Segment}
     (h : path.close.add seg = some path') : path'.done = path.close.done := by
   cases hl : path.last with
-  | nothing => simp [CurrentPath.close, CurrentPath.add, hl] at h
+  | nothing => simp [CurrentPath.close, CurrentPath.add, CurrentPath.point?, hl] at h
   | going start segs =>
-    simp [CurrentPath.close, CurrentPath.add, hl] at h
+    simp [CurrentPath.close, CurrentPath.add, CurrentPath.point?, hl] at h
     subst h
     simp [CurrentPath.close, hl]
   | ended start =>
-    simp [CurrentPath.close, CurrentPath.add, hl] at h
+    simp [CurrentPath.close, CurrentPath.add, CurrentPath.point?, hl] at h
     subst h
     simp [CurrentPath.close, hl]
 
 theorem contours_add_from_empty_going {path path' : CurrentPath} {start : Point}
     {seg : Point → Segment} (hl : path.last = .going start []) (hadd : path.add seg = some path') :
     path'.contours = path.contours ++ [⟨start, [seg start], false⟩] := by
-  simp [CurrentPath.add, hl] at hadd
+  simp [CurrentPath.add, CurrentPath.point?, hl] at hadd
   subst hadd
   simp [CurrentPath.contours, hl]
 
@@ -334,14 +334,14 @@ theorem contours_add_from_nonempty_going_length {path path' : CurrentPath} {star
     {s₀ : Segment} {segs : List Segment} {seg : Point → Segment}
     (hl : path.last = .going start (s₀ :: segs)) (hadd : path.add seg = some path') :
     path'.contours.length = path.contours.length := by
-  simp [CurrentPath.add, hl] at hadd
+  simp [CurrentPath.add, CurrentPath.point?, hl] at hadd
   subst hadd
   simp [CurrentPath.contours, hl]
 
 theorem contours_add_from_ended {path path' : CurrentPath} {start : Point}
     {seg : Point → Segment} (hl : path.last = .ended start) (hadd : path.add seg = some path') :
     path'.contours = path.contours ++ [⟨start, [seg start], false⟩] := by
-  simp [CurrentPath.add, hl] at hadd
+  simp [CurrentPath.add, CurrentPath.point?, hl] at hadd
   subst hadd
   simp [CurrentPath.contours, hl]
 
@@ -386,14 +386,14 @@ theorem contours_add_last_open {path path' : CurrentPath} {seg : Point → Segme
     (hadd : path.add seg = some path') (hlast : path'.contours.getLast? = some c) :
     c.closed = false := by
   cases hl : path.last with
-  | nothing => simp [CurrentPath.add, hl] at hadd
+  | nothing => simp [CurrentPath.add, CurrentPath.point?, hl] at hadd
   | going start segs =>
-    simp [CurrentPath.add, hl] at hadd
+    simp [CurrentPath.add, CurrentPath.point?, hl] at hadd
     subst hadd
     simp [CurrentPath.contours] at hlast
     rw [← hlast]
   | ended start =>
-    simp [CurrentPath.add, hl] at hadd
+    simp [CurrentPath.add, CurrentPath.point?, hl] at hadd
     subst hadd
     simp [CurrentPath.contours] at hlast
     rw [← hlast]

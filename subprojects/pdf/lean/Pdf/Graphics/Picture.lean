@@ -279,6 +279,21 @@ theorem row_has_the_same (sheet : Sheet) (h : sheet.clipsArePaths = true) (x y :
     simp only [isThere, Render.pageAt, own]
   exact congrArg (Except.mapError _) (same sheet.medium)
 
+/-- The colors of a row of pixels, for whoever makes something else of them than a picture. -/
+def colorsOf (sheet : Sheet) (y x : Nat) : Except Stop (List Rat) := sheet.pixelColor x y
+
+def colorsByRow (sheet : Sheet) (y : Nat) : Nat → Except Stop (List Rat) :=
+  if sheet.clipsArePaths then let own := sheet.row y; fun x => own.pixelColor x y else fun x => sheet.pixelColor x y
+
+/-- spec 070 FR14: they are the same by the sides that the row has. -/
+@[csimp] theorem colors_by_row : @colorsOf = @colorsByRow := by
+  funext sheet y x
+  unfold colorsOf colorsByRow
+  split
+  · rename_i h
+    exact (row_has_the_same sheet h x y).symm
+  · rfl
+
 /-- spec 070 FR14: a picture is the same row by row. -/
 @[csimp] theorem picture_by_rows : @picture = @pictureByRows := by
   funext sheet

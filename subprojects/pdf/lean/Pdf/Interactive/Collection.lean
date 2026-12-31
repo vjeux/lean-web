@@ -203,16 +203,19 @@ def cell? (place : Place) (column : Column) (file : FileSpecification) : Option 
 
 /-! ## The order (12.3.5.1, 0x92ac0545, 0xbdcfaeac, 0x78c44b34) -/
 
-/-- Whether one value comes before another one, or is the same: text by its characters, numbers by their size, dates from the oldest on. A
-file without a value is behind all others. -/
-def compareValues : Option FieldValue → Option FieldValue → Ordering
+/-- Whether one value comes before another one, or is the same: text by its characters, numbers by their size, dates from the oldest on; and
+all of it the other way round for a descending order. A file without a value is behind all others in both (`docs/open-points.md`). -/
+def compareValues (isAscending : Bool) : Option FieldValue → Option FieldValue → Ordering
   | none, none => .eq
   | none, some _ => .gt
   | some _, none => .lt
-  | some (.text a), some (.text b) => compareOfLessAndEq a b
-  | some (.number a), some (.number b) => if a < b then .lt else if a = b then .eq else .gt
-  | some (.date a), some (.date b) => if a < b then .lt else if a = b then .eq else .gt
-  | _, _ => .eq
+  | some a, some b =>
+    let own : Ordering := match a, b with
+      | .text a, .text b => compareOfLessAndEq a b
+      | .number a, .number b => if a < b then .lt else if a = b then .eq else .gt
+      | .date a, .date b => if a < b then .lt else if a = b then .eq else .gt
+      | _, _ => .eq
+    if isAscending then own else own.swap
 
 /-- Two files by the columns of the order, each only where all before it say nothing (table 156: 0x7c560ae3, 0xed931752). -/
 def comesBefore (collection : Collection) (place : Place) (a b : FileSpecification) : Bool :=
@@ -221,10 +224,10 @@ def comesBefore (collection : Collection) (place : Place) (a b : FileSpecificati
     | (key, isAscending) :: rest =>
       let value (file : FileSpecification) : Option FieldValue :=
         ((collection.columns.find? (·.key == key)).bind (cell? place · file)).map (·.value)
-      match compareValues (value a) (value b) with
+      match compareValues isAscending (value a) (value b) with
       | .eq => go rest
-      | .lt => isAscending
-      | .gt => !isAscending
+      | .lt => true
+      | .gt => false
   go collection.sort
 
 /-! ## Folders (12.3.5.2) -/

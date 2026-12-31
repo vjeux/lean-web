@@ -53,10 +53,9 @@ def move (path : CurrentPath) (p : Point) : CurrentPath := { done := path.contou
 /-- One more segment. Behind `h` it begins a subpath of its own (table 58, 0xe045024d, 0x086c4212). Without a current point there is none to
 begin at (8.5.2.1: 0xa719a0dc, 0xf5500aa8). -/
 def add (path : CurrentPath) (segment : Point → Segment) : Option CurrentPath :=
-  match path.last with
-  | .nothing => none
-  | .going start segments => some { path with last := .going start (segment ((segments.head?.map Segment.stop).getD start) :: segments) }
-  | .ended start => some { path with last := .going start [segment start] }
+  path.point?.map fun p => { path with last := match path.last with
+    | .going start segments => .going start (segment p :: segments)
+    | _ => .going p [segment p] }
 
 /-- `l`: a straight line, which ends at the new current point (table 58, 0x7c259db6, 0x3efc17c5). -/
 def line (path : CurrentPath) (p : Point) : Option CurrentPath := path.add fun _ => .line p

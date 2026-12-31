@@ -192,13 +192,13 @@ theorem black_is_black (threshold greatest : Nat) : isWhiteBy threshold greatest
   omega
 
 /-- The cells of a screen (10.6.2, 10.6.3): for a pixel the place of its middle in its cell, from -1 to 1 along both axes, and which cell it
-is. `resolution` is how many pixels an inch has. -/
-def placeInCell (frequency angle resolution : Rat) (x y : Int) : Except FunctionFailure ((Rat × Rat) × (Int × Int)) := do
-  let (cosine, sine) := (← Function.cosine angle, ← Function.sine angle)
+is. `resolution` is how many pixels an inch has, and `turn` has the cosine and the sine of the angle. -/
+def placeInCell (frequency : Rat) (turn : Rat × Rat) (resolution : Rat) (x y : Int) : (Rat × Rat) × (Int × Int) :=
+  let (cosine, sine) := turn
   let (px, py) : Rat × Rat := ((x : Rat) + 1 / 2, (y : Rat) + 1 / 2)
   let size := resolution / frequency
   let (u, v) := ((px * cosine + py * sine) / size, (py * cosine - px * sine) / size)
-  return ((2 * (u - u.floor) - 1, 2 * (v - v.floor) - 1), (u.floor, v.floor))
+  ((2 * (u - u.floor) - 1, 2 * (v - v.floor) - 1), (u.floor, v.floor))
 
 /-- Whether a pixel is white for a gray (10.6.2: 0x8c0f9870, 0x9c0ddd1f): of the `n` pixels of its cell the `floor (g n)` are white for
 which the function gives the least numbers (10.6.3: 0x1333bf8c, 0xe8e96f09). Two with the same number are in the order of their rows here
@@ -211,12 +211,13 @@ def isWhite (screen : Screen) (resolution : Rat) (gray : Rat) (x y : Int) : Exce
       match ← function.values [p.1, p.2] with
       | [z] => return z
       | _ => throw .results
-    let (own, cell) ← placeInCell frequency angle resolution x y
+    let turn := (← Function.cosine angle, ← Function.sine angle)
+    let (own, cell) := placeInCell frequency turn resolution x y
     let reach : Nat := (2 * resolution / frequency).ceil.toNat + 1
     let places : List (Int × Int) := (List.range (2 * reach + 1)).flatMap fun (i : Nat) =>
       (List.range (2 * reach + 1)).map fun (j : Nat) => (x + j - reach, y + i - reach)
     let around ← places.filterMapM fun (x', y') => do
-      let (p, other) ← placeInCell frequency angle resolution x' y'
+      let (p, other) := placeInCell frequency turn resolution x' y'
       if other = cell then return some (← value p, y', x') else return none
     let mine := (← value own, y, x)
     let isBefore (a b : Rat × Int × Int) : Bool := a.1 < b.1 || a.1 = b.1 && (a.2.1 < b.2.1 || a.2.1 = b.2.1 && a.2.2 < b.2.2)

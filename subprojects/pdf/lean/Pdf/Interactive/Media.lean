@@ -206,7 +206,7 @@ def meetsCriteria (place : Place) (system : System) (rendition : Dictionary) : B
       | first :: rest => !(compare system.version first).isLT && rest.all fun last => !(compare system.version last).isGT
     | "L", _ => list.isEmpty || list.any fun item =>
       let wanted := (textOf? (some (place.follow item))).getD ""
-      wanted == system.language || !wanted.contains '-' && (system.language.splitOn "-").head? == some wanted
+      wanted == system.language || !wanted.toList.contains '-' && (system.language.splitOn "-").head? == some wanted
     | _, _ => !isRequired
   required.all (is true) && (wished.filter fun (key, _) => (required.lookup key).isNone).all (is false)
 

@@ -282,7 +282,8 @@ def readFrom (place : Place) (limits : Limits) (first : Option Object) : Except 
     return .around (← list (place.find? entries "First")) fun kids =>
       mk ((textOf? (get Gen.OutlineItem.Title)).getD "") (place.find? entries "Dest") ((get Gen.OutlineItem.A).map Object.entries)
           (place.find? entries "SE")
-        (((get Gen.OutlineItem.C).bind (Function.numbers? place)).getD [0, 0, 0]) (flags.testBit 0) (flags.testBit 1) isOpen kids
+        (((get Gen.OutlineItem.C).bind (Function.numbers? place)).getD [0, 0, 0]) (Flag.isSet Gen.outlineFlags "Italic" flags)
+        (Flag.isSet Gen.outlineFlags "Bold" flags) isOpen kids
   place.nested limits "items of an outline" .copied step (← list first)
 
 mutual

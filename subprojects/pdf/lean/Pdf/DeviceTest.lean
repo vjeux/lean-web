@@ -236,4 +236,40 @@ def indexed_resolved_rounds_and_clamps : Bool :=
 
 #guard indexed_resolved_rounds_and_clamps
 
+/-- spec 070 FR13: annex N has two ways to say whose halftone and transfer function count at a point. By the topmost object (N.2) one that
+lets anything through leaves both to the page. By the object (N.3) it counts, unless nothing of it is there: where its opacity is 0, and no
+knockout group has it, or where a soft mask takes its shape away. Where objects overprint each ink has the topmost one that marks it, and an
+ink that nobody marks has that of the topmost object. -/
+def objects_say_how_they_are_made : Bool :=
+  let state (flatness : Int) (more : Dictionary := []) : Object := .dictionary ([("FL", .integer flatness)] ++ more)
+  let clear : Object := state 3 [("ca", .integer 0)]
+  let group (more : Dictionary) (draws : String) : Object := .stream [("Type", name "XObject"), ("Subtype", name "Form"),
+    ("BBox", integers [0, 0, 100, 100]), ("Resources", .dictionary [("ExtGState", .dictionary [("C", clear)])]),
+    ("Group", .dictionary ([("S", name "Transparency")] ++ more))] draws.toUTF8
+  let states : Dictionary := [("A", state 1), ("B", state 2 [("ca", .real (1 / 2))]), ("C", clear),
+    ("D", state 4 [("SMask", .dictionary [("S", name "Alpha"), ("G", .reference 5 0)]), ("AIS", .boolean true)]),
+    ("O", state 5 [("op", .boolean true), ("OPM", .integer 1)])]
+  let page (draws : String) : Case := {
+    draws, resources := [("ExtGState", .dictionary states), ("XObject", .dictionary [("K", .reference 6 0), ("N", .reference 7 0)])]
+    others := [group [] "0 0 50 100 re f", group [("K", .boolean true)] "/C gs 0 g 0 0 100 100 re f",
+      group [] "/C gs 0 g 0 0 100 100 re f"] }
+  -- Which object it is is told by its flatness, which changes nothing of it.
+  let whose (draws : String) (approach : Page.Approach) (x : Rat) (component : Nat) : Option (Option Rat) := do
+    let sheet ← sheet? (page draws) press
+    return (← (sheet.workerAt? approach ⟨x, 50⟩ component).toOption).map (·.look.flatness)
+  let both (draws : String) (x : Rat := 50) (component : Nat := 0) : List (Option (Option Rat)) :=
+    [whose draws .topmost x component, whose draws .byObject x component]
+  let on (more : String) : String := "/A gs 1 0 0 0 k 0 0 100 100 re f " ++ more
+  let black (state : String) : String := on s!"/{state} gs 0 g 0 0 100 100 re f"
+  let magenta := "/O gs 0 1 0 0 k 0 0 100 100 re f"
+  both (on "") == [some (some 1), some (some 1)] && both "" == [some none, some none]
+    && both (black "B") == [some none, some (some 2)] && both (black "C") == [some none, some (some 1)]
+    && both (on "/K Do") == [some none, some (some 3)] && both (on "/N Do") == [some none, some (some 1)]
+    && both (black "D") 25 == [some none, some (some 4)] && both (black "D") 75 == [some none, some (some 1)]
+    -- Cyan is the first ink and magenta the second, and the fourth is of none of the two objects.
+    && [0, 1, 3].map (both (on magenta) 50 ·) == [[some none, some (some 1)], [some (some 5), some (some 5)], [some none, some (some 1)]]
+    && both magenta 50 3 == [some none, some (some 5)]
+
+#guard objects_say_how_they_are_made
+
 end Pdf.DeviceTest

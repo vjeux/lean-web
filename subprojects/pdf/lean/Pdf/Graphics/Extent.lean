@@ -27,6 +27,10 @@ def Pen.extent? (pen : Pen) (matrix : Transform) (path : Raster.Path) : Option R
 /-- The least rectangle around a path. Curves are the lines that a fill takes for them (`linesOf`). -/
 def pathExtent? (path : Raster.Path) : Option Rectangle := Rectangle.around ((linesOf path).flatMap fun line => [line.a, line.b])
 
+/-- The least box around a glyph, in glyph space (9.2.4: 0x8b64ffd8, 0x413ccf31): that of its outline. -/
+def Font.glyphBox? (program : Program) (glyph : Nat) : Except Stop (Option Rectangle) :=
+  (program.outline? glyph).map (·.bind pathExtent?)
+
 /-- What a clip can leave at most: the part that the boxes of all its paths have (`docs/open-points.md`). -/
 def Clip.extent? (clip : Clip) : Option Rectangle :=
   clip.foldl (init := none) fun before (_, path) => match before, pathExtent? path with

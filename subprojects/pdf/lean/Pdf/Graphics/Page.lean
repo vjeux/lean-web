@@ -183,7 +183,7 @@ def Sheet.at (sheet : Sheet) (medium : List Rat) (p : Point) : Except FunctionFa
   let p := if sheet.target.asPixels then Render.middle p.x.floor p.y.floor else p
   Render.pageAt sheet.target medium sheet.isKnockout sheet.space sheet.layers p
 
-/-! ## The last object at a point (11.7.5.2) -/
+/-! ## The last object at a point (11.7.5.2, annex N) -/
 
 /-- What an object says of the device's work at a point: its look, whether it has a color of `DeviceGray`, and which components of the
 device it is opaque for. -/
@@ -206,6 +206,17 @@ where
     | .image image _ => image.soft.isNone
     | _ => true
 
+/-- The components of the device that an object which overprints leaves as they are. Behind those of the process stand the inks of the device. In
+a group with another space each component of the process has something of every one of these. -/
+def leftAlone (sheet : Sheet) (mixing : Mixing) (look : LayerLook) (source : Source) (sample : Sample)
+    : Except FunctionFailure (Nat → Bool) := do
+  let (color, inking) ← Render.inkingOf sheet.target mixing look source sample
+  let leaves (i : Nat) : Bool := leavesInk inking look.overprintMode (mixing.space matches .cmyk) (i < mixing.space.size) i (color.getD i 0)
+  let n := sheet.target.device.space.size
+  return fun i => if n ≤ i then leaves (mixing.space.size + (i - n))
+    else if mixing.space.size = n && Mixing.isOfDevice mixing.space then leaves i
+    else (List.range mixing.space.size).any leaves
+
 /-- The topmost object at a point with what it says of the device's work (0x26af791e, 0xf407ff19, 0x6dfea946, 0xa06f0ee7): the groups around
 it have to let nothing through either (0x0d70ad37). Where it overprints it is opaque only for the components that get its own color
 (0x9e357951, 0x750faa3d). -/
@@ -219,14 +230,7 @@ def topmost? (sheet : Sheet) (p : Point) (mixing : Mixing) (isAlone : Bool) (lay
       let isWhole := isAlone && isOpaque (.object shape source look mask) && sample.alpha = 1
       let isGray := match source with | .color .gray _ => true | _ => false
       if !(look.overprint && sheet.target.device.supportsOverprint) then return some { look, isGray, isOpaque := fun _ => isWhole }
-      let (color, inking) ← Render.inkingOf sheet.target mixing look source sample
-      let leaves (i : Nat) : Bool := leavesInk inking look.overprintMode (mixing.space matches .cmyk) (i < mixing.space.size) i (color.getD i 0)
-      let n := sheet.target.device.space.size
-      -- Behind those of the process stand the inks of the device. In a group with another space each component of the process has something
-      -- of every one of these.
-      let isLeft (i : Nat) : Bool := if n ≤ i then leaves (mixing.space.size + (i - n))
-        else if mixing.space.size = n && Mixing.isOfDevice mixing.space then leaves i
-        else (List.range mixing.space.size).any leaves
+      let isLeft ← leftAlone sheet mixing look source sample
       return some { look, isGray, isOpaque := fun i => isWhole && !isLeft i }
     | .group isIsolated _ space layers look mask, isThere =>
       have := List.sizeOf_lt_of_mem isThere
@@ -236,20 +240,64 @@ def topmost? (sheet : Sheet) (p : Point) (mixing : Mixing) (isAlone : Bool) (lay
 termination_by layers
 decreasing_by simp at this; omega
 
-/-- What the device does with a component at a point: the function and the screen of the topmost object if that is opaque, and otherwise its
-own (0x2ce592b5). A halftone's function comes before that of the graphics state (10.5, 0xed435d41), and its screens are by the names of the
-components (10.6.5.6: 0x6d8d71f9, 0x64d027e2). -/
-def Sheet.workAt (sheet : Sheet) (ownTransfer : List Tone) (ownScreen : Halftone) (p : Point) (component : Nat)
-    : Except FunctionFailure (Tone × Halftone × Point × Bool) := do
+/-- The objects at a point that are not fully transparent there, the topmost one first, each with the components that it marks (N.3:
+0x4930d059, 0xf7037474). One is transparent where it has no shape, by its own state (0x85c74578) or by that of a group around it (0xe387a339),
+and where its constant for the opacity is 0 and no group around it is a knockout group (0xf50bf906). That is asked for each point by itself,
+with its soft mask and the cells of its pattern (0xf8090696, 0x641d0601, 0x8b25f88b, 0x80512562). -/
+def seenAt (sheet : Sheet) (p : Point) (mixing : Mixing) (isInKnockout : Bool) (layers : List Layer) : Except FunctionFailure (List Topmost) :=
+  layers.attach.reverse.flatMapM fun ⟨layer, isThere⟩ => do
+    match layer, isThere with
+    | .object shape source look mask, _ =>
+      let some sample ← Render.shapeAt shape look (fun _ => Render.colorOf sheet.target mixing p source) p sheet.target.asPixels
+        | return []
+      let own ← Render.inputs sheet.target mixing p look mask
+      if sample.shape * own.maskShape * own.constantShape = 0 || look.alpha = 0 && !isInKnockout then return []
+      let isGray := match source with | .color .gray _ => true | _ => false
+      -- An object that doesn't overprint counts for all components, also for those that it has nothing of (0x3be7551d).
+      if !(look.overprint && sheet.target.device.supportsOverprint) then return [{ look, isGray, isOpaque := fun _ => true }]
+      let isLeft ← leftAlone sheet mixing look source sample
+      return [{ look, isGray, isOpaque := fun i => !isLeft i }]
+    | .group isIsolated isKnockout space layers look mask, isThere =>
+      have := List.sizeOf_lt_of_mem isThere
+      if !Render.clipHas sheet.target.asPixels look.regions p then return []
+      let own ← Render.inputs sheet.target mixing p look mask
+      if own.maskShape * own.constantShape = 0 then return []
+      seenAt sheet p (mixing.below isIsolated space) (isInKnockout || isKnockout) layers
+termination_by layers
+decreasing_by simp at this; omega
+
+/-- Whose halftone and whose function count where objects lie on each other, for which annex N has two ways (N.1: 0xf1f85691, 0x081f8558). -/
+inductive Approach where
+  /-- Those of the topmost object, if it is opaque and so all that is seen (11.7.5.2; N.2, 0x976c9de3). -/
+  | topmost
+  /-- Those of the topmost object that isn't fully transparent, be it opaque or not (N.3, 0x55587fea). -/
+  | byObject
+deriving Repr, DecidableEq, Inhabited
+
+/-- The object that says how a component is made at a point, or none, and then the page's own halftone and function count (0x2ce592b5; N.2,
+0x460e2f16; N.3, 0x9f0896bb). Where objects overprint, each component has the topmost one that marks it (N.2, 0x69ac08c5; N.3: 0x144a294c,
+0xc7e968d2), and one that nothing marks has that of the topmost object (N.3, 0xdd1d0233). -/
+def Sheet.workerAt? (sheet : Sheet) (approach : Approach) (p : Point) (component : Nat) : Except FunctionFailure (Option Topmost) := do
   let device := sheet.target.device
   let mixing : Mixing := { space := sheet.space.getD device.space, inks := device.inks }
+  match approach with
+  | .topmost => return (← topmost? sheet p mixing true sheet.layers).filter (·.isOpaque component)
+  | .byObject =>
+    let all ← seenAt sheet p mixing false sheet.layers
+    return all.find? (·.isOpaque component) <|> all.head?
+
+/-- What the device does with a component at a point: the function and the screen of the object that counts there, and otherwise its own. A
+halftone's function comes before that of the graphics state (10.5, 0xed435d41; N.3, 0x6e2e0117), and its screens are by the names of the
+components (10.6.5.6: 0x6d8d71f9, 0x64d027e2). -/
+def Sheet.workAt (sheet : Sheet) (ownTransfer : List Tone) (ownScreen : Halftone) (p : Point) (component : Nat) (approach : Approach := .topmost)
+    : Except FunctionFailure (Tone × Halftone × Point × Bool) := do
+  let device := sheet.target.device
   let name := device.components.getD component ""
   let functionOf (tones : List Tone) (halftone : Halftone) (isGray : Bool) : Tone := match halftone.forInk name with
     | .one _ (some transfer) => transfer
     | _ => if isGray && device.space.size = 4 then transferFor tones 1 0 else transferFor tones device.space.size component
-  match ← topmost? sheet p mixing true sheet.layers with
+  match ← sheet.workerAt? approach p component with
   | some one =>
-    if !one.isOpaque component then return (functionOf ownTransfer ownScreen false, ownScreen.forInk name, ⟨0, 0⟩, false)
     let halftone ← match one.look.halftone with
       | none => pure ownScreen
       | some object => match Halftone.read sheet.target.place sheet.target.limits 3 object with
@@ -263,10 +311,10 @@ def Sheet.workAt (sheet : Sheet) (ownTransfer : List Tone) (ownScreen : Halftone
 /-- What the device gets for a color of its space (10.5): each component through its transfer function (11.7.5.2: 0x2ce592b5, 0x9e357951). A
 gray that goes to four inks uses the function for gray alone, and the three others stay 0 (10.5: 0x02853307, 0xd1f78206, 0x454f2b30). -/
 def Sheet.toDevice (sheet : Sheet) (ownTransfer : List Tone) (p : Point) (color : List Rat) (ownScreen : Halftone := .default)
-    : Except FunctionFailure (List Rat) := do
+    (approach : Approach := .topmost) : Except FunctionFailure (List Rat) := do
   let device := sheet.target.device
   color.zipIdx.mapM fun (x, i) => do
-    let (function, _, _, isGray) ← sheet.workAt ownTransfer ownScreen p i
+    let (function, _, _, isGray) ← sheet.workAt ownTransfer ownScreen p i approach
     if isGray && device.space.size = 4 && i < 3 then return x
     let isInk := device.space.isSubtractive || device.space.size ≤ i
     let light ← transferred function isInk x
@@ -277,12 +325,12 @@ def Sheet.toDevice (sheet : Sheet) (ownTransfer : List Tone) (p : Point) (color 
 light there are, by the screen of the topmost object, which begins at the origin that this says (table 57: 0x6cc7a50a, 0xc0319439; table 52,
 0xb728f166). `ownScreen` is the device's, and has to be one. `resolution` is how many pixels an inch has. -/
 def Sheet.pixel (sheet : Sheet) (ownTransfer : List Tone) (ownScreen : Halftone) (resolution : Rat) (x y : Int) (color : List Rat)
-    (steps : Nat := 1) : Except FunctionFailure (List Nat) := do
+    (steps : Nat := 1) (approach : Approach := .topmost) : Except FunctionFailure (List Nat) := do
   let device := sheet.target.device
   let p := Render.middle x y
-  (← sheet.toDevice ownTransfer p color ownScreen).zipIdx.mapM fun (own, i) => do
+  (← sheet.toDevice ownTransfer p color ownScreen approach).zipIdx.mapM fun (own, i) => do
     let light := if device.space.isSubtractive || device.space.size ≤ i then 1 - own else own
-    let (_, halftone, origin, _) ← sheet.workAt ownTransfer ownScreen p i
+    let (_, halftone, origin, _) ← sheet.workAt ownTransfer ownScreen p i approach
     match halftone with
     | .one screen _ => Halftone.level screen resolution steps light (x - origin.x.floor) (y - origin.y.floor)
     | _ => throw .undefinedResult

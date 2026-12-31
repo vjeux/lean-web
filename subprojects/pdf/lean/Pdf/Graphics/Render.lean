@@ -267,7 +267,8 @@ end
 
 /-- The color of a page at a point, in the space of the device (11.4.7: 0xfb14e2bc, 0xfbf624a5, 0x94ecf99f, 0xc70f83f3; 11.6.6, 0xb4255f9b;
 11.7.5.3, 0xd2c53ff9): its colors are mixed in the space that the page says, or in that of the device, and the result is put on the color of
-the paper or the screen. The inks of the device stay beside it. -/
+the paper or the screen (0x6d6499ad, 0x433f5124). All that is on a page is one group (0xefc2f38c), which is isolated there, whatever it says
+itself (0x268d612b; table 145: 0x1c115343, 0x80bda570, 0xf6ef6f6c). The inks of the device stay beside it. -/
 def pageAt (target : Target) (medium : List Rat) (isKnockout : Bool) (space : Option ColorSpace) (layers : List Layer) (p : Point)
     : Except FunctionFailure (List Rat) := do
   let mixing : Mixing := { space := space.getD target.device.space, inks := target.device.inks }
@@ -275,7 +276,7 @@ def pageAt (target : Target) (medium : List Rat) (isKnockout : Bool) (space : Op
   let page ← composite mixing.nothing 0 true isKnockout elements
   let n := mixing.space.size
   let color := (← target.device.convert {} target.device.space mixing.space (page.color.take n)) ++ page.color.drop n
-  return (medium.zip color).map fun (w, c) => (1 - page.alpha) * w + page.alpha * c
+  return onMedium medium color page.alpha
 
 end Render
 

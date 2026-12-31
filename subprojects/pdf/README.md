@@ -39,6 +39,25 @@ echo '{"document": {"file": "vp9.pdf", "about": ["information", "outline"]}}' | 
 
 It takes two mistakes of real files as other programs do: `q … Q` and marked content that cross each other, as the viewers of Chromium and Firefox, and a font whose `cmap` says that it is longer than it is, as FreeType and Firefox's viewer. Everything else is by the standard. A glyph that has to be painted and can't be read stops the page with its name, and so does a font of Type 1 or one that isn't in the file. An ICC profile isn't read, and the space beside it is used without a word.
 
+## Ask about a document
+
+`"about"` picks from what a document says. For the whole file these are `information`, `outline`, `text`, `structure`, `form`, `signatures`, `files`, `media`, `captured`, `optional` and `parts`. For each page they are `annotations`, `actions`, `models`, `measures`, `production`, `redactions`, `fonts` and `beside`. Without `"about"` you get all of them.
+
+Some answers need to know more. Which film a document plays depends on who watches it, so `"system"` says that; whether a signature is genuine is for a program that has the certificates, so `"signed"` has its word. The module of each answer says what a request can have, in [`lean/Pdf/Run`](lean/Pdf/Run).
+
+Five more questions are about the file and about paper:
+
+```
+echo '{"bytes": {"file": "blake2.pdf", "same": true}}' | .lake/build/bin/lean-web-pdf
+echo '{"write": {"file": "blake2.pdf", "as": "compressed"}}' | .lake/build/bin/lean-web-pdf
+echo '{"print": {"file": "vp9.pdf", "resolution": 6, "device": {"space": "gray", "steps": 1, "screen": {"spot": "Round"}}}}' | .lake/build/bin/lean-web-pdf
+```
+
+- `bytes` says whether the file is made for a slow connection and which bytes each page needs then, and with `"same"` which objects are in it twice.
+- `write` gives the file back as bytes: anew, with its objects in streams (`compressed`), or as a change behind the old ones (`update`), and encrypted for whoever asks.
+- `print` makes a page for a device that has few grays, or inks in place of light, dot by dot. It is slow: the page above took 26 seconds.
+- `send` says what a form sends when somebody presses its button, and `data` reads such data.
+
 ## Use it from Lean
 
 How to add lean-web to your project is in the [main README](../../README.md#use-it-from-lean).

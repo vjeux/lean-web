@@ -1,7 +1,7 @@
 import Pdf.Graphics.Page
 
 /-!
-# Whether a page has anything transparent, and whose halftone counts (ISO 32000-2, annexes N and Q)
+# Whether a page has anything transparent (ISO 32000-2, annex Q)
 -/
 
 namespace Pdf
@@ -66,26 +66,6 @@ def hasTransparency (page : Page) (file : File) (reading : Reading) (appearances
   let some box := page.shownBox? file | throw (.wrong ⟨0, .node⟩)
   let (_, context, marks, left) ← page.marks file reading {} box
   areTransparent context left marks appearances
-
-/-! ## Annex N -/
-
-/-- By the object (N.3): the parameters of the topmost object at a point that is not wholly transparent there, for each pixel by itself
-(0xf8090696). `component` asks for one ink, where an object that overprints and leaves that ink alone does not count. By 11.7.5.2 and N.2
-(0x976c9de3) it is only the topmost one, and only if it is opaque: that is `topmost?`, which is what is done here unless somebody asks for
-this. -/
-def Sheet.topmostSeen? (sheet : Sheet) (p : Point) (leaves : LayerLook → Source → Bool) (isKnockout : Bool) (layers : List Layer)
-    : Except FunctionFailure (Option LayerLook) :=
-  layers.attach.reverse.findSomeM? fun ⟨layer, isThere⟩ => do
-    match layer, isThere with
-    | .object shape source look _, _ =>
-      let some sample ← Render.shapeAt shape look (fun _ => .ok (some { space := .gray, color := [0] })) p | return none
-      if sample.shape = 0 || (look.alpha = 0 && !isKnockout) || (look.overprint && leaves look source) then return none
-      return some look
-    | .group _ knockout _ layers look _, isThere =>
-      have := List.sizeOf_lt_of_mem isThere
-      if Render.clipHas false look.regions p then sheet.topmostSeen? p leaves (isKnockout || knockout) layers else return none
-termination_by layers
-decreasing_by simp at this; omega
 
 end Page
 

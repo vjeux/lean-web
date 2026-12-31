@@ -66,6 +66,10 @@ deriving Repr, Inhabited
 /-- Whether a flag is set, by its place in table 121. -/
 def Descriptor.has (descriptor : Descriptor) (place : Nat) : Bool := descriptor.flags.testBit (place - 1)
 
+/-- What the flags say of a font, each by its name in table 121 (Figure 63). -/
+def Descriptor.characteristics (descriptor : Descriptor) : List String := Gen.fontFlags.filterMap fun flag =>
+  if descriptor.has flag.bits.1 then flag.name else none
+
 /-- Whether some glyphs are not of the Latin set (9.8.2: 0x16e6cc6b, 0x17224cf9, 0x8ce8474b; table 121: 0xa5186d6f, 0x8f5b82a6; 9.6.5.1,
 0x95fb8269). The other flag is its opposite, and where neither or both are set this one counts. -/
 def Descriptor.isSymbolic (descriptor : Descriptor) : Bool := descriptor.has 3
@@ -450,9 +454,6 @@ def panose? (place : Place) (descriptor : Dictionary) : Option (ByteArray × Byt
 /-- Whether bold glyphs are to be heavier at small sizes, so that they still differ from others (9.8.2, 0x1ab17863). -/
 def _root_.Pdf.Descriptor.forcesBold (descriptor : Descriptor) : Bool := descriptor.has 19
 
-/-- The least box around a glyph, in glyph space (9.2.4: 0x8b64ffd8, 0x413ccf31): that of its outline, whose curves are cut into lines. -/
-def glyphBox? (program : Program) (glyph : Nat) : Except Stop (Option Rectangle) :=
-  (program.outline? glyph).map (·.bind fun path => Rectangle.around ((path.flatten 6).flatMap fun edge => [edge.a, edge.b]))
 
 /-! ## Names of fonts in part (9.9.2) -/
 
