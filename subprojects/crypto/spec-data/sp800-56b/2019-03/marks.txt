@@ -68,9 +68,9 @@
   3. Output c.
 7.1.1/13 Crypto.Rsa.ep
   Output:
-7.1.1/15 out it says what others may consider
+7.1.1/15 Crypto.Rsa.ep; choice
   A routine that implements this primitive shall destroy any local copies
-7.1.1/16 out it says what others may consider
+7.1.1/16 Crypto.Rsa.ep; choice
   The destruction of these values shall occur prior to or during any exit
 7.1.2/1 reader
   RSADP is the decryption primitive.
@@ -78,9 +78,9 @@
   It recovers the plaintext from ciphertext using an RSA private key.
 7.1.2/3 reader
   The format of the decryption operation depends on the format of the
-7.1.2/4 out it says what others may consider
+7.1.2/4 Crypto.Rsa.dp; choice
   A routine that implements this primitive shall destroy any local copies
-7.1.2/5 out it says what others may consider
+7.1.2/5 Crypto.Rsa.dp; choice
   The destruction of these values shall occur prior to or during any exit
 7.1.2/6 out it says what others may consider
   Note:
@@ -150,10 +150,6 @@
   RSASVE.GENERATE generates a secret value and corresponding ciphertext
 7.2.1.2/17 head
   b. Convert the ciphertext c to a ciphertext byte string C of nLen bytes
-7.2.1.2/23 out it says what others may consider
-  A routine that implements this operation shall destroy any locally stored
-7.2.1.2/24 out it says what others may consider
-  The destruction of these values shall occur prior to or during any exit
 7.2.1.2/25 reader
   Note that the requirement for destruction includes any locally stored
 7.2.1.3/1 reader
@@ -170,10 +166,6 @@
   ^{23} When the private key is represented in the prime-factor or CRT
 7.2.1.3/31 out it says what others may consider
   information about the byte string Z. An opponent who can reliably obtain
-7.2.1.3/32 out it says what others may consider
-  A routine that implements this operation shall destroy any local copies
-7.2.1.3/33 out it says what others may consider
-  The destruction of these locally stored values shall occur prior to or
 7.2.1.3/34 reader
   Note that the requirement for destruction includes any locally stored
 B.1/1 Crypto.ofNatBE

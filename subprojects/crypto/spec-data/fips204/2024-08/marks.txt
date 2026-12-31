@@ -754,7 +754,7 @@ announcement_18/7 reader
   The data used internally by verification algorithms is similarly
 3.6.3/3 reader
   Intermediate values of the verification algorithm may reveal information
-3.6.3/4 out it says what others may consider
+3.6.3/4 Crypto.MlDsa.keyGen, Crypto.MlDsa.sign, Crypto.MlDsa.verify; choice
   Therefore, implementations of ML-DSA shall ensure that any potentially
 3.6.3/5 reader
   Two particular cases in which implementations may refrain from destroying
@@ -1980,6 +1980,10 @@ Algorithm_39/7 Crypto.MlDsa.makeHint
   This would allow the NTT and NTT^{−1} algorithms to perform computation
 7.5/10 reader
   That optimization is not included in this document.
+7.5/12 Crypto.MlDsa.ntt_eq
+  NTT(w) = (w(ζ_0), w(ζ_1), … , w(ζ_{255})) ∈ T_q, (7.1)
+7.5/13 Crypto.MlDsa.ntt_eq
+  where ζ_i = w(ζ^{2BitRev_8(i)+1}) mod q.
 7.5/14 Crypto.MlDsa.zetas
   The values ζ^{BitRev_8(k)} mod q for k = 1, … , 255 used in line 10 of
 7.5/15 Crypto.MlDsa.zetas
@@ -2312,17 +2316,17 @@ C/8 reader
   Algorithm Minimum allowable limit Minimum allowable limit
 C/9 reader
   (Loop iterations) (XOF output bytes)
-C/10 reader
+C/10 Crypto.MlDsa.rounds
   ML-DSA.Sign_internal 814 N/A
-C/11 reader
+C/11 Crypto.Lattice.sample
   RejBoundedPoly 481 481
-C/12 reader
+C/12 Crypto.Lattice.sample
   RejNTTPoly 298 894
-C/13 reader
+C/13 Crypto.Lattice.sample
   SampleInBall 121 221
 C/14 Crypto.Lattice.sample, Crypto.MlDsa.rounds
   Implementations may limit the number of iterations of a while loop or the
-C/15 out it says what others may consider
+C/15 Crypto.Lattice.sample, Crypto.MlDsa.rounds; choice
   If this option is used and the maximum number of iterations or XOF output
 C/16 Crypto.Lattice.sample, Crypto.MlDsa.rounds
   If a return value or exception is produced, it shall be the same for any

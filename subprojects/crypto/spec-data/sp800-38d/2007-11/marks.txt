@@ -360,7 +360,7 @@
   GHASH is a keyed hash function but not, on its own, a cryptographic hash
 5.3/11 reader
   This Recommendation only approves GHASH for use within the context of
-5.3/12 out it says what others may consider
+5.3/12 Crypto.Gcm.encrypt, Crypto.Gcm.decrypt
   The intermediate values in the execution of the GCM functions shall be
 5.3/13 reader
   In particular, this requirement precludes a system in which GCM is
@@ -1052,10 +1052,6 @@ C/24 reader
   Tables 1 and 2 below quantify the recommendations in Item 4 above, for
 C/25 reader
   Each row has two entries: 1) a maximum combined length for the ciphertext
-C/26 out it says what others may consider
-  For any implementation that supports 32-bit or 64-bit tags, one of the
-C/27 out it says what others may consider
-  In particular, the supported lengths for the plaintext/ciphertext and the
 C/28 reader
   A smaller maximum may also be enforced.
 C/29 reader

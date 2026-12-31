@@ -894,7 +894,7 @@ announcement_18/5 reader
   Each key pair shall be associated with the domain parameters under which
 6.2.2/8 out it says what others may consider
   A key pair shall only be used to generate and verify signatures using the
-6.3/1 out it says what others may consider
+6.3/1 Crypto.Ecdsa.signNumber
   A new secret random number k, 0 < k < n, shall be generated prior to the
 6.3/2 out it says what others may consider
   This secret number shall be protected from unauthorized disclosure and
@@ -978,15 +978,15 @@ announcement_18/5 reader
   Set x_R to the x-coordinate of the affine representation of the point R =
 6.4.1/25 Crypto.Ecdsa.sign
   Convert the field element x_R to the integer r_1, using the conversion
-6.4.1/26 Crypto.Ecdsa.sign
+6.4.1/26 Crypto.Ecdsa.signNumber
   8. Set r = r_1 mod n.
-6.4.1/27 Crypto.Ecdsa.sign
+6.4.1/27 Crypto.Ecdsa.signNumber
   9. Compute s = k^{−1}⋅ (e + r ⋅ d) mod n.
-6.4.1/28 out it says what others may consider
+6.4.1/28 Crypto.Ecdsa.signNumber; choice
   10. Securely destroy k and k^{−1}.
 6.4.1/30 Crypto.Ecdsa.signDeterministic
   If r = 0 or if s = 0, and k was generated deterministically (using the
-6.4.1/33 out it says what others may consider
+6.4.1/33 Crypto.Ecdsa.sign, Crypto.Ecdsa.signDeterministic
   A value k shall be generated at each invocation of the signature
 6.4.1/34 out it says what others may consider
   The private key d and the per-message secret numbers k and k^{−1} shall
@@ -1026,7 +1026,7 @@ announcement_18/5 reader
   a. Convert the bit string E to the integer e as specified in Appendix
 6.4.2/21 Crypto.Ecdsa.verify
   Compute s^{−1} mod n using the routine in Appendix B.1.
-6.4.2/22 Crypto.Ecdsa.verify
+6.4.2/22 Crypto.Ecdsa.verifyNumber
   5. Compute u = e ⋅ s^{-1} mod n and v = r ⋅ s^{-1} mod n.
 6.4.2/24 Crypto.Ecdsa.verify
   Compute R_1 = [u]G + [v]Q.
@@ -1268,27 +1268,27 @@ A.3.3/26 Crypto.Ecdsa.deterministicNonce
   1.9 V = HMAC(Key, V).
 A.3.3/27 Crypto.Ecdsa.deterministicNonce
   2. nlen = len(n).
-A.3.3/28 Crypto.Ecdsa.deterministicNonce
+A.3.3/28 Crypto.Ecdsa.candidates
   3. k = 0.
 A.3.3/30 Crypto.Ecdsa.deterministicNonce
   Generate a candidate value for k by requesting nlen bits from the
-A.3.3/31 Crypto.Ecdsa.deterministicNonce
+A.3.3/31 Crypto.Ecdsa.candidates
   While (k = 0) OR (k ≥ n), do
-A.3.3/32 Crypto.Ecdsa.deterministicNonce
+A.3.3/32 Crypto.Ecdsa.candidates
   4.1 temp = Null.
 A.3.3/33 Crypto.Ecdsa.deterministicNonce
   4.2 While (len (temp) < nlen) do:
-A.3.3/34 Crypto.Ecdsa.deterministicNonce
+A.3.3/34 Crypto.Ecdsa.candidates
   4.2.1 V = HMAC(Key_, V).
-A.3.3/35 Crypto.Ecdsa.deterministicNonce
+A.3.3/35 Crypto.Ecdsa.candidates
   4.2.2 temp = temp || V.
 A.3.3/36 Crypto.Ecdsa.deterministicNonce
   4.3 Convert the first nlen bits of the bit string temp into an integer k
-A.3.3/37 Crypto.Ecdsa.deterministicNonce
+A.3.3/37 Crypto.Ecdsa.candidates
   4.4 If (0 < k < n), return k^{16}.
-A.3.3/38 Crypto.Ecdsa.deterministicNonce
+A.3.3/38 Crypto.Ecdsa.candidates
   4.5 Key = HMAC(Key, V || 0x00).
-A.3.3/39 Crypto.Ecdsa.deterministicNonce
+A.3.3/39 Crypto.Ecdsa.candidates
   4.6 V = HMAC(Key, V).
 A.3.3/40 Crypto.Ecdsa.deterministicNonce
   5. Return k.
@@ -1356,6 +1356,24 @@ B.2.2/17 reader
   In this standard, the binary length of the integer C is defined as the
 B.2.3/1 head
   An integer may be converted to octet strings according to the following
+B.2.3/2 Crypto.ofNatBE
+  Inputs:
+B.2.3/5 Crypto.ofNatBE
+  Output:
+B.2.3/8 Crypto.ofNatBE
+  Process:
+B.2.3/13 Crypto.ofNatBE
+  3. Output X.
+B.2.4/2 Crypto.Ecdsa.deterministicNonce, Crypto.Ecdsa.digestNumber, Crypto.ofNatBE
+  following procedure:
+B.2.4/3 Crypto.Ecdsa.deterministicNonce, Crypto.Ecdsa.digestNumber, Crypto.ofNatBE
+  Input:
+B.2.4/7 Crypto.Ecdsa.deterministicNonce, Crypto.Ecdsa.digestNumber, Crypto.ofNatBE
+  Output:
+B.2.4/10 Crypto.Ecdsa.deterministicNonce, Crypto.Ecdsa.digestNumber, Crypto.ofNatBE
+  Process:
+B.2.4/24 Crypto.Ecdsa.deterministicNonce, Crypto.Ecdsa.digestNumber, Crypto.ofNatBE
+  6. Output X.
 B.3/3 reader
   There are several probabilistic algorithms available.
 B.3/4 reader

@@ -45,7 +45,7 @@ set_option maxRecDepth 100000 in
 theorem sbox_power : ∀ b < 256, (Crypto.Aes.sbox b.toUInt8).toNat = mix (power b 254 8) := by decide +kernel
 
 set_option maxRecDepth 100000 in
-/-- spec 063 FR5: XTIMES() is the product with {02}, and the columns are mixed with the products that FIPS 197, 5.1.3 and 5.3.3 have (4.2). -/
+/-- spec 063 FR5: XTIMES() is the product with {02} (4.2, 4.5). -/
 theorem xtimes_product : ∀ b < 256, (Crypto.Aes.xtimes b.toUInt8).toNat = product b 0x02 := by decide +kernel
 
 set_option maxRecDepth 100000 in
@@ -55,9 +55,5 @@ theorem invSbox_values : Crypto.Aes.sboxTable.data.toList.map Crypto.Aes.invSbox
 set_option maxRecDepth 100000 in
 /-- spec 063 FR5: the first table undoes the second one. -/
 theorem sbox_invSbox_values : Crypto.Aes.invSboxTable.data.toList.map Crypto.Aes.sbox = (List.range 256).map Nat.toUInt8 := by decide +kernel
-
-set_option maxRecDepth 100000 in
-/-- spec 063 FR5: XTIMES() is the product with {02} (4.5). -/
-theorem xtimes_values : ∀ b < 256, (Crypto.Aes.xtimes b.toUInt8).toNat = product b 2 := by decide +kernel
 
 end Crypto.Test.Aes

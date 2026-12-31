@@ -212,8 +212,6 @@ Errata/7 reader
   The subkeys are fixed for any invocation of CMAC with the given key.
 5.3/4 reader
   Consequently, the subkeys may be precomputed and stored with the key for
-5.3/5 out it says what others may consider
-  Any intermediate value in the computation of the subkey, in particular,
 5.3/6 reader
   This requirement precludes the system in which CMAC is implemented from
 5.3/9 reader
@@ -256,8 +254,6 @@ Errata/7 reader
   In Step 1, the block cipher is applied to the block that consists
 6.1/12 reader
   In Step 2, the first subkey is derived from the resulting string by a
-6.1/13 out it says what others may consider
-  In Step 3, the second subkey is derived in the same manner from the first
 6.2/1 head
   The following is a specification of the MAC generation process of CMAC:
 6.2/3 reader

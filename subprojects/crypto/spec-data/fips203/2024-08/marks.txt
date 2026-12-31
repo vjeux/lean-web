@@ -1092,11 +1092,11 @@ Algorithm_1/12 Crypto.Lattice.Poly.add
   Destruction of intermediate values.
 3.3/34 reader
   Data used in intermediate computation steps of KEM algorithms could be
-3.3/35 out it says what others may consider
+3.3/35 Crypto.MlKem.keyGen, Crypto.MlKem.encaps, Crypto.MlKem.decaps; choice
   Therefore, implementers shall ensure that intermediate data is destroyed
-3.3/36 out it says what others may consider
+3.3/36 Crypto.MlKem.keyGen, Crypto.MlKem.encaps, Crypto.MlKem.decaps; choice
   In particular, for ML-KEM.KeyGen, ML-KEM.Encaps, and ML-KEM.Decaps, only
-3.3/37 out it says what others may consider
+3.3/37 Crypto.MlKem.keyGen, Crypto.MlKem.encaps, Crypto.MlKem.decaps; choice
   All other data shall be destroyed prior to the algorithm terminating.
 3.3/38 Crypto.MlKem.keyGen
   There are two exceptions to this rule:
@@ -1872,11 +1872,11 @@ Algorithm_17/9 Crypto.MlKem.encaps
   Finally, decapsulation checks whether the resulting ciphertext c^′
 6.3/8 Crypto.MlKem.decaps
   In either case, decapsulation outputs the resulting shared secret key
-6.3/9 out it says what others may consider
+6.3/9 Crypto.MlKem.decaps
   The “implicit reject” flag computed in step 9 (by comparing c and
-6.3/10 out it says what others may consider
+6.3/10 Crypto.MlKem.decaps; choice
   As specified in the requirements in Section 3.3, this flag shall be
-6.3/11 out it says what others may consider
+6.3/11 Crypto.MlKem.decaps
   In particular, returning the value of the flag as an output in any form
 Algorithm_18/1 Crypto.MlKem.decaps
   Algorithm 18 ML-KEM.Decaps_internal(dk,c)
@@ -2248,7 +2248,7 @@ B/11 reader
   Number of iterations Probability of reaching limit
 B/12 Crypto.Lattice.sample, Crypto.MlKem.sampleNtt
   280 2^{−261}
-B/13 out it says what others may consider
+B/13 Crypto.Lattice.sample, Crypto.MlKem.sampleNtt; choice
   If a limit is used and the number of iterations exceeds the limit, then
 B/14 Crypto.MlKem.sampleNtt, Crypto.MlKem.sampleMatrix
   If a return value or exception is produced, it shall be the same value

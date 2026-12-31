@@ -78,6 +78,8 @@
   These registers are initialized to the following values in hexadecimal,
 3.3/4 Crypto.Md.State, Crypto.Md.initial
   word A: 01 23 45 67 word B: 89 ab cd ef word C: fe dc ba 98 word D: 76 54
+3.4/2 Crypto.Md.f, Crypto.Md4.g, Crypto.Md.h
+  F(X,Y,Z) = XY v not(X) Z G(X,Y,Z) = XY v XZ v YZ H(X,Y,Z) = X xor Y xor Z
 3.4/3 Crypto.Md.f
   In each bit position F acts as a conditional: if X then Y else Z. The
 3.4/4 Crypto.Md4.g
@@ -88,6 +90,22 @@
   The function H is the bit-wise XOR or parity" function; it has properties
 3.4/7 head
   Do the following:
+3.4/8 Crypto.Md.blocks
+  Process each 16-word block. */ For i = 0 to N/16-1 do
+3.4/9 Crypto.Md.step
+  /* Copy block i into X. */ For j = 0 to 15 do Set X[j] to M[i*16+j]. end
+3.4/10 Crypto.Md.step
+  /* Save A as AA, B as BB, C as CC, and D as DD. */ AA = A BB = B CC = C
+3.4/11 Crypto.Md4.rounds, Crypto.Md.run, Crypto.Md4.digest
+  /* Round 1. */ /* Let [abcd k s] denote the operation a = (a + F(b,c,d) +
+3.4/12 Crypto.Md4.rounds, Crypto.Md.run, Crypto.Md4.digest
+  /* Round 2. */ /* Let [abcd k s] denote the operation a = (a + G(b,c,d) +
+3.4/14 Crypto.Md4.rounds, Crypto.Md.run, Crypto.Md4.digest
+  /* Round 3. */ /* Let [abcd k s] denote the operation a = (a + H(b,c,d) +
+3.4/15 Crypto.Md.step
+  /* Then perform the following additions. (That is, increment each of the
+3.4/16 Crypto.Md.blocks
+  end /* of loop on i */
 3.4/17 reader
   Note.
 3.4/18 Crypto.Md4.rounds
@@ -342,3 +360,9 @@ A.4/40 reader
   { unsigned int i;
 A.4/41 reader
   for (i = 0; i < 16; i++) printf ("%02x", digest[i]); }
+A.5/3 reader
+  The level of security discussed in this memo is considered to be
+A.5/4 reader
+  We do not know of any reason that MD4 would not be sufficient for
+A.5/5 reader
+  After further critical review, it may be appropriate to consider MD4 for

@@ -162,11 +162,11 @@
   Normally, a given key should be used to create ciphertexts with a single
 5/19 reader
   While the ciphertext core and all of the bits of the tag do depend on the
-5/20 out it says what others may consider
+5/20 out how long something takes is not part of what a program does
   Timing attacks are not a part of the formal security model and an
-5/21 out it says what others may consider
+5/21 out how long something takes is not part of what a program does
   To render timing attacks impotent, the amount of time to encrypt or
-5/22 out it says what others may consider
+5/22 out how long something takes is not part of what a program does
   The only explicitly conditional OCB operation that depends on private
 5/23 out it says what others may consider
   Power-usage attacks are likewise out of the scope of the formal model and

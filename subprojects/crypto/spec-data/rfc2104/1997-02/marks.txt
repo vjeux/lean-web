@@ -72,7 +72,7 @@ Abstract/3 reader
   See section 3 for more information on keys.
 2/7 Crypto.hmac
   We define two fixed and different strings ipad and opad as follows (the
-2/8 Crypto.hmac
+2/8 Crypto.hmacKey
   ipad = the byte 0x36 repeated B times opad = the byte 0x5C repeated B
 2/9 Crypto.hmac
   To compute HMAC over the data `text' we perform
@@ -84,7 +84,7 @@ Abstract/3 reader
   (1) append zeros to the end of K to create a B byte string (e.g., if K is
 2/13 Crypto.hmac
   (2) XOR (bitwise exclusive-OR) the B byte string computed in step
-2/14 Crypto.hmac
+2/14 Crypto.hmacKey
   (1) with ipad
 2/15 Crypto.hmac
   (3) append the stream of data 'text' to the B byte string resulting from

@@ -606,7 +606,7 @@
   Creators of JWSs should not allow third parties to insert arbitrary
 10.9/1 reader
   When cryptographic algorithms are implemented in such a way that
-10.9/2 out it says what others may consider
+10.9/2 out how long something takes is not part of what a program does
   Therefore, such timing differences must be avoided.
 10.10/1 reader
   While not directly in scope for this specification, note that

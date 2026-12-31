@@ -82,27 +82,27 @@
   Research into more local attacks, that target power usage,
 6/1 reader
   This section describes considerations for all padding modes that use
-6.1/1 out it says what others may consider
+6.1/1 out how long something takes is not part of what a program does
   As a general rule, all operations that process secret information (be it
-6.1/2 out it says what others may consider
+6.1/2 out how long something takes is not part of what a program does
   Special care should be placed around the code that handles the conversion
-6.1/3 out it says what others may consider
+6.1/3 out how long something takes is not part of what a program does
   All operations that use private keys SHOULD additionally employ both base
-6.2/1 out it says what others may consider
+6.2/1 out how long something takes is not part of what a program does
   The underlying modular exponentiation algorithm MUST be constant time
-6.2/2 out it says what others may consider
+6.2/2 out how long something takes is not part of what a program does
   For private key decryption the modular exponentiation algorithm MUST be
-6.2/3 out it says what others may consider
+6.2/3 out how long something takes is not part of what a program does
   In case the Chinese remainder theorem optimisation is used, the modular
 6.2.1/1 reader
   It's especially important to make sure that all values that are secret to
-6.2.1/2 out it says what others may consider
+6.2.1/2 out how long something takes is not part of what a program does
   For example, the private exponents SHOULD be stored in memory buffers
-6.2.1/3 out it says what others may consider
+6.2.1/3 out how long something takes is not part of what a program does
   Similarly, the size of the output buffer for multiplication SHOULD always
-6.2.1/4 out it says what others may consider
+6.2.1/4 out how long something takes is not part of what a program does
   The output size of the modular reduction operation SHOULD similarly be
-6.2.2/1 out it says what others may consider
+6.2.2/1 out how long something takes is not part of what a program does
   For the modular exponentiation algorithm to be side-channel-free, every
 6.2.2/2 reader
   In particular, the use of simple square-and-multiply algorithm will leak
@@ -110,7 +110,7 @@
   The recommended workaround against it, is the use of the Montgomery
 6.2.2/4 reader
   While that approach ensures that both the square and the multiply
-6.2.2/5 out it says what others may consider
+6.2.2/5 out how long something takes is not part of what a program does
   To counteract it, the implementation SHOULD ensure that both memory
 6.2.2/6 reader
   Alternatively, it's possible to implement it using the square-and-
@@ -122,11 +122,11 @@
   To further optimise the modular reduction, the Montgomery modular
 6.2.3/3 reader
   The last step of that operation is conditional on the value of the
-6.2.3/4 out it says what others may consider
+6.2.3/4 out how long something takes is not part of what a program does
   A side-channel-free implementation SHOULD perform the subtraction in all
-6.3/1 out it says what others may consider
+6.3/1 out how long something takes is not part of what a program does
   As a protection against multiple attacks, it's RECOMMENDED to perform all
-6.3/2 out it says what others may consider
+6.3/2 out how long something takes is not part of what a program does
   It should be noted that for decryption operations the unblinding
 6.3/3 reader
   To implement base blinding, select a number bb uniformly at random such
@@ -138,25 +138,25 @@
   In the RSADP() operation, after performing step 1, multiply c by bb mod
 6.3/7 reader
   Before returning the value m in step 3, multiply it by bbInv mod n.
-6.3/8 out it says what others may consider
+6.3/8 out how long something takes is not part of what a program does
   Note: multiplication by bbInv and reduction modulo n MUST be performed
-6.3/9 out it says what others may consider
+6.3/9 out how long something takes is not part of what a program does
   As calculating multiplicative inverse is expensive, implementations MAY
 6.3/10 reader
   new bb = bb^2 mod n new bbInv = bbInv^2 mod n
-6.3/11 out it says what others may consider
+6.3/11 out how long something takes is not part of what a program does
   A given pair of blinding factors (bb, bbInv) MUST NOT be used for more
-6.3/12 out it says what others may consider
+6.3/12 out how long something takes is not part of what a program does
   Unless the multiplication (squaring) and reduction modulo operations are
-6.4/1 out it says what others may consider
+6.4/1 out how long something takes is not part of what a program does
   To further protect against private key leaks, it's RECOMMENDED to perform
 6.4/2 reader
   When performing the RSADP() operation, the blinding depends on the form
 6.4/3 reader
   If the key is in the first form, the pair (n, d), then the exponent d
-6.4/4 out it says what others may consider
+6.4/4 out how long something takes is not part of what a program does
   A new value b MUST be selected for every RSADP() operation.
-6.4/5 out it says what others may consider
+6.4/5 out how long something takes is not part of what a program does
   If the key is the second form, the quintuple (p, q, dP, dQ, qInv) with
 6.4/6 reader
   1. The m_1 = c^(dP + b_1 * phi(p)) mod p
@@ -168,17 +168,17 @@
   Where b_1, b_2, ..., b_i are all uniformly selected random numbers at
 6.4/10 reader
   As Euler phi(p) for an argument p that's a prime is equal p - 1, it's
-6.4/11 out it says what others may consider
+6.4/11 out how long something takes is not part of what a program does
   Note: the selection of random b_i values, multiplication of them by the
-6.4/12 out it says what others may consider
+6.4/12 out how long something takes is not part of what a program does
   Use of smaller blinding factor is NOT RECOMMENDED, as values shorter than
-6.4/13 out it says what others may consider
+6.4/13 out how long something takes is not part of what a program does
   The b_1, b_2, ..., b_i factors MUST NOT be reused for multiple RSADP()
-6.5/1 out it says what others may consider
+6.5/1 out how long something takes is not part of what a program does
   To protect against private key leaks, it's RECOMMENDED to perform
 6.5/2 reader
   No blinding is necessary when the key is in the first form (the pair (n,
-6.5/3 out it says what others may consider
+6.5/3 out how long something takes is not part of what a program does
   If the key is in the second form, the quintuple (p, q, dP, dQ, qInv) with
 6.5/4 reader
   1. The m_1 = c^dP mod (g_1 * p)
@@ -196,12 +196,8 @@
   It should only be used to decrypt legacy data encrypted under that
 7/5 out it says what others may consider
   It MUST NOT be used as part of online protocols or API endpoints.
-7/6 out it says what others may consider
-  For implementations that can't remove support for this padding mode it's
 7/7 reader
   This makes the code return errors for significantly fewer amount of
-7/8 out it says what others may consider
-  It should be noted that the algorithm MUST be implemented as stated,
 7/9 reader
   The basic idea of the implicit rejection is to prepare a random but
 7/10 reader
@@ -218,31 +214,29 @@
   To implement implicit rejection, the RSAES-PKCS1-V1_5-DECRYPT operation
 7.2/9 head
   b. Apply the RSADP decryption primitive to the RSA private key K and the
-7.2/11 out it says what others may consider
+7.2/11 out how long something takes is not part of what a program does
   Note: the RSADP MUST be constant-time with respect of message m.
 7.2/13 head
   c. Convert the message representative m to an encoded message EM of
-7.2/15 out it says what others may consider
+7.2/15 out how long something takes is not part of what a program does
   Note: I2OSP MUST be constant-time with respect of m.
-7.2/22 out it says what others may consider
-  Note: when the private key is provided with CRT parameters, the value d
 7.2/23 head
   b. Hash the private exponent using the SHA-256 algorithm:
 7.2/34 head
   b. Use the IRPRF with key KDK, "message" as a seven octet label encoded
-7.2/38 out it says what others may consider
+7.2/38 out how long something takes is not part of what a program does
   Note: this MUST be performed in side-channel-free way.
 7.2/47 reader
   Irrespective of the check variable value, the code should also return
-7.2/48 out it says what others may consider
+7.2/48 out how long something takes is not part of what a program does
   Note: All those checks MUST be performed irrespective if previous checks
 7.2/49 reader
   A common technique for that is to have a check variable that is OR-ed
-7.2/52 out it says what others may consider
+7.2/52 out how long something takes is not part of what a program does
   Note: The decision which length to use MUST be performed in side-
 7.2/53 reader
   While the length of the returned message is not considered sensitive, the
-7.2/54 out it says what others may consider
+7.2/54 out how long something takes is not part of what a program does
   As such, when returning message M both EM and AM memory locations MUST be
 7.3/1 reader
   The reasons for this solution being secure and safe to deploy are

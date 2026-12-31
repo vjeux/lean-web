@@ -372,13 +372,13 @@
   The input and output lengths are as follows:
 5.1/6 Crypto.Gcm.aead
   K_LEN is 16 octets,
-5.1/7 Crypto.Gcm.aead; issue aead-gcm-longest-plaintext
+5.1/7 Crypto.Gcm.aead, Crypto.Gcm.lengths; issue aead-gcm-longest-plaintext
   P_MAX is 2^36 - 31 octets,
-5.1/8 Crypto.Gcm.aead
+5.1/8 Crypto.Gcm.aead, Crypto.Gcm.lengths
   A_MAX is 2^61 - 1 octets,
 5.1/9 Crypto.Gcm.aead
   N_MIN and N_MAX are both 12 octets, and
-5.1/10 Crypto.Gcm.aead; issue aead-gcm-longest-plaintext
+5.1/10 Crypto.Gcm.aead, Crypto.Gcm.lengths; issue aead-gcm-longest-plaintext
   C_MAX is 2^36 - 15 octets.
 5.1/11 Crypto.Gcm.aead
   An AEAD_AES_128_GCM ciphertext is exactly 16 octets longer than its

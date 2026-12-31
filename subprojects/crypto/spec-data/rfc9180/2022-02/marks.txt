@@ -212,10 +212,6 @@
   The recipient's context can decrypt a ciphertext ct with associated data
 5.2/24 head
   The per-message nonce and sequence number increment details are as
-5.2/27 out it says what others may consider
-  The sender's context MUST NOT be used for decryption.
-5.2/28 out it says what others may consider
-  Similarly, the recipient's context MUST NOT be used for encryption.
 5.2/29 reader
   Higher-level protocols reusing the HPKE key exchange for more general
 5.2/30 reader

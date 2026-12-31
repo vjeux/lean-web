@@ -846,7 +846,7 @@ B.1/5 Crypto.Test.Examples.Keccak.digits_and_bits
   Output: bit string S, such that len(S)=n.
 B.1/6 Crypto.Test.Examples.Keccak.digits_and_bits
   Steps:
-B.1/7 Crypto.Test.Examples.Keccak.digits_and_bits
+B.1/7 Crypto.Test.Examples.Keccak.digits_and_bits; issue sha3-last-hexadecimal-digit
   1. For each integer i such that 0 ≤ i < 2m-1, let H_i be the i^{th}
 B.1/9 Crypto.Test.Examples.Keccak.digits_and_bits
   For each integer i such that 0 ≤ i < m:

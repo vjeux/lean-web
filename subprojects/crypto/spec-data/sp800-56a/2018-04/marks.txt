@@ -78,15 +78,13 @@
   This primitive is used in Section 6 by the dhHybrid1, dhEphem,
 5.7.1.1/3 reader
   Assume that the party performing the computation is party A, and the
-5.7.1.1/16 out it says what others may consider
-  Destroy the results of all intermediate calculations used in the
 5.7.1.2/1 reader
   A shared secret Z is computed using the domain parameters (q, FR, a, b{,
 5.7.1.2/2 reader
   This primitive is used in Section 6 by the Full Unified Model, Ephemeral
 5.7.1.2/3 reader
   Assume that the party performing the computation is party A, and the
-5.7.1.2/17 out it says what others may consider
+5.7.1.2/17 Crypto.Ecdh.derive; choice
   Destroy the results of all intermediate calculations used in the
 6.1.2.2/1 reader
   This section describes the Ephemeral Unified Model scheme.
@@ -98,10 +96,6 @@
   Note, however, that parties U and V must use identical orderings of the
 6.1.2.2/6 head
   Actions: Party U generates a shared secret and derives secret keying
-6.1.2.2/15 out it says what others may consider
-  Then destroy the ephemeral private key d_{e,U}.
-6.1.2.2/21 out it says what others may consider
-  Destroy all copies of the shared secret Z and output the derived keying
 6.1.2.2/23 reader
   The Ephemeral Unified Model is summarized in Table 14.
 6.1.2.2/24 reader

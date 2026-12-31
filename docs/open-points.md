@@ -511,7 +511,7 @@ Where the texts that `subprojects/crypto` follows (spec 063) leave something to 
 | Where | What the text says | Here |
 |---|---|---|
 | FIPS 204, Algorithm 25: a private key with coefficients of s₁ or s₂ out of their range | The numbers that come out can be out of the range too, and nothing says what is done with such a key | `MlDsa.Secret.decode` gives no key, so that nothing is signed with it. Node 26.15.1 refuses such a key as well |
-| FIPS 205, 3.1: copies of what goes in, and what is computed on the way | They “are destroyed as soon as they are no longer needed” | Lean has no memory that a program could wipe, so such values stay until the run ends. None of them is in what `keyGen`, `sign` and `verify` of `SlhDsa` give back |
+| FIPS 205, 3.1; FIPS 203, 3.3, FIPS 203, 6.3 and FIPS 203, Appendix B; FIPS 204, 3.6.3 and FIPS 204, Appendix C; FIPS 186-5, 6.4.1; SP 800-56A, 5.7.1.2; SP 800-56B, 7.1.1 and SP 800-56B, 7.1.2: copies of what goes in, and what is computed on the way | They “are destroyed as soon as they are no longer needed” | Lean has no memory that a program could wipe, so such values stay until the run ends. None of them is in what the functions give back: keys, a signature or whether it is one, a shared secret or a ciphertext, and nothing else, not even why there is none |
 
 ## PDF
 

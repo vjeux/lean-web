@@ -386,10 +386,6 @@
   As specified in Section 5.1: When HMAC-hash is used as the auxiliary MAC
 5.3/77 reader
   When AES-CMAC is used, then (regardless of the AES variant employed)
-5.3/78 out it says what others may consider
-  The extracted K_{DK} is used (locally) as a key-derivation key by the
-5.3/79 out it says what others may consider
-  Its value shall not be an output of the key-derivation procedure.
 6/1 reader
   Additional approved, application-specific key-derivation methods are
 7/1 reader

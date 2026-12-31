@@ -92,7 +92,7 @@ announcement_14/4 reader
   Figure 1 presents the basic properties of these hash algorithms.
 1/13 reader
   Algorithm Message Size Block Size Word Size Message Digest Size (bits)
-1/14 reader
+1/14 Crypto.Hash.sha1, Crypto.Hash.sha224, Crypto.Hash.sha256, Crypto.Hash.sha384, Crypto.Hash.sha512, Crypto.Hash.sha512_224, Crypto.Hash.sha512_256
   SHA-1 < 2^{64} 512 32 160 SHA-224 < 2^{64} 512 32 224 SHA-256 < 2^{64}
 1/15 reader
   Figure 1: Secure Hash Algorithm Properties
@@ -242,7 +242,7 @@ announcement_14/4 reader
   The words x and y represent integers X and Y, where 0 ≤ X < 2^w and 0
 3.2/9 reader
   For positive integers U and V, let U modV be the remainder upon dividing
-3.2/10 reader
+3.2/10 Crypto.Sha1.rounds, Crypto.Sha2.rounds
   Z=( X + Y ) mod 2^w.
 3.2/11 reader
   Then 0 ≤ Z < 2^w.
@@ -250,13 +250,13 @@ announcement_14/4 reader
   Convert the integer Z to a word, z, and define z=x + y.
 3.2/14 reader
   The right shift operation SHR^n(x), where x is a w-bit word and n is an
-3.2/15 reader
+3.2/15 Crypto.Sha2.words32, Crypto.Sha2.words64
   SHR^n(x)=x >> n.
 3.2/16 reader
   This operation is used in the SHA-224, SHA-256, SHA-384, SHA-512,
 3.2/18 reader
   The rotate right (circular right shift) operation ROTR^n(x), where x is a
-3.2/19 reader
+3.2/19 Crypto.rotr32, Crypto.rotr64
   ROTR^n(x)=(x >> n) ∨ (x << w - n).
 3.2/20 reader
   Thus, ROTR^n(x) is equivalent to a circular shift (rotation) of x by n
@@ -264,7 +264,7 @@ announcement_14/4 reader
   This operation is used by the SHA-224, SHA-256, SHA-384, SHA-512,
 3.2/23 reader
   The rotate left (circular left shift) operation, ROTL^n(x), where x is a
-3.2/24 reader
+3.2/24 Crypto.rotl32
   ROTL^n(x)=(x << n) ∨ (x >> w - n).
 3.2/25 reader
   Thus, ROTL^n(x) is equivalent to a circular shift (rotation) of x by n
@@ -494,7 +494,7 @@ announcement_14/4 reader
   Addition (+) is performed modulo 2^{32}.
 6.1.2/3 Crypto.Sha1.step
   Each message block, M^{(1)}, M^{(2)}, …, M^{(N)}, is processed in
-6.1.2/4 Crypto.Sha1.step
+6.1.2/4 Crypto.Sha1.blocks
   For i=1 to N: {
 6.1.2/6 Crypto.Sha1.step
   Prepare the message schedule, {W_t}:
@@ -502,7 +502,7 @@ announcement_14/4 reader
   M_t^{(i)} 0 ≤ t ≤15
 6.1.2/8 Crypto.Sha1.step
   W_t =
-6.1.2/9 Crypto.Sha1.step
+6.1.2/9 Crypto.Sha1.rounds
   ROTL^1(W_{t−3} ⊕W_{t−8} ⊕W_{t−14} ⊕W_{t−16}) 16 ≤ t ≤
 6.1.2/11 Crypto.Sha1.step
   Initialize the five working variables, a, b, c, d, and e, with the
@@ -516,19 +516,19 @@ announcement_14/4 reader
   d = H_3^{(i−1)}
 6.1.2/16 Crypto.Sha1.step
   e = H_4^{(i−1)}
-6.1.2/17 Crypto.Sha1.step
+6.1.2/17 Crypto.Sha1.rounds
   3. For t=0 to 79: { T = ROTL^5(a) + f_t (b,c,d) + e + K_t +W_t
-6.1.2/18 Crypto.Sha1.step
+6.1.2/18 Crypto.Sha1.rounds
   e = d
-6.1.2/19 Crypto.Sha1.step
+6.1.2/19 Crypto.Sha1.rounds
   d = c
-6.1.2/20 Crypto.Sha1.step
+6.1.2/20 Crypto.Sha1.rounds
   c = ROTL^{30}(b)
-6.1.2/21 Crypto.Sha1.step
+6.1.2/21 Crypto.Sha1.rounds
   b = a
-6.1.2/22 Crypto.Sha1.step
+6.1.2/22 Crypto.Sha1.rounds
   a = T
-6.1.2/23 Crypto.Sha1.step
+6.1.2/23 Crypto.Sha1.rounds
   }
 6.1.2/25 Crypto.Sha1.step
   Compute the i^{th} intermediate hash value H^{(i)}:
@@ -544,7 +544,7 @@ announcement_14/4 reader
   H_4^{(i)} = e + H_4^{(i−1)} }
 6.1.2/31 Crypto.Sha1.step
   After repeating steps one through four a total of N times (i.e., after
-6.1.2/32 Crypto.Sha1.step
+6.1.2/32 Crypto.Sha1.digest
   H_0^{(N)} ‖H_1^{(N)} ‖H_2^{(N)} ‖H_3^{(N)} ‖H_4^{(N)}
 6.1.3/1 reader
   The SHA-1 hash computation method described in Sec. 6.1.2 assumes that
@@ -638,7 +638,7 @@ announcement_14/4 reader
   Addition (+) is performed modulo 2^{32}.
 6.2.2/3 Crypto.Sha2.step
   Each message block, M^{(1)}, M^{(2)}, …, M^{(N)}, is processed in
-6.2.2/4 Crypto.Sha2.step
+6.2.2/4 Crypto.Sha2.blocks
   For i=1 to N: {
 6.2.2/6 Crypto.Sha2.step
   Prepare the message schedule, {W_t}:
@@ -646,7 +646,7 @@ announcement_14/4 reader
   M_t^{(i)} 0 ≤ t ≤15
 6.2.2/8 Crypto.Sha2.step
   W_t =
-6.2.2/9 Crypto.Sha2.step
+6.2.2/9 Crypto.Sha2.rounds
   σ_1^{{256}}(W_{t−2}) +W_{t−7} +σ_0^{{256}}(W_{t−15}) +W_{t−16}
 6.2.2/11 Crypto.Sha2.step
   Initialize the eight working variables, a, b, c, d, e, f, g, and h, with
@@ -666,29 +666,29 @@ announcement_14/4 reader
   g = H_6^{(i−1)}
 6.2.2/19 Crypto.Sha2.step
   h = H_7^{(i−1)}
-6.2.2/20 Crypto.Sha2.step
+6.2.2/20 Crypto.Sha2.rounds
   3. For t=0 to 63: {
-6.2.2/21 Crypto.Sha2.step
+6.2.2/21 Crypto.Sha2.rounds
   T_1 = h + ∑_1^{{256}}(e) + Ch(e, f , g) + K_t^{{256}} +W_t
-6.2.2/22 Crypto.Sha2.step
+6.2.2/22 Crypto.Sha2.rounds
   T_2 = ∑_0^{{256}}(a) + Maj(a,b,c)
-6.2.2/23 Crypto.Sha2.step
+6.2.2/23 Crypto.Sha2.rounds
   h = g
-6.2.2/24 Crypto.Sha2.step
+6.2.2/24 Crypto.Sha2.rounds
   g = f
-6.2.2/25 Crypto.Sha2.step
+6.2.2/25 Crypto.Sha2.rounds
   f = e
-6.2.2/26 Crypto.Sha2.step
+6.2.2/26 Crypto.Sha2.rounds
   e = d +T_1
-6.2.2/27 Crypto.Sha2.step
+6.2.2/27 Crypto.Sha2.rounds
   d = c
-6.2.2/28 Crypto.Sha2.step
+6.2.2/28 Crypto.Sha2.rounds
   c = b
-6.2.2/29 Crypto.Sha2.step
+6.2.2/29 Crypto.Sha2.rounds
   b = a
-6.2.2/30 Crypto.Sha2.step
+6.2.2/30 Crypto.Sha2.rounds
   a = T_1 +T_2
-6.2.2/31 Crypto.Sha2.step
+6.2.2/31 Crypto.Sha2.rounds
   }
 6.2.2/33 Crypto.Sha2.step
   Compute the i^{th} intermediate hash value H^{(i)}:
@@ -710,7 +710,7 @@ announcement_14/4 reader
   H_7^{(i)} = h + H_7^{(i−1)} }
 6.2.2/42 Crypto.Sha2.step
   After repeating steps one through four a total of N times (i.e., after
-6.2.2/43 Crypto.Sha2.step
+6.2.2/43 Crypto.Sha2.State.bytes, Crypto.Sha2.final
   H_0^{(N)} ‖H_1^{(N)} ‖H_2^{(N)} ‖H_3^{(N)} ‖H_4^{(N)}
 6.3/1 Crypto.Sha2.digest224
   SHA-224 may be used to hash a message, M, having a length of ℓ bits,
@@ -746,7 +746,7 @@ announcement_14/4 reader
   Addition (+) is performed modulo 2^{64}.
 6.4.2/3 Crypto.Sha2.step
   Each message block, M^{(1)}, M^{(2)}, …, M^{(N)}, is processed in
-6.4.2/4 Crypto.Sha2.step
+6.4.2/4 Crypto.Sha2.blocks
   For i=1 to N: {
 6.4.2/6 Crypto.Sha2.step
   Prepare the message schedule, {W_t}:
@@ -754,7 +754,7 @@ announcement_14/4 reader
   M_t^{(i)} 0 ≤ t ≤15
 6.4.2/8 Crypto.Sha2.step
   W_t =
-6.4.2/9 Crypto.Sha2.step
+6.4.2/9 Crypto.Sha2.rounds
   σ_1^{{512}}(W_{t−2}) +W_{t−7} +σ_0^{{512}}(W_{t−15}) +W_{t−16}
 6.4.2/11 Crypto.Sha2.step
   Initialize the eight working variables, a, b, c, d, e, f, g, and h, with
@@ -774,29 +774,29 @@ announcement_14/4 reader
   g = H_6^{(i−1)}
 6.4.2/19 Crypto.Sha2.step
   h = H_7^{(i−1)}
-6.4.2/20 Crypto.Sha2.step
+6.4.2/20 Crypto.Sha2.rounds
   3. For t=0 to 79: {
-6.4.2/21 Crypto.Sha2.step
+6.4.2/21 Crypto.Sha2.rounds
   T_1 = h + ∑_1^{{512}}(e) + Ch(e, f , g) + K_t^{{512}} +W_t
-6.4.2/22 Crypto.Sha2.step
+6.4.2/22 Crypto.Sha2.rounds
   T_2 = ∑_0^{{512}}(a) + Maj(a,b,c)
-6.4.2/23 Crypto.Sha2.step
+6.4.2/23 Crypto.Sha2.rounds
   h = g
-6.4.2/24 Crypto.Sha2.step
+6.4.2/24 Crypto.Sha2.rounds
   g = f
-6.4.2/25 Crypto.Sha2.step
+6.4.2/25 Crypto.Sha2.rounds
   f = e
-6.4.2/26 Crypto.Sha2.step
+6.4.2/26 Crypto.Sha2.rounds
   e = d +T_1
-6.4.2/27 Crypto.Sha2.step
+6.4.2/27 Crypto.Sha2.rounds
   d = c
-6.4.2/28 Crypto.Sha2.step
+6.4.2/28 Crypto.Sha2.rounds
   c = b
-6.4.2/29 Crypto.Sha2.step
+6.4.2/29 Crypto.Sha2.rounds
   b = a
-6.4.2/30 Crypto.Sha2.step
+6.4.2/30 Crypto.Sha2.rounds
   a = T_1 +T_2
-6.4.2/31 Crypto.Sha2.step
+6.4.2/31 Crypto.Sha2.rounds
   }
 6.4.2/33 Crypto.Sha2.step
   Compute the i^{th} intermediate hash value H^{(i)}:
@@ -818,7 +818,7 @@ announcement_14/4 reader
   H_7^{(i)} = h + H_7^{(i−1)} }
 6.4.2/42 Crypto.Sha2.step
   After repeating steps one through four a total of N times (i.e., after
-6.4.2/43 Crypto.Sha2.step
+6.4.2/43 Crypto.Sha2.State.bytes, Crypto.Sha2.final
   H_0^{(N)} ‖H_1^{(N)} ‖H_2^{(N)} ‖H_3^{(N)} ‖H_4^{(N)}
 6.5/1 Crypto.Sha2.digest384
   SHA-384 may be used to hash a message, M, having a length of ℓ bits,
