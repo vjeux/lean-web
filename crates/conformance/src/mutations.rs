@@ -55,15 +55,15 @@ pub enum Kind {
 pub struct Mutation {
     /// What the program is told to make it, from 1 on. Another build can give it another one.
     pub number: u32,
-    /// The declaration or the algorithm that it is in, by its whole name.
+    /// The declaration that it is in, by its whole name, `Compression.Kraft.sum`, or the algorithm by its unit, `ecma262:sec-tonumber`.
     pub declaration: String,
     pub kind: Kind,
     /// Which of the places of this kind there, from 1 on, in the order of the text. With the declaration and the kind it is its name, also when lines have moved.
     pub at: u32,
     pub was: String,
     pub now: String,
-    pub file: String,
-    pub line: u32,
+    /// The file and the line, `subprojects/compression/lean/Compression/Kraft.lean:28`, or the step of an algorithm, `3.b.ii`.
+    pub place: String,
     /// Why the Lean with it is no program.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub broken: Option<String>,
@@ -316,8 +316,7 @@ done
             at: number,
             was: "1".into(),
             now: "2".into(),
-            file: "lean/Demo.lean".into(),
-            line: 3,
+            place: "lean/Demo.lean:3".into(),
             broken: broken.map(str::to_string),
         }
     }
