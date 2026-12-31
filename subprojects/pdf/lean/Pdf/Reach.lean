@@ -31,9 +31,9 @@ theorem Place.size_lt_of_next {place : Place} {entries : Dictionary} {key : Opti
   rw [Object.size]
   omega
 
-/-- The dictionaries of a row from one on. `key` says by which entry one of them names the next one, and nothing for the last one. `isRing` is
-for a row whose last one names the first one again. One that comes twice elsewhere is wrong, and so is one that is no dictionary. An entry
-can have the next one itself instead of a reference to it: that is a part of the one before it then, and no circle. -/
+/-- The dictionaries of a row from one on. `key` says by which entry one of them names the next one, and nothing for the last one. `isRing`
+is for a row whose last one names the first one again. One that comes twice elsewhere is wrong, and so is one that is no dictionary. An
+entry can have the next one itself instead of a reference to it: that is a part of the one before it then, and no circle. -/
 def Place.chain (place : Place) (key : Dictionary → Option String) (first : Option Object) (isRing : Bool := false)
     : Except Fault (List Object) :=
   match first with
@@ -111,8 +111,8 @@ where
 
 /-! ## All that some objects lead to -/
 
-/-- What stands in an object itself and is gone on with: all items of an array, and of a dictionary or a stream the values of the entries that `onward` names,
-each as what it is there. -/
+/-- What stands in an object itself and is gone on with: all items of an array, and of a dictionary or a stream the values of the entries
+that `onward` names, each as what it is there. -/
 def Object.onward {σ : Type} (onward : σ → Dictionary → String → Option σ) (kind : σ) : Object → List (σ × Object)
   | .array items => items.map (kind, ·)
   | object => object.entries.flatMap fun entry => ((onward kind object.entries entry.1).map (·, entry.2)).toList
@@ -138,8 +138,9 @@ theorem Object.size_of_onward {σ : Type} (onward : σ → Dictionary → String
   | stream entries data => simp only [Object.onward, size, Object.entries] at named ⊢; omega
   | _ => simp [Object.onward, Object.entries, size, sizeOfItems]
 
-/-- All objects that some lead to, as they stand there and each once, one before what is in it: an array leads to its items, and a dictionary or a stream to the
-values of the entries that `onward` names. That gets what the object is, its entries and a key, and gives what the value is. -/
+/-- All objects that some lead to, as they stand there and each once, one before what is in it: an array leads to its items, and a
+dictionary or a stream to the values of the entries that `onward` names. That gets what the object is, its entries and a key, and gives what
+the value is. -/
 def Place.visit {σ : Type} (place : Place) (onward : σ → Dictionary → String → Option σ) (objects : List (σ × Object)) : List (σ × Object) :=
   go place.objects objects []
 where
@@ -169,7 +170,8 @@ inductive ResourcePart where
   | category (name : String)
   | one (category : String)
 
-/-- All resources that a dictionary of them has, each with its category, and those that the forms, patterns and fonts among them have themselves (7.8.3), each once. -/
+/-- All resources that a dictionary of them has, each with its category, and those that the forms, patterns and fonts among them have
+themselves (7.8.3), each once. -/
 def Place.allResources (place : Place) (resources : Object) : List (String × Object) :=
   let onward (part : ResourcePart) (_ : Dictionary) (key : String) : Option ResourcePart := match part with
     | .resources => some (.category key)

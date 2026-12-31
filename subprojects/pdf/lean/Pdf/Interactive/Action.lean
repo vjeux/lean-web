@@ -130,7 +130,8 @@ def read (place : Place) (entries : Dictionary) (limits : Limits := {}) : Except
     | "Rendition" => longText? place (Gen.RenditionAction.get place entries Gen.RenditionAction.JS) limits
     | "JavaScript" => longText? place (Gen.EcmaScriptAction.get place entries Gen.EcmaScriptAction.JS) limits
     | _ => pure none
-  let path : TargetPath ← if type == "GoToE" then targetPath place (Gen.EmbeddedGoToAction.get place entries Gen.EmbeddedGoToAction.T) else pure .here
+  let path : TargetPath ←
+    if type == "GoToE" then targetPath place (Gen.EmbeddedGoToAction.get place entries Gen.EmbeddedGoToAction.T) else pure .here
   return match type with
   | "GoTo" => match place.find? entries "SD", place.find? entries "D" with
     | some goal, _ => .goTo goal true

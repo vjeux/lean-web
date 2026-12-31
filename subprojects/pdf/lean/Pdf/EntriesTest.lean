@@ -135,8 +135,8 @@ def data_bring_scripts_and_a_status : Bool :=
 
 #guard data_bring_scripts_and_a_status
 
-/-- A document whose second page can be copied: a red square, a field `t` below `Form`, and one of two widgets. The third one has a remark and
-its window. -/
+/-- A document whose second page can be copied: a red square, a field `t` below `Form`, and one of two widgets. The third one has a remark
+and its window. -/
 def templates? : Option File := do
   let widget (more : Dictionary) : Object := .dictionary ([("Type", name "Annot"), ("Subtype", name "Widget")] ++ more)
   let file ← file? [("AcroForm", .dictionary [("Fields", .array [.reference 10 0, .reference 14 0]), ("DA", text "0 0 1 rg /F 10 Tf"),
@@ -262,8 +262,8 @@ def submissions_have_what_their_flags_say : Bool :=
 
 #guard submissions_have_what_their_flags_say
 
-/-- spec 070 FR16: each way to submit has the type of what is sent, as whoever sends it needs it (table 240; 12.7.5.3; 12.7.8.1; RFC 8118, §8),
-and `GET` has none, for all of it is in the URL. -/
+/-- spec 070 FR16: each way to submit has the type of what is sent, as whoever sends it needs it (table 240; 12.7.5.3; 12.7.8.1; RFC 8118,
+§8), and `GET` has none, for all of it is in the URL. -/
 def submissions_have_a_type : Bool :=
   let type (flags : Int) (more : Dictionary := []) : Option (Except Stop (Option String)) := (submitted? flags more).map (·.1.contentType?)
   let is (found : Option (Except Stop (Option String))) (wanted : Option String) : Bool := match found with
@@ -276,8 +276,8 @@ def submissions_have_a_type : Bool :=
 
 #guard submissions_have_a_type
 
-/-- spec 070 FR16: `NewWindow` of a launch action counts unless the file is no PDF (table 207): by the type that it has inside of the document,
-or by the end of its name, which RFC 8118, §8 has; and a name without one, or a URL, says nothing. -/
+/-- spec 070 FR16: `NewWindow` of a launch action counts unless the file is no PDF (table 207): by the type that it has inside of the
+document, or by the end of its name, which RFC 8118, §8 has; and a name without one, or a URL, says nothing. -/
 def only_a_pdf_gets_a_window : Bool :=
   let window (file : Object) : Option (Option Bool) := do
     match (← (Action.read place [("S", name "Launch"), ("F", file), ("NewWindow", .boolean true)]).toOption) with
@@ -548,8 +548,9 @@ def texts_of_annotations_are_in_the_tree : Bool :=
 
 /-! ## Integers below 0 -/
 
-/-- spec 070 FR2, FR16: an integer below 0 names nothing where an index, a number of a page or a permission is meant, and not the first of what there is
-(tables 147, 205, 209, 234, 236 and 309): a thread, an attached file, a view, pages to print, an option and what a lock allows. -/
+/-- spec 070 FR2, FR16: an integer below 0 names nothing where an index, a number of a page or a permission is meant, and not the first of
+what there is (tables 147, 205, 209, 234, 236 and 309): a thread, an attached file, a view, pages to print, an option and what a lock
+allows. -/
 def integers_below_zero_name_nothing : Bool :=
   let minus : Object := .integer (-1)
   let article (thread : Object) := (Action.articleOf? place [{ information := [("Title", text "a")], beads := [] }] thread).isSome
@@ -579,8 +580,8 @@ def integers_below_zero_name_nothing : Bool :=
 
 #guard integers_below_zero_name_nothing
 
-/-- spec 070 FR10, FR16: a word of flags is the 32 bits of its integer, which has those of its two's complement where it is below 0 (7.6.4.2, 0x5d86a5d0): of a
-field, a widget, a font and what data change of them. -/
+/-- spec 070 FR10, FR16: a word of flags is the 32 bits of its integer, which has those of its two's complement where it is below 0
+(7.6.4.2, 0x5d86a5d0): of a field, a widget, a font and what data change of them. -/
 def flags_are_bits_of_any_integer : Bool :=
   let field (flags : Int) : Field := { identifier := none, name := "t", above := [], widgets := [], entries := [("FT", name "Tx"), ("Ff", .integer flags)] }
   let set (own : Dictionary) (before : Int) : Option Object :=

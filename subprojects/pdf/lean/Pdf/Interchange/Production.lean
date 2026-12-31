@@ -60,8 +60,8 @@ def separation? (place : Place) (page : Dictionary) : Option Separation := do
   return { pages := match get Gen.Separation.Pages with | some (.array items) => items.filterMap place.identifier?
                                                         | _ => [], colorant, space := get Gen.Separation.ColorSpace }
 
-/-- An ICC profile that is elsewhere (table 402: 0xcbd6832a, 0x180ed892, 0xbb19236a, 0x6e231778, 0xb6b08eef, 0xf4ca5dfc): its MD5 sum, its inks
-in their order, its version and its space as its header has them, its name, and where to get it. -/
+/-- An ICC profile that is elsewhere (table 402: 0xcbd6832a, 0x180ed892, 0xbb19236a, 0x6e231778, 0xb6b08eef, 0xf4ca5dfc): its MD5 sum, its
+inks in their order, its version and its space as its header has them, its name, and where to get it. -/
 structure ProfileReference where
   checksum : Option ByteArray
   inks : List String
@@ -215,16 +215,16 @@ structure Proxy where
   crop : Option (Rat × Rat × Rat × Rat)
   /-- For 1.3, the corners in the space of the page: lower left, upper left, upper right and lower right (0xb17390c4). -/
   position : List Rat
-  /-- For 1.3 and a picture in gray: the ink that it has, black where nothing is said, its cyan, magenta, yellow, black and name (0x9509a2fc,
-  0x1bbabba7), of which kind it is, `Process`, `Spot` or `Separation` (0xa938ff34), and how much of it. -/
+  /-- For 1.3 and a picture in gray: the ink that it has, black where nothing is said, its cyan, magenta, yellow, black and name
+  (0x9509a2fc, 0x1bbabba7), of which kind it is, `Process`, `Spot` or `Separation` (0xa938ff34), and how much of it. -/
   color : Option (List Rat × String)
   colorType : String
   tint : Rat
   overprints : Bool
   /-- White is not painted (0xfb17c2bb). -/
   isTransparent : Bool
-  /-- For 1.3: how many samples a pixel has, how many bits a sample (0x3f027d77), and what each gray is after somebody has changed it, from 0
-  to 65,535 (0x99d2169c). -/
+  /-- For 1.3: how many samples a pixel has, how many bits a sample (0x3f027d77), and what each gray is after somebody has changed it, from
+  0 to 65,535 (0x99d2169c). -/
   samples : Option (Nat × Nat)
   grays : List Nat
   /-- The tags of a TIFF file, or what the picture says otherwise. -/

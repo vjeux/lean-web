@@ -98,8 +98,8 @@ inductive Fit where
   | rectangle (area : Rectangle)
 deriving Repr, DecidableEq
 
-/-- What a window shows (12.3.2.1: 0x377a2221): the point of the page in its upper left corner, and by how much the page is larger there than
-on paper. -/
+/-- What a window shows (12.3.2.1: 0x377a2221): the point of the page in its upper left corner, and by how much the page is larger there
+than on paper. -/
 structure Window where
   left : Rat
   top : Rat

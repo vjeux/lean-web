@@ -101,16 +101,15 @@ def monitorFor? (specifier : Nat) (monitors : List Monitor) : Option Monitor :=
 /-- Version numbers in their order (13.2.7.4.4: 0xb54e3873, 0xe400c63d, 0xc6caeb62, 0x09651429, 0x13788698, 0x2d810446, 0x9a45eb01,
 0x6a0045b7): an empty one is greater than all others, and one that is shorter has zeros behind it. -/
 def compareVersions (a b : List Nat) : Ordering :=
-  let rec go : (fuel : Nat) → List Nat → List Nat → Ordering
-    | 0, _, _ | _, [], [] => .eq
-    | fuel + 1, a, b => match compare (a.headD 0) (b.headD 0) with
-      | .eq => go fuel (a.drop 1) (b.drop 1)
-      | order => order
+  let rec go : List Nat → List Nat → Ordering
+    | [], b => if b.all (· = 0) then .eq else .lt
+    | a, [] => if a.all (· = 0) then .eq else .gt
+    | x :: a, y :: b => (compare x y).then (go a b)
   match a, b with
   | [], [] => .eq
   | [], _ => .gt
   | _, [] => .lt
-  | a, b => go (max a.length b.length) a b
+  | a, b => go a b
 
 /-- spec 070 FR24: version numbers are compared part by part, and an empty one is the greatest. -/
 theorem versions_in_order : compareVersions [1, 2] [1, 2, 0] = .eq ∧ compareVersions [1, 10] [1, 9, 5] = .gt ∧ compareVersions [] [9] = .gt
@@ -223,7 +222,8 @@ structure Rendition where
 /-- The first rendition of a tree that can be played (0x8a04ba33; 13.2.3.3: 0xe47113b0, 0x702cc2ad, 0x35752a04, 0x4b918ebc; table 283,
 0x251a3ab1): one that is a list is left out as a whole where its own criteria are not met. `isPlayable` says it of a rendition of media
 (13.2.3.2, 0x164e0ed8). One that was looked at already can't be the first. -/
-def chosen (place : Place) (limits : Limits) (system : System) (isPlayable : Rendition → Bool) (objects : List Object) : Except Stop (Option Rendition) := do
+def chosen (place : Place) (limits : Limits) (system : System) (isPlayable : Rendition → Bool) (objects : List Object)
+    : Except Stop (Option Rendition) := do
   let step (_ : Unit) (object : Object) : Except Stop (Step Unit (Option Rendition)) := .ok <|
     let entries := (place.follow object).entries
     let get := Gen.Rendition.get place entries
@@ -287,9 +287,9 @@ structure Clip where
   data : Dictionary
   sections : List (Option (Offset × Bool) × Option (Offset × Bool))
 
-/-- Whether the data of a clip can be played at all (13.2.4.2, 0xbe27e720, 0x4817d3f8): they are another file with a whole file specification,
-or a form, and each says itself what it is. An entry of the permissions or of `MH` that nobody knows is against it. A value of `TF` that
-nobody knows is not, since its table says what that means (table 286, 0xa0fd6661). -/
+/-- Whether the data of a clip can be played at all (13.2.4.2, 0xbe27e720, 0x4817d3f8): they are another file with a whole file
+specification, or a form, and each says itself what it is. An entry of the permissions or of `MH` that nobody knows is against it. A value
+of `TF` that nobody knows is not, since its table says what that means (table 286, 0xa0fd6661). -/
 def isData (place : Place) (entries : Dictionary) : Bool :=
   let nameOf (own : Dictionary) (key : String) : String := nameIn ((place.find? own key).map place.follow)
   let isTyped := match (place.find? entries "D").map place.follow with
@@ -466,8 +466,8 @@ def Players.read (place : Place) (entries : Dictionary) : Players :=
   { must := good must, may := if (good must).isEmpty then good may else []
     mustNot := (not ++ must.filter (!·.2) ++ may.filter (!·.2)).map (·.1) }
 
-/-- Whether a player on the machine may be used (13.2.7.2.2: 0x976d881e, 0x39c4e5c2), by the players of the clip and of the parameters. Of an
-identifier that is known only in part, what is known counts against a player. -/
+/-- Whether a player on the machine may be used (13.2.7.2.2: 0x976d881e, 0x39c4e5c2), by the players of the clip and of the parameters. Of
+an identifier that is known only in part, what is known counts against a player. -/
 def isPlayerAllowed (place : Place) (ofClip ofParameters : Players) (hasType supportsType : Bool) (name : String) (version : List Nat)
     (system : String) : Bool :=
   let isIn (all : List Dictionary) : Bool := all.any fun identifier => isSoftware place identifier name version system
@@ -502,8 +502,8 @@ deriving Repr, DecidableEq
 
 /-- The parameters for a screen, where those for a window of its own count one by one as if they stood in the same dictionary (13.2.6.1:
 0x0539c58c, 0x28619004, 0xb2a4af7a, 0xda4ea30b, 0xdfb378a0; table 295), and only for such a window. A value that nobody knows is as if it
-were not there where it is only wished (table 294, 0xba84f2ec). The title is that for the language of the reader (14.9.2.4), and it is there,
-as what closes the window is, only with a bar for it. Color, opacity and monitor count where the kind of window has a use for them
+were not there where it is only wished (table 294, 0xba84f2ec). The title is that for the language of the reader (14.9.2.4), and it is
+there, as what closes the window is, only with a bar for it. Color, opacity and monitor count where the kind of window has a use for them
 (0x4471dfff). -/
 def Screen.read? (place : Place) (entries : Dictionary) (language : String := "") : Option Screen := do
   let (screen, own) := (Gen.MediaScreenParametersMhBe, Gen.FloatingWindowParameters)

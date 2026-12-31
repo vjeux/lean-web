@@ -156,10 +156,10 @@ def all_parameters_are_read : Bool :=
 
 /-! ## What it does -/
 
-/-- The parameters one after the other, each with what those before it have left (O.2: 0x7f1d9965; O.2.2: 0x0341f85f). A page is turned to by
-its place (table O.1, 0x43c736b3), by a name of the document (0x67af2de0), or as that of the first content of an element of its structure
-(0x5fe4982c). A page that nothing leads to is the first one (0x2da4099f), and a page that a document does not have changes nothing. Data that
-lead to scripts give these as effects. -/
+/-- The parameters one after the other, each with what those before it have left (O.2: 0x7f1d9965; O.2.2: 0x0341f85f). A page is turned to
+by its place (table O.1, 0x43c736b3), by a name of the document (0x67af2de0), or as that of the first content of an element of its structure
+(0x5fe4982c). A page that nothing leads to is the first one (0x2da4099f), and a page that a document does not have changes nothing. Data
+that lead to scripts give these as effects. -/
 def after (viewer : Viewer) : List Parameter → Session → Except Stop (Session × List Session.Effect)
   | [], session => .ok (session, [])
   | parameter :: rest, session => do

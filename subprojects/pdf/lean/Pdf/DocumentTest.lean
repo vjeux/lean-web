@@ -70,21 +70,26 @@ def inARow? (key : String) (count : Nat) (last : Dictionary) (catalog : Dictiona
   file? catalog [] ((List.range count).map fun i => .dictionary ([("Title", text s!"{i}")]
     ++ if i + 1 < count then [(key, .reference (11 + i) 0)] else last))
 
-/-- spec 070 FR15, FR16: a list of bookmarks or of folders has all of its items, however many there are, and one that leads in a circle ends with the number of an object;
-so do things that are in themselves. A thread is a ring, and all of its beads are there. -/
+/-- spec 070 FR15, FR16: a list of bookmarks or of folders has all of its items, however many there are, and one that leads in a circle ends
+with the number of an object; so do things that are in themselves. A thread is a ring, and all of its beads are there. -/
 def lists_are_whole : Bool :=
-  let outline (count : Nat) (last : Dictionary) : Except Stop (List OutlineItem) := match inARow? "Next" count last [("Outlines", .dictionary [("First", .reference 10 0)])] with
+  let below (key : String) : Dictionary := [(key, .reference 10 0)]
+  let outline (count : Nat) (last : Dictionary) : Except Stop (List OutlineItem) :=
+    match inARow? "Next" count last [("Outlines", .dictionary (below "First"))] with
     | some file => file.outline
     | none => .ok []
   let size {α : Type} : Except Stop (List α) → Nat ⊕ Stop | .ok all => .inl all.length | .error stop => .inr stop
   let circle (number : Nat) : Nat ⊕ Stop := .inr (.wrong (noNode (some (number, 0))))
-  let beads (count : Nat) (last : Dictionary) : List Nat ⊕ Fault := match inARow? "N" count last [("Threads", .array [.dictionary [("F", .reference 10 0)]])] with
+  let beads (count : Nat) (last : Dictionary) : List Nat ⊕ Fault :=
+    match inARow? "N" count last [("Threads", .array [.dictionary (below "F")])] with
     | some file => match file.articles with | .ok all => .inl (all.map (·.beads.length)) | .error fault => .inr fault
     | none => .inl []
-  let folders (last : Dictionary) := match inARow? "Next" 1500 last [("Collection", .dictionary [("Folders", .dictionary [("ID", .integer 0), ("Child", .reference 10 0)])])] with
+  let folders (last : Dictionary) :=
+    match inARow? "Next" 1500 last [("Collection", .dictionary [("Folders", .dictionary (("ID", .integer 0) :: below "Child"))])] with
     | some file => (Collection.read? file).map fun one => ((one.bind (·.root)).map fun folder => (Collection.folderIds folder)).getD []
     | none => .ok []
-  size (outline 1500 []) = .inl 1500 && size (outline 20 [("Next", .reference 12 0)]) = circle 12 && size (outline 20 [("First", .reference 29 0)]) = circle 29
+  size (outline 1500 []) = .inl 1500 && size (outline 20 [("Next", .reference 12 0)]) = circle 12
+    && size (outline 20 [("First", .reference 29 0)]) = circle 29
     && size (folders []) = .inl 1501 && size (folders [("Child", .reference 15 0)]) = circle 1509
     && beads 1500 [("N", .reference 10 0)] = .inl [1500] && beads 5 [("N", .reference 11 0)] = .inr (noNode (some (11, 0)))
 
@@ -362,8 +367,9 @@ def trees_say_what_is_wrong : Bool :=
 
 #guard trees_say_what_is_wrong
 
-/-- spec 070 FR15, FR25: an element that is in itself ends the reading of a structure with its number, where each of them had twice as many below it, and one that only
-stands at two places is there twice. A tree that is as deep as the limit is read, and a deeper one ends by its name. -/
+/-- spec 070 FR15, FR25: an element that is in itself ends the reading of a structure with its number, where each of them had twice as many
+below it, and one that only stands at two places is there twice. A tree that is as deep as the limit is read, and a deeper one ends by its
+name. -/
 def elements_are_in_none_of_their_own : Bool :=
   let tree (elements : List Object) : Except Stop (Option Structure.Tree) :=
     match file? [("StructTreeRoot", .reference 10 0)] [] (.dictionary [("Type", name "StructTreeRoot"), ("K", .reference 11 0)] :: elements) with
@@ -379,23 +385,24 @@ def elements_are_in_none_of_their_own : Bool :=
 
 #guard elements_are_in_none_of_their_own
 
-/-- spec 070 FR25: a type that is mapped is another one, also if it is a standard one, and the way goes on to the first standard type or to one that was there before
-(14.7.3, remark 2). So it is with 300 steps, and `P` and a type of its own can stand for each other. -/
+/-- spec 070 FR25: a type that is mapped is another one, also if it is a standard one, and the way goes on to the first standard type or to
+one that was there before (14.7.3, remark 2). So it is with 300 steps, and `P` and a type of its own can stand for each other. -/
 def roles_lead_to_a_standard_type : Bool :=
   let role (map : List (String × String)) (type : String) : String :=
     let root : Dictionary := [("RoleMap", .dictionary (map.map fun (from_, to_) => (from_, name to_)))]
     let place : Place := { version := ⟨2, 0⟩ }
-    let tree : Structure.Tree := { place, root, roles := Structure.rolesOf place root, elements := [], isTagged := true, hasUserProperties := false, isDoubtful := false }
+    let tree : Structure.Tree := { place, root, roles := Structure.rolesOf place root, elements := [], isTagged := true
+                                   hasUserProperties := false, isDoubtful := false }
     (tree.role (.mk none type none [] [])).1
   let both := [("P", "Paragraph"), ("Paragraph", "P")]
   let far := (List.range 300).map fun i => (s!"T{i}", if i < 299 then s!"T{i + 1}" else "H2")
-  role both "P" == "P" && role both "Paragraph" == "P" && role [("Text", "P"), ("P", "H1")] "Text" == "P" && role [("Text", "P"), ("P", "H1")] "P" == "H1"
-    && role far "T0" == "H2" && role [("A", "B"), ("B", "C"), ("C", "A")] "A" == "A" && role [] "Text" == "Text"
+  let along := [("Text", "P"), ("P", "H1")]
+  role both "P" == "P" && role both "Paragraph" == "P" && role along "Text" == "P" && role along "P" == "H1" && role far "T0" == "H2" && role [("A", "B"), ("B", "C"), ("C", "A")] "A" == "A" && role [] "Text" == "Text"
 
 #guard roles_lead_to_a_standard_type
 
-/-- spec 070 FR16: comments with their answers (12.5.6.2, 12.5.6.3), however deep they go; one whose answered annotation isn't there stands by itself, and some that only
-answer each other in a circle are there once. -/
+/-- spec 070 FR16: comments with their answers (12.5.6.2, 12.5.6.3), however deep they go; one whose answered annotation isn't there stands
+by itself, and some that only answer each other in a circle are there once. -/
 def comments_have_their_answers : Bool :=
   let one (number : Nat) (to_ : Option Nat) : Annotation := { identifier := some (number, 0), type := "Text", area := ⟨0, 0, 1, 1⟩
                                                               entries := (to_.map fun own => ("IRT", Object.reference own 0)).toList }
@@ -408,13 +415,15 @@ def comments_have_their_answers : Bool :=
 
 #guard comments_have_their_answers
 
-/-- spec 070 FR12: what a page can use of optional content: groups that its resources name in themselves, in an expression, and in a form in a form, and forms that lead in a
-circle are looked at once (8.11.3, table 99). The panel has the groups in lists that are in each other (8.11.4.3). -/
+/-- spec 070 FR12: what a page can use of optional content: groups that its resources name in themselves, in an expression, and in a form in
+a form, and forms that lead in a circle are looked at once (8.11.3, table 99). The panel has the groups in lists that are in each other
+(8.11.4.3). -/
 def pages_have_their_groups : Bool :=
   let group (label : String) : Object := .dictionary [("Type", name "OCG"), ("Name", text label)]
   let form (own : Dictionary) : Object := .dictionary ([("Type", name "XObject"), ("Subtype", name "Form")] ++ own)
-  let file := file? [("OCProperties", .dictionary [("OCGs", .array ([10, 11, 12, 13].map (.reference · 0))), ("D", .dictionary [("ListMode", name "VisiblePages"),
-        ("Order", .array [.reference 10 0, .array [text "more", .reference 11 0, .array [.reference 12 0, .reference 13 0]]])])])]
+  let shown : Dictionary := [("ListMode", name "VisiblePages"),
+    ("Order", .array [.reference 10 0, .array [text "more", .reference 11 0, .array [.reference 12 0, .reference 13 0]]])]
+  let file := file? [("OCProperties", .dictionary [("OCGs", .array ([10, 11, 12, 13].map (.reference · 0))), ("D", .dictionary shown)])]
       [("Resources", .dictionary [("Properties", .dictionary [("a", .reference 10 0), ("b", .dictionary [("Type", name "OCMD"),
           ("VE", .array [name "And", .array [name "Not", .reference 11 0]])])]), ("XObject", .dictionary [("x", .reference 14 0)])])]
       [group "a", group "b", group "c", group "d", form [("Resources", .dictionary [("XObject", .dictionary [("y", .reference 15 0)])])],

@@ -61,8 +61,8 @@ def value? (field : Field) (place : Place) : Option Object := field.get place Ge
 def shownName (field : Field) (place : Place) : String := (textOf? (field.get place Gen.Field Gen.Field.TU)).getD field.name
 def mappingName (field : Field) (place : Place) : String := (textOf? (field.get place Gen.Field Gen.Field.TM)).getD field.name
 
-/-- The fields at and below some objects of the tree (12.7.2), each with the dictionaries above it. What has no `T` of its own below a field is a widget of that one
-(12.7.4.2, 0x092dbcac). -/
+/-- The fields at and below some objects of the tree (12.7.2), each with the dictionaries above it. What has no `T` of its own below a field
+is a widget of that one (12.7.4.2, 0x092dbcac). -/
 def readFrom (place : Place) (limits : Limits) (above : List Dictionary) (objects : List Object) : Except Stop (List Field) := do
   let step (around : String × List Dictionary) (object : Object) : Except Stop (Step (String × List Dictionary) (List Field)) := .ok <|
     let (name, above) := around
@@ -234,7 +234,7 @@ namespace TextAppearance
 
 /-- The operators of a string one by one. -/
 def operatorsOf (bytes : ByteArray) (limits : Limits) : (fuel pos : Nat) → Except Stop (List (List Object × String))
-  | 0, _ => .ok []
+  | 0, pos => .error (.wrong ⟨pos, .object⟩)
   | fuel + 1, pos => do
     let ((operands, ending), next) ← objectsAt bytes pos false limits.depth
     match ending with
@@ -490,9 +490,9 @@ structure Submission where
   /-- Values that are dates are written as 7.9.4 says (0x75087c60). Only a script knows which are. -/
   hasPlainDates : Bool
 
-/-- The type of what is sent, which whoever sends it says of it: that of a PDF for the whole document (0x3af845f5; RFC 8118, §5 and §8), that
-of FDF (12.7.8.1, 0xe6b4cb9e), and those of a form of HTML (0xb6227387), with a file among the values the other one (12.7.5.3, 0xa2e51a85).
-With `GET` such a form is a part of the URL, and nothing has a type. -/
+/-- The type of what is sent, which whoever sends it says of it: that of a PDF for the whole document (0x3af845f5; RFC 8118, §5 and §8),
+that of FDF (12.7.8.1, 0xe6b4cb9e), and those of a form of HTML (0xb6227387), with a file among the values the other one (12.7.5.3,
+0xa2e51a85). With `GET` such a form is a part of the URL, and nothing has a type. -/
 def Submission.contentType? (submission : Submission) : Except Stop (Option String) := match submission.format with
   | .html true => .ok none
   | .html false =>

@@ -52,25 +52,58 @@ def withPage (file : File) (page : Dictionary) : File × Nat :=
     (file.withEntries root ([("Kids", .array (kids ++ [.reference number 0])), ("Count", .integer (count + 1))]
       ++ entries.filter fun (key, _) => !["Kids", "Count"].contains key), number)
 
+/-- How many parts some names have, and how many names there are, together. -/
+def partsOf (all : List (List String × Nat)) : Nat := (all.map fun (parts, _) => parts.length + 1).sum
+
+/-- Whether a name begins with a part and goes on behind it. -/
+def isBelow (name : String) (one : List String × Nat) : Bool := 1 < one.1.length && one.1.head? == some name
+
+/-- The names that are below a part, without it, and the others. -/
+def below (name : String) (all : List (List String × Nat)) : List (List String × Nat) :=
+  (all.filter (isBelow name)).map fun (parts, number) => (parts.drop 1, number)
+
+def beside (name : String) (all : List (List String × Nat)) : List (List String × Nat) := all.filter (!isBelow name ·)
+
+theorem partsOf_filter_le (is : List String × Nat → Bool) (all : List (List String × Nat)) : partsOf (all.filter is) ≤ partsOf all := by
+  induction all with
+  | nil => simp
+  | cons one rest again =>
+    rw [List.filter_cons]
+    split <;> simp only [partsOf, List.map_cons, List.sum_cons] at again ⊢ <;> omega
+
+theorem partsOf_below_le (name : String) (all : List (List String × Nat)) : partsOf (below name all) ≤ partsOf all := by
+  refine Nat.le_trans ?_ (partsOf_filter_le (isBelow name) all)
+  unfold below
+  induction all.filter (isBelow name) with
+  | nil => simp
+  | cons one rest again => simp only [partsOf, List.map_cons, List.sum_cons, List.length_drop] at again ⊢; omega
+
 /-- Objects that are fields, in the tree that their names say (12.7.4.2: 0xa9f96b68, 0x0bacb3be): each part of a name in front of the last
 one is a field of its own, which is made for all that have it. What comes out are those without a parent. -/
-def withFieldTree : (fuel : Nat) → (parent : Option Nat) → List (List String × Nat) → File → File × List Object
-  | 0, _, _, file | _, _, [], file => (file, [])
-  | fuel + 1, parent, (parts, number) :: rest, file =>
-    let below : Dictionary := (parent.map fun parent => ("Parent", Object.reference parent 0)).toList
+def withFieldTree (parent : Option Nat) (all : List (List String × Nat)) (file : File) : File × List Object :=
+  match all with
+  | [] => (file, [])
+  | (parts, number) :: rest =>
+    let above : Dictionary := (parent.map fun parent => ("Parent", Object.reference parent 0)).toList
     match parts with
-    | name :: _ :: _ =>
-      let (same, others) := ((parts, number) :: rest).partition fun (other, _) => 1 < other.length && other.head? == some name
+    | name :: next :: more =>
       let own := file.firstFree
-      let (file, kids) := withFieldTree fuel (some own) (same.map fun (other, number) => (other.drop 1, number)) (file.withObjects [(own, .null)])
-      let file := file.withObjects [(own, .dictionary ([("T", Write.text name)] ++ below ++ [("Kids", .array kids)]))]
-      let (file, roots) := withFieldTree fuel parent others file
+      let (file, kids) := withFieldTree (some own) ((next :: more, number) :: below name rest) (file.withObjects [(own, .null)])
+      let file := file.withObjects [(own, .dictionary ([("T", Write.text name)] ++ above ++ [("Kids", .array kids)]))]
+      let (file, roots) := withFieldTree parent (beside name rest) file
       (file, .reference own 0 :: roots)
     | _ =>
       let entries := (file.objects.getD (number, 0) .null).entries
-      let file := file.withEntries (number, 0) ([("T", Write.text (parts.headD ""))] ++ below ++ entries)
-      let (file, roots) := withFieldTree fuel parent rest file
+      let file := file.withEntries (number, 0) ([("T", Write.text (parts.headD ""))] ++ above ++ entries)
+      let (file, roots) := withFieldTree parent rest file
       (file, .reference number 0 :: roots)
+termination_by partsOf all
+decreasing_by
+  · have := partsOf_below_le name rest
+    simp only [partsOf, List.map_cons, List.sum_cons, List.length_cons] at *; omega
+  · have : partsOf (beside name rest) ≤ partsOf rest := partsOf_filter_le _ rest
+    simp only [partsOf, List.map_cons, List.sum_cons] at *; omega
+  · simp only [partsOf, List.map_cons, List.sum_cons]; omega
 
 end File
 
@@ -130,7 +163,8 @@ def Annotation.entriesOfCopy (annotation : Annotation) : Dictionary :=
 
 /-- The annotations of a page of another file, or of this one, put on a page here with the fields that they belong to, whose names are
 changed by `rename`. -/
-def File.withPageAnnotations (file : File) (number : Nat) (source : File) (page : Page) (limits : Limits) (rename : String → String) : Except Stop File := do
+def File.withPageAnnotations (file : File) (number : Nat) (source : File) (page : Page) (limits : Limits) (rename : String → String)
+    : Except Stop File := do
   let annotations := page.annotations source
   let fields ← page.fieldsOn source limits
   -- All go at once, so that what refers to another annotation of the page, such as a window for its text, still does.
@@ -163,7 +197,7 @@ def File.withPageAnnotations (file : File) (number : Nat) (source : File) (page 
       let file := widgets.foldl (init := file) fun file own =>
         file.withObjects [(own, .dictionary (("Parent", .reference field 0) :: (file.objects.getD (own, 0) .null).entries))]
       (file, roots ++ [(parts, field)])
-  let (file, tree) := File.withFieldTree (roots.foldl (init := 1) fun n (parts, _) => n + parts.length) none roots file
+  let (file, tree) := File.withFieldTree none roots file
   let form := ((Gen.Catalog.get file.place file.catalog Gen.Catalog.AcroForm).map Object.entries).getD []
   let before := match Gen.InteractiveForm.get file.place form Gen.InteractiveForm.Fields with | some (.array items) => items | _ => []
   let file := if tree.isEmpty then file else file.withFormEntries [("Fields", .array (before ++ tree))]

@@ -171,7 +171,8 @@ def File.partProblems (file : File) (limits : Limits := {}) : Except Stop (List 
     return order ++ named ++ above
 
 /-- Whether an object can stand in the metadata of a part (14.12.4.2: 0x5ac7a1fc, 0xd65ea64d, 0x59a0c3f5, 0x1582abc7; table 408,
-0xba382c43), with all that it leads to: only strings, names that are UTF-8, numbers, answers, arrays and dictionaries, whose keys are name tokens of XML. -/
+0xba382c43), with all that it leads to: only strings, names that are UTF-8, numbers, answers, arrays and dictionaries, whose keys are name
+tokens of XML. -/
 def Place.isPartMetadata (place : Place) (object : Object) : Bool :=
   (place.visit (fun _ _ _ => some ()) [((), object)]).all fun (_, one) => match place.follow one with
     | .string _ | .boolean _ | .integer _ | .real _ | .array _ => true

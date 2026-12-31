@@ -403,8 +403,8 @@ Figure_H.6 reader
 Figure_H.7 reader
 Figure_H.8 reader
 Figure_H.9 reader
-Figure_J.1 Pdf.Place.areItemsEqual
-Figure_J.2 Pdf.Place.areEntriesEqual
+Figure_J.1 Pdf.Place.areEqual
+Figure_J.2 Pdf.Place.valuesToCompare?
 Figure_J.3 Pdf.Place.areEqual
 Figure_P.1 Pdf.Mixing.below, Pdf.Mixing.standsFor, Pdf.Render.pageAt
 

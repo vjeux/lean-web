@@ -29,8 +29,8 @@ def Object.withReferencesIn (change : Nat → Nat → Object) : Dictionary → D
 
 end
 
-/-- An object as it stands in another file where the numbers from `first` on are free, and the objects that come with it, each once. What leads to
-nothing is null there, and so is what leads to a page or to the catalog, since such a file has none of this document. -/
+/-- An object as it stands in another file where the numbers from `first` on are free, and the objects that come with it, each once. What
+leads to nothing is null there, and so is what leads to a page or to the catalog, since such a file has none of this document. -/
 def Place.copied (place : Place) (first : Nat) (object : Object) : Object × List (Nat × Object) :=
   let isLeftOut (object : Object) : Bool := match object, (object.entries.lookup "Type").map place.follow with
     | .null, _ => true

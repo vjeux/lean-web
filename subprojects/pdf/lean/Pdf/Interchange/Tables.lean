@@ -66,6 +66,9 @@ def Tree.ownHeaders (tree : Tree) (cell : Cell) : List ByteArray := match tree.a
 def Tree.short? (tree : Tree) (cell : Cell) : Option String :=
   if cell.isHeader then textOf? (tree.attribute? [] "Table" "Short" [] cell.element) else none
 
+/-- The cells but for one, by its place. -/
+def Cell.without (one : Cell) (cells : List Cell) : List Cell := cells.filter fun other => !(other.row = one.row && other.column = one.column)
+
 /-- All headers of a cell, the nearest first, those of its row and those of its column. Where cells name them, they are these and those that
 these name in their turn (0x8c10d20d), and one with the scope `Both` is a header for both (0xb87714ce). Elsewhere they are looked for from
 the cell to the edge of the table (14.8.4.8.3): up to a data cell behind a header, or to a header that names others itself, which then
@@ -76,14 +79,16 @@ def Tree.headers (tree : Tree) (cells : List Cell) (cell : Cell) : List Cell × 
     | _ => none
   let named (names : List ByteArray) : List Cell := names.filterMap fun name => cells.find? fun one =>
     one.isHeader && identifierOf one = some name
-  let rec spread : (fuel : Nat) → (seen : List Cell) → List Cell → List Cell
-    | 0, seen, _ | _, seen, [] => seen
-    | fuel + 1, seen, one :: rest =>
-      if seen.any fun other => other.row = one.row && other.column = one.column then spread fuel seen rest
-      else spread fuel (seen ++ [one]) (rest ++ named (tree.ownHeaders one))
+  -- Each cell once, with those that it names behind all that wait: `left` has the cells that were not there yet.
+  let rec spread (left waiting seen : List Cell) : List Cell := match waiting with
+    | [] => seen
+    | one :: rest =>
+      if (one.without left).length < left.length then spread (one.without left) (rest ++ named (tree.ownHeaders one)) (seen ++ [one])
+      else spread left rest seen
+  termination_by (left.length, waiting.length)
   let explicit := named (tree.ownHeaders cell)
   if !explicit.isEmpty then
-    let all := spread (cells.length * cells.length + explicit.length + 1) [] explicit
+    let all := spread cells explicit []
     (all.filter fun one => tree.scope one != "Column", all.filter fun one => tree.scope one != "Row")
   else
     let search (isRow : Bool) : List Cell :=
@@ -100,7 +105,7 @@ def Tree.headers (tree : Tree) (cells : List Cell) (cell : Cell) : List Cell × 
             if !["Both", if isRow then "Row" else "Column"].contains (tree.scope one) then go rest hasHeader
             else
               let own := tree.ownHeaders one
-              one :: if own.isEmpty then go rest true else spread (cells.length * cells.length + own.length + 1) [] (named own)
+              one :: if own.isEmpty then go rest true else spread cells (named own) []
       go near false
     (search true, search false)
 
@@ -192,8 +197,8 @@ def Tree.artifact (tree : Tree) (forFormat : List String) (element : Element) : 
     | _ => none)
 
 /-- Where a background lies: on all of a page or on what its box says, or, for one that stands below something else than a page, on all of
-that, whose rectangle is `around` (table 363: 0xed2a4794, 0xdfa7cd3e). Edges are only for what is of a page as such and for the background of
-a whole one (0xcbe4c1e8), and two opposite ones make it as wide or as high as the page (0x5078ebdf). -/
+that, whose rectangle is `around` (table 363: 0xed2a4794, 0xdfa7cd3e). Edges are only for what is of a page as such and for the background
+of a whole one (0xcbe4c1e8), and two opposite ones make it as wide or as high as the page (0x5078ebdf). -/
 def Artifact.covers (artifact : Artifact) (crop : Rectangle) (around : Option Rectangle := none) : Option Rectangle :=
   let isBackground := artifact.type == "Background"
   let has (edge : String) : Bool := artifact.attached.contains edge

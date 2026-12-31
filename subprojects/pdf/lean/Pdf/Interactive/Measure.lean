@@ -50,10 +50,10 @@ def read (place : Place) (entries : Dictionary) : NumberFormat :=
 def grouped (separator : String) (n : Nat) : String :=
   let digits := (toString n).toList
   let first := digits.length % 3
-  let rec groups : (fuel : Nat) → List Char → List String
-    | 0, _ | _, [] => []
-    | fuel + 1, digits => String.ofList (digits.take 3) :: groups fuel (digits.drop 3)
-  separator.intercalate ((if first = 0 then [] else [String.ofList (digits.take first)]) ++ groups digits.length (digits.drop first))
+  let rec groups : List Char → List String
+    | a :: b :: c :: rest => String.ofList [a, b, c] :: groups rest
+    | _ => []
+  separator.intercalate ((if first = 0 then [] else [String.ofList (digits.take first)]) ++ groups (digits.drop first))
 
 /-- A number with its label, whose spaces are around it first. -/
 def labelled (format : NumberFormat) (number : String) : String :=

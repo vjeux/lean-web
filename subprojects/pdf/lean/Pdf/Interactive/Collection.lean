@@ -53,8 +53,8 @@ deriving Repr, DecidableEq, Inhabited
 inductive Folder where
   | mk (id : Int) (name : String) (entries : Dictionary) (kids : List Folder)
 
-/-- The colors of a list of files, each as red, green and blue (table 157: 0x664e660e, 0xdfc0c12f, 0x3cd7ff0e, 0x6ff4dd42, 0x91699ee5): behind
-all of it, behind the card of a file and around that, and those of its first text and of all others. -/
+/-- The colors of a list of files, each as red, green and blue (table 157: 0x664e660e, 0xdfc0c12f, 0x3cd7ff0e, 0x6ff4dd42, 0x91699ee5):
+behind all of it, behind the card of a file and around that, and those of its first text and of all others. -/
 structure CollectionColors where
   background : Option (List Rat)
   card : Option (List Rat)
@@ -78,8 +78,8 @@ structure Collection where
   split : String × Option Rat
   /-- Table 153: 0x81c17e30, 0xa3eb115c. -/
   colors : CollectionColors
-  /-- The numbers that a new folder can have, as pairs of the first and the last one, which the root says (table 159: 0xae051680, 0x87547331,
-  0xef3eedbe, 0x59b32a7a). -/
+  /-- The numbers that a new folder can have, as pairs of the first and the last one, which the root says (table 159: 0xae051680,
+  0x87547331, 0xef3eedbe, 0x59b32a7a). -/
   free : List (Int × Int)
 
 namespace Collection

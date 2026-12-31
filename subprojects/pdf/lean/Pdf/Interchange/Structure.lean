@@ -44,9 +44,9 @@ def kids : Element → List (Element ⊕ ContentItem) | mk _ _ _ _ kids => kids
 
 end Element
 
-/-- What some objects of `K` are (14.7.2, 0xdf78db3e; 14.7.5.1.1: 0xfb26da04, 0x98aabac7; 14.7.5.1, 0x18aace1c; table 355: 0x0c7942d3, 0x637ee9ed,
-0x9b407c2a): an element, a number, or a dictionary that says which one it is. The page of an item is the one that is said nearest to it
-(tables 355, 357 and 358: 0xbaec12b9, 0x0a35f978, 0x1abf2166, 0x9ee608a0, 0x6d3db87d). -/
+/-- What some objects of `K` are (14.7.2, 0xdf78db3e; 14.7.5.1.1: 0xfb26da04, 0x98aabac7; 14.7.5.1, 0x18aace1c; table 355: 0x0c7942d3,
+0x637ee9ed, 0x9b407c2a): an element, a number, or a dictionary that says which one it is. The page of an item is the one that is said
+nearest to it (tables 355, 357 and 358: 0xbaec12b9, 0x0a35f978, 0x1abf2166, 0x9ee608a0, 0x6d3db87d). -/
 def readKids (place : Place) (limits : Limits) (objects : List Object) : Except Stop (List (Element ⊕ ContentItem)) :=
   let step (page : Option (Nat × Nat)) (object : Object) : Except Stop (Step (Option (Nat × Nat)) (Element ⊕ ContentItem)) := .ok <|
     match place.follow object with
@@ -59,7 +59,9 @@ def readKids (place : Place) (limits : Limits) (objects : List Object) : Except 
           let of (entry : Entry) : Option (Nat × Nat) := (entry.own? place entries).bind place.identifier?
           .single (.inr (.sequence own (of Gen.MarkedContentReference.Stm) number (of Gen.MarkedContentReference.StmOwn)))
         | _ => .nothing
-      | "OBJR" => (((place.find? entries "Obj").bind place.identifier?).map fun identifier => .single (.inr (.object own identifier))).getD .nothing
+      | "OBJR" => match (place.find? entries "Obj").bind place.identifier? with
+        | some identifier => .single (.inr (.object own identifier))
+        | none => .nothing
       | _ =>
         let kids := match (place.find? entries "K").map place.follow with
           | some (.array items) => items
@@ -71,7 +73,8 @@ def readKids (place : Place) (limits : Limits) (objects : List Object) : Except 
     | _ => .nothing
   place.nested limits "elements of a structure" .copied step (objects.map (none, ·))
 
-/-- What the maps of roles say of a type, in the namespace of its element or in that of the root: another type, and the namespace that this one is in. -/
+/-- What the maps of roles say of a type, in the namespace of its element or in that of the root: another type, and the namespace that this
+one is in. -/
 abbrev Roles := Std.HashMap (String × Option (Nat × Nat)) (String × Option (Nat × Nat))
 
 /-- The tree of a document. -/
@@ -90,8 +93,8 @@ structure Tree where
 
 end Structure
 
-/-- All maps of roles, that of the root and those of the namespaces (tables 354 and 356: 0x275b589a, 0xfc67312b, 0xab4933d0, 0x24c4f1f8; 14.8.6.2: 0xf354ec6f,
-0x427df1bf). -/
+/-- All maps of roles, that of the root and those of the namespaces (tables 354 and 356: 0x275b589a, 0xfc67312b, 0xab4933d0, 0x24c4f1f8;
+14.8.6.2: 0xf354ec6f, 0x427df1bf). -/
 def Structure.rolesOf (place : Place) (root : Dictionary) : Roles :=
   let add (space : Option (Nat × Nat)) (entries : Dictionary) (key : String) (all : Roles) : Roles :=
     ((((place.find? entries key).map place.follow).map Object.entries).getD []).foldl (init := all) fun all (type, value) =>
@@ -232,8 +235,9 @@ theorem Roles.size_erase_lt {left : Roles} {one : String × Option (Nat × Nat)}
   omega
 
 /-- The type of an element after the maps of roles (14.7.3: 0x7713e435, 0xa0001fc2, 0x3b8fa123, 0x9d8e8d6c, 0x1fe376e4; 14.8.6.1,
-0xaee07cc7; 14.8.6.2, 0xf22e2669; 14.8.4.1, 0xae1e901b): one that is mapped always is, also if it is a standard one. From then on each step goes from a name to
-another one, in the same namespace or in another, up to a standard type or one that was there before (14.7.3, remark 2: 0xc09cd50c). -/
+0xaee07cc7; 14.8.6.2, 0xf22e2669; 14.8.4.1, 0xae1e901b): one that is mapped always is, also if it is a standard one. From then on each step
+goes from a name to another one, in the same namespace or in another, up to a standard type or one that was there before (14.7.3, remark 2:
+0xc09cd50c). -/
 def Tree.role (tree : Tree) (element : Element) : String × Space :=
   let (type, space) := go tree.roles (element.type, element.namespace')
   (type, tree.spaceOf space)
@@ -273,7 +277,8 @@ def levelOf (type : String) (above : List String) : Level :=
 
 mutual
 
-/-- What an element is for who makes another document of it (table 365: 0x07b9f7fa, 0x6ce02ddd): a `NonStruct` says nothing, so its kids stand in its place. -/
+/-- What an element is for who makes another document of it (table 365: 0x07b9f7fa, 0x6ce02ddd): a `NonStruct` says nothing, so its kids
+stand in its place. -/
 def Tree.exportedAs (tree : Tree) : Element → List (Element ⊕ ContentItem)
   | .mk identifier type space entries kids =>
     let self := Element.mk identifier type space entries kids

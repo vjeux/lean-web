@@ -88,7 +88,8 @@ def Page.annotationsInTabOrder (page : Page) (file : File) (limits : Limits := {
   let tabs := nameIn (page.get file Gen.Page.Tabs)
   -- The structure is only asked for by a page that goes by it.
   let tree ← if tabs == "S" then file.structure? limits else pure none
-  return Annotation.visited tabs file.preferences.isRightToLeft ((tree.map Structure.Tree.objectsInOrder).getD []) (page.annotations file) (page.quarters file)
+  let inStructure := (tree.map Structure.Tree.objectsInOrder).getD []
+  return Annotation.visited tabs file.preferences.isRightToLeft inStructure (page.annotations file) (page.quarters file)
 
 /-- The groups of optional content that a page refers to (table 99, 0x202b2c55): in what its content can name, in forms, patterns and glyphs
 that have resources of their own too, and in its annotations. -/

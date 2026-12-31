@@ -46,7 +46,8 @@ as deep as `depth` says. `find` has the documents that somebody can get, by the 
 - All of its annotations that have an appearance and are seen, on a screen and on paper, come with it (8.10.4.3, 0xda194815). -/
 def elsewhere (find : PageReference → Option File) (reading : Page.Reading) : (depth : Nat) → Place → (form : Dictionary) → Transform
     → Clip → (budget : Nat) → Except Stop (Option (List Mark) × Nat)
-  | 0, _, _, _, _, budget => .ok (none, budget)
+  | 0, place, form, _, _, budget =>
+    if ((of? place form).bind find).isSome then .error (.limit "documents in each other") else .ok (none, budget)
   | depth + 1, place, form, matrix, clip, budget => do
     let some reference := of? place form | return (none, budget)
     let some file := find reference | return (none, budget)

@@ -222,7 +222,7 @@ def Field.madeLook? (field : Field) (context : Context) (form : Form) (annotatio
 `EMC` that closes it. -/
 def markedText? (place : Place) (bytes : ByteArray) (limits : Limits) : (fuel pos : Nat) → (open' : Option (Nat × Nat))
     → Except Stop (Option (Nat × Nat))
-  | 0, _, _ => .ok none
+  | 0, pos, _ => .error (.wrong ⟨pos, .object⟩)
   | fuel + 1, pos, open' => do
     let ((operands, ending), next) ← objectsAt bytes pos false limits.depth
     match ending with
@@ -242,9 +242,9 @@ def markedText? (place : Place) (bytes : ByteArray) (limits : Limits) : (fuel po
       | "EMC", some (start, depth + 1) => markedText? place bytes limits fuel next (some (start, depth))
       | _, _ => markedText? place bytes limits fuel next open'
 
-/-- The document with the looks of some fields made anew after their values have changed (0x023a523b, 0x730fe2c8, 0x7fde5e8f, 0xe8c24332): in
-the appearance that a widget has, the text and the resources that it needs, and for one without any the whole form. The buttons have their
-states already, and those of them that look as their values say keep their appearances. -/
+/-- The document with the looks of some fields made anew after their values have changed (0x023a523b, 0x730fe2c8, 0x7fde5e8f, 0xe8c24332):
+in the appearance that a widget has, the text and the resources that it needs, and for one without any the whole form. The buttons have
+their states already, and those of them that look as their values say keep their appearances. -/
 def File.withLooks (file : File) (context : Context) (isChanged : Field → Bool) : Except Stop File := do
   let some form ← file.form? context.limits | return file
   form.fields.foldlM (init := file) fun file field => do

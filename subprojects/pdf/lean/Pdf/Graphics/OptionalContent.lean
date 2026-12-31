@@ -174,8 +174,8 @@ inductive Entry where
   /-- Groups that belong together: under a text that is only one (0xe76a4903), or in the group before it (0x6e639319). -/
   | list (label : Option String) (entries : List Entry)
 
-/-- The list that a configuration has, in its order (0xc64a101d, 0xd22ebcae): a group that is not in it is not shown (0x84ff6406). `isLocked`
-and `isListed` are those of `presented`. -/
+/-- The list that a configuration has, in its order (0xc64a101d, 0xd22ebcae): a group that is not in it is not shown (0x84ff6406).
+`isLocked` and `isListed` are those of `presented`. -/
 def listed (place : Place) (limits : Limits) (isLocked isListed : Group → Bool) (items : List Object) : Except Stop (List Entry) :=
   let step (_ : Unit) (item : Object) : Except Stop (Step Unit Entry) := .ok <| match place.follow item with
     | .array (first :: rest) => match place.follow first with
@@ -210,8 +210,8 @@ def switchedByUser (place : Place) (properties configuration : Dictionary) (grou
     : GroupStates :=
   if (locked place properties configuration).contains group then before else switched place properties configuration group isOn before
 
-/-- All configurations of a document, each with its name (table 98: 0xab44d2cc, 0x544aebde; table 99, 0x089c9ddc): the one that it opens with,
-and others that a user can choose. -/
+/-- All configurations of a document, each with its name (table 98: 0xab44d2cc, 0x544aebde; table 99, 0x089c9ddc): the one that it opens
+with, and others that a user can choose. -/
 def configurations (place : Place) (properties : Dictionary) : List (String × Dictionary) :=
   let get := Gen.OptionalContentProperties.get place properties
   let others := match get Gen.OptionalContentProperties.Configs with
