@@ -8,6 +8,7 @@ repository.workspace = true
 publish.workspace = true
 
 [package.metadata.gen]
+takes = { megabytes = 1_280 }
 writes = "lean/Pdf/Gen/"
 reads = ["adobe-core14-metrics", "adobe-glyph-list", "encoding", "iso32000-2"]
 

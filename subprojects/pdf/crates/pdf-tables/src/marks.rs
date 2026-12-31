@@ -355,6 +355,9 @@ fn parse(text: &str) -> Result<(BTreeMap<String, String>, BTreeMap<String, Strin
 
 /// `marks.txt` with the lines of a file that somebody has written: `7.5.4/3 reader`, `7.5.4/3-9,12 Pdf.Foo` or `table_29/1-4 Pdf.Bar` for the sentences at these places as
 /// `read open` has them, or the name of something else that can have a mark; `-` in place of a mark takes one away. It is written in the order of the text.
+///
+/// Sentences with the same words have one mark, wherever they stand. So whoever marks one of them names all of their places, and all with the same mark: `Left-justified` is
+/// for three entries, and what makes it true of one of them need not make it true of the others.
 pub fn mark(text: &Text, given: &str) -> Result<usize> {
     let path = Path::new(DIRECTORY).join(MARKS);
     let (mut marks_, _) = parse(&std::fs::read_to_string(&path)?)?;
@@ -363,9 +366,13 @@ pub fn mark(text: &Text, given: &str) -> Result<usize> {
         placed.iter().map(|own| (name_of(&own.unit), said(&own.words))).collect();
     let things: BTreeSet<String> = marked_things(text)?.keys().map(|name| name_of(name)).collect();
     let mut count = 0;
+    let mut at_places: BTreeMap<String, &str> = BTreeMap::new();
     for line in given.lines().filter(|line| !line.is_empty() && !line.starts_with('#')) {
         let (what, mark) = line.split_once(' ').with_context(|| format!("no mark: `{line}`"))?;
         for name in named(what)? {
+            if units.contains_key(&name) {
+                at_places.insert(name.clone(), mark);
+            }
             let name = units.get(&name).cloned().unwrap_or(name);
             ensure!(things.contains(&name), "the text has no {name}: `{line}`");
             count += 1;
@@ -377,8 +384,32 @@ pub fn mark(text: &Text, given: &str) -> Result<usize> {
             }
         }
     }
+    agree(&units, &at_places)?;
     std::fs::write(&path, shown(text, &placed, &marks_)?)?;
     Ok(count)
+}
+
+/// Whether the places with the same words, of which `units` has the names, all have the same mark among those that somebody gives.
+fn agree(units: &BTreeMap<String, String>, given: &BTreeMap<String, &str>) -> Result<()> {
+    let mut by_words: BTreeMap<&String, Vec<&String>> = BTreeMap::new();
+    for (place, words) in units {
+        by_words.entry(words).or_default().push(place);
+    }
+    let mut wrong = Vec::new();
+    for places in by_words.values() {
+        let marks: Vec<Option<&&str>> = places.iter().map(|place| given.get(*place)).collect();
+        if marks.iter().any(Option::is_some) && marks.iter().any(|mark| *mark != marks[0]) {
+            let own = places.iter().zip(&marks);
+            let shown = own.map(|(place, mark)| format!("{place} {}", mark.map_or("(no mark)", |mark| mark)));
+            wrong.push(shown.collect::<Vec<_>>().join("; "));
+        }
+    }
+    ensure!(
+        wrong.is_empty(),
+        "the same words have one mark, and it is for all of their places:\n{}",
+        wrong.join("\n")
+    );
+    Ok(())
 }
 
 /// The names that somebody means by `7.5.4/3-9,12`; by anything else itself.
@@ -485,6 +516,27 @@ mod tests {
         assert_eq!(
             (meant("Figure"), meant("0x")),
             (vec!["Figure_5"], vec!["0x00000001", "0x00000002", "0x00000003"])
+        );
+    }
+
+    #[test]
+    fn the_same_words_have_one_mark() {
+        let units: BTreeMap<String, String> = [("table_1/1", "0xa"), ("table_2/3", "0xa"), ("7.1/1", "0xb")]
+            .map(|(at, words)| (at.into(), words.into()))
+            .into();
+        let of = |given: &[(&str, &'static str)]| {
+            agree(&units, &given.iter().map(|(at, mark)| (at.to_string(), *mark)).collect())
+                .map_err(|own| own.to_string())
+        };
+        assert!(
+            of(&[("7.1/1", "reader")]).is_ok()
+                && of(&[("table_1/1", "Pdf.A"), ("table_2/3", "Pdf.A")]).is_ok()
+        );
+        assert!(
+            of(&[("table_1/1", "Pdf.A")]).unwrap_err().ends_with("\ntable_1/1 Pdf.A; table_2/3 (no mark)")
+        );
+        assert!(
+            of(&[("table_1/1", "Pdf.A"), ("table_2/3", "Pdf.B")]).unwrap_err().contains("table_2/3 Pdf.B")
         );
     }
 
