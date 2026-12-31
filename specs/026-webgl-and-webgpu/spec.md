@@ -97,7 +97,7 @@ theorem invalid_executes_nothing (d : Device) (cb : CommandBuffer) :
 | FR9 | `Web.Gpu.Page.dispatches_run_their_shader`, `Web.Gpu.Page.passes_draw_triangles`, `Web.Gpu.Page.views_clear_in_their_format`; `TODO suite webgpu-cts/api/operation`; `TODO theorem Web.Gpu.invalid_executes_nothing` | unit, conformance, proof |
 | FR10 | `TODO promise_ordering_cases` | unit |
 | FR11 | `TODO suite webgpu-cts/api/validation/error_scope` | conformance |
-| FR12 | `Web.Gpu.Page.canvases_have_textures`, `Web.Gpu.Page.pixels_are_divided_by_their_alpha`, `Web.Gpu.Page.frames_are_imported`; `TODO suite webgpu-cts/web_platform` | unit, conformance |
+| FR12 | `Web.Gpu.Page.canvases_have_textures`, `Web.Gpu.Page.pixels_are_divided_by_their_alpha`, `Web.Gpu.Page.frames_are_imported`, `Web.Gpu.Page.frames_have_the_size_in_which_they_are_shown`; `TODO suite webgpu-cts/web_platform` | unit, conformance |
 | FR13 | `TODO suite webgpu-cts/api/validation/capability_checks` | conformance |
 | FR14 | `TODO theorem Web.Gpu.draws_logged` | proof |
 | FR15 | `TODO profiles_expose_their_browsers` (each browser run on the pinned build) | differential |

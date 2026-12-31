@@ -56,7 +56,7 @@ def «GPUDevice.importExternalTexture» : Alg :=
                   .call n%"ItemAt" [.var n%"descriptor", .lit (.string u%"colorSpace")]]),
             .let_ 0x0305 n%"result"
               (.call n%"NewGPUExternalTextureWrapping"
-                [.var n%"data", .var n%"thisObject", .var n%"source"])],
+                [.var n%"data", .var n%"thisObject", .var n%"descriptor"])],
         .if_ 0x04 (.isA (.var n%"source") (.withSlot n%"HTMLVideoElement"))
           [
             .perform 0x0400

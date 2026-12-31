@@ -1790,7 +1790,7 @@ bind-group-layout-creation/prose-24 steps dom-gpudevice-createbindgrouplayout
   The map of binding indices pointing to the `GPUBindGroupLayoutEntry`s,
 bind-group-layout-creation/prose-25 steps dom-gpudevice-createbindgrouplayout
   The number of buffer bindings with dynamic offsets in this
-bind-group-layout-creation/prose-26 steps abstract-opdef-default-pipeline-layout
+bind-group-layout-creation/prose-26 steps abstract-opdef-default-pipeline-layout, bind-group-compatibility/1, dom-gpudevice-createpipelinelayout
   #6484f34b595dacfa
 bind-group-layout-creation/prose-27 head
   `createBindGroupLayout(descriptor)`
@@ -2026,7 +2026,7 @@ pipeline-base/table-1 head
   Arguments for the GPUPipelineBase.getBindGroupLayout(index) method. ‖
 pipeline-base/prose-9 data
   Returns: `GPUBindGroupLayout`
-default-pipeline-layout/prose-1 steps abstract-opdef-default-pipeline-layout
+default-pipeline-layout/prose-1 steps dom-gpudevice-createcomputepipeline, dom-gpudevice-createrenderpipeline, abstract-opdef-default-pipeline-layout
   #d9de1215caee06ed
 gpuprogrammablestage/prose-1 steps abstract-opdef-get-the-entry-point
   A `GPUProgrammableStage` describes the entry point in the user-provided

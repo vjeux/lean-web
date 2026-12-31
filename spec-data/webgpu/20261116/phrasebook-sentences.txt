@@ -400,7 +400,7 @@ if usability is not ~good~ then
   If _usability_ is not `good`:
 let data = CurrentImageContentsConvertedTo(source, descriptor["colorSpace"])
   Let _data_ be the result of converting the current image contents of _source_ into the color space _descriptor_.`colorSpace` with unpremultiplied alpha. This may result in values outside of the range [0, 1]. If clamping is desired, it may be performed after sampling.
-let result = NewGPUExternalTextureWrapping(data, thisObject, source)
+let result = NewGPUExternalTextureWrapping(data, thisObject, descriptor)
   Let _result_ be a new `GPUExternalTexture` object wrapping _data_.
 if source is an Object with slot [[HTMLVideoElement]] then perform QueueAnAutomaticExpiryTask(thisObject, closure())
   If _source_ is an `HTMLVideoElement`, queue an automatic expiry task with device _thisObject_ and the following steps:

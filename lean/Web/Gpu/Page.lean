@@ -264,6 +264,8 @@ inductive Line where
   | picture (to interface : String) (width height : Nat) (bytes : List Nat)
   /-- what an attribute without steps gives -/
   | slot (to object name : String)
+  /-- what a slot has from now on -/
+  | put (object name : String) (value : J)
   /-- `to = object[i]` for a List that an attribute gives -/
   | item (to list : String) (i : Nat)
 
@@ -292,6 +294,7 @@ private def Line.steps : Line → List Step
   | .picture to interface width height data => [.let_ 1 (.ofString to)
       (.call n%"APicture" [str (.ofString interface), .lit (.math width 1), .lit (.math height 1), .list (data.map fun (b : Nat) => .lit (.math b 1))])]
   | .slot to object name => [.let_ 1 (.ofString to) (.field (v object) (.ofString name))]
+  | .put object name value => [.set 1 (.field (v object) (.ofString name)) value.expr]
   | .item to list i => [.let_ 1 (.ofString to) (.index (v list) (.lit (.math i 1)))]
 
 /-- `Main ( )`: a realm, and then the script, which returns what it has called by these names. An ArrayBuffer is given by its bytes. -/

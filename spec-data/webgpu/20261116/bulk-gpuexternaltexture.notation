@@ -13,7 +13,7 @@ clause dom-gpudevice-importexternaltexture: Content timeline steps:
         perform GenerateAValidationError(TheGPUDeviceOf(thisObject))
         return AnInvalidated(thisObject, "GPUExternalTexture")
       let data = CurrentImageContentsConvertedTo(source, descriptor["colorSpace"])
-      let result = NewGPUExternalTextureWrapping(data, thisObject, source)
+      let result = NewGPUExternalTextureWrapping(data, thisObject, descriptor)
     if source is an Object with slot [[HTMLVideoElement]] then perform QueueAnAutomaticExpiryTask(thisObject, closure())
       set result.[[expired]] = true; perform ReleaseOwnershipOfTheResourceOf(result)
     if source is an Object with slot [[VideoFrame]] then perform WhenClosed(source, closure())

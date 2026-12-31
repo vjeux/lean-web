@@ -585,9 +585,38 @@ def «ColorManagedColorOfThePixel» : Alg :=
                   .call n%"ComponentsOfATexel" [.var n%"bytes", .var n%"format"],
                   .field (.var n%"source") n%"colorSpace",
                   .lit (.bool false)])] [],
-        .return_ 0x02
+        .if_ 0x02
+          (.or
+            [
+              .isA (.var n%"source") (.withSlot n%"HTMLImageElement"),
+              .isA (.var n%"source") (.withSlot n%"HTMLVideoElement"),
+              .isA (.var n%"source") (.withSlot n%"VideoFrame")])
+          [
+            .return_ 0x0201
+              (.call n%"ColorOfThePixelOfABitmap"
+                [.call n%"ThePictureInTheSizeOf" [.var n%"source"], .var n%"x", .var n%"y"])] [],
+        .return_ 0x03
           (.call n%"ColorOfThePixelOfABitmap"
             [.call n%"TheSourceImageOf" [.var n%"source"], .var n%"x", .var n%"y"])] }
+
+def «ThePictureInTheSizeOf» : Alg :=
+  { id := n%"ThePictureInTheSizeOf",
+    clause := n%"dom-gpuqueue-copyexternalimagetotexture",
+    params := [{ name := n%"source" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"image" (.call n%"TheSourceImageOf" [.var n%"source"]),
+        .lets 0x02 [n%"width", n%"height"] (.call n%"ExternalSourceDimensions" [.var n%"source"]),
+        .if_ 0x03
+          (.and
+            [
+              .is (.field (.var n%"image") n%"width") (.var n%"width"),
+              .is (.field (.var n%"image") n%"height") (.var n%"height")])
+          [.return_ 0x0300 (.var n%"image")] [],
+        .return_ 0x04
+          (.call n%"ScaledToTheSize"
+            [.var n%"image", .var n%"width", .var n%"height", .lit (.string u%"low")])] }
 
 def «ColorOfThePixelOfABitmap» : Alg :=
   { id := n%"ColorOfThePixelOfABitmap",
@@ -770,7 +799,7 @@ def «CurrentImageContentsConvertedTo» : Alg :=
     body := .steps
       [
         .let_ 0x01 n%"image"
-          (.call n%"CopyOfABitmap" [.call n%"TheSourceImageOf" [.var n%"source"]]),
+          (.call n%"CopyOfABitmap" [.call n%"ThePictureInTheSizeOf" [.var n%"source"]]),
         .let_ 0x02 n%"format" (.call n%"FormatOfABitmap" [.var n%"image"]),
         .let_ 0x03 n%"size" (.call n%"BytesOfATexelBlock" [.var n%"format"]),
         .forEach 0x04 n%"i"
@@ -805,20 +834,22 @@ set_option exponentiation.threshold 16777216 in
 def «NewGPUExternalTextureWrapping» : Alg :=
   { id := n%"NewGPUExternalTextureWrapping",
     clause := n%"dom-gpudevice-importexternaltexture",
-    params := [{ name := n%"data" }, { name := n%"device" }, { name := n%"source" }],
+    params := [{ name := n%"data" }, { name := n%"device" }, { name := n%"descriptor" }],
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"result"
+        .let_ 0x01 n%"source" (.call n%"ItemAt" [.var n%"descriptor", .lit (.string u%"source")]),
+        .let_ 0x02 n%"result"
           (.call n%"NewObject" [.call n%"TheInterface" [.lit (.string u%"GPUExternalTexture")]]),
-        .set 0x02 (.field (.var n%"result") n%"device") (.field (.var n%"device") n%"device"),
-        .perform 0x03
+        .set 0x03 (.field (.var n%"result") n%"device") (.field (.var n%"device") n%"device"),
+        .set 0x04 (.field (.var n%"result") n%"descriptor") (.var n%"descriptor"),
+        .perform 0x05
           (.call n%"SetItemAt"
             [
               .field (.field (.var n%"device") n%"device") n%"external images",
               .var n%"result",
               .var n%"data"]),
-        .perform 0x04
+        .perform 0x06
           (.call n%"SetItemAt"
             [
               .field (.field (.var n%"device") n%"device") n%"imports",
@@ -829,7 +860,7 @@ def «NewGPUExternalTextureWrapping» : Alg :=
                   .field (.var n%"data") n%"color space",
                   .var n%"data",
                   .var n%"result"]]),
-        .return_ 0x05 (.var n%"result")] }
+        .return_ 0x07 (.var n%"result")] }
 
 def «WhenClosed» : Alg :=
   { id := n%"WhenClosed",

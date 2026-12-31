@@ -171,7 +171,16 @@ helper dom-gpuqueue-copyexternalimagetotexture: “the color-managed color value
       let array = source.[[data]]
       let bytes = #bytesAt(array.[[ViewedArrayBuffer]].[[ArrayBufferData]], array.[[ByteOffset]] + (y * source.[[width]] + x) * size, size)
       return color-managed color { [[components]]: ComponentsOfATexel(bytes, format), [[color space]]: source.[[colorSpace]], [[premultiplied]]: false }
+    if source is an Object with slot [[HTMLImageElement]] or source is an Object with slot [[HTMLVideoElement]] or source is an Object with slot [[VideoFrame]] then
+      return ColorOfThePixelOfABitmap(ThePictureInTheSizeOf(source), x, y)
     return ColorOfThePixelOfABitmap(TheSourceImageOf(source), x, y)
+helper dom-gpuqueue-copyexternalimagetotexture: the picture of a source in its “external source dimensions” (§11.2.5). A frame has the size in which it is shown, and an image the one that its density gives, whatever the number of their pixels (docs/open-points.md, §11.2.5, for how it is scaled)
+
+  operation ThePictureInTheSizeOf(source)
+    let image = TheSourceImageOf(source)
+    let (width, height) = ExternalSourceDimensions(source)
+    if image.[[width]] is width and image.[[height]] is height then return image
+    return ScaledToTheSize(image, width, height, "low")
 
 helper dom-gpuqueue-copyexternalimagetotexture: the same for a bitmap, which has its color space and its alpha with it
 
@@ -235,7 +244,7 @@ helper dom-gpudevice-importexternaltexture: “the `GPUExternalTexture` returned
 helper dom-gpudevice-importexternaltexture: “converting the current image contents of _source_ into the color space _descriptor_.`colorSpace` with unpremultiplied alpha”
 
   operation CurrentImageContentsConvertedTo(source, colorSpace)
-    let image = CopyOfABitmap(TheSourceImageOf(source))
+    let image = CopyOfABitmap(ThePictureInTheSizeOf(source))
     let format = FormatOfABitmap(image)
     let size = BytesOfATexelBlock(format)
     for each i in IntegersBetween(0, image.[[width]] * image.[[height]] - 1)
@@ -245,11 +254,13 @@ helper dom-gpudevice-importexternaltexture: “converting the current image cont
     set image.[[premultiplied]] = false
     return image
 
-helper dom-gpudevice-importexternaltexture: “a new `GPUExternalTexture` object wrapping _data_”
+helper dom-gpudevice-importexternaltexture: “a new `GPUExternalTexture` object wrapping _data_”, with “The descriptor with which the texture was created.”
 
-  operation NewGPUExternalTextureWrapping(data, device, source)
+  operation NewGPUExternalTextureWrapping(data, device, descriptor)
+    let source = descriptor["source"]
     let result = NewObject(TheInterface("GPUExternalTexture"))
     set result.[[device]] = device.[[device]]
+    set result.[[descriptor]] = descriptor
     set device.[[device]].[[external images]][result] = data
     set device.[[device]].[[imports]][source] = Record { [[contents]]: CopyOfABitmap(TheSourceImageOf(source)), [[color space]]: data.[[color space]], [[image]]: data, [[result]]: result }
     return result

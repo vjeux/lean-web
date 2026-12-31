@@ -2240,7 +2240,7 @@ let $b = LimitsOf($a)["maxTextureDimension2D"] * 2
   Let _$b_ be $a.⟦`limits`⟧(#dom-gpudevice-limits).⟦`maxTextureDimension2D`⟧(#dom-gpusupportedlimits-maxtexturedimension2d) × `2`.
 let $b = MessagesOfShaderModuleCreation($a)
   Let _$b_ be a list of any errors, warnings, or informational messages generated during ⟦shader module creation⟧(wgsl#shader-module-creation) for $a, or the empty list `[]` if the device was lost.
-let $b = NewGPUExternalTextureWrapping($a, thisObject, source)
+let $b = NewGPUExternalTextureWrapping($a, thisObject, descriptor)
   Let _$b_ be a new ⟦`GPUExternalTexture`⟧(#gpuexternaltexture) object wrapping $a.
 let $b = NewObject($a)
   Let _$b_ be a new instance of $a.

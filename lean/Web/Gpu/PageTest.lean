@@ -145,6 +145,19 @@ def frames_are_imported : Bool :=
 
 #guard frames_are_imported
 
+/-- spec 026 FR12: a frame has the size in which it is shown, and not that of its pixels (WebGPU §11.2.5). In its own size it is copied pixel by pixel, more than that is an error, and in another size its picture is scaled first, by
+HTML's steps, which are not there yet: the run stops at their name. An external texture has the descriptor with which it was made (§6.4). -/
+def frames_have_the_size_in_which_they_are_shown : Bool :=
+  let copied (shown size : Nat) : String := answer (device ++ [.picture "frame" "VideoFrame" 2 1 [60, 30, 15, 255, 10, 20, 30, 255], .put "frame" "display width" shown, texture "t" "rgba8unorm" [4, 1] 19,
+    .call "said" "GPUQueue.copyExternalImageToTexture" "queue" [.m "GPUCopyExternalImageSourceInfo" [("source", .x "frame"), ("origin", .xs [J.n (size - 1 : Nat), 0])], .m "GPUCopyExternalImageDestInfo" [("texture", .x "t")], .xs [1, 1]]] ++
+    ofTexture "t" 4) ["said", "read"]
+  let stops (answer : String) : Bool := (answer.splitOn " after ").head? = some "unsupported: ScaledAtALevel"
+  copied 2 2 == "[\"~unused~\",[10,20,30,255]]" ∧ copied 2 3 == "[\"OperationError\",[0,0,0,0]]" ∧ copied 1 2 == "[\"OperationError\",[0,0,0,0]]" ∧ stops (copied 4 4) ∧ stops (copied 1 1) ∧
+  answer (device ++ [.picture "frame" "VideoFrame" 1 1 [60, 30, 15, 77], .call "external" "GPUDevice.importExternalTexture" "device" [.m "GPUExternalTextureDescriptor" [("source", .x "frame"), ("label", "of a frame")]],
+    .slot "descriptor" "external" "descriptor", .call "label" "MapGet" "descriptor" ["label"], .call "source" "MapGet" "descriptor" ["source"]]) ["label", "source"] == "[\"of a frame\",\"VideoFrame\"]"
+
+#guard frames_have_the_size_in_which_they_are_shown
+
 /-- spec 026 FR12: a canvas has a texture of its size, a canvas element too, whose size is in its attributes. When the device ends, and with a usage of 0, the texture is an invalid one, and the canvas goes on: the next one is
 as wide as the canvas is then (WebGPU §21.2, §21.4). -/
 def canvases_have_textures : Bool :=

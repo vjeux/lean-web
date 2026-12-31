@@ -14,7 +14,7 @@
 | 6 | §10.1.1, default pipeline layout, a storage texture | “Set _textureLayout_.`access` to *"read-only"*.” | _textureLayout_ is of another branch, and the layout there is called _storageTextureLayout_ | As it is written: open |
 | 7 | §10.1.1, default pipeline layout, the entry of a binding | “Append _entry_ to _groupDescs_[_group_]” stands under “Otherwise:” of the last case for two entries with one binding number | An entry with a new number would never be appended | As it is written: open |
 | 8 | §3.2.1, invalidate | “_object_.[[valid]] to `false`.” | The verb is missing | “Set” |
-| 9 | §23.1, compute | “For _workgroupX_ in range [0, _dispatchCall_.`workgroupCountX`]:” | One more than there are | Without the last one |
+| 9 | §23.1, compute | “For _workgroupX_ in range [0, _dispatchCall_.`workgroupCountX`]:” and “For _localZ_ in range [0, _workgroupSize_.`y`]:” | One more than there are; and _localZ_ goes to the size of another axis | Without the last one, and _localZ_ by _workgroupSize_.`z` |
 | 10 | §6.1.3, validating GPUTextureDescriptor, 2.8 | “_this_.`size`” | _this_ is the device; the size is the descriptor's | _descriptor_.`size` |
 | 11 | §14.1, validate immediate data, step 1.2.2 | “AccessibleSlots(_T_) as defined in [WGSL].” | The marks of the reference are there and its section is not | WGSL's |
 | 12 | §17.2.1, `setVertexBuffer`, the last two steps | “Set _this_.[[vertex_buffers]][_slot_] to be _buffer_.” “Set _this_.[[vertex_buffer_sizes]][_slot_] to be _size_.” | No step keeps _offset_, and §23.2.2 reads “the buffer, offset, and size at slot _i_ of _state_.[[vertex_buffers]]” | A third map, [[vertex_buffer_offsets]] |
