@@ -872,6 +872,20 @@ fn write_unless(
     remove_left_over(repo, &self::generators(&tree)?)
 }
 
+/// Whether all of the generated Lean of a checkout is in git; and then nothing else is where it stands, such as what another commit had there.
+pub fn is_committed(repo: &Repo) -> Result<bool> {
+    let tree = Tree::load(repo)?;
+    let directories: Vec<String> = generators(&tree)?.into_iter().flat_map(|own| own.writes).collect();
+    let list = repo::output(repo.command("git").args(["ls-files", "-z", "--"]).args(&directories))?;
+    if !directories.iter().all(|own| list.split('\0').any(|path| path.starts_with(own.as_str()))) {
+        return Ok(false);
+    }
+    // Also what git ignores.
+    let clean = ["clean", "--quiet", "--force", "-d", "-x", "--"];
+    repo::output(repo.command("git").args(clean).args(&directories))?;
+    Ok(true)
+}
+
 /// What git has of the generated Lean, that a commit has it as the generators write it: called right after they have written.
 pub fn differs_from_git(repo: &Repo) -> Result<Vec<Finding>> {
     let tree = Tree::load(repo)?;

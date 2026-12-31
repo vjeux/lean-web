@@ -20,6 +20,7 @@ use units::scope::{self, Line, Scope, Why};
 use versions::{DEFAULT_SET, VersionSet, Versions};
 
 use crate::answers::{Answers, Asked};
+use crate::branches::ByTree;
 use crate::callers::Unused;
 use crate::citations::{Citation, citations};
 use crate::cli::{Args, Verdict};
@@ -32,7 +33,7 @@ use crate::seen::{self, Seen};
 use crate::specs::{self, Entry, Spec};
 use crate::tree::{self, Finding, Tree};
 use crate::{
-    callers, commits, counts, fetch, generate, own_suites, reach, second_tree, suites, texts, words,
+    branches, callers, commits, counts, fetch, generate, own_suites, reach, second_tree, suites, texts, words,
 };
 
 /// What the specs do not say.
@@ -50,7 +51,7 @@ const SHOWN: usize = 25;
 /// `xtask/coverage.toml`.
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "kebab-case")]
-struct Whose {
+pub struct Whose {
     /// Texts by their subsystem: an input, or `<input>/<path>` for a part of it.
     texts: BTreeMap<String, Vec<String>>,
     /// Texts that are several parts of an input, `<input>/<name>`, or the input itself where only these are its text, each with their paths in it.
@@ -74,7 +75,7 @@ struct Whose {
     /// Units of a text that are for another subsystem than the text's own, by that subsystem and the text. An empty list is for a text whose reader says of
     /// each unit whose it is.
     #[serde(default)]
-    units: BTreeMap<String, BTreeMap<String, Vec<String>>>,
+    pub units: BTreeMap<String, BTreeMap<String, Vec<String>>>,
     /// Texts that are another one with changes in it, each with the inputs that have it without them: only the sections count that none of these
     /// has in the same file.
     #[serde(default)]
@@ -243,9 +244,9 @@ impl Part {
 
 /// A text of a subsystem.
 #[derive(Clone, Debug, PartialEq, Eq)]
-struct Text {
+pub struct Text {
     /// The input, or `<input>/<path>` for a part of it.
-    name: String,
+    pub name: String,
     input: String,
     subsystem: String,
     /// Only what is there of the input.
@@ -525,7 +526,7 @@ impl Count {
 }
 
 /// What there is and what is done.
-struct Counted {
+pub struct Counted {
     rows: Vec<Row>,
     /// Each with the name of its subsystem.
     units: Vec<(String, Unit)>,
@@ -625,19 +626,21 @@ pub fn what_does_nothing(unused: Option<&Unused>) -> String {
 }
 
 /// What a checkout says of its texts, before anybody reads them.
-struct Known {
-    tree: Tree,
+pub struct Known {
+    /// What readers have said of the commit that is checked out, where somebody keeps that (`branches.rs`).
+    pub said: Option<ByTree>,
+    pub tree: Tree,
     rows: Vec<Row>,
-    versions: Versions,
+    pub versions: Versions,
     about: BTreeMap<u16, texts::About>,
-    whose: Whose,
+    pub whose: Whose,
     /// The texts that are here, and those that are not.
-    there: Vec<Text>,
+    pub there: Vec<Text>,
     gone: Vec<Text>,
 }
 
 impl Known {
-    fn of(repo: &Repo) -> Result<Known> {
+    pub fn of(repo: &Repo) -> Result<Known> {
         Known::with(repo, Whose::of(repo)?)
     }
 
@@ -656,12 +659,12 @@ impl Known {
         };
         let (there, gone) =
             texts.into_iter().partition(|text: &Text| text.directory.is_dir() && !is_old(text));
-        Ok(Known { tree, rows, versions, about, whose, there, gone })
+        Ok(Known { said: None, tree, rows, versions, about, whose, there, gone })
     }
 
     /// The same checkout for the readers of another one. In which files of a text nothing is depends on who reads them, so that one says it, for
     /// every input that has texts in both, and the same version.
-    fn read_by(self, repo: &Repo, readers: &Known) -> Result<Known> {
+    pub fn read_by(self, repo: &Repo, readers: &Known) -> Result<Known> {
         let (own, theirs) = (self.versions.set(DEFAULT_SET)?, readers.versions.set(DEFAULT_SET)?);
         let has_texts = |known: &Known, input: &str| {
             known.there.iter().chain(&known.gone).any(|text| text.input == input)
@@ -819,12 +822,17 @@ impl Known {
     }
 
     /// The units of every text that is here, each by its reader, whose program `start` starts, and what the readers say is wrong.
-    fn count(&self, repo: &Repo, readers: &[Reader], start: &Start<'_>) -> Result<(Counted, Vec<Finding>)> {
+    pub fn count(
+        &self,
+        repo: &Repo,
+        readers: &[Reader],
+        start: &Start<'_>,
+    ) -> Result<(Counted, Vec<Finding>)> {
         self.count_with(repo, readers, (start, &self.tree), &mut |_, _, why| Err(why))
     }
 
     /// The same, with the tree that the readers are built from, and what to do when one cannot read its texts: when that is no error, they have no units.
-    fn count_with(
+    pub fn count_with(
         &self,
         repo: &Repo,
         readers: &[Reader],
@@ -832,7 +840,14 @@ impl Known {
         cannot: &mut Cannot<'_>,
     ) -> Result<(Counted, Vec<Finding>)> {
         let set = self.versions.set(DEFAULT_SET)?;
-        let to_ask = ToAsk { repo, tree: &self.tree, versions: &self.versions, sources, start };
+        let to_ask = ToAsk {
+            repo,
+            tree: &self.tree,
+            versions: &self.versions,
+            sources,
+            start,
+            said: self.said.as_ref(),
+        };
         let (units, mut wrong) =
             read(readers, set, &self.there, &self.whose, &files_of_rules(&self.tree), &to_ask, cannot)?;
         let counted = Counted::new(self.rows.clone(), units, &self.there, &self.whose);
@@ -906,76 +921,8 @@ pub fn listed_as_here(repo: &Repo, commit: &str, listing: Listing) -> Result<Lis
     Ok(Listing { units, ..listing })
 }
 
-/// What a commit has of all its texts, for who counts many commits (`progress.rs`): as somebody has counted it already, here or for everybody, or else by the readers of
-/// that commit, in a tree of its own, with the programs that this checkout keeps (`Programs::kept`), and by the rules of this checkout for whose a unit is and how far.
-/// What is counted so is kept apart from what `coverage --check` holds a change to: nothing that lands rests on it.
-pub fn counted_of(repo: &Repo, directory: &str, commit: &str) -> Result<Listing> {
-    let tree = format!("{commit}^{{tree}}");
-    let tree = repo::output(repo.command("git").args(["rev-parse", "--verify", &tree]))?.trim().to_string();
-    // What was counted by another program than one like this is no count here: by sections, or without what does not count.
-    let place = |directory: &str| repo.path(directory).join(format!("{tree}.json"));
-    let mut known = Vec::new();
-    for path in [place(COUNTED), place(COUNTS)].iter().filter(|path| path.is_file()) {
-        known.push(read_counts(path)?);
-    }
-    if let Some((from, text)) = counts::given(repo, &tree)? {
-        known.push(Tally::read(&text).with_context(|| format!("reading the counts of {commit} in {from}"))?);
-    }
-    known.retain(|counts| counts.is_by_sentences);
-    for counts in &known {
-        // A text can have come since, and an old program did not say how far each unit is.
-        if let Some(listed) = counts.listed()
-            && !has_come(repo, commit, &counts.gone)?
-        {
-            return Ok(listed);
-        }
-    }
-    let there = second_tree::open(repo, directory)?;
-    second_tree::go_to(repo, &there, commit)?;
-    // What did not count will not count now, as long as the same inputs are here: a lane has to push something else.
-    let failed = place(COUNTED).with_extension("failed");
-    let inputs = inputs_there(&there)?;
-    if let Some((before, why)) = std::fs::read_to_string(&failed).unwrap_or_default().split_once('\n')
-        && before == inputs
-    {
-        bail!("{why}");
-    }
-    let count = || -> Result<Tally> {
-        let theirs = |packages: &BTreeSet<String>| Programs::kept_of(repo, &there, packages);
-        generate::write_by(&there, &theirs)?;
-        let known = Known::of(&there)?;
-        // The readers of a commit from before the count by sentences take a text apart by its sections: ours take their place, so that nothing counts by two measures.
-        let is_of_sections = is_of_sections(repo, commit)?;
-        let start = |packages: &BTreeSet<String>| {
-            let is_ours = |package: &String| is_of_sections && OF_SENTENCES.contains(&package.as_str());
-            let (ours, others): (BTreeSet<String>, BTreeSet<String>) =
-                packages.iter().cloned().partition(is_ours);
-            let mut all = Vec::new();
-            if !ours.is_empty() {
-                let programs = Programs::build_these(repo, &ours)?;
-                all.extend(ours.into_iter().map(|own| (own.clone(), programs.path(&own))));
-            }
-            let programs = theirs(&others)?;
-            all.extend(others.into_iter().map(|own| (own.clone(), programs.path(&own))));
-            Ok(Programs::at(&there, all.into_iter()))
-        };
-        let (units, _) = known.count(&there, &readers_in(&known.tree)?, &start)?;
-        Tally::of_units(&known, &units)
-    };
-    let counts = match count() {
-        Ok(counts) => counts,
-        Err(why) => {
-            std::fs::create_dir_all(repo.path(COUNTED))?;
-            std::fs::write(&failed, format!("{inputs}\n{why:#}"))?;
-            return Err(why);
-        }
-    };
-    write(&place(COUNTED), &counts)?;
-    counts.listed().context("it says how far each unit is")
-}
-
 /// A number for the inputs that a checkout has, of those that it pins.
-fn inputs_there(repo: &Repo) -> Result<String> {
+pub fn inputs_there(repo: &Repo) -> Result<String> {
     let versions = Versions::load(&repo.root)?;
     let mut hash = Sha256::new();
     for (name, input) in versions.inputs() {
@@ -986,9 +933,6 @@ fn inputs_there(repo: &Repo) -> Result<String> {
     }
     Ok(hash.finalize().iter().take(16).map(|byte| format!("{byte:02x}")).collect())
 }
-
-/// Where these are.
-const COUNTED: &str = "target/coverage/branches";
 
 /// The texts that lanes have counted themselves and given to everybody, for nobody else has them (`coverage --share --by <lane>`): each with the lane, when that was,
 /// and its units.
@@ -1082,7 +1026,7 @@ fn share(repo: &Repo, lane: Option<&str>) -> Result<Verdict> {
     ensure!(!states.is_empty(), "every text here is one that `fetch` brings, so everybody can count it");
     let names = states.keys().cloned().collect::<Vec<_>>().join(", ");
     let counts = Tally { states: counts.states, ..Tally::default() };
-    let path = repo.path(COUNTED).join(format!("of-{lane}.json"));
+    let path = repo.path(branches::COUNTED).join(format!("of-{lane}.json"));
     write(&path, &counts)?;
     println!("{names}: {}", counts::share_of_lane(repo, &path, lane)?);
     Ok(Verdict::Pass)
@@ -1174,6 +1118,7 @@ impl Texts {
             versions: &known.versions,
             sources: &known.tree,
             start: &of_this(repo),
+            said: None,
         };
         let (units, _) = read(&all, set, &texts, &known.whose, &BTreeMap::new(), &to_ask, cannot)?;
         Counted::new(known.rows.clone(), units, &known.there, &known.whose)
@@ -1214,10 +1159,10 @@ fn unsaid(whose: &Whose, texts: &[Text], counted: &Counted) -> Vec<String> {
 }
 
 /// Has the programs of these crates, each to be started at the root of the checkout whose texts it counts. It is asked for those alone that have to run.
-type Start<'a> = dyn Fn(&BTreeSet<String>) -> Result<Programs> + 'a;
+pub type Start<'a> = dyn Fn(&BTreeSet<String>) -> Result<Programs> + 'a;
 
 /// What to do with a reader that cannot read its texts, and why it cannot.
-type Cannot<'a> = dyn FnMut(&Reader, &[&Text], anyhow::Error) -> Result<()> + 'a;
+pub type Cannot<'a> = dyn FnMut(&Reader, &[&Text], anyhow::Error) -> Result<()> + 'a;
 
 /// The units of a text that are done.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -1271,16 +1216,16 @@ type AllDone = BTreeMap<String, Done>;
 /// nothing.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Tally {
+pub struct Tally {
     done: AllDone,
     /// Whether every text that can be taken apart into sentences was. A commit from before that says nothing.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    is_by_sentences: bool,
+    pub is_by_sentences: bool,
     /// The texts that were not there when it was counted, by the same names.
-    gone: BTreeSet<String>,
+    pub gone: BTreeSet<String>,
     /// How far each unit is, by text and subsystem. A commit from before `units-first` does not say it.
     #[serde(default)]
-    states: Option<AllStates>,
+    pub states: Option<AllStates>,
     /// What each text lacks besides its units (`measures.rs`): it goes by the generated Lean too, which git does not have.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     measured: measures::All,
@@ -1403,7 +1348,7 @@ impl Tally {
     }
 
     /// The same without what measures the texts.
-    fn of_units(known: &Known, counted: &Counted) -> Result<Tally> {
+    pub fn of_units(known: &Known, counted: &Counted) -> Result<Tally> {
         let set = known.versions.set(DEFAULT_SET)?;
         let name = |text: &Text| Ok(format!("{} {}", text.name, set.version(&text.input)?));
         let gone = known.gone.iter().map(name).collect::<Result<_>>()?;
@@ -1413,7 +1358,7 @@ impl Tally {
     }
 
     /// How far each unit is; none when who counted did not say.
-    fn listed(&self) -> Option<Listing> {
+    pub fn listed(&self) -> Option<Listing> {
         let units = units_of(self.states.as_ref()?);
         let gone = self.gone.iter().map(|name| text_of(name).to_string()).collect();
         Some(Listing { units, gone, measured: self.measured.clone(), asked: self.asked.clone() })
@@ -1511,7 +1456,7 @@ pub fn check(repo: &Repo, base: &str) -> Result<Verdict> {
 }
 
 /// `rfc8032` of `rfc8032 2017-01`.
-fn text_of(name: &str) -> &str {
+pub fn text_of(name: &str) -> &str {
     name.split(' ').next().unwrap_or(name)
 }
 
@@ -1853,7 +1798,7 @@ fn by_ours(
     }
     let mut known = Known::of(&tree)?.read_by(&tree, ours)?;
     let of_base: BTreeSet<String> = readers_in(&known.tree)?.into_iter().map(|own| own.package).collect();
-    add_pins(repo, &tree)?;
+    add_pins(repo, &tree, &|_| true)?;
     fetch::lend(repo, &tree)?;
     known.versions = Versions::load(&tree.root)?;
     known.there.retain(|text| is_asked(&text.name));
@@ -1916,8 +1861,8 @@ fn first_marks(repo: &Repo, tree: &Tree, commit: &str) -> Result<BTreeMap<String
     Ok(tree.files.keys().filter(|path| !there.contains(path.as_str())).filter_map(|path| of(&path)).collect())
 }
 
-/// Pin in another tree what it does not pin at all, as this checkout does, in every set of versions. What it pins stays as it is.
-fn add_pins(repo: &Repo, tree: &Repo) -> Result<()> {
+/// Pin in another tree those of these inputs that it does not pin at all, as this checkout does, in every set of versions. What it pins stays as it is.
+pub fn add_pins(repo: &Repo, tree: &Repo, is_asked: &dyn Fn(&str) -> bool) -> Result<()> {
     let read = |of: &Repo, file: &str| -> Result<toml::Table> {
         let text = std::fs::read_to_string(of.path(file)).with_context(|| format!("reading {file}"))?;
         text.parse().with_context(|| format!("reading {file}"))
@@ -1927,7 +1872,7 @@ fn add_pins(repo: &Repo, tree: &Repo) -> Result<()> {
     let picks = ours.get(DEFAULT_SET).and_then(toml::Value::as_table);
     let picks = picks.with_context(|| format!("versions.toml has no set `{DEFAULT_SET}`"))?;
     for (name, input) in read(repo, "external.toml")? {
-        if pins.contains_key(&name) {
+        if pins.contains_key(&name) || !is_asked(&name) {
             continue;
         }
         let pick = picks.get(&name).with_context(|| format!("versions.toml picks no {name}"))?;
@@ -2232,15 +2177,15 @@ fn no_text(known: &Known) -> Result<Vec<(String, usize)>> {
 
 /// A crate that counts units.
 #[derive(Clone, Debug)]
-struct Reader {
-    package: String,
+pub struct Reader {
+    pub package: String,
     /// Where its crate is.
     directory: String,
-    counts: Counts,
+    pub counts: Counts,
 }
 
 /// The crates of a checkout that count units.
-fn readers_in(tree: &Tree) -> Result<Vec<Reader>> {
+pub fn readers_in(tree: &Tree) -> Result<Vec<Reader>> {
     let crates = layout::all_crates(tree)?.into_iter();
     let reader = |own: Crate| {
         Some(Reader { package: own.name, directory: own.directory, counts: own.metadata.coverage? })
@@ -2249,15 +2194,15 @@ fn readers_in(tree: &Tree) -> Result<Vec<Reader>> {
 }
 
 /// The names of the files of a text.
-fn files_of(text: &Text) -> Result<Vec<String>> {
+pub fn files_of(text: &Text) -> Result<Vec<String>> {
     Ok(text.files()?.iter().map(|path| last(path).to_string()).collect())
 }
 
 /// Each crate with the texts that it reads.
-type OfEach<'a> = Vec<(&'a Reader, Vec<&'a Text>)>;
+pub type OfEach<'a> = Vec<(&'a Reader, Vec<&'a Text>)>;
 
 /// Which crate reads which texts, and the texts that none reads.
-fn readers<'a>(
+pub fn readers<'a>(
     readers: &'a [Reader],
     texts: &'a [Text],
     files: impl Fn(&Text) -> Result<Vec<String>>,
@@ -2331,16 +2276,24 @@ struct ToAsk<'a> {
     /// What the readers are built from: that checkout itself, or this one where it counts another by its own readers.
     sources: &'a Tree,
     start: &'a Start<'a>,
+    /// Where the answers are taken from and kept instead of `Answers`.
+    said: Option<&'a ByTree>,
 }
 
 impl ToAsk<'_> {
     /// What each of these readers says of its texts: as it was kept, or by its program. All that have to run are built in one go, and only these.
     fn lines(&self, set: VersionSet<'_>, of_each: &OfEach) -> Result<Vec<Result<String>>> {
         let answers = Answers::of(self.repo, self.tree, self.versions);
+        let answers = if self.said.is_some() { answers.of_no_landing() } else { answers };
+        let said_before = self.said;
         let whats: Vec<Result<OfReader>> =
             of_each.iter().map(|(reader, own)| OfReader::of(self.sources, set, reader, own)).collect();
         let kept: Vec<Result<Option<String>>> = processors::in_parallel(&whats, |what| {
-            answers.kept(&what.as_ref().map_err(|why| anyhow!("{why:#}"))?.asked())
+            let what = what.as_ref().map_err(|why| anyhow!("{why:#}"))?;
+            match said_before {
+                Some(said) => said.of(&what.asked()),
+                None => answers.kept(&what.asked()),
+            }
         });
         let has_to = |(what, kept): (&Result<OfReader>, &Result<Option<String>>)| match (what, kept) {
             (Ok(what), Ok(None)) => Some(what.reader.package.clone()),
@@ -2358,7 +2311,9 @@ impl ToAsk<'_> {
             command.arg("coverage");
             add_inputs(&mut command, &what.texts)?;
             add_inputs(&mut command, &what.beside)?;
-            answers.ask(&what.asked(), &command)
+            let answer = answers.ask(&what.asked(), &command)?;
+            said_before.map_or(Ok(()), |said| said.keep(&what.asked(), &answer))?;
+            Ok(answer)
         };
         Ok(std::thread::scope(|scope| {
             let ask = &ask;
@@ -4369,7 +4324,9 @@ mod tests {
         };
         write(&base.0, &pin("one", "v1"), "[latest]\none = \"v1\"\n[old]\none = \"v1\"\n");
         write(&ours.0, &(pin("one", "v2") + &pin("new", "v7")), "[latest]\none = \"v2\"\nnew = \"v7\"\n");
-        add_pins(&ours.0, &base.0).unwrap();
+        add_pins(&ours.0, &base.0, &|name| name != "new").unwrap();
+        assert!(Versions::load(&base.0.root).unwrap().set("latest").unwrap().version("new").is_err());
+        add_pins(&ours.0, &base.0, &|_| true).unwrap();
         let versions = Versions::load(&base.0.root).unwrap();
         for set in ["latest", "old"] {
             let set = versions.set(set).unwrap();
@@ -4423,8 +4380,14 @@ mod tests {
         let versions = Versions::parse(&scratch.0.root, &(pins("one") + &pins("two")), sets).unwrap();
         let read = |cannot: &mut Cannot<'_>| {
             let (whose, no_rules) = (Whose::default(), BTreeMap::new());
-            let to_ask =
-                ToAsk { repo: &scratch.0, tree: &tree, versions: &versions, sources: &tree, start: &start };
+            let to_ask = ToAsk {
+                repo: &scratch.0,
+                tree: &tree,
+                versions: &versions,
+                sources: &tree,
+                start: &start,
+                said: None,
+            };
             read(&all, versions.set("latest").unwrap(), &texts, &whose, &no_rules, &to_ask, cannot)
         };
         let mut told = Vec::new();
@@ -4536,6 +4499,7 @@ mod tests {
                 missing: missing.iter().map(|name| name.to_string()).collect(),
             };
             let known = Known {
+                said: None,
                 tree: Tree::default(),
                 rows: rows(),
                 versions: changed(&[]).1,
@@ -5154,6 +5118,7 @@ mod tests {
             let there = whose_is_each(&rows(), &BTreeMap::new(), &versions, versions.set("latest")?, &whose)?;
             let (tree, about) = (Tree::default(), BTreeMap::new());
             no_text(&Known {
+                said: None,
                 tree,
                 rows: rows(),
                 versions: versions.clone(),
@@ -5298,6 +5263,7 @@ mod tests {
         );
         let spec = "# Spec 1: X\n\n**Status**: DRAFT\n";
         let known = Known {
+            said: None,
             tree: Tree::of(&[
                 ("subprojects/crypto/specs/001-shapes/spec.md", spec),
                 ("specs/002-words/spec.md", spec),

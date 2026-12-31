@@ -233,8 +233,15 @@ fn without_remarks(text: &str) -> String {
 
 /// Whether a line about a reader says that something was not read.
 pub fn is_a_part(text: &str) -> bool {
-    let text = text.to_lowercase();
-    ["but for", "all but", "except", "a part of", "nobody", "not read"].iter().any(|what| text.contains(what))
+    // The name of a file can have any of these in it, and says nothing.
+    let is_a_path = |word: &&str| word.contains('/') || word.trim_end_matches([',', ';', '.']).contains('.');
+    let words = text
+        .split_whitespace()
+        .filter(|word| !is_a_path(word))
+        .map(|word| word.trim_matches(|c: char| !c.is_alphanumeric()).to_lowercase());
+    let words = format!(" {} ", words.collect::<Vec<_>>().join(" "));
+    let says = |what: &&str| words.contains(&format!(" {what} "));
+    ["but for", "all but", "except", "excepting", "a part of", "nobody", "not read"].iter().any(says)
 }
 
 /// What is wrong with what a commit says of its readers: a line that no program can hold to it, and the files that no other lane has read. A lane that has written something is no reader of it; but what
@@ -533,9 +540,20 @@ mod tests {
         ] {
             assert_eq!(of(lines, &files, false), none, "{lines}");
         }
+        // The name of a file says nothing of what was left out.
+        let named = ["spec-data/wasm-js-api/1/bulk-exceptions.notation", "docs/except.md"];
+        assert_eq!(
+            of(
+                "Read-by: crypto: spec-data/wasm-js-api/1/bulk-exceptions.notation, `docs/except.md`",
+                &named,
+                false
+            ),
+            none
+        );
         for (lines, expected) in [
             ("Read-by: nobody yet; crypto is asked", "somebody has to read the rest"),
             ("Read-by: crypto, all but the tests", "somebody has to read the rest"),
+            ("Read-by: crypto: docs/a.md; except the tests", "somebody has to read the rest"),
             ("Read-by: somebody", "`somebody` is no lane"),
             ("Read-by: crypto and parser", "nobody but a person can say what crypto has read"),
             ("Read-by: crypto, the changed Lean", "nobody but a person can say what crypto has read"),

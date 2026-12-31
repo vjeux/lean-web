@@ -7,6 +7,7 @@
 mod answers;
 mod axioms;
 mod bisect;
+mod branches;
 mod callers;
 mod citations;
 mod cli;

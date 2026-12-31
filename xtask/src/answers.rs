@@ -100,6 +100,11 @@ impl<'a> Answers<'a> {
         }
     }
 
+    /// The same for who counts what never lands: what a reader says is asked for once, and held to nothing.
+    pub fn of_no_landing(self) -> Answers<'a> {
+        Answers { asks_all: false, ..self }
+    }
+
     /// The files of what is kept here of all that a reader is asked, for everybody else (`counts::share`): the name that they have there, `<package>/<name>`, that with the questions and that with what it said.
     pub fn files(&self, what: &Asked) -> Result<Option<(String, PathBuf, PathBuf)>> {
         let Some(path) = self.found(what)? else { return Ok(None) };
@@ -308,6 +313,13 @@ fn only(said: &str, record: &Record, what: &Asked) -> Result<String> {
         }
     }
     Ok(out)
+}
+
+/// A number for what a reader is asked, wherever the checkout is; none when nobody can say whether its inputs are the same.
+pub fn number_of_asked(what: &Asked) -> Option<String> {
+    let parts =
+        [stamps(what.texts)?, stamps(what.beside)?].map(|all| ("inputs".to_string(), format!("{all:?}")));
+    Some(number_of_parts(&parts).chars().take(16).collect())
 }
 
 /// The version of each input and the hash of what is there; none when one has no such hash, for nobody knows then whether it is the same.
