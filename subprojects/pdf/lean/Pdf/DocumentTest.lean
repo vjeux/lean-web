@@ -288,7 +288,7 @@ def texts_are_read : Bool :=
       [("StructParents", .integer 0)]
     root draws
   let roles := do
-    let tree ← (← tagged).structure?
+    let tree ← (← (← tagged).structure?.toOption)
     let owner ← (tree.parentOf? [("StructParents", .integer 0)] (some 1)).toOption
     return (tree.all.map fun (element, _) => (tree.role element).1, owner)
   let words (file : Option File) : Option (List Char) := (said file).map fun text => text.toList.filter fun c => c == 'a' || c == 'b'
@@ -309,7 +309,7 @@ def structure? (ofCell ofCorner : List Object) : Option Structure.Tree := do
     element "TR" 11 [16, 17], element "TH" 15 [] [id "left"], element "TD" 15 [] [("A", .array ofCell)],
     element "L" 10 [19] [("A", .dictionary [("O", name "List"), ("ListNumbering", name "Decimal"), ("ContinuedList", .boolean true)])],
     element "L" 18 []]
-  file.structure?
+  file.structure?.toOption.join
 
 /-- spec 070 FR25: an attribute counts from its own owner and from one that is none of the five common ones, and from no other of these
 (14.8.5.4.1 to 14.8.5.8); the tables say which ones go down the tree; and a header that a cell names is one of its row, of its column, or of
@@ -357,9 +357,74 @@ def trees_say_what_is_wrong : Bool :=
       .dictionary [("S", name "Document"), ("NS", .reference 13 0), ("K", .array [.reference 12 0])],
       .dictionary [("S", name "P"), ("NS", .reference 13 0), ("K", .dictionary [("S", name "Sect"), ("NS", .reference 13 0)])],
       .dictionary [("Type", name "Namespace"), ("NS", text "http://iso.org/pdf2/ssn")]]
-    return (← file.structure?).problems.map fun (element, wrong) => (element.type, wrong)
+    return (← (← file.structure?.toOption)).problems.map fun (element, wrong) => (element.type, wrong)
   problems [.reference 13 0] == some [("P", ["Sect"])] && problems [] == some [("Document", ["NS"]), ("P", ["Sect", "NS"]), ("Sect", ["NS"])]
 
 #guard trees_say_what_is_wrong
+
+/-- spec 070 FR15, FR25: an element that is in itself ends the reading of a structure with its number, where each of them had twice as many below it, and one that only
+stands at two places is there twice. A tree that is as deep as the limit is read, and a deeper one ends by its name. -/
+def elements_are_in_none_of_their_own : Bool :=
+  let tree (elements : List Object) : Except Stop (Option Structure.Tree) :=
+    match file? [("StructTreeRoot", .reference 10 0)] [] (.dictionary [("Type", name "StructTreeRoot"), ("K", .reference 11 0)] :: elements) with
+    | some file => file.structure?
+    | none => .ok none
+  let element (kids : List Nat) : Object := .dictionary [("S", name "P"), ("K", .array (kids.map (.reference · 0)))]
+  let size (own : Except Stop (Option Structure.Tree)) : Option Nat ⊕ Stop := match own with
+    | .ok tree => .inl (tree.map (·.all.length))
+    | .error stop => .inr stop
+  let deep (count : Nat) := (List.range count).map fun i => element (if i + 1 < count then [12 + i] else [])
+  size (tree [element [11, 11]]) = .inr (.wrong (noNode (some (11, 0)))) && size (tree [element [12, 12], element []]) = .inl (some 3)
+    && size (tree (deep 1000)) = .inl (some 1000) && size (tree (deep 1001)) = .inr (.limit "elements of a structure in each other")
+
+#guard elements_are_in_none_of_their_own
+
+/-- spec 070 FR25: a type that is mapped is another one, also if it is a standard one, and the way goes on to the first standard type or to one that was there before
+(14.7.3, remark 2). So it is with 300 steps, and `P` and a type of its own can stand for each other. -/
+def roles_lead_to_a_standard_type : Bool :=
+  let role (map : List (String × String)) (type : String) : String :=
+    let root : Dictionary := [("RoleMap", .dictionary (map.map fun (from_, to_) => (from_, name to_)))]
+    let place : Place := { version := ⟨2, 0⟩ }
+    let tree : Structure.Tree := { place, root, roles := Structure.rolesOf place root, elements := [], isTagged := true, hasUserProperties := false, isDoubtful := false }
+    (tree.role (.mk none type none [] [])).1
+  let both := [("P", "Paragraph"), ("Paragraph", "P")]
+  let far := (List.range 300).map fun i => (s!"T{i}", if i < 299 then s!"T{i + 1}" else "H2")
+  role both "P" == "P" && role both "Paragraph" == "P" && role [("Text", "P"), ("P", "H1")] "Text" == "P" && role [("Text", "P"), ("P", "H1")] "P" == "H1"
+    && role far "T0" == "H2" && role [("A", "B"), ("B", "C"), ("C", "A")] "A" == "A" && role [] "Text" == "Text"
+
+#guard roles_lead_to_a_standard_type
+
+/-- spec 070 FR16: comments with their answers (12.5.6.2, 12.5.6.3), however deep they go; one whose answered annotation isn't there stands by itself, and some that only
+answer each other in a circle are there once. -/
+def comments_have_their_answers : Bool :=
+  let one (number : Nat) (to_ : Option Nat) : Annotation := { identifier := some (number, 0), type := "Text", area := ⟨0, 0, 1, 1⟩
+                                                              entries := (to_.map fun own => ("IRT", Object.reference own 0)).toList }
+  let shown (all : List (Nat × Option Nat)) : List (List Nat) :=
+    let place : Place := { version := ⟨2, 0⟩, objects := Objects.of (all.map fun (number, _) => (number, .dictionary [])) }
+    (Annotation.threads place (all.map fun (number, to_) => one number to_)).map fun own => own.identifiers.filterMap (·.map (·.1))
+  shown [(1, none), (2, some 1), (3, some 2), (4, some 1), (5, some 9)] == [[1, 2, 3, 4], [5]]
+    && shown [(1, some 2), (2, some 1), (3, some 2), (4, none)] == [[4], [1, 2, 3]]
+    && shown ((List.range 60).map fun i => (i + 1, if i = 0 then none else some i)) == [(List.range 60).map (· + 1)]
+
+#guard comments_have_their_answers
+
+/-- spec 070 FR12: what a page can use of optional content: groups that its resources name in themselves, in an expression, and in a form in a form, and forms that lead in a
+circle are looked at once (8.11.3, table 99). The panel has the groups in lists that are in each other (8.11.4.3). -/
+def pages_have_their_groups : Bool :=
+  let group (label : String) : Object := .dictionary [("Type", name "OCG"), ("Name", text label)]
+  let form (own : Dictionary) : Object := .dictionary ([("Type", name "XObject"), ("Subtype", name "Form")] ++ own)
+  let file := file? [("OCProperties", .dictionary [("OCGs", .array ([10, 11, 12, 13].map (.reference · 0))), ("D", .dictionary [("ListMode", name "VisiblePages"),
+        ("Order", .array [.reference 10 0, .array [text "more", .reference 11 0, .array [.reference 12 0, .reference 13 0]]])])])]
+      [("Resources", .dictionary [("Properties", .dictionary [("a", .reference 10 0), ("b", .dictionary [("Type", name "OCMD"),
+          ("VE", .array [name "And", .array [name "Not", .reference 11 0]])])]), ("XObject", .dictionary [("x", .reference 14 0)])])]
+      [group "a", group "b", group "c", group "d", form [("Resources", .dictionary [("XObject", .dictionary [("y", .reference 15 0)])])],
+        form [("OC", .reference 12 0), ("Resources", .dictionary [("XObject", .dictionary [("x", .reference 14 0)])])]]
+  let found := do
+    let file ← file
+    let page ← (← file.pages.toOption).head?
+    return ((page.optionalGroups file).map (·.1), (← (file.optionalContentPanel [page]).toOption).length)
+  found == some ([10, 11, 12], 2)
+
+#guard pages_have_their_groups
 
 end Pdf.DocumentTest

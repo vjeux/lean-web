@@ -84,38 +84,30 @@ def Page.preferredZoom (page : Page) (file : File) : Rat := ((page.get file Gen.
 
 /-- The annotations of a page in the order in which a key goes from one to the next (12.5.1, 0xa6e86d69): by `Tabs` of the page, the
 direction in which its reader reads (0x5d7983ed, 0x35b311da), its structure, and how it is turned. -/
-def Page.annotationsInTabOrder (page : Page) (file : File) (limits : Limits := {}) : List Annotation :=
-  Annotation.visited (nameIn (page.get file Gen.Page.Tabs)) file.preferences.isRightToLeft
-    (((file.structure? limits).map Structure.Tree.objectsInOrder).getD []) (page.annotations file) (page.quarters file)
+def Page.annotationsInTabOrder (page : Page) (file : File) (limits : Limits := {}) : Except Stop (List Annotation) := do
+  let tabs := nameIn (page.get file Gen.Page.Tabs)
+  -- The structure is only asked for by a page that goes by it.
+  let tree ← if tabs == "S" then file.structure? limits else pure none
+  return Annotation.visited tabs file.preferences.isRightToLeft ((tree.map Structure.Tree.objectsInOrder).getD []) (page.annotations file) (page.quarters file)
 
 /-- The groups of optional content that a page refers to (table 99, 0x202b2c55): in what its content can name, in forms, patterns and glyphs
-that have resources of their own too, and in its annotations. Each object is looked at once. -/
-def Page.optionalGroups (page : Page) (file : File) (limits : Limits := {}) : List Group :=
+that have resources of their own too, and in its annotations. -/
+def Page.optionalGroups (page : Page) (file : File) : List Group :=
   let place := page.place file
   let known := ((OptionalContent.properties? place file.catalog).map (OptionalContent.all place)).getD []
-  let parts (resources : Dictionary) : List Object := resources.flatMap fun (_, value) => (place.follow value).entries.map (·.2)
-  let rec go : (fuel : Nat) → List Object → (seen : Std.HashSet (Nat × Nat)) → List Group
-    | 0, _, _ | _, [], _ => []
-    | fuel + 1, object :: waiting, seen =>
-      let identifier := place.identifier? object
-      if identifier.any seen.contains then go fuel waiting seen
-      else
-        let entries := (place.follow object).entries
-        let own := OptionalContent.namedIn place limits object
-          ++ ((place.find? entries "OC").map (OptionalContent.namedIn place limits)).getD []
-        let inner := parts ((((place.find? entries "Resources").map place.follow).map Object.entries).getD [])
-        own ++ go fuel (inner ++ waiting) (identifier.elim seen seen.insert)
+  let ofResources := (place.allResources (.dictionary (page.resources file))).flatMap fun (_, object) =>
+    OptionalContent.namedIn place object ++ ((place.find? (place.follow object).entries "OC").map (OptionalContent.namedIn place)).getD []
   let ofAnnotations := (page.annotations file).flatMap fun annotation =>
-    ((place.find? annotation.entries "OC").map (OptionalContent.namedIn place limits)).getD []
-  ((go limits.data (parts (page.resources file)) {} ++ ofAnnotations).filter known.contains).eraseDups
+    ((place.find? annotation.entries "OC").map (OptionalContent.namedIn place)).getD []
+  ((ofResources ++ ofAnnotations).filter known.contains).eraseDups
 
 /-- The list of groups that a user sees for the configuration that a document opens with, while some of its pages are to be seen. -/
-def File.optionalContentPanel (file : File) (visible : List Page) (limits : Limits := {}) : List OptionalContent.Entry :=
+def File.optionalContentPanel (file : File) (visible : List Page) (limits : Limits := {}) : Except Stop (List OptionalContent.Entry) :=
   match OptionalContent.properties? file.place file.catalog with
-  | none => []
+  | none => .ok []
   | some properties =>
     let configuration := (((OptionalContent.configurations file.place properties).head?).map (·.2)).getD []
-    let onPages := visible.flatMap (·.optionalGroups file limits)
+    let onPages := visible.flatMap (·.optionalGroups file)
     OptionalContent.presented file.place properties configuration onPages.contains limits
 
 /-- What the annotations of a page show, in their order (6.3.2.2, 0x05b354d1): each with its appearance, or with what is made for one that

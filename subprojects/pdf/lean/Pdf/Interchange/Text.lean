@@ -144,39 +144,50 @@ structure Pages where
   /-- What the appearance of an annotation says, such as the text of a field. -/
   annotation : Nat × Nat → List Content := fun _ => []
 
+/-- The text of an item of content that an element has: a sequence of a page or of an annotation, or a whole object. -/
+def Tree.runsOfItem (tree : Tree) (pages : Pages) (keepsArtifacts : Bool) (language : String) (item : ContentItem) : List Run :=
+  let place := tree.place
+  match item with
+  | .sequence page stream number owner =>
+    -- The stream of an appearance is none of the page's, and is found by the annotation that has it (table 357, 0xc0a7724b).
+    let onPage := page.bind fun page => sequence? place stream number none (pages.content page)
+    match onPage <|> owner.bind fun owner => sequence? place stream number stream (pages.annotation owner) with
+    | some (tag, properties, contents) =>
+      runsOf place (fun other => other != number) keepsArtifacts language (tag == "ReversedChars")
+      [.sequence (if tag == "Artifact" || tag == "AF" then "Span" else tag) properties contents]
+    | none => []
+  | .object page identifier =>
+    let entries := (place.objects[identifier]?.map Object.entries).getD []
+    -- 14.9.3, 0xa983abea; 14.9.2.3, 0x6bd67b86
+    match page.map pages.content with
+    | some contents => match contents.findSome? fun
+      | .xobject own _ inner => if own = some identifier then some inner else none
+      | _ => none with
+      | some inner => runsOf place (fun _ => false) keepsArtifacts language false inner
+      | none => match textOf? ((place.find? entries "Contents").map place.follow) with
+        | some text => [{ text, language, isApart := true }]
+        | none => runsOf place (fun _ => false) keepsArtifacts language false (pages.annotation identifier)
+    | none => []
+
+mutual
+
 /-- The text of an element with all that is in it (14.8.2.5.1, 0x9168f5be): what it says itself instead of its content, or its kids in their
 order. The language is the one that is said nearest (14.9.2.3: 0x28558143, 0xe0e09b98). What is in an element for what is no content is left
 out (table 375, 0xa3b7f0fa). -/
-def Tree.runs (tree : Tree) (pages : Pages) (keepsArtifacts : Bool := false) : (fuel : Nat) → (language : String) → Element → List Run
-  | 0, _, _ => []
-  | fuel + 1, language, element =>
-    let place := tree.place
-    let language := languageOf place element.entries language
-    if (tree.role element).1 == "Artifact" && !keepsArtifacts then []
-    else match instead? place element.entries language with
+def Tree.runs (tree : Tree) (pages : Pages) (keepsArtifacts : Bool) (language : String) : Element → List Run
+  | .mk identifier type space entries kids =>
+    let language := languageOf tree.place entries language
+    if (tree.role (.mk identifier type space entries kids)).1 == "Artifact" && !keepsArtifacts then []
+    else match instead? tree.place entries language with
       | some runs => runs
-      | none => element.kids.flatMap fun
-        | .inl kid => tree.runs pages keepsArtifacts fuel language kid
-        | .inr (.sequence page stream number owner) =>
-          -- The stream of an appearance is none of the page's, and is found by the annotation that has it (table 357, 0xc0a7724b).
-          let onPage := page.bind fun page => sequence? place stream number none (pages.content page)
-          match onPage <|> owner.bind fun owner => sequence? place stream number stream (pages.annotation owner) with
-          | some (tag, properties, contents) =>
-            runsOf place (fun other => other != number) keepsArtifacts language (tag == "ReversedChars")
-            [.sequence (if tag == "Artifact" || tag == "AF" then "Span" else tag) properties contents]
-          | none => []
-        | .inr (.object page identifier) =>
-          let entries := (place.objects[identifier]?.map Object.entries).getD []
-          -- 14.9.3, 0xa983abea; 14.9.2.3, 0x6bd67b86
-          match page.map pages.content with
-          | some contents => match contents.findSome? fun
-            | .xobject own _ inner => if own = some identifier then some inner else none
-            | _ => none with
-            | some inner => runsOf place (fun _ => false) keepsArtifacts language false inner
-            | none => match textOf? ((place.find? entries "Contents").map place.follow) with
-              | some text => [{ text, language, isApart := true }]
-              | none => runsOf place (fun _ => false) keepsArtifacts language false (pages.annotation identifier)
-          | none => []
+      | none => tree.runsOfKids pages keepsArtifacts language kids
+
+def Tree.runsOfKids (tree : Tree) (pages : Pages) (keepsArtifacts : Bool) (language : String) : List (Element ⊕ ContentItem) → List Run
+  | [] => []
+  | .inl kid :: rest => tree.runs pages keepsArtifacts language kid ++ tree.runsOfKids pages keepsArtifacts language rest
+  | .inr item :: rest => tree.runsOfItem pages keepsArtifacts language item ++ tree.runsOfKids pages keepsArtifacts language rest
+
+end
 
 /-- What a field is called for a user (14.9.3: 0x8ad964ee): by its other name, if it has one. -/
 def fieldLabel (place : Place) (field : Dictionary) (name : String) : String :=
@@ -324,7 +335,7 @@ def File.contents (file : File) (reading : Page.Reading)
     : Except Stop (List ((Nat × Nat) × List Structure.Content) × List ((Nat × Nat) × List Structure.Content)) := do
   let pages ← match file.pages with | .ok pages => pure pages | .error fault => throw (.wrong fault)
   let contentsOf := Structure.contentsOf
-  let named := Std.HashSet.ofList (((file.structure? reading.limits).map Structure.Tree.annotationsIn).getD [])
+  let named := Std.HashSet.ofList (((← file.structure? reading.limits).map Structure.Tree.annotationsIn).getD [])
   let all ← pages.filterMapM fun page => do
     let some box := page.mediaBox? file | return none
     let (machine, context, marks, left) ← page.marks file reading {} box
@@ -341,10 +352,10 @@ def File.contents (file : File) (reading : Page.Reading)
 def File.text (file : File) (reading : Page.Reading) : Except Stop (List Structure.Run) := do
   let (all, annotations) ← file.contents reading
   let language := (textOf? (Gen.Catalog.get file.place file.catalog Gen.Catalog.Lang)).getD ""
-  match file.structure? reading.limits with
+  match ← file.structure? reading.limits with
   | some tree =>
     let pages : Structure.Pages := { content := fun page => (all.lookup page).getD [], annotation := fun one => (annotations.lookup one).getD [] }
-    return tree.elements.flatMap (tree.runs pages false (reading.limits.depth * 10) language)
+    return tree.elements.flatMap (tree.runs pages false language)
   | none =>
     return all.flatMap fun (_, contents) => Structure.runsOf file.place (fun _ => false) false language false contents
 

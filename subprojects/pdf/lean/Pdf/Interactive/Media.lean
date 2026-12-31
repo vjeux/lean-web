@@ -222,23 +222,23 @@ structure Rendition where
 
 /-- The first rendition of a tree that can be played (0x8a04ba33; 13.2.3.3: 0xe47113b0, 0x702cc2ad, 0x35752a04, 0x4b918ebc; table 283,
 0x251a3ab1): one that is a list is left out as a whole where its own criteria are not met. `isPlayable` says it of a rendition of media
-(13.2.3.2, 0x164e0ed8). -/
-def chosen (place : Place) (system : System) (isPlayable : Rendition → Bool) : (fuel : Nat) → List Object → Option Rendition
-  | 0, _ | _, [] => none
-  | fuel + 1, object :: rest =>
+(13.2.3.2, 0x164e0ed8). One that was looked at already can't be the first. -/
+def chosen (place : Place) (limits : Limits) (system : System) (isPlayable : Rendition → Bool) (objects : List Object) : Except Stop (Option Rendition) := do
+  let step (_ : Unit) (object : Object) : Except Stop (Step Unit (Option Rendition)) := .ok <|
     let entries := (place.follow object).entries
     let get := Gen.Rendition.get place entries
-    if !meetsCriteria place system entries then chosen place system isPlayable fuel rest
+    if !meetsCriteria place system entries then .nothing
     else match nameIn (get Gen.Rendition.S) with
       | "SR" =>
         let own := match Gen.SelectorRendition.get place entries Gen.SelectorRendition.R with | some (.array items) => items | _ => []
-        chosen place system isPlayable fuel (own ++ rest)
+        .around (own.map ((), ·)) (·.findSome? id)
       | "MR" =>
         let part (entry : Entry) : Dictionary := ((Gen.MediaRendition.get place entries entry).map Object.entries).getD []
         let one : Rendition := { name := (textOf? (get Gen.Rendition.N)).getD "", clip := place.find? entries "C"
                                  parameters := part Gen.MediaRendition.P, screen := part Gen.MediaRendition.SP }
-        if isPlayable one then some one else chosen place system isPlayable fuel rest
-      | _ => chosen place system isPlayable fuel rest
+        if isPlayable one then .single (some one) else .nothing
+      | _ => .nothing
+  return (← place.nested limits "renditions" .known step (objects.map ((), ·))).findSome? id
 
 /-- The renditions of a document by their names, which are UTF-16 (table 32, 0x1fce8f55). -/
 def _root_.Pdf.File.renditions (file : File) : Except Fault (List (String × Object)) := do
@@ -303,24 +303,28 @@ def isData (place : Place) (entries : Dictionary) : Bool :=
     | _, _ => false
   isTyped && permissions.all isPermission && isViable ["BU"] (fun one => one.value matches .string _) (choices place entries)
 
+/-- The sections of a clip, and behind them its data: each section names what it is a part of (13.2.4.3, 0x2266be32). -/
+def clipRow (place : Place) (object : Object) : Except Fault (List Object) :=
+  place.chain (fun entries => if nameIn (Gen.MediaClip.get place entries Gen.MediaClip.S) == "MCS" then some "D" else none) (some object)
+
 /-- The clip that an object leads to, by the sections before it, the innermost first (13.2.4.3, 0xc487eeed, 0x2266be32). What `MH` has in
 one of them is as strict for all that are nearer to the data. -/
-def clip? (place : Place) : (fuel : Nat) → (strictStart strictStop : Bool) → Object → Option Clip
-  | 0, _, _, _ => none
-  | fuel + 1, strictStart, strictStop, object => do
-    let entries := (place.follow object).entries
-    match nameIn (Gen.MediaClip.get place entries Gen.MediaClip.S) with
-    | "MCD" => if isData place entries then some { data := entries, sections := [] } else none
-    | "MCS" =>
-      let all := choices place entries
-      guard (isViable ["B", "E"] (fun _ => true) all)
-      let one (key : String) (strict : Bool) : Option (Offset × Bool) := (all.find? (·.key == key)).bind fun choice =>
-        (Offset.read? place (some choice.value)).map (·, choice.isRequired || strict)
-      let (start, stop) := (one "B" strictStart, one "E" strictStop)
-      let next ← place.find? entries "D"
-      let below ← clip? place fuel (strictStart || start.any (·.2)) (strictStop || stop.any (·.2)) next
-      some { below with sections := below.sections ++ [(start, stop)] }
-    | _ => none
+def clip? (place : Place) (object : Object) : Except Fault (Option Clip) := do
+  return go false false [] ((← clipRow place object).map fun one => (place.follow one).entries)
+where
+  go (strictStart strictStop : Bool) (sections : List (Option (Offset × Bool) × Option (Offset × Bool))) : List Dictionary → Option Clip
+    | [] => none
+    | entries :: rest => match nameIn (Gen.MediaClip.get place entries Gen.MediaClip.S) with
+      | "MCD" => if isData place entries then some { data := entries, sections } else none
+      | "MCS" =>
+        let all := choices place entries
+        let one (key : String) (strict : Bool) : Option (Offset × Bool) := (all.find? (·.key == key)).bind fun choice =>
+          (Offset.read? place (some choice.value)).map (·, choice.isRequired || strict)
+        let (start, stop) := (one "B" strictStart, one "E" strictStop)
+        if isViable ["B", "E"] (fun _ => true) all then
+          go (strictStart || start.any (·.2)) (strictStop || stop.any (·.2)) ((start, stop) :: sections) rest
+        else none
+      | _ => none
 
 /-- The part of the data that is played (0xd6e87c3b, 0xcabae946, 0x010cb444, 0xb0a9f4ed, 0xd159853f, 0x7b63afc0): each section counts from
 where the one below it begins and ends no later than that; a marker is one of the data themselves, and says nothing where it is outside.
@@ -354,13 +358,9 @@ def Clip.source? (clip : Clip) (place : Place) : Option ClipData :=
 
 /-- What is shown or said in place of a clip that can't be played, in the language of its reader (tables 285 and 288: 0x0958eb51,
 0x84dcc1e3; 14.9.2.4): its own text, or that of what it is a section of. -/
-def alternative? (place : Place) (language : String) : (fuel : Nat) → Object → Option String
-  | 0, _ => none
-  | fuel + 1, object =>
-    let entries := (place.follow object).entries
-    let own := (place.find? entries "Alt").bind fun texts => textFor (place.languageTexts texts) language
-    let isSection := nameIn (Gen.MediaClip.get place entries Gen.MediaClip.S) == "MCS"
-    own <|> if isSection then (place.find? entries "D").bind (alternative? place language fuel) else none
+def alternative? (place : Place) (language : String) (object : Object) : Except Fault (Option String) := do
+  return (← clipRow place object).findSome? fun one =>
+    (place.find? (place.follow one).entries "Alt").bind fun texts => textFor (place.languageTexts texts) language
 
 /-- What relative names in the data are relative to (13.2.4.2: 0xef6d9c60, 0xb29d4eee, 0x2c564ead, 0x7e3d667f, 0x2119e4f1, 0xf56734d7; table
 287, 0x48ddfba2): what the data say themselves, then `BU`, and for a file that is inside of the document the place of that. -/
@@ -547,23 +547,23 @@ def Screen.origin (screen : Screen) (left top width height ownWidth ownHeight : 
 /-- Whether a rendition can be played on a machine (13.2.3.2, 0x164e0ed8): its clip, its parameters and its place on the screen each have to
 allow it, and so do both of the dictionaries that name players, which are fit only where some player is (table 285, 0x96ae2773; table 290,
 0xc75decaf). A form is for the viewer itself (13.2.4.2, 0x508760b3). Without a clip the parameters have to name a player (0x62a67971). -/
-def isPlayable (place : Place) (system : System) (rendition : Rendition) : Bool :=
+def isPlayable (place : Place) (system : System) (rendition : Rendition) : Except Fault Bool := do
   let playersOf (table : Table) (entry : Entry) (entries : Dictionary) : Players :=
     Players.read place (((table.get place entries entry).map Object.entries).getD [])
   let ofParameters := playersOf Gen.MediaPlayParameters Gen.MediaPlayParameters.PL rendition.parameters
   let hasPlayer (ofClip : Players) (type : Option String) (needsBase : Bool) : Bool := system.players.any fun player =>
     (player.takesBase || !needsBase)
       && isPlayerAllowed place ofClip ofParameters type.isSome (type.any player.plays) player.name player.version system.operatingSystem
-  let isClip := match rendition.clip with
-    | none => !(ofParameters.must.isEmpty && ofParameters.may.isEmpty) && hasPlayer ⟨[], [], []⟩ none false
-    | some object => match clip? place 1000 false false object with
-      | none => false
-      | some clip => match clip.source? place with
+  let isClip ← match rendition.clip with
+    | none => pure (!(ofParameters.must.isEmpty && ofParameters.may.isEmpty) && hasPlayer ⟨[], [], []⟩ none false)
+    | some object => match ← clip? place object with
+      | none => pure false
+      | some clip => pure <| match clip.source? place with
         | some (.form ..) => true
         | some (.file _ type) => hasPlayer (playersOf Gen.MediaClipData Gen.MediaClipData.PL clip.data) type
           ((choices place clip.data).any fun one => one.key == "BU" && one.isRequired)
         | none => false
-  isClip && (Playback.read? place rendition.parameters).isSome && (Screen.read? place rendition.screen).isSome
+  return isClip && (Playback.read? place rendition.parameters).isSome && (Screen.read? place rendition.screen).isSome
 
 end Media
 

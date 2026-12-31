@@ -1,4 +1,4 @@
-import Pdf.Check
+import Pdf.Reach
 
 /-!
 # Objects that go from one file into another
@@ -12,59 +12,40 @@ namespace Pdf
 mutual
 
 /-- An object with each of its references changed. -/
-def Object.eachReference {m : Type → Type} [Monad m] (change : Nat → Nat → m Object) : Object → m Object
+def Object.withReferences (change : Nat → Nat → Object) : Object → Object
   | .reference number generation => change number generation
-  | .array items => return .array (← eachReferenceOf change items)
-  | .dictionary entries => return .dictionary (← eachReferenceIn change entries)
-  | .stream entries data => return .stream (← eachReferenceIn change entries) data
-  | object => return object
+  | .array items => .array (withReferencesOf change items)
+  | .dictionary entries => .dictionary (withReferencesIn change entries)
+  | .stream entries data => .stream (withReferencesIn change entries) data
+  | object => object
 
-def eachReferenceOf {m : Type → Type} [Monad m] (change : Nat → Nat → m Object) : List Object → m (List Object)
-  | [] => return []
-  | item :: rest => return (← item.eachReference change) :: (← eachReferenceOf change rest)
+def Object.withReferencesOf (change : Nat → Nat → Object) : List Object → List Object
+  | [] => []
+  | item :: rest => item.withReferences change :: withReferencesOf change rest
 
-def eachReferenceIn {m : Type → Type} [Monad m] (change : Nat → Nat → m Object) : Dictionary → m Dictionary
-  | [] => return []
-  | (key, value) :: rest => return (key, ← value.eachReference change) :: (← eachReferenceIn change rest)
+def Object.withReferencesIn (change : Nat → Nat → Object) : Dictionary → Dictionary
+  | [] => []
+  | (key, value) :: rest => (key, value.withReferences change) :: withReferencesIn change rest
 
 end
 
-/-- What is known on the way: the numbers that objects get in the other file, the next one that is free, and what has got a number and is not
-there yet. -/
-structure Copying where
-  numbers : Std.TreeMap (Nat × Nat) Nat (compareLex (compareOn Prod.fst) (compareOn Prod.snd)) := {}
-  next : Nat
-  waiting : List ((Nat × Nat) × Nat) := []
-
-/-- An object as it stands in another file where the numbers from `first` on are free, and the objects that come with it. What leads to
+/-- An object as it stands in another file where the numbers from `first` on are free, and the objects that come with it, each once. What leads to
 nothing is null there, and so is what leads to a page or to the catalog, since such a file has none of this document. -/
 def Place.copied (place : Place) (first : Nat) (object : Object) : Object × List (Nat × Object) :=
-  let (object, copying) := (object.eachReference renamed).run { next := first }
-  (object, go (place.objects.size + 1) copying [])
-where
-  isLeftOut (object : Object) : Bool := match object, (object.entries.lookup "Type").map place.follow with
+  let isLeftOut (object : Object) : Bool := match object, (object.entries.lookup "Type").map place.follow with
     | .null, _ => true
     | _, some (.name type) => ["Page", "Pages", "Template", "Catalog"].contains type
     | _, _ => false
-  renamed (number generation : Nat) : StateM Copying Object := do
-    let copying ← get
-    match copying.numbers[(number, generation)]? with
-    | some own => return .reference own 0
-    | none =>
-      if isLeftOut (place.follow (.reference number generation)) then return .null
-      let own := copying.next
-      set { copying with
-        numbers := copying.numbers.insert (number, generation) own, next := own + 1
-        waiting := ((number, generation), own) :: copying.waiting }
-      return .reference own 0
-  /-- One object after the other. Each gets a number once, so there are no more of them than the file has. -/
-  go : Nat → Copying → List (Nat × Object) → List (Nat × Object)
-    | 0, _, done => done.reverse
-    | fuel + 1, copying, done => match copying.waiting with
-      | [] => done.reverse
-      | ((number, generation), own) :: waiting =>
-        let object := place.follow (.reference number generation)
-        let (object, copying) := (object.eachReference renamed).run { copying with waiting }
-        go fuel copying ((own, object) :: done)
+  -- Nothing is looked for behind what is left out.
+  let onward (_ : Unit) (entries : Dictionary) (_ : String) : Option Unit := if isLeftOut (.dictionary entries) then none else some ()
+  let all := (place.visit onward [((), object)]).filterMap fun (_, one) => match one.reference? with
+    | some key => let own := place.follow one; if isLeftOut own then none else some (key, own)
+    | none => none
+  let numbers : Std.TreeMap (Nat × Nat) Nat (compareLex (compareOn Prod.fst) (compareOn Prod.snd)) :=
+    Std.TreeMap.ofList (all.mapIdx fun i (key, _) => (key, first + i)) _
+  let renamed (object : Object) : Object := object.withReferences fun number generation => match numbers[(number, generation)]? with
+    | some own => .reference own 0
+    | none => .null
+  (renamed object, all.mapIdx fun i (_, own) => (first + i, renamed own))
 
 end Pdf

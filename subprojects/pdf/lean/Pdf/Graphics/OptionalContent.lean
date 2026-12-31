@@ -1,5 +1,6 @@
 import Pdf.Document
 import Pdf.Gen.Graphics
+import Pdf.Reach
 
 /-!
 # Optional content (ISO 32000-2, 8.11)
@@ -175,20 +176,20 @@ inductive Entry where
 
 /-- The list that a configuration has, in its order (0xc64a101d, 0xd22ebcae): a group that is not in it is not shown (0x84ff6406). `isLocked`
 and `isListed` are those of `presented`. -/
-def listed (place : Place) (isLocked isListed : Group → Bool) : (depth : Nat) → List Object → List Entry
-  | 0, _ => []
-  | depth + 1, items => items.filterMap fun item => match place.follow item with
+def listed (place : Place) (limits : Limits) (isLocked isListed : Group → Bool) (items : List Object) : Except Stop (List Entry) :=
+  let step (_ : Unit) (item : Object) : Except Stop (Step Unit Entry) := .ok <| match place.follow item with
     | .array (first :: rest) => match place.follow first with
-      | .string label => some (.list (some (textOf label)) (listed place isLocked isListed depth rest))
-      | _ => some (.list none (listed place isLocked isListed depth (first :: rest)))
-    | .dictionary entries => do
-      let group ← place.identifier? item
-      guard (isListed group)
-      let name := match Gen.OptionalContentGroup.get place entries Gen.OptionalContentGroup.Name with
-        | some (.string bytes) => textOf bytes
-        | _ => ""
-      return .group group name (isLocked group)
-    | _ => none
+      | .string label => .around (rest.map ((), ·)) (.list (some (textOf label)))
+      | _ => .around ((first :: rest).map ((), ·)) (.list none)
+    | .dictionary entries => match (place.identifier? item).filter isListed with
+      | some group =>
+        let name := match Gen.OptionalContentGroup.get place entries Gen.OptionalContentGroup.Name with
+          | some (.string bytes) => textOf bytes
+          | _ => ""
+        .single (.group group name (isLocked group))
+      | none => .nothing
+    | _ => .nothing
+  place.nested limits "lists of groups" .copied step (items.map ((), ·))
 
 /-- The groups that a configuration locks (table 99, 0xa6ee556f). -/
 def locked (place : Place) (properties configuration : Dictionary) : List Group :=
@@ -197,11 +198,11 @@ def locked (place : Place) (properties configuration : Dictionary) : List Group 
 /-- What a user sees of a configuration (table 99, `Order`, `ListMode` and `Locked`): the groups in their order, all of them (0x9f56cfc4) or
 only those that a page has which can be seen just now (0x06e3e8bd, 0x202b2c55), and which of them can't be switched. -/
 def presented (place : Place) (properties configuration : Dictionary) (isOnVisiblePage : Group → Bool) (limits : Limits := {})
-    : List Entry :=
+    : Except Stop (List Entry) :=
   let get := setting? place properties configuration
   let all := match get Gen.OptionalContentConfiguration.Order with | some (.array items) => items | _ => []
   let isListed := if names place (get Gen.OptionalContentConfiguration.ListMode) == ["VisiblePages"] then isOnVisiblePage else fun _ => true
-  listed place (locked place properties configuration).contains isListed limits.depth all
+  listed place limits (locked place properties configuration).contains isListed all
 
 /-- A user switches a group: one that is locked stays as it is (0x046c5040). Scripts and actions can switch that, too (0x26ee7f9e), which
 `switched` does. -/
@@ -222,19 +223,18 @@ def configurations (place : Place) (properties : Dictionary) : List (String × D
       | _ => "", own)
 
 /-- The groups that an object names which makes content optional (8.11.2, 8.11.3): one itself, or those of a membership dictionary, in its
-list and in its expression. -/
-def namedIn (place : Place) (limits : Limits) (object : Object) : List Group :=
-  let rec inExpression : (depth : Nat) → Object → List Group
-    | 0, _ => []
-    | depth + 1, object => match place.follow object with
-      | .array (_ :: operands) => operands.flatMap (inExpression depth)
-      | .dictionary _ => (place.identifier? object).toList
-      | _ => []
+list and in its expression, whose first item is no group but an operator. -/
+def namedIn (place : Place) (object : Object) : List Group :=
   let entries := (place.follow object).entries
   if (place.find? entries "Type").map place.follow == some (.name "OCMD") then
     let own := place.find? entries "OCGs"
     let single := match own.map place.follow with | some (.dictionary _) => (own.bind place.identifier?).toList | _ => groups place own
-    single ++ ((place.find? entries "VE").map (inExpression limits.depth)).getD []
+    -- A group is a dictionary, and nothing is looked for in it.
+    let inExpression := (place.find? entries "VE").toList.flatMap fun object =>
+      (place.visit (fun _ _ _ => none) [((), object)]).filterMap fun (_, one) => match place.follow one with
+        | .dictionary _ => place.identifier? one
+        | _ => none
+    single ++ inExpression
   else (place.identifier? object).toList
 
 /-! ## Whether something is seen (8.11.2, 8.11.3) -/

@@ -1,6 +1,7 @@
 import Pdf.Gen.Constants
 import Pdf.Gen.Data.Structure
 import Pdf.Interchange.Metadata
+import Std.Data.HashMap
 
 /-!
 # What the parts of a document are (ISO 32000-2, 14.7, 14.8.4 to 14.8.6 and annexes L and M)
@@ -43,36 +44,42 @@ def kids : Element → List (Element ⊕ ContentItem) | mk _ _ _ _ kids => kids
 
 end Element
 
-/-- One object of `K` (14.7.2, 0xdf78db3e; 14.7.5.1.1: 0xfb26da04, 0x98aabac7; 14.7.5.1, 0x18aace1c; table 355: 0x0c7942d3, 0x637ee9ed,
+/-- What some objects of `K` are (14.7.2, 0xdf78db3e; 14.7.5.1.1: 0xfb26da04, 0x98aabac7; 14.7.5.1, 0x18aace1c; table 355: 0x0c7942d3, 0x637ee9ed,
 0x9b407c2a): an element, a number, or a dictionary that says which one it is. The page of an item is the one that is said nearest to it
 (tables 355, 357 and 358: 0xbaec12b9, 0x0a35f978, 0x1abf2166, 0x9ee608a0, 0x6d3db87d). -/
-def readKid (place : Place) : (fuel : Nat) → (page : Option (Nat × Nat)) → Object → Option (Element ⊕ ContentItem)
-  | 0, _, _ => none
-  | fuel + 1, page, object => match place.follow object with
-    | .integer n => (Object.integer n).natural?.map fun number => .inr (.sequence page none number)
+def readKids (place : Place) (limits : Limits) (objects : List Object) : Except Stop (List (Element ⊕ ContentItem)) :=
+  let step (page : Option (Nat × Nat)) (object : Object) : Except Stop (Step (Option (Nat × Nat)) (Element ⊕ ContentItem)) := .ok <|
+    match place.follow object with
+    | .integer n => ((Object.integer n).natural?.map fun number => .single (.inr (.sequence page none number))).getD .nothing
     | .dictionary entries =>
       let own := ((place.find? entries "Pg").bind place.identifier?) <|> page
       match nameIn ((place.find? entries "Type").map place.follow) with
       | "MCR" => match (Gen.MarkedContentReference.get place entries Gen.MarkedContentReference.MCID).bind Object.natural? with
         | some number =>
           let of (entry : Entry) : Option (Nat × Nat) := (entry.own? place entries).bind place.identifier?
-          some (.inr (.sequence own (of Gen.MarkedContentReference.Stm) number (of Gen.MarkedContentReference.StmOwn)))
-        | _ => none
-      | "OBJR" => ((place.find? entries "Obj").bind place.identifier?).map fun identifier => .inr (.object own identifier)
+          .single (.inr (.sequence own (of Gen.MarkedContentReference.Stm) number (of Gen.MarkedContentReference.StmOwn)))
+        | _ => .nothing
+      | "OBJR" => (((place.find? entries "Obj").bind place.identifier?).map fun identifier => .single (.inr (.object own identifier))).getD .nothing
       | _ =>
         let kids := match (place.find? entries "K").map place.follow with
           | some (.array items) => items
           | some _ => (place.find? entries "K").toList
           | none => []
-        some
-            (.inl (.mk (place.identifier? object) (nameIn ((place.find? entries "S").map place.follow))
-                ((place.find? entries "NS").bind place.identifier?) entries (kids.filterMap (readKid place fuel own))))
-    | _ => none
+        .around (kids.map (own, ·)) fun kids =>
+          .inl (.mk (place.identifier? object) (nameIn ((place.find? entries "S").map place.follow))
+            ((place.find? entries "NS").bind place.identifier?) entries kids)
+    | _ => .nothing
+  place.nested limits "elements of a structure" .copied step (objects.map (none, ·))
+
+/-- What the maps of roles say of a type, in the namespace of its element or in that of the root: another type, and the namespace that this one is in. -/
+abbrev Roles := Std.HashMap (String × Option (Nat × Nat)) (String × Option (Nat × Nat))
 
 /-- The tree of a document. -/
 structure Tree where
   place : Place
   root : Dictionary
+  roles : Roles := {}
+
   /-- The elements below its root (14.7.2, 0x42d3adce; table 354: 0x6ad7e8aa, 0x8b52b5a4). -/
   elements : List Element
   /-- Whether the document says that it is tagged by the rules of 14.8 (0x6dc48e63), that it has properties of users, and that some tags are
@@ -83,21 +90,32 @@ structure Tree where
 
 end Structure
 
+/-- All maps of roles, that of the root and those of the namespaces (tables 354 and 356: 0x275b589a, 0xfc67312b, 0xab4933d0, 0x24c4f1f8; 14.8.6.2: 0xf354ec6f,
+0x427df1bf). -/
+def Structure.rolesOf (place : Place) (root : Dictionary) : Roles :=
+  let add (space : Option (Nat × Nat)) (entries : Dictionary) (key : String) (all : Roles) : Roles :=
+    ((((place.find? entries key).map place.follow).map Object.entries).getD []).foldl (init := all) fun all (type, value) =>
+      match place.follow value with
+      | .name name => all.insertIfNew (type, space) (name, none)
+      | .array [name, target] => all.insertIfNew (type, space) (nameIn (some (place.follow name)), place.identifier? target)
+      | _ => all
+  place.objects.foldl (init := add none root "RoleMap" {}) fun all identifier object => add (some identifier) object.entries "RoleMapNS" all
+
 /-- Table 29, 0xb4789340. -/
-def File.structure? (file : File) (limits : Limits := {}) : Option Structure.Tree := do
+
+def File.structure? (file : File) (limits : Limits := {}) : Except Stop (Option Structure.Tree) := do
   let place := file.place
-  let root := (place.follow (← place.find? file.catalog "StructTreeRoot")).entries
+  let some object := place.find? file.catalog "StructTreeRoot" | return none
+  let root := (place.follow object).entries
   let own := ((Gen.Catalog.get place file.catalog Gen.Catalog.MarkInfo).map Object.entries).getD []
   let get := Gen.MarkInformation.get place own
   let kids := match (place.find? root "K").map place.follow with
     | some (.array items) => items
     | some _ => (place.find? root "K").toList
     | none => []
-  return { place, root, isTagged := flagOf (get Gen.MarkInformation.Marked)
-           hasUserProperties := flagOf (get Gen.MarkInformation.UserProperties), isDoubtful := flagOf (get Gen.MarkInformation.Suspects)
-           elements := kids.filterMap fun kid => match Structure.readKid place (limits.depth * 10) none kid with
-             | some (.inl element) => some element
-             | _ => none }
+  return some { place, root, roles := Structure.rolesOf place root, isTagged := flagOf (get Gen.MarkInformation.Marked)
+                hasUserProperties := flagOf (get Gen.MarkInformation.UserProperties), isDoubtful := flagOf (get Gen.MarkInformation.Suspects)
+                elements := (← Structure.readKids place limits kids).filterMap fun | .inl element => some element | .inr _ => none }
 
 namespace Structure
 
@@ -202,30 +220,33 @@ def isStandard (space : Space) (type : String) : Bool :=
   | .math => true
   | .other _ => false
 
-/-- The type of an element after the maps of roles (14.7.3: 0x7713e435, 0xa0001fc2, 0x3b8fa123, 0x9d8e8d6c, 0x1fe376e4; 14.8.6.1,
-0xaee07cc7; 14.8.6.2: 0xf354ec6f, 0x427df1bf, 0xf22e2669; 14.8.4.1, 0xae1e901b; tables 354 and 356: 0x275b589a, 0xfc67312b, 0xab4933d0,
-0x24c4f1f8): each step goes from a name to another one, in the same namespace or in another, as long as there is one, and a standard type
-can be mapped, too. A name that comes again ends it. -/
-def Tree.roleFrom (tree : Tree) : (fuel : Nat) → (seen : List (String × Option (Nat × Nat))) → (type : String) →
-    (space : Option (Nat × Nat)) → String × Space
-  | 0, _, type, space => (type, tree.spaceOf space)
-  | fuel + 1, seen, type, space =>
-    let place := tree.place
-    let map := match space with
-      | none => (((place.find? tree.root "RoleMap").map place.follow).map Object.entries).getD []
-      | some identifier =>
-        (((place.find? ((place.objects[identifier]?.map Object.entries).getD []) "RoleMapNS").map place.follow).map Object.entries).getD []
-    let next : Option (String × Option (Nat × Nat)) := match (place.find? map type).map place.follow with
-      | some (.name name) => some (name, none)
-      | some (.array [name, target]) => some (nameIn (some (place.follow name)), place.identifier? target)
-      | _ => none
-    match next with
-    | some (name, target) => if seen.contains (name, target) then (type, tree.spaceOf space)
-      else tree.roleFrom fuel ((name, target) :: seen) name target
-    | none => (type, tree.spaceOf space)
+theorem Roles.size_erase_lt {left : Roles} {one : String × Option (Nat × Nat)} (is : left.contains one = true) :
+    (left.erase one).size < left.size := by
+  have some : 0 < left.size := by
+    rcases Nat.eq_zero_or_pos left.size with none | some
+    · have empty : left.isEmpty = true := by rw [Std.HashMap.isEmpty_eq_size_eq_zero]; simp [none]
+      rw [Std.HashMap.contains_of_isEmpty empty] at is
+      contradiction
+    · exact some
+  rw [Std.HashMap.size_erase, ite_eq_left (Std.HashMap.contains_iff_mem.mp is)]
+  omega
 
+/-- The type of an element after the maps of roles (14.7.3: 0x7713e435, 0xa0001fc2, 0x3b8fa123, 0x9d8e8d6c, 0x1fe376e4; 14.8.6.1,
+0xaee07cc7; 14.8.6.2, 0xf22e2669; 14.8.4.1, 0xae1e901b): one that is mapped always is, also if it is a standard one. From then on each step goes from a name to
+another one, in the same namespace or in another, up to a standard type or one that was there before (14.7.3, remark 2: 0xc09cd50c). -/
 def Tree.role (tree : Tree) (element : Element) : String × Space :=
-  tree.roleFrom 100 [(element.type, element.namespace')] element.type element.namespace'
+  let (type, space) := go tree.roles (element.type, element.namespace')
+  (type, tree.spaceOf space)
+where
+  /-- `left` has the steps that were not taken yet. -/
+  go (left : Roles) (one : String × Option (Nat × Nat)) : String × Option (Nat × Nat) :=
+    if is : left.contains one then
+      have := Roles.size_erase_lt is
+      match left[one]? with
+      | some next => if isStandard (tree.spaceOf next.2) next.1 then next else go (left.erase one) next
+      | none => one
+    else one
+  termination_by left.size
 
 /-- How an element stands on a page: a type that can be a part of a line is that inside of a block, and a block elsewhere, and others are
 always blocks (14.8.4.1: 0x0b931d13, 0x3704476f, 0xff8760b6). -/
@@ -250,13 +271,21 @@ def levelOf (type : String) (above : List String) : Level :=
   else if .grouping ∈ levels then .grouping
   else .inner
 
-/-- The elements in an element for who makes another document of it (table 365: 0x07b9f7fa, 0x6ce02ddd): a `NonStruct` says nothing, so its
-kids stand in its place. -/
-def Tree.exported (tree : Tree) : (fuel : Nat) → List (Element ⊕ ContentItem) → List (Element ⊕ ContentItem)
-  | 0, _ | _, [] => []
-  | fuel + 1, .inl kid :: rest => (if (tree.role kid).1 == "NonStruct" then tree.exported fuel kid.kids else [.inl kid])
-      ++ tree.exported fuel rest
-  | fuel + 1, item :: rest => item :: tree.exported fuel rest
+mutual
+
+/-- What an element is for who makes another document of it (table 365: 0x07b9f7fa, 0x6ce02ddd): a `NonStruct` says nothing, so its kids stand in its place. -/
+def Tree.exportedAs (tree : Tree) : Element → List (Element ⊕ ContentItem)
+  | .mk identifier type space entries kids =>
+    let self := Element.mk identifier type space entries kids
+    if (tree.role self).1 == "NonStruct" then tree.exported kids else [.inl self]
+
+/-- The same for what is in one. -/
+def Tree.exported (tree : Tree) : List (Element ⊕ ContentItem) → List (Element ⊕ ContentItem)
+  | [] => []
+  | .inl kid :: rest => tree.exportedAs kid ++ tree.exported rest
+  | .inr item :: rest => .inr item :: tree.exported rest
+
+end
 
 /-! ## Which element can be in which (14.8.4.2, annex L) -/
 

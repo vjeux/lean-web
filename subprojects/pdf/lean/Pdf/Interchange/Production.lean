@@ -153,31 +153,24 @@ def TrapNetwork.read? (place : Place) (annotation : Annotation) (form : Dictiona
 
 /-- The objects of a page that a trap network depends on (table 403, 0xee01425d): its contents, all resources but the procedure sets, those
 of its forms, and the dictionaries for pictures from elsewhere. -/
-def objectsOf (place : Place) : (fuel : Nat) → (resources : Dictionary) → List (Nat × Nat)
-  | 0, _ => []
-  | fuel + 1, resources =>
-    let of (object : Object) : List (Nat × Nat) := (place.identifier? object).toList
-    resources.flatMap fun (kind, value) =>
-      if kind == "ProcSet" then []
-      else match place.follow value with
-        | .dictionary all => all.flatMap fun (_, object) =>
-          let entries := (place.follow object).entries
-          let inner := (((place.find? entries "Resources").map place.follow).map Object.entries).getD []
-          let picture := match (((place.find? entries "OPI").map place.follow).map Object.entries).getD [] with
-            | (_, own) :: _ => of own
-            | [] => []
-          of object ++ if kind == "XObject" then picture ++ objectsOf place fuel inner else []
-        | _ => of value
+def objectsOf (place : Place) (page : Dictionary) : List (Nat × Nat) :=
+  let of (object : Object) : List (Nat × Nat) := (place.identifier? object).toList
+  let contents := match place.find? page "Contents" with
+    | some own => match place.follow own with | .array items => items.flatMap of | _ => of own
+    | none => []
+  let resources := ((Gen.Page.Resources.find? place page).map place.allResources).getD []
+  contents ++ resources.flatMap fun (category, object) =>
+    if category == "ProcSet" then []
+    else
+      let pictures := if category == "XObject" then (place.find? (place.follow object).entries "OPI").map place.follow else none
+      of object ++ ((pictures.map Object.entries).getD []).flatMap fun (_, own) => of own
 
 /-- Whether traps still belong to their page (0x99b0529b, 0x50219bfb; table 403: 0x2d5eb312, 0xf2343391): by the date, or by the objects of
 the page in any order and the states of its other annotations. -/
 def TrapNetwork.isCurrent (network : TrapNetwork) (place : Place) (page : Dictionary) (modified : Option Date)
-    (annotations : List Annotation) (limits : Limits) : Bool := match network.objects with
+    (annotations : List Annotation) : Bool := match network.objects with
   | some objects =>
-    let contents := match place.find? page "Contents" with
-      | some own => match place.follow own with | .array items => items.filterMap place.identifier? | _ => (place.identifier? own).toList
-      | none => []
-    let now := contents ++ objectsOf place limits.depth ((((place.find? page "Resources").map place.follow).map Object.entries).getD [])
+    let now := objectsOf place page
     let states := (annotations.filter (·.type != "TrapNet")).map fun one => match (place.find? one.entries "AS").map place.follow with
       | some (.name name) => some name
       | _ => none

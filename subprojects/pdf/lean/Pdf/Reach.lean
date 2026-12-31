@@ -161,4 +161,22 @@ where
       have := object.size_of_onward onward kind
       simp only [List.map_cons, List.map_append, Object.sizeOfItems, Object.sizeOfItems_append]; omega
 
+/-! ## Resources (7.8.3) -/
+
+/-- What stands on the way from a page or a form to its resources. -/
+inductive ResourcePart where
+  | resources
+  | category (name : String)
+  | one (category : String)
+
+/-- All resources that a dictionary of them has, each with its category, and those that the forms, patterns and fonts among them have themselves (7.8.3), each once. -/
+def Place.allResources (place : Place) (resources : Object) : List (String × Object) :=
+  let onward (part : ResourcePart) (_ : Dictionary) (key : String) : Option ResourcePart := match part with
+    | .resources => some (.category key)
+    | .category name => some (.one name)
+    | .one _ => if key == "Resources" then some .resources else none
+  (place.visit onward [(.resources, resources)]).filterMap fun
+    | (.one category, object) => some (category, object)
+    | _ => none
+
 end Pdf

@@ -368,7 +368,7 @@ def renditions_find_their_players : Bool :=
   let clip (type : String) (more : Dictionary := []) : Object := .dictionary ([("S", name "MCD"), ("CT", text type),
     ("D", .dictionary [("Type", name "Filespec"), ("F", text "a")])] ++ more)
   let plays (own : Option Object) (parameters : Dictionary := []) : Bool :=
-    Media.isPlayable place system { name := "", clip := own, parameters, screen := [] }
+    (Media.isPlayable place system { name := "", clip := own, parameters, screen := [] }).toOption == some true
   let players (key : String) (all : List Object) : Dictionary := [("PL", .dictionary [(key, .array all)])]
   let form : Object := .dictionary [("S", name "MCD"), ("D", .stream [("Type", name "XObject"), ("Subtype", name "Form"),
     ("BBox", integers [0, 0, 1, 1])] .empty)]
@@ -489,7 +489,7 @@ def groups_are_listed_for_a_user : Bool :=
       ("D", .dictionary ([("Order", .array [.reference 10 0, .reference 11 0]), ("Locked", .array [.reference 11 0])] ++ more))])]
     [("Resources", .dictionary [("Properties", .dictionary [("P", .reference 11 0)])])] [group "a", group "b"]
   let shown (more : Dictionary) := (file more).bind fun file => (file.pages.toOption).map fun pages =>
-    (file.optionalContentPanel (pages.take 1)).filterMap fun
+    ((file.optionalContentPanel (pages.take 1)).toOption.getD []).filterMap fun
       | .group _ label isLocked => some (label, isLocked)
       | .list .. => none
   let switched := (file []).bind fun file => (OptionalContent.properties? file.place file.catalog).map fun properties =>
@@ -519,7 +519,7 @@ def annotations_are_visited_in_order : Bool :=
           .dictionary [("Type", name "OBJR"), ("Obj", .reference 10 0), ("Pg", .reference 3 0)],
           .dictionary [("S", name "Annot"), ("K", .dictionary [("Type", name "OBJR"), ("Obj", .reference 11 0), ("Pg", .reference 3 0)])]])])]]
     let page ← (← file.pages.toOption).head?
-    return (page.annotationsInTabOrder file).filterMap fun one => one.identifier.map (·.1)
+    return (← (page.annotationsInTabOrder file).toOption).filterMap fun one => one.identifier.map (·.1)
   let fromRight : Dictionary := [("ViewerPreferences", .dictionary [("Direction", name "R2L")])]
   order "R" == some [10, 11, 12] && order "C" == some [10, 12, 11] && order "A" == some [12, 11, 10] && order "W" == some [12, 10, 11]
     && order "R" [] fromRight == some [11, 10, 12]
@@ -554,8 +554,8 @@ def integers_below_zero_name_nothing : Bool :=
   let minus : Object := .integer (-1)
   let article (thread : Object) := (Action.articleOf? place [{ information := [("Title", text "a")], beads := [] }] thread).isSome
   let target (page annotation : Object) : Option (Option Nat × Option Nat) :=
-    match Action.targetPath place 9 (some (.dictionary [("R", name "C"), ("P", page), ("A", annotation)])) with
-    | .attached page annotation _ => some (page.getLeft?, annotation.getLeft?)
+    match Action.targetPath place (some (.dictionary [("R", name "C"), ("P", page), ("A", annotation)])) with
+    | .ok (.attached page annotation _) => some (page.getLeft?, annotation.getLeft?)
     | _ => none
   let view (own : Object) (default : Option Object) : Option String :=
     match Model.Model.read? place {} (.stream ([("Type", name "3D"), ("Subtype", name "U3D"), ("VA", .array [.dictionary [("IN", text "one"), ("XN", text "one")],

@@ -86,8 +86,9 @@ def ofElement (tree : Structure.Tree) (element : Structure.Element) (above : Lis
   .obj (own ++ table ++ list ++ field ++ artifact ++ ofUser)
 
 def structure' (file : File) : Json := match file.structure? limits with
-  | none => .null
-  | some tree => .obj [("tagged", .bool tree.isTagged), ("doubtful", .bool tree.isDoubtful),
+  | .error stop => ofStop stop
+  | .ok none => .null
+  | .ok (some tree) => .obj [("tagged", .bool tree.isTagged), ("doubtful", .bool tree.isDoubtful),
     ("elements", .arr (tree.all.map fun (element, above) => ofElement tree element above)),
     ("problems", .arr (tree.problems.map fun (element, why) => .obj [("type", .str element.type), ("wrong", words why)])),
     ("objects", .arr (tree.objectsInOrder.map fun (number, _) => .num number))]
@@ -103,7 +104,7 @@ def ofFile (place : Place) (file : FileSpecification) : Json :=
 def annotations (file : File) (page : Page) : Json :=
   let place := page.place file
   let all := page.annotations file
-  .arr ((page.annotationsInTabOrder file limits).map fun one => .obj [("type", .str one.type), ("known", .bool one.isKnown),
+  orStop .arr <| (page.annotationsInTabOrder file limits).map (·.map fun one => .obj [("type", .str one.type), ("known", .bool one.isKnown),
     ("markup", .bool one.isMarkup),
     ("area", ofRectangle one.area), ("contents", .str (one.contents place)), ("author", .str (one.author place)),
       ("intent", .str (one.intent place)),

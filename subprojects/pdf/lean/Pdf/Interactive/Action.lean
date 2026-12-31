@@ -1,4 +1,5 @@
 import Pdf.Interactive.Annotation
+import Pdf.Reach
 
 /-!
 # Actions (ISO 32000-2, 12.6)
@@ -87,21 +88,17 @@ def longText? (place : Place) (object : Option Object) (limits : Limits) : Excep
   | _ => .ok none
 
 /-- `T` of table 204 and 205. -/
-def targetPath (place : Place) : (depth : Nat) → Option Object → TargetPath
-  | 0, _ => .here
-  | depth + 1, object => match object.map place.follow with
-    | some (.dictionary entries) =>
-      let get := Gen.Target.get place entries
-      let rest := targetPath place depth (get Gen.Target.T)
-      match get Gen.Target.R, get Gen.Target.N, get Gen.Target.P, get Gen.Target.A with
-      | some (.name "P"), _, _, _ => .parent rest
-      | some (.name "C"), some (.string name), _, _ => .embedded name rest
-      | some (.name "C"), _, some page, some annotation =>
-        let page := match page.natural? with | some n => .inl n | none => .inr page
-        let annotation := match annotation.natural? with | some n => .inl n | none => .inr ((textOf? (some annotation)).getD "")
-        .attached page annotation rest
-      | _, _, _, _ => .here
-    | _ => .here
+def targetPath (place : Place) (object : Option Object) : Except Fault TargetPath := do
+  return (← place.chain (fun _ => some "T") object).foldr (init := .here) fun one rest =>
+    let get := Gen.Target.get place (place.follow one).entries
+    match get Gen.Target.R, get Gen.Target.N, get Gen.Target.P, get Gen.Target.A with
+    | some (.name "P"), _, _, _ => .parent rest
+    | some (.name "C"), some (.string name), _, _ => .embedded name rest
+    | some (.name "C"), _, some page, some annotation =>
+      let page := match page.natural? with | some n => .inl n | none => .inr page
+      let annotation := match annotation.natural? with | some n => .inl n | none => .inr ((textOf? (some annotation)).getD "")
+      .attached page annotation rest
+    | _, _, _, _ => .here
 
 /-- The groups of a `State` array, each with the last name before it. -/
 def statesOf (place : Place) : List Object → (name : String) → List (Group × Option Bool)
@@ -133,6 +130,7 @@ def read (place : Place) (entries : Dictionary) (limits : Limits := {}) : Except
     | "Rendition" => longText? place (Gen.RenditionAction.get place entries Gen.RenditionAction.JS) limits
     | "JavaScript" => longText? place (Gen.EcmaScriptAction.get place entries Gen.EcmaScriptAction.JS) limits
     | _ => pure none
+  let path : TargetPath ← if type == "GoToE" then targetPath place (Gen.EmbeddedGoToAction.get place entries Gen.EmbeddedGoToAction.T) else pure .here
   return match type with
   | "GoTo" => match place.find? entries "SD", place.find? entries "D" with
     | some goal, _ => .goTo goal true
@@ -144,8 +142,7 @@ def read (place : Place) (entries : Dictionary) (limits : Limits := {}) : Except
     | _, _, _ => .unknown type
   | "GoToE" => match place.find? entries "D" with
     | some goal =>
-      .goToEmbedded (file Gen.EmbeddedGoToAction.F Gen.EmbeddedGoToAction) goal
-          (targetPath place limits.depth (Gen.EmbeddedGoToAction.get place entries Gen.EmbeddedGoToAction.T))
+      .goToEmbedded (file Gen.EmbeddedGoToAction.F Gen.EmbeddedGoToAction) goal path
         (window Gen.EmbeddedGoToAction.NewWindow Gen.EmbeddedGoToAction)
     | none => .unknown type
   | "GoToDp" => match place.find? entries "Dp" with | some part => .goToPart part | none => .unknown type

@@ -1,4 +1,5 @@
 import Pdf.Interactive.Action
+import Pdf.Reach
 
 /-!
 # What a file says of itself and of its parts (ISO 32000-2, 14.2 to 14.5, 14.12 and 14.13)
@@ -100,10 +101,9 @@ inductive DocumentPart where
 
 namespace DocumentPart
 
-/-- A part and those below it, as deep as `fuel` says. `indexOf` gives the index of a page. -/
-def readFrom (place : Place) (indexOf : Nat × Nat → Option Nat) : (fuel : Nat) → Object → Option DocumentPart
-  | 0, _ => none
-  | fuel + 1, object => match place.follow object with
+/-- A part and those below it. `indexOf` gives the index of a page. -/
+def readFrom (place : Place) (limits : Limits) (indexOf : Nat × Nat → Option Nat) (root : Object) : Except Stop (Option DocumentPart) := do
+  let step (_ : Unit) (object : Object) : Except Stop (Step Unit DocumentPart) := .ok <| match place.follow object with
     | .dictionary entries =>
       let get := Gen.DocumentPart.get place entries
       let page (key : String) : Option Nat := ((place.find? entries key).bind place.identifier?).bind indexOf
@@ -111,10 +111,10 @@ def readFrom (place : Place) (indexOf : Nat × Nat → Option Nat) : (fuel : Nat
       let kids := match get Gen.DocumentPart.DParts with
         | some (.array rows) => rows.flatMap fun row => match place.follow row with | .array items => items | _ => []
         | _ => []
-      some (.mk (place.identifier? object) (first.map fun first =>
-        (first, (page "End").getD first)) (((get Gen.DocumentPart.DPM).map Object.entries).getD []) (place.associatedFiles entries)
-            (kids.filterMap (readFrom place indexOf fuel)))
-    | _ => none
+      .around (kids.map ((), ·)) <| .mk (place.identifier? object) (first.map fun first => (first, (page "End").getD first))
+        (((get Gen.DocumentPart.DPM).map Object.entries).getD []) (place.associatedFiles entries)
+    | _ => .nothing
+  return (← place.nested limits "parts of a document" .copied step [((), root)]).head?
 
 /-- All parts with how deep they are, those of a part behind it. -/
 def all (depth : Nat := 0) : DocumentPart → List (Nat × DocumentPart)
@@ -134,12 +134,12 @@ end DocumentPart
 
 /-- The parts of a document, the names of their levels, and the level at which each part is a document of its own (table 408: 0xbeb03ff6,
 0xc82bd5c9). -/
-def File.parts? (file : File) (limits : Limits := {}) : Except Fault (Option (DocumentPart × List String × Option Nat)) := do
+def File.parts? (file : File) (limits : Limits := {}) : Except Stop (Option (DocumentPart × List String × Option Nat)) := do
   let pages ← file.pages
   let root := ((file.place.find? file.catalog "DPartRoot").map fun object => (file.place.follow object).entries).getD []
   let get := Gen.DocumentPartRoot.get file.place root
-  let first := (file.place.find? root "DPartRootNode").bind (DocumentPart.readFrom file.place (fun identifier =>
-    pages.findIdx? (·.identifier = identifier)) limits.depth)
+  let indexOf (identifier : Nat × Nat) : Option Nat := pages.findIdx? (·.identifier = identifier)
+  let first := (← (file.place.find? root "DPartRootNode").mapM (DocumentPart.readFrom file.place limits indexOf)).join
   let names := match get Gen.DocumentPartRoot.NodeNameList with
     | some (.array items) => items.map fun item => nameIn (some (file.place.follow item))
     | _ => []
@@ -148,7 +148,7 @@ def File.parts? (file : File) (limits : Limits := {}) : Except Fault (Option (Do
 /-- What a document whose parts are wrong has: pages that are in no part or in several, or not in the order of the document, a page that
 names another part than the one it is in (14.12.3, 0x19814823), a part that does not name the one above it (table 409: 0xc1168dc1,
 0xf44369fe), and a list without parts (0x2dec6719). -/
-def File.partProblems (file : File) (limits : Limits := {}) : Except Fault (List String) := do
+def File.partProblems (file : File) (limits : Limits := {}) : Except Stop (List String) := do
   match ← file.parts? limits with
   | none => return []
   | some (root, _, _) =>
@@ -171,15 +171,14 @@ def File.partProblems (file : File) (limits : Limits := {}) : Except Fault (List
     return order ++ named ++ above
 
 /-- Whether an object can stand in the metadata of a part (14.12.4.2: 0x5ac7a1fc, 0xd65ea64d, 0x59a0c3f5, 0x1582abc7; table 408,
-0xba382c43): only strings, names that are UTF-8, numbers, answers, arrays and dictionaries, whose keys are name tokens of XML. -/
-def Place.isPartMetadata (place : Place) : (fuel : Nat) → Object → Bool
-  | 0, _ => false
-  | fuel + 1, object => match place.follow object with
-    | .string _ | .boolean _ | .integer _ | .real _ => true
+0xba382c43), with all that it leads to: only strings, names that are UTF-8, numbers, answers, arrays and dictionaries, whose keys are name tokens of XML. -/
+def Place.isPartMetadata (place : Place) (object : Object) : Bool :=
+  (place.visit (fun _ _ _ => some ()) [((), object)]).all fun (_, one) => match place.follow one with
+    | .string _ | .boolean _ | .integer _ | .real _ | .array _ => true
     | .name name => isText name
-    | .array items => items.all (place.isPartMetadata fuel)
-    | .dictionary entries => entries.all fun (key, value) => isNameToken key && place.isPartMetadata fuel value
+    | .dictionary entries => entries.all fun (key, _) => isNameToken key
     | _ => false
+
 where
   isText (name : String) : Bool := (String.fromUTF8? ⟨(name.toList.map fun c => c.toNat.toUInt8).toArray⟩).isSome
   /-- `Nmtoken` of XML 1.0. -/

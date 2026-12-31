@@ -40,14 +40,44 @@ def answers? (annotation : Annotation) (place : Place) : Option ((Nat × Nat) ×
 inductive Comment where
   | mk (annotation : Annotation) (answers : List Comment)
 
-/-- The answers to an annotation, each with its own (12.5.6.3, 0xd2201754). -/
-def answersTo (place : Place) (all : List Annotation) : (fuel : Nat) → (identifier : Option (Nat × Nat)) → List Comment
-  | 0, _ | _, none => []
-  | fuel + 1, some identifier => (all.filter fun one => answers? one place == some (identifier, false)).map
-      fun one => .mk one (answersTo place all fuel one.identifier)
+def Comment.answers : Comment → List Comment | .mk _ answers => answers
 
+theorem fewer_without {all : List Annotation} {one : Annotation} (isThere : one ∈ all) :
+    (all.filter fun other => decide (other.identifier ≠ one.identifier)).length < all.length :=
+  List.length_filter_lt_length_iff_exists.mpr ⟨one, isThere, by simp⟩
+
+/-- An annotation with its answers, each with its own (12.5.6.3, 0xd2201754). `left` has the annotations that are in none of those around it, so one that answers itself in a
+circle is there once. -/
+def withAnswers (place : Place) (left : List Annotation) (one : Annotation) : Comment :=
+  let isAnswer (other : Annotation) : Bool := one.identifier.isSome && answers? other place == one.identifier.map (·, false)
+  .mk one ((left.filter isAnswer).attach.map fun other =>
+    withAnswers place (left.filter fun item => decide (item.identifier ≠ other.1.identifier)) other.1)
+termination_by left.length
+decreasing_by exact fewer_without (List.mem_filter.mp other.2).1
+
+mutual
+
+/-- The annotations that are in a comment, by their numbers. -/
+def Comment.identifiers : Comment → List (Option (Nat × Nat))
+  | .mk annotation answers => annotation.identifier :: Comment.identifiersOf answers
+
+def Comment.identifiersOf : List Comment → List (Option (Nat × Nat))
+  | [] => []
+  | one :: rest => one.identifiers ++ Comment.identifiersOf rest
+
+end
+
+/-- The comments of a page, each with its answers. One that answers an annotation which isn't there stands by itself, and where some only answer each other in a circle
+the first of them begins it. What is one group with another annotation is shown with that (`groupOf`). -/
 def threads (place : Place) (all : List Annotation) : List Comment :=
-  (all.filter fun one => one.isMarkup && (answers? one place).isNone).map fun one => .mk one (answersTo place all all.length one.identifier)
+  let thread (one : Annotation) : Comment := withAnswers place (all.filter fun other => decide (other.identifier ≠ one.identifier)) one
+  let isFirst (one : Annotation) : Bool := (answers? one place).all fun (identifier, _) => !all.any (·.identifier = some identifier)
+  let (first, others) := (all.filter (·.isMarkup)).partition isFirst
+  let own := first.map thread
+  let inCircles := (others.filter fun one => (answers? one place).any (!·.2)).foldl (init := (([] : List Comment), Comment.identifiersOf own))
+    fun (done, shown) one =>
+      if shown.contains one.identifier then (done, shown) else let own := thread one; (own :: done, own.identifiers ++ shown)
+  own ++ inCircles.1.reverse
 
 /-- The annotations that are one group with this one, its first one in front (12.5.6.2: 0x0c33dcca, 0x6b78f453): what a user does to one of
 them is done to all. -/
@@ -69,14 +99,13 @@ def ofGroup? (place : Place) (all : List Annotation) (annotation : Annotation) (
 answers to it (0x2609d5e1, 0x36f1bc26, 0x4610f4ad, 0x3049c4cb; table 175, 0xf2878d3e). -/
 def stateFor (place : Place) (all : List Annotation) (annotation : Annotation) (user model : String) : String :=
   let default := if model == "Marked" then "Unmarked" else "None"
-  let rec said : (fuel : Nat) → Option (Nat × Nat) → List String
-    | 0, _ | _, none => []
-    | fuel + 1, some identifier =>
-      (all.filter fun one => answers? one place == some (identifier, false) && one.type == "Text" && author one place == user).flatMap
-          fun one =>
-        let own := if (textOf? (one.value? place "StateModel")) == some model then (textOf? (one.value? place "State")).toList else []
-        own ++ said fuel one.identifier
-  (said all.length annotation.identifier).getLast?.getD default
+  let ofUser := all.filter fun one => one.type == "Text" && author one place == user && decide (one.identifier ≠ annotation.identifier)
+  (said (withAnswers place ofUser annotation).answers).getLast?.getD default
+where
+  said : List Comment → List String
+    | [] => []
+    | .mk one answers :: rest =>
+      (if (textOf? (one.value? place "StateModel")) == some model then (textOf? (one.value? place "State")).toList else []) ++ said answers ++ said rest
 
 /-- spec 070 FR16: the states of table 174 are those of two models. -/
 theorem states_are_those_of_the_table : Gen.annotationStates.all (fun one => one.model == "Marked" || one.model == "Review") = true :=

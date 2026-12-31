@@ -56,13 +56,13 @@ def renditions_and_models_are_read : Bool :=
   let renditions := do
     let file ← file? [("Names", dict [("Renditions", dict [("Names", .array [txt "main", rendition])])])] [] []
     (← file.renditions.toOption)
-  let chosenOne := Media.chosen place system (fun _ => true) 10 [rendition]
+  let chosenOne := (Media.chosen place {} system (fun _ => true) [rendition]).toOption.join
   let criteria := match rendition with | .dictionary e => meetsCriteria place system e | _ => false
   let mcd := dict [("Type", name "MediaClip"), ("S", name "MCD"), ("D", dict [("Type", name "Filespec"), ("F", txt "clip.bin")]),
     ("P", dict [("Type", name "MediaPermissions"), ("TF", txt "TEMPEXTRACT")])]
   let mcs := dict [("Type", name "MediaClip"), ("S", name "MCS"), ("MH", dict [("B", dict [("S", name "T"),
     ("T", dict [("S", name "S"), ("V", .integer 2)])])]), ("D", mcd)]
-  let clip := Media.clip? place 5 false false mcs
+  let clip := (Media.clip? place mcs).toOption.join
   let span := clip.map fun c =>
     let timeline : Timeline := { duration := some 10 }
     Clip.span c timeline
