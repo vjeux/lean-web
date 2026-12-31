@@ -1,0 +1,22 @@
+[package]
+name = "compression-source"
+description = "Which functions of the encoders and decoders in the browsers do what no standard says, read from their sources (spec 062 FR17, spec 004 FR25)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+# What `cargo xtask coverage` gives to `compression-source coverage` (spec 004 FR25).
+[package.metadata.coverage]
+inputs = ["chromium-compression", "chromium-zstd", "firefox-compression", "ubuntu-zlib", "webkit-compression"]
+reads = ["zig"]
+words = { "*" = ["show", "<text>", "<units>", "<inputs>"] }
+
+[dependencies]
+anyhow.workspace = true
+processors.workspace = true
+units = { path = "../../../../crates/units" }
+
+[lints]
+workspace = true

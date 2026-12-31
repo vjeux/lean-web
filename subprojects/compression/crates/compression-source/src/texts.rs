@@ -1,0 +1,454 @@
+//! What of each source a browser runs, and with which calls it begins (spec 062 FR17).
+
+use crate::compile::{Library, OfC, OfRust};
+
+/// A library that a browser has, and the names with which its calls begin.
+pub struct Used {
+    pub library: Library,
+    /// By the end of what a linker calls them: Rust has a number of the crate before it.
+    pub starts: &'static [&'static str],
+    /// What it calls that is in none of its files here: functions of C's library by their names, and what is Rust's own by a part of it that they are in.
+    pub others: &'static [&'static str],
+}
+
+pub struct Text {
+    /// Its name in `external.toml`.
+    pub name: &'static str,
+    /// The browser's own files between a stream of the web and the encoder: there every function counts, for the headers that a compiler would need are not here.
+    pub own: &'static [&'static str],
+    pub used: &'static [Used],
+    /// Files of which a standard says what they do, by the beginnings of their paths: the decoders and the checksums. How they do otherwise is in `docs/disagreements.md`.
+    pub of_a_standard: &'static [&'static str],
+    /// What does not count though the code of the browser comes to it: functions by their names, or all of a file, each group with why.
+    pub closed: &'static [(&'static str, &'static [&'static str])],
+    /// Functions of a decoder that do something which its standard does not say, and that the library follows, each with its file.
+    pub followed: &'static [(&'static str, &'static [&'static str])],
+}
+
+/// Why something does not count that the code of a browser comes to (`units::scope`): its settings never do.
+const OF_ANOTHER_LEVEL: &str = "nothing that a browser or Node does reaches it: it is for another level";
+const OF_ANOTHER_QUALITY: &str = "nothing that a browser or Node does reaches it: it is for another quality";
+const OF_A_STRATEGY: &str =
+    "nothing that a browser or Node does reaches it: it is for a strategy that nobody asks for";
+const OF_A_FLUSH: &str = "nothing that a browser or Node does reaches it: nobody asks for a flush or for metadata between two pieces";
+const OF_A_DICTIONARY: &str =
+    "nothing that a browser or Node does reaches it: nobody gives a shared dictionary";
+const OF_BASE64: &str =
+    "nothing that a browser or Node does reaches it: the mode for texts with base64 is off";
+const OF_A_HEADER: &str = "nothing that a browser or Node does reaches it: nobody gives a header for gzip";
+const FOR_DEBUGGING: &str =
+    "nothing that a browser or Node does reaches it: it does something only in a build for debugging";
+const ITS_OWN_WORDS: &str =
+    "nothing that a browser or Node does reaches it: the browser has words of its own for an error";
+
+/// Or it does nothing that a program could see (spec 062 DEC-8).
+const MEMORY: &str = "spec 062 DEC-8: it takes memory, looks into it or gives it back";
+const A_PROCESSOR: &str =
+    "spec 062 DEC-8: it gives what another function here gives, on some processors faster";
+
+/// Or the standard has it.
+const THE_STREAMS: &str = "in compression: the object with its two streams";
+
+/// The files of zlib that its compressor is in.
+const OF_ZLIB: [&str; 5] = ["deflate.c", "trees.c", "adler32.c", "crc32.c", "zutil.c"];
+
+/// What Zstandard's reference decoder lets through (`Compression/Zstd/Loose.lean`, `Wrapped.lean`), and how far its buffer reaches (`History`).
+const LOOSE: &[(&str, &[&str])] = &[
+    (
+        "common/bitstream.h",
+        &[
+            "BIT_initDStream",
+            "BIT_lookBits",
+            "BIT_lookBitsFast",
+            "BIT_skipBits",
+            "BIT_reloadDStream_internal",
+            "BIT_reloadDStreamFast",
+            "BIT_reloadDStream",
+            "BIT_endOfDStream",
+        ],
+    ),
+    ("common/entropy_common.c", &["FSE_readNCount_body"]),
+    (
+        "decompress/huf_decompress.c",
+        &[
+            "HUF_initFastDStream",
+            "HUF_DecompressFastArgs_init",
+            "HUF_initRemainingDStream",
+            "HUF_decodeSymbolX1",
+            "HUF_decodeStreamX1",
+            "HUF_decompress1X1_usingDTable_internal_body",
+            "HUF_decompress4X1_usingDTable_internal_body",
+            "HUF_decompress4X1_usingDTable_internal_fast_c_loop",
+            "HUF_decompress4X1_usingDTable_internal_fast",
+            "HUF_decodeSymbolX2",
+            "HUF_decodeLastSymbolX2",
+            "HUF_decodeStreamX2",
+            "HUF_decompress1X2_usingDTable_internal_body",
+            "HUF_decompress4X2_usingDTable_internal_body",
+            "HUF_decompress4X2_usingDTable_internal_fast_c_loop",
+            "HUF_decompress4X2_usingDTable_internal_fast",
+            "algoTime",
+            "HUF_selectDecoder",
+        ],
+    ),
+    ("decompress/zstd_decompress_block.c", &["ZSTD_checkContinuity"]),
+];
+
+/// What an encoder of zlib does that no stream of the web asks for.
+const STRATEGIES: (&str, &[&str]) = (OF_A_STRATEGY, &["deflate_rle", "deflate_huff"]);
+const FLUSHES: (&str, &[&str]) = (OF_A_FLUSH, &["_tr_align"]);
+
+pub const TEXTS: &[Text] = &[
+    Text {
+        name: "chromium-compression",
+        own: &[
+            "compression_format.cc",
+            "compression_stream.cc",
+            "decompression_stream.cc",
+            "deflate_transformer.cc",
+            "inflate_transformer.cc",
+        ],
+        used: &[Used {
+            library: Library::C(OfC {
+                folder: "",
+                files: &OF_ZLIB,
+                // As `BUILD.gn` has it for Linux on x86-64, but for those of the checksums, for which it has a second function with the same result.
+                defines: &[
+                    "ZLIB_IMPLEMENTATION",
+                    "DEFLATE_CHUNK_WRITE_64LE",
+                    "DEFLATE_COMPARE256_64LE",
+                    "DEFLATE_SLIDE_HASH_SSE2",
+                ],
+                includes: &[""],
+                moved: &[("insert_string.h", "contrib/optimizations/insert_string.h")],
+            }),
+            starts: &["Cr_z_deflateInit2_", "Cr_z_deflate", "Cr_z_deflateEnd"],
+            others: &["malloc", "free"],
+        }],
+        of_a_standard: &["adler32.c", "crc32.c", "crc32.h"],
+        closed: &[
+            (OF_ANOTHER_LEVEL, &["deflate_stored", "deflate_fast"]),
+            STRATEGIES,
+            FLUSHES,
+            (
+                MEMORY,
+                &[
+                    "CompressionStream::Trace",
+                    "DecompressionStream::Trace",
+                    "DeflateTransformer::Trace",
+                    "DeflateTransformer::~DeflateTransformer",
+                    "InflateTransformer::Trace",
+                    "InflateTransformer::~InflateTransformer",
+                    "deflateEnd",
+                    "zcalloc (3)",
+                    "zcfree (3)",
+                ],
+            ),
+            (A_PROCESSOR, &["read16", "compare256_diff", "slide_hash_simd"]),
+            (
+                THE_STREAMS,
+                &[
+                    "CompressionStream::Create",
+                    "CompressionStream::readable",
+                    "CompressionStream::writable",
+                    "DecompressionStream::Create",
+                    "DecompressionStream::readable",
+                    "DecompressionStream::writable",
+                ],
+            ),
+            (ITS_OWN_WORDS, &["z_errmsg"]),
+        ],
+        followed: &[],
+    },
+    Text {
+        name: "webkit-compression",
+        own: &[
+            "CompressionStream.cpp",
+            "CompressionStreamEncoder.cpp",
+            "DecompressionStreamDecoder.cpp",
+            "ZStream.cpp",
+        ],
+        used: &[],
+        of_a_standard: &[],
+        closed: &[(
+            MEMORY,
+            &["CompressionStream::~CompressionStream", "ZStream::ZStream", "ZStream::~ZStream"],
+        )],
+        followed: &[],
+    },
+    Text {
+        name: "ubuntu-zlib",
+        own: &[],
+        used: &[Used {
+            library: Library::C(OfC {
+                folder: "original/zlib-1.3.dfsg",
+                files: &OF_ZLIB,
+                defines: &[],
+                includes: &[""],
+                moved: &[],
+            }),
+            starts: &["deflateInit2_", "deflate", "deflateEnd"],
+            others: &["malloc", "free"],
+        }],
+        of_a_standard: &[
+            "original/zlib-1.3.dfsg/adler32.c",
+            "original/zlib-1.3.dfsg/crc32.c",
+            "original/zlib-1.3.dfsg/crc32.h",
+        ],
+        closed: &[
+            (OF_ANOTHER_LEVEL, &["deflate_stored", "deflate_fast"]),
+            STRATEGIES,
+            FLUSHES,
+            (MEMORY, &["deflateEnd", "zcalloc (3)", "zcfree (3)"]),
+            (ITS_OWN_WORDS, &["z_errmsg"]),
+        ],
+        followed: &[],
+    },
+    Text {
+        name: "firefox-compression",
+        own: &[
+            "dom/compression/BaseAlgorithms.cpp",
+            "dom/compression/CompressionStream.cpp",
+            "dom/compression/DecompressionStream.cpp",
+            "dom/compression/FormatBrotli.cpp",
+            "dom/compression/FormatZlib.cpp",
+            "dom/compression/FormatZstd.cpp",
+        ],
+        used: &[
+            Used {
+                library: Library::Rust(OfRust {
+                    folder: "third_party/rust/zlib-rs",
+                    name: "zlib_rs",
+                    features: &["std", "rust-allocator"],
+                }),
+                starts: &["7zlib_rs7deflate4init", "7zlib_rs7deflate7deflate", "7zlib_rs7deflate3end"],
+                others: &[
+                    "_4core",
+                    "_3std",
+                    "_5alloc",
+                    "___rustc",
+                    "rust_eh_personality",
+                    "_10std_detect",
+                    "memcpy",
+                    "memmove",
+                    "memset",
+                    "memcmp",
+                    "strlen",
+                ],
+            },
+            Used {
+                library: Library::C(OfC {
+                    folder: "modules/brotli",
+                    files: &[
+                        "common/constants.c",
+                        "common/context.c",
+                        "common/dictionary.c",
+                        "common/platform.c",
+                        "common/shared_dictionary.c",
+                        "common/transform.c",
+                        "enc/backward_references.c",
+                        "enc/backward_references_hq.c",
+                        "enc/bit_cost.c",
+                        "enc/block_splitter.c",
+                        "enc/brotli_bit_stream.c",
+                        "enc/cluster.c",
+                        "enc/command.c",
+                        "enc/compound_dictionary.c",
+                        "enc/compress_fragment.c",
+                        "enc/compress_fragment_two_pass.c",
+                        "enc/dictionary_hash.c",
+                        "enc/encode.c",
+                        "enc/encoder_dict.c",
+                        "enc/entropy_encode.c",
+                        "enc/fast_log.c",
+                        "enc/histogram.c",
+                        "enc/literal_cost.c",
+                        "enc/memory.c",
+                        "enc/metablock.c",
+                        "enc/static_dict.c",
+                        "enc/static_dict_lut.c",
+                        "enc/static_init_enc.c",
+                        "enc/utf8_util.c",
+                    ],
+                    defines: &["BROTLI_BUILD_PORTABLE"],
+                    includes: &["include"],
+                    moved: &[],
+                }),
+                starts: &[
+                    "BrotliEncoderCreateInstance",
+                    "BrotliEncoderCompressStream",
+                    "BrotliEncoderHasMoreOutput",
+                    "BrotliEncoderDestroyInstance",
+                ],
+                others: &["malloc", "free", "exit", "log2", "memchr", "memcmp"],
+            },
+        ],
+        of_a_standard: &[
+            "third_party/rust/zlib-rs/src/adler32",
+            "third_party/rust/zlib-rs/src/crc32",
+            "modules/brotli/common/",
+            "third_party/zstd/",
+        ],
+        closed: &[
+            (
+                OF_ANOTHER_LEVEL,
+                &[
+                    "third_party/rust/zlib-rs/src/deflate/algorithm/fast.rs",
+                    "third_party/rust/zlib-rs/src/deflate/algorithm/quick.rs",
+                    "third_party/rust/zlib-rs/src/deflate/algorithm/slow.rs",
+                    "third_party/rust/zlib-rs/src/deflate/algorithm/stored.rs",
+                    "RollHashCalc::hash_calc",
+                    "RollHashCalc::update_hash",
+                    "RollHashCalc::quick_insert_string",
+                    "RollHashCalc::insert_string",
+                ],
+            ),
+            (
+                OF_A_STRATEGY,
+                &[
+                    "third_party/rust/zlib-rs/src/deflate/algorithm/huff.rs",
+                    "third_party/rust/zlib-rs/src/deflate/algorithm/rle.rs",
+                ],
+            ),
+            (
+                OF_ANOTHER_QUALITY,
+                &[
+                    "modules/brotli/enc/compress_fragment.c",
+                    "modules/brotli/enc/compress_fragment_two_pass.c",
+                    "modules/brotli/enc/hash_composite_inc.h",
+                    "modules/brotli/enc/hash_forgetful_chain_inc.h",
+                    "modules/brotli/enc/hash_longest_match_inc.h",
+                    "modules/brotli/enc/hash_longest_match_quickly_inc.h",
+                    "modules/brotli/enc/hash_longest_match_simd_inc.h",
+                    "modules/brotli/enc/hash_longest_match_simd_opt_inc.h",
+                    "modules/brotli/enc/hash_longest_match64_inc.h",
+                    "modules/brotli/enc/hash_longest_match64_simd_inc.h",
+                    "modules/brotli/enc/hash_rolling_inc.h",
+                    "BrotliEncoderCompressStreamFast",
+                    "GetHashTable",
+                    "BrotliCreateBackwardReferences",
+                    "BrotliCreateZopfliBackwardReferences",
+                    "BrotliBuildMetaBlockGreedy",
+                    "BrotliStoreMetaBlockFast",
+                    "BrotliStoreMetaBlockTrivial",
+                    "DecideOverLiteralContextModeling",
+                    "StoreTrivialContextMap",
+                    "InitCommandPrefixCodes",
+                    "ShouldUseSimdHasher",
+                ],
+            ),
+            (OF_A_FLUSH, &["InjectBytePaddingBlock", "ProcessMetadata"]),
+            (OF_A_HEADER, &["gz_header::flags", "flush_bytes"]),
+            (
+                OF_A_DICTIONARY,
+                &[
+                    "DestroyPreparedDictionary",
+                    "MergeMatches",
+                    "FindAllCompoundDictionaryMatches",
+                    "LookupAllCompoundDictionaryMatches",
+                ],
+            ),
+            (
+                OF_BASE64,
+                &["AppendBase64Histogram", "ForceBase64LiteralSplits", "MapBase64RegionsToLiteralPositions"],
+            ),
+            (
+                MEMORY,
+                &[
+                    "BrotliCompressionStreamAlgorithms::BrotliDeleter::operator()",
+                    "BrotliDecompressionStreamAlgorithms::BrotliDeleter::operator()",
+                    "ZLibCompressionStreamAlgorithms::~ZLibCompressionStreamAlgorithms",
+                    "ZLibDecompressionStreamAlgorithms::~ZLibDecompressionStreamAlgorithms",
+                    "ZstdDecompressionStreamAlgorithms::~ZstdDecompressionStreamAlgorithms",
+                    "third_party/rust/zlib-rs/src/allocate.rs",
+                    "z_stream::configure_allocator",
+                    "z_stream::configure_default_rust_allocator",
+                    "third_party/rust/zlib-rs/src/weak_slice.rs",
+                    // How large the window is, `lm_init` says too, and `fill_window` goes by that.
+                    "third_party/rust/zlib-rs/src/deflate/window.rs",
+                    "DeflateStream::from_stream_mut",
+                    "DeflateStream::as_z_stream_mut",
+                    "DeflateAllocOffsets::new",
+                    "end",
+                    "modules/brotli/enc/memory.c",
+                    "CleanupZopfliCostModel",
+                    "DestroyMetaBlockSplit",
+                    "HasherSize",
+                    "BrotliDestroyBlockSplit",
+                    "CleanupBlockEncoder",
+                    "GetBrotliStorage",
+                    "BrotliEncoderCleanupParams",
+                    "BrotliEncoderCleanupState",
+                    "BrotliEncoderDestroyInstance",
+                    "BrotliTrieFree",
+                    "BrotliDestroyEncoderDictionary",
+                    "BrotliCleanupSharedEncoderDictionary",
+                ],
+            ),
+            (
+                A_PROCESSOR,
+                &[
+                    "third_party/rust/zlib-rs/src/cpu_features.rs",
+                    "first_chunk",
+                    "rust::compare256",
+                    "avx2::compare256",
+                    "rust::slide_hash_chain",
+                    "avx2::slide_hash_chain",
+                ],
+            ),
+            (
+                THE_STREAMS,
+                &[
+                    "CompressionStream::WrapObject",
+                    "CompressionStream::Readable",
+                    "CompressionStream::Writable",
+                    "DecompressionStream::WrapObject",
+                    "DecompressionStream::Readable",
+                    "DecompressionStream::Writable",
+                ],
+            ),
+            (
+                FOR_DEBUGGING,
+                &[
+                    "BitWriter::send_bits_trace",
+                    "BitWriter::cmpr_bits_add",
+                    "BitWriter::cmpr_bits_align",
+                    "BitWriter::sent_bits_add",
+                    "BitWriter::sent_bits_align",
+                ],
+            ),
+            (ITS_OWN_WORDS, &["third_party/rust/zlib-rs/src/lib.rs"]),
+        ],
+        followed: LOOSE,
+    },
+    Text {
+        name: "chromium-zstd",
+        own: &[],
+        used: &[],
+        of_a_standard: &["lib/"],
+        closed: &[],
+        followed: LOOSE,
+    },
+];
+
+/// Where the decoder of Zstandard is in a text that has one.
+pub const ZSTANDARD: &[(&str, &str)] =
+    &[("firefox-compression", "third_party/zstd/lib"), ("chromium-zstd", "lib")];
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// spec 062 FR17, DEC-8, spec 004 FR25: what does not count has a reason that `cargo xtask coverage` knows: a decision, a text that has it, or that no browser comes to it. And what the library
+    /// follows of a decoder is in a text that has one.
+    #[test]
+    fn what_does_not_count_has_a_reason() {
+        for text in TEXTS {
+            for (why, names) in text.closed {
+                assert!(units::scope::is_a_reason(why), "{why}");
+                assert!(!names.is_empty(), "{why}");
+            }
+            assert_eq!(!text.followed.is_empty(), ZSTANDARD.iter().any(|(name, _)| *name == text.name));
+        }
+    }
+}

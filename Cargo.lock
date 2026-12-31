@@ -133,6 +133,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "compression-source"
+version = "0.0.0"
+dependencies = [
+ "anyhow",
+ "processors",
+ "units",
+]
+
+[[package]]
 name = "compression-tables"
 version = "0.0.0"
 dependencies = [

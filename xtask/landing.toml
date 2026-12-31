@@ -89,7 +89,7 @@ paths = [
   "lean/**.lean", "subprojects/*/lean/**.lean", "specs/**/spec.md", "subprojects/*/specs/**/spec.md", "docs/open-points.md",
   "spec-data/**", "subprojects/*/spec-data/**", "xtask/coverage.toml",
 ]
-crates = ["cldr", "codecs-c", "codecs-notation", "compression-tables", "data-format", "fonts-check", "images-texts", "itu-tables", "node-source", "notation", "pdf-tables", "pdf-text", "rfc-text", "tzdb", "wasm-gen", "wasm-texts", "wgsl-gen"]
+crates = ["cldr", "codecs-c", "codecs-notation", "compression-source", "compression-tables", "data-format", "fonts-check", "images-texts", "itu-tables", "node-source", "notation", "pdf-tables", "pdf-text", "rfc-text", "tzdb", "wasm-gen", "wasm-texts", "wgsl-gen"]
 tools = ["coverage"]
 inputs = ["coverage", "gen"]
 checks = ["coverage"]
