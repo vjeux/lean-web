@@ -92,7 +92,7 @@ fn javascriptcore(line: &str, texts: &[Text], ours: &str, theirs: &str) -> Optio
     if has_a_hebrew_month_too_many(line, ours, theirs) {
         return Some("temporal-hebrew-months-of-nineteen-years");
     }
-    if line.contains(".total({ unit: 'month") && is_another_number_of_months(line, ours, theirs) {
+    if is_another_number_of_months(line, ours, theirs) || is_another_number_of_years(line, ours, theirs) {
         return Some("temporal-months-of-a-duration");
     }
     let is_json = line.contains("JSON.stringify(") || line.ends_with(".toJSON()");
@@ -186,12 +186,35 @@ fn is_another_number_of_months(line: &str, ours: &str, theirs: &str) -> bool {
     else {
         return false;
     };
+    if !line.contains(".total({ unit: 'month") {
+        return false;
+    }
     let most = match calendar {
         "coptic" | "ethiopic" | "ethioaa" => 1.0 + ours.abs() / 2.8,
         "hebrew" => 0.2 + ours.abs() / 100.0,
         _ => 0.2 + ours.abs() / 1000.0,
     };
     (ours - theirs).abs() <= most
+}
+
+/// Whether both are a number of years in a calendar, and as far from each other as JavaScriptCore gets. It takes a year for as long as one of ISO 8601, 365.2425 days, to say how many are whole, and counts all that is left
+/// in years as long as the one where those end. So one year in 34 is left in an Islamic calendar, with 354 or 355 days, which makes one in 18,800 years. In the others the years are as long on average but for
+/// one in 85,000 of the Hebrew calendar and one in 49,000 of the Coptic ones, so mostly one is left at most, near its end: of 353 to 385 days where there are leap months, and of 365 or 366 in the others.
+fn is_another_number_of_years(line: &str, ours: &str, theirs: &str) -> bool {
+    let is_named =
+        |name: &&str| line.contains(&format!("'{name}'")) || line.contains(&format!("u-ca={name}]"));
+    let (Some(calendar), Ok(ours), Ok(theirs)) =
+        (CALENDARS.into_iter().find(is_named), ours.parse::<f64>(), theirs.parse::<f64>())
+    else {
+        return false;
+    };
+    let most = match calendar {
+        "islamic-civil" | "islamic-tbla" | "islamic-umalqura" => 0.003 + ours.abs() / 18_500.0,
+        "chinese" | "dangi" | "hebrew" => 0.1 + ours.abs() / 900_000.0,
+        "coptic" | "ethiopic" | "ethioaa" | "persian" | "indian" => 0.003 + ours.abs() / 1.0e7,
+        _ => return false,
+    };
+    line.contains(".total({ unit: 'year") && (ours - theirs).abs() <= most
 }
 
 /// Whether both are the months between two days of the Hebrew calendar where JavaScriptCore counts one too many at times: 222 to 234 months, up to
@@ -213,40 +236,65 @@ fn has_a_hebrew_month_too_many(line: &str, ours: &str, theirs: &str) -> bool {
 /// and then to 2021, and only the last is in what comes of it; where a duration is counted from a day on, none is.
 fn years_on_the_way(line: &str) -> Vec<i64> {
     let Some(parts) = length(line) else { return Vec::new() };
-    let sign = if line.contains(".subtract(") { -1 } else { 1 };
-    let [years, months, weeks, days] = parts.map(|part| part.saturating_mul(sign));
-    let way = years.saturating_add(months / 12);
-    let end = way.saturating_add(weeks.saturating_mul(7).saturating_add(days) / 365);
-    years_of(&[line]).into_iter().flat_map(|year| [way, end].map(|more| year.saturating_add(more))).collect()
+    // In years, each of the units: only which year it is matters.
+    let units = [1.0, 1.0 / 12.0, 7.0 / 365.0, 1.0 / 365.0]
+        .into_iter()
+        .chain([1.0, 60.0, 3600.0, 3.6e6, 3.6e9, 3.6e12].map(|n| 1.0 / 8760.0 / n));
+    let sign = if line.contains(".subtract(") { -1.0 } else { 1.0 };
+    let parts: Vec<f64> = parts.into_iter().zip(units).map(|(part, unit)| sign * part * unit).collect();
+    let (way, end) = (parts[..2].iter().sum::<f64>(), parts.iter().sum::<f64>());
+    let year = |year: i64, more: f64| year.saturating_add(more as i64);
+    years_of(&[line]).into_iter().flat_map(|from| [year(from, way), year(from, end)]).collect()
 }
 
-/// The years, months, weeks and days of the length that a line has: as fields, as a text, or in the order in which `Temporal.Duration` takes them.
-fn length(line: &str) -> Option<[i64; 4]> {
-    let whole = |text: &str| -> i64 {
+/// The units of a length from years to nanoseconds, as fields, as `Temporal.Duration` takes them, and by their letters in a text, before the `T` and behind it.
+const UNITS: [&str; 10] = [
+    "years",
+    "months",
+    "weeks",
+    "days",
+    "hours",
+    "minutes",
+    "seconds",
+    "milliseconds",
+    "microseconds",
+    "nanoseconds",
+];
+const LETTERS: [[&str; 4]; 2] = [["Y", "M", "W", "D"], ["H", "M", "S", ""]];
+
+/// How many of each unit the length has that a line has: as fields, as a text, or in the order in which `Temporal.Duration` takes them.
+fn length(line: &str) -> Option<[f64; 10]> {
+    let number = |text: &str| -> f64 {
         let end = text.char_indices().find(|(i, c)| !(c.is_ascii_digit() || *i == 0 && *c == '-'));
-        text[..end.map_or(text.len(), |(end, _)| end)].parse().unwrap_or(0)
+        text[..end.map_or(text.len(), |(end, _)| end)].parse().unwrap_or(0.0)
     };
     if let Some((_, values)) = line.split_once("Temporal.Duration(") {
-        let mut values = values.split([',', ')']).map(|value| whole(value.trim()));
-        return Some([(); 4].map(|()| values.next().unwrap_or(0)));
+        let values = values.split(')').next().unwrap_or_default();
+        let mut values = values.split(',').map(|value| number(value.trim()));
+        return Some(UNITS.map(|_| values.next().unwrap_or(0.0)));
     }
-    let names = ["years", "months", "weeks", "days"];
-    let fields = names.map(|name| line.split_once(&format!("{name}: ")).map(|(_, rest)| whole(rest)));
+    let fields = UNITS.map(|name| line.split_once(&format!("{name}: ")).map(|(_, rest)| number(rest)));
     if fields.iter().any(Option::is_some) {
-        return Some(fields.map(|field| field.unwrap_or(0)));
+        return Some(fields.map(|field| field.unwrap_or(0.0)));
     }
     let (before, text) = line.split('\'').find_map(|text| text.split_once(['P', 'p']))?;
     if !matches!(before, "" | "+" | "-" | "\\u2212") {
         return None;
     }
-    let days = text.split(['T', 't']).next().unwrap_or_default().to_ascii_uppercase();
-    let sign = if before.is_empty() || before == "+" { 1 } else { -1 };
-    let part = |letter: char| {
-        let digits = days.split_once(letter).map_or("", |(before, _)| before);
+    let sign = if before.is_empty() || before == "+" { 1.0 } else { -1.0 };
+    let text = text.to_ascii_uppercase();
+    let (days, time) = text.split_once('T').unwrap_or((&text, ""));
+    let part = |text: &str, letter: &str| {
+        let digits = text.split_once(letter).map_or("", |(before, _)| before);
+        // What is behind the point of a number is less than one.
+        let digits = digits.split(['.', ',']).next().unwrap_or_default();
         let start = digits.rfind(|c: char| !c.is_ascii_digit()).map_or(0, |at| at + 1);
-        sign * whole(&digits[start..])
+        sign * number(&digits[start..])
     };
-    Some(['Y', 'M', 'W', 'D'].map(part))
+    let [days, time] = [(days, LETTERS[0]), (time, LETTERS[1])]
+        .map(|(text, letters)| letters.map(|letter| part(text, letter)));
+    let all: Vec<f64> = days.into_iter().chain(time).chain([0.0; 2]).collect();
+    all.try_into().ok()
 }
 
 /// The years of ISO 8601 that some texts name: those of the dates in them.
@@ -691,6 +739,48 @@ mod tests {
             Some("temporal-years-that-nobody-published"),
         ),
         ("day('chinese', '1980-01-18').toPlainDateTime()", "x", "y", None),
+        (
+            "new Temporal.Duration(0, 0, 0, 30, 60, 51, 232755524712, 2497248, 8306093, 0).total({ unit: 'year', relativeTo: day('islamic-tbla', '2066-07-01') })",
+            "7602.189967748028",
+            "7602.424431024864",
+            Some("temporal-months-of-a-duration"),
+        ),
+        (
+            "Temporal.Duration.from({ days: 100000 }).total({ unit: 'years', relativeTo: day('islamic-civil', '2016-07-01') })",
+            "282.1949152542373",
+            "282.25",
+            None,
+        ),
+        (
+            "Temporal.Duration.from({ days: -732 }).total({ unit: 'year', relativeTo: day('hebrew', '1982-01-05') })",
+            "-1.9858356940509916",
+            "-2.064935064935065",
+            Some("temporal-months-of-a-duration"),
+        ),
+        (
+            "Temporal.Duration.from({ days: 23741 }).total({ unit: 'year', relativeTo: day('ethioaa', '1914-09-11') })",
+            "64.99726775956285",
+            "64.9972602739726",
+            Some("temporal-months-of-a-duration"),
+        ),
+        (
+            "Temporal.Duration.from({ days: 23741 }).total({ unit: 'year', relativeTo: day('gregory', '1914-09-11') })",
+            "64.99",
+            "64.98",
+            None,
+        ),
+        (
+            "Temporal.Duration.from({ days: -1391938 }).total({ unit: 'year', relativeTo: day('indian', '-137653-03-10') })",
+            "-3810.99727",
+            "-3810.99726",
+            Some("temporal-months-of-a-duration"),
+        ),
+        (
+            "Temporal.Duration.from({ days: 23741 }).total({ unit: 'week', relativeTo: day('hebrew', '1914-09-11') })",
+            "64.99",
+            "64.98",
+            None,
+        ),
         (
             "day('chinese', '1989-11-01').add({ years: 29, days: 999 })",
             "2021-08-06[u-ca=chinese] //2021/6/M06/28",
