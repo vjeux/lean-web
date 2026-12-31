@@ -4,19 +4,16 @@ import Std
 /-!
 # The single changes of Lean that is written as functions (spec 004 FR13)
 
-`cargo xtask mutate` runs this program on modules. It parses each with Lean's own parser, which knows the syntax that the modules it imports declare, and elaborates nothing. Of each it writes a copy in which every place where one change can be
-made asks `Mutate.at <number>` which of the two is meant, so that one build has all changes, and a variable of the environment chooses one while the program runs (`Mutate/Choose.lean`):
+`cargo xtask mutate` runs this program on modules that are built. It parses each with Lean's own parser, which knows the syntax that the modules it imports declare, and says where one change can be made, and where a proof stands. That command
+writes a copy then in which every such place asks `Mutate.at <number>` which of the two is meant, so that one build has all changes, and a variable of the environment chooses one while the program runs (`Choose.lean`).
 
-* a value `t` becomes `(if Mutate.at n then (<changed>) else (t))`;
-* a step `s` of `do` becomes `if Mutate.at n then pure () else { s }`, so that what it sets and where it goes stay its own.
+Its standard input has a line for each file: its path, a tab, its module, a tab, and `places`, or `proofs` for one that only has to have its proofs put aside, for it is about what has places. It prints lines with tabs between the fields, in which `\t`, `\n`
+and `\\` stand for what they say. `<from>` and `<to>` are bytes of the file.
 
-The changed branch has the words of the place as they are written, and only the other one has the places inside of it: a copy doesn't grow with how deep they are.
-
-Its standard input has the modules that are imported for their syntax, one on a line, an empty line, and then a line for each file: its path, a tab, the path of the copy, a tab, the module, a tab, and the names of the places that are left as they are,
-with `;` between them, a tab, and `places`, or `proofs` for one that only has to have its proofs taken out, for it is about what has places. It prints lines with tabs between the fields, in which `\t`, `\n` and `\\` stand for what they say:
-
-* `place  <number>  <module>  <declaration>  <kind>  <which of its kind there>  <line>  <from>  <to>  <was>  <now>`, with `<from>` and `<to>` the bytes in the copy that it has there, or 0 twice for one that is left as it is. That has its
-  number all the same, so that the copy of another module stays the same when a place is left.
+* `place  <number>  <module>  <declaration>  <kind>  <which of its kind there>  <line>  <from>  <to>  <step or value>  <was>  <now>`. A step that is left out has nothing there `now`.
+* `other  <module>  <from>  <to>  <now>`: a proof, and what stands there in the copy.
+* `declared  <module>  <declaration>  <from>  <to>  <block>  <from>  <to>  <what it uses>`: a declaration, the byte where the `mutual` or the command begins that it is in, where it says that it ends, or can say so, and 0 twice where it can't, and the names of what it uses
+  of these modules, with `;` between them.
 * `not-parsed  <module>  <why>`
 
 The kinds, each with what it is made of:
@@ -29,7 +26,7 @@ The kinds, each with what it is made of:
 * `return`: a `return e` moved before the step before it, which is then left out.
 * `early`: a `throw`, a `.error e` or a `.fail e`, left out where it is a step, and as the other branch where it is one of an `if`.
 
-A proof is no place, and neither is a type, a pattern, a bound that a proof is about, or what is behind `termination_by`. In a copy each proof is `sorry`: what it is about has changed.
+A proof is no place, and neither is a type, a pattern, a bound that a proof is about, or what is behind `termination_by`.
 -/
 
 open Lean Parser
@@ -76,9 +73,14 @@ def rangeOf (stx : Syntax) : Option (Nat × Nat) := do
   let range ← stx.getRange?
   return (range.start.byteIdx, range.stop.byteIdx)
 
+/-- The words of a node. Several lines begin with one of their own, with as much space as the first word had in front of it: Lean goes by the columns, and so the words can stand somewhere else. -/
 def saysOf (stx : Syntax) : Look (Option String) := do
   let some (start, stop) := rangeOf stx | return none
-  return some (textOf (← read).source start stop)
+  let source := (← read).source
+  let words := textOf source start stop
+  if !words.contains '\n' then return some words
+  let line := ((textOf source 0 start).splitOn "\n").getLast!
+  return some ("\n" ++ "".pushn ' ' line.length ++ words)
 
 /-- Whether a node has `(← x)` in it, which Lean takes out in front of the step of the `do` that it stands in: in front of an `if` of the copy too, so that it would run whatever is chosen. -/
 partial def lifts : Syntax → Bool
@@ -100,6 +102,11 @@ def add (kind : String) (stx : Syntax) (now : String) (isStep := false) : Look U
 def replace (stx : Syntax) (now : String) : Look Unit := do
   let some (start, stop) := rangeOf stx | return
   modify fun found => { found with others := found.others.push { start, stop, now } }
+
+/-- What stands behind `by`: a proof is put aside, for it is about what has changed. What is no proof stays, with each of its lines where it was: a tactic can make a value, too. -/
+def proved (stx : Syntax) : Look Unit := do
+  let some words ← saysOf stx[1] | return
+  replace stx s!"(by first | exact Mutate.proof _ | ({words}))"
 
 /-- What an operator is with its sides exchanged, or with the one that has the border. Those that are the same both ways aren't here, nor is one whose result has another type then. -/
 def operators : List (Name × List String) := [
@@ -130,11 +137,14 @@ def isPlainStep (step : Syntax) : Bool :=
 
 /-- Whether a step is a `throw`, a failure or a return: what comes behind it never runs. -/
 def ends (step : Syntax) (text : String) : Bool :=
+  let text := text.trimAsciiStart
   [``Lean.Parser.Term.doReturn, ``Lean.Parser.Term.doBreak, ``Lean.Parser.Term.doContinue].contains step.getKind ||
     ["throw ", "throwThe ", ".error ", ".fail ", "failure"].any fun word => text.startsWith word
 
 /-- Whether a term ends an operation early. -/
-def isEarly (text : String) : Bool := ["throw ", ".error ", ".fail ", "Except.error ", "fail "].any fun word => text.startsWith word || text.startsWith ("(" ++ word)
+def isEarly (text : String) : Bool :=
+  let text := text.trimAsciiStart
+  ["throw ", ".error ", ".fail ", "Except.error ", "fail "].any fun word => text.startsWith word || text.startsWith ("(" ++ word)
 
 mutual
 
@@ -147,15 +157,12 @@ partial def look (stx : Syntax) : Look Unit := do
   let args := stx.getArgs
   let some text ← saysOf stx | return
   -- Proofs, types and patterns.
-  if kind == ``Lean.Parser.Term.byTactic then
-    replace stx "(by sorry)"
-    return
+  if kind == ``Lean.Parser.Term.byTactic then return ← proved stx
   if kind == ``Lean.Parser.Term.typeAscription then return ← look args[1]!
   if kind == ``Lean.Parser.Term.show || kind == ``Lean.Parser.Term.typeSpec || kind == ``Lean.Parser.Term.explicitBinder || kind == ``Lean.Parser.Term.implicitBinder then return
   if kind == ``Lean.Parser.Termination.suffix then
-    -- What says that it ends is about what has changed.
-    if text.trimAscii.isEmpty then return
-    return ← replace stx "decreasing_by all_goals sorry"
+    -- What says that it ends is about what has changed, and by what it does can stay.
+    return
   if kind == ``Lean.Parser.Term.matchAlt || kind == `Lean.Parser.Term.matchAltExpr then return ← look args[3]!
   if kind == ``Lean.Parser.Term.basicFun then return ← look args[3]!
   if kind == ``Lean.Parser.Term.letPatDecl || kind == ``Lean.Parser.Term.letIdDecl || kind == ``Lean.Parser.Term.letIdDeclNoBinders then
@@ -222,11 +229,11 @@ partial def look (stx : Syntax) : Look Unit := do
     return
   inside stx
 
-/-- An application. The first argument of what makes a type out of a number is a part of that type, and a proof among the arguments is about the others. -/
+/-- An application. The first argument of what makes a type out of a number is a part of that type, `uN 1`, and a proof among the arguments is about the others. -/
 partial def application (stx : Syntax) : Look Unit := do
   let function := (← saysOf stx[0]).getD ""
   let args := stx[1].getArgs
-  let ofTypes := ["BitVec", "Vector", "Fin", "BitVec.ofNat", "BitVec.ofInt", "Vector.replicate", "Fin.ofNat", "Fin.mk", "Subtype.mk", "Nat.lt", "BitVec.zero", "BitVec.allOnes", "Vector.ofFn"]
+  let ofTypes := ["BitVec", "Vector", "Fin", "BitVec.ofNat", "BitVec.ofInt", "Vector.replicate", "Fin.ofNat", "Fin.mk", "Subtype.mk", "Nat.lt", "BitVec.zero", "BitVec.allOnes", "Vector.ofFn", "uN", "sN", "iN", "fN"]
   if let some said ← args.findSomeM? (fun arg => do return (← saysOf arg).filter isProof) then
     let _ := said
     return ← proofs stx
@@ -253,42 +260,67 @@ partial def steps (all : Array Syntax) : Look Unit := do
 
 /-- Of what stays as it is, only its proofs. -/
 partial def proofs (stx : Syntax) : Look Unit := do
-  if stx.getKind == ``Lean.Parser.Term.byTactic then replace stx "(by sorry)" else stx.getArgs.forM proofs
+  if stx.getKind == ``Lean.Parser.Term.byTactic then proved stx else stx.getArgs.forM proofs
 
 end
 
-/-- The name that a command declares, in the namespaces that are open, and the values that it has, when it is something that runs. Nothing of what a definition says about propositions is one. -/
-def defined (stx : Syntax) : Option (Name × Syntax) := do
+/-- What a command adds to the syntax that the ones behind it can have. It's elaborated, for the parser takes that from the environment: a file with a `local macro` has it only for itself. -/
+def isOfSyntax (command : Syntax) : Bool :=
+  [``Lean.Parser.Command.mixfix, ``Lean.Parser.Command.notation, ``Lean.Parser.Command.macro_rules, ``Lean.Parser.Command.syntax, ``Lean.Parser.Command.syntaxAbbrev, ``Lean.Parser.Command.syntaxCat,
+    ``Lean.Parser.Command.macro, ``Lean.Parser.Command.elab_rules, ``Lean.Parser.Command.elab, ``Lean.Parser.Command.binderPredicate, ``Lean.Parser.Command.open, ``Lean.Parser.Command.namespace,
+    ``Lean.Parser.Command.section, ``Lean.Parser.Command.end].contains command.getKind
+
+/-- The declaration of `set_option … in <declaration>`, too. -/
+partial def declares (command : Syntax) : Syntax := if command.getKind == ``Lean.Parser.Command.in then declares command[2] else command
+
+/-- The value that a command defines, when it is something that runs. -/
+def defined (stx : Syntax) : Option Syntax := do
   let declaration := stx[1]
   let kind := declaration.getKind
   guard (kind == ``Lean.Parser.Command.definition || kind == ``Lean.Parser.Command.instance || kind == ``Lean.Parser.Command.abbrev)
-  let id := declaration.getArgs.findSome? fun arg =>
-    if arg.getKind == ``Lean.Parser.Command.declId then some arg[0].getId
-    else if arg.getKind == nullKind && arg.getNumArgs > 0 && arg[0].getKind == ``Lean.Parser.Command.declId then some arg[0][0].getId
-    else none
-  let body ← declaration.getArgs.find? fun arg =>
+  declaration.getArgs.find? fun arg =>
     [``Lean.Parser.Command.declValSimple, ``Lean.Parser.Command.declValEqns, ``Lean.Parser.Command.whereStructInst].contains arg.getKind
-  return (id.getD `instance, body)
 
-/-- The proof of a theorem, and whether it is one of several cases or fields. -/
-def provedBy (stx : Syntax) : Option (Syntax × Bool) := do
+/-- The names of what a module declares, by the line and the column where each begins: an instance has one that nobody has written. -/
+def namesOf (env : Environment) (module : Name) : Std.HashMap (Nat × Nat) Name := Id.run do
+  let mut found := {}
+  let some index := env.getModuleIdx? module | return found
+  let some data := env.header.moduleData[index.toNat]? | return found
+  for name in data.constNames do
+    let some ranges := declRangeExt.find? (level := .server) env name | continue
+    let start := (ranges.range.pos.line, ranges.range.pos.column)
+    -- What is made of a declaration has the same place and a longer name.
+    if (found.get? start).all fun (other : Name) => name.toString.length < other.toString.length then found := found.insert start name
+  return found
+
+/-- Whether a declaration is a type or says something, and is nothing that runs: `Bit`, which is `uN 1`. How something is decided is no place either: that its answer is right is what its type says. -/
+def isSaid (env : Environment) (name : Name) : Bool :=
+  (env.find? name).any fun own =>
+    let result := own.type.getForallBody
+    result.isSort || result.isAppOf ``Decidable
+
+/-- The proof of a theorem, with what says that it ends. -/
+def provedBy (stx : Syntax) : Option Syntax := do
   let declaration := stx[1]
-  guard (declaration.getKind == ``Lean.Parser.Command.theorem)
-  let value ← declaration.getArgs.find? fun arg =>
+  guard (declaration.getKind == ``Lean.Parser.Command.theorem || declaration.getKind == ``Lean.Parser.Command.example)
+  declaration.getArgs.find? fun arg =>
     [``Lean.Parser.Command.declValSimple, ``Lean.Parser.Command.declValEqns, ``Lean.Parser.Command.whereStructInst].contains arg.getKind
-  return if value.getKind == ``Lean.Parser.Command.declValSimple then (value[1], false) else (value, true)
 
-/-- Whether something recursive says by itself that it ends. -/
-partial def saysThatItEnds (stx : Syntax) : Bool :=
-  stx.getKind == ``Lean.Parser.Termination.suffix && stx.getArgs.any (·.getNumArgs > 0) || stx.getArgs.any saysThatItEnds
+/-- The values that the fields of a structure have when nobody says another one. -/
+partial def defaults (stx : Syntax) : Array Syntax :=
+  if stx.getKind == ``Lean.Parser.Term.binderDefault then #[stx[1]] else stx.getArgs.flatMap defaults
 
-/-- Whether a value names what it defines, so that it is recursive. -/
-partial def names (name : Name) (stx : Syntax) : Bool := match stx with
-  | .ident _ _ own _ => own == name || name.isSuffixOf own || own.isSuffixOf name && own.components.length ≥ 1 && !own.isAnonymous
-  | .node _ _ args => args.any (names name)
-  | _ => false
+/-- Where something says that it ends: its `decreasing_by`, or the place behind its value where one can stand, in front of a `where`. -/
+def endsAt (body : Syntax) : Option (Nat × Nat) := do
+  -- `:= value suffix where`, or the alternatives in one node with both.
+  let parts := if body.getKind == ``Lean.Parser.Command.declValEqns then body[0].getArgs else body.getArgs
+  let at_ ← parts.findIdx? (·.getKind == ``Lean.Parser.Termination.suffix)
+  let suffix := parts[at_]!
+  if suffix[1].getNumArgs > 0 then return ← rangeOf suffix[1]
+  let (_, stop) ← rangeOf suffix <|> (parts[at_ - 1]? >>= rangeOf)
+  return (stop, stop)
 
-/-- JSON's escapes for what would break a line or a field. -/
+/-- What would break a line or a field. -/
 def escaped (text : String) : String :=
   text.foldl (init := "") fun out c => match c with
     | '\n' => out ++ "\\n"
@@ -296,136 +328,74 @@ def escaped (text : String) : String :=
     | '\\' => out ++ "\\\\"
     | c => out.push c
 
-/-- A piece of a copy: a place with its number, or something else. -/
-inductive Piece where
-  | place (number : Nat) (own : Place)
-  | other (own : Other)
-deriving Inhabited
-
-def Piece.start : Piece → Nat
-  | .place _ own => own.start
-  | .other own => own.start
-
-def Piece.stop : Piece → Nat
-  | .place _ own => own.stop
-  | .other own => own.stop
-
-/-- Where a place is in a copy: its number, and its first byte and the one behind it. -/
-abbrev Stands := Nat × Nat × Nat
-
-/-- The text between two bytes with the pieces that are there, and where each place stands in it. Of several at one place each stands around the next. -/
-partial def written (source : String) (start stop : Nat) (pieces : List Piece) : String × Array Stands := Id.run do
-  let mut out := ""
-  let mut stands : Array Stands := #[]
-  let mut at_ := start
-  let mut rest := pieces
-  repeat
-    let piece :: others := rest | break
-    let (within, behind) := others.span fun own => own.start < piece.stop || own.start == piece.start && own.stop ≤ piece.stop && piece.stop > piece.start
-    rest := behind
-    out := out ++ textOf source at_ piece.start
-    at_ := piece.stop
-    match piece with
-    | .other own => out := out ++ own.now
-    | .place number own =>
-      let first := out.utf8ByteSize
-      let (words, inner) := written source own.start own.stop within
-      let (front, back) := if own.isStep then (s!"if Mutate.at {number} then {if own.now.isEmpty then "pure ()" else own.now} else \{ ", " }")
-        else (s!"(if Mutate.at {number} then ({own.now}) else (", "))")
-      let shift := first + front.utf8ByteSize
-      out := out ++ front ++ words ++ back
-      stands := (stands ++ inner.map fun (own : Stands) => (own.1, own.2.1 + shift, own.2.2 + shift)).push (number, first, out.utf8ByteSize)
-  return (out ++ textOf source at_ stop, stands)
-
-/-- A file that is copied. -/
+/-- A file, and whether it has places or is only about what has some. -/
 structure File where
   path : String
-  copy : String
   module : String
-  /-- The names of the places that stay as they are, `<declaration> <kind>/<which>`. -/
-  left : List String
-  /-- Whether it has places, or is only about what has some. -/
   hasPlaces : Bool
 
-/-- Look for the places of a file and write its copy. Gives the number of the next place. -/
-def run (env : Environment) (file : File) (first : Nat) : IO Nat := do
+/-- Say what a file has. Gives the number of the next place. -/
+def run (env : Environment) (here : NameSet) (file : File) (first : Nat) : IO Nat := do
   let source ← IO.FS.readFile file.path
   let input := Parser.mkInputContext source file.path
   let (_, state, messages) ← Parser.parseHeader input
   let mut state := state
   let mut messages := messages
   let mut found : Found := {}
-  -- The namespaces and sections that are open, each with how many parts its own name has.
-  let mut spaces : List (Name × Nat) := []
-  let mut opened : List OpenDecl := []
+  let names := namesOf env file.module.toName
+  let mut commands := Elab.Command.mkState env {} {}
+  let about : Elab.Command.Context := { fileName := file.path, fileMap := input.fileMap, snap? := none, cancelTk? := none }
   repeat
-    let space := (spaces.head?.map (·.1)).getD .anonymous
-    let context : ParserModuleContext := { env, options := {}, currNamespace := space, openDecls := opened }
+    -- The namespaces, sections and what is opened are Lean's own to keep, and so is what a file adds to the syntax.
+    let scope := commands.scopes.head!
+    let context : ParserModuleContext := { env := commands.env, options := scope.opts, currNamespace := scope.currNamespace, openDecls := scope.openDecls }
     let (command, next, said) := Parser.parseCommand input context state messages
     state := next
     messages := said
     if Parser.isTerminalCommand command then break
-    let kind := command.getKind
-    let partsOf (stx : Syntax) : Nat := (stx.getArgs.find? (·.isIdent)).elim 0 (·.getId.components.length)
-    if kind == ``Lean.Parser.Command.namespace then spaces := (space ++ command[1].getId, command[1].getId.components.length) :: spaces
-    if kind == ``Lean.Parser.Command.section then spaces := (space, command.getArgs.foldl (fun most arg => max most (partsOf arg)) 0) :: spaces
-    if kind == ``Lean.Parser.Command.end then
-      -- `end A.B` closes one that is called so, or one of each name.
-      let mut parts := partsOf command[1]
-      repeat
-        let (_, own) :: rest := spaces | break
-        spaces := rest
-        if parts ≤ own then break
-        parts := parts - own
-    if kind == ``Lean.Parser.Command.open then
-      let namespaces := (command[1].getArgs.flatMap (·.getArgs)).filter (·.isIdent) |>.map (·.getId)
-      opened := namespaces.toList.map (.simple · []) ++ opened
+    if isOfSyntax command then
+      match ← (Elab.Command.elabCommand command about |>.run commands).toBaseIO with
+      | .ok (_, now) => commands := now
+      -- One that needs what stands in front of it in the file, a definition, isn't known here; whoever uses it can't be parsed, and that is said.
+      | .error _ => pure ()
     -- What stands in a `mutual`, too.
-    let own := if kind == ``Lean.Parser.Command.mutual then command[1].getArgs else #[command]
+    let block := ((rangeOf command).map (·.1)).getD 0
+    let own := if command.getKind == ``Lean.Parser.Command.mutual then command[1].getArgs else #[declares command]
     for command in own do
-      if let some (proof, isSeveral) := provedBy command then
-        if let some (start, stop) := rangeOf proof then
-          found := { found with others := found.others.push { start, stop, now := if isSeveral then ":= by sorry" else "by sorry" } }
-      let some (name, body) := defined command | continue
-      let declaration := (space ++ name).toString
-      -- What says something, and how it is decided, isn't what runs: its value is a proof.
-      let head := (textOf source ((rangeOf command[1]).map (·.1) |>.getD 0) ((rangeOf body).map (·.1) |>.getD 0)).trimAscii.toString
-      let isRun := file.hasPlaces && !head.endsWith "Prop" && !(command[1].getKind == ``Lean.Parser.Command.instance && (head.splitOn "Decidable").length > 1)
-      let before := found.places.size
-      let (_, now) := (if isRun then look body else proofs body : Look Unit).run { source, declaration } |>.run found
+      let start := input.fileMap.toPosition ((command.getPos?).getD 0)
+      let named := names.get? (start.line, start.column)
+      if let (some name, some (start, stop)) := (named, rangeOf command) then
+        if let some own := env.find? name then
+          let uses : List Name := own.getUsedConstantsAsSet.toList.filter fun own =>
+            own != name && (env.getModuleIdxFor? own).any fun index => env.header.moduleNames[index.toNat]?.any here.contains
+          let (from_, to) := ((defined command) >>= endsAt).getD (0, 0)
+          IO.println s!"declared\t{file.module}\t{privateToUserName name}\t{start}\t{stop}\t{block}\t{from_}\t{to}\t{";".intercalate (uses.map fun own => (privateToUserName own).toString)}"
+      if let some (start, stop) := provedBy command >>= rangeOf then
+        found := { found with others := found.others.push { start, stop, now := ":= by sorry" } }
+      if file.hasPlaces && command[1].getKind == ``Lean.Parser.Command.structure then
+        let declaration := (privateToUserName (named.getD .anonymous)).toString
+        for value in defaults command[1] do
+          let (_, now) := (look value : Look Unit).run { source, declaration } |>.run found
+          found := now
+      let some body := defined command | continue
+      -- One that isn't there is another file than the one that was built.
+      let some name := named | IO.println s!"not-parsed\t{file.module}\tnothing is declared at line {start.line}: the module that is built is another one"; continue
+      let declaration := (privateToUserName name).toString
+      let (_, now) := (if file.hasPlaces && !isSaid env name then look body else proofs body : Look Unit).run { source, declaration } |>.run found
       found := now
-      -- What says that a recursive one ends is about what has changed.
-      if found.places.size > before && names name body && !saysThatItEnds body && body.getKind != ``Lean.Parser.Command.whereStructInst then
-        if let some (_, stop) := rangeOf body then
-          found := { found with others := found.others.push { start := stop, stop, now := "\ndecreasing_by all_goals sorry" } }
   for message in messages.toList.take 2 do IO.println s!"not-parsed\t{file.module}\t{escaped (← message.toString)}"
-  -- The names, by the order of the text; those that stay as they are have no number.
+  for own in found.others do IO.println s!"other\t{file.module}\t{own.start}\t{own.stop}\t{escaped own.now}"
+  -- The numbers and names go by the order of the text, and the outer one of two first.
   let isBefore (a b : Nat × Nat) := a.1 < b.1 || a.1 == b.1 && a.2 > b.2
   let sorted := found.places.toList.mergeSort (fun a b => !isBefore (b.2.start, b.2.stop) (a.2.start, a.2.stop))
-  let left : Std.HashSet String := .ofList file.left
   let mut counts : Std.HashMap (String × String) Nat := {}
   let mut number := first
-  let mut pieces : Array Piece := #[]
-  let mut lines : Array (Nat × String × String) := #[]
   for (declaration, own) in sorted do
     let which := counts.getD (declaration, own.kind) 0 + 1
     counts := counts.insert (declaration, own.kind) which
-    let line := ((textOf source 0 own.start).splitOn "\n").length
-    lines := lines.push (number, s!"{declaration}\t{own.kind}\t{which}\t{line}", s!"{escaped (textOf source own.start own.stop)}\t{escaped own.now}")
-    if !left.contains s!"{declaration} {own.kind}/{which}" then pieces := pieces.push (.place number own)
+    let line := (input.fileMap.toPosition ⟨own.start⟩).line
+    IO.println s!"place\t{number}\t{file.module}\t{declaration}\t{own.kind}\t{which}\t{line}\t{own.start}\t{own.stop}\t{if own.isStep then "step" else "value"}\t{escaped (textOf source own.start own.stop)}\t{escaped own.now}"
     number := number + 1
-  -- The outer one first, and of a place and a proof with the same words the place.
-  let isPlace : Piece → Bool | .place .. => true | .other .. => false
-  let all := (pieces ++ found.others.map Piece.other).toList.mergeSort fun a b =>
-    a.start < b.start || a.start == b.start && (a.stop > b.stop || a.stop == b.stop && (isPlace a || !isPlace b))
-  let front := "import Mutate.Choose\n"
-  let (text, stands) := written source 0 source.utf8ByteSize all
-  let whereIs : Std.HashMap Nat (Nat × Nat) :=
-    stands.foldl (fun all (own : Stands) => all.insert own.1 (own.2.1 + front.utf8ByteSize, own.2.2 + front.utf8ByteSize)) {}
-  for (own, about, words) in lines do
-    let (first, last) := whereIs.getD own (0, 0)
-    IO.println s!"place\t{own}\t{file.module}\t{about}\t{first}\t{last}\t{words}"
-  IO.FS.writeFile file.copy (front ++ text)
   return number
 
 end Mutate
@@ -433,12 +403,11 @@ end Mutate
 unsafe def main : IO UInt32 := do
   initSearchPath (← findSysroot)
   enableInitializersExecution
-  let lines := (← (← IO.getStdin).readToEnd).splitOn "\n"
-  let modules := lines.takeWhile (!·.isEmpty)
-  let files ← ((lines.drop (modules.length + 1)).filter (!·.isEmpty)).mapM fun line => match line.splitOn "\t" with
-    | [path, copy, module, left, what] => return { path, copy, module, left := (left.splitOn ";").filter (!·.isEmpty), hasPlaces := what == "places" : Mutate.File }
-    | _ => throw (.userError s!"`{line}` is no file with its copy")
-  let env ← importModules (modules.map ({ module := ·.toName })).toArray {} (loadExts := true)
+  let files ← ((← (← IO.getStdin).readToEnd).splitOn "\n" |>.filter (!·.isEmpty)).mapM fun line => match line.splitOn "\t" with
+    | [path, module, what] => return { path, module, hasPlaces := what == "places" : Mutate.File }
+    | _ => throw (.userError s!"`{line}` is no file with its module")
+  let env ← importModules (files.map ({ module := ·.module.toName })).toArray {} (loadExts := true)
   let mut next := 1
-  for file in files do next ← Mutate.run env file next
+  let here : NameSet := files.foldl (fun all file => all.insert file.module.toName) {}
+  for file in files do next ← Mutate.run env here file next
   return 0

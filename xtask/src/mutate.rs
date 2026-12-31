@@ -10,31 +10,38 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 use anyhow::{Context as _, Result, bail, ensure};
 use conformance::grouped;
 use conformance::mutations::{Asks, Kept, Kind, Mutation, Noticed, OfAComparison, Tried};
 use conformance::{Limits, Program};
+use processors::in_parallel;
 use serde::{Deserialize, Serialize};
 use versions::{DEFAULT_SET, Versions};
 
 use crate::cli::{Args, Verdict};
 use crate::measures::{self, Measure, Measures, Mutated};
 use crate::modules::{self, Module};
+use crate::mutated::{CHOOSE, Failed, Found, Left, file_of};
 use crate::own_comparisons::{self, OwnComparison};
 use crate::own_suites::{self, OwnSuite};
 use crate::repo::Repo;
+use crate::room::{self, Needs};
 use crate::stock::Toolchain;
 use crate::tree::Tree;
-use crate::{deps, generate, keep, lake, layout, lean, processes, suites};
+use crate::{deps, generate, keep, lake, layout, lean, mutated, processes, suites};
 
 /// Where the copies are, each with its build.
 const COPIES: &str = "target/mutate";
 
-/// The program that finds the places and writes the copies, and what these ask.
-const PROGRAM: &str = "xtask/lean/Mutate.lean";
-const CHOOSE: &str = include_str!("../lean/Choose.lean");
+/// What Lean takes for a module at most (spec 003 FR17).
+const OF_A_MODULE: Needs = Needs { megabytes: 4_096, of_each: 0 };
+
+/// How the project's modules are read (`lakefile.toml`).
+const LEAN_OPTIONS: [&str; 2] = ["-DautoImplicit=false", "-DrelaxedAutoImplicit=false"];
 
 /// How often a build may stop at places that don't type before that is no news any more: what is behind an error Lean doesn't look at, so that some come up one after the other.
 const ROUNDS: usize = 40;
@@ -341,49 +348,106 @@ impl<'a> Copy<'a> {
         let toolchain = Toolchain::pinned(self.repo)?;
         let built: Vec<&str> = self.runners.iter().map(String::as_str).collect();
         ensure!(lake::lake(self.repo, &["--quiet"], &built)? == Verdict::Pass, "the project does not build");
-        let mut left: BTreeMap<String, BTreeMap<String, String>> = BTreeMap::new();
+        let found = self.found(&toolchain)?;
+        ensure!(
+            self.lake(&toolchain, &["+Mutate.Choose".to_string()])?.is_empty(),
+            "{CHOOSE} does not build"
+        );
+        // Each module by itself, on the project's own: all at once.
+        let own = self.repo.path(lake::BUILD).join(lake::MODULES);
+        let names: Vec<&String> = found.modules.keys().collect();
+        let alone = in_parallel(&names, |name| self.alone(&toolchain, &found, name, &own));
+        let mut left = Left::default();
+        for own in alone {
+            left.join(own?);
+        }
+        // And all together, where a type can depend on what another module defines.
         for _ in 0..ROUNDS {
-            let places = self.places(&toolchain, &left)?;
-            let mut command = toolchain.lake(self.repo, lake::threads());
-            command.args(["build", "--quiet"]).args(&self.runners).current_dir(&self.root);
-            let output = command.output().context("starting lake")?;
-            let said =
-                [output.stdout, output.stderr].map(|own| String::from_utf8_lossy(&own).into_owned()).concat();
-            if output.status.success() {
-                let why = |own: &Place| left.get(&own.module).and_then(|of| of.get(&own.name())).cloned();
-                return Ok(places.iter().map(|own| own.mutation(why(own))).collect());
+            for name in found.modules.keys() {
+                self.write(&file_of(name), &found.copy(name, &left)?)?;
             }
-            let before: usize = left.values().map(BTreeMap::len).sum();
-            let mut nowhere = Vec::new();
-            for error in errors(&said) {
-                let text = std::fs::read_to_string(self.root.join(&error.file)).unwrap_or_default();
-                let at = byte_of(&text, error.line, error.column);
-                let own = places
-                    .iter()
-                    .filter(|own| file_of(&own.module) == error.file && own.from <= at && at < own.to);
-                match own.min_by_key(|own| own.to - own.from) {
-                    Some(own) => {
-                        left.entry(own.module.clone()).or_default().insert(own.name(), error.what.clone());
-                    }
-                    None => nowhere.push(error),
+            let failed = self.lake(&toolchain, &self.runners)?;
+            let Some(name) = failed.first() else { return Ok(found.mutations(&left)) };
+            let copies = self.root.join(lake::BUILD).join(lake::MODULES);
+            let errors = self.check(&toolchain, name, &found.copy(name, &left)?, &copies)?;
+            // There is one copy, so one is asked at a time.
+            let one = Mutex::new(());
+            let builds = |own: &Left, declarations: &[String]| -> Result<bool> {
+                let _one = one.lock().unwrap_or_else(PoisonError::into_inner);
+                for name in found.modules.keys() {
+                    self.write(&file_of(name), &found.copy(name, own)?)?;
                 }
-            }
-            if left.values().map(BTreeMap::len).sum::<usize>() == before {
-                // Something that has no place can only be about one that is near: the whole of the declaration that it stands in goes back.
-                let Some(error) = nowhere.first() else { bail!("the copy does not build:\n{said}") };
-                let text = std::fs::read_to_string(self.root.join(&error.file)).unwrap_or_default();
-                let at = byte_of(&text, error.line, error.column);
-                let near = places
-                    .iter()
-                    .filter(|own| file_of(&own.module) == error.file && own.from <= at && own.to > 0);
-                let near = near.max_by_key(|own| own.from).map(|own| own.declaration.clone());
-                let near = near.with_context(|| format!("the copy does not build:\n{said}"))?;
-                for own in places.iter().filter(|own| own.declaration == near) {
-                    left.entry(own.module.clone()).or_default().insert(own.name(), error.what.clone());
+                // What is in front of the module has to build with these.
+                if !self.lake(&toolchain, &[format!("+{name}:deps")])?.is_empty() {
+                    return Ok(false);
                 }
-            }
+                let errors = self.check(&toolchain, name, &found.copy(name, own)?, &copies)?;
+                Ok(!found.to_blame(name, own, &errors)?.near.iter().any(|(own, _)| own == declarations))
+            };
+            blame(&found, name, &mut left, &errors, &|_| true, &builds)?;
         }
         bail!("the copy does not build after {ROUNDS} rounds: {}", self.root.display())
+    }
+
+    /// What has to stay as it is written so that the copy of a module is Lean, on the project's own modules.
+    fn alone(&self, toolchain: &Toolchain, found: &Found, name: &str, modules: &Path) -> Result<Left> {
+        let mut left = Left::default();
+        for _ in 0..ROUNDS {
+            let errors = self.check(toolchain, name, &found.copy(name, &left)?, modules)?;
+            if errors.is_empty() {
+                return Ok(left);
+            }
+            let builds = |own: &Left, declarations: &[String]| -> Result<bool> {
+                let errors = self.check(toolchain, name, &found.copy(name, own)?, modules)?;
+                Ok(!found.to_blame(name, own, &errors)?.near.iter().any(|(own, _)| own == declarations))
+            };
+            // What it imports has no changes here.
+            let own: BTreeSet<u32> = found.modules[name].places.iter().map(|own| own.number).collect();
+            blame(found, name, &mut left, &errors, &|number| own.contains(&number), &builds)?;
+        }
+        bail!("the copy of {name} does not build after {ROUNDS} rounds")
+    }
+
+    /// What Lean says is wrong with a text, on the modules of a directory and on what these ask.
+    fn check(&self, toolchain: &Toolchain, name: &str, text: &str, modules: &Path) -> Result<Vec<Failed>> {
+        // Many are asked at the same time, some of them about one module.
+        static ASKED: AtomicUsize = AtomicUsize::new(0);
+        let place = self.root.join("alone").join(ASKED.fetch_add(1, Ordering::Relaxed).to_string());
+        let file = place.join(file_of(name));
+        std::fs::create_dir_all(file.parent().context("a file is in a directory")?)?;
+        std::fs::write(&file, text).with_context(|| format!("writing {}", file.display()))?;
+        let mut command = toolchain.on(self.repo, &toolchain.program("lean"), modules);
+        let own = self.root.join(lake::BUILD).join(lake::MODULES);
+        command.env("LEAN_PATH", std::env::join_paths([modules, &own])?);
+        let output = room::output(command.arg("--json").args(LEAN_OPTIONS).arg(&file), OF_A_MODULE)?;
+        std::fs::remove_dir_all(&place).with_context(|| format!("removing {}", place.display()))?;
+        let errors = mutated::errors(&String::from_utf8_lossy(&output.stdout))?;
+        ensure!(
+            output.status.success() == errors.is_empty(),
+            "{name}: lean ended with {} and says {}",
+            output.status,
+            String::from_utf8_lossy(&output.stderr)
+        );
+        Ok(errors)
+    }
+
+    /// Have Lake build these in the copy. Gives the modules that it can't build, the first ones by what they import first.
+    fn lake(&self, toolchain: &Toolchain, targets: &[String]) -> Result<Vec<String>> {
+        let mut command = toolchain.lake(self.repo, lake::threads());
+        command.args(["build", "--quiet"]).args(targets).current_dir(&self.root);
+        let output = command.output().context("starting lake")?;
+        if output.status.success() {
+            return Ok(Vec::new());
+        }
+        let said =
+            [output.stdout, output.stderr].map(|own| String::from_utf8_lossy(&own).into_owned()).concat();
+        let of = |line: &str| {
+            let (file, _) = line.strip_prefix("error: ")?.split_once(".lean:")?;
+            Some(file.replace('/', "."))
+        };
+        let failed: BTreeSet<String> = said.lines().filter_map(of).collect();
+        ensure!(!failed.is_empty(), "the copy does not build:\n{said}");
+        Ok(failed.into_iter().collect())
     }
 
     /// The files of modules that are no part of it any more would be built with it, or found by an import.
@@ -425,15 +489,9 @@ impl<'a> Copy<'a> {
         Ok(out)
     }
 
-    /// Have the copies written, with these places as they are.
-    fn places(
-        &self,
-        toolchain: &Toolchain,
-        left: &BTreeMap<String, BTreeMap<String, String>>,
-    ) -> Result<Vec<Place>> {
-        let mut input: String =
-            self.changed.iter().chain(&self.about).map(|name| format!("{name}\n")).collect();
-        input.push('\n');
+    /// Where the places are.
+    fn found(&self, toolchain: &Toolchain) -> Result<Found> {
+        let (mut input, mut texts) = (String::new(), BTreeMap::new());
         for module in &self.modules {
             let name = module.name.as_str();
             let what = match (self.changed.contains(name), self.about.contains(name)) {
@@ -441,139 +499,72 @@ impl<'a> Copy<'a> {
                 (_, true) => "proofs",
                 _ => continue,
             };
-            let own = left
-                .get(name)
-                .map(|own| own.keys().cloned().collect::<Vec<_>>().join(";"))
-                .unwrap_or_default();
-            // It is written beside the one that is there, so that one that stays the same is built no more.
-            let copy = self.root.join(format!("{}.new", file_of(name)));
-            std::fs::create_dir_all(copy.parent().context("a file is in a directory")?)?;
-            let path = self.repo.path(&module.path);
-            let _ = writeln!(input, "{}\t{}\t{name}\t{own}\t{what}", path.display(), copy.display());
+            let _ = writeln!(input, "{}\t{name}\t{what}", self.repo.path(&module.path).display());
+            texts.insert(module.name.clone(), module.text.clone());
         }
-        let mut command = toolchain.on(
-            self.repo,
-            &toolchain.program("lean"),
-            &self.repo.path(lake::BUILD).join(lake::MODULES),
-        );
-        let said = processes::answer(command.arg("--run").arg(self.repo.path(PROGRAM)), &input)
+        let own = self.repo.path(lake::BUILD).join(lake::MODULES);
+        let mut command = toolchain.on(self.repo, &toolchain.program("lean"), &own);
+        let said = processes::answer(command.arg("--run").arg(self.repo.path(mutated::PROGRAM)), &input)
             .context("finding the places")?;
-        for name in self.changed.iter().chain(&self.about) {
-            let new = self.root.join(format!("{}.new", file_of(name)));
-            let text = std::fs::read_to_string(&new).with_context(|| format!("reading {}", new.display()))?;
-            std::fs::remove_file(&new).with_context(|| format!("removing {}", new.display()))?;
-            self.write(&file_of(name), &text)?;
-        }
-        said.lines().map(Place::read).collect()
+        Found::read(&said, &texts)
     }
+}
+
+/// The declarations of a command that has an error at no place, the error, and the changes that can be to blame, the nearest first.
+type Wrong<'a> = (&'a [String], &'a str, Vec<Vec<u32>>);
+
+/// Whether the errors of some declarations are gone with this left.
+type Builds<'a> = dyn Fn(&Left, &[String]) -> Result<bool> + Sync + 'a;
+
+/// Leave what is to blame for these errors of a module: the places that they stand at, or else, for those that stand at none, as few as can be of those that it can come from, of which some can't be to blame.
+fn blame(
+    found: &Found,
+    name: &str,
+    left: &mut Left,
+    errors: &[Failed],
+    can_be: &dyn Fn(u32) -> bool,
+    builds: &Builds<'_>,
+) -> Result<()> {
+    let blamed = found.to_blame(name, left, errors)?;
+    if left.leave(&blamed) {
+        return Ok(());
+    }
+    let first =
+        || errors.first().map_or(String::new(), |own| format!("{}:{}: {}", own.line, own.column, own.what));
+    // What has the same suspects has the same cause most of the time, and is gone with the first one's.
+    let mut apart: Vec<Wrong<'_>> = Vec::new();
+    for (declarations, why) in &blamed.near {
+        let mut levels = found.suspects(declarations, left);
+        levels.iter_mut().for_each(|level| level.retain(|number| can_be(*number)));
+        levels.retain(|level| !level.is_empty());
+        let is_new = |own: &Vec<u32>| {
+            apart.iter().all(|(_, _, other)| !other[0].iter().any(|number| own.contains(number)))
+        };
+        if levels.first().is_some_and(is_new) {
+            apart.push((declarations, why, levels));
+        }
+    }
+    ensure!(!apart.is_empty(), "the copy of {name}: {}", first());
+    let culprits = in_parallel(&apart, |(declarations, why, levels)| {
+        let with = |own: &[u32]| {
+            let mut all = left.clone();
+            all.places.extend(own.iter().map(|number| (*number, why.to_string())));
+            builds(&all, declarations)
+        };
+        let culprits =
+            mutated::culprits(levels, &with).with_context(|| format!("the copy of {name}: {why}"))?;
+        Ok::<_, anyhow::Error>(
+            culprits.into_iter().map(|number| (number, why.to_string())).collect::<Vec<_>>(),
+        )
+    });
+    for own in culprits {
+        left.places.extend(own?);
+    }
+    Ok(())
 }
 
 /// As Lake writes one for a project without packages.
 const MANIFEST: &str = "{\"version\": \"1.1.0\",\n \"packagesDir\": \".lake/packages\",\n \"packages\": [],\n \"name\": \"mutated\",\n \"lakeDir\": \".lake\"}\n";
-
-fn file_of(module: &str) -> String {
-    format!("{}.lean", module.replace('.', "/"))
-}
-
-/// A line of `Mutate.lean`.
-#[derive(Clone, Debug, PartialEq, Eq)]
-struct Place {
-    number: u32,
-    module: String,
-    declaration: String,
-    kind: Kind,
-    at: u32,
-    line: u32,
-    /// Its bytes in the copy, or 0 twice.
-    from: usize,
-    to: usize,
-    was: String,
-    now: String,
-}
-
-impl Place {
-    fn read(line: &str) -> Result<Place> {
-        let fields: Vec<&str> = line.split('\t').collect();
-        let ["place", number, module, declaration, kind, at, line_, from, to, was, now] = fields[..] else {
-            bail!("{PROGRAM} says `{line}`");
-        };
-        Ok(Place {
-            number: number.parse()?,
-            module: module.to_string(),
-            declaration: declaration.to_string(),
-            kind: serde_json::from_value(kind.into())
-                .with_context(|| format!("`{kind}` is no kind of change"))?,
-            at: at.parse()?,
-            line: line_.parse()?,
-            from: from.parse()?,
-            to: to.parse()?,
-            was: unescaped(was),
-            now: unescaped(now),
-        })
-    }
-
-    /// As it is said to the program that leaves it as it is.
-    fn name(&self) -> String {
-        self.mutation(None).name()
-    }
-
-    fn mutation(&self, broken: Option<String>) -> Mutation {
-        Mutation {
-            number: self.number,
-            declaration: self.declaration.clone(),
-            kind: self.kind,
-            at: self.at,
-            was: self.was.clone(),
-            now: self.now.clone(),
-            place: format!("{}:{}", file_of(&self.module), self.line),
-            broken,
-        }
-    }
-}
-
-/// What `\n`, `\t` and `\\` stand for in a field.
-fn unescaped(field: &str) -> String {
-    let mut out = String::new();
-    let mut characters = field.chars();
-    while let Some(c) = characters.next() {
-        out.push(match c {
-            '\\' => match characters.next() {
-                Some('n') => '\n',
-                Some('t') => '\t',
-                Some(other) => other,
-                None => '\\',
-            },
-            c => c,
-        });
-    }
-    out
-}
-
-/// What Lake says of a file that doesn't build: `error: Compression/Kraft.lean:28:7: unknown constant`, with the line from 1 on and the character from 0 on.
-#[derive(Clone, Debug, PartialEq, Eq)]
-struct Failed {
-    file: String,
-    line: usize,
-    column: usize,
-    what: String,
-}
-
-fn errors(said: &str) -> Vec<Failed> {
-    let one = |line: &str| {
-        let mut fields = line.strip_prefix("error: ")?.splitn(4, ':');
-        let (file, line, column) =
-            (fields.next()?, fields.next()?.parse().ok()?, fields.next()?.parse().ok()?);
-        Some(Failed { file: file.to_string(), line, column, what: fields.next()?.trim().to_string() })
-    };
-    said.lines().filter_map(one).collect()
-}
-
-/// The byte of a character of a line.
-fn byte_of(text: &str, line: usize, column: usize) -> usize {
-    let before: usize = text.split_inclusive('\n').take(line.saturating_sub(1)).map(str::len).sum();
-    let own = text.split_inclusive('\n').nth(line.saturating_sub(1)).unwrap_or_default();
-    before + own.chars().take(column).map(char::len_utf8).sum::<usize>()
-}
 
 /// How many there are of each kind and what came of them, and those that nothing has noticed, by the definitions that have most of them.
 fn shown(report: &[Reported], is_all: bool) -> String {
@@ -691,100 +682,6 @@ pub fn write_places(path: &Path, places: &[Mutation]) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    /// What the program says of a file with these lines, each change as `<kind>/<which>: <was> -> <now>`, and the copy.
-    fn copied(name: &str, source: &str, left: &str) -> (Vec<String>, String) {
-        let repo = Repo::find().unwrap();
-        let toolchain = Toolchain::pinned(&repo).unwrap();
-        let directory = std::env::temp_dir().join(format!("lean-web-mutate-{name}-{}", std::process::id()));
-        std::fs::create_dir_all(&directory).unwrap();
-        let (from, to) = (directory.join("One.lean"), directory.join("Two.lean"));
-        std::fs::write(&from, source).unwrap();
-        let input = format!("Init\n\n{}\t{}\tOne\t{left}\tplaces\n", from.display(), to.display());
-        let mut command = toolchain.run(&repo, &toolchain.program("lean"));
-        let said = processes::answer(command.arg("--run").arg(repo.path(PROGRAM)), &input).unwrap();
-        let copy = std::fs::read_to_string(&to).unwrap();
-        std::fs::remove_dir_all(&directory).unwrap();
-        let places: Vec<Place> = said.lines().map(|line| Place::read(line).unwrap()).collect();
-        // Where a place is said to stand in the copy, it stands.
-        for own in places.iter().filter(|own| own.to > 0) {
-            let start = &copy[own.from..own.to];
-            assert!(
-                start.trim_start_matches('(').starts_with(&format!("if Mutate.at {} then", own.number)),
-                "{start}"
-            );
-        }
-        let show = |own: &Place| format!("{}: {} -> {}", own.name(), own.was.replace('\n', "⏎"), own.now);
-        (places.iter().map(show).collect(), copy)
-    }
-
-    /// spec 004 FR13: the single changes of a definition are a step left out, a condition turned around, two operands exchanged and a comparison with its border, a number and a truth value as the next one, a read that stops as one that
-    /// doesn't, a return before the step before it, and an early error left out. Types, patterns, proofs and what a proof is about have none, a commutative operation isn't exchanged, and a value that somebody takes is no step.
-    #[test]
-    fn single_changes_are_found() {
-        let (places, copy) = copied(
-            "kinds",
-            "namespace A\n\
-             def f (n : Nat) (xs : Array Nat) : Except String Nat := do\n  let mut i := 0\n  if n < 2 then throw \"small\"\n  i := i + n * n\n  let x ← pure xs[n]!\n  return i - x\n\
-             end A\n\
-             theorem f_is : 1 + 1 = 2 := rfl\n\
-             def g (b : Bool) (v : Vector Nat 3) (n : Nat) (h : n < 3) : Nat := if b && true then v[n] else (v[n]'h)\n",
-            "",
-        );
-        assert_eq!(
-            places,
-            [
-                "A.f neighbor/1: 0 -> 1",
-                "A.f step/1: if n < 2 then throw \"small\" -> ",
-                "A.f condition/1: n < 2 -> !(n < 2)",
-                "A.f exchange/1: n < 2 -> (2) < (n)",
-                "A.f exchange/2: n < 2 -> (n) ≤ (2)",
-                "A.f neighbor/2: 2 -> 3",
-                "A.f neighbor/3: 2 -> 1",
-                "A.f early/1: throw \"small\" -> ",
-                "A.f step/2: i := i + n * n -> ",
-                "A.f bang/1: xs[n]! -> ((xs)[n]?).getD default",
-                "A.f exchange/3: i - x -> (x) - (i)",
-                "g condition/1: b && true -> !(b && true)",
-                "g condition/2: b && true -> (b) || (true)",
-                "g neighbor/1: true -> false",
-            ]
-            .map(str::to_string)
-        );
-        // One build has them all, each for itself, and what was proved is not proved again.
-        assert!(copy.contains("if Mutate.at 9 then pure () else { i := i + n * n }"), "{copy}");
-        assert!(copy.contains("theorem f_is : 1 + 1 = 2 := by sorry"), "{copy}");
-    }
-
-    /// spec 004 FR13: a place that is left as it is keeps its number, and the text there stays as it was, with the places inside of it.
-    #[test]
-    fn a_place_can_be_left_as_it_is() {
-        let source = "def f (a b : Nat) : Nat := a - (b / 2)\n";
-        let (all, copy) = copied("whole", source, "");
-        assert_eq!(all.len(), 4);
-        assert!(copy.contains("(if Mutate.at 1 then (((b / 2)) - (a)) else (a - ("), "{copy}");
-        let (left, copy) = copied("left", source, "f exchange/1;f neighbor/2");
-        assert_eq!(left, all);
-        assert!(
-            copy.contains(
-                ":= a - ((if Mutate.at 2 then ((2) / (b)) else (b / (if Mutate.at 3 then (3) else (2)))))"
-            ),
-            "{copy}"
-        );
-    }
-
-    /// spec 004 FR13: what doesn't type is found by where Lean says that the error is: a line from 1 on, and a character from 0 on.
-    #[test]
-    fn errors_have_their_places() {
-        let said = "✖ [2/3] Building A.B\ntrace: x\nerror: A/B.lean:2:4: type mismatch: a\n  b\nerror: build failed\n";
-        assert_eq!(
-            errors(said),
-            [Failed { file: "A/B.lean".into(), line: 2, column: 4, what: "type mismatch: a".into() }]
-        );
-        let text = "x\n∀ aé b\n";
-        assert_eq!(&text[byte_of(text, 2, 4)..], " b\n");
-        assert_eq!(unescaped("a\\nb\\\\n\\t"), "a\nb\\n\t");
-    }
 
     /// spec 004 FR13, spec 006 FR16: what is noticed, survives, is reached by no run and is no program is counted for each kind, and together these are all; and what nothing notices is named with the units whose marks name the definition.
     #[test]

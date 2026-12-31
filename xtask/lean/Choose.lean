@@ -34,7 +34,15 @@ private unsafe def noteUnsafe (n : Nat) : Bool := unsafeBaseIO do
 private unsafe def notesUnsafe : Unit → Bool := fun _ => (file ()).isSome
 @[implemented_by notesUnsafe] opaque notes : Unit → Bool
 
-/-- Whether this change is the one that is chosen; and somebody has come to its place. -/
-@[noinline] def «at» (n : Nat) : Bool := if notes () then note n || chosen () == n else chosen () == n
+private unsafe def atUnsafe (n : Nat) : Bool := if notes () then note n || chosen () == n else chosen () == n
+
+/-- Whether this change is the one that is chosen; and somebody has come to its place.
+
+Only a program says that. The elaborator never looks inside, so that a type which depends on it is no type of either side, and what types here types with each change. The kernel does, and what it computes, and what a command evaluates while the
+module is built, is the original. -/
+@[irreducible, implemented_by atUnsafe, noinline] def «at» (_ : Nat) : Bool := false
+
+/-- What is said of the original where it can be otherwise in the copy: a proof there is put aside. It fits only where something is to be proved, so that a value which a tactic makes is made. -/
+theorem proof (p : Prop) : p := sorry
 
 end Mutate
