@@ -1,3 +1,4 @@
+import Crypto.Test.Asn1Modules
 import Crypto.Ber.Decode
 import Crypto.Asn1.Reference
 
@@ -11,13 +12,6 @@ contexts of OSI and of the room in a string that contains an encoding. Each is r
 namespace Crypto.Test.Asn1
 
 open Crypto.Asn1 Crypto.Ber
-
-/-- Modules together, or nothing when one can't be read. -/
-def specOf (texts : List String) : Option Spec := do
-  return Spec.of (← texts.mapM fun text => (readModule text).toOption)
-
-/-- A module of one name around these assignments. -/
-def withIn (body : String) (tags : String := "AUTOMATIC TAGS") : String := s!"M DEFINITIONS {tags} ::= BEGIN {body} END"
 
 /-- The rules that a module breaks. -/
 def broken (text : String) : Option (List String) := do

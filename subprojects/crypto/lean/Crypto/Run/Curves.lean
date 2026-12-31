@@ -3,6 +3,7 @@ import Crypto.Curve.Ed25519
 import Crypto.Curve.Nist
 import Crypto.Curve.X25519
 import Crypto.Curve.X448
+import Crypto.Run.AllCurves
 import Crypto.Run.Request
 
 /-! # Curves: points, keys, ECDH and ECDSA -/
@@ -12,29 +13,14 @@ namespace Crypto.Run
 open Protocol (Json)
 open Request
 
-/-- A number in hexadecimal digits, without zeros in front. -/
-def ofNumber (n : Nat) : Json := .str (String.ofList (Nat.toDigits 16 n))
-
-/-- A number from hexadecimal digits, which come in pairs. -/
-def number (r : Json) (name : String) : Except String Nat := return toNatBE (← bytes r name)
-
 /-- The curves by name. -/
 def curves : List (String × Curve) := [("P-256", Curves.P256), ("P-384", Curves.P384), ("P-521", Curves.P521)]
 
-/-- What runs on the curve that a request names, and a curve that is not there yet is `unsupported` by its name
-(spec 063 FR18). -/
-def withCurve (r : Json) (run : Curve → Answer) : Answer := do
-  let name ← string r "curve"
-  match curves.find? (·.1 == name) with
-  | some (_, c) => run c
-  | none => return Protocol.unsupported s!"curve {name}"
-
-/-- The hash functions that signatures take, by name. -/
-def signatureHash (r : Json) : Except String Hash := do
-  match ← string r "hash" with
-  | "SHAKE128" => return .shake128_256
-  | "SHAKE256" => return .shake256_512
-  | _ => return (← hash r).1
+/-- What runs on the curve that a request names: one of these three, or, for any other name, what `other` does with it. -/
+def withCurve (r : Json) (other : Json → Answer) (run : Curve → Answer) : Answer := do
+  match curves.lookup (← string r "curve") with
+  | some c => run c
+  | none => other r
 
 /-- The public key of a request: an encoded point in `public`, or its coordinates in `x` and `y`. -/
 def publicOf {c : Curve} (r : Json) : Except String (Option (Point c)) := do
@@ -46,23 +32,23 @@ def coordinates {c : Curve} : Point c → Json
   | .affine x y _ => .obj [("x", ofNumber x.val), ("y", ofNumber y.val)]
 
 /-- The public key of a private key. -/
-def ecPublicKey (r : Json) : Answer := withCurve r fun c => do
+def ecPublicKey (r : Json) : Answer := withCurve r domainPublicKey fun c => do
   match c.publicKey (← number r "d") with
   | some q => return coordinates q
   | none => return failed "no private key"
 
 /-- Whether a public key is valid (SEC 1, 3.2.2.1). -/
-def ecCheck (r : Json) : Answer := withCurve r fun c => do
+def ecCheck (r : Json) : Answer := withCurve r domainCheck fun c => do
   return .obj [("valid", .bool (((← publicOf r : Option (Point c))).any Point.isValid))]
 
 /-- The point of a string of bytes (SEC 1, 2.3.4). -/
-def ecDecode (r : Json) : Answer := withCurve r fun c => do
+def ecDecode (r : Json) : Answer := withCurve r domainDecode fun c => do
   match (Point.decode (← bytes r "public") : Option (Point c)) with
   | some q => return coordinates q
   | none => return failed "no point"
 
 /-- The shared secret of ECDH (SEC 1, 3.3.1), with a public key that has to be valid. -/
-def ecdh (r : Json) : Answer := withCurve r fun c => do
+def ecdh (r : Json) : Answer := withCurve r domainEcdh fun c => do
   let d ← number r "d"
   match (← publicOf r : Option (Point c)) with
   | some q =>
@@ -75,16 +61,11 @@ def digestNumberOf (c : Curve) (r : Json) : Except String Nat := do
   if (r.field? "digest").isSome then return Ecdsa.leftmost c (← bytes r "digest")
   return Ecdsa.digestNumber c (← signatureHash r) (← bytes r "message")
 
-def signature (rs : Option (Nat × Nat)) : Json :=
-  match rs with
-  | some (r, s) => .obj [("r", ofNumber r), ("s", ofNumber s)]
-  | none => failed "no signature"
-
-def ecdsaSign (r : Json) : Answer := withCurve r fun c => do
-  return signature (Ecdsa.signNumber c (← digestNumberOf c r) (← number r "d") (← number r "k"))
+def ecdsaSign (r : Json) : Answer := withCurve r domainSign fun c => do
+  return shownSignature (Ecdsa.signNumber c (← digestNumberOf c r) (← number r "d") (← number r "k"))
 
 /-- A signature of deterministic ECDSA, with the number k that it computed. -/
-def ecdsaSignDeterministic (r : Json) : Answer := withCurve r fun c => do
+def ecdsaSignDeterministic (r : Json) : Answer := withCurve r domainSignDeterministic fun c => do
   let (h, d, message) := (← signatureHash r, ← number r "d", ← bytes r "message")
   match Ecdsa.deterministicNonce c h d message with
   | none => return failed "no number"
@@ -93,7 +74,7 @@ def ecdsaSignDeterministic (r : Json) : Answer := withCurve r fun c => do
     | none => return failed "no signature"
 
 /-- Whether a signature is one of a message by a public key, the signature as r and s, or in the encoding of IEEE 1363. -/
-def ecdsaVerify (r : Json) : Answer := withCurve r fun c => do
+def ecdsaVerify (r : Json) : Answer := withCurve r domainVerify fun c => do
   let some q := (← publicOf r : Option (Point c)) | return .obj [("valid", .bool false)]
   let e ← digestNumberOf c r
   let rs ← if (r.field? "signature").isSome then pure (Ecdsa.decodeP1363 c (← bytes r "signature"))

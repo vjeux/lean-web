@@ -115,6 +115,34 @@ def s : Nat := 0xF7CB1C942D657C41D436C7A1B6E29F65F3E900DBB9AFF4064DC4AB2F843ACDA
 -- some false
 ```
 
+**Any other curve.** `Crypto.Curve.General` has ECDH and ECDSA for a curve that is a value: its field, its coefficients, its base point with the order and the cofactor. `Crypto.Curve.Gen` has the 82 curves that Node knows by name, binary ones too: 60 as the texts print them, and OpenSSL's list with all of them. 20 of the others are ANSI X9.62's, which is not free to read. This is Bitcoin's:
+
+```lean
+import Crypto.Curve.Gen.Sec2
+
+open Crypto Ec
+
+def T : Domain := Sec2.secp256k1.domain
+def d : Nat := 0x1234567890
+
+#eval (T.publicKey d).map T.isPublicKey
+-- some true
+
+/-- Deterministic ECDSA, as RFC 6979 has it. -/
+def signature : Option (Nat × Nat) := do
+  let k ← Crypto.Ecdsa.deterministicNumber T.n .sha256 d "sample".toUTF8
+  Ec.Ecdsa.sign T .sha256 d k "sample".toUTF8
+
+#eval signature.bind fun (r, s) => (T.publicKey d).map (Ec.Ecdsa.verify T .sha256 · "sample".toUTF8 r s)
+-- some true
+
+-- a point in 33 bytes, and back
+#eval (T.decode (T.encode .compressed T.base)) == some T.base
+-- true
+```
+
+Ed448 is `Crypto.Curve.Ed448`, with `publicKey`, `sign` and `verify`, each with a context where you want one.
+
 ML-KEM: one side makes a pair of keys, the other one a secret and a ciphertext, from which the first gets the same secret. From a ciphertext that was changed it gets another secret, not `none`. Nothing here draws random bytes: you pass them in, here zeros.
 
 ```lean
@@ -208,9 +236,9 @@ example (key nonce text aad sealed : ByteArray) (h : ChaCha20Poly1305.encrypt ke
   ChaCha20Poly1305.decrypt_encrypt h
 ```
 
-There are also CBC, CTR and key wrap (`Crypto.Cipher.Cbc`, `Crypto.Cipher.Ctr`, `Crypto.Cipher.KeyWrap`), RC4 for old files (`Crypto.Cipher.Rc4`), HKDF (`Crypto.Kdf.Hkdf`), ECDH on P-256, P-384 and P-521 (`Crypto.Curve.Ecdh`), RSA (`Crypto.Rsa.Schemes`), ML-DSA (`Crypto.Lattice.MlDsa`) and SLH-DSA (`Crypto.HashBased.SlhDsa`).
+There are also CBC, CTR and key wrap (`Crypto.Cipher.Cbc`, `Crypto.Cipher.Ctr`, `Crypto.Cipher.KeyWrap`), RC4 for old files (`Crypto.Cipher.Rc4`), HKDF (`Crypto.Kdf.Hkdf`), ECDH on P-256, P-384 and P-521 (`Crypto.Curve.Ecdh`), X448 (`Crypto.Curve.X448`), RSA (`Crypto.Rsa.Schemes`), ML-DSA (`Crypto.Lattice.MlDsa`) and SLH-DSA (`Crypto.HashBased.SlhDsa`).
 
-**Not there yet:** key formats and certificates, TLS, X448 and Ed448, SM2 to SM4, Argon2, OCB, and most of what only Node has; the [plan](specs/063-cryptography/plan.md) has the whole list. This library says what the right answers are, to compare with and to prove things about. It isn't made to keep secrets from somebody who measures how long it takes.
+**Not there yet:** key formats and certificates, TLS, SM2 to SM4, Argon2, OCB, and most of what only Node has; the [plan](specs/063-cryptography/plan.md) has the whole list. This library says what the right answers are, to compare with and to prove things about. It isn't made to keep secrets from somebody who measures how long it takes.
 
 - [Spec 063](specs/063-cryptography/spec.md) says what it has to do, and which tests hold it to that.
 - `lean/Crypto/` is its library, `Crypto`. It imports nothing but Lean's own library.
@@ -232,6 +260,12 @@ cargo xtask fetch --sub-project crypto
 cargo xtask conformance crypto/cavp
 cargo xtask conformance crypto/acvp
 cargo xtask conformance crypto/wycheproof
+```
+
+The library's own tests run while it builds, but for some that take Lean's interpreter too long. The compiled program answers those:
+
+```
+cargo xtask conformance crypto/held
 ```
 
 Whoever writes a text's Lean first writes down inputs on either side of what a sentence asks for, in `spec-data/<text>/<version>/examples.txt`, and OpenSSL says what is right (spec 006 FR17):

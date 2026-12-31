@@ -1,10 +1,10 @@
-import Crypto.Test.Asn1
+import Crypto.Test.Asn1Modules
 
 /-!
 # Types without a value
 
 Modules drawn at random, for the question whether a type has a value: `isEmptyType` against a search for one. And tables on whole numbers over every kind of field, as forms that no module
-gives: what these functions say of a form does not go by how it was made.
+gives: what these functions say of a form does not go by how it was made. The compiled program says whether the first three hold (`Crypto.Test.Held`).
 -/
 
 namespace Crypto.Test.Asn1
@@ -42,7 +42,7 @@ def drawModule (kind : Nat) : Draw String := do
 
 /-- spec 063 FR8: whether a type has a value is what trying all values says, in modules that a program writes: for `X`, whose last constraint can let more in than its root, and for
 what `X` and `Y` have in common (X.680, 49.7 and C.6.2). -/
-def empty_types_have_no_value : Bool :=
+def empty_types_have_no_value (_ : Unit) : Bool :=
   let values (kind : Nat) : List Val := match kind with
     | 0 => (List.range 18).map fun (n : Nat) => .integer (Int.ofNat n - 3)
     | 1 => (List.range 14).map fun n => .octets ⟨Array.replicate n 0⟩
@@ -55,8 +55,6 @@ def empty_types_have_no_value : Bool :=
         let hasOne := (values kind).any fun value => belongs spec spec.fuel [] own value matches .ok true
         isEmptyType spec own != hasOne && (values kind).all fun value => (belongs spec spec.fuel [] own value).isOk
       | .error _ => false
-
-#guard empty_types_have_no_value
 
 /-! ## Tables on whole numbers -/
 
@@ -79,14 +77,12 @@ def numbersThere (spec : Spec) (own : Form) : Result (List Int) :=
 
 /-- spec 063 FR8: a table lets through what its cells have, by each kind of field, and no kind is taken for one without a value. In `V` the type of the field has a constraint of its own,
 which is all that cuts the set down: its numbers count, too (X.681, 9.5 to 9.10; X.680, 49.7). The gap was Aaron Shafovaloff's find (lean-web, pull request 59). -/
-def tables_of_every_field : Bool :=
+def tables_of_every_field (_ : Unit) : Bool :=
   let ofObject (object : String) := (specOf [withIn s!"C ::= CLASS \{ &T, &v INTEGER, &V INTEGER (5), &w &T, &W &T } S C ::= \{ {object} } X ::= INTEGER (MIN..MAX)"]).any fun spec =>
     fieldsOfValues.all fun field => match tableOn spec field with
       | .ok own => (numbersThere spec own matches .ok [5]) && !isEmptyType spec own && (own.samples? spec).any (·.any fun one => one.same (.integer 5))
       | .error _ => false
   ofObject "{ &T INTEGER (5), &v 5, &V { 1..9 }, &w 5, &W { 5 } }" && ofObject "{ &T INTEGER (1..9) (5), &v 5, &V { MIN..MAX }, &w 5, &W { 1..20 } }"
-
-#guard tables_of_every_field
 
 /-- An object of `C` with settings that are drawn. -/
 def drawObject : Draw String := do
@@ -108,11 +104,9 @@ def answerOnTable (i : Nat) (field : String) : Option (Bool × Bool) := do
   return (isEmptyType spec own, (← (numbersThere spec own).toOption).isEmpty)
 
 /-- spec 063 FR8: whether a whole number that is a field of a class has a value is what trying them says, for tables that a program writes and all five kinds of fields. -/
-def empty_tables_have_no_value : Bool :=
+def empty_tables_have_no_value (_ : Unit) : Bool :=
   let answers := (List.range 30).filterMap fun i => answerOnTable i (fieldsOfValues[i % 5]!)
   answers.all (fun (says, isEmpty) => says == isEmpty) && 5 < answers.count (true, true) && 10 < answers.count (false, false)
-
-#guard empty_tables_have_no_value
 
 /-! ### The form of pull request 59, as Aaron Shafovaloff wrote it -/
 

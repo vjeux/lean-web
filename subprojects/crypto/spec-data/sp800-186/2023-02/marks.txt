@@ -248,8 +248,20 @@ Executive_Summary/17 reader
   There are two common types of bases: a polynomial basis and a normal
 3.1.3/4 reader
   • A polynomial basis is specified by an irreducible polynomial modulo 2
+3.1.3/5 Crypto.Ec.BaseField
+  The bit string (a_{m–1} … a_2 a_1 a_0) is used to represent the
+3.1.3/6 Crypto.Ec.BaseField
+  am–1 t^{m–1} + …+ a2 t^2 + a1 t + a0
+3.1.3/7 Crypto.Ec.BaseField
+  over GF(2).
+3.1.3/8 Crypto.Ec.BaseField.mul, Crypto.BinaryPolynomial.mulMod
+  The field arithmetic is implemented as polynomial arithmetic modulo p(t),
 3.1.3/9 reader
   • A normal basis is specified by an element θ of a particular kind.
+3.1.3/10 out nothing that a browser or Node does reaches it
+  The bit string (a_0 a_1 a_2 … a_{m–1}) is used to represent the
+3.1.3/11 out nothing that a browser or Node does reaches it
+  a0θ + a1θ^2 + a2θ^2^2 + …+ am–1θ^2^{m–1}.
 3.1.3/12 reader
   Normal basis field arithmetic is not easy to describe or efficient to
 3.1.3/13 reader
@@ -294,6 +306,8 @@ Executive_Summary/17 reader
   For each Weierstrass curve,
 3.2.1/4 head
   the following domain parameters D =( p, h, n, Type, a, b, G, {Seed, c})
+3.2.1/5 Crypto.Ec.Sp800186.curves
+  • The prime modulus p
 3.2.1/7 reader
   o For pseudorandom curves, the cofactor h = 1, so the order n is prime.
 3.2.1/8 reader
@@ -302,6 +316,10 @@ Executive_Summary/17 reader
   • The Type is “Weierstrass curve”
 3.2.1/11 reader
   o For pseudorandom curves, a = –3 was made for reasons of efficiency;
+3.2.1/13 Crypto.Test.Examples.Curves.p224_seed, Crypto.Test.Examples.Curves.p256_seed, Crypto.Test.Examples.Curves.p384_seed, Crypto.Test.Examples.Curves.p521_seed
+  o For pseudorandom curves, the coefficient b satisfies b^2 c ≡ –27
+3.2.1/14 Crypto.Ec.Sp800186.curves
+  • The base point G with x coordinate G_x and y coordinate G_y
 3.2.1/15 reader
   • The 160-bit input Seed to the SHA-1 hash algorithm in Appendix C.3
 3.2.1/16 reader
@@ -318,6 +336,8 @@ Executive_Summary/17 reader
   This curve is for legacy-use only.
 3.2.1.1/2 reader
   See [FIPS_186-4] for the specification.
+3.2.1.2/1 Crypto.Ec.Sp800186.p224
+  The elliptic curve P-224 is a Weierstrass curve W_{a,b} defined over the
 3.2.1.2/2 head
   The quadratic twist of this curve has order h_1⋅n_1, where h_1 = 3^2 ×
 3.2.1.3/1 Crypto.Curves.P256, Crypto.Curves.P256.order, Crypto.Primes.n256
@@ -466,12 +486,22 @@ Executive_Summary/17 reader
   The curve Edwards25519 is birationally equivalent to the curve Curve25519
 3.2.3.1/21 reader
   See Appendix B.1 for more details.
+3.2.3.2/1 Crypto.Ec.Sp800186.edwards448
+  The elliptic curve Edwards448 is the Edwards curve E_{a,d} defined over
+3.2.3.2/2 Crypto.Ec.Sp800186.edwards448
+  This curve has order h⋅n, where h = 4, and n is a prime number.
 3.2.3.2/3 reader
   For this curve, a is a square in GF(p), whereas d is not.
 3.2.3.2/4 reader
   The quadratic twist of this curve has order h_1⋅n_1, where h_1 = 4, and
 3.2.3.2/5 head
   This curve has domain parameters D = (p, h, n, Type, a, d, G), where the
+3.2.3.2/6 Crypto.Ec.Sp800186.edwards448
+  p: 2^{448}−2^{224}−1 (=0xffffffff ffffffff ffffffff ffffffff ffffffff
+3.2.3.2/7 Crypto.Ec.Sp800186.edwards448
+  ffffffff ffffffff ffffffff ffffffff ffffffff ffffffff ffffffff)
+3.2.3.2/15 Crypto.Ec.Sp800186.edwards448
+  ffffffff ffffffff ffffffff ffffffff ffffffff ffffffff ffff6756)
 3.2.3.2/21 reader
   The curve Edwards448 is 4-isogenous to both the curves E448 and Curve448.
 3.2.3.2/22 reader
@@ -486,6 +516,16 @@ Executive_Summary/17 reader
   Here, the domain parameters a and b for Koblitz curves are elements of
 3.3/5 reader
   For each field degree m, a pseudorandom curve is given along with a
+3.3/6 head
+  The pseudorandom curve has the form
+3.3/7 Crypto.Ec.Domain.right, Crypto.Ec.Domain.isOn
+  E: y^2 + x y = x^3 + x^2 + b,
+3.3/8 head
+  and the Koblitz curve has the form
+3.3/9 Crypto.Ec.Domain.right, Crypto.Ec.Domain.isOn
+  E_a: y^2 + x y = x^3 + ax^2 + 1,
+3.3/10 Crypto.Ec.Sp800186.curves
+  where a = 0 or 1.
 3.3/11 reader
   For each pseudorandom curve, the cofactor is h = 2.
 3.3/12 reader
@@ -494,14 +534,44 @@ Executive_Summary/17 reader
   The coefficients of the pseudorandom curves and the coordinates of the
 3.3/14 head
   For each m, the following parameters are given:
+3.3/15 head
+  Field Representation:
+3.3/16 out nothing that a browser or Node does reaches it
+  • The normal basis type T
+3.3/17 Crypto.Ec.Sp800186.curves
+  • The field polynomial (a trinomial or pentanomial) f(z)
+3.3/18 head
+  Koblitz Curve:
+3.3/19 Crypto.Ec.Sp800186.curves
+  • The coefficient a
+3.3/20 Crypto.Ec.Sp800186.curves
+  • The base point order n
+3.3/21 Crypto.Ec.Sp800186.curves
+  • The base point x coordinate G_x
+3.3/22 Crypto.Ec.Sp800186.curves
+  • The base point y coordinate G_y
+3.3/23 head
+  Pseudorandom curve:
+3.3/24 Crypto.Ec.Sp800186.curves
+  • The base point order n
 3.3/25 head
   Pseudorandom curve (Polynomial Basis representation):
+3.3/26 Crypto.Ec.Sp800186.curves
+  • The coefficient b
+3.3/27 Crypto.Ec.Sp800186.curves
+  • The base point x coordinate G_x
+3.3/28 Crypto.Ec.Sp800186.curves
+  • The base point y coordinate G_y
 3.3/29 head
   Pseudorandom curve (Normal Basis representation):
 3.3/30 reader
   • The 160-bit input Seed to the SHA-1 based algorithm (i.e., the domain
 3.3/31 reader
   • The coefficient b (i.e., the output of the SHA-1 based algorithm)
+3.3/32 out nothing that a browser or Node does reaches it
+  • The base point x coordinate G_x
+3.3/33 out nothing that a browser or Node does reaches it
+  • The base point y coordinate G_y
 3.3/34 reader
   Integers (such as T, m, and n) are given in decimal form.
 3.3/35 reader
@@ -510,50 +580,188 @@ Executive_Summary/17 reader
   This curve is for legacy-use only.
 3.3.1.1/2 reader
   See FIPS 186-4 for the specification.
+3.3.1.2/1 Crypto.Ec.Sp800186.k233
+  The elliptic curve K-233 is a Weierstrass curve B_{a,b} defined over the
+3.3.1.2/2 Crypto.Ec.Sp800186.k233
+  This curve has order h⋅n, where h = 4, and n is a prime number.
 3.3.1.2/3 head
   This curve has domain parameters D = (m, f(z), T, h, n, Type, a, b, G,
+3.3.1.2/11 out nothing that a browser or Node does reaches it
+  Normal basis:
+3.3.1.2/12 out nothing that a browser or Node does reaches it
+  G_x: 0x0fd e76d9dcd 26e643ac 26f1aa90 1aa12978 4b71fc07 22b2d056 14d650b3
 3.3.1.2/13 reader
   Seed: n/a (binary Koblitz curve)
+3.3.1.3/1 Crypto.Ec.Sp800186.k283
+  The elliptic curve K-283 is a Weierstrass curve B_{a,b} defined over the
+3.3.1.3/2 Crypto.Ec.Sp800186.k283
+  This curve has order h⋅n, where h = 4, and n is a prime number.
 3.3.1.3/3 head
   This curve has domain parameters D = (m, f(z), T, h, n, Type, a, b, G,
+3.3.1.3/19 out nothing that a browser or Node does reaches it
+  Normal basis:
+3.3.1.3/20 out nothing that a browser or Node does reaches it
+  G_x: 0x3ab9593 f8db09fc 188f1d7c 4ac9fcc3 e57fcd3b db15024b
+3.3.1.3/21 out nothing that a browser or Node does reaches it
+  212c7022 9de5fcd9 2eb0ea60
+3.3.1.3/22 out nothing that a browser or Node does reaches it
+  G_y: 0x2118c47 55e7345c d8f603ef 93b98b10 6fe8854f feb9a3b3
+3.3.1.3/23 out nothing that a browser or Node does reaches it
+  04634cc8 3a0e759f 0c2686b1
 3.3.1.3/24 reader
   Seed: n/a (binary Koblitz curve)
+3.3.1.4/1 Crypto.Ec.Sp800186.k409
+  The elliptic curve K-409 is a Weierstrass curve B_{a,b} defined over the
+3.3.1.4/2 Crypto.Ec.Sp800186.k409
+  This curve has order h⋅n, where h = 4, and n is a prime number.
 3.3.1.4/3 head
   This curve has domain parameters D = (m, f(z), T, h, n, Type, a, b, G,
+3.3.1.4/19 out nothing that a browser or Node does reaches it
+  Normal basis:
+3.3.1.4/20 out nothing that a browser or Node does reaches it
+  G_x: 0x1b559c7 cba2422e 3affe133 43e808b5 5e012d72 6ca0b7e6 a63aeafb
+3.3.1.4/21 out nothing that a browser or Node does reaches it
+  c1e3a98e 10ca0fcf 98350c3b 7f89a975 4a8e1dc0 713cec4a
+3.3.1.4/22 out nothing that a browser or Node does reaches it
+  G_y: 0x16d8c42 052f07e7 713e7490 eff318ba 1abd6fef 8a5433c8 94b24f5c
+3.3.1.4/23 out nothing that a browser or Node does reaches it
+  817aeb79 852496fb ee803a47 bc8a2038 78ebf1c4 99afd7d6
 3.3.1.4/24 reader
   Seed: n/a (binary Koblitz curve)
+3.3.1.5/1 Crypto.Ec.Sp800186.k571
+  The elliptic curve K-571 is a Weierstrass curve B_{a,b} defined over the
+3.3.1.5/2 Crypto.Ec.Sp800186.k571
+  This curve has order h⋅n, where h = 4, and n is a prime number.
 3.3.1.5/3 head
   This curve has domain parameters D = (m, f(z), T, h, n, Type, a, b, G,
+3.3.1.5/22 out nothing that a browser or Node does reaches it
+  Normal basis:
+3.3.1.5/23 out nothing that a browser or Node does reaches it
+  G_x: 0x04bb2db a418d0db 107adae0 03427e5d 7cc139ac b465e593 4f0bea2a
+3.3.1.5/24 out nothing that a browser or Node does reaches it
+  b2f3622b c29b3d5b 9aa7a1fd fd5d8be6 6057c100 8e71e484 bcd98f22 bf847642
+3.3.1.5/25 out nothing that a browser or Node does reaches it
+  G_y: 0x44cbb57 de20788d 2c952d7b 56cf39bd 3e89b189 84bd124e 751ceff4
+3.3.1.5/26 out nothing that a browser or Node does reaches it
+  369dd8da c6a59e6e 745df44d 8220ce22 aa2c852c fcbbef49 ebaa98bd 2483e331
 3.3.1.5/27 reader
   Seed: n/a (binary Koblitz curve)
 3.3.2.1/1 reader
   This curve is for legacy-use only.
 3.3.2.1/2 reader
   See FIPS 186-4 for the specification.
+3.3.2.2/1 Crypto.Ec.Sp800186.b233
+  The elliptic curve B-233 is a Weierstrass curve B_{a,b} defined over the
+3.3.2.2/2 Crypto.Ec.Sp800186.b233
+  This curve has order h⋅n, where h = 2, and n is a prime number.
 3.3.2.2/3 head
   This curve has domain parameters D = (m, f(z), T, h, n, Type, a, b, G,
+3.3.2.2/10 out nothing that a browser or Node does reaches it
+  Normal basis:
+3.3.2.2/11 out nothing that a browser or Node does reaches it
+  b: 0x1a0 03e0962d 4f9a8e40 7c904a95 38163adb 82521260 0c7752ad 52233279
+3.3.2.3/1 Crypto.Ec.Sp800186.b283
+  The elliptic curve B-283 is a Weierstrass curve B_{a,b} defined over the
+3.3.2.3/2 Crypto.Ec.Sp800186.b283
+  This curve has order h⋅n, where h = 2, and n is a prime number.
 3.3.2.3/3 head
   This curve has domain parameters D = (m, f(z), T, h, n, Type, a, b, G,
+3.3.2.3/19 out nothing that a browser or Node does reaches it
+  Normal basis:
+3.3.2.3/20 out nothing that a browser or Node does reaches it
+  b: 0x157261b 894739fb 5a13503f 55f0b3f1 0c560116 66331022
+3.3.2.3/21 out nothing that a browser or Node does reaches it
+  01138cc1 80c0206b dafbc951
+3.3.2.3/22 out nothing that a browser or Node does reaches it
+  G_x: 0x749468e 464ee468 634b21f7 f61cb700 701817e6 bc36a236
+3.3.2.3/23 out nothing that a browser or Node does reaches it
+  4cb8906e 940948ea a463c35d
+3.3.2.3/24 out nothing that a browser or Node does reaches it
+  G_y: 0x62968bd 3b489ac5 c9b859da 68475c31 5bafcdc4 ccd0dc90
+3.3.2.3/25 out nothing that a browser or Node does reaches it
+  5b70f624 46f49c05 2f49c08c
+3.3.2.4/1 Crypto.Ec.Sp800186.b409
+  The elliptic curve B-409 is a Weierstrass curve B_{a,b} defined over the
+3.3.2.4/2 Crypto.Ec.Sp800186.b409
+  This curve has order h⋅n, where h = 2, and n is a prime number.
 3.3.2.4/3 head
   This curve has domain parameters D = (m, f(z), T, h, n, Type, a, b, G,
+3.3.2.4/19 out nothing that a browser or Node does reaches it
+  Normal basis:
+3.3.2.4/20 out nothing that a browser or Node does reaches it
+  b: 0x124d065 1c3d3772 f7f5a1fe 6e715559 e2129bdf a04d52f7 b6ac7c53
+3.3.2.4/21 out nothing that a browser or Node does reaches it
+  2cf0ed06 f610072d 88ad2fdc c50c6fde 72843670 f8b3742a
+3.3.2.4/22 out nothing that a browser or Node does reaches it
+  G_x: 0x0ceacbc 9f475767 d8e69f3b 5dfab398 13685262 bcacf22b 84c7b6dd
+3.3.2.4/23 out nothing that a browser or Node does reaches it
+  981899e7 318c96f0 761f77c6 02c016ce d7c548de 830d708f
+3.3.2.4/24 out nothing that a browser or Node does reaches it
+  G_y: 0x199d64b a8f089c6 db0e0b61 e80bb959 34afd0ca f2e8be76 d1c5e9af
+3.3.2.4/25 out nothing that a browser or Node does reaches it
+  fc7476df 49142691 ad303902 88aa09bc c59c1573 aa3c009a
+3.3.2.5/1 Crypto.Ec.Sp800186.b571
+  The elliptic curve B-571 is a Weierstrass curve B_{a,b} defined over the
+3.3.2.5/2 Crypto.Ec.Sp800186.b571
+  This curve has order h⋅n, where h = 2, and n is a prime number.
 3.3.2.5/3 head
   This curve has domain parameters D = (m, f(z), T, h, n, Type, a, b, G,
+3.3.2.5/21 out nothing that a browser or Node does reaches it
+  Normal basis:
+3.3.2.5/22 out nothing that a browser or Node does reaches it
+  b: 0x3762d0d 47116006 179da356 88eeaccf 591a5cde a7500011 8d9608c5
+3.3.2.5/23 out nothing that a browser or Node does reaches it
+  9132d434 26101a1d fb377411 5f586623 f75f0000 1ce61198 3c1275fa 31f5bc9f
+3.3.2.5/24 out nothing that a browser or Node does reaches it
+  G_x: 0x0735e03 5def5925 cc33173e b2a8ce77 67522b46 6d278b65 0a291612
+3.3.2.5/25 out nothing that a browser or Node does reaches it
+  7dfea9d2 d361089f 0a7a0247 a184e1c7 0d417866 e0fe0feb 0ff8f2f3 f9176418
+3.3.2.5/26 out nothing that a browser or Node does reaches it
+  G_y: 0x04a3642 0572616c df7e606f ccadaecf c3b76dab 0eb1248d d03fbdfc
+3.3.2.5/27 out nothing that a browser or Node does reaches it
+  9cd3242c 4726be57 9855e812 de7ec5c5 00b4576a 24628048 b6a72d88 0062eed0
+A.1.1/1 Crypto.Ec.Domain.add
+  For each point P on the Weierstrass curve W_{a,b}, the point at infinity
 A.1.1/2 Crypto.Point.add_neg_self
   For each point P = (x, y) on the Weierstrass curve W_{a,b}, the point
+A.1.1/3 Crypto.Ec.Domain.add
+  Let P_1 = (x_{1,} y_1) and P_2 = (x_{2,} y_2) be points on the
+A.1.1/4 Crypto.Ec.Domain.add
+  x = λ^2 − x_1 − x_2 and y = λ(x_1 − x) − y_1, where λ = (y_2
 A.1.1/5 Crypto.Point.add
   Let P = (x_{1,} y_1) be a point on the Weierstrass curve W_{a,b}, where P
 A.1.1/6 Crypto.Point.add
   Then Q = (x_, y), where
+A.1.1/7 Crypto.Ec.Domain.add
+  x = λ^2 − 2x_1 and y = λ(x_1 − x) − y_1, where λ = (3 x_1^2 +
+A.1.3/1 Crypto.Ec.Edwards.add
+  Let P_1 = (x_{1,} y_1) and P_2 = (x_{2,} y_2) be points on the twisted
+A.1.3/2 Crypto.Ec.Edwards.add
+  (x, y) = ((x_1y_2 + x_2y_1)/(1 + dx_1x_2y_1y_2) , (y_1y_2 − ax_1x_2)/(1
 A.1.3/3 Crypto.Ed25519.denominator_ne_zero
   For the twisted Edwards curves specified in this Recommendation, the
 A.1.3/4 Crypto.Ed25519.denominator_ne_zero
   In this case, the addition formula above is defined for each pair of
 A.1.3/5 Crypto.Ed25519.denominator_ne_zero
   In particular, for each point P = (x_{1,} y_1) on the twisted Edwards
+A.1.3/6 Crypto.Ec.Edwards.add
+  (x, y) = (2x_1y_1/(1 + dx_1^2y_1^2) , (y_1^2 − a x_1^2)/(1 −
 A.1.3/7 reader
   Note that (0, 1) is the identity element since for each point P = (x, y)
 A.1.3/9 reader
   The point (0, −1) has order 2.
+A.2.1/1 Crypto.Ec.Domain.add
+  For each point P on the Weierstrass curve B_{a,b}, the point at infinity
+A.2.1/2 Crypto.Ec.Domain.neg
+  For each point P = (x, y) on the Weierstrass curve B_{a,b}, the point
+A.2.1/3 Crypto.Ec.Domain.add
+  Let P_1 = (x_{1,} y_1) and P_2 = (x_{2,} y_2) be points on the
+A.2.1/4 Crypto.Ec.Domain.add
+  x = λ^2 + λ + a − x_1 − x_2 and y = λ(x_1 + x) − x − y_1,
+A.2.1/5 Crypto.Ec.Domain.add
+  Let P = (x_{1,} y_1) be a point on the Weierstrass curve B_{a,b}, where P
+A.2.1/6 Crypto.Ec.Domain.add
+  x = λ^2 + λ + a = x_1^2 + b/x_1^2 and y = λ(x_1 + x) − x − y_1,
 D.1.1.1/1 Crypto.Point.isValid
   Inputs:
 D.1.1.1/3 Crypto.Point.isValid
@@ -597,6 +805,48 @@ D.1.1.2/11 Crypto.Point.isValid
 D.1.1.2/12 Crypto.Point.isValid
   Output REJECT if verification fails.
 D.1.1.2/14 Crypto.Point.isValid
+  Otherwise, output ACCEPT.
+D.1.4.1/1 head
+  Inputs:
+D.1.4.1/3 Crypto.Ec.Domain.isPublicKeyInPart
+  Weierstrass curve B_{a,b} defined over the binary field GF(2^m)
+D.1.4.1/4 Crypto.Ec.Domain.isPublicKeyInPart
+  2. Point Q
+D.1.4.1/5 Crypto.Ec.Domain.isPublicKeyInPart
+  Output: ACCEPT or REJECT Q as an affine point on B_{a,b}.
+D.1.4.1/6 head
+  Process:
+D.1.4.1/8 Crypto.Ec.Domain.isPublicKeyInPart
+  If Q is the point at infinity ∅, output REJECT.
+D.1.4.1/10 Crypto.Ec.Domain.isPublicKeyInPart, Crypto.Ec.Domain.isOn
+  Let Q = (x, y).
+D.1.4.1/11 Crypto.Ec.Domain.isPublicKeyInPart, Crypto.Ec.Domain.isOn
+  Verify that both x and y are binary polynomials in GF(2^m) according to
+D.1.4.1/12 Crypto.Ec.Domain.isPublicKeyInPart, Crypto.Ec.Domain.isOn
+  Output REJECT if verification fails.
+D.1.4.1/14 Crypto.Ec.Domain.isPublicKeyInPart, Crypto.Ec.Domain.isOn
+  Verify that (x, y) is a point on the B_{a,b} by checking that (x, y)
+D.1.4.1/15 Crypto.Ec.Domain.isPublicKeyInPart, Crypto.Ec.Domain.isOn
+  Output REJECT if verification fails.
+D.1.4.1/17 Crypto.Ec.Domain.isPublicKeyInPart
+  Otherwise, output ACCEPT.
+D.1.4.2/1 head
+  Inputs:
+D.1.4.2/3 Crypto.Ec.Domain.isPublicKey
+  Weierstrass curve B_a,_b defined over the binary field GF(2^m)
+D.1.4.2/5 Crypto.Ec.Domain.isPublicKey
+  Point Q Output: ACCEPT or REJECT Q as a point on B_a,_b of order n.
+D.1.4.2/6 head
+  Process:
+D.1.4.2/8 Crypto.Ec.Domain.isPublicKey
+  Perform partial public key validation on Q using the procedure of
+D.1.4.2/9 Crypto.Ec.Domain.isPublicKey
+  Output REJECT if this procedure outputs REJECT.
+D.1.4.2/11 Crypto.Ec.Domain.isPublicKey
+  Verify that n Q = ∅.
+D.1.4.2/12 Crypto.Ec.Domain.isPublicKey
+  Output REJECT if verification fails.
+D.1.4.2/14 Crypto.Ec.Domain.isPublicKey
   Otherwise, output ACCEPT.
 D.2/1 reader
   Point compression allows for a shorter representation of elliptic curve
@@ -646,22 +896,118 @@ D.2.1/26 Crypto.Point.decode
   2.4 If t ≠ y mod 2, set y = p−y.
 D.2.1/27 Crypto.Point.decode
   2.5 Output P = (x, y).
+D.2.1/28 Crypto.Point.decode
+  3. Output INVALID.
 D.2.2/1 head
   Point compression for binary curves in short-Weierstrass form is defined
+D.2.2/2 head
+  Inputs:
+D.2.2/4 Crypto.Ec.Domain.encode
+  Weierstrass curve B_a,_b defined over the binary field GF(2^m)
+D.2.2/5 Crypto.Ec.Domain.encode
+  2. Point P on B_a,_b
+D.2.2/6 Crypto.Ec.Domain.encode
+  Output: Compressed point P̲
+D.2.2/7 head
+  Process:
+D.2.2/9 Crypto.Ec.Domain.encode
+  If P is the point at infinity ∅, set P̲ = P.
+D.2.2/10 Crypto.Ec.Domain.encode, Crypto.Ec.Domain.bitOf
+  2. If P = (x, y) and x=0, set P̲ = (x, y̲), where y̲ = 0.
+D.2.2/11 Crypto.Ec.Domain.encode, Crypto.Ec.Domain.bitOf
+  3. If P = (x, y) and x ≠ 0: 3.1 Compute a = y/x, where a = a_0 + a_1z +
+D.2.2/12 Crypto.Ec.Domain.encode
+  4. Output P̲.
 D.2.2/13 reader
   Consequently, for each affine point P = (x, y) on the Weierstrass curve
 D.2.2/14 head
   Point decompression of an object P̲ with respect to this Weierstrass
+D.2.2/15 head
+  Inputs:
+D.2.2/16 Crypto.Ec.Domain.decode
+  1. Object P̲
+D.2.2/18 Crypto.Ec.Domain.decode
+  Weierstrass curve B_a,_b defined over the binary field GF(2^m), where m
+D.2.2/19 Crypto.Ec.Domain.decode
+  Output: Point P on B_a,_b or INVALID
+D.2.2/20 head
+  Process:
+D.2.2/22 Crypto.Ec.Domain.decode
+  If P̲ is the point at infinity ∅, output P = P̲.
+D.2.2/24 Crypto.Ec.Domain.withX; issue compressed-point-with-x-zero
+  If P̲ is the ordered pair (x, t), where x is an element of GF(2^m) and t
+D.2.2/25 Crypto.Ec.Domain.withX, Crypto.Ec.BaseField.rootOfBinary
+  2.1.2 Set y to the square root of b in GF(2^m) using the algorithm of
+D.2.2/26 Crypto.Ec.Domain.withX
+  2.2 If x ≠ 0, perform the following steps: 2.2.1 Compute w = (x^3 + a
+D.2.2/27 Crypto.Ec.Domain.withX, Crypto.Ec.BaseField.solve
+  2.2.2 Compute a solution α in GF(2^m) of the equation α^2 + α = w
+D.2.2/28 Crypto.Ec.Domain.withX, Crypto.Ec.BaseField.solve
+  Output INVALID if that procedure outputs INVALID.
+D.2.2/29 Crypto.Ec.Domain.withX
+  2.2.3 If t ≠ a_0, where a = a_0 + a_1z + ⋯ + a_{m−1}z^{m−1}, set
+D.2.2/30 Crypto.Ec.Domain.withX
+  2.2.4 Set y = α x.
+D.2.2/31 Crypto.Ec.Domain.withX
+  2.3 Output P = (x, y).
+D.2.2/32 Crypto.Ec.Domain.decode
+  3. Output INVALID.
+E.1/1 Crypto.Ec.BaseField.rootOfBinary
+  If x is an element of GF(2^m), then its square root is the element
+E.2/1 Crypto.Ec.BaseField.solve
+  Input: Field element w in GF(2^m), where m is an odd integer
+E.2/2 Crypto.Ec.BaseField.solve
+  Output: Solution α in GF(2^m) of the equation α^2 + α = w or INVALID
+E.2/3 head
+  Process:
+E.2/4 Crypto.Ec.BaseField.solve
+  1. Compute Tr(w) = w^{2^0} + w^{2^1} + w^{2^2} + w^{2^3} + … +
+E.2/5 Crypto.Ec.BaseField.solve
+  2. If Tr(w) = 1, output INVALID.
+E.2/6 Crypto.Ec.BaseField.halfTrace
+  3. Compute α: = Hf(x) = w^{2^0} + w^{2^2} + w^{2^4} + … +
+E.2/7 Crypto.Ec.BaseField.solve
+  4. Output α.
 E.3/1 reader
   The Tonelli-Shanks algorithm can be used to compute a square root given
+E.3/2 Crypto.Number.split
+  Find q and s (with q odd), such that p –1 = q2^s by factoring out the
 E.3/3 reader
   Note that if s = 1, as for primes p ≡ 3 mod 4, this reduces to finding
+E.3/4 Crypto.Ec.BaseField.rootModPrime
+  Check to see if n^q = 1.
+E.3/5 Crypto.Ec.BaseField.rootModPrime
+  If so, then the root x = n^{(q+1)/2} mod p.
+E.3/6 Crypto.Ec.BaseField.rootModPrime
+  Otherwise, select a z, which is a quadratic non-residue modulo p. The
 E.3/7 reader
   where p is an odd prime and a is an integer, can be used to test
 E.3/8 head
   Search for a solution as follows:
+E.3/9 Crypto.Ec.BaseField.rootModPrime
+  1. Set x = n^{(q+1)/2} mod p.
+E.3/10 Crypto.Ec.BaseField.rootModPrime
+  2. Set t = n^q mod p.
+E.3/11 Crypto.Ec.BaseField.rootModPrime
+  3. Set m = s.
+E.3/12 Crypto.Ec.BaseField.rootModPrime
+  4. Set c = z^q mod p.
+E.3/14 Crypto.Ec.BaseField.shanksRounds
+  While t ≠ 1, repeat the following steps:
+E.3/15 Crypto.Ec.BaseField.leastSquares
+  a) Using repeated squaring, find the smallest i, such that t^{2^i} = 1,
+E.3/16 Crypto.Ec.BaseField.leastSquares
+  Let e = 2.
+E.3/17 Crypto.Ec.BaseField.leastSquares
+  Loop for i = 1 until i = m.
+E.3/18 Crypto.Ec.BaseField.leastSquares
+  If t^e mod p = 1, then exit the loop.
+E.3/19 Crypto.Ec.BaseField.leastSquares
+  Set e = 2e.
 E.3/20 head
   b) Update values:
+E.3/21 Crypto.Ec.BaseField.shanksRounds
+  b = c^{2^{m−i−1}}(mod p) x = xb(mod p) t = tb^2(mod p) c = b^2(mod p)
 E.3/22 reader
   The solution is x, and the second solution is p – x. If the least i
 E.3/23 reader
@@ -670,8 +1016,22 @@ E.3/24 reader
   All but one of the elliptic curves recommended in this Recommendation are
 E.3/25 reader
   The following routines describe simplified cases to compute square roots
+E.3/26 Crypto.Ed448.decode
+  To find a square root of (u/v) if p ≡ 3 mod 4 (as in E448), first
 E.3/27 head
   To find a square root of (u/v) if p ≡ 5 mod 8 (as in Edwards25519),
+E.3/29 Crypto.Ed25519.root?
+  If v x^2 = u mod p, the square root is x.
+E.3/31 Crypto.Ed25519.root?
+  If v x^2 = –u mod p, the square root is x × 2^{((p-1)/4)}.
+E.3/33 Crypto.Ed25519.root?
+  Otherwise, no square root exists for modulo p.
+E.3/34 Crypto.Ed25519.ofY, Crypto.Ed448.decode
+  If x = 0 and x_0 = 1, point decoding fails.
+E.3/35 Crypto.Ed25519.ofY, Crypto.Ed448.decode
+  If x mod 2 = x_0, then the x-coordinate is x. Otherwise, the x-coordinate
+E.4/1 Crypto.Ec.BaseField.inv, Crypto.Test.Examples.Numbers.inverse_is_a_power
+  If x is an element of GF(q) and x ≠ 0, its (multiplicative) inverse is
 E.4/2 reader
   If one is concerned about side-channel leakage, one should compute the
 E.4/3 reader
@@ -686,12 +1046,46 @@ F.1/2 reader
   The algorithm is given for reference purposes.
 F.1/3 reader
   Other algorithms that produce an equivalent result may be used.
+F.1/4 Crypto.Ec.BaseField
+  Input: An element a of the field GF(q)
+F.1/5 Crypto.Ec.BaseField
+  Output: A non-negative integer x in the interval [0, q−1]
+F.1/6 head
+  Process:
+F.1/8 Crypto.Ec.BaseField
+  If q is an odd prime, a is an integer in the interval [0, q−1].
+F.1/9 Crypto.Ec.BaseField
+  In this case, set x = a.
+F.1/11 Crypto.Ec.BaseField
+  If q = 2^m, a must be a binary polynomial of a degree smaller than m, a =
+F.1/12 Crypto.Ec.BaseField
+  In this case, set x = a(2) = a_{m−1} 2^{m−1} + a_{m−2} 2^{m−2} +
+F.1/13 Crypto.Ec.BaseField
+  3. Output x.
 F.2/1 reader
   The following algorithm is used to convert an integer to a field element.
 F.2/2 reader
   The algorithm is given for reference purposes.
 F.2/3 reader
   Other algorithms that produce an equivalent result may be used.
+F.2/4 Crypto.Ec.BaseField.ofNat
+  Inputs: Non-negative integer x and q, where q is an odd prime or q = 2^m
+F.2/5 Crypto.Ec.BaseField.ofNat
+  Output: An element a of the field GF(q)
+F.2/6 head
+  Process:
+F.2/7 Crypto.Ec.BaseField.ofNat
+  1. Set x = x mod q.
+F.2/9 Crypto.Ec.BaseField.ofNat
+  If q is an odd prime, x is an integer in the interval [0, q−1].
+F.2/10 Crypto.Ec.BaseField.ofNat
+  In this case, set a = x.
+F.2/12 Crypto.Ec.BaseField.ofNat
+  If q = 2^m, x can be uniquely written as x = a_{m−1} 2^{m−1} +
+F.2/13 Crypto.Ec.BaseField.ofNat
+  In this case, set x = a(z) = a_{m−1} z^{m−1} + a_{m−2} z^{m−2} +
+F.2/14 Crypto.Ec.BaseField.ofNat
+  4. Output a.
 F.3/1 reader
   The following algorithm is used to convert an integer to a bit string.
 F.3/2 reader
@@ -704,6 +1098,18 @@ F.4/2 reader
   The algorithm is given for reference purposes.
 F.4/3 reader
   Other algorithms that produce an equivalent result may be used.
+F.4/4 Crypto.toNatBE, Crypto.Ecdsa.leftmostBits
+  Input: Bit-string X of length l
+F.4/5 Crypto.toNatBE, Crypto.Ecdsa.leftmostBits
+  Output: Non-negative integer x, where x<2^l
+F.4/6 head
+  Process:
+F.4/8 Crypto.toNatBE, Crypto.Ecdsa.leftmostBits
+  Let X be the bit string (x_{l−1}, x_{l−2}, …, x_1, x_0), where each
+F.4/9 Crypto.toNatBE, Crypto.Ecdsa.leftmostBits
+  2. Set x to the integer value x = x_{l−1} 2^{l−1} + x_{l−2}
+F.4/10 Crypto.toNatBE, Crypto.Ecdsa.leftmostBits
+  3. Output x.
 G.1/1 reader
   The prime moduli of the above recommended curves are of a special type
 G.1/2 reader

@@ -233,6 +233,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "curve-gen"
+version = "0.0.0"
+dependencies = [
+ "anyhow",
+ "generated",
+ "pdf-text",
+ "versions",
+]
+
+[[package]]
 name = "data-format"
 version = "0.0.0"
 dependencies = [

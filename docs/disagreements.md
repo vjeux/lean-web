@@ -428,6 +428,14 @@ What decoders of the compressed formats do otherwise than the RFCs, or than each
 | `rfc1951/distance-codes-31` | a header has 1 to 32 distance codes, and a decompressor “must accept the full range of possible values” (§3.2.7, §3.3) | all four refuse more than 30 | |
 | `rfc1951/distance-codes-32` | the same | the same | |
 
+## SEC 1, points of elliptic curves
+
+What Node does otherwise than SEC 1, version 2.0, on the examples of `subprojects/crypto/spec-data/sec1/v2.0/examples.txt`, whose names stand here; the suite `crypto/examples` has them, with the text's answer. Seen in Node 26.15.1 (OpenSSL 3.5.10) on Dec 31 2026.
+
+| Case | What the text says | What they do | Not yet here |
+|---|---|---|---|
+| – | nothing but 04 comes before two coordinates (§2.3.4, step 3.2; `sec1/2.3.4/33/4`), and RFC 5480 §2.2 says so of keys | `ECDH` reads X9.62's hybrid form too, 06 or 07 by the bit of y, and writes it when asked. Here `Crypto.Ec.Domain.decode` does with `allowHybrid` | |
+
 ## RFC 5246, TLS 1.2, with RFC 8017 and RFC 4055
 
 What verifiers of RSASSA-PKCS1-v1_5 do with a DigestInfo that the texts allow and nobody writes. Seen in Node 22.23.4 and 26.15.1 (OpenSSL 3.5), in `crypto.verify` and in Web Crypto, and by Web Crypto in Chromium 159.0.8154.112 (BoringSSL) and Firefox 162.0.2 (NSS), on Dec 31 2026. Nobody has looked at what their TLS does.

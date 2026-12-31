@@ -30,9 +30,9 @@ namespace Callers
 /-- A module that ships with Lean, by its name. -/
 def isLeans (module : Name) : Bool := [`Init, `Std, `Lean].contains module.getRoot
 
-/-- A module of test cases: `EcmaEngine.MathTest`, and what is below `Crypto.Test`. -/
+/-- A module of test cases: `EcmaEngine.MathTest`, and what is below `Crypto.Test`. What is below `Host.Test` is the host of test262, which its program runs (`is_test` of `xtask` says the same). -/
 def isTest (module : Name) : Bool :=
-  (module.components.drop 1).any (· == `Test) || match module with | .str _ last => last.endsWith "Test" | _ => false
+  module.getRoot != `Host && (module.components.drop 1).any (· == `Test) || match module with | .str _ last => last.endsWith "Test" | _ => false
 
 /-- A module of what texts give as examples: `Compression.Gen.Zstd.Examples`, and what is below `Net.Gen.Examples`. -/
 def isOfExamples (module : Name) : Bool :=
@@ -65,8 +65,9 @@ def uses (env : Environment) (name : Name) (info : ConstantInfo) : Array Name :=
   | some other => own.push other
   | none => own
 
-/-- Everything of ours that these come to, but for what only a proof uses: nobody runs one. A theorem among them is told, and what it says is looked at by itself (`subjects`). -/
-def reached (env : Environment) (roots : Array Name) (known : NameHashSet := {}) : NameHashSet := Id.run do
+/-- Everything of ours that these come to, but for what only a proof uses: nobody runs one. A theorem among them is told, and what it says is looked at by itself (`subjects`). With `withoutTests` it
+goes through no test: a program that answers a suite can say whether a test holds, and that asks for nothing that the test uses. -/
+def reached (env : Environment) (roots : Array Name) (known : NameHashSet := {}) (withoutTests : Bool := false) : NameHashSet := Id.run do
   let mut seen := known
   let mut stack := roots
   while !stack.isEmpty do
@@ -74,7 +75,7 @@ def reached (env : Environment) (roots : Array Name) (known : NameHashSet := {})
     stack := stack.pop
     if seen.contains name then continue
     let some info := env.find? name | continue
-    if isLeans (moduleOf env name) then continue
+    if isLeans (moduleOf env name) || withoutTests && isTest (moduleOf env name) then continue
     seen := seen.insert name
     if info matches .thmInfo _ then continue
     let whole := madeOf name
@@ -242,7 +243,7 @@ def reach (modules prefixes : List String) : IO Unit := do
   let mut roots := if prefixes.isEmpty then #[`main] else #[]
   for module in env.header.moduleNames, data in env.header.moduleData do
     if prefixes.any (·.isPrefixOf module) then roots := roots ++ data.constNames
-  let names := reached env roots
+  let names := reached env roots (withoutTests := true)
   for module in env.header.moduleNames, data in env.header.moduleData do
     if isLeans module then continue
     for name in data.constNames do

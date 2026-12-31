@@ -1,0 +1,647 @@
+asked openssl 3.5.10
+# A private key is from 1 to n - 1. secp256k1 has a cofactor of 1, and sect163k1 one of 2, over a binary field.
+3.2.1/6
+  {"op":"ec public key","curve":"secp256k1","d":"00"}
+    openssl {"error":"ERR_CRYPTO_INVALID_KEYTYPE: Private key is not valid for specified curve."}
+  {"op":"ec public key","curve":"secp256k1","d":"01"}
+    openssl {"x":"79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798","y":"483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8"}
+  {"op":"ec public key","curve":"secp256k1","d":"fffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364140"}
+    openssl {"x":"79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798","y":"b7c52588d95c3b9aa25b0403f1eef75702e84bb7597aabe663b82f6f04ef2777"}
+  {"op":"ec public key","curve":"secp256k1","d":"fffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141"}
+    openssl {"error":"ERR_CRYPTO_INVALID_KEYTYPE: Private key is not valid for specified curve."}
+  {"op":"ec public key","curve":"sect163k1","d":"04000000000000000000020108a2e0cc0d99f8a5ee"}
+    openssl {"x":"2fe13c0537bbc11acaa07d793de4e6d5e5c94eee8","y":"7714cfe32684eef49818f913db78b866904e4d31"}
+  {"op":"ec public key","curve":"sect163k1","d":"04000000000000000000020108a2e0cc0d99f8a5ef"}
+    openssl {"error":"ERR_CRYPTO_INVALID_KEYTYPE: Private key is not valid for specified curve."}
+
+# A key on every curve that Node has by name, with the same private key.
+3.2.1/8
+  {"op":"ec public key","curve":"secp112r1","d":"0123456789abcd"}
+    openssl {"x":"4d8ae83cf5e20df455f50325bf82","y":"bdd41fc445f9fe0122bf5798f602"}
+  {"op":"ec public key","curve":"secp112r2","d":"0123456789abcd"}
+    openssl {"x":"24f16571e90871d2b430ba253122","y":"d5bc91207277f1f9f747773aab85"}
+  {"op":"ec public key","curve":"secp128r1","d":"0123456789abcd"}
+    openssl {"x":"174397134445dd158e23a44ff399939d","y":"c1b708f3fbe8c067f0ea8d01ba2c781d"}
+  {"op":"ec public key","curve":"secp128r2","d":"0123456789abcd"}
+    openssl {"x":"fc63baeb3914d441068e1e785de8c7ee","y":"7c56d0b757ba869e298d07daf2f1f460"}
+  {"op":"ec public key","curve":"secp160k1","d":"0123456789abcd"}
+    openssl {"x":"621d2cfd8938b2fa5389330773c075308bc88b20","y":"d6e26a9864d2110908bc9106658085f73f215bef"}
+  {"op":"ec public key","curve":"secp160r1","d":"0123456789abcd"}
+    openssl {"x":"6f258649dc5946c375aac45be98e01bc34469fd6","y":"3b2bdac9ab51ed6561645195f7e1c8b15ddc27cc"}
+  {"op":"ec public key","curve":"secp160r2","d":"0123456789abcd"}
+    openssl {"x":"d2b3da2fe8543d7bba076ba2e05d92156ab7d47a","y":"dbe38d47743e6b38f33c828845b9b25d41242415"}
+  {"op":"ec public key","curve":"secp192k1","d":"0123456789abcd"}
+    openssl {"x":"6ff72f39bd8bced9669c83c71fc763d71d645922f26b85a9","y":"b955778358bc62c6da1781f5eac4554d47c904864e138220"}
+  {"op":"ec public key","curve":"secp224k1","d":"0123456789abcd"}
+    openssl {"x":"d75de5e64779d61f4727c5a42c340d9103c4dbdc0c756cb8e552e7f3","y":"a6c9ca8d63642730cb1fdfceabc05b36fa9ada64ddfae3bd5e191b0"}
+  {"op":"ec public key","curve":"secp224r1","d":"0123456789abcd"}
+    openssl {"x":"f44700d4b7984190514163aa8a35e29850342ca567cf4a3b6e062bba","y":"4cc269582cd3633c22c79147f548617e5e62346d0f80ff41437b453b"}
+  {"op":"ec public key","curve":"secp256k1","d":"0123456789abcd"}
+    openssl {"x":"684f944ec9be3797a55fec51ff40cbd92d29b0ce2206c220b0830e8d453b6f8a","y":"320f5e76606d3b1a11a5b40c1d36158820940a28da7888c2ea53ff1cae82045b"}
+  {"op":"ec public key","curve":"secp384r1","d":"0123456789abcd"}
+    openssl {"x":"2d24fde0c7822cc52ab25f9a0425f6deb179bbc98f6a46bb3832a5c088063140a383f9ad6f38696d4bea899f6e451d0","y":"6d280ff070b4a24b7e4ae629e7f9e4384eb3e3c726eaee4c51d3499287f4b950a498b463a931ed0a51f0c5e8ea40afa"}
+  {"op":"ec public key","curve":"secp521r1","d":"0123456789abcd"}
+    openssl {"x":"f731a904730d1595ddee09700547e1ab586cf7b6782a97469f077edf667d457ec7798e2a6d32e181caf4c14386d9281920aa8ad4070343ee0b4257a2a66cf49dad","y":"3f53d3d6044df6c6bc4a577adf1c7b097dd29a523ce37ef2093fe7f6f4954e0d4790d8225fa7e0e55266d04ed5c329ecc1944ec78219a2bb53b1d7412c3d0c595b"}
+  {"op":"ec public key","curve":"prime192v1","d":"0123456789abcd"}
+    openssl {"x":"a44439f6624b74bf92bf9cf317f74ad440f253326f79ec63","y":"9b5fa2111c3d942a8b71c169f1e0400dc3ed98530dce3577"}
+  {"op":"ec public key","curve":"prime192v2","d":"0123456789abcd"}
+    openssl {"x":"61a224a2e6d7917744328e4484753f744919f40617316d64","y":"94b590f9a3065377e1aaaee2c1501f22f3bd02c8bdbcbc99"}
+  {"op":"ec public key","curve":"prime192v3","d":"0123456789abcd"}
+    openssl {"x":"88cfa4e7833cd00a54cd4cceac3117640b1eecadb020fcbe","y":"8d9f1c1b0ac07c41ba447942a544621e815f2ee3d0c505ed"}
+  {"op":"ec public key","curve":"prime239v1","d":"0123456789abcd"}
+    openssl {"x":"1ff5b9a3f54fe1a319cc5101a2836e99cddd54a41f0701f7c563b387fb59","y":"45893b44799069f3e40c898cfcb0ec461d09cbed99ac60b2695ee63de67c"}
+  {"op":"ec public key","curve":"prime239v2","d":"0123456789abcd"}
+    openssl {"x":"3cb3689fc39ba3312b2ddc01d8d7fdb5e63fba51f320fa40e4de67a75ad7","y":"2c65ab50897dd228a4c735d6995b25a33bec90e8ff31263702353b4b842a"}
+  {"op":"ec public key","curve":"prime239v3","d":"0123456789abcd"}
+    openssl {"x":"7b37f7ecfd3c3e846dd42ab09caa64bed78ab34786ad68384c6207b38098","y":"11e56cf6cebce3ccedfbff515c3d07d6337815660f3ad72d1ef4b867e4ea"}
+  {"op":"ec public key","curve":"prime256v1","d":"0123456789abcd"}
+    openssl {"x":"f1bce9c9f4ab892ba562c5baaf17366a09a8f3a0a9c2d20e0438bef5f6ff6a8d","y":"d106b980cbcc2d51b0533f4c2be62d97a94e014fe72a1644866fde09a895edff"}
+  {"op":"ec public key","curve":"sect113r1","d":"0123456789abcd"}
+    openssl {"x":"1dff0cc748776e624d91b5561725f","y":"3d85bb4d8df14d2c19e827df8ce2"}
+  {"op":"ec public key","curve":"sect113r2","d":"0123456789abcd"}
+    openssl {"x":"1a40db9a477b54c637cd730a812c9","y":"f6221133be3fbc677b8ab56151af"}
+  {"op":"ec public key","curve":"sect131r1","d":"0123456789abcd"}
+    openssl {"x":"861c213807d38388071b8085787692a3","y":"34beceee9bba8019a7efaad5be2cca346"}
+  {"op":"ec public key","curve":"sect131r2","d":"0123456789abcd"}
+    openssl {"x":"1df721247f7dde6f0aa22b9db5b065656","y":"44e345d3004310439904013dd99fed06e"}
+  {"op":"ec public key","curve":"sect163k1","d":"0123456789abcd"}
+    openssl {"x":"187b4663dc69051d98ff584dbc178f9cb968663","y":"6281dc5ba326442a58eddc445455a85e167e57f00"}
+  {"op":"ec public key","curve":"sect163r1","d":"0123456789abcd"}
+    openssl {"x":"cf10560490df9fbfc74d97b2a7b1d057de43b63f","y":"7f343148be5264df959ad7a9b3b98fadd296513c5"}
+  {"op":"ec public key","curve":"sect163r2","d":"0123456789abcd"}
+    openssl {"x":"637dcdc80e576a362f7420ddd8046e09fe79c5e44","y":"2ed035bd0ffe9d7358690c38619198b6ea46ac5fd"}
+  {"op":"ec public key","curve":"sect193r1","d":"0123456789abcd"}
+    openssl {"x":"a3f36418cfc26118a48c4b776ac15c17bb09d9befcd861e9","y":"e6382c34dcd551b1f7f1135103bf98eaeee4fc6119d1f282"}
+  {"op":"ec public key","curve":"sect193r2","d":"0123456789abcd"}
+    openssl {"x":"185455b6d91b1d498b6a177c6315ba9cf1d22203715152cc7","y":"e9d6b656cc5909df4a434a06bfbb035c6bc875cf071705e4"}
+  {"op":"ec public key","curve":"sect233k1","d":"0123456789abcd"}
+    openssl {"x":"1f2c306e86f9587e70530630c2b81c957863661fec4c41dfc839e9c3ee","y":"a68bdd827aaabd404efffb50b04432d1ff3b14775ee5bb9abd1297ef0e"}
+  {"op":"ec public key","curve":"sect233r1","d":"0123456789abcd"}
+    openssl {"x":"b7f4a8b926be1a583a03fb243f2f0fcc69a3b5c3ce8a4975b2871fb2a1","y":"18631103492cef9e3f0370ff46451bb4a9491b57bf4b058dcf909141a84"}
+  {"op":"ec public key","curve":"sect239k1","d":"0123456789abcd"}
+    openssl {"x":"580bd3d8d92b7135ae4223c5f46dd0b82701d4815c7a26e444a4e5c19322","y":"7149daabdb164346e5d193d8c13a9410185254026641040f968e82a841a7"}
+  {"op":"ec public key","curve":"sect283k1","d":"0123456789abcd"}
+    openssl {"x":"ffeba9379a64dddf231e275551ef57ae01f8f206d666919bee3bb7fc9288363d74fa3b","y":"76ea742b44a5a15830650e38615804a28f8ac7fc73749b9155ed83e3163d357b9adbdab"}
+  {"op":"ec public key","curve":"sect283r1","d":"0123456789abcd"}
+    openssl {"x":"314abb0173b183fe5f992760da74f49688eb5b6fbb4676b19880ea1c5ea00fa02964586","y":"3489096e81cf5d675ba11f95f224c56f0ebfad572ca08f0cffc9885ea56dd3c99c266ff"}
+  {"op":"ec public key","curve":"sect409k1","d":"0123456789abcd"}
+    openssl {"x":"d24b8833cf6abb97d766b87a0853ad65a8b31ae0429f254d5ed91d4402733d93371d900bfdeb24615601e8eac037511e0976c","y":"163ba5a7c1bd8d12ddf69a320713e2ef8e014718f86f2e26f62c6c52f582dee9a1b021c4b5ccba17a122ee6a353f3704093b2c7"}
+  {"op":"ec public key","curve":"sect409r1","d":"0123456789abcd"}
+    openssl {"x":"1d53543a4920dfbcd44b4ed074ee6851939571371fa46f17bcc07bba2c81f0300b891355fc249a5c005efe2dc7e997fdd9a1bcd","y":"1eeff7e01c819db858e1e554eeb4086ce03b7992de419cac0b8382f16f3c084eed97e56b2b17403550594a87c14624f4d5455be"}
+  {"op":"ec public key","curve":"sect571k1","d":"0123456789abcd"}
+    openssl {"x":"580614e935e18941e4130ce957c0a8ea8cffd77dac2e58f8abdfea6437bd1e1c36f3611ef07847f579c8091084c9b4510b673f0bca19497da3ce83a1d23c09545e78323219d64ee","y":"273f276d3c0aade79cd335b6f9591466f63bf756fba796891e1d5c255481a2bc69f8df580949d5f2bf20daa693184a1b76048715b04d5f70026957a5e56955c5f105b7b8fa6ccde"}
+  {"op":"ec public key","curve":"sect571r1","d":"0123456789abcd"}
+    openssl {"x":"2a59145560a19fd97963a96735403fb228d7015561c83346d5ca0ed507ec532925a766d249a2358cb8f6913d32c4e4c5d6f017995869f7bded4e6a25ceaa8ebad0516cea99dda4","y":"1ec73b49769c83e1c7ecb3bc08576e2e0a362dfa4970e835e63ca40b188f5d4c083ca84dff6606d506563452ab2b717e46aab24baae4d418ceb70c833a6a627daabc7a320b9f35e"}
+  {"op":"ec public key","curve":"c2pnb163v1","d":"0123456789abcd"}
+    openssl {"x":"4dbfa9e6477e53768ebd05d7c17bfbef754c12422","y":"63fcb9fc664fdaea60e40ac12e4db64b1a784e933"}
+  {"op":"ec public key","curve":"c2pnb163v2","d":"0123456789abcd"}
+    openssl {"x":"46bcd58f4f8ba2fd1192b1f0eecfa9c5b40c9c59a","y":"20996e050a234c154ada1a981f32ed3ec96e522e"}
+  {"op":"ec public key","curve":"c2pnb163v3","d":"0123456789abcd"}
+    openssl {"x":"440d00248e7cd19a9ea791f0dce9942b7f6263f95","y":"2a2368a938e8bf05f90277fc2a0237f90202e6d54"}
+  {"op":"ec public key","curve":"c2pnb176v1","d":"0123456789abcd"}
+    openssl {"x":"bb6f825b5e596fe712c9c35c4f6221cd8b3bcfd74e97","y":"7ef6dab0e6bfcd5038d019b8a224485f04b146ad6707"}
+  {"op":"ec public key","curve":"c2tnb191v1","d":"0123456789abcd"}
+    openssl {"x":"2bcd3c75270e5112397b310db0f91a66406a47c296f8e34b","y":"117d7e987f3f2ce175360c3b793123a9a8d24a054eeaed48"}
+  {"op":"ec public key","curve":"c2tnb191v2","d":"0123456789abcd"}
+    openssl {"x":"3392a37704c141581cc32d69ab3ab9d8973083716dfd3a76","y":"7b7f8027a9a1a7c11e7203ab9d4be4b5b9db3402cc45aaf0"}
+  {"op":"ec public key","curve":"c2tnb191v3","d":"0123456789abcd"}
+    openssl {"x":"1c63b4055be81591be164f76b1fa8a7243fa1e15e0188e99","y":"81d7570a6975d700ce907d5e35acbbc01b662d67fa8f8c2"}
+  {"op":"ec public key","curve":"c2pnb208w1","d":"0123456789abcd"}
+    openssl {"x":"7a40ab2a4499fba17696ca11c7e3efb62482e1410532d93af1dd","y":"c82567913ae1732f725c049048d5f4d7c4028a1c8092a5bd231b"}
+  {"op":"ec public key","curve":"c2tnb239v1","d":"0123456789abcd"}
+    openssl {"x":"594369a96812625eb22959c29ecd9014154074f89c0d1a39fe0bc9dfd2b9","y":"212b9b3db7be2668d269cef6b14ee9b86933b6ac8d228d2997e1c5f52c1e"}
+  {"op":"ec public key","curve":"c2tnb239v2","d":"0123456789abcd"}
+    openssl {"x":"2c17d044264cf8a1e62037e67865897c2848c7f97fb5e63bead4be4dc419","y":"4a7f5be4c755cf2d3241120b789d1448207d657b4a0c3f51b2c08971910a"}
+  {"op":"ec public key","curve":"c2tnb239v3","d":"0123456789abcd"}
+    openssl {"x":"30b8e304a17977608753a569e2c981f4ac2b08d558ae7bd3a2ab2d263533","y":"60ab8d968c9a710c7fc3bb4baac3947a2c5f737b04f0cea6504f363fb7fd"}
+  {"op":"ec public key","curve":"c2pnb272w1","d":"0123456789abcd"}
+    openssl {"x":"357595b4669f6e87b82c32262cff5244958d9677f734b6bb60f2681ae125590d0044","y":"3d1625ca205bd4ad1349b220468b96fee6c7d765e4ea6fdd8de71673fcffeec9d243"}
+  {"op":"ec public key","curve":"c2pnb304w1","d":"0123456789abcd"}
+    openssl {"x":"17f86d60dd88a94d1c473b5b3df7987f3df485a70f84398111ba4cb7b1733c542453cf7b2805","y":"fb4d70709777dcf79425b18d811ea9eca0f6924caac4a2971570b76983175af8356826e9b35f"}
+  {"op":"ec public key","curve":"c2tnb359v1","d":"0123456789abcd"}
+    openssl {"x":"48aafc36b8bf128a8fe896b5ecc4d5a51504e1e1042093a5af30128b6ec52098f154fc52a9c0b15d1a631a47c5","y":"2d40604aaa79c6f19dcd637d56e2a340a94eb5e6564f55e99cd4190ef6fb4214f3ae3f1982e2eaa6c5a57cf6b0"}
+  {"op":"ec public key","curve":"c2pnb368w1","d":"0123456789abcd"}
+    openssl {"x":"5fb43a63765413b9783293e3552fcb43ae5a731e151459a0917731cd4dee3a06b1f5285834f3db1e957cc18396c1","y":"cd08f8f520cf7ec3b8a26063a4332bded90ba60c0799247fcab15bb986e92cef1215b6f4e4b272781d8a44a640c5"}
+  {"op":"ec public key","curve":"c2tnb431r1","d":"0123456789abcd"}
+    openssl {"x":"363beb9bdae6dac53f609a69c4f2ba3958ad8a29d2c19c4be10a18b3285780f8477a33f4dd8e8c0f55f0c74d5af74a8a5d10143364fc","y":"7ce4f30b7a5c0b68907b66608ea28cefb1abf80514e5a265a663ea6be33f16d4024e152d514a13cc02dc35f41f380316bc14bbcb3b"}
+  {"op":"ec public key","curve":"wap-wsg-idm-ecid-wtls1","d":"0123456789abcd"}
+    openssl {"x":"13138ee316c03fcbc71089d5fbaf1","y":"7a356200df59a0a9f89124c2202f"}
+  {"op":"ec public key","curve":"wap-wsg-idm-ecid-wtls3","d":"0123456789abcd"}
+    openssl {"x":"187b4663dc69051d98ff584dbc178f9cb968663","y":"6281dc5ba326442a58eddc445455a85e167e57f00"}
+  {"op":"ec public key","curve":"wap-wsg-idm-ecid-wtls4","d":"0123456789abcd"}
+    openssl {"x":"1dff0cc748776e624d91b5561725f","y":"3d85bb4d8df14d2c19e827df8ce2"}
+  {"op":"ec public key","curve":"wap-wsg-idm-ecid-wtls5","d":"0123456789abcd"}
+    openssl {"x":"4dbfa9e6477e53768ebd05d7c17bfbef754c12422","y":"63fcb9fc664fdaea60e40ac12e4db64b1a784e933"}
+  {"op":"ec public key","curve":"wap-wsg-idm-ecid-wtls6","d":"0123456789abcd"}
+    openssl {"x":"4d8ae83cf5e20df455f50325bf82","y":"bdd41fc445f9fe0122bf5798f602"}
+  {"op":"ec public key","curve":"wap-wsg-idm-ecid-wtls7","d":"0123456789abcd"}
+    openssl {"x":"d2b3da2fe8543d7bba076ba2e05d92156ab7d47a","y":"dbe38d47743e6b38f33c828845b9b25d41242415"}
+  {"op":"ec public key","curve":"wap-wsg-idm-ecid-wtls8","d":"0123456789abcd"}
+    openssl {"x":"e7c0b0b1186c965d575f0ce8cce7","y":"a615bf2b45d72942ca72891988e7"}
+  {"op":"ec public key","curve":"wap-wsg-idm-ecid-wtls9","d":"0123456789abcd"}
+    openssl {"x":"19cd69057d81291872f1b0ffe2783bc472e9553","y":"45ac2017be7ae5340abf33608f1fbcc7023ef08e"}
+  {"op":"ec public key","curve":"wap-wsg-idm-ecid-wtls10","d":"0123456789abcd"}
+    openssl {"x":"1f2c306e86f9587e70530630c2b81c957863661fec4c41dfc839e9c3ee","y":"a68bdd827aaabd404efffb50b04432d1ff3b14775ee5bb9abd1297ef0e"}
+  {"op":"ec public key","curve":"wap-wsg-idm-ecid-wtls11","d":"0123456789abcd"}
+    openssl {"x":"b7f4a8b926be1a583a03fb243f2f0fcc69a3b5c3ce8a4975b2871fb2a1","y":"18631103492cef9e3f0370ff46451bb4a9491b57bf4b058dcf909141a84"}
+  {"op":"ec public key","curve":"wap-wsg-idm-ecid-wtls12","d":"0123456789abcd"}
+    openssl {"x":"f44700d4b7984190514163aa8a35e29850342ca567cf4a3b6e062bba","y":"4cc269582cd3633c22c79147f548617e5e62346d0f80ff41437b453b"}
+  {"op":"ec public key","curve":"Oakley-EC2N-3","d":"0123456789abcd"}
+    openssl {"x":"1c9cb79426370687cd8579584449960c9ed9082","y":"5dca4279c63b37d1171b71f987adf30d72f2b53"}
+  {"op":"ec public key","curve":"Oakley-EC2N-4","d":"0123456789abcd"}
+    openssl {"x":"7e0caa11284f4536760870810732979d0a595529a73974","y":"113294fdc66f1fe000d3aee80b62cba34cb9f1471b3704b"}
+  {"op":"ec public key","curve":"brainpoolP160r1","d":"0123456789abcd"}
+    openssl {"x":"a377a064c31396a4a350bb18ed0516cd0b15b98b","y":"d91329d5a90fdc248de9ddd86a6be724ba81fc93"}
+  {"op":"ec public key","curve":"brainpoolP160t1","d":"0123456789abcd"}
+    openssl {"x":"db831e6eead59c995299ccced7bd84a7dbd52784","y":"b80711aa091aca83627e7bcd5b3418f26b3b96e9"}
+  {"op":"ec public key","curve":"brainpoolP192r1","d":"0123456789abcd"}
+    openssl {"x":"870a1d3bbb691fb00fe6504c04fdfedfe84ab116b18d9f2a","y":"13a7efb3b161b016bc510ef6cbe5897da09444ed64416b52"}
+  {"op":"ec public key","curve":"brainpoolP192t1","d":"0123456789abcd"}
+    openssl {"x":"6df6f60bc68fb21d719c5499812a31621c9d0212f02ccf07","y":"b5de00351afa2f53517793efd7f795aafd266ecd04431090"}
+  {"op":"ec public key","curve":"brainpoolP224r1","d":"0123456789abcd"}
+    openssl {"x":"c1e2dc57a1e87e6afe72055432951754fdb21daeea09f9efade0d2e9","y":"39b9d43adefa6a759a878d2e9559c872f69134510392ae67005ca32"}
+  {"op":"ec public key","curve":"brainpoolP224t1","d":"0123456789abcd"}
+    openssl {"x":"4294cd7442bba3b3e5bc1a0b153f6f2a1fc46c3850ddf6d8ece826d","y":"4f62a7da10d5379cdf261193a8c6a67977452d88a9a91a43de9e44ee"}
+  {"op":"ec public key","curve":"brainpoolP256r1","d":"0123456789abcd"}
+    openssl {"x":"378cd9013ef376460d00f2101816e7327688652e5f915b07bc878ea9228ffbc","y":"20cf9d6fd3a6ec1e0619bcea936ec6830ae3bbb9c7ac16b9bd4c733660b7ea92"}
+  {"op":"ec public key","curve":"brainpoolP256t1","d":"0123456789abcd"}
+    openssl {"x":"3b6cad0c11aebb402dd0e34e26bf537c8d652e0bfa452ae61f9d53fb726259ef","y":"1d8ee779e6fa094aeccca3632884549cf17fdaf52098ba640b826bb3c1662ac6"}
+  {"op":"ec public key","curve":"brainpoolP320r1","d":"0123456789abcd"}
+    openssl {"x":"20c011edb233cd543a595293d535ac03b457eeeef94fb9201ef272c6c3d86c48672bf4cca06b62fa","y":"8b6e1757e8aaa173b04fbf172717bbfdd178127a4213f6bd478197a01b50379fd057ef2da1af25ff"}
+  {"op":"ec public key","curve":"brainpoolP320t1","d":"0123456789abcd"}
+    openssl {"x":"4de90e77c33a23a1cf167fab9958ce84d4f12c6c52325249530f0c290975ee34c1baae147bc8be6b","y":"bad29984c9399db1bbd746f3aa36ba87719b69d080b100f5e1a16b1eba2439406743d9dd76b310d2"}
+  {"op":"ec public key","curve":"brainpoolP384r1","d":"0123456789abcd"}
+    openssl {"x":"7e6c8e65a7752ec4ebda37df4867e2489cabe71619f43b87f33e4b460ec58a85cad050e9c706141c04588d9536a92ae1","y":"3748136a2803c845ce00f8b82c3ed0cbd6637fb85c1a2df487fc2f16240c7bcb3f8587e7ef65dc0a3fb237e0d96ff2f8"}
+  {"op":"ec public key","curve":"brainpoolP384t1","d":"0123456789abcd"}
+    openssl {"x":"72f530f594648f64bda2e9abd4ee67ec91a8cddbbe1bd27685def90cb0cdf435266261d40d33160a93326b230daee124","y":"3c7b9a9212c96a071d7cb73f570bc943400eaf48390494ade77b78f6cc546b7b49d087820f6eaa1a89d5f2fccdd579aa"}
+  {"op":"ec public key","curve":"brainpoolP512r1","d":"0123456789abcd"}
+    openssl {"x":"2b922934a50a660e1c8b820910d9705d0bfd072fc467bf3cce1a8b5192cbdaab89986a4b74018fde611f88b4834076a83c5acee9fa8bb603e455047cd54d0181","y":"7cc1611191fbcc38f58b44e65b7bfac45725e0a86279771c07266c632055e77a163d222329875feb3e1b355cf0cb9f2f972d8a4f012b4a7f7eff57bf1fdcfc89"}
+  {"op":"ec public key","curve":"brainpoolP512t1","d":"0123456789abcd"}
+    openssl {"x":"2a2b3e06a404cdc31cbb070c1d78054a4ddecc79b4f1d852c6f4188aed64c18a31cb9e273338300506cf9a6a74eb81d9b43ec63adf3f654dfb7401dbfbe26af7","y":"65533a8670920181bbb324c30e03363ec43e0b7df0aea88f7d0740ff7654045ea347d2a4516b0eeb1c82dedc4abb637c6a4d3066170891450419b81999c72602"}
+  {"op":"ec public key","curve":"SM2","d":"0123456789abcd"}
+    openssl {"x":"d0b5921e18b787ed4f752b72d400dd54346c01b025071cccaefdc7944e2f3baa","y":"b50d59368f32aa508f18dc893198576e4dd8706f5f2cbb34446be9df63cf1f68"}
+
+# A coordinate is an element of the field: p is none, and neither is a polynomial of the degree 163.
+2.3.4/36
+  {"op":"ec decode","curve":"secp256k1","public":"0479be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8"}
+    openssl {"x":"79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798","y":"483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8"}
+  {"op":"ec decode","curve":"secp256k1","public":"04fffffffffffffffffffffffffffffffffffffffffffffffffffffffefffffc2f483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8"}
+    openssl {"error":"ERR_CRYPTO_OPERATION_FAILED: Failed to convert Buffer to EC_POINT"}
+  {"op":"ec decode","curve":"sect163k1","public":"0402fe13c0537bbc11acaa07d793de4e6d5e5c94eee80289070fb05d38ff58321f2e800536d538ccdaa3d9"}
+    openssl {"x":"2fe13c0537bbc11acaa07d793de4e6d5e5c94eee8","y":"289070fb05d38ff58321f2e800536d538ccdaa3d9"}
+  {"op":"ec decode","curve":"sect163k1","public":"040afe13c0537bbc11acaa07d793de4e6d5e5c94eee80289070fb05d38ff58321f2e800536d538ccdaa3d9"}
+    openssl {"error":"ERR_CRYPTO_OPERATION_FAILED: Failed to convert Buffer to EC_POINT"}
+
+# The first octet of a point with both coordinates. SEC 1 has none but 04; X9.62 has a form with 06 and 07, too, which OpenSSL reads (docs/disagreements.md), and here only who asks for it.
+2.3.4/33
+  {"op":"ec decode","curve":"sect163k1","public":"0402fe13c0537bbc11acaa07d793de4e6d5e5c94eee80289070fb05d38ff58321f2e800536d538ccdaa3d9"}
+    openssl {"x":"2fe13c0537bbc11acaa07d793de4e6d5e5c94eee8","y":"289070fb05d38ff58321f2e800536d538ccdaa3d9"}
+  {"op":"ec decode","curve":"sect163k1","public":"0502fe13c0537bbc11acaa07d793de4e6d5e5c94eee80289070fb05d38ff58321f2e800536d538ccdaa3d9"}
+    openssl {"error":"ERR_CRYPTO_OPERATION_FAILED: Failed to convert Buffer to EC_POINT"}
+  {"op":"ec decode","curve":"sect163k1","public":"0002fe13c0537bbc11acaa07d793de4e6d5e5c94eee80289070fb05d38ff58321f2e800536d538ccdaa3d9"}
+    openssl {"error":"ERR_CRYPTO_OPERATION_FAILED: Failed to convert Buffer to EC_POINT"}
+  {"op":"ec decode","curve":"sect163k1","public":"0702fe13c0537bbc11acaa07d793de4e6d5e5c94eee80289070fb05d38ff58321f2e800536d538ccdaa3d9"}
+    text {"error":"W is not 04"}
+    openssl {"x":"2fe13c0537bbc11acaa07d793de4e6d5e5c94eee8","y":"289070fb05d38ff58321f2e800536d538ccdaa3d9"}
+  {"op":"ec decode","curve":"sect163k1","public":"0602fe13c0537bbc11acaa07d793de4e6d5e5c94eee80289070fb05d38ff58321f2e800536d538ccdaa3d9"}
+    openssl {"error":"ERR_CRYPTO_OPERATION_FAILED: Failed to convert Buffer to EC_POINT"}
+
+# A point has to be on the curve.
+2.3.4/42
+  {"op":"ec decode","curve":"secp256k1","public":"0479be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8"}
+    openssl {"x":"79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798","y":"483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8"}
+  {"op":"ec decode","curve":"secp256k1","public":"0479be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b9"}
+    openssl {"error":"ERR_CRYPTO_OPERATION_FAILED: Failed to convert Buffer to EC_POINT"}
+  {"op":"ec decode","curve":"sect163k1","public":"0402fe13c0537bbc11acaa07d793de4e6d5e5c94eee80289070fb05d38ff58321f2e800536d538ccdaa3d8"}
+    openssl {"error":"ERR_CRYPTO_OPERATION_FAILED: Failed to convert Buffer to EC_POINT"}
+
+# One octet and an x-coordinate: 02 or 03 and nothing else, and as many octets as the field needs.
+2.3.4/16
+  {"op":"ec decode","curve":"secp256k1","public":"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798"}
+    openssl {"x":"79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798","y":"483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8"}
+  {"op":"ec decode","curve":"secp256k1","public":"0379be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798"}
+    openssl {"x":"79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798","y":"b7c52588d95c3b9aa25b0403f1eef75702e84bb7597aabe663b82f6f04ef2777"}
+  {"op":"ec decode","curve":"sect163k1","public":"0202fe13c0537bbc11acaa07d793de4e6d5e5c94eee8"}
+    openssl {"x":"2fe13c0537bbc11acaa07d793de4e6d5e5c94eee8","y":"7714cfe32684eef49818f913db78b866904e4d31"}
+  {"op":"ec decode","curve":"sect163k1","public":"0302fe13c0537bbc11acaa07d793de4e6d5e5c94eee8"}
+    openssl {"x":"2fe13c0537bbc11acaa07d793de4e6d5e5c94eee8","y":"289070fb05d38ff58321f2e800536d538ccdaa3d9"}
+  {"op":"ec decode","curve":"sect163k1","public":"0102fe13c0537bbc11acaa07d793de4e6d5e5c94eee8"}
+    openssl {"error":"ERR_CRYPTO_OPERATION_FAILED: Failed to convert Buffer to EC_POINT"}
+  {"op":"ec decode","curve":"sect163k1","public":"0502fe13c0537bbc11acaa07d793de4e6d5e5c94eee8"}
+    openssl {"error":"ERR_CRYPTO_OPERATION_FAILED: Failed to convert Buffer to EC_POINT"}
+2.3.4/9
+  {"op":"ec decode","curve":"sect163k1","public":"0202fe13c0537bbc11acaa07d793de4e6d5e5c94eee8"}
+    openssl {"x":"2fe13c0537bbc11acaa07d793de4e6d5e5c94eee8","y":"7714cfe32684eef49818f913db78b866904e4d31"}
+  {"op":"ec decode","curve":"sect163k1","public":"02fe13c0537bbc11acaa07d793de4e6d5e5c94eee8"}
+    openssl {"error":"ERR_CRYPTO_OPERATION_FAILED: Failed to convert Buffer to EC_POINT"}
+  {"op":"ec decode","curve":"sect163k1","public":"020002fe13c0537bbc11acaa07d793de4e6d5e5c94eee8"}
+    openssl {"error":"ERR_CRYPTO_OPERATION_FAILED: Failed to convert Buffer to EC_POINT"}
+
+# x³ + 7 is no square for x = 5, and is one for x = 1.
+2.3.4/21
+  {"op":"ec decode","curve":"secp256k1","public":"020000000000000000000000000000000000000000000000000000000000000001"}
+    openssl {"x":"1","y":"4218f20ae6c646b363db68605822fb14264ca8d2587fdd6fbc750d587e76a7ee"}
+  {"op":"ec decode","curve":"secp256k1","public":"030000000000000000000000000000000000000000000000000000000000000001"}
+    openssl {"x":"1","y":"bde70df51939b94c9c24979fa7dd04ebd9b3572da7802290438af2a681895441"}
+  {"op":"ec decode","curve":"secp256k1","public":"020000000000000000000000000000000000000000000000000000000000000005"}
+    openssl {"error":"ERR_CRYPTO_OPERATION_FAILED: Failed to convert Buffer to EC_POINT"}
+
+# With x = 0 the bit says nothing: there is one point.
+2.3.4/23
+  {"op":"ec decode","curve":"sect163k1","public":"02 00*21"}
+    openssl {"x":"0","y":"1"}
+  {"op":"ec decode","curve":"sect163k1","public":"03 00*21"}
+    openssl {"x":"0","y":"1"}
+  {"op":"ec decode","curve":"sect283r1","public":"02 00*36"}
+    openssl {"x":"0","y":"72bcc9c5792b1ebe81983089fb6f835a2fd220a304424ca17c082ae17442aede9b9b3f6"}
+  {"op":"ec decode","curve":"sect283r1","public":"03 00*36"}
+    openssl {"x":"0","y":"72bcc9c5792b1ebe81983089fb6f835a2fd220a304424ca17c082ae17442aede9b9b3f6"}
+  {"op":"ec decode","curve":"sect163k1","public":"04 00*21"}
+    openssl {"error":"ERR_CRYPTO_OPERATION_FAILED: Failed to convert Buffer to EC_POINT"}
+
+# z² + z = β has a solution for about every other x.
+2.3.4/26
+  {"op":"ec decode","curve":"sect163k1","public":"02000000000000000000000000000000000000000001"}
+    openssl {"error":"ERR_CRYPTO_OPERATION_FAILED: Failed to convert Buffer to EC_POINT"}
+  {"op":"ec decode","curve":"sect163k1","public":"02000000000000000000000000000000000000000002"}
+    openssl {"error":"ERR_CRYPTO_OPERATION_FAILED: Failed to convert Buffer to EC_POINT"}
+  {"op":"ec decode","curve":"sect163k1","public":"02000000000000000000000000000000000000000003"}
+    openssl {"error":"ERR_CRYPTO_OPERATION_FAILED: Failed to convert Buffer to EC_POINT"}
+  {"op":"ec decode","curve":"sect163k1","public":"02000000000000000000000000000000000000000004"}
+    openssl {"error":"ERR_CRYPTO_OPERATION_FAILED: Failed to convert Buffer to EC_POINT"}
+  {"op":"ec decode","curve":"sect163k1","public":"02000000000000000000000000000000000000000005"}
+    openssl {"error":"ERR_CRYPTO_OPERATION_FAILED: Failed to convert Buffer to EC_POINT"}
+  {"op":"ec decode","curve":"sect163k1","public":"02000000000000000000000000000000000000000006"}
+    openssl {"x":"6","y":"1d29615e47222a2286b4c637aecc2fcf2228307b"}
+  {"op":"ec decode","curve":"sect283k1","public":"03000000000000000000000000000000000000000000000000000000000000000000000001"}
+    openssl {"x":"1","y":"1"}
+  {"op":"ec decode","curve":"sect283k1","public":"03000000000000000000000000000000000000000000000000000000000000000000000002"}
+    openssl {"x":"2","y":"2082ac4be776ef0c2fccd2d184f0a8b5d1fa7fe03416e7a245ea714ce0b9d8294efffdf"}
+  {"op":"ec decode","curve":"sect283k1","public":"03000000000000000000000000000000000000000000000000000000000000000000000003"}
+    openssl {"x":"3","y":"5a955cc4e751a69e09c6cab33ff10263ea832910dbe419a360ca863d72847e4d1cbbadc"}
+
+# A public key that is no multiple of G: the base point plus the point of the order 2.
+3.3.1/8
+  {"op":"ecdh","curve":"sect163k1","d":"05","plain":true,"public":"0402fe13c0537bbc11acaa07d793de4e6d5e5c94eee80289070fb05d38ff58321f2e800536d538ccdaa3d9"}
+    openssl {"secret":"03799f22e9423edff60294e8288884a04e107b6b6c"}
+  {"op":"ecdh","curve":"sect163k1","d":"05","plain":true,"public":"04063f514f39f4587684f96c8dd6558e69339a1efed906e880da4f20e0ac54ef4a4c71f176345d744bebed"}
+    openssl {"error":"ERR_CRYPTO_OPERATION_FAILED: Failed to compute ECDH key"}
+  {"op":"ecdh","curve":"sect283r1","d":"05","plain":true,"public":"04074495a7a2dfcbccbb1b396d38cb98ae62b8cda49db03f0fb58e6a04bc134d57889a44b9001bd5df49559132d3c4dc617652379555da644b6bec9c3b9b351acd3f9301d37f1d7c08"}
+    openssl {"error":"ERR_CRYPTO_OPERATION_FAILED: Failed to compute ECDH key"}
+  {"op":"ecdh","curve":"sect163k1","d":"05","plain":true,"public":"00"}
+    openssl {"error":"ERR_CRYPTO_OPERATION_FAILED: Failed to compute ECDH key"}
+  {"op":"ecdh","curve":"sect163k1","d":"05","plain":true,"public":"04 00*41 01"}
+    openssl {"error":"ERR_CRYPTO_OPERATION_FAILED: Failed to compute ECDH key"}
+
+# The secret has as many octets as the field needs, with its zeros in front. On SM2's curve OpenSSL has no secret for this call, so it isn't here.
+3.3.1/16
+  {"op":"ecdh","curve":"secp256k1","d":"05","plain":true,"public":"0479be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8"}
+    openssl {"secret":"2f8bde4d1a07209355b4a7250a5c5128e88b84bddc619ab7cba8d569b240efe4"}
+  {"op":"ecdh","curve":"sect163k1","d":"07","plain":true,"public":"0402fe13c0537bbc11acaa07d793de4e6d5e5c94eee80289070fb05d38ff58321f2e800536d538ccdaa3d9"}
+    openssl {"secret":"07be052ccad05b617b11464326a51b7d385c6ba200"}
+  {"op":"ecdh","curve":"secp112r1","d":"0123456789abcd","plain":true,"public":"049618fa44fe7dbc960e36b3f31f114b0f4fe0bc22e79280d4b5500cc1"}
+    openssl {"secret":"bd225a2f994ca2e5b55277080b9c"}
+  {"op":"ecdh","curve":"secp112r2","d":"0123456789abcd","plain":true,"public":"04a4dc7b61a7839c4c9473d521c8bebf9b57bab71b40881177d847fe59"}
+    openssl {"secret":"ba574c7c2f3cd73d4da4c04ec753"}
+  {"op":"ecdh","curve":"secp128r1","d":"0123456789abcd","plain":true,"public":"041b3d6fc0394ac8e080c4723b823003ef260d8d407b8574f894e8ab4a26cbaea4"}
+    openssl {"secret":"f4b53f9b7a16baeb148cabe06e60ca75"}
+  {"op":"ecdh","curve":"secp128r2","d":"0123456789abcd","plain":true,"public":"0448cfd2af79a316154ae4309294a1b6eb164bd7ce3d665fbd65fe55c98df8a4c0"}
+    openssl {"secret":"94461da96cab7786c85ca339f8cd657e"}
+  {"op":"ecdh","curve":"secp160k1","d":"0123456789abcd","plain":true,"public":"047f91732c320afdb82945ed091ded2ec3e6833a320eff91abf6def8001e639d9738b78ef8aa4a9068"}
+    openssl {"secret":"0abf2fd4c48fe42e28fb10c6f855c68d1045b80e"}
+  {"op":"ecdh","curve":"secp160r1","d":"0123456789abcd","plain":true,"public":"04043895c5dd2f53f4d9dc5941a834ca3066d2b1e7a9192e7295a679af1b333c09c284f6e3d136e49b"}
+    openssl {"secret":"e6e7852072fba0c83fdf42cf72a55dc0574b35b3"}
+  {"op":"ecdh","curve":"secp160r2","d":"0123456789abcd","plain":true,"public":"042d6e9da5222d1a932ef3c644c23bb21f418e15cf74fc340dbbba0bd5630fa1062d05188bf3122825"}
+    openssl {"secret":"3b88468d9bd23f699c17c40325e3e357230fe31a"}
+  {"op":"ecdh","curve":"secp192k1","d":"0123456789abcd","plain":true,"public":"0416e8444091715b3849cf39a4657fa1659c67a532864262f5b3f05616f33766ecd07d2741e925be46ab3387658b519915"}
+    openssl {"secret":"56c2f21ffcb97efd35c8f418d2b88597f5445ac4e1db5f97"}
+  {"op":"ecdh","curve":"secp224k1","d":"0123456789abcd","plain":true,"public":"04cb15d14b684d91244ab3b43b8cdd5189f208abde4b397f2d0f17095e9bf69a7e554b17a5f9543dc49616565aa3ee4cc473911ee9777883af"}
+    openssl {"secret":"76029e27a1ad78b8ec027d5def8ec62e30fa27d881a4f9f42cabcf48"}
+  {"op":"ecdh","curve":"secp224r1","d":"0123456789abcd","plain":true,"public":"04904e90547ec64f5773d5b54fa0e6b4d2bce2f3212633e150317f71de216cb0805836cee3d3a3b9e0049f6ed786f5695903060430c672468b"}
+    openssl {"secret":"6bda39a71fdab554bad69ea8478b56c5a9552ef7941d5f25415d68f3"}
+  {"op":"ecdh","curve":"secp256k1","d":"0123456789abcd","plain":true,"public":"045b25e4787bc510e06b71b3a007f8646f6cf1e99230d24557c2071bd8466a12cbb221132fe6538489b40c2ad0997a0b4c6b2dfb4f2dd7e30259318b9c2dc66cdb"}
+    openssl {"secret":"5b80f090819a66fc5c1066616d79f4dda6334ec5ce4aff6acb49601655911c98"}
+  {"op":"ecdh","curve":"secp384r1","d":"0123456789abcd","plain":true,"public":"0401747a5adbf715efb6faa36e93f4b1f38d1fee1d3922e7e34cf0d62bfe7081ce4a697dea5e9b74ba24623503263ef038e8359293a5b13d4b931c6c6987d8c07d92e771f1f4eaaf463d17c3fca67e9ec3107ae52a3d5c4426b68c2b61ad29f007"}
+    openssl {"secret":"04062cc8b2f82a2d744101168b10025dff64de1d209f8bce374d547642ab09d7a21291200621bf1dc6dd1fdc02ccd8f2"}
+  {"op":"ecdh","curve":"secp521r1","d":"0123456789abcd","plain":true,"public":"0400e1c237c264027ed738d21573f23a35567c8162076caa15eb620f919aaafb67cc378a4f50e15cd4a692bfd9f4ba7892ad80f4566da649189495588b0fa5b15c7505011f3015fb663043832bf76549e3f8ac60b3509ff6896352bd97a15c811d39091d6bc37a92dd9e12b923cefec79ea8a97250ce359748ad05f0d29d34c3401615e0c9"}
+    openssl {"secret":"01ec7f804933e7afebd5695228484081b2d6d45b02d602f2958ab34131d68ca8b3083c0cb16fcdf522435d8c7aed2d654c8090e0eba992ef74cf45dce774d8104118"}
+  {"op":"ecdh","curve":"prime192v1","d":"0123456789abcd","plain":true,"public":"046d25383080663c12c61f3bc8d2c782051bb12614bd67dcca91a27fd34d6acd85b19340e6793c2b08d2f08dc4b6970033"}
+    openssl {"secret":"11f84fb3a7d50dd5a8d32ae2da54551c5e5a9151fc495ec3"}
+  {"op":"ecdh","curve":"prime192v2","d":"0123456789abcd","plain":true,"public":"040752419615bfaaa5981daa26653c17b2e6b45b90e4767133b182c9052710c541ad7e22d081e6ee4814f56cbbe476217b"}
+    openssl {"secret":"c195855023f836fcb2f0fbcc10c802def972240bd9099dbf"}
+  {"op":"ecdh","curve":"prime192v3","d":"0123456789abcd","plain":true,"public":"04ec0e74ba62bba4c29e7dc45b142614a4545409cbc6a9109a938e8f1490c35e6254d766ac9eac0bef2b04d6680bbbeb93"}
+    openssl {"secret":"bf0e16b4edfa71b7149fad511402f0f88c6609dd75298ea0"}
+  {"op":"ecdh","curve":"prime239v1","d":"0123456789abcd","plain":true,"public":"0445ab8b956a3b98fb1feb7f77829a29dfd0240667267edafa12d38dfdb2154a3997fbd72d9422bb7d7db1f68678861634dfb9e09df0d9ad1fce565f50"}
+    openssl {"secret":"300763d1a4a50e6c4a475ff471a608cb5463891d89841ed8dfa4db375b82"}
+  {"op":"ecdh","curve":"prime239v2","d":"0123456789abcd","plain":true,"public":"0429fdf801ec029b9f0bd4a37c06a9c93d649f4751d13109808b355686dac611eb688a5c30bbca014c52e6cde0d41484602a061aa2d671c69dadc7e04c"}
+    openssl {"secret":"4d0706a311e4f8a6080ef8370c4e61dd1eced53bd20bdd4e13b51563a4c7"}
+  {"op":"ecdh","curve":"prime239v3","d":"0123456789abcd","plain":true,"public":"046723098dceffed905ab3fdd16593f48a264087d733dc8a1664f2b6507a7c6eb68f9b35a28627354b25d38ccd61aa89a669c7cd336d8ecd5a72d340b7"}
+    openssl {"secret":"4bd4e9438b3c9ca9c778a6e3e9fef3f3ea972bdbbb0fe38e0fb1c7fce32e"}
+  {"op":"ecdh","curve":"prime256v1","d":"0123456789abcd","plain":true,"public":"04deb52af9be0ef407d916fe7c9ed1ca1750fe858a071c5789c277b7c79f05ece2ea8d36b34b59994a1c725322ab5b802f240bc184d0ef03d5ee217f0772835070"}
+    openssl {"secret":"c6c4e839e7cdb16ba81b5be3239339ac2f94949dc53cebb3c2076a15becb42fa"}
+  {"op":"ecdh","curve":"sect113r1","d":"0123456789abcd","plain":true,"public":"0401f234c1a91c05ea48ce061845067301f2545f0d6488cb3ca4ee462bffb4"}
+    openssl {"secret":"01637fa4064a89f324cde371bcd997"}
+  {"op":"ecdh","curve":"sect113r2","d":"0123456789abcd","plain":true,"public":"04012a94052d39d832517fda45d8764501276af9509c3a66f3e73d3b3f3b65"}
+    openssl {"secret":"000a799e20507ebde96a59f4907bb5"}
+  {"op":"ecdh","curve":"sect131r1","d":"0123456789abcd","plain":true,"public":"0400fdc316d76e1883ac1c8fa33e15a9bc3c06932f2ccf0ac07752e0f8c0181bc96ecd"}
+    openssl {"secret":"01a0b5138476c368b90bc7db550cf0214d"}
+  {"op":"ecdh","curve":"sect131r2","d":"0123456789abcd","plain":true,"public":"0402429586167cbc6d5318e0f05e1d9649560157df526b98e70cd24ecd53f74e13346f"}
+    openssl {"secret":"00de84f6ba252268d9dd4082eeb553cede"}
+  {"op":"ecdh","curve":"sect163k1","d":"0123456789abcd","plain":true,"public":"04044e9967cd06cff8e11bfcf0f06c2eab2ac0bb342b064f7309d509f62f37e1ad43906f43fb4c9cc2bd5f"}
+    openssl {"secret":"0797a24e737f5d9d8eaf1c24393ac4bf96e5d5b74b"}
+  {"op":"ecdh","curve":"sect163r1","d":"0123456789abcd","plain":true,"public":"04074867aef8b579ac16bd3751116abdb57422980ba904a8a7004089096616329c3269d7211c4d1741fec4"}
+    openssl {"secret":"016bbab961cf462e2de9eb1295547325e0431969f2"}
+  {"op":"ecdh","curve":"sect163r2","d":"0123456789abcd","plain":true,"public":"0407325b81b7edbb857f23eeeda30440ac6b9f3f701006d2e4d4f7dcce0e101c3b3ae43ba4f7261d2ed8a6"}
+    openssl {"secret":"05b7e75fdbd60fbd81c6fc4202d4493d4bae298ff4"}
+  {"op":"ecdh","curve":"sect193r1","d":"0123456789abcd","plain":true,"public":"0400c0c321b40edd07ccb730262794f2f6313c6ad1c9d4f448a101ac521cec28779907d13b5dc28f78479e25e47fa08df38959"}
+    openssl {"secret":"0116b2340098f47d3059c47fcb20a8481dd705ecdffc6ebb37"}
+  {"op":"ecdh","curve":"sect193r2","d":"0123456789abcd","plain":true,"public":"040153e62c552f3e2303510de0b45b1c05dcb9e3d4754103b1f501df4262117981c9f4f645dfee015a0493d9cefb57ac18c15d"}
+    openssl {"secret":"00cd1b441d6e6d31e96b1cb79c45f028460761c38c709e6ecd"}
+  {"op":"ecdh","curve":"sect233k1","d":"0123456789abcd","plain":true,"public":"0401dac29809dafbd56711fca3fda4519eadc5c1c41c4711fd0d3be542b35900997278e068181a1f4bc542fe8a6b6dadea1da049193c2d537ef42479fd"}
+    openssl {"secret":"01d7aa42652c7d47807ac49eb70518bee637139b53ad7b7b1204b6b820af"}
+  {"op":"ecdh","curve":"sect233r1","d":"0123456789abcd","plain":true,"public":"04016848494f8dab2c8588130ec5b76ff6092ca550c369388521142281070f017d2fef33c8d903b85c6fd8dc778b5fa01abeb33b7fe73d99db9a16552e"}
+    openssl {"secret":"0182983965e5e16f1f748fd28cf6a446cd4d7f6893ecdf55fc8699fee862"}
+  {"op":"ecdh","curve":"sect239k1","d":"0123456789abcd","plain":true,"public":"0422cd32170d58f6648b315d8c418f7f5df840355877445dd29b41a7bbd22c08fac02ac02289768c653286696b5edb73f026a7ae87bfd97ce8934946d4"}
+    openssl {"secret":"33e443f3f0cd50d9644a701f0bee11e42075f8bb7ef465828c821ba61495"}
+  {"op":"ecdh","curve":"sect283k1","d":"0123456789abcd","plain":true,"public":"0404974a256a3b56c65eb25b84c740e34d26553cd596caf64e0142ddf76cc9d8d996ac2d6405e6e0b408b406849e3d276863b61827a964f853f743342443396cd15fa488cfc4f12658"}
+    openssl {"secret":"02658547f48f752bb0f598c5e8b7ea9b60e7939ee9a7947ba7c1c2cf9d3fae84255115e3"}
+  {"op":"ecdh","curve":"sect283r1","d":"0123456789abcd","plain":true,"public":"040796ec5fd78a1f39187b4e72d6483b884cbcaa8aa420c70fd867f51a890e69f1796ad8ba03cecea009691a908d167382466582b757cc71d82a875ed962dbf8ccd700356889cff49d"}
+    openssl {"secret":"05cc876d52ab3ba89cb0ab355a4584420d27586b64a9527caf6c2a88fff1325f61bb2de0"}
+  {"op":"ecdh","curve":"sect409k1","d":"0123456789abcd","plain":true,"public":"04002dd5c158e2d0715eb02d7b077db1053a8fd4420bc170855dc005f2a612794478f2999c0aee33dcfce5b9a798e0584aad41ff160109be80b66b535db1ee7fbbd63d3656ad1240c590f6d7f1e28eda5233ae6273f2cacc76d634fb9afa3e981bec4d52856d3a98ff"}
+    openssl {"secret":"00108b02b718ba8123d75ca42a87621d29b170b964d26912310fd032780d3752403829dd4dca7d21adfcf399d8ec4df14d24ed62"}
+  {"op":"ecdh","curve":"sect409r1","d":"0123456789abcd","plain":true,"public":"04009cbd51a17f18c41147ab4f60796069c2669ee27a0bb8a6ff9df0e9532836b19dc6bdb72d7e70c8e1bcbb76b81527ee557f9443013b87ccf364b57053430758f3cd50e49df7dd774078dc03eb33c26ec233efeb51ec0898aef41e28e77f6c1b0a0e56ce724fc6fb"}
+    openssl {"secret":"00c109cc801eb32e05fb0d4142b7e5520ebaab8c15c4cd664aab797090b6294bb48ddf69b16d910082cd77f87484d2de4d1d7c11"}
+  {"op":"ecdh","curve":"sect571k1","d":"0123456789abcd","plain":true,"public":"04034874ddf4d17864e601b4ce7d76c922345998f6d32a6526f485639a1ec65e1a273e564951a9babaaf42caa2bb0b0410ab6429bac8d63f782f07e45360ae5ff695ee097495b35ed302d03a62f12a8b402d62061dd9c4f8331064ee07dcf89556bdc47ec4b5210bd1995b015664500b7659bd5cc5a82fa28ed4c1efca5fc59cdd01487089df4571c6d73d1c0f67708171"}
+    openssl {"secret":"03ee860ac54a55bea03f4c28a14868774cf9e9e3cbbbad7fcd73ccd9382b40bb3b902b65da7d537291acb950421b087e5c3cd090bcd958c27b1440cb8806a09f5370bdf3479f7bcc"}
+  {"op":"ecdh","curve":"sect571r1","d":"0123456789abcd","plain":true,"public":"040302edd502dc42d50a27ad68a67e9b6909ded739d3228e0c0d27750c2d42930cc116bc9dbec0862075aab3bced4ed83dfeca97a777d0af8b6b828624e6848f240e1af0156065064302a972f20ccd3d4a7816ba6b6f744e56e080c5a508f86389492b1190add8b8c315dd17dc2bcba77e90fa659e2e8929c2cc432e661636a9b51ba991edd3805d176f7ed6818f57e43c"}
+    openssl {"secret":"03cf8c5fc2dce748f316dbea84a9b6564095218d29578994c6a081826857966befb629b7810742eb48ae00e19a60c16c6bbaf10007ebc563b9af91099b2d0b97e348f8122a0b841b"}
+  {"op":"ecdh","curve":"c2pnb163v1","d":"0123456789abcd","plain":true,"public":"040152eebea321b414922a67ad12c419f6767f2a90f70557f7b6640886b4260677963b5d41e65c4c692a04"}
+    openssl {"secret":"06b5c31f49321f7dfa2d8e7d0f12534eea135c6a20"}
+  {"op":"ecdh","curve":"c2pnb163v2","d":"0123456789abcd","plain":true,"public":"0400005b5c07e7f85cafefb04d181a850a5fb5b72845001071d5fc5680dff09bcd3f329622badd2c38c5ba"}
+    openssl {"secret":"05bc18450c5ea30056f831316cf3503cb55426ae1a"}
+  {"op":"ecdh","curve":"c2pnb163v3","d":"0123456789abcd","plain":true,"public":"0403e74b4c518c57317d0a11178325e05188d0010170051f45afae589816c6f35cd30719289cbb455da434"}
+    openssl {"secret":"0407cbe5490b67bc14fd33b9b0b042db764bc5b579"}
+  {"op":"ecdh","curve":"c2pnb176v1","d":"0123456789abcd","plain":true,"public":"04da5d05890e02536ccf5990a9f8188d51d91a3a74930e2a797c4bc3e8b6130d2824db0794a52773fc5a7a8660"}
+    openssl {"secret":"6fa954a9cd7d92238e84e2d77a10fc4bf3080b8c7da7"}
+  {"op":"ecdh","curve":"c2tnb191v1","d":"0123456789abcd","plain":true,"public":"046fdd27c5c398d768760ec38007ff3747257b05963991cdf964dccf631d4774cf4d9496ef5ac4d8719983adbd0835610c"}
+    openssl {"secret":"191ff5a26aec4b074702c79fa53fb8f7ea859a7974c8370f"}
+  {"op":"ecdh","curve":"c2tnb191v2","d":"0123456789abcd","plain":true,"public":"047aa9b306403d9a5054633c1b65c0d73a61901ea5db5a0f667da5e9ef817e405b64b6e6d893d7c16e0105cf0d2d1e2041"}
+    openssl {"secret":"284b9d173f735db11326ae8db5f8ee7db20ff222fbca3a9e"}
+  {"op":"ecdh","curve":"c2tnb191v3","d":"0123456789abcd","plain":true,"public":"04185d6e751689907219a04be2272176fd5ec3b5ed50489c010d93b3704258150840f283d321c5b4882281ffe726357478"}
+    openssl {"secret":"3b182a5bd2e25c334399dff40b16f133c83867bf8dc6a1cd"}
+  {"op":"ecdh","curve":"c2pnb208w1","d":"0123456789abcd","plain":true,"public":"049f438bf90d6573a98a2e6214952258ff38488acd41728e7f1b4d7b49dde627de176815ca05843b25b8e567642341d4930fab5f8e"}
+    openssl {"secret":"18b60de9a10695c36491cb3fcb18a65926ee860dab736e27aeb6"}
+  {"op":"ecdh","curve":"c2tnb239v1","d":"0123456789abcd","plain":true,"public":"041eaab9d254e85eb653ad677c55d519cc7efcabd9960b789942378d5b35326c90dd44469347ac2a9ffc436f40e9907fc0e7d5a10befcc767abada92be"}
+    openssl {"secret":"641f453c0d84341660b1f4b33cf5cde1a8b954cd3d597c74b437e6f9b823"}
+  {"op":"ecdh","curve":"c2tnb239v2","d":"0123456789abcd","plain":true,"public":"0436d7933eb560922787f0df074d747672e1d81939093d2c0d80e4d9e0bbe31352a7c6580a723f756f8ab564d3b2c5408f570adb234a68857d029ae113"}
+    openssl {"secret":"2be0c72273cd956ce6766e57489f53b004dd33724113fa69acb9f46b3a5d"}
+  {"op":"ecdh","curve":"c2tnb239v3","d":"0123456789abcd","plain":true,"public":"04039ca687528dfb84979317398f214440dc49f585ed144c5c1337baa466ff14db1d5bc39de3e361f0b25b8f3fbc89f8bd9a91f9e0d0463fe3ee0232c3"}
+    openssl {"secret":"1d58fd01ac7089e86782b4400dc551a4eec6e679a3f6a0178a4fa5d129ea"}
+  {"op":"ecdh","curve":"c2pnb272w1","d":"0123456789abcd","plain":true,"public":"0427f59e905844e87a1c3099b7402aee08fe7ef9f05c5fadef9b33e7dab3c4d8be8b4fe6055f117ae05439b0694335bd5ec2c1550762796deae3b39c554d240d08f0cf0675"}
+    openssl {"secret":"60b8d05b09e5807d7e928b75a088d3d03b54c596166451b3a95b74b2af3f7e2bbd24"}
+  {"op":"ecdh","curve":"c2pnb304w1","d":"0123456789abcd","plain":true,"public":"04a25760c48e57d42cb435a0221fac20e6210e6002fe36db4975cd43e0ac138518f8e94b9b34debd20bc3418b9675af8ef7dc42a2312131d9154d119fe7161166a6aeb02df0f2e6d266d026b42"}
+    openssl {"secret":"5af71c2511afdd4eb191f1c107ac322e5b350413558fbf0e16991999a5474162b5c763ed490b"}
+  {"op":"ecdh","curve":"c2tnb359v1","d":"0123456789abcd","plain":true,"public":"046f768ee40a7e5f152c9008f23c1bb4e124936aa4a4bc0bca1eb50a5358180ab70229b47f475968bfb2df7dab1954c4f0e58ff0d526d4f061b1caa51a8b22077e90415f7b0e04b00f33acc43840b7c05316a0d46fa60f1fee26ad"}
+    openssl {"secret":"2e55f69cd2b6ec7f4b6ae774ebfd1810b02b9e30535a15a6fb3db99a0445e934e559d4b25e57a62da386f2cf57"}
+  {"op":"ecdh","curve":"c2pnb368w1","d":"0123456789abcd","plain":true,"public":"04cc8002eb36bf0977d1c43dba781e5d7e7e14f940f7e56e96597595561b63de3541b57d01fe27c929e4a312f30d7958178bae5875dafa5c5b2182a65c46cbda5edd4bbf9984197f919a46fff983b9173ab2cb28bd3f809f4819aea25d"}
+    openssl {"secret":"68b501dc2c9e5663651eb43a1e00d5be6c75352ab786ceed53ce6db8baa251a1e74666852844a0165b448a971a28"}
+  {"op":"ecdh","curve":"c2tnb431r1","d":"0123456789abcd","plain":true,"public":"041a8e67612278010bc22816782094c84a5ce3fc8aa5a0425324aa71f773715dde4af1afb31ff71f9ec2c36b895f9843b335b47a58b89e16dd7fdbe178b34794b294445738c1e27ff846d196cb13e1f077ed1a7a1116aa4181279f08486bc5dce0e90058d40be4aff9f51ee9aa"}
+    openssl {"secret":"3e8b1b48b98be129b2b64490c7a7e9eb5e0aba32ec2ab3ecc1fb2d55b12e34d2eaf109c6d4bfef5f9e46da97bfc2c06fbdc6f7465f81"}
+  {"op":"ecdh","curve":"wap-wsg-idm-ecid-wtls1","d":"0123456789abcd","plain":true,"public":"0401c24d78fe6f5df61b767e3c31fb8700458c3c66da2ac7197a6f76dbdfa1"}
+    openssl {"secret":"00c1aede55a51c70dc3655f3dc528d"}
+  {"op":"ecdh","curve":"wap-wsg-idm-ecid-wtls3","d":"0123456789abcd","plain":true,"public":"04044e9967cd06cff8e11bfcf0f06c2eab2ac0bb342b064f7309d509f62f37e1ad43906f43fb4c9cc2bd5f"}
+    openssl {"secret":"0797a24e737f5d9d8eaf1c24393ac4bf96e5d5b74b"}
+  {"op":"ecdh","curve":"wap-wsg-idm-ecid-wtls4","d":"0123456789abcd","plain":true,"public":"0401f234c1a91c05ea48ce061845067301f2545f0d6488cb3ca4ee462bffb4"}
+    openssl {"secret":"01637fa4064a89f324cde371bcd997"}
+  {"op":"ecdh","curve":"wap-wsg-idm-ecid-wtls5","d":"0123456789abcd","plain":true,"public":"040152eebea321b414922a67ad12c419f6767f2a90f70557f7b6640886b4260677963b5d41e65c4c692a04"}
+    openssl {"secret":"06b5c31f49321f7dfa2d8e7d0f12534eea135c6a20"}
+  {"op":"ecdh","curve":"wap-wsg-idm-ecid-wtls6","d":"0123456789abcd","plain":true,"public":"049618fa44fe7dbc960e36b3f31f114b0f4fe0bc22e79280d4b5500cc1"}
+    openssl {"secret":"bd225a2f994ca2e5b55277080b9c"}
+  {"op":"ecdh","curve":"wap-wsg-idm-ecid-wtls7","d":"0123456789abcd","plain":true,"public":"042d6e9da5222d1a932ef3c644c23bb21f418e15cf74fc340dbbba0bd5630fa1062d05188bf3122825"}
+    openssl {"secret":"3b88468d9bd23f699c17c40325e3e357230fe31a"}
+  {"op":"ecdh","curve":"wap-wsg-idm-ecid-wtls8","d":"0123456789abcd","plain":true,"public":"04c4bb989faccdd17f21a3576e264dd2f279a514f9aa5bbe31e165a133"}
+    openssl {"secret":"5715f6619d6e747845bf341c4d07"}
+  {"op":"ecdh","curve":"wap-wsg-idm-ecid-wtls9","d":"0123456789abcd","plain":true,"public":"041b8964c99107c989c0870b8e845243ed61eae19bc246c0792f90ac853eb0c16818d996976a391aa0"}
+    openssl {"secret":"6811320f2b241f7b1dc1d4891c1cf1082f70dbdb"}
+  {"op":"ecdh","curve":"wap-wsg-idm-ecid-wtls10","d":"0123456789abcd","plain":true,"public":"0401dac29809dafbd56711fca3fda4519eadc5c1c41c4711fd0d3be542b35900997278e068181a1f4bc542fe8a6b6dadea1da049193c2d537ef42479fd"}
+    openssl {"secret":"01d7aa42652c7d47807ac49eb70518bee637139b53ad7b7b1204b6b820af"}
+  {"op":"ecdh","curve":"wap-wsg-idm-ecid-wtls11","d":"0123456789abcd","plain":true,"public":"04016848494f8dab2c8588130ec5b76ff6092ca550c369388521142281070f017d2fef33c8d903b85c6fd8dc778b5fa01abeb33b7fe73d99db9a16552e"}
+    openssl {"secret":"0182983965e5e16f1f748fd28cf6a446cd4d7f6893ecdf55fc8699fee862"}
+  {"op":"ecdh","curve":"wap-wsg-idm-ecid-wtls12","d":"0123456789abcd","plain":true,"public":"04904e90547ec64f5773d5b54fa0e6b4d2bce2f3212633e150317f71de216cb0805836cee3d3a3b9e0049f6ed786f5695903060430c672468b"}
+    openssl {"secret":"6bda39a71fdab554bad69ea8478b56c5a9552ef7941d5f25415d68f3"}
+  {"op":"ecdh","curve":"Oakley-EC2N-3","d":"0123456789abcd","plain":true,"public":"04022661808034a1df9544751e4a7bb350fba9813a01130b6782e78496cd59b37242e365996859a650"}
+    openssl {"secret":"04f1ba4863749bc04555105e62a7550c97b00066"}
+  {"op":"ecdh","curve":"Oakley-EC2N-4","d":"0123456789abcd","plain":true,"public":"040091a0e0650a72df288dd80dbdbfe37d4c440e15f66ab01201f40c242d67288c110149676a494b7721c18b827668fa93"}
+    openssl {"secret":"000d88e18751df0e3c9230c08e981cf2424203e19239974c"}
+  {"op":"ecdh","curve":"brainpoolP160r1","d":"0123456789abcd","plain":true,"public":"04d24c4af4557c6e8e8d20222e847eab5c8c245f44ca9da8ad88c51854c2a2d5a741b336060d872b12"}
+    openssl {"secret":"0ad338fbd97ad0306629a247557e195b27fbcd1b"}
+  {"op":"ecdh","curve":"brainpoolP160t1","d":"0123456789abcd","plain":true,"public":"045103f6edfd62fe5415d8d72bbf7ed33a143c03ab57e098b97e47af57aa37654903656d9f8c93ca35"}
+    openssl {"secret":"b73669524bfc9cacef458d1d0314b7e2fad49a72"}
+  {"op":"ecdh","curve":"brainpoolP192r1","d":"0123456789abcd","plain":true,"public":"040ed0cff02070d599afc7d281afae67437a85ffa3aff6a4360199cb0cf0778a6f537cb35b14f5683f7731a3ab5f206c52"}
+    openssl {"secret":"9b2b8b180e95c210fa25d97ff1e54e74d609ac3c952c7e30"}
+  {"op":"ecdh","curve":"brainpoolP192t1","d":"0123456789abcd","plain":true,"public":"040142341059589fe68e0c74c55d25a4ded08fd8e9e2584bb3a4166db37fc4d846e4fd915dd51688cd477905080b906b3f"}
+    openssl {"secret":"a88819b6da660f587f1d35e437e2aa5be50391cfa160df39"}
+  {"op":"ecdh","curve":"brainpoolP224r1","d":"0123456789abcd","plain":true,"public":"046d2698cc7f4d4efd4b6b73918d957e23179c987547114dacf2b16bc267ad8913aaff93641641ad162d138004953421ea4cd6ae029cc2933c"}
+    openssl {"secret":"6cf628328b7de88e42683d8c64becd2d9204978e970a70eb74c3ded7"}
+  {"op":"ecdh","curve":"brainpoolP224t1","d":"0123456789abcd","plain":true,"public":"04b90a7a960071d63e9a55a2de6e88b0039abb764d2405090bab66a52c7e421ada4fdae8553210fad9c1a2f63d05db0721179dc04e0a956e4b"}
+    openssl {"secret":"69e40253584c99a2f73ae9f99481d200b5f0ae39dd72a1015e87e896"}
+  {"op":"ecdh","curve":"brainpoolP256r1","d":"0123456789abcd","plain":true,"public":"0411ccad51e7baf65c28ce67aaf9759b5f85c2d091810d5d7d04705752fc7d2b0565f6380882109e785e854cf142d2af3e0d3d70f11dc62b135b3ed0e0083875bc"}
+    openssl {"secret":"8bf060aba88aafa3f5dd193777a6b46175277e46d198d5b5e23cadad23d8b50d"}
+  {"op":"ecdh","curve":"brainpoolP256t1","d":"0123456789abcd","plain":true,"public":"0478d604d5e6017b538036a42bcb25d6504bfdbd4abd27f86bef2e1908b3bafdac35cfb0f0eb162eb9a1143645cc209f6febf75564e4ff91f68ebb926fbd7ac7d8"}
+    openssl {"secret":"3a009a79ab67f981442c311acf61ed6841737b4d2b5076d393baea68fef1d40d"}
+  {"op":"ecdh","curve":"brainpoolP320r1","d":"0123456789abcd","plain":true,"public":"047a7279f55e27ced1f4c35c1bbe6409435092143ab5e3cb8d929d08d7dba69fcc7a46395a66daab074277d6af9628d64149b6fafdb62c154b1c1d6b5e76f59b82cbb3b7e6ffc5ade43b3be41c92c2df5b"}
+    openssl {"secret":"32cb58f2d8f83a07a1a7da741b66d93a83b43f81737469c5efd06cd89aa14d9e5e1f29e5c8472b76"}
+  {"op":"ecdh","curve":"brainpoolP320t1","d":"0123456789abcd","plain":true,"public":"048f3cf252fa155ae195838a323e33e4da5a5eb5d5c3baebfac29d99717281864e46315442f09aa12f08b2d4b2cb2ec3f01a68d140f0d143c6e048b8c3d8c9b553da4ff09588a01c9361edc2dfb0f8109f"}
+    openssl {"secret":"cea061d546416832c0947d8c294e25f3096983842ccfc4e9822820271a4580aec4eea2a76d9ec5eb"}
+  {"op":"ecdh","curve":"brainpoolP384r1","d":"0123456789abcd","plain":true,"public":"040cfaddf71ee87104d494e384327cc6ef3bb3e203a464fb9113c0e32806048c619585a5b99d7cb8bab644e716224c7e2639a1c8eea380f6911e5b22b37905ac2f2be5c22c1e56385b83dddb779582b76e6c86bb2b61b2108a9d552d9301d404b2"}
+    openssl {"secret":"53ac7570d152c2e4a3ce84cc32138c6dcf2d5d9da0191e78ea1c561c046d1c2727da9b27f6b11ce30cff0ac14cc794ec"}
+  {"op":"ecdh","curve":"brainpoolP384t1","d":"0123456789abcd","plain":true,"public":"048b06a57fb35c1fd3e658a264223f50ae771ad92b84957dcc2723f13bff92227fa6a188b31340f1fad360efc2d2cd9fc44aa7939e16189c39c01d40ec2f58b7271331662e081a33bf1c955c0fec44531188cdcf1dcc3cae81b754d64f6276d04e"}
+    openssl {"secret":"07290631dff87db8a9974622497a25222da602a7396f74622b586e860d95cee4b331587bb5bdeff07ec6f0969ae09322"}
+  {"op":"ecdh","curve":"brainpoolP512r1","d":"0123456789abcd","plain":true,"public":"0441e635257557afd97f30a89f2a1ffb4207099e8287c331e820dd59b2d2ffae92d320d9b2392dcaceaebebb11f9d1c501d67264bf8d988d488e5df26b26521ccd6ddeabb90074ff0548dcf33bd18a339d9022b8ea71b4d0a43e62b1becb21df373bf0283c8114d95d264e1696a9afae8d5a063383f7c4063dc645ec38460484f6"}
+    openssl {"secret":"a31cfe2cbf0fb5ac0615522804d31ce32c5258dc92b95335142ff8dd75335a68956b28abde4be55d02de564ca97e5265cdc8ac0f98889af4a3d37091e566033c"}
+  {"op":"ecdh","curve":"brainpoolP512t1","d":"0123456789abcd","plain":true,"public":"043cb9fd2af77be196c1fb46098623842c9aca0170676405b4f7aea32652f226de87d06558618825025077596e2fe6a20039927f76c9446c59d0d2b007316ce19b1acb7b3e70f016bacf3600cf74a026dfa30013156235969311159466d81c1add59df86b224a34ec936c805e8a3d5e88f26979d5d0afb148ce54bb854bcb6e533"}
+    openssl {"secret":"086870d9d2a08cf12bcff729fc34b3bc76a8736518e63975f2845fb87e18d62790fa620ee5bc702cde0951d0183703375de1fa5ca7ac913c01855183f6f53a50"}
+
+# r and s are from 1 to n - 1: 0, n, and what is n more than a right one.
+4.1.4/12
+  {"op":"ecdsa verify","curve":"secp256k1","hash":"SHA-256","public":"045b25e4787bc510e06b71b3a007f8646f6cf1e99230d24557c2071bd8466a12cbb221132fe6538489b40c2ad0997a0b4c6b2dfb4f2dd7e30259318b9c2dc66cdb","message":"73616d706c65","r":"00","s":"673f04e1cbeafcef584874e1baf3526abb705ee0a9fb5af1dc6fed4202c6f723"}
+    openssl {"valid":false}
+  {"op":"ecdsa verify","curve":"secp256k1","hash":"SHA-256","public":"045b25e4787bc510e06b71b3a007f8646f6cf1e99230d24557c2071bd8466a12cbb221132fe6538489b40c2ad0997a0b4c6b2dfb4f2dd7e30259318b9c2dc66cdb","message":"73616d706c65","r":"d29e0b27d5d0dd761d99dbeece3a81bce07edc37dba8812013a91d68da587d9e","s":"00"}
+    openssl {"valid":false}
+  {"op":"ecdsa verify","curve":"secp256k1","hash":"SHA-256","public":"045b25e4787bc510e06b71b3a007f8646f6cf1e99230d24557c2071bd8466a12cbb221132fe6538489b40c2ad0997a0b4c6b2dfb4f2dd7e30259318b9c2dc66cdb","message":"73616d706c65","r":"d29e0b27d5d0dd761d99dbeece3a81bce07edc37dba8812013a91d68da587d9e","s":"fffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141"}
+    openssl {"valid":false}
+  {"op":"ecdsa verify","curve":"secp256k1","hash":"SHA-256","public":"045b25e4787bc510e06b71b3a007f8646f6cf1e99230d24557c2071bd8466a12cbb221132fe6538489b40c2ad0997a0b4c6b2dfb4f2dd7e30259318b9c2dc66cdb","message":"73616d706c65","r":"fffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141","s":"673f04e1cbeafcef584874e1baf3526abb705ee0a9fb5af1dc6fed4202c6f723"}
+    openssl {"valid":false}
+  {"op":"ecdsa verify","curve":"secp256k1","hash":"SHA-256","public":"045b25e4787bc510e06b71b3a007f8646f6cf1e99230d24557c2071bd8466a12cbb221132fe6538489b40c2ad0997a0b4c6b2dfb4f2dd7e30259318b9c2dc66cdb","message":"73616d706c65","r":"01d29e0b27d5d0dd761d99dbeece3a81bb9b2db91e8af1215bd37b7bf5aa8ebedf","s":"673f04e1cbeafcef584874e1baf3526abb705ee0a9fb5af1dc6fed4202c6f723"}
+    openssl {"valid":false}
+  {"op":"ecdsa verify","curve":"secp256k1","hash":"SHA-256","public":"045b25e4787bc510e06b71b3a007f8646f6cf1e99230d24557c2071bd8466a12cbb221132fe6538489b40c2ad0997a0b4c6b2dfb4f2dd7e30259318b9c2dc66cdb","message":"73616d706c65","r":"d29e0b27d5d0dd761d99dbeece3a81bce07edc37dba8812013a91d68da587d9e","s":"01673f04e1cbeafcef584874e1baf35269761f3bc75943fb2d9c424bced2fd3864"}
+    openssl {"valid":false}
+  {"op":"ecdsa verify","curve":"secp256k1","hash":"SHA-256","public":"045b25e4787bc510e06b71b3a007f8646f6cf1e99230d24557c2071bd8466a12cbb221132fe6538489b40c2ad0997a0b4c6b2dfb4f2dd7e30259318b9c2dc66cdb","message":"73616d706c65","r":"d29e0b27d5d0dd761d99dbeece3a81bce07edc37dba8812013a91d68da587d9e","s":"673f04e1cbeafcef584874e1baf3526abb705ee0a9fb5af1dc6fed4202c6f723"}
+    openssl {"valid":true}
+
+# A signature that this library makes on every curve, but for SM2's, of which OpenSSL takes no key so. The two groups of RFC 2409 have an even order, and no signatures.
+4.1.4/35
+  {"op":"ecdsa verify","curve":"brainpoolP160r1","hash":"SHA-256","public":"04d24c4af4557c6e8e8d20222e847eab5c8c245f44ca9da8ad88c51854c2a2d5a741b336060d872b12","message":"73616d706c65","r":"a9ef199eb2910f23f02f4e26b05c1227e0870949","s":"2f543a0c96b41a0d1ea2846e090347e1ea86d07f"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"brainpoolP160t1","hash":"SHA-256","public":"045103f6edfd62fe5415d8d72bbf7ed33a143c03ab57e098b97e47af57aa37654903656d9f8c93ca35","message":"73616d706c65","r":"1041bfa8446ea6f66684a539980338bff129d4ea","s":"2beaadfabfe3a034eb69194055afb2c352d7a7ab"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"brainpoolP192r1","hash":"SHA-256","public":"040ed0cff02070d599afc7d281afae67437a85ffa3aff6a4360199cb0cf0778a6f537cb35b14f5683f7731a3ab5f206c52","message":"73616d706c65","r":"44e0cb981354ea1105192103cca6d733e38017c7f048f380","s":"a732a4c13aa4434d138919580b5bbc61e64f0deaf30885dd"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"brainpoolP192t1","hash":"SHA-256","public":"040142341059589fe68e0c74c55d25a4ded08fd8e9e2584bb3a4166db37fc4d846e4fd915dd51688cd477905080b906b3f","message":"73616d706c65","r":"63b77ddfb0e3aa4204fd15eb7b5de151dc6124ae1c29d035","s":"9fb6e042d2d239701266d485a1ebdbf4fef81b241921adaa"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"brainpoolP224r1","hash":"SHA-256","public":"046d2698cc7f4d4efd4b6b73918d957e23179c987547114dacf2b16bc267ad8913aaff93641641ad162d138004953421ea4cd6ae029cc2933c","message":"73616d706c65","r":"bd43c0200fd1763a848e1587697634ae6fb0a594eebd17fdcc8640f7","s":"69b5e685476c528ab5b568033daa2e0995b714abd25782094c07bb72"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"brainpoolP224t1","hash":"SHA-256","public":"04b90a7a960071d63e9a55a2de6e88b0039abb764d2405090bab66a52c7e421ada4fdae8553210fad9c1a2f63d05db0721179dc04e0a956e4b","message":"73616d706c65","r":"b4680f9526a56553d110f4e6d694b136f8d11d0f0bc13ba33c86000f","s":"0692fb46fbc58ee13b5d51ad4f77c0d0270ed336b2160d3bdc46e025"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"brainpoolP256r1","hash":"SHA-256","public":"0411ccad51e7baf65c28ce67aaf9759b5f85c2d091810d5d7d04705752fc7d2b0565f6380882109e785e854cf142d2af3e0d3d70f11dc62b135b3ed0e0083875bc","message":"73616d706c65","r":"58032aa23bf7bba18b51feab0d2a0fdb37f617f3c3318cb0c6d4265b444b5629","s":"828433edb3762e59b24d42519e9d77a91d9db6caf267961c6aa1ab6489c3e444"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"brainpoolP256t1","hash":"SHA-256","public":"0478d604d5e6017b538036a42bcb25d6504bfdbd4abd27f86bef2e1908b3bafdac35cfb0f0eb162eb9a1143645cc209f6febf75564e4ff91f68ebb926fbd7ac7d8","message":"73616d706c65","r":"04c5bf818bfd7a097877fee44e88b7e9eb820b7318ddf19ae432616bfa4835e0","s":"2ec915196f4e8c7d03576fd970a8311584b74aaa17cb5d727c5467189fd136f2"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"brainpoolP320r1","hash":"SHA-256","public":"047a7279f55e27ced1f4c35c1bbe6409435092143ab5e3cb8d929d08d7dba69fcc7a46395a66daab074277d6af9628d64149b6fafdb62c154b1c1d6b5e76f59b82cbb3b7e6ffc5ade43b3be41c92c2df5b","message":"73616d706c65","r":"739d8eb5d74c8d8d77fd9f45b3a86bfa49945a3d40b181f36e578f1ff75f5fa7e1922ee895318764","s":"7b376aa0f6287be6e9fc84eb1bf894315c16046f1c4b848e907d7b7d578035625369851bd920bf49"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"brainpoolP320t1","hash":"SHA-256","public":"048f3cf252fa155ae195838a323e33e4da5a5eb5d5c3baebfac29d99717281864e46315442f09aa12f08b2d4b2cb2ec3f01a68d140f0d143c6e048b8c3d8c9b553da4ff09588a01c9361edc2dfb0f8109f","message":"73616d706c65","r":"148a6d99e2ec7151933edeb783875944aaecfda73fa08774c9ade46dcd0b00e8d8e895087ca33084","s":"778833e6521b05a39a8f9f63e2d91bfe7812a86e1df622ac3fdd8ea4a66e1584be8282aa41628cb1"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"brainpoolP384r1","hash":"SHA-256","public":"040cfaddf71ee87104d494e384327cc6ef3bb3e203a464fb9113c0e32806048c619585a5b99d7cb8bab644e716224c7e2639a1c8eea380f6911e5b22b37905ac2f2be5c22c1e56385b83dddb779582b76e6c86bb2b61b2108a9d552d9301d404b2","message":"73616d706c65","r":"4db6abbd138ac1de21c42d51ddf0bd0c340cdbecc850b466775307fc625ad5581ab3dc67241fd5d941f906a2308bd2b2","s":"828d8435086d92a0f8806919941d63335a9db1a8b793c45e998e17c15b5fbf13db70639d2e6e9783bb5bbfb53cfde998"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"brainpoolP384t1","hash":"SHA-256","public":"048b06a57fb35c1fd3e658a264223f50ae771ad92b84957dcc2723f13bff92227fa6a188b31340f1fad360efc2d2cd9fc44aa7939e16189c39c01d40ec2f58b7271331662e081a33bf1c955c0fec44531188cdcf1dcc3cae81b754d64f6276d04e","message":"73616d706c65","r":"259b24d08111bae6ed7b549d88aee214a6d7451614cf41e34856ce08ac3ae59bdbafad5f7ea19dfa60d40a98a1efd001","s":"32f0645893fb673377b8335b337c9a36dfe2e3c1badb77130ec27dad55004ae9cdbf0feea0b18ae1c0eb6a4ea1b9b562"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"brainpoolP512r1","hash":"SHA-256","public":"0441e635257557afd97f30a89f2a1ffb4207099e8287c331e820dd59b2d2ffae92d320d9b2392dcaceaebebb11f9d1c501d67264bf8d988d488e5df26b26521ccd6ddeabb90074ff0548dcf33bd18a339d9022b8ea71b4d0a43e62b1becb21df373bf0283c8114d95d264e1696a9afae8d5a063383f7c4063dc645ec38460484f6","message":"73616d706c65","r":"9387ae93bada833ac6d748de403e37d55f1a3554c7bb5fb286f2c87e561c817cea0d70c5229998bf9ea46e34981bfafd4f0dd73de9306e08e262cfa366b6ecd1","s":"546f23c6a5d756794b3a1e7c5a04dedc83760f08a5cad9c3881c323ea52729f8d82e14350850fdff5c22cdac5310b6a9473066933f07b25415d613301bbcc3b8"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"brainpoolP512t1","hash":"SHA-256","public":"043cb9fd2af77be196c1fb46098623842c9aca0170676405b4f7aea32652f226de87d06558618825025077596e2fe6a20039927f76c9446c59d0d2b007316ce19b1acb7b3e70f016bacf3600cf74a026dfa30013156235969311159466d81c1add59df86b224a34ec936c805e8a3d5e88f26979d5d0afb148ce54bb854bcb6e533","message":"73616d706c65","r":"71ecd63bf457481394614244f46d594ff2bdd46a016c4b789d336bbf55009b618e4314692eaf752d1b17a3d62b49c307d6e940b2d51955d505405f47862c6b66","s":"4fe8da81e356cd12271481f6ec5cb1c84b0071acc8bc70d93d3797e514bbb409eb06819c6638d0af07deaceb0de12f0d55e0acf18510c054f73161b04b834151"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"c2pnb163v1","hash":"SHA-256","public":"040152eebea321b414922a67ad12c419f6767f2a90f70557f7b6640886b4260677963b5d41e65c4c692a04","message":"73616d706c65","r":"fd4479bfba7c991beaa4db2c9f9f92ba179b86e9","s":"02f9e0602114796790b5a0755d0714863f58a4e64b"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"c2pnb163v2","hash":"SHA-256","public":"0400005b5c07e7f85cafefb04d181a850a5fb5b72845001071d5fc5680dff09bcd3f329622badd2c38c5ba","message":"73616d706c65","r":"02a8e9caf1dc30bc6b2e2baab917ad53821a92a5b2","s":"b2b9e36b2a6de6fe6e5af4d3e0529fa81c1e4f79"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"c2pnb163v3","hash":"SHA-256","public":"0403e74b4c518c57317d0a11178325e05188d0010170051f45afae589816c6f35cd30719289cbb455da434","message":"73616d706c65","r":"535c1c07eced5ee001351b24251b6f6582b6b1b2","s":"02d2e9d7d7965f7ae2c29316ba4ac03071475c7144"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"c2pnb176v1","hash":"SHA-256","public":"04da5d05890e02536ccf5990a9f8188d51d91a3a74930e2a797c4bc3e8b6130d2824db0794a52773fc5a7a8660","message":"73616d706c65","r":"b9e26e19c235b4143e2a2cf744b2e9d026f3977e","s":"4950915968265288465d833aa11632dfafdf2269"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"c2pnb208w1","hash":"SHA-256","public":"049f438bf90d6573a98a2e6214952258ff38488acd41728e7f1b4d7b49dde627de176815ca05843b25b8e567642341d4930fab5f8e","message":"73616d706c65","r":"71ba57d96a5b40a38f12f31ae72504d7add352f90e7de060","s":"84021dca5dabb4c746ae24dcd987837ee0fe76588da07cfc"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"c2pnb272w1","hash":"SHA-256","public":"0427f59e905844e87a1c3099b7402aee08fe7ef9f05c5fadef9b33e7dab3c4d8be8b4fe6055f117ae05439b0694335bd5ec2c1550762796deae3b39c554d240d08f0cf0675","message":"73616d706c65","r":"cfe26120d4335c67e7f12b23658fc74f61805d87ee3fcd7c009fc418189bd62f","s":"6bde63a4351ed43b9253190df97b1155f26a4c9b40bb16df3315e1f94ba3737d"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"c2pnb304w1","hash":"SHA-256","public":"04a25760c48e57d42cb435a0221fac20e6210e6002fe36db4975cd43e0ac138518f8e94b9b34debd20bc3418b9675af8ef7dc42a2312131d9154d119fe7161166a6aeb02df0f2e6d266d026b42","message":"73616d706c65","r":"c452e8e007a6f27490bbd5531b0376353eb41f6c7ed754f08a51301b6b6ea0ddfbcedcfc","s":"ffb3f758613a861ed6b873c76977be01a657d970c97e50e4d8582347c78d76082db49e60"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"c2pnb368w1","hash":"SHA-256","public":"04cc8002eb36bf0977d1c43dba781e5d7e7e14f940f7e56e96597595561b63de3541b57d01fe27c929e4a312f30d7958178bae5875dafa5c5b2182a65c46cbda5edd4bbf9984197f919a46fff983b9173ab2cb28bd3f809f4819aea25d","message":"73616d706c65","r":"01001aced5c4834e5e196eb3133ac03ebfe0a45fb9a7dd8314cc55aa9af24531ef37582b1519cc226d1fb4907c","s":"bde39b75f4c0c01d78bd77690a666f17dacabe0a2767479d3ecc44d17bf070fd7abd9f9029ae714aa8960cb6"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"c2tnb191v1","hash":"SHA-256","public":"046fdd27c5c398d768760ec38007ff3747257b05963991cdf964dccf631d4774cf4d9496ef5ac4d8719983adbd0835610c","message":"73616d706c65","r":"15c7f92329f3ebe2c4d07a7cb6fe6ef93a508a4dc595bed4","s":"36c981134229e6a3f0e091e0d660044c69409654a66b681f"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"c2tnb191v2","hash":"SHA-256","public":"047aa9b306403d9a5054633c1b65c0d73a61901ea5db5a0f667da5e9ef817e405b64b6e6d893d7c16e0105cf0d2d1e2041","message":"73616d706c65","r":"1edb4df662ae9bc86b8481419def5d0efeaafc0c3099e3da","s":"1a09ceb08df79de2df3b987cccbfa88f5465c70576dae6a5"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"c2tnb191v3","hash":"SHA-256","public":"04185d6e751689907219a04be2272176fd5ec3b5ed50489c010d93b3704258150840f283d321c5b4882281ffe726357478","message":"73616d706c65","r":"07bb42a571c8b4976b2b76f4b956bb26f45c0c30fa1b8837","s":"092286cf593a8c533f19ef9193ddf03320070fa7f5bda212"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"c2tnb239v1","hash":"SHA-256","public":"041eaab9d254e85eb653ad677c55d519cc7efcabd9960b789942378d5b35326c90dd44469347ac2a9ffc436f40e9907fc0e7d5a10befcc767abada92be","message":"73616d706c65","r":"1c56434c0fce799b2c68958a70cb006b9e3c320f82e2a1ef033985592cc2","s":"1fbd819bdad243383ac11d86c06e1781f296d70da8242ef3765c96c06072"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"c2tnb239v2","hash":"SHA-256","public":"0436d7933eb560922787f0df074d747672e1d81939093d2c0d80e4d9e0bbe31352a7c6580a723f756f8ab564d3b2c5408f570adb234a68857d029ae113","message":"73616d706c65","r":"13dd5202072d4cba55d02cf47645c7a0cae70f969cae2796e4cc6fca992a","s":"011cd332602e77528b1d86a7fddf773cafd2a5e70e8bbb1769ee53931edc"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"c2tnb239v3","hash":"SHA-256","public":"04039ca687528dfb84979317398f214440dc49f585ed144c5c1337baa466ff14db1d5bc39de3e361f0b25b8f3fbc89f8bd9a91f9e0d0463fe3ee0232c3","message":"73616d706c65","r":"01cf7a366b3d80898fcf6b1ccda18d1df7c9f1de43988c0dbb0e2046fdf8","s":"0aedfc8fecba7ab2798569a2a7eca1de34cb9972a968785546b97500c5f0"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"c2tnb359v1","hash":"SHA-256","public":"046f768ee40a7e5f152c9008f23c1bb4e124936aa4a4bc0bca1eb50a5358180ab70229b47f475968bfb2df7dab1954c4f0e58ff0d526d4f061b1caa51a8b22077e90415f7b0e04b00f33acc43840b7c05316a0d46fa60f1fee26ad","message":"73616d706c65","r":"689cfe953ed953d3aead32b33ec8d085e1920b8009930b235d5acaee6232ec794840469e5316d1a4801a2f0c","s":"0c98b1bee1fa929c6a90c0ebed7fc08d0e7a58b896aee36898956643d02b09506e2b0a2b4cca5a50905f33bc"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"c2tnb431r1","hash":"SHA-256","public":"041a8e67612278010bc22816782094c84a5ce3fc8aa5a0425324aa71f773715dde4af1afb31ff71f9ec2c36b895f9843b335b47a58b89e16dd7fdbe178b34794b294445738c1e27ff846d196cb13e1f077ed1a7a1116aa4181279f08486bc5dce0e90058d40be4aff9f51ee9aa","message":"73616d706c65","r":"ce63e9267470e5bd7bc79753f3a678310e429ce77efcaa59088e4cff31cc29989d7ccb169a086c0021089fc6fcb381b899393d17","s":"019a1c6a5b456922af8f1550c82924866cd2e72fc3d9e12858416894284bb7bcdd714b1c908540793655bc36531c72495492d56e79"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"prime192v1","hash":"SHA-256","public":"046d25383080663c12c61f3bc8d2c782051bb12614bd67dcca91a27fd34d6acd85b19340e6793c2b08d2f08dc4b6970033","message":"73616d706c65","r":"3de30fd063587caa1c0d788c4780c24d0dc00c43aa526ef7","s":"422ce543cd141a8bc8588b04c840d93e96b9fa62ef4cdb48"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"prime192v2","hash":"SHA-256","public":"040752419615bfaaa5981daa26653c17b2e6b45b90e4767133b182c9052710c541ad7e22d081e6ee4814f56cbbe476217b","message":"73616d706c65","r":"a08fd4b2456c8ecb6db24443a07fe917845bf2716d3f2aea","s":"8fa61ce0293e710f1e40a4e62bedb49908143a0fbf17e719"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"prime192v3","hash":"SHA-256","public":"04ec0e74ba62bba4c29e7dc45b142614a4545409cbc6a9109a938e8f1490c35e6254d766ac9eac0bef2b04d6680bbbeb93","message":"73616d706c65","r":"2ed6df4afb46b8cfe2988f6d048bd8afe32fe31dd6a95f1c","s":"ae0e936e525d5f1dbc52a06796b3648b2102c128a1040683"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"prime239v1","hash":"SHA-256","public":"0445ab8b956a3b98fb1feb7f77829a29dfd0240667267edafa12d38dfdb2154a3997fbd72d9422bb7d7db1f68678861634dfb9e09df0d9ad1fce565f50","message":"73616d706c65","r":"063686c21ff0268f077bce1d1257c40a47c411d2d6d0b17c7e30af3c6b9c","s":"42dcf350f2a0f16a3141e409a119ee4cd3b2c88a3eb50709c559be1771b4"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"prime239v2","hash":"SHA-256","public":"0429fdf801ec029b9f0bd4a37c06a9c93d649f4751d13109808b355686dac611eb688a5c30bbca014c52e6cde0d41484602a061aa2d671c69dadc7e04c","message":"73616d706c65","r":"4a4afcab7a1ffc7a2eb7f86c4f28a6d267e32ce516f18ef5a4c3a7f88a6a","s":"2459ab90201ed760f3ea6b348a081e682b89be0b47ef97d7ba9111082031"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"prime239v3","hash":"SHA-256","public":"046723098dceffed905ab3fdd16593f48a264087d733dc8a1664f2b6507a7c6eb68f9b35a28627354b25d38ccd61aa89a669c7cd336d8ecd5a72d340b7","message":"73616d706c65","r":"04e94ecf4a14d9e79b5edf9d3a3cf635a68f90f96788d0ea1dff8098627a","s":"3bb77fbe01a06ec69b7e731fc789857ebbfcffbc7c68dd685c8136048ac8"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"prime256v1","hash":"SHA-256","public":"04deb52af9be0ef407d916fe7c9ed1ca1750fe858a071c5789c277b7c79f05ece2ea8d36b34b59994a1c725322ab5b802f240bc184d0ef03d5ee217f0772835070","message":"73616d706c65","r":"2dafb383e7e11b1a9fe1afd6cc23ee44f9f38a8dc50de6d3a50c121a4ed0cb88","s":"0535fe6b81853bf404fd653926a4250c58a624349743e02877164dd0171d3f62"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"secp112r1","hash":"SHA-256","public":"049618fa44fe7dbc960e36b3f31f114b0f4fe0bc22e79280d4b5500cc1","message":"73616d706c65","r":"b4a236096c4a7350e29652725fca","s":"5a8a8ad59425bf05dd5e31209651"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"secp112r2","hash":"SHA-256","public":"04a4dc7b61a7839c4c9473d521c8bebf9b57bab71b40881177d847fe59","message":"73616d706c65","r":"31f22859f2219e2a31b1ef4be3cf","s":"0a182c322ebcda648fdfe70ff86a"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"secp128r1","hash":"SHA-256","public":"041b3d6fc0394ac8e080c4723b823003ef260d8d407b8574f894e8ab4a26cbaea4","message":"73616d706c65","r":"4c7808d14421d8567bfb69a916340302","s":"b99832bb4d4860f7e8a7aa0c62b67820"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"secp128r2","hash":"SHA-256","public":"0448cfd2af79a316154ae4309294a1b6eb164bd7ce3d665fbd65fe55c98df8a4c0","message":"73616d706c65","r":"167bc78abb9ce38cc1e6488d8fbf8797","s":"19006d47d320ab79f475eec750857837"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"secp160k1","hash":"SHA-256","public":"047f91732c320afdb82945ed091ded2ec3e6833a320eff91abf6def8001e639d9738b78ef8aa4a9068","message":"73616d706c65","r":"9c27928a0c12280c27cee4d63602c8a1781bde05","s":"84b7271330a1599c35ae23be76d207819a3a734f"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"secp160r1","hash":"SHA-256","public":"04043895c5dd2f53f4d9dc5941a834ca3066d2b1e7a9192e7295a679af1b333c09c284f6e3d136e49b","message":"73616d706c65","r":"b0624a2bae5a1ad1cb165d2287a77ec428c8da85","s":"e81f9429c05d25729dade51b9edb8c06dd287a9b"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"secp160r2","hash":"SHA-256","public":"042d6e9da5222d1a932ef3c644c23bb21f418e15cf74fc340dbbba0bd5630fa1062d05188bf3122825","message":"73616d706c65","r":"a556bf94d4022192c8b94e0afcd28b00cfa510a7","s":"b7d71897396cb18abff4ced32ae81eff893ec2bd"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"secp192k1","hash":"SHA-256","public":"0416e8444091715b3849cf39a4657fa1659c67a532864262f5b3f05616f33766ecd07d2741e925be46ab3387658b519915","message":"73616d706c65","r":"7334fa024bde1a49c70ee966c15c4a53bd83fb9ceb6a158a","s":"66f73f7dd8d2cd554bb2b95fb571968d63f307f2a4c38364"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"secp224k1","hash":"SHA-256","public":"04cb15d14b684d91244ab3b43b8cdd5189f208abde4b397f2d0f17095e9bf69a7e554b17a5f9543dc49616565aa3ee4cc473911ee9777883af","message":"73616d706c65","r":"37eea2e68b39cb0df78a5a977b214eba23aa6a84652c5c3ae1a32b14","s":"e626d9ae3d9d0e4fe2394d68adbee47af9dff9306feb14081269bdd7"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"secp224r1","hash":"SHA-256","public":"04904e90547ec64f5773d5b54fa0e6b4d2bce2f3212633e150317f71de216cb0805836cee3d3a3b9e0049f6ed786f5695903060430c672468b","message":"73616d706c65","r":"f43981544fe404d47f2d04e3c96b6a16cae8245c3783c183f6b3a4d1","s":"f4a751ef7ff2b68005e9e129b1d651717d16d646e409691cc5435faa"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"secp256k1","hash":"SHA-256","public":"045b25e4787bc510e06b71b3a007f8646f6cf1e99230d24557c2071bd8466a12cbb221132fe6538489b40c2ad0997a0b4c6b2dfb4f2dd7e30259318b9c2dc66cdb","message":"73616d706c65","r":"d29e0b27d5d0dd761d99dbeece3a81bce07edc37dba8812013a91d68da587d9e","s":"673f04e1cbeafcef584874e1baf3526abb705ee0a9fb5af1dc6fed4202c6f723"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"secp384r1","hash":"SHA-256","public":"0401747a5adbf715efb6faa36e93f4b1f38d1fee1d3922e7e34cf0d62bfe7081ce4a697dea5e9b74ba24623503263ef038e8359293a5b13d4b931c6c6987d8c07d92e771f1f4eaaf463d17c3fca67e9ec3107ae52a3d5c4426b68c2b61ad29f007","message":"73616d706c65","r":"fedb0136058fd07a54f5b355ba3667ce2ef0820bdb2e0ce73055d258d4f5ab20c656b0ad722e9fc7e61734814635994c","s":"236340bbadf85c80ddf16492a738caeefb25f240da38efab3e7cc61dbf2e9a5d423073ddedaecbe8d5ca7a2df56dd953"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"secp521r1","hash":"SHA-256","public":"0400e1c237c264027ed738d21573f23a35567c8162076caa15eb620f919aaafb67cc378a4f50e15cd4a692bfd9f4ba7892ad80f4566da649189495588b0fa5b15c7505011f3015fb663043832bf76549e3f8ac60b3509ff6896352bd97a15c811d39091d6bc37a92dd9e12b923cefec79ea8a97250ce359748ad05f0d29d34c3401615e0c9","message":"73616d706c65","r":"0146f5a4c96b12995e2201503742e004c8a67fdf07e69f217d5ce4101612854c2ef9ab290584c6837986a95b058e7a94409ed6f1d1a5dce82df9bf514a8cea919e95","s":"922a43db3885ee1b2e472d28e602d97fca5d3601d9297d79a2fdc6dc02b9004a2782745402eacddd3a2c7603726d10796e820de5a76232b0ed1d356bda5b4dd99a"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"sect113r1","hash":"SHA-256","public":"0401f234c1a91c05ea48ce061845067301f2545f0d6488cb3ca4ee462bffb4","message":"73616d706c65","r":"8d7c61dded44843409dc10a68cd1","s":"fd3fb7d5b45bc89263b721287cf5"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"sect113r2","hash":"SHA-256","public":"04012a94052d39d832517fda45d8764501276af9509c3a66f3e73d3b3f3b65","message":"73616d706c65","r":"4d0e152177a0beaeff499f5c1396","s":"e536197ca3713afe88b2b4514a6b"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"sect131r1","hash":"SHA-256","public":"0400fdc316d76e1883ac1c8fa33e15a9bc3c06932f2ccf0ac07752e0f8c0181bc96ecd","message":"73616d706c65","r":"030512713613531ceb0338cee68f22bad3","s":"0204eec7d3e472fdd0d8e51b439eb2daff"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"sect131r2","hash":"SHA-256","public":"0402429586167cbc6d5318e0f05e1d9649560157df526b98e70cd24ecd53f74e13346f","message":"73616d706c65","r":"03782370bb3e8c25017d0d4883147af6fd","s":"153a4e2a0f47d0298dbe5003dd8e9276"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"sect163k1","hash":"SHA-256","public":"04044e9967cd06cff8e11bfcf0f06c2eab2ac0bb342b064f7309d509f62f37e1ad43906f43fb4c9cc2bd5f","message":"73616d706c65","r":"03d5aa4e38953698c20e0252f5b4038a7ee9b65930","s":"35086baca5cbd7eb970b81f297a54a4b88c495f0"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"sect163r1","hash":"SHA-256","public":"04074867aef8b579ac16bd3751116abdb57422980ba904a8a7004089096616329c3269d7211c4d1741fec4","message":"73616d706c65","r":"e22bcf4d6a8b6400fe572062a0a41709c8091c2e","s":"0282a5ead4c4948eede14298093ab827856019df13"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"sect163r2","hash":"SHA-256","public":"0407325b81b7edbb857f23eeeda30440ac6b9f3f701006d2e4d4f7dcce0e101c3b3ae43ba4f7261d2ed8a6","message":"73616d706c65","r":"03a4a45d06ea715fb46cfa168b05af83ad0db26093","s":"025d601b18c0b59b1155403eee8f3ed5f998f8b9f8"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"sect193r1","hash":"SHA-256","public":"0400c0c321b40edd07ccb730262794f2f6313c6ad1c9d4f448a101ac521cec28779907d13b5dc28f78479e25e47fa08df38959","message":"73616d706c65","r":"a2cb790e0b786f19bcf021580762ab87a0cbffb7dbcd5b6f","s":"01e25d0f835d32aef43e57e524db7378e7276a11148ed6d2"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"sect193r2","hash":"SHA-256","public":"040153e62c552f3e2303510de0b45b1c05dcb9e3d4754103b1f501df4262117981c9f4f645dfee015a0493d9cefb57ac18c15d","message":"73616d706c65","r":"714ca45a9347954d2f1b3d352e78b98dd57dc88557da9a62","s":"3e1b7ce5a21427621646e6cf5c1051ad2328abe8c8c70571"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"sect233k1","hash":"SHA-256","public":"0401dac29809dafbd56711fca3fda4519eadc5c1c41c4711fd0d3be542b35900997278e068181a1f4bc542fe8a6b6dadea1da049193c2d537ef42479fd","message":"73616d706c65","r":"1b7b592ac7e0b9e8548cd6a3874d0dc03e8657a47cf650c175874b09bb","s":"22021520628eeb17562bb2647ee178f0dd1cd9ed3c5ec1a3b3932b35d7"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"sect233r1","hash":"SHA-256","public":"04016848494f8dab2c8588130ec5b76ff6092ca550c369388521142281070f017d2fef33c8d903b85c6fd8dc778b5fa01abeb33b7fe73d99db9a16552e","message":"73616d706c65","r":"fd80d6763f37893536e3fc591eca4b4717a640134c4e15a3f22812eb41","s":"3454e7a85a7d816bef07978871af1a6b752923f01d04d950ac91e32de2"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"sect239k1","hash":"SHA-256","public":"0422cd32170d58f6648b315d8c418f7f5df840355877445dd29b41a7bbd22c08fac02ac02289768c653286696b5edb73f026a7ae87bfd97ce8934946d4","message":"73616d706c65","r":"1b07139d993691138be6ea68f1b51877de5589005537688e7c72920d22b7","s":"094415062357d605a5aab26d2902cc59e977255bb389d47b5acf26f5fa6b"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"sect283k1","hash":"SHA-256","public":"0404974a256a3b56c65eb25b84c740e34d26553cd596caf64e0142ddf76cc9d8d996ac2d6405e6e0b408b406849e3d276863b61827a964f853f743342443396cd15fa488cfc4f12658","message":"73616d706c65","r":"0188068f4586e1906d948c19946a42691881612d871d0fda2ae30afd9869c3a42cc713c3","s":"01bf6235162038f1696d451e20ac1157fe5dec540a8e2566d58f6ffa3fbce4f36e3c645b"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"sect283r1","hash":"SHA-256","public":"040796ec5fd78a1f39187b4e72d6483b884cbcaa8aa420c70fd867f51a890e69f1796ad8ba03cecea009691a908d167382466582b757cc71d82a875ed962dbf8ccd700356889cff49d","message":"73616d706c65","r":"01765fb3c37eca56fd3cc9e75aaca62d11186e5eee3abb7d1b9a7cd145f49e225d68efa5","s":"019a4bc55d1a7d531ef1cb3a05efb23e714b70b8f4d6604f3db0ab09578795fef98368ed"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"sect409k1","hash":"SHA-256","public":"04002dd5c158e2d0715eb02d7b077db1053a8fd4420bc170855dc005f2a612794478f2999c0aee33dcfce5b9a798e0584aad41ff160109be80b66b535db1ee7fbbd63d3656ad1240c590f6d7f1e28eda5233ae6273f2cacc76d634fb9afa3e981bec4d52856d3a98ff","message":"73616d706c65","r":"59503199c91a922ae3cfd4b129d682aa4ca49205201a47f6ffaf4a77a1c294610cf88877fadb285a1d6f92b0d8d78ae85bcc98","s":"7ab02ff82f41031ebd3e04a75973c5fc91146c9e21d55fdfa4ed2b0ef68fb9f7d67ce3e37d55facceb06e1ac3276f8b6054cae"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"sect409r1","hash":"SHA-256","public":"04009cbd51a17f18c41147ab4f60796069c2669ee27a0bb8a6ff9df0e9532836b19dc6bdb72d7e70c8e1bcbb76b81527ee557f9443013b87ccf364b57053430758f3cd50e49df7dd774078dc03eb33c26ec233efeb51ec0898aef41e28e77f6c1b0a0e56ce724fc6fb","message":"73616d706c65","r":"74c0b82e624372e937f4d1b7145826d29b671deccae6e4126dcdd95f341b3aa9f5a45f4ad2767220d7f01c956d0096c80aea9e","s":"14db0393d8874bd4aa8121bb4f6dd37e14e7ccc2bff2ff3b32dd8575ef012ac9e7fde57746fc476c5d0b05cd374147983da011"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"sect571k1","hash":"SHA-256","public":"04034874ddf4d17864e601b4ce7d76c922345998f6d32a6526f485639a1ec65e1a273e564951a9babaaf42caa2bb0b0410ab6429bac8d63f782f07e45360ae5ff695ee097495b35ed302d03a62f12a8b402d62061dd9c4f8331064ee07dcf89556bdc47ec4b5210bd1995b015664500b7659bd5cc5a82fa28ed4c1efca5fc59cdd01487089df4571c6d73d1c0f67708171","message":"73616d706c65","r":"0113a98c3a84a8d36139e8b719e23896bec539ae4d4a8f578cc864e7da1fe76c89523a2040b0de135ae2aeb4fafab407c35d409483f61ff6a805b96592fb287d9cb932a64fd28267","s":"93faf7d27cd9e72740ff83c786972b1a8abde74ae7ad299099a8f38bf1f347e69397611e561557b233bb05f5df59b632772661d8b8922ace30f71bd77ee0b0e6a918b36061e576"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"sect571r1","hash":"SHA-256","public":"040302edd502dc42d50a27ad68a67e9b6909ded739d3228e0c0d27750c2d42930cc116bc9dbec0862075aab3bced4ed83dfeca97a777d0af8b6b828624e6848f240e1af0156065064302a972f20ccd3d4a7816ba6b6f744e56e080c5a508f86389492b1190add8b8c315dd17dc2bcba77e90fa659e2e8929c2cc432e661636a9b51ba991edd3805d176f7ed6818f57e43c","message":"73616d706c65","r":"0313d78e965f35897efb998504bdb7cbf2d63b69f69ec213723a75e5d1ccdad849db50d058a7dbdcbfce7cf0a11aba2ec1c3554a4ddb755cedbed663b6612db154a922d7f0620383","s":"014bd70ec7d3b845d4736eae62dfd14fd79663662bcb0648bc610358f345111ff578ca262e9406110261e5a2f72fe4d0b2d689c775e02195c191b58b67426e4ac41bbb2b839351b9"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"wap-wsg-idm-ecid-wtls1","hash":"SHA-256","public":"0401c24d78fe6f5df61b767e3c31fb8700458c3c66da2ac7197a6f76dbdfa1","message":"73616d706c65","r":"52b550e0bc48f6e8ded308273c44","s":"170f4d2d0ed909354b0b2110b7bc"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"wap-wsg-idm-ecid-wtls10","hash":"SHA-256","public":"0401dac29809dafbd56711fca3fda4519eadc5c1c41c4711fd0d3be542b35900997278e068181a1f4bc542fe8a6b6dadea1da049193c2d537ef42479fd","message":"73616d706c65","r":"1b7b592ac7e0b9e8548cd6a3874d0dc03e8657a47cf650c175874b09bb","s":"22021520628eeb17562bb2647ee178f0dd1cd9ed3c5ec1a3b3932b35d7"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"wap-wsg-idm-ecid-wtls11","hash":"SHA-256","public":"04016848494f8dab2c8588130ec5b76ff6092ca550c369388521142281070f017d2fef33c8d903b85c6fd8dc778b5fa01abeb33b7fe73d99db9a16552e","message":"73616d706c65","r":"fd80d6763f37893536e3fc591eca4b4717a640134c4e15a3f22812eb41","s":"3454e7a85a7d816bef07978871af1a6b752923f01d04d950ac91e32de2"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"wap-wsg-idm-ecid-wtls12","hash":"SHA-256","public":"04904e90547ec64f5773d5b54fa0e6b4d2bce2f3212633e150317f71de216cb0805836cee3d3a3b9e0049f6ed786f5695903060430c672468b","message":"73616d706c65","r":"f43981544fe404d47f2d04e3c96b6a16cae8245c3783c183f6b3a4d1","s":"f4a751ef7ff2b68005e9e129b1d651717d16d646e409691cc5435faa"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"wap-wsg-idm-ecid-wtls3","hash":"SHA-256","public":"04044e9967cd06cff8e11bfcf0f06c2eab2ac0bb342b064f7309d509f62f37e1ad43906f43fb4c9cc2bd5f","message":"73616d706c65","r":"03d5aa4e38953698c20e0252f5b4038a7ee9b65930","s":"35086baca5cbd7eb970b81f297a54a4b88c495f0"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"wap-wsg-idm-ecid-wtls4","hash":"SHA-256","public":"0401f234c1a91c05ea48ce061845067301f2545f0d6488cb3ca4ee462bffb4","message":"73616d706c65","r":"8d7c61dded44843409dc10a68cd1","s":"fd3fb7d5b45bc89263b721287cf5"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"wap-wsg-idm-ecid-wtls5","hash":"SHA-256","public":"040152eebea321b414922a67ad12c419f6767f2a90f70557f7b6640886b4260677963b5d41e65c4c692a04","message":"73616d706c65","r":"fd4479bfba7c991beaa4db2c9f9f92ba179b86e9","s":"02f9e0602114796790b5a0755d0714863f58a4e64b"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"wap-wsg-idm-ecid-wtls6","hash":"SHA-256","public":"049618fa44fe7dbc960e36b3f31f114b0f4fe0bc22e79280d4b5500cc1","message":"73616d706c65","r":"b4a236096c4a7350e29652725fca","s":"5a8a8ad59425bf05dd5e31209651"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"wap-wsg-idm-ecid-wtls7","hash":"SHA-256","public":"042d6e9da5222d1a932ef3c644c23bb21f418e15cf74fc340dbbba0bd5630fa1062d05188bf3122825","message":"73616d706c65","r":"a556bf94d4022192c8b94e0afcd28b00cfa510a7","s":"b7d71897396cb18abff4ced32ae81eff893ec2bd"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"wap-wsg-idm-ecid-wtls8","hash":"SHA-256","public":"04c4bb989faccdd17f21a3576e264dd2f279a514f9aa5bbe31e165a133","message":"73616d706c65","r":"d159f696d2739a4de649cb0c1b15","s":"98a8ad45a97dfad49e3f72c22e82"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"wap-wsg-idm-ecid-wtls9","hash":"SHA-256","public":"041b8964c99107c989c0870b8e845243ed61eae19bc246c0792f90ac853eb0c16818d996976a391aa0","message":"73616d706c65","r":"760769978a572ddf98ab6a30a56581c840a1559b","s":"674ce5ee343650e94b218e0e66d4f8d81d97d928"}
+    openssl {"valid":true}
+  {"op":"ecdsa verify","curve":"sect571r1","hash":"SHA-256","public":"040302edd502dc42d50a27ad68a67e9b6909ded739d3228e0c0d27750c2d42930cc116bc9dbec0862075aab3bced4ed83dfeca97a777d0af8b6b828624e6848f240e1af0156065064302a972f20ccd3d4a7816ba6b6f744e56e080c5a508f86389492b1190add8b8c315dd17dc2bcba77e90fa659e2e8929c2cc432e661636a9b51ba991edd3805d176f7ed6818f57e43c","message":"73616d706c66","r":"0313d78e965f35897efb998504bdb7cbf2d63b69f69ec213723a75e5d1ccdad849db50d058a7dbdcbfce7cf0a11aba2ec1c3554a4ddb755cedbed663b6612db154a922d7f0620383","s":"014bd70ec7d3b845d4736eae62dfd14fd79663662bcb0648bc610358f345111ff578ca262e9406110261e5a2f72fe4d0b2d689c775e02195c191b58b67426e4ac41bbb2b839351b9"}
+    openssl {"valid":false}
+  {"op":"ecdsa verify","curve":"Oakley-EC2N-3","hash":"SHA-256","public":"04022661808034a1df9544751e4a7bb350fba9813a01130b6782e78496cd59b37242e365996859a650","message":"73616d706c65","r":"7b","s":"01"}
+    openssl {"valid":false}
+  {"op":"ecdsa verify","curve":"Oakley-EC2N-4","hash":"SHA-256","public":"040091a0e0650a72df288dd80dbdbfe37d4c440e15f66ab01201f40c242d67288c110149676a494b7721c18b827668fa93","message":"73616d706c65","r":"18","s":"01"}
+    openssl {"valid":false}

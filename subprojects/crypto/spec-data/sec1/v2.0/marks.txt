@@ -122,20 +122,58 @@
   The finite field F_{2^m} is the characteristic 2 finite field containing
 2.1.2/2 reader
   Although there is only one characteristic 2 finite field F_{2^m} for each
+2.1.2/3 Crypto.Ec.BaseField.decode
+  Here the elements of F_{2^m} should be represented by the set of binary
+2.1.2/4 Crypto.Ec.BaseField.decode
+  {a_{m−1}x^{m−1} + a_{m−2}x^{m−2} + · · · + a_1x + a_0 : a_i
 2.1.2/5 head
   with addition and multiplication defined in terms of an irreducible
+2.1.2/6 Crypto.Ec.BaseField.add
+  • Addition: If a = a_{m−1}x^{m−1} + · · · + a_0, b =
+2.1.2/7 Crypto.Ec.BaseField.mul, Crypto.BinaryPolynomial.mulMod
+  • Multiplication: If a = a_{m−1}x^{m−1} + · · · + a_0, b =
 2.1.2/8 reader
   Addition and multiplication in F_{2^m} can be calculated efficiently
+2.1.2/9 Crypto.Ec.BaseField.add, Crypto.Ec.BaseField.mul
+  In this representation of F_{2^m}, the additive identity or zero element
+2.1.2/10 head
+  Again it is convenient to define subtraction and division of field
+2.1.2/11 head
+  To do so, the additive inverse (or negative) and multiplicative inverse
+2.1.2/12 Crypto.Ec.BaseField.neg
+  • Additive inverse: If a ∈ F_{2^m}, then the additive inverse (−a)
 2.1.2/13 reader
   Note that −a = a for all a ∈ F_{2^m}.
+2.1.2/14 Crypto.Ec.BaseField.inv
+  • Multiplicative inverse: If a ∈ F_{2^m}, a ≠ 0, then the
 2.1.2/15 reader
   Additive inverses and multiplicative inverses in F_{2^m} can be
 2.1.2/16 reader
   Multiplicative inverses can be calculated using the polynomial version of
+2.1.2/17 Crypto.Ec.BaseField.sub, Crypto.Ec.BaseField.div
+  Division and subtraction are defined in terms of additive and
 2.1.2/21 reader
   As before this restriction is designed to facilitate interoperability
+2.1.2/22 head
+  Field Reduction Polynomial(s)
+2.1.2/23 Crypto.Ec.Sec2.sect163k1, Crypto.Ec.Sec2.sect163r1, Crypto.Ec.Sec2.sect163r2
+  F_{2^{163}} f(x) = x^{163} + x^7 + x^6 + x^3 + 1
+2.1.2/24 Crypto.Ec.Sec2.sect233k1, Crypto.Ec.Sec2.sect233r1
+  F_{2^{233}} f(x) = x^{233} + x^{74} + 1
+2.1.2/25 Crypto.Ec.Sec2.sect239k1
+  F_{2^{239}} f(x) = x^{239} + x^{36} + 1 or x^{239} + x^{158} + 1
+2.1.2/26 Crypto.Ec.Sec2.sect283k1, Crypto.Ec.Sec2.sect283r1
+  F_{2^{283}} f(x) = x^{283} + x^{12} + x^7 + x^5 + 1
+2.1.2/27 Crypto.Ec.Sec2.sect409k1, Crypto.Ec.Sec2.sect409r1
+  F_{2^{409}} f(x) = x^{409} + x^{87} + 1
+2.1.2/28 Crypto.Ec.Sec2.sect571k1, Crypto.Ec.Sec2.sect571r1
+  F_{2^{571}} f(x) = x^{571} + x^{10} + x^5 + x^2 + 1
+2.1.2/29 head
+  Table 1: Representations of F_{2^m}
 2.1.2/30 head
   The rule used to pick acceptable m’s was: in each interval between
+2.1.2/31 reader
+  {160, 224, 256, 384, 512, 1024},
 2.1.2/32 reader
   if such an m exists, select the smallest prime m in the interval with the
 2.1.2/33 reader
@@ -148,8 +186,14 @@
   Composite m was avoided to align this specification with other standards
 2.1.2/37 head
   The rule used to pick acceptable reduction polynomials was: if a degree m
+2.1.2/38 reader
+  f(x) = x^m + x^k + 1 with m > k ≥ 1
 2.1.2/39 head
   exists, use the irreducible trinomial with k as small as possible;
+2.1.2/40 reader
+  f(x) = x^m + x^{k_3} + x^{k_2} + x^{k_1} + 1 with m > k_3 > k_2 > k_1 ≥
+2.1.2/41 reader
+  with (1) k_3 as small as possible, (2) k_2 as small as possible given
 2.1.2/42 reader
   These polynomials enable efficient calculation of field operations.
 2.1.2/43 reader
@@ -222,6 +266,8 @@
   Scalar multiplication of elliptic curve points can be computed
 2.2.2/2 head
   Then a (non-supersingular) elliptic curve E(F_{2^m}) over F_{2^m} defined
+2.2.2/3 Crypto.Ec.Domain.right, Crypto.Ec.Domain.isOn
+  y^2 + xy = x^3 + ax^2 + b in F_{2^m}
 2.2.2/4 reader
   together with an extra point O called the point at infinity.
 2.2.2/5 reader
@@ -230,24 +276,46 @@
   The number of points on E(F_{2^m}) is denoted by #E(F_{2^m}).
 2.2.2/7 head
   The Hasse Theorem states that:
+2.2.2/8 reader
+  2^m + 1 − 2√(2^m) ≤ #E(F_{2^m}) ≤ 2^m + 1 + 2√(2^m).
 2.2.2/9 reader
   It is again possible to define an addition rule to add points on E as it
 2.2.2/10 head
   The addition rule is specified as follows:
 2.2.2/12 head
   Rule to add the point at infinity to itself:
+2.2.2/13 Crypto.Ec.Domain.add
+  O + O = O.
 2.2.2/15 head
   Rule to add the point at infinity to any other point:
+2.2.2/16 Crypto.Ec.Domain.add
+  (x, y) + O = O + (x, y) = (x, y) for all (x, y) ∈ E(F_p).
 2.2.2/18 head
   Rule to add two points with the same x-coordinates when the points are
+2.2.2/19 Crypto.Ec.Domain.neg, Crypto.Ec.Domain.add
+  (x, y) + (x, x + y) = O for all (x, y) ∈ E(F_p)
+2.2.2/20 Crypto.Ec.Domain.neg
+  — i.e. the negative of the point (x, y) is −(x, y) = (x, x + y).
+2.2.2/22 Crypto.Ec.Domain.add
+  Rule to add two points with different x-coordinates: Let (x_1, y_1) ∈
 2.2.2/23 head
   Then (x_1, y_1) + (x_2, y_2) = (x_3, y_3), where:
+2.2.2/24 Crypto.Ec.Domain.add
+  x_3 = λ^2 +λ+x_1 +x_2 +a in F_{2^m}, y_3 = λ(x_1 +x_3)+x_3 +y_1 in
+2.2.2/26 Crypto.Ec.Domain.add
+  Rule to add a point to itself (double a point): Let (x_1, y_1) ∈
 2.2.2/27 head
   Then (x_1, y_1) + (x_1, y_1) = (x_3, y_3), where:
+2.2.2/28 Crypto.Ec.Domain.add
+  x_3 = λ^2 + λ + a in F_{2^m}, y_3 = x_1^2 + (λ + 1)x_3 in F_{2^m}, and
 2.2.2/30 reader
   Notice that the addition rule can always be computed efficiently using
 2.2.2/31 reader
   Cryptographic schemes based on ECC rely on scalar multiplication of
+2.2.2/32 Crypto.Ec.Domain.mul
+  As before given an integer k and a point P ∈ E(F_{2^m}), scalar
+2.2.2/33 Crypto.Ec.Domain.mul
+  The result of this scalar multiplication is denoted kP.
 2.3/1 reader
   The schemes specified in this document involve operations using several
 2.3/2 reader
@@ -312,6 +380,8 @@
   Derive from y_P a single bit ỹ_P as follows (this allows the
 2.3.3/19 Crypto.Point.encode
   If q = p is an odd prime, set ỹ_P = y_P (mod 2).
+2.3.3/21 Crypto.Ec.Domain.bitOf
+  If q = 2^m, set ỹ_P = 0 if x_P = 0, otherwise compute z =
 2.3.3/23 Crypto.Point.encode
   Assign the value 02_{16} to the single octet Y if ỹ_P = 0, or the value
 2.3.3/24 Crypto.Point.encode
@@ -354,6 +424,12 @@
   Derive from x_P and ỹ_P an elliptic curve point P = (x_P, y_P), where:
 2.3.4/21 Crypto.Point.decode
   If q = p is an odd prime, compute the field element α ≡ x_P^3 + ax_P +
+2.3.4/23 Crypto.Ec.Domain.withX, Crypto.Ec.BaseField.rootOfBinary
+  If q = 2^m and x_P = 0, output y_P = b^{2^{m−1}} in F_{2^m}.
+2.3.4/25 Crypto.Ec.Domain.withX, Crypto.Ec.BaseField.solve
+  If q = 2^m and x_P ≠ 0, compute the field element β = x_P + a +
+2.3.4/26 Crypto.Ec.Domain.withX, Crypto.Ec.BaseField.solve
+  Output “invalid” and stop if no such z exists, otherwise set y_P =
 2.3.4/27 Crypto.Point.decode
   2.5. Output P = (x_P, y_P).
 2.3.4/29 Crypto.Point.decode
@@ -376,18 +452,70 @@
   Check that P = (x_P, y_P) satisfies the defining equation of the elliptic
 2.3.4/43 Crypto.Point.decode
   3.6. Output P = (x_P, y_P).
+2.3.5/1 Crypto.Ec.BaseField.encode
+  Field elements should be converted to octet strings as described in this
 2.3.5/2 reader
   Informally the idea is that, if the field is F_p, convert the integer to
 2.3.5/3 head
   Formally the conversion routine is specified as follows:
+2.3.5/4 Crypto.Ec.BaseField.encode, Crypto.Ec.BaseField.bytes
+  Input: An element a of the field F_q.
+2.3.5/5 Crypto.Ec.BaseField.encode, Crypto.Ec.BaseField.bytes
+  Output: An octet string M of length mlen = ⌈(log_2 q)/8⌉ octets.
+2.3.5/6 Crypto.Ec.BaseField.encode, Crypto.Ec.BaseField.bytes
+  Actions: Convert a to an octet string M = M_0M_1 .
 2.3.5/9 head
   M_{mlen−1} as follows:
+2.3.5/11 Crypto.Ec.BaseField.encode
+  If q = p is an odd prime, then a is an integer in the interval [0, p −
+2.3.5/12 Crypto.Ec.BaseField.encode
+  Convert a to M using the conversion routine specified in Section 2.3.7
+2.3.5/13 Crypto.Ec.BaseField.encode
+  Output M.
+2.3.5/15 Crypto.Ec.BaseField.encode
+  If q = 2^m, then a = a_{m−1}x^{m−1} + · · · + a_1x + a_0 is a
+2.3.5/16 Crypto.Ec.BaseField.encode
+  Convert a to M as follows:
+2.3.5/17 Crypto.Ec.BaseField.encode
+  2.1. For 0 < i ≤ mlen − 1, let:
+2.3.5/18 Crypto.Ec.BaseField.encode
+  M_i = a_{7+8(mlen−1−i)}a_{6+8(mlen−1−i)} . . .
+2.3.5/20 Crypto.Ec.BaseField.encode
+  Let M_0 have its leftmost 8(mlen) − m bits set to 0, and its rightmost
+2.3.5/22 Crypto.Ec.BaseField.encode
+  . a_{8(mlen)−8}.
+2.3.5/23 Crypto.Ec.BaseField.encode
+  2.3. Output M.
+2.3.6/1 Crypto.Ec.BaseField.decode
+  Octet strings should be converted to field elements as described in this
 2.3.6/2 reader
   Informally the idea is that, if the field is F_p, convert the octet
 2.3.6/3 head
   Formally the conversion routine is specified as follows:
+2.3.6/4 Crypto.Ec.BaseField.decode
+  Input: An indication of the field F_q used and an octet string M of
+2.3.6/5 Crypto.Ec.BaseField.decode
+  Output: An element a in F_q, or “invalid”.
+2.3.6/6 Crypto.Ec.BaseField.decode
+  Actions: Convert M = M_0M_1 .
+2.3.6/9 Crypto.Ec.BaseField.decode
+  M_{mlen−1} with M_i = M_i^0M_i^1 .
 2.3.6/12 head
   M_i^7 to a field element a as follows:
+2.3.6/14 Crypto.Ec.BaseField.decode
+  If q = p is an odd prime, then a needs to be an integer in the interval
+2.3.6/15 Crypto.Ec.BaseField.decode
+  Convert M to an integer a using the conversion routine specified in
+2.3.6/16 Crypto.Ec.BaseField.decode
+  Output “invalid” and stop if a does not lie in the interval [0, p −
+2.3.6/18 Crypto.Ec.BaseField.decode
+  If q = 2^m, then a needs to be a binary polynomial of degree m − 1 or
+2.3.6/19 Crypto.Ec.BaseField.decode
+  Set the field element a to be a = a_{m−1}x^{m−1} + · · · + a_1x +
+2.3.6/20 Crypto.Ec.BaseField.decode
+  a_i = M_{mlen−1−⌊i/8⌋}^{7−i+8(⌊i/8⌋)}.
+2.3.6/21 Crypto.Ec.BaseField.decode
+  Output “invalid” and stop if the leftmost 8(mlen) − m bits of M_0
 2.3.7/1 Crypto.ofNatBE
   Integers should be converted to octet strings as described in this
 2.3.7/2 Crypto.ofNatBE
@@ -486,12 +614,20 @@
   Actions: Validate the elliptic curve domain parameters over F_p as
 3.1.2/1 head
   Elliptic curve domain parameters over F_{2^m} are a septuple:
+3.1.2/2 Crypto.Ec.Domain
+  T = (m, f(x), a, b, G, n, h)
 3.1.2/3 head
   consisting of an integer m specifying the finite field F_{2^m}, an
+3.1.2/4 Crypto.Ec.Domain.right, Crypto.Ec.Domain.isOn
+  y^2 + xy = x^3 + ax^2 + b in F_{2^m},
+3.1.2/5 Crypto.Ec.Domain
+  a base point G = (x_G, y_G) on E(F_{2^m}), a prime n which is the order
 3.1.2/6 reader
   Elliptic curve domain parameters over F_{2^m} precisely specify an
 3.1.2/7 reader
   This is necessary to precisely define public-key cryptographic schemes
+3.1.2/8 Crypto.Ec.Domain
+  If the elliptic curve domain parameters T are verifiably random, as
 3.1.2/9 reader
   Section 3.1.2.1 describes how to generate elliptic curve domain
 3.1.2.1/4 head
@@ -556,8 +692,20 @@
   3. Output (d, Q).
 3.2.2/1 reader
   Frequently, it is either necessary or desirable for an entity using an
+3.2.2/2 head
+  There are four acceptable methods for an entity U to receive an assurance
+3.2.2/3 Crypto.Point.isValid, Crypto.Ec.Domain.isPublicKey
+  At least one of the methods must be supplied, although in many cases
 3.2.2/4 head
   The four acceptable methods are:
+3.2.2/6 Crypto.Point.isValid, Crypto.Ec.Domain.isPublicKey
+  Entity U performs validation of the elliptic curve public key itself
+3.2.2/8 out it says what others may consider
+  Entity U generates the elliptic curve public key itself using a trusted
+3.2.2/10 out it says what others may consider
+  Entity U receives assurance in an authentic manner that a party trusted
+3.2.2/12 out it says what others may consider
+  Entity U receives assurance in an authentic manner that a party trusted
 3.2.2/13 reader
   Usually, when U accepts another party’s assurance that an elliptic
 3.2.2/14 reader
@@ -578,6 +726,10 @@
   If T represents elliptic curve domain parameters over F_p, check that x_Q
 3.2.2.1/9 Crypto.Point.isValid
   y_Q^2 ≡ x_Q^3 + ax_Q + b (mod p).
+3.2.2.1/11 Crypto.Ec.Domain.isPublicKey, Crypto.Ec.Domain.isOn
+  If T represents elliptic curve domain parameters over F_{2^m}, check that
+3.2.2.1/12 Crypto.Ec.Domain.isPublicKey, Crypto.Ec.Domain.isOn
+  y_Q^2 + x_Qy_Q = x_Q^3 + ax_Q^2 + b in F_{2^m}.
 3.2.2.1/14 Crypto.Point.isValid
   Check that nQ = O.
 3.2.2.1/16 Crypto.Point.isValid
@@ -598,12 +750,40 @@
   (This feature is desirable because it means that the schemes enjoy a
 3.2.3/4 reader
   The computational advantage stems from the fact that public key partial
+3.2.3/5 head
+  There are four acceptable methods for an entity U to receive an assurance
+3.2.3/6 Crypto.Ec.Domain.isPublicKeyInPart
+  At least one of the methods must be supplied, although in many cases
 3.2.3/7 head
   The four acceptable methods are:
+3.2.3/9 Crypto.Ec.Domain.isPublicKeyInPart
+  Entity U performs partial validation of the elliptic curve public key
+3.2.3/11 out it says what others may consider
+  Entity U generates the elliptic curve public key itself using a trusted
+3.2.3/13 out it says what others may consider
+  Entity U receives assurance in an authentic manner that a party trusted
+3.2.3/15 out it says what others may consider
+  Entity U receives assurance in an authentic manner that a party trusted
+3.2.3.1/1 Crypto.Ec.Domain.isPublicKeyInPart
+  The elliptic curve public key partial validation primitive should be used
+3.2.3.1/2 Crypto.Ec.Domain.isPublicKeyInPart
+  Input: Valid elliptic curve domain parameters T = (p, a, b, G, n, h) or
+3.2.3.1/3 Crypto.Ec.Domain.isPublicKeyInPart
+  Output: An indication of whether the elliptic curve public key is
 3.2.3.1/4 head
   Actions: Partially validate the elliptic curve public key as follows:
+3.2.3.1/6 Crypto.Ec.Domain.isPublicKeyInPart
+  Check that Q ≠ O.
+3.2.3.1/8 Crypto.Ec.Domain.isPublicKeyInPart, Crypto.Ec.Domain.isOn
+  If T represents elliptic curve domain parameters over F_p, check that x_Q
+3.2.3.1/9 Crypto.Ec.Domain.isPublicKeyInPart, Crypto.Ec.Domain.isOn
+  y_Q^2 ≡ x_Q^3 + ax_Q + b (mod p).
 3.2.3.1/11 head
   If T represents elliptic curve domain parameters over F_{2^m}, check that
+3.2.3.1/12 Crypto.Ec.Domain.isPublicKeyInPart, Crypto.Ec.Domain.isOn
+  y_Q^2 + x_Qy_Q = x_Q^3 + ax_Q^2 + b in F_{2^m}.
+3.2.3.1/14 Crypto.Ec.Domain.isPublicKeyInPart
+  If any of the checks fail, output “invalid”, otherwise output
 3.2.3.1/15 reader
   In the routine above, Steps 1, 2, and 3 check that Q is a point on E
 3.2.4/1 reader
@@ -668,10 +848,26 @@
   Check that P ≠ O. If P = O, output “invalid” and stop.
 3.3.1/16 Crypto.Ecdh.derive
   Output z = x_P as the shared secret field element.
+3.3.2/1 Crypto.Ec.Domain.agree
+  Entity U should employ the following process to calculate a shared secret
 3.3.2/2 head
   Input: The elliptic curve cofactor Diffie-Hellman primitive takes as
+3.3.2/4 Crypto.Ec.Domain
+  Valid elliptic curve domain parameters T = (p, a, b, G, n, h) or (m,
+3.3.2/6 Crypto.Ec.Domain.agree
+  An elliptic curve private key d_U associated with T owned by U.
+3.3.2/8 Crypto.Ec.Domain.agree
+  A partially valid elliptic curve public key Q_V associated with T
+3.3.2/9 Crypto.Ec.Domain.agree
+  Output: A shared secret field element z, or “invalid”.
 3.3.2/10 head
   Actions: Calculate a shared secret value as follows:
+3.3.2/12 Crypto.Ec.Domain.agree
+  Compute the elliptic curve point P = (x_P, y_P) = hd_UQ_V .
+3.3.2/14 Crypto.Ec.Domain.agree
+  Check that P ≠ O. If P = O, output “invalid” and stop.
+3.3.2/16 Crypto.Ec.Domain.agree
+  Output z = x_P as the shared secret field element.
 3.5/1 reader
   In 2005, an attack [WYY05b] was announced that finds a collision in SHA-1
 3.5/2 reader

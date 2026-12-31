@@ -1,0 +1,321 @@
+import Crypto.Curve.Nonce
+import Crypto.Number.BinaryPolynomial
+
+/-!
+# Curves of any parameters
+
+What SEC 1 has in its clauses 2 and 3, for prime and for binary fields: what a curve is, how its points add up, their strings of bytes, keys, ECDH and ECDSA. Node's `crypto` has 82 curves by name, and a key can have
+others in it, so the parameters are values here. `Crypto.Curve` has the three of Web Crypto with the proofs that their sums stay on the curve.
+-/
+
+namespace Crypto.Ec
+
+/-- The field that the coordinates are from: the numbers modulo a prime p (see SEC 1, 2.1.1), or the binary polynomials modulo f of degree m (see SEC 1, 2.1.2). An element is a number below
+p or 2^m; that of a polynomial has its coefficients as bits. -/
+inductive BaseField where
+  | prime (p : Nat)
+  | binary (m f : Nat)
+deriving DecidableEq, Repr
+
+namespace BaseField
+
+/-- How many elements there are: q. -/
+def order : BaseField → Nat
+  | .prime p => p
+  | .binary m _ => 2 ^ m
+
+/-- ⌈log₂ q⌉. -/
+def bits : BaseField → Nat
+  | .prime p => Number.len (p - 1)
+  | .binary m _ => m
+
+/-- How many bytes an element has, ⌈log₂ q / 8⌉ (see SEC 1, 2.3.5). -/
+def bytes (F : BaseField) : Nat := Number.ceilDiv F.bits 8
+
+def add : BaseField → Nat → Nat → Nat
+  | .prime p, a, b => (a + b) % p
+  | .binary _ _, a, b => a ^^^ b
+
+def neg : BaseField → Nat → Nat
+  | .prime p, a => (p - a) % p
+  | .binary _ _, a => a
+
+def sub (F : BaseField) (a b : Nat) : Nat := F.add a (F.neg b)
+
+def mul : BaseField → Nat → Nat → Nat
+  | .prime p, a, b => a * b % p
+  | .binary m f, a, b => BinaryPolynomial.mulMod m f a b
+
+/-- The inverse of an element that is not 0. -/
+def inv : BaseField → Nat → Nat
+  | .prime p, a => ((Nat.extendedGcd a p).coeffA % (p : Int)).toNat
+  | .binary m f, a => BinaryPolynomial.inverse m f a
+
+def div (F : BaseField) (a b : Nat) : Nat := F.mul a (F.inv b)
+
+def square (F : BaseField) (a : Nat) : Nat := F.mul a a
+
+/-- An element of the prime field from a number, and of a binary one from the coefficients of a polynomial. -/
+def ofNat : BaseField → Nat → Nat
+  | .prime p, n => n % p
+  | .binary _ f, n => BinaryPolynomial.mod n f
+
+/-- The bytes of an element (see SEC 1, 2.3.5; SP 800-186, F.1; GB/T 32918.1, 4.2.5): a polynomial with the coefficient of the highest power first, which is how its number is
+written. -/
+def encode (F : BaseField) (a : Nat) : ByteArray := ofNatBE F.bytes a
+
+/-- The element of a string of bytes (see SEC 1, 2.3.6; GB/T 32918.1, 4.2.6), or `none` when it has another length or its number is no element. -/
+def decode (F : BaseField) (bytes : ByteArray) : Option Nat :=
+  let n := toNatBE bytes
+  if bytes.size = F.bytes ∧ n < F.order then some n else none
+
+/-! ## Square roots, traces and quadratic equations -/
+
+/-- The least i with t^(2^i) = 1, for i below m (see SP 800-186, E.3, step 5a). -/
+def leastSquares (p : Nat) : (fuel : Nat) → (t i : Nat) → Nat
+  | 0, _, i => i
+  | fuel + 1, t, i => if t = 1 then i else leastSquares p fuel (t * t % p) (i + 1)
+
+/-- Step 5 of the algorithm of Tonelli and Shanks. -/
+def shanksRounds (p : Nat) : (fuel : Nat) → (x t m c : Nat) → Option Nat
+  | 0, _, _, _, _ => none
+  | fuel + 1, x, t, m, c =>
+    if t = 1 then some x
+    else
+      let i := leastSquares p m t 0
+      if i ≥ m then none
+      else
+        let b := Nat.powMod c (2 ^ (m - i - 1)) p
+        shanksRounds p fuel (x * b % p) (t * b * b % p) i (b * b % p)
+
+/-- A square root modulo an odd prime (see SP 800-186, E.3; GB/T 32918.1, B.1.4), or `none` for a number that has none. When p is 3 modulo 4 it's a power of the number; otherwise the
+algorithm of Tonelli and Shanks finds it, with the least number that has none itself. -/
+def rootModPrime (p n : Nat) : Option Nat :=
+  if n = 0 then some 0
+  else if p % 4 = 3 then
+    let x := Nat.powMod n ((p + 1) / 4) p
+    if x * x % p = n then some x else none
+  else
+    let (s, q) := Number.split (p - 1)
+    match (List.range 1000).find? fun (z : Nat) => Number.jacobi (z : Int) p == -1 with
+    | none => none
+    | some z => shanksRounds p (s + 1) (Nat.powMod n ((q + 1) / 2) p) (Nat.powMod n q p) s (Nat.powMod z q p)
+
+/-- The square root of an element of a binary field, a^(2^(m-1)) (see SP 800-186, E.1). -/
+def rootOfBinary (m f a : Nat) : Nat := BinaryPolynomial.squares m f (m - 1) a
+
+/-- Tr(a) = a + a² + a⁴ + … + a^(2^(m-1)), which is 0 or 1 (see SP 800-186, E.2; GB/T 32918.1, B.1.5). -/
+def trace (m f a : Nat) : Nat := (List.range (m - 1)).foldl (fun t _ => BinaryPolynomial.mulMod m f t t ^^^ a) a
+
+/-- The half-trace a + a⁴ + a¹⁶ + … + a^(2^(m-1)) of a field with an odd m (see SP 800-186, E.2, step 3; GB/T 32918.1, B.1.5). -/
+def halfTrace (m f a : Nat) : Nat := (List.range ((m - 1) / 2)).foldl (fun t _ => BinaryPolynomial.squares m f 2 t ^^^ a) a
+
+/-- An element with the trace 1: one of the powers of x has it, for the trace of a sum is the sum of the traces and not always 0. -/
+def withTrace (m f : Nat) : Option Nat := ((List.range m).map (1 <<< ·)).find? fun a => trace m f a == 1
+
+/-- A solution of z² + z = w, or `none` when there is none (see SP 800-186, E.2; GB/T 32918.1, B.1.6: the half-trace for an odd m, and the algorithm for any basis otherwise). -/
+def solve (m f w : Nat) : Option Nat :=
+  if m % 2 = 1 then
+    let z := halfTrace m f w
+    if BinaryPolynomial.mulMod m f z z ^^^ z = w then some z else none
+  else (withTrace m f).bind fun t =>
+    let square := fun a => BinaryPolynomial.mulMod m f a a
+    let (z, v) := (List.range (m - 1)).foldl (fun (z, v) _ => (square z ^^^ BinaryPolynomial.mulMod m f (square v) t, square v ^^^ w)) (0, w)
+    if v ≠ 0 then none else some z
+
+end BaseField
+
+/-! ## Curves and points -/
+
+/-- The parameters of a curve, T = (p, a, b, G, n, h) or (m, f(x), a, b, G, n, h) (see SEC 1, 3.1.1 and 3.1.2), with the seed that some have beside them: y² = x³ + a x + b over a prime
+field (2.2.1), and y² + x y = x³ + a x² + b over a binary one (2.2.2), with a base point of the order n. -/
+structure Domain where
+  field : BaseField
+  (a b gx gy n h : Nat)
+  seed : Option ByteArray := none
+deriving DecidableEq
+
+/-- The point at infinity, or one with its coordinates. -/
+inductive Point where
+  | infinity
+  | affine (x y : Nat)
+deriving DecidableEq, Repr
+
+namespace Domain
+
+/-- The base point G. -/
+def base (T : Domain) : Point := .affine T.gx T.gy
+
+/-- x³ + a x + b, or x³ + a x² + b for a binary field. -/
+def right (T : Domain) (x : Nat) : Nat :=
+  let F := T.field
+  match F with
+  | .prime _ => F.add (F.add (F.mul (F.square x) x) (F.mul T.a x)) T.b
+  | .binary _ _ => F.add (F.mul (F.square x) (F.add x T.a)) T.b
+
+/-- Whether a point is one of the curve: its coordinates are elements of the field, and the equation holds for them (see SEC 1, 2.2.1 and 2.2.2; SP 800-186, D.1.1.1 and D.1.4.1). -/
+def isOn (T : Domain) : Point → Bool
+  | .infinity => true
+  | .affine x y =>
+    let F := T.field
+    let left := match F with
+      | .prime _ => F.square y
+      | .binary _ _ => F.add (F.square y) (F.mul x y)
+    decide (x < F.order) && decide (y < F.order) && left == T.right x
+
+/-- The point that is added to another one to give the point at infinity: (x, -y), or (x, x + y) for a binary field (see SEC 1, 2.2.1 and 2.2.2, rule 3; SP 800-186, A.1.1 and
+A.2.1). -/
+def neg (T : Domain) : Point → Point
+  | .infinity => .infinity
+  | .affine x y => .affine x (match T.field with
+    | .prime _ => T.field.neg y
+    | .binary _ _ => x ^^^ y)
+
+/-- The sum of two points (see SEC 1, 2.2.1 and 2.2.2; SP 800-186, A.1.1 and A.2.1; GB/T 32918.1, 3.2.3.1 and 3.2.3.2). -/
+def add (T : Domain) : Point → Point → Point
+  | .infinity, q => q
+  | p, .infinity => p
+  | .affine x1 y1, .affine x2 y2 =>
+    let F := T.field
+    if x1 = x2 then
+      if T.neg (.affine x2 y2) = .affine x1 y1 then .infinity
+      else match F with
+        | .prime _ =>
+          let l := F.div (F.add (F.mul (F.ofNat 3) (F.square x1)) T.a) (F.add y1 y1)
+          let x3 := F.sub (F.square l) (F.add x1 x1)
+          .affine x3 (F.sub (F.mul l (F.sub x1 x3)) y1)
+        | .binary _ _ =>
+          let l := F.add x1 (F.div y1 x1)
+          let x3 := F.add (F.add (F.square l) l) T.a
+          .affine x3 (F.add (F.square x1) (F.mul (F.add l 1) x3))
+    else match F with
+      | .prime _ =>
+        let l := F.div (F.sub y2 y1) (F.sub x2 x1)
+        let x3 := F.sub (F.sub (F.square l) x1) x2
+        .affine x3 (F.sub (F.mul l (F.sub x1 x3)) y1)
+      | .binary _ _ =>
+        let l := F.div (F.add y1 y2) (F.add x1 x2)
+        let x3 := F.add (F.add (F.add (F.add (F.square l) l) x1) x2) T.a
+        .affine x3 (F.add (F.add (F.mul l (F.add x1 x3)) x3) y1)
+
+/-- The multiple by the lowest `i` bits of k, after what is there of the others. -/
+def mulRounds (T : Domain) (k : Nat) (q : Point) : (i : Nat) → (sum : Point) → Point
+  | 0, sum => sum
+  | i + 1, sum =>
+    let sum := T.add sum sum
+    mulRounds T k q i (if k.testBit i then T.add sum q else sum)
+
+/-- [k]Q, by doubling and adding (see SEC 1, 2.2.1; GB/T 32918.1, 3.2.4 and A.3.2, the first algorithm). -/
+def mul (T : Domain) (k : Nat) (q : Point) : Point := T.mulRounds k q (Number.len k) .infinity
+
+/-! ## Strings of bytes -/
+
+/-- How a point is written: with both coordinates, with x and one bit of y, or with both coordinates and that bit (see SEC 1, 2.3.3; GB/T 32918.1, 4.1 and 4.2.8, which has the
+third form too). -/
+inductive Form where
+  | uncompressed
+  | compressed
+  | hybrid
+deriving DecidableEq, Repr
+
+/-- The bit that stands for y: whether y is odd, or for a binary field the lowest coefficient of y / x, and 0 for x = 0 (see SEC 1, 2.3.3, step 2.2; SP 800-186, D.2.1 and D.2.2;
+GB/T 32918.1, A.5.2 and A.5.3). -/
+def bitOf (T : Domain) (x y : Nat) : Nat :=
+  match T.field with
+  | .prime _ => y % 2
+  | .binary _ _ => if x = 0 then 0 else T.field.div y x % 2
+
+/-- The bytes of a point (see SEC 1, 2.3.3; GB/T 32918.1, 4.2.8). -/
+def encode (T : Domain) (form : Form) : Point → ByteArray
+  | .infinity => ByteArray.empty.push 0
+  | .affine x y =>
+    let F := T.field
+    let bit := UInt8.ofNat (T.bitOf x y)
+    match form with
+    | .uncompressed => ByteArray.empty.push 4 ++ F.encode x ++ F.encode y
+    | .compressed => ByteArray.empty.push (2 + bit) ++ F.encode x
+    | .hybrid => ByteArray.empty.push (6 + bit) ++ F.encode x ++ F.encode y
+
+/-- The point with this x whose y has this bit (see SEC 1, 2.3.4, step 2.4; SP 800-186, D.2.1 and D.2.2; GB/T 32918.1, A.5.2 and A.5.3), or `none` when there is none. When y is 0,
+only an even one is there. -/
+def withX (T : Domain) (x bit : Nat) : Option Point :=
+  match T.field with
+  | .prime p => (BaseField.rootModPrime p (T.right x)).bind fun y =>
+    if y % 2 = bit then some (.affine x y) else if y = 0 then none else some (.affine x (p - y))
+  | .binary m f =>
+    let F := T.field
+    if x = 0 then some (.affine 0 (BaseField.rootOfBinary m f T.b))
+    else
+      let beta := F.add (F.add x T.a) (F.mul T.b (F.square (F.inv x)))
+      (BaseField.solve m f beta).map fun z => .affine x (F.mul x (if z % 2 = bit then z else z ^^^ 1))
+
+/-- The point of a string of bytes (see SEC 1, 2.3.4; GB/T 32918.1, 4.2.9), or `none` when it is of no point of the curve. `allowHybrid` says whether the third form is one. -/
+def decode (T : Domain) (bytes : ByteArray) (allowHybrid : Bool := false) : Option Point :=
+  let F := T.field
+  let l := F.bytes
+  let first := (bytes[0]?).getD 0
+  if bytes.size = 1 then if first = 0 then some .infinity else none
+  else if bytes.size = l + 1 then
+    if first = 2 ∨ first = 3 then (F.decode (bytes.extract 1 bytes.size)).bind (T.withX · (first.toNat - 2)) else none
+  else if bytes.size = 2 * l + 1 then do
+    let x ← F.decode (bytes.extract 1 (l + 1))
+    let y ← F.decode (bytes.extract (l + 1) bytes.size)
+    let isForm := first = 4 ∨ allowHybrid ∧ (first = 6 ∨ first = 7) ∧ T.bitOf x y = first.toNat - 6
+    if isForm ∧ T.isOn (.affine x y) then some (.affine x y) else none
+  else none
+
+/-! ## Keys -/
+
+/-- Whether a point can be a public key: one of the curve and not at infinity, whose multiple by n is (see SEC 1, 3.2.2.1; SP 800-186, D.1.1.2 and D.1.4.2; SP 800-56A, 5.6.2.3.3;
+GB/T 32918.1, 6.2.1 and 6.2.2). -/
+def isPublicKey (T : Domain) (q : Point) : Bool := q != .infinity && T.isOn q && T.mul T.n q == .infinity
+
+/-- The same without the multiple by n (see SEC 1, 3.2.3.1; SP 800-56A, 5.6.2.3.4). -/
+def isPublicKeyInPart (T : Domain) (q : Point) : Bool := q != .infinity && T.isOn q
+
+/-- The public key of a private one from 1 to n - 1 (see SEC 1, 3.2.1; FIPS 186-5, 6.2.1; GB/T 32918.1, 6.1). -/
+def publicKey (T : Domain) (d : Nat) : Option Point := if 0 < d ∧ d < T.n then some (T.mul d T.base) else none
+
+/-- The x-coordinate that both sides compute (see SEC 1, 3.3.1; SP 800-56A, 5.7.1.2 with a cofactor of 1), or `none` when the point is at infinity. With `cofactor`, the private key is
+first multiplied by h (see SEC 1, 3.3.2; SP 800-56A, 5.7.1.2). -/
+def agree (T : Domain) (d : Nat) (q : Point) (cofactor : Bool := false) : Option ByteArray :=
+  match T.mul (if cofactor then T.h * d else d) q with
+  | .infinity => none
+  | .affine x _ => some (T.field.encode x)
+
+end Domain
+
+/-! ## ECDSA -/
+
+namespace Ecdsa
+
+/-- A signature of the number e of a digest with the private key d and the number k (see FIPS 186-5, 6.4.1, steps 3 to 12; SEC 1, 4.1.3, steps 1 to 6), or `none` when d or k is not
+from 1 to n - 1, or when r or s is 0 and another k has to be drawn. The order has to be a prime (see SEC 1, 3.1.1 and 3.1.2), so that every number below it has an inverse; an even one, as
+the two groups of RFC 2409 have, gives no signatures. -/
+def signNumber (T : Domain) (e d k : Nat) : Option (Nat × Nat) :=
+  if T.n % 2 = 1 ∧ 0 < d ∧ d < T.n ∧ 0 < k ∧ k < T.n then
+    match T.mul k T.base, Number.inverse k T.n with
+    | .affine x _, some inverse =>
+      let r := x % T.n
+      let s := inverse * (e + r * d) % T.n
+      if r = 0 ∨ s = 0 then none else some (r, s)
+    | _, _ => none
+  else none
+
+/-- Whether (r, s) is a signature of the number e of a digest by the public key Q (see FIPS 186-5, 6.4.2, steps 1 and 4 to 9; SEC 1, 4.1.4). -/
+def verifyNumber (T : Domain) (e : Nat) (q : Point) (r s : Nat) : Bool :=
+  if T.n % 2 = 1 ∧ 0 < r ∧ r < T.n ∧ 0 < s ∧ s < T.n then
+    match Number.inverse s T.n with
+    | none => false
+    | some w => match T.add (T.mul (e * w % T.n) T.base) (T.mul (r * w % T.n) q) with
+      | .infinity => false
+      | .affine x _ => x % T.n == r
+  else false
+
+def sign (T : Domain) (hash : Hash) (d k : Nat) (message : ByteArray) : Option (Nat × Nat) := signNumber T (Crypto.Ecdsa.leftmostBits T.n (hash.digest message)) d k
+
+def verify (T : Domain) (hash : Hash) (q : Point) (message : ByteArray) (r s : Nat) : Bool := verifyNumber T (Crypto.Ecdsa.leftmostBits T.n (hash.digest message)) q r s
+
+end Ecdsa
+
+end Crypto.Ec

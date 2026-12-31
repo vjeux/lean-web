@@ -3706,7 +3706,7 @@ license = "Public domain in the United States, as works of the National Institut
 
 [fips186-4]
 title = "FIPS 186-4, Digital Signature Standard (DSS), the last edition with DSA"
-used-by = ["coverage", "conformance pdf/pages"]
+used-by = ["gen", "coverage", "conformance pdf/pages"]
 latest = { fixed = "FIPS 186-5 came after it, without DSA" }
 
 [fips186-4.versions.2013-07]
@@ -3889,7 +3889,7 @@ license = "Public domain in the United States, as works of the National Institut
 
 [sp800-186]
 title = "NIST SP 800-186, Recommendations for Discrete Logarithm-based Cryptography: Elliptic Curve Domain Parameters"
-used-by = ["coverage", "conformance pdf/pages"]
+used-by = ["gen", "coverage", "conformance pdf/pages"]
 latest = { fixed = "NIST gives a new edition another number or another file" }
 
 [sp800-186.versions.2023-02]
@@ -4055,7 +4055,7 @@ license = "RSA Laboratories', free to copy when it is named (on its first page)"
 
 [wtls]
 title = "WAP-261-WTLS, Wireless Transport Layer Security, for the curves that it numbers"
-used-by = ["coverage", "conformance pdf/files", "conformance pdf/pages"]
+used-by = ["gen", "coverage", "conformance pdf/files", "conformance pdf/pages"]
 latest = { fixed = "the WAP Forum has ended" }
 
 [wtls.versions.20010406]
@@ -4069,7 +4069,7 @@ license = "the WAP Forum's, for internal and educational use (its page 2)"
 
 [sm2]
 title = "SM2, public key cryptographic algorithm based on elliptic curves, parts 1 to 5"
-used-by = ["coverage", "conformance pdf/pages"]
+used-by = ["gen", "coverage", "conformance pdf/pages"]
 latest = { fixed = "the server that had it no longer answers" }
 
 [sm2.versions.2018-07-24.files]
@@ -4445,7 +4445,7 @@ license = "Apache-2.0 (LICENSE)"
 
 [openssl]
 title = "OpenSSL: the curves, names and rules that the pinned Node has from it and no free text gives"
-read-by = "people"
+used-by = ["gen"]
 latest = { fixed = "the version that `process.versions.openssl` of the Node above gives" }
 
 [openssl.versions."3.5.10"]

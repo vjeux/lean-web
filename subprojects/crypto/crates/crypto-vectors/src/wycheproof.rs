@@ -29,12 +29,15 @@ const READ: &[(&str, Reader)] = &[
     ("aes_wrap", aes_wrap),
     ("chacha20_counter", chacha20),
     ("chacha20_poly1305", chacha20_poly1305),
+    ("ec_prime_order_curves", curve_parameters),
+    ("ecdh_secp224r1_ecpoint", ecdh),
     ("ecdh_secp256r1_ecpoint", ecdh),
     ("ecdh_secp384r1_ecpoint", ecdh),
     ("ecdh_secp521r1_ecpoint", ecdh),
     ("x25519_test", x25519),
     ("x448_test", x25519),
     ("ed25519_test", ed25519),
+    ("ed448_test", ed448),
     ("rsa_oaep_", rsa_oaep),
     ("rsa_three_primes_oaep_", rsa_oaep),
     ("rsa_pkcs1_1024_sig_gen", rsa_pkcs1_sign),
@@ -52,19 +55,14 @@ const READ: &[(&str, Reader)] = &[
     ("mldsa_87_", ml_dsa),
 ];
 
-/// The files of signatures of ECDSA as r and s one after the other, which IEEE 1363 writes.
-const P1363: &[&str] = &["ecdsa_secp256r1_", "ecdsa_secp384r1_", "ecdsa_secp521r1_"];
-
 /// The files whose algorithms spec 063 has, and the library not yet.
 const NOT_YET: &[(&str, &str)] = &[
-    ("ec_prime_order_curves", "the curves are not there yet"),
     ("ecdh_secp256r1", "the formats of keys are not there yet"),
     ("ecdh_secp384r1", "the formats of keys are not there yet"),
     ("ecdh_secp521r1", "the formats of keys are not there yet"),
     ("ecdsa_secp256r1", "signatures in DER are not there yet (spec 063 FR8)"),
     ("ecdsa_secp384r1", "signatures in DER are not there yet (spec 063 FR8)"),
     ("ecdsa_secp521r1", "signatures in DER are not there yet (spec 063 FR8)"),
-    ("ed448", "Ed448 is not there yet"),
     ("x25519_", "the formats of keys are not there yet"),
     ("x448_", "the formats of keys are not there yet"),
     ("rsa_pss_", "the formats of keys are not there yet"),
@@ -84,15 +82,15 @@ const NOT_YET: &[(&str, &str)] = &[
     ("aes_cmac", "CMAC is not there yet (spec 063 FR19)"),
     ("aes_kwp", "key wrap with padding is not there yet (spec 063 FR19)"),
     ("dsa_", "DSA is not there yet (spec 063 FR19)"),
-    ("ecdh_brainpool", "the curves are not there yet (spec 063 FR19)"),
-    ("ecdh_secp224r1", "the curves are not there yet (spec 063 FR19)"),
-    ("ecdh_secp256k1", "the curves are not there yet (spec 063 FR19)"),
-    ("ecdh_sect", "the curves are not there yet (spec 063 FR19)"),
-    ("ecdsa_brainpool", "the curves are not there yet (spec 063 FR19)"),
-    ("ecdsa_secp160", "the curves are not there yet (spec 063 FR19)"),
-    ("ecdsa_secp192", "the curves are not there yet (spec 063 FR19)"),
-    ("ecdsa_secp224", "the curves are not there yet (spec 063 FR19)"),
-    ("ecdsa_secp256k1", "the curves are not there yet (spec 063 FR19)"),
+    ("ecdh_brainpool", "the formats of keys are not there yet (spec 063 FR19)"),
+    ("ecdh_secp224r1", "the formats of keys are not there yet (spec 063 FR19)"),
+    ("ecdh_secp256k1", "the formats of keys are not there yet (spec 063 FR19)"),
+    ("ecdh_sect", "the formats of keys are not there yet (spec 063 FR19)"),
+    ("ecdsa_brainpool", "signatures in DER are not there yet (spec 063 FR19)"),
+    ("ecdsa_secp160", "signatures in DER are not there yet (spec 063 FR19)"),
+    ("ecdsa_secp192", "signatures in DER are not there yet (spec 063 FR19)"),
+    ("ecdsa_secp224", "signatures in DER are not there yet (spec 063 FR19)"),
+    ("ecdsa_secp256k1", "signatures in DER are not there yet (spec 063 FR19)"),
     ("pbes2_", "encrypted private keys are not there yet (spec 063 FR19)"),
     ("siphash_2_4", "SipHash is not there yet (spec 063 FR19)"),
     ("siphashx_2_4", "SipHash is not there yet (spec 063 FR19)"),
@@ -127,7 +125,8 @@ fn what(name: &str) -> Option<Use<Reader>> {
     if let Some((_, reader)) = READ.iter().find(|(start, _)| file.starts_with(start)) {
         return Some(Use::Read(*reader));
     }
-    if P1363.iter().any(|start| file.starts_with(start)) && file.ends_with("_p1363_test.json") {
+    // Signatures of ECDSA as r and s one after the other, which IEEE 1363 writes.
+    if file.starts_with("ecdsa_") && file.ends_with("_p1363_test.json") {
         return Some(Use::Read(ecdsa_p1363));
     }
     // RSASSA-PSS with its parameters in the key's SubjectPublicKeyInfo waits for the formats of keys.
@@ -310,19 +309,19 @@ fn chacha20(_: &File, group: &Value, test: &Value) -> Result<Asked> {
     Ok(vec![("", request, right_or_error(test, json!({ "text": test["ct"] }))?)])
 }
 
-/// The curve of a group, by its name in SEC 2.
-fn curve(name: &str) -> Result<&'static str> {
+/// The curve of a group, by its name in SEC 2 or RFC 5639; the three with proofs have NIST's names.
+fn curve(name: &str) -> &str {
     match name {
-        "secp256r1" => Ok("P-256"),
-        "secp384r1" => Ok("P-384"),
-        "secp521r1" => Ok("P-521"),
-        other => bail!("which curve is `{other}`?"),
+        "secp256r1" => "P-256",
+        "secp384r1" => "P-384",
+        "secp521r1" => "P-521",
+        other => other,
     }
 }
 
 /// ECDH with a public key as the bytes of a point (SEC 1, 2.3.4) and the private key as a number.
 fn ecdh(_: &File, group: &Value, test: &Value) -> Result<Asked> {
-    let curve = curve(group["curve"].as_str().context("no curve")?)?;
+    let curve = curve(group["curve"].as_str().context("no curve")?);
     let request = json!({ "op": "ecdh", "curve": curve, "public": test["public"], "d": test["private"] });
     let expected = match test["result"].as_str() {
         Some("valid") => json!({ "secret": test["shared"] }),
@@ -355,7 +354,7 @@ fn signature_hash(group: &Value) -> Result<&'static str> {
 /// point.
 fn ecdsa_p1363(_: &File, group: &Value, test: &Value) -> Result<Asked> {
     let key = &group["publicKey"];
-    let curve = curve(key["curve"].as_str().context("no curve")?)?;
+    let curve = curve(key["curve"].as_str().context("no curve")?);
     let request = json!({ "op": "ecdsa verify", "curve": curve, "hash": signature_hash(group)?,
                           "public": key["uncompressed"], "message": test["msg"], "signature": test["sig"] });
     Ok(vec![("", request, json!({ "valid": is_valid(test)? }))])
@@ -401,6 +400,27 @@ fn ed25519(_: &File, group: &Value, test: &Value) -> Result<Asked> {
         other => bail!("a result {other:?} with the flags {}", test["flags"]),
     };
     Ok(vec![("", request, json!({ "valid": valid }))])
+}
+
+/// Verification of Ed448 (RFC 8032, 5.2.7), where nothing is left to the reader: no test is acceptable.
+fn ed448(_: &File, group: &Value, test: &Value) -> Result<Asked> {
+    let key = &group["publicKey"];
+    ensure!(key["curve"] == "edwards448", "which curve is {}?", key["curve"]);
+    let request = json!({ "op": "ed448 verify", "public": key["pk"], "message": test["msg"], "signature": test["sig"] });
+    Ok(vec![("", request, json!({ "valid": is_valid(test)? }))])
+}
+
+/// The parameters of a curve by its object identifier. The coefficients and coordinates have as many bytes as the field.
+fn curve_parameters(_: &File, _: &Value, test: &Value) -> Result<Asked> {
+    let number = |name: &str| -> Result<&str> {
+        Ok(test[name].as_str().with_context(|| format!("no `{name}`"))?.trim_start_matches('0'))
+    };
+    let size = number("p")?.len().div_ceil(2) * 2;
+    let element = |name: &str| Ok::<_, anyhow::Error>(format!("{:0>size$}", number(name)?));
+    let cofactor = test["h"].as_u64().context("no cofactor")?;
+    let expected = json!({ "field": number("p")?, "a": element("a")?, "b": element("b")?, "gx": element("gx")?,
+                           "gy": element("gy")?, "n": number("n")?, "h": format!("{cofactor:x}") });
+    Ok(vec![("", json!({ "op": "ec domain", "curve": test["oid"] }), expected)])
 }
 
 /// The fields of a private key of RSA, in the second form (RFC 8017, 3.2): the primes, their exponents and coefficients, and

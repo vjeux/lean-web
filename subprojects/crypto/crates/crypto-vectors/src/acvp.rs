@@ -349,8 +349,8 @@ fn xecdh_public_key(group: &Value, test: &Value) -> Result<Asked> {
     Ok(vec![("", request, json!({ "valid": is_right(test)? }))])
 }
 
-/// The operation for a group of EdDSA: Ed448 is not there yet, and the runner answers it as unsupported, as it answers the
-/// variants with a digest of the message, Ed25519ph and Ed448ph, which nothing in scope signs with (spec 063 DEC-3).
+/// The operation for a group of EdDSA. The variants that sign a digest of the message, Ed25519ph and Ed448ph, have names of
+/// their own, which the runner answers as unsupported: nothing in scope signs with them (spec 063 DEC-3).
 fn eddsa_op(group: &Value, op: &str) -> Result<String> {
     let curve = match text(group, "curve")? {
         "ED-25519" => "ed25519",
@@ -525,7 +525,7 @@ fn slh_dsa_key_pair(group: &Value, test: &Value) -> Result<Asked> {
 }
 
 /// What a test of SLH-DSA signs or verifies: a message with its context through the external interface, and through the internal one the formatted message. HashSLH-DSA, which
-/// nothing in scope signs with (spec 063 DEC-3), has a name of its own, which the runner answers as unsupported, as it answers the parameter sets of SP 800-230's draft.
+/// nothing in scope signs with (spec 063 DEC-3), has a name of its own, which the runner answers as unsupported, as it answers the parameter sets that FIPS 205 doesn't have.
 fn slh_dsa(group: &Value, test: &Value, what: &str) -> Result<Value> {
     let op = |name: &str| json!({ "op": format!("{name} {what}"), "set": group["parameterSet"] });
     let (mut request, fields) = match (text(group, "signatureInterface")?, text(group, "preHash")?) {

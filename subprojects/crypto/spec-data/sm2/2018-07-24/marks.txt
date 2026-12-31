@@ -27,6 +27,12 @@ Part_1,_3.1.3/2 reader
 Part_1,_3.1.3/3 reader
 Part_1,_3.1.3/4 reader
 Part_1,_3.1.3/5 reader
+Part_1,_3.1.3/6 Crypto.Ec.BaseField
+Part_1,_3.1.3/7 Crypto.Ec.BaseField.encode
+Part_1,_3.1.3/8 Crypto.Ec.BaseField.encode
+Part_1,_3.1.3/9 Crypto.Ec.BaseField.add
+Part_1,_3.1.3/10 Crypto.Ec.BaseField.mul, Crypto.BinaryPolynomial.mulMod
+Part_1,_3.1.3/11 Crypto.Ec.BaseField.mul, Crypto.BinaryPolynomial.mulMod
 Part_1,_3.2/1 reader
 Part_1,_3.2/2 reader
 Part_1,_3.2/3 reader
@@ -36,10 +42,27 @@ Part_1,_3.2.1/1 head
 Part_1,_3.2.1/3 head
 Part_1,_3.2.1/5 Crypto.Curve
 Part_1,_3.2.2/1 head
+Part_1,_3.2.2/2 Crypto.Ec.Domain.right, Crypto.Ec.Domain.isOn
 Part_1,_3.2.2/3 head
+Part_1,_3.2.2/4 Crypto.Ec.Domain.isOn
+Part_1,_3.2.2/5 Crypto.Ec.Domain.isOn
+Part_1,_3.2.2/6 reader
 Part_1,_3.2.3.1/1 head
+Part_1,_3.2.3.1/2 Crypto.Ec.Domain.add
+Part_1,_3.2.3.1/3 Crypto.Ec.Domain.add
 Part_1,_3.2.3.1/4 Crypto.Point.add_neg_self
+Part_1,_3.2.3.1/5 Crypto.Ec.Domain.add
+Part_1,_3.2.3.1/6 Crypto.Ec.Domain.add
+Part_1,_3.2.3.1/7 Crypto.Ec.Domain.add; issue sm2-points-of-order-two
+Part_1,_3.2.3.1/8 Crypto.Ec.Domain.add
 Part_1,_3.2.3.2/1 head
+Part_1,_3.2.3.2/2 Crypto.Ec.Domain.add
+Part_1,_3.2.3.2/3 Crypto.Ec.Domain.add
+Part_1,_3.2.3.2/4 Crypto.Ec.Domain.neg; issue sm2-points-of-order-two
+Part_1,_3.2.3.2/5 Crypto.Ec.Domain.add
+Part_1,_3.2.3.2/6 Crypto.Ec.Domain.add
+Part_1,_3.2.3.2/7 Crypto.Ec.Domain.add; issue sm2-points-of-order-two
+Part_1,_3.2.3.2/8 Crypto.Ec.Domain.add
 Part_1,_3.2.4/1 Crypto.Point.mul
 Part_1,_3.2.4/2 Crypto.Point.mul
 Part_1,_3.2.4/3 Crypto.Point.mul
@@ -66,6 +89,7 @@ Part_1,_4.1/7 Crypto.Point.encode
 Part_1,_4.1/8 Crypto.Point.encode
 Part_1,_4.1/9 Crypto.Point.encode
 Part_1,_4.1/10 Crypto.Point.encode
+Part_1,_4.1/11 Crypto.Ec.Domain.encode
 Part_1,_4.1/12 reader
 Part_1,_4.1/13 reader
 Part_1,_4.1/14 reader
@@ -102,6 +126,25 @@ Part_1,_4.2.2/2 Crypto.toNatBE
 Part_1,_4.2.2/3 Crypto.toNatBE
 Part_1,_4.2.2/4 Crypto.toNatBE
 Part_1,_4.2.2/5 Crypto.toNatBE
+Part_1,_4.2.5/1 Crypto.Ec.BaseField.encode
+Part_1,_4.2.5/2 Crypto.Ec.BaseField.encode
+Part_1,_4.2.5/3 Crypto.Ec.BaseField.encode
+Part_1,_4.2.5/4 Crypto.Ec.BaseField.encode
+Part_1,_4.2.5/5 Crypto.Ec.BaseField.encode
+Part_1,_4.2.5/6 Crypto.Ec.BaseField.encode
+Part_1,_4.2.6/1 Crypto.Ec.BaseField.decode
+Part_1,_4.2.6/2 Crypto.Ec.BaseField.decode
+Part_1,_4.2.6/3 Crypto.Ec.BaseField.decode
+Part_1,_4.2.6/4 Crypto.Ec.BaseField.decode
+Part_1,_4.2.6/5 Crypto.Ec.BaseField.decode
+Part_1,_4.2.7/1 Crypto.Ec.BaseField
+Part_1,_4.2.7/2 Crypto.Ec.BaseField
+Part_1,_4.2.7/3 Crypto.Ec.BaseField
+Part_1,_4.2.7/4 Crypto.Ec.BaseField
+Part_1,_4.2.7/5 Crypto.Ec.BaseField
+Part_1,_4.2.7/6 Crypto.Ec.BaseField
+Part_1,_4.2.7/7 Crypto.Ec.BaseField
+Part_1,_4.2.7/8 Crypto.Ec.BaseField
 Part_1,_4.2.8/1 Crypto.Point.encode
 Part_1,_4.2.8/2 Crypto.Point.encode
 Part_1,_4.2.8/3 Crypto.Point.encode
@@ -114,6 +157,11 @@ Part_1,_4.2.8/9 Crypto.Point.encode
 Part_1,_4.2.8/10 Crypto.Point.encode
 Part_1,_4.2.8/11 Crypto.Point.encode
 Part_1,_4.2.8/12 Crypto.Point.encode
+Part_1,_4.2.8/13 Crypto.Ec.Domain.encode
+Part_1,_4.2.8/14 Crypto.Ec.Domain.encode
+Part_1,_4.2.8/15 Crypto.Ec.Domain.encode
+Part_1,_4.2.8/16 Crypto.Ec.Domain.encode
+Part_1,_4.2.8/17 Crypto.Ec.Domain.encode
 Part_1,_4.2.9/1 Crypto.Point.decode
 Part_1,_4.2.9/2 Crypto.Point.decode
 Part_1,_4.2.9/3 Crypto.Point.decode
@@ -129,9 +177,17 @@ Part_1,_4.2.9/12 Crypto.Point.decode
 Part_1,_4.2.9/13 Crypto.Point.decode
 Part_1,_4.2.9/14 Crypto.Point.decode
 Part_1,_4.2.9/15 Crypto.Point.decode
+Part_1,_4.2.9/16 Crypto.Ec.Domain.decode
+Part_1,_4.2.9/17 Crypto.Ec.Domain.decode
+Part_1,_4.2.9/18 Crypto.Ec.Domain.decode
 Part_1,_4.2.9/19 head
+Part_1,_4.2.9/20 Crypto.Ec.Domain.decode
+Part_1,_4.2.9/21 Crypto.Ec.Domain.decode
 Part_1,_4.2.9/22 Crypto.Point.decode
 Part_1,_4.2.9/23 Crypto.Point.decode
+Part_1,_4.2.9/24 Crypto.Ec.Domain.decode, Crypto.Ec.Domain.isOn
+Part_1,_4.2.9/25 Crypto.Ec.Domain.decode, Crypto.Ec.Domain.isOn
+Part_1,_4.2.9/26 Crypto.Ec.Domain.decode
 Part_1,_5.1/1 reader
 Part_1,_5.1/2 reader
 Part_1,_5.1/3 reader
@@ -157,6 +213,13 @@ Part_1,_6.2.1/4 Crypto.Point.isValid
 Part_1,_6.2.1/5 Crypto.Point.isValid
 Part_1,_6.2.1/6 Crypto.Point.isValid
 Part_1,_6.2.1/7 Crypto.Point.isValid
+Part_1,_6.2.2/1 Crypto.Ec.Domain.isPublicKey
+Part_1,_6.2.2/2 Crypto.Ec.Domain.isPublicKey
+Part_1,_6.2.2/3 Crypto.Ec.Domain.isPublicKey
+Part_1,_6.2.2/4 Crypto.Ec.Domain.isPublicKey, Crypto.Ec.Domain.isOn
+Part_1,_6.2.2/5 Crypto.Ec.Domain.isPublicKey, Crypto.Ec.Domain.isOn
+Part_1,_6.2.2/6 Crypto.Ec.Domain.isPublicKey
+Part_1,_6.2.2/7 Crypto.Ec.Domain.isPublicKey
 Part_1,_6.2.2/8 reader
 Part_1,_A.1.1/1 reader
 Part_1,_A.1.1/2 reader
@@ -206,7 +269,16 @@ Part_1,_A.2.1/2 reader
 Part_1,_A.2.1/3 reader
 Part_1,_A.2.1/4 reader
 Part_1,_A.2.1/5 reader
+Part_1,_A.2.1.1/1 Crypto.Ec.BaseField
+Part_1,_A.2.1.1/2 Crypto.Ec.BaseField
+Part_1,_A.2.1.1/3 Crypto.Ec.BaseField
+Part_1,_A.2.1.1/4 head
+Part_1,_A.2.1.1/5 Crypto.Ec.BaseField.add
+Part_1,_A.2.1.1/6 Crypto.Ec.BaseField.mul, Crypto.BinaryPolynomial.mulMod
+Part_1,_A.2.1.1/7 reader
 Part_1,_A.2.1.1/8 reader
+Part_1,_A.2.1.1/9 Crypto.Test.Examples.Numbers.field_of_32
+Part_1,_A.2.1.1/10 Crypto.Test.Examples.Numbers.field_of_32
 Part_1,_A.2.1.2.2/1 reader
 Part_1,_A.2.1.2.2/2 reader
 Part_1,_A.2.1.2.2/3 reader
@@ -439,7 +511,16 @@ Part_1,_A.5.2/5 Crypto.Point.decode
 Part_1,_A.5.2/6 Crypto.Point.decode
 Part_1,_A.5.2/7 Crypto.Point.decode
 Part_1,_A.5.2/8 Crypto.Point.decode
+Part_1,_A.5.3/1 Crypto.Ec.Domain.bitOf
+Part_1,_A.5.3/2 Crypto.Ec.Domain.bitOf
 Part_1,_A.5.3/3 head
+Part_1,_A.5.3/4 Crypto.Ec.Domain.withX
+Part_1,_A.5.3/5 Crypto.Ec.Domain.withX
+Part_1,_A.5.3/6 Crypto.Ec.Domain.withX
+Part_1,_A.5.3/7 Crypto.Ec.Domain.withX
+Part_1,_A.5.3/8 Crypto.Ec.Domain.withX
+Part_1,_A.5.3/9 Crypto.Ec.Domain.withX
+Part_1,_A.5.3/10 Crypto.Ec.Domain.withX
 Part_1,_B.1.1/12 reader
 Part_1,_B.1.2/4 reader
 Part_1,_B.1.2/9 reader
@@ -454,7 +535,62 @@ Part_1,_B.1.4/7 Crypto.Field.sqrt?
 Part_1,_B.1.4/8 Crypto.Field.sqrt?
 Part_1,_B.1.4/9 Crypto.Field.sqrt?
 Part_1,_B.1.4/10 Crypto.Field.sqrt?
+Part_1,_B.1.4/11 out nothing that a browser or Node does reaches it
+Part_1,_B.1.4/12 out nothing that a browser or Node does reaches it
+Part_1,_B.1.4/13 out nothing that a browser or Node does reaches it
+Part_1,_B.1.4/14 out nothing that a browser or Node does reaches it
+Part_1,_B.1.4/15 out nothing that a browser or Node does reaches it
+Part_1,_B.1.4/16 out nothing that a browser or Node does reaches it
+Part_1,_B.1.4/17 out nothing that a browser or Node does reaches it
+Part_1,_B.1.4/18 out nothing that a browser or Node does reaches it
+Part_1,_B.1.4/19 out nothing that a browser or Node does reaches it
+Part_1,_B.1.4/20 out nothing that a browser or Node does reaches it
+Part_1,_B.1.4/21 out nothing that a browser or Node does reaches it
+Part_1,_B.1.4/22 out nothing that a browser or Node does reaches it
+Part_1,_B.1.5/1 Crypto.Ec.BaseField.trace
+Part_1,_B.1.5/2 Crypto.Ec.BaseField.trace
+Part_1,_B.1.5/3 reader
 Part_1,_B.1.5/4 head
+Part_1,_B.1.5/5 out nothing that a browser or Node does reaches it
+Part_1,_B.1.5/6 Crypto.Ec.BaseField.trace
+Part_1,_B.1.5/7 Crypto.Ec.BaseField.trace
+Part_1,_B.1.5/8 Crypto.Ec.BaseField.trace
+Part_1,_B.1.5/9 Crypto.Ec.BaseField.trace
+Part_1,_B.1.5/10 Crypto.Ec.BaseField.trace
+Part_1,_B.1.5/11 Crypto.Ec.BaseField.halfTrace
+Part_1,_B.1.5/12 Crypto.Ec.BaseField.halfTrace
+Part_1,_B.1.5/13 Crypto.Ec.BaseField.halfTrace
+Part_1,_B.1.5/14 Crypto.Ec.BaseField.halfTrace
+Part_1,_B.1.5/15 Crypto.Ec.BaseField.halfTrace
+Part_1,_B.1.5/16 Crypto.Ec.BaseField.halfTrace
+Part_1,_B.1.5/17 Crypto.Ec.BaseField.halfTrace
+Part_1,_B.1.6/1 Crypto.Ec.BaseField.solve
+Part_1,_B.1.6/2 reader
+Part_1,_B.1.6/3 reader
+Part_1,_B.1.6/4 Crypto.Ec.BaseField.solve
+Part_1,_B.1.6/5 Crypto.Ec.BaseField.solve
+Part_1,_B.1.6/6 Crypto.Ec.BaseField.solve
+Part_1,_B.1.6/7 Crypto.Ec.BaseField.solve
+Part_1,_B.1.6/8 out nothing that a browser or Node does reaches it
+Part_1,_B.1.6/9 out nothing that a browser or Node does reaches it
+Part_1,_B.1.6/10 out nothing that a browser or Node does reaches it
+Part_1,_B.1.6/11 out nothing that a browser or Node does reaches it
+Part_1,_B.1.6/12 out nothing that a browser or Node does reaches it
+Part_1,_B.1.6/13 out nothing that a browser or Node does reaches it
+Part_1,_B.1.6/14 out nothing that a browser or Node does reaches it
+Part_1,_B.1.6/15 out nothing that a browser or Node does reaches it
+Part_1,_B.1.6/16 Crypto.Ec.BaseField.solve
+Part_1,_B.1.6/17 Crypto.Ec.BaseField.solve
+Part_1,_B.1.6/18 Crypto.Ec.BaseField.solve
+Part_1,_B.1.6/19 Crypto.Ec.BaseField.solve
+Part_1,_B.1.6/20 Crypto.Ec.BaseField.solve
+Part_1,_B.1.6/21 Crypto.Ec.BaseField.solve
+Part_1,_B.1.6/22 Crypto.Ec.BaseField.solve
+Part_1,_B.1.6/23 Crypto.Ec.BaseField.solve
+Part_1,_B.1.6/24 Crypto.Ec.BaseField.solve
+Part_1,_B.1.6/25 Crypto.Ec.BaseField.solve
+Part_1,_B.1.6/26 Crypto.Ec.BaseField.solve
+Part_1,_B.1.6/27 Crypto.Ec.BaseField.solve
 Part_1,_B.1.11/9 head
 Part_1,_B.2.1/1 reader
 Part_1,_B.2.1/2 reader
@@ -637,3 +773,11 @@ Part_5,_1/1 reader
 Part_5,_1/2 reader
 Part_5,_1/3 reader
 Part_5,_2/1 reader
+Part_5,_2/2 Crypto.Ec.Sm2.sm2p256v1
+Part_5,_2/3 Crypto.Ec.Sm2.sm2p256v1
+Part_5,_2/4 Crypto.Ec.Sm2.sm2p256v1
+Part_5,_2/5 Crypto.Ec.Sm2.sm2p256v1
+Part_5,_2/6 Crypto.Ec.Sm2.sm2p256v1
+Part_5,_2/7 Crypto.Ec.Sm2.sm2p256v1
+Part_5,_2/8 Crypto.Ec.Sm2.sm2p256v1
+Part_5,_2/9 Crypto.Ec.Sm2.sm2p256v1

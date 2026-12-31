@@ -51,6 +51,12 @@ megabytes = 2048
 [package.metadata.examples]
 inputs = ["node"]
 
+# Tests of the library that take Lean's interpreter too long while it builds (spec 003 FR2).
+[package.metadata.suites.held]
+runner = "lean-web-crypto"
+seconds = 60
+megabytes = 2048
+
 # What the texts themselves print in ASN.1, read by `asn1-gen` and by the library (spec 063 FR8).
 [package.metadata.suites.modules]
 runner = "lean-web-crypto"

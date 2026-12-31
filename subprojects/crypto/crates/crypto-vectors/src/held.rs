@@ -1,0 +1,48 @@
+//! Tests of the library that take Lean's interpreter too long while it builds: `Crypto.Test.Held` has them by name, and the compiled program says whether each holds (spec 003 FR2; spec 004 FR10).
+
+use anyhow::Result;
+use conformance::{Case, Inputs, Suite, Verdict};
+use serde_json::{Value, json};
+
+/// spec 063 FR8: which types of ASN.1 have a value; spec 063 FR19: the parameters of curves; spec 063 FR7: signatures of SLH-DSA.
+const HELD: [&str; 11] = [
+    "empty_types_have_no_value",
+    "tables_of_every_field",
+    "empty_tables_have_no_value",
+    "curves_hold",
+    "edwards448_holds",
+    "openssl_agrees",
+    "oakley_groups",
+    "openssl_identifiers",
+    "slh_sizes",
+    "slh_round_trip",
+    "slh_limits",
+];
+
+pub struct Held;
+
+impl Suite for Held {
+    fn name(&self) -> &str {
+        "held"
+    }
+
+    /// Each test, and whether these are all that the program has.
+    fn cases(&self, _: &Inputs) -> Result<Vec<Case>> {
+        let of = |name: &&str| Case {
+            id: name.to_string(),
+            request: json!({ "op": "held", "name": name }),
+            expected: json!({ "holds": true }),
+        };
+        let all =
+            Case { id: "all".into(), request: json!({ "op": "held" }), expected: json!({ "names": HELD }) };
+        Ok(HELD.iter().map(of).chain([all]).collect())
+    }
+
+    fn judge(&self, case: &Case, answer: &Value) -> Verdict {
+        match *answer == case.expected {
+            true => Verdict::pass(),
+            false if answer.get("holds").is_some() => Verdict::fail("it does not hold"),
+            false => Verdict::fail("the program has other tests than these"),
+        }
+    }
+}

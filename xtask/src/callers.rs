@@ -1289,7 +1289,7 @@ mod tests {
     }
 
     /// spec 006 FR17: what a `main` uses is asked for, all the way down and also through what is compiled for a recursive definition; a test's use, a theorem and a definition that only its own
-    /// kind calls ask for nothing. What a theorem says of Lean that is asked for says what that does.
+    /// kind calls ask for nothing, and neither does a test that the program itself runs. What a theorem says of Lean that is asked for says what that does.
     #[test]
     fn a_program_asks_for_what_it_uses() {
         let repo = Repo::find().unwrap();
@@ -1334,9 +1334,11 @@ mod tests {
                 "import Net.Http\nimport Net.Examples\nnamespace Net\ntheorem unsaid_is_loop : loop 0 = unsaid 0 := rfl\ndef ofTest := dead 1\n\
                  theorem tried : shown = 5 := rfl\nend Net\n",
             ),
+            ("Host.Test.State", "namespace Host\ndef load (n : Nat) : Nat := n\nend Host\n"),
             (
                 "Net.Run.Main",
-                "import Net.Said\ndef main : IO Unit := IO.println (Net.loop 2 + Net.area ⟨1, 2⟩)\n",
+                "import Net.Said\nimport Net.HttpTest\nimport Host.Test.State\n\
+                 def main : IO Unit := IO.println (Net.loop 2 + Net.area ⟨1, 2⟩ + Net.ofTest + Host.load 1)\n",
             ),
         ];
         let mut built = Vec::new();
@@ -1376,6 +1378,8 @@ mod tests {
             ("Net.never_holds", Asks::Nothing),
             ("Net.unsaid", Asks::Nothing),
             ("Net.ofTest", Asks::Nothing),
+            // The host of test262 is no test, though its directory is called so.
+            ("Host.load", Asks::Asked),
             // A relation is tied to what runs by what a theorem comes to, also behind `∃` and `∧` and on one side of `↔`, and not by what it takes for granted: that can be one that nothing fulfills. Neither does it help to put that in other words, a
             // definition or a structure, for these are looked through on both sides.
             ("Net.Steps", Asks::Proved),

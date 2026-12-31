@@ -18,9 +18,31 @@ run aes_gmac
 run aes_wrap
 run chacha20_counter
 run chacha20_poly1305
+run ec_prime_order_curves
+run ecdh_secp224r1_ecpoint
 run ecdh_secp256r1_ecpoint
 run ecdh_secp384r1_ecpoint
 run ecdh_secp521r1_ecpoint
+run ecdsa_brainpoolP224r1_sha224_p1363
+run ecdsa_brainpoolP256r1_sha256_p1363
+run ecdsa_brainpoolP320r1_sha384_p1363
+run ecdsa_brainpoolP384r1_sha384_p1363
+run ecdsa_brainpoolP512r1_sha512_p1363
+run ecdsa_secp160k1_sha256_p1363
+run ecdsa_secp160r1_sha256_p1363
+run ecdsa_secp160r2_sha256_p1363
+run ecdsa_secp192k1_sha256_p1363
+run ecdsa_secp192r1_sha256_p1363
+run ecdsa_secp224k1_sha224_p1363
+run ecdsa_secp224k1_sha256_p1363
+run ecdsa_secp224r1_sha224_p1363
+run ecdsa_secp224r1_sha256_p1363
+run ecdsa_secp224r1_sha512_p1363
+run ecdsa_secp224r1_shake128_p1363
+run ecdsa_secp256k1_sha256_p1363
+run ecdsa_secp256k1_sha512_p1363
+run ecdsa_secp256k1_shake128_p1363
+run ecdsa_secp256k1_shake256_p1363
 run ecdsa_secp256r1_sha256_p1363
 run ecdsa_secp256r1_sha512_p1363
 run ecdsa_secp256r1_shake128_p1363
@@ -30,6 +52,7 @@ run ecdsa_secp384r1_shake256_p1363
 run ecdsa_secp521r1_sha512_p1363
 run ecdsa_secp521r1_shake256_p1363
 run ed25519
+run ed448
 run hkdf_sha1
 run hkdf_sha256
 run hkdf_sha384
@@ -151,6 +174,9 @@ run x448
 
 timeout: out of time
   pbkdf2_hmacsha1/4
+
+skip: unsupported: curve 1.2.250.1.223.101.256.1
+  ec_prime_order_curves/17
 
 skip: unsupported: xchacha20
   chacha20_counter/1

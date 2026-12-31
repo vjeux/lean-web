@@ -1076,6 +1076,42 @@ C/10 out it says what others may consider
   Appendix C.9 is required during the generation of RSA key pairs.
 C/11 reader
   Appendix C.10 provides a method for constructing provable primes for RSA
+C.1/1 Crypto.Number.inverse
+  This algorithm or an algorithm that produces an equivalent result shall
+C.1/2 Crypto.Number.inverse
+  In this Standard, z is either k or s, and a is either q or n.
+C.1/3 head
+  Input:
+C.1/4 Crypto.Number.inverse
+  1. z The value to be inverted mod a (i.e., either k or s).
+C.1/5 Crypto.Number.inverse
+  2. a The domain parameter and (prime) modulus (i.e., either q or n).
+C.1/6 head
+  Output:
+C.1/7 Crypto.Number.inverse
+  1. status The status returned from this function, where the status is
+C.1/8 Crypto.Number.inverse
+  2. z^{–1} The multiplicative inverse of z mod a, if it exists.
+C.1/9 head
+  Process:
+C.1/11 Crypto.Number.inverse
+  Verify that a and z are positive integers such that z < a; if not, return
+C.1/12 Crypto.Number.inverse
+  2. Set i = a, j = z, y_2 = 0, and y_1 = 1.
+C.1/13 Crypto.Number.inverseRounds
+  3. quotient = ⌊ i/j⌋.
+C.1/14 Crypto.Number.inverseRounds
+  4. remainder = i –( j * quotient).
+C.1/15 Crypto.Number.inverseRounds
+  5. y = y_2 –(y_1 * quotient).
+C.1/16 Crypto.Number.inverseRounds
+  6. Set i = j, j = remainder, y_2 = y_1, and y_1 = y.
+C.1/18 Crypto.Number.inverseRounds
+  If (j > 0), then go to step 3.
+C.1/20 Crypto.Number.inverse
+  If (i ≠ 1), then return an ERROR indication.
+C.1/22 Crypto.Number.inverse
+  Return SUCCESS and y_2 mod a.
 C.2.1/3 reader
   Note that the first bit of a sequence corresponds to the most significant
 C.2.1/14 reader
@@ -1128,10 +1164,50 @@ C.4/31 reader
   ≤ ((X_i)^2 − C)/(2^m)
 C.4/32 reader
   Thus, the condition (X_i)^2 < 2^m + C implies that X_i − Sqrt(C) < 1.
+C.5/1 Crypto.Number.jacobi
+  This routine computes the Jacobi symbol (a/n).
+C.5/2 head
+  Jacobi( ):
+C.5/3 head
+  Input:
+C.5/4 Crypto.Number.jacobi
+  a Any integer.
 C.5/5 reader
   For this Standard, the initial value is in the sequence {5, –7, 9,
+C.5/6 reader
+  13, –15, 17, …}, as determined by Appendix C.3.3.
+C.5/7 Crypto.Number.jacobi
+  n Any integer.
 C.5/8 reader
   For this Standard, the initial value is the candidate being tested, as
+C.5/9 head
+  Output:
+C.5/10 Crypto.Number.jacobi
+  result The calculated Jacobi symbol.
+C.5/11 head
+  Process:
+C.5/12 Crypto.Number.jacobi
+  1. a = a mod n. Comment: a will be in the range 0 ≤ a < n.
+C.5/13 Crypto.Number.jacobi
+  2. If a = 1, or n = 1, then return (1).
+C.5/14 Crypto.Number.jacobi
+  3. If a = 0, then return (0).
+C.5/16 Crypto.Number.jacobi, Crypto.Number.split
+  Define e and a_1 such that a = 2^e a_1, where a_1 is odd.
+C.5/18 Crypto.Number.jacobi
+  If e is even, then s = 1.
+C.5/19 Crypto.Number.jacobi
+  Else if ((n ≡ 1 (mod 8)) or (n ≡ 7 (mod 8))), then s = 1.
+C.5/20 Crypto.Number.jacobi
+  Else if ((n ≡ 3 (mod 8)) or (n ≡ 5 (mod 8)), then s = –1.
+C.5/22 Crypto.Number.jacobi
+  If ((n ≡ 3 (mod 4)) and (a_1 ≡ 3 (mod 4))), then s = –s.
+C.5/23 Crypto.Number.jacobi
+  7. n_1 = n mod a_1.
+C.5/25 Crypto.Number.jacobi
+  Return (s * Jacobi (n_1, a_1)).
+C.5/26 Crypto.Number.jacobi
+  Comment: Call this routine recursively.
 C.5/27 head
   Example: Compute the Jacobi symbol for a = 5 and n = 3439601197:
 C.5/28 reader
@@ -1162,8 +1238,132 @@ C.5/41 reader
   7.4 e is odd, and n ≡ 5 (mod 8), so set s = –1.
 C.5/42 reader
   7.5 n is not 3 mod 4, and a_1 is not 3 mod 4, so proceed to step 7.6.
+C.5/43 Crypto.Test.Examples.Numbers.jacobi_example
+  7.6 n_1 = 0 = n mod 1.
+C.5/44 Crypto.Test.Examples.Numbers.jacobi_example
+  7.7 Return (–1 * Jacobi(0, 1) = –1). This calls Jacobi recursively.
+C.5/45 Crypto.Test.Examples.Numbers.jacobi_example
+  7.7.1 n = 1, so return 1.
+C.5/46 Crypto.Test.Examples.Numbers.jacobi_example
+  Thus, Jacobi (0,1) = 1, so Jacobi (2,5) = –1*(1) = –1, and Jacobi (5,
 C.6/1 reader
   This routine is recursive and may be used to construct a provable prime
+D/1 reader
+  This collection of elliptic curves is recommended for Federal government
+D/2 reader
+  These curves were generated using SHA-1 and the method given in the ANS
+D/3 reader
+  This appendix describes the process that was used.
+D/4 reader
+  Note that these curves are the same as those included in the previous
+D.1.2/1 head
+  For each prime p, a pseudo-random curve
+D.1.2/2 Crypto.Ec.Fips186.p192
+  E : y^2 ≡ x^3 – 3x +b (mod p)
+D.1.2/3 Crypto.Ec.Fips186.p192
+  of prime order n is listed^4.
+D.1.2/4 Crypto.Ec.Fips186.p192
+  (Thus, for these curves, the cofactor is always h = 1.)
+D.1.2/5 head
+  The following parameters are given:
+D.1.2/6 Crypto.Ec.Fips186.p192
+  • The prime modulus p
+D.1.2/7 Crypto.Ec.Fips186.p192
+  • The order n
+D.1.2/8 Crypto.Ec.Fips186.p192
+  • The 160-bit input seed SEED to the SHA-1 based algorithm (i.e., the
+D.1.2/9 Crypto.Ec.Fips186.p192
+  • The output c of the SHA-1 based algorithm
+D.1.2/10 reader
+  ^4 The selection a ≡ -3 for the coefficient of x was made for reasons
+D.1.2/11 Crypto.Test.Examples.Curves.p192_seed
+  • The coefficient b (satisfying b^2 c ≡ –27 (mod p))
+D.1.2/12 Crypto.Ec.Fips186.p192
+  • The base point x coordinate G_x
+D.1.2/13 Crypto.Ec.Fips186.p192
+  • The base point y coordinate G_y
+D.1.2/14 reader
+  The integers p and n are given in decimal form; bit strings and field
+D.1.3/1 reader
+  For each field degree m, a pseudo-random curve is given, along with a
+D.1.3/2 head
+  The pseudo-random curve has the form
+D.1.3/3 Crypto.Ec.Domain.right, Crypto.Ec.Domain.isOn
+  E: y^2 + x y = x^3 + x^2 + b,
+D.1.3/4 head
+  and the Koblitz curve has the form
+D.1.3/5 Crypto.Ec.Domain.right, Crypto.Ec.Domain.isOn
+  E_a: y^2 + x y = x^3 + ax^2 + 1,
+D.1.3/6 Crypto.Ec.Fips186.k163
+  where a = 0 or 1.
+D.1.3/7 Crypto.Ec.Fips186.b163
+  For each pseudorandom curve, the cofactor is h = 2.
+D.1.3/8 Crypto.Ec.Fips186.k163
+  The cofactor of each Koblitz curve is h = 2 if a = 1, and h = 4 if a = 0.
+D.1.3/9 reader
+  The coefficients of the pseudo-random curves, and the coordinates of the
+D.1.3/10 head
+  For each m, the following parameters are given:
+D.1.3/11 head
+  Field Representation:
+D.1.3/12 out nothing that a browser or Node does reaches it
+  • The normal basis type T
+D.1.3/13 Crypto.Ec.Fips186.k163, Crypto.Ec.Fips186.b163
+  • The field polynomial (a trinomial or pentanomial)
+D.1.3/14 head
+  Koblitz Curve:
+D.1.3/15 Crypto.Ec.Fips186.k163
+  • The coefficient a
+D.1.3/16 Crypto.Ec.Fips186.k163
+  • The base point order n
+D.1.3/17 Crypto.Ec.Fips186.k163
+  • The base point x coordinate G_x
+D.1.3/18 Crypto.Ec.Fips186.k163
+  • The base point y coordinate G_y
+D.1.3/19 head
+  Pseudo-random curve:
+D.1.3/20 Crypto.Ec.Fips186.b163
+  • The base point order n
+D.1.3/21 head
+  Pseudo-random curve (Polynomial Basis representation):
+D.1.3/22 Crypto.Ec.Fips186.b163
+  • The coefficient b
+D.1.3/23 Crypto.Ec.Fips186.b163
+  • The base point x coordinate G_x
+D.1.3/24 Crypto.Ec.Fips186.b163
+  • The base point y coordinate G_y
+D.1.3/25 head
+  Pseudo-random curve (Normal Basis representation):
+D.1.3/26 Crypto.Ec.Fips186.b163
+  • The 160-bit input seed SEED to the SHA-1 based algorithm (i.e., the
+D.1.3/27 out nothing that a browser or Node does reaches it
+  • The coefficient b (i.e., the output of the SHA-1 based algorithm)
+D.1.3/28 out nothing that a browser or Node does reaches it
+  • The base point x coordinate G_x
+D.1.3/29 out nothing that a browser or Node does reaches it
+  • The base point y coordinate G_y
+D.1.3/30 reader
+  Integers (such as T, m, and n) are given in decimal form; bit strings and
+D.1.3.1/1 out nothing that a browser or Node does reaches it
+  T = 4
+D.1.3.1/2 Crypto.Ec.Fips186.k163, Crypto.Ec.Fips186.b163
+  p(t) = t^{163} + t^7 + t^6 + t^3 + 1
+D.1.3.1.1/6 out nothing that a browser or Node does reaches it
+  Normal Basis:
+D.1.3.1.1/7 out nothing that a browser or Node does reaches it
+  G_x = 0 5679b353 caa46825 fea2d371 3ba450da 0c2a4541
+D.1.3.1.1/8 out nothing that a browser or Node does reaches it
+  G_y = 2 35b7c671 00506899 06bac3d9 dec76a83 5591edb2
+D.1.3.1.2/6 head
+  Normal Basis:
+D.1.3.1.2/7 Crypto.Ec.Fips186.b163
+  SEED = 85e25bfe 5c86226c db12016f 7553f9d0 e693a268
+D.1.3.1.2/8 out nothing that a browser or Node does reaches it
+  b = 6 645f3cac f1638e13 9c6cd13e f61734fb c9e3d9fb
+D.1.3.1.2/9 out nothing that a browser or Node does reaches it
+  G_x = 0 311103c1 7167564a ce77ccb0 9c681f88 6ba54ee8
+D.1.3.1.2/10 out nothing that a browser or Node does reaches it
+  G_y = 3 33ac13c6 447f2e67 613bf700 9daf98c8 7bb50c7f
 E/1 reader
   (Informative)
 E/2 reader

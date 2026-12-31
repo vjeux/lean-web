@@ -6,6 +6,7 @@ import Crypto.Run.HashBased
 import Crypto.Run.Lattice
 import Crypto.Run.Modules
 import Crypto.Run.Rsa
+import Crypto.Test.Held
 
 /-!
 # The runner of the suites
@@ -16,6 +17,13 @@ It answers each JSON request with a JSON object (spec 063 FR6).
 namespace Crypto.Run
 
 open Protocol (Json)
+
+/-- Whether the test with this `name` holds; without one, the names of all tests that there are. -/
+def heldOf (r : Json) : Answer := do
+  if (r.field? "name").isNone then return .obj [("names", .arr (Test.held.map (Json.str ·.1)))]
+  match Test.held.lookup (← Request.string r "name") with
+  | some holds => return .obj [("holds", .bool (holds ()))]
+  | none => return failed "no test has this name"
 
 /-- What there is to ask for. -/
 def operations : List (String × (Json → Answer)) := [
@@ -32,7 +40,7 @@ def operations : List (String × (Json → Answer)) := [
   ("rsa pkcs1 decrypt", rsaPkcs1Decrypt), ("rsa pkcs1 sign", rsaPkcs1Sign), ("rsa pkcs1 verify", rsaPkcs1Verify),
   ("rsa pss sign", rsaPssSign), ("rsa pss verify", rsaPssVerify), ("rsa key", rsaKey), ("ml-kem key pair", kemKeyPair),
   ("ml-kem encapsulate", kemEncapsulate), ("ml-kem decapsulate", kemDecapsulate), ("ml-kem check", kemCheck),
-  ("ml-dsa key pair", dsaKeyPair), ("ml-dsa sign", dsaSign), ("ml-dsa verify", dsaVerify), ("ml-dsa representative", dsaMu)] ++ ofSlhDsa ++ Notation.operations ++ Notation.ofModules
+  ("ml-dsa key pair", dsaKeyPair), ("ml-dsa sign", dsaSign), ("ml-dsa verify", dsaVerify), ("ml-dsa representative", dsaMu), ("held", heldOf)] ++ ofSlhDsa ++ ofAllCurves ++ Notation.operations ++ Notation.ofModules
 
 /-- The answer to a request: an operation that is not there is `unsupported` by its name (spec 063 FR18). -/
 def answer (request : Json) : Answer := do

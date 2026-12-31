@@ -13,4 +13,5 @@
 # run says the same.
 
 run rfc2104
+run sec1
 run sp800-38d

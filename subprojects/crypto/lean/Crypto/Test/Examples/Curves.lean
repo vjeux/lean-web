@@ -2,6 +2,9 @@ import Crypto.Curve.Nist
 import Crypto.Curve.Order.P256
 import Crypto.Curve.Order.P384
 import Crypto.Curve.Order.P521
+import Crypto.Curve.Ed448
+import Crypto.Curve.Gen.Fips186
+import Crypto.Curve.Gen.Sp800186
 import Crypto.Hash.Function
 
 /-!
@@ -103,5 +106,26 @@ theorem p521_seed :
       fromSeed 521 0xd09e8800291cb85396cc6717393284aaa0da64ba = 0x0b48bfa5f420a34949539d2bdfc264eeeeb077688e44fbf0ad8f6d0edb37bd6b533281000518e19f1b9ffbe0fe9ed8a3c2200b8f875e523868c70c1e5bf55bad637 ∧
       P521.b * P521.b * (2420736670956961470587751833778383872272949280174637971106318223956010636355557333899035866342650378575221277268886182704643828850020061383251826928984446519 : Nat) = -27 := by
   refine ⟨?_, ?_, ?_⟩ <;> decide +kernel
+
+/-- Whether the c beside a curve comes of its seed, and b of c: b² c = -27. -/
+def isOfSeed (own : Ec.Printed) : Bool :=
+  match own.domain.field, own.domain.seed, own.c with
+  | .prime p, some seed, some c => fromSeed (Number.len p) (toNatBE seed) == c && own.domain.b * own.domain.b * c % p == p - 27
+  | _, _, _ => false
+
+set_option maxRecDepth 100000 in
+/-- spec 063 FR19: the seed of P-192 and its c, which the seed gives, and which b was made from (see FIPS 186-4, D.1.2.1). -/
+theorem p192_seed : isOfSeed Ec.Fips186.p192 = true := by decide +kernel
+
+set_option maxRecDepth 100000 in
+/-- spec 063 FR19: the same for P-224 (see SP 800-186, 3.2.1.2). -/
+theorem p224_seed : isOfSeed Ec.Sp800186.p224 = true := by decide +kernel
+
+/-- spec 063 FR3: the numbers of edwards448 as RFC 7748 prints them: d, the order of the group, the cofactor and the base point (see RFC 7748, 4.2). -/
+theorem edwards448_values :
+    Ed448.p = 2 ^ 448 - 2 ^ 224 - 1 ∧ (Ed448.curve.d : Int) = Ed448.p - 39081 ∧ Ed448.L = 2 ^ 446 - 0x8335dc163bb124b65129c96fde933d8d723a70aadc873d6d54a7bb0d ∧ Ed448.curve.h = 4 ∧
+      Ed448.curve.gx = 224580040295924300187604334099896036246789641632564134246125461686950415467406032909029192869357953282578032075146446173674602635247710 ∧
+      Ed448.curve.gy = 298819210078481492676017930443930673437544040154080242095928241372331506189835876003536878655418784733982303233503462500531545062832660 := by
+  decide +kernel
 
 end Crypto.Test.Examples.Curves

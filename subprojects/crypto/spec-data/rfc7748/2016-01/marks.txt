@@ -94,6 +94,16 @@
   Both of those curves are also 4-isogenous to the following Edwards curve
 4.2/18 Crypto.Test.Examples.X25519.curve448_values
   p 2^448 - 2^224 - 1
+4.2/19 Crypto.Test.Examples.Curves.edwards448_values
+  d -39081
+4.2/20 Crypto.Test.Examples.Curves.edwards448_values
+  order 2^446 - 0x8335dc163bb124b65129c96fde933d8d723a70aadc873d6d54a7bb0d
+4.2/21 Crypto.Test.Examples.Curves.edwards448_values
+  cofactor 4
+4.2/22 Crypto.Test.Examples.Curves.edwards448_values
+  X(P) 224580040295924300187604334099896036246789641632564134246125461
+4.2/23 Crypto.Test.Examples.Curves.edwards448_values
+  Y(P) 298819210078481492676017930443930673437544040154080242095928241
 4.2/24 head
   The 4-isogeny maps between the Montgomery curve and this Edwards curve
 4.2/26 reader
