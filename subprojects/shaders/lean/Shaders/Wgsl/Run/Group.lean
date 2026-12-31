@@ -97,6 +97,9 @@ private def key (s : Shared) (name : String) (group : Nat) : String × Option Na
 def region (s : Shared) (name : String) (group : Nat) : Region :=
   (s.memory[s.key name group]?).getD { buffer := Buffer.zero (((s.variables[name]?).map (·.bytes)).getD 0) }
 
+/-- The memory of a variable, and everything else without it, until `note` puts it back: nobody else has it in between, so an access changes it where it is and copies nothing. -/
+private def take (s : Shared) (name : String) (group : Nat) : Region × Shared := (s.region name group, { s with memory := s.memory.erase (s.key name group) })
+
 def error (s : Shared) (e : DynamicError) : Shared := if s.errors.contains e then s else { s with errors := e :: s.errors }
 
 /-- Note an access to some bytes, and whether it races with another one. “it is a dynamic error” to have two of which one writes and which nothing orders. -/
@@ -126,18 +129,26 @@ private def note (s : Shared) (name : String) (group : Nat) (r : Region) (hasRac
 
 def load (s : Shared) (invocation : Nat) (m : Invocation) (name : String) (r : Reference) (t : Ty) : Shared × Value :=
   let Γ := s.world.types
-  let region := s.region name m.group
-  let (region, hasRace) := s.trace name (s.accessOf name invocation m) false (Γ.accessible (Γ.depthOf t) t r.offset) region
-  (s.note name m.group region hasRace, Γ.read region.buffer (Γ.depthOf t) t r.offset)
+  let of (region : Region) : Value := Γ.read region.buffer (Γ.depthOf t) t r.offset
+  match s.variables[name]? with
+  -- Nothing races with a read of what nobody writes, so there is nothing to note.
+  | some { kind := .constant, .. } => (s, of (s.region name m.group))
+  | _ =>
+    let who := s.accessOf name invocation m
+    let (region, s) := s.take name m.group
+    let (region, hasRace) := s.trace name who false (Γ.accessible (Γ.depthOf t) t r.offset) region
+    let v := of region
+    (s.note name m.group region hasRace, v)
 
 /-- Write a value. Where it is a component of a vector, only that is written, but it races as if the whole vector were. -/
 def store (s : Shared) (invocation : Nat) (m : Invocation) (name : String) (r : Reference) (t : Ty) (v : Value) : Shared :=
   let Γ := s.world.types
-  let region := s.region name m.group
   let bytes := match r.vector with
     | some vector => [vector]
     | none => Γ.accessible (Γ.depthOf t) t r.offset
-  let (region, hasRace) := s.trace name (s.accessOf name invocation m) true bytes region
+  let who := s.accessOf name invocation m
+  let (region, s) := s.take name m.group
+  let (region, hasRace) := s.trace name who true bytes region
   let v := if r.isSure then v else v.unsure
   s.note name m.group { region with buffer := Γ.write (Γ.depthOf t) t r.offset v region.buffer } hasRace
 
@@ -176,13 +187,13 @@ def atomicOperation (name : String) (t : Ty) (old : Value) (arguments : List Val
 /-- “All atomic built-in functions use a relaxed memory ordering.” Of accesses that are atomic none races with another one. -/
 def atomic (s : Shared) (m : Invocation) (name : String) (at_ : Reference) (t : Ty) (arguments : List Value) (variable_ : String) : Evaluated (Shared × Value) := do
   let Γ := s.world.types
-  let region := s.region variable_ m.group
-  let old := Γ.read region.buffer (Γ.depthOf t) t at_.offset
+  let old := Γ.read (s.region variable_ m.group).buffer (Γ.depthOf t) t at_.offset
   let (new, result) ← atomicOperation name t old arguments
   match new with
   | none => return (s, result)
   | some v =>
     let v := if at_.isSure then v else v.unsure
+    let (region, s) := s.take variable_ m.group
     return (s.note variable_ m.group { region with buffer := Γ.write (Γ.depthOf t) t at_.offset v region.buffer } false, result)
 
 /-! ## Textures -/
@@ -215,8 +226,10 @@ def texture (s : Shared) (invocation : Nat) (m : Invocation) (name : String) (ty
   let values := all.filterMap fun | .value v => some v | _ => none
   match name, s.handles[variable_]? with
   | "textureStore", some (.texture t) =>
+    -- The texture is taken out until it has its new texel, so that it is changed where it is.
+    let s := { s with handles := s.handles.erase variable_ }
     let (new, address, isSure) := TextureCall.store t types values
-    let s := if (t.place? address).isSome then s.traceTexel invocation m variable_ address true else s
+    let s := if (new.place? address).isSome then s.traceTexel invocation m variable_ address true else s
     let s := { s with handles := s.handles.insert variable_ (.texture new) }
     return (if isSure then s else { s with isUnsure := true }, .value (.array []))
   | _, held =>
@@ -445,13 +458,13 @@ def run (pick : Nat → Option Nat) (groups : List (List Nat)) : (fuel k current
     | none =>
       if isAble current then run pick groups fuel (k + 1) current (s.step current)
       else
-        let next : Option (Nat ⊕ List Nat) := groups.findSome? fun group => match group.find? isAble with
-          | some i => some (.inl i)
-          | none => if isStuck group then some (.inr group) else none
-        match next with
-        | some (.inl i) => run pick groups fuel (k + 1) i (s.step i)
-        | some (.inr group) => run pick groups fuel (k + 1) current (s.meet group)
-        | none => s
+        -- A workgroup whose invocations are all at their end is over, and is not looked at again.
+        let groups := groups.dropWhile fun group => !(group.any isAble || isStuck group)
+        match groups with
+        | [] => s
+        | group :: _ => match group.find? isAble with
+          | some i => run pick groups fuel (k + 1) i (s.step i)
+          | none => run pick groups fuel (k + 1) current (s.meet group)
 
 end Machine
 

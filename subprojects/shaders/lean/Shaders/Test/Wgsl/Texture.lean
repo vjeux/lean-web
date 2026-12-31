@@ -83,6 +83,24 @@ def gathers_have_their_order : Bool :=
 
 #guard gathers_have_their_order
 
+/-- spec 067 FR9, FR13: where nothing is known of a coordinate, any texel can be selected. The bounds are then those that the format has, through the swizzle, however many texels there are, and the number that is taken stays. -/
+def unknown_coordinates_select_anything : Bool :=
+  -- A coordinate of 0 / 0 is any number (§15.7.2, “the implementation may assume that NaNs and infinities are not present”).
+  let unknown := "(p / (p - p))"
+  let of (layout : TexelFormatLayout) (swizzle : List ViewChannel) (size : Nat) (expression : String) : Option (List (Option (Rat × Rat))) :=
+    let t : Image := { Image.filled layout .d2 (size, size, 1) 2 1 1 0 with swizzle }
+    ((sampled "texture_2d_array<f32>" expression t {} (List.replicate 4 (1 / 2, 1 / 2))).bind (·.head?)).map (·.map (·.2))
+  let same : List ViewChannel := [.component 0, .component 1, .component 2, .component 3]
+  let unorm := some (0, 1)
+  [1, 4, 300].all fun size =>
+    of (.ofFormat .rg8unorm) same size s!"textureSampleLevel(t, s, {unknown}, 0, 0)" = some [unorm, unorm, some (0, 0), some (1, 1)] ∧
+    of (.ofFormat .rg8unorm) same size s!"textureGather(0, t, s, {unknown}, 1)" = some [unorm, unorm, unorm, unorm] ∧
+    of (.ofFormat .rg8unorm) same size s!"textureGather(3, t, s, {unknown}, 1)" = some (.replicate 4 (some (1, 1))) ∧
+    of (.ofFormat .rgba8snorm) [.component 2, .constant 1, .component 0, .constant 0] size s!"textureSampleLevel(t, s, {unknown}, 0, 0)" = some [some (-1, 1), some (1, 1), some (-1, 1), some (0, 0)] ∧
+    of (.ofFormat .r32float) same size s!"textureSampleLevel(t, s, {unknown}, 0, 0)" = some [none, some (0, 0), some (0, 0), some (1, 1)]
+
+#guard unknown_coordinates_select_anything
+
 /-- spec 067 FR9: a comparison is of the texture's own depth, and the swizzle of the view is one of its result (`docs/open-points.md`, WebGPU §6.2.1). -/
 def comparisons_come_before_the_swizzle : Bool :=
   let deep (swizzle : List ViewChannel) : Image := { image (1, 1, 1) [[1 / 4]] with swizzle }

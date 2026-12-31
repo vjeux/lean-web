@@ -23,6 +23,8 @@ deriving Repr, Inhabited
 structure Selection where
   picks : List Pick
   others : List Address
+  /-- Nothing is known of a coordinate, so any texel can be selected. They are not gone through: what one can be is said by the format, as for `TextureCall.load`. -/
+  isAnywhere : Bool := false
 deriving Repr, Inhabited
 
 /-- How far a coordinate can be off, in texels, and a level of detail in levels: no text says how many digits either has. -/
@@ -84,6 +86,9 @@ where
     | .int n low high => ((n : Dyadic), some ⟨(low : Dyadic), (high : Dyadic)⟩)
     | _ => (0, none)
 
+/-- Whether nothing is known of one of some coordinates. -/
+def isUnknown (coordinates : List Coordinate) : Bool := coordinates.any (·.2.isNone)
+
 /-- The texels of a grid of one, two or three dimensions for a coordinate. -/
 def select (filter : FilterMode) (modes : AddressMode × AddressMode × AddressMode) (size : Nat × Nat × Nat) (coordinates : List Coordinate) (offset : List Int) (level layer : Int) : Selection :=
   let sizes := [size.1, size.2.1, size.2.2]
@@ -91,12 +96,11 @@ def select (filter : FilterMode) (modes : AddressMode × AddressMode × AddressM
   let rows : List (List (Int × Dyadic) × List Int) := (coordinates.zip (sizes.zip modes)).zipIdx.map fun ((c, n, mode), i) =>
     let wrap := AddressMode.wrap mode n
     let r := rowOf filter n c.1 (c.2.getD (.point c.1)) (offset.getD i 0)
-    -- A coordinate that nobody knows can be next to any texel.
-    (r.picks.map fun (k, w) => (wrap k, w), if c.2.isNone then grid n else r.all wrap n)
+    (r.picks.map fun (k, w) => (wrap k, w), if c.2.isNone then [] else r.all wrap n)
   let start : Address := { level, layer }
   let picks : List Pick := rows.zipIdx.foldl (init := [⟨start, 1⟩]) fun (all : List Pick) (row, i) =>
     all.flatMap fun p => row.1.map fun (k, w) => ⟨p.address.set i k, p.weight * w⟩
-  { picks, others := rows.zipIdx.foldl (init := [start]) fun (all : List Address) (row, i) => all.flatMap fun a => row.2.map (a.set i) }
+  { picks, others := rows.zipIdx.foldl (init := [start]) (fun (all : List Address) (row, i) => all.flatMap fun a => row.2.map (a.set i)), isAnywhere := isUnknown coordinates }
 
 /-! ## Cubes -/
 
@@ -183,8 +187,7 @@ def selectOnCube (filter : FilterMode) (size : Nat) (direction : List Coordinate
   let (face, u, v) := (throughFaces (direction.map fun c => .point c.1)).headD default
   let (ru, rv) := rows (.point u.middle) (.point v.middle)
   let picks := ru.picks.flatMap fun (x, a) => rv.picks.map fun (y, b) => (on face x y, a * b)
-  let ranges : List (Nat × Interval × Interval) :=
-    if direction.any (·.2.isNone) then throughFaces (direction.map fun _ => .point 0) else throughFaces (direction.map fun c => c.2.getD (.point c.1))
+  let ranges : List (Nat × Interval × Interval) := if isUnknown direction then [] else throughFaces (direction.map fun c => c.2.getD (.point c.1))
   let others := ranges.flatMap fun (i, u, v) =>
     let (ru, rv) := rows u v
     (numbersFrom ru.low (ru.high - ru.low + 1).toNat).flatMap fun x => (numbersFrom rv.low (rv.high - rv.low + 1).toNat).filterMap (on i x)
@@ -192,7 +195,7 @@ def selectOnCube (filter : FilterMode) (size : Nat) (direction : List Coordinate
   let there := picks.filterMap fun (a, w) => a.map (·, w)
   let lost := (picks.map fun (a, w) => if a.isNone then w else 0).foldl (· + ·) 0
   let share := (quotient 64 lost ((max there.length 1 : Nat) : Dyadic)).middle
-  { picks := there.map fun (a, w) => ⟨a, w + share⟩, others := others.eraseDups }
+  { picks := there.map fun (a, w) => ⟨a, w + share⟩, others := others.eraseDups, isAnywhere := isUnknown direction }
 
 /-! ## Blending -/
 
@@ -202,10 +205,11 @@ private def number : Approx → Dyadic
   | .int n _ _ => (n : Dyadic)
   | _ => 0
 
-/-- What a selection gives, from the numbers that `read` has for each texel: the exact blend of those that are taken, with the bounds of all that can be selected. One texel alone is what it is. -/
-def Selection.blend (s : Selection) (count : Nat) (read : Address → List Approx) : List Approx :=
+/-- What a selection gives, from the numbers that `read` has for each texel, and those that any texel can have: the exact blend of those that are taken, with the bounds of all that can be selected. One texel
+alone is what it is. -/
+def Selection.blend (s : Selection) (count : Nat) (read : Address → List Approx) (anywhere : List Approx) : List Approx :=
   let part (all : List Approx) (i : Nat) : Approx := all.getD i (.any .f32)
-  let others := (s.others.filter fun a => !(s.picks.any (·.address = a))).map read
+  let others := (s.others.filter fun a => !(s.picks.any (·.address = a))).map read ++ if s.isAnywhere then [anywhere] else []
   match s.picks with
   | [p] =>
     let own := read p.address
@@ -288,10 +292,10 @@ def levels (mipmap : FilterMode) (count : Nat) (d : Detail) : List (Nat × Dyadi
 
 /-! ## The whole -/
 
-/-- Sample a texture at a coordinate. `read` is what each texel gives, `count` how many numbers that is, and `layer` the grid, or the cube. Without a level of detail it is mip level 0, whatever the limits
-of the sampler are. With a footprint of several samples the result is their mean. -/
-def run (t : Image) (s : SamplerState) (coordinates : List Coordinate) (layer : Int) (offset : List Int) (detail : Option Detail) (count : Nat) (read : Address → List Approx) (footprint : Footprint := {}) :
-    List Approx :=
+/-- Sample a texture at a coordinate. `read` is what each texel gives, `anywhere` what any texel can give, `count` how many numbers that is, and `layer` the grid, or the cube. Without a level of detail it is
+mip level 0, whatever the limits of the sampler are. With a footprint of several samples the result is their mean. -/
+def run (t : Image) (s : SamplerState) (coordinates : List Coordinate) (layer : Int) (offset : List Int) (detail : Option Detail) (count : Nat) (read : Address → List Approx) (anywhere : List Approx)
+    (footprint : Footprint := {}) : List Approx :=
   let held := detail.map (·.held s t.levels.size)
   let (own, all) := (held.map (levels s.mipmap t.levels.size)).getD ([(0, 1)], [0])
   -- “Specifies the sampling behavior when the sampled area is smaller than or equal to one texel.” “Specifies the sampling behavior when the sampled area is larger than one texel.” Whether that is
@@ -322,23 +326,25 @@ def run (t : Image) (s : SamplerState) (coordinates : List Coordinate) (layer : 
       | [] => picks.take 1
       | shares => shares
     -- Two filters select some texels twice, and one none.
-    others := if filters.length > 1 then others.eraseDups else others : Selection }.blend count read
+    others := if filters.length > 1 then others.eraseDups else others
+    isAnywhere := isUnknown coordinates : Selection }.blend count read anywhere
 
 /-- The four texels of a gather, in the order of the components of its result: “Find the four texels that would be used in a sampling operation with linear filtering, from mip level 0”, and “arranging scalars
 produced by the previous step into components according to the relative coordinates of the texels”: “x: (u_min, v_max)”, “y: (u_max, v_max)”, “z: (u_max, v_min)”, “w: (u_min, v_min)”. “The texels are
 adjacent, forming a square, when considering their texture space coordinates (u,v).” Each has the bounds of all texels that it can be. “Selected texels at the texture edge, cube face edge, or cube corners
-are handled as in ordinary texture sampling.” -/
-def gather (t : Image) (s : SamplerState) (coordinates : List Coordinate) (layer : Int) (offset : List Int) (read : Address → Approx) : List Approx :=
+are handled as in ordinary texture sampling.” `anywhere` is what any texel can give, for a coordinate of which nothing is known. -/
+def gather (t : Image) (s : SamplerState) (coordinates : List Coordinate) (layer : Int) (offset : List Int) (read : Address → Approx) (anywhere : Approx) : List Approx :=
   let type := t.layout.value.1
   let size := t.size 0
   let one (own : Option Address) (others : List Address) : Approx :=
     let first := (own.orElse fun _ => others.head?).elim (.any type) read
-    (others.filter (some · ≠ own)).foldl (fun x a => x.join type (read a)) first
+    let known := (others.filter (some · ≠ own)).foldl (fun x a => x.join type (read a)) first
+    if isUnknown coordinates then known.join type anywhere else known
   let corners {α : Type} (u v : α × α) : List (α × α) := [(u.1, v.2), (u.2, v.2), (u.2, v.1), (u.1, v.1)]
   if t.dimension = .cube then
     let (face, u, v) := (throughFaces (coordinates.map fun c => .point c.1)).headD default
     let all := (selectOnCube .linear size.1 coordinates 0 layer).others
-    let faces := if coordinates.any (·.2.isNone) then [] else throughFaces (coordinates.map fun c => c.2.getD (.point c.1))
+    let faces := if isUnknown coordinates then [] else throughFaces (coordinates.map fun c => c.2.getD (.point c.1))
     let rows := faces.map fun (_, u, v) => (rowOf .linear size.1 u.middle u 0, rowOf .linear size.1 v.middle v 0)
     let isSure : Bool := match rows with
       | [(ru, rv)] => ru.high - ru.low = 1 ∧ rv.high - rv.low = 1
@@ -353,7 +359,7 @@ def gather (t : Image) (s : SamplerState) (coordinates : List Coordinate) (layer
       let wrap := AddressMode.wrap mode n
       let first := ((r.picks.head?).map (·.1)).getD 0
       -- The lower of the two can be any but the last, and the higher any but the first.
-      let line (r : Row) : List Int := if c.2.isNone then grid n else r.all wrap n
+      let line (r : Row) : List Int := if c.2.isNone then [] else r.all wrap n
       ((wrap first, line { r with high := r.high - 1 }), (wrap (first + 1), line { r with low := r.low + 1 }))
     match rows with
     | [u, v] => (corners u v).map fun ((x, xs), (y, ys)) => one (some { x, y, layer }) (ys.flatMap fun y => xs.map fun x => { x, y, layer })

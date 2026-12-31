@@ -178,6 +178,8 @@ sampling locations.” “ddy: The y direction derivative vector used to compute
 def sample (name : String) (t : Image) (s : SamplerState) (types : List (Option Ty)) (coordinates : Value) (all : List Value) (gradients : Option (List Dyadic × List Dyadic)) : Value :=
   let a := sampledOf t types all
   let coordinates := Sampling.coordinatesOf coordinates
+  -- Where nothing is known of a coordinate, the bounds are those of any texel, on whatever layer.
+  let layers := if Sampling.isUnknown coordinates then a.layers.take 1 else a.layers
   let depth := isDepth types
   let isCompared := name = "textureSampleCompare" ∨ name = "textureSampleCompareLevel" ∨ name = "textureGatherCompare"
   -- “Each sampled texel is compared against the reference value using the comparison operator defined by the sampler_comparison, resulting in either a 0 or 1 value for each texel.”
@@ -191,11 +193,12 @@ def sample (name : String) (t : Image) (s : SamplerState) (types : List (Option 
       let depth := ((t.texel? address).bind fun texel => (t.layout.read texel).head?).getD (.any .f32)
       (t.swizzled [(s.compare.getD .always).test reference depth, .ofFloat 0, .ofFloat 0, .ofFloat 1]).take 1
     else (t.read? address).getD (List.replicate 4 (.any t.layout.value.1))
+  let anywhere : List Approx := if isCompared then [.float (.finite 0) (some ⟨0, 1⟩) none] else t.swizzled t.layout.extent
   if name.startsWith "textureGather" then
     -- “For non-depth textures, a zero-based component parameter specifies the channel to use.” “Yield scalar value v[component] when the texel value is v.” A format without the channel has 0 or 1 there.
     let component := if depth ∨ isCompared then 0 else ((a.rest.getLast?.map fun v => (integerOf v).1).getD 0).toNat
     let type := if isCompared then Scalar.f32 else t.layout.value.1
-    .vec type (overLayers type a.layers fun layer => Sampling.gather t s coordinates layer a.offset fun address => (read address).getD component (.any type))
+    .vec type (overLayers type layers fun layer => Sampling.gather t s coordinates layer a.offset (fun address => (read address).getD component (.any type)) (anywhere.getD component (.any type)))
   else
     let ofDerivatives (dx dy : List Dyadic) (bias : Dyadic) : Sampling.Detail × Sampling.Footprint :=
       Sampling.Footprint.ofDerivatives (sizesOf t) dx dy (if t.dimension = .cube then 1 else max s.mostAnisotropy 1) bias
@@ -214,7 +217,7 @@ def sample (name : String) (t : Image) (s : SamplerState) (types : List (Option 
           (some d, f)
         | none => (none, {})
     let count := if isCompared ∨ depth then 1 else 4
-    let result := overLayers .f32 a.layers fun layer => Sampling.run t s coordinates layer a.offset detail count read footprint
+    let result := overLayers .f32 layers fun layer => Sampling.run t s coordinates layer a.offset detail count read anywhere footprint
     -- “Filtering should behave as usual, however it may be computed with lower precision or not mix results at all.” (WebGPU §7.1.1) What texels give 0 or 1 have a blend between them.
     ofResult .f32 (isCompared || depth) result
 
@@ -226,8 +229,8 @@ def sampleBaseClampToEdge (t : Image) (s : SamplerState) (coordinates : Value) :
   let clamped := ((Sampling.coordinatesOf coordinates).zip [w, h]).map fun (c, n) =>
     let half := quotient 64 (twoTo (-1)) (n : Dyadic)
     let of (x : Dyadic) : Dyadic := greatest half.middle (least (1 - half.middle) x)
-    (of c.1, some ((c.2.getD ⟨0, 1⟩).rising of))
-  .vec .f32 (Sampling.run t { s with addressModes := (.clampToEdge, .clampToEdge, .clampToEdge) } clamped 0 [] none 4 fun a => (t.read? a).getD (List.replicate 4 (.any .f32)))
+    (of c.1, c.2.map (·.rising of))
+  .vec .f32 (Sampling.run t { s with addressModes := (.clampToEdge, .clampToEdge, .clampToEdge) } clamped 0 [] none 4 (fun a => (t.read? a).getD (List.replicate 4 (.any .f32))) (t.swizzled t.layout.extent))
 
 /-- Which functions need the coordinates of the other invocations of a quad: “Partial derivatives of the fragment coordinate are computed implicitly as part of operation of the following built-in functions:
 textureSample, textureSampleBias, and textureSampleCompare.” (§15.6.2) “For these, the derivatives help determine the mip levels of texels to be sampled, or in the case of textureSampleCompare, sampled and

@@ -153,7 +153,8 @@ pub fn show(case: &str) -> Result<()> {
     let root = Path::new(".");
     let versions = versions::Versions::load(root)?;
     let set = versions.set(versions::DEFAULT_SET)?;
-    let kit = Kit::new(|input| set.directory(input))?;
+    // Node takes a path that does not begin with `/` from where its module is.
+    let kit = Kit::new(|input| Ok(set.directory(input)?.canonicalize()?))?;
     let mut node = kit.take();
     let path = root.join(".lake/build/bin/lean-web-shaders");
     let mut lean = Worker::new(Program { path, args: Vec::new() }, LIMITS);
