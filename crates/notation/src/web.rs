@@ -97,6 +97,7 @@ use crate::print;
 use crate::program::{self, Files, Target};
 use crate::read::{self, Language, Own};
 use crate::realm;
+use crate::suffixes;
 use crate::term::{BEFORE, Line, SEVERAL, Term, UNTRANSCRIBED, untranscribed};
 use crate::texts::Read;
 use crate::trace::Cost;
@@ -4088,6 +4089,10 @@ fn lean_of(
     }
     if let Some(indexes) = web.indexes(&library.versions)? {
         files.insert("Indexes.lean".to_string(), indexes);
+    }
+    if web.name == suffixes::TEXT {
+        let directory = library.versions.directory(suffixes::LIST)?;
+        files.insert("Suffixes.lean".to_string(), suffixes::module(&directory, &web.edition().namespace)?);
     }
     if let Some(module) = declared::module(web, &web.edition().namespace, states)? {
         files.insert("Declared.lean".to_string(), module);

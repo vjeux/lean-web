@@ -3,8 +3,5 @@
 # operation stops and names it. `notation web lists` writes this list, and `gen --check` compares it.
 
 [operations]
-NewUniqueInternalValue: OriginOfAFileURL, OriginOfURL
-PublicSuffixByTheList: PublicSuffix
-RegistrableDomainByTheList: RegistrableDomain
 ResolveABlobURL: URLParser
 SerializationOfAnOrigin: get URL.origin

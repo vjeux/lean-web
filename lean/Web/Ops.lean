@@ -2,6 +2,7 @@ import Ecma.Machine.Eval
 import Web.Assembly.Ops
 import Web.Domains
 import Web.State
+import Web.Suffixes
 
 /-!
 # The operations of the host of a page
@@ -459,6 +460,14 @@ def unicodeToASCII (domain : M.Str) (flags : Unicode.Idna.Flags) : Op M (State M
 which is all that its caller asks. -/
 def unicodeToUnicode (domain : M.Str) (flags : Unicode.Idna.Flags) : Op M (State M) := fun _ σ s => .value (domainOrFailure (Domains.toUnicode flags (M.strUnits domain))) σ s
 
+/-- `PublicSuffixByTheList ( host )`: “the public suffix determined by running the Public Suffix List algorithm with _host_ as domain” (URL §3.2, `Web.Suffixes`). -/
+def publicSuffixByTheList (host : M.Str) : Op M (State M) := fun _ σ s => .value (.str (M.strOfUnits (Suffixes.publicSuffix (M.strUnits host)))) σ s
+
+/-- `RegistrableDomainByTheList ( host )`: “the registrable domain determined by running the Public Suffix List algorithm with _host_ as domain” (URL §3.2). The steps ask for it only of a host that has a
+label in front of its public suffix; for one that has none it is null, which they never see. -/
+def registrableDomainByTheList (host : M.Str) : Op M (State M) := fun _ σ s =>
+  .value ((Suffixes.registrableDomain (M.strUnits host)).elim .null fun d => .str (M.strOfUnits d)) σ s
+
 /-! ## The page -/
 
 mutual
@@ -525,6 +534,10 @@ def noArgs : List (Name × Op M (State M)) :=
    (n%"ThePageToOpen", thePageToOpen), (n%"#registersForCleanup", registersForCleanup), (n%"#currentTime", currentTime),
    (n%"#currentTimeInNanoseconds", currentTimeInNanoseconds), (n%"#random", random), (n%"CollectGarbageBetweenTasks", collectGarbageBetweenTasks)]
 
+/-- `WaitUntilSomebodyMakesItTrue ( condition )`: “wait until” a condition that steps in parallel make true, when it does not hold yet (Encoding §3, read: “wait until its size is at least 1”; Fetch §2.2.6). That
+needs steps that run beside the ones that wait, which a page here does not have yet (spec 014 FR12): the run stops and says so. -/
+def waitUntilSomebodyMakesItTrue : Op M (State M) := Op.unsupported n%"steps that wait for others that run beside them"
+
 /-- The operations with one argument. -/
 def oneArg (a : Value M) : List (Name × Op M (State M)) :=
   [(n%"#hostReferences", hostReferences a), (n%"#garbageToTake", garbageToTake a),
@@ -534,7 +547,10 @@ def oneArg (a : Value M) : List (Name × Op M (State M)) :=
    (n%"KeepTheDocument", match a with | .obj o => keepTheDocument o | _ => wrong n%"KeepTheDocument" n%"not an object"),
    (n%"TakeTheFirstRunnableTask", match a with
       | .enum source => takeTheFirstRunnableTask source
-      | _ => wrong n%"TakeTheFirstRunnableTask" n%"not a task queue")]
+      | _ => wrong n%"TakeTheFirstRunnableTask" n%"not a task queue"),
+   (n%"WaitUntilSomebodyMakesItTrue", waitUntilSomebodyMakesItTrue),
+   (n%"PublicSuffixByTheList", match a with | .str host => publicSuffixByTheList host | _ => wrong n%"PublicSuffixByTheList" n%"not a String"),
+   (n%"RegistrableDomainByTheList", match a with | .str host => registrableDomainByTheList host | _ => wrong n%"RegistrableDomainByTheList" n%"not a String")]
 
 /-- The operations of a page, by their names and arguments. -/
 def own (alg : AlgId) (args : List (Value M)) : Option (Op M (State M)) :=

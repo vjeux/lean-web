@@ -71,6 +71,7 @@ mod read;
 mod realm;
 mod said;
 mod spec;
+mod suffixes;
 mod term;
 mod terms;
 mod texts;

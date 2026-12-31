@@ -7,6 +7,13 @@ namespace Web.Gen.Encoding.R202612
 
 open Ecma Ecma.Notation
 
+def «WaitUntilSomebodyMakesItTrue» : Alg :=
+  { id := n%"WaitUntilSomebodyMakesItTrue",
+    clause := n%"concept-stream-read",
+    params := [{ name := n%"condition" }],
+    quantities := true,
+    body := .hostDefined }
+
 def «NameOfAnEncoding» : Alg :=
   { id := n%"NameOfAnEncoding",
     clause := n%"name",

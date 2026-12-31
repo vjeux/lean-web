@@ -325,3 +325,6 @@ utf-8-percent-encode: operation UTF8PercentEncodeAScalarValue(scalarValue, perce
 [host]
 domain-parser-toascii: host operation UnicodeToASCII(domain, checkHyphens, checkBidi, checkJoiners, useSTD3ASCIIRules, transitionalProcessing, verifyDnsLength, ignoreInvalidPunycode)
 concept-domain-to-unicode: host operation UnicodeToUnicode(domain, checkHyphens, checkBidi, checkJoiners, useSTD3ASCIIRules, transitionalProcessing, ignoreInvalidPunycode)
+host-public-suffix: host operation PublicSuffixByTheList(host)
+host-registrable-domain: host operation RegistrableDomainByTheList(host)
+concept-url-origin: host operation NewUniqueInternalValue()

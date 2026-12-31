@@ -11,6 +11,9 @@ These substeps mutate the subpaths in _path_ in vivo.
 # global object” is ECMA-262's.
 
 [definitions]
+secure-context: condition IsASecureContext(environment)
+incumbent-settings-object: operation TheIncumbentSettingsObject()
+integration-with-idl: operation PerformASecurityCheck(platformObject, identifier, type): normal(~unused~) | throw
 concept-realm-settings-object: field HostDefined
 concept-realm-global: field GlobalObject
 concept-settings-object-global: operation GlobalObjectOf(settingsObject)

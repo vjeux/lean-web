@@ -95,24 +95,25 @@ def algs : NameMap Alg :=
             (.node n%"EncodingWithTheLabel" «EncodingWithTheLabel»
               (.node n%"XUserDefinedEncoder" «XUserDefinedEncoder» .leaf .leaf) .leaf)
             (.node n%"UTF8DecodeWithoutBOM" «UTF8DecodeWithoutBOM» .leaf .leaf))))
-      (.node n%"IndexGb18030RangesPointer" «IndexGb18030RangesPointer»
-        (.node n%"CreateAUint8ArrayObject" «CreateAUint8ArrayObject»
+      (.node n%"LastRangeUpToTheCodePoint" «LastRangeUpToTheCodePoint»
+        (.node n%"LastRangeUpToThePointer" «LastRangeUpToThePointer»
           (.node n%"EncodeAndEnqueueAChunk" «EncodeAndEnqueueAChunk»
             (.node n%"DecodeAndEnqueueAChunk" «DecodeAndEnqueueAChunk»
               (.node n%"new TextEncoderStream" «new TextEncoderStream» .leaf .leaf) .leaf)
-            (.node n%"TextEncoder.encodeInto" «TextEncoder.encodeInto» .leaf .leaf))
-          (.node n%"AnInstanceOfTheDecoderOf" «AnInstanceOfTheDecoderOf»
-            (.node n%"SetUpATextDecoderStream" «SetUpATextDecoderStream»
-              (.node n%"LastRangeUpToThePointer" «LastRangeUpToThePointer» .leaf .leaf) .leaf)
-            (.node n%"AnInstanceOfTheEncoderOf" «AnInstanceOfTheEncoderOf» .leaf .leaf)))
-        (.node n%"get TextDecoderCommon.fatal" «get TextDecoderCommon.fatal»
-          (.node n%"UTF8DecodeWithoutBOMOrFail" «UTF8DecodeWithoutBOMOrFail»
-            (.node n%"ScalarValueFromSurrogates" «ScalarValueFromSurrogates»
-              (.node n%"LastRangeUpToTheCodePoint" «LastRangeUpToTheCodePoint» .leaf .leaf) .leaf)
-            (.node n%"IndexGb18030RangesCodePoint" «IndexGb18030RangesCodePoint» .leaf .leaf))
+            (.node n%"CreateAUint8ArrayObject" «CreateAUint8ArrayObject»
+              (.node n%"TextEncoder.encodeInto" «TextEncoder.encodeInto» .leaf .leaf) .leaf))
+          (.node n%"AnInstanceOfTheEncoderOf" «AnInstanceOfTheEncoderOf»
+            (.node n%"AnInstanceOfTheDecoderOf" «AnInstanceOfTheDecoderOf»
+              (.node n%"SetUpATextDecoderStream" «SetUpATextDecoderStream» .leaf .leaf) .leaf)
+            (.node n%"IndexGb18030RangesPointer" «IndexGb18030RangesPointer» .leaf .leaf)))
+        (.node n%"ConvertCodeUnitToScalarValue" «ConvertCodeUnitToScalarValue»
+          (.node n%"IndexGb18030RangesCodePoint" «IndexGb18030RangesCodePoint»
+            (.node n%"UTF8DecodeWithoutBOMOrFail" «UTF8DecodeWithoutBOMOrFail»
+              (.node n%"ScalarValueFromSurrogates" «ScalarValueFromSurrogates» .leaf .leaf) .leaf)
+            (.node n%"get TextDecoderCommon.fatal" «get TextDecoderCommon.fatal» .leaf .leaf))
           (.node n%"get TextEncoderCommon.encoding" «get TextEncoderCommon.encoding»
             (.node n%"get TextDecoderCommon.encoding" «get TextDecoderCommon.encoding»
-              (.node n%"ConvertCodeUnitToScalarValue" «ConvertCodeUnitToScalarValue» .leaf .leaf)
+              (.node n%"WaitUntilSomebodyMakesItTrue" «WaitUntilSomebodyMakesItTrue» .leaf .leaf)
               .leaf)
             (.node n%"get TextDecoderCommon.ignoreBOM" «get TextDecoderCommon.ignoreBOM» .leaf .leaf)))))
 

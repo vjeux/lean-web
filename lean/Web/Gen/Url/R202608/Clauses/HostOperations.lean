@@ -36,4 +36,24 @@ def «UnicodeToUnicode» : Alg :=
     quantities := true,
     body := .hostDefined }
 
+def «PublicSuffixByTheList» : Alg :=
+  { id := n%"PublicSuffixByTheList",
+    clause := n%"host-public-suffix",
+    params := [{ name := n%"host" }],
+    quantities := true,
+    body := .hostDefined }
+
+def «RegistrableDomainByTheList» : Alg :=
+  { id := n%"RegistrableDomainByTheList",
+    clause := n%"host-registrable-domain",
+    params := [{ name := n%"host" }],
+    quantities := true,
+    body := .hostDefined }
+
+def «NewUniqueInternalValue» : Alg :=
+  { id := n%"NewUniqueInternalValue",
+    clause := n%"concept-url-origin",
+    quantities := true,
+    body := .hostDefined }
+
 end Web.Gen.Url.R202608

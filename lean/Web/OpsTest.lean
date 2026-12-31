@@ -53,7 +53,7 @@ def operations : List (Name × List (Value M)) :=
    (n%"LogAnError", [.enum n%"exception", .undefined, s]), (n%"ThePageToOpen", []), (n%"KeepTheDocument", [.obj 0]),
    (n%"UnicodeToASCII", [s, b, b, b, b, b, b, b]), (n%"UnicodeToUnicode", [s, b, b, b, b, b, b]), (n%"#currentTime", []), (n%"#currentTimeInNanoseconds", []),
    (n%"#random", []), (n%"#registersForCleanup", []), (n%"CollectGarbageBetweenTasks", []), (n%"BytesOf", [.text (M.strOfUnits [0x61])]),
-   (n%"ByteSequenceOf", [.list 0]),
+   (n%"ByteSequenceOf", [.list 0]), (n%"WaitUntilSomebodyMakesItTrue", [.undefined]), (n%"PublicSuffixByTheList", [s]), (n%"RegistrableDomainByTheList", [s]),
    (n%"#hostReferences", [b]), (n%"#garbageToTake", [.list 0])]
 
 /-- Each is there by its name, and with another number of arguments it is not. -/

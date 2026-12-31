@@ -130,6 +130,7 @@ x-user-defined-encoder: operation XUserDefinedEncoder(coder, unused, codePoint)
 # (`lean/Web/Indexes.lean`).
 
 [host]
+concept-stream-read: host operation WaitUntilSomebodyMakesItTrue(condition)
 name: host operation NameOfAnEncoding(encoding)
 names-and-labels: host operation EncodingWithTheLabel(label)
 index-code-point: host operation IndexCodePoint(pointer, index)

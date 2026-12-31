@@ -50,12 +50,14 @@ impl Generator {
 const GENERATORS: &[(&str, &[&str], bool, &[&str])] = &[
     ("unicode", &["lean/EcmaEngine/Gen/Unicode/"], false, &["unicode"]),
     // ECMA-262 and the texts of the web are in `spec-data/`. The grammar of Web IDL is taken from its page, and the names, labels and indexes of the Encoding Standard from its page and the
-    // files beside it. ECMA-262's own text says which operations a text that came after it can name. Of a text whose words must not be here it writes nothing where that is not.
+    // files beside it, the rules of the Public Suffix List from its file for the URL Standard. ECMA-262's own text says which operations a text that came after it can name. Of a text whose words must not
+    // be here it writes nothing where that is not.
     (
         "notation",
         &["lean/Ecma/Gen/", "lean/Web/Gen/", "lean/Intl/Gen/"],
         true,
         &[
+            "public-suffix-list",
             "ecma262",
             "ecma262-draft",
             "ecma402",
@@ -1300,6 +1302,7 @@ mod tests {
                 "ecma404",
                 "encoding",
                 "node-source",
+                "public-suffix-list",
                 "tc39-await-dictionary",
                 "tc39-defer-import-eval",
                 "tc39-error-capturestacktrace",

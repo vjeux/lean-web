@@ -35,6 +35,8 @@ What the algorithms call and no standard gives steps for. A name with `#` is cal
 | `LogARequest ( destination, initiatorType, method, url )`, `LogAnError ( kind, thrown, string )` | what the outside sees |
 | `KeepTheCause ( x )`, `EnterTheCause ( x )`, `LeaveTheCause ( )`, `EnterTheCauses ( list )` | causes, which nothing calls before spec 006 M5 (spec 014 FR20) |
 | `UnsafeSharedCurrentTime ( )`, `NewUniqueInternalValue ( )`, `UnicodeToASCII ( … )` | values |
+| `PublicSuffixByTheList ( host )`, `RegistrableDomainByTheList ( host )` | the algorithm of the Public Suffix List, with its rules as they are pinned (`lean/Web/Suffixes.lean`) |
+| `WaitUntilSomebodyMakesItTrue ( condition )` | a wait for a condition that other steps make true: it stops the run until steps can run beside each other (spec 014 FR12) |
 | `ThePageToOpen ( )` | the page: a Record with its [[URL]] and its [[children]], the tree that its HTML has. An element has [[name]], [[attributes]] and [[children]], text has [[text]], and a doctype has [[doctype]] (its name), [[public ID]], [[system ID]] and [[force-quirks flag]] |
 | `KeepTheDocument ( document )` | the document of the page, once it is there |
 | `CollectGarbageBetweenTasks ( )` | goes through `#collectGarbage`, for whose call the notation has no words |
