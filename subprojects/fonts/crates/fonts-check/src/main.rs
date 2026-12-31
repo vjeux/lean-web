@@ -18,6 +18,7 @@ mod marks;
 mod shaping;
 mod structures;
 mod tables;
+mod woff;
 
 use std::process::ExitCode;
 
@@ -47,5 +48,7 @@ fn suites() -> ExitCode {
         &structures::Values,
         &tables::Tables,
         &shaping::Shaping,
+        &woff::ONE,
+        &woff::TWO,
     ])
 }

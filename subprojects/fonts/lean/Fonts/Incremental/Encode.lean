@@ -107,11 +107,11 @@ def rules : List Rule := [
 def areNew (compatibilityIds : List Nat) : Bool := isDistinct compatibilityIds
 
 /-- The font of a file, out of WOFF or WOFF2 if it is in one: "the compressed font needs to be decoded before attempting to extend it" (§5.1). -/
-def unpacked (file : ByteArray) : Read ByteArray := do
+def unpacked (file : ByteArray) (takesAnyPadding : Bool := false) : Read ByteArray := do
   let b := Bytes.ofFile file
   let signature ← b.u32 0
   if signature = Woff.One.signature then return (← Woff.One.unpack file).font
-  else if signature = Woff.Two.signature then return (← Woff.Two.unpack file).font
+  else if signature = Woff.Two.signature then return (← Woff.Two.unpack file (takesAnyPadding := takesAnyPadding)).font
   else return file
 
 /-- Whether a font may go through a compressed format: "The bytes of each table are unmodified by the process of encoding then decoding the font" (§5.1). -/

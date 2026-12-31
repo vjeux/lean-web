@@ -31,9 +31,11 @@ structure Block where
   length : Nat
 deriving Repr, DecidableEq, Inhabited
 
-/-- Whether the bytes from one place to another are only what fills up a block: at most three null bytes, up to a multiple of four. -/
-def isPadding (b : Bytes) (from_ to : Nat) : Read Bool := do
+/-- Whether the bytes from one place to another are only what fills up a block: at most three null bytes, up to a multiple of four. The decoder that all browsers
+have for WOFF 2.0 looks at none of them (`docs/disagreements.md`); `takesAny` is for that. -/
+def isPadding (b : Bytes) (from_ to : Nat) (takesAny : Bool := false) : Read Bool := do
   if to < from_ ∨ to > round4 from_ then return false
+  if takesAny then return true
   (List.range' from_ (to - from_)).allM fun k => return (← b.u8 k) = 0
 
 /-- Whether a block comes before another one, or could: of two at one place the shorter one is first, since an empty table is where the next one begins. -/
@@ -42,15 +44,15 @@ def Block.isBefore (a b : Block) : Bool := a.offset < b.offset || (a.offset = b.
 /-- The blocks of a file in their order: each begins at the next multiple of four behind the one before, with nothing but null bytes between, and nothing is
 behind the last one but what fills it up. So no two overlap, none goes beyond the end of the file, and there is no data that nobody names (WOFF 1.0 §3 and §5;
 WOFF 2.0 §3). Private data end where the file ends, without anything behind them: then `endsWithFile` is set (WOFF 1.0 §8, WOFF 2.0 §7). -/
-def mustFollow (b : Bytes) (start : Nat) (blocks : List Block) (endsWithFile : Bool := false) : Read Unit := do
+def mustFollow (b : Bytes) (start : Nat) (blocks : List Block) (endsWithFile : Bool := false) (takesAny : Bool := false) : Read Unit := do
   let mut last := start
   for one in blocks do
     if one.offset ≠ round4 last then throw "blocks of a font file with a gap between them, or over each other"
-    unless ← isPadding b last one.offset do throw "bytes between the blocks of a font file"
+    unless ← isPadding b last one.offset takesAny do throw "bytes between the blocks of a font file"
     if one.offset + one.length > b.size then throw "a block beyond the end of the file"
     last := one.offset + one.length
   if endsWithFile && last ≠ b.size then throw "bytes behind the private data of a font file"
-  unless ← isPadding b last b.size do throw "bytes behind the last block of a font file"
+  unless ← isPadding b last b.size takesAny do throw "bytes behind the last block of a font file"
 
 /-- The metadata and the private data, as both headers have them. -/
 structure Extras where

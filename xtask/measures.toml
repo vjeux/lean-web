@@ -464,7 +464,7 @@ lean = ["Web"]
 lean = ["Fonts.Woff.One", "Fonts.Woff.Wire", "Fonts.Woff.Metadata", "Fonts.Woff.Xml"]
 
 [woff.suites]
-"fonts/woff" = "622 fonts of the W3C's suite for WOFF 1.0 at c509acda: 303 of `Format`, 295 of `UserAgent` and 24 of `AuthoringTool`"
+"fonts/woff" = "618 fonts of the W3C's suite for WOFF 1.0 at c509acda: 303 of `Format`, 291 of `UserAgent` and 24 of `AuthoringTool`"
 
 [woff.comparisons]
 "fonts/woff" = "fonts of the corpus in files that a program writes and then changes by a byte, in OTS, which Chromium and Firefox read them with"
@@ -473,7 +473,7 @@ lean = ["Fonts.Woff.One", "Fonts.Woff.Wire", "Fonts.Woff.Metadata", "Fonts.Woff.
 lean = ["Fonts.Woff.Two", "Fonts.Woff.Wire", "Fonts.Woff.Metadata", "Fonts.Woff.Xml"]
 
 [woff2.suites]
-"fonts/woff2" = "487 fonts of the W3C's suite for WOFF 2.0, whose generators are at c509acda and whose files at 1fd8cd58: 296 of `Format`, 167 of `Decoder` and 24 of `AuthoringTool`"
+"fonts/woff2" = "483 fonts of the W3C's suite for WOFF 2.0, whose files are at 1fd8cd58: 296 of `Format`, 163 of `Decoder` and 24 of `AuthoringTool`"
 "wpt/css/WOFF2" = "599 pages of WPT's `css/WOFF2` with 299 fonts"
 
 [woff2.comparisons]

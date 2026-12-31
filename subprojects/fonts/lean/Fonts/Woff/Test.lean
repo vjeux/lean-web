@@ -81,6 +81,19 @@ def ends_of_files : Bool :=
 
 #guard ends_of_files
 
+/-- spec 064 FR12: the bytes that fill up a block are null ones, and a file with another one is refused, unless whoever reads it does as the decoder of the browsers does; more than three are too many for that one, too. -/
+def blocks_that_are_filled_up : Bool :=
+  let file := (Two.pack brotliOf triangles).toOption.getD .empty
+  -- the metadata fill the file up to a number that is no multiple of four, or one byte does
+  let short := if file.size % 4 = 0 then (Two.pack brotliOf triangles (some ⟨#[1, 2, 3]⟩)).toOption.getD .empty else file
+  let with_ (bytes : List UInt8) : ByteArray := sized (short ++ ⟨bytes.toArray⟩)
+  let rest := round4 short.size - short.size
+  let reads (file : ByteArray) (takesAny : Bool) : Bool := (Two.unpack file (takesAnyPadding := takesAny)).toOption.isSome
+  0 < rest && [false, true].all (reads (with_ (List.replicate rest 0)) ·) && !reads (with_ (List.replicate rest 7)) false && reads (with_ (List.replicate rest 7)) true &&
+  !reads (with_ (List.replicate (rest + 1) 7)) true
+
+#guard blocks_that_are_filled_up
+
 /-- The tables of the small font, and where one of them is. -/
 def tables : List Table := match Font.ofFile triangles with
   | .error _ => []

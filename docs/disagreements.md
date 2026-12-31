@@ -363,6 +363,22 @@ What HarfBuzz 15.2.0 does otherwise than OpenType 1.9.1 and Microsoft's pages ab
 | – | `kern` counts in every font whose `GPOS` has no kerning (`recom#kern-table:2`), and changes the space behind the first glyph | only in the standard model, Arabic, Syriac, Hebrew, Thaana and Hangul, half on each of the two glyphs. In a vertical line its values count upwards, so one below 0 moves two glyphs apart, and one above 0 closer together (`kern#format-0` has it the other way round) | `usesKern`, `splitsKerning`, `kernsUpwards`: `in-house/per-script-kern-fallback/14`, `in-house/fallback-positioning/4`, `kerning_of_a_vertical_line` |
 | – | A vertical line has the advances of `vmtx`, and the glyphs their places by `VORG` or their top side bearings (`vorg#`) | A glyph stands half of its width to the left. In a font without `vmtx` each has the height from the ascender to the descender, and stands in the middle of it | `hasVerticalOrigins`: `in-house/kern-vertical/1` |
 
+## WOFF 1.0 and 2.0
+
+What the W3C's own test suites ask for otherwise than the two texts say, of 1,101 files (`fonts/woff`, `fonts/woff2`).
+
+| Case | What the text says | What the suites say | Not yet here |
+|---|---|---|---|
+| `woff/item-without-a-name` | An item of an extension without a name or without a value "is invalid and SHOULD be ignored" (WOFF 1.0 §7, WOFF 2.0 §6), so what else the metadata says stays | All of the metadata is invalid, and nothing of it is shown: `metadata-schema-extension-028` and `-029` of `Format`, in both versions, and `metadatadisplay-schema-extension-028` and `-029` of `UserAgent` | |
+| `woff/zeros-behind-the-metadata` | "There SHOULD be no additional padding after the end" of metadata that ends a file (WOFF 1.0 §7, WOFF 2.0 §6), and up to three null bytes are no reason to refuse one | The file isn't valid: `blocks-metadata-padding-001` of `Format`, in both versions. The suites are for tools here, and no browser refuses it: `UserAgent` has no such case | |
+| `woff2/loca-before-glyf` | "The loca table MUST follow the glyf table in the table directory" (WOFF 2.0 §5.5) | `directory-table-order-002` is called "An invalid WOFF2 font with loca before glyf in the table directory", and its line says that it is valid. The same file is `validation-off-012` of `Decoder`, among those whose font has to be a good one | |
+
+And what the decoder of the browsers does, Google's `woff2`, which Chromium, Firefox and WebKit have:
+
+| Case | What the text says | Google's `woff2` 116d85ce | Not yet here |
+|---|---|---|---|
+| `woff2/a-byte-behind-the-last-block` | Up to three null bytes fill up a block, and with any others behind it a file MUST be rejected (WOFF 2.0 §3, §4.1) | counts these bytes and doesn't look at them (`ReadWOFF2Header` of `src/woff2_dec.cc`), so it takes both incremental fonts of fontations' tests, which end with another byte. `Woff.Two.unpack` does so with `takesAnyPadding` | |
+
 ## CFF and Type 2 charstrings
 
 What the same three do otherwise than Adobe's Technical Notes #5176 and #5177 say, seen in the same way.

@@ -1,0 +1,29 @@
+# fonts/woff with the version set `latest`: the slices that run, and every run in them that does not
+# pass, or not while a landing waits (spec 004 FR4, FR5, FR10), under what it says.
+# `cargo xtask conformance fonts/woff --update` writes this file from a run with the cycle's budget;
+# a commit that adds runs says why in its message.
+#
+# <status>: <why>
+# <status> (<what explains it>): <why>
+#   <test> [<modes>], or only the name of a case that has none
+#   <directory>/ (<all its runs> runs)
+#
+# What explains a run is a page of this repository, a requirement, or `after <version>` for a test
+# of what came after that version (spec 004 FR16). It is written by hand, and stays as long as the
+# run says the same.
+
+run AuthoringTool
+run Format
+run UserAgent
+run profiles
+
+fail (docs/disagreements.md, woff/item-without-a-name): the file is taken
+  Format/metadata-schema-extension-028
+  Format/metadata-schema-extension-029
+
+fail (docs/disagreements.md, woff/zeros-behind-the-metadata): the file is taken
+  Format/blocks-metadata-padding-001
+
+fail (docs/disagreements.md, woff/item-without-a-name): the metadata is `Display`, and has to be `Reject`
+  UserAgent/metadatadisplay-schema-extension-028
+  UserAgent/metadatadisplay-schema-extension-029

@@ -1,5 +1,6 @@
 import Fonts.Run.Fitted
 import Fonts.Run.Glyphs
+import Fonts.Run.Packed
 import Fonts.Run.Shaping
 import Fonts.Run.Structures
 import Fonts.Run.Tables
@@ -51,6 +52,19 @@ def answer (request : Json) : Except String (IO Json) := do
         | .ok answer => return answer
         | .error why => throw (.userError why)
   let asks (name : String) : Bool := (request.field? name).isSome
+  if asks "unpacked" || asks "packed" then
+    let own? := (request.field? "file").bind Json.hex?
+    let path? := match request.field? "of" with
+      | some (.str path) => some path
+      | _ => none
+    if own?.isNone && path?.isNone then throw "the request is about a file"
+    return do
+      let file ← match own?, path? with
+        | some file, _ => pure file
+        | none, path? => IO.FS.readBinFile (path?.getD "")
+      match packedOf file request with
+      | .ok answer => return answer
+      | .error why => throw (.userError why)
   if ["rules", "metrics", "characters", "merged", "glyphs", "fit"].any asks then
     let some (.str path) := request.field? "of" | throw "the request is about a font"
     return do

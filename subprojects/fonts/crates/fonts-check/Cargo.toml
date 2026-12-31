@@ -54,3 +54,12 @@ seconds = 30
 runner = "lean-web-fonts"
 inputs = ["harfbuzz"]
 seconds = 60
+
+# The W3C's suites for WOFF 1.0 and 2.0: files that are right and wrong, what browsers show, and what tools make.
+[package.metadata.suites.woff]
+runner = "lean-web-fonts"
+inputs = ["woff-tests"]
+
+[package.metadata.suites.woff2]
+runner = "lean-web-fonts"
+inputs = ["woff2-tests"]

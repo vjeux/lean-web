@@ -9721,6 +9721,18 @@ files = { "spec.html" = "https://www.w3.org/TR/2012/REC-WOFF-20121213/", "errata
 hash = "sha256:252964cf36b2f254a35f582272e913a63249ece8d791859897c0914cb6a25b6e"
 license = "W3C Document License"
 
+[woff-tests]
+title = "The W3C's test suites for WOFF 1.0: files, what browsers show, and what tools make"
+used-by = ["conformance fonts/woff"]
+latest = { head = "https://github.com/w3c/woff", branch = "main" }
+
+[woff-tests.versions.2024-08-06]
+git = "https://github.com/w3c/woff"
+commit = "c509acda9b5e4b976b1f07d268c47b67e1430047"
+paths = ["LICENSE.md", "woff1/tests/AuthoringTool", "woff1/tests/Format", "woff1/tests/UserAgent"]
+hash = "sha256:8b80990fd09cfd3d29e5366908a2176a5d0f08d9f38eea832768231d4374aaf2"
+license = "W3C Software and Document License (LICENSE.md)"
+
 [woff2]
 title = "WOFF File Format 2.0"
 used-by = ["coverage"]
@@ -9730,6 +9742,18 @@ latest = { page = "https://www.w3.org/standards/history/WOFF2/", pattern = "-WOF
 files = { "spec.html" = "https://www.w3.org/TR/2024/REC-WOFF2-20240808/" }
 hash = "sha256:e39779aa3cf35c329e924bfed138c0fd19c00116215e44ca872a83a8d1d7f56a"
 license = "W3C Software and Document License"
+
+[woff2-tests]
+title = "The W3C's test suites for WOFF 2.0: files, what decoders make of them, and what tools make"
+used-by = ["conformance fonts/woff2"]
+latest = { head = "https://github.com/w3c/woff2-compiled-tests", branch = "main" }
+
+[woff2-tests.versions.2019-03-07]
+git = "https://github.com/w3c/woff2-compiled-tests"
+commit = "1fd8cd583645618f4df36c65a297479840ad5510"
+paths = ["AuthoringTool", "Decoder", "Format", "README.md"]
+hash = "sha256:ac6f83d5634c0f1647e12441519f6b501b146540ec8a2cd5dcdef0629fb11c63"
+license = "W3C Software and Document License (that of w3c/woff, which its README names)"
 
 [ift]
 title = "Incremental Font Transfer"

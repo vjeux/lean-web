@@ -454,15 +454,15 @@ structure Unpacked where
   private? : Option ByteArray := none
 deriving Inhabited
 
-/-- The font in a WOFF2 file (§3 to §7). -/
-def unpack (file : ByteArray) (mostBytes : Nat := 0x7FFFFFFF) : Read Unpacked := do
+/-- The font in a WOFF2 file (§3 to §7). With `takesAnyPadding` the bytes that fill up a block can be any, as for the decoder of the browsers. -/
+def unpack (file : ByteArray) (mostBytes : Nat := 0x7FFFFFFF) (takesAnyPadding : Bool := false) : Read Unpacked := do
   let b := Bytes.ofFile file
   let header ← Header.read b
   let directory ← Directory.read b header
   -- the stream begins right behind the directories
   let stream : Block := ⟨directory.behind, header.totalCompressedSize⟩
   if stream.offset + stream.length > b.size then throw "a stream beyond the end of the file"
-  mustFollow b (stream.offset + stream.length) header.extras.blocks header.extras.private?.isSome
+  mustFollow b (stream.offset + stream.length) header.extras.blocks header.extras.private?.isSome takesAnyPadding
   if !isInOrder directory.entries directory.collection?.isSome then throw "a loca table that is not behind its glyf table"
   let size := (directory.entries.map (·.size)).foldl (· + ·) 0
   if size > mostBytes then .error (.limit "bytes of a font")
