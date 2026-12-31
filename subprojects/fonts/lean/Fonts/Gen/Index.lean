@@ -446,6 +446,10 @@ def numbers : List (List Values) := [
   Fonts.Pclt.StrokeWeight.tables,
   Fonts.Pclt.WidthType.tables,
   Fonts.Pclt.SerifStyle.tables,
-  Fonts.Pclt.SerifContrast.tables]
+  Fonts.Pclt.SerifContrast.tables,
+  Fonts.TrueType.RoundingPeriod.tables,
+  Fonts.TrueType.RoundingPhase.tables,
+  Fonts.TrueType.RoundingThreshold.tables,
+  Fonts.TrueType.DropoutExamples.tables]
 
 end Fonts.Gen

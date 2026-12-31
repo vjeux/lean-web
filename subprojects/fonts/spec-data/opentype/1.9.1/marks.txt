@@ -275,12 +275,29 @@ cleartype#truetype-fonts-and-cleartype:1 48464c8e reader
 cleartype#bi-level-rendering 0783b7de reader
 cleartype#delta-hints 7097d55d reader
 cleartype#cleartype-interaction-with-truetype-instructions 1eae40f2 reader
+cleartype#cleartype-asymmetric-super-sampling c12e6a88 Fonts.TrueType.gridLines, Fonts.TrueType.controlValueCutIn, Fonts.TrueType.minimumDistance
+cleartype#backwards-compatible-cleartype 689ae722 Fonts.TrueType.isOldClearType
 cleartype#backwards-compatible-cleartype:1 ca0258db reader
-cleartype#typeman-talk-diagendctrl 50f3da1c reader
+cleartype#deltap-and-shpix f645f3ac Fonts.TrueType.isDeltaKept, Fonts.TrueType.signatures
+cleartype#typeman-talk-diagendctrl 50f3da1c choice
+cleartype#rdtg d9567f73 Fonts.TrueType.round
+cleartype#round-in-preprogram e45985e2 Fonts.TrueType.gridLines
+cleartype#unrounded-mirp-and-cvt-cut-in a7705b60 Fonts.TrueType.Instruction.run
+cleartype#msirp-and-cvt-cut-in 8884ae39 Fonts.TrueType.Instruction.run
+cleartype#typeman-talk-dstroke-and-istroke 97abb61e Fonts.TrueType.signatures, Fonts.TrueType.Known.prepare
+cleartype#spacing-functions 9f854f52 Fonts.TrueType.signatures, Fonts.TrueType.Known.prepare
 cleartype#spacing-functions:1 33bc0125 reader
+cleartype#diagonal-stroke-function f5b63d4e Fonts.TrueType.signatures, Fonts.TrueType.controlValueCutIn
+cleartype#typeman-talk-vacuformround 748cdda9 Fonts.TrueType.signatures, Fonts.TrueType.Known.prepare
 cleartype#using-truetype-instructions-with-cleartype 741a7bf0 reader
 cleartype#getinfo 7500d63d reader
+cleartype#cleartype-selector-bit-6-return-bit-13 2917ae21 Fonts.TrueType.information
+cleartype#compatible-width-cleartype-selector-bit-7-return-bit-14 bfb328ee Fonts.TrueType.information, Fonts.TrueType.Fitter.fit
+cleartype#symmetrically-smoothed-cleartype-selector-bit-8-return-bit-15 09337c4b Fonts.TrueType.information
+cleartype#bgr-cleartype-selector-bit-9-return-bit-16 5b2f32e2 Fonts.TrueType.information
+cleartype#getinfo-usage-with-cleartype 86f11a87 Fonts.TrueType.information
 cleartype#getinfo-usage-with-cleartype:1 9ab286ed out it asks something of authors, and nothing of who reads what they make
+cleartype#instctrl 2b55b679 Fonts.TrueType.isOldClearType, Fonts.TrueType.Instruction.run, Fonts.TrueType.Graphics.forGlyph
 cleartype#instctrl:1 e6a256e8 out it asks something of authors, and nothing of who reads what they make
 cleartype#instctrl:2 71d69de2 out it asks something of authors, and nothing of who reads what they make
 cleartype#instctrl:3 02b20c36 reader
@@ -828,6 +845,7 @@ featuretags#registered-features e6db93a3 head
 featuretags#how-to-register-features 14139e8b reader
 featuretags#how-to-register-features:1 4c978711 out it asks something of authors, and nothing of who reads what they make
 featuretags#how-to-register-features:2 d0d78632 out it asks something of authors, and nothing of who reads what they make
+fpgm# a7e17de2 Fonts.TrueType.Hinting.start?
 fvar# 08b847b2 Fonts.Rules.broken, Fonts.Rules.ofStat, Fonts.Rules.together
 fvar#:1 2e589114 Fonts.Rules.together, Fonts.Rules.broken
 fvar#:2 5746c9dd Fonts.Rules.ofStat, Fonts.Rules.broken
@@ -1500,6 +1518,7 @@ post#version-10 b04c0a27 Fonts.Post.namesOf
 post#version-20:1 5dad5268 Fonts.Rules.ofNames, Fonts.Rules.broken
 post#version-25 60f0c8ba Fonts.Post.namesOf
 post#version-30:1 8d9abdaa Fonts.Post.namesOf
+prep# 29a7f6aa Fonts.TrueType.Hinting.atSize
 recom# c68e0f8b reader
 recom#mixing-outline-formats 3e900bd7 Fonts.Rules.ofRecom, Fonts.Rules.broken
 recom#mixing-outline-formats:1 7a5e75c6 Fonts.Rules.ofRecom, Fonts.Rules.broken
@@ -2783,32 +2802,196 @@ svg#example-4-common-elements-shared-across-glyphs-in-same-svg-doc c731b443 read
 svg#example-5-specifying-currentcolor-in-glyphs e8a1d176 reader
 svg#example-6-specifying-color-palette-variables-in-glyphs d08ba7b5 reader
 svg#example-7-embedding-a-png-in-an-svg-glyph f383efa1 reader
+tt_graphics_state# 51ad20e7 Fonts.TrueType.Graphics, Fonts.TrueType.Graphics.forGlyph
 tt_instructing_glyphs# b62dd108 reader
+tt_instructing_glyphs#choosing-a-scan-conversion-setting a29d660c Fonts.TrueType.Scan.isDropoutOn
+tt_instructing_glyphs#controlling-rounding 5cbb1266 Fonts.TrueType.Rounding, Fonts.TrueType.round
+tt_instructing_glyphs#controlling-rounding:1 9ca3ad69 Fonts.TrueType.Rounding
 tt_instructing_glyphs#points 91c8c73e reader
-tt_instructing_glyphs#reference-points 73bc5755 reader
+tt_instructing_glyphs#zones ebaca3e3 Fonts.TrueType.Zone, Fonts.TrueType.Zone.twilight
+tt_instructing_glyphs#zone-pointers 604bf8b5 Fonts.TrueType.Graphics, Fonts.TrueType.zone
+tt_instructing_glyphs#reference-points 73bc5755 Fonts.TrueType.Graphics, Fonts.TrueType.Instruction.run
+tt_instructing_glyphs#phantom-points d23c9920 Fonts.TrueType.FittedGlyph.advances, Fonts.TrueType.FittedGlyph.outline, Fonts.TrueType.Source.phantoms
+tt_instructing_glyphs#determining-distances 85e11f78 Fonts.TrueType.along, Fonts.TrueType.compensation, Fonts.TrueType.projected
+tt_instructing_glyphs#controlling-movement 7c8a17ca Fonts.TrueType.move
+tt_instructing_glyphs#moving-points b1aacf29 Fonts.TrueType.move, Fonts.TrueType.Instruction.run
 tt_instructing_glyphs#moving-points:1 26b63f39 out it asks something of authors, and nothing of who reads what they make
+tt_instructing_glyphs#moving-points:2 3d93307e Fonts.TrueType.Instruction.run
+tt_instructing_glyphs#managing-the-direction-of-distances 118d9967 Fonts.TrueType.Graphics, Fonts.TrueType.Instruction.run
 tt_instructing_glyphs#managing-the-direction-of-distances:1 aeb4be3e out it asks something of authors, and nothing of who reads what they make
+tt_instructing_glyphs#interpolating-points 6d7bfee7 Fonts.TrueType.put, Fonts.TrueType.interpolate
+tt_instructing_glyphs#maintaining-minimum_distance 664d997d Fonts.TrueType.atLeast, Fonts.TrueType.minimumDistance
+tt_instructing_glyphs#controlling-regularization-using-the-cut_in b6f608c1 Fonts.TrueType.controlValueCutIn, Fonts.TrueType.singleWidth?
+tt_instructing_glyphs#control_value_cut_in e7798a94 Fonts.TrueType.controlValueCutIn, Fonts.TrueType.Instruction.run
+tt_instructing_glyphs#the-single_width_cut_in fc3fc03c Fonts.TrueType.singleWidth?
+tt_instructing_glyphs#the-single_width_value fcb99639 Fonts.TrueType.singleWidth?
+tt_instructing_glyphs#managing-at-specific-sizes 0665434d Fonts.TrueType.exception?
+tt_instructing_glyphs#the-delta_base edab9b63 Fonts.TrueType.exception?
+tt_instructing_glyphs#the-delta_shift 62c226e1 Fonts.TrueType.exception?
+tt_instructions/period 8adb0dd9 Fonts.TrueType.Rounding.ofByte?
+tt_instructions/phase 757dd75e Fonts.TrueType.Rounding.ofByte?
+tt_instructions/threshold 34ec7bea Fonts.TrueType.Rounding.ofByte?
+tt_instructions/For example dfcb3c0b Fonts.TrueType.Scan.isDropoutOn
 tt_instructions# f43a06c9 head
+tt_instructions#anatomy-of-a-truetype-instruction 16e79d88 Fonts.TrueType.Instruction.of?
+tt_instructions#the-instruction-stream fed8b335 Fonts.TrueType.nextByte, Fonts.TrueType.nextWord
+tt_instructions#the-stack 8eecf641 Fonts.TrueType.push, Fonts.TrueType.pop, Fonts.TrueType.wrap
+tt_instructions#pushing-data-onto-the-interpreter-stack 3679a90a Fonts.TrueType.pushFromStream
+tt_instructions#push-n-bytes 7c304e79 Fonts.TrueType.Instruction.NPUSHB, Fonts.TrueType.Instruction.run, Fonts.TrueType.pushFromStream
+tt_instructions#push-n-words b5271ead Fonts.TrueType.Instruction.NPUSHW, Fonts.TrueType.Instruction.run, Fonts.TrueType.pushFromStream
+tt_instructions#push-bytes 2551d61e Fonts.TrueType.Instruction.PUSHB, Fonts.TrueType.Instruction.run, Fonts.TrueType.pushFromStream
+tt_instructions#push-words 4361846c Fonts.TrueType.Instruction.PUSHW, Fonts.TrueType.Instruction.run, Fonts.TrueType.pushFromStream
+tt_instructions#managing-the-storage-area ea53cee9 Fonts.TrueType.Machine, Fonts.TrueType.Instruction.run
+tt_instructions#read-store 2d886403 Fonts.TrueType.Instruction.RS, Fonts.TrueType.Instruction.run
+tt_instructions#write-store 3e99293b Fonts.TrueType.Instruction.WS, Fonts.TrueType.Instruction.run
+tt_instructions#managing-the-control-value-table 5b4c9d1e Fonts.TrueType.controlValue, Fonts.TrueType.setControlValue
+tt_instructions#write-control-value-table-in-pixel-units cf2f4a3d Fonts.TrueType.Instruction.WCVTP, Fonts.TrueType.Instruction.run
+tt_instructions#write-control-value-table-in-font-design-units 8a62f7e8 Fonts.TrueType.Instruction.WCVTF, Fonts.TrueType.Instruction.run
+tt_instructions#read-control-value-table ba7f1a36 Fonts.TrueType.Instruction.RCVT, Fonts.TrueType.Instruction.run
 tt_instructions#managing-the-graphics-state 8f125c3b head
 tt_instructions#getting-a-value 56219697 head
 tt_instructions#setting-a-value 4ad0c4f6 head
+tt_instructions#set-freedom-and-projection-vectors-to-coordinate-axis 0991129d Fonts.TrueType.Instruction.SVTCA, Fonts.TrueType.Instruction.run
+tt_instructions#set-projection_vector-to-coordinate-axis 68d79075 Fonts.TrueType.Instruction.SPVTCA, Fonts.TrueType.Instruction.run
+tt_instructions#set-freedom_vector-to-coordinate-axis 833d82e8 Fonts.TrueType.Instruction.SFVTCA, Fonts.TrueType.Instruction.run
+tt_instructions#set-projection_vector-to-line 63f27335 Fonts.TrueType.Instruction.SPVTL, Fonts.TrueType.Instruction.run, Fonts.TrueType.popLine
+tt_instructions#set-freedom_vector-to-line d7b1c231 Fonts.TrueType.Instruction.SFVTL, Fonts.TrueType.Instruction.run, Fonts.TrueType.popLine
+tt_instructions#set-freedom_vector-to-projection-vector 988ebce6 Fonts.TrueType.Instruction.SFVTPV, Fonts.TrueType.Instruction.run
+tt_instructions#set-dual-projection_vector-to-line a7bda0e6 Fonts.TrueType.Instruction.SDPVTL, Fonts.TrueType.Instruction.run, Fonts.TrueType.popLine, Fonts.TrueType.projectedOriginal
+tt_instructions#set-projection_vector-from-stack 86d26a92 Fonts.TrueType.Instruction.SPVFS, Fonts.TrueType.Instruction.run
 tt_instructions#set-projection_vector-from-stack:2 93a0252d out it asks something of authors, and nothing of who reads what they make
+tt_instructions#set-freedom_vector-from-stack 66893981 Fonts.TrueType.Instruction.SFVFS, Fonts.TrueType.Instruction.run
 tt_instructions#set-freedom_vector-from-stack:2 93a0252d out it asks something of authors, and nothing of who reads what they make
+tt_instructions#get-projection_vector 370b0531 Fonts.TrueType.Instruction.GPV, Fonts.TrueType.Instruction.run
 tt_instructions#get-projection_vector:1 93a0252d out it asks something of authors, and nothing of who reads what they make
+tt_instructions#get-projection_vector:2 f48b4a1a Fonts.TrueType.unit
+tt_instructions#get-freedom_vector 2d984901 Fonts.TrueType.Instruction.GFV, Fonts.TrueType.Instruction.run
 tt_instructions#get-freedom_vector:1 93a0252d out it asks something of authors, and nothing of who reads what they make
+tt_instructions#get-freedom_vector:2 f48b4a1a Fonts.TrueType.unit
+tt_instructions#set-reference-point-0 212c9c28 Fonts.TrueType.Instruction.SRP0, Fonts.TrueType.Instruction.run
+tt_instructions#set-reference-point-1 7d7a5377 Fonts.TrueType.Instruction.SRP1, Fonts.TrueType.Instruction.run
+tt_instructions#set-reference-point-2 d4d42d50 Fonts.TrueType.Instruction.SRP2, Fonts.TrueType.Instruction.run
+tt_instructions#set-zone-pointer-0 c39a08ce Fonts.TrueType.Instruction.SZP0, Fonts.TrueType.Instruction.run
+tt_instructions#set-zone-pointer-1 b6eeee3d Fonts.TrueType.Instruction.SZP1, Fonts.TrueType.Instruction.run
+tt_instructions#set-zone-pointer-2 99dd786e Fonts.TrueType.Instruction.SZP2, Fonts.TrueType.Instruction.run
+tt_instructions#set-zone-pointers 231c9de7 Fonts.TrueType.Instruction.SZPS, Fonts.TrueType.Instruction.run
+tt_instructions#round-to-half-grid 0bd206a4 Fonts.TrueType.Instruction.RTHG, Fonts.TrueType.Instruction.run
+tt_instructions#round-to-grid 88590bea Fonts.TrueType.Instruction.RTG, Fonts.TrueType.Instruction.run
+tt_instructions#round-to-double-grid fa70890b Fonts.TrueType.Instruction.RTDG, Fonts.TrueType.Instruction.run
+tt_instructions#round-down-to-grid 79e83c9c Fonts.TrueType.Instruction.RDTG, Fonts.TrueType.Instruction.run
+tt_instructions#round-up-to-grid 7f01d7a7 Fonts.TrueType.Instruction.RUTG, Fonts.TrueType.Instruction.run
+tt_instructions#round-off dea84902 Fonts.TrueType.Instruction.ROFF, Fonts.TrueType.Instruction.run
+tt_instructions#super-round 33576c31 Fonts.TrueType.Instruction.SROUND, Fonts.TrueType.Instruction.run, Fonts.TrueType.Rounding.ofByte?, Fonts.TrueType.Rounding.apply
+tt_instructions#threshold 5deea18a Fonts.TrueType.Rounding.apply, Fonts.TrueType.Rounding.ofByte?
+tt_instructions#super-round-45-degrees 096b7160 Fonts.TrueType.Instruction.S45ROUND, Fonts.TrueType.Instruction.run, Fonts.TrueType.Rounding.ofByte?
+tt_instructions#set-loop-variable 75d7b0ba Fonts.TrueType.Instruction.SLOOP, Fonts.TrueType.Instruction.run
+tt_instructions#set-minimum_distance 9c9c2536 Fonts.TrueType.Instruction.SMD, Fonts.TrueType.Instruction.run
+tt_instructions#instruction-execution-control 96224345 Fonts.TrueType.Instruction.INSTCTRL, Fonts.TrueType.Instruction.run, Fonts.TrueType.Graphics.forGlyph
+tt_instructions#scan-conversion-control 96eb2bc3 Fonts.TrueType.Instruction.SCANCTRL, Fonts.TrueType.Instruction.run, Fonts.TrueType.Scan.isDropoutOn
+tt_instructions#scantype c7e9f487 Fonts.TrueType.Instruction.SCANTYPE, Fonts.TrueType.Instruction.run, Fonts.TrueType.Scan.dropout?, Fonts.TrueType.Scan.convert
+tt_instructions#set-control-value-table-cut-in 73e3bcff Fonts.TrueType.Instruction.SCVTCI, Fonts.TrueType.Instruction.run
+tt_instructions#set-single_width_cut_in b04699ee Fonts.TrueType.Instruction.SSWCI, Fonts.TrueType.Instruction.run
+tt_instructions#set-single-width 1cc45433 Fonts.TrueType.Instruction.SSW, Fonts.TrueType.Instruction.run
+tt_instructions#set-the-auto_flip-boolean-to-on a1ddc053 Fonts.TrueType.Instruction.FLIPON, Fonts.TrueType.Instruction.run
+tt_instructions#set-the-auto_flip-boolean-to-off fa229531 Fonts.TrueType.Instruction.FLIPOFF, Fonts.TrueType.Instruction.run
+tt_instructions#set-angle_weight bbc4102d Fonts.TrueType.Instruction.SANGW, Fonts.TrueType.Instruction.run
+tt_instructions#set-delta_base-in-the-graphics-state dbf797a5 Fonts.TrueType.Instruction.SDB, Fonts.TrueType.Instruction.run
+tt_instructions#set-delta_shift-in-the-graphics-state aac1b148 Fonts.TrueType.Instruction.SDS, Fonts.TrueType.Instruction.run
 tt_instructions#reading-and-writing-data 6c609d21 head
+tt_instructions#get-coordinate-projected-onto-the-projection_vector 8a8c47e0 Fonts.TrueType.Instruction.GC, Fonts.TrueType.Instruction.run
+tt_instructions#sets-coordinate-from-the-stack-using-projection_vector-and-freedom_vector 707b8169 Fonts.TrueType.Instruction.SCFS, Fonts.TrueType.Instruction.run
+tt_instructions#measure-distance 3bed9e7a Fonts.TrueType.Instruction.MD, Fonts.TrueType.Instruction.run
+tt_instructions#measure-pixels-per-em fee5b13e Fonts.TrueType.Instruction.MPPEM, Fonts.TrueType.Instruction.run, Fonts.TrueType.ppemAlong
+tt_instructions#measure-point-size d17637cd Fonts.TrueType.Instruction.MPS, Fonts.TrueType.Instruction.run
 tt_instructions#managing-outlines 03af48ad head
+tt_instructions#flip-point 110b4b7b Fonts.TrueType.Instruction.FLIPPT, Fonts.TrueType.Instruction.run, Fonts.TrueType.forLoop
+tt_instructions#flip-range-on eb0332fd Fonts.TrueType.Instruction.FLIPRGON, Fonts.TrueType.Instruction.run
+tt_instructions#flip-range-off 1a9722c6 Fonts.TrueType.Instruction.FLIPRGOFF, Fonts.TrueType.Instruction.run
+tt_instructions#shift-point-by-the-last-point 49f37af7 Fonts.TrueType.Instruction.SHP, Fonts.TrueType.Instruction.run, Fonts.TrueType.shiftOf
+tt_instructions#shift-contour-by-the-last-point e1ce4850 Fonts.TrueType.Instruction.SHC, Fonts.TrueType.Instruction.run, Fonts.TrueType.shiftOf
+tt_instructions#shift-zone-by-the-last-pt a72f883d Fonts.TrueType.Instruction.SHZ, Fonts.TrueType.Instruction.run, Fonts.TrueType.shiftOf
+tt_instructions#shift-point-by-a-pixel-amount 58099f9d Fonts.TrueType.Instruction.SHPIX, Fonts.TrueType.Instruction.run
+tt_instructions#shift-point-by-a-pixel-amount:1 12aaa86c Fonts.TrueType.Instruction.run
+tt_instructions#move-stack-indirect-relative-point 6ac53724 Fonts.TrueType.Instruction.MSIRP, Fonts.TrueType.Instruction.run
+tt_instructions#move-direct-absolute-point dd180517 Fonts.TrueType.Instruction.MDAP, Fonts.TrueType.Instruction.run
+tt_instructions#move-indirect-absolute-point a7da2bb5 Fonts.TrueType.Instruction.MIAP, Fonts.TrueType.Instruction.run
 tt_instructions#move-indirect-absolute-point:1 6e26aa94 out it asks something of authors, and nothing of who reads what they make
+tt_instructions#move-direct-relative-point 8820015b Fonts.TrueType.Instruction.MDRP, Fonts.TrueType.Instruction.run, Fonts.TrueType.distances, Fonts.TrueType.singleWidth?, Fonts.TrueType.atLeast
+tt_instructions#move-indirect-relative-point 4d733a51 Fonts.TrueType.Instruction.MIRP, Fonts.TrueType.Instruction.run, Fonts.TrueType.distances, Fonts.TrueType.singleWidth?, Fonts.TrueType.atLeast
 tt_instructions#move-indirect-relative-point:1 428f1edc out it asks something of authors, and nothing of who reads what they make
+tt_instructions#align-relative-point 14caf82c Fonts.TrueType.Instruction.ALIGNRP, Fonts.TrueType.Instruction.run
+tt_instructions#adjust-angle a79f98e5 reader
+tt_instructions#move-point-p-to-the-intersection-of-two-lines 04b4f727 Fonts.TrueType.Instruction.ISECT, Fonts.TrueType.Instruction.run
+tt_instructions#align-points 00b9d9a9 Fonts.TrueType.Instruction.ALIGNPTS, Fonts.TrueType.Instruction.run
+tt_instructions#interpolate-point-by-the-last-relative-stretch 0fa19a8e Fonts.TrueType.Instruction.IP, Fonts.TrueType.Instruction.run
+tt_instructions#untouch-point e43c6588 Fonts.TrueType.Instruction.UTP, Fonts.TrueType.Instruction.run
+tt_instructions#interpolate-untouched-points-through-the-outline e25f1877 Fonts.TrueType.Instruction.IUP, Fonts.TrueType.Instruction.run, Fonts.TrueType.interpolate, Fonts.TrueType.between
 tt_instructions#interpolate-untouched-points-through-the-outline:1 1d2d6c11 out it asks something of authors, and nothing of who reads what they make
+tt_instructions#managing-exceptions 342a5dd4 Fonts.TrueType.exception?, Fonts.TrueType.forExceptions
+tt_instructions#delta-exception-p1 6db5b97d Fonts.TrueType.Instruction.DELTAP1, Fonts.TrueType.Instruction.run, Fonts.TrueType.forExceptions, Fonts.TrueType.exception?
+tt_instructions#delta-exception-p2 2b735274 Fonts.TrueType.Instruction.DELTAP2, Fonts.TrueType.Instruction.run, Fonts.TrueType.forExceptions, Fonts.TrueType.exception?
+tt_instructions#delta-exception-p3 17cd7fea Fonts.TrueType.Instruction.DELTAP3, Fonts.TrueType.Instruction.run, Fonts.TrueType.forExceptions, Fonts.TrueType.exception?
+tt_instructions#delta-exception-c1 3c2bf889 Fonts.TrueType.Instruction.DELTAC1, Fonts.TrueType.Instruction.run, Fonts.TrueType.forExceptions, Fonts.TrueType.exception?
+tt_instructions#delta-exception-c2 3cd2636a Fonts.TrueType.Instruction.DELTAC2, Fonts.TrueType.Instruction.run, Fonts.TrueType.forExceptions, Fonts.TrueType.exception?
+tt_instructions#delta-exception-c3 e613dbef Fonts.TrueType.Instruction.DELTAC3, Fonts.TrueType.Instruction.run, Fonts.TrueType.forExceptions, Fonts.TrueType.exception?
 tt_instructions#example-of-delta-exceptions d5ea24c2 reader
+tt_instructions#example-of-delta-exceptions:1 6ff1e866 Fonts.TrueType.exception?
+tt_instructions#example-of-delta-exceptions:2 65277bde Fonts.TrueType.exception?
 tt_instructions#managing-the-stack fa7c1e21 head
+tt_instructions#duplicate-top-stack-element a2d67338 Fonts.TrueType.Instruction.DUP, Fonts.TrueType.Instruction.run
+tt_instructions#pop-top-stack-element c27ccc75 Fonts.TrueType.Instruction.POP, Fonts.TrueType.Instruction.run
+tt_instructions#clear-the-entire-stack 5dae5a57 Fonts.TrueType.Instruction.CLEAR, Fonts.TrueType.Instruction.run
+tt_instructions#swap-the-top-two-elements-on-the-stack b82784a3 Fonts.TrueType.Instruction.SWAP, Fonts.TrueType.Instruction.run
+tt_instructions#return-the-depth-of-the-stack 2a88957b Fonts.TrueType.Instruction.DEPTH, Fonts.TrueType.Instruction.run
+tt_instructions#copy-the-indexed-element-to-the-top-of-the-stack 95da8c1a Fonts.TrueType.Instruction.CINDEX, Fonts.TrueType.Instruction.run
+tt_instructions#move-the-indexed-element-to-the-top-of-the-stack f807743f Fonts.TrueType.Instruction.MINDEX, Fonts.TrueType.Instruction.run
+tt_instructions#roll-the-top-three-stack-elements 2b638f0d Fonts.TrueType.Instruction.ROLL, Fonts.TrueType.Instruction.run
 tt_instructions#managing-the-flow-of-control 39df3f43 head
+tt_instructions#if-test 6fa9392b Fonts.TrueType.Instruction.IF, Fonts.TrueType.Instruction.run, Fonts.TrueType.skipTo
+tt_instructions#else cbae8d0e Fonts.TrueType.Instruction.ELSE, Fonts.TrueType.Instruction.run, Fonts.TrueType.skipTo
+tt_instructions#end-if 968348ce Fonts.TrueType.Instruction.EIF, Fonts.TrueType.Instruction.run, Fonts.TrueType.skipTo
+tt_instructions#jump-relative-on-true 2129763d Fonts.TrueType.Instruction.JROT, Fonts.TrueType.Instruction.run, Fonts.TrueType.jumpBy
+tt_instructions#jump 9454e2a4 Fonts.TrueType.Instruction.JMPR, Fonts.TrueType.Instruction.run, Fonts.TrueType.jumpBy
+tt_instructions#jump-relative-on-false d4aadd0a Fonts.TrueType.Instruction.JROF, Fonts.TrueType.Instruction.run, Fonts.TrueType.jumpBy
+tt_instructions#logical-functions 04f249ed Fonts.TrueType.Instruction.run
+tt_instructions#less-than 3c794be3 Fonts.TrueType.Instruction.LT, Fonts.TrueType.Instruction.run
+tt_instructions#less-than-or-equal 60bbfd8e Fonts.TrueType.Instruction.LTEQ, Fonts.TrueType.Instruction.run
+tt_instructions#greater-than b3867b47 Fonts.TrueType.Instruction.GT, Fonts.TrueType.Instruction.run
+tt_instructions#greater-than-or-equal c04c9120 Fonts.TrueType.Instruction.GTEQ, Fonts.TrueType.Instruction.run
+tt_instructions#equal eec77fbb Fonts.TrueType.Instruction.EQ, Fonts.TrueType.Instruction.run
+tt_instructions#not-equal 57743b5a Fonts.TrueType.Instruction.NEQ, Fonts.TrueType.Instruction.run
+tt_instructions#odd e7c3fd36 Fonts.TrueType.Instruction.ODD, Fonts.TrueType.Instruction.run
+tt_instructions#even a75ea875 Fonts.TrueType.Instruction.EVEN, Fonts.TrueType.Instruction.run
+tt_instructions#logical-and b9dc2405 Fonts.TrueType.Instruction.AND, Fonts.TrueType.Instruction.run
+tt_instructions#logical-or c882d402 Fonts.TrueType.Instruction.OR, Fonts.TrueType.Instruction.run
+tt_instructions#logical-not 22a2764a Fonts.TrueType.Instruction.NOT, Fonts.TrueType.Instruction.run
+tt_instructions#arithmetic-and-math-instructions c4b06797 Fonts.TrueType.Instruction.run
+tt_instructions#add 6a8b79cd Fonts.TrueType.Instruction.ADD, Fonts.TrueType.Instruction.run
+tt_instructions#subtract 1a94253f Fonts.TrueType.Instruction.SUB, Fonts.TrueType.Instruction.run
+tt_instructions#divide f38a7ead Fonts.TrueType.Instruction.DIV, Fonts.TrueType.Instruction.run
+tt_instructions#multiply 11679671 Fonts.TrueType.Instruction.MUL, Fonts.TrueType.Instruction.run
+tt_instructions#absolute-value 763eaf11 Fonts.TrueType.Instruction.ABS, Fonts.TrueType.Instruction.run
+tt_instructions#negate 4055c2c7 Fonts.TrueType.Instruction.NEG, Fonts.TrueType.Instruction.run
+tt_instructions#floor adf4a32a Fonts.TrueType.Instruction.FLOOR, Fonts.TrueType.Instruction.run
+tt_instructions#ceiling ffa6b34e Fonts.TrueType.Instruction.CEILING, Fonts.TrueType.Instruction.run
+tt_instructions#maximum-of-top-two-stack-elements 2c0d9625 Fonts.TrueType.Instruction.MAX, Fonts.TrueType.Instruction.run
+tt_instructions#minimum-of-top-two-stack-elements 029f1ca3 Fonts.TrueType.Instruction.MIN, Fonts.TrueType.Instruction.run
 tt_instructions#compensating-for-the-engine-characteristics 3c7ed61b head
+tt_instructions#round-value 66202295 Fonts.TrueType.Instruction.ROUND, Fonts.TrueType.Instruction.run, Fonts.TrueType.round, Fonts.TrueType.compensation
+tt_instructions#no-rounding-of-value a559eb49 Fonts.TrueType.Instruction.NROUND, Fonts.TrueType.Instruction.run, Fonts.TrueType.round, Fonts.TrueType.compensation
 tt_instructions#defining-and-using-functions-and-instructions 36db172a head
+tt_instructions#function-definition ce7adecb Fonts.TrueType.Instruction.FDEF, Fonts.TrueType.Instruction.run, Fonts.TrueType.define, Fonts.TrueType.mustDefine
+tt_instructions#end-function-definition 22170be8 Fonts.TrueType.Instruction.ENDF, Fonts.TrueType.Instruction.run
+tt_instructions#call-function 696bd370 Fonts.TrueType.Instruction.CALL, Fonts.TrueType.Instruction.run, Fonts.TrueType.call, Fonts.TrueType.function
+tt_instructions#loop-and-call-function 3a95afb1 Fonts.TrueType.Instruction.LOOPCALL, Fonts.TrueType.Instruction.run, Fonts.TrueType.call, Fonts.TrueType.function
+tt_instructions#instruction-definition 902a190c Fonts.TrueType.Instruction.IDEF, Fonts.TrueType.Instruction.run, Fonts.TrueType.define, Fonts.TrueType.step
+tt_instructions#instruction-definition:1 8a6599e7 Fonts.TrueType.mustDefine
 tt_instructions#debugging 96ca122a head
+tt_instructions#debug-call e2731573 Fonts.TrueType.Instruction.DEBUG, Fonts.TrueType.Instruction.run
 tt_instructions#debug-call:1 16074e46 out it asks something of authors, and nothing of who reads what they make
 tt_instructions#miscellaneous-instructions a5706f2a head
+tt_instructions#get-information eadebf36 Fonts.TrueType.Instruction.GETINFO, Fonts.TrueType.Instruction.run, Fonts.TrueType.information, Fonts.TrueType.Rendering.knows, Fonts.TrueType.put
+tt_instructions#get-variation f501ccc8 Fonts.TrueType.Instruction.GETVARIATION, Fonts.TrueType.Instruction.run
 tt_instructions#get-variation:1 ffa12851 out it asks something of authors, and nothing of who reads what they make
 tt_instructions#get-variation:2 79ecd3b9 out it asks something of authors, and nothing of who reads what they make
 tt_instructions#get-variation:3 4f2a3e3d out it asks something of authors, and nothing of who reads what they make
@@ -2816,7 +2999,9 @@ tt_instructions#get-variation:4 bdbaae61 out it asks something of authors, and n
 tt_instructions#get-variation:5 ef29cf02 out it asks something of authors, and nothing of who reads what they make
 ttch01# 7d086e6c reader
 ttch01#from-design-to-font-file 5ad62385 reader
+ttch01#from-font-file-to-paper 4b1783f7 Fonts.TrueType.Fitter.fit, Fonts.TrueType.FittedGlyph.bitmap
 ttch01#digitizing-a-design b4f0fcf7 head
+ttch01#outlines 24693f23 Fonts.Outline.path, Fonts.TrueType.Zone
 ttch01#outlines:1 d5ea9dae out it asks something of authors, and nothing of who reads what they make
 ttch01#funits-and-the-em-square f069707e reader
 ttch01#funits-and-the-grid 97209b55 Fonts.Font.head
@@ -2825,13 +3010,29 @@ ttch01#funits-and-the-grid:2 f8df2d14 reader
 ttch01#funits-and-the-grid:3 ab216e56 out it asks something of authors, and nothing of who reads what they make
 ttch01#funits-and-the-grid:4 0acebedf out it asks something of authors, and nothing of who reads what they make
 ttch01#scaling-a-glyph 3047641c head
+ttch01#device-space c224e41e Fonts.TrueType.nearestOf, Fonts.TrueType.Hinting.scale
+ttch01#device-space:1 b166abe4 Fonts.TrueType.Hinting.scale
+ttch01#device-space:2 5b7c4f45 Fonts.TrueType.Hinting.scale
 ttch01#converting-funits-to-pixels 79986bbd Fonts.Font.path
+ttch01#display-device-characteristics 171f8e03 Fonts.TrueType.FitOptions, Fonts.TrueType.ppemAlong
 ttch01#display-device-characteristics:1 a68d9a06 reader
 ttch01#grid-fitting-a-glyph-outline 35a920ac reader
+ttch01#what-are-instructions 97b997c2 Fonts.TrueType.put
 ttch01#what-are-instructions:1 d690757e reader
+ttch01#what-are-instructions:2 1940d6c1 Fonts.TrueType.put
 ttch01#what-are-instructions:3 38c3faa1 reader
 ttch01#what-are-instructions:4 0644bb04 reader
+ttch01#the-truetype-interpreter a1da7d47 Fonts.TrueType.runAll, Fonts.TrueType.step
+ttch01#using-instructions 4ef9f521 Fonts.TrueType.runProgram
+ttch01#the-font-program ea36096b Fonts.TrueType.Hinting.start?
+ttch01#the-control-value-program 0e38c61f Fonts.TrueType.Hinting.atSize, Fonts.TrueType.controlValues
+ttch01#the-storage-area 6e70aafb Fonts.TrueType.Machine, Fonts.TrueType.Hinting.start?, Fonts.TrueType.Hinting.atSize
+ttch01#the-graphics-state 013eb485 Fonts.TrueType.Graphics, Fonts.TrueType.Hinting.instruct
+ttch01#glyph-programs-and-persistence d21d1ca3 Fonts.TrueType.Hinting.fit, Fonts.TrueType.Hinting.instruct, Fonts.TrueType.Hinting.glyph
 ttch01#glyph-programs-and-persistence:1 2bbd55c0 out it asks something of authors, and nothing of who reads what they make
+ttch01#the-scan-converter 0601a16b Fonts.TrueType.Scan.isOn, Fonts.TrueType.Scan.convert
+ttch01#what-is-a-dropout 86e4c2e3 Fonts.TrueType.Scan.between
+ttch01#preventing-dropouts c68520fa Fonts.TrueType.Scan.added, Fonts.TrueType.Scan.goesOn
 ttochap1# dc445fd1 reader
 ttochap1#opentype-layout-at-a-glance 49a705e6 reader
 ttochap1#opentype-layout-terminology 832a97b1 reader

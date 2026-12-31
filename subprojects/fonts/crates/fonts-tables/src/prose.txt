@@ -1873,12 +1873,20 @@ pclt | Top 2 bit values
   numbers SerifContrast
   > What the 2 upper bits of `serifStyle` say.
 
-module NotYet in Fonts
-> The byte of `SROUND` and `S45ROUND`, which come with the instructions.
+module Numbers in Fonts.TrueType
 
-not yet: with the instructions
 tt_instructions | period
+  numbers RoundingPeriod
+  > What bits 6 and 7 of the byte of `SROUND` say.
+
 tt_instructions | phase
+  numbers RoundingPhase
+  > What bits 4 and 5 say.
+
 tt_instructions | threshold
+  numbers RoundingThreshold
+  > What the low four bits say. `Rounding.ofByte?` computes all three.
+
 tt_instructions | For example
-  numbers Rounding
+  numbers DropoutExamples
+  > What some words of `SCANCTRL` mean. `Scan.isDropoutOn` computes it.

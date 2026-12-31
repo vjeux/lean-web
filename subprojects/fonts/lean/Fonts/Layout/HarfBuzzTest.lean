@@ -132,7 +132,7 @@ def kerning_of_a_vertical_line : Bool :=
 
 #guard kerning_of_a_vertical_line
 
-/-- `hasPresentationForms`: letters of a font without `GSUB` get Unicode's characters for their forms, two marks and some letters become one (`presentationLigatures`), and Lam, Lam and Heh are `U+F201` (`ownLigatures`). By the
+/-- spec 064 FR6: `hasPresentationForms`: letters of a font without `GSUB` get Unicode's characters for their forms, two marks and some letters become one (`presentationLigatures`), and Lam, Lam and Heh are `U+F201` (`ownLigatures`). By the
 page the forms are in `GSUB` alone (`script-arabic#features`). -/
 def forms_without_rules : Bool :=
   -- each character is a glyph, by its place in the list
@@ -157,7 +157,7 @@ What HarfBuzz gave for each text in these five fonts, in the order of the line: 
 def indic (script tag : String) (characters : List Nat) (more : Nat) (rules : List Script.Test.Rule) (text : List Nat) : Option (List Nat) :=
   becomes script tag characters more rules text { profile := .harfBuzz, removesInvisible := true }
 
-/-- Devanagari: a joiner between a letter and its sign ends the syllable; no reph on a space; the reph stops at a virama that is seen, and goes before signs behind the base; a nukta and a virama. -/
+/-- spec 064 FR6: Devanagari: a joiner between a letter and its sign ends the syllable; no reph on a space; the reph stops at a virama that is seen, and goes before signs behind the base; a nukta and a virama. -/
 def choices_for_devanagari : Bool :=
   let own := [0x0915, 0x0930, 0x094D, 0x093F, 0x093E, 0x200D, 0x25CC, 0x093C, 0x092F, 0x20]
   let of := indic "Deva" "dev2" own 3 [⟨"rphf", [2, 3], [11]⟩, ⟨"half", [1, 3], [12]⟩, ⟨"blwf", [3, 2], [13]⟩]

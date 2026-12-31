@@ -13,6 +13,3 @@
 # run says the same.
 
 run 1.9.1
-
-skip: unsupported: not written yet
-  1.9.1/tt_instructions/ (4 runs)

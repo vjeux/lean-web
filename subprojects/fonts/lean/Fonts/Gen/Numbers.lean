@@ -927,3 +927,46 @@ table_of SerifContrast in "pclt" "Top 2 bit values" where
   reserved₂ "(reserved)" := 3
 
 end Fonts.Pclt
+
+namespace Fonts.TrueType
+
+/-- What bits 6 and 7 of the byte of `SROUND` say. -/
+table_of RoundingPeriod in "tt_instructions" "period" where
+  periodGridPeriod2₁ "period = gridPeriod/2" := 0
+  periodGridPeriod "period = gridPeriod" := 1
+  periodGridPeriod2₂ "period = gridPeriod * 2" := 2
+  reserved "Reserved" := 3
+
+/-- What bits 4 and 5 say. -/
+table_of RoundingPhase in "tt_instructions" "phase" where
+  phase0 "phase = 0" := 0
+  phasePeriod4 "phase = period/4" := 1
+  phasePeriod2 "phase = period/2" := 2
+  phaseGridPeriod34 "phase = gridPeriod * 3/4" := 3
+
+/-- What the low four bits say. `Rounding.ofByte?` computes all three. -/
+table_of RoundingThreshold in "tt_instructions" "threshold" where
+  thresholdPeriod1 "threshold = period -1" := 0
+  threshold38Period₁ "threshold = -3/8 * period" := 1
+  threshold28Period₁ "threshold = -2/8 * period" := 2
+  threshold18Period₁ "threshold = -1/8 * period" := 3
+  threshold08Period "threshold = 0/8 * period" := 4
+  threshold18Period₂ "threshold = 1/8 * period" := 5
+  threshold28Period₂ "threshold = 2/8 * period" := 6
+  threshold38Period₂ "threshold =3/8 * period" := 7
+  threshold48Period "threshold = 4/8 * period" := 8
+  threshold58Period "threshold = 5/8 * period" := 9
+  threshold68Period "threshold = 6/8 * period" := 10
+  threshold78Period "threshold = 7/8 * period" := 11
+  threshold88Period "threshold = 8/8 * period" := 12
+  threshold98Period "threshold = 9/8 * period" := 13
+  threshold108Period "threshold = 10/8 * period" := 14
+  threshold118Period "threshold = 11/8 * period" := 15
+
+/-- What some words of `SCANCTRL` mean. `Scan.isDropoutOn` computes it. -/
+table_of DropoutExamples in "tt_instructions" "For example" where
+  noDropoutControlIsInvoked "No dropout control is invoked" := 0x0000
+  alwaysDoDropoutControl "Always do dropout control" := 0x01FF
+  doDropoutControlIfTheGlyphIsRotatedAndHasLessThan16PixelsPerEm "Do dropout control if the glyph is rotated and has less than 16 pixels per-em" := 0x0A10
+
+end Fonts.TrueType

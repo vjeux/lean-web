@@ -179,7 +179,66 @@ def lineAt (data : ByteArray) (weight : Int) : Read (List Rat) := do
 -- Except.ok [1069, -293, 0]
 ```
 
-**Not there yet:** shaping, hinting, colors, and the pixels that a browser draws, which has its own way to compute them.
+**Lay out a text.** `font.layout` turns characters into glyphs with their places, from left to right: by the features and lookups of the font, and by the rules that Microsoft's pages have for each script. `TextOptions` say the script by its name in ISO 15924, the language, the direction, and which features are on or off:
+
+```lean
+import Fonts.Layout.HarfBuzz
+import Fonts.Layout.Shape
+import Fonts.Names
+
+open Fonts
+
+/-- The glyphs of a text from left to right: the name of each, where it is and how far the pen goes on, in units of the font. -/
+def layOut (data : ByteArray) (text : String) (options : TextOptions := {}) : Read (List (String × Rat × Rat)) := do
+  let font ← Font.ofFile data
+  let glyphs ← font.layout (← font.instance []) (text.toList.map Char.toNat) options
+  let name ← font.names
+  return glyphs.map fun g => ((name g.glyph).getD "?", g.x, g.advance)
+
+-- Devanagari has the sign of the vowel I in front of its letter
+#eval return layOut (← IO.FS.readBinFile "NotoSans.ttf") "कि" { script := "Deva" }
+-- Except.ok [("uni093F.04", 0, 259), ("uni0915", 259, 768)]
+
+-- a profile does what a library does otherwise than the pages: HarfBuzz makes a fraction that nobody asked for
+def namesOf (data : ByteArray) (text : String) (options : TextOptions := {}) : Read (List String) := do
+  return (← layOut data text options).map (·.1)
+
+#eval return namesOf (← IO.FS.readBinFile "NotoSans.ttf") "1⁄2"
+-- Except.ok ["one", "fraction", "two"]
+#eval return namesOf (← IO.FS.readBinFile "NotoSans.ttf") "1⁄2" { profile := .harfBuzz }
+-- Except.ok ["one.numr", "fraction", "two.dnom"]
+```
+
+What each choice of `Layout.Profile.harfBuzz` is about is in [docs/disagreements.md](../../docs/disagreements.md#opentype-laying-out-text).
+
+**Fit a glyph to the pixels.** A TrueType font has programs that move the points of its glyphs at each size. `TrueType.Fitter.of?` runs those of the font, and `fit` the one of a glyph. Here is a font of a single triangle, 32 units wide and 60 high, whose program moves its top to a whole pixel:
+
+```lean
+import Fonts.FileTest
+import Fonts.Interpreter.Fit
+
+open Fonts Fonts.FileTest Fonts.TrueType
+
+/-- A glyph with its program: `SVTCA[0] PUSHB[000] 2 MDAP[1]`, so point 2 goes to the grid along y. -/
+def triangle : List UInt8 := words [1, 0, 0, 32, 60, 2, 4] ++ [0x00, 0xB0, 2, 0x2F] ++ [0x31, 0x33, 0x27, 32, 32, 60]
+
+def small : ByteArray := fontFile 0x00010000 [
+  ("glyf", triangle), ("head", headTable 64 100), ("hhea", metricsHeader 1), ("hmtx", words [40, 0]), ("loca", words [0, 12]), ("maxp", words [1, 0, 1, 3, 1, 0, 0, 1, 0, 0, 0, 0, 16, 0, 0, 0])]
+
+/-- The points of a glyph at a size in pixels, before and after its program. -/
+def fitted (data : ByteArray) (glyph : Nat) (size : Rat) : Read (List (Rat × Rat) × List (Rat × Rat)) := do
+  let font ← Font.ofFile data
+  let before ← font.outline #[] glyph
+  let some fitter ← Fitter.of? font #[] { ppemX := size, ppemY := size } | throw "no TrueType outlines"
+  let (g, _) ← fitter.fit glyph
+  let scale := size / (← font.head).unitsPerEm
+  return (before.points.toList.map fun p => (p.x * scale, p.y * scale), g.outline.points.toList.map fun p => (p.x, p.y))
+
+#eval fitted small 0 18
+-- Except.ok ([(0, 0), (9, 0), (0, (135 : Rat)/8)], [(0, 0), (9, 0), (0, 17)])
+```
+
+**Not there yet:** colors, the instructions as FreeType and skrifa run them, and the pixels that a browser draws, which has its own way to compute them.
 
 ## What is in this folder
 
@@ -199,10 +258,13 @@ def lineAt (data : ByteArray) (weight : Int) : Read (List Rat) := do
 | The outline of a glyph, for both kinds, and its path at a size; what the points of an outline mean, and that a contour is the same wherever it begins | `Fonts.Glyph`, `Fonts.Path`, `Fonts.Contour` |
 | Layout, its beginning: which glyphs a table is about, and their classes; the registered scripts, languages, features, baselines and axes | `Fonts.Layout.Glyphs`, `Fonts.Layout.Registry`, `Fonts.Gen.Registry` |
 | Which glyph a character has, by all formats of `cmap`, and the names of glyphs | `Fonts.Characters`, `Fonts.Names` |
+| **Text as glyphs with their places**: features, all lookups of `GSUB` and `GPOS`, `kern`, language systems, baselines and the ends of a line; and what HarfBuzz does otherwise, as a profile | `Fonts.Layout.*`, with `Font.layout` in `Fonts.Layout.Shape` and `Profile.harfBuzz` in `Fonts.Layout.HarfBuzz` |
+| The scripts that need more than a font says: Arabic and its relatives, Hebrew, Hangul, Thai, Lao, Tibetan, Myanmar, Khmer, nine Indic scripts, and the Universal engine for all others | `Fonts.Script.*` |
+| **The instructions of TrueType**: the interpreter with all its instructions, the programs of a font and a glyph, what ClearType does with older fonts, and the scan converter | `Fonts.Interpreter.*` |
 | What a font says of its lines, its strokes, its classes and where it can be used | `Fonts.Metrics` |
 | What the pages ask of whoever makes a font, by their sentences | `Fonts.Rules.*` |
 
-What the tables of layout, color, bitmaps and mathematics mean is still to come, step by step in [the plan](specs/064-fonts/plan.md): so far they are read, and nothing is done with them.
+What the tables of color, bitmaps and mathematics mean is still to come, step by step in [the plan](specs/064-fonts/plan.md): so far they are read, and nothing is done with them.
 
 An outline is what the standard says, on rational numbers, and no engine's roundings are in it. What an engine makes of the same font will be a second answer in a namespace of its own, compared bit for bit with the engine; neither falls back on the other.
 

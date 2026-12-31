@@ -614,9 +614,20 @@ const SCRIPTS: &str = "-- Written by `fonts-tables gen` from the pages of the Op
     are applied, the classes of characters, where some of them\nare put, its languages, and characters that a font is to have.\n-/\n\n\
     namespace Fonts.Scripts\n";
 
-/// The two modules.
+const INSTRUCTIONS: &str = "\
+/-! # The instructions of TrueType
+
+Written by `fonts-tables gen` from what the page `tt_instructions` lists, and not by hand. -/
+
+namespace Fonts.TrueType
+
+/-- The instructions by their names. One with flags has several codes, which count its flags. -/
+";
+
+/// The three modules.
 pub fn modules(lists: &Lists) -> Result<Vec<(String, String)>> {
     let mut registry = REGISTRY.to_string();
+    let mut instructions: Vec<Vec<String>> = Vec::new();
     let mut features: Vec<String> = Vec::new();
     let mut scripts = SCRIPTS.to_string();
     let mut open = String::new();
@@ -628,8 +639,8 @@ pub fn modules(lists: &Lists) -> Result<Vec<(String, String)>> {
             features.push(registered_feature(place, rows, &mut registry)?);
             continue;
         }
-        // the program of the interpreter reads these
         if what == "instruction" {
+            instructions.extend(rows.iter().cloned());
             continue;
         }
         if what == "pairs" {
@@ -824,7 +835,21 @@ pub fn modules(lists: &Lists) -> Result<Vec<(String, String)>> {
         filled(&features)
     );
     let _ = writeln!(scripts, "\nend {open}\n\nend Fonts.Scripts");
-    Ok(vec![("Registry.lean".to_string(), registry), ("Scripts.lean".to_string(), scripts)])
+    let names: Vec<String> = instructions.iter().map(|row| format!("| {}", row[2])).collect();
+    let codes: Vec<String> =
+        instructions.iter().map(|row| format!("({}, {}, .{})", row[0], row[1], row[2])).collect();
+    let mut names_of = String::new();
+    // one on a line, so that marks can name them
+    names.iter().for_each(|name| names_of.push_str(&format!("  {name}\n")));
+    let program = format!(
+        "{INSTRUCTIONS}inductive Instruction where\n{names_of}deriving DecidableEq, Repr, Inhabited\n\n/-- The first and the last code of each instruction. -/\ndef Instruction.codes : List (Nat × Nat × Instruction) :=\n  {}\n\nend Fonts.TrueType\n",
+        filled(&codes)
+    );
+    Ok(vec![
+        ("Registry.lean".to_string(), registry),
+        ("Scripts.lean".to_string(), scripts),
+        ("Instructions.lean".to_string(), program),
+    ])
 }
 
 /// A feature as a definition, whose name comes back.
