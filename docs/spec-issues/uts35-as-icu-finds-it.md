@@ -25,6 +25,7 @@
 | Part 2, `#durationUnit` | The pattern `hms` says how many digits hours have | They have one at least, in every locale |
 | Part 4, `#Element_dateTimeFormat` | Each length of a calendar inherits its pattern for a certain time by itself | The lengths are one entry, by the first locale that has such a pattern for one of them, and the others have its standard patterns |
 | Part 1, `#Lateral_Inheritance`, and the aliases of `root` for `timeFormats` | The times of a calendar that a locale has nothing of are those of the locale's Gregorian calendar | Dates, times and what joins them are one entry of a calendar, so the times are those of `root` too, where `root` has the dates |
+| Part 4, `#Calendar_Data`, the calendars of China and Korea | A day has the era that began last; the data have one, with the number 0 and without a name | Each cycle of sixty years is an era by its number, counted from the one that began in the Gregorian year -2636, and a range over two of them has two eras |
 
 **A program.**
 

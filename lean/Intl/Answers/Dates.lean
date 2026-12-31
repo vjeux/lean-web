@@ -119,6 +119,13 @@ def bestFitFormatMatcher (I : Implementation) : Operation O
 /-- The number of a year in the cycle of sixty names. -/
 def cyclicYear (year : Int) : Nat := ((year - 4).emod 60).toNat + 1
 
+/-- The calendars whose years have their names from a cycle of sixty. -/
+def hasCycle (calendar : String) : Bool := calendar == "chinese" || calendar == "dangi"
+
+/-- The number of the cycle of sixty years that a year is in, counted from the one that begins with the Gregorian year -2636. The locale data have one era for all days of these calendars (UTS #35 Part 4, `#Calendar_Data`), which has the
+number 0 and no name, and in ICU each cycle is one (`Locales.asIcu`). -/
+def cycleOf (year : Int) : Int := (year + 2636).fdiv 60 + 1
+
 /-- The number that the locale data has a month by. The Hebrew year has its leap month there in all years, as the sixth of thirteen. In the calendars of China and Korea a leap month has the number of the month
 before. -/
 def monthNumber (calendar : String) (m : EcmaEngine.Calendars.Month) : Nat :=
@@ -140,6 +147,10 @@ def eraOf (eras : List Era) (C : EcmaEngine.Calendars.Rule) (day year : Int) : O
 /-- An era as a ToLocalTime Record has it: its number in the locale data, and in front of that the calendar whose era it is there, where that is another one. -/
 def eraText (e : Era) : String := (e.inheritedFrom.map (· ++ " ")).getD "" ++ toString e.number
 
+/-- The same for a day in a calendar, by the era of the locale data for it, or by the cycle of its year where ICU has one for each cycle. -/
+def eraOfDay (asIcu : Bool) (calendar : String) (era : Option Era) (year : Int) : String :=
+  if hasCycle calendar && asIcu then toString (cycleOf year) else (era.map eraText).getD "0"
+
 /-- What such a text says, or the text's own words for the Gregorian calendar, "BC" and "AD". -/
 def readEra (era : String) : Option String × Nat :=
   match era with
@@ -158,12 +169,12 @@ def localTimeInCalendar (I : Implementation) : Operation O
     let C := ruleFor I.choices name day (← ruleOf? name)
     let inDay := (ms.emod 86400000).toNat
     let p := C.partsOf day
-    let isCyclic := name == "chinese" || name == "dangi"
+    let isCyclic := hasCycle name
     let (era, year, isBefore) := eraOf (I.eras name) C day p.year
     let number (n : Int) : Answer O := .pure (.math (.int n))
     let isDaylight := (momentIn I (← textOf zone) (secondsOf (← wholeOf ns))).any (·.isDaylight)
     some (.record n%"ToLocalTime Record" ([
-      (n%"Weekday", number (Zones.weekdayOf day)), (n%"Era", .text ((era.map eraText).getD "0")), (n%"Year", number (if isCyclic then cyclicYear p.year else year)),
+      (n%"Weekday", number (Zones.weekdayOf day)), (n%"Era", .text (eraOfDay I.asIcu name era p.year)), (n%"Year", number (if isCyclic then cyclicYear p.year else year)),
       (n%"RelatedYear", if isCyclic then number p.year else .pure .undefined),
       (n%"YearName", if isCyclic then .text (toString (cyclicYear p.year)) else .pure .undefined),
       -- As a number a month of the Hebrew year is its place in the year.
@@ -221,8 +232,10 @@ def dateFieldInLocale (I : Implementation) : Operation O
       | "era" => some 'G'
       | _ => none
     let fields := fieldsOfTime σ time
-    let eras := I.eras (← textField σ dtf n%"Calendar")
-    let named := if letter == 'G' then nameOfEra eras fields.era fields.eraOf else none
+    let calendar ← textField σ dtf n%"Calendar"
+    let named := if letter != 'G' then none
+      else if hasCycle calendar && I.asIcu then do some ((← viewOf I σ dtf).wholeNumber (← readInteger (← textField σ time n%"Era")))
+      else nameOfEra (I.eras calendar) fields.era fields.eraOf
     let style ← textOf style
     -- SpiderMonkey has the Gregorian eras of the Japanese calendar in their short form where the long one is asked for.
     let style := if letter == 'G' && fields.eraOf.isSome && I.choices.japaneseEras == .sinceMeiji && style == "long" then "short" else style

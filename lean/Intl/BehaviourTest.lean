@@ -149,6 +149,23 @@ def oldYears : Bool :=
     [({} : EcmaEngine.LocaleChoices), { beforeMartyrs := .noName }, { beforeMartyrs := .inEnglish }].map (names · "coptic" [era 1 (some (-615558))]) ==
       [[(1, none)], [(0, some ""), (1, none)], [(0, some "Anno Martyrum"), (1, none)]]
 
+/-- A language with a sign and digits of its own, for the numbers of eras. -/
+def withOwnDigits : Implementation := Implementation.ofRelease Syntax.latest (IdentifiersTest.releaseOf [
+  ("main/fa", ["0|ldml", "1|numbers", "2|defaultNumberingSystem|\"arabext", "2|symbols|@numberSystem=arabext", "3|minusSign|\"\u200E−"]), ("main/root", ["0|ldml"]),
+  ("supplemental/numberingSystems", ["0|supplementalData", "1|numberingSystems", "2|numberingSystem|%digits=۰۱۲۳۴۵۶۷۸۹|@id=arabext|%type=numeric"]),
+  ("supplemental/supplementalMetadata", ["0|supplementalData", "1|metadata", "2|alias"])]) (Zones.Database.of { version := "", main := [], backzone := "", zoneTab := "" } { countryOf := fun _ => none }) "fa"
+
+/-- spec 017 FR12 (UTS #35 Part 4, `#Calendar_Data`; `DIFFERENCES.md`, "Unicode's locale data as every engine reads them"): the locale data have one era for all days of the calendars of China and Korea, and in every engine each cycle of
+sixty years is one, whose number is written as every number of the locale is. V8, SpiderMonkey and JavaScriptCore write 78 for 1984, in which a cycle began, 77 for the year before it, 1 for -2636 and -1 for -2700. -/
+def cyclesAsEras : Bool :=
+  let era : Dates.Era := { number := 0, code := "", start := some (-1682600) }
+  let ofYear (asIcu : Bool) (calendar : String) (year : Int) : String := Answers.eraOfDay asIcu calendar (some era) year
+  [1984, 1983, 1924, 1923, 1, -2636, -2637, -2696, -2697].map (ofYear true "chinese") == ["78", "77", "77", "76", "44", "1", "0", "0", "-1"] && ofYear true "dangi" 1985 == "78" &&
+    ["chinese", "dangi"].all (fun calendar => ofYear false calendar 1984 == "0") && ofYear true "indian" 1984 == "0" &&
+    -- A cycle begins with the first of the sixty names.
+    [1984, 1924, -2636].all (fun year => Answers.cyclicYear year == 1 && Answers.cycleOf (year - 1) == Answers.cycleOf year - 1) &&
+    [78, 0, -1, -1456].map (withOwnDigits.numbers "fa").wholeNumber == ["۷۸", "۰", "\u200E−۱", "\u200E−۱۴۵۶"] && ((withOwnDigits.numbers "fa" (some "latn")).wholeNumber (-12)) == "-12"
+
 /-- spec 017 FR12: the Julian calendar that some engines have is one: a year has the days between its first one and that of the next, for a cycle of four years before and behind each epoch. -/
 def julianYears : Bool :=
   Dates.epochs.all fun (_, epoch) => (List.range 12).all fun k =>
@@ -215,6 +232,7 @@ open Intl.BehaviourTest
 #guard choices
 #guard namesInOtherForms
 #guard oldYears
+#guard cyclesAsEras
 #guard julianYears
 #guard percentAsAUnit
 #guard compactNamesWithASign

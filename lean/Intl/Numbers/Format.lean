@@ -52,6 +52,12 @@ def View.category (v : View) (text : String) : String := ((Written.read text).ma
 def View.symbol? (v : View) (symbol : String) : Option String :=
   v.text? ["numbers", .of "symbols" [("numberSystem", v.system)], symbol]
 
+/-- A whole number with the digits and the minus sign of the numbering system, and without groups. -/
+def View.wholeNumber (v : View) (n : Int) : String :=
+  let own := (((digitSystems v.I.data).lookup v.system).getD "").toList
+  let digit (c : Char) : Char := ((digitValue [] c).bind (own[·]?)).getD c
+  (if n < 0 then (v.symbol? "minusSign").getD "-" else "") ++ (toString n.natAbs).map digit
+
 /-! ## Pattern strings of ECMA-402 -/
 
 /-- The pattern strings for positive numbers with a plus sign, for numbers without a sign, and for negative numbers. -/
