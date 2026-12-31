@@ -4,7 +4,7 @@
 use std::collections::{BTreeMap, HashMap};
 use std::fmt::Write;
 
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, bail};
 
 use super::json::{Id, Tree};
 use super::lower::{Global, Lowering, has_this, returned};
@@ -63,6 +63,7 @@ impl Table<'_, '_> {
             Ty::Whole(n) => n.to_string(),
             Ty::Single => "Single".to_string(),
             Ty::Double => "Double".to_string(),
+            Ty::Member | Ty::Wide => bail!("the type `{text}` of a call"),
             Ty::Class(c) => {
                 let next = self.classes.len();
                 let i = *self.class_of.entry(c).or_insert(next);
@@ -345,9 +346,13 @@ pub fn calls(lowered: &mut Lowered, source: &Source, library: &Library) -> Resul
         writeln!(others, "void *const given_{i} = (void *)other_{i};")?;
     }
     writeln!(table, "calls {count}")?;
-    for (i, (mangled, id)) in pointed.iter().enumerate() {
-        let f = l.p.defined.get(mangled).copied().unwrap_or(*id);
-        writeln!(table, "code {i} {}", number.get(&f).map_or("-".to_string(), usize::to_string))?;
+    for (i, p) in pointed.iter().enumerate() {
+        let f = l.p.defined.get(&p.of).copied().or(p.id);
+        writeln!(
+            table,
+            "code {i} {}",
+            f.and_then(|f| number.get(&f)).map_or("-".to_string(), usize::to_string)
+        )?;
     }
     // The variables of files, whose place C can say.
     let mut seen = Vec::new();
@@ -503,7 +508,11 @@ pub fn calls(lowered: &mut Lowered, source: &Source, library: &Library) -> Resul
     // Which functions take what is outside as their first parameter is known only now.
     for line in lean_calls.lines() {
         let name = line.split("(← ").nth(1).and_then(|r| r.split('«').next()).unwrap_or("");
-        writeln!(calls, "{}", line.replace("«outside»", if asks.contains(name) { " others" } else { "" }))?;
+        writeln!(
+            calls,
+            "{}",
+            line.replace("«outside»", if asks.outside.contains(name) { " others" } else { "" })
+        )?;
     }
     writeln!(
         calls,
@@ -515,7 +524,7 @@ pub fn calls(lowered: &mut Lowered, source: &Source, library: &Library) -> Resul
         "/-- How many bytes each structure has. -/\ndef structures : Array Nat := #[{}]\n",
         short.join(", ")
     )?;
-    let own = if begun.iter().any(|(_, f)| asks.contains(f)) { " others" } else { "" };
+    let own = if begun.iter().any(|(_, f)| asks.outside.contains(f)) { " others" } else { "" };
     writeln!(
         calls,
         "/-- The library as a program that does calls. -/\ndef program : Calls.Program := {{ variables, begin := begin{own}, calls, structures }}\n\nend Node.Gen.{of}"

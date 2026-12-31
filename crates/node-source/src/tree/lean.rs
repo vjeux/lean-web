@@ -184,7 +184,7 @@ pub fn has_word(text: &str, name: &str) -> bool {
 }
 
 impl Function {
-    fn text(&self) -> String {
+    pub fn text(&self) -> String {
         let mut body = String::new();
         print(&self.steps, 1, &mut body);
         body
@@ -199,15 +199,29 @@ impl Function {
     pub fn calls(&self, names: &BTreeSet<String>) -> BTreeSet<String> {
         let body = self.text();
         let words = body.split(|c: char| !(c.is_alphanumeric() || c == '_' || c == '.' || c == '\''));
-        words.filter(|w| names.contains(*w)).map(str::to_string).collect()
+        // A field of an element of a container, which is a value with a name: `element_Seen.copy`. `f.loop_821` is a piece of the function `f` and no call of it.
+        let known = |w: &'_ str| {
+            names
+                .contains(w)
+                .then_some(w)
+                .or_else(|| {
+                    let of = w.rsplit_once('.')?.0;
+                    (of.starts_with("element_") && names.contains(of)).then_some(of)
+                })
+                .map(str::to_string)
+        };
+        words.filter_map(known).collect()
     }
 
-    fn write(&self, is_recursive: bool, asks: &BTreeSet<String>, out: &mut String) {
+    fn write(&self, is_recursive: bool, asks: &Asks, out: &mut String) {
         let mut params: String = self.params.iter().map(|(x, t)| format!(" ({x} : {t})")).collect();
-        if asks.contains(&self.name) {
-            params.insert_str(0, " (outside : Outside)");
-        }
+        params.insert_str(0, asks.params(&self.name));
         writeln!(out, "/-- `{}`, {} -/", self.of.replace("-/", "- /"), self.place).unwrap();
+        // A value, and no function: `= Std.Element`.
+        if let (Some(ty), [Step::Do(text)]) = (self.ret.strip_prefix("= "), &self.steps[..]) {
+            writeln!(out, "def {}{params} : {ty} :=\n  {}\n", self.name, passed_on(text, asks)).unwrap();
+            return;
+        }
         let ret = if self.ret.contains(' ') { format!("({})", self.ret) } else { self.ret.clone() };
         writeln!(out, "def {}{params} : M {ret} := do", self.name).unwrap();
         out.push_str(&passed_on(&self.text(), asks));
@@ -218,8 +232,39 @@ impl Function {
     }
 }
 
+/// The functions that ask for something which stands before their own parameters.
+#[derive(Default)]
+pub struct Asks {
+    /// What others have: `outside`.
+    pub outside: BTreeSet<String>,
+    /// The calls that a pointer or an object decides: `through`.
+    pub through: BTreeSet<String>,
+}
+
+impl Asks {
+    /// What a call of a function gives it first.
+    pub fn given(&self, name: &str) -> &'static str {
+        match (self.outside.contains(name), self.through.contains(name)) {
+            (false, false) => "",
+            (true, false) => " outside",
+            (false, true) => " through",
+            (true, true) => " outside through",
+        }
+    }
+
+    /// The parameters that a function has for it.
+    pub fn params(&self, name: &str) -> &'static str {
+        match self.given(name) {
+            " outside" => " (outside : Outside)",
+            " through" => " (through : Through)",
+            " outside through" => " (outside : Outside) (through : Through)",
+            _ => "",
+        }
+    }
+}
+
 /// The text of a function in which each call of one that asks others gives those on.
-fn passed_on(text: &str, asks: &BTreeSet<String>) -> String {
+fn passed_on(text: &str, asks: &Asks) -> String {
     let is_part = |c: char| c.is_alphanumeric() || matches!(c, '_' | '.' | '\'');
     let (mut out, mut word) = (String::new(), String::new());
     for c in text.chars().chain(['\0']) {
@@ -228,9 +273,7 @@ fn passed_on(text: &str, asks: &BTreeSet<String>) -> String {
             continue;
         }
         out.push_str(&word);
-        if asks.contains(&word) {
-            out.push_str(" outside");
-        }
+        out.push_str(asks.given(&word));
         word.clear();
         if c != '\0' {
             out.push(c);
@@ -240,12 +283,16 @@ fn passed_on(text: &str, asks: &BTreeSet<String>) -> String {
 }
 
 /// The functions that ask others, themselves or through what they call.
-pub fn asking(all: &[Function]) -> BTreeSet<String> {
+pub fn asking(all: &[Function]) -> Asks {
     let names: BTreeSet<String> = all.iter().map(|f| f.name.clone()).collect();
-    let mut asks: BTreeSet<String> =
-        all.iter().filter(|f| f.text().contains("outside.")).map(|f| f.name.clone()).collect();
     let calls: Vec<(&str, BTreeSet<String>)> =
         all.iter().map(|f| (f.name.as_str(), f.calls(&names))).collect();
+    Asks { outside: asking_for(all, &calls, "outside."), through: asking_for(all, &calls, "through.") }
+}
+
+fn asking_for(all: &[Function], calls: &[(&str, BTreeSet<String>)], what: &str) -> BTreeSet<String> {
+    let mut asks: BTreeSet<String> =
+        all.iter().filter(|f| f.text().contains(what)).map(|f| f.name.clone()).collect();
     loop {
         let more: Vec<&str> = calls
             .iter()
@@ -346,13 +393,7 @@ pub fn modules(all: Vec<Function>, name_of: impl Fn(&str) -> String) -> Vec<(Str
 }
 
 /// Functions that call each other, or one alone.
-fn write_group(
-    all: &[Function],
-    group: &[usize],
-    calls: &[Vec<usize>],
-    asks: &BTreeSet<String>,
-    out: &mut String,
-) {
+fn write_group(all: &[Function], group: &[usize], calls: &[Vec<usize>], asks: &Asks, out: &mut String) {
     let is_recursive = group.len() > 1 || calls[group[0]].contains(&group[0]);
     if group.len() > 1 {
         out.push_str("mutual\n");
@@ -366,7 +407,7 @@ fn write_group(
 }
 
 /// The strongly connected components of a graph, those that others lead to first.
-fn components(next: &[Vec<usize>]) -> Vec<Vec<usize>> {
+pub fn components(next: &[Vec<usize>]) -> Vec<Vec<usize>> {
     let n = next.len();
     let (mut index, mut low, mut on) = (vec![usize::MAX; n], vec![0; n], vec![false; n]);
     let (mut stack, mut out, mut count) = (Vec::new(), Vec::new(), 0);

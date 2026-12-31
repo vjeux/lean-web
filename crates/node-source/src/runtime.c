@@ -113,10 +113,10 @@ static int which(const void *p) {
 }
 
 // What the library calls instead of C's own functions.
-void *x_malloc(size_t n) { return n >> 63 ? 0 : make(n, 1); }
+void *x_malloc(size_t n) { return n >> 47 ? 0 : make(n, 1); }
 void *x_calloc(size_t n, size_t m) {
   size_t all;
-  if (__builtin_mul_overflow(n, m, &all) || all >> 63) return 0;
+  if (__builtin_mul_overflow(n, m, &all) || all >> 47) return 0;
   void *p = make(all, 2);
   memset(p, 0, all);
   return p;
@@ -130,7 +130,7 @@ void x_free(void *p) {
 }
 void *x_realloc(void *p, size_t n) {
   if (p && !n) { x_free(p); return 0; }
-  if (n >> 63) return 0;
+  if (n >> 47) return 0;
   void *q = make(n, 1);
   if (!p) return q;
   int i = which(p);

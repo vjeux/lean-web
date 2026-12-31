@@ -3,9 +3,9 @@
 use anyhow::{Context, Result, bail};
 
 use super::body::{Body, Spot, paren};
-use super::json::{Id, Node};
+use super::json::Id;
 use super::lean::Step;
-use super::program::Ty;
+use super::program::{Ty, is_reference_text, pointee_text};
 
 /// What is known of a variable before the program runs.
 #[derive(Clone, Debug)]
@@ -177,7 +177,7 @@ pub fn units(written: &str) -> Result<(Vec<u8>, usize)> {
             if size == 1 {
                 c.to_string().bytes().for_each(|b| put(b.into()))
             } else {
-                put(c as u32)
+                in_units(c as u32, size).into_iter().for_each(&mut put)
             }
             continue;
         }
@@ -216,7 +216,7 @@ pub fn units(written: &str) -> Result<(Vec<u8>, usize)> {
                 if size == 1 {
                     char::from_u32(n).context("an escape")?.to_string().bytes().for_each(|b| put(b.into()))
                 } else {
-                    put(n)
+                    in_units(n, size).into_iter().for_each(&mut put)
                 }
             }
             c => put(c as u32),
@@ -224,6 +224,15 @@ pub fn units(written: &str) -> Result<(Vec<u8>, usize)> {
     }
     put(0);
     Ok((out, size))
+}
+
+/// A character in units of two or four bytes: one that has no room in two is two of them.
+fn in_units(c: u32, size: usize) -> Vec<u32> {
+    if size == 2 && c > 0xffff {
+        vec![0xd800 + ((c - 0x10000) >> 10), 0xdc00 + (c - 0x10000) % 0x400]
+    } else {
+        vec![c]
+    }
 }
 
 pub fn literal(n: &str, ty: &Ty) -> Result<String> {
@@ -291,10 +300,40 @@ impl Body<'_, '_> {
     }
 
     fn pointee(&self, id: Id) -> Result<Ty> {
-        let t = self.node(id).whole_type().trim();
-        let t = t.strip_suffix("const").unwrap_or(t).trim_end();
-        let of = t.strip_suffix('*').with_context(|| format!("the pointer `{t}`"))?;
-        self.l.p.ty(of, id)
+        let n = self.node(id);
+        let t = n.whole_type();
+        let of = pointee_text(t).with_context(|| format!("the pointer `{t}`"))?;
+        self.l.p.ty_from(&of, id).or_else(|why| {
+            // `value_type *`, of a class that the text doesn't say: what the pointer is made of knows it.
+            let first = n.inner.first().copied();
+            match (n.kind.as_str(), n.say("opcode"), n.say("castKind")) {
+                ("UnaryOperator", Some("&"), _) => self.ty(first.context("the place of nothing")?),
+                ("BinaryOperator", Some("+" | "-"), _) => {
+                    let is_first = self.ty(n.inner[0])? == Ty::Pointer;
+                    self.pointee(n.inner[usize::from(!is_first)])
+                }
+                ("ParenExpr", ..) | ("ImplicitCastExpr", _, Some("NoOp" | "LValueToRValue")) => {
+                    self.pointee(first.context("nothing")?)
+                }
+                ("DeclRefExpr", ..) => {
+                    let d = self.l.p.referred(n, "referencedDecl").context("a name")?;
+                    let init = self
+                        .node(d)
+                        .inner
+                        .iter()
+                        .copied()
+                        .find(|c| self.node(*c).say("valueCategory").is_some());
+                    self.pointee(init.ok_or(why)?)
+                }
+                _ if self.callee_of(id).is_some() => {
+                    let f = self.callee_of(id).unwrap();
+                    let text = super::lower::returned_text(self.node(f).whole_type())?;
+                    let of = pointee_text(text).with_context(|| format!("the pointer `{text}`"))?;
+                    self.l.p.ty(&of, f)
+                }
+                _ => Err(why),
+            }
+        })
     }
 
     /// How many bytes `p + 1` goes on.
@@ -319,13 +358,8 @@ impl Body<'_, '_> {
             }
             "ConditionalOperator" => {
                 let c = self.truth(n.inner[0])?;
-                let arm = |b: &mut Self, e: Id| {
-                    b.maybe += 1;
-                    let steps = b.apart(|b| b.effect(e));
-                    b.maybe -= 1;
-                    steps
-                };
-                let (yes, no) = (arm(self, n.inner[1])?, arm(self, n.inner[2])?);
+                let yes = self.sometimes(|b| b.effect(n.inner[1]))?;
+                let no = self.sometimes(|b| b.effect(n.inner[2]))?;
                 self.emit(Step::If(c, yes, no));
                 return Ok(());
             }
@@ -353,7 +387,7 @@ impl Body<'_, '_> {
             }
             return Ok(());
         }
-        if let Ty::Class(_) = ty {
+        if ty.is_object() {
             let at = self.temporary(&ty)?;
             self.build(id, &at)?;
             if self.has_end(&ty)? {
@@ -365,6 +399,24 @@ impl Body<'_, '_> {
         Ok(())
     }
 
+    /// The place of a variable that a lambda has kept, by its name: where a template has filled the lambda in, the tree names the variable of the pattern.
+    fn kept_place(&self, id: Id) -> Option<String> {
+        let n = self.node(id);
+        let is_own = |d: Id| {
+            let of = self.node(d);
+            of.kind == "ParmVarDecl"
+                || of.kind == "VarDecl"
+                    && self.l.p.around(self.l.p.parent[d as usize], super::program::is_function).is_some()
+        };
+        if self.l.p.referred(n, "referencedDecl").is_some_and(|d| !is_own(d)) {
+            return None;
+        }
+        match self.kept_names.get(n.say("referencedDecl")?) {
+            Some(Spot::Place(at)) => Some(at.clone()),
+            _ => None,
+        }
+    }
+
     pub fn temporary(&mut self, ty: &Ty) -> Result<String> {
         let cell = self.l.blank(ty)?;
         Ok(self.bind("Ptr", format!("alloc {cell}")))
@@ -373,6 +425,10 @@ impl Body<'_, '_> {
     /// The value of a place that holds a number or a pointer.
     pub fn value_of_place(&mut self, id: Id) -> Result<String> {
         let n = self.node(id);
+        if let Some(at) = self.replaced.get(&id).cloned() {
+            let ty = self.ty(id)?;
+            return self.load(&ty, &at, id);
+        }
         match n.kind.as_str() {
             "ParenExpr" | "ExprWithCleanups" | "ConstantExpr" => return self.value_of_place(n.inner[0]),
             "ImplicitCastExpr" | "CXXStaticCastExpr" | "CStyleCastExpr"
@@ -430,6 +486,10 @@ impl Body<'_, '_> {
             return Ok(None);
         }
         let is_inside = self.l.p.around(self.l.p.parent[d as usize], super::program::is_function).is_some();
+        // One whose value is worked out before `main` is a variable that nobody changes: `const int64_t start = uv_hrtime();`.
+        if !v.is("constexpr") && !self.is_constant(init.unwrap(), 0) {
+            return Ok(None);
+        }
         if !is_inside {
             let name = self.l.constant(d, init.unwrap(), &ty)?;
             return Ok(Some(self.bind(ty.lean(), name)));
@@ -438,6 +498,53 @@ impl Body<'_, '_> {
         let value = self.value(init.unwrap());
         self.opaque.pop();
         value.map(Some)
+    }
+
+    /// Whether the compiler knows the value of an expression: it is made of numbers, and of constants that are.
+    pub fn is_constant(&mut self, id: Id, depth: usize) -> bool {
+        let n = self.node(id);
+        if depth > 200 {
+            return false;
+        }
+        match n.kind.as_str() {
+            "CXXThisExpr" | "CXXNewExpr" | "CompoundAssignOperator" | "LambdaExpr" => return false,
+            "UnaryOperator" if matches!(n.say("opcode"), Some("++" | "--" | "*")) => return false,
+            "BinaryOperator" if n.say("opcode") == Some("=") => return false,
+            "CallExpr" | "CXXMemberCallExpr" | "CXXOperatorCallExpr" | "CXXConstructExpr" => {
+                let is_known = match n.kind.as_str() {
+                    "CXXConstructExpr" => false,
+                    _ => self.callee_of(id).is_some_and(|f| {
+                        let f = self.node(f);
+                        f.is("constexpr") || f.say("constexpr").is_some() || f.name.starts_with("__builtin_")
+                    }),
+                };
+                if !is_known {
+                    return false;
+                }
+            }
+            "DeclRefExpr" => {
+                let Some(d) = self.l.p.referred(n, "referencedDecl") else { return true };
+                let v = self.node(d);
+                if v.kind != "VarDecl" && v.kind != "VarTemplateSpecializationDecl" {
+                    return v.kind != "ParmVarDecl";
+                }
+                // Where something is doesn't change, and what is in it is known of a constant.
+                let is_read = self.l.p.around(self.l.p.parent[id as usize], |n| !n.kind.contains("Paren"));
+                let is_read =
+                    is_read.is_some_and(|up| self.node(up).say("castKind") == Some("LValueToRValue"));
+                if !is_read || v.is("constexpr") {
+                    return true;
+                }
+                let d = self.l.p.definition(d);
+                let init =
+                    self.node(d).inner.iter().copied().find(|c| self.node(*c).say("valueCategory").is_some());
+                return v.whole_type().starts_with("const ")
+                    && self.ty(d).is_ok_and(|t| matches!(t, Ty::Whole(_)))
+                    && init.is_some_and(|e| self.is_constant(e, depth + 1));
+            }
+            _ => {}
+        }
+        n.inner.iter().all(|c| self.is_constant(*c, depth + 1))
     }
 
     /// What stands on the left of `=`: the variable, or the place.
@@ -606,10 +713,14 @@ impl Body<'_, '_> {
             }
             _ => bail!("`++` of {ty:?}"),
         };
+        // What a bit field gives is what it keeps.
+        let new = match self.bits_of(e)? {
+            Some(bits) if is_asked => format!("(inBits {bits} {})", paren(&new)),
+            _ => new,
+        };
         let t = self.fresh();
         self.emit(Step::Let(t.clone(), ty.lean().to_string(), new));
         self.put(&spot, t.clone(), e)?;
-        let _ = is_asked;
         Ok(if n.is("isPostfix") { old } else { t })
     }
 
@@ -711,10 +822,13 @@ impl Body<'_, '_> {
                     "+" => a + b,
                     "-" => a - b,
                     "*" => a * b,
+                    "/" if b != 0 => a / b,
+                    "%" if b != 0 => a % b,
                     "|" => a | b,
                     "&" => a & b,
                     "^" => a ^ b,
                     "<<" if (0..64).contains(&b) => a << b,
+                    ">>" if (0..64).contains(&b) => a >> b,
                     _ => return None,
                 }
             }
@@ -804,7 +918,7 @@ impl Body<'_, '_> {
                 let mut parts = Vec::new();
                 for (i, part) in class.parts.iter().enumerate() {
                     let super::program::Part::Field(f, t) = part else { return None };
-                    if self.node(*f).whole_type().ends_with('&') {
+                    if is_reference_text(self.node(*f).whole_type()) {
                         return None;
                     }
                     match n.inner.get(i) {
@@ -871,11 +985,11 @@ impl Body<'_, '_> {
         let n = self.node(id);
         let ty = self.ty(id).with_context(|| format!("the value of a {}", n.kind))?;
         match n.kind.as_str() {
+            "CXXDefaultInitExpr" => return self.by_default(id, |b, e| b.value(e)),
             "ParenExpr"
             | "ExprWithCleanups"
             | "SubstNonTypeTemplateParmExpr"
             | "CXXDefaultArgExpr"
-            | "CXXDefaultInitExpr"
             | "MaterializeTemporaryExpr"
             | "CXXBindTemporaryExpr"
             | "CXXRewrittenBinaryOperator" => {
@@ -902,7 +1016,25 @@ impl Body<'_, '_> {
                 return Ok(format!("({}.ofFraction {a} {b})", ty.lean()));
             }
             "CXXNullPtrLiteralExpr" | "GNUNullExpr" => return Ok("Ptr.null".to_string()),
+            "ImplicitValueInitExpr" | "CXXScalarValueInitExpr" if ty == Ty::Void => {
+                return Ok("()".to_string());
+            }
             "ImplicitValueInitExpr" | "CXXScalarValueInitExpr" => return literal("0", &ty),
+            "StmtExpr" => return self.block_value(id),
+            // Where the call stands that asks for it. Only cppgc's debug build reads it.
+            "SourceLocExpr" => {
+                let at = self.bind("Ptr", "alloc 24".to_string());
+                let place = self.l.p.place(n);
+                let (file, line) = place.rsplit_once(':').context("a place")?;
+                let name = self.l.p.qualified.get(&self.root).cloned().unwrap_or_default();
+                for (i, text) in [file, &name].into_iter().enumerate() {
+                    let i_ = self.l.text(text.bytes().chain([0]).collect(), 1);
+                    self.act(format!("store {} (Ptr.to {i_} 0)", super::object::further(&at, 8 * i)));
+                }
+                self.act(format!("store {} ({line} : UInt32)", super::object::further(&at, 16)));
+                self.act(format!("store {} (0 : UInt32)", super::object::further(&at, 20)));
+                return Ok(at);
+            }
             "InitListExpr" if ty.is_scalar() => {
                 return match n.inner[..] {
                     [] => literal("0", &ty),
@@ -940,8 +1072,9 @@ impl Body<'_, '_> {
                 return Ok(self.bind(ty.lean(), format!("Library.vaArg {} {}", ty.lean(), paren(&list))));
             }
             "UnaryExprOrTypeTraitExpr" => {
+                // The size of a reference is that of what it is one to.
                 let of = match n.other_type("argType") {
-                    Some(t) => self.l.p.ty(t, id)?,
+                    Some(t) => self.l.p.ty(t.trim_end_matches('&').trim_end(), id)?,
                     None => self.ty(n.inner[0])?,
                 };
                 let (size, align) = self.l.layout(&of)?;
@@ -988,6 +1121,13 @@ impl Body<'_, '_> {
         if self.is_place(id) && ty.is_scalar() {
             return self.value_of_place(id);
         }
+        // `out.cur`: a name of an enumeration that is in the class of an object.
+        if n.kind == "MemberExpr"
+            && let Some(d) = self.l.p.referred(n, "referencedMemberDecl")
+            && self.node(d).kind == "EnumConstantDecl"
+        {
+            return self.l.enumerator(d, &ty);
+        }
         // `f(x).y`: a part of an object that a function gives.
         if n.kind == "MemberExpr" && ty.is_scalar() {
             let at = self.address(id)?;
@@ -1004,9 +1144,14 @@ impl Body<'_, '_> {
         let name = name.trim_start_matches("__atomic_").trim_start_matches("__c11_atomic_").to_string();
         let args = n.inner.clone();
         // What it gives is what is there; a store says it with its value.
+        let word = self.l.p.word_at(n);
+        // `__atomic_store(&p, &q, …)` has the places of its values, `__atomic_store_n(&p, q, …)` and clang's own have the values.
+        let by_place = word.starts_with("__atomic_")
+            && matches!(name.as_str(), "load" | "store" | "exchange" | "compare_exchange");
         let of = match name.as_str() {
             "init" => self.ty(args[1])?,
-            "store" | "store_n" => self.ty(*args.get(2).context("an atomic without a value")?)?,
+            "store" | "store_n" => self.pointee(args[0])?,
+            "load" | "exchange" if by_place => self.pointee(args[0])?,
             n if n.starts_with("compare_exchange") => self.pointee(args[0])?,
             _ => ty.clone(),
         };
@@ -1016,6 +1161,30 @@ impl Body<'_, '_> {
         if name == "init" {
             let v = self.value(args[1])?;
             self.act(format!("store {} {}", paren(&at), paren(&v)));
+            return Ok("()".to_string());
+        }
+        if by_place && name != "compare_exchange" {
+            // The order of clang's tree: the place, the order, and then the places of the values.
+            let value = args.get(2).copied().context("an atomic without a value")?;
+            let v = self.value(value)?;
+            let v = self.kept(v, "Ptr", &args[3..]);
+            match name.as_str() {
+                "load" => {
+                    let old = self.load(&of, &at, id)?;
+                    self.act(format!("store {} {old}", paren(&v)));
+                }
+                "store" => {
+                    let new = self.load(&of, &v, id)?;
+                    self.act(format!("store {} {new}", paren(&at)));
+                }
+                _ => {
+                    let to = self.value(args.get(3).copied().context("an atomic without a result")?)?;
+                    let old = self.load(&of, &at, id)?;
+                    let new = self.load(&of, &v, id)?;
+                    self.act(format!("store {} {new}", paren(&at)));
+                    self.act(format!("store {} {old}", paren(&to)));
+                }
+            }
             return Ok("()".to_string());
         }
         if name == "load" || name == "load_n" {
@@ -1029,6 +1198,7 @@ impl Body<'_, '_> {
         if name.starts_with("compare_exchange") {
             // `v` is the place of what is expected; the number itself comes there when it's another one.
             let new = self.value(*args.get(4).context("an atomic without a value")?)?;
+            let new = if by_place { self.load(&of, &new, id)? } else { new };
             let old = self.load(&of, &at, id)?;
             let want = self.load(&of, &v, id)?;
             let t = self.fresh();
@@ -1065,8 +1235,75 @@ impl Body<'_, '_> {
         Ok(if name.ends_with("_fetch") { t } else { old })
     }
 
+    /// What the compiler says of types, `__is_same(T, U)`: the text has the names of the parameters, and the template around it what they are.
     fn trait_(&mut self, id: Id) -> Result<String> {
-        bail!("{} without its answer", self.node(id).kind)
+        let n = self.node(id);
+        let text = self.l.p.text_of(n);
+        let why = || format!("{} without its answer: `{text}`", n.kind);
+        let (name, args) = text.split_once('(').with_context(why)?;
+        let args = args.trim_end().trim_end_matches(')');
+        let mut given: Vec<String> = Vec::new();
+        for a in super::program::split_args(&format!("f<{args}>")).1 {
+            let (mut out, mut up) = (a.trim().to_string(), id);
+            while up != super::program::NONE {
+                if let Some(of) = self.l.p.argument_named(up, &out) {
+                    out = of;
+                }
+                up = self.l.p.parent[up as usize];
+            }
+            given.push(out);
+        }
+        let is = match (name.trim(), &given[..]) {
+            ("__is_same", [a, b]) => a == b,
+            ("__is_pointer", [a]) => {
+                a.trim_end_matches("const").trim_end().ends_with('*') && !a.contains("::*")
+            }
+            ("__is_integral", [a]) => matches!(self.l.p.ty(a, id)?, Ty::Whole(_)),
+            ("__is_unsigned", [a]) => match self.l.p.ty(a, id)? {
+                Ty::Whole(n) => !n.starts_with("Int"),
+                _ => false,
+            },
+            ("__is_signed", [a]) => match self.l.p.ty(a, id)? {
+                Ty::Whole(n) => n.starts_with("Int"),
+                Ty::Single | Ty::Double | Ty::Wide => true,
+                _ => false,
+            },
+            _ => bail!("{}", why()),
+        };
+        Ok(is.to_string())
+    }
+
+    /// `&T::f`: how far a field is behind the beginning of its class.
+    fn member_offset(&mut self, f: Id) -> Result<String> {
+        let class = self.l.p.parent_class(f)?;
+        let way = if self.node(f).kind == "IndirectFieldDecl" {
+            self.l.p.way_to_name(class, &self.node(f).name.clone())?.0
+        } else {
+            self.l.p.way_to(class, f)?
+        };
+        let n = self.l.distance_of(class, &way)?;
+        literal(&n.to_string(), &Ty::Whole("Int64"))
+    }
+
+    /// How far a base begins behind the class of a pointer to a member that a cast gives: `int Derived::*` from `int Base::*`.
+    pub fn base_of_member(&mut self, id: Id) -> Result<usize> {
+        let n = self.node(id);
+        let t = n.whole_type();
+        let before = &t[..t.find("::*").context("a pointer to a member")?];
+        let mut depth = 0;
+        let start = before.char_indices().rev().find(|(_, c)| {
+            match c {
+                '>' => depth += 1,
+                '<' => depth -= 1,
+                _ => {}
+            }
+            depth == 0 && matches!(c, ' ' | '(')
+        });
+        let class = &before[start.map_or(0, |(i, _)| i + 1)..];
+        let names: Vec<String> =
+            n.types.iter().filter(|(k, _)| k == "path").map(|(_, n)| n.clone()).collect();
+        let (class, steps) = self.l.p.steps_of_cast(class, &names, None, id)?;
+        self.l.distance_of(class, &steps)
     }
 
     /// `offsetof(T, f)`. The tree doesn't say the field; the text does.
@@ -1119,26 +1356,17 @@ impl Body<'_, '_> {
         literal(&size.to_string(), &Ty::Whole("UInt64"))
     }
 
-    /// `sizeof...(T)`: how many types the pack of the function around has.
+    /// `sizeof...(T)`: how many types a pack has, of the function around or of its class.
     fn size_of_pack(&mut self, id: Id) -> Result<String> {
         let name = &self.node(id).name;
-        let n = self.node(self.root);
-        let up = self.l.p.parent[self.root as usize];
-        let names: Vec<Id> = self
-            .node(up)
-            .inner
-            .iter()
-            .copied()
-            .filter(|c| {
-                self.node(*c).kind.ends_with("TemplateTypeParmDecl")
-                    || self.node(*c).kind == "NonTypeTemplateParmDecl"
-            })
-            .collect();
-        let at = names.iter().position(|c| &self.node(*c).name == name).context("a pack of a class")?;
-        let args: Vec<&Node> =
-            n.inner.iter().map(|c| self.node(*c)).filter(|c| c.kind == "TemplateArgument").collect();
-        let pack = args.get(at).filter(|a| a.is("isPack")).context("a pack")?;
-        literal(&pack.inner.len().to_string(), &Ty::Whole("UInt64"))
+        let mut of = self.root;
+        while of != super::program::NONE {
+            if let Some(n) = self.l.p.pack_named(of, name) {
+                return literal(&n.to_string(), &Ty::Whole("UInt64"));
+            }
+            of = self.l.p.holder_of(of);
+        }
+        bail!("the pack `{name}`")
     }
 
     /// Whether an expression is true, as a `Bool` of Lean. In C a comparison is an `int`.
@@ -1154,6 +1382,16 @@ impl Body<'_, '_> {
             {
                 return self.truth(n.inner[0]);
             }
+            "ImplicitCastExpr" | "CStyleCastExpr" if n.say("castKind") == Some("MemberPointerToBoolean") => {
+                let e = n.inner[0];
+                if self.ty(e)? == Ty::Member {
+                    let at = self.address(e)?;
+                    let to = self.bind("Ptr", format!("load Ptr {}", paren(&at)));
+                    return Ok(format!("({to} != Ptr.null)"));
+                }
+                let v = self.value(e)?;
+                return Ok(format!("({v} != (-1 : Int64))"));
+            }
             "UnaryOperator" if n.say("opcode") == Some("!") => {
                 let x = self.truth(n.inner[0])?;
                 return Ok(format!("(!{})", paren(&x)));
@@ -1164,14 +1402,11 @@ impl Body<'_, '_> {
                 match op.as_str() {
                     "&&" | "||" => {
                         let x = self.truth(a)?;
-                        self.maybe += 1;
                         let mut y = String::new();
-                        let steps = self.apart(|s| {
+                        let steps = self.sometimes(|s| {
                             y = s.truth(b)?;
                             Ok(())
-                        });
-                        self.maybe -= 1;
-                        let steps = steps?;
+                        })?;
                         if steps.is_empty() {
                             return Ok(format!("({x} {op} {y})"));
                         }
@@ -1187,6 +1422,19 @@ impl Body<'_, '_> {
                         let kept = self.fresh();
                         self.emit(Step::Let(kept.clone(), "Bool".to_string(), t));
                         return Ok(kept);
+                    }
+                    "==" | "!=" if self.ty(a)? == Ty::Member => {
+                        // Two that lead to no function are the same, whatever stands behind them.
+                        let words = |s: &mut Self, e: Id| -> Result<(String, String)> {
+                            let at = s.address(e)?;
+                            let to = s.bind("Ptr", format!("load Ptr {}", paren(&at)));
+                            let by =
+                                s.bind("Int64", format!("load Int64 {}", super::object::further(&at, 8)));
+                            Ok((to, by))
+                        };
+                        let ((p, x), (q, y)) = (words(self, a)?, words(self, b)?);
+                        let same = format!("({p} == {q} && ({p} == Ptr.null || {x} == {y}))");
+                        return Ok(if op == "==" { same } else { format!("(!{same})") });
                     }
                     "==" | "!=" | "<" | ">" | "<=" | ">=" => {
                         let of = self.ty(a)?;
@@ -1216,14 +1464,11 @@ impl Body<'_, '_> {
             return Ok("()".to_string());
         }
         let arm = |b: &mut Self, e: Id| {
-            b.maybe += 1;
-            let steps = b.apart(|b| {
+            b.sometimes(|b| {
                 let v = if is_place { b.address(e)? } else { b.value(e)? };
                 b.emit(Step::Set(t.clone(), v));
                 Ok(())
-            });
-            b.maybe -= 1;
-            steps
+            })
         };
         let (yes, no) = (arm(self, n.inner[1])?, arm(self, n.inner[2])?);
         if let ([Step::Set(_, a)], [Step::Set(_, b)]) = (&yes[..], &no[..]) {
@@ -1242,9 +1487,11 @@ impl Body<'_, '_> {
         let e = n.inner[0];
         match op {
             "&" => {
-                let d = self.l.p.referred(self.node(e), "referencedDecl").map(|d| self.node(d));
-                if n.whole_type().contains("::*") || d.is_some_and(|d| d.kind == "FieldDecl") {
-                    bail!("a pointer to a member")
+                let d = self.l.p.referred(self.node(e), "referencedDecl");
+                if let Some(d) =
+                    d.filter(|d| matches!(self.node(*d).kind.as_str(), "FieldDecl" | "IndirectFieldDecl"))
+                {
+                    return self.member_offset(d);
                 }
                 return self.address(e);
             }
@@ -1338,7 +1585,19 @@ impl Body<'_, '_> {
                 }
             }
             "NullToPointer" => Ok("Ptr.null".to_string()),
-            "NullToMemberPointer" => bail!("a pointer to a member"),
+            // The Itanium C++ ABI, 2.3: a pointer to a field that is null is -1.
+            "NullToMemberPointer" => literal("-1", ty),
+            "MemberPointerToBoolean" => {
+                let v = self.truth(id)?;
+                self.converted(&v, &Ty::Whole("Bool"), ty)
+            }
+            "BaseToDerivedMemberPointer" => {
+                let v = self.value(e)?;
+                let n = self.base_of_member(id)?;
+                let t = self.fresh();
+                self.emit(Step::Let(t.clone(), "Int64".to_string(), v));
+                Ok(if n == 0 { t } else { format!("(if {t} == -1 then -1 else {t} + {n})") })
+            }
             "ArrayToPointerDecay" => self.address(e),
             "PointerToIntegral" => {
                 let v = self.value(e)?;
@@ -1361,6 +1620,10 @@ impl Body<'_, '_> {
                 if to.kind == "UnaryOperator" && to.say("opcode") == Some("*") {
                     return self.value(to.inner[0]);
                 }
+                // `(a ? f : g)(x)`, and a reference to a function that an object keeps.
+                if !self.names_function(e) {
+                    return self.address(e);
+                }
                 self.function_pointer(e)
             }
             "IntegralCast"
@@ -1378,12 +1641,14 @@ impl Body<'_, '_> {
             "DerivedToBase" | "UncheckedDerivedToBase" => {
                 let (class, steps) = self.steps_of(id, e, true)?;
                 let v = self.value(e)?;
-                self.l.part_of(class, &steps, &v)
+                let to = self.l.part_of(class, &steps, &v)?;
+                Ok(self.unless_null(e, v, to))
             }
             "BaseToDerived" => {
                 let (class, steps) = self.steps_of(id, id, true)?;
                 let v = self.value(e)?;
-                self.l.whole_of(class, &steps, &v)
+                let to = self.l.whole_of(class, &steps, &v)?;
+                Ok(self.unless_null(e, v, to))
             }
             "BitCast" => {
                 let v = self.value(e)?;
@@ -1397,6 +1662,20 @@ impl Body<'_, '_> {
             "ConstructorConversion" | "UserDefinedConversion" => self.value(e),
             _ => bail!("the cast {kind}"),
         }
+    }
+
+    /// A pointer to another part of an object: null stays null, wherever that part begins.
+    fn unless_null(&mut self, e: Id, from: String, to: String) -> String {
+        let mut at = e;
+        while matches!(self.node(at).kind.as_str(), "ParenExpr" | "ImplicitCastExpr") {
+            at = self.node(at).inner[0];
+        }
+        let is_there = matches!(self.node(at).kind.as_str(), "CXXThisExpr" | "CXXNewExpr")
+            || self.node(at).kind == "UnaryOperator" && self.node(at).say("opcode") == Some("&");
+        if from == to || is_there {
+            return to;
+        }
+        format!("(if {from} == Ptr.null then Ptr.null else {to})")
     }
 
     /// The steps of a cast at `id`, whose class with the bases is that of `derived`, or of what it points to.
@@ -1414,11 +1693,31 @@ impl Body<'_, '_> {
         let other =
             if derived == id { *self.node(id).inner.last().context("a cast of nothing")? } else { id };
         let base = if is_pointer { self.pointee(other) } else { self.ty(other) }.ok();
+        let own = if is_pointer { self.pointee(derived) } else { self.ty(derived) };
+        // `value_type *` that a function of a container gives: the name means something where that is declared, and something else in this class.
+        let is_named = text.chars().all(|c| c.is_alphanumeric() || c == '_');
+        let given = if is_named && is_pointer { self.given_by_call(derived) } else { None };
+        let own = given.map_or(own, Ok);
+        let text = match own {
+            Ok(Ty::Class(c)) => format!("#{c}"),
+            _ => text,
+        };
         self.l.p.steps_of_cast(&text, &names, base.as_ref(), derived)
+    }
+
+    /// What a pointer that a function gives leads to, by the names of the class that has the function.
+    fn given_by_call(&self, id: Id) -> Option<Ty> {
+        let f = self.callee_of(id)?;
+        let text = super::lower::returned_text(self.node(f).whole_type()).ok()?;
+        let of = pointee_text(text)?;
+        self.l.p.ty(&of, f).ok()
     }
 
     /// The pointer to what an expression names.
     pub fn address(&mut self, id: Id) -> Result<String> {
+        if let Some(at) = self.replaced.get(&id) {
+            return Ok(at.clone());
+        }
         let n = self.node(id);
         match n.kind.as_str() {
             "ParenExpr"
@@ -1426,8 +1725,8 @@ impl Body<'_, '_> {
             | "ConstantExpr"
             | "CXXDefaultArgExpr"
             | "SubstNonTypeTemplateParmExpr"
-            | "CXXDefaultInitExpr"
             | "CXXRewrittenBinaryOperator" => self.address(*n.inner.last().context("a place")?),
+            "CXXDefaultInitExpr" => self.by_default(id, |b, e| b.address(e)),
             "DeclRefExpr" => self.address_of_name(id),
             "MemberExpr" => self.address_of_member(id),
             "ArraySubscriptExpr" => {
@@ -1460,7 +1759,11 @@ impl Body<'_, '_> {
                 self.address(left)
             }
             "BinaryOperator" if matches!(n.say("opcode"), Some(".*" | "->*")) => {
-                bail!("a pointer to a member")
+                let (o, f) = (n.inner[0], n.inner[1]);
+                let at = if n.say("opcode") == Some("->*") { self.value(o)? } else { self.address(o)? };
+                let at = self.kept(at, "Ptr", &[f]);
+                let by = self.value(f)?;
+                Ok(self.bind("Ptr", format!("forward {} (toInt {}) 1", paren(&at), paren(&by))))
             }
             "CompoundAssignOperator" => {
                 self.assigned(id, false)?;
@@ -1552,6 +1855,9 @@ impl Body<'_, '_> {
             Some(Spot::Name(x)) => bail!("the address of `{x}`"),
             None => {}
         }
+        if let Some(at) = self.kept_place(id) {
+            return Ok(at);
+        }
         let d = self
             .l
             .p
@@ -1567,7 +1873,7 @@ impl Body<'_, '_> {
         // The definition may stand elsewhere, for a static of a class.
         let d = self.l.p.definition(d);
         let v = self.node(d);
-        if v.whole_type().ends_with('&') {
+        if is_reference_text(v.whole_type()) {
             bail!("a reference of the program")
         }
         if let Some(place) = self.l.variable_of_others(d) {
@@ -1604,7 +1910,7 @@ impl Body<'_, '_> {
     pub fn field_at(&mut self, of: &str, class: Id, f: Id) -> Result<String> {
         let i = self.l.p.index_of(class, f)?;
         let at = self.l.part(class, i, of)?;
-        if self.node(f).whole_type().ends_with('&') {
+        if is_reference_text(self.node(f).whole_type()) {
             return Ok(self.bind("Ptr", format!("load Ptr {at}")));
         }
         Ok(at)

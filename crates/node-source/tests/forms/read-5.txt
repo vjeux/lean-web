@@ -1,0 +1,6 @@
+scoped_name = 22
+nested_case 1 0 = 1, not yet
+nested_case 2 0 = 20, not yet
+nested_case 2 1 = 32, not yet
+nested_case 3 0 = 33, not yet
+nested_case 4 0 = 99, not yet

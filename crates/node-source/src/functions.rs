@@ -143,6 +143,10 @@ pub struct Program {
     pub of_others: BTreeMap<String, String>,
     /// Those of them that are Node's own, by their names in C++, each with the file of `src/` that uses it first, and whether a program comes to it only through something that is refused.
     pub of_node: BTreeMap<String, (String, bool)>,
+    /// By each file: the names for the linker of the functions and variables that are its own for the program, without what is refused. One that several files have is the first one's.
+    pub of_files: BTreeMap<String, BTreeSet<String>>,
+    /// The names of what is refused.
+    pub refused: BTreeSet<String>,
 }
 
 /// The names in front of what a linker calls something of C++: `v8::Value::IsString` of `_ZNK2v85Value8IsStringEv`, and nothing for C. The library of C++ has short forms, and `new` and
@@ -265,6 +269,7 @@ impl<'t> Linked<'t> {
         let mut out = Program::default();
         while let Some((one, by)) = left.pop() {
             let entry = self.entry(one);
+            out.of_files.entry(self.files[one.0].0.clone()).or_default().insert(one.1.to_string());
             for name in entry.uses.iter().filter(|name| self.find(one, name).is_none()) {
                 out.of_others.entry(name.clone()).or_insert_with(|| self.files[one.0].0.clone());
             }
@@ -311,6 +316,11 @@ pub fn reached(clang: &Clang, source: &Path, refused: &BTreeSet<String>) -> Resu
     let others = linked.from(START, &|one| linked.is_refused(one, refused));
     for (place, function) in &mut program.functions {
         function.is_refused = !others.functions.contains_key(place);
+    }
+    let all = std::mem::replace(&mut program.of_files, others.of_files);
+    for (file, names) in all {
+        let own = program.of_files.get(&file);
+        program.refused.extend(names.into_iter().filter(|name| !own.is_some_and(|own| own.contains(name))));
     }
     let mut names = program.functions.values().flat_map(|own| &own.names);
     if let Some(name) = names.find(|name| has_machine_in_it(name)) {

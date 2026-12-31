@@ -1939,7 +1939,7 @@ def hdr_init (outside : Outside) (lowest_discernible_value : Int64) (highest_tra
   let mut lowest_discernible_value' : Int64 := lowest_discernible_value
   let mut highest_trackable_value' : Int64 := highest_trackable_value
   let mut significant_figures' : Int32 := significant_figures
-  let mut result'' : Ptr := result'
+  let mut result'2 : Ptr := result'
   let mut counts : Ptr := (default : Ptr) -- :500
   let cfg : Ptr ← alloc size_of_hdr_histogram_bucket_config -- :501
   let mut histogram : Ptr := (default : Ptr) -- :502
@@ -1963,15 +1963,15 @@ def hdr_init (outside : Outside) (lowest_discernible_value : Int64) (highest_tra
   store (histogram +ₚ at_hdr_histogram_counts) t7
   hdr_init_preallocated histogram cfg -- :525
   let t8 : Ptr := histogram -- :526
-  store result'' t8
+  store result'2 t8
   return (0 : Int32) -- :528
 
 /-- `hdr_alloc`, deps/histogram/src/hdr_histogram.c:539 -/
 def hdr_alloc (outside : Outside) (highest_trackable_value : Int64) (significant_figures : Int32) (result' : Ptr) : M Int32 := do
   let mut highest_trackable_value' : Int64 := highest_trackable_value
   let mut significant_figures' : Int32 := significant_figures
-  let mut result'' : Ptr := result'
-  let t1 : Int32 ← hdr_init outside (cast Int64 (1 : Int32)) highest_trackable_value' significant_figures' result'' -- :541
+  let mut result'2 : Ptr := result'
+  let t1 : Int32 ← hdr_init outside (cast Int64 (1 : Int32)) highest_trackable_value' significant_figures' result'2 -- :541
   return t1
 
 /-- `hdr_close`, deps/histogram/src/hdr_histogram.c:531 -/

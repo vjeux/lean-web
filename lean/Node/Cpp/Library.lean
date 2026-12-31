@@ -337,4 +337,12 @@ instance : ShownDouble Double := ⟨EcmaEngine.Binary64.toBits⟩
 instance : ShownDouble Single := ⟨fun x => EcmaEngine.Binary64.toBits x.double⟩
 def shownDouble {α : Type} [ShownDouble α] (a : α) : String := s!"1 {ShownDouble.bits a}"
 
+/-- What a call gives in the memory that a program begins with, behind what is done before `main`; or that it stops, since C++ gives it no meaning or something is not there yet. -/
+def given (variables : Store) (begin : M Unit) (call : M String) : String := match (do begin; call).run variables with
+  | .ok s _ => s
+  | .error (.undefined _) => "undefined"
+  | .error (.missing _) => "missing"
+  | .error (.check _) => "it ends"
+  | .error .forever => "it goes on"
+
 end Node.Cpp

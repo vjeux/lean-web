@@ -16,13 +16,22 @@ pub enum Ty {
     Double,
     /// A pointer or a reference.
     Pointer,
+    /// A pointer to a function of a class: the function, and how far its class begins behind the one that is named.
+    Member,
+    /// `long double`, of which only the size is known.
+    Wide,
     Class(Id),
     Array(Box<Ty>, usize),
 }
 
 impl Ty {
     pub fn is_scalar(&self) -> bool {
-        !matches!(self, Ty::Void | Ty::Class(_) | Ty::Array(..))
+        !matches!(self, Ty::Void | Ty::Class(_) | Ty::Member | Ty::Wide | Ty::Array(..))
+    }
+
+    /// Whether a value of it is given by the place where it stands.
+    pub fn is_object(&self) -> bool {
+        matches!(self, Ty::Class(_) | Ty::Member | Ty::Wide)
     }
 
     pub fn lean(&self) -> &'static str {
@@ -31,7 +40,7 @@ impl Ty {
             Ty::Whole(n) => n,
             Ty::Single => "Single",
             Ty::Double => "Double",
-            Ty::Pointer | Ty::Class(_) | Ty::Array(..) => "Ptr",
+            Ty::Pointer | Ty::Class(_) | Ty::Member | Ty::Wide | Ty::Array(..) => "Ptr",
         }
     }
 
@@ -80,10 +89,14 @@ pub struct Program<'t> {
     templates: HashMap<String, Vec<Id>>,
     /// Whether a function of V8's headers reads the bytes of V8's objects.
     pub raw: HashMap<Id, bool>,
+    /// Whether the streams of C++'s library are by hand.
+    pub has_streams: bool,
     /// The variables of the program and of its classes, by the linker's name: where their value is.
     variables: HashMap<String, Id>,
     /// The classes without a name that stand in a `typedef`, with its name.
     of_typedef: HashMap<Id, String>,
+    /// What is known of functions: whether each takes the place of a virtual one.
+    overriding: HashMap<Id, bool>,
     sources: HashMap<u32, Vec<u8>>,
 }
 
@@ -106,7 +119,58 @@ const NUMBERS: &[(&str, &str)] = &[
     ("long long", "Int64"),
     ("unsigned long", "UInt64"),
     ("unsigned long long", "UInt64"),
+    ("unsigned __int128", "UInt128"),
 ];
+
+/// Whether a type has a sign outside of the arguments of its templates and in as many parentheses: `(*` of a pointer to a function or to an array.
+fn has_outside(t: &str, sign: &str, parentheses: i32) -> bool {
+    let (mut depth, mut inside) = (0, 0);
+    let b = t.as_bytes();
+    (0..b.len()).any(|i| {
+        let is_there =
+            depth == 0 && inside == parentheses && t.is_char_boundary(i) && t[i..].starts_with(sign);
+        match b[i] {
+            b'<' => depth += 1,
+            b'>' if i == 0 || b[i - 1] != b'-' => depth -= 1,
+            b'(' if depth == 0 => inside += 1,
+            b')' if depth == 0 => inside -= 1,
+            _ => {}
+        }
+        is_there
+    })
+}
+
+/// Whether the text of a type is that of a reference, also of one to an array or to a function: `char (&)[4]`, `const char &[4]`, `void (&)(int)`.
+pub fn is_reference_text(t: &str) -> bool {
+    let t = t.trim();
+    let is_around = |sign| has_outside(t, sign, 0);
+    t.ends_with('&')
+        || t.ends_with(']') && is_around("&[")
+        // One to a pointer to a function has its sign in the same parentheses: `int (*&)(int)`.
+        || t.ends_with([']', ')'])
+            && ["(&)", "(&&)", "(*&)", "(*&&)", "(*const &)", "(*const &&)"].into_iter().any(is_around)
+}
+
+/// The names of C++'s library for its texts.
+const STRINGS: &[(&str, &str)] = &[
+    ("string", "basic_string<char>"),
+    ("string_view", "basic_string_view<char>"),
+    ("u16string", "basic_string<char16_t>"),
+    ("u16string_view", "basic_string_view<char16_t>"),
+];
+
+/// What a pointer leads to, by its text.
+pub fn pointee_text(t: &str) -> Option<String> {
+    let t = t.trim();
+    let t = t.strip_suffix("const").unwrap_or(t).trim_end();
+    if let Some(of) = t.strip_suffix('*') {
+        return Some(of.to_string());
+    }
+    // `char (*)[4]`, and with `const` behind the star.
+    let at = t.find("(*").filter(|_| t.ends_with(']'))?;
+    let end = at + t[at..].find(')')?;
+    Some(format!("{}{}", t[..at].trim_end(), &t[end + 1..]))
+}
 
 pub fn is_function(n: &Node) -> bool {
     matches!(
@@ -138,8 +202,10 @@ impl<'t> Program<'t> {
             aliases: HashMap::new(),
             templates: HashMap::new(),
             raw: HashMap::new(),
+            has_streams: false,
             variables: HashMap::new(),
             of_typedef: HashMap::new(),
+            overriding: HashMap::new(),
             sources: HashMap::new(),
         };
         for root in &tree.roots {
@@ -162,6 +228,16 @@ impl<'t> Program<'t> {
         if tree.same.contains_key(&id) {
             return;
         }
+        // A friend that a class declares is of the namespace around: where clang fills a template in inside of such a declaration, the class around it isn't its own.
+        let is_template = matches!(n.kind.as_str(), "ClassTemplateDecl" | "FunctionTemplateDecl");
+        let up = self.parent[id as usize];
+        let mut owner = String::new();
+        let scope = if is_template && up != NONE && tree.node(up).kind == "FriendDecl" {
+            owner.push_str(&self.space_around(up));
+            &owner[..]
+        } else {
+            scope
+        };
         let join = |name: &str| if scope.is_empty() { name.to_string() } else { format!("{scope}::{name}") };
         let mut within = scope.to_string();
         let mut children_are_patterns = is_pattern;
@@ -228,7 +304,19 @@ impl<'t> Program<'t> {
                 }
             }
             _ if is_class(n) => {
-                within = join(&n.name);
+                // A definition that stands behind the class around it says which class that is.
+                let class = n
+                    .refer("parentDeclContextId")
+                    .and_then(|at| tree.of.get(&at))
+                    .copied()
+                    .filter(|c| is_class(tree.node(*c)));
+                if let Some(class) = class {
+                    self.holder.insert(id, class);
+                }
+                within = match class.and_then(|c| self.qualified.get(&c)) {
+                    Some(of) => format!("{of}::{}", n.name),
+                    None => join(&n.name),
+                };
                 if n.is("completeDefinition") && !is_pattern {
                     self.named.entry(n.name.clone()).or_default().push(id);
                 }
@@ -268,6 +356,22 @@ impl<'t> Program<'t> {
 
     pub fn node(&self, id: Id) -> &'t Node {
         self.tree.node(id)
+    }
+
+    /// The namespaces around a node, whatever classes stand between.
+    fn space_around(&self, id: Id) -> String {
+        let (mut names, mut at) = (Vec::new(), self.parent[id as usize]);
+        while at != NONE {
+            let n = self.node(at);
+            if n.kind == "NamespaceDecl" && !n.is("isInline") {
+                names.insert(
+                    0,
+                    if n.name.is_empty() { "(anonymous namespace)".to_string() } else { n.name.clone() },
+                );
+            }
+            at = self.parent[at as usize];
+        }
+        names.join("::")
     }
 
     /// The arguments of a class from a template, when they are short: `Value` for `Local<v8::Value>`.
@@ -335,13 +439,16 @@ impl<'t> Program<'t> {
 
     /// Whether the member of a call stands behind `::`: `b->Base::f()`. The tree doesn't say it.
     pub fn is_qualified(&mut self, n: &Node) -> bool {
-        let tree = self.tree;
-        let text = self
-            .sources
-            .entry(n.text)
-            .or_insert_with(|| std::fs::read(&tree.files[n.text as usize]).unwrap_or_default());
-        let before = text.get(..n.end as usize).unwrap_or_default().trim_ascii_end();
+        let before = self.source(n.text).get(..n.end as usize).unwrap_or_default().trim_ascii_end();
         before.ends_with(b"::")
+    }
+
+    /// The text that the places of the tree are in. Without it a call of `Base::f` would be one of the object's own `f`.
+    fn source(&mut self, file: u32) -> &[u8] {
+        let name = &self.tree.files[file as usize];
+        self.sources.entry(file).or_insert_with(|| {
+            std::fs::read(name).unwrap_or_else(|why| panic!("the tree has places in {name}: {why}"))
+        })
     }
 
     /// The word at which a node begins in its file.
@@ -351,17 +458,50 @@ impl<'t> Program<'t> {
 
     /// The text of a node without its last word.
     pub fn text_of(&mut self, n: &Node) -> String {
-        let tree = self.tree;
-        let text = self
-            .sources
-            .entry(n.text)
-            .or_insert_with(|| std::fs::read(&tree.files[n.text as usize]).unwrap_or_default());
-        String::from_utf8_lossy(text.get(n.start as usize..=n.end as usize).unwrap_or_default()).into_owned()
+        let text = self.source(n.text).get(n.start as usize..=n.end as usize).unwrap_or_default();
+        String::from_utf8_lossy(text).into_owned()
+    }
+
+    /// The type of what a node gives. The words of a name that stands for another type are from where that one is declared.
+    pub fn ty_of(&self, id: Id) -> Result<Ty> {
+        let n = self.node(id);
+        self.ty_from(n.whole_type(), id)
+    }
+
+    /// A type of a node, or a part of it.
+    pub fn ty_from(&self, text: &str, id: Id) -> Result<Ty> {
+        if let Some(alias) = self.referred(self.node(id), "typeAlias")
+            && let Ok(of) = self.ty(text, alias)
+        {
+            return Ok(of);
+        }
+        self.ty(text, id)
     }
 
     /// The type of a text that clang wrote, for a node in `from`.
     pub fn ty(&self, text: &str, from: Id) -> Result<Ty> {
         let mut t = text.trim();
+        // A pointer to a member that is no function is how far behind the beginning that is, and one to a function has 16 bytes.
+        if t.ends_with("::*") || t.ends_with("::*const") {
+            return Ok(Ty::Whole("Int64"));
+        }
+        if has_outside(t, "::*)", 1) {
+            return Ok(Ty::Member);
+        }
+        if is_reference_text(t) {
+            return Ok(Ty::Pointer);
+        }
+        // An array of pointers to functions, and a pointer to an array.
+        if has_outside(t, "(*", 0) {
+            let at = t.find("(*").unwrap_or(0) + 2;
+            let rest = t[at..].trim_start_matches("const").trim_start();
+            if let Some(n) = rest.strip_prefix('[').and_then(|r| r.split(']').next())
+                && let Ok(n) = n.parse()
+            {
+                return Ok(Ty::Array(Box::new(Ty::Pointer), n));
+            }
+            return Ok(Ty::Pointer);
+        }
         if t.ends_with('&')
             || t.ends_with('*')
             || t.ends_with("*const")
@@ -382,7 +522,21 @@ impl<'t> Program<'t> {
                 | "__remove_cv"
                 | "__remove_cvref"
                 | "__remove_reference_t"
+                | "__underlying_type"
                 | "__decay" => self.ty(of.trim_end_matches(['&', ' ']), from),
+                "__make_unsigned" | "__make_signed" => match self.ty(of, from)? {
+                    Ty::Whole(n) => {
+                        let bare = n.trim_start_matches('U');
+                        let is_wanted = |w: &&(&str, &'static str)| {
+                            w.1.trim_start_matches('U') == bare
+                                && w.1.starts_with('U') == (how == "__make_unsigned")
+                        };
+                        let found =
+                            NUMBERS.iter().find(is_wanted).with_context(|| format!("the type `{t}`"))?;
+                        Ok(Ty::Whole(found.1))
+                    }
+                    _ => bail!("the type `{t}`"),
+                },
                 "__add_pointer" | "__add_lvalue_reference" | "__add_rvalue_reference" => Ok(Ty::Pointer),
                 _ => bail!("the type `{t}`"),
             };
@@ -411,11 +565,16 @@ impl<'t> Program<'t> {
                 || t.ends_with(") const")
                 || t.ends_with(") noexcept")
                 || t.ends_with(") const noexcept"));
-        let is_member = t.ends_with("::*") || t.contains("::*)");
-        if t.contains("(*") || is_member || is_function || t.starts_with("auto (") {
+        if is_function || t.starts_with("auto (") {
             return Ok(Ty::Pointer);
         }
         t = bare(t);
+        if t == "std::nullptr_t" || t == "nullptr_t" {
+            return Ok(Ty::Pointer);
+        }
+        if t == "long double" {
+            return Ok(Ty::Wide);
+        }
         // The list of the arguments behind `...`, which clang has without a declaration: 24 bytes.
         if t.trim_start_matches("struct ") == "__va_list_tag" {
             return Ok(Ty::Array(Box::new(Ty::Whole("UInt64")), 3));
@@ -438,18 +597,10 @@ impl<'t> Program<'t> {
         if let Some(ids) = self.enums.get(t) {
             return self.under_enum(ids[0], from);
         }
-        let last = pieces(t).last().map(|(n, _)| n.clone()).unwrap_or_default();
-        if !last.is_empty()
-            && let Some(ids) = self.enums.get(&format!("::{last}"))
-        {
-            // One of a class or of a function, whose arguments or name the text says otherwise.
-            let near = self.nearest(ids.clone(), from);
-            let known: Vec<Ty> = near.iter().filter_map(|id| self.under_enum(*id, from).ok()).collect();
-            if !known.is_empty() && known.len() == near.len() && known.iter().all(|t| *t == known[0]) {
-                return Ok(known[0].clone());
-            }
+        if let Some(of) = self.enum_named(t, from, true) {
+            return Ok(of);
         }
-        if t == "long double" || t.ends_with("__int128") {
+        if t.ends_with("__int128") {
             bail!("the type `{t}`");
         }
         if t.contains("(unnamed enum at") || t.contains("(anonymous enum at") {
@@ -481,9 +632,40 @@ impl<'t> Program<'t> {
             Ok(id) => Ok(Ty::Class(id)),
             Err(why) => match self.filled(t, from).or_else(|| self.everywhere(t)) {
                 Some(of) if of != t => self.ty(&of, from),
-                _ => Err(why),
+                _ => self.enum_named(t, from, false).ok_or(why),
             },
         }
+    }
+
+    /// The type of an enumeration of a class or of a function. `is_sure`: every class or namespace that the text says is around it, and no class has the same name.
+    fn enum_named(&self, t: &str, from: Id, is_sure: bool) -> Option<Ty> {
+        let words = pieces(t);
+        let (last, args) = words.last()?;
+        let mut ids =
+            self.enums.get(&format!("::{last}")).filter(|_| !last.is_empty() && args.is_empty())?.clone();
+        if is_sure {
+            if words.len() == 1 && self.named.contains_key(last) {
+                // The nearer one of the two is meant.
+                let mut both = ids.clone();
+                both.extend(&self.named[last]);
+                both.extend(self.aliases.get(last).into_iter().flatten());
+                let near = self.nearest(both, from);
+                if near.iter().any(|id| self.node(*id).kind != "EnumDecl") {
+                    return None;
+                }
+                ids = near;
+            }
+            let ends = |id: &Id| {
+                let whole = self.qualified.get(id).map_or("", String::as_str);
+                let own = pieces(whole);
+                own.len() >= words.len() && own.iter().rev().zip(words.iter().rev()).all(|(a, b)| a.0 == b.0)
+            };
+            ids.retain(ends);
+        }
+        let near = self.nearest(ids, from);
+        let known: Vec<Ty> = near.iter().filter_map(|id| self.under_enum(*id, from).ok()).collect();
+        (!known.is_empty() && known.len() == near.len() && known.iter().all(|t| *t == known[0]))
+            .then(|| known[0].clone())
     }
 
     /// The class or the enumeration that a declaration of another name for it has in it.
@@ -514,6 +696,20 @@ impl<'t> Program<'t> {
 
     /// What some templates of C++'s library stand for. Each is what its declaration says, for a program without exceptions.
     fn filled(&self, t: &str, from: Id) -> Option<String> {
+        if let Some(of) = self.by_name(t, from) {
+            return Some(of);
+        }
+        let plain = self.plain_argument(t, from);
+        if plain != t { Some(plain) } else { self.a_template(t) }
+    }
+
+    fn by_name(&self, t: &str, from: Id) -> Option<String> {
+        // The number of steps between two iterators, `iter_difference_t<I>`: `long` for all that lead into memory.
+        if t.ends_with("::difference_type")
+            && (t.contains("iterator_traits<") || t.contains("incrementable_traits<"))
+        {
+            return Some("long".to_string());
+        }
         let bare = t.trim_start_matches("std::").trim_start_matches("__1::");
         let (name, args) = split_args(bare);
         let first = args.first()?;
@@ -523,28 +719,44 @@ impl<'t> Program<'t> {
             // __utility/swap.h:34, for a type that can be moved
             "__swap_result_t" => "void".to_string(),
             "__add_lvalue_reference_t" | "add_lvalue_reference_t" => format!("{first} &"),
+            // __filesystem/path.h
+            "_EnableIfPathable" => "std::filesystem::path &".to_string(),
             "add_pointer_t" | "__add_pointer_t" => format!("{first} *"),
             "conditional_t" | "_If" | "__conditional_t" if args.len() == 3 => match first.as_str() {
                 "true" | "1" => args[1].clone(),
                 "false" | "0" => args[2].clone(),
+                // __ranges/dangling.h: an iterator of something that is still there.
+                of if of.starts_with("borrowed_range<") && of.ends_with("&>") => args[1].clone(),
                 _ => return None,
             },
-            "enable_if_t" | "__enable_if_t" => args.get(1).cloned().unwrap_or_else(|| "void".to_string()),
-            _ => {
-                let plain = self.plain_argument(t, from);
-                if plain != t {
-                    return Some(plain);
-                }
-                return self.a_template(t);
+            "iterator_t" => {
+                let of = first.trim_end_matches(['&', ' ']);
+                let is_const = of.starts_with("const ");
+                let Ok(Ty::Class(class)) = self.ty(of, from) else { return None };
+                let id = self.alias_in(class, if is_const { "const_iterator" } else { "iterator" })?;
+                let found = self.ty(self.node(id).whole_type(), id).ok()?;
+                return match found {
+                    Ty::Class(c) => Some(format!("#{c}")),
+                    Ty::Pointer => Some(self.node(id).whole_type().to_string()),
+                    _ => None,
+                };
             }
+            "enable_if_t" | "__enable_if_t" => args.get(1).cloned().unwrap_or_else(|| "void".to_string()),
+            _ => return None,
         })
     }
 
     /// What `BaseObjectPtr<Blob>` stands for: the type in its declaration, with the arguments in the place of the parameters.
     fn a_template(&self, t: &str) -> Option<String> {
         let (name, args) = split_args(t);
-        let all = self.templates.get(name.rsplit("::").next()?)?;
-        let mut found = all.iter().filter_map(|id| {
+        let (scope, last) = name.rsplit_once("::").unwrap_or(("", &name));
+        let all = self.templates.get(last)?;
+        let is_there = |id: &&Id| {
+            let own = self.scope_of(**id);
+            !own.ends_with("pmr")
+                && (scope.is_empty() || own == scope || own.ends_with(&format!("::{scope}")))
+        };
+        let mut found = all.iter().filter(is_there).filter_map(|id| {
             let parts = &self.node(*id).inner;
             let of = parts.iter().find(|c| self.node(**c).kind == "TypeAliasDecl")?;
             let params: Vec<&str> = parts
@@ -648,6 +860,17 @@ impl<'t> Program<'t> {
                 if let Some(id) = ids.iter().find(|id| holder(id) == at) {
                     return Some(*id);
                 }
+                // Another part of the same namespace.
+                if self.node(at).kind == "NamespaceDecl" && !self.node(at).name.is_empty() {
+                    let own = self.qualified_space(at);
+                    let is_there = |id: &&Id| {
+                        let up = holder(id);
+                        up != NONE && self.node(up).kind == "NamespaceDecl" && self.qualified_space(up) == own
+                    };
+                    if let Some(id) = ids.iter().find(is_there) {
+                        return Some(*id);
+                    }
+                }
                 if let Some(class) = self.holder.get(&at)
                     && let Some(id) = self.alias_in(*class, last)
                 {
@@ -667,7 +890,26 @@ impl<'t> Program<'t> {
         }
         let scope: Vec<&str> = pieces[..pieces.len() - 1].iter().map(|(n, _)| n.as_str()).collect();
         let scope = scope.join("::");
-        ids.iter().copied().find(|id| self.scope_of(*id) == scope)
+        ids.iter().copied().find(|id| self.scope_of(*id) == scope).or_else(|| {
+            // `internal::Address` in `v8` is `v8::internal::Address`.
+            let own = self.scope_of(from);
+            let mut around: Vec<&str> = own.split("::").filter(|w| *w != "?" && !w.is_empty()).collect();
+            while !around.is_empty() {
+                let whole = format!("{}::{scope}", around.join("::"));
+                if let Some(id) = ids.iter().copied().find(|id| self.scope_of(*id) == whole) {
+                    return Some(id);
+                }
+                around.pop();
+            }
+            None
+        })
+    }
+
+    /// A namespace with those around it.
+    fn qualified_space(&self, id: Id) -> String {
+        let of = self.scope_of(id);
+        let own = &self.node(id).name;
+        if self.node(id).is("isInline") || own.is_empty() { of } else { format!("{of}::{own}") }
     }
 
     fn alias_in(&self, class: Id, name: &str) -> Option<Id> {
@@ -726,6 +968,16 @@ impl<'t> Program<'t> {
 
     /// An argument without the names that stand for other types around `from`: `iterator`, `typename X<int>::type`.
     fn plain_argument(&self, a: &str, from: Id) -> String {
+        // `(Int64Representation)'\x01'`: the number of an enumeration without a name.
+        if let Some((_, c)) = a.split_once(")'").filter(|_| a.starts_with('('))
+            && let Some(c) = c.strip_suffix('\'')
+        {
+            let n = match c.strip_prefix("\\x") {
+                Some(hex) => u32::from_str_radix(hex, 16).ok(),
+                None => c.chars().next().map(u32::from),
+            };
+            return n.map_or_else(|| a.to_string(), |n| n.to_string());
+        }
         let last = a.rsplit("::").next().unwrap_or(a);
         if a.contains("::")
             && last.chars().all(|c| c.is_alphanumeric() || c == '_')
@@ -760,6 +1012,12 @@ impl<'t> Program<'t> {
                 t.trim_start_matches("std::").strip_prefix(name).and_then(|t| t.strip_suffix('>'))
             {
                 let inner = inner.trim_end_matches(['&', ' ']);
+                // Only what takes the reference away keeps the `const` behind it.
+                let inner = if name.contains("remove_reference") {
+                    inner
+                } else {
+                    inner.trim_start_matches("const ")
+                };
                 return format!(
                     "{}{}{rest}",
                     if is_const { "const " } else { "" },
@@ -776,6 +1034,16 @@ impl<'t> Program<'t> {
                     self.plain_argument(n.whole_type(), id)
                 );
             }
+        }
+        if t.ends_with('>')
+            && !t.contains("(lambda")
+            && let Some(of) = self.by_name(t, from).or_else(|| self.a_template(t)).filter(|of| of != t)
+        {
+            return format!(
+                "{}{}{rest}",
+                if is_const { "const " } else { "" },
+                self.plain_argument(&of, from)
+            );
         }
         // The arguments of an argument: `std::span<const uint8_t>`.
         if t.ends_with('>') && !t.contains("::*") && !t.contains("(lambda") {
@@ -794,8 +1062,29 @@ impl<'t> Program<'t> {
         a.to_string()
     }
 
+    /// Shows the classes that a text could mean, for `tools`.
+    pub fn candidates(&self, t: &str) {
+        let last = pieces(t).pop().unwrap_or_default();
+        for id in self.named.get(&last.0).into_iter().flatten() {
+            let n = self.node(*id);
+            println!(
+                "{} {:?} in {:?} chain {}: {:?}",
+                id,
+                arguments(self, n),
+                self.qualified.get(id),
+                self.chain(*id).len(),
+                self.place(n)
+            );
+        }
+    }
+
+    /// What the arguments of a text are from a place.
+    pub fn arguments_from(&self, t: &str, from: Id) -> Vec<String> {
+        split_args(t).1.iter().map(|a| self.plain_argument(a, from)).collect()
+    }
+
     /// The class with its parts, for a declaration that only names it.
-    fn definition_of(&self, id: Id) -> Id {
+    pub fn definition_of(&self, id: Id) -> Id {
         let n = self.node(id);
         if n.is("completeDefinition") {
             return id;
@@ -845,24 +1134,27 @@ impl<'t> Program<'t> {
     /// The classes that a class is in, the outermost first, with it.
     fn chain(&self, id: Id) -> Vec<Id> {
         let mut out = vec![id];
-        let mut at = self.parent[id as usize];
+        let mut at = self.holder.get(&id).copied().unwrap_or(self.parent[id as usize]);
         while at != NONE {
+            if self.node(at).kind == "FriendDecl" {
+                break;
+            }
             if is_class(self.node(at)) {
                 out.insert(0, at);
             }
-            at = self.parent[at as usize];
+            at = self.holder.get(&at).copied().unwrap_or(self.parent[at as usize]);
         }
         out
     }
 
     fn class_named(&self, t: &str, from: Id) -> Result<Id> {
-        let t = match t {
-            "std::string" | "string" => "std::basic_string<char>",
-            "std::string_view" | "string_view" => "std::basic_string_view<char>",
-            "std::u16string" => "std::basic_string<char16_t>",
-            "std::u16string_view" => "std::basic_string_view<char16_t>",
-            _ => t,
-        };
+        if let Some(id) = t.strip_prefix('#').and_then(|id| id.parse().ok()) {
+            return Ok(id);
+        }
+        let of_library = t.replace("std::__1::", "std::");
+        let known = STRINGS.iter().find(|(name, _)| *name == of_library.trim_start_matches("std::"));
+        let known = known.map(|(_, whole)| format!("std::{whole}"));
+        let t = known.as_deref().unwrap_or(&of_library);
         // The arguments may stand under names that only the code around knows.
         let mut pieces = pieces(t);
         for (_, args) in &mut pieces {
@@ -882,6 +1174,7 @@ impl<'t> Program<'t> {
         };
         let t = if key.is_empty() { &t[t.rfind(last).unwrap_or(0)..] } else { t };
         let all = self.named.get(key).cloned().unwrap_or_default();
+        let is_loose = std::cell::Cell::new(false);
         let fits = |id: &Id| -> bool {
             let n = self.node(*id);
             if key.is_empty() {
@@ -900,7 +1193,10 @@ impl<'t> Program<'t> {
                 let given = arguments(self, c);
                 if *name != c.name
                     || args.len() > given.len()
-                    || !args.iter().zip(&given).all(|(a, g)| same_type(a, g))
+                    || !args
+                        .iter()
+                        .zip(&given)
+                        .all(|(a, g)| same_type(a, g) || is_loose.get() && fits_loosely(a, g))
                 {
                     return false;
                 }
@@ -909,7 +1205,12 @@ impl<'t> Program<'t> {
             let whole = self.qualified.get(id).map_or("", String::as_str);
             it.all(|(n, _)| whole.split("::").any(|w| w == n))
         };
-        let mut found: Vec<Id> = all.iter().copied().filter(fits).collect();
+        let mut found: Vec<Id> = all.iter().copied().filter(|id| fits(id)).collect();
+        if found.is_empty() && !args.is_empty() {
+            // An argument that is worked out, `1 + sizeof...(T)`: every number can be meant, and only one may be there.
+            is_loose.set(true);
+            found = all.iter().copied().filter(|id| fits(id)).collect();
+        }
         if found.len() > 1 {
             // The name with all that is before it.
             let names: Vec<&str> = pieces.iter().map(|(n, _)| n.as_str()).collect();
@@ -1002,6 +1303,10 @@ impl<'t> Program<'t> {
                     found = defaults;
                 }
             }
+            // Of classes without anything in them any is as good as the other.
+            if found.len() > 1 && found.iter().all(|c| self.node(*c).is("isEmpty")) {
+                found.truncate(1);
+            }
         }
         match found[..] {
             [one] => Ok(one),
@@ -1028,6 +1333,21 @@ impl<'t> Program<'t> {
                 return near;
             }
             let n = self.node(at);
+            if n.kind == "NamespaceDecl" && !n.name.is_empty() {
+                // Another part of the same namespace: first what stands in it, then what is deeper.
+                let own = self.qualified_space(at);
+                let of = |c: &Id| {
+                    let mut up = self.parent[*c as usize];
+                    while up != NONE && self.node(up).kind != "NamespaceDecl" {
+                        up = self.parent[up as usize];
+                    }
+                    if up == NONE { String::new() } else { self.qualified_space(up) }
+                };
+                let near: Vec<Id> = all.iter().copied().filter(|c| of(c) == own).collect();
+                if !near.is_empty() {
+                    return near;
+                }
+            }
             if is_function(n) || is_class(n) {
                 let mut named = Vec::new();
                 for c in n.inner.iter().filter(|c| self.node(**c).kind == "TemplateArgument") {
@@ -1057,6 +1377,43 @@ impl<'t> Program<'t> {
         let mut parts = Vec::new();
         let mut is_polymorphic = n.is("isPolymorphic");
         let mut table_in_base = false;
+        // Streams have virtual bases; by hand they're what stands at the beginning, for every base.
+        let is_stream = self.has_streams
+            && self.qualified.get(&id).is_some_and(|q| {
+                q.strip_prefix("std::")
+                    .is_some_and(|q| super::hand::WITH_BASES.contains(&q.trim_start_matches('_')))
+            });
+        if is_stream {
+            // A cast to a virtual base names only that, whatever is between.
+            let mut left = vec![id];
+            while let Some(c) = left.pop() {
+                for (_, base) in self
+                    .node(c)
+                    .types
+                    .clone()
+                    .iter()
+                    .filter(|(key, _)| ["base", "virtualBase"].contains(&key.as_str()))
+                {
+                    if let Ok(Ty::Class(b)) = self.ty(base, c)
+                        && !parts.iter().any(|p| matches!(p, Part::Base(x) if *x == b))
+                    {
+                        parts.push(Part::Base(b));
+                        left.push(b);
+                    }
+                }
+            }
+            let name = self.qualified.get(&id).cloned().unwrap_or_default();
+            let class = Class {
+                name,
+                parts,
+                bits: BTreeMap::new(),
+                is_union: false,
+                is_polymorphic: false,
+                has_end: true,
+            };
+            self.classes.insert(id, class.clone());
+            return Ok(class);
+        }
         for (key, base) in &n.types {
             if key == "virtualBase" {
                 bail!("the virtual base `{base}`");
@@ -1078,6 +1435,10 @@ impl<'t> Program<'t> {
                 let ty = self.ty(f.whole_type(), *c)?;
                 parts.push(Part::Field(*c, ty));
             }
+        }
+        // `#pragma pack` says a number that clang's tree doesn't have.
+        if n.inner.iter().any(|c| self.node(*c).kind == "MaxFieldAlignmentAttr") {
+            bail!("the `#pragma pack` of `{}`", n.name);
         }
         let name = self.qualified.get(&id).cloned().unwrap_or_default();
         // A structure of C ends without a word.
@@ -1109,8 +1470,8 @@ impl<'t> Program<'t> {
         base: Option<&Ty>,
         from: Id,
     ) -> Result<(Id, Vec<usize>)> {
-        let mut all = Vec::new();
-        match self.ty(derived, from) {
+        let mut all: Vec<Id> = Vec::new();
+        match self.ty_from(derived, from) {
             Ok(Ty::Class(c)) => all.push(c),
             Ok(t) => bail!("a base of {t:?}"),
             Err(why) => {
@@ -1297,7 +1658,7 @@ fn pieces(t: &str) -> Vec<(String, Vec<String>)> {
 }
 
 /// `map<int, char>` is `map` with `int` and `char`; the last arguments count.
-fn split_args(t: &str) -> (String, Vec<String>) {
+pub fn split_args(t: &str) -> (String, Vec<String>) {
     let (mut depth, mut name, mut args, mut arg) = (0, String::new(), Vec::new(), String::new());
     let chars: Vec<char> = t.chars().collect();
     for (i, c) in chars.iter().enumerate() {
@@ -1333,7 +1694,7 @@ fn split_args(t: &str) -> (String, Vec<String>) {
     (name, args)
 }
 
-fn arguments(p: &Program, n: &Node) -> Vec<String> {
+pub fn arguments(p: &Program, n: &Node) -> Vec<String> {
     let mut out = Vec::new();
     fn add(p: &Program, id: Id, out: &mut Vec<String>) {
         let a = p.node(id);
@@ -1360,6 +1721,18 @@ fn arguments(p: &Program, n: &Node) -> Vec<String> {
 
 /// The same type, though one may say less of where its names are from, or leave out the arguments that nobody has to write.
 fn same_type(a: &str, b: &str) -> bool {
+    // `string` is a class of a template under another name.
+    let of_library = |t: &str| -> Option<String> {
+        let is_const = t.starts_with("const ");
+        let bare = t.trim_start_matches("const ");
+        let own =
+            bare.trim_start_matches("std::").trim_start_matches("__1::").trim_end_matches(['*', '&', ' ']);
+        let whole = STRINGS.iter().find(|(name, _)| *name == own)?.1;
+        let rest = &bare[bare.rfind(own)? + own.len()..];
+        Some(format!("{}std::{whole}{rest}", if is_const { "const " } else { "" }))
+    };
+    let (own_a, own_b) = (of_library(a), of_library(b));
+    let (a, b) = (own_a.as_deref().unwrap_or(a), own_b.as_deref().unwrap_or(b));
     let plain = |t: &str| -> String {
         let t = t.trim_end_matches(['U', 'L']);
         let t = &t.replace("(anonymous namespace)::", "");
@@ -1406,6 +1779,15 @@ fn same_type(a: &str, b: &str) -> bool {
     }
 }
 
+/// Whether an argument that a text says as an expression can be the number that clang has worked out; or the function that it names.
+fn fits_loosely(written: &str, given: &str) -> bool {
+    let is_number = |t: &str| !t.is_empty() && t.trim_start_matches('-').bytes().all(|b| b.is_ascii_digit());
+    let last = |t: &str| t.trim_start_matches('&').rsplit("::").next().unwrap_or("").to_string();
+    is_number(given) && !is_number(written) && !["true", "false"].contains(&written)
+        || given.starts_with('&') && last(written) == last(given)
+        || written.trim_start_matches("const ") == given.trim_start_matches("const ")
+}
+
 fn tail_ok(x: &str, y: &str) -> bool {
     let tail = |t: &str| t.rsplit('>').next().unwrap_or("").to_string();
     tail(x) == tail(y)
@@ -1434,6 +1816,35 @@ fn is_default(a: &str, given: &[String]) -> bool {
 
 /// What the steps of a function ask of the program.
 impl Program<'_> {
+    /// The names of the parameters of a template, with the arguments that a function, a class or a variable of it was filled in with.
+    fn filled_in(&self, of: Id) -> Vec<(&str, Id)> {
+        let args = self.node(of).inner.iter().copied().filter(|c| self.node(*c).kind == "TemplateArgument");
+        let args: Vec<Id> = args.collect();
+        let up = self.parent[of as usize];
+        if args.is_empty() || up == NONE || !self.node(up).kind.ends_with("TemplateDecl") {
+            return vec![];
+        }
+        let names = self.node(up).inner.iter().filter(|c| self.node(**c).kind.ends_with("ParmDecl"));
+        names.map(|c| self.node(*c).name.as_str()).zip(args).collect()
+    }
+
+    /// How many a pack of a template has.
+    pub fn pack_named(&self, of: Id, name: &str) -> Option<usize> {
+        let found = self.filled_in(of).into_iter().find(|(own, _)| *own == name)?;
+        Some(self.node(found.1)).filter(|a| a.is("isPack")).map(|a| a.inner.len())
+    }
+
+    /// The type that a parameter of a template stands for.
+    pub fn argument_named(&self, of: Id, name: &str) -> Option<String> {
+        let found = self.filled_in(of).into_iter().find(|(own, _)| *own == name)?;
+        Some(self.node(found.1).whole_type().to_string()).filter(|t| !t.is_empty())
+    }
+
+    /// The class of a member, or what is around something else.
+    pub fn holder_of(&self, id: Id) -> Id {
+        self.holder.get(&id).copied().unwrap_or(self.parent[id as usize])
+    }
+
     /// Where a variable of the program or of a class has its value.
     pub fn definition(&self, id: Id) -> Id {
         self.variables.get(&self.node(id).mangled).copied().unwrap_or(id)
@@ -1459,9 +1870,91 @@ impl Program<'_> {
         Ok(class)
     }
 
-    /// Whether a function takes the place of one of a base.
-    pub fn overrides(&self, f: Id) -> bool {
-        self.node(f).inner.iter().any(|c| matches!(self.node(*c).kind.as_str(), "OverrideAttr" | "FinalAttr"))
+    /// Whether a function takes the place of one of a base, whatever word stands at it.
+    pub fn overrides(&mut self, f: Id) -> bool {
+        if let Some(known) = self.overriding.get(&f) {
+            return *known;
+        }
+        let n = self.node(f);
+        let is_member =
+            matches!(n.kind.as_str(), "CXXMethodDecl" | "CXXDestructorDecl" | "CXXConversionDecl");
+        let is_said =
+            n.inner.iter().any(|c| matches!(self.node(*c).kind.as_str(), "OverrideAttr" | "FinalAttr"));
+        let found = is_said
+            || is_member
+                && n.say("storageClass") != Some("static")
+                && self.parent_class(f).is_ok_and(|class| self.is_virtual_in_a_base(class, f));
+        self.overriding.insert(f, found);
+        found
+    }
+
+    fn is_virtual_in_a_base(&mut self, class: Id, f: Id) -> bool {
+        let Ok(of) = self.class(class) else { return false };
+        if !of.is_polymorphic {
+            return false;
+        }
+        for part in of.parts {
+            let Part::Base(b) = part else { continue };
+            for c in self.node(b).inner.clone() {
+                if self.node(c).is("virtual") && self.takes_the_place(c, f) {
+                    return true;
+                }
+            }
+            if self.is_virtual_in_a_base(b, f) {
+                return true;
+            }
+        }
+        false
+    }
+
+    /// Whether two functions are one for an object that decides: of one name, with the same types of parameters, whatever these are called where each is declared, and both `const`
+    /// or not. A destructor takes the place of any.
+    fn takes_the_place(&self, base: Id, own: Id) -> bool {
+        let (a, b) = (self.node(base), self.node(own));
+        if a.kind != b.kind {
+            return false;
+        }
+        if a.kind == "CXXDestructorDecl" {
+            return true;
+        }
+        let behind = |t: &str| {
+            t.rsplit_once(')').map_or(String::new(), |(_, w)| w.replace("noexcept", "").trim().to_string())
+        };
+        if a.name != b.name || behind(&a.ty) != behind(&b.ty) {
+            return false;
+        }
+        let params = |id: Id| -> Vec<Id> {
+            self.node(id).inner.iter().copied().filter(|c| self.node(*c).kind == "ParmVarDecl").collect()
+        };
+        let (p, q) = (params(base), params(own));
+        p.len() == q.len()
+            && p.iter().zip(&q).all(|(x, y)| {
+                let (s, t) = (self.node(*x).whole_type(), self.node(*y).whole_type());
+                s == t || self.kind_of(s, *x) == self.kind_of(t, *y)
+            })
+    }
+
+    /// A type as what stands behind its name and what the name stands for: `const v::L &` and `const L &` are one.
+    fn kind_of(&self, text: &str, from: Id) -> (String, String) {
+        let is_const = text.starts_with("const ");
+        let mut plain = text.strip_prefix("const ").unwrap_or(text).trim_end();
+        let mut form = String::new();
+        loop {
+            if let Some(rest) = plain.strip_suffix(['&', '*']) {
+                form.push_str(&plain[rest.len()..]);
+                plain = rest.trim_end();
+            } else if let Some(rest) = plain.strip_suffix("const") {
+                // A `const` of the parameter itself says nothing to who calls.
+                form.push_str(if form.is_empty() { "" } else { "const" });
+                plain = rest.trim_end();
+            } else {
+                break;
+            }
+        }
+        if is_const && !form.is_empty() {
+            form.push_str("const");
+        }
+        (form, self.ty(plain, from).map_or(plain.to_string(), |t| format!("{t:?}")))
     }
 
     /// The constructor with this type. clang writes the type of the call as it writes that of the constructor.
@@ -1480,13 +1973,41 @@ impl Program<'_> {
         let same = |c: &&Id| self.node(**c).ty == wanted;
         let has_body = |c: &&Id| self.defined.contains_key(&self.node(**c).mangled);
         let near = |c: &&Id| plain(&self.node(**c).ty) == plain(wanted);
-        all.iter()
+        let found = all
+            .iter()
             .filter(same)
             .find(has_body)
             .or_else(|| all.iter().filter(near).find(has_body))
             .or_else(|| all.iter().find(same))
             .or_else(|| all.iter().find(near))
-            .copied()
+            .copied();
+        found.or_else(|| {
+            // The call says `Local<Object>` where the class says `v8::Local<v8::Object>`: the last words of all names are the same, or no other one has as many parameters.
+            let words = |t: &str| {
+                let (mut out, mut word) = (String::new(), String::new());
+                for c in plain(t).chars().chain(['\0']) {
+                    if c.is_alphanumeric() || c == '_' || c == ':' {
+                        word.push(c);
+                        continue;
+                    }
+                    out += word.rsplit("::").next().unwrap_or("");
+                    word.clear();
+                    out.push(c);
+                }
+                out
+            };
+            let own = words(wanted);
+            let same: Vec<Id> = all.iter().copied().filter(|c| words(&self.node(*c).ty) == own).collect();
+            if !same.is_empty() {
+                return same.iter().find(has_body).or(same.first()).copied();
+            }
+            let count = split_args(&format!("f<{}>", wanted.split_once('(')?.1.rsplit_once(')')?.0)).1.len();
+            let params = |c: &&Id| {
+                self.node(**c).inner.iter().filter(|p| self.node(**p).kind == "ParmVarDecl").count() == count
+            };
+            let same: Vec<Id> = all.iter().filter(params).copied().collect();
+            if let [one] = same[..] { Some(one) } else { None }
+        })
     }
 
     /// Where the tables of virtual functions stand in a class: the way to each part that has one.
@@ -1506,9 +2027,9 @@ impl Program<'_> {
     }
 
     pub fn has_virtual_end(&mut self, class: Id) -> Result<bool> {
-        for c in &self.node(class).inner {
-            let n = self.node(*c);
-            if n.kind == "CXXDestructorDecl" && (n.is("virtual") || self.overrides(*c)) {
+        for c in self.node(class).inner.clone() {
+            let n = self.node(c);
+            if n.kind == "CXXDestructorDecl" && (n.is("virtual") || self.overrides(c)) {
                 return Ok(true);
             }
         }
@@ -1528,14 +2049,8 @@ impl Program<'_> {
 
     /// The function of a class that takes the place of `f`, with the class that it is a member of: its own, or that of a base.
     pub fn overrider(&mut self, class: Id, f: Id) -> Result<Option<Id>> {
-        let given = |t: &str| t.split_once('(').map_or("", |(_, p)| p).replace(" noexcept", "");
-        let wanted = self.node(f);
-        for c in &self.node(class).inner {
-            let n = self.node(*c);
-            let is_end = n.kind == "CXXDestructorDecl" && wanted.kind == "CXXDestructorDecl";
-            if is_end || n.kind == wanted.kind && n.name == wanted.name && given(&n.ty) == given(&wanted.ty) {
-                return Ok(Some(*c));
-            }
+        if let Some(own) = self.node(class).inner.iter().find(|c| self.takes_the_place(f, **c)) {
+            return Ok(Some(*own));
         }
         for part in self.class(class)?.parts {
             if let Part::Base(b) = part
@@ -1550,12 +2065,7 @@ impl Program<'_> {
     /// The addresses of the declarations that the field `i` of a lambda stands for in its body.
     pub fn kept_as(&mut self, lambda: Id, i: usize, e: Id) -> Vec<u64> {
         let n = self.node(lambda);
-        let tree = self.tree;
-        let text = self
-            .sources
-            .entry(n.file)
-            .or_insert_with(|| std::fs::read(&tree.files[n.file as usize]).unwrap_or_default());
-        let list = text.get(n.start as usize..).unwrap_or_default();
+        let list = self.source(n.text).get(n.start as usize..).unwrap_or_default().to_vec();
         let (mut depth, mut words, mut word) = (0, Vec::new(), String::new());
         for b in list {
             match b {
@@ -1577,7 +2087,7 @@ impl Program<'_> {
                 }
                 _ => {}
             }
-            word.push(*b as char);
+            word.push(b as char);
         }
         words.push(word);
         let named: Vec<&str> =

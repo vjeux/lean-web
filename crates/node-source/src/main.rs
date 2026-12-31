@@ -45,13 +45,21 @@ mod types;
 mod typings;
 mod units;
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use anyhow::{Context, Result, bail};
 use clang::Clang;
 use list::List;
 use versions::Versions;
+
+/// Small functions of C++, each for one form of the language, with calls of them.
+const FORMS: &str = "crates/node-source/tests/forms";
+
+/// The directory with the trees that clang has made already, `NODE_SOURCE_TREES`, for whoever works on what reads them.
+fn kept() -> Option<PathBuf> {
+    std::env::var_os("NODE_SOURCE_TREES").map(PathBuf::from)
+}
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -110,6 +118,21 @@ fn run(args: &[String]) -> Result<bool> {
             Ok(true)
         }
         ["gen", "--check"] => generated::is_right(Path::new(lean::DIRECTORY), &modules(&list()?, &clang()?)?),
+        // The files of `tests/forms` as tests in Lean.
+        ["forms"] => {
+            let clang = clang()?;
+            let files = tree::forms::tests(Path::new(FORMS), |file| clang.tree_of_own(file))?;
+            println!("{}", generated::write(Path::new(tree::forms::DIRECTORY), &files)?);
+            Ok(true)
+        }
+        // One such file by its tree, whatever it asks for.
+        ["forms", tree, calls, name, out] => {
+            let (text, refused) =
+                tree::forms::module(std::fs::read(tree)?, &std::fs::read_to_string(calls)?, name)?;
+            std::fs::write(out, text)?;
+            refused.iter().for_each(|(name, why)| println!("{name}: {why}"));
+            Ok(true)
+        }
         // Every function that a program of Node reaches, by its place, and every name of others that they use.
         ["reached"] => {
             let clang = clang()?;
@@ -121,6 +144,43 @@ fn run(args: &[String]) -> Result<bool> {
             let of_c = clang.names_of_c()?;
             for (name, by) in program.of_others {
                 println!("{}: {name}\t{by}", functions::owner_of(&name, &of_c).unwrap_or("nobody"));
+            }
+            Ok(true)
+        }
+        // The nodes of clang's tree that begin on a line, for `tools`.
+        ["tree", file, line, depth] => {
+            let tree = if file.ends_with(".json") {
+                std::fs::read(file)?
+            } else {
+                clang()?.kept_tree_of(file, kept().as_deref())?
+            };
+            tree::survey::show(tree, line, depth.parse()?)
+        }
+        // How much of each file is read whole, for `tools`.
+        ["survey", out, ref rest @ ..] => {
+            let clang = clang()?;
+            let program = functions::reached(&clang, &source, &units::refused(&list()?))?;
+            std::fs::create_dir_all(out)?;
+            let files: Vec<(&String, &std::collections::BTreeSet<String>)> = program
+                .of_files
+                .iter()
+                .filter(|(file, _)| {
+                    let is_own = ["src/", "deps/merve", "deps/nbytes", "deps/ncrypto"]
+                        .iter()
+                        .any(|f| file.starts_with(f));
+                    is_own && (rest.is_empty() || rest.iter().any(|r| file.contains(r)))
+                })
+                .collect();
+            println!("{} files", files.len());
+            let done = processors::in_parallel(&files, |(file, roots)| -> Result<()> {
+                let text = tree::survey::survey(clang.kept_tree_of(file, kept().as_deref())?, file, roots)?;
+                std::fs::write(Path::new(out).join(format!("{}.txt", file.replace('/', "_"))), text)?;
+                Ok(())
+            });
+            for ((file, _), done) in files.iter().zip(done) {
+                if let Err(why) = done {
+                    println!("{file}: {why:#}");
+                }
             }
             Ok(true)
         }
@@ -152,9 +212,15 @@ mod tests {
         release.map(|entry| entry.unwrap().path().join("bin/node")).find(|path| path.is_file()).unwrap()
     }
 
+    /// Go to where the program runs, from which it reads and names its files. The tests run beside each other in one process, which has one such directory: each goes there, by its whole name.
+    fn go_to_the_root() {
+        std::env::set_current_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")).unwrap();
+    }
+
     /// Node's source, and the directory of the library, the tests and the program, when both are there.
     fn inputs() -> Option<(PathBuf, PathBuf)> {
-        let versions = Versions::load(Path::new("../..")).unwrap();
+        go_to_the_root();
+        let versions = Versions::load(Path::new(".")).unwrap();
         let set = versions.set("latest").unwrap();
         let both = (set.if_there(units::TEXT).unwrap(), set.if_there("node").unwrap());
         let (Some(source), Some(node)) = both else {
@@ -171,6 +237,26 @@ mod tests {
         let list = List::read(&source).unwrap();
         assert!(list.bindings.bindings.len() > 60 && units::items(&list).len() > 1400);
         assert_eq!(compare::differences(&list, &program(&node)).unwrap(), Vec::<String>::new());
+    }
+
+    /// spec 021 FR25: the small functions of `tests/forms` are in Lean as clang's tree has them now, and there each call is held to the answer of the compiled program.
+    #[test]
+    fn forms_are_as_the_compiler_has_them() {
+        go_to_the_root();
+        let versions = Versions::load(Path::new(".")).unwrap();
+        let set = versions.set("latest").unwrap();
+        let both = (set.if_there(units::TEXT).unwrap(), set.if_there(clang::PACKAGE).unwrap());
+        let (Some(source), Some(package)) = both else {
+            eprintln!("not run: `node-source` or `zig` has not been fetched");
+            return;
+        };
+        let scratch = std::env::temp_dir().join(format!("node-source-forms-{}", std::process::id()));
+        let clang = Clang::new(&package, &source, &scratch).unwrap();
+        let files = tree::forms::tests(Path::new(FORMS), |file| clang.tree_of_own(file)).unwrap();
+        std::fs::remove_dir_all(&scratch).ok();
+        assert_eq!(files.len(), 8);
+        let wrong = generated::check(Path::new(tree::forms::DIRECTORY), &files).unwrap();
+        assert_eq!(wrong, Vec::<String>::new(), "`cargo run -p node-source -- forms` writes them");
     }
 
     /// spec 021 FR1, FR24: the functions that take only objects of their class as `this` are those of the pinned program that refuse any other.

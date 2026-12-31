@@ -7,7 +7,7 @@ use anyhow::{Context, Result, bail};
 use super::json::{Id, Node};
 use super::lean::{Step, has_word, leaves};
 use super::lower::{Lowering, ascii, has_this, returned, word};
-use super::program::Ty;
+use super::program::{Ty, is_reference_text};
 
 /// Where a variable is.
 #[derive(Clone, Debug)]
@@ -24,6 +24,8 @@ enum End {
     Object(Ty, String),
     /// The variable that a `return` gives: it ends only when the scope is left in another way.
     Given(Ty, String),
+    /// An object that isn't always made: the variable with its place, which is null when it isn't.
+    Maybe(Ty, String),
 }
 
 /// What `continue` does before the loop goes on.
@@ -31,6 +33,8 @@ enum End {
 enum Next {
     Nothing,
     Do(Id),
+    /// The last expression of `for`: the variable of the condition is still there for it.
+    Last(Id),
     /// The condition behind the body of `do`.
     If(Id),
 }
@@ -90,11 +94,19 @@ enum Jump {
 }
 
 struct Scope {
+    /// The block that it is, when it is one.
+    of: Option<Id>,
     around: Around,
     ends: Vec<End>,
     /// The jumps that lead further out than this loop, and the variable that says which of them it was.
     out: String,
     exits: Vec<Jump>,
+}
+
+impl Scope {
+    fn block() -> Scope {
+        Scope { of: None, around: Around::Block, ends: vec![], out: String::new(), exits: vec![] }
+    }
 }
 
 pub struct Body<'l, 't> {
@@ -104,6 +116,8 @@ pub struct Body<'l, 't> {
     pub variables: HashMap<u64, Spot>,
     scopes: Vec<Scope>,
     names: BTreeSet<String>,
+    /// How often each name has been asked for.
+    counts: HashMap<String, usize>,
     fresh: usize,
     pub ret: Ty,
     /// Whether what the function gives is a reference.
@@ -114,14 +128,21 @@ pub struct Body<'l, 't> {
     hoisted: HashMap<Id, String>,
     /// Each `break` at the end of a case, where nothing has to be done for it.
     dropped: BTreeSet<Id>,
-    /// How many conditions of an expression are open: what is made there isn't always made.
+    /// How many conditions of an expression are open: what is made there isn't always made. And in which list of steps the first one of them stands.
     pub maybe: usize,
+    pub maybe_from: usize,
+    /// The variables that a lambda has kept, by their names.
+    pub kept_names: HashMap<String, Spot>,
     /// The parameters by their names in Lean, for a constructor that a class has from its base.
     pub given_names: Vec<String>,
     pub index: Vec<String>,
     pub opaque: Vec<Spot>,
+    /// Where something is that stands for an expression: an element, for `*first` in a function of the library.
+    pub replaced: HashMap<Id, String>,
     /// What stands for `...`: the object with the words.
     pub rest: Option<String>,
+    /// The object that a list makes: `this` in the values that its fields have where they are declared.
+    pub beginning: Option<String>,
 }
 
 impl<'l, 't> Body<'l, 't> {
@@ -133,18 +154,22 @@ impl<'l, 't> Body<'l, 't> {
             variables: HashMap::new(),
             scopes: vec![],
             names: BTreeSet::new(),
+            counts: HashMap::new(),
             fresh: 0,
             ret: Ty::Void,
             gives_place: false,
-
+            beginning: None,
             this: "this".to_string(),
             line: 0,
             maybe: 0,
+            maybe_from: 0,
+            kept_names: HashMap::new(),
             given_names: vec![],
             hoisted: HashMap::new(),
             dropped: BTreeSet::new(),
             index: vec![],
             opaque: vec![],
+            replaced: HashMap::new(),
             rest: None,
         }
     }
@@ -177,7 +202,18 @@ impl<'l, 't> Body<'l, 't> {
     }
 
     pub fn ty(&self, id: Id) -> Result<Ty> {
-        self.l.p.ty(self.node(id).whole_type(), id)
+        self.l.p.ty_of(id)
+    }
+
+    /// Steps that are not always done.
+    pub fn sometimes(&mut self, make: impl FnOnce(&mut Self) -> Result<()>) -> Result<Vec<Step>> {
+        if self.maybe == 0 {
+            self.maybe_from = self.steps.len();
+        }
+        self.maybe += 1;
+        let steps = self.apart(make);
+        self.maybe -= 1;
+        steps
     }
 
     /// The steps that `make` adds, apart.
@@ -202,10 +238,11 @@ impl<'l, 't> Body<'l, 't> {
             names.contains(n) || is_known(n) || n.starts_with('t') && n[1..].parse::<u32>().is_ok()
         };
         let mut name = like.clone();
-        let mut n = 1;
+        // The first one of a name gets a `'`, and the others a number: a macro can declare the same one five hundred times.
+        let next = self.counts.entry(like.clone()).or_insert(1);
         while is_taken(&name, &self.names) {
-            name = format!("{like}{}", "'".repeat(n));
-            n += 1;
+            name = if *next == 1 { format!("{like}'") } else { format!("{like}'{next}") };
+            *next += 1;
         }
         self.names.insert(name.clone());
         name
@@ -215,14 +252,14 @@ impl<'l, 't> Body<'l, 't> {
         let n = self.node(id);
         (self.ret, self.gives_place) = returned(&self.l.p, n, id)?;
         let mut params = Vec::new();
-        if matches!(self.ret, Ty::Class(_)) {
+        if self.ret.is_object() {
             params.push(("result".to_string(), "Ptr"));
         }
         if has_this(&self.l.p, n) {
             params.push(("this".to_string(), "Ptr"));
             self.names.insert("this".to_string());
         }
-        self.scopes.push(Scope { around: Around::Block, ends: vec![], out: String::new(), exits: vec![] });
+        self.scopes.push(Scope::block());
         let all: Vec<Id> = n.inner.iter().copied().filter(|c| self.node(*c).kind == "ParmVarDecl").collect();
         for c in all {
             let v = self.node(c);
@@ -230,8 +267,8 @@ impl<'l, 't> Body<'l, 't> {
             let name = self.name(&v.name);
             params.push((name.clone(), ty.lean()));
             self.given_names.push(name.clone());
-            let is_reference = v.whole_type().ends_with('&');
-            let spot = if matches!(ty, Ty::Class(_)) || is_reference {
+            let is_reference = is_reference_text(v.whole_type());
+            let spot = if ty.is_object() || is_reference {
                 Spot::Place(name)
             } else if self.is_direct(id, v.at) {
                 let own = self.name(&v.name);
@@ -281,7 +318,7 @@ impl<'l, 't> Body<'l, 't> {
         let is_over = leaves(&self.steps[0]);
         if !is_over {
             self.leave(0, false);
-            if !matches!(self.ret, Ty::Void | Ty::Class(_)) {
+            if self.ret != Ty::Void && !self.ret.is_object() {
                 let why = if n.name == "main" {
                     "return 0"
                 } else {
@@ -290,7 +327,25 @@ impl<'l, 't> Body<'l, 't> {
                 self.act(why.to_string());
             }
         }
-        Ok((params, if matches!(self.ret, Ty::Class(_)) { "Unit" } else { self.ret.lean() }))
+        Ok((params, if self.ret.is_object() { "Unit" } else { self.ret.lean() }))
+    }
+
+    /// The parameters of a function but those of a type, each known by its place or its value.
+    pub fn parameters_but(&mut self, id: Id, ty: &str) -> Result<Vec<(String, &'static str)>> {
+        let mut out = Vec::new();
+        for c in self.node(id).inner.clone() {
+            let v = self.node(c);
+            if v.kind != "ParmVarDecl" || v.whole_type().contains(ty) {
+                continue;
+            }
+            let of = self.ty(c)?;
+            let name = self.name(&v.name);
+            let is_place = of.is_object() || is_reference_text(v.whole_type());
+            let spot = if is_place { Spot::Place(name.clone()) } else { Spot::Name(name.clone()) };
+            self.variables.insert(v.at, spot);
+            out.push((name, of.lean()));
+        }
+        Ok(out)
     }
 
     /// Whether a variable is only read and set by its name, so that nobody can have its address.
@@ -390,12 +445,16 @@ impl<'l, 't> Body<'l, 't> {
         let (depth, scopes) = (self.steps.len(), self.scopes.len());
         let ends: Vec<usize> = self.scopes.iter().map(|s| s.ends.len()).collect();
         let before = self.steps[depth - 1].len();
-        if let Err(why) = self.stated(id) {
+        // A statement inside of an expression is always done when that part of the expression is.
+        let (maybe, maybe_from) = (std::mem::take(&mut self.maybe), self.maybe_from);
+        let done = self.stated(id);
+        (self.maybe, self.maybe_from) = (maybe, maybe_from);
+        if let Err(why) = done {
             self.steps.truncate(depth);
             self.steps[depth - 1].truncate(before);
             self.scopes.truncate(scopes);
             self.scopes.iter_mut().zip(&ends).for_each(|(s, n)| s.ends.truncate(*n));
-            self.maybe = 0;
+            self.maybe = maybe;
             self.not_known(&why);
             self.emit(Step::Line(self.node(id).line));
             self.emit(Step::Stop(format!("missing \"{}\"", ascii(&format!("{why:#}")))));
@@ -410,7 +469,7 @@ impl<'l, 't> Body<'l, 't> {
     }
 
     fn block(&mut self, around: Around, make: impl FnOnce(&mut Self) -> Result<()>) -> Result<Vec<Step>> {
-        self.scopes.push(Scope { around, ends: vec![], out: String::new(), exits: vec![] });
+        self.scopes.push(Scope { around, ..Scope::block() });
         let steps = self.apart(|b| {
             make(b)?;
             if !leaves(b.steps.last().unwrap()) {
@@ -427,28 +486,44 @@ impl<'l, 't> Body<'l, 't> {
         for i in (from..self.scopes.len()).rev() {
             for end in self.scopes[i].ends.clone().into_iter().rev() {
                 match end {
-                    End::Object(ty, at) => self.end_of(&ty, &at),
-                    End::Given(ty, at) if !is_return => self.end_of(&ty, &at),
-                    End::Given(..) => {}
+                    End::Given(..) if is_return => {}
+                    end => self.ends(end),
                 }
+            }
+        }
+    }
+
+    fn ends(&mut self, end: End) {
+        match end {
+            End::Object(ty, at) | End::Given(ty, at) => self.end_of(&ty, &at),
+            End::Maybe(ty, at) => {
+                self.steps.push(vec![]);
+                self.end_of(&ty, &at);
+                let steps = self.steps.pop().unwrap_or_default();
+                self.emit(Step::If(format!("{at} != Ptr.null"), steps, vec![]));
             }
         }
     }
 
     /// An object ends with the full expression around it, or with the scope of its variable.
     pub fn ends_later(&mut self, ty: Ty, at: String, is_kept: bool) -> Result<()> {
-        if self.maybe > 0 && !is_kept {
-            bail!("an object that is made in a part of an expression that isn't always asked");
-        }
         let n = self.scopes.len();
         let i = if is_kept && n >= 2 { n - 2 } else { n - 1 };
+        if self.maybe > 0 {
+            let name = self.fresh();
+            let begin = Step::Mut(name.clone(), "Ptr".to_string(), "Ptr.null".to_string());
+            self.steps[self.maybe_from - 1].push(begin);
+            self.emit(Step::Set(name.clone(), at));
+            self.scopes[i].ends.push(End::Maybe(ty, name));
+            return Ok(());
+        }
         self.scopes[i].ends.push(End::Object(ty, at));
         Ok(())
     }
 
     /// A whole expression, and what ends behind it.
     pub fn whole<T>(&mut self, make: impl FnOnce(&mut Self) -> Result<T>) -> Result<T> {
-        self.scopes.push(Scope { around: Around::Block, ends: vec![], out: String::new(), exits: vec![] });
+        self.scopes.push(Scope::block());
         let v = make(self);
         if v.is_ok() {
             self.leave(self.scopes.len() - 1, false);
@@ -457,8 +532,28 @@ impl<'l, 't> Body<'l, 't> {
         v
     }
 
+    /// `({ …; x; })`: the statements, and the value of the last one. Its variables end with it.
+    pub fn block_value(&mut self, id: Id) -> Result<String> {
+        let block = *self.node(id).inner.first().context("a block")?;
+        let (last, before) = self.node(block).inner.split_last().context("a block without a value")?;
+        let (maybe, maybe_from) = (std::mem::take(&mut self.maybe), self.maybe_from);
+        self.scopes.push(Scope::block());
+        before.iter().for_each(|s| self.statement(*s));
+        let value = self.whole_value(*last);
+        let ty = self.ty(*last)?.lean();
+        let value = value.map(|v| {
+            let t = self.fresh();
+            self.emit(Step::Let(t.clone(), ty.to_string(), v));
+            self.leave(self.scopes.len() - 1, false);
+            t
+        });
+        self.scopes.pop();
+        (self.maybe, self.maybe_from) = (maybe, maybe_from);
+        value
+    }
+
     /// The value of a whole expression, which nothing that ends behind it can change.
-    fn whole_value(&mut self, e: Id) -> Result<String> {
+    pub fn whole_value(&mut self, e: Id) -> Result<String> {
         self.whole(|b| {
             let v = b.value(e)?;
             if b.scopes.last().is_some_and(|s| s.ends.is_empty()) {
@@ -487,16 +582,14 @@ impl<'l, 't> Body<'l, 't> {
     fn stated(&mut self, id: Id) -> Result<()> {
         let n = self.node(id);
         match n.kind.as_str() {
-            "CompoundStmt" if n.inner.iter().any(|s| self.node(*s).kind == "LabelStmt") => {
+            "CompoundStmt"
+                if n.inner.iter().any(|s| self.node(*s).kind == "LabelStmt")
+                    && self.is_reached_inside(id) =>
+            {
                 self.labelled(id)?
             }
             "CompoundStmt" => {
-                self.scopes.push(Scope {
-                    around: Around::Block,
-                    ends: vec![],
-                    out: String::new(),
-                    exits: vec![],
-                });
+                self.scopes.push(Scope { of: Some(id), ..Scope::block() });
                 for s in n.inner.clone() {
                     if leaves(self.steps.last().unwrap()) {
                         break;
@@ -521,7 +614,7 @@ impl<'l, 't> Body<'l, 't> {
                 let e = n.inner.first().copied();
                 let given = match (&ret, e) {
                     (_, None) => "()".to_string(),
-                    (Ty::Class(_), Some(e)) => {
+                    (of, Some(e)) if of.is_object() => {
                         let nrvo = self.returned_variable(e);
                         if !nrvo {
                             self.whole(|b| b.build(e, "result"))?;
@@ -555,7 +648,8 @@ impl<'l, 't> Body<'l, 't> {
             "GotoStmt" => {
                 self.jump(Jump::Goto(n.refer("targetLabelDeclId").context("the label of a goto")?))?
             }
-            "LabelStmt" => bail!("a label inside of a statement"),
+            // Whoever jumps there from elsewhere does what follows by itself: `jump_into`.
+            "LabelStmt" => self.stated(*n.inner.last().context("a label of nothing")?)?,
             "CaseStmt" | "DefaultStmt" => bail!("a case that is not in the body of its switch"),
             k if k.ends_with("Stmt") => bail!("{k}"),
             _ => self.whole(|b| b.effect(id))?,
@@ -576,7 +670,70 @@ impl<'l, 't> Body<'l, 't> {
         }
     }
 
+    /// `goto` to a label in a later statement of a block around it, such as `if (…) { again: …; return; }`: what stands behind the label up to the `return` is done here, too.
+    fn jump_into(&mut self, label: u64) -> Result<bool> {
+        let mut left = vec![self.root];
+        let mut found = None;
+        while let Some(id) = left.pop() {
+            let n = self.node(id);
+            if n.kind == "LabelStmt" && n.refer("declId") == Some(label) {
+                found = Some(id);
+                break;
+            }
+            left.extend(&n.inner);
+        }
+        let Some(at) = found else { return Ok(false) };
+        let block = self.l.p.parent[at as usize];
+        if self.node(block).kind != "CompoundStmt" {
+            return Ok(false);
+        }
+        let mut up = self.l.p.parent[block as usize];
+        while up != super::program::NONE
+            && !matches!(
+                self.node(up).kind.as_str(),
+                "CompoundStmt" | "ForStmt" | "WhileStmt" | "DoStmt" | "CXXForRangeStmt" | "SwitchStmt"
+            )
+        {
+            up = self.l.p.parent[up as usize];
+        }
+        let Some(scope) = self.scopes.iter().rposition(|s| s.of == Some(up)) else { return Ok(false) };
+        if self.scopes[scope..].iter().any(|s| !matches!(s.around, Around::Block)) {
+            return Ok(false);
+        }
+        let all: Vec<Id> = self.node(block).inner.iter().copied().skip_while(|s| *s != at).collect();
+        let is_last = all.last().is_some_and(|s| self.node(*s).kind == "ReturnStmt");
+        let has_names =
+            self.node(block).inner.iter().take_while(|s| **s != at).any(|s| self.node(*s).kind == "DeclStmt");
+        if !is_last || has_names {
+            return Ok(false);
+        }
+        // What the blocks between have made ends first.
+        let inner = self.scopes.split_off(scope + 1);
+        let ends: Vec<End> = inner.iter().rev().flat_map(|s| s.ends.iter().rev().cloned()).collect();
+        ends.into_iter().for_each(|end| self.ends(end));
+        self.scopes.push(Scope::block());
+        for s in all {
+            let mut s = s;
+            while self.node(s).kind == "LabelStmt" {
+                s = *self.node(s).inner.last().context("a label of nothing")?;
+            }
+            self.statement(s);
+        }
+        self.scopes.pop();
+        self.scopes.extend(inner);
+        Ok(true)
+    }
+
     fn jump(&mut self, to: Jump) -> Result<()> {
+        if let Jump::Goto(label) = to
+            && !self.scopes.iter().any(|s| match &s.around {
+                Around::Labels(_, of, _) | Around::States(_, of, _) => of.contains_key(&label),
+                _ => false,
+            })
+            && self.jump_into(label)?
+        {
+            return Ok(());
+        }
         let at = self
             .scopes
             .iter()
@@ -588,8 +745,8 @@ impl<'l, 't> Body<'l, 't> {
                 self.emit(Step::Break);
             }
             (Around::Loop(next), Jump::Continue) => {
-                self.leave(at, false);
-                self.next(next)?;
+                self.leave(at + 1, false);
+                self.goes_round(at, next)?;
                 self.emit(Step::Continue);
             }
             (Around::States(go, of, _), Jump::Goto(label)) if of.contains_key(&label) => {
@@ -608,10 +765,7 @@ impl<'l, 't> Body<'l, 't> {
                 if let Some(start) = starts.get(k) {
                     // Back to before some objects of this block: they end.
                     let ends = self.scopes[at].ends[*start..].to_vec();
-                    for end in ends.into_iter().rev() {
-                        let (End::Object(ty, at) | End::Given(ty, at)) = end;
-                        self.end_of(&ty, &at);
-                    }
+                    ends.into_iter().rev().for_each(|end| self.ends(end));
                 }
                 self.emit(Step::Set(go, k.to_string()));
                 self.emit(Step::Continue);
@@ -650,7 +804,7 @@ impl<'l, 't> Body<'l, 't> {
         make: impl FnOnce(&mut Self) -> Result<()>,
     ) -> Result<()> {
         let out = self.name("out");
-        self.scopes.push(Scope { around, ends: vec![], out: out.clone(), exits: vec![] });
+        self.scopes.push(Scope { around, out: out.clone(), ..Scope::block() });
         let steps = self.apart(make);
         let exits = self.scopes.pop().map(|s| s.exits).unwrap_or_default();
         let steps = steps?;
@@ -663,6 +817,31 @@ impl<'l, 't> Body<'l, 't> {
             self.emit(Step::If(format!("{out} == {}", i + 1), steps, vec![]));
         }
         Ok(())
+    }
+
+    /// Whether a `goto` inside of a block leads to a label of it.
+    fn is_reached_inside(&self, block: Id) -> bool {
+        let label =
+            |s: &Id| Some(self.node(*s)).filter(|n| n.kind == "LabelStmt").and_then(|n| n.refer("declId"));
+        let labels: Vec<u64> = self.node(block).inner.iter().filter_map(label).collect();
+        let mut left = vec![block];
+        while let Some(id) = left.pop() {
+            let n = self.node(id);
+            if n.kind == "GotoStmt" && n.refer("targetLabelDeclId").is_some_and(|l| labels.contains(&l)) {
+                return true;
+            }
+            left.extend(&n.inner);
+        }
+        // Nobody goes there from outside of it either.
+        let mut all = vec![self.root];
+        let mut is_named = false;
+        while let Some(id) = all.pop() {
+            let n = self.node(id);
+            is_named |=
+                n.kind == "GotoStmt" && n.refer("targetLabelDeclId").is_some_and(|l| labels.contains(&l));
+            all.extend(&n.inner);
+        }
+        !is_named
     }
 
     /// Whether the cases of a `switch` have labels.
@@ -885,7 +1064,7 @@ impl<'l, 't> Body<'l, 't> {
                 continue;
             }
             let name = self.name(&v.name);
-            let spot = if v.whole_type().ends_with('&') {
+            let spot = if is_reference_text(v.whole_type()) {
                 self.emit(Step::Mut(name.clone(), "Ptr".to_string(), "Ptr.null".to_string()));
                 Spot::Place(name.clone())
             } else if ty.is_scalar() && self.is_direct(self.root, v.at) {
@@ -909,16 +1088,38 @@ impl<'l, 't> Body<'l, 't> {
     fn next(&mut self, next: Next) -> Result<()> {
         match next {
             Next::Nothing => {}
-            Next::Do(e) => self.whole(|b| b.effect(e))?,
-            Next::If(c) => self.goes_on(c)?,
+            Next::Do(e) | Next::Last(e) => self.whole(|b| b.effect(e))?,
+            Next::If(c) => {
+                let c = self.whole_truth(c)?;
+                self.emit(Step::If(format!("!{c}"), vec![Step::Break], vec![]));
+            }
         }
         Ok(())
     }
 
-    /// Leaves the loop when a condition doesn't hold.
+    /// Leaves the loop when a condition doesn't hold. The variable that it declares ends then, too.
     fn goes_on(&mut self, cond: Id) -> Result<()> {
         let c = self.whole_truth(cond)?;
-        self.emit(Step::If(format!("!{c}"), vec![Step::Break], vec![]));
+        let steps = self.apart(|b| {
+            b.leave(b.scopes.len() - 1, false);
+            b.emit(Step::Break);
+            Ok(())
+        })?;
+        self.emit(Step::If(format!("!{c}"), steps, vec![]));
+        Ok(())
+    }
+
+    /// Behind the body of the loop in the scope `at`: its own objects end, and what comes before the next round is done.
+    fn goes_round(&mut self, at: usize, next: Next) -> Result<()> {
+        if matches!(next, Next::Last(_)) {
+            self.next(next)?;
+        }
+        for end in self.scopes[at].ends.clone().into_iter().rev() {
+            self.ends(end);
+        }
+        if !matches!(next, Next::Last(_)) {
+            self.next(next)?;
+        }
         Ok(())
     }
 
@@ -927,6 +1128,10 @@ impl<'l, 't> Body<'l, 't> {
         let mut parts: Vec<Id> = n.inner.clone();
         let steps = self.block(Around::Block, |b| {
             // `if (init; …)`, and `if (T x = …)`.
+            if n.is("hasInit") && b.node(parts[0]).kind != "DeclStmt" {
+                let first = parts.remove(0);
+                b.stated(first)?;
+            }
             while b.node(parts[0]).kind == "DeclStmt" {
                 let d = parts.remove(0);
                 b.stated(d)?;
@@ -987,7 +1192,7 @@ impl<'l, 't> Body<'l, 't> {
                         b.stated(parts[0])?;
                     }
                     let cond = is_there(b, parts[2]).then_some(parts[2]);
-                    let next = if is_there(b, parts[3]) { Next::Do(parts[3]) } else { Next::Nothing };
+                    let next = if is_there(b, parts[3]) { Next::Last(parts[3]) } else { Next::Nothing };
                     (cond, next, is_there(b, parts[1]).then_some(parts[1]), parts[4])
                 }
                 _ => {
@@ -1012,9 +1217,8 @@ impl<'l, 't> Body<'l, 't> {
                 }
                 b.statement(body);
                 if !leaves(b.steps.last().unwrap()) {
-                    b.leave(b.scopes.len() - 1, false);
+                    b.goes_round(b.scopes.len() - 1, next)?;
                     b.scopes.last_mut().unwrap().ends.clear();
-                    b.next(next)?;
                 }
                 Ok(())
             })
@@ -1181,6 +1385,10 @@ impl<'l, 't> Body<'l, 't> {
         let mut parts = self.node(id).inner.clone();
         let line = self.node(id).line;
         let steps = self.block(Around::Block, |b| {
+            if b.node(id).is("hasInit") && b.node(parts[0]).kind != "DeclStmt" {
+                let first = parts.remove(0);
+                b.stated(first)?;
+            }
             while b.node(parts[0]).kind == "DeclStmt" {
                 let d = parts.remove(0);
                 b.stated(d)?;
@@ -1260,7 +1468,7 @@ impl<'l, 't> Body<'l, 't> {
         if v.say("storageClass") == Some("extern") {
             return Ok(());
         }
-        if v.whole_type().ends_with('&') {
+        if is_reference_text(v.whole_type()) {
             let e = init.context("a reference to nothing")?;
             if let Some(name) = self.hoisted.get(&id).cloned() {
                 let at = self.whole_kept(|b| b.address(e))?;

@@ -361,7 +361,7 @@ impl Reader<'_> {
         if !name.ends_with(".i") {
             return;
         }
-        let text = std::fs::read(name).unwrap_or_default();
+        let text = std::fs::read(name).unwrap_or_else(|why| panic!("the tree has places in {name}: {why}"));
         let mut of = vec![(at, 0)];
         let (mut file, mut line) = (at, 1);
         for l in text.split(|b| *b == b'\n') {
@@ -386,17 +386,19 @@ impl Reader<'_> {
         self.from.insert(at, of);
     }
 
-    fn type_of(&mut self) -> Result<(String, String)> {
-        let (mut ty, mut desugared) = (String::new(), String::new());
+    /// The text of a type, the one without names that stand for others, and the declaration of the name that it is, from which the words of the second one are.
+    fn type_of(&mut self) -> Result<(String, String, u64)> {
+        let (mut ty, mut desugared, mut alias) = (String::new(), String::new(), 0);
         self.members(&mut |r, key| {
             match key {
                 "qualType" => ty = r.string()?,
                 "desugaredQualType" => desugared = r.string()?,
+                "typeAliasDeclId" => alias = address(&r.string()?, r.tag)?,
                 _ => r.skip()?,
             }
             Ok(())
         })?;
-        Ok((ty, desugared))
+        Ok((ty, desugared, alias))
     }
 
     fn node(&mut self) -> Result<Id> {
@@ -410,7 +412,13 @@ impl Reader<'_> {
                 "kind" => n.kind = r.string()?,
                 "name" => n.name = r.string()?,
                 "mangledName" => n.mangled = r.string()?,
-                "type" => (n.ty, n.desugared) = r.type_of()?,
+                "type" => {
+                    let alias;
+                    (n.ty, n.desugared, alias) = r.type_of()?;
+                    if alias != 0 {
+                        n.refers.push(("typeAlias".to_string(), alias));
+                    }
+                }
                 "loc" => {
                     if r.peek() == b'{' {
                         let before = (r.file, r.line);
@@ -449,7 +457,7 @@ impl Reader<'_> {
                         r.members(&mut |r, key| {
                             match key {
                                 "type" => {
-                                    let (ty, desugared) = r.type_of()?;
+                                    let (ty, desugared, _) = r.type_of()?;
                                     base = if desugared.is_empty() { ty } else { desugared };
                                 }
                                 "isVirtual" => is_virtual = r.plain()? == "true",
@@ -502,7 +510,7 @@ impl Reader<'_> {
                                 "qualType" => ty = r.string()?,
                                 "desugaredQualType" => desugared = r.string()?,
                                 "name" => name = r.string()?,
-                                "type" => (ty, desugared) = r.type_of()?,
+                                "type" => (ty, desugared, _) = r.type_of()?,
                                 _ => r.skip()?,
                             }
                             Ok(())

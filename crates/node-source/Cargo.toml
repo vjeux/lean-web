@@ -12,6 +12,8 @@ publish.workspace = true
 takes = { megabytes = 1_536, of-each = 256 }
 inputs = ["node-source"]
 reads = ["zig"]
+# C++'s library by hand: which function there is for which call stands in the comments on them.
+sees = ["lean/Node/Cpp/Std"]
 
 # The Lean of Node's libraries of C beside the C that it is made from (spec 021 FR25).
 [package.metadata.comparisons.libraries]

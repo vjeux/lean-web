@@ -6,7 +6,7 @@ use super::body::{Body, Spot, paren};
 use super::json::Id;
 use super::lean::Step;
 use super::lower::{has_this, returned};
-use super::program::{Part, Ty};
+use super::program::{Part, Ty, is_reference_text, pointee_text};
 
 /// Functions of C and of the compiler that `lean/Node/Cpp/Library.lean` has, by their name there.
 pub const LIBRARY: &[(&str, &str)] = &[
@@ -91,7 +91,7 @@ impl Body<'_, '_> {
         }
     }
 
-    fn ended(&mut self, ty: &Ty, at: &str) -> Result<()> {
+    pub fn ended(&mut self, ty: &Ty, at: &str) -> Result<()> {
         match ty {
             Ty::Array(of, n) if self.has_end(of)? => {
                 let size = self.l.layout(of)?.0;
@@ -101,7 +101,7 @@ impl Body<'_, '_> {
             }
             Ty::Class(c) if self.l.p.class(*c)?.has_end => {
                 let d = self.destructor(*c)?;
-                if self.is_made_by_compiler(d) {
+                if self.l.by_hand(d).is_none() && self.is_made_by_compiler(d) {
                     return self.end_parts_of(*c, at);
                 }
                 let name = self
@@ -140,39 +140,179 @@ impl Body<'_, '_> {
             match n.kind.as_str() {
                 "ImplicitCastExpr" | "ParenExpr" => id = n.inner[0],
                 "UnaryOperator" if n.say("opcode") == Some("&") => id = n.inner[0],
+                // `(g(), f)(x)`
+                "BinaryOperator" if n.say("opcode") == Some(",") => id = n.inner[1],
                 _ => return None,
             }
         }
     }
 
+    /// What is done before the function of a call is known: `(g(), f)(x)`.
+    pub fn before_callee(&mut self, mut id: Id) -> Result<()> {
+        loop {
+            let n = self.node(id);
+            match n.kind.as_str() {
+                "ImplicitCastExpr" | "ParenExpr" => id = n.inner[0],
+                "BinaryOperator" if n.say("opcode") == Some(",") => {
+                    self.effect(n.inner[0])?;
+                    id = n.inner[1];
+                }
+                _ => return Ok(()),
+            }
+        }
+    }
+
+    /// Whether an expression names a function, and not a place with a pointer to one.
+    pub fn names_function(&self, id: Id) -> bool {
+        self.callee(id).is_some()
+    }
+
+    /// The function that a call at `id` names.
+    pub fn callee_of(&self, id: Id) -> Option<Id> {
+        self.callee(*self.node(id).inner.first()?)
+    }
+
     pub fn function_pointer(&mut self, id: Id) -> Result<String> {
+        self.before_callee(id)?;
         let d = self.callee(id).context("the address of a function")?;
-        let i = match self.l.pointed.iter().position(|(m, _)| *m == self.node(d).mangled) {
+        self.pointer_to(d)
+    }
+
+    fn pointer_to(&mut self, d: Id) -> Result<String> {
+        let of = self.node(d).mangled.clone();
+        let i = match self.l.pointed.iter().position(|p| p.id.is_some() && p.of == of) {
             Some(i) => i,
             None => {
-                self.l.pointed.push((self.node(d).mangled.clone(), d));
+                self.l.pointed.push(super::lower::Pointed { of, id: Some(d), types: vec![], ret: "Unit" });
                 self.l.pointed.len() - 1
             }
         };
-        self.l
-            .outside(d)
-            .or_else(|| self.l.function(d).map(|f| f.0))
-            .with_context(|| format!("the address of `{}`", self.node(d).name))?;
+        self.l.named(d).with_context(|| format!("the address of `{}`", self.node(d).name))?;
         Ok(format!("(Ptr.code {i})"))
+    }
+
+    /// The function that a pointer to a function of a class is, when the program says it there.
+    fn method_named(&self, mut id: Id) -> Option<Id> {
+        loop {
+            let n = self.node(id);
+            match n.kind.as_str() {
+                "SubstNonTypeTemplateParmExpr" | "ParenExpr" | "ConstantExpr" => id = *n.inner.last()?,
+                "ImplicitCastExpr" if n.say("castKind") == Some("NoOp") => id = *n.inner.last()?,
+                "UnaryOperator" if n.say("opcode") == Some("&") => {
+                    let d = self.l.p.referred(self.node(n.inner[0]), "referencedDecl")?;
+                    return super::program::is_function(self.node(d)).then_some(d);
+                }
+                _ => return None,
+            }
+        }
+    }
+
+    /// A pointer to a function of a class, at a place.
+    fn build_member(&mut self, id: Id, at: &str) -> Result<()> {
+        if let Some(d) = self.method_named(id) {
+            if self.node(d).is("virtual") || self.l.p.overrides(d) {
+                bail!("a pointer to a virtual function")
+            }
+            let to = self.pointer_to(d)?;
+            self.act(format!("store {} {to}", paren(at)));
+            self.act(format!("store {} (0 : Int64)", further(at, 8)));
+            return Ok(());
+        }
+        let n = self.node(id);
+        match (n.kind.as_str(), n.say("castKind")) {
+            (_, Some("NullToMemberPointer")) | ("ImplicitValueInitExpr" | "CXXScalarValueInitExpr", _) => {
+                self.act(format!("zero 16 {}", paren(at)));
+                Ok(())
+            }
+            (_, Some("LValueToRValue")) => {
+                let from = self.address(n.inner[0])?;
+                self.act(format!("copy 16 {} {}", paren(at), paren(&from)));
+                Ok(())
+            }
+            (_, Some("NoOp"))
+            | (
+                "ExprWithCleanups"
+                | "MaterializeTemporaryExpr"
+                | "ParenExpr"
+                | "SubstNonTypeTemplateParmExpr"
+                | "CXXDefaultArgExpr",
+                _,
+            ) if !self.is_place(*n.inner.last().context("a pointer to a member")?) => {
+                self.build_member(*n.inner.last().unwrap(), at)
+            }
+            (_, Some("BaseToDerivedMemberPointer")) => {
+                self.build_member(*n.inner.last().context("a pointer to a member")?, at)?;
+                let more = self.base_of_member(id)?;
+                if more > 0 {
+                    let place = further(at, 8);
+                    let by = self.bind("Int64", format!("load Int64 {place}"));
+                    self.act(format!("store {place} ({by} + {more})"));
+                }
+                Ok(())
+            }
+            ("InitListExpr", _) if n.inner.len() == 1 => self.build_member(n.inner[0], at),
+            _ if self.is_place(id) => {
+                let from = self.address(id)?;
+                self.act(format!("copy 16 {} {}", paren(at), paren(&from)));
+                Ok(())
+            }
+            _ => bail!("a pointer to a member from a {}", n.kind),
+        }
+    }
+
+    /// `(o.*f)(x)` and `(p->*f)(x)`
+    fn call_member(&mut self, id: Id, into: Option<&str>) -> Result<Option<String>> {
+        let n = self.node(id);
+        let mut at = *n.inner.first().context("a call of nothing")?;
+        while self.node(at).kind == "ParenExpr" {
+            at = self.node(at).inner[0];
+        }
+        let b = self.node(at);
+        if !matches!(b.say("opcode"), Some(".*" | "->*")) {
+            bail!("a call of a {}", b.kind)
+        }
+        let (o, f) = (b.inner[0], b.inner[1]);
+        let args = n.inner[1..].to_vec();
+        let object = if b.say("opcode") == Some("->*") { self.value(o)? } else { self.address(o)? };
+        let mut later = args.clone();
+        later.push(f);
+        let object = self.kept(object, "Ptr", &later);
+        let gives = self.ty(id)?;
+        let is_place = self.is_place(id);
+        if let Some(d) = self.method_named(f) {
+            let params = self.params(d);
+            let given = self.given(&args, &params)?;
+            let through = (self.node(d).is("virtual") || self.l.p.overrides(d)).then_some((o, true));
+            return self.finish(id, d, Some(paren(&object)), given, &gives, is_place, into, through);
+        }
+        let from = if self.is_place(f) {
+            self.address(f)?
+        } else {
+            let at = self.temporary(&Ty::Member)?;
+            self.build_member(f, &at)?;
+            at
+        };
+        let to = self.bind("Ptr", format!("load Ptr {}", paren(&from)));
+        let by = self.bind("Int64", format!("load Int64 {}", further(&from, 8)));
+        let this = self.bind("Ptr", format!("forward {} (toInt {by}) 1", paren(&object)));
+        self.call_through(id, into, &to, Some(this), &args)
     }
 
     /// The arguments of a call, in their order. A class is given as the place of the parameter, which ends with the call.
     fn given(&mut self, args: &[Id], params: &[Id]) -> Result<Vec<String>> {
         let mut out = Vec::new();
         for (i, a) in args.iter().enumerate() {
-            let ty = self.ty(*a)?;
             let is_reference = match params.get(i) {
-                Some(p) => self.node(*p).whole_type().ends_with('&'),
+                Some(p) => is_reference_text(self.node(*p).whole_type()),
                 None => false,
             };
-            let text = if is_reference || self.is_place(*a) {
+            let is_address = is_reference || self.is_place(*a);
+            // Of a class that is only named here nobody has to know the parts.
+            let ty = if is_address { Ty::Pointer } else { self.ty(*a)? };
+            let lean = ty.lean();
+            let text = if is_address {
                 self.address(*a)?
-            } else if let Ty::Class(_) = ty {
+            } else if ty.is_object() {
                 let at = self.temporary(&ty)?;
                 self.build(*a, &at)?;
                 if self.has_end(&ty)? {
@@ -182,7 +322,6 @@ impl Body<'_, '_> {
             } else {
                 self.value(*a)?
             };
-            let lean = if is_reference || self.is_place(*a) { "Ptr" } else { self.ty(*a)?.lean() };
             let text = self.kept(text, lean, &args[i + 1..]);
             out.push(paren(&text));
         }
@@ -199,6 +338,7 @@ impl Body<'_, '_> {
         let first = *n.inner.first().context("a call of nothing")?;
         let mut args: Vec<Id> = n.inner[1..].to_vec();
         let Some(f) = self.callee(first) else { return self.call_pointer(id, into) };
+        self.before_callee(first)?;
         let decl = self.node(f);
         let name = decl.name.clone();
         let mut on = None;
@@ -211,14 +351,23 @@ impl Body<'_, '_> {
             on = Some((args.remove(0), false));
             on_value = true;
         }
+        // `std::move`, and not a function of somebody else that is called so.
+        let whole = self.l.p.qualified.get(&f).cloned().unwrap_or_default();
+        let is_of_library = !whole.contains("::") || whole.starts_with("std::") || name.starts_with("__");
         if n.kind == "CallExpr"
+            && is_of_library
             && let Some(v) = self.built_in(id, &name, &args)?
         {
             return Ok(Some(v));
         }
         let params = self.params(f);
-        let gives = returned(&self.l.p, decl, f)?.0;
         let is_reference = self.is_place(id);
+        // The type of the call says it with all names, where the function says `borrowed_iterator_t<…>`.
+        let gives = if is_reference {
+            Ty::Pointer
+        } else {
+            self.ty(id).or_else(|_| returned(&self.l.p, decl, f).map(|r| r.0))?
+        };
         let object = match on {
             None => None,
             // `a = b`: the right side comes first.
@@ -227,7 +376,11 @@ impl Body<'_, '_> {
                     && name.ends_with('=')
                     && !["operator==", "operator!=", "operator<=", "operator>="].contains(&name.as_str()) =>
             {
-                let given = self.given(&args, &params)?;
+                let mut given = self.given(&args, &params)?;
+                for (g, a) in given.iter_mut().zip(&args) {
+                    let lean = if self.is_place(*a) { "Ptr" } else { self.ty(*a)?.lean() };
+                    *g = paren(&self.kept(g.clone(), lean, &[o]));
+                }
                 let at = self.address(o)?;
                 return self.finish(id, f, Some(paren(&at)), given, &gives, is_reference, into, None);
             }
@@ -235,12 +388,26 @@ impl Body<'_, '_> {
                 let v = self.value(o)?;
                 Some(self.kept(v, "Ptr", &args))
             }
-            Some((o, false)) => Some(self.address(o)?),
+            Some((o, false)) => {
+                let at = self.address(o)?;
+                Some(self.kept(at, "Ptr", &args))
+            }
         };
         let object = if on.is_some() && !has_this(&self.l.p, decl) { None } else { object };
-        let given = self.given(&args, &params)?;
+        let is_assignment = n.kind == "CXXOperatorCallExpr"
+            && name.ends_with('=')
+            && !["operator==", "operator!=", "operator<=", "operator>="].contains(&name.as_str());
+        let mut given = if object.is_none() && is_assignment && args.len() == 2 {
+            // `a |= b` by a function that is no member: the right side comes first all the same.
+            let right = self.given(&args[1..], &params[1..])?.remove(0);
+            let lean = if self.is_place(args[1]) { "Ptr" } else { self.ty(args[1])?.lean() };
+            let right = paren(&self.kept(right, lean, &args[..1]));
+            let left = self.given(&args[..1], &params[..1])?.remove(0);
+            vec![left, right]
+        } else {
+            self.given(&args, &params)?
+        };
         // What stands for `...` is an object with a word for each.
-        let mut given = given;
         if is_variadic(decl) {
             let words = given.split_off(params.len());
             let rest = self.bind("Ptr", format!("alloc {}", 8 * words.len()));
@@ -260,7 +427,7 @@ impl Body<'_, '_> {
             if !self.l.p.class(class)?.has_end {
                 return Ok(None);
             }
-            if self.is_made_by_compiler(f) {
+            if self.l.by_hand(f).is_none() && self.is_made_by_compiler(f) {
                 self.end_parts_of(class, at)?;
                 return Ok(None);
             }
@@ -304,9 +471,9 @@ impl Body<'_, '_> {
             None if through.is_some() => (String::new(), given),
             None => {
                 let whole = self.l.p.qualified.get(&f).cloned().unwrap_or_else(|| decl.name.clone());
-                let Some((_, lib)) = LIBRARY.iter().find(|(n, _)| *n == decl.name) else {
-                    bail!("`{whole}`")
-                };
+                let is_of_library = !whole.contains("::") || whole.starts_with("std::");
+                let found = LIBRARY.iter().find(|(n, _)| is_of_library && *n == decl.name);
+                let Some((_, lib)) = found else { bail!("`{whole}`") };
                 (format!("Library.{lib}"), given)
             }
         };
@@ -320,7 +487,7 @@ impl Body<'_, '_> {
             _ => name,
         };
         let mut all = Vec::new();
-        let is_class = matches!(gives, Ty::Class(_)) && !is_place;
+        let is_class = gives.is_object() && !is_place;
         let result = if is_class {
             let at = match into {
                 Some(at) => at.to_string(),
@@ -355,17 +522,29 @@ impl Body<'_, '_> {
             return Ok(None);
         }
         if n.kind != "CallExpr" {
-            bail!("a call through a pointer to a member")
+            return self.call_member(id, into);
         }
         let of = self.value(first)?;
         let args = n.inner[1..].to_vec();
         let of = self.kept(of, "Ptr", &args);
-        let given = self.given(&args, &[])?;
+        self.call_through(id, into, &of, None, &args)
+    }
+
+    /// A call of the function that a pointer leads to, of an object when it is one of a class.
+    fn call_through(
+        &mut self,
+        id: Id,
+        into: Option<&str>,
+        of: &str,
+        this: Option<String>,
+        args: &[Id],
+    ) -> Result<Option<String>> {
+        let given = self.given(args, &[])?;
         let gives = self.ty(id)?;
         let is_place = self.is_place(id);
-        let mut all = vec![paren(&of)];
+        let mut all = vec![paren(of)];
         let mut types = Vec::new();
-        let is_class = matches!(gives, Ty::Class(_)) && !is_place;
+        let is_class = gives.is_object() && !is_place;
         let at = match into {
             Some(at) => at.to_string(),
             None if is_class => self.temporary(&gives)?,
@@ -375,7 +554,11 @@ impl Body<'_, '_> {
             all.push(paren(&at));
             types.push("Ptr");
         }
-        for a in &args {
+        if let Some(this) = this {
+            all.push(paren(&this));
+            types.push("Ptr");
+        }
+        for a in args {
             types.push(if self.is_place(*a) { "Ptr" } else { self.ty(*a)?.lean() });
         }
         all.extend(given);
@@ -386,8 +569,7 @@ impl Body<'_, '_> {
         } else {
             gives.lean()
         };
-        let name = format!("byPointer_{}_{ret}", types.join("_"));
-        self.l.by_pointer.insert(name.clone(), (types, ret));
+        let name = self.l.through(types, ret);
         let text = format!("{name} {}", all.join(" "));
         if ret == "Unit" {
             self.act(text);
@@ -456,11 +638,9 @@ impl Body<'_, '_> {
                     let lean = self.ty(*a)?.lean();
                     all.push(paren(&self.kept(v, lean, &args[i + 1..])));
                 }
-                self.l
-                    .by_pointer
-                    .insert("byPointer_Ptr_Ptr_Int32".to_string(), (vec!["Ptr", "Ptr"], "Int32"));
+                let call = self.l.through(vec!["Ptr", "Ptr"], "Int32");
                 self.act(format!(
-                    "Library.qsort {} {} {} fun a b => byPointer_Ptr_Ptr_Int32 {} a b",
+                    "Library.qsort {} {} {} fun a b => {call} {} a b",
                     all[0], all[1], all[2], all[3]
                 ));
                 "()".to_string()
@@ -481,17 +661,31 @@ impl Body<'_, '_> {
         }))
     }
 
+    /// The value that a field has where it's declared: `this` in it is the object that begins.
+    pub fn by_default<T>(&mut self, id: Id, make: impl FnOnce(&mut Self, Id) -> Result<T>) -> Result<T> {
+        let e = *self.node(id).inner.last().context("the value of a field")?;
+        let Some(of) = self.beginning.take() else { return make(self, e) };
+        let this = std::mem::replace(&mut self.this, of.clone());
+        let done = make(self, e);
+        self.this = this;
+        self.beginning = Some(of);
+        done
+    }
+
     /// Makes the object that an expression gives at a place.
     pub fn build(&mut self, id: Id, at: &str) -> Result<()> {
         let n = self.node(id);
         let ty = self.ty(id)?;
+        if ty == Ty::Member {
+            return self.build_member(id, at);
+        }
         match n.kind.as_str() {
+            "CXXDefaultInitExpr" => self.by_default(id, |b, e| b.build(e, at)),
             "ParenExpr"
             | "ExprWithCleanups"
             | "ConstantExpr"
             | "CXXBindTemporaryExpr"
             | "CXXDefaultArgExpr"
-            | "CXXDefaultInitExpr"
             | "CXXFunctionalCastExpr"
             | "CXXStaticCastExpr"
             | "ImplicitCastExpr"
@@ -506,7 +700,7 @@ impl Body<'_, '_> {
                 self.build(e, at)
             }
             "CXXConstructExpr" | "CXXTemporaryObjectExpr" => self.construct(id, &ty, at),
-            "InitListExpr" => self.listed(id, &ty, at),
+            "InitListExpr" | "CXXParenListInitExpr" => self.listed(id, &ty, at),
             "ImplicitValueInitExpr" | "CXXScalarValueInitExpr" => self.zero(&ty, at),
             "LambdaExpr" => {
                 let class = n.inner[0];
@@ -536,11 +730,9 @@ impl Body<'_, '_> {
             }
             "ConditionalOperator" => {
                 let c = self.truth(n.inner[0])?;
-                self.maybe += 1;
-                let yes = self.apart(|b| b.build(n.inner[1], at));
-                let no = self.apart(|b| b.build(n.inner[2], at));
-                self.maybe -= 1;
-                self.emit(Step::If(c, yes?, no?));
+                let yes = self.sometimes(|b| b.build(n.inner[1], at))?;
+                let no = self.sometimes(|b| b.build(n.inner[2], at))?;
+                self.emit(Step::If(c, yes, no));
                 Ok(())
             }
             "BinaryOperator" if n.say("opcode") == Some(",") => {
@@ -557,7 +749,7 @@ impl Body<'_, '_> {
                 let Ty::Array(_, size) = ty else { bail!("a text as {ty:?}") };
                 self.text_into(id, at, size)
             }
-            "CallExpr" | "CXXMemberCallExpr" | "CXXOperatorCallExpr" => {
+            "CallExpr" | "CXXMemberCallExpr" | "CXXOperatorCallExpr" | "UserDefinedLiteral" => {
                 self.call(id, Some(at))?;
                 Ok(())
             }
@@ -590,12 +782,18 @@ impl Body<'_, '_> {
                 // The orders of C++'s library keep one number: -1, 0 or 1.
                 let (a, b) = (n.inner[0], n.inner[1]);
                 let of = self.ty(a)?;
-                if !matches!(of, Ty::Whole(_)) {
+                if !matches!(of, Ty::Whole(_) | Ty::Double) {
                     bail!("`<=>` of {of:?}")
                 }
                 let x = self.value(a)?;
                 let x = self.kept(x, of.lean(), &[b]);
                 let y = self.value(b)?;
+                if of == Ty::Double {
+                    // Two numbers of which one is no number have no order ([expr.spaceship]): -127 in the class that the library has for it.
+                    let (x, y) = (paren(&x), paren(&y));
+                    self.act(format!("store {} (if Double.lt {x} {y} then (-1 : Int8) else if Double.lt {y} {x} then 1 else if Double.eq {x} {y} then 0 else -127)", paren(at)));
+                    return Ok(());
+                }
                 self.act(format!("store {} (if toInt {} < toInt {} then (-1 : Int8) else if toInt {} < toInt {} then 1 else 0)", paren(at), paren(&x), paren(&y), paren(&y), paren(&x)));
                 Ok(())
             }
@@ -623,14 +821,14 @@ impl Body<'_, '_> {
         Ok(to)
     }
 
-    fn copied(&mut self, ty: &Ty, to: &str, from: &str) -> Result<()> {
+    pub fn copied(&mut self, ty: &Ty, to: &str, from: &str) -> Result<()> {
         if let Some(n) = self.l.own_bytes(ty)? {
             self.act(format!("copy {} {} {}", paren(&n), paren(to), paren(from)));
         }
         Ok(())
     }
 
-    fn zero(&mut self, ty: &Ty, at: &str) -> Result<()> {
+    pub fn zero(&mut self, ty: &Ty, at: &str) -> Result<()> {
         if ty.is_scalar() {
             let v = super::expr::literal("0", ty)?;
             self.act(format!("store {} {}", paren(at), paren(&v)));
@@ -663,31 +861,14 @@ impl Body<'_, '_> {
             }
             Ty::Class(c) => {
                 let class = self.l.p.class(*c)?;
-                if class.is_union {
-                    let Some(e) = n.inner.first() else { return self.zero(ty, at) };
-                    let f = self.l.p.referred(n, "field").context("which part of a union")?;
-                    return self.begin_field(*c, f, at, *e);
-                }
                 if n.inner.len() == 1 && class.parts.len() != 1 && self.ty(n.inner[0])? == *ty {
                     return self.build(n.inner[0], at);
                 }
-                let mut items = n.inner.iter();
-                for (i, part) in class.parts.iter().enumerate() {
-                    let place = self.l.part(*c, i, at)?;
-                    match part {
-                        Part::Table => bail!("a list for a class with virtual functions"),
-                        Part::Base(b) => {
-                            if let Some(e) = items.next() {
-                                self.begin(&Ty::Class(*b), &place, *e)?
-                            }
-                        }
-                        Part::Field(f, t) => match items.next() {
-                            Some(e) => self.begin_field(*c, *f, at, *e)?,
-                            None => self.zero(t, &place)?,
-                        },
-                    }
-                }
-                Ok(())
+                // The value that a field has where it's declared can ask the object that begins: `int b = a + 1;`.
+                let around = self.beginning.replace(paren(at));
+                let done = self.listed_class(id, *c, &class, ty, at);
+                self.beginning = around;
+                done
             }
             _ => {
                 let v = self.value(id)?;
@@ -695,6 +876,45 @@ impl Body<'_, '_> {
                 Ok(())
             }
         }
+    }
+
+    fn listed_class(
+        &mut self,
+        id: Id,
+        c: Id,
+        class: &super::program::Class,
+        ty: &Ty,
+        at: &str,
+    ) -> Result<()> {
+        let n = self.node(id);
+        if class.is_union {
+            let Some(e) = n.inner.first() else { return self.zero(ty, at) };
+            let f = self.l.p.referred(n, "field").context("which part of a union")?;
+            return self.begin_field(c, f, at, *e);
+        }
+        let mut items = n.inner.iter();
+        for (i, part) in class.parts.iter().enumerate() {
+            let place = self.l.part(c, i, at)?;
+            match part {
+                Part::Table => bail!("a list for a class with virtual functions"),
+                Part::Base(b) => {
+                    if let Some(e) = items.next() {
+                        self.begin(&Ty::Class(*b), &place, *e)?
+                    }
+                }
+                // A bit field without a name has no value in the list.
+                Part::Field(f, _) if class.bits.contains_key(f) && self.node(*f).name.is_empty() => {}
+                Part::Field(f, t) => match items.next() {
+                    Some(e) => self.begin_field(c, *f, at, *e)?,
+                    None if class.bits.contains_key(f) => {
+                        let (first, width) = self.l.bits_at(c, i)?;
+                        self.act(format!("storeBits {first} {width} {place} (0 : UInt8)"));
+                    }
+                    None => self.zero(t, &place)?,
+                },
+            }
+        }
+        Ok(())
     }
 
     /// An array of characters from a text.
@@ -717,7 +937,7 @@ impl Body<'_, '_> {
             (self.l.p.way_to(class, f)?, f)
         };
         let place = self.l.part_of(class, &way, at)?;
-        if self.node(f).whole_type().ends_with('&') {
+        if is_reference_text(self.node(f).whole_type()) {
             let to = self.address(e)?;
             self.act(format!("store {place} {}", paren(&to)));
             return Ok(());
@@ -792,7 +1012,7 @@ impl Body<'_, '_> {
         let params = self.params(f);
         // The compiler writes no body for a constructor that only copies the bytes, or that does nothing. Any other without one is of another file.
         let is_own = decl.is("isImplicit") || decl.say("explicitlyDefaulted").is_some();
-        if self.l.p.defined.contains_key(&decl.mangled) || !is_own {
+        if self.l.p.defined.contains_key(&decl.mangled) || !is_own || self.l.by_hand(f).is_some() {
             let name = self
                 .l
                 .outside(f)
@@ -887,7 +1107,7 @@ impl Body<'_, '_> {
                 Part::Table => continue,
                 Part::Base(b) => Ty::Class(*b),
                 Part::Field(f, t) => {
-                    if self.node(*f).whole_type().ends_with('&') {
+                    if is_reference_text(self.node(*f).whole_type()) {
                         continue;
                     } else {
                         t.clone()
@@ -903,59 +1123,77 @@ impl Body<'_, '_> {
         Ok(())
     }
 
+    /// The function of a class that takes the place of `operator new` or `operator delete`.
+    fn own_memory(&self, id: Id, key: &str) -> Option<Id> {
+        let f = self.l.p.referred(self.node(id), key)?;
+        self.l.p.parent_class(f).is_ok().then_some(f)
+    }
+
     pub fn new_(&mut self, id: Id) -> Result<String> {
         let n = self.node(id);
         let t = n.whole_type().trim_end_matches("const").trim_end();
-        let of = self.l.p.ty(t.strip_suffix('*').context("the type of `new`")?, id)?;
+        let of = self.l.p.ty_from(&pointee_text(t).context("the type of `new`")?, id)?;
         let mut parts = n.inner.clone();
-        if n.is("isPlacement") {
-            // The place stands behind the value.
-            let place = parts.pop().context("the place of `new`")?;
+        let cell = self.l.blank(&of)?;
+        // The places stand behind the value: `new (p) T(v)`. `std::nothrow` is none: it gives null when there is no room, and there always is here.
+        let mut place = if n.is("isPlacement") { parts.pop() } else { None };
+        if place.is_some_and(|p| self.node(p).whole_type().contains("nothrow_t")) {
+            place = None;
+        }
+        let count = if n.is("isArray") {
+            let count = self.value(parts.remove(0))?;
+            let t = self.fresh();
+            self.emit(Step::Let(t.clone(), "Nat".to_string(), format!("(toInt {}).toNat", paren(&count))));
+            Some(t)
+        } else {
+            None
+        };
+        let bytes = count.as_ref().map_or(cell.clone(), |count| format!("({count} * {})", paren(&cell)));
+        let t = if let Some(f) = self.own_memory(id, "operatorNewDecl") {
+            if place.is_some() || count.is_some() {
+                bail!("an `operator new` of a class with more than a size")
+            }
+            let (name, _) = self.l.function(f).context("the `operator new` of a class")?;
+            self.bind("Ptr", format!("{name} (UInt64.ofNat {cell})"))
+        } else if let Some(place) = place {
             let at = self.value(place)?;
             let t = self.fresh();
             self.emit(Step::Let(t.clone(), "Ptr".to_string(), at));
-            if let Some(n) = self.l.own_bytes(&of)? {
+            if count.is_some() {
+                self.act(format!("blankOut {bytes} {t}"));
+            } else if let Some(n) = self.l.own_bytes(&of)? {
                 self.act(format!("blankOut {} {t}", paren(&n)));
             }
-            if let Some(e) = parts.first() {
-                self.begin(&of, &t, *e)?;
-            }
+            t
+        } else {
+            self.bind("Ptr", format!("alloc {bytes}"))
+        };
+        let Some(e) = parts.first().copied() else { return Ok(t) };
+        let Some(count) = count else {
+            self.begin(&of, &t, e)?;
             return Ok(t);
-        }
-        let cell = self.l.blank(&of)?;
-        if n.is("isArray") {
-            let count = parts.remove(0);
-            let count = self.value(count)?;
-            let t = self.bind("Ptr", format!("alloc ((toInt {}).toNat * {})", paren(&count), paren(&cell)));
-            let Some(e) = parts.first().copied() else { return Ok(t) };
-            if self.node(e).kind == "InitListExpr" {
-                let whole = self.ty(e)?;
-                if !matches!(whole, Ty::Array(..)) {
-                    bail!("`new T[n]` with a list")
-                }
-                self.listed(e, &whole, &t)?;
-                return Ok(t);
+        };
+        let size = self.l.layout(&of)?.0;
+        // The elements behind those of the list begin as the list says, too.
+        let (first, rest) = if self.node(e).kind == "InitListExpr" {
+            let whole = self.ty(e)?;
+            let Ty::Array(_, listed) = whole else { bail!("`new T[n]` with a list") };
+            self.listed(e, &whole, &t)?;
+            (listed, self.node(e).is("array_filler").then(|| self.node(e).inner[0]))
+        } else {
+            (0, Some(e))
+        };
+        let Some(rest) = rest else { return Ok(t) };
+        let i = self.fresh();
+        let steps = self.apart(|b| {
+            let at = b.bind("Ptr", format!("forward {t} ({i} + {first} : Nat) {size}"));
+            match b.node(rest).kind.as_str() {
+                "CXXConstructExpr" => b.construct(rest, &of, &at),
+                _ => b.zero(&of, &at),
             }
-            let i = self.fresh();
-            let size = self.l.layout(&of)?.0;
-            let steps = self.apart(|b| {
-                let at = b.bind("Ptr", format!("forward {t} {i} {size}"));
-                let en = b.node(e);
-                match en.kind.as_str() {
-                    "CXXConstructExpr" => b.construct(e, &of, &at),
-                    "InitListExpr" => bail!("`new T[n]` with a list"),
-                    _ => b.zero(&of, &at),
-                }
-            });
-            let steps = steps?;
-            if steps.len() > 1 {
-                self.emit(Step::Each(i, format!("(toInt {}).toNat", paren(&count)), steps));
-            }
-            return Ok(t);
-        }
-        let t = self.bind("Ptr", format!("alloc {cell}"));
-        if let Some(e) = parts.first() {
-            self.begin(&of, &t, *e)?;
+        })?;
+        if steps.len() > 1 {
+            self.emit(Step::Each(i, format!("({count} - {first})"), steps));
         }
         Ok(t)
     }
@@ -966,9 +1204,25 @@ impl Body<'_, '_> {
         let v = self.value(e)?;
         let t = self.fresh();
         self.emit(Step::Let(t.clone(), "Ptr".to_string(), v));
-        let p = self.node(e).whole_type().trim_end_matches("const").trim_end();
-        let of = self.l.p.ty(p.strip_suffix('*').context("the type of `delete`")?, id)?;
+        let p = self.node(e).whole_type();
+        let of = self.l.p.ty_from(&pointee_text(p).context("the type of `delete`")?, e)?;
+        let own = self.own_memory(id, "operatorDeleteDecl");
         let steps = self.apart(|b| {
+            if let Some(f) = own {
+                if n.is("isArray") || matches!(of, Ty::Class(c) if b.l.p.has_virtual_end(c)?) {
+                    bail!("an `operator delete` of a class that an object decides about")
+                }
+                b.ended(&of, &t)?;
+                let size = b.l.blank(&of)?;
+                let has_size = b.params(f).len() == 2;
+                let (name, _) = b.l.function(f).context("the `operator delete` of a class")?;
+                b.act(if has_size {
+                    format!("{name} {t} (UInt64.ofNat {size})")
+                } else {
+                    format!("{name} {t}")
+                });
+                return Ok(());
+            }
             if b.has_end(&of)? {
                 if n.is("isArray") {
                     let k = b.fresh();
@@ -979,14 +1233,8 @@ impl Body<'_, '_> {
                         b.ended(&of, &at)
                     })?;
                     b.emit(Step::Each(k, count, inner));
-                } else if let Ty::Class(c) = of
-                    && b.l.p.has_virtual_end(c)?
-                {
-                    let d = b.destructor(c)?;
-                    let name = b.l.virtual_call(d, c)?;
-                    b.act(format!("{name} {t}"));
                 } else {
-                    b.ended(&of, &t)?;
+                    return b.deleted(&of, &t);
                 }
             }
             b.act(format!("free {t}"));
@@ -996,9 +1244,31 @@ impl Body<'_, '_> {
         Ok(())
     }
 
+    /// `delete t`, of one object that is there, by its own class when its destructor is virtual ([expr.delete]).
+    pub fn deleted(&mut self, of: &Ty, t: &str) -> Result<()> {
+        if let Ty::Class(c) = *of
+            && self.l.p.has_virtual_end(c)?
+        {
+            let d = self.destructor(c)?;
+            // A pointer to a base that isn't the first leads into the object: what is given back begins where that does.
+            let whole = self.bind("Ptr", format!("beginning {t}"));
+            let name = self.l.virtual_call(d, c)?;
+            self.act(format!("{name} {t}"));
+            self.act(format!("free {whole}"));
+            return Ok(());
+        }
+        self.ended(of, t)?;
+        self.act(format!("free {t}"));
+        Ok(())
+    }
+
     /// The variables that a lambda has kept: its fields, in the order of its captures.
     pub fn captured(&mut self, id: Id) -> Result<()> {
-        let class = self.l.p.parent[id as usize];
+        let mut class = self.l.p.parent[id as usize];
+        // `[&](const auto& x) { … }`: the function is filled in inside of its template.
+        if class != super::program::NONE && self.node(class).kind == "FunctionTemplateDecl" {
+            class = self.l.p.parent[class as usize];
+        }
         if class == super::program::NONE || !self.node(class).is("isLambda") {
             return Ok(());
         }
@@ -1021,8 +1291,23 @@ impl Body<'_, '_> {
             for name in self.l.p.kept_as(lambda, i, e) {
                 self.variables.insert(name, Spot::Place(at.clone()));
             }
+            if let Some(name) = self.name_of_kept(e) {
+                self.kept_names.insert(name, Spot::Place(at));
+            }
         }
         Ok(())
+    }
+
+    /// The name of the variable that a lambda keeps by itself, or by its place.
+    fn name_of_kept(&self, mut e: Id) -> Option<String> {
+        loop {
+            let n = self.node(e);
+            if n.kind == "DeclRefExpr" {
+                return n.say("referencedDecl").map(str::to_string);
+            }
+            let [one] = n.inner[..] else { return None };
+            e = one;
+        }
     }
 
     fn is_this(&self, mut e: Id) -> bool {

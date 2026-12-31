@@ -121,13 +121,73 @@ impl Clang {
         Ok(self.run(&args).with_context(|| format!("the tree of {whole}"))?.stdout)
     }
 
-    /// A source file of the release as clang compiles it for debugging, in LLVM's own language as text.
-    pub fn for_debugging(&self, file: &str) -> Result<Vec<u8>> {
+    /// The tree of a source file, from a directory that keeps them, where it goes when it is not there yet: clang writes one of 2 GB in a minute.
+    pub fn kept_tree_of(&self, file: &str, kept: Option<&Path>) -> Result<Vec<u8>> {
+        let Some(kept) = kept else { return self.tree_of(file) };
+        let at = kept.join(format!("{}.json", file.replace('/', "_")));
+        if at.exists() {
+            return Ok(std::fs::read(&at)?);
+        }
+        let tree = self.tree_of(file)?;
+        std::fs::write(&at, &tree)?;
+        Ok(tree)
+    }
+
+    /// The tree of any source file of the release, as JSON.
+    pub fn tree_of(&self, file: &str) -> Result<Vec<u8>> {
+        let text = self.out.join(format!("{}.i", file.replace('/', "_"))).display().to_string();
+        let mut args = self.of_file(file)?;
+        args.extend(
+            ["-DNDEBUG", "-E", "-o", &text, &self.source.join(file).display().to_string()]
+                .map(str::to_string),
+        );
+        self.run(&args).with_context(|| format!("the preprocessor on {file}"))?;
+        let mut args = Clang::target();
+        let (standard, language) =
+            if file.ends_with(".c") { ("gnu11", "cpp-output") } else { ("c++20", "c++-cpp-output") };
+        if language != "cpp-output" {
+            args.extend(["-fno-exceptions", "-fno-rtti"].map(str::to_string));
+        }
+        args.push(format!("-std={standard}"));
+        args.extend(
+            ["-x", language, "-fsyntax-only", "-Xclang", "-ast-dump=json", &text].map(str::to_string),
+        );
+        Ok(self.run(&args).with_context(|| format!("the tree of {file}"))?.stdout)
+    }
+
+    /// How a source file of the release is compiled.
+    /// The tree of a file of our own in C++, which includes nothing but the headers of the package.
+    pub fn tree_of_own(&self, file: &Path) -> Result<Vec<u8>> {
+        let mut args = Clang::target();
+        args.push("-nostdinc++".to_string());
+        for own in ["libcxx/include", "libcxxabi/include"] {
+            args.extend(["-isystem".to_string(), self.library.join(own).display().to_string()]);
+        }
+        args.extend(OF_LIBCXX.iter().map(|define| format!("-D{define}")));
+        args.extend(self.headers());
+        args.extend(
+            [
+                "-x",
+                "c++",
+                "-std=c++20",
+                "-fno-exceptions",
+                "-fno-rtti",
+                "-w",
+                "-fsyntax-only",
+                "-Xclang",
+                "-ast-dump=json",
+            ]
+            .map(str::to_string),
+        );
+        let place = file.canonicalize().with_context(|| format!("no {}", file.display()))?;
+        args.push(place.display().to_string());
+        Ok(self.run(&args).with_context(|| format!("the tree of {}", file.display()))?.stdout)
+    }
+
+    fn of_file(&self, file: &str) -> Result<Vec<String>> {
         let include = |place: &str| format!("-I{}", self.source.join(place).display());
         let define = |define: &&str| format!("-D{define}");
-        let mut args = if let Some(library) =
-            LIBRARIES.iter().find(|library| file.starts_with(library.folder))
-        {
+        Ok(if let Some(library) = LIBRARIES.iter().find(|library| file.starts_with(library.folder)) {
             self.of(library)
         } else {
             let mut out = Clang::target();
@@ -162,7 +222,12 @@ impl Clang {
                 );
             }
             out
-        };
+        })
+    }
+
+    /// A source file of the release as clang compiles it for debugging, in LLVM's own language as text.
+    pub fn for_debugging(&self, file: &str) -> Result<Vec<u8>> {
+        let mut args = self.of_file(file)?;
         // A function without a name is called by its place, which is the same on every machine then.
         for place in [&self.source, &self.library] {
             args.push(format!("-fdebug-prefix-map={}/=", place.display()));

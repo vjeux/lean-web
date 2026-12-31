@@ -2,7 +2,10 @@
 
 mod body;
 pub mod calls;
+mod circles;
 mod expr;
+pub mod forms;
+mod hand;
 mod json;
 mod lean;
 mod lower;
@@ -11,6 +14,7 @@ mod pieces;
 mod program;
 mod runtime;
 pub mod search;
+pub mod survey;
 
 use std::collections::BTreeMap;
 use std::fmt::Write;
@@ -30,6 +34,7 @@ fn as_modules(
     library: &Library,
 ) -> Result<BTreeMap<String, String>> {
     let all = pieces::of(std::mem::take(&mut l.done));
+    let all = circles::cut(l, all);
     let of = library.module;
     let head = |imports: &[String], doc: &str| -> String {
         let imports: String = imports.iter().map(|i| format!("import {i}\n")).collect();
@@ -79,12 +84,10 @@ fn as_modules(
             head(&all, &format!("`{}`, function by function.", library.folder)) + &text + &end,
         );
     }
-    let own = if begun.iter().any(|(_, f)| asks.contains(f)) { " (outside : Outside)" } else { "" };
+    let own = if begun.iter().any(|(_, f)| asks.outside.contains(f)) { " (outside : Outside)" } else { "" };
     let mut begin = head(&last, "All of the library, and what is done before anything of it is called.");
     writeln!(begin, "/-- What is done first. -/\ndef begin{own} : M Unit := do")?;
-    begun.iter().for_each(|(_, f)| {
-        writeln!(begin, "  {f}{}", if asks.contains(f) { " outside" } else { "" }).unwrap()
-    });
+    begun.iter().for_each(|(_, f)| writeln!(begin, "  {f}{}", asks.given(f)).unwrap());
     writeln!(begin, "  pure ()\n\n{end}")?;
     out.insert(format!("{of}/All.lean"), begin.trim_end().to_string() + "\n");
     Ok(out)
@@ -188,6 +191,37 @@ fn variables(l: &mut Lowering) -> Result<(String, String)> {
     }
     variables.push_str("]\n\n");
     Ok((out, variables))
+}
+
+/// How many calls that a pointer or an object decides can be one in the other. A thread of Linux has 8 MiB for its calls, so none comes near.
+const DEEPEST: u64 = 1 << 40;
+
+/// The calls that a pointer or an object decides, as what every function gets that makes one or calls one that does: before all functions what they are, and behind them what they do. So
+/// no function calls itself for a pointer's sake.
+fn through(l: &Lowering, asks: &lean::Asks) -> (String, String) {
+    let (mut before, mut behind) = (String::new(), String::new());
+    if l.throughs.is_empty() {
+        return (before, behind);
+    }
+    before.push_str("/-- The calls that a pointer or an object decides. -/\nstructure Through where\n");
+    behind.push_str("/-- What they do, with the same for the calls in them. -/\ndef decided (through : Thunk Through) : Through where\n");
+    let mut none = String::from("/-- One that is too deep never ends. -/\ndef never : Through where\n");
+    for (name, (types, ret)) in &l.throughs {
+        let all: String = types.iter().map(|t| format!("{t} → ")).collect();
+        before.push_str(&format!("  {name} : {all}M {ret}\n"));
+        let args: String = (0..types.len()).map(|i| format!(" a{i}")).collect();
+        let is_asking = asks.through.contains(&format!("called.{name}"));
+        behind.push_str(&format!(
+            "  {name}{args} := called.{name}{}{args}\n",
+            if is_asking { " through.get" } else { "" }
+        ));
+        none.push_str(&format!("  {name}{} := stop .forever\n", " _".repeat(types.len())));
+    }
+    before.push('\n');
+    behind = format!(
+        "{none}\n{behind}\n/-- The calls with so many of them one in the other. -/\ndef deep : Nat → Thunk Through\n  | 0 => Thunk.pure never\n  | n + 1 => Thunk.mk fun _ => decided (deep n)\n\ndef through : Through := (deep {DEEPEST}).get\n\n"
+    );
+    (before, behind)
 }
 
 /// What comes from elsewhere: the functions that others have, and those that they give.

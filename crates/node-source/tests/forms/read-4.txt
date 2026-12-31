@@ -1,0 +1,5 @@
+hole_and_int = 1234
+atomic_compare = 11
+big_malloc = 1
+options = 10
+mixed = 3
