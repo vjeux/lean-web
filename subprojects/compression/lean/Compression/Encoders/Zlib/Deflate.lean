@@ -175,6 +175,16 @@ def State.copy (s : State) (c : Config) (length : Nat) : State :=
     ahead := ahead - (length - 1)
     symbols := symbols.push (.copy length distance) }
 
+/-- "Find the longest match, discarding those <= prev_length": the length and the distance of the match for the string at `start`, among those from `first` on, or a length of 2. -/
+@[inline] def State.search (c : Config) (s : State) (first : Nat) : Nat × Nat :=
+  let { start, ahead, length := before, .. } := s
+  if first ≠ 0 && before < c.lazy && start - first ≤ maxDistance then
+    let chain := if c.good ≤ before then c.chain / 4 else c.chain
+    let (best, distance) := longestMatch s.window s.chains.prev start (start - maxDistance) (min c.nice ahead) chain first before s.distance
+    let length := min best ahead
+    if length = 3 && tooFar < distance then (2, distance) else (length, distance)
+  else (2, 0)
+
 /-- One step of `deflate_slow`, from "Insert the string" on. -/
 def State.step (c : Config) (s : State) : State :=
   let start := s.start
@@ -183,15 +193,8 @@ def State.step (c : Config) (s : State) : State :=
   let hash := if ahead < 3 then 0 else hashAt c.hashesFour s.window start
   let first := if ahead < 3 then 0 else s.chains.head[hash]!
   let s := if ahead < 3 then s else { s with chains := s.chains.insert hash start }
-  -- "Find the longest match, discarding those <= prev_length."
   let before := s.length
-  let (length, distance) :=
-    if first ≠ 0 && before < c.lazy && start - first ≤ maxDistance then
-      let chain := if c.good ≤ before then c.chain / 4 else c.chain
-      let (best, distance) := longestMatch s.window s.chains.prev start (start - maxDistance) (min c.nice ahead) chain first before s.distance
-      let length := min best ahead
-      if length = 3 && tooFar < distance then (2, distance) else (length, distance)
-    else (2, 0)
+  let (length, distance) := s.search c first
   if 3 ≤ before && length ≤ before then
     -- "If there was a match at the previous step and the current match is not better, output the previous match".
     State.flushFull (s.copy c before)

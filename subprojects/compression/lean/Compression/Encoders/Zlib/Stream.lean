@@ -121,11 +121,18 @@ def Stream.close (s : Stream) (pos : Nat) (isLast : Bool) : Called :=
     let s := { s.put (trailerOf s.check s.total s.format) with isClosed := true }
     ⟨s, pos, if s.state.out.bytes.size ≠ 0 then .ok else .streamEnd⟩
 
+/-- A call begins with so much room, and what waits comes out first: "Flush as much pending output as possible". -/
+def Stream.call (s : Stream) (isLast : Bool) (room : Nat) : Stream :=
+  { s with lastFlush := if isLast then 4 else 0, state := State.give { s.state with given := .empty, room } }
+
+/-- "Write the header", when that hasn't been done. -/
+def Stream.header (s : Stream) : Stream := if s.status = .init then { s.put (headerOf s.level s.format) with status := .busy } else s
+
 /-- `deflate` with the input from `pos` on, with `Z_FINISH` or `Z_NO_FLUSH`, and with room for so many bytes. -/
 def Stream.deflate (s : Stream) (input : ByteArray) (pos : Nat) (isLast : Bool) (room : Nat) : Called :=
   let old := s.lastFlush
   let isPending := s.state.out.bytes.size ≠ 0
-  let s := { s with lastFlush := if isLast then 4 else 0, state := State.give { s.state with given := .empty, room } }
+  let s := s.call isLast room
   -- "Since avail_out is 0, deflate will be called again with more output space, but possibly with both pending and avail_in equal to zero. There won't be anything to do, but this is not an error situation so make sure we return OK
   -- instead of BUF_ERROR at next call of deflate".
   let full (s : Stream) : Stream := if s.state.room = 0 then { s with lastFlush := -1 } else s
@@ -133,7 +140,7 @@ def Stream.deflate (s : Stream) (input : ByteArray) (pos : Nat) (isLast : Bool) 
   -- "Make sure there is something to do and avoid duplicate consecutive flushes."
   else if !isPending && input.size ≤ pos && !isLast && rank 0 ≤ rank old then ⟨s, pos, .bufError⟩
   else
-    let s := if s.status = .init then { s.put (headerOf s.level s.format) with status := .busy } else s
+    let s := s.header
     if s.state.out.bytes.size ≠ 0 then ⟨{ s with lastFlush := -1 }, pos, .ok⟩
     else if pos < input.size || s.state.ahead ≠ 0 || isLast && s.status ≠ .finish then
       let (pos, s) := s.blocks input pos isLast

@@ -63,6 +63,11 @@ inductive Shape where
   | father (n m : Shape)
 deriving Inhabited
 
+/-- The symbol, when a tree is no more than that. -/
+def Shape.single : Shape → List Nat
+  | symbol n => [n]
+  | father _ _ => []
+
 /-- A node of the heap: its tree, how often what is in it comes up, and how deep it is. -/
 structure Node where
   shape : Shape
@@ -95,10 +100,7 @@ def combineAll : (fuel : Nat) → (heap : Array Node) → (sorted : List Nat) �
       let heap := downHeap heap.size 0 (heap.set! 0 heap[heap.size - 1]!).pop
       let m := heap[0]!
       let father : Node := { shape := .father n.shape m.shape, freq := n.freq + m.freq, depth := max n.depth m.depth + 1 }
-      let own : Node → List Nat
-        | { shape := .symbol s, .. } => [s]
-        | _ => []
-      combineAll fuel (downHeap heap.size 0 (heap.set! 0 father)) (own m ++ own n ++ sorted)
+      combineAll fuel (downHeap heap.size 0 (heap.set! 0 father)) (m.shape.single ++ n.shape.single ++ sorted)
 
 /-- The symbols that come up, and the last of them. "The pkzip format requires that at least one distance code exists, and that at least one bit should be sent even if there is only one possible code. So to avoid
 special checks later on we force at least two codes of non zero frequency": the symbols that are forced come behind the others. -/

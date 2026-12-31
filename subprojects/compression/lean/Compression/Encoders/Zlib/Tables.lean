@@ -1,7 +1,7 @@
 /-!
 # The tables of zlib's `trees.h` and `trees.c`
 
-They are the same in Chromium's copy and in Ubuntu's zlib 1.3. What `trees.h` has was taken from the file by a program, and `Compression.Encoders.Zlib.TreesLaws` holds these
+They are the same in Chromium's copy and in Ubuntu's zlib 1.3. What `trees.h` has was taken from the file by a program, and `Compression.Encoders.Zlib.SymbolsLaws` holds these
 tables to those of RFC 1951.
 -/
 
