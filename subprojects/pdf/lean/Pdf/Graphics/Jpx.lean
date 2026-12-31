@@ -14,24 +14,25 @@ namespace Filter.Jpx
 
 open Jpeg2000 (ChannelPlane ColorSpecification)
 
-/-- The factors by which luminance and the two differences of color become red, green and blue: those of T.800, G.3.2, which G.3.1 calls that transform. -/
+/-- The factors by which luminance and the two differences of color become red, green and blue: those of T.800, G.3.2, which G.3.1 calls that transform. Whatever its
+bits are, a value stands for that part of 255 which it is of its largest one (I.5.3.3, equation for unsigned values; table I.10), and there a difference of nothing is
+128, as for a component of 8 bits (G.1.2; `docs/open-points.md`). -/
 def ofYcc (y cb cr most : Nat) : List Nat :=
-  let half : Rat := (most + 1 : Nat) / 2
+  let half : Rat := 128 * (most : Rat) / 255
   let (b, r) := ((cb : Rat) - half, (cr : Rat) - half)
   Jpeg2000.Gen.inverseComponents.map fun (own, first, second) =>
     min most ((own * (y : Rat) + first * b + second * r + 1 / 2).floor.toNat)
 
-/-- An image in one of the spaces of T.800 with luminance (sYCC, I.5.3.3), as red, green and blue. -/
-def unmixed (own : Plain) : Plain :=
-  let step := if own.bits = 16 then 2 else 1
-  let most := 2 ^ own.bits - 1
-  if own.components ≠ 3 || (own.bits ≠ 8 && own.bits ≠ 16) then own
-  else
-    let at_ (i : Nat) : Nat := if step = 1 then (own.data[i]?.getD 0).toNat else 256 * (own.data[2 * i]?.getD 0).toNat + (own.data[2 * i + 1]?.getD 0).toNat
-    let data := (own.width * own.height).fold (init := ByteArray.emptyWithCapacity own.data.size) fun i _ out =>
-      (ofYcc (at_ (3 * i)) (at_ (3 * i + 1)) (at_ (3 * i + 2)) most).foldl (init := out) fun out value =>
-        if step = 1 then out.push value.toUInt8 else (out.push (value / 256).toUInt8).push value.toUInt8
-    { own with data }
+/-- An image in one of the spaces of T.800 with luminance (sYCC, I.5.3.3), as red, green and blue. Its samples have 8 bits or 16: with fewer the colors
+would not be where they are. -/
+def unmixed (image : Jpeg2000.Image) (colors : List ChannelPlane) : Plain :=
+  let own := plain image colors (least := 8)
+  let isWide := own.bits = 16
+  let at_ (i : Nat) : Nat := if isWide then 256 * (own.data[2 * i]?.getD 0).toNat + (own.data[2 * i + 1]?.getD 0).toNat else (own.data[i]?.getD 0).toNat
+  let data := (own.width * own.height).fold (init := ByteArray.emptyWithCapacity own.data.size) fun i _ out =>
+    (ofYcc (at_ (3 * i)) (at_ (3 * i + 1)) (at_ (3 * i + 2)) (2 ^ own.bits - 1)).foldl (init := out) fun out value =>
+      if isWide then (out.push (value / 256).toUInt8).push value.toUInt8 else out.push value.toUInt8
+  { own with data }
 
 /-- A color space that the data say, as a PDF would (0xfd726d54, 0x99422282, 0x3ddf8422, 0xe0b4d2f2), and whether its colors have to be turned into red,
 green and blue first. The spaces with numbers are those of T.800 (table I.10) and CMYK (0x1ac61a48). The others of JPX are in ITU-T T.801. -/
@@ -104,7 +105,7 @@ def withoutFilter (place : Place) (entries : Dictionary) (data : ByteArray) (lim
     | some _ => pure (left, own)
     | none => do
       let (space, isMixed) ← spaceOf colors.length image
-      pure (("ColorSpace", space) :: left.filter (·.1 != "Decode"), if isMixed then unmixed own else own)
+      pure (("ColorSpace", space) :: left.filter (·.1 != "Decode"), if isMixed then unmixed image colors else own)
   let left ← match get Gen.Image.SMaskInData with
     | some (.integer 0) | none => pure left
     | some (.integer kind) => do

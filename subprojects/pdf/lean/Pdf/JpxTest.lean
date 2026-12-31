@@ -78,6 +78,22 @@ def spaces_of_the_data : Bool :=
 
 #guard spaces_of_the_data
 
+/-- spec 070 FR7: luminance with two differences of color is the same color with any number of bits (T.800, I.5.3.3). The middle, 0 and the most of 4 bits are 119, 0 and
+255 of 255: red is 119 + 1.402 · 127, green 119 + 0.34413 · 128 - 0.71414 · 127 = 72.35, and blue 119 - 1.772 · 128. A difference of nothing is 128 of 255, which is
+32,896 with 16 bits. -/
+def luminance_has_any_number_of_bits : Bool :=
+  let of (bits : Nat) (y cb cr : Int) :=
+    let one (value : Int) : List Int := List.replicate 8 value
+    let own := { component with bits }
+    let data := stream [own, own, own] [one y, one cb, one cr] fun plan => { plan with quantization := { plan.quantization with steps := .none #[30, 31, 31, 31] } }
+    read [] (file (header 3 18 (some (bits, false))) [] data)
+  let all (color : List Nat) : List (List Nat) := List.replicate 8 color
+  shows (of 8 127 0 255) 8 (all [255, 80, 0]) (isName "rgb") && shows (of 4 7 0 15) 8 (all [255, 72, 0]) (isName "rgb")
+    && shows (of 2 1 0 3) 8 (all [255, 38, 0]) (isName "rgb") && shows (of 1 1 0 1) 8 (all [255, 208, 28]) (isName "rgb")
+    && shows (of 8 77 128 128) 8 (all [77, 77, 77]) (isName "rgb") && shows (of 16 5000 32896 32896) 16 (all [5000, 5000, 5000]) (isName "rgb")
+
+#guard luminance_has_any_number_of_bits
+
 /-- spec 070 FR7: a file of JPX has the space with the highest precedence, and the least value of its approximation among several, and in one of JP2 the first one
 counts. A space of JPX that is not built yet stops by its number. -/
 def the_best_space_counts : Bool :=

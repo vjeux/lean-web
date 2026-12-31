@@ -271,7 +271,7 @@ issue_#418 reader
 # Tables without a caption, or that are read with their clause
 table_42 Pdf.Gen.arithmeticOperators, Pdf.Gen.relationalOperators, Pdf.Gen.conditionalOperators, Pdf.Gen.stackOperators
 table_7.10.5.2/1 Pdf.Gen.arithmeticOperators, Pdf.Gen.relationalOperators, Pdf.Gen.conditionalOperators, Pdf.Gen.stackOperators
-table_8.6.8/1 Pdf.Machine.setColor, Pdf.Machine.setState, Pdf.Machine.isUncolored
+table_8.6.8/1 Pdf.Machine.setColor, Pdf.Machine.setState, Pdf.Machine.step, Pdf.Machine.isUncolored
 table_8.6.8/2 Pdf.GraphicsState.colorKeys, Pdf.GraphicsState.apply
 table_8.7.4.5.5/1 Pdf.Shading.MeshData.freeForm, Pdf.Shading.MeshData.edge_flags_of_figure
 table_8.7.4.5.6/1 Pdf.Shading.MeshData.lattice

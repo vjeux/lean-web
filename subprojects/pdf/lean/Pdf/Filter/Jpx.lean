@@ -16,7 +16,8 @@ def depths : List Nat := [1, 2, 4, 8, 16]
 
 /-- How many bits the samples get, which is left to whoever decodes them (table 87, 0xfa6ffa7a). The components can have 1 to 38 bits, and each its own
 number of them (0x9fd89139). A value stays exactly what part of the largest one it was where its bits divide these, and else it is the nearest one. -/
-def depthFor (all : List Nat) : Nat := (depths.find? fun depth => all.all fun bits => bits ≠ 0 && depth % bits = 0).getD 16
+def depthFor (all : List Nat) (least : Nat := 1) : Nat :=
+  (depths.find? fun depth => least ≤ depth && all.all fun bits => bits ≠ 0 && depth % bits = 0).getD 16
 
 /-- A value out of `2 ^ bits` as one out of `2 ^ depth`. -/
 def scaled (bits depth value : Nat) : Nat := (2 * value * (2 ^ depth - 1) + (2 ^ bits - 1)) / (2 * (2 ^ bits - 1))
@@ -54,11 +55,11 @@ structure Plain where
   data : ByteArray
 deriving Inhabited
 
-/-- Some channels as the samples of an image. An index into a table keeps its number. -/
-def plain (image : Jpeg2000.Image) (channels : List ChannelPlane) (areIndices : Bool := false) : Plain :=
+/-- Some channels as the samples of an image, each of `least` bits or more. An index into a table keeps its number. -/
+def plain (image : Jpeg2000.Image) (channels : List ChannelPlane) (areIndices : Bool := false) (least : Nat := 1) : Plain :=
   let (width, height) := (image.width, image.height)
   let bitsOf (own : ChannelPlane) : Nat := own.plane.component.bits
-  let bits := if areIndices then (depths.find? fun depth => channels.all fun own => bitsOf own ≤ depth).getD 16 else depthFor (channels.map bitsOf)
+  let bits := if areIndices then (depths.find? fun depth => channels.all fun own => bitsOf own ≤ depth).getD 16 else depthFor (channels.map bitsOf) least
   let own := channels.toArray
   { width, height, components := channels.length, bits
     data := packed width height channels.length bits fun x y c =>
