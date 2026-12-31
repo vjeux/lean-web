@@ -53,7 +53,7 @@ F.10 extendedGenericHints HintItem decimal:number size prose
 F.11 embeddedFileHeader HintItem decimal:number size prose
 F.12 embeddedFileEntry HintItem decimal:number size prose
 C.1 architecturalLimits Worded said:words prose
-C.1/1 limits open
+C.1-1 limits open
 H.1 minimalExample example
 H.2 textExample example
 H.3 graphicsExample example
@@ -80,11 +80,11 @@ H.7 updateExample4 example
 111 type3Operators Operator forms:operands name prose
 352 markedContentOperators Operator forms:operands name prose
 A.1 contentOperators ContentOperator name list:postScript prose refers
-B.2/1 arithmeticOperators FunctionOperator words:operands name words:results prose headless
-B.3/1 relationalOperators FunctionOperator words:operands name words:results prose headless
-B.4/1 conditionalOperators FunctionOperator words:operands name words:results prose headless
-B.5/1 stackOperators FunctionOperator words:operands name words:results prose headless
-7.10.5.2/1 functionOperators open
+B.2-1 arithmeticOperators FunctionOperator words:operands name words:results prose headless
+B.3-1 relationalOperators FunctionOperator words:operands name words:results prose headless
+B.4-1 conditionalOperators FunctionOperator words:operands name words:results prose headless
+B.5-1 stackOperators FunctionOperator words:operands name words:results prose headless
+7.10.5.2-1 functionOperators open
 
 [Graphics]
 51 deviceIndependentParameters Parameter said:words kinds prose
@@ -115,15 +115,15 @@ B.5/1 stackOperators FunctionOperator words:operands name words:results prose he
 141 pageGroupVariables Named sign:name prose
 143 softMaskRestrictions Named name prose
 146 overprinting open
-7.10.3/1 functionPictures example
-8.6.8/1 colorOperatorsNotUsed open
-8.6.8/2 colorParametersNotUsed open
-8.7.4.5.5/1 latticeEdges open
-8.7.4.5.6/1 latticeTriangles open
-8.7.4.5.7/1 coonsPatchFirst open
-8.7.4.5.7/2 coonsPatchNext open
-8.7.4.5.8/1 tensorPatchPoints open
-8.7.4.5.8/2 tensorPatchOrder open
+7.10.3-1 functionPictures example
+8.6.8-1 colorOperatorsNotUsed open
+8.6.8-2 colorParametersNotUsed open
+8.7.4.5.5-1 latticeEdges open
+8.7.4.5.6-1 latticeTriangles open
+8.7.4.5.7-1 coonsPatchFirst open
+8.7.4.5.7-2 coonsPatchNext open
+8.7.4.5.8-1 tensorPatchPoints open
+8.7.4.5.8-2 tensorPatchOrder open
 
 [Fonts]
 102 textStateParameters Named sign:name prose

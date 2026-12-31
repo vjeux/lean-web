@@ -12,7 +12,7 @@ use crate::words::{Word, print, words};
 /// A table with all of its parts, for one that goes on over several pages is several in the file.
 #[derive(Clone, Debug, Default)]
 pub struct Table {
-    /// `29` or `D.2`. One without a caption is named by its clause, as `B.2/1` for the first of B.2.
+    /// `29` or `D.2`. One without a caption is named by its clause, as `B.2-1` for the first of B.2.
     pub number: String,
     pub caption: String,
     /// The clause that it is in: `7.7.2`.
@@ -278,7 +278,7 @@ pub fn read(tagged: &Tagged, remarks: &Remarks) -> Result<Whole> {
     for table in found.iter_mut().filter(|table| table.number.is_empty() && table.page > 0) {
         let count = count.entry(table.clause.clone()).or_default();
         *count += 1;
-        table.number = format!("{}/{count}", table.clause);
+        table.number = format!("{}-{count}", table.clause);
     }
     found.sort_by_key(|table| order(&table.number));
     Ok(whole)

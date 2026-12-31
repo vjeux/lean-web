@@ -1,9 +1,9 @@
-//! `pdf-tables coverage --input iso32000-2=<directory> …`: the units of ISO 32000-2, a line of JSON for each (spec 004 FR25): its tables, its
-//! clauses that have paragraphs of their own, the pages of corrections behind it, and the remarks that put something into it.
+//! `pdf-tables coverage --input iso32000-2=<directory> …`: the units of ISO 32000-2, a line of JSON for each (spec 004 FR25): each sentence of its clauses, of its tables
+//! and of the pages of corrections behind it (`placed`), its tables, its figures, and the remarks that put something into it.
 //!
-//! A table is there as terms, but for its sentences, and a few wait to be read with their clauses. A sentence that binds is done when a
-//! comment of the library has its number, `0x1a2b3c4d`, for its words are not to be here (spec 003 FR14), and a figure when one has its name,
-//! `Figure 5`. A clause that asks for nothing by its words, a figure and a sentence can have a mark instead (`marks.rs`).
+//! A table is there as terms, but for its sentences, and a few wait to be read with their clauses. A sentence is done when a comment of the library has its number,
+//! `0x1a2b3c4d`, for its words are not to be here (spec 003 FR14), and a figure when one has its name, `Figure 5`. Both can have a mark instead (`marks.rs`), and that of a
+//! clause or a table is for its sentences in which no word binds. What a generated module has of a sentence is only where it stands, which accounts for nothing.
 //!
 //! A comment says no more than that the Lean beside it does what the sentence asks for: a second agent reads the two (`units::beside`), and `readings.txt` keeps that by the number of the sentence. What a
 //! generated module cites is read with its generator.
@@ -13,6 +13,7 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Context as _, Result, ensure};
 use units::beside::{Accounted, Beside};
+use units::marked::is_only_a_number;
 use units::marks::{Readings, SECOND, SECOND_OF_NOTHING};
 use units::sentences::{Binding, Form as Prose, Passage};
 use units::{Kind, Unit, lean};
@@ -55,67 +56,92 @@ pub fn print_units(arguments: &[String]) -> Result<()> {
     Ok(())
 }
 
-/// The sentences of a clause and of those below it that ask for something and that nobody cites, for whoever writes what they say; those of the
-/// whole text for `all`, and with `every` all other sentences too.
+/// A sentence that counts, where it stands.
+pub struct Placed {
+    /// The name of its unit: `7.5.4/3`, `table 29/2`.
+    pub unit: String,
+    /// The clause or the page of corrections that it stands in, or that its table does.
+    pub clause: String,
+    /// The entry of the table that it is about.
+    pub entry: Option<String>,
+    pub words: Vec<Word>,
+}
+
+impl Placed {
+    /// The clause or the table that it is a sentence of, whose mark can account for it.
+    pub fn whole(&self) -> &str {
+        self.unit.rsplit_once('/').map_or(&self.unit, |(whole, _)| whole)
+    }
+}
+
+/// All sentences that count, in the order of the text and behind them those of the tables: what is in front of clause 1 is about the text and not about PDF, and
+/// notes, examples and code are beside it (`is_beside`). What a table says as a term is no sentence any more, and the number of an item is none, though it has a place.
+pub fn placed(text: &Text) -> Result<Vec<Placed>> {
+    let mut found = Vec::new();
+    let mut add = |unit: &str, clause: &str, all: Vec<(Option<String>, Vec<Word>)>| {
+        let own = (1..).zip(all).filter(|(_, (_, words))| !is_only_a_number(&print(words)));
+        found.extend(own.map(|(at, (entry, words))| {
+            let (unit, clause) = (format!("{unit}/{at}"), clause.to_string());
+            Placed { unit, clause, entry, words }
+        }));
+    };
+    for section in counted(text) {
+        let own = section.paragraphs.iter().filter(|own| own.form != Form::Figure && !is_beside(own));
+        let of = |paragraph: &Paragraph| {
+            let words = words(&paragraph.letters);
+            sentences(&words).into_iter().map(|one| (None, one.to_vec())).collect::<Vec<_>>()
+        };
+        add(&name_of(section), &name_of(section), own.flat_map(of).collect());
+    }
+    for (table, entries) in text.of_entries()? {
+        let own = entries
+            .iter()
+            .flat_map(|entry| entry.prose.iter().map(|sentence| (Some(entry.key.clone()), sentence.clone())));
+        let own = own.chain(below(table).into_iter().map(|sentence| (None, sentence)));
+        add(&format!("table {}", table.number), &table.clause, own.collect());
+    }
+    for (form, rows) in text.of_rows()? {
+        let table = text.whole.tables.iter().find(|table| table.number == form.number);
+        let clause = table.map(|table| table.clause.clone()).unwrap_or_default();
+        let own = rows.iter().flat_map(|row| row.prose.iter().map(|sentence| (None, sentence.clone())));
+        add(&format!("table {}", form.number), &clause, own.collect());
+    }
+    Ok(found)
+}
+
+/// The clauses and the pages of corrections that count, each with the names of its figures, in the order of the text.
+pub fn clauses(text: &Text) -> Vec<(String, Vec<String>)> {
+    let figures = |section: &Section| {
+        section.paragraphs.iter().filter_map(|own| figure(&words(&own.letters))).collect::<Vec<_>>()
+    };
+    counted(text).map(|section| (name_of(section), figures(section))).collect()
+}
+
+/// The clauses and the pages of corrections that count.
+fn counted(text: &Text) -> impl Iterator<Item = &Section> {
+    let of_pdf = |section: &&Section| !section.clause.is_empty() && !section.clause.starts_with("0.");
+    text.whole.sections.iter().filter(of_pdf).chain(&text.whole.corrections)
+}
+
+/// The sentences of a clause, of those below it and of their tables that nobody accounts for, each with its place and its number, for whoever writes what they say or
+/// marks them; those of the whole text for `all`, and with `every` all others too.
 pub fn show_open(text: &Text, clause: &str) -> Result<()> {
     let cited = Cited::read()?;
     let marked = Marked::read(text)?;
-    let is_below = |own: &str| ["all", "every"].contains(&clause) || is_below(own, clause);
-    let is_open = |sentence: &[Word]| {
-        clause == "every" || binds(sentence).is_some() && !cited.has(sentence) && !marked.has(&said(sentence))
+    let is_asked = |own: &Placed| ["all", "every"].contains(&clause) || is_below(&own.clause, clause);
+    let is_open = |own: &Placed| {
+        let (waits, _) = cited.state(own, &marked);
+        clause == "every" || waits.is_some_and(|waits| ![SECOND, SECOND_OF_NOTHING].contains(&waits))
     };
-    let sections = text.whole.sections.iter().chain(&text.whole.corrections);
-    for section in sections.filter(|section| is_below(&section.clause) || is_below(&name_of(section))) {
-        let paragraphs = section.paragraphs.iter();
-        let paragraphs = paragraphs.filter(|own| own.form != Form::Figure && !is_beside(own));
-        for words in paragraphs.map(|paragraph| words(&paragraph.letters)) {
-            for sentence in sentences(&words).into_iter().filter(|sentence| is_open(sentence)) {
-                println!("{} {} {}", name_of(section), said(sentence), print(sentence));
-            }
+    let mut clause = String::new();
+    for own in placed(text)?.iter().filter(|own| is_asked(own) && is_open(own)) {
+        if clause != own.clause {
+            clause.clone_from(&own.clause);
+            let section = text.whole.sections.iter().find(|section| section.clause == clause);
+            println!("== {}", section.map_or(clause.clone(), |section| print(&words(&section.title))));
         }
-    }
-    let entries = text.of_entries()?;
-    let entries = entries.iter().filter(|(table, _)| is_below(&table.clause));
-    for (table, entries) in entries {
-        for (entry, sentence) in
-            entries.iter().flat_map(|entry| entry.prose.iter().map(move |one| (entry, one)))
-        {
-            if is_open(sentence) {
-                println!("table {}, {} {} {}", table.number, entry.key, said(sentence), print(sentence));
-            }
-        }
-    }
-    for (form, rows) in text.of_rows()? {
-        let table =
-            text.whole.tables.iter().find(|table| table.number == form.number && is_below(&table.clause));
-        for sentence in table.iter().flat_map(|_| &rows).flat_map(|row| &row.prose).filter(|one| is_open(one))
-        {
-            println!("table {} {} {}", form.number, said(sentence), print(sentence));
-        }
-    }
-    Ok(())
-}
-
-/// The clauses that wait for somebody to look at them, each with its number and all of its paragraphs, and the names of the figures that
-/// nobody names, for whoever writes `marks.txt`. With `is_all`, every clause with what it says.
-pub fn show_unseen(text: &Text, is_all: bool) -> Result<()> {
-    let cited = Cited::read()?;
-    let marked = Marked::read(text)?;
-    let of_pdf = |section: &&Section| !section.clause.is_empty() && !section.clause.starts_with("0.");
-    for section in text.whole.sections.iter().filter(of_pdf).chain(&text.whole.corrections) {
-        let unit = of_a_section(name_of(section), section, &cited, &Marked::default());
-        let is_unseen = unit.is_some_and(|unit| unit.waits.iter().any(|what| what == PROSE));
-        let title = print(&words(&section.title));
-        let is_unseen = is_all || is_unseen && !marked.has(&name_of(section));
-        if is_unseen {
-            println!("== {title}");
-        }
-        for paragraph in section.paragraphs.iter().filter(|paragraph| paragraph.form != Form::Figure) {
-            let words = words(&paragraph.letters);
-            if is_unseen {
-                println!("{}{}", if is_beside(paragraph) { "  (beside) " } else { "" }, print(&words));
-            }
-        }
+        let entry = own.entry.as_ref().map_or(String::new(), |entry| format!("[{entry}] "));
+        println!("{} {} {entry}{}", own.unit, said(&own.words), print(&own.words));
     }
     Ok(())
 }
@@ -158,12 +184,13 @@ pub fn places(text: &Text) -> Result<BTreeMap<String, BTreeSet<String>>> {
         let clause = clause_of(form.number);
         rows.iter().flat_map(|row| &row.prose).for_each(|sentence| add(said(sentence), &clause));
     }
+    placed(text)?.iter().for_each(|own| add(said(&own.words), &own.unit.replace(' ', "_")));
     Ok(found)
 }
 
-/// Whether a clause is another one or stands below it.
+/// Whether a clause is another one or stands below it, and so is a sentence of it or of a table.
 pub fn is_below(clause: &str, above: &str) -> bool {
-    clause.strip_prefix(above).is_some_and(|rest| rest.is_empty() || rest.starts_with('.'))
+    clause.strip_prefix(above).is_some_and(|rest| rest.is_empty() || rest.starts_with(['.', '/']))
 }
 
 /// All that a mark can stand for, by its name, with its words: a clause, a figure, and a sentence by its number.
@@ -186,6 +213,11 @@ pub fn marked_things(text: &Text) -> Result<BTreeMap<String, String>> {
                 found.insert(said(sentence), print(sentence));
             }
         }
+    }
+    // A table by its sentences, and one that waits for its clauses by its rows.
+    for own in placed(text)?.iter().filter(|own| own.unit.starts_with("table ")) {
+        let said: &mut String = found.entry(own.whole().to_string()).or_default();
+        *said += &format!("{}\n", print(&own.words));
     }
     let forms = rows::forms()?;
     for form in forms.iter().filter(|form| form.is_open) {
@@ -283,20 +315,22 @@ impl Cited {
         }
     }
 
-    fn has(&self, sentence: &[Word]) -> bool {
-        self.sentences.contains_key(&number(sentence))
-    }
-
-    /// What the sentences that bind and that nobody cites are waiting for; and those that a comment cites or that have a mark for a second reader, if nobody has read that.
-    fn open(&self, all: &[Vec<Word>], marked: &Marked) -> BTreeSet<&'static str> {
-        let of = |sentence: &Vec<Word>| -> Option<&'static str> {
-            let (waits, name) = (binds(sentence)?, said(sentence));
-            match self.sentences.get(&number(sentence)).filter(|_| !marked.has(&name)) {
-                Some(by) => (!self.is_read(&name, &print(sentence), by)).then_some(SECOND),
-                None => marked.waits(&name, waits).filter(|_| marked.has(&name) || !self.has(sentence)),
+    /// What a sentence waits for, and why it needs nothing, where a mark says so. Its own mark goes before the comments that name it, and these before the mark of its whole
+    /// clause or table, which is only for the sentences in which no word binds.
+    fn state(&self, own: &Placed, marked: &Marked) -> (Option<&'static str>, Option<&'static str>) {
+        let (name, binding) = (said(&own.words), binds(&own.words));
+        if marked.has(&name) {
+            return (marked.waits(&name, PROSE), marked.nothing(&name));
+        }
+        if let Some(by) = self.sentences.get(&number(&own.words)) {
+            return ((!self.is_read(&name, &print(&own.words), by)).then_some(SECOND), None);
+        }
+        match binding {
+            None if marked.has(own.whole()) => {
+                (marked.waits(own.whole(), PROSE), marked.nothing(own.whole()))
             }
-        };
-        all.iter().filter_map(of).collect()
+            _ => (Some(binding.unwrap_or(PROSE)), None),
+        }
     }
 
     /// The same for a figure.
@@ -352,28 +386,26 @@ fn units(text: &Text, cited: &Cited, marked: &Marked) -> Result<Vec<Unit>> {
     for table in text.whole.tables.iter().filter(|table| !table.number.is_empty()) {
         let name = format!("table {}", table.number);
         let number = table.number.as_str();
-        let (waits, refers) = if let Some(entries) = of_entries.get(number) {
-            let all = entries.iter().flat_map(|entry| entry.prose.clone()).chain(below(table));
-            let refers = entries.iter().flat_map(|entry| entry.refers.clone()).collect();
-            (cited.open(&all.collect::<Vec<_>>(), marked), refers)
-        } else if let Some(rows) = of_rows.get(number) {
-            let all: Vec<Vec<Word>> = rows.iter().flat_map(|row| row.prose.clone()).collect();
-            (cited.open(&all, marked), rows.iter().flat_map(|row| row.refers.clone()).collect())
-        } else if is_open(number) {
-            (marked.waits(&name, TABLE).into_iter().collect(), Vec::new())
+        let waits = marked.waits(&name, TABLE).filter(|_| is_open(number)).into_iter().collect();
+        let refers: Vec<Reference> = if let Some(entries) = of_entries.get(number) {
+            entries.iter().flat_map(|entry| entry.refers.clone()).collect()
         } else {
-            (BTreeSet::new(), Vec::new())
+            of_rows.get(number).into_iter().flatten().flat_map(|row| row.refers.clone()).collect()
         };
         // Its rows are there as terms, unless it is one that waits for its clauses.
         let nothing = marked.nothing(&name).filter(|_| is_open(number));
         found.push(unit(name.clone(), Kind::Table, &waits, uses(&refers, &name), nothing));
     }
-    // What is in front of clause 1 is about the text and not about PDF, and so is what has no number.
-    let of_pdf = |clause: &str| !clause.is_empty() && !clause.starts_with("0.");
-    let sections = text.whole.sections.iter().filter(|section| of_pdf(&section.clause));
-    found.extend(sections.filter_map(|section| of_a_section(name_of(section), section, cited, marked)));
-    let corrections = text.whole.corrections.iter();
-    found.extend(corrections.filter_map(|section| of_a_section(name_of(section), section, cited, marked)));
+    // A page of corrections can have another version of one, and that counts then.
+    let figures = counted(text).flat_map(|section| figures(section, cited, marked));
+    let figures: BTreeMap<String, Unit> = figures.map(|unit| (unit.unit.clone(), unit)).collect();
+    found.extend(figures.into_values());
+    found.extend(placed(text)?.iter().map(|own| {
+        let (waits, nothing) = cited.state(own, marked);
+        let kind = if binds(&own.words).is_some() { Kind::Requirement } else { Kind::Prose };
+        let uses = uses(&references(&own.words), &own.clause);
+        unit(own.unit.clone(), kind, &waits.into_iter().collect(), uses, nothing)
+    }));
     let remark = |object: &u32, kind, waits: &BTreeSet<&str>| {
         let name = format!("remark {object}");
         let nothing = marked.nothing(&name);
@@ -388,7 +420,10 @@ fn units(text: &Text, cited: &Cited, marked: &Marked) -> Result<Vec<Unit>> {
     let grammars = text.remarks.grammars.iter();
     found.extend(grammars.map(|(object, _)| remark(object, Kind::Production, &BTreeSet::new())));
     let clauses: BTreeSet<&str> = text.whole.sections.iter().map(|section| section.clause.as_str()).collect();
-    let names: BTreeSet<String> = found.iter().map(|unit| unit.unit.clone()).collect();
+    // A clause is there by its sentences.
+    let whole = |name: &String| name.rsplit_once('/').map(|(whole, _)| whole.to_string());
+    let mut names: BTreeSet<String> = found.iter().map(|unit| unit.unit.clone()).collect();
+    names.extend(names.iter().filter_map(whole).collect::<Vec<_>>());
     for unit in &mut found {
         // A clause that has no paragraph of its own is no unit, and one that is not there is a slip of the text.
         unit.uses.retain(|name| names.contains(name) || !clauses.contains(name.as_str()));
@@ -412,45 +447,17 @@ fn uses(refers: &[Reference], own: &str) -> BTreeSet<String> {
     refers.iter().map(name).filter(|name| name != own).collect()
 }
 
-/// The unit of what stands below a heading; none where nothing does.
-fn of_a_section(name: String, section: &Section, cited: &Cited, marked: &Marked) -> Option<Unit> {
-    let of = |paragraph: &Paragraph| {
-        let words = words(&paragraph.letters);
-        sentences(&words).into_iter().map(<[Word]>::to_vec).collect::<Vec<_>>()
-    };
+/// The figures of what stands below a heading, by their captions, each a unit by itself.
+fn figures(section: &Section, cited: &Cited, marked: &Marked) -> Vec<Unit> {
     let prose = section.paragraphs.iter().filter(|paragraph| paragraph.form != Form::Figure);
-    let all: Vec<Vec<Word>> = prose.clone().filter(|paragraph| !is_beside(paragraph)).flat_map(of).collect();
-    let figures = prose.map(|paragraph| words(&paragraph.letters));
-    let figures: Vec<(String, String)> =
-        figures.filter_map(|words| Some((figure(&words)?, print(&words)))).collect();
-    if all.is_empty() && figures.is_empty() {
-        return None;
-    }
-    let mut waits = cited.open(&all, marked);
-    waits.extend(figures.iter().filter_map(|(figure, words)| cited.waits_for(figure, words, marked)));
-    let is_binding = all.iter().any(|sentence| binds(sentence).is_some());
-    let is_cited = all.iter().any(|sentence| cited.has(sentence));
-    if !is_binding && !is_cited {
-        waits = match marked.waits(&name, PROSE) {
-            // Its figures are parts of what somebody has looked at.
-            Some(second @ (SECOND | SECOND_OF_NOTHING)) => BTreeSet::from([second]),
-            Some(other) => BTreeSet::from([other]),
-            None => waits,
-        };
-    }
-    // One in which something binds asks for nothing when all of that and its figures are said to.
-    let nothing = if is_binding {
-        let asks = all.iter().filter(|sentence| binds(sentence).is_some()).map(|sentence| said(sentence));
-        let figures = figures.into_iter().map(|(figure, _)| figure);
-        let why: Option<Vec<_>> = asks.chain(figures).map(|thing| marked.nothing(&thing)).collect();
-        why.and_then(|why| why.first().copied())
-    } else {
-        marked.nothing(&name)
+    let of = |paragraph: &Paragraph| {
+        let all = words(&paragraph.letters);
+        let name = figure(&all)?;
+        let waits = cited.waits_for(&name, &print(&all), marked).into_iter().collect();
+        let uses = uses(&references(&all), &name);
+        Some(unit(name.clone(), Kind::Structure, &waits, uses, marked.nothing(&name)))
     };
-    let refers: Vec<Reference> = all.iter().flat_map(|sentence| references(sentence)).collect();
-    let kind = if is_binding { Kind::Requirement } else { Kind::Prose };
-    let uses = uses(&refers, &name);
-    Some(unit(name, kind, &waits, uses, nothing.filter(|_| !is_cited)))
+    prose.filter_map(of).collect()
 }
 
 /// `Figure 5 — …`: the name of a figure, of the paragraph that is its caption.
@@ -486,25 +493,42 @@ mod tests {
         Paragraph { letters: letters(text), form: Form::Text }
     }
 
+    fn one(text: &str) -> Placed {
+        Placed { unit: "7.1/1".into(), clause: "7.1".into(), entry: None, words: words(&letters(text)) }
+    }
+
     /// spec 004 FR25: a sentence is done when a comment has its number, and a figure when one has its name.
     #[test]
     fn sentences_are_cited_by_numbers() {
-        let sentence = words(&letters("A key shall have a name."));
-        let other = words(&letters("A key has a name."));
+        let [sentence, other] = ["A key shall have a name.", "A key has a name."].map(one);
         let mut cited = Cited::default();
         let comment =
-            format!("Table 9, `Ab` ({:#010x}, 0x12, 0x1234567g), as in Figure 5.", number(&sentence));
+            format!("Table 9, `Ab` ({:#010x}, 0x12, 0x1234567g), as in Figure 5.", number(&sentence.words));
         cited.add(&comment, "lean/Pdf/A.lean:1");
         assert_eq!((cited.sentences.len(), cited.figures.len()), (1, 1));
         let none = Marked::default();
-        let both = [sentence.clone(), other.clone()];
-        assert_eq!(cited.open(&both, &none), BTreeSet::from([SECOND]));
-        let must = BTreeSet::from(["a sentence that says what must be"]);
-        assert_eq!(Cited::default().open(&both, &none), must);
-        // What a generated module cites is read with its generator.
+        assert_eq!(cited.state(&sentence, &none), (Some(SECOND), None));
+        assert_eq!(cited.state(&other, &none), (Some(PROSE), None));
+        let must = "a sentence that says what must be";
+        assert_eq!(Cited::default().state(&sentence, &none), (Some(must), None));
+        // Where a generated module has a sentence says nothing of what it asks for.
         let mut made = Cited::default();
         made.add(&comment, "lean/Pdf/Gen/A.lean:1");
-        assert!(made.open(&both, &none).is_empty());
+        assert!(made.state(&sentence, &none).0.is_none());
+    }
+
+    /// spec 004 FR25: the mark of a clause is for its sentences in which no word binds, and that of a sentence goes before it.
+    #[test]
+    fn a_clause_is_marked_with_its_sentences() {
+        let [sentence, other] = ["A key shall have a name.", "A key has a name."].map(one);
+        let none = Cited::default();
+        let of_clause = Marked::of("7.1 reader\n", &["7.1"]);
+        let explains = Some("it explains, and asks for nothing");
+        assert_eq!(none.state(&other, &of_clause), (None, explains));
+        assert_eq!(none.state(&sentence, &of_clause).0, Some("a sentence that says what must be"));
+        assert_eq!(none.state(&other, &Marked::of("7.1 reader\n", &[])).0, Some(SECOND_OF_NOTHING));
+        let own = format!("7.1 reader\n{} Pdf.Object\n", said(&other.words));
+        assert_eq!(none.state(&other, &Marked::of(&own, &["7.1"])), (Some(SECOND), None));
     }
 
     /// spec 006 FR15, spec 004 FR25: a second agent reads a sentence that a comment names beside the Lean there, and again when that is another one.
@@ -512,48 +536,34 @@ mod tests {
     fn what_comments_name_is_read_too() {
         let root = std::env::temp_dir().join(format!("lean-web-pdf-beside-{}", std::process::id()));
         std::fs::create_dir_all(&root).unwrap();
-        let sentence = words(&letters("A key shall have a name."));
-        let module = format!("/-- A name ({:#010x}). -/\ndef name := 1\n", number(&sentence));
+        let sentence = one("A key shall have a name.");
+        let module = format!("/-- A name ({:#010x}). -/\ndef name := 1\n", number(&sentence.words));
         let of = |module: &str, readings: &Readings| {
             std::fs::write(root.join("A.lean"), module).unwrap();
             let mut cited =
                 Cited { beside: Beside::of(&root), readings: readings.clone(), ..Cited::default() };
             cited.add(module.lines().next().unwrap(), "A.lean:1");
-            cited.open(std::slice::from_ref(&sentence), &Marked::default())
+            cited.state(&sentence, &Marked::default()).0
         };
         let mut read = Readings::default();
-        assert_eq!(of(&module, &read), BTreeSet::from([SECOND]));
-        let number = Beside::of(&root).number_with(&print(&sentence), ["A.lean:1"]).unwrap();
-        read.add(&said(&sentence), number, "media");
-        assert!(of(&module, &read).is_empty());
-        assert_eq!(of(&module.replace("name := 1", "name := 2"), &read), BTreeSet::from([SECOND]));
+        assert_eq!(of(&module, &read), Some(SECOND));
+        let number = Beside::of(&root).number_with(&print(&sentence.words), ["A.lean:1"]).unwrap();
+        read.add(&said(&sentence.words), number, "media");
+        assert_eq!(of(&module, &read), None);
+        assert_eq!(of(&module.replace("name := 1", "name := 2"), &read), Some(SECOND));
         std::fs::remove_dir_all(&root).unwrap();
     }
 
-    /// spec 004 FR25: a clause waits for its sentences that bind and for its figures, one without either for somebody to look at it, and
-    /// notes, examples and code are none of it.
+    /// spec 004 FR25: notes, examples, captions and code are no part of what a clause says.
     #[test]
-    fn a_clause_waits_for_what_it_asks() {
-        let of = |texts: &[&str], cited: &Cited| {
-            let paragraphs = texts.iter().map(|text| paragraph(text)).collect();
-            let section = Section { paragraphs, ..Section::default() };
-            let unit = of_a_section("7.1".into(), &section, cited, &Marked::default());
-            unit.map(|unit| format!("{:?}: {}; {}", unit.kind, unit.waits.join(", "), unit.uses.join(", ")))
-        };
-        let none = Cited::default();
-        let binding = "A key shall have a name (see 7.2, \"Names\", and Table 3).";
-        assert_eq!(
-            of(&[binding, "NOTE It should be short.", "Figure 2 — A key"], &none).as_deref(),
-            Some("Requirement: a figure, a sentence that says what must be; 7.2, table 3")
-        );
-        let mut cited = Cited::default();
-        cited.add(&format!("Figure 2, {:#010x}", number(&words(&letters(binding)))), "lean/Pdf/A.lean:1");
-        assert_eq!(
-            of(&[binding, "Figure 2 — A key"], &cited).as_deref(),
-            Some("Requirement: a second reader; 7.2, table 3")
-        );
-        assert_eq!(of(&["A key has a name."], &none).as_deref(), Some("Prose: somebody to look at it; "));
-        assert_eq!(of(&["NOTE It should be short."], &none), None);
-        assert_eq!(of(&["NOTE7 It should be short."], &none), None);
+    fn notes_are_beside_a_clause() {
+        let texts = [
+            "NOTE It should be short.",
+            "NOTE7 It should be short.",
+            "EXAMPLE It is short.",
+            "Figure 2 — A key",
+        ];
+        assert!(texts.iter().all(|text| is_beside(&paragraph(text))));
+        assert!(!is_beside(&paragraph("A key has a name.")));
     }
 }

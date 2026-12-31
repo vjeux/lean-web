@@ -252,7 +252,7 @@ def contentOperators : List ContentOperator := [
   { name := "'", postScript := [], refers := [.table "107"], prose := [0x948b71f4] },
   { name := "\"", postScript := [], refers := [.table "107"], prose := [0xadf78d72] }]
 
-/-- Table B.2/1. -/
+/-- Table B.2-1. -/
 def arithmeticOperators : List FunctionOperator := [
   { operands := ["num1", "num2"], name := "add", results := ["sum"], prose := [0x8415a3d4] },
   { operands := ["num1", "num2"], name := "sub", results := ["difference"], prose := [0xf5ac6868] },
@@ -276,7 +276,7 @@ def arithmeticOperators : List FunctionOperator := [
   { operands := ["num"], name := "cvi", results := ["int"], prose := [0xee32bd7d] },
   { operands := ["num"], name := "cvr", results := ["real"], prose := [0x41e45ddf] }]
 
-/-- Table B.3/1. -/
+/-- Table B.3-1. -/
 def relationalOperators : List FunctionOperator := [
   { operands := ["any1", "any2"], name := "eq", results := ["bool"], prose := [0x1ba060f0] },
   { operands := ["any1", "any2"], name := "ne", results := ["bool"], prose := [0x95ce4552] },
@@ -292,12 +292,12 @@ def relationalOperators : List FunctionOperator := [
   { operands := [], name := "true", results := ["true"], prose := [0xdf2ed85e] },
   { operands := [], name := "false", results := ["false"], prose := [0x970ad55e] }]
 
-/-- Table B.4/1. -/
+/-- Table B.4-1. -/
 def conditionalOperators : List FunctionOperator := [
   { operands := ["bool", "{", "expr", "}"], name := "if", results := [], prose := [0xea2bcd76] },
   { operands := ["bool", "{", "expr1", "}", "{", "expr2", "}"], name := "ifelse", results := [], prose := [0xa4f84c93] }]
 
-/-- Table B.5/1. -/
+/-- Table B.5-1. -/
 def stackOperators : List FunctionOperator := [
   { operands := ["any"], name := "pop", results := [], prose := [0xbf713183] },
   { operands := ["any1", "any2"], name := "exch", results := ["any2", "any1"], prose := [0xb7e75648] },

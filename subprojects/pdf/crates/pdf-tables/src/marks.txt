@@ -1,63 +1,201 @@
-# What makes true here what ISO 32000-2 says without asking for it, what its figures show, and sentences whose Lean has no place for their
-# numbers: a line for each clause, figure (`Figure_12`) or sentence (`0x1a2b3c4d`), and its mark (`marks.rs` has what there is). `pdf-tables read
-# marks <name>` prints it with its words, from the copy of whoever has the text, and with the Lean that it names.
-
-# What comes before clause 7
+# What makes true here what ISO 32000-2 says, where no comment of the library names it: a line for each clause or table (for its sentences in which no word binds), sentence,
+# figure or correction, with a number for the words of a sentence, and its mark (`marks.rs` has what there is). `pdf-tables read marks <name>` prints it with its words, from
+# the copy of whoever has the text, and with the Lean that it names; `pdf-tables mark <file>` writes this file.
 2 reader
+
+# 4
+4.1/3 689c4a11 reader
+4.2/12 c15bf08f reader
+4.2/13 63d6864f reader
 5 reader
+
+# 6
 6.1 reader
 6.3.1 reader
 
-# Clause 7
+# 7
 7.1 head
+Figure_1 reader
 7.2.1 Pdf.tokenAt, Pdf.objects, Pdf.characters
 7.3.1 Pdf.Object
 7.3.2 Pdf.Object.ofRegular?
+7.3.7/24 d1ffccff out it is for whoever writes a file, and a reader takes any
+7.4.7/10 51492d47 out it is for whoever writes a file, and a reader takes any
+7.4.9/11 ed2f6479 out it is for whoever writes a file, and a reader takes any
+7.4.9/13 e637331b out it is for whoever writes a file, and a reader takes any
+7.4.9/23 364df0a4 reader
+7.4.9/36 3a7c2944 out it is for whoever writes a file, and a reader takes any
+7.4.9/44 82655294 out it is for whoever writes a file, and a reader takes any
+7.4.9/46 2f929b70 out it is for whoever writes a file, and a reader takes any
+Figure_2 Pdf.lastSection, Pdf.File.read
+Figure_3 Pdf.sectionsFrom
+7.5.8.4/18 f383f060 out it is for whoever writes a file, and a reader takes any
 7.6.1 head
 7.6.4.3.1 Pdf.Handler.fileKey, Pdf.Handler.as6
+7.6.6/18 2ee69a7a out it is for whoever writes a file, and a reader takes any
+7.6.7/5 77fc0cf7 out it is for whoever writes a file, and a reader takes any
+7.6.7/7 84108176 out it is for whoever writes a file, and a reader takes any
+7.6.7/8 84ce15b2 out it is for whoever writes a file, and a reader takes any
+7.6.7/9 1871100e out it is for whoever writes a file, and a reader takes any
 7.7.1 Pdf.File.catalog, Pdf.File.pages
+Figure_5 Pdf.Gen.Catalog
+7.7.3.2/1 7ac02871 head
+7.7.3.2/2 5f1f4133 out it says what others may consider
+Figure_6 Pdf.Page.get, Pdf.Place.ancestors
 7.7.4 Pdf.Gen.NameDictionary
 7.8.1 head
+7.8.3/10 2b1e7013 out it is for whoever writes a file, and a reader takes any
+7.8.3/11 2c738404 out it is for whoever writes a file, and a reader takes any
+7.8.3/13 26c236fc out it is for whoever writes a file, and a reader takes any
 7.9.1 Pdf.Kind, Pdf.characters
+Figure_7 Pdf.Kind, Pdf.characters
+7.9.6/6 81456b9c out it is for whoever writes a file, and a reader takes any
+7.9.6/7 5f38e2e7 out it is for whoever writes a file, and a reader takes any
+Figure_8 Pdf.Function.interpolate, Pdf.FunctionTest.decode_of_figure
 7.12.2 Pdf.Gen.Extensions, Pdf.File.extensions
 7.12.3 Pdf.Gen.DeveloperExtensions, Pdf.File.extensions
 
-# Clause 8
+# 8
 8.3.1 head
 8.3.2.2 reader
+Figure_10 reader
+Figure_11 Pdf.Page.toDevice, Pdf.Page.box_is_at_the_origin
 8.3.2.5 reader
+Figure_12 Pdf.Machine.renderingMatrix, Pdf.Matrix.concatenated, Pdf.Context.paintOf
+8.4.1/5 4f2653bf out it is for whoever writes a file, and a reader takes any
 8.4.3.1 head
 8.4.4 Pdf.Gen.graphicsStateOperators, Pdf.Gen.colorOperators, Pdf.Gen.textStateOperators
 8.5.3.3.2 Raster.winding, Raster.FillRule.fills
+Figure_18 Raster.winding, Raster.FillRule.fills
 8.5.3.3.3 Raster.FillRule.fills
+Figure_19 Raster.FillRule.fills
+8.6.1/11 835d4060 out it is for whoever writes a file, and a reader takes any
+8.6.1/17 2c7cb8f5 out it says what others may consider
+Figure_20 Pdf.Gen.colorSpaces, Pdf.Gen.colorOperators, Pdf.ColorSpace.resolved, Pdf.ColorSpace.named
+Figure_21 Pdf.Device.convert, Pdf.transferFor, Pdf.Halftone.isWhite
+Figure_22 Pdf.rgbOfCmyk, Pdf.cmykOfRgb
+Figure_23 reader
+Figure_26 Pdf.ColorSpace.light?, Pdf.ColorSpace.ranges
+Figure_27 reader
+8.6.5.5/8 ddc02329 head
+8.6.5.5/11 45780b3a out it is for whoever writes a file, and a reader takes any
+8.6.5.5/28 79c97add head
+8.6.5.5/29 6635f55a head
+8.6.5.6/13 2f07d591 out it is for whoever writes a file, and a reader takes any
+Figure_28 reader
 8.6.6.1 Pdf.Gen.colorSpaces
+8.6.6.3/25 80388735 out it is for whoever writes a file, and a reader takes any
+8.6.6.5/20 d37a82d8 out it is for whoever writes a file, and a reader takes any
+Figure_29 Pdf.ColorSpace.resolved, Pdf.InkContext.apart
+Figure_30 Pdf.ColorSpace.resolved, Pdf.InkContext.apart
+8.7.3.1/22 386b6a5c out it is for whoever writes a file, and a reader takes any
+Figure_31 Pdf.Layer.cellMarks, Pdf.Pattern.cellsIn
+Figure_32 Pdf.Layer.cellMarks, Pdf.Context.paintOf
+8.7.4.2 Pdf.Machine.step, Pdf.Gen.shadingOperators
 8.7.4.5.1 Pdf.Gen.Shading
+Figure_33 Pdf.Shading.axialPlace?, Pdf.Shading.parameter?, Pdf.Shading.background
+Figure_34 Pdf.Shading.radialParameter?, Pdf.Shading.circlesThrough
+Figure_35 Pdf.Shading.radialParameter?, Pdf.Shading.background
+Figure_36 Pdf.Shading.radialParameter?, Pdf.Shading.parameter?
+Figure_37 reader
+Figure_42 Pdf.Shading.coons, Pdf.Patch.at
+Figure_44 Pdf.Patch.valuesOf?
 8.8.1 Pdf.Gen.Image, Pdf.Gen.FormXObject, Pdf.Gen.xobjectOperators
+Figure_48 reader
+Figure_49 Pdf.Samples.at'
+Figure_50 Pdf.Image.sampleAt?
+8.9.5.3 Pdf.Image.interpolates
+8.9.7/3 dd88732e out it is for whoever writes a file, and a reader takes any
+8.9.7/21 c54b8a30 out it is for whoever writes a file, and a reader takes any
+8.10.1/11 dea3bf4d out it is for whoever writes a file, and a reader takes any
+8.10.1/19 3bdccc7c out it is for whoever writes a file, and a reader takes any
+8.10.1/20 f76516a9 out it is for whoever writes a file, and a reader takes any
 8.10.4.2 choice
 8.11.1 head
+8.11.2.2/6 1868071f out it is for whoever writes a file, and a reader takes any
+8.11.3.2/7 cfbb7ef1 out it is for whoever writes a file, and a reader takes any
+8.11.3.2/8 cb247096 out it is for whoever writes a file, and a reader takes any
+8.11.3.2/9 11cfc93d out it is for whoever writes a file, and a reader takes any
+8.11.3.2/16 895a3f81 out it is for whoever writes a file, and a reader takes any
+Figure_51 Pdf.Machine.markOf
+Figure_52 Pdf.Machine.markOf
+Figure_53 Pdf.Machine.endText
+Figure_54 Pdf.Font.glyphBox?, Pdf.Machine.advance
+Figure_56 Pdf.Machine.advance
+Figure_57 Pdf.Machine.advance
+Figure_58 Pdf.Machine.advance, Pdf.Machine.renderingMatrix
+Figure_59 Pdf.Machine.nextLine, Pdf.Machine.next_line_with_leading
+Figure_60 Pdf.Machine.renderingMatrix
+Figure_61 Pdf.Machine.adjusted
 
-# Clause 9
+# 9
 9.6.2.1 Pdf.Gen.Type1Font
+9.6.2.2 Pdf.Gen.standardFonts, Pdf.Font.isStandard
+9.6.3/7 fd396949 out it is for whoever writes a file, and a reader takes any
+9.6.3/8 a75a26b7 out it is for whoever writes a file, and a reader takes any
+9.6.3/9 4138ba87 out it is for whoever writes a file, and a reader takes any
+Figure_62 Pdf.Machine.paintGlyphs
+9.6.5.4/8 12268c40 out it is for whoever writes a file, and a reader takes any
+9.6.5.4/9 ef3ec4fb out it is for whoever writes a file, and a reader takes any
+9.6.5.4/10 d4307cf2 out it is for whoever writes a file, and a reader takes any
+9.6.5.4/11 447b72b8 out it is for whoever writes a file, and a reader takes any
+9.6.5.4/12 520a0dc7 out it is for whoever writes a file, and a reader takes any
+9.6.5.4/13 ca5a7852 out it is for whoever writes a file, and a reader takes any
+9.6.5.4/14 d2130153 out it is for whoever writes a file, and a reader takes any
+9.7.4.2/3 37fac968 out it is for whoever writes a file, and a reader takes any
 9.7.6.1 Pdf.Gen.Type0Font
+9.7.6.2/2 1fcecb2d head
+Figure_63 Pdf.Gen.fontFlags
 9.8.3.1 Pdf.Gen.CidFontDescriptor
+9.8.3.3/7 6232ef88 out it is for whoever writes a file, and a reader takes any
+9.9.1/3 d2f2d13c out it is for whoever writes a file, and a reader takes any
+9.9.1/6 3d119533 out it is for whoever writes a file, and a reader takes any
+9.9.1/20 ffed2519 head
+9.9.1/26 57285e6c head
+9.9.1/29 4f0a24da out it is for whoever writes a file, and a reader takes any
 
-# Clauses 10 and 11
+# 10
 10.1 head
 10.4.1 head
+10.5/21 2f2959c4 out it is for whoever writes a file, and a reader takes any
+Figure_64 reader
+Figure_65 Pdf.Halftone.thresholdAt?
+Figure_69 choice
+Figure_70 Pdf.Render.strokeTouches, Pdf.Look.adjusted
 10.8.1 reader
 10.8.2 reader
+
+# 11
 11.1 head
+11.2/9 1b8f5586 reader
+Figure_71 Pdf.composite
 11.3.1 head
 11.3.5.1 Pdf.Gen.separableBlendModes, Pdf.Gen.nonSeparableBlendModes
+Figure_72 Pdf.BlendMode.blend
+Figure_73 Pdf.BlendMode.blend
+11.3.8 Pdf.basicColor, Pdf.union, Pdf.resultShape, Pdf.resultOpacity, Pdf.result_alpha
+Figure_74 Pdf.composite, Pdf.Pile.add
+11.4.7/18 f0636049 out it is for whoever writes a file, and a reader takes any
+11.4.8 Pdf.composite, Pdf.Pile.add, Pdf.Pile.result, Pdf.add_is_basic
 11.5.1 head
 11.6.1 head
 11.7.1 head
+11.7.2/10 87c74ec2 out it is for whoever writes a file, and a reader takes any
+11.7.2/17 42c0b2fc out it is for whoever writes a file, and a reader takes any
+Figure_75 Pdf.overprinting, Pdf.overprinted
 
-# Clause 12
+# 12
 12.3.1 head
 12.4.1 head
+Figure_76 Pdf.Page.presentation, Pdf.Transition.duration
+Figure_77 Pdf.Annotation.window?
+Figure_78 Pdf.Annotation.unscaled, Pdf.Annotation.corner_stays
 12.5.6.1 Pdf.Gen.annotationTypes
 12.5.6.5 Pdf.Gen.LinkAnnotation
+Figure_79 Pdf.Annotation.drawnMarks, Pdf.Annotation.ending
+Figure_83 Pdf.Annotation.drawnMarks
+12.5.6.9 Pdf.Gen.PolygonPolylineAnnotation, Pdf.Annotation.drawnMarks
+Figure_84 Pdf.Annotation.quadrilaterals, Pdf.Annotation.drawnMarks
 12.5.6.11 Pdf.Gen.CaretAnnotation
 12.5.6.19 Pdf.Gen.WidgetAnnotation, Pdf.Gen.AppearanceCharacteristics, Pdf.Gen.Field
 12.5.6.20 Pdf.Gen.PrinterMarkAnnotation
@@ -74,309 +212,20 @@
 12.7.1 head
 12.7.5.1 Pdf.Gen.Field
 12.7.6.1 Pdf.Gen.SubmitFormAction, Pdf.Gen.ResetFormAction, Pdf.Gen.ImportDataAction
+Figure_85 Pdf.Fdf.read
 12.7.9 Pdf.Gen.PrintFieldAttributes
 12.8.3.4.1 reader
 12.8.4.1 head
 12.8.5.1 head
+Figure_86 Pdf.Signature.validationData, Pdf.Signature.verify
+12.9.2 Pdf.NumberFormat.text, Pdf.NumberFormat.last
 12.10.1 head
 12.10.2 Pdf.Gen.GeospatialMeasure
 
-# Clause 13
+# 13
 13.1 head
 13.2.4.1 Pdf.Gen.MediaClip
 13.2.7.1 head
-13.6.7.3.6 Pdf.Gen.CommentNote3D
-13.6.7.4 Pdf.Gen.ProjectionExternalData
-13.7.1 head
-13.7.2.2.3 Pdf.Gen.RichMediaDeactivation
-13.7.2.3.1 Pdf.Gen.RichMediaContent
-13.7.2.3.4 Pdf.Gen.RichMediaInstance
-13.7.2.3.6.1 Pdf.Gen.ViewParameters
-
-# Clause 14
-14.1 head
-14.7.4.1 reader
-14.7.7 reader
-14.8.2.1 head
-14.8.3.1 reader
-14.8.4.4 Pdf.Gen.groupingStructureTypes
-14.8.4.5 Pdf.Gen.blockStructureTypes
-14.8.4.6 Pdf.Gen.subBlockStructureTypes
-14.8.4.7.1 Pdf.Gen.structureRelations, Pdf.Structure.canHave
-14.8.4.7.2 Pdf.Gen.inlineStructureTypes, Pdf.Gen.structureRelations
-14.8.4.7.3 Pdf.Gen.rubyStructureTypes
-14.8.4.8.1 head
-14.8.4.8.4 Pdf.Gen.captionStructureTypes
-14.8.4.8.7 Pdf.Gen.artifactStructureTypes
-14.8.5.4.2 Pdf.Gen.LayoutAttributes
-14.8.5.4.4 Pdf.Gen.InlineLayoutAttributes
-14.8.5.6 Pdf.Gen.PrintFieldAttributes, Pdf.Structure.mayOwn, Pdf.Structure.Tree.printedField?
-14.8.5.7 Pdf.Gen.TableAttributes, Pdf.Structure.mayOwn, Pdf.Structure.Tree.cells
-14.8.5.8 Pdf.Gen.ArtifactAttributes, Pdf.Structure.mayOwn, Pdf.Structure.Tree.artifact
-14.9.1 head
-14.10.4.1 Pdf.Gen.ContentSet
-14.11.1 head
-14.12.1 reader
-14.12.4.1 Pdf.Gen.DocumentPartRoot, Pdf.Gen.DocumentPart
-14.13.3 Pdf.Gen.Catalog.AF
-14.13.4 Pdf.Gen.Page.AF
-
-# Annexes
-A.1 Pdf.Gen.contentOperators
-A.2 Pdf.Gen.contentOperators
-B.1 Pdf.Calculator.operator?, Pdf.Gen.arithmeticOperators
-C.2 Pdf.Limits
-C.3 reader
-C.4 choice
-D.3 Pdf.Gen.pdfDocEncoding
-F.2 reader
-G.1 reader
-G.6 reader
-H.1 reader
-H.5 reader
-H.6 reader
-H.7.1 reader
-H.7.2 reader
-H.7.3 reader
-H.7.4 reader
-H.8.1 reader
-H.8.2 reader
-H.8.3 reader
-H.8.4 reader
-I.3 reader
-J.1 head
-J.4.1 reader
-N.1 reader
-O.1 head
-O.2.1 Pdf.Gen.fragmentIdentifiers
-
-# The pages of corrections behind the text: what they change is in the tables, the grammars and the clauses that they name.
-issue_#300_and_issue_#327 Pdf.Gen.integerObject, Pdf.Gen.realObject
-issue_#261 reader
-issue_#410 Pdf.Gen.CertificateSeedValue
-issue_#334 Pdf.Gen.markedContentTags
-issue_#374 Pdf.Gen.AssociatedFiles
-issue_#475 Pdf.Gen.publicKeyPermissions
-issue_#284 Pdf.Gen.RichMediaAnnotation
-issue_#419 reader
-issue_#415 reader
-issue_#418 reader
-
-# Sentences, by their numbers. Those that a comment of the library names have no line here.
-
-# Clause 7, what is not beside its Lean
-0xd1ffccff out it is for whoever writes a file, and a reader takes any
-0xf383f060 out it is for whoever writes a file, and a reader takes any
-0x2ee69a7a out it is for whoever writes a file, and a reader takes any
-0x77fc0cf7 out it is for whoever writes a file, and a reader takes any
-0x84108176 out it is for whoever writes a file, and a reader takes any
-0x84ce15b2 out it is for whoever writes a file, and a reader takes any
-0x1871100e out it is for whoever writes a file, and a reader takes any
-0x2b1e7013 out it is for whoever writes a file, and a reader takes any
-0x2c738404 out it is for whoever writes a file, and a reader takes any
-0x26c236fc out it is for whoever writes a file, and a reader takes any
-0x81456b9c out it is for whoever writes a file, and a reader takes any
-0x5f38e2e7 out it is for whoever writes a file, and a reader takes any
-0x51492d47 out it is for whoever writes a file, and a reader takes any
-0x3a7c2944 out it is for whoever writes a file, and a reader takes any
-0x82655294 out it is for whoever writes a file, and a reader takes any
-0x7ac02871 head
-0x5f1f4133 out it says what others may consider
-
-# The filter for JPEG 2000 (7.4.9)
-0xe637331b out it is for whoever writes a file, and a reader takes any
-0xed2f6479 out it is for whoever writes a file, and a reader takes any
-0x2f929b70 out it is for whoever writes a file, and a reader takes any
-0x364df0a4 reader
-
-# Clause 8
-0x4f2653bf out it is for whoever writes a file, and a reader takes any
-0x835d4060 out it is for whoever writes a file, and a reader takes any
-0x45780b3a out it is for whoever writes a file, and a reader takes any
-0x2f07d591 out it is for whoever writes a file, and a reader takes any
-0x80388735 out it is for whoever writes a file, and a reader takes any
-0xd37a82d8 out it is for whoever writes a file, and a reader takes any
-0x386b6a5c out it is for whoever writes a file, and a reader takes any
-0xdd88732e out it is for whoever writes a file, and a reader takes any
-0xc54b8a30 out it is for whoever writes a file, and a reader takes any
-0xdea3bf4d out it is for whoever writes a file, and a reader takes any
-0x3bdccc7c out it is for whoever writes a file, and a reader takes any
-0xf76516a9 out it is for whoever writes a file, and a reader takes any
-0x1868071f out it is for whoever writes a file, and a reader takes any
-0xcfbb7ef1 out it is for whoever writes a file, and a reader takes any
-0xcb247096 out it is for whoever writes a file, and a reader takes any
-0x11cfc93d out it is for whoever writes a file, and a reader takes any
-0x895a3f81 out it is for whoever writes a file, and a reader takes any
-0x2c7cb8f5 out it says what others may consider
-0xddc02329 head
-0x79c97add head
-0x6635f55a head
-
-# Clause 9
-0xfd396949 out it is for whoever writes a file, and a reader takes any
-0xa75a26b7 out it is for whoever writes a file, and a reader takes any
-0x4138ba87 out it is for whoever writes a file, and a reader takes any
-0x12268c40 out it is for whoever writes a file, and a reader takes any
-0xef3ec4fb out it is for whoever writes a file, and a reader takes any
-0xd4307cf2 out it is for whoever writes a file, and a reader takes any
-0x447b72b8 out it is for whoever writes a file, and a reader takes any
-0x520a0dc7 out it is for whoever writes a file, and a reader takes any
-0xca5a7852 out it is for whoever writes a file, and a reader takes any
-0xd2130153 out it is for whoever writes a file, and a reader takes any
-0x37fac968 out it is for whoever writes a file, and a reader takes any
-0x6232ef88 out it is for whoever writes a file, and a reader takes any
-0xd2f2d13c out it is for whoever writes a file, and a reader takes any
-0x3d119533 out it is for whoever writes a file, and a reader takes any
-0x4f0a24da out it is for whoever writes a file, and a reader takes any
-0x37fe3482 out it is for whoever writes a file, and a reader takes any
-0x69ce2e0b out it is for whoever writes a file, and a reader takes any
-0x7bada34e out it is for whoever writes a file, and a reader takes any
-0xf7040224 out it is for whoever writes a file, and a reader takes any
-0x31fc93fb out it is for whoever writes a file, and a reader takes any
-0x830b4a3d out it is for whoever writes a file, and a reader takes any
-0x355f148b out it is for whoever writes a file, and a reader takes any
-0xdb7fe296 out it is for whoever writes a file, and a reader takes any
-0x21b075c3 out it is for whoever writes a file, and a reader takes any
-0x1fcecb2d head
-0xffed2519 head
-0x57285e6c head
-
-# Clauses 10 and 11
-0x2f2959c4 out it is for whoever writes a file, and a reader takes any
-0xf0636049 out it is for whoever writes a file, and a reader takes any
-0x87c74ec2 out it is for whoever writes a file, and a reader takes any
-0x42c0b2fc out it is for whoever writes a file, and a reader takes any
-0x1afc7450 out it is for whoever writes a file, and a reader takes any
-0x1b8f5586 reader
-
-# What comes before clause 7, clauses 13 and 14 and the annexes
-0xe42a89cd reader
-0xf271e35f reader
-0xaa3beff4 reader
-0x689c4a11 reader
-0xc15bf08f reader
-0x63d6864f reader
-0x43eebd37 reader
-0x1000a15b out it says what others may consider
-0xfeb5aedd reader
-0xc6223f22 reader
-0xe7ad5696 out it is for whoever writes a file, and a reader takes any
-0x9d256ce8 out it is for whoever writes a file, and a reader takes any
-0xe15e165f out it is for whoever writes a file, and a reader takes any
-0x59f65273 reader
-0xe3d136f4 reader
-0xeacac7ce reader
-0x3afd1433 reader
-
-# Tables without a caption, or that are read with their clause
-table_42 Pdf.Gen.arithmeticOperators, Pdf.Gen.relationalOperators, Pdf.Gen.conditionalOperators, Pdf.Gen.stackOperators
-table_7.10.5.2/1 Pdf.Gen.arithmeticOperators, Pdf.Gen.relationalOperators, Pdf.Gen.conditionalOperators, Pdf.Gen.stackOperators
-table_8.6.8/1 Pdf.Machine.setColor, Pdf.Machine.setState, Pdf.Machine.step, Pdf.Machine.isUncolored
-table_8.6.8/2 Pdf.GraphicsState.colorKeys, Pdf.GraphicsState.apply
-table_8.7.4.5.5/1 Pdf.Shading.MeshData.freeForm, Pdf.Shading.MeshData.edge_flags_of_figure
-table_8.7.4.5.6/1 Pdf.Shading.MeshData.lattice
-table_84 Pdf.Shading.MeshData.patches
-table_8.7.4.5.7/1 Pdf.Shading.MeshData.patches
-table_8.7.4.5.7/2 Pdf.Shading.MeshData.patches
-table_8.7.4.5.8/1 Pdf.Patch, Pdf.Shading.MeshData.order
-table_8.7.4.5.8/2 Pdf.Shading.MeshData.order, Pdf.Gen.tensorPatchData
-table_146 Pdf.overprinted, Pdf.Inking
-table_260 Pdf.SignatureFormat, Pdf.SignatureFormat.digests, Pdf.SignatureFormat.keys, Pdf.SignatureFormat.deprecated?
-table_C.1/1 Pdf.Limits
-
-# Corrections that say something in no table, by the numbers of their objects
-remark_1278 Pdf.partsAt
-remark_1288 Pdf.tableAt
-remark_1452 Pdf.Class.all, Pdf.Calculator.programAt
-remark_1892 Pdf.File.withCompressed, Pdf.File.compressed
-remark_4014 Pdf.OpenPair, Pdf.Machine.setState, Pdf.Level.after
-remark_4134 Pdf.Machine.paintGlyphs, Pdf.Limits
-remark_4852 Pdf.navigate
-remark_4856 Pdf.navigate
-remark_5423 Pdf.File.baseUri?, Pdf.Action.uriAt
-remark_7505 Pdf.Structure.Tree.headers
-remark_7902 Pdf.Structure.runsOf, Pdf.Structure.instead?
-remark_11657 Pdf.Machine.alternate?
-remark_14706 Pdf.Model.Scene.read?, Pdf.Model.View.read
-
-# What clauses say that ask for nothing by their words
-8.7.4.2 Pdf.Machine.step, Pdf.Gen.shadingOperators
-8.9.5.3 Pdf.Image.interpolates
-9.6.2.2 Pdf.Gen.standardFonts, Pdf.Font.isStandard
-11.3.8 Pdf.basicColor, Pdf.union, Pdf.resultShape, Pdf.resultOpacity, Pdf.result_alpha
-11.4.8 Pdf.composite, Pdf.Pile.add, Pdf.Pile.result, Pdf.add_is_basic
-12.5.6.9 Pdf.Gen.PolygonPolylineAnnotation, Pdf.Annotation.drawnMarks
-12.9.2 Pdf.NumberFormat.text, Pdf.NumberFormat.last
-14.8.2.5.2 Pdf.Structure.Tree.objectsInOrder, Pdf.Structure.Element.items, Pdf.Structure.Element.itemsOf, Pdf.Annotation.visited
-14.8.4.8.3 Pdf.Structure.Tree.headers, Pdf.Structure.Tree.scope
-D.2 Pdf.Gen.latinCharacters, Pdf.Font.nameIn?
-M Pdf.Gen.onlyInOlderNamespace, Pdf.Gen.onlyInNewerNamespace, Pdf.Structure.isStandard
-P Pdf.Mixing.below, Pdf.Mixing.standsFor, Pdf.Render.pageAt
-Q.4 Pdf.Page.isTransparent
-
-# Figures
-Figure_1 reader
-Figure_2 Pdf.lastSection, Pdf.File.read
-Figure_3 Pdf.sectionsFrom
-Figure_5 Pdf.Gen.Catalog
-Figure_6 Pdf.Page.get, Pdf.Place.ancestors
-Figure_7 Pdf.Kind, Pdf.characters
-Figure_8 Pdf.Function.interpolate, Pdf.FunctionTest.decode_of_figure
-Figure_10 reader
-Figure_11 Pdf.Page.toDevice, Pdf.Page.box_is_at_the_origin
-Figure_12 Pdf.Machine.renderingMatrix, Pdf.Matrix.concatenated, Pdf.Context.paintOf
-Figure_18 Raster.winding, Raster.FillRule.fills
-Figure_19 Raster.FillRule.fills
-Figure_20 Pdf.Gen.colorSpaces, Pdf.Gen.colorOperators, Pdf.ColorSpace.resolved, Pdf.ColorSpace.named
-Figure_21 Pdf.Device.convert, Pdf.transferFor, Pdf.Halftone.isWhite
-Figure_22 Pdf.rgbOfCmyk, Pdf.cmykOfRgb
-Figure_23 reader
-Figure_26 Pdf.ColorSpace.light?, Pdf.ColorSpace.ranges
-Figure_27 reader
-Figure_28 reader
-Figure_29 Pdf.ColorSpace.resolved, Pdf.InkContext.apart
-Figure_30 Pdf.ColorSpace.resolved, Pdf.InkContext.apart
-Figure_31 Pdf.Layer.cellMarks, Pdf.Pattern.cellsIn
-Figure_32 Pdf.Layer.cellMarks, Pdf.Context.paintOf
-Figure_33 Pdf.Shading.axialPlace?, Pdf.Shading.parameter?, Pdf.Shading.background
-Figure_34 Pdf.Shading.radialParameter?, Pdf.Shading.circlesThrough
-Figure_35 Pdf.Shading.radialParameter?, Pdf.Shading.background
-Figure_36 Pdf.Shading.radialParameter?, Pdf.Shading.parameter?
-Figure_37 reader
-Figure_42 Pdf.Shading.coons, Pdf.Patch.at
-Figure_44 Pdf.Patch.valuesOf?
-Figure_48 reader
-Figure_49 Pdf.Samples.at'
-Figure_50 Pdf.Image.sampleAt?
-Figure_51 Pdf.Machine.markOf
-Figure_52 Pdf.Machine.markOf
-Figure_53 Pdf.Machine.endText
-Figure_54 Pdf.Font.glyphBox?, Pdf.Machine.advance
-Figure_56 Pdf.Machine.advance
-Figure_57 Pdf.Machine.advance
-Figure_58 Pdf.Machine.advance, Pdf.Machine.renderingMatrix
-Figure_59 Pdf.Machine.nextLine, Pdf.Machine.next_line_with_leading
-Figure_60 Pdf.Machine.renderingMatrix
-Figure_61 Pdf.Machine.adjusted
-Figure_62 Pdf.Machine.paintGlyphs
-Figure_63 Pdf.Gen.fontFlags
-Figure_64 reader
-Figure_65 Pdf.Halftone.thresholdAt?
-Figure_69 choice
-Figure_70 Pdf.Render.strokeTouches, Pdf.Look.adjusted
-Figure_71 Pdf.composite
-Figure_72 Pdf.BlendMode.blend
-Figure_73 Pdf.BlendMode.blend
-Figure_74 Pdf.composite, Pdf.Pile.add
-Figure_75 Pdf.overprinting, Pdf.overprinted
-Figure_76 Pdf.Page.presentation, Pdf.Transition.duration
-Figure_77 Pdf.Annotation.window?
-Figure_78 Pdf.Annotation.unscaled, Pdf.Annotation.corner_stays
-Figure_79 Pdf.Annotation.drawnMarks, Pdf.Annotation.ending
-Figure_83 Pdf.Annotation.drawnMarks
-Figure_84 Pdf.Annotation.quadrilaterals, Pdf.Annotation.drawnMarks
-Figure_85 Pdf.Fdf.read
-Figure_86 Pdf.Signature.validationData, Pdf.Signature.verify
 Figure_87 Pdf.Model.Scene.read?
 Figure_88 Pdf.Model.Scene.read?
 Figure_89 Pdf.Model.Scene.read?, Pdf.Model.lifeOf
@@ -385,34 +234,193 @@ Figure_92 Pdf.Model.Projection.project?
 Figure_93 Pdf.Model.Projection.project?, Pdf.Model.side
 Figure_94 Pdf.Model.Scene.read?
 Figure_95 Pdf.Model.View.read
+13.6.4.7/17 43eebd37 reader
 Figure_100 Pdf.Model.nodesFor
 Figure_101 Pdf.Model.nodesFor
 Figure_102 Pdf.Model.commentState
 Figure_103 Pdf.Model.commentState
 Figure_104 Pdf.Model.commentState
+13.6.7.3.6 Pdf.Gen.CommentNote3D
+13.6.7.4 Pdf.Gen.ProjectionExternalData
+13.7.1 head
+13.7.2.2.3 Pdf.Gen.RichMediaDeactivation
+13.7.2.3.1 Pdf.Gen.RichMediaContent
+13.7.2.3.4 Pdf.Gen.RichMediaInstance
+13.7.2.3.6.1 Pdf.Gen.ViewParameters
+
+# 14
+14.1 head
+14.7.4.1 reader
+14.7.7 reader
+14.8.2.1 head
+14.8.2.5.2 Pdf.Structure.Tree.objectsInOrder, Pdf.Structure.Element.items, Pdf.Structure.Element.itemsOf, Pdf.Annotation.visited
+14.8.3.1 reader
+14.8.4.4 Pdf.Gen.groupingStructureTypes
+14.8.4.5 Pdf.Gen.blockStructureTypes
+14.8.4.6 Pdf.Gen.subBlockStructureTypes
+14.8.4.7.1 Pdf.Gen.structureRelations, Pdf.Structure.canHave
+14.8.4.7.2 Pdf.Gen.inlineStructureTypes, Pdf.Gen.structureRelations
+14.8.4.7.3 Pdf.Gen.rubyStructureTypes
+14.8.4.8.1 head
+14.8.4.8.3 Pdf.Structure.Tree.headers, Pdf.Structure.Tree.scope
+14.8.4.8.4 Pdf.Gen.captionStructureTypes
+14.8.4.8.7 Pdf.Gen.artifactStructureTypes
+14.8.5.4.2 Pdf.Gen.LayoutAttributes
+14.8.5.4.4 Pdf.Gen.InlineLayoutAttributes
+14.8.5.6 Pdf.Gen.PrintFieldAttributes, Pdf.Structure.mayOwn, Pdf.Structure.Tree.printedField?
+14.8.5.7 Pdf.Gen.TableAttributes, Pdf.Structure.mayOwn, Pdf.Structure.Tree.cells
+14.8.5.8 Pdf.Gen.ArtifactAttributes, Pdf.Structure.mayOwn, Pdf.Structure.Tree.artifact
+14.9.1 head
 Figure_114 Pdf.File.contentSets, Pdf.WebCapture.ContentSet
 Figure_115 Pdf.File.contentSets, Pdf.WebCapture.ContentSet
+14.10.4.1 Pdf.Gen.ContentSet
+14.11.1 head
 Figure_116 Pdf.Page.box?, Pdf.Production.PrinterMark
 Figure_117 reader
+14.12.1 reader
+14.12.4.1 Pdf.Gen.DocumentPartRoot, Pdf.Gen.DocumentPart
+14.13.3 Pdf.Gen.Catalog.AF
+14.13.4 Pdf.Gen.Page.AF
+
+# A
+A.1 Pdf.Gen.contentOperators
+A.2 Pdf.Gen.contentOperators
+
+# B
+B.1 Pdf.Calculator.operator?, Pdf.Gen.arithmeticOperators
+
+# C
+C.1/7 1000a15b out it says what others may consider
+C.2 Pdf.Limits
+C.3 reader
+C.4 choice
+
+# D
+D.2 Pdf.Gen.latinCharacters, Pdf.Font.nameIn?
+D.3 Pdf.Gen.pdfDocEncoding
+
+# F
+F.2 reader
+
+# G
+G.1 reader
+G.6 reader
+
+# H
+H.1 reader
+H.2/13 feb5aedd reader
+H.2/14 c6223f22 reader
+H.3/8 feb5aedd reader
+H.3/9 c6223f22 reader
+H.4/9 feb5aedd reader
+H.4/10 c6223f22 reader
 Figure_H.1 reader
+H.5 reader
 Figure_H.2 Pdf.File.pages
+H.6 reader
 Figure_H.3 Pdf.OutlineItem.counts_of_the_examples
 Figure_H.4 Pdf.OutlineItem.counts_of_the_examples
+H.7.1 reader
+H.7.2 reader
+H.7.3 reader
+H.7.4 reader
+H.7.5/2 e7ad5696 out it is for whoever writes a file, and a reader takes any
+H.8.1 reader
+H.8.2 reader
 Figure_H.5 reader
 Figure_H.6 reader
 Figure_H.7 reader
+H.8.3 reader
 Figure_H.8 reader
 Figure_H.9 reader
+H.8.4 reader
+
+# I
+I.3 reader
+
+# J
+J.1 head
 Figure_J.1 Pdf.Place.areEqual
 Figure_J.2 Pdf.Place.valuesToCompare?
 Figure_J.3 Pdf.Place.areEqual
+J.4.1 reader
+M Pdf.Gen.onlyInOlderNamespace, Pdf.Gen.onlyInNewerNamespace, Pdf.Structure.isStandard
+
+# N
+N.1 reader
+
+# O
+O.1 head
+O.2.1 Pdf.Gen.fragmentIdentifiers
+P Pdf.Mixing.below, Pdf.Mixing.standsFor, Pdf.Render.pageAt
 Figure_P.1 Pdf.Mixing.below, Pdf.Mixing.standsFor, Pdf.Render.pageAt
 
-# The corrections of links in a tagged document, and of the look of a table
-0x454509f8 out it is for whoever writes a file, and a reader takes any
-0x1ade3a20 out it is for whoever writes a file, and a reader takes any
-0xc7270f64 reader
-0x86358d03 reader
-issue_#156 Pdf.Gen.node3DSubtypes
-issue_#462 Pdf.Gen.ToUnicodeCMap
+# Q
+Q.4 Pdf.Page.isTransparent
+issue_#300_and_issue_#327 Pdf.Gen.integerObject, Pdf.Gen.realObject
+issue_#261 reader
 issue_#376 Pdf.Machine.advance, Pdf.Machine.renderingMatrix
+issue_#410 Pdf.Gen.CertificateSeedValue
+issue_#156 Pdf.Gen.node3DSubtypes
+issue_#334 Pdf.Gen.markedContentTags
+issue_#133/7 454509f8 out it is for whoever writes a file, and a reader takes any
+issue_#133/8 1ade3a20 out it is for whoever writes a file, and a reader takes any
+issue_#223_and_issue_#226/2 c7270f64 reader
+issue_#223_and_issue_#226/3 86358d03 reader
+issue_#374 Pdf.Gen.AssociatedFiles
+issue_#419 reader
+issue_#415 reader
+issue_#418 reader
+issue_#475 Pdf.Gen.publicKeyPermissions
+issue_#462 Pdf.Gen.ToUnicodeCMap
+issue_#284 Pdf.Gen.RichMediaAnnotation
+
+# Tables
+table_15/7 9d256ce8 out it is for whoever writes a file, and a reader takes any
+table_42 Pdf.Gen.arithmeticOperators, Pdf.Gen.relationalOperators, Pdf.Gen.conditionalOperators, Pdf.Gen.stackOperators
+table_43/35 e15e165f out it is for whoever writes a file, and a reader takes any
+table_84 Pdf.Shading.MeshData.patches
+table_114/7 37fe3482 out it is for whoever writes a file, and a reader takes any
+table_114/8 69ce2e0b out it is for whoever writes a file, and a reader takes any
+table_115/2 7bada34e out it is for whoever writes a file, and a reader takes any
+table_115/3 f7040224 out it is for whoever writes a file, and a reader takes any
+table_119/2 31fc93fb out it is for whoever writes a file, and a reader takes any
+table_119/3 830b4a3d out it is for whoever writes a file, and a reader takes any
+table_120/32 355f148b out it is for whoever writes a file, and a reader takes any
+table_125a/2 db7fe296 out it is for whoever writes a file, and a reader takes any
+table_125a/4 21b075c3 out it is for whoever writes a file, and a reader takes any
+table_128/12 1afc7450 out it is for whoever writes a file, and a reader takes any
+table_146 Pdf.overprinted, Pdf.Inking
+table_260 Pdf.SignatureFormat, Pdf.SignatureFormat.digests, Pdf.SignatureFormat.keys, Pdf.SignatureFormat.deprecated?
+table_7.10.5.2-1 Pdf.Gen.arithmeticOperators, Pdf.Gen.relationalOperators, Pdf.Gen.conditionalOperators, Pdf.Gen.stackOperators
+table_8.6.8-1 Pdf.Machine.setColor, Pdf.Machine.setState, Pdf.Machine.step, Pdf.Machine.isUncolored
+table_8.6.8-2 Pdf.GraphicsState.colorKeys, Pdf.GraphicsState.apply
+table_8.7.4.5.5-1 Pdf.Shading.MeshData.freeForm, Pdf.Shading.MeshData.edge_flags_of_figure
+table_8.7.4.5.6-1 Pdf.Shading.MeshData.lattice
+table_8.7.4.5.7-1 Pdf.Shading.MeshData.patches
+table_8.7.4.5.7-2 Pdf.Shading.MeshData.patches
+table_8.7.4.5.8-1 Pdf.Patch, Pdf.Shading.MeshData.order
+table_8.7.4.5.8-2 Pdf.Shading.MeshData.order, Pdf.Gen.tensorPatchData
+table_C.1/5 59f65273 reader
+table_C.1/7 e3d136f4 reader
+table_C.1/8 eacac7ce reader
+table_C.1/11 3afd1433 reader
+table_C.1-1 Pdf.Limits
+
+# What counts in neither
+0xaa3beff4 reader
+0xe42a89cd reader
+0xf271e35f reader
+remark_11657 Pdf.Machine.alternate?
+remark_1278 Pdf.partsAt
+remark_1288 Pdf.tableAt
+remark_1452 Pdf.Class.all, Pdf.Calculator.programAt
+remark_14706 Pdf.Model.Scene.read?, Pdf.Model.View.read
+remark_1892 Pdf.File.withCompressed, Pdf.File.compressed
+remark_4014 Pdf.OpenPair, Pdf.Machine.setState, Pdf.Level.after
+remark_4134 Pdf.Machine.paintGlyphs, Pdf.Limits
+remark_4852 Pdf.navigate
+remark_4856 Pdf.navigate
+remark_5423 Pdf.File.baseUri?, Pdf.Action.uriAt
+remark_7505 Pdf.Structure.Tree.headers
+remark_7902 Pdf.Structure.runsOf, Pdf.Structure.instead?

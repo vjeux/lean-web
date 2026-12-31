@@ -3,9 +3,10 @@
 //!
 //! - `gen` writes the modules from the text, `gen --check` compares them. Both print the numbers of what was read and of what was not.
 //! - `read table 29` and `read 7.3.2` show a table with all that is read of it, and a clause with the numbers of its sentences, for whoever
-//!   writes what they say; `read` lists the clauses, `read open 7.5` has the sentences of a clause and those below it that ask for something and
-//!   that no comment of the library names, and `read phrases` prints `phrases.txt` with the words that stand at its places. They print the text,
+//!   writes what they say; `read` lists the clauses, `read open 7.5` has the sentences of a clause, of those below it and of their tables that nobody
+//!   accounts for, each with its place, and `read phrases` prints `phrases.txt` with the words that stand at its places. They print the text,
 //!   which is for the eyes of whoever has it.
+//! - `mark <file>` puts marks into `marks.txt`, those of a file with lines such as `7.5.4/3-9 Pdf.Foo`.
 //! - `read waiting` says how many things of each clause wait for a second reader, `read waiting 7.5` prints those of a clause and of all below
 //!   it with their Lean, and `sign --by <lane> 7.5 --but <name> …` says that a lane has read them (`marks.rs`).
 //! - `places <file>` takes such a list with words, changed by whoever has the text, and prints it with places, as `phrases.txt` has to be.
@@ -88,8 +89,10 @@ fn run(arguments: &[&str]) -> Result<bool> {
             println!("{lane} has read {} marks", marks::sign(&Text::read()?, lane, starts)?);
             Ok(true)
         }
-        ["read", which @ ("unseen" | "all")] => {
-            coverage::show_unseen(&Text::read()?, *which == "all")?;
+
+        ["mark", file] => {
+            let given = std::fs::read_to_string(file).with_context(|| format!("reading {file}"))?;
+            println!("{} marks", marks::mark(&Text::read()?, &given)?);
             Ok(true)
         }
         ["read", clause] => {

@@ -320,7 +320,7 @@ fn tables_are_put_right() {
     let errata = errata.replace("[new paragraphs]\n", "[new paragraphs]\n3:2.2.1:6\n");
     let text = Text::of(pdf(&parts, &[]), &Names::small(), &errata, made).unwrap();
     let numbers: Vec<&str> = text.whole.tables.iter().map(|table| table.number.as_str()).collect();
-    assert_eq!(numbers, ["1", "2", "3", "7.4/1"]);
+    assert_eq!(numbers, ["1", "2", "3", "7.4-1"]);
     let rows = text.whole.tables[2].rows.iter().map(|row| row.iter().map(Cell::text).collect::<Vec<_>>());
     assert_eq!(
         rows.collect::<Vec<_>>(),

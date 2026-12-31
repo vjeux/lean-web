@@ -1,8 +1,9 @@
 //! What makes true here what a clause says that asks for nothing by its words, what a figure or a small table without a caption shows, and a
 //! sentence or a correction whose Lean is not beside its number (spec 070 FR3, spec 004 FR25).
 //!
-//! `marks.txt` has a line for each: the name of the unit, of the figure (`Figure 12`) or the number of the sentence, with `_` for a space, and its
-//! mark. The marks are those of the project (`units::marks`), of which this text needs these:
+//! `marks.txt` has a line for each: the name of the unit with `_` for a space, `7.1`, `Figure_12` or `7.5.4/3`, for a sentence the number of its words, and its mark, which
+//! `pdf-tables mark <file>` puts there. That of a clause or a table is for its sentences in which no word binds. The marks are those of the project (`units::marks`), of which
+//! this text needs these:
 //!
 //! | Mark | What it says |
 //! |---|---|
@@ -28,7 +29,8 @@ use units::marks::{
 };
 
 use crate::Text;
-use crate::coverage::{Cited, is_below, marked_things, places};
+use crate::coverage::{Cited, Placed, clauses, is_below, marked_things, placed, places};
+use crate::entries::said;
 
 /// Where the marks and the readings are, in the tree that is counted: its marks name its own Lean, and another commit has others.
 const DIRECTORY: &str = "subprojects/pdf/crates/pdf-tables/src";
@@ -36,6 +38,13 @@ const MARKS: &str = "marks.txt";
 
 /// The libraries whose Lean a mark can name.
 const LIBRARIES: [&str; 2] = ["subprojects/pdf/lean", "subprojects/raster/lean"];
+
+/// The words at the top of `marks.txt`.
+const HEAD_OF_MARKS: &str = "\
+# What makes true here what ISO 32000-2 says, where no comment of the library names it: a line for each clause or table (for its sentences in which no word binds), sentence,
+# figure or correction, with a number for the words of a sentence, and its mark (`marks.rs` has what there is). `pdf-tables read marks <name>` prints it with its words, from
+# the copy of whoever has the text, and with the Lean that it names; `pdf-tables mark <file>` writes this file.
+";
 
 /// The words at the top of `readings.txt`.
 const HEAD: &str = "\
@@ -51,7 +60,24 @@ fn name_of(thing: &str) -> String {
 
 /// Who has read what, a mark or the Lean beside the comments that name a sentence.
 pub fn readings() -> Result<Readings> {
-    Readings::at(&PathBuf::from(DIRECTORY))
+    let read = Readings::at(&PathBuf::from(DIRECTORY))?;
+    let mut own = Readings::default();
+    let all: Vec<&str> = read.names().collect();
+    for name in all {
+        if let Some(number) = read.number(name) {
+            own.add(&today(name), number, read.by(name, number).unwrap_or_default());
+        }
+    }
+    Ok(own)
+}
+
+/// What the files called a table without a caption before each sentence was a unit is `table_C.1-1` now, and was `table_C.1/1`. The landing check counts main by this reader, too:
+/// when that has the new names, this can go.
+fn today(name: &str) -> String {
+    match name.strip_prefix("table_").and_then(|rest| rest.split_once('/')) {
+        Some((clause, at)) => format!("table_{clause}-{at}"),
+        None => name.to_string(),
+    }
 }
 
 /// All that comments account for and that has no mark, each with its words: what a second agent reads beside the marks.
@@ -85,8 +111,15 @@ impl Whole {
         let things = marked_things(text)?.into_iter().map(|(name, words)| (name_of(&name), words)).collect();
         let path = Path::new(DIRECTORY).join(MARKS);
         let marks = std::fs::read_to_string(&path).with_context(|| format!("reading {}", path.display()))?;
-        let readings = Readings::at(&PathBuf::from(DIRECTORY))?;
-        let whole = Whole { marks: parse(&marks)?, things, lean, readings };
+        let readings = readings()?;
+        let (marks, places) = parse(&marks)?;
+        let whole = Whole { marks, things, lean, readings };
+        // A place is for whoever reads the file, and for the programs that know the units only by it.
+        let there: BTreeMap<String, String> =
+            placed(text)?.iter().map(|own| (name_of(&own.unit), said(&own.words))).collect();
+        let moved = places.iter().filter(|(place, name)| there.get(*place) != Some(name));
+        let moved: Vec<&String> = moved.map(|(place, _)| place).collect();
+        ensure!(moved.is_empty(), "other sentences stand now where marks.txt has these: {moved:?}");
         let known: BTreeSet<&String> = whole.things.keys().collect();
         let strangers: Vec<&String> = whole.marks.keys().filter(|name| !known.contains(name)).collect();
         ensure!(strangers.is_empty(), "marks.txt has what is not in the text: {strangers:?}");
@@ -172,6 +205,15 @@ impl Places {
 }
 
 impl Marked {
+    /// These marks, of which those with these names are read, as a test has them.
+    #[cfg(test)]
+    pub fn of(marks_: &str, read: &[&str]) -> Marked {
+        let (by_name, _) = parse(marks_).unwrap();
+        let why = |(name, mark): (&String, &String)| Some((name.clone(), nothing(&marks(mark).unwrap())?));
+        let nothing = by_name.iter().filter_map(why).collect();
+        Marked { read: read.iter().map(|name| name.to_string()).collect(), nothing, by_name }
+    }
+
     pub fn read(text: &Text) -> Result<Marked> {
         let whole = Whole::read(text)?;
         let (mut read, mut without) = (BTreeSet::new(), BTreeMap::new());
@@ -287,13 +329,115 @@ pub fn sign(text: &Text, lane: &str, asked: &[&str]) -> Result<usize> {
     Ok(count)
 }
 
-/// The lines of `marks.txt`, without its comments.
-fn parse(text: &str) -> Result<BTreeMap<String, String>> {
-    let mut out = BTreeMap::new();
+/// The marks of `marks.txt` by the names of what they are for, `0x1a2b3c4d` for a sentence, and the places that the file says of the sentences: a line has the unit, for a
+/// sentence that counts the number of its words behind that, and the mark. One that stands at several places has the same mark at all of them.
+fn parse(text: &str) -> Result<(BTreeMap<String, String>, BTreeMap<String, String>)> {
+    let (mut out, mut places) = (BTreeMap::<String, String>::new(), BTreeMap::new());
     for line in text.lines().filter(|line| !line.is_empty() && !line.starts_with('#')) {
-        let (name, mark) = line.split_once(' ').with_context(|| format!("no mark: `{line}`"))?;
-        marks(mark).with_context(|| format!("the mark of {name}"))?;
-        ensure!(out.insert(name.to_string(), mark.to_string()).is_none(), "{name} has two marks");
+        let (unit, rest) = line.split_once(' ').with_context(|| format!("no mark: `{line}`"))?;
+        let number = rest.split_once(' ').filter(|(number, _)| {
+            number.len() == 8 && number.bytes().all(|byte| byte.is_ascii_hexdigit()) && unit.contains('/')
+        });
+        let (name, mark) = match number {
+            Some((number, mark)) => (format!("0x{number}"), mark),
+            None => (today(unit), rest),
+        };
+        marks(mark).with_context(|| format!("the mark of {unit}"))?;
+        if number.is_some() {
+            ensure!(places.insert(unit.to_string(), name.clone()).is_none(), "{unit} has two marks");
+        }
+        let before = out.insert(name, mark.to_string());
+        let is_same = before.as_ref().is_none_or(|before| number.is_some() && before == mark);
+        ensure!(is_same, "{unit} has two marks");
+    }
+    Ok((out, places))
+}
+
+/// `marks.txt` with the lines of a file that somebody has written: `7.5.4/3 reader`, `7.5.4/3-9,12 Pdf.Foo` or `table_29/1-4 Pdf.Bar` for the sentences at these places as
+/// `read open` has them, or the name of something else that can have a mark; `-` in place of a mark takes one away. It is written in the order of the text.
+pub fn mark(text: &Text, given: &str) -> Result<usize> {
+    let path = Path::new(DIRECTORY).join(MARKS);
+    let (mut marks_, _) = parse(&std::fs::read_to_string(&path)?)?;
+    let placed = placed(text)?;
+    let units: BTreeMap<String, String> =
+        placed.iter().map(|own| (name_of(&own.unit), said(&own.words))).collect();
+    let things: BTreeSet<String> = marked_things(text)?.keys().map(|name| name_of(name)).collect();
+    let mut count = 0;
+    for line in given.lines().filter(|line| !line.is_empty() && !line.starts_with('#')) {
+        let (what, mark) = line.split_once(' ').with_context(|| format!("no mark: `{line}`"))?;
+        for name in named(what)? {
+            let name = units.get(&name).cloned().unwrap_or(name);
+            ensure!(things.contains(&name), "the text has no {name}: `{line}`");
+            count += 1;
+            if mark == "-" {
+                marks_.remove(&name);
+            } else {
+                marks(mark).with_context(|| format!("`{line}`"))?;
+                marks_.insert(name, mark.to_string());
+            }
+        }
+    }
+    std::fs::write(&path, shown(text, &placed, &marks_)?)?;
+    Ok(count)
+}
+
+/// The names that somebody means by `7.5.4/3-9,12`; by anything else itself.
+fn named(what: &str) -> Result<Vec<String>> {
+    let Some((unit, places)) = what.rsplit_once('/') else { return Ok(vec![what.to_string()]) };
+    let mut found = Vec::new();
+    for own in places.split(',') {
+        let (first, last) = own.split_once('-').unwrap_or((own, own));
+        let number = |at: &str| at.parse::<usize>().with_context(|| format!("`{what}` has no places"));
+        let (first, last) = (number(first)?, number(last)?);
+        ensure!(first <= last, "`{what}` ends before it begins");
+        found.extend((first..=last).map(|at| format!("{unit}/{at}")));
+    }
+    Ok(found)
+}
+
+/// The file of these marks: those of each clause with its sentences and figures, then the tables, and what is in neither.
+fn shown(text: &Text, placed: &[Placed], marks: &BTreeMap<String, String>) -> Result<String> {
+    let mut out = HEAD_OF_MARKS.to_string();
+    let mut left: BTreeSet<&String> = marks.keys().collect();
+    let mut first = String::new();
+    let mut show = |name: String, place: Option<&Placed>| {
+        let Some(mark) = marks.get(&name) else { return };
+        // A figure can have its caption twice, there and on a page of corrections. A sentence has a line for each place.
+        if !left.remove(&name) && place.is_none() {
+            return;
+        }
+        let unit = place.map_or(name.clone(), |place| name_of(&place.unit));
+        let group = match unit.split_once(['.', '/', '_']) {
+            Some((group, _)) if group.len() < 3 => group.to_string(),
+            _ if unit.starts_with("table_") => "Tables".to_string(),
+            _ => first.clone(),
+        };
+        if group != first {
+            out += &format!("\n# {group}\n");
+            first = group;
+        }
+        let number = place.map_or(String::new(), |own| format!("{} ", &said(&own.words)[2..]));
+        out += &format!("{unit} {number}{mark}\n");
+    };
+    let mut by_unit: BTreeMap<&str, Vec<&Placed>> = BTreeMap::new();
+    for own in placed {
+        by_unit.entry(own.unit.rsplit_once('/').map_or("", |(unit, _)| unit)).or_default().push(own);
+    }
+    let sentences =
+        |unit: &str| by_unit.get(unit).into_iter().flatten().map(|own| (said(&own.words), Some(*own)));
+    for (clause, figures) in clauses(text) {
+        show(name_of(&clause), None);
+        sentences(&clause).for_each(|(name, own)| show(name, own));
+        figures.into_iter().for_each(|figure| show(name_of(&figure), None));
+    }
+    for table in &text.whole.tables {
+        let unit = format!("table {}", table.number);
+        show(name_of(&unit), None);
+        sentences(&unit).for_each(|(name, own)| show(name, own));
+    }
+    if !left.is_empty() {
+        out += "\n# What counts in neither\n";
+        left.into_iter().for_each(|name| out += &format!("{name} {}\n", marks[name]));
     }
     Ok(out)
 }
@@ -306,7 +450,7 @@ mod tests {
     #[test]
     fn marks_wait_for_a_second_reader() {
         let marked = Marked {
-            by_name: parse("# About them.\n7.1 head\n7.2 choice\nFigure_5 reader\n").unwrap(),
+            by_name: parse("# About them.\n7.1 head\n7.2 choice\nFigure_5 reader\n").unwrap().0,
             read: BTreeSet::from(["Figure_5".to_string()]),
             nothing: BTreeMap::from([("7.1".to_string(), "a head"), ("Figure_5".to_string(), "a remark")]),
         };
@@ -347,6 +491,26 @@ mod tests {
     /// spec 004 FR25: every mark of the list has a form that the project knows.
     #[test]
     fn the_marks_of_pdf_are_read() {
-        assert!(!parse(include_str!("marks.txt")).unwrap().is_empty());
+        assert!(!parse(include_str!("marks.txt")).unwrap().0.is_empty());
+    }
+
+    /// spec 004 FR25: a sentence has its place and the number of its words, one that stands at several places has one mark, and several are marked with a line.
+    #[test]
+    fn sentences_are_marked_by_their_places() {
+        let (marks, places) =
+            parse("7.1/2 0000000a reader\n7.3/1 0000000a reader\ntable_C.1-1 head\n").unwrap();
+        let names = |all: &BTreeMap<String, String>| all.keys().cloned().collect::<Vec<_>>();
+        assert_eq!(
+            (names(&marks), names(&places)),
+            (vec!["0x0000000a".into(), "table_C.1-1".into()], vec!["7.1/2".into(), "7.3/1".into()])
+        );
+        assert!(parse("7.1/2 0000000a reader\n7.3/1 0000000a head\n").is_err());
+        assert!(parse("7.1/2 0000000a reader\n7.1/2 0000000b reader\n").is_err());
+        assert_eq!(
+            named("table_29/1-3,7").unwrap(),
+            ["table_29/1", "table_29/2", "table_29/3", "table_29/7"]
+        );
+        assert_eq!(named("Figure_5").unwrap(), ["Figure_5"]);
+        assert!(named("7.1/3-2").is_err() && named("7.1/x").is_err());
     }
 }
