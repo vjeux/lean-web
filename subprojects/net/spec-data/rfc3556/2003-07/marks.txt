@@ -1,0 +1,54 @@
+# What makes true here what this text says, and what of it needs nothing: a unit, or a part of it by its place there (`5.3/2`), with its mark
+# (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
+Abstract/1 reader
+  This document defines an extension to the Session Description Protocol
+Abstract/2 reader
+  These modifiers may be used to specify the bandwidth allowed for RTP
+2/1 head
+  The Session Description Protocol includes an optional bandwidth attribute
+2/5 reader
+  A typical use is with the modifier "AS" (for Application Specific
+2/6 reader
+  This memo defines two additional bandwidth modifiers:
+2/10 reader
+  The exact behavior induced by specifying these bandwidth modifiers
+2/11 reader
+  Different algorithms may be specified by different RTP profiles.
+2/16 head
+  A few special cases are worth noting:
+2/19 reader
+  The proportion of senders (if there are any) would always be greater than
+2/23 reader
+  NOTE: This specification was in conflict with the initial SDP spec in RFC
+2/24 reader
+  This discrepancy was forced by the fact that the desired RTCP bandwidth
+2/25 reader
+  At the 44th IETF meeting in Minneapolis, two solutions were considered:
+2/26 reader
+  The second choice was preferred so that the syntax would not be changed.
+2/27 reader
+  The SDP spec is being modified [4] to advance to Draft Standard, and will
+3/2 head
+  For the Audio/Video Profile, RFC 3551 [2], the defaults follow the
+3/9 reader
+  However, the RTP specification and the appropriate RTP profile may
+4/1 reader
+  An SDP description consists of a session-level description (details that
+4/4 reader
+  Since the bandwidth allocated to RTCP is a fraction of the session
+4/5 head
+  The precedence of these specifiers is as follows, with (1) being the
+5/1 reader
+  An example SDP description is:
+5/4 reader
+  However, for the video medium, the RTCP bandwidths have been set
+5/5 reader
+  This is based on the assumption that the video data bandwidth will
+7/1 reader
+  This memo defines bandwidth modifier keywords as an extension to SDP, so
+7/2 reader
+  The bandwidth value supplied with one of these modifiers could be
+7/3 reader
+  This is similar to the risk that an unreasonable bandwidth could be
+7/5 reader
+  This memo cannot specify limits because they are dependent on the RTP

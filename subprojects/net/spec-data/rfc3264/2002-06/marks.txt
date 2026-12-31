@@ -1,0 +1,188 @@
+# What makes true here what this text says, and what of it needs nothing: a unit, or a part of it by its place there (`5.3/2`), with its mark
+# (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
+3/1 head
+  The following terms are used throughout this document:
+3/2 reader
+  Agent: An agent is the protocol implementation involved in the
+3/3 reader
+  There are two agents involved in an offer/answer exchange.
+3/4 reader
+  Answer: An SDP message sent by an answerer in response to an offer
+3/5 reader
+  Answerer: An agent which receives a session description from another
+3/6 reader
+  Media Stream: From RTSP [8], a media stream is a single media instance,
+3/8 reader
+  Offer: An SDP message sent by an offerer.
+3/9 reader
+  Offerer: An agent which generates a session description in order to
+4/1 reader
+  The offer/answer exchange assumes the existence of a higher layer
+4/2 reader
+  Protocol operation begins when one agent sends an initial offer to
+4/3 reader
+  An offer is initial if it is outside of any context that may have already
+4/4 reader
+  It is assumed that the higher layer protocol provides maintenance of some
+4/6 reader
+  The means for rejecting an offer are dependent on the higher layer
+4/12 reader
+  The term glare was originally used in circuit switched telecommunications
+4/13 reader
+  Here, it means both agents have attempted to send an updated offer at the
+4/14 reader
+  The higher layer protocol needs to provide a means for resolving such
+4/15 reader
+  The higher layer protocol will need to provide a means for ordering of
+4/16 reader
+  SIP meets these requirements [7].
+5/2 reader
+  RFC 2327 mandates that either an e or a p line is present in the SDP
+5/7 reader
+  The SDP "s=" line conveys the subject of the session, which is reasonably
+5/9 reader
+  Unfortunately, SDP does not allow the "s=" line to be empty.
+5/10 reader
+  The SDP "t=" line conveys the time of the session.
+5/11 reader
+  Generally, streams for unicast sessions are created and destroyed through
+5/16 reader
+  Construction of each offered stream depends on whether the stream is
+5.1/5 reader
+  The inactive direction attribute is specified in RFC 3108 [3].
+5.1/12 reader
+  The IP address and port present in the offer indicate nothing about the
+5.1/14 reader
+  This has no useful semantics in an initial offer, but is allowed for
+5.1/27 reader
+  Different payload type numbers may be needed in each direction because of
+5.1/31 reader
+  This allows easier migration away from static payload types.
+5.1/41 reader
+  A typical case is an audio and a video stream as part of a
+5.1/43 reader
+  When sending multiple streams of the same type, it is a matter of local
+5.1/44 reader
+  When a user has a single source for a particular media type, only one
+5.1/46 reader
+  When receiving multiple streams of the same type, it is a matter of local
+5.1/47 reader
+  There are a few constraints on the policies, however.
+5.1/51 reader
+  For example, in the case of two audio streams, the received media from
+5.1/52 reader
+  In that case, the combining operation would be to mix them.
+5.1/53 reader
+  In the case of multiple instant messaging streams, where the sink is the
+5.1/55 reader
+  Although policies beyond these constraints are flexible, an agent won't
+5.1/56 reader
+  A typical usage example for multiple media streams of the same type is a
+5.1/57 reader
+  This requires media from the user to two destinations - the remote
+5.1/58 reader
+  This could be accomplished with two media streams, one sendrecv to the
+6/1 reader
+  The answer to an offered session description is based on the offered
+6/15 reader
+  Constructing an answer for each offered stream differs for unicast and
+6.1/24 reader
+  This helps assure that the same codec is used in both directions.
+6.1/25 reader
+  The interpretation of fmtp parameters in an offer depends on the
+6.1/30 out it says how standards are to be written
+  SDP extensions that define new parameters SHOULD specify the proper
+7/3 reader
+  The reason this is a SHOULD, and not a MUST (its also a SHOULD, and not a
+7/4 reader
+  For example, during silence periods, an agent might like to switch to a
+7/5 reader
+  Or, if the user presses a number on the keypad, the agent might like to
+7/6 reader
+  Congestion control might necessitate changing to a lower rate codec based
+8/4 reader
+  We refer to the last SDP provided as the "previous SDP".
+8/6 reader
+  If the offered SDP is different from the previous SDP, some constraints
+8/7 reader
+  Nearly all aspects of the session can be modified.
+8/8 reader
+  New streams can be added, existing streams can be deleted, and parameters
+8.1/7 reader
+  The procedures for constructing the new media description in the answer
+8.2/7 reader
+  Any resources associated with it can be released.
+8.2/8 out it is about a user interface, which no program can see
+  The user interface might indicate that the stream has terminated, by
+8.3/1 reader
+  Nearly all characteristics of a media stream can be modified.
+8.3.1/6 reader
+  Doing so could result in loss of media during the transition.
+8.3.2/12 reader
+  How does it know when it can be prepared to stop receiving with that
+8.3.2/13 reader
+  If it needs to know, there are three techniques that can be applied.
+8.3.2/16 reader
+  This approach has the benefit of being media format independent.
+8.3.2/17 reader
+  However, changes in ports may require changes in resource reservation or
+8.3.2/20 reader
+  This approach doesn't affect reservations or security contexts, but it is
+8.3.2/24 reader
+  A value of one minute would typically be more than sufficient.
+8.3.3/3 reader
+  This is particularly useful for changing between voiceband fax and fax in
+8.4/7 reader
+  An SDP with all streams "on hold" is referred to as held SDP.
+8.4/8 reader
+  Certain third party call control scenarios do not work when an answerer
+8.4/9 reader
+  Typically, when a user "presses" hold, the agent will generate an offer
+8.4/10 reader
+  RFC 2543 [10] specified that placing a user on hold was accomplished by
+8.4/11 reader
+  Its usage for putting a call on hold is no longer recommended, since it
+8.4/12 reader
+  However, it can be useful in an initial offer when the offerer knows it
+10/1 reader
+  This section provides example offer/answer exchanges.
+10.1/1 reader
+  Assume that the caller, Alice, has included the following description in
+10.1/2 reader
+  It includes a bidirectional audio stream and two bidirectional video
+10.1/3 reader
+  The offered SDP is:
+10.2/1 reader
+  A common occurrence in embedded phones is that the Digital Signal
+10.2/2 reader
+  This example shows how a session can be set up using an initial
+10.2/3 reader
+  The initial offer from Alice to Bob indicates a single audio stream with
+10.2/4 reader
+  The stream is marked as inactive, since media cannot be received until a
+11/1 reader
+  There are numerous attacks possible if an attacker can modify offers or
+11/2 reader
+  Generally, these include diversion of media streams (enabling
+11/3 reader
+  If a passive listener can construct fake offers, and inject those into an
+11/4 reader
+  Even if an attacker can simply observe offers and answers, they can
+11/5 reader
+  Offer/answer relies on transport within an application signaling
+11/6 reader
+  It also relies on that protocol for security capabilities.
+11/7 out it says how standards are to be written
+  Because of the attacks described above, that protocol MUST provide a
+11/8 out it says how standards are to be written
+  It SHOULD offer encryption of bodies to prevent eavesdropping.
+11/9 reader
+  However, media injection attacks can alternatively be resolved through
+11/10 reader
+  Replay attacks are also problematic.
+11/11 reader
+  An attacker can replay an old offer, perhaps one that had put media on
+11/12 out it says how standards are to be written
+  Therefore, the application protocol MUST provide a secure way to sequence
+11/13 reader
+  SIP [7] meets all of these requirements.

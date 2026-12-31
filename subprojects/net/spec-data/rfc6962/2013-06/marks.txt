@@ -156,6 +156,8 @@
   We describe here some typical clients and how they could function.
 5/3 reader
   Any inconsistency may be used as evidence that a log has not behaved
+5/4 out it asks something of authors, and nothing of who reads what they make
+  All clients should gossip with each other, exchanging STHs at least; this
 5/5 reader
   The exact mechanism for gossip will be described in a separate document,
 5.2/1 reader

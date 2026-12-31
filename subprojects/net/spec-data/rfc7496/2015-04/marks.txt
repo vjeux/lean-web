@@ -6,6 +6,8 @@
   This section defines two new PR-SCTP policies, one in each subsection.
 3/2 reader
   Please note that it is REQUIRED to implement [RFC3758], if you want to
+3/3 out it says how standards are to be written
+  However, these additional policies are OPTIONAL when implementing
 3.1/4 reader
   Please note that the number of retransmissions includes both fast and
 3.1/6 reader

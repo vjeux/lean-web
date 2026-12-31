@@ -58,6 +58,8 @@
   If this is not honored, then the server can easily lose track of security
 6/10 reader
   A proxy that correctly honors client to server authentication integrity
+6/12 reader
+  When using the SPNEGO HTTP authentication facility with client- supplied
 6/13 reader
   The return status from the gss_init_security_context will indicate that
 6/14 reader

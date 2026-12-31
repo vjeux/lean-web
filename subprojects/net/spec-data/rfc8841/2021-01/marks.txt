@@ -96,6 +96,8 @@
   | NOTE: The procedure above is different from TCP, where one | endpoint
 9.3/6 reader
   | NOTE: When the SCTP association is established, it is assumed | that
+9.3/10 out nothing that a browser or Node does reaches it
+  The "connection" attribute does apply to establishment of underlying TCP
 9.3/12 reader
   Later, a new SCTP association can be established using the procedures in
 9.3/13 reader

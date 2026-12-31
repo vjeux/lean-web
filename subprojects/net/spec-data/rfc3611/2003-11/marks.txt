@@ -108,6 +108,8 @@
   The field indicators and their respective flags are as follows:
 5.1/38 reader
   Blocks in the collaborative category are classified as initiator blocks
+5.1/39 reader
+  Signaling SHOULD indicate which participants are required to respond to
 5.1/40 reader
   A party that wishes to receive response blocks from those participants
 5.1/41 reader

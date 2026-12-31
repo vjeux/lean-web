@@ -56,6 +56,8 @@
   It is perfectly acceptable for implementations to leave the entity as
 2.3/16 reader
   As a consequence, the parameter may be used on any MIME entity, even
+2.3/17 out it is about a user interface, which no program can see
+  These will not normally be written to files, but the parameter could be
 2.4/1 out it asks something of authors, and nothing of who reads what they make
   The creation-date parameter MAY be used to indicate the date at which the
 2.4/2 out it asks something of authors, and nothing of who reads what they make

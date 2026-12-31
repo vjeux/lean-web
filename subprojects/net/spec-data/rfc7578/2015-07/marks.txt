@@ -1,5 +1,7 @@
 # What makes true here what this text says, and what of it needs nothing: a unit, or a part of it by its place there (`5.3/2`), with its mark
 # (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
+2/1 reader
+  Within this specification, "percent-encoding" (as defined in [RFC3986])
 4/1 reader
   The media type multipart/form-data follows the model of multipart MIME
 4/2 reader

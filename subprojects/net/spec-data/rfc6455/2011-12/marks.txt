@@ -60,6 +60,8 @@
   CONNECT example.com:80 HTTP/1.1 Host: example.com
 4.1/27 head
   If there was a password, the connection might look like:
+4.1/30 reader
+  NOTE: Implementations that do not expose explicit UI for selecting a
 4.1/32 reader
   NOTE: The WebSocket Protocol can be identified in proxy autoconfiguration
 4.1/41 reader
@@ -372,6 +374,8 @@
   The interpretation of any extension parameters, and what constitutes a
 9.2/1 reader
   Extensions provide a mechanism for implementations to opt-in to
+9.2/2 out it says how standards are to be written
+  This document doesn't define any extension, but implementations MAY use
 10/1 reader
   This section describes some security considerations applicable to the
 10/2 reader
@@ -571,3 +575,4 @@
 12/13 reader
   To send some data /data/ to an open connection, the specification needs
 erratum_3432 reader
+erratum_4398 reader

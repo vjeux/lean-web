@@ -1,0 +1,42 @@
+# What makes true here what this text says, and what of it needs nothing: a unit, or a part of it by its place there (`5.3/2`), with its mark
+# (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
+2/1 out it says how standards are to be written
+  The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+3/1 reader
+  As noted above, the core problem this specification attempts to address
+3/2 reader
+  This failure is premature because not enough time has elapsed to allow
+3/3 reader
+  In most ICE scenarios, the lengthy timeouts for connectivity check
+3/4 reader
+  However, there are certain specific cases where this problem will
+3.1/2 reader
+  If the agent somehow knows that the remote endpoint is directly
+3.1/3 reader
+  However, following the procedures from [RFC8445] strictly will result in
+3.2/1 reader
+  Even if the ICE agent provides candidates, they may be discarded by the
+3.2/2 reader
+  For example, candidates may use an address family that the peer agent
+3.2/3 reader
+  In these scenarios, when the candidates are discarded, the checklist at
+3.3/1 reader
+  Section 7.2.5.2 of [RFC8445] describes several situations in which a
+3.3/2 reader
+  As a result, even if the ICE agent provides usable candidates, the pairs
+3.3/3 reader
+  In this situation, the checklist at the peer agent may contain only
+4/8 reader
+  This timeout value is chosen to roughly coincide with the maximum
+4/9 reader
+  Because the ICE agent doesn't know the exact number of candidate pairs
+4/15 reader
+  One consequence of this behavior is that in cases where ICE should fail,
+4/16 reader
+  However, because most ICE scenarios require an extended period of time to
+5/1 reader
+  Trickle ICE [RFC8838] considers a similar problem, namely whether an ICE
+6/1 reader
+  The security considerations for ICE are defined in [RFC8445].
+6/2 reader
+  This specification only recommends that ICE agents wait for a certain

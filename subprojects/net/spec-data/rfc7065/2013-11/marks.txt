@@ -1,0 +1,42 @@
+# What makes true here what this text says, and what of it needs nothing: a unit, or a part of it by its place there (`5.3/2`), with its mark
+# (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
+2/1 out it says how standards are to be written
+  The key words "MUST", "MUST NOT", "REQUIRED", "MAY", and "OPTIONAL" in
+2/2 out it says how standards are to be written
+  When these words are not in ALL CAPS (such as "should" or "Should"), they
+3.1/1 head
+  The "turn" and "turns" URIs have the following formal ABNF syntax
+3.1/4 reader
+  While these two ABNF productions are defined in [RFC3986] as components
+3.2/1 reader
+  The "turn" and "turns" URI schemes are used to designate a TURN server
+3.2/2 reader
+  The TURN protocol supports sending messages over UDP, TCP, or
+4/1 reader
+  Security considerations for the resolution mechanism are discussed in
+4/2 reader
+  Note that this section contains normative text defining authentication
+4/3 reader
+  The "turn" and "turns" URI schemes do not introduce any specific security
+4/4 reader
+  Although a "turn" or "turns" URI does not itself include the username or
+4/5 reader
+  Thus, in such situations, if the username and password were received in
+4/7 reader
+  Receiving those parameters over another TLS session can provide the
+A/1 reader
+  Table 1 shows how the <secure>, <port>, and <transport> components are
+A/4 reader
+  Table 1
+B/1 reader
+  o One recurring comment was to stop using the suffix "s" on the URI
+B/2 reader
+  We decided against this idea because the STUN URI does not have a
+B/3 reader
+  o Following the advice of Section 2.2 of RFC 4395, and because the TURN
+B/4 reader
+  o <password> is not used in the URIs because it is deprecated [RFC3986].
+B/5 reader
+  <username> and <auth> are not used in the URIs because they do not guide
+B/6 reader
+  o As discussed at IETF 72 in Dublin, there are no generic parameters in

@@ -170,6 +170,8 @@
   Therefore, sending a large user message can monopolize the SCTP
 6.6/22 reader
   It is recommended that the message size be kept within certain size
+6.6/23 text rfc8841#6
+  This limit has to be negotiated, for example, by using [RFC8841].
 6.7/7 reader
   [RFC6525] also guarantees that all the messages are delivered (or
 7/1 reader

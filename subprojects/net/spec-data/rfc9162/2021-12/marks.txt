@@ -1,0 +1,52 @@
+# What makes true here what this text says, and what of it needs nothing: a unit, or a part of it by its place there (`5.3/2`), with its mark
+# (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
+4.5/1 head
+  Various data structures are encapsulated in the TransItem structure to
+4.5/5 Net.Ct2.VersionedTransType
+  versioned_type is a value from the IANA registry in Section 10.2.3 that
+4.5/6 reader
+  This document is v2.
+4.5/7 Net.Ct2.TransItem.Data
+  data is the encapsulated data structure.
+4.5/8 reader
+  The various structures named with the DataV2 suffix are defined in later
+4.5/9 reader
+  Note that VersionedTransType combines the v1 type enumerations Version,
+4.5/10 reader
+  Note also that v1 did not define TransItem, but this document provides
+4.5/11 out it says how standards are to be written
+  Future versions of this protocol may reuse VersionedTransType values
+4.6/3 reader
+  The Extension structure provides a generic extensibility for log
+4.6/4 Net.Ct2.Extension
+  The interpretation of the extension_data field is determined solely by
+4.6/5 reader
+  This document does not define any extensions, but it does establish a
+4.6/6 out it says how standards are to be written
+  Each document that registers a new ExtensionType must specify the context
+4.11/1 head
+  To prepare a Merkle consistency proof for distribution to clients, the
+4.11/3 Net.Ct2.LogID
+  log_id is this log's unique ID encoded in an opaque vector, as described
+4.11/4 Net.Ct2.ConsistencyProofDataV2
+  tree_size_1 is the size of the older tree.
+4.11/5 Net.Ct2.ConsistencyProofDataV2
+  tree_size_2 is the size of the newer tree.
+4.11/6 Net.Ct2.ConsistencyProofDataV2
+  consistency_path is a vector of Merkle Tree nodes proving the consistency
+4.12/1 head
+  To prepare a Merkle inclusion proof for distribution to clients, the log
+4.12/3 Net.Ct2.LogID
+  log_id is this log's unique ID encoded in an opaque vector, as described
+4.12/4 Net.Ct2.InclusionProofDataV2
+  tree_size is the size of the tree on which this inclusion proof is based.
+4.12/5 Net.Ct2.InclusionProofDataV2
+  leaf_index is the 0-based index of the log entry corresponding to this
+4.12/6 Net.Ct2.InclusionProofDataV2
+  inclusion_path is a vector of Merkle Tree nodes proving the inclusion of
+6.3/1 head
+  Multiple SCTs, inclusion proofs, and indeed TransItem structures of any
+6.3/4 Net.Ct2.SerializedTransItem
+  Here, SerializedTransItem is an opaque byte string that contains the
+6.3/5 reader
+  This encoding ensures that TLS clients can decode each TransItem

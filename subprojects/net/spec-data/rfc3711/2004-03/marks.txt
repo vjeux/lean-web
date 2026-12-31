@@ -470,6 +470,8 @@
   SRTP messages are subject to attacks on their integrity and source
 9.5/4 reader
   It is important to note that encryption algorithms, including AES Counter
+9.5/6 reader
+  SRTP MAY be used with weak authentication (e.g., a 32-bit authentication
 9.5/7 reader
   These options allow SRTP to be used to provide confidentiality in
 9.5/8 reader

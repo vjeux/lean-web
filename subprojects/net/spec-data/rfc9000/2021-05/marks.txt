@@ -1132,6 +1132,8 @@
   Non-ack-eliciting packets are eventually acknowledged when the endpoint
 13.2.1/11 reader
   An endpoint that is only sending ACK frames will not receive
+13.2.1/16 reader
+  In order to assist loss detection at the sender, an endpoint SHOULD
 13.2.1/20 reader
   The algorithms in [QUIC-RECOVERY] are expected to be resilient to
 13.2.1/21 reader

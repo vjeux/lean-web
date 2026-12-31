@@ -402,6 +402,8 @@
   This section discusses implementation details assuming the database
 7.1/1 reader
   The first step a resolver takes is to transform the client's request,
+7.1/2 reader
+  Where possible, the QTYPE and QCLASS should correspond to a single type
 7.1/3 reader
   The reason for this is that the presence of data of one type in a cache
 7.1/4 reader

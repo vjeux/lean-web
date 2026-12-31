@@ -1,0 +1,110 @@
+# What makes true here what this text says, and what of it needs nothing: a unit, or a part of it by its place there (`5.3/2`), with its mark
+# (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
+2/1 out it says how standards are to be written
+  The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+3/1 reader
+  In order to establish a peer-to-peer connection, WebRTC implementations
+3/2 reader
+  ICE attempts to discover multiple IP addresses using techniques such as
+3/3 reader
+  The addresses that are collected usually consist of an endpoint's private
+3/4 reader
+  These addresses are provided to the web application so that they can be
+3/5 reader
+  This allows the application to learn more about the local network
+3/6 head
+  The additional information revealed falls into three categories:
+3/8 reader
+  If the client is multihomed, additional public IP addresses for the
+3/9 reader
+  In particular, if the client tries to hide its physical location through
+3/11 reader
+  If the client is behind a Network Address Translator (NAT), the client's
+3/13 reader
+  If the client is behind a proxy (a client-configured "classical
+3/14 reader
+  This concern also applies to the "enterprise TURN server" scenario
+3/15 reader
+  However, when the term "proxy" is used in this document, it is always in
+3/16 reader
+  Of these three concerns, the first is the most significant, because for
+3/17 reader
+  However, different VPN users will have different needs, and some VPN
+3/18 reader
+  The second concern is less significant but valid nonetheless.
+3/19 reader
+  The core issue is that web applications can learn about addresses that
+3/20 reader
+  While disclosure of the [RFC4941] IPv6 addresses recommended by [RFC8835]
+3/21 reader
+  Although private IPv4 addresses often contain minimal entropy (e.g.,
+3/22 reader
+  As such, they can be a fairly significant fingerprinting surface.
+3/23 reader
+  In addition, intranet web sites can be attacked more easily when their
+3/24 reader
+  Private IP addresses can also act as an identifier that allows web
+3/25 reader
+  This could allow the application sessions to be correlated, defeating
+3/26 reader
+  It should be noted that private addresses are just one potential
+3/27 reader
+  The third concern is the least common, as proxy administrators can
+3/28 reader
+  Note also that these concerns predate WebRTC; Adobe Flash Player has
+4/1 reader
+  WebRTC's support of secure peer-to-peer connections facilitates
+4/2 reader
+  As a result, blunt solutions that disable WebRTC or make it significantly
+4/3 reader
+  This document takes a more nuanced approach, with the following goals:
+4/4 reader
+  * Provide a framework for understanding the problem so that controls
+4/5 reader
+  * Using that framework, define settings that enable peer-to-peer
+4/6 reader
+  * Finally, provide recommendations for default settings that provide
+5.1/1 head
+  The key principles for our framework are stated below:
+5.1/7 reader
+  This ensures that applications that need true peer-to-peer routing for
+5.1/10 reader
+  This document does not require this to be the default state, as there is
+5.2/1 head
+  Based on these ideas, we define four specific modes of WebRTC behavior,
+5.2/3 reader
+  This will converge on the best media path and is ideal when media
+5.2/7 reader
+  This ensures that direct connections can still be established in this
+5.2/9 reader
+  This may cause traffic to hairpin through a NAT, fall back to an
+5.2/12 reader
+  Use of TCP will result in reduced media quality, in addition to any
+5.2/17 reader
+  These defaults provide a reasonable trade-off that permits trusted WebRTC
+5.2/19 reader
+  Future documents may define additional modes and/or update the
+5.2/20 reader
+  Note that the suggested defaults can still be used even for organizations
+5.2/21 reader
+  This provides a way to ensure the proxy or TURN server is used for any
+6/1 reader
+  This section provides guidance to WebRTC implementations on how to
+6.1/2 reader
+  STUN and TURN will work as usual, and host candidates can still be
+6.2/7 reader
+  Generally, this results in the socket being assigned a local address
+7/1 reader
+  The recommendations mentioned in this document may cause certain WebRTC
+7/2 head
+  In order to be robust in all scenarios, the following guidelines are
+7/3 out it asks something of authors, and nothing of who reads what they make
+  * Applications SHOULD deploy a TURN server with support for both UDP and
+7/4 reader
+  This ensures that connectivity can still be established, even when Mode 3
+7/5 out it asks something of authors, and nothing of who reads what they make
+  * Applications SHOULD detect when they don't have access to the full set
+7/6 reader
+  If no host candidates are present, Mode 3 or 4 is in use; this knowledge
+8/1 reader
+  This document describes several potential privacy and security concerns

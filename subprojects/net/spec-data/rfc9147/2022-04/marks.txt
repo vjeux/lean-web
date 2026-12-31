@@ -254,8 +254,12 @@
   [RFC7296] suggests adding a key identifier to cookies to detect this
 5.1/43 reader
   An alternative approach is simply to try verifying with both secrets.
+5.1/44 reader
+  It is RECOMMENDED that servers implement a key rotation scheme that
 5.1/45 reader
   Alternatively, the server can store timestamps in the cookie and reject
+5.1/50 reader
+  Servers which process 0-RTT requests and send 0.5-RTT responses without a
 5.1/52 reader
   A client address is valid after a cookie exchange or handshake
 5.1/56 reader
@@ -474,12 +478,18 @@
   However, implementations that do not use this cookie exchange are still
 11/5 reader
   In particular, DTLS servers that do not use the cookie exchange may be
+11/6 reader
+  Therefore, DTLS servers SHOULD use the cookie exchange unless there is
 11/8 head
   Some key properties required of the cookie for the cookie-exchange
+11/9 reader
+  * The cookie MUST depend on the client's address.
 11/11 reader
   This typically entails an integrity check based on a secret key.
 11/12 reader
   * Cookie generation and verification are triggered by unauthenticated
+11/13 reader
+  Although the cookie must allow the server to produce the right handshake
 11/14 reader
   Otherwise, this may create problems with future extensions such as
 11/15 reader

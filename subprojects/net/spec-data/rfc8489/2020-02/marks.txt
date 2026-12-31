@@ -136,6 +136,8 @@
   When running STUN over UDP or STUN over DTLS-over-UDP [RFC7350], it is
 6.2.1/7 reader
   The exception cases for this "SHOULD" are when other mechanisms are used
+6.2.1/8 reader
+  In fixed-line access links, a value of 500 ms is RECOMMENDED.
 6.2.1/20 reader
   For example, assuming an RTO of 500 ms, requests would be sent at times 0
 6.2.2/2 reader
@@ -164,10 +166,16 @@
   o if using that learned port with a remote peer, has established
 6.2.2/20 reader
   The details of an eventual keep-alive mechanism are left to each STUN
+6.2.2/22 out what a server does is a choice
+  At the server end, the server SHOULD keep the connection open and let the
 6.2.2/23 reader
   Bindings learned by the client will remain valid in intervening NATs only
 6.2.2/24 reader
   Only the client knows how long it needs the binding.
+6.2.2/25 out what a server does is a choice
+  The server SHOULD NOT close a connection if a request was received over
+6.2.2/27 out what a server does is a choice
+  Servers SHOULD follow best practices regarding connection management in
 6.2.3/12 reader
   When STUN is run multiplexed with other protocols over a TLS-over-TCP
 6.3/1 reader
@@ -186,6 +194,8 @@
   When run over UDP or DTLS-over-UDP, a request received by the server
 6.3.1/6 reader
   The easiest way to meet this requirement is for the server to remember
+6.3.1/7 reader
+  However, this requires the server to hold state and is inappropriate for
 6.3.1/8 reader
   Another way is to reprocess the request and recompute the response.
 6.3.1/10 reader
@@ -678,6 +688,10 @@
   The alternate server represents an alternate transport address
 15/1 out it says what others may consider
   STUN MAY be used with anycast addresses, but only with UDP and in STUN
+16/1 reader
+  Implementations and deployments of a STUN Usage using TLS or DTLS MUST
+16/2 reader
+  Implementations and deployments of a STUN Usage using the long-term
 16.1.1/1 reader
   An attacker can try to modify STUN messages in transit, in order to cause
 16.1.1/2 reader

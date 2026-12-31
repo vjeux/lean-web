@@ -103,6 +103,7 @@ httpbis-rfc6265bis = "no: its notice does not let it be modified outside of the 
 httpbis-unencoded-digest = "yes: its notice is the newer RFCs' word for word"
 hybrid-kems = "yes: its notice is the newer RFCs' word for word"
 layered-cookies = "no: its notice does not let it be modified outside of the IETF"
+mmusic-mdns-ice-candidates = "yes: its notice is the newer RFCs' word for word"
 no-vary-search = "yes: its notice is the newer RFCs' word for word"
 rsa-guidance = "yes: its notice is the newer RFCs' word for word"
 sm2-draft = "no: the texts of SM2, SM3 and SM4"

@@ -1,0 +1,186 @@
+# What makes true here what this text says, and what of it needs nothing: a unit, or a part of it by its place there (`5.3/2`), with its mark
+# (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
+2/1 reader
+  Endpoints wishing to set up an RTP media session do so by exchanging
+2/2 reader
+  In a typical use case, two endpoints would negotiate to transmit audio
+2/3 head
+  Figure 1 shows a typical message exchange in the SIP trapezoid.
+2/6 head
+  Figure 1: DTLS Usage in the SIP Trapezoid
+2/7 reader
+  Consider Alice wanting to set up an encrypted audio session with Bob.
+2/8 reader
+  Both Bob and Alice could use public-key-based authentication in order to
+2/9 reader
+  Since providing mutual authentication between two arbitrary endpoints on
+2/10 reader
+  This document uses one approach and several others are discussed in
+2/11 reader
+  Alice sends an SDP offer to Bob over SIP.
+2/12 reader
+  If Alice uses only self- signed certificates for the communication with
+2/13 reader
+  This fingerprint binds the DTLS key exchange in the media plane to the
+2/14 reader
+  The fingerprint alone protects against active attacks on the media but
+2/15 reader
+  In order to prevent active attacks on the signaling, "Enhancements for
+2/16 reader
+  When Bob receives the offer, the peers establish some number of DTLS
+2/17 reader
+  At this point, Bob can verify that Alice's credentials offered in TLS
+2/18 reader
+  Once Bob accepts Alice's offer and sends an SDP answer to Alice, Alice
+2/19 reader
+  Alice and Bob will verify that the fingerprints from the certificates
+2/20 reader
+  This provides the security property that Alice knows that the media
+2/21 reader
+  (See Section 8 for detailed security analysis.)
+4/1 out it says how standards are to be written
+  The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+4/2 reader
+  DTLS/TLS uses the term "session" to refer to a long-lived set of keying
+4/3 reader
+  In this document, consistent with SIP/SDP usage, we use it to refer to a
+4/4 reader
+  We use the term "association" to refer to a particular DTLS cipher suite
+4/5 reader
+  The same DTLS/TLS session can be used to establish the keying material
+4/6 reader
+  For consistency with other SIP/SDP usage, we use the term "connection"
+4/7 reader
+  In this document, the term "Mutual DTLS" indicates that both the DTLS
+5/2 reader
+  This document uses certificates in the same style as described in
+5/4 reader
+  This is useful for debugging purposes only and is not required to bind
+5/6 reader
+  The subjectAltName is not an important component of the certificate
+5/7 reader
+  The generation of public/private key pairs is relatively expensive.
+5/9 reader
+  The offer/answer model, defined in [RFC3264], is used by protocols like
+5/11 reader
+  When an endpoint wishes to set up a secure media session with another
+5/13 out it asks something of authors, and nothing of who reads what they make
+  The endpoint SHOULD send the SIP message containing the offer to the
+5/14 out what an intermediary does is outside of the browser
+  The proxy SHOULD add an Identity header field according to the procedures
+5/15 out it asks something of authors, and nothing of who reads what they make
+  The SIP message containing the offer SHOULD be sent to the offerer's SIP
+5/16 reader
+  When the far endpoint receives the SIP message, it can verify the
+5/17 reader
+  Since the Identity header field is a digital signature across several SIP
+5/23 out it is about a user interface, which no program can see
+  At this point, the answerer may indicate to the end user that the media
+5/27 reader
+  Note that the entire authentication and key exchange for securing the
+5/28 reader
+  The signaling path is only used to verify the peers' certificate
+5/29 head
+  The offer and answer MUST conform to the following requirements.
+5/33 reader
+  Note that if the answerer uses setup:passive, then the DTLS handshake
+5/39 reader
+  The security properties of this mechanism are described in Section 8.
+6.2/2 reader
+  The setup:passive endpoint may not yet have validated the fingerprint of
+6.2/3 reader
+  The security aspects of media handling in this situation are discussed in
+6.3/1 reader
+  In SIP, it is possible for a request to fork to multiple endpoints.
+6.3/2 reader
+  Each forked request can result in a different answer.
+6.3/3 reader
+  Assuming that the requester provided an offer, each of the answerers will
+6.3/4 reader
+  Each answerer will form a DTLS association with the offerer.
+6.5/2 reader
+  Appendix B of [RFC5764] provides some guidance on the performance of
+6.5/4 reader
+  If the offerer ends up being active, the complete answer will be received
+6.6/2 reader
+  This session modification can be carried in either an INVITE or UPDATE
+6.7/1 reader
+  There are a number of potentially bad interactions between DTLS-SRTP and
+6.7.1/1 reader
+  Interactive Connectivity Establishment (ICE), as specified in [RFC5245],
+6.7.1/8 reader
+  [RFC5764] describes how to demultiplex STUN packets from DTLS packets and
+6.8/4 reader
+  This ensures that latency is not introduced during the rekeying process.
+6.8/5 reader
+  Further considerations regarding rekeying in case the SRTP security
+6.10/1 reader
+  Because DTLS's data transfer protocol is generic, it is less highly
+6.10/2 reader
+  DTLS-SRTP [RFC5764] has been defined to provide for the negotiation of
+6.10/3 reader
+  The ability to reuse existing SRTP software and hardware implementations
+8/1 reader
+  DTLS or TLS media signaled with SIP requires a way to ensure that the
+8/2 reader
+  The standard TLS/DTLS strategy for authenticating the communicating
+8/3 reader
+  The client then verifies the certificate and checks that the name in the
+8/4 reader
+  This works because there are a relatively small number of servers with
+8/5 reader
+  The design described in this document is intended to leverage the
+8/6 reader
+  As long as each side of the connection can verify the integrity of the
+8/7 reader
+  This integrity protection is easily provided by the caller to the callee
+8/8 reader
+  Other mechanisms, such as the S/MIME mechanism described in RFC 3261, or
+8/9 reader
+  While this mechanism can still be used without such integrity mechanisms,
+8/10 reader
+  An active attack on the signaling plus an active attack on the media
+8.4/1 reader
+  One desirable property of a secure media system is to provide continuity
+8.4/2 reader
+  With DTLS, continuity of authentication is achieved by having each side
+8.4/3 reader
+  It then becomes possible to cache the credential (or its hash) and verify
+8.4/4 reader
+  Thus, once a single secure connection has been established, an
+8.5/1 reader
+  An alternative available to Alice and Bob is to use human speech to
+8.5/2 reader
+  Assuming that it is difficult to impersonate another's speech and
+8.5/3 reader
+  It would not be effective if other forms of communication were being used
+8.5/4 reader
+  DTLS supports this mode of operation.
+8.5/5 reader
+  The minimal secure fingerprint length is around 64 bits.
+8.5/6 reader
+  ZRTP [AVT-ZRTP] includes Short Authentication String (SAS) mode in which
+8.5/7 reader
+  The SAS can be as short as 25 bits and so is somewhat easier to read.
+8.5/8 reader
+  DTLS does not natively support this mode.
+8.5/9 reader
+  Based on the level of deployment interest, a TLS extension [RFC5246]
+8.5/10 reader
+  Note that SAS schemes only work well when the endpoints recognize each
+8.7/1 reader
+  This specification does not depend on the certificates being held by
+8.7/3 reader
+  Aside from the difficulty of obtaining such certificates, it is not clear
+8.7/4 reader
+  However, in closed or semi-closed contexts where such a convention can be
+8.8/1 reader
+  One concern about the use of a long-term key is that compromise of that
+8.8/2 reader
+  In order to prevent this attack, DTLS supports modes with Perfect Forward
+8.8/3 reader
+  When these modes are in use, the system is secure against such attacks.
+8.8/4 reader
+  Note that compromise of a long-term key may still lead to future active
+8.8/5 out it is about a user interface, which no program can see
+  If this is a concern, a backup authentication channel, such as manual

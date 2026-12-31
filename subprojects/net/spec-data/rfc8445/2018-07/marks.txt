@@ -164,6 +164,10 @@
   The IPv6 default address selection specification [RFC6724] specifies that
 5.1.1.2/2 reader
   However, use of STUN and TURN servers may be unnecessary in certain
+5.1.1.2/3 reader
+  If an agent does not gather server-reflexive or relayed candidates, it is
+5.1.1.2/5 reader
+  It is RECOMMENDED that a domain name be configured, the DNS procedures in
 5.1.1.2/11 reader
   The gathering process is controlled using a timer, Ta.
 5.1.1.2/13 reader
@@ -290,6 +294,8 @@
   This sorted list of candidate pairs is used to determine a sequence of
 6.1.2.4/3 reader
   Since an ICE agent cannot send requests directly from a reflexive
+6.1.2.5/6 reader
+  It is RECOMMENDED that a lower-limit value than the default is picked
 6.1.2.5/7 reader
   The requirement for configuration is meant to provide a tool for fixing
 6.1.2.6/1 head

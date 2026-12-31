@@ -1,0 +1,682 @@
+# What makes true here what this text says, and what of it needs nothing: a unit, or a part of it by its place there (`5.3/2`), with its mark
+# (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
+2/1 out it says how standards are to be written
+  The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+3/1 reader
+  The basic assumption of this architecture is that network resources exist
+3/2 reader
+  Any security property which the user wishes to have enforced must be
+3/3 reader
+  Conversely, if the browser is compromised, then no security guarantees
+3/4 reader
+  Note that there are cases (e.g., Internet kiosks) where the user can't
+3/5 reader
+  In these cases, the level of security provided is limited by how much
+3/6 reader
+  Optimally, we would not rely on trust in any entities other than the
+3/7 reader
+  However, this is unfortunately not possible if we wish to have a
+3/8 reader
+  Other network elements fall into two categories: those which can be
+3.1/1 head
+  There are two major classes of authenticated entities in the system:
+3.1/2 reader
+  Calling services: Web sites whose origin we can verify (optimally via
+3.1/3 reader
+  Other users: WebRTC peers whose origin we can verify cryptographically
+3.1/4 reader
+  Note that merely being authenticated does not make these entities
+3.1/5 reader
+  For instance, just because we can verify that <https://www.example.org/>
+3.1/6 reader
+  However, it gives the user an opportunity to determine whether they wish
+3.1/7 reader
+  The point here is that we must first identify other elements before we
+3.1/8 reader
+  Additionally, sometimes we need to identify the communicating peer before
+3.2/1 reader
+  Other than the above entities, we are not generally able to identify
+3.2/2 reader
+  This does not mean that it is not possible to have any interaction with
+4/1 reader
+  This section describes a typical WebRTC session and shows how the various
+4/2 reader
+  The example in this section is a "best case" scenario in which we provide
+4/3 reader
+  Simpler versions with lower levels of security are also possible and are
+4/4 reader
+  It's also important to recognize the tension between security (or
+4/5 reader
+  The example shown here is aimed towards settings where we are more
+4/6 reader
+  For the purposes of this example, we assume the topology shown in the
+4/7 reader
+  This topology is derived from the topology shown in Figure 1, but
+4/8 reader
+  Specifically, Alice and Bob have relationships with some Identity
+4/9 reader
+  For instance, Alice might have an account with a social network which she
+4/10 reader
+  Section 7.1 provides an overview of IdPs and the relevant terminology.
+4/11 reader
+  Alice and Bob might have relationships with different IdPs as well.
+4/12 reader
+  Note: The IdP mechanism described here has not seen wide adoption.
+4/13 reader
+  See Section 7 for more on the status of IdP-based authentication.
+4/14 reader
+  This separation of identity provision and signaling isn't particularly
+4/15 reader
+  However, there are important settings where that is not the case, such as
+4/16 reader
+  Note that the servers themselves are also authenticated by an external
+4/17 reader
+  As is conventional in the Web, all identities are ultimately rooted in
+4/18 reader
+  For instance, when an IdP makes an identity assertion, the Relying Party
+4/19 reader
+  +----------------+ | | | Signaling | | Server | | | +----------------+ ^
+4/20 head
+  Figure 3: A Call with IdP-Based Identity
+4/21 head
+  Figure 4 shows essentially the same calling scenario but with a call
+4/22 reader
+  As mentioned above, the domains communicate by some unspecified protocol,
+4/23 reader
+  +----------------+ Unspecified +----------------+ | | protocol | | |
+4/24 head
+  Figure 4: A Federated Call with IdP-Based Identity
+4.1/1 reader
+  For simplicity, assume the topology in Figure 3.
+4.1/2 reader
+  Alice and Bob are both users of a common calling service; they both have
+4.1/3 reader
+  They are both connected to the calling service via HTTPS and so know the
+4.1/4 reader
+  They also have accounts with some IdP.
+4.1/5 reader
+  This sort of identity service is becoming increasingly common in the Web
+4.1/6 reader
+  In this example, we show Alice and Bob using a separate identity service,
+4.1/7 reader
+  Alice is logged onto the calling service and decides to call Bob.
+4.1/8 reader
+  She can see from the calling service that he is online and the calling
+4.1/9 reader
+  Alice clicks the button, which initiates a JS callback that instantiates
+4.1/10 reader
+  This does not require a security check: JS from any origin is allowed to
+4.1/11 reader
+  Once the PeerConnection is created, the calling service JS needs to set
+4.1/12 reader
+  Because this is an audio/video call, it creates a MediaStream with two
+4.1/13 reader
+  At this point, the first security check is required: untrusted origins
+4.1/14 head
+  In the current W3C API, once some streams have been added, Alice's
+4.1/15 reader
+  * Media channel information
+4.1/16 reader
+  * Interactive Connectivity Establishment (ICE) [RFC8445] candidates
+4.1/17 reader
+  * A "fingerprint" attribute binding the communication to a key pair
+4.1/18 reader
+  Note that this key may simply be ephemerally generated for this call or
+4.1/19 reader
+  Prior to sending out the signaling message, the PeerConnection code
+4.1/20 reader
+  The exact details depend on the identity service (though as discussed in
+4.1/21 reader
+  The assertion may bind other information to the identity besides the
+4.1/22 reader
+  This message is sent to the signaling server, e.g., by fetch() [fetch] or
+4.1/23 reader
+  The signaling server processes the message from Alice's browser,
+4.1/24 reader
+  The JS on Bob's browser processes it, and alerts Bob to the incoming call
+4.1/25 reader
+  In this case, Alice has provided an identity assertion and so Bob's
+4.1/26 reader
+  It is also possible to have IdPs with which the browser has a specific
+4.1/27 reader
+  This allows the browser to display a trusted element in the browser
+4.1/28 reader
+  If Alice is in Bob's address book, then this interface might also include
+4.1/29 reader
+  If Bob agrees, a PeerConnection is instantiated with the message from
+4.1/30 reader
+  Then, a similar process occurs as on Alice's browser: Bob's browser
+4.1/31 reader
+  If Bob has a relationship with an IdP, the message will also come with an
+4.1/32 reader
+  At this point, Alice and Bob each know that the other party wants to have
+4.1/33 reader
+  Based purely on the interface provided by the signaling server, they know
+4.1/34 reader
+  This level of security is provided merely by having the fingerprint in
+4.1/35 reader
+  Because the far end sent an identity assertion along with their message,
+4.1/36 reader
+  Note that if the call is federated, as shown in Figure 4, then Alice is
+4.1/37 reader
+  Rather, she verifies it directly with Bob's IdP.
+4.1/38 reader
+  Of course, the call works perfectly well if either Alice or Bob doesn't
+4.1/39 reader
+  I.e., they simply have whatever information their calling site claims
+4.1/40 reader
+  Moreover, Alice might wish to make an anonymous call through an anonymous
+4.2/1 reader
+  As described in [RFC8826], Section 4.2, media consent verification is
+4.2/2 reader
+  Thus, Alice and Bob perform ICE checks with each other.
+4.2/3 reader
+  At the completion of these checks, they are ready to send non-ICE data.
+4.2/4 reader
+  At this point, Alice knows that (a) Bob (assuming he is verified via his
+4.2/5 reader
+  Note that it is not possible for an attacker who is on-path between Alice
+4.2/6 reader
+  Bob has the same security guarantees with respect to Alice.
+4.3/1 reader
+  Once the requisite ICE checks have completed, Alice and Bob can set up a
+4.3/2 reader
+  This is performed via DTLS [RFC6347] and DTLS-SRTP [RFC5763] keying for
+4.3/4 reader
+  The total number of channels depends on the amount of muxing; in the most
+4.3/6 reader
+  At this point, Alice and Bob know that they share a set of secure data
+4.3/7 reader
+  If Alice and Bob authenticated via their IdPs, then they also know that
+4.3/8 reader
+  Even if they do not use an IdP, as long as they have minimal trust in the
+4.4/1 reader
+  From a security perspective, everything from here on in is a little
+4.4/2 reader
+  Because of the security guarantees discussed in the previous sections,
+4.4/3 reader
+  The one remaining security property we need to establish is "consent
+4.4/4 reader
+  ICE specifies periodic Session Traversal Utilities for NAT (STUN)
+5/3 reader
+  The procedures in this section are based on the assumption that the
+5/4 reader
+  This does not preclude the definition of alternative means of binding an
+5/5 reader
+  The semantics of multiple "identity" attributes within an offer or answer
+5/15 reader
+  Example:
+5/17 reader
+  | Note that long lines in the example are folded to meet the | column
+5/18 reader
+  This specification does not define any extensions for the attribute.
+5/23 reader
+  See Section 7.6 for more details.
+5.1/1 reader
+  This section defines the SDP offer/answer [RFC3264] considerations for
+6.1/2 reader
+  Because the security of the origin depends on being able to authenticate
+6.1/4 reader
+  Note: This follows directly from the origin security model and is stated
+6.1/5 reader
+  Many Web browsers currently forbid by default any active mixed content on
+6.1/6 reader
+  That is, when JavaScript is loaded from an HTTP origin onto an HTTPS
+6.1/7 reader
+  Any browser which enforces such a policy will also not permit access to
+6.1/9 reader
+  Note that it is possible for a page which was not mixed content to become
+6.1/10 reader
+  The major risk here is that the newly arrived insecure JS might redirect
+6.1/13 reader
+  However, it is assumed that the identity assertion can be passed to
+6.2/8 reader
+  Note that it is unlikely that browsers would have X.509 certificates, but
+6.2/9 out it is about a user interface, which no program can see
+  Browsers servicing such requests SHOULD clearly indicate that identity to
+6.2/10 reader
+  The idea behind this type of permissions is that a user might have a
+6.2/11 reader
+  Narrow permissions grants allow the browser to do that enforcement.
+6.2/13 reader
+  Combined with secure authentication of the communicating peer, this
+6.2/14 out it is about a user interface, which no program can see
+  UI Requirement: The UI MUST clearly indicate when the user's camera and
+6.2/15 out it is about a user interface, which no program can see
+  This indication MUST NOT be suppressible by the JS and MUST clearly
+6.2/16 out it is about a user interface, which no program can see
+  UI Requirement: If the UI indication of camera/microphone use is
+6.2/17 reader
+  (Note: This may not be necessary in systems that are non-windows-based
+6.2/21 out it is about a user interface, which no program can see
+  * The browser MUST indicate any windows which are currently being shared
+6.2/23 out it is about a user interface, which no program can see
+  If the screen is being shared, then that MUST be indicated.
+6.2/25 reader
+  Because sites can always tunnel data through the server, further
+6.2/26 reader
+  (See Section 6.3 for a related issue.)
+6.2/27 out it is about a user interface, which no program can see
+  Implementations which support some form of direct user authentication
+6.2/28 out it is about a user interface, which no program can see
+  Specifically, the implementation SHOULD provide the following
+6.2/29 out it is about a user interface, which no program can see
+  * Allow future calls to this verified user.
+6.2/30 out it is about a user interface, which no program can see
+  * Allow future calls to any verified user who is in my system address
+6.2/31 out it is about a user interface, which no program can see
+  Implementations SHOULD also provide a different user interface indication
+6.2/32 reader
+  Section 6.5 provides more on this.
+6.3/6 reader
+  While continuing consent is required, the ICE [RFC8445], Section 11
+6.3/9 reader
+  A separate document will profile the ICE timers to be used; see
+6.4/1 reader
+  A side effect of the default ICE behavior is that the peer learns one's
+6.4/2 reader
+  This has negative privacy consequences in some circumstances.
+6.4/3 reader
+  The API requirements in this section are intended to mitigate this issue.
+6.4/4 reader
+  Note that these requirements are not intended to protect the user's IP
+6.4/5 reader
+  In general, the site will learn at least a user's server-reflexive
+6.4/6 reader
+  Rather, these requirements are intended to allow a site to cooperate with
+6.4/7 reader
+  Hiding the user's IP address from the server requires some sort of
+6.4/9 reader
+  (Note: Determining when the call has been answered is a question for the
+6.4/10 reader
+  This enables a user to prevent a peer from learning their IP address if
+6.4/12 reader
+  This prevents the peer from learning one's IP address at all.
+6.4/15 reader
+  Taken together, this and the previous requirement allow ICE negotiation
+6.4/16 reader
+  They also allow users to completely hide their IP address for the
+6.4/17 reader
+  Finally, they allow a mechanism for the user to optimize performance by
+6.4/18 reader
+  Note that some enterprises may operate proxies and/or NATs designed to
+6.4/19 reader
+  WebRTC provides no explicit mechanism to allow this function.
+6.4/20 reader
+  Either such enterprises need to proxy the HTTP/HTTPS and modify the SDP
+6.4/21 reader
+  Note: These requirements are intended to allow sites to conceal the
+6.4/22 reader
+  For guidance on concealing the user's IP address from the calling site
+6.5/14 reader
+  Note: the IETF is in the process of standardizing DTLS 1.3 [TLS-DTLS13].
+6.5/18 reader
+  This is intended to allow for unlinkability.
+6.5/20 reader
+  This can be used to enable key continuity-based authentication, and could
+6.5/22 reader
+  (This avoids creating a super-cookie.)
+6.5/24 reader
+  This requirement preserves the end-to-end security of the media.
+6.5/25 out it is about a user interface, which no program can see
+  UI Requirements: A user-oriented client MUST provide an "inspector"
+6.5/26 out it is about a user interface, which no program can see
+  The following properties SHOULD be displayed "up-front" in the browser
+6.5/27 out it is about a user interface, which no program can see
+  * A client MUST provide a user interface through which a user may
+6.5/28 out it is about a user interface, which no program can see
+  * A client MUST provide a user interface through which a user may
+6.5/29 out it is about a user interface, which no program can see
+  * If the far endpoint was directly verified, either via a third- party
+6.5/30 out it is about a user interface, which no program can see
+  X.509 identities and Web IdP identities have similar semantics and should
+6.5/31 head
+  The following properties are more likely to require some "drill- down"
+6.5/32 out it is about a user interface, which no program can see
+  * The "security characteristics" MUST indicate the cryptographic
+6.5/33 out it is about a user interface, which no program can see
+  * The "security characteristics" MUST indicate whether FS is provided.
+6.5/34 out it is about a user interface, which no program can see
+  * The "security characteristics" MUST include some mechanism to allow an
+6.5/35 out it is about a user interface, which no program can see
+  These are compared by the peers to authenticate one another.
+7/1 reader
+  NOTE: The mechanism described in this section was designed relatively
+7/2 reader
+  In retrospect, the WG was too optimistic about the enthusiasm for this
+7/3 reader
+  At the time of publication, it has not been widely adopted or
+7/4 reader
+  It appears in this document as a description of the state of the art as
+7/5 reader
+  In a number of cases, it is desirable for the endpoint (i.e., the
+7/6 reader
+  For instance, users may be making a call via a federated system where
+7/7 reader
+  Alternately, they may be making a call on a site which they minimally
+7/8 reader
+  Recently, a number of Web-based identity technologies (OAuth, Facebook
+7/9 reader
+  While the details vary, what these technologies share is that they have a
+7/10 reader
+  For instance, if Alice has an account at example.org, Alice could use the
+7/11 reader
+  The development of these technologies allows us to separate calling from
+7/12 reader
+  Whatever the underlying technology, the general principle is that the
+7/13 reader
+  Similarly, the Relying Party is the browser and not the signaling site.
+7/15 reader
+  The mechanisms defined in this document do not require the browser to
+7/16 reader
+  Instead, this document provides a generic interface which any IdP can
+7/17 reader
+  Thus, new IdPs and protocols can be introduced without change to either
+7/18 reader
+  This avoids the need to make a commitment to any particular identity
+7.1/1 head
+  Any federated identity protocol has three major participants:
+7.1/2 reader
+  Authenticating Party (AP): The entity which is trying to establish its
+7.1/3 reader
+  Identity Provider (IdP): The entity which is vouching for the AP's
+7.1/4 reader
+  Relying Party (RP): The entity which is trying to verify the AP's
+7.1/5 reader
+  The AP and the IdP have an account relationship of some kind: the AP
+7.1/6 reader
+  This means that the browser must somehow know which IdP(s) the user has
+7.1/7 reader
+  This can either be something that the user configures into the browser or
+7.1/8 reader
+  The use case for having this information configured into the browser is
+7.1/9 reader
+  This is becoming common in new browsers.
+7.1/10 reader
+  However, it should also be possible for the IdP information to simply be
+7.1/11 head
+  At a high level, there are two kinds of IdPs:
+7.1/12 reader
+  Authoritative: IdPs which have verifiable control of some section of the
+7.1/13 reader
+  For instance, in the realm of email, the operator of "example.com" has
+7.1/14 reader
+  Thus, "alice@example.com" is whoever the operator says it is.
+7.1/15 reader
+  Examples of systems with authoritative IdPs include DNSSEC, an identity
+7.1/16 reader
+  Third-Party: IdPs which don't have control of their section of the
+7.1/17 reader
+  Because the IdP doesn't actually control the namespace, RPs need to trust
+7.1/18 reader
+  Probably the best-known example of a third-party IdP is SSL/TLS
+7.1/21 reader
+  Note that this does not mean that the IdP might not lie, but that is a
+7.1/24 reader
+  This is a significant advantage of authoritative IdPs and implies that if
+7.2/2 reader
+  The details of the mechanism are described in the W3C API specification,
+7.2/4 head
+  Note that there are two logically separate functions here:
+7.2/7 reader
+  The same IdP JS "endpoint" is used for both functions, but of course a
+7.2/8 reader
+  +--------------------------------------+ | Browser | | | |
+7.2/9 head
+  When the PeerConnection object wants to interact with the IdP, the
+7.2/12 reader
+  This allows the IdP to load whatever JS is necessary into the proxy.
+7.2/18 reader
+  This approach allows us to decouple the browser from any particular IdP;
+7.2/19 reader
+  The IdP provides whatever logic is necessary to bridge the generic
+7.2/20 reader
+  Thus, a single browser can support any number of identity protocols,
+7.3/1 head
+  There are two parts to this work:
+7.3/2 reader
+  * The precise information from the signaling message that must be
+7.3/3 reader
+  This is specified in Section 7.4.
+7.3/4 reader
+  * The interface to the IdP, which is defined in the companion W3C WebRTC
+7.3/5 reader
+  The WebRTC API specification also defines JavaScript interfaces that the
+7.3/6 reader
+  That API also provides access to the assertion-generation capability and
+7.4/1 reader
+  An identity assertion binds the user's identity (as asserted by the IdP)
+7.4/3 head
+  This is provided as a JavaScript object (also known as a dictionary or
+7.4/10 reader
+  It is consumed solely by the RP's browser.
+7.4/11 reader
+  The IdP merely treats it as an opaque value to be attested to.
+7.4/12 reader
+  Thus, new parameters can be added to the assertion without modifying the
+7.4.1/5 head
+  For example:
+7.4.1/7 reader
+  | Note that long lines in the example are folded to meet the | column
+7.5/2 head
+  Each IdP proxy instance is associated with two values:
+7.5/8 out what a server does is a choice
+  Each IdP MUST serve its initial entry page (i.e., the one loaded by the
+7.5/9 head
+  The well-known URI for an IdP proxy is formed from the following URI
+7.5/21 reader
+  For example, for the IdP "identity.example.com" and the protocol
+7.5/25 reader
+  I.e., the IdP is still regarded as authoritative for the original domain.
+7.5.1/1 reader
+  How an AP determines the appropriate IdP domain is out of scope of this
+7.5.1/2 reader
+  In general, however, the AP has some actual account relationship with the
+7.5.1/3 reader
+  Thus, the AP somehow supplies the IdP information to the browser.
+7.5.1/4 head
+  Some potential mechanisms include:
+7.5.1/5 reader
+  * Provided by the user directly.
+7.5.1/6 reader
+  * Selected from some set of IdPs known to the calling site (e.g., a
+7.5.2/1 reader
+  Unlike the AP, the RP need not have any particular relationship with the
+7.5.2/2 reader
+  Rather, it needs to be able to process whatever assertion is provided by
+7.6/5 reader
+  This value is a hint that the IdP can use to select amongst multiple
+7.6/6 reader
+  The "username" is a string that has no meaning to any entity other than
+7.6/7 head
+  An identity assertion that is successfully provided by the IdP consists
+7.6/11 reader
+  This is only interpretable by the identified IdP or the IdP code running
+7.6/12 head
+  Figure 5 shows an example assertion formatted as JSON.
+7.6/13 reader
+  In this case, the message has presumably been digitally signed/MACed in
+7.6/15 reader
+  Figure 5: Example Assertion
+7.6/17 out what a server does is a choice
+  IdPs SHOULD ensure that any assertions they generate cannot be
+7.6/18 out what a server does is a choice
+  E.g., they should use a distinct format or have separate cryptographic
+7.6/19 reader
+  Line breaks are inserted solely for readability.
+7.7/1 reader
+  In order to generate an identity assertion, the IdP needs proof of the
+7.7/2 reader
+  It is common practice to authenticate users (using passwords or
+7.7/4 reader
+  Therefore, if a user is logged in, the IdP could have all the information
+7.7/5 reader
+  An IdP proxy is unable to generate an assertion if the user is not logged
+7.7/7 reader
+  The application can then load the provided URL to enable the user to
+7.7/8 reader
+  The communication between the application and the IdP is described in
+8/3 reader
+  Depending on the identity protocol, the proxy might contact the IdP
+8/4 reader
+  For instance, an OAuth-based protocol will likely require using the IdP
+8/5 head
+  Regardless of the mechanism, if verification succeeds, a successful
+8/7 reader
+  Details of this are provided in Section 8.1.
+8/9 head
+  Figure 6 shows an example response, which is JSON-formatted.
+8/11 head
+  Figure 6: Example Verification Result
+8.1/13 reader
+  For example, with a "user" of "user@133" and a "domain" of
+8.1/14 out it is about a user interface, which no program can see
+  Implementations are cautioned to take care when displaying user
+8.1/15 out it is about a user interface, which no program can see
+  If such characters are unescaped prior to display, implementations MUST
+9/1 reader
+  Much of the security analysis of RTCWEB is contained in [RFC8826] or in
+9/2 reader
+  In order to avoid repetition, this section focuses on (a) residual
+9.1/1 reader
+  If HTTPS is not used to secure communications to the signaling server,
+9.1/2 reader
+  Even if HTTPS is used, the signaling server can potentially mount a
+9.1/3 reader
+  The UI requirements in Section 6.5 are designed to provide such a
+9.1/4 reader
+  The identity service mechanisms in Section 7 are more suitable for
+9.1/5 reader
+  Note, however, that a malicious signaling service can strip off any such
+9.1/6 reader
+  Note that all of the third-party security mechanisms available (whether
+9.1/7 reader
+  Users who wish to assure themselves of security against a malicious IdP
+9.1/9 reader
+  For instance, if content JS were able to compute digital signatures, then
+9.1/10 reader
+  Note that it is not sufficient merely to deny the content JS direct
+9.1/12 reader
+  By far the safest approach is simply to deny the ability to perform any
+9.1/13 reader
+  Operations that depend on public information, such as exporting the
+9.2/1 head
+  The requirements in this document are intended to allow:
+9.2/2 reader
+  * Users to participate in calls without revealing their location.
+9.2/3 reader
+  * Potential callees to avoid revealing their location and even presence
+9.2/4 reader
+  However, these privacy protections come at a performance cost in terms of
+9.2/5 out it asks something of authors, and nothing of who reads what they make
+  Sites SHOULD make users aware of these tradeoffs.
+9.2/6 reader
+  Note that the protections provided here assume a non-malicious calling
+9.2/7 reader
+  As the calling service always knows the user's status and (absent the use
+9.2/8 reader
+  Users who wish privacy against the calling sites they are using must use
+9.2/9 reader
+  Combined WebRTC/Tor implementations SHOULD arrange to route the media as
+9.2/10 reader
+  Currently this will produce very suboptimal performance.
+9.2/11 reader
+  Additionally, any identifier which persists across multiple calls is
+9.2/12 out it asks something of authors, and nothing of who reads what they make
+  Such services SHOULD instruct the browser to use separate DTLS keys for
+9.2/13 reader
+  Otherwise, the other side will learn linkable information that would
+9.3/1 reader
+  The consent mechanisms described in this document are intended to
+9.3/2 reader
+  While these mechanisms are sufficient to protect victims who have not
+9.3/3 reader
+  Consider the case of a call center which accepts calls via WebRTC.
+9.3/4 reader
+  An attacker proxies the call center's front-end and arranges for multiple
+9.3/5 reader
+  Note that this requires user consent in many cases, but because the data
+9.3/6 reader
+  Since ICE will complete, browsers can then be induced to send large
+9.3/7 reader
+  Preventing this attack requires that automated WebRTC implementations
+9.3/8 reader
+  Another related attack is for the signaling service to swap the ICE
+9.3/9 reader
+  Muxing multiple media flows over a single transport makes it harder to
+9.3/11 reader
+  Yet another attack, suggested by Magnus Westerlund, is for the attacker
+9.3/12 reader
+  It induces the victim to make a call and then uses its control of other
+9.3/13 reader
+  It then translates their offers into apparent answers to the victim,
+9.3/14 reader
+  The victim still responds to ICE responses, and now the browsers all try
+9.3/16 reader
+  [RFC8834], Section 13 documents a number of potential RTCP-based DoS
+9.3/17 reader
+  Note that attacks based on confusing one end or the other about consent
+9.3/18 reader
+  On the other hand, signing the entire message severely restricts the
+9.4/1 reader
+  This mechanism relies for its security on the IdP and on the
+9.4/2 reader
+  At a high level, the IdP is attesting that the user identified in the
+9.4/3 reader
+  Thus, it must not be possible for arbitrary third parties to get
+9.4.1/1 reader
+  Fundamentally, the IdP proxy is just a piece of HTML and JS loaded by the
+9.4.1/2 reader
+  However, that proxy would be in the attacker's origin, not the IdP's
+9.4.1/4 out what a server does is a choice
+  Thus, the IdP proxy on the sender's side MUST ensure that it is running
+9.4.1/5 reader
+  Note that this check only asserts that the browser (or some other entity
+9.4.1/6 reader
+  It does not demonstrate that the browser has access to the associated
+9.4.1/7 reader
+  See [RFC8844] for defenses against this form of attack.
+9.4.2/2 reader
+  This requirement prevents an attacker who can write some resources at the
+9.4.3/1 reader
+  Depending on the structure of the IdP's assertions, the calling site may
+9.4.3/2 reader
+  In many cases, this is not an issue because the user is authenticating to
+9.4.3/3 reader
+  However, in other cases, the user may not have already revealed their
+9.4.3/4 out what a server does is a choice
+  In general, IdPs SHOULD either verify that the user is willing to have
+9.4.3/5 reader
+  The "domain" field of the assertion request can be used to check that the
+9.4.4/1 reader
+  As discussed above, each third-party IdP represents a new universal trust
+9.4.4/2 reader
+  Most IdPs, even those which issue unqualified identities such as
+9.4.4/3 reader
+  However, in such cases, the user interface implications are not entirely
+9.4.4/4 reader
+  One intermediate approach is to have special (potentially user
+9.4.4.1/1 reader
+  Because a broad range of characters are permitted in identity strings, it
+9.4.4.1/2 reader
+  This is a problem with any identifier space of this type (e.g., email
+9.4.4.1/3 out it asks something of authors, and nothing of who reads what they make
+  Those minting identifiers should avoid mixed scripts and similar
+9.4.4.1/4 out it is about a user interface, which no program can see
+  Those presenting these identifiers to a user should consider highlighting
+9.4.4.1/5 reader
+  Other best practices are still in development.
+9.4.5/1 reader
+  A number of optional Web security features have the potential to cause
+9.4.5.1/1 reader
+  When popup blocking is in use, the IdP proxy is unable to generate popup
+9.4.5.1/2 reader
+  This prevents the IdP proxy from being used to circumvent user
+9.4.5.1/3 reader
+  The "LOGINNEEDED" message allows the IdP proxy to inform the calling site
+9.4.5.2/1 reader
+  Some browsers allow users to block third party cookies (cookies
+9.4.5.2/2 reader
+  Any IdP which uses cookies to persist logins will be broken by
+9.4.5.2/3 reader
+  One option is to accept this as a limitation; another is to have the

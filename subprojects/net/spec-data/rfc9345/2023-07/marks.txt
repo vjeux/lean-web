@@ -76,10 +76,20 @@
   A server that supports this specification SHALL send a
 4.1.2/2 out what a server does is a choice
   The body of the extension consists of a SignatureSchemeList.
+4.1.2/3 out what a server does is a choice
+  If the server receives a delegated credential without having indicated
+4.1.2/4 out nothing that a browser or Node does reaches it
+  If the extension is present, the client MAY send a delegated credential;
 4.1.2/5 Net.Tls12.CertificateRequest.codec
   When a (D)TLS version negotiated is less than 1.3, the client MUST ignore
+4.1.2/6 out nothing that a browser or Node does reaches it
+  The client MUST send the delegated credential as an extension in the
 4.1.2/7 out what a server does is a choice
   If the client sends multiple delegated credentials extensions in a single
+4.1.2/8 out nothing that a browser or Node does reaches it
+  The algorithm field MUST be of a type advertised by the server in the
+4.1.2/9 out what a server does is a choice
+  Servers that receive non-valid delegated credentials MUST terminate the
 4.1.3/2 head
   It then performs the following checks with expiry time set to the
 4.1.3/6 reader

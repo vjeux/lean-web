@@ -858,6 +858,16 @@
   This is considered an OOTB packet as defined in Section 8.4.
 9.2/38 reader
   Normal T1-init timer expiration will cause the INIT or COOKIE chunk to be
+10/2 out nothing that a browser or Node does reaches it
+  ICMP1) An implementation MAY ignore all ICMPv4 messages where the type
+10/3 out nothing that a browser or Node does reaches it
+  ICMP2) An implementation MAY ignore all ICMPv6 messages where the type
+10/5 out nothing that a browser or Node does reaches it
+  ICMP4) An implementation MAY ignore all ICMPv6 messages of type
+10/15 out nothing that a browser or Node does reaches it
+  ICMP9) If the ICMP type is "Destination Unreachable", the implementation
+10/16 out nothing that a browser or Node does reaches it
+  SCTP MAY provide information to the upper layer indicating the reception
 10/17 reader
   These procedures differ from [RFC1122] and from its requirements for
 10/18 reader

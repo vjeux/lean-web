@@ -418,6 +418,8 @@
   The language tag syntax suggests that, depending on the specific
 4.4.1/1 reader
   Some applications and protocols are forced to allocate fixed buffer sizes
+4.4.1/3 out it says how standards are to be written
+  Any such limitation SHOULD be clearly documented, and such documentation
 4.4.1/4 reader
   A protocol that allows tags to be truncated at an arbitrary limit,
 4.4.1/5 reader
@@ -430,6 +432,8 @@
   Thus, the "limit" might be 50 or more characters, but it could
 4.4.1/9 head
   The considerations for assigning a buffer limit are:
+4.4.1/11 out it is about a user interface, which no program can see
+  Implementations SHOULD warn the user when a tag is truncated since
 4.4.1/13 out it says how standards are to be written
   Protocols or specifications that specify limited buffer sizes for
 4.4.1/14 reader

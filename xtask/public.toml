@@ -6,3 +6,4 @@
 
 "github.com/facebook/react" = "React's repository before it moved to github.com/react/react; external.toml named it in the commit that pinned React (spec 003 FR7)"
 "facebook/zstd" = "Zstandard's public reference repository, github.com/facebook/zstd, whose test files spec 062 FR15 names"
+"OAuth, Facebook" = "a sentence of RFC 8827 on identity (section 7) names two technologies of the web as examples, and the marks of the text quote its sentences (spec 069)"

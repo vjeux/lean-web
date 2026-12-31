@@ -1,0 +1,88 @@
+# What makes true here what this text says, and what of it needs nothing: a unit, or a part of it by its place there (`5.3/2`), with its mark
+# (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
+2/1 reader
+  This document uses terminology defined in [RFC8445].
+3/1 reader
+  A multihomed ICE agent can potentially send and receive connectivity
+3/2 reader
+  It is possible for an interface to have several IP addresses associated
+3/3 reader
+  To avoid unnecessary delay when performing connectivity checks, it would
+3/4 reader
+  The application knowledge regarding the reliability of an interface can
+3/5 reader
+  This would require the application to have the right permissions to
+3/7 reader
+  When to consider connectivity as unreliable is implementation specific.
+3/8 reader
+  Usage of ICE is not limited to Voice over IP (VoIP) applications.
+3/9 reader
+  What an application sees as unreliability might be determined by a mix of
+3/10 reader
+  This is purely an optimization to speed up the ICE connectivity check
+3/12 reader
+  This ensures that all interfaces get a fair chance to perform their
+4/2 reader
+  This makes ICE connectivity checks more responsive to broken-path
+4/4 reader
+  However, modifying the checklist directly can lead to uncoordinated local
+4/7 reader
+  This increases the chance of IPv6 connectivity checks to complete first
+4/8 reader
+  This enables implementations to follow the intent of "Happy Eyeballs:
+4/9 reader
+  It is worth noting that the timing recommendations in [RFC8305] will be
+4/10 head
+  A simple formula to calculate how many IPv6 addresses to put before any
+4/13 reader
+  If a host has two IPv4 addresses and six IPv6 addresses, it will insert
+5/2 head
+  The formula is as follows:
+5/9 reader
+  This is useful if there are a lot of IPv6 host candidates effectively
+5/11 reader
+  The list below shows a sorted local candidate list where the priority is
+5/12 reader
+  To allow for earlier connectivity checks for the IPv4 server reflexive
+5/13 reader
+  This is just an example of how candidate priorities can be calculated to
+5/15 reader
+  SRFLX = server reflexive
+5/16 reader
+  Note that the list does not alter the component ID part of the formula.
+5/17 reader
+  This keeps the different components (RTP and the Real-time Transport
+5/18 reader
+  What matters is the ordering of the candidates with component ID 1.
+5/19 reader
+  Once the checklist is formed for a media stream, the candidate pair with
+5/20 reader
+  If the ICE connectivity check is successful, then other candidate pairs
+5/22 reader
+  The checklist is made up of candidate pairs.
+5/23 reader
+  A candidate pair is two candidates paired up and given a candidate pair
+5/24 head
+  Using the pair priority formula:
+5/27 reader
+  This ensures that the local and remote checklists are coordinated.
+5/28 reader
+  Even if the two agents have different algorithms for choosing the
+5/29 reader
+  The agent that has promoted IPv4 cautiously, i.e., lower IPv4 candidate
+5/30 reader
+  These recommendations are backward compatible with the original ICE
+5/31 reader
+  The resulting local and remote checklist will still be synchronized.
+5/32 reader
+  Dependent of the nomination method in use, the procedures described in
+5/33 reader
+  A test implementation of an example algorithm is available at
+7/1 reader
+  The security considerations described in [RFC8445] are valid.
+7/2 reader
+  It changes recommended values and describes how an agent could choose
+7/3 reader
+  In Section 3, the agent can prioritize the network interface based on
+7/4 reader
+  This can potentially be unwanted information leakage towards the remote

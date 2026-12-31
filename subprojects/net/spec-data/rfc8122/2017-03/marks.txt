@@ -56,6 +56,8 @@
   Note that when the offer/answer model is being used, it is possible for a
 6.2/9 reader
   If offer/answer is not being used (e.g., if the SDP was sent over the
+6.2/10 out nothing that a browser or Node does reaches it
+  In this case, servers MAY request client certificates, which SHOULD be
 7/1 reader
   This entire document concerns itself with security.
 7/2 reader
@@ -64,6 +66,8 @@
   See the SDP specification [8] for security considerations applicable to
 7/4 reader
   Offering a TCP/TLS connection in SDP (or agreeing to one in the SDP
+7/5 reader
+  Instead, the endpoint must engage in the standard TLS negotiation
 7/7 reader
   Like all SDP messages, SDP messages describing TLS streams are conveyed
 7/8 reader

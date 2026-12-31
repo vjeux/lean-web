@@ -1,0 +1,122 @@
+# What makes true here what this text says, and what of it needs nothing: a unit, or a part of it by its place there (`5.3/2`), with its mark
+# (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
+2.1/1 reader
+  ALG - Application Level Gateway. bps - bits per second.
+2.1/2 reader
+  RTSP - Real-Time Streaming Protocol, see [8].
+2.1/3 reader
+  SDP - Session Description Protocol, see [1].
+2.1/4 reader
+  SAP - Session Announcement Protocol, see [5].
+2.1/5 reader
+  SIP - Session Initiation Protocol, see [6].
+2.1/6 reader
+  TIAS - Transport Independent Application Specific maximum, a bandwidth
+2.2/1 out it says how standards are to be written
+  The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+6.1/1 reader
+  This chapter describes a solution for the problems outlined in this
+6.1/2 reader
+  The solution is based upon the definition of a new Transport Independent
+6.1/3 reader
+  The CT is a session level modifier and cannot easily be dealt with.
+6.1/5 reader
+  An example of how to calculate a reasonable worst case overhead is: Take
+6.1/8 reader
+  The small unfairness between hosts is deemed acceptable.
+6.2.1/1 head
+  A new bandwidth modifier is defined to be used for the following
+6.2.1/2 reader
+  - Resource reservation.
+6.2.1/3 reader
+  A single bit-rate can be enough for use as a resource reservation.
+6.2.1/4 reader
+  Some characteristics can be derived from the stream, codec type, etc. In
+6.2.1/5 reader
+  - Maximum media codec rate.
+6.2.1/6 reader
+  With the definition below of "TIAS", the given bit-rate will mostly be
+6.2.1/7 reader
+  Therefore, it gives a good indication of the maximum codec bit- rate
+6.2.1/11 reader
+  For example, a modem user can determine if the session fits his modem's
+6.2.1/12 reader
+  - Determine the RTP session bandwidth and derive the RTCP bandwidth.
+6.2.2/1 head
+  A new session and media level bandwidth modifier is defined:
+6.2.2/8 reader
+  This is due to the possibility that not all streams have their maximum at
+6.2.2/9 reader
+  This can normally only be verified for stored media streams.
+6.2.2/11 head
+  In the context of RTP transport, the TIAS value is defined as:
+6.2.2/14 reader
+  This may allow one to use the same value for RTP- based media transport,
+6.2.2/15 reader
+  Note 1: The usage of bps is not in accordance with RFC 2327 [1].
+6.2.2/17 reader
+  The change is done to allow for better resolution, and has also been used
+6.2.2/20 reader
+  A specification of how to derive the RTCP bit-rate when using TIAS is
+6.2.3/1 reader
+  "TIAS" is primarily intended to be used at the SDP media level.
+6.2.3/8 reader
+  The presence of a value including lower-layer overhead, even with its
+6.3/1 reader
+  To be able to calculate the bandwidth value including the lower layers
+6.3/2 head
+  The SDP session and media level maximum packet rate attribute is defined
+6.3/13 reader
+  Note: the value at session level can be less then the sum of the
+6.5/1 reader
+  This chapter does not solve the fairness and possible bit-rate change
+6.5/2 reader
+  These differences are considered small enough, and known solutions
+6.5/3 reader
+  This section provides a consistent way of calculating the bit-rate to
+6.5.1/1 reader
+  Giving the exact same RTCP bit-rate value to both the IPv4 and IPv6 hosts
+6.5.1/2 reader
+  The sending rate represents the number of RTCP packets sent during a
+6.5.1/3 reader
+  The sending of RTCP is limited according to rules defined in the RTP
+6.5.1/4 reader
+  For a 100-byte RTCP packet (including UDP/IPv4), the IPv4 sender has an
+6.5.1/5 reader
+  This rate falls with larger RTCP packets.
+6.5.1/6 reader
+  For example, 300-byte packets will only give the IPv4 host a 7% higher
+6.5.1/7 reader
+  The above rule for deriving RTCP bandwidth gives the same behavior as
+6.5.1/8 reader
+  The two hosts will be fair when the TIAS/maxprate ratio is approximately
+6.5.1/9 reader
+  For a TIAS/maxprate ratio of 5 bytes/packet, the IPv6 host will be
+6.5.1/10 reader
+  The larger the RTCP packets become, the more it will favor the IPv6 host
+6.5.1/11 reader
+  The conclusions is that, within the normal useful combination of
+6.5.1/12 reader
+  For the 20-byte difference in overhead between IPv4 and IPv6 headers, the
+6.6/1 reader
+  This chapter defines in ABNF from RFC 2234 [2] the bandwidth modifier and
+6.6/2 head
+  The bandwidth modifier:
+6.6/5 head
+  The maximum packet rate attribute:
+8/1 reader
+  The bandwidth value that is supplied by the parameters defined here can
+8/2 reader
+  By altering the bandwidth value, one can fool a receiver into reserving
+8/3 reader
+  Reserving too much may result in unwanted expenses on behalf of the user,
+8/4 reader
+  If too little bandwidth is reserved, the receiving user's quality may be
+8/5 reader
+  Trusting a too-large TIAS value may also result in the receiver rejecting
+8/6 out it asks something of authors, and nothing of who reads what they make
+  Due to these security risks, it is strongly RECOMMENDED that the SDP be
+8/8 reader
+  For example, a single channel AMR-encoded voice stream claiming to use
+8/9 reader
+  Please note that some of the above security requirements are in conflict

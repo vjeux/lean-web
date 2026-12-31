@@ -50,6 +50,8 @@
   * The SDP "tls-id" attribute, defined in this specification, is used to
 5.1/19 reader
   This specification does not define the usage of the SDP "connection"
+5.1/20 reader
+  However, the attribute MAY be used if the DTLS association is used
 5.1/25 reader
   SDP offerers and answerers might reuse certificates across multiple DTLS
 5.1/27 reader

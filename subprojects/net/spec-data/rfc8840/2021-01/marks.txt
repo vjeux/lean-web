@@ -1,0 +1,152 @@
+# What makes true here what this text says, and what of it needs nothing: a unit, or a part of it by its place there (`5.3/2`), with its mark
+# (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
+2/1 out it says how standards are to be written
+  The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+2/2 reader
+  This specification makes use of terminology defined by the ICE protocol
+2/3 reader
+  It is assumed that the reader is familiar with the terminology from both
+2/4 reader
+  [RFC8445] also describes how ICE makes use of the Session Traversal
+3/1 reader
+  When using ICE for SIP according to [RFC8839], the ICE candidates are
+3/2 reader
+  This specification defines an additional mechanism where candidates can
+3/3 reader
+  This also allows ICE candidates to be sent in parallel to an ongoing
+3/4 reader
+  Typically, in cases where Trickle ICE is fully supported, the Offerer
+3/7 head
+  Figure 1 shows such a sample exchange:
+3/8 reader
+  STUN/TURN STUN/TURN Servers Alice Bob Servers | | | | | STUN Bi.Req. |
+3/9 reader
+  Note: "SRFLX" denotes server-reflexive candidates
+3/10 head
+  Figure 1: Sample Trickle ICE Scenario with SIP
+3.1/1 reader
+  In order to benefit from Trickle ICE's full potential and reduce session
+3.1/2 reader
+  Such Offers and Answers can only be handled meaningfully by agents that
+3.1/3 reader
+  Contrary to other protocols, where "in advance" capability discovery is
+3.1/4 reader
+  This presents an issue for Trickle ICE implementations as SIP UAs do not
+3.1/5 reader
+  The Half Trickle mode of operation defined in the Trickle ICE
+3.1/6 reader
+  While using Half Trickle does provide a working solution, it also comes
+3.1/7 reader
+  Therefore, Section 5 makes several alternative suggestions that enable
+3.1/8 reader
+  Section 5.2 describes anticipatory discovery for implementations that
+3.2/1 reader
+  From the perspective of SIP middleboxes and proxies, the Offer/Answer
+3.2/2 reader
+  However, in order to have the full picture of the candidate exchange, the
+3.2/3 reader
+  +-------------------------------+ +-------------------------------+ |
+3.2/4 head
+  Figure 2: Distinguishing between Trickle ICE and Traditional Signaling
+3.2/5 reader
+  From an architectural viewpoint, as displayed in Figure 2, exchanging
+3.2/6 reader
+  Then, such INFO requests do not impact the state of the Offer/Answer
+3.2/7 reader
+  Consequently, INFO requests are not considered Offers or Answers.
+4/1 reader
+  Trickle ICE Agents will exchange ICE descriptions compliant to [RFC8838]
+4/2 head
+  This requires the following SIP-specific extensions:
+4/4 out it asks something of authors, and nothing of who reads what they make
+  Trickle ICE Agents MUST indicate support for Trickle ICE by including the
+4/9 reader
+  If the complete candidate set is already included in the initial Offer,
+4/11 out it asks something of authors, and nothing of who reads what they make
+  Trickle ICE Agents MAY exchange additional ICE candidates using INFO
+4/12 out it asks something of authors, and nothing of who reads what they make
+  The INFO requests carry an Info-Package: trickle-ice.
+4/13 out it asks something of authors, and nothing of who reads what they make
+  Trickle ICE Agents MUST be prepared to receive INFO requests within that
+4/15 out it asks something of authors, and nothing of who reads what they make
+  Trickle ICE Agents MAY exchange additional ICE candidates before the
+4/16 reader
+  Note that in case of forking, multiple early dialogs may exist.
+4/17 reader
+  The following sections provide further details on how Trickle ICE Agents
+4.1.1/5 reader
+  This avoids potential ICE mismatch (see [RFC8839]) for the RTCP transport
+4.1.1/8 reader
+  The "mid" attribute identifies the "m=" line to which a candidate belongs
+4.1.2/3 reader
+  In case of a "m/c=" line with default values, none of the eventually
+4.1.3/5 reader
+  This avoids potential ICE mismatch (see [RFC8839]) for the RTCP transport
+4.1.4/2 reader
+  In case of a "m/c=" line with default values, none of the eventually
+6/1 reader
+  The following consideration describes options for Trickle ICE in order to
+6/2 reader
+  Handling of the "rtcp" attribute [RFC3605] and the "rtcp-mux" attribute
+6/3 reader
+  These considerations are still valid for Trickle ICE; however, trickling
+6/7 out it asks something of authors, and nothing of who reads what they make
+  A Trickle Answerer MAY include an "rtcp-mux" attribute [RFC5761] in the
+6/8 reader
+  The Trickle Answerer needs to follow the guidance on the usage of the
+6/9 reader
+  Receipt of this attribute at the Offerer in an INFO request prior to the
+6/11 reader
+  This behavior is illustrated by the following example Offer that
+6/13 reader
+  Once the dialog is established as described in Section 4.3, the Answerer
+6/14 reader
+  INFO sip:alice@example.com SIP/2.0 ...
+6/15 reader
+  Info-Package: trickle-ice Content-type: application/trickle-ice-sdpfrag
+6/17 reader
+  This INFO request indicates that the Answerer supports and uses RTP and
+6/18 reader
+  It allows the Offerer to omit gathering RTCP candidates or releasing
+7/1 reader
+  The following considerations describe options for Trickle ICE in order to
+7/2 reader
+  It is assumed that the reader is familiar with [RFC8843].
+7/3 reader
+  ICE candidate exchange is already considered in Section 10 of [RFC8843].
+7/4 reader
+  These considerations are still valid for Trickle ICE; however, trickling
+7/11 out it asks something of authors, and nothing of who reads what they make
+  A Trickle Answerer SHOULD include a "group:BUNDLE" attribute [RFC8843] at
+7/12 out it asks something of authors, and nothing of who reads what they make
+  When doing so, the Answerer MUST include all identification-tags in the
+7/13 reader
+  Receipt of this attribute at the Offerer in an INFO request prior to the
+7/15 reader
+  This behavior is illustrated by the following example Offer that
+7/18 reader
+  The example Offer indicates support for RTP and RTCP multiplexing and
+7/19 reader
+  Once the dialog is established as described in Section 4.3, the Answerer
+7/20 reader
+  INFO sip:alice@example.com SIP/2.0 ...
+7/21 reader
+  Info-Package: trickle-ice Content-type: application/trickle-ice-sdpfrag
+7/23 reader
+  This INFO request indicates that the Answerer supports and uses Media
+7/24 reader
+  Note that the Answerer only includes a single pseudo "m=" line since
+7/25 reader
+  The INFO request also indicates that the Answerer accepted the suggested
+7/26 reader
+  This allows the Offerer to omit gathering RTP and RTCP candidates for the
+8.1/1 reader
+  This section defines the new SDP media-level and session-level [RFC4566]
+13/1 reader
+  The Security Considerations of [RFC6086], [RFC8838], and [RFC8839] apply.
+13/2 reader
+  This document clarifies how the above specifications are used together
+13/3 reader
+  The new Info Package "trickle-ice" and the new media type
+13/4 reader
+  Both are not intended to be used for other applications, so any security

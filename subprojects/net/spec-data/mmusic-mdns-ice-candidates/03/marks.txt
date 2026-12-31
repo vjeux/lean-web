@@ -1,0 +1,174 @@
+# What makes true here what this text says, and what of it needs nothing: a unit, or a part of it by its place there (`5.3/2`), with its mark
+# (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
+2/1 out it says how standards are to be written
+  The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+3/1 reader
+  This section uses the concept of ICE agent as defined in [RFC8445].
+3.1/1 head
+  This section outlines how mDNS should be used by ICE agents to conceal
+3.1.1/1 head
+  For each host candidate gathered by an ICE agent as part of the gathering
+3.1.1/19 out it says how standards are to be written
+  ICE agents can implement this procedure in any way as long as it produces
+3.1.1/21 reader
+  By doing so, only step 6 of the above procedure will be executed at the
+3.1.1/23 reader
+  This procedure ensures that an mDNS name is used to replace only one IP
+3.1.2.2/1 reader
+  Naturally, an address that is already exposed to the Internet does not
+3.1.2.2/2 reader
+  However, determining this ahead of time is not straightforward; while the
+3.1.2.2/3 reader
+  IPv6 addresses present their own complications, e.g., private IPv6
+3.1.2.3/1 reader
+  As noted in [IPHandling], private IPv4 addresses are especially
+3.1.2.3/2 reader
+  However, the [RFC4941] IPv6 addresses recommended for WebRTC have
+3.2/1 reader
+  This section outlines how received ICE candidates with mDNS names are
+3.2.1/1 head
+  For any remote ICE candidate received by the ICE agent, the following
+3.3/1 reader
+  The goal of this mechanism is to keep knowledge of private host IP
+3.3.1/5 reader
+  In addition, a peer-reflexive remote candidate may be constructed from a
+3.3.1/6 reader
+  This check may arrive before the candidate due to signaling or mDNS
+3.3.2/1 reader
+  When sending data to a TURN [RFC5766] server, the sending client tells
+3.3.2/2 reader
+  This means that if the client uses TURN to send to an IP that was
+3.3.2/6 reader
+  This restriction has no effect on connectivity; in the cases where host
+3.3.3/1 reader
+  It is important that use of registered mDNS hostnames is limited in time
+3.3.3/2 reader
+  Indefinitely reusing the same mDNS hostname candidate would provide
+3.3.4/1 reader
+  As noted in [IPHandling], privacy may be breached if a web application
+3.3.4/2 reader
+  While the approach in this document prevents the application from
+3.3.4/3 reader
+  Specifically, when the latency of a WebRTC connection latency is close to
+3.3.5/1 reader
+  Even when local IP addresses are not exposed, the number of mDNS hostname
+3.3.5/2 reader
+  This is in particular the case for network interfaces with limited
+3.3.5/3 reader
+  The more mDNS names an endpoint exposes through mDNS hostname candidates,
+3.3.5/5 reader
+  Note that no additional fingerprinting risk is introduced when
+3.3.6/1 reader
+  A malicious endpoint in the local network may also record other endpoints
+3.3.6/2 reader
+  By doing so, they can create a session log that shows which endpoints are
+3.3.6/3 reader
+  If both endpoints in the session are on the same network, the fact they
+3.3.6/4 reader
+  Mitigation of this threat is beyond the scope of this proposal.
+4/1 head
+  Section 5.1 of [ICESDP] states:
+4/4 reader
+  This document extends [ICESDP] to specifically allow the generation and
+5.1/1 reader
+  With typical ICE, endpoints on the same network will usually be able to
+5.1/2 reader
+  When using the mDNS technique, a direct connection is still possible, but
+5.1/3 reader
+  This may not be possible in all scenarios.
+5.1/4 reader
+  First, some networks may entirely disable mDNS.
+5.1/5 reader
+  Second, mDNS queries have limited scope.
+5.1/6 reader
+  On large networks, this may mean that an mDNS name cannot be resolved if
+5.1/8 reader
+  This may result in reduced connectivity, reduced throughput and increased
+5.1/9 reader
+  During experimental testing of the mDNS technique across a set of known
+5.1/10 reader
+  In this testing, the percentage of connections that required STUN (i.e.,
+5.1/11 reader
+  The most likely explanation for the overall connection rate drop is that
+5.2/1 reader
+  As noted in Section 3, ICE agents using the mDNS technique are
+5.2/2 reader
+  These steps may delay establishment of a direct peer- to-peer connection,
+5.2/3 reader
+  Given that these mDNS registrations and queries are typically occurring
+5.2/4 reader
+  Also, as noted in Section 3.1, pre-registration can be employed to
+5.3/1 reader
+  For the most part, backward compatibility does not present a significant
+5.3/2 reader
+  When an endpoint that supports mDNS communicates with a legacy endpoint
+5.3/3 reader
+  Through the process of learning peer-reflexive candidates described in
+5.3/4 reader
+  In the event the legacy endpoint attempts to resolve the mDNS names using
+5.3/5 reader
+  However, some legacy endpoints are not fully spec-compliant and can
+5.3/6 reader
+  Specifically, the SDP parsers in these endpoints may raise a fatal error
+5.3/7 reader
+  Some endpoints may also fail to handle a connectivity check from an
+5.3/8 reader
+  During the aforementioned experimental testing, the connection rate when
+6/1 reader
+  The examples below show how the mDNS technique is used during ICE
+6/2 reader
+  The first example shows a simple case, the next two examples demonstrate
+6.1/1 reader
+  In this example, mDNS candidates are exchanged between peers and resolved
+6.1/3 reader
+  The exchange of ICE candidates relies on out-of-band signaling, for
+6.1/4 head
+  In the above example, the candidate attributes in the SDP messages to
+6.1/5 head
+  ICE Agent 1:
+6.1/7 head
+  ICE Agent 2:
+6.2/1 reader
+  In this example, a peer-reflexive candidate is generated because the mDNS
+6.3/1 reader
+  In this example, a peer-reflexive candidate is generated because the mDNS
+6.4/1 reader
+  This last example demonstrates the overall ICE gathering process for two
+6.4/2 reader
+  They preregister their mDNS names to speed up ICE gathering.
+6.4/5 head
+  Ice Agent 1 candidates:
+6.4/7 head
+  Ice Agent 2 candidates:
+7.1/1 reader
+  The implementation of this proposal requires the mDNS querying capability
+7.1/2 reader
+  It also requires the mDNS responding capability of either the browser or
+7.1/3 head
+  In particular,
+7.1/7 head
+  A malicious Web application could flood the local network with mDNS
+7.1/8 reader
+  * creating browsing contexts that create ICE agents and start gathering
+7.1/9 reader
+  * destroying these local candidates soon after the name registration is
+7.1/10 reader
+  * adding fictitious remote ICE host candidates with mDNS names.
+7.1/11 reader
+  [RFC6762] defines a general per-question and per-record multicast rate
+7.1/12 reader
+  This rate limiting rule however does not mitigate the above attacks, in
+7.2/1 reader
+  If the optional probing queries are implemented for the name
+7.2/4 reader
+  However, a similar attack can be performed by exploiting the negative
+7.2/5 reader
+  The existence of malicious endpoints in the local network poses a generic
+7.3/1 reader
+  As noted in Section 4.2 of [RTCWebSecurity], an attacker may use ICE as a
+7.3/2 reader
+  While this is not specific to mDNS hostname candidates, this technique
+7.3/3 reader
+  Also, the same technique can be used as an oracle to determine whether
+7.3/4 reader
+  This knowledge can be used for fingerprinting purposes or as a basis for

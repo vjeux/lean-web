@@ -86,6 +86,8 @@
   It MUST drop any datagrams arriving from any source IP address other than
 7/20 reader
   The FRAG field indicates whether or not this datagram is one of a number
+7/26 out it asks something of authors, and nothing of who reads what they make
+  It is recommended that fragmentation be avoided by applications wherever
 8/1 reader
   This document describes a protocol for the application-layer traversal of
 8/2 reader

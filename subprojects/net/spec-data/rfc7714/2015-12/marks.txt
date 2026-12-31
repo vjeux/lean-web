@@ -132,6 +132,8 @@
   Figure 6: AEAD SRTCP Inputs When Encryption Flag = 0
 9.3/4 head
   When the Encryption flag is set to 0, the SRTCP compound packet is broken
+9.4/2 reader
+  Ideally, a rekey should be performed and a new master key put in place
 9.4/3 reader
   The comments on SSRC management in Section 8.4 also apply.
 10/1 reader
@@ -170,5 +172,7 @@
   Note that even though the Block Counter is reset at the start of each
 13.1/9 reader
   (The reader is reminded that the first block of key produced is reserved
+13.1/13 reader
+  Ideally, a rekey should be done well before any of these counters cycle.
 13.2/2 reader
   Though other protocols may allow the use of truncated authentication

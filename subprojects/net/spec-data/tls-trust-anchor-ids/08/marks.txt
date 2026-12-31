@@ -82,6 +82,8 @@
   Section 5.6 describes this in detail.
 5.2/1 head
   Relying parties are configured with:
+5.2/10 reader
+  Those trust anchors MAY participate in other trust anchor negotiation
 5.2/12 reader
   This communicates a set of supported trust anchors to the authenticating
 5.2/15 reader
@@ -288,6 +290,8 @@
   This can help avoid big integers or a quadratic base-10 conversion.
 8/11 head
   In particular:
+8/12 reader
+  * Implementations that print a trust anchor ID for diagnostic purposes
 8/17 out what a server does is a choice
   * Authenticating parties MAY limit their local configuration (Section
 8/18 out what a server does is a choice

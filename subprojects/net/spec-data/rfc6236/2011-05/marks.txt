@@ -40,12 +40,16 @@
   For this reason, it is safer to remove an unacceptable sar parameter
 3.1.1.1/27 reader
   If sar and the sample aspect ratio that the receiver actually uses in the
+3.1.1.1/28 reader
+  If however sar differs from the sample aspect ratio of the receiver
 3.1.1.1/29 reader
   See Section 4.2.4 for an example of this.
 3.1.1.2/1 reader
   In accordance with [RFC3264], offer/answer exchange of the image
 3.1.1.2/2 head
   o Offerer sending the offer:
+3.1.1.2/4 reader
+  * It is recommended that a device that sees no reason to use the image
 3.1.1.2/5 reader
   An example of this looks like:
 3.1.1.2/6 reader
@@ -158,6 +162,8 @@
   It is also possible to use the a=mscap attribute like in the example
 3.2.6/8 reader
   ... a=mcap:1 video H264/90000 a=mscap:1 imageattr send
+3.2.7/1 reader
+  As the SDP for most codecs already specifies some kind of indication of,
 3.2.7/2 reader
   The following subsections describe the most well known codecs and how
 3.2.7/3 reader
@@ -190,6 +196,8 @@
   This configuration does not represent any negotiation and the answer is
 3.2.7.3/4 reader
   It is not possible to change the configuration using inband signaling.
+3.2.7.4/1 reader
+  The subsections above clearly indicate that this kind of information must
 3.2.7.4/2 head
   There are a number of possible solutions, listed below without any
 3.2.7.4/3 reader

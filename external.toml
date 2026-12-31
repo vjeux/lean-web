@@ -11781,3 +11781,163 @@ paths = [
 ]
 hash = "sha256:efaee57060a95ece22a2efb4cd04468a8751eca32b5eb9c80f4fe67de9d47a38"
 license = "BSD-3-Clause (LICENSE)"
+
+[rfc3264]
+title = "RFC 3264, An Offer/Answer Model with the Session Description Protocol (SDP)"
+used-by = ["coverage"]
+latest = { fixed = "an RFC does not change" }
+
+[rfc3264.versions.2002-06]
+files = { "rfc3264.txt" = "https://www.rfc-editor.org/rfc/rfc3264.txt" }
+hash = "sha256:3a6ea83abc6697ec27a90bebaa571bc725a0a6176c1aba4ef5313e86b5339e49"
+license = """the Internet Society's, which permits copying it and implementing it ("Full Copyright Statement")"""
+
+[rfc3556]
+title = "RFC 3556, Session Description Protocol (SDP) Bandwidth Modifiers for RTP Control Protocol (RTCP) Bandwidth"
+used-by = ["coverage"]
+latest = { fixed = "an RFC does not change" }
+
+[rfc3556.versions.2003-07]
+files = { "rfc3556.txt" = "https://www.rfc-editor.org/rfc/rfc3556.txt" }
+hash = "sha256:50d520743aa52d7cf9f07abc8e1a1eff88dee1ff11a2e21884f18e42946a207e"
+license = """the Internet Society's, which permits copying it and implementing it ("Full Copyright Statement")"""
+
+[rfc3890]
+title = "RFC 3890, A Transport Independent Bandwidth Modifier for the Session Description Protocol (SDP)"
+used-by = ["coverage"]
+latest = { fixed = "an RFC does not change" }
+
+[rfc3890.versions.2004-09]
+files = { "rfc3890.txt" = "https://www.rfc-editor.org/rfc/rfc3890.txt" }
+hash = "sha256:a1bf0d4c79cbd96b7e8cde5b009abb9eee30f129e205bdff032933c1227651cd"
+license = """BCP 78's, which permits copying it and implementing it ("Full Copyright Statement")"""
+
+[rfc4571]
+title = "RFC 4571, Framing Real-time Transport Protocol (RTP) and RTP Control Protocol (RTCP) Packets over Connection-Oriented Transport"
+used-by = ["coverage"]
+latest = { fixed = "an RFC does not change" }
+
+[rfc4571.versions.2006-07]
+files = { "rfc4571.txt" = "https://www.rfc-editor.org/rfc/rfc4571.txt" }
+hash = "sha256:582e1e5913af45ae1b6dd1eeb2eac1232a675ab172ebb23b678ea8b46d1f8aa5"
+license = """BCP 78's, which permits copying it and implementing it ("Full Copyright Statement")"""
+
+[rfc5763]
+title = "RFC 5763, Framework for Establishing a Secure Real-time Transport Protocol (SRTP) Security Context Using Datagram Transport Layer Security (DTLS)"
+used-by = ["coverage"]
+latest = { fixed = "an RFC does not change" }
+
+[rfc5763.versions.2010-05]
+files = { "rfc5763.txt" = "https://www.rfc-editor.org/rfc/rfc5763.txt" }
+hash = "sha256:b2bdaf4d853d37cbab92a860a93f0a432258976df626b1f557e5c7944e504459"
+license = """IETF Trust's Legal Provisions, with Simplified BSD for code (its section "Copyright Notice")"""
+
+[rfc7064]
+title = "RFC 7064, URI Scheme for the Session Traversal Utilities for NAT (STUN) Protocol"
+used-by = ["coverage"]
+latest = { fixed = "an RFC does not change" }
+
+[rfc7064.versions.2013-11]
+files = { "rfc7064.txt" = "https://www.rfc-editor.org/rfc/rfc7064.txt" }
+hash = "sha256:5dae2a292f083d0d3ecd5311e7b0d7e27d4bfbc3356a32454d6ed80481f01a00"
+license = """IETF Trust's Legal Provisions, with Simplified BSD for code (its section "Copyright Notice")"""
+
+[rfc7065]
+title = "RFC 7065, Traversal Using Relays around NAT (TURN) Uniform Resource Identifiers"
+used-by = ["coverage"]
+latest = { fixed = "an RFC does not change" }
+
+[rfc7065.versions.2013-11]
+files = { "rfc7065.txt" = "https://www.rfc-editor.org/rfc/rfc7065.txt" }
+hash = "sha256:097806373fda33179114262dc51712adeb53ccbb4270201b4c9b420b108d548a"
+license = """IETF Trust's Legal Provisions, with Simplified BSD for code (its section "Copyright Notice")"""
+
+[rfc8421]
+title = "RFC 8421, Guidelines for Multihomed and IPv4/IPv6 Dual-Stack Interactive Connectivity Establishment (ICE)"
+used-by = ["coverage"]
+latest = { fixed = "an RFC does not change" }
+
+[rfc8421.versions.2018-07]
+files = { "rfc8421.txt" = "https://www.rfc-editor.org/rfc/rfc8421.txt" }
+hash = "sha256:d6c7128ca3d59e8341cdf1355e6a2381c8242f59de5a7677a2bbd8d585cf6dfb"
+license = """IETF Trust's Legal Provisions, with Simplified BSD for code (its section "Copyright Notice")"""
+
+[rfc8827]
+title = "RFC 8827, WebRTC Security Architecture"
+used-by = ["coverage"]
+latest = { fixed = "an RFC does not change" }
+
+[rfc8827.versions.2021-01]
+files = { "rfc8827.txt" = "https://www.rfc-editor.org/rfc/rfc8827.txt" }
+hash = "sha256:0efd2d935a1c1149bab40da51578eb410c71b1750dba8d6329046efadac5ee34"
+license = """IETF Trust's Legal Provisions, with Simplified BSD for code (its section "Copyright Notice")"""
+
+[rfc8828]
+title = "RFC 8828, WebRTC IP Address Handling Requirements"
+used-by = ["coverage"]
+latest = { fixed = "an RFC does not change" }
+
+[rfc8828.versions.2021-01]
+files = { "rfc8828.txt" = "https://www.rfc-editor.org/rfc/rfc8828.txt" }
+hash = "sha256:58c4dcacb03834b1b7a88164e63d93d1e47ef917a37ac5334a89ac882122d0b7"
+license = """IETF Trust's Legal Provisions, with Simplified BSD for code (its section "Copyright Notice")"""
+
+[rfc8835]
+title = "RFC 8835, Transports for WebRTC"
+used-by = ["coverage"]
+latest = { fixed = "an RFC does not change" }
+
+[rfc8835.versions.2021-01]
+files = { "rfc8835.txt" = "https://www.rfc-editor.org/rfc/rfc8835.txt" }
+hash = "sha256:70f8d0b7d00e0ea8c1825cd3f56fd287f6a882629e3b5b0bb983dd6e1f3b95f7"
+license = """IETF Trust's Legal Provisions, with Simplified BSD for code (its section "Copyright Notice")"""
+
+[rfc8840]
+title = "RFC 8840, A Session Initiation Protocol (SIP) Usage for Incremental Provisioning of Candidates for the Interactive Connectivity Establishment (Trickle ICE)"
+used-by = ["coverage"]
+latest = { fixed = "an RFC does not change" }
+
+[rfc8840.versions.2021-01]
+files = { "rfc8840.txt" = "https://www.rfc-editor.org/rfc/rfc8840.txt" }
+hash = "sha256:d46b9b4f49af952b2474ce6a69c3d3e77348f128422165c5566c73904f8ab518"
+license = """IETF Trust's Legal Provisions, with Simplified BSD for code (its section "Copyright Notice")"""
+
+[rfc8858]
+title = "RFC 8858, Indicating Exclusive Support of RTP and RTP Control Protocol (RTCP) Multiplexing Using the Session Description Protocol (SDP)"
+used-by = ["coverage"]
+latest = { fixed = "an RFC does not change" }
+
+[rfc8858.versions.2021-01]
+files = { "rfc8858.txt" = "https://www.rfc-editor.org/rfc/rfc8858.txt" }
+hash = "sha256:a8d461af24b766917e1855b5cf09ad41a3876d60ad2d4ef7b4f59d059dd87359"
+license = """IETF Trust's Legal Provisions, with Simplified BSD for code (its section "Copyright Notice")"""
+
+[rfc8859]
+title = "RFC 8859, A Framework for Session Description Protocol (SDP) Attributes When Multiplexing"
+used-by = ["coverage"]
+latest = { fixed = "an RFC does not change" }
+
+[rfc8859.versions.2021-01]
+files = { "rfc8859.txt" = "https://www.rfc-editor.org/rfc/rfc8859.txt" }
+hash = "sha256:bfad0b5c05803579455e388dad2c6556b4b60c59d37000b61c196497dbe93b9f"
+license = """IETF Trust's Legal Provisions, with Simplified BSD for code (its section "Copyright Notice")"""
+
+[rfc8863]
+title = "RFC 8863, Interactive Connectivity Establishment Patiently Awaiting Connectivity (ICE PAC)"
+used-by = ["coverage"]
+latest = { fixed = "an RFC does not change" }
+
+[rfc8863.versions.2021-01]
+files = { "rfc8863.txt" = "https://www.rfc-editor.org/rfc/rfc8863.txt" }
+hash = "sha256:9e66d5acd9b6e16c10dd90c97597f441b7440f769c5aa83467c3191956650ba4"
+license = """IETF Trust's Legal Provisions, with Simplified BSD for code (its section "Copyright Notice")"""
+
+[mmusic-mdns-ice-candidates]
+title = "draft-ietf-mmusic-mdns-ice-candidates, Using Multicast DNS to protect privacy when exposing ICE candidates"
+used-by = ["coverage"]
+latest = { page = "https://datatracker.ietf.org/doc/draft-ietf-mmusic-mdns-ice-candidates/", pattern = "draft-ietf-mmusic-mdns-ice-candidates-{version}" }
+
+[mmusic-mdns-ice-candidates.versions.03]
+files = { "draft.txt" = "https://www.ietf.org/archive/id/draft-ietf-mmusic-mdns-ice-candidates-03.txt" }
+hash = "sha256:baf4bc497f021001b3e881edd0769554e3a61b711eeb8d6ddec5c2a51a8de03d"
+license = """IETF Trust's Legal Provisions, with Revised BSD for code (its section "Copyright Notice")"""

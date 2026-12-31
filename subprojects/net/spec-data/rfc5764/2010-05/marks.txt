@@ -18,6 +18,8 @@
   Symmetric RTP [RFC4961] is the case in which there are two RTP sessions
 3/14 reader
   Each participant has an inbound RTP session and an outbound RTP session.
+3/16 reader
+  It is RECOMMENDED that symmetric RTP be used with DTLS-SRTP.
 3/19 reader
   This improves the cryptographic performance of DTLS, but may cause
 3/20 reader

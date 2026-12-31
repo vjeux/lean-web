@@ -1,0 +1,52 @@
+# What makes true here what this text says, and what of it needs nothing: a unit, or a part of it by its place there (`5.3/2`), with its mark
+# (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
+2/1 out it says how standards are to be written
+  The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+3/1 reader
+  This section defines a new SDP media-level attribute, 'rtcp-mux- only'.
+3/15 reader
+  The SDP offer/answer procedures [RFC3264] associated with the attribute
+4.1/1 reader
+  This section defines the SDP offer/answer procedures [RFC3264] for
+4.2/4 reader
+  NOTE: This specification does not mandate the usage of the SDP 'rtcp'
+4.4/3 reader
+  NOTE: This document does not mandate specific actions on how to terminate
+4.4/4 reader
+  The offerer might, for example, terminate the RTP media by sending a new
+5.1/1 reader
+  This section updates Sections 5.1.1 and 5.1.3 of [RFC5761] by clarifying
+5.2/1 reader
+  NOTE: [RFC8035] also updates Section 5.1.1 of [RFC5761].
+5.2/2 reader
+  While the paragraph updated in this document is not updated by [RFC8035],
+5.2/3 reader
+  OLD TEXT:
+5.2/4 reader
+  | If the answer does not contain an "a=rtcp-mux" attribute, the | offerer
+5.2/5 reader
+  | Instead, it should send and receive RTCP on a port allocated |
+5.2/6 reader
+  This will occur when talking to a peer that does not | understand the
+5.2/7 reader
+  NEW TEXT:
+5.2/12 reader
+  The mechanism for | indicating that the offerer is not able to send and
+5.3/1 reader
+  OLD TEXT:
+5.3/2 reader
+  | If it is desired to use both ICE and multiplexed RTP and RTCP, the |
+5.3/3 reader
+  This MUST be | done for each media where RTP and RTCP multiplexing is
+5.3/4 reader
+  NEW TEXT:
+6/2 reader
+  However, only providing RTP candidates does not, as such, imply exclusive
+6/3 reader
+  RTCP candidates also would not be provided in cases where RTCP is not
+6/4 reader
+  Therefore, additional information is needed in order to indicate support
+6/5 reader
+  This document defines such a mechanism using the SDP 'rtcp-mux-only'
+7/1 reader
+  This document does not introduce new security considerations beyond those

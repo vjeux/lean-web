@@ -172,6 +172,8 @@
   As one example of the process of generating a reference identifier, from
 6.1.1/14 Net.Http.Reference.of
   Using the combination of one or more FQDNs or IP addresses, plus
+6.1.1/16 out nothing that a browser or Node does reaches it
+  * If a server for the application service type is typically discovered by
 6.1.1/17 Net.Http.Reference.of
   * If the reference identifier is an IP address, the reference identifier
 6.1.1/18 Net.Http.Reference.of
@@ -254,6 +256,8 @@
   If the resulting octets are equal, the IP address matches.
 6.4/5 reader
   This document does not specify how an SRV-ID reference identity can
+6.6/6 out it is about a user interface, which no program can see
+  If the client is one that is directly controlled by a human user, then it
 6.6/7 out it is about a user interface, which no program can see
   Such clients MAY give advanced users the option of proceeding with
 6.6/8 reader
