@@ -180,6 +180,23 @@ private def check (s : Specialization) (name : String) (operands : List Term) (t
   | none => .ok ()
 
 mutual
+/-- §8.1.2: “An expression is an override-expression if all its identifiers resolve to” overrides, constants and what const-expressions can have. -/
+def isEarly : Term → Bool
+  | .constant _ _ | .override _ _ => true
+  | .variable _ _ | .value _ _ | .load _ _ | .address _ _ | .content _ _ => false
+  | .convert e _ | .unary _ e _ | .component e _ _ | .swizzle e _ _ | .member e _ _ => isEarly e
+  | .binary _ a b _ | .index a b _ => isEarly a && isEarly b
+  | .call _ callee arguments _ => (match callee with
+    | .builtin name _ => constFunctions.get.contains name
+    | .function _ => false
+    | _ => true) && areEarly arguments
+
+def areEarly : List Term → Bool
+  | [] => true
+  | e :: rest => isEarly e && areEarly rest
+end
+
+mutual
 /-- An expression where every part that is an override-expression is its value. “Override-expressions other than const-expressions are only validated or evaluated during pipeline
 creation, and only after any API-provided values are substituted for override-declarations.” -/
 def fold (s : Specialization) : Term → Evaluated Term
@@ -202,7 +219,8 @@ def fold (s : Specialization) : Term → Evaluated Term
     let isDecided := match op, a with
       | "&&", .constant _ (.scalar _ (.bool false _)) | "||", .constant _ (.scalar _ (.bool true _)) => true
       | _, _ => false
-    if isDecided then return a
+    -- With a variable on the right the whole is a runtime expression, so nothing around it is refused for its value.
+    if isDecided then return if isEarly b then a else .binary op a b t
     let b ← fold s b
     check s op [a, b]
     match a, b with

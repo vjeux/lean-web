@@ -212,6 +212,20 @@ def quads_have_derivatives : Bool :=
 def pipeline (text : String) (constants : List (String × Value) := []) : Option (Except PipelineError ShaderStage) :=
   (createModule text).toOption.map fun c => createStage c.program "main" constants
 
+/-- spec 067 FR2: `true || v` is true and no const-expression, since `v` is a variable (§8.1.1). So a division by what is made of it is not refused, and gives its left operand when the shader runs (§8.7). -/
+def decided_is_not_known : Bool :=
+  let shader (condition : String) := "override n: i32 = 1; @group(0) @binding(0) var<storage, read_write> a: array<i32, 1>;" ++
+    s!" @compute @workgroup_size(1) fn main() \{ var v = a[0] == 1; a[0] = 5 / select(3, 0, {condition}); }"
+  let error (condition : String) : Option PipelineError := match pipeline (shader condition) with
+    | some (.error e) => some e
+    | _ => none
+  error "true || v" = none && error "n == 1 || v" = none && error "!(n != 1 && v)" = none && error "n == 1" = some (.fault .divisionByZero) && error "n == 1 || n == 2" = some (.fault .divisionByZero) &&
+  (match pipeline (shader "n == 1 || v") with
+    | some (.ok stage) => ((dispatch stage (1, 1, 1) [("a", bufferOf [7])]).buffers.lookup "a").map wordsOf = some [5]
+    | _ => false)
+
+#guard decided_is_not_known
+
 /-- spec 067 FR2: overrides have the values that they are given, and what depends on them is checked when the pipeline is created (§8.1.2). -/
 def overrides_are_put_in : Bool :=
   let shader (body : String) := s!"override n: i32 = 2; @id(7) override m = 2 * n; var<workgroup> t: array<u32, m>; @compute @workgroup_size(n) fn main() \{ {body} }"
