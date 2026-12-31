@@ -305,8 +305,26 @@ pub fn check(tree: &Tree) -> Vec<Finding> {
                 findings.push(Finding::new(&format!("{}Cargo.toml", own.directory), 0, message));
             }
         }
+        findings.extend(without_its_toolchain(tree, &own));
     }
     findings
+}
+
+/// The file that says which version of Rust the repository has.
+const TOOLCHAIN: &str = "rust-toolchain.toml";
+
+/// A reader that starts Rust's compiler runs where it can open only what its manifest says, and there this has to be among it: on most machines nobody would see that it's missing, for these have a version for all other directories.
+fn without_its_toolchain(tree: &Tree, own: &Crate) -> Option<Finding> {
+    let counts = own.metadata.coverage.as_ref()?;
+    let starts = ["rustc", "cargo", "rustdoc"].map(|program| format!("Command::new(\"{program}\")"));
+    let source = format!("{}src/", own.directory);
+    let (path, _) =
+        tree.under(&source, ".rs").find(|(_, text)| starts.iter().any(|start| text.contains(start)))?;
+    let is_seen = counts.sees.iter().any(|path| path == TOOLCHAIN);
+    let message = format!(
+        "{path} starts Rust's compiler, and `sees` in `[package.metadata.coverage]` doesn't have {TOOLCHAIN}, which says which one (spec 003 FR5)"
+    );
+    (!is_seen).then(|| Finding::new(&format!("{}Cargo.toml", own.directory), 0, message))
 }
 
 #[cfg(test)]
@@ -411,6 +429,29 @@ mod tests {
         assert_eq!(found[1].metadata, Metadata::default());
         assert!(crates(&tree(&hinting.replace("writes", "write"))).is_err());
         assert!(crates(&tree(&hinting.replace("metadata.gen", "metadata.generator"))).is_err());
+    }
+
+    /// spec 003 FR5: a reader that starts Rust's compiler sees which one the repository has. One without that works only where a machine has a version for all directories.
+    #[test]
+    fn who_compiles_rust_sees_the_toolchain() {
+        let own = |sees: &str, code: &str| {
+            let manifest = format!(
+                "[package]\nname = \"sources\"\n[package.metadata.coverage]\ninputs = [\"zlib\"]\nsees = [{sees}]\n"
+            );
+            let tree = Tree::of(&[
+                ("crates/sources/Cargo.toml", &manifest),
+                ("crates/sources/src/compile.rs", code),
+            ]);
+            check(&tree).into_iter().map(|finding| finding.message).collect::<Vec<_>>()
+        };
+        let code = "fn f() { Command::new(\"rustc\"); }\n";
+        assert_eq!(own("\"rust-toolchain.toml\"", code), [""; 0]);
+        assert_eq!(own("", "fn f() { Command::new(\"git\"); }\n"), [""; 0]);
+        let found = own("\"spec-data\"", code);
+        assert!(
+            found.len() == 1 && found[0].starts_with("crates/sources/src/compile.rs starts Rust's compiler"),
+            "{found:?}"
+        );
     }
 
     /// spec 003 FR8: what a generator says that its check reads is there: a pattern that no file has would leave it out of every landing.
