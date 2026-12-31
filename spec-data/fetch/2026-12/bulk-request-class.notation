@@ -26,7 +26,7 @@ clause dom-request: The `new` `Request`(_input_, _init_) constructor steps are:
       set signal = input.[[signal]]
     let origin = thisObject.[[Realm]].[[HostDefined]].[[origin]]
     let traversableForUserPrompts = "client"
-    if IsAnEnvironmentSettingsObject(request.[[traversable for user prompts]]) is true and IsSameOrigin(request.[[traversable for user prompts]].[[origin]], origin) is true then set traversableForUserPrompts = request.[[traversable for user prompts]]
+    if IsAnEnvironmentSettingsObject(request.[[traversable for user prompts]]) is true and SameOrigin(request.[[traversable for user prompts]].[[origin]], origin) is true then set traversableForUserPrompts = request.[[traversable for user prompts]]
     if Exists(init, "window") is true and init["window"] is not null then throw TypeError
     if Exists(init, "window") is true then set traversableForUserPrompts = "no-traversable"
     set request = new request { [[URL]]: request.[[URL]], [[method]]: request.[[method]], [[header list]]: #copy(request.[[header list]]), [[unsafe-request flag]]: true, [[client]]: thisObject.[[Realm]].[[HostDefined]], [[traversable for user prompts]]: traversableForUserPrompts, [[internal priority]]: request.[[internal priority]], [[origin]]: request.[[origin]], [[referrer]]: request.[[referrer]], [[referrer policy]]: request.[[referrer policy]], [[mode]]: request.[[mode]], [[credentials mode]]: request.[[credentials mode]], [[cache mode]]: request.[[cache mode]], [[redirect mode]]: request.[[redirect mode]], [[integrity metadata]]: request.[[integrity metadata]], [[keepalive]]: request.[[keepalive]], [[reload-navigation flag]]: request.[[reload-navigation flag]], [[history-navigation flag]]: request.[[history-navigation flag]], [[URL list]]: #copy(request.[[URL list]]), [[initiator type]]: "fetch" }
@@ -45,7 +45,7 @@ clause dom-request: The `new` `Request`(_input_, _init_) constructor steps are:
       else
         let parsedReferrer = URLParser(referrer, baseURL)
         if parsedReferrer is ~failure~ then throw TypeError
-        if parsedReferrer.[[scheme]] is "about" and parsedReferrer.[[path]] is "client" or IsSameOrigin(OriginOfURL(parsedReferrer), origin) is false then set request.[[referrer]] = "client"
+        if parsedReferrer.[[scheme]] is "about" and parsedReferrer.[[path]] is "client" or SameOrigin(OriginOfURL(parsedReferrer), origin) is false then set request.[[referrer]] = "client"
         else set request.[[referrer]] = parsedReferrer
     if Exists(init, "referrerPolicy") is true then set request.[[referrer policy]] = init["referrerPolicy"]
     if MapHas(init, "mode") is true then let mode = init["mode"] else let mode = fallbackMode

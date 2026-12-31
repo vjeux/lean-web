@@ -245,6 +245,19 @@ Each entry gives: the reference and the clause or API, what the reference does, 
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
 - **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`, which holds that the corrections fit the text. No test runs a preflight yet.
 
+## HTML Standard
+
+What it says of canvases and pictures stands under [Pictures and geometry](#pictures-and-geometry).
+
+### A task is still the running one behind a microtask that ran in it (HTML §8.1.7.3, perform a microtask checkpoint, step 3.4)
+
+- **The reference**: behind each microtask the event loop's currently running task is null, also when the checkpoint was in the middle of a task: behind its first listener or script, where the stack is empty.
+- **Here** ([running-task-after-a-checkpoint](docs/spec-issues/running-task-after-a-checkpoint.md)): it is what it was before the microtask. Between two tasks, where the event loop performs the checkpoint itself, that is null. The correction is in `spec-data/html/2026-07/corrections.txt`, and holds in every profile, that of the standards too: there the step has no meaning as it is written, for null has no set.
+- **Why**: read as written, step 2 of “prepare to run script” asks no task for its set of settings objects when the next script of the same task runs.
+- **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, which ran the page's program on Dec 31 2026, run the second listener of an event behind the microtask of the first. What the set has goes from the event loop to “report long tasks”, and nobody has looked yet whether a page that observes long tasks can tell the difference.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`, `a_task_runs_on_behind_a_microtask`.
+
 ## ECMA-262
 
 Each difference here is a correction in `spec-data/ecma262/es2026/corrections.txt`, with the name in brackets: the transcription says what the standard says, and the generated Lean has another step in its place. A page in `docs/spec-issues/` has the steps, a small program and what is known about it upstream. “All three engines” are V8 (Node 26.15.1), SpiderMonkey 164.0a1 and JavaScriptCore 331672@main, which ran the page's program on Dec 28 2026. Each entry holds in every profile unless it says otherwise.

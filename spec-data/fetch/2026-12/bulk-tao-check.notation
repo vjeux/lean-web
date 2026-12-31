@@ -6,7 +6,7 @@ clause concept-tao-check: To perform a TAO check for _request_ and _response_:
     let values = GetDecodeAndSplit(`Timing-Allow-Origin`, TheResponseThatHas(response, "header list").[[header list]])
     if values contains "*" then return ~success~
     if values contains SerializingARequestOrigin(request) then return ~success~
-    if request.[[mode]] is "navigate" and IsSameOrigin(OriginOfURL(CurrentURL(request)), request.[[origin]]) is false then return ~failure~
+    if request.[[mode]] is "navigate" and SameOrigin(OriginOfURL(CurrentURL(request)), request.[[origin]]) is false then return ~failure~
     if request.[[response tainting]] is "basic" then return ~success~
     return ~failure~
 

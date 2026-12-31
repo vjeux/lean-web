@@ -220,7 +220,7 @@ def «AvailableDeferredFetchQuota» : Alg :=
                 .set 0x080203 (.var n%"quota") (.prim .sub [.var n%"quota", .var n%"requestLength"]),
                 .if_ 0x080204
                   (.is
-                    (.call n%"IsSameOrigin"
+                    (.call n%"SameOrigin"
                       [
                         .call n%"OriginOfURL"
                           [.field (.field (.var n%"deferredRecord") n%"request") n%"URL"],
@@ -312,7 +312,7 @@ def «DeferredFetchControlDocument» : Alg :=
             [
               .is (.var n%"containerDocument") (.lit .null),
               .is
-                (.call n%"IsSameOrigin"
+                (.call n%"SameOrigin"
                   [
                     .field (.var n%"containerDocument") n%"origin",
                     .field (.var n%"document") n%"origin"]) (.lit (.bool false))])

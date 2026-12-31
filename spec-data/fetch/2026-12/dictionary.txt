@@ -904,14 +904,14 @@ IsPastTheEnd($a, $b) is true
   $a is past the end of $b
 IsReadable($a) is true
   $a is ⟦readable⟧(streams#readablestream-readable)
-IsSameOrigin($a, $b) is false
-  $a is not ⟦same origin⟧(html#same-origin) with $b
-IsSameOrigin($a, $b) is true
-  $a is ⟦same origin⟧(html#same-origin) with $b
 IsSameSiteInHtml($a, $b) is false
   $a is not ⟦same site⟧(html#same-site) with $b
 IsUnusable($a) is true
   $a is ⟦unusable⟧(#body-unusable)
+SameOrigin($a, $b) is false
+  $a is not ⟦same origin⟧(html#same-origin) with $b
+SameOrigin($a, $b) is true
+  $a is ⟦same origin⟧(html#same-origin) with $b
 StartsWith($a, $b) is false
   $a does not ⟦start with⟧(infra#string-starts-with) $b
 StartsWith($a, $b) is true
@@ -1092,7 +1092,7 @@ else if IsAnHTTPSScheme($a) is true then
   ↪ ⟦HTTP(S) scheme⟧(#http-scheme) {$a is not named}
 else if IsReadable($a) is true and TheMessageBodyIsDone(exchange) is true then perform ? CloseAReadableStream($a); return ~unused~
   Otherwise, if the bytes transmission for the HTTP response's message body is done normally and $a is ⟦readable⟧(streams#readablestream-readable), then ⟦close⟧(streams#readablestream-close) $a, and abort these in-parallel steps.
-else if IsSameOrigin(OriginOfURL(CurrentURL($a)), $a.[[origin]]) is true and $a.[[response tainting]] is $b or CurrentURL($a).[[scheme]] is $c or $a.[[mode]] is one of ($d, $e, $f) then
+else if SameOrigin(OriginOfURL(CurrentURL($a)), $a.[[origin]]) is true and $a.[[response tainting]] is $b or CurrentURL($a).[[scheme]] is $c or $a.[[mode]] is one of ($d, $e, $f) then
   ↪ $a's ⟦current URL⟧(#concept-request-current-url)'s ⟦origin⟧(url#concept-url-origin) is ⟦same origin⟧(html#same-origin) with $a's ⟦origin⟧(#concept-request-origin), and $a's ⟦response tainting⟧(#concept-request-response-tainting) is $b ↪ $a's ⟦current URL⟧(#concept-request-current-url)'s ⟦scheme⟧(url#concept-url-scheme) is $c ↪ $a's ⟦mode⟧(#concept-request-mode) is $d, $e or $f
 else if lowercased is `content-type` then
   ↪ ``content-type``
@@ -1302,7 +1302,7 @@ if $a.[[request]].[[initiator type]] is not null then perform MarkResourceTiming
   If $a's ⟦request⟧(#fetch-params-request)'s ⟦initiator type⟧(#request-initiator-type) is non-null, then ⟦mark resource timing⟧(resource-timing#dfn-mark-resource-timing) given $b, $a's ⟦request⟧(#fetch-params-request)'s ⟦URL⟧(#concept-request-url), $a's ⟦request⟧(#fetch-params-request)'s ⟦initiator type⟧(#request-initiator-type), $c, $d, $e, and $f.
 if $a.[[response tainting]] is $b and CORSCheck($a, $c) is ~failure~ then return ANetworkError()
   If $a's ⟦response tainting⟧(#concept-request-response-tainting) is $b and a ⟦CORS check⟧(#concept-cors-check) for $a and $c returns failure, then return a ⟦network error⟧(#concept-network-error).
-if $a.[[scheme]] is $b and $a.[[path]] is $c or IsSameOrigin(OriginOfURL($a), $d) is false then set $e.[[referrer]] = $c
+if $a.[[scheme]] is $b and $a.[[path]] is $c or SameOrigin(OriginOfURL($a), $d) is false then set $e.[[referrer]] = $c
   If one of the following is true • $a's ⟦scheme⟧(url#concept-url-scheme) is $b and ⟦path⟧(url#concept-url-path) is the string $c • $a's ⟦origin⟧(url#concept-url-origin) is not ⟦same origin⟧(html#same-origin) with $d then set $e's ⟦referrer⟧(#concept-request-referrer) to $c.
 if $a.[[status]] is 421 and $b is false and ($c.[[body]] is null or $c.[[body]].[[source]] is not null) then
   If all of the following are true • $a's ⟦status⟧(#concept-response-status) is 421 • $b is false • $c's ⟦body⟧(#concept-request-body) is null, or $c's ⟦body⟧(#concept-request-body) is non-null and $c's ⟦body⟧(#concept-request-body)'s ⟦source⟧(#concept-body-source) is non-null then:
@@ -1428,7 +1428,7 @@ if IsAllowedToUse($a, "deferred-fetch") is true then let $b = true else let $b =
   Let _$b_ be true if $a is ⟦allowed to use⟧(html#allowed-to-use) the ⟦policy-controlled feature⟧(permissions-policy#policy-controlled-feature) ⟦*"deferred-fetch"*⟧(#dom-permissionspolicy-deferred-fetch); otherwise false.
 if IsAllowedToUse($a, "deferred-fetch-minimal") is true then let $b = true else let $b = false
   Let _$b_ be true if $a is ⟦allowed to use⟧(html#allowed-to-use) the ⟦policy-controlled feature⟧(permissions-policy#policy-controlled-feature) ⟦*"deferred-fetch-minimal"*⟧(#dom-permissionspolicy-deferred-fetch-minimal); otherwise false.
-if IsAnEnvironmentSettingsObject($a.[[traversable for user prompts]]) is true and IsSameOrigin($a.[[traversable for user prompts]].[[origin]], $b) is true then set $c = $a.[[traversable for user prompts]]
+if IsAnEnvironmentSettingsObject($a.[[traversable for user prompts]]) is true and SameOrigin($a.[[traversable for user prompts]].[[origin]], $b) is true then set $c = $a.[[traversable for user prompts]]
   If $a's ⟦traversable for user prompts⟧(#concept-request-window) is an ⟦environment settings object⟧(html#environment-settings-object) and its ⟦origin⟧(html#concept-settings-object-origin) is ⟦same origin⟧(html#same-origin) with $b, then set $c to $a's ⟦traversable for user prompts⟧(#concept-request-window).
 if IsAnHTTPSScheme($a.[[URL]].[[scheme]]) is true and $a.[[mode]] is one of ($b, $c, $d) and $a.[[client]] is not null and GlobalObjectOf($a.[[client]]) is an Object with slot [[Window]] and $a.[[method]] is `GET` and ($a.[[unsafe-request flag]] is false or #isEmpty($a.[[header list]])) then
   If all of the following conditions are true: • $a's ⟦URL⟧(#concept-request-url)'s ⟦scheme⟧(url#concept-url-scheme) is an ⟦HTTP(S) scheme⟧(#http-scheme) • $a's ⟦mode⟧(#concept-request-mode) is $b, $c, or $d • $a's ⟦client⟧(#concept-request-client) is not null, and $a's ⟦client⟧(#concept-request-client)'s ⟦global object⟧(html#concept-settings-object-global) is a ⟦`Window`⟧(html#window) object • $a's ⟦method⟧(#concept-request-method) is ``GET`` • $a's ⟦unsafe-request flag⟧(#unsafe-request-flag) is not set or $a's ⟦header list⟧(#concept-request-header-list) ⟦is empty⟧(infra#list-is-empty) then:
@@ -1627,7 +1627,7 @@ let ($b, $c) = TeeAReadableStream($a.[[stream]])
   Let « _$b_, _$c_ » be the result of ⟦teeing⟧(streams#readablestream-tee) $a's ⟦stream⟧(#concept-body-stream).
 let addresses = TurnAnOriginIntoIPAddresses($a); if addresses is not ~failure~ then return addresses
   Perform an ⟦implementation-defined⟧(infra#implementation-defined) operation to turn $a into a ⟦set⟧(infra#ordered-set) of one or more ⟦IP addresses⟧(url#ip-address). It is also ⟦implementation-defined⟧(infra#implementation-defined) whether other operations might be performed to get connection information beyond just ⟦IP addresses⟧(url#ip-address). For example, if $a's ⟦scheme⟧(html#concept-origin-scheme) is an ⟦HTTP(S) scheme⟧(#http-scheme), the implementation might perform a DNS query for HTTPS RRs. If this operation succeeds, return the ⟦set⟧(infra#ordered-set) of ⟦IP addresses⟧(url#ip-address) and any additional ⟦implementation-defined⟧(infra#implementation-defined) information.
-let containerDocument = ContainerDocument(NodeNavigable($a)); if containerDocument is null or IsSameOrigin(containerDocument.[[origin]], $a.[[origin]]) is false then return $a else return DeferredFetchControlDocument(containerDocument)
+let containerDocument = ContainerDocument(NodeNavigable($a)); if containerDocument is null or SameOrigin(containerDocument.[[origin]], $a.[[origin]]) is false then return $a else return DeferredFetchControlDocument(containerDocument)
   If $a' ⟦node navigable⟧(html#node-navigable)'s ⟦container document⟧(html#nav-container-document) is null or a ⟦document⟧(dom#concept-document) whose ⟦origin⟧(dom#concept-document-origin) is not ⟦same origin⟧(html#same-origin) with $a, then return $a; otherwise, return the ⟦deferred-fetch control document⟧(#deferred-fetch-control-document) given $a's ⟦node navigable⟧(html#node-navigable)'s ⟦container document⟧(html#nav-container-document).
 let encoded = MultipartFormDataEncodingAlgorithm($b.[[entry list]], ~UTF-8~); set $a = steps(return encoded.[[body]]); set $c = $b; set $d = ByteSequenceOf(« `multipart/form-data; boundary=`, encoded.[[boundary string]] »)
   Set $a to this step: run the ⟦`multipart/form-data` encoding algorithm⟧(html#multipart/form-data-encoding-algorithm), with $b's ⟦entry list⟧(xhr#concept-formdata-entry-list) and ⟦UTF-8⟧(encoding#utf-8). Set $c to $b. Set _length_ to unclear, see ⟦html/6424⟧(https://github.com/whatwg/html/issues/6424) for improving this. Set $d to ``multipart/form-data; boundary=``, followed by the ⟦`multipart/form-data` boundary string⟧(html#multipart/form-data-boundary-string) generated by the ⟦`multipart/form-data` encoding algorithm⟧(html#multipart/form-data-encoding-algorithm).

@@ -1,0 +1,64 @@
+# Origins, and what another origin may ask of a `Window` or a `Location` (§7.1.1, §7.2.1), as far as Web IDL's steps call them: perform a security check.
+
+prose concept-origin-opaque: An opaque origin
+
+  operation IsAnOpaqueOrigin(origin)
+    if origin is an opaque origin then return true else return false
+
+clause same-origin: Two origins, _A_ and _B_, are said to be same origin if the following algorithm returns true:
+
+  operation SameOrigin(A, B)
+    if IsAnOpaqueOrigin(A) is true and A is B then return true
+    if IsAnOpaqueOrigin(A) is false and IsAnOpaqueOrigin(B) is false and A.[[scheme]] is B.[[scheme]] and HostEquals(A.[[host]], B.[[host]]) is true and A.[[port]] is B.[[port]] then return true
+    return false
+
+clause same-origin-domain: Two origins, _A_ and _B_, are said to be same origin-domain if the following algorithm returns true:
+
+  operation SameOriginDomain(A, B)
+    if IsAnOpaqueOrigin(A) is true and A is B then return true
+    if IsAnOpaqueOrigin(A) is false and IsAnOpaqueOrigin(B) is false then
+      if A.[[scheme]] is B.[[scheme]] and A.[[domain]] is not null and B.[[domain]] is not null and HostEquals(A.[[domain]], B.[[domain]]) is true then return true
+      else if SameOrigin(A, B) is true and A.[[domain]] is null and B.[[domain]] is null then return true
+    return false
+
+clause integration-with-idl: When perform a security check is invoked, with a _platformObject_, _identifier_, and _type_, run these steps:
+
+  operation PerformASecurityCheck(platformObject, identifier, type): normal(~unused~) | throw
+    if platformObject is not an Object with slot [[Window]] and platformObject is not an Object with slot [[Location]] then return ~unused~
+    for each e in CrossOriginProperties(platformObject)
+      if SameValue(e.[[Property]], identifier) is true then
+        if type is "method" and e has no field [[NeedsGetter]] and e has no field [[NeedsSetter]] then return ~unused~
+        else if type is "getter" and e.[[NeedsGetter]] is true then return ~unused~
+        else if type is "setter" and e.[[NeedsSetter]] is true then return ~unused~
+    if IsPlatformObjectSameOrigin(platformObject) is false then return ThrowCompletion(NewDOMException("SecurityError"))
+
+clause crossoriginproperties-(-o-): CrossOriginProperties ( _O_ )
+
+  operation CrossOriginProperties(O)
+    assert O is an Object with slot [[Location]] or O is an Object with slot [[Window]]
+    if O is an Object with slot [[Location]] then return « Record { [[Property]]: "href", [[NeedsGetter]]: false, [[NeedsSetter]]: true }, Record { [[Property]]: "replace" } »
+    return « Record { [[Property]]: "window", [[NeedsGetter]]: true, [[NeedsSetter]]: false }, Record { [[Property]]: "self", [[NeedsGetter]]: true, [[NeedsSetter]]: false }, Record { [[Property]]: "location", [[NeedsGetter]]: true, [[NeedsSetter]]: true }, Record { [[Property]]: "close" }, Record { [[Property]]: "closed", [[NeedsGetter]]: true, [[NeedsSetter]]: false }, Record { [[Property]]: "focus" }, Record { [[Property]]: "blur" }, Record { [[Property]]: "frames", [[NeedsGetter]]: true, [[NeedsSetter]]: false }, Record { [[Property]]: "length", [[NeedsGetter]]: true, [[NeedsSetter]]: false }, Record { [[Property]]: "top", [[NeedsGetter]]: true, [[NeedsSetter]]: false }, Record { [[Property]]: "opener", [[NeedsGetter]]: true, [[NeedsSetter]]: false }, Record { [[Property]]: "parent", [[NeedsGetter]]: true, [[NeedsSetter]]: false }, Record { [[Property]]: "postMessage" } »
+
+clause isplatformobjectsameorigin-(-o-): IsPlatformObjectSameOrigin ( _O_ )
+
+  operation IsPlatformObjectSameOrigin(O)
+    return SameOriginDomain(TheCurrentSettingsObject().[[origin]].(), O.[[Realm]].[[HostDefined]].[[origin]].())
+
+# Whether an environment is a secure context (§8.1.3.5). Its last step asks Secure Contexts, which nobody has written yet: `IsUrlPotentiallyTrustworthy` stops a run with that name.
+
+clause secure-context: An environment _environment_ is a secure context if the following algorithm returns true:
+
+  operation IsASecureContext(environment)
+    if IsAnEnvironmentSettingsObject(environment) is true then
+      let global = GlobalObjectOf(environment)
+      if global is an Object with slot [[WorkerGlobalScope]] then
+        if IsASecureContext(global.[[owner set]][0].[[Realm]].[[HostDefined]]) is true then return true
+        return false
+      if global is an Object with slot [[WorkletGlobalScope]] then return true
+    if IsUrlPotentiallyTrustworthy(environment.[[top-level creation URL]]) is "Potentially Trustworthy" then return true
+    return false
+
+clause non-secure-context: An environment is a non-secure context if
+
+  operation IsANonSecureContext(environment)
+    if IsASecureContext(environment) is false then return true else return false

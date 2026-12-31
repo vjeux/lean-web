@@ -149,7 +149,7 @@ if response is null then set response = ? RunSteps(closure())
   If _response_ is null, then set _response_ to the result of running the steps corresponding to the first matching statement:
 assert fetchParams.[[preloaded response candidate]] is a response
   Assert: _fetchParams_'s preloaded response candidate is a response.
-else if IsSameOrigin(OriginOfURL(CurrentURL(request)), request.[[origin]]) is true and request.[[response tainting]] is "basic" or CurrentURL(request).[[scheme]] is "data" or request.[[mode]] is one of ("navigate", "websocket", "webtransport") then
+else if SameOrigin(OriginOfURL(CurrentURL(request)), request.[[origin]]) is true and request.[[response tainting]] is "basic" or CurrentURL(request).[[scheme]] is "data" or request.[[mode]] is one of ("navigate", "websocket", "webtransport") then
   Otherwise, if _request_'s current URL's origin is same origin with _request_'s origin, and _request_'s response tainting is *"basic"*, or if _request_'s current URL's scheme is *"data"*, or if _request_'s mode is *"navigate"*, *"websocket"* or *"webtransport"*:
 return ANetworkError()
   Return a network error.

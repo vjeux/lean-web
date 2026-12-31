@@ -1125,12 +1125,12 @@ def «RedirectTaint» : Alg :=
               (.and
                 [
                   .is
-                    (.call n%"IsSameOrigin"
+                    (.call n%"SameOrigin"
                       [
                         .call n%"OriginOfURL" [.var n%"url"],
                         .call n%"OriginOfURL" [.var n%"lastURL"]]) (.lit (.bool false)),
                   .is
-                    (.call n%"IsSameOrigin"
+                    (.call n%"SameOrigin"
                       [
                         .field (.var n%"request") n%"origin",
                         .call n%"OriginOfURL" [.var n%"lastURL"]]) (.lit (.bool false))])
@@ -1249,7 +1249,7 @@ def «CrossOriginEmbedderPolicyAllowsCredentials» : Alg :=
           (.and
             [
               .is
-                (.call n%"IsSameOrigin"
+                (.call n%"SameOrigin"
                   [
                     .field (.var n%"request") n%"origin",
                     .call n%"OriginOfURL" [.call n%"CurrentURL" [.var n%"request"]]])

@@ -72,7 +72,8 @@ open fetch-finale#2: The user agent may decide to expose ``Server-Timing`` heade
 
   operation MayExposeServerTiming(client)
     if client is null then return false
-    return ! IsSecureContext(client)
+    if IsASecureContext(client) is true then return true
+    return false
 
 open concept-http-fetch#6.2: then user agents may, and are even encouraged to, transmit an `RST_STREAM` frame
   chosen: none is sent. The server gets the whole body
@@ -155,7 +156,7 @@ prose concept-connection: A user agent has an associated connection pool.
 helper concept-connection-obtain: “a set of connections in the user agent's connection pool whose key equals _key_, origin is same origin with _url_'s origin, and credentials is _credentials_”
 
   operation ConnectionsInThePool(key, origin, credentials)
-    return all connection in TheConnectionPool() satisfying (AreTheSame(connection.[[key]], key) is true and IsSameOrigin(connection.[[origin]], origin) is true and connection.[[credentials]] is credentials)
+    return all connection in TheConnectionPool() satisfying (AreTheSame(connection.[[key]], key) is true and SameOrigin(connection.[[origin]], origin) is true and connection.[[credentials]] is credentials)
 
 open concept-connection-obtain#2: Let _proxies_ be the result of finding proxies for _url_ in an implementation-defined manner. If there are no proxies, let _proxies_ be « *"DIRECT"* ».
   chosen: there are none
@@ -372,7 +373,7 @@ prose authentication-entry: An authentication entry and a proxy-authentication e
 prose authentication-entry: associated with one or more requests
 
   operation AuthenticationEntryFor(request)
-    return FirstOrNull(all entry in TheAuthenticationEntries() satisfying (IsSameOrigin(entry.[[origin]], OriginOfURL(CurrentURL(request))) is true and entry.[[is for a proxy]] is false))
+    return FirstOrNull(all entry in TheAuthenticationEntries() satisfying (SameOrigin(entry.[[origin]], OriginOfURL(CurrentURL(request))) is true and entry.[[is for a proxy]] is false))
 
 prose proxy-authentication-entry: An authentication entry and a proxy-authentication entry are tuples of username, password, and realm
   ignores request: a proxy is the same for all requests

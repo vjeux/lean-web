@@ -26,7 +26,7 @@ clause cross-origin-resource-policy-internal-check: To perform a cross-origin re
       if policy is one of (null, `cross-origin`) then
         return ~allowed~
       else if policy is `same-origin` then
-        if IsSameOrigin(origin, OriginOfURL(URLOfAResponse(response))) is true then return ~allowed~ else return ~blocked~
+        if SameOrigin(origin, OriginOfURL(URLOfAResponse(response))) is true then return ~allowed~ else return ~blocked~
       else if policy is `same-site` then
         if IsSchemelesslySameSite(origin, OriginOfURL(URLOfAResponse(response))) is true and (origin.[[scheme]] is "https" or URLOfAResponse(response).[[scheme]] is not "https") then return ~allowed~ else return ~blocked~
 

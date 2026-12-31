@@ -24,12 +24,12 @@ def «OriginOfURL» : Alg :=
             .let_ 0x0102 n%"pathURL"
               (.call n%"BasicURLParser" [.call n%"URLPathSerializer" [.var n%"url"]]),
             .if_ 0x0103 (.is (.var n%"pathURL") (.lit (.enum n%"failure")))
-              [.return_ 0x010300 (.call n%"NewUniqueInternalValue" [])] [],
+              [.return_ 0x010300 (.record n%"opaque origin" [] [])] [],
             .if_ 0x0104
               (.isOneOf (.field (.var n%"pathURL") n%"scheme")
                 [.lit (.string u%"http"), .lit (.string u%"https"), .lit (.string u%"file")])
               [.return_ 0x010400 (.call n%"OriginOfURL" [.var n%"pathURL"])] [],
-            .return_ 0x0105 (.call n%"NewUniqueInternalValue" [])]
+            .return_ 0x0105 (.record n%"opaque origin" [] [])]
           [
             .if_ 0x02
               (.isOneOf (.field (.var n%"url") n%"scheme")
@@ -50,7 +50,7 @@ def «OriginOfURL» : Alg :=
               [
                 .if_ 0x03 (.is (.field (.var n%"url") n%"scheme") (.lit (.string u%"file")))
                   [.return_ 0x0301 (.call n%"OriginOfAFileURL" [.var n%"url"])]
-                  [.return_ 0x0401 (.call n%"NewUniqueInternalValue" [])]]],
+                  [.return_ 0x0401 (.record n%"opaque origin" [] [])]]],
         .return_ 0x05 (.lit (.enum n%"unused"))] }
 
 end Web.Gen.Url.R202608

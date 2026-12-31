@@ -58,7 +58,7 @@ def «TAOCheck» : Alg :=
             [
               .is (.field (.var n%"request") n%"mode") (.lit (.string u%"navigate")),
               .is
-                (.call n%"IsSameOrigin"
+                (.call n%"SameOrigin"
                   [
                     .call n%"OriginOfURL" [.call n%"CurrentURL" [.var n%"request"]],
                     .field (.var n%"request") n%"origin"]) (.lit (.bool false))])

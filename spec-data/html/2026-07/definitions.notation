@@ -1,0 +1,58 @@
+# Definitions that the algorithms refer to.
+
+# Settings objects, and whose agent an object has (§8.1.2, §8.1.3).
+
+prose environment-settings-object: An environment settings object is an environment that additionally specifies algorithms for:
+
+  operation IsAnEnvironmentSettingsObject(environment)
+    if environment is a Record and environment has field [[realm execution context]] then return true
+    return false
+
+prose environment-settings-object's-realm: An environment settings object's realm execution context's Realm component is the environment settings object's realm.
+
+  operation RealmOf(settingsObject)
+    return #component(settingsObject.[[realm execution context]].(), ~Realm~)
+
+prose concept-settings-object-global: An environment settings object's realm then has a [[GlobalObject]] field, which contains the environment settings object's global object.
+
+  operation GlobalObjectOf(settingsObject)
+    return RealmOf(settingsObject).[[GlobalObject]]
+
+prose current-settings-object: Then, the current settings object is the environment settings object of the current realm.
+
+  operation TheCurrentSettingsObject()
+    return #currentRealm().[[HostDefined]]
+
+prose relevant-agent: The relevant agent for a platform object _platformObject_ is _platformObject_'s relevant realm's agent.
+
+  operation RelevantAgent(platformObject)
+    if platformObject.[[Realm]].[[AgentSignifier]] is AgentSignifier() then return #agentRecord()
+    return TheAgentWithTheSignifier(platformObject.[[Realm]].[[AgentSignifier]])
+
+# What an event loop has, and what a task (§8.1.7.1).
+
+prose concept-agent-event-loop: To coordinate events, user interaction, scripts, rendering, networking, and so forth, user agents must use event loops as described in this section. Each agent has an associated event loop, which is unique to that agent.
+
+  fields agent
+    [[event loop]]: event loop default new event loop { }
+
+prose currently-running-task: Each event loop has a currently running task, which is either a task or null. Initially, this is null.
+
+  fields event loop
+    [[currently running task]]: (null | task) default null
+
+prose performing-a-microtask-checkpoint: Each event loop has a performing a microtask checkpoint boolean, which is initially false.
+
+  fields event loop
+    [[performing a microtask checkpoint]]: Boolean default false
+
+prose backup-incumbent-settings-object-stack: Every event loop has an associated backup incumbent settings object stack, initially empty.
+
+  fields event loop
+    [[backup incumbent settings object stack]]: List of environment settings object default « »
+
+prose task-source: Per its source field, each task is defined as coming from a specific task source. For each event loop, every task source must be associated with a specific task queue.
+
+  operation TaskQueueOf(source, eventLoop)
+    if eventLoop is not #agentRecord().[[event loop]] then return TheTaskQueueOfAnotherAgent(source, eventLoop)
+    return source

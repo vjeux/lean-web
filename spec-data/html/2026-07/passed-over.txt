@@ -38,3 +38,9 @@ TransparentBlack: a pixel is the List of its red, green, blue and alpha here, wh
   set bitmap = TransparentBlackOutside(bitmap, area)
   set thisObject.[[bitmap]] = NewBlankBitmapLike(thisObject)
   set thisObject.[[bitmap]] = TheBitmapOfANewObject($a, $b)
+DequeueFrom: the microtask queue is the host's (`lean/Web/State.lean`), and so is what takes from it
+  DequeueAMicrotask()
+EnqueueIn: the microtask queue is the host's, and so is what puts something there
+  perform EnqueueAMicrotask($a)
+HasNoItems: the microtask queue is the host's, and so is the question whether it has something
+  HasAMicrotask() is true

@@ -368,7 +368,7 @@ open concept-url-origin#3.1: Unfortunate as it is, this is left as an exercise t
   chosen: a new opaque origin
 
   operation OriginOfAFileURL(url)
-    return NewUniqueInternalValue()
+    return opaque origin { }
 
 # Form data (§5) and `URLSearchParams` (§6.2). A tuple of a name and a value is a Record with these fields.
 

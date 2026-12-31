@@ -122,7 +122,7 @@ def «Fetch» : Alg :=
           [
             .assert 0x0B01
               (.is
-                (.call n%"IsSameOrigin"
+                (.call n%"SameOrigin"
                   [
                     .field (.var n%"request") n%"origin",
                     .field (.field (.var n%"request") n%"client") n%"origin"]) (.lit (.bool true))),

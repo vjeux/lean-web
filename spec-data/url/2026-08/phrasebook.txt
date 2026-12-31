@@ -52,7 +52,7 @@ PublicSuffixByTheList($h)
   the public suffix determined by running the Public Suffix List algorithm with $h as domain
 RegistrableDomainByTheList($h)
   the registrable domain determined by running the Public Suffix List algorithm with $h as domain
-NewUniqueInternalValue()
+opaque origin { }
   a new ⟦opaque⟧(html#concept-origin-opaque) origin
 tuple origin { [[scheme]]: $a, [[host]]: $b, [[port]]: $c, [[domain]]: $d }
   the ⟦tuple⟧(html#concept-origin-tuple) origin ($a, $b, $c, $d)

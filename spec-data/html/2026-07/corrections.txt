@@ -223,3 +223,18 @@ correction canvas-singular-matrix
     if x is one of (NaN𝔽, +∞𝔽, -∞𝔽) or y is one of (NaN𝔽, +∞𝔽, -∞𝔽) then return false
   becomes
     if x is one of (NaN𝔽, +∞𝔽, -∞𝔽) or y is one of (NaN𝔽, +∞𝔽, -∞𝔽) or IsSingular(context.[[current transformation matrix]]) is true then return false
+
+correction running-task-after-a-checkpoint
+  in perform-a-microtask-checkpoint PerformAMicrotaskCheckpoint
+  step 2
+    set #agentRecord().[[event loop]].[[performing a microtask checkpoint]] = true
+  becomes
+    set #agentRecord().[[event loop]].[[performing a microtask checkpoint]] = true
+    let runningTask = #agentRecord().[[event loop]].[[currently running task]]
+
+correction running-task-after-a-checkpoint
+  in perform-a-microtask-checkpoint PerformAMicrotaskCheckpoint
+  step 3.4
+    set #agentRecord().[[event loop]].[[currently running task]] = null
+  becomes
+    set #agentRecord().[[event loop]].[[currently running task]] = runningTask

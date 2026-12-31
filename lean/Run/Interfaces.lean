@@ -14,8 +14,9 @@ import Web.Indexes
 # A realm with the interfaces of the web, and nothing else of a page
 
 Scripts run here in a realm whose global object is of an interface that the IDL declares, `Window` or `DedicatedWorkerGlobalScope`, or of one of our own that has the global name of no other, as a shell has it.
-There is no event loop and no network, and of HTML only what the steps of other texts ask for: what the interfaces are, and what the members do that need none of these. A window has a document that is as empty as
-one that nobody has navigated yet, once the DOM Standard is there to make it. The programs are in `InterfacesMain.lean`, and `tests/idl/README.md` says what is compared with browsers.
+There is no network, of the event loop there is one task at a time, in which a script runs, with the microtasks behind it, and of HTML's page there is nothing: what the interfaces are, and what the members do that
+need none of these. A window has a document that is as empty as one that nobody has navigated yet, once the DOM Standard is there to make it. The programs are in `InterfacesMain.lean`, and `tests/idl/README.md` says
+what is compared with browsers.
 
 It is no host of the web: that is HTML's, whose algorithms make a realm for a document or a worker (`spec-data/html/`). Those are not all written yet, and then this shell is theirs too.
 -/
@@ -36,22 +37,28 @@ def requiresGlobalObject : Alg := operation n%"HostRequiresGlobalObject" [n%"rea
 /-- "that the `this` binding in _realm_'s global scope return an object other than the global object": here it is the object itself, since there is no browsing context whose proxy it could be. -/
 def requiresGlobalThis : Alg := operation n%"HostRequiresGlobalThis" [n%"realm"] [.return_ 1 (.lit (.bool false))]
 
-/-- What there is of an environment settings object: whether scripts can see what [`SecureContext`] and [`CrossOriginIsolated`] ask for, a secure context without isolation, as a page of `localhost` is. -/
-def newSettings : Expr := .record n%"Record" [n%"cross-origin isolated capability", n%"realm"] [.lit (.algorithm n%"Idl.IsNotIsolated"), var n%"realm"]
+def text (s : Utf16) : Expr := .lit (.string s)
+
+/-- The environment settings object of a realm here, as far as steps ask for it (HTML §8.1.3.1). It is that of a page of `http://localhost/`: a secure context without isolation, whose objects every realm of the
+shell may use, since all have this origin. Its realm execution context is the one in which the realm was made. -/
+def newSettings : Expr := .record n%"environment settings object" [n%"realm execution context", n%"origin", n%"cross-origin isolated capability", n%"top-level creation URL"] [
+  .closure false [] [n%"context"] [.return_ 1 (var n%"context")],
+  .closure false [] [] [.return_ 1 (.record n%"tuple origin" [n%"scheme", n%"host", n%"port", n%"domain"] [text u%"http", text u%"localhost", .lit .null, .lit .null])],
+  .lit (.algorithm n%"Idl.IsNotIsolated"),
+  .call n%"URLParser" [text u%"http://localhost/"]]
 
 def isNotIsolated : Alg := operation n%"Idl.IsNotIsolated" [] [.return_ 1 (.lit (.bool false))]
 
 /-- “`Window`'s global object is a new `Window` object” (HTML §7.5.1): the global object of a realm is a platform object of the interface that the shell was asked for, made when the realm has nothing but
 its intrinsics. The steps for that ask which interfaces are exposed in the realm, and that asks for its global object, so an object of the interface that has no property yet is it until then. -/
 def createGlobalObject : Alg := operation n%"HostCreateGlobalObject" [n%"realm"] [
-  .set 1 (.field (var n%"realm") n%"HostDefined") newSettings,
-  .let_ 2 n%"interface" (.call n%"TheInterface" [.call n%"Idl.TheGlobal" []]),
-  .let_ 3 n%"before" (.call n%"MakeBasicObject" [.list [.lit (.field n%"Prototype"), .lit (.field n%"Extensible"), .lit (.field n%"PrimaryInterface"), .lit (.field n%"Realm")]]),
-  .set 4 (.field (var n%"before") n%"PrimaryInterface") (var n%"interface"),
-  .set 5 (.field (var n%"realm") n%"GlobalObject") (var n%"before"),
-  .return_ 6 (.call n%"NewObjectImplementing" [var n%"interface", var n%"realm"])]
-
-def text (s : Utf16) : Expr := .lit (.string s)
+  .let_ 1 n%"context" running,
+  .set 2 (.field (var n%"realm") n%"HostDefined") newSettings,
+  .let_ 3 n%"interface" (.call n%"TheInterface" [.call n%"Idl.TheGlobal" []]),
+  .let_ 4 n%"before" (.call n%"MakeBasicObject" [.list [.lit (.field n%"Prototype"), .lit (.field n%"Extensible"), .lit (.field n%"PrimaryInterface"), .lit (.field n%"Realm")]]),
+  .set 5 (.field (var n%"before") n%"PrimaryInterface") (var n%"interface"),
+  .set 6 (.field (var n%"realm") n%"GlobalObject") (var n%"before"),
+  .return_ 7 (.call n%"NewObjectImplementing" [var n%"interface", var n%"realm"])]
 
 /-- The first state of a window here. Its document is made a little later (`defineGlobalProperties`), for that needs the realm's global object. It runs where a text declares both interfaces. -/
 def beginWindow : Alg := operation n%"initial Window of the shell" [n%"object"] [.set 1 (.field (var n%"object") n%"associated Document") (.lit .null), .return_ 2 unused]
@@ -88,35 +95,37 @@ def newRealm : Alg := operation n%"Idl.NewRealm" [] (completion := true) [
   .act 3 .removeContext [var n%"context"],
   .return_ 4 (var n%"context")]
 
-/-- Runs a script in the realm of an execution context. The value is its completion, or the List of the errors in its text. -/
+/-- “the event loop's currently running task” (HTML §8.1.7.1). -/
+def runningTask : Expr := .field (.field Host.Test.agentRecord n%"event loop") n%"currently running task"
+
+/-- A new task, in which a script runs. HTML's “prepare to run script” adds the settings object of whatever runs to its set. -/
+def newTask : Expr := .record n%"task" [n%"script evaluation environment settings object set"] [.list []]
+
+/-- Runs a script in the realm of an execution context, in a task of its own, and then the microtasks. The value is its completion, or the List of the errors in its text. -/
 def runScript : Alg := operation n%"Idl.RunScript" [n%"context", n%"sourceText"] [
-  .act 1 .pushContext [var n%"context"],
-  .let_ 2 n%"script" (.call n%"ParseScript" [var n%"sourceText", realm, undef]),
-  .if_ 3 (.isA (var n%"script") (.kind .list)) [
-    .act 0x0301 .removeContext [var n%"context"],
-    .return_ 0x0302 (var n%"script")] [],
-  .let_ 4 n%"result" (.call n%"Completion" [.call n%"ScriptEvaluation" [var n%"script"]]),
-  .perform 5 (.call n%"Idl.PerformACheckpoint" []),
-  .act 6 .removeContext [var n%"context"],
-  .return_ 7 (var n%"result")]
+  .set 1 runningTask newTask,
+  .act 2 .pushContext [var n%"context"],
+  .let_ 3 n%"script" (.call n%"ParseScript" [var n%"sourceText", realm, undef]),
+  .if_ 4 (.isA (var n%"script") (.kind .list)) [
+    .act 0x0401 .removeContext [var n%"context"],
+    .set 0x0402 runningTask (.lit .null),
+    .return_ 0x0403 (var n%"script")] [],
+  .let_ 5 n%"result" (.call n%"Completion" [.call n%"ScriptEvaluation" [var n%"script"]]),
+  .perform 6 (.call n%"PerformAMicrotaskCheckpoint" []),
+  .act 7 .removeContext [var n%"context"],
+  .set 8 runningTask (.lit .null),
+  .return_ 9 (var n%"result")]
 
-/-- Calls a function of a script with one value, in the realm of an execution context. The value is the completion. -/
+/-- Calls a function of a script with one value, in the realm of an execution context and in a task of its own. The value is the completion. -/
 def callFunction : Alg := operation n%"Idl.CallFunction" [n%"context", n%"function", n%"value"] [
-  .act 1 .pushContext [var n%"context"],
-  .let_ 2 n%"result" (.call n%"Completion" [.call n%"Call" [var n%"function", undef, .list [var n%"value"]]]),
-  .act 3 .removeContext [var n%"context"],
-  .return_ 4 (var n%"result")]
-
-/-! What Web IDL's steps ask of HTML, for a realm without a document: no script waits for another one, everything runs in the one settings object, and each object may be used by whoever has it. -/
+  .set 1 runningTask newTask,
+  .act 2 .pushContext [var n%"context"],
+  .let_ 3 n%"result" (.call n%"Completion" [.call n%"Call" [var n%"function", undef, .list [var n%"value"]]]),
+  .act 4 .removeContext [var n%"context"],
+  .set 5 runningTask (.lit .null),
+  .return_ 6 (var n%"result")]
 
 def nothing (id : Name) (params : List Name) : Alg := operation id params [.return_ 1 unused]
-
-def ofHTML : List Alg := [
-  operation n%"IsASecureContext" [n%"settings"] [.return_ 1 (.lit (.bool true))],
-  operation n%"TheIncumbentSettingsObject" [] [.return_ 1 (.field realm n%"HostDefined")],
-  { nothing n%"PerformASecurityCheck" [n%"object", n%"identifier", n%"type"] with completion := true },
-  nothing n%"PrepareToRunScript" [n%"settings"], nothing n%"CleanUpAfterRunningScript" [n%"settings"],
-  nothing n%"PrepareToRunACallback" [n%"settings"], nothing n%"CleanUpAfterRunningACallback" [n%"settings"]]
 
 /-! What DOM's steps ask of HTML, for a window whose document nobody has navigated. There are no custom elements, since nobody declares their registry, and no policy that asks for trusted types. An element in HTML's
 namespace has an interface of HTML's, which nobody has written yet, so a run stops where one is created; elements of other namespaces are `Element`s (DOM §4.9). -/
@@ -127,16 +136,17 @@ def null : Expr := .lit .null
 def isAnHTMLElement (e : Expr) (name : Utf16) : Cond :=
   .and [.isA e (.withSlot n%"Element"), .is (.field e n%"namespace") (text u%"http://www.w3.org/1999/xhtml"), .is (.field e n%"local name") (text name)]
 
-/-- What waits for others in the page's microtask queue: the steps themselves. -/
-def queueAMicrotask : Alg := operation n%"QueueAMicrotask" [n%"steps"] [.perform 1 (.call n%"EnqueueAMicrotask" [var n%"steps"]), .return_ 2 unused]
-
-/-- “Perform a microtask checkpoint” (HTML §8.1.7.3), as it is behind each script here: “while the event loop's microtask queue is not empty”, the oldest one runs. -/
-def performACheckpoint : Alg := operation n%"Idl.PerformACheckpoint" [] [
-  .while_ 1 (.is (.call n%"HasAMicrotask" []) (.lit (.bool true))) [.let_ 0x0101 n%"steps" (.call n%"DequeueAMicrotask" []), .perform 0x0102 (.apply (var n%"steps") [])],
-  .return_ 2 unused]
+/-- What the end of a microtask checkpoint asks for (HTML §8.1.7.3, steps 4 to 7), here where no text declares it: nobody is told about rejected promises, there are no databases, and nobody asks for its times. -/
+def ofACheckpoint : List Alg := [
+  operation n%"TheSettingsObjectsOf" [n%"eventLoop"] [.return_ 1 (.list [])], nothing n%"NotifyAboutRejectedPromises" [n%"global"],
+  nothing n%"CleanupIndexedDatabaseTransactions" [], nothing n%"RecordTimingInfoForMicrotaskCheckpoint" []]
 
 def ofHTMLForDOM : List Alg := [
-  operation n%"RelevantAgent" [n%"platformObject"] [.return_ 1 Host.Test.agentRecord],
+  -- The implied document of a task that is “queued by or for a script” is that of “the script's settings object's global object” (§8.1.7.2), and here a script queues all of them.
+  operation n%"ImpliedDocument" [] [
+    .let_ 1 n%"global" (.field realm n%"GlobalObject"),
+    .if_ 2 (.hasSlot (var n%"global") n%"associated Document") [.return_ 0x0201 (.field (var n%"global") n%"associated Document")] [],
+    .return_ 3 null],
   -- “A `Document` _d_ is said to be fully active when _d_ is the active document of a navigable” (§7.3.1): of the shell's windows, each has its own.
   operation n%"IsFullyActive" [n%"d"] [
     .if_ 1 (.is (.field (.field (.field (var n%"d") n%"Realm") n%"GlobalObject") n%"associated Document") (var n%"d")) [.return_ 0x0101 (.lit (.bool true))] [],
@@ -172,12 +182,11 @@ def ofHTMLForDOM : List Alg := [
     .if_ 5 (.isOneOf (var n%"name") ([u%"annotation-xml", u%"color-profile", u%"font-face", u%"font-face-src", u%"font-face-uri", u%"font-face-format", u%"font-face-name", u%"missing-glyph"].map text))
       [.return_ 0x0501 (.lit (.bool false))] [],
     .return_ 6 (.lit (.bool true))],
-  queueAMicrotask,
   -- Trusted Types §3.8: “If _newValue_ is a string, return _newValue_”, which the steps come to where no policy asks for a trusted type, and no object here is one.
   { operation n%"GetTrustedTypeCompliantAttributeValue" [n%"attributeName", n%"attributeNs", n%"element", n%"newValue"] [.return_ 1 (var n%"newValue")] with completion := true },
   -- There is no console that a page sees, and nobody asks here for the times of listeners (Event Timing).
   nothing n%"RecordTimingInfoForEventListener" [n%"event", n%"listener"], nothing n%"ReportAWarningToTheConsole" [n%"message"],
-  operation n%"RealmOf" [n%"settingsObject"] [.return_ 1 (.field (var n%"settingsObject") n%"realm")],
+
   -- “The `document` getter steps are to return this's associated `Document`” (§7.2.2).
   operation n%"get Window.document" [n%"thisObject"] (completion := true) [.return_ 1 (.call n%"NormalCompletion" [.field (var n%"thisObject") n%"associated Document"])]]
 
@@ -227,20 +236,21 @@ def setAnEventHandler : Alg := operation n%"SetAnEventHandlerIDLAttribute" [n%"t
   .set 9 (.field (var n%"eventHandler") n%"listener") (var n%"listener"),
   .return_ 10 unused]
 
-/-- What no program of a text declares yet, and the host of a page does: values that are unique, and the queue of microtasks. And High Resolution Time (§4), which nobody has written yet: here everything happens at
-the time origin. -/
+/-- What no program of a text declares yet, and the host of a page does: values that are unique, and the queue of microtasks. High Resolution Time (§4), which nobody has written yet: here everything happens at the
+time origin. And Secure Contexts (§3.2): `localhost` is potentially trustworthy, and nothing else is asked about here. -/
 def ofLater : List Alg := [
   -- “Report an exception” (HTML §8.1.4.6) for a global object without an `error` event, whose class nobody has written yet: of what is behind that, “the user agent may report _exception_ to a developer console”, and here there is none.
   nothing n%"ReportAnException" [n%"exception", n%"global"],
   Host.Test.atomic n%"NewUniqueInternalValue" [], Host.Test.atomic n%"UnsafeSharedCurrentTime" [],
   Host.Test.atomic n%"EnqueueAMicrotask" [n%"microtask"], Host.Test.atomic n%"HasAMicrotask" [], Host.Test.atomic n%"DequeueAMicrotask" [],
   operation n%"RelativeHighResolutionCoarseTime" [n%"time", n%"global"] [.return_ 1 (.prim .toNumber [var n%"time"])],
-  operation n%"CurrentHighResolutionTime" [n%"global"] [.return_ 1 (.lit (.number (.rational 0 1)))]]
+  operation n%"CurrentHighResolutionTime" [n%"global"] [.return_ 1 (.lit (.number (.rational 0 1)))],
+  operation n%"IsUrlPotentiallyTrustworthy" [n%"url"] [.return_ 1 (text u%"Potentially Trustworthy")]]
 
 /-- The operations that the shell itself does. -/
 def atoms : List Alg := [Host.Test.atomic n%"HostPrint" [n%"text"], Host.Test.atomic n%"Idl.TheGlobal" []]
 
-/-- The programs of the web's texts; what they leave to HTML is `ofHTML`'s where they have nothing. The shell has ES2026 without the texts that came after it, so nobody there declares what Source Phase
+/-- The programs of the web's texts; what they leave to others is `ofACheckpoint`, `ofHTMLForDOM` and `ofLater` where they have nothing. The shell has ES2026 without the texts that came after it, so nobody there declares what Source Phase
 Imports ask a host for, and what WebAssembly's modules define for them is left out. -/
 def webs : List Program := Web.Gen.Latest.programs.map fun p => { p with fills := p.fills.filter fun a => !Nat.beq a.id n%"HostGetModuleSourceModuleRecord" }
 
@@ -248,9 +258,9 @@ def webs : List Program := Web.Gen.Latest.programs.map fun p => { p with fills :
 def haveDocuments : Bool := webs.any (·.algs.contains n%"CreateADocument")
 
 def shell : Program where
-  algs := .ofEntries (([isNotIsolated, newRealm, newRealmFunction, runScript, callFunction, performACheckpoint, Host.Test.print] ++
+  algs := .ofEntries (([isNotIsolated, newRealm, newRealmFunction, runScript, callFunction, Host.Test.print] ++
     (if haveDocuments then [beginWindow, giveADocument] else [nothing n%"Idl.GiveADocument" [n%"global"]]) ++ atoms ++
-    (ofHTML ++ ofHTMLForDOM ++ [eventHandlerOf, theValueOfAnEventHandler, setAnEventHandler] ++ ofLater).filter fun a => !webs.any (·.algs.contains a.id)).map fun a => (a.id, a))
+    (ofACheckpoint ++ ofHTMLForDOM ++ [eventHandlerOf, theValueOfAnEventHandler, setAnEventHandler] ++ ofLater).filter fun a => !webs.any (·.algs.contains a.id)).map fun a => (a.id, a))
   fills := [requiresGlobalObject, requiresGlobalThis, createGlobalObject, defineGlobalProperties]
 
 /-! ## What is declared -/

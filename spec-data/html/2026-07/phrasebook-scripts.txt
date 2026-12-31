@@ -1,0 +1,117 @@
+# The words of the sections on who runs a script and on the event loop (§8.1.3, §8.1.4, §8.1.7), as far as the algorithms there have steps.
+#
+# The queues of the event loop are the host's (`lean/Web/State.lean`), so a phrase about one is an operation of the host. Everything else is a field of a Record or of a platform object.
+
+[host]
+queue-a-task: host operation AppendToTaskQueue(queue, task)
+queue-a-microtask: host operation EnqueueAMicrotask(microtask)
+perform-a-microtask-checkpoint: host operation HasAMicrotask()
+perform-a-microtask-checkpoint: host operation DequeueAMicrotask()
+
+[claims]
+there is a surrounding agent. I.e., this algorithm is not called while in parallel
+
+[slots]
+event loop
+currently running task
+performing a microtask checkpoint
+steps
+source
+document
+script evaluation environment settings object set
+backup incumbent settings object stack
+relevant agent
+associated `Document` = associated Document
+
+[atom]
+~microtask task source~
+  the microtask task source
+TopmostScriptHavingExecutionContext()
+  the topmost script-having execution context
+#agentRecord()
+  the surrounding agent
+#agentRecord().[[event loop]]
+  the event loop
+  this event loop {this}
+  the implied event loop {implied}
+ImpliedDocument()
+  the implied document
+#newRecord(~task~)
+  a new task
+« »
+  an empty set {set}
+
+[single]
+GlobalObjectOf($s)
+  $s:single's global object
+TaskQueueOf($s, $e)
+  the task queue to which $s is associated on $e
+DequeueAMicrotask()
+  the result of dequeuing from the event loop's microtask queue
+
+[test]
+$x is an Object with slot [[$i]]
+  $x is a(n) `$i` object
+HasAMicrotask() is true
+  the event loop's microtask queue is not empty
+
+[step]
+perform AppendToTaskQueue(queue, $t)
+  ⟦append⟧(infra#list-append) $t to _queue_
+perform EnqueueAMicrotask($t)
+  enqueue $t on _eventLoop_'s microtask queue
+perform QueueATask($s, $t, $e, $d)
+  queue a task given $s, $e, $d, and $t
+perform QueueAGlobalTask($s, $g, $t)
+  queue a global task given $s, $g, and $t
+perform oldestMicrotask.[[steps]].()
+  run _oldestMicrotask_
+set #agentRecord().[[event loop]].[[currently running task]] = null
+  set the event loop's currently running task back to null {back}
+perform RecordTimingInfoForMicrotaskCheckpoint()
+  record timing info for microtask checkpoint
+#removeContext($c)
+  remove $c from the JavaScript execution context stack
+#pushContext($c)
+  push $c onto the JavaScript execution context stack; it is now the running JavaScript execution context
+#append($s, #agentRecord().[[event loop]].[[backup incumbent settings object stack]])
+  push $s onto the backup incumbent settings object stack
+#removeLast(#agentRecord().[[event loop]].[[backup incumbent settings object stack]])
+  remove _settings_ from the backup incumbent settings object stack
+set $c.[[skip-when-determining-incumbent counter]] = SkipWhenDeterminingIncumbentCounterOf($c) + 1
+  increment $c:single's skip-when-determining-incumbent counter
+set $c.[[skip-when-determining-incumbent counter]] = SkipWhenDeterminingIncumbentCounterOf($c) - 1
+  decrement $c:single's skip-when-determining-incumbent counter
+set #agentRecord().[[event loop]].[[performing a microtask checkpoint]] = true
+  set the event loop's performing a microtask checkpoint to true
+set #agentRecord().[[event loop]].[[performing a microtask checkpoint]] = false
+  set the event loop's performing a microtask checkpoint to false
+
+perform AddToSet($x, #agentRecord().[[event loop]].[[currently running task]].[[script evaluation environment settings object set]])
+  add $x to the surrounding agent's event loop's currently running task's script evaluation environment settings object set
+
+[line]
+assert $s.[[realm execution context]].() is #runningContext()
+  Assert: $s:single's realm execution context is the running JavaScript execution context.
+assert #last(#agentRecord().[[event loop]].[[backup incumbent settings object stack]]) is $s
+  Assert: the topmost entry of the backup incumbent settings object stack is $s.
+if context is null or SkipWhenDeterminingIncumbentCounterOf(context) > 0 then
+  If _context_ is null, or if _context_'s skip-when-determining-incumbent counter is greater than zero:
+assert not #isEmpty(#agentRecord().[[event loop]].[[backup incumbent settings object stack]])
+  Assert: the backup incumbent settings object stack is not empty.
+return #last(#agentRecord().[[event loop]].[[backup incumbent settings object stack]])
+  Return the topmost entry of the backup incumbent settings object stack.
+return $c.[[Realm]].[[HostDefined]]
+  Return $c:single's Realm component's settings object.
+set $t.[[document]] = document
+  Set $t:single's document to the _document_.
+if #contextStackEmpty() then perform PerformAMicrotaskCheckpoint()
+  If the JavaScript execution context stack is now empty, perform a microtask checkpoint. (If this runs scripts, these algorithms will be invoked reentrantly.)
+for each settingsObject in TheSettingsObjectsOf(#agentRecord().[[event loop]]) do perform NotifyAboutRejectedPromises(GlobalObjectOf(settingsObject))
+  For each environment settings object _settingsObject_ whose responsible event loop is this event loop, notify about rejected promises given _settingsObject_'s global object.
+
+[definitions]
+concept-settings-object-global: operation GlobalObjectOf(settingsObject)
+environment-settings-object's-realm: operation RealmOf(settingsObject)
+event-loop: field event loop
+realm-execution-context: called realm execution context

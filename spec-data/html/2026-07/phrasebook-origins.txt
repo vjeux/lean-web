@@ -1,0 +1,31 @@
+# The words of the sections on origins and on what another origin may ask of a `Window` or a `Location` (§7.1.1, §7.2.1), and on secure contexts (§8.1.3.5), as far as Web IDL's steps call them.
+
+[definitions]
+environment-settings-object: condition IsAnEnvironmentSettingsObject(environment)
+non-secure-context: condition IsANonSecureContext(environment)
+current-settings-object: operation TheCurrentSettingsObject()
+same-origin: condition SameOrigin(A, B)
+same-origin-domain: condition SameOriginDomain(A, B)
+concept-origin-opaque: condition IsAnOpaqueOrigin(origin)
+
+[line]
+if IsAnOpaqueOrigin(A) is true and A is B then return true
+  If _A_ and _B_ are the same opaque origin, then return true.
+if IsAnOpaqueOrigin(A) is false and IsAnOpaqueOrigin(B) is false and A.[[scheme]] is B.[[scheme]] and HostEquals(A.[[host]], B.[[host]]) is true and A.[[port]] is B.[[port]] then return true
+  If _A_ and _B_ are both tuple origins and their schemes, hosts, and port are identical, then return true.
+if IsAnOpaqueOrigin(A) is false and IsAnOpaqueOrigin(B) is false then
+  If _A_ and _B_ are both tuple origins:
+if A.[[scheme]] is B.[[scheme]] and A.[[domain]] is not null and B.[[domain]] is not null and HostEquals(A.[[domain]], B.[[domain]]) is true then return true
+  If _A_ and _B_'s schemes are identical, and their domains are identical and non-null, then return true.
+else if SameOrigin(A, B) is true and A.[[domain]] is null and B.[[domain]] is null then return true
+  Otherwise, if _A_ and _B_ are same origin and their domains are both null, return true.
+if platformObject is not an Object with slot [[Window]] and platformObject is not an Object with slot [[Location]] then return ~unused~
+  If _platformObject_ is not a `Window` or `Location` object, then return.
+if type is "method" and e has no field [[NeedsGetter]] and e has no field [[NeedsSetter]] then return ~unused~
+  If _type_ is *"method"* and _e_ has neither [[NeedsGetter]] nor [[NeedsSetter]], then return.
+assert O is an Object with slot [[Location]] or O is an Object with slot [[Window]]
+  Assert: _O_ is a `Location` or `Window` object.
+return SameOriginDomain(TheCurrentSettingsObject().[[origin]].(), O.[[Realm]].[[HostDefined]].[[origin]].())
+  Return true if the current settings object's origin is same origin-domain with _O_'s relevant settings object's origin, and false otherwise.
+if IsUrlPotentiallyTrustworthy(environment.[[top-level creation URL]]) is "Potentially Trustworthy" then return true
+  If the result of Is url potentially trustworthy? given _environment_'s top-level creation URL is *"Potentially Trustworthy"*, then return true.

@@ -16,11 +16,8 @@ LookUpACustomElementRegistry: Adopt, CreateAnElement, Document.importNode, Flatt
 MatchASelectorAgainstATree: ScopeMatchASelectorsString
 MatchASelectorAgainstAnElement: Element.closest, Element.matches, Element.webkitMatchesSelector
 ParseASelector: Element.closest, Element.matches, Element.webkitMatchesSelector, ScopeMatchASelectorsString
-QueueAGlobalTask: static AbortSignal.timeout
-QueueAMicrotask: QueueAMutationObserverMicrotask
 RecordTimingInfoForEventListener: InnerInvoke
 RelativeHighResolutionCoarseTime: InnerEventCreationSteps
-RelevantAgent: SignalASlotChange, new MutationObserver
 ReportAWarningToTheConsole: AddAnEventListener, RemoveAnEventListener
 ReportAnException: CreateAnElement, InnerInvoke
 RunStepsAfterATimeout: static AbortSignal.timeout

@@ -331,4 +331,4 @@ prose potentially-free-deferred-fetch-quota: To potentially free deferred-fetch 
 
   operation PotentiallyFreeDeferredFetchQuota(document)
     let containerDocument = ContainerDocument(NodeNavigable(document))
-    if containerDocument is not null and IsSameOrigin(containerDocument.[[origin]], document.[[origin]]) is true then set ContainerOf(NodeNavigable(document)).[[reserved deferred-fetch quota]] = 0
+    if containerDocument is not null and SameOrigin(containerDocument.[[origin]], document.[[origin]]) is true then set ContainerOf(NodeNavigable(document)).[[reserved deferred-fetch quota]] = 0

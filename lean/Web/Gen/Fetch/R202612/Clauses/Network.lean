@@ -107,7 +107,9 @@ def «MayExposeServerTiming» : Alg :=
     body := .steps
       [
         .if_ 0x01 (.is (.var n%"client") (.lit .null)) [.return_ 0x0100 (.lit (.bool false))] [],
-        .return_ 0x02 (.mustBeNormal (.call n%"IsSecureContext" [.var n%"client"]))] }
+        .if_ 0x02 (.is (.call n%"IsASecureContext" [.var n%"client"]) (.lit (.bool true)))
+          [.return_ 0x0200 (.lit (.bool true))] [],
+        .return_ 0x03 (.lit (.bool false))] }
 
 def «MayTransmitAnRSTSTREAMFrame» : Alg :=
   { id := n%"MayTransmitAnRSTSTREAMFrame",
@@ -262,7 +264,7 @@ def «ConnectionsInThePool» : Alg :=
                                 [.field (.var n%"connection") n%"key", .var n%"key"])
                               (.lit (.bool true)),
                             .is
-                              (.call n%"IsSameOrigin"
+                              (.call n%"SameOrigin"
                                 [.field (.var n%"connection") n%"origin", .var n%"origin"])
                               (.lit (.bool true)),
                             .is (.field (.var n%"connection") n%"credentials")
@@ -1122,7 +1124,7 @@ def «AuthenticationEntryFor» : Alg :=
                             (.and
                               [
                                 .is
-                                  (.call n%"IsSameOrigin"
+                                  (.call n%"SameOrigin"
                                     [
                                       .field (.var n%"entry") n%"origin",
                                       .call n%"OriginOfURL"

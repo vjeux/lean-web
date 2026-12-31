@@ -1014,7 +1014,7 @@ def «OriginOfAFileURL» : Alg :=
     clause := n%"concept-url-origin#3.1",
     params := [{ name := n%"url" }],
     quantities := true,
-    body := .steps [.return_ 0x01 (.call n%"NewUniqueInternalValue" [])] }
+    body := .steps [.return_ 0x01 (.record n%"opaque origin" [] [])] }
 
 def «ApplicationXWwwFormUrlencodedStringParser» : Alg :=
   { id := n%"ApplicationXWwwFormUrlencodedStringParser",

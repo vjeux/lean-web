@@ -255,8 +255,6 @@ NewObject(TheInterface("URL"))
   a new ⟦`URL`⟧(#url) object
 NewObject(TheInterface("URLSearchParams"))
   a new ⟦`URLSearchParams`⟧(#urlsearchparams) object
-NewUniqueInternalValue()
-  a new ⟦opaque origin⟧(html#concept-origin-opaque)
 OpaqueHostParser($a)
   the result of ⟦opaque-host parsing⟧(#concept-opaque-host-parser) $a
 OriginOfURL($a)
@@ -337,6 +335,8 @@ new URL { }
   a new ⟦URL⟧(#concept-url)
 null
   null
+opaque origin {  }
+  a new ⟦opaque origin⟧(html#concept-origin-opaque)
 thisObject
   ⟦this⟧(webidl#this)
 true

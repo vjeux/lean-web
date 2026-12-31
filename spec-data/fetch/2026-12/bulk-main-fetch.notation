@@ -17,7 +17,7 @@ clause concept-main-fetch: To main fetch, given _fetchParams_ (a fetch params) a
         perform WaitUntil(steps(if fetchParams.[[preloaded response candidate]] is not "pending" then return true else return false))
         assert fetchParams.[[preloaded response candidate]] is a response
         return fetchParams.[[preloaded response candidate]]
-      else if IsSameOrigin(OriginOfURL(CurrentURL(request)), request.[[origin]]) is true and request.[[response tainting]] is "basic" or CurrentURL(request).[[scheme]] is "data" or request.[[mode]] is one of ("navigate", "websocket", "webtransport") then
+      else if SameOrigin(OriginOfURL(CurrentURL(request)), request.[[origin]]) is true and request.[[response tainting]] is "basic" or CurrentURL(request).[[scheme]] is "data" or request.[[mode]] is one of ("navigate", "websocket", "webtransport") then
         set request.[[response tainting]] = "basic"
         return OverrideFetch("scheme-fetch", fetchParams)
       else if request.[[mode]] is "same-origin" then

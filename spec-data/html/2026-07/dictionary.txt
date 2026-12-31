@@ -46,8 +46,15 @@
   ⟦*"y"*⟧(geometry#dom-dompointinit-y)
 #abs($a)
   the absolute magnitude of $a
+#agentRecord()
+  the ⟦surrounding agent⟧(ecma262#surrounding-agent)
+#agentRecord().[[event loop]]
+  the ⟦event loop⟧(#event-loop)
+  the ⟦implied event loop⟧(#implied-event-loop)
 #listLength($a)
   $a's size
+#newRecord(~task~)
+  a new ⟦task⟧(#concept-task)
 $a + $b
   $a + $b
   $a+$b
@@ -63,6 +70,8 @@ $a.[[Detached]]
 $a.[[Realm]].[[GlobalObject]]
   $a's ⟦relevant global object⟧(#concept-relevant-global)
   the ⟦relevant global object⟧(#concept-relevant-global) of $a
+$a.[[Realm]].[[HostDefined]]
+  $a's ⟦relevant settings object⟧(#relevant-settings-object)
 $a.[[associated Document]]
   $a's ⟦associated `Document`⟧(#concept-document-window)
 $a.[[associated OffscreenCanvas object]]
@@ -88,6 +97,8 @@ $a.[[current filter]]
   $a's ⟦current filter⟧(#concept-canvas-current-filter)
 $a.[[current request]]
   $a's ⟦current request⟧(#current-request)
+$a.[[currently running task]]
+  $a's ⟦currently running task⟧(#currently-running-task)
 $a.[[dash list]]
   $a's ⟦dash list⟧(#dash-list)
 $a.[[data]]
@@ -97,6 +108,10 @@ $a.[[data]]
   the ⟦`data`⟧(=dom-imagedata-data) attribute of $a
 $a.[[desynchronized]]
   $a's ⟦desynchronized⟧(#concept-canvas-desynchronized)
+$a.[[document]]
+  $a's ⟦document⟧(#concept-task-document)
+$a.[[event loop]]
+  $a's ⟦event loop⟧(#concept-agent-event-loop)
 $a.[[fill style]]
   $a's ⟦fill style⟧(#concept-canvasfillstrokestyles-fill-style)
 $a.[[global alpha]]
@@ -118,16 +133,28 @@ $a.[[m11 element]]
   $a's ⟦m11 element⟧(geometry#matrix-m11-element)
 $a.[[networkState]]
   $a's ⟦`networkState`⟧(#dom-media-networkstate) attribute
+$a.[[owner set]]
+  $a's ⟦owner set⟧(#concept-WorkerGlobalScope-owner-set)
+$a.[[performing a microtask checkpoint]]
+  $a's ⟦performing a microtask checkpoint⟧(#performing-a-microtask-checkpoint)
 $a.[[pixelFormat]]
   $a's ⟦`pixelFormat`⟧(#dom-imagedata-pixelformat) attribute
   the value of $a's ⟦`pixelFormat`⟧(#dom-imagedata-pixelformat) attribute
   the ⟦`pixelFormat`⟧(=dom-imagedata-pixelformat) attribute of $a
 $a.[[readyState]]
   $a's ⟦`readyState`⟧(#dom-media-readystate) attribute
+$a.[[realm execution context]].()
+  $a's ⟦realm execution context⟧(#realm-execution-context)
+$a.[[script evaluation environment settings object set]]
+  $a's ⟦script evaluation environment settings object set⟧(#script-evaluation-environment-settings-object-set)
 $a.[[shadow color]]
   $a's ⟦shadow color⟧(#concept-canvasshadowstyles-shadow-color)
+$a.[[source]]
+  $a's ⟦source⟧(#concept-task-source)
 $a.[[state]]
   $a's ⟦state⟧(#img-req-state)
+$a.[[steps]]
+  $a's ⟦steps⟧(#concept-task-steps)
 $a.[[stroke style]]
   $a's ⟦stroke style⟧(#concept-canvasfillstrokestyles-stroke-style)
 $a.[[width]]
@@ -171,10 +198,22 @@ $a[3]
   the result of running the ⟦offscreen 2D context creation algorithm⟧(#offscreen-2d-context-creation-algorithm) given $a and $b
 CanvasBlobSerializationTaskSource()
   the ⟦canvas blob serialization task source⟧(#canvas-blob-serialisation-task-source)
+ClearKeptObjects()
+  ⟦ClearKeptObjects⟧(ecma262#sec-clear-kept-objects)()
+CrossOriginProperties($a)
+  ⟦CrossOriginProperties⟧(#crossoriginproperties-(-o-))($a)
+DequeueAMicrotask()
+  the result of ⟦dequeuing⟧(infra#queue-dequeue) from the ⟦event loop⟧(#event-loop)'s ⟦microtask queue⟧(#microtask-queue)
 Directionality($a)
   $a's ⟦directionality⟧(#the-directionality)
+GlobalObjectOf($a)
+  $a's ⟦global object⟧(#concept-settings-object-global)
+ImpliedDocument()
+  the ⟦implied document⟧(#implied-document)
 IsDetachedBuffer($a)
   ⟦IsDetachedBuffer⟧(ecma262#sec-isdetachedbuffer)($a)
+IsPlatformObjectSameOrigin($a)
+  ⟦IsPlatformObjectSameOrigin⟧(#isplatformobjectsameorigin-(-o-))($a)
 Language($a)
   $a's ⟦language⟧(#language)
 NewDOMException("EncodingError")
@@ -197,12 +236,24 @@ NewObject(TheInterface("Path2D"))
   a new ⟦`Path2D`⟧(#path2d) object
 ParseACSSColorValue($a)
   the result of ⟦parsing⟧(css-color#parse-a-css-color-value) $a
+Record { $a }
+  { $a }
+Record { $a, $b, $c }
+  { $a, $b, $c }
+RelevantAgent($a)
+  $a's ⟦relevant agent⟧(#relevant-agent)
+SameValue($a, $b)
+  ⟦SameValue⟧(ecma262#sec-samevalue)($a, $b)
 SubDeserialization($a)
   the ⟦sub-deserialization⟧(#sub-deserialization) of $a
 SubSerialization($a)
   the ⟦sub-serialization⟧(#sub-serialization) of $a
+TaskQueueOf($a, $b)
+  the ⟦task queue⟧(#task-queue) to which $a is associated on $b
 TheFontStyleSourceObjectOf($a)
   $a's ⟦font style source object⟧(#font-style-source-object)
+TopmostScriptHavingExecutionContext()
+  the ⟦topmost script-having execution context⟧(#topmost-script-having-execution-context)
 false
   false
 givenValue
@@ -235,6 +286,8 @@ true
   failure
 ~good~
   good
+~microtask task source~
+  the ⟦microtask task source⟧(=microtask-task-source)
 ~none~
   ⟦none⟧(#concept-canvas-none)
   ⟦none⟧(#offscreencanvas-context-none)
@@ -253,8 +306,13 @@ true
   ⟦webgpu⟧(#offscreencanvas-context-webgpu)
 « $a »
   « $a »
+« $a, $b »
+  « $a, $b »
+« $a, $b, $c, $d, $e, $f, $g, $h, $i, $j, $k, $l, $m »
+  « $a, $b, $c, $d, $e, $f, $g, $h, $i, $j, $k, $l, $m »
 « »
   an empty list
+  an empty ⟦set⟧(infra#ordered-set)
 
 [cond]
 #isEmpty($a)
@@ -285,12 +343,17 @@ $a is 0 or $b is 0
   one of the $a or $b arguments is zero
 $a is a $b
   $a is $b
+$a is an Object with slot [[Location]]
+  $a is a ⟦`Location`⟧(#location) object
 $a is an Object with slot [[OffscreenCanvas]]
   $a is an ⟦`OffscreenCanvas`⟧(#offscreencanvas) object
 $a is an Object with slot [[Window]]
   $a is a ⟦`Window`⟧(#window) object
 $a is an Object with slot [[WorkerGlobalScope]]
   $a implements ⟦`WorkerGlobalScope`⟧(#workerglobalscope)
+  $a is a ⟦`WorkerGlobalScope`⟧(#workerglobalscope)
+$a is an Object with slot [[WorkletGlobalScope]]
+  $a is a ⟦`WorkletGlobalScope`⟧(#workletglobalscope)
 $a is not $b
   $a is not equal to $b
   $a is not set to $b
@@ -300,6 +363,7 @@ $a is not null
   $a is not null
 $a is not present
   $a is not given
+  $a was not given
 $a is one of ($b, $c)
   $a is either $b or $c
 $a is one of (NaN𝔽, +∞𝔽, -∞𝔽)
@@ -331,6 +395,10 @@ $a is true
   $a is set to true
 Exists($a, $b) is true
   $a[$b] ⟦exists⟧(infra#map-exists)
+HasAMicrotask() is true
+  the ⟦event loop⟧(#event-loop)'s ⟦microtask queue⟧(#microtask-queue) is not ⟦empty⟧(infra#list-is-empty)
+IsASecureContext($a) is true
+  $a is a ⟦secure context⟧(#secure-context)
 IsAValueOfTheIDLType($a, TheIDLType("DOMPointInit")) is true
   $a is a ⟦`DOMPointInit`⟧(geometry#dictdef-dompointinit)
 IsAValueOfTheIDLType($a, TheIDLType("Float16Array")) is false
@@ -339,6 +407,8 @@ IsAValueOfTheIDLType($a, TheIDLType("Uint8ClampedArray")) is false
   $a is not a ⟦`Uint8ClampedArray`⟧(webidl#idl-Uint8ClampedArray)
 IsAValueOfTheIDLType($a, TheIDLType("unrestricted double")) is true
   $a is a ⟦`unrestricted double`⟧(webidl#idl-unrestricted-double)
+IsAnEnvironmentSettingsObject($a) is true
+  $a is an ⟦environment settings object⟧(#environment-settings-object)
 IsAnHTMLElementNamed($a, "canvas") is true
   $a is a ⟦`canvas`⟧(#canvas) element
 MapHas($a, "resizeHeight") is true
@@ -372,6 +442,8 @@ return ThrowCompletion(NewDOMException("IndexSizeError"))
   throw an ⟦*"IndexSizeError"*⟧(webidl#indexsizeerror) ⟦`DOMException`⟧(webidl#dfn-DOMException)
 return ThrowCompletion(NewDOMException("InvalidStateError"))
   throw an ⟦*"InvalidStateError"*⟧(webidl#invalidstateerror) ⟦`DOMException`⟧(webidl#dfn-DOMException)
+return ThrowCompletion(NewDOMException("SecurityError"))
+  throw a ⟦*"SecurityError"*⟧(webidl#securityerror) ⟦`DOMException`⟧(webidl#dfn-DOMException)
 return ThrowCompletion(NewDOMException("SyntaxError"))
   throw a ⟦*"SyntaxError"*⟧(webidl#syntaxerror) ⟦`DOMException`⟧(webidl#dfn-DOMException)
 return ~unused~
@@ -381,16 +453,38 @@ set $a = $b
   set $a to $b
 set $a = $c; set $b = $c; set $d = $f; set $e = $f
   set $a and $b to $c and set $d and $e to $f
+set $a.[[skip-when-determining-incumbent counter]] = SkipWhenDeterminingIncumbentCounterOf($a) + 1
+  increment $a's ⟦skip-when-determining-incumbent counter⟧(#skip-when-determining-incumbent-counter)
+set $a.[[skip-when-determining-incumbent counter]] = SkipWhenDeterminingIncumbentCounterOf($a) - 1
+  decrement $a's ⟦skip-when-determining-incumbent counter⟧(#skip-when-determining-incumbent-counter)
 set $b = Appended($b, $a)
   append $a to $b
 throw RangeError
   throw a ⟦`RangeError`⟧(ecma262#sec-native-error-types-used-in-this-standard-rangeerror)
 
 [line]
+#append($a, #agentRecord().[[event loop]].[[backup incumbent settings object stack]])
+  Push $a onto the ⟦backup incumbent settings object stack⟧(#backup-incumbent-settings-object-stack).
+#pushContext($a)
+  Push $a onto the ⟦JavaScript execution context stack⟧(ecma262#execution-context-stack); it is now the ⟦running JavaScript execution context⟧(ecma262#running-execution-context).
+#removeContext($a)
+  Remove $a from the ⟦JavaScript execution context stack⟧(ecma262#execution-context-stack).
+#removeLast(#agentRecord().[[event loop]].[[backup incumbent settings object stack]])
+  Remove _settings_ from the ⟦backup incumbent settings object stack⟧(#backup-incumbent-settings-object-stack).
 $a and then
   $a
+assert "there is a surrounding agent. I.e., this algorithm is not called while in parallel"
+  ⟦Assert⟧(infra#assert): there is a ⟦surrounding agent⟧(ecma262#surrounding-agent). I.e., this algorithm is not called while ⟦in parallel⟧(#in-parallel).
+assert #last(#agentRecord().[[event loop]].[[backup incumbent settings object stack]]) is $a
+  ⟦Assert⟧(infra#assert): the topmost entry of the ⟦backup incumbent settings object stack⟧(#backup-incumbent-settings-object-stack) is $a.
 assert $a
   ⟦Assert⟧(infra#assert): $a.
+assert $a is an Object with slot [[Location]] or $a is an Object with slot [[Window]]
+  ⟦Assert⟧(infra#assert): $a is a ⟦`Location`⟧(#location) or ⟦`Window`⟧(#window) object.
+assert $a.[[realm execution context]].() is #runningContext()
+  ⟦Assert⟧(infra#assert): $a's ⟦realm execution context⟧(#realm-execution-context) is the ⟦running JavaScript execution context⟧(ecma262#running-execution-context).
+assert not #isEmpty(#agentRecord().[[event loop]].[[backup incumbent settings object stack]])
+  ⟦Assert⟧(infra#assert): the ⟦backup incumbent settings object stack⟧(#backup-incumbent-settings-object-stack) is not empty.
 earlier set sigma = AtMostAnImplementationSpecificMaximum(sigma)
   User agents may limit values of _σ_ to an implementation-specific maximum value to avoid exceeding hardware limitations during the Gaussian blur operation.
 else
@@ -437,6 +531,8 @@ else if IsAnHTMLElementNamed($a, "canvas") is true then
   ↪ ⟦`canvas`⟧(#canvas) {$a is not named}
 else if IsAnHTMLElementNamed($a, "video") is true then
   ↪ ⟦`video`⟧(#video) {$a is not named}
+else if SameOrigin($a, $b) is true and $a.[[domain]] is null and $b.[[domain]] is null then return true
+  Otherwise, if $a and $b are ⟦same origin⟧(#same-origin) and their ⟦domains⟧(#concept-origin-domain) are both null, return true.
 else if contextId is "webgpu" and IsWebGPUSupported() is true then
   ⟦*"webgpu"*⟧(=canvas-context-webgpu), if the user agent supports the WebGPU feature in its current configuration
 else if contextId is one of ("webgl", "webgl2") and IsWebGLSupported() is true then
@@ -461,8 +557,12 @@ else perform Resolve($a, NewBlobRepresenting($c, $b.[[Realm]]))
   Otherwise, resolve $a with a new ⟦`Blob`⟧(file-api#dfn-Blob) object, created in $b's ⟦relevant realm⟧(#concept-relevant-realm), representing $c.
 for each $b in $a
   For each _$b_ of $a:
+for each $b in TheSettingsObjectsOf(#agentRecord().[[event loop]]) do perform NotifyAboutRejectedPromises(GlobalObjectOf($a))
+  For each ⟦environment settings object⟧(#environment-settings-object) $a whose ⟦responsible event loop⟧(#responsible-event-loop) is this ⟦event loop⟧(#event-loop), ⟦notify about rejected promises⟧(#notify-about-rejected-promises) given _$b_'s ⟦global object⟧(#concept-settings-object-global).
 for each $b in TheSubpathsOf($a)
   For each subpath _$b_ in $a, run the following substeps.
+if #contextStackEmpty() then perform PerformAMicrotaskCheckpoint()
+  If the ⟦JavaScript execution context stack⟧(ecma262#execution-context-stack) is now empty, ⟦perform a microtask checkpoint⟧(#perform-a-microtask-checkpoint). (If this runs scripts, these algorithms will be invoked reentrantly.)
 if #listLength($a) is 1 then set $b = $a[0]; set $c = $a[0]; set $d = $a[0]; set $e = $a[0]
   If $a's size is 1, then set $b, $c, $d, and $e to $a[0].
 if #listLength($a) is not one of (1, 2, 3, 4) then throw RangeError
@@ -491,6 +591,8 @@ if $a > $b then continue
   If $a is greater than $b, then end these substeps for this subpath and start them again for the next subpath; if there are no more subpaths, then jump to the step labeled convert instead.
 if $a > $b then let $c = $b
   If $a is greater than $b, then let _$c_ be the offset $b on _L_.
+if $a is $b and $c has no field [[$d]] and $c has no field [[$e]] then return ~unused~
+  If $a is $b and $c has neither [[$d]] nor [[$e]], then return.
 if $a is $b and $c is $d and $e is $f then return ~nothing painted~
   If $a = $b and $c = $d and $e = $f, then the radial gradient must paint nothing. Return.
 if $a is $b then set $a = $c
@@ -507,6 +609,8 @@ if $a is not 0 then set $b = ~on~
   If $a is nonzero, then let $b be on.
 if $a is not a List then set $a = « $a »
   If $a is an ⟦`unrestricted double`⟧(webidl#idl-unrestricted-double) or ⟦`DOMPointInit`⟧(geometry#dictdef-dompointinit), then set $a to « $a ».
+if $a is not an Object with slot [[Window]] and $a is not an Object with slot [[Location]] then return ~unused~
+  If $a is not a ⟦`Window`⟧(#window) or ⟦`Location`⟧(#location) object, then return.
 if $a is not null then let $b = ParseACSSColorValue(givenValue, $a) else let $b = ParseACSSColorValue(givenValue)
   Let _$b_ be the result of ⟦parsing⟧(css-color#parse-a-css-color-value) the given value with $a if non-null.
 if $a is not null then set $a = NewBlobRepresenting($a, thisObject.[[Realm]])
@@ -519,6 +623,8 @@ if $a is not present then
   If a $a argument was not provided:
 if $a is not present then set $a = undefined
   If the algorithm was passed some arguments, let $a be the first such argument. Otherwise, let $a be undefined.
+if $a is null or SkipWhenDeterminingIncumbentCounterOf($a) > 0 then
+  If $a is null, or if $a's ⟦skip-when-determining-incumbent counter⟧(#skip-when-determining-incumbent-counter) is greater than zero:
 if $a is null then perform SetAnImageBitmapRenderingContextsOutputBitmap($b); return ~unused~
   If $a is null, then run the steps to ⟦set an ImageBitmapRenderingContext's output bitmap⟧(#set-an-imagebitmaprenderingcontext's-output-bitmap), with $b as the context argument and no bitmap argument, then return.
 if $a is null then return null else set thisObject.[[canvas context mode]] = TheContextModeOf(contextId); set thisObject.[[rendering context]] = $a
@@ -562,6 +668,8 @@ if $a.[[bitmap]].[[origin-clean]] is false then return true else return false
   $a's bitmap's ⟦origin-clean⟧(#concept-canvas-origin-clean) flag is false.
 if $a.[[direction]] is "ltr" then
   ↪ If the $a object's ⟦`direction`⟧(#dom-context-2d-direction) attribute has the value ⟦*"ltr"*⟧(#dom-context-2d-direction-ltr)
+if $a.[[scheme]] is $b.[[scheme]] and $a.[[domain]] is not null and $b.[[domain]] is not null and HostEquals($a.[[domain]], $b.[[domain]]) is true then return true
+  If $a and $b's ⟦schemes⟧(#concept-origin-scheme) are identical, and their ⟦domains⟧(#concept-origin-domain) are identical and non-null, then return true.
 if $a["imageOrientation"] is "flipY" then set $b = FlippedVerticallyAsStored($b, image)
   If the value of the ⟦`imageOrientation`⟧(=dom-imagebitmapoptions-imageorientation) member of $a is ⟦*"flipY"*⟧(=dom-imageorientation-flipy), $b must be flipped vertically, disregarding any image orientation metadata of the source (such as EXIF metadata), if any.
 if $a["pixelFormat"] is "rgba-unorm8" then set $b.[[data]] = ANewTypedArrayOnItsOwnBuffer("Uint8ClampedArray", 4 * $c * $d)
@@ -574,6 +682,7 @@ if $b is 0 or $a modulo $b is not 0 then return ThrowCompletion(NewDOMException(
   If $a is not an integral multiple of $b, then throw an ⟦*"IndexSizeError"*⟧(webidl#indexsizeerror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
 if $b then let $d = $a else let $d = $c
   Let _$d_ be $a if $b; otherwise $c.
+  Let _$d_ be $a, if $b; otherwise $c.
 if AreShadowsDrawn(context) is true then let $b = TheShadowOf($a, context.[[shadow color]], context.[[shadowOffsetX]], context.[[shadowOffsetY]], context.[[shadowBlur]])
   ⟦When shadows are drawn⟧(#when-shadows-are-drawn), render the shadow from image $a, using the current shadow styles, creating image _$b_.
 if AreShadowsDrawn(context) is true then perform CompositeWithinTheClippingRegion($a, context)
@@ -604,6 +713,8 @@ if IsACSSColor(thisObject.[[fill style]]) is true then return SerializeAColorFor
   If ⟦this⟧(webidl#this)'s ⟦fill style⟧(#concept-canvasfillstrokestyles-fill-style) is a CSS color, then return the ⟦serialization⟧(css-color#serializing-color-values) of that color with ⟦HTML-compatible serialization requested⟧(css-color#color-serialization-html-compatible-serialization-is-requested).
 if IsACSSColor(thisObject.[[stroke style]]) is true then return SerializeAColorForHTML(thisObject.[[stroke style]])
   If ⟦this⟧(webidl#this)'s ⟦stroke style⟧(#concept-canvasfillstrokestyles-stroke-style) is a CSS color, then return the ⟦serialization⟧(css-color#serializing-color-values) of that color with ⟦HTML-compatible serialization requested⟧(css-color#color-serialization-html-compatible-serialization-is-requested).
+if IsASecureContext($a) is false then return true else return false
+  An ⟦environment⟧(#environment) is a ⟦non-secure context⟧(=non-secure-context) if it is not a ⟦secure context⟧(#secure-context). {$a is not named}
 if IsASupportedImageFormat(format) is false or HasNoImageDimensions($a, format) is true then perform QueueAGlobalTask(~bitmap task source~, thisObject, steps(perform Reject($b, NewDOMException("InvalidStateError")))); return ~unused~
   If $a is not in a supported image file format (e.g., it's not an image at all), or if $a is corrupted in some fatal way such that the image dimensions cannot be obtained (e.g., a vector graphic with no natural size), then ⟦queue a global task⟧(#queue-a-global-task), using the ⟦bitmap task source⟧(#bitmap-task-source), to reject $b with an ⟦*"InvalidStateError"*⟧(webidl#invalidstateerror) ⟦`DOMException`⟧(webidl#dfn-DOMException) and abort these steps.
 if IsAValueOfTheIDLType($a, TheIDLType("HTMLOrSVGImageElement")) is true then
@@ -620,6 +731,12 @@ if IsAnHTMLElementNamed($a, "img") is true or $a is an Object with slot [[Blob]]
 if IsAnHTMLElementNamed(TheFontStyleSourceObjectOf($a), "canvas") is true then return TheFontStyleSourceObjectOf($a).[[node document]]
   If $a's ⟦font style source object⟧(#font-style-source-object) is a ⟦`canvas`⟧(#canvas) element, return the element's ⟦node document⟧(dom#concept-node-document).
 if IsFocused($a) is false or IsDescendant($a, $b.[[canvas]]) is false then return ~unused~
+if IsAnOpaqueOrigin($a) is false and IsAnOpaqueOrigin($b) is false and $a.[[scheme]] is $b.[[scheme]] and HostEquals($a.[[host]], $b.[[host]]) is true and $a.[[port]] is $b.[[port]] then return true
+  If $a and $b are both ⟦tuple origins⟧(#concept-origin-tuple) and their ⟦schemes⟧(#concept-origin-scheme), ⟦hosts⟧(#concept-origin-host), and ⟦port⟧(#concept-origin-port) are identical, then return true.
+if IsAnOpaqueOrigin($a) is false and IsAnOpaqueOrigin($b) is false then
+  If $a and $b are both ⟦tuple origins⟧(#concept-origin-tuple):
+if IsAnOpaqueOrigin($a) is true and $a is $b then return true
+  If $a and $b are the same ⟦opaque origin⟧(#concept-origin-opaque), then return true.
   If $a is not ⟦focused⟧(#focused) or is not a descendant of $b's ⟦`canvas`⟧(#canvas) element, then return.
 if IsFullyDecodable($a) is false then return ~bad~
   If $a is not ⟦fully decodable⟧(#img-good), then return bad.
@@ -633,6 +750,8 @@ if IsNotOriginClean($a) is true then set $b.[[not origin-clean]] = true
   If $a ⟦is not origin-clean⟧(#the-image-argument-is-not-origin-clean), then mark $b as ⟦not origin-clean⟧(=concept-canvas-pattern-not-origin-clean).
 if IsNotOriginClean($a) is true then set thisObject.[[output bitmap]].[[origin-clean]] = false
   If $a ⟦is not origin-clean⟧(#the-image-argument-is-not-origin-clean), then set the ⟦`CanvasRenderingContext2D`⟧(#canvasrenderingcontext2d)'s ⟦origin-clean⟧(#concept-canvas-origin-clean) flag to false.
+if IsUrlPotentiallyTrustworthy($a.[[top-level creation URL]]) is $b then return true
+  If the result of ⟦Is url potentially trustworthy?⟧(secure-contexts#potentially-trustworthy-url) given $a's ⟦top-level creation URL⟧(#concept-environment-top-level-creation-url) is $b, then return true.
 if TheNaturalWidthOf($a) is 0 or TheNaturalHeightOf($a) is 0 then return ~bad~
   If $a has a ⟦natural width⟧(css-images#natural-width) or ⟦natural height⟧(css-images#natural-height) (or both) equal to zero, then return bad.
 if TheNumericValueOf($a, "height") is not $b then perform SetAnAttributeValue($a, "height", ShortestNonNegativeInteger($b))
@@ -848,6 +967,10 @@ note "nothing"
   Do nothing, just continue to the next step.
 perform ! InvokeACallbackFunction($a, $b, $c)
   ⟦Invoke⟧(webidl#invoke-a-callback-function) $a with $b and $c.
+perform $a
+  Perform $a.
+perform $a.[[steps]].()
+  Run $a.
 perform ? CheckTheUsabilityOfTheImageArgument($a)
   ⟦Check the usability of the $a argument⟧(#check-the-usability-of-the-image-argument).
 perform ? InitializeAnImageDataObject($a, $b, $c, $d)
@@ -864,6 +987,12 @@ perform AddThePoint(thisObject, $a, $b)
 perform AddTheSubpaths($b, $a)
   Add all the subpaths in $a to $b.
   Add all the subpaths, if any, from $a to $b.
+perform AddToSet($a, #agentRecord().[[event loop]].[[currently running task]].[[script evaluation environment settings object set]])
+  Add $a to the ⟦surrounding agent⟧(ecma262#surrounding-agent)'s ⟦event loop⟧(#concept-agent-event-loop)'s ⟦currently running task⟧(#currently-running-task)'s ⟦script evaluation environment settings object set⟧(#script-evaluation-environment-settings-object-set).
+perform AppendToTaskQueue($b, $a)
+  ⟦Append⟧(infra#list-append) $a to $b.
+perform CleanupIndexedDatabaseTransactions()
+  ⟦Cleanup Indexed Database transactions⟧(indexeddb#cleanup-indexed-database-transactions).
 perform ClearTheImageDataToTransparentBlack($a)
   Initialize the image data of $a to ⟦transparent black⟧(css-color#transparent-black).
 perform ClearTheImageDataToTransparentBlack(thisObject)
@@ -918,6 +1047,8 @@ perform DrawTheCirclesOfTheCone(bitmap, x, y, r, color)
   For all values of _ω_ where r(_ω_) > 0, starting with the value of _ω_ nearest to positive infinity and ending with the value of _ω_ nearest to negative infinity, draw the circumference of the circle with radius r(_ω_) at position (x(_ω_), y(_ω_)), with the color at _ω_, but only painting on the parts of the bitmap that have not yet been painted on by earlier circles in this step for this rendering of the gradient.
 perform EmptyTheListOfSubpaths(context)
   Empty the list of subpaths in context's ⟦current default path⟧(#current-default-path).
+perform EnqueueAMicrotask($a)
+  ⟦Enqueue⟧(infra#queue-enqueue) $a on _eventLoop_'s ⟦microtask queue⟧(#microtask-queue).
 perform EnsureThereIsASubpath(thisObject, $a, $b)
   ⟦Ensure there is a subpath⟧(#ensure-there-is-a-subpath) for ($a, $b).
 perform FillAPath(thisObject, TraceAPath(ThePathOfTheRectangle(thisObject, x, y, w, h), thisObject), thisObject.[[stroke style]], "nonzero")
@@ -950,12 +1081,18 @@ perform PlaceCopiesOfTheImage(bitmap, pattern, imageSmoothingEnabled, context.[[
   Place a copy of the image on the bitmap, anchored such that its top left corner is at the origin of the coordinate space, with one coordinate space unit per ⟦CSS pixel⟧(css-values-4#px) of the image, then place repeated copies of this image horizontally to the left and right, if the repetition behavior is *"repeat-x"*, or vertically up and down, if the repetition behavior is *"repeat-y"*, or in all four directions all over the bitmap, if the repetition behavior is *"repeat"*. If the original image data is a bitmap image, then the value painted at a point in the area of the repetitions is computed by filtering the original image data. When scaling up, if the ⟦`imageSmoothingEnabled`⟧(#dom-context-2d-imagesmoothingenabled) attribute is set to false, then the image must be rendered using nearest-neighbor interpolation. Otherwise, the user agent may use any filtering algorithm (for example bilinear interpolation or nearest-neighbor). User agents which support multiple filtering algorithms may use the value of the ⟦`imageSmoothingQuality`⟧(#dom-context-2d-imagesmoothingquality) attribute to guide the choice of filtering algorithm. When such a filtering algorithm requires a pixel value from outside the original image data, it must instead use the value from wrapping the pixel's coordinates to the original image's dimensions. (That is, the filter uses 'repeat' behavior, regardless of the value of the pattern's repetition behavior.)
 perform PruneAllZeroLengthLineSegments($a)
   Prune all zero-length ⟦line segments⟧(#line-segments) from $a.
+perform QueueAGlobalTask($a, $b, $c)
+  ⟦Queue a global task⟧(#queue-a-global-task) given $a, $b, and $c.
 perform QueueAGlobalTask($a, $b, closure())
   ⟦Queue a global task⟧(#queue-a-global-task) on $a given $b to run these steps:
 perform QueueAGlobalTask(~bitmap task source~, thisObject, steps(perform Resolve($a, $b)))
   ⟦Queue a global task⟧(#queue-a-global-task), using the ⟦bitmap task source⟧(#bitmap-task-source), to resolve $a with $b.
+perform QueueATask($a, $d, $b, $c)
+  ⟦Queue a task⟧(#queue-a-task) given $a, $b, $c, and $d.
 perform QueueAnElementTask(CanvasBlobSerializationTaskSource(), thisObject, closure())
   ⟦Queue an element task⟧(#queue-an-element-task) on the ⟦canvas blob serialization task source⟧(=canvas-blob-serialisation-task-source) given the ⟦`canvas`⟧(#canvas) element to run these steps:
+perform RecordTimingInfoForMicrotaskCheckpoint()
+  ⟦Record timing info for microtask checkpoint⟧(long-animation-frames#record-timing-info-for-microtask-checkpoint).
 perform RemoveTheSubpathsWithoutLines($a)
   Remove from $a any subpaths containing no lines (i.e. subpaths with just one point).
 perform ReplaceTheInnerPointsByJoins($a, style)
@@ -982,15 +1119,21 @@ perform SetThePixelsOutsideToTransparentBlack($a, sourceRectangle, thisObject.[[
   Set the pixels values of $a for areas of the source rectangle that are outside of the ⟦output bitmap⟧(#output-bitmap) to ⟦transparent black⟧(css-color#transparent-black).
 perform TransformTheSubpaths($a, $b)
   Transform all the coordinates and lines in $a by the transform matrix $b.
+return #last(#agentRecord().[[event loop]].[[backup incumbent settings object stack]])
+  Return the topmost entry of the ⟦backup incumbent settings object stack⟧(#backup-incumbent-settings-object-stack).
 return $a
   Return $a.
   The shadow is in the bitmap $a, and is rendered as part of the ⟦drawing model⟧(#drawing-model) described below.
+return $a.[[Realm]].[[HostDefined]]
+  Return $a's Realm component's ⟦settings object⟧(#concept-realm-settings-object).
 return DataURLRepresenting($a)
   Return a ⟦`data:` URL⟧(https://www.rfc-editor.org/rfc/rfc2397#section-2) representing $a.
 return IsCORSCrossOrigin($a.[[current request]].[[image data]])
   $a's ⟦current request⟧(#current-request)'s ⟦image data⟧(#img-req-data) is ⟦CORS-cross-origin⟧(#cors-cross-origin).
 return IsCORSCrossOrigin(TheMediaDataOf($a))
   $a's ⟦media data⟧(#media-data) is ⟦CORS-cross-origin⟧(#cors-cross-origin).
+return SameOriginDomain(TheCurrentSettingsObject().[[origin]].(), $a.[[Realm]].[[HostDefined]].[[origin]].())
+  Return true if the ⟦current settings object⟧(#current-settings-object)'s ⟦origin⟧(#concept-settings-object-origin) is ⟦same origin-domain⟧(#same-origin-domain) with $a's ⟦relevant settings object⟧(#relevant-settings-object)'s ⟦origin⟧(#concept-settings-object-origin), and false otherwise.
 return TheContextReturnedFor(thisObject, contextId)
   Return the same object as was returned the last time the method was invoked with this same first argument.
   Return the same value as was returned the last time the method was invoked with this same first argument.
@@ -1010,6 +1153,12 @@ return ~unused~
   Return.
 return « $a, $b, inlineBox »
   Return $a, $b, and the inline box.
+set #agentRecord().[[event loop]].[[currently running task]] = null
+  Set the ⟦event loop⟧(#event-loop)'s ⟦currently running task⟧(#currently-running-task) back to null.
+set #agentRecord().[[event loop]].[[performing a microtask checkpoint]] = false
+  Set the ⟦event loop⟧(#event-loop)'s ⟦performing a microtask checkpoint⟧(#performing-a-microtask-checkpoint) to false.
+set #agentRecord().[[event loop]].[[performing a microtask checkpoint]] = true
+  Set the ⟦event loop⟧(#event-loop)'s ⟦performing a microtask checkpoint⟧(#performing-a-microtask-checkpoint) to true.
 set $a = $a + $b
   Increment $a by $b.
 set $a = $a + 1
@@ -1070,6 +1219,8 @@ set $a.[[color space]] = $b["colorSpace"]; if $a.[[output bitmap]] is not null t
   Set $a's ⟦color space⟧(#concept-canvas-color-space) to $b[⟦*"colorSpace"*⟧(=dom-canvasrenderingcontext2dsettings-colorspace)].
 set $a.[[color type]] = $b["colorType"]; if $a.[[output bitmap]] is not null then perform SetTheColorTypeOf($a.[[output bitmap]], $b["colorType"])
   Set $a's ⟦color type⟧(#concept-canvas-color-type) to $b[⟦*"colorType"*⟧(=dom-canvasrenderingcontext2dsettings-colortype)].
+set $a.[[document]] = $b
+  Set $a's ⟦document⟧(#concept-task-document) to the $b.
 set $a.[[inherited direction]] = Directionality(thisObject)
   Set the $a's ⟦inherited direction⟧(#offscreencanvas-inherited-direction) to the ⟦directionality⟧(#the-directionality) of this ⟦`canvas`⟧(#canvas) element.
 set $a.[[inherited language]] = $b.[[$c]]; set $a.[[inherited direction]] = $b.[[$d]]
@@ -1151,10 +1302,16 @@ set thisObject.[[dash list]] = $a
   Set the object's ⟦dash list⟧(#dash-list) to $a.
 set thisObject.[[transformation matrix]] = The2DMatrixOf($a)
   Reset the pattern's transformation matrix to $a.
+while $a
+  While $a:
 while $a < 0 do set $a = $a + $b
   While $a is less than zero, increment it by $b.
 while $a > $b do set $a = $a - $b
   While $a is greater than $b, decrement it by $b.
+
+[field]
+[[$b]]: $a
+  [[$b]]: $a
 
 [notes]
 (This can throw an exception.)

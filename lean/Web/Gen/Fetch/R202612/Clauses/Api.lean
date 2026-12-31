@@ -994,7 +994,7 @@ def «PotentiallyFreeDeferredFetchQuota» : Alg :=
             [
               .not (.is (.var n%"containerDocument") (.lit .null)),
               .is
-                (.call n%"IsSameOrigin"
+                (.call n%"SameOrigin"
                   [
                     .field (.var n%"containerDocument") n%"origin",
                     .field (.var n%"document") n%"origin"]) (.lit (.bool true))])

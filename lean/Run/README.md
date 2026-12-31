@@ -5,7 +5,7 @@ The command-line entry points of the Lean side: the runner and the checker (`Che
 ## Use it from Lean
 
 **Run a script in a realm with the interfaces of the web.** `Run.Interfaces.ready` links the programs of ECMA-262 and of the web standards that are written, with what these declare in IDL. A realm has a global object
-of an interface that they declare, and nothing else of a page: no HTML, no event loop, no network.
+of an interface that they declare, and nothing else of a page: no HTML but its tasks and microtasks, and no network. Each script runs in a task of its own, and the microtasks behind it.
 
 ```lean
 import Run.Interfaces

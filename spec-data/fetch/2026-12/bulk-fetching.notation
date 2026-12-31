@@ -14,7 +14,7 @@ clause concept-fetch-suspend: The user agent may be asked to suspend the ongoing
     if request.[[body]] is a byte sequence then set request.[[body]] = ByteSequenceAsABody(request.[[body]])
     perform WebDriverBiDiCloneNetworkRequestBody(request)
     if IsAnHTTPSScheme(request.[[URL]].[[scheme]]) is true and request.[[mode]] is one of ("same-origin", "cors", "no-cors") and request.[[client]] is not null and GlobalObjectOf(request.[[client]]) is an Object with slot [[Window]] and request.[[method]] is `GET` and (request.[[unsafe-request flag]] is false or #isEmpty(request.[[header list]])) then
-      assert IsSameOrigin(request.[[origin]], request.[[client]].[[origin]]) is true
+      assert SameOrigin(request.[[origin]], request.[[client]].[[origin]]) is true
       let onPreloadedResponseAvailable = steps(given response: set fetchParams.[[preloaded response candidate]] = response)
       let foundPreloadedResource = ConsumeAPreloadedResource(request.[[client]], request.[[URL]], request.[[destination]], request.[[mode]], request.[[credentials mode]], request.[[integrity metadata]], onPreloadedResponseAvailable)
       if foundPreloadedResource is true and fetchParams.[[preloaded response candidate]] is null then set fetchParams.[[preloaded response candidate]] = "pending"

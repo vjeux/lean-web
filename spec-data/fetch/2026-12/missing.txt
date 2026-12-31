@@ -40,7 +40,6 @@ GenerateARandomUUID: CloneARequest, WithTheFirstValuesOfARequest
 GenerateAndQueueAReport: QueueACrossOriginEmbedderPolicyCORPViolationReport
 GetAReader: FullyReadABody, IncrementallyRead
 GetTheStreamOfABlob: ExtractABodyWithTypeFrom
-GlobalObjectOf: Fetch, FetchResponseHandover, PopulateRequestFromClient, ProcessADeferredFetch, QueueACrossOriginEmbedderPolicyCORPViolationReport, QueueADeferredFetch, SchemeFetch, WindowOrWorkerGlobalScope.fetch
 HandleFetch: HTTPFetch
 InParallel: ExtractABodyWithTypeFrom, HTTPNetworkFetch, HTTPNetworkOrCacheFetch, MainFetch, QueueADeferredFetch
 InclusiveDescendantNavigables: AvailableDeferredFetchQuota
@@ -49,17 +48,14 @@ IsAJavaScriptMIMEType: ShouldResponseToRequestBeBlockedDueToNosniff
 IsAPotentiallyTrustworthyURL: Window.fetchLater
 IsATopLevelTraversable: ReserveDeferredFetchQuota
 IsAllowedToUse: AvailableDeferredFetchQuota
-IsAnEnvironmentSettingsObject: new Request
 IsAnOrigin: DetermineTheNetworkPartitionKey
 IsDisturbed: ExtractABodyWithTypeFrom, IsUnusable, SafelyExtract, get Body.bodyUsed
 IsErrored: ExtractABodyWithTypeFrom, HTTPNetworkFetch
 IsFullyActive: Window.fetchLater
 IsLocked: ExtractABodyWithTypeFrom, IsUnusable, SafelyExtract
 IsReadable: AbortAFetchCall, HTTPNetworkFetch
-IsSameOrigin: AppendARequestOriginHeader, AuthenticationEntryFor, AvailableDeferredFetchQuota, ConnectionsInThePool, CrossOriginEmbedderPolicyAllowsCredentials, CrossOriginResourcePolicyInternalCheck, DeferredFetchControlDocument, Fetch, HTTPRedirectFetch, MainFetch, PotentiallyFreeDeferredFetchQuota, RedirectTaint, TAOCheck, new Request
 IsSameSiteInHtml: DetermineTheSameSiteMode, RedirectTaint
 IsSchemelesslySameSite: CrossOriginResourcePolicyInternalCheck
-IsSecureContext: MayExposeServerTiming
 KnownHSTSHostDomainNameMatching: MainFetch
 MarkResourceTiming: FetchResponseHandover
 MinimizeASupportedMIMEType: FetchResponseHandover
@@ -76,10 +72,8 @@ ParseAndStoreACookie: ParseAndStoreResponseSetCookieHeaders
 ParsingStructuredFields: GetAStructuredFieldValue
 PipedThrough: Body.textStream, FetchResponseHandover, HTTPFetch
 PullFromBytes: HTTPNetworkFetch
-QueueAGlobalTask: ProcessADeferredFetch, QueueAFetchTask
 ReadAChunk: IncrementallyReadLoop
 ReadAllBytes: FullyReadABody
-RealmOf: ANewObjectWith, ARealmForTheReason
 ReceiveBytes: HasMoreOfTheMessageBody
 ReceiveTheHeadOfAResponse: WaitForTheFirstByteOfTheResponse
 RelativeHighResolutionTime: FetchResponseHandover
@@ -111,7 +105,6 @@ StoreAResponseInACache: HTTPNetworkOrCacheFetch
 StructuredDeserialize: TheDeserializedReasonOr
 StructuredSerialize: Abort
 TeeAReadableStream: CloneABody
-TheCurrentSettingsObject: static Response.redirect
 TheLanguagesOfTheUser: AnAppropriateAcceptLanguageValue
 TheSizeOfABlob: ExtractABodyWithTypeFrom
 TheTypeOfABlob: ExtractABodyWithTypeFrom

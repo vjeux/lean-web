@@ -9,13 +9,13 @@ clause concept-http-redirect-fetch: To HTTP-redirect fetch, given _fetchParams_ 
     if IsAnHTTPSScheme(locationURL.[[scheme]]) is false then return ANetworkError()
     if request.[[redirect count]] is 20 then return ANetworkError()
     set request.[[redirect count]] = request.[[redirect count]] + 1
-    if request.[[mode]] is "cors" and IncludesCredentials(locationURL) is true and IsSameOrigin(request.[[origin]], OriginOfURL(locationURL)) is false then return ANetworkError()
+    if request.[[mode]] is "cors" and IncludesCredentials(locationURL) is true and SameOrigin(request.[[origin]], OriginOfURL(locationURL)) is false then return ANetworkError()
     if request.[[response tainting]] is "cors" and IncludesCredentials(locationURL) is true then return ANetworkError()
     if TheResponseThatHas(internalResponse, "status").[[status]] is not 303 and request.[[body]] is not null and request.[[body]].[[source]] is null then return ANetworkError()
     if internalResponse.[[status]] is one of (301, 302) and request.[[method]] is `POST` or internalResponse.[[status]] is 303 and request.[[method]] is not one of (`GET`, `HEAD`) then
       set request.[[method]] = `GET`; set request.[[body]] = null
       for each headerName in NamesOfTheHeaders(request.[[header list]]) do if IsARequestBodyHeaderName(headerName) is true then perform DeleteAHeader(headerName, request.[[header list]])
-    if IsSameOrigin(OriginOfURL(CurrentURL(request)), OriginOfURL(locationURL)) is false then
+    if SameOrigin(OriginOfURL(CurrentURL(request)), OriginOfURL(locationURL)) is false then
       for each headerName in NamesOfTheHeaders(request.[[header list]]) do if IsACORSNonWildcardRequestHeaderName(headerName) is true then perform DeleteAHeader(headerName, request.[[header list]])
     if request.[[body]] is not null then set request.[[body]] = (? SafelyExtract(request.[[body]].[[source]])).[[body]]
     let timingInfo = fetchParams.[[timing info]]

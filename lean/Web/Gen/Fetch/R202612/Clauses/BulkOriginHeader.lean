@@ -74,7 +74,7 @@ def «AppendARequestOriginHeader» : Alg :=
                               [
                                 .if_ 0x04010301
                                   (.is
-                                    (.call n%"IsSameOrigin"
+                                    (.call n%"SameOrigin"
                                       [
                                         .field (.var n%"request") n%"origin",
                                         .call n%"OriginOfURL"

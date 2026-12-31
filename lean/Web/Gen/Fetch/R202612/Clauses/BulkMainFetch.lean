@@ -127,7 +127,7 @@ def «MainFetch» : Alg :=
                                                 .and
                                                   [
                                                     .is
-                                                      (.call n%"IsSameOrigin"
+                                                      (.call n%"SameOrigin"
                                                         [
                                                           .call n%"OriginOfURL"
                                                             [
@@ -592,7 +592,7 @@ def «MainFetch» : Alg :=
                                   .and
                                     [
                                       .is
-                                        (.call n%"IsSameOrigin"
+                                        (.call n%"SameOrigin"
                                           [
                                             .call n%"OriginOfURL"
                                               [.call n%"CurrentURL" [.var n%"request"]],

@@ -61,7 +61,7 @@ clause available-deferred-fetch-quota: To get the available deferred-fetch quota
         if deferredRecord.[[invoke state]] is not "pending" then continue
         let requestLength = TotalRequestLength(deferredRecord.[[request]])
         set quota = quota - requestLength
-        if IsSameOrigin(OriginOfURL(deferredRecord.[[request]].[[URL]]), origin) is true then set quotaForRequestOrigin = quotaForRequestOrigin - requestLength
+        if SameOrigin(OriginOfURL(deferredRecord.[[request]].[[URL]]), origin) is true then set quotaForRequestOrigin = quotaForRequestOrigin - requestLength
     if quota <= 0 then return 0
     if quota < quotaForRequestOrigin then return quota
     return quotaForRequestOrigin
@@ -77,4 +77,4 @@ clause reserve-deferred-fetch-quota: To reserve deferred-fetch quota for _contai
 clause deferred-fetch-control-document: To get the deferred-fetch control document of _document_ (a document):
 
   operation DeferredFetchControlDocument(document)
-    let containerDocument = ContainerDocument(NodeNavigable(document)); if containerDocument is null or IsSameOrigin(containerDocument.[[origin]], document.[[origin]]) is false then return document else return DeferredFetchControlDocument(containerDocument)
+    let containerDocument = ContainerDocument(NodeNavigable(document)); if containerDocument is null or SameOrigin(containerDocument.[[origin]], document.[[origin]]) is false then return document else return DeferredFetchControlDocument(containerDocument)

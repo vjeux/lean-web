@@ -1,0 +1,57 @@
+# The event loop (§8.1.7). Its queues are the host's: a choice says which one goes next.
+
+clause queue-a-task: To queue a task on a task source _source_, which performs a series of steps _steps_, optionally given an event loop _eventLoop_ and a document _document_:
+
+  operation QueueATask(source, steps, optional eventLoop, optional document)
+    if eventLoop is not present then set eventLoop = #agentRecord().[[event loop]]
+    if document is not present then set document = ImpliedDocument()
+    let task = #newRecord(~task~)
+    set task.[[steps]] = steps
+    set task.[[source]] = source
+    set task.[[document]] = document
+    set task.[[script evaluation environment settings object set]] = « »
+    let queue = TaskQueueOf(source, eventLoop)
+    perform AppendToTaskQueue(queue, task)
+
+clause queue-a-global-task: To queue a global task on a task source _source_, with a global object _global_ and a series of steps _steps_:
+
+  operation QueueAGlobalTask(source, global, steps)
+    let eventLoop = RelevantAgent(global).[[event loop]]
+    if global is an Object with slot [[Window]] then let document = global.[[associated Document]] else let document = null
+    perform QueueATask(source, steps, eventLoop, document)
+
+clause queue-an-element-task: To queue an element task on a task source _source_, with an element _element_ and a series of steps _steps_:
+
+  operation QueueAnElementTask(source, element, steps)
+    let global = element.[[Realm]].[[GlobalObject]]
+    perform QueueAGlobalTask(source, global, steps)
+
+clause queue-a-microtask: To queue a microtask which performs a series of steps _steps_, optionally given a document _document_:
+
+  operation QueueAMicrotask(steps, optional document)
+    assert "there is a surrounding agent. I.e., this algorithm is not called while in parallel"
+    let eventLoop = #agentRecord().[[event loop]]
+    if document is not present then set document = ImpliedDocument()
+    let microtask = #newRecord(~task~)
+    set microtask.[[steps]] = steps
+    set microtask.[[source]] = ~microtask task source~
+    set microtask.[[document]] = document
+    set microtask.[[script evaluation environment settings object set]] = « »
+    perform EnqueueAMicrotask(microtask)
+
+clause perform-a-microtask-checkpoint: When a user agent is to perform a microtask checkpoint:
+
+  operation PerformAMicrotaskCheckpoint()
+    if #agentRecord().[[event loop]].[[performing a microtask checkpoint]] is true then return ~unused~
+    set #agentRecord().[[event loop]].[[performing a microtask checkpoint]] = true
+    while HasAMicrotask() is true
+      let oldestMicrotask = DequeueAMicrotask()
+      set #agentRecord().[[event loop]].[[currently running task]] = oldestMicrotask
+      perform oldestMicrotask.[[steps]].()
+      set #agentRecord().[[event loop]].[[currently running task]] = null
+    for each settingsObject in TheSettingsObjectsOf(#agentRecord().[[event loop]]) do perform NotifyAboutRejectedPromises(GlobalObjectOf(settingsObject))
+    perform CleanupIndexedDatabaseTransactions()
+    perform ClearKeptObjects()
+    set #agentRecord().[[event loop]].[[performing a microtask checkpoint]] = false
+    perform RecordTimingInfoForMicrotaskCheckpoint()
+

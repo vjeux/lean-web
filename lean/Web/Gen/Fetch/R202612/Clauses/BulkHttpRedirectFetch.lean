@@ -41,7 +41,7 @@ def «HTTPRedirectFetch» : Alg :=
               .is (.field (.var n%"request") n%"mode") (.lit (.string u%"cors")),
               .is (.call n%"IncludesCredentials" [.var n%"locationURL"]) (.lit (.bool true)),
               .is
-                (.call n%"IsSameOrigin"
+                (.call n%"SameOrigin"
                   [
                     .field (.var n%"request") n%"origin",
                     .call n%"OriginOfURL" [.var n%"locationURL"]]) (.lit (.bool false))])
@@ -93,7 +93,7 @@ def «HTTPRedirectFetch» : Alg :=
                         [.var n%"headerName", .field (.var n%"request") n%"header list"])] []]] [],
         .if_ 0x0D
           (.is
-            (.call n%"IsSameOrigin"
+            (.call n%"SameOrigin"
               [
                 .call n%"OriginOfURL" [.call n%"CurrentURL" [.var n%"request"]],
                 .call n%"OriginOfURL" [.var n%"locationURL"]]) (.lit (.bool false)))

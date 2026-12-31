@@ -166,7 +166,7 @@ def «CrossOriginResourcePolicyInternalCheck» : Alg :=
               [
                 .if_ 0x050201
                   (.is
-                    (.call n%"IsSameOrigin"
+                    (.call n%"SameOrigin"
                       [
                         .var n%"origin",
                         .call n%"OriginOfURL" [.call n%"URLOfAResponse" [.var n%"response"]]])

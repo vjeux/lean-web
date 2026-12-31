@@ -11,7 +11,7 @@ clause append-a-request-origin-header: To append a request ``Origin`` header, gi
         else if request.[[referrer policy]] is one of ("no-referrer-when-downgrade", "strict-origin", "strict-origin-when-cross-origin") then
           if request.[[origin]] is a tuple origin and request.[[origin]].[[scheme]] is "https" and CurrentURL(request).[[scheme]] is not "https" then set serializedOrigin = `null`
         else if request.[[referrer policy]] is "same-origin" then
-          if IsSameOrigin(request.[[origin]], OriginOfURL(CurrentURL(request))) is false then set serializedOrigin = `null`
+          if SameOrigin(request.[[origin]], OriginOfURL(CurrentURL(request))) is false then set serializedOrigin = `null`
         else
           note "nothing"
       perform AppendAHeader(`Origin`, serializedOrigin, request.[[header list]])

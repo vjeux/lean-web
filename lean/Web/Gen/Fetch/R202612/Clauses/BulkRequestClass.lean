@@ -68,7 +68,7 @@ def «new Request» : Alg :=
                 (.call n%"IsAnEnvironmentSettingsObject"
                   [.field (.var n%"request") n%"traversable for user prompts"]) (.lit (.bool true)),
               .is
-                (.call n%"IsSameOrigin"
+                (.call n%"SameOrigin"
                   [
                     .field (.field (.var n%"request") n%"traversable for user prompts") n%"origin",
                     .var n%"origin"]) (.lit (.bool true))])
@@ -168,7 +168,7 @@ def «new Request» : Alg :=
                           .is (.field (.var n%"parsedReferrer") n%"path")
                             (.lit (.string u%"client"))],
                       .is
-                        (.call n%"IsSameOrigin"
+                        (.call n%"SameOrigin"
                           [.call n%"OriginOfURL" [.var n%"parsedReferrer"], .var n%"origin"])
                         (.lit (.bool false))])
                   [
