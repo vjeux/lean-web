@@ -94,7 +94,10 @@ def classes_stand_in_others : Bool :=
   is outer ([8, 5] ++ boxed ++ [1]) [("size", num 8), ("first", .record [("own", num 5)]), ("second", bytes boxed), ("end", num 1)] {} [inner, box] &&
   -- Another box stands where the optional one would be.
   ((read outer [8, 5, 1, 0, 0, 9, 98, 111, 120, 101, 7] {} [inner, box]).map fun own => ((own.get? (⟨"second"⟩ : Name ByteArray)).isNone, own.get (⟨"end"⟩ : Name Nat))) == some (true, 1) &&
-  is more [1, 2, 3] [("own", num 258), ("end", num 3)] {} [inner]
+  is more [1, 2, 3] [("own", num 258), ("end", num 3)] {} [inner] &&
+  -- A number of the inner one is known behind it by both names.
+  let asks : Class := { name := "Asks", body := [.field { kind := .class_ ⟨"Inner", [(none, n 8)]⟩, name := "first" }, .if_ (.two .equal (v "first.own") (n 5)) [u 8 "more"] []] }
+  is asks [5, 9] [("first", .record [("own", num 5)]), ("", .record [("more", num 9)])] {} [inner] && is asks [6] [("first", .record [("own", num 6)]), ("", .record [])] {} [inner]
 
 /-- spec 066 FR5: what stands beside the classes: numbers by their names, functions, and what somebody knows who reads. A name that nobody knows stops the reader. -/
 def names_are_given : Bool :=

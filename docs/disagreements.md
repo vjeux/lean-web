@@ -427,6 +427,77 @@ What browsers do otherwise than the text (June 24 2025). Seen in Chromium 159.0.
 |---|---|---|---|
 | – | An index that the palette has no color for is a pixel in opaque black, which is “now required by this specification” (§13.1) | Chromium shows the last color of the palette, in an image and in a frame of an animation. Firefox and WebKit do as the text says | |
 
+## AVIF, with HEIF and MIAF
+
+What browsers do otherwise than AVIF 1.2, ISO/IEC 23008-12 (HEIF) and ISO/IEC 23000-22 (MIAF), and than ISO/IEC 14496-12, whose boxes they have. Seen in Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413 on Dec 30 and 31 2026. A program of ours wrote 426 files, each with one feature; `tests/profiles/heif/features.txt` says what each asks, and the file of a browser beside it what an image element showed, with the frames of `ImageDecoder` for sequences. A case is the first file that shows it, and other numbers are other files. Half of them, 213, are in all three what they are here. `Heif.Profile.text` does what the texts say, and a profile of a browser is still to be written. What a text leaves open is among the [open points](open-points.md#image-formats).
+
+| Case | What the text says | What they do | Not yet here |
+|---|---|---|---|
+| – | an item can have its data in another item (ISO/IEC 14496-12 §8.11.3) (file 009) | all three refuse the file | |
+| – | a reference says whether the data are in this file or in another one (ISO/IEC 14496-12 §8.7.2) (file 010) | Firefox refuses every file with such a list, also where it names this file. Chromium and WebKit don't look at it, and take the bytes at that place of this file, also where it names another one (011, 269) | |
+| – | an item can be protected, and says so (ISO/IEC 14496-12 §8.11.5) (file 012) | Chromium and WebKit show it as if it were not | |
+| – | pictures are turned and mirrored (HEIF §6.5.10, §6.5.12) (file 021) | WebKit does neither, and refuses no file for it (to 026, 074, 084, 368, 369) | |
+| – | the changes of a picture are done in the order in which the item has them (HEIF §6.3) (file 027) | Chromium always cuts first, then turns, then mirrors (036, too). Firefox refuses a file that mirrors before it turns | |
+| – | an item has at most one of a kind (HEIF §6.5) (file 028) | Chromium turns once, and WebKit not at all. Firefox refuses it, as here | |
+| – | a property that changes the picture is marked as one that a reader has to know (HEIF §6.5.1) (file 029) | Chromium refuses a file without the mark. Firefox and WebKit don't mind | |
+| – | a part of the picture is shown, anywhere in it (HEIF §6.5.9) (file 031) | Chromium cuts only a part that begins in the corner (030, 035), and shows everything otherwise. Firefox refuses all such files, and WebKit shows everything | |
+| – | that part lies in the picture, and has whole samples of chroma (HEIF §6.5.9, MIAF §7.3.6.7) (file 033) | Chromium shows everything where it doesn't, or where its size is a fraction or nothing (032, 034, 270). The two others refuse it, as here | |
+| – | pixels can be wider than high (HEIF §6.5.4) (file 039) | all three show square ones, in a sequence as well (040, 231) | |
+| – | an item says its size, which is that of the picture in it (HEIF §6.5.3, AVIF §2.1) (file 051) | Chromium and WebKit scale the picture to what the item says. In Firefox it has that size and only clear pixels (052, too) | |
+| – | an item says how many bits its samples have (HEIF §6.5.6) (file 053) | Chromium and WebKit refuse a file whose picture has others (264, 265). Firefox shows it | |
+| – | with flags the same box also says how chroma is sampled (Amendment 2 of HEIF, §6.5.6) (file 261) | Firefox refuses it with any flag (263), and Chromium and Firefox where the picture is sampled in another way (262) | |
+| – | numbers say of which light the samples are (HEIF §6.5.5, ITU-T H.273 §8.1 and §8.2) (file 059) | WebKit takes all pictures for sRGB. Chromium and Firefox convert primaries (376 to 386) and some functions (387 to 403): a gray of 128 becomes 105 by the number 5 and 187 by 8 in both; 140 by 7, 117 by 17 and 99 by 18 in Chromium, and 89 by 9, 67 by 10 and 81 by 18 in Firefox. Chromium refuses 9 to 12. With the primaries 23, and with 19, which is no function, Firefox shows clear pixels (386, 403) | |
+| – | the number 16 is a function for light up to 10,000 cd/m² (ITU-T H.273 §8.2) (file 183) | on a display without headroom Chromium makes colors darker as a whole, Firefox component by component with a darker result, and WebKit takes the samples for sRGB (to 188, 283 to 285, 400) | |
+| – | another number says how luma and chroma were made (ITU-T H.273 §8.3); by 2 that isn't said (file 406) | by 2 Chromium and WebKit take 6, and Firefox 1. Chromium and WebKit have 0, 1, 4 to 9 and 12. 16 is only in Chromium, and only with more than 8 bits (424). Firefox takes 10 for 9, 13 for 1, and all others that it doesn't have for 6, 7 and 8 among them. With one that they don't have Chromium and WebKit show clear pixels, but for 15 and 18, by which Chromium takes 6 (407 to 425) | |
+| – | without a matrix the three planes are green, blue and red (ITU-T H.273 §8.3) (file 060) | where chroma has fewer samples all three show clear pixels | |
+| – | transparency has two names, one of them from HEVC (HEIF §6.5.8, B.2.4) (file 066) | Firefox knows only the other one, and shows the picture without it | |
+| – | a smaller picture of the transparency is made as large as the other one (HEIF §6.9.1) (file 069) | Chromium and Firefox show clear pixels, and WebKit refuses the file | |
+| – | the picture of the transparency has changes of its own (HEIF §6.3, §6.9.1) (file 073) | Chromium refuses it where they aren't those of the colors. Firefox and WebKit don't look at them | |
+| – | a picture can be another one with more changes (HEIF §6.6.2.1), pictures laid on each other (§6.6.2.2), or the result of a calculation (AVIF §4.2.3) (file 079) | only Chromium has them (091, 095); the two others refuse such a file. The middle of two pictures by a calculation is clear in Chromium (094) | |
+| – | a picture can be a grid of others (HEIF §6.6.2.3) (file 080) | Firefox refuses it (to 090) | |
+| – | the pictures of a grid have changes of their own (HEIF §6.3) (file 085) | Chromium and WebKit don't look at them | |
+| – | the pictures of a grid can be grids (HEIF §6.6.1) (file 088) | all three refuse it | |
+| – | of a group of alternatives the first one is shown that a reader can show (HEIF §6.8, MIAF §6.6) (file 098) | only Chromium looks at groups. The two others take the primary item (093, 099), and refuse the file where they don't know it | |
+| – | a file with one picture has a short form (Amendment 2 of HEIF, annex O) (file 120) | only Chromium has it (121, 122) | |
+| – | an item can ask for one layer of its stream, and for one of its operating points (HEIF §6.5.11, AVIF §2.3.2) (file 124) | Firefox refuses files that ask for either (125, 127, 128) | |
+| – | any property that a reader knows can be marked as one that it has to know (HEIF §6.5.1) (file 180) | Firefox refuses the light level with this mark | |
+| – | a file says with brands what it has, and a reader goes by those that it knows (MIAF §10) (file 219) | Firefox refuses a still picture whose file also has the brand of sequences of any codec, and all three one with that of AVIF's sequences and no sequence (220) | |
+| – | a box of a version that a reader doesn't know is passed over (ISO/IEC 14496-12 §4.2.2) (file 322) | all three refuse the file for a property (322), for one of two handlers (323) and for an edit list (318); Chromium and WebKit for the list of samples where decoding can begin (316); Firefox for a list of offsets in time (317) and for references of items (319). Chromium reads a group of alternatives as if it had the version that it knows (320) | |
+| – | a second picture says how much brighter each place is for a display with more headroom (Amendment 1 of HEIF, §6.6.2.4; ISO 21496-1) (file 328) | only Chromium has it (to 374). The two others show the first picture alone, and refuse a file in which nothing else is to be shown (330) | |
+| – | the brand for it says what a file has (file 331) | Chromium applies such a picture only where the file has the brand | |
+| – | whoever can't read these numbers shows the first picture (ISO 21496-1, C.2.3) (file 345) | Chromium refuses the file, also where they are cut off or have more behind them (346 to 348, 352, 353), where such an item has one picture or three (354, 355), and where its size is another one or isn't said (356, 357) | |
+| – | other pictures can be made of such a one, and it can be turned and have transparency like others (HEIF §6.3, §6.9.1) (file 366) | Chromium refuses the first (367) and one that is turned (370), and passes over its transparency (373). Where only the first picture is turned it shows that without the second (368) | |
+| – | a sequence is played as long as its edit list says, and once without one (HEIF §7.3) (file 221) | without a list all three play it for ever. With one Chromium and Firefox do as it says, with a part of a repetition as a whole one (235), and 477,218,592 repetitions for one without an end (236). WebKit always plays for ever | |
+| – | a file of the brand `avis` needs no still picture (AVIF §6.3) (file 223) | Firefox refuses it | |
+| – | a track says with a matrix how its pictures lie (HEIF §7.2.1), and so does the movie (310) (file 228) | none of the three looks at it (229). Chromium turns by a box of still pictures, `irot`, which nothing provides for tracks (232) | |
+| – | a track can show a part of its pictures (MIAF §7.4.4.1) (file 230) | only Chromium cuts, by the same rule as for a still picture | |
+| – | an edit list plays parts, backwards, more slowly and after a pause (ISO/IEC 14496-12 §8.6.6, MIAF §8.6) (file 237) | none of the three does. They show all pictures from the first to the last with the durations of the samples (239 to 241, 313), and take only the repetitions from the list. Chromium and WebKit refuse one that plays forwards and backwards for ever (238), and one that repeats a part without a duration (315) | |
+| – | a list that stays with one picture says that the pictures have no times, and all are shown side by side (HEIF §7.3) (file 271) | all three play them as a sequence (426) | |
+| – | samples can be hidden, and shown in another order than they are decoded in (ISO/IEC 14496-12 §8.6.1) (file 298) | all three show every sample in the order of the file (242, 299) | |
+| – | a track with a map of depth is no transparency (HEIF §7.5.3) (file 244) | Firefox and WebKit take it for that | |
+| – | colors are multiplied by the transparency only where the file says so (HEIF §6.9.1) (file 243) | the frames that `ImageDecoder` gives in WebKit are multiplied, of sequences and of still pictures (245, 372, 374); an image element shows the right colors | |
+| – | the transparency of a sequence has its own times (HEIF §7.5.3) (file 246) | Chromium refuses a file in which it has another number of pictures, and `ImageDecoder` of the two others fails | |
+| – | a track that is off, that is not for the movie, or that is a small picture of another one is not what a file shows (ISO/IEC 14496-12 §8.3.2, HEIF §7.5.2), and of a group of alternatives the first one is (MIAF §6.6) (file 248) | all three take the first track of pictures (250, 254, 293, 294). Firefox and WebKit also take one with notes about others (255) | |
+| – | a track says how large its pictures are shown, or, with a flag, only how wide they are for their height (ISO/IEC 14496-12 §8.3.2) (file 295) | Firefox doesn't look at it. Chromium has that size with clear pixels, and WebKit scales to it, both also where it is only a ratio (296) | |
+| – | a movie can go on in fragments (ISO/IEC 14496-12 §8.8, MIAF §7.2.2.3) (file 259) | all three show only the pictures in front of them | the text: here it is the same yet |
+| – | sizes of samples can have 4, 8 or 16 bits (ISO/IEC 14496-12 §8.7.3), and data can stand in a box with a number (§8.1.4) (file 301) | all three refuse the first. By the second Chromium and Firefox show clear pixels, and WebKit refuses it (302) | |
+| – | pictures of a track can have different depths and sizes, each with its own description (ISO/IEC 14496-12 §8.5.2) (file 304) | Chromium fails at a picture with another depth, and Chromium and Firefox at one with another size (326) | |
+| – | a track can be encrypted, and says so (ISO/IEC 14496-12 §8.12) (file 305) | Firefox shows the bytes as if they weren't | |
+
+## AV1 in a media type
+
+What browsers do otherwise than section 5 of AV1's binding to the ISO base media file format (Dec 11 2023), which says what stands behind `codecs=`. Seen in Chromium 159.0.8154.112 and Firefox 162.0.2 on Dec 31 2026 with 100 strings: what `MediaSource.isTypeSupported`, `canPlayType` and `VideoDecoder.isConfigSupported` say. The pinned WebKit has AV1 only in pictures, and says no to all of them. `Codecs.Av1.Parameter.read` does what the text says.
+
+| Case | What the text says | What they do | Not yet here |
+|---|---|---|---|
+| – | the string ends for a reader at the first character that is none of its own | Chromium refuses all of it: `av01.0.01M.08x`. Firefox does as the text says, and takes that as 8 bits | |
+| – | the fields behind the depth are there all together or not at all | Chromium takes a part of them, as `av01.0.01M.08.0.110` | |
+| – | each field has all of its digits | Chromium takes `av01.0.+1M.08` as the level 1 | |
+| – | a level is one that AV1 has, and only the levels from 8 on have the higher tier | Chromium takes every number up to 31, and `H` with each. Firefox takes 24 to 30 not, nor `H` below 8 | |
+| – | the digits for chroma are 0 or 1, 0 or 1, and the place of the samples, of which AV1 has 0 to 2; the last one is 0 where a direction isn't halved | Chromium takes 113, too, and of the first two digits also 0 with 1, which AV1 has in no profile but 2 | |
+| – | each field has its own range, and nothing is said of what goes together | Firefox refuses what no stream of the profile can have: 12 bits outside of the profile 2, another chroma than 4:2:0 in the profile 0 and than 4:4:4 in 1, and one component with other digits than 110. Chromium refuses only one component in the profile 1 | |
+| – | the numbers for colors are those of ITU-T H.273, and what a reader does with others isn't said | Both refuse the primaries and transfer functions that H.273 doesn't have. Of its matrices Chromium takes 0 to 9 without 3, and 11. Firefox takes 1 to 14, with 3 that is reserved, and 0 only with 4:4:4 and the full range | |
+
 ## AV1
 
 What the two decoders of AV1 that browsers have, dav1d and libaom, do otherwise than its specification, last modified on 2023-06-12. Seen on Dec 30 2026 by running libdav1d and libaom as ffmpeg has them, and in their sources. In a case, `standard` is the text, with its corrections ([DIFFERENCES.md](../DIFFERENCES.md#av1)).

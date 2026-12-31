@@ -1,0 +1,6 @@
+# What a later text uses (spec 006 FR17): `<definition>: a caller: <text>#<unit>`.
+
+# What a page asks before it plays a file: whether a media type is one that the browser has, with the `codecs` in it. The media element and WebCodecs come with spec 027.
+Codecs.Av1.Parameter.read: a caller: html#dom-navigator-canplaytype
+Codecs.Av1.Parameter.counted: a caller: html#dom-navigator-canplaytype
+Codecs.Av1.Parameter.number?: a caller: html#dom-navigator-canplaytype

@@ -103,6 +103,15 @@ def sequences_have_edits : Bool :=
   plays (of 1 (2 ^ 32 - 1) [(9, 0, 1, 0)]) == some none && parts (of 0 18 [(9, 0, 1, 0), (9, 0, -1, 0)]) == all ++ all.reverse && parts (of 0 14 [(5, -1, 1, 0), (9, 0, 1, 0)]) == (none, 5/10) :: all &&
   parts (of 0 6 [(6, 3, 1, 0)]) == all.drop 1
 
+/-- spec 066 FR5 (ISO/IEC 23008-12, 7.3): with edits that show one picture or none a track is no sequence in time: all pictures count, but for those that are hidden. File 271. -/
+def galleries_have_all_pictures : Bool :=
+  let of (change : Made → Made) : Option (Bool × List Nat) := match chosen (moving change) with | .ok (_, .sequence _ own) => some (own.isTimed, own.gallery) | _ => none
+  let edits (all : List (Nat × Int × Int × Nat)) (own : Made) : Made := { own with edits := some (0, 0, all) }
+  of id == some (true, [0, 1, 2]) && of (edits [(9, 0, 1, 0)]) == some (true, [0, 1, 2]) && of (edits [(3, 3, 1, 0)]) == some (false, [0, 1, 2]) && of (edits [(5, -1, 1, 0)]) == some (false, [0, 1, 2]) && of (edits []) == some (false, [0, 1, 2]) &&
+  -- The same picture twice is one of them.
+  of (edits [(3, 3, 1, 0), (3, 3, 1, 0)]) == some (false, [0, 1, 2]) &&
+  of (fun own => { edits [(3, 0, 1, 0)] own with tables := { own.tables with offsets := some (1, [(1, 0), (1, -2 ^ 31), (1, 0)]) } }) == some (false, [0, 2])
+
 /-- spec 066 FR5 (ISO/IEC 23008-12, 7.5.3, 6.9.1): the transparency is another track, by its reference and its name, and each picture gets the one of its time. Files 243 to 247. -/
 def sequences_are_transparent : Bool :=
   let alpha (samples : List ByteArray) (change : Made → Made := fun one => one) := track samples fun own => change { own with id := 2, flags := 9, handler := "auxv", references := [("auxl", [1])], entries := [entry [av1C, auxi alphaName]] }
@@ -181,6 +190,18 @@ def samples_say_what_is_wrong : Bool :=
     | _ => .error .missing
   of {} == .ok (8, 8) && of { side := some 8, pixels := some 64 } == .ok (8, 8) && of { side := some 7 } == .error (.limit .side) && of { pixels := some 63 } == .error (.limit .pixels))
 
+/-- spec 066 FR5, spec 068 FR17 (av1-isobmff, section 5): what a media type says of a track: by the header in front of its samples, which its configuration can have or the first of them, and by the numbers of
+its box before those of the header. -/
+def tracks_have_their_string : Bool :=
+  let of (change : Made → Made) (samples : List ByteArray := three) : Option (Option String) := match chosen (file [track samples change]) with
+    | .ok (f, .sequence _ own) => some (own.color.codecs? f.around)
+    | _ => none
+  let colr (full : Nat) : ByteArray := boxBytes "colr" (join ["nclx".toUTF8, u16 9, u16 16, u16 9, u8 (128 * full)])
+  let header := first.extract 2 (first.size)
+  of id == some (some "av01.0.00M.08") && of (fun own => { own with entries := [entry [av1C, colr 0]] }) == some (some "av01.0.00M.08.0.110.09.16.09.0") &&
+  of (fun own => { own with entries := [entry [av1C, colr 1]] }) == some (some "av01.0.00M.08.0.110.09.16.09.1") && of (fun own => { own with entries := [entry [av1C header]] }) [second] == some (some "av01.0.00M.08") &&
+  of id [second] == some none
+
 end Heif.SequenceTest
 
 open Heif.SequenceTest
@@ -188,6 +209,8 @@ open Heif.SequenceTest
 #guard sequences_are_shown
 #guard pictures_come_in_any_order
 #guard sequences_have_edits
+#guard galleries_have_all_pictures
+#guard tracks_have_their_string
 #guard sequences_are_transparent
 #guard sequences_are_laid
 #guard sequences_have_colors

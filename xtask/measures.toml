@@ -558,6 +558,24 @@ lean = ["Pdf.Jpeg2000", "Pdf.Itu.Gen.Jpeg2000"]
 [t800.comparisons]
 "pdf/jpx" = "codestreams that a program writes with every way of coding: tiles and their parts, components of other sizes and depths, orders of packets and their changes, layers, precincts, regions, styles of code-blocks and both filters, in OpenJPEG, which Firefox ships as WebAssembly"
 
+[avif]
+# What a browser shows of an AVIF file comes from all of these at once: the boxes of the file format, the items and tracks of HEIF, what MIAF and AVIF allow, and gain maps.
+texts = ["avif", "av1-isobmff", "iso23008-12", "iso23000-22", "iso21496-1"]
+lean = ["Heif", "Mp4", "Codecs.Av1.Parameter"]
+
+[avif.suites]
+"images/avif" = "404 files, each once by its bytes: 163 of `av1-avif`, 85 of Firefox 162.0.2, 77 of Chromium 159, 64 of libavif and 15 of WPT; those that AOM and Netflix made have a picture beside them, and the others what their projects' own tests ask"
+
+[avif.comparisons]
+"images/avif" = "files of random items, properties, grids, layers, sample transforms, alternatives, tracks with edits, and gain maps, whole and damaged, in Chromium, Firefox and WebKit"
+
+[h273]
+lean = ["Raster.CodePoints", "Raster.CodePointsTest"]
+suites = "none: the ITU publishes no tests of it"
+
+[h273.comparisons]
+"raster/code-points" = "every primary, transfer function and matrix that the text has, with both ranges and random samples of 8 to 16 bits, in the tables and functions of FFmpeg 9.1's `libavutil`, and in what Chromium, Firefox and WebKit show of AVIF files that say these numbers"
+
 [bitmaps]
 # Microsoft's pages on bitmaps, icons and cursors.
 texts = ["win32-docs", "sdk-api"]

@@ -253,7 +253,7 @@
     "skia/drawing",
 ]
 # PNG, AVIF and HEIF give their colors as code points of H.273, so it counts here and not with Raster (spec 006 DEC-20).
-"Images" = ["avif", "gif89a", "h273", "iso21496-1", "iso23000-22", "iso23008-12", "sdk-api", "skia/images", "win32-docs"]
+"Images" = ["avif", "gif89a", "h273", "iso21496-1", "iso23000-22", "iso23008-12", "sdk-api", "win32-docs"]
 "PDF" = ["dct-filters", "t4", "t6", "t800", "t803", "t88", "type1"]
 "Codecs" = [
     "ebu-tech-3306",
@@ -368,8 +368,6 @@ wasm-wide-arithmetic = ["document/core", "proposals/wide-arithmetic", "specifica
     "src/sfnt",
     "src/text/GlyphRun.*",
 ]
-# How Chromium decodes GIF, JPEG and WebP, and how it encodes (spec 066).
-"skia/images" = ["include/codec", "include/encode", "rust", "src/codec", "src/encode"]
 # The files in the sources of the browsers' encoders in which something is that a browser comes to and no standard says (spec 062 FR17). `compression-source` finds them, and one that is not here is an error. The
 # rest of these inputs is the decoders and the checksums, which count in the RFCs that say what they do, declarations, whose fields count for the functions that use them, tests, and what the browsers are built with.
 chromium-compression = [
@@ -522,8 +520,13 @@ rfc2119 = "what its key words mean, for whoever reads the others"
 rfc8174 = "what its key words mean, for whoever reads the others"
 siphash-vectors = "test vectors"
 "skia" = "what draws on other devices, reads and writes other formats or is for other systems than those of the profiles, and what Skia is built and tested with (spec 065 FR12, spec 064 Annex I)"
+"skia/include/codec" = "what `src/codec` declares"
+"skia/include/encode" = "what `src/encode` declares"
 "skia/include/private/chromium" = "for a GPU"
 "skia/include/private/gpu" = "for a GPU"
+"skia/rust" = "how Skia calls the crates that decode BMP and PNG and read ICC profiles and Exif, each of which has a standard (spec 006 DEC-22)"
+"skia/src/codec" = "decoders of formats that have a standard each. Of these files Chromium has those for BMP, GIF and PNG, and its own for the others. What no standard says, as how much of a file is shown that ends early, is seen by running it (spec 006 DEC-22, `docs/disagreements.md`)"
+"skia/src/encode" = "HTML asks for no bytes of a file that a canvas gives, so an encoder is free (spec 066 FR14); its types, its quality and what becomes of transparency are seen by running it"
 "skia/src/sksl/codegen/SkSLGLSL*" = "for a GPU"
 "skia/src/sksl/codegen/SkSLHLSL*" = "for a GPU"
 "skia/src/sksl/codegen/SkSLMetal*" = "for a GPU"

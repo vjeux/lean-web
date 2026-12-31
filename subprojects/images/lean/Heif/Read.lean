@@ -1,4 +1,5 @@
 import Codecs.Av1.Decode
+import Heif.Gain
 import Heif.Mini
 import Heif.Transform
 import Images.Limits
@@ -16,7 +17,7 @@ image, which another item can take as its input. An item that nothing here can r
 
 namespace Heif
 
-open Raster Raster.Sdl Mp4 Images
+open Raster Raster.Real Raster.Sdl Mp4 Images
 
 /-- Why a track is not shown. -/
 inductive NoTrack where
@@ -73,7 +74,7 @@ def Stop.isPassedOver (own : Stop) : Bool := own != .invalidFile
 /-- Where readers differ. -/
 structure Profile where
   /-- The types of derived items that are known. -/
-  derived : List String := ["grid", "iden", "iovl", "sato"]
+  derived : List String := ["grid", "iden", "iovl", "sato", "tmap"]
   /-- The properties that change an image and are known. -/
   changes : List String := ["clap", "irot", "imir"]
   /-- Whether an item is read that says what it has in an unknown property. -/
@@ -98,6 +99,8 @@ structure Item where
   size? : Option (Nat × Nat) := none
   /-- Whether the colors are multiplied by the transparency. -/
   isPremultiplied : Bool := false
+  /-- What makes of it the image for another display. -/
+  gain? : Option Gain := none
 deriving Inhabited
 
 /-- One with its transparency, which is made as large as the image where it has another size (6.9.1). Its chroma counts for nothing, and the nearest sample is taken where there are fewer or more. -/
@@ -107,6 +110,49 @@ def Item.withAlpha (own alpha : Item) (isPremultiplied : Bool) : Item :=
   let plane := if (aw, ah) = (w, h) then alpha.image.planes.getD 0 default
     else Image.plane w h fun x y => alpha.image.sample 0 ((2 * x + 1) * aw / (2 * w)) ((2 * y + 1) * ah / (2 * h))
   { own with image := { own.image with alpha? := some (alpha.image.bitDepth, plane) }, isPremultiplied }
+
+/-- The colors of a pixel by the matrix and the range of the image, with the nearest samples of chroma, and its transparency. A color that is multiplied by that is divided by it again. None for a matrix that nothing here
+knows. -/
+def Item.color? (own : Item) (x y : Nat) : Option ((Rat × Rat × Rat) × Rat) := do
+  let image := own.image
+  let one (p : Nat) : Nat := (image.sample p x y).toNat
+  let (r, g, b) ← if image.isMonochrome then let v := Luma.unscaled image.bitDepth own.colors.isFull (one 0); some (v, v, v)
+    else Luma.color? own.colors.matrix (Luma.weights? own.colors.matrix (Primaries.ofCode? own.colors.primaries)) image.bitDepth own.colors.isFull (one 0) (one 1) (one 2)
+  let alpha : Rat := match image.alpha? with
+    | some (bits, p) => ((p.sample x y).toNat : Rat) / ((2 ^ bits : Nat) - 1)
+    | none => 1
+  let back (v : Rat) : Rat := if own.isPremultiplied then (if alpha = 0 then 0 else v / alpha) else v
+  return ((back r, back g, back b), alpha)
+
+/-- The image that its gain map makes of it for a display with so much headroom, or without one the alternate image, for which the map counts in whole (ISO 21496-1, 6). It has the colors of the alternate image
+(B.2) and three samples for each pixel. None when the colors of one of the two are said in a way that nothing here reads: by a profile, or by numbers that have no function. -/
+def Item.applied? (own : Item) (gain : Gain) (headroom : Option Rat := none) : Option Item := do
+  let weight := headroom.elim gain.numbers.fullWeight gain.numbers.weight
+  if weight = 0 then return { own with gain? := none }
+  guard (own.profile.isNone && gain.profile.isNone && 0 < gain.map.width && 0 < gain.map.height)
+  let from_ ← Coding.ofCodes? own.colors.primaries own.colors.transfer own.colors.matrix
+  let to ← Coding.ofCodes? gain.colors.primaries gain.colors.transfer gain.colors.matrix
+  let p := from_.curve.digits
+  let table ← Gain.Table.of? gain.map gain.mapColors gain.numbers.channels p
+  -- Light of the primaries of one of the two, so that one of these does nothing (B.2).
+  let space := if gain.numbers.isInBase then from_.primaries else to.primaries
+  let into ← from_.primaries.between? space
+  let out ← space.between? to.primaries
+  let weights := Luma.weights? gain.colors.matrix (Primaries.ofCode? gain.colors.primaries)
+  let (red, green, blue) := gain.numbers.channels
+  let (w, h) := (own.image.width, own.image.height)
+  let all ← (Array.range (w * h)).mapM fun i => do
+    let (x, y) := (i % w, i / w)
+    let (r, g, b) := Coding.times p into (← from_.light (← own.color? x y).1)
+    let (column, row) := gain.laid.place x y
+    let (gr, gg, gb) := table.at_ p gain.size.1 gain.size.2 column row
+    let (r, g, b) ← to.numbers (Coding.times p out (← red.apply p weight gr r, ← green.apply p weight gg g, ← blue.apply p weight gb b))
+    -- What is outside of the colors of the alternate image becomes the nearest number for each of the three (B.2 asks for some way, and leaves open which).
+    let inside (v : Interval) : Rat := max 0 (min 1 v.middle.toRat)
+    Luma.samples? gain.colors.matrix weights gain.bits gain.colors.isFull (inside r) (inside g) (inside b)
+  let plane (of : Nat × Nat × Nat → Nat) : Codecs.Plane := { width := w, height := h, samples := all.map fun one => (of one).toUInt16 }
+  return { own with image := { own.image with bitDepth := gain.bits, subX := 0, subY := 0, planes := #[plane (·.1), plane (·.2.1), plane (·.2.2)], chromaPlace? := none }, colors := gain.colors, light := gain.light
+                    isPremultiplied := false, gain? := none }
 
 /-- A file, and what there is to read it by. -/
 structure Source where
@@ -129,14 +175,13 @@ def properties? (s : Source) (item : Nat) : Option (List Owned) :=
 /-- What the texts ask of the properties of an item: at most one of a kind (6.5), but two of the colors, a profile and numbers (6.5.5.1). -/
 def areDistinct (all : List Owned) : Bool := (all.map fun one => (one.type, one.own matches .profile _)).Nodup
 
-/-- The image as it lies by its properties, one after the other as the item has them (6.3). Of those that are not essential any set can be applied; here it is all of them. None when an aperture cannot be. -/
-def lie (all : List Owned) (image : Image) : Option (Image × Orientation) := do
-  let l ← all.foldlM (init := Laid.whole image.width image.height) fun l one => match one.own with
+/-- How an image lies by its properties, one after the other as the item has them (6.3). Of those that are not essential any set can be applied; here it is all of them. None when an aperture cannot be. -/
+def lie (all : List Owned) (image : Image) : Option Laid :=
+  all.foldlM (init := Laid.whole image.width image.height) fun l one => match one.own with
     | .rotation angle => some (l.turned angle)
     | .mirror axis => some (l.mirrored axis)
     | .aperture own => do return l.cropped (← (← own).crop? l.size.1 l.size.2)
     | _ => some l
-  return (if l = .whole image.width image.height then image else image.laid l, l.orientation)
 
 /-- The frame of a coded image: of the operating point that `a1op` names, or of the first one, the layer that `lsel` names, or the last one (AVIF 2.3.2). -/
 def frame? (s : Source) (item : Nat) (all : List Owned) (data : ByteArray) : Except Stop Codecs.Frame := do
@@ -194,9 +239,13 @@ def output (s : Source) : (steps : Nat) → (item : Nat) → Except Stop Item
     let own ← reconstructed s steps item all
     -- `ispe` says the size of the reconstructed image (6.5.3.3).
     if own.image.width != width || own.image.height != height then throw (.wrong item)
-    let some (image, orientation) := lie all own.image | throw (.wrong item)
+    let some l := lie all own.image | throw (.wrong item)
     -- What says how something is is about the image before it is turned (6.5.1), and so is the shape of a pixel.
-    return { own with image, colors := colorsOf all, profile := profile? all, light := light? all, aspect := orientation.aspect ((aspect? all).getD (1, 1)) }
+    let out := { own with image := if l = Laid.whole width height then own.image else own.image.laid l, aspect := l.orientation.aspect ((aspect? all).getD (1, 1)) }
+    -- What an item with a gain map says of its colors is about the alternate image.
+    return match own.gain? with
+      | some gain => { out with gain? := some { gain with laid := l } }
+      | none => { out with colors := colorsOf all, profile := profile? all, light := light? all }
 
 def reconstructed (s : Source) : (steps : Nat) → (item : Nat) → List Owned → Except Stop Item
   | 0, _, _ => .error .cycle
@@ -252,6 +301,23 @@ def reconstructed (s : Source) : (steps : Nat) → (item : Nat) → List Owned �
         let range (isChroma : Bool) : Int × Int := if isFull || bits < 8 then (0, (2 ^ bits : Nat) - 1) else ((16 * step : Nat), ((if isChroma then 240 else 235) * step : Nat))
         let some image := program.image? bits range (images.map (·.image)).toArray | throw (.wrong item)
         return { image, colors := .unsaid }
+    | "tmap" => match images with
+      | [base, map] =>
+        let body ← bytes s item
+        if body[0]?.any (· != 0) then throw (.unknown item)
+        match Gain.Numbers.read body 1 with
+        | .error .short => throw (.wrong item)
+        -- The image is shown as it is (ISO 21496-1, C.2.3).
+        | .error _ => return base
+        | .ok numbers =>
+          let hasColors := (nclx? all).isSome || (profile? all).isSome
+          let some bits := ((channels? all).bind (·.head?)).elim (some base.image.bitDepth) fun one => if 0 < one.bits && one.bits ≤ 16 then some one.bits else none | throw (.unknown item)
+          return { base with gain? := some {
+            numbers, map := map.image, mapColors := map.colors, bits, light := light? all
+            -- Without colors of its own the alternate image has those of the baseline one (ISO 21496-1, 5.3.3).
+            colors := if hasColors then colorsOf all else base.colors, profile := if hasColors then profile? all else base.profile
+            size := (base.image.width, base.image.height), laid := .whole base.image.width base.image.height } }
+      | _ => throw (.wrong item)
     | _ => throw (.unknown item)
 
 def outputs (s : Source) : (steps : Nat) → (items : List Nat) → Except Stop (List Item)
@@ -259,6 +325,8 @@ def outputs (s : Source) : (steps : Nat) → (items : List Nat) → Except Stop 
   | _, [] => .ok []
   | steps + 1, item :: more => do
     let one ← withAlpha s steps item
+    -- For another item a gain map has been applied in whole (Amendment 1, 6.6.2.4.1).
+    let some one := one.gain?.elim (some one) fun gain => one.applied? gain | throw (.unknown item)
     return one :: (← outputs s steps more)
 
 /-- An item with its transparency. -/

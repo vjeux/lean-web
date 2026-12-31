@@ -9,7 +9,7 @@ publish.workspace = true
 
 [package.metadata.gen]
 writes = "lean/Heif/Gen/"
-reads = ["adobe-core14-metrics", "adobe-glyph-list", "avif", "encoding", "iso23008-12"]
+reads = ["adobe-core14-metrics", "adobe-glyph-list", "avif", "encoding", "iso21496-1", "iso23008-12"]
 
 [dependencies]
 anyhow.workspace = true

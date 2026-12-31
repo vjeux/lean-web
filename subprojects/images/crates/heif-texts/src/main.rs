@@ -1,5 +1,5 @@
 #![forbid(unsafe_code)]
-//! `heif-texts`: the classes of boxes that the texts of HEIF and AVIF have, as Lean (spec 066 FR5; spec 003 FR8).
+//! `heif-texts`: the classes of boxes that the texts of HEIF, AVIF and gain maps have, as Lean (spec 066 FR5, FR13; spec 003 FR8).
 //!
 //! - `gen` writes the modules from the texts, and `gen --check` compares them.
 //! - `show <text> [<section> …]` prints the pieces of code, for the eyes of whoever has the text.
@@ -19,6 +19,12 @@ const TEXTS: &[Text] = &[
         title: "ISO/IEC 23008-12, the image file format, with its amendments",
     },
     Text { input: "avif", module: "Avif", files: &["spec.html"], title: "The AV1 image file format" },
+    Text {
+        input: "iso21496-1",
+        module: "Iso21496_1",
+        files: &["iso21496-1.pdf"],
+        title: "ISO 21496-1, gain maps, whose metadata is no box",
+    },
 ];
 
 fn main() -> ExitCode {

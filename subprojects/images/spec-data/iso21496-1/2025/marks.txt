@@ -1,0 +1,223 @@
+# What makes true here what this text says, and what of it needs nothing: a unit, or a part of it by its place there (`5.3/2`), with its mark
+# (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
+1/1 reader
+1/2 reader
+3/1 reader
+3/2 reader
+3/3 reader
+3/4 reader
+3/6 reader
+3/7 reader
+3/8 reader
+3/10 reader
+3/11 reader
+3/13 reader
+3/14 reader
+3/16 reader
+3/17 reader
+3/18 Raster.Coding.light
+3/19 Heif.Item.applied?
+3/21 reader
+3/22 reader
+3/23 reader
+3/24 reader
+3/26 reader
+3/27 reader
+3/28 reader
+3/29 reader
+3/30 reader
+3/32 reader
+3/33 reader
+3/34 reader
+3/35 reader
+3/37 reader
+3/38 reader
+3/39 reader
+3/40 reader
+3/41 reader
+3/43 reader
+3/44 reader
+3/45 reader
+3/47 reader
+3/48 reader
+3/49 reader
+4.1/1 reader
+4.1/2 reader
+4.1/3 Heif.Item.applied?
+4.1/4 out it is for whoever writes a file, and a reader takes any
+4.1/5 out it is for whoever writes a file, and a reader takes any
+4.1/6 Heif.Source.reconstructed
+4.2/1 reader
+4.2/2 out it is for whoever writes a file, and a reader takes any
+4.2/3 Heif.Gain.Table.at_
+4.2/4 Heif.Gain.Table.of?
+4.2/5 reader
+4.3/1 out it is for whoever writes a file, and a reader takes any
+4.3/2 Heif.Gain.value?
+4.3/3 Heif.Gain.value?
+4.3/4 reader
+4.4/1 out it is for whoever writes a file, and a reader takes any
+4.4/2 Heif.Gain.value?
+4.4/3 Heif.Gain.value?
+4.4/4 reader
+4.5/1 out it is for whoever writes a file, and a reader takes any
+5.1/1 head
+5.1/2 reader
+5.1/3 out it is for whoever writes a file, and a reader takes any
+5.2.1/1 out it is for whoever writes a file, and a reader takes any
+5.2.2/1 Heif.Gain.Table.of?
+5.2.2/2 Heif.Gain.Table.of?
+5.2.3/1 Heif.Gain.value?
+5.2.3/2 Heif.Gain.value?
+5.2.4/1 Heif.Gain.value?
+5.2.4/2 Heif.Gain.value?
+5.2.5.1/1 Heif.Gain.Numbers.read, Heif.Gain.Table.of?
+5.2.5.1/2 Heif.Gain.Numbers.read, Heif.Gain.Table.of?
+5.2.5.1/3 Heif.Gain.Numbers.read, Heif.Gain.Table.of?
+5.2.5.2/1 Heif.Gain.Channel.of?
+5.2.5.2/2 Heif.Gain.Channel.unnormalized
+5.2.5.3/1 Heif.Gain.Channel.of?
+5.2.5.3/2 Heif.Gain.Channel.unnormalized
+5.2.5.3/3 Heif.Gain.Channel.of?
+5.2.5.4/1 Heif.Gain.Channel.of?
+5.2.5.4/2 Heif.Gain.Channel.of?
+5.2.5.4/4 Heif.Gain.Channel.apply
+5.2.5.5/1 Heif.Gain.Channel.of?
+5.2.5.5/2 Heif.Gain.Channel.of?
+5.2.5.5/4 Heif.Gain.Channel.apply
+5.2.5.6/1 Heif.Gain.Channel.of?, Heif.Gain.Channel.unnormalized
+5.2.5.6/2 Heif.Gain.Channel.of?
+5.2.6/1 Heif.Gain.Numbers.read
+5.2.6/2 Heif.Gain.Numbers.read
+5.2.6/3 Heif.Gain.Numbers.read
+5.2.6/4 Heif.Gain.Numbers.weight, Heif.Gain.Numbers.weight_ends
+5.2.6/5 Heif.Gain.Numbers.weight, Heif.Gain.Numbers.weight_ends
+5.2.6/6 Heif.Gain.Numbers.weight, Heif.Gain.Numbers.weight_ends
+5.2.7/1 Heif.Gain.Numbers.read
+5.2.7/2 Heif.Gain.Numbers.read
+5.2.7/3 Heif.Gain.Numbers.read
+5.2.7/4 Heif.Gain.Numbers.read
+5.2.7/5 Heif.Gain.Numbers.read
+5.2.7/6 Heif.Gain.Numbers.read
+5.2.7/7 Heif.Gain.Numbers.read
+5.2.7/8 Heif.Gain.Numbers.weight, Heif.Gain.Numbers.weight_ends
+5.2.7/9 Heif.Gain.Numbers.weight, Heif.Gain.Numbers.weight_ends
+5.2.7/10 Heif.Gain.Numbers.weight, Heif.Gain.Numbers.weight_ends
+5.2.8/1 Heif.Gain.Numbers.read
+5.2.8/2 head
+5.2.8/3 Heif.Gain.Numbers.read
+5.3.1/1 head
+5.3.1/2 Heif.Item.applied?
+5.3.2/1 Heif.Source.output, Heif.Item.applied?
+5.3.2/2 head
+5.3.3/1 Heif.Source.reconstructed, Heif.Item.applied?
+5.3.3/2 head
+5.3.3/3 Heif.Source.reconstructed
+5.3.4/1 Heif.Gain.Numbers.read, Heif.Item.applied?
+5.3.4/2 reader
+6.1/1 head
+6.2.1/1 Heif.Gain.Channel.unnormalized
+6.2.1/2 Heif.Gain.Channel.unnormalized
+6.2.1/3 Heif.Gain.Channel.unnormalized
+6.2.1/5 Heif.Gain.Channel.unnormalized
+6.2.2/1 Heif.Gain.Table.at_
+6.2.2/2 reader
+6.2.2/3 Heif.Gain.between
+6.2.2/4 Heif.Gain.Table.at_
+6.2.2/5 Heif.Item.applied?
+6.3/1 Heif.Item.applied?
+6.3/2 Heif.Gain.Channel.apply
+6.3/4 Heif.Gain.Channel.apply
+6.3/5 Heif.Gain.Channel.apply
+6.3/6 Heif.Gain.Channel.apply
+6.3/7 Heif.Gain.Channel.apply
+6.3/8 Heif.Gain.Channel.apply
+6.3/9 Heif.Gain.Numbers.weight
+6.3/10 Heif.Gain.Numbers.weight
+6.3/11 Heif.Gain.Numbers.weight
+6.3/12 Heif.Gain.Numbers.weight
+6.3/14 Heif.Gain.Numbers.weight
+6.3/16 Heif.Gain.Numbers.weight
+6.3/17 Heif.Gain.Numbers.weight
+6.3/19 Heif.Gain.Numbers.weight
+6.3/20 Heif.Gain.Numbers.weight
+6.3/21 Heif.Gain.Numbers.weight
+6.3/22 Heif.Gain.Numbers.weight
+6.3/23 Heif.Gain.Numbers.weight
+6.3/25 Heif.Gain.Numbers.weight
+6.3/26 Heif.Gain.value?
+6.3/27 Heif.Gain.Numbers.weight
+6.3/28 Heif.Gain.Numbers.weight
+6.3/30 Heif.Gain.Numbers.weight
+6.3/31 Heif.Gain.Numbers.weight
+6.3/32 Heif.Gain.Numbers.weight
+6.3/33 Heif.Gain.Numbers.weight
+6.3/34 Heif.Gain.Numbers.weight, Heif.Gain.Numbers.weight_ends
+6.3/35 Heif.Gain.Numbers.weight, Heif.Gain.Numbers.weight_ends
+6.3/36 Heif.Gain.Numbers.weight, Heif.Gain.Numbers.weight_ends
+6.3/37 Heif.Gain.Numbers.weight, Heif.Gain.Numbers.weight_ends
+6.3/38 Heif.Gain.Numbers.weight, Heif.Gain.Numbers.weight_ends
+B.1/1 head
+B.2/1 Heif.Item.applied?
+B.2/2 Heif.Item.applied?
+B.2/3 Raster.Primaries.between?, Heif.Item.applied?
+B.2/4 Raster.Primaries.between?, Heif.Item.applied?
+B.2/5 Raster.Coding.light
+B.2/6 head
+B.2/7 Heif.Item.applied?
+B.2/8 Heif.Item.applied?
+B.2/9 Raster.Coding.light, Raster.Primaries.between?
+B.2/10 Raster.Coding.numbers
+B.2/11 Heif.Item.applied?
+C.1/1 head
+C.2.1/1 Heif.Gain.Numbers.read
+C.2.1/2 Raster.Sdl.Class.read
+C.2.1/3 Raster.Sdl.Class.read
+C.2.1/4 Heif.Gain.Numbers.read
+C.2.1/5 Heif.Gain.Numbers.read
+C.2.1/6 Heif.Gain.Numbers.read
+C.2.2/1 Heif.Gen.Iso21496_1.GainMapMetadata, Heif.Gen.Iso21496_1.GainMapVersion, Heif.Gen.Iso21496_1.GainMapChannel
+C.2.3/1 Heif.Gain.Numbers.read
+C.2.3/2 reader
+C.2.3/3 reader
+C.2.3/4 Heif.Gain.Numbers.read, Heif.Source.reconstructed
+C.2.3/5 reader
+C.2.3/6 out it is for whoever writes a file, and a reader takes any
+C.2.3/7 Heif.Gain.Numbers.read
+C.2.3/8 Heif.Gain.Numbers.read
+C.2.3/9 Heif.Gain.Numbers.read, Heif.Item.applied?
+C.2.3/10 Heif.Gain.Numbers.read, Heif.Item.applied?
+C.2.3/11 Heif.Gain.Numbers.read
+C.2.3/12 Heif.Gain.Numbers.read
+C.2.3/13 Heif.Gain.Numbers.read
+C.2.3/14 Heif.Gain.Numbers.read
+C.2.3/15 Heif.Gain.Numbers.read
+C.2.3/16 Heif.Gain.Numbers.read
+C.2.3/17 Heif.Gain.Numbers.read
+C.2.3/18 Heif.Gain.Numbers.read
+C.2.3/19 Heif.Gain.Channel.of?, Heif.Gain.ratio?
+C.2.3/20 Heif.Gain.Channel.of?, Heif.Gain.ratio?
+C.2.3/21 Heif.Gain.Channel.of?, Heif.Gain.ratio?
+C.2.3/22 Heif.Gain.Channel.of?, Heif.Gain.ratio?
+C.2.3/23 Heif.Gain.Channel.of?, Heif.Gain.ratio?
+C.2.3/24 Heif.Gain.Channel.of?, Heif.Gain.ratio?
+C.2.3/25 Heif.Gain.Channel.of?, Heif.Gain.ratio?
+C.2.3/26 Heif.Gain.Channel.of?, Heif.Gain.ratio?
+C.2.3/27 Heif.Gain.Channel.of?, Heif.Gain.ratio?
+C.2.3/28 Heif.Gain.Channel.of?, Heif.Gain.ratio?
+C.2.3/29 Heif.Gain.Channel.of?, Heif.Gain.ratio?
+C.2.3/30 Heif.Gain.Channel.of?, Heif.Gain.ratio?
+C.2.3/31 Heif.Gain.Channel.of?, Heif.Gain.ratio?
+C.2.3/32 Heif.Gain.Channel.of?, Heif.Gain.ratio?
+C.2.3/33 Heif.Gain.Channel.of?, Heif.Gain.ratio?
+C.3/1 Heif.Source.reconstructed
+C.3/2 out it says how standards are to be written
+C.3/3 out it says how standards are to be written
+C.3/4 out it says how standards are to be written
+C.3/5 out it says how standards are to be written
+C.3/6 out it says how standards are to be written
+C.3/7 out it says how standards are to be written
+C.3/8 out it says how standards are to be written
+C.3/9 out it says how standards are to be written
+C.4.1/1 reader
+C.4.1/2 reader

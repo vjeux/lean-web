@@ -3,3 +3,4 @@
 iso23008-12 8.4.2 16: i++} => i++)
 iso23008-12 11.2.1.2 28: field size => field_size
 iso23008-12 amendment 2, page 13 8: } => } } }
+iso21496-1 C.2.2 21: minimum_version => version.minimum_version

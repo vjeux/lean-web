@@ -202,6 +202,8 @@ structure Sequence where
   width : Nat
   height : Nat
   signals : Signals
+  /-- `color_description_present_flag`: whether it says its primaries, function and matrix itself. -/
+  hasColors : Bool
 deriving Repr, DecidableEq, Inhabited
 
 /-- The first sequence header of some OBUs, each with its size: of a stream, or of the box of a container that has them. None when there is none before the first
@@ -229,6 +231,7 @@ def sequence? (data : ByteArray) : Option Sequence := do
     width := (← number "max_frame_width_minus_1") + 1
     height := (← number "max_frame_height_minus_1") + 1
     signals := signals (← l.number "color_primaries" s) (← l.number "transfer_characteristics" s) (← l.number "matrix_coefficients" s) (← l.number "color_range" s)
-      ((l.number "chroma_sample_position" s).getD nothing) }
+      ((l.number "chroma_sample_position" s).getD nothing)
+    hasColors := (← number "color_description_present_flag") != 0 }
 
 end Codecs.Av1

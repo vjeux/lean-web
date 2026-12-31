@@ -1,8 +1,8 @@
 # What somebody has looked at in this text and found to ask for Lean that nobody has written yet: sentences by their names, and a number for the words
 # of all that stand in a line (`xtask/src/seen.rs`). `cargo xtask mark` writes it, from the rules with `?`.
-Amendment_1,_6.6.2.4.1/1..27 060071ce8d7aca13
-Amendment_1,_6.6.2.4.3/1..3 1ca6255c3cf0000c
-Amendment_1,_10.2/1 f3aee38fdb95bb2a
-Amendment_1,_10.2.6.1/1..2 d09a1bdf1dc03725
-Amendment_1,_10.2.6.2/1 f6641407db71c490
-Amendment_1,_10.2.6.3/1..3 bac2d759927c25e8
+C.4.2/1..2 10fc81e37c0d7d2f
+C.4.3/1..3 c5eb4e444965b928
+C.4.4/1..5 0ff33305c2065d10
+C.4.5/1..6 625fa8f1543e77bb
+C.4.6/1..2 4af4b6005ea77e31
+C.4.7/1..3 c5f77a3c0e333fa9

@@ -82,3 +82,8 @@ compositing without w3c-conformance: in css-values-4: it asks the same
 css-color without w3c-conformance: in css-values-4: it asks the same
 css-color-5 without w3c-conformance: in css-values-4: it asks the same
 css-color-hdr without w3c-conformance: in css-values-4: it asks the same
+
+# ITU-T H.273. A picture with each of its numbers was shown to the three browsers on Dec 31 2026: the files 375 to 425 of `tests/profiles/heif/features.txt`, and 42 of them once more as videos.
+h273 without 8.3/21-34, 8.3/119-153: nothing that a browser or Node does reaches it: the matrices that need the transfer function itself. Chromium 159 and WebKit show no picture with 10, 11, 13 or 14 and take 15 for 6; Firefox takes 10 for 9, 13 for 1 and the others for 6
+h273 without 8.4, 8.5: nothing that a browser or Node does reaches it: how two pictures for two eyes are packed into one. No engine takes them apart
+h273 without 8.6: in h264: its E.2.1 has the same table, for the streams that have these numbers

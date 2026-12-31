@@ -212,6 +212,38 @@ subsample-encryption-illustration/prose-1 reader
   #7fb069c06f0ce3c6
 subsample-encryption-illustration/prose-2 reader
   #65810d2bb83b6f0e
+codecsparam/prose-1 head
+  #0a10d3072fb2da41
+codecsparam/prose-2 Codecs.Av1.Parameter.twoDigits, Codecs.Av1.Parameter.number?
+  #7202ecb413cb3a19
+codecsparam/requirement-1 Codecs.Av1.Parameter.of, Codecs.Av1.Parameter.write, Codecs.Av1.Parameter.optional
+  #04ce057b6971161e
+codecsparam/prose-3 head
+  #bbe1aa392d856104
+codecsparam/requirement-2 Codecs.Av1.Parameter.of, Heif.Pictures.codecs?
+  #79dd030ed7bcc144
+codecsparam/prose-4 head
+  #d76e4746e83dd02b
+codecsparam/requirement-3 Codecs.Av1.Parameter.of
+  #a25128b6d3335967
+codecsparam/requirement-4 Codecs.Av1.Parameter.of
+  #94abb11f37f18b4c
+codecsparam/requirement-5 Codecs.Av1.Parameter.of
+  #438687a3496eeddc
+codecsparam/prose-5 Codecs.Av1.Parameter.optional, Codecs.Av1.Parameter.read
+  #bad3288111f0e049
+codecsparam/requirement-6 Codecs.Av1.Parameter.write
+  #4d3fb79a067af1fb
+codecsparam/prose-6 Codecs.Av1.Parameter.read
+  #9189d342a888b4c3
+codecsparam/requirement-7 Codecs.Av1.Parameter.read
+  #aaefb1b1171b82d7
+codecsparam/table-1 Codecs.Av1.Parameter
+  #62675091b5b3d708
+codecsparam/prose-7 Codecs.Av1.Parameter.read
+  #d4d630659bd1815b
+codecsparam/requirement-8 Codecs.Av1.Parameter.counted
+  #cb9891e9d8cb1d35
 conformance/requirement-1 out it says how standards are to be written
   #8a22e921d3f59a5f
 conformance/prose-1 out it says how standards are to be written

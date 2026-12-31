@@ -330,7 +330,7 @@ example (file : ByteArray) (chunks : Array Chunk) (h : datastream.of file = some
 
 `Images.Png.png_grows` says that more bytes never show fewer pixels: each one that is there stays as it is. `Images.Png.reference_round_trip` goes further than the round trip above: whatever a picture has, and in whichever of PNG's color types and depths it is written, the picture that comes back is the same.
 
-**Not there yet:** JPEG XL, gain maps, and what browsers do otherwise than the standards, but for JPEG and the colors of lossy WebP files. Pixels of a PNG are as the file has them, and no color is converted. No suite of files has run in this repository yet, and nothing here is fast.
+**Not there yet:** JPEG XL, gain maps of JPEG files, and what browsers do otherwise than the standards, but for JPEG and the colors of lossy WebP files. Pixels of a PNG are as the file has them, and no color is converted. No suite of files has run in this repository yet, and nothing here is fast.
 
 - [Spec 066](specs/066-images/spec.md) says what it has to do, and which tests hold it to that; its [plan](specs/066-images/plan.md) says what comes next.
 - `lean/Images/` is its library, `Images`. It may import `Compression`, `Raster` and `Codecs`, and Lean's own library. What is in `Gen/` is generated from the text of the standard. `lean/Heif/` is a library of its own, `Heif`, with AVIF and what of HEIF browsers read, which also imports `Mp4`.

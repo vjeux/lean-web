@@ -1,7 +1,9 @@
 import Heif.Gen.Avif
+import Heif.Gen.Iso21496_1
 import Heif.Gen.Iso23008_12
 import Mp4.Items
 import Raster.Bitmap
+import Raster.CodePoints
 
 /-!
 # What an image item says of itself (ISO/IEC 23008-12, 6.5; ISO/IEC 23000-22, 7.3.6; AVIF 2.2 and 2.3)
@@ -15,7 +17,7 @@ namespace Heif
 open Raster Raster.Sdl Mp4 Gen.Iso23008_12 Gen.Avif Mp4.Gen.Iso14496_12 Mp4.Gen.Av1Isobmff
 
 /-- The classes of all texts that images in such files need. -/
-def language : Language := .of (Gen.Iso23008_12.classes ++ Gen.Avif.classes ++ Mp4.Gen.Iso14496_12.classes ++ Mp4.Gen.Av1Isobmff.classes) Mp4.outside
+def language : Language := .of (Gen.Iso23008_12.classes ++ Gen.Avif.classes ++ Gen.Iso21496_1.classes ++ Mp4.Gen.Iso14496_12.classes ++ Mp4.Gen.Av1Isobmff.classes) Mp4.outside
 
 /-- What the numbers of the colors mean, by ITU-T H.273 (ISO/IEC 14496-12, 12.1.5.3). -/
 structure Nclx where
@@ -111,15 +113,17 @@ def apertureOf (own : Fields) : Option Aperture := do
            across := ← ratio (own.get CleanApertureBox.horizOffN) (own.get CleanApertureBox.horizOffD)
            down := ← ratio (own.get CleanApertureBox.vertOffN) (own.get CleanApertureBox.vertOffD) }
 
-/-- What the two numbers for the samples of chroma say (Table 14): by how many bits their places are shifted, and where the first one is. -/
-def samplingOf (type location : Nat) : Option ((Nat × Nat) × Rat × Rat) :=
-  let middle (n : Nat) (far : Rat) : Rat := if n % 2 = 1 then far else 0
-  if 5 < location then none else match type with
+/-- What the two numbers for the samples of chroma say (Table 14): by how many bits their places are shifted, and where the first one is. The second number is that of ITU-T H.273, 8.7, and counts for each direction in which there are
+fewer samples. -/
+def samplingOf (type location : Nat) : Option ((Nat × Nat) × Rat × Rat) := do
+  let (across, down) ← chromaPlace? location
+  match type with
   | 0 => some ((0, 0), 0, 0)
-  | 1 => some ((1, 0), middle location (1/2), 0)
-  | 2 => some ((1, 1), middle location (1/2), if location < 2 then 1/2 else if location < 4 then 0 else 1)
-  | 3 => some ((2, 0), middle location (3/2), 0)
-  | 4 => some ((0, 1), 0, if location < 2 then 1/2 else if location < 4 then 0 else 1)
+  | 1 => some ((1, 0), across, 0)
+  | 2 => some ((1, 1), across, down)
+  -- The middle of four pixels.
+  | 3 => some ((2, 0), 3 * across, 0)
+  | 4 => some ((0, 1), 0, down)
   | _ => none
 
 /-- `pixi`: the bits of each channel, and with the flag 1 what more is said of each (6.5.6.3). -/

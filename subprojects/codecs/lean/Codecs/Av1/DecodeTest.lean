@@ -121,7 +121,7 @@ def layers_are_chosen : Bool :=
 def sequences_are_read_alone : Bool :=
   let own : Sequence := {
     profile := 0, level := 0, tier := 0, bitDepth := 8, isMonochrome := false, subX := 1, subY := 1, width := 8, height := 8
-    signals := { primaries := 2, transfer := 2, «matrix» := 2, isFull := false, chromaPlace := some 0 } }
+    signals := { primaries := 2, transfer := 2, «matrix» := 2, isFull := false, chromaPlace := some 0 }, hasColors := false }
   sequence? (slope.extract 2 9) == some own && sequence? slope == some own && (sequence? edges).map (fun s => (s.width, s.height)) == some (16, 8) &&
   sequence? (slope.extract 0 8) == none && sequence? (slope.extract 9 28) == none && sequence? .empty == none
 #guard sequences_are_read_alone

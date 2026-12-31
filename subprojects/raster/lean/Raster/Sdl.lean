@@ -414,7 +414,7 @@ structure After where
   /-- Whether a `break` has ended the loop around it. -/
   isBroken : Bool := false
 
-/-- What a field adds to what is known: its number by its name, and by its place where it is one of an array. -/
+/-- What a field adds to what is known: its number by its name, and by its place where it is one of an array. The numbers of a class have its name before theirs, `version.minimum_version`. -/
 def Known.withField (known : Known) (name : String) (place : Option Int) : Value → Known
   | .number n => let known := known.set name n
     match place with
@@ -423,6 +423,9 @@ def Known.withField (known : Known) (name : String) (place : Option Int) : Value
   | .list all => { known with arrays := (all.zipIdx.filterMap fun (value, at_) => match value with
       | .number n => some (name, (at_ : Int), n)
       | _ => none).reverse ++ known.arrays }
+  | .record all => all.foldl (init := known) fun known (own, value) => match value with
+    | .number n => known.set (name ++ "." ++ own) n
+    | _ => known
   | _ => known
 
 /-- Whether an array of a type is kept as bytes, and not as a list of numbers. -/

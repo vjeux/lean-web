@@ -374,7 +374,8 @@
 7.3/2 reader
 7.3/3 Mp4.Box.edits?
 7.3/4 head
-7.3/5 Mp4.Track.timeline
+7.3/5 Heif.Sequence.isTimed
+7.3/6 Heif.Sequence.gallery, Heif.Sequence.isTimed
 7.3/12 Mp4.Box.edits?
 7.3/13 Mp4.Track.plays
 7.3/14 Mp4.Track.plays
@@ -474,6 +475,44 @@ Amendment_1,_6.6.2.3.1/4 Heif.Source.reconstructed, Heif.Image.grid?
 Amendment_1,_6.6.2.3.1/5 Heif.Source.reconstructed, Heif.Image.grid?
 Amendment_1,_6.6.2.3.1/6 Heif.Source.reconstructed, Heif.Image.grid?
 Amendment_1,_6.6.2.3/1 head
+Amendment_1,_6.6.2.4.1/1 Heif.Source.reconstructed
+Amendment_1,_6.6.2.4.1/2 Heif.Source.reconstructed
+Amendment_1,_6.6.2.4.1/3 Heif.Source.reconstructed
+Amendment_1,_6.6.2.4.1/4 Heif.Gain.Table.at_
+Amendment_1,_6.6.2.4.1/5 Heif.Item.applied?
+Amendment_1,_6.6.2.4.1/6 Heif.Gain.Numbers.weight, Heif.Item.applied?
+Amendment_1,_6.6.2.4.1/7 out it is for whoever writes a file, and a reader takes any
+Amendment_1,_6.6.2.4.1/8 Heif.Source.output
+Amendment_1,_6.6.2.4.1/9 out it is for whoever writes a file, and a reader takes any
+Amendment_1,_6.6.2.4.1/10 out it is for whoever writes a file, and a reader takes any
+Amendment_1,_6.6.2.4.1/11 Heif.Gain.value?
+Amendment_1,_6.6.2.4.1/12 Heif.Gain.value?
+Amendment_1,_6.6.2.4.1/13 out it is for whoever writes a file, and a reader takes any
+Amendment_1,_6.6.2.4.1/14 Heif.Source.reconstructed, Heif.Item.applied?
+Amendment_1,_6.6.2.4.1/15 Heif.Source.outputs
+Amendment_1,_6.6.2.4.1/16 out it is for whoever writes a file, and a reader takes any
+Amendment_1,_6.6.2.4.1/17 out it is for whoever writes a file, and a reader takes any
+Amendment_1,_6.6.2.4.1/18 Heif.Source.reconstructed
+Amendment_1,_6.6.2.4.1/19 reader
+Amendment_1,_6.6.2.4.1/20 Heif.Gain.value?
+Amendment_1,_6.6.2.4.1/21 Heif.Gain.Numbers.read
+Amendment_1,_6.6.2.4.1/22 out it is for whoever writes a file, and a reader takes any
+Amendment_1,_6.6.2.4.1/23 out it is for whoever writes a file, and a reader takes any
+Amendment_1,_6.6.2.4.1/24 reader
+Amendment_1,_6.6.2.4.1/25 reader
+Amendment_1,_6.6.2.4.1/26 reader
+Amendment_1,_6.6.2.4.1/27 Heif.Source.reconstructed
+Amendment_1,_6.6.2.4.2/1 Heif.Gen.Iso23008_12.ToneMapImage
+Amendment_1,_6.6.2.4.3/1 Heif.Source.reconstructed
+Amendment_1,_6.6.2.4.3/2 Heif.Source.reconstructed
+Amendment_1,_6.6.2.4.3/3 Heif.Gain.Numbers.read
+Amendment_1,_10.2/1 head
+Amendment_1,_10.2.6.1/1 reader
+Amendment_1,_10.2.6.1/2 out it is for whoever writes a file, and a reader takes any
+Amendment_1,_10.2.6.2/1 out it is for whoever writes a file, and a reader takes any
+Amendment_1,_10.2.6.3/1 head
+Amendment_1,_10.2.6.3/2 Heif.Source.reconstructed
+Amendment_1,_10.2.6.3/3 Heif.File.choose
 Amendment_2,_3.1.11/1 reader
 Amendment_2,_3.1.11/2 reader
 Amendment_2,_3.1.58/1 reader

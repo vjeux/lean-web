@@ -4926,7 +4926,7 @@ license = "ISO's, all rights reserved (\"COPYRIGHT PROTECTED DOCUMENT\")"
 
 [iso21496-1]
 title = "ISO 21496-1:2025, Digital photography — Gain map metadata for image conversion — Part 1: Dynamic range conversion"
-used-by = ["coverage"]
+used-by = ["gen", "coverage"]
 latest = { fixed = "ISO sells each edition by itself" }
 
 [iso21496-1.versions.2025]

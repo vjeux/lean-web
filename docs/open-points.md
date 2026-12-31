@@ -624,6 +624,19 @@ Where the texts that `subprojects/images/` follows (spec 066) leave a decoder wi
 | Microsoft's pages, Resource File Formats, a color that isn't black where the mask of the entry has a 1 | The two masks are called XOR and AND, by which such a pixel would turn the colors of the screen around, but nothing says that it does | Chromium makes it transparent, for a picture has no such pixels | The same (`Ico.picture`) |
 | Microsoft's pages, Resource File Formats, a mask beside pixels with 32 bits | Nothing | ? | The highest byte of a pixel is its alpha value, and the mask counts only when all of these are 0. A mask that is not there makes no pixel transparent (`Ico.picture`) |
 
+## Gain maps
+
+Where ISO 21496-1 leaves whoever applies a map without an answer (spec 066 FR13). Chromium 159.0.8154.112 is the only one of the browsers with maps in AVIF; what it does is from runs on Dec 31 2026 with the files 328 to 374 of `tests/profiles/heif/features.txt`, on a display without headroom.
+
+| Where | What the text says | What decoders do | Here |
+|---|---|---|---|
+| §6.2.2, a map of another size than its image | It is to be resampled, and nothing is said of how | Chromium's results are within 2 of 255 of these (files 336 and 337) | Between the four nearest samples, and the first of both stand on each other (`Heif.Gain.Table.at_`) |
+| §6.3, a color that the alternate image can't have | Nothing | ? | Each component is cut off at 0 and at the most that the image can have (`Raster.Coding.numbers`) |
+| §6.3, what light the number 1 is for an image whose function is for absolute light | Headroom is counted from the white of the baseline image | ? | 203 cd/m², as CSS Color HDR has it for white (`Raster.referenceWhite`), of 10,000 with the number 16 and of 1,000 with 18, for which ITU-R BT.2100 has a power of 1.2 |
+| §5.3.4, images whose primaries have different white points | Nothing | ? | The linear Bradford transform, as the ICC's specification has it (`Raster.Primaries.between?`) |
+| C.2.3, a map that can't be used | The baseline image is shown | Chromium shows nothing of the file ([disagreements](disagreements.md#avif-with-heif-and-miaf)) | The baseline image, if the numbers can be read. An item that ends early, or with another number of inputs, is none, and the next one of its group is shown |
+| §5.3, images whose colors are said by an ICC profile | They have the colors of the profile | ? | The map isn't applied, since nothing reads such a profile yet |
+
 ## Network protocols
 
 Where the texts that `subprojects/net/` follows (spec 069) leave a choice to who reads or sends. "?" means nobody has checked, and where only Node is named, nobody has asked the browsers. What Node does was seen with Node 26.15.1 (llhttp 9.5.0, nghttp2 1.71.0) on Dec 31 2026 by `cargo xtask differential net/http1`, `net/messages` and `net/http2`, and `cargo xtask conformance net/profiles` asks it for the case each time. What its own JavaScript or C++ does, and no library, a program in Node sees here too. A name in the last column is a field that whoever uses the library can set: of `Net.Http1.Reader` or `Net.Http1.Leeway` for HTTP/1.1, of `Net.Http1.Serving` for its server, and of `Net.Http2.Leeway` for HTTP/2. What Node does against a text is in [DIFFERENCES.md](../DIFFERENCES.md#node).

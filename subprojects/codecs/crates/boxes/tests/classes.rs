@@ -50,6 +50,23 @@ fn fields_have_their_widths_and_values() {
     );
 }
 
+/// spec 066 FR5: a class that is called `struct`, one of which another one has as many as a number says that no bits stand for.
+#[test]
+fn structs_are_classes() {
+    assert!(
+        boxes::parse::has_class("struct Lid { int(8) size; }") && !boxes::parse::has_class("struct = { 2 }")
+    );
+    has(
+        "struct Lid {\n  int(8) size;\n}\naligned(8) class Pot {\n  unsigned int(1) has_two;\n  int count = (has_two)*1 + 1;\n  Lid lids[count];\n}",
+        &[
+            "def Lid : Class where",
+            ".field { kind := (.signed (.number 8)), name := \"size\" }",
+            ".set \"count\" (.two .plus (.two .times (.name \"has_two\") (.number 1)) (.number 1))",
+            ".field { kind := (.class_ ⟨\"Lid\", []⟩), name := \"lids\", size := some (some (.name \"count\")) }",
+        ],
+    );
+}
+
 /// spec 066 FR5: loops, conditions with and without braces, a field of a record in an expression, a number that no bits stand for, and one of a list by its place.
 #[test]
 fn members_go_into_each_other() {

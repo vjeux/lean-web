@@ -1,8 +1,8 @@
 # Marks and names that do not match in the classes of boxes
 
-**Clause**: ISO/IEC 14496-12:2026, §8.7.7.2, §8.8.8.2, §8.9.5.2, §8.11.4.2, §8.12.6.2, §9.2.4.1, §9.2.4.4, §9.4.1.2, §10.11.2, §12.2.4.2, §12.2.5.2; ISO/IEC 23008-12:2026, §8.4.2, §11.2.1.2, and page 13 of its second amendment.
+**Clause**: ISO/IEC 14496-12:2026, §8.7.7.2, §8.8.8.2, §8.9.5.2, §8.11.4.2, §8.12.6.2, §9.2.4.1, §9.2.4.4, §9.4.1.2, §10.11.2, §12.2.4.2, §12.2.5.2; ISO/IEC 23008-12:2026, §8.4.2, §11.2.1.2, and page 13 of its second amendment; ISO 21496-1:2025, C.2.2.
 
-**What the text says.** The texts define their boxes by classes of a syntax description language (ISO/IEC 14496-34). A program reads every one of them, 288 of the one text and 81 of the other. Fifteen lines cannot be read as they are printed:
+**What the text says.** The texts define their boxes by classes of a syntax description language (ISO/IEC 14496-34). A program reads every one of them, 288 of the first, 81 of the second and 3 of the third. Sixteen lines cannot be read as they are printed:
 
 | Section | What is there | What is read |
 |---|---|---|
@@ -18,6 +18,7 @@
 | 23008-12 §8.4.2 | a loop's header ends with a brace where its parenthesis should end | with the parenthesis |
 | 23008-12 §11.2.1.2 | a name has a space where all other places have an underscore, `field_size` | with the underscore |
 | 23008-12, amendment 2, page 13 | one closing brace at the end where three are open | with all three |
+| 21496-1 C.2.2 | a condition asks for `minimum_version`, which is no field of that class but of the one that its first field has | as `version.minimum_version` |
 
 **Names with other capitals.** Four classes are named in another way than they are defined: `Fullbox` for `FullBox` (twice, in the boxes `txtC` and `mime`), `URIbox` for `URIBox`, `FDPacketBox` for `FDpacketBox`, and `LCTheaderExtension` for `LCTheaderextension`. Nothing here reads the boxes that they are in, so these stay as they are.
 

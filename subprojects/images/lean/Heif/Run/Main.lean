@@ -16,7 +16,7 @@ its colors mean, with `"icc"`, the MD5 of a profile, `"matrix"` and `"full"`, `"
 largest average, and `"planes"`: of each its channel, how many bits a sample has, its size, by how much it is smaller, where its first sample is, and the MD5 of its samples row by row, two bytes for each when it has more than 8 bits,
 the lower one first. `"rgba"` has the colors in 8 bits each, by the matrix alone.
 
-A sequence has `"track"`, its number, `"plays"`, how often it is shown, or null for without end, `"parts"`, what is shown one after the other, each a sample by its number or null and for how many seconds, and in `"pictures"` what a
+A sequence has `"track"`, its number, `"codecs"`, what its media type says of the track, `"plays"`, how often it is shown, or null for without end, `"parts"`, what is shown one after the other, each a sample by its number or null and for how many seconds, and in `"pictures"` what a
 renderer gets for each sample that is shown, by the same names, with `"sample"`.
 -/
 
@@ -35,18 +35,19 @@ def nameOf {α : Type} [Repr α] (a : α) : String :=
 
 /-- The color of a pixel in 8 bits each, by the matrix of the image and the nearest sample of chroma, and its transparency. None for a matrix that needs the transfer function. -/
 def color? (own : Item) (x y : Nat) : Option (List UInt8) := do
-  let image := own.image
   let byte (v : Rat) : UInt8 := (roundAway (max 0 (min 1 v) * 255)).toNat.toUInt8
-  let one (p : Nat) : Nat := (image.sample p x y).toNat
-  let (r, g, b) ← if image.isMonochrome then let v := Luma.unscaled image.bitDepth own.colors.isFull (one 0); some (v, v, v)
-    else Luma.color? own.colors.matrix (Luma.weights? own.colors.matrix) image.bitDepth own.colors.isFull (one 0) (one 1) (one 2)
-  let alpha : Rat := match image.alpha? with
-    | some (bits, p) => ((p.sample x y).toNat : Rat) / ((2 ^ bits : Nat) - 1)
-    | none => 1
-  let back (v : Rat) : Rat := if own.isPremultiplied then (if alpha = 0 then 0 else v / alpha) else v
-  return [byte (back r), byte (back g), byte (back b), byte alpha]
+  let ((r, g, b), alpha) ← own.color? x y
+  return [byte r, byte g, byte b, byte alpha]
 
 def ratio (r : Rat) : Json := .str (toString r)
+
+/-- What is said of a gain map. -/
+def gainOf (own : Gain) : Json :=
+  let n := own.numbers
+  let channel (one : Gain.Channel) : Json := .arr ([one.min, one.max, one.gamma, one.baseOffset, one.alternateOffset].map ratio)
+  let (r, g, b) := n.channels
+  .obj [("headrooms", .arr [ratio n.baseHeadroom, ratio n.alternateHeadroom]), ("inBase", .bool n.isInBase), ("channels", .arr [channel r, channel g, channel b]), ("width", .num own.map.width), ("height", .num own.map.height),
+    ("bits", .num own.bits), ("primaries", .num own.colors.primaries), ("transfer", .num own.colors.transfer), ("matrix", .num own.colors.matrix)]
 
 /-- What a renderer gets, with so many bytes of samples and colors at most. -/
 def pictured (own : Item) (most : Nat) : List (String × Json) :=
@@ -62,7 +63,7 @@ def pictured (own : Item) (most : Nat) : List (String × Json) :=
       [("matrix", .num p.matrix), ("full", (p.isFull.map .bool).getD .null), ("alpha", .str (nameOf p.alpha))] ++
       (p.display?.toList.map fun (w, h) => ("display", pair (.num w) (.num h))) ++
       (p.light?.toList.map fun l => ("light", pair ((l.maximum.map ratio).getD .null) ((l.maximumOfAverages.map ratio).getD .null))) ++
-      [("planes", .arr (p.planes.map plane))] ++ colors.toList.map fun all => ("rgba", .str (digitsOf ⟨all.flatten.toArray⟩))
+      (own.gain?.toList.map fun gain => ("gain", gainOf gain)) ++ [("planes", .arr (p.planes.map plane))] ++ colors.toList.map fun all => ("rgba", .str (digitsOf ⟨all.flatten.toArray⟩))
 
 /-- The pictures of a sequence that are shown, one after the other, up to the first one that there is none of. -/
 def pictures (f : File) (own : Sequence) (most : Nat) : List Nat → Sequence.State → List Json → List Json × Option NoTrack
@@ -71,18 +72,22 @@ def pictures (f : File) (own : Sequence) (most : Nat) : List Nat → Sequence.St
     | .error why => (done.reverse, some why)
     | .ok (item, s) => pictures f own most more s (.obj (("sample", .num sample) :: pictured item most) :: done)
 
-def shown (data : ByteArray) (asked : Option Asked) (limits : Images.Limits) (most : Nat) : Json :=
+/-- The picture for a display with so much headroom, where one is asked for: as it is without a gain map, and where the map can't be applied. -/
+def forDisplay (own : Item) (headroom : Option Rat) : Item :=
+  (do own.applied? (← own.gain?) (some (← headroom))).getD own
+
+def shown (data : ByteArray) (asked : Option Asked) (limits : Images.Limits) (most : Nat) (headroom : Option Rat) : Json :=
   match open_ data .text limits with
   | .error why => .obj [("ended", .str (nameOf why))]
   | .ok f => match f.choose (asked.getD f.ofElement) with
     | .error why => .obj [("ended", .str (nameOf why))]
-    | .ok (.item id own) => .obj ([("ended", .str "done"), ("item", .num id)] ++ pictured own most)
+    | .ok (.item id own) => .obj ([("ended", .str "done"), ("item", .num id)] ++ pictured (forDisplay own headroom) most)
     | .ok (.sequence id own) =>
       let parts := own.parts
-      let samples := (parts.filterMap (·.sample)).foldl (init := []) fun all one => if all.contains one then all else one :: all
+      let samples := (if own.isTimed then parts.filterMap (·.sample) else own.gallery).foldl (init := []) fun all one => if all.contains one then all else one :: all
       let (all, why) := pictures f own most (samples.mergeSort (· ≤ ·)) (.start limits) []
-      .obj [("ended", .str ((why.map nameOf).getD "done")), ("track", .num id), ("plays", ((own.color.track.plays own.scale).map ratio).getD .null),
-        ("parts", .arr (parts.map fun one => .arr [(one.sample.map fun n => Json.num n).getD .null, ratio one.seconds])), ("pictures", .arr all)]
+      .obj ([("ended", .str ((why.map nameOf).getD "done")), ("track", .num id), ("codecs", ((own.color.codecs? f.around).map .str).getD .null), ("plays", ((own.color.track.plays own.scale).map ratio).getD .null)] ++
+        (if own.isTimed then [("parts", .arr (parts.map fun one => .arr [(one.sample.map fun n => Json.num n).getD .null, ratio one.seconds]))] else [("gallery", .arr (own.gallery.map fun (n : Nat) => Json.num n))]) ++ [("pictures", .arr all)])
 
 def asked? (own : Json) : Option Asked := match own with
   | .str "any" => some .any
@@ -98,8 +103,10 @@ def answer (request : Json) : Except String (IO Json) := do
     side := ← request.getD "side" (Option.map some ∘ Json.nat?) none, pixels := ← request.getD "pixels" (Option.map some ∘ Json.nat?) none, frames := ← request.getD "frames" (Option.map some ∘ Json.nat?) none }
   let asked ← request.getD "show" (Option.map some ∘ asked?) none
   let most ← request.getD "samples" Json.nat? 0
+  -- In hundredths.
+  let headroom ← request.getD "headroom" (Option.map some ∘ Json.nat?) none
   match ← request.get "format" Json.str? with
-  | "avif" => return pure (shown data asked limits most)
+  | "avif" => return pure (shown data asked limits most (headroom.map fun n => (n : Rat) / 100))
   | other => throw s!"no format `{other}`"
 
 end Heif.Run

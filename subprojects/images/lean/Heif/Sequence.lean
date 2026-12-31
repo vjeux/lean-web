@@ -1,3 +1,4 @@
+import Codecs.Av1.Parameter
 import Heif.Read
 import Mp4.Tracks
 
@@ -90,6 +91,15 @@ def step (own : Pictures) (around : Around) (limits : Limits) (d : Decoder) : Ex
   if let some why := limits.beyond? frame.width frame.height then throw (.limit why)
   return { next := d.next + 1, state := decoded.output.1, last? := some frame }
 
+/-- What the media type of such a file says of a track, `av01.0.04M.10` (AV1's binding, section 5): by the first sequence header, which its configuration has or its first sample, and by the numbers of its `colr` box. -/
+def codecs? (own : Pictures) (around : Around) : Option String := do
+  let sample ← own.track.samples[0]?
+  let entry ← own.entryOf sample
+  let data := (own.track.bytes around.file around sample).toOption.getD .empty
+  let header ← Codecs.Av1.sequence? entry.header <|> Codecs.Av1.sequence? data
+  let box := (nclx? entry.properties).map fun own => ({ primaries := own.primaries, transfer := own.transfer, «matrix» := own.matrix, isFull := own.isFull } : Codecs.Signals)
+  return (Codecs.Av1.Parameter.of header box).write
+
 /-- A decoder behind a sample: it goes on from where it is, or begins with the last sample before it with which that can be done (ISO/IEC 14496-12, 8.6.2.1), whichever is nearer. -/
 def upTo (own : Pictures) (around : Around) (limits : Limits) (sample : Nat) (d : Decoder) : Except NoTrack Decoder :=
   let first := (sample + 1).fold (init := 0) fun i _ found => if own.track.samples[i]?.any (·.isSync) then i else found
@@ -154,6 +164,12 @@ namespace Sequence
 
 /-- What is shown one after the other, and for how many seconds. -/
 def parts (own : Sequence) : List Part := own.color.track.timeline own.scale
+
+/-- Whether its pictures are meant one after the other by their times: without an edit list they are, and with one that plays more than one of them (7.3). -/
+def isTimed (own : Sequence) : Bool := own.color.track.edits.isNone || 1 < ((own.parts.filterMap (·.sample)).foldl (fun all one => if all.contains one then all else one :: all) []).length
+
+/-- The pictures in their order, for a sequence that is not meant so: all of them, and their times count for nothing (7.3). -/
+def gallery (own : Sequence) : List Nat := own.color.track.spans.map (·.1)
 
 /-- Decoders in the middle of a sequence. -/
 structure State where
@@ -292,7 +308,10 @@ def choose (f : File) (asked : Asked) : Except Stop Chosen := do
       let s ← f.items.toOption
       let primary ← s.own.primary
       guard s.profile.hasAlternatives
-      (s.own.groups.find? fun (one : Group) => one.type = code "altr" && one.entities.contains primary).map (·.entities)
+      let all := (← s.own.groups.find? fun (one : Group) => one.type = code "altr" && one.entities.contains primary).entities
+      -- A group without a track says nothing to somebody who asks for one (file 327).
+      guard (asked != .moving || all.any fun id => f.movie.any (·.tracks.any (·.id = id)))
+      return all
     match group with
     | some all => f.firstOf asked all (.noImage 0)
     | none => match asked with

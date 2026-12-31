@@ -1,5 +1,0 @@
-# What somebody has looked at in this text and found to ask for Lean that nobody has written yet: sentences by their names, and a number for the words
-# of all that stand in a line (`xtask/src/seen.rs`). `cargo xtask mark` writes it, from the rules with `?`.
-codecsparam/prose-1..7 fedb9c8cdf3c14d6
-codecsparam/requirement-1..8 695578991486c8ab
-codecsparam/table-1 62675091b5b3d708

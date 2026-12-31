@@ -124,12 +124,15 @@ pub struct Class {
     pub line: usize,
 }
 
+/// What begins a class. ISO 21496-1 has `struct` for those that only others have: as in C++ it is the same.
+const CLASS: [&str; 2] = ["class", "struct"];
+
 /// Whether a piece has a class.
 pub fn has_class(source: &str) -> bool {
-    signs(source).is_ok_and(|all| {
-        all.windows(2)
-            .any(|two| two[0].sign == Sign::Name("class".into()) && matches!(two[1].sign, Sign::Name(_)))
-    }) || source.split_whitespace().any(|word| word == "class")
+    let begins = |own: &Placed| matches!(&own.sign, Sign::Name(name) if CLASS.contains(&&**name));
+    signs(source)
+        .is_ok_and(|all| all.windows(2).any(|two| begins(&two[0]) && matches!(two[1].sign, Sign::Name(_))))
+        || source.split_whitespace().any(|word| word == "class")
 }
 
 /// A function that the classes of a piece call: a type, `function`, its name, its parameters, and members in braces.
@@ -292,7 +295,8 @@ impl Parser {
                 break;
             }
         }
-        ensure!(self.is_word("class"), "line {}: no class begins here, but {:?}", self.line(), self.ahead(0));
+        let begins = CLASS.iter().any(|word| self.is_word(word));
+        ensure!(begins, "line {}: no class begins here, but {:?}", self.line(), self.ahead(0));
         let name = self.name()?;
         let parameters = if self.is_mark("(") { self.parameters()? } else { vec![] };
         let parent = if self.is_word("extends") { Some(self.call()?) } else { None };

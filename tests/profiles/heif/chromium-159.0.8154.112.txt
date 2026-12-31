@@ -237,7 +237,7 @@
 239-seq-empty-edit.avif	64x64 red green blue white; frames red yellow red, repeated 0 times
 240-seq-part.avif	64x64 red green blue white; frames red yellow red, repeated 0 times
 241-seq-slow.avif	64x64 red green blue white; frames red yellow red, repeated 0 times
-242-seq-gallery.avif	64x64 red green blue white; frames red yellow red, repeated for ever
+242-seq-all-hidden.avif	64x64 red green blue white; frames red yellow red, repeated for ever
 243-seq-alpha.avif	64x64 red green/128 blue/64 clear; frames red yellow/128 red, repeated for ever
 244-seq-depth.avif	64x64 red green blue white; frames red yellow red, repeated for ever
 245-seq-alpha-by-pict.avif	64x64 red green/128 blue/64 clear; frames red yellow/128 red, repeated for ever
@@ -281,7 +281,6 @@
 283-pq-cclv.avif	64x64 red green blue white
 284-pq-amve.avif	64x64 red green blue white
 285-pq-reve.avif	64x64 red green blue white
-2 of the 311 have no answer of this browser yet.
 286-has-etyp.avif	64x64 red green blue white
 287-needs-etyp.avif	refused
 288-brand-by-etyp.avif	refused
@@ -323,3 +322,104 @@
 324-seq-entry-smaller.avif	64x64 red green blue white; frames red yellow red, repeated for ever
 325-seq-entry-larger.avif	64x64 red green blue white; frames red yellow red, repeated for ever
 326-seq-picture-smaller.avif	64x64 red green blue white
+327-seq-altr-of-items.avif	64x64 red green blue white; frames red yellow red, repeated for ever
+328-tmap.avif	64x64 #bbbc00 #00dbdb #eb00ea gray
+329-tmap-brighter.avif	64x64 yellow cyan magenta gray
+330-tmap-primary.avif	64x64 #bbbc00 #00dbdb #eb00ea gray
+331-tmap-no-brand.avif	64x64 yellow cyan magenta gray
+332-tmap-no-group.avif	64x64 yellow cyan magenta gray
+333-tmap-colors.avif	64x64 #bbff00 #00bcff #fe00ba #5c5c5c
+334-tmap-three-of-one.avif	64x64 #bb8900 #00bbff #eb00fd gray
+335-tmap-three-of-three.avif	64x64 #bbff00 #0089ff magenta #5c417f
+336-tmap-smaller.avif	64x64 #bbbc00 #00dbdb #eb00ea gray
+337-tmap-wider.avif	64x64 #bbff00 #00bcff #fe00ba #5c5c5c
+338-tmap-limited.avif	64x64 #bbbc00 #00dada #ee00ed gray
+339-tmap-gamma.avif	64x64 #bbbc00 #00cdcd #da00d9 gray
+340-tmap-offsets.avif	64x64 #bdbe22 #2fdfdf #f036ef gray
+341-tmap-offset-below.avif	64x64 #b5b600 #00d5d5 #e500e4 #6c6c6c
+342-tmap-both-ways.avif	64x64 #bbbc00 cyan magenta #aeaeae
+343-tmap-far.avif	64x64 #bbbc00 #00dbdb #eb00ea gray
+344-tmap-same-headroom.avif	64x64 yellow cyan magenta gray
+345-tmap-no-headroom.avif	refused
+346-tmap-no-gamma.avif	refused
+347-tmap-no-offset.avif	refused
+348-tmap-max-below-min.avif	refused
+349-tmap-version-1.avif	64x64 yellow cyan magenta gray
+350-tmap-minimum-1.avif	64x64 yellow cyan magenta gray
+351-tmap-writer-1.avif	64x64 #bbbc00 #00dbdb #eb00ea gray
+352-tmap-more.avif	refused
+353-tmap-short.avif	refused
+354-tmap-one-input.avif	refused
+355-tmap-three-inputs.avif	refused
+356-tmap-other-size.avif	refused
+357-tmap-no-size.avif	refused
+358-tmap-map-no-colr.avif	64x64 #bbbc00 #00dbdb #eb00ea gray
+359-tmap-no-colr.avif	64x64 #bbbc00 #00dbdb #eb00ea gray
+360-tmap-base-no-colr.avif	64x64 #bbbc00 #00dbdb #eb00ea gray
+361-tmap-p3.avif	64x64 #bbbc00 #00dbdb #eb00ea gray
+362-tmap-p3-in-base.avif	64x64 #bbbc00 #00dbdb #eb00ea gray
+363-tmap-of-pq.avif	64x64 red green blue white
+364-tmap-to-pq.avif	64x64 yellow cyan magenta gray
+365-tmap-of-a-grid.avif	64x64 #bbbc00 #00dbdb #eb00ea gray
+366-tmap-in-a-grid.avif	refused
+367-tmap-in-iden.avif	refused
+368-tmap-base-irot.avif	64x64 cyan gray yellow magenta
+369-tmap-both-irot.avif	64x64 #00dbdb gray #bbbc00 #eb00ea
+370-tmap-irot.avif	refused
+371-tmap-map-shown.avif	64x64 #bbbc00 #00dbdb #eb00ea gray
+372-tmap-alpha-of-base.avif	64x64 #b9bb00/128 #00dbdb/128 #eb00eb/128 gray/128
+373-tmap-alpha.avif	64x64 #bbbc00 #00dbdb #eb00ea gray
+374-tmap-alpha-of-both.avif	64x64 #b9bb00/128 #00dbdb/128 #eb00eb/128 gray/128
+375-primaries-1.avif	64x64 red green blue white
+376-primaries-4.avif	64x64 red green #004bff white
+377-primaries-5.avif	64x64 red #00ff1c blue white
+378-primaries-6.avif	64x64 #f82400 #3ffb00 #1a22fe white
+379-primaries-7.avif	64x64 #f82400 #3ffb00 #1a22fe white
+380-primaries-8.avif	64x64 red green blue white
+381-primaries-9.avif	64x64 red green blue white
+382-primaries-10.avif	64x64 #ff0047 green #0038ff white
+383-primaries-11.avif	64x64 red green blue white
+384-primaries-12.avif	64x64 red green blue white
+385-primaries-22.avif	64x64 #ff2600 green #0432fd white
+386-primaries-23.avif	64x64 red green blue white
+387-transfer-1.avif	64x64 yellow cyan magenta gray
+388-transfer-4.avif	64x64 yellow cyan magenta gray
+389-transfer-5.avif	64x64 yellow cyan magenta #696969
+390-transfer-6.avif	64x64 yellow cyan magenta gray
+391-transfer-7.avif	64x64 yellow cyan magenta gray
+392-transfer-8.avif	64x64 yellow cyan magenta #bbbbbb
+393-transfer-9.avif	refused
+394-transfer-10.avif	refused
+395-transfer-11.avif	refused
+396-transfer-12.avif	refused
+397-transfer-13.avif	64x64 yellow cyan magenta gray
+398-transfer-14.avif	64x64 yellow cyan magenta gray
+399-transfer-15.avif	64x64 yellow cyan magenta gray
+400-transfer-16.avif	64x64 yellow cyan magenta gray
+401-transfer-17.avif	64x64 yellow cyan magenta gray
+402-transfer-18.avif	64x64 yellow cyan magenta #636363
+403-transfer-19.avif	64x64 yellow cyan magenta gray
+404-matrix-0.avif	64x64 #ff4c54 #15962b #6b1dff #80ff80
+405-matrix-1.avif	64x64 #ff1900 #00d800 #000fff white
+406-matrix-2.avif	64x64 red green blue white
+407-matrix-3.avif	64x64 clear clear clear clear
+408-matrix-4.avif	64x64 red green blue white
+409-matrix-5.avif	64x64 red green blue white
+410-matrix-6.avif	64x64 red green blue white
+411-matrix-7.avif	64x64 #ff1900 #00dc00 blue white
+412-matrix-8.avif	64x64 #f72000 #8041ff #009c00 white
+413-matrix-9.avif	64x64 red #00e200 #0013ff white
+414-matrix-10.avif	64x64 clear clear clear clear
+415-matrix-11.avif	64x64 clear clear clear clear
+416-matrix-12.avif	64x64 #ff1900 #00d800 #000fff white
+417-matrix-13.avif	64x64 clear clear clear clear
+418-matrix-14.avif	64x64 clear clear clear clear
+419-matrix-15.avif	64x64 red green blue white
+420-matrix-16.avif	64x64 clear clear clear clear
+421-matrix-17.avif	64x64 clear clear clear clear
+422-matrix-18.avif	64x64 red green blue white
+423-matrix-8-10.avif	64x64 #f72100 #7f41ff #009d00 white
+424-matrix-16-10.avif	64x64 #ffdc8a cyan green white
+425-matrix-17-10.avif	64x64 clear clear clear clear
+426-seq-dwell.avif	64x64 red green blue white; frames red yellow red, repeated 0 times
+2 of the 426 have no answer of this browser yet.

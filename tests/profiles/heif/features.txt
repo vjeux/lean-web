@@ -239,7 +239,7 @@
 239-seq-empty-edit.avif	MIAF 8.6	a pause, then three pictures
 240-seq-part.avif	HEIF 7.3	the last two pictures
 241-seq-slow.avif	MIAF 8.6	half as fast
-242-seq-gallery.avif	HEIF 7.3	a gallery without times
+242-seq-all-hidden.avif	HEIF 7.3	nothing: all three pictures are hidden
 243-seq-alpha.avif	HEIF 7.5.3, 6.9.1	clear in parts
 244-seq-depth.avif	HEIF 7.5.3, 6.9.2	opaque
 245-seq-alpha-by-pict.avif	HEIF 7.5.3	clear in parts, or opaque
@@ -324,3 +324,103 @@
 324-seq-entry-smaller.avif	14496-12 12.1.3, av1-isobmff 2.2.4	three pictures of 64 by 64, or nothing: the entry says 32 by 32
 325-seq-entry-larger.avif	14496-12 12.1.3, av1-isobmff 2.2.4	three pictures of 64 by 64, or nothing: the entry says 128 by 128
 326-seq-picture-smaller.avif	14496-12 12.1.3, av1-isobmff 2.2.4	red, cyan, red, or nothing: the second picture has 32 by 32 pixels
+327-seq-altr-of-items.avif	MIAF 6.6	three pictures: the group of the primary item has no track
+328-tmap.avif	HEIF Amd 1, 6.6.2.4	darker by one stop, half, a quarter and none
+329-tmap-brighter.avif	HEIF Amd 1, 6.6.2.4	the base: a display without headroom wants it
+330-tmap-primary.avif	HEIF Amd 1, 6.6.2.4	as `tmap`: the item is the primary one
+331-tmap-no-brand.avif	HEIF Amd 1, 10.2.6	as `tmap`, or the base
+332-tmap-no-group.avif	HEIF Amd 1, 6.6.2.4	the base alone
+333-tmap-colors.avif	HEIF Amd 1, 6.6.2.4	each color darker where the map has it
+334-tmap-three-of-one.avif	HEIF Amd 1, 6.6.2.4	red by one stop, green by two, blue as it is
+335-tmap-three-of-three.avif	HEIF Amd 1, 6.6.2.4	each color by its own numbers
+336-tmap-smaller.avif	ISO 21496-1, 6.2.2	as `tmap`: a map of half the size
+337-tmap-wider.avif	ISO 21496-1, 6.2.2	as `tmap`: a map twice as wide
+338-tmap-limited.avif	HEIF Amd 1, 6.6.2.4	the map's values from 16 to 235
+339-tmap-gamma.avif	ISO 21496-1, 6.2.1	other steps
+340-tmap-offsets.avif	ISO 21496-1, 6.3	darker, and black is raised
+341-tmap-offset-below.avif	ISO 21496-1, 6.3	an offset below 0
+342-tmap-both-ways.avif	ISO 21496-1, 6.2.1	from one stop darker to one brighter
+343-tmap-far.avif	ISO 21496-1, 6.3	in whole: both images have more headroom than the display
+344-tmap-same-headroom.avif	ISO 21496-1, 5.2.7	the base: the two shall differ
+345-tmap-no-headroom.avif	ISO 21496-1, C.2.3	the base: a denominator of 0
+346-tmap-no-gamma.avif	ISO 21496-1, C.2.3	the base: a gamma of 0
+347-tmap-no-offset.avif	ISO 21496-1, C.2.3	the base: a denominator of 0
+348-tmap-max-below-min.avif	ISO 21496-1, 5.2.5.3	the base: the greatest is less than the least
+349-tmap-version-1.avif	HEIF Amd 1, 6.6.2.4.3	the base
+350-tmap-minimum-1.avif	ISO 21496-1, C.2.3	the base
+351-tmap-writer-1.avif	ISO 21496-1, C.2.3	as `tmap`
+352-tmap-more.avif	ISO 21496-1, C.2.1	as `tmap`: what stands behind the fields is ignored
+353-tmap-short.avif	ISO 21496-1, C.2.2	the base, or nothing
+354-tmap-one-input.avif	HEIF Amd 1, 6.6.2.4	the base, or nothing
+355-tmap-three-inputs.avif	HEIF Amd 1, 6.6.2.4	the base, or nothing
+356-tmap-other-size.avif	HEIF 6.5.3	the base, or nothing: `ispe` says something else
+357-tmap-no-size.avif	HEIF 6.5.3	the base, or nothing: no `ispe`
+358-tmap-map-no-colr.avif	HEIF Amd 1, 6.6.2.4	as `tmap`: the map says nothing of its colors
+359-tmap-no-colr.avif	ISO 21496-1, 5.3.3	as `tmap`: the alternate image has the colors of the base
+360-tmap-base-no-colr.avif	HEIF Amd 1, 6.6.2.4	as `tmap`
+361-tmap-p3.avif	ISO 21496-1, 5.3.4, B.2	the alternate image has the primaries of P3
+362-tmap-p3-in-base.avif	ISO 21496-1, 5.3.4, B.2	the alternate image has the primaries of P3
+363-tmap-of-pq.avif	ISO 21496-1, B.2	the base by PQ, and the alternate image in sRGB
+364-tmap-to-pq.avif	ISO 21496-1, B.2	the base, which is in sRGB
+365-tmap-of-a-grid.avif	HEIF Amd 1, 6.6.2.4	as `tmap`: the base is a grid of one
+366-tmap-in-a-grid.avif	HEIF Amd 1, 6.6.2.4	in whole: another item takes it as its input
+367-tmap-in-iden.avif	HEIF Amd 1, 6.6.2.4	in whole: another item takes it as its input
+368-tmap-base-irot.avif	HEIF 6.3, MIAF 7.3	turned, with the map as it lies
+369-tmap-both-irot.avif	HEIF 6.3, MIAF 7.3	both turned
+370-tmap-irot.avif	HEIF 6.3, MIAF 7.3	the whole turned
+371-tmap-map-shown.avif	HEIF Amd 1, 6.6.2.4	as `tmap`: the map isn't hidden
+372-tmap-alpha-of-base.avif	HEIF 6.9.1	the base's transparency
+373-tmap-alpha.avif	HEIF 6.9.1	the item's own transparency
+374-tmap-alpha-of-both.avif	HEIF 6.9.1	one transparency for both
+375-primaries-1.avif	H.273 8.1	other colors where the number counts
+376-primaries-4.avif	H.273 8.1	other colors where the number counts
+377-primaries-5.avif	H.273 8.1	other colors where the number counts
+378-primaries-6.avif	H.273 8.1	other colors where the number counts
+379-primaries-7.avif	H.273 8.1	other colors where the number counts
+380-primaries-8.avif	H.273 8.1	other colors where the number counts
+381-primaries-9.avif	H.273 8.1	other colors where the number counts
+382-primaries-10.avif	H.273 8.1	other colors where the number counts
+383-primaries-11.avif	H.273 8.1	other colors where the number counts
+384-primaries-12.avif	H.273 8.1	other colors where the number counts
+385-primaries-22.avif	H.273 8.1	other colors where the number counts
+386-primaries-23.avif	H.273 8.1	other colors where the number counts
+387-transfer-1.avif	H.273 8.2	another gray where the number counts
+388-transfer-4.avif	H.273 8.2	another gray where the number counts
+389-transfer-5.avif	H.273 8.2	another gray where the number counts
+390-transfer-6.avif	H.273 8.2	another gray where the number counts
+391-transfer-7.avif	H.273 8.2	another gray where the number counts
+392-transfer-8.avif	H.273 8.2	another gray where the number counts
+393-transfer-9.avif	H.273 8.2	another gray where the number counts
+394-transfer-10.avif	H.273 8.2	another gray where the number counts
+395-transfer-11.avif	H.273 8.2	another gray where the number counts
+396-transfer-12.avif	H.273 8.2	another gray where the number counts
+397-transfer-13.avif	H.273 8.2	another gray where the number counts
+398-transfer-14.avif	H.273 8.2	another gray where the number counts
+399-transfer-15.avif	H.273 8.2	another gray where the number counts
+400-transfer-16.avif	H.273 8.2	another gray where the number counts
+401-transfer-17.avif	H.273 8.2	another gray where the number counts
+402-transfer-18.avif	H.273 8.2	another gray where the number counts
+403-transfer-19.avif	H.273 8.2	another gray where the number counts
+404-matrix-0.avif	H.273 8.3	other colors where the number counts
+405-matrix-1.avif	H.273 8.3	other colors where the number counts
+406-matrix-2.avif	H.273 8.3	other colors where the number counts
+407-matrix-3.avif	H.273 8.3	other colors where the number counts
+408-matrix-4.avif	H.273 8.3	other colors where the number counts
+409-matrix-5.avif	H.273 8.3	other colors where the number counts
+410-matrix-6.avif	H.273 8.3	other colors where the number counts
+411-matrix-7.avif	H.273 8.3	other colors where the number counts
+412-matrix-8.avif	H.273 8.3	other colors where the number counts
+413-matrix-9.avif	H.273 8.3	other colors where the number counts
+414-matrix-10.avif	H.273 8.3	other colors where the number counts
+415-matrix-11.avif	H.273 8.3	other colors where the number counts
+416-matrix-12.avif	H.273 8.3	other colors where the number counts
+417-matrix-13.avif	H.273 8.3	other colors where the number counts
+418-matrix-14.avif	H.273 8.3	other colors where the number counts
+419-matrix-15.avif	H.273 8.3	other colors where the number counts
+420-matrix-16.avif	H.273 8.3	other colors where the number counts
+421-matrix-17.avif	H.273 8.3	other colors where the number counts
+422-matrix-18.avif	H.273 8.3	other colors where the number counts
+423-matrix-8-10.avif	H.273 8.3	other colors where the number counts, with 10 bits
+424-matrix-16-10.avif	H.273 8.3	other colors where the number counts, with 10 bits
+425-matrix-17-10.avif	H.273 8.3	other colors where the number counts, with 10 bits
+426-seq-dwell.avif	14496-12 8.6.6.3, HEIF 7.3	all three without times: the edit list stays with one
