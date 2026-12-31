@@ -1,0 +1,403 @@
+//! Whether the runs of a suite notice a change of the Lean that they ask (spec 004 FR13).
+//!
+//! Whoever makes the mutations of some Lean gives a list of them, each with a number, and a program that stands for the suite's runner. That program hears two variables, and answers as the runner does when it is told neither:
+//!
+//! - `LEAN_WEB_MUTATION=<number>`: it makes this one, from its start to its end.
+//! - `LEAN_WEB_REACHED=<file>`: it adds a line there with the number of each place that it comes to, once, before it answers. What it comes to while it starts, every run comes to.
+//!
+//! So a run is asked for the places that it comes to, once, in a program of its own; and then each mutation is asked the runs that come to its place, those that take least first, until one does not pass that passes without it.
+//! That is the only way in which one is noticed: Lean that does not type any more is no program, and what no run comes to was never tried.
+
+use std::collections::{BTreeMap, BinaryHeap};
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Mutex, PoisonError};
+use std::time::Duration;
+
+use anyhow::{Context as _, Result, ensure};
+use serde::{Deserialize, Serialize};
+
+use crate::drive::{Options, Runs, expected_to_pass};
+use crate::expectations::Key;
+use crate::judge::{Status, Verdict};
+use crate::runner::{Limits, Program, Worker};
+use crate::runs::Mode;
+
+/// What the program is told.
+pub const CHOSEN: &str = "LEAN_WEB_MUTATION";
+pub const REACHED: &str = "LEAN_WEB_REACHED";
+
+/// What spec 004 FR13 changes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Kind {
+    /// A step left out.
+    Step,
+    /// A condition turned around.
+    Condition,
+    /// Two operands or two arguments exchanged.
+    Exchange,
+    /// A constant replaced by its neighbor.
+    Neighbor,
+    /// `?` for `!` and the other way round.
+    Bang,
+    /// A return moved before the step before it.
+    Return,
+    /// A restriction taken out of a production.
+    Production,
+    /// The rule of an early error left out.
+    Early,
+}
+
+/// One single change of some Lean: a line of `places.jsonl`.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Mutation {
+    /// What the program is told to make it, from 1 on. Another build can give it another one.
+    pub number: u32,
+    /// The declaration or the algorithm that it is in, by its whole name.
+    pub declaration: String,
+    pub kind: Kind,
+    /// Which of the places of this kind there, from 1 on, in the order of the text. With the declaration and the kind it is its name, also when lines have moved.
+    pub at: u32,
+    pub was: String,
+    pub now: String,
+    pub file: String,
+    pub line: u32,
+    /// Why the Lean with it is no program.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub broken: Option<String>,
+}
+
+impl Mutation {
+    /// `Compression.Kraft.sum neighbor/2`.
+    pub fn name(&self) -> String {
+        let kind = serde_json::to_value(self.kind).ok().and_then(|kind| kind.as_str().map(str::to_string));
+        format!("{} {}/{}", self.declaration, kind.unwrap_or_default(), self.at)
+    }
+}
+
+/// What a suite makes of a mutation.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Fate {
+    pub number: u32,
+    /// How many of its runs come to the place, and how many of these were asked.
+    pub reach: usize,
+    pub asked: usize,
+    /// The run that passes without it and not with it, with how it ended.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub noticed: Option<Noticed>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Noticed {
+    pub run: String,
+    pub mode: Mode,
+    pub status: Status,
+    pub why: String,
+}
+
+impl Noticed {
+    fn by((run, mode): &Key, ended: Verdict) -> Noticed {
+        Noticed { run: run.clone(), mode: *mode, status: ended.status, why: ended.why }
+    }
+}
+
+/// How a suite went over some mutations.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Tried {
+    /// How many of its runs were asked of the program without a mutation, and how many of these pass there.
+    pub runs: usize,
+    pub passing: usize,
+    /// Those that do not pass there, though the suite expects them to: the program is not quite the same as the runner, and these can notice nothing.
+    pub unlike: Vec<Noticed>,
+    /// In the order of the mutations, without those that are no program.
+    pub fates: Vec<Fate>,
+}
+
+/// How often longer a run may take with a mutation than without, and how much more memory it may have, before it's taken for one that doesn't end; and what it gets beside that. A loop that goes on for ever is noticed so.
+const LONGER: u32 = 10;
+const LARGER: u64 = 4;
+const AT_LEAST: Limits = Limits { steps: 0, time: Duration::from_secs(1), memory: 256 };
+
+/// A run that passes without a mutation, with what it took.
+#[derive(Clone, Copy, Debug)]
+struct Passed {
+    time: Duration,
+    megabytes: u64,
+}
+
+/// The runs that come to a place: those that take least, each with how long, and how many there are.
+type Reaching = (BinaryHeap<(Duration, usize)>, usize);
+
+/// Try these mutations on the runs of a suite that its expectations say pass, each on at most so many of those that come to its place.
+pub fn try_all<S: Runs>(suite: &S, options: &Options, mutations: &[Mutation], most: usize) -> Result<Tried> {
+    let planned = expected_to_pass(suite, options)?;
+    let scratch = std::env::temp_dir().join(format!("lean-web-reached-{}", std::process::id()));
+    std::fs::create_dir_all(&scratch).with_context(|| format!("creating {}", scratch.display()))?;
+    let highest = mutations.iter().map(|own| own.number).max().unwrap_or(0);
+    // The runs that come to each place, those that take least; and how many there are of them.
+    let reached: Vec<Mutex<Reaching>> = (0..=highest).map(|_| Mutex::default()).collect();
+    let passed = in_order(options.jobs, planned.len(), &|i| -> Result<Result<Passed, Noticed>> {
+        let file = scratch.join(i.to_string());
+        let mut worker = Worker::new(told(&options.runner, REACHED, &file.to_string_lossy()), options.limits);
+        let ended = suite.run(&mut worker, &planned[i].1, &options.limits)?.verdict;
+        let took = worker.took();
+        let places = std::fs::read_to_string(&file).unwrap_or_default();
+        let _ = std::fs::remove_file(&file);
+        if ended.status != Status::Pass {
+            return Ok(Err(Noticed::by(&planned[i].0, ended)));
+        }
+        for number in places.lines().map(|line| line.trim().parse::<usize>()) {
+            let number =
+                number.with_context(|| format!("{} has a line that is no number", file.display()))?;
+            let Some(place) = reached.get(number) else { continue };
+            let (runs, count) = &mut *place.lock().unwrap_or_else(PoisonError::into_inner);
+            *count += 1;
+            runs.push((took.time, i));
+            if runs.len() > most {
+                runs.pop();
+            }
+        }
+        Ok(Ok(Passed { time: took.time, megabytes: took.megabytes.unwrap_or_default() }))
+    })?;
+    let _ = std::fs::remove_dir_all(&scratch);
+    let passing = passed.iter().flatten().count();
+    ensure!(
+        passing > 0 || planned.is_empty(),
+        "none of {} runs of {} passes with {}, though its expectations say so: that is another program",
+        planned.len(),
+        suite.name(),
+        options.runner.path.display()
+    );
+    let whole: Vec<&Mutation> = mutations.iter().filter(|own| own.broken.is_none()).collect();
+    let fates = in_order(options.jobs, whole.len(), &|i| {
+        let own = whole[i];
+        let (runs, reach) =
+            std::mem::take(&mut *reached[own.number as usize].lock().unwrap_or_else(PoisonError::into_inner));
+        let program = told(&options.runner, CHOSEN, &own.number.to_string());
+        let mut worker = Worker::new(program.clone(), options.limits);
+        let mut fate = Fate { number: own.number, reach, asked: 0, noticed: None };
+        for (_, run) in runs.into_sorted_vec() {
+            let (key, what) = &planned[run];
+            let limits = passed[run].as_ref().map_or(options.limits, |own| limits_of(*own, options.limits));
+            worker.limit(limits);
+            fate.asked += 1;
+            let mut ended = suite.run(&mut worker, what, &limits)?.verdict;
+            // An answer is what the program says. That there is none can have another reason, so that it has to come again.
+            if matches!(ended.status, Status::Crash | Status::Timeout) {
+                ended = suite.run(&mut Worker::new(program.clone(), limits), what, &limits)?.verdict;
+            }
+            if ended.status != Status::Pass {
+                fate.noticed = Some(Noticed::by(key, ended));
+                break;
+            }
+        }
+        Ok(fate)
+    })?;
+    let unlike = passed.into_iter().filter_map(Result::err).collect();
+    Ok(Tried { runs: planned.len(), passing, unlike, fates })
+}
+
+/// What a run gets with a mutation, by what it took without one.
+fn limits_of(passed: Passed, most: Limits) -> Limits {
+    Limits {
+        steps: most.steps,
+        time: (AT_LEAST.time + passed.time * LONGER).min(most.time),
+        memory: (AT_LEAST.memory + passed.megabytes * LARGER).min(most.memory),
+    }
+}
+
+/// The program with a variable set. `env` becomes the program, so that whoever looks at its memory looks at that.
+fn told(program: &Program, name: &str, value: &str) -> Program {
+    let words = [format!("{name}={value}"), program.path.to_string_lossy().into_owned()];
+    Program {
+        path: PathBuf::from("env"),
+        args: words.into_iter().chain(program.args.iter().cloned()).collect(),
+    }
+}
+
+/// What comes of each number below `count`, on so many threads, in their order.
+fn in_order<T: Send>(
+    jobs: usize,
+    count: usize,
+    each: &(dyn Fn(usize) -> Result<T> + Sync),
+) -> Result<Vec<T>> {
+    let next = AtomicUsize::new(0);
+    let mut found: BTreeMap<usize, T> = std::thread::scope(|scope| {
+        let work = || -> Result<Vec<(usize, T)>> {
+            let mut own = Vec::new();
+            loop {
+                let i = next.fetch_add(1, Ordering::Relaxed);
+                if i >= count {
+                    return Ok(own);
+                }
+                own.push((i, each(i)?));
+            }
+        };
+        let threads: Vec<_> = (0..jobs.clamp(1, count.max(1))).map(|_| scope.spawn(work)).collect();
+        let all = threads.into_iter().map(|thread| thread.join().expect("no thread panicked"));
+        all.collect::<Result<Vec<_>>>().map(|all| all.into_iter().flatten().collect())
+    })?;
+    Ok((0..count).filter_map(|i| found.remove(&i)).collect())
+}
+
+/// The mutations of a file, one on each line.
+pub fn read(file: &Path) -> Result<Vec<Mutation>> {
+    let text = std::fs::read_to_string(file).with_context(|| format!("reading {}", file.display()))?;
+    let of = |line: &str| serde_json::from_str(line).with_context(|| format!("{}: `{line}`", file.display()));
+    let all: Vec<Mutation> =
+        text.lines().filter(|line| !line.trim().is_empty()).map(of).collect::<Result<_>>()?;
+    let mut numbers: Vec<u32> = all.iter().map(|own| own.number).collect();
+    numbers.sort_unstable();
+    ensure!(
+        numbers.first() != Some(&0),
+        "{} has a mutation with the number 0, which is for none",
+        file.display()
+    );
+    let twice = numbers.windows(2).find(|two| two[0] == two[1]);
+    ensure!(
+        twice.is_none(),
+        "{} has two mutations with the number {}",
+        file.display(),
+        twice.map_or(0, |two| two[0])
+    );
+    Ok(all)
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::{Value, json};
+
+    use super::*;
+    use crate::budget::Occasion;
+    use crate::cases::{Case, Inputs, Suite};
+
+    struct Demo;
+
+    impl Suite for Demo {
+        fn name(&self) -> &str {
+            "demo"
+        }
+
+        fn cases(&self, _: &Inputs) -> Result<Vec<Case>> {
+            let ids = ["a/first/1", "a/first/2", "a/loop", "a/same", "a/unlike", "a/wrong"];
+            let case = |id: &str| Case { id: id.into(), request: json!({ "ask": id }), expected: json!(1) };
+            Ok(ids.map(case).into())
+        }
+
+        fn judge(&self, case: &Case, answer: &Value) -> Verdict {
+            if answer["is"] == case.expected { Verdict::pass() } else { Verdict::fail("another number") }
+        }
+    }
+
+    /// It has four places, and comes to the fourth in no run. With the second mutation it never ends, with the third it says the same.
+    const PROGRAM: &str = r#"#!/bin/sh
+while read -r line; do
+  case $line in *first*|*wrong*) place=1;; *loop*) place=2;; *) place=3;; esac
+  is=1
+  case $line in *unlike*) is=5;; esac
+  if [ -n "$LEAN_WEB_REACHED" ]; then echo $place >> "$LEAN_WEB_REACHED"; fi
+  if [ "$LEAN_WEB_MUTATION" = $place ]; then
+    case $place in 1) is=2;; 2) while true; do sleep 1; done;; esac
+  fi
+  echo "{\"is\":$is}"
+done
+"#;
+
+    fn mutation(number: u32, kind: Kind, broken: Option<&str>) -> Mutation {
+        Mutation {
+            number,
+            declaration: "Demo.f".into(),
+            kind,
+            at: number,
+            was: "1".into(),
+            now: "2".into(),
+            file: "lean/Demo.lean".into(),
+            line: 3,
+            broken: broken.map(str::to_string),
+        }
+    }
+
+    /// spec 004 FR13: a mutation is asked the runs that come to its place and pass without it, and is noticed by the first that doesn't pass: by a wrong answer, or by none in ten times the time. One that says the same survives, one that no
+    /// run comes to was never tried, and one that is no program isn't there at all. A run that is expected to fail is not asked, and one that the program answers otherwise without a mutation is named.
+    #[test]
+    fn runs_notice_mutations() {
+        use std::os::unix::fs::PermissionsExt as _;
+        let root = std::env::temp_dir().join(format!("lean-web-mutations-{}", std::process::id()));
+        std::fs::create_dir_all(root.join("expected")).unwrap();
+        std::fs::write(root.join("expected/latest.txt"), "run a\n\nfail: another number\n  a/wrong\n")
+            .unwrap();
+        let program = root.join("program");
+        std::fs::write(&program, PROGRAM).unwrap();
+        std::fs::set_permissions(&program, std::fs::Permissions::from_mode(0o755)).unwrap();
+        let options = Options {
+            expectations: root.join("expected"),
+            set: "latest".into(),
+            // Another test may have started a program while this file was open for writing, and then nobody can start it: a shell reads it.
+            runner: Program { path: "sh".into(), args: vec![program.to_string_lossy().into_owned()] },
+            slices: Vec::new(),
+            if_present: false,
+            last: false,
+            resume: false,
+            jobs: 4,
+            occasion: Occasion::Cycle,
+            landing_steps: u64::MAX,
+            limits: Limits { steps: 0, time: Duration::from_secs(60), memory: 1024 },
+            long: None,
+            named: None,
+            update: false,
+            log: root.join("log.jsonl"),
+            origin: String::new(),
+        };
+        let all = [
+            mutation(1, Kind::Neighbor, None),
+            mutation(2, Kind::Condition, None),
+            mutation(3, Kind::Exchange, None),
+            mutation(4, Kind::Step, None),
+            mutation(5, Kind::Bang, Some("it does not type")),
+        ];
+        let tried = crate::cases::with_suite(&Demo, &Inputs::default(), |suite| {
+            let tried = try_all(suite, &options, &all, 1)?;
+            // With more of the runs the answers are the same.
+            assert_eq!(try_all(suite, &options, &all, 100)?.fates[0].reach, 2);
+            Ok(tried)
+        });
+        let tried = tried.unwrap();
+        std::fs::remove_dir_all(&root).unwrap();
+        assert_eq!((tried.runs, tried.passing), (5, 4));
+        assert_eq!(tried.unlike.iter().map(|own| own.run.as_str()).collect::<Vec<_>>(), ["a/unlike"]);
+        let of =
+            |fate: &Fate| (fate.number, fate.reach, fate.asked, fate.noticed.as_ref().map(|own| own.status));
+        assert_eq!(
+            tried.fates.iter().map(of).collect::<Vec<_>>(),
+            [
+                (1, 2, 1, Some(Status::Fail)),
+                (2, 1, 1, Some(Status::Timeout)),
+                (3, 1, 1, None),
+                (4, 0, 0, None)
+            ]
+        );
+        assert_eq!(all[0].name(), "Demo.f neighbor/1");
+    }
+
+    /// spec 004 FR13: a file of mutations has each with a number of its own, and none with that of the program as it is.
+    #[test]
+    fn mutations_have_their_numbers() {
+        let file = std::env::temp_dir().join(format!("lean-web-places-{}", std::process::id()));
+        let of = |numbers: &[u32]| {
+            let lines = numbers
+                .iter()
+                .map(|number| serde_json::to_string(&mutation(*number, Kind::Early, None)).unwrap() + "\n");
+            std::fs::write(&file, lines.collect::<String>()).unwrap();
+            read(&file).map(|all| all.len()).map_err(|why| why.to_string())
+        };
+        assert_eq!(of(&[2, 1, 7]), Ok(3));
+        assert!(of(&[0, 1]).unwrap_err().contains("the number 0"));
+        assert!(of(&[1, 2, 1]).unwrap_err().contains("two mutations with the number 1"));
+        std::fs::remove_file(&file).unwrap();
+    }
+}

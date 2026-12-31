@@ -27,6 +27,7 @@ use crate::budget::Occasion;
 use crate::drive::{Ended, Options, Plan, Runs, Summary, drive, expected, whole};
 use crate::expectations::{Cause, is_in};
 use crate::judge::{Status, Verdict, without_answer};
+use crate::mutations;
 use crate::runner::{Limits, Outcome, Program, Worker, excerpt};
 use crate::runs::Mode;
 
@@ -158,7 +159,7 @@ impl Verdict {
 }
 
 /// A suite with its cases, sorted by their names.
-struct Loaded<'a> {
+pub(crate) struct Loaded<'a> {
     suite: &'a dyn Suite,
     /// The suite's name on the command line, with the sub-project's.
     name: String,
@@ -181,6 +182,16 @@ impl<'a> Loaded<'a> {
         }
         Ok(Loaded { suite, name, cases, left_out: suite.left_out(inputs)? })
     }
+}
+
+/// Do something with a suite of these inputs, as its program has it.
+#[cfg(test)]
+pub(crate) fn with_suite<T>(
+    suite: &dyn Suite,
+    inputs: &Inputs,
+    then: impl FnOnce(&Loaded<'_>) -> Result<T>,
+) -> Result<T> {
+    then(&Loaded::load(suite, suite.name().to_string(), inputs)?)
 }
 
 impl Runs for Loaded<'_> {
@@ -270,6 +281,7 @@ fn run(suites: &[&dyn Suite], arguments: impl Iterator<Item = String>) -> Result
     let mut summary_file = None;
     let mut is_counted = false;
     let mut whole_file = None;
+    let (mut mutations, mut tried_file, mut most) = (None, None, usize::MAX);
     let mut options = Options {
         expectations: PathBuf::new(),
         set: "latest".to_string(),
@@ -315,6 +327,10 @@ fn run(suites: &[&dyn Suite], arguments: impl Iterator<Item = String>) -> Result
             "--update" => options.update = true,
             "--expected" => is_counted = true,
             "--whole" => whole_file = Some(PathBuf::from(value()?)),
+            // Whether its runs notice these mutations, each asked at most so many: `mutations`.
+            "--mutations" => mutations = Some(PathBuf::from(value()?)),
+            "--tried" => tried_file = Some(PathBuf::from(value()?)),
+            "--most" => most = usize::try_from(number(value()?)?)?,
             _ if argument.starts_with("--") => bail!("no option {argument}"),
             _ => options.slices.push(argument),
         }
@@ -324,6 +340,13 @@ fn run(suites: &[&dyn Suite], arguments: impl Iterator<Item = String>) -> Result
         let whole = whole(&suite, &options.expectations, &options.set)?;
         std::fs::write(&file, serde_json::to_string(&whole)?)
             .with_context(|| format!("writing {}", file.display()))?;
+        return Ok(Summary::default());
+    }
+    if let Some(file) = mutations {
+        let tried = mutations::try_all(&suite, &options, &mutations::read(&file)?, most)?;
+        let to = tried_file.context("--mutations needs `--tried <file>`")?;
+        std::fs::write(&to, serde_json::to_string(&tried)?)
+            .with_context(|| format!("writing {}", to.display()))?;
         return Ok(Summary::default());
     }
     let summary = match is_counted {

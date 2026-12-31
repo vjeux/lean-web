@@ -235,6 +235,11 @@ impl Worker {
         worker
     }
 
+    /// Have what is asked from now on stop at these limits.
+    pub(crate) fn limit(&mut self, limits: Limits) {
+        self.limits = limits;
+    }
+
     /// What its requests took since somebody asked for it last.
     pub fn took(&mut self) -> Took {
         let mut took = std::mem::take(&mut self.took);

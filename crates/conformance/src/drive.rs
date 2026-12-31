@@ -172,6 +172,17 @@ pub fn expected<S: Runs>(suite: &S, expectations: &Path, set: &str) -> Result<Su
     Ok(Summary { counts, reasons: reasons(all), ..Summary::default() })
 }
 
+/// The runs that a suite's expectations say pass with the cycle's budget, of the slices that are asked for or of all that they have.
+pub(crate) fn expected_to_pass<S: Runs>(suite: &S, options: &Options) -> Result<Vec<(Key, S::Run)>> {
+    let file = options.expectations.join(format!("{}.txt", options.set));
+    let text = std::fs::read_to_string(&file).with_context(|| format!("reading {}", file.display()))?;
+    let expected = Expectations::read(&text).with_context(|| format!("reading {}", file.display()))?;
+    let Plan { mut runs, .. } = suite.plan(&slices(suite, options, &expected)?)?;
+    let is_passing = |cause: &Cause| cause.status == Status::Pass && cause.with == With::Cycle;
+    runs.retain(|(key, _)| expected.of(key).is_none_or(is_passing));
+    Ok(runs)
+}
+
 /// Every run that a suite has, whatever its expectations say of it, for who asks whether all of it passes (spec 006 FR16).
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]

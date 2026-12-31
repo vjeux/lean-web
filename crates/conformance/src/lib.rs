@@ -16,6 +16,7 @@ mod judge;
 mod log;
 pub mod long_runs;
 mod metadata;
+pub mod mutations;
 mod protocol;
 mod report;
 mod runner;
