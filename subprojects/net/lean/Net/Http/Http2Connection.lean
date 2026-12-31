@@ -87,9 +87,12 @@ structure Block where
   isDropped : Bool := false
 deriving DecidableEq, Repr
 
-/-- A connection as its client has it. -/
+/-- A connection as its client has it, or as its server has it (`Net.Http.Http2Server`). -/
 structure Connection where
   choices : Choices := {}
+  isServer : Bool := false
+  /-- The first 24 bytes of the client have come, for a server (RFC 9113, 3.4). -/
+  isGreeted : Bool := false
   /-- What the peer has acknowledged of our settings, and what it has not yet, the oldest first. "Upon receiving a SETTINGS
   frame with the ACK flag set, the sender of the altered settings can rely on the values from the oldest unacknowledged SETTINGS
   frame having been applied" (RFC 9113, 6.5.3). -/
@@ -113,7 +116,7 @@ structure Connection where
   /-- How many bytes are free again that the peer does not know of yet. -/
   owed : Nat := 0
   streams : List Stream := []
-  /-- The highest stream that we have opened, and the highest one that the peer has promised. -/
+  /-- The highest stream that the client has opened, and the highest one that the server has promised. -/
   lastOwn : Nat := 0
   lastPromised : Nat := 0
   /-- Streams that nobody has opened, for their numbers were passed over, and that have got a `RST_STREAM`. -/
@@ -128,6 +131,8 @@ structure Connection where
   /-- How many `SETTINGS` we have sent, and how many of them are acknowledged. -/
   settingsSent : Nat := 0
   settingsDone : Nat := 0
+  /-- The priorities that a client gave its streams in frames, the last one of each, also before it opened them (RFC 9218, 7). -/
+  priorities : List (Nat × Priority) := []
   /-- How many bytes still have to come of a frame that was refused by its first nine. -/
   skipped : Nat := 0
   isClosed : Bool := false
@@ -150,6 +155,8 @@ inductive Event where
   | failed (code : Nat)
   /-- The peer ends the connection; what is left of its streams goes on (RFC 9113, 6.8). -/
   | leaving (code : Nat)
+  /-- The client wants the response on this stream sooner or later than it said before (RFC 9218, 7.1). -/
+  | prioritized (id : Nat) (priority : Priority)
   /-- An answer to a `PING` of ours: "The PING frame allows a client to safely test whether a connection is still active without
   sending a request" (RFC 9113, 8.7). -/
   | pong (data : Bytes)
@@ -194,11 +201,13 @@ def Connection.active (own : Connection) (isOurs : Bool) : Nat :=
   (own.streams.filter fun stream => (stream.id % 2 == 1) == isOurs &&
     (stream.state matches .open | .halfClosedLocal | .halfClosedRemote)).length
 
-/-- The last stream of the peer that a `GOAWAY` names. It does not grow: "Endpoints MUST NOT increase the value they send in the
+/-- The last stream of the peer that a `GOAWAY` names: one that the server has promised, or for a server one that the client has opened.
+It does not grow: "Endpoints MUST NOT increase the value they send in the
 last stream identifier, since the peers might already have retried unprocessed requests on another connection" (RFC 9113,
 6.8). -/
 def Connection.lastTaken (own : Connection) : Nat :=
-  min own.lastPromised (own.ending.getD own.lastPromised)
+  let last := if own.isServer then own.lastOwn else own.lastPromised
+  min last (own.ending.getD last)
 
 /-- The end of the connection with an error of ours: a `GOAWAY` with "the stream identifier of the last stream that it
 successfully received from its peer" (RFC 9113, 5.4.1), and nothing behind it. "If a frame causes a connection error, that error
@@ -830,9 +839,10 @@ the days that a connection may last. How many are forgotten in a second is for w
 def Connection.calm (own : Connection) (count : Nat) : Connection :=
   { own with idle := own.idle - count }
 
-/-- Whether everything is done on a connection that ends. -/
+/-- Whether everything is done on a connection that ends. A server that has only said that the end comes still takes requests
+(`Connection.announceEnd`). -/
 def Connection.isDone (own : Connection) : Bool :=
-  own.isClosed || (own.goaway.isSome || own.ending.isSome) && own.streams.all (·.state = .closed)
+  own.isClosed || (own.goaway.isSome || own.ending.any (· < 2 ^ 31 - 1)) && own.streams.all (·.state = .closed)
 
 /-- The answer to settings of ours that does not come: "it MAY issue a connection error (Section 5.4.1) of type
 SETTINGS_TIMEOUT" (RFC 9113, 6.5.3). When that is, is a choice. -/

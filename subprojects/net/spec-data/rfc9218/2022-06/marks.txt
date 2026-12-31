@@ -110,7 +110,7 @@
   Clients can send SETTINGS_NO_RFC7540_PRIORITIES with a value of 1 to
 2.1/10 reader
   The SETTINGS frame precedes any HTTP/2 priority signal sent from clients,
-2.1/11 out what a server does is a choice
+2.1/11 Net.Http2.Server.priorityOf
   A server that receives SETTINGS_NO_RFC7540_PRIORITIES with a value of 1
 2.1/12 Net.Http2.Signals.of
   Servers can send SETTINGS_NO_RFC7540_PRIORITIES with a value of 1 to
@@ -168,7 +168,7 @@
   For both the Priority header field and the PRIORITY_UPDATE frame, the set
 4/12 Net.Http.Priority, Net.Http.Registry.priorityParameters
   This document defines the urgency (u) and incremental (i) priority
-4/13 out what a server does is a choice
+4/13 Net.Http2.Server.priorityOf
   When receiving an HTTP request that does not carry these priority
 4/14 reader
   An intermediary can combine signals from requests and responses that it
@@ -314,7 +314,7 @@
   Either case leads to a race condition where a server receives a
 7/14 reader
   To solve this condition, for the purposes of scheduling, the most
-7/15 out what a server does is a choice
+7/15 Net.Http2.Connection.takePriority, Net.Http2.Server.priorityOf
   Servers SHOULD buffer the most recently received PRIORITY_UPDATE frame
 7/16 reader
   Holding PRIORITY_UPDATE frames for each stream requires server resources,
@@ -350,19 +350,19 @@
   This is the same representation as the Priority header field value.
 7.1/15 Net.Http2.priorityUpdate?
   When the PRIORITY_UPDATE frame applies to a request stream, clients
-7.1/16 out what a server does is a choice
+7.1/16 Net.Http2.Connection.takePriority
   Servers can discard frames where the prioritized stream ID refers to a
 7.1/17 Net.Http2.Connection.prioritize, Net.Http2.Connection.next
   The number of streams that have been prioritized but remain in the "idle"
-7.1/18 out what a server does is a choice
+7.1/18 Net.Http2.Connection.takePriority
   Servers that receive such a PRIORITY_UPDATE MUST respond with a
 7.1/19 Net.Http2.priorityUpdate?
   When the PRIORITY_UPDATE frame applies to a push stream, clients SHOULD
-7.1/20 out what a server does is a choice
+7.1/20 Net.Http2.Connection.takePriority
   Servers can discard frames where the prioritized stream ID refers to a
 7.1/21 Net.Http2.priorityUpdate?
   Clients MUST NOT provide a prioritized stream ID that refers to a push
-7.1/22 out what a server does is a choice
+7.1/22 Net.Http2.Connection.takePriority
   Servers that receive a PRIORITY_UPDATE for a push stream in the "idle"
 7.1/23 Net.Http2.Connection.act
   If a PRIORITY_UPDATE frame is received with a prioritized stream ID of

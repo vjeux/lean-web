@@ -180,6 +180,8 @@
   Servers can identify these connections by the presence of the connection
 3.3/5 Net.Http2.isSpoken
   This only affects the establishment of HTTP/2 connections over cleartext
+3.3/6 Net.Http2.Server.start
+  Likewise, the server MUST send a connection preface (Section 3.4).
 3.3/7 reader
   Without additional information, prior support for HTTP/2 is not a strong
 3.3/8 reader
@@ -578,6 +580,8 @@
   Long-lived connections can result in an endpoint exhausting the available
 5.1.1/13 Net.Http2.Connection.canOpen
   A client that is unable to establish a new stream identifier can
+5.1.1/14 Net.Http2.Server.promise, Net.Http2.Server.leave
+  A server that is unable to establish a new stream identifier can send a
 5.1.2/1 Net.Http2.Settings, Net.Http2.Connection.canOpen
   A peer can limit the number of concurrently active streams using the
 5.1.2/2 Net.Http2.Settings, Net.Http2.Connection.canOpen
@@ -1160,6 +1164,8 @@
   The initial value is 4,096 octets.
 6.5.2/5 Net.Http2.Settings, Net.Http2.Settings.apply
   SETTINGS_ENABLE_PUSH (0x02): This setting can be used to enable or
+6.5.2/6 Net.Http2.Server.promise
+  A server MUST NOT send a PUSH_PROMISE frame if it receives this parameter
 6.5.2/7 Net.Http2.Connection.act
   A client that has both set this parameter to 0 and had it acknowledged
 6.5.2/8 Net.Http2.Settings, Net.Http2.Settings.apply
@@ -1170,6 +1176,10 @@
   For a server, this initial value has no effect, and is equivalent to the
 6.5.2/11 Net.Http2.Settings.apply
   Any value other than 0 or 1 MUST be treated as a connection error
+6.5.2/12 Net.Http2.Server.start, Net.Http2.Server.changeSettings
+  A server MUST NOT explicitly set this value to 1.
+6.5.2/13 Net.Http2.Server.start, Net.Http2.Server.changeSettings
+  A server MAY choose to omit this setting when it sends a SETTINGS frame,
 6.5.2/14 Net.Http2.Settings.apply
   A client MUST treat receipt of a SETTINGS frame with SETTINGS_ENABLE_PUSH
 6.5.2/15 Net.Http2.Settings, Net.Http2.Settings.apply
@@ -1286,6 +1296,8 @@
   Promised streams are not required to be used in the order they are
 6.6/28 reader
   The PUSH_PROMISE only reserves stream identifiers for later use.
+6.6/29 Net.Http2.Server.promise
+  PUSH_PROMISE MUST NOT be sent if the SETTINGS_ENABLE_PUSH setting of the
 6.6/30 Net.Http2.Connection.act
   An endpoint that has set this setting and has received acknowledgment
 6.6/31 Net.Http2.Connection.takePromise
@@ -1296,6 +1308,8 @@
   First, the inclusion of a field block (Section 4.3) potentially modifies
 6.6/34 Net.Http2.Connection.takePromise
   Second, PUSH_PROMISE also reserves a stream for later use, causing the
+6.6/35 Net.Http2.Server.promise
+  A sender MUST NOT send a PUSH_PROMISE on a stream unless that stream is
 6.6/36 reader
   Since PUSH_PROMISE reserves a stream, ignoring a PUSH_PROMISE frame
 6.6/37 Net.Http2.State.canSend, Net.Http2.State.receive
@@ -1426,8 +1440,12 @@
   A client that is unable to retry requests loses all requests that are in
 6.8/38 reader
   This is especially true for intermediaries that might not be serving
+6.8/39 Net.Http2.Server.announceEnd
+  A server that is attempting to gracefully shut down a connection SHOULD
 6.8/40 Net.Http2.Connection.leave
   This signals to the client that a shutdown is imminent and that
+6.8/41 Net.Http2.Server.leave
+  After allowing time for any in-flight stream creation (at least one
 6.8/42 reader
   This ensures that a connection can be cleanly shut down without losing
 6.8/43 Net.Http2.Connection.receive, Net.Http2.Connection.takePromise
@@ -1672,6 +1690,8 @@
   2. zero or more DATA frames containing the message content (see Section
 8.1/6 Net.Http2.Inbound, Net.Http2.Inbound.fields, Net.Http2.Inbound.data
   3. optionally, one HEADERS frame (followed by zero or more CONTINUATION
+8.1/7 Net.Http2.Server.respond
+  For a response only, a server MAY send any number of interim responses
 8.1/8 Net.Http2.Inbound, Net.Http2.Inbound.fields, Net.Http2.Inbound.data
   An interim response consists of a HEADERS frame (which might be followed
 8.1/9 Net.Http2.Inbound.fields
@@ -1704,6 +1724,10 @@
   A response stream starts with zero or more interim responses in HEADERS
 8.1/23 Net.Http2.Connection.request, Net.Http2.Connection.sendData, Net.Http2.Connection.endInbound
   An HTTP response is complete after the server sends -- or the client
+8.1/24 Net.Http2.Server.respond
+  A server can send a complete response prior to the client sending an
+8.1/25 Net.Http2.Server.abort
+  When this is true, a server MAY request that the client abort
 8.1/26 Net.Http2.Connection.takeReset
   Clients MUST NOT discard responses as a result of receiving such a
 8.1.1/1 Net.Http2.Malformed, Net.Http2.Connection.takeFields, Net.Http2.Connection.takeData
@@ -1720,6 +1744,8 @@
   Intermediaries that process HTTP requests or responses (i.e., any
 8.1.1/7 Net.Http2.Malformed, Net.Http2.Connection.takeFields, Net.Http2.Connection.takeData
   Malformed requests or responses that are detected MUST be treated as a
+8.1.1/8 Net.Http2.Connection.serve
+  For malformed requests, a server MAY send an HTTP response prior to
 8.1.1/9 Net.Http2.Malformed, Net.Http2.Connection.takeFields, Net.Http2.Connection.takeData
   Clients MUST NOT accept a malformed response.
 8.1.1/10 reader
@@ -1728,6 +1754,8 @@
   For instance, it might be possible to generate an informational or 404
 8.1.1/12 reader
   Similarly, intermediaries might forward incomplete messages before
+8.1.1/13 Net.Http2.Server.respond
+  A server MAY generate a final response before receiving an entire request
 8.1.1/14 reader
   These requirements are intended to protect against several types of
 8.2/1 reader
@@ -1760,6 +1788,8 @@
   A request or response that contains a field that violates any of these
 8.2.1/13 out what an intermediary does is outside of the browser
   In particular, an intermediary that does not process fields when
+8.2.1/14 Net.Http2.Connection.serve
+  When a request message violates one of these requirements, an
 8.2.1/15 reader
   | Note: Field values that are not valid according to the | definition of
 8.2.2/1 reader
@@ -1834,10 +1864,14 @@
   A proxy or gateway can translate requests for non-HTTP schemes, enabling
 8.3.1/8 Net.Http2.Head.of, Net.Http2.Head.fields
   * The ":authority" pseudo-header field conveys the authority portion
+8.3.1/9 Net.Http2.Head.site
+  The recipient of an HTTP/2 request MUST NOT use the Host header field to
 8.3.1/10 Net.Http2.Head.of, Net.Http2.Head.fields
   Clients that generate HTTP/2 requests directly MUST use the ":authority"
 8.3.1/11 Net.Http2.Head.of, Net.Http2.Head.fields
   Clients MUST NOT generate a request with a Host header field that differs
+8.3.1/12 Net.Http2.Head.isOneSite, Net.Http2.Inbound.asked
+  A server SHOULD treat a request as malformed if it contains a Host header
 8.3.1/13 reader
   The values of fields need to be normalized to compare them (see Section
 8.3.1/14 out what an intermediary does is outside of the browser
@@ -1916,6 +1950,8 @@
   Pushed responses that are not cacheable MUST NOT be stored by any HTTP
 8.4/17 Net.Http.canStore, Net.Http.storePushed
   They MAY be made available to the application separately.
+8.4/18 Net.Http2.Server.promise, Net.Http2.isGoodPromise
+  The server MUST include a value in the ":authority" pseudo-header field
 8.4/19 Net.Http2.isGoodPromise, Net.Http2.Connection.takePromise
   A client MUST treat a PUSH_PROMISE for which the server is not
 8.4/20 out what an intermediary does is outside of the browser
@@ -1926,6 +1962,10 @@
   Equally, the intermediary might choose to make additional pushes to the
 8.4/23 Net.Http2.State.receive
   A client cannot push.
+8.4/24 Net.Http2.Connection.serveFrame
+  Thus, servers MUST treat the receipt of a PUSH_PROMISE frame as a
+8.4/25 Net.Http2.Server.start, Net.Http2.Server.changeSettings
+  A server cannot set the SETTINGS_ENABLE_PUSH setting to a value other
 8.4.1/1 reader
   Server push is semantically equivalent to a server responding to a
 8.4.1/2 reader
@@ -1936,8 +1976,12 @@
   Promised requests are always associated with an explicit request from the
 8.4.1/5 reader
   The PUSH_PROMISE frames sent by the server are sent on that explicit
+8.4.1/6 Net.Http2.Server.promise
+  The PUSH_PROMISE frame also includes a promised stream identifier, chosen
 8.4.1/7 Net.Http2.Connection.takePromise
   The header fields in PUSH_PROMISE and any subsequent CONTINUATION frames
+8.4.1/8 Net.Http2.Server.promise, Net.Http2.isGoodPromise
+  The server MUST include a method in the ":method" pseudo-header field
 8.4.1/9 Net.Http2.Connection.takePromise
   If a client receives a PUSH_PROMISE that does not include a complete and
 8.4.1/10 out what a server does is a choice
@@ -1950,6 +1994,8 @@
   Similarly, if the server pushes resources referenced by the field block
 8.4.1/14 Net.Http2.State.canSend
   PUSH_PROMISE frames MUST NOT be sent by the client.
+8.4.1/15 Net.Http2.Server.promise
+  PUSH_PROMISE frames can be sent by the server on any client-initiated
 8.4.1/16 reader
   PUSH_PROMISE frames are interspersed with the frames that comprise a
 8.4.1/17 Net.Http2.Connection.takePromise
@@ -2048,6 +2094,10 @@
   Any request that was sent on the reset stream can be safely retried.
 8.7/8 Net.Http2.Connection.takeReset, Net.Http2.Event
   Requests that have not been processed have not failed; clients MAY
+8.7/9 Net.Http2.Server.abort, Net.Http2.Connection.takeRequest
+  A server MUST NOT indicate that a stream has not been processed unless it
+8.7/10 Net.Http2.Server.abort, Net.Http2.Connection.lastTaken
+  If frames that are on a stream are passed to the application layer for
 8.7/11 reader
   In addition to these mechanisms, the PING frame provides a way for a
 8.7/12 reader
@@ -2212,6 +2262,8 @@
   TLS 1.3 includes a number of features not available in earlier versions.
 9.2.3/2 reader
   This section discusses the use of these features.
+9.2.3/3 Net.Http2.TlsEvent.isAllowed
+  HTTP/2 servers MUST NOT send post-handshake TLS 1.3 CertificateRequest
 9.2.3/4 Net.Http2.TlsEvent.failure?
   HTTP/2 clients MUST treat a TLS post- handshake CertificateRequest
 9.2.3/5 Net.Http2.TlsEvent.failure?
@@ -2366,6 +2418,8 @@
   This setting is specific to a connection, so any request or response
 10.5.1/8 out what an intermediary does is outside of the browser
   An intermediary can attempt to avoid this problem by passing on values
+10.5.1/9 Net.Http2.Connection.serve
+  A server that receives a larger field block than it is willing to handle
 10.5.1/10 Net.Http2.Connection.takeFields, Net.Http2.listSize
   A client can discard responses that it cannot process.
 10.5.1/11 Net.Http2.Connection.takeFields, Net.Http2.listSize

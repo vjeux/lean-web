@@ -527,6 +527,44 @@ def Head.isValid (own : Head) (known : Http1.Knowledge := {}) (order : List Stri
   (Head.parse true (own.fields order)).isOk && isOnceEach known own.headers [] &&
     (isPlain || !isWeb || own.authority.any isHost && own.path.all fun path => path == "*".toUTF8 || isOriginForm path)
 
+/-- The authority that a request is for: "The recipient of an HTTP/2 request MUST NOT use the Host header field to determine the target
+URI if ":authority" is present" (RFC 9113, 8.3.1). -/
+def Head.site (own : Head) : Option Bytes :=
+  own.authority.orElse fun _ => own.headers.value? "host"
+
+/-- Whether `Host` names the same as `:authority`, where both are there: "A server SHOULD treat a request as malformed if it contains a
+Host header field that identifies an entity that differs from the entity in the ":authority" pseudo-header field. The values of
+fields need to be normalized to compare them" (RFC 9113, 8.3.1): the host in small letters and without escapes that nobody needs, and the
+port that the scheme has when none is there. A plain `CONNECT` has no scheme, and its `Host` can be without the port (see RFC 9112, 3.2.3). -/
+def Head.isOneSite (own : Head) : Bool :=
+  let text (n : Nat) : Bytes := (toString n).toUTF8
+  let normal (site : Bytes) : Option Bytes × Bytes × Option Bytes :=
+    let parts := Authority.parse site
+    let port := parts.port.map fun port => (decimal? port).elim port text
+    (parts.userinfo, lower ⟨(normalEscapes parts.host.toList).toArray⟩, port.orElse fun _ => (own.scheme.bind defaultPort).map text)
+  match own.authority, own.headers.value? "host" with
+  | some a, some b =>
+    let ((user, host, port), (otherUser, otherHost, otherPort)) := (normal a, normal b)
+    user == otherUser && host == otherHost && (port == otherPort || own.scheme.isNone && otherPort.isNone)
+  | _, _ => true
+
+/-- Where a tunnel leads that a client asks a server for. -/
+inductive Tunnel where
+  /-- To a host and its port (RFC 9113, 8.5). -/
+  | host (authority : Bytes)
+  /-- To a service of a protocol: "Upon receiving a CONNECT request bearing the :protocol pseudo-header field, the server establishes a
+  tunnel to another service of the protocol type indicated by the pseudo-header field" (RFC 8441, 4). -/
+  | service (protocol : Bytes)
+deriving DecidableEq, Repr
+
+/-- The tunnel that a request asks for. With a `:protocol` it is never one to its host: "the server MUST NOT create a tunnel to the host
+indicated by the :authority as it would with a CONNECT method request that was not modified by this extension" (RFC 8441, 4). -/
+def Head.tunnel? (own : Head) : Option Tunnel :=
+  if own.method != "CONNECT".toUTF8 then none
+  else match own.protocol with
+    | some protocol => some (.service protocol)
+    | none => own.authority.map .host
+
 /-- The trailers that are sent for these: fields as they may be sent, without a pseudo-header field (RFC 9113, 8.1), by the same
 rules as others (RFC 9113, 8.2.1), each once in the whole message if it is no list, whose fields have the names `said`, and only
 those that are known to be trailers: "A sender MUST NOT generate a trailer field unless the sender knows the corresponding
@@ -570,6 +608,19 @@ def readResponse (isStrict : Bool) (all : Fields) : Except Malformed (Nat × Fie
   if status = 101 || status < 100 then throw .pseudo
   return (status, headers)
 
+/-- The list of fields that a response is, as a server sends it: `:status` before all others (RFC 9113, 8.3.2), and those that may be
+sent (`sentFields`). `none` when a client would call it malformed, when a field stands there twice that is no list, or when it says how
+long its content is where that must not be: "A server MUST NOT send a Content-Length header field in any response with a status code of
+1xx (Informational) or 204 (No Content)", or "in any 2xx (Successful) response to a CONNECT request" (RFC 9110, 8.6). "All valid status
+codes are within the range of 100 to 599, inclusive" (RFC 9110, 15), and `Set-Cookie` can have several lines (see RFC 9110, 5.3). `method`
+is that of the request. -/
+def responseFields? (known : Http1.Knowledge) (method : Bytes) (status : Nat) (headers : Fields) : Option Fields := do
+  let headers := sentFields false headers
+  let all := { name := ":status".toUTF8, value := (toString status).toUTF8 } :: headers
+  guard (status ≤ 599 && (readResponse true all).isOk && isOnceEach { known with lists := "Set-Cookie" :: known.lists } headers [])
+  guard (!(isInterim status || status = 204 || Http.isTunnel method status) || !headers.has "content-length")
+  return all
+
 /-- The trailers of a response: "Trailers MUST NOT include pseudo-header fields (Section 8.3). An endpoint that receives
 pseudo-header fields in trailers MUST treat the request or response as malformed" (RFC 9113, 8.1). -/
 def readTrailers (isStrict : Bool) (all : Fields) : Except Malformed Fields :=
@@ -577,11 +628,18 @@ def readTrailers (isStrict : Bool) (all : Fields) : Except Malformed Fields :=
 
 /-- What has come of a message on a stream (RFC 9113, 8.1): "one HEADERS frame (followed by zero or more CONTINUATION frames)
 containing the header section", with interim responses before it, "zero or more DATA frames containing the message content", and
-"optionally, one HEADERS frame […] containing the trailer section". -/
+"optionally, one HEADERS frame […] containing the trailer section". A request that comes to a server is the same without an interim
+one. -/
 structure Inbound where
   /-- The method of the request, which says whether the response has content. -/
   method : Bytes
-  /-- The status code of the final response, when it has come. -/
+  /-- It is a request, which comes to a server. -/
+  isRequest : Bool := false
+  /-- Its head has come, when it is a request. -/
+  isBegun : Bool := false
+  /-- The server takes an extended `CONNECT` (RFC 8441, 3). -/
+  takesProtocols : Bool := false
+  /-- The status code of the final response, when it has come, or when the server has sent it. -/
   status : Option Nat := none
   /-- How long the content has to be, by its own field. -/
   length : Option Nat := none
@@ -592,6 +650,7 @@ deriving DecidableEq, Repr, Inhabited
 
 /-- What a step of a message is for whoever asked. -/
 inductive Part where
+  | request (head : Head)
   | interim (status : Nat) (headers : Fields)
   | final (status : Nat) (headers : Fields)
   | content (bytes : Bytes)
@@ -603,12 +662,28 @@ stream to a remote host, rather than converting the entire connection to a tunne
 def Inbound.isTunnel (own : Inbound) : Bool :=
   own.status.any (Http.isTunnel own.method)
 
+/-- With a list of fields of a request, for a server: its head, and then trailers, which end it. A length that says nothing makes it
+malformed (RFC 9113, 8.1.1), and so do a `Host` that names another one than `:authority` (`Head.isOneSite`) and a `:protocol` that the
+server has not said it takes, for nobody else knows that name (RFC 8441, 3 and 4). What follows a `CONNECT` is for its tunnel, so that no
+length counts there and no trailers come. -/
+def Inbound.asked (isStrict : Bool) (own : Inbound) (all : Fields) (isEnd : Bool) : Except Malformed (Inbound × Part) := do
+  if own.isBegun then
+    if own.method == "CONNECT".toUTF8 || own.hasTrailers || !isEnd then throw .frame
+    let (_, trailers) ← splitFields [] true isStrict all
+    return ({ own with hasTrailers := true }, .trailers trailers)
+  let head ← Head.parse isStrict all
+  if !head.isOneSite || head.protocol.isSome && !own.takesProtocols then throw .pseudo
+  let some length := contentLength false head.headers | throw .length
+  return ({ own with method := head.method, isBegun := true, length := if head.method == "CONNECT".toUTF8 then none else length },
+    .request head)
+
 /-- With a list of fields. "A HEADERS frame with the END_STREAM flag set that carries an informational status code is
 malformed", and so is a "HEADERS frame without the END_STREAM flag set after receiving […] a final (non-informational) status
 code" (RFC 9113, 8.1). On a tunnel there are no more fields: "Frame types other than DATA or stream management frames
 (RST_STREAM, WINDOW_UPDATE, and PRIORITY) MUST NOT be sent on a connected stream and MUST be treated as a stream error" (RFC
 9113, 8.5). -/
 def Inbound.fields (isStrict : Bool) (own : Inbound) (all : Fields) (isEnd : Bool) : Except Malformed (Inbound × Part) := do
+  if own.isRequest then return ← own.asked isStrict all isEnd
   if own.status.isSome then
     if own.isTunnel || own.hasTrailers || !isEnd then throw .frame
     return ({ own with hasTrailers := true }, .trailers (← readTrailers isStrict all))
@@ -620,10 +695,13 @@ def Inbound.fields (isStrict : Bool) (own : Inbound) (all : Fields) (isEnd : Boo
   return ({ own with status := some status, length := if hasContent own.method status then length else none },
     .final status headers)
 
-/-- With data: they cannot come before the head of the final response. -/
+/-- With data: they cannot come before the head of the request or of the final response. -/
 def Inbound.data (own : Inbound) (bytes : Bytes) : Except Malformed (Inbound × Part) := do
-  let some status := own.status | throw .frame
-  if !Http.isTunnel own.method status && !hasContent own.method status && bytes.size != 0 then throw .frame
+  if own.isRequest then
+    if !own.isBegun then throw .frame
+  else
+    let some status := own.status | throw .frame
+    if !Http.isTunnel own.method status && !hasContent own.method status && bytes.size != 0 then throw .frame
   let received := own.received + bytes.size
   if own.length.any (· < received) then throw .length
   return ({ own with received }, .content bytes)
@@ -632,7 +710,7 @@ def Inbound.data (own : Inbound) (bytes : Bytes) : Except Malformed (Inbound × 
 not equal the sum of the DATA frame payload lengths that form the content, unless the message is defined as having no content"
 (RFC 9113, 8.1.1). And its head has to be there. -/
 def Inbound.canEnd (own : Inbound) : Bool :=
-  own.status.isSome && own.length.all (· = own.received)
+  (if own.isRequest then own.isBegun else own.status.isSome) && own.length.all (· = own.received)
 
 /-! ## Pushed requests -/
 
@@ -708,6 +786,12 @@ inductive TlsEvent where
   /-- Another message of TLS 1.3 behind the handshake. -/
   | other
 deriving DecidableEq, Repr
+
+/-- Whether one end of HTTP/2 may do that once the preface is sent. No renegotiation (RFC 9113, 9.2.1), and "HTTP/2 servers MUST NOT
+send post-handshake TLS 1.3 CertificateRequest messages" (RFC 9113, 9.2.3). -/
+def TlsEvent.isAllowed : TlsEvent → Bool
+  | .renegotiation | .certificateRequest => false
+  | .other => true
 
 /-- What that means: "An endpoint MUST treat a TLS renegotiation as a connection error (Section 5.4.1) of type PROTOCOL_ERROR"
 (RFC 9113, 9.2.1), once the preface is sent; "HTTP/2 clients MUST treat a TLS post-handshake CertificateRequest message as a

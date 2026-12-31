@@ -58,6 +58,10 @@
   o On requests that contain the :protocol pseudo-header field, the :scheme
 4/6 Net.Http2.Head.of, Net.Http2.Head.parse
   o On requests bearing the :protocol pseudo-header field, the :authority
+4/7 Net.Http2.Head.tunnel?
+  In particular, the server MUST NOT create a tunnel to the host indicated
+4/8 Net.Http2.Head.tunnel?, Net.Http2.Tunnel
+  Upon receiving a CONNECT request bearing the :protocol pseudo-header
 4/9 out what a server does is a choice
   This service may or may not be co-located with the server.
 5/1 Net.Http2.webSocket

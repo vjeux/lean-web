@@ -2,7 +2,7 @@
 
 The network below Fetch: the bytes that a browser sends, and how it reads what comes back. HTTP/1.1, 2 and 3, QUIC, TLS, DNS, WebSocket, the transports of WebRTC, and cookies.
 
-**What is here so far:** the messages of TLS and DTLS, 1.2 and 1.3, with those of the RFCs that add to them, Encrypted Client Hello and Certificate Transparency among them; and the packets and frames of QUIC, HTTP/2 and HTTP/3, with the streams and capsules of WebTransport; and the packets of SCTP that carry the data channels of WebRTC. The grammars of what is written as text: the fields of HTTP, addresses, the description of a session for WebRTC. And all of HTTP but version 3, as a client has it: requests and responses, HTTP/1.1, HTTP/2 with HPACK, structured fields, and the cache; and what a server of HTTP/1.1 reads. And a client of TLS, 1.3 and 1.2, with its records. And of the DNS the names, with the order in which a client asks the servers of a service. All of it is made from the RFCs' own definitions when you build. Nothing connects to anything yet.
+**What is here so far:** the messages of TLS and DTLS, 1.2 and 1.3, with those of the RFCs that add to them, Encrypted Client Hello and Certificate Transparency among them; and the packets and frames of QUIC, HTTP/2 and HTTP/3, with the streams and capsules of WebTransport; and the packets of SCTP that carry the data channels of WebRTC. The grammars of what is written as text: the fields of HTTP, addresses, the description of a session for WebRTC. And all of HTTP but version 3, as a client has it: requests and responses, HTTP/1.1, HTTP/2 with HPACK, structured fields, and the cache; and what a server of HTTP/1.1 reads, and a server of HTTP/2. And a client of TLS, 1.3 and 1.2, with its records. And of the DNS the names, with the order in which a client asks the servers of a service. All of it is made from the RFCs' own definitions when you build. Nothing connects to anything yet.
 
 This is a sub-project of lean-web: it uses nothing of JavaScript, and everything of it is in this folder ([spec 060](../../specs/060-sub-projects/spec.md)).
 
@@ -237,6 +237,35 @@ What can be wrong is an `Error`, and `Error.status` is what a server answers to 
 | `coding`, `unknownCoding` | codings that do not say where the content ends; or one that nobody knows | 400, 501 |
 | `chunk`, `extension`, `chunkEnd` | the size of a chunk; what stands behind that, or too much of it in one request (`mostExtensions`); the end of a chunk | 400 |
 | `late`, `cut` | bytes behind the last response of a connection, where a server only passes over those behind the last request; the end of the connection in the middle of a message | 400 |
+
+**A server of HTTP/2** is `Net.Http2.Server`. `received` takes the bytes of a client and gives the server behind them, the frames that have to go out at once, and what the client said: a request comes as `Part.request`, with its content and its trailers behind it. `respond`, `sendData` and `sendTrailers` answer it, `promise` pushes, and `announceEnd` and `leave` end the connection. A request that is wrong gets its 400 or 431 by itself, and you never see it. How the fields are written is up to you, as in a client:
+
+```lean
+import Net.Http.Http2Server
+open Net Net.Http Net.Http2
+
+/-- What a client sends first, and a request for `/a` on stream 1. -/
+def fromClient : Option Bytes := do
+  let (own, first) ← Connection.start {} []
+  let head ← Head.of "GET".toUTF8 (Uri.parse "https://example.org/a".toUTF8) false []
+  let picked := head.fields.map fun one => .literal .without (.literal { bytes := one.name }) { bytes := one.value }
+  let (_, _, frames) ← own.request head false picked
+  return first ++ (← writeFrames frames)
+
+/-- What the server gets to know, and whether the stream is over behind its answer, a 204. -/
+def answered : Option (List String × Bool) := do
+  let (server, _) ← Server.start {} Server.settings
+  let ((server, _, events), _) := server.received (← fromClient)
+  let asked := events.filterMap fun
+    | .part id (.request head) => some s!"{id}: {String.fromUTF8! head.method} {String.fromUTF8! (head.path.getD .empty)}"
+    | _ => none
+  -- `:status: 204` stands at 9 in the table that everybody has
+  let (server, _) ← server.respond 1 204 [] true [.indexed 9]
+  return (asked, (server.own.stream? 1).any (·.state = .closed))
+
+#eval answered
+-- some (["1: GET /a"], true)
+```
 
 **A connection of TLS 1.3** is a value too. It gives the bytes to send, and takes those that came, together with what somebody found out about the server's certificates. Every random byte comes from you:
 

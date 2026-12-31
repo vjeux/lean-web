@@ -1,5 +1,5 @@
 import Net.Http.Http1Messages
-import Net.Http.Http2Connection
+import Net.Http.Http2Server
 import Net.Profile.Node
 import Net.Run.Read
 import Net.Run.Values
@@ -7,8 +7,8 @@ import Net.Run.Values
 /-!
 # Connections of HTTP/1.1 and HTTP/2, asked line by line
 
-It is the client's end of a connection, and whoever asks carries its bytes. `ask` is one of these, with bytes in hexadecimal
-digits:
+It is one end of a connection, the client's where nothing else is said, and whoever asks carries its bytes. `ask` is one of these, with
+bytes in hexadecimal digits:
 
 - `http1` begins a connection of HTTP/1.1. `reader` has what it does with bytes that are no HTTP, by the names of
   `Net.Http1.Reader`, and `leeway` what else the texts leave open, by those of `Net.Http1.Leeway`; or `profile` is `node`, which
@@ -22,7 +22,11 @@ digits:
   `closes` says that the server ends the connection behind its answer, `again` that another protocol was none,
   and `finish` that the connection has ended.
 - `http2` begins one of HTTP/2 with its `settings`, `[<number>, <value>]`, or those that go with the choices, and with
-  `choices` and `leeway`, by the names of `Net.Http2.Choices` and `Net.Http2.Leeway`, or with the `profile` `node`.
+  `choices` and `leeway`, by the names of `Net.Http2.Choices` and `Net.Http2.Leeway`, or with the `profile` `node`. With `isServer` it is
+  the server's end (`Net.Http2.Server`), with `choices` and with `serving`, by the names of `Net.Http2.Serving`. There a request comes with the `tunnel` that it asks for, its `site`, which is the
+  authority that it is for, and how soon the client wants the response, in `priorities`. `respond` answers on a `stream` with `status` and
+  `fields`, and `isEnd` when nothing follows; `promise` makes a request `on` the stream of another one, for one of the `hosts`; and `announce`
+  says that the end comes, which `leave` is.
 - `request` sends one: `method`, `uri` and `fields`; then its `content`, or `parts` of it with `trailers`, in HTTP/1.1, whose
   `habit` says how it wants its connections, and `isProxied` that it goes to a proxy. In HTTP/2 `hasContent` says that more
   comes, `protocol` is that of an extended CONNECT, `isWebSocket` that this is one, `indexing` and `huffman` say how its fields
@@ -49,6 +53,7 @@ inductive Http where
   | one (own : Http1.Connection) (pipelines : Bool)
   /-- With the bytes that are no whole frame. -/
   | two (own : Http2.Stack) (bytes : Bytes)
+  | server (own : Http2.Server) (bytes : Bytes)
   | messages (own : Http1.Parser)
 
 /-- What comes back for a request. -/
@@ -295,7 +300,13 @@ def headOf2 (own : Http2.Head) : Json :=
     ("authority", ofOption .ofBytes own.authority),
     ("path", ofOption .ofBytes own.path), ("protocol", ofOption .ofBytes own.protocol), ("fields", ofFields own.headers)]
 
+def tunnelOf : Http2.Tunnel → Json
+  | .host authority => .obj [("host", .ofBytes authority)]
+  | .service protocol => .obj [("service", .ofBytes protocol)]
+
 def eventOf2 : Http2.Event → Json
+  | .part id (.request head) => event "request" [("stream", ofNat id), ("request", headOf2 head),
+      ("tunnel", ofOption tunnelOf head.tunnel?), ("site", ofOption .ofBytes head.site)]
   | .part id (.interim status headers) => event "interim" [("stream", ofNat id), ("status", ofNat status),
       ("fields", ofFields headers)]
   | .part id (.final status headers) => event "response" [("stream", ofNat id), ("status", ofNat status),
@@ -307,18 +318,23 @@ def eventOf2 : Http2.Event → Json
   | .promised id on request => event "promised" [("stream", ofNat id), ("on", ofNat on), ("request", headOf2 request)]
   | .failed code => event "failed" [("code", ofNat code)]
   | .leaving code => event "leaving" [("code", ofNat code)]
+  | .prioritized id priority => event "prioritized" [("stream", ofNat id), ("priority", .ofBytes priority.write)]
   | .pong data => event "pong" [("bytes", .ofHex data)]
   | .room => event "room"
   | .unread id size => event "unread" [("stream", ofOption ofNat id), ("size", ofNat size)]
 
-def answer2 (stack : Http2.Stack) (rest : Bytes) (frames : List Http2.Frame) (events : List Http2.Event)
-    (first : Bytes := .empty) (more : List (String × Json) := []) : Json × Option Http :=
-  let own := stack.own
+/-- What goes out behind a step, what whoever asked gets to know, and what the connection is at. -/
+def said2 (own : Http2.Connection) (frames : List Http2.Frame) (events : List Http2.Event) (first : Bytes)
+    (more : List (String × Json)) : Json :=
   let out := first ++ (Http2.writeFrames frames).getD .empty
   -- What a stream is at, by its number.
   let streams := own.streams.map fun one => Json.arr [ofNat one.id, named one.state, ofNat (own.room one.id)]
-  (said out (events.map eventOf2) ([("isClosed", .bool own.isClosed), ("isDone", .bool own.isDone), ("next", ofNat own.next),
-    ("streams", .arr streams)] ++ more), some (.two stack rest))
+  said out (events.map eventOf2) ([("isClosed", .bool own.isClosed), ("isDone", .bool own.isDone), ("next", ofNat own.next),
+    ("streams", .arr streams)] ++ more)
+
+def answer2 (stack : Http2.Stack) (rest : Bytes) (frames : List Http2.Frame) (events : List Http2.Event)
+    (first : Bytes := .empty) (more : List (String × Json) := []) : Json × Option Http :=
+  (said2 stack.own frames events first more, some (.two stack rest))
 
 def priority? (r : Json) : Except String (Option (Bool × Nat × Nat)) :=
   r.getD "priority" (fun
@@ -404,6 +420,67 @@ def ask2 (r : Json) (stack : Http2.Stack) (rest : Bytes) (ask : String) : Except
   | "end" => let (after, events) := own.ended; return answer2 { stack with own := after } .empty [] events
   | other => throw s!"HTTP/2 has no `{other}`"
 
+/-- What a server of HTTP/2 does where the texts leave it open. -/
+def serving2 (r : Json) : Except String Http2.Serving := do
+  let own : Http2.Serving := {}
+  let r ← r.getD "serving" some (.obj [])
+  r.only ["answersFaults", "letsRetry", "endsForPriorities"]
+  return {
+    answersFaults := ← flag r "answersFaults" own.answersFaults, letsRetry := ← flag r "letsRetry" own.letsRetry
+    endsForPriorities := ← flag r "endsForPriorities" own.endsForPriorities }
+
+/-- What a server of HTTP/2 does. What both ends do has the same names. -/
+def askServer (r : Json) (server : Http2.Server) (rest : Bytes) (ask : String) : Except String (Json × Option Http) := do
+  let id := r.getD "stream" Json.nat? 0
+  let answer (after : Http2.Server) (rest : Bytes) (frames : List Http2.Frame) (events : List Http2.Event := [])
+      (more : List (String × Json) := []) : Json × Option Http :=
+    (said2 after.own frames events .empty more, some (.server after rest))
+  let sent (after : Option (Http2.Server × List Http2.Frame)) (more : List (String × Json) := []) : Json × Option Http := match after with
+    | some (after, frames) => answer after rest frames [] more
+    | none => (refused "notNow", some (.server server rest))
+  match ask with
+  | "receive" =>
+    let ((after, frames, events), rest) := server.received (rest ++ (← r.get "bytes" Json.hex?))
+    let priorities := events.filterMap fun
+      | .part id (.request head) => some (.arr [ofNat id, .ofBytes (after.priorityOf id head).write])
+      | _ => none
+    return answer after rest frames events [("priorities", .arr priorities)]
+  | "respond" =>
+    let status ← nat r "status"
+    let headers ← fields r
+    let known ← knowledge r
+    let method := ((server.own.stream? (← id)).map (·.inbound.method)).getD .empty
+    let written := (Http2.responseFields? known method status headers).getD []
+    return sent (server.respond (← id) status headers (← flag r "isEnd") (← picked r server.own written) known)
+  | "data" => return sent (server.sendData (← id) ((← bytes? r "content").getD .empty) (← flag r "isEnd") (← nat? r "padding"))
+  | "trailers" =>
+    let known ← knowledge r
+    let fields ← fields r
+    let written := ((server.own.stream? (← id)).bind fun stream => Http2.trailers? known stream.said fields).getD []
+    return sent (server.sendTrailers (← id) known fields (← picked r server.own written))
+  | "promise" =>
+    let known ← knowledge r
+    let request := Http2.Head.of (← bytes r "method") (← uri r "uri") false (← fields r)
+    let picked ← picked r server.own (request.elim [] fun request => Http2.splitCookies request.fields)
+    let on ← nat r "on"
+    let isAuthoritative ← authority r
+    let made := request.bind fun request => server.promise isAuthoritative on request picked known
+    return sent (made.map fun (after, _, frames) => (after, frames)) [("stream", ofOption ofNat (made.map (·.2.1)))]
+  | "room" => return sent (server.giveRoom (← nat? r "stream") (← nat r "size"))
+  | "cancel" => return sent (server.abort (← id) ((← nat? r "code").getD Http2.ErrorCode.CANCEL))
+  | "closeTunnel" => return sent (server.closeTunnel (← id))
+  | "breakTunnel" => return sent (server.breakTunnel (← id) (← flag r "isWebSocket"))
+  | "ping" => match server.ping (← r.get "bytes" Json.hex?) with
+    | some frame => return answer server rest [frame]
+    | none => return sent none
+  | "settings" => return sent (server.changeSettings (← settings r))
+  | "announce" => return sent server.announceEnd
+  | "leave" => return sent (some server.leave)
+  | "calm" => return sent (some (server.calm (← nat r "size"), []))
+  | "timeout" => let (after, frames, events) := server.settingsTimeout; return answer after rest frames events
+  | "end" => let (after, events) := server.ended; return answer after .empty [] events
+  | other => throw s!"a server of HTTP/2 has no `{other}`"
+
 /-! ## Both -/
 
 /-- The answer to a request, and the connection behind it. `none` when it is for no connection. -/
@@ -432,12 +509,20 @@ def askHttp (own : Option Http) (r : Json) : Except String (Option (Json × Opti
       | "" => pure (← choices r, ({ toLeeway := ← leeway2 r } : Http2.Departures))
       | "node" => pure (Node.choices, Node.departures2)
       | other => throw s!"no profile `{other}`"
+    if ← flag r "isServer" then
+      -- What a stack does otherwise is known of clients alone.
+      if (r.field? "leeway").isSome || (r.field? "profile").isSome then throw "a server of HTTP/2 has no `leeway` and no `profile`"
+      let settings ← if (r.field? "settings").isNone then pure Http2.Server.settings else settings r
+      match Http2.Server.start choices settings (← serving2 r) with
+      | some (server, first) => return some (said2 server.own [] [] first [], some (.server server .empty))
+      | none => return some (refused "noSettings", none)
     let settings ← if (r.field? "settings").isNone then pure choices.settings else settings r
     match Http2.Connection.start choices settings with
     | some (own, first) => return some (answer2 { own, departs } .empty [] [] first)
     | none => return some (refused "noSettings", none)
   | ask, some (.one own pipelines) => some <$> ask1 r own pipelines ask
   | ask, some (.two stack rest) => some <$> ask2 r stack rest ask
+  | ask, some (.server server rest) => some <$> askServer r server rest ask
   | ask, some (.messages own) => some <$> askMessages r own ask
   | _, none => return none
 

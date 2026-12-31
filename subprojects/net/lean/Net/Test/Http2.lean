@@ -77,6 +77,7 @@ def cookies_of_rfc9113 : Bool :=
 
 /-- What the events on a stream say, in short. -/
 def short : Event → String
+  | .part _ (.request head) => s!"{String.fromUTF8! head.method} {String.fromUTF8! (head.path.getD .empty)}"
   | .part _ (.interim status fields) => s!"{status} {fields.length}"
   | .part _ (.final status fields) => s!"{status} {", ".intercalate (fields.map fun own => String.fromUTF8! own.name)}"
   | .part _ (.content bytes) => s!"content {bytes.size}"
@@ -86,6 +87,7 @@ def short : Event → String
   | .promised id on head => s!"promised {id} on {on} {String.fromUTF8! (head.path.getD .empty)}"
   | .failed code => s!"failed {code}"
   | .leaving code => s!"leaving {code}"
+  | .prioritized id priority => s!"prioritized {id} {String.fromUTF8! priority.write}"
   | .pong _ => "pong"
   | .room => "room"
   | .unread _ size => s!"unread {size}"

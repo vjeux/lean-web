@@ -177,6 +177,7 @@ def ofTls : List (String × (Json → Answer)) := [
       ("isSpoken", .bool (Http2.isSpoken (← flag r "isSecure" true) (← bytes? r "protocol") (← flag r "isKnown"))),
       ("mayCompress", .bool (Http2.mayCompress (← flag r "isSecure" true) (← flag r "hasSecrets") (← flag r "hasForeign")
         (← flag r "isSourceKnown") (← flag r "hasOwnDictionaries"))),
-      ("failure", ofOption named (event.bind (·.failure? (← flag r "hasBegun" true))))])]
+      ("failure", ofOption named (event.bind (·.failure? (← flag r "hasBegun" true)))),
+      ("isAllowed", ofOption .bool (event.map (·.isAllowed)))])]
 
 end Net.Run
