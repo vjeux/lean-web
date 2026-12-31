@@ -436,7 +436,7 @@ where
       let f := s.format?.getD binary32
       match x with
       | .float (.finite x) range _ => match exponent x with
-        | none => .ok (.ofFloat 0, .ofInt 0)
+        | none => .ok (if range = some (.point 0) then (.ofFloat 0, .ofInt 0) else (.float (.finite 0) none none, .int 0 to.range.1 to.range.2))
         | some e =>
           let part := x * twoTo (-e - 1)
           if range = some (.point x) ∧ !f.isSubnormal x then .ok (.ofFloat part, .ofInt (e + 1))

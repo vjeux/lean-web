@@ -251,6 +251,15 @@ def operation (f : Format) (name : String) : Option Operation :=
           a.risingBounds fun x => (sqrt (digitsOfRoot p x) (x * x - 1)).bind fun root => ((Interval.point x).add root).ln p
         | _ => none
       special := fun | [.infinity false] => .infinity false | _ => .nan }
+  -- “approximates x such that tanh(y) = t”, which is ln ((1 + x) / (1 - x)) / 2, and infinite at the ends of its domain.
+  | "atanh" => some {
+      bounds := fun
+        | [a] => if a.low ≤ -1 ∨ 1 ≤ a.high then none else
+          a.risingBounds <| nearZero fun x => (((Interval.point (1 + x)).div p (.point (1 - x))).ln p).map fun i => i.mul (.point (twoTo (-1)))
+        | _ => none
+      special := fun
+        | [.finite x] => if x = 1 then .infinity false else if x = -1 then .infinity true else .nan
+        | _ => .nan }
   -- “Approximates the pure mathematical function (e^a − e^−a)÷2, but not necessarily computed that way.” “Approximates the pure mathematical function (e^a + e^−a)÷2, but
   -- not necessarily computed that way.”
   | "sinh" => some {

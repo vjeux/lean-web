@@ -174,7 +174,9 @@ def earlyResults : List (Scalar × String × Option Fault) := [
     (.f32, "normalize(vec2(1e20, 1e20))", some .floatOverflow), (.f32, "length(vec2(1e20, 1e20))", some .floatOverflow),
     (.f32, "faceForward(vec2(1.0, 2.0), vec2(1e20, 0.0), vec2(1e20, 0.0))", some .floatOverflow), (.f32, "refract(vec2(1e20, 0.0), vec2(1e20, 0.0), 1.0)", some .floatOverflow),
     (.f32, "1e38 % 1e-5", some .floatOverflow), (.f32, "normalize(vec2(3.0, 4.0))", none), (.f32, "faceForward(vec2(1.0, 2.0), vec2(1.0, 0.0), vec2(1.0, 0.0))", none),
-    (.f32, "1e30 % 1e-5", none)
+    (.f32, "1e30 % 1e-5", none),
+    -- The sum and the quotient of the formula are 1 for a number close to 0, and `atanh` of it is still greater than 0.
+    (.f32, "log(atanh(1e-10))", none), (.f32, "atanh(1.0)", some .floatOverflow), (.f32, "atanh(-1.5)", some .floatOverflow)
   ]
 
 /-- spec 067 FR1, FR2: whether a function of IEEE 754 is an error is a matter of its result, and that of another one also of what its formula goes through. -/
@@ -196,9 +198,19 @@ def hyperbolic_functions_have_their_values : Bool :=
   isNear "asinh" (10 ^ 30) (697706999703813158 / 10 ^ 16) ∧ isNear "acosh" 2 (1316957896924816709 / 10 ^ 18) ∧ isNear "acosh" (10 ^ 30) (697706999703813158 / 10 ^ 16) ∧
   isNear "sinh" 1 (1175201193643801457 / 10 ^ 18) ∧ isNear "sinh" (-1) (-1175201193643801457 / 10 ^ 18) ∧ isNear "sinh" (1 / 10 ^ 25) (1 / 10 ^ 25) ∧
   isNear "cosh" 1 (1543080634815243778 / 10 ^ 18) ∧ isNear "cosh" (-1) (1543080634815243778 / 10 ^ 18) ∧ isNear "tanh" (1 / 10 ^ 25) (1 / 10 ^ 25) ∧
-  isNear "sin" (1 / 10 ^ 25) (1 / 10 ^ 25) ∧ isNear "asin" (1 / 10 ^ 25) (1 / 10 ^ 25) ∧ isNear "atan" (-1 / 10 ^ 25) (-1 / 10 ^ 25)
+  isNear "sin" (1 / 10 ^ 25) (1 / 10 ^ 25) ∧ isNear "asin" (1 / 10 ^ 25) (1 / 10 ^ 25) ∧ isNear "atan" (-1 / 10 ^ 25) (-1 / 10 ^ 25) ∧
+  isNear "atanh" (1 / 2) (549306144334054846 / 10 ^ 18) ∧ isNear "atanh" (-1 / 2) (-549306144334054846 / 10 ^ 18) ∧ isNear "atanh" (1 / 10 ^ 25) (1 / 10 ^ 25)
 
 #guard hyperbolic_functions_have_their_values
+
+/-- spec 067 FR2, FR13: 0 has an exponent of its own, and where a number is 0 and can be another one, nothing is known of its parts. -/
+def parts_of_a_doubtful_zero_are_unknown : Bool :=
+  let isSure (text : String) : Option Bool := match valueOf .f32 text false with
+    | .ok (.struct members) => some (members.all fun (_, v) => v.isSure)
+    | _ => none
+  isSure "frexp(0.0)" = some true ∧ isSure "frexp(1.5)" = some true ∧ isSure "frexp(sin(0.0))" = some false
+
+#guard parts_of_a_doubtful_zero_are_unknown
 
 /-- What Chromium 159.0.8154.112 and Firefox 162.0.2 both gave for these expressions in a compute shader on SwiftShader (Dec 30 2026), where each number came from a buffer,
 by its bits. -/
