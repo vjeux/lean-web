@@ -2,3 +2,6 @@
 
 # It says something of all values of a type, which nobody can try value by value: what runs can only refuse a type that it finds to have none.
 Crypto.Asn1.HasValue: a theorem: spec 063 FR8
+
+# It says something of all that can be given for a parameter, in any notation: what runs can only refuse a type that is wrong with what it is given (`not_isLegalGovernor_of_wrong`), and says nothing of the governor.
+Crypto.Asn1.IsLegalGovernor: a theorem: spec 063 FR8

@@ -686,6 +686,29 @@ theorem not_allMap_of_hasOther {spec : Spec} {own other : Form} (h : hasOther sp
   rw [said isNone] at this
   simp at this
 
+/-- spec 063 FR8: what is given for a set of values and isn't refused has only values of the governor (X.680, C.6.4), where all values of the type can be tried: it is a truth value, NULL or an
+enumeration that can't get more, and for each of its values the program can say whether the governor has it. -/
+theorem allMap_of_tried {spec : Spec} {own other : Form} (few : own.kind = .boolean ∨ own.kind = .null ∨ ∃ root, own.kind = .enumerated root none)
+    (same : haveMappings spec spec.fuel own other = .ok true)
+    (known : ∀ value ∈ (own.samples? spec).getD [], (belongs spec spec.fuel [] other value).toOption.isSome) (tried : hasOther spec own other = false) : AllMap spec own other := by
+  refine ⟨same, fun value isOne => ?_⟩
+  have isThere : value ∈ (own.samples? spec).getD [] := by
+    have takes := takes_of_belongs isOne
+    rcases few with kind | kind | ⟨root, kind⟩ <;> rw [kind] at takes <;> clear known tried <;> cases value <;>
+      first
+        | (simp_all [Kind.takes, Form.samples?]; done)
+        | (rename_i one; cases one <;> simp_all [Kind.takes, Kind.hasTime])
+  have says := known value isThere
+  have never : ¬ ((belongs spec spec.fuel [] own value).toOption == some true && (belongs spec spec.fuel [] other value).toOption == some false) = true := by
+    have := tried
+    simp only [hasOther, List.any_eq_false] at this
+    exact this value (List.mem_append_left _ isThere)
+  cases answer : belongs spec spec.fuel [] other value with
+  | error why => simp [answer, Except.toOption] at says
+  | ok isIn => cases isIn with
+    | true => rfl
+    | false => simp [isOne, answer, Except.toOption] at never
+
 /-- A construction around a place in a type as it is written (X.682, 10.10), and the component by which the place is in it. -/
 structure Level where
   type : Ty
