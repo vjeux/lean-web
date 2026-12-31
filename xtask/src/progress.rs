@@ -376,8 +376,11 @@ fn git(repo: &Repo, args: &[&str]) -> Result<String> {
     Ok(repo::output(repo.command("git").args(args))?.trim().to_string())
 }
 
+/// Where the hand-offs are that wait for their landing.
+const HANDED: &str = "ready/";
+
 /// The branches of the lanes that write texts and that main does not have: `state/<lane>` and `state/<lane>-<more>`, and where a lane has no such branch at all, the one
-/// with the newest commit that names it.
+/// with the newest commit that names it. And what a lane has handed over and nobody has landed yet: each `ready/<what>` whose newest commit names the lane, but for one that another of these has in it.
 fn branches(repo: &Repo, lanes: &Lanes, refs: &str) -> Result<Vec<Ref>> {
     const FORMAT: &str = "--format=%(objectname) %(committerdate:unix) %(refname) %(contents:trailers:key=Lane,valueonly,separator=%x2C)";
     let list = git(repo, &["for-each-ref", "--sort=-committerdate", FORMAT, "--no-merged", MAIN, refs])?;
@@ -403,9 +406,31 @@ fn branches(repo: &Repo, lanes: &Lanes, refs: &str) -> Result<Vec<Ref>> {
             let is_it = |(own, said): &&(Ref, &str)| *said == lane && !own.name.starts_with("state/");
             own.extend(all.iter().find(is_it).map(|(own, _)| own));
         }
+        // Of two that stand on each other the newer one says all, and of two names of one commit the first.
+        let handed: Vec<&Ref> = all
+            .iter()
+            .filter(|(own, said)| *said == lane && own.name.starts_with(HANDED))
+            .map(|(own, _)| own)
+            .collect();
+        let states = own.clone();
+        for (i, one) in handed.iter().enumerate() {
+            let mut is_new = true;
+            let others = handed.iter().enumerate().filter(|(j, other)| *j < i || other.commit != one.commit);
+            for other in states.iter().chain(others.map(|(_, other)| other)) {
+                is_new = is_new && !is_within(repo, &one.commit, &other.commit)?;
+            }
+            if is_new {
+                own.push(one);
+            }
+        }
         found.extend(own.into_iter().map(|own| Ref { lane: lane.clone(), ..own.clone() }));
     }
     Ok(found)
+}
+
+/// Whether a commit has another one in it.
+fn is_within(repo: &Repo, older: &str, newer: &str) -> Result<bool> {
+    Ok(git(repo, &["rev-list", "--max-count=1", older, "--not", newer])?.is_empty())
 }
 
 /// Where what a commit has changed begins: where its branch left main, or the last of the commits right behind that which main has too under other names. A lane goes on
@@ -1643,6 +1668,18 @@ mod tests {
             [("state/media".to_string(), state.clone()), ("state/media-2".to_string(), wip.clone())]
         );
         assert_eq!(of("media-c").len(), 1);
+        // What it has handed over counts as well, once: not what stands on its own branch already, and of two on top of each other the newer one.
+        let first = commit("5", "Five\n\nLane: media");
+        let second = commit("6", "Six\n\nLane: media");
+        set("hub/ready/media-first", &first);
+        set("hub/ready/media-second", &second);
+        set("hub/ready/media-old", &state);
+        let mut own: Vec<String> = of("media").into_iter().map(|(name, _)| name).collect();
+        own.sort();
+        assert_eq!(own, ["ready/media-second", "state/media", "state/media-2"]);
+        for name in ["first", "second", "old"] {
+            scratch.git(&["update-ref", "-d", &format!("refs/remotes/hub/ready/media-{name}")]);
+        }
         assert_eq!(left_main(repo, &main, &state).unwrap(), main);
         // The first of the two lands under another name, with something of others before it.
         scratch.git(&["checkout", "--quiet", "--detach", &main]);
