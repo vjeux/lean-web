@@ -670,8 +670,8 @@ programming-model-synchronization/prose-13 steps dom-gpurendercommandsmixin-setv
   Buffers set by `setVertexBuffer()`
 programming-model-synchronization/prose-14 steps dom-gpurendercommandsmixin-setindexbuffer
   Buffers set by `setIndexBuffer()`
-programming-model-synchronization/prose-15 steps gpubindingcommandsmixin-setbindgroup
-  All subresources referenced by bind groups set by setBindGroup()
+programming-model-synchronization/prose-15 steps dom-gpubindingcommandsmixin-setbindgroup-index-bindgroup-dynamicoffsets-index+2, dom-gpubindingcommandsmixin-setbindgroup-index-bindgroup-dynamicoffsetsdata-dynamicoffsetsdatastart-dynamicoffsetsdatalength
+  #579f77cbad7358b0
 programming-model-synchronization/prose-16 steps dom-gpurendercommandsmixin-drawindirect, dom-gpurendercommandsmixin-drawindexedindirect
   Buffers used directly by draw calls (such as indirect buffers)
 adapters/prose-1 reader
@@ -718,8 +718,8 @@ devices/prose-6 steps a-new-device
   The limits which can be used on this device, as computed at creation. No
 devices/prose-7 head
   device has the following content timeline properties:
-devices/prose-8 steps a-new-device
-  The Content timeline `GPUDevice` interface which this device is
+devices/prose-8 steps dom-gpuadapter-requestdevice
+  #d5958378ee803e24
 devices/prose-9 steps lose-the-device
   Any time the user agent needs to revoke access to a device, it calls lose
 devices/requirement-1 steps lose-the-device
@@ -786,8 +786,8 @@ gpusupportedlimits/prose-1 data
   `GPUSupportedLimits` exposes an adapter or device's supported limits. See
 gpusupportedfeatures/requirement-1 data
   `GPUSupportedFeatures` is a setlike interface. Its set entries are the
-gpuwgsllanguagefeatures/prose-1 steps dom-gpudevice-createshadermodule
-  `WGSLLanguageFeatures` is the setlike interface of
+gpuwgsllanguagefeatures/prose-1 steps dom-gpu-wgsllanguagefeatures, dom-gpudevice-createshadermodule
+  #2c8ea850c4dc8070
 gpuadapterinfo/prose-1 reader
   `GPUAdapterInfo` exposes various identifying information about an
 gpuadapterinfo/requirement-1 choice gpuadapterinfo
@@ -914,8 +914,8 @@ gpu-interface/prose-10 data
   Returns: `GPUTextureFormat`
 gpu-interface/prose-11 head
   `GPU` has the following attributes:
-gpu-interface/prose-12 steps dom-gpudevice-createshadermodule
-  The names of supported WGSL language extensions. Supported language
+gpu-interface/prose-12 steps dom-gpu-wgsllanguagefeatures, dom-gpudevice-createshadermodule
+  #b7834df68c908138
 gpu-interface/requirement-2 steps abstract-opdef-expire
   Adapters may expire at any time. Upon any change in the system's state
 gpu-interface/prose-13 reader
@@ -984,12 +984,12 @@ adapter-selection/prose-9 steps a-new-device
   No features. (It excludes the *"core-features-and-limits"* feature.)
 adapter-selection/prose-10 steps dom-gpu-requestadapter
   If the implementation cannot enforce the stricter *"Compatibility Mode"*
-adapter-selection/requirement-1 steps dom-gpu-requestadapter
-  Optionally provides a hint indicating what class of adapter should be
-adapter-selection/requirement-2 steps dom-gpu-requestadapter
-  The value of this hint may influence which adapter is chosen, but it must
-adapter-selection/requirement-3 steps dom-gpu-requestadapter
-  It must be one of the following values:
+adapter-selection/requirement-1 choice privacy-machine-limits
+  #2ad95bc531e4aaf2
+adapter-selection/requirement-2 choice privacy-machine-limits
+  #f3c9754188485efa
+adapter-selection/requirement-3 data
+  #f7e0bd2876c44d8f
 adapter-selection/prose-11 data
   `undefined` (or not present)
 adapter-selection/prose-12 reader
@@ -1056,8 +1056,8 @@ gpudevicedescriptor/requirement-3 steps dom-gpuadapter-requestdevice, a-new-devi
   Each key with a non-`undefined` value must be the name of a member of
 gpudevicedescriptor/prose-4 steps a-new-device
   API calls on the resulting device perform validation according to the
-gpudevicedescriptor/prose-5 steps a-new-device
-  The descriptor for the default `GPUQueue`.
+gpudevicedescriptor/prose-5 steps dom-gpuadapter-requestdevice
+  #9d0118a2a296f607
 gpudevice/prose-1 reader
   A `GPUDevice` encapsulates a device and exposes the functionality of that
 gpudevice/prose-2 reader
@@ -1066,12 +1066,12 @@ gpudevice/prose-3 reader
   To get a `GPUDevice`, use `requestDevice()`.
 gpudevice/prose-4 head
   `GPUDevice` has the following immutable properties:
-gpudevice/prose-5 steps a-new-device
-  A set containing the `GPUFeatureName` values of the features supported by
-gpudevice/prose-6 steps a-new-device
-  The limits supported by the device ([[device]].[[limits]]).
-gpudevice/prose-7 steps a-new-device
-  The primary `GPUQueue` for this device.
+gpudevice/prose-5 steps dom-gpudevice-features, a-new-device
+  #9ab5cf6fcfdc310b
+gpudevice/prose-6 steps dom-gpudevice-limits, a-new-device
+  #9263d62683ec3cc5
+gpudevice/prose-7 steps dom-gpuadapter-requestdevice
+  #bb03a0c6ebb8363e
 gpudevice/prose-8 data
   `adapterInfo`, of type GPUAdapterInfo, readonly
 gpudevice/prose-9 steps dom-gpudevice-adapterinfo
@@ -1754,8 +1754,8 @@ bind-group-layout-creation/prose-13 head
   `GPUBufferBindingLayout` dictionaries have the following members:
 bind-group-layout-creation/requirement-4 steps dom-gpudevice-createbindgrouplayout, exceeds-the-binding-slot-limits, dom-gpudevice-createbindgroup
   Indicates the type required for buffers bound to this binding.
-bind-group-layout-creation/prose-14 steps gpubindingcommandsmixin-setbindgroup
-  Indicates whether this binding requires a dynamic offset.
+bind-group-layout-creation/prose-14 steps dom-gpubindingcommandsmixin-setbindgroup-index-bindgroup-dynamicoffsets-index+2, dom-gpubindingcommandsmixin-setbindgroup-index-bindgroup-dynamicoffsetsdata-dynamicoffsetsdatastart-dynamicoffsetsdatalength
+  #f344954fa121a8b8
 bind-group-layout-creation/prose-15 steps dom-gpudevice-createbindgroup, minimum-buffer-binding-size
   Indicates the minimum `size` of a buffer binding used with this bind
 bind-group-layout-creation/prose-16 steps dom-gpudevice-createbindgroup
@@ -1790,8 +1790,8 @@ bind-group-layout-creation/prose-24 steps dom-gpudevice-createbindgrouplayout
   The map of binding indices pointing to the `GPUBindGroupLayoutEntry`s,
 bind-group-layout-creation/prose-25 steps dom-gpudevice-createbindgrouplayout
   The number of buffer bindings with dynamic offsets in this
-bind-group-layout-creation/prose-26 steps default-pipeline-layout
-  The pipeline that created this `GPUBindGroupLayout`, if it was created as
+bind-group-layout-creation/prose-26 steps abstract-opdef-default-pipeline-layout
+  #6484f34b595dacfa
 bind-group-layout-creation/prose-27 head
   `createBindGroupLayout(descriptor)`
 bind-group-layout-creation/prose-28 steps dom-gpudevice-createbindgrouplayout
@@ -2026,8 +2026,8 @@ pipeline-base/table-1 head
   Arguments for the GPUPipelineBase.getBindGroupLayout(index) method. ‖
 pipeline-base/prose-9 data
   Returns: `GPUBindGroupLayout`
-default-pipeline-layout/prose-1 steps default-pipeline-layout
-  A `GPUPipelineBase` object that was created with a `layout` set to
+default-pipeline-layout/prose-1 steps abstract-opdef-default-pipeline-layout
+  #d9de1215caee06ed
 gpuprogrammablestage/prose-1 steps abstract-opdef-get-the-entry-point
   A `GPUProgrammableStage` describes the entry point in the user-provided
 gpuprogrammablestage/prose-2 head
@@ -2692,8 +2692,8 @@ gpucommandsmixin/prose-3 steps abstract-opdef-validate-the-encoder-state
   The current state of the encoder.
 gpucommandsmixin/prose-4 steps abstract-opdef-enqueue-a-command
   A list of GPU commands to be executed on the Queue timeline when a
-gpucommandsmixin/prose-5 steps gpubindingcommandsmixin-setbindgroup
-  A set of all `GPUBindGroup`s set with setBindGroup() during command
+gpucommandsmixin/prose-5 steps dom-gpubindingcommandsmixin-setbindgroup-index-bindgroup-dynamicoffsets-index+2, dom-gpubindingcommandsmixin-setbindgroup-index-bindgroup-dynamicoffsetsdata-dynamicoffsetsdatastart-dynamicoffsetsdatalength
+  #bcfa1134c80bb24b
 encoder-state steps abstract-opdef-validate-the-encoder-state
   The encoder state may be one of the following:
 gpucommandsmixin/prose-6 steps abstract-opdef-validate-the-encoder-state
@@ -2838,10 +2838,10 @@ programmable-passes/requirement-1 reader
   `GPUBindingCommandsMixin` assumes the presence of `GPUObjectBase` and
 programmable-passes/prose-1 head
   `GPUBindingCommandsMixin` has the following device timeline properties:
-programmable-passes/prose-2 steps gpubindingcommandsmixin-setbindgroup
-  The current `GPUBindGroup` for each index.
-programmable-passes/prose-3 steps gpubindingcommandsmixin-setbindgroup
-  The current dynamic offsets for each [[bind_groups]] entry.
+programmable-passes/prose-2 steps dom-gpubindingcommandsmixin-setbindgroup-index-bindgroup-dynamicoffsets-index+2, dom-gpubindingcommandsmixin-setbindgroup-index-bindgroup-dynamicoffsetsdata-dynamicoffsetsdatastart-dynamicoffsetsdatalength
+  #a7a558fd5b3a9f8d
+programmable-passes/prose-3 steps dom-gpubindingcommandsmixin-setbindgroup-index-bindgroup-dynamicoffsets-index+2, dom-gpubindingcommandsmixin-setbindgroup-index-bindgroup-dynamicoffsetsdata-dynamicoffsetsdatastart-dynamicoffsetsdatalength
+  #52ed6ed90f6e440a
 programmable-passes/prose-4 steps dom-gpubindingcommandsmixin-setimmediates
   The current immediate data bytes. Initially a byte sequence of length
 programmable-passes/prose-5 steps dom-gpubindingcommandsmixin-setimmediates
@@ -2850,30 +2850,30 @@ gpubindingcommandsmixin-setbindgroup head
   setBindGroup() has two overloads:
 dom-gpubindingcommandsmixin-setbindgroup head
   `setBindGroup(index, bindGroup, dynamicOffsets)`
-programmable-passes-bind-groups/prose-1 steps gpubindingcommandsmixin-setbindgroup
-  Sets the current `GPUBindGroup` for the given index.
+programmable-passes-bind-groups/prose-1 steps dom-gpubindingcommandsmixin-setbindgroup-index-bindgroup-dynamicoffsets-index+2, dom-gpubindingcommandsmixin-setbindgroup-index-bindgroup-dynamicoffsetsdata-dynamicoffsetsdatastart-dynamicoffsetsdatalength
+  #f586b9669837640f
 programmable-passes-bind-groups/prose-2 data
   Called on: `GPUBindingCommandsMixin` this.
 programmable-passes-bind-groups/prose-3 head
   Arguments:
 programmable-passes-bind-groups/requirement-1 data
   _index_, of type `GPUIndex32`, non-nullable, required
-programmable-passes-bind-groups/prose-4 steps gpubindingcommandsmixin-setbindgroup
-  The index to set the bind group at.
+programmable-passes-bind-groups/prose-4 steps dom-gpubindingcommandsmixin-setbindgroup-index-bindgroup-dynamicoffsets-index+2, dom-gpubindingcommandsmixin-setbindgroup-index-bindgroup-dynamicoffsetsdata-dynamicoffsetsdatastart-dynamicoffsetsdatalength
+  #b0afd349a337d1f7
 dom-gpubindingcommandsmixin-setbindgroup-index-bindgroup-dynamicoffsets-bindgroup data
   _bindGroup_, of type `GPUBindGroup`, nullable, required
-programmable-passes-bind-groups/prose-5 steps gpubindingcommandsmixin-setbindgroup
-  Bind group to use for subsequent render or compute commands.
+programmable-passes-bind-groups/prose-5 steps dom-gpubindingcommandsmixin-setbindgroup-index-bindgroup-dynamicoffsets-index+2, dom-gpubindingcommandsmixin-setbindgroup-index-bindgroup-dynamicoffsetsdata-dynamicoffsetsdatastart-dynamicoffsetsdatalength
+  #88ec3933ad631fe3
 dom-gpubindingcommandsmixin-setbindgroup-index-bindgroup-dynamicoffsets-dynamicoffsets data
   _dynamicOffsets_, of type sequence<`GPUBufferDynamicOffset`>,
-programmable-passes-bind-groups/prose-6 steps gpubindingcommandsmixin-setbindgroup
-  Array containing buffer offsets in bytes for each entry in _bindGroup_
+programmable-passes-bind-groups/prose-6 steps dom-gpubindingcommandsmixin-setbindgroup-index-bindgroup-dynamicoffsets-index+2, dom-gpubindingcommandsmixin-setbindgroup-index-bindgroup-dynamicoffsetsdata-dynamicoffsetsdatastart-dynamicoffsetsdatalength
+  #1c42cd950b05ae8d
 programmable-passes-bind-groups/prose-7 data
   Returns: `undefined`
 programmable-passes-bind-groups/prose-8 head
   `setBindGroup(index, bindGroup, dynamicOffsetsData,
-programmable-passes-bind-groups/prose-9 steps gpubindingcommandsmixin-setbindgroup
-  Sets the current `GPUBindGroup` for the given index, specifying dynamic
+programmable-passes-bind-groups/prose-9 steps dom-gpubindingcommandsmixin-setbindgroup-index-bindgroup-dynamicoffsets-index+2, dom-gpubindingcommandsmixin-setbindgroup-index-bindgroup-dynamicoffsetsdata-dynamicoffsetsdatastart-dynamicoffsetsdatalength
+  #1af9847429d5ba82
 programmable-passes-bind-groups/prose-10 data
   Called on: `GPUBindingCommandsMixin` _thisObject_.
 programmable-passes-bind-groups/prose-11 head
@@ -3056,8 +3056,8 @@ gpurenderpassencoder/prose-7 steps dom-gpucommandencoder-beginrenderpass
   The maximum number of draws allowed in this pass.
 gpurenderpassencoder/prose-8 steps dom-gpurenderpassencoder-beginocclusionquery, dom-gpurenderpassencoder-endocclusionquery
   Whether the pass's [[occlusion_query_set]] is being written.
-renderstate steps dom-gpurenderpassencoder-executebundles, abstract-opdef-render
-  When executing encoded render pass commands as part of a
+renderstate Shaders.Render.RenderState
+  #6339d813503ea0fe
 gpurenderpassencoder/prose-9 head
   RenderState has the following queue timeline properties:
 gpurenderpassencoder/prose-10 steps dom-gpurenderpassencoder-beginocclusionquery, dom-gpurenderpassencoder-endocclusionquery
@@ -3572,8 +3572,8 @@ queryset-destruction/prose-5 data
   Called on: `GPUQuerySet` _thisObject_.
 queryset-destruction/prose-6 data
   Returns: `undefined`
-occlusion/prose-1 steps dom-gpurenderpassencoder-beginocclusionquery, dom-gpurenderpassencoder-endocclusionquery
-  Occlusion query is only available on render passes, to query the number
+occlusion/prose-1 steps dom-gpurenderpassencoder-beginocclusionquery, dom-gpurenderpassencoder-endocclusionquery; Shaders.Render.mergeSample
+  #2136e1dd77cd1c87
 occlusion/requirement-1 steps dom-gpurenderpassencoder-beginocclusionquery, dom-gpurenderpassencoder-endocclusionquery, dom-gpucommandencoder-resolvequeryset
   When beginning a render pass,
 timestamp/prose-1 head
@@ -3710,12 +3710,12 @@ canvas-configuration/prose-3 steps dom-gpucanvascontext-configure
   The usage that textures returned by `getCurrentTexture()` will have.
 canvas-configuration/requirement-2 steps dom-gpucanvascontext-configure, abstract-opdef-gputexturedescriptor-for-the-canvas-and-configuration
   The formats that views created from textures returned by
-canvas-configuration/requirement-3 steps dom-gpucanvascontext-configure, abstract-opdef-gputexturedescriptor-for-the-canvas-and-configuration
-  The color space that values written into textures returned by
-canvas-configuration/requirement-4 steps dom-gpucanvascontext-configure, abstract-opdef-gputexturedescriptor-for-the-canvas-and-configuration
-  The `CanvasToneMapping` with which textures returned by
-canvas-configuration/prose-4 steps dom-gpucanvascontext-configure
-  Determines the effect that alpha values will have on the content of
+canvas-configuration/requirement-3 steps dom-gpucanvascontext-configure, abstract-opdef-get-a-copy-of-the-image-contents-of-a-context
+  #b3e2fe70a61ebd25
+canvas-configuration/requirement-4 steps dom-gpucanvascontext-configure, abstract-opdef-get-a-copy-of-the-image-contents-of-a-context
+  #191f88ae9e51858f
+canvas-configuration/prose-4 steps dom-gpucanvascontext-configure, abstract-opdef-get-a-copy-of-the-image-contents-of-a-context
+  #1b3381854a022927
 canvas-configuration/prose-5 steps abstract-opdef-gputexturedescriptor-for-the-canvas-and-configuration
   `size`: [_canvas_.width, _canvas_.height, 1].
 canvas-configuration/prose-6 steps abstract-opdef-gputexturedescriptor-for-the-canvas-and-configuration
@@ -3856,8 +3856,8 @@ computing-operations/prose-5 head
   compute(_descriptor_, _dispatchCall_)
 computing-operations/prose-6 head
   Arguments:
-computing-operations/prose-7 steps abstract-opdef-compute
-  _descriptor_: Description of the current `GPUComputePipeline`.
+computing-operations/prose-7 Shaders.Wgsl.dispatch
+  #4e880830420573d8
 computing-operations/requirement-1 Shaders.Wgsl.dispatch
   _dispatchCall_: The dispatch call parameters. May come from function
 computing-operations/requirement-2 choice computing-operations
@@ -4068,6 +4068,8 @@ fragment-processing/prose-6 Shaders.Render.fragmentInput, Shaders.Render.fragmen
   _state_: The active RenderState.
 fragment-processing/prose-7 data
   Returns: Fragment or `null`.
+abstract-opdef-compare-fragment Shaders.Render.compareFragment, Shaders.Render.mergeSample
+  compare fragment(destination, value, aspect, attachment, compareFunc)
 fragment-processing/prose-8 head
   Arguments:
 fragment-processing/prose-9 Shaders.Render.compareFragment, Shaders.Render.mergeSample
@@ -4078,8 +4080,6 @@ fragment-processing/prose-11 Shaders.Render.compareFragment, Shaders.Render.merg
   _aspect_: The aspect of _attachment_ to sample values from.
 fragment-processing/prose-12 Shaders.Render.compareFragment, Shaders.Render.mergeSample
   _attachment_: The attachment to be compared against.
-abstract-opdef-compare-fragment Shaders.Render.compareFragment, Shaders.Render.mergeSample
-  compare fragment(destination, value, aspect, attachment, compareFunc)
 fragment-processing/prose-13 Shaders.Render.compareFragment, Shaders.Render.mergeSample
   _compareFunc_: The `GPUCompareFunction` to use, or `undefined`.
 fragment-processing/prose-14 data
