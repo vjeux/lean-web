@@ -3307,7 +3307,7 @@
 .prototype's prototype = Object.prototype
 .prototype.arrayBuffer = "arrayBuffer"/0 wec
 .prototype.blob = "blob"/0 wec
-.prototype.body = get "get body"/0 ec
+.prototype.body = get "get body"/0 ec  (chromium, webkit)
 .prototype.bodyUsed = get "get bodyUsed"/0 ec
 .prototype.bytes = "bytes"/0 wec
 .prototype.cache = get "get cache"/0 ec
@@ -3315,7 +3315,7 @@
 .prototype.constructor = Request wc
 .prototype.credentials = get "get credentials"/0 ec
 .prototype.destination = get "get destination"/0 ec
-.prototype.duplex = get "get duplex"/0 ec
+.prototype.duplex = get "get duplex"/0 ec  (chromium, webkit)
 .prototype.formData = "formData"/0 wec
 .prototype.headers = get "get headers"/0 ec
 .prototype.integrity = get "get integrity"/0 ec

@@ -163,7 +163,7 @@ Each entry gives: the reference and the clause or API, what the reference does, 
 - **The reference**: the Review Draft of August 2026 parses the value that was given, with its tabs and newlines. The URL parser has taken them out of the query.
 - **Here** ([search-setter-parses-the-input](docs/spec-issues/search-setter-parses-the-input.md)): the URL's query is parsed, as the living standard says since. The correction is in `spec-data/url/2026-08/corrections.txt`, and holds in every profile but that of Chromium once there is one.
 - **Why**: WPT asserts it in 36 subtests of `url/url-setters-stripping.any.js`.
-- **Who does so**: Firefox and WebKit. Chromium does what the Review Draft says. Run on Dec 31 2026.
+- **Who does so**: Firefox and WebKit. Chromium does what the Review Draft says when `searchParams` has been asked for before the query is set, and otherwise makes the list from the URL. Run on Dec 31 2026.
 - **Approval**: the rule for the web at the top of this page: "the standards profile does what WPT asserts, and follows the text where WPT is silent".
 - **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`.
 

@@ -17,4 +17,4 @@ What the suite `idl` compares (spec 020 FR2): `cargo xtask conformance idl` runs
 cargo run -p idl-tests -- answers <directory>
 ```
 
-which writes the three text files anew. A new expression is a line of `expressions.txt` under its topic, and the page asks it the next time.
+which writes the three text files anew. A new expression is a line of `expressions.txt` under its topic, and the page asks it the next time. Take each browser's version from its own files, and not from what this page says: the first answers of Firefox were those of 162.0.1, where `Request` has `body` and `duplex`, and 162.0.2 has neither.

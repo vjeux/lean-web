@@ -1709,7 +1709,7 @@ hash = "sha256:5b9d1307037ba244711b02a81fe4f6b4d80305a5eb6db15c3065a0edb30149d9"
 license = "MPL-2.0"
 
 # WebKit publishes no build for Linux; Playwright does, numbered by its own revisions (spec 004 DEC-3).
-# 2413 is WebKit 27.2, the one of Playwright 1.66.1.
+# 2413 is WebKit 27.2, the one of Playwright 1.66.1, by the list of that release; the program calls itself "WPE WebKit 2.55.1" (`MiniBrowser --version`).
 [webkit]
 title = "WebKit: Playwright's build for Linux"
 used-by = ["differential webkit", "differential compression/webkit"]

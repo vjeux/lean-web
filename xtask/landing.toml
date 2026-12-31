@@ -40,7 +40,7 @@ checks = ["rust"]
 [[rule]]
 paths = [
   "external.toml", "versions.toml", "inputs/**", "spec-data/**", "DIFFERENCES.md", "docs/disagreements.md", "docs/spec-issues/**",
-  "tests/profiles/**", "tests/expectations/**", "subprojects/*/spec-data/**", "subprojects/*/tests/**",
+  "tests/profiles/**", "tests/expectations/**", "tests/idl/**", "subprojects/*/spec-data/**", "subprojects/*/tests/**",
 ]
 checks = ["rust"]
 

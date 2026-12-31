@@ -275,6 +275,37 @@ mod tests {
         );
     }
 
+    /// spec 020 FR2, spec 002 FR12: each file says of whom its answers are, and these are the browsers that `external.toml` pins. The first ones that it named so were another Firefox's, for nobody had looked.
+    #[test]
+    fn answers_are_of_the_pinned_browsers() {
+        let external = include_str!("../../../external.toml");
+        let pinned = |browser: &str| {
+            let head = format!("[{browser}.versions.");
+            let line = external.lines().find_map(|line| line.strip_prefix(&head)).unwrap();
+            line.trim_end_matches(']').trim_matches('"').to_string()
+        };
+        // Playwright numbers its builds; the comment on top of them has the version of WebKit that one is.
+        let build = format!("# {} is WebKit ", pinned("webkit"));
+        let webkit = external.lines().find_map(|line| line.strip_prefix(&build)).unwrap();
+        let webkit = webkit.split(',').next().unwrap();
+        for (file, text) in [
+            ("window.txt", include_str!("../../../tests/idl/window.txt")),
+            ("worker.txt", include_str!("../../../tests/idl/worker.txt")),
+            (EXPRESSIONS, include_str!("../../../tests/idl/expressions.txt")),
+            ("README.md", include_str!("../../../tests/idl/README.md")),
+        ] {
+            let said =
+                format!("Chromium {}, Firefox {} and WebKit {webkit}", pinned("chromium"), pinned("firefox"));
+            assert!(text.contains(&said), "{file} does not say: {said}");
+        }
+        for (scope, text) in [
+            ("window", include_str!("../../../tests/idl/window.txt")),
+            ("worker", include_str!("../../../tests/idl/worker.txt")),
+        ] {
+            assert!(read(text).unwrap()["Request"].who_has(".prototype.body") != Who::ALL, "{scope}");
+        }
+    }
+
     /// spec 020 FR2: an expression has the one thing that all browsers say of it, and one about which they differ is refused.
     #[test]
     fn expressions_have_one_answer() {
