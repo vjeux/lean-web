@@ -318,6 +318,9 @@ adapter-selection/prose-6 50d24abd4b080ba9 wasm
 adapter-selection/prose-7 10332d7a583790b8 wasm
 adapter-selection/prose-8 e88c5efdb82f727e wasm
 adapter-selection/prose-9 5d5717336a98403b wasm
+adapter-selection/requirement-1 5ca6a409e805b506 gpu
+adapter-selection/requirement-2 df4b9eba0a42908e gpu
+adapter-selection/requirement-3 c075d9cf8b787867 gpu
 adapter-selection/requirement-4 b9b7475cf0a8f6c7 wasm
 adapter-selection/requirement-5 746b041e38689e10 wasm
 adapter-selection/structure-1 946609d91091cd55 wasm
@@ -404,6 +407,7 @@ bind-group-layout-creation/prose-10 52b9db4232e5cb11 wasm
 bind-group-layout-creation/prose-11 19fef845f27b9ea3 wasm
 bind-group-layout-creation/prose-12 352e26ed2b6a0b24 wasm
 bind-group-layout-creation/prose-13 c2a20bf6aae169e3 wasm
+bind-group-layout-creation/prose-14 afd9054d36fd8065 gpu
 bind-group-layout-creation/prose-15 938c1eceb500cec6 wasm
 bind-group-layout-creation/prose-16 7ac84e1d636060a3 wasm
 bind-group-layout-creation/prose-17 7ca942bb4696ef59 wasm
@@ -527,6 +531,7 @@ canvas-configuration/prose-1 a116a0019257a054 wasm
 canvas-configuration/prose-10 b79c4d26d1a59091 wasm
 canvas-configuration/prose-2 2ad9599f30c8f0bb wasm
 canvas-configuration/prose-3 7d51da9006402278 wasm
+canvas-configuration/prose-4 f6a81acc9c9bd7e4 gpu
 canvas-configuration/prose-5 a5f84a0ed91fcd1b wasm
 canvas-configuration/prose-6 6cfd36fce9f9d2f6 wasm
 canvas-configuration/prose-7 6a3a37e4944132b4 wasm
@@ -534,6 +539,8 @@ canvas-configuration/prose-8 bde8e49ba80d6a44 wasm
 canvas-configuration/prose-9 302fbb9bbf072c8b wasm
 canvas-configuration/requirement-1 f4838dc9c7667056 wasm
 canvas-configuration/requirement-2 9175483710e6aede wasm
+canvas-configuration/requirement-3 917f786e5ba82e16 gpu
+canvas-configuration/requirement-4 aa6206b6e1b6475c gpu
 canvas-configuration/structure-1 7222022c6c8a895f wasm
 canvas-context/prose-1 8fab39323f005749 wasm
 canvas-context/prose-10 4f08d12ed888efc4 wasm
@@ -783,6 +790,7 @@ computing-operations/prose-3 7ab0ea329404eb89 wasm
 computing-operations/prose-4 092843f5277515ef wasm
 computing-operations/prose-5 41f5df5aa7520412 wasm
 computing-operations/prose-6 4bea2f2f0236b295 wasm
+computing-operations/prose-7 7ad4eb77a6e8bebf gpu
 computing-operations/requirement-1 2d3afc5047e70b12 wasm
 computing-operations/requirement-2 b5efca345ac323ee wasm
 contagious-invalidity 205a835d7bb6996b wasm
@@ -903,6 +911,7 @@ devices/prose-4 eedc7afe15e52a47 wasm
 devices/prose-5 c13d5088c2e8a2cc wasm
 devices/prose-6 62fdd3e239591e5b wasm
 devices/prose-7 d7c0130810b6b7ec wasm
+devices/prose-8 b3e3e947e31eca1b gpu
 devices/prose-9 ec565c5b1234fc41 wasm
 devices/requirement-1 70decb3a71cde207 wasm
 dictdef-gpurequestadapteroptions 460772dade95d101 wasm
@@ -1476,6 +1485,7 @@ gpu-error-scope e4a096bad73cbe5e wasm
 gpu-interface/prose-1 8e7b648dadda15f5 wasm
 gpu-interface/prose-10 4e857a38db5a9df2 wasm
 gpu-interface/prose-11 097e7b9cc12d5800 wasm
+gpu-interface/prose-12 3577a56a3c24287c gpu
 gpu-interface/prose-13 e94d228d1491d2c1 wasm
 gpu-interface/prose-14 58f490d1911cb2e3 wasm
 gpu-interface/prose-2 3c99b7d324d72584 wasm
@@ -1594,6 +1604,7 @@ gpucommandsmixin/prose-10 9cc7c6e0347a3860 wasm
 gpucommandsmixin/prose-2 92e8065bf2abda7a wasm
 gpucommandsmixin/prose-3 39ee41a0bf249ad4 wasm
 gpucommandsmixin/prose-4 e5e6479553e084c9 wasm
+gpucommandsmixin/prose-5 258311eb010934da gpu
 gpucommandsmixin/prose-6 168835f4fcbd3c84 wasm
 gpucommandsmixin/prose-7 a53dc6093c559658 wasm
 gpucommandsmixin/prose-8 a6ccea5ab0866bf2 wasm
@@ -1641,6 +1652,9 @@ gpudevice/prose-2 3d1b5b004c6eef54 wasm
 gpudevice/prose-20 d7641e9fd56c4bf9 wasm
 gpudevice/prose-3 3bfdf98b5b76f345 wasm
 gpudevice/prose-4 d390c97fe65276de wasm
+gpudevice/prose-5 f48d265d7106372c gpu
+gpudevice/prose-6 a524e701415ffa5d gpu
+gpudevice/prose-7 4d450c8e5297a1c1 gpu
 gpudevice/prose-8 5ee3c04fb6d35762 wasm
 gpudevice/prose-9 4558c5d9f1cbeb6e wasm
 gpudevice/structure-1 4a3cad3a743f1481 wasm
@@ -1648,6 +1662,7 @@ gpudevicedescriptor/prose-1 2f648623ac7fe9df wasm
 gpudevicedescriptor/prose-2 3c891f75eca8c1b5 wasm
 gpudevicedescriptor/prose-3 aef5863f57389189 wasm
 gpudevicedescriptor/prose-4 0e6630e4816774fc wasm
+gpudevicedescriptor/prose-5 fa8f5a9630a96546 gpu
 gpudevicedescriptor/requirement-1 4c78f9d84cefc920 wasm
 gpudevicedescriptor/requirement-2 562a6e83938e7f58 wasm
 gpudevicedescriptor/requirement-3 8d7ec523df4aecd2 wasm
@@ -1945,6 +1960,7 @@ gputextureview/prose-7 d2045db3e288bf29 wasm
 gputextureview/prose-8 5250530215331291 wasm
 gputextureview/requirement-1 35e7951b62667865 wasm
 gputextureview/structure-1 5a3add417e3ccffe wasm
+gpuwgsllanguagefeatures/prose-1 a1f7a4f1fc587dc4 gpu
 gpuwgsllanguagefeatures/structure-1 26f3b0ce02a64e4c wasm
 group-equivalent a6a5a474ff732819 wasm
 header:abstract-opdef-calculating-color-attachment-bytes-per-sample f14b4d5f3ab2f425 wasm
@@ -2556,6 +2572,7 @@ object-descriptor 60eb36136616457d wasm
 object-descriptors/prose-1 134f707d2edf1a35 wasm
 object-descriptors/prose-2 e4862caa584bb5f1 wasm
 object-descriptors/structure-1 3a709c9337a3db59 wasm
+occlusion/prose-1 5045db22eca7f3df gpu
 occlusion/requirement-1 159582d6401af330 wasm
 optional-capabilities/prose-1 54927b8656f7b911 wasm
 optional-capabilities/prose-2 599cc1dfd69ee892 wasm
@@ -2904,6 +2921,7 @@ primitive-state/structure-2 e97c5c88be56740c wasm
 primitive-state/structure-3 ed16dcbae47b4515 wasm
 primitive-state/structure-4 76d89e772aebb8db wasm
 programmable-passes-bind-groups/4 aa8a731554fd910b wasm
+programmable-passes-bind-groups/prose-1 5438ae169e26998e gpu
 programmable-passes-bind-groups/prose-10 799d0833264c4256 wasm
 programmable-passes-bind-groups/prose-11 4bea2f2f0236b295 wasm
 programmable-passes-bind-groups/prose-12 79c4362d80715a58 wasm
@@ -2925,8 +2943,12 @@ programmable-passes-bind-groups/prose-26 1aa922c0b5092b46 wasm
 programmable-passes-bind-groups/prose-27 7a6ff79a4afedbb6 wasm
 programmable-passes-bind-groups/prose-28 635199d7af4da471 wasm
 programmable-passes-bind-groups/prose-3 4bea2f2f0236b295 wasm
+programmable-passes-bind-groups/prose-4 e2a80467b345a4d6 gpu
+programmable-passes-bind-groups/prose-5 6cb89da21f9a44b2 gpu
+programmable-passes-bind-groups/prose-6 9b66bd0955866634 gpu
 programmable-passes-bind-groups/prose-7 79c4362d80715a58 wasm
 programmable-passes-bind-groups/prose-8 4b3abfa64e3f08cb wasm
+programmable-passes-bind-groups/prose-9 91e9dc7a5cc41697 gpu
 programmable-passes-bind-groups/requirement-1 b1ea81ac5ed50f99 wasm
 programmable-passes-bind-groups/table-1 c513f2f404f30301 wasm
 programmable-passes-immediate-data/prose-1 1e6a9a1e0b8bae9a wasm
@@ -2936,6 +2958,8 @@ programmable-passes-immediate-data/prose-4 4bea2f2f0236b295 wasm
 programmable-passes-immediate-data/prose-5 79c4362d80715a58 wasm
 programmable-passes-immediate-data/table-1 53ae79e1e6fc826e wasm
 programmable-passes/prose-1 4128fa4f8f788fe7 wasm
+programmable-passes/prose-2 9af8b3f1f43a2734 gpu
+programmable-passes/prose-3 8c245cbc60f255bf gpu
 programmable-passes/prose-4 67cd123b21f554e7 wasm
 programmable-passes/prose-5 0e816fb9c4bcf62f wasm
 programmable-passes/requirement-1 2539f79fc2dd5479 wasm
@@ -2958,6 +2982,7 @@ programming-model-synchronization/prose-11 d9837768c6a74b1f wasm
 programming-model-synchronization/prose-12 d8a12dc750c50e1b wasm
 programming-model-synchronization/prose-13 be9d28be32603e34 wasm
 programming-model-synchronization/prose-14 d4ae8c586c7b0eb6 wasm
+programming-model-synchronization/prose-15 599514704c1630bd gpu
 programming-model-synchronization/prose-16 223be4f80e822b70 wasm
 programming-model-synchronization/prose-2 c07fa2c4606c9f94 wasm
 programming-model-synchronization/prose-3 451e741af1e5b3ec wasm
@@ -3238,6 +3263,7 @@ rendering-operations/prose-7 6c8b5cc60dd5ee49 wasm
 rendering-operations/prose-8 4bea2f2f0236b295 wasm
 rendering-operations/prose-9 7d0dec5237f5a58f wasm
 rendering-operations/requirement-1 212873162e7c0f76 wasm
+renderstate c5c3c7e56d125c10 gpu
 sample-masking/prose-1 684a1fb347f0f80c wasm
 sample-masking/prose-2 816266114ffee72c wasm
 sampler-creation/prose-1 2f75a043bf8061cd wasm
