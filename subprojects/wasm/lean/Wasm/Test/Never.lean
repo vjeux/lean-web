@@ -1,4 +1,5 @@
 import Wasm.Gen.Clauses
+import Wasm.Unrolled
 
 /-!
 # What cannot become of a clause
@@ -108,62 +109,6 @@ theorem functions_get_the_next_addresses {s s_2 s_4 s_5 s_6 s_7 : Store} {jts gt
 
 /-! ## Substitutions -/
 
-theorem subst_typevar_defined (tv : TypeVar) (tvs : List TypeVar) (tus : List TypeUse) (h : tvs.length = tus.length) :
-    ∃ tu, Spec.subst_typevar tv tvs tus = some tu := by
-  induction tvs generalizing tus with
-  | nil => cases tus <;> simp_all [Spec.subst_typevar]
-  | cons v tvs ih =>
-    cases tus with
-    | nil => simp at h
-    | cons u tus => simp only [Spec.subst_typevar]; split <;> simp_all
-
-theorem minus_recs_defined (tvs : List TypeVar) (tus : List TypeUse) (h : tvs.length = tus.length) :
-    ∃ v, Spec.minus_recs tvs tus = some v ∧ v.1.length = v.2.length := by
-  induction tvs generalizing tus with
-  | nil => cases tus <;> simp_all [Spec.minus_recs]
-  | cons v tvs ih =>
-    cases tus with
-    | nil => simp at h
-    | cons u tus =>
-      obtain ⟨w, hw, same⟩ := ih tus (by simpa using h)
-      cases v <;> simp [Spec.minus_recs, hw, same]
-
-/-- A substitution of as many types as there are variables is defined on every type. -/
-theorem substitutions_defined :
-    (∀ (x : TypeUse) tvs tus, tvs.length = tus.length → ∃ y, Spec.subst_typeuse x tvs tus = some y) ∧
-      (∀ (x : RecType) tvs tus, tvs.length = tus.length → ∃ y, Spec.subst_rectype x tvs tus = some y) ∧
-      (∀ (x : List SubType) tvs tus, tvs.length = tus.length → ∃ y, Spec.subst_subtype_each x tvs tus = some y) ∧
-      (∀ (x : SubType) tvs tus, tvs.length = tus.length → ∃ y, Spec.subst_subtype x tvs tus = some y) ∧
-      (∀ (x : CompType) tvs tus, tvs.length = tus.length → ∃ y, Spec.subst_comptype x tvs tus = some y) ∧
-      (∀ (x : List ValType) tvs tus, tvs.length = tus.length → ∃ y, Spec.subst_valtype_each x tvs tus = some y) ∧
-      (∀ (x : ValType) tvs tus, tvs.length = tus.length → ∃ y, Spec.subst_valtype x tvs tus = some y) ∧
-      (∀ (x : HeapType) tvs tus, tvs.length = tus.length → ∃ y, Spec.subst_heaptype x tvs tus = some y) ∧
-      (∀ (x : FieldType) tvs tus, tvs.length = tus.length → ∃ y, Spec.subst_fieldtype x tvs tus = some y) ∧
-      (∀ (x : StorageType) tvs tus, tvs.length = tus.length → ∃ y, Spec.subst_storagetype x tvs tus = some y) ∧
-      (∀ (x : List FieldType) tvs tus, tvs.length = tus.length → ∃ y, Spec.subst_fieldtype_each x tvs tus = some y) ∧
-      (∀ (x : List TypeUse) tvs tus, tvs.length = tus.length → ∃ y, Spec.subst_typeuse_each x tvs tus = some y) := by
-  apply Spec.subst_typeuse.mutual_induct
-  case case29 =>
-    intro sts tvs tus ih same
-    obtain ⟨v, hv, same⟩ := minus_recs_defined tvs tus same
-    obtain ⟨y, hy⟩ := ih v same
-    simp [Spec.subst_rectype, hv, hy]
-  case case7 =>
-    intro ht tvs tus _ _ _ _
-    cases ht <;> simp_all [Spec.subst_heaptype]
-  all_goals
-    intros
-    simp_all only [forall_const, Spec.subst_typeuse, Spec.subst_heaptype, Spec.subst_valtype, Spec.subst_storagetype, Spec.subst_fieldtype,
-      Spec.subst_comptype, Spec.subst_subtype, Spec.subst_fieldtype_each, Spec.subst_valtype_each, Spec.subst_typeuse_each,
-      Spec.subst_subtype_each]
-    first
-    | exact ⟨_, rfl⟩
-    | exact subst_typevar_defined _ _ _ ‹_›
-    | (obtain ⟨tu, h⟩ := subst_typevar_defined _ _ _ ‹_›; rw [h]; exact ⟨_, rfl⟩)
-    | (obtain ⟨x, hx⟩ := ‹∃ _, _›; rw [hx]; exact ⟨_, rfl⟩)
-    | (rename_i h1 h2 _; obtain ⟨x, hx⟩ := h1; obtain ⟨y, hy⟩ := h2; rw [hx, Option.bind_some, hy]; exact ⟨_, rfl⟩)
-    | (rename_i h1 h2 _; obtain ⟨x, hx⟩ := h1; obtain ⟨y, hy⟩ := h2; simp [hx, hy])
-
 theorem mapM_defined {α β : Type} (f : α → Option β) (xs : List α) (h : ∀ x ∈ xs, ∃ y, f x = some y) :
     ∃ ys : List β, xs.mapM f = some ys ∧ ys.length = xs.length := by
   induction xs with
@@ -178,7 +123,7 @@ theorem unrollrt_defined (rt : RecType) : ∃ rt', Spec.unrollrt rt = some rt' :
   obtain ⟨sts⟩ := rt
   obtain ⟨ys, hys, _⟩ := mapM_defined (fun st => Spec.subst_subtype st ((List.range sts.length).map TypeVar.REC)
     ((List.range sts.length).map fun i => TypeUse.DEF (RecType.REC sts) i)) sts
-    fun st _ => substitutions_defined.2.2.2.1 st _ _ (by simp)
+    fun st _ => Types.subst_subtype_isSome st _ _ (by simp)
   exact ⟨RecType.REC ys, by simp only [Spec.unrollrt, hys]; rfl⟩
 
 /-- The variables for the types of a module are there while an index can count them. -/
@@ -193,7 +138,7 @@ theorem subst_all_deftype_defined (dt : DefType) (tus : List TypeUse) (h : tus.l
     ∃ dt', Spec.subst_all_deftype dt tus = some dt' := by
   obtain ⟨tvs, htvs, same⟩ := variables_defined tus.length h
   obtain ⟨rt, n⟩ := dt
-  obtain ⟨rt', hrt⟩ := substitutions_defined.2.1 rt tvs tus same
+  obtain ⟨rt', hrt⟩ := Types.subst_rectype_isSome rt tvs tus same
   exact ⟨DefType.DEF rt' n, by unfold Spec.subst_all_deftype; rw [htvs]; simp [Spec.subst_deftype, hrt]⟩
 
 /-- spec 016 FR1: the condition of `$clos_deftypes`, and with it those of `$clos_valtype`, `$clos_deftype`, `$clos_tagtype`,
@@ -229,7 +174,7 @@ theorem rolldt_defined (x : TypeIdx) (sts : List SubType) (h : x.toNat + sts.len
       have : x.toNat + i < 2 ^ 32 := by have := List.mem_range.mp hi; omega
       exact ⟨TypeVar.IDX (BitVec.ofNat 32 (x.toNat + i)), by simp only [uN.mk?, this, ite_true]; rfl⟩
   obtain ⟨ys, hys, length⟩ := mapM_defined (fun st => Spec.subst_subtype st tvs ((List.range sts.length).map TypeUse.REC)) sts
-    fun st _ => substitutions_defined.2.2.2.1 st _ _ (by simpa using same)
+    fun st _ => Types.subst_subtype_isSome st _ _ (by simpa using same)
   have each : (fun st => do let tvs ← (List.range sts.length).mapM fun i => do let c ← uN.mk? 32 (x.toNat + i); some (TypeVar.IDX c)
                             Spec.subst_subtype st tvs ((List.range sts.length).map TypeUse.REC)) =
       fun st => Spec.subst_subtype st tvs ((List.range sts.length).map TypeUse.REC) := by

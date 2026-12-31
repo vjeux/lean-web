@@ -1,0 +1,197 @@
+import Wasm.Gen.SoundnessContexts
+import Wasm.Unrolled
+
+/-!
+# Chains of supertypes
+
+Of a definition the rules for heap types only ask for two things: whether it is a structure, an array or a function, and what its supertypes are. In a valid context the supertypes of a valid type make a
+chain that ends, of types that are all alike in the first (spec 016 FR9).
+-/
+
+namespace Wasm.Types
+
+/-- What the rules for heap types ask of a composite type. -/
+inductive Shape where
+  | struct | array | func
+deriving DecidableEq, Repr
+
+def shapeOf : CompType → Shape
+  | .STRUCT _ => .struct
+  | .ARRAY _ => .array
+  | .FUNC _ _ => .func
+
+theorem shape_of_subst {ct ct' : CompType} {tvs : List TypeVar} {tus : List TypeUse} (h : Spec.subst_comptype ct tvs tus = some ct') : shapeOf ct' = shapeOf ct := by
+  cases ct <;> simp only [Spec.subst_comptype, Option.bind_eq_bind, Option.bind_eq_some_iff, Option.some.injEq] at h
+  · obtain ⟨_, _, rfl⟩ := h; rfl
+  · obtain ⟨_, _, rfl⟩ := h; rfl
+  · obtain ⟨_, _, _, _, rfl⟩ := h; rfl
+
+theorem shape_of_sub {C : Context} {ct ct' : CompType} (h : Spec.Comptype_sub C ct ct') : shapeOf ct = shapeOf ct' := by cases h <;> rfl
+
+/-- A concrete heap type whose supertypes make a chain that ends. Each has one at most, of its own shape. -/
+inductive Chained (C : Context) : HeapType → Prop where
+  | mk {ht : HeapType} {final? : Option Final} {tus : List TypeUse} {ct : CompType} (unrolled : Spec.unrollht_ C ht = some (.SUB final? tus ct)) (one : tus.length ≤ 1)
+      (supers : ∀ tu ∈ tus, Chained C tu.toHeapType)
+      (same : ∀ tu ∈ tus, ∃ f us ct', Spec.unrollht_ C tu.toHeapType = some (.SUB f us ct') ∧ shapeOf ct' = shapeOf ct) : Chained C ht
+
+theorem chained_congr {C : Context} {a b : HeapType} (e : Spec.unrollht_ C a = Spec.unrollht_ C b) : Chained C a → Chained C b
+  | .mk unrolled one supers same => .mk (e ▸ unrolled) one supers same
+
+/-! ## What validity says -/
+
+/-- What validity says of the supertypes of the definition `k` of a group: there is at most one, a recursive index is one before `k`, and the shape is the same. -/
+def HasGoodSupers (C : Context) (k : Nat) : SubType → Prop
+  | .SUB _ tus ct => tus.length ≤ 1 ∧ ∀ tu ∈ tus, Spec.before tu k = true ∧ ∃ us ct', Spec.unrollht_ C tu.toHeapType = some (.SUB none us ct') ∧ shapeOf ct = shapeOf ct'
+
+theorem hasGoodSupers {C : Context} {st : SubType} {k : Nat} (h : Spec.Subtype_ok2 C st (.OK k)) : HasGoodSupers C k st := by
+  cases h with
+  | @mk _ tus ct _ cts uss f one _ before len len' unroll _ sub =>
+    refine ⟨one, fun tu m => ⟨before tu m, ?_⟩⟩
+    rcases tus with _ | ⟨tu₀, _ | ⟨_, _⟩⟩
+    · cases m
+    · obtain ⟨ct₀, rfl⟩ := List.length_eq_one_iff.mp (by simpa using len)
+      obtain ⟨us₀, rfl⟩ := List.length_eq_one_iff.mp (by simpa using len'.symm)
+      obtain rfl : tu = tu₀ := by simpa using m
+      exact ⟨us₀, ct₀, unroll ct₀ tu us₀ (by simp), shape_of_sub (sub ct₀ (by simp))⟩
+    · simp at one
+
+theorem group_ok {C : Context} : {sts : List SubType} → {k : Nat} → Spec.Rectype_ok2 C (.REC sts) (.OK k) → ∀ (j : Nat) (st : SubType), sts[j]? = some st → Spec.Subtype_ok2 C st (.OK (k + j))
+  | [], _, _, _, _, e => by simp at e
+  | s :: sts, k, h, j, st, e => by
+    have parts : Spec.Subtype_ok2 C s (.OK k) ∧ Spec.Rectype_ok2 C (.REC sts) (.OK (k + 1)) := by
+      generalize r : RecType.REC (s :: sts) = rt at h
+      cases h with
+      | empty => cases r
+      | cons a b => cases r; exact ⟨a, b⟩
+    cases j with
+    | zero => obtain rfl : s = st := by simpa using e
+              exact parts.1
+    | succ j =>
+      have := group_ok parts.2 j st (by simpa using e)
+      rwa [Nat.add_assoc, Nat.add_comm 1 j] at this
+
+/-- The definitions of one group, whose types from outside of it are known to be chained. -/
+theorem chained_of_group {C C' : Context} {sts R : List SubType} (types : ∀ (x : Nat) (e : DefType), C'.TYPES[x]? = some e → C.TYPES[x]? = some e) (recs : C'.RECS = sts ++ R)
+    (there : ∀ (x : Nat) (e : DefType), C'.TYPES[x]? = some e → Chained C e.toHeapType) (ok : ∀ (j : Nat) (st : SubType), sts[j]? = some st → HasGoodSupers C' j st)
+    (inner : ∀ f tus ct, SubType.SUB f tus ct ∈ sts → ∀ d : DefType, d.toTypeUse ∈ tus → Chained C d.toHeapType) (i : Nat) : i < sts.length → Chained C (.DEF (.REC sts) i) := by
+  induction i using Nat.strongRecOn with
+  | ind i ih =>
+    intro lt
+    obtain ⟨⟨f, tus, ct⟩, e⟩ : ∃ st, sts[i]? = some st := ⟨_, List.getElem?_eq_getElem lt⟩
+    obtain ⟨one, all⟩ := ok i _ e
+    obtain ⟨ct₁, sub, unrolled⟩ := unrolldt_of_get e
+    have both : ∀ tu ∈ tus, Chained C (unrolledUse (.REC sts) sts.length tu).toHeapType ∧
+        ∃ g us ct', Spec.unrollht_ C (unrolledUse (.REC sts) sts.length tu).toHeapType = some (.SUB g us ct') ∧ shapeOf ct' = shapeOf ct₁ := by
+      intro tu m
+      obtain ⟨before, us, ct₂, un, same⟩ := all tu m
+      rw [shape_of_subst sub]
+      cases tu with
+      | IDX x =>
+        obtain ⟨d, t, u⟩ := Option.bind_eq_some_iff.mp (show C'.TYPES[x.toNat]?.bind Spec.unrolldt = _ from un)
+        have own : Spec.unrollht_ C (.IDX x) = Spec.unrolldt d := by simp [Spec.unrollht_, types _ _ t]
+        exact ⟨chained_congr (a := d.toHeapType) own.symm (there _ _ t), none, us, ct₂, own.trans u, same.symm⟩
+      | DEF rt j => exact ⟨inner f tus ct (List.mem_of_getElem? e) ⟨rt, j⟩ m, none, us, ct₂, un, same.symm⟩
+      | REC j =>
+        have before : j < i := by simpa [Spec.before] using before
+        have un : sts[j]? = some (.SUB none us ct₂) := by
+          rw [← List.getElem?_append_left (l₂ := R) (by omega), ← recs]; exact un
+        obtain ⟨ct₃, sub', un'⟩ := unrolldt_of_get un
+        rw [unrolledUse, ite_eq_left (by omega)]
+        exact ⟨ih j before (by omega), none, _, ct₃, un', by rw [shape_of_subst sub', same]⟩
+    exact .mk unrolled (by simpa using one) (by simpa using fun tu m => (both tu m).1) (by simpa using fun tu m => (both tu m).2)
+
+/-- What is to be shown of a definition that is valid with the types `T`: it is chained in every context that has them, if they are. -/
+def IsChained (T : List DefType) (d : DefType) : Prop := ∀ C : Context, (∀ (x : Nat) (e : DefType), T[x]? = some e → C.TYPES[x]? = some e) →
+  (∀ (x : Nat) (e : DefType), T[x]? = some e → Chained C e.toHeapType) → Chained C d.toHeapType
+
+theorem isChained {C : Context} {d : DefType} (h : Spec.Deftype_ok C d) : IsChained C.TYPES d := by
+  apply Spec.Deftype_ok.rec (motive_1 := fun _ _ _ => True) (motive_2 := fun _ _ _ => True) (motive_3 := fun _ _ _ => True)
+    (motive_4 := fun C tu _ => ∀ d : DefType, tu = d.toTypeUse → IsChained C.TYPES d) (motive_5 := fun _ _ _ => True) (motive_6 := fun _ _ _ => True) (motive_7 := fun _ _ _ => True)
+    (motive_8 := fun _ _ _ => True) (motive_9 := fun C st _ _ => ∀ f tus ct, st = .SUB f tus ct → ∀ d : DefType, d.toTypeUse ∈ tus → IsChained C.TYPES d)
+    (motive_10 := fun C rt _ _ => ∀ sts, rt = .REC sts → ∀ f tus ct, SubType.SUB f tus ct ∈ sts → ∀ d : DefType, d.toTypeUse ∈ tus → IsChained C.TYPES d)
+    (motive_11 := fun C d _ => IsChained C.TYPES d) (motive_12 := fun _ _ _ _ => True) (motive_13 := fun _ _ _ _ => True) (motive_14 := fun _ _ _ _ => True)
+    (motive_15 := fun _ _ _ _ => True) (motive_16 := fun _ _ _ _ => True) (motive_17 := fun _ _ _ _ => True) (motive_18 := fun _ _ _ _ => True) (motive_19 := fun _ _ _ _ => True) (t := h)
+  all_goals try (intros; trivial)
+  · intro C d _ ih d' e
+    obtain rfl : d = d' := by cases d; cases d'; cases e; rfl
+    exact ih
+  · intro C tus ct i cts uss f _ _ _ _ _ _ _ _ ih _ _ f' tus' ct' e d m
+    cases e
+    exact ih _ m d rfl
+  · intro C i sts e f tus ct m
+    cases e
+    cases m
+  · intro C s sts i _ _ ih₁ ih₂ all e f tus ct m d md
+    cases e
+    rcases List.mem_cons.mp m with h | h
+    · exact ih₁ f tus ct h.symm d md
+    · exact ih₂ sts rfl f tus ct h d md
+  · intro C rt i n sts len ok e lt ih C' types there
+    subst e
+    subst len
+    refine chained_of_group (C' := { C with RECS := sts ++ C.RECS }) types rfl there (fun j st e => ?_) (fun f tus ct m d md => ih sts rfl f tus ct m d md C' types there) i lt
+    have := hasGoodSupers (group_ok ok j st e)
+    rwa [Nat.zero_add] at this
+
+/-! ## Contexts -/
+
+/-- Every type that a context has is chained: those that it defines, and those of the recursive type around it. -/
+structure ChainedContext (C : Context) : Prop where
+  types : ∀ (x : Nat) (d : DefType), C.TYPES[x]? = some d → Chained C d.toHeapType
+  recs : ∀ (i : Nat) (st : SubType), C.RECS[i]? = some st → Chained C (.REC i)
+
+/-- The definitions of a valid context are chained: each is valid with those before it. -/
+theorem chained_types {C : Context} (ok : ∀ (i : Nat) (d : DefType), C.TYPES[i]? = some d → ∃ C', C'.TYPES = C.TYPES.take i ∧ Spec.Deftype_ok C' d) (x : Nat) :
+    ∀ d : DefType, C.TYPES[x]? = some d → Chained C d.toHeapType := by
+  induction x using Nat.strongRecOn with
+  | ind x ih =>
+    intro d e
+    obtain ⟨C', t, h⟩ := ok x d e
+    have before (y : Nat) (e' : DefType) (m : C'.TYPES[y]? = some e') : y < x ∧ C.TYPES[y]? = some e' := by
+      rw [t, List.getElem?_take] at m
+      split at m
+      · exact ⟨by assumption, m⟩
+      · cases m
+    exact isChained h C (fun y e' m => (before y e' m).2) fun y e' m => ih y (before y e' m).1 e' (before y e' m).2
+
+theorem chained_recs {C C' : Context} (types : ∀ (x : Nat) (d : DefType), C.TYPES[x]? = some d → Chained C d.toHeapType) (t : C'.TYPES = C.TYPES) (r : C'.RECS = C.RECS)
+    (ok : ∀ (i : Nat) (st : SubType), C.RECS[i]? = some st → Spec.Subtype_ok2 C' st (.OK i)) (i : Nat) : ∀ st : SubType, C.RECS[i]? = some st → Chained C (.REC i) := by
+  have same (ht : HeapType) : Spec.unrollht_ C' ht = Spec.unrollht_ C ht := by cases ht <;> simp [Spec.unrollht_, t, r]
+  induction i using Nat.strongRecOn with
+  | ind i ih =>
+    rintro ⟨f, tus, ct⟩ e
+    have valid : ∀ tu ∈ tus, Spec.Typeuse_ok C' tu := by
+      cases ok i _ e with
+      | mk _ all => exact all
+    obtain ⟨one, all⟩ := hasGoodSupers (ok i _ e)
+    refine .mk (ct := ct) (tus := tus) (final? := f) e one (fun tu m => ?_) fun tu m => ?_
+    · obtain ⟨before, us, ct', un, _⟩ := all tu m
+      rw [same] at un
+      cases tu with
+      | IDX x =>
+        obtain ⟨d, td, _⟩ := Option.bind_eq_some_iff.mp (show C.TYPES[x.toNat]?.bind Spec.unrolldt = _ from un)
+        exact chained_congr (a := d.toHeapType) (by simp [Spec.unrollht_, DefType.toHeapType, TypeUse.toHeapType, td]) (types _ _ td)
+      | DEF rt j =>
+        have h := valid _ m
+        generalize g : TypeUse.DEF rt j = tu at h
+        cases h with
+        | typeidx | rec_ => cases g
+        | @deftype _ d h =>
+          obtain rfl : d = ⟨rt, j⟩ := by cases d; cases g; rfl
+          exact isChained h C (fun x e' m => t ▸ m) fun x e' m => types x e' (t ▸ m)
+      | REC j => exact ih j (by simpa [Spec.before] using before) _ un
+    · obtain ⟨_, us, ct', un, s⟩ := all tu m
+      exact ⟨none, us, ct', same _ ▸ un, s.symm⟩
+
+/-- spec 016 FR9: in a valid context every type that is named has a chain of supertypes that ends. -/
+theorem chainedContext {C : Context} (h : Spec.Context_ok C) : ChainedContext C := by
+  obtain ⟨_, _, e, _, _, types, recs, _⟩ := h
+  have t := congrArg Context.TYPES e
+  have r := congrArg Context.RECS e
+  have own := chained_types (C := C) fun i d m => ⟨_, by rw [t]; rfl, types d i (List.mk_mem_zipIdx_iff_getElem?.mpr (by rw [t] at m; exact m))⟩
+  have valid := fun i st m => recs st i (List.mk_mem_zipIdx_iff_getElem?.mpr m)
+  refine ⟨own, chained_recs own ?_ ?_ fun i st m => valid i st (by rw [r] at m; exact m)⟩
+  · exact t.symm
+  · exact r.symm
+
+end Wasm.Types

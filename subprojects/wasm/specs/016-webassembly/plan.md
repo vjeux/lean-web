@@ -131,6 +131,7 @@ Beside the source the document has 1,735 units of its own in its seven chapters,
 
 ## Not yet
 
+- Closed types are walked as trees (`Types.addType`, `Types.matchesDef`). Where each type of a module names the one before it twice, every further type doubles the time: 24, 25, 26 and 27 of them took 0.9, 1.8, 3.6 and 7.2 s in Lean's interpreter on Dec 31 2026, so a module with 40 does not end in practice. Definitions have to be found and compared by a number of their own, with the theorem that this answers the same. Which of the two functions takes the time is not measured yet.
 - The document's prose that the official tool generates from the source (its algorithms in words): it restates the same rules, and the round trip compares the formulas.
 - A theorem for each kind of change that leaves a function the same: 69 of the 250 mistakes that no example finds (`NOT_FOUND`) have a reason in words, and 181 rest on a theorem.
 - The comparison rule by rule for types: their cases, fields and side conditions.
