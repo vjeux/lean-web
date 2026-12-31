@@ -9,12 +9,12 @@
 **A module**:
 
 ```wgsl
-fn set(to: ptr<function, i32>, unused: ptr<function, i32>) {
+fn put(to: ptr<function, i32>, unused: ptr<function, i32>) {
   *to = 1;
 }
 fn call() {
   var x = 0;
-  set(&x, &x);
+  put(&x, &x);
 }
 ```
 

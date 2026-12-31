@@ -1,0 +1,16 @@
+# not yet: chromium, firefox
+# The 8 bits of BC7 are a number “by multiplying by 1/255” (Khronos Data Format Specification, §20.1), and the number of `f32` that is nearest to 105/255 is 0x3ed2d2d3. The browsers multiply with the `f32` that is
+# nearest to 1/255, which rounds twice. Chromium 159.0.8154.112 and Firefox 162.0.2 give the same, on SwiftShader (Dec 31 2026).
+
+texels bc7-rgba-unorm 40a06830180c0683c160301800000000
+
+standard:
+3f018182 3ea2a2a3 3f018182 3ed2d2d3
+3f018182 3eeaeaeb 3ec2c2c3 3efafafb
+3f018182 3f018182 3f018182 3f018182
+3f018182 3f018182 3f018182 3f018182
+chromium, firefox:
+3f018182 3ea2a2a3 3f018182 3ed2d2d4
+3f018182 3eeaeaec 3ec2c2c4 3efafafc
+3f018182 3f018182 3f018182 3f018182
+3f018182 3f018182 3f018182 3f018182

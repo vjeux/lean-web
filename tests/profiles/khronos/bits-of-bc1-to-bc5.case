@@ -1,0 +1,16 @@
+# not yet: chromium, firefox
+# What is between two endpoints is worked out with the endpoints as numbers, a signed byte over 127 and -1 for -128 (Khronos Data Format Specification, §19.1 and §19.2), and nothing is rounded. The browsers work with
+# whole numbers: -128 stays -128, and the quotient is cut to 8 bits. So the third texel, 5/7 of the way from 100 to -1, is -82/127 there and -81.6/127 by the text. Chromium 159.0.8154.112 and Firefox 162.0.2 give the same, on SwiftShader (Dec 31 2026).
+
+texels bc4-r-snorm 806488c6fa88c6fa
+
+standard:
+bf800000 3f499326 bf247c2c be91f0ae
+3d945beb 3edc1ea4 bf800000 3f800000
+bf800000 3f499326 bf247c2c be91f0ae
+3d945beb 3edc1ea4 bf800000 3f800000
+chromium, firefox:
+bf800000 3f499326 bf254a95 be912244
+3d810204 3ed9b367 bf800000 3f800000
+bf800000 3f499326 bf254a95 be912244
+3d810204 3ed9b367 bf800000 3f800000

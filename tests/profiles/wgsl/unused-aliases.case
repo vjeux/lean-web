@@ -1,9 +1,9 @@
 # not yet: chromium, firefox
 # Two pointers to one variable, and the function writes through one of them (§11.4.1.2, docs/spec-issues/wgsl-unused-aliases.md). WebGPU's conformance
-# suite takes the module, for the other one is not used. Chromium 159.0.8154.112 and Firefox 162.0.2 were run with WebGPU on SwiftShader (Dec 30 2026);
+# suite takes the module, for the other one is not used. Chromium 159.0.8154.112 and Firefox 162.0.2 were run with WebGPU on SwiftShader (Dec 31 2026);
 # WebKit was not looked at.
 
-fn set(to: ptr<function, i32>, unused: ptr<function, i32>) { *to = 1; } fn call() { var x = 0; set(&x, &x); }
+fn put(to: ptr<function, i32>, unused: ptr<function, i32>) { *to = 1; } fn call() { var x = 0; put(&x, &x); }
 
 standard:
 an error

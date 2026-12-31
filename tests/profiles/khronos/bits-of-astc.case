@@ -1,0 +1,16 @@
+# not yet: chromium, firefox
+# A block of one color, whose red is 255 of 65536. As a number of 16 bits that is 255/65536, and as one of 8 bits “the top 8 bits”, which are 0 (Khronos Data Format Specification, §23.18.2 and §23.22). The browsers
+# round to the nearest number of 8 bits, 1/255. Chromium 159.0.8154.112 and Firefox 162.0.2 give the same, on SwiftShader (Dec 31 2026).
+
+texels astc-4x4-unorm fcfdffffffffffffff00ff7f0101ffff
+
+standard:
+3b7f0000 3b7f0000 3b7f0000 3b7f0000
+3b7f0000 3b7f0000 3b7f0000 3b7f0000
+3b7f0000 3b7f0000 3b7f0000 3b7f0000
+3b7f0000 3b7f0000 3b7f0000 3b7f0000
+chromium, firefox:
+3b808081 3b808081 3b808081 3b808081
+3b808081 3b808081 3b808081 3b808081
+3b808081 3b808081 3b808081 3b808081
+3b808081 3b808081 3b808081 3b808081

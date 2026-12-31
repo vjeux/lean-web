@@ -15,6 +15,11 @@
 run comment-in-its-own-end
 run comment-without-an-end
 run greatest-literal
+run khronos/bits-of-astc
+run khronos/bits-of-bc1-to-bc5
+run khronos/bits-of-eac
+run khronos/colors-of-srgb
+run khronos/division-by-255
 run ldexp-of-an-abstract-number
 run list-behind-an-assignment
 run name-in-a-continuing-block

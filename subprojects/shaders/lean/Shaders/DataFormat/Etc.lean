@@ -101,7 +101,7 @@ def etc1 (block : Nat) : Texels :=
   | .individual | .differential => own
   | _ => own.map fun all => (all.take 3).map .anything ++ [.one]
 
-/-- A block of ETC1 is decoded as one of ETC2, unless its colors go over or under: RGB ETC2 “is a superset of the older ETC1 format” (§22). So what browsers show of ETC2 holds for ETC1, too. -/
+/-- spec 067 FR8: a block of ETC1 is decoded as one of ETC2, unless its colors go over or under: RGB ETC2 “is a superset of the older ETC1 format” (§22). So what browsers show of ETC2 holds for ETC1, too. -/
 theorem etc1_is_etc2 (block : Nat) (h : etcMode (bigEndian block 0) false = .individual ∨ etcMode (bigEndian block 0) false = .differential) : etc1 block = etc2 false block := by
   rcases h with h | h <;> simp [etc1, h]
 

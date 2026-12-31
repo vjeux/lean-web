@@ -87,7 +87,7 @@ pub fn find(repo: &Repo, name: &str) -> Result<OwnComparison> {
 }
 
 /// Those from before Dec 31 2026 whose lanes still owe them the test in which they refuse a wrong answer. Whoever writes it takes the line away, and none may come.
-const OWED: &[&str] = &["libraries", "net/http2", "net/openssl", "raster/chromium", "shaders/second-decoder"];
+const OWED: &[&str] = &["libraries", "net/http2", "net/openssl", "raster/chromium"];
 
 /// Every comparison is shown answers that it has to refuse, in a test of its crate (spec 004 FR6): one that takes everything finds nothing, and looks the same as one that finds nothing wrong. On Dec 31 2026 that of ASTC took a wrong texel.
 fn check_refuses(tree: &Tree, own: &[OwnComparison]) -> Vec<Finding> {

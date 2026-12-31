@@ -1597,7 +1597,7 @@ license = "MIT"
 
 [chromium]
 title = "Chromium: Chrome for Testing, its full browser for what a page sees and its headless shell for frames (spec 004 FR19)"
-used-by = ["differential chromium", "differential raster/chromium", "differential compression/chromium"]
+used-by = ["differential chromium", "differential raster/chromium", "differential compression/chromium", "differential shaders/blocks"]
 
 [chromium.latest]
 page = "https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions.json"
@@ -1700,7 +1700,7 @@ license = "Sun's notice for fdlibm, which permits using, copying, changing and d
 
 [firefox]
 title = "Firefox"
-used-by = ["differential firefox", "differential pdf/jbig2", "differential pdf/jpx", "differential compression/firefox"]
+used-by = ["differential firefox", "differential pdf/jbig2", "differential pdf/jpx", "differential compression/firefox", "differential shaders/blocks"]
 latest = { page = "https://product-details.mozilla.org/1.0/firefox_versions.json", pattern = '"LATEST_FIREFOX_VERSION": "{version}"' }
 
 [firefox.versions."162.0.2"]

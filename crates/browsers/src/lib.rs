@@ -74,8 +74,8 @@ impl Site {
     }
 }
 
-/// The command that opens an address, with an empty directory for a profile.
-type Start = dyn Fn(&Path, &str) -> Result<Command> + Send;
+/// The command that opens an address, with an empty directory for a profile, and the driver of its GPU if it has one.
+type Start = dyn Fn(&Path, &str, Option<&Path>) -> Result<Command> + Send;
 
 /// One browser at a time, started when it is needed.
 pub struct Browser {
@@ -84,6 +84,8 @@ pub struct Browser {
     limits: Limits,
     /// With what the page comes over TLS, if it does.
     certificate: Option<Certificate>,
+    /// Where SwiftShader's driver is, if the page has WebGPU.
+    swiftshader: Option<PathBuf>,
     open: Option<Open>,
 }
 
@@ -102,15 +104,23 @@ impl Browser {
     /// The browser in this directory of an input. The limits are for one question; the time is also for the browser to start.
     pub fn new(kind: Kind, directory: &Path, site: Site, limits: Limits) -> Browser {
         let directory = directory.to_path_buf();
-        Browser::by(move |profile, address| kind.command(&directory, profile, address), site, limits)
+        let start = move |profile: &Path, address: &str, swiftshader: Option<&Path>| {
+            kind.command(&directory, profile, address, swiftshader)
+        };
+        Browser::by(start, site, limits)
     }
 
     fn by(
-        start: impl Fn(&Path, &str) -> Result<Command> + Send + 'static,
+        start: impl Fn(&Path, &str, Option<&Path>) -> Result<Command> + Send + 'static,
         site: Site,
         limits: Limits,
     ) -> Browser {
-        Browser { start: Box::new(start), site, limits, certificate: None, open: None }
+        Browser { start: Box::new(start), site, limits, certificate: None, swiftshader: None, open: None }
+    }
+
+    /// The same with WebGPU on a machine without a GPU: SwiftShader computes on the processor. Its driver comes with Chromium, whose input is in this directory, for Firefox too.
+    pub fn with_webgpu(self, chromium: &Path) -> Browser {
+        Browser { swiftshader: Some(chromium.join("shell/chrome-headless-shell-linux64")), ..self }
     }
 
     /// The same with a page that comes over TLS, which Firefox wants for dictionaries (RFC 9842). Its profile takes this one certificate for the address.
@@ -166,7 +176,8 @@ impl Browser {
             None => None,
         };
         let address = front.as_ref().map_or_else(|| server.address(), Front::address);
-        let group = Group::start(&mut (self.start)(&profile.0, &format!("{address}/"))?, &profile.0)?;
+        let mut command = (self.start)(&profile.0, &format!("{address}/"), self.swiftshader.as_deref())?;
+        let group = Group::start(&mut command, &profile.0)?;
         Ok(Open { group, questions, answers, _front: front, _server: server, _profile: profile })
     }
 }

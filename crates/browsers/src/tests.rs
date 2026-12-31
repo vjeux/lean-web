@@ -50,7 +50,7 @@ fn stand_in() {
 }
 
 fn browser(milliseconds: u64) -> Browser {
-    let start = |profile: &Path, address: &str| {
+    let start = |profile: &Path, address: &str, _: Option<&Path>| {
         assert!(std::fs::read_dir(profile)?.next().is_none(), "the profile is not empty");
         std::fs::write(profile.join("history"), "")?;
         let mut command = Command::new(std::env::current_exe()?);
@@ -104,8 +104,38 @@ fn missing_libraries_are_named() {
     if ls.is_file() && Command::new("ldd").arg(ls).output().is_ok_and(|output| output.status.success()) {
         assert_eq!(Kind::missing_libraries(ls, &[]).unwrap(), Vec::<String>::new());
     }
-    let page = Kind::Webkit.command(Path::new("/nothing/here"), Path::new("/tmp"), "http://127.0.0.1:1/");
+    let page =
+        Kind::Webkit.command(Path::new("/nothing/here"), Path::new("/tmp"), "http://127.0.0.1:1/", None);
     assert!(page.is_err_and(|why| why.to_string().starts_with("no /nothing/here/webkit")));
+}
+
+/// spec 067 FR15: with WebGPU, Chromium is not told to do without a GPU, Firefox gets the driver that comes with Chromium, and WebKit, whose build for Linux has none, is an error.
+#[test]
+fn webgpu_computes_on_the_processor() {
+    let root = Profile::new().unwrap();
+    let put = |path: &str| {
+        let path = root.0.join(path);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, "").unwrap();
+    };
+    let shell = "shell/chrome-headless-shell-linux64";
+    put(&format!("{shell}/chrome-headless-shell"));
+    put("firefox/firefox/firefox");
+    let swiftshader = root.0.join(shell);
+    let of = |kind: Kind, swiftshader: Option<&Path>| {
+        kind.command(&root.0, &root.0, "http://127.0.0.1:1/", swiftshader)
+    };
+    assert!(of(Kind::Chromium, Some(&swiftshader)).unwrap_err().to_string().contains("vk_swiftshader"));
+    put(&format!("{shell}/vk_swiftshader_icd.json"));
+    let has = |command: &Command, own: &str| command.get_args().any(|argument| argument == own);
+    let (with, without) =
+        (of(Kind::Chromium, Some(&swiftshader)).unwrap(), of(Kind::Chromium, None).unwrap());
+    assert!(has(&with, "--use-webgpu-adapter=swiftshader") && !has(&with, "--disable-gpu"));
+    assert!(!has(&without, "--use-webgpu-adapter=swiftshader") && has(&without, "--disable-gpu"));
+    let settings = || std::fs::read_to_string(root.0.join("user.js")).unwrap();
+    let driver = |command: &Command| command.get_envs().any(|(name, _)| name == "VK_ICD_FILENAMES");
+    assert!(driver(&of(Kind::Firefox, Some(&swiftshader)).unwrap()) && settings().contains("webgpu"));
+    assert!(!driver(&of(Kind::Firefox, None).unwrap()) && !settings().contains("webgpu"));
 }
 
 /// spec 003 FR7: the browsers have the names of their inputs, and one that is not there is an error.

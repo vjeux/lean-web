@@ -5,7 +5,7 @@
 //! the one that the Lean program takes. Where the text leaves a choice to whoever decodes, the program has to allow the other one too, and a number that no decoder can give it has to
 //! refuse: without that a program that takes any number would be like all decoders.
 
-mod astc;
+pub mod astc;
 mod etc;
 mod pvrtc;
 
@@ -41,7 +41,7 @@ type Texel = [Option<f32>; 4];
 
 /// Which decoder of ASTC it is, where the text leaves that to whoever uses the format (§23.5).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Choice {
+pub enum Choice {
     /// The one that the Lean program takes.
     First,
     /// Another one that it has to allow.
@@ -51,7 +51,7 @@ enum Choice {
 }
 
 /// What a block or an image gives: its texels along the rows, and what was in it, for the counts.
-struct Decoded {
+pub struct Decoded {
     kind: String,
     texels: Vec<Texel>,
 }
@@ -73,11 +73,11 @@ fn linear(x: f64) -> f64 {
     if x <= 0.04045 { x / 12.92 } else { ((x + 0.055) / 1.055).powf(2.4) }
 }
 
-fn hex(bytes: &[u8]) -> String {
+pub fn hex(bytes: &[u8]) -> String {
     bytes.iter().map(|byte| format!("{byte:02x}")).collect()
 }
 
-fn unhex(digits: &str) -> Result<Vec<u8>> {
+pub fn unhex(digits: &str) -> Result<Vec<u8>> {
     let pairs = digits.as_bytes().chunks(2);
     pairs.map(|pair| Ok(u8::from_str_radix(std::str::from_utf8(pair)?, 16)?)).collect()
 }
@@ -95,12 +95,6 @@ struct Case {
 struct Judged {
     kinds: Vec<String>,
     difference: Option<String>,
-}
-
-/// The size of a block of ASTC in the name of its format.
-fn footprint(format: &str) -> Option<(usize, usize)> {
-    let (width, height) = format.strip_prefix("astc-")?.split('-').next()?.split_once('x')?;
-    Some((width.parse().ok()?, height.parse().ok()?))
 }
 
 impl Case {
@@ -150,7 +144,7 @@ impl Case {
     /// The blocks, or the whole image where they do not stand alone.
     fn decoded(&self, choice: Choice) -> Result<Vec<Decoded>> {
         let data = unhex(&self.data)?;
-        if let Some(size) = footprint(&self.format) {
+        if let Some(size) = astc::footprint(&self.format) {
             let blocks = data.as_chunks::<16>().0.iter();
             return Ok(blocks.map(|own| astc::decode(u128::from_le_bytes(*own), size, choice)).collect());
         }
@@ -185,26 +179,29 @@ impl Case {
 
     /// What the program takes is what the first decoder gives.
     fn as_taken(&self, own: &[Decoded], program: &mut Worker) -> Result<Option<String>> {
-        let theirs = match ask::<Image>(program, &self.question("image", None))? {
-            Ok(own) => own.texels,
-            Err(why) => return Ok(Some(why)),
-        };
+        Ok(match ask::<Image>(program, &self.question("image", None))? {
+            Ok(theirs) => self.other_texel(own, &theirs.texels),
+            Err(why) => Some(why),
+        })
+    }
+
+    /// The first texel of the image that is another one than by the second decoder. Where that says that a number can be anything, any is taken.
+    fn other_texel(&self, own: &[Decoded], theirs: &[[u32; 4]]) -> Option<String> {
         if theirs.len() != self.width * self.height {
-            return Ok(Some(format!("{} texels", theirs.len())));
+            return Some(format!("{} texels", theirs.len()));
         }
         // How many texels stand in a row of a block.
         let one = own[0].texels.len() / self.height;
         let is_same = |ours: &Texel, given: &[u32; 4]| {
             ours.iter().zip(given).all(|(own, bits)| own.is_none_or(|own| own.to_bits() == *bits))
         };
-        let other = theirs.iter().enumerate().find_map(|(i, given)| {
+        theirs.iter().enumerate().find_map(|(i, given)| {
             let (x, y) = (i % self.width, i / self.width);
             let ours = own[x / one].texels[y * one + x % one];
             let shown = given.map(f32::from_bits);
             (!is_same(&ours, given))
                 .then(|| format!("the texel {x}, {y} is {shown:?}, and by the second decoder {ours:?}"))
-        });
-        Ok(other)
+        })
     }
 
     /// The program allows what another decoder gives, and not a number that none gives.
@@ -379,6 +376,37 @@ mod tests {
         assert!(of.iter().all(|(bits, own)| half(*bits) == *own));
         assert_eq!([half(0x3C00), half(0xC000), half(0x7BFF)], [1.0, -2.0, 65504.0]);
         assert!(half(0x7C00) == f32::INFINITY && half(0xFC00) == f32::NEG_INFINITY && half(0x7C01).is_nan());
+    }
+
+    /// spec 004 FR6, spec 067 FR8: an image with one other number is refused, wherever it stands and in each format, also where it is off by one unit in the last place; and so is one with a texel less. What the second decoder
+    /// says can be anything is taken as it comes.
+    #[test]
+    fn other_texels_are_refused() {
+        let (mut refused, mut taken) = (0, 0);
+        for seed in 0..200 {
+            let case = Case::new(&mut Random(seed));
+            let own = case.decoded(Choice::First).unwrap();
+            let one = own[0].texels.len() / case.height;
+            let texel =
+                |i: usize| own[i % case.width / one].texels[i / case.width * one + i % case.width % one];
+            let mut same: Vec<[u32; 4]> =
+                (0..case.width * case.height).map(|i| texel(i).map(|x| x.map_or(1, f32::to_bits))).collect();
+            assert_eq!(case.other_texel(&own, &same), None, "{}", case.format);
+            for place in [0, seed as usize % same.len(), same.len() - 1] {
+                let component = seed as usize % 4;
+                same[place][component] ^= 1;
+                let is_refused = case.other_texel(&own, &same).is_some();
+                assert_eq!(is_refused, texel(place)[component].is_some(), "{}", case.format);
+                if is_refused {
+                    refused += 1
+                } else {
+                    taken += 1
+                }
+                same[place][component] ^= 1;
+            }
+            assert!(case.other_texel(&own, &same[1..]).is_some());
+        }
+        assert!(refused > 500 && taken > 0, "{refused} refused, {taken} taken");
     }
 
     /// spec 067 FR8: a case is the same for its seed, is read again as it was kept, and has as many texels as its image. All formats come.

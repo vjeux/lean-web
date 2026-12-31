@@ -41,6 +41,13 @@ user_pref("services.settings.server", "data:,");
 user_pref("toolkit.telemetry.enabled", false);
 "#;
 
+const FIREFOX_WITH_WEBGPU: &str = r#"user_pref("dom.webgpu.enabled", true);
+user_pref("gfx.webgpu.ignore-blocklist", true);
+"#;
+
+/// What says where SwiftShader's driver is, in the directory of the pinned Chromium that has it.
+const DRIVER: &str = "vk_swiftshader_icd.json";
+
 impl Kind {
     pub fn named(name: &str) -> Result<Kind> {
         Ok(match name {
@@ -77,9 +84,20 @@ impl Kind {
         Ok(missing.filter_map(|line| line.split_whitespace().next()).map(str::to_string).collect())
     }
 
-    /// The command that opens a page, with a directory for its profile, which is there and empty. A browser that can't start here is an error that says why.
-    pub fn command(self, directory: &Path, profile: &Path, address: &str) -> Result<Command> {
+    /// The command that opens a page, with a directory for its profile, which is there and empty. With `swiftshader`, the directory that has the driver of that name, a page has
+    /// WebGPU, which computes on the processor. A browser that can't start here is an error that says why.
+    pub fn command(
+        self,
+        directory: &Path,
+        profile: &Path,
+        address: &str,
+        swiftshader: Option<&Path>,
+    ) -> Result<Command> {
         let program = self.program(directory)?;
+        if let Some(driver) = swiftshader.map(|own| own.join(DRIVER)) {
+            ensure!(self != Kind::Webkit, "WebKit's build for Linux has no WebGPU");
+            ensure!(driver.is_file(), "no {}", driver.display());
+        }
         if self == Kind::Webkit {
             let own = program.ancestors().nth(2).context("a program without a directory")?;
             let missing = Kind::missing_libraries(
@@ -102,7 +120,16 @@ impl Kind {
         command.env("HOME", profile).env("TZ", "UTC").env("LANG", "en_US.UTF-8");
         match self {
             Kind::Chromium => {
-                command.args(["--no-sandbox", "--disable-gpu", "--lang=en-US", "--no-first-run"]);
+                command.args(["--no-sandbox", "--lang=en-US", "--no-first-run"]);
+                match swiftshader {
+                    None => command.arg("--disable-gpu"),
+                    // It has its own copy of the driver.
+                    Some(_) => command.args([
+                        "--enable-unsafe-webgpu",
+                        "--use-webgpu-adapter=swiftshader",
+                        "--use-angle=swiftshader",
+                    ]),
+                };
                 command.args(["--disable-background-networking", "--disable-field-trial-config"]);
                 // A page is only shown and left open when something may still ask for it.
                 command.arg("--remote-debugging-port=0");
@@ -111,8 +138,13 @@ impl Kind {
             }
             Kind::Firefox => {
                 let settings = profile.join("user.js");
-                std::fs::write(&settings, FIREFOX)
+                let more = if swiftshader.is_some() { FIREFOX_WITH_WEBGPU } else { "" };
+                std::fs::write(&settings, format!("{FIREFOX}{more}"))
                     .with_context(|| format!("writing {}", settings.display()))?;
+                if let Some(own) = swiftshader {
+                    // Where the system's `libvulkan.so.1` looks for a driver.
+                    command.env("VK_ICD_FILENAMES", own.join(DRIVER));
+                }
                 command.args(["--headless", "--no-remote", "--profile"]).arg(profile).arg(address);
             }
             Kind::Webkit => {

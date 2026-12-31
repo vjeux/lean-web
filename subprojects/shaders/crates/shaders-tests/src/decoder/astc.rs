@@ -22,6 +22,12 @@ pub const FOOTPRINTS: [(usize, usize); 14] = [
     (12, 12),
 ];
 
+/// The size of a block of ASTC in the name of its format.
+pub fn footprint(format: &str) -> Option<(usize, usize)> {
+    let (width, height) = format.strip_prefix("astc-")?.split('-').next()?.split_once('x')?;
+    Some((width.parse().ok()?, height.parse().ok()?))
+}
+
 /// The bits of a block from `high` down to `low`.
 fn slice(block: u128, high: u32, low: u32) -> u32 {
     ((block >> low) & ((1 << (high - low + 1)) - 1)) as u32

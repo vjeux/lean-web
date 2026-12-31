@@ -1,0 +1,16 @@
+# not yet: chromium, firefox
+# The linear number for 138/255 of sRGB is ((138/255 + 0.055)/1.055)^2.4 (Khronos Data Format Specification, §13.3.1), 0.25415209 as the nearest number of `f32`. The browsers work it out with less accuracy, and are 24
+# units in the last place away here. Chromium 159.0.8154.112 and Firefox 162.0.2 give the same, on SwiftShader (Dec 31 2026).
+
+texels etc2-rgb8unorm-srgb 8888880000000000
+
+standard:
+3e822039 3e822039 3e822039 3e822039
+3e822039 3e822039 3e822039 3e822039
+3e822039 3e822039 3e822039 3e822039
+3e822039 3e822039 3e822039 3e822039
+chromium, firefox:
+3e822021 3e822021 3e822021 3e822021
+3e822021 3e822021 3e822021 3e822021
+3e822021 3e822021 3e822021 3e822021
+3e822021 3e822021 3e822021 3e822021

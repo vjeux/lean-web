@@ -23,7 +23,8 @@ import Shaders.Run.Textures
 - `{"ask": "image", "format", "width", "height", "data"}`: the texels of an image in a compressed format, row after row, each with four numbers of `f32` as their bits.
 - `{"ask": "texels", "format", "data", "given"}`: which of the texels that somebody else has read from some blocks are not among those that the text allows.
 - `{"ask": "dispatch", "pipeline", "count", "bindings", "immediates"}`: run a compute shader. A binding has its `group`, its `binding`, and what it is: a part of a buffer with `buffer`, `offset` and `size`, a `view` of a
-  texture, or a `sampler`. The answer has the dynamic errors that there were.
+  texture, or a `sampler`. The answer has the dynamic errors that there were. With `given`, what something else has in a buffer after the same run, by its `group` and `binding` with the `data`, there are `verdicts`:
+  `{"outside": n}` for the first byte that is none that the text allows, `"exact"` when there is no other, and else `"bounds"` (FR13).
 - `{"ask": "draw", "pipeline", "call", "colors", "depthStencil", "viewport", "scissor", "constant for blending", "reference for the stencil", "buffers of vertices", "buffer of indices", "bindings", "immediates"}`: a draw into some views. The answer has
   how many samples passed all tests, too.
 -/
@@ -167,8 +168,17 @@ private def said (errors : List DynamicError) (isUnsure : Bool) (more : List (St
 /-- Why a run has no result: at a limit of ours it could have gone on, and else something is not written. -/
 private def stoppedBy (what : String) : Json := if what = tooManyRequests then Protocol.limit what else Protocol.unsupported what
 
-/-- Run a compute shader. -/
-def dispatch (d : Gpu) (stage : ShaderStage) (count : Nat × Nat × Nat) (bound : List Bound) (immediates : ByteArray) : Json × Gpu :=
+/-- Bytes that something else has where a run writes, as the numbers of so many bytes each, whose first byte is the last. -/
+def numbersIn (width : Nat) (bytes : ByteArray) : Array Nat :=
+  .ofFn fun (i : Fin (bytes.size / max width 1)) => (List.range width).foldr (fun k n => n * 256 + ((bytes[i.val * width + k]?).getD 0).toNat) 0
+
+private def verdict : Verdict → Json
+  | .outside n => .obj [("outside", .num n)]
+  | .exactInside => .str "exact"
+  | .consistentWithBounds => .str "bounds"
+
+/-- Run a compute shader. `theirs` has what something else has in some of the buffers after the same run, by their places: each is held to what is allowed (spec 067 FR13). -/
+def dispatch (d : Gpu) (stage : ShaderStage) (count : Nat × Nat × Nat) (bound : List Bound) (immediates : ByteArray) (theirs : List ((Nat × Nat) × ByteArray) := []) : Json × Gpu :=
   let d := d.looking [stage] bound
   match d.bindings? [stage] bound with
   | none => (Protocol.unsupported "what is bound", d)
@@ -177,7 +187,11 @@ def dispatch (d : Gpu) (stage : ShaderStage) (count : Nat × Nat × Nat) (bound 
     let o := Wgsl.dispatch stage count buffers { overlaps := overlaps stage bound } handles
     match o.stopped with
     | some what => (stoppedBy what, d)
-    | none => (said o.errors o.isUnsure, d.putBack [stage] bound (bindings.after stage o))
+    | none =>
+      let verdicts := theirs.map fun (place, bytes) => match stage.variables.find? (·.binding = some place) with
+        | some v => verdict (o.check v.name (numbersIn 2 bytes))
+        | none => .null
+      (said o.errors o.isUnsure (if theirs.isEmpty then [] else [("verdicts", .arr verdicts)]), d.putBack [stage] bound (bindings.after stage o))
 
 /-- The attachments of a pass. -/
 structure Pass where
@@ -193,8 +207,9 @@ def putAttachment (d : Gpu) (a : Option Target) (own : Option (Aspect × Attachm
   | some a, some (aspect, _), some after => d.withTexture a.view.texture (a.putBack · aspect after)
   | _, _, _ => d
 
-/-- Draw into the attachments of a pass. -/
-def draw (d : Gpu) (p : RenderPipeline) (s : RenderState) (call : DrawCall) (pass : Pass) (bound : List Bound) : Json × Gpu :=
+/-- Draw into the attachments of a pass. `theirs` has the texels that something else has in the color attachments after the same draw, and in the depth and the stencil behind them; each is held to what is allowed
+(spec 067 FR13). -/
+def draw (d : Gpu) (p : RenderPipeline) (s : RenderState) (call : DrawCall) (pass : Pass) (bound : List Bound) (theirs : List (Option ByteArray) := []) : Json × Gpu :=
   let stages := p.vertex :: p.fragment.toList
   let d := d.looking stages bound
   match d.bindings? stages bound with
@@ -210,7 +225,11 @@ def draw (d : Gpu) (p : RenderPipeline) (s : RenderState) (call : DrawCall) (pas
       let d := (pass.colors.zip (colors.zip o.attachments.colors)).foldl (init := d) fun d (a, own, after) => d.putAttachment a own after
       let d := d.putAttachment pass.depthStencil depth o.attachments.depthStencil.depth
       let d := d.putAttachment pass.depthStencil stencil o.attachments.depthStencil.stencil
-      (said o.errors o.isUnsure [("passed", .num o.attachments.passed.1)], d.putBack stages bound o.bindings)
+      let after := o.attachments.colors ++ [o.attachments.depthStencil.depth, o.attachments.depthStencil.stencil]
+      let verdicts := (after.zip theirs).map fun
+        | (some a, some bytes) => verdict (o.check a (numbersIn ((a.image.layout.bits + 7) / 8) bytes))
+        | _ => .null
+      (said o.errors o.isUnsure ([("passed", .num o.attachments.passed.1)] ++ if theirs.isEmpty then [] else [("verdicts", .arr verdicts)]), d.putBack stages bound o.bindings)
 
 /-- All texels of an attachment with the same components. -/
 def clear (d : Gpu) (a : Target) (aspect : String) (components : List Dyadic) : Gpu := match d.attachment? a aspect with
@@ -272,6 +291,7 @@ def readRenderPipeline (d : Device) (j : Json) : Except String (Except Json (Ren
   return do
     let made : RenderPipeline := {
       vertex := ← vertex, fragment := ← fragment, topology, stripIndexFormat, isCounterClockwise, cull, unclippedDepth, samples, sampleMask, alphaToCoverage, targets, depthStencil }
+    if let some why := made.fragment.bind (checkInterstage made.vertex) then throw (refused (reprStr why))
     return (made, buffers)
 
 /-- What a pass has set when a draw is issued, without what is bound for the shaders. -/
@@ -406,16 +426,22 @@ def respond (d : Gpu) (request : Json) : Except String (IO (Json × Gpu)) := do
     let call ← readCall (← request.get "call" some)
     let colors ← (← request.getD "colors" Json.arr? []).mapM readTarget
     let depthStencil ← readTarget ((request.field? "depthStencil").getD .null)
-    return do return d.draw p state call { colors, depthStencil } bound
+    let theirs ← (← request.getD "given" Json.arr? []).mapM fun
+      | .null => pure none
+      | bytes => match bytes.hex? with
+        | some bytes => pure (some bytes)
+        | none => throw "the texels of an attachment are bytes"
+    return do return d.draw p state call { colors, depthStencil } bound theirs
   | "dispatch" =>
     let count ← match (← request.get "count" Json.arr?).mapM Json.nat? with
       | some [x, y, z] => pure (x, y, z)
       | _ => .error "a count has three numbers"
     let bound ← (← request.getD "bindings" Json.arr? []).mapM readBound
     let immediates ← request.getD "immediates" Json.hex? .empty
+    let theirs ← (← request.getD "given" Json.arr? []).mapM fun one => do return ((← one.get "group" Json.nat?, ← one.get "binding" Json.nat?), ← one.get "data" Json.hex?)
     match d.stages[← of "pipeline"]? with
     | none => return pure (refused "the pipeline is invalid", d)
-    | some stage => return do return d.dispatch stage count bound immediates
+    | some stage => return do return d.dispatch stage count bound immediates theirs
   | other => return pure (Protocol.unsupported other, d)
 
 end Shaders.Run

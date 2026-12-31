@@ -35,9 +35,17 @@ runner = "lean-web-shaders"
 # Decoders of compressed textures that are read from the same text by somebody else.
 [package.metadata.comparisons.second-decoder]
 runner = "lean-web-shaders"
+refuses = "other_texels_are_refused"
+
+# WebGPU in a browser computes on SwiftShader, which comes with Chromium. The program has comparisons with modules of WGSL for each browser, too, which come here once each of their finds has its row.
+[package.metadata.comparisons.blocks]
+runner = "lean-web-shaders"
+inputs = ["chromium", "firefox"]
+refuses = "only_roundings_are_known"
 
 [dependencies]
 anyhow.workspace = true
+browsers.workspace = true
 conformance.workspace = true
 numbers.workspace = true
 processors.workspace = true
