@@ -590,6 +590,9 @@ pub struct Record {
     pub known: Option<usize>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub kinds: Option<usize>,
+    /// Of how many such reasons the cases stay away, where they do.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub without: Option<usize>,
     /// When that was, in seconds since 1970.
     pub time: i64,
 }
@@ -599,7 +602,8 @@ impl Record {
     fn shown(&self) -> String {
         match (self.known, self.kinds) {
             (Some(known), Some(kinds)) => {
-                Compared { cases: self.cases, differ: self.differ, known, kinds }.shown()
+                let without = self.without.unwrap_or(0);
+                Compared { cases: self.cases, differ: self.differ, known, kinds, without }.shown()
             }
             _ => format!("{} of them differ, and nobody has said how many are known", grouped(self.differ)),
         }
@@ -704,9 +708,9 @@ fn recorded(
     compared: Compared,
     time: i64,
 ) -> Record {
-    let Compared { cases, differ, known, kinds } = compared;
-    let (known, kinds) = (Some(known), Some(kinds));
-    Record { lean, inputs, seed, seconds: SECONDS, cases, differ, known, kinds, time }
+    let Compared { cases, differ, known, kinds, without } = compared;
+    let (known, kinds, without) = (Some(known), Some(kinds), Some(without).filter(|without| *without > 0));
+    Record { lean, inputs, seed, seconds: SECONDS, cases, differ, known, kinds, without, time }
 }
 
 /// How far each text is, by its name and a subsystem.
@@ -1080,10 +1084,20 @@ pub mod tests {
     /// said stands, and says so.
     #[test]
     fn what_is_known_stands_in_the_record() {
-        let of = |known: usize, kinds: usize| {
-            let compared = Compared { cases: LEAST, differ: 0, known, kinds };
+        let with = |known: usize, kinds: usize, without: usize| {
+            let compared = Compared { cases: LEAST, differ: 0, known, kinds, without };
             recorded("1".into(), BTreeMap::new(), "1".into(), compared, BEFORE)
         };
+        let of = |known: usize, kinds: usize| with(known, kinds, 0);
+        // What programs leave out is said where there is something.
+        let text = toml::to_string(&with(0, 0, 24)).unwrap();
+        assert!(text.contains("known = 0\nkinds = 0\nwithout = 24\n"), "{text}");
+        assert_eq!(toml::from_str::<Record>(&text).unwrap(), with(0, 0, 24));
+        assert_eq!(
+            with(0, 0, 24).shown(),
+            "0 of them differ, 0 are known in 0 kinds, and 24 kinds are left out"
+        );
+        assert!(!toml::to_string(&of(0, 0)).unwrap().contains("without"));
         let text = toml::to_string(&of(2_230, 3)).unwrap();
         assert!(text.contains("differ = 0\nknown = 2230\nkinds = 3\n"), "{text}");
         assert!(toml::to_string(&of(0, 0)).unwrap().contains("known = 0\nkinds = 0\n"));

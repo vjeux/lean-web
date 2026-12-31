@@ -18,6 +18,7 @@ mod compare;
 mod garbage;
 mod grammar;
 mod json;
+mod known;
 mod lines;
 mod parse;
 mod productions;
@@ -370,7 +371,11 @@ impl Search<'_> {
         let named = tally.known.iter().map(|(name, count)| (name.as_str(), *count));
         let compared =
             conformance::Compared::of(Path::new("."), (tally.same + known + differ, differ), named)?;
-        compared.say()?;
+        let left_out = match self.programs {
+            Programs::Written(_, profile) => known::left_out(profile),
+            Programs::Parsed(_) => Default::default(),
+        };
+        compared.without(Path::new("."), left_out)?.say()?;
         println!("seeds {} to {last}, in {} s", self.settings.seed, self.settings.seconds);
         println!(
             "{} programs did the same, {not_there} the same until something is not there yet, {} took too long, {} are \

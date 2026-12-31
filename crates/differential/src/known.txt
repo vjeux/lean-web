@@ -1,0 +1,384 @@
+# What the programs for an engine leave out, and what beside it they do not (spec 004 FR6). Each rule has the name of its case in `tests/profiles/`, whose row in `docs/disagreements.md` says what the engine does.
+# Below it stand, each with an engine where it is about one:
+#   lifted     a line of the grammar that it would have without the rule, or one that makes the place more frequent where that shows
+#   never      a text that is in no program for the engine, and in ten or more of 20,000 when the rule is lifted, or in those for another engine: without that it would say nothing
+#   still      a text beside it that is in ten or more of them, for there the engine does as the standard says
+#   unseen     what programs do have, and what they print does not tell
+#   elsewhere  the test that writes programs with and without it
+# In a text `…` stands for anything in one line, `‥` for that with every bracket closed, `‹a b›` for one of these, and `~` for a name, a number or a short string. `v8:sloppy` is about code that is not strict and has no class.
+
+arguments-inside-of-a-field
+elsewhere javascriptcore known_departures_are_not_written
+still javascriptcore (arguments[0] =
+
+arguments-read-before-the-function-is-looked-at
+lifted expression 4 $function.apply($expression, short($array))
+never javascriptcore ‹a b c d f g h j k l m n o u v A B C›.apply(~, short(
+still javascriptcore callable(‥).apply(‥, short(
+still javascriptcore ‹a b c d f g h j k l m n o u v A B C›.apply(~, [
+
+array-in-itself
+unseen v8 the text of an array that is inside of itself: `join` throws there
+unseen spidermonkey the text of an array that is inside of itself: `join` throws there
+still v8 .join(
+
+bind-asks-for-the-prototype-last
+lifted function 3 $function.bind($argument*)
+lifted builtin 9 Function.prototype.toString.call($function.bind($argument*))
+never javascriptcore trace(‥).bind(
+never javascriptcore toString.call(‹f g h j k›.bind(
+still javascriptcore untraced(‥).bind(
+
+bound-function-of-one-with-a-computed-name
+unseen javascriptcore the name of a function that a key in brackets has given and that is bound: it is defined once more before
+still javascriptcore untraced(~).bind(
+
+cause-of-an-aggregate-error
+unseen javascriptcore the property `cause` of an AggregateError
+still javascriptcore Promise.any(
+still javascriptcore { cause: ~ }).cause
+
+class-keys-before-heritage
+lifted classkey 3 prim($tag, 'b')
+never v8 extends ~ { #a; #b() { return super.a; } [prim(
+still v8 extends heritage(~) { #a; #b() { return super.a; } [prim(
+still javascriptcore extends ~ { #a; #b() { return super.a; } [prim(
+
+concat-closes-what-failed
+lifted iterable 3 Iterator.concat($iterable, $iterable)
+never v8 Iterator.concat(~, ~)
+still v8 Iterator.concat(iter(
+still v8 Iterator.concat([...~], [...~])
+
+constant-before-the-value
+elsewhere spidermonkey known_departures_are_not_written
+elsewhere javascriptcore known_departures_are_not_written
+still spidermonkey (~ += ~)
+lifted statement@spidermonkey 9 { $[block]const $let = $plain; (() => { $1 += $conversion; })(); $] }
+never spidermonkey (() => { ‹a b c d› += prim(~, eval(
+still spidermonkey const a = ‥; (() => { a += prim(
+still javascriptcore (~ += ~)
+
+constant-that-is-not-assigned
+elsewhere spidermonkey known_departures_are_not_written
+still spidermonkey (~ ??= ~)
+still spidermonkey const a = ‥; (() => { log(a ??= 
+
+delete-in-a-field
+lifted expression@field 60 (delete same($object)?.[$key])
+never javascriptcore { #a = (delete same(~)?.[
+still javascriptcore [(delete same(~)?.[
+
+delete-of-a-parameter
+elsewhere javascriptcore known_departures_are_not_written
+still javascriptcore (delete ‹a b c d›)
+
+digits-in-other-radixes
+lifted builtin 40 ($number).toString($otherradix)
+never v8 (1e21).toString(‹3 7 12 23 36›)
+never spidermonkey (1e21).toString(‹3 7 12 23 36›)
+never javascriptcore (1e21).toString(‹3 7 12 23 36›)
+still v8 (-65535).toString(‹3 7 12 23 36›)
+still v8 (~).toString(16)
+
+eval-in-a-parameter
+elsewhere javascriptcore known_departures_are_not_written
+still javascriptcore = eval('
+
+finally-takes-other-jobs
+lifted promise 40 $promise.finally($function)
+never javascriptcore log(Promise.resolve(~).finally(
+never javascriptcore Promise.‹all any race allSettled try›(‥).finally(
+still javascriptcore left(Promise.resolve(~).finally(
+
+for-in-below-a-typed-array
+lifted statement 3 { let $count = 0; for (const $[block]$let in $object) { $[loop]if ($1++ > 5) break; $statement*$] }$] }
+never v8 for (const ~ in new ‹Uint8Array Float32Array Int8Array Int16Array Uint32Array Float64Array›
+never javascriptcore for (const ~ in new ‹Uint8Array Float32Array Int8Array Int16Array Uint32Array Float64Array›
+still v8 in listed(new ‹Uint8Array Float32Array Int8Array Int16Array Uint32Array Float64Array›
+
+for-in-over-a-proxy
+lifted statement 3 { let $count = 0; for (const $[block]$let in $object) { $[loop]if ($1++ > 5) break; $statement*$] }$] }
+never v8 for (const ~ in trace(
+never spidermonkey for (const ~ in trace(
+never javascriptcore for (const ~ in trace(
+still v8 in listed(trace(
+
+for-in-while-the-prototype-changes
+lifted statement 9 { $[block]let $count = 0; const $let = Object.preventExtensions(listed($object)); for (const $[block]$let in $2) { $[loop]if ($1++ > 5) break; $statement*$] }$] $] }
+lifted statement 3 { let $count = 0; for (const $[block]$let in $object) { $[loop]if ($1++ > 5) break; $statement*$] }$] }
+never v8 for (const ~ in ‹o u v›) { if
+never spidermonkey for (const ~ in ‹o u v›) { if
+never javascriptcore for (const ~ in ‹o u v›) { if
+never v8 const ‹a b c d› = Object.preventExtensions(listed(
+still v8 in plain(~)) {
+still v8 = Object.preventExtensions(listed(
+
+for-of-an-uninitialized-variable
+elsewhere javascriptcore known_departures_are_not_written
+still javascriptcore for (‹a b c d› of 
+
+from-async-closes-twice
+lifted promise 3 Array.fromAsync($iterable)
+never v8 Array.fromAsync(iter(
+still v8 Array.fromAsync(settled(iter(
+
+from-async-rejects-later
+lifted promise 3 Array.fromAsync($iterable)
+never v8 Array.fromAsync((function*
+still v8 Array.fromAsync(settled((function*
+
+function-of-a-name-around-it
+never v8:sloppy { function f() { return 1; } { function f()
+never spidermonkey:sloppy { function f() { return 1; } { function f()
+still v8 { function f() { return 1; } { function f()
+still javascriptcore:sloppy { function f() { return 1; } { function f()
+
+function-properties-as-asked-for
+lifted builtin 3 Object.getOwnPropertyNames(ordinary($function))
+never spidermonkey Object.getOwnPropertyNames(ordinary(
+still v8 Object.getOwnPropertyNames(ordinary(
+
+getter-written-twice
+lifted member 4 get $property() { $[method function]tick(); log('get'); $statement*$] }
+lifted member 4 set $property($[method function]$param) { tick(); log('set', $1); $statement*$] }
+lifted classmember 9 get $field() { $[method function]tick(); $statement*$] }
+never javascriptcore get a() { tick(); log('get')
+never javascriptcore set a(‥) { tick(); log('set'
+lifted classmember 9 set $field($[method function]$param) { tick(); $statement*$] }
+never javascriptcore get 'd'() { tick();
+never javascriptcore set 'd'(‥) { tick();
+still javascriptcore get ['a']() { tick(); log('get')
+
+indent-below-one
+lifted builtin 40 JSON.stringify($object, $array, $number)
+never v8 JSON.stringify(~, ~, ‹0 1 2 3 0.5 1e21 1e-7 NaN›)
+still v8 JSON.stringify(~, ~, Math.floor(
+still javascriptcore JSON.stringify(~, ~, ‹0 1 2 3 0.5 1e21 1e-7 NaN›)
+
+index-found-below-another-one
+lifted expression 9 ($object[$key] = $expression)
+lifted stable 9 $object[$plainkey]
+lifted stable 9 $object[$number]
+lifted builtin 20 Reflect.set($object, $key, $expression, $object)
+never javascriptcore (‹o u v l m n›[0] = ~)
+never javascriptcore (‹o u v l m n›[1]++)
+never javascriptcore (‹o u v l m n›[0]++)
+never javascriptcore Reflect.set(‹o u v l m n›, 0,
+still javascriptcore (near(‹o u v l m n›)[0] = ~)
+
+index-of-a-string-below
+lifted object 4 Object($string)
+never javascriptcore Object.create(Object('
+still javascriptcore boxed('
+still javascriptcore ((string) =>
+
+instanceof-with-no-function
+lifted expression 3 ($expression instanceof $function)
+never javascriptcore instanceof ~)
+still javascriptcore instanceof own(~))
+
+iterator-left-open-by-a-default
+lifted statement 60 let [$let = $name] = $iterable;
+lifted statement 60 let [$bindingelement] = $iterable;
+lifted bindingelement 9 $let = $expression
+lifted varbinding 9 [$var, $var = $expression, ...$var]
+lifted parambinding 9 [$param, $param = $expression]
+never javascriptcore let [a = a
+never javascriptcore let [‹a b c d› = (typeof
+never javascriptcore var [‹x y z›, ‹x y z› = (typeof
+never javascriptcore ([‹p q r›, ‹p q r› = (typeof
+still javascriptcore let [a = same(
+still javascriptcore let [a = ‹b c d o u v l m n x y z›
+
+key-before-a-base-that-is-none
+lifted expression 6 ($object[$key]$update)
+never spidermonkey (~[prim(~, ~)]‹++ --›
+still spidermonkey (some(~)[
+
+key-converted-after-the-value
+lifted member 90 [$key]: $expression
+never javascriptcore [prim(~, ~)]: ‹prim( log( trace( conv( iter( new (! (- (+ (typeof (void›
+still javascriptcore [prim(~, ~)]: ‹1 2 0 ' (›
+
+key-converted-twice
+lifted expression 6 ($object[$key]$update)
+never v8 (~[prim(~, ~)]‹++ --›
+still v8 (~[primitive(
+
+key-that-replaces-the-object
+lifted expression 5 (delete $object[$key])
+lifted expression 5 (delete $object?.[$key])
+never javascriptcore (delete ~[(
+never javascriptcore (delete ~?.[(
+still javascriptcore (delete same(~)[
+still javascriptcore (delete ~[~])
+
+length-before-the-arguments-are-read
+lifted expression 4 $function.apply($expression, $array)
+never v8 .apply(~, ~)
+never spidermonkey .apply(~, ~)
+never javascriptcore .apply(~, ~)
+still v8 .apply(~, short(~))
+
+length-of-a-frozen-array
+lifted object 3 Object.freeze(listable($object))
+never v8 Object.freeze(listable(
+still v8 Object.freeze(extensible(
+
+literal-duplicate-after-spread
+lifted object 4 ({ ...$object, a: $expression, b: $expression, a: $expression })
+never v8 ...~, a: ~, b: ~, a: ~
+still v8 ...~, a: ~, b: ~, c: ~
+
+literal-order-after-spread
+lifted object 4 ({ ...$object, get $property() { return 1; }, $property: $expression })
+never v8 ...~, get ‹a b c›() { return 1; }, ‹a b c›: ~
+still v8 ...~, get [‹'a' 'b' 0 1›]() {
+still v8 ...~, get ‹a b c length name constructor toString valueOf›() {
+
+long-array-before-its-elements
+unseen v8 the text of an array with a length above 2^20: `join` throws there
+unseen spidermonkey the text of an array with a length above 2^20: `join` throws there
+still spidermonkey .join(
+
+name-found-again-for-the-write
+elsewhere v8 known_departures_are_not_written
+elsewhere javascriptcore known_departures_are_not_written
+lifted statement@sloppy 4 with (plain($object)) { $[block with]$statement*$] }
+lifted expression 40 (x = eval($code))
+lifted expression 40 (x += eval($code))
+lifted expression 40 ([x = eval($code)] = [])
+lifted expression 40 ({ a: x = eval($code) } = {})
+never v8:sloppy (x = eval('var x =
+never v8:sloppy (x += eval('var x =
+never v8:sloppy ([x = eval('var x =
+never v8:sloppy ({ a: x = eval('var x =
+never javascriptcore:sloppy ([x = eval('var x =
+never javascriptcore:sloppy ({ a: x = eval('var x =
+never v8 with (plain(
+still v8:sloppy eval('var x =
+still v8 with (frozen({ ~: 
+still v8 with ({ __proto__: null, ‹a b c›: 
+still javascriptcore { x = (eval('var x = 5'),
+still javascriptcore with (object) { [a, b = 
+still javascriptcore:sloppy var [x, 
+still v8 with (frozen({
+still javascriptcore with (plain(
+
+normalize-replaces-lone-surrogates
+lifted builtin 4 $string.normalize()
+never spidermonkey '.normalize()
+still spidermonkey .toWellFormed().normalize()
+
+no-sum-precise
+lifted builtin 3 Math.sumPrecise($iterable)
+never v8 Math.sumPrecise(
+still javascriptcore Math.sumPrecise(
+
+parameter-of-a-pattern-without-a-value
+elsewhere spidermonkey known_departures_are_not_written
+still spidermonkey (‹p q r›, ‹p q r› = …=> 
+still spidermonkey (function ([p = p]) { tick(); return p; }).bind(null, [])
+
+properties-of-arguments
+lifted expression@function 3 arguments
+never spidermonkey log(arguments)
+never javascriptcore log(arguments)
+still spidermonkey Object.preventExtensions(arguments)
+still javascriptcore [...arguments]
+
+prototype-of-a-wrapped-iterator
+unseen javascriptcore the properties of the prototype of what `Iterator.from` makes: it goes by its name
+still javascriptcore Iterator.from(
+
+right-side-before-a-symbol-is-refused
+lifted binary 40 +
+never javascriptcore ((~ + ~) + 
+still javascriptcore (~ + ~ + ~)
+still javascriptcore ('a' + ~)
+
+second-look-at-then
+lifted promise 40 $promise.then($function)
+lifted promise 40 $promise.catch($function)
+never spidermonkey log(Promise.resolve(~).then(
+never spidermonkey log(Promise.resolve(~).catch(
+still spidermonkey same(Promise.resolve(~).then(
+
+sloppy-eval-in-the-head-of-a-class
+elsewhere javascriptcore known_departures_are_not_written
+still javascriptcore extends ‥((() => { eval('
+still javascriptcore eval('
+
+super-before-super-of-a-proxy
+lifted expression@proxied 90 super.$property
+lifted statement@proxied 60 log($expression);
+lifted classrest@javascriptcore 9 extends $constructor { $[class]#a = $expression; #b() { return this; } constructor($[method function proxied]$params) { tick(); $statement* super($argument*); $statement* }$] $classmember*$] }
+lifted classrest@javascriptcore 9 extends (trace($tag, Object)) { $[class]#a = $expression; #b() { return this; } constructor($[method function proxied]$params) { tick(); $statement* super($argument*); $statement* }$] $classmember*$] }
+never javascriptcore extends ‹A B C Array Object Map Set Error TypeError Function› { #a = ‥; #b() { return this; } constructor(‥) { tick(); log(super.
+never javascriptcore extends (trace(~, ~)) { #a = ‥; #b() { return this; } constructor(‥) { tick(); log(super.
+still javascriptcore extends direct(‥) { #a = ‥; #b() { return this; } constructor(‥) { tick(); log(super.
+
+switch-over-a-variable-that-a-case-changes
+lifted statement 6 switch ($name) { $[switch]case $expression: $statement* default: $statement*$] }
+never javascriptcore switch (‹a b c d o u v l m n x y z›) { case (‹a b c d o u v l m n x y z log›
+still javascriptcore switch (same(~)) { case (
+still javascriptcore switch (‹a b c d o u v l m n x y z›) { case ‹0 1 2 'a' 'b'›:
+
+target-before-the-value-is-looked-at
+lifted expression 5 ({ $property: $object.$property } = $source)
+lifted pattern 9 { $patternproperty* }
+never v8 ({ ~: ~.~ } = ~)
+never v8 ({ ~: ~.~‥ } = ‹a b c d o u v l m n x y z f g h j k A B C›)
+still v8 } = some(
+still v8 ({ a: ~, b:
+
+to-source-for-a-message
+lifted object 3 proxy($object, { $trap* })
+never spidermonkey = proxy(
+still spidermonkey = proxyWithSource(
+
+typed-array-that-is-sealed
+lifted builtin 3 Object.isSealed(listable($object))
+never v8 Object.isSealed(listable(
+still v8 Object.isSealed(untyped(
+still javascriptcore Object.isSealed(listable(
+
+uninitialized-before-the-value
+elsewhere javascriptcore known_departures_are_not_written
+still javascriptcore (‹a b c d› = ~)
+still javascriptcore ([‹a b c d›
+
+value-before-a-false-if
+lifted expression 5 eval($code)
+never spidermonkey log(eval('…}'))
+still spidermonkey log(eval('…;'))
+
+value-before-super-without-this
+lifted expression@parented,!called 90 (super.$property = $expression)
+lifted statement@parented,!called 60 log($expression);
+never javascriptcore constructor(…) { tick(); log((super.~ = ‹( [ log( new prim( trace(›
+still javascriptcore constructor(…) { tick(); …(super.~ = ~)
+still javascriptcore super(…); { log((super.~ = ‹( [ log( new prim( trace(›
+
+value-of-a-block-that-threw
+lifted statement@evaluated 40 try { $[block]$statement*$] } catch { $[block]$statement*$] } finally { $[block]$statement*$] }
+never v8 eval('try {  } catch { ‹log( let› 
+still v8 eval('try {…} catch { undefined;
+
+with-asks-once
+lifted statement@sloppy 4 with ($object) { $[block with]$statement*$] }
+never v8 with (trace(
+never spidermonkey with (trace(
+never javascriptcore with (trace(
+still v8 with (frozen({
+
+with-reads-before-it-writes
+elsewhere javascriptcore known_departures_are_not_written
+still javascriptcore with (plain(‥)) { log(
+
+with-initializer-first
+unseen javascriptcore in which order the object of a `with` is asked: no Proxy is there, nor among its prototypes
+lifted statement@sloppy 4 with (plain($object)) { $[block with]$statement*$] }
+never v8 with (plain(
+still javascriptcore with (plain(

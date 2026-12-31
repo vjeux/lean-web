@@ -61,8 +61,10 @@ var showObject = (object, depth) => {
     : kinds.get(Reflect.getPrototypeOf(object)) ?? 'object';
   let text = `${kind}{`;
   for (const key of Reflect.ownKeys(object)) {
-    // What an error says is the implementation's own (known: cause-of-an-aggregate-error).
+    // What an error says is the implementation's own.
     if (isFunction ? ofFunctions.includes(key) : ofErrors.has(key) && Error.isError(object)) continue;
+    // known: cause-of-an-aggregate-error.
+    if (key === 'cause' && kind === 'AggregateError') continue;
     text += showProperty(key, Reflect.getOwnPropertyDescriptor(object, key), depth);
   }
   return `${text} }${Reflect.isExtensible(object) ? '' : '!'}`;
@@ -72,7 +74,7 @@ var showProperty = (key, { get, set, value, writable, enumerable, configurable }
   + (get || set ? `:${get ? ' get' : ''}${set ? ' set' : ''}` : `${writable ? '' : '-w'}: ${show(value, depth - 1)}`);
 var ofFunctions = ['length', 'name', 'prototype'];
 var ofErrors = new Set([
-  'message', 'cause', 'stack', 'fileName', 'lineNumber', 'columnNumber', 'line', 'column', 'sourceURL',
+  'message', 'stack', 'fileName', 'lineNumber', 'columnNumber', 'line', 'column', 'sourceURL',
 ]);
 
 function log(...values) {

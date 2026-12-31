@@ -25,6 +25,8 @@ pub struct Compared {
     pub known: usize,
     /// How many reasons these are.
     pub kinds: usize,
+    /// How many such reasons the cases stay away from, so that nobody counts how often they would come up: programs that are written for an engine leave out what it is known to do otherwise.
+    pub without: usize,
 }
 
 impl Compared {
@@ -36,31 +38,31 @@ impl Compared {
         known: impl IntoIterator<Item = (&'a str, usize)>,
     ) -> Result<Compared> {
         let known: Vec<(&str, usize)> = known.into_iter().filter(|(_, count)| *count > 0).collect();
-        if !known.is_empty() {
-            let read = |file: &str| {
-                std::fs::read_to_string(root.join(file)).with_context(|| format!("reading {file}"))
-            };
-            let (page, differences) = (read(DISAGREEMENTS)?, read(DIFFERENCES)?);
-            let node = of_node(&differences);
-            for (name, count) in &known {
-                let line = format!("| `{name}` |");
-                let is_there = page.lines().any(|own| own.starts_with(&line))
-                    || node.contains(&format!("`tests/profiles/{name}."));
-                ensure!(
-                    is_there,
-                    "{count} cases differ as `{name}` says, and neither {DISAGREEMENTS} nor {DIFFERENCES} has it"
-                );
-            }
-        }
+        have_lines(root, known.iter().map(|(name, count)| (*name, format!("{count} cases differ"))))?;
         let kinds = known.iter().map(|(name, _)| name).collect::<BTreeSet<_>>().len();
-        Ok(Compared { cases, differ, known: known.iter().map(|(_, count)| count).sum(), kinds })
+        let known = known.iter().map(|(_, count)| count).sum();
+        Ok(Compared { cases, differ, known, kinds, without: 0 })
     }
 
-    /// `0 of them differ, 2,230 are known in 3 kinds`: never the one without the other.
+    /// The same for cases that leave out what these cases of `tests/profiles/` show. One that has no line and no entry is no reason to.
+    pub fn without<'a>(self, root: &Path, names: impl IntoIterator<Item = &'a str>) -> Result<Compared> {
+        let names: BTreeSet<&str> = names.into_iter().collect();
+        have_lines(
+            root,
+            names.iter().map(|name| (*name, "programs leave out what an engine does".to_string())),
+        )?;
+        Ok(Compared { without: names.len(), ..self })
+    }
+
+    /// `0 of them differ, 2,230 are known in 3 kinds`: never the one without the other. With what the cases leave out: `, and 24 kinds are left out`.
     pub fn shown(self) -> String {
-        let Compared { differ, known, kinds, .. } = self;
+        let Compared { differ, known, kinds, without, .. } = self;
+        let left_out = match without {
+            0 => String::new(),
+            _ => format!(", and {} kinds are left out", grouped(without)),
+        };
         format!(
-            "{} of them differ, {} are known in {} kinds",
+            "{} of them differ, {} are known in {} kinds{left_out}",
             grouped(differ),
             grouped(known),
             grouped(kinds)
@@ -97,6 +99,25 @@ impl Compared {
     }
 }
 
+/// Whether each of these cases of `tests/profiles/` has its line or its entry; an error says what is said of one that has none.
+fn have_lines<'a>(root: &Path, names: impl IntoIterator<Item = (&'a str, String)>) -> Result<()> {
+    let mut names = names.into_iter().peekable();
+    if names.peek().is_none() {
+        return Ok(());
+    }
+    let read =
+        |file: &str| std::fs::read_to_string(root.join(file)).with_context(|| format!("reading {file}"));
+    let (page, differences) = (read(DISAGREEMENTS)?, read(DIFFERENCES)?);
+    let node = of_node(&differences);
+    for (name, what) in names {
+        let line = format!("| `{name}` |");
+        let is_there = page.lines().any(|own| own.starts_with(&line))
+            || node.contains(&format!("`tests/profiles/{name}."));
+        ensure!(is_there, "{what} as `{name}` says, and neither {DISAGREEMENTS} nor {DIFFERENCES} has it");
+    }
+    Ok(())
+}
+
 /// The section of `DIFFERENCES.md` that has what the pinned Node does otherwise than a standard.
 pub fn of_node(differences: &str) -> &str {
     let mut sections = differences.split("\n## ");
@@ -128,11 +149,14 @@ mod tests {
     #[test]
     fn a_comparison_says_how_it_went() {
         let root = root("said");
-        let compared = Compared { cases: 12, differ: 1, known: 3, kinds: 2 };
+        let compared = Compared { cases: 12, differ: 1, known: 3, kinds: 2, without: 5 };
         compared.write(&root.join(FILE)).unwrap();
         assert_eq!(Compared::read(&root).unwrap(), compared);
         // One that doesn't say how many are known says nothing.
         std::fs::write(root.join(FILE), r#"{"cases":12,"differ":0}"#).unwrap();
+        assert!(Compared::read(&root).is_err());
+        // Nor does one that leaves something out and does not say of how many kinds.
+        std::fs::write(root.join(FILE), r#"{"cases":12,"differ":0,"known":0,"kinds":0}"#).unwrap();
         assert!(Compared::read(&root).is_err());
         Compared::forget(&root).unwrap();
         assert!(Compared::read(&root).is_err());
@@ -152,13 +176,21 @@ mod tests {
         std::fs::write(root.join(DIFFERENCES), differences).unwrap();
         let of = |known: &[(&'static str, usize)]| Compared::of(&root, (2_000, 0), known.iter().copied());
         let compared = of(&[("rfc1/one", 1_000), ("rfc1/two", 234), ("rfc1/one", 1)]).unwrap();
-        assert_eq!(compared, Compared { cases: 2_000, differ: 0, known: 1_235, kinds: 2 });
+        assert_eq!(compared, Compared { cases: 2_000, differ: 0, known: 1_235, kinds: 2, without: 0 });
         assert_eq!(compared.shown(), "0 of them differ, 1,235 are known in 2 kinds");
         assert_eq!(of(&[]).unwrap().shown(), "0 of them differ, 0 are known in 0 kinds");
         assert_eq!(
             of(&[("rfc2/one", 3), ("rfc1/one", 4)]).unwrap(),
-            Compared { cases: 2_000, differ: 0, known: 7, kinds: 2 }
+            Compared { cases: 2_000, differ: 0, known: 7, kinds: 2, without: 0 }
         );
+        // What programs leave out has its line, too, and stands beside the others.
+        let without = |names: &[&'static str]| of(&[]).unwrap().without(&root, names.iter().copied());
+        let left_out = without(&["rfc1/one", "rfc2/one", "rfc1/one"]).unwrap();
+        assert_eq!((left_out.without, left_out.kinds), (2, 0));
+        assert_eq!(left_out.shown(), "0 of them differ, 0 are known in 0 kinds, and 2 kinds are left out");
+        assert_eq!(without(&[]).unwrap(), of(&[]).unwrap());
+        let why = without(&["rfc1/one", "rfc1/three"]).unwrap_err().to_string();
+        assert!(why.contains("leave out what an engine does as `rfc1/three` says"), "{why}");
         // A line that has no case of its own explains none, and neither does a name that is only in another cell or in another section.
         for without in ["rfc1/three", "rfc1/on", "rfc1/four", "rfc2/two", "rfc2/on", ""] {
             let why = of(&[("rfc1/one", 5), (without, 7)]).unwrap_err().to_string();
