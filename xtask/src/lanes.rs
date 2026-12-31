@@ -79,6 +79,11 @@ impl std::fmt::Display for Name {
     }
 }
 
+/// The units in the order that they have, cut where another text or another subsystem begins. Which lane's they are is asked for hundreds of thousands of them, again and again, and is the same for all of one text and subsystem.
+pub fn of_one_name(all: &[Listed]) -> impl Iterator<Item = &[Listed]> {
+    all.chunk_by(|one, next| one.subsystem == next.subsystem && one.text == next.text)
+}
+
 impl Name {
     /// Whether it is for a text with units of this subsystem.
     pub fn is_for(&self, text: &str, subsystem: &str) -> bool {
@@ -90,10 +95,6 @@ impl Name {
     /// Whether it names one text and not all whose names have a form.
     pub fn is_one(&self) -> bool {
         !self.text.contains('*')
-    }
-
-    fn has(&self, unit: &Listed) -> bool {
-        self.is_for(&unit.text, &unit.subsystem)
     }
 }
 
@@ -118,12 +119,12 @@ impl Step {
 
     /// The units that are this step's, in the order of its names, and of each text in the order that its reader has them.
     pub fn units<'a>(&self, all: &'a [Listed]) -> Vec<&'a Listed> {
-        let mut found: Vec<(usize, &Listed)> = Vec::new();
-        for unit in all {
-            found.extend(self.names().iter().position(|name| name.has(unit)).map(|place| (place, unit)));
-        }
+        let place =
+            |text: &str, subsystem: &str| self.names().iter().position(|name| name.is_for(text, subsystem));
+        let mut found: Vec<(usize, &[Listed])> =
+            of_one_name(all).filter_map(|own| Some((place(&own[0].text, &own[0].subsystem)?, own))).collect();
         found.sort_by_key(|(place, _)| *place);
-        found.into_iter().map(|(_, unit)| unit).collect()
+        found.into_iter().flat_map(|(_, units)| units).collect()
     }
 }
 
@@ -755,7 +756,8 @@ fn has_units(
     missing: &dyn Fn(&Step) -> Vec<String>,
 ) -> Result<()> {
     for step in steps {
-        let empty = step.names().iter().find(|name| !all.iter().any(|unit| name.has(unit)));
+        let has = |name: &Name| of_one_name(all).any(|own| name.is_for(&own[0].text, &own[0].subsystem));
+        let empty = step.names().iter().find(|name| !has(name));
         if let Some(name) = empty.filter(|_| missing(step).is_empty()) {
             bail!("{FILE}: {lane}: `{name}` has no unit, so nobody could say when it is written");
         }
@@ -765,14 +767,11 @@ fn has_units(
 
 /// The subsystems with units that no lane has: they are to be written as well, and all lanes could be done without them.
 fn nobody_writes(lanes: &Lanes, all: &[Listed], texts: &Texts) -> String {
-    let has = |unit: &Listed| {
-        lanes
-            .0
-            .values()
-            .flat_map(|lane| &lane.steps)
-            .any(|step| step.names().iter().any(|name| name.has(unit)))
+    let has = |units: &&[Listed]| {
+        let steps = lanes.0.values().flat_map(|lane| &lane.steps);
+        steps.into_iter().any(|step| step.is_for(&units[0].text, &units[0].subsystem))
     };
-    let nobody: Vec<&Listed> = all.iter().filter(|unit| !has(unit)).collect();
+    let nobody: Vec<&Listed> = of_one_name(all).filter(|units| !has(units)).flatten().collect();
     let mut out = String::new();
     for subsystem in texts.subsystems() {
         let own: Vec<&Listed> = nobody.iter().copied().filter(|unit| unit.subsystem == subsystem).collect();

@@ -170,7 +170,7 @@ impl Measures {
 
     /// What each entry is asked for: its suites with how many tests these have, its comparisons, what of both waits for which text, and the modules that a record is
     /// about.
-    fn asked(&self) -> Asked {
+    pub fn asked(&self) -> Asked {
         let of = |(entry, measure): (&String, &Measure)| {
             let what = |(name, what): (&String, &String)| {
                 let after = measure.after.get(name).cloned();
@@ -206,6 +206,14 @@ impl Measures {
             }
         }
         found
+    }
+
+    /// All that is wrong with the entries, held against the texts, the lanes and the modules of this checkout. No suite is asked for that.
+    pub fn all_wrong(&self, repo: &Repo, texts: &Texts, lanes: &Lanes) -> Result<Vec<Finding>> {
+        let texts = texts.names().collect();
+        let mut wrong = self.wrong(&modules::load(repo)?, &texts);
+        wrong.extend(self.wrong_lanes(lanes, &texts));
+        Ok(wrong.into_iter().map(|what| Finding::new(FILE, 0, format!("{what} (spec 006 FR16)"))).collect())
     }
 
     /// What is wrong with the names, held against the texts, each with a subsystem, and the modules that there are.
@@ -916,10 +924,7 @@ impl Gate {
 
     /// What is wrong with the entries, held against the texts, each with a subsystem, and the modules of this checkout.
     pub fn wrong(&self, repo: &Repo, texts: &Texts, lanes: &Lanes) -> Result<Vec<Finding>> {
-        let texts = texts.names().collect();
-        let mut wrong = self.measures.wrong(&modules::load(repo)?, &texts);
-        wrong.extend(self.measures.wrong_lanes(lanes, &texts));
-        Ok(wrong.into_iter().map(|what| Finding::new(FILE, 0, format!("{what} (spec 006 FR16)"))).collect())
+        self.measures.all_wrong(repo, texts, lanes)
     }
 
     /// What each text lacks, by its name and a subsystem. Another text is written when no unit of it is to be written, as far as these units say.

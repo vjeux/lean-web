@@ -12,10 +12,10 @@ use conformance::grouped;
 use crate::callers::Unused;
 use crate::cli::{Args, Verdict};
 use crate::commits::{self, Commit};
-use crate::coverage::{self, Explains, Listed, Listing, State, Texts};
+use crate::coverage::{self, Listed, Listing, State, Texts};
 use crate::lanes::{self, At, Lacks, Lane, Lanes, Part, Step};
 use crate::layout;
-use crate::measures::{self, Gate, Progress};
+use crate::measures::{self, Measures, Progress};
 use crate::repo::{self, Repo};
 use crate::tree::{self, Finding, Tree};
 use crate::written::{self, Homes, Moved, by_name};
@@ -52,10 +52,10 @@ pub fn units_first(repo: &Repo, args: &Args) -> Result<Verdict> {
     let texts = Texts::of(repo)?;
     let mut subsystems: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
     texts.names().for_each(|(text, subsystem)| subsystems.entry(text).or_default().push(subsystem));
-    let tree = Tree::load(repo)?;
-    let gate = Gate::of(repo, &tree, &Explains::of(&tree))?;
-    findings.extend(gate.wrong(repo, &texts, &lanes)?);
-    findings.extend(less_asked(&commits, &before, &gate));
+    // What each text is asked for, and not how far it is: `coverage` has said that of this commit.
+    let entries = Measures::of(&Tree::load(repo)?)?.unwrap_or_default();
+    findings.extend(entries.all_wrong(repo, &texts, &lanes)?);
+    findings.extend(less_asked(&commits, &before, &entries));
     // The texts that decide: those of the steps that each lane writes or measures, those that something of these waits for, and those that somebody says to have read
     // for others.
     let steps = of_texts.iter().map(|(name, _)| {
@@ -76,7 +76,7 @@ pub fn units_first(repo: &Repo, args: &Args) -> Result<Verdict> {
         .flatten()
         .collect();
     let own = texts.names().filter(|(text, subsystem)| steps.iter().any(|step| step.is_for(text, subsystem)));
-    let waited_for = gate.measures.waited_for(own);
+    let waited_for = entries.waited_for(own);
     let read = |way: Way| if let Way::SecondReading(text) = way { Some(text) } else { None };
     let read: BTreeSet<String> =
         commits.iter().flat_map(|commit| Way::of(&commit.message).0).filter_map(read).collect();
@@ -203,7 +203,7 @@ fn ahead_of_its_lane(
 }
 
 /// What is asked of a text no more, without a commit that says that the coordinator has read it: who is to be measured does not say by what.
-fn less_asked(commits: &[Commit], before: &Listing, gate: &Gate) -> Vec<Finding> {
+fn less_asked(commits: &[Commit], before: &Listing, now: &Measures) -> Vec<Finding> {
     let is_read = |commit: &Commit| {
         commit.changed.iter().any(|path| path == measures::FILE)
             && commits::is_read_by(commit, "coordinator", measures::FILE)
@@ -217,7 +217,7 @@ fn less_asked(commits: &[Commit], before: &Listing, gate: &Gate) -> Vec<Finding>
         );
         Finding::new(measures::FILE, 0, what)
     };
-    measures::less_asked(&before.asked, &gate.asked()).into_iter().map(say).collect()
+    measures::less_asked(&before.asked, &now.asked()).into_iter().map(say).collect()
 }
 
 /// The lanes of a landing that are at the same step. The counts do not say whose a unit is.
@@ -706,8 +706,10 @@ impl Judge<'_> {
         let (own, behind) = lane.steps.split_at((at + 1).min(lane.steps.len()));
         let others: Vec<&Lane> =
             lanes.writing().map(|(_, other)| other).filter(|other| !std::ptr::eq(*other, lane)).collect();
-        let is_later = |unit: &Listed| {
-            has(behind, unit) && !has(own, unit) && !others.iter().any(|other| has(&other.steps, unit))
+        // It is the same for all units of one text and subsystem.
+        let is_later = |units: &&[Listed]| {
+            let one = &units[0];
+            has(behind, one) && !has(own, one) && !others.iter().any(|other| has(&other.steps, one))
         };
         let is_open = |state: &State| matches!(state, State::ToWrite(waits) if !(waits.len() == 1 && waits.contains(written::FIRST_ENTRY)));
         let of_before = before.units.iter().filter(|unit| is_open(&unit.state));
@@ -718,7 +720,7 @@ impl Judge<'_> {
         };
         let has_new_code = changes(&|path| path.contains("crates/"));
         let mut later = Later::default();
-        for unit in now.units.iter().filter(|unit| is_later(unit)) {
+        for unit in lanes::of_one_name(&now.units).filter(is_later).flatten() {
             // That a section does not count is said of every text at once, and writes nothing.
             let is_written = match &unit.state {
                 State::Done | State::ReadOnce | State::NothingYet => true,
@@ -857,6 +859,7 @@ fn unlocked_before(repo: &Repo, base: &str, lane: &str, text: &str, what: &str) 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::measures::Gate;
     use crate::measures::tests as measures;
 
     fn commit(hash: &str, message: &str, changed: &[&str]) -> Commit {
@@ -1340,7 +1343,8 @@ mod tests {
         let before = Listing { asked: asked(&two).asked(), ..Listing::default() };
         let found = |now: &str, message: &str, changed: &str| {
             let commits = [commit("1", message, &[changed])];
-            less_asked(&commits, &before, &asked(now)).into_iter().map(|own| own.message).collect::<Vec<_>>()
+            let found = less_asked(&commits, &before, &asked(now).measures);
+            found.into_iter().map(|own| own.message).collect::<Vec<_>>()
         };
         assert_eq!(found(&two, "A", measures_file()), [""; 0]);
         assert_eq!(found(&two.replace("[av1]", "[other]\ntexts = [\"av1\"]"), "A", measures_file()), [""; 0]);
