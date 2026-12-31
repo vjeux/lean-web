@@ -348,16 +348,25 @@ impl Search<'_> {
             };
             let is_made_small = way.parse || tally.different.len() < REDUCED;
             drop(tally);
-            let (program, way, mut difference) = match is_made_small {
-                true => reduce(&mut sides, program, way, difference),
-                false => (program, way, difference),
-            };
-            let program = program.to_string();
-            if let Some(name) = self.known.name(&program, way.mode, &difference, &ENGINES) {
-                let mut tally = self.tally.lock().expect("no thread panicked");
-                *tally.known.entry(name.to_string()).or_default() += 1;
-                continue;
+            // Each engine that does something else has its own reason, and is asked about the text that is left for that. One that is known makes no other known, and the text counts once.
+            let (mut known, mut new) = (None, None);
+            for difference in difference.each() {
+                let (program, way, difference) = match is_made_small {
+                    true => reduce(&mut sides, program.clone(), way, difference),
+                    false => (program.clone(), way, difference),
+                };
+                let program = program.to_string();
+                match self.known.name(&program, way.mode, &difference, &ENGINES) {
+                    Some(name) => known = known.or(Some(name.to_string())),
+                    None => new = new.or(Some((program, way, difference))),
+                }
             }
+            let Some((program, way, mut difference)) = new else {
+                let name = known.context("a difference is known or new")?;
+                let mut tally = self.tally.lock().expect("no thread panicked");
+                *tally.known.entry(name).or_default() += 1;
+                continue;
+            };
             sides.ask_others(&program, way, &mut difference)?;
             let text = format!("{}{program}\n", head(way));
             let path = self.file(seed);
@@ -423,12 +432,16 @@ impl Search<'_> {
 /// The smallest program that shows the same kind of difference, how it is run, and that difference.
 fn reduce(sides: &mut Sides, program: Node, mut way: Way, first: Difference) -> (Node, Way, Difference) {
     let mut last = first.clone();
-    let mut is_wanted = |text: &str, way: Way| match sides.compare(text, way) {
-        Ok(Found::Different(found)) if found.is_like(&first) => {
-            last = found;
-            true
+    let mut is_wanted = |text: &str, way: Way| {
+        let Ok(Found::Different(found)) = sides.compare(text, way) else { return false };
+        // What this engine does counts, and not what another does with it.
+        match found.each().into_iter().find(|found| found.is_like(&first)) {
+            Some(found) => {
+                last = found;
+                true
+            }
+            None => false,
         }
-        _ => false,
     };
     if !way.parse {
         let program = tree::reduce(program, TRIES, |node| is_wanted(&node.to_string(), way));
@@ -448,7 +461,7 @@ fn reduce(sides: &mut Sides, program: Node, mut way: Way, first: Difference) -> 
 }
 
 fn show(file: &Path, text: &str, difference: &Difference) {
-    let Difference { engine, what, line, ours, theirs, others } = difference;
+    let Difference { engine, what, line, ours, theirs, others, .. } = difference;
     let line = line.map_or(String::new(), |line| format!(", in line {line} of the output"));
     println!("\n{what}{line}; {}: {}", difference.verdict(), file.display());
     text.lines().for_each(|line| println!("    {line}"));

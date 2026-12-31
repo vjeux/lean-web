@@ -251,6 +251,7 @@ pub fn reduce(text: &str, tries: usize, is_wanted: impl FnMut(&str) -> bool) -> 
         let before = work.tokens.clone();
         work.leave_out();
         work.unwrap();
+        work.name_expressions();
         work.take_alone();
         work.declare();
         work.simplify();
@@ -347,6 +348,32 @@ impl<F: FnMut(&str) -> bool> Reduction<F> {
         }
     }
 
+    /// Put a name in the place of a regular expression: one that is a single token, or that comes in pieces from a `/` to one behind it, with the flags
+    /// that follow.
+    fn name_expressions(&mut self) {
+        let mut at = 0;
+        while at < self.tokens.len() {
+            let is_slash = |i: &usize| ["/", "/="].contains(&self.tokens[*i].as_str());
+            let is_whole = self.tokens[at].len() > 2
+                && self.tokens[at].starts_with('/')
+                && self.tokens[at].ends_with('/');
+            let is_comment = self.tokens[at].starts_with("//") || self.tokens[at].starts_with("/*");
+            if self.tokens[at].starts_with('/') && !is_comment {
+                let more = (at + 1..self.tokens.len()).filter(is_slash).take(2);
+                let ends: Vec<usize> = if is_whole { vec![at] } else { more.collect() };
+                let has_flags = |end: &usize| {
+                    self.tokens.get(end + 1).is_some_and(|flags| flags.starts_with(is_part_of_a_word))
+                };
+                let runs: Vec<usize> = ends
+                    .iter()
+                    .flat_map(|end| has_flags(end).then_some(end + 2).into_iter().chain([end + 1]))
+                    .collect();
+                runs.into_iter().any(|end| self.replace(at..end, &["a"]));
+            }
+            at += 1;
+        }
+    }
+
     /// Take the shortest run of tokens that does alone, or as the value of a name.
     fn take_alone(&mut self) {
         let count = self.tokens.len();
@@ -405,11 +432,15 @@ impl<F: FnMut(&str) -> bool> Reduction<F> {
                 Some('#') => &[&["a"], &["#a"]],
                 Some(c) if c.is_ascii_digit() => &[&["a"], &["0"]],
                 _ if token == "let" || token == "const" => &[&["a"], &["var"]],
+                // One statement that ends in its line stands for all of them.
+                _ if ["continue", "return", "throw"].contains(&token.as_str()) => &[&["a"], &["break"]],
                 Some(c) if is_part_of_a_word(c) && token.contains('\\') => &words,
                 Some(c) if is_part_of_a_word(c) => &[&["a"]],
                 Some(';' | '`') => &[&["a"]],
                 _ if token.ends_with('=') => &[&["="]],
                 _ if token == "--" => &[&["++"]],
+                // A comment of HTML's to the end of the line is as good as one with two slashes.
+                _ if token == "<!--" => &[&["//"]],
                 // Not the start of a comment, it is two tokens.
                 _ if token == "-->" => &[&["--", ">"]],
                 _ => &[],
@@ -558,5 +589,24 @@ mod tests {
         assert_eq!(reduce("f()-->g", 1000, steps), "a()++");
         let is_pattern = |text: &str| ["({a:{if}}=b)", "({if}=b)", "a={if}=b", "a={if}=a"].contains(&text);
         assert_eq!(reduce("({a:{if}}=b)", 1000, is_pattern), "a={if}=a");
+        // A regular expression is as good as a name, and one word that ends its statement at the end of a line as another one.
+        let is_target = |text: &str| {
+            let called = text.split_once("()=").map(|(called, _)| called).unwrap_or_default();
+            let is_whole = called.len() > 2 && called.starts_with('/') && called[1..].contains('/');
+            is_whole || !called.is_empty() && called.chars().all(is_part_of_a_word)
+        };
+        for text in ["/b[c]/u()=d", "/a/()=d", "/a/g()=d", "/b/()=d", "/=b/()=d"] {
+            assert_eq!(reduce(text, 1000, is_target), "a()=", "{text}");
+        }
+        let ends = |text: &str| {
+            let before = text.split_once("\n(").map(|(before, _)| before.to_string()).unwrap_or_default();
+            let word = before.rsplit_once("//").or(before.rsplit_once("<!--")).map(|(before, _)| before);
+            word.is_some_and(|before| {
+                ["break", "continue", "return"].iter().any(|word| before.ends_with(word))
+            })
+        };
+        for text in ["a={continue<!--\n(){}}", "a={return<!--\n(){}}", "a={continue//\n(){}}"] {
+            assert_eq!(reduce(text, 1000, |text| balanced(text) && ends(text)), "break//\n()", "{text}");
+        }
     }
 }

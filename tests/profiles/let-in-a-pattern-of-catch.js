@@ -8,6 +8,7 @@
 // also: try{}catch({let=a}){}
 // also: try{}catch([...let]){}
 // also: try{}catch([l\u0065t]){}
+// also: try{}catch({a:l\u0065t}){}
 // beside: try{}catch(let){}
 // beside: try{}catch([a]){}
 // beside: function a([let]){}

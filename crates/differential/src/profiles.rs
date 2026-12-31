@@ -510,7 +510,7 @@ impl Known {
     }
 
     /// The kept program that shows this difference: it has the shape of the text and is parsed in the same mode, and each
-    /// engine says the same about it.
+    /// engine says the same about it. One of the others can say something else where it differs as well: for that it has a kept program of its own.
     pub fn name(&self, text: &str, mode: &str, difference: &Difference, engines: &[Engine]) -> Option<&str> {
         let shape = shape(text);
         let says = |kept: &Kept, name: &str, said: &str| {
@@ -522,10 +522,11 @@ impl Known {
             }
         };
         let own = engines.iter().find(|engine| engine.name == difference.engine).map(|engine| engine.profile);
+        let differs_too = |name: &str| difference.differ_too.iter().any(|(other, _)| other == name);
         let is_it = |kept: &&Kept| {
             (kept.mode, &kept.shape) == (mode, &shape)
                 && own.is_some_and(|own| kept.not_yet.iter().any(|profile| profile == own))
-                && difference.answers().all(|(name, said)| says(kept, name, said))
+                && difference.answers().all(|(name, said)| says(kept, name, said) || differs_too(name))
         };
         self.texts.iter().find(is_it).map(|kept| kept.name.as_str())
     }
@@ -683,6 +684,7 @@ mod tests {
                 ("SpiderMonkey".into(), others[0].into()),
                 ("JavaScriptCore".into(), others[1].into()),
             ],
+            differ_too: Vec::new(),
         };
         let name = |text: &str, mode: &str, others| known.name(text, mode, &difference(others), &engines);
         let alone = [REFUSES, REFUSES];
@@ -692,6 +694,13 @@ mod tests {
         assert_eq!(name("g()--", "strict", alone), None);
         assert_eq!(name("g()++", "non-strict", alone), None);
         assert_eq!(name("g()++", "strict", [TAKES, REFUSES]), None);
+        // What another engine does otherwise, too, has a kept program of its own or is new by itself.
+        let two = Difference {
+            differ_too: vec![("SpiderMonkey".into(), REFUSES.into())],
+            ..difference([TAKES, REFUSES])
+        };
+        assert_eq!(known.name("g()++", "strict", &two, &engines), Some("a"));
+        assert_eq!(known.name("g()++", "strict", &two.each()[1], &engines), None);
         // Where the profile does as its engine, a difference is ours, and new.
         let known =
             Known { texts: Kept::of("a", &Case::read(&kept.replace("not yet: v8", "Done.")).unwrap()) };

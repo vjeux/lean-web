@@ -31,16 +31,40 @@ pub struct Difference {
     pub theirs: String,
     /// What the other engines do there, each by its name.
     pub others: Vec<(String, String)>,
+    /// Those of the others that do something else than the semantics with their own profile, too, and what that does. Only a text that is parsed is asked of all.
+    pub differ_too: Vec<(String, String)>,
 }
 
 impl Difference {
-    /// Whether another one is of the same kind, while a program is made smaller: everybody still says the same about a
-    /// text that is only parsed. What a program prints may change.
+    /// Whether another one is of the same kind, while a program is made smaller: the engine and the semantics with its profile still say the same about a
+    /// text that is only parsed, whatever the other engines say. What a program prints may change.
     pub fn is_like(&self, other: &Difference) -> bool {
         self.what == other.what
             && (self.what != IS_A_PROGRAM
-                || (&self.engine, &self.ours, &self.theirs, &self.others)
-                    == (&other.engine, &other.ours, &other.theirs, &other.others))
+                || (&self.engine, &self.ours, &self.theirs) == (&other.engine, &other.ours, &other.theirs))
+    }
+
+    /// The same text for each engine that does something else than the semantics with its profile: each has a reason of its own, and one of them can be
+    /// known while the other is new.
+    pub fn each(&self) -> Vec<Difference> {
+        let of = |(name, ours): &(String, String)| {
+            let (own, others): (Vec<_>, Vec<_>) = std::iter::once((self.engine.clone(), self.theirs.clone()))
+                .chain(self.others.iter().cloned())
+                .partition(|(engine, _)| engine == name);
+            let too = std::iter::once((self.engine.clone(), self.ours.clone()))
+                .chain(self.differ_too.iter().cloned());
+            let theirs = own.into_iter().next().map(|(_, said)| said).unwrap_or_default();
+            let differ_too = too.filter(|(engine, _)| engine != name).collect();
+            Difference {
+                engine: name.clone(),
+                ours: ours.clone(),
+                theirs,
+                others,
+                differ_too,
+                ..self.clone()
+            }
+        };
+        std::iter::once(self.clone()).chain(self.differ_too.iter().map(of)).collect()
     }
 
     /// What each engine says about a text that is only parsed.
@@ -232,8 +256,21 @@ impl Sides {
             return Ok(if is_refused { Found::Refused } else { Found::Same });
         };
         let (engine, ours, theirs) = said.remove(at);
+        let differ_too = said
+            .iter()
+            .filter(|(_, ours, theirs)| ours != theirs)
+            .map(|(name, ours, _)| (name.clone(), ours.clone()))
+            .collect();
         let others = said.into_iter().map(|(name, _, theirs)| (name, theirs)).collect();
-        Ok(Found::Different(Difference { engine, what: IS_A_PROGRAM, line: None, ours, theirs, others }))
+        Ok(Found::Different(Difference {
+            engine,
+            what: IS_A_PROGRAM,
+            line: None,
+            ours,
+            theirs,
+            others,
+            differ_too,
+        }))
     }
 
     /// Ask the other engines what they do where a program differs.
@@ -269,7 +306,15 @@ fn broken(engine: &str, ours: &Outcome, why: String) -> Found {
         Outcome::Broken(why) => why.clone(),
     };
     let (engine, what) = (engine.to_string(), "the engine breaks");
-    Found::Different(Difference { engine, what, line: None, ours, theirs: why, others: Vec::new() })
+    Found::Different(Difference {
+        engine,
+        what,
+        line: None,
+        ours,
+        theirs: why,
+        others: Vec::new(),
+        differ_too: Vec::new(),
+    })
 }
 
 /// What differs when a text is only parsed.
@@ -331,6 +376,7 @@ pub fn judge(engine: &str, ours: &Outcome, theirs: &Answer) -> Found {
             ours,
             theirs,
             others: Vec::new(),
+            differ_too: Vec::new(),
         })
     };
     let different = |what, ours: String, theirs: String| different_at(what, None, ours, theirs);
@@ -537,13 +583,54 @@ mod tests {
         std::fs::remove_file(&file).unwrap();
     }
 
+    /// spec 004 FR6, spec 015 FR7: a text that two engines take otherwise than the semantics with their own profiles is a difference of each, with what this one says and what the others say. While
+    /// it is made smaller for one of them, what another says about it does not count.
+    #[test]
+    fn a_text_is_a_difference_of_each_engine() {
+        let said = |name: &str, said: &str| (name.to_string(), said.to_string());
+        let found = Difference {
+            engine: "V8".into(),
+            what: IS_A_PROGRAM,
+            line: None,
+            ours: TAKES.into(),
+            theirs: REFUSES.into(),
+            others: vec![said("SpiderMonkey", TAKES), said("JavaScriptCore", TAKES)],
+            differ_too: vec![said("JavaScriptCore", REFUSES)],
+        };
+        let each = found.each();
+        assert_eq!(each.len(), 2);
+        assert_eq!(each[0].engine, "V8");
+        assert_eq!(
+            (each[1].engine.as_str(), each[1].ours.as_str(), each[1].theirs.as_str()),
+            ("JavaScriptCore", REFUSES, TAKES)
+        );
+        assert_eq!(each[1].others, [said("V8", REFUSES), said("SpiderMonkey", TAKES)]);
+        assert_eq!(each[1].differ_too, [said("V8", TAKES)]);
+        let alone = Difference {
+            others: vec![said("SpiderMonkey", TAKES), said("JavaScriptCore", REFUSES)],
+            differ_too: vec![],
+            ..found.clone()
+        };
+        assert!(alone.is_like(&found) && !each[1].is_like(&found));
+        assert_eq!(alone.each().len(), 1);
+    }
+
     /// spec 004 FR6: a difference says who is alone with it.
     #[test]
     fn engines_are_told_apart() {
         let verdict = |others: &[&str]| {
             let others = others.iter().map(|said| ("an engine".to_string(), said.to_string())).collect();
             let (ours, theirs) = ("1".to_string(), "2".to_string());
-            Difference { engine: "V8".into(), what: "", line: None, ours, theirs, others }.verdict()
+            Difference {
+                engine: "V8".into(),
+                what: "",
+                line: None,
+                ours,
+                theirs,
+                others,
+                differ_too: Vec::new(),
+            }
+            .verdict()
         };
         assert_eq!(verdict(&["2", "2"]), "all engines agree against the semantics");
         assert_eq!(verdict(&["1", "1"]), "V8 is alone");
