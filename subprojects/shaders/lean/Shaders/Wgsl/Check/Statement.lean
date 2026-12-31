@@ -173,8 +173,8 @@ def checkAssert (env : Env) (place : Place) (condition : Expr) : Check Unit := d
   if e.kind ≠ .constant then reject place .assertNotConst
   match e.value with
   | some (.scalar _ (.bool holds isSure)) =>
-    if !isSure then modify fun notes => { notes with unsure := place :: notes.unsure }
-    if !holds then reject place .assertFailed
+    if !isSure then noteChoice place
+    if !holds then throw { place, why := .assertFailed, isChoice := !isSure }
   | _ => reject place .assertNotConst
 
 /-- The type of a `switch`: “the selector expression and all case selector expressions must be of the same concrete integer scalar type.” One that is

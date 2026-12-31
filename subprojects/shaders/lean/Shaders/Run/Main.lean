@@ -8,6 +8,8 @@ import Shaders.Run.Textures
 
 - `{"ask": "module", "id", "code", "enable", "language"}`: a module of WGSL. `enable` has the enable-extensions that the device has, and `language` the language extensions of the implementation; without
   them all are there. `profile` can be that of a browser. The answer has the `messages`, each with its severity, and `refused` with the reason and the place if it is none.
+  Where the text allows several numbers in a const-expression, others than ours can decide otherwise: `choices` has the places where another implementation can refuse a module that is taken, and
+  `isChoice` says that it can take one that is refused.
 - `{"ask": "compute pipeline", "id", "module", "entry", "constants"}`: a constant is a pair of its name and the bits of a binary64 number, in hexadecimal digits.
 - `{"ask": "buffer", "id", "size"}`, `{"ask": "write", "buffer", "offset", "data"}`, `{"ask": "read", "buffer", "offset", "size"}` and `{"ask": "copy", "from", "start", "buffer", "offset", "size"}`: buffers, with bytes in
   hexadecimal digits.

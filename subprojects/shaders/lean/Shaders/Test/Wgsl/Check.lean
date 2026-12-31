@@ -423,6 +423,24 @@ def names_are_declared_once_in_a_scope : Bool :=
 
 #guard names_are_declared_once_in_a_scope
 
+/-- What becomes of a module: the places where another implementation can refuse it, or whether another one can take it. -/
+def choiceOf (text : String) : Option (List Nat ⊕ Bool) := match createModule text with
+  | .ok m => some (.inl m.program.unsure.eraseDups.reverse)
+  | .error (.rejected r) => some (.inr r.isChoice)
+  | .error _ => none
+
+/-- spec 067 FR11, FR13: a module can be taken or refused by a number for which the text allows others, and then the checker says where. The remainder of 0.1 by 1e-10 can be 0 by its accuracy, and a determinant can be any number
+(§15.7.4.1). Where every number that is allowed decides alike, or no operand has another one, there is no choice. -/
+def choices_are_said : Bool :=
+  [("const a = 1.5 + 2.25; const b = 7 / 2; const c = clamp(1.5, 1.0, 2.0);", some (.inl [])), ("const a = 1f / 3f; const b = a > 0.3f; const_assert b;", some (.inl [])),
+    -- The sine is close to 1, and what is less than 1 becomes 0.
+    ("const a = 5i / i32(sin(1.5707963f));", some (.inl [13])), ("const a = 5i / (1i - i32(sin(1.5707963f)));", some (.inr true)), ("const a = 1i << u32(sin(1.5707963f) * 32f);", some (.inr true)),
+    ("const a = 5i / i32(sin(1f));", some (.inr false)), ("const a = 1f / (0.1f % 1e-10f);", some (.inl [10])), ("const a = determinant(mat2x2f(3e38f, 2f, 3e38f, 2f));", some (.inl [10])),
+    ("const a = 5i / 0i;", some (.inr false)), ("const a = -(3e38f * (sin(1f) + 1f));", some (.inr true)), ("const_assert sin(1f) == 0.84147098480789650665f;", some (.inl [21, 0])),
+    ("const a = clamp(1f, sin(1f), 0.5f);", some (.inr true)), ("const a = sqrt(-1f);", some (.inr false))].all fun (text, said) => choiceOf text == said
+
+#guard choices_are_said
+
 /-- spec 067 FR1: the numbers of the tables of §6.2.3 and §6.2.4 are the same in decimal and in hexadecimal. -/
 def limits_are_the_same : Bool :=
   let same (a b : String) : Bool := isModule s!"enable f16; const_assert {a} == {b};"

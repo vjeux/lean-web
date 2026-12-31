@@ -35,10 +35,17 @@ def Typed.fact (e : Typed) : Fact := ⟨e.type, e.kind = .constant⟩
 /-- The context in which a const-expression is evaluated. -/
 def early : Context := { isEarly := true }
 
-/-- An expression whose value is worked out, if it is a const-expression that is evaluated. -/
-def known (env : Env) (place : Place) (term : Term) (type : Ty) (kind : ExpressionKind) (value : Evaluated Value) : Check Typed := do
+/-- Whether one of the components can be any number of its type: an infinite one is among them, which is an error before a shader runs (§15.7.2). -/
+def hasNoBounds (v : Value) : Bool := v.scalars.any fun | (_, .float _ none _) => true | _ => false
+
+/-- Note that a module is taken where another implementation can refuse it, for the text allows other numbers there. -/
+def noteChoice (place : Place) : Check Unit := modify fun notes => { notes with unsure := place :: notes.unsure }
+
+/-- An expression whose value is worked out of some others, if it is a const-expression that is evaluated. -/
+def known (env : Env) (place : Place) (term : Term) (type : Ty) (kind : ExpressionKind) (value : Evaluated Value) (operands : List (Option Value) := []) : Check Typed := do
   if kind = .constant ∧ env.isEvaluated then
-    let v ← value.orReject place
+    let v ← value.orReject place (isChoice := operands.any fun v => v.any (!·.isSure))
+    if hasNoBounds v then noteChoice place
     return { place, term := .constant type v, type, kind, value := some v }
   else return { place, term, type, kind, value := none }
 
@@ -54,7 +61,7 @@ def Typed.to (env : Env) (e : Typed) (t : Fit) : Check Typed := do
     else pure e
   if e.type = t.type then return e
   else match e.value with
-    | some v => known env e.place (.convert e.term t.type) t.type e.kind (v.convert true t.type)
+    | some v => known env e.place (.convert e.term t.type) t.type e.kind (v.convert true t.type) [v]
     | none => return { e with term := .convert e.term t.type, type := t.type }
 
 /-- An expression in the concretization of its type (§6.1.2). -/
@@ -84,9 +91,10 @@ def checkOperands (env : Env) (place : Place) (name : String) (all : List Typed)
   let s := match all.head?.map (·.type) with
     | some (.scalar s) | some (.vec _ (.is s)) => s
     | _ => .bool
+  let isChoice := all.any fun e => e.value.any (!·.isSure)
   match refuseCall env.types s name template (all.map fun e => some e.type) (all.map (·.value)) with
-  | some f => reject place (.fault f)
-  | none => pure ()
+  | some f => throw { place, why := .fault f, isChoice }
+  | none => if isChoice ∧ canRefuse s name then noteChoice place else pure ()
 
 /-! ## Names -/
 
@@ -191,7 +199,7 @@ def checkUnary (env : Env) (place : Place) (operator : String) (operand : Typed)
   | "*" => return { place, term := .content operand.term c.result, type := c.result, kind := .runtime, value := none }
   | _ =>
     let name := if operator = "-" then "neg" else operator
-    known env place (.unary operator operand.term c.result) c.result operand.kind (operand.value.elim (.error .outOfBounds) fun v => evaluate early name [v])
+    known env place (.unary operator operand.term c.result) c.result operand.kind (operand.value.elim (.error .outOfBounds) fun v => evaluate early name [v]) [operand.value]
 
 /-- A binary operator, whose right operand is not looked at yet: “evaluates e2 only if e1 is false”, “evaluates e2 only if e1 is true”. -/
 def checkBinary (env : Env) (place : Place) (operator : String) (left right : Typed) : Check Typed := do
@@ -209,8 +217,8 @@ def checkBinary (env : Env) (place : Place) (operator : String) (left right : Ty
     | none, some a, some b => evaluate early operator [a, b]
     | _, _, _ => .error .outOfBounds
   -- A comparison that another allowed result would decide otherwise.
-  let e ← known env left.place (.binary operator left.term right.term c.result) c.result kind value
-  if e.value.any (!·.isSure) ∧ c.result = .scalar .bool then modify fun notes => { notes with unsure := place :: notes.unsure }
+  let e ← known env left.place (.binary operator left.term right.term c.result) c.result kind value [left.value, right.value]
+  if e.value.any (!·.isSure) ∧ c.result = .scalar .bool then noteChoice place
   return e
 
 /-- Whether the right side of an operator is not evaluated, for the left side decides. -/
@@ -265,7 +273,7 @@ def checkBuiltin (env : Env) (callee : Name) (name : String) (template : List Te
     let value : Evaluated Value := match arguments.mapM (·.value) with
       | some values => callBuiltin early name t values
       | none => .error .outOfBounds
-    let e ← known env place term t kind value
+    let e ← known env place term t kind value (arguments.map (·.value))
     return { place, name := callee.text, term := e.term, type := some t, kind, value := e.value, mustUse := signature.attributes.mustUse }
 
 /-- The zero value of a type: “a corresponding built-in function written in WGSL as the type followed by an empty pair of parentheses”. -/

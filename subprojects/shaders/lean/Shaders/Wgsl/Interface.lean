@@ -316,7 +316,7 @@ private def errorOf (text : String) : ModuleError → MessageInfo
     | .nullCodePoint n | .openComment n | .noToken n | .unexpected n _ | .reserved n _ | .underscores n _ => messageAt text "error" (reprStr e) n
     | .unfinished => messageAt text "error" (reprStr e) (endOf text)
     | .broken => { severity := "error", text := reprStr e }
-  | .rejected ⟨place, why⟩ => messageAt text "error" (reprStr why) place
+  | .rejected ⟨place, why, _⟩ => messageAt text "error" (reprStr why) place
 
 /-- What an API asks of a module, from its text. -/
 def describe (text : String) (support : Support := {}) : ModuleInfo := match createModule text support with

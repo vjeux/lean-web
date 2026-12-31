@@ -68,24 +68,25 @@ def writeBytes (b : Buffer) (offset : Nat) (bytes : ByteArray) : Buffer :=
 
 /-! ## What is refused -/
 
-/-- Why something is refused, as Lean writes it, and where. -/
-def refused (what : String) (place : Nat := 0) : Json := .obj [("refused", .str (what.replace "Shaders.Wgsl." "")), ("place", .num place)]
+/-- Why something is refused, as Lean writes it, and where. `isChoice`: another implementation can take it, for the text allows other numbers there. -/
+def refused (what : String) (place : Nat := 0) (isChoice : Bool := false) : Json :=
+  .obj ([("refused", .str (what.replace "Shaders.Wgsl." "")), ("place", .num place)] ++ if isChoice then [("isChoice", .bool true)] else [])
 
 def placeOf : SyntaxError → Nat
   | .nullCodePoint n | .openComment n | .noToken n | .unexpected n _ | .reserved n _ | .underscores n _ => n
   | .unfinished | .broken => 0
 
-/-- Create a module, and what is said of it: the diagnostics that are no errors, by their severity. -/
+/-- Create a module, and what is said of it: the diagnostics that are no errors, by their severity, and the places where another implementation can refuse it, for the text allows other numbers there. -/
 def makeModule (d : Device) (id : Nat) (code : String) : Json × Device := match createModule code d.support with
   | .ok m =>
     let warnings := m.unknownRules.map fun (_, name) => ("warning", s!"the rule {name} is not known")
     let messages := m.diagnostics.map (fun x => (x.severity.name, reprStr x.trigger.rule)) ++ warnings
-    (.obj [("taken", .bool true), ("messages", .arr (messages.map fun (severity, text) => .arr [.str severity, .str text]))], { d with modules := d.modules.insert id m })
+    (.obj [("taken", .bool true), ("choices", .arr (m.program.unsure.map fun (place : Nat) => .num place)), ("messages", .arr (messages.map fun (severity, text) => .arr [.str severity, .str text]))], { d with modules := d.modules.insert id m })
   -- This says something of our parser, and nothing of the module.
   | .error (.syntax .broken) => (Protocol.unsupported "the parser has lost its way in the module", d)
   | .error (.syntax e) => (refused (reprStr e) (placeOf e), d)
-  | .error (.rejected ⟨_, .unsupported what⟩) | .error (.rejected ⟨_, .fault (.unsupported what)⟩) => (Protocol.unsupported what, d)
-  | .error (.rejected ⟨place, why⟩) => (refused (reprStr why) place, d)
+  | .error (.rejected ⟨_, .unsupported what, _⟩) | .error (.rejected ⟨_, .fault (.unsupported what), _⟩) => (Protocol.unsupported what, d)
+  | .error (.rejected ⟨place, why, isChoice⟩) => (refused (reprStr why) place isChoice, d)
 
 /-- WebGPU §3.12: “To convert an IDL value idlValue of type double or float to WGSL type T, possibly throwing a TypeError”. The number is exact. -/
 def toWgslType (s : Scalar) (x : Dyadic) : Option Value :=

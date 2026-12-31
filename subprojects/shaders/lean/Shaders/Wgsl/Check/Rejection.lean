@@ -247,6 +247,8 @@ deriving DecidableEq, Repr
 structure Rejected where
   place : Place
   why : Rejection
+  /-- Whether that hangs on a number for which the text allows others, so that another implementation can take the module. -/
+  isChoice : Bool := false
 deriving DecidableEq, Repr
 
 /-- What is noted while a module is checked. -/
@@ -262,12 +264,12 @@ structure Notes where
 /-- Checking something. -/
 abbrev Check := StateT Notes (Except Rejected)
 
-def reject {α : Type} (place : Place) (why : Rejection) : Check α := throw ⟨place, why⟩
+def reject {α : Type} (place : Place) (why : Rejection) : Check α := throw { place, why }
 
-/-- A value, or the error that there is none. -/
-def Evaluated.orReject {α : Type} (place : Place) : Evaluated α → Check α
+/-- A value, or the error that there is none. `isChoice`: whether it was made of numbers for which the text allows others. -/
+def Evaluated.orReject {α : Type} (place : Place) (isChoice : Bool := false) : Evaluated α → Check α
   | .ok a => pure a
   | .error (.unsupported what) => reject place (.unsupported what)
-  | .error f => reject place (.fault f)
+  | .error f => throw { place, why := .fault f, isChoice }
 
 end Shaders.Wgsl

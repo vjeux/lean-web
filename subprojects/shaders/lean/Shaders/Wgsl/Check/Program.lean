@@ -28,23 +28,23 @@ structure Checked where
 /-- What a module has to be as a whole. -/
 def checkProgram (p : Program) : Except Rejected (List Uniformity.Diagnostic) := do
   for f in p.functions do
-    if !f.hasValidBehavior then throw ⟨f.place, .behavior f.name⟩
-  if let some (site, name) := (accessesOf p.functions).2 then throw ⟨site.place, .aliased name⟩
+    if !f.hasValidBehavior then throw { place := f.place, why := .behavior f.name }
+  if let some (site, name) := (accessesOf p.functions).2 then throw { place := site.place, why := .aliased name }
   if !p.types.features.supported.contains .unrestricted_pointer_parameters then
-    if let some site := partPassed p.functions then throw ⟨site.place, .languageFeature .unrestricted_pointer_parameters⟩
-  if let some (site, why) := refuseViews p.types p.functions then throw ⟨site.place, .fault why⟩
+    if let some site := partPassed p.functions then throw { place := site.place, why := .languageFeature .unrestricted_pointer_parameters }
+  if let some (site, why) := refuseViews p.types p.functions then throw { place := site.place, why := .fault why }
   for f in p.functions do
     if let some stage := f.stage then
-      if let some (place, why) := checkEntryPoint p f stage then throw ⟨place, why⟩
+      if let some (place, why) := checkEntryPoint p f stage then throw { place, why }
   let diagnostics := Uniformity.diagnose p
   -- “If at least one remaining diagnostic has error severity, then: […] A program error is generated.”
-  if let some d := diagnostics.find? (·.severity = .error) then throw ⟨d.trigger.place, .notUniform d.trigger.rule⟩
+  if let some d := diagnostics.find? (·.severity = .error) then throw { place := d.trigger.place, why := .notUniform d.trigger.rule }
   return diagnostics
 
 /-- Create a shader module from its text. -/
 def createModule (text : String) (support : Support := {}) : Except ModuleError Checked := do
   let tree ← (parse text support.profile).mapError .syntax
-  let some module := abstract tree | throw (.rejected ⟨0, .unsupported "a tree that is none of the grammar"⟩)
+  let some module := abstract tree | throw (.rejected { place := 0, why := .unsupported "a tree that is none of the grammar" })
   let (program, notes) ← ((declareAll support module).run {}).mapError .rejected
   return { program, diagnostics := ← (checkProgram program).mapError .rejected, unknownRules := notes.unknownRules.reverse }
 

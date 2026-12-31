@@ -165,6 +165,19 @@ def refuse (s : Scalar) (name : String) (known : List (Option Value)) : Option F
       let component := known.head?.join.any (isOutside 0 3)
       if offset ∨ component then some (.argumentsOf name) else none
 
+/-- Whether `refuse` can say something of an operator or a function whose first operand has components of this type, for some operands. -/
+def canRefuse (s : Scalar) (name : String) : Bool := match name with
+  | "/" | "%" => s.isInteger
+  | "<<" | ">>" => s ≠ .abstractInt
+  | "clamp" | "extractBits" | "insertBits" | "ldexp" | "smoothstep" | "quadBroadcast" | "subgroupBroadcast" | "subgroupShuffle" | "subgroupShuffleDown" | "subgroupShuffleUp" | "subgroupShuffleXor" => true
+  | _ => hasOffset name
+
+/-- spec 067 FR13: `canRefuse` leaves none out. -/
+theorem refusals_are_foreseen (s : Scalar) (name : String) (known : List (Option Value)) (f : Fault) (h : refuse s name known = some f) : canRefuse s name = true := by
+  unfold refuse at h
+  unfold canRefuse
+  split at h <;> simp_all
+
 /-- Why `bufferView` or `bufferArrayView` cannot have an offset, a size or a type, of those that are known (§17.14). `bytes` is the size of the buffer. -/
 def refuseView (Γ : Types) (space : AddressSpace) (t : Ty) (name : String) (bytes : Option Nat) (offset size : Option Int) : Option Fault :=
   let least : Int := leastSize Γ t

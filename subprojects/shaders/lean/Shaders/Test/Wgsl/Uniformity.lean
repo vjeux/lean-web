@@ -16,7 +16,7 @@ def broken (declarations body : String) : Option (List (Option TriggeringRule)) 
     @compute @workgroup_size(4) fn main(@builtin(local_invocation_index) i: u32, @builtin(workgroup_id) w: vec3u) \{ {body} }"
   match createModule text with
   | .ok _ => some []
-  | .error (.rejected ⟨_, .notUniform rule⟩) => some [rule]
+  | .error (.rejected ⟨_, .notUniform rule, _⟩) => some [rule]
   | _ => none
 
 /-- Bodies in which every barrier is reached by all invocations or by none of a workgroup, as far as the rules can tell. -/
