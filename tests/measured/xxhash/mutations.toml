@@ -1,0 +1,25 @@
+# Written by `cargo xtask mutate xxhash` (spec 004 FR13), and by nobody else.
+lean = "f804608b1aafd1bcc82158f6d64221d8"
+seed = "1, for the cases of the comparisons: every change was tried"
+broken = 0
+same = 0
+not-reached = 30
+survived = 3
+time = 1798750095
+
+[inputs]
+xxhash-source = "0.8.4 sha256:92ca54d9b9a58fba3a4d542e012d5b207e161f5d6fe35f6a64d3b81928362ce0"
+
+[places]
+bang = 1
+condition = 8
+early = 0
+exchange = 49
+neighbor = 71
+production = 0
+return = 0
+step = 0
+
+[noticed]
+"compression/xxhash" = 95
+"compression/xxhash, compared" = 1

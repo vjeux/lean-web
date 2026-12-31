@@ -25,6 +25,7 @@ mod files;
 mod gates;
 mod generate;
 mod going;
+mod keep;
 mod lake;
 mod landed;
 mod lanes;
@@ -768,6 +769,13 @@ pub const COMMANDS: &[Command] = &[
 ];
 
 fn main() -> ExitCode {
+    // `mutate` puts this program in the place of a runner.
+    if let Some(done) = keep::in_its_place() {
+        return done.unwrap_or_else(|error| {
+            eprintln!("cargo xtask, in the place of a runner: {error:#}");
+            ExitCode::from(2)
+        });
+    }
     let argv: Vec<String> = std::env::args().skip(1).collect();
     let (command, args) = match cli::parse(COMMANDS, &argv) {
         Ok(Request::Help) => {

@@ -252,6 +252,11 @@ impl Worker {
 
     /// Ask one request and wait for how it ends. An error only if no runner can be started.
     pub fn ask<A: DeserializeOwned>(&mut self, request: &impl Serialize) -> Result<Outcome<A>> {
+        self.ask_line(serde_json::to_string(request)?)
+    }
+
+    /// The same for a request that somebody has written down.
+    pub(crate) fn ask_line<A: DeserializeOwned>(&mut self, mut line: String) -> Result<Outcome<A>> {
         // One that ended after its last answer is not this request's fault.
         if let Some(process) = &mut self.process
             && process.child.try_wait()?.is_some()
@@ -268,7 +273,6 @@ impl Worker {
             let why = format!("it wrote `{}` when nothing was asked", excerpt(&line));
             return Ok(Outcome::Broken(process.end(&why)));
         }
-        let mut line = serde_json::to_string(request)?;
         line.push('\n');
         // If the runner is gone, reading says so.
         let _ = process.input.write_all(line.as_bytes()).and_then(|()| process.input.flush());

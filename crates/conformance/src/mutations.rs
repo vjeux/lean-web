@@ -16,11 +16,12 @@ use std::time::Duration;
 
 use anyhow::{Context as _, Result, ensure};
 use serde::{Deserialize, Serialize};
+use serde_json::value::RawValue;
 
 use crate::drive::{Options, Runs, expected_to_pass};
 use crate::expectations::Key;
 use crate::judge::{Status, Verdict};
-use crate::runner::{Limits, Program, Worker};
+use crate::runner::{Limits, Outcome, Program, Worker};
 use crate::runs::Mode;
 
 /// What the program is told.
@@ -160,16 +161,108 @@ type Reaching = (BinaryHeap<(Duration, usize)>, usize);
 
 /// Try these mutations on the runs of a suite that its expectations say pass, each on at most so many of those that come to its place.
 pub fn try_all<S: Runs>(suite: &S, options: &Options, mutations: &[Mutation], most: usize) -> Result<Tried> {
-    let planned = expected_to_pass(suite, options)?;
-    let scratch = std::env::temp_dir().join(format!("lean-web-reached-{}", std::process::id()));
+    let runs = expected_to_pass(suite, options)?;
+    let Options { runner, limits, jobs, .. } = options;
+    try_on(suite, &runs, &Asks { runner, limits: *limits, jobs: *jobs, most }, mutations)
+}
+
+/// A question that our own program was asked, and its answer, both as they were written.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Kept {
+    pub asked: String,
+    pub said: String,
+}
+
+/// The cases of a comparison. They have no answers of their own, and were right when somebody else gave the same: so a mutation is noticed by our own answer, when that is another one than without it.
+pub struct OfAComparison<'a> {
+    pub name: &'a str,
+    pub cases: &'a [Kept],
+}
+
+impl OfAComparison<'_> {
+    /// Try these mutations on the cases, as `try_all` does on the runs of a suite.
+    pub fn try_all(&self, asks: &Asks<'_>, mutations: &[Mutation]) -> Result<Tried> {
+        let key = |i: usize| (format!("case {}", i + 1), Mode::Only);
+        let runs: Vec<(Key, &Kept)> = self.cases.iter().enumerate().map(|(i, own)| (key(i), own)).collect();
+        try_on(self, &runs, asks, mutations)
+    }
+}
+
+impl<'a> Asked for OfAComparison<'a> {
+    type Run = &'a Kept;
+
+    fn name(&self) -> &str {
+        self.name
+    }
+
+    fn ask(&self, worker: &mut Worker, run: &&'a Kept, _: &Limits) -> Result<Verdict> {
+        Ok(match worker.ask_line::<Box<RawValue>>(run.asked.clone())? {
+            Outcome::Answer(said) if said.get() == run.said.trim() => {
+                Verdict { status: Status::Pass, why: String::new() }
+            }
+            Outcome::Answer(_) => {
+                Verdict { status: Status::Fail, why: "another answer than without it".into() }
+            }
+            Outcome::OutOfTime => Verdict { status: Status::Timeout, why: "no answer in time".into() },
+            Outcome::OutOfMemory(megabytes) => {
+                Verdict { status: Status::Timeout, why: format!("no answer, with {megabytes} MB") }
+            }
+            Outcome::Broken(why) => Verdict { status: Status::Crash, why },
+        })
+    }
+}
+
+/// What can be asked: the runs of a suite, or the cases of a comparison.
+trait Asked: Sync {
+    type Run: Sync;
+
+    fn name(&self) -> &str;
+
+    fn ask(&self, worker: &mut Worker, run: &Self::Run, limits: &Limits) -> Result<Verdict>;
+}
+
+impl<S: Runs> Asked for S {
+    type Run = S::Run;
+
+    fn name(&self) -> &str {
+        Runs::name(self)
+    }
+
+    fn ask(&self, worker: &mut Worker, run: &S::Run, limits: &Limits) -> Result<Verdict> {
+        Ok(self.run(worker, run, limits)?.verdict)
+    }
+}
+
+/// What is asked, and how.
+pub struct Asks<'a> {
+    /// The program with the mutations.
+    pub runner: &'a Program,
+    /// What a run may take without one.
+    pub limits: Limits,
+    pub jobs: usize,
+    /// How many runs each mutation is asked at most.
+    pub most: usize,
+}
+
+fn try_on<S: Asked>(
+    suite: &S,
+    planned: &[(Key, S::Run)],
+    asks: &Asks<'_>,
+    mutations: &[Mutation],
+) -> Result<Tried> {
+    let Asks { runner, limits: whole_limits, jobs, most } = *asks;
+    // Two can go on at once in one process.
+    static CALLS: AtomicUsize = AtomicUsize::new(0);
+    let call = CALLS.fetch_add(1, Ordering::Relaxed);
+    let scratch = std::env::temp_dir().join(format!("lean-web-reached-{}-{call}", std::process::id()));
     std::fs::create_dir_all(&scratch).with_context(|| format!("creating {}", scratch.display()))?;
     let highest = mutations.iter().map(|own| own.number).max().unwrap_or(0);
     // The runs that come to each place, those that take least; and how many there are of them.
     let reached: Vec<Mutex<Reaching>> = (0..=highest).map(|_| Mutex::default()).collect();
-    let passed = in_order(options.jobs, planned.len(), &|i| -> Result<Result<Passed, Noticed>> {
+    let passed = in_order(jobs, planned.len(), &|i| -> Result<Result<Passed, Noticed>> {
         let file = scratch.join(i.to_string());
-        let mut worker = Worker::new(told(&options.runner, REACHED, &file.to_string_lossy()), options.limits);
-        let ended = suite.run(&mut worker, &planned[i].1, &options.limits)?.verdict;
+        let mut worker = Worker::new(told(runner, REACHED, &file.to_string_lossy()), whole_limits);
+        let ended = suite.ask(&mut worker, &planned[i].1, &whole_limits)?;
         let took = worker.took();
         let places = std::fs::read_to_string(&file).unwrap_or_default();
         let _ = std::fs::remove_file(&file);
@@ -196,25 +289,25 @@ pub fn try_all<S: Runs>(suite: &S, options: &Options, mutations: &[Mutation], mo
         "none of {} runs of {} passes with {}, though its expectations say so: that is another program",
         planned.len(),
         suite.name(),
-        options.runner.path.display()
+        runner.path.display()
     );
     let whole: Vec<&Mutation> = mutations.iter().filter(|own| own.broken.is_none()).collect();
-    let fates = in_order(options.jobs, whole.len(), &|i| {
+    let fates = in_order(jobs, whole.len(), &|i| {
         let own = whole[i];
         let (runs, reach) =
             std::mem::take(&mut *reached[own.number as usize].lock().unwrap_or_else(PoisonError::into_inner));
-        let program = told(&options.runner, CHOSEN, &own.number.to_string());
-        let mut worker = Worker::new(program.clone(), options.limits);
+        let program = told(runner, CHOSEN, &own.number.to_string());
+        let mut worker = Worker::new(program.clone(), whole_limits);
         let mut fate = Fate { number: own.number, reach, asked: 0, noticed: None };
         for (_, run) in runs.into_sorted_vec() {
             let (key, what) = &planned[run];
-            let limits = passed[run].as_ref().map_or(options.limits, |own| limits_of(*own, options.limits));
+            let limits = passed[run].as_ref().map_or(whole_limits, |own| limits_of(*own, whole_limits));
             worker.limit(limits);
             fate.asked += 1;
-            let mut ended = suite.run(&mut worker, what, &limits)?.verdict;
+            let mut ended = suite.ask(&mut worker, what, &limits)?;
             // An answer is what the program says. That there is none can have another reason, so that it has to come again.
             if matches!(ended.status, Status::Crash | Status::Timeout) {
-                ended = suite.run(&mut Worker::new(program.clone(), limits), what, &limits)?.verdict;
+                ended = suite.ask(&mut Worker::new(program.clone(), limits), what, &limits)?;
             }
             if ended.status != Status::Pass {
                 fate.noticed = Some(Noticed::by(key, ended));
@@ -406,6 +499,39 @@ done
             ]
         );
         assert_eq!(all[0].name(), "Demo.f neighbor/1");
+    }
+
+    /// spec 004 FR13: a case of a comparison has our own program's answer without a mutation, and notices one by any other answer, or by none.
+    #[test]
+    fn cases_of_a_comparison_notice_by_our_own_answer() {
+        let program = std::env::temp_dir().join(format!("lean-web-kept-{}", std::process::id()));
+        std::fs::write(&program, PROGRAM).unwrap();
+        let runner = Program { path: "sh".into(), args: vec![program.to_string_lossy().into_owned()] };
+        let kept = |asked: &str, said: &str| Kept { asked: asked.into(), said: said.into() };
+        // The last one had another answer from the program that was compared.
+        let cases = [
+            kept("\"first\"", "{\"is\":1}"),
+            kept("\"loop\"", "{\"is\":1}"),
+            kept("\"same\"", "{\"is\":1}"),
+            kept("\"other\"", "{\"is\":2}"),
+        ];
+        let limits = Limits { steps: 0, time: Duration::from_secs(60), memory: 1024 };
+        let asks = Asks { runner: &runner, limits, jobs: 4, most: 100 };
+        let all = [
+            mutation(1, Kind::Neighbor, None),
+            mutation(2, Kind::Condition, None),
+            mutation(3, Kind::Exchange, None),
+            mutation(4, Kind::Step, None),
+        ];
+        let tried = OfAComparison { name: "demo/other", cases: &cases }.try_all(&asks, &all).unwrap();
+        std::fs::remove_file(&program).unwrap();
+        assert_eq!((tried.runs, tried.passing), (4, 3));
+        assert_eq!(tried.unlike.iter().map(|own| own.run.as_str()).collect::<Vec<_>>(), ["case 4"]);
+        let of = |fate: &Fate| (fate.number, fate.reach, fate.noticed.as_ref().map(|own| own.status));
+        assert_eq!(
+            tried.fates.iter().map(of).collect::<Vec<_>>(),
+            [(1, 1, Some(Status::Fail)), (2, 1, Some(Status::Timeout)), (3, 1, None), (4, 0, None)]
+        );
     }
 
     /// spec 004 FR13: a file of mutations has each with a number of its own, and none with that of the program as it is.

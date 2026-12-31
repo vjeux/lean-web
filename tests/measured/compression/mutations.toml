@@ -1,0 +1,33 @@
+# Written by `cargo xtask mutate compression` (spec 004 FR13), and by nobody else.
+lean = "fcbaaa722f8b38b7d365a500f98db209"
+seed = "1, for the cases of the comparisons: every change was tried"
+broken = 3
+same = 0
+not-reached = 1179
+survived = 722
+time = 1798750443
+
+[inputs]
+brotli = "1.2.1 sha256:0b73f8f3206557edb163d46b155ebc5a27709633578ccbd22b1181d06327100e"
+node = "26.15.1 sha256:36138a209ce00d206d2b38891781e137638a9fb41fda8fd546fccdd876eaa8f1"
+rfc7692 = "2015-12 sha256:03e39142218a907cb3377eb7756feeb040b9200b1dd4b07a0e58e43b663b5a1e"
+wuffs = "0.3.6 sha256:0e9cb4c28eb909f5438ee7fba48b8a45086cf47af8694e52ba701560f59f936a"
+zlib = "1.4 sha256:ad103082dfceb7567cc864c3f60dee2432dad0df11c92ffd785c6842544e3fbc"
+zstd = "1.6.0 sha256:0dd899deeec5a4f640abcacfed9c865969aa949b4932eae812d2ed135d085332"
+
+[places]
+bang = 78
+condition = 522
+early = 97
+exchange = 947
+neighbor = 2003
+production = 0
+return = 17
+step = 78
+
+[noticed]
+"compression/corpora" = 998
+"compression/encoders" = 31
+"compression/node, compared" = 221
+"compression/vectors" = 587
+"compression/words" = 1

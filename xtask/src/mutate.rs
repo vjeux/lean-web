@@ -10,22 +10,24 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use anyhow::{Context as _, Result, bail, ensure};
 use conformance::grouped;
-use conformance::mutations::{Kind, Mutation, Noticed, Tried};
+use conformance::mutations::{Asks, Kept, Kind, Mutation, Noticed, OfAComparison, Tried};
+use conformance::{Limits, Program};
 use serde::{Deserialize, Serialize};
 use versions::{DEFAULT_SET, Versions};
 
 use crate::cli::{Args, Verdict};
 use crate::measures::{self, Measure, Measures, Mutated};
 use crate::modules::{self, Module};
+use crate::own_comparisons::{self, OwnComparison};
 use crate::own_suites::{self, OwnSuite};
 use crate::repo::Repo;
 use crate::stock::Toolchain;
 use crate::tree::Tree;
-use crate::{deps, generate, lake, layout, lean, processes};
+use crate::{deps, generate, keep, lake, layout, lean, processes, suites};
 
 /// Where the copies are, each with its build.
 const COPIES: &str = "target/mutate";
@@ -42,6 +44,17 @@ const MOST: usize = 100;
 
 /// How many changes that nothing has noticed are shown.
 const SHOWN: usize = 40;
+
+/// How long each comparison runs for its cases, from which seed, and how many of these are kept.
+const SECONDS: &str = "20";
+const SEED: &str = "1";
+const CASES: usize = 10_000;
+
+/// What such a process takes most of the time, in MiB: how many there are at once goes by it.
+const OF_ONE: u64 = 1_024;
+
+/// What our program may take for such a case without a change.
+const OF_A_CASE: Limits = Limits { steps: 0, time: Duration::from_secs(60), memory: 4_096 };
 
 /// A line of the report.
 #[derive(Debug, Serialize, Deserialize)]
@@ -66,8 +79,13 @@ pub fn mutate(repo: &Repo, args: &Args) -> Result<Verdict> {
     let most = args.value("most").map_or(Ok(MOST), str::parse).context("`--most` is a number of runs")?;
     generate::write_silently(repo)?;
     let suites = suites_of(repo, measure, args.value("suite"))?;
-    ensure!(!suites.is_empty(), "{entry} has no suite of a crate, and only these can be asked yet");
-    let runners: BTreeSet<&str> = suites.iter().map(|(suite, _)| suite.runner()).collect();
+    let (comparisons, is_without) = comparisons_of(repo, measure, args.value("suite").is_some())?;
+    ensure!(
+        !suites.is_empty() || !comparisons.is_empty(),
+        "{entry} has no suite and no comparison of a crate, and only these can be asked yet"
+    );
+    let runners = suites.iter().map(|(suite, _)| suite.runner());
+    let runners: BTreeSet<&str> = runners.chain(comparisons.iter().map(OwnComparison::runner)).collect();
     let copy = Copy::of(repo, entry, measure, &runners)?;
     let started = Instant::now();
     let places = copy.build()?;
@@ -86,32 +104,45 @@ pub fn mutate(repo: &Repo, args: &Args) -> Result<Verdict> {
         .map(|own| Reported { units: units(&own), own, reach: 0, asked: 0, noticed: None })
         .collect();
     let mut unlike = Vec::new();
-    for (suite, slices) in &suites {
-        let started = Instant::now();
-        // What another suite has noticed is asked no more.
-        let left: Vec<&Mutation> =
-            report.iter().filter(|own| own.noticed.is_none()).map(|own| &own.own).collect();
-        let tried =
-            suite.try_mutations(repo, DEFAULT_SET, &copy.program(suite.runner()), slices, &left, most)?;
-        let noticed = tried.fates.iter().filter(|fate| fate.noticed.is_some()).count();
+    // What another one has noticed is asked no more.
+    let left = |report: &[Reported]| -> Vec<Mutation> {
+        report.iter().filter(|own| own.noticed.is_none()).map(|own| own.own.clone()).collect()
+    };
+    let mut take = |report: &mut Vec<Reported>, name: &str, what: &str, tried: Tried, started: Instant| {
+        let Tried { runs, passing, unlike: others, fates } = tried;
         println!(
-            "  {}: {} of {} runs pass, and notice {} more, in {:.0} s",
-            suite.name,
-            grouped(tried.passing),
-            grouped(tried.runs),
-            grouped(noticed),
+            "  {name}: {} of {} {what}, and notice {} more, in {:.0} s",
+            grouped(passing),
+            grouped(runs),
+            grouped(fates.iter().filter(|fate| fate.noticed.is_some()).count()),
             started.elapsed().as_secs_f64()
         );
-        let Tried { fates, unlike: others, .. } = tried;
-        unlike.extend(others.into_iter().map(|own| (suite.name.clone(), own)));
+        unlike.extend(others.into_iter().map(|own| (name.to_string(), own)));
         let by_number: BTreeMap<u32, usize> =
             report.iter().enumerate().map(|(i, own)| (own.own.number, i)).collect();
         for fate in fates {
             let own = &mut report[by_number[&fate.number]];
             own.reach += fate.reach;
             own.asked += fate.asked;
-            own.noticed = fate.noticed.map(|by| (suite.name.clone(), by));
+            own.noticed = fate.noticed.map(|by| (name.to_string(), by));
         }
+    };
+    for (suite, slices) in &suites {
+        let started = Instant::now();
+        let program = copy.program(suite.runner());
+        let tried = suite.try_mutations(repo, DEFAULT_SET, &program, slices, &left(&report), most)?;
+        take(&mut report, &suite.name, "runs pass", tried, started);
+    }
+    for comparison in &comparisons {
+        let started = Instant::now();
+        let cases = copy.cases(comparison)?;
+        let runner = Program { path: copy.program(comparison.runner()), args: Vec::new() };
+        let jobs = usize::try_from(suites::default_jobs().min(processes::jobs(OF_ONE)))?;
+        let asks = Asks { runner: &runner, limits: OF_A_CASE, jobs, most };
+        // A suite can have the same name.
+        let name = format!("{}, compared", comparison.name);
+        let tried = OfAComparison { name: &name, cases: &cases }.try_all(&asks, &left(&report))?;
+        take(&mut report, &name, "cases have the same answer", tried, started);
     }
     let path = copy.root.join("report.jsonl");
     let lines: Vec<String> = report.iter().map(serde_json::to_string).collect::<Result<_, _>>()?;
@@ -125,7 +156,7 @@ pub fn mutate(repo: &Repo, args: &Args) -> Result<Verdict> {
         );
     }
     let open = report.iter().filter(|own| own.own.broken.is_none() && own.noticed.is_none()).count();
-    let is_all = args.value("suite").is_none() && args.value("most").is_none();
+    let is_all = args.value("suite").is_none() && args.value("most").is_none() && !is_without;
     if is_all && unlike.is_empty() {
         let record = record(repo, entry, measure, &report)?;
         println!("{}", measures::write_mutated(repo, entry, &record)?);
@@ -152,6 +183,33 @@ fn suites_of(repo: &Repo, measure: &Measure, only: Option<&str>) -> Result<Vec<(
     }
     ensure!(only.is_none() || !found.is_empty(), "the entry has no suite {}", only.unwrap_or_default());
     Ok(found)
+}
+
+/// The comparisons of an entry that a crate has, none when only a suite is asked for; and whether one cannot run here, so that this is not all.
+fn comparisons_of(repo: &Repo, measure: &Measure, is_part: bool) -> Result<(Vec<OwnComparison>, bool)> {
+    if is_part {
+        return Ok((Vec::new(), false));
+    }
+    let tree = Tree::load(repo)?;
+    let (versions, lacking) = (Versions::load(&repo.root)?, generate::lacking(repo)?);
+    let all = own_comparisons::all(&tree)?;
+    let (mut found, mut is_without) = (Vec::new(), false);
+    for (name, _) in measure.comparisons.named() {
+        let Some(own) = all.iter().find(|own| own.name == *name) else {
+            println!(
+                "  without {name}: no crate has it, or it is the main project's, whose programs are data"
+            );
+            continue;
+        };
+        match own.without(&tree, &versions, DEFAULT_SET, &lacking)? {
+            Some(why) => {
+                println!("  {why}");
+                is_without = true;
+            }
+            None => found.push(own.clone()),
+        }
+    }
+    Ok((found, is_without))
 }
 
 /// The units whose marks name a declaration, by its name: a sentence of these says what the declaration does, and is where to look when nothing notices a change of it. What only a comment accounts for stands above the declaration itself.
@@ -235,6 +293,25 @@ impl<'a> Copy<'a> {
 
     fn program(&self, runner: &str) -> PathBuf {
         self.root.join(lake::BUILD).join("bin").join(runner)
+    }
+
+    /// Run a comparison for its cases: what it asks the project's own program, and what that says. They are kept beside the copy, for whoever looks at one again.
+    fn cases(&self, comparison: &OwnComparison) -> Result<Vec<Kept>> {
+        let place = self.root.join("cases").join(&comparison.name);
+        let options = ["--seed", SEED, "--seconds", SECONDS];
+        // Whether both sides are the same is not what this is about.
+        comparison.keep(self.repo, DEFAULT_SET, &options, &place)?;
+        let cases = keep::read(&place, CASES)?;
+        ensure!(!cases.is_empty(), "{} has asked nothing of {}", comparison.name, comparison.runner());
+        std::fs::remove_dir_all(&place).with_context(|| format!("removing {}", place.display()))?;
+        let lines = cases.iter().enumerate().map(|(i, own)| {
+            let words = serde_json::json!({ "case": i + 1, "asked": own.asked, "said": own.said });
+            format!("{words}\n")
+        });
+        let file = place.with_extension("jsonl");
+        std::fs::write(&file, lines.collect::<String>())
+            .with_context(|| format!("writing {}", file.display()))?;
+        Ok(cases)
     }
 
     fn write(&self, path: &str, text: &str) -> Result<()> {
@@ -582,8 +659,8 @@ fn record(repo: &Repo, entry: &str, measure: &Measure, report: &[Reported]) -> R
     let _ = versions.set(DEFAULT_SET)?;
     Ok(Mutated {
         lean: measures::number_of(repo, measure)?,
-        inputs: measures::inputs_of_suites(&Tree::load(repo)?, measure)?,
-        seed: "none: every change was tried".to_string(),
+        inputs: measures::inputs_that_are_read(&Tree::load(repo)?, measure)?,
+        seed: format!("{SEED}, for the cases of the comparisons: every change was tried"),
         places: Kind::ALL
             .iter()
             .map(|kind| (kind.name().to_string(), count(&|own| own.own.kind == *kind)))
@@ -605,7 +682,7 @@ pub fn files(repo: &Repo, suite: &str) -> (PathBuf, PathBuf) {
 }
 
 /// Write the list for a suite.
-pub fn write_places(path: &Path, places: &[&Mutation]) -> Result<()> {
+pub fn write_places(path: &Path, places: &[Mutation]) -> Result<()> {
     std::fs::create_dir_all(path.parent().context("a file is in a directory")?)?;
     let lines: Vec<String> = places.iter().map(serde_json::to_string).collect::<Result<_, _>>()?;
     std::fs::write(path, lines.join("\n") + "\n").with_context(|| format!("writing {}", path.display()))

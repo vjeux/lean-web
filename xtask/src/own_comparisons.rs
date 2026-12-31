@@ -16,6 +16,7 @@
 //! alike, 1 when something is not, and 2 when it could not run.
 
 use std::collections::BTreeSet;
+use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context as _, Result, bail, ensure};
@@ -27,7 +28,7 @@ use crate::layout::{self, Crate};
 use crate::own_suites::{self, check_named, without_inputs};
 use crate::repo::{self, Repo};
 use crate::tree::{Finding, Tree};
-use crate::{differential, lake, spec_check};
+use crate::{differential, keep, lake, spec_check};
 
 /// A comparison of a crate.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -161,10 +162,36 @@ impl OwnComparison {
         without_inputs(versions, set, &name, &self.entry.inputs)
     }
 
+    /// The executable that it asks.
+    pub fn runner(&self) -> &str {
+        &self.entry.runner
+    }
+
     /// Compare, with these options of the crate's program; whether all are alike.
     pub fn run(&self, repo: &Repo, set: &str, options: &[&str]) -> Result<Verdict> {
-        let layout::Comparison { runner, inputs, .. } = &self.entry;
+        let runner = &self.entry.runner;
         ensure!(lake::lake(repo, &["--quiet"], &[runner])? == Verdict::Pass, "{runner} does not build");
+        self.compare(repo, set, options, &repo.path(".lake/build/bin").join(runner), &[])
+    }
+
+    /// The same with a program that stands for the runner, `cargo xtask` itself, which writes to a directory what is asked and what the runner says (`keep.rs`).
+    pub fn keep(&self, repo: &Repo, set: &str, options: &[&str], directory: &Path) -> Result<Verdict> {
+        empty(directory)?;
+        let runner = repo.path(".lake/build/bin").join(&self.entry.runner);
+        let own = std::env::current_exe().context("where this program is")?;
+        let told = [(keep::KEEP, directory.as_os_str()), (keep::KEPT, runner.as_os_str())];
+        self.compare(repo, set, options, &own, &told)
+    }
+
+    fn compare(
+        &self,
+        repo: &Repo,
+        set: &str,
+        options: &[&str],
+        runner: &Path,
+        told: &[(&str, &OsStr)],
+    ) -> Result<Verdict> {
+        let inputs = &self.entry.inputs;
         let versions = Versions::load(&repo.root)?;
         if !options.contains(&"--case") {
             empty(&self.found(repo))?;
@@ -172,7 +199,7 @@ impl OwnComparison {
         let name = layout::uncalled(&self.name).1;
         let mut command = repo::cargo(repo);
         command.args(["run", "--quiet", "--package", &self.package, "--", "compare", name]);
-        command.arg("--runner").arg(repo.path(".lake/build/bin").join(runner));
+        command.arg("--runner").arg(runner).envs(told.iter().copied());
         command.arg("--found").arg(self.found(repo));
         for input in inputs {
             let directory = versions.set(set)?.directory(input)?;

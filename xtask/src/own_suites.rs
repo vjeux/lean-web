@@ -298,7 +298,7 @@ impl OwnSuite {
         set: &str,
         program: &Path,
         slices: &[String],
-        mutations: &[&Mutation],
+        mutations: &[Mutation],
         most: usize,
     ) -> Result<Tried> {
         let layout::Suite { seconds, megabytes, .. } = &self.entry;

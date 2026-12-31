@@ -650,11 +650,15 @@ pub fn number_of(repo: &Repo, measure: &Measure) -> Result<String> {
     Ok(number_of_lean(&modules::load(repo)?, &measure.lean))
 }
 
-/// What the suites of an entry read that a crate has, each input with its version and hash.
-pub fn inputs_of_suites(tree: &Tree, measure: &Measure) -> Result<BTreeMap<String, String>> {
-    let all = own_suites::all(tree)?;
-    let own = all.iter().filter(|suite| measure.suites.named().any(|(name, _)| is_in(name, &suite.name)));
-    let names: BTreeSet<String> = own.flat_map(|suite| suite.inputs().to_vec()).collect();
+/// What the suites and comparisons of an entry read that a crate has, each input with its version and hash.
+pub fn inputs_that_are_read(tree: &Tree, measure: &Measure) -> Result<BTreeMap<String, String>> {
+    let (suites, comparisons) = (own_suites::all(tree)?, own_comparisons::all(tree)?);
+    let suites =
+        suites.iter().filter(|suite| measure.suites.named().any(|(name, _)| is_in(name, &suite.name)));
+    let comparisons =
+        comparisons.iter().filter(|own| measure.comparisons.named().any(|(name, _)| *name == own.name));
+    let names = suites.flat_map(|own| own.inputs().to_vec());
+    let names: BTreeSet<String> = names.chain(comparisons.flat_map(|own| own.inputs().to_vec())).collect();
     inputs_of(tree, &names.into_iter().collect::<Vec<_>>())
 }
 

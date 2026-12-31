@@ -30,7 +30,11 @@ private unsafe def noteUnsafe (n : Nat) : Bool := unsafeBaseIO do
 
 @[implemented_by noteUnsafe] opaque note (n : Nat) : Bool
 
+/-- Whether somebody wants to know the places: a loop asks a million times, and then this is all that it costs. -/
+private unsafe def notesUnsafe : Unit → Bool := fun _ => (file ()).isSome
+@[implemented_by notesUnsafe] opaque notes : Unit → Bool
+
 /-- Whether this change is the one that is chosen; and somebody has come to its place. -/
-@[noinline] def «at» (n : Nat) : Bool := note n || chosen () == n
+@[noinline] def «at» (n : Nat) : Bool := if notes () then note n || chosen () == n else chosen () == n
 
 end Mutate
