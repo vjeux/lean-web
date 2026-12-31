@@ -17,7 +17,7 @@ use sha2::{Digest as _, Sha256};
 
 use units::scope;
 
-use crate::branches::{OfBranch, Ours};
+use crate::branches::{self, OfBranch, Ours};
 use crate::callers::Unused;
 use crate::cli::{Args, Verdict};
 use crate::coverage::{self, AllStates, Listed, State, THEOREM, Texts, UNSEEN, what_does_nothing};
@@ -686,6 +686,12 @@ impl Count {
         last: Option<&Count>,
     ) -> Result<Count> {
         forget_others(repo)?;
+        let newer = branches::newer(repo, &format!("{TREES}/main"), main)?;
+        ensure!(
+            newer.is_empty(),
+            "main has other readers than this checkout since that has left it ({}), and what only they find would be missing: bring main into it first",
+            newer.into_iter().collect::<Vec<_>>().join(", ")
+        );
         // Main first: what it has built, most branches need too.
         let ours = &Ours::of(repo)?;
         let of_main = ours.of_commit(&format!("{TREES}/main"), main)?;

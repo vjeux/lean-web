@@ -174,7 +174,7 @@ impl<'a> Ours<'a> {
         }
         let there = second_tree::open(self.repo, directory)?;
         let (then, now) = (self.by_ours(&there, left)?, self.by_ours(&there, commit)?);
-        let changed = self.changed(&there, commit, left)?;
+        let changed = changed(self.repo, &there, commit, left)?;
         // Of a text that ours cannot read its own reader knows at least whether anything is another one there.
         let unread: BTreeSet<String> = then.unread.keys().chain(now.unread.keys()).cloned().collect();
         let theirs = match changed.is_empty() && unread.is_empty() {
@@ -182,33 +182,6 @@ impl<'a> Ours<'a> {
             false => self.by_theirs(&there, commit, left, (&changed, &unread)).map(Some),
         };
         join(&then, &now, theirs)
-    }
-
-    /// The tree of a commit, checked out.
-    fn go_to(&self, there: &Repo, commit: &str) -> Result<Tree> {
-        second_tree::go_to(self.repo, there, commit)?;
-        Tree::load(there)
-    }
-
-    /// The readers of a commit that are built from something else than at the one where its branch left main, or that this did not have.
-    fn changed(&self, there: &Repo, commit: &str, left: &str) -> Result<BTreeSet<String>> {
-        let git = |args: &[&str]| repo::output(self.repo.command("git").args(args));
-        let of_crates =
-            ["crates", "subprojects/*/crates", "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", ".cargo"];
-        if git(&[&["diff", "--name-only", left, commit, "--"], &of_crates[..]].concat())?.trim().is_empty() {
-            return Ok(BTreeSet::new());
-        }
-        let numbers = |tree: &Tree| -> Result<BTreeMap<String, String>> {
-            let all = readers_in(tree)?.into_iter();
-            all.map(|own| Ok((own.package.clone(), reach::number_of(tree, &own.package)?))).collect()
-        };
-        let then = numbers(&self.go_to(there, left)?)?;
-        let now = numbers(&self.go_to(there, commit)?)?;
-        Ok(now
-            .into_iter()
-            .filter(|(name, number)| then.get(name) != Some(number))
-            .map(|(name, _)| name)
-            .collect())
     }
 
     /// What this checkout's readers say of a commit. One that cannot read its texts there says nothing of them, and why.
@@ -266,7 +239,7 @@ impl<'a> Ours<'a> {
         left: &str,
         (changed, unread): (&BTreeSet<String>, &BTreeSet<String>),
     ) -> Result<Theirs> {
-        let unknown = unknown_rules(&self.go_to(there, commit)?);
+        let unknown = unknown_rules(&tree_of(self.repo, there, commit)?);
         let of = |commit: &str, texts: Option<&BTreeSet<String>>| {
             let which: Vec<&str> =
                 changed.iter().chain(unread).chain(texts.into_iter().flatten()).map(String::as_str).collect();
@@ -374,6 +347,42 @@ impl<'a> Ours<'a> {
         std::fs::rename(&part, &place).with_context(|| format!("writing {}", place.display()))?;
         said.map_err(anyhow::Error::msg)
     }
+}
+
+/// The tree of a commit, checked out there.
+fn tree_of(repo: &Repo, there: &Repo, commit: &str) -> Result<Tree> {
+    second_tree::go_to(repo, there, commit)?;
+    Tree::load(there)
+}
+
+/// The readers of a commit that are built from something else than at an older one, or that this did not have.
+fn changed(repo: &Repo, there: &Repo, commit: &str, older: &str) -> Result<BTreeSet<String>> {
+    let git = |args: &[&str]| repo::output(repo.command("git").args(args));
+    let of_crates =
+        ["crates", "subprojects/*/crates", "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", ".cargo"];
+    if git(&[&["diff", "--name-only", older, commit, "--"], &of_crates[..]].concat())?.trim().is_empty() {
+        return Ok(BTreeSet::new());
+    }
+    let numbers = |tree: &Tree| -> Result<BTreeMap<String, String>> {
+        let all = readers_in(tree)?.into_iter();
+        all.map(|own| Ok((own.package.clone(), reach::number_of(tree, &own.package)?))).collect()
+    };
+    let then = numbers(&tree_of(repo, there, older)?)?;
+    let now = numbers(&tree_of(repo, there, commit)?)?;
+    Ok(now
+        .into_iter()
+        .filter(|(name, number)| then.get(name) != Some(number))
+        .map(|(name, _)| name)
+        .collect())
+}
+
+/// The readers that main has changed since this checkout left it: what only these find would be missing in every count that is made here, and would look like something that a lane has lost.
+pub fn newer(repo: &Repo, directory: &str, main: &str) -> Result<BTreeSet<String>> {
+    let left = repo::output(repo.command("git").args(["merge-base", "HEAD", main]))?;
+    if left.trim() == main {
+        return Ok(BTreeSet::new());
+    }
+    changed(repo, &second_tree::open(repo, directory)?, main, left.trim())
 }
 
 /// The end of what a program has said, on a line: that is where it says what stopped it, behind how it was called.
@@ -523,6 +532,7 @@ fn join(then: &Said, now: &Said, theirs: Result<Option<Theirs>>) -> Result<OfBra
 mod tests {
     use super::*;
     use crate::coverage::states_of;
+    use crate::repo::Scratch;
 
     fn to_write() -> State {
         State::ToWrite(["a table".to_string()].into())
@@ -654,6 +664,57 @@ mod tests {
             "{:?}",
             found.left_out
         );
+    }
+
+    /// spec 006 FR13: main is not counted by readers that are older than its own: what only these find would look like something that was lost. A checkout that has changed a reader itself counts main all the same, and so does
+    /// one that main has left behind with nothing but other things.
+    #[test]
+    fn main_is_not_counted_by_older_readers() {
+        let reader = |name: &str, says: &str| {
+            let manifest = format!(
+                "[package]\nname = \"{name}\"\nversion = \"0.1.0\"\nedition = \"2024\"\n\n[package.metadata.coverage]\ninputs = [\"{name}\"]\n"
+            );
+            [
+                (format!("crates/{name}/Cargo.toml"), manifest),
+                (format!("crates/{name}/src/main.rs"), says.to_string()),
+            ]
+        };
+        let scratch = Scratch::new("newer-readers");
+        let commit = |files: &[(String, String)], message: &str| {
+            let files: Vec<(&str, Option<&str>)> =
+                files.iter().map(|(path, text)| (path.as_str(), Some(text.as_str()))).collect();
+            scratch.commit(&files, message)
+        };
+        let workspace = [
+            ("Cargo.toml", "[workspace]\nmembers = [\"crates/*\"]\nresolver = \"3\"\n"),
+            (
+                "Cargo.lock",
+                "version = 4\n\n[[package]]\nname = \"one\"\nversion = \"0.1.0\"\n\n[[package]]\nname = \"two\"\nversion = \"0.1.0\"\n",
+            ),
+            (".gitignore", "target/\n"),
+        ];
+        let workspace = workspace.map(|(path, text)| (path.to_string(), text.to_string()));
+        let left = commit(
+            &[
+                workspace.to_vec(),
+                reader("one", "fn main() {}\n").to_vec(),
+                reader("two", "fn main() {}\n").to_vec(),
+            ]
+            .concat(),
+            "Readers",
+        );
+        let others = commit(&[("docs/a.md".to_string(), "a\n".to_string())], "Another page");
+        let main = commit(&reader("two", "fn main() { print!(\"more\") }\n"), "A better reader");
+        let newer = |at: &str, main: &str| {
+            scratch.git(&["checkout", "--quiet", "--detach", at]);
+            newer(&scratch.0, "target/main", main).unwrap().into_iter().collect::<Vec<_>>()
+        };
+        assert_eq!(newer(&left, &main), ["two"]);
+        assert_eq!([newer(&left, &others), newer(&main, &main)], [[""; 0], [""; 0]]);
+        scratch.git(&["checkout", "--quiet", "--detach", &left]);
+        let own = commit(&reader("one", "fn main() { print!(\"other\") }\n"), "A reader of ours");
+        assert_eq!([newer(&own, &others), newer(&own, &left)], [[""; 0], [""; 0]]);
+        assert_eq!(newer(&own, &main), ["two"]);
     }
 
     /// spec 006 FR15: why a text does not count is what its reader says, and not how it was called.
