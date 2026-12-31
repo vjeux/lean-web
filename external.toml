@@ -1478,11 +1478,12 @@ latest = { page = "https://nodejs.org/dist/index.json", pattern = '"version":"v{
 git = "https://github.com/nodejs/node"
 commit = "941629326e97614302fbb7094fc4881da338ca26"
 paths = [
-  "LICENSE", "doc/api", "lib", "test/common", "test/es-module", "test/fixtures", "test/parallel",
-  "test/sequential",
+  "LICENSE", "doc/api", "lib", "test/abort", "test/async-hooks", "test/client-proxy", "test/common", "test/es-module", "test/fixtures",
+  "test/known_issues", "test/message", "test/module-hooks", "test/parallel", "test/pseudo-tty", "test/pummel", "test/sequential",
+  "test/sqlite", "test/system-ca", "test/test-runner", "test/test426", "test/wasi", "test/wasm-allocation", "test/wpt",
 ]
 archives = { release = "https://nodejs.org/dist/v26.15.1/node-v26.15.1-linux-x64.tar.xz" }
-hash = "sha256:36138a209ce00d206d2b38891781e137638a9fb41fda8fd546fccdd876eaa8f1"
+hash = "sha256:c08b73ed949ffec918cf7e0748d1f93121af1e7d6fdc7471506739c64c6a586d"
 license = "MIT, and the licenses of its parts (LICENSE)"
 
 # What Node's own JavaScript asks of C++: the text of spec 021 (FR1, FR24), with what its files include. `lib` is in `node`.
