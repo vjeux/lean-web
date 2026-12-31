@@ -615,7 +615,8 @@ impl Judge<'_> {
                 late.extend(wrong.map(|what| found(commit, format!("{what} (spec 006 FR14)"))));
             }
             // What only says which sections do not count writes no unit, and is no less needed: how much is left is not known without it. A second agent reads it.
-            if ways.is_empty() && !is_only_of_scope(commit) {
+            // A theorem that a requirement of the specs asks for by its name is asked for before the next unit rests on it (FR14).
+            if ways.is_empty() && !is_only_of_scope(commit) && commit.proved.is_empty() {
                 without.push(commit);
             }
         }
@@ -866,6 +867,7 @@ mod tests {
             added: Vec::new(),
             expected: 0,
             time: 0,
+            proved: Vec::new(),
         }
     }
 
@@ -938,6 +940,33 @@ mod tests {
     fn with(line: &str) -> Vec<&str> {
         let place = line.split_once(' ').unwrap().0;
         BEFORE.iter().map(|own| if own.starts_with(&format!("{place} ")) { line } else { *own }).collect()
+    }
+
+    /// spec 006 FR14: a commit that proves a theorem which a requirement asked for by name lands though it writes no unit, and carries no other commit.
+    #[test]
+    fn a_theorem_that_was_asked_for_lands_by_itself() {
+        let lanes = Lanes::read(ORDER).unwrap();
+        let (before, subsystems) = (listing(&BEFORE), BTreeMap::from([("av1", vec!["Codecs"])]));
+        let of = |commits: &[Commit]| {
+            let lane = lanes.lane("media").unwrap();
+            let judge = Judge {
+                name: "media",
+                lane,
+                lanes: &lanes,
+                before: &before,
+                now: &before,
+                subsystems: &subsystems,
+            };
+            let judged = judge.judge(&commits.iter().collect::<Vec<_>>(), &|_, _| Ok(None)).unwrap();
+            judged.findings.into_iter().map(|own| own.path).collect::<Vec<_>>()
+        };
+        let proves = Commit {
+            proved: vec!["decodes".into()],
+            ..commit("0", "Prove it", &["specs/068-codecs/spec.md"])
+        };
+        assert_eq!(of(std::slice::from_ref(&proves)), [""; 0]);
+        assert_eq!(of(&[commit("0", "Prove more", &["specs/068-codecs/spec.md"])]), ["commit 0"]);
+        assert_eq!(of(&[proves, commit("1", "Run more", &[])]), ["commit 1"]);
     }
 
     /// spec 004 FR25, spec 006 FR14: a commit that only says which sections of texts do not count lands though it writes no unit, and one that does something else beside

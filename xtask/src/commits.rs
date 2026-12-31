@@ -10,8 +10,8 @@ use conformance::Expectations;
 use crate::citations::{self, Item};
 use crate::diff::{self, Added};
 use crate::repo::{self, Repo};
-use crate::specs::{Entry, Spec};
-use crate::tree::Finding;
+use crate::specs::{self, Entry, Spec};
+use crate::tree::{Finding, Tree};
 use crate::{gates, generate, layout};
 
 /// One commit of a branch.
@@ -29,6 +29,8 @@ pub struct Commit {
     pub time: u64,
     /// Whether somebody else has written it than who has made this commit of it: a contributor's change, which a lane brings here.
     pub is_from_outside: bool,
+    /// The theorems that a row of a spec asked for with `TODO` before it and names as proved now, by the names that the `TODO` had.
+    pub proved: Vec<String>,
 }
 
 /// The commits a branch adds to `base`, oldest first.
@@ -50,11 +52,23 @@ pub fn since(repo: &Repo, base: &str) -> Result<Vec<Commit>> {
         let message = next()?.trim().to_string();
         let show = ["show", "--format=", "--name-only", "--no-renames", "-z", &hash];
         let changed = repo::output(repo.command("git").args(show))?;
-        let changed = changed.split('\0').filter(|path| !path.is_empty()).map(str::to_string).collect();
+        let changed: Vec<String> =
+            changed.split('\0').filter(|path| !path.is_empty()).map(str::to_string).collect();
         let added = diff::added(repo, &["show", "--format=", &hash])?;
         let expected = expected(repo, &hash, &added)?;
         let parents = parents.split_whitespace().count();
-        commits.push(Commit { hash, message, parents, changed, added, expected, time, is_from_outside });
+        let proved = proved(repo, &hash, &changed)?;
+        commits.push(Commit {
+            hash,
+            message,
+            parents,
+            changed,
+            added,
+            expected,
+            time,
+            is_from_outside,
+            proved,
+        });
     }
     Ok(commits)
 }
@@ -70,6 +84,50 @@ fn expected(repo: &Repo, commit: &str, added: &[Added]) -> Result<usize> {
         Ok(text.ok().and_then(|text| Expectations::read(&text).ok()).unwrap_or_default())
     };
     files.into_iter().map(|path| Ok(at(commit, path)?.added(&at(&format!("{commit}^"), path)?))).sum()
+}
+
+/// The theorems that a commit takes out of what is to be done: before it a row of a verification plan had `TODO <name>`, and behind it the same requirement names a theorem that ends so. That
+/// each of these is there and proved is what `spec-check` and the build say.
+fn proved(repo: &Repo, commit: &str, changed: &[String]) -> Result<Vec<String>> {
+    let is_a_spec =
+        |path: &&String| layout::inside(path, "specs/").is_some_and(|inside| inside.ends_with("/spec.md"));
+    let mut proved = Vec::new();
+    for path in changed.iter().filter(is_a_spec) {
+        let at = |revision: &str| {
+            let text = repo::output(repo.command("git").args(["show", &format!("{revision}:{path}")]));
+            // A new spec asked for nothing before.
+            Tree { files: BTreeMap::from([(path.clone(), text.unwrap_or_default())]), binary: Vec::new() }
+        };
+        proved.extend(proved_between(&at(&format!("{commit}^")), &at(commit)));
+    }
+    Ok(proved)
+}
+
+fn proved_between(before: &Tree, now: &Tree) -> Vec<String> {
+    let rows = |tree: &Tree| -> BTreeMap<(u16, u16), Vec<Entry>> {
+        let specs = specs::read(tree).0;
+        let rows = specs.values().flat_map(|spec| spec.rows.iter().map(|row| (spec.number, row)));
+        let mut found: BTreeMap<_, Vec<_>> = BTreeMap::new();
+        for (spec, row) in rows {
+            let all = row.entries.iter().chain(&row.explained).cloned();
+            found.entry((spec, row.requirement)).or_default().extend(all);
+        }
+        found
+    };
+    let (before, now) = (rows(before), rows(now));
+    let mut proved = Vec::new();
+    for (at, entries) in &before {
+        let has = now.get(at).map(Vec::as_slice).unwrap_or_default();
+        for entry in entries {
+            let Entry::Todo(what) = entry else { continue };
+            let name = what.strip_prefix("theorem ").unwrap_or(what).trim();
+            let is_it = |own: &Entry| matches!(own, Entry::Theorem(theorem) if theorem == name || theorem.ends_with(&format!(".{name}")));
+            if !name.is_empty() && has.iter().any(is_it) && !has.contains(entry) {
+                proved.push(name.to_string());
+            }
+        }
+    }
+    proved
 }
 
 /// Whether the branch starts at the newest main branch this checkout knows.
@@ -496,11 +554,40 @@ fn explains_expectations(message: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::specs;
-    use crate::tree::Tree;
 
     const SPEC: &str = "**ID**: `901-demo` · **Created**: 2026-12-28 · **Status**: Draft · **Decider**: vjeux · \
         **Owner**: demo · **Builds on**: none\n## Requirements\n- **FR1 — One.** It MUST hold.\n";
+
+    /// spec 006 FR14: a theorem is proved when the row that said `TODO` names it, by its whole name or the end of it: not one that is there beside the `TODO`, one that nobody asked for, or one that
+    /// another requirement names.
+    #[test]
+    fn a_theorem_that_was_to_do_is_proved_now() {
+        let with = |rows: &[(u16, &str)]| {
+            let requirements: String =
+                rows.iter().map(|(n, _)| format!("- **FR{n} — One.** It MUST hold.\n")).collect();
+            let rows: String = rows.iter().map(|(n, cell)| format!("| FR{n} | {cell} | proof |\n")).collect();
+            let text = format!(
+                "**ID**: `901-demo` · **Created**: 2026-12-28 · **Status**: Draft · **Decider**: vjeux · **Owner**: demo · **Builds on**: none\n## Requirements\n{requirements}\
+                 ## Verification plan\n| Requirement | Verification | Level |\n|---|---|---|\n{rows}"
+            );
+            Tree { files: BTreeMap::from([("specs/901-demo/spec.md".to_string(), text)]), binary: Vec::new() }
+        };
+        let of = |before: &[(u16, &str)], now: &[(u16, &str)]| proved_between(&with(before), &with(now));
+        let asked = [(1, "`a_test`; `TODO b_holds`; `TODO theorem A.c`")];
+        assert_eq!(of(&asked, &[(1, "`a_test`; `theorem A.b_holds`; `TODO theorem A.c`")]), ["b_holds"]);
+        assert_eq!(of(&asked, &[(1, "`theorem A.c`; `theorem b_holds`")]), ["b_holds", "A.c"]);
+        for nothing in [
+            &asked[..],
+            &[(1, "`a_test`; `TODO theorem A.c`")],
+            &[(1, "`theorem A.b_holds`; `TODO b_holds`; `TODO theorem A.c`")],
+            &[(1, "`theorem A.other_b_holds`; `TODO theorem A.c`")],
+            &[(1, "`b_holds`; `TODO theorem A.c`")],
+            &[(1, "`TODO theorem A.c`"), (2, "`theorem A.b_holds`")],
+        ] {
+            assert_eq!(of(&asked, nothing), [""; 0], "{nothing:?}");
+        }
+        assert_eq!(of(&[], &[(1, "`theorem A.b_holds`")]), [""; 0]);
+    }
 
     /// What is wrong with one commit that adds one line to each of `files`; `§` stands for `spec`.
     fn findings(message: &str, files: &[(&str, &str)]) -> Vec<String> {
@@ -524,6 +611,7 @@ mod tests {
             expected,
             time: 0,
             is_from_outside: false,
+            proved: Vec::new(),
         };
         check(&[commit], &specs).into_iter().map(|f| f.message).collect()
     }
@@ -531,7 +619,17 @@ mod tests {
     fn commit(message: &str, time: u64) -> Commit {
         let (hash, message) = ("abc".into(), message.into());
         let (changed, added, is_from_outside) = (vec![], vec![], false);
-        Commit { hash, message, parents: 1, changed, added, expected: 0, time, is_from_outside }
+        Commit {
+            hash,
+            message,
+            parents: 1,
+            changed,
+            added,
+            expected: 0,
+            time,
+            is_from_outside,
+            proved: Vec::new(),
+        }
     }
 
     fn lanes() -> BTreeSet<String> {
