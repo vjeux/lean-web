@@ -1,6 +1,6 @@
 [package]
 name = "wasm-tests"
-description = "The suites of WebAssembly (spec 016 FR8)"
+description = "The suites of WebAssembly, and its comparisons with engines (spec 016 FR8)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -32,9 +32,23 @@ inputs = ["wasm-compact-import-section", "wasm-wide-arithmetic"]
 runner = "lean-web-wasm"
 inputs = ["wasm-threads"]
 
+# Modules that a generator writes, on V8, SpiderMonkey and JavaScriptCore.
+[package.metadata.comparisons.node]
+runner = "lean-web-wasm"
+inputs = ["node"]
+
+[package.metadata.comparisons.spidermonkey]
+runner = "lean-web-wasm"
+inputs = ["spidermonkey"]
+
+[package.metadata.comparisons.javascriptcore]
+runner = "lean-web-wasm"
+inputs = ["javascriptcore"]
+
 [dependencies]
 anyhow.workspace = true
 conformance.workspace = true
+processors.workspace = true
 serde_json.workspace = true
 
 [lints]

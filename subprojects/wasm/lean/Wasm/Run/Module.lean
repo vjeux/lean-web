@@ -108,13 +108,84 @@ def left (s : Machine.Store) (i : Nat) : List (String × Json) :=
 
 /-! ## Modules -/
 
+/-- Whether nothing behind an instruction is reached, up to the end of its block. -/
+def leaves : Instr → Bool
+  | .UNREACHABLE | .BR _ | .BR_TABLE _ _ | .RETURN | .RETURN_CALL _ | .RETURN_CALL_REF _ | .RETURN_CALL_INDIRECT _ _ | .THROW _ | .THROW_REF | .RETHROW _ => true
+  | _ => false
+
+mutual
+/-- Instructions without those that are never reached. -/
+def reached : List Instr → List Instr
+  | [] => []
+  | i :: is => reachedIn i :: (match leaves i with | true => [] | false => reached is)
+termination_by structural is => is
+
+def reachedIn : Instr → Instr
+  | .BLOCK bt is => .BLOCK bt (reached is)
+  | .LOOP bt is => .LOOP bt (reached is)
+  | .IF_ELSE bt is_1 is_2 => .IF_ELSE bt (reached is_1) (reached is_2)
+  | .TRY_TABLE bt cs is => .TRY_TABLE bt cs (reached is)
+  | .TRY bt is cs => .TRY bt (reached is) (reachedOf cs)
+  | .TRY_DELEGATE bt is l => .TRY_DELEGATE bt (reached is) l
+  | i => i
+termination_by structural i => i
+
+def reachedOf : List Clause → List Clause
+  | [] => []
+  | c :: cs => reachedOfOne c :: reachedOf cs
+termination_by structural cs => cs
+
+def reachedOfOne : Clause → Clause
+  | .CATCH x is => .CATCH x (reached is)
+  | .CATCH_ALL is => .CATCH_ALL (reached is)
+termination_by structural c => c
+end
+
+/-- Whether a module that is not valid is so only in code that is never reached: without that code it is valid. An engine may not look at the types there (`wasm/unreachable-code-that-is-not-valid` of the disagreements). -/
+def isWrongOnlyUnreached (f : Features) (m : Module) : Bool :=
+  (validate { m with funcs := m.funcs.map fun one => { one with expr := reached one.expr } } f).toBool
+
+mutual
+/-- Whether some instructions have a label that not every engine takes (`wasm/labels-of-legacy-exceptions` of the disagreements): a `delegate` to something else than the body of a `try` or of the function, a `delegate` that is never
+reached, or a `rethrow` in a block that is never reached. `bodies` says of each label whether it is that of such a body, and `isIn` whether the block around is reached. -/
+def oddLabels (bodies : List Bool) (isIn : Bool) : (isHere : Bool) → List Instr → Bool
+  | _, [] => false
+  | isHere, i :: is => oddLabel bodies isIn isHere i || oddLabels bodies isIn (isHere && !leaves i) is
+termination_by structural _ is => is
+
+def oddLabel (bodies : List Bool) (isIn isHere : Bool) : Instr → Bool
+  | .BLOCK _ is | .LOOP _ is | .TRY_TABLE _ _ is => oddLabels (false :: bodies) isHere isHere is
+  | .IF_ELSE _ is_1 is_2 => oddLabels (false :: bodies) isHere isHere is_1 || oddLabels (false :: bodies) isHere isHere is_2
+  | .TRY _ is cs => oddLabels (true :: bodies) isHere isHere is || oddLabelsOf (false :: bodies) isHere cs
+  | .TRY_DELEGATE _ is l => !isHere || !(bodies[l.toNat]?.getD true) || oddLabels (true :: bodies) isHere isHere is
+  | .RETHROW _ => !isIn
+  | _ => false
+termination_by structural i => i
+
+def oddLabelsOf (bodies : List Bool) (isHere : Bool) : List Clause → Bool
+  | [] => false
+  | c :: cs => oddLabelsOfOne bodies isHere c || oddLabelsOf bodies isHere cs
+termination_by structural cs => cs
+
+def oddLabelsOfOne (bodies : List Bool) (isHere : Bool) : Clause → Bool
+  | .CATCH _ is | .CATCH_ALL is => oddLabels bodies isHere isHere is
+termination_by structural c => c
+end
+
+def Module.hasOddLabels (m : Module) : Bool := m.funcs.any fun one => oddLabels [true] true true one.expr
+
 /-- The most locals of a function: a few bytes can ask for billions of them, and the engines take no more than this. -/
 def mostLocals : Nat := 50000
+
+/-- An answer that also says this, if it is so. -/
+def also (name : String) (isSo : Bool) (said : Json) : Json := match said, isSo with
+  | .obj parts, true => .obj (parts ++ [(name, .bool true)])
+  | said, _ => said
 
 /-- The valid module that some bytes are, or what is wrong with them. -/
 def validModule (f : Features) (bytes : ByteArray) : Except Json Module := do
   let m ← (Binary.decode bytes { locals := some mostLocals } f).mapError answerBytes
-  let _ ← (validate m f).mapError fun why => answer (.invalid why)
+  let _ ← (validate m f).mapError fun why => also "unreached" (isWrongOnlyUnreached f m) (answer (.invalid why))
   return m
 
 /-- What the instance `i` has for each import, by its second name. -/
@@ -139,13 +210,15 @@ def ofModules (request : Json) : Except String Json := do
   let some bytes := (← request.get "modules" Json.arr?).mapM Json.hex? | throw "a module is written in hexadecimal digits"
   match bytes.mapM (validModule asked.features) with
   | .error why => return why
-  | .ok ms => match request.field? "calls" >>= Json.arr? with
-    | none => return answer .done
-    | some calls => match instances asked {} none ms with
-      | .error why => return why
-      | .ok (_, none) => throw "there is no module"
-      | .ok (s, some i) =>
-        let (s, parts) ← calls.foldlM (init := (s, #[])) fun (s, parts) call => do let (s, j) ← callOne asked i s call; pure (s, parts.push j)
-        return .obj (("calls", .arr parts.toList) :: left s i)
+  | .ok ms =>
+    let said ← match request.field? "calls" >>= Json.arr? with
+      | none => pure (answer .done)
+      | some calls => match instances asked {} none ms with
+        | .error why => pure why
+        | .ok (_, none) => throw "there is no module"
+        | .ok (s, some i) =>
+          let (s, parts) ← calls.foldlM (init := (s, #[])) fun (s, parts) call => do let (s, j) ← callOne asked i s call; pure (s, parts.push j)
+          pure (.obj (("calls", .arr parts.toList) :: left s i))
+    return also "labels" (ms.any Module.hasOddLabels) said
 
 end Wasm.Run

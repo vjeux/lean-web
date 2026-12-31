@@ -1,0 +1,68 @@
+import Run.Interfaces
+
+/-!
+# Tests of a realm with the interfaces of the web
+
+What a script can't show by itself: which objects a page may lose while it runs.
+-/
+
+namespace Run.InterfacesTest
+
+open Ecma Ecma.Machine Run.Interfaces
+
+/-- `(module (import "m" "f" (func $f (result i32))) (table (export "t") 1 funcref) (elem (i32.const 0) $f))`, and two functions that nothing of the language refers to any more once `forget` has run: one is an entry
+of the table of an instance, and the other one is nowhere. -/
+def begin_ : String := "
+  const bytes = Uint8Array.of(0, 0x61, 0x73, 0x6d, 1, 0, 0, 0, 1, 5, 1, 0x60, 0, 1, 0x7f, 2, 7, 1, 1, 0x6d, 1, 0x66, 0, 0, 4, 4, 1, 0x70, 0, 1, 7, 5, 1, 1, 0x74, 1, 0, 9, 7, 1, 0, 0x41, 0, 11, 1, 0);
+  var inTheTable = () => 7, nowhere = () => 8;
+  const table = new WebAssembly.Instance(new WebAssembly.Module(bytes), { m: { f: inTheTable } }).exports.t;
+  const refToTheEntry = new WeakRef(inTheTable), refToTheOther = new WeakRef(nowhere);"
+
+def forget : String := "inTheTable = nowhere = undefined;"
+
+/-- A script that asks a WeakRef for its target, where a collection takes one object. Its value, or none when the object can't be taken, since something that is used refers to it. -/
+def losing (R : Ready) (r : Live) (object : Ref) (source : String) : Except String (Option (Value M)) := do
+  match activate R.program n%"Idl.RunScript" [r.context, sourceText source] r.store with
+  | .error why => .error (shown why)
+  | .ok (frame, σ) => match Machine.run budget R.program (host R.source r.agent) ⟨[frame], [], r.agent, σ, r.state, 0⟩ [.collect [object]] with
+    | .done (.completion _ v _) _ [] => .ok (some v)
+    | .stop .invalidChoice _ _ => .ok none
+    | .stop why _ _ => .error (shown why)
+    | _ => .error "the script does not end, or asks for no collection"
+
+/-- What a script gives, and the realm behind it. -/
+def gives (R : Ready) (r : Live) (source : String) : Except String (Value M × Live) :=
+  match r.run R source with
+  | .error over => .error over.why
+  | .ok (_, v, r) => .ok (v, r)
+
+/-- The end of a job: what WeakRefs have given is no longer kept alive for them (ECMA-262 §9.10.2). -/
+def endOfJob (R : Ready) (r : Live) : Except String Live :=
+  match call R r.agent n%"ClearKeptObjects" [] r.store r.state with
+  | .error over => .error over.why
+  | .ok (_, store, state) => .ok { r with store, state }
+
+/-- Whether the entry of the table can be taken, and the other function; what the WeakRef of each gives then; whether the entry could be taken if nobody asked what WebAssembly refers to; and what a call of the
+entry gives. -/
+def functionsOfATable : Except String (Bool × Bool × Bool × Bool) := do
+  let R ← ready
+  let r ← (Live.new R "ShellGlobalScope").mapError (·.why)
+  let (_, r) ← gives R r begin_
+  let (.obj entry, r) ← gives R r "inTheTable" | .error "no function"
+  let (.obj other, r) ← gives R r "nowhere" | .error "no function"
+  let (_, r) ← gives R r forget
+  let r ← endOfJob R r
+  let ofTheEntry ← losing R r entry "refToTheEntry.deref()"
+  let ofTheOther ← losing R r other "refToTheOther.deref()"
+  let without := { r with state.page.assembly.hosts := #[] }
+  let ofNobody ← losing R without entry "refToTheEntry.deref()"
+  let (called, _) ← gives R r "table.get(0)() === 7"
+  return (ofTheEntry matches none, ofTheOther matches some .undefined, ofNobody matches some .undefined, called matches .bool true)
+
+/-- spec 013 FR5, spec 016 FR5: a page keeps the functions that only WebAssembly refers to, such as an entry of an instance's table: no collection can take one, while it can take a function that nothing refers to. What keeps
+them is that a page is asked for what WebAssembly calls (`Web.State.values`): without that the entry could be taken as well. -/
+def a_page_keeps_the_functions_of_a_table : Bool := functionsOfATable matches .ok (true, true, true, true)
+
+#guard a_page_keeps_the_functions_of_a_table
+
+end Run.InterfacesTest

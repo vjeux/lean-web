@@ -204,7 +204,9 @@ lean = ["Wasm"]
 "wasm/threads" = "566 tests: 551 commands of the 13 scripts in `test/core/threads`, 13 commands on shared memories and their flags in `memory`, `exports` and `binary` beside them, and two files of the JavaScript API's"
 
 [wasm.comparisons]
-"wasm/node" = "modules that a grammar writes, in V8"
+"wasm/node" = "modules that a grammar writes, some with bytes changed, and each operator on numbers at the edges of its types, in V8, with threads and legacy exceptions"
+"wasm/spidermonkey" = "the same in SpiderMonkey, which has wide arithmetic and compact imports, too"
+"wasm/javascriptcore" = "the same in JavaScriptCore, which has wide arithmetic, too"
 
 [wasm-js-api]
 lean = ["Web.Assembly", "Web.Gen.WasmJsApi"]
