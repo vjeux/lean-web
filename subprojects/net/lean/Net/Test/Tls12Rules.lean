@@ -1107,6 +1107,14 @@ def points_and_groups : Bool :=
 
 #guard points_and_groups
 
+/-- spec 069 FR10: nobody asks for a MAC behind the encryption (22) or for the OCSP responses of all certificates (17), as nobody
+here could go on with what a server says to that; and what changes nothing for this client can be asked for, such as 24. -/
+def answers_that_nobody_follows : Bool :=
+  let asks (type : Nat) : Bool := (begun { offer with others := [ext ⟨type⟩ .empty] }).isSome
+  !asks 17 && !asks 22 && asks 24
+
+#guard answers_that_nobody_follows
+
 /-- spec 069 FR10: a signature of RSASSA-PKCS1-v1_5 whose DigestInfo has no parameters is as good as one with NULL (RFC 5246,
 4.7), but for a stack that takes only those with NULL. The two primes are those of `Crypto.Test.Rsa`. -/
 def parameters_of_a_digest : Bool :=

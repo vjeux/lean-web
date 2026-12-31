@@ -520,9 +520,18 @@ def Offer.sendsGroups (own : Offer) : Bool :=
   let parts := own.suites.flatMap fun suite => ((Tls.CipherSuite.names.lookup suite.value).getD "").splitOn "_"
   own.versions.contains own.carrier.version13 || ["ECDHE", "ECDH"].any parts.contains
 
+/-- Extensions whose answer changes what comes behind it, in a way that nobody here follows: `status_request_v2`, behind which a
+server sends the responses for all of its certificates in one message, and `encrypt_then_mac`, with which the MAC of a record
+stands behind its encryption (see RFC 7366, 3). Neither Chromium nor Firefox asks for one of them (`Net.Test.Browsers`), and Node
+asks for the second. -/
+def notFollowed : List Tls.ExtensionType :=
+  [Tls.ExtensionType.mk 17, Tls.ExtensionType.mk 22]
+
 /-- The ClientHello of an offer without its keys (RFC 9846, 4.2.2): `legacy_version` is 0x0303, and the one compression method
-is 0. The groups are there only where they mean something (`Offer.sendsGroups`). -/
+is 0. The groups are there only where they mean something (`Offer.sendsGroups`). `none` when it asks for what nobody here can do
+once a server has said yes. -/
 def Offer.hello (own : Offer) (chance : Chance) (parts : Parts) : Option ClientHello := do
+  guard (!own.others.any (notFollowed.contains ·.extension_type))
   let extensions ← own.extensions parts
   return { random := chance.random, legacy_session_id := chance.session, cipher_suites := own.suites,
            legacy_compression_methods := ⟨#[0]⟩,
