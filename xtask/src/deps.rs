@@ -5,6 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use anyhow::{Context as _, Result};
 
+use crate::axioms;
 use crate::cli::{Args, Verdict};
 use crate::generate;
 use crate::layout;
@@ -261,7 +262,9 @@ fn check_imports(modules: &[Module]) -> Vec<Finding> {
                 let message = format!("{} is part of a runner, which only the runner imports", import.module);
                 findings.push(Finding::new(path, import.line, message));
             }
-            if is_test(&import.module) && !is_test(&module.name) {
+            // A program that answers a suite can have what the suite asks: that is a test of its library, which no library may use.
+            let answers = is_of_a_program(&module.name) && root == library && axioms::is_program(module);
+            if is_test(&import.module) && !is_test(&module.name) && !answers {
                 let message = format!(
                     "{} holds others to something, and only tests import it (spec 003 FR2)",
                     import.module
@@ -503,16 +506,20 @@ mod tests {
         assert!(check_imports(&modules(&["lean/Ecma/A/Run.lean", "lean/Ecma/A/B.lean"])).is_empty());
     }
 
-    /// spec 003 FR2: what a test module says costs only who asks for it.
+    /// spec 003 FR2: what a test module says costs only who asks for it: the tests, and the program that answers a suite from it.
     #[test]
     fn tests_are_imported_by_nobody() {
-        let refused = |path: &str, import: &str| {
-            let found = check_imports(&[Module::new(path, &format!("import {import}\n"))]);
+        let with = |path: &str, import: &str, more: &str| {
+            let found = check_imports(&[Module::new(path, &format!("import {import}\n{more}"))]);
             found.iter().any(|finding| finding.message.contains("only tests import it"))
         };
+        let refused = |path: &str, import: &str| with(path, import, "");
         assert!(refused("lean/Ecma/A.lean", "Ecma.BTest") && refused("lean/Ecma/A.lean", "Ecma.Test"));
         assert!(!refused("lean/Ecma/ATest.lean", "Ecma.Test"));
         assert!(!refused("lean/Run/A.lean", "Host.Test.Program"));
+        let main = "def main : IO Unit := pure ()\n";
+        assert!(refused("lean/Run/A.lean", "Run.BTest") && !with("lean/Run/A.lean", "Run.BTest", main));
+        assert!(with("lean/Run/A.lean", "Ecma.BTest", main) && with("lean/Ecma/A.lean", "Ecma.BTest", main));
     }
 
     /// spec 069 FR22, spec 021 FR25: nothing goes through what the pinned Node does otherwise than a standard but the comparison with it, which is one module of the runner, and the tests; and both are there.

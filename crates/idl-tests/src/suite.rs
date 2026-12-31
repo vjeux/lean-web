@@ -3,6 +3,7 @@
 //! * `window/URL`: what is under a name of the global object, path by path, beside what the browsers have there;
 //! * `names/window`: which names there are;
 //! * `expressions/calls/3`: an expression of `expressions.txt`;
+//! * `held/<name>`: something that has to be so of a realm and that no browser is asked, by its name in `lean/Run/InterfacesTest.lean`;
 //! * `profiles/<name>/<profile>`: a case of `tests/profiles/webidl/`, an expression too, for each profile that it names (spec 004 FR20).
 //!
 //! **When a name is wrong.** We have something at a path where every browser that has the name has something else, or nothing; or we lack what each of them has, and the IDL of our texts declares it. Where the browsers
@@ -26,6 +27,14 @@ const PROFILES: &str = "profiles/webidl";
 
 /// The profile that does as the texts say: the one that there is.
 const STANDARD: &str = "standard";
+
+/// What no browser is asked, and has to be so of a realm: the names in `Run.InterfacesTest`. The program refuses one that it doesn't have.
+/// spec 013 FR5, spec 016 FR5: the functions that only a table of WebAssembly refers to; spec 020 FR1, spec 002 FR1: what DOM was corrected for.
+const HELD: [&str; 3] = [
+    "a_page_keeps_the_functions_of_a_table",
+    "names_of_attributes_in_a_processing_instruction",
+    "equal_nodes",
+];
 
 pub struct Idl;
 
@@ -143,6 +152,13 @@ fn written(gives: &str) -> Option<Value> {
 }
 
 fn judge(case: &Case, answer: &Value) -> Result<Verdict, Verdict> {
+    if case.id.starts_with("held/") {
+        return Ok(match answer["holds"].as_bool() {
+            Some(true) => Verdict::pass(),
+            Some(false) => Verdict::fail("it is not so of our realm"),
+            None => Verdict { status: Status::Crash, why: "no answer that can be read".into() },
+        });
+    }
     let gives = given(answer)?;
     let unread = || Verdict { status: Status::Crash, why: excerpt(&format!("it gives {gives}")) };
     let (kind, rest) = case.id.split_once('/').ok_or_else(unread)?;
@@ -192,6 +208,11 @@ impl Suite for Idl {
     fn cases(&self, inputs: &Inputs) -> Result<Vec<Case>> {
         let own = inputs.own();
         let mut all = of_profiles(own)?;
+        all.extend(HELD.iter().map(|name| Case {
+            id: format!("held/{name}"),
+            request: json!({ "held": name }),
+            expected: json!(true),
+        }));
         for scope in SCOPES {
             let names = names(own, scope)?;
             all.push(Case {
@@ -319,6 +340,13 @@ mod tests {
         assert_eq!(status(&of_names, json!({ "gives": gives(json!(["A", "C"])) })), Status::Fail);
         assert_eq!(status(&of_names, json!({ "gives": gives(json!([])) })), Status::Crash);
         let expression = case("expressions/calls/1", json!("throws TypeError"));
+        // What has to be so of a realm: only a yes is one.
+        let held = case("held/equal_nodes", json!(true));
+        assert_eq!(
+            [json!({ "holds": true }), json!({ "holds": false }), json!({ "gives": "true" })]
+                .map(|answer| status(&held, answer)),
+            [Status::Pass, Status::Fail, Status::Crash]
+        );
         assert_eq!(
             [
                 status(&expression, json!({ "gives": "throws TypeError" })),

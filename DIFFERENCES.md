@@ -194,7 +194,7 @@ Each entry gives: the reference and the clause or API, what the reference does, 
 - **Why**: WPT asserts it for a document that `createDocument()` has made and one of `createHTMLDocument()` (`dom/nodes/Node-isEqualNode.html`).
 - **All three browsers** compare the types: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, run on Dec 31 2026.
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
-- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`, and `equal_nodes` in `lean/Run/InterfacesTest.lean`.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`, and `equal_nodes` in `lean/Run/InterfacesTest.lean`, which the suite `idl` asks.
 
 ### An attribute of a processing instruction has a name and a value of XML (DOM §4.13, `setAttribute` and `toggleAttribute`, step 1)
 

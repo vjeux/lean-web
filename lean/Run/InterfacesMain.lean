@@ -1,5 +1,5 @@
 import Protocol.Batch
-import Run.Interfaces
+import Run.InterfacesTest
 
 /-!
 # `lean-web-idl`
@@ -11,7 +11,7 @@ Without arguments it answers the suite `idl`, a line of JSON for a line of JSON 
 of that file has run, in its first state each time. The answer has what it `gives`, and with a name also what the texts declare under it, `declares`: a list of names, or null when they declare nothing.
 -/
 
-open Run.Interfaces
+open Run Run.Interfaces
 open Protocol (Json)
 
 structure Request where
@@ -57,10 +57,19 @@ def answer (R : Ready) (request : Request) (kept : Kept) : IO (Json × Kept) := 
   | .error over => return (over.json, kept)
   | .ok gives => return (.obj (("gives", .str gives) :: declares), kept)
 
+/-- A request `{"held"}` names something of `Run.InterfacesTest`, and the answer is whether it `holds`. -/
+def held? (R : Ready) (j : Json) : Except String (Option Json) := do
+  if (j.field? "held").isNone then return none
+  j.only ["held"]
+  let name ← j.get "held" Json.str?
+  let some holds := InterfacesTest.all.lookup name | throw s!"nothing is held under the name `{name}`"
+  return some (.obj [("holds", .bool (holds R))])
+
 def main (args : List String) : IO UInt32 := do
   match args, ready with
   | _, .error why => IO.eprintln why; return 2
   | [], .ok R => Protocol.serveFrom ([] : Kept) fun kept j => do
+    if let some said := ← held? R j then return pure (said, kept)
     let request ← readRequest j
     return answer R request kept
   | global :: files, .ok R =>

@@ -1,9 +1,9 @@
 import Run.Interfaces
 
 /-!
-# Tests of a realm with the interfaces of the web
+# What has to be so of a realm with the interfaces of the web
 
-What a script can't show by itself: which objects a page may lose while it runs.
+What no page of a browser is asked: which objects a page may lose while it runs, and what our texts were corrected for. The suite `idl` asks for each by its name.
 -/
 
 namespace Run.InterfacesTest
@@ -44,8 +44,7 @@ def endOfJob (R : Ready) (r : Live) : Except String Live :=
 
 /-- Whether the entry of the table can be taken, and the other function; what the WeakRef of each gives then; whether the entry could be taken if nobody asked what WebAssembly refers to; and what a call of the
 entry gives. -/
-def functionsOfATable : Except String (Bool × Bool × Bool × Bool) := do
-  let R ← ready
+def functionsOfATable (R : Ready) : Except String (Bool × Bool × Bool × Bool) := do
   let r ← (Live.new R "ShellGlobalScope").mapError (·.why)
   let (_, r) ← gives R r begin_
   let (.obj entry, r) ← gives R r "inTheTable" | .error "no function"
@@ -61,37 +60,36 @@ def functionsOfATable : Except String (Bool × Bool × Bool × Bool) := do
 
 /-- spec 013 FR5, spec 016 FR5: a page keeps the functions that only WebAssembly refers to, such as an entry of an instance's table: no collection can take one, while it can take a function that nothing refers to. What keeps
 them is that a page is asked for what WebAssembly calls (`Web.State.values`): without that the entry could be taken as well. -/
-def a_page_keeps_the_functions_of_a_table : Bool := functionsOfATable matches .ok (true, true, true, true)
-
-#guard a_page_keeps_the_functions_of_a_table
+def a_page_keeps_the_functions_of_a_table (R : Ready) : Bool := functionsOfATable R matches .ok (true, true, true, true)
 
 /-- What an expression gives in a new window, when that is *true*. -/
-def isTrueInAWindow (source : String) : Except String Bool := do
-  let R ← ready
+def isTrueInAWindow (R : Ready) (source : String) : Except String Bool := do
   let r ← (Live.new R "Window").mapError (·.why)
   let (value, _) ← gives R r source
   return value matches .bool true
 
 /-- spec 020 FR1, spec 002 FR1 (DOM §4.13, `setAttribute`, step 1, as web-platform-tests asserts it): the name of an attribute of a processing instruction matches XML's `Name`, and its value is made of XML's `Char`. The other names and
 values are an *"InvalidCharacterError"*, and leave the node's data as it was; an element takes the same names. -/
-def names_of_attributes_in_a_processing_instruction : Bool := isTrueInAWindow "
+def names_of_attributes_in_a_processing_instruction (R : Ready) : Bool := isTrueInAWindow R "
   const answer = (name, value) => { const pi = document.createProcessingInstruction('t', ''); try { pi.setAttribute(name, value); return pi.data; } catch (error) { return error.name + pi.data; } };
   const refused = [['a$b', '1'], ['0', '1'], ['-a', '1'], ['a×', '1'], ['', '1'], ['a', '\\f'], ['a', 'x\\u0000'], ['a', '\\ufffe']];
   const element = document.createElementNS(null, 'e');
   element.setAttribute('a$b', '\\f');
   refused.every(([name, value]) => answer(name, value) === 'InvalidCharacterError') && answer('é', '<') === 'é=\"&lt;\"' && answer('a:b', '\\t') === 'a:b=\"\\t\"' && element.getAttribute('a$b') === '\\f'" matches .ok true
 
-#guard names_of_attributes_in_a_processing_instruction
-
 /-- spec 020 FR1, spec 002 FR1 (DOM §4.4, a node equals a node, as web-platform-tests asserts it): nodes with one type are compared by what is in them, though the one is an `XMLDocument` and the other a `Document`, or a shadow root and
 a document fragment. A CDATA section is no text, though its interface inherits from `Text`. -/
-def equal_nodes : Bool := isTrueInAWindow "
+def equal_nodes (R : Ready) : Bool := isTrueInAWindow R "
   const xml = document.implementation.createDocument(null, ''), plain = new Document(), e = document.createElementNS('urn:x', 'e'), f = xml.createElementNS('urn:x', 'e');
   const fragment = document.createDocumentFragment(), text = document.createTextNode('a'), section = xml.createCDATASection('a');
   const before = xml.isEqualNode(plain) && plain.isEqualNode(xml) && e.isEqualNode(f) && !text.isEqualNode(section) && !section.isEqualNode(text) && !fragment.isEqualNode(plain);
   xml.append(f);
   before && !xml.isEqualNode(plain) && (plain.append(plain.importNode(f)), xml.isEqualNode(plain))" matches .ok true
 
-#guard equal_nodes
+/-- What has to be so of a realm, each by its name. The compiled program answers them for the suite `idl` (`own/<name>`), and no `#guard` asks here: Lean would have to interpret what links every
+algorithm of ECMA-262 and of the web, which takes stock Lean four minutes and the program a second. -/
+def all : List (String × (Ready → Bool)) :=
+  [("a_page_keeps_the_functions_of_a_table", a_page_keeps_the_functions_of_a_table), ("names_of_attributes_in_a_processing_instruction", names_of_attributes_in_a_processing_instruction),
+    ("equal_nodes", equal_nodes)]
 
 end Run.InterfacesTest
