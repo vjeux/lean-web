@@ -1,11 +1,19 @@
 // mode: strict
 // not yet: v8
-// V8 computes the names of a class's elements before it says that the class extends something that is no
-// constructor. The standard looks at that first (§15.7.14).
-class A extends 0 { [prim('key', 'a')] = 1; }
+// What a class extends is looked at first: whether it is a constructor, and then its `prototype`, which is asked for (§15.7.14). V8 computes the names of the elements before.
+const keys = (parent) => { try { class A extends parent { [prim('key', 'a')] = 1; } } catch (error) { log(error.name); } };
+keys(0);
+keys(trace('parent', class { }));
+keys(class { });
 /* v8:
 "key" "string"
-throws TypeError
+"TypeError"
+"key" "string"
+"parent" "get" "prototype"
+"key" "string"
 spidermonkey, javascriptcore, test262:
-throws TypeError
+"TypeError"
+"parent" "get" "prototype"
+"key" "string"
+"key" "string"
 */

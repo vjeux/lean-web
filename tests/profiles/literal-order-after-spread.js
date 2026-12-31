@@ -1,10 +1,19 @@
 // mode: strict
 // not yet: v8
-// V8 puts a data property before an accessor that is written before it, when there is a spread before both. The
-// standard defines them as they are written (§13.2.5.6).
-log({ ...{}, set a(value) {}, b: 1 });
+// An object literal defines its properties as they are written (§13.2.5.6). When there is a spread before them, V8 puts an accessor behind the data properties that follow it, unless its key is in brackets.
+const keys = (object) => log(Reflect.ownKeys(object).join(' '));
+keys({ ...{}, set a(value) {}, b: 1 });
+keys({ ...{}, get a() { }, b: 1, c() { } });
+keys({ ...{}, get ['a']() { }, b: 1 });
+keys({ set a(value) {}, b: 1, ...{} });
 /* v8:
-{ b: 1 a: set }
+"b a"
+"b c a"
+"a b"
+"a b"
 spidermonkey, javascriptcore, test262:
-{ a: set b: 1 }
+"a b"
+"a b c"
+"a b"
+"a b"
 */

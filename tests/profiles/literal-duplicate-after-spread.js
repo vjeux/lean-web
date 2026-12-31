@@ -1,10 +1,25 @@
 // mode: strict
 // not yet: v8
-// After a spread, V8 puts a property that is written twice where it is written last. The standard defines it where it
-// is written first, and gives it another value later (§13.2.5.6).
-log({ ...{}, a: 1, b: 2, a: 3 });
+// A property keeps its place when it is written again (§13.2.5.6). In V8 it moves to the later one when there is a spread before both, also for a method, and not when a key of the two is in brackets.
+const keys = (object) => log(Reflect.ownKeys(object).join(' '));
+keys({ ...{}, a: 1, b: 2, a: 3 });
+keys({ ...{}, a: 1, b: 2, a() { } });
+keys({ ...{}, ['a']: 1, b: 2, a: 3 });
+keys({ ...{}, a: 1, b: 2, ['a']: 3 });
+keys({ a: 1, b: 2, a: 3, ...{} });
+keys({ ...{ a: 1 }, b: 2, a: 3 });
 /* v8:
-{ b: 2 a: 3 }
+"b a"
+"b a"
+"a b"
+"a b"
+"a b"
+"a b"
 spidermonkey, javascriptcore, test262:
-{ a: 3 b: 2 }
+"a b"
+"a b"
+"a b"
+"a b"
+"a b"
+"a b"
 */
