@@ -55,6 +55,16 @@ def HasOwnDc : Function where
   body := [
     .give (some (.between .or (.between .eq (.call "MbModeOf" [.name "CurrMbAddr"]) (.name "Intra_16x16")) (.between .and (.between .gt (.name "Component") (.num 0)) (.between .ne (.name "ChromaArrayType") (.num 3)))))]
 
+/-- H264 8.5.8, from its words. -/
+def QpOfChroma : Function where
+  name := "QpOfChroma"
+  «section» := "8.5.8"
+  parameters := ["value"]
+  body := [
+    .assign (.name "QP_Y") .is (.name "value"),
+    .step (.call "process_8_5_8" []),
+    .give (some (.name "QP_C"))]
+
 /-- H264 8.5.9, from its words. -/
 def weightScale4x4 : Function where
   name := "weightScale4x4"

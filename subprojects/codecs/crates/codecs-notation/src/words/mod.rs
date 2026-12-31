@@ -231,6 +231,8 @@ pub struct Start {
     pub inputs: Vec<(Option<String>, Expr)>,
     pub outputs: Vec<Expr>,
     pub ranges: Vec<Range>,
+    /// Arrays that are written out where it is started: a place, what stands there, and for which numbers.
+    pub written: Vec<(Expr, Expr, Vec<Range>)>,
 }
 
 /// What has no mark of its own: a multiple of something.
@@ -258,13 +260,33 @@ impl Paragraph {
     }
 }
 
+impl Condition {
+    /// Whether its last part is a list that stands below: `a is equal to 1 and any of the following conditions are true`.
+    pub fn is_listed(&self) -> bool {
+        match self {
+            Condition::All(_) | Condition::Any(_) => true,
+            Condition::Several(all) => all.last().is_some_and(|(_, own)| own.is_listed()),
+            _ => false,
+        }
+    }
+}
+
 impl Clause {
+    /// Whether it does something by itself: a head only says when something is done that stands below.
+    pub fn does(&self) -> bool {
+        match self {
+            Clause::Nothing(_) | Clause::Remark(_) | Clause::Head { .. } | Clause::Require { .. } => false,
+            Clause::If { body, .. } | Clause::For { body, .. } => body.does(),
+            Clause::Several(all) => all.iter().any(|(_, own)| own.does()),
+            _ => true,
+        }
+    }
+
     /// Whether steps follow.
     pub fn is_head(&self) -> bool {
         match self {
-            Clause::If { condition: Some(Condition::All(_) | Condition::Any(_)), .. }
-            | Clause::Head { .. }
-            | Clause::While { .. } => true,
+            Clause::If { condition: Some(own), .. } if own.is_listed() => true,
+            Clause::Head { .. } | Clause::While { .. } => true,
             Clause::If { body, .. } | Clause::For { body, .. } => body.is_head(),
             Clause::Several(all) => all.last().is_some_and(|(_, own)| own.is_head()),
             _ => false,

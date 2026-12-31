@@ -93,6 +93,19 @@ fn place(name: &str) -> Option<String> {
     if let "nA" | "nB" | "nN" = name {
         return Some(format!("n_N[ {} ]", neighbour(&name[1..])?));
     }
+    // Of the two sides of an edge, or of any of them.
+    if let "qP_p" | "qP_q" | "qP_z" = name {
+        let index = match &name[3..] {
+            "p" => "0",
+            "q" => "1",
+            _ => "z",
+        };
+        return Some(format!("qP_z[ {index} ]"));
+    }
+    // The array whose edges are filtered is that of the component that is decoded.
+    if name == "sprime" {
+        return Some("Sprime[ Component ]".into());
+    }
     // The arrays of both components of the chroma, which a process is given together.
     if name == "cS_C" {
         return Some("cS_C[ C ]".into());
@@ -234,12 +247,23 @@ mod tests {
             ("w_1C", "w_C[ 1 ][ C ]"),
             ("Sprime_L", "Sprime[ 0 ]"),
             ("num_ref_idx_l0_active_minus1", "num_ref_idx_l_active_minus1[ 0 ]"),
+            ("qP_q", "qP_z[ 1 ]"),
+            ("qP_z", "qP_z[ z ]"),
+            ("sprime[ x ]", "Sprime[ Component ][ x ]"),
         ] {
             assert_eq!(places(name), own);
         }
-        for name in
-            ["nC", "mbAddrX", "mbAddrCol", "PicWidthInSamples_L", "Pred_L0", "P_L0_16x16", "mvCol", "1A"]
-        {
+        for name in [
+            "nC",
+            "mbAddrX",
+            "mbAddrCol",
+            "PicWidthInSamples_L",
+            "Pred_L0",
+            "P_L0_16x16",
+            "mvCol",
+            "1A",
+            "qP_av",
+        ] {
             assert_eq!(places(name), name);
         }
         for (words, own) in [

@@ -533,6 +533,7 @@ What FFmpeg does otherwise than the text, edition of June 2026, in the headers o
 | – | two IDR pictures behind one another have two numbers (§7.4.3, unit 75; `h264/7.4.3/75/2`), so that a slice with the number of the picture before it is one of that picture | FFmpeg begins a new picture where a slice begins with the first macroblock, and shows two | |
 | – | the end of a sequence stands behind a picture (§7.4.1.2.3, unit 24; `h264/7.4.1.2.3/24/2`) | FFmpeg and the JM reference software 19.1 go on with the picture behind it | |
 | – | a parameter set can stand between two slices of a picture when it says what the one in effect says (§7.4.1.2.1, unit 10; `h264/7.4.1.2.1/10/1`) | FFmpeg ends the picture there and gives none. The JM reference software 19.1 gives the text's | |
+| – | beside a macroblock of raw samples the deblocking filter takes 0 for its quantization parameter (§8.7.2, unit 10; `h264/8.7.2/10/4`) | with more than 8 bits FFmpeg gives other samples. With 8 bits it gives the text's, as the JM reference software 19.1 does with any number of bits | |
 
 ## RFC 6386, VP8
 

@@ -118,7 +118,9 @@ pub fn condition(signs: &[Sign], phrases: &Phrases) -> Result<Condition> {
     let mut reader = Reader { signs, at: 0, phrases };
     let own = reader.condition();
     reader.aside();
-    reader.one_of(&[", or|and", ".|,", ";"]);
+    if reader.one_of(&[", or|and", ".|,", ";"]).is_none() && own.as_ref().is_some_and(Condition::is_listed) {
+        reader.takes(":");
+    }
     match own {
         Some(own) if reader.at == signs.len() => Ok(own),
         _ => bail!("no condition: `{}`", signs.iter().map(|sign| &*sign.text).collect::<Vec<_>>().join(" ")),
@@ -255,7 +257,9 @@ impl Reader<'_> {
     }
 
     fn test(&mut self) -> Option<Condition> {
-        if let Some(words) = self.takes("all of the following conditions? are true") {
+        // One condition alone is the formula that stands below.
+        let all = ["all|both of the following conditions? are true", "the following condition holds"];
+        if let Some(words) = self.one_of(&all) {
             return Some(Condition::All(words));
         }
         if let Some(words) = self.takes("any of the following conditions? are true") {

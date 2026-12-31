@@ -261,7 +261,6 @@ def process_8_4_1_3_2 : Function where
     .step (.call "section 8.4.1.3.2, 8" []),
     .step (.call "section 8.4.1.3.2, 9" []),
     .step (.call "section 8.4.1.3.2, 10" []),
-    .step (.call "section 8.4.1.3.2, 12" []),
     .step (.call "section 8.4.1.3.2, 14" []),
     .step (.call "section 8.4.1.3.2, 16" []),
     .step (.call "section 8.4.1.3.2, 22" []),

@@ -1,7 +1,10 @@
 # What the examples of this text carry out (`codecs-tests carried`, and not by hand): each function, a sum over its steps, and the numbers of those that some example needs.
+BothAreFrames 4eaf0a47bc2504de 0-1
+Clip1 08ce5194a74332ab 0-3
 Clip1_C f2c5dfb5f6274c44 0-1
 Clip1_Y 44a38602ce7287f2 0-1
 Clip3 ee1860df823e6e8b 0-5
+EitherIsIntra 8994f59fe27bf748 0-1
 HasNoLevels 0d36d8a19ac51198 0-1
 HasOnlyZeros fd5c4678be0ecc40 0-1
 HasOwnDc d510a990f6ef59c5 0-1
@@ -14,12 +17,18 @@ LevelScale8x8 9f2cdc510daffbce 0-1
 MbIsInter e9dcfa310b31c3ec 0-1
 MbModeIsNxN 9a01072633479beb 0-1
 MbModeOf a47b79fc5b0e149b 0-1,3-8
+MbOfSide 9ce67ebdc9942e2c 0-1
 MbPartPredMode a0d9b4aed2706658 0-1,3-8,10
 MbTypeOf 97a7a14cbf428bb0 0-1
 NextMbAddress 4dc0b09e10f8ac12 0-1
+QpOfChroma 066cc0653a1fdfc3 0-3
 TotalCoeff c3a1df37b01d1810 0-1
 TrailingOnes 42e626058d1443d2 0-1
+XOfSide faa56efb470ca6a5 0-3
+YOfSide 8e643aa40e7d643c 0-3
 access_unit_delimiter_rbsp 3640e5eabbed6e60 0-3
+begin_edge c1cf2782d27cc2e6 0-3
+begin_filtering ff4553d7ff592955 0-3
 begin_quantization 204ac71b7b0609fb 0-4
 bits_for d161a03fd4973499 0-5
 bits_of_frame_num eb2018505a132e87 0-1
@@ -56,6 +65,7 @@ normAdjust8x8 89c651e891074cb0 0-11
 pic_parameter_set_rbsp 81f9c93e19c527ff 0-65,67-163,165,168,170,173-179
 pred_weight_table 241e02c6058ed4a2 0-14,16-39,41-52,54-75,77-107,109-120,122-143,145-155
 process_6_4_1 0d75b73124915962 0-1,3-5
+process_6_4_11_1 fc9ec897709165a8 0-5
 process_6_4_11_2 96fd3699cdba09c8 0-12
 process_6_4_11_4 2b77cdb5695e2af8 0-13
 process_6_4_11_5 a9fb0350a8284234 0-13
@@ -130,6 +140,13 @@ process_8_5_6 64eccec4580be019 0-5,7
 process_8_5_7 c1a5cad6f42847b3 0-5,7
 process_8_5_8 3944398a7ef7e36b 0-10,12
 process_8_5_9 c3991f20d5b5e45c 0,2,5,7,10-21,23-24
+process_8_7 cc718641cd5245ba 0-4,6,11-25,30-46,61-102,104,124-201,203,223-269,271-274
+process_8_7_1 858a0e481f53a90b 0-53
+process_8_7_2 e05ee87b232a6a5b 0-38
+process_8_7_2_1 52d5a9feb8f37cdd 0,2,7-19,44-45,47-53,70
+process_8_7_2_2 c0ea7156f073688a 0-13
+process_8_7_2_3 a4d616f6333a2e94 0-1,3,5-40
+process_8_7_2_4 ddf24c4ca66bc2fd 0-30
 process_9_2_1 08d365605096e3fd 0-33,35-44,46-71
 put_raw a1c39bea97c705c9 0-5
 rbsp 5e611ec9456fccab 0,2,6,10,14,18,22,26,30,33-45,47-48
@@ -146,7 +163,7 @@ se 4b8275b9c1f11672 0-1
 seq_parameter_set_data 863babbd9beaee6e 0-64,66-87,90,100-202,204-362
 seq_parameter_set_rbsp 0f207aa6528e1929 0-36
 signed_code 58a0dbee057fd779 0-3
-slice_data b204299cd6291608 0-20,22,28,33-37,39,45,74-75,77,79,92-95,97-98,125
+slice_data f6648be6cb777dc1 0-24,26,32,37-41,43,49,78-79,81,83,96-100,102-103,130
 slice_header 31ea39c3bf5f5383 0-40,44,46-151,153,155-164,166,168-171,173,175-178,180,182-188,190,192-200,202,204-207,209,211-214,216,218-228,230,232,234,239-251,253,262-268,270,272-273,275-310,312,314-317,319,321-326,328,330-375
 sum_above d4e43cde9fa30141 0-5
 sum_left dcee0d42c36a613f 0-5

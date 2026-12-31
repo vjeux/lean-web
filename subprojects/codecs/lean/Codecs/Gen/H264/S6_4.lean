@@ -379,8 +379,11 @@ def process_6_4_12_2 : Function where
     .assign (.name "N") .is (.num 0),
     .step (.call "section 6.4.12.2, 1" []),
     .step (.call "section 6.4.12.2, 2" []),
-    .step (.call "section 6.4.12.2, 4" []),
-    .step (.call "section 6.4.12.2, 5" []),
+    .branch (.between .eq (.at (.name "MbIsField") (.name "CurrMbAddr")) (.num 0))
+      (.block [
+        .assign (.name "currMbFrameFlag") .is (.num 1)])
+      (.block [
+        .assign (.name "currMbFrameFlag") .is (.num 0)]),
     .step (.call "section 6.4.12.2, 7" []),
     .step (.call "section 6.4.12.2, 8" []),
     .branch (.before .not (.there (.name "mbAddrX")))

@@ -34,7 +34,7 @@ def pictures_come_out : Bool :=
     && shown "0000012742000ada7d6d00000128ce3c80000001258884affffc3d14fc" == ([[(14, 12), (7, 6), (7, 6)]], some .done)
 #guard pictures_come_out
 
-/-- spec 068 FR9: what is not decoded yet is said by its section, and gives no picture: CABAC, slices of other kinds, groups of slices, fields, separate planes, deblocking, a slice in three
+/-- spec 068 FR9: what is not decoded yet is said by its section, and gives no picture: CABAC, slices of other kinds, groups of slices, fields, separate planes, a slice in three
 parts, a picture that another one stands in for, planes with other depths, pictures that are not in the order in which they are shown, and earlier ones that are not to be shown any more. -/
 def what_is_missing_is_said : Bool :=
   let is (hex «section» : String) := shown hex == ([], some (.unsupported «section»))
@@ -45,7 +45,6 @@ def what_is_missing_is_said : Bool :=
     && is "0000012742000ada648000000128ce3c8000000125888257fffe1e8a7e" "8.2.1"
     && is "0000012742000ada7900000128ce3c80000001218882bffff0f453f0" "8.2.1"
     && is "00000127f4000a93969e4000000128ce3c800000012588812bfffe2e29f8" "8"
-    && is "0000012742000ada7900000128ce3c80000001258884fffffc3d14fc" "8.7"
     && is "0000012742000ada7900000128ce3c80000001228882bffff0f453f0" "7.3.2.9"
     && is "0000012742000ada7900000128ce3d8000000125888515ffff87a29f80" "7.4.3"
     && is "000001276e000aa52d3c8000000128ce3c80000001258884affffc3d14fc" "7.4.2.1.1"
@@ -105,5 +104,19 @@ def colors_are_said : Bool :=
     && of "0000012742000ada7a6e122003704000000128ce3c80000001258884affffc3d14fc0000012742000ada7900000128ce3c800000012588822bffff0f453f" == [said, none]
     && of "0000012742000ada7a6e122003704000000128ce3c80000001258884affffc3d14fc0000012742000ada7a008000000128ce3c800000012588822bffff0f453f0000012742000ada7a6e122003704000000128ce3c80000001258884affffc3d14fc" == [said, none, said]
 #guard colors_are_said
+
+/-- spec 068 FR9: the edge between two flat macroblocks is filtered, or not when their slices say so (`disable_deblocking_filter_idc` 1), and not either when it is one between two
+slices that keep to themselves (2); H.264 §8.7. These are the eight samples around it in the first line. -/
+def edges_are_filtered : Bool :=
+  let across (hex : String) : List Nat := match checkedLinked with
+    | .error _ => []
+    | .ok l => match (decode l (bytes hex)).1.head?.bind (·.planes[0]?) with
+      | none => []
+      | some own => (own.samples.toList.drop 12).take 8 |>.map (·.toNat)
+  across "0000012742000ada2e4000000128ce029c80000001258884f262e4de" == [0x85, 0x85, 0x85, 0x84, 0x84, 0x84, 0x83, 0x83]
+    && across "0000012742000ada2e4000000128ce029c80000001258884a262e4de" == [0x85, 0x85, 0x85, 0x85, 0x83, 0x83, 0x83, 0x83]
+    && across "0000012742000ada2e4000000128ce029c80000001258884f262f00000012542213c9bc0" == [0x85, 0x84, 0x83, 0x82, 0x81, 0x80, 0x7f, 0x7e]
+    && across "0000012742000ada2e4000000128ce029c80000001258884bc98bc0000012542212f26f0" == [0x85, 0x85, 0x85, 0x85, 0x7e, 0x7e, 0x7e, 0x7e]
+#guard edges_are_filtered
 
 end Codecs.H264.DecodeTest

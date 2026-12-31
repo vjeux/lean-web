@@ -264,14 +264,17 @@ pub fn made(own: &Rows, blocks: &[&Block]) -> Result<Vec<(String, Vec<Expr>)>> {
         "line" => {
             let (places, values) = (column(0)?, column(1)?);
             let first: i64 = own.rest.get(2).context("the first number")?.parse()?;
-            let [places, values] = [places, values].map(|at| rows.get(at));
-            let (places, values) = places.zip(values).context("no such rows")?;
             let mut all = Vec::new();
-            for (place, value) in places.iter().zip(values) {
-                // Its first cells are words.
-                if let (Ok(Some(place)), Ok(Some(value))) = (cell(place), cell(value)) {
-                    ensure!(place == first + all.len() as i64, "{place} is not the next one");
-                    all.push(value);
+            // A table that goes on in another one has the same rows there.
+            for block in blocks {
+                let rows = self::rows(block);
+                let (places, values) = rows.get(places).zip(rows.get(values)).context("no such rows")?;
+                for (place, value) in places.iter().zip(values) {
+                    // Its first cells are words.
+                    if let (Ok(Some(place)), Ok(Some(value))) = (cell(place), cell(value)) {
+                        ensure!(place == first + all.len() as i64, "{place} is not the next one");
+                        all.push(value);
+                    }
                 }
             }
             ensure!(!all.is_empty(), "no numbers");
@@ -550,6 +553,24 @@ mod tests {
         };
         let all = made(&own, &[&block(source)])?;
         Ok(all.into_iter().map(|(name, own)| (name, own.iter().map(number).collect())).collect())
+    }
+
+    /// spec 068 FR9, FR21: a row of numbers goes on in the same row of the next table (H.264's Tables 8-16 and 8-17), from the place where it ended.
+    #[test]
+    fn lines_go_on_in_the_next_table() {
+        let own = Rows {
+            section: "7.1".into(),
+            tables: vec![1, 2],
+            name: "Wool".into(),
+            kind: "line".into(),
+            rest: ["1", "2", "0"].map(str::to_string).to_vec(),
+            line: 1,
+        };
+        let of =
+            |second: &str| made(&own, &[&block("| place | 0 | 1 |\n| wool | 5 | 6 |\n"), &block(second)]);
+        assert_eq!(of("| place | 2 | 3 |\n| wool | 7 | 8 |\n").unwrap()[0].1, list(&[5, 6, 7, 8]));
+        assert!(of("| place | 3 | 4 |\n| wool | 7 | 8 |\n").is_err(), "a place is missing");
+        assert!(of("| place | 2 | 3 |\n").is_err(), "the row is missing");
     }
 
     /// spec 068 FR9, FR21: the arrays that a line of `readings.txt` makes of a table have every place once, and a table that says something twice, or leaves a place out, is refused.

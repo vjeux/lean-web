@@ -96,7 +96,6 @@ def missing (l : Linked) (type : Nat) (isLater : Bool) (s : Notation.State) : Op
   else if is "num_slice_groups_minus1" then some "8.2.2.1"
   else if !is "frame_mbs_only_flag" then some "8.2.1"
   else if is "separate_colour_plane_flag" then some "8"
-  else if (l.number "disable_deblocking_filter_idc" s).any (· != 1) then some "8.7"
   else none
 
 /-- The picture that is decoded, without what is cut off at its edges (§7.4.2.1.1). None when a sample of it was never written. -/
@@ -134,29 +133,34 @@ theorem samples_begin_anew (l : Linked) (s : Notation.State) : l.array "Sprime" 
 /-- spec 068 FR9: and none of its macroblocks was there yet. -/
 theorem macroblocks_begin_anew (l : Linked) (s : Notation.State) : l.array "SliceOf" (beginning_of_picture l s) = .empty := l.array_clear _ _
 
-/-- The picture that is open, when there is one. A sample that no macroblock has written is an error, and not a picture less. -/
-def close (l : Linked) (s : Notation.State) (isOpen : Bool) : List Frame × End Error :=
-  if !isOpen then ([], .done) else match picture l s with
-    | some own => ([own], .done)
-    | none => ([], .error (.undefined "picture"))
+/-- The picture that is open, when there is one, behind its deblocking filter (§8.7), which looks at all of its macroblocks, and what a decoder keeps of it. A sample that none of them
+has written is an error, and not a picture less. -/
+def close (l : Linked) (s : Notation.State) (isOpen : Bool) : Notation.State × List Frame × End Error :=
+  if !isOpen then (s, [], .done) else
+    if (picture l s).isNone then (s, [], .error (.undefined "picture")) else
+      let s := l.call "process_8_7" [] s
+      if s.signal != .on then (s, [], ended s) else match picture l s with
+        | some own => (s, [own], .done)
+        | none => (s, [], .error (.undefined "picture"))
 
 /-- One NAL unit, and the picture that it ends: a slice of another picture ends the one before it, and so does a unit that stands behind a picture. The slices of a picture can come in
 any order (§7.4.3); each begins with the macroblock that it names, and one that was there already is refused (`macroblock_layer`). -/
 def decodeUnit (l : Linked) (data : ByteArray) (d : Decoder) : Decoder × List Frame × End Error :=
-  let before := d.own.own
   let isNone := passesOver d.own data
   let (s, left) := unit l data d.own
   let type := (byte data 0).elim 0 (·.toNat % 32)
   if left.signal != .on then ({ d with own := s }, [], ended left)
   else if isNone then ({ d with own := s }, [], .done)
   else if endsPicture type then
-    let (done, end_) := close l before d.last.isSome
-    ({ d with own := s, last := none }, done, end_)
+    let (own, done, end_) := close l d.own.own d.last.isSome
+    ({ d with own := (unit l data { d.own with own }).1, last := none }, done, end_)
   else if type = 0 || type > 5 then ({ d with own := s }, [], .done)
   else
     let header := Header.of l left
     let isNew := d.last.all header.differs
-    let (done, end_) := if isNew then close l before d.last.isSome else ([], .done)
+    -- What the last picture leaves is there before this unit, which is read again behind it.
+    let (own, done, end_) := close l d.own.own (isNew && d.last.isSome)
+    let (s, left) := if isNew && d.last.isSome then unit l data { d.own with own } else (s, left)
     if end_ != .done then ({ d with own := s, last := none }, done, end_) else
     -- The parameter sets of a picture stay what they are in all of its slices (§7.4.1.2.1).
     if !isNew && s.active != d.own.active then ({ d with own := s, last := none }, [], .error (.refused "7.4.1.2.1/10")) else
@@ -176,7 +180,7 @@ def decode (l : Linked) (stream : ByteArray) : List Frame × End Error :=
       (d, frames ++ own, end_)
     else (d, frames, end_)
   if end_ != .done then (frames, end_) else
-    let (last, end_) := close l d.own.own d.last.isSome
+    let (_, last, end_) := close l d.own.own d.last.isSome
     (frames ++ last, end_)
 
 end Codecs.H264

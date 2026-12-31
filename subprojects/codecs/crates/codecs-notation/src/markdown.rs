@@ -289,13 +289,14 @@ fn depth(line: &str) -> usize {
     line.len() - line.trim_start().len()
 }
 
-/// The mark of an item of a list, and what stands behind it: `*`, `-`, `1.`, `a.`.
+/// The mark of an item of a list, and what stands behind it: `*`, `-`, `1.`, `a.`, `iv.`.
 pub fn mark(line: &str) -> Option<(&str, &str)> {
     let (mark, rest) = line.split_once(char::is_whitespace)?;
     let is_number = |own: &str| !own.is_empty() && own.chars().all(|c| c.is_ascii_digit());
     let is_letter = |own: &str| own.len() == 1 && own.chars().all(|c| c.is_ascii_lowercase());
+    let is_roman = |own: &str| !own.is_empty() && own.chars().all(|c| "ivx".contains(c));
     let is_mark = matches!(mark, "*" | "-")
-        || mark.strip_suffix('.').is_some_and(|own| is_number(own) || is_letter(own));
+        || mark.strip_suffix('.').is_some_and(|own| is_number(own) || is_letter(own) || is_roman(own));
     is_mark.then(|| (mark, rest.trim_start()))
 }
 
@@ -403,6 +404,23 @@ mod tests {
             ]
         );
         assert!(blocks("~~~~~ c\na = 1\n").is_err());
+    }
+
+    /// spec 068 FR9, FR21: an item of a list has a sign, a number, a letter or a small Roman number before it, and a word is none of these.
+    #[test]
+    fn items_have_small_roman_numbers() {
+        for (line, own) in [
+            ("* one", Some("*")),
+            ("12. one", Some("12.")),
+            ("b. one", Some("b.")),
+            ("iv. one", Some("iv.")),
+            ("viii. one", Some("viii.")),
+            ("if. one", None),
+            ("I. one", None),
+            ("iv one", None),
+        ] {
+            assert_eq!(mark(line).map(|own| own.0), own, "{line}");
+        }
     }
 
     /// spec 068 FR21: sections have the numbers that the text cites them by.

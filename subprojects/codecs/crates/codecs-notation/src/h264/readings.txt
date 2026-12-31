@@ -682,6 +682,8 @@ defines 8 5
 after 7.4.5 106 slice_data macroblock_layer
   decode_macroblock( )
   QP_Y_PREV = QP_Y
+after 8.7 4 slice_data macroblock_layer
+  QpOf[ CurrMbAddr ] = QP_Y
 defines 7.4.5 103
   begin_quantization( ) {
     mb_qp_delta = 0
@@ -779,6 +781,11 @@ means 8.5.4 26
   chromaList[ k ] = ChromaACLevel[ iCbCr ][ chroma4x4BlkIdx ][ k - 1 ]
 rows line 8.5.8 19 QpOfIndex 1 2 30
 defines 8.5.8 6,9
+  QpOfChroma( value ) {
+    QP_Y = value
+    process_8_5_8( )
+    return QP_C
+  }
 means 8.5.8 17
   QP_C = qP_I < 30 ? qP_I : QpOfIndex[ qP_I - 30 ]
   items( )
@@ -943,6 +950,7 @@ reads-at 9.2.1 24 113 #4-25 => BlockKind is less than 3 and BlockPlane is equal 
 reads-at 9.2.1 32 52 #1-18 $a #23-51 => IsKeptApart( $a ) is equal to 1
 reads The macroblock $a has mb_type equal to P_Skip or B_Skip => HasNoLevels( $a ) is equal to 1
 reads-at 9.2.1 38 45 #1-2 $a #7-16 ...t #41-44 => HasOnlyZeros( $a , BlockKind == 4 ? chroma4x4BlkIdxN[ N ] : luma4x4BlkIdxN[ N ] ) is equal to 1
+reads the macroblock containing the sample z0 is an I_PCM macroblock => MbTypeOf( MbOfSide( z ) ) is equal to I_PCM
 reads $a is an I_PCM macroblock => MbTypeOf( $a ) is equal to I_PCM
 
 defines 9.2.1 32
@@ -1040,3 +1048,136 @@ remarks 8.5.5 5-6
 
 # The value that is read is the one that is compared.
 reads The decoded value of $a shall => The value of $a shall
+
+# The deblocking filter (8.7), which goes over a picture when all of its macroblocks are there: what it asks of each of them and of its slice is kept until then.
+first 8.7 4 slice_data
+  OffsetAOf[ SliceNumber ] = FilterOffsetA
+  OffsetBOf[ SliceNumber ] = FilterOffsetB
+  DisableOf[ SliceNumber ] = disable_deblocking_filter_idc
+  SliceTypeOf[ SliceNumber ] = slice_type
+defines 8.7 6
+  begin_filtering( ) {
+    SliceNumber = SliceOf[ CurrMbAddr ]
+    disable_deblocking_filter_idc = DisableOf[ SliceNumber ]
+    transform_size_8x8_flag = Has8x8Of[ CurrMbAddr ]
+  }
+means 8.7 21
+  for ( CurrMbAddr = 0; CurrMbAddr < PicSizeInMbs; CurrMbAddr++ ) {
+    begin_filtering( )
+    items( )
+  }
+# `Codecs.H264.close` runs it, for all profiles.
+means 8.7 1
+# What the steps below do, said once before them.
+remarks 8.7 3,7,11-19
+reads-at 8.7 95 52 #8-51 => S[ 0 ] is set equal to Sprime[ 0 ] , S[ 1 ] is set equal to Sprime[ 1 ] , and S[ 2 ] is set equal to Sprime[ 2 ]
+reads the arrays Sprime[ 0 ] is assigned to the array S[ $n ] ( ...a ) => S[ $n ] is set equal to Sprime[ 0 ]
+reads-at 8.7 30 24 #3-11 => is
+reads the macroblock $a is a field macroblock => MbIsField[ $a ] is equal to 1
+reads the macroblock $a is a frame macroblock => MbIsField[ $a ] is equal to 0
+reads-at 8.7 68 36 #9-36 => for iCbCr = 0 .. 1 , the following applies :
+reads-at 8.7 69 94 #71-93 => as the output
+takes 8.7.1 chromaEdgeFlag iCbCr verticalEdgeFlag fieldModeInFrameFilteringFlag xE yE ->
+takes 8.7.2 p q chromaEdgeFlag verticalEdgeFlag -> pprime qprime
+takes 8.7.2.1 p q verticalEdgeFlag -> bS
+takes 8.7.2.2 p q chromaEdgeFlag bS filterOffsetA filterOffsetB qP_z -> filterSamplesFlag indexA alpha beta
+takes 8.7.2.3 p q chromaEdgeFlag chromaStyleFilteringFlag bS beta indexA -> pprime qprime
+takes 8.7.2.4 p q chromaEdgeFlag chromaStyleFilteringFlag alpha beta -> pprime qprime
+
+# An edge is known by the luma sample at the place of q0, also where the samples are those of the chroma (8.7.2, 5): 0 is the side of p0, and 1 that of q0.
+defines 8.7.1 1
+  begin_edge( isVertical, x, y ) {
+    EdgeIsVertical = isVertical
+    EdgeX = x
+    EdgeY = y
+  }
+  XOfSide( side ) {
+    return side == 0 && EdgeIsVertical ? EdgeX - 1 : EdgeX
+  }
+  YOfSide( side ) {
+    return side == 0 && !EdgeIsVertical ? EdgeY - 1 : EdgeY
+  }
+  MbOfSide( side ) {
+    return YOfSide( side ) / 16 * PicWidthInMbs + XOfSide( side ) / 16
+  }
+reads Sprime[ Component ] represents the luma sample array ...a . => Component is set equal to 0 .
+reads Sprime[ Component ] represents the chroma sample array Sprime[ $n ] ...a . => Component is set equal to $n .
+means 8.7.1 17
+  for ( k = 0; k < nE; k++ ) {
+    begin_edge( verticalEdgeFlag, xI + ( chromaEdgeFlag ? SubWidthC : 1 ) * xE[ k ], yI + ( chromaEdgeFlag ? SubHeightC : 1 ) * yE[ k ] )
+    items( )
+  }
+reads-at 8.7.1 18 78 #1-58 =>
+reads-at 8.7.1 28 54 #1-53 => For i = 0 .. 2 , the following applies
+reads-at 8.7.2 5 99 #10-99 => the process in [8.7.2.1] is invoked with p , q , verticalEdgeFlag give bS .
+reads-at 8.7.2 6 29 #1-29 => filterOffsetA is set equal to OffsetAOf[ SliceOf[ MbOfSide( 1 ) ] ] and filterOffsetB is set equal to OffsetBOf[ SliceOf[ MbOfSide( 1 ) ] ] .
+reads Let ...a be variables specifying ...b . =>
+reads Let $a be a variable specifying ...b . =>
+each 8.7.2 7-14 z 0 1
+reads is set to 0 . => is set equal to 0 .
+reads-at 8.7.2 11 34 #20-33 => is set equal to QpOf[ MbOfSide( z ) ]
+reads-at 8.7.2 13 38 #21-36 @s => QpOfChroma( 0 )
+reads-at 8.7.2 14 45 #24-43 @s => QpOfChroma( QpOf[ MbOfSide( z ) ] )
+
+
+# How strong an edge is filtered (8.7.2.1). What is said of motion vectors is not here yet: no intra macroblock comes to it.
+reads-at 8.7.2.1 4 48 #8-40 => MbIsField[ MbOfSide( 0 ) ] is not equal to MbIsField[ MbOfSide( 1 ) ]
+reads-at 8.7.2.1 7 29 #2-9 => MbOfSide( 0 ) is not equal to MbOfSide( 1 )
+reads a value of bS equal to $n is the output => bS is set equal to $n
+reads the samples p[ 0 ] and q[ 0 ] are both in frame macroblocks => BothAreFrames( ) is equal to 1
+reads-at 8.7.2.1 8 44 #18-43 => EitherIsIntra( ) is equal to 1
+reads-at 8.7.2.1 9 49 #18-48 => EitherSwitches( ) is equal to 1
+reads-at 8.7.2.1 10 47 #1-13 => ( MbaffFrameFlag == 1 || field_pic_flag == 1 ) , and
+defines 8.7.2.1 8-11
+  BothAreFrames( ) {
+    return !MbIsField[ MbOfSide( 0 ) ] && !MbIsField[ MbOfSide( 1 ) ]
+  }
+  EitherIsIntra( ) {
+    return !MbIsInter( MbOfSide( 0 ) ) || !MbIsInter( MbOfSide( 1 ) )
+  }
+  EitherSwitches( ) {
+    return SliceTypeOf[ SliceOf[ MbOfSide( 0 ) ] ] % 5 >= 3 || SliceTypeOf[ SliceOf[ MbOfSide( 1 ) ] ] % 5 >= 3
+  }
+reads transform_size_8x8_flag is equal to $n for the macroblock containing the sample p[ 0 ] => Has8x8Of[ MbOfSide( 0 ) ] is equal to $n
+reads transform_size_8x8_flag is equal to $n for the macroblock containing the sample q[ 0 ] => Has8x8Of[ MbOfSide( 1 ) ] is equal to $n
+reads-at 8.7.2.1 18 42 #17-41 => HasLevels( 0 , 4 ) is equal to 1
+reads-at 8.7.2.1 19 42 #17-41 => HasLevels( 0 , 1 ) is equal to 1
+reads-at 8.7.2.1 20 42 #17-41 => HasLevels( 1 , 4 ) is equal to 1
+reads-at 8.7.2.1 21 42 #17-41 => HasLevels( 1 , 1 ) is equal to 1
+defines 8.7.2.1 18-21
+  HasLevels( side, count ) {
+    x = XOfSide( side ) % 16
+    y = YOfSide( side ) % 16
+    first = ( y / 8 * 8 + x / 8 * 4 + y % 8 / 4 * 2 + x % 8 / 4 ) / count * count
+    for ( i = 0; i < count; i++ )
+      if ( CountOf[ 0 ][ MbOfSide( side ) ][ first + i ] > 0 )
+        return 1
+    return 0
+  }
+defines 8.7.2.1 26
+  MotionDiffers( how ) {
+    require( 0 )
+    return 0
+  }
+reads-at 8.7.2.1 24 56 #1-55 => MotionDiffers( 0 ) is equal to 1
+reads-at 8.7.2.1 27 79 #1-78 => MotionDiffers( 1 ) is equal to 1
+reads-at 8.7.2.1 28 120 #1-119 => MotionDiffers( 2 ) is equal to 1
+reads-at 8.7.2.1 29 68 #1-59 => MotionDiffers( 3 ) is equal to 1
+reads-at 8.7.2.1 30 83 #1-82 => MotionDiffers( 4 ) is equal to 1
+reads-at 8.7.2.1 31 146 #1-145 => MotionDiffers( 5 ) is equal to 1
+
+rows line 8.7.2.2 25,27 AlphaOf 2 3 0
+rows line 8.7.2.2 25,27 BetaOf 2 4 0
+rows line 8.7.2.3 9,11 ThresholdOf1 2 3 0
+rows line 8.7.2.3 9,11 ThresholdOf2 2 4 0
+rows line 8.7.2.3 9,11 ThresholdOf3 2 5 0
+reads-at 8.7.2.2 11 73 #1-70 =>
+reads-at 8.7.2.2 15 24 #1-21 => alphaprime is set equal to AlphaOf[ indexA ] and betaprime is set equal to BetaOf[ indexB ] .
+reads-at 8.7.2.3 3 23 #1-20 => tprime_C0 is set equal to bS == 1 ? ThresholdOf1[ indexA ] : bS == 2 ? ThresholdOf2[ indexA ] : ThresholdOf3[ indexA ] .
+defines 8.7.2.3 19
+  Clip1( x ) {
+    return Component == 0 ? Clip1_Y( x ) : Clip1_C( x )
+  }
+means 8.7.2.4 3
+  a_p = Abs( p[ 2 ] - p[ 0 ] )
+  a_q = Abs( q[ 2 ] - q[ 0 ] )

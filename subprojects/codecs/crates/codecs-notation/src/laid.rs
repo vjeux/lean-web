@@ -45,8 +45,28 @@ pub fn sections(directory: &Path, names: &Names) -> Result<Vec<Section>> {
     for section in &mut all {
         marks.put(section);
         section.blocks.iter_mut().for_each(laid);
+        joined(section);
     }
     Ok(all)
+}
+
+/// Sentences that a page ends in their middle: the next paragraph goes on with them.
+const CUT: &[(&str, usize)] = &[("8.7", 69), ("8.7", 87)];
+
+/// Put the two parts of each of them together.
+fn joined(section: &mut Section) {
+    for (_, unit) in CUT.iter().filter(|(number, _)| *number == section.number) {
+        let is_it = |own: &Block| own.units.as_ref().is_some_and(|own| own.has(*unit));
+        let Some(at) = section.blocks.iter().position(is_it) else { continue };
+        let next = section.blocks[at + 1..].iter().position(|own| own.units.is_some());
+        let Some(next) = next.map(|next| at + 1 + next) else { continue };
+        let more = section.blocks.remove(next);
+        let own = &mut section.blocks[at];
+        own.source = format!("{} {}", own.source.trim_end(), more.source);
+        if let (Some(units), Some(more)) = (&mut own.units, more.units) {
+            units.parts.extend(more.parts);
+        }
+    }
 }
 
 /// The file `h264/passed-over.txt` by the marks of the text, `7.4.3/20 reader`: which sentences this reader passes over, and which only introduce what stands under them. What the
@@ -563,6 +583,30 @@ fn read_by(how: &Expr, element: &str, indices: &[Expr]) -> Expr {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// spec 068 FR9, FR21: a sentence that a page ends in its middle goes on with the next paragraph, whose units it has then, and no other one does.
+    #[test]
+    fn cut_sentences_are_joined() {
+        let mut own = crate::markdown::section(
+            "8.7",
+            "Filter",
+            "It is shorn with one,\n\ntwo and three.\n\nIt rains.\n",
+        );
+        for (first, block) in (69..).zip(own.blocks.iter_mut().filter(|own| own.kind == Kind::Prose)) {
+            block.units = Some(Units { first, parts: vec![block.source.trim().to_string()] });
+        }
+        let mut other = own.clone();
+        joined(&mut own);
+        let prose: Vec<&Block> = own.blocks.iter().filter(|own| own.kind == Kind::Prose).collect();
+        assert_eq!(prose.len(), 2);
+        assert_eq!(prose[0].source.trim(), "It is shorn with one, two and three.");
+        assert_eq!(prose[0].units.as_ref().unwrap().parts.len(), 2);
+        assert_eq!(prose[1].units.as_ref().unwrap().first, 71);
+        other.number = "8.6".into();
+        let before = other.clone();
+        joined(&mut other);
+        assert_eq!(format!("{:?}", other.blocks), format!("{:?}", before.blocks));
+    }
 
     /// spec 068 FR21, spec 003 FR8: what the reader of H.264 passes over is what the marks of the text say, and nothing else.
     #[test]

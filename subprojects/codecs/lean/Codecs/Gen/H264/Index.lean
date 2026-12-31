@@ -116,12 +116,24 @@ def processes : List Function := [
   fill_block,
   no_levels,
   HasOwnDc,
+  QpOfChroma,
   weightScale4x4,
   weightScale8x8,
   normAdjust4x4,
   normAdjust8x8,
   switching_slices,
   IsInterInSp,
+  begin_filtering,
+  begin_edge,
+  XOfSide,
+  YOfSide,
+  MbOfSide,
+  BothAreFrames,
+  EitherIsIntra,
+  EitherSwitches,
+  HasLevels,
+  MotionDiffers,
+  Clip1,
   code_num,
   ue,
   se,
@@ -368,7 +380,12 @@ def tables : List Table := [
   QpOfIndex,
   Norms4x4,
   Norms8x8,
-  Signs4x4]
+  Signs4x4,
+  AlphaOf,
+  BetaOf,
+  ThresholdOf1,
+  ThresholdOf2,
+  ThresholdOf3]
 
 /-- Every name for a number. -/
 def constants : List Constant := [

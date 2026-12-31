@@ -6,7 +6,7 @@ use crate::signs::Sign;
 use crate::tree::Expr;
 use crate::words::clauses::is_free;
 use crate::words::cursor::{Reader, section};
-use crate::words::{Clause, Start, Words};
+use crate::words::{Clause, Range, Start, Words};
 
 /// Between what a process is given and what it gives.
 const INPUT: &str = "as the? input|inputs";
@@ -26,6 +26,16 @@ fn is_variable(own: &str) -> bool {
         && (own.len() == 1
             || own.ends_with("prime")
             || own[1..].contains(|c: char| c.is_ascii_uppercase() || c.is_ascii_digit() || c == '_'))
+}
+
+/// The array whose places for all numbers of these ranges an expression is.
+fn whole(own: &Expr, ranges: &[Range]) -> Expr {
+    let is_range =
+        |index: &Expr| matches!(index, Expr::Name(name) if ranges.iter().any(|own| own.name == *name));
+    match own {
+        Expr::At(array, index) if is_range(index) => whole(array, ranges),
+        own => own.clone(),
+    }
 }
 
 impl Reader<'_> {
@@ -48,13 +58,14 @@ impl Reader<'_> {
         let split = (place..end).find(is_split);
         let split =
             split.or_else(|| (place..end).find(|&at| self.is_at(at, ",? and the output|outputs is|are")));
-        let (mut inputs, mut outputs) = (Vec::new(), Vec::new());
+        let (mut inputs, mut outputs, mut written) = (Vec::new(), Vec::new(), Vec::new());
         // Ranges behind all of it hold for the outputs, which are arrays, and say nothing more.
         if let (Some(with), Some(split)) = (with, split) {
-            inputs = self.variables(with + 1, split)?;
-            outputs = self.variables(split, end)?.into_iter().map(|(_, own)| own).collect();
+            inputs = self.variables(with + 1, split, &mut written)?;
+            outputs = self.variables(split, end, &mut vec![])?.into_iter().map(|(_, own)| own).collect();
         } else if let (Some(with), Some(split)) = (with, (place..end).find(|&at| self.is_at(at, OUTPUT))) {
-            outputs = self.variables(with + 1, split)?.into_iter().map(|(_, own)| own).collect();
+            let all = self.variables(with + 1, split, &mut vec![])?;
+            outputs = all.into_iter().map(|(_, own)| own).collect();
         } else if with.is_some() {
             return None;
         }
@@ -68,7 +79,14 @@ impl Reader<'_> {
         // And no condition stands behind it either: `is invoked when …, with a as the input`. `x = 0..3` says how large an array is.
         let behind: Words = words[place - start..].iter().filter(|word| *word != "=").cloned().collect();
         is_free(&behind).then_some(())?;
-        Some(Clause::Start(Box::new(Start { words, section: number, inputs, outputs, ranges: vec![] })))
+        Some(Clause::Start(Box::new(Start {
+            words,
+            section: number,
+            inputs,
+            outputs,
+            ranges: vec![],
+            written,
+        })))
     }
 
     /// Which of several processes is run hangs on a value: `… in clauses 1.2.1 to 1.2.4 is invoked`.
@@ -108,15 +126,29 @@ impl Reader<'_> {
         Some(all)
     }
 
-    /// The variables between two places, each with the name that it is given to: `b set equal to a`, and `( a, b ) equal to ( c, d )` for two at once.
-    fn variables(&mut self, from: usize, to: usize) -> Option<Vec<(Option<String>, Expr)>> {
+    /// The variables between two places, each with the name that it is given to: `b set equal to a`, and `( a, b ) equal to ( c, d )` for two at once. Arrays that are written out
+    /// there, `( x[ k ], y[ k ] ) = ( 0, k ) with k = 0..3`, go to `written`.
+    fn variables(
+        &mut self,
+        from: usize,
+        to: usize,
+        written: &mut Vec<(Expr, Expr, Vec<Range>)>,
+    ) -> Option<Vec<(Option<String>, Expr)>> {
         let mut all: Vec<(Option<String>, Expr)> = Vec::new();
         let mut names: Vec<Expr> = Vec::new();
         self.at = from;
         while self.at < to {
             let here = self.at;
             if let Some(pair) = self.attempt(Self::pair) {
-                match self.one_of(&["set? equal to", "assigned to"]) {
+                match self.one_of(&["set? equal to", "assigned to", "="]) {
+                    Some(how) if how == ["="] => {
+                        let values = self.attempt(Self::pair)?;
+                        let ranges = self.ranges(&["with"])?;
+                        for (place, value) in pair.into_iter().zip(values) {
+                            all.push((None, whole(&place, &ranges)));
+                            written.push((place, value, ranges.clone()));
+                        }
+                    }
                     Some(how) if how == ["assigned", "to"] => {
                         let names = self.attempt(Self::pair)?;
                         all.extend(
@@ -134,18 +166,17 @@ impl Reader<'_> {
                 }
                 continue;
             }
-            // `with x = 0..3` says how large an array is.
-            if self.is("with")
-                && let Some(ranges) = self.ranges(&["with"])
-            {
-                // All places of an array are the array.
-                if let Some((_, own)) = all.last_mut() {
-                    while let Expr::At(array, index) = own
-                        && matches!(&**index, Expr::Name(name) if ranges.iter().any(|own| own.name == *name))
-                    {
-                        *own = (**array).clone();
-                    }
-                }
+            // `with x = 0..3` or `( x = 0..3 )` says how large the arrays before it are: all places of an array are the array.
+            let ranges = match self.next() {
+                Some("with") => self.ranges(&["with"]),
+                Some("(") => self.attempt(|own| {
+                    let ranges = own.ranges(&["("])?;
+                    own.takes(")").map(|_| ranges)
+                }),
+                _ => None,
+            };
+            if let Some(ranges) = ranges {
+                all.iter_mut().for_each(|(_, own)| *own = whole(own, &ranges));
                 continue;
             }
             self.at = here;
@@ -163,7 +194,7 @@ impl Reader<'_> {
             }
             if self.next().is_some_and(is_variable) {
                 let own = self.place()?;
-                if let (Expr::Name(name), Some(_)) = (&own, self.one_of(&["set? equal to"])) {
+                if let (Expr::Name(name), Some(_)) = (&own, self.one_of(&["set? equal to", "="])) {
                     let value = self.expression()?;
                     all.push((Some(name.clone()), value));
                 } else {

@@ -39,7 +39,8 @@ def notesOf (l : Linked) (before : Arr) (request : Json) : Except String Arr := 
       -- What a parameter set notes is only in what it leaves.
       let (s, left) := unit l data d.own
       ({ d with own := { s with own := withNotes l (l.array noted left) s.own } }, left.signal == .on)
-  return l.array noted d.own.own
+  -- The last picture ends with its stream.
+  return l.array noted (close l d.own.own d.last.isSome).1
 
 end H264
 

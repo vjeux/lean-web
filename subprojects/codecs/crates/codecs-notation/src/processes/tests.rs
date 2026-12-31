@@ -389,6 +389,10 @@ const COUNTED: crate::spec::Spec = crate::spec::Spec {
 
 /// Sections in the form that `laid` gives a text: each paragraph with the numbers of its sentences.
 fn counted(sections: &[(&str, &str, &str)], readings: &str) -> Processes {
+    tried_counted(sections, readings).unwrap()
+}
+
+fn tried_counted(sections: &[(&str, &str, &str)], readings: &str) -> Result<Processes> {
     let mut all: Vec<Section> =
         sections.iter().map(|&(number, title, source)| section(number, title, source)).collect();
     for own in &mut all {
@@ -403,7 +407,93 @@ fn counted(sections: &[(&str, &str, &str)], readings: &str) -> Processes {
     let pieces = own_pieces(&all);
     let mut readings = Readings::parse(readings).unwrap();
     readings.take_wordings(&all).unwrap();
-    processes(&COUNTED, &all, &pieces, &readings).unwrap()
+    processes(&COUNTED, &all, &pieces, &readings)
+}
+
+/// spec 068 FR9, FR21: arrays that are written out where a process is started are filled before it, places of an array are the array, and `a = b` gives an input as `a set equal to b` does
+/// (H.264 §8.7, §8.7.1, §8.7.2).
+#[test]
+fn processes_are_given_whole_arrays() {
+    let shear =
+        ("7.2", "Fleece process", "The variable wool is set equal to farN[ 0 ] + nearN[ 0 ] * bladeN.\n");
+    let of = |words: &str| {
+        let all = counted(&[("7.1", "Mill process", words), shear], "takes 7.2 bladeN farN nearN -> wool\n");
+        let open = all.states.values().any(|own| matches!(own, State::Open(_)));
+        (does(&all, "process_7_1"), open)
+    };
+    for (words, means) in [
+        (
+            "The process in [section 7.2] is invoked with bladeN = 1 and ( farN[ k ], nearN[ k ] ) = ( 4, k ) with k = 0..3 as the inputs and northN as the output.",
+            "{ for ( k = 0 ; k <= 3 ; k ++ ) { farN [ k ] = 4 nearN [ k ] = k } invoke process_7_2 ( 1 , farN , nearN ) -> wool : northN }",
+        ),
+        (
+            "The process in [section 7.2] is invoked with farN[ i ] and nearN[ i ] ( i = 0..3 ) and bladeN as the inputs and northN as the output.",
+            "invoke process_7_2 ( bladeN , farN , nearN ) -> wool : northN",
+        ),
+        (
+            "The process in [section 7.2] is invoked with farN[ 0 ], nearN[ 0 ], farN[ 1 ], nearN[ 1 ], and bladeN as the inputs and northN as the output.",
+            "invoke process_7_2 ( bladeN , farN , nearN ) -> wool : northN",
+        ),
+    ] {
+        assert_eq!(of(words), (means.to_string(), false), "{words}");
+    }
+    // A place of an array that the process does not take is no array.
+    let words = "The process in [section 7.2] is invoked with lambN[ 0 ], lambN[ 1 ], and lambN[ 2 ], and lambN[ 3 ] as the inputs and northN as the output.";
+    assert!(of(words).1, "{}", of(words).0);
+}
+
+/// spec 068 FR9, FR21: a case can end with a list of conditions, and a condition of a list with one of its own; one alone can be the formula below (H.264 §8.7.2.1, §8.7.2.4). What stands
+/// under a condition and is none is not lost.
+#[test]
+fn conditions_have_lists_below() {
+    let one = |source: &str| {
+        let all = counted(&[("7.1", "Mill process", source)], "reads the barn is wet => Wet is equal to 1\n");
+        let open = all.states.values().any(|own| matches!(own, State::Open(_)));
+        (does(&all, "process_7_1"), open)
+    };
+    assert_eq!(
+        one("If Sheep is equal to 1 and any of the following conditions are true, Barn is set equal to 4:\n\n\
+            \x20 * Goats is equal to 1,\n\n\
+            \x20 * Cows is equal to 2 and both of the following conditions are true:\n\n\
+            \x20     * Hens is equal to 3,\n\n\
+            \x20     * Hay is equal to 4.\n\n\
+            Otherwise, Barn is set equal to 0.\n"),
+        (
+            "if ( Sheep == 1 && ( Goats == 1 || ( Cows == 2 && ( Hens == 3 && Hay == 4 ) ) ) ) { Barn = 4 } else { Barn = 0 }".into(),
+            false
+        )
+    );
+    assert_eq!(
+        one("If the barn is wet and the following condition holds,\n\n~~~~~ c\nGoats < 5 && Cows < 6\n~~~~~\n\nBarn is set equal to 1.\n").0,
+        "if ( Wet == 1 && ( Goats < 5 && Cows < 6 ) ) { }\nBarn = 1"
+    );
+    // `or` before a list would leave open what belongs together, and a step is no condition.
+    for source in [
+        "If Sheep > 1 or any of the following conditions are true, Barn is set equal to 4:\n\n  * Goats is equal to 1.\n",
+        "If any of the following conditions are true, Barn is set equal to 4:\n\n  * Goats is equal to 1:\n\n      * Cows is set equal to 2.\n",
+    ] {
+        assert!(one(source).1, "{source}: {}", one(source).0);
+    }
+}
+
+/// spec 068 FR21: whoever defines a function at a sentence says nothing of what that does, so one that does something is refused there: its steps would go by unseen.
+#[test]
+fn functions_are_defined_where_nothing_is_done() {
+    let source = "The wool is that of the sheep.\n\nThe variable Barn is set equal to 1.\n";
+    let of = |number: usize| {
+        tried_counted(
+            &[("7.1", "Mill process", source)],
+            &format!(
+                "remarks 7.1 {}\ndefines 7.1 {number}\n  shear( x ) {{\n    return x\n  }}\n",
+                3 - number
+            ),
+        )
+    };
+    assert_eq!(of(1).unwrap().states[&("7.1".to_string(), 1)], State::ByHand);
+    assert_eq!(
+        of(2).unwrap_err().to_string(),
+        "7.1 2: a function is defined at a sentence that does something"
+    );
 }
 
 /// spec 068 FR9, FR21: a process is started in whatever words, by its section: `a set equal to b`, two variables at once, `a give b` in short, and a name that is not said is

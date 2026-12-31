@@ -247,7 +247,7 @@ def process_9_3_3_1_1_4 : Function where
   body := [
     .branch (.between .eq (.name "ctxIdxOffset") (.num 73))
       (.block [
-        .step (.call "section 9.3.3.1.1.4, 5" []),
+        .invoke "process_6_4_11_2" [.name "binIdx"] [{ name := some "mbAddrN", to := .name "mbAddrN", merged := false }, { name := some "luma8x8BlkIdxN", to := .name "luma8x8BlkIdxN", merged := false }],
         .step (.call "section 9.3.3.1.1.4, 9" []),
         .step (.call "section 9.3.3.1.1.4, 14" []),
         .assign (.name "ctxIdxInc") .is (.between .plus (.at (.name "condTermFlagN") (.num 0)) (.between .times (.num 2) (.at (.name "condTermFlagN") (.num 1))))])

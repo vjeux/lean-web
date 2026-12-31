@@ -268,13 +268,14 @@ pub const H264: Spec = Spec {
     chapters: &["6", "7", "8", "9", "E"],
     tables: "none",
     frame_ends: "",
-    // `Codecs.H264.unit` and `decodeUnit`.
+    // `Codecs.H264.unit`, `decodeUnit` and `close`.
     starts: &[
         "nal_unit",
         "seq_parameter_set_rbsp",
         "pic_parameter_set_rbsp",
         "slice_header",
         "slice_data",
+        "process_8_7",
         "access_unit_delimiter_rbsp",
         "end_of_seq_rbsp",
         "end_of_stream_rbsp",

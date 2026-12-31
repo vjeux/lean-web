@@ -382,7 +382,17 @@ impl Reader<'_> {
             let state = match reading {
                 Reading::Remark => State::Remark,
                 Reading::Requires => State::Requires,
-                Reading::Defines(..) => State::ByHand,
+                // Whoever says a function there says nothing of what the sentence does: it can't be read as well, for its steps would go by unseen.
+                Reading::Defines(..) => {
+                    let is_read = read.as_ref().is_ok_and(|all| all.iter().any(|own| own.clause.does()));
+                    ensure!(
+                        !is_read,
+                        "{} {}: a function is defined at a sentence that does something",
+                        self.section,
+                        node.number
+                    );
+                    State::ByHand
+                }
                 Reading::Elsewhere => State::Elsewhere,
                 Reading::Head => {
                     self.list(&node.children, steps)?;
@@ -490,14 +500,16 @@ impl Reader<'_> {
                 }
             }
             Clause::If { is_other, condition, body, .. } => {
-                let is_listed = matches!(condition, Some(Condition::All(_) | Condition::Any(_)));
+                let is_listed = condition.as_ref().is_some_and(Condition::is_listed);
                 // Behind the conditions of a list can stand what is done then.
-                let count = children.iter().position(|own| own.mark().is_none()).unwrap_or(children.len());
+                let count = match children.first() {
+                    Some(Node { what: What::Piece(Some(_)), .. }) => 1,
+                    _ => children.iter().position(|own| own.mark().is_none()).unwrap_or(children.len()),
+                };
                 let (children, more) = if is_listed { children.split_at(count) } else { (children, &[][..]) };
                 condition.iter().for_each(|own| asked_of_frame(own, &mut self.of_frame));
                 let condition = match condition {
-                    Some(Condition::All(_)) => Some(self.listed(children, "&&")?),
-                    Some(Condition::Any(_)) => Some(self.listed(children, "||")?),
+                    Some(own) if is_listed => Some(self.with_list(own, children)?),
                     Some(own) => Some(meaning(own)?),
                     None => None,
                 };
@@ -642,13 +654,46 @@ impl Reader<'_> {
         }
     }
 
+    /// A condition whose last part is a list, with the list: what stands before that holds together with it.
+    fn with_list(&mut self, own: &Condition, children: &[Node]) -> Result<Expr> {
+        Ok(match own {
+            Condition::All(_) => self.listed(children, "&&")?,
+            Condition::Any(_) => self.listed(children, "||")?,
+            Condition::Several(all) => {
+                let (last, before) = all.split_last().context("no condition")?;
+                ensure!(last.0.last().is_some_and(|word| word == "and"), "a list behind `or`");
+                let is_or =
+                    |(words, _): &(Vec<String>, Condition)| words.last().is_some_and(|word| word == "or");
+                ensure!(!before.iter().any(is_or), "`or` before a list");
+                let before = meaning(&Condition::Several(before.to_vec()))?;
+                between("&&", before, Expr::Paren(Box::new(self.with_list(&last.1, children)?)))
+            }
+            _ => bail!("a condition without a list"),
+        })
+    }
+
     /// All of the conditions in a list, or any of them.
     fn listed(&mut self, children: &[Node], mark: &str) -> Result<Expr> {
         let mut all: Option<Expr> = None;
         for child in children {
+            // A formula.
+            if let What::Piece(Some(read)) = &child.what {
+                let [Item::Value(own)] = &read.items[..] else { bail!("{}: no condition", read.place) };
+                self.pieces.insert((self.section.clone(), child.number));
+                ensure!(all.is_none(), "{}: a formula in a list of conditions", read.place);
+                all = Some(own.clone().condition_placed(&format!("{}/{}", self.section, child.number)));
+                continue;
+            }
             let own = words::condition(&self.readings.reworded(child.signs()), self.phrases)?;
             let is_several = matches!(own, Condition::Several(_));
-            let own = meaning(&own)?;
+            // A condition can have a list of its own under it, and nothing under it is lost.
+            let own = if own.is_listed() {
+                self.with_list(&own, &child.children)?
+            } else {
+                let is_all = child.children.is_empty();
+                ensure!(is_all, "{} {}: what stands under it is lost", self.section, child.number);
+                meaning(&own)?
+            };
             // `a and b, or`: each item is one condition.
             let own = if is_several && mark == "||" { Expr::Paren(Box::new(own)) } else { own };
             let own = own.condition_placed(&format!("{}/{}", self.section, child.last_unit()));
@@ -674,6 +719,7 @@ impl Reader<'_> {
                 inputs: own.inputs.iter().map(input).collect(),
                 outputs: own.outputs.iter().flat_map(|own| own.to.iter().map(|(_, to)| to.clone())).collect(),
                 ranges: vec![],
+                written: vec![],
             });
         }
         let inputs = self.inputs(&own.inputs, &process)?;
@@ -711,6 +757,7 @@ impl Reader<'_> {
                 inputs: vec![],
                 outputs: vec![],
                 ranges: vec![],
+                written: vec![],
             })?;
             chain = Some(Stmt::If(test, Box::new(step), chain.map(Box::new)));
         }
@@ -730,13 +777,23 @@ impl Reader<'_> {
         let mut inputs: Vec<Option<Expr>> = Vec::new();
         for name in &process.inputs {
             let at = left.iter().position(|one| is_named(one, name));
-            inputs.push(at.map(|at| left.remove(at).1.clone()));
+            let mut own = at.map(|at| left.remove(at).1.clone());
+            // `a[ 0 ]` and `a[ 1 ]`, where the process takes `a`: that is the array.
+            let array = Expr::Name(name.clone());
+            let is_place = |one: &&(Option<String>, Expr)| matches!(one, (None, Expr::At(own, at)) if **own == array && matches!(**at, Expr::Number(_)));
+            if own.is_none() && left.iter().any(is_place) {
+                left.retain(|one| !is_place(one));
+                own = Some(array.clone());
+            }
+            inputs.push(own);
         }
         if let Some((name, _)) = left.iter().find(|(name, _)| name.is_some()) {
             bail!("{} has no input {name:?}", process.name);
         }
         // What is there for all needs no place of its own.
-        let is_for_all = |own: &Expr| own.base().is_some_and(scopes::is_shared);
+        let everywhere = self.readings.everywhere();
+        let is_for_all =
+            |own: &Expr| own.base().is_some_and(|name| scopes::is_shared(name) || everywhere.contains(name));
         if left.len() > inputs.iter().filter(|own| own.is_none()).count() {
             left.retain(|(_, own)| !is_for_all(own));
         }
@@ -793,7 +850,14 @@ impl Reader<'_> {
         });
         let outputs: Vec<Output> = outputs.collect();
         taken.iter().filter(|to| matches!(to, Expr::Name(_))).for_each(|to| self.claim(to));
-        Ok(Stmt::Invoke(process.name, all, outputs))
+        let start = Stmt::Invoke(process.name, all, outputs);
+        let Some((.., ranges)) = own.written.first() else { return Ok(start) };
+        ensure!(own.written.iter().all(|one| one.2 == *ranges), "arrays with other ranges");
+        own.written.iter().for_each(|(place, ..)| self.claim(place));
+        let set = |(place, value, _): &(Expr, Expr, _)| Stmt::Set(place.clone(), "=".into(), value.clone());
+        let mut all = over(ranges, own.written.iter().map(set).collect());
+        all.push(start);
+        Ok(Stmt::Block(all))
     }
 
     /// What a process is given, in its own order.
