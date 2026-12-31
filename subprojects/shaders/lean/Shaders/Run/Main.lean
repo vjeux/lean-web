@@ -112,9 +112,11 @@ def isStorage (stages : List ShaderStage) (place : Nat × Nat) : Bool := stages.
   | _ => false
 
 /-- The device that knows what shaders see of the textures that they only read. -/
-def looking (d : Gpu) (stages : List ShaderStage) (bound : List Bound) : Gpu := bound.foldl (init := d) fun d b => match b.what with
-  | .view v => if isStorage stages b.place then d else { d with textures := d.textures.looking v }
-  | _ => d
+def looking (d : Gpu) (stages : List ShaderStage) (bound : List Bound) : Gpu :=
+  let views := bound.filterMap fun b => match b.what with
+    | .view v => if isStorage stages b.place then none else some v
+    | _ => none
+  { d with textures := d.textures.looking views }
 
 /-- What a shader finds at a place; none if there is nothing with that number. -/
 def resource? (d : Gpu) (stages : List ShaderStage) (b : Bound) : Option Resource := match b.what with

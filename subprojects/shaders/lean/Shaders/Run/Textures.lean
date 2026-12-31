@@ -164,73 +164,70 @@ theorem texels_are_seen (t : Image) (a : Address) : (seen t).read? a = t.read? a
       simp only [Option.map_some, Option.bind_eq_bind, Option.bind_some, Array.getElem?_map]
       cases l.texels[i]? <;> rfl
 
-/-- The textures of a device by their numbers. Of each it is kept what shaders see of the views that they have read, until the texture changes: a test draws a hundred times with the same one. -/
+/-- The textures of a device by their numbers, with what the shaders of the last draw or dispatch have seen of the views that they read: a test draws a hundred times with the same ones. -/
 structure Textures where
   all : Std.HashMap Nat TextureOf := {}
-  kept : Std.HashMap Nat (List (View × Image)) := {}
+  kept : List (View × Image) := []
   /-- What is kept is of the texture as it is now. -/
-  isOfNow : ∀ (id : Nat) (views : List (View × Image)), kept[id]? = some views → ∀ (v : View) (image : Image), (v, image) ∈ views → ∃ own, (all[id]?).bind v.image = some own ∧ image = seen own := by simp
+  isOfNow : ∀ (v : View) (image : Image), (v, image) ∈ kept → ∃ own, (all[v.texture]?).bind v.image = some own ∧ image = seen own := by simp
 
 namespace Textures
+
+/-- What is kept without the views of a texture, which can be another one now. -/
+private def without (t : Textures) (id : Nat) : List (View × Image) := t.kept.filter fun (v, _) => v.texture ≠ id
+
+private theorem without_spec {t : Textures} {id : Nat} {v : View} {image : Image} (h : (v, image) ∈ t.without id) : (v, image) ∈ t.kept ∧ ¬ (id == v.texture) = true := by
+  obtain ⟨hm, hi⟩ := List.mem_filter.mp h
+  refine ⟨hm, ?_⟩
+  simp only [decide_not, Bool.not_eq_true', decide_eq_false_iff_not] at hi
+  simpa using fun e => hi e.symm
 
 /-- A new texture. -/
 def insert (t : Textures) (id : Nat) (one : TextureOf) : Textures where
   all := t.all.insert id one
-  kept := t.kept.erase id
+  kept := t.without id
   isOfNow := by
-    intro i views h v image hm
-    rw [Std.HashMap.getElem?_erase] at h
-    split at h
-    · contradiction
-    · next hi => rw [Std.HashMap.getElem?_insert, ite_eq_right hi]; exact t.isOfNow i views h v image hm
+    intro v image h
+    obtain ⟨hm, hi⟩ := without_spec h
+    rw [Std.HashMap.getElem?_insert, ite_eq_right hi]; exact t.isOfNow v image hm
 
 /-- A texture that changes. -/
 def modify (t : Textures) (id : Nat) (change : TextureOf → TextureOf) : Textures where
   all := t.all.modify id change
-  kept := t.kept.erase id
+  kept := t.without id
   isOfNow := by
-    intro i views h v image hm
-    rw [Std.HashMap.getElem?_erase] at h
-    split at h
-    · contradiction
-    · next hi => rw [Std.HashMap.getElem?_modify, ite_eq_right hi]; exact t.isOfNow i views h v image hm
+    intro v image h
+    obtain ⟨hm, hi⟩ := without_spec h
+    rw [Std.HashMap.getElem?_modify, ite_eq_right hi]; exact t.isOfNow v image hm
 
 /-- What a view is of its texture. -/
 def image? (t : Textures) (v : View) : Option Image := (t.all[v.texture]?).bind v.image
 
 /-- What is kept of a view. -/
-def seen? (t : Textures) (v : View) : Option Image := (t.kept[v.texture]?).bind (List.lookup v ·)
+def seen? (t : Textures) (v : View) : Option Image := t.kept.lookup v
 
 /-- The textures with what shaders see of one more view. -/
-def looking (t : Textures) (v : View) : Textures := if (t.seen? v).isSome then t else match h : t.image? v with
+private def look (t : Textures) (v : View) : Textures := if (t.seen? v).isSome then t else match h : t.image? v with
   | none => t
   | some image => {
     all := t.all
-    kept := t.kept.insert v.texture ((v, seen image) :: (t.kept[v.texture]?).getD [])
+    kept := (v, seen image) :: t.kept
     isOfNow := by
-      intro i views hv v' image' hm
-      rw [Std.HashMap.getElem?_insert] at hv
-      split at hv
-      · next hi =>
-        have hi : v.texture = i := by simpa using hi
-        subst hi
-        rw [← Option.some.inj hv] at hm
-        rcases List.mem_cons.mp hm with e | hm
-        · obtain ⟨rfl, rfl⟩ := Prod.mk.inj e; exact ⟨image, h, rfl⟩
-        · cases hk : t.kept[v.texture]? with
-          | none => rw [hk] at hm; simp at hm
-          | some old => rw [hk] at hm; exact t.isOfNow _ old hk v' image' hm
-      · exact t.isOfNow i views hv v' image' hm }
+      intro v' image' hm
+      rcases List.mem_cons.mp hm with e | hm
+      · obtain ⟨rfl, rfl⟩ := Prod.mk.inj e; exact ⟨image, h, rfl⟩
+      · exact t.isOfNow v' image' hm }
+
+/-- The textures with what shaders see of the views that they read now, and of no others: a test that makes a hundred textures reads most of them once, and what a shader sees of a texel is some twenty times as
+large as the texel. -/
+def looking (t : Textures) (views : List View) : Textures :=
+  let now : Textures := { all := t.all, kept := t.kept.filter fun (v, _) => v ∈ views, isOfNow := fun v image hm => t.isOfNow v image (List.mem_filter.mp hm).1 }
+  views.foldl look now
 
 /-- spec 067 FR9: what is kept of a view is what the view is of its texture now, as a shader sees it. -/
 theorem seen_is_of_now (t : Textures) (v : View) (image : Image) (h : t.seen? v = some image) : ∃ own, t.image? v = some own ∧ image = seen own := by
-  simp only [seen?] at h
-  cases hk : t.kept[v.texture]? with
-  | none => rw [hk] at h; simp at h
-  | some views =>
-    rw [hk, Option.bind_some, List.lookup_eq_some_iff] at h
-    obtain ⟨before, behind, e, _⟩ := h
-    exact t.isOfNow _ views hk v image (by simp [e])
+  obtain ⟨before, behind, e, _⟩ := List.lookup_eq_some_iff.mp h
+  exact t.isOfNow v image (by simp [e])
 
 end Textures
 
