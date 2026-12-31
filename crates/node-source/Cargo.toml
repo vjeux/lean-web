@@ -8,6 +8,8 @@ repository.workspace = true
 publish.workspace = true
 
 [package.metadata.coverage]
+# clang reads Node's C++, a file for each processor.
+takes = { megabytes = 1_536, of-each = 256 }
 inputs = ["node-source"]
 reads = ["zig"]
 

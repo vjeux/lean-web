@@ -25,7 +25,7 @@ use crate::lanes::{self, Lanes, Part, Step};
 use crate::repo::{self, Repo};
 use crate::tree::Tree;
 use crate::written::{self, Cites, FIRST_ENTRY, Homes, Moved, by_name};
-use crate::{counts, going, map};
+use crate::{counts, going, map, room};
 
 /// Where the branches of all lanes are, unless somebody says another place.
 const REFS: &str = "refs/remotes/hub/";
@@ -338,6 +338,9 @@ const TREES: &str = "target/lanes";
 
 /// How many branches are counted at once: each starts all readers of texts.
 const AT_ONCE: usize = 8;
+
+/// What a branch takes in this program while it is counted, in MiB: its files, and what its units and those of the commit are at which it left main.
+const A_BRANCH: u64 = 1_800;
 
 /// How many commits of a branch are tried until one counts: what a lane pushes in the middle of its work may not build, or be refused by its reader.
 const TRIED: usize = 6;
@@ -687,7 +690,8 @@ impl Count {
         let ours = &Ours::of(repo)?;
         let of_main = ours.of_commit(&format!("{TREES}/main"), main)?;
         ensure!(of_main.left_out.is_empty(), "main does not count here: {}", of_main.left_out.join("; "));
-        let found = at_once(refs, AT_ONCE, &|own, place| count(repo, ours, own, main, last, place));
+        let most = room::at_once(AT_ONCE, A_BRANCH);
+        let found = at_once(refs, most, &|own, place| count(repo, ours, own, main, last, place));
         let (mut branches, mut uncounted) = (Vec::new(), Vec::new());
         for (branch, not) in found {
             branches.extend(branch);

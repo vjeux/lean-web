@@ -49,6 +49,7 @@ mod readmes;
 mod remembered;
 mod replay;
 mod repo;
+mod room;
 mod rust_tests;
 mod second_tree;
 mod seen;

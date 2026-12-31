@@ -6,6 +6,7 @@ use std::collections::BTreeMap;
 use anyhow::{Context as _, Result};
 use serde::Deserialize;
 
+use crate::room::Needs;
 use crate::tree::{Finding, Tree};
 use crate::{gates, generate};
 
@@ -180,6 +181,8 @@ pub struct Generates {
     /// sub-project, where `*` is any part of a name and `**` any part of a path.
     #[serde(default)]
     pub checks: Vec<String>,
+    /// How much memory it takes, as `[package.metadata.coverage]` says it.
+    pub takes: Option<Needs>,
 }
 
 /// `[package.metadata.coverage]`: its program counts the units of texts, as `coverage.rs` says.
@@ -199,6 +202,8 @@ pub struct Counts {
     /// said is taken again as long as these files and all that it asked for are the same (`answers.rs`).
     #[serde(default)]
     pub sees: Vec<String>,
+    /// How much memory it takes for all of its texts, when that is more than a gigabyte. Whoever asks many readers at the same time starts no more than there is room for (`room.rs`).
+    pub takes: Option<Needs>,
     /// What its program is asked for what units say (`cargo xtask next --words`), by the text, or `*` for every other one. `<text>` stands for the name of
     /// the text and `<units>` for those of the units, and `<inputs>` for the inputs, as for `coverage`. When the first word is the name of another crate with a
     /// program, that one is asked.

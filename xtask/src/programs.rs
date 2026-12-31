@@ -17,7 +17,7 @@ use anyhow::{Context as _, Result, ensure};
 use crate::reach::{self, TOOLS};
 use crate::repo::{self, Repo};
 use crate::tree::Tree;
-use crate::{generate, layout, own_suites, second_tree, words};
+use crate::{generate, layout, own_suites, room, second_tree, words};
 
 /// Where they are in a checkout.
 pub const PLACE: &str = "target/release";
@@ -124,7 +124,8 @@ impl Programs {
         }
         let mut build = repo::cargo(repo);
         only(&mut build, &all(&Tree::load(repo)?)?, packages.iter());
-        ensure!(repo::run(&mut build)?, "the generators and the readers of the texts do not build");
+        room::said(&mut build, room::A_BUILD)
+            .context("the generators and the readers of the texts do not build")?;
         Ok(Programs { root: repo.root.clone(), kept: BTreeMap::new() })
     }
 
@@ -159,7 +160,8 @@ impl Programs {
         let build = |packages: &[&String]| -> Result<()> {
             let mut build = second_tree::cargo(&other.root);
             only(&mut build, &self::all(&tree)?, packages.iter().copied());
-            repo::output(&mut build).context("the generators and the readers of the texts do not build")?;
+            room::said(&mut build, room::A_BUILD)
+                .context("the generators and the readers of the texts do not build")?;
             for package in packages {
                 put(&other.path(PLACE).join(package), &all[*package].join(package))?;
             }

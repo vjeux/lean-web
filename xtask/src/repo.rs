@@ -1,7 +1,7 @@
 //! The repository the command runs in: where it is, and running programs in it.
 
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Command, Output};
 
 use anyhow::{Context as _, Result, bail};
 
@@ -70,14 +70,24 @@ pub fn run(command: &mut Command) -> Result<bool> {
 
 /// Run a command and return its standard output; an error, with its standard error, if it fails.
 pub fn output(command: &mut Command) -> Result<String> {
+    text_of(command, |command| Ok(command.output()?))
+}
+
+/// The same where somebody else runs it.
+pub fn text_of(command: &mut Command, run: impl Fn(&mut Command) -> Result<Output>) -> Result<String> {
     let shown = show(command);
-    String::from_utf8(bytes(command)?).with_context(|| format!("`{shown}` printed text that is not UTF-8"))
+    let text = String::from_utf8(bytes_of(command, run)?);
+    text.with_context(|| format!("`{shown}` printed text that is not UTF-8"))
 }
 
 /// The same for output that may be anything.
 pub fn bytes(command: &mut Command) -> Result<Vec<u8>> {
+    bytes_of(command, |command| Ok(command.output()?))
+}
+
+fn bytes_of(command: &mut Command, run: impl Fn(&mut Command) -> Result<Output>) -> Result<Vec<u8>> {
     let shown = show(command);
-    let out = command.output().with_context(|| format!("running `{shown}`"))?;
+    let out = run(command).with_context(|| format!("running `{shown}`"))?;
     if !out.status.success() {
         bail!("`{shown}` failed ({}): {}", out.status, String::from_utf8_lossy(&out.stderr).trim());
     }

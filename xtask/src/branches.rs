@@ -305,7 +305,12 @@ impl<'a> Ours<'a> {
                 let everything: BTreeSet<&str> =
                     known.tree.files.keys().filter_map(|path| path.split('/').next()).collect();
                 let everything: Vec<String> = everything.into_iter().map(str::to_string).collect();
-                all.iter_mut().for_each(|reader| reader.counts.sees.clone_from(&everything));
+                for reader in &mut all {
+                    reader.counts.sees.clone_from(&everything);
+                    // A manifest from before says nothing of the memory: as much as the same reader takes here.
+                    let ours = self.readers.iter().find(|own| own.package == reader.package);
+                    reader.counts.takes = reader.counts.takes.or(ours.and_then(|own| own.counts.takes));
+                }
                 known.there.retain(|text| texts.contains(&text.name));
                 known.whose.units.values_mut().for_each(|all| all.retain(|text, _| texts.contains(text)));
                 let start = |packages: &BTreeSet<String>| {

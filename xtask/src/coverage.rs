@@ -2353,6 +2353,7 @@ impl<'a> OfReader<'a> {
             sees: self.says_what_it_asks.then_some(&self.reader.counts.sees),
             texts: &self.texts,
             beside: &self.beside,
+            needs: self.reader.counts.takes.unwrap_or_default(),
         }
     }
 }

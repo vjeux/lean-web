@@ -19,6 +19,7 @@ versions.workspace = true
 
 # What `cargo xtask coverage` gives to `notation coverage` (spec 004 FR25): ECMA-262, and every text of the web that no other crate names.
 [package.metadata.coverage]
+takes = { megabytes = 6_144 }
 # The main file of these proposals is `spec.emu` or in Markdown, or is in a directory.
 inputs = [
     "ecma262", "ecma404", "tc39-await-dictionary", "tc39-defer-import-eval", "tc39-error-capturestacktrace", "tc39-error-stack-accessor", "tc39-import-text",

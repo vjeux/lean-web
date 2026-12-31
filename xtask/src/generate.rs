@@ -17,6 +17,7 @@ use crate::programs::Programs;
 use crate::reach::{self, Differences};
 use crate::remembered::{Own, Remembered};
 use crate::repo::{self, Repo};
+use crate::room::{self, Needs};
 use crate::tree::{self, Finding, Tree};
 use crate::{deps, gates, layout, lean, own_suites, readmes};
 use processors::in_parallel;
@@ -37,6 +38,8 @@ struct Generator {
     reads: Vec<String>,
     /// What `<package> gen --check` reads besides its data and its inputs: patterns of paths.
     checks: Vec<String>,
+    /// The memory that it takes.
+    needs: Needs,
 }
 
 impl Generator {
@@ -89,14 +92,17 @@ fn generators(tree: &Tree) -> Result<Vec<Generator>> {
         transcribes,
         reads: reads.iter().map(|input| input.to_string()).collect(),
         checks: Vec::new(),
+        // It has all texts of the web at once, and makes everything twice when it checks.
+        needs: if package == "notation" { Needs { megabytes: 6_500, of_each: 0 } } else { Needs::default() },
     });
     let of_crate = |own: layout::Crate| {
-        let layout::Generates { writes, transcribes, reads, checks } = own.metadata.generates?;
+        let layout::Generates { writes, transcribes, reads, checks, takes } = own.metadata.generates?;
         // The main project's own folder is the root.
         let folder = layout::folder(own.sub_project);
         let writes = vec![format!("{folder}{writes}")];
         let checks = checks.iter().map(|pattern| from_the_root(&folder, pattern)).collect();
-        Some(Generator { package: own.name, writes, transcribes, reads, checks })
+        let needs = takes.unwrap_or_default();
+        Some(Generator { package: own.name, writes, transcribes, reads, checks, needs })
     };
     let all: Vec<Generator> =
         of_main.chain(layout::all_crates(tree)?.into_iter().filter_map(of_crate)).collect();
@@ -1010,7 +1016,8 @@ fn is_left_over(path: &str, generators: &[Generator]) -> bool {
 
 /// What a generator finds, and what it says.
 fn said(programs: &Programs, generator: &Generator, args: &[&str]) -> Result<(Verdict, String)> {
-    let output = programs.command(&generator.package).args(args).output().context("starting it")?;
+    let mut command = programs.command(&generator.package);
+    let output = room::output(command.args(args), generator.needs).context("starting it")?;
     let text =
         [output.stdout, output.stderr].map(|text| String::from_utf8_lossy(&text).into_owned()).concat();
     let verdict = verdict(generator, args, output.status).with_context(|| text.clone())?;
@@ -1498,6 +1505,7 @@ mod tests {
             transcribes: false,
             reads: Vec::new(),
             checks: Vec::new(),
+            needs: Needs { megabytes: 1, of_each: 0 },
         };
         let both = of("notation", &["lean/Ecma/Gen/", "lean/Web/Gen/"]);
         assert!(write_apart(&[both, of("unicode", &["lean/EcmaEngine/Gen/Unicode/"])]).is_ok());

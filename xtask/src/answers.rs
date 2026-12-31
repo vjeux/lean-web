@@ -29,7 +29,8 @@ use sha2::{Digest as _, Sha256};
 use units::Questions;
 use versions::Versions;
 
-use crate::repo::{self, Repo};
+use crate::repo::Repo;
+use crate::room::{self, Needs};
 use crate::tree::Tree;
 use crate::{counts, fetch};
 
@@ -47,6 +48,8 @@ pub struct Asked<'a> {
     /// The texts, each with its directory, and what it is given beside them.
     pub texts: &'a [(String, PathBuf)],
     pub beside: &'a [(String, PathBuf)],
+    /// The memory that it takes for them.
+    pub needs: Needs,
 }
 
 /// What a reader was asked and what it asked itself, beside what it said.
@@ -221,7 +224,7 @@ impl<'a> Answers<'a> {
     /// Ask a reader, and keep what it says with its questions.
     pub fn ask(&self, what: &Asked, command: &Command) -> Result<String> {
         match what.sees {
-            None => repo::output(&mut there(command, &self.repo.root)),
+            None => room::said(&mut there(command, &self.repo.root), what.needs),
             Some(sees) if self.asks_all => self.held(what, sees, command),
             Some(sees) => self.watched(what, sees, command),
         }
@@ -235,7 +238,7 @@ impl<'a> Answers<'a> {
                 Some(kept) => Ok(kept),
                 None => self.watched(what, sees, command),
             });
-            let here = repo::output(&mut there(command, &self.repo.root));
+            let here = room::said(&mut there(command, &self.repo.root), what.needs);
             (kept.join().expect("no thread panicked"), here)
         });
         let (kept, here) = (kept?, here?);
@@ -256,12 +259,12 @@ impl<'a> Answers<'a> {
         let root = &self.repo.root;
         let view = View::of(root, &what.package.into(), &places(&self.paths, sees))?;
         if !view.is_closed()? {
-            return repo::output(&mut there(command, root));
+            return room::said(&mut there(command, root), what.needs);
         }
         let questions = view.place.join(".asked");
         let mut command = there(command, &view.place);
         command.env(asked::CHECKOUT, root).env(asked::ASKED, &questions);
-        let answer = repo::output(&mut command).with_context(|| {
+        let answer = room::said(&mut command, what.needs).with_context(|| {
             format!(
                 "{} runs where only this of the repository can be opened (`sees` in its Cargo.toml): {}. What else it reads it asks for (`crates/asked`)",
                 what.package,
@@ -699,6 +702,7 @@ mod tests {
                 sees: Some(&sees),
                 texts: &texts,
                 beside: &[],
+                needs: Needs { megabytes: 1, of_each: 0 },
             };
             // A landing check runs these tests, and says that it asks everything.
             let answers = Answers { asks_all: false, ..Answers::of(&self.scratch.0, &tree, &versions) };
