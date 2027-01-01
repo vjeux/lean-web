@@ -146,4 +146,23 @@ theorem directive_prologues_of_modules :
     prologue (bodyItems (module [exported, item 1 (directive 2 20)])) = [] ∧
     prologue (bodyItems (module [item 1 (directive 2 0), exported, item 11 (directive 12 20)])) = [(0, 4)] := by decide
 
+/-! ## Whether two trees are equal, in compiled code
+
+It looks first whether they are one object in memory (`docs/compiled-overrides.md`). -/
+
+/-- A tree of 2 ^ (`n` + 1) - 1 nodes, in which both children of each node are one object in memory. -/
+def doubled : (n : Nat) → ParseNode
+  | 0 => .term 0 1
+  | n + 1 => let t := doubled n; .node n n%"ArrayLiteral.1" 0 false 0 1 [t, t] []
+
+/-- The same tree for 0, and another one for any other number. Nothing knows that before it runs, so what two calls give are two objects. -/
+def small (n : Nat) : ParseNode := tree 1 n%"ArrayLiteral.1" [.term 0 1, identifier 2 1, .term 2 (3 + n)]
+
+/-- spec 005 FR5: a tree of 2 ^ 61 nodes is equal to itself, which nobody finds by going through it. Two trees are equal when they are the same data, wherever they are in memory, and a
+difference in the last node is one. -/
+def trees_are_compared : Bool :=
+  let t := doubled 60
+  decide (t = t) && decide (small 0 = small (t.start * 7)) && !decide (small 0 = small (t.stop * 7)) && !decide (t = doubled 3)
+#guard trees_are_compared
+
 end Ecma.Machine.TreeTest

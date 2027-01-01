@@ -55,7 +55,9 @@ theorem beqList_iff : ∀ as bs : List ParseNode, beqList as bs = true ↔ as = 
   | a :: as, bs => by cases bs <;> simp [beqList, beq_iff a, beqList_iff as]
 end
 
-instance : DecidableEq ParseNode := fun a b => decidable_of_iff _ (beq_iff a b)
+/-- Whether two trees are equal. Two stores of one program share the code of its functions, which can be a tree of a million nodes: it is one object in memory, and compiled code sees that
+(`withPtrEq`, docs/compiled-overrides.md). -/
+instance : DecidableEq ParseNode := fun a b => decidable_of_iff (withPtrEq a b (fun _ => beq a b) (beq_iff a b).2 = true) (beq_iff a b)
 
 /-- The number of a node in its tree. -/
 def id : ParseNode → Nat
