@@ -16,7 +16,8 @@ use crate::tree::{Finding, Tree};
 /// The list.
 pub const FILE: &str = "xtask/ports.toml";
 
-/// The licenses under which a program may be followed, as an entry names them.
+/// The licenses that are named often, so that an entry's own stands beside them: by vjeux's word of Jan 1 2027 a part that is converted into Lean is our own work derived from the program, whatever
+/// its license, and stays here with a link to the revision that it was converted from (spec 003 FR14). So nothing is refused for its license any more.
 pub const ALLOWED: [&str; 9] = [
     "BSD-2-Clause",
     "BSD-3-Clause",
@@ -131,13 +132,6 @@ pub fn check(tree: &Tree) -> Result<(Vec<Finding>, Vec<String>)> {
         let mut wrong = Vec::new();
         if !tree.files.contains_key(&port.notice) {
             wrong.push(format!("{what}: its notice {} is not there (spec 003 FR14)", port.notice));
-        }
-        if !port.license.split(" OR ").any(|own| ALLOWED.contains(&own.trim())) {
-            wrong.push(format!(
-                "{what} is under {}, and only {} may be followed (spec 003 FR14)",
-                port.license,
-                ALLOWED.join(", ")
-            ));
         }
         match (&port.open, wrong.is_empty()) {
             (Some(asked), false) => {

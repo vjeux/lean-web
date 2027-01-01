@@ -102,7 +102,6 @@ program = "firefox"
 version = "162.0.2"
 license = "MPL-2.0"
 notice = "subprojects/crypto/spec-data/firefox/162.0.2/LICENSE.md"
-open = "asked vjeux, Jan 1 2027"
 [port.modules]
 "subprojects/crypto/lean/Crypto/Pkix/Search.lean" = ["security/certverifier/CertVerifier.cpp", "security/certverifier/NSSCertDBTrustDomain.cpp"]
 
@@ -111,7 +110,6 @@ program = "firefox"
 version = "162.0.2"
 license = "MPL-2.0"
 notice = "subprojects/images/spec-data/firefox/162.0.2/LICENSE.md"
-open = "Q48 with vjeux, Jan 1 2027"
 [port.modules]
 "subprojects/images/lean/Images/Bmp/Browser.lean" = ["nsBMPDecoder.cpp", "nsICODecoder.cpp"]
 "subprojects/images/lean/Images/Gif/Browser.lean" = ["Decoder.cpp", "SurfaceFilters.h", "nsGIFDecoder2.cpp"]
@@ -124,7 +122,6 @@ program = "firefox-compression"
 version = "162.0.2"
 license = "MPL-2.0"
 notice = "subprojects/compression/spec-data/firefox-compression/162.0.2/LICENSE.md"
-open = "Q48 with vjeux, Jan 1 2027"
 [port.modules]
 "subprojects/compression/lean/Compression/Decoders/Firefox.lean" = ["DecompressionStream.cpp", "FormatZlib.cpp"]
 "subprojects/compression/lean/Compression/Decoders/FirefoxBrotli.lean" = ["BaseAlgorithms.cpp", "FormatBrotli.cpp"]
@@ -135,7 +132,6 @@ program = "firefox-compression"
 version = "162.0.2-coding"
 license = "MPL-2.0"
 notice = "subprojects/compression/spec-data/firefox-compression/162.0.2/LICENSE.md"
-open = "`buffersOf` follows Firefox's `nsHTTPCompressConv.cpp` by its author's word, which the module does not name; Q48 with vjeux, Jan 1 2027"
 [port.modules]
 "subprojects/compression/lean/Compression/Coding.lean" = ["nsHTTPCompressConv.cpp"]
 
@@ -210,7 +206,6 @@ program = "libjpeg-turbo"
 version = "3.2.2"
 license = "IJG AND Zlib"
 notice = "subprojects/images/spec-data/libjpeg-turbo/3.2.2/LICENSE.md"
-open = "the license of the Independent JPEG Group is a permissive one that spec 003 FR14 does not name: Q48 with vjeux, Jan 1 2027"
 [port.modules]
 "subprojects/images/lean/Images/Jpeg/Libjpeg/Coders.lean" = ["jdarith.c", "jdhuff.c", "jdlhuff.c", "jdphuff.c", "jstdhuff.c"]
 "subprojects/images/lean/Images/Jpeg/Libjpeg/Colors.lean" = ["jdcolext.c", "jdcolor.c", "jdsample.c"]
@@ -237,7 +232,6 @@ program = "libpng"
 version = "1.6.40"
 license = "libpng-2.0"
 notice = "subprojects/images/spec-data/libpng/1.6.40/LICENSE.md"
-open = "the license of libpng is one like zlib's that spec 003 FR14 does not name: Q48 with vjeux, Jan 1 2027"
 [port.modules]
 "subprojects/images/lean/Images/Png/Browser/Color.lean" = ["png.c"]
 "subprojects/images/lean/Images/Png/Browser/Embedded.lean" = ["png.c", "pngrutil.c"]
@@ -249,7 +243,6 @@ program = "libpng"
 version = "1.6.59"
 license = "libpng-2.0"
 notice = "subprojects/images/spec-data/libpng/1.6.59/LICENSE.md"
-open = "the license of libpng is one like zlib's that spec 003 FR14 does not name: Q48 with vjeux, Jan 1 2027"
 [port.modules]
 "subprojects/images/lean/Images/Png/Browser/Color.lean" = ["png.c"]
 "subprojects/images/lean/Images/Png/Browser/Embedded.lean" = ["png.c", "pngrutil.c"]
@@ -262,7 +255,6 @@ program = "libsoup"
 version = "of WebKit 2026-12-08"
 license = "LGPL-2.1-or-later"
 notice = "subprojects/compression/spec-data/webkit-compression/2026-12-08/LICENSE.md"
-open = "`undoInCalls` follows libsoup's decoder by its author's word; libsoup is under the LGPL: Q48 with vjeux, Jan 1 2027"
 [port.modules]
 "subprojects/compression/lean/Compression/Coding.lean" = ["soup-content-decoder.c"]
 
@@ -445,7 +437,6 @@ program = "webkit"
 version = "2413"
 license = "MPL-1.1 OR GPL-2.0-or-later OR LGPL-2.1-or-later"
 notice = "subprojects/images/spec-data/webkit/2413/LICENSE.md"
-open = "Q48 with vjeux, Jan 1 2027"
 [port.modules]
 "subprojects/images/lean/Images/Gif/Browser.lean" = ["GIFImageReader.cpp"]
 
@@ -454,7 +445,6 @@ program = "webkit"
 version = "2413"
 license = "MPL-1.1 OR GPL-2.0-only OR LGPL-2.1-or-later"
 notice = "subprojects/images/spec-data/webkit/2413/LICENSE.md"
-open = "Q48 with vjeux, Jan 1 2027"
 [port.modules]
 "subprojects/images/lean/Images/Png/Browser/Frames.lean" = ["PNGImageDecoder.cpp"]
 "subprojects/images/lean/Images/Png/Browser/Shown.lean" = ["PNGImageDecoder.cpp"]
