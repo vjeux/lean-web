@@ -20,8 +20,6 @@ pub fn known(text: &Text<'_>) -> Option<&'static str> {
     let calendar = line.split('\'').nth(3).unwrap_or_default();
     let is_style = ["full", "long", "medium", "short"].contains(&last);
     match call {
-        "region" => (is(&["javascriptcore"]) && label == "direction" && (ours, theirs) == ("rtl", "ltr"))
-            .then_some("preferences-of-a-region"),
         "currencies" if last == "name" => {
             has_a_symbol_in_front(ours, theirs).then_some("euros-in-european-english")
         }
@@ -344,8 +342,7 @@ mod tests {
             None,
         ),
         ("v8", "names('af', 'language', 'sh')", "sh long", "Serwies (Latyn)", "Serwo-Kroaties", None),
-        ("javascriptcore", "region('ps')", "direction", "rtl", "ltr", Some("preferences-of-a-region")),
-        ("javascriptcore", "region('ps')", "direction", "ltr", "rtl", None),
+        ("javascriptcore", "region('ps')", "direction", "rtl", "ltr", None),
         (
             "spidermonkey",
             "currencies('be', 'AFN')",

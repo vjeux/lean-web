@@ -99,7 +99,7 @@ def v8 : Profile where
   operatorRoom := .v8
   annexB := true
   corrections := [n%"atomics-error-after-a-resize", n%"back-reference-inside-a-pair", n%"caller-of-a-function", n%"caller-on-the-prototype", n%"capture-stack-trace-takes-two",
-    n%"empty-match-inside-a-pair", n%"intl-identifiers-of-icu", n%"intl-locale-of-an-inner-object", n%"iterators-of-the-draft", n%"legacy-features-of-every-match", n%"legacy-features-of-every-object", n%"legacy-setters-in-v8",
+    n%"empty-match-inside-a-pair", n%"intl-direction-by-icu", n%"intl-identifiers-of-icu", n%"intl-locale-of-an-inner-object", n%"iterators-of-the-draft", n%"legacy-features-of-every-match", n%"legacy-features-of-every-object", n%"legacy-setters-in-v8",
     n%"loaded-modules-of-a-realm", n%"no-buffer-boundaries", n%"no-deferred-imports", n%"no-keyed-promises", n%"no-source-phase-imports", n%"no-stack-on-the-prototype", n%"no-variants-of-a-locale", n%"pair-around-last-index", n%"private-elements-of-a-fixed-object", n%"split-in-v8", n%"split-of-a-v-pattern", n%"stack-trace-accessor", n%"temporal-days-in-v8", n%"temporal-days-out-of-order"]
   callers := .v8
   nativeTexts := .v8
@@ -149,7 +149,7 @@ def javascriptcore : Profile where
   operatorRoom := .ofResult
   annexB := true
   corrections := [n%"arguments-of-another-realm", n%"atomics-error-after-a-resize", n%"caller-of-a-function", n%"caller-on-the-prototype", n%"capture-stack-trace-takes-none",
-    n%"deferred-imports-in-javascriptcore", n%"empty-match-inside-a-pair", n%"filter-keeps-zero", n%"intl-identifiers-of-icu", n%"legacy-features-of-every-match",
+    n%"deferred-imports-in-javascriptcore", n%"empty-match-inside-a-pair", n%"filter-keeps-zero", n%"intl-direction-by-icu", n%"intl-identifiers-of-icu", n%"legacy-features-of-every-match",
     n%"limit-of-an-iterator", n%"loaded-modules-of-a-realm", n%"multiline-in-javascriptcore", n%"name-of-a-bound-function", n%"no-buffer-boundaries", n%"no-keyed-promises",
     n%"no-source-phase-imports", n%"no-stack-on-the-prototype", n%"promise-try-without-a-wrap", n%"replace-one-by-one", n%"replace-one-by-one-in-javascriptcore", n%"split-in-javascriptcore", n%"stack-trace-without-asking", n%"sticky-replace-from-the-start", n%"temporal-days-in-javascriptcore", n%"temporal-days-out-of-order"]
   callers := .javascriptcore
@@ -162,7 +162,7 @@ def javascriptcore : Profile where
   locales := {
     namesStandAlone := true, scriptNames := .beside, hasFixedBrackets := true, currencyNames := .orCode true, oldRegions := .listed, japaneseEras := .own, beforeHijra := .inEnglish
     beforeMartyrs := .inEnglish, hasJulianDays := true, stylesByFields := true, hasThinSpaces := false, regionsAsData := true, signsByNumber := true, moneyDigits := .ofList [("BYR", 0), ("UYW", 2)]
-    asksForNoCaseFirst := true, hasCollationAliases := true, longNumbers := .cut, languageTags := .byIcu }
+    asksForNoCaseFirst := true, hasCollationAliases := true, longNumbers := .cut, languageTags := .byIcu, hasDirectionOfLayout := true }
 
 /-- What test262 asserts: ECMA-262 as it is written, with Annex B (spec 002 FR1). -/
 def test262 : Profile where

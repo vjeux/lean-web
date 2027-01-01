@@ -40,6 +40,14 @@ def lineOrderOf (I : Implementation) : Operation O :=
     | some false => n%"left-to-right"
     | none => n%"other"))
 
+/-- `DirectionByIcu ( _locale_ )`: the direction of the script, and left to right for one that nobody knows; or that of the layout in the data of the locale, and left to right where it has none (`direction-of-a-locale`). -/
+def directionByIcu (I : Implementation) : Operation O := ofRegion n%"DirectionByIcu" fun locale =>
+  let id := ((Locale.Id.read I.grammars.core locale).map (·.language)).getD {}
+  let isRightToLeft : Bool := match I.choices.hasDirectionOfLayout with
+    | true => ((openedFor? I id).bind (orientation? I)).any (·.1 == .rightToLeft)
+    | false => ((id.script <|> (Locale.addLikely I.aliases.likely id).bind (·.script)).bind fun script => isRightToLeft? I.data (Locale.titleCase script)).getD false
+  .text (if isRightToLeft then "rtl" else "ltr")
+
 /-- The first day of the week of a locale and the days of its weekend, from 1 for Monday. -/
 def weekOf? (I : Implementation) (locale : String) : Option (Nat × List Nat) := do
   let id ← Locale.Id.read I.grammars.core locale
@@ -57,6 +65,6 @@ def ofRegions (I : Implementation) : List (Name × Operation O) :=
     (n%"CalendarPreferenceOf", ofRegion n%"CalendarPreferenceOf" fun region => .texts (calendarsIn I region)),
     (n%"HasTimeData", ofRegion n%"HasTimeData" fun region => .bool (cyclesIn? I.data region).isSome),
     (n%"HourCyclePreferenceOf", hourCyclesIn I),
-    (n%"LineOrderOf", lineOrderOf I), (n%"WeekInfoOf", weekInfoOf I)]
+    (n%"LineOrderOf", lineOrderOf I), (n%"DirectionByIcu", directionByIcu I), (n%"WeekInfoOf", weekInfoOf I)]
 
 end Intl.Answers

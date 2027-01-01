@@ -186,6 +186,19 @@ def Direction.read : String → Option Direction
   | "right-to-left" => some .rightToLeft
   | _ => none
 
+/-- The document of the data that ICU opens for an identifier, whether that is an available locale or not: its own one, and else those of less narrow identifiers, with the script that goes with the region where no script is given; `none` where
+it has none, and takes the one of the default locale. -/
+def openedFor? (I : Locales) (id : Locale.LanguageId) : Option String :=
+  let scriptOf (region : Option String) : Option String := (Locale.addLikely I.aliases.likely { language := id.language, region }).bind (·.script)
+  let script := id.script <|> id.region.bind fun region => scriptOf (some region)
+  let own : Locale.LanguageId := { id with variants := [] }
+  let less := (if script == scriptOf id.region then [{ own with script := none }] else []) ++ [{ own with script, region := none }] ++ if script.isNone || script == scriptOf none then [{ language := id.language }] else []
+  -- Its list has other names, too: `ars` for `ar_SA`, and `iw` for `he`, but not `ji` for `yi`.
+  let another (id : Locale.LanguageId) : Option String := I.taken.bind fun taken =>
+    let name := Data.fileName id
+    taken.aliases.lookup name <|> if taken.locales.contains name then (Locale.canonicalLanguage I.aliases Locale.fuel id).bind fun id => I.nameOf id.toString else none
+  (own :: less).findSome? fun id => I.nameOf id.toString <|> another id
+
 /-- How the characters and the lines of a locale go. -/
 def orientation? (I : Locales) (name : String) : Option (Direction × Direction) := do
   let order (which : String) : Option Direction := (I.text? name ["layout", "orientation", (which : String)]).bind Direction.read

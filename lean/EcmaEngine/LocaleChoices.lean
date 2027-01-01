@@ -158,6 +158,8 @@ structure LocaleChoices where
   languageTags : LanguageTags := .byAliases
   /-- Values of the key `tz` that stay, although the locale data have another one for them (`old-codes-of-icu`). -/
   keptZones : List String := []
+  /-- Whether the direction of a locale is that of the layout in its data, and not that of its script, for an engine that has it from ICU (`direction-of-a-locale`). -/
+  hasDirectionOfLayout : Bool := false
   /-- Whether `maximize` leaves an identifier whose maximal form is as long as it is (`likely-subtags-of-the-same-length`). -/
   addsByLength : Bool := false
 deriving DecidableEq, Repr

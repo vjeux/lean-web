@@ -93,9 +93,9 @@ def Tags.read (t : Tags) (g : Grammar) (fuel : Nat) (tag : String) : Option Id :
 
 /-! ## Writing -/
 
-/-- An extension with its parts in their order; those of `-t-` stay as they are where the aliases of UTS #35 don't count. -/
+/-- An extension with its parts in their order; those of `-t-` stay as they are where the aliases of UTS #35 don't count, and two values of one key have an order where they do. -/
 def Tags.inOrder (t : Tags) : Extension → Extension
-  | .transformed language fields => if t.hasAliases then (Extension.transformed language fields).canonicalSyntax else .transformed language fields
+  | .transformed language fields => .transformed language (if t.hasAliases then fields.mergeSort fun a b => a.1 < b.1 || a.1 == b.1 && a.2 ≤ b.2 else fields)
   | e => e.canonicalSyntax
 
 /-- An identifier with its parts in their order. -/

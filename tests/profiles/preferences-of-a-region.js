@@ -1,4 +1,3 @@
-// not yet: v8, javascriptcore
 // What Intl.Locale says of a region (ECMA-402 §15.5.9 to §15.5.17). The hour cycles are those that are in use there, with the most common one first; the calendars are in their canonical names; and Azerbaijani in Arabic letters
 // runs from right to left.
 log(new Intl.Locale('en-US').getHourCycles().join());

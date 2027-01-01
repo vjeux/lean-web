@@ -328,6 +328,8 @@ def «TextDirectionOfLocale» : Alg :=
     body := .steps
       [
         .let_ 0x01 n%"locale" (.field (.var n%"loc") n%"Locale"),
+        .if_ 0x01 (.pred .has [.lit (.enum n%"intl-direction-by-icu")])
+          [.return_ 0x0100 (.call n%"DirectionByIcu" [.var n%"locale"])] [],
         .let_ 0x02 n%"script" (.call n%"GetLocaleScript" [.var n%"locale"]),
         .if_ 0x03 (.is (.var n%"script") (.lit .undefined))
           [
@@ -343,6 +345,13 @@ def «TextDirectionOfLocale» : Alg :=
         .if_ 0x05 (.is (.call n%"LineOrderOf" [.var n%"script"]) (.lit (.enum n%"left-to-right")))
           [.return_ 0x0500 (.lit (.string u%"ltr"))] [],
         .return_ 0x06 (.lit .undefined)] }
+
+def «DirectionByIcu» : Alg :=
+  { id := n%"DirectionByIcu",
+    clause := n%"sec-textdirectionoflocale",
+    params := [{ name := n%"locale", type := .string }],
+    returns := .string,
+    body := .hostDefined }
 
 def «WeekdayToUValue» : Alg :=
   { id := n%"WeekdayToUValue",

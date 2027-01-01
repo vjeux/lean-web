@@ -552,3 +552,17 @@ correction no-variants-of-a-locale
 correction no-variants-of-a-locale
   in sec-Intl.Locale.prototype.variants get Intl.Locale.prototype.variants
   leaves out
+
+# V8 and JavaScriptCore have a direction for every locale, from ICU: V8 by the script, and JavaScriptCore by the layout in the locale data.
+
+correction intl-direction-by-icu
+  in sec-textdirectionoflocale
+  adds
+    implementation operation DirectionByIcu(locale: String): String
+
+correction intl-direction-by-icu
+  in sec-textdirectionoflocale TextDirectionOfLocale
+  step 1 #1029127443077a3b
+  becomes
+    let locale = loc.[[Locale]]
+    if #has(~intl-direction-by-icu~) then return DirectionByIcu(locale)

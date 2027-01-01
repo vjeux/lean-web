@@ -1534,6 +1534,15 @@ Each difference here is a correction in `spec-data/ecma402/13/corrections.txt`, 
 - **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
 - **Tests**: `corrections_have_a_page_and_fit`, `corrections_are_those_of_the_profiles`; `tests/profiles/variants-of-a-locale.js`.
 
+### The direction of a locale, by profile (§15.5.16)
+
+- **The reference**: it is that of the locale's script, or of the likely one, and *undefined* where that is not known.
+- **Here** ([intl-direction-by-icu](docs/spec-issues/intl-direction-by-icu.md)): with the profile `v8` it is left to right where it is not known, and with `javascriptcore` it is that of the layout in the data that ICU opens for the locale, and left to right where there is none: so for Dhivehi. `spidermonkey` and `test262` follow the text.
+- **Why**: each engine profile does what its engine does.
+- **The engines**: V8 and JavaScriptCore have it from two functions of ICU, and SpiderMonkey follows the text.
+- **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
+- **Tests**: `corrections_have_a_page_and_fit`, `corrections_are_those_of_the_profiles`, `directionOfLayouts`; `tests/profiles/direction-of-a-locale.js`.
+
 ### The exponent of a number has the digits of its numbering system (§16.5.5)
 
 - **The reference**: the digits of a number are those of the numbering system, and the exponent behind them has those of ASCII.

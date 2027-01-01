@@ -154,7 +154,7 @@ def model (p : EcmaEngine.Profile) (I : Implementation) (zones : EcmaEngine.Answ
 | FR13 | `Intl.BehaviourTest.choices`, `Intl.RequestsTest.namesWithBrackets`; `suite test262/intl402/DisplayNames`; `xtask differential locales` | unit, conformance, differential |
 | FR14 | `suite test262/intl402/DurationFormat` | conformance |
 | FR15 | `suite test262/intl402/ListFormat`; `Intl.IdentifiersTest.spanishWords`, `Intl.IdentifiersTest.hebrewWords`, `Intl.IdentifiersTest.numbersWithEleven` | conformance, unit |
-| FR16 | `suite test262/intl402/Locale`; `Intl.IdentifiersTest.firstDays`, `Intl.IdentifiersTest.hourCycles`, `Intl.CorrectionsTest.nativeDigits` | conformance, unit |
+| FR16 | `suite test262/intl402/Locale`; `Intl.IdentifiersTest.firstDays`, `Intl.IdentifiersTest.hourCycles`, `Intl.CorrectionsTest.nativeDigits`, `Intl.AvailableTest.directionOfLayouts` | conformance, unit |
 | FR17 | `theorem Intl.Numbers.partsBy_keeps_digits`; `Intl.IdentifiersTest.markOfDirection`, `Intl.BehaviourTest.namesOfCurrencies`, `Intl.BehaviourTest.percentAsAUnit`, `Intl.RequestsTest.scientificPatterns`; `suite cldr/decimal`, `suite cldr/rbnf`, `suite test262/intl402/NumberFormat`, `suite test262/intl402/Number`, `suite test262/intl402/BigInt`; `xtask differential locales` | proof, conformance, differential |
 | FR18 | `Intl.IdentifiersTest.relations`; `suite test262/intl402/PluralRules`, `suite cldr/samples` | unit, conformance |
 | FR19 | `suite test262/intl402/RelativeTimeFormat` | conformance |

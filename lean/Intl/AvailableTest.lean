@@ -72,7 +72,25 @@ def asV8FindsThem : Bool :=
     of v8 "ListFormat" == ["ar", "ar-SA", "en", "nb", "no", "no-NO", "zh", "zh-CN", "zh-Hans", "zh-Hans-CN", "zh-Hant", "zh-Hant-TW", "zh-TW"] && of v8 "PluralRules" == ["en", "guw", "id"] &&
     ["ars", "no-NO", "guw", "zh-TW"].map v8.nameOf == [some "ars", some "no_NO", some "guw", some "zh_Hant_TW"] && Data.chain v8.source.parents v8.aliases.likely 16 "ars" == ["ars", "ar_SA", "ar", "root"]
 
+/-- The same lists for data with the layout of some locales: Arabic has one from right to left, Azerbaijani in Arabic letters one that ICU doesn't take, and the root one from left to right. -/
+def withLayouts (taken : Option Taken) : Implementation :=
+  let layout (order : String) : List String := ["0|ldml", "1|layout", "2|orientation", s!"3|characterOrder|\"{order}", "3|lineOrder|\"top-to-bottom"]
+  let data := IdentifiersTest.releaseOf ([("main/root", layout "left-to-right"), ("main/ar", layout "right-to-left"), ("main/ar_SA", ["0|ldml"]), ("main/az", ["0|ldml"]), ("main/az_Arab", layout "right-to-left"), ("main/id", ["0|ldml"]),
+    ("main/zh", ["0|ldml"]), ("main/zh_Hant", ["0|ldml"])] ++ supplement ++ [("parts", parts)])
+  Implementation.ofRelease Syntax.latest data (Zones.Database.of { version := "", main := [], backzone := "", zoneTab := "" } { countryOf := fun _ => none }) "en" id EcmaEngine.Profile.javascriptcore.locales (asIcu := true) (taken := taken)
+
+/-- spec 017 FR16 (§15.5.16, `direction-of-a-locale`): which document ICU opens for a locale that need not be an available one: that of a less narrow one, in the script that goes with the region; that of another name in its lists; and none. With it
+goes the direction that JavaScriptCore has. -/
+def directionOfLayouts : Bool :=
+  let opened (I : Implementation) (tag : String) : Option String := (Locale.LanguageId.read Syntax.latest.core (tag.toLower)).bind (Regions.openedFor? I)
+  let (I, whole) := (withLayouts (some lists), withLayouts none)
+  let isRightToLeft (I : Implementation) (tag : String) : Bool := ((opened I tag).bind (Regions.orientation? I)).any (·.1 == .rightToLeft)
+  ["ar", "ar-SA", "ar-XX", "ars", "zh-TW", "zh-HK", "zh-CN", "in", "in-XX", "xx", "und"].map (opened I) ==
+      [some "ar", some "ar_SA", some "ar", some "ar_SA", some "zh_Hant", some "zh", some "zh", some "id", some "id", none, none] &&
+    opened I "az-Arab" == none && opened whole "az-Arab" == some "az_Arab" && ["ar", "ar-XX", "ars"].all (isRightToLeft I) && !["az-Arab", "zh-TW", "xx"].any (isRightToLeft I) && isRightToLeft whole "az-Arab"
+
 #guard whatIcuTakes
 #guard asV8FindsThem
+#guard directionOfLayouts
 
 end Intl.AvailableTest

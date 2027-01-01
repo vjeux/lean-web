@@ -10,6 +10,7 @@ open Ecma.Notation
 /-- The corrections that some profiles have and others do not, by their names in DIFFERENCES.md. -/
 def corrections : List Name :=
   [
+    n%"intl-direction-by-icu",
     n%"intl-identifiers-of-icu",
     n%"intl-locale-of-an-inner-object",
     n%"intl-native-numbering-systems",
