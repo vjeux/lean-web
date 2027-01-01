@@ -58,6 +58,19 @@ def answer (request : Json) : Except String (IO Json) := do
         | .ok answer => return answer
         | .error why => throw (.userError why)
   let asks (name : String) : Bool := (request.field? name).isSome
+  if asks "set" then
+    let own? := (request.field? "font").bind Json.hex?
+    let path? := match request.field? "of" with
+      | some (.str path) => some path
+      | _ => none
+    if own?.isNone && path?.isNone then throw "the request is about a font"
+    return do
+      let data ← match own?, path? with
+        | some data, _ => pure data
+        | none, path? => IO.FS.readBinFile (path?.getD "")
+      match bareOf (.ofFile data) request with
+      | .ok answer => return answer
+      | .error why => throw (.userError why)
   let client : Incremental.Client := match request.field? "client" with
     | some (.str "chromium") => Incremental.chromium
     | _ => {}

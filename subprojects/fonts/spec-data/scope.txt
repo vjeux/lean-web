@@ -1,0 +1,13 @@
+# Which sections of the texts that fonts are written from do not count (`crates/units/src/scope.rs` says the form; spec 004 FR25).
+
+# Adobe's notes on CFF: how a file for a printer has a font in it, the program in PostScript that a font can have, what else can be read, and what changed since other versions.
+cff without 5176/E, 5176/F/3-15, 5176/F/18-23: nothing that a browser or Node does reaches it: they run no PostScript
+cff without 5176/G, 5176/I, 5177/front, 5177/D: it only introduces, compares or registers
+
+# A CFF font has a Top DICT with keys that #5176 only lists: `FontMatrix`, `PaintType`, `StrokeWidth`, `FontBBox`, the names of a font. What they mean stands in this manual,
+# and so does what an encoding does with a code, how two matrices are concatenated, and what the inside of a path is. The rest of it is a programming language for printers,
+# with its files, memory, devices and halftones, and no browser runs it. What a PDF has of it, ISO 32000-2 says itself.
+postscript without E: in cff: Appendices A to C of #5176 have the same strings, encodings and character sets
+postscript without 4.8, 4.9, 4.10: in iso32000-2: PDF has the same color spaces, patterns, shadings and images, and says itself what each does
+postscript only 4.3.3, 4.5.2, Nonzero Winding Number Rule, 5.2.1, 5.3, 5.4, Type 0 CIDFonts: nothing that a browser or Node does reaches it: they read fonts, and run no PostScript
+postscript without Type 0 CIDFonts/1-79, Type 0 CIDFonts/97-111: in cff: a CIDFont in a CFF font has its charstrings, its subroutines and its Font DICTs as #5176 has them

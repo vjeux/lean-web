@@ -58,7 +58,8 @@ pub fn read_line(text: &str, files: &BTreeMap<String, usize>) -> String {
     serde_json::json!({"text": text, "read": files}).to_string()
 }
 
-/// The line in which a reader says which comments name each unit of a text, `<path>:<line>`, where nobody else can tell that from the comments: they have a number for a sentence, `0x89eb6e57`, and only the text says which one that is.
+/// The line in which a reader says which comments name each unit of a text, `<path>:<line>`, where nobody else can tell that from the comments: they have a number for a sentence, `0x89eb6e57`, and only the text says which one that is;
+/// or a name for one of its files, `#5176`, which the text, `cff`, has not.
 pub fn cited_line(text: &str, cited: &BTreeMap<String, Vec<String>>) -> String {
     serde_json::json!({"text": text, "cited": cited}).to_string()
 }

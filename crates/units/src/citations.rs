@@ -356,7 +356,11 @@ impl<'a> Cursor<'a> {
             }
         }
         // Texts whose number says nothing of their name here, and papers.
-        const NAMES: [(&str, &str); 16] = [
+        const NAMES: [(&str, &str); 19] = [
+            // Adobe's Technical Notes, and its manual.
+            ("#5176", "cff-5176"),
+            ("#5177", "cff-5177"),
+            ("[PLRM]", "postscript"),
             ("Khronos Data Format Specification", "khronos-data-format"),
             // Its third edition, and not the name of the format.
             ("PNG 3", "png"),

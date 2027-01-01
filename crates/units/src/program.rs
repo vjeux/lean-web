@@ -23,7 +23,7 @@ use crate::rules::{self, Other, Rules};
 use crate::scope;
 use crate::sentences::Passage;
 use crate::tree::Tree;
-use crate::unit::{Inputs, Unit, inputs, read_line, wrong_line};
+use crate::unit::{Inputs, Unit, cited_line, inputs, read_line, wrong_line};
 
 /// A unit with what it says.
 #[derive(Default)]
@@ -49,6 +49,18 @@ pub struct Counted {
     /// The path of the file in the input.
     pub file: String,
     pub units: Vec<Said>,
+}
+
+/// By the text and the unit the comments that cite its section, for files that they call by another name than the text has: `#5176` is one of the two of `cff`, and only its reader knows that.
+fn cited_by_another_name(all: &[Counted]) -> BTreeMap<&str, BTreeMap<String, Vec<String>>> {
+    let mut found: BTreeMap<&str, BTreeMap<String, Vec<String>>> = BTreeMap::new();
+    for own in all {
+        let of_text = found.entry(&own.text).or_default();
+        for said in own.units.iter().filter(|said| own.cited != own.text && !said.by.is_empty()) {
+            of_text.insert(said.unit.unit.clone(), said.by.iter().cloned().collect());
+        }
+    }
+    found
 }
 
 /// Does what a reader is asked. `read` takes the inputs and what the repository says of texts.
@@ -93,6 +105,9 @@ pub fn run(
             }
             for (text, files) in files {
                 writeln!(out, "{}", read_line(text, &files))?;
+            }
+            for (text, cited) in cited_by_another_name(&all) {
+                writeln!(out, "{}", cited_line(text, &cited))?;
             }
             for own in all.iter().flat_map(|own| &own.units) {
                 writeln!(out, "{}", own.unit.line()?)?;
@@ -235,6 +250,44 @@ mod tests {
     use super::*;
     use crate::sentences::Form;
     use crate::unit::Kind;
+
+    /// spec 006 FR17: a text of several files says which comments cite each of its units, for they call a file by a name of its own. One that they call by its own name has nothing to say, and says that.
+    #[test]
+    fn files_with_names_of_their_own_say_who_cites_them() {
+        let said = |unit: &str, by: &[&str]| {
+            let unit = Unit {
+                text: "cff".into(),
+                unit: unit.into(),
+                kind: Kind::Prose,
+                waits: vec![],
+                uses: vec![],
+                excluded: None,
+            };
+            Said { unit, by: by.iter().map(ToString::to_string).collect(), ..Said::default() }
+        };
+        let of = |text: &str, cited: &str, units: Vec<Said>| Counted {
+            text: text.into(),
+            cited: cited.into(),
+            file: format!("{cited}.pdf"),
+            units,
+        };
+        let all = [
+            of(
+                "cff",
+                "cff-5176",
+                vec![said("5176, 12/10", &["a.lean:3", "b.lean:7"]), said("5176, 13/1", &[])],
+            ),
+            of("cff", "cff-5177", vec![said("5177, 2/1", &["a.lean:9"])]),
+            of("x690", "x690", vec![said("8/1", &["c.lean:1"])]),
+        ];
+        let found = cited_by_another_name(&all);
+        let shown: Vec<String> = found.iter().map(|(text, units)| cited_line(text, units)).collect();
+        let expected = [
+            r#"{"cited":{"5176, 12/10":["a.lean:3","b.lean:7"],"5177, 2/1":["a.lean:9"]},"text":"cff"}"#,
+            r#"{"cited":{},"text":"x690"}"#,
+        ];
+        assert_eq!(shown, expected);
+    }
 
     /// spec 003 FR14, spec 004 FR25: what is wrong with the rules of a text is said with the comments that name them.
     #[test]

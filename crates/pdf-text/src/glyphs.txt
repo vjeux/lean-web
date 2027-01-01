@@ -81,6 +81,19 @@ SymbolMT
 #99-104
   99 (  104 )
 
+# The PostScript manual's character set for experts, E.9 to E.11: small capitals, fractions, and digits above and below the line. The font has names for them that Adobe's
+# list has not, such as `Agravesmall`. Its Euro is in a font of its own, and the stars of Figures 4.10 and 4.11 are glyphs, too.
+MinionExp-Regular
+  190 ¾  192 ⅛  201 ¹  204 ⁴  209 ⁹  210 ₀  211 ₁  212 ₂  213 ₃  214 ₄  215 ₅  216 ₆  217 ₇  218 ₈  219 ₉  220 ¢  221 $  222 .
+  223 ,  224 À  226 Â  228 Ä  229 Å  230 Æ  231 Ç  236 Ì  237 Í  238 Î  239 Ï  240 Ð  242 Ò  243 Ó  244 Ô  246 Ö  247 Œ  252 Ü
+  253 Ý  254 Þ  255 Ÿ
+SymbolEuro
+  160 €
+#0-165
+  0 -  1 -  2 -  3 -  162 -  163 -  164 -  165 -
+#0-3
+  0 -  1 -  2 -  3 -
+
 # Pieces of lines, circles and arrows.
 LINE10
   0 -  2 -  8 -  10 -  16 -  18 -  45 -  63 -  64 -  66 -  72 -  74 -  82 -  190 -

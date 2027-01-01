@@ -7,7 +7,7 @@ use std::rc::Rc;
 
 use anyhow::{Context as _, Result, bail, ensure};
 
-use crate::crypt::Key;
+use crate::encryption::Key;
 use crate::filter;
 use crate::object::{Dictionary, Object, Reader, Stream};
 
@@ -24,9 +24,9 @@ pub struct File {
     /// None for an object that is free.
     places: BTreeMap<u32, Option<Place>>,
     pub trailer: Dictionary,
+    /// Where the file is encrypted: the key, and the number of the object that says how, where it is one.
+    key: Option<(Key, Option<u32>)>,
     streams: RefCell<BTreeMap<u32, Rc<Vec<Object>>>>,
-    /// Of a file that is encrypted, once it is known.
-    key: Option<Key>,
 }
 
 /// A page with what it inherits (7.7.3.4).
@@ -47,16 +47,21 @@ const DEEPEST: usize = 64;
 
 impl File {
     pub fn read(bytes: Vec<u8>) -> Result<File> {
+        File::read_with(bytes, b"")
+    }
+
+    /// The same for whoever has the password of a user, by its bytes.
+    pub(crate) fn read_with(bytes: Vec<u8>, password: &[u8]) -> Result<File> {
         let Some(start) = position(&bytes, b"startxref", true) else {
-            return File::cut_off(bytes).context("no `startxref`: is it a PDF?");
+            return File::cut_off(bytes, password).context("no `startxref`: is it a PDF?");
         };
         let at = Reader::new(&bytes, start + 9).next()?.and_then(|n| n.integer());
         let mut file = File {
             places: BTreeMap::new(),
             trailer: Dictionary::new(),
+            key: None,
             streams: RefCell::default(),
             bytes,
-            key: None,
         };
         let mut next = vec![usize::try_from(at.context("no number behind `startxref`")?)?];
         let mut seen = BTreeSet::new();
@@ -75,7 +80,7 @@ impl File {
                 file.trailer.entry(key).or_insert(value);
             }
         }
-        file.open()?;
+        file.open(password)?;
         Ok(file)
     }
 
@@ -83,7 +88,7 @@ impl File {
     /// stand one behind the other from its beginning on. Its trailer is the last dictionary of a stream of cross references, which can be
     /// there though that stream has no end, and what there is of the stream has to say the same of where the objects are. A page behind the
     /// cut would be an error.
-    fn cut_off(bytes: Vec<u8>) -> Result<File> {
+    fn cut_off(bytes: Vec<u8>, password: &[u8]) -> Result<File> {
         let mut file = File {
             places: BTreeMap::new(),
             trailer: Dictionary::new(),
@@ -117,7 +122,7 @@ impl File {
         let stream = of_places.context("its end is missing, and so are its cross references")?;
         file.places = places;
         file.trailer = stream.dictionary.clone();
-        file.open()?;
+        file.open(password)?;
         for number in of_objects {
             for (index, own) in file.in_stream(number)?.into_iter().map(|(own, _)| own).enumerate() {
                 file.places.insert(own, Some(Place::In(number, index)));
@@ -141,11 +146,18 @@ impl File {
         Ok(file)
     }
 
-    /// Get the key of a file that is encrypted. Its own dictionary is the only one whose strings are open.
-    fn open(&mut self) -> Result<()> {
-        if let Some(encrypt) = self.trailer.get("Encrypt") {
-            let own = self.resolve(encrypt)?;
-            self.key = Some(Key::of(own.dictionary().context("no dictionary behind `Encrypt`")?)?);
+    /// Get the key of a file that is encrypted.
+    fn open(&mut self, password: &[u8]) -> Result<()> {
+        if let Some(encryption) = self.trailer.get("Encrypt") {
+            // The first identifier and what is in the encryption dictionary are as they are (7.6.2).
+            let number = if let Object::Reference(number) = encryption { Some(*number) } else { None };
+            let entries = self.resolve(encryption)?;
+            let entries = entries.dictionary().context("`Encrypt` is no dictionary")?;
+            let identifier = self.get(&self.trailer, "ID")?;
+            let identifier =
+                identifier.as_ref().and_then(Object::array).and_then(|all| all.first()?.string());
+            let key = Key::of(entries, identifier.unwrap_or_default(), password)?;
+            self.key = Some((key, number));
         }
         Ok(())
     }
@@ -200,21 +212,29 @@ impl File {
         Ok(stream.dictionary)
     }
 
-    /// `12 0 obj … endobj`, with its number.
+    /// `12 0 obj … endobj`, with its number. Its strings are as they are without encryption, but for those that say how the file is encrypted.
     fn object_at(&self, at: usize) -> Result<(u32, Object)> {
         let mut reader = Reader::new(&self.bytes, at);
         let number = reader.next()?.and_then(|n| n.integer()).context("no number of an object")?;
-        reader.next()?;
+        let number = u32::try_from(number)?;
+        let generation = reader.next()?.and_then(|n| n.integer()).and_then(|n| u16::try_from(n).ok());
         ensure!(reader.eat("obj"), "no object at {at}");
         let object = reader.next()?.context("nothing in the object")?;
-        let Object::Dictionary(dictionary) = object else { return Ok((u32::try_from(number)?, object)) };
+        let object = match &self.key {
+            Some((key, own)) if *own != Some(number) => {
+                key.plain_object(object, number, generation.unwrap_or(0))
+            }
+            _ => object,
+        };
+        let Object::Dictionary(dictionary) = object else { return Ok((number, object)) };
         if !reader.eat("stream") {
-            return Ok((u32::try_from(number)?, Object::Dictionary(dictionary)));
+            return Ok((number, Object::Dictionary(dictionary)));
         }
         // An end of a line is behind it: both signs, or only the second.
         reader.at += usize::from(reader.peek() == Some(b'\r'));
         reader.at += usize::from(reader.peek() == Some(b'\n'));
-        Ok((u32::try_from(number)?, Object::Stream(Stream { dictionary, at: reader.at })))
+        let of = (number, generation.unwrap_or(0));
+        Ok((number, Object::Stream(Stream { dictionary, at: reader.at, of })))
     }
 
     /// The numbers of all objects, from the least on.
@@ -230,10 +250,7 @@ impl File {
                 let (own, object) =
                     self.object_at(at).with_context(|| format!("the object {number}, at {at}"))?;
                 ensure!(own == number, "the object {own} is where {number} should be");
-                Ok(match &self.key {
-                    Some(key) => key.open_all(object),
-                    None => object,
-                })
+                Ok(object)
             }
             Some(Place::In(stream, index)) => {
                 let objects = self.objects_in(stream).with_context(|| format!("the objects in {stream}"))?;
@@ -333,8 +350,10 @@ impl File {
         let filters = list(self.get(&stream.dictionary, "Filter")?)?;
         let parameters = list(self.get(&stream.dictionary, "DecodeParms")?)?;
         let mut data = self.bytes[stream.at..end].to_vec();
-        if let Some(key) = &self.key {
-            data = key.open(&data);
+        // A stream of cross references is never encrypted (7.5.8.2), and it is read before the key is there.
+        let is_of_places = stream.dictionary.get("Type").and_then(Object::name) == Some("XRef");
+        if let Some((key, _)) = self.key.as_ref().filter(|_| !is_of_places) {
+            data = key.plain(&data, stream.of.0, stream.of.1);
         }
         let names =
             filters.iter().map(|filter| Ok(filter.name().context("a filter without a name")?.to_string()));

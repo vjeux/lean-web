@@ -402,7 +402,8 @@ impl Marked<'_> {
     /// The units of the parts of a unit. What has no words, as a correction, stays one.
     fn parts(&self, says: &Says, cited: &str, said: &Said, numbers: &Numbers) -> Vec<Said> {
         let whole = Name::of(&said.unit.unit, None);
-        let of = |unit: Unit| Said { unit, section: said.section.clone(), ..Said::default() };
+        let of =
+            |unit: Unit| Said { unit, section: said.section.clone(), by: said.by.clone(), ..Said::default() };
         let parts = by_comments(says, cited, said);
         if parts.is_empty() {
             let mut unit = said.unit.clone();

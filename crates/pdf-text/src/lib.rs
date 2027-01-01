@@ -8,6 +8,7 @@ mod corrections;
 mod crypt;
 pub mod document;
 pub mod edits;
+mod encryption;
 mod file;
 mod filter;
 pub mod font;
@@ -145,10 +146,15 @@ fn parts(name: &str, directory: &Path) -> Result<Vec<(Text, PathBuf)>> {
         return Ok(vec![(text, in_archives(name, directory)?)]);
     }
     files.sort();
+    // Where the text has several with numbers of their own, as Adobe's notes #5176 and #5177, these stand in front of the names of its units.
+    let has_numbers = files.len() > 1;
     let of = |path: PathBuf| {
         let stem = path.file_stem().unwrap_or_default().to_string_lossy().into_owned();
         let (cited, part) = match stem.as_str() {
             "addendum" => (format!("{name}-add"), "Addendum, ".to_string()),
+            _ if has_numbers && stem.bytes().all(|byte| byte.is_ascii_digit()) => {
+                (format!("{name}-{stem}"), format!("{stem}, "))
+            }
             _ => match (stem.strip_prefix("part"), stem.strip_prefix(&format!("{name}-"))) {
                 (Some(number), _) => (format!("{name}-{number}"), format!("Part {number}, ")),
                 (_, Some(version)) => (stem.clone(), format!("Version {version}, ")),

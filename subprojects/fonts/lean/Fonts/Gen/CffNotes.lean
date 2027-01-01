@@ -151,6 +151,69 @@ def privateDefaults : List (Nat × Array Rat) := [
   (PrivateDict.defaultWidthX, #[0]),
   (PrivateDict.nominalWidthX, #[0])]
 
+/-- The types of what stands before an operator of a DICT (#5176, 4, Table 6). -/
+inductive Operand where
+  | number | boolean | sid | array | delta
+deriving Repr, DecidableEq
+
+/-- What the operators of a Top DICT have before them (#5176, Tables 9 and 10). -/
+def topOperands : List (Nat × List Operand) := [
+  (TopDict.version, [.sid]),
+  (TopDict.Notice, [.sid]),
+  (TopDict.Copyright, [.sid]),
+  (TopDict.FullName, [.sid]),
+  (TopDict.FamilyName, [.sid]),
+  (TopDict.Weight, [.sid]),
+  (TopDict.isFixedPitch, [.boolean]),
+  (TopDict.ItalicAngle, [.number]),
+  (TopDict.UnderlinePosition, [.number]),
+  (TopDict.UnderlineThickness, [.number]),
+  (TopDict.PaintType, [.number]),
+  (TopDict.CharstringType, [.number]),
+  (TopDict.FontMatrix, [.array]),
+  (TopDict.UniqueID, [.number]),
+  (TopDict.FontBBox, [.array]),
+  (TopDict.StrokeWidth, [.number]),
+  (TopDict.XUID, [.array]),
+  (TopDict.charset, [.number]),
+  (TopDict.Encoding, [.number]),
+  (TopDict.CharStrings, [.number]),
+  (TopDict.Private, [.number, .number]),
+  (TopDict.SyntheticBase, [.number]),
+  (TopDict.PostScript, [.sid]),
+  (TopDict.BaseFontName, [.sid]),
+  (TopDict.BaseFontBlend, [.delta]),
+  (TopDict.ROS, [.sid, .sid, .number]),
+  (TopDict.CIDFontVersion, [.number]),
+  (TopDict.CIDFontRevision, [.number]),
+  (TopDict.CIDFontType, [.number]),
+  (TopDict.CIDCount, [.number]),
+  (TopDict.UIDBase, [.number]),
+  (TopDict.FDArray, [.number]),
+  (TopDict.FDSelect, [.number]),
+  (TopDict.FontName, [.sid])]
+
+/-- What the operators of a Private DICT have before them (#5176, Table 23). -/
+def privateOperands : List (Nat × List Operand) := [
+  (PrivateDict.BlueValues, [.delta]),
+  (PrivateDict.OtherBlues, [.delta]),
+  (PrivateDict.FamilyBlues, [.delta]),
+  (PrivateDict.FamilyOtherBlues, [.delta]),
+  (PrivateDict.BlueScale, [.number]),
+  (PrivateDict.BlueShift, [.number]),
+  (PrivateDict.BlueFuzz, [.number]),
+  (PrivateDict.StdHW, [.number]),
+  (PrivateDict.StdVW, [.number]),
+  (PrivateDict.StemSnapH, [.delta]),
+  (PrivateDict.StemSnapV, [.delta]),
+  (PrivateDict.ForceBold, [.boolean]),
+  (PrivateDict.LanguageGroup, [.number]),
+  (PrivateDict.ExpansionFactor, [.number]),
+  (PrivateDict.initialRandomSeed, [.number]),
+  (PrivateDict.Subrs, [.number]),
+  (PrivateDict.defaultWidthX, [.number]),
+  (PrivateDict.nominalWidthX, [.number])]
+
 /-- The operators of a charstring in `CFF ` (#5177, Appendix A, and `dotsection` of Appendix C). -/
 table_of CharString in "#5177" "Appendix A" where
   /-- `⊢ y dy {dya dyb}* → ⊢`. -/

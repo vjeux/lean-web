@@ -106,6 +106,22 @@ pub fn module(cff: &Tables, type_2: &Tables) -> Result<String> {
         &[of("Table 23 Private DICT Operators")],
         &mut out,
     )?;
+    out.push_str(
+        "\n/-- The types of what stands before an operator of a DICT (#5176, 4, Table 6). -/\n\
+         inductive Operand where\n  | number | boolean | sid | array | delta\nderiving Repr, DecidableEq\n",
+    );
+    write_operands(
+        "What the operators of a Top DICT have before them (#5176, Tables 9 and 10).",
+        "topOperands",
+        &["Table 9 Top DICT Operator Entries", "Table 10 CIDFont Operator Extensions"].map(of),
+        &mut out,
+    )?;
+    write_operands(
+        "What the operators of a Private DICT have before them (#5176, Table 23).",
+        "privateOperands",
+        &[of("Table 23 Private DICT Operators")],
+        &mut out,
+    )?;
     write_operators(
         "The operators of a charstring in `CFF ` (#5177, Appendix A, and `dotsection` of Appendix C).",
         "CharString in \"#5177\" \"Appendix A\"",
@@ -307,6 +323,32 @@ fn write_defaults(
     Ok(())
 }
 
+/// The operands of each operator of a DICT, by their types: `number number` are two.
+fn write_operands(
+    says: &str,
+    name: &str,
+    tables: &[Result<&Vec<Vec<String>>>],
+    out: &mut String,
+) -> Result<()> {
+    let _ = writeln!(out, "\n/-- {says} -/\ndef {name} : List (Nat × List Operand) := [");
+    let mut rows = Vec::new();
+    for table in tables {
+        let table = table.as_ref().map_err(|why| anyhow::anyhow!("{why:#}"))?;
+        for row in *table {
+            let [_, operator, operands, _] = &row[..] else { bail!("`{}`", row.join(" | ")) };
+            let own = operands.split(' ').map(|operand| match operand {
+                "number" | "boolean" | "array" | "delta" => Ok(format!(".{operand}")),
+                "SID" => Ok(".sid".to_string()),
+                _ => bail!("`{operand}` of {operator} is no type of an operand"),
+            });
+            let of = if name.starts_with("top") { "TopDict" } else { "PrivateDict" };
+            rows.push(format!("  ({of}.{operator}, [{}])", own.collect::<Result<Vec<_>>>()?.join(", ")));
+        }
+    }
+    let _ = writeln!(out, "{}]", rows.join(",\n"));
+    Ok(())
+}
+
 /// What the library calls the limits of the interpreter.
 const LIMITS: [(&str, &str); 6] = [
     ("Argument stack", "stack"),
@@ -397,6 +439,9 @@ mod tests {
             "  /-- `⊢ dx1 {dya dxb}* → ⊢` or `⊢ {dxa dyb}+ → ⊢`. -/\n  hlineto := 6\n",
             "  /-- `val i → –`. -/\n  put := 0x0C14\n",
             "  stack \"Argument stack\" := 48\n",
+            "  (TopDict.ROS, [.sid, .sid, .number]),\n",
+            "  (TopDict.isFixedPitch, [.boolean]),\n",
+            "  (PrivateDict.BlueValues, [.delta]),\n",
         ] {
             assert_eq!(module.matches(line).count(), 1, "{line}");
         }
@@ -422,6 +467,7 @@ mod tests {
             (CFF, "  4 | Weight | SID", "  4 | Wait | SID"),
             (CFF, "  17 | 11 | CharStrings", "  17 | 12 | CharStrings"),
             (CFF, "  12 24 | 0c 18 | -Reserved-\n", ""),
+            (CFF, "  6 | BlueValues | delta", "  6 | BlueValues | deltas"),
             (CFF, "  12 39–12 255 | 0c 27–0c ff | -Reserved-", "  12 39–12 254 | 0c 27–0c fe | -Reserved-"),
             (CFF, "\n  164 | twosuperior", "\n  165 | twosuperior"),
             (CFF, "  56 | 25 | eight", "  56 | 26 | eight"),

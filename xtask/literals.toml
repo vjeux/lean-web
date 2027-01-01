@@ -245,6 +245,7 @@
 "08b380ccfd2686b84466208a6327a9d7771a03df5fef3484724a51ea6174f4cd1e9aad0c339f7a993de2ecb2e537b5dcbfc2a07ea8528312b4f5a316f645ebfc396c0e0698f0ffabf214e3b1ee605510d346c8959b927f9164976d13a5d0c3a489feb6f840c92dd10593cfd271a253e1091f0fe773253a351831c53878ac3015d6816f0b32bbc4223c6747902fcb4d50e88cdefacea6f78bf9dd486a1bc77536db8776284f29fb2e5dd45ce9941c793f7b9e693b1d2a8f17006bb05768b79cc1bd5abc41be11c607baa1017c4e7daa85aeda439d4b6559d93e218de419235be604020d4956a7ed54f32cb942826e968ed8587024e088ca4c5e62afd5" = "`skcms_252_random_bytes`, by which Skia tells color spaces apart, in `modules/skcms/skcms.cc`"
 "3fc2492492492492" = "the Number nearest to 1/7, by its bits"
 "0102040810204080" = "FIPS 204, algorithm 42: how far apart the numbers are that each layer of NTT⁻¹ joins, twice as far as in the one before it"
+"28bf4e5e4e758a4164004e56fffa01082e2e00b6d0683e802f0ca9fe6453697a" = "ISO 32000-2, 7.6.4.3.2, step a: the 32 bytes that a password goes on with, which are all of one that is empty"
 "0102010203010304010405010506010607" = "ISO 32000-2, Figure 40: the triangles of its second mesh, by the numbers of their vertices, as `edge_flags_of_figure` makes them of its flags"
 "0202020202020202000102030405060708" = "the tags on OpenType's page about `MVAR`: the 2 of eight fields of `OS/2`, and the numbers of `gaspRange` from 0 on"
 "01010101020101020101010101020201" = "H.264, §8.6.1.1, Equation 8-415: the numbers of the 4x4 forward transform without their signs, which the page has apart from them; any integer transform of this size has the same ones and twos"

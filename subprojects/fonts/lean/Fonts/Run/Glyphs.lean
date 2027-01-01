@@ -1,7 +1,7 @@
 import Fonts.Characters
 import Fonts.Glyph
 import Fonts.Names
-import Fonts.Run.Metrics
+import Fonts.Run.Bare
 import Fonts.Table.Merg
 
 /-!
@@ -14,7 +14,7 @@ and its language. A second number is a variation selector behind a character.
 
 `{"glyphs": [68, 79], "of": "<path>", "axes": [["wght", 650, 1]], "size": [20, 1]}`: for each glyph its name, its advance and its outline at a place on the axes, exact and in units of the font, or why
 it has none; with a size its path, too, in pixels and y downwards. Each number is a fraction of two. `"rounding": "FreeType"` or `"skrifa"` asks for the numbers
-that these engines have (`Fonts.Rounding`). `place` in the answer is where the instance is, each axis in 1/16384.
+that these engines have (`Fonts.Rounding`), and `"curved": true` for the flexes of `CFF ` as two curves at every size. `place` in the answer is where the instance is, each axis in 1/16384.
 -/
 
 namespace Fonts.Run
@@ -83,10 +83,6 @@ private def segmentJson : Raster.Segment → Json
   | .line p => .arr [pointJson p]
   | .quad c p => .arr [pointJson c, pointJson p]
   | .cubic c₁ c₂ p => .arr [pointJson c₁, pointJson c₂, pointJson p]
-
-private def paintingJson : Cff.Table.Painting → Json
-  | .filled => .str "filled"
-  | .stroked width => .arr [.str "stroked", fraction width]
 
 /-- The advance of a glyph at an instance: that of `hmtx` with what `HVAR` adds to it, or in a font with TrueType outlines and no `HVAR` the way between its phantom points, which vary with the
 outline (`hvar#:1`). A font without `hmtx` has none. Engines have whole units. Below 0 skrifa has 0, and FreeType with `HVAR` a number that is 65,536 more. -/

@@ -144,7 +144,14 @@ impl Document {
         document.missing = headings.missing;
         document.passed_over =
             headings.passed_over.iter().map(|at| (lines[*at].page, lines[*at].line.text())).collect();
-        for (number, title) in contents(&lines) {
+        // Rows of a table have numbers in front and at their end, too. The table of contents ends before the first clause, but in some files the headings on its own
+        // pages are found: then its entries are behind one.
+        let first = headings
+            .found
+            .iter()
+            .find(|heading| heading.number.is_some())
+            .map(|heading| lines[heading.at].page);
+        for (number, title) in contents(&lines, first.unwrap_or(usize::MAX)) {
             if !headings.found.iter().any(|heading| heading.number.as_ref() == Some(&number)) {
                 document.missing.push(format!("{number} {title}"));
             }
@@ -413,13 +420,58 @@ fn without_edges(mut pages: Vec<Vec<Line>>, marked: &[Vec<Line>]) -> (Vec<Vec<Li
                 && (has_name
                     || cells.iter().all(|cell| is_page(cell) && (line.is_artifact || is_often(cell))))
     };
+    // The numbers of the pages go on with the pages, all at one height. So a line there that has the number that its page has to have is no line of the text, whatever
+    // title of a section stands beside it: `4 Charstring Operators   15`.
+    let number_of = |cell: &str| cell.parse::<i64>().ok().filter(|_| cell.len() < 5);
+    let mut shifts: BTreeMap<(i64, i64), usize> = BTreeMap::new();
+    for (i, lines) in pages.iter().enumerate() {
+        let edges = [lines.first(), lines.last()].into_iter().flatten();
+        let own = edges.flat_map(|line| line.cells.iter().map(|cell| (height(line), number_of(&cell.text))));
+        let own: BTreeSet<(i64, i64)> =
+            own.filter_map(|(height, number)| Some((number? - i as i64, height))).collect();
+        own.into_iter().for_each(|one| *shifts.entry(one).or_default() += 1);
+    }
+    let of_pages = shifts.into_iter().max_by_key(|(_, count)| *count);
+    let of_pages = of_pages.filter(|(_, count)| !has_marks && *count >= (pages.len() / 3).max(3));
+    let has_its_number = |line: &Line, page: usize| {
+        of_pages.is_some_and(|((shift, at), _)| {
+            (height(line) - at).abs() < 2
+                && line.cells.iter().any(|cell| number_of(&cell.text) == Some(shift + page as i64))
+        })
+    };
+    // A line at one height on many pages that says the same on several of them, `4.9   Patterns` on twenty and `CHAPTER 4   Graphics` on seventy, stands above the text or
+    // below it. The first line of a text has one height too, and never the same words. The letters of a formula, such as the `p` below a line, can be the same: they are
+    // no words.
+    let mut at_heights: BTreeMap<i64, BTreeMap<String, usize>> = BTreeMap::new();
+    let words_of =
+        |line: &Line| line.cells.iter().map(|cell| plain(&cell.text)).collect::<Vec<_>>().join(" ");
+    let has_a_word =
+        |words: &str| words.split(|c: char| !c.is_alphabetic()).any(|word| word.chars().count() > 3);
+    for lines in &pages {
+        let at_an_edge = lines.iter().enumerate().filter(|(i, _)| *i < EDGE || i + EDGE >= lines.len());
+        let own: BTreeSet<(i64, String)> =
+            at_an_edge.map(|(_, line)| (height(line), words_of(line))).collect();
+        for (at, words) in own {
+            *at_heights.entry(at).or_default().entry(words).or_default() += 1;
+        }
+    }
+    let is_running = |words: &BTreeMap<String, usize>| {
+        let are_headers = |(words, count): &(&String, &usize)| **count > 1 && has_a_word(words);
+        let (all, again): (usize, usize) =
+            (words.values().sum(), words.iter().filter(are_headers).map(|(_, count)| count).sum());
+        !has_marks && all >= (pages.len() / 3).max(8) && 3 * again > 2 * all
+    };
+    let of_headers: Vec<i64> =
+        at_heights.iter().filter(|(_, words)| is_running(words)).map(|(at, _)| *at).collect();
     let mut taken = Vec::new();
     for (i, lines) in pages.iter_mut().enumerate() {
+        let is_one =
+            |line: &Line| is_edge(line) || has_its_number(line, i) || of_headers.contains(&height(line));
         for _ in 0..EDGE {
-            if lines.first().is_some_and(is_edge) {
+            if lines.first().is_some_and(is_one) {
                 taken.push(Placed { line: lines.remove(0), page: i + 1 });
             }
-            if lines.last().is_some_and(is_edge) {
+            if lines.last().is_some_and(is_one) {
                 taken.extend(lines.pop().map(|line| Placed { line, page: i + 1 }));
             }
         }
@@ -486,10 +538,13 @@ fn is_of_contents(line: &Line) -> bool {
 }
 
 /// The table of contents that a text has of itself: its entries with a number, whose title is up to the dots, or to the number of the
-/// page. Lists of tables and of figures, which come behind it, have numbers that begin again.
-fn contents(lines: &[Placed]) -> Vec<(Number, String)> {
+/// page. Lists of tables and of figures, which come behind it, have numbers that begin again. `last` is the page of the first clause.
+fn contents(lines: &[Placed], last: usize) -> Vec<(Number, String)> {
+    const OTHERS: [&str; 4] = ["figures", "tables", "list of figures", "list of tables"];
     let mut found: Vec<(Number, String)> = Vec::new();
-    let front = lines.iter().take_while(|placed| placed.page < 30);
+    let is_of_others = |placed: &Placed| OTHERS.contains(&placed.line.text().trim().to_lowercase().as_str());
+    let front =
+        lines.iter().take_while(|placed| placed.page < 30 && placed.page <= last && !is_of_others(placed));
     for placed in front.filter(|placed| is_of_contents(&placed.line)) {
         let text = heading(&placed.line, f64::MAX);
         let end = ["....", ". . . ."].iter().filter_map(|dots| text.find(dots)).min();
@@ -555,12 +610,15 @@ fn headings(lines: &[Placed], outline: &[Entry]) -> Headings {
             // `A` is a word as well, and `11:` the step of an algorithm.
             let is_word = own.chars().all(|c| c.is_ascii_uppercase()) && !line.is_bold;
             let is_step = line.text().trim_start().starts_with(&format!("{own}:"));
+            // A line can begin with the end of a reference: `… as described in section` / `2.3) in the array`.
+            let is_an_end = line.text().trim_start().starts_with(&format!("{own})"));
             // `4 of Rec. ITU-T X.501` goes on with a sentence.
             let goes_on = !own.contains('.') && title.starts_with(char::is_lowercase);
             let is_heading = (line.is_bold || line.is_italic || line.size > body + 1.0) && !defines(line);
             let title = if is_heading { title } else { String::new() };
             let lines = usize::from(is_heading);
-            (is_marked && !is_word && !is_step && !goes_on).then_some(Candidate { at, lines, number, title })
+            let is_one = is_marked && !is_word && !is_step && !is_an_end && !goes_on;
+            is_one.then_some(Candidate { at, lines, number, title })
         })
         .collect();
     let mut found: Vec<Heading> = Vec::new();
@@ -1320,6 +1378,71 @@ mod tests {
         ];
         let expected = ["1 Scope: First.", "2 Terms: Second. | Third. | Of the keys and more | Fourth."];
         assert_eq!(shown(&read(&pages, &[])), expected);
+    }
+
+    /// spec 004 FR25: a page can have the number of its section or chapter above the text and its own beside it, as Adobe's manuals do. That is told by its place: one
+    /// height on most pages, and the same words on several of them, or the number that the page has to have.
+    #[test]
+    fn headers_with_numbers_of_sections() {
+        let texts = ["One.", "Two.", "Three.", "Four.", "Five.", "Six.", "Seven.", "Eight.", "Nine."];
+        let bodies = texts.map(|text| format!("({text})"));
+        let chapter = |i: usize| if i % 2 == 0 { "(CHAPTER 1)" } else { "(1.1   Keys)" };
+        let numbers: Vec<String> = (0..texts.len()).map(|i| format!("(1 Keys {})", i + 7)).collect();
+        for has_chapters in [true, false] {
+            let pages: Vec<Vec<(&str, f64, f64, &str)>> = (0..texts.len())
+                .map(|i| {
+                    let mut page = if has_chapters {
+                        vec![(chapter(i), 60.0, 780.0, "F2")]
+                    } else {
+                        vec![("(1 Keys)", 60.0, 20.0, "F2"), (&numbers[i][8..], 300.0, 20.0, "F2")]
+                    };
+                    if i == 0 {
+                        page.push(("(1   Keys)", 60.0, 700.0, "F2"));
+                    }
+                    page.push((bodies[i].as_str(), 60.0, 680.0, "F1"));
+                    page
+                })
+                .collect();
+            let numbers: Vec<String> = numbers.iter().map(|number| format!("({}", &number[8..])).collect();
+            let pages: Vec<Vec<(&str, f64, f64, &str)>> = pages
+                .into_iter()
+                .enumerate()
+                .map(|(i, page)| {
+                    let own = |(text, x, y, font)| {
+                        if x == 300.0 { (numbers[i].as_str(), x, y, font) } else { (text, x, y, font) }
+                    };
+                    page.into_iter().map(own).collect()
+                })
+                .collect();
+            let pages: Vec<&[(&str, f64, f64, &str)]> = pages.iter().map(Vec::as_slice).collect();
+            let document = read(&pages, &[]);
+            assert_eq!(shown(&document), [format!("1 Keys: {}", texts.join(" | "))], "{has_chapters}");
+            assert_eq!(document.passed_over, []);
+        }
+    }
+
+    /// spec 004 FR25: rows of tables with numbers at both ends are no table of contents, wherever they stand, and a line that begins with the end of a reference, `2.3) in
+    /// the array`, is no heading.
+    #[test]
+    fn what_only_looks_like_a_heading() {
+        let front: &[(&str, f64, f64, &str)] = &[
+            ("(1   Keys)", 60.0, 700.0, "F2"),
+            ("(4)", 300.0, 700.0, "F2"),
+            ("(Tables)", 60.0, 660.0, "F2"),
+            ("(1.5   Sizes)", 60.0, 640.0, "F1"),
+            ("(9)", 300.0, 640.0, "F1"),
+        ];
+        let page: &[(&str, f64, f64, &str)] = &[
+            ("(1   Keys)", 60.0, 700.0, "F2"),
+            ("(Each is one of those that are described in section)", 60.0, 680.0, "F1"),
+            ("(1.1\\) in the array.)", 60.0, 668.0, "F2"),
+            ("(2   operators   sizes 13 to)", 60.0, 640.0, "F1"),
+            ("(18)", 300.0, 640.0, "F1"),
+        ];
+        let document = read(&[front, page, page], &[]);
+        assert_eq!(document.missing, Vec::<String>::new());
+        assert_eq!(document.sections[0].name, "1");
+        assert!(document.sections.iter().all(|section| section.name != "1.1"));
     }
 
     /// spec 004 FR25: the line that names an algorithm, and sentences that are about one.

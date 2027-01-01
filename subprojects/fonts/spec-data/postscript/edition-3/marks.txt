@@ -1,0 +1,598 @@
+# What makes true here what this text says, and what of it needs nothing: a unit, or a part of it by its place there (`5.3/2`), with its mark
+# (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
+4.3.3/1 reader
+  This section presents a brief introduction to the representation and
+4.3.3/2 reader
+  Some knowledge of this topic will make the descriptions of the coordinate
+4.3.3/3 reader
+  It is not essential to understand the details of matrix arithmetic on
+4.3.3/4 Fonts.Cff.FontMatrix.apply
+  A two-dimensional transformation is described mathematically by a 3-by-3
+4.3.3/5 Fonts.Cff.FontMatrix.apply
+  a b 0 c d 0 t_x t_y 1
+4.3.3/6 Fonts.Cff.FontMatrix.apply
+  In the PostScript language, this matrix is represented as a six-element
+4.3.3/7 head
+  [a b c d tx ty]
+4.3.3/8 Fonts.Cff.FontMatrix.ofNumbers
+  omitting the matrix elements in the third column, which always have
+4.3.3/9 Fonts.Cff.FontMatrix.apply
+  This matrix transforms a coordinate pair (x, y) into another coordinate
+4.3.3/10 Fonts.Cff.FontMatrix.apply
+  x′ = ax + cy + t_x
+4.3.3/11 Fonts.Cff.FontMatrix.apply
+  y′ = bx + dy + t_y
+4.3.3/12 reader
+  The common transformations are easily described in this matrix notation.
+4.3.3/13 Fonts.Cff.FontMatrix.apply, Fonts.Cff.Test.common_matrices
+  Translation by a specified displacement (t_x, t_y) is described by the
+4.3.3/14 Fonts.Cff.FontMatrix.apply, Fonts.Cff.Test.common_matrices
+  1 0 0 0 1 0 t_x t_y 1
+4.3.3/15 Fonts.Cff.FontMatrix.apply, Fonts.Cff.Test.common_matrices
+  Scaling by the factor s_x in the horizontal dimension and s_y in the
+4.3.3/16 Fonts.Cff.FontMatrix.apply, Fonts.Cff.Test.common_matrices
+  s_x 0 0
+4.3.3/17 Fonts.Cff.FontMatrix.apply, Fonts.Cff.Test.common_matrices
+  0 s_y 0
+4.3.3/18 Fonts.Cff.FontMatrix.apply, Fonts.Cff.Test.common_matrices
+  0 0 1
+4.3.3/19 Fonts.Cff.FontMatrix.apply, Fonts.Cff.Test.common_matrices
+  Rotation counterclockwise about the origin by an angle θ is described by
+4.3.3/20 Fonts.Cff.FontMatrix.apply, Fonts.Cff.Test.common_matrices
+  cosθ sinθ 0 –sinθ cosθ 0
+4.3.3/21 Fonts.Cff.FontMatrix.apply, Fonts.Cff.Test.common_matrices
+  0 0 1
+4.3.3/22 reader
+  Figure 4.2 illustrates the effects of these common transformations.
+4.3.3/23 reader
+  s_y t_y
+4.3.3/24 reader
+  t_x s_x
+4.3.3/25 reader
+  Translation Scaling Rotation
+4.3.3/26 reader
+  FIGURE 4.2 Effects of coordinate transformations
+4.3.3/27 Fonts.Cff.FontMatrix.after
+  A PostScript program can describe any desired transformation as a
+4.3.3/28 Fonts.Cff.FontMatrix.after
+  An important property of the matrix notation is that a program can
+4.3.3/29 Fonts.Cff.FontMatrix.after
+  That is, transforming any pair of coordinates by the single concatenated
+4.3.3/30 Fonts.Cff.FontMatrix.after
+  Any linear transformation from user space to device space can be
+4.3.3/31 Fonts.Cff.FontMatrix.after
+  Note: Concatenation is performed by matrix multiplication.
+4.3.3/32 Fonts.Cff.FontMatrix.after
+  The order in which transformations are concatenated is significant
+4.3.3/33 reader
+  The requirement that matrices conform during multiplication is what leads
+4.3.3/34 reader
+  Otherwise, 2-by-3 matrices would suffice to describe transformations.
+4.3.3/35 Fonts.Cff.FontMatrix.after
+  The operators translate, scale, and rotate each concatenate the CTM with
+4.3.3/36 Fonts.Cff.FontMatrix.after
+  This matrix is then established as the new CTM:
+4.3.3/37 Fonts.Cff.FontMatrix.after
+  newCTM = transformation × originalCTM
+4.3.3/38 reader
+  It is sometimes necessary to perform the inverse of a
+4.3.3/39 reader
+  PostScript programs explicitly do this only occasionally, but it occurs
+4.3.3/40 reader
+  Not all transformations are invertible in the way just described.
+4.3.3/41 reader
+  For example, if a matrix contains a, b, c, and d elements that are all 0,
+4.3.3/42 reader
+  Such noninvertible transformations are not very useful and generally
+4.3.3/43 reader
+  A noninvertible CTM can sometimes cause an undefinedresult error to occur
+4.5.2/1 Fonts.Font.path
+  The fill operator uses the current color or pattern to paint the entire
+4.5.2/2 Fonts.Font.path
+  If the path consists of several disconnected subpaths,
+4.5.2/3 Fonts.Font.path
+  fill paints the insides of all subpaths, considered together.
+4.5.2/4 Fonts.Font.path
+  Any subpaths that are
+4.5.2/5 Fonts.Font.path
+  open are implicitly closed before being filled.
+4.5.2/6 reader
+  For a simple path, it is intuitively clear what region lies inside.
+4.5.2/7 reader
+  However, for a more complex path—for example, a path that intersects
+4.5.2/8 reader
+  The path machinery uses one of two rules for determining which points lie
+4.5.2/9 Fonts.Font.path
+  The nonzero winding number rule is more versatile than the even-odd rule
+4.5.2/10 reader
+  Similarly, the clip operator uses this rule to determine the inside of
+4.5.2/11 reader
+  The even-odd rule is occasionally useful for special effects or for
+4.5.2/12 reader
+  The eofill and eoclip operators invoke this rule.
+Nonzero_Winding_Number_Rule/1 Raster.winding, Raster.inside
+  The nonzero winding number rule determines whether a given point is
+Nonzero_Winding_Number_Rule/2 Raster.winding, Raster.inside
+  Starting with a count of 0, the rule adds 1 each time a path segment
+Nonzero_Winding_Number_Rule/3 Raster.winding, Raster.inside
+  After counting all the crossings, if the result is 0 then the point is
+Nonzero_Winding_Number_Rule/4 reader
+  Note: The method just described does not specify what to do if a path
+Nonzero_Winding_Number_Rule/5 reader
+  Since the direction of the ray is arbitrary, the rule simply chooses a
+Nonzero_Winding_Number_Rule/6 reader
+  For simple convex paths, the nonzero winding number rule defines the
+Nonzero_Winding_Number_Rule/7 reader
+  The more interesting cases are those involving complex or
+Nonzero_Winding_Number_Rule/8 reader
+  For a path consisting of a five-pointed star, drawn with five connected
+Nonzero_Winding_Number_Rule/9 reader
+  For a path composed of two concentric circles, the areas enclosed by both
+Nonzero_Winding_Number_Rule/10 reader
+  If the circles are drawn in opposite directions, only the “doughnut”
+Nonzero_Winding_Number_Rule/11 reader
+  FIGURE 4.3 Nonzero winding number rule
+5.2.1/1 reader
+  Table 5.2 lists the entries that have defined meanings in the font
+5.2.1/2 reader
+  Table 5.3 lists additional entries that are meaningful in all base fonts
+5.2.1/3 reader
+  On top of that, Table 5.4 lists additional entries that are meaningful in
+5.2.1/4 reader
+  Entries specific to other types of fonts (and to CIDFonts and CMaps) are
+5.2.1/5 out it asks something of tools that check or write documents, or of user agents that are no browser
+  Any font dictionary can have additional entries containing information
+5.2.1/6 head
+  TABLE 5.2 Entries common to all font dictionaries
+5.2.1/7 head
+  KEY TYPE VALUE
+5.2.1/8 reader
+  FontType integer (Required) The font type; see Table 5.1. Indicates where
+5.2.1/9 Fonts.Cff.Table.matrix?
+  FontMatrix array (Required) An array that transforms the glyph coordinate
+5.2.1/10 Fonts.Cff.Table.matrix?
+  For example, Type 1 font programs from Adobe are usually defined in terms
+5.2.1/11 Fonts.Cff.FontMatrix.after
+  When a font is derived by the scalefont or makefont operator, the new
+5.2.1/12 reader
+  FontName name (Optional) The name of the font.
+5.2.1/13 reader
+  This entry is for information only; it is not used by the PostScript
+5.2.1/14 reader
+  Ordinarily, it is the same as the key passed to definefont, but it need
+5.2.1/15 reader
+  FontInfo dictionary (Optional) A dictionary containing font information
+5.2.1/16 out it asks something of tools that check or write documents, or of user agents that are no browser
+  LanguageLevel integer (Optional) The minimum LanguageLevel required for
+5.2.1/17 out it asks something of tools that check or write documents, or of user agents that are no browser
+  For example, any font that uses LanguageLevel 2 features for rendering
+5.2.1/18 out it asks something of tools that check or write documents, or of user agents that are no browser
+  On the other hand, the presence of higher-LanguageLevel information that
+5.2.1/19 out it asks something of tools that check or write documents, or of user agents that are no browser
+  For example, an XUID entry in the font dictionary—LanguageLevel 2
+5.2.1/20 out it asks something of tools that check or write documents, or of user agents that are no browser
+  Default value: 1.
+5.2.1/21 out it asks something of tools that check or write documents, or of user agents that are no browser
+  WMode integer (Optional; LanguageLevel 2) The writing mode, which
+5.2.1/22 out it asks something of tools that check or write documents, or of user agents that are no browser
+  Mode 0 specifies horizontal writing; mode 1 specifies vertical writing
+5.2.1/23 out it asks something of tools that check or write documents, or of user agents that are no browser
+  LanguageLevel 1 implementations lacking composite font extensions ignore
+5.2.1/24 out it asks something of tools that check or write documents, or of user agents that are no browser
+  Default value: 0.
+5.2.1/25 out it asks something of tools that check or write documents, or of user agents that are no browser
+  FID fontID (Inserted by definefont) A special object of type fontID that
+5.2.1/26 out it asks something of tools that check or write documents, or of user agents that are no browser
+  The definefont operator inserts this entry.
+5.2.1/27 out it asks something of tools that check or write documents, or of user agents that are no browser
+  In LanguageLevel 1, an FID entry must not previously exist in the
+5.2.1/28 head
+  TABLE 5.3 Additional entries common to all base fonts
+5.2.1/29 head
+  KEY TYPE VALUE
+5.2.1/30 Fonts.Cff.Table.encoding
+  Encoding array (Required) An array of character names to which character
+5.2.1/31 Fonts.Cff.Table.box?
+  FontBBox array (Required) An array of four numbers in the glyph
+5.2.1/32 Fonts.Cff.Table.box?
+  The font bounding box is the smallest rectangle enclosing the shape that
+5.2.1/33 reader
+  This information is used in making decisions about glyph caching and
+5.2.1/34 Fonts.Cff.Table.box?
+  If all four values are 0, the PostScript interpreter makes no assumptions
+5.2.1/35 Fonts.Rules.ofCff
+  If any value is nonzero, it is essential that the font bounding box be
+5.2.1/36 out it asks something of tools that check or write documents, or of user agents that are no browser
+  In many Type 1 fonts, the FontBBox array is executable, though there is
+5.2.1/37 out it asks something of tools that check or write documents, or of user agents that are no browser
+  Programs that access FontBBox should invoke an explicit get or load
+5.2.1/38 reader
+  UniqueID integer (Optional) An integer in the range 0 to 16,777,215
+5.2.1/39 reader
+  XUID array (Optional; LanguageLevel 2) An array of integers that uniquely
+5.2.1/40 head
+  TABLE 5.4 Additional entries specific to Type 1 fonts
+5.2.1/41 head
+  KEY TYPE VALUE
+5.2.1/42 Fonts.Cff.Table.painting
+  PaintType integer (Required) A code indicating how the glyphs of the font
+5.2.1/43 Fonts.Cff.Table.painting
+  0 Glyph outlines are filled. 2 Glyph outlines (designed to be filled) are
+5.2.1/44 out it asks something of tools that check or write documents, or of user agents that are no browser
+  To get a stroked-outline font, a program can copy the font dictionary,
+5.2.1/45 Fonts.Cff.Table.painting
+  Note that the previously documented PaintType values of 1 and 3 are not
+5.2.1/46 Fonts.Cff.Table.painting
+  StrokeWidth number (Optional) The stroke width (in units of the glyph
+5.2.1/47 out it asks something of tools that check or write documents, or of user agents that are no browser
+  This entry is not initially present in filled-outline fonts.
+5.2.1/48 out it asks something of tools that check or write documents, or of user agents that are no browser
+  It should be added (with a nonzero value) when a stroked font is created
+5.2.1/49 Fonts.Cff.Table.painting
+  Default value: 0.
+5.2.1/50 out it asks something of tools that check or write documents, or of user agents that are no browser
+  Metrics dictionary (Optional) A dictionary containing metric information
+5.2.1/51 out it asks something of tools that check or write documents, or of user agents that are no browser
+  This entry is not normally present in the original definition of a font.
+5.2.1/52 out it asks something of tools that check or write documents, or of user agents that are no browser
+  Adding a Metrics entry to a font overrides the metric information encoded
+5.2.1/53 out it asks something of tools that check or write documents, or of user agents that are no browser
+  See Sections 5.4, “Glyph Metric Information,” and 5.9.2, “Changing
+5.2.1/54 out it asks something of tools that check or write documents, or of user agents that are no browser
+  Metrics2 dictionary (Optional; LanguageLevel 2) Similar to Metrics, but
+5.2.1/55 out it asks something of tools that check or write documents, or of user agents that are no browser
+  CDevProc procedure (Optional; LanguageLevel 2) A procedure that
+5.2.1/56 out it asks something of tools that check or write documents, or of user agents that are no browser
+  LanguageLevel 1 implementations lacking composite font extensions ignore
+5.2.1/57 Fonts.Cff.glyphSteps
+  CharStrings dictionary (Required) A dictionary associating character
+5.2.1/58 out it asks something of tools that check or write documents, or of user agents that are no browser
+  Each entry’s value is ordinarily a string (called a charstring) that
+5.2.1/59 out it asks something of tools that check or write documents, or of user agents that are no browser
+  The value can also be a PostScript procedure; see Section 5.9.3,
+5.2.1/60 Fonts.Rules.ofCff
+  This dictionary must have an entry whose key is .notdef.
+5.2.1/61 Fonts.Cff.Table.readFont
+  Private dictionary (Required) A dictionary containing other internal
+5.2.1/62 out it asks something of tools that check or write documents, or of user agents that are no browser
+  WeightVector array (Required; multiple-master fonts only) An array
+5.2.1/63 out it asks something of tools that check or write documents, or of user agents that are no browser
+  The array contains one number per master design, each typically in the
+5.2.1/64 out it asks something of tools that check or write documents, or of user agents that are no browser
+  The values in the array are used for calculating the weighted
+5.2.1/65 out it asks something of tools that check or write documents, or of user agents that are no browser
+  Elements outside the allowed range may produce unexpected results.
+5.2.1/66 reader
+  Any font dictionary can contain a FontInfo entry whose value is a
+5.2.1/67 reader
+  This information is entirely for the benefit of PostScript programs using
+5.2.1/68 head
+  TABLE 5.5 Entries in a FontInfo dictionary
+5.2.1/69 head
+  KEY TYPE VALUE
+5.2.1/70 reader
+  FamilyName string A human-readable name for a group of fonts that are
+5.2.1/71 reader
+  All fonts that are members of such a group should have exactly the same
+5.2.1/72 reader
+  FullName string A unique, human-readable name for an individual font.
+5.2.1/73 reader
+  Notice string A trademark or copyright notice, if applicable.
+5.2.1/74 reader
+  Weight string A human-readable name for the weight, or “boldness,”
+5.2.1/75 reader
+  version string The version number of the font program.
+5.2.1/76 reader
+  ItalicAngle number The angle, in degrees counterclockwise from the
+5.2.1/77 reader
+  isFixedPitch boolean A flag indicating whether the font is a fixed-pitch
+5.2.1/78 reader
+  UnderlinePosition number The recommended distance from the baseline for
+5.2.1/79 reader
+  This number is the y coordinate (in the glyph coordinate system) of the
+5.2.1/80 reader
+  UnderlineThickness number The recommended stroke width for underlining,
+5.2.1/81 reader
+  The PostScript language does not specify any formal rules for the names
+5.2.1/82 reader
+  However, there are various conventions for organizing fonts that
+5.2.1/83 reader
+  • Some applications use FamilyName as part of a hierarchical
+5.2.1/84 reader
+  interface.
+5.2.1/85 reader
+  This divides a very large set of individual fonts into a smaller, more
+5.2.1/86 out it asks something of authors, and nothing of who reads what they make
+  The FamilyName parameter should be suitable for use in a font selection
+5.2.1/87 reader
+  • Typically, FullName begins with FamilyName and continues with various
+5.2.1/88 reader
+  descriptors separated by spaces—for example, Adobe Garamond Bold
+5.2.1/89 reader
+  In some designs, a numbering system replaces or augments verbal
+5.2.1/90 reader
+  • Weight is derived from the FullName parameter by dropping everything
+5.2.1/91 reader
+  FullName that does not explicitly relate to weight.
+5.2.1/92 reader
+  For example, the FullName
+5.2.1/93 reader
+  entry ITC Franklin Gothic Condensed Extra Bold Oblique reduces to a
+5.2.1/94 reader
+  • The font dictionary’s FontName parameter, which is also usually
+5.2.1/95 reader
+  key passed to definefont, is a condensation of FullName.
+5.2.1/96 reader
+  It is customary to remove spaces and to limit its length to fewer than 40
+5.2.1/97 reader
+  The resulting name should be unique.
+5.3/1 reader
+  Font definitions use a flexible encoding scheme by which character codes
+5.3/2 Fonts.Cff.Table.encoding
+  The association between character codes and glyph descriptions is not
+5.3/3 reader
+  A PostScript program can change a font’s encoding vector to match the
+5.3/4 reader
+  This section describes the character encoding scheme used with base
+5.3/5 reader
+  Composite fonts (Type 0) use a more complicated character mapping
+5.3/6 Fonts.Cff.Table.encoding
+  Note: Every base font must have an Encoding entry, which the PostScript
+5.3/7 out it asks something of tools that check or write documents, or of user agents that are no browser
+  A Type 3 font’s BuildChar procedure should use this entry in the
+5.3/8 Fonts.Cff.Table.charset, Fonts.Cff.Table.glyphNamed?
+  In a font dictionary, the descriptions of the individual glyphs are keyed
+5.3/9 reader
+  Character names are ordinary PostScript name objects.
+5.3/10 Fonts.Cff.Table.string
+  Descriptions of Latin alphabetic characters are normally associated with
+5.3/11 Fonts.Cff.Table.encoding
+  The encoding vector is defined by the array object that is the value of
+5.3/12 Fonts.Cff.Table.encoding
+  Encoding entry in the font dictionary.
+5.3/13 Fonts.Cff.Table.encoding
+  The array is indexed by character code (an
+5.3/14 Fonts.Cff.Table.encoding
+  integer in the range 0 to 255).
+5.3/15 Fonts.Cff.Table.encoding
+  The elements of the array must be character names, and the array should
+5.3/16 out it asks something of tools that check or write documents, or of user agents that are no browser
+  (A base font used as a descendant in a composite font may be accessed
+5.3/17 Fonts.Cff.Table.encoding
+  The operand to the show operator is a PostScript string object.
+5.3/18 Fonts.Cff.Table.encoding
+  Each element of the string is treated as a character code.
+5.3/19 Fonts.Cff.Table.encoding
+  When show paints a character:
+5.3/20 Fonts.Cff.Table.encoding
+  1.
+5.3/21 Fonts.Cff.Table.encoding
+  It uses the character code as an index into the current font’s Encoding
+5.3/22 Fonts.Cff.Table.encoding
+  2.
+5.3/23 Fonts.Cff.Table.encoding
+  It invokes the glyph description by name.
+5.3/24 Fonts.Cff.Table.encoding, Fonts.Cff.glyphSteps
+  For a Type 1 font, it looks up the name in the font’s CharStrings
+5.3/25 out it asks something of tools that check or write documents, or of user agents that are no browser
+  For a Type 3 font, it calls the font’s BuildGlyph procedure (if
+5.3/26 reader
+  Other types of fonts have their own conventions for associating character
+5.3/27 reader
+  show Character Encoding Character CharStrings Glyph string code array
+5.3/28 reader
+  FIGURE 5.5 Encoding scheme for Type 1 fonts
+5.3/29 Fonts.Cff.Table.encoding
+  For example, in the standard encoding vector used by Type 1 Latin-text
+5.3/30 Fonts.Cff.Table.encoding
+  When
+5.3/31 Fonts.Cff.Table.encoding
+  show encounters the value 38 (the ASCII character code for &) as an
+5.3/32 Fonts.Cff.Table.encoding
+  string it is printing, it fetches the encoding vector entry at index 38,
+5.3/33 Fonts.Cff.Table.encoding
+  It then uses ampersand as a key in the current font dictionary’s
+5.3/34 out it asks something of tools that check or write documents, or of user agents that are no browser
+  Changing an existing font’s encoding involves creating a new font
+5.3/35 out it asks something of tools that check or write documents, or of user agents that are no browser
+  The subsidiary dictionaries, such as CharStrings and FontInfo, continue
+5.3/36 out it asks something of tools that check or write documents, or of user agents that are no browser
+  Of course, a new font may be created with any desired encoding vector.
+5.3/37 reader
+  This flexibility in character encoding is valuable for two reasons:
+5.3/38 reader
+  • It permits showing text that is encoded according to any of the
+5.3/39 reader
+  conventions.
+5.3/40 reader
+  For example, the Microsoft Windows and Apple Mac OS operating systems use
+5.3/41 reader
+  • It allows applications to specify how characters selected from a
+5.3/42 reader
+  set are to be encoded.
+5.3/43 reader
+  Some character sets consist of more than 256 characters, including
+5.3/44 reader
+  Different encodings can select different subsets of the same character
+5.3/45 Fonts.Cff.Table.encoding
+  Latin-text font programs produced by Adobe Systems use the “Adobe
+5.3/46 Fonts.Cff.Table.encoding
+  systemdict.
+5.3/47 reader
+  An alternate encoding vector called ISO Latin-1 is associated with the
+5.3/48 reader
+  name ISOLatin1Encoding.
+5.3/49 reader
+  Complete details of these encodings and of the characters present in
+5.3/50 Fonts.Cff.Table.encoding
+  All unused positions in an encoding vector must be filled with the
+5.3/51 Fonts.Cff.Table.encoding
+  Like any other character name, the name .notdef is defined in the
+5.3/52 Fonts.Cff.Table.encoding
+  CharStrings dictionary.
+5.3/53 Fonts.Cff.Table.encoding
+  If an encoding maps to a character name that does not
+5.3/54 Fonts.Cff.Table.encoding
+  exist in the font, the name .notdef is substituted.
+5.3/55 Fonts.Rules.ofCff
+  Every font must contain a glyph description for the .notdef character.
+5.3/56 reader
+  The effect produced by showing the .notdef character is at the discretion
+5.3/57 reader
+  In Type 1 font programs produced by Adobe, it is the same as the space
+5.3/58 Fonts.Cff.Table.glyphNamed?
+  The glyphshow operator (LanguageLevel 2) shows the glyph for a single
+5.3/59 Fonts.Cff.Table.glyphNamed?
+  This allows direct access to any character in the font regardless of the
+5.3/60 reader
+  The principal use of
+5.3/61 reader
+  glyphshow is in defining fonts whose glyph descriptions refer to other
+5.3/62 reader
+  in the same or a different font.
+5.3/63 reader
+  Referring to such characters by name ensures proper behavior if the font
+5.4/1 Fonts.Cff.FontMatrix.apply
+  The glyph coordinate system is the space in which an individual
+5.4/2 Fonts.Cff.FontMatrix.apply
+  All path coordinates and metrics are interpreted in glyph space.
+5.4/3 reader
+  Figure 5.6 shows a typical glyph outline and its metrics.
+5.4/4 reader
+  Glyph bounding box
+5.4/5 reader
+  Next Glyph glyph origin origin
+5.4/6 reader
+  Left sidebearing
+5.4/7 reader
+  Glyph width
+5.4/8 reader
+  FIGURE 5.6 Glyph metrics
+5.4/9 Fonts.Font.path
+  The glyph origin, or reference point, is the point (0, 0) in the glyph
+5.4/10 reader
+  For example,
+5.4/11 reader
+  40 50 moveto
+5.4/12 reader
+  (ABC) show
+5.4/13 reader
+  places the origin of the A at coordinate (40, 50) in the user coordinate
+5.4/14 Fonts.Cff.Table.width
+  The glyph width is the distance from the glyph’s origin to the point at
+5.4/15 reader
+  This distance is a vector in the glyph coordinate system; it has x and y
+5.4/16 reader
+  Most Indo-European alphabets, including the Latin alphabet, have a
+5.4/17 reader
+  Semitic alphabets have a negative x width, and some Asian writing systems
+5.4/18 Fonts.Cff.Table.box?
+  The glyph bounding box is the smallest rectangle (oriented with the axes
+5.4/19 Fonts.Cff.Table.box?
+  The bounding box is expressed in terms of its left, bottom, right, and
+5.4/20 reader
+  The left sidebearing of a glyph is the position of the left sidebearing
+5.4/21 reader
+  This is usually the intersection of the left edge of the bounding box
+5.4/22 reader
+  Note that the x coordinate of the left sidebearing can be negative for
+5.4/23 reader
+  The y coordinate is almost always 0.
+5.4/24 reader
+  Type 1 fonts are defined in such a way that a glyph’s left sidebearing
+5.4/25 reader
+  Some other types of base fonts work similarly.
+5.4/26 out it asks something of tools that check or write documents, or of user agents that are no browser
+  In some writing systems, text is frequently aligned in two different
+5.4/27 out it asks something of tools that check or write documents, or of user agents that are no browser
+  For example, it is common to write Japanese and Chinese glyphs either
+5.4/28 out it asks something of tools that check or write documents, or of user agents that are no browser
+  To handle this, a font can optionally contain a second set of metrics for
+5.4/29 out it asks something of tools that check or write documents, or of user agents that are no browser
+  This feature is available only in LanguageLevel 2 or 3 or in
+5.4/30 out it asks something of tools that check or write documents, or of user agents that are no browser
+  The metrics are accessed by show and other operators according to a
+5.4/31 out it asks something of tools that check or write documents, or of user agents that are no browser
+  By convention, writing mode 0 (the default) specifies horizontal writing
+5.4/32 out it asks something of tools that check or write documents, or of user agents that are no browser
+  If a font contains only one set of metrics, the WMode parameter is
+5.4/33 out it asks something of tools that check or write documents, or of user agents that are no browser
+  When a glyph has two sets of metrics, each set specifies a glyph origin
+5.4/34 out it asks something of tools that check or write documents, or of user agents that are no browser
+  Figure 5.7 illustrates the relationship between the two sets of metrics.
+5.4/35 out it asks something of tools that check or write documents, or of user agents that are no browser
+  The left diagram illustrates the glyph metrics associated with writing
+5.4/36 out it asks something of tools that check or write documents, or of user agents that are no browser
+  The coordinates ll and ur specify the bounding box of the glyph relative
+5.4/37 out it asks something of tools that check or write documents, or of user agents that are no browser
+  The center diagram illustrates writing mode 1; w1 is the glyph width
+5.4/38 out it asks something of tools that check or write documents, or of user agents that are no browser
+  In the right diagram, v is a vector defining the position of origin 1
+5.4/39 out it asks something of tools that check or write documents, or of user agents that are no browser
+  ur Origin 1 Origin 1
+5.4/40 out it asks something of tools that check or write documents, or of user agents that are no browser
+  v Origin w0 0 Origin
+5.4/41 out it asks something of tools that check or write documents, or of user agents that are no browser
+  0 ll w1 New current
+5.4/42 out it asks something of tools that check or write documents, or of user agents that are no browser
+  point New current point
+5.4/43 out it asks something of tools that check or write documents, or of user agents that are no browser
+  Writing mode 0 Writing mode 1 Mode 1 relative to mode 0
+5.4/44 out it asks something of tools that check or write documents, or of user agents that are no browser
+  FIGURE 5.7 Relationship between two sets of metrics
+5.4/45 out it asks something of tools that check or write documents, or of user agents that are no browser
+  Glyph metric information can be accessed procedurally by a PostScript
+5.4/46 out it asks something of tools that check or write documents, or of user agents that are no browser
+  The stringwidth operator obtains glyph widths.
+5.4/47 out it asks something of tools that check or write documents, or of user agents that are no browser
+  The sequence
+5.4/48 out it asks something of tools that check or write documents, or of user agents that are no browser
+  charpath flattenpath pathbbox
+5.4/49 out it asks something of tools that check or write documents, or of user agents that are no browser
+  computes glyph bounding boxes, though this is relatively inefficient.
+5.4/50 out it asks something of tools that check or write documents, or of user agents that are no browser
+  The bounding box for an entire font appears in the font dictionary as an
+5.4/51 out it asks something of tools that check or write documents, or of user agents that are no browser
+  Glyph metric information is also available separately in the form of
+5.4/52 out it asks something of tools that check or write documents, or of user agents that are no browser
+  These files are for use by application programs that generate PostScript
+5.4/53 out it asks something of tools that check or write documents, or of user agents that are no browser
+  Kerning information is also available in the AFM and ACFM files.
+5.4/54 out it asks something of tools that check or write documents, or of user agents that are no browser
+  When possible, applications should use this information directly instead
+5.4/55 out it asks something of tools that check or write documents, or of user agents that are no browser
+  Specifications for the AFM and ACFM file formats are available in Adobe
+Type_0_CIDFonts/80 head
+  TABLE 5.14 Entries in a dictionary in FDArray
+Type_0_CIDFonts/81 head
+  KEY TYPE VALUE
+Type_0_CIDFonts/82 Fonts.Cff.Table.matrix?
+  FontMatrix array (Required) An array defining the transformation from the
+Type_0_CIDFonts/83 Fonts.Cff.Table.fontDict, Fonts.Cff.Table.readFont
+  Private dictionary (Required) A dictionary containing internal
+Type_0_CIDFonts/84 reader
+  FontName string (Optional) A name for the glyph subset associated with
+Type_0_CIDFonts/85 Fonts.Cff.Table.matrix?
+  At glyph rendering time, the glyph coordinate system is defined by the
+Type_0_CIDFonts/86 Fonts.Cff.Table.matrix?
+  FontMatrix entry in the CIDFont dictionary.
+Type_0_CIDFonts/87 Fonts.Cff.Table.matrix?
+  Since the FDArray dictionaries can
+Type_0_CIDFonts/88 Fonts.Cff.Table.matrix?
+  contain different FontMatrix values, this allows the definition of glyphs
+Type_0_CIDFonts/89 Fonts.Cff.Table.matrix?
+  As noted in Table 5.12 on page 370, the FontMatrix entry is optional in
+Type_0_CIDFonts/90 Fonts.Cff.Table.matrix?
+  Typically, a Type 0 CIDFont file defines FontMatrix only in the
+Type_0_CIDFonts/91 Fonts.Cff.Table.matrix?
+  However, the PostScript font machinery requires FontMatrix to be present
+Type_0_CIDFonts/92 Fonts.Cff.Table.matrix?
+  If it is not present:
+Type_0_CIDFonts/93 Fonts.Cff.Table.matrix?
+  • defineresource inserts a FontMatrix entry in the CIDFont dictionary
+Type_0_CIDFonts/94 Fonts.Cff.Table.matrix?
+  value of [.001 0 0 .001 0 0] (since Type 0 CIDFonts, like Type 1 fonts,
+Type_0_CIDFonts/95 Fonts.Cff.Table.matrix?
+  • In each FDArray dictionary, defineresource replaces its FontMatrix
+Type_0_CIDFonts/96 Fonts.Cff.Table.matrix?
+  one scaled by a factor of 1000.

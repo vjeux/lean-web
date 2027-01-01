@@ -24,10 +24,11 @@ workspace = true
 
 [package.metadata.coverage]
 inputs = [
-    "blake2", "fips180-4", "fips186-4", "fips186-5", "fips197", "fips202", "fips203", "fips204", "fips205", "pkcs3", "ripemd160",
+    "blake2", "cff", "fips180-4", "fips186-4", "fips186-5", "fips197", "fips202", "fips203", "fips204", "fips205", "pkcs3", "postscript", "ripemd160",
     "sec1", "sec2", "siphash", "sm2", "sm3", "sm4", "sp800-185", "sp800-186", "sp800-208", "sp800-38a", "sp800-38b", "sp800-38c",
     "sp800-38d", "sp800-38e", "sp800-38f", "sp800-56a", "sp800-56b", "sp800-56c", "sp800-67", "t4", "t6", "t800", "t803", "t88", "wtls",
     "x501", "x509", "x520", "x660", "x680", "x681", "x682", "x683", "x690",
 ]
 reads = ["adobe-core14-metrics", "adobe-glyph-list", "encoding", "nist-corrections", "x690-erratum"]
+cites = true
 words = { "*" = ["show", "<text>", "<units>", "<inputs>"] }

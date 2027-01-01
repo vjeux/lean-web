@@ -1,3 +1,4 @@
+import Fonts.Cff.Said
 import Fonts.Cff.Test
 import Fonts.Rules.All
 
@@ -36,6 +37,30 @@ def the_font_of_the_note : Bool :=
   of (fun _ t => t.width 0) == some 250 && of (fun _ t => t.width 1) == some 250 && of (fun _ t => t.painting 1) == some .filled
 
 #guard the_font_of_the_note
+
+/-- spec 064 FR2: each value of a DICT has the type that the note's tables give its operator (§4, Table 6): a string for an SID, a text that is true or false for a boolean, and the sums of a delta. What the font leaves out has its default (§9, §15). -/
+def values_of_the_note : Bool :=
+  let said : Option (List (String × List Value) × List (List (String × List Value) × List (String × List Value))) := (do let t ← (← FontSet.read (window times)).font 0; return (← t.topSaid, ← t.dictsSaid) : Read _).toOption
+  let top (name : String) := (said.bind (·.1.lookup name)).getD []
+  let own (name : String) := ((said.bind (·.2.head?)).bind (·.2.lookup name)).getD []
+  ["version", "Notice", "FullName", "FamilyName", "Weight", "isFixedPitch", "ItalicAngle", "FontMatrix", "UniqueID", "FontBBox", "Private", "ROS", "CIDCount"].map top ==
+    [[.string "001.007"], [], [.string "Times Roman"], [.string "Times"], [.string "Roman"], [.boolean false], [.number 0], [.numbers #[1 / 1000, 0, 0, 1 / 1000, 0, 0]], [.number 28416], [.numbers #[-168, -218, 1000, 898]], [.number 45, .number 102], [], []] &&
+  ["BlueValues", "OtherBlues", "StdHW", "ForceBold", "BlueScale", "defaultWidthX", "nominalWidthX", "Subrs"].map own ==
+    [[.numbers #[-14, 0, 662, 676, 450, 460, 683, 683]], [.numbers #[262, 270, -218, -217]], [.number 28], [.boolean false], [.number (317 / 8000)], [.number 250], [.number 0], []] &&
+  (said.map fun (_, dicts) => dicts.map (·.1)) == some [[]]
+
+#guard values_of_the_note
+
+/-- spec 064 FR2: numbers that are none of their type are refused: more or fewer than an operator takes, a boolean of 2, and an SID that is below 0 or has a fraction. -/
+def values_of_no_type : Bool :=
+  let t : Table := { (default : Table) with strings := { (default : Index) with count := 0 } }
+  let of (operands : List Operand) (numbers : List Rat) := (valuesOf t operands numbers).toOption
+  of [.number, .number] [3, 4] == some [.number 3, .number 4] && of [.number] [3, 4] == none && of [.number] [] == none && of [] [3] == none && of [] [] == some [] &&
+    of [.boolean] [1] == some [.boolean true] && of [.boolean] [0] == some [.boolean false] && of [.boolean] [2] == none && of [.boolean] [1 / 2] == none &&
+    of [.sid, .sid, .number] [1, 34, 7] == some [.string "space", .string "A", .number 7] && of [.sid] [-1] == none && of [.sid] [3 / 2] == none &&
+    of [.array] [] == some [.numbers #[]] && of [.array] [5, -3, 2] == some [.numbers #[5, -3, 2]] && of [.delta] [5, -3, 2] == some [.numbers #[5, 2, 4]]
+
+#guard values_of_no_type
 
 /-- A set of fonts by their names and their Top DICTs, each of which can use the offset of the INDEX with these charstrings. -/
 def set (names : List (List UInt8)) (tops : List (Nat → List UInt8)) (charStrings : List (List UInt8) := [[14], [n 9, 14]]) (strings : List (List UInt8) := []) : List UInt8 :=

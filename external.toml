@@ -9920,7 +9920,7 @@ license = "ISO's, all rights reserved (\"COPYRIGHT PROTECTED DOCUMENT\")"
 
 [cff]
 title = "Adobe's Technical Notes #5176 and #5177: the Compact Font Format, and its charstrings"
-read-by = "people"
+used-by = ["coverage"]
 latest = { fixed = "Adobe ended the series of these notes" }
 
 [cff.versions."2003-12"]
@@ -10046,7 +10046,7 @@ license = "Adobe's, only to read"
 # copy of the file that adobe.com had.
 [postscript]
 title = "PostScript Language Reference, third edition"
-read-by = "people"
+used-by = ["coverage"]
 latest = { fixed = "the last edition" }
 
 [postscript.versions.edition-3]

@@ -146,24 +146,6 @@ impl Key {
         }
         out
     }
-
-    /// An object with its strings open. Those of a stream of objects are open with it.
-    pub fn open_all(&self, object: Object) -> Object {
-        match object {
-            Object::String(own) => Object::String(self.open(&own)),
-            Object::Array(all) => Object::Array(all.into_iter().map(|own| self.open_all(own)).collect()),
-            Object::Dictionary(all) => Object::Dictionary(self.open_entries(all)),
-            Object::Stream(mut own) => {
-                own.dictionary = self.open_entries(own.dictionary);
-                Object::Stream(own)
-            }
-            other => other,
-        }
-    }
-
-    fn open_entries(&self, all: Dictionary) -> Dictionary {
-        all.into_iter().map(|(name, own)| (name, self.open_all(own))).collect()
-    }
 }
 
 /// The hash of a salt behind an empty password (algorithm 2.B).

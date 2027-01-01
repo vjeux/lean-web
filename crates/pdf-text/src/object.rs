@@ -30,6 +30,8 @@ pub struct Stream {
     pub dictionary: Dictionary,
     /// Where its bytes begin in the file.
     pub at: usize,
+    /// The number and the generation of its object, by which it is encrypted.
+    pub of: (u32, u16),
 }
 
 impl Object {
