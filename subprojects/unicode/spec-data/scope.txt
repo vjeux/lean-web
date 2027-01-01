@@ -1,5 +1,5 @@
 # Which sections of Unicode's texts do not count, for nothing that a browser or Node does reaches them and no text that counts goes to them (spec 004 FR25, spec 006
-# DEC-16). Chapter 3 of the Unicode Standard counts whole. Asked were Chromium 159.0.8154.112, Firefox 162.0.2, WebKit's build 2413 and Node 26.15.1, on Dec 30 2026, and the
+# DEC-16). Chapter 3 of the Unicode Standard counts, but for the names of Hangul syllables. Asked were Chromium 159.0.8154.112, Firefox 162.0.2, WebKit's build 2413 and Node 26.15.1, on Dec 30 2026, and the
 # pinned texts were searched for whoever names a section, a property or a definition. In doubt a section counts.
 
 # All of the annexes: the page's head, what it is about, its status, who helped, the literature and what changed.
@@ -92,3 +92,6 @@ rfc5892 without 6, B: it only introduces, compares or registers
 rfc5893 without 1.1, 1.2, 1.3, 7, 8: it only introduces, compares or registers
 rfc5893 without 3, 4, 5, 6: it only introduces, compares or registers: why the rule of section 2 is as it is, and what it does not reach; the text says that only 1.4 and 2 are normative
 rfc6452 only -: it only introduces, compares or registers: that Unicode 6.0 changes nothing in RFC 5892
+
+# Chapter 3 of the standard: only the names of Hangul syllables go.
+unicode-standard without 3.12.4: nothing that a browser or Node does reaches it: names of characters; no pattern takes `Name=SPACE` in any, and spec 061 FR18 leaves names out

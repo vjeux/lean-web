@@ -129,6 +129,8 @@ import Web.Gen.SvgAnimations.R20261214.Program
 import Web.Gen.SvgPaths.R20150709.Program
 import Web.Gen.Svg11.R20110816.Program
 import Web.Gen.Svg2.R20261006.Program
+import Web.Gen.Uax44.R1800.Program
+import Web.Gen.UnicodeStandard.R1800.Program
 import Web.Gen.Uts10.R1800.Program
 import Web.Gen.Uts18.R25.Program
 import Web.Gen.Uts35.R49.Program
@@ -300,6 +302,8 @@ def programs : List Program :=
     Web.Gen.SvgPaths.R20150709.program,
     Web.Gen.Svg11.R20110816.program,
     Web.Gen.Svg2.R20261006.program,
+    Web.Gen.Uax44.R1800.program,
+    Web.Gen.UnicodeStandard.R1800.program,
     Web.Gen.Uts10.R1800.program,
     Web.Gen.Uts18.R25.program,
     Web.Gen.Uts35.R49.program,
