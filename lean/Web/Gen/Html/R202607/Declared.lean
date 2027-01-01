@@ -462,6 +462,8 @@ def firstStates : List (Name × Name × List Name) :=
     (n%"CanvasPattern", n%"initial CanvasPattern", [n%"CanvasPattern", n%"image", n%"not origin-clean", n%"repetition", n%"transformation matrix"]),
     (n%"ImageBitmapRenderingContext", n%"initial ImageBitmapRenderingContext", [n%"ImageBitmapRenderingContext", n%"alpha", n%"bitmap mode", n%"canvas", n%"output bitmap"]),
     (n%"OffscreenCanvas", n%"initial OffscreenCanvas", [n%"Detached", n%"OffscreenCanvas", n%"context mode", n%"inherited direction", n%"inherited language", n%"placeholder canvas element", n%"rendering context"]),
-    (n%"ImageBitmap", n%"initial ImageBitmap", [n%"Detached", n%"ImageBitmap", n%"bitmap"])]
+    (n%"ImageBitmap", n%"initial ImageBitmap", [n%"Detached", n%"ImageBitmap", n%"bitmap"]),
+    (n%"HTMLScriptElement", n%"initial HTMLScriptElement", [n%"delaying the load event", n%"force async", n%"preparation-time document", n%"steps to run when the result is ready"]),
+    (n%"SVGScriptElement", n%"initial SVGScriptElement of html", [n%"already started", n%"delaying the load event", n%"force async", n%"from an external file", n%"parser document", n%"preparation-time document", n%"ready to be parser-executed", n%"result", n%"steps to run when the result is ready", n%"type"])]
 
 end Web.Gen.Html.R202607.Declared

@@ -252,6 +252,12 @@ def fillAll : NameMap Alg → List Alg → Except LinkError (NameMap Alg)
     | .error e => .error e
     | .ok algs => fillAll algs ds
 
+/-- What two texts say that something has, one after the other: HTML says more of the DOM Standard's documents (HTML §3.1.1). It is nothing where both name one thing. -/
+def bothMembers (xs ys : List Member) : Option (List Member) :=
+  match xs.any fun x => ys.any fun y => Nat.beq x.name y.name with
+  | true => none
+  | false => some (xs ++ ys)
+
 /-- Two programs side by side, before their definitions fill each other's declarations. -/
 def combine (a b : Program) : Except LinkError Program := do
   let twice {α : Type} (r : Except Name α) : Except LinkError α := r.mapError .definedTwice
@@ -269,7 +275,7 @@ def combine (a b : Program) : Except LinkError Program := do
     globals := a.globals ++ b.globals
     fills := a.fills ++ b.fills
     asBlocks := ← twice (a.asBlocks.unionDisjoint b.asBlocks)
-    members := ← twice (a.members.unionDisjoint b.members)
+    members := ← twice (a.members.unionWith bothMembers b.members)
     abstractMethods := ← twice (a.abstractMethods.unionDisjoint b.abstractMethods) }
 
 /-- A program that leaves some operations to the implementation although it has steps for them: those are for an implementation that has nothing of its own. -/

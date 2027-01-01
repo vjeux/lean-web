@@ -71,6 +71,8 @@ else
   Otherwise, if _namespace_ is Any other namespace:
 perform ? RunStepsIf(synchronousCustomElements, closure())
   If _synchronousCustomElements_ is true, then run this step while catching any exceptions:
+perform ? UpgradeAnElement(definition, result)
+  Upgrade _result_ using _definition_.
 if #threw(exception) then
   If this step threw an exception _exception_:
   If any of these steps threw an exception _exception_: {any}

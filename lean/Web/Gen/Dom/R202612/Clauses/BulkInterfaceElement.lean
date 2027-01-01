@@ -71,12 +71,12 @@ def «CreateAnElement» : Alg :=
                   .call n%"RunStepsIf"
                     [
                       .var n%"synchronousCustomElements",
-                      .closure false [] [n%"definition", n%"result"]
+                      .closure true [] [n%"definition", n%"result"]
                         [
                           .perform 0x040301
                             (.returnIfAbrupt
                               (.call n%"UpgradeAnElement"
-                                [.field (.var n%"result") n%"value", .var n%"definition"])),
+                                [.var n%"definition", .field (.var n%"result") n%"value"])),
                           .return_ 0x040302 (.lit (.enum n%"unused"))]]]),
             .if_ 0x0404 (.isA (.var n%"what step 4.3 gives") (.completion .throw_ .any))
               [

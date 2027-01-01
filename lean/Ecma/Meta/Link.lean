@@ -97,11 +97,14 @@ def linkLiteral (name : Lean.Name) (shape : Except String Shape) : MetaM Unit :=
   for p in programs do
     for d in ← elementsOf 100000 (mkApp (mkConst ``Notation.Program.fills) p) do
       fills := (← numberOf (mkApp (mkConst ``Notation.Alg.id) d), d) :: fills
-  let table (field : Lean.Name) (type : Expr) (keys : Notation.NameMap Unit) (over : List (Nat × Expr) := []) :
+  let table (field : Lean.Name) (type : Expr) (keys : Notation.NameMap Unit) (over : List (Nat × Expr) := []) (both : Expr → Expr → MetaM Expr := fun _ later => pure later) :
       MetaM Expr := do
     let mut values : Std.HashMap Nat Expr := {}
     for p in programs do
       for (k, v) in ← entriesOf 1000 (mkApp (mkConst (``Notation.Program ++ field)) p) [] do
+        let v ← match values.get? k with
+          | some earlier => both earlier v
+          | none => pure v
         values := values.insert k v
     for (k, v) in over do
       values := values.insert k v
@@ -124,7 +127,8 @@ def linkLiteral (name : Lean.Name) (shape : Except String Shape) : MetaM Unit :=
   let symbols ← addCompiled (name ++ `symbols) (listOf nameType) (toExpr shape.symbols)
   let globals ← addCompiled (name ++ `globals) (listOf (mkConst ``Notation.PropertyDef)) (toExpr shape.globals)
   let asBlocks ← table `asBlocks nameType shape.asBlocks
-  let members ← table `members (listOf (mkConst ``Notation.Member)) shape.members
+  -- what two programs say that something has stands together
+  let members ← table `members (listOf (mkConst ``Notation.Member)) shape.members (both := fun earlier later => mkAppM ``List.append #[earlier, later])
   let abstractMethods ← table `abstractMethods (listOf nameType) shape.abstractMethods
   let program := mkConst ``Notation.Program
   let noFills := mkApp (mkConst ``List.nil [0]) (mkConst ``Notation.Alg)

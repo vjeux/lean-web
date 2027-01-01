@@ -35,7 +35,7 @@ def settingsOf (context : Name) : Expr := .field (.field (x context) n%"Realm") 
 /-- HTML's algorithms that are run here and what they call, with those of a case: these come first. -/
 def programWith (own : List Alg) : Machine.Program :=
   let es := Ecma.Gen.Es2026.program
-  let ofHtml := [n%"a new agent", n%"a new event loop", n%"RealmOf", n%"GlobalObjectOf", n%"IsAnEnvironmentSettingsObject", n%"TheCurrentSettingsObject", n%"TaskQueueOf",
+  let ofHtml := [n%"a new agent of html", n%"a new event loop", n%"RealmOf", n%"GlobalObjectOf", n%"IsAnEnvironmentSettingsObject", n%"TheCurrentSettingsObject", n%"TaskQueueOf",
     n%"PrepareToRunScript", n%"CleanUpAfterRunningScript", n%"TopmostScriptHavingExecutionContext", n%"SkipWhenDeterminingIncumbentCounterOf", n%"PrepareToRunACallback",
     n%"CleanUpAfterRunningACallback", n%"TheIncumbentSettingsObject", n%"QueueATask", n%"QueueAMicrotask", n%"PerformAMicrotaskCheckpoint", n%"IsAnOpaqueOrigin", n%"SameOrigin", n%"SameOriginDomain",
     n%"PerformASecurityCheck", n%"CrossOriginProperties", n%"IsPlatformObjectSameOrigin", n%"IsASecureContext", n%"IsANonSecureContext",
@@ -68,7 +68,7 @@ def mainOfIncumbents : Alg :=
   let incumbent : Expr := .field (.call n%"TheIncumbentSettingsObject" []) n%"name"
   let to (settings : Name) (alg : Name) (p : StepPath) : Step := .perform p (.call alg [settingsOf settings])
   case n%"Main" [] [
-    .perform 1 (.call n%"a new agent" [.prim .agentRecord []]),
+    .perform 1 (.call n%"a new agent of html" [.prim .agentRecord []]),
     .let_ 2 n%"a" (.call n%"ANewContext" [text u%"a", .record n%"Script Record" [] []]),
     .let_ 3 n%"b" (.call n%"ANewContext" [text u%"b", .lit .null]),
     .act 4 .pushContext [x n%"a"],
@@ -109,7 +109,7 @@ settings objects are in its set, and whether the microtask has run. -/
 def mainOfTasks : Alg :=
   let isRunning (p : StepPath) : Step := .if_ p (.is runningTask (x n%"task")) [.act (p * 256 + 1) .append [.lit (.bool true), x n%"found"]] [.act (p * 256 + 2) .append [.lit (.bool false), x n%"found"]]
   case n%"Main" [] [
-    .perform 1 (.call n%"a new agent" [.prim .agentRecord []]),
+    .perform 1 (.call n%"a new agent of html" [.prim .agentRecord []]),
     .let_ 2 n%"a" (.call n%"ANewContext" [text u%"a", .record n%"Script Record" [] []]),
     .let_ 3 n%"b" (.call n%"ANewContext" [text u%"b", .lit .null]),
     .set 4 (.field eventLoop n%"settings objects") (.list [settingsOf n%"a", settingsOf n%"b"]),
@@ -139,7 +139,7 @@ theorem a_task_runs_on_behind_a_microtask :
 /-- `Main ( isOwn )`: a task is queued on this agent's event loop, or on another one. -/
 def mainOfQueues : Alg :=
   case n%"Main" [n%"isOwn"] [
-    .perform 1 (.call n%"a new agent" [.prim .agentRecord []]),
+    .perform 1 (.call n%"a new agent of html" [.prim .agentRecord []]),
     .let_ 2 n%"eventLoop" eventLoop,
     .if_ 3 (.is (x n%"isOwn") (.lit (.bool false))) [.set 0x0301 (x n%"eventLoop") (.call n%"a new event loop" [.record n%"event loop" [] []])] [],
     .return_ 4 (.call n%"QueueATask" [.lit (.enum n%"timer task source"), .lit .null, x n%"eventLoop", .lit .null])]

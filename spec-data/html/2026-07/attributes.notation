@@ -1,0 +1,130 @@
+# What a change of an attribute does (§2.1.4, §4, §6.12, §8.1.8.1): HTML's attribute change steps, one line for each list of them. A list looks itself at whether the element and the attribute are its own.
+
+helper concept-element-attributes-change-ext: The attribute change steps hook for attributes
+
+  operation attribute change steps of html(element, localName, oldValue, value, namespace)
+    perform AttributeChangeStepsForEventHandlers(element, localName, oldValue, value, namespace)
+    perform AttributeChangeStepsForTheNonce(element, localName, oldValue, value, namespace)
+    perform AttributeChangeStepsForExpect(element, localName, oldValue, value, namespace)
+    if element is not an Object with slot [[HTMLElement]] then return ~unused~
+    perform AttributeChangeStepsForThePopover(element, localName, oldValue, value, namespace)
+    if IsAnHTMLElementNamed(element, "script") is true then perform AttributeChangeStepsForScriptElements(element, localName, oldValue, value, namespace)
+    if IsAnHTMLElementNamed(element, "details") is true then perform AttributeChangeStepsForDetailsElements(element, localName, oldValue, value, namespace)
+    if IsAnHTMLElementNamed(element, "dialog") is true then perform AttributeChangeStepsForDialogElements(element, localName, oldValue, value, namespace)
+    if IsAnHTMLElementNamedOneOf(element, « "a", "area" ») is true then perform AttributeChangeStepsForHyperlinkElements(element, localName, oldValue, value, namespace)
+    if namespace is null then perform WhatTheAttributeDoes(element, localName, oldValue, value)
+
+helper concept-element-attributes-change-ext: what the sections of the elements say of their own attributes: “when the `value` content attribute is added, set, or removed”
+
+  operation WhatTheAttributeDoes(element, localName, oldValue, value)
+    if IsAnHTMLElementNamed(element, "input") is true and localName is "value" and element.[[dirty value flag]] is false then
+      if value is null then set element.[[value]] = "" else set element.[[value]] = value
+      perform ValueSanitizationAlgorithm(element)
+    if IsAnHTMLElementNamed(element, "input") is true and localName is "checked" and element.[[dirty checkedness flag]] is false then
+      if oldValue is null then set element.[[checkedness]] = true
+      if value is null then set element.[[checkedness]] = false
+    if IsAnHTMLElementNamed(element, "option") is true and localName is "selected" and element.[[dirtiness]] is false then
+      if oldValue is null then set element.[[selectedness]] = true
+      if value is null then set element.[[selectedness]] = false
+    if IsAListedElement(element) is true and localName is "form" then perform ResetTheFormOwner(element)
+    if IsAnHTMLElementNamed(element, "base") is true and localName is "href" then set element.[[frozen base URL]] = null; perform TheBaseElementsHaveChanged(element.[[node document]])
+    if IsAnHTMLElementNamed(element, "img") is true and localName is one of ("src", "srcset", "width", "sizes", "crossorigin", "referrerpolicy") then perform CountAsARelevantMutation(element)
+
+clause event-handler-attributes:concept-element-attributes-change-ext: The following attribute change steps are used to synchronize between event handler content attributes and event handlers:
+
+  operation AttributeChangeStepsForEventHandlers(element, localName, oldValue, value, namespace)
+    if namespace is not null or IsTheNameOfAnEventHandlerContentAttribute(element, localName) is false then return ~unused~
+    let eventTarget = DetermineTheTargetOfAnEventHandler(element, localName)
+    if eventTarget is null then return ~unused~
+    if value is null then perform DeactivateAnEventHandler(eventTarget, localName)
+    else
+      if ShouldElementsInlineBehaviorBeBlocked(element, "script attribute", value) is "Blocked" then return ~unused~
+      let handlerMap = eventTarget.[[event handler map]]
+      let eventHandler = handlerMap[localName]
+      let location = TheScriptLocation()
+      set eventHandler.[[value]] = internal raw uncompiled handler { [[body]]: value, [[location]]: location }
+      perform ActivateAnEventHandler(eventTarget, localName)
+
+helper event-handler-attributes:concept-element-attributes-change-ext: “the name of an event handler content attribute on _element_”. The handlers that elements have are not written yet, so a run stops at a name that begins like one
+  ignores element: every HTML element has those of `GlobalEventHandlers`
+
+  operation IsTheNameOfAnEventHandlerContentAttribute(element, localName)
+    if StartsWith(localName, "on") is false then return false
+    untranscribed
+
+clause nonce-attributes:concept-element-attributes-change-ext: The following attribute change steps are used for the `nonce` content attribute:
+
+  operation AttributeChangeStepsForTheNonce(element, localName, oldValue, value, namespace)
+    if element is not an Object with slot [[HTMLElement]] and element is not an Object with slot [[SVGElement]] then return ~unused~
+    if localName is not "nonce" or namespace is not null then return ~unused~
+    if value is null then set element.[[CryptographicNonce]] = ""
+    else set element.[[CryptographicNonce]] = value
+
+clause link-type-expect:concept-element-attributes-change-ext: The following attribute change steps, given _element_, _localName_, _oldValue_, _value_, and _namespace_, are used to ensure `expect` `link` elements respond to dynamic `id` and `name` changes:
+
+  operation AttributeChangeStepsForExpect(element, localName, oldValue, value, namespace)
+    if namespace is not null then return ~unused~
+    if IsOnAStackOfOpenElements(element) is true then return ~unused~
+    if localName is "id" or localName is "name" and IsAnHTMLElementNamed(element, "a") is true then perform ProcessInternalResourceLinks(element.[[node document]])
+
+clause the-popover-attribute:concept-element-attributes-change-ext: The following attribute change steps, given _element_, _localName_, _oldValue_, _value_, and _namespace_, are used for all HTML elements:
+
+  operation AttributeChangeStepsForThePopover(element, localName, oldValue, value, namespace)
+    if namespace is not null then return ~unused~
+    if localName is not "popover" then return ~unused~
+    if element.[[popover visibility state]] is ~showing~ and ThePopoverStateOf(oldValue) is not ThePopoverStateOf(value) then perform HideAPopover(element, true, true, false, null)
+
+prose popover-visibility-state: Every HTML element has a popover visibility state, initially hidden, with these potential values: • hidden • showing
+
+  fields HTMLElement
+    [[popover visibility state]]: anything default ~hidden~
+
+helper attr-popover: the state of the `popover` attribute with a value, null where there is none: “The attribute's missing value default is the No Popover state, and its invalid value default is the Manual state.”
+
+  operation ThePopoverStateOf(value)
+    if value is null then return ~No Popover~
+    if value is "" or IsAnASCIICaseInsensitiveMatch(value, "auto") is true then return ~Auto~
+    if IsAnASCIICaseInsensitiveMatch(value, "hint") is true then return ~Hint~
+    return ~Manual~
+
+helper attr-popover: “_removedNode_'s `popover` attribute is not in the No Popover state”
+
+  operation IsInNoPopoverState(node)
+    if node is not an Object with slot [[HTMLElement]] then return true
+    if ThePopoverStateOf(AttributeValue(node, "popover")) is ~No Popover~ then return true
+    return false
+
+clause script-processing-model:concept-element-attributes-change-ext: The following attribute change steps, given _element_, _localName_, _oldValue_, _value_, and _namespace_, are used for all `script` elements:
+
+  operation AttributeChangeStepsForScriptElements(element, localName, oldValue, value, namespace)
+    if namespace is not null then return ~unused~
+    if localName is "src" and value is not null and IsConnected(element) is true then perform PostConnectionStepsOfAScriptElement(element)
+
+clause the-details-element:concept-element-attributes-change-ext: The following attribute change steps, given _element_, _localName_, _oldValue_, _value_, and _namespace_, are used for all `details` elements:
+
+  operation AttributeChangeStepsForDetailsElements(element, localName, oldValue, value, namespace)
+    if namespace is not null then return ~unused~
+    if localName is "name" then perform EnsureDetailsExclusivityByClosingTheGivenElementIfNeeded(element)
+    if localName is "open" then
+      if oldValue is null and value is not null or oldValue is not null and value is null then
+        if oldValue is null then perform QueueADetailsToggleEventTask(element, "closed", "open")
+        else perform QueueADetailsToggleEventTask(element, "open", "closed")
+      if oldValue is null and value is not null then perform EnsureDetailsExclusivityByClosingOtherElementsIfNeeded(element)
+
+clause the-dialog-element:concept-element-attributes-change-ext: The following attribute change steps, given _element_, _localName_, _oldValue_, _value_, and _namespace_ are used for `dialog` elements:
+
+  operation AttributeChangeStepsForDialogElements(element, localName, oldValue, value, namespace)
+    if namespace is not null then return ~unused~
+    if localName is not "open" then return ~unused~
+    if value is null and oldValue is not null then perform DialogCleanupSteps(element)
+    if IsFullyActive(element.[[node document]]) is false then return ~unused~
+    if IsConnected(element) is false then return ~unused~
+    if value is not null and oldValue is null then perform DialogSetupSteps(element)
+
+clause api-for-a-and-area-elements:concept-element-attributes-change-ext: The following attribute change steps, given _element_, _localName_, _oldValue_, _value_, and _namespace_, are used for all `a` and `area` elements:
+
+  operation AttributeChangeStepsForHyperlinkElements(element, localName, oldValue, value, namespace)
+    if namespace is not null then return ~unused~
+    if oldValue is value then return ~unused~
+    if localName is "href" then perform SetTheUrlOfAHyperlink(element)
+    if localName is one of ("href", "referrerpolicy", "rel") then perform ConsiderSpeculativeLoads(element.[[node document]])

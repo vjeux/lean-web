@@ -5,8 +5,6 @@
 [operations]
 ContentDocument: TheDocumentReferencedBy
 CreateAPotentialCORSRequest: IsAccessPrevented, TheRequestFor
-DocumentBaseURL: IsASameDocumentURLReference, IsInTheSameDocument, MakeTheURLReferencesAbsolute, TheBaseURLFor, TheBaseURLOfTheStyleSheetWith, TheStyleSheetsOfAnExternalDocument, TheXMLBaseOf
-EncodingParseAURL: SetTheURLOfAnSVGAElement
 FollowTheHyperlink: WhenALinkIsActivated
 GetTrustedTypeCompliantString: set SVGAnimatedString.baseVal
 HasDecodingErrors: TheDecodedImageOf
@@ -18,9 +16,7 @@ LayOutAsIfAbsolutelyPositioned: TheCSSLayoutOf
 MatchASelectorAgainstAnElement: DoesAStyleRuleApplyTo
 ParseACSSDeclarationBlock: TheDeclarationsOfTheStyleAttribute
 ParseAnXMLDocument: ParseADocumentFrom
-PrepareTheScriptElement: PrepareAnSVGScriptElement
 ResolvedToAnAbsoluteLength: TheLengthInPixelsOf
-RulesForParsingIntegers: HasAValidTabindex, TheTabindexOf
 Selection.addRange: AddARangeToTheSelectionOf
 Selection.removeAllRanges: RemoveAllRangesOfTheSelection, RemoveAllRangesOfTheSelectionOf
 SerializeACSSValue: ALengthInCSSSyntaxClosestTo
@@ -32,7 +28,6 @@ TheComputedStyleOf: ACloneForAMarker, TheComputedValueOf, TheTextWithItsInlineEl
 TheDeclarationThatWinsFor: IsSetByAStyleSheet, TheBaseURLOfTheStyleSheetWith
 TheDefaultSizingAlgorithm: TheConcreteObjectOf, TheConcreteObjectSizeOf, TheSizeByTheDefaultSizingAlgorithm
 TheMediaDataOf: TheDecodedImageOf
-UpdateAStyleBlock: UpdateAnSVGStyleElement
 get NavigatorLanguage.languages: TheLanguagePreferencesOfTheUser
 get Window.navigator: TheLanguagePreferencesOfTheUser
 

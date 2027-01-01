@@ -8,7 +8,7 @@ clause concept-create-element: To create an element, given _document_ (a documen
       let interface = ElementInterface(localName, "http://www.w3.org/1999/xhtml")
       set result = CreateAnElementInternal(document, interface, localName, "http://www.w3.org/1999/xhtml", prefix, "undefined", isValue, registry)
       perform ? RunStepsIf(synchronousCustomElements, closure())
-        perform ? UpgradeAnElement(result, definition)
+        perform ? UpgradeAnElement(definition, result)
       if #threw(exception) then
         perform ReportAnException(exception, CallbackGlobal(definition.[[constructor]]))
         set result.[[custom element state]] = "failed"

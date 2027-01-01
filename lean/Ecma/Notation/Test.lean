@@ -94,7 +94,7 @@ def stepCount (p : Except LinkError Program) (alg : Name) : Except LinkError (Op
     | _ => none
 
 /-- The answer a link gives, or why it is refused, in a form with decidable equality. -/
-def outcome (p : Except LinkError (Option Nat)) : Option LinkError × Option Nat :=
+def outcome {α : Type} (p : Except LinkError (Option α)) : Option LinkError × Option α :=
   match p with
   | .ok n => (none, n)
   | .error e => (some e, none)
@@ -129,6 +129,15 @@ theorem link_refuses_double_definition :
       (some (.definedTwice n%"IfStatement"), none) ∧
     outcome (stepCount (Program.link [language, environment, environment]) n%"IsStrictlyEqual") =
       (some (.definedTwice n%"HostEnqueuePromiseJob"), none) := by
+  decide
+
+/-- spec 010 FR11 (`program_link_cases`): two programs can say what one thing has, as HTML says more of the DOM Standard's documents, and the linked program has all of it, the first program's in front. One of them that
+names what the other one has is refused. -/
+theorem link_joins_members :
+    let says (names : List Name) : Program := { members := .ofSorted [(n%"Document", names.map fun name => { name })] }
+    let has (ps : List Program) := outcome ((Program.link ps).map fun p => (p.members.find? n%"Document").map (·.map (·.name)))
+    has [says [n%"URL", n%"type"], says [n%"active parser"]] = (none, some [n%"URL", n%"type", n%"active parser"]) ∧
+    has [says [n%"URL", n%"type"], says [n%"active parser", n%"type"]] = (some (.definedTwice n%"Document"), none) := by
   decide
 
 /-- spec 010 FR11 (`program_link_cases`): a definition of a hook no program declares is refused. -/

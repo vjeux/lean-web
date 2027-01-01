@@ -87,4 +87,106 @@ def «TaskQueueOf» : Alg :=
               (.call n%"TheTaskQueueOfAnotherAgent" [.var n%"source", .var n%"eventLoop"])] [],
         .return_ 0x02 (.var n%"source")] }
 
+def «StateOfTheAttribute» : Alg :=
+  { id := n%"StateOfTheAttribute",
+    clause := n%"enumerated-attribute",
+    params := [{ name := n%"element" }, { name := n%"name" }],
+    quantities := true,
+    body := .steps
+      [
+        .return_ 0x01
+          (.call n%"StateOfAValue"
+            [.var n%"name", .call n%"AttributeValue" [.var n%"element", .var n%"name"]])] }
+
+set_option exponentiation.threshold 16777216 in
+def «StateOfAValue» : Alg :=
+  { id := n%"StateOfAValue",
+    clause := n%"enumerated-attribute",
+    params := [{ name := n%"name" }, { name := n%"value" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.var n%"name") (.lit (.string u%"shadowrootmode")))
+          [
+            .return_ 0x0100
+              (.call n%"TheStateAmong"
+                [
+                  .var n%"value",
+                  .list [.lit (.string u%"open"), .lit (.string u%"closed")],
+                  .lit (.enum n%"None"),
+                  .lit (.enum n%"None")])] [],
+        .if_ 0x02 (.is (.var n%"name") (.lit (.string u%"shadowrootslotassignment")))
+          [
+            .return_ 0x0200
+              (.call n%"TheStateAmong"
+                [
+                  .var n%"value",
+                  .list [.lit (.string u%"named"), .lit (.string u%"manual")],
+                  .lit (.string u%"named"),
+                  .lit (.string u%"named")])] [],
+        .if_ 0x03
+          (.and
+            [
+              .is (.var n%"name") (.lit (.string u%"crossorigin")),
+              .is (.var n%"value") (.lit (.string u%""))])
+          [.return_ 0x0300 (.lit (.string u%"anonymous"))] [],
+        .if_ 0x04 (.is (.var n%"name") (.lit (.string u%"crossorigin")))
+          [
+            .return_ 0x0400
+              (.call n%"TheStateAmong"
+                [
+                  .var n%"value",
+                  .list [.lit (.string u%"anonymous"), .lit (.string u%"use-credentials")],
+                  .lit (.enum n%"No CORS"),
+                  .lit (.string u%"anonymous")])] [],
+        .if_ 0x05 (.is (.var n%"name") (.lit (.string u%"referrerpolicy")))
+          [
+            .return_ 0x0500
+              (.call n%"TheStateAmong"
+                [
+                  .var n%"value",
+                  .list
+                    [
+                      .lit (.string u%""),
+                      .lit (.string u%"no-referrer"),
+                      .lit (.string u%"no-referrer-when-downgrade"),
+                      .lit (.string u%"same-origin"),
+                      .lit (.string u%"origin"),
+                      .lit (.string u%"strict-origin"),
+                      .lit (.string u%"origin-when-cross-origin"),
+                      .lit (.string u%"strict-origin-when-cross-origin"),
+                      .lit (.string u%"unsafe-url")],
+                  .lit (.string u%""),
+                  .lit (.string u%"")])] [],
+        .if_ 0x06 (.is (.var n%"name") (.lit (.string u%"fetchpriority")))
+          [
+            .return_ 0x0600
+              (.call n%"TheStateAmong"
+                [
+                  .var n%"value",
+                  .list [.lit (.string u%"high"), .lit (.string u%"low"), .lit (.string u%"auto")],
+                  .lit (.string u%"auto"),
+                  .lit (.string u%"auto")])] [],
+        .perform 0x07 (.call n%"the steps of StateOfAValue at 7" []),
+        .return_ 0x08 (.lit (.enum n%"unused"))] }
+
+def «TheStateAmong» : Alg :=
+  { id := n%"TheStateAmong",
+    clause := n%"enumerated-attribute",
+    params := [
+      { name := n%"value" },
+      { name := n%"keywords" },
+      { name := n%"missing" },
+      { name := n%"invalid" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.var n%"value") (.lit .null)) [.return_ 0x0100 (.var n%"missing")] [],
+        .forEach 0x02 n%"keyword" (.var n%"keywords")
+          [
+            .if_ 0x0201
+              (.is (.call n%"IsAnASCIICaseInsensitiveMatch" [.var n%"value", .var n%"keyword"])
+                (.lit (.bool true))) [.return_ 0x020100 (.var n%"keyword")] []],
+        .return_ 0x03 (.var n%"invalid")] }
+
 end Web.Gen.Html.R202607

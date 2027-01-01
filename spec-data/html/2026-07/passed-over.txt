@@ -42,3 +42,83 @@ EnqueueIn: the microtask queue is the host's, and so is what puts something ther
   perform EnqueueAMicrotask($a)
 HasNoItems: the microtask queue is the host's, and so is the question whether it has something
   HasAMicrotask() is true
+AbortAParser: `AbortAParser` is the algorithm, and this asks whether it has run for this parser
+  if TheParser().[[aborted]] is true then return ~unused~
+AdjustSVGAttributes: the step before is the one that uses the table, and this is what the table says behind it
+  note "nothing"
+AdjustedCurrentNode: the step before is the one that uses the table, and this is what the table says behind it
+  note "nothing"
+CurrentNode: `PopTheCurrentNode` takes the last node off the stack, and that is the current one
+  else perform PopTheCurrentNode()
+  perform PopAllNodesDownTo(1)
+  perform PopTheCurrentNode()
+CurrentNode: the current node is the last one of the stack, so a node that is appended is the new one
+  #append($a, TheParser().[[stack of open elements]])
+CurrentTemplateInsertionMode: the current template insertion mode is the last one of the stack, so this is about it
+  #append("in body", TheParser().[[stack of template insertion modes]])
+  #append("in column group", TheParser().[[stack of template insertion modes]])
+  #append("in row", TheParser().[[stack of template insertion modes]])
+  #append("in table body", TheParser().[[stack of template insertion modes]])
+  #append("in table", TheParser().[[stack of template insertion modes]])
+  #append("in template", TheParser().[[stack of template insertion modes]])
+  if IsAnHTMLElementNamed($a, "template") is true then #append("in template", parser.[[stack of template insertion modes]])
+  #removeLast(TheParser().[[stack of template insertion modes]])
+ElementID: `TheFirstElementWithTheID` compares the ID of each element itself
+  if IsAnHTMLElementNamed(TheFirstElementWithTheID(Root($a), AttributeWith($a, null, "form").[[value]]), "form") is true then perform AssociateWithAForm($a, TheFirstElementWithTheID(Root($a), AttributeWith($a, null, "form").[[value]]))
+EncodingSniffingAlgorithm: the sentence only explains when this happens
+  if encoding is TheParser().[[encoding]] then set TheParser().[[confidence]] = ~certain~; return ~unused~
+GenericElementParsingAlgorithm: `kind` says which of the two algorithms called this one
+  if kind is ~RAWTEXT~ then perform SwitchTo(~RAWTEXT state~) else perform SwitchTo(~RCDATA state~)
+GetAnAttribute: these are steps of that algorithm, and end it
+  if ? ByteAt($a) is 0x3E then return null
+  if ? ByteAt($a) is not 0x3D then return Record { [[name]]: $b, [[value]]: "" }
+  return Record { [[name]]: $a, [[value]]: $b }
+  return Record { [[name]]: $a, [[value]]: "" }
+GetAnEncoding: the sentence before asks for it, and `encoding` is failure where it gave none
+  if $b is ~failure~ then set $b = $a.[[node document]].[[encoding]]
+HTMLFragmentParsingAlgorithm: a parser has a context element only when that algorithm has made it, so this asks for the context element
+  if $a is #first(TheParser().[[stack of open elements]]) then set $b = true; if TheParser().[[context element]] is not null then set $a = TheParser().[[context element]]
+  if TheParser().[[context element]] is null and IsAnHTMLElementNamed(CurrentNode(), "frameset") is false then perform SwitchTheInsertionModeTo("after frameset")
+  if TheParser().[[context element]] is null then #append(« », RelevantAgent($a).[[custom element reactions stack]].[[stack]])
+  if TheParser().[[context element]] is null then let queue = PopTheElementQueue(RelevantAgent($a)); perform InvokeCustomElementReactions(queue)
+  TheParser().[[context element]] is not null
+  TheParser().[[context element]] is null
+HasTheElementInTableScope: the sentence says in parentheses why the element may still be there
+  if TheFormattingElementNamed("a") is not null then perform HTMLParseError(); let earlier = TheFormattingElementNamed("a"); perform AdoptionAgencyAlgorithm(TheParser().[[token]]); perform RemoveTheFormattingElement(earlier); perform RemoveFromTheStack(earlier)
+InclusiveDescendants: `NextDescendant` goes on in tree order by itself
+  if IsAnHTMLElementNamedOneOf($a, « "select", "hr", "option", "datalist" ») is true or IsAnHTMLElementNamed($a, "optgroup") is true and HasAnOptgroupInBetween($a, $b) is true then set $a = NextDescendant($a, $b, false) else set $a = NextDescendant($a, $b, true)
+InclusiveDescendants: `TheListOfOptions` has its elements in tree order already
+  if HasContentAttribute($a, "multiple") is false and DisplaySize($a) is 1 and #isEmpty(TheSelectedOptions($a)) then perform SelectTheFirstOptionThatIsNotDisabled($a); return ~unused~
+  if HasContentAttribute($a, "multiple") is false and #listLength(TheSelectedOptions($a)) >= 2 then perform KeepOnlyTheLastSelectedOption($a)
+InclusiveDescendants: the ancestors are gone through from the nearest on, which is reverse tree order, and no descendants come into it
+  for each $b in InclusiveAncestors($a)
+  for each $b in TheAncestorsFromTheNearestOn($a)
+InclusiveDescendants: the children of a node stand in tree order already
+  for each $b in TemplateContentsOf($a).[[children]]
+InclusiveDescendants: the first child is the first of a node's descendants in tree order
+  let $b = FirstChild($a)
+IsAnHTMLIntegrationPoint: the sentence only says for what the token is there
+  set parser.[[context element]] = $a; set parser.[[start tag token of the context element]] = TheStartTagTokenOf($a)
+IsAnItemOf: `TheCustomElementDefinitionIn` goes through the set itself, for it gives the item
+  if TheCustomElementDefinitionIn($a, $b, $b) is not null then return TheCustomElementDefinitionIn($a, $b, $b)
+  if TheCustomElementDefinitionIn($a, $b, $c) is not null then return TheCustomElementDefinitionIn($a, $b, $c)
+IsInADocumentTreeInDom: `IsInADocumentTree` is DOM's other definition of the same words, and both look at the root
+  if IsInADocumentTree($a) is false then return ~unused~
+NewHTMLParser: the words say which parser is meant, and none is made here
+  if $a is an Object with slot [[Element]] and IsOnAStackOfOpenElements($a) is false then perform ProcessInternalResourceLinks($a.[[node document]])
+  if $a is not null and ContainerDocument($a) is not null then
+  if $a.[[parser]] is a HTML parser then
+  if IsOnAStackOfOpenElements($a) is true then return ~unused~
+  in parts
+  perform PlaceIntoTheInputStream(parser, $a)
+  set parser.[[at the end]] = true; perform RunTheParser(parser); perform EndToWorkWith(parser)
+  set parser.[[form element pointer]] = TheNearestFormElement($a)
+  set parser.[[stack of open elements]] = « $a »
+  set TheParser().[[blocked]] = false
+  set TheParser().[[blocked]] = true
+NextInputCharacter: `JustBeforeTheNextInputCharacter` is the place in front of it, and not the character
+  set TheParser().[[insertion point]] = JustBeforeTheNextInputCharacter()
+HTMLParseError: the step calls it in its first sentence
+  if #listLength(TheParser().[[stack of open elements]]) is 1 or IsAnHTMLElementNamed(TheParser().[[stack of open elements]][1], "body") is false or HasAnElementOnTheStack(« "template" ») is true then note "nothing" else set TheParser().[[frameset-ok flag]] = $a; perform AddTheAttributesThatAreNotThere(TheParser().[[token]], TheParser().[[stack of open elements]][1])
+RelevantAgent: `reactionsStack` is that of the element's relevant agent, by step 1
+  else perform AddToSet($a, #last(reactionsStack.[[stack]]))

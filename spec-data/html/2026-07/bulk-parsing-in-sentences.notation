@@ -1,0 +1,4 @@
+clause insert-an-html-element: To insert an HTML element given a token _token_:
+
+  operation InsertAnHTMLElement(token)
+    return InsertAForeignElement(token, "http://www.w3.org/1999/xhtml", false)

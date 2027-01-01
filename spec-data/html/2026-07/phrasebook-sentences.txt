@@ -1,0 +1,778 @@
+# What sentences of `html` say, one by one.
+
+
+[line]
+if TheEncodingThatTheUserHasInstructed() is not null then return Record { [[encoding]]: TheEncodingThatTheUserHasInstructed(), [[confidence]]: ~certain~ }
+  If the user has explicitly instructed the user agent to override the document's character encoding with a specific encoding, optionally return that encoding with the confidence certain.
+if d is not null and ContainerDocument(d) is not null then
+  If the HTML parser for which this algorithm is being run is associated with a `Document` _d_ whose container document is non-null:
+if SameOrigin(parentDocument.[[origin]], d.[[origin]]) is true and IsUTF16BEOrLE(parentDocument.[[encoding]]) is false then return Record { [[encoding]]: parentDocument.[[encoding]], [[confidence]]: ~tentative~ }
+  If _parentDocument_'s origin is same origin with _d_'s origin and _parentDocument_'s character encoding is not UTF-16BE/LE, then return _parentDocument_'s character encoding, with the confidence tentative.
+if TheLikelyEncodingOfThePage(d) is not null then return Record { [[encoding]]: TheLikelyEncodingOfThePage(d), [[confidence]]: ~tentative~ }
+  Otherwise, if the user agent has information on the likely encoding for this page, e.g. based on the encoding of the page when it was last visited, then return that encoding, with the confidence tentative.
+return Record { [[encoding]]: TheDefaultEncoding(), [[confidence]]: ~tentative~ }
+  Otherwise, return an implementation-defined or user-specified default character encoding, with the confidence tentative. In controlled environments or in environments where the encoding of documents can be prescribed (for example, for user agents intended for dedicated use in new networks), the comprehensive `UTF-8` encoding is suggested. In other environments, the default encoding is typically dependent on the user's locale (an approximation of the languages, and thus often encodings, of the pages that the user is likely to frequent). The following table gives suggested defaults based on the user's locale, for compatibility with legacy content. Locales are identified by BCP 47 language tags. ‖ Locale language ‖ Locale language ‖ Suggested default encoding ‖ | ar | Arabic | windows-1256 | | az | Azeri | windows-1254 | | ba | Bashkir | windows-1251 | | be | Belarusian | windows-1251 | | bg | Bulgarian | windows-1251 | | cs | Czech | windows-1250 | | el | Greek | ISO-8859-7 | | et | Estonian | windows-1257 | | fa | Persian | windows-1256 | | he | Hebrew | windows-1255 | | hr | Croatian | windows-1250 | | hu | Hungarian | ISO-8859-2 | | ja | Japanese | Shift_JIS | | kk | Kazakh | windows-1251 | | ko | Korean | EUC-KR | | ku | Kurdish | windows-1254 | | ky | Kyrgyz | windows-1251 | | lt | Lithuanian | windows-1257 | | lv | Latvian | windows-1257 | | mk | Macedonian | windows-1251 | | pl | Polish | ISO-8859-2 | | ru | Russian | windows-1251 | | sah | Yakut | windows-1251 | | sk | Slovak | windows-1250 | | sl | Slovenian | ISO-8859-2 | | sr | Serbian | windows-1251 | | tg | Tajik | windows-1251 | | th | Thai | windows-874 | | tr | Turkish | windows-1254 | | tt | Tatar | windows-1251 | | uk | Ukrainian | windows-1251 | | vi | Vietnamese | windows-1258 | | zh-Hans, zh-CN, zh-SG | Chinese, Simplified | GBK | | zh-Hant, zh-HK, zh-MO, zh-TW | Chinese, Traditional | Big5 | | All other locales | All other locales | windows-1252 |
+in parts
+  Prescan for UTF-16 XML declarations: If _position_ points to:
+in parts
+  If _position_ points to:
+perform ? AdvanceToTheEndOfTheComment(position)
+  Advance the _position_ pointer so that it points at the first 0x3E byte which is preceded by two 0x2D bytes (i.e. at the end of an ASCII '-->' sequence) and comes after the 0x3C byte that was found. (The two 0x2D bytes can be the same as those in the '<!--' sequence.)
+perform ? AdvanceToOneOf(position, « 0x09, 0x0A, 0x0C, 0x0D, 0x20, 0x2F »)
+  Advance the _position_ pointer so that it points at the next 0x09, 0x0A, 0x0C, 0x0D, 0x20, or 0x2F byte (the one in sequence of characters matched above).
+let charset = null
+  Let _charset_ be the null value (which, for the purposes of this algorithm, is distinct from an unrecognized encoding or the empty string).
+if attribute is null then jump to "processing"
+  If no attribute was sniffed, then jump to the processing step below.
+if attributeList contains attribute.[[name]] then jump to "attributes"
+  If the attribute's name is already in _attributeList_, then return to the step labeled attributes.
+#append(attribute.[[name]], attributeList)
+  Add the attribute's name to _attributeList_.
+if attribute.[[name]] is "http-equiv" then
+  If the attribute's name is *"http-equiv"*:
+if attribute.[[value]] is "content-type" then set gotPragma = true
+  If the attribute's value is *"content-type"*, then set _gotPragma_ to true.
+else if attribute.[[name]] is "content" then
+  Otherwise, if the attribute's name is *"content"*:
+let extracted = AlgorithmForExtractingACharacterEncodingFromAMetaElement(attribute.[[value]])
+  Apply the algorithm for extracting a character encoding from a `meta` element, giving the attribute's value as the string to parse.
+if extracted is not ~failure~ and extracted is not null and charset is null then set charset = extracted; set needPragma = true
+  If a character encoding is returned, and if _charset_ is still set to null, let _charset_ be the encoding returned, and set _needPragma_ to true.
+else if attribute.[[name]] is "charset" then
+  Otherwise, if the attribute's name is *"charset"*:
+set charset = GetAnEncoding(attribute.[[value]]); set needPragma = false
+  Let _charset_ be the result of getting an encoding from the attribute's value, and set _needPragma_ to false.
+if needPragma is true and gotPragma is false then jump to "next byte"
+  If _needPragma_ is true but _gotPragma_ is false, then jump to the step below labeled next byte.
+if IsUTF16BEOrLE(charset) is true then set charset = ~UTF-8~
+  If _charset_ is UTF-16BE/LE, then set _charset_ to UTF-8.
+perform ? AdvanceToOneOf(position, « 0x09, 0x0A, 0x0C, 0x0D, 0x20, 0x3E »)
+  Advance the _position_ pointer so that it points at the next 0x09 (HT), 0x0A (LF), 0x0C (FF), 0x0D (CR), 0x20 (SP), or 0x3E (>) byte.
+perform ? GetAttributesUntilThereAreNoMore(position); jump to "next byte"
+  Repeatedly get an attribute until no further attributes can be found, then jump to the step below labeled next byte.
+perform ? AdvanceToOneOf(position, « 0x3E »)
+  Advance the _position_ pointer so that it points at the first 0x3E byte (>) that comes after the 0x3C byte that was found.
+else
+  ↪ Any other byte
+note "nothing"
+  Do nothing with that byte.
+perform ? Advance(position); jump to "loop"
+  Move _position_ so it points at the next byte in the input byte stream, and return to the step above labeled loop.
+while (? ByteAt(position)) is one of (0x09, 0x0A, 0x0C, 0x0D, 0x20, 0x2F) do perform ? Advance(position)
+  If the byte at _position_ is one of 0x09 (HT), 0x0A (LF), 0x0C (FF), 0x0D (CR), 0x20 (SP), or 0x2F (/), then advance _position_ to the next byte and redo this step.
+if ? ByteAt(position) is 0x3E then return null
+  If the byte at _position_ is 0x3E (>), then abort the get an attribute algorithm. There isn't one.
+note "Otherwise, the byte at _position_ is the start of the attribute name."
+  Otherwise, the byte at _position_ is the start of the attribute name.
+perform ? Advance(position); jump to "value"
+  Advance _position_ to the next byte and jump to the step below labeled value.
+else if ? ByteAt(position) is one of (0x09, 0x0A, 0x0C, 0x0D, 0x20) then
+  Otherwise, if it is 0x09 (HT), 0x0A (LF), 0x0C (FF), 0x0D (CR), or 0x20 (SP):
+else if ? ByteAt(position) is one of (0x2F, 0x3E) then
+  Otherwise, if it is 0x2F (/) or 0x3E (>):
+return Record { [[name]]: attributeName, [[value]]: "" }
+  Abort the get an attribute algorithm. The attribute's name is the value of _attributeName_, its value is the empty string.
+set attributeName = AppendTo(attributeName, ? ByteAt(position) + 0x20)
+  Append the code point _b_+0x20 to _attributeName_ (where _b_ is the value of the byte at _position_). (This converts the input to lowercase.)
+set attributeName = AppendTo(attributeName, ? ByteAt(position))
+  Append the code point with the same value as the byte at _position_ to _attributeName_. (It doesn't actually matter how bytes outside the ASCII range are handled here, since only ASCII bytes can contribute to the detection of a character encoding.)
+perform ? Advance(position); #goBack()
+  Advance _position_ to the next byte and return to the previous step.
+while (? ByteAt(position)) is one of (0x09, 0x0A, 0x0C, 0x0D, 0x20) do perform ? Advance(position)
+  If the byte at _position_ is one of 0x09 (HT), 0x0A (LF), 0x0C (FF), 0x0D (CR), or 0x20 (SP), then advance _position_ to the next byte, then, repeat this step.
+if ? ByteAt(position) is not 0x3D then return Record { [[name]]: attributeName, [[value]]: "" }
+  If the byte at _position_ is not 0x3D (=), abort the get an attribute algorithm. The attribute's name is the value of _attributeName_, its value is the empty string.
+perform ? Advance(position)
+  Advance _position_ past the 0x3D (=) byte.
+if ? ByteAt(position) is one of (0x22, 0x27) then
+  If it is 0x22 (") or 0x27 ('):
+let b = ? ByteAt(position)
+  Let _b_ be the value of the byte at _position_.
+perform ? Advance(position)
+  Advance _position_ to the next byte.
+if ? ByteAt(position) is b then perform ? Advance(position); return Record { [[name]]: attributeName, [[value]]: attributeValue }
+  If the value of the byte at _position_ is the value of _b_, then advance _position_ to the next byte and abort the *"get an attribute"* algorithm. The attribute's name is the value of _attributeName_, and its value is the value of _attributeValue_.
+else set attributeValue = AppendTo(attributeValue, ? ByteAt(position))
+  Otherwise, append a code point to _attributeValue_ whose value is the same as the value of the byte at _position_.
+else if ? ByteAt(position) is 0x3E then
+  Otherwise, if it is 0x3E (>):
+set attributeValue = AppendTo(attributeValue, ? ByteAt(position) + 0x20)
+  Append a code point _b_+0x20 to _attributeValue_ (where _b_ is the value of the byte at _position_).
+set attributeValue = AppendTo(attributeValue, ? ByteAt(position))
+  Append a code point with the same value as the byte at _position_ to _attributeValue_.
+if ? ByteAt(position) is one of (0x09, 0x0A, 0x0C, 0x0D, 0x20, 0x3E) then
+  If it is 0x09 (HT), 0x0A (LF), 0x0C (FF), 0x0D (CR), 0x20 (SP), or 0x3E (>):
+return Record { [[name]]: attributeName, [[value]]: attributeValue }
+  Abort the get an attribute algorithm. The attribute's name is the value of _attributeName_ and its value is the value of _attributeValue_.
+if DoesItPointTo(encodingPosition, « 0x3C, 0x3F, 0x78, 0x6D, 0x6C ») is false then return ~failure~
+  If _encodingPosition_ does not point to the start of a byte sequence 0x3C, 0x3F, 0x78, 0x6D, 0x6C (``<?xml``), then return failure.
+set encodingPosition.[[index]] = encodingPosition.[[index]] + 8
+  Advance _encodingPosition_ past the 0x67 (g) byte.
+while (ByteOrTheEnd(encodingPosition)) is not ~end~ and ByteOrTheEnd(encodingPosition) <= 0x20 do set encodingPosition.[[index]] = encodingPosition.[[index]] + 1
+  While the byte at _encodingPosition_ is less than or equal to 0x20 (i.e., it is either an ASCII space or control character), advance _encodingPosition_ to the next byte.
+if ByteOrTheEnd(encodingPosition) is not 0x3D then return ~failure~
+  If the byte at _encodingPosition_ is not 0x3D (=), then return failure.
+set encodingPosition.[[index]] = encodingPosition.[[index]] + 1
+  Advance _encodingPosition_ to the next byte.
+let quoteMark = ByteOrTheEnd(encodingPosition)
+  Let _quoteMark_ be the byte at _encodingPosition_.
+if quoteMark is not one of (0x22, 0x27) then return ~failure~
+  If _quoteMark_ is not either 0x22 (") or 0x27 ('), then return failure.
+let encodingEndPosition = ThePositionOfTheBytes(encodingPosition.[[stream]], « quoteMark », encodingPosition.[[index]]); if encodingEndPosition is -1 then return ~failure~
+  Let _encodingEndPosition_ be the position of the next occurrence of _quoteMark_ at or after _encodingPosition_. If _quoteMark_ does not occur again, then return failure.
+let potentialEncoding = BytesBetween(encodingPosition.[[stream]], encodingPosition.[[index]], encodingEndPosition)
+  Let _potentialEncoding_ be the sequence of the bytes between _encodingPosition_ (inclusive) and _encodingEndPosition_ (exclusive).
+if some byte in potentialEncoding satisfies (byte <= 0x20) then return ~failure~
+  If _potentialEncoding_ contains one or more bytes whose byte value is 0x20 or below, then return failure.
+if IsUTF16BEOrLE(encoding) is true then set encoding = ~UTF-8~
+  If the _encoding_ is UTF-16BE/LE, then change it to UTF-8.
+if IsUTF16BEOrLE(TheParser().[[encoding]]) is true then set TheParser().[[confidence]] = ~certain~; return ~unused~
+  If the encoding that is already being used to interpret the input stream is UTF-16BE/LE, then set the confidence to certain and return. The new encoding is ignored; if it was anything but the same encoding, then it would be clearly incorrect.
+if IsUTF16BEOrLE(encoding) is true then set encoding = ~UTF-8~
+  If the new encoding is UTF-16BE/LE, then change it to UTF-8.
+if encoding is ~x-user-defined~ then set encoding = ~windows-1252~
+  If the new encoding is x-user-defined, then change it to windows-1252.
+if encoding is TheParser().[[encoding]] then set TheParser().[[confidence]] = ~certain~; return ~unused~
+  If the new encoding is identical or equivalent to the encoding that is already being used to interpret the input stream, then set the confidence to certain and return. This happens when the encoding information found in the file matches what the encoding sniffing algorithm determined to be the encoding, and in the second pass through the parser if the first pass found that the encoding sniffing algorithm described in the earlier section failed to find the right encoding.
+if CanTheConverterBeChangedOnTheFly(TheParser(), encoding) is true then set TheParser().[[document]].[[encoding]] = encoding; set TheParser().[[encoding]] = encoding; set TheParser().[[confidence]] = ~certain~; return ~unused~
+  If all the bytes up to the last byte converted by the current decoder have the same Unicode interpretations in both the current encoding and the new encoding, and if the user agent supports changing the converter on the fly, then the user agent may change to the new converter for the encoding on the fly. Set the document's character encoding and the encoding used to convert the input stream to the new encoding, set the confidence to certain, and return.
+perform RestartTheNavigateAlgorithmWithTheEncoding(TheParser().[[document]], encoding)
+  Otherwise, restart the navigate algorithm, with historyHandling set to *"replace"* and other inputs kept the same, but this time skip the encoding sniffing algorithm and instead just set the encoding to the new encoding and the confidence to certain. Whenever possible, this should be done without actually contacting the network layer (the bytes should be re-parsed from memory), even if, e.g., the document is marked as not being cacheable. If this is not possible and contacting the network layer would involve repeating a request that uses a method other than ``GET``, then instead set the confidence to certain and ignore the new encoding. The resource will be misinterpreted. User agents may notify the user of the situation, to aid in application development.
+let node = #last(TheParser().[[stack of open elements]])
+  Let _node_ be the last node in the stack of open elements.
+if node is #first(TheParser().[[stack of open elements]]) then set last = true; if TheParser().[[context element]] is not null then set node = TheParser().[[context element]]
+  If _node_ is the first node in the stack of open elements, then set _last_ to true, and, if the parser was created as part of the HTML fragment parsing algorithm (fragment case), set _node_ to the _context_ element passed to that algorithm.
+assert TheParser().[[head element pointer]] is not null; perform SwitchTheInsertionModeTo("after head"); return ~unused~
+  Otherwise, the `head` element pointer is not null, switch the insertion mode to *"after head"* and return.
+set node = ElementAbove(node)
+  Let _node_ now be the node before _node_ in the stack of open elements.
+let node = CurrentNode()
+  Initialize _node_ to be the current node (the bottommost node of the stack).
+if node is targetNode then return true
+  If _node_ is _targetNode_, terminate in a match state.
+if IsOneOfTheElementTypes(node, list, isWide) is true then return false
+  Otherwise, if _node_ is one of the element types in _list_, terminate in a failure state.
+set node = ElementAbove(node); #goTo(2)
+  Otherwise, set _node_ to the previous entry in the stack of open elements and return to step 2. (This will never fail, since the loop will always terminate in the previous step if the top of the stack — an `html` element — is reached.)
+if #listLength(ThoseMadeAlike(element)) >= 3 then perform RemoveTheFormattingElement(#first(ThoseMadeAlike(element)))
+  If there are already three elements in the list of active formatting elements after the last marker, if any, or anywhere in the list if there are no markers, that have the same tag name, namespace, and attributes as _element_, then remove the earliest such element from the list of active formatting elements. For these purposes, the attributes must be compared as they were when the elements were created by the parser; two elements have the same attributes if all their parsed attributes can be paired such that the two attributes in each pair have identical names, namespaces, and values (the order of the attributes does not matter).
+if #isEmpty(TheParser().[[list of active formatting elements]]) then return ~unused~
+  If there are no entries in the list of active formatting elements, then there is nothing to reconstruct; stop this algorithm.
+if IsAMarkerOrOpen(#last(TheParser().[[list of active formatting elements]])) is true then return ~unused~
+  If the last (most recently added) entry in the list of active formatting elements is a marker, or if it is an element that is in the stack of open elements, then there is nothing to reconstruct; stop this algorithm.
+let entry = #listLength(TheParser().[[list of active formatting elements]]) - 1
+  Let _entry_ be the last (most recently added) element in the list of active formatting elements.
+if entry is 0 then jump to "create"
+  If there are no entries before _entry_ in the list of active formatting elements, then jump to the step labeled create.
+set entry = entry - 1
+  Let _entry_ be the entry one earlier than _entry_ in the list of active formatting elements.
+if IsAMarkerOrOpen(TheParser().[[list of active formatting elements]][entry]) is false then jump to "rewind"
+  If _entry_ is neither a marker nor an element that is also in the stack of open elements, go to the step labeled rewind.
+set entry = entry + 1
+  Let _entry_ be the element one later than _entry_ in the list of active formatting elements.
+let newElement = InsertAnHTMLElement(TheTokenFor(TheParser().[[list of active formatting elements]][entry]))
+  Insert an HTML element for the token for which the element _entry_ was created, to obtain _newElement_.
+set TheParser().[[list of active formatting elements]][entry] = newElement
+  Replace the entry for _entry_ in the list with an entry for _newElement_.
+if newElement is not #last(TheParser().[[list of active formatting elements]]) then jump to "advance"
+  If the entry for _newElement_ in the list of active formatting elements is not the last entry in the list, return to the step labeled advance.
+let entry = #last(TheParser().[[list of active formatting elements]])
+  Let _entry_ be the last (most recently added) entry in the list of active formatting elements.
+#removeLast(TheParser().[[list of active formatting elements]])
+  Remove _entry_ from the list of active formatting elements.
+if entry is ~marker~ then return ~unused~
+  If _entry_ was a marker, then stop the algorithm at this point.
+note "The list has been cleared up to the last marker."
+  The list has been cleared up to the last marker.
+#goTo(1)
+  Go to step 1.
+set TheParser().[[current attribute]].[[name]] = AppendTo("", TheParser().[[current input character]]); set TheParser().[[current attribute]].[[value]] = ""
+  Set that attribute's name to the current input character, and its value to the empty string.
+set TheParser().[[current attribute]].[[name]] = ""; set TheParser().[[current attribute]].[[value]] = ""
+  Set that attribute name and value to the empty string.
+set TheParser().[[current tag token]].[[self-closing flag]] = true
+  Set the self-closing flag of the current tag token.
+if AreTheNextCharacters("--", false) is true then
+  If the next few characters is Two U+002D HYPHEN-MINUS characters (-):
+perform ConsumeCharacters(2); set TheParser().[[current comment token]] = CommentToken(""); perform SwitchTo(~comment start state~)
+  Consume those two characters, create a comment token whose data is the empty string, and switch to the comment start state.
+else if AreTheNextCharacters("DOCTYPE", true) is true then
+  Otherwise, if the next few characters is ASCII case-insensitive match for *"DOCTYPE"*:
+perform ConsumeCharacters(7); perform SwitchTo(~DOCTYPE state~)
+  Consume those characters and switch to the DOCTYPE state.
+else if AreTheNextCharacters("[CDATA[", false) is true then
+  Otherwise, if the next few characters is *"[CDATA["*:
+perform ConsumeCharacters(7)
+  Consume those characters.
+perform SwitchTo(~bogus comment state~)
+  Switch to the bogus comment state (don't consume anything in the current state).
+set TheParser().[[current comment token]].[[data]] = ConcatenationOf(« TheParser().[[current comment token]].[[data]], "--!" »)
+  Append two U+002D HYPHEN-MINUS characters (-) and a U+0021 EXCLAMATION MARK character (!) to the comment token's data.
+set TheParser().[[current DOCTYPE token]].[[force-quirks flag]] = true
+  Set its force-quirks flag to on.
+set TheParser().[[current DOCTYPE token]].[[force-quirks flag]] = true
+  Set the current DOCTYPE token's force-quirks flag to on.
+set TheParser().[[current DOCTYPE token]].[[public identifier]] = ""; perform SwitchTo(~DOCTYPE public identifier (double-quoted) state~)
+  Set the current DOCTYPE token's public identifier to the empty string (not missing), then switch to the DOCTYPE public identifier (double-quoted) state.
+set TheParser().[[current DOCTYPE token]].[[public identifier]] = ""; perform SwitchTo(~DOCTYPE public identifier (single-quoted) state~)
+  Set the current DOCTYPE token's public identifier to the empty string (not missing), then switch to the DOCTYPE public identifier (single-quoted) state.
+set TheParser().[[current DOCTYPE token]].[[system identifier]] = ""; perform SwitchTo(~DOCTYPE system identifier (double-quoted) state~)
+  Set the current DOCTYPE token's system identifier to the empty string (not missing), then switch to the DOCTYPE system identifier (double-quoted) state.
+set TheParser().[[current DOCTYPE token]].[[system identifier]] = ""; perform SwitchTo(~DOCTYPE system identifier (single-quoted) state~)
+  Set the current DOCTYPE token's system identifier to the empty string (not missing), then switch to the DOCTYPE system identifier (single-quoted) state.
+note "(This does not set the current DOCTYPE token's force-quirks flag to on.)"
+  (This does not set the current DOCTYPE token's force-quirks flag to on.)
+if IsAnASCIIAlpha(TheParser().[[current input character]]) is true or TheParser().[[current input character]] is <U+005F LOW LINE> then
+  If the current input character is ASCII alpha or U+005F LOW LINE (_):
+let target = TheParser().[[temporary buffer]]
+  Let _target_ be the concatenation of the code points in the _temporaryBuffer_, in the order they were added to the buffer.
+if IsAnASCIICaseInsensitiveMatch(target, "xml") is true or IsAnASCIICaseInsensitiveMatch(target, "xml-stylesheet") is true then
+  If _target_ is an ASCII case-insensitive match for *"xml"* or *"xml-stylesheet"*:
+else if IsAnASCIIAlphanumeric(TheParser().[[current input character]]) is true or TheParser().[[current input character]] is one of (<U+002D HYPHEN-MINUS>, <U+005F LOW LINE>) then
+  Otherwise, if the current input character is ASCII alphanumeric, U+002D HYPHEN-MINUS (-), or U+005F LOW LINE (_):
+if TheParser().[[current input character]] is one of (<U+0078 LATIN SMALL LETTER X>, <U+0058 LATIN CAPITAL LETTER X>) then
+  If the current input character is U+0078 LATIN SMALL LETTER X or U+0058 LATIN CAPITAL LETTER X:
+set TheParser().[[character reference code]] = TheParser().[[character reference code]] + TheParser().[[current input character]] - 0x0030
+  Add a numeric version of the current input character (subtract 0x0030 from the character's code point) to the _characterReferenceCode_.
+set TheParser().[[character reference code]] = TheParser().[[character reference code]] + TheParser().[[current input character]] - 0x0037
+  Add a numeric version of the current input character as a hexadecimal digit (subtract 0x0037 from the character's code point) to the _characterReferenceCode_.
+set TheParser().[[character reference code]] = TheParser().[[character reference code]] + TheParser().[[current input character]] - 0x0057
+  Add a numeric version of the current input character as a hexadecimal digit (subtract 0x0057 from the character's code point) to the _characterReferenceCode_.
+if AreTheRulesThoseOfHTMLContent() is true then
+  If the stack of open elements is empty, or if the adjusted current node is an element in the HTML namespace, or if the adjusted current node is a MathML text integration point and the token is a start tag whose tag name is neither *"mglyph"* nor *"malignmark"*, or if the adjusted current node is a MathML text integration point and the token is a character token, or if the adjusted current node is a MathML `annotation-xml` element and the token is a start tag whose tag name is *"svg"*, or if the adjusted current node is an HTML integration point and the token is a start tag, or if the adjusted current node is an HTML integration point and the token is a character token, or if the token is an end-of-file token:
+perform TheRulesForForeignContent()
+  Process the token according to the rules given in the section for parsing tokens in foreign content.
+in parts
+  Determine the _adjustedInsertionLocation_ using the first matching steps from the following list:
+if TheParser().[[foster parenting]] is true and IsAnHTMLElementNamedOneOf(target, « "table", "tbody", "tfoot", "thead", "tr" ») is true then
+  If foster parenting is enabled and _target_ is a `table`, `tbody`, `tfoot`, `thead`, or `tr` element:
+let lastTemplate = TheLastElementOnTheStack("template")
+  Let _lastTemplate_ be the last `template` element in the stack of open elements, if any.
+let lastTable = TheLastElementOnTheStack("table")
+  Let _lastTable_ be the last `table` element in the stack of open elements, if any.
+if lastTable is null then let adjustedInsertionLocation = InsideAfterTheLastChild(#first(TheParser().[[stack of open elements]])); #goTo(3)
+  If there is no _lastTable_, then let _adjustedInsertionLocation_ be inside the first element in the stack of open elements (the `html` element), after its last child (if any), and abort these steps.
+if lastTable.[[parent]] is not null then let adjustedInsertionLocation = InsideBefore(lastTable.[[parent]], lastTable); #goTo(3)
+  If _lastTable_ has a parent node, then let _adjustedInsertionLocation_ be inside _lastTable_'s parent node, immediately before _lastTable_, and abort these steps.
+return adjustedInsertionLocation
+  Return the _adjustedInsertionLocation_.
+if DoesTheUserAgentCreateAMockElement(token) is true then perform CreateASpeculativeMockElement(namespace, token.[[tag name]], token.[[attributes]])
+  Otherwise, optionally create a speculative mock element given _namespace_, _token_'s tag name, and _token_'s attributes.
+let isValue = AttributeOfToken(token, "is")
+  Let _isValue_ be the value of the *"is"* attribute in _token_, if such an attribute exists; otherwise null.
+#append(« », RelevantAgent(document).[[custom element reactions stack]].[[stack]])
+  Push a new element queue onto _document_'s relevant agent's custom element reactions stack.
+note "(This will be the same element queue as was pushed above.)"
+  (This will be the same element queue as was pushed above.)
+if GetAnAttributeByNamespace("http://www.w3.org/2000/xmlns/", "xmlns", element) is not null and GetAnAttributeValue(element, "xmlns", "http://www.w3.org/2000/xmlns/") is not element.[[namespace]] then perform HTMLParseError()
+  If _element_ has an `xmlns` attribute in the XMLNS namespace whose value is not exactly the same as the element's namespace, that is a parse error.
+if GetAnAttributeByNamespace("http://www.w3.org/2000/xmlns/", "xlink", element) is not null and GetAnAttributeValue(element, "xlink", "http://www.w3.org/2000/xmlns/") is not "http://www.w3.org/1999/xlink" then perform HTMLParseError()
+  Similarly, if _element_ has an `xmlns:xlink` attribute in the XMLNS namespace whose value is not the XLink Namespace, that is a parse error.
+if IsAResettableElement(element) is true and IsFormAssociatedCustomElement(element) is false then perform TheResetAlgorithm(element)
+  If _element_ is a resettable element and not a form-associated custom element, then invoke its reset algorithm.
+note "(This initializes the element's value and checkedness based on the element's attributes.)"
+  (This initializes the element's value and checkedness based on the element's attributes.)
+if IsAFormAssociatedElement(element) is true and IsFormAssociatedCustomElement(element) is false and TheParser().[[form element pointer]] is not null and HasAnElementOnTheStack(« "template" ») is false and (IsAListedElement(element) is false or FirstAttributeNamed(element, "form") is null) and Root(intendedParent) is Root(TheParser().[[form element pointer]]) then perform AssociateWithAForm(element, TheParser().[[form element pointer]]); set element.[[parser inserted flag]] = true
+  If _element_ is a form-associated element and not a form-associated custom element, the `form` element pointer is not null, there is no `template` element on the stack of open elements, _element_ is either not listed or doesn't have a `form` attribute, and the _intendedParent_ is in the same tree as the element pointed to by the `form` element pointer, then associate _element_ with the `form` element pointed to by the `form` element pointer and set _element_'s parser inserted flag.
+if not #isEmpty(TheParser().[[stack of open elements]]) and adjustedInsertionLocation.[[parent]] is #first(TheParser().[[stack of open elements]]) and TheParser().[[root insertion target]] is not null then set adjustedInsertionLocation = InsideAfterTheLastChild(TheParser().[[root insertion target]])
+  If the node in which the _adjustedInsertionLocation_ finds itself is the first element in the stack of open elements and the parser's root insertion target is non-null, then set the _adjustedInsertionLocation_ to the parser's root insertion target, after its last child (if any).
+if IsItPossibleToInsert(element, insertionLocation) is false then return ~unused~
+  If it is not possible to insert _element_ at _insertionLocation_, abort these steps.
+if TheParser().[[context element]] is null then #append(« », RelevantAgent(element).[[custom element reactions stack]].[[stack]])
+  If the parser was not created as part of the HTML fragment parsing algorithm, then push a new element queue onto _element_'s relevant agent's custom element reactions stack.
+perform InsertAt(element, insertionLocation)
+  Insert _element_ at _insertionLocation_.
+if TheParser().[[context element]] is null then let queue = PopTheElementQueue(RelevantAgent(element)); perform InvokeCustomElementReactions(queue)
+  If the parser was not created as part of the HTML fragment parsing algorithm, then pop the element queue from _element_'s relevant agent's custom element reactions stack, and invoke custom element reactions in that queue.
+let element = CreateAnElementForAToken(token, namespace, adjustedInsertionLocation.[[parent]])
+  Let _element_ be the result of creating an element for the token given _token_, _namespace_, and the element in which the _adjustedInsertionLocation_ finds itself.
+if characters is present then let data = characters else let data = AppendTo("", TheParser().[[token]])
+  Let _data_ be the characters passed to the algorithm, or, if no characters were explicitly specified, the character of the character token being processed.
+if insertionLocation.[[parent]] is an Object with slot [[Document]] then return ~unused~
+  If _insertionLocation_ is in a `Document` node, then return.
+if TextNodeBefore(insertionLocation) is not null then perform AppendToTheDataOf(TextNodeBefore(insertionLocation), data)
+  If there is a `Text` node immediately before _insertionLocation_, then append _data_ to that `Text` node's data.
+else let text = CreateATextNode(insertionLocation.[[parent]].[[node document]], data); perform InsertAt(text, insertionLocation)
+  Otherwise, let _text_ be the result of creating a text node given the node document of the element in which _insertionLocation_ finds itself and _data_, and insert _text_ at _insertionLocation_.
+let data = TheParser().[[token]].[[data]]
+  Let _data_ be the data given in the comment token being processed.
+let comment = CreateACommentNode(insertionLocation.[[parent]].[[node document]], data)
+  Let _comment_ be the result of creating a comment node given the node document of the node in which the _insertionLocation_ finds itself and _data_.
+perform InsertAt(comment, insertionLocation)
+  Insert _comment_ at _insertionLocation_.
+let target = TheParser().[[token]].[[target]]
+  Let _target_ be the target given in the processing instruction token being processed.
+let data = TheParser().[[token]].[[data]]
+  Let _data_ be the data given in the processing instruction token being processed.
+let pi = ! CreateAProcessingInstructionNode(insertionLocation.[[parent]].[[node document]], target, data)
+  Let _pi_ be the result of creating a processing instruction node given the node document of the node in which the _insertionLocation_ finds itself, _target_, and _data_.
+perform InsertAt(pi, insertionLocation)
+  Insert _pi_ at _insertionLocation_.
+if kind is ~RAWTEXT~ then perform SwitchTo(~RAWTEXT state~) else perform SwitchTo(~RCDATA state~)
+  If the algorithm that was invoked is the generic raw text element parsing algorithm, switch the tokenizer to the RAWTEXT state; otherwise the algorithm invoked was the generic RCDATA element parsing algorithm, switch the tokenizer to the RCDATA state.
+perform SwitchTheInsertionModeTo("text")
+  Then, switch the insertion mode to *"text"*.
+perform InsertAComment(InsideAfterTheLastChild(TheParser().[[document]]))
+  Insert a comment as the last child of the `Document` object.
+perform InsertAProcessingInstruction(InsideAfterTheLastChild(TheParser().[[document]]))
+  Insert a processing instruction as the last child of the `Document` object.
+if TheParser().[[token]].[[name]] is not "html" or TheParser().[[token]].[[public identifier]] is not ~missing~ or TheParser().[[token]].[[system identifier]] is not one of (~missing~, "about:legacy-compat") then perform HTMLParseError()
+  If the DOCTYPE token's name is not *"html"*, or the token's public identifier is not missing, or the token's system identifier is neither missing nor *"about:legacy-compat"*, then there is a parse error.
+let doctype = CreateADoctype(TheParser().[[document]], EmptyIfMissing(TheParser().[[token]].[[name]]), EmptyIfMissing(TheParser().[[token]].[[public identifier]]), EmptyIfMissing(TheParser().[[token]].[[system identifier]]))
+  Let _doctype_ be the result of creating a doctype given the `Document` node, the name given in the DOCTYPE token (or the empty string if the name was missing), the public identifier given in the DOCTYPE token (or the empty string if the public identifier was missing), and the system identifier given in the DOCTYPE token (or the empty string if the system identifier was missing).
+perform ! AppendNode(doctype, TheParser().[[document]])
+  Then append _doctype_ to the `Document` node.
+note "nothing"
+  The system identifier and public identifier strings must be compared to the values given in the lists above in an ASCII case-insensitive manner.
+note "nothing"
+  A system identifier whose value is the empty string is not considered missing for the purposes of the conditions above.
+perform SwitchTheInsertionModeTo("before html")
+  Then, switch the insertion mode to *"before html"*.
+if IsAnIframeSrcdocDocument(TheParser().[[document]]) is false then perform HTMLParseError(); if TheParser().[[document]].[[parser cannot change the mode flag]] is false then set TheParser().[[document]].[[mode]] = "quirks"
+  If the document is not an `iframe` `srcdoc` document, then this is a parse error; if the parser cannot change the mode flag is false, set the `Document` to quirks mode.
+perform SwitchTheInsertionModeTo("before html"); perform ReprocessTheToken()
+  In any case, switch the insertion mode to *"before html"*, then reprocess the token.
+let created = CreateAnElementForAToken(TheParser().[[token]], "http://www.w3.org/1999/xhtml", TheParser().[[document]])
+  Create an element for the token in the HTML namespace, with the `Document` as the intended parent.
+perform ! AppendNode(created, TheParser().[[document]])
+  Append it to the `Document` object.
+#append(created, TheParser().[[stack of open elements]])
+  Put this element in the stack of open elements.
+let created = CreateAnElement(TheParser().[[document]], "html", "http://www.w3.org/1999/xhtml")
+  Create an `html` element whose node document is the `Document` object.
+set TheParser().[[head element pointer]] = CurrentNode()
+  Set the `head` element pointer to the newly created `head` element.
+if FirstAttributeNamed(CurrentNode(), "charset") is not null and GetAnEncoding(FirstAttributeNamed(CurrentNode(), "charset").[[value]]) is not ~failure~ and TheParser().[[confidence]] is ~tentative~ then perform ChangeTheEncoding(GetAnEncoding(FirstAttributeNamed(CurrentNode(), "charset").[[value]]))
+  If the element has a `charset` attribute, and getting an encoding from its value results in an encoding, and the confidence is currently tentative, then change the encoding to the resulting encoding.
+else if IsAMetaContentType(CurrentNode()) is true and FirstAttributeNamed(CurrentNode(), "content") is not null and AlgorithmForExtractingACharacterEncodingFromAMetaElement(FirstAttributeNamed(CurrentNode(), "content").[[value]]) is not one of (null, ~failure~) and TheParser().[[confidence]] is ~tentative~ then perform ChangeTheEncoding(AlgorithmForExtractingACharacterEncodingFromAMetaElement(FirstAttributeNamed(CurrentNode(), "content").[[value]]))
+  Otherwise, if the element has an `http-equiv` attribute whose value is an ASCII case-insensitive match for *"Content-Type"*, and the element has a `content` attribute, and applying the algorithm for extracting a character encoding from a `meta` element to that attribute's value returns an encoding, and the confidence is currently tentative, then change the encoding to the extracted encoding.
+else if (IsAStartTagNamed(TheParser().[[token]], « "noscript" ») is true and TheParser().[[scripting mode]] is not ~Disabled~) or IsAStartTagNamed(TheParser().[[token]], « "noframes", "style" ») is true then
+  Otherwise, if the token is a start tag whose tag name is *"noscript"*, if scripting mode is not Disabled or a start tag whose tag name is one of: *"noframes"*, *"style"*:
+else if IsAStartTagNamed(TheParser().[[token]], « "noscript" ») is true and TheParser().[[scripting mode]] is ~Disabled~ then
+  Otherwise, if the token is a start tag whose tag name is *"noscript"*, if scripting mode is Disabled:
+let element = CreateAnElementForAToken(TheParser().[[token]], "http://www.w3.org/1999/xhtml", adjustedInsertionLocation.[[parent]])
+  Create an element for the token in the HTML namespace, with the intended parent being the element in which the _adjustedInsertionLocation_ finds itself.
+if TheParser().[[scripting mode]] is not ~Fragment~ then set element.[[parser document]] = TheParser().[[document]]
+  If the scripting mode is not Fragment, then set the element's parser document to the `Document`.
+if TheParser().[[scripting mode]] is ~Inert~ then set element.[[already started]] = true
+  If the parser's scripting mode is Inert, then set the `script` element's already started to true.
+if TheParser().[[invoked by document.write()]] is true and DoesTheUserAgentPreventTheScriptFromExecuting(element) is true then set element.[[already started]] = true
+  If the parser was invoked via the `document.write()` or `document.writeln()` methods, then optionally set the `script` element's already started to true.
+note "nothing"
+  (For example, the user agent might use this clause to prevent execution of cross-origin scripts inserted via `document.write()` under slow network conditions, or when the page has already taken a long time to load.)
+perform InsertAt(element, AdjustedInsertionLocation(adjustedInsertionLocation))
+  Insert the newly created element at the adjusted insertion location given _adjustedInsertionLocation_.
+let templateStartTag = TheParser().[[token]]
+  Let _templateStartTag_ be the start tag.
+let intendedParent = adjustedInsertionLocation.[[parent]]
+  Let _intendedParent_ be the element in which the _adjustedInsertionLocation_ finds itself.
+if TheShadowRootModeOf(templateStartTag) is ~None~ or TheParser().[[allow declarative shadow roots]] is false or AdjustedCurrentNode() is #first(TheParser().[[stack of open elements]]) then perform InsertAnHTMLElement(TheParser().[[token]])
+  If any of the following are false: • _templateStartTag_'s `shadowrootmode` is not in the None state; • the parser's allow declarative shadow roots is true; or • the adjusted current node is not the topmost element in the stack of open elements, then insert an HTML element for the token.
+if #threw(exception) then
+  If an exception is thrown, then catch it and:
+perform MayReportAnErrorToTheDeveloperConsole(exception)
+  The user agent may report an error to the developer console.
+set template.[[template contents]] = shadow
+  Set _template_'s template contents to _shadow_.
+perform PopTheCurrentNode(); assert IsAnHTMLElementNamed(CurrentNode(), "head") is true
+  Pop the current node (which will be a `noscript` element) from the stack of open elements; the new current node will be a `head` element.
+else if IsOneOfTheWhitespaceTokens(TheParser().[[token]]) is true or IsACommentToken(TheParser().[[token]]) is true or IsAProcessingInstructionToken(TheParser().[[token]]) is true or IsAStartTagNamed(TheParser().[[token]], « "basefont", "bgsound", "link", "meta", "noframes", "style" ») is true then
+  Otherwise, if the token is a character token that is one of U+0009 CHARACTER TABULATION, U+000A LINE FEED (LF), U+000C FORM FEED (FF), U+000D CARRIAGE RETURN (CR), or U+0020 SPACE, a comment token, a processing instruction token, or a start tag whose tag name is one of: *"basefont"*, *"bgsound"*, *"link"*, *"meta"*, *"noframes"*, *"style"*:
+#append(TheParser().[[head element pointer]], TheParser().[[stack of open elements]])
+  Push the node pointed to by the `head` element pointer onto the stack of open elements.
+perform RemoveFromTheStack(TheParser().[[head element pointer]])
+  Remove the node pointed to by the `head` element pointer from the stack of open elements.
+note "(It might not be the current node at this point.)"
+  (It might not be the current node at this point.)
+perform AddTheAttributesThatAreNotThere(TheParser().[[token]], #first(TheParser().[[stack of open elements]]))
+  Otherwise, for each attribute on the token, check to see if the attribute is already present on the top element of the stack of open elements.
+note "It is said of the step before."
+  If it is not, add the attribute and its corresponding value to that element.
+if #listLength(TheParser().[[stack of open elements]]) is 1 or IsAnHTMLElementNamed(TheParser().[[stack of open elements]][1], "body") is false or HasAnElementOnTheStack(« "template" ») is true then note "nothing" else set TheParser().[[frameset-ok flag]] = "not ok"; perform AddTheAttributesThatAreNotThere(TheParser().[[token]], TheParser().[[stack of open elements]][1])
+  Parse error. If the stack of open elements has only one node on it, or if the second element on the stack of open elements is not a `body` element, or if there is a `template` element on the stack of open elements, then ignore the token. (fragment case or there is a `template` element on the stack) Otherwise, set the frameset-ok flag to *"not ok"*; then, for each attribute on the token, check to see if the attribute is already present on the `body` element (the second element) on the stack of open elements, and if it is not, add the attribute and its corresponding value to that element.
+perform Remove(TheParser().[[stack of open elements]][1])
+  Remove the second element on the stack of open elements from its parent node, if it has one.
+perform PopAllNodesDownTo(1)
+  Pop all the nodes from the bottom of the stack of open elements, from the current node up to, but not including, the root `html` element.
+if AreAllOpenElementsNamed(« "dd", "dt", "li", "optgroup", "option", "p", "rb", "rp", "rt", "rtc", "tbody", "td", "tfoot", "th", "thead", "tr", "body", "html" ») is false then perform HTMLParseError()
+  If there is a node in the stack of open elements that is not either a `dd` element, a `dt` element, an `li` element, an `optgroup` element, an `option` element, a `p` element, an `rb` element, an `rp` element, an `rt` element, an `rtc` element, a `tbody` element, a `td` element, a `tfoot` element, a `th` element, a `thead` element, a `tr` element, the `body` element, or the `html` element, then this is a parse error.
+if AreAllOpenElementsNamed(« "dd", "dt", "li", "optgroup", "option", "p", "rb", "rp", "rt", "rtc", "tbody", "td", "tfoot", "th", "thead", "tr", "body", "html" ») is false then perform HTMLParseError()
+  Otherwise, if there is a node in the stack of open elements that is not either a `dd` element, a `dt` element, an `li` element, an `optgroup` element, an `option` element, a `p` element, an `rb` element, an `rp` element, an `rt` element, an `rtc` element, a `tbody` element, a `td` element, a `tfoot` element, a `th` element, a `thead` element, a `tr` element, the `body` element, or the `html` element, then this is a parse error.
+if IsAnHTMLElementNamedOneOf(CurrentNode(), « "h1", "h2", "h3", "h4", "h5", "h6" ») is true then perform HTMLParseError(); perform PopTheCurrentNode()
+  If the current node is an HTML element whose tag name is one of *"h1"*, *"h2"*, *"h3"*, *"h4"*, *"h5"*, or *"h6"*, then this is a parse error; pop the current node off the stack of open elements.
+set TheParser().[[ignore a line feed]] = true
+  If the next token is a U+000A LINE FEED (LF) character token, then ignore that token and move on to the next one.
+note "(Newlines at the start of `pre` blocks are ignored as an authoring convenience.)"
+  (Newlines at the start of `pre` blocks are ignored as an authoring convenience.)
+let element = InsertAnHTMLElement(TheParser().[[token]]); if HasAnElementOnTheStack(« "template" ») is false then set TheParser().[[form element pointer]] = element
+  Insert an HTML element for the token, and, if there is no `template` element on the stack of open elements, set the `form` element pointer to point to the element created.
+if IsInTheSpecialCategory(node) is true and IsAnHTMLElementNamedOneOf(node, « "address", "div", "p" ») is false then jump to "done"
+  If _node_ is in the special category, but is not an `address`, `div`, or `p` element, then jump to the step labeled done below.
+set node = ElementAbove(node); jump to "loop"
+  Otherwise, set _node_ to the previous entry in the stack of open elements and return to the step labeled loop.
+perform InsertAnHTMLElement(TheParser().[[token]])
+  Finally, insert an HTML element for the token.
+let node = TheParser().[[form element pointer]]
+  Let _node_ be the element that the `form` element pointer is set to, or null if it is not set to an element.
+if node is null or HasTheElementInScope(node) is false then perform HTMLParseError(); return ~unused~
+  If _node_ is null or if the stack of open elements does not have _node_ in scope, then this is a parse error; return and ignore the token.
+if HasAnElementInButtonScope(« "p" ») is false then perform HTMLParseError(); perform InsertAnHTMLElement(StartTagToken("p"))
+  If the stack of open elements does not have a `p` element in button scope, then this is a parse error; insert an HTML element for a *"p"* start tag token with no attributes.
+if TheFormattingElementNamed("a") is not null then perform HTMLParseError(); let earlier = TheFormattingElementNamed("a"); perform AdoptionAgencyAlgorithm(TheParser().[[token]]); perform RemoveTheFormattingElement(earlier); perform RemoveFromTheStack(earlier)
+  If the list of active formatting elements contains an `a` element between the end of the list and the last marker on the list (or the start of the list if there is no marker on the list), then this is a parse error; run the adoption agency algorithm for the token, then remove that element from the list of active formatting elements and the stack of open elements if the adoption agency algorithm didn't already remove it (it might not have if the element is not in table scope).
+perform PushOntoTheListOfActiveFormattingElements(CurrentNode())
+  Push onto the list of active formatting elements that element.
+if HasAnElementInScope(« "nobr" ») is true then perform HTMLParseError(); perform AdoptionAgencyAlgorithm(TheParser().[[token]]); perform ReconstructTheActiveFormattingElements()
+  If the stack of open elements has a `nobr` element in scope, then this is a parse error; run the adoption agency algorithm for the token, then once again reconstruct the active formatting elements, if any.
+if TheParser().[[document]].[[mode]] is not "quirks" and HasAnElementInButtonScope(« "p" ») is true then perform CloseAPElement()
+  If the `Document` is not set to quirks mode, and the stack of open elements has a `p` element in button scope, then close a `p` element.
+if AttributeOfToken(TheParser().[[token]], "type") is null or IsAnASCIICaseInsensitiveMatch(AttributeOfToken(TheParser().[[token]], "type"), "hidden") is false then set TheParser().[[frameset-ok flag]] = "not ok"
+  If the token does not have an attribute with the name *"type"*, or if it does, but that attribute's value is not an ASCII case-insensitive match for *"hidden"*, then set the frameset-ok flag to *"not ok"*.
+if HasAnElementInScope(« "option", "optgroup" ») is true then perform HTMLParseError()
+  If the stack of open elements has an `option` element in scope or has an `optgroup` element in scope, then this is a parse error.
+note "(Newlines at the start of `textarea` elements are ignored as an authoring convenience.)"
+  (Newlines at the start of `textarea` elements are ignored as an authoring convenience.)
+else if IsAStartTagNamed(TheParser().[[token]], « "noembed" ») is true or (IsAStartTagNamed(TheParser().[[token]], « "noscript" ») is true and TheParser().[[scripting mode]] is not ~Disabled~) then
+  Otherwise, if the token is a start tag whose tag name is *"noembed"* or a start tag whose tag name is *"noscript"*, if scripting mode is not Disabled:
+if IsAnHTMLElementNamed(CurrentNode(), "ruby") is false then perform HTMLParseError()
+  If the current node is not now a `ruby` element, this is a parse error.
+if IsAnHTMLElementNamedOneOf(CurrentNode(), « "rtc", "ruby" ») is false then perform HTMLParseError()
+  If the current node is not now a `rtc` element or a `ruby` element, this is a parse error.
+note "(This fixes the case of MathML attributes that are not all lowercase.)"
+  (This fixes the case of MathML attributes that are not all lowercase.)
+note "(This fixes the use of namespaced attributes, in particular XLink.)"
+  (This fixes the use of namespaced attributes, in particular XLink.)
+note "(This fixes the case of SVG attributes that are not all lowercase.)"
+  (This fixes the case of SVG attributes that are not all lowercase.)
+note "(This fixes the use of namespaced attributes, in particular XLink in SVG.)"
+  (This fixes the use of namespaced attributes, in particular XLink in SVG.)
+perform PopElementsUntilTheNode(node); return ~unused~
+  Pop all the nodes from the current node up to _node_, including _node_, then stop these steps.
+set node = ElementAbove(node)
+  Set _node_ to the previous entry in the stack of open elements.
+if IsAnHTMLElementNamed(CurrentNode(), subject) is true and IsInTheListOfActiveFormattingElements(CurrentNode()) is false then perform PopTheCurrentNode(); return ~unused~
+  If the current node is an HTML element whose tag name is _subject_, and the current node is not in the list of active formatting elements, then pop the current node off the stack of open elements and return.
+let formattingElement = TheFormattingElementNamed(subject)
+  Let _formattingElement_ be the last element in the list of active formatting elements that: • is between the end of the list and the last marker in the list, if any, or the start of the list otherwise, and • has the tag name _subject_.
+if formattingElement is null then perform TheEntryForAnyOtherEndTag(); return ~unused~
+  If there is no such element, then act as described in the *"any other end tag"* entry above and return.
+if TheParser().[[stack of open elements]] does not contain formattingElement then perform HTMLParseError(); perform RemoveTheFormattingElement(formattingElement); return ~unused~
+  If _formattingElement_ is not in the stack of open elements, then this is a parse error; remove the element from the list, and return.
+if TheParser().[[stack of open elements]] contains formattingElement and HasTheElementInScope(formattingElement) is false then perform HTMLParseError(); return ~unused~
+  If _formattingElement_ is in the stack of open elements, but the element is not in scope, then this is a parse error; return.
+note "(But do not return.)"
+  (But do not return.)
+let furthestBlock = TheTopmostSpecialElementBelow(formattingElement)
+  Let _furthestBlock_ be the topmost node in the stack of open elements that is lower in the stack than _formattingElement_, and is an element in the special category.
+note "There might not be one."
+  There might not be one.
+if furthestBlock is null then perform PopElementsUntilTheNode(formattingElement); perform RemoveTheFormattingElement(formattingElement); return ~unused~
+  If there is no _furthestBlock_, then the UA must first pop all the nodes from the bottom of the stack of open elements, from the current node up to and including _formattingElement_, then remove _formattingElement_ from the list of active formatting elements, and finally return.
+let bookmark = IndexOfTheFormattingElement(formattingElement)
+  Let a bookmark note the position of _formattingElement_ in the list of active formatting elements relative to the elements on either side of it in the list.
+let created = CreateAnElementForAToken(TheTokenFor(node), "http://www.w3.org/1999/xhtml", commonAncestor); perform ReplaceTheEntriesFor(node, created); set node = created
+  Create an element for the token for which the element _node_ was created, in the HTML namespace, with _commonAncestor_ as the intended parent; replace the entry for _node_ in the list of active formatting elements with an entry for the new element, replace the entry for _node_ in the stack of open elements with an entry for the new element, and let _node_ be the new element.
+if lastNode is furthestBlock then set bookmark = IndexOfTheFormattingElement(node) + 1
+  If _lastNode_ is _furthestBlock_, then move the aforementioned bookmark to be immediately after the new _node_ in the list of active formatting elements.
+perform InsertAt(lastNode, AdjustedInsertionLocation(insertionLocation))
+  Insert whatever _lastNode_ ended up being in the previous step at the adjusted insertion location given _insertionLocation_.
+let created = CreateAnElementForAToken(TheTokenFor(formattingElement), "http://www.w3.org/1999/xhtml", furthestBlock)
+  Create an element for the token for which _formattingElement_ was created, in the HTML namespace, with _furthestBlock_ as the intended parent.
+perform MoveTheChildNodes(furthestBlock, created)
+  Take all of the child nodes of _furthestBlock_ and append them to the element created in the last step.
+perform ! AppendNode(created, furthestBlock)
+  Append that new element to _furthestBlock_.
+perform ReplaceAtTheBookmark(formattingElement, created, bookmark)
+  Remove _formattingElement_ from the list of active formatting elements, and insert the new element into the list of active formatting elements at the position of the aforementioned bookmark.
+perform RemoveFromTheStack(formattingElement); perform InsertIntoTheStackBelow(created, furthestBlock)
+  Remove _formattingElement_ from the stack of open elements, and insert the new element into the stack of open elements immediately below the position of _furthestBlock_ in that stack.
+if IsAnHTMLElementNamed(CurrentNode(), "script") is true then set CurrentNode().[[already started]] = true
+  If the current node is a `script` element, then set its already started to true.
+let script = CurrentNode(); assert IsAnHTMLElementNamed(script, "script") is true
+  Let _script_ be the current node (which will be a `script` element).
+let oldInsertionPoint = TheParser().[[insertion point]]
+  Let the _oldInsertionPoint_ have the same value as the current insertion point.
+note "This might cause some script to execute, which might cause new characters to be inserted into the tokenizer, and might cause the tokenizer to output more tokens, resulting in a reentrant invocation of the parser."
+  This might cause some script to execute, which might cause new characters to be inserted into the tokenizer, and might cause the tokenizer to output more tokens, resulting in a reentrant invocation of the parser.
+set TheParser().[[insertion point]] = oldInsertionPoint
+  Let the insertion point have the value of the _oldInsertionPoint_.
+note "(In other words, restore the insertion point to its previous value."
+  (In other words, restore the insertion point to its previous value.
+note "This value might be the *\"undefined\"* value.)"
+  This value might be the *"undefined"* value.)
+if TheParser().[[document]].[[pending parsing-blocking script]] is not null then
+  At this stage, if the pending parsing-blocking script is not null:
+if TheParser().[[script nesting level]] is not 0 then
+  If the script nesting level is not zero:
+set TheParser().[[parser pause flag]] = true; return ~unused~
+  Set the parser pause flag to true, and abort the processing of any nested invocations of the tokenizer, yielding control back to the caller.
+note "(Tokenization will resume when the caller returns to the *\"outer\"* tree construction stage.)"
+  (Tokenization will resume when the caller returns to the *"outer"* tree construction stage.)
+while TheParser().[[document]].[[pending parsing-blocking script]] is not null
+  While the pending parsing-blocking script is not null:
+let theScript = TheParser().[[document]].[[pending parsing-blocking script]]
+  Let _theScript_ be the pending parsing-blocking script.
+set TheParser().[[document]].[[pending parsing-blocking script]] = null
+  Set the pending parsing-blocking script to null.
+set TheParser().[[blocked]] = true
+  Block the tokenizer for this instance of the HTML parser, such that the event loop will not run tasks that invoke the tokenizer.
+if HasAStyleSheetThatIsBlockingScripts(TheParser().[[document]]) is true or theScript.[[ready to be parser-executed]] is false then perform SpinTheEventLoop(steps(if HasAStyleSheetThatIsBlockingScripts(TheParser().[[document]]) is false and theScript.[[ready to be parser-executed]] is true then return true else return false))
+  If the parser's `Document` has a style sheet that is blocking scripts or _theScript_'s ready to be parser-executed is false: spin the event loop until the parser's `Document` has no style sheet that is blocking scripts and _theScript_'s ready to be parser-executed becomes true.
+if TheParser().[[aborted]] is true then return ~unused~
+  If this parser has been aborted in the meantime, return.
+set TheParser().[[blocked]] = false
+  Unblock the tokenizer for this instance of the HTML parser, such that tasks that invoke the tokenizer can again be run.
+set TheParser().[[script nesting level]] = TheParser().[[script nesting level]] + 1; assert TheParser().[[script nesting level]] is 1
+  Increment the parser's script nesting level by one (it should be zero before this step, so this sets it to one).
+perform ExecuteTheScriptElement(theScript)
+  Execute the script element _theScript_.
+assert TheParser().[[script nesting level]] is 0; set TheParser().[[parser pause flag]] = false
+  If the parser's script nesting level is zero (which it always should be at this point), then set the parser pause flag to false.
+if IsACharacterToken(TheParser().[[token]]) is true and IsAnHTMLElementNamedOneOf(CurrentNode(), « "table", "tbody", "template", "tfoot", "thead", "tr" ») is true then
+  If the token is a character token, if the current node is `table`, `tbody`, `template`, `tfoot`, `thead`, or `tr` element:
+if AttributeOfToken(TheParser().[[token]], "type") is null or IsAnASCIICaseInsensitiveMatch(AttributeOfToken(TheParser().[[token]], "type"), "hidden") is false then #anythingElse()
+  If the token does not have an attribute with the name *"type"*, or if it does, but that attribute's value is not an ASCII case-insensitive match for *"hidden"*, then act as described in the *"anything else"* entry below.
+if HasAnElementOnTheStack(« "template" ») is true or TheParser().[[form element pointer]] is not null then note "nothing"
+  If there is a `template` element on the stack of open elements, or if the `form` element pointer is not null, ignore the token.
+set TheParser().[[form element pointer]] = InsertAnHTMLElement(TheParser().[[token]])
+  Insert an HTML element for the token, and set the `form` element pointer to point to the element created.
+#append(TheParser().[[token]], TheParser().[[pending table character tokens]])
+  Append the character token to the _pendingTableCharacterTokens_ list.
+if IsAnHTMLElementNamed(CurrentNode(), "caption") is false then perform HTMLParseError()
+  Now, if the current node is not a `caption` element, then this is a parse error.
+if HasAnElementInTableScope(« "tbody", "thead", "tfoot" ») is false then perform HTMLParseError()
+  If the stack of open elements does not have a `tbody`, `thead`, or `tfoot` element in table scope, this is a parse error; ignore the token.
+if IsAnHTMLElementNamed(CurrentNode(), TheParser().[[token]].[[tag name]]) is false then perform HTMLParseError()
+  Now, if the current node is not an HTML element with the same tag name as the token, then this is a parse error.
+assert HasAnElementInTableScope(« "td", "th" ») is true
+  Assert: the stack of open elements has a `td` or `th` element in table scope.
+if IsAnHTMLElementNamedOneOf(CurrentNode(), « "td", "th" ») is false then perform HTMLParseError()
+  If the current node is not now a `td` element or a `th` element, then this is a parse error.
+else if IsADoctypeToken(TheParser().[[token]]) is true or IsOneOfTheWhitespaceTokens(TheParser().[[token]]) is true or IsAStartTagNamed(TheParser().[[token]], « "html" ») is true then
+  Otherwise, if the token is a DOCTYPE token, a character token that is one of U+0009 CHARACTER TABULATION, U+000A LINE FEED (LF), U+000C FORM FEED (FF), U+000D CARRIAGE RETURN (CR), or U+0020 SPACE, or a start tag whose tag name is *"html"*:
+else if IsAStartTagNamed(TheParser().[[token]], « "b", "big", "blockquote", "body", "br", "center", "code", "dd", "div", "dl", "dt", "em", "embed", "h1", "h2", "h3", "h4", "h5", "h6", "head", "hr", "i", "img", "li", "listing", "menu", "meta", "nobr", "ol", "p", "pre", "ruby", "s", "small", "span", "strong", "strike", "sub", "sup", "table", "tt", "u", "ul", "var" ») is true or IsAFontTagThatBreaksOut(TheParser().[[token]]) is true or IsAnEndTagNamed(TheParser().[[token]], « "br", "p" ») is true then
+  Otherwise, if the token is a start tag whose tag name is one of: *"b"*, *"big"*, *"blockquote"*, *"body"*, *"br"*, *"center"*, *"code"*, *"dd"*, *"div"*, *"dl"*, *"dt"*, *"em"*, *"embed"*, *"h1"*, *"h2"*, *"h3"*, *"h4"*, *"h5"*, *"h6"*, *"head"*, *"hr"*, *"i"*, *"img"*, *"li"*, *"listing"*, *"menu"*, *"meta"*, *"nobr"*, *"ol"*, *"p"*, *"pre"*, *"ruby"*, *"s"*, *"small"*, *"span"*, *"strong"*, *"strike"*, *"sub"*, *"sup"*, *"table"*, *"tt"*, *"u"*, *"ul"*, *"var"*, a start tag whose tag name is *"font"*, if the token has any attributes named *"color"*, *"face"*, or *"size"*, or an end tag whose tag name is *"br"*, *"p"*:
+while IsAMathMLTextIntegrationPoint(CurrentNode()) is false and IsAnHTMLIntegrationPoint(CurrentNode()) is false and CurrentNode().[[namespace]] is not "http://www.w3.org/1999/xhtml" do perform PopTheCurrentNode()
+  While the current node is not a MathML text integration point, an HTML integration point, or an element in the HTML namespace, pop elements from the stack of open elements.
+else if IsAnEndTagNamed(TheParser().[[token]], « "script" ») is true and IsAnElementOfSVGNamed(CurrentNode(), « "script" ») is true then
+  Otherwise, if the token is an end tag whose tag name is *"script"*, if the current node is an SVG `script` element:
+if TheParser().[[active speculative HTML parser]] is null then perform PrepareAnSVGScriptElement(TheParser().[[node popped last]])
+  If the active speculative HTML parser is null and the user agent supports SVG, then Process the SVG `script` element according to the SVG rules.
+if AsciiLowercase(node.[[local name]]) is not TheParser().[[token]].[[tag name]] then perform HTMLParseError()
+  If _node_'s tag name, converted to ASCII lowercase, is not the same as the tag name of the token, then this is a parse error.
+if AsciiLowercase(node.[[local name]]) is TheParser().[[token]].[[tag name]] then perform PopElementsUntilTheNode(node); return ~unused~
+  If _node_'s tag name, converted to ASCII lowercase, is the same as the tag name of the token, pop elements from the stack of open elements until _node_ has been popped from the stack, and then return.
+let parser = TheParser(); if parser.[[active speculative HTML parser]] is not null then perform StopTheSpeculativeHTMLParser(parser); return ~unused~
+  If the active speculative HTML parser is not null, then stop the speculative HTML parser and return.
+perform UpdateTheCurrentDocumentReadiness(document, "interactive")
+  Update the current document readiness to *"interactive"*.
+while document.[[list of scripts that will execute when the document has finished parsing]] is not « »
+  While the list of scripts that will execute when the document has finished parsing is not empty:
+perform SpinTheEventLoop(steps(if #first(document.[[list of scripts that will execute when the document has finished parsing]]).[[ready to be parser-executed]] is true and HasAStyleSheetThatIsBlockingScripts(document) is false then return true else return false))
+  Spin the event loop until the first `script` in the list of scripts that will execute when the document has finished parsing has its ready to be parser-executed set to true and the parser's `Document` has no style sheet that is blocking scripts.
+perform ExecuteTheScriptElement(#first(document.[[list of scripts that will execute when the document has finished parsing]]))
+  Execute the script element given by the first `script` in the list of scripts that will execute when the document has finished parsing.
+#removeFirst(document.[[list of scripts that will execute when the document has finished parsing]])
+  Remove the first `script` element from the list of scripts that will execute when the document has finished parsing (i.e. shift out the first entry in the list).
+perform QueueAGlobalTask(~DOM manipulation task source~, document.[[Realm]].[[GlobalObject]], closure())
+  Queue a global task on the DOM manipulation task source given the `Document`'s relevant global object to run the following substeps:
+if #listLength(TheParser().[[stack of open elements]]) is 1 or IsAnHTMLElementNamed(TheParser().[[stack of open elements]][1], "body") is false or HasAnElementOnTheStack(« "template" ») is true then note "nothing"
+  If the stack of open elements has only one node on it, or if the second element on the stack of open elements is not a `body` element, or if there is a `template` element on the stack of open elements, then ignore the token.
+else set TheParser().[[frameset-ok flag]] = "not ok"; perform AddTheAttributesThatAreNotThere(TheParser().[[token]], TheParser().[[stack of open elements]][1])
+  (fragment case or there is a `template` element on the stack) Otherwise, set the frameset-ok flag to *"not ok"*; then, for each attribute on the token, check to see if the attribute is already present on the `body` element (the second element) on the stack of open elements, and if it is not, add the attribute and its corresponding value to that element.
+if #listLength(TheParser().[[stack of open elements]]) is 1 or IsAnHTMLElementNamed(TheParser().[[stack of open elements]][1], "body") is false then return ~unused~
+  If the stack of open elements has only one node on it, or if the second element on the stack of open elements is not a `body` element, then ignore the token.
+if TheParser().[[frameset-ok flag]] is "not ok" then note "nothing"
+  (fragment case or there is a `template` element on the stack) If the frameset-ok flag is set to *"not ok"*, ignore the token.
+else
+  Otherwise, run the following steps:
+set TheParser().[[token]].[[attributes]] = « »; #asInCase(37)
+  Drop the attributes from the token, and act as described in the next entry; i.e. act as if this was a *"br"* start tag token with no attributes, rather than the end tag token that it actually is.
+else
+  (fragment case) Otherwise:
+if HasAnElementOnTheStack(« "template" ») is false then perform StopParsing(TheParser().[[document]]) else perform HTMLParseError(); perform PopElementsUntil(« "template" »); perform ClearTheListOfActiveFormattingElementsUpToTheLastMarker(); #removeLast(TheParser().[[stack of template insertion modes]]); perform ResetTheInsertionModeAppropriately(); perform ReprocessTheToken()
+  If there is no `template` element on the stack of open elements, then stop parsing. (fragment case) Otherwise, this is a parse error. Pop elements from the stack of open elements until a `template` element has been popped from the stack. Clear the list of active formatting elements up to the last marker. Pop the current template insertion mode off the stack of template insertion modes. Reset the insertion mode appropriately. Reprocess the token.
+else perform SwitchTheInsertionModeTo("after after body")
+  (fragment case) Otherwise, switch the insertion mode to *"after after body"*.
+else perform PopTheCurrentNode()
+  (fragment case) Otherwise, pop the current node from the stack of open elements.
+if TheParser().[[context element]] is null and IsAnHTMLElementNamed(CurrentNode(), "frameset") is false then perform SwitchTheInsertionModeTo("after frameset")
+  If the parser was not created as part of the HTML fragment parsing algorithm (fragment case), and the current node is no longer a `frameset` element, then switch the insertion mode to *"after frameset"*.
+if AdjustedCurrentNode().[[namespace]] is "http://www.w3.org/2000/svg" then perform AdjustTheSVGTagName(TheParser().[[token]])
+  If the adjusted current node is an element in the SVG namespace, and the token's tag name is one of the ones in the first column of the following table, change the tag name to the name given in the corresponding cell in the second column.
+perform AcknowledgeTheSelfClosingFlag(); #asInCase(9)
+  Acknowledge the token's self-closing flag, and then act as described in the steps for a *"script"* end tag below.
+set document.[[load timing info]].[[DOM content loaded event start time]] = CurrentHighResolutionTime(document.[[Realm]].[[GlobalObject]])
+  Set the `Document`'s load timing info's DOM content loaded event start time to the current high resolution time given the `Document`'s relevant global object.
+perform FireAnEvent("DOMContentLoaded", document, TheInterface("Event"), Record { [[bubbles]]: true })
+  Fire an event named `DOMContentLoaded` at the `Document` object, with its `bubbles` attribute initialized to true.
+set document.[[load timing info]].[[DOM content loaded event end time]] = CurrentHighResolutionTime(document.[[Realm]].[[GlobalObject]])
+  Set the `Document`'s load timing info's DOM content loaded event end time to the current high resolution time given the `Document`'s relevant global object.
+perform EnableTheClientMessageQueueOf(document)
+  Enable the client message queue of the `ServiceWorkerContainer` object whose associated service worker client is the `Document` object's relevant settings object.
+perform InvokeWebDriverBiDiDOMContentLoaded(document.[[browsing context]], Record { [[id]]: document.[[during-loading navigation ID for WebDriver BiDi]], [[status]]: "pending", [[url]]: document.[[URL]] })
+  Invoke WebDriver BiDi DOM content loaded with the `Document`'s browsing context, and a new WebDriver BiDi navigation status whose id is the `Document` object's during-loading navigation ID for WebDriver BiDi, status is *"pending"*, and url is the `Document` object's URL.
+perform SpinTheEventLoop(steps(if #isEmpty(document.[[set of scripts that will execute as soon as possible]]) and #isEmpty(document.[[list of scripts that will execute in order as soon as possible]]) then return true else return false))
+  Spin the event loop until the set of scripts that will execute as soon as possible and the list of scripts that will execute in order as soon as possible are empty.
+perform SpinTheEventLoop(steps(if IsTheLoadEventDelayed(document) is false then return true else return false))
+  Spin the event loop until there is nothing that delays the load event in the `Document`.
+perform QueueAGlobalTask(~DOM manipulation task source~, document.[[Realm]].[[GlobalObject]], closure())
+  Queue a global task on the DOM manipulation task source given the `Document`'s relevant global object to run the following steps:
+perform UpdateTheCurrentDocumentReadiness(document, "complete")
+  Update the current document readiness to *"complete"*.
+if document.[[browsing context]] is null then return ~unused~
+  If the `Document` object's browsing context is null, then abort these steps.
+let window = document.[[Realm]].[[GlobalObject]]
+  Let _window_ be the `Document`'s relevant global object.
+set document.[[load timing info]].[[load event start time]] = CurrentHighResolutionTime(window)
+  Set the `Document`'s load timing info's load event start time to the current high resolution time given _window_.
+perform InvokeWebDriverBiDiLoadComplete(document.[[browsing context]], Record { [[id]]: document.[[during-loading navigation ID for WebDriver BiDi]], [[status]]: "complete", [[url]]: document.[[URL]] })
+  Invoke WebDriver BiDi load complete with the `Document`'s browsing context, and a new WebDriver BiDi navigation status whose id is the `Document` object's during-loading navigation ID for WebDriver BiDi, status is *"complete"*, and url is the `Document` object's URL.
+set document.[[during-loading navigation ID for WebDriver BiDi]] = null
+  Set the `Document` object's during-loading navigation ID for WebDriver BiDi to null.
+set document.[[load timing info]].[[load event end time]] = CurrentHighResolutionTime(window)
+  Set the `Document`'s load timing info's load event end time to the current high resolution time given _window_.
+assert document.[[page showing]] is false
+  Assert: `Document`'s page showing is false.
+set document.[[page showing]] = true
+  Set the `Document`'s page showing to true.
+perform FireAPageTransitionEvent("pageshow", window, false)
+  Fire a page transition event named `pageshow` at _window_ with false.
+perform CompletelyFinishLoading(document)
+  Completely finish loading the `Document`.
+perform QueueTheNavigationTimingEntry(document)
+  Queue the navigation timing entry for the `Document`.
+if document.[[print when loaded]] is true then perform PrintingSteps(document)
+  If the `Document`'s print when loaded flag is set, then run the printing steps.
+set document.[[ready for post-load tasks]] = true
+  The `Document` is now ready for post-load tasks.
+let speculativeParser = NewSpeculativeHTMLParser(parser)
+  Let _speculativeParser_ be a new speculative HTML parser, with the same state as _parser_.
+let speculativeDoc = AnIsomorphicMockDocument(parser.[[document]])
+  Let _speculativeDoc_ be a new isomorphic representation of _parser_'s `Document`, where all elements are instead speculative mock elements.
+set speculativeParser.[[document]] = speculativeDoc
+  Let _speculativeParser_ parse into _speculativeDoc_.
+perform InParallel(steps(perform RunTheParser(speculativeParser)))
+  In parallel, run _speculativeParser_ until it is stopped or until it reaches the end of its input stream.
+perform ThrowAwayTheInput(speculativeParser)
+  Throw away any pending content in _speculativeParser_'s input stream, and discard any future content that would have been added to it.
+if DoesTheUserAgentFetchSpeculatively(element) is true then perform PerformASpeculativeFetch(element)
+  Optionally, perform a speculative fetch for _element_.
+set document = CreateADocumentForAFragment(#currentRealm())
+  Let _document_ be a `Document` node whose type is *"html"*.
+if contextDocument.[[mode]] is "quirks" then set document.[[mode]] = "quirks"
+  If _contextDocument_ is in quirks mode, then set _document_'s mode to *"quirks"*.
+else if contextDocument.[[mode]] is "limited-quirks" then set document.[[mode]] = "limited-quirks"
+  Otherwise, if _contextDocument_ is in limited-quirks mode, then set _document_'s mode to *"limited-quirks"*.
+let parser = NewHTMLParser(document, ~Inert~, allowDeclarativeShadowRoots); perform BeginToWorkWith(parser)
+  Create a new HTML parser whose allow declarative shadow roots is _allowDeclarativeShadowRoots_, and associate it with _document_.
+if IsScriptingDisabledFor(contextDocument) is true then set scriptingMode = ~Disabled~
+  If _contextDocument_'s scripting is disabled, then set _scriptingMode_ to Disabled.
+if parser.[[scripting mode]] is not ~Disabled~ then perform SwitchTo(~RAWTEXT state~) else perform SwitchTo(~data state~)
+  If scripting mode is not Disabled, switch the tokenizer to the RAWTEXT state. Otherwise, leave the tokenizer in the data state.
+else
+  Otherwise, if _context_ is Any other element:
+perform SwitchTo(~data state~)
+  Leave the tokenizer in the data state.
+set parser.[[stack of open elements]] = « root »
+  Set up the HTML parser's stack of open elements so that it contains just the single element _root_.
+set parser.[[context element]] = context; set parser.[[start tag token of the context element]] = TheStartTagTokenOf(context)
+  Create a start tag token whose name is the local name of _context_ and whose attributes are the attributes of _context_. Let this start tag token be the start tag token of _context_; e.g. for the purposes of determining if it is an HTML integration point.
+perform ResetTheInsertionModeAppropriately()
+  Reset the parser's insertion mode appropriately.
+set parser.[[form element pointer]] = TheNearestFormElement(context)
+  Set the HTML parser's `form` element pointer to the nearest node to _context_ that is a `form` element (going straight up the ancestor chain, and including the element itself, if it is a `form` element), if any. (If there is no such `form` element, the `form` element pointer keeps its initial value, null.)
+perform PlaceIntoTheInputStream(parser, input)
+  Place the _input_ into the input stream for the HTML parser just created. The encoding confidence is irrelevant.
+set parser.[[at the end]] = true; perform RunTheParser(parser); perform EndToWorkWith(parser)
+  Start the HTML parser and let it run until it has consumed all the characters just inserted into the input stream.
+
+[line]
+let bom = BOMSniff(stream); if bom is not null then return Record { [[encoding]]: bom, [[confidence]]: ~certain~ }
+  If the result of BOM sniffing is an encoding, return that encoding with confidence certain.
+set stream = BytesToSniff(stream)
+  The user agent may wait for more bytes of the resource to be available, either in this step or at any later step in this algorithm. For instance, a user agent might wait 500ms or 1024 bytes, whichever came first. In general preparsing the source to find the encoding improves performance, as it reduces the need to throw away the data structures used when parsing upon finding the encoding information. However, if the user agent delays too long to obtain data to determine the encoding, then the cost of the delay could outweigh any performance improvements from the preparse.
+if transportEncoding is not null then return Record { [[encoding]]: transportEncoding, [[confidence]]: ~certain~ }
+  If the transport layer specifies a character encoding, and it is supported, return that encoding with the confidence certain.
+let prescanned = PrescanOrGetAnXMLEncoding(stream, TheEndOfThePrescan(stream)); if prescanned is not ~failure~ then return Record { [[encoding]]: prescanned, [[confidence]]: ~tentative~ }
+  Optionally, prescan the byte stream to determine its encoding, with the end condition being when the user agent decides that scanning further bytes would not be efficient. User agents are encouraged to only prescan the first 1024 bytes. User agents may decide that scanning any bytes is not efficient, in which case these substeps are entirely skipped. The aforementioned algorithm returns either a character encoding or failure. If it returns a character encoding, then return the same encoding, with confidence tentative.
+if AutodetectTheEncoding(stream) is not null then return Record { [[encoding]]: AutodetectTheEncoding(stream), [[confidence]]: ~tentative~ }
+  The user agent may attempt to autodetect the character encoding from applying frequency analysis or other algorithms to the data stream. Such algorithms may use information about the resource other than the resource's contents, including the address of the resource. If autodetection succeeds in determining a character encoding, and that encoding is a supported encoding, then return that encoding, with the confidence tentative.
+let position = PointerToAByte(stream)
+  Let _position_ be a pointer to a byte in the input byte stream, initially pointing at the first byte.
+if DoesItPointTo(position, « 0x3C, 0x0, 0x3F, 0x0, 0x78, 0x0 ») is true then
+  ↪ A sequence of bytes starting with: 0x3C, 0x0, 0x3F, 0x0, 0x78, 0x0 (case-sensitive UTF-16 little-endian '<?x')
+else if DoesItPointTo(position, « 0x0, 0x3C, 0x0, 0x3F, 0x0, 0x78 ») is true then
+  ↪ A sequence of bytes starting with: 0x0, 0x3C, 0x0, 0x3F, 0x0, 0x78 (case-sensitive UTF-16 big-endian '<?x')
+if DoesItPointTo(position, « 0x3C, 0x21, 0x2D, 0x2D ») is true then
+  ↪ A sequence of bytes starting with: 0x3C 0x21 0x2D 0x2D (``<!--``)
+else if DoesItPointToAMetaTag(position) is true then
+  ↪ A sequence of bytes starting with: 0x3C, 0x4D or 0x6D, 0x45 or 0x65, 0x54 or 0x74, 0x41 or 0x61, and one of 0x09, 0x0A, 0x0C, 0x0D, 0x20, 0x2F (case-insensitive ASCII '<meta' followed by a space or slash)
+let attribute = ? GetAnAttribute(position)
+  Get an attribute and its value.
+else if DoesItPointToATag(position) is true then
+  ↪ A sequence of bytes starting with a 0x3C byte (<), optionally a 0x2F byte (/), and finally a byte in the range 0x41-0x5A or 0x61-0x7A (A-Z or a-z)
+else if DoesItPointTo(position, « 0x3C, 0x21 ») is true or DoesItPointTo(position, « 0x3C, 0x2F ») is true or DoesItPointTo(position, « 0x3C, 0x3F ») is true then
+  ↪ A sequence of bytes starting with: 0x3C 0x21 (``<!``) ↪ A sequence of bytes starting with: 0x3C 0x2F (``</``) ↪ A sequence of bytes starting with: 0x3C 0x3F (``<?``)
+if ? ByteAt(position) is 0x3D and attributeName is not "" then
+  If it is 0x3D (=), and the _attributeName_ is longer than the empty string:
+else if IsInTheRange(? ByteAt(position), 0x41, 0x5A) is true then set attributeValue = AppendTo(attributeValue, ? ByteAt(position) + 0x20)
+  Otherwise, if the value of the byte at _position_ is in the range 0x41 (A) to 0x5A (Z), then append a code point to _attributeValue_ whose value is 0x20 more than the value of the byte at _position_.
+let encodingPosition = PointerToAByte(stream)
+  Let _encodingPosition_ be a pointer to the start of the stream.
+let xmlDeclarationEnd = ThePositionOfTheBytes(stream, « 0x3E », 0); if xmlDeclarationEnd is -1 then return ~failure~
+  Let _xmlDeclarationEnd_ be a pointer to the next byte in the input byte stream which is 0x3E (>). If there is no such byte, then return failure.
+let found = ThePositionOfTheBytes(stream, « 0x65, 0x6E, 0x63, 0x6F, 0x64, 0x69, 0x6E, 0x67 », encodingPosition.[[index]]); if found is -1 then return ~failure~ else set encodingPosition.[[index]] = found
+  Set _encodingPosition_ to the position of the first occurrence of the subsequence of bytes 0x65, 0x6E, 0x63, 0x6F, 0x64, 0x69, 0x6E, 0x67 (``encoding``) at or after the current _encodingPosition_. If there is no such sequence, then return failure.
+if match is not null then
+  If there is a match:
+if WasConsumedAsPartOfAnAttribute() is true and EndsWithASemicolon(match) is false and IsAnEqualsSignOrAlphanumeric(NextInputCharacter()) is true then perform FlushCodePointsConsumedAsACharacterReference(); perform SwitchTo(TheParser().[[return state]])
+  If the character reference was consumed as part of an attribute, and the last character matched is not a U+003B SEMICOLON character (;), and the next input character is either a U+003D EQUALS SIGN character (=) or an ASCII alphanumeric, then, for historical reasons, flush code points consumed as a character reference and switch to the _returnState_.
+if EndsWithASemicolon(match) is false then perform HTMLParseErrorOfCode(~missing-semicolon-after-character-reference~)
+  If the last character matched is not a U+003B SEMICOLON character (;), then this is a missing-semicolon-after-character-reference parse error.
+set TheParser().[[temporary buffer]] = ConcatenationOf(« TheParser().[[temporary buffer]], TheCharactersOf(match) »)
+  Append one or two characters corresponding to the character reference name (as given by the second column of the named character references table) to the _temporaryBuffer_.
+if overrideTarget is present and overrideTarget is not null then let target = overrideTarget
+  If there was an override target specified, then let _target_ be the override target.
+in parts
+  Run these substeps:
+perform AppendEachAttribute(token, element)
+  Append each attribute in the given token to _element_.
+let document = parser.[[document]]; perform ThrowAwayTheInput(parser)
+  Throw away any pending content in the input stream, and discard any future content that would have been added to it.
+if DoesTheUserAgentParseSpeculatively(parser) is false then return ~unused~
+  Optionally, return.
+
+[line]
+if IsAnIframeSrcdocDocument(TheParser().[[document]]) is false and TheParser().[[document]].[[parser cannot change the mode flag]] is false and AsksForQuirksMode(TheParser().[[token]]) is true then set TheParser().[[document]].[[mode]] = "quirks"
+  Then, if the document is not an `iframe` `srcdoc` document, and the parser cannot change the mode flag is false, and the DOCTYPE token matches one of the conditions in the following list, then set the `Document` to quirks mode: • The force-quirks flag is set to on. • The name is not *"html"*. • The public identifier is set to: *"-//W3O//DTD W3 HTML Strict 3.0//EN//"*. • The public identifier is set to: *"-/W3C/DTD HTML 4.0 Transitional/EN"*. • The public identifier is set to: *"HTML"*. • The system identifier is set to: *"http://www.ibm.com/data/dtd/v11/ibmxhtml1-transitional.dtd"*. • The public identifier starts with: *"+//Silmaril//dtd html Pro v0r11 19970101//"*. • The public identifier starts with: *"-//AS//DTD HTML 3.0 asWedit + extensions//"*. • The public identifier starts with: *"-//AdvaSoft Ltd//DTD HTML 3.0 asWedit + extensions//"*. • The public identifier starts with: *"-//IETF//DTD HTML 2.0 Level 1//"*. • The public identifier starts with: *"-//IETF//DTD HTML 2.0 Level 2//"*. • The public identifier starts with: *"-//IETF//DTD HTML 2.0 Strict Level 1//"*. • The public identifier starts with: *"-//IETF//DTD HTML 2.0 Strict Level 2//"*. • The public identifier starts with: *"-//IETF//DTD HTML 2.0 Strict//"*. • The public identifier starts with: *"-//IETF//DTD HTML 2.0//"*. • The public identifier starts with: *"-//IETF//DTD HTML 2.1E//"*. • The public identifier starts with: *"-//IETF//DTD HTML 3.0//"*. • The public identifier starts with: *"-//IETF//DTD HTML 3.2 Final//"*. • The public identifier starts with: *"-//IETF//DTD HTML 3.2//"*. • The public identifier starts with: *"-//IETF//DTD HTML 3//"*. • The public identifier starts with: *"-//IETF//DTD HTML Level 0//"*. • The public identifier starts with: *"-//IETF//DTD HTML Level 1//"*. • The public identifier starts with: *"-//IETF//DTD HTML Level 2//"*. • The public identifier starts with: *"-//IETF//DTD HTML Level 3//"*. • The public identifier starts with: *"-//IETF//DTD HTML Strict Level 0//"*. • The public identifier starts with: *"-//IETF//DTD HTML Strict Level 1//"*. • The public identifier starts with: *"-//IETF//DTD HTML Strict Level 2//"*. • The public identifier starts with: *"-//IETF//DTD HTML Strict Level 3//"*. • The public identifier starts with: *"-//IETF//DTD HTML Strict//"*. • The public identifier starts with: *"-//IETF//DTD HTML//"*. • The public identifier starts with: *"-//Metrius//DTD Metrius Presentational//"*. • The public identifier starts with: *"-//Microsoft//DTD Internet Explorer 2.0 HTML Strict//"*. • The public identifier starts with: *"-//Microsoft//DTD Internet Explorer 2.0 HTML//"*. • The public identifier starts with: *"-//Microsoft//DTD Internet Explorer 2.0 Tables//"*. • The public identifier starts with: *"-//Microsoft//DTD Internet Explorer 3.0 HTML Strict//"*. • The public identifier starts with: *"-//Microsoft//DTD Internet Explorer 3.0 HTML//"*. • The public identifier starts with: *"-//Microsoft//DTD Internet Explorer 3.0 Tables//"*. • The public identifier starts with: *"-//Netscape Comm. Corp.//DTD HTML//"*. • The public identifier starts with: *"-//Netscape Comm. Corp.//DTD Strict HTML//"*. • The public identifier starts with: *"-//O'Reilly and Associates//DTD HTML 2.0//"*. • The public identifier starts with: *"-//O'Reilly and Associates//DTD HTML Extended 1.0//"*. • The public identifier starts with: *"-//O'Reilly and Associates//DTD HTML Extended Relaxed 1.0//"*. • The public identifier starts with: *"-//SQ//DTD HTML 2.0 HoTMetaL + extensions//"*. • The public identifier starts with: *"-//SoftQuad Software//DTD HoTMetaL PRO 6.0::19990601::extensions to HTML 4.0//"*. • The public identifier starts with: *"-//SoftQuad//DTD HoTMetaL PRO 4.0::19971010::extensions to HTML 4.0//"*. • The public identifier starts with: *"-//Spyglass//DTD HTML 2.0 Extended//"*. • The public identifier starts with: *"-//Sun Microsystems Corp.//DTD HotJava HTML//"*. • The public identifier starts with: *"-//Sun Microsystems Corp.//DTD HotJava Strict HTML//"*. • The public identifier starts with: *"-//W3C//DTD HTML 3 1995-03-24//"*. • The public identifier starts with: *"-//W3C//DTD HTML 3.2 Draft//"*. • The public identifier starts with: *"-//W3C//DTD HTML 3.2 Final//"*. • The public identifier starts with: *"-//W3C//DTD HTML 3.2//"*. • The public identifier starts with: *"-//W3C//DTD HTML 3.2S Draft//"*. • The public identifier starts with: *"-//W3C//DTD HTML 4.0 Frameset//"*. • The public identifier starts with: *"-//W3C//DTD HTML 4.0 Transitional//"*. • The public identifier starts with: *"-//W3C//DTD HTML Experimental 19960712//"*. • The public identifier starts with: *"-//W3C//DTD HTML Experimental 970421//"*. • The public identifier starts with: *"-//W3C//DTD W3 HTML//"*. • The public identifier starts with: *"-//W3O//DTD W3 HTML 3.0//"*. • The public identifier starts with: *"-//WebTechs//DTD Mozilla HTML 2.0//"*. • The public identifier starts with: *"-//WebTechs//DTD Mozilla HTML//"*. • The system identifier is missing or the empty string, and the public identifier starts with: *"-//W3C//DTD HTML 4.01 Frameset//"*. • The system identifier is missing or the empty string, and the public identifier starts with: *"-//W3C//DTD HTML 4.01 Transitional//"*.
+else if IsAnIframeSrcdocDocument(TheParser().[[document]]) is false and TheParser().[[document]].[[parser cannot change the mode flag]] is false and AsksForLimitedQuirksMode(TheParser().[[token]]) is true then set TheParser().[[document]].[[mode]] = "limited-quirks"
+  Otherwise, if the document is not an `iframe` `srcdoc` document, and the parser cannot change the mode flag is false, and the DOCTYPE token matches one of the conditions in the following list, then set the `Document` to limited-quirks mode: • The public identifier starts with: *"-//W3C//DTD XHTML 1.0 Frameset//"*. • The public identifier starts with: *"-//W3C//DTD XHTML 1.0 Transitional//"*. • The system identifier is neither missing nor the empty string, and the public identifier starts with: *"-//W3C//DTD HTML 4.01 Frameset//"*. • The system identifier is neither missing nor the empty string, and the public identifier starts with: *"-//W3C//DTD HTML 4.01 Transitional//"*.
+note "nothing"
+  (This fixes the case of SVG elements that are not all lowercase.) ‖ Tag name ‖ Element name ‖ | `altglyph` | `altGlyph` | | `altglyphdef` | `altGlyphDef` | | `altglyphitem` | `altGlyphItem` | | `animatecolor` | `animateColor` | | `animatemotion` | `animateMotion` | | `animatetransform` | `animateTransform` | | `clippath` | `clipPath` | | `feblend` | `feBlend` | | `fecolormatrix` | `feColorMatrix` | | `fecomponenttransfer` | `feComponentTransfer` | | `fecomposite` | `feComposite` | | `feconvolvematrix` | `feConvolveMatrix` | | `fediffuselighting` | `feDiffuseLighting` | | `fedisplacementmap` | `feDisplacementMap` | | `fedistantlight` | `feDistantLight` | | `fedropshadow` | `feDropShadow` | | `feflood` | `feFlood` | | `fefunca` | `feFuncA` | | `fefuncb` | `feFuncB` | | `fefuncg` | `feFuncG` | | `fefuncr` | `feFuncR` | | `fegaussianblur` | `feGaussianBlur` | | `feimage` | `feImage` | | `femerge` | `feMerge` | | `femergenode` | `feMergeNode` | | `femorphology` | `feMorphology` | | `feoffset` | `feOffset` | | `fepointlight` | `fePointLight` | | `fespecularlighting` | `feSpecularLighting` | | `fespotlight` | `feSpotLight` | | `fetile` | `feTile` | | `feturbulence` | `feTurbulence` | | `foreignobject` | `foreignObject` | | `glyphref` | `glyphRef` | | `lineargradient` | `linearGradient` | | `radialgradient` | `radialGradient` | | `textpath` | `textPath` | If the adjusted current node is an element in the SVG namespace, adjust SVG attributes for the token.
+
+[line]
+return "same-origin"
+  *"same-origin"*
+return "include"
+  *"include"*
+
+[line]
+return "disabled"
+  *"disabled"*
+return "hidden"
+  *"hidden"*
+return "showing"
+  *"showing"*
+
+[line]
+in parts
+  Follow these steps:
+
+[line]
+note "nothing"
+  Continue to the next step.
+
+[line]
+in parts
+  Run the following substeps:

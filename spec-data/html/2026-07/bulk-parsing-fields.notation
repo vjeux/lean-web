@@ -1,0 +1,9 @@
+clause parser-cannot-change-the-mode-flag: A `Document` object has an associated parser cannot change the mode flag
+
+  fields Document
+    [[parser cannot change the mode flag]]: Boolean default false
+
+clause active-speculative-html-parser: Each HTML parser can have an active speculative HTML parser
+
+  fields HTML parser
+    [[active speculative HTML parser]]: anything default null

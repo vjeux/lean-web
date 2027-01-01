@@ -686,7 +686,7 @@ Each of these is to be done before the first text that it is about is handed off
 - **Formulas in MathML** lose their structure, fractions, roots and powers: Filter Effects, Geometry, Web Animations, SVG 2, AV1 Image.
 - **Images in a step** give no words, though their `alt` has some.
 - **Items of a map** become conditions in a list that says what a map has: Geolocation.
-- **A paragraph after the steps of a condition**, in the same step, is always read as one of them. That is right in some texts and wrong in others, as in HTML's start tag “input” (`is_under` in `whatwg.rs`).
+- **A paragraph after the steps of a condition**, in the same item of a list, is always read as one of them, which is right in some texts and wrong in others (`is_under` in `whatwg.rs`). Under a case it stands for itself, as in HTML's start tag “input”.
 
 ## The generated Lean
 

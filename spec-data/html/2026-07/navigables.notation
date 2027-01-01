@@ -1,0 +1,182 @@
+# Navigables and the addresses of documents (§2.4, §7.3, §7.4), as far as elements and the parser ask for them. Nothing makes a navigable yet: what a document or an element has of one is null until then, as it is for
+# every document that nobody shows.
+
+prose node-navigable: To get the node navigable of a node _node_, return the navigable whose active document is _node_'s node document, or null if there is no such navigable.
+
+  operation NodeNavigable(node)
+    for each navigable in #agentRecord().[[navigables]]
+      if ActiveDocument(navigable) is node.[[node document]] then return navigable
+    return null
+
+helper node-navigable: “the navigable whose active document is”: an agent's navigables are kept, so that the one of a document can be found
+
+  fields similar-origin window agent
+    [[navigables]]: List of navigable default « »
+
+prose nav-document: A navigable's active document is its active session history entry's document.
+
+  operation ActiveDocument(navigable)
+    return navigable.[[active session history entry]].[[document state]].[[document]]
+
+prose top-level-traversable: A top-level traversable is a traversable navigable with a null parent.
+
+  operation IsATopLevelTraversable(navigable)
+    if navigable is not null and navigable.[[parent]] is null then return true
+    return false
+
+prose nav-container: The container of a navigable _navigable_ is the navigable container whose content navigable is _navigable_, or null if there is no such element.
+
+  operation ContainerOf(navigable)
+    return navigable.[[container]]
+
+prose content-navigable: Each navigable container has a content navigable, which is either a navigable or null. It is initially null.
+
+  fields HTMLElement
+    [[content navigable]]: (null | navigable) default null
+
+clause nav-container-document: The container document of a navigable _navigable_ is the result of running these steps:
+
+  operation ContainerDocumentOfANavigable(navigable)
+    if ContainerOf(navigable) is null then return null
+    return ContainerOf(navigable).[[node document]]
+
+clause doc-container-document: The container document of a `Document` _document_ is the result of running these steps:
+
+  operation ContainerDocument(document)
+    if NodeNavigable(document) is null then return null
+    return ContainerDocumentOfANavigable(NodeNavigable(document))
+
+prose fully-active: A `Document` _d_ is said to be fully active when _d_ is the active document of a navigable _navigable_, and either _navigable_ is a top-level traversable or _navigable_'s container document is fully active.
+
+  operation IsFullyActive(d)
+    let navigable = NodeNavigable(d)
+    if navigable is null then return false
+    if IsATopLevelTraversable(navigable) is true then return true
+    return IsFullyActive(ContainerDocumentOfANavigable(navigable))
+
+clause destroy-a-child-navigable: To destroy a child navigable given a navigable container _container_:
+
+  operation DestroyAChildNavigable(container)
+    let navigable = container.[[content navigable]]
+    if navigable is null then return ~unused~
+    set container.[[content navigable]] = null
+    untranscribed
+    untranscribed
+    untranscribed
+    untranscribed
+    untranscribed
+    untranscribed
+    untranscribed
+
+# The addresses of a document (§2.4.1, §2.4.3).
+
+prose matches-about:blank: A URL matches `about:blank` if its scheme is *"about"*, its path contains a single string *"blank"*, its username and password are the empty string, and its host is null.
+
+  operation MatchesAboutBlank(url)
+    return IsAnAboutAddressOf(url, "blank")
+
+prose matches-about:srcdoc: A URL matches `about:srcdoc` if its scheme is *"about"*, its path contains a single string *"srcdoc"*, its query is null, its username and password are the empty string, and its host is null.
+
+  operation MatchesAboutSrcdoc(url)
+    if url.[[query]] is not null then return false
+    return IsAnAboutAddressOf(url, "srcdoc")
+
+helper matches-about:blank: what both have in common. A path that is one string is an opaque one (URL §4.1), and “contains a single string” is said of a list, too
+
+  operation IsAnAboutAddressOf(url, what)
+    if url.[[scheme]] is not "about" or url.[[username]] is not "" or url.[[password]] is not "" or url.[[host]] is not null then return false
+    if url.[[path]] is what or url.[[path]] is « what » then return true
+    return false
+
+prose an-iframe-srcdoc-document: The value of the attribute is used to construct an `iframe` `srcdoc` document, which is a `Document` whose URL matches `about:srcdoc`.
+
+  operation IsAnIframeSrcdocDocument(document)
+    return MatchesAboutSrcdoc(document.[[URL]])
+
+prose concept-document-about-base-url: Each `Document` has an about base URL, which is a URL or null, initially null.
+
+  fields Document
+    [[about base URL]]: (null | URL) default null
+
+clause fallback-base-url: The fallback base URL of a `Document` object _document_ is the URL record obtained by running these steps:
+
+  operation FallbackBaseURL(document)
+    if IsAnIframeSrcdocDocument(document) is true then
+      assert document.[[about base URL]] is not null
+      return document.[[about base URL]]
+    if MatchesAboutBlank(document.[[URL]]) is true and document.[[about base URL]] is not null then return document.[[about base URL]]
+    return document.[[URL]]
+
+clause document-base-url: The document base URL of a `Document` _document_ is the URL record obtained by running these steps:
+
+  operation DocumentBaseURL(document)
+    if TheFirstBaseElementWithAnHref(document) is null then return FallbackBaseURL(document)
+    else return TheFirstBaseElementWithAnHref(document).[[frozen base URL]]
+
+helper document-base-url: “the first `base` element in _document_ that has an `href` attribute, in tree order”, or null
+
+  operation TheFirstBaseElementWithAnHref(document)
+    for each node in Descendants(document)
+      if IsAnHTMLElementNamed(node, "base") is true and HasContentAttribute(node, "href") is true then return node
+    return null
+
+clause encoding-parsing-a-url: To encoding-parse a URL, given a string _url_, relative to a `Document` object or environment settings object _environment_, run these steps. They return failure or a URL.
+
+  operation EncodingParseAURL(url, environment)
+    let encoding = ~UTF-8~
+    if environment is an Object with slot [[Document]] then set encoding = environment.[[encoding]]
+    else if GlobalObjectOf(environment) is an Object with slot [[Window]] then set encoding = GlobalObjectOf(environment).[[associated Document]].[[encoding]]
+    if environment is an Object with slot [[Document]] then let baseURL = DocumentBaseURL(environment) else let baseURL = environment.[[API base URL]].()
+    return URLParser(url, baseURL, encoding)
+
+# The `base` element (§4.2.3).
+
+prose frozen-base-url: A `base` element that is the first `base` element with an `href` content attribute in a document tree has a frozen base URL.
+
+  fields HTMLBaseElement
+    [[frozen base URL]]: (null | URL) default null
+
+clause set-the-frozen-base-url: To set the frozen base URL for an element _element_:
+
+  operation SetTheFrozenBaseURL(element)
+    let document = element.[[node document]]
+    let urlRecord = URLParser(AttributeValue(element, "href"), FallbackBaseURL(document), document.[[encoding]])
+    if urlRecord is ~failure~ or urlRecord.[[scheme]] is one of ("data", "javascript") or IsBaseAllowedForDocument(urlRecord, document) is "Blocked" then set element.[[frozen base URL]] = FallbackBaseURL(document); return ~unused~
+    set element.[[frozen base URL]] = urlRecord
+    perform RespondToBaseURLChanges(document)
+
+helper frozen-base-url: “becomes the first `base` element in tree order with an `href` content attribute in its `Document`”, or its `href` content attribute is changed. Another one that was the first before has none any more
+
+  operation TheBaseElementsHaveChanged(document)
+    let first = TheFirstBaseElementWithAnHref(document)
+    if first is null then return ~unused~
+    if first.[[frozen base URL]] is null then perform SetTheFrozenBaseURL(first)
+    for each node in Descendants(document) satisfying (IsAnHTMLElementNamed(node, "base") is true and node is not first)
+      set node.[[frozen base URL]] = null
+
+clause respond-to-base-url-changes: To respond to base URL changes for a `Document` _document_:
+
+  operation RespondToBaseURLChanges(document)
+    perform UpdateUserInterfaceElementsWithAffectedURLs(document)
+    perform UpdateThePseudoClassesOfLinks(document)
+    for each descendant in ShadowIncludingDescendants(document)
+      if IsAnHTMLElementNamed(descendant, "script") is true and descendant.[[result]] is a speculation rules parse result then
+        let oldResult = descendant.[[result]]
+        let newResult = CreateASpeculationRulesParseResult(ChildTextContent(descendant), descendant.[[node document]])
+        perform UpdateSpeculationRules(descendant.[[Realm]].[[GlobalObject]], oldResult, newResult)
+    perform ConsiderSpeculativeLoads(document)
+
+# Hyperlinks (§4.6.3).
+
+prose concept-hyperlink-url: A hyperlink element has an associated url (null or a URL). It is initially null.
+
+  fields HTMLElement
+    [[url]]: (null | URL) default null
+
+clause api-for-a-and-area-elements:concept-hyperlink-url-set-2: The set the url algorithm for `HTMLAnchorElement` and `HTMLAreaElement` elements is as follows:
+
+  operation SetTheUrlOfAHyperlink(element)
+    set element.[[url]] = null
+    if HasContentAttribute(element, "href") is false then return ~unused~
+    let url = EncodingParseAURL(AttributeValue(element, "href"), element.[[node document]])
+    if url is not ~failure~ then set element.[[url]] = url

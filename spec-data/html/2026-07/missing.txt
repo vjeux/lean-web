@@ -2,43 +2,112 @@
 # call and nothing defines, and the words of the text that neither a step nor a unit has. A run that gets to such a step or
 # operation stops and names it. `notation web lists` writes this list, and `gen --check` compares it.
 
+[steps]
+IsTheNameOfAnEventHandlerContentAttribute: 2
+UpgradeAnElement: 8, 9, 10, 10.1, 10.2, 10.3, 10.4, 11, 11.1, 11.2, 11.3, 12, 12.1, 12.2, 12.3
+StateOfAValue: 7
+SpinTheEventLoop: 3, 4, 5, 6, 6.1, 6.2, 6.2.1, 6.2.2, 7
+SanitizeAValueWithASyntax: 2
+DetermineWhatTheObjectElementRepresents: 1, 2, 3, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.8.1, 3.8.2, 3.8.3, 3.8.3.1, 3.8.3.1.1, 3.8.3.1.2, 3.8.3.1.3, 3.8.3.1.4, 3.8.3.1.5, 3.8.3.1.5.1, 3.8.3.1.5.2, 3.8.3.2, 3.8.3.2.1, 3.8.3.2.2, 3.8.4, 3.9, 3.9.1, 3.9.1.1, 3.9.2, 3.9.2.1, 3.9.3, 3.9.3.1, 3.10, 3.11, 3.12, 4
+PerformAutomaticTextTrackSelection: 4
+DestroyAChildNavigable: 4, 5, 6, 7, 8, 9, 9.1, 10
+
 [operations]
 ASCIILowercase: TheFormatForTheType
+ActivateAnEventHandler: AttributeChangeStepsForEventHandlers
+AlgorithmForExtractingACharacterEncodingFromAMetaElement: InHeadInsertionMode, PrescanAByteStreamToDetermineItsEncoding
+AnIsomorphicMockDocument: StartTheSpeculativeHTMLParser
+AutodetectTheEncoding: EncodingSniffingAlgorithm
+CORSSettingsAttributeCredentialsMode: PrepareTheScriptElement
 CanvasBlobSerializationTaskSource: HTMLCanvasElement.toBlob, OffscreenCanvas.convertToBlob
 CleanupIndexedDatabaseTransactions: PerformAMicrotaskCheckpoint
+CreateACSSStyleSheet: UpdateAStyleBlock
+CreateAClassicScript: PrepareTheScriptElement
+CreateANewChildNavigable: InsertionStepsOfAFrameElement, PostConnectionStepsOfAnIframeElement
+CreateASpeculationRulesParseResult: PrepareTheScriptElement, RespondToBaseURLChanges
+CreateAnImportMapParseResult: PrepareTheScriptElement
+CurrentHighResolutionTime: StopParsing, UpdateTheCurrentDocumentReadiness
 DataURLRepresenting: HTMLCanvasElement.toDataURL
+DeactivateAnEventHandler: AttributeChangeStepsForEventHandlers
+DescribeTheParsingError: DOMParser.parseFromString
+DetermineTheTargetOfAnEventHandler: AttributeChangeStepsForEventHandlers
+DialogCleanupSteps: AttributeChangeStepsForDialogElements, RemovingStepsOfADialogElement
+DialogSetupSteps: AttributeChangeStepsForDialogElements, InsertionStepsOfADialogElement
 Directionality: HTMLCanvasElement.transferControlToOffscreen, TheTextPreparationAlgorithm, new OffscreenCanvas
+DoesTheMediaQueryListMatch: MatchesTheEnvironment
+DoesTheUserAgentFetchSpeculatively: CreateASpeculativeMockElement
+DoesTheUserAgentParseSpeculatively: StartTheSpeculativeHTMLParser
 DrawAFocusRing: DrawFocusIfNeeded
+EnableTheClientMessageQueueOf: StopParsing
 EncodedAsAFile: AnImageFileOf
+EnsureDetailsExclusivityByClosingOtherElementsIfNeeded: AttributeChangeStepsForDetailsElements
+FetchAClassicScript: PrepareTheScriptElement
+FetchAnExternalModuleScriptGraph: PrepareTheScriptElement
+FetchAnInlineModuleScriptGraph: PrepareTheScriptElement
 FollowTheContextCreationOfWebGL: HTMLCanvasElement.getContext, OffscreenCanvas.getContext
 FollowTheResizingOfWebGL: WhenTheSizeOfACanvasIsSet, WhenTheSizeOfAnOffscreenCanvasIsSet
 FollowTheResizingOfWebGPU: WhenTheSizeOfACanvasIsSet, WhenTheSizeOfAnOffscreenCanvasIsSet
+GetTrustedTypeCompliantString: DOMParser.parseFromString, set Element.innerHTML, set ShadowRoot.innerHTML
+HasATrackElementWithTheDefaultAttribute: HonorUserPreferencesForAutomaticTextTrackSelection
 HasDecodingErrors: IsFullyDecodable
 HasNoImageDimensions: CreateAnImageBitmap
 HasNoNaturalDimensions: CreateAnImageBitmap, TheSizeThatIsDrawnOf
 HasParameters: TheFormatForTheType
+HideAPopover: AttributeChangeStepsForThePopover, RemovingStepsOfHTML
+IframeLoadEventSteps: CompletelyFinishLoading
 ImpliedDocument: QueueAMicrotask, QueueATask
-InParallel: CreateAnImageBitmap, HTMLCanvasElement.toBlob, OffscreenCanvas.convertToBlob
+InParallel: CreateAnImageBitmap, HTMLCanvasElement.toBlob, OffscreenCanvas.convertToBlob, StartTheSpeculativeHTMLParser
 InformTheUserOfTheFocus: DrawFocusIfNeeded
+InnerConsiderSpeculativeLoadsSteps: ConsiderSpeculativeLoads
+InvokeWebDriverBiDiDOMContentLoaded: StopParsing
+InvokeWebDriverBiDiLoadComplete: StopParsing
+IsAJavaScriptMIMETypeEssenceMatch: PrepareTheScriptElement
 IsASupportedImageFormat: CreateAnImageBitmap
+IsAValidCustomElementName: ElementInterfaceForAnElementWithName
+IsAnXMLParserOrNotNestedMoreThanOnce: PrepareTheScriptElement
+IsBaseAllowedForDocument: SetTheFrozenBaseURL
 IsBeingRendered: IsBeingUsedAsRelevantCanvasFallbackContent
 IsCORSCrossOrigin: IsNotOriginClean
+IsDisabled: UpgradeAnElement
 IsFocused: DrawFocusIfNeeded
-IsScriptingEnabledFor: RepresentsEmbeddedContent
+IsRenderBlocking: PrepareTheScriptElement
 IsUrlPotentiallyTrustworthy: IsASecureContext
 IsWebGLSupported: HTMLCanvasElement.getContext
 IsWebGPUSupported: HTMLCanvasElement.getContext
 Language: HTMLCanvasElement.transferControlToOffscreen, TheTextPreparationAlgorithm, new OffscreenCanvas
+MayReportAnErrorToTheDeveloperConsole: InHeadInsertionMode
+NetworkStateOf: InsertionStepsOfASourceElement
 NewBlobRepresenting: HTMLCanvasElement.toBlob, OffscreenCanvas.convertToBlob
+NewSpeculativeHTMLParser: StartTheSpeculativeHTMLParser
+NewXMLParser: DOMParser.parseFromString
 NotifyAboutRejectedPromises: PerformAMicrotaskCheckpoint
+ParseASandboxingDirective: PostConnectionStepsOfAnIframeElement
+ParseXML: DOMParser.parseFromString
+PerformASpeculativeFetch: CreateASpeculativeMockElement
+PrintingSteps: StopParsing
+ProcessInternalResourceLink: ProcessInternalResourceLinks
+ProcessTheFrameAttributes: InsertionStepsOfAFrameElement
+ProcessTheIframeAttributes: PostConnectionStepsOfAnIframeElement
+QueueADetailsToggleEventTask: AttributeChangeStepsForDetailsElements
+QueueTheNavigationTimingEntry: StopParsing
 RecordTimingInfoForMicrotaskCheckpoint: PerformAMicrotaskCheckpoint
 ReflectTheUnsignedLong: set HTMLCanvasElement.height, set HTMLCanvasElement.width
+RegisterAnImportMap: ExecuteTheScriptElement
+RegisterSpeculationRules: ExecuteTheScriptElement
+RemoveACSSStyleSheet: UpdateAStyleBlock
 RenderedToABitmapOfTheSize: CreateAnImageBitmap
-RulesForParsingNonNegativeIntegers: TheNumericValueOf
+ReportAnException: InvokeCustomElementReactions
+ResolveAModuleIntegrityMetadata: PrepareTheScriptElement
+ResourceSelectionAlgorithm: InsertionStepsOfASourceElement
+RestartTheNavigateAlgorithmWithTheEncoding: ChangeTheEncoding
+RunAClassicScript: ExecuteTheScriptElement
+RunAModuleScript: ExecuteTheScriptElement
 ShortestNonNegativeInteger: SetBitmapDimensions
+ShouldElementsInlineBehaviorBeBlocked: AttributeChangeStepsForEventHandlers, PrepareTheScriptElement, UpdateAStyleBlock
 SubDeserialization: TheImageDataInterfaceDeserializationSteps
 SubSerialization: TheImageDataInterfaceSerializationSteps
 TheAgentWithTheSignifier: RelevantAgent
+TheDefaultEncoding: EncodingSniffingAlgorithm
 TheFontFaceSetOf: TheFontFacesToDrawWith
 TheFontSerializedWithoutLineHeight: get CanvasTextDrawingStyles.font
 TheFontWithExplicitValues: TheComputedFontOf, TheFontOf
@@ -46,12 +115,26 @@ TheFrameAtTheCurrentPlaybackPosition: CreateAnImageBitmap, TheSourceImageOf
 TheImageFormatOf: CreateAnImageBitmap
 TheImageIn: CreateAnImageBitmap
 TheInlineBoxInAnInfinitelyWideLineBox: TheInlineBoxOf
+TheLoadHasStarted: PrepareTheScriptElement
 TheMediaDataOf: CreateAnImageBitmap, IsFullyDecodable, IsNotOriginClean, TheSourceImageOf
 TheMediaOf: IsBeingUsedAsRelevantCanvasFallbackContent
 TheNaturalHeightOf: CheckTheUsabilityOfTheImageArgument, TheSourceDimensionsOf
 TheNaturalWidthOf: CheckTheUsabilityOfTheImageArgument, TheSourceDimensionsOf
 ThePixelDataOfAVideoFrame: CreateAnImageBitmap, TheSourceImageOf
 TheResultOfReading: CreateAnImageBitmap
+TheScriptLocation: AttributeChangeStepsForEventHandlers
 TheSerializedFormOf: get CanvasTextDrawingStyles.letterSpacing, get CanvasTextDrawingStyles.wordSpacing
 TheSettingsObjectsOf: PerformAMicrotaskCheckpoint
 TheTaskQueueOfAnotherAgent: TaskQueueOf
+UnregisterSpeculationRules: RemovingStepsOfAScriptElement
+UpdateSpeculationRules: RespondToBaseURLChanges
+UpdateTheImageData: CountAsARelevantMutation
+UpdateThePseudoClassesOfLinks: RespondToBaseURLChanges
+UpdateUserInterfaceElementsWithAffectedURLs: RespondToBaseURLChanges
+XMLFragmentParsingAlgorithm: FragmentParsingAlgorithmSteps
+a new script fetch options: PrepareTheScriptElement
+a new speculative mock element: CreateASpeculativeMockElement
+
+# The aliases that the text begins with “Set” and not with “Let”: whoever reads the steps sees here that no name is one with a mistake.
+[begun with set]
+HTMLFragmentParsingAlgorithm: document

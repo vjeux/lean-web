@@ -1,0 +1,654 @@
+# The words of HTML §13.2, parsing HTML documents: the tokenizer and the tree builder.
+#
+# These come with those of phrasebook.txt, as if they were in one file. What the text calls “the parser” is the one whose steps run
+# (`TheParser()`, parsing.notation), and its state is in the fields of that. A character token is its code point.
+
+[slots]
+tag name
+self-closing flag
+force-quirks flag
+public identifier
+system identifier
+script nesting level
+root insertion target
+allow declarative shadow roots
+scripting mode
+
+[atom]
+TheParser().[[current input character]]
+  the current input character
+  the character {character}
+NextInputCharacter()
+  the next input character
+TheParser().[[token]]
+  the token
+  the current token {current}
+CurrentNode()
+  the current node
+  the new current node {new}
+TheParser().[[current tag token]]
+  the current tag token
+  the current end tag token {end}
+TheParser().[[current comment token]]
+  the current comment token
+  the comment token {short}
+TheParser().[[current DOCTYPE token]]
+  the current DOCTYPE token
+  the DOCTYPE token {short}
+TheParser().[[current attribute]]
+  the current attribute
+TheParser().[[current processing instruction token]]
+  the current processing instruction token
+~end-of-file~
+  EOF
+~data state~
+  the data state
+TheParser().[[stack of open elements]]
+  the stack of open elements
+TheParser().[[list of active formatting elements]]
+  the list of active formatting elements
+TheParser().[[stack of template insertion modes]]
+  the stack of template insertion modes
+CurrentTemplateInsertionMode()
+  the current template insertion mode
+TheParser().[[insertion mode]]
+  the insertion mode
+  the current insertion mode {current}
+TheParser().[[original insertion mode]]
+  the original insertion mode
+AdjustedCurrentNode()
+  the adjusted current node
+  adjusted current node {bare}
+TheParser().[[head element pointer]]
+  the `head` element pointer
+TheParser().[[form element pointer]]
+  the `form` element pointer
+TheParser().[[temporary buffer]]
+  the _temporaryBuffer_
+TheParser().[[return state]]
+  the _returnState_
+TheParser().[[character reference code]]
+  the _characterReferenceCode_
+TheParser().[[pending table character tokens]]
+  the _pendingTableCharacterTokens_
+TheParser().[[insertion point]]
+  the insertion point
+  the current insertion point {current}
+TheParser().[[parser pause flag]]
+  the parser pause flag
+TheParser().[[frameset-ok flag]]
+  the frameset-ok flag
+TheParser().[[active speculative HTML parser]]
+  the active speculative HTML parser
+TheParser().[[confidence]]
+  the confidence
+  the encoding confidence {encoding}
+TheParser()
+  the parser
+  the HTML parser {html}
+  this parser {this}
+  this HTML parser {this-html}
+  this instance of the HTML parser {instance}
+TheParser().[[document]]
+  the parser's `Document`
+TheParser().[[context element]]
+  the _context_ element passed to that algorithm
+  the context element passed to that algorithm {plain}
+#first(TheParser().[[stack of open elements]])
+  the first element in the stack of open elements
+  the first element in the stack of open elements (the `html` element) {html}
+  the topmost element in the stack of open elements {topmost}
+  the root `html` element {root}
+  the top element of the stack of open elements {top}
+~missing~
+  missing
+
+[single]
+CodePointLowercase($c)
+  the lowercase version of $c:single
+  the lowercase version of $c:single (add 0x0020 to the character's code point) {add}
+NewToken(~start tag~)
+  a new start tag token
+NewToken(~end tag~)
+  a new end tag token
+NewToken(~DOCTYPE~)
+  a new DOCTYPE token
+CommentToken("")
+  a comment token whose data is the empty string
+CommentToken("$s")
+  a comment token whose data is *"$s"*
+ProcessingInstructionToken($t, "")
+  a processing instruction token whose target is $t and data is the empty string
+StartTagToken("$n")
+  a *"$n"* start tag token with no attributes
+$l.[[parent]]
+  the node in which $l:single finds itself
+  the element in which $l:single finds itself {element}
+InsideAfterTheLastChild($n)
+  inside $n:single, after its last child (if any)
+  inside $n:single, after its last child, if any {comma}
+  $n:single, after its last child (if any) {bare}
+  $n:single, after its last child, if any {bare-comma}
+InsideBefore($p, $n)
+  inside $p:single, immediately before $n:single
+ElementAbove($n)
+  the element immediately above $n:single in the stack of open elements
+
+[test]
+IsAnASCIIUpperAlpha($c) is true
+  $c is ASCII upper alpha
+IsAnASCIILowerAlpha($c) is true
+  $c is ASCII lower alpha
+IsAnASCIIAlpha($c) is true
+  $c is ASCII alpha
+IsAnASCIIDigit($c) is true
+  $c is ASCII digit
+IsAnASCIIAlphanumeric($c) is true
+  $c is ASCII alphanumeric
+IsAnASCIIUpperHexDigit($c) is true
+  $c is ASCII upper hex digit
+IsAnASCIILowerHexDigit($c) is true
+  $c is ASCII lower hex digit
+IsACharacterToken($t) is true
+  $t is a character token
+  $t is Any other character token {other}
+IsACommentToken($t) is true
+  $t is a comment token
+IsAProcessingInstructionToken($t) is true
+  $t is a processing instruction token
+IsADoctypeToken($t) is true
+  $t is a DOCTYPE token
+IsAnEndOfFileToken($t) is true
+  $t is an end-of-file token
+IsAnAppropriateEndTagToken($t) is true
+  $t is an appropriate end tag token
+IsAStartTag($t) is true
+  $t is a start tag
+  $t is Any other start tag {other}
+IsAnEndTag($t) is true
+  $t is an end tag
+  $t is Any other end tag {other}
+IsAStartTagNamed($t, « "$n" ») is true
+  $t is a start tag whose tag name is *"$n"*
+IsAnEndTagNamed($t, « "$n" ») is true
+  $t is an end tag whose tag name is *"$n"*
+IsAStartTagNamed($t, « $ns... ») is true
+  $t is a start tag whose tag name is one of: $ns:atom{,}
+IsAnEndTagNamed($t, « $ns... ») is true
+  $t is an end tag whose tag name is one of: $ns:atom{,}
+  $t is an end tag token whose tag name is one of: $ns:atom{,} {token}
+IsAStartTagNamed($t, « $ns... ») is true or IsAnEndTagNamed($t, « "$m" ») is true
+  $t is a start tag whose tag name is one of: $ns:atom{,} or an end tag whose tag name is *"$m"*
+IsAStartTagNamed($t, « "$n" ») is true or IsAnEndTagNamed($t, « "$m" ») is true
+  $t is a start tag whose tag name is *"$n"* or an end tag whose tag name is *"$m"*
+IsAStartTagNamed($t, « "$n" ») is true or IsAnEndTag($t) is true
+  $t is a start tag whose tag name is *"$n"* or Any other end tag
+IsAStartTagNamed($t, « $ns... ») is true or IsAnEndTag($t) is true
+  $t is a start tag whose tag name is one of: $ns:atom{,} or Any other end tag
+IsACharacterToken($t) is true or IsACommentToken($t) is true or IsAProcessingInstructionToken($t) is true or IsADoctypeToken($t) is true
+  $t is a character token, a comment token, a processing instruction token, or a DOCTYPE token
+HasAnElementInScope(« "$n" ») is true
+  TheParser().[[stack of open elements]] has a(n) `$n` element in scope {unread}
+  the stack of open elements has a(n) `$n` element in scope
+HasAnElementInScope(« "$n" ») is false
+  the stack of open elements does not have a(n) `$n` element in scope
+HasAnElementInButtonScope(« "$n" ») is true
+  the stack of open elements has a(n) `$n` element in button scope
+HasAnElementInButtonScope(« "$n" ») is false
+  the stack of open elements does not have a(n) `$n` element in button scope
+HasAnElementInListItemScope(« "$n" ») is false
+  the stack of open elements does not have a(n) `$n` element in list item scope
+HasAnElementInTableScope(« "$n" ») is false
+  the stack of open elements does not have a(n) `$n` element in table scope
+HasAnElementInScope(« $ns... ») is false
+  the stack of open elements does not have an element in scope that is an HTML element and whose tag name is one of $ns:atom{,or}
+HasAnElementInScope(« TheParser().[[token]].[[tag name]] ») is false
+  the stack of open elements does not have an element in scope that is an HTML element with the same tag name as that of the token
+HasAnElementInTableScope(« TheParser().[[token]].[[tag name]] ») is false
+  the stack of open elements does not have an element in table scope that is an HTML element with the same tag name as that of the token
+  the stack of open elements does not have an element in table scope that is an HTML element with the same tag name as the token {short}
+HasAnElementOnTheStack(« "$n" ») is true
+  there is a(n) `$n` element on the stack of open elements
+HasAnElementOnTheStack(« "$n" ») is false
+  there is no `$n` element on the stack of open elements
+IsAnHTMLElementNamed($x, TheParser().[[token]].[[tag name]]) is true
+  $x is an HTML element with the same tag name as the token
+IsAnHTMLElementNamed($x, TheParser().[[token]].[[tag name]]) is false
+  $x is not an HTML element with the same tag name as the token
+  $x is not an HTML element with the same tag name as that of the token {that-of}
+IsAnHTMLElementNamedOneOf($x, « $ns... ») is true
+  $x is an HTML element whose tag name is one of $ns:atom{,or}
+IsInTheSpecialCategory($x) is true
+  $x is in the special category
+IsAMathMLTextIntegrationPoint($x) is true
+  $x is a MathML text integration point
+IsAnHTMLIntegrationPoint($x) is true
+  $x is an HTML integration point
+$x.[[namespace]] is "http://www.w3.org/1999/xhtml"
+  $x is an element in the HTML namespace
+$x.[[namespace]] is not "http://www.w3.org/1999/xhtml"
+  $x is not an element in the HTML namespace
+$x.[[namespace]] is "http://www.w3.org/1998/Math/MathML"
+  $x is an element in the MathML namespace
+$x.[[namespace]] is "http://www.w3.org/2000/svg"
+  $x is an element in the SVG namespace
+TheParser().[[context element]] is not null
+  the parser was created as part of the HTML fragment parsing algorithm
+  the parser was created as part of the HTML fragment parsing algorithm (fragment case) {case}
+TheParser().[[context element]] is null
+  the parser was not created as part of the HTML fragment parsing algorithm
+  the parser was not created as part of the HTML fragment parsing algorithm (fragment case) {case}
+WasConsumedAsPartOfAnAttribute() is true
+  the character reference was consumed as part of an attribute
+#contextStackEmpty()
+  the JavaScript execution context stack is empty
+TheParser().[[scripting mode]] is ~Disabled~
+  scripting mode is Disabled
+  the scripting mode is Disabled {the}
+TheParser().[[scripting mode]] is not ~Disabled~
+  scripting mode is not Disabled
+  the scripting mode is not Disabled {the}
+TheParser().[[scripting mode]] is not ~Fragment~
+  the scripting mode is not Fragment
+TheParser().[[scripting mode]] is ~Inert~
+  the parser's scripting mode is Inert
+TheParser().[[token]].[[self-closing flag]] is true
+  the token has its self-closing flag set
+HasAttributeOfToken(TheParser().[[token]], "$n") is false
+  the token does not have an attribute with the name *"$n"*
+IsTheRootHtmlElement($x) is true
+  $x is the root `html` element {unread}
+
+[step]
+perform SwitchTo($s)
+  switch to $s
+perform SwitchTo($s)
+  switch the tokenizer to $s
+perform ReconsumeIn($s)
+  reconsume in $s
+perform EmitACharacterToken($c)
+  emit $c as a character token {as}
+  emit a $c character token {character}
+perform EmitACharacterToken($c); perform EmitACharacterToken($d)
+  emit a $c character token and a $d character token
+perform EmitACharacterToken($c); perform EmitACharacterToken($c)
+  emit two $c character tokens
+perform EmitACharacterToken($c); perform EmitAnEndOfFileToken()
+  emit a $c character token and an end-of-file token
+perform EmitACharacterToken($c); perform EmitACharacterToken($d); perform EmitAnEndOfFileToken()
+  emit a $c character token, a $d character token and an end-of-file token
+perform EmitACharacterToken($c); perform EmitACharacterToken($d); perform EmitTheTemporaryBuffer()
+  emit a $c character token, a $d character token, and a character token for each of the characters in the _temporaryBuffer_ (in the order they were added to the buffer)
+perform EmitAnEndOfFileToken()
+  emit an end-of-file token
+perform EmitAToken($t)
+  emit $t
+set TheParser().[[current tag token]] = $t; set TheParser().[[current tag token]].[[tag name]] = ""
+  create $t:single, set its tag name to the empty string
+set TheParser().[[current comment token]] = CommentToken("")
+  create a comment token whose data is the empty string
+set TheParser().[[current comment token]] = CommentToken("$s")
+  create a comment token whose data is *"$s"*
+set TheParser().[[current DOCTYPE token]] = NewToken(~DOCTYPE~)
+  create a new DOCTYPE token
+set TheParser().[[current processing instruction token]] = ProcessingInstructionToken($t, "")
+  create a processing instruction token whose target is $t and data is the empty string
+perform StartANewAttribute()
+  start a new attribute in the current tag token
+set $o = AppendTo($o, TheParser().[[current input character]])
+  append the current input character to $o:single
+set $o = AppendTo($o, CodePointLowercase(TheParser().[[current input character]]))
+  append the lowercase version of the current input character (add 0x0020 to the character's code point) to $o:single
+set $o = AppendTo($o, $c)
+  append a $c character to $o:single
+set $o = AppendTo(AppendTo($o, $c), $c)
+  append two $c characters (-) to $o:single
+perform HTMLParseError()
+  parse error
+  this is a parse error {this-is}
+  that is a parse error {that-is}
+  there is a parse error {there-is}
+perform HTMLParseErrorOfCode($e)
+  this is a(n) $e:atom parse error
+  a(n) $e:atom parse error {an}
+note "nothing"
+  ignore the token
+  ignore the character {character}
+perform InsertAnHTMLElement($t)
+  insert an HTML element for $t:single
+perform SwitchTheInsertionModeTo("$m")
+  switch the insertion mode to *"$m"*
+perform SwitchTheInsertionModeTo($m)
+  switch the insertion mode to $m:atom
+perform ProcessTheTokenUsingTheRulesFor("$m")
+  process the token using the rules for the *"$m"* insertion mode
+perform ProcessTheTokenByTheInsertionMode()
+  process the token according to the rules given in the section corresponding to the current insertion mode in HTML content
+  reprocess the token according to the rules given in the section corresponding to the current insertion mode in HTML content {again}
+perform ReprocessTheToken()
+  reprocess the token
+  reprocess the current token {current}
+  reprocess it {it}
+perform ReconstructTheActiveFormattingElements()
+  reconstruct the active formatting elements, if any
+set TheParser().[[frameset-ok flag]] = "$m"
+  set the frameset-ok flag to *"$m"*
+perform GenerateImpliedEndTags(« »)
+  generate implied end tags
+perform GenerateImpliedEndTags(« "$n" »)
+  generate implied end tags, except for `$n` elements
+  generate implied end tags except for `$n` elements {no-comma}
+perform GenerateImpliedEndTags(« TheParser().[[token]].[[tag name]] »)
+  generate implied end tags, except for HTML elements with the same tag name as the token
+perform GenerateAllImpliedEndTagsThoroughly()
+  generate all implied end tags thoroughly
+perform AcknowledgeTheSelfClosingFlag()
+  acknowledge the token's self-closing flag, if it is set
+  acknowledge the token's self-closing flag {plain}
+perform PopTheCurrentNode()
+  pop the current node off the stack of open elements
+  immediately pop the current node off the stack of open elements {immediately}
+  pop the current node from the stack of open elements {from}
+assert IsAnHTMLElementNamed(CurrentNode(), "$n") is true; perform PopTheCurrentNode()
+  pop that `$n` element off the stack of open elements {that}
+  pop the current node (which will be a(n) `$n` element) off the stack of open elements
+  pop the current node (which will be the `$n` element) off the stack of open elements {the}
+  pop the current node (which will be a(n) `$n` element) from the stack of open elements {from-a}
+perform PopElementsUntil(« "$n" »)
+  pop elements from the stack of open elements until a(n) `$n` element has been popped from the stack
+  pop elements from this stack until a(n) `$n` element has been popped from the stack {this}
+perform PopElementsUntil(« TheParser().[[token]].[[tag name]] »)
+  pop elements from the stack of open elements until an HTML element with the same tag name as the token has been popped from the stack
+perform PopElementsUntil(« $ns... »)
+  pop elements from the stack of open elements until an HTML element whose tag name is one of $ns:atom{,or} has been popped from the stack
+perform PopElementsUntil(« "$n", "$m" »)
+  pop elements from the stack of open elements until a(n) `$n` element or a(n) `$m` element has been popped from the stack
+perform PopElementsUntilTheNode($n)
+  pop elements from the stack of open elements until $n:single has been popped from the stack
+perform InsertAMarker()
+  insert a marker at the end of the list of active formatting elements
+perform InsertACharacterFor(<U+FFFD REPLACEMENT CHARACTER>)
+  insert a U+FFFD REPLACEMENT CHARACTER character
+perform ClearTheStackBackToATableContext()
+  clear the stack back to a table context
+perform ClearTheStackBackToATableBodyContext()
+  clear the stack back to a table body context
+perform ClearTheStackBackToATableRowContext()
+  clear the stack back to a table row context
+perform CloseTheCell()
+  close the cell
+  close the cell (see below) {below}
+perform GenericElementParsingAlgorithm(~RAWTEXT~)
+  follow the generic raw text element parsing algorithm
+perform GenericElementParsingAlgorithm(~RCDATA~)
+  follow the generic RCDATA element parsing algorithm
+perform InsertAComment(InsideAfterTheLastChild($n))
+  insert a comment as the last child of $n:single
+perform InsertAProcessingInstruction(InsideAfterTheLastChild($n))
+  insert a processing instruction as the last child of $n:single
+perform AdjustMathMLAttributes($t)
+  adjust MathML attributes for $t:single
+perform AdjustSVGAttributes($t)
+  adjust SVG attributes for $t:single
+perform AdjustForeignAttributes($t)
+  adjust foreign attributes for $t:single
+#append($e, TheParser().[[stack of open elements]])
+  push $e:single onto the stack of open elements so that it is the new current node
+  push $e:single onto the stack of open elements {plain}
+#append("$m", TheParser().[[stack of template insertion modes]])
+  push *"$m"* onto the stack of template insertion modes so that it is the new current template insertion mode
+#removeLast(TheParser().[[stack of template insertion modes]])
+  pop the current template insertion mode off the stack of template insertion modes
+set $t.[[script nesting level]] = $t.[[script nesting level]] + 1
+  increment $t:single's script nesting level by one
+set $t.[[script nesting level]] = $t.[[script nesting level]] - 1
+  decrement $t:single's script nesting level by one
+perform InvokeCustomElementReactions($q)
+  invoke custom element reactions in $q
+perform StopParsing(TheParser().[[document]])
+  stop parsing
+perform FlushCodePointsConsumedAsACharacterReference()
+  flush code points consumed as a character reference
+perform ConvertTheTemporaryBufferToAComment()
+  convert the temporary buffer to a comment
+#anythingElse()
+  act as described in the *"anything else"* entry below
+  treat it as per the *"anything else"* entry below {treat}
+perform TheEntryForAnyOtherEndTag()
+  act as described in the *"any other end tag"* entry above {above}
+  take a deep breath, then act as described in the *"any other end tag"* entry below {breath}
+set TheParser().[[insertion point]] = JustBeforeTheNextInputCharacter()
+  let the insertion point be just before the next input character
+set TheParser().[[insertion point]] = $p
+  let the insertion point have the value of the _$p_ {unread}
+set TheParser().[[insertion point]] = ~undefined~
+  let the insertion point be undefined again
+  set the insertion point to undefined {set}
+set TheParser().[[foster parenting]] = true
+  enable foster parenting
+set TheParser().[[foster parenting]] = false
+  disable foster parenting
+
+[line]
+if $c then perform HTMLParseError()
+  If $c, this is a parse error; ignore the token.
+  If $c, then this is a parse error; ignore the token. {then}
+if $c then perform HTMLParseError(); return ~unused~
+  If $c, then this is a parse error; return and ignore the token.
+  If $c, then this is a parse error; ignore the token, and return. {and-return}
+else if $c then perform HTMLParseError(); return ~unused~
+  Otherwise, if $c, then this is a parse error; ignore the token, and return.
+if $c then perform HTMLParseError(); return ~unused~
+  If $c, then this is a parse error; return.
+let $x = AppropriatePlaceForInsertingANode()
+  Let the _$x_ be the appropriate place for inserting a node.
+let $x = AppropriatePlaceForInsertingANode($t)
+  Let the _$x_ be the appropriate place for inserting a node given $t:single.
+return $x
+  Return the _$x_ .  {unread}
+
+[notes]
+(Don't ask.)
+(fragment case)
+(fragment case).
+(See below.)
+
+[definitions]
+data-state:next-input-character: operation DataState()
+rcdata-state:next-input-character: operation RCDATAState()
+rawtext-state:next-input-character: operation RAWTEXTState()
+script-data-state:next-input-character: operation ScriptDataState()
+plaintext-state:next-input-character: operation PlaintextState()
+tag-open-state:next-input-character: operation TagOpenState()
+end-tag-open-state:next-input-character: operation EndTagOpenState()
+tag-name-state:next-input-character: operation TagNameState()
+rcdata-less-than-sign-state:next-input-character: operation RCDATALessThanSignState()
+rcdata-end-tag-open-state:next-input-character: operation RCDATAEndTagOpenState()
+rcdata-end-tag-name-state:next-input-character: operation RCDATAEndTagNameState()
+rawtext-less-than-sign-state:next-input-character: operation RAWTEXTLessThanSignState()
+rawtext-end-tag-open-state:next-input-character: operation RAWTEXTEndTagOpenState()
+rawtext-end-tag-name-state:next-input-character: operation RAWTEXTEndTagNameState()
+script-data-less-than-sign-state:next-input-character: operation ScriptDataLessThanSignState()
+script-data-end-tag-open-state:next-input-character: operation ScriptDataEndTagOpenState()
+script-data-end-tag-name-state:next-input-character: operation ScriptDataEndTagNameState()
+script-data-escape-start-state:next-input-character: operation ScriptDataEscapeStartState()
+script-data-escape-start-dash-state:next-input-character: operation ScriptDataEscapeStartDashState()
+script-data-escaped-state:next-input-character: operation ScriptDataEscapedState()
+script-data-escaped-dash-state:next-input-character: operation ScriptDataEscapedDashState()
+script-data-escaped-dash-dash-state:next-input-character: operation ScriptDataEscapedDashDashState()
+script-data-escaped-less-than-sign-state:next-input-character: operation ScriptDataEscapedLessThanSignState()
+script-data-escaped-end-tag-open-state:next-input-character: operation ScriptDataEscapedEndTagOpenState()
+script-data-escaped-end-tag-name-state:next-input-character: operation ScriptDataEscapedEndTagNameState()
+script-data-double-escape-start-state:next-input-character: operation ScriptDataDoubleEscapeStartState()
+script-data-double-escaped-state:next-input-character: operation ScriptDataDoubleEscapedState()
+script-data-double-escaped-dash-state:next-input-character: operation ScriptDataDoubleEscapedDashState()
+script-data-double-escaped-dash-dash-state:next-input-character: operation ScriptDataDoubleEscapedDashDashState()
+script-data-double-escaped-less-than-sign-state:next-input-character: operation ScriptDataDoubleEscapedLessThanSignState()
+script-data-double-escape-end-state:next-input-character: operation ScriptDataDoubleEscapeEndState()
+before-attribute-name-state:next-input-character: operation BeforeAttributeNameState()
+attribute-name-state:next-input-character: operation AttributeNameState()
+after-attribute-name-state:next-input-character: operation AfterAttributeNameState()
+before-attribute-value-state:next-input-character: operation BeforeAttributeValueState()
+attribute-value-(double-quoted)-state:next-input-character: operation AttributeValueDoubleQuotedState()
+attribute-value-(single-quoted)-state:next-input-character: operation AttributeValueSingleQuotedState()
+attribute-value-(unquoted)-state:next-input-character: operation AttributeValueUnquotedState()
+after-attribute-value-(quoted)-state:next-input-character: operation AfterAttributeValueQuotedState()
+self-closing-start-tag-state:next-input-character: operation SelfClosingStartTagState()
+bogus-comment-state:next-input-character: operation BogusCommentState()
+comment-start-state:next-input-character: operation CommentStartState()
+comment-start-dash-state:next-input-character: operation CommentStartDashState()
+comment-state:next-input-character: operation CommentState()
+comment-less-than-sign-state:next-input-character: operation CommentLessThanSignState()
+comment-less-than-sign-bang-state:next-input-character: operation CommentLessThanSignBangState()
+comment-less-than-sign-bang-dash-state:next-input-character: operation CommentLessThanSignBangDashState()
+comment-less-than-sign-bang-dash-dash-state:next-input-character: operation CommentLessThanSignBangDashDashState()
+comment-end-dash-state:next-input-character: operation CommentEndDashState()
+comment-end-state:next-input-character: operation CommentEndState()
+comment-end-bang-state:next-input-character: operation CommentEndBangState()
+doctype-state:next-input-character: operation DOCTYPEState()
+before-doctype-name-state:next-input-character: operation BeforeDOCTYPENameState()
+doctype-name-state:next-input-character: operation DOCTYPENameState()
+after-doctype-name-state:next-input-character: operation AfterDOCTYPENameState()
+after-doctype-public-keyword-state:next-input-character: operation AfterDOCTYPEPublicKeywordState()
+before-doctype-public-identifier-state:next-input-character: operation BeforeDOCTYPEPublicIdentifierState()
+doctype-public-identifier-(double-quoted)-state:next-input-character: operation DOCTYPEPublicIdentifierDoubleQuotedState()
+doctype-public-identifier-(single-quoted)-state:next-input-character: operation DOCTYPEPublicIdentifierSingleQuotedState()
+after-doctype-public-identifier-state:next-input-character: operation AfterDOCTYPEPublicIdentifierState()
+between-doctype-public-and-system-identifiers-state:next-input-character: operation BetweenDOCTYPEPublicAndSystemIdentifiersState()
+after-doctype-system-keyword-state:next-input-character: operation AfterDOCTYPESystemKeywordState()
+before-doctype-system-identifier-state:next-input-character: operation BeforeDOCTYPESystemIdentifierState()
+doctype-system-identifier-(double-quoted)-state:next-input-character: operation DOCTYPESystemIdentifierDoubleQuotedState()
+doctype-system-identifier-(single-quoted)-state:next-input-character: operation DOCTYPESystemIdentifierSingleQuotedState()
+after-doctype-system-identifier-state:next-input-character: operation AfterDOCTYPESystemIdentifierState()
+bogus-doctype-state:next-input-character: operation BogusDOCTYPEState()
+cdata-section-state:next-input-character: operation CDATASectionState()
+cdata-section-bracket-state:next-input-character: operation CDATASectionBracketState()
+cdata-section-end-state:next-input-character: operation CDATASectionEndState()
+processing-instruction-open-state:next-input-character: operation ProcessingInstructionOpenState()
+processing-instruction-target-state:next-input-character: operation ProcessingInstructionTargetState()
+after-processing-instruction-target-state:next-input-character: operation AfterProcessingInstructionTargetState()
+processing-instruction-data-state:next-input-character: operation ProcessingInstructionDataState()
+processing-instruction-questionable-state:next-input-character: operation ProcessingInstructionQuestionableState()
+character-reference-state:temporary-buffer: operation CharacterReferenceState()
+ambiguous-ampersand-state:next-input-character: operation AmbiguousAmpersandState()
+numeric-character-reference-state:next-input-character: operation NumericCharacterReferenceState()
+hexadecimal-character-reference-start-state:next-input-character: operation HexadecimalCharacterReferenceStartState()
+decimal-character-reference-start-state:next-input-character: operation DecimalCharacterReferenceStartState()
+hexadecimal-character-reference-state:next-input-character: operation HexadecimalCharacterReferenceState()
+decimal-character-reference-state:next-input-character: operation DecimalCharacterReferenceState()
+named-character-reference-state:named-character-references: operation NamedCharacterReferenceState(match)
+markup-declaration-open-state/1: operation MarkupDeclarationOpenState()
+the-initial-insertion-mode:the-initial-insertion-mode: operation InitialInsertionMode()
+the-before-html-insertion-mode:the-before-html-insertion-mode: operation BeforeHtmlInsertionMode()
+the-before-head-insertion-mode:the-before-head-insertion-mode: operation BeforeHeadInsertionMode()
+parsing-main-inhead:parsing-main-inhead: operation InHeadInsertionMode()
+parsing-main-inheadnoscript:parsing-main-inheadnoscript: operation InHeadNoscriptInsertionMode()
+the-after-head-insertion-mode:the-after-head-insertion-mode: operation AfterHeadInsertionMode()
+parsing-main-inbody:parsing-main-inbody: operation InBodyInsertionMode()
+parsing-main-incdata:parsing-main-incdata: operation TextInsertionMode()
+parsing-main-intable:parsing-main-intable: operation InTableInsertionMode()
+parsing-main-intabletext:parsing-main-intabletext: operation InTableTextInsertionMode()
+parsing-main-incaption:parsing-main-incaption: operation InCaptionInsertionMode()
+parsing-main-incolgroup:parsing-main-incolgroup: operation InColumnGroupInsertionMode()
+parsing-main-intbody:parsing-main-intbody: operation InTableBodyInsertionMode()
+parsing-main-intr:parsing-main-intr: operation InRowInsertionMode()
+parsing-main-intd:parsing-main-intd: operation InCellInsertionMode()
+parsing-main-intemplate:parsing-main-intemplate: operation InTemplateInsertionMode()
+parsing-main-afterbody:parsing-main-afterbody: operation AfterBodyInsertionMode()
+parsing-main-inframeset:parsing-main-inframeset: operation InFramesetInsertionMode()
+parsing-main-afterframeset:parsing-main-afterframeset: operation AfterFramesetInsertionMode()
+the-after-after-body-insertion-mode:the-after-after-body-insertion-mode: operation AfterAfterBodyInsertionMode()
+the-after-after-frameset-insertion-mode:the-after-after-frameset-insertion-mode: operation AfterAfterFramesetInsertionMode()
+parsing-main-inforeign/1: operation TheRulesForForeignContent()
+encoding-sniffing-algorithm: operation EncodingSniffingAlgorithm(stream, transportEncoding, d)
+prescan-a-byte-stream-to-determine-its-encoding: operation PrescanAByteStreamToDetermineItsEncoding(stream, endCondition)
+concept-get-attributes-when-sniffing: operation GetAnAttribute(position)
+concept-get-xml-encoding-when-sniffing: operation GetAnXMLEncoding(stream)
+change-the-encoding: operation ChangeTheEncoding(encoding)
+reset-the-insertion-mode-appropriately: operation ResetTheInsertionModeAppropriately()
+has-an-element-in-the-specific-scope: operation HasAnElementInTheSpecificScope(targetNode, list, isWide)
+noah: operation PushOntoTheListOfActiveFormattingElements(element)
+appropriate-place-for-inserting-a-node: operation AppropriatePlaceForInsertingANode(optional overrideTarget)
+insert-an-element-at-the-adjusted-insertion-location: operation InsertAnElementAtTheAdjustedInsertionLocation(element)
+insert-a-foreign-element: operation InsertAForeignElement(token, namespace, onlyAddToElementStack)
+insert-a-processing-instruction: operation InsertAProcessingInstruction(optional insertionLocation)
+adoption-agency-algorithm: operation AdoptionAgencyAlgorithm(token)
+start-the-speculative-html-parser: operation StartTheSpeculativeHTMLParser(parser)
+stop-the-speculative-html-parser: operation StopTheSpeculativeHTMLParser(parser)
+fetch-a-module-script-tree: operation FetchAnExternalModuleScriptGraph(url, settingsObject, options, onComplete)
+create-an-import-map-parse-result: operation CreateAnImportMapParseResult(input, baseURL)
+create-a-speculation-rules-parse-result: operation CreateASpeculationRulesParseResult(input, document)
+register-an-import-map: operation RegisterAnImportMap(global, result)
+register-speculation-rules: operation RegisterSpeculationRules(global, result, optional queueErrors)
+insert-a-character: operation InsertACharacter(optional characters)
+generic-raw-text-element-parsing-algorithm: operation GenericElementParsingAlgorithm(kind)
+create-an-element-for-the-token: operation CreateAnElementForAToken(token, namespace, intendedParent)
+abort-a-parser: operation AbortAParser(parser)
+stop-parsing: operation StopParsing(document)
+html-fragment-serialisation-algorithm: operation HTMLFragmentSerializationAlgorithm(theNode, serializableShadowRoots, shadowRoots)
+escapingString: operation EscapeAString(string, isAttributeMode)
+scriptTagXML: operation ProcessAnXMLScriptElement()
+has-an-element-in-scope: operation HasTheElementInScope(target)
+has-an-element-in-list-item-scope: operation HasTheElementInListItemScope(target)
+has-an-element-in-button-scope: operation HasTheElementInButtonScope(target)
+has-an-element-in-table-scope: operation HasTheElementInTableScope(target)
+insertion-mode: field insertion mode
+original-insertion-mode: field original insertion mode
+stack-of-template-insertion-modes: field stack of template insertion modes
+current-template-insertion-mode: operation CurrentTemplateInsertionMode()
+stack-of-open-elements: field stack of open elements
+current-node: operation CurrentNode()
+adjusted-current-node: operation AdjustedCurrentNode()
+list-of-active-formatting-elements: field list of active formatting elements
+concept-parser-marker: value ~marker~
+head-element-pointer: field head element pointer
+form-element-pointer: field form element pointer
+root-insertion-target: field root insertion target
+allow-declarative-shadow-roots: field allow declarative shadow roots
+scripting-mode: field scripting mode
+frameset-ok-flag: field frameset-ok flag
+temporary-buffer: field temporary buffer
+return-state: field return state
+character-reference-code: field character reference code
+input-stream: field input stream
+next-input-character: operation NextInputCharacter()
+current-input-character: field current input character
+insertion-point: field insertion point
+explicit-eof-character: value ~end-of-file~
+concept-encoding-confidence: field confidence
+script-nesting-level: field script nesting level
+parser-pause-flag: field parser pause flag
+foster-parent: field foster parenting
+next-token: field token
+reconsume: operation ReconsumeIn(state)
+acknowledge-self-closing-flag: operation AcknowledgeTheSelfClosingFlag()
+flush-code-points-consumed-as-a-character-reference: operation FlushCodePointsConsumedAsACharacterReference()
+convert-the-temporary-buffer-to-a-comment: operation ConvertTheTemporaryBufferToAComment()
+appropriate-end-tag-token: condition IsAnAppropriateEndTagToken(token)
+charref-in-attribute: condition WasConsumedAsPartOfAnAttribute()
+mathml-text-integration-point: condition IsAMathMLTextIntegrationPoint(node)
+html-integration-point: condition IsAnHTMLIntegrationPoint(node)
+adjust-mathml-attributes: operation AdjustMathMLAttributes(token)
+adjust-svg-attributes: operation AdjustSVGAttributes(token)
+adjust-foreign-attributes: operation AdjustForeignAttributes(token)
+generate-implied-end-tags: operation GenerateImpliedEndTags(except)
+generate-all-implied-end-tags-thoroughly: operation GenerateAllImpliedEndTagsThoroughly()
+clear-the-stack-back-to-a-table-context: operation ClearTheStackBackToATableContext()
+clear-the-stack-back-to-a-table-body-context: operation ClearTheStackBackToATableBodyContext()
+clear-the-stack-back-to-a-table-row-context: operation ClearTheStackBackToATableRowContext()
+html-parser: operation NewHTMLParser(document, optional scriptingMode, optional allowDeclarativeShadowRoots)
+xml-parser: operation NewXMLParser(document)
+speculative-html-parser: operation NewSpeculativeHTMLParser(parser)
+speculative-fetch: operation PerformASpeculativeFetch(element)
+serializes-as-void: condition SerializesAsVoid(element)
+
+[line]
+else if IsInTheRange(? ByteAt(position), 0x41, 0x5A) is true then
+  Otherwise, if it is in the range 0x41 (A) to 0x5A (Z):
+
+[tables]
+# What the tokenizer looks up: the characters of a name, and what stands for a number that nobody should write.
+named-character-references/table-1: 1 2
+numeric-character-reference-end-state/table-1: 1 2
+creating-and-inserting-nodes/table-1: 1 2
+creating-and-inserting-nodes/table-2: 1 2 3 4

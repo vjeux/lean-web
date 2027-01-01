@@ -562,7 +562,7 @@ prose concept-element-interface: The element interface for any _name_ and _names
   operation ElementInterface(name, namespace)
     if namespace is "http://www.w3.org/1999/xhtml" then return ElementInterfaceForAnElementWithName(name)
     if namespace is "http://www.w3.org/2000/svg" then return ElementInterfaceInTheSVGNamespace(name)
-    if namespace is "http://www.w3.org/1998/Math/MathML" then return TheInterface("MathMLElement")
+    if namespace is "http://www.w3.org/1998/Math/MathML" then return ElementInterfaceInTheMathMLNamespace(name)
     return TheInterface("Element")
 
 prose dom-node-normalize: The `normalize()` method steps are to run these steps for each descendant exclusive `Text` node _node_ of this, in tree order

@@ -7,8 +7,19 @@ namespace Web.Gen.Html.R202607
 
 open Ecma Ecma.Notation
 
-def «a new agent» : Alg :=
-  { id := n%"a new agent",
+def «a new HTML parser» : Alg :=
+  { id := n%"a new HTML parser",
+    clause := n%"active-speculative-html-parser",
+    params := [{ name := n%"given" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.not (.hasField (.var n%"given") n%"active speculative HTML parser"))
+          [.set 0x0100 (.field (.var n%"given") n%"active speculative HTML parser") (.lit .null)] [],
+        .return_ 0x02 (.var n%"given")] }
+
+def «a new agent of html» : Alg :=
+  { id := n%"a new agent of html",
     clause := n%"concept-agent-event-loop",
     params := [{ name := n%"given" }],
     quantities := true,
@@ -19,6 +30,61 @@ def «a new agent» : Alg :=
             .set 0x0100 (.field (.var n%"given") n%"event loop")
               (.call n%"a new event loop" [.record n%"event loop" [] []])] [],
         .return_ 0x02 (.var n%"given")] }
+
+def «a new custom element definition» : Alg :=
+  { id := n%"a new custom element definition",
+    clause := n%"concept-custom-element-definition-name",
+    params := [{ name := n%"given" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.not (.hasField (.var n%"given") n%"construction stack"))
+          [.set 0x0100 (.field (.var n%"given") n%"construction stack") (.list [])] [],
+        .return_ 0x02 (.var n%"given")] }
+
+def «a new custom element reactions stack» : Alg :=
+  { id := n%"a new custom element reactions stack",
+    clause := n%"backup-element-queue",
+    params := [{ name := n%"given" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.not (.hasField (.var n%"given") n%"stack"))
+          [.set 0x0100 (.field (.var n%"given") n%"stack") (.list [])] [],
+        .if_ 0x02 (.not (.hasField (.var n%"given") n%"backup element queue"))
+          [.set 0x0200 (.field (.var n%"given") n%"backup element queue") (.list [])] [],
+        .if_ 0x03 (.not (.hasField (.var n%"given") n%"processing the backup element queue"))
+          [
+            .set 0x0300 (.field (.var n%"given") n%"processing the backup element queue")
+              (.lit (.bool false))] [],
+        .return_ 0x04 (.var n%"given")] }
+
+def «a new document load timing info» : Alg :=
+  { id := n%"a new document load timing info",
+    clause := n%"document-load-timing-info",
+    params := [{ name := n%"given" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.not (.hasField (.var n%"given") n%"navigation start time"))
+          [.set 0x0100 (.field (.var n%"given") n%"navigation start time") (.lit (.math 0 1))] [],
+        .if_ 0x02 (.not (.hasField (.var n%"given") n%"DOM interactive time"))
+          [.set 0x0200 (.field (.var n%"given") n%"DOM interactive time") (.lit (.math 0 1))] [],
+        .if_ 0x03 (.not (.hasField (.var n%"given") n%"DOM content loaded event start time"))
+          [
+            .set 0x0300 (.field (.var n%"given") n%"DOM content loaded event start time")
+              (.lit (.math 0 1))] [],
+        .if_ 0x04 (.not (.hasField (.var n%"given") n%"DOM content loaded event end time"))
+          [
+            .set 0x0400 (.field (.var n%"given") n%"DOM content loaded event end time")
+              (.lit (.math 0 1))] [],
+        .if_ 0x05 (.not (.hasField (.var n%"given") n%"DOM complete time"))
+          [.set 0x0500 (.field (.var n%"given") n%"DOM complete time") (.lit (.math 0 1))] [],
+        .if_ 0x06 (.not (.hasField (.var n%"given") n%"load event start time"))
+          [.set 0x0600 (.field (.var n%"given") n%"load event start time") (.lit (.math 0 1))] [],
+        .if_ 0x07 (.not (.hasField (.var n%"given") n%"load event end time"))
+          [.set 0x0700 (.field (.var n%"given") n%"load event end time") (.lit (.math 0 1))] [],
+        .return_ 0x08 (.var n%"given")] }
 
 def «a new event loop» : Alg :=
   { id := n%"a new event loop",
@@ -38,5 +104,27 @@ def «a new event loop» : Alg :=
             .set 0x0300 (.field (.var n%"given") n%"backup incumbent settings object stack")
               (.list [])] [],
         .return_ 0x04 (.var n%"given")] }
+
+def «a new similar-origin window agent of html» : Alg :=
+  { id := n%"a new similar-origin window agent of html",
+    clause := n%"custom-element-reactions-stack",
+    params := [{ name := n%"given" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.not (.hasField (.var n%"given") n%"custom element reactions stack"))
+          [
+            .set 0x0100 (.field (.var n%"given") n%"custom element reactions stack")
+              (.call n%"a new custom element reactions stack"
+                [.record n%"custom element reactions stack" [] []])] [],
+        .if_ 0x02 (.not (.hasField (.var n%"given") n%"active custom element constructor map"))
+          [
+            .set 0x0200 (.field (.var n%"given") n%"active custom element constructor map")
+              (.call n%"MapOf" [])] [],
+        .if_ 0x03 (.not (.hasField (.var n%"given") n%"running parsers"))
+          [.set 0x0300 (.field (.var n%"given") n%"running parsers") (.list [])] [],
+        .if_ 0x04 (.not (.hasField (.var n%"given") n%"navigables"))
+          [.set 0x0400 (.field (.var n%"given") n%"navigables") (.list [])] [],
+        .return_ 0x05 (.var n%"given")] }
 
 end Web.Gen.Html.R202607

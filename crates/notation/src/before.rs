@@ -926,6 +926,18 @@ fn say_cases(lines: &mut [Line]) -> Result<()> {
                 .collect::<Result<Vec<_>>>()?
                 .concat());
         }
+        // “If _c_, then do this. Otherwise, treat it as per the *"anything else"* entry below.” (HTML §13.2.5.11)
+        if let Term::Node("ifthenelse", parts) = step
+            && names_a_case(&Line::of(step.clone()))
+        {
+            let part = |head: Term, step: &Term| -> Result<Line> {
+                Ok(Line { body: does(step, all)?, ..Line::of(head) })
+            };
+            return Ok(vec![
+                part(Term::node("if", vec![parts[0].clone()]), &parts[1])?,
+                part(Term::node("else", vec![]), &parts[2])?,
+            ]);
+        }
         let Some(asked) = case_of(step) else { return Ok(vec![Line::of(step.clone())]) };
         let number = if asked == 0 { all.len() } else { asked };
         let case = number.checked_sub(1).and_then(|at| all.get(at));
@@ -1544,6 +1556,16 @@ mod tests {
             last(1)
         );
         assert_eq!(out, expected);
+        // “If _c_, then return _y_. Otherwise, treat it as per the *"anything else"* entry below.” (HTML §13.2.5.11)
+        let mut lines =
+            steps_of("if x is 1 then\n  if y is 1 then return 1 else #anythingElse()\nelse return y");
+        settle(&[], &mut lines).expect("it has its case");
+        let mut out = String::new();
+        shown(&lines, 0, &mut out);
+        assert_eq!(
+            out,
+            "if x is 1 then\n  in one step\n    if y is 1 then\n      return 1\n    else\n      from step 2.1\n        return y\nelse return y\n"
+        );
         for (wrong, why) in [
             ("perform Op(x)\n#anythingElse()", "is no case"),
             ("if x is 1 then return 1\n#asInCase(5)", "no step 5"),

@@ -1693,7 +1693,7 @@ perform ? TraverseSiblings($a, $b)
   The ⟦`previousSibling()`⟧(=dom-treewalker-previoussibling) method steps are to ⟦traverse siblings⟧(#concept-traverse-siblings) with $a and $b.
 perform ? UpdateDataFromAttributes($a)
   ⟦Update data from attributes⟧(#update-data-from-attributes) given $a.
-perform ? UpgradeAnElement($a, $b)
+perform ? UpgradeAnElement($b, $a)
   ⟦Upgrade⟧(html#concept-upgrade-an-element) $a using $b.
 perform AStrongReferenceFromTo($b, $a)
   For the duration of this timeout, if $a has any event listeners registered for its ⟦`abort`⟧(#eventdef-abortsignal-abort) event, there must be a strong reference from $b to $a.

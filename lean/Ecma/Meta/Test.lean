@@ -17,6 +17,7 @@ def first : Notation.Program where
   algs := .node n%"HostAsk" (alg n%"HostAsk" .hostDefined)
     (.node n%"Ask" (alg n%"Ask" (.steps [.return_ 1 (.call n%"HostAsk" [])])) .leaf .leaf) .leaf
   slots := .node n%"thing" [n%"Slot"] .leaf .leaf
+  members := .node n%"thing" [{ name := n%"size" }] .leaf .leaf
   symbols := [n%"iterator"]
 
 /-- Another one, which has steps for it. -/
@@ -24,6 +25,7 @@ def second : Notation.Program where
   algs := .node n%"Other" (alg n%"Other" .untranscribed) .leaf .leaf
   symbols := [n%"other"]
   globals := [.data (.string u%"x") (.lit (.bool true)) true false true]
+  members := .node n%"thing" [{ name := n%"color" }] .leaf .leaf
   fills := [alg n%"HostAsk" (.steps [.return_ 1 (.lit .null)])]
 
 link_literal both := [first, second]
@@ -35,7 +37,8 @@ example : Notation.Program.link [first, second] = .ok both := both.eq_link
 programs is there. -/
 example : both.algs.toList.map (·.1) = [n%"Ask", n%"Other", n%"HostAsk"] ∧
     (both.algs.find? n%"HostAsk").map (·.body matches .steps _) = some true ∧
-    both.symbols = [n%"iterator", n%"other"] ∧ both.globals.length = 1 ∧ both.fills.length = 0 := by decide
+    both.symbols = [n%"iterator", n%"other"] ∧ both.globals.length = 1 ∧ both.fills.length = 0 ∧
+    (both.members.find? n%"thing").map (·.map (·.name)) = some [n%"size", n%"color"] := by decide
 
 /-- error: link_literal: Other is defined twice -/
 #guard_msgs in link_literal twice := [second, second]

@@ -56,3 +56,29 @@ prose task-source: Per its source field, each task is defined as coming from a s
   operation TaskQueueOf(source, eventLoop)
     if eventLoop is not #agentRecord().[[event loop]] then return TheTaskQueueOfAnotherAgent(source, eventLoop)
     return source
+
+# Which attributes have states (§2.3.3): “To determine the state of an attribute, the user agent must use the following steps”.
+
+helper enumerated-attribute: the state of an attribute of an element, by the keywords and the defaults of this attribute. A state is called by the keyword that gives it, and one that no keyword gives by its name
+
+  operation StateOfTheAttribute(element, name)
+    return StateOfAValue(name, AttributeValue(element, name))
+
+helper enumerated-attribute: the state of an attribute with this name by its value, null where there is none
+
+  operation StateOfAValue(name, value)
+    if name is "shadowrootmode" then return TheStateAmong(value, « "open", "closed" », ~None~, ~None~)
+    if name is "shadowrootslotassignment" then return TheStateAmong(value, « "named", "manual" », "named", "named")
+    if name is "crossorigin" and value is "" then return "anonymous"
+    if name is "crossorigin" then return TheStateAmong(value, « "anonymous", "use-credentials" », ~No CORS~, "anonymous")
+    if name is "referrerpolicy" then return TheStateAmong(value, « "", "no-referrer", "no-referrer-when-downgrade", "same-origin", "origin", "strict-origin", "origin-when-cross-origin", "strict-origin-when-cross-origin", "unsafe-url" », "", "")
+    if name is "fetchpriority" then return TheStateAmong(value, « "high", "low", "auto" », "auto", "auto")
+    untranscribed
+
+helper enumerated-attribute: “If the attribute's value is an ASCII case-insensitive match for one of the keywords”, its invalid value default, or its missing value default
+
+  operation TheStateAmong(value, keywords, missing, invalid)
+    if value is null then return missing
+    for each keyword in keywords
+      if IsAnASCIICaseInsensitiveMatch(value, keyword) is true then return keyword
+    return invalid

@@ -345,9 +345,11 @@ impl Back {
             dictionary,
         };
         let said = match line {
-            // The words are the note.
+            // The words are the note. A line of the text can end without the full stop that every line is read with.
             Term::Node("note", said) if said[0].text() == &*item.read => {
-                ensure!(words.text == &*item.read, "the text has other words: {}", words.text);
+                let is_it =
+                    item.read.strip_prefix(&*words.text).is_some_and(|rest| ["", "."].contains(&rest));
+                ensure!(is_it, "the text has other words: {}", words.text);
                 let mut dictionary = Dictionary::default();
                 dictionary.note(&words.text);
                 self.dictionary.extend(dictionary.clone());

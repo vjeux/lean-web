@@ -290,8 +290,12 @@ pub fn define(name: &str, kind: &str, doc: &str, code: &Code, definitions: &mut 
         // code units.
         out.push_str("set_option exponentiation.threshold 16777216 in\n");
     }
-    if matches!(kind, "NameMap Idl.Missing" | "NameMap Intrinsic") || kind == "Alg" && code.longest() > 32 {
-        // Some thousand entries in one tree, or some hundred with their properties, and an algorithm with very many steps.
+    let is_long = |more: usize| code.longest() > more;
+    if matches!(kind, "NameMap Idl.Missing" | "NameMap Intrinsic")
+        || kind == "Alg" && is_long(32)
+        || kind.starts_with("List ") && is_long(400)
+    {
+        // Some thousand entries in one tree, or some hundred with their properties, an algorithm with very many steps, and a table with more rows than Lean goes down for one term: the names of characters are 2,231 (HTML §13.5).
         out.push_str("set_option maxRecDepth 100000 in\n");
     }
     if !doc.is_empty() {

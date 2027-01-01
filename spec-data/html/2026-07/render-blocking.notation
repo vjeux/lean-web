@@ -1,0 +1,106 @@
+# What a page shows only once it is there (§3.1.6, §4.2.6, §8.1.4): elements that block rendering, and style sheets.
+
+clause block-rendering: To block rendering on an element _el_:
+
+  operation BlockRendering(el)
+    let document = el.[[node document]]
+    if AllowsAddingRenderBlockingElements(document) is true then perform AddToSet(el, document.[[render-blocking element set]])
+
+clause unblock-rendering: To unblock rendering on an element _el_:
+
+  operation UnblockRendering(el)
+    let document = el.[[node document]]
+    #remove(el, document.[[render-blocking element set]])
+
+prose allows-adding-render-blocking-elements: A `Document` _document_ allows adding render-blocking elements if _document_'s content type is *"text/html"* and the body element of _document_ is null.
+
+  operation AllowsAddingRenderBlockingElements(document)
+    if document.[[content type]] is "text/html" and TheBodyElement(document) is null then return true
+    return false
+
+prose the-body-element-2: The body element of a document is the first of the `html` element's children that is either a `body` element or a `frameset` element, or null if there is no such element.
+
+  operation TheBodyElement(document)
+    let html = DocumentElement(document)
+    if html is null or IsAnHTMLElementNamed(html, "html") is false then return null
+    for each child in html.[[children]]
+      if IsAnHTMLElementNamedOneOf(child, « "body", "frameset" ») is true then return child
+    return null
+
+prose potentially-render-blocking: An element is potentially render-blocking if its blocking tokens set contains *"render"*, or if it is implicitly potentially render-blocking, which will be defined at the individual elements.
+
+  operation IsPotentiallyRenderBlocking(element)
+    if HasTheKeyword(AttributeValue(element, "blocking"), "render") is true then return true
+    return IsImplicitlyPotentiallyRenderBlocking(element)
+
+helper implicitly-potentially-render-blocking: a `script` element that is a classic one and that the parser inserted without `async` or `defer` (§4.12.1), and a `style` element that was created by its node document's parser (§4.2.6)
+
+  operation IsImplicitlyPotentiallyRenderBlocking(element)
+    if IsAnHTMLElementNamed(element, "style") is true then return WasCreatedByTheParserOf(element, element.[[node document]])
+    if IsAnHTMLElementNamed(element, "script") is false then return false
+    if element.[[type]] is "classic" and element.[[parser document]] is not null and HasContentAttribute(element, "async") is false and HasContentAttribute(element, "defer") is false then return true
+    return false
+
+helper contributes-a-script-blocking-style-sheet: “_el_ was created by that `Document`'s parser”
+
+  operation WasCreatedByTheParserOf(element, document)
+    if element.[[the document whose parser created it]] is document then return true
+    return false
+
+clause update-a-style-block: The update a `style` block algorithm is as follows:
+
+  operation UpdateAStyleBlock(styleElement)
+    let element = styleElement
+    if element.[[associated CSS style sheet]] is not null then perform RemoveACSSStyleSheet(element.[[associated CSS style sheet]])
+    if IsConnected(element) is false then return ~unused~
+    if AttributeValue(element, "type") is not one of (null, "") and IsAnASCIICaseInsensitiveMatch(AttributeValue(element, "type"), "text/css") is false then return ~unused~
+    if ShouldElementsInlineBehaviorBeBlocked(element, "style", ChildTextContent(element)) is "Blocked" then return ~unused~
+    perform CreateACSSStyleSheet(Record { [[type]]: "text/css", [[owner node]]: element, [[media]]: TheAttributeOrTheEmptyString(element, "media"), [[title]]: TheTitleOfAStyleSheet(element), [[alternate flag]]: false, [[origin-clean flag]]: true, [[location]]: null, [[parent CSS style sheet]]: null, [[owner CSS rule]]: null })
+    if ContributesAScriptBlockingStyleSheet(element) is true then perform AddToSet(element, element.[[node document]].[[script-blocking style sheet set]])
+    if MatchesTheEnvironment(AttributeValue(element, "media")) is true and IsPotentiallyRenderBlocking(element) is true then perform BlockRendering(element)
+
+helper update-a-style-block: “If _element_ has an associated CSS style sheet”: whoever makes a style sheet with an owner node (CSSOM §6.2) gives it to that one
+
+  fields HTMLStyleElement
+    [[associated CSS style sheet]]: anything default null
+
+helper update-a-style-block: “The `media` attribute of _element_”, which is the empty string where there is none (CSSOM §6.2.1, media)
+
+  operation TheAttributeOrTheEmptyString(element, name)
+    if HasContentAttribute(element, name) is true then return AttributeValue(element, name) else return ""
+
+helper update-a-style-block: “The `title` attribute of _element_, if _element_ is in a document tree, or the empty string otherwise”
+
+  operation TheTitleOfAStyleSheet(element)
+    if IsInADocumentTree(element) is true then return TheAttributeOrTheEmptyString(element, "title") else return ""
+
+prose script-blocking-style-sheet-set: A `Document` has a script-blocking style sheet set, which is an ordered set, initially empty.
+
+  fields Document
+    [[script-blocking style sheet set]]: List of Object with slot [[Element]] default « »
+
+clause has-a-style-sheet-that-is-blocking-scripts: A `Document` _document_ has a style sheet that is blocking scripts if the following steps return true:
+
+  operation HasAStyleSheetThatIsBlockingScripts(document)
+    if not #isEmpty(document.[[script-blocking style sheet set]]) then return true
+    if NodeNavigable(document) is null then return false
+    let containerDocument = ContainerDocumentOfANavigable(NodeNavigable(document))
+    if containerDocument is not null and not #isEmpty(containerDocument.[[script-blocking style sheet set]]) then return true
+    return false
+
+prose contributes-a-script-blocking-style-sheet: An element _el_ in the context of a `Document` of an HTML parser or XML parser contributes a script-blocking style sheet if all of the following are true: • _el_ was created by that `Document`'s parser. • _el_ is either a `style` element or a `link` element that was an external resource link that contributes to the styling processing model when the _el_ was created by the parser. • _el_'s `media` attribute's value matches the environment. • _el_'s style sheet was enabled when the element was created by the parser. • The last time the event loop reached step 1, _el_'s root was that `Document`. • The user agent hasn't given up on loading that particular style sheet yet. A user agent may give up on loading a style sheet at any time.
+
+  operation ContributesAScriptBlockingStyleSheet(element)
+    if WasCreatedByTheParserOf(element, element.[[node document]]) is false then return false
+    if IsAnHTMLElementNamed(element, "style") is false then return false
+    if MatchesTheEnvironment(AttributeValue(element, "media")) is false then return false
+    if Root(element) is element.[[node document]] then return true
+    return false
+
+prose matches-the-environment: A string matches the environment of the user if it is the empty string, a string consisting of only ASCII whitespace, or is a media query list that matches the user's environment according to the definitions given in Media Queries.
+
+  operation MatchesTheEnvironment(string)
+    if string is null then return true
+    if StripLeadingAndTrailingASCIIWhitespace(string) is "" then return true
+    if IsAnASCIICaseInsensitiveMatch(StripLeadingAndTrailingASCIIWhitespace(string), "all") is true then return true
+    return DoesTheMediaQueryListMatch(string)

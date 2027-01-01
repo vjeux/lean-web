@@ -121,4 +121,23 @@ def «PerformAMicrotaskCheckpoint» : Alg :=
         .perform 0x08 (.call n%"RecordTimingInfoForMicrotaskCheckpoint" []),
         .return_ 0x09 (.lit (.enum n%"unused"))] }
 
+def «SpinTheEventLoop» : Alg :=
+  { id := n%"SpinTheEventLoop",
+    clause := n%"spin-the-event-loop",
+    params := [{ name := n%"goal" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.apply (.var n%"goal") []) (.lit (.bool true)))
+          [.return_ 0x0100 (.lit (.enum n%"unused"))] [],
+        .let_ 0x01 n%"task"
+          (.field (.field (.prim .agentRecord []) n%"event loop") n%"currently running task"),
+        .let_ 0x02 n%"taskSource" (.field (.var n%"task") n%"source"),
+        .perform 0x03 (.call n%"the steps of SpinTheEventLoop at 3" []),
+        .perform 0x04 (.call n%"the steps of SpinTheEventLoop at 4" []),
+        .perform 0x05 (.call n%"the steps of SpinTheEventLoop at 5" []),
+        .perform 0x06 (.call n%"the steps of SpinTheEventLoop at 6" []),
+        .perform 0x07 (.call n%"the steps of SpinTheEventLoop at 7" []),
+        .return_ 0x08 (.lit (.enum n%"unused"))] }
+
 end Web.Gen.Html.R202607

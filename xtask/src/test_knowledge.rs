@@ -91,6 +91,9 @@ const PARTS: &[(&str, &[&str], &[&str])] = &[
     ("mbrotli", &["mbrotli/mbrotli-0.5.23/testdata/", "mbrotli/mbrotli-0.5.23/tests/"], &[]),
     // A suite and a comparison run zlib. What it says of an error is in its `inflate.c`, and browsers pass it on (spec 062 FR12); none of these files is a test.
     ("zlib-source", &[], &[""]),
+    // The suite `trees` has the tree construction tests. The rest is for the suite `wpt`, which isn't there yet: with it this line goes, and what
+    // libraries have in common with the other tests of WPT (43 strings on Jan 1 2027, names of texts nearly all) gets its lines in `xtask/literals.toml`.
+    ("wpt", &["html/syntax/parsing/resources/"], &[]),
     ("node", &["test/"], &["doc/", "lib/"]),
     // A suite reads its own files with a program of it. What else is in `deps` are headers of other libraries, for the compiler, with tests of theirs beside them: nothing here is made from it.
     (

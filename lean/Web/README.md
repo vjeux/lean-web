@@ -116,7 +116,7 @@ def host (domain : String) : String :=
 
 **Not there yet:**
 
-- A page: its parser, the elements of HTML, the network, the bodies of responses (they are streams), and every other object of the web but those of DOM, URL, Encoding, Geometry, Fetch and what is written of HTML and SVG.
+- A page: the elements of HTML but for their parser, the network, the bodies of responses (they are streams), and every other object of the web but those of DOM, URL, Encoding, Geometry, Fetch and what is written of HTML and SVG.
 - Of the Infra Standard, what makes a JavaScript object from a JSON text, or reads one: that runs once pages do.
 
 How to add lean-web to your project is in the [main README](../../README.md#use-it-from-lean); build this library with `lake build Web`. `cargo xtask coverage` says how much of each web standard is written.

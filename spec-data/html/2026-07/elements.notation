@@ -1,0 +1,134 @@
+# What HTML's elements are (§3.2.2, §4), for the steps that ask which element a node is, and what some of them have from the start.
+
+# One element by its name is `IsAnHTMLElementNamed` in `canvas-bitmaps.notation`.
+
+helper html-elements: “a `dd` element, a `dt` element, an `li` element”
+
+  operation IsAnHTMLElementNamedOneOf(node, names)
+    if node is an Object with slot [[Element]] and node.[[namespace]] is "http://www.w3.org/1999/xhtml" and names contains node.[[local name]] then return true
+    return false
+
+clause elements-in-the-dom:element-interface: The element interface for an element with name _name_ in the HTML namespace is determined as follows:
+
+  operation ElementInterfaceForAnElementWithName(name)
+    if name is one of ("applet", "bgsound", "blink", "isindex", "keygen", "multicol", "nextid", "spacer") then return TheInterface("HTMLUnknownElement")
+    if name is one of ("acronym", "basefont", "big", "center", "nobr", "noembed", "noframes", "plaintext", "rb", "rtc", "strike", "tt") then return TheInterface("HTMLElement")
+    if name is one of ("listing", "xmp") then return TheInterface("HTMLPreElement")
+    else if TheInterfaceOfTheElementType(name) is not null then return TheInterfaceOfTheElementType(name)
+    if TheInterfaceInOtherSpecifications(name) is not null then return TheInterfaceInOtherSpecifications(name)
+    if IsAValidCustomElementName(name) is true then return TheInterface("HTMLElement")
+    return TheInterface("HTMLUnknownElement")
+
+helper elements-in-the-dom:element-interface: “if this specification defines an interface appropriate for the element type corresponding to the local name _name_”: each element's section says what its DOM interface is, and §16.3 those of `marquee` and the other elements that pages should not use any more. Null for a name that is no element's
+
+  operation TheInterfaceOfTheElementType(name)
+    if name is one of ("abbr", "address", "article", "aside", "b", "bdi", "bdo", "cite", "code", "dd", "dfn", "dt", "em", "figcaption", "figure", "footer", "header", "hgroup", "i", "kbd", "main", "mark", "nav", "noscript", "rp", "rt", "ruby", "s", "samp", "search", "section", "small", "strong", "sub", "summary", "sup", "u", "var", "wbr") then return TheInterface("HTMLElement")
+    if name is "a" then return TheInterface("HTMLAnchorElement")
+    if name is "area" then return TheInterface("HTMLAreaElement")
+    if name is "audio" then return TheInterface("HTMLAudioElement")
+    if name is "base" then return TheInterface("HTMLBaseElement")
+    if name is one of ("blockquote", "q") then return TheInterface("HTMLQuoteElement")
+    if name is "body" then return TheInterface("HTMLBodyElement")
+    if name is "br" then return TheInterface("HTMLBRElement")
+    if name is "button" then return TheInterface("HTMLButtonElement")
+    if name is "canvas" then return TheInterface("HTMLCanvasElement")
+    if name is "caption" then return TheInterface("HTMLTableCaptionElement")
+    if name is one of ("col", "colgroup") then return TheInterface("HTMLTableColElement")
+    if name is "data" then return TheInterface("HTMLDataElement")
+    if name is "datalist" then return TheInterface("HTMLDataListElement")
+    if name is one of ("del", "ins") then return TheInterface("HTMLModElement")
+    if name is "details" then return TheInterface("HTMLDetailsElement")
+    if name is "dialog" then return TheInterface("HTMLDialogElement")
+    if name is "dir" then return TheInterface("HTMLDirectoryElement")
+    if name is "div" then return TheInterface("HTMLDivElement")
+    if name is "dl" then return TheInterface("HTMLDListElement")
+    if name is "embed" then return TheInterface("HTMLEmbedElement")
+    if name is "fieldset" then return TheInterface("HTMLFieldSetElement")
+    if name is "font" then return TheInterface("HTMLFontElement")
+    if name is "form" then return TheInterface("HTMLFormElement")
+    if name is "frame" then return TheInterface("HTMLFrameElement")
+    if name is "frameset" then return TheInterface("HTMLFrameSetElement")
+    if name is one of ("h1", "h2", "h3", "h4", "h5", "h6") then return TheInterface("HTMLHeadingElement")
+    if name is "head" then return TheInterface("HTMLHeadElement")
+    if name is "hr" then return TheInterface("HTMLHRElement")
+    if name is "html" then return TheInterface("HTMLHtmlElement")
+    if name is "iframe" then return TheInterface("HTMLIFrameElement")
+    if name is "img" then return TheInterface("HTMLImageElement")
+    if name is "input" then return TheInterface("HTMLInputElement")
+    if name is "label" then return TheInterface("HTMLLabelElement")
+    if name is "legend" then return TheInterface("HTMLLegendElement")
+    if name is "li" then return TheInterface("HTMLLIElement")
+    if name is "link" then return TheInterface("HTMLLinkElement")
+    if name is "map" then return TheInterface("HTMLMapElement")
+    if name is "marquee" then return TheInterface("HTMLMarqueeElement")
+    if name is "menu" then return TheInterface("HTMLMenuElement")
+    if name is "meta" then return TheInterface("HTMLMetaElement")
+    if name is "meter" then return TheInterface("HTMLMeterElement")
+    if name is "object" then return TheInterface("HTMLObjectElement")
+    if name is "ol" then return TheInterface("HTMLOListElement")
+    if name is "optgroup" then return TheInterface("HTMLOptGroupElement")
+    if name is "option" then return TheInterface("HTMLOptionElement")
+    if name is "output" then return TheInterface("HTMLOutputElement")
+    if name is "p" then return TheInterface("HTMLParagraphElement")
+    if name is "param" then return TheInterface("HTMLParamElement")
+    if name is "picture" then return TheInterface("HTMLPictureElement")
+    if name is "pre" then return TheInterface("HTMLPreElement")
+    if name is "progress" then return TheInterface("HTMLProgressElement")
+    if name is "script" then return TheInterface("HTMLScriptElement")
+    if name is "select" then return TheInterface("HTMLSelectElement")
+    if name is "selectedcontent" then return TheInterface("HTMLSelectedContentElement")
+    if name is "slot" then return TheInterface("HTMLSlotElement")
+    if name is "source" then return TheInterface("HTMLSourceElement")
+    if name is "span" then return TheInterface("HTMLSpanElement")
+    if name is "style" then return TheInterface("HTMLStyleElement")
+    if name is "table" then return TheInterface("HTMLTableElement")
+    if name is one of ("tbody", "tfoot", "thead") then return TheInterface("HTMLTableSectionElement")
+    if name is one of ("td", "th") then return TheInterface("HTMLTableCellElement")
+    if name is "template" then return TheInterface("HTMLTemplateElement")
+    if name is "textarea" then return TheInterface("HTMLTextAreaElement")
+    if name is "time" then return TheInterface("HTMLTimeElement")
+    if name is "title" then return TheInterface("HTMLTitleElement")
+    if name is "tr" then return TheInterface("HTMLTableRowElement")
+    if name is "track" then return TheInterface("HTMLTrackElement")
+    if name is "ul" then return TheInterface("HTMLUListElement")
+    if name is "video" then return TheInterface("HTMLVideoElement")
+    return null
+
+helper elements-in-the-dom:element-interface: “If other applicable specifications define an appropriate interface for _name_, then return the interface they define.”
+
+  operation TheInterfaceInOtherSpecifications(name)
+    for each steps in TheAlgorithmsOfAllTexts("element interface")
+      let interface = steps.(name)
+      if interface is not null then return interface
+    return null
+
+# The categories of form controls (§4.10.2).
+
+prose form-associated-element: A number of the elements are form-associated elements, which means they can have a form owner.
+
+  operation IsAFormAssociatedElement(element)
+    if IsAnHTMLElementNamedOneOf(element, « "button", "fieldset", "input", "object", "output", "select", "textarea", "img" ») is true then return true
+    return IsFormAssociatedCustomElement(element)
+
+prose category-listed: Listed elements
+
+  operation IsAListedElement(element)
+    if IsAnHTMLElementNamedOneOf(element, « "button", "fieldset", "input", "object", "output", "select", "textarea" ») is true then return true
+    return IsFormAssociatedCustomElement(element)
+
+prose category-reset: Resettable elements
+
+  operation IsAResettableElement(element)
+    if IsAnHTMLElementNamedOneOf(element, « "input", "output", "select", "textarea" ») is true then return true
+    return IsFormAssociatedCustomElement(element)
+
+helper form-associated-custom-element: “an autonomous custom element … whose custom element definition has form-associated set to true”
+
+  operation IsFormAssociatedCustomElement(element)
+    if element is not an Object with slot [[HTMLElement]] or element.[[custom element definition]] is null then return false
+    return element.[[custom element definition]].[[form-associated]]
+
+helper attr-option-disabled: “_option_'s ancestors in reverse tree order”: its parent first, and the root of its tree last
+
+  operation TheAncestorsFromTheNearestOn(object)
+    return #drop(InclusiveAncestors(object), 1)

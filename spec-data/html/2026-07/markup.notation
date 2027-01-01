@@ -1,0 +1,69 @@
+# Markup from scripts (§8.5): what gives the parser a string, and what writes one for a tree.
+
+prose dom-domparser-constructor: The `new DOMParser()` constructor steps are to do nothing.
+
+  operation new DOMParser(thisObject)
+    note "nothing"
+
+clause dom-domparser-parsefromstring: The `parseFromString`(_string_, _type_) method steps are:
+
+  operation DOMParser.parseFromString(thisObject, string, type)
+    let compliantString = ? GetTrustedTypeCompliantString("TrustedHTML", thisObject.[[Realm]].[[GlobalObject]], string, "DOMParser parseFromString", "script")
+    let document = NewDocumentWith(type, thisObject.[[Realm]].[[GlobalObject]].[[associated Document]].[[URL]])
+    in parts
+      if type is "text/html" then
+        perform ParseHTMLFromAString(document, compliantString)
+      else
+        let parser = NewXMLParser(document)
+        let isWellFormed = ParseXML(parser, compliantString)
+        if isWellFormed is false then
+          assert #isEmpty(document.[[children]])
+          let root = CreateAnElement(document, "parsererror", "http://www.mozilla.org/newlayout/xml/parsererror.xml")
+          perform DescribeTheParsingError(root, parser)
+          perform ! AppendNode(root, document)
+    return document
+
+helper dom-domparser-parsefromstring: “a new `Document`, whose content type is _type_ and URL is this's relevant global object's associated `Document`'s URL”
+
+  operation NewDocumentWith(type, url)
+    let document = CreateADocument(TheInterface("Document"), #currentRealm())
+    set document.[[content type]] = type
+    set document.[[URL]] = url
+    return document
+
+clause parse-html-from-a-string: To parse HTML from a string, given a `Document` _document_ and a string _html_:
+
+  operation ParseHTMLFromAString(document, html)
+    set document.[[type]] = "html"
+    let parser = NewHTMLParser(document, null, document.[[allow declarative shadow roots]])
+    perform PlaceIntoTheInputStream(parser, html)
+    set parser.[[at the end]] = true; perform RunTheParser(parser)
+
+clause fragment-parsing-algorithm-steps: The fragment parsing algorithm steps, given an `Element` or `DocumentFragment` _target_, a string _markup_, and an optional parser scripting mode _scriptingMode_ (default Inert), are:
+
+  operation FragmentParsingAlgorithmSteps(target, markup, optional scriptingMode = ~Inert~): normal | throw
+    assert scriptingMode is one of (~Inert~, ~Fragment~)
+    if IsAnXMLDocument(target.[[node document]]) is true then return ? XMLFragmentParsingAlgorithm(target, markup)
+    return ? HTMLFragmentParsingAlgorithm(target, markup, false, scriptingMode)
+
+clause the-innerhtml-property:element-4: `Element`'s `innerHTML` setter steps are:
+
+  operation set Element.innerHTML(thisObject, givenValue)
+    let compliantString = ? GetTrustedTypeCompliantString("TrustedHTML", thisObject.[[Realm]].[[GlobalObject]], givenValue, "Element innerHTML", "script")
+    let target = thisObject
+    if IsAnHTMLElementNamed(target, "template") is true then set target = TemplateContentsOf(target)
+    let fragment = ? FragmentParsingAlgorithmSteps(target, compliantString)
+    perform ReplaceAll(fragment, target)
+
+clause the-innerhtml-property:shadowroot-2: `ShadowRoot`'s `innerHTML` setter steps are:
+
+  operation set ShadowRoot.innerHTML(thisObject, givenValue)
+    let compliantString = ? GetTrustedTypeCompliantString("TrustedHTML", thisObject.[[Realm]].[[GlobalObject]], givenValue, "ShadowRoot innerHTML", "script")
+    let fragment = ? FragmentParsingAlgorithmSteps(thisObject, compliantString)
+    perform ReplaceAll(fragment, thisObject)
+
+helper fragment-parsing-algorithm-steps: “If _target_'s node document is an XML document”: one whose type is *"xml"* (DOM §4.5)
+
+  operation IsAnXMLDocument(document)
+    if IsAnHTMLDocument(document) is true then return false
+    return true

@@ -83,7 +83,16 @@ def giveADocument : Alg := operation n%"Idl.GiveADocument" [n%"global"] [
   .set 2 (.field (var n%"document") n%"type") (text u%"html"),
   .set 3 (.field (var n%"document") n%"content type") (text u%"text/html"),
   .set 4 (.field (var n%"global") n%"associated Document") (var n%"document"),
-  .return_ 5 unused]
+  .perform 5 (.call n%"Idl.GiveANavigable" [var n%"document"]),
+  .return_ 6 unused]
+
+/-- What HTML says of that document: it is the active one of a top-level traversable (§7.3.1), so scripts run in it. Without HTML's fields of a document nobody asks. -/
+def giveANavigable : Alg := operation n%"Idl.GiveANavigable" [n%"document"] [
+  .if_ 1 (.hasField Host.Test.agentRecord n%"navigables") [
+    .set 0x0101 (.field (var n%"document") n%"browsing context") (.record n%"browsing context" [] []),
+    .act 0x0102 .append [.record n%"navigable" [n%"parent", n%"container", n%"is delaying load events", n%"active session history entry"] [.lit .null, .lit .null, .lit (.bool false),
+      .record n%"session history entry" [n%"document state"] [.record n%"document state" [n%"document"] [var n%"document"]]], .field Host.Test.agentRecord n%"navigables"]] [],
+  .return_ 2 unused]
 
 /-- `newRealm()`: a new realm of the same kind, and its global object, as a page has that of a frame. -/
 def newRealmFunction : Alg := Host.Test.function n%"Idl.newRealm" [] [
@@ -102,12 +111,13 @@ def defineGlobalProperties : Alg := operation n%"HostDefineGlobalProperties" [n%
   .if_ 3 (.hasSlot (var n%"global") n%"associated Document") [.perform 0x0301 (.call n%"Idl.GiveADocument" [var n%"global"])] [],
   .return_ 4 unused]
 
-/-- A new realm; the value is its execution context, which is on no stack. -/
+/-- A new realm; the value is its execution context, which is on no stack. Its document is the one of the page, whose tasks run (HTML §8.1.7.1), and that of a realm which a program makes with `newRealm()` is not. -/
 def newRealm : Alg := operation n%"Idl.NewRealm" [] (completion := true) [
   .perform 1 (.returnIfAbrupt (.call n%"InitializeHostDefinedRealm" [])),
   .let_ 2 n%"context" running,
-  .act 3 .removeContext [var n%"context"],
-  .return_ 4 (var n%"context")]
+  .if_ 3 (.hasSlot (.field realm n%"GlobalObject") n%"associated Document") [.perform 0x0301 (.call n%"KeepTheDocument" [.field (.field realm n%"GlobalObject") n%"associated Document"])] [],
+  .act 4 .removeContext [var n%"context"],
+  .return_ 5 (var n%"context")]
 
 /-- “the event loop's currently running task” (HTML §8.1.7.1). -/
 def runningTask : Expr := .field (.field Host.Test.agentRecord n%"event loop") n%"currently running task"
@@ -145,6 +155,10 @@ def nothing (id : Name) (params : List Name) : Alg := operation id params [.retu
 namespace has an interface of HTML's, which nobody has written yet, so a run stops where one is created; elements of other namespaces are `Element`s (DOM §4.9). -/
 
 def null : Expr := .lit .null
+
+/-- “A JavaScript MIME type is any MIME type whose essence is one of the following” (MIME Sniffing §4.6). -/
+def javaScriptTypes : List Utf16 := [u%"application/ecmascript", u%"application/javascript", u%"application/x-ecmascript", u%"application/x-javascript", u%"text/ecmascript", u%"text/javascript", u%"text/javascript1.0",
+  u%"text/javascript1.1", u%"text/javascript1.2", u%"text/javascript1.3", u%"text/javascript1.4", u%"text/javascript1.5", u%"text/jscript", u%"text/livescript", u%"text/x-ecmascript", u%"text/x-javascript"]
 
 /-- An element in HTML's namespace with a local name. -/
 def isAnHTMLElement (e : Expr) (name : Utf16) : Cond :=
@@ -198,9 +212,20 @@ def ofHTMLForDOM : List Alg := [
     .return_ 6 (.lit (.bool true))],
   -- Trusted Types §3.8: “If _newValue_ is a string, return _newValue_”, which the steps come to where no policy asks for a trusted type, and no object here is one.
   { operation n%"GetTrustedTypeCompliantAttributeValue" [n%"attributeName", n%"attributeNs", n%"element", n%"newValue"] [.return_ 1 (var n%"newValue")] with completion := true },
+  { operation n%"GetTrustedTypeCompliantString" [n%"expectedType", n%"global", n%"input", n%"sink", n%"sinkGroup"] [.return_ 1 (var n%"input")] with completion := true },
   -- There is no console that a page sees, and nobody asks here for the times of listeners (Event Timing).
   nothing n%"RecordTimingInfoForEventListener" [n%"event", n%"listener"], nothing n%"ReportAWarningToTheConsole" [n%"message"],
-
+  nothing n%"MayReportAnErrorToTheDeveloperConsole" [n%"exception"],
+  -- Content Security Policy §4.2.4, §4.2.3: a document without a policy blocks nothing.
+  operation n%"ShouldElementsInlineBehaviorBeBlocked" [n%"element", n%"type", n%"source"] [.return_ 1 (text u%"Allowed")],
+  operation n%"IsBaseAllowedForDocument" [n%"base", n%"document"] [.return_ 1 (text u%"Allowed")],
+  -- Service Workers §3.4: nobody has sent a message to this page. WebDriver BiDi §7.3: no session is there that somebody would have to tell.
+  nothing n%"EnableTheClientMessageQueueOf" [n%"document"],
+  nothing n%"InvokeWebDriverBiDiDOMContentLoaded" [n%"context", n%"status"], nothing n%"InvokeWebDriverBiDiLoadComplete" [n%"context", n%"status"],
+  -- MIME Sniffing §4.6: one of the 16 names of JavaScript, in any case.
+  operation n%"IsAJavaScriptMIMETypeEssenceMatch" [n%"string"] [
+    .if_ 1 (.contains (.list (javaScriptTypes.map text)) (.call n%"AsciiLowercase" [var n%"string"])) [.return_ 0x0101 (.lit (.bool true))] [],
+    .return_ 2 (.lit (.bool false))],
   -- “The `document` getter steps are to return this's associated `Document`” (§7.2.2).
   operation n%"get Window.document" [n%"thisObject"] (completion := true) [.return_ 1 (.call n%"NormalCompletion" [.field (var n%"thisObject") n%"associated Document"])]]
 
@@ -265,7 +290,7 @@ def ofLater : List Alg := [
   operation n%"IsUrlPotentiallyTrustworthy" [n%"url"] [.return_ 1 (text u%"Potentially Trustworthy")]]
 
 /-- The operations that the shell itself does. -/
-def atoms : List Alg := [Host.Test.atomic n%"HostPrint" [n%"text"], Host.Test.atomic n%"Idl.TheGlobal" []]
+def atoms : List Alg := [Host.Test.atomic n%"HostPrint" [n%"text"], Host.Test.atomic n%"Idl.TheGlobal" [], Host.Test.atomic n%"KeepTheDocument" [n%"document"]]
 
 /-- The programs of the web's texts; what they leave to others is `ofACheckpoint`, `ofHTMLForDOM` and `ofLater` where they have nothing. The shell has ES2026 without the texts that came after it, so nobody there declares what Source Phase
 Imports ask a host for, and what WebAssembly's modules define for them is left out. -/
@@ -276,7 +301,7 @@ def haveDocuments : Bool := webs.any (·.algs.contains n%"CreateADocument")
 
 def shell : Program where
   algs := .ofEntries (([isNotIsolated, newRealm, newRealmFunction, runScript, callFunction, Host.Test.print] ++
-    (if haveDocuments then [beginWindow, giveADocument] else [nothing n%"Idl.GiveADocument" [n%"global"]]) ++ atoms ++
+    (if haveDocuments then [beginWindow, giveADocument, giveANavigable] else [nothing n%"Idl.GiveADocument" [n%"global"]]) ++ atoms ++
     (ofACheckpoint ++ ofHTMLForDOM ++ [eventHandlerOf, theValueOfAnEventHandler, setAnEventHandler] ++ ofLater).filter fun a => !webs.any (·.algs.contains a.id)).map fun a => (a.id, a))
   fills := [requiresGlobalObject, requiresGlobalThis, createGlobalObject, defineGlobalProperties]
 
@@ -418,9 +443,11 @@ def Live.run (R : Ready) (r : Live) (source : String) : Except Over (Name × Val
   | (.completion t v _, store, state) => .ok (t, v, { r with store, state })
   | (v, store, state) => .ok (n%"normal", v, { r with store, state })
 
-/-- What the texts say that an agent has from the start, each an operation that gives an Agent Record what it lacks of that: its event loop (HTML §8.1.7.1), and what a similar-origin window agent has beside it
-(DOM §4.3, the mutation observers; §5, the live ranges). The agent of the shell is that of a window, and nothing tells it from one of a worker here. -/
-def ofAnAgent : List Name := [n%"a new agent", n%"a new similar-origin window agent"].filter fun first => webs.any (·.algs.contains first)
+/-- What the texts say that an agent has from the start, each an operation that gives an Agent Record what it lacks of that: `a new agent of html`, its event loop (HTML §8.1.7.1), and what a similar-origin window agent
+has beside it (HTML §4.13.6, the custom element reactions; DOM §4.3, the mutation observers; §5, the live ranges). The agent of the shell is that of a window, and nothing tells it from one of a worker here. -/
+def ofAnAgent : List Name :=
+  let isFirst (name : String) := name.startsWith "a new agent of " || name.startsWith "a new similar-origin window agent of "
+  webs.flatMap fun p => p.algs.toList.filterMap fun (id, _) => if isFirst (Name.toString id) then some id else none
 
 /-- A new realm with a global object of an interface, in an agent of its own. -/
 def Live.new (R : Ready) (global : String) : Except Over Live := do

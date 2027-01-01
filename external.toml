@@ -1411,7 +1411,7 @@ license = "Public domain (LICENSE)"
 
 [wpt]
 title = "web-platform-tests"
-used-by = ["conformance wpt"]
+used-by = ["conformance wpt", "conformance trees"]
 latest = { head = "https://github.com/web-platform-tests/wpt" }
 
 # No releases, like test262. The directories of spec 020 FR11's first phase, and what their tests

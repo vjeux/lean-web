@@ -55,3 +55,14 @@ clause perform-a-microtask-checkpoint: When a user agent is to perform a microta
     set #agentRecord().[[event loop]].[[performing a microtask checkpoint]] = false
     perform RecordTimingInfoForMicrotaskCheckpoint()
 
+
+clause spin-the-event-loop: Algorithm steps that say to spin the event loop until a condition _goal_ is met are equivalent to substituting in the following algorithm steps:
+
+  operation SpinTheEventLoop(goal)
+    let task = #agentRecord().[[event loop]].[[currently running task]]
+    let taskSource = task.[[source]]
+    untranscribed
+    untranscribed
+    untranscribed
+    untranscribed
+    untranscribed

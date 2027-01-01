@@ -4,15 +4,9 @@
 
 [operations]
 CurrentHighResolutionTime: Document.createEvent
-ElementInterfaceForAnElementWithName: ElementInterface
-EnqueueACustomElementCallbackReaction: Adopt, HandleAttributeChanges, Insert, Move, Remove
-EnqueueACustomElementUpgradeReaction: CreateAnElement
 GetTrustedTypeCompliantAttributeValue: Element.setAttribute, Element.setAttributeNS, SetAnAttribute, SetAnExistingAttributeValue
 IsAValidCustomElementName: AttachAShadowRoot, CreateAnElement, IsAValidShadowHostName
-IsFullyActive: IsWindowOfInactiveDocument
 IsTheTypeOfAServiceWorkerEvent: AddAnEventListener
-LookUpACustomElementDefinition: AttachAShadowRoot, CreateAnElement
-LookUpACustomElementRegistry: Adopt, CreateAnElement, Document.importNode, FlattenElementCreationOptions
 MatchASelectorAgainstATree: ScopeMatchASelectorsString
 MatchASelectorAgainstAnElement: Element.closest, Element.matches, Element.webkitMatchesSelector
 ParseASelector: Element.closest, Element.matches, Element.webkitMatchesSelector, ScopeMatchASelectorsString
@@ -22,7 +16,4 @@ ReportAWarningToTheConsole: AddAnEventListener, RemoveAnEventListener
 ReportAnException: CreateAnElement, InnerInvoke
 RunStepsAfterATimeout: static AbortSignal.timeout
 SetAnEventHandlerIDLAttribute: set AbortSignal.onabort, set ShadowRoot.onslotchange
-TheBodyElement: IsAWindowOrItsOutermostNodes
 TheValueOfAnEventHandlerIDLAttribute: get AbortSignal.onabort, get ShadowRoot.onslotchange
-TryToUpgradeAnElement: Insert
-UpgradeAnElement: CreateAnElement

@@ -14,8 +14,8 @@ def «a new registered observer» : Alg :=
     quantities := true,
     body := .steps [.return_ 0x01 (.var n%"given")] }
 
-def «a new similar-origin window agent» : Alg :=
-  { id := n%"a new similar-origin window agent",
+def «a new similar-origin window agent of dom» : Alg :=
+  { id := n%"a new similar-origin window agent of dom",
     clause := n%"mutation-observer-compound-microtask-queued-flag",
     params := [{ name := n%"given" }],
     quantities := true,

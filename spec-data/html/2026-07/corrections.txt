@@ -238,3 +238,44 @@ correction running-task-after-a-checkpoint
     set #agentRecord().[[event loop]].[[currently running task]] = null
   becomes
     set #agentRecord().[[event loop]].[[currently running task]] = runningTask
+
+# What a script has parsed is there when its call returns, in every browser.
+correction end-of-parsing-in-a-script
+  in spin-the-event-loop SpinTheEventLoop
+  step 1
+    let task = #agentRecord().[[event loop]].[[currently running task]]
+  becomes
+    if goal.() is true then return ~unused~
+    let task = #agentRecord().[[event loop]].[[currently running task]]
+
+correction end-of-parsing-in-a-script
+  in stop-parsing StopParsing
+  step 6
+    perform QueueAGlobalTask(~DOM manipulation task source~, document.[[Realm]].[[GlobalObject]], closure()) …
+  becomes
+    perform DoInTheSameTask(closure()) …
+
+correction end-of-parsing-in-a-script
+  in stop-parsing StopParsing
+  step 9
+    perform QueueAGlobalTask(~DOM manipulation task source~, document.[[Realm]].[[GlobalObject]], closure()) …
+  becomes
+    perform DoInATaskOfItsPage(document, closure()) …
+
+# The steps for `frame` ask the same: `frames:frame`, step 2.
+correction iframe-without-a-browsing-context
+  in the-iframe-element:the-iframe-element-6 PostConnectionStepsOfAnIframeElement
+  step 2
+    perform CreateANewChildNavigable(insertedNode)
+  becomes
+    if insertedNode.[[node document]].[[browsing context]] is null then return ~unused~
+    perform CreateANewChildNavigable(insertedNode)
+
+# The standard has this step since Sep 5 2026 (whatwg/html#3178).
+correction frameset-after-an-implied-body
+  in the-after-head-insertion-mode:the-after-head-insertion-mode AfterHeadInsertionMode
+  step 12.1.2
+    perform SwitchTheInsertionModeTo("in body")
+  becomes
+    set TheParser().[[frameset-ok flag]] = "ok"
+    perform SwitchTheInsertionModeTo("in body")

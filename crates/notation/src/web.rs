@@ -3791,7 +3791,7 @@ impl Web {
     /// The transcription with its corrections, and the operations that make its structs.
     fn corrected(&self) -> Result<Vec<Transcribed>> {
         let sections = self.sections()?;
-        let makers = makers(&sections)?;
+        let makers = makers(&self.name, &sections)?;
         let parts = sections.into_iter().map(transcribed).collect();
         let mut parts = corrections::apply(parts, &self.corrections()?)?;
         if !makers.is_empty() {
@@ -3864,7 +3864,10 @@ const MAKERS: &str = "new-structs";
 /// The operations that make the structs of a text (Infra §5.3): “a new request whose method is _x_” is a Record with what these words say, and with the
 /// first values that the text's sentences give its other fields. One that an entry of the text defines itself, `a new request`, can call
 /// `WithTheFirstValuesOfARequest`. An interface is no struct: its objects are made by Web IDL.
-fn makers(sections: &[Section]) -> Result<Vec<Clause>> {
+///
+/// No text makes an agent, and several say what one has: a custom element reactions stack by HTML §4.13.6, live ranges by DOM §5.3. So what each says has the text's name behind it,
+/// `a new similar-origin window agent of html`, and the host that makes an agent calls all of them.
+fn makers(text: &str, sections: &[Section]) -> Result<Vec<Clause>> {
     let mut structs: BTreeMap<&str, (&str, Vec<String>)> = BTreeMap::new();
     let mut own: BTreeSet<&str> = BTreeSet::new();
     for entry in sections.iter().flat_map(|section| &section.entries) {
@@ -3884,6 +3887,9 @@ fn makers(sections: &[Section]) -> Result<Vec<Clause>> {
     let mut out = Vec::new();
     for (of, (id, steps)) in structs {
         let mut name = format!("a new {of}");
+        if of == "agent" || of.ends_with(" agent") {
+            name = format!("{name} of {text}");
+        }
         if own.contains(name.as_str()) {
             name = format!("WithTheFirstValuesOfA{}", vocabulary::name_of(of));
         }
@@ -4100,11 +4106,47 @@ pub fn generate(versions: &Versions, compare: bool, ok: &mut bool) -> Result<gen
             edition.lean.strip_prefix(LEAN).context("a standard is in the directory of the web's")?;
         all.extend(files.into_iter().map(|(path, text)| (format!("{}/{path}", inside.display()), text)));
     }
+    let mut named = Vec::new();
+    for web in &library.webs {
+        for section in &web.sections()? {
+            let place = format!("{}/{}.notation", web.data.display(), section.name);
+            named.extend(names_in(&section.entries).map(|name| (name.to_string(), place.clone())));
+        }
+    }
+    for said in defined_twice(named) {
+        println!("{said}");
+        *ok = false;
+    }
     if compare {
         *ok &= check(&to_the_end(Library::read_with_the_language(root, versions)?), &[], Show::Wrong)?;
     }
     all.insert("Latest.lean".to_string(), latest(&programs, &declaring));
     Ok(all)
+}
+
+/// The operations that some entries define, without what one of them only declares.
+fn names_in(entries: &[Entry]) -> impl Iterator<Item = &str> {
+    entries.iter().flat_map(|entry| &entry.clause.items).filter_map(|item| match item {
+        Item::Algorithm(header, _) => Some(header.name.as_str()),
+        _ => None,
+    })
+}
+
+/// What is wrong with the names of operations and the files that define them: the texts are one program where they run, which takes each name once. Within one text `program.rs` says it.
+fn defined_twice(named: Vec<(String, String)>) -> Vec<String> {
+    let mut first: BTreeMap<String, String> = BTreeMap::new();
+    let mut out = Vec::new();
+    for (name, place) in named {
+        match first.get(&name) {
+            Some(other) if *other != place => out.push(format!(
+                "{name} is defined twice, in {other} and in {place}: all texts are one program, so the one that came later takes another name"
+            )),
+            _ => {
+                first.insert(name, place);
+            }
+        }
+    }
+    out
 }
 
 /// The Lean of one of the texts, and whether it is the same when it is made twice, for whoever compares.
@@ -4792,7 +4834,7 @@ mod tests {
             clause table-rows: A `Table` object has rows.\n\n  fields Table\n    [[rows]]: List of row default « »\n";
         let made = |entries: &str| -> String {
             let sections = [Section { name: "a".into(), entries: parse(entries).expect("the entries read") }];
-            file::show(&makers(&sections).expect("they are made"))
+            file::show(&makers("a", &sections).expect("they are made"))
         };
         let steps = "    if given has no field [[name]] then set given.[[name]] = \"\"\n    \
             if given has no field [[cells]] then set given.[[cells]] = « »\n    return given\n";
@@ -4803,6 +4845,29 @@ mod tests {
             made(&format!("{fields}{own}")),
             format!("clause row-name\n\n  operation WithTheFirstValuesOfARow(given)\n{steps}")
         );
+        // Another text says what an agent has, too, so this one's part has its name.
+        let agent = "clause loop: Each agent has an event loop.\n\n  fields agent\n    [[event loop]]: event loop default null\n";
+        let own = "    if given has no field [[event loop]] then set given.[[event loop]] = null\n    return given\n";
+        assert_eq!(made(agent), format!("clause loop\n\n  operation a new agent of a(given)\n{own}"));
+    }
+
+    /// spec 020 FR1: two texts that each have an operation `ParseError` are no program together, and whoever brings the second one hears where the first is.
+    #[test]
+    fn a_name_is_defined_once() {
+        let of = |entries: &str, place: &str| -> Vec<(String, String)> {
+            let entries = parse(entries).expect("the entries read");
+            names_in(&entries).map(|name| (name.to_string(), place.to_string())).collect()
+        };
+        let css =
+            of("clause parse-error: It is one.\n\n  operation ParseError()\n    return ~unused~\n", "css");
+        let html = "helper parse-errors: it is one\n\n  operation ParseError(code)\n    return ~unused~\n";
+        let other =
+            "helper parse-errors: it is one\n\n  operation HTMLParseError(code)\n    return ~unused~\n";
+        assert_eq!(css, [("ParseError".to_string(), "css".to_string())]);
+        let both = defined_twice([css.clone(), of(html, "html")].concat());
+        assert_eq!(both.len(), 1);
+        assert!(both[0].starts_with("ParseError is defined twice, in css and in html"), "{}", both[0]);
+        assert!(defined_twice([css, of(other, "html")].concat()).is_empty());
     }
 
     /// spec 020 FR1: an object that a member of an interface makes belongs to the realm of the object whose member it is, when the text names none, and one that any other

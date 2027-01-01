@@ -289,6 +289,7 @@ Which slices run is in the specs that name them as `suite <name>/<slice>`, and i
 |---|---|---|---|---|
 | `test262` | `test262` | a file in one mode | FR1 | |
 | `json` | `json-test-suite`, `json-checker`, `jansson`, `yajl` | a file | it is taken for a JSON text exactly when ECMA-404 has it as one (spec 015 FR9) | |
+| `trees` | `wpt`, its tree construction tests | a text, as a document or as a fragment of an element | its tree is the one that the file has (spec 020 FR4) | |
 | `wpt` | `wpt` | a file in one scope and one variant; under it, each subtest | FR2 | to be built, M3 |
 | `node` | `node`, its tests | a file with its flags | FR3 | to be built, M4 |
 | `ts-emit` | `typescript` | a case with one set of options; with `--parse`, a case | FR21 | to be built, M5 |

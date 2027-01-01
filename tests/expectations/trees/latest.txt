@@ -1,0 +1,142 @@
+# trees with the version set `latest`: the slices that run, and every run in them that does not
+# pass, or not while a landing waits (spec 004 FR4, FR5, FR10), under what it says.
+# `cargo xtask conformance trees --update` writes this file from a run with the cycle's budget;
+# a commit that adds runs says why in its message.
+#
+# <status>: <why>
+# <status> (<what explains it>): <why>
+#   <test> [<modes>], or only the name of a case that has none
+#   <directory>/ (<all its runs> runs)
+#
+# What explains a run is a page of this repository, a requirement, or `after <version>` for a test
+# of what came after that version (spec 004 FR16). It is written by hand, and stays as long as the
+# run says the same.
+
+run adoption01
+run adoption02
+run blocks
+run comments01
+run doctype01
+run domjs-unsafe
+run entities01
+run entities02
+run foreign-fragment
+run html5test-com
+run inbody01
+run isindex
+run main-element
+run math
+run menuitem-element
+run namespace-sensitivity
+run noscript01
+run pending-spec-changes
+run pending-spec-changes-plain-text-unsafe
+run plain-text-unsafe
+run processing-instructions
+run quirks01
+run ruby
+run scriptdata01
+run scripted_adoption01
+run scripted_ark
+run scripted_foster01
+run scripted_webkit01
+run search-element
+run svg
+run tables01
+run template
+run tests1
+run tests10
+run tests11
+run tests12
+run tests14
+run tests15
+run tests16
+run tests17
+run tests18
+run tests19
+run tests2
+run tests20
+run tests21
+run tests22
+run tests23
+run tests24
+run tests25
+run tests26
+run tests3
+run tests4
+run tests5
+run tests6
+run tests7
+run tests8
+run tests9
+run tests_innerHTML_1
+run tricky01
+run void-in-phrasing
+run webkit01
+run webkit02
+
+fail (after 2026-07): another tree: | <br> | "BC" | <form> |   "D" |   <div> |     "EF" | "G"
+  template/124
+
+fail (after 2026-07): another tree: | <form>
+  template/120
+
+fail (after 2026-07): another tree: | <html> |   <head> |     <template> |       content |         <table> |   <body>
+  template/117
+
+skip: a document whose scripts run
+  scripted_adoption01/1
+  scripted_ark/1
+  scripted_foster01/1
+  scripted_foster01/2
+  scripted_webkit01/1
+  scripted_webkit01/2
+  tests16/181
+  tests16/183
+  tests16/185
+  tests16/84
+  tests16/86
+  tests16/88
+  tests5/16
+  webkit02/2
+
+skip: unsupported: CreateACSSStyleSheet
+  adoption02/2
+  html5test-com/23
+  html5test-com/24
+  noscript01/11
+  processing-instructions/113
+  tests1/50
+  tests1/85
+  tests15/11
+  tests16/170
+  tests16/171
+  tests16/172
+  tests16/173
+  tests16/174
+  tests16/175
+  tests16/176
+  tests16/177
+  tests16/73
+  tests16/74
+  tests16/75
+  tests16/76
+  tests16/77
+  tests16/78
+  tests16/79
+  tests16/80
+  tests18/24
+  tests18/26
+  tests18/27
+  tests2/48
+  tests3/1
+  tests3/3
+  tests3/4
+  tests5/1
+  tests5/10
+  tests5/2
+  tests5/3
+  tests5/4
+  tests7/12
+  webkit01/36
+  webkit01/39

@@ -1,0 +1,7 @@
+# The interface that every element of MathML has (§2.2.3).
+
+prose dom-mathmlelement: All the nodes representing MathML elements in the DOM must implement, and expose to scripts, the following `MathMLElement` interface.
+  ignores name: all elements of MathML have this one, whatever their names are
+
+  operation ElementInterfaceInTheMathMLNamespace(name)
+    return TheInterface("MathMLElement")

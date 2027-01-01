@@ -1,0 +1,68 @@
+# Templates (§4.12.3): what is in one belongs to a document that nobody shows, so that nothing in it starts.
+
+clause template-contents: Each `template` element has an associated `DocumentFragment` object that is its template contents. The template contents have no conformance requirements. When a `template` element is created, the user agent must run the following steps to establish the template contents:
+
+  operation EstablishTheTemplateContents(element)
+    let document = AppropriateTemplateContentsOwnerDocument(element.[[node document]])
+    let fragment = CreateADocumentFragment(document); set fragment.[[host]] = element
+    set element.[[template contents]] = fragment
+
+clause appropriate-template-contents-owner-document: A `Document` _document_'s appropriate template contents owner document is the `Document` returned by the following algorithm:
+
+  operation AppropriateTemplateContentsOwnerDocument(document)
+    if document.[[is an inert template document]] is false then
+      if document.[[associated inert template document]] is null then
+        in one step
+          let newDocument = CreateADocument(TheInterface("Document"), document.[[Realm]])
+          set newDocument.[[is an inert template document]] = true
+        if IsAnHTMLDocument(document) is true then set newDocument.[[type]] = "html"
+        set document.[[associated inert template document]] = newDocument
+      set document = document.[[associated inert template document]]
+    return document
+
+clause template-adopting-steps: The adopting steps (with _node_ and _oldDocument_ as parameters) for `template` elements are the following:
+
+  operation AdoptingStepsForTemplateElements(node, oldDocument)
+    let document = AppropriateTemplateContentsOwnerDocument(node.[[node document]])
+    perform Adopt(TemplateContentsOf(node), document)
+
+clause dom-template-content: The `content` getter steps are:
+
+  operation get HTMLTemplateElement.content(thisObject)
+    assert TemplateContentsOf(thisObject) is not an Object with slot [[ShadowRoot]]
+    return TemplateContentsOf(thisObject)
+
+clause the-template-element:concept-node-clone-ext: The cloning steps for `template` elements given _node_, _copy_, and _subtree_ are:
+
+  operation CloningStepsForTemplateElements(node, copy, subtree): normal | throw
+    if subtree is false then return ~unused~
+    for each child in TemplateContentsOf(node).[[children]]
+      perform ? CloneANode(child, TemplateContentsOf(copy).[[node document]], true, TemplateContentsOf(copy))
+
+prose template-contents: Each `template` element has an associated `DocumentFragment` object that is its template contents.
+
+  fields HTMLTemplateElement
+    [[template contents]]: (null | Object with slot [[DocumentFragment]]) default null
+
+helper appropriate-template-contents-owner-document: “If _document_ does not yet have an associated inert template document”
+
+  fields Document
+    [[associated inert template document]]: (null | Object with slot [[Document]]) default null
+
+helper appropriate-template-contents-owner-document: “a `Document` created by this algorithm”
+
+  fields Document
+    [[is an inert template document]]: Boolean default false
+
+helper template-contents: “When a `template` element is created”: each time that somebody asks for its contents and there are none yet, for no step between the two can tell, and a node has its document only when it is made
+
+  operation TemplateContentsOf(element)
+    if element.[[template contents]] is null then perform EstablishTheTemplateContents(element)
+    return element.[[template contents]]
+
+# The `slot` element (§4.12.4): DOM's steps find the nodes of a slot, also where a program has assigned them.
+
+prose manually-assigned-nodes: The `slot` element has manually assigned nodes, which is an ordered set of slottables set by `assign()`.
+
+  fields HTMLSlotElement
+    [[manually assigned nodes]]: List default « »

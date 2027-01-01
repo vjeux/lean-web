@@ -1,0 +1,313 @@
+# Form controls (§4.10), as far as the parser asks for them: whose form one belongs to, and what it starts with, which its reset algorithm says.
+
+prose form-owner: If a form-associated element is not associated with a `form` element, its form owner is said to be null.
+
+  fields HTMLElement
+    [[form owner]]: (null | Object with slot [[HTMLFormElement]]) default null
+
+prose parser-inserted-flag: A form-associated element has an associated parser inserted flag.
+
+  fields HTMLElement
+    [[parser inserted flag]]: Boolean default false
+
+prose concept-form-association: When a form-associated element is to be associated with a form, its form owner must be set to that form.
+
+  operation AssociateWithAForm(element, form)
+    set element.[[form owner]] = form
+
+clause reset-the-form-owner: To reset the form owner of a form-associated element _element_:
+
+  operation ResetTheFormOwner(element)
+    set element.[[parser inserted flag]] = false
+    if element.[[form owner]] is not null and (IsAListedElement(element) is false or HasContentAttribute(element, "form") is false) and element.[[form owner]] is TheNearestAncestorForm(element) then return ~unused~
+    set element.[[form owner]] = null
+    if IsAListedElement(element) is true and HasContentAttribute(element, "form") is true and IsConnected(element) is true then
+      if IsAnHTMLElementNamed(TheFirstElementWithTheID(Root(element), AttributeWith(element, null, "form").[[value]]), "form") is true then perform AssociateWithAForm(element, TheFirstElementWithTheID(Root(element), AttributeWith(element, null, "form").[[value]]))
+    else if TheNearestAncestorForm(element) is not null then perform AssociateWithAForm(element, TheNearestAncestorForm(element))
+
+helper reset-the-form-owner: “its nearest `form` element ancestor”, or null
+
+  operation TheNearestAncestorForm(element)
+    let node = element.[[parent]]
+    while node is not null
+      if IsAnHTMLElementNamed(node, "form") is true then return node
+      set node = node.[[parent]]
+    return null
+
+helper reset-the-form-owner: “the first element in _element_'s tree, in tree order, to have an ID that is identical to”, or null
+
+  operation TheFirstElementWithTheID(root, id)
+    for each node in InclusiveDescendants(root)
+      if node is an Object with slot [[Element]] and AttributeWith(node, null, "id") is not null and AttributeWith(node, null, "id").[[value]] is id then return node
+    return null
+
+helper boolean-attribute: “If a boolean attribute is present”, “has a `form` content attribute”: whether an element has an attribute with this name in no namespace
+
+  operation HasContentAttribute(element, name)
+    if AttributeWith(element, null, name) is null then return false
+    return true
+
+helper enumerated-attribute: “the attribute's value”: that of an element's content attribute with this name and no namespace, or null when it has none
+
+  operation AttributeValue(element, name)
+    let attribute = AttributeWith(element, null, name)
+    if attribute is null then return null
+    return attribute.[[value]]
+
+# What a control has (§4.10.18.1).
+
+prose concept-fe-value: Most form controls have a value and a checkedness. (The latter is only used by `input` elements.)
+
+  fields HTMLInputElement
+    [[value]]: String default ""
+
+prose concept-fe-value: Most form controls have a value and a checkedness. (The latter is only used by `input` elements.)
+
+  fields HTMLInputElement
+    [[checkedness]]: Boolean default false
+
+prose concept-fe-dirty: `input` and `textarea` elements have a dirty value flag.
+
+  fields HTMLInputElement
+    [[dirty value flag]]: Boolean default false
+
+prose concept-fe-dirty: `input` and `textarea` elements have a dirty value flag.
+
+  fields HTMLTextAreaElement
+    [[dirty value flag]]: Boolean default false
+
+prose concept-input-checked-dirty-flag: Each `input` element has a boolean dirty checkedness flag. When it is true, the element is said to have a dirty checkedness. The dirty checkedness flag must be initially set to false when the element is created, and must be set to true whenever the user interacts with the control in a way that changes the checkedness.
+
+  fields HTMLInputElement
+    [[dirty checkedness flag]]: Boolean default false
+
+prose concept-input-checked-dirty-flag: Each `input` element has a boolean dirty checkedness flag. When it is true, the element is said to have a dirty checkedness. The dirty checkedness flag must be initially set to false when the element is created, and must be set to true whenever the user interacts with the control in a way that changes the checkedness.
+
+  fields HTMLInputElement
+    [[list of selected files]]: List default « »
+
+prose user-validity: `input`, `textarea`, and `select` elements have a user validity boolean. It is initially set to false.
+
+  fields HTMLInputElement
+    [[user validity]]: Boolean default false
+
+prose user-validity: `input`, `textarea`, and `select` elements have a user validity boolean. It is initially set to false.
+
+  fields HTMLTextAreaElement
+    [[user validity]]: Boolean default false
+
+prose user-validity: `input`, `textarea`, and `select` elements have a user validity boolean. It is initially set to false.
+
+  fields HTMLTextAreaElement
+    [[raw value]]: String default ""
+
+prose user-validity: `input`, `textarea`, and `select` elements have a user validity boolean. It is initially set to false.
+
+  fields HTMLSelectElement
+    [[user validity]]: Boolean default false
+
+prose concept-option-selectedness: The selectedness of an `option` element is a boolean state, initially false.
+
+  fields HTMLOptionElement
+    [[selectedness]]: Boolean default false
+
+prose concept-option-selectedness: The selectedness of an `option` element is a boolean state, initially false.
+
+  fields HTMLOptionElement
+    [[dirtiness]]: Boolean default false
+
+prose concept-option-selectedness: The selectedness of an `option` element is a boolean state, initially false.
+
+  fields HTMLOptionElement
+    [[cached nearest ancestor select element]]: (null | Object with slot [[HTMLSelectElement]]) default null
+
+prose concept-output-default-value-override: The element has a default value override (null or a string). Initially it must be null.
+
+  fields HTMLOutputElement
+    [[default value override]]: (null | String) default null
+
+# The reset algorithms.
+
+prose concept-form-reset-control: Each resettable element defines its own reset algorithm.
+
+  operation TheResetAlgorithm(element)
+    if element is an Object with slot [[HTMLInputElement]] then perform ResetAnInputElement(element)
+    else if element is an Object with slot [[HTMLSelectElement]] then perform ResetASelectElement(element)
+    else if element is an Object with slot [[HTMLTextAreaElement]] then perform ResetATextareaElement(element)
+    else if element is an Object with slot [[HTMLOutputElement]] then perform ResetAnOutputElement(element)
+    else perform EnqueueACustomElementCallbackReaction(element, "formResetCallback", « »)
+
+prose the-input-element:concept-form-reset-control: The reset algorithm for `input` elements is to set its user validity, dirty value flag, and dirty checkedness flag back to false, set the value of the element to the value of the `value` content attribute, if there is one, or the empty string otherwise, set the checkedness of the element to true if the element has a `checked` content attribute and false if it does not, empty the list of selected files, and then invoke the value sanitization algorithm, if the `type` attribute's current state defines one.
+
+  operation ResetAnInputElement(element)
+    set element.[[user validity]] = false; set element.[[dirty value flag]] = false; set element.[[dirty checkedness flag]] = false
+    if AttributeValue(element, "value") is null then set element.[[value]] = "" else set element.[[value]] = AttributeValue(element, "value")
+    set element.[[checkedness]] = HasContentAttribute(element, "checked")
+    set element.[[list of selected files]] = « »
+    perform ValueSanitizationAlgorithm(element)
+
+prose the-textarea-element:concept-form-reset-control: The reset algorithm for `textarea` elements is to set the user validity to false, the dirty value flag back to false, and the raw value to its child text content.
+
+  operation ResetATextareaElement(element)
+    set element.[[user validity]] = false; set element.[[dirty value flag]] = false
+    set element.[[raw value]] = ChildTextContent(element)
+
+clause the-output-element:concept-form-reset-control: The reset algorithm for `output` elements is to run these steps:
+
+  operation ResetAnOutputElement(element)
+    perform StringReplaceAll(TheDefaultValueOfAnOutput(element), element)
+    set element.[[default value override]] = null
+
+clause concept-output-default-value: The element's default value is determined by the following steps:
+
+  operation TheDefaultValueOfAnOutput(element)
+    if element.[[default value override]] is not null then return element.[[default value override]]
+    return DescendantTextContent(element)
+
+clause the-select-element:concept-form-reset-control: The reset algorithm for a `select` element _selectElement_ is:
+
+  operation ResetASelectElement(selectElement)
+    set selectElement.[[user validity]] = false
+    for each optionElement in TheListOfOptions(selectElement)
+      if HasContentAttribute(optionElement, "selected") is true then set optionElement.[[selectedness]] = true else set optionElement.[[selectedness]] = false
+      set optionElement.[[dirtiness]] = false
+    perform SelectednessSettingAlgorithm(selectElement)
+
+# The value sanitization algorithm of an `input` element is that of the state of its `type` attribute.
+
+prose value-sanitization-algorithm: Some states of the `type` attribute define a value sanitization algorithm.
+
+  operation ValueSanitizationAlgorithm(element)
+    let type = AttributeValue(element, "type")
+    if type is null then set type = "text" else set type = AsciiLowercase(type)
+    if type is one of ("hidden", "checkbox", "radio", "file", "submit", "image", "reset", "button") then return ~unused~
+    if type is one of ("date", "month", "week", "time", "datetime-local", "number", "range", "color") then perform SanitizeAValueWithASyntax(element, type); return ~unused~
+    set element.[[value]] = StripNewlines(element.[[value]])
+    if type is "url" or type is "email" and HasContentAttribute(element, "multiple") is false then set element.[[value]] = StripLeadingAndTrailingASCIIWhitespace(element.[[value]])
+
+helper value-sanitization-algorithm: that of the states whose value has a syntax of its own: “If the value of the element is not a valid date string, then set it to the empty string instead.”
+
+  operation SanitizeAValueWithASyntax(element, type)
+    if element.[[value]] is "" and type is not one of ("range", "color") then return ~unused~
+    untranscribed
+
+# The options of a `select` element (§4.10.7).
+
+clause concept-select-option-list: To get the list of options given a `select` element _select_:
+
+  operation TheListOfOptions(select)
+    let options = « »
+    let node = FirstChild(select)
+    while node is not null
+      if IsAnHTMLElementNamed(node, "option") is true then #append(node, options)
+      if IsAnHTMLElementNamedOneOf(node, « "select", "hr", "option", "datalist" ») is true or IsAnHTMLElementNamed(node, "optgroup") is true and HasAnOptgroupInBetween(node, select) is true then set node = NextDescendant(node, select, false) else set node = NextDescendant(node, select, true)
+    return options
+
+helper concept-select-option-list: “the next descendant of _select_ in tree order”, also “excluding _node_'s descendants”, or null
+
+  operation NextDescendant(node, root, withItsOwn)
+    if withItsOwn is true and FirstChild(node) is not null then return FirstChild(node)
+    while node is not root
+      if NextSibling(node) is not null then return NextSibling(node)
+      set node = node.[[parent]]
+    return null
+
+helper concept-select-option-list: “_node_ has an ancestor `optgroup` in between itself and _select_”
+
+  operation HasAnOptgroupInBetween(node, select)
+    set node = node.[[parent]]
+    while node is not select
+      if IsAnHTMLElementNamed(node, "optgroup") is true then return true
+      set node = node.[[parent]]
+    return false
+
+prose concept-select-size: The display size of a `select` element is the result of applying the rules for parsing non-negative integers to the value of the element's `size` attribute, if it has one and parsing it is successful. If applying those rules to the attribute's value is not successful, or if the `size` attribute is absent, then the element's display size is 4 if the element's `multiple` content attribute is present, and 1 otherwise.
+
+  operation DisplaySize(element)
+    if HasContentAttribute(element, "size") is true then
+      let size = RulesForParsingNonNegativeIntegers(AttributeValue(element, "size"))
+      if size is not ~error~ then return size
+    if HasContentAttribute(element, "multiple") is true then return 4
+    return 1
+
+clause attr-option-disabled: The `disabled` attribute is a boolean attribute. An `option` element _option_ is disabled if the following steps return true:
+
+  operation IsADisabledOption(option)
+    if HasContentAttribute(option, "disabled") is true then return true
+    for each ancestor in TheAncestorsFromTheNearestOn(option)
+      if IsAnHTMLElementNamedOneOf(ancestor, « "select", "hr", "datalist", "option" ») is true then return false
+      if IsAnHTMLElementNamed(ancestor, "optgroup") is true then return HasContentAttribute(ancestor, "disabled")
+    return false
+
+clause selectedness-setting-algorithm: The selectedness setting algorithm, given a `select` element _element_, is to run the following steps:
+
+  operation SelectednessSettingAlgorithm(element)
+    if HasContentAttribute(element, "multiple") is false and DisplaySize(element) is 1 and #isEmpty(TheSelectedOptions(element)) then perform SelectTheFirstOptionThatIsNotDisabled(element); return ~unused~
+    if HasContentAttribute(element, "multiple") is false and #listLength(TheSelectedOptions(element)) >= 2 then perform KeepOnlyTheLastSelectedOption(element)
+
+helper selectedness-setting-algorithm: “`option` elements in _element_'s list of options” that “have their selectedness set to true”
+
+  operation TheSelectedOptions(element)
+    return all option in TheListOfOptions(element) satisfying (option.[[selectedness]] is true)
+
+helper selectedness-setting-algorithm: “set the selectedness of the first `option` element in the list of options in tree order that is not disabled, if any, to true”
+
+  operation SelectTheFirstOptionThatIsNotDisabled(element)
+    for each option in TheListOfOptions(element)
+      if IsADisabledOption(option) is false then set option.[[selectedness]] = true; return ~unused~
+
+helper selectedness-setting-algorithm: “set the selectedness of all but the last `option` element with its selectedness set to true in the list of options in tree order to false”
+
+  operation KeepOnlyTheLastSelectedOption(element)
+    let selected = TheSelectedOptions(element)
+    for each option in selected
+      if option is not #last(selected) then set option.[[selectedness]] = false
+
+clause option-element-nearest-ancestor-select: To get the nearest ancestor `select` given an `Element` _element_, run these steps. They return a `select` or null.
+
+  operation TheNearestAncestorSelect(element)
+    let ancestorOptgroup = null
+    for each ancestor in TheAncestorsFromTheNearestOn(element)
+      if IsAnHTMLElementNamedOneOf(ancestor, « "datalist", "hr", "option" ») is true then return null
+      if IsAnHTMLElementNamed(ancestor, "optgroup") is true then
+        if ancestorOptgroup is not null then return null
+        set ancestorOptgroup = ancestor
+      if IsAnHTMLElementNamed(ancestor, "select") is true then return ancestor
+    return null
+
+# What a closed `select` shows (§4.10.19).
+
+clause maybe-clone-an-option-into-selectedcontent: To maybe clone an `option` into `selectedcontent`, given an `option` _option_:
+
+  operation MaybeCloneAnOptionIntoSelectedcontent(option): normal | throw
+    let select = TheNearestAncestorSelect(option)
+    if select is not null and option.[[selectedness]] is true and GetASelectsEnabledSelectedcontent(select) is not null then perform ? CloneAnOptionIntoASelectedcontent(option, GetASelectsEnabledSelectedcontent(select))
+
+clause select-enabled-selectedcontent: To get a `select`'s enabled `selectedcontent` given a `select` element _select_:
+
+  operation GetASelectsEnabledSelectedcontent(select)
+    if HasContentAttribute(select, "multiple") is true then return null
+    let selectedcontent = TheFirstSelectedcontentIn(select); if selectedcontent is null then return null
+    if selectedcontent.[[disabled]] is true then return null
+    return selectedcontent
+
+helper select-enabled-selectedcontent: “the first `selectedcontent` element descendant of _select_ in tree order, if any such element exists; otherwise null”
+
+  operation TheFirstSelectedcontentIn(select)
+    for each node in Descendants(select)
+      if IsAnHTMLElementNamed(node, "selectedcontent") is true then return node
+    return null
+
+clause clone-an-option-into-a-selectedcontent: To clone an `option` into a `selectedcontent`, given an `option` element _option_ and a `selectedcontent` element _selectedcontent_:
+
+  operation CloneAnOptionIntoASelectedcontent(option, selectedcontent): normal | throw
+    let documentFragment = CreateADocumentFragment(option.[[node document]])
+    for each child in option.[[children]]
+      let childClone = ? CloneANode(child, option.[[node document]], true)
+      perform ? AppendNode(childClone, documentFragment)
+    perform ReplaceAll(documentFragment, selectedcontent)
+
+prose selectedcontent-disabled: Every `selectedcontent` element has a boolean disabled, which is initially false.
+
+  fields HTMLSelectedContentElement
+    [[disabled]]: Boolean default false

@@ -1,0 +1,38 @@
+clause html-fragment-parsing-algorithm: The HTML fragment parsing algorithm, given an `Element` or `DocumentFragment` _target_, a string _input_, an optional boolean _allowDeclarativeShadowRoots_ (default false), and an optional parser scripting mode _scriptingMode_ (default Inert), is the following steps. They return a `DocumentFragment`.
+
+  operation HTMLFragmentParsingAlgorithm(target, input, optional allowDeclarativeShadowRoots = false, optional scriptingMode = ~Inert~): normal | throw
+    assert scriptingMode is one of (~Inert~, ~Fragment~)
+    if target is an Object with slot [[Element]] then let context = target else let context = target.[[host]]
+    assert context is not null
+    set document = CreateADocumentForAFragment(#currentRealm())
+    let contextDocument = context.[[node document]]
+    if contextDocument.[[mode]] is "quirks" then set document.[[mode]] = "quirks"
+    else if contextDocument.[[mode]] is "limited-quirks" then set document.[[mode]] = "limited-quirks"
+    let parser = NewHTMLParser(document, ~Inert~, allowDeclarativeShadowRoots); perform BeginToWorkWith(parser)
+    if IsScriptingDisabledFor(contextDocument) is true then set scriptingMode = ~Disabled~
+    set TheParser().[[scripting mode]] = scriptingMode
+    in parts
+      if IsAnHTMLElementNamedOneOf(context, « "title", "textarea" ») is true then
+        perform SwitchTo(~RCDATA state~)
+      else if IsAnHTMLElementNamedOneOf(context, « "style", "xmp", "iframe", "noembed", "noframes" ») is true then
+        perform SwitchTo(~RAWTEXT state~)
+      else if IsAnHTMLElementNamed(context, "script") is true then
+        perform SwitchTo(~script data state~)
+      else if IsAnHTMLElementNamed(context, "noscript") is true then
+        if parser.[[scripting mode]] is not ~Disabled~ then perform SwitchTo(~RAWTEXT state~) else perform SwitchTo(~data state~)
+      else if IsAnHTMLElementNamed(context, "plaintext") is true then
+        perform SwitchTo(~PLAINTEXT state~)
+      else
+        perform SwitchTo(~data state~)
+    let root = CreateAnElement(document, "html", "http://www.w3.org/1999/xhtml", null, null, false, LookUpACustomElementRegistry(target))
+    perform ! AppendNode(root, document)
+    set parser.[[stack of open elements]] = « root »
+    let fragment = CreateADocumentFragment(target.[[node document]])
+    set parser.[[root insertion target]] = fragment
+    if IsAnHTMLElementNamed(context, "template") is true then #append("in template", parser.[[stack of template insertion modes]])
+    set parser.[[context element]] = context; set parser.[[start tag token of the context element]] = TheStartTagTokenOf(context)
+    perform ResetTheInsertionModeAppropriately()
+    set parser.[[form element pointer]] = TheNearestFormElement(context)
+    perform PlaceIntoTheInputStream(parser, input)
+    set parser.[[at the end]] = true; perform RunTheParser(parser); perform EndToWorkWith(parser)
+    return fragment

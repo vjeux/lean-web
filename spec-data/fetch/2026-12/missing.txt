@@ -6,7 +6,6 @@
 ABlobWith: Body.blob
 AFileWith: AnEntryOfAPart
 AToken: HTTPNetworkOrCacheFetch
-ActiveDocument: AvailableDeferredFetchQuota
 AppendTheFetchMetadataHeadersForARequest: HTTPNetworkOrCacheFetch
 AskForACertificate: MakeTheDialogAvailable
 AskForAUsernameAndPassword: PromptTheEndUserForAUsernameAndPassword, PromptTheEndUserForTheProxy
@@ -17,8 +16,6 @@ CloseAReadableStream: Body.textStream, EnqueueWhatComesAndClose, HTTPNetworkFetc
 CoarsenedSharedCurrentTime: Fetch, HTTPFetch, HTTPNetworkFetch, HTTPRedirectFetch
 ConnectToAServer: EstablishAnHTTPConnection
 ConsumeAPreloadedResource: Fetch
-ContainerDocument: DeferredFetchControlDocument, PotentiallyFreeDeferredFetchQuota
-ContainerOf: AvailableDeferredFetchQuota, PotentiallyFreeDeferredFetchQuota, ReserveDeferredFetchQuota
 ConvertToJavaScriptValue: ANewObjectWith
 CookieDefaultPath: SerializedCookieDefaultPath
 CreateAProxy: new Request
@@ -46,12 +43,10 @@ InclusiveDescendantNavigables: AvailableDeferredFetchQuota
 InvalidateStoredResponses: HTTPNetworkOrCacheFetch
 IsAJavaScriptMIMEType: ShouldResponseToRequestBeBlockedDueToNosniff
 IsAPotentiallyTrustworthyURL: Window.fetchLater
-IsATopLevelTraversable: AvailableDeferredFetchQuota, ReserveDeferredFetchQuota
 IsAllowedToUse: AvailableDeferredFetchQuota
 IsAnOrigin: DetermineTheNetworkPartitionKey
 IsDisturbed: ExtractABodyWithTypeFrom, IsUnusable, SafelyExtract, get Body.bodyUsed
 IsErrored: EnqueueWhatComesAndClose, HTTPNetworkFetch
-IsFullyActive: Window.fetchLater
 IsLocked: ExtractABodyWithTypeFrom, IsUnusable, SafelyExtract
 IsReadable: AbortAFetchCall, HTTPNetworkFetch
 IsSameSiteInHtml: DetermineTheSameSiteMode, RedirectTaint
@@ -62,7 +57,6 @@ MinimizeASupportedMIMEType: FetchResponseHandover
 MultipartFormDataEncodingAlgorithm: ExtractABodyWithTypeFrom
 Navigable: PopulateRequestFromClient, SchemeFetch
 NewObjectWith: TheFormDataOf
-NodeNavigable: AvailableDeferredFetchQuota, DeferredFetchControlDocument, PotentiallyFreeDeferredFetchQuota, ReserveDeferredFetchQuota
 ObtainABlobObject: SchemeFetch
 ObtainASite: DetermineTheNetworkPartitionKey
 ObtainAWebSocketConnection: HTTPNetworkFetch

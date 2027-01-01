@@ -1,25 +1,160 @@
-# The words of the HTML Standard that no single part of it has for itself. Those of the canvas are in phrasebook-canvas.txt, and the words
-# that every web standard uses in the phrasebook of the Infra Standard.
+# The words of the HTML Standard that no single part of it has for itself. Those of the canvas are in phrasebook-canvas.txt, those of the parser in phrasebook-parsing.txt, those of the elements
+# in phrasebook-elements.txt, and the words that every web standard uses in the phrasebook of the Infra Standard.
+#
+# `[notes]` has sentences of steps that only explain something, word for word (docs/notation.md). What a realm has (§8.1.3.2), “each realm has a corresponding settings object”, HTML keeps in
+# ECMA-262's field for the host, and “a realm's global object” is ECMA-262's.
 
-# Sentences of steps that only explain something, word for word (docs/notation.md).
+[slots]
+settings object
+record
+parse error
+parent
+load timing info
+URL
+browsing context
+origin
+domain
+scheme
+host
+port
+realm
+realm execution context
+node document
 
-[notes]
-Nothing is painted.
-These substeps mutate the subpaths in _path_ in vivo.
+[attributes]
+type
+bubbles
 
-# What a realm has (§8.1.3.2): “Each realm has a corresponding settings object”, which HTML keeps in ECMA-262's field for the host, and “a realm's
-# global object” is ECMA-262's.
+[atom]
+@var(newValue)
+  the new value
+~DOM manipulation task source~
+  the DOM manipulation task source
+TheCurrentSettingsObject()
+  the current settings object
+TheIncumbentSettingsObject()
+  the incumbent settings object
+#runningContext()
+  the running JavaScript execution context
+"error"
+  `error`
+element
+  the `form` element {form}
+  the `script` element {script}
+  the `canvas` element {canvas}
+element.[[media resource]]
+  the media resource
+  the resource {short}
+false
+  unset
+
+[single]
+RealmOf($s)
+  $s:single's realm {settings}
+ContainerOf($n)
+  $n:single's container
+« $x »
+  « $x »
+$j.()
+  $j:atom()
+CurrentHighResolutionTime($g)
+  the current high resolution time given $g
+Record { [[id]]: $i, [[status]]: $s, [[url]]: $u }
+  a new WebDriver BiDi navigation status whose id is $i, status is $s:atom, and url is $u
+
+[test]
+$x is not an Object with slot [[$i]]
+  $x is not a(n) `$i` object
+IsScriptingDisabled($s) is true
+  scripting is disabled for $s
+$x is a String
+  $x is a string
+$x is true
+  the _$x_ is set {the}
+
+[step]
+perform PerformAMicrotaskCheckpoint()
+  perform a microtask checkpoint
+perform $t.()
+  run $t:single {run}
+perform NotifyAboutRejectedPromises($g)
+  notify about rejected promises given $g
+perform PrepareToRunScript($s)
+  prepare to run script with $s {with}
+perform CleanUpAfterRunningScript($s)
+  clean up after running script with $s
+return ThrowCompletion(NewDOMException("$n"))
+  throw a(n) *"$n"* `DOMException`
+#pushContext($c)
+  push $c onto the JavaScript execution context stack {push}
+perform AddToSet($x, $s)
+  add $x to $s
+perform PrepareToRunACallback($s)
+  prepare to run a callback with $s
+perform CleanUpAfterRunningACallback($s)
+  clean up after running a callback with $s
+return ~unused~
+  abort these steps {abort}
+
+[line]
+@note($t)
+  $t:rest {unread}
 
 [definitions]
+concept-realm-global: field GlobalObject
+concept-realm-settings-object: field HostDefined
+concept-settings-object-origin: called origin
+unique-internal-value: nothing
 secure-context: condition IsASecureContext(environment)
 incumbent-settings-object: operation TheIncumbentSettingsObject()
 integration-with-idl: operation PerformASecurityCheck(platformObject, identifier, type): normal(~unused~) | throw
+in-parallel: operation InParallel(steps)
+element-type: called local name
+well-known-symbols: no steps
+well-known-intrinsic-objects: no steps
+cors-cross-origin: condition IsCORSCrossOrigin(response)
+concept-explicitly-unknown: value ~explicitly unknown~
+attr-dir-undefined-state: value ~undefined~
+img-good: condition IsFullyDecodable(image)
+an-iframe-srcdoc-document: condition IsAnIframeSrcdocDocument(document)
+dom-canplaytyperesult-nil: value ""
+concept-form-association: operation AssociateWithAForm(element, form)
+form-entry-name: field name
+form-entry-value: field value
+concept-form-reset-control: operation TheResetAlgorithm(element)
+attr-shadowrootmode-none-state: value ~None~
+being-used-as-relevant-canvas-fallback-content: condition IsBeingUsedAsRelevantCanvasFallbackContent(element)
+element-queue: thing element queue
+ancestor-reveal-pair-node: called node
+ancestor-reveal-pair-string: called string
+gains-focus: condition IsFocused(element)
+focused: condition IsFocused(element)
+concept-scheme-and-host-scheme: called scheme
+concept-scheme-and-host-host: called host
+copiap-origin: field origin
+global-object: field GlobalObject
+concept-n-noscript: condition IsScriptingDisabledFor(object)
+concept-n-script: condition IsScriptingEnabledFor(object)
+event-handler-name: called name
+concept-imagebitmap-good: condition IsFullyDecodable(image)
+typographic-conventions:synchronous-section+1: no steps
+valid-floating-point-number: no steps
+duration-time-component: no steps
+image-candidate-string: no steps
+syntax-start-tag: no steps
+syntax-end-tag: no steps
+rel-alternate:rel-alternate+1: no steps
+the-source-element:the-picture-element-7: no steps
+keywords-and-enumerated-attributes: operation StateOfTheAttribute(element, attribute)
+template-contents: field template contents
+making-entire-documents-editable:-the-designmode-idl-attribute:designMode-2: operation set Document.designMode(thisObject, givenValue)
 valid-custom-element-name: condition IsAValidCustomElementName(name)
 the-body-element-2: operation TheBodyElement(document)
 elements-in-the-dom:element-interface: operation ElementInterfaceForAnElementWithName(name)
 event-handler-attributes:event-handler-idl-attributes-2: operation TheValueOfAnEventHandlerIDLAttribute(target, name)
 event-handler-attributes:event-handler-idl-attributes-3: operation SetAnEventHandlerIDLAttribute(target, name, type, value)
-concept-realm-settings-object: field HostDefined
-concept-realm-global: field GlobalObject
-concept-settings-object-global: operation GlobalObjectOf(settingsObject)
-environment-settings-object's-realm: operation RealmOf(settingsObject)
+
+[notes]
+(This can throw an exception.)
+Nothing is painted.
+These substeps mutate the subpaths in _path_ in vivo.

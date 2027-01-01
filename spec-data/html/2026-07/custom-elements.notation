@@ -1,0 +1,205 @@
+# Custom elements (§4.13), as far as the parser asks for them: which registry and which definition a node has, and the reactions that wait.
+
+clause look-up-a-custom-element-registry: To look up a custom element registry, given a `Node` object _node_:
+
+  operation LookUpACustomElementRegistry(node)
+    if node is an Object with slot [[Element]] then return node.[[custom element registry]]
+    if node is an Object with slot [[ShadowRoot]] then return node.[[custom element registry]]
+    if node is an Object with slot [[Document]] then return node.[[custom element registry]]
+    return null
+
+clause look-up-a-custom-element-definition: To look up a custom element definition, given null or a `CustomElementRegistry` object _registry_, string-or-null _namespace_, string _localName_, and string-or-null _isValue_, perform the following steps. They will return either a custom element definition or null:
+
+  operation LookUpACustomElementDefinition(registry, namespace, localName, isValue)
+    if registry is null then return null
+    if namespace is not "http://www.w3.org/1999/xhtml" then return null
+    if TheCustomElementDefinitionIn(registry, localName, localName) is not null then return TheCustomElementDefinitionIn(registry, localName, localName)
+    if TheCustomElementDefinitionIn(registry, isValue, localName) is not null then return TheCustomElementDefinitionIn(registry, isValue, localName)
+    return null
+
+helper look-up-a-custom-element-definition: “_registry_'s custom element definition set contains an item with name and local name both equal to _localName_”: that item, or null
+
+  operation TheCustomElementDefinitionIn(registry, name, localName)
+    for each definition in registry.[[custom element definition set]]
+      if definition.[[name]] is name and definition.[[local name]] is localName then return definition
+    return null
+
+prose custom-element-definition-set: Every `CustomElementRegistry` has a custom element definition set, a set of custom element definitions, initially « ». Lookup of items in this set uses their name, local name, or constructor.
+
+  fields CustomElementRegistry
+    [[custom element definition set]]: List default « »
+
+prose custom-element-reactions-stack: Each similar-origin window agent has a custom element reactions stack, which is initially empty. A similar-origin window agent's current element queue is the element queue at the top of its custom element reactions stack. Each item in the stack is an element queue, which is initially empty as well. Each item in an element queue is an element. (The elements are not necessarily custom yet, since this queue is used for upgrades as well.)
+
+  fields similar-origin window agent
+    [[custom element reactions stack]]: custom element reactions stack default new custom element reactions stack { }
+
+prose backup-element-queue: Each custom element reactions stack has an associated backup element queue, which is an initially-empty element queue.
+
+  fields custom element reactions stack
+    [[stack]]: List default « »
+
+prose backup-element-queue: Each custom element reactions stack has an associated backup element queue, which is an initially-empty element queue.
+
+  fields custom element reactions stack
+    [[backup element queue]]: List default « »
+
+prose backup-element-queue: Each custom element reactions stack has an associated backup element queue, which is an initially-empty element queue.
+
+  fields custom element reactions stack
+    [[processing the backup element queue]]: Boolean default false
+
+prose custom-element-reaction-queue: All elements have an associated custom element reaction queue, initially empty.
+
+  fields Element
+    [[custom element reaction queue]]: List default « »
+
+clause invoke-custom-element-reactions: To invoke custom element reactions in an element queue _queue_, run the following steps:
+
+  operation InvokeCustomElementReactions(queue)
+    while not #isEmpty(queue)
+      let element = DequeueFrom(queue)
+      let reactions = element.[[custom element reaction queue]]
+      while not #isEmpty(reactions)
+        let reaction = #first(reactions); #removeFirst(reactions) and then
+          if reaction is an upgrade reaction then
+            in one step
+              perform ? UpgradeAnElement(reaction.[[definition]], element)
+              if #threw(e) then perform ReportAnException(e, reaction.[[definition]].[[constructor]].[[Callback]].[[Realm]].[[GlobalObject]])
+          else if reaction is a callback reaction then
+            perform ! InvokeACallbackFunction(reaction.[[callback]], reaction.[[arguments]], "report", element)
+
+clause concept-try-upgrade: To try to upgrade an element given an element _element_:
+
+  operation TryToUpgradeAnElement(element)
+    let definition = LookUpACustomElementDefinition(element.[[custom element registry]], element.[[namespace]], element.[[local name]], element.[[is value]])
+    if definition is not null then perform EnqueueACustomElementUpgradeReaction(element, definition)
+
+clause enqueue-a-custom-element-upgrade-reaction: To enqueue a custom element upgrade reaction, given an element _element_ and custom element definition _definition_, run the following steps:
+
+  operation EnqueueACustomElementUpgradeReaction(element, definition)
+    #append(upgrade reaction { [[definition]]: definition }, element.[[custom element reaction queue]])
+    perform EnqueueAnElementOnTheAppropriateElementQueue(element)
+
+clause enqueue-a-custom-element-callback-reaction: To enqueue a custom element callback reaction, given a custom element _element_, a callback name _callbackName_, and a list of arguments _args_, run the following steps:
+
+  operation EnqueueACustomElementCallbackReaction(element, callbackName, args)
+    let definition = element.[[custom element definition]]
+    let callback = definition.[[lifecycle callbacks]][callbackName]
+    if callbackName is "connectedMoveCallback" and callback is null then
+      let disconnectedCallback = definition.[[lifecycle callbacks]]["disconnectedCallback"]
+      let connectedCallback = definition.[[lifecycle callbacks]]["connectedCallback"]
+      if connectedCallback is null and disconnectedCallback is null then return ~unused~
+      set callback = closure()
+        if disconnectedCallback is not null then perform disconnectedCallback.()
+        if connectedCallback is not null then perform connectedCallback.()
+    if callback is null then return ~unused~
+    if callbackName is "attributeChangedCallback" then
+      let attributeName = #first(args)
+      if definition.[[observed attributes]] does not contain attributeName then return ~unused~
+    #append(callback reaction { [[callback]]: callback, [[arguments]]: args }, element.[[custom element reaction queue]])
+    perform EnqueueAnElementOnTheAppropriateElementQueue(element)
+
+clause enqueue-an-element-on-the-appropriate-element-queue: To enqueue an element on the appropriate element queue, given an element _element_, run the following steps:
+
+  operation EnqueueAnElementOnTheAppropriateElementQueue(element)
+    let reactionsStack = RelevantAgent(element).[[custom element reactions stack]]
+    if #isEmpty(reactionsStack.[[stack]]) then
+      perform AddToSet(element, reactionsStack.[[backup element queue]])
+      if reactionsStack.[[processing the backup element queue]] is true then return ~unused~
+      set reactionsStack.[[processing the backup element queue]] = true
+      perform QueueAMicrotask(closure())
+        perform InvokeCustomElementReactions(reactionsStack.[[backup element queue]])
+        set reactionsStack.[[processing the backup element queue]] = false
+    else perform AddToSet(element, #last(reactionsStack.[[stack]]))
+
+clause concept-upgrade-an-element: To upgrade an element, given as input a custom element definition _definition_ and an element _element_, run the following steps:
+
+  operation UpgradeAnElement(definition, element): normal | throw
+    if element.[[custom element state]] is not one of ("undefined", "uncustomized") then return ~unused~
+    set element.[[custom element definition]] = definition
+    set element.[[custom element state]] = "failed"
+    for each attribute in element.[[attribute list]] do perform EnqueueACustomElementCallbackReaction(element, "attributeChangedCallback", « attribute.[[local name]], null, attribute.[[value]], attribute.[[namespace]] »)
+    if IsConnected(element) is true then perform EnqueueACustomElementCallbackReaction(element, "connectedCallback", « »)
+    #append(element, definition.[[construction stack]])
+    let C = definition.[[constructor]]
+    untranscribed
+    untranscribed
+    untranscribed
+    untranscribed
+    untranscribed
+    if IsFormAssociatedCustomElement(element) is true then
+      in one step
+        perform ResetTheFormOwner(element)
+        if element.[[form owner]] is not null then perform EnqueueACustomElementCallbackReaction(element, "formAssociatedCallback", « element.[[form owner]] »)
+      if IsDisabled(element) is true then perform EnqueueACustomElementCallbackReaction(element, "formDisabledCallback", « true »)
+    set element.[[custom element state]] = "custom"
+
+# What a custom element definition consists of (§4.13.3). `define()` makes one, which comes with the rest of the custom elements.
+
+prose concept-custom-element-definition-name: A name
+
+  fields custom element definition
+    [[name]]: String
+
+prose concept-custom-element-definition-local-name: A local name
+
+  fields custom element definition
+    [[local name]]: String
+
+prose concept-custom-element-definition-constructor: A constructor
+
+  fields custom element definition
+    [[constructor]]: anything
+
+prose concept-custom-element-definition-observed-attributes: A list of observed attributes
+
+  fields custom element definition
+    [[observed attributes]]: List of String
+
+prose concept-custom-element-definition-lifecycle-callbacks: A collection of lifecycle callbacks
+
+  fields custom element definition
+    [[lifecycle callbacks]]: ordered map
+
+prose concept-custom-element-definition-construction-stack: A construction stack
+
+  fields custom element definition
+    [[construction stack]]: List default « »
+
+prose concept-custom-element-definition-form-associated: A form-associated boolean
+
+  fields custom element definition
+    [[form-associated]]: Boolean
+
+prose concept-custom-element-definition-disable-internals: A disable internals boolean
+
+  fields custom element definition
+    [[disable internals]]: Boolean
+
+prose concept-custom-element-definition-disable-shadow: A disable shadow boolean
+
+  fields custom element definition
+    [[disable shadow]]: Boolean
+
+# What a registry has from the start (§4.13.4).
+
+prose is-scoped: Every `CustomElementRegistry` has an is scoped, a boolean, initially false.
+
+  fields CustomElementRegistry
+    [[is scoped]]: Boolean default false
+
+prose scoped-document-set: Every `CustomElementRegistry` has a scoped document set, a set of `Document` objects, initially « ».
+
+  fields CustomElementRegistry
+    [[scoped document set]]: List default « »
+
+prose element-definition-is-running: Every `CustomElementRegistry` also has an element definition is running boolean which is used to prevent reentrant invocations of element definition. It is initially false.
+
+  fields CustomElementRegistry
+    [[element definition is running]]: Boolean default false
+
+prose active-custom-element-constructor-map: Each similar-origin window agent has an associated active custom element constructor map, which is a map of constructors to `CustomElementRegistry` objects.
+
+  fields similar-origin window agent
+    [[active custom element constructor map]]: ordered map default MapOf()

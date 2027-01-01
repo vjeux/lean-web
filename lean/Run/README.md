@@ -27,7 +27,7 @@ def runs (global : String) (script : String) : String := match ready with
 -- throws TypeError: 
 ```
 
-**A window has a document**, as empty as one that nobody has navigated yet. A program makes nodes in it, listens to events and watches what changes, by the steps of the DOM Standard. An element of HTML stops the run, for its interface is HTML's.
+**A window has a document**, as empty as one that nobody has navigated yet. A program makes nodes in it, listens to events and watches what changes, by the steps of the DOM Standard.
 
 ```lean
 import Run.Interfaces
@@ -57,6 +57,39 @@ list.firstChild.append(list);"
 -- black
 -- childList of 1
 -- throws DOMException: 
+```
+
+**HTML's parser** makes a tree of any text, as the HTML Standard says it step by step: `DOMParser` gives a document, and `innerHTML` what stands in an element. `tests/trees/tree.js`, which the suite `trees` uses too, prints a tree.
+
+```lean
+import Run.Interfaces
+
+open Run.Interfaces
+
+/-- What one text of HTML becomes: the parser adds what is missing, and puts what can't stand in a table in front of it. -/
+def parsed := "
+const show = (node, depth) => {
+  for (let child = node.firstChild; child !== null; child = child.nextSibling) {
+    print(' '.repeat(depth) + (child.localName || JSON.stringify(child.data)));
+    show(child, depth + 1);
+  }
+};
+show(new DOMParser().parseFromString('<table><b>one<tr><td>two', 'text/html'), 0);"
+
+#eval match ready with
+  | .error why => IO.println why
+  | .ok R => match runScripts R "Window" [parsed] with
+    | (printed, why) => (printed ++ why.toList).forM IO.println
+-- html
+--  head
+--  body
+--   b
+--    "one"
+--   table
+--    tbody
+--     tr
+--      td
+--       "two"
 ```
 
 **What a name has by the texts:** `namesUnder` gives the members that the IDL declares under a name, those of mixins and partial interfaces among them.

@@ -67,27 +67,33 @@ def build : (fuel n : Nat) → List (Name × α) → NameMap α × List (Name ×
 def ofSorted (entries : List (Name × α)) : NameMap α :=
   (build entries.length entries.length entries).1
 
-/-- The entries of two lists in increasing order, as one, or the first name they both have. `fuel`
+/-- The entries of two lists in increasing order, as one. A name that both have gets what `both` makes of its values, and where that is nothing, the name is what comes out. `fuel`
 bounds the sum of their lengths. -/
-def mergeDisjoint : (fuel : Nat) → List (Name × α) → List (Name × α) → Except Name (List (Name × α))
+def mergeWith (both : α → α → Option α) : (fuel : Nat) → List (Name × α) → List (Name × α) → Except Name (List (Name × α))
   | 0, xs, ys => .ok (xs ++ ys)
   | _ + 1, [], ys => .ok ys
   | _ + 1, xs, [] => .ok xs
   | fuel + 1, (j, v) :: xs, (k, w) :: ys => match Nat.beq j k with
-    | true => .error j
+    | true => match both v w with
+      | some one => (mergeWith both fuel xs ys).map ((j, one) :: ·)
+      | none => .error j
     | false => match Nat.ble j k with
-      | true => (mergeDisjoint fuel xs ((k, w) :: ys)).map ((j, v) :: ·)
-      | false => (mergeDisjoint fuel ((j, v) :: xs) ys).map ((k, w) :: ·)
+      | true => (mergeWith both fuel xs ((k, w) :: ys)).map ((j, v) :: ·)
+      | false => (mergeWith both fuel ((j, v) :: xs) ys).map ((k, w) :: ·)
 
-/-- The map with the entries of both, or a name that both have. -/
-def unionDisjoint (m₁ m₂ : NameMap α) : Except Name (NameMap α) :=
+/-- The map with the entries of two, or a name that both have and `both` makes nothing of. -/
+def unionWith (both : α → α → Option α) (m₁ m₂ : NameMap α) : Except Name (NameMap α) :=
   match m₁, m₂ with
   | leaf, m => .ok m
   | m, leaf => .ok m
   | m₁, m₂ =>
     let xs := m₁.toList
     let ys := m₂.toList
-    (mergeDisjoint (xs.length + ys.length) xs ys).map ofSorted
+    (mergeWith both (xs.length + ys.length) xs ys).map ofSorted
+
+/-- The map with the entries of both, or a name that both have. -/
+def unionDisjoint (m₁ m₂ : NameMap α) : Except Name (NameMap α) :=
+  unionWith (fun _ _ => none) m₁ m₂
 
 /-- Whether every key is on its side of the keys above it: `lo < key < hi`. -/
 def orderedWithin : NameMap α → (lo hi : Option Name) → Bool

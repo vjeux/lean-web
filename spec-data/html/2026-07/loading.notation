@@ -1,0 +1,194 @@
+# What the end of parsing does (§13.2.7), as far as it is in other sections: what delays the `load` event, and what follows it.
+
+helper the-end: “there is nothing that delays the load event in the `Document`”
+
+  operation IsTheLoadEventDelayed(document)
+    for each element in ShadowIncludingDescendants(document)
+      if DelaysTheLoadEvent(element) is true then return true
+    return false
+
+helper potentially-delays-the-load-event: the element of a `script` whose delaying the load event is true (§4.12.1.1), a media element whose delaying-the-load-event flag is true (§4.8.11.5), and a container whose content is not loaded (§4.8.5)
+
+  operation DelaysTheLoadEvent(element)
+    if element is an Object with slot [[HTMLScriptElement]] then return element.[[delaying the load event]]
+    if element is an Object with slot [[HTMLMediaElement]] then return element.[[delaying-the-load-event flag]]
+    if IsAnHTMLElementNamedOneOf(element, « "iframe", "embed", "object", "frame" ») is false or element.[[content navigable]] is null then return false
+    if IsAnHTMLElementNamed(element, "iframe") is true and element.[[current navigation was lazy loaded]] is true then return false
+    let document = ActiveDocument(element.[[content navigable]])
+    if document.[[ready for post-load tasks]] is false or element.[[content navigable]].[[is delaying load events]] is true then return true
+    return IsTheLoadEventDelayed(document)
+
+prose delaying-the-load-event-flag: All media elements have a can autoplay flag, which must begin in the true state, and a delaying-the-load-event flag, which must begin in the false state.
+
+  fields HTMLMediaElement
+    [[delaying-the-load-event flag]]: Boolean default false
+
+prose can-autoplay-flag: All media elements have a can autoplay flag, which must begin in the true state, and a delaying-the-load-event flag, which must begin in the false state.
+
+  fields HTMLMediaElement
+    [[can autoplay flag]]: Boolean default true
+
+prose ready-for-post-load-tasks: The `Document` is now ready for post-load tasks.
+
+  fields Document
+    [[ready for post-load tasks]]: Boolean default false
+
+prose page-showing: A `Document` has a salvageable state, which must initially be true, and a page showing boolean, which is initially false.
+
+  fields Document
+    [[page showing]]: Boolean default false
+
+prose print-when-loaded: Otherwise, set _document_'s print when loaded flag.
+
+  fields Document
+    [[print when loaded]]: Boolean default false
+
+prose concept-document-navigation-id: Each `Document` has a during-loading navigation ID for WebDriver BiDi, which is a navigation ID or null, initially null.
+
+  fields Document
+    [[during-loading navigation ID for WebDriver BiDi]]: anything default null
+
+prose completely-loaded-time: A `Document` has a completely loaded time (a time or null), which is initially null.
+
+  fields Document
+    [[completely loaded time]]: anything default null
+
+prose fire-a-page-transition-event: To fire a page transition event named _eventName_ at a `Window` _window_ with a boolean _persisted_, fire an event named _eventName_ at _window_, using `PageTransitionEvent`, with the `persisted` attribute initialized to _persisted_, the `cancelable` attribute initialized to true, the `bubbles` attribute initialized to true, and legacy target override flag set.
+
+  operation FireAPageTransitionEvent(eventName, window, persisted)
+    perform FireAnEvent(eventName, window, TheInterface("PageTransitionEvent"), Record { [[persisted]]: persisted, [[cancelable]]: true, [[bubbles]]: true }, true)
+
+clause completely-finish-loading: To completely finish loading a `Document` _document_:
+
+  operation CompletelyFinishLoading(document)
+    assert document.[[browsing context]] is not null
+    set document.[[completely loaded time]] = UnsafeSharedCurrentTime()
+    let container = ContainerOf(NodeNavigable(document))
+    if IsAnHTMLElementNamed(container, "iframe") is true then perform QueueAnElementTask(~DOM manipulation task source~, container, steps(perform IframeLoadEventSteps(container)))
+    else if container is not null then perform QueueAnElementTask(~DOM manipulation task source~, container, steps(perform FireAnEvent("load", container, TheInterface("Event"), Record {  })))
+
+# Elements that the parser is done with (§4.8.7, §4.8.11.11).
+
+clause the-object-element:queue-an-element-task: ...the user agent must queue an element task on the DOM manipulation task source given the `object` element to run the following steps to (re)determine what the `object` element represents. This task being queued or actively running must delay the load event of the element's node document.
+
+  operation DetermineWhatTheObjectElementRepresents(element)
+    untranscribed
+
+helper the-object-element:queue-an-element-task: “the element is popped off the stack of open elements of an HTML parser or XML parser”: a task is queued for the steps, and the flag says that it delays the load event
+
+  operation ConsiderTheObjectElementAgain(element)
+    perform QueueAnElementTask(~DOM manipulation task source~, element, steps(perform DetermineWhatTheObjectElementRepresents(element)))
+
+helper text-track-model: “When a media element is popped off the stack of open elements of an HTML parser or XML parser, the user agent must honor user preferences for automatic text track selection, populate the list of pending text tracks, and set the element's blocked-on-parser flag to false.”
+
+  operation AMediaElementIsPoppedOffTheStack(element)
+    perform HonorUserPreferencesForAutomaticTextTrackSelection(element)
+    perform PopulateTheListOfPendingTextTracks(element)
+    set element.[[blocked-on-parser]] = false
+
+# What takes the place of two steps of the end of parsing (docs/spec-issues/end-of-parsing-in-a-script.md).
+
+helper stop-parsing: every browser fires `DOMContentLoaded` before `document.close()` returns
+
+  operation DoInTheSameTask(steps)
+    perform steps.()
+
+helper stop-parsing: a document that no window has is complete when the call that parsed it returns, in every browser, and the one of a window in a task as the text says
+
+  operation DoInATaskOfItsPage(document, steps)
+    if document.[[browsing context]] is null then perform steps.()
+    else perform QueueAGlobalTask(~DOM manipulation task source~, document.[[Realm]].[[GlobalObject]], steps)
+
+prose blocked-on-parser: Each media element has a list of pending text tracks, which must initially be empty, a blocked-on-parser flag, which must initially be false, and a did-perform-automatic-track-selection flag, which must also initially be false.
+
+  fields HTMLMediaElement
+    [[blocked-on-parser]]: Boolean default false
+
+prose list-of-pending-text-tracks: Each media element has a list of pending text tracks, which must initially be empty, a blocked-on-parser flag, which must initially be false, and a did-perform-automatic-track-selection flag, which must also initially be false.
+
+  fields HTMLMediaElement
+    [[list of pending text tracks]]: List default « »
+
+prose did-perform-automatic-track-selection: Each media element has a list of pending text tracks, which must initially be empty, a blocked-on-parser flag, which must initially be false, and a did-perform-automatic-track-selection flag, which must also initially be false.
+
+  fields HTMLMediaElement
+    [[did-perform-automatic-track-selection]]: Boolean default false
+
+prose list-of-text-tracks: A media element can have a group of associated text tracks, known as the media element's list of text tracks.
+
+  fields HTMLMediaElement
+    [[list of text tracks]]: List default « »
+
+prose current-navigation-was-lazy-loaded: Each `iframe` element has an associated current navigation was lazy loaded boolean, initially false.
+
+  fields HTMLIFrameElement
+    [[current navigation was lazy loaded]]: Boolean default false
+
+prose iframe-sandboxing-flag-set: Every `iframe` element has an `iframe` sandboxing flag set, which is a sandboxing flag set.
+
+  fields HTMLIFrameElement
+    [[iframe sandboxing flag set]]: List default « »
+
+clause honor-user-preferences-for-automatic-text-track-selection: When the user agent is required to honor user preferences for automatic text track selection for a media element, the user agent must run the following steps:
+
+  operation HonorUserPreferencesForAutomaticTextTrackSelection(element)
+    perform PerformAutomaticTextTrackSelection(element, « "subtitles", "captions" »)
+    perform PerformAutomaticTextTrackSelection(element, « "descriptions" »)
+    for each textTrack in element.[[list of text tracks]] do if textTrack.[[text track kind]] is one of ("chapters", "metadata") and HasATrackElementWithTheDefaultAttribute(textTrack) is true and textTrack.[[text track mode]] is ~disabled~ then set textTrack.[[text track mode]] = ~hidden~
+    set element.[[did-perform-automatic-track-selection]] = true
+
+clause perform-automatic-text-track-selection: When the steps above say to perform automatic text track selection for one or more text track kinds, it means to run the following steps:
+
+  operation PerformAutomaticTextTrackSelection(element, kinds)
+    let candidates = all textTrack in element.[[list of text tracks]] satisfying (kinds contains textTrack.[[text track kind]])
+    if #isEmpty(candidates) then return ~unused~
+    if some textTrack in candidates satisfies (textTrack.[[text track mode]] is ~showing~) then return ~unused~
+    untranscribed
+
+prose populate-the-list-of-pending-text-tracks: When the user agent is required to populate the list of pending text tracks of a media element, the user agent must add to the element's list of pending text tracks each text track in the element's list of text tracks whose text track mode is not disabled and whose text track readiness state is loading.
+
+  operation PopulateTheListOfPendingTextTracks(element)
+    for each textTrack in element.[[list of text tracks]] satisfying (textTrack.[[text track mode]] is not ~disabled~ and textTrack.[[text track readiness state]] is ~loading~)
+      #append(textTrack, element.[[list of pending text tracks]])
+
+# What a text track consists of (§4.8.11.11.1).
+
+prose text-track-kind: The kind of text track
+
+  fields TextTrack
+    [[text track kind]]: ("subtitles" | "captions" | "descriptions" | "chapters" | "metadata")
+
+prose text-track-label: A label
+
+  fields TextTrack
+    [[text track label]]: String
+
+prose text-track-in-band-metadata-track-dispatch-type: An in-band metadata track dispatch type
+
+  fields TextTrack
+    [[in-band metadata track dispatch type]]: String default ""
+
+prose text-track-language: A language
+
+  fields TextTrack
+    [[text track language]]: String
+
+prose text-track-identifier: An identifier
+
+  fields TextTrack
+    [[text track identifier]]: String
+
+prose text-track-readiness-state: A readiness state
+
+  fields TextTrack
+    [[text track readiness state]]: (~not loaded~ | ~loading~ | ~loaded~ | ~failed to load~) default ~not loaded~
+
+prose text-track-mode: A mode
+
+  fields TextTrack
+    [[text track mode]]: (~disabled~ | ~hidden~ | ~showing~) default ~disabled~
+
+prose text-track-list-of-cues: A list of zero or more cues
+
+  fields TextTrack
+    [[text track list of cues]]: List default « »

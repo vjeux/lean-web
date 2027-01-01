@@ -1,0 +1,238 @@
+# The `script` element (§4.12.1): what it has, and when it is prepared.
+
+prose concept-script-type: A `script` element has a type, which is either null, *"classic"*, *"module"*, *"importmap"*, or *"speculationrules"*, initially null.
+
+  fields HTMLScriptElement
+    [[type]]: (null | String) default null
+
+prose already-started: A `script` element has an already started boolean, initially false.
+
+  fields HTMLScriptElement
+    [[already started]]: Boolean default false
+
+prose parser-document: A `script` element has a parser document, which is either null or a `Document`, initially null.
+
+  fields HTMLScriptElement
+    [[parser document]]: (null | Object with slot [[Document]]) default null
+
+prose ready-to-be-parser-executed: A `script` element has a ready to be parser-executed boolean, initially false.
+
+  fields HTMLScriptElement
+    [[ready to be parser-executed]]: Boolean default false
+
+prose concept-script-external: A `script` element has a from an external file boolean, initially false.
+
+  fields HTMLScriptElement
+    [[from an external file]]: Boolean default false
+
+prose concept-script-result: A `script` element has a result, which is either *"uninitialized"*, null (representing an error), a script, an import map parse result, or a speculation rules parse result. It is initially *"uninitialized"*.
+
+  fields HTMLScriptElement
+    [[result]]: anything default "uninitialized"
+
+helper prepare-the-script-element: the other items that the section lists: a preparation-time document (null), a force async (true), a delaying the load event (false), and steps to run when the result is ready (null)
+
+  operation initial HTMLScriptElement(element)
+    set element.[[preparation-time document]] = null
+    set element.[[force async]] = true
+    set element.[[delaying the load event]] = false
+    set element.[[steps to run when the result is ready]] = null
+
+helper prepare-the-script-element: the same of SVG's `script` element, which “is equivalent to the `script` element in HTML” (SVG 2 §15.10)
+
+  operation initial SVGScriptElement of html(element)
+    set element.[[type]] = null
+    set element.[[already started]] = false
+    set element.[[parser document]] = null
+    set element.[[ready to be parser-executed]] = false
+    set element.[[from an external file]] = false
+    set element.[[result]] = "uninitialized"
+    set element.[[preparation-time document]] = null
+    set element.[[force async]] = true
+    set element.[[delaying the load event]] = false
+    set element.[[steps to run when the result is ready]] = null
+
+clause script-processing-model:html-element-post-connection-steps: The `script` HTML element post-connection steps, given _insertedNode_, are:
+
+  operation PostConnectionStepsOfAScriptElement(insertedNode)
+    if insertedNode.[[parser document]] is not null then return ~unused~
+    perform PrepareTheScriptElement(insertedNode)
+
+clause script-processing-model:the-script-element-26: The `script` HTML element removing steps given _removedNode_ are:
+
+  operation RemovingStepsOfAScriptElement(removedNode)
+    if removedNode.[[result]] is a speculation rules parse result then
+      perform UnregisterSpeculationRules(removedNode.[[Realm]].[[GlobalObject]], removedNode.[[result]])
+      set removedNode.[[already started]] = false
+      set removedNode.[[result]] = null
+
+clause mark-as-ready: A `script` element has steps to run when the result is ready, which are a series of steps or null, initially null. To mark as ready a `script` element _el_ given a _result_:
+
+  operation MarkAsReady(el, result)
+    set el.[[result]] = result
+    if el.[[steps to run when the result is ready]] is not null then perform el.[[steps to run when the result is ready]].()
+    set el.[[steps to run when the result is ready]] = null
+    set el.[[delaying the load event]] = false
+
+prose dom-document-currentscript: The `currentScript` attribute, on getting, must return the value to which it was most recently set. When the `Document` is created, the `currentScript` must be initialized to null.
+
+  fields Document
+    [[currentScript]]: (null | Object with slot [[HTMLScriptElement]]) default null
+
+prose ignore-destructive-writes-counter: Initially, the counter must be set to zero.
+
+  fields Document
+    [[ignore-destructive-writes counter]]: integer default 0
+
+clause prepare-the-script-element: To prepare the script element given a `script` element _el_:
+
+  operation PrepareTheScriptElement(el)
+    if el.[[already started]] is true then return ~unused~
+    let parserDocument = el.[[parser document]]
+    set el.[[parser document]] = null
+    if parserDocument is not null and AttributeWith(el, null, "async") is null then set el.[[force async]] = true
+    let sourceText = ChildTextContent(el)
+    if AttributeWith(el, null, "src") is null and sourceText is "" then return ~unused~
+    if IsConnected(el) is false then return ~unused~
+    in one step
+      if AttributeValue(el, "type") is "" or AttributeValue(el, "type") is null and AttributeValue(el, "language") is one of (null, "") then let typeString = "text/javascript"
+      else if AttributeValue(el, "type") is not null then let typeString = StripLeadingAndTrailingASCIIWhitespace(AttributeValue(el, "type"))
+      else let typeString = ConcatenationOf(« "text/", AttributeValue(el, "language") »)
+    if IsAJavaScriptMIMETypeEssenceMatch(typeString) is true then set el.[[type]] = "classic"
+    else if IsAnASCIICaseInsensitiveMatch(typeString, "module") is true then set el.[[type]] = "module"
+    else if IsAnASCIICaseInsensitiveMatch(typeString, "importmap") is true then set el.[[type]] = "importmap"
+    else if IsAnASCIICaseInsensitiveMatch(typeString, "speculationrules") is true then set el.[[type]] = "speculationrules"
+    in one step
+      else return ~unused~
+      note "(No script is executed, and _el_'s type is left as null.)"
+    if parserDocument is not null then set el.[[parser document]] = parserDocument; set el.[[force async]] = false
+    set el.[[already started]] = true
+    set el.[[preparation-time document]] = el.[[node document]]
+    if parserDocument is not null and parserDocument is not el.[[preparation-time document]] then return ~unused~
+    if IsScriptingDisabledFor(el) is true then return ~unused~
+    if HasContentAttribute(el, "nomodule") is true and el.[[type]] is "classic" then return ~unused~
+    if el.[[type]] is "speculationrules" then let cspType = "script speculationrules" else let cspType = "script"
+    if HasContentAttribute(el, "src") is false and ShouldElementsInlineBehaviorBeBlocked(el, cspType, sourceText) is "Blocked" then return ~unused~
+    if HasContentAttribute(el, "event") is true and HasContentAttribute(el, "for") is true and el.[[type]] is "classic" then
+      let for = AttributeWith(el, null, "for").[[value]]
+      let event = AttributeWith(el, null, "event").[[value]]
+      set event = StripLeadingAndTrailingASCIIWhitespace(event); set for = StripLeadingAndTrailingASCIIWhitespace(for)
+      if IsAnASCIICaseInsensitiveMatch(for, "window") is false then return ~unused~
+      if IsAnASCIICaseInsensitiveMatch(event, "onload") is false and IsAnASCIICaseInsensitiveMatch(event, "onload()") is false then return ~unused~
+    in one step
+      let encoding = ~failure~; if HasContentAttribute(el, "charset") is true then set encoding = GetAnEncoding(AttributeValue(el, "charset"))
+      if encoding is ~failure~ then set encoding = el.[[node document]].[[encoding]]
+    let classicScriptCORSSetting = StateOfTheAttribute(el, "crossorigin")
+    let moduleScriptCredentialsMode = CORSSettingsAttributeCredentialsMode(StateOfTheAttribute(el, "crossorigin"))
+    let cryptographicNonce = el.[[CryptographicNonce]]
+    if AttributeValue(el, "integrity") is not null then let integrityMetadata = AttributeValue(el, "integrity") else let integrityMetadata = ""
+    let referrerPolicy = StateOfTheAttribute(el, "referrerpolicy")
+    let fetchPriority = StateOfTheAttribute(el, "fetchpriority")
+    if el.[[parser document]] is not null then let parserMetadata = "parser-inserted" else let parserMetadata = "not-parser-inserted"
+    let options = new script fetch options { [[cryptographic nonce]]: cryptographicNonce, [[integrity metadata]]: integrityMetadata, [[parser metadata]]: parserMetadata, [[credentials mode]]: moduleScriptCredentialsMode, [[referrer policy]]: referrerPolicy, [[fetch priority]]: fetchPriority }
+    let settingsObject = el.[[node document]].[[Realm]].[[HostDefined]]
+    if AttributeWith(el, null, "src") is not null then
+      if el.[[type]] is one of ("importmap", "speculationrules") then perform QueueAnElementTask(~DOM manipulation task source~, el, steps(perform FireAnEvent("error", el, TheInterface("Event"), Record {  }))); return ~unused~
+      let src = AttributeWith(el, null, "src").[[value]]
+      if src is "" then perform QueueAnElementTask(~DOM manipulation task source~, el, steps(perform FireAnEvent("error", el, TheInterface("Event"), Record {  }))); return ~unused~
+      set el.[[from an external file]] = true
+      let url = EncodingParseAURL(src, el.[[node document]])
+      if url is ~failure~ then perform QueueAnElementTask(~DOM manipulation task source~, el, steps(perform FireAnEvent("error", el, TheInterface("Event"), Record {  }))); return ~unused~
+      if IsPotentiallyRenderBlocking(el) is true then perform BlockRendering(el)
+      set el.[[delaying the load event]] = true
+      if IsRenderBlocking(el) is true then set options.[[render-blocking]] = true
+      let onComplete = closure(result)
+        perform MarkAsReady(el, result)
+      in parts
+        if el.[[type]] is "classic" then
+          perform FetchAClassicScript(url, settingsObject, options, classicScriptCORSSetting, encoding, onComplete)
+        else if el.[[type]] is "module" then
+          in one step
+            if AttributeWith(el, null, "integrity") is null then set options.[[integrity metadata]] = ResolveAModuleIntegrityMetadata(url, settingsObject)
+            perform FetchAnExternalModuleScriptGraph(url, settingsObject, options, onComplete)
+      in one step
+        note "nothing"
+        perform TheLoadHasStarted(el)
+        note "nothing"
+    if AttributeWith(el, null, "src") is null then
+      let baseURL = DocumentBaseURL(el.[[node document]])
+      in parts
+        if el.[[type]] is "classic" then
+          let script = CreateAClassicScript(sourceText, settingsObject, baseURL, options)
+          perform MarkAsReady(el, script)
+        else if el.[[type]] is "module" then
+          set el.[[delaying the load event]] = true
+          if IsPotentiallyRenderBlocking(el) is true then
+            perform BlockRendering(el)
+            set options.[[render-blocking]] = true
+          perform FetchAnInlineModuleScriptGraph(sourceText, baseURL, settingsObject, options, closure(result))
+            perform QueueAnElementTask(~networking task source~, el, closure())
+              perform MarkAsReady(el, result)
+        else if el.[[type]] is "importmap" then
+          let result = CreateAnImportMapParseResult(sourceText, baseURL)
+          perform MarkAsReady(el, result)
+        else if el.[[type]] is "speculationrules" then
+          let result = CreateASpeculationRulesParseResult(sourceText, el.[[node document]])
+          perform MarkAsReady(el, result)
+    if el.[[type]] is "classic" and AttributeWith(el, null, "src") is not null or el.[[type]] is "module" then
+      assert el.[[result]] is "uninitialized"
+      if AttributeWith(el, null, "async") is not null or el.[[force async]] is true then
+        let scripts = el.[[preparation-time document]].[[set of scripts that will execute as soon as possible]]
+        perform AddToSet(el, scripts)
+        set el.[[steps to run when the result is ready]] = closure()
+          perform ExecuteTheScriptElement(el)
+          #remove(el, scripts)
+      else if el.[[parser document]] is null then
+        let scripts = el.[[preparation-time document]].[[list of scripts that will execute in order as soon as possible]]
+        #append(el, scripts)
+        set el.[[steps to run when the result is ready]] = closure()
+          if scripts[0] is not el then return ~unused~
+          while not #isEmpty(scripts) and scripts[0].[[result]] is not "uninitialized"
+            perform ExecuteTheScriptElement(scripts[0])
+            #removeFirst(scripts)
+      else if AttributeWith(el, null, "defer") is not null or el.[[type]] is "module" then
+        #append(el, el.[[parser document]].[[list of scripts that will execute when the document has finished parsing]])
+        in one step
+          set el.[[steps to run when the result is ready]] = steps(set el.[[ready to be parser-executed]] = true)
+          note "(The parser will handle executing the script.)"
+      else
+        set el.[[parser document]].[[pending parsing-blocking script]] = el
+        perform BlockRendering(el)
+        in one step
+          set el.[[steps to run when the result is ready]] = steps(set el.[[ready to be parser-executed]] = true)
+          note "(The parser will handle executing the script.)"
+    else
+      assert el.[[result]] is not "uninitialized"
+      if el.[[type]] is "classic" and el.[[parser document]] is not null and HasAStyleSheetThatIsBlockingScripts(el.[[parser document]]) is true and IsAnXMLParserOrNotNestedMoreThanOnce(el.[[parser document]].[[parser]]) is true then
+        set el.[[parser document]].[[pending parsing-blocking script]] = el
+        in one step
+          set el.[[ready to be parser-executed]] = true
+          note "(The parser will handle executing the script.)"
+      else perform ExecuteTheScriptElement(el)
+
+clause execute-the-script-element: To execute the script element given a `script` element _el_:
+
+  operation ExecuteTheScriptElement(el)
+    let document = el.[[node document]]
+    if el.[[preparation-time document]] is not document then return ~unused~
+    perform UnblockRendering(el)
+    if el.[[result]] is null then perform FireAnEvent("error", el, TheInterface("Event"), Record {  }); return ~unused~
+    if el.[[from an external file]] is true or el.[[type]] is "module" then set document.[[ignore-destructive-writes counter]] = document.[[ignore-destructive-writes counter]] + 1
+    in parts
+      if el.[[type]] is "classic" then
+        let oldCurrentScript = document.[[currentScript]]
+        in one step
+          if Root(el) is not a shadow root then set document.[[currentScript]] = el
+          else set #target() = null
+        perform RunAClassicScript(el.[[result]])
+        set document.[[currentScript]] = oldCurrentScript
+      else if el.[[type]] is "module" then
+        assert document.[[currentScript]] is null
+        perform RunAModuleScript(el.[[result]])
+      else if el.[[type]] is "importmap" then
+        perform RegisterAnImportMap(el.[[Realm]].[[GlobalObject]], el.[[result]])
+      else if el.[[type]] is "speculationrules" then
+        perform RegisterSpeculationRules(el.[[Realm]].[[GlobalObject]], el.[[result]])
+    if el.[[from an external file]] is true or el.[[type]] is "module" then set document.[[ignore-destructive-writes counter]] = document.[[ignore-destructive-writes counter]] - 1
+    if el.[[from an external file]] is true then perform FireAnEvent("load", el, TheInterface("Event"), Record {  })
+

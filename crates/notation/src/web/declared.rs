@@ -229,11 +229,26 @@ fn in_definitions(idl: &str) -> Vec<String> {
     out
 }
 
+/// The mixins that one text calls by a name that they have no more where they are defined (docs/spec-issues/mixin-of-mathml-elements.md): MathML Core of June 2025 includes HTML's under the name that
+/// it had for a while.
+const MIXINS: &[(&str, &str)] = &[("HTMLOrForeignElement", "HTMLOrSVGOrMathMLElement")];
+
+/// `X includes M;` with the name that the mixin has today.
+fn with_its_mixin_of_today(definition: String) -> String {
+    let named = MIXINS.iter().find(|(then, _)| definition.ends_with(&format!(" includes {then};")));
+    match named {
+        Some((then, today)) => {
+            definition.replace(&format!(" includes {then};"), &format!(" includes {today};"))
+        }
+        None => definition,
+    }
+}
+
 fn idl_in(blocks: &[String]) -> (String, Vec<String>) {
     let (mut seen, mut out, mut wrong) = (BTreeSet::new(), Vec::new(), Vec::new());
     for block in blocks {
         for definition in definitions(&idl::without_links(block)) {
-            let definition = tidy(&definition);
+            let definition = with_its_mixin_of_today(tidy(&definition));
             let words = words_of(&definition);
             if words.is_empty() || !seen.insert(words) {
                 continue;
@@ -738,6 +753,12 @@ mod tests {
         assert_eq!(
             idl_in(&[&page[..], &[index]].concat()),
             ("typedef long T;\n\ninterface A { };\n".to_string(), vec![])
+        );
+        // A mixin has the name that it has where it is defined, also where a text includes it by an older one.
+        let includes = ["interface A { };\nA includes B;\nA includes HTMLOrForeignElement;".to_string()];
+        assert_eq!(
+            idl_in(&includes).0,
+            "interface A { };\n\nA includes B;\n\nA includes HTMLOrSVGOrMathMLElement;\n"
         );
         // spec 002 FR17: each is a string of its own in the module, the blank lines inside of one with it.
         let idl = "interface A {\n  attribute long a;\n\n  attribute long b;\n};\n\n// c\ninterface C {\n\n};\n\nenum E { \"e\" };\n";

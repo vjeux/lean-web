@@ -1252,7 +1252,7 @@ def «ElementInterface» : Alg :=
         .if_ 0x02 (.is (.var n%"namespace") (.lit (.string u%"http://www.w3.org/2000/svg")))
           [.return_ 0x0200 (.call n%"ElementInterfaceInTheSVGNamespace" [.var n%"name"])] [],
         .if_ 0x03 (.is (.var n%"namespace") (.lit (.string u%"http://www.w3.org/1998/Math/MathML")))
-          [.return_ 0x0300 (.call n%"TheInterface" [.lit (.string u%"MathMLElement")])] [],
+          [.return_ 0x0300 (.call n%"ElementInterfaceInTheMathMLNamespace" [.var n%"name"])] [],
         .return_ 0x04 (.call n%"TheInterface" [.lit (.string u%"Element")])] }
 
 def «Node.normalize» : Alg :=

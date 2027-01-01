@@ -3,9 +3,12 @@
 //!
 //! `answers` reads and writes what the browsers say, and `suite` asks the Lean program `lean-web-idl` the same. `idl-tests answers <folder>` takes what the page `tests/idl/index.html` has posted in each
 //! browser, `chromium.json`, `firefox.json` and `webkit.json`, and writes the files of `tests/idl/` anew.
+//!
+//! `trees` asks the same program for the trees that HTML's parser makes of WPT's files (spec 020 FR4).
 
 mod answers;
 mod suite;
+mod trees;
 
 use std::path::Path;
 use std::process::ExitCode;
@@ -20,6 +23,6 @@ fn main() -> ExitCode {
                 ExitCode::FAILURE
             }
         },
-        _ => conformance::main(&[&suite::Idl]),
+        _ => conformance::main(&[&suite::Idl, &trees::Trees]),
     }
 }

@@ -1,0 +1,300 @@
+# What HTML adds to the algorithms of the DOM Standard (§2.1.4, §4, §8.1.8.1). Each algorithm here is for one of its purposes, by which it calls it. What an element does stands in the section of that element.
+
+clause dom-trees:concept-node-insert-ext: The insertion steps for the HTML Standard, given _insertedNode_, are defined as the following:
+
+  operation insertion steps of html(insertedNode)
+    if insertedNode is an Object with slot [[HTMLElement]] then perform HTMLElementInsertionSteps(insertedNode)
+    for each element in InclusiveDescendants(insertedNode) satisfying (IsAFormAssociatedElement(element) is true)
+      if element.[[parser inserted flag]] is true then return ~unused~
+      perform ResetTheFormOwner(element)
+    if insertedNode is an Object with slot [[Element]] and IsOnAStackOfOpenElements(insertedNode) is false then perform ProcessInternalResourceLinks(insertedNode.[[node document]])
+
+prose html-element-insertion-steps: An HTML element can have specific HTML element insertion steps, HTML element post-connection steps, HTML element removing steps, and HTML element moving steps all defined for the element's local name.
+
+  operation HTMLElementInsertionSteps(insertedNode)
+    if IsAnHTMLElementNamedOneOf(insertedNode, « "a", "area" ») is true then perform InsertionStepsOfAHyperlinkElement(insertedNode)
+    else if IsAnHTMLElementNamed(insertedNode, "source") is true then perform InsertionStepsOfASourceElement(insertedNode)
+    else if IsAnHTMLElementNamed(insertedNode, "img") is true then perform InsertionStepsOfAnImgElement(insertedNode)
+    else if IsAnHTMLElementNamed(insertedNode, "option") is true then perform UpdateAnOptionsNearestAncestorSelect(insertedNode)
+    else if IsAnHTMLElementNamed(insertedNode, "details") is true then perform InsertionStepsOfADetailsElement(insertedNode)
+    else if IsAnHTMLElementNamed(insertedNode, "dialog") is true then perform InsertionStepsOfADialogElement(insertedNode)
+    else if IsAnHTMLElementNamed(insertedNode, "frame") is true then perform InsertionStepsOfAFrameElement(insertedNode)
+    else if IsAnHTMLElementNamed(insertedNode, "base") is true then perform TheBaseElementsHaveChanged(insertedNode.[[node document]])
+
+clause dom-trees:concept-node-post-connection-ext: The post-connection steps for the HTML Standard, given _insertedNode_, are defined as the following:
+
+  operation post-connection steps of html(insertedNode)
+    if insertedNode is an Object with slot [[HTMLElement]] then perform HTMLElementPostConnectionSteps(insertedNode)
+
+prose html-element-post-connection-steps: An HTML element can have specific HTML element insertion steps, HTML element post-connection steps, HTML element removing steps, and HTML element moving steps all defined for the element's local name.
+
+  operation HTMLElementPostConnectionSteps(insertedNode)
+    if IsAnHTMLElementNamed(insertedNode, "iframe") is true then perform PostConnectionStepsOfAnIframeElement(insertedNode)
+    else if IsAnHTMLElementNamed(insertedNode, "selectedcontent") is true then perform PostConnectionStepsOfASelectedcontentElement(insertedNode)
+    else if IsAnHTMLElementNamed(insertedNode, "script") is true then perform PostConnectionStepsOfAScriptElement(insertedNode)
+
+clause dom-trees:concept-node-remove-ext: The removing steps for the HTML Standard, given _removedNode_, _isSubtreeRoot_, and _oldAncestor_, are defined as the following:
+
+  operation RemovingStepsOfHTML(removedNode, isSubtreeRoot, oldAncestor)
+    let document = removedNode.[[node document]]
+    if IsTheFocusedAreaOf(document, removedNode) is true then perform MoveTheFocusToTheViewport(document)
+    if removedNode is an Object with slot [[HTMLElement]] then perform HTMLElementRemovingSteps(removedNode, isSubtreeRoot, oldAncestor)
+    if IsAFormAssociatedElement(removedNode) is true and removedNode.[[form owner]] is not null and Root(removedNode) is not Root(removedNode.[[form owner]]) then perform ResetTheFormOwner(removedNode)
+    if IsInNoPopoverState(removedNode) is false then perform HideAPopover(removedNode, false, false, false, null)
+
+helper dom-trees:concept-node-remove-ext: the DOM Standard gives the removing steps the node and its old ancestor; whether the node is the root of what is removed is so where it has no parent any more, for the others still have theirs
+
+  operation removing steps of html(removedNode, oldAncestor)
+    if removedNode.[[parent]] is null and removedNode is not an Object with slot [[ShadowRoot]] then let isSubtreeRoot = true else let isSubtreeRoot = false
+    perform RemovingStepsOfHTML(removedNode, isSubtreeRoot, oldAncestor)
+
+prose html-element-removing-steps: An HTML element can have specific HTML element insertion steps, HTML element post-connection steps, HTML element removing steps, and HTML element moving steps all defined for the element's local name.
+
+  operation HTMLElementRemovingSteps(removedNode, isSubtreeRoot, oldAncestor)
+    if IsAnHTMLElementNamedOneOf(removedNode, « "a", "area" ») is true then perform RemovingStepsOfAHyperlinkElement(removedNode, isSubtreeRoot, oldAncestor)
+    else if IsAnHTMLElementNamed(removedNode, "source") is true then perform RemovingStepsOfASourceElement(removedNode, isSubtreeRoot, oldAncestor)
+    else if IsAnHTMLElementNamed(removedNode, "img") is true then perform RemovingStepsOfAnImgElement(removedNode, oldAncestor, isSubtreeRoot)
+    else if IsAnHTMLElementNamedOneOf(removedNode, « "iframe", "frame" ») is true then perform DestroyAChildNavigable(removedNode)
+    else if IsAnHTMLElementNamed(removedNode, "option") is true then perform UpdateAnOptionsNearestAncestorSelect(removedNode)
+    else if IsAnHTMLElementNamed(removedNode, "selectedcontent") is true then perform RemovingStepsOfASelectedcontentElement(removedNode, isSubtreeRoot, oldAncestor)
+    else if IsAnHTMLElementNamed(removedNode, "dialog") is true then perform RemovingStepsOfADialogElement(removedNode, isSubtreeRoot, oldAncestor)
+    else if IsAnHTMLElementNamed(removedNode, "script") is true then perform RemovingStepsOfAScriptElement(removedNode)
+    else if IsAnHTMLElementNamed(removedNode, "base") is true then perform TheBaseElementsHaveChanged(removedNode.[[node document]])
+
+clause dom-trees:concept-node-move-ext: The moving steps for the HTML Standard, given _movedNode_, _isSubtreeRoot_, and _oldAncestor_, are defined as the following:
+
+  operation MovingStepsOfHTML(movedNode, isSubtreeRoot, oldAncestor)
+    if movedNode is an Object with slot [[HTMLElement]] then perform HTMLElementMovingSteps(movedNode, isSubtreeRoot, oldAncestor)
+    if IsAFormAssociatedElement(movedNode) is true and movedNode.[[form owner]] is not null and Root(movedNode) is not Root(movedNode.[[form owner]]) then perform ResetTheFormOwner(movedNode)
+
+helper dom-trees:concept-node-move-ext: the DOM Standard gives the moving steps the root of what is moved as well
+
+  operation moving steps of html(movedNode, oldAncestor, subtreeRoot)
+    if movedNode is subtreeRoot then let isSubtreeRoot = true else let isSubtreeRoot = false
+    perform MovingStepsOfHTML(movedNode, isSubtreeRoot, oldAncestor)
+
+prose html-element-moving-steps: An HTML element can have specific HTML element insertion steps, HTML element post-connection steps, HTML element removing steps, and HTML element moving steps all defined for the element's local name.
+
+  operation HTMLElementMovingSteps(movedNode, isSubtreeRoot, oldAncestor)
+    if IsAnHTMLElementNamedOneOf(movedNode, « "a", "area" ») is true then perform ConsiderSpeculativeLoads(movedNode.[[node document]])
+    else if IsAnHTMLElementNamed(movedNode, "source") is true then perform RemovingStepsOfASourceElement(movedNode, isSubtreeRoot, oldAncestor)
+    else if IsAnHTMLElementNamed(movedNode, "img") is true then perform RemovingStepsOfAnImgElement(movedNode, oldAncestor, isSubtreeRoot)
+    else if IsAnHTMLElementNamed(movedNode, "option") is true then perform UpdateAnOptionsNearestAncestorSelect(movedNode)
+    else if IsAnHTMLElementNamed(movedNode, "base") is true then perform TheBaseElementsHaveChanged(movedNode.[[node document]])
+
+helper children-changed-steps: the children changed steps of `script` (§4.12.1.1), `textarea` (§4.10.11) and `style` elements (§4.2.6)
+
+  operation children changed steps of html(node)
+    if IsAnHTMLElementNamed(node, "script") is true and IsConnected(node) is true then perform PostConnectionStepsOfAScriptElement(node)
+    if IsAnHTMLElementNamed(node, "textarea") is true and node.[[dirty value flag]] is false then set node.[[raw value]] = ChildTextContent(node)
+    if IsAnHTMLElementNamed(node, "style") is true and IsOnAStackOfOpenElements(node) is false then perform UpdateAStyleBlock(node)
+
+helper template-adopting-steps: only templates have adopting steps
+
+  operation adopting steps of html(node, oldDocument)
+    if IsAnHTMLElementNamed(node, "template") is true then perform AdoptingStepsForTemplateElements(node, oldDocument)
+
+helper the-template-element:concept-node-clone-ext: the cloning steps of `template` (§4.12.3), `input` (§4.10.5), `textarea` (§4.10.11) and `script` elements (§4.12.1.1)
+
+  operation cloning steps of html(node, copy, subtree)
+    if IsAnHTMLElementNamed(node, "template") is true then perform ? CloningStepsForTemplateElements(node, copy, subtree)
+    if IsAnHTMLElementNamed(node, "input") is true then
+      set copy.[[value]] = node.[[value]]; set copy.[[dirty value flag]] = node.[[dirty value flag]]
+      set copy.[[checkedness]] = node.[[checkedness]]; set copy.[[dirty checkedness flag]] = node.[[dirty checkedness flag]]
+    if IsAnHTMLElementNamed(node, "textarea") is true then
+      set copy.[[raw value]] = node.[[raw value]]; set copy.[[dirty value flag]] = node.[[dirty value flag]]
+    if IsAnHTMLElementNamed(node, "script") is true then set copy.[[already started]] = node.[[already started]]
+
+helper dom-trees:concept-node-insert-ext: “that is not on the stack of open elements of an HTML parser”
+
+  operation IsOnAStackOfOpenElements(node)
+    for each parser in #agentRecord().[[running parsers]]
+      if parser.[[stack of open elements]] contains node then return true
+    return false
+
+# The steps of single elements.
+
+clause api-for-a-and-area-elements:html-element-insertion-steps: The HTML element insertion steps for `a` and `area` elements, given _insertedNode_, are:
+
+  operation InsertionStepsOfAHyperlinkElement(insertedNode)
+    if IsConnected(insertedNode) is false then return ~unused~
+    perform ConsiderSpeculativeLoads(insertedNode.[[node document]])
+
+clause api-for-a-and-area-elements:html-element-removing-steps: The HTML element removing steps for `a` and `area` elements, given _removedNode_, _isSubtreeRoot_, and _oldAncestor_ are:
+
+  operation RemovingStepsOfAHyperlinkElement(removedNode, isSubtreeRoot, oldAncestor)
+    if IsConnected(oldAncestor) is false then return ~unused~
+    perform ConsiderSpeculativeLoads(oldAncestor.[[node document]])
+
+clause the-source-element:the-source-element-16: The `source` HTML element insertion steps, given _insertedNode_, are:
+
+  operation InsertionStepsOfASourceElement(insertedNode)
+    let parent = insertedNode.[[parent]]
+    if parent is an Object with slot [[HTMLMediaElement]] and HasContentAttribute(parent, "src") is false and NetworkStateOf(parent) is 0 then perform ResourceSelectionAlgorithm(parent)
+    if IsAnHTMLElementNamed(parent, "picture") is true then
+      for each child in parent.[[children]] do if IsAnHTMLElementNamed(child, "img") is true then perform CountAsARelevantMutation(child)
+
+clause the-source-element:the-source-element-18: The `source` HTML element removing steps, given _removedNode_, _isSubtreeRoot_, and _oldAncestor_ are:
+
+  operation RemovingStepsOfASourceElement(removedNode, isSubtreeRoot, oldAncestor)
+    if isSubtreeRoot is true and IsAnHTMLElementNamed(oldAncestor, "picture") is true then
+      for each child in oldAncestor.[[children]]
+        if IsAnHTMLElementNamed(child, "img") is true then perform CountAsARelevantMutation(child)
+
+clause the-img-element:the-img-element-7: The `img` HTML element insertion steps, given _insertedNode_, are:
+
+  operation InsertionStepsOfAnImgElement(insertedNode)
+    if IsAnHTMLElementNamed(insertedNode.[[parent]], "picture") is true then perform CountAsARelevantMutation(insertedNode)
+
+clause the-img-element:the-img-element-9: The `img` HTML element removing steps, given _removedNode_, _oldAncestor_, and _isSubtreeRoot_ are:
+
+  operation RemovingStepsOfAnImgElement(removedNode, oldAncestor, isSubtreeRoot)
+    if isSubtreeRoot is true and IsAnHTMLElementNamed(oldAncestor, "picture") is true then perform CountAsARelevantMutation(removedNode)
+
+helper relevant-mutations: “count this as a relevant mutation”: the image data is updated, and for an element whose document is not fully active that waits until it is (§4.8.4.3.5)
+
+  operation CountAsARelevantMutation(element)
+    if IsFullyActive(element.[[node document]]) is true then perform UpdateTheImageData(element)
+
+clause the-details-element:the-details-element-22: The `details` HTML element insertion steps, given _insertedNode_, are:
+
+  operation InsertionStepsOfADetailsElement(insertedNode)
+    perform EnsureDetailsExclusivityByClosingTheGivenElementIfNeeded(insertedNode)
+
+clause ensure-details-exclusivity-by-closing-the-given-element-if-needed: To ensure details exclusivity by closing the given element if needed given a `details` element _element_:
+
+  operation EnsureDetailsExclusivityByClosingTheGivenElementIfNeeded(element)
+    if HasContentAttribute(element, "open") is false then return ~unused~
+    if AttributeValue(element, "name") is one of (null, "") then return ~unused~
+    let groupMembers = TheOthersOfTheDetailsNameGroup(element)
+    for each otherElement in groupMembers
+      if HasContentAttribute(otherElement, "open") is true then
+        perform RemoveAnAttributeByName("open", element)
+        break
+
+helper details-name-group: The details name group that contains a `details` element _a_ also contains all the other `details` elements _b_ that fulfill all of the following conditions: “in tree order”, and without the element itself
+
+  operation TheOthersOfTheDetailsNameGroup(element)
+    return all other in InclusiveDescendants(Root(element)) satisfying (other is not element and IsAnHTMLElementNamed(other, "details") is true and AttributeValue(other, "name") is AttributeValue(element, "name"))
+
+clause the-dialog-element:the-dialog-element-24: The `dialog` HTML element insertion steps, given _insertedNode_, are:
+
+  operation InsertionStepsOfADialogElement(insertedNode)
+    if IsFullyActive(insertedNode.[[node document]]) is false then return ~unused~
+    if HasContentAttribute(insertedNode, "open") is true and IsConnected(insertedNode) is true then perform DialogSetupSteps(insertedNode)
+
+clause the-dialog-element:the-dialog-element-25: The `dialog` HTML element removing steps, given _removedNode_, _isSubtreeRoot_, and _oldAncestor_ are:
+
+  operation RemovingStepsOfADialogElement(removedNode, isSubtreeRoot, oldAncestor)
+    if HasContentAttribute(removedNode, "open") is true then perform DialogCleanupSteps(removedNode)
+    if IsInTheTopLayer(removedNode) is true then perform RemoveAnElementFromTheTopLayerImmediately(removedNode)
+    set removedNode.[[is modal]] = false
+
+prose is-modal: Each `dialog` element has an is modal boolean, initially false.
+
+  fields HTMLDialogElement
+    [[is modal]]: Boolean default false
+
+clause frames:frame: The `frame` HTML element insertion steps, given _insertedNode_, are:
+
+  operation InsertionStepsOfAFrameElement(insertedNode)
+    if IsInADocumentTree(insertedNode) is false then return ~unused~
+    if Root(insertedNode).[[browsing context]] is null then return ~unused~
+    perform CreateANewChildNavigable(insertedNode)
+    perform ProcessTheFrameAttributes(insertedNode, true)
+
+clause the-iframe-element:the-iframe-element-6: The `iframe` HTML element post-connection steps, given _insertedNode_, are:
+
+  operation PostConnectionStepsOfAnIframeElement(insertedNode)
+    if HasContentAttribute(insertedNode, "sandbox") is true then perform ParseASandboxingDirective(AttributeValue(insertedNode, "sandbox"), insertedNode.[[iframe sandboxing flag set]])
+    perform CreateANewChildNavigable(insertedNode)
+    perform ProcessTheIframeAttributes(insertedNode, true)
+
+clause update-an-option's-nearest-ancestor-select: To update an `option`'s nearest ancestor `select`, given an `option` _option_:
+
+  operation UpdateAnOptionsNearestAncestorSelect(option)
+    let oldSelect = option.[[cached nearest ancestor select element]]
+    let newSelect = TheNearestAncestorSelect(option)
+    if oldSelect is not newSelect then
+      if oldSelect is not null then perform SelectednessSettingAlgorithm(oldSelect)
+      if newSelect is not null then perform SelectednessSettingAlgorithm(newSelect)
+    set option.[[cached nearest ancestor select element]] = newSelect
+
+clause the-selectedcontent-element:the-selectedcontent-element-9: The `selectedcontent` HTML element post-connection steps, given _selectedcontent_, are:
+
+  operation PostConnectionStepsOfASelectedcontentElement(selectedcontent)
+    let nearestSelectAncestor = null
+    set selectedcontent.[[disabled]] = false
+    for each ancestor in TheAncestorsFromTheNearestOn(selectedcontent)
+      if IsAnHTMLElementNamed(ancestor, "select") is true then
+        if nearestSelectAncestor is null then set nearestSelectAncestor = ancestor; continue
+        set selectedcontent.[[disabled]] = true; break
+      if IsAnHTMLElementNamedOneOf(ancestor, « "option", "selectedcontent" ») is true then set selectedcontent.[[disabled]] = true; break
+    if selectedcontent.[[disabled]] is true or nearestSelectAncestor is null or HasContentAttribute(nearestSelectAncestor, "multiple") is true then return ~unused~
+    perform UpdateASelectsSelectedcontent(nearestSelectAncestor)
+    perform ClearASelectsNonPrimarySelectedcontentElements(nearestSelectAncestor)
+
+clause the-selectedcontent-element:the-selectedcontent-element-11: The `selectedcontent` HTML element removing steps, given _removedNode_, _isSubtreeRoot_, and _oldAncestor_ are:
+
+  operation RemovingStepsOfASelectedcontentElement(removedNode, isSubtreeRoot, oldAncestor)
+    if removedNode.[[disabled]] is true then return ~unused~
+    for each ancestor in TheAncestorsFromTheNearestOn(removedNode)
+      if IsAnHTMLElementNamed(ancestor, "select") is true then return ~unused~
+    for each ancestor in InclusiveAncestors(oldAncestor)
+      if IsAnHTMLElementNamed(ancestor, "select") is true then perform UpdateASelectsSelectedcontent(ancestor); return ~unused~
+
+clause update-a-select's-selectedcontent: To update a `select`'s `selectedcontent` given a `select` element _select_:
+
+  operation UpdateASelectsSelectedcontent(select)
+    let selectedcontent = GetASelectsEnabledSelectedcontent(select)
+    if selectedcontent is null then return ~unused~
+    let option = FirstOrNull(TheSelectedOptions(select))
+    if option is null then perform ClearASelectedcontent(selectedcontent)
+    else perform ? CloneAnOptionIntoASelectedcontent(option, selectedcontent)
+
+clause clear-a-selectedcontent: To clear a `selectedcontent` given a `selectedcontent` element _selectedcontent_:
+
+  operation ClearASelectedcontent(selectedcontent)
+    perform ReplaceAll(null, selectedcontent)
+
+clause clear-a-select's-non-primary-selectedcontent-elements: To clear a `select`'s non-primary `selectedcontent` elements, given a `select` element _select_:
+
+  operation ClearASelectsNonPrimarySelectedcontentElements(select)
+    let passedFirstSelectedcontent = false
+    for each descendant in Descendants(select) satisfying (IsAnHTMLElementNamed(descendant, "selectedcontent") is true)
+      if passedFirstSelectedcontent is false then set passedFirstSelectedcontent = true
+      else perform ClearASelectedcontent(descendant)
+
+clause process-internal-resource-links: To process internal resource links given a `Document` _doc_:
+
+  operation ProcessInternalResourceLinks(doc)
+    for each link in TheExpectLinksOf(doc) do perform ProcessInternalResourceLink(link)
+
+helper process-internal-resource-links: “whose `rel` attribute has the `expect` keyword”: an unordered set of space-separated tokens (§2.3.7)
+
+  operation HasTheKeyword(value, keyword)
+    if value is null then return false
+    if some token in SplitOnASCIIWhitespace(value) satisfies (IsAnASCIICaseInsensitiveMatch(token, keyword) is true) then return true
+    return false
+
+clause consider-speculative-loads: To consider speculative loads for a `Document` _document_:
+
+  operation ConsiderSpeculativeLoads(document)
+    if IsATopLevelTraversable(NodeNavigable(document)) is false then return ~unused~
+    if document.[[consider speculative loads microtask queued]] is true then return ~unused~
+    set document.[[consider speculative loads microtask queued]] = true
+    perform QueueAMicrotask(closure(), document)
+      set document.[[consider speculative loads microtask queued]] = false
+      perform InnerConsiderSpeculativeLoadsSteps(document)
+
+prose consider-speculative-loads-microtask-queued: Every `Document` has a consider speculative loads microtask queued, a boolean, initially false.
+
+  fields Document
+    [[consider speculative loads microtask queued]]: Boolean default false
+
+
+
+helper process-internal-resource-links: “each `expect` `link` element _link_ in _doc_'s render-blocking element set”
+
+  operation TheExpectLinksOf(doc)
+    return all link in doc.[[render-blocking element set]] satisfying (IsAnHTMLElementNamed(link, "link") is true and HasTheKeyword(AttributeValue(link, "rel"), "expect") is true)

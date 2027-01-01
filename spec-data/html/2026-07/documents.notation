@@ -1,0 +1,211 @@
+# What HTML adds to the documents of the DOM Standard (§3.1), and whether scripts run in one (§8.1.3.4).
+
+prose concept-document-bc: A `Document`'s browsing context is a browsing context or null, initially null.
+
+  fields Document
+    [[browsing context]]: (null | browsing context) default null
+
+prose current-document-readiness: Each `Document` has a current document readiness, a string, initially *"complete"*.
+
+  fields Document
+    [[current document readiness]]: String default "complete"
+
+prose load-timing-info: A `Document` has a document load timing info load timing info.
+
+  fields Document
+    [[load timing info]]: document load timing info default new document load timing info { }
+
+prose document-load-timing-info: The document load timing info struct has the following items:
+
+  fields document load timing info
+    [[navigation start time]]: Number default 0
+
+prose document-load-timing-info: The document load timing info struct has the following items:
+
+  fields document load timing info
+    [[DOM interactive time]]: Number default 0
+
+prose document-load-timing-info: The document load timing info struct has the following items:
+
+  fields document load timing info
+    [[DOM content loaded event start time]]: Number default 0
+
+prose document-load-timing-info: The document load timing info struct has the following items:
+
+  fields document load timing info
+    [[DOM content loaded event end time]]: Number default 0
+
+prose document-load-timing-info: The document load timing info struct has the following items:
+
+  fields document load timing info
+    [[DOM complete time]]: Number default 0
+
+prose document-load-timing-info: The document load timing info struct has the following items:
+
+  fields document load timing info
+    [[load event start time]]: Number default 0
+
+prose document-load-timing-info: The document load timing info struct has the following items:
+
+  fields document load timing info
+    [[load event end time]]: Number default 0
+
+helper active-parser: “it is associated with an HTML parser or an XML parser”
+
+  fields Document
+    [[parser]]: (null | HTML parser | XML parser) default null
+
+prose throw-on-dynamic-markup-insertion-counter: Initially, the counter must be set to zero.
+
+  fields Document
+    [[throw-on-dynamic-markup-insertion counter]]: integer default 0
+
+prose render-blocking-element-set: Each `Document` has a render-blocking element set, a set of elements, initially the empty set.
+
+  fields Document
+    [[render-blocking element set]]: List of Object with slot [[Element]] default « »
+
+prose pending-parsing-blocking-script: Each `Document` has a pending parsing-blocking script, which is a `script` element or null, initially null.
+
+  fields Document
+    [[pending parsing-blocking script]]: (null | Object with slot [[HTMLScriptElement]]) default null
+
+prose list-of-scripts-that-will-execute-when-the-document-has-finished-parsing: Each `Document` has a list of scripts that will execute when the document has finished parsing, which is a list of `script` elements, initially empty.
+
+  fields Document
+    [[list of scripts that will execute when the document has finished parsing]]: List of Object with slot [[HTMLScriptElement]] default « »
+
+prose set-of-scripts-that-will-execute-as-soon-as-possible: Each `Document` has a set of scripts that will execute as soon as possible, which is a set of `script` elements, initially empty.
+
+  fields Document
+    [[set of scripts that will execute as soon as possible]]: List of Object with slot [[HTMLScriptElement]] default « »
+
+prose list-of-scripts-that-will-execute-in-order-as-soon-as-possible: Each `Document` has a list of scripts that will execute in order as soon as possible, which is a list of `script` elements, initially empty.
+
+  fields Document
+    [[list of scripts that will execute in order as soon as possible]]: List of Object with slot [[HTMLScriptElement]] default « »
+
+clause update-the-current-document-readiness: To update the current document readiness for `Document` _document_ to _readinessValue_:
+
+  operation UpdateTheCurrentDocumentReadiness(document, readinessValue)
+    if document.[[current document readiness]] is readinessValue then return ~unused~
+    set document.[[current document readiness]] = readinessValue
+    if document.[[parser]] is an HTML parser then
+      let now = CurrentHighResolutionTime(document.[[Realm]].[[GlobalObject]])
+      if readinessValue is "complete" and document.[[load timing info]].[[DOM complete time]] is 0 then set document.[[load timing info]].[[DOM complete time]] = now
+      else if readinessValue is "interactive" and document.[[load timing info]].[[DOM interactive time]] is 0 then set document.[[load timing info]].[[DOM interactive time]] = now
+    perform FireAnEvent("readystatechange", document, TheInterface("Event"), Record {  })
+
+prose dom-document-readystate: The `readyState` getter steps are to return this's current document readiness.
+
+  operation get Document.readyState(thisObject)
+    return thisObject.[[current document readiness]]
+
+# Whether scripts run.
+
+prose concept-environment-script: Scripting is enabled for an environment settings object _settings_ when all of the following conditions are true:
+
+  operation IsScriptingEnabled(settings)
+    if TheUserAgentSupportsScripting(settings) is false then return false
+    let global = GlobalObjectOf(settings)
+    if global is not an Object with slot [[Window]] then return true
+    if global.[[associated Document]].[[active sandboxing flag set]] contains ~sandboxed scripts browsing context flag~ then return false
+    return true
+
+open concept-environment-script: The user agent supports scripting.
+  chosen: it does, its user never disables it, and no WebDriver session does
+  ignores settings: it is so for all
+
+  operation TheUserAgentSupportsScripting(settings)
+    return true
+
+prose concept-environment-noscript: Scripting is disabled for an environment settings object when scripting is not enabled for it, i.e., when any of the above conditions are false.
+
+  operation IsScriptingDisabled(settings)
+    if IsScriptingEnabled(settings) is true then return false
+    return true
+
+prose active-sandboxing-flag-set: Every `Document` has an active sandboxing flag set, which is a sandboxing flag set. When the `Document` is created, its active sandboxing flag set must be empty.
+
+  fields Document
+    [[active sandboxing flag set]]: List default « »
+
+# The parsers that run (§13.2.1): one inside the other, when a script that a parser has started writes into its input.
+
+helper html-parser: “the parser” that a step is about is the last of these
+
+  fields similar-origin window agent
+    [[running parsers]]: List of HTML parser default « »
+
+helper list-of-active-formatting-elements: “each element in the list of active formatting elements is associated with the token for which it was created”
+
+  fields Element
+    [[start tag token]]: anything default null
+
+helper contributes-a-script-blocking-style-sheet: “was created by that `Document`'s parser”
+
+  fields Element
+    [[the document whose parser created it]]: (null | Object with slot [[Document]]) default null
+
+helper adoption-agency-algorithm: “the element that was immediately above _node_ in the stack of open elements before _node_ was removed”
+
+  fields Element
+    [[element above it before]]: (null | Object with slot [[Element]]) default null
+
+prose cryptographicnonce: Elements that have a `nonce` content attribute ensure that the cryptographic nonce is only exposed to script (and not to side-channels like CSS attribute selectors) by taking the value from the content attribute, moving it into an internal slot named [[CryptographicNonce]], exposing it to script via the `HTMLOrSVGOrMathMLElement` interface mixin, and setting the content attribute to the empty string. Unless otherwise specified, the slot's value is the empty string.
+
+  fields HTMLElement
+    [[CryptographicNonce]]: String default ""
+
+prose cryptographicnonce: Elements that have a `nonce` content attribute ensure that the cryptographic nonce is only exposed to script (and not to side-channels like CSS attribute selectors) by taking the value from the content attribute, moving it into an internal slot named [[CryptographicNonce]], exposing it to script via the `HTMLOrSVGOrMathMLElement` interface mixin, and setting the content attribute to the empty string. Unless otherwise specified, the slot's value is the empty string.
+
+  fields SVGElement
+    [[CryptographicNonce]]: String default ""
+
+# What is focused (§6.6.2).
+
+prose focused-area-of-the-document: One focusable area in each `Document` is designated the focused area of the document. Which control is so designated changes over time, based on algorithms in this specification.
+
+  fields Document
+    [[focused area]]: anything default ~viewport~
+
+helper dom-trees:concept-node-remove-ext: “If _document_'s focused area is _removedNode_”
+
+  operation IsTheFocusedAreaOf(document, node)
+    if document.[[focused area]] is node then return true
+    return false
+
+helper dom-trees:concept-node-remove-ext: “then set _document_'s focused area to _document_'s viewport, and set _document_'s relevant global object's navigation API's focus changed during ongoing navigation to false.”
+
+  operation MoveTheFocusToTheViewport(document)
+    set document.[[focused area]] = ~viewport~
+    if document.[[Realm]].[[GlobalObject]].[[navigation API]] is not null then set document.[[Realm]].[[GlobalObject]].[[navigation API]].[[focus changed during ongoing navigation]] = false
+
+prose window-navigation-api: Each `Window` has an associated navigation API, which is a `Navigation` object.
+
+  fields Window
+    [[navigation API]]: (null | Object with slot [[Navigation]]) default null
+
+# Popovers and the top layer (§6.12, CSS Positioned Layout 4 §3).
+
+helper hide-popover-algorithm: the user agent's top layer, and what an algorithm asks of it: an ordered set of elements of a document
+
+  fields Document
+    [[top layer]]: List of Object with slot [[Element]] default « »
+
+helper hide-popover-algorithm: “in its node document's top layer”
+
+  operation IsInTheTopLayer(element)
+    if element.[[node document]].[[top layer]] contains element then return true
+    return false
+
+helper hide-popover-algorithm: “remove an element from the top layer immediately”
+
+  operation RemoveAnElementFromTheTopLayerImmediately(element)
+    #remove(element, element.[[node document]].[[top layer]])
+
+
+prose concept-document-window: The `Window` object has an associated `Document`, which is a `Document` object.
+
+  fields Window
+    [[associated Document]]: Object with slot [[Document]]

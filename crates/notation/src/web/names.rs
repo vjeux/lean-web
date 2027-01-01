@@ -185,7 +185,7 @@ impl<'a> Names<'a> {
                     by_steps.insert(name);
                 }
             }
-            for clause in makers(&web.sections()?)? {
+            for clause in makers(&web.name, &web.sections()?)? {
                 let [Item::Algorithm(header, _)] = clause.items.as_slice() else { continue };
                 defined.entry(header.name.clone()).or_insert_with(|| format!("{}:{}", web.name, clause.id));
             }

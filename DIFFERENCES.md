@@ -294,6 +294,33 @@ What it says of canvases and pictures stands under [Pictures and geometry](#pict
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
 - **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`, `a_task_runs_on_behind_a_microtask`.
 
+### What a script has parsed is there when its call returns (HTML §13.2.7, steps 5 to 9; §8.1.7.3, spin the event loop)
+
+- **The reference**: at its end a parser queues a task for `DOMContentLoaded`, spins the event loop until nothing delays the load event, and queues another task that makes the document complete.
+- **Here** ([end-of-parsing-in-a-script](docs/spec-issues/end-of-parsing-in-a-script.md)): to spin the event loop until something that already holds is to go on; the steps of `DOMContentLoaded` run in the task that parses; and those that make the document complete do so as well when no window has it. In a window they have a task of their own, as the text says. The corrections are in `spec-data/html/2026-07/corrections.txt`, and hold in every profile.
+- **Why**: `document.close()`, `DOMParser` and `innerHTML` run a parser to its end in the middle of a script, and a task that stops there can't give the script its document.
+- **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, run on Jan 1 2027, have fired `DOMContentLoaded` when `close()` returns. In a window Chromium and WebKit have fired `load` then, too, and Firefox does so in a later task.
+- **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; WPT's tree tests, each of which parses in a script.
+
+### An `iframe` in a document without a window gets none (HTML §4.8.5, the post-connection steps)
+
+- **The reference**: the steps create a child navigable for every `iframe` that becomes connected, also in a document of `DOMParser` or `createHTMLDocument` and in a template's contents, where the element's document has no browsing context to take the group from.
+- **Here** ([iframe-without-a-browsing-context](docs/spec-issues/iframe-without-a-browsing-context.md)): they return there, as those of `frame` do. The correction is in `spec-data/html/2026-07/corrections.txt`, and holds in every profile.
+- **Why**: read as written, the next step asks null for its group. The standard has the same step since Sep 21 2026.
+- **Browsers**: in Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, run on Jan 1 2027, `contentWindow` of such an `iframe` is null.
+- **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; WPT's tree tests with an `iframe`.
+
+### A template in the head does not keep a page from having frames (HTML §13.2.6.4.6, the last case)
+
+- **The reference**: a `template` start tag in the head sets the frameset-ok flag to "not ok" for good, so `<head><template></template></head><p><frameset>` has a body and no frames.
+- **Here** ([frameset-after-an-implied-body](docs/spec-issues/frameset-after-an-implied-body.md)): the body that the parser adds by itself sets the flag back to "ok". The correction is in `spec-data/html/2026-07/corrections.txt`, and holds in every profile.
+- **Why**: what stands in a template is no content of the page. The standard has the same step since Sep 5 2026.
+- **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, run on Jan 1 2027, make a page of frames of it, and WPT asks for that.
+- **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; WPT's `template.dat`, three cases.
+
 ## ECMA-262
 
 Each difference here is a correction in `spec-data/ecma262/es2026/corrections.txt`, with the name in brackets: the transcription says what the standard says, and the generated Lean has another step in its place. A page in `docs/spec-issues/` has the steps, a small program and what is known about it upstream. “All three engines” are V8 (Node 26.15.1), SpiderMonkey 164.0a1 and JavaScriptCore 331672@main, which ran the page's program on Dec 28 2026. Each entry holds in every profile unless it says otherwise.

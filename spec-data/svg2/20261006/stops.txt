@@ -8,7 +8,6 @@ DoesAStyleRuleApplyTo: stops: nothing gives: [[style sheet]]
 EvokesSpecialControls: stops: nothing gives: [[ctrlKey]]
 IsALaterCharacterOfATypographicCharacter: stops: nothing gives: [[global index]]
 IsAtTheBeginningOfALine: stops: nothing gives: [[starts a line]]
-IsParsed: may stop: nothing gives: [[current document readiness]], from ProcessAURLReference, TheReferencedElementOf
 ReachesTheHostOfAShadowTree: stops: nothing gives: [[style sheet]]
 SelectText: stops: nothing gives: [[clientX]]
 SelectText: stops: nothing gives: [[clientY]]
@@ -19,5 +18,4 @@ TheGlyphCellOf: stops: nothing gives: [[global index]]
 TheGlyphsOfAChunk: stops: nothing gives: [[global index]]
 TheObjectKeptFor: may stop: nothing gives: [[kept objects]], from get SVGFitToViewBox.preserveAspectRatio, get SVGFitToViewBox.viewBox
 TheStyleSheetOfAProcessingInstruction: stops: nothing gives: [[associated CSS style sheet]]
-TheStyleSheetsOfTheDocument: may stop: nothing gives: [[associated CSS style sheet]], from TheStyleSheetsForTheElement, WhenAReferencedDocumentSubtreeChanges, WhenTheReferenceOfAUseElementIsSet
 TheTypographicCharacterAt: stops: nothing gives: [[global index]]

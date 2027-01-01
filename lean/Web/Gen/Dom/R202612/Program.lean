@@ -683,8 +683,8 @@ def algs : NameMap Alg :=
                       .leaf) .leaf)
                   (.node n%"Document.createDocumentFragment" «Document.createDocumentFragment» .leaf
                     .leaf))))))
-        (.node n%"the first token set of DOMTokenList" «the first token set of DOMTokenList»
-          (.node n%"a new similar-origin window agent" «a new similar-origin window agent»
+        (.node n%"DOMImplementation.createDocumentType" «DOMImplementation.createDocumentType»
+          (.node n%"get Element.customElementRegistry" «get Element.customElementRegistry»
             (.node n%"ParsePseudoAttributesFromAString" «ParsePseudoAttributesFromAString»
               (.node n%"get ParentNode.lastElementChild" «get ParentNode.lastElementChild»
                 (.node n%"ListOfElementsWithQualifiedName" «ListOfElementsWithQualifiedName»
@@ -713,76 +713,76 @@ def algs : NameMap Alg :=
                       .leaf .leaf) .leaf)
                   (.node n%"the first token lists of Element" «the first token lists of Element»
                     .leaf .leaf))))
-            (.node n%"get MutationRecord.previousSibling" «get MutationRecord.previousSibling»
-              (.node n%"IsShadowIncludingInclusiveAncestor" «IsShadowIncludingInclusiveAncestor»
-                (.node n%"get end offset steps of NodeRange" «get end offset steps of NodeRange»
-                  (.node n%"get Range.commonAncestorContainer" «get Range.commonAncestorContainer»
-                    (.node n%"get Element.customElementRegistry" «get Element.customElementRegistry»
+            (.node n%"NonElementParentNode.getElementById" «NonElementParentNode.getElementById»
+              (.node n%"ProcessingInstruction.getAttribute" «ProcessingInstruction.getAttribute»
+                (.node n%"stringification behavior of Range" «stringification behavior of Range»
+                  (.node n%"get end offset steps of NodeRange" «get end offset steps of NodeRange»
+                    (.node n%"get Range.commonAncestorContainer" «get Range.commonAncestorContainer»
                       .leaf .leaf) .leaf)
-                  (.node n%"GetAProcessingInstructionAttribute" «GetAProcessingInstructionAttribute»
-                    (.node n%"stringification behavior of Range" «stringification behavior of Range»
-                      .leaf .leaf) .leaf))
-                (.node n%"ProcessingInstruction.setAttribute" «ProcessingInstruction.setAttribute»
-                  (.node n%"ProcessingInstruction.hasAttribute" «ProcessingInstruction.hasAttribute»
-                    (.node n%"ProcessingInstruction.getAttribute"
-                      «ProcessingInstruction.getAttribute» .leaf .leaf) .leaf)
-                  (.node n%"RemoveTransientRegisteredObservers" «RemoveTransientRegisteredObservers»
+                  (.node n%"IsShadowIncludingInclusiveAncestor" «IsShadowIncludingInclusiveAncestor»
+                    (.node n%"GetAProcessingInstructionAttribute"
+                      «GetAProcessingInstructionAttribute» .leaf .leaf) .leaf))
+                (.node n%"RemoveTransientRegisteredObservers" «RemoveTransientRegisteredObservers»
+                  (.node n%"ProcessingInstruction.setAttribute" «ProcessingInstruction.setAttribute»
+                    (.node n%"ProcessingInstruction.hasAttribute"
+                      «ProcessingInstruction.hasAttribute» .leaf .leaf) .leaf)
+                  (.node n%"get MutationRecord.previousSibling" «get MutationRecord.previousSibling»
                     .leaf .leaf)))
-              (.node n%"TheAttributeChangeStepsOfATokenList" «TheAttributeChangeStepsOfATokenList»
-                (.node n%"RunTheLegacyPreActivationBehaviorOf" «RunTheLegacyPreActivationBehaviorOf»
-                  (.node n%"ProcessingInstruction.hasAttributes"
-                    «ProcessingInstruction.hasAttributes»
-                    (.node n%"NonElementParentNode.getElementById"
-                      «NonElementParentNode.getElementById» .leaf .leaf) .leaf)
-                  (.node n%"ShadowIncludingInclusiveDescendants"
-                    «ShadowIncludingInclusiveDescendants» .leaf .leaf))
-                (.node n%"get start offset steps of NodeRange" «get start offset steps of NodeRange»
-                  (.node n%"a new transient registered observer"
-                    «a new transient registered observer»
-                    (.node n%"XPathEvaluatorBase.createNSResolver"
-                      «XPathEvaluatorBase.createNSResolver» .leaf .leaf) .leaf)
-                  (.node n%"the first attribute list of Element"
-                    «the first attribute list of Element» .leaf .leaf)))))
+              (.node n%"XPathEvaluatorBase.createNSResolver" «XPathEvaluatorBase.createNSResolver»
+                (.node n%"ShadowIncludingInclusiveDescendants" «ShadowIncludingInclusiveDescendants»
+                  (.node n%"RunTheLegacyPreActivationBehaviorOf"
+                    «RunTheLegacyPreActivationBehaviorOf»
+                    (.node n%"ProcessingInstruction.hasAttributes"
+                      «ProcessingInstruction.hasAttributes» .leaf .leaf) .leaf)
+                  (.node n%"TheAttributeChangeStepsOfATokenList"
+                    «TheAttributeChangeStepsOfATokenList» .leaf .leaf))
+                (.node n%"the first attribute list of Element" «the first attribute list of Element»
+                  (.node n%"get start offset steps of NodeRange"
+                    «get start offset steps of NodeRange»
+                    (.node n%"a new transient registered observer"
+                      «a new transient registered observer» .leaf .leaf) .leaf)
+                  (.node n%"the first token set of DOMTokenList"
+                    «the first token set of DOMTokenList» .leaf .leaf)))))
           (.node n%"supported property indices of NamedNodeMap"
             «supported property indices of NamedNodeMap»
-            (.node n%"supported property indices of NodeList"
-              «supported property indices of NodeList»
-              (.node n%"ProcessingInstruction.removeAttribute"
-                «ProcessingInstruction.removeAttribute»
-                (.node n%"Document.createProcessingInstruction"
-                  «Document.createProcessingInstruction»
-                  (.node n%"DOMImplementation.createHTMLDocument"
-                    «DOMImplementation.createHTMLDocument»
-                    (.node n%"DOMImplementation.createDocumentType"
-                      «DOMImplementation.createDocumentType» .leaf .leaf) .leaf)
-                  (.node n%"the first touch target list of Event"
-                    «the first touch target list of Event»
-                    (.node n%"EffectiveGlobalCustomElementRegistry"
-                      «EffectiveGlobalCustomElementRegistry» .leaf .leaf) .leaf))
-                (.node n%"get MutationRecord.attributeNamespace"
-                  «get MutationRecord.attributeNamespace»
-                  (.node n%"TheLegacyCanceledActivationBehaviorOf"
-                    «TheLegacyCanceledActivationBehaviorOf»
-                    (.node n%"ProcessingInstruction.toggleAttribute"
-                      «ProcessingInstruction.toggleAttribute» .leaf .leaf) .leaf)
-                  (.node n%"AttributeChangeStepsToUpdateASlotsName"
-                    «AttributeChangeStepsToUpdateASlotsName» .leaf .leaf)))
-              (.node n%"RemoveAnAttributeByNamespaceAndLocalName"
-                «RemoveAnAttributeByNamespaceAndLocalName»
-                (.node n%"the first node list of MutationObserver"
-                  «the first node list of MutationObserver»
-                  (.node n%"ProcessingInstruction.getAttributeNames"
-                    «ProcessingInstruction.getAttributeNames»
-                    (.node n%"ListOfElementsWithNamespaceAndLocalName"
-                      «ListOfElementsWithNamespaceAndLocalName» .leaf .leaf) .leaf)
-                  (.node n%"the first source signals of AbortSignal"
-                    «the first source signals of AbortSignal» .leaf .leaf))
+            (.node n%"ListOfElementsWithNamespaceAndLocalName"
+              «ListOfElementsWithNamespaceAndLocalName»
+              (.node n%"ProcessingInstruction.toggleAttribute"
+                «ProcessingInstruction.toggleAttribute»
+                (.node n%"EffectiveGlobalCustomElementRegistry"
+                  «EffectiveGlobalCustomElementRegistry»
+                  (.node n%"Document.createProcessingInstruction"
+                    «Document.createProcessingInstruction»
+                    (.node n%"DOMImplementation.createHTMLDocument"
+                      «DOMImplementation.createHTMLDocument» .leaf .leaf) .leaf)
+                  (.node n%"ProcessingInstruction.removeAttribute"
+                    «ProcessingInstruction.removeAttribute»
+                    (.node n%"the first touch target list of Event"
+                      «the first touch target list of Event» .leaf .leaf) .leaf))
+                (.node n%"AttributeChangeStepsToUpdateASlotsName"
+                  «AttributeChangeStepsToUpdateASlotsName»
+                  (.node n%"get MutationRecord.attributeNamespace"
+                    «get MutationRecord.attributeNamespace»
+                    (.node n%"TheLegacyCanceledActivationBehaviorOf"
+                      «TheLegacyCanceledActivationBehaviorOf» .leaf .leaf) .leaf)
+                  (.node n%"supported property indices of NodeList"
+                    «supported property indices of NodeList» .leaf .leaf)))
+              (.node n%"RunTheLegacyCanceledActivationBehaviorOf"
+                «RunTheLegacyCanceledActivationBehaviorOf»
+                (.node n%"the first source signals of AbortSignal"
+                  «the first source signals of AbortSignal»
+                  (.node n%"the first node list of MutationObserver"
+                    «the first node list of MutationObserver»
+                    (.node n%"ProcessingInstruction.getAttributeNames"
+                      «ProcessingInstruction.getAttributeNames» .leaf .leaf) .leaf)
+                  (.node n%"RemoveAnAttributeByNamespaceAndLocalName"
+                    «RemoveAnAttributeByNamespaceAndLocalName» .leaf .leaf))
                 (.node n%"the first abort algorithms of AbortSignal"
                   «the first abort algorithms of AbortSignal»
                   (.node n%"supported property names of NamedNodeMap"
                     «supported property names of NamedNodeMap»
-                    (.node n%"RunTheLegacyCanceledActivationBehaviorOf"
-                      «RunTheLegacyCanceledActivationBehaviorOf» .leaf .leaf) .leaf)
+                    (.node n%"a new similar-origin window agent of dom"
+                      «a new similar-origin window agent of dom» .leaf .leaf) .leaf)
                   (.node n%"supported property indices of DOMTokenList"
                     «supported property indices of DOMTokenList» .leaf .leaf))))
             (.node n%"get DocumentOrShadowRoot.customElementRegistry"

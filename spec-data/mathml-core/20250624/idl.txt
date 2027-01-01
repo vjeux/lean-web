@@ -1,0 +1,6 @@
+[Exposed=Window]
+interface MathMLElement : Element { };
+
+MathMLElement includes GlobalEventHandlers;
+
+MathMLElement includes HTMLOrSVGOrMathMLElement;

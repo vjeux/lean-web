@@ -1,0 +1,563 @@
+# What the steps of the elements say that the parser comes to, one by one.
+
+[line]
+if namespace is not null or IsTheNameOfAnEventHandlerContentAttribute(element, localName) is false then return ~unused~
+  If _namespace_ is not null, or _localName_ is not the name of an event handler content attribute on _element_, then return.
+let eventTarget = DetermineTheTargetOfAnEventHandler(element, localName)
+  Let _eventTarget_ be the result of determining the target of an event handler given _element_ and _localName_.
+if ShouldElementsInlineBehaviorBeBlocked(element, "script attribute", value) is "Blocked" then return ~unused~
+  If the Should element's inline behavior be blocked by Content Security Policy? algorithm returns *"Blocked"* when executed upon _element_, *"script attribute"*, and _value_, then return.
+let location = TheScriptLocation()
+  Let _location_ be the script location that triggered the execution of these steps.
+set eventHandler.[[value]] = internal raw uncompiled handler { [[body]]: value, [[location]]: location }
+  Set _eventHandler_'s value to the internal raw uncompiled handler _value_/_location_.
+perform ActivateAnEventHandler(eventTarget, localName)
+  Activate an event handler given _eventTarget_ and _localName_.
+if element is not an Object with slot [[HTMLElement]] and element is not an Object with slot [[SVGElement]] then return ~unused~
+  If _element_ does not include `HTMLOrSVGOrMathMLElement`, then return.
+if localName is not "nonce" or namespace is not null then return ~unused~
+  If _localName_ is not `nonce` or _namespace_ is not null, then return.
+if IsOnAStackOfOpenElements(element) is true then return ~unused~
+  If _element_ is in a stack of open elements of an HTML parser, then return.
+if localName is "id" or localName is "name" and IsAnHTMLElementNamed(element, "a") is true then perform ProcessInternalResourceLinks(element.[[node document]])
+  If any of the following is true: • _localName_ is `id`; or • _localName_ is `name` and _element_ is an `a` element, then process internal resource links given _element_'s node document.
+if localName is not "popover" then return ~unused~
+  If _localName_ is not `popover`, then return.
+if element.[[popover visibility state]] is ~showing~ and ThePopoverStateOf(oldValue) is not ThePopoverStateOf(value) then perform HideAPopover(element, true, true, false, null)
+  If _element_'s popover visibility state is in the showing state and _oldValue_ and _value_ are in different states, then run the hide popover algorithm given _element_, true, true, false, and null.
+if localName is "src" and value is not null and IsConnected(element) is true then perform PostConnectionStepsOfAScriptElement(element)
+  If _localName_ is `src`, _value_ is not null, and _element_ is connected, then run the `script` HTML element post-connection steps, given _element_.
+if localName is "name" then perform EnsureDetailsExclusivityByClosingTheGivenElementIfNeeded(element)
+  If _localName_ is `name`, then ensure details exclusivity by closing the given element if needed given _element_.
+if localName is "open" then
+  If _localName_ is `open`:
+if oldValue is null and value is not null or oldValue is not null and value is null then
+  If one of _oldValue_ or _value_ is null and the other is not null, run the following steps, which are known as the details notification task steps, for this `details` element:
+if oldValue is null then perform QueueADetailsToggleEventTask(element, "closed", "open")
+  If _oldValue_ is null, queue a details toggle event task given the `details` element, *"closed"*, and *"open"*.
+else perform QueueADetailsToggleEventTask(element, "open", "closed")
+  Otherwise, queue a details toggle event task given the `details` element, *"open"*, and *"closed"*.
+if localName is not "open" then return ~unused~
+  If _localName_ is not `open`, then return.
+if localName is "href" then perform SetTheUrlOfAHyperlink(element)
+  If _localName_ is `href`, then set the url given _element_.
+if localName is one of ("href", "referrerpolicy", "rel") then perform ConsiderSpeculativeLoads(element.[[node document]])
+  If _localName_ is `href`, `referrerpolicy`, or `rel`, then consider speculative loads given _element_'s node document.
+set parser.[[root insertion target]] = fragment
+  Set the parser's root insertion target to _fragment_.
+if IsAnHTMLElementNamed(context, "template") is true then #append("in template", parser.[[stack of template insertion modes]])
+  If _context_ is a `template` element, then push *"in template"* onto the stack of template insertion modes so that it is the new current template insertion mode.
+perform SwitchTo(~attribute value (double-quoted) state~)
+  Switch to the attribute value (double-quoted) state.
+perform SwitchTo(~attribute value (single-quoted) state~)
+  Switch to the attribute value (single-quoted) state.
+perform ReconsumeIn(~attribute value (unquoted) state~)
+  Reconsume in the attribute value (unquoted) state.
+perform SwitchTo(~after attribute value (quoted) state~)
+  Switch to the after attribute value (quoted) state.
+if lastTemplate is not null and (lastTable is null or IsLowerOnTheStack(lastTemplate, lastTable) is true) then let adjustedInsertionLocation = InsideAfterTheLastChild(TemplateContentsOf(lastTemplate)); #goTo(3)
+  If there is a _lastTemplate_ and either there is no _lastTable_, or there is one, but _lastTemplate_ is lower (more recently added) than _lastTable_ in the stack of open elements, then let _adjustedInsertionLocation_ be inside _lastTemplate_'s template contents, after its last child (if any), and abort these steps.
+if adjustedInsertionLocation.[[parent]] is an Object with slot [[HTMLTemplateElement]] then set adjustedInsertionLocation = InsideAfterTheLastChild(TemplateContentsOf(adjustedInsertionLocation.[[parent]]))
+  If the _adjustedInsertionLocation_ is inside a `template` element, let it instead be inside the `template` element's template contents, after its last child (if any).
+let mode = StateOfAValue("shadowrootmode", AttributeOfToken(templateStartTag, "shadowrootmode"))
+  Let _mode_ be _templateStartTag_'s `shadowrootmode` attribute's value.
+if StateOfAValue("shadowrootslotassignment", AttributeOfToken(templateStartTag, "shadowrootslotassignment")) is "manual" then set slotAssignment = "manual"
+  If _templateStartTag_'s `shadowrootslotassignment` attribute is in the Manual state, then set _slotAssignment_ to *"manual"*.
+if AttributeOfToken(templateStartTag, "shadowrootclonable") is not null then let clonable = true else let clonable = false
+  Let _clonable_ be true if _templateStartTag_ has a `shadowrootclonable` attribute; otherwise false.
+if AttributeOfToken(templateStartTag, "shadowrootserializable") is not null then let serializable = true else let serializable = false
+  Let _serializable_ be true if _templateStartTag_ has a `shadowrootserializable` attribute; otherwise false.
+if AttributeOfToken(templateStartTag, "shadowrootdelegatesfocus") is not null then let delegatesFocus = true else let delegatesFocus = false
+  Let _delegatesFocus_ be true if _templateStartTag_ has a `shadowrootdelegatesfocus` attribute; otherwise false.
+if AttributeOfToken(templateStartTag, "shadowrootcustomelementregistry") is not null then let registry = null else let registry = declarativeShadowHostElement.[[node document]].[[custom element registry]]
+  Let _registry_ be null if _templateStartTag_ has a `shadowrootcustomelementregistry` attribute; otherwise _declarativeShadowHostElement_'s node document's custom element registry.
+if AttributeOfToken(templateStartTag, "shadowrootcustomelementregistry") is not null then set shadow.[[keep custom element registry null]] = true
+  If _templateStartTag_ has a `shadowrootcustomelementregistry` attribute, then set _shadow_'s keep custom element registry null to true.
+set node = TheElementAbove(node)
+  Let _node_ be the element immediately above _node_ in the stack of open elements, or if _node_ is no longer in the stack of open elements (e.g. because it got removed by this algorithm), the element that was immediately above _node_ in the stack of open elements before _node_ was removed.
+if innerLoopCounter > 3 and TheParser().[[list of active formatting elements]] contains node then set bookmark = TheBookmarkWithout(node, bookmark); #remove(node, TheParser().[[list of active formatting elements]])
+  If _innerLoopCounter_ is greater than 3 and _node_ is in the list of active formatting elements, then remove _node_ from the list of active formatting elements.
+if TheParser().[[list of active formatting elements]] does not contain node then perform RemoveAndRememberWhereItWas(node); continue
+  If _node_ is not in the list of active formatting elements, then remove _node_ from the stack of open elements and continue.
+if TheParser().[[token]].[[tag name]] is "script" and CurrentNode().[[namespace]] is "http://www.w3.org/2000/svg" then
+  If the token's tag name is *"script"*, and the new current node is in the SVG namespace:
+perform StopTheSpeculativeHTMLParser(parser)
+  Stop the speculative HTML parser for this HTML parser.
+perform PopAllNodesOff(parser)
+  Pop all the nodes off the stack of open elements.
+if TheCustomElementDefinitionIn(registry, localName, localName) is not null then return TheCustomElementDefinitionIn(registry, localName, localName)
+  If _registry_'s custom element definition set contains an item with name and local name both equal to _localName_, then return that item.
+if TheCustomElementDefinitionIn(registry, isValue, localName) is not null then return TheCustomElementDefinitionIn(registry, isValue, localName)
+  If _registry_'s custom element definition set contains an item with name equal to _isValue_ and local name equal to _localName_, then return that item.
+while not #isEmpty(reactions)
+  Repeat until _reactions_ is empty:
+if reaction is an upgrade reaction then
+  If _reaction_'s type is upgrade reaction:
+else if reaction is a callback reaction then
+  Otherwise, if _reaction_'s type is callback reaction:
+perform ! InvokeACallbackFunction(reaction.[[callback]], reaction.[[arguments]], "report", element)
+  Invoke _reaction_'s callback function with _reaction_'s arguments and *"report"*, and callback this value set to _element_.
+#append(upgrade reaction { [[definition]]: definition }, element.[[custom element reaction queue]])
+  Add a new upgrade reaction to _element_'s custom element reaction queue, with custom element definition _definition_.
+let callback = definition.[[lifecycle callbacks]][callbackName]
+  Let _callback_ be the value of the entry in _definition_'s lifecycle callbacks with key _callbackName_.
+let disconnectedCallback = definition.[[lifecycle callbacks]]["disconnectedCallback"]
+  Let _disconnectedCallback_ be the value of the entry in _definition_'s lifecycle callbacks with key *"disconnectedCallback"*.
+let connectedCallback = definition.[[lifecycle callbacks]]["connectedCallback"]
+  Let _connectedCallback_ be the value of the entry in _definition_'s lifecycle callbacks with key *"connectedCallback"*.
+#append(callback reaction { [[callback]]: callback, [[arguments]]: args }, element.[[custom element reaction queue]])
+  Add a new callback reaction to _element_'s custom element reaction queue, with callback function _callback_ and arguments _args_.
+if #isEmpty(reactionsStack.[[stack]]) then
+  If _reactionsStack_ is empty:
+if reactionsStack.[[processing the backup element queue]] is true then return ~unused~
+  If _reactionsStack_'s processing the backup element queue flag is set, then return.
+set reactionsStack.[[processing the backup element queue]] = true
+  Set _reactionsStack_'s processing the backup element queue flag.
+set reactionsStack.[[processing the backup element queue]] = false
+  Unset _reactionsStack_'s processing the backup element queue flag.
+else perform AddToSet(element, #last(reactionsStack.[[stack]]))
+  Otherwise, add _element_ to _element_'s relevant agent's current element queue.
+for each attribute in element.[[attribute list]] do perform EnqueueACustomElementCallbackReaction(element, "attributeChangedCallback", « attribute.[[local name]], null, attribute.[[value]], attribute.[[namespace]] »)
+  For each _attribute_ in _element_'s attribute list, in order, enqueue a custom element callback reaction with _element_, callback name *"attributeChangedCallback"*, and « _attribute_'s local name, null, _attribute_'s value, _attribute_'s namespace ».
+if IsConnected(element) is true then perform EnqueueACustomElementCallbackReaction(element, "connectedCallback", « »)
+  If _element_ is connected, then enqueue a custom element callback reaction with _element_, callback name *"connectedCallback"*, and « ».
+if IsDisabled(element) is true then perform EnqueueACustomElementCallbackReaction(element, "formDisabledCallback", « true »)
+  If _element_ is disabled, then enqueue a custom element callback reaction with _element_, callback name *"formDisabledCallback"*, and « true ».
+if document.[[parser]] is a HTML parser then
+  If _document_ is associated with an HTML parser:
+if name is one of ("applet", "bgsound", "blink", "isindex", "keygen", "multicol", "nextid", "spacer") then return TheInterface("HTMLUnknownElement")
+  If _name_ is `applet`, `bgsound`, `blink`, `isindex`, `keygen`, `multicol`, `nextid`, or `spacer`, then return `HTMLUnknownElement`.
+if name is one of ("acronym", "basefont", "big", "center", "nobr", "noembed", "noframes", "plaintext", "rb", "rtc", "strike", "tt") then return TheInterface("HTMLElement")
+  If _name_ is `acronym`, `basefont`, `big`, `center`, `nobr`, `noembed`, `noframes`, `plaintext`, `rb`, `rtc`, `strike`, or `tt`, then return `HTMLElement`.
+if name is one of ("listing", "xmp") then return TheInterface("HTMLPreElement")
+  If _name_ is `listing` or `xmp`, then return `HTMLPreElement`.
+else if TheInterfaceOfTheElementType(name) is not null then return TheInterfaceOfTheElementType(name)
+  Otherwise, if this specification defines an interface appropriate for the element type corresponding to the local name _name_, then return that interface.
+if TheInterfaceInOtherSpecifications(name) is not null then return TheInterfaceInOtherSpecifications(name)
+  If other applicable specifications define an appropriate interface for _name_, then return the interface they define.
+if IsAValidCustomElementName(name) is true then return TheInterface("HTMLElement")
+  If _name_ is a valid custom element name, then return `HTMLElement`.
+if element.[[form owner]] is not null and (IsAListedElement(element) is false or HasContentAttribute(element, "form") is false) and element.[[form owner]] is TheNearestAncestorForm(element) then return ~unused~
+  If all of the following are true: • _element_'s form owner is not null; • _element_ is not listed or its `form` content attribute is not present; and • _element_'s form owner is its nearest `form` element ancestor after the change to the ancestor chain, then return.
+if IsAListedElement(element) is true and HasContentAttribute(element, "form") is true and IsConnected(element) is true then
+  If _element_ is listed, has a `form` content attribute, and is connected:
+if IsAnHTMLElementNamed(TheFirstElementWithTheID(Root(element), AttributeWith(element, null, "form").[[value]]), "form") is true then perform AssociateWithAForm(element, TheFirstElementWithTheID(Root(element), AttributeWith(element, null, "form").[[value]]))
+  If the first element in _element_'s tree, in tree order, to have an ID that is identical to _element_'s `form` content attribute's value, is a `form` element, then associate the _element_ with that `form` element.
+else if TheNearestAncestorForm(element) is not null then perform AssociateWithAForm(element, TheNearestAncestorForm(element))
+  Otherwise, if _element_ has an ancestor `form` element, then associate _element_ with the nearest such ancestor `form` element.
+perform StringReplaceAll(TheDefaultValueOfAnOutput(element), element)
+  String replace all with this element's default value within this element.
+set element.[[default value override]] = null
+  Set this element's default value override to null.
+if element.[[default value override]] is not null then return element.[[default value override]]
+  If this element's default value override is non-null, then return it.
+return DescendantTextContent(element)
+  Return this element's descendant text content.
+if HasContentAttribute(optionElement, "selected") is true then set optionElement.[[selectedness]] = true else set optionElement.[[selectedness]] = false
+  If _optionElement_ has a `selected` attribute, then set _optionElement_'s selectedness to true; otherwise set it to false.
+set optionElement.[[dirtiness]] = false
+  Set _optionElement_'s dirtiness to false.
+let node = FirstChild(select)
+  Let _node_ be the first child of _select_ in tree order.
+if HasContentAttribute(option, "disabled") is true then return true
+  If _option_'s `disabled` attribute is present, then return true.
+for each ancestor in TheAncestorsFromTheNearestOn(option)
+  For each _ancestor_ of _option_'s ancestors in reverse tree order:
+if IsAnHTMLElementNamed(ancestor, "optgroup") is true then return HasContentAttribute(ancestor, "disabled")
+  If _ancestor_ is an `optgroup` element, then return true if _ancestor_'s `disabled` attribute is present; otherwise false.
+if HasContentAttribute(element, "multiple") is false and DisplaySize(element) is 1 and #isEmpty(TheSelectedOptions(element)) then perform SelectTheFirstOptionThatIsNotDisabled(element); return ~unused~
+  If _element_'s `multiple` attribute is absent, and _element_'s display size is 1, and no `option` elements in the _element_'s list of options have their selectedness set to true, then set the selectedness of the first `option` element in the list of options in tree order that is not disabled, if any, to true, and return.
+if HasContentAttribute(element, "multiple") is false and #listLength(TheSelectedOptions(element)) >= 2 then perform KeepOnlyTheLastSelectedOption(element)
+  If _element_'s `multiple` attribute is absent, and two or more `option` elements in _element_'s list of options have their selectedness set to true, then set the selectedness of all but the last `option` element with its selectedness set to true in the list of options in tree order to false.
+for each ancestor in TheAncestorsFromTheNearestOn(element)
+  For each _ancestor_ of _element_'s ancestors, in reverse tree order:
+let select = TheNearestAncestorSelect(option)
+  Let _select_ be _option_'s `option` element nearest ancestor `select`.
+if select is not null and option.[[selectedness]] is true and GetASelectsEnabledSelectedcontent(select) is not null then perform ? CloneAnOptionIntoASelectedcontent(option, GetASelectsEnabledSelectedcontent(select))
+  If all of the following conditions are true: • _select_ is not null; • _option_'s selectedness is true; and • _select_'s enabled `selectedcontent` is not null, then run clone an `option` into a `selectedcontent` given _option_ and _select_'s enabled `selectedcontent`.
+if HasContentAttribute(select, "multiple") is true then return null
+  If _select_ has the `multiple` attribute, then return null.
+let selectedcontent = TheFirstSelectedcontentIn(select); if selectedcontent is null then return null
+  Let _selectedcontent_ be the first `selectedcontent` element descendant of _select_ in tree order if any such element exists; otherwise return null.
+let childClone = ? CloneANode(child, option.[[node document]], true)
+  Let _childClone_ be the result of running clone given _child_ with subtree set to true.
+if insertedNode is an Object with slot [[HTMLElement]] then perform HTMLElementInsertionSteps(insertedNode)
+  If _insertedNode_ is an element whose namespace is the HTML namespace, and this standard defines HTML element insertion steps for _insertedNode_'s local name, then run the corresponding HTML element insertion steps given _insertedNode_.
+for each element in InclusiveDescendants(insertedNode) satisfying (IsAFormAssociatedElement(element) is true)
+  If _insertedNode_ is a form-associated element or the ancestor of a form-associated element:
+if element.[[parser inserted flag]] is true then return ~unused~
+  If the form-associated element's parser inserted flag is set, then return.
+perform ResetTheFormOwner(element)
+  Reset the form owner of the form-associated element.
+if insertedNode is an Object with slot [[Element]] and IsOnAStackOfOpenElements(insertedNode) is false then perform ProcessInternalResourceLinks(insertedNode.[[node document]])
+  If _insertedNode_ is an `Element` that is not on the stack of open elements of an HTML parser, then process internal resource links given _insertedNode_'s node document.
+if insertedNode is an Object with slot [[HTMLElement]] then perform HTMLElementPostConnectionSteps(insertedNode)
+  If _insertedNode_ is an element whose namespace is the HTML namespace, and this standard defines HTML element post-connection steps for _insertedNode_'s local name, then run the corresponding HTML element post-connection steps given _insertedNode_.
+if IsTheFocusedAreaOf(document, removedNode) is true then perform MoveTheFocusToTheViewport(document)
+  If _document_'s focused area is _removedNode_, then set _document_'s focused area to _document_'s viewport, and set _document_'s relevant global object's navigation API's focus changed during ongoing navigation to false.
+if removedNode is an Object with slot [[HTMLElement]] then perform HTMLElementRemovingSteps(removedNode, isSubtreeRoot, oldAncestor)
+  If _removedNode_ is an element whose namespace is the HTML namespace, and this standard defines HTML element removing steps for _removedNode_'s local name, then run the corresponding HTML element removing steps given _removedNode_, _isSubtreeRoot_, and _oldAncestor_.
+if IsAFormAssociatedElement(removedNode) is true and removedNode.[[form owner]] is not null and Root(removedNode) is not Root(removedNode.[[form owner]]) then perform ResetTheFormOwner(removedNode)
+  If _removedNode_ is a form-associated element with a non-null form owner and _removedNode_ and its form owner are no longer in the same tree, then reset the form owner of _removedNode_.
+if IsInNoPopoverState(removedNode) is false then perform HideAPopover(removedNode, false, false, false, null)
+  If _removedNode_'s `popover` attribute is not in the No Popover state, then run the hide popover algorithm given _removedNode_, false, false, false, and null.
+if movedNode is an Object with slot [[HTMLElement]] then perform HTMLElementMovingSteps(movedNode, isSubtreeRoot, oldAncestor)
+  If _movedNode_ is an element whose namespace is the HTML namespace, and this standard defines HTML element moving steps for _movedNode_'s local name, then run the corresponding HTML element moving steps given _movedNode_, _isSubtreeRoot_, and _oldAncestor_.
+if IsAFormAssociatedElement(movedNode) is true and movedNode.[[form owner]] is not null and Root(movedNode) is not Root(movedNode.[[form owner]]) then perform ResetTheFormOwner(movedNode)
+  If _movedNode_ is a form-associated element with a non-null form owner and _movedNode_ and its form owner are no longer in the same tree, then reset the form owner of _movedNode_.
+if parent is an Object with slot [[HTMLMediaElement]] and HasContentAttribute(parent, "src") is false and NetworkStateOf(parent) is 0 then perform ResourceSelectionAlgorithm(parent)
+  If _parent_ is a media element that has no `src` attribute and whose `networkState` has the value `NETWORK_EMPTY`, then invoke that media element's resource selection algorithm.
+if IsAnHTMLElementNamed(child, "img") is true then perform CountAsARelevantMutation(child)
+  If _child_ is an `img` element, then count this as a relevant mutation for _child_.
+if IsAnHTMLElementNamed(insertedNode.[[parent]], "picture") is true then perform CountAsARelevantMutation(insertedNode)
+  If _insertedNode_'s parent is a `picture` element, then, count this as a relevant mutation for _insertedNode_.
+if isSubtreeRoot is true and IsAnHTMLElementNamed(oldAncestor, "picture") is true then perform CountAsARelevantMutation(removedNode)
+  If _isSubtreeRoot_ is true and _oldAncestor_ is a `picture` element, then count this as a relevant mutation for _removedNode_.
+if HasContentAttribute(element, "open") is false then return ~unused~
+  If _element_ does not have an `open` attribute, then return.
+if AttributeValue(element, "name") is one of (null, "") then return ~unused~
+  If _element_ does not have a `name` attribute, or its `name` attribute is the empty string, then return.
+let groupMembers = TheOthersOfTheDetailsNameGroup(element)
+  Let _groupMembers_ be a list of elements, containing all elements in _element_'s details name group except for _element_, in tree order.
+for each otherElement in groupMembers
+  For each element _otherElement_ of _groupMembers_:
+if HasContentAttribute(otherElement, "open") is true then
+  If the `open` attribute is set on _otherElement_:
+perform RemoveAnAttributeByName("open", element)
+  Remove the `open` attribute on _element_.
+if HasContentAttribute(insertedNode, "open") is true and IsConnected(insertedNode) is true then perform DialogSetupSteps(insertedNode)
+  If _insertedNode_ has an `open` attribute and is connected, then run the dialog setup steps given _insertedNode_.
+if HasContentAttribute(removedNode, "open") is true then perform DialogCleanupSteps(removedNode)
+  If _removedNode_ has an `open` attribute, then run the dialog cleanup steps given _removedNode_.
+if IsInTheTopLayer(removedNode) is true then perform RemoveAnElementFromTheTopLayerImmediately(removedNode)
+  If _removedNode_'s node document's top layer contains _removedNode_, then remove an element from the top layer immediately given _removedNode_.
+if IsInADocumentTree(insertedNode) is false then return ~unused~
+  If _insertedNode_ is not in a document tree, then return.
+if Root(insertedNode).[[browsing context]] is null then return ~unused~
+  If _insertedNode_'s root's browsing context is null, then return.
+perform CreateANewChildNavigable(insertedNode)
+  Create a new child navigable for _insertedNode_.
+perform ProcessTheFrameAttributes(insertedNode, true)
+  Process the `frame` attributes for _insertedNode_, with initialInsertion set to true.
+if HasContentAttribute(insertedNode, "sandbox") is true then perform ParseASandboxingDirective(AttributeValue(insertedNode, "sandbox"), insertedNode.[[iframe sandboxing flag set]])
+  If _insertedNode_ has a `sandbox` attribute, then parse the sandboxing directive given the attribute's value and _insertedNode_'s `iframe` sandboxing flag set.
+perform ProcessTheIframeAttributes(insertedNode, true)
+  Process the `iframe` attributes for _insertedNode_, with initialInsertion set to true.
+let newSelect = TheNearestAncestorSelect(option)
+  Let _newSelect_ be _option_'s `option` element nearest ancestor `select`.
+for each ancestor in TheAncestorsFromTheNearestOn(selectedcontent)
+  For each _ancestor_ of _selectedcontent_'s ancestors, in reverse tree order:
+if nearestSelectAncestor is null then set nearestSelectAncestor = ancestor; continue
+  If _nearestSelectAncestor_ is null, then set _nearestSelectAncestor_ to _select_ and continue.
+if IsAnHTMLElementNamedOneOf(ancestor, « "option", "selectedcontent" ») is true then set selectedcontent.[[disabled]] = true; break
+  If _ancestor_ is an `option` element or a `selectedcontent` element, then set _selectedcontent_'s disabled to true and break.
+if selectedcontent.[[disabled]] is true or nearestSelectAncestor is null or HasContentAttribute(nearestSelectAncestor, "multiple") is true then return ~unused~
+  If _selectedcontent_'s disabled is true, _nearestSelectAncestor_ is null, or _nearestSelectAncestor_ has the `multiple` attribute, then return.
+for each ancestor in TheAncestorsFromTheNearestOn(removedNode)
+  For each _ancestor_ of _removedNode_'s ancestors, in reverse tree order:
+for each ancestor in InclusiveAncestors(oldAncestor)
+  For each _ancestor_ of _oldAncestor_'s inclusive ancestors, in reverse tree order:
+let option = FirstOrNull(TheSelectedOptions(select))
+  Let _option_ be the first `option` in _select_'s list of options whose selectedness is true, if any such `option` exists, otherwise null.
+for each descendant in Descendants(select) satisfying (IsAnHTMLElementNamed(descendant, "selectedcontent") is true)
+  For each _descendant_ of _select_'s descendants in tree order that is a `selectedcontent` element:
+perform InnerConsiderSpeculativeLoadsSteps(document)
+  Run the inner consider speculative loads steps for _document_.
+set document.[[completely loaded time]] = UnsafeSharedCurrentTime()
+  Set _document_'s completely loaded time to the current time.
+perform PerformAutomaticTextTrackSelection(element, « "subtitles", "captions" »)
+  Perform automatic text track selection for `subtitles` and `captions`.
+perform PerformAutomaticTextTrackSelection(element, « "descriptions" »)
+  Perform automatic text track selection for `descriptions`.
+for each textTrack in element.[[list of text tracks]] do if textTrack.[[text track kind]] is one of ("chapters", "metadata") and HasATrackElementWithTheDefaultAttribute(textTrack) is true and textTrack.[[text track mode]] is ~disabled~ then set textTrack.[[text track mode]] = ~hidden~
+  If there are any text tracks in the media element's list of text tracks whose text track kind is `chapters` or `metadata` that correspond to `track` elements with a `default` attribute set whose text track mode is set to disabled, then set the text track mode of all such tracks to hidden.
+set element.[[did-perform-automatic-track-selection]] = true
+  Set the element's did-perform-automatic-track-selection flag to true.
+let candidates = all textTrack in element.[[list of text tracks]] satisfying (kinds contains textTrack.[[text track kind]])
+  Let _candidates_ be a list consisting of the text tracks in the media element's list of text tracks whose text track kind is one of the kinds that were passed to the algorithm, if any, in the order given in the list of text tracks.
+if some textTrack in candidates satisfies (textTrack.[[text track mode]] is ~showing~) then return ~unused~
+  If any of the text tracks in _candidates_ have a text track mode set to showing, return.
+let compliantString = ? GetTrustedTypeCompliantString("TrustedHTML", thisObject.[[Realm]].[[GlobalObject]], string, "DOMParser parseFromString", "script")
+  Let _compliantString_ be the result of invoking the get trusted type compliant string algorithm with `TrustedHTML`, this's relevant global object, _string_, *"DOMParser parseFromString"*, and *"script"*.
+let document = NewDocumentWith(type, thisObject.[[Realm]].[[GlobalObject]].[[associated Document]].[[URL]])
+  Let _document_ be a new `Document`, whose content type is _type_ and URL is this's relevant global object's associated `Document`'s URL.
+let parser = NewXMLParser(document)
+  Create an XML parser _parser_, associated with _document_, and with XML scripting support disabled.
+let isWellFormed = ParseXML(parser, compliantString)
+  Parse _compliantString_ using _parser_.
+if isWellFormed is false then
+  If the previous step resulted in an XML well-formedness or XML namespace well-formedness error:
+assert #isEmpty(document.[[children]])
+  Assert: _document_ has no child nodes.
+perform DescribeTheParsingError(root, parser)
+  Optionally, add attributes or children to _root_ to describe the nature of the parsing error.
+let parser = NewHTMLParser(document, null, document.[[allow declarative shadow roots]])
+  Let _parser_ be a new HTML parser whose allow declarative shadow roots is _document_'s allow declarative shadow roots, associated with _document_.
+set parser.[[at the end]] = true; perform RunTheParser(parser)
+  Start _parser_ and let it run until it has consumed all the characters just inserted into the input stream.
+if IsAnXMLDocument(target.[[node document]]) is true then return ? XMLFragmentParsingAlgorithm(target, markup)
+  If _target_'s node document is an XML document, then return the result of invoking the XML fragment parsing algorithm given _target_ and _markup_.
+let compliantString = ? GetTrustedTypeCompliantString("TrustedHTML", thisObject.[[Realm]].[[GlobalObject]], givenValue, "Element innerHTML", "script")
+  Let _compliantString_ be the result of invoking the get trusted type compliant string algorithm with `TrustedHTML`, this's relevant global object, the given value, *"Element innerHTML"*, and *"script"*.
+if IsAnHTMLElementNamed(target, "template") is true then set target = TemplateContentsOf(target)
+  If _target_ is a `template` element, then set _target_ to the `template` element's template contents (a `DocumentFragment`).
+let compliantString = ? GetTrustedTypeCompliantString("TrustedHTML", thisObject.[[Realm]].[[GlobalObject]], givenValue, "ShadowRoot innerHTML", "script")
+  Let _compliantString_ be the result of invoking the get trusted type compliant string algorithm with `TrustedHTML`, this's relevant global object, the given value, *"ShadowRoot innerHTML"*, and *"script"*.
+let input = string
+  Let _input_ be the string being parsed.
+if CodePointAtPosition(position) is <U+002D HYPHEN-MINUS> then
+  If the character indicated by _position_ (the first character) is a U+002D HYPHEN-MINUS character (-):
+else if CodePointAtPosition(position) is <U+002B PLUS SIGN> then
+  Otherwise, if the character indicated by _position_ (the first character) is a U+002B PLUS SIGN character (+):
+if sign is "positive" then return value else return 0 - value
+  If _sign_ is *"positive"*, return _value_, otherwise return the result of subtracting _value_ from zero.
+let value = RulesForParsingIntegers(input)
+  Let _value_ be the result of parsing _input_ using the rules for parsing integers.
+if value < 0 then return ~error~
+  If _value_ is less than zero, return an error.
+if IsAnIframeSrcdocDocument(document) is true then
+  If _document_ is an `iframe` `srcdoc` document:
+if TheFirstBaseElementWithAnHref(document) is null then return FallbackBaseURL(document)
+  If _document_ has no descendant `base` element that has an `href` attribute, then return _document_'s fallback base URL.
+else return TheFirstBaseElementWithAnHref(document).[[frozen base URL]]
+  Otherwise, return the frozen base URL of the first `base` element in _document_ that has an `href` attribute, in tree order.
+if environment is an Object with slot [[Document]] then set encoding = environment.[[encoding]]
+  If _environment_ is a `Document` object, then set _encoding_ to _environment_'s character encoding.
+else if GlobalObjectOf(environment) is an Object with slot [[Window]] then set encoding = GlobalObjectOf(environment).[[associated Document]].[[encoding]]
+  Otherwise, if _environment_'s relevant global object is a `Window` object, set _encoding_ to _environment_'s relevant global object's associated `Document`'s character encoding.
+if urlRecord is ~failure~ or urlRecord.[[scheme]] is one of ("data", "javascript") or IsBaseAllowedForDocument(urlRecord, document) is "Blocked" then set element.[[frozen base URL]] = FallbackBaseURL(document); return ~unused~
+  If any of the following are true: • _urlRecord_ is failure; • _urlRecord_'s scheme is *"data"* or *"javascript"*; or • running Is base allowed for Document? on _urlRecord_ and _document_ returns *"Blocked"*, then set _element_'s frozen base URL to _document_'s fallback base URL and return.
+for each descendant in ShadowIncludingDescendants(document)
+  For each _descendant_ of _document_'s shadow-including descendants:
+let oldResult = descendant.[[result]]
+  Let _oldResult_ be _element_'s result.
+let newResult = CreateASpeculationRulesParseResult(ChildTextContent(descendant), descendant.[[node document]])
+  Let _newResult_ be the result of creating a speculation rules parse result given _element_'s child text content and _element_'s node document.
+perform UpdateSpeculationRules(descendant.[[Realm]].[[GlobalObject]], oldResult, newResult)
+  Update speculation rules given _element_'s relevant global object, _oldResult_, and _newResult_.
+set element.[[url]] = null
+  Set this element's url to null.
+if HasContentAttribute(element, "href") is false then return ~unused~
+  If this element's `href` content attribute is absent, then return.
+let url = EncodingParseAURL(AttributeValue(element, "href"), element.[[node document]])
+  Let _url_ be the result of encoding-parsing a URL given this element's `href` content attribute's value, relative to this element's node document.
+if url is not ~failure~ then set element.[[url]] = url
+  If _url_ is not failure, then set this element's url to _url_.
+let element = styleElement
+  Let _element_ be the `style` element.
+if element.[[associated CSS style sheet]] is not null then perform RemoveACSSStyleSheet(element.[[associated CSS style sheet]])
+  If _element_ has an associated CSS style sheet, remove the CSS style sheet in question.
+if AttributeValue(element, "type") is not one of (null, "") and IsAnASCIICaseInsensitiveMatch(AttributeValue(element, "type"), "text/css") is false then return ~unused~
+  If _element_'s `type` attribute is present and its value is neither the empty string nor an ASCII case-insensitive match for *"text/css"*, then return.
+if ShouldElementsInlineBehaviorBeBlocked(element, "style", ChildTextContent(element)) is "Blocked" then return ~unused~
+  If the Should element's inline behavior be blocked by Content Security Policy? algorithm returns *"Blocked"* when executed upon the `style` element, *"style"*, and the `style` element's child text content, then return.
+if ContributesAScriptBlockingStyleSheet(element) is true then perform AddToSet(element, element.[[node document]].[[script-blocking style sheet set]])
+  If _element_ contributes a script-blocking style sheet, append _element_ to its node document's script-blocking style sheet set.
+if MatchesTheEnvironment(AttributeValue(element, "media")) is true and IsPotentiallyRenderBlocking(element) is true then perform BlockRendering(element)
+  If _element_'s `media` attribute's value matches the environment and _element_ is potentially render-blocking, then block rendering on _element_.
+let containerDocument = ContainerDocumentOfANavigable(NodeNavigable(document))
+  Let _containerDocument_ be _document_'s node navigable's container document.
+if insertedNode.[[parser document]] is not null then return ~unused~
+  If _insertedNode_ is parser-inserted, then return.
+perform PrepareTheScriptElement(insertedNode)
+  Prepare the script element given _insertedNode_.
+perform UnregisterSpeculationRules(removedNode.[[Realm]].[[GlobalObject]], removedNode.[[result]])
+  Unregister speculation rules given _removedNode_'s relevant global object and _removedNode_'s result.
+if IsAJavaScriptMIMETypeEssenceMatch(typeString) is true then set el.[[type]] = "classic"
+  If _theScriptBlock'sTypeString_ is a JavaScript MIME type essence match, then set _el_'s type to *"classic"*.
+else if IsAnASCIICaseInsensitiveMatch(typeString, "module") is true then set el.[[type]] = "module"
+  Otherwise, if _theScriptBlock'sTypeString_ is an ASCII case-insensitive match for the string *"module"*, then set _el_'s type to *"module"*.
+else if IsAnASCIICaseInsensitiveMatch(typeString, "importmap") is true then set el.[[type]] = "importmap"
+  Otherwise, if _theScriptBlock'sTypeString_ is an ASCII case-insensitive match for the string *"importmap"*, then set _el_'s type to *"importmap"*.
+else if IsAnASCIICaseInsensitiveMatch(typeString, "speculationrules") is true then set el.[[type]] = "speculationrules"
+  Otherwise, if _theScriptBlock'sTypeString_ is an ASCII case-insensitive match for the string *"speculationrules"*, then set _el_'s type to *"speculationrules"*.
+if parserDocument is not null then set el.[[parser document]] = parserDocument; set el.[[force async]] = false
+  If _parserDocument_ is non-null, then set _el_'s parser document back to _parserDocument_ and set _el_'s force async to false.
+set el.[[preparation-time document]] = el.[[node document]]
+  Set _el_'s preparation-time document to its node document.
+if IsScriptingDisabledFor(el) is true then return ~unused~
+  If scripting is disabled for _el_, then return.
+if HasContentAttribute(el, "nomodule") is true and el.[[type]] is "classic" then return ~unused~
+  If _el_ has a `nomodule` content attribute and its type is *"classic"*, then return.
+if el.[[type]] is "speculationrules" then let cspType = "script speculationrules" else let cspType = "script"
+  Let _cspType_ be *"script speculationrules"* if _el_'s type is *"speculationrules"*; otherwise, *"script"*.
+if HasContentAttribute(el, "src") is false and ShouldElementsInlineBehaviorBeBlocked(el, cspType, sourceText) is "Blocked" then return ~unused~
+  If _el_ does not have a `src` content attribute, and the Should element's inline behavior be blocked by Content Security Policy? algorithm returns *"Blocked"* when given _el_, _cspType_, and _sourceText_, then return.
+if HasContentAttribute(el, "event") is true and HasContentAttribute(el, "for") is true and el.[[type]] is "classic" then
+  If _el_ has an `event` attribute and a `for` attribute, and _el_'s type is *"classic"*:
+set event = StripLeadingAndTrailingASCIIWhitespace(event); set for = StripLeadingAndTrailingASCIIWhitespace(for)
+  Strip leading and trailing ASCII whitespace from _event_ and _for_.
+if IsAnASCIICaseInsensitiveMatch(event, "onload") is false and IsAnASCIICaseInsensitiveMatch(event, "onload()") is false then return ~unused~
+  If _event_ is not an ASCII case-insensitive match for either the string *"onload"* or the string *"onload()"*, then return.
+let classicScriptCORSSetting = StateOfTheAttribute(el, "crossorigin")
+  Let _classicScriptCORSSetting_ be the current state of _el_'s `crossorigin` content attribute.
+let moduleScriptCredentialsMode = CORSSettingsAttributeCredentialsMode(StateOfTheAttribute(el, "crossorigin"))
+  Let _moduleScriptCredentialsMode_ be the CORS settings attribute credentials mode for _el_'s `crossorigin` content attribute.
+let cryptographicNonce = el.[[CryptographicNonce]]
+  Let _cryptographicNonce_ be _el_'s [[CryptographicNonce]] internal slot's value.
+let referrerPolicy = StateOfTheAttribute(el, "referrerpolicy")
+  Let _referrerPolicy_ be the current state of _el_'s `referrerpolicy` content attribute.
+let fetchPriority = StateOfTheAttribute(el, "fetchpriority")
+  Let _fetchPriority_ be the current state of _el_'s `fetchpriority` content attribute.
+if el.[[parser document]] is not null then let parserMetadata = "parser-inserted" else let parserMetadata = "not-parser-inserted"
+  Let _parserMetadata_ be *"parser-inserted"* if _el_ is parser-inserted, and *"not-parser-inserted"* otherwise.
+let options = new script fetch options { [[cryptographic nonce]]: cryptographicNonce, [[integrity metadata]]: integrityMetadata, [[parser metadata]]: parserMetadata, [[credentials mode]]: moduleScriptCredentialsMode, [[referrer policy]]: referrerPolicy, [[fetch priority]]: fetchPriority }
+  Let _options_ be a script fetch options whose cryptographic nonce is _cryptographicNonce_, integrity metadata is _integrityMetadata_, parser metadata is _parserMetadata_, credentials mode is _moduleScriptCredentialsMode_, referrer policy is _referrerPolicy_, and fetch priority is _fetchPriority_.
+if IsRenderBlocking(el) is true then set options.[[render-blocking]] = true
+  If _el_ is currently render-blocking, then set _options_'s render-blocking to true.
+perform FetchAClassicScript(url, settingsObject, options, classicScriptCORSSetting, encoding, onComplete)
+  Fetch a classic script given _url_, _settingsObject_, _options_, _classicScriptCORSSetting_, _encoding_, and _onComplete_.
+let script = CreateAClassicScript(sourceText, settingsObject, baseURL, options)
+  Let _script_ be the result of creating a classic script using _sourceText_, _settingsObject_, _baseURL_, and _options_.
+perform FetchAnInlineModuleScriptGraph(sourceText, baseURL, settingsObject, options, closure(result))
+  Fetch an inline module script graph, given _sourceText_, _baseURL_, _settingsObject_, _options_, and with the following steps given _result_:
+set el.[[steps to run when the result is ready]] = closure()
+  Set _el_'s steps to run when the result is ready to the following:
+perform ExecuteTheScriptElement(el)
+  Execute the script element _el_.
+else if el.[[parser document]] is null then
+  Otherwise, if _el_ is not parser-inserted:
+perform ExecuteTheScriptElement(scripts[0])
+  Execute the script element _scripts_[0].
+if el.[[type]] is "classic" and el.[[parser document]] is not null and HasAStyleSheetThatIsBlockingScripts(el.[[parser document]]) is true and IsAnXMLParserOrNotNestedMoreThanOnce(el.[[parser document]].[[parser]]) is true then
+  If all of the following are true: • _el_'s type is *"classic"*; • _el_ is parser-inserted; • _el_'s parser document has a style sheet that is blocking scripts; and • either the parser that created _el_ is an XML parser, or it's an HTML parser whose script nesting level is not greater than one, then:
+else perform ExecuteTheScriptElement(el)
+  Otherwise, immediately execute the script element _el_, even if other scripts are already executing.
+let oldCurrentScript = document.[[currentScript]]
+  Let _oldCurrentScript_ be the value to which _document_'s `currentScript` object was most recently set.
+perform RunAClassicScript(el.[[result]])
+  Run the classic script given by _el_'s result.
+perform RunAModuleScript(el.[[result]])
+  Run the module script given by _el_'s result.
+if el.[[from an external file]] is true or el.[[type]] is "module" then set document.[[ignore-destructive-writes counter]] = document.[[ignore-destructive-writes counter]] - 1
+  Decrement the ignore-destructive-writes counter of _document_, if it was incremented in the earlier step.
+let document = AppropriateTemplateContentsOwnerDocument(element.[[node document]])
+  Let _document_ be the `template` element's node document's appropriate template contents owner document.
+let fragment = CreateADocumentFragment(document); set fragment.[[host]] = element
+  Create a `DocumentFragment` object whose node document is _document_ and host is the `template` element.
+set element.[[template contents]] = fragment
+  Set the `template` element's template contents to the newly created `DocumentFragment` object.
+if document.[[is an inert template document]] is false then
+  If _document_ is not a `Document` created by this algorithm:
+if document.[[associated inert template document]] is null then
+  If _document_ does not yet have an associated inert template document:
+if IsAnHTMLDocument(document) is true then set newDocument.[[type]] = "html"
+  If _document_ is an HTML document, then mark _newDocument_ as an HTML document also.
+let document = AppropriateTemplateContentsOwnerDocument(node.[[node document]])
+  Let _document_ be _node_'s node document's appropriate template contents owner document.
+perform Adopt(TemplateContentsOf(node), document)
+  Adopt _node_'s template contents (a `DocumentFragment` object) into _document_.
+assert TemplateContentsOf(thisObject) is not an Object with slot [[ShadowRoot]]
+  Assert: this's template contents is not a `ShadowRoot` node.
+return TemplateContentsOf(thisObject)
+  Return this's template contents.
+for each child in TemplateContentsOf(node).[[children]]
+  For each _child_ of _node_'s template contents's children, in tree order:
+perform ? CloneANode(child, TemplateContentsOf(copy).[[node document]], true, TemplateContentsOf(copy))
+  Clone a node given _child_ with document set to _copy_'s template contents's node document, subtree set to true, and parent set to _copy_'s template contents.
+set TheParser().[[return state]] = ~attribute value (double-quoted) state~
+  Set the _returnState_ to the attribute value (double-quoted) state.
+set TheParser().[[return state]] = ~attribute value (single-quoted) state~
+  Set the _returnState_ to the attribute value (single-quoted) state.
+set TheParser().[[return state]] = ~attribute value (unquoted) state~
+  Set the _returnState_ to the attribute value (unquoted) state.
+perform EmitAToken(TheParser().[[current DOCTYPE token]])
+  Emit the current token.
+set TheParser().[[current DOCTYPE token]].[[name]] = AppendTo("", CodePointLowercase(TheParser().[[current input character]]))
+  Set the token's name to the lowercase version of the current input character (add 0x0020 to the character's code point).
+set TheParser().[[current DOCTYPE token]].[[name]] = AppendTo("", <U+FFFD REPLACEMENT CHARACTER>)
+  Set the token's name to a U+FFFD REPLACEMENT CHARACTER character.
+set TheParser().[[current DOCTYPE token]].[[name]] = AppendTo("", TheParser().[[current input character]])
+  Set the token's name to the current input character.
+let queue = PopTheElementQueue(RelevantAgent(document))
+  Let _queue_ be the result of popping from _document_'s relevant agent's custom element reactions stack.
+if HasAnElementOnTheStack(« "template" ») is true then return ~unused~
+  If there is a `template` element on the stack of open elements, then ignore the token.
+if HasAnElementInScope(« "body" ») is false then perform HTMLParseError(); return ~unused~
+  If the stack of open elements does not have a `body` element in scope, this is a parse error; ignore the token.
+if some character in TheParser().[[pending table character tokens]] satisfies (IsASCIIWhitespace(character) is false) then perform HTMLParseError(); perform ReprocessTheCharactersWithFosterParenting(TheParser().[[pending table character tokens]])
+  If any of the tokens in the _pendingTableCharacterTokens_ list are character tokens that are not ASCII whitespace, then this is a parse error: reprocess the character tokens in the _pendingTableCharacterTokens_ list using the rules given in the *"anything else"* entry in the *"in table"* insertion mode.
+else perform InsertACharacter(ConcatenationOf(TheParser().[[pending table character tokens]]))
+  Otherwise, insert the characters given by the _pendingTableCharacterTokens_ list.
+perform InsertACharacter(AppendTo("", <U+FFFD REPLACEMENT CHARACTER>))
+  Insert a U+FFFD REPLACEMENT CHARACTER character.
+perform ? UpgradeAnElement(reaction.[[definition]], element)
+  Upgrade _element_ using _reaction_'s custom element definition.
+if #threw(e) then perform ReportAnException(e, reaction.[[definition]].[[constructor]].[[Callback]].[[Realm]].[[GlobalObject]])
+  If this throws an exception, catch it, and report it for _reaction_'s custom element definition's constructor's corresponding JavaScript object's associated realm's global object.
+if element.[[form owner]] is not null then perform EnqueueACustomElementCallbackReaction(element, "formAssociatedCallback", « element.[[form owner]] »)
+  If _element_ is associated with a `form` element, then enqueue a custom element callback reaction with _element_, callback name *"formAssociatedCallback"*, and « the associated `form` ».
+if IsAnHTMLElementNamedOneOf(node, « "select", "hr", "option", "datalist" ») is true or IsAnHTMLElementNamed(node, "optgroup") is true and HasAnOptgroupInBetween(node, select) is true then set node = NextDescendant(node, select, false) else set node = NextDescendant(node, select, true)
+  If any of the following conditions are true: • _node_ is a `select` element; • _node_ is an `hr` element; • _node_ is an `option` element; • _node_ is a `datalist` element; • _node_ is an `optgroup` element and _node_ has an ancestor `optgroup` in between itself and _select_, then set _node_ to the next descendant of _select_ in tree order, excluding _node_'s descendants, if any such node exists; otherwise null. Otherwise, set _node_ to the next descendant of _select_ in tree order, if any such node exists; otherwise null.
+perform PlaceIntoTheInputStream(parser, html)
+  Place _html_ into the input stream for _parser_. The encoding confidence is irrelevant.
+perform AdvanceThePosition(position, 1)
+  Advance _position_ to the next character. (The *"+"* is ignored, but it is not conforming.)
+let urlRecord = URLParser(AttributeValue(element, "href"), FallbackBaseURL(document), document.[[encoding]])
+  Let _urlRecord_ be the result of parsing the value of _element_'s `href` content attribute with _document_'s fallback base URL, and _document_'s character encoding. (Thus, the `base` element isn't affected by itself.)
+if AttributeValue(el, "type") is "" or AttributeValue(el, "type") is null and AttributeValue(el, "language") is one of (null, "") then let typeString = "text/javascript"
+  If any of the following are true: • _el_ has a `type` attribute whose value is the empty string; • _el_ has no `type` attribute but it has a `language` attribute and that attribute's value is the empty string; or • _el_ has neither a `type` attribute nor a `language` attribute, then let _theScriptBlock'sTypeString_ for this `script` element be *"text/javascript"*.
+else if AttributeValue(el, "type") is not null then let typeString = StripLeadingAndTrailingASCIIWhitespace(AttributeValue(el, "type"))
+  Otherwise, if _el_ has a `type` attribute, then let _theScriptBlock'sTypeString_ be the value of that attribute with leading and trailing ASCII whitespace stripped.
+else let typeString = ConcatenationOf(« "text/", AttributeValue(el, "language") »)
+  Otherwise, _el_ has a non-empty `language` attribute; let _theScriptBlock'sTypeString_ be the concatenation of *"text/"* and the value of _el_'s `language` attribute.
+let encoding = ~failure~; if HasContentAttribute(el, "charset") is true then set encoding = GetAnEncoding(AttributeValue(el, "charset"))
+  If _el_ has a `charset` attribute, then let _encoding_ be the result of getting an encoding from the value of the `charset` attribute.
+if encoding is ~failure~ then set encoding = el.[[node document]].[[encoding]]
+  If _el_ does not have a `charset` attribute, or if getting an encoding failed, then let _encoding_ be _el_'s node document's the encoding.
+if AttributeValue(el, "integrity") is not null then let integrityMetadata = AttributeValue(el, "integrity") else let integrityMetadata = ""
+  If _el_ has an `integrity` attribute, then let _integrityMetadata_ be that attribute's value. Otherwise, let _integrityMetadata_ be the empty string.
+note "nothing"
+  For performance reasons, user agents may start fetching the classic script or module graph (as defined above) as soon as the `src` attribute is set, instead, in the hope that _el_ will become connected (and that the `crossorigin` attribute won't change value in the meantime).
+  If the UA performs such prefetching, but _el_ never becomes connected, or the `src` attribute is dynamically changed, or the `crossorigin` attribute is dynamically changed, then the user agent will not execute the script so obtained, and the fetching process will have been effectively wasted.
+perform TheLoadHasStarted(el)
+  Either way, once _el_ becomes connected, the load must have started as described in this step.
+set el.[[steps to run when the result is ready]] = steps(set el.[[ready to be parser-executed]] = true)
+  Set _el_'s steps to run when the result is ready to the following: set _el_'s ready to be parser-executed to true.
+if Root(el) is not a shadow root then set document.[[currentScript]] = el
+  If _el_'s root is not a shadow root, then set _document_'s `currentScript` attribute to _el_.
+let newDocument = CreateADocument(TheInterface("Document"), document.[[Realm]])
+  Let _newDocument_ be the result of creating a document that implements `Document`, given _document_'s relevant realm; its browsing context is null.
+set newDocument.[[is an inert template document]] = true
+  This is *"a `Document` created by this algorithm"* for the purposes of the step above.
+
+[notes]
+(This will be the same element queue as was pushed above.)
+(No script is executed, and _el_'s type is left as null.)
+(The parser will handle executing the script.)
+
+[line]
+perform UpdateUserInterfaceElementsWithAffectedURLs(document)
+  The user agent should update any user interface elements which are displaying affected URLs, or data derived from such URLs, to the user. Examples of such user interface elements would be a status bar that displays a hyperlink's url, or some user interface which displays the URL specified by a `q`, `blockquote`, `ins`, or `del` element's `cite` attribute.
+perform UpdateThePseudoClassesOfLinks(document)
+  Ensure that the CSS `:link`/`:visited`/etc. pseudo-classes are updated appropriately.
+let reaction = #first(reactions); #removeFirst(reactions)
+  Remove the first element of _reactions_, and let _reaction_ be that element.
+for each child in parent.[[children]] do if IsAnHTMLElementNamed(child, "img") is true then perform CountAsARelevantMutation(child)
+  For each _child_ of _parent_'s children, if _child_ is an `img` element, then count this as a relevant mutation for _child_.
+for each link in TheExpectLinksOf(doc) do perform ProcessInternalResourceLink(link)
+  For each `expect` `link` element _link_ in _doc_'s render-blocking element set, process _link_.
+if not #isEmpty(TheParser().[[stack of open elements]]) and IsInTheHTMLNamespace(AdjustedCurrentNode()) is false then perform SwitchTo(~CDATA section state~); return ~unused~
+  If there is an adjusted current node and it is not an element in the HTML namespace, then switch to the CDATA section state.
+if AreTheCharactersFromTheCurrentOne("PUBLIC") is true then perform ConsumeCharacters(5); perform SwitchTo(~after DOCTYPE public keyword state~); return ~unused~
+  If the six characters starting from the current input character are an ASCII case-insensitive match for *"PUBLIC"*, then consume those characters and switch to the after DOCTYPE public keyword state.
+else if AreTheCharactersFromTheCurrentOne("SYSTEM") is true then perform ConsumeCharacters(5); perform SwitchTo(~after DOCTYPE system keyword state~); return ~unused~
+  Otherwise, if the six characters starting from the current input character are an ASCII case-insensitive match for *"SYSTEM"*, then consume those characters and switch to the after DOCTYPE system keyword state.
+if IsAnHTMLElementNamed(CurrentNode(), "colgroup") is false then perform HTMLParseError(); return ~unused~
+  If the current node is not a `colgroup` element, then this is a parse error; ignore the token.
+if CurrentNode() is #first(TheParser().[[stack of open elements]]) then perform HTMLParseError(); return ~unused~
+  If the current node is the root `html` element, then this is a parse error; ignore the token.
+if el.[[steps to run when the result is ready]] is not null then perform el.[[steps to run when the result is ready]].()
+  If _el_'s steps to run when the result is ready are not null, then run them.
+set el.[[steps to run when the result is ready]] = null
+  Set _el_'s steps to run when the result is ready to null.
+perform ! AppendNode(root, document)
+  Append _root_ to _document_.
+return InsertAForeignElement(token, "http://www.w3.org/1999/xhtml", false)
+  To insert an HTML element given a token _token_: insert a foreign element given _token_, the HTML namespace, and false.
+in parts
+  Switch on _reaction_'s type:
+perform ! AppendNode(lastNode, node)
+  Append _lastNode_ to _node_.
+perform CreateACSSStyleSheet(Record { [[type]]: "text/css", [[owner node]]: element, [[media]]: TheAttributeOrTheEmptyString(element, "media"), [[title]]: TheTitleOfAStyleSheet(element), [[alternate flag]]: false, [[origin-clean flag]]: true, [[location]]: null, [[parent CSS style sheet]]: null, [[owner CSS rule]]: null })
+  Create a CSS style sheet, with { type → `text/css` ⁏ owner node → _element_ ⁏ media → The `media` attribute of _element_ ⁏ title → The `title` attribute of _element_, if _element_ is in a document tree, or the empty string otherwise ⁏ alternate flag → Unset ⁏ origin-clean flag → Set ⁏ location and parent CSS style sheet and owner CSS rule → null ⁏ disabled flag → Left at its default value ⁏ CSS rules → Left uninitialized }.

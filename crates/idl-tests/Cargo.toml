@@ -23,3 +23,11 @@ inputs = []
 seconds = 60
 megabytes = 4096
 together = 8500
+
+[package.metadata.suites.trees]
+subsystem = "Web platform"
+runner = "lean-web-idl"
+inputs = ["wpt"]
+seconds = 60
+megabytes = 4096
+together = 8500

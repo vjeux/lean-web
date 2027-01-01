@@ -1466,7 +1466,7 @@ impl Writer<'_> {
             Term::Node("call", parts) => {
                 let mut args = each(&parts[1], within)?;
                 // “Try running the following steps” asks how they ended, so they give a Completion Record also in an algorithm that gives none.
-                if parts[0].text() == RUN_STEPS
+                if [RUN_STEPS, RUN_STEPS_IF].contains(&parts[0].text())
                     && let Code::List(args) = &mut args
                 {
                     for arg in args {
@@ -1511,6 +1511,9 @@ impl Writer<'_> {
 
 /// The operation that runs some steps and gives the completion of them (`spec-data/webidl/`).
 pub const RUN_STEPS: &str = "RunSteps";
+
+/// The one that does so where a condition holds (`spec-data/dom/`): “If _synchronousCustomElements_ is true, then run this step while catching any exceptions”.
+const RUN_STEPS_IF: &str = "RunStepsIf";
 
 /// The step for an answer that a text does not say, with a remark in front of it for whoever reads the Lean.
 const ADDED: &str = "/- not in the text -/ .return_";

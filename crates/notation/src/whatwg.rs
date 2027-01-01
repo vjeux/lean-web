@@ -1151,6 +1151,12 @@ fn are_steps_of_a_condition(lines: &[Text], items: &[Step]) -> bool {
 /// The steps of one item of a list. What an item says after a list of its own is a step of its own:
 /// `Run these steps while catching any exceptions: … If any of these steps threw an exception: …`
 fn item_steps(nodes: &[Node]) -> Vec<Step> {
+    steps_of_one(nodes, false)
+}
+
+/// The same for what stands under a case, where each paragraph is a step: what comes behind the list of a condition is under it in an item, and not here. “If the stack of open elements has a
+/// `select` element in scope: … Reconstruct the active formatting elements, if any.” (HTML §13.2.6.4.7, a start tag `input`)
+fn steps_of_one(nodes: &[Node], is_a_case: bool) -> Vec<Step> {
     let mut out = Vec::new();
     let mut lines: Vec<Text> = Vec::new();
     let mut inline: Vec<&Node> = Vec::new();
@@ -1172,7 +1178,9 @@ fn item_steps(nodes: &[Node]) -> Vec<Step> {
         if !line.text.is_empty() || !line.body.is_empty() {
             // `Let steps be the following: … And then, if …:` goes on with those steps.
             match out.last_mut() {
-                Some(before) if line.text.starts_with("And then") || is_under(before, &line) => {
+                Some(before)
+                    if line.text.starts_with("And then") || !is_a_case && is_under(before, &line) =>
+                {
                     before.body.push(line)
                 }
                 _ => out.push(line),
@@ -1611,7 +1619,7 @@ fn cases_of(list: &Element) -> Vec<Step> {
             },
             "dd" => {
                 let Some(case) = out.last_mut() else { continue };
-                let mut steps = item_steps(&part.children);
+                let mut steps = steps_of_one(&part.children, true);
                 with_its_mark(part, steps.first_mut());
                 for step in steps {
                     match step.text.is_empty() {
@@ -4087,6 +4095,24 @@ mod tests {
         let mut out = String::new();
         show(&page.lists()[0].algorithm.steps, 0, &mut out);
         assert!(out.contains("  [done] Return.\n"), "{out}");
+    }
+
+    /// spec 020 FR1: in a case each paragraph is a step, also the one behind the list of a condition (HTML §13.2.6.4.7, a start tag `input`); in an item of a list such a paragraph is under the condition.
+    #[test]
+    fn a_paragraph_of_a_case_stands_for_itself() {
+        let shown = |text: &str| {
+            let page = Standard::of(page(text).expect("a page"));
+            let mut out = String::new();
+            show(&page.lists()[0].algorithm.steps, 0, &mut out);
+            out
+        };
+        let condition = "<p>If <var>x</var> is null:</p><ol><li><p>Return 1.</ol><p>Go on.</p>";
+        let case = shown(&format!(
+            "<p>When the <dfn id=x>rules</dfn> apply, the user agent must handle the token as follows:</p><dl class=switch><dt>A start tag<dd>{condition}</dl>"
+        ));
+        assert!(case.contains("\n  If _x_ is null:\n    Return 1.\n  Go on.\n"), "{case}");
+        let item = shown(&format!("<p>To <dfn id=x>do it</dfn>:</p><ol><li>{condition}</ol>"));
+        assert!(item.contains("If _x_ is null:\n  Return 1.\n  Go on.\n"), "{item}");
     }
 
     /// spec 020 FR1: “⌛” in front of a step is no part of what it says, and its label comes behind it. A step that others name by all of its words has them
