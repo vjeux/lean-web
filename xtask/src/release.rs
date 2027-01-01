@@ -36,6 +36,10 @@ pub struct Report {
     pub requirements: BTreeMap<String, String>,
     /// The commits since the last release by the lane that each names.
     pub commits_by_lane: BTreeMap<String, usize>,
+    /// The entries of `DIFFERENCES.md` that are new or changed since the last release, by their headings.
+    pub differences: Differences,
+    /// For each profile, the programs and cases of `tests/profiles/` that it does `not yet` do, by their paths.
+    pub not_yet: BTreeMap<String, Vec<String>>,
     /// What the report is to have and has not yet, each with why.
     pub missing: Vec<String>,
 }
@@ -52,6 +56,61 @@ pub struct Runs {
     pub unexpected: usize,
     /// What the runs say that do not pass, each with how many.
     pub reasons: Vec<(String, usize)>,
+}
+
+#[derive(Debug, Default, Serialize)]
+pub struct Differences {
+    pub new: Vec<String>,
+    pub changed: Vec<String>,
+    pub gone: Vec<String>,
+}
+
+/// The entries of `DIFFERENCES.md` by their headings, each with its text.
+fn entries(text: &str) -> BTreeMap<String, String> {
+    let mut found: BTreeMap<String, String> = BTreeMap::new();
+    let mut open: Option<String> = None;
+    for line in text.lines() {
+        if let Some(heading) = line.strip_prefix("### ") {
+            open = Some(heading.to_string());
+            found.insert(heading.to_string(), String::new());
+        } else if line.starts_with("## ") {
+            open = None;
+        } else if let Some(heading) = &open {
+            let own = found.get_mut(heading).expect("it was put there");
+            own.push_str(line);
+            own.push('\n');
+        }
+    }
+    found
+}
+
+/// What differs of the entries between the last release and now.
+fn differences_since(before: &str, now: &str) -> Differences {
+    let (before, now) = (entries(before), entries(now));
+    let mut out = Differences::default();
+    for (heading, text) in &now {
+        match before.get(heading) {
+            None => out.new.push(heading.clone()),
+            Some(old) if old.trim() != text.trim() => out.changed.push(heading.clone()),
+            Some(_) => {}
+        }
+    }
+    out.gone = before.keys().filter(|heading| !now.contains_key(*heading)).cloned().collect();
+    out
+}
+
+/// What each profile does `not yet` of the programs and cases of `tests/profiles/`: a line `# not yet: a, b` in a case, or `// not yet: a, b` in a program.
+fn not_yet(tree: &crate::tree::Tree) -> BTreeMap<String, Vec<String>> {
+    let mut found: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    for (path, text) in tree.under("tests/profiles/", "") {
+        let said = text
+            .lines()
+            .find_map(|line| line.strip_prefix("# not yet: ").or_else(|| line.strip_prefix("// not yet: ")));
+        for profile in said.into_iter().flat_map(|names| names.split(", ")) {
+            found.entry(profile.trim().to_string()).or_default().push(path.to_string());
+        }
+    }
+    found
 }
 
 #[derive(Debug, Default, Serialize)]
@@ -131,15 +190,23 @@ fn of(repo: &Repo, sets: &[String], began: u64) -> Result<Report> {
             }
         }
     }
+    report.not_yet = not_yet(&tree);
+    let now = tree.files.get("DIFFERENCES.md").cloned().unwrap_or_default();
+    let before = match &last {
+        Some(tag) => git(&["show", &format!("{tag}:DIFFERENCES.md")]).unwrap_or_default(),
+        None => String::new(),
+    };
+    report.differences = differences_since(&before, &now);
     if last.is_none() {
-        report.missing.push("the last release: there is none, so all commits count".to_string());
+        report.missing.push(
+            "the last release: there is none, so all commits count, and every entry of DIFFERENCES.md is new"
+                .to_string(),
+        );
     }
     report.missing.extend(
         [
             "what `fetch --latest` finds newer than the pins: the daily report of it is to be built (spec 004 FR10)",
             "the benchmarks: `bench` is to be built (spec 004 FR12)",
-            "the programs of `tests/profiles/` that a profile does `not yet`: `profiles` writes no record of them yet (spec 004 FR20)",
-            "the entries of `DIFFERENCES.md` since the last release: there is no release to compare with yet",
             "the steps that each timeout took with the release's budget: the summaries have the reasons only",
         ]
         .map(str::to_string),
@@ -174,6 +241,29 @@ mod tests {
         assert_eq!(report.requirements["spec 002 FR11"], "complete");
         assert_eq!(report.commits_by_lane["net"], 1);
         assert!(report.missing.iter().any(|what| what.contains("bench")));
+        assert!(report.differences.new.is_empty() && report.not_yet.is_empty());
         assert!(!report.missing.iter().any(|what| what.starts_with("test262 with")));
+    }
+
+    /// spec 007 FR11: of `DIFFERENCES.md` the report has the entries that are new, changed and gone since the last release, and of `tests/profiles/` what each profile does `not yet`.
+    #[test]
+    fn the_report_has_the_differences_and_what_is_not_yet() {
+        let before = "# D\n\n## IDL\n\n### One\n\nA.\n\n### Two\n\nB.\n";
+        let now = "# D\n\n## IDL\n\n### One\n\nA.\n\n### Two\n\nB, and more.\n\n## CSS\n\n### Three\n\nC.\n";
+        let found = differences_since(before, now);
+        assert_eq!(
+            (found.new, found.changed, found.gone),
+            (vec!["Three".to_string()], vec!["Two".to_string()], vec![])
+        );
+        assert_eq!(differences_since(now, before).gone, ["Three"]);
+        let tree = crate::tree::Tree::of(&[
+            ("tests/profiles/a.js", "// What it is.\n// not yet: javascriptcore, v8\nx;\n"),
+            ("tests/profiles/png/b.case", "# not yet: firefox\n# About it.\n\nb 01\n\nstandard:\nok\n"),
+            ("tests/profiles/c.js", "// Nothing is open.\n"),
+        ]);
+        let all = not_yet(&tree);
+        assert_eq!(all["javascriptcore"], ["tests/profiles/a.js"]);
+        assert_eq!(all["firefox"], ["tests/profiles/png/b.case"]);
+        assert_eq!(all.len(), 3);
     }
 }

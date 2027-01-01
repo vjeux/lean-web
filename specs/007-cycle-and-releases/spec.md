@@ -63,7 +63,7 @@ Spec 004 FR10 says what the three checks run: a landing check per change, a cycl
 | FR8 | `TODO release_numbers_follow_milestones` (the number of milestones that hold on `main`, in any order, M1 counting once M0 does) | unit |
 | FR9 | `TODO xtask full-check --release` (passes on the release's commit within 24 hours) | integration |
 | FR10 | `TODO xtask fetch --latest` (no drift unlisted at the cut) | integration |
-| FR11 | `TODO notes_numbers_come_from_the_report` (every number of the notes is in the report, and the report has every field of FR11) | unit |
+| FR11 | `the_report_has_the_differences_and_what_is_not_yet`; `TODO notes_numbers_come_from_the_report` (every number of the notes is in the report, and the report has every field of FR11) | unit |
 | FR12 | `TODO release_tag_builds_with_lake_alone` (an empty project requiring the `v` tag, every module that is no runner imported, only Lean on the PATH and no network); `review: tags and releases made by the coordinator only, after public-check` | integration, review |
 | FR13 | `review: vjeux told of each milestone release` | review |
 | FR14 | `review: docs/building.md rebuilds each machine; fetch --verify on the landing and cycle machines` | review |
