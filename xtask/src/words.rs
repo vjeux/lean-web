@@ -18,6 +18,7 @@ use versions::{DEFAULT_SET, Version, Versions};
 use crate::cli::{Args, Verdict};
 use crate::programs::Programs;
 use crate::repo::Repo;
+use crate::test_knowledge::judged_by_the_cycle;
 use crate::tree::{self, Finding, Tree};
 use crate::{commits, coverage, fetch, gates, layout, processes};
 
@@ -155,7 +156,7 @@ struct Found {
 
 pub fn words(repo: &Repo, args: &Args) -> Result<Verdict> {
     let base = args.value("base").map_or_else(|| repo.merge_base(), |rev| Ok(rev.to_string()))?;
-    let (verdict, without) = check(repo, &base, args.flag("here"))?;
+    let (verdict, without) = check(repo, &base, args.flag("here"), args.flag("landing"))?;
     if let Some(without) = without {
         println!("{without}");
     }
@@ -164,8 +165,13 @@ pub fn words(repo: &Repo, args: &Args) -> Result<Verdict> {
 
 /// The files that git has, and the messages of the commits since this one. With what it went without: a server need not keep every text, and a machine with the texts of one lane (`is_of_what_is_here`) goes without the others.
 /// It judges the files that the change touches then: every other one was judged where the change starts, with every text, and here one that is missing can be where its words come from.
-fn check(repo: &Repo, base: &str, is_of_what_is_here: bool) -> Result<(Verdict, Option<String>)> {
-    check_with(repo, &built(repo)?, base, is_of_what_is_here)
+fn check(
+    repo: &Repo,
+    base: &str,
+    is_of_what_is_here: bool,
+    lands: bool,
+) -> Result<(Verdict, Option<String>)> {
+    check_with(repo, &built(repo)?, base, is_of_what_is_here, lands)
 }
 
 fn check_with(
@@ -173,6 +179,7 @@ fn check_with(
     program: &Path,
     base: &str,
     is_of_what_is_here: bool,
+    lands: bool,
 ) -> Result<(Verdict, Option<String>)> {
     let list = list(repo)?;
     let versions = Versions::load(&repo.root)?;
@@ -218,9 +225,10 @@ fn check_with(
     // The text that has a turn can be one of those that are not here, and the file that says it one that nobody looks at now.
     let is_whole = without.is_empty() && changed.is_none();
     let unneeded = turns.iter().enumerate().filter(|(i, _)| is_whole && !said_turns.contains(i));
-    findings.extend(unneeded.map(|(_, turn)| {
+    let unneeded = unneeded.map(|(_, turn)| {
         Finding::new(LIST, 0, format!("`[turns]`: nothing says `{turn}`, or no such text has it"))
-    }));
+    });
+    findings.extend(judged_by_the_cycle(unneeded, lands));
     // A file in another encoding would be passed over, and nobody would know.
     for path in
         tree.binary.iter().filter(|path| path.ends_with(".md") || path.ends_with(".txt") || is_source(path))
@@ -555,7 +563,7 @@ mod tests {
         is_of_what_is_here: bool,
     ) -> Result<(bool, Option<String>)> {
         let program = built(&Repo::find()?)?;
-        let (verdict, without) = check_with(&scratch.0, &program, base, is_of_what_is_here)?;
+        let (verdict, without) = check_with(&scratch.0, &program, base, is_of_what_is_here, false)?;
         Ok((verdict == Verdict::Pass, without))
     }
 

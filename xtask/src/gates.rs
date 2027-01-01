@@ -442,8 +442,8 @@ impl Jobs<'_> {
             // They look at files of every kind.
             jobs.push(job("rust: tests of the tools", self.xtask(TESTS_OF_TOOLS)?, &[], 24, takes::TESTS));
         }
-        // A lane has the inputs of its own texts, and a landing has all.
-        let here = if is_landing { &[][..] } else { &["--here"] };
+        // A lane has the inputs of its own texts, and a landing has all. A line that nothing needs is no fault of who lands.
+        let here = if is_landing { &["--landing"][..] } else { &["--here"] };
         let words = self.xtask(&[&["words", "--base", base], here].concat())?;
         jobs.push(job("words", words, &[], 12, takes::LITTLE));
         if has(Check::TestKnowledge) {

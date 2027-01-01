@@ -91,6 +91,12 @@ const BASE: Arg = Arg::Value {
     help: "what the changes are compared with; without it, where the branch left origin/main",
 };
 
+/// For a list of exceptions: whoever adds a line to it has not every text, and only one who has them all can say that it is not needed.
+const LANDING: Arg = Arg::Flag {
+    name: "landing",
+    help: "only say which lines of the list nothing needs, and leave it to the cycle to refuse them",
+};
+
 /// For the search for what broke something.
 const IF_PRESENT: Arg = Arg::Flag {
     name: "if-present",
@@ -332,6 +338,7 @@ pub const COMMANDS: &[Command] = &[
                 name: "here",
                 help: "go without the suites and texts that are not here, and name them, and refuse only what the change brings: for a machine that has those of one lane",
             },
+            LANDING,
         ],
         run: test_knowledge::test_knowledge,
     },
@@ -345,6 +352,7 @@ pub const COMMANDS: &[Command] = &[
                 name: "here",
                 help: "go without the texts that are not here, and name them, and look only at what the change touches: for a machine that has those of one lane",
             },
+            LANDING,
         ],
         run: words::words,
     },

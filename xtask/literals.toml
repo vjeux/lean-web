@@ -1,6 +1,6 @@
 # What the libraries say that a test says too, and no text that they are written from (spec 002 FR17): each string, number
 # or list of bytes with where it comes from: `"<literal>" = "<origin>"`. `cargo xtask test-knowledge` refuses what is in a
-# test and not here, and what is here and not needed. An entry says that the literal was not taken from the test, so
+# test and not here, and in the cycle what is here and not needed. An entry says that the literal was not taken from the test, so
 # whoever reads the change checks its origin.
 #
 # A string is written as it is, or only the part of it that the check names; a number as the module has it, in lowercase

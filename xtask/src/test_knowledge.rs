@@ -185,6 +185,10 @@ struct Listed {
     is_whole: bool,
 }
 
+/// What a landing says of a line of an exceptions' list that nothing needs, in front of the line. Whoever wrote it had not every text and suite, needed it there, and could not know, so the landing goes on. The cycle refuses it on the main branch, where it is
+/// taken out: on Jan 1 2027 two landings of six minutes each were refused for eight such lines, and everything else in them was right.
+pub const NOT_NEEDED: &str = "left for the cycle to refuse: ";
+
 fn yes() -> bool {
     true
 }
@@ -289,6 +293,7 @@ pub fn test_knowledge(repo: &Repo, args: &Args) -> Result<Verdict> {
         args.value("versions").unwrap_or(versions::DEFAULT_SET),
         &modules,
         base.transpose()?.as_deref(),
+        args.flag("landing"),
     )
 }
 
@@ -331,8 +336,8 @@ fn whose_texts_are_here(modules: &[Module], without_text: &BTreeSet<String>) -> 
     (there, libraries.into_iter().collect())
 }
 
-/// `base` is where a change starts, for whoever has not every suite and text: these are gone without then, and only what the change brings is judged.
-fn check(repo: &Repo, set: &str, modules: &[Module], base: Option<&str>) -> Result<Verdict> {
+/// `base` is where a change starts, for whoever has not every suite and text: these are gone without then, and only what the change brings is judged. A landing only says which lines of the list nothing needs.
+fn check(repo: &Repo, set: &str, modules: &[Module], base: Option<&str>, lands: bool) -> Result<Verdict> {
     let text = std::fs::read_to_string(repo.path(LIST)).with_context(|| format!("reading {LIST}"))?;
     let mut listed = Listed::read(&text).with_context(|| format!("reading {LIST}"))?;
     let lacking = generate::lacking(repo)?;
@@ -356,8 +361,10 @@ fn check(repo: &Repo, set: &str, modules: &[Module], base: Option<&str>) -> Resu
     if let Some(base) = base.filter(|_| !corpus.gone.is_empty()) {
         found.0 = of_this_change(found.0, &|path| reach::at(repo, base, path));
     }
-    findings.extend(found.0.into_iter().map(|(_, finding)| finding).chain(found.1));
-    findings.extend(names_of_suites(modules, &corpus.suites, &listed));
+    let (names, unneeded) = names_of_suites(modules, &corpus.suites, &listed);
+    let unneeded = found.1.into_iter().chain(unneeded);
+    findings.extend(found.0.into_iter().map(|(_, finding)| finding).chain(names));
+    findings.extend(judged_by_the_cycle(unneeded, lands));
     let verdict = tree::report("test-knowledge", &mut findings);
     if let Some(why) = lacking.says().filter(|_| !without.is_empty()) {
         let without = without.join(", ");
@@ -373,6 +380,13 @@ fn check(repo: &Repo, set: &str, modules: &[Module], base: Option<&str>) -> Resu
         corpus.texts.len()
     );
     Ok(verdict)
+}
+
+/// The lines of a list of exceptions that nothing needs, as what is wrong: none of them in a landing, which says them and goes on (`NOT_NEEDED`).
+pub fn judged_by_the_cycle(unneeded: impl Iterator<Item = Finding>, lands: bool) -> Vec<Finding> {
+    let (said, wrong): (Vec<Finding>, Vec<Finding>) = unneeded.partition(|_| lands);
+    said.iter().for_each(|finding| println!("{NOT_NEEDED}{finding}"));
+    wrong
 }
 
 /// What the modules say, and where each first says it, in a runner only if no library does. A module of test cases has them by its nature.
@@ -772,7 +786,11 @@ fn link(from: &Path, to: &Path, passes: &dyn Fn(&str) -> bool) -> Result<()> {
 
 /// The names of suites that modules say, but for those that may, each in its own modules; and what is listed and not needed. In
 /// each module, for another one that may say a name lets no other say it.
-fn names_of_suites(modules: &[Module], suites: &BTreeSet<String>, listed: &Listed) -> Vec<Finding> {
+fn names_of_suites(
+    modules: &[Module],
+    suites: &BTreeSet<String>,
+    listed: &Listed,
+) -> (Vec<Finding>, Vec<Finding>) {
     let Listed { suites: listed, is_whole, .. } = listed;
     let mut findings = Vec::new();
     let mut needed: BTreeSet<(&str, &str)> = BTreeSet::new();
@@ -795,16 +813,14 @@ fn names_of_suites(modules: &[Module], suites: &BTreeSet<String>, listed: &Liste
             }
         }
     }
+    let mut unneeded = Vec::new();
     for (suite, SuiteName { modules, .. }) in listed.iter().filter(|_| *is_whole) {
         for path in modules.iter().filter(|path| !needed.contains(&(suite.as_str(), path.as_str()))) {
-            findings.push(Finding::new(
-                LIST,
-                0,
-                format!("{path} does not say {suite:?}, or that is no suite"),
-            ));
+            let message = format!("{path} does not say {suite:?}, or that is no suite");
+            unneeded.push(Finding::new(LIST, 0, message));
         }
     }
-    findings
+    (findings, unneeded)
 }
 
 /// What is in the tests and in no text, and is not listed; and what is listed and not needed.
@@ -1662,6 +1678,12 @@ mod tests {
         std::fs::remove_dir_all(&repo.root).unwrap();
     }
 
+    /// Both that a module says a name and that a line is not needed.
+    fn named(modules: &[Module], suites: &BTreeSet<String>, listed: &Listed) -> Vec<Finding> {
+        let (said, unneeded) = names_of_suites(modules, suites, listed);
+        said.into_iter().chain(unneeded).collect()
+    }
+
     fn all_of((refused, unneeded): Refused) -> Vec<Finding> {
         refused.into_iter().map(|(_, finding)| finding).chain(unneeded).collect()
     }
@@ -1716,7 +1738,7 @@ mod tests {
             let modules = [Module::new("lean/Ecma/A.lean", module)];
             let listed = Listed::read(listed).unwrap();
             let mut found = all_of(compare(&said(&modules, &[]), &self.corpus, &listed).unwrap());
-            found.extend(names_of_suites(&modules, &self.corpus.suites, &listed));
+            found.extend(named(&modules, &self.corpus.suites, &listed));
             found.iter().map(|finding| format!("{}: {}", finding.line, finding.message)).collect()
         }
 
@@ -2092,12 +2114,36 @@ mod tests {
         let modules = [Module::new("lean/A/C.lean", "def a := 1")];
         let unneeded = |listed: &Listed| {
             all_of(compare(&said(&modules, &[]), &demo.corpus, listed).unwrap()).len()
-                + names_of_suites(&modules, &demo.corpus.suites, listed).len()
+                + named(&modules, &demo.corpus.suites, listed).len()
         };
         assert_eq!(unneeded(&listed), 4);
         listed.is_whole = false;
         assert_eq!(unneeded(&listed), 0);
         assert!(Listed::read("[strings]\n\"an odd input\" = \"\"\n").is_err());
+    }
+
+    /// spec 002 FR17, spec 004 FR10: a line of the exceptions that nothing needs holds up no landing, which says it, and the cycle refuses it; what a library says and has no line is refused in both.
+    #[test]
+    fn a_line_too_many_is_for_the_cycle() {
+        let demo = Demo::new("lines-too-many");
+        let judge = |module: &str, list: &str, lands: bool| {
+            let listed = Listed::read(list).unwrap();
+            let modules = [Module::new("lean/A/B.lean", module)];
+            let (refused, unneeded) = compare(&said(&modules, &[]), &demo.corpus, &listed).unwrap();
+            let (names, others) = names_of_suites(&modules, &demo.corpus.suites, &listed);
+            let unneeded = unneeded.into_iter().chain(others);
+            refused.len() + names.len() + judged_by_the_cycle(unneeded, lands).len()
+        };
+        let line = "[strings]\n\"an odd input\" = \"an engine\"\n";
+        for lands in [true, false] {
+            assert_eq!(judge("def a := \"an odd input\"", line, lands), 0);
+            // What is in a test and in no text has to have a line, whoever asks.
+            assert_eq!(judge("def a := \"an odd input\"", "", lands), 1);
+        }
+        let name = "[suites.demo]\nmodules = [\"lean/A/C.lean\"]\nwhy = \"a name\"\n";
+        for too_many in [line, name] {
+            assert_eq!([true, false].map(|lands| judge("def a := 1", too_many, lands)), [0, 1]);
+        }
     }
 
     /// spec 002 FR17, spec 060 FR8: a runner has the names that our own programs of its part have too, and nothing else of a
@@ -2109,7 +2155,7 @@ mod tests {
         let count = |path: &str, text: &str| {
             let modules = [Module::new(path, &format!("def a := {text}"))];
             all_of(compare(&said(&modules, &[]), &demo.corpus, &Listed::default()).unwrap()).len()
-                + names_of_suites(&modules, &demo.corpus.suites, &Listed::read("").unwrap()).len()
+                + named(&modules, &demo.corpus.suites, &Listed::read("").unwrap()).len()
         };
         let (runner, main) = ("subprojects/crypto/lean/Crypto/Run/Main.lean", "lean/Run/Test262.lean");
         let library = "subprojects/crypto/lean/Crypto/Hash.lean";
@@ -2138,7 +2184,7 @@ mod tests {
         let found = |modules: &[(&str, &str)], listed: &str| -> Vec<String> {
             let modules: Vec<Module> = modules.iter().map(|(path, text)| Module::new(path, text)).collect();
             let suites = ["demo262".to_string()].into();
-            let found = names_of_suites(&modules, &suites, &Listed::read(listed).unwrap());
+            let found = named(&modules, &suites, &Listed::read(listed).unwrap());
             found.into_iter().map(|finding| finding.path).collect()
         };
         let text = "def a := \"demo262\"";

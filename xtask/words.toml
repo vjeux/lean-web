@@ -129,7 +129,7 @@ webtrans-http3 = "yes: its notice is the newer RFCs' word for word"
 "unicode/PropertyValueAliases.txt" = "the names of the values of Unicode's properties, which `unicode-tables` reads from this file and writes to `Unicode/Gen/Values.lean`; UAX #42 lists them in its grammar, too"
 
 # What anybody would write though one of the texts has the same words, each with why. A line lets the words pass wherever they stand, so it is
-# for no sentence of a text, and one that nothing needs is refused.
+# for no sentence of a text, and one that nothing needs is refused, in the cycle.
 [turns]
 "u u 0075 latin small letter" = "two characters by their names, one behind the other (CSS Syntax 3, 4.3.1)"
 "bda bdb bdc bdd bde bdf bdg bdh" = "codes of languages in the order of the alphabet, as IANA's registry has them"

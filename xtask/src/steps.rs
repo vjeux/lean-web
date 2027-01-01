@@ -8,8 +8,8 @@ use std::time::{Duration, Instant};
 use anyhow::{Context as _, Result};
 
 use crate::cli::Verdict;
-use crate::lake;
 use crate::processes::{self, Largest, Took};
+use crate::{lake, test_knowledge};
 
 pub struct Steps {
     started: Instant,
@@ -134,8 +134,8 @@ impl Share {
 /// kept until there is so much.
 const ENOUGH: usize = 2;
 
-/// What a step says that begins with this is something that it goes without.
-const WITHOUT: &str = "without ";
+/// What a step says that begins with one of these is said again at the end: what it goes without, and what is wrong and holds nobody up.
+const SAID_AGAIN: [&str; 2] = ["without ", test_knowledge::NOT_NEEDED];
 
 /// How often somebody looks whether a job is over, and how often how much memory the running ones have.
 const LOOK: Duration = Duration::from_millis(20);
@@ -300,7 +300,8 @@ impl Steps {
                 Ended::CouldNotRun
             }
         };
-        self.left_out.extend(said.lines().filter(|line| line.starts_with(WITHOUT)).map(str::to_string));
+        let is_said_again = |line: &&str| SAID_AGAIN.iter().any(|start| line.starts_with(start));
+        self.left_out.extend(said.lines().filter(is_said_again).map(str::to_string));
         let says = Some(has.megabytes);
         say(logs, &job.name, ended)?;
         self.done.push(Step { name: job.name, time: started.elapsed(), largest, together, says, ended });
