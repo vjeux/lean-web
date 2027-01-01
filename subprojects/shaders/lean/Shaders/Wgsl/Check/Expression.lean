@@ -168,7 +168,8 @@ def checkOperands (env : Env) (place : Place) (name : String) (all : List Typed)
       let known (isDeep : Bool) := ((all.drop 1).head?.map fun e => e.term.seen env.lets isDeep).getD []
       if (name = "/" ∨ name = "%") ∧ s.isInteger ∧ (known true).any (· = some 0) then reject place (.fault .divisionByZero)
       if (name = "<<" ∨ name = ">>") ∧ s ≠ .abstractInt ∧ (known false).any (·.any fun n => (s.bits : Int) ≤ n) then reject place (.fault .shiftTooFar)
-    if isChoice ∧ canRefuse s name then noteChoice place
+    -- Nothing refuses by how many bits an abstract integer is shifted, but what comes of it can overflow (§8.10).
+    if isChoice ∧ (canRefuse s name ∨ name = "<<") then noteChoice place
 
 /-! ## Names -/
 

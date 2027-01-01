@@ -435,6 +435,8 @@ def choices_are_said : Bool :=
   [("const a = 1.5 + 2.25; const b = 7 / 2; const c = clamp(1.5, 1.0, 2.0);", some (.inl [])), ("const a = 1f / 3f; const b = a > 0.3f; const_assert b;", some (.inl [])),
     -- The sine is close to 1, and what is less than 1 becomes 0.
     ("const a = 5i / i32(sin(1.5707963f));", some (.inl [13])), ("const a = 5i / (1i - i32(sin(1.5707963f)));", some (.inr true)), ("const a = 1i << u32(sin(1.5707963f) * 32f);", some (.inr true)),
+    -- “Implementations may ignore the sign field of a floating point zero value” (§15.7.2), so its bits are 0 or 2147483648.
+    ("const a = 1 << bitcast<u32>(round(-1e-3f));", some (.inl [12])), ("const a = 1 >> bitcast<u32>(round(-1e-3f));", some (.inl [])),
     ("const a = 5i / i32(sin(1f));", some (.inr false)), ("const a = 1f / (0.1f % 1e-10f);", some (.inl [10])), ("const a = determinant(mat2x2f(3e38f, 2f, 3e38f, 2f));", some (.inl [10])),
     ("const a = 5i / 0i;", some (.inr false)), ("const a = -(3e38f * (sin(1f) + 1f));", some (.inr true)), ("const_assert sin(1f) == 0.84147098480789650665f;", some (.inl [21, 0])),
     ("const a = clamp(1f, sin(1f), 0.5f);", some (.inr true)), ("const a = sqrt(-1f);", some (.inr false)),
