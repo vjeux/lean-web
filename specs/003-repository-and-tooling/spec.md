@@ -60,6 +60,8 @@ lean-web/
     words/                       finds the words of a text in our files (FR14)
     processors/                  processors that several programs share: how many one may keep busy, and how
                                  long another one could run (spec 004 FR10)
+    places/                      where a suite runs in a landing that can open only what it names, and whether
+                                 it ended well (spec 004 FR10)
     unicode/                     Lean tables from the Unicode Character Database (spec 012 FR6)
     tzdb/                        the lines of the time zone database as Lean, and its text (spec 017 FR3)
     node-source/                 reads Node's C and C++: what its own JavaScript gets from it, and its functions as

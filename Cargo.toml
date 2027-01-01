@@ -22,6 +22,7 @@ generated = { path = "crates/generated" }
 notation = { path = "crates/notation" }
 numbers = { path = "crates/numbers" }
 pdf-text = { path = "crates/pdf-text" }
+places = { path = "crates/places" }
 processors = { path = "crates/processors" }
 rfc-text = { path = "crates/rfc-text" }
 serde = { version = "1", features = ["derive"] }

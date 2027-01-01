@@ -142,7 +142,7 @@ pub struct Suite {
     /// The most memory that all of it took together in a landing, in MiB, for one that takes more than most do.
     pub together: Option<u64>,
     /// What it opens of the checkout beside its crate, its expectations, its own files and its inputs, by paths from the root: a file, or a directory with a `/` behind it. In a landing it finds nothing else
-    /// there (`xtask/src/passed.rs`).
+    /// there (`crates/places`).
     #[serde(default)]
     pub reads: Vec<String>,
     /// Where it writes besides `target/conformance/`: such a file is made from what its number has.

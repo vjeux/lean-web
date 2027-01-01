@@ -199,26 +199,6 @@ fn tools(tree: &Tree, files: &[String], all: bool) -> BTreeSet<String> {
     users.map(|((name, _), _)| name.clone()).chain(changed.iter().cloned()).collect()
 }
 
-/// A number for the modules of `cargo xtask` that these are and all that they use, however indirectly, by their text: what runs a suite in a landing is these, and a change of another one runs it
-/// as it ran (n347 of Jan 1 2027 changed `stock` alone, and ran every suite again). `main` and `cli`, which read the command line for all of them, are no part of it.
-pub fn number_of_modules(tree: &Tree, starts: &[&str]) -> String {
-    let name = |path: &str| path.strip_prefix("xtask/src/")?.strip_suffix(".rs").map(str::to_string);
-    let modules: BTreeMap<String, &str> =
-        tree.under("xtask/src/", ".rs").filter_map(|(path, text)| Some((name(path)?, text))).collect();
-    let (mut open, mut seen): (Vec<String>, BTreeSet<String>) =
-        (starts.iter().map(ToString::to_string).collect(), BTreeSet::new());
-    while let Some(module) = open.pop() {
-        let Some(text) = modules.get(&module) else { continue };
-        if ["main", "cli"].contains(&module.as_str()) || !seen.insert(module.clone()) {
-            continue;
-        }
-        open.extend(used(&literals::code_of_rust(text)).into_iter().map(str::to_string));
-    }
-    let parts: Vec<(String, String)> =
-        seen.iter().map(|module| (module.clone(), modules[module].to_string())).collect();
-    crate::answers::number_of_parts(&parts)
-}
-
 /// What a module of `cargo xtask` names of others in its code: `use crate::{deps, lake}`, `crate::fetch::hash`. Names that are no modules can
 /// be among them.
 fn used(program: &str) -> BTreeSet<&str> {
@@ -408,18 +388,9 @@ const PARTS_OF_TOOLS: [&str; 3] = ["xtask/Cargo.toml", "xtask/src/", "xtask/lean
 /// A number for what a crate is built from: its files and those of the crates of ours that it needs, the packages from outside by their entries in the lock file, the
 /// workspace and the toolchain. Where a checkout stands is no part of that: only tests ask for it (`a_program_is_what_its_crates_have`).
 pub fn number_of(tree: &Tree, package: &str) -> Result<String> {
-    number_with(tree, package, &PARTS_OF_TOOLS)
-}
-
-/// The same of `cargo xtask` without its modules, which `number_of_modules` has by what uses what: its manifest, its Lean, its packages and the workspace.
-pub fn number_of_packages(tree: &Tree, package: &str) -> Result<String> {
-    number_with(tree, package, &["xtask/Cargo.toml", "xtask/lean/"])
-}
-
-fn number_with(tree: &Tree, package: &str, of_tools: &[&str]) -> Result<String> {
     let mut own: BTreeMap<String, Vec<String>> =
         layout::all_crates(tree)?.into_iter().map(|own| (own.name, vec![own.directory])).collect();
-    own.insert(TOOLS.to_string(), of_tools.iter().map(ToString::to_string).collect());
+    own.insert(TOOLS.to_string(), PARTS_OF_TOOLS.map(str::to_string).to_vec());
     let lock = read_lock(tree.files.get("Cargo.lock").context("no Cargo.lock")?)?;
     let mut parts: BTreeMap<String, String> = BTreeMap::new();
     for path in OF_ALL.into_iter().chain(["Cargo.toml"]) {

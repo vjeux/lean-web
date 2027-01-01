@@ -1,0 +1,16 @@
+[package]
+name = "places"
+description = "Where a step of a landing runs that can open only what it names of a checkout, and whether a suite that ran there is good (spec 004 FR10)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

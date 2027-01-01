@@ -164,6 +164,7 @@ pub fn of_plan(
         if root.is_some_and(|root| reached.contains(&root))
             || changed.crates.contains(&suite.package)
             || changed.tools.contains("own_suites")
+            || changed.crates.contains(passed::PLACES)
             || changed.commands.contains(&format!("conformance {}", suite.name))
             || changed.files.iter().any(|path| tests.iter().any(|tests| path.starts_with(tests)))
             || suite.name.ends_with(OF_EXAMPLES) && changed.files.iter().any(is_example)
@@ -255,17 +256,13 @@ impl OwnSuite {
         self.is_built(repo)?;
         let (tree, versions) = (Tree::load(repo)?, Versions::load(&repo.root)?);
         let set = versions.set(set)?;
-        // Started by cargo it could be built from what its place does not have.
-        let given = programs::are_built(repo).then(|| self.opens(set)).transpose()?;
         let call = self.call(repo, set, &settings)?;
-        let inside = match &given {
-            Some(own) => own.place(repo)?.around(repo, &tree, &call)?,
-            None => None,
-        };
-        let (Some(given), Some((inside, _made))) = (given, inside) else {
-            return Ok(Verdict::pass_if(is_good(&self.summary(repo, call, set.name)?)));
-        };
-        let parts = given.parts(repo, &tree, &format!("{} {} {:?}", self.name, set.name, self.entry))?;
+        // Started by cargo it could be built from what its place does not have.
+        if !programs::are_built(repo) {
+            return Ok(Verdict::pass_if(self.goes_well(repo, call, set.name)?));
+        }
+        let given = self.opens(set)?;
+        let parts = given.parts(repo, &tree, &call)?;
         let number = parts.as_ref().map(passed::Parts::number);
         if let Some(before) = number.as_ref().and_then(|number| passed::of(repo, &self.name, number)) {
             println!("{}", before.show(&self.name));
@@ -276,11 +273,16 @@ impl OwnSuite {
         if let Some(why) = passed::why_again(repo, &self.name, &each) {
             println!("{why}");
         }
-        let summary = self.summary(repo, inside, set.name)?;
-        if let Some(number) = number.filter(|_| is_good(&summary)) {
-            passed::keep(repo, &self.name, &number, &suites::origin(repo), &summary.says(), each)?;
+        let known: Vec<&str> = tree.files.keys().chain(&tree.binary).map(String::as_str).collect();
+        let Some((inside, _made)) = given.place(repo)?.around(&repo.root, &known, &call)? else {
+            return Ok(Verdict::pass_if(self.goes_well(repo, call, set.name)?));
+        };
+        let is_good = self.goes_well(repo, inside, set.name)?;
+        if let Some(number) = number.filter(|_| is_good) {
+            let says = suites::last_summary(repo, &self.name, set.name)?.says();
+            passed::keep(repo, &self.name, &number, &suites::origin(repo), &says, each)?;
         }
-        Ok(Verdict::pass_if(is_good(&summary)))
+        Ok(Verdict::pass_if(is_good))
     }
 
     /// All that it can open of the checkout in a landing, and where it can write. Its crate's program is there, and of its sources only the manifest, which two of them read.
@@ -476,20 +478,18 @@ impl OwnSuite {
     }
 
     /// Run such a call, and read what it says at the end.
-    fn summary(&self, repo: &Repo, mut command: Command, set: &str) -> Result<Summary> {
-        let summary = suites::summary_file(repo, &self.name, set);
-        command.arg("--summary").arg(&summary);
-        let _ = std::fs::remove_file(&summary);
-        std::fs::create_dir_all(repo.path("target/conformance")).context("creating target/conformance")?;
-        let status = command.status().context("running cargo")?;
-        ensure!(matches!(status.code(), Some(0 | 1)), "{} could not run ({status})", self.name);
+    fn summary(&self, repo: &Repo, command: Command, set: &str) -> Result<Summary> {
+        self.goes_well(repo, command, set)?;
         suites::last_summary(repo, &self.name, set)
     }
-}
 
-/// Whether nothing is unexpected, and no line of the expectations untrue.
-fn is_good(summary: &Summary) -> bool {
-    summary.unexpected == 0 && summary.stale == 0
+    /// Run such a call, and say whether that went well: nothing is unexpected, and no line of the expectations untrue.
+    fn goes_well(&self, repo: &Repo, mut command: Command, set: &str) -> Result<bool> {
+        let summary = suites::summary_file(repo, &self.name, set);
+        command.arg("--summary").arg(&summary);
+        std::fs::create_dir_all(repo.path("target/conformance")).context("creating target/conformance")?;
+        places::goes_well(&mut command, &summary).with_context(|| format!("running {}", self.name))
+    }
 }
 
 #[cfg(test)]
@@ -671,6 +671,8 @@ pub mod tests {
         // What runs them.
         let of_tool = Differences { tools: ["own_suites".to_string()].into(), ..Differences::default() };
         assert_eq!(of(&of_tool, "Crypto.Rsa"), "crypto/cavp crypto/x509");
+        let of_places = Differences { crates: [passed::PLACES.to_string()].into(), ..Differences::default() };
+        assert_eq!(of(&of_places, "Crypto.Rsa"), "crypto/cavp crypto/x509");
         assert_eq!(of_plan(&tree(), &nothing, None).unwrap().len(), 2);
         // The examples of a part's texts are cases of its suite `examples` (spec 006 FR17), and of no other one.
         let manifest = MANIFEST.replace("suites.cavp]", "suites.examples]");

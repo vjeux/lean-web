@@ -934,7 +934,7 @@ pub const COMMANDS: &[Command] = &[
 
 fn main() -> ExitCode {
     // A step of a landing starts in a place of its own, which this program makes for it.
-    if let Some(done) = passed::inside() {
+    if let Some(done) = places::inside() {
         return done.unwrap_or_else(|error| {
             eprintln!("cargo xtask, making the place of a step: {error:#}");
             ExitCode::from(2)
