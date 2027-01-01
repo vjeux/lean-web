@@ -159,6 +159,21 @@ def Uri.origin? (own : Uri) : Option Origin := do
 def Origin.write (own : Origin) : Bytes :=
   own.scheme ++ "://".toUTF8 ++ own.host ++ (":" ++ toString own.port).toUTF8
 
+/-- An origin as other texts write it, its ASCII serialization: without the port when that is the scheme's own (see RFC 6454, 6.2). -/
+def Origin.ascii (own : Origin) : Bytes :=
+  own.scheme ++ "://".toUTF8 ++ own.host ++
+    if defaultPort own.scheme == some own.port then .empty else (":" ++ toString own.port).toUTF8
+
+/-- The origin whose ASCII serialization some bytes are, and nothing else that names one: no letter in upper case, no port that could be
+left out, and no path. `null` is none, for no address has such an origin. -/
+def Origin.parse? (own : Bytes) : Option Origin := do
+  let uri := Uri.parse own
+  let origin ← uri.origin?
+  guard (uri.scheme.any fun own => (Grammar.Uri.scheme.find own).isSome)
+  guard (uri.authority.any fun own => (Grammar.Http.Host.find own).isSome)
+  guard (origin.ascii == own && 0 < origin.port && origin.port < 2 ^ 16)
+  return origin
+
 /-- Whether an address is one that HTTP takes: `http` or `https`, with a host, and from somebody nobody trusts without a name of
 who asks: "a recipient SHOULD parse for userinfo and treat its presence as an error; it is likely being used to obscure the
 authority for the sake of phishing attacks" (RFC 9110, 4.2.4). -/

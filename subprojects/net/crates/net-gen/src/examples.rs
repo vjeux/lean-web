@@ -60,7 +60,7 @@ const INTEGER: Form = Form::Lines("Example-Integer: ");
 const SIMULCAST: Form = Form::Lines("a=simulcast:");
 const LINK: Form = Form::Folded("Link: ");
 
-const SHOWN: [Shown; 82] = [
+const SHOWN: [Shown; 85] = [
     shown("rfc3986", "1.1.2", "ftp://", ALL, "uris"),
     shown("rfc3986", "1.1.2", "http://", ALL, "uris"),
     shown("rfc3986", "1.1.2", "ldap://", ALL, "uris"),
@@ -94,6 +94,9 @@ const SHOWN: [Shown; 82] = [
     shown("rfc7838", "3", "Alt-Svc: h2=\"alt", ALT_SVC, "alternatives"),
     shown("rfc7838", "3.1", "Alt-Svc: h2=\":443\"; ma=3600", ALT_SVC, "alternatives"),
     shown("rfc7838", "3.1", "Alt-Svc: h2=\":443\"; ma=2592000", ALT_SVC, "alternatives"),
+    shown("rfc7838", "3", "| ALPN protocol name", Form::Rows("| "), "names"),
+    shown("rfc7838", "3.1", "HTTP/1.1 200 OK", Form::Message, "responses"),
+    shown("rfc7838", "5", "GET /thing", Form::Message, "requests"),
     shown("rfc6750", "2.1", "Authorization: Bearer", Form::Lines("Authorization: "), "credentials"),
     shown("rfc6266", "5", "Content-Disposition: Attachment", Form::Folded(""), "dispositions"),
     shown("rfc6266", "5", "Content-Disposition: INLINE", Form::Folded(""), "dispositions"),

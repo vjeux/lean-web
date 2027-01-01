@@ -15,6 +15,8 @@ pub const PING: u8 = 6;
 pub const GOAWAY: u8 = 7;
 pub const WINDOW_UPDATE: u8 = 8;
 pub const CONTINUATION: u8 = 9;
+pub const ALTSVC: u8 = 10;
+pub const ORIGIN: u8 = 12;
 
 const END_STREAM: u8 = 1;
 const ACK: u8 = 1;
@@ -430,12 +432,21 @@ fn answer(random: &mut Random, stream: u32, method: &str) -> Vec<Vec<Frame>> {
     out
 }
 
+/// Origins as a frame has them. One that is none Node hands on as it is, which `tests/profiles/rfc8336/` has.
+const ORIGINS: [&str; 5] =
+    ["https://a.test", "https://b.test:8443", "http://c.test", "https://[::1]:1", "https://192.0.2.1"];
+
+/// A text with its length in two bytes in front (RFC 7838, 4; RFC 8336, 2.1).
+fn sized(own: &str) -> Vec<u8> {
+    [&u16::try_from(own.len()).unwrap_or(0).to_be_bytes()[..], own.as_bytes()].concat()
+}
+
 /// A frame of the connection, or a wrong one.
 fn other(random: &mut Random, last: u32) -> Vec<Frame> {
     let frame = |kind, flags, stream, payload: Vec<u8>| vec![Frame { kind, flags, stream, payload }];
     let stream = random.pick(&[0, 1, last, last + 2, 2, 4]);
     let code = random.pick(&[0_u32, 1, 2, 5, 7, 8, 11, 99]).to_be_bytes().to_vec();
-    match random.below(16) {
+    match random.below(18) {
         0 | 1 => frame(PING, 0, 0, random.bytes(8)),
         2 => frame(PING, ACK, 0, random.bytes(8)),
         3 | 4 => frame(
@@ -506,13 +517,39 @@ fn other(random: &mut Random, last: u32) -> Vec<Frame> {
                 [&random.pick(&[2_u32, 4, 3, 0]).to_be_bytes()[..], &block].concat(),
             )
         }
-        // Types that nobody knows, and that of RFC 9218. Those of RFC 7838 and RFC 8336 are not here yet.
+        // Types that nobody knows, and that of RFC 9218.
         12 | 13 => {
             let size = random.below(20);
             let payload = random.bytes(size);
             frame(random.pick(&[16, 11, 0x42, 255]), random.pick(&[0, 1, 255]), stream, payload)
         }
         14 => frame(CONTINUATION, END_HEADERS, stream, Vec::new()),
+        // Where else an origin is, mostly in its place, and for which origins the connection is.
+        15 => {
+            let origin = random.pick(&ORIGINS);
+            let value = random.pick(&["h2=\":1\"", "clear", "h3=\"b.test:2\"; ma=5", "", "\u{e9}", "?"]);
+            let (stream, origin) = match random.below(20) {
+                0 => (0, ""),
+                1 => (stream, origin),
+                2..=10 => (0, origin),
+                _ => (stream.max(1), ""),
+            };
+            let mut payload = [sized(origin), value.as_bytes().to_vec()].concat();
+            if random.percent(5) {
+                payload.truncate(random.below(4));
+            }
+            frame(ALTSVC, random.pick(&[0, 0, 1, 255]), stream, payload)
+        }
+        16 => {
+            let mut payload: Vec<u8> = (0..random.below(5))
+                .flat_map(|_| sized(if random.percent(10) { "" } else { random.pick(&ORIGINS) }))
+                .collect();
+            if random.percent(10) {
+                payload.truncate(random.below(payload.len() + 1));
+            }
+            let stream = if random.percent(90) { 0 } else { stream };
+            frame(ORIGIN, random.pick(&[0, 0, 0, 0, 1, 8, 16, 128, 255]), stream, payload)
+        }
         _ => {
             // Of the wrong size, or in the wrong place: one fault at a time, for which of two one names is one's own choice.
             let sizes = [

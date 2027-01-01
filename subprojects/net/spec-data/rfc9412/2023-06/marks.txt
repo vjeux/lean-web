@@ -10,13 +10,21 @@
   As no flags have been defined for the ORIGIN frame, this specification
 2.1/1 reader
   The ORIGIN frame has a layout that is nearly identical to the layout used
+2.1/2 Net.Http3.OriginFrame.codec
+  The ORIGIN frame type is 0x0c (decimal 12), as in HTTP/2.
+2.1/3 Net.Http3.OriginFrame.codec
+  The payload contains zero or more instances of the Origin-Entry field.
 2.1/4 Net.Http3.OriginEntry.codec
   HTTP/3 Origin-Entry { Origin-Len (16), ASCII-Origin (..), }
 2.1/5 Net.Http3.OriginFrame.codec
   HTTP/3 ORIGIN Frame { Type (i) = 0x0c, Length (i), Origin-Entry (..) ...,
 2.1/6 head
   Figure 1: ORIGIN Frame Layout
+2.1/7 Net.Http3.OriginEntry.codec
+  An Origin-Entry is a length-delimited string.
 2.1/8 head
   Specifically, it contains two fields:
+2.1/9 Net.Http3.OriginEntry.codec
+  Origin-Len: An unsigned, 16-bit integer indicating the length, in octets,
 3/1 reader
   This document introduces no new security considerations beyond those

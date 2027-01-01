@@ -1,3 +1,4 @@
+import Net.Http.Alternatives
 import Net.Http.Http2Connection
 
 /-!
@@ -371,6 +372,25 @@ def promise (isAuthoritative : Head → Bool) (server : Server) (on : Nat) (requ
       inbound := { method := request.method, isRequest := true, isBegun := true }, promised := some request }
   return ({ server with own := { own with streams := own.streams ++ [promised], lastPromised := id } }, id,
     promiseFrames on id own.peer.maxFrameSize block)
+
+/-- Where else the resources of an origin are (RFC 7838, 4): of the origin of a stream that the client has opened, or of any origin. "When
+using HTTP/2 ([RFC7540]), servers SHOULD instead send an ALTSVC frame" and not the field (RFC 7838, 3). `none` when the client could not use
+it: on a stream that is over, for a value that is none of `Alt-Svc`, and for a frame that is larger than the client takes. -/
+def tellAlternatives (server : Server) (about : About) (value : Bytes) : Option Frame := do
+  let own := server.own
+  let isThere : Bool := match about with
+    | .stream id => (own.stream? id).any fun stream => stream.state != .closed
+    | .origin _ => true
+  guard (!own.isClosed && isThere && (AltSvc.Offered.read? [value]).isSome)
+  let .unknown frame ← altSvcFrame? about value | none
+  guard (frame.frame_payload.size ≤ own.peer.maxFrameSize)
+  return .unknown frame
+
+/-- For which origins the client may use the connection (RFC 8336, 2): "the ORIGIN frame ought be sent as soon as possible on a connection,
+ideally before any HEADERS or PUSH_PROMISE frames" (RFC 8336, B). `none` for one that has no room in a frame. -/
+def tellOrigins (server : Server) (all : List Origin) : Option (List Frame) := do
+  guard !server.own.isClosed
+  originFrames? server.own.peer.maxFrameSize all
 
 /-- The first of two steps to an end without losses: "A server that is attempting to gracefully shut down a connection SHOULD send an initial
 GOAWAY frame with the last stream identifier set to 2^31-1 and a NO_ERROR code. […] After allowing time for any in-flight stream creation (at

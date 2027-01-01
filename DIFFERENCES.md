@@ -2773,6 +2773,24 @@ Those about the network were seen with Node 26.15.1 (llhttp 9.5.0, nghttp2 1.71.
 - **Node** takes every byte in a path but control characters and a space, and in a host every byte that stands in some host.
 - **Tests**: `tests/profiles/rfc9113/a-promise-with-a-wrong-path.case`.
 
+### An `ALTSVC` frame in a wrong place is ignored (RFC 7838 §4)
+
+- **The standard**: “An ALTSVC frame on stream 0 with empty (length 0) "Origin" information is invalid and MUST be ignored. An ALTSVC frame on a stream other than stream 0 containing non-empty "Origin" information is invalid and MUST be ignored.”
+- **Node** ends the connection with INTERNAL_ERROR for either of them.
+- **Tests**: `tests/profiles/rfc7838/an-altsvc-frame-without-an-origin.case`, `tests/profiles/rfc7838/an-altsvc-frame-with-an-origin-on-a-stream.case`.
+
+### The first four flags of an `ORIGIN` frame count, and the last four don't (RFC 8336 §2.2)
+
+- **The standard**: “The first four flags (0x1, 0x2, 0x4, and 0x8) are reserved for backwards-incompatible changes; therefore, when any of them are set, the ORIGIN frame containing them MUST be ignored by clients conforming to this specification”, and “[t]he remaining flags are reserved for backwards-compatible changes and do not affect processing by clients conformant to this specification.”
+- **Node** has it the other way round: it ignores a frame with one of the last four flags, and takes one with any of the first four.
+- **Tests**: `tests/profiles/rfc8336/the-flags-of-an-origin-frame.case`.
+
+### What is no origin in an `ORIGIN` frame is ignored (RFC 8336 §2.2)
+
+- **The standard**: “Each ASCII-Origin field in the frame's payload MUST be parsed as an ASCII serialization of an origin ([RFC6454], Section 6.2). If parsing fails, the field MUST be ignored.”
+- **Node** gives a program any bytes that are there, in its event `origin` and in `originSet`. It leaves out only an empty field.
+- **Tests**: `tests/profiles/rfc8336/an-origin-that-is-none.case`.
+
 ### There is no TLS 1.0 and no TLS 1.1 (RFC 8996 §4 and §5)
 
 - **The standard**: “TLS 1.0 MUST NOT be used.” And “TLS 1.1 MUST NOT be used.”

@@ -1,0 +1,12 @@
+# The first four flags are for what an older client would understand wrong, so that it ignores such a frame, and the other four don't matter to it (RFC 8336 §2.2).
+
+SETTINGS; GET /; ORIGIN+0x1 0 0x000e "https://b.test"; ORIGIN+0x10 0 0x000e "https://c.test"
+
+standard:
+1: open
+origins https://c.test
+the connection goes on
+node:
+1: open
+origins https://b.test
+the connection goes on

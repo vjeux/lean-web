@@ -62,6 +62,11 @@ structure Leeway where
   mostContinuations : Option Nat := none
   /-- A `SETTINGS` frame has no more settings than this, or the connection ends with ENHANCE_YOUR_CALM (RFC 9113, 10.5): nghttp2. -/
   mostSettings : Option Nat := none
+  /-- An `ORIGIN` frame whose last entry goes on behind its end says nothing at all, where the entries before that count. RFC 8336 says nothing
+  of it: nghttp2. -/
+  dropsCutOrigins : Bool := false
+  /-- An `ALTSVC` frame without a value ends the connection with INTERNAL_ERROR, where it says nothing. RFC 7838 says nothing of it: Node. -/
+  endsForNoValue : Bool := false
   /-- A head has no more fields than this, those with a colon among them, or its stream is reset with ENHANCE_YOUR_CALM: "A client can
   discard responses that it cannot process" (RFC 9113, 10.5.1): Node, by its option `maxHeaderListPairs`. -/
   mostFields : Option Nat := none
@@ -91,6 +96,12 @@ structure Departures extends Leeway where
   takesAnyPath : Bool := false
   /-- `te: trailers` can be in a response too, where RFC 9113, 8.2.2 has it in a request only: nghttp2. -/
   takesTe : Bool := false
+  /-- An `ALTSVC` frame on stream 0 without an origin, or on another stream with one, ends the connection with INTERNAL_ERROR, where it "MUST be
+  ignored" (RFC 7838, 4): Node. -/
+  endsForAltSvc : Bool := false
+  /-- An `ORIGIN` frame is passed over with one of the last four flags and not with one of the first four, where RFC 8336, 2.2 says just the
+  opposite: nghttp2. -/
+  swapsOriginFlags : Bool := false
 deriving DecidableEq, Repr
 
 /-- A connection as a stack has it. nghttp2 reads all that has come at once before it sends anything, so what it does behind an
@@ -284,6 +295,23 @@ def Stack.look (isAuthoritative : Head → Bool) (stack : Stack) (frame : Frame)
       some (own.fail ErrorCode.PROTOCOL_ERROR)
     else if departs.endsWithPeer && code != ErrorCode.NO_ERROR then
       some (own.finish [.leaving (if departs.keepsCodes then code else knownCode code)])
+    else none
+  | .unknown frame =>
+    let id := frame.stream_identifier
+    if frame.type = altSvcType then
+      match AltSvcPayload.codec.parse frame.frame_payload with
+      | .error _ => if departs.endsForSizes then some (own.fail ErrorCode.FRAME_SIZE_ERROR) else none
+      | .ok said =>
+        let isMisplaced := (id = 0) = (said.origin.size = 0)
+        let isThere : Bool := id = 0 || !(state id matches .idle | .closed)
+        if departs.endsForAltSvc && isMisplaced || departs.endsForNoValue && !isMisplaced && isThere && said.alt_svc_field_value.size = 0 then
+          some (own.fail ErrorCode.INTERNAL_ERROR)
+        else none
+    else if frame.type = originType then
+      let isCut := (originPayload.parse frame.frame_payload).toOption.isNone
+      if departs.dropsCutOrigins && isCut || departs.swapsOriginFlags && 16 ≤ frame.flags then some (own, [], [])
+      else if departs.swapsOriginFlags then some (own.takeExtension { frame with flags := 0 })
+      else none
     else none
   | _ => none
 

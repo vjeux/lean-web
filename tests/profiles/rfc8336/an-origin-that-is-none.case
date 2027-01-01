@@ -1,0 +1,12 @@
+# What is not the serialization of an origin is ignored, and the other fields of the frame count (RFC 8336 §2.2).
+
+SETTINGS; GET /; ORIGIN 0 0x0001 "x" 0x000e "https://b.test" 0x0012 "https://b.test:443"
+
+standard:
+1: open
+origins https://b.test
+the connection goes on
+node:
+1: open
+origins x, https://b.test, https://b.test:443
+the connection goes on

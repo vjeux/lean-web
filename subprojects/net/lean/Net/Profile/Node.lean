@@ -65,12 +65,13 @@ def choices : Http2.Choices := { takesPushes := true, checksPadding := false, mo
 def leeway2 : Http2.Leeway := {
   dropsBehindEnd := true, checksEveryScheme := true, endsForOrder := true, endsForWindows := true, endsForSizes := true
   endsForNoPadding := true, endsForLength := true, endsForPongs := true, endsWithPeer := true, checksLast := true
-  keepsCodes := true, checksLengths := true, mostContinuations := some 8, mostSettings := some 32, mostFields := some 128 }
+  keepsCodes := true, checksLengths := true, mostContinuations := some 8, mostSettings := some 32, mostFields := some 128
+  dropsCutOrigins := true, endsForNoValue := true }
 
 /-- Where they do not go by the text. -/
 def departures2 : Http2.Departures := {
   leeway2 with
   ignoresPriorities := true, takesEmptyData := true, takesResetForEnd := true, dropsBadFields := true
-  takesAnyPromise := true, takesAnyPath := true, takesTe := true }
+  takesAnyPromise := true, takesAnyPath := true, takesTe := true, endsForAltSvc := true, swapsOriginFlags := true }
 
 end Net.Node

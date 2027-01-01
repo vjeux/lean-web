@@ -179,7 +179,7 @@ def answers : List Http1.Event :=
 -- [(200, some "hello")]
 ```
 
-`Net.Http` has what all versions share: addresses, the fields and what they say, redirects, authentication, conditions, ranges, and the cache (`look` says what to do with a request, `take` what a response does to what is stored). `Net.Http1` and `Net.Http2` have a connection each, `Net.Hpack` the compression of fields, and `Net.Structured` the fields that are lists, dictionaries or items:
+`Net.Http` has what all versions share: addresses, the fields and what they say, redirects, authentication, conditions, ranges, and the cache (`look` says what to do with a request, `take` what a response does to what is stored). `Net.AltSvc` has where else an origin can be reached, by its field `Alt-Svc` and by HTTP/2's frame, and `OriginSet` for which origins a connection is. `Net.Http1` and `Net.Http2` have a connection each, `Net.Hpack` the compression of fields, and `Net.Structured` the fields that are lists, dictionaries or items:
 
 ```lean
 import Compression.Bytes

@@ -2,8 +2,20 @@
 # (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
 2/1 reader
   This document defines a new HTTP/2 frame type ([RFC7540], Section 4)
+2.1/1 Net.Http2.originType, Net.Http2.originPayload
+  The ORIGIN frame type is 0xc (decimal 12) and contains zero or more
+2.1/2 Net.Http2.originPayload
+  +-------------------------------+-------------------------------+ |
 2.1/3 head
   An Origin-Entry is a length-delimited string:
+2.1/4 Net.Http2.originPayload
+  +-------------------------------+-------------------------------+ |
+2.1/5 head
+  Specifically:
+2.1/6 Net.Http2.originPayload
+  Origin-Len: An unsigned, 16-bit integer indicating the length, in octets,
+2.1/7 Net.Http2.Extension.read?
+  Origin: An OPTIONAL sequence of characters containing the ASCII
 2.1/8 reader
   The ORIGIN frame does not define any flags.
 2.1/9 out it says how standards are to be written
@@ -16,20 +28,54 @@
   Endpoints that do not support this frame can safely ignore it upon
 2.2/3 reader
   When received by an implementing client, it is used to initialize and
+2.2/4 Net.Http2.Extension.read?, Net.Http2.originFrames?
+  The ORIGIN frame MUST be sent on stream 0; an ORIGIN frame on any other
+2.2/5 Net.Http.OriginSet.add
+  Likewise, the ORIGIN frame is only valid on connections with the "h2"
 2.2/6 reader
   This specification does not define any flags for the ORIGIN frame, but
+2.2/7 Net.Http2.Extension.read?
+  The first four flags (0x1, 0x2, 0x4, and 0x8) are reserved for
+2.2/8 Net.Http2.Extension.read?
+  The remaining flags are reserved for backwards-compatible changes and do
 2.2/9 reader
   The ORIGIN frame describes a property of the connection and therefore is
 2.2/10 out what an intermediary does is outside of the browser
   An intermediary MUST NOT forward ORIGIN frames.
+2.2/11 Net.Http.OriginSet.add
+  Clients configured to use a proxy MUST ignore any ORIGIN frames received
+2.2/12 Net.Http2.Extension.read?
+  Each ASCII-Origin field in the frame's payload MUST be parsed as an ASCII
+2.2/13 Net.Http2.Extension.read?
+  If parsing fails, the field MUST be ignored.
 2.2/14 reader
   Note that the ORIGIN frame does not support wildcard names (e.g.,
 2.2/15 reader
   As a result, sending ORIGIN when a wildcard certificate is in use
 2.2/16 reader
   See Appendix A for an illustrative algorithm for processing ORIGIN
+2.3/1 Net.Http.OriginSet
+  The set of origins (as per [RFC6454]) that a given connection might be
+2.3/2 Net.Http.OriginSet, Net.Http.HeldConnection
+  By default, the Origin Set for a connection is uninitialized.
+2.3/3 Net.Http.OriginSet.isFor
+  An uninitialized Origin Set means that clients apply the coalescing rules
+2.3/4 Net.Http.OriginSet.add
+  When an ORIGIN frame is first received and successfully processed by a
+2.3/5 head
+  The initial origin is composed from:
+2.3/6 Net.Http.OriginSet.initial
+  o Scheme: "https"
+2.3/7 Net.Http.OriginSet.initial
+  o Host: the value sent in Server Name Indication (SNI) ([RFC6066],
+2.3/8 Net.Http.OriginSet.initial
+  o Port: the remote port of the connection (i.e., the server's port)
+2.3/9 Net.Http.OriginSet.add
+  The contents of that ORIGIN frame (and subsequent ones) allow the server
 2.3/10 reader
   The Origin Set is also affected by the 421 (Misdirected Request) response
+2.3/11 Net.Http.OriginSet.misdirected
+  Upon receipt of a response with this status code, implementing clients
 2.3/12 reader
   Note: When sending an ORIGIN frame to a connection that is initialized as
 2.3/13 reader
@@ -50,8 +96,20 @@
   This affects what responses can be considered authoritative, both for
 2.4/4 reader
   Indirectly, it also affects what requests will be sent on a connection,
+2.4/5 Net.Http.OriginSet.isFor
+  Once an Origin Set has been initialized for a connection, clients that
+2.4/6 Net.Http.OriginSet.isFor, Net.Http.HeldConnection.choose
+  Specifically, such clients MUST NOT consider a connection to be
+2.4/7 Net.Http.OriginSet.isFor
+  Note that for a connection to be considered authoritative for a given
+2.4/9 Net.Http.OriginRules, Net.Http.OriginSet.isFor
+  Additionally, clients MAY avoid consulting DNS to establish the
 2.4/10 reader
   Because ORIGIN can change the set of origins a connection is used for
+2.4/11 Net.Http.OriginSet.givesWay, Net.Http.HeldConnection.choose
+  When this occurs, clients SHOULD NOT emit new requests on any connection
+2.4/12 reader
+  The Origin Set is unaffected by any alternative services [RFC7838]
 2.4/13 reader
   Advertising an alternative service does not affect whether a server is
 4/1 reader
@@ -66,7 +124,25 @@
   For example, clients might skip consulting DNS only if they receive proof
 4/6 reader
   The Origin Set's size is unbounded by this specification and thus could
-4/7 reader
+4/7 Net.Http.OriginRules, Net.Http.OriginSet.add
   To mitigate this risk, clients can monitor their state commitment and
 A/1 head
   The following algorithm illustrates how a client could handle received
+A/3 Net.Http.OriginSet.add
+  If the client is configured to use a proxy for the connection, ignore the
+A/5 Net.Http.OriginSet.add
+  If the connection is not identified with the "h2" protocol identifier or
+A/7 Net.Http2.Extension.read?
+  If the frame occurs upon any stream except stream 0, ignore the frame and
+A/9 Net.Http2.Extension.read?
+  If any of the flags 0x1, 0x2, 0x4, or 0x8 are set, ignore the frame and
+A/11 Net.Http.OriginSet.add
+  If no previous ORIGIN frame on the connection has reached this step,
+A/13 Net.Http2.Extension.read?
+  For each "Origin-Entry" in the frame payload:
+A/15 Net.Http2.Extension.read?, Net.Http.Origin.parse?
+  Parse "ASCII-Origin" as an ASCII serialization of an origin ([RFC6454],
+A/16 Net.Http2.Extension.read?
+  If parsing fails, skip to the next "Origin-Entry".
+A/18 Net.Http.OriginSet.add
+  Add "parsed_origin" to the Origin Set.

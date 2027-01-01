@@ -1,0 +1,11 @@
+# RFC 8336 §2.1 says nothing of a last field that goes on behind the end of its frame.
+
+SETTINGS; GET /; ORIGIN 0 0x000e "https://b.test" 0x000e "https://c"
+
+standard:
+1: open
+origins https://b.test
+the connection goes on
+node:
+1: open
+the connection goes on

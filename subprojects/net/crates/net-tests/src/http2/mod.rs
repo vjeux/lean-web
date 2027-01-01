@@ -15,7 +15,7 @@ use serde_json::{Value, json};
 use crate::compare::{Comparison, Options};
 use crate::random::Random;
 use crate::sides::{Ask, END, Side, Stop, hex, show_hex, unhex};
-pub use case::{Case, Frame, GOAWAY, HEADERS, RST_STREAM, Request, Step};
+pub use case::{ALTSVC, Case, Frame, GOAWAY, HEADERS, ORIGIN, RST_STREAM, Request, Step};
 
 /// A field with the bytes of its name and of its value.
 type Field = (Vec<u8>, Vec<u8>);
@@ -36,9 +36,19 @@ pub struct Stream {
     code: Option<u64>,
 }
 
+/// What a frame of an extension has said.
+#[derive(Clone, Debug, PartialEq, Eq)]
+enum Said {
+    /// ALTSVC (RFC 7838, 4): a stream or an origin, and the value.
+    Alternatives(String, Vec<u8>),
+    /// ORIGIN (RFC 8336, 2).
+    Origins(Vec<String>),
+}
+
 /// How far one client is.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Seen {
+    said: Vec<Said>,
     streams: BTreeMap<u64, Stream>,
     /// The code with which the connection has failed on this side.
     failed: Option<u64>,
@@ -130,6 +140,10 @@ impl Seen {
                 out.push(format!("{id}: {}", parts.join(", ")));
             }
         }
+        out.extend(self.said.iter().map(|said| match said {
+            Said::Alternatives(of, value) => format!("alternatives of {of}: {}", text(value)),
+            Said::Origins(all) => format!("origins {}", all.join(", ")).trim_end().to_string(),
+        }));
         out.push(match (self.failed, self.is_over) {
             (Some(code), _) => format!("the connection fails with {}", name_of(code)),
             (None, true) => "the connection is over".to_string(),
@@ -231,6 +245,14 @@ impl Ours {
                     self.seen.left.extend(own["code"].as_u64());
                 }
                 "unread" => self.unread.push((id, own["size"].as_u64().unwrap_or(0))),
+                "alternatives" => {
+                    let of = id.map_or_else(|| text(&bytes_of(&own["origin"])), |id| id.to_string());
+                    self.seen.said.push(Said::Alternatives(of, bytes_of(&own["value"])));
+                }
+                "origins" => {
+                    let all = own["origins"].as_array().into_iter().flatten();
+                    self.seen.said.push(Said::Origins(all.map(|own| text(&bytes_of(own))).collect()));
+                }
                 "done" => self.seen.streams.entry(id.unwrap_or(0)).or_default().is_done = true,
                 "reset" => self.seen.streams.entry(id.unwrap_or(0)).or_default().code = own["code"].as_u64(),
                 "promised" => {
@@ -592,6 +614,17 @@ fn seen_there(said: &Value) -> Result<Seen> {
     for own in said["others"].as_array().into_iter().flatten() {
         match own[0].as_str().unwrap_or("") {
             "leaving" => seen.left.extend(own[1].as_u64()),
+            "alternatives" => {
+                let origin = unhex(own[2].as_str().unwrap_or(""))?;
+                let of = if own[1] == 0 { text(&origin) } else { own[1].to_string() };
+                seen.said.push(Said::Alternatives(of, unhex(own[3].as_str().unwrap_or(""))?));
+            }
+            "origins" => {
+                let all = own[1].as_array().into_iter().flatten();
+                let all: Result<Vec<String>> =
+                    all.map(|own| Ok(text(&unhex(own.as_str().unwrap_or(""))?))).collect();
+                seen.said.push(Said::Origins(all?));
+            }
             "error" => {
                 // The numbers are those of `nghttp2_error` in nghttp2.h. With that of PROTOCOL_ERROR Node ends a session for an answer that nobody has asked for, too, and it
                 // tells the server INTERNAL_ERROR then (`onSessionInternalError`).
@@ -714,6 +747,9 @@ impl crate::compare::Ran for Ran {
         }
         if ours.left != theirs.left {
             return Some("the server has said other ends of the connection".to_string());
+        }
+        if ours.said != theirs.said {
+            return Some("the server has said something else of origins".to_string());
         }
         // And in a block that something else interrupts, one of the two may have found another error before that.
         let is_earlier = told == [9] && self.case.is_interrupted() || self.case.is_twice_wrong();

@@ -1,0 +1,10 @@
+# RFC 7838 §4 says nothing of one that has no value.
+
+SETTINGS; GET /; ALTSVC 0 0x000e "https://b.test"; HEADERS+END_HEADERS+END_STREAM 1 {:status: 200}
+
+standard:
+1: final [:status: 200], done
+the connection goes on
+node:
+1: not done
+the connection fails with INTERNAL_ERROR

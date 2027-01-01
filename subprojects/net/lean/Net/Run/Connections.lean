@@ -25,8 +25,9 @@ bytes in hexadecimal digits:
   `choices` and `leeway`, by the names of `Net.Http2.Choices` and `Net.Http2.Leeway`, or with the `profile` `node`. With `isServer` it is
   the server's end (`Net.Http2.Server`), with `choices` and with `serving`, by the names of `Net.Http2.Serving`. There a request comes with the `tunnel` that it asks for, its `site`, which is the
   authority that it is for, and how soon the client wants the response, in `priorities`. `respond` answers on a `stream` with `status` and
-  `fields`, and `isEnd` when nothing follows; `promise` makes a request `on` the stream of another one, for one of the `hosts`; and `announce`
-  says that the end comes, which `leave` is.
+  `fields`, and `isEnd` when nothing follows; `promise` makes a request `on` the stream of another one, for one of the `hosts`; `alternatives`
+  says with a `value` of `Alt-Svc` where else the resources of an `origin` are, or those of the origin of a `stream`, and `origins` for which
+  `origins` the connection is; and `announce` says that the end comes, which `leave` is.
 - `request` sends one: `method`, `uri` and `fields`; then its `content`, or `parts` of it with `trailers`, in HTTP/1.1, whose
   `habit` says how it wants its connections, and `isProxied` that it goes to a proxy. In HTTP/2 `hasContent` says that more
   comes, `protocol` is that of an extended CONNECT, `isWebSocket` that this is one, `indexing` and `huffman` say how its fields
@@ -280,7 +281,7 @@ def leeway2 (r : Json) : Except String Http2.Leeway := do
   let r ← r.getD "leeway" some (.obj [])
   r.only ["dropsBehindEnd", "checksEveryScheme", "endsForOrder", "endsForWindows", "endsForSizes", "endsForNoPadding",
     "endsForLength", "endsForPongs", "endsWithPeer", "checksLast", "keepsCodes", "checksLengths", "mostContinuations",
-    "mostSettings", "mostFields"]
+    "mostSettings", "mostFields", "dropsCutOrigins", "endsForNoValue"]
   return {
     dropsBehindEnd := ← flag r "dropsBehindEnd", checksEveryScheme := ← flag r "checksEveryScheme"
     endsForOrder := ← flag r "endsForOrder", endsForWindows := ← flag r "endsForWindows", endsForSizes := ← flag r "endsForSizes"
@@ -288,6 +289,7 @@ def leeway2 (r : Json) : Except String Http2.Leeway := do
     endsForPongs := ← flag r "endsForPongs", endsWithPeer := ← flag r "endsWithPeer", checksLast := ← flag r "checksLast"
     keepsCodes := ← flag r "keepsCodes", checksLengths := ← flag r "checksLengths"
     mostContinuations := ← nat? r "mostContinuations", mostSettings := ← nat? r "mostSettings"
+    dropsCutOrigins := ← flag r "dropsCutOrigins", endsForNoValue := ← flag r "endsForNoValue"
     mostFields := ← nat? r "mostFields" }
 
 def settings (r : Json) : Except String (List Http2.Setting) :=
@@ -322,6 +324,12 @@ def eventOf2 : Http2.Event → Json
   | .pong data => event "pong" [("bytes", .ofHex data)]
   | .room => event "room"
   | .unread id size => event "unread" [("stream", ofOption ofNat id), ("size", ofNat size)]
+  | .extension (.alternatives about value) =>
+    let (id, origin) : Option Nat × Option Origin := match about with
+      | .stream id => (some id, none)
+      | .origin own => (none, some own)
+    event "alternatives" [("stream", ofOption ofNat id), ("origin", ofOption (.ofBytes ·.ascii) origin), ("value", .ofBytes value)]
+  | .extension (.origins all) => event "origins" [("origins", .arr (all.map (.ofBytes ·.ascii)))]
 
 /-- What goes out behind a step, what whoever asked gets to know, and what the connection is at. -/
 def said2 (own : Http2.Connection) (frames : List Http2.Frame) (events : List Http2.Event) (first : Bytes)
@@ -474,6 +482,15 @@ def askServer (r : Json) (server : Http2.Server) (rest : Bytes) (ask : String) :
     | some frame => return answer server rest [frame]
     | none => return sent none
   | "settings" => return sent (server.changeSettings (← settings r))
+  | "alternatives" =>
+    let value ← bytes r "value"
+    let about : Option Http2.About ← match ← bytes? r "origin" with
+      | some own => pure ((Origin.parse? own).map .origin)
+      | none => pure (some (.stream (← id)))
+    return sent ((about.bind fun about => server.tellAlternatives about value).map fun frame => (server, [frame]))
+  | "origins" =>
+    let all := (← strings r "origins").mapM fun own => Origin.parse? own.toUTF8
+    return sent ((all.bind server.tellOrigins).map fun frames => (server, frames))
   | "announce" => return sent server.announceEnd
   | "leave" => return sent (some server.leave)
   | "calm" => return sent (some (server.calm (← nat r "size"), []))

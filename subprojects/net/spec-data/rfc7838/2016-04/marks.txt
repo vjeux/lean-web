@@ -18,48 +18,108 @@
   ("h2", "new.example.com", "81")
 2/9 reader
   By their nature, alternative services are explicitly at the granularity
+2/10 Net.AltSvc.Way, Net.AltSvc.Way.used
+  Alternative services do not replace or change the origin for any given
 2/11 reader
   The alternative service is essentially alternative routing information
+2/12 Net.AltSvc.Known.ways, Net.AltSvc.Way
+  Each origin maps to a set of these routes -- the default route is derived
 2/13 reader
   Furthermore, it is important to note that the first member of an
+2/14 Net.AltSvc.Way.place, Net.AltSvc.Way
+  This means that clients using an alternative service can change the host,
+2/15 Net.AltSvc.Way.isAssured
+  Importantly, this includes its security context; in particular, when TLS
+2/16 Net.AltSvc.Way, Net.AltSvc.Way.used
+  Likewise, the Host header field ([RFC7230], Section 5.4) is still derived
 2/17 out it is about a user interface, which no program can see
   The changes MAY, however, be made visible in debugging tools, consoles,
 2/18 head
   Formally, an alternative service is identified by the combination of:
+2/19 Net.AltSvc.Service
+  o An Application Layer Protocol Negotiation (ALPN) protocol name, as per
+2/20 Net.AltSvc.Service
+  o A host, as per [RFC3986], Section 3.2.2
+2/21 Net.AltSvc.Service
+  o A port, as per [RFC3986], Section 3.2.3
+2/22 Net.AltSvc.Service, Net.AltSvc.Way.isAssured
+  The ALPN protocol name is used to identify the application protocol or
+2/23 Net.AltSvc.isWithoutTls
+  Note that for the purpose of this specification, an ALPN protocol name
+2/24 Net.AltSvc.isWithoutTls
+  In particular, the ALPN name "http/1.1", registered by Section 6 of
+2/25 Net.AltSvc.Alternative, Net.AltSvc.Known
+  Additionally, each alternative service MUST have a freshness lifetime,
 2/26 reader
   There are many ways that a client could discover the alternative
 2/27 reader
   This document describes two such mechanisms: the "Alt-Svc" HTTP header
 2/28 reader
   The remainder of this section describes requirements that are common to
+2.1/1 Net.AltSvc.Way.isAssured, Net.AltSvc.Service.isUsable
+  Clients MUST have reasonable assurances that the alternative service is
 2.1/2 reader
   This mitigates the attack described in Section 9.2.
+2.1/3 Net.AltSvc.Way.isAssured, Net.AltSvc.Service.isUsable
+  For the purposes of this document, "reasonable assurances" can be
+2.1/4 Net.AltSvc.Rules, Net.AltSvc.Service.isUsable
+  Clients MAY impose additional criteria for establishing reasonable
 2.1/5 reader
   For example, if the origin's host is "www.example.com" and an alternative
+2.1/6 Net.AltSvc.isWithoutTls, Net.AltSvc.Service.isUsable
+  However, if either is offered with the "h2c" protocol, the client cannot
 2.2/1 reader
   Mechanisms for discovering alternative services also associate a
 2.2/2 reader
   Clients can choose to use an alternative service instead of the origin at
 2.2/3 reader
   Clients with existing connections to an alternative service do not need
+2.2/4 Net.AltSvc.Known.replace
+  Alternative services are fully authoritative for the origin in question,
 2.2/5 reader
   When alternative services are used to send a client to the most optimal
+2.2/6 Net.AltSvc.Known.changeNetwork
+  Therefore, clients SHOULD remove from cache all alternative services that
+2.3/1 Net.AltSvc.Service.isUsable
+  A client MUST NOT use a TLS-based alternative service unless the client
 2.3/2 reader
   This supports the conservation of IP addresses on the alternative service
+2.3/3 Net.AltSvc.Way.serverName
+  Note that the SNI information provided in TLS by the client will be that
+2.4/1 Net.AltSvc.Rules, Net.AltSvc.Service.isUsable
+  By their nature, alternative services are OPTIONAL: clients do not need
 2.4/2 reader
   However, it is advantageous for clients to behave in a predictable way
+2.4/3 Net.AltSvc.Known.choices, Net.AltSvc.Known.plan
+  Therefore, if a client supporting this specification becomes aware of an
+2.4/4 Net.AltSvc.Known.hear
+  A viable alternative service is then treated in every way as the origin;
+2.4/5 Net.AltSvc.Known.choices
+  If a client becomes aware of multiple alternative services, it chooses
 2.4/6 reader
   For example, an origin might advertise multiple alternative services to
+2.4/7 Net.AltSvc.Known.choices
+  A client configured to use a proxy for a given request SHOULD NOT
+2.4/8 Net.AltSvc.Way.used
+  When a client uses an alternative service for a request, it can indicate
 2.4/9 reader
   The client does not need to block requests on any existing connection; it
 2.4/10 reader
   However, if the security properties of the existing connection are weak
+2.4/11 Net.AltSvc.Known.ways, Net.AltSvc.Known.plan
+  Furthermore, if the connection to the alternative service fails or is
 2.4/12 reader
   Note, however, that this could be the basis of a downgrade attack, thus
+2.4/13 Net.AltSvc.Way.isAssured
+  If the connection to the alternative service does not negotiate the
 3/1 reader
   An HTTP(S) origin server can advertise the availability of alternative
 3/2 Net.Grammar.AltSvc.Alt_Svc, Net.Grammar.AltSvc.alt_authority, Net.Grammar.AltSvc.alt_value, Net.Grammar.AltSvc.alternative, Net.Grammar.AltSvc.clear, Net.Grammar.AltSvc.parameter, Net.Grammar.AltSvc.protocol_id
   Alt-Svc = clear / 1#alt-value clear = %s"clear"; "clear", case-sensitive
+3/3 Net.AltSvc.Offered, Net.AltSvc.Offered.read?
+  The field value consists either of a list of values, each of which
+3/4 Net.AltSvc.Offered.read?, Net.AltSvc.Known.replace
+  A field value containing the special value "clear" indicates that the
 3/5 reader
   ALPN protocol names are octet sequences with no additional constraints on
 3/6 out it asks something of authors, and nothing of who reads what they make
@@ -74,40 +134,94 @@
   When using percent-encoding, uppercase hex digits MUST be used.
 3/13 reader
   With these constraints, recipients can apply simple string comparison to
+3/14 Net.AltSvc.Alternative.parse?
+  The "alt-authority" component consists of an OPTIONAL uri-host ("host" in
+3/15 head
+  For example:
+3/16 Net.AltSvc.Alternative.parse?, Net.AltSvc.Way.place
+  Alt-Svc: h2=":8000" This indicates the "h2" protocol ([RFC7540]) on the
 3/17 reader
   An example involving a change of host:
+3/18 Net.AltSvc.Alternative.parse?
+  Alt-Svc: h2="new.example.org:80"
+3/19 Net.AltSvc.Alternative.parse?
+  This indicates the "h2" protocol on the host "new.example.org", running
 3/20 reader
   Note that the "quoted-string" syntax needs to be used because ":" is not
 3/21 head
   Examples for protocol name escaping:
+3/22 Net.AltSvc.escapedProtocol, Net.AltSvc.unescaped
+  +--------------------+-------------+---------------------+ | ALPN
 3/23 out what a server does is a choice
   Alt-Svc MAY occur in any HTTP response message, regardless of the status
 3/24 reader
   Note that recipients of Alt-Svc can ignore the header field (and are
 3/25 reader
   The Alt-Svc field value can have multiple values:
+3/26 Net.AltSvc.Offered.read?
+  Alt-Svc: h2="alt.example.com:8000", h2=":443"
+3/27 Net.AltSvc.Offered.read?, Net.AltSvc.Known.choices
+  When multiple values are present, the order of the values reflects the
 3/28 reader
   The value(s) advertised by Alt-Svc can be used by clients to open a new
+3/29 Net.AltSvc.Known.plan
+  Subsequent requests can start using this new connection immediately or
 3/30 out what a server does is a choice
   When using HTTP/2 ([RFC7540]), servers SHOULD instead send an ALTSVC
 3/31 reader
   A single ALTSVC frame can be sent for a connection; a new frame is not
 3/32 reader
   Note that, despite this recommendation, Alt-Svc header fields remain
+3/33 Net.AltSvc.Alternative.parse?
+  Each "alt-value" is followed by an OPTIONAL semicolon-separated list of
 3/34 reader
   This specification defines two parameters: "ma" and "persist", defined in
+3/35 Net.AltSvc.Alternative.parse?
+  Unknown parameters MUST be ignored.
+3/36 Net.AltSvc.Alternative.parse?
+  That is, the values (alt-value) they appear in MUST be processed as if
 3/37 reader
   New parameters can be defined in extension specifications (see Section
+3/38 Net.AltSvc.Alternative.parse?
+  Note that all field elements that allow "quoted-string" syntax MUST be
+3.1/1 Net.AltSvc.Alternative.parse?, Net.AltSvc.Known.hear
+  When an alternative service is advertised using Alt-Svc, it is considered
+3.1/2 Net.AltSvc.Alternative.parse?
+  This can be modified with the "ma" (max-age) parameter.
+3.1/3 head
+  Syntax:
+3.1/5 Net.AltSvc.Known.replace, Net.AltSvc.ageAt
+  The delta-seconds value indicates the number of seconds since the
+3.1/6 Net.AltSvc.Alternative.parse?
+  Alt-Svc: h2=":443"; ma=3600
 3.1/7 reader
   See Section 4.2.3 of [RFC7234] for details on determining the response
 3.1/8 reader
   For example, a response:
+3.1/9 Net.AltSvc.Known.hear
+  HTTP/1.1 200 OK Content-Type: text/html Cache-Control: max-age=600 Age:
+3.1/10 Net.AltSvc.Known.replace
+  indicates that an alternative service is available and usable for the
+3.1/11 Net.AltSvc.Known.hear, Net.AltSvc.ageAt
+  However, the response has already been cached for 30 seconds (as per the
 3.1/12 reader
   Note that the freshness lifetime for HTTP caching (here, 600 seconds)
+3.1/13 Net.AltSvc.Known.replace
+  When an Alt-Svc response header field is received from an origin, its
+3.1/14 Net.AltSvc.Known.changeNetwork
+  By default, cached alternative services will be cleared when the client
 3.1/15 reader
   Alternative services that are intended to be longer lived (such as those
+3.1/16 head
+  Syntax:
+3.1/18 head
+  For example:
+3.1/19 Net.AltSvc.Alternative.parse?
+  Alt-Svc: h2=":443"; ma=2592000; persist=1
 3.1/20 reader
   This specification only defines a single value for "persist".
+3.1/21 Net.AltSvc.Alternative.parse?
+  Clients MUST ignore "persist" parameters with values other than "1".
 3.1/22 reader
   See Section 2.2 for general requirements on caching alternative services.
 4/1 reader
@@ -116,26 +230,68 @@
   The ALTSVC frame is a non-critical extension to HTTP/2.
 4/3 reader
   Endpoints that do not support this frame will ignore it (as per the
+4/4 Net.Http2.Extension.read?, Net.AltSvc.Known.told
+  An ALTSVC frame from a server to a client on a stream other than stream 0
+4/5 Net.Http2.Extension.read?, Net.AltSvc.Known.told
+  An ALTSVC frame from a server to a client on stream 0 indicates that the
+4/6 Net.AltSvc.Known.told
+  An association with an origin that the client does not consider
+4/7 Net.Http2.altSvcType
+  The ALTSVC frame type is 0xa (decimal 10).
+4/8 Net.Http2.AltSvcPayload.codec
+  +-------------------------------+-------------------------------+ |
+4/9 head
+  ALTSVC Frame Payload
 4/10 head
   The ALTSVC frame contains the following fields:
+4/11 Net.Http2.AltSvcPayload.codec
+  Origin-Len: An unsigned, 16-bit integer indicating the length, in octets,
+4/12 Net.Http2.Extension.read?
+  Origin: An OPTIONAL sequence of characters containing the ASCII
+4/13 Net.Http2.AltSvcPayload.codec, Net.AltSvc.Known.told
+  Alt-Svc-Field-Value: A sequence of octets (length determined by
 4/14 reader
   The ALTSVC frame does not define any flags.
 4/15 reader
   The ALTSVC frame is intended for receipt by clients.
+4/16 Net.Http2.Connection.takeExtension
+  A device acting as a server MUST ignore it.
+4/17 Net.Http2.Extension.read?
+  An ALTSVC frame on stream 0 with empty (length 0) "Origin" information is
+4/18 Net.Http2.Extension.read?
+  An ALTSVC frame on a stream other than stream 0 containing non-empty
 4/19 reader
   The ALTSVC frame is processed hop-by-hop.
 4/20 out what an intermediary does is outside of the browser
   An intermediary MUST NOT forward ALTSVC frames, though it can use the
+4/21 Net.AltSvc.Known.told
+  Receiving an ALTSVC frame is semantically equivalent to receiving an
+4/22 Net.AltSvc.Known.told
+  As a result, the ALTSVC frame causes alternative services for the
 4/23 reader
   Note that it would be unwise to mix the use of Alt-Svc header fields with
+5/1 Net.AltSvc.Way.used
+  The Alt-Used header field is used in requests to identify the alternative
 5/2 Net.Grammar.AltSvc.Alt_Used
   Alt-Used = uri-host [ ":" port ]
 5/3 reader
   Alt-Used is intended to allow alternative services to detect loops,
+5/4 Net.AltSvc.Way.used
+  When using an alternative service, clients SHOULD include an Alt-Used
+5/5 head
+  For example:
+5/6 Net.AltSvc.Way.used
+  GET /thing HTTP/1.1 Host: origin.example.com Alt-Used:
 6/1 reader
   The 421 (Misdirected Request) status code is defined in Section 9.1.2 of
 6/2 reader
   This can be used to indicate that an alternative service is not
+6/3 Net.AltSvc.Known.misdirected
+  Clients receiving 421 (Misdirected Request) from an alternative service
+6/4 Net.AltSvc.Known.plan
+  Regardless of the idempotency of the request method, they MAY retry the
+6/5 Net.AltSvc.Known.hear
+  An Alt-Svc header field in a 421 (Misdirected Request) response MUST be
 8/1 out it asks something of authors, and nothing of who reads what they make
   An internationalized domain name that appears in either the header field
 9.1/1 reader
@@ -166,6 +322,8 @@
   Alternative services could be used to persist such an attack.
 9.2/8 reader
   For example, an intermediary could man-in-the-middle TLS-protected
+9.2/9 Net.AltSvc.Way.isAssured
+  Implementations MUST perform any certificate-pinning validation (such as
 9.2/10 reader
   Implementations might also choose to add other requirements around which
 9.3/1 reader
@@ -182,6 +340,8 @@
   Such tracking could follow users across multiple networks, when the
 9.4/4 reader
   Clients that wish to prevent requests from being correlated can decide
+9.4/5 Net.AltSvc.Known.forget
+  In a user agent, any alternative service information MUST be removed when
 9.5/1 reader
   Some server-side HTTP applications make assumptions about security based
 9.5/2 reader

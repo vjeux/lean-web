@@ -1,4 +1,5 @@
 import Net.Http.Hpack
+import Net.Http.Http2Extensions
 import Net.Http.Priority
 
 /-!
@@ -165,6 +166,8 @@ inductive Event where
   /-- Bytes that count for the windows and that nobody reads: the padding of a stream, or a frame that was dropped, which counts
   for the connection only. They can be given back at once (`giveRoom`). -/
   | unread (id : Option Nat) (size : Nat)
+  /-- Something that an extension of HTTP/2 says: alternative services (RFC 7838, 4), or origins (RFC 8336, 2). -/
+  | extension (said : Extension)
 deriving DecidableEq, Repr
 
 /-- What a step gives: the connection behind it, the frames to send, and the events. -/
@@ -462,6 +465,20 @@ def Connection.ended (own : Connection) : Connection × List Event :=
   let events := (own.streams.filter (·.state != .closed)).map fun stream => Event.reset stream.id ErrorCode.INTERNAL_ERROR false
   ({ own with streams := [], isClosed := true, block := none }, events)
 
+/-- A frame of another type than those of RFC 9113. A client hears what the two that it knows say. "The ALTSVC frame is intended for
+receipt by clients. A device acting as a server MUST ignore it" (RFC 7838, 4), and an ORIGIN frame "allows a server to indicate what
+origin(s)" (RFC 8336, 2). What is about a stream says nothing any more once that is closed. -/
+def Connection.takeExtension (own : Connection) (frame : HttpFrame) : Outcome :=
+  if own.isServer then (own, [], [])
+  else match Extension.read? frame with
+    | .ok none => (own, [], [])
+    | .ok (some said) =>
+      let isLate := match said with
+        | .alternatives (.stream id) _ => ((own.stateOf id).1 matches .idle | .closed)
+        | _ => false
+      (own, [], if isLate then [] else [.extension said])
+    | .error why => own.failed why
+
 /-! ## One frame -/
 
 /-- Whether a frame is there for nothing, or could be there to make work: the ones that RFC 9113, 10.5 names. -/
@@ -531,7 +548,8 @@ def Connection.act (isAuthoritative : Head → Bool) (own : Connection) (isDropp
   | .priority_update _ => own.fail ErrorCode.PROTOCOL_ERROR
   -- "Implementations MUST ignore and discard frames of unknown types" (RFC 9113, 4.1; RFC 9113, 5.5); priorities say nothing to
   -- a client.
-  | .priority _ | .unknown _ => (own, [], [])
+  | .priority _ => (own, [], [])
+  | .unknown frame => own.takeExtension frame
 
 /-- What a client does with a frame that is wrong by its first nine bytes, or by its padding. Before the first `SETTINGS`
 nothing else can be there: "Clients and servers MUST treat an invalid connection preface as a connection error (Section 5.4.1)

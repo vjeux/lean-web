@@ -91,6 +91,9 @@ def short : Event → String
   | .pong _ => "pong"
   | .room => "room"
   | .unread _ size => s!"unread {size}"
+  | .extension (.alternatives (.stream id) value) => s!"alternatives of {id}: {String.fromUTF8! value}"
+  | .extension (.alternatives (.origin own) value) => s!"alternatives of {String.fromUTF8! own.ascii}: {String.fromUTF8! value}"
+  | .extension (.origins all) => s!"origins {", ".intercalate (all.map (String.fromUTF8! ·.ascii))}"
 
 /-- What a client sees when these frames come behind a request, and what it answers. -/
 def seen (own : Connection) (method : String) (frames : List Frame) (hasContent : Bool := false) : List String × List Frame :=

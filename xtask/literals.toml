@@ -43,6 +43,7 @@
 "4803333032580770726976617465611d4d6f6e2c203231204f637420323031332032303a31333a323120474d546e1768747470733a2f2f7777772e6578616d70" = "a header block of RFC 7541 §C.5.1, which has it in lines of 16 bytes"
 "4d6f6e2c203231204f63742032303133" = "a date in the header blocks of RFC 7541 §C.5, which has it in groups of two bytes"
 "P/1.1 500 Internal Server Error\r\n" = "of the example in RFC 5861 §4.1, with the line ends of RFC 9112 §2.1"
+"HTTP/1.1 200 OK\r\nContent-Type: text/html\r\n" = "of the example in RFC 7838 §3.1, with the line ends of RFC 9112 §2.1"
 "\r\nConnection: upgrade\r\nUpgrade: w" = "of the examples in RFC 9110 §7.8, with the line ends of RFC 9112 §2.1"
 "^[a-z0-9]+(-[a-z0-9]+)*$" = "WebGPU §3.6.2.4: the pattern of a normalized identifier string, held to all of the string"
 "or dispatchWorkgroupsIndirect() " = "WebGPU §5.1.2: what the page says of `INDIRECT`, over the end of a line"

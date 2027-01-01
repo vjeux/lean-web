@@ -26,7 +26,9 @@ const STANDARD: &str = "standard";
 const NODE: &str = "node";
 
 /// What Node does against a text and its profile here has nothing for, since that is for the comparison alone and these would be Lean for nobody (spec 069 DEC-15): only Node itself is held to them.
-const ONLY_IN_NODE: [&str; 7] = [
+const ONLY_IN_NODE: [&str; 9] = [
+    "rfc8336/a-set-of-129-origins",
+    "rfc8336/an-origin-that-is-none",
     "rfc8996/tls-1-0",
     "rfc8996/tls-1-1",
     "rfc9112/a-method-that-nobody-has",
@@ -37,7 +39,7 @@ const ONLY_IN_NODE: [&str; 7] = [
 ];
 
 /// The folders of `tests/profiles/` that these are in.
-const TEXTS: [&str; 4] = ["rfc8996", "rfc9112", "rfc9113", "rfc9325"];
+const TEXTS: [&str; 6] = ["rfc7838", "rfc8336", "rfc8996", "rfc9112", "rfc9113", "rfc9325"];
 
 /// What a case is about.
 enum Input {
@@ -195,6 +197,18 @@ const TYPES: [&str; 10] = [
     "CONTINUATION",
 ];
 
+/// The type of a frame by its name, or by its number: `TYPE_11`.
+fn kind_of(name: &str) -> Option<u8> {
+    match name {
+        "ALTSVC" => Some(http2::ALTSVC),
+        "ORIGIN" => Some(http2::ORIGIN),
+        _ => match TYPES.iter().position(|own| *own == name) {
+            Some(kind) => u8::try_from(kind).ok(),
+            None => name.strip_prefix("TYPE_")?.parse().ok(),
+        },
+    }
+}
+
 const FLAGS: [(&str, u8); 5] =
     [("END_STREAM", 1), ("ACK", 1), ("END_HEADERS", 4), ("PADDED", 8), ("PRIORITY", 32)];
 
@@ -202,15 +216,16 @@ const FLAGS: [(&str, u8); 5] =
 fn frame(words: &[String]) -> Result<http2::Frame> {
     let mut names = words[0].split('+');
     let name = names.next().unwrap_or("");
-    let kind = match TYPES.iter().position(|own| *own == name) {
-        Some(kind) => u8::try_from(kind)?,
-        None => name.strip_prefix("TYPE_").with_context(|| format!("no frame `{name}`"))?.parse()?,
-    };
+    let kind = kind_of(name).with_context(|| format!("no frame `{name}`"))?;
     let mut own = http2::Frame { kind, flags: 0, stream: 0, payload: Vec::new() };
     let mut last = 0;
     for name in names {
-        own.flags |=
-            FLAGS.iter().find(|(own, _)| *own == name).with_context(|| format!("no flag `{name}`"))?.1;
+        // One without a name is a number: `+0x10`.
+        let flag = match name.strip_prefix("0x") {
+            Some(digits) => u8::from_str_radix(digits, 16).ok(),
+            None => FLAGS.iter().find(|(own, _)| *own == name).map(|own| own.1),
+        };
+        own.flags |= flag.with_context(|| format!("no flag `{name}`"))?;
     }
     for (i, word) in words[1..].iter().enumerate() {
         if let Some(times) = word.strip_prefix('*') {
@@ -255,11 +270,9 @@ impl Input {
         }
         let mut steps = Vec::new();
         for words in &statements {
-            let is_frame = words[0]
-                .split('+')
-                .next()
-                .is_some_and(|name| TYPES.contains(&name) || name.starts_with("TYPE_"));
-            if is_frame {
+            let name = words[0].split('+').next().unwrap_or("");
+            // `frame` refuses a type that is none.
+            if kind_of(name).is_some() || name.starts_with("TYPE_") {
                 steps.push(http2::Step::Frames(vec![frame(words)?]));
             } else {
                 let [method, path] = &words[..] else { bail!("a request has a method and a path") };
@@ -483,7 +496,17 @@ mod tests {
         assert_eq!((frames[3].kind, &frames[3].payload[..]), (7, &[0, 0, 0, 1, 0, 0, 0, 2][..]));
         let frame = |line: &str| frame(&words(line).unwrap()).unwrap().payload;
         assert_eq!(frame(r#"DATA 1 0x01 "ab" *3 "c""#), b"\x01abababc");
-        for wrong in ["TYPE_X 1", "DATA+MORE 1", "DATA 1 x", "GET"] {
+        let Input::Http2(own) =
+            Input::read("rfc8336", "ORIGIN+0x10 0; ALTSVC 1; TYPE_11+0x1+PADDED 0").unwrap()
+        else {
+            panic!()
+        };
+        let kinds = own.steps.iter().filter_map(|step| match step {
+            http2::Step::Frames(all) => Some((all[0].kind, all[0].flags)),
+            http2::Step::Request(_) => None,
+        });
+        assert_eq!(kinds.collect::<Vec<_>>(), [(12, 16), (10, 0), (11, 9)]);
+        for wrong in ["TYPE_X 1", "DATA+MORE 1", "DATA+0x100 1", "DATA 1 x", "GET"] {
             assert!(Input::read("rfc9113", wrong).is_err(), "{wrong}");
         }
     }

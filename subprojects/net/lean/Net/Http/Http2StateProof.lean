@@ -1162,6 +1162,16 @@ private theorem Connection.addToBlock_closedMono (isAuthoritative : Head → Boo
     · simp only [h2, Bool.false_eq_true, ↓reduceIte]
       exact Connection.ClosedMono.refl c
 
+private theorem Connection.takeExtension_closedMono (c : Connection) (frame : HttpFrame) :
+    c.ClosedMono (c.takeExtension frame).1 := by
+  unfold Connection.takeExtension
+  split
+  · exact Connection.ClosedMono.refl c
+  · split
+    · exact Connection.ClosedMono.refl c
+    · exact Connection.ClosedMono.refl c
+    · exact Connection.failed_closedMono c _
+
 private theorem Connection.act_closedMono (isAuthoritative : Head → Bool)
     (c : Connection) (isDropped : Bool) (frame : Frame) (hwf : c.WF) :
     c.ClosedMono (c.act isAuthoritative isDropped frame).1 := by
@@ -1223,7 +1233,7 @@ private theorem Connection.act_closedMono (isAuthoritative : Head → Bool)
   | continuation _ => exact Connection.fail_closedMono c ErrorCode.PROTOCOL_ERROR
   | priority_update _ => exact Connection.fail_closedMono c ErrorCode.PROTOCOL_ERROR
   | priority _ => exact Connection.ClosedMono.refl c
-  | unknown _ => exact Connection.ClosedMono.refl c
+  | unknown uf => exact Connection.takeExtension_closedMono c uf
 
 private theorem Connection.refuse_closedMono (c : Connection) (why : Failure) (start : FrameStart) :
     c.ClosedMono (c.refuse why start).1 := by

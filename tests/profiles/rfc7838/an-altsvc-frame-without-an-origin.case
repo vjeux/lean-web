@@ -1,0 +1,10 @@
+# An ALTSVC frame on stream 0 without an origin "is invalid and MUST be ignored" (RFC 7838 §4).
+
+SETTINGS; GET /; ALTSVC 0 0x0000 "h2=\":1\""; HEADERS+END_HEADERS+END_STREAM 1 {:status: 200}
+
+standard:
+1: final [:status: 200], done
+the connection goes on
+node:
+1: not done
+the connection fails with INTERNAL_ERROR

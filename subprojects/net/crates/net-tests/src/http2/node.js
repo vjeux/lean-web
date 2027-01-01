@@ -4,6 +4,11 @@
 // its answers in the order of the requests, and `feed` gives it bytes of a client.
 const http2 = require("http2");
 
+// Node looks at ORIGIN frames over TLS only, and takes the first origin of its set from the socket. That is one which it has put around the connection here.
+for (const [name, value] of [["encrypted", true], ["alpnProtocol", "h2"], ["servername", "a.test"]]) {
+  Object.defineProperty(require("net").Socket.prototype, name, { get() { return this.stream?.isSecured ? value : undefined; } });
+}
+
 let end, session, streams, others;
 
 function watch(id, stream, own) {
@@ -39,6 +44,7 @@ async function begin({ settings }) {
   streams = {};
   others = [];
   const own = end;
+  own.isSecured = true;
   session = http2.connect("http://a.test", { createConnection: () => own, settings });
   const [now, all, mine] = [session, streams, others];
   now.on("stream", (stream, _, flags, raw) => {
@@ -46,6 +52,8 @@ async function begin({ settings }) {
     if (mine === others) watch(stream.id, stream, { request: pairs(raw), parts: [], content: "", isEnded: false, code: null });
   });
   now.on("goaway", (code, last) => { steps++; mine.push(["leaving", code, last]); });
+  now.on("altsvc", (value, origin, stream) => { steps++; mine.push(["alternatives", stream, hex(origin), hex(value)]); });
+  now.on("origin", (origins) => { steps++; mine.push(["origins", origins.map(hex)]); });
   now.on("error", (error) => { steps++; mine.push(["error", error.code, error.errno ?? null]); });
   now.on("frameError", (type, code, id) => { steps++; mine.push(["frameError", type, code, id]); });
   return said();

@@ -2,6 +2,7 @@ import Net.Run.Client
 import Net.Run.Connections
 import Net.Run.Dns
 import Net.Run.Named
+import Net.Run.Places
 import Net.Run.Secured
 import Net.Run.Tls
 
@@ -12,6 +13,7 @@ import Net.Run.Tls
 
 - values that stand for themselves, with one answer each: `Net.Run.Values`;
 - what a client does, and a cache that lasts from one line to the next: `Net.Run.Client`;
+- where else the resources of an origin are, and for which origins a connection is, which last as well: `Net.Run.Places`;
 - a connection of HTTP/1.1 or HTTP/2, or messages of the first, which last until the next one: `Net.Run.Connections`;
 - a connection of TLS, which has its own lines, `Net.Run.Tls`, and what else TLS has, `Net.Run.Secured`;
 - names of domains, and which servers have a service: `Net.Run.Dns`;
@@ -30,6 +32,7 @@ structure All where
   tls : State := {}
   http : Option Http := none
   cache : CacheState := {}
+  places : Places := {}
   /-- Whether the last connection that began was one of HTTP. -/
   isHttp : Bool := false
 
@@ -42,6 +45,7 @@ def respondAll (own : All) (r : Json) : Except String (IO (Json × All)) := do
   let isHttp ← match r.field? "over" with
     | none => pure (own.isHttp || ["http1", "messages", "http2"].contains ask)
     | some _ => oneOf [("http", true), ("tls", false)] r "over"
+  if let some (said, places) ← askPlaces own.places r then return pure (said, { own with places })
   if let some answer := alone.lookup ask then
     let said ← answer r
     return pure (said, own)

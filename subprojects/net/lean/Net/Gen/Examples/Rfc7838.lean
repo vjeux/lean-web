@@ -12,4 +12,27 @@ def alternatives : List String := [
   "h2=\":443\"; ma=3600",
   "h2=\":443\"; ma=2592000; persist=1"]
 
+/-- (see RFC 7838, 3) -/
+def names : List String := [
+  "ALPN protocol name|protocol-id|Note",
+  "h2|h2|No escaping needed",
+  "w=x:y#z|w%3Dx%3Ay#z|\"=\" and \":\" escaped",
+  "x%y|x%25y|\"%\" needs escaping"]
+
+/-- (see RFC 7838, 3.1) -/
+def responses : List String := [
+  "HTTP/1.1 200 OK\r\n\
+    Content-Type: text/html\r\n\
+    Cache-Control: max-age=600\r\n\
+    Age: 30\r\n\
+    Alt-Svc: h2=\":8000\"; ma=60\r\n\
+    \r\n"]
+
+/-- (see RFC 7838, 5) -/
+def requests : List String := [
+  "GET /thing HTTP/1.1\r\n\
+    Host: origin.example.com\r\n\
+    Alt-Used: alternate.example.net\r\n\
+    \r\n"]
+
 end Net.Examples.Rfc7838
