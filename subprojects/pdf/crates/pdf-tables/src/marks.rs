@@ -211,18 +211,27 @@ impl Places {
         Ok(Places { clauses: own.collect() })
     }
 
-    /// Whether a thing is meant: by its clause where the word is one, and `F` is an annex and no figure; and otherwise by its name.
-    fn is_meant(&self, name: &str, asked: &str) -> bool {
-        let is_in = |clauses: &BTreeSet<String>| clauses.iter().any(|clause| is_below(clause, asked));
-        match self.clauses.values().any(is_in) {
-            true => self.clauses.get(name).is_some_and(is_in),
-            false => begins_with(name, asked),
-        }
+    /// What somebody means by a word. All clauses are looked at to know whether it is one, so this is asked once for each word, and not for each thing that it could mean.
+    fn asked<'a>(&self, word: &'a str) -> Asked<'a> {
+        let is_clause =
+            self.clauses.values().any(|clauses| clauses.iter().any(|clause| is_below(clause, word)));
+        Asked { word, is_clause }
     }
 
-    fn is_one_of(&self, name: &str, asked: &[&str]) -> bool {
-        asked.iter().any(|one| self.is_meant(name, one))
+    /// Whether a thing is meant.
+    fn is_meant(&self, name: &str, asked: &Asked) -> bool {
+        let is_in = |clauses: &BTreeSet<String>| clauses.iter().any(|clause| is_below(clause, asked.word));
+        match asked.is_clause {
+            true => self.clauses.get(name).is_some_and(is_in),
+            false => begins_with(name, asked.word),
+        }
     }
+}
+
+/// A word that somebody names things with: a clause with all that stands in it, and `F` is an annex and no figure; or the beginning of their names.
+struct Asked<'a> {
+    word: &'a str,
+    is_clause: bool,
 }
 
 impl Marked {
@@ -297,8 +306,10 @@ pub fn sign(text: &Text, lane: &str, asked: &[&str]) -> Result<String> {
     let all = accounted(text, &cited, &whole)?;
     let waits = whole.waiting(&cited, &all)?.into_iter();
     let mut waits: Vec<Waiting> = waits.map(|(name, number)| (name.clone(), (name, number))).collect();
-    let is_named = |name: &str, asked: &str| places.is_meant(name, asked);
-    waits.retain(|(name, _)| signed.names.is_empty() || places.is_one_of(name, &signed.names));
+    let words: BTreeMap<&str, Asked> = asked.iter().map(|word| (*word, places.asked(word))).collect();
+    let is_named = |name: &str, asked: &str| places.is_meant(name, &words[asked]);
+    let is_one_of = |name: &str| signed.names.iter().any(|asked| is_named(name, asked));
+    waits.retain(|(name, _)| signed.names.is_empty() || is_one_of(name));
     ensure!(
         !waits.is_empty(),
         "nothing that waits for a second reader stands there or has a name that starts so"
@@ -490,7 +501,8 @@ mod tests {
         ];
         let places = Places { clauses: clauses.into_iter().collect() };
         let meant = |asked: &str| {
-            let own = places.clauses.keys().filter(|name| places.is_meant(name, asked));
+            let asked = places.asked(asked);
+            let own = places.clauses.keys().filter(|name| places.is_meant(name, &asked));
             own.map(String::as_str).collect::<Vec<_>>()
         };
         assert_eq!(meant("7.5"), ["0x00000001", "Figure_5"]);
