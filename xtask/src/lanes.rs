@@ -449,8 +449,10 @@ impl Lacks {
                 let _ = writeln!(out, "    - {lack}");
             }
             for name in again {
-                let _ =
-                    writeln!(out, "    - {name} within a day: its Lean is another one since it was compared");
+                let _ = writeln!(
+                    out,
+                    "    - again before the text is through, and nobody waits for it: {name}, whose Lean or an input is another one since it found nothing"
+                );
             }
             for (lack, after) in later {
                 let _ = writeln!(out, "    - when {after} is written, {lack}");

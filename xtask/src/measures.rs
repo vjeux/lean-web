@@ -18,7 +18,7 @@ use crate::coverage::{self, Explains, Listed, State, Texts};
 use crate::lanes::{Lanes, Name};
 use crate::modules::{self, Module};
 use crate::own_suites::OwnSuite;
-use crate::repo::{self, Repo};
+use crate::repo::Repo;
 use crate::same::{self, Same};
 use crate::tree::{Finding, Tree};
 use crate::{clock, differential, generate, layout, own_comparisons, own_suites, suites};
@@ -481,7 +481,7 @@ pub struct Measured {
     /// text.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub whose: BTreeMap<String, BTreeSet<String>>,
-    /// The comparisons that were done on other Lean than this, less than a day ago: they are to be done again, and the next text need not wait for that.
+    /// The comparisons that found nothing on other Lean than this, or with other inputs: they are to be done again before anybody calls the text through, and nobody waits for that.
     #[serde(default)]
     pub again: Vec<String>,
     /// What it lacks as well, and is not asked for until another text is written: each with that text.
@@ -787,9 +787,6 @@ pub struct Mutated {
     pub time: i64,
 }
 
-/// How long a record of other Lean still counts for the order of the texts, in seconds: Lean that several lanes write changes every hour.
-const DAY: i64 = 86_400;
-
 /// The records of a checkout, by the name of the comparison below that of the text.
 fn records(tree: &Tree) -> Result<BTreeMap<String, Record>> {
     let own = tree.files.iter().filter_map(|(path, text)| {
@@ -955,17 +952,14 @@ pub struct Gate {
     explained: BTreeSet<String>,
     /// A number of the Lean of each entry that is compared with something or has a record of its mutations.
     lean: BTreeMap<String, String>,
-    /// When its newest commit was made.
-    time: i64,
 }
 
 impl Gate {
     /// That of a checkout, whose generated modules are there.
     pub fn of(repo: &Repo, tree: &Tree, explains: &Explains) -> Result<Gate> {
         let Some(measures) = Measures::of(tree)? else { return Ok(Gate::default()) };
-        let time = repo::output(repo.command("git").args(["log", "-1", "--format=%ct"]))?;
         let suites = ask(repo, tree, &measures)?;
-        Gate::with(tree, measures, suites, &modules::load(repo)?, time.trim().parse()?, explains)
+        Gate::with(tree, measures, suites, &modules::load(repo)?, explains)
     }
 
     fn with(
@@ -973,7 +967,6 @@ impl Gate {
         measures: Measures,
         suites: Suites,
         modules: &[Module],
-        time: i64,
         explains: &Explains,
     ) -> Result<Gate> {
         let there = There::of(tree, suites)?;
@@ -988,7 +981,7 @@ impl Gate {
         };
         let asked = measures.0.iter().filter(|(entry, own)| is_asked(entry, own));
         let lean = asked.map(|(entry, own)| (entry.clone(), number_of_lean(modules, &own.lean))).collect();
-        Ok(Gate { measures, asks: true, there, explained, lean, time })
+        Ok(Gate { measures, asks: true, there, explained, lean })
     }
 
     /// What each entry is asked for.
@@ -1146,12 +1139,10 @@ impl Gate {
                 continue;
             };
             let is_of_this = self.lean.get(entry) == Some(&record.lean) && record.inputs == *inputs;
-            // A record of a time to come would never get old.
-            let is_new = (0..DAY).contains(&(self.time - record.time));
             let Record { cases, differ, seconds, .. } = *record;
             if seconds < SECONDS {
                 found.push(Lack::NotCompared { name: name(), is_void: false });
-            } else if !is_of_this && (differ > 0 || !is_new) {
+            } else if !is_of_this && differ > 0 {
                 found.push(Lack::NotCompared { name: name(), is_void: true });
             } else if cases < least {
                 found.push(Lack::TooFew { name: name(), cases, least });
@@ -1218,9 +1209,8 @@ pub mod tests {
         [dav1d.versions.1]\nfiles = { \"a\" = \"https://x.org/a\" }\n\
         hash = \"sha256:0000000000000000000000000000000000000000000000000000000000000000\"\nlicense = \"MIT\"\n";
 
-    /// When the newest commit there was made, and an hour before.
-    const NOW: i64 = 1_800_000_000;
-    const BEFORE: i64 = NOW - 3600;
+    /// When something was compared.
+    const BEFORE: i64 = 1_799_996_400;
 
     /// What a checkout with these files and no suite says of its texts. A path that is there twice has what stands last.
     pub fn gate(files: &[(&str, &str)]) -> Gate {
@@ -1252,7 +1242,7 @@ pub mod tests {
             .collect();
         let tree = Tree::of(&all);
         let measures = Measures::of(&tree).unwrap().unwrap();
-        Gate::with(&tree, measures, suites.clone(), &modules, NOW, &Explains::of(&tree)).unwrap()
+        Gate::with(&tree, measures, suites.clone(), &modules, &Explains::of(&tree)).unwrap()
     }
 
     /// AV1's suite, of which so many of 120 runs pass and so many others do not, and the rest are asked for by nobody.
@@ -1435,28 +1425,21 @@ pub mod tests {
         assert_eq!(not_known, ["codecs/av1: an input is not here", "codecs/dav1d: nobody has compared it"]);
         assert_eq!(lacks(&through()), [""; 0]);
         assert_eq!(gate(&[]).measured(("opus", "Codecs"), &|_| true).lacks, [Lack::Nothing]);
-        // Other Lean, but for its comments, and another input make a record void after a day, or one of a time to come at once; one that differs is none that passes, and
-        // one of few cases neither.
+        // Other Lean, but for its comments, and another input: what found nothing is to be done again, and holds nobody, however old it is. One that differs is none that passes, and one of few cases
+        // neither.
         let with = |files: &[(&str, String)]| {
             gate_of(&[&[(RECORD, record(LEAST, 0))], files].concat(), &suite(120, 0))
         };
         assert_eq!(lacks(&with(&[(LEAN, "-- one\ndef a := 1\n".into())])), [""; 0]);
-        let of_time = |time: i64| (RECORD, record(LEAST, 0).replace(&BEFORE.to_string(), &time.to_string()));
-        let old = of_time(NOW - 2 * DAY);
         for (path, text) in [(LEAN, "def a := 2\n".to_string()), ("external.toml", PINS.replace(":0", ":1"))]
         {
             let new = with(&[(path, text.clone())]);
             assert_eq!(lacks(&new), [""; 0]);
-            assert_eq!(new.measured(("av1", "Codecs"), &|_| true).again, ["codecs/dav1d"]);
-            for other in [&old, &of_time(NOW + 1000 * DAY)] {
-                let found = lacks(&with(&[(path, text.clone()), other.clone()]));
-                assert!(
-                    found.len() == 1 && found[0].contains("another one since it was compared"),
-                    "{found:?}"
-                );
-            }
+            let measured = new.measured(("av1", "Codecs"), &|_| true);
+            assert_eq!(measured.again, ["codecs/dav1d"]);
+            let found = lacks(&with(&[(path, text.clone()), (RECORD, record(LEAST, 3))]));
+            assert!(found.len() == 1 && found[0].contains("another one since it was compared"), "{found:?}");
         }
-        assert_eq!(lacks(&with(&[old])), [""; 0]);
         assert_eq!(
             lacks(&with(&[(RECORD, record(LEAST, 3))])),
             ["codecs/dav1d: 3 cases differ and nothing explains them"]
