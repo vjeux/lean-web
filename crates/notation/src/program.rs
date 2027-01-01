@@ -1290,17 +1290,19 @@ fn signature(writer: &Writer, header: &Header) -> Result<Vec<(&'static str, Code
 
 /// Whether an algorithm is declared to return a Completion Record (§5.2.4.4).
 pub fn returns_completion(header: &Header) -> bool {
-    fn is_completion(t: &Term) -> bool {
-        match t {
-            Term::Node("tcompletion", _) => true,
-            Term::Node("tname", parts) => parts[0].text() == "Completion Record",
-            Term::Node("teither", parts) => parts[0].parts().iter().any(is_completion),
-            _ => false,
-        }
-    }
     match &header.returns {
         Some(returns) => is_completion(returns),
         None => header.kind == Kind::Function,
+    }
+}
+
+/// Whether a type is that of Completion Records: `normal(List) | throw`.
+pub fn is_completion(t: &Term) -> bool {
+    match t {
+        Term::Node("tcompletion", _) => true,
+        Term::Node("tname", parts) => parts[0].text() == "Completion Record",
+        Term::Node("teither", parts) => parts[0].parts().iter().any(is_completion),
+        _ => false,
     }
 }
 

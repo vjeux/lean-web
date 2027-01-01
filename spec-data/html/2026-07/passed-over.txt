@@ -149,3 +149,19 @@ MapOf: the same
   ordered map
 InShadowIncludingTreeOrder: `ShadowIncludingDescendants` gives them in this order
   for each $b in ShadowIncludingDescendants($a)
+TheCurrentSettingsObject: there is one when there is a running execution context, which the notation asks with `#currentRealm()`
+  assert #currentRealm() is not undefined
+ParseAnImportMapString: the sentence says where that was made sure of
+  assert EndsWith(URLSerializer($a), ConcatenationOf(« <U+002F (/)> »)) is true
+MapOf: a JSON object as an Infra value is asked what it is, and none is made
+  if $a[$b] is not an ordered map then throw TypeError
+HTMLParseError: a script's parse error is one of its items, and the link to those of the parser is a slip (docs/spec-issues/fetching-scripts-slips.md)
+  $a.[[parse error]]
+FetchASingleImportedModuleScript: the sentence says where a failure would have been raised before
+  assert ModuleTypeAllowed($a, $b) is true
+IsAClassicScript: “a script” is what it finds, and the next step asks whether that is a classic one
+  let $a = TheScriptThatThrew()
+RunAClassicScript: the sentence says when it usually is the running script
+  let $a = TheScriptThatThrew()
+APromiseRejectedWith: nothing aborts a running script here (§8.1.4.5)
+  set $a = ThePromiseOf($b.Evaluate())

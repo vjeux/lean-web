@@ -1,0 +1,250 @@
+[a script]
+= 1
+[a script runs once]
+= 1
+[a clone of a script that ran]
+= 1
+[a clone of one that did not]
+= 1
+[a script that is in no document]
+= in none 1
+[a script without text gets some]
+= empty 1
+[a script without text gets an empty one first]
+= empty 1
+[a script gets its text in two parts]
+= 1 2
+[text in a fragment]
+= 1 2
+[only the text of its children counts]
+= 1 4
+[the type ""]
+= 1
+[the type "text/javascript"]
+= 1
+[the type " TEXT/JavaScript "]
+= 1
+[the type "text/javascript;charset=utf-8"]
+= 
+[the type "text/jscript"]
+= 1
+[the type "text/javascript1.5"]
+= 1
+[the type "text/javascript1.6"]
+= 
+[the type "application/json"]
+= 
+[the type "javascript"]
+= 
+[the type "MODULES"]
+= 
+[the type "text/plain"]
+= 
+[the language ""]
+= 1
+[the language "JavaScript"]
+= 1
+[the language "javascript1.2"]
+= 1
+[the language "vbscript"]
+= 
+[the language "ecmascript"]
+= 1
+[the language " javascript"]
+= 
+[a type and a language]
+= 1
+[nomodule]
+= 
+[for and event]
+= 1
+[for and event()]
+= 1
+[for another one]
+= 
+[for another event]
+= 
+[for alone]
+= 1
+[event alone]
+= 1
+[the type changes after it ran]
+= changed 1
+[two scripts at once]
+= 1 2
+[one removes the other]
+= 1  (chromium, webkit)
+= 1 2  (firefox)
+[one in the other's run]
+= 1 2 3
+[the script that runs]
+= true*2
+[the script that runs, in each other]
+= true*3
+[the script that runs, in a shadow tree]
+= true
+[the script that runs, when it throws]
+= true error(1) true
+[names of a script]
+= true false true 2
+[a script is sloppy]
+= true*2
+[jobs wait for the script around]
+= script after
+[a script throws new Error('a')]
+= 0 error(Error)
+[a script throws new TypeError('b')]
+= 0 error(TypeError)
+[a script throws 1]
+= 0 error(1)
+[a script throws 'x']
+= 0 error(x)
+[a script throws null]
+= 0 error(null)
+[a script throws undefined]
+= 0 error(undefined)
+[a script throws {}]
+= 0 error(object)
+[a script throws Symbol.iterator]
+= 0 error(Symbol(Symbol.iterator))
+[a script throws 1n]
+= 0 error(1)
+[a script that is none]
+= error(SyntaxError)
+[a name twice]
+= error(SyntaxError)
+[the next one runs all the same]
+= error(1) 2
+[reportError]
+= error(Error) error(1) error(null) error(undefined)
+[reportError without a value]
+= TypeError
+[an error is an ErrorEvent]
+= error(1) true*2 false*2 true*2 error  (chromium, webkit)
+= error(1) true*3 false true*2 error  (firefox)
+[a listener throws]
+= error(1) in it behind it
+[a listener runs a script that throws]
+= error(1) script
+[after a listener threw]
+= error(1) error(3)
+[new ErrorEvent]
+= ["a","","",0,0,"undefined",false]
+[new ErrorEvent with all]
+= ["a","1","x",2,3,"4",true]
+[new ErrorEvent with odd numbers]
+= ["a","","\ud800",4294967295,2,"null",false]  (chromium)
+= ["a","","�",4294967295,2,"null",false]  (firefox, webkit)
+[new ErrorEvent without a type]
+= TypeError
+[a module waits]
+= after module | 
+[a module runs once]
+= module | 
+[a module for browsers without modules]
+= module | 
+[the type of a module]
+= MODULE |   (chromium, webkit)
+= MODULE  module*2  |   (firefox)
+[what a module sees]
+= true*2 object true url,resolve | 
+[names of a module]
+= false | 
+[a module waits for what it awaits]
+= 1 3 2 | 
+[a module throws]
+= 0 error(1) | 
+[a module throws later]
+= 0 error(1) | 
+[a module that is none]
+= error(SyntaxError) | 
+[a module asks for a name that nothing says]
+= error(TypeError) | 
+[import() of such a name]
+= TypeError | 
+[import() with an attribute that nobody has]
+= TypeError | 
+[import() of a type that nobody has]
+= TypeError | 
+[import.meta.resolve]
+= resolve 1 data:a data:b TypeError*3 | 
+[map: one]
+=  | ~a=https://~.test/x ~b/c=https://~.test/y/c ~b=TypeError ~c=TypeError /d=https://~.test/d ./d=https://~.test/b/d ../d=https://~.test/d d:e=d:e //f.test/=https://f.test/
+[map: no map]
+=  | ~a=TypeError ./a=https://~.test/b/a https://~.test/é=https://~.test/%C3%A9 https://[=TypeError =TypeError data:a=data:a
+[map: a prefix of what was resolved]
+=  | https://~.test/d/e=https://~.test/d/e*2 https://~.test/d/f=https://~.test/d/f
+[map: what begins with what was resolved]
+=  | https://~.test/d=https://~.test/d https://~.test/de=https://~.test/z https://~.test/d=https://~.test/d
+[map: what was asked for in vain]
+=  | ~a=TypeError ~a=https://~.test/x ~ab=https://~.test/y
+[map: a name that was resolved]
+=  | ~a=https://~.test/x*2 ~ab=https://~.test/y ~a/b=https://~.test/q/b
+[map: a folder that was resolved]
+=  | ~a/b=https://~.test/x/b*2 ~a/bc=https://~.test/v ~a/c=https://~.test/u ~a/b/d=https://~.test/t/d
+[map: a longer folder in a later map]
+=  | ~a/b/c=https://~.test/2/c ~a/c=https://~.test/1/c ~a/b=https://~.test/3
+[map: a shorter folder in a later map]
+=  | ~a/b/c=https://~.test/2/c ~a/c=https://~.test/1/c
+[map: a longer folder in a scope of a later map]
+=  | ~a/b/c=https://~.test/2/c ~a/c=https://~.test/1/c
+[map: a longer scope in a later map]
+=  | ~a=https://~.test/2  (chromium, firefox)
+=  | ~a=https://~.test/1  (webkit)
+[map: a shorter scope in a later map]
+=  | ~a=https://~.test/2
+[map: the page as a scope in a later map]
+=  | ~a=https://~.test/1  (chromium, firefox)
+=  | ~a=https://~.test/2  (webkit)
+[map: shorter folders]
+=  | ~a/b/c=https://~.test/x ~a/b/d=TypeError ~a/e=TypeError ~a/b=https://~.test/3  (chromium, webkit)
+=  | ~a/b/c=https://~.test/x ~a/b/d=TypeError ~a/e=TypeError ~a/b=TypeError  (firefox)
+[map: a shorter name]
+=  | ~ab=https://~.test/x ~a=https://~.test/y ~ab=https://~.test/x  (chromium, webkit)
+=  | ~ab=https://~.test/x ~a=TypeError ~ab=https://~.test/x  (firefox)
+[map: scopes]
+=  | ~a=https://~.test/s
+[map: a scope after resolving]
+=  | ~a=https://~.test/x*2 ~ab=https://~.test/t
+[map: a scope's folder after resolving]
+=  | ~a/b=https://~.test/x*2 ~a/c=TypeError
+[map: two maps with one name]
+=  | ~a=https://~.test/x ~b=https://~.test/z
+[map: two maps with one scope]
+=  | ~a=https://~.test/1 ~b=https://~.test/3
+[map: null]
+=  | ~a=TypeError ~b/c=TypeError ~c=TypeError ~d=TypeError ~e/../g=TypeError ~e/%2e%2e/g=TypeError
+[map: null in a scope]
+=  | ~a=TypeError ~b=https://~.test/y
+[map: names that are URLs]
+=  | /x=https://~.test/1 https://~.test/x=https://~.test/1 ../y=https://~.test/2 https://~.test/z=https://~.test/3 ./q=https://~.test/4/q https://~.test/b/r=https://~.test/4/r =TypeError
+[map: the longest folder]
+=  | ~a/x=https://~.test/1/x ~a/b/x=https://~.test/2/x ~a/b/c=https://~.test/3 ~a/b/cd=https://~.test/2/cd
+[map: out of the folder]
+=  | ~a/../z=TypeError ~a/./z=https://~.test/x/y/z ~a/b/../z=https://~.test/x/y/z ~a//z=TypeError ~a/https://b.test/=TypeError
+[map: a scheme that is not special]
+=  | ~:a/x=~:a/x ~:b=https://~.test/2 ~:c=~:c
+[map: addresses]
+=  | ~a=https://b.test/ ~b=https://c.test/ ~c=https://~.test/d ~d=data:text/javascript,1 ~f=TypeError ~g/h=TypeError ~i=https://~.test/b/ ~j=TypeError
+[map: one name twice]
+=  | ~a=https://~.test/2
+[map: two names of one URL]
+=  | /x=https://~.test/3
+[map: folders and pages as scopes]
+=  | ~a=https://~.test/1 ~b=TypeError
+[map: three scopes]
+=  | ~a=https://~.test/6 ~b=https://~.test/5 ~c=https://~.test/3  (chromium, firefox)
+=  | ~a=https://~.test/4 ~b=https://~.test/5 ~c=https://~.test/3  (webkit)
+[map: no JSON]
+=  | error(SyntaxError)*2 ~a=TypeError  (chromium, firefox)
+=  | ~a=TypeError  (webkit)
+[map: no map at all]
+=  | error(TypeError)*7 ~a=TypeError  (chromium, firefox)
+=  | ~a=TypeError  (webkit)
+[map: a scope that is none]
+=  | error(TypeError)*2 ~a=TypeError  (chromium, firefox)
+=  | ~a=TypeError  (webkit)
+[map: keys that nobody knows]
+=  | ~a=https://~.test/x
+[an import map with an address of its own]
+= after error false*2 | 

@@ -186,7 +186,12 @@ def ofACheckpoint : List Alg := [
   operation n%"TheSettingsObjectsOf" [n%"eventLoop"] [.return_ 1 settingsObjects], nothing n%"NotifyAboutRejectedPromises" [n%"global"],
   nothing n%"CleanupIndexedDatabaseTransactions" [], nothing n%"RecordTimingInfoForMicrotaskCheckpoint" []]
 
+/-- What Long Animation Frames (§3.2.2) is told when a script is made and when one begins to run. Nobody asks for its times here either. -/
+def ofAScript : List Alg := [nothing n%"RecordClassicScriptCreationTime" [n%"script", n%"originalSourceURL"], nothing n%"RecordClassicScriptExecutionStartTime" [n%"script"], nothing n%"RecordModuleScriptExecutionStartTime" [n%"script"]]
+
 def ofHTMLForDOM : List Alg := [
+  -- “Ensure that the CSS `:link`/`:visited`/etc. pseudo-classes are updated appropriately” when a base URL changes (HTML §2.4.3): whoever asks for one asks for the URLs of that moment.
+  nothing n%"UpdateThePseudoClassesOfLinks" [n%"document"],
   -- The implied document of a task that is “queued by or for a script” is that of “the script's settings object's global object” (§8.1.7.2), and here a script queues all of them.
   operation n%"ImpliedDocument" [] [
     .let_ 1 n%"global" (.field realm n%"GlobalObject"),
@@ -283,7 +288,7 @@ def haveDocuments : Bool := webs.any (·.algs.contains n%"CreateADocument")
 def shell : Program where
   algs := .ofEntries (([isNotIsolated, newRealm, newRealmFunction, runScript, callFunction, Host.Test.print] ++
     (if haveDocuments then [beginWindow, giveADocument, giveANavigable] else [nothing n%"Idl.GiveADocument" [n%"global"]]) ++ atoms ++
-    (ofACheckpoint ++ ofHTMLForDOM ++ ofLater).filter fun a => !webs.any (·.algs.contains a.id)).map fun a => (a.id, a))
+    (ofACheckpoint ++ ofAScript ++ ofHTMLForDOM ++ ofLater).filter fun a => !webs.any (·.algs.contains a.id)).map fun a => (a.id, a))
   fills := [requiresGlobalObject, requiresGlobalThis, createGlobalObject, defineGlobalProperties]
 
 /-! ## What is declared -/

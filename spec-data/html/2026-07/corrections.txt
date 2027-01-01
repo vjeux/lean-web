@@ -494,3 +494,73 @@ correction structured-clone-slips
     else if serialized.[[Type]] is "ResizableArrayBuffer" then set value = ANewObjectWithSlots("ArrayBuffer", targetRealm, Record { [[ArrayBufferData]]: serialized.[[ArrayBufferData]], [[ArrayBufferByteLength]]: serialized.[[ArrayBufferByteLength]], [[ArrayBufferMaxByteLength]]: serialized.[[ArrayBufferMaxByteLength]] })
   becomes
     else if serialized.[[Type]] is "ResizableArrayBuffer" then set value = ANewObjectWithSlots("ArrayBuffer", targetRealm, Record { [[ArrayBufferData]]: ACopyOfADataBlock(serialized.[[ArrayBufferData]]), [[ArrayBufferByteLength]]: serialized.[[ArrayBufferByteLength]], [[ArrayBufferMaxByteLength]]: serialized.[[ArrayBufferMaxByteLength]] })
+
+# The entries of a new import map for what was resolved already: the condition has its two names the wrong way round, and every browser takes out what the steps above it take out of a scope. The page is
+# docs/spec-issues/import-map-entries-that-come-too-late.md.
+correction import-map-entries-that-come-too-late
+  in merge-existing-and-new-import-maps MergeExistingAndNewImportMaps
+  step 6.1.1
+    if StartsWith(specifier, record.[[specifier]]) is true then …
+  becomes
+    if specifier is record.[[specifier]] or EndsWith(specifier, ConcatenationOf(« <U+002F (/)> »)) is true and IsCodeUnitPrefix(specifier, record.[[specifier]]) is true then …
+
+# Names that no step defines, a word with a hyphen too few, and a `!` in front of what is no Completion Record: docs/spec-issues/fetching-scripts-slips.md.
+correction fetching-scripts-slips
+  in fetch-a-classic-worker-script FetchAClassicWorkerScript
+  step 1
+    let request = new request { [[URL]]: url, [[client]]: fetchClient, [[destination]]: destination, [[initiator type]]: "other", [[mode]]: "same-origin", [[credentials mode]]: "same-origin", [[parser metadata]]: "not parser-inserted", [[use-URL-credentials flag]]: true }
+  becomes
+    let request = new request { [[URL]]: url, [[client]]: fetchClient, [[destination]]: destination, [[initiator type]]: "other", [[mode]]: "same-origin", [[credentials mode]]: "same-origin", [[parser metadata]]: "not-parser-inserted", [[use-URL-credentials flag]]: true }
+
+correction fetching-scripts-slips
+  in fetch-a-classic-worker-imported-script FetchAClassicWorkerImportedScript
+  step 3
+    let request = new request { [[URL]]: url, [[client]]: settingsObject, [[destination]]: "script", [[initiator type]]: "other", [[parser metadata]]: "not parser-inserted", [[use-URL-credentials flag]]: true }
+  becomes
+    let request = new request { [[URL]]: url, [[client]]: settingsObject, [[destination]]: "script", [[initiator type]]: "other", [[parser metadata]]: "not-parser-inserted", [[use-URL-credentials flag]]: true }
+
+correction fetching-scripts-slips
+  in fetch-a-classic-worker-imported-script FetchAClassicWorkerImportedScript
+  step 4
+    perform FetchByTheHook(request, isTopLevel, closure(res, bb), performFetch) …
+  becomes
+    perform FetchByTheHook(request, true, closure(res, bb), performFetch) …
+
+correction fetching-scripts-slips
+  in normalizing-a-module-integrity-map NormalizeAModuleIntegrityMap
+  header
+    operation NormalizeAModuleIntegrityMap(originalMap)
+  becomes
+    operation NormalizeAModuleIntegrityMap(originalMap, baseURL)
+
+correction fetching-scripts-slips
+  in hostgetimportmetaproperties:implementation-defined HostGetImportMetaProperties
+  step 5
+    let resolveFunction = ! CreateBuiltinFunction(steps, 1, "resolve", « »)
+  becomes
+    let resolveFunction = CreateBuiltinFunction(steps, 1, "resolve", « »)
+
+correction fetching-scripts-slips
+  in hostloadimportedmodule:implementation-defined HostLoadImportedModule
+  step 1
+    let settingsObject = TheCurrentSettingsObject()
+  becomes
+    if loadState is ~empty~ then set loadState = undefined
+    let settingsObject = TheCurrentSettingsObject()
+
+# A map that gets the entries of another one is not in the order that “sort and normalize a module specifier map” gave it, and the first entry that fits is taken: a longer folder of a later map would never count beside a
+# shorter one. The page is docs/spec-issues/import-maps-out-of-order.md.
+correction import-maps-out-of-order
+  in merge-module-specifier-maps MergeModuleSpecifierMaps
+  step 3
+    return mergedMap
+  becomes
+    return InDescendingOrderOfItsKeys(mergedMap)
+
+correction import-maps-out-of-order
+  in merge-existing-and-new-import-maps MergeExistingAndNewImportMaps
+  step 7
+    set oldImportMap.[[imports]] = MergeModuleSpecifierMaps(newImportMapImports, oldImportMap.[[imports]])
+  becomes
+    set oldImportMap.[[scopes]] = InDescendingOrderOfItsKeys(oldImportMap.[[scopes]])
+    set oldImportMap.[[imports]] = MergeModuleSpecifierMaps(newImportMapImports, oldImportMap.[[imports]])

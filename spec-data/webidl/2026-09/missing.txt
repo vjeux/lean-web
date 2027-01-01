@@ -3,7 +3,6 @@
 # operation stops and names it. `notation web lists` writes this list, and `gen --check` compares it.
 
 [operations]
-ReportAnException: InvokeACallbackFunction
 [[SetPrototypeOf]]: SetImmutablePrototypeMethods
 
 # The aliases that the text begins with “Set” and not with “Let”: whoever reads the steps sees here that no name is one with a mistake.

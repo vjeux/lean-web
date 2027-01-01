@@ -79,6 +79,11 @@ prose dom-document-currentscript: The `currentScript` attribute, on getting, mus
   fields Document
     [[currentScript]]: (null | Object with slot [[HTMLScriptElement]]) default null
 
+helper dom-document-currentscript: “on getting, must return the value to which it was most recently set”
+
+  operation get Document.currentScript(thisObject)
+    return thisObject.[[currentScript]]
+
 prose ignore-destructive-writes-counter: Initially, the counter must be set to zero.
 
   fields Document
@@ -222,13 +227,13 @@ clause execute-the-script-element: To execute the script element given a `script
       if el.[[type]] is "classic" then
         let oldCurrentScript = document.[[currentScript]]
         in one step
-          if Root(el) is not a shadow root then set document.[[currentScript]] = el
+          if Root(el) is not an Object with slot [[ShadowRoot]] then set document.[[currentScript]] = el
           else set #target() = null
-        perform RunAClassicScript(el.[[result]])
+        perform Completion(RunAClassicScript(el.[[result]]))
         set document.[[currentScript]] = oldCurrentScript
       else if el.[[type]] is "module" then
         assert document.[[currentScript]] is null
-        perform RunAModuleScript(el.[[result]])
+        perform Completion(RunAModuleScript(el.[[result]]))
       else if el.[[type]] is "importmap" then
         perform RegisterAnImportMap(el.[[Realm]].[[GlobalObject]], el.[[result]])
       else if el.[[type]] is "speculationrules" then

@@ -419,6 +419,33 @@ What it says of canvases and pictures stands under [Pictures and geometry](#pict
 - **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
 - **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `suite operations/document`, each time the same object, and a name of several.
 
+### An entry of a later import map goes when it changes what was resolved (HTML §8.1.5.3, merge existing and new import maps, step 6.1.1)
+
+- **The reference**: an entry goes when its name begins with the one that was resolved.
+- **Here** ([import-map-entries-that-come-too-late](docs/spec-issues/import-map-entries-that-come-too-late.md)): it goes when it is the resolved name, or a folder that the resolved name is in, as the steps for the scopes have it. The correction is in `spec-data/html/2026-07/corrections.txt`, and holds in every profile.
+- **Why**: a module specifier keeps the URL that it was resolved to, which is what these steps are there for. The two names stand the wrong way round.
+- **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, run on Jan 1 2027, take out the folder and keep a longer name. Firefox takes out a shorter name without a slash, too.
+- **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `suite operations/scripts`, `map: a prefix of what was resolved` and the eight behind it.
+
+### Two import maps together are in the order of one (HTML §8.1.5.3, merge module specifier maps, step 3, and merge existing and new import maps, step 7)
+
+- **The reference**: the entries of the second map come behind those of the first, and resolving takes the first entry that fits.
+- **Here** ([import-maps-out-of-order](docs/spec-issues/import-maps-out-of-order.md)): names and scopes are in descending order again once they are merged, as “sort and normalize” puts those of one map. The corrections are in `spec-data/html/2026-07/corrections.txt`, and hold in every profile.
+- **Why**: else a longer folder counts only when it comes in the first map.
+- **Browsers**: Chromium 159.0.8154.112 and Firefox 162.0.2, run on Jan 1 2027, have both in this order, and WebKit 27.2 the names.
+- **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `suite operations/scripts`, the six cases with “in a later map”.
+
+### Slips in the steps that fetch scripts (HTML §8.1.4.2, §8.1.5.3, §8.1.6.7)
+
+- **The reference**: uses _isTopLevel_ and _baseURL_ where nothing gives them, calls a request's parser metadata *"not parser-inserted"*, has a `!` in front of CreateBuiltinFunction, and asks whether _loadState_ is undefined where ECMA-262 gives ~empty~.
+- **Here** ([fetching-scripts-slips](docs/spec-issues/fetching-scripts-slips.md)): each place says what it means. The corrections are in `spec-data/html/2026-07/corrections.txt`, and hold in every profile.
+- **Why**: a run stops at each of them.
+- **Browsers**: nothing of this can be told apart in a page; the living standard has repaired three of them.
+- **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `suite operations/scripts`, `import.meta.resolve` and `import() of such a name`.
+
 ### The steps of a task and of a microtask have a realm (HTML §8.1.7.2, queue a global task, step 3, and queue a microtask, step 5; §8.1.4.4, clean up after running script, step 3)
 
 - **The reference**: such steps make exceptions "in the current realm" (Web IDL §3.14.3), and no execution context is on the stack while the event loop performs them, so there is none.

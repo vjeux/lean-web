@@ -582,6 +582,10 @@ resolving-urls/prose-1 reader
   Parsing a URL is the process of taking a string and obtaining the URL
 cors-settings-attributes/prose-1 reader
   The majority of fetches governed by CORS settings attributes will be done
+referrer-policy-attribute steps helper:StateOfAValue
+  #1e92f8514bb59b0f
+referrer-policy-attributes/prose-1 steps helper:StateOfAValue
+  #d6821ef0240558e9
 referrer-policy-attributes/prose-2 reader
   The impact of these states on the processing model of various fetches is
 lazy-loading-attributes/prose-1 reader
@@ -9678,10 +9682,56 @@ incumbent/prose-2 reader
   The following series of examples is intended to make it clear how all of
 current/prose-1 reader
   The JavaScript specification defines the current realm, also known as the
+script-structs/prose-1 steps concept-script, creating-a-classic-script, creating-a-javascript-module-script
+  #0d9bba58dcd9d100
+script-structs/prose-2 head
+  #b8d4908d0e63bd32
+script-structs/prose-3 steps creating-a-classic-script
+  #8753c42ea2695d0c
+script-structs/prose-4 steps creating-a-javascript-module-script
+  #a402d53f943745e2
+script-structs/prose-5 steps creating-a-css-module-script, creating-a-json-module-script, creating-a-text-module-script
+  #bc69bf4b681fa535
+script-structs/prose-6 steps creating-a-webassembly-module-script
+  #ea09c9cac04775c6
+script-structs/prose-7 steps creating-a-classic-script, creating-a-javascript-module-script, creating-a-webassembly-module-script
+  #5b8e149a04baef29
+script-structs/prose-8 steps creating-a-classic-script, creating-a-javascript-module-script
+  #10de4163a1db7faa
+script-structs/prose-9 steps run-a-classic-script, run-a-module-script
+  #806eb6fed9be0d39
+script-structs/prose-10 steps creating-a-classic-script, creating-a-css-module-script
+  #f716eb929bd8bf0e
+script-structs/prose-11 steps prepare-the-script-element, resolve-a-module-specifier
+  #8a652c89a2510c53
+classic-script head
+  #79f71131edf4e0c3
+script-structs/prose-12 steps report-an-exception, run-a-classic-script
+  #6b05e243fc6eb0ad
 script-structs/prose-13 head
   Module scripts can be classified into four types:
+javascript-module-script steps creating-a-javascript-module-script
+  #9f19e7248c692f4c
+css-module-script steps creating-a-css-module-script
+  #6ab9271ed98ac78b
+json-module-script steps creating-a-json-module-script
+  #24337a06dea919c6
+text-module-script steps creating-a-text-module-script
+  #6c134a4a62cce8c5
+webassembly-module-script steps creating-a-webassembly-module-script
+  #cfe8197de12234ef
 fetching-scripts/prose-1 reader
   This section introduces a number of algorithms for fetching scripts,
+script-fetch-options head
+  #77194340d08e47a2
+fetching-scripts/prose-8 steps set-up-the-classic-script-request, set-up-the-module-script-request
+  #9bd224b1c49d459d
+fetching-scripts-perform-fetch steps fetch-a-classic-worker-script, fetch-a-classic-worker-imported-script, fetch-a-module-script-tree, fetch-a-single-module-script, fetch-a-single-imported-module-script
+  #dbe4dc47a6ffd32e
+fetching-scripts-processcustomfetchresponse steps fetch-a-classic-worker-script, fetch-a-single-module-script, fetch-a-worklet-script-graph
+  #dbe4dc47a6ffd32e
+fetching-scripts-is-top-level steps fetch-a-classic-worker-script, fetch-a-module-script-tree, fetch-a-modulepreload-module-script-graph, fetch-a-single-imported-module-script
+  #dbe4dc47a6ffd32e
 fetching-scripts/prose-9 reader
   By default, not supplying a perform the fetch hook will cause the below
 fetching-scripts/prose-10 reader
@@ -9698,8 +9748,16 @@ fetching-scripts/prose-14 reader
   fetch an external module script graph fetch a modulepreload module script
 creating-scripts/prose-1 head
   This standard refers to the following concepts defined there:
+abort-a-running-script choice killing-scripts
+  #c40e9084fb3f26b1
+killing-scripts/requirement-1 choice
+  #808a2fcfedb6249d
 killing-scripts/prose-1 out it is about a user interface, which no program can see
   User agents are encouraged to allow users to disable scripting whenever
+killing-scripts/requirement-2 choice
+  #9ff10d75fb82b1f1
+killing-scripts/requirement-3 choice
+  #0404053d52cb54dd
 report-the-exception out it says how standards are to be written
   Previous revisions of this standard defined an algorithm to report the
 runtime-script-errors/prose-1 reader
@@ -9710,6 +9768,10 @@ unhandled-promise-rejections/requirement-1 reader
   In addition to synchronous runtime script errors, scripts may experience
 unhandled-promise-rejections/prose-1 head
   The `PromiseRejectionEvent` interface is defined as follows:
+import-map-parse-results/prose-1 steps create-an-import-map-parse-result
+  #3bf9e749b39c4f33
+import-map-parse-results/prose-2 steps create-an-import-map-parse-result, register-an-import-map
+  #055e5607280182a6
 speculation-rules-parse-results/prose-1 steps create-a-speculation-rules-parse-result
   A speculation rule set or null.
 speculation-rules-parse-results/prose-2 steps create-a-speculation-rules-parse-result
@@ -9728,6 +9790,8 @@ the-resolution-algorithm/prose-6 reader
   In the end, if no successful resolution is found via any of the candidate
 import-maps/prose-1 reader
   An import map allows control over module specifier resolution. Import
+import-maps/prose-2 reader
+  #efaeb925d6486259
 import-map-authoring-requirements out it asks something of authors, and nothing of who reads what they make
   The child text content of a `script` element representing an import map
 import-maps/requirement-1 out it asks something of authors, and nothing of who reads what they make
@@ -9742,6 +9806,8 @@ import-maps/requirement-5 out it asks something of authors, and nothing of who r
   The value corresponding to the *"scopes"* key, if present, must be a JSON
 import-maps/requirement-6 out it asks something of authors, and nothing of who reads what they make
   The value corresponding to the *"integrity"* key, if present, must be a
+valid-module-specifier-map head
+  #ce6f903d17d7b805
 import-maps/requirement-7 out it asks something of authors, and nothing of who reads what they make
   All of its keys must be nonempty.
 import-maps/requirement-8 out it asks something of authors, and nothing of who reads what they make
@@ -9750,6 +9816,18 @@ import-maps/requirement-9 out it asks something of authors, and nothing of who r
   Each value must be either a valid absolute URL or a valid URL string that
 import-maps/requirement-10 out it asks something of authors, and nothing of who reads what they make
   If a given key ends with *"/"*, then the corresponding value must also.
+module-specifier-map steps sorting-and-normalizing-a-module-specifier-map
+  #1dfc5b7193dea52f
+module-integrity-map steps normalizing-a-module-integrity-map, resolving-a-module-integrity-metadata
+  #27dc97167d9c260b
+empty-import-map steps resolve-a-module-specifier, concept-global-import-map
+  #3ada9e372d472750
+import-map-processing-model/prose-1 steps add-module-to-resolved-module-set
+  #7f302b6670588030
+import-map-processing-model/prose-2 steps add-module-to-resolved-module-set
+  #d8f83b99707b6ed6
+import-map-processing-model/prose-3 steps add-module-to-resolved-module-set
+  #5482ea9c5c3b241b
 import-map-processing-model/prose-4 reader
   The above algorithm merges a new import map into the given environment
 javascript-specification-host-hooks/prose-1 reader
@@ -9762,6 +9840,12 @@ hostenqueuepromisejob/prose-1 reader
   There is a very gnarly case where HostEnqueuePromiseJob is called with a
 integration-with-the-javascript-module-system/prose-1 reader
   The JavaScript specification defines a syntax for modules, as well as
+hostgetimportmetaproperties steps hostgetimportmetaproperties:implementation-defined
+  #65390d8b3ae84ffb
+hostgetsupportedimportattributes steps hostgetsupportedimportattributes:implementation-defined
+  #030ece333c24fe98
+hostloadimportedmodule steps hostloadimportedmodule:implementation-defined
+  #6dcb6087a5ba8948
 definitions-3/prose-1 head
   Tasks encapsulate algorithms that are responsible for such work as:
 definitions-3/prose-2 reader
@@ -10048,6 +10132,8 @@ worker-processing-model/prose-1 reader
   This really ought to be set when the agent cluster is created, which
 the-abstractworker-mixin/requirement-1 steps activate-an-event-handler
   #6c78a956006d2c46
+runtime-script-errors-2/prose-1 steps report-an-exception
+  #3a3c429371c1c30f
 script-settings-for-workers/prose-1 reader
   See Client-Side Storage Partitioning for the latest on properly defining
 worklets-global/prose-1 reader

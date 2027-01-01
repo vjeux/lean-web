@@ -6,6 +6,12 @@ prose concept-url: A URL is a struct that represents a universal identifier.
   operation a new URL(given)
     return URL { [[scheme]]: "", [[username]]: "", [[password]]: "", [[host]]: null, [[port]]: null, [[path]]: « », [[query]]: null, [[fragment]]: null, [[blob URL entry]]: null }
 
+helper concept-url-blob-entry: “a blob URL entry”, which File API makes: it “consists of an object (of type `Blob` or `MediaSource`), and an environment (an environment settings object)” (File API §8.2)
+
+  fields blob URL entry
+    [[object]]: Object
+    [[environment]]: environment settings object
+
 prose url-path: A URL path is either a URL path segment or a list of zero or more URL path segments.
 
   operation IsAURLPath(value)

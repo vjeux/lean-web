@@ -1,0 +1,496 @@
+# Scripts: what they are (§8.1.4.1), how they are fetched (§8.1.4.2) and how they are created (§8.1.4.3).
+
+# “A script is one of two possible structs (namely, a classic script or a module script). All scripts have” the same six items, so each of them stands here for both.
+
+prose settings-object: A settings object
+
+  fields classic script
+    [[settings object]]: environment settings object
+
+prose settings-object: A settings object
+
+  fields module script
+    [[settings object]]: environment settings object
+
+prose concept-script-record: A record
+
+  fields classic script
+    [[record]]: (null | Script Record) default null
+
+prose concept-script-record: A record
+
+  fields module script
+    [[record]]: (null | Module Record) default null
+
+prose concept-script-parse-error: A parse error
+
+  fields classic script
+    [[parse error]]: anything default null
+
+prose concept-script-parse-error: A parse error
+
+  fields module script
+    [[parse error]]: anything default null
+
+prose concept-script-error-to-rethrow: An error to rethrow
+
+  fields classic script
+    [[error to rethrow]]: anything default null
+
+prose concept-script-error-to-rethrow: An error to rethrow
+
+  fields module script
+    [[error to rethrow]]: anything default null
+
+prose concept-script-script-fetch-options: Fetch options
+
+  fields classic script
+    [[fetch options]]: (null | script fetch options)
+
+prose concept-script-script-fetch-options: Fetch options
+
+  fields module script
+    [[fetch options]]: (null | script fetch options)
+
+prose concept-script-base-url: A base URL
+
+  fields classic script
+    [[base URL]]: (null | URL)
+
+prose concept-script-base-url: A base URL
+
+  fields module script
+    [[base URL]]: (null | URL)
+
+prose muted-errors: A muted errors boolean
+
+  fields classic script
+    [[muted errors]]: Boolean default false
+
+# The options with which a script is fetched (§8.1.4.2).
+
+prose concept-script-fetch-options-nonce: cryptographic nonce
+
+  fields script fetch options
+    [[cryptographic nonce]]: String default ""
+
+prose concept-script-fetch-options-integrity: integrity metadata
+
+  fields script fetch options
+    [[integrity metadata]]: String default ""
+
+prose concept-script-fetch-options-parser: parser metadata
+
+  fields script fetch options
+    [[parser metadata]]: ("parser-inserted" | "not-parser-inserted") default "not-parser-inserted"
+
+prose concept-script-fetch-options-credentials: credentials mode
+
+  fields script fetch options
+    [[credentials mode]]: ("omit" | "same-origin" | "include") default "same-origin"
+
+prose concept-script-fetch-options-referrer-policy: referrer policy
+
+  fields script fetch options
+    [[referrer policy]]: String default ""
+
+prose concept-script-fetch-options-render-blocking: render-blocking
+
+  fields script fetch options
+    [[render-blocking]]: Boolean default false
+
+prose concept-script-fetch-options-fetch-priority: fetch priority
+
+  fields script fetch options
+    [[fetch priority]]: ("high" | "low" | "auto") default "auto"
+
+prose default-script-fetch-options: The default script fetch options are a script fetch options whose cryptographic nonce is the empty string, integrity metadata is the empty string, parser metadata is *"not-parser-inserted"*, credentials mode is *"same-origin"*, referrer policy is the empty string, and fetch priority is *"auto"*.
+
+  operation TheDefaultScriptFetchOptions()
+    return new script fetch options { [[cryptographic nonce]]: "", [[integrity metadata]]: "", [[parser metadata]]: "not-parser-inserted", [[credentials mode]]: "same-origin", [[referrer policy]]: "", [[fetch priority]]: "auto" }
+
+prose set-up-the-classic-script-request: To set up the classic script request, given a request _request_ and a script fetch options _options_, set _request_'s cryptographic nonce metadata to _options_'s cryptographic nonce, its integrity metadata to _options_'s integrity metadata, its parser metadata to _options_'s parser metadata, its referrer policy to _options_'s referrer policy, its render-blocking to _options_'s render-blocking, and its priority to _options_'s fetch priority.
+
+  operation SetUpTheClassicScriptRequest(request, options)
+    set request.[[cryptographic nonce metadata]] = options.[[cryptographic nonce]]
+    set request.[[integrity metadata]] = options.[[integrity metadata]]
+    set request.[[parser metadata]] = options.[[parser metadata]]
+    set request.[[referrer policy]] = options.[[referrer policy]]
+    set request.[[render-blocking]] = options.[[render-blocking]]
+    set request.[[priority]] = options.[[fetch priority]]
+
+prose set-up-the-module-script-request: To set up the module script request, given a request _request_ and a script fetch options _options_, set _request_'s cryptographic nonce metadata to _options_'s cryptographic nonce, its integrity metadata to _options_'s integrity metadata, its parser metadata to _options_'s parser metadata, its credentials mode to _options_'s credentials mode, its referrer policy to _options_'s referrer policy, its render-blocking to _options_'s render-blocking, and its priority to _options_'s fetch priority.
+
+  operation SetUpTheModuleScriptRequest(request, options)
+    perform SetUpTheClassicScriptRequest(request, options)
+    set request.[[credentials mode]] = options.[[credentials mode]]
+
+clause get-the-descendant-script-fetch-options: To get the descendant script fetch options given a script fetch options _originalOptions_, a URL _url_, and an environment settings object _settingsObject_:
+
+  operation GetTheDescendantScriptFetchOptions(originalOptions, url, settingsObject)
+    let newOptions = #copy(originalOptions)
+    let integrity = ResolveAModuleIntegrityMetadata(url, settingsObject)
+    set newOptions.[[integrity metadata]] = integrity
+    set newOptions.[[fetch priority]] = "auto"
+    return newOptions
+
+clause resolving-a-module-integrity-metadata: To resolve a module integrity metadata, given a URL _url_ and an environment settings object _settingsObject_:
+
+  operation ResolveAModuleIntegrityMetadata(url, settingsObject)
+    let map = GlobalObjectOf(settingsObject).[[import map]]
+    if Exists(map.[[integrity]], URLSerializer(url)) is false then return ""
+    return map.[[integrity]][URLSerializer(url)]
+
+# Requests for them (§2.5), and what answers them.
+
+clause create-a-potential-cors-request: To create a potential-CORS request, given a _url_, _destination_, _corsAttributeState_, and an optional same-origin fallback flag, run these steps:
+
+  operation CreateAPotentialCORSRequest(url, destination, corsAttributeState, optional sameOriginFallbackFlag)
+    if corsAttributeState is ~No CORS~ then let mode = "no-cors" else let mode = "cors"
+    if sameOriginFallbackFlag is present and sameOriginFallbackFlag is true and mode is "no-cors" then set mode = "same-origin"
+    let credentialsMode = "include"
+    if corsAttributeState is "anonymous" then set credentialsMode = "same-origin"
+    return new request { [[URL]]: url, [[destination]]: destination, [[mode]]: mode, [[credentials mode]]: credentialsMode, [[use-URL-credentials flag]]: true }
+
+clause cors-settings-attribute-credentials-mode: For more modern features, where the request's mode is always *"cors"*, certain CORS settings attributes have been repurposed to have a slightly different meaning, wherein they only impact the request's credentials mode. To perform this translation, we define the CORS settings attribute credentials mode for a given CORS settings attribute to be determined by switching on the attribute's state:
+
+  operation CORSSettingsAttributeCredentialsMode(state)
+    if state is one of (~No CORS~, "anonymous") then
+      return "same-origin"
+    else if state is "use-credentials" then
+      return "include"
+
+prose unsafe-response: A response's unsafe response is its internal response if it has one, and the response itself otherwise.
+
+  operation UnsafeResponse(response)
+    if response has field [[internal response]] then return response.[[internal response]]
+    return response
+
+prose cors-same-origin: A response whose type is *"basic"*, *"cors"*, or *"default"* is CORS-same-origin.
+
+  operation IsCORSSameOrigin(response)
+    if response.[[type]] is one of ("basic", "cors", "default") then return true
+    return false
+
+prose cors-cross-origin: A response whose type is *"opaque"* or *"opaqueredirect"* is CORS-cross-origin.
+
+  operation IsCORSCrossOrigin(response)
+    if response.[[type]] is one of ("opaque", "opaqueredirect") then return true
+    return false
+
+# A hook can stand in for fetching: “a perform the fetch hook algorithm, which takes a request, a boolean _isTopLevel_, and a _processCustomFetchResponse_ algorithm”.
+
+helper fetching-scripts-perform-fetch: “If _performFetch_ was given, run _performFetch_ with _request_ …. Otherwise, fetch _request_ with processResponseConsumeBody set to” the same steps
+
+  operation FetchByTheHook(request, isTopLevel, processResponseConsumeBody, optional performFetch)
+    if performFetch is present and performFetch is not null then perform performFetch.(request, isTopLevel, processResponseConsumeBody)
+    else perform Fetch(request, null, null, null, null, null, processResponseConsumeBody)
+
+helper fetch-a-classic-script: “_bodyBytes_ is null or failure; or _response_'s status is not an ok status”
+
+  operation HasNoBodyToRead(response, bodyBytes)
+    if bodyBytes is one of (null, ~failure~) then return true
+    if IsAnOKStatus(response.[[status]]) is false then return true
+    return false
+
+clause fetch-a-classic-script: To fetch a classic script given a URL _url_, an environment settings object _settingsObject_, a script fetch options _options_, a CORS settings attribute state _corsSetting_, an encoding _encoding_, and an algorithm _onComplete_, run these steps. _onComplete_ must be an algorithm accepting null (on failure) or a classic script (on success).
+
+  operation FetchAClassicScript(url, settingsObject, options, corsSetting, encoding, onComplete)
+    let request = CreateAPotentialCORSRequest(url, "script", corsSetting)
+    set request.[[client]] = settingsObject
+    set request.[[initiator type]] = "script"
+    perform SetUpTheClassicScriptRequest(request, options)
+    perform Fetch(request, null, null, null, null, null, closure(response, bodyBytes))
+      set response = UnsafeResponse(response)
+      if HasNoBodyToRead(response, bodyBytes) is true then perform onComplete.(null); return ~unused~
+      let potentialMIMETypeForEncoding = ExtractAMIMEType(response.[[header list]])
+      set encoding = LegacyExtractAnEncoding(potentialMIMETypeForEncoding, encoding)
+      let sourceText = DecodeInEncoding(bodyBytes, encoding)
+      if IsCORSCrossOrigin(response) is true then let mutedErrors = true else let mutedErrors = false
+      let script = CreateAClassicScript(sourceText, settingsObject, URLOfAResponse(response), options, mutedErrors, url)
+      perform onComplete.(script)
+
+clause fetch-a-classic-worker-script: To fetch a classic worker script given a URL _url_, an environment settings object _fetchClient_, a destination _destination_, an environment settings object _settingsObject_, an algorithm _onComplete_, and an optional perform the fetch hook _performFetch_, run these steps. _onComplete_ must be an algorithm accepting null (on failure) or a classic script (on success).
+
+  operation FetchAClassicWorkerScript(url, fetchClient, destination, settingsObject, onComplete, optional performFetch)
+    let request = new request { [[URL]]: url, [[client]]: fetchClient, [[destination]]: destination, [[initiator type]]: "other", [[mode]]: "same-origin", [[credentials mode]]: "same-origin", [[parser metadata]]: "not parser-inserted", [[use-URL-credentials flag]]: true }
+    perform FetchByTheHook(request, true, closure(response, bodyBytes), performFetch)
+      set response = UnsafeResponse(response)
+      if HasNoBodyToRead(response, bodyBytes) is true then perform onComplete.(null); return ~unused~
+      if IsAnHTTPSScheme(URLOfAResponse(response).[[scheme]]) is true and IsAJavaScriptMIMEType(ExtractAMIMEType(response.[[header list]])) is false then perform onComplete.(null); return ~unused~
+      let sourceText = UTF8Decode(bodyBytes)
+      let script = CreateAClassicScript(sourceText, settingsObject, URLOfAResponse(response), TheDefaultScriptFetchOptions())
+      perform onComplete.(script)
+
+clause fetch-a-classic-worker-imported-script: To fetch a classic worker-imported script given a URL _url_, an environment settings object _settingsObject_, and an optional perform the fetch hook _performFetch_, run these steps. The algorithm will return a classic script on success, or throw an exception on failure.
+
+  operation FetchAClassicWorkerImportedScript(url, settingsObject, optional performFetch): normal(classic script) | throw
+    let response = null
+    let bodyBytes = null
+    let request = new request { [[URL]]: url, [[client]]: settingsObject, [[destination]]: "script", [[initiator type]]: "other", [[parser metadata]]: "not parser-inserted", [[use-URL-credentials flag]]: true }
+    perform FetchByTheHook(request, isTopLevel, closure(res, bb), performFetch)
+      set bodyBytes = bb
+      set response = res
+    perform PauseUntil(steps(if response is not null then return true else return false))
+    set response = UnsafeResponse(response)
+    if HasNoBodyToRead(response, bodyBytes) is true or IsAJavaScriptMIMEType(ExtractAMIMEType(response.[[header list]])) is false then return ThrowCompletion(NewDOMException("NetworkError"))
+    let sourceText = UTF8Decode(bodyBytes)
+    if IsCORSCrossOrigin(response) is true then let mutedErrors = true else let mutedErrors = false
+    let script = CreateAClassicScript(sourceText, settingsObject, URLOfAResponse(response), TheDefaultScriptFetchOptions(), mutedErrors)
+    return script
+
+clause fetch-a-module-script-tree: To fetch an external module script graph given a URL _url_, an environment settings object _settingsObject_, a script fetch options _options_, and an algorithm _onComplete_, run these steps. _onComplete_ must be an algorithm accepting null (on failure) or a module script (on success).
+
+  operation FetchAnExternalModuleScriptGraph(url, settingsObject, options, onComplete)
+    perform FetchASingleModuleScript(url, settingsObject, "script", options, settingsObject, "client", ~not given~, true, closure(result))
+      if result is null then perform onComplete.(null); return ~unused~
+      perform FetchTheDescendantsOfAndLink(result, settingsObject, "script", onComplete)
+
+clause fetch-a-modulepreload-module-script-graph: To fetch a modulepreload module script graph given a URL _url_, a destination _destination_, an environment settings object _settingsObject_, a script fetch options _options_, and an algorithm _onComplete_, run these steps. _onComplete_ must be an algorithm accepting null (on failure) or a module script (on success).
+
+  operation FetchAModulepreloadModuleScriptGraph(url, destination, settingsObject, options, onComplete)
+    perform FetchASingleModuleScript(url, settingsObject, destination, options, settingsObject, "client", ~not given~, true, closure(result))
+      perform onComplete.(result)
+      assert GlobalObjectOf(settingsObject) is an Object with slot [[Window]]
+      if result is not null and DoesTheUserAgentPreloadDescendants() is true then perform FetchTheDescendantsOfAndLink(result, settingsObject, destination, steps(given script: return ~unused~))
+
+open fetch-a-modulepreload-module-script-graph#1.3: If _result_ is not null, optionally fetch the descendants of and link _result_ given _settingsObject_, _destination_, and an empty algorithm.
+  chosen: it doesn't, as Chromium and WebKit don't: the dependencies of a module that `modulepreload` names are fetched when something imports it. Firefox fetches them
+
+  operation DoesTheUserAgentPreloadDescendants()
+    return false
+
+clause fetch-an-inline-module-script-graph: To fetch an inline module script graph given a string _sourceText_, a URL _baseURL_, an environment settings object _settingsObject_, a script fetch options _options_, and an algorithm _onComplete_, run these steps. _onComplete_ must be an algorithm accepting null (on failure) or a module script (on success).
+
+  operation FetchAnInlineModuleScriptGraph(sourceText, baseURL, settingsObject, options, onComplete)
+    let script = CreateAJavaScriptModuleScript(sourceText, settingsObject, baseURL, options)
+    perform FetchTheDescendantsOfAndLink(script, settingsObject, "script", onComplete)
+
+clause fetch-a-module-worker-script-tree: To fetch a module worker script graph given a URL _url_, an environment settings object _fetchClient_, a destination _destination_, a credentials mode _credentialsMode_, an environment settings object _settingsObject_, and an algorithm _onComplete_
+
+  operation FetchAModuleWorkerScriptGraph(url, fetchClient, destination, credentialsMode, settingsObject, onComplete)
+    perform FetchAWorkletModuleWorkerScriptGraph(url, fetchClient, destination, credentialsMode, settingsObject, onComplete)
+
+clause fetch-a-worklet-script-graph: To fetch a worklet script graph given a URL _url_, an environment settings object _fetchClient_, a destination _destination_, a credentials mode _credentialsMode_, an environment settings object _settingsObject_, a module responses map _moduleResponsesMap_, and an algorithm _onComplete_, fetch a worklet/module worker script graph given _url_, _fetchClient_, _destination_, _credentialsMode_, _settingsObject_, _onComplete_, and the following perform the fetch hook given _request_ and _processCustomFetchResponse_:
+
+  operation FetchWithAModuleResponsesMap(moduleResponsesMap, request, processCustomFetchResponse)
+    let requestURL = URLSerializer(request.[[URL]])
+    if Exists(moduleResponsesMap, requestURL) is true and moduleResponsesMap[requestURL] is "fetching" then perform WaitInParallelUntil(steps(if moduleResponsesMap[requestURL] is not "fetching" then return true else return false), ~networking task source~, rest()); return ~unused~
+    if Exists(moduleResponsesMap, requestURL) is true then
+      let cached = moduleResponsesMap[requestURL]
+      perform processCustomFetchResponse.(cached[0], cached[1])
+      return ~unused~
+    set moduleResponsesMap[requestURL] = "fetching"
+    perform Fetch(request, null, null, null, null, null, closure(response, bodyBytes))
+      set moduleResponsesMap[requestURL] = « response, bodyBytes »
+      perform processCustomFetchResponse.(response, bodyBytes)
+
+helper fetch-a-worklet-script-graph: “fetch a worklet/module worker script graph given _url_, …, _onComplete_, and the following perform the fetch hook given _request_ and _processCustomFetchResponse_”. What a hook is told of the top level, this one doesn't ask for
+
+  operation FetchAWorkletScriptGraph(url, fetchClient, destination, credentialsMode, settingsObject, moduleResponsesMap, onComplete)
+    perform FetchAWorkletModuleWorkerScriptGraph(url, fetchClient, destination, credentialsMode, settingsObject, onComplete, closure(request, isTopLevel, processCustomFetchResponse))
+      perform FetchWithAModuleResponsesMap(moduleResponsesMap, request, processCustomFetchResponse)
+
+clause fetch-a-worklet/module-worker-script-graph: To fetch a worklet/module worker script graph given a URL _url_, an environment settings object _fetchClient_, a destination _destination_, a credentials mode _credentialsMode_, an environment settings object _settingsObject_, an algorithm _onComplete_, and an optional perform the fetch hook _performFetch_, run these steps. _onComplete_ must be an algorithm accepting null (on failure) or a module script (on success).
+
+  operation FetchAWorkletModuleWorkerScriptGraph(url, fetchClient, destination, credentialsMode, settingsObject, onComplete, optional performFetch)
+    let options = new script fetch options { [[cryptographic nonce]]: "", [[integrity metadata]]: "", [[parser metadata]]: "not-parser-inserted", [[credentials mode]]: credentialsMode, [[referrer policy]]: "", [[fetch priority]]: "auto" }
+    perform FetchASingleModuleScript(url, fetchClient, destination, options, settingsObject, "client", ~not given~, true, closure(result), performFetch)
+      if result is null then perform onComplete.(null); return ~unused~
+      perform FetchTheDescendantsOfAndLink(result, fetchClient, destination, onComplete, performFetch)
+
+clause fetch-the-descendants-of-and-link-a-module-script: To fetch the descendants of and link a module script _moduleScript_, given an environment settings object _fetchClient_, a destination _destination_, an algorithm _onComplete_, and an optional perform the fetch hook _performFetch_, run these steps. _onComplete_ must be an algorithm accepting null (on failure) or a module script (on success).
+
+  operation FetchTheDescendantsOfAndLink(moduleScript, fetchClient, destination, onComplete, optional performFetch)
+    let record = moduleScript.[[record]]
+    if record is null then
+      set moduleScript.[[error to rethrow]] = moduleScript.[[parse error]]
+      perform onComplete.(moduleScript)
+      return ~unused~
+    let state = Record { [[ErrorToRethrow]]: null, [[Destination]]: destination, [[PerformFetch]]: null, [[FetchClient]]: fetchClient }
+    if performFetch is present and performFetch is not null then set state.[[PerformFetch]] = performFetch
+    let loadingPromise = record.LoadRequestedModules(state)
+    perform ! UponFulfillmentRun(loadingPromise, closure())
+      let linked = Completion(record.Link()); if linked is a throw then set moduleScript.[[error to rethrow]] = linked.[[Value]]
+      perform onComplete.(moduleScript)
+    perform ! UponRejectionRun(loadingPromise, closure())
+      if state.[[ErrorToRethrow]] is not null then set moduleScript.[[error to rethrow]] = state.[[ErrorToRethrow]]; perform onComplete.(moduleScript)
+      else perform onComplete.(null)
+
+helper fetch-the-descendants-of-and-link-a-module-script: “Upon fulfillment of _loadingPromise_, run the following steps:”, for a promise that ECMA-262's steps made. Web IDL wants a Completion Record of the steps, and those here give none
+
+  operation UponFulfillmentRun(promise, steps): normal(anything) | throw
+    return ? UponFulfillment(ThePromiseOf(promise), steps(given rest whatItIsGiven: perform steps.()))
+
+helper fetch-the-descendants-of-and-link-a-module-script: “Upon rejection of _loadingPromise_, run the following steps:”, in the same way
+
+  operation UponRejectionRun(promise, steps): normal(anything) | throw
+    return ? UponRejection(ThePromiseOf(promise), steps(given rest whatItIsGiven: perform steps.()))
+
+clause fetch-a-single-module-script: To fetch a single module script, given a URL _url_, an environment settings object _fetchClient_, a destination _destination_, a script fetch options _options_, an environment settings object _settingsObject_, a referrer _referrer_, an optional ModuleRequest Record _moduleRequest_, a boolean _isTopLevel_, an algorithm _onComplete_, and an optional perform the fetch hook _performFetch_, run these steps. _onComplete_ must be an algorithm accepting null (on failure) or a module script (on success).
+
+  operation FetchASingleModuleScript(url, fetchClient, destination, options, settingsObject, referrer, optional moduleRequest, optional isTopLevel, optional onComplete, optional performFetch)
+    let moduleType = "javascript-or-wasm"
+    if moduleRequest is present then set moduleType = ModuleTypeFromModuleRequest(moduleRequest)
+    assert ModuleTypeAllowed(moduleType, settingsObject) is true
+    let moduleMap = settingsObject.[[module map]].()
+    if Exists(moduleMap, TheKeyInAModuleMap(url, moduleType)) is true and moduleMap[TheKeyInAModuleMap(url, moduleType)] is a (null | module script) then perform onComplete.(moduleMap[TheKeyInAModuleMap(url, moduleType)]); return ~unused~
+    if Exists(moduleMap, TheKeyInAModuleMap(url, moduleType)) is true and moduleMap[TheKeyInAModuleMap(url, moduleType)] is a List then #append(onComplete, moduleMap[TheKeyInAModuleMap(url, moduleType)]); return ~unused~
+    set moduleMap[TheKeyInAModuleMap(url, moduleType)] = « onComplete »
+    let request = new request { [[URL]]: url, [[mode]]: "cors", [[referrer]]: referrer, [[client]]: fetchClient }
+    set request.[[destination]] = FetchDestinationFromModuleType(destination, moduleType)
+    if destination is one of ("worker", "sharedworker", "serviceworker") and isTopLevel is true then set request.[[mode]] = "same-origin"
+    set request.[[initiator type]] = "script"
+    perform SetUpTheModuleScriptRequest(request, options)
+    perform FetchByTheHook(request, isTopLevel, closure(response, bodyBytes), performFetch)
+      if HasNoBodyToRead(response, bodyBytes) is true then
+        let callbacks = moduleMap[TheKeyInAModuleMap(url, moduleType)]
+        perform MapRemove(moduleMap, TheKeyInAModuleMap(url, moduleType))
+        for each callback in callbacks
+          perform callback.(null)
+        return ~unused~
+      let mimeType = ExtractAMIMEType(response.[[header list]])
+      let moduleScript = null
+      let referrerPolicy = ParseAReferrerPolicyFromAReferrerPolicyHeader(response)
+      if referrerPolicy is not "" then set options.[[referrer policy]] = referrerPolicy
+      if TheEssenceOf(mimeType) is "application/wasm" and moduleType is "javascript-or-wasm" then set moduleScript = CreateAWebAssemblyModuleScript(bodyBytes, settingsObject, URLOfAResponse(response), options)
+      else
+        let sourceText = UTF8Decode(bodyBytes)
+        if moduleType is "text" then set moduleScript = CreateATextModuleScript(sourceText, settingsObject)
+        if IsAJavaScriptMIMEType(mimeType) is true and moduleType is "javascript-or-wasm" then set moduleScript = CreateAJavaScriptModuleScript(sourceText, settingsObject, URLOfAResponse(response), options)
+        if TheEssenceOf(mimeType) is "text/css" and moduleType is "css" then set moduleScript = CreateACSSModuleScript(sourceText, settingsObject)
+        if IsAJSONMIMEType(mimeType) is true and moduleType is "json" then set moduleScript = CreateAJSONModuleScript(sourceText, settingsObject)
+      let callbacks = moduleMap[TheKeyInAModuleMap(url, moduleType)]
+      if moduleScript is null then perform MapRemove(moduleMap, TheKeyInAModuleMap(url, moduleType)) else set moduleMap[TheKeyInAModuleMap(url, moduleType)] = moduleScript
+      for each callback in callbacks
+        perform callback.(moduleScript)
+
+helper module-map: “A module map is a map keyed by tuples consisting of a URL record and a string.” Two URL records are equal when their serializations are (URL Standard §4.6), so the serialization stands for the record in a key of this map, of a module responses map and of the integrity of an import map
+
+  operation TheKeyInAModuleMap(url, moduleType)
+    return « URLSerializer(url), moduleType »
+
+helper fetch-a-single-module-script: “_mimeType_'s essence”, where a response can have no MIME type: “the result of extracting a MIME type” is failure then
+
+  operation TheEssenceOf(mimeType)
+    if mimeType is ~failure~ then return null
+    return Essence(mimeType)
+
+clause fetch-a-single-imported-module-script: To fetch a single imported module script, given a URL _url_, an environment settings object _fetchClient_, a destination _destination_, a script fetch options _options_, environment settings object _settingsObject_, a referrer _referrer_, a ModuleRequest Record _moduleRequest_, an algorithm _onComplete_, and an optional perform the fetch hook _performFetch_, run these steps. _onComplete_ must be an algorithm accepting null (on failure) or a module script (on success).
+
+  operation FetchASingleImportedModuleScript(url, fetchClient, destination, options, settingsObject, referrer, moduleRequest, onComplete, optional performFetch)
+    assert not some entry in moduleRequest.[[Attributes]] satisfies (entry.[[Key]] is not "type")
+    let moduleType = ModuleTypeFromModuleRequest(moduleRequest)
+    if ModuleTypeAllowed(moduleType, settingsObject) is false then perform onComplete.(null); return ~unused~
+    perform FetchASingleModuleScript(url, fetchClient, destination, options, settingsObject, referrer, moduleRequest, false, onComplete, performFetch)
+
+# Creating them (§8.1.4.3).
+
+clause creating-a-classic-script: To create a classic script, given a string _source_, an environment settings object _settings_, a URL _baseURL_, a script fetch options _options_, an optional boolean _mutedErrors_ (default false), an optional URL-or-null _sourceURLForWindowScripts_ (default null), and an optional boolean _bypassDisabledScripting_ (default false):
+
+  operation CreateAClassicScript(source, settings, baseURL, options, optional mutedErrors = false, optional sourceURLForWindowScripts = null, optional bypassDisabledScripting = false)
+    if mutedErrors is true then set baseURL = URLParser("about:blank")
+    if IsScriptingDisabled(settings) is true and bypassDisabledScripting is false then set source = ""
+    let script = new classic script { }
+    set script.[[settings object]] = settings
+    set script.[[base URL]] = baseURL
+    set script.[[fetch options]] = options
+    set script.[[muted errors]] = mutedErrors
+    set script.[[parse error]] = null; set script.[[error to rethrow]] = null
+    perform RecordClassicScriptCreationTime(script, sourceURLForWindowScripts)
+    let result = ParseScript(StringToCodePoints(source), RealmOf(settings), script)
+    if result is a List then
+      set script.[[parse error]] = result[0]; set script.[[error to rethrow]] = result[0]
+      return script
+    set script.[[record]] = result
+    return script
+
+clause creating-a-javascript-module-script: To create a JavaScript module script, given a string _source_, an environment settings object _settings_, a URL _baseURL_, and a script fetch options _options_:
+
+  operation CreateAJavaScriptModuleScript(source, settings, baseURL, options)
+    if IsScriptingDisabled(settings) is true then set source = ""
+    let script = new module script { }
+    set script.[[settings object]] = settings
+    set script.[[base URL]] = baseURL
+    set script.[[fetch options]] = options
+    set script.[[parse error]] = null; set script.[[error to rethrow]] = null
+    let result = ParseModule(StringToCodePoints(source), RealmOf(settings), script)
+    if result is a List then
+      set script.[[parse error]] = result[0]
+      return script
+    set script.[[record]] = result
+    return script
+
+clause creating-a-webassembly-module-script: To create a WebAssembly module script, given a byte sequence _bodyBytes_, an environment settings object _settings_, a URL _baseURL_, and a script fetch options _options_:
+
+  operation CreateAWebAssemblyModuleScript(bodyBytes, settings, baseURL, options)
+    if IsScriptingDisabled(settings) is true then set bodyBytes = « 0x00, 0x61, 0x73, 0x6D, 0x01, 0x00, 0x00, 0x00 »
+    let script = new module script { }
+    set script.[[settings object]] = settings
+    set script.[[base URL]] = baseURL
+    set script.[[fetch options]] = options
+    set script.[[parse error]] = null; set script.[[error to rethrow]] = null
+    let parsed = Completion(ParseAWebAssemblyModule(bodyBytes, RealmOf(settings), script)); if parsed is a throw then let error = parsed.[[Value]] else let result = parsed.[[Value]]
+    if parsed is a throw then
+      set script.[[parse error]] = error
+      return script
+    set script.[[record]] = result
+    return script
+
+clause creating-a-css-module-script: To create a CSS module script, given a string _source_ and an environment settings object _settings_:
+
+  operation CreateACSSModuleScript(source, settings)
+    let script = new module script { }
+    set script.[[settings object]] = settings
+    set script.[[base URL]] = null; set script.[[fetch options]] = null
+    set script.[[parse error]] = null; set script.[[error to rethrow]] = null
+    let sheet = CreateAConstructedCSSStyleSheet(MapOf())
+    let replaced = Completion(SynchronouslyReplaceTheRulesOfACSSStyleSheet(sheet, source)); if replaced is a throw then set script.[[parse error]] = replaced.[[Value]]; return script
+    set script.[[record]] = CreateDefaultExportSyntheticModule(sheet)
+    return script
+
+clause creating-a-json-module-script: To create a JSON module script, given a string _source_ and an environment settings object _settings_:
+
+  operation CreateAJSONModuleScript(source, settings)
+    let script = new module script { }
+    set script.[[settings object]] = settings
+    set script.[[base URL]] = null; set script.[[fetch options]] = null
+    set script.[[parse error]] = null; set script.[[error to rethrow]] = null
+    let parsed = Completion(ParseJSONModule(source)); if parsed is a throw then set script.[[parse error]] = parsed.[[Value]]; return script else let result = parsed.[[Value]]
+    set script.[[record]] = result
+    return script
+
+clause creating-a-text-module-script: To create a text module script, given a string _text_ and an environment settings object _settings_:
+
+  operation CreateATextModuleScript(text, settings)
+    let script = new module script { }
+    set script.[[settings object]] = settings
+    set script.[[base URL]] = null; set script.[[fetch options]] = null
+    set script.[[parse error]] = null; set script.[[error to rethrow]] = null
+    let result = CreateTextModule(text)
+    set script.[[record]] = result
+    return script
+
+clause module-type-from-module-request: The module type from module request steps, given a ModuleRequest Record _moduleRequest_, are as follows:
+
+  operation ModuleTypeFromModuleRequest(moduleRequest)
+    let moduleType = "javascript-or-wasm"
+    for each entry in moduleRequest.[[Attributes]] satisfying (entry.[[Key]] is "type")
+      if entry.[[Value]] is "javascript-or-wasm" then set moduleType = null
+      else set moduleType = entry.[[Value]]
+    return moduleType
+
+clause module-type-allowed: The module type allowed steps, given a string _moduleType_ and an environment settings object _settings_, are as follows:
+
+  operation ModuleTypeAllowed(moduleType, settings)
+    if moduleType is not one of ("javascript-or-wasm", "css", "json", "text") then return false
+    if moduleType is "css" and IsExposed(TheInterface("CSSStyleSheet"), RealmOf(settings)) is false then return false
+    return true
+
+clause fetch-destination-from-module-type: The fetch destination from module type steps, given a destination _defaultDestination_ and a string _moduleType_, are as follows:
+
+  operation FetchDestinationFromModuleType(defaultDestination, moduleType)
+    if moduleType is "json" then return "json"
+    if moduleType is "css" then return "style"
+    if moduleType is "text" then return "text"
+    return defaultDestination

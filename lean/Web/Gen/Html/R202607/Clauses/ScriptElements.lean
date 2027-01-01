@@ -88,6 +88,15 @@ def «MarkAsReady» : Alg :=
         .set 0x04 (.field (.var n%"el") n%"delaying the load event") (.lit (.bool false)),
         .return_ 0x05 (.lit (.enum n%"unused"))] }
 
+def «get Document.currentScript» : Alg :=
+  { id := n%"get Document.currentScript",
+    clause := n%"dom-document-currentscript",
+    params := [{ name := n%"thisObject" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps [.return_ 0x01 (.field (.var n%"thisObject") n%"currentScript")] }
+
 set_option exponentiation.threshold 16777216 in
 set_option maxRecDepth 100000 in
 def «PrepareTheScriptElement» : Alg :=
@@ -623,16 +632,19 @@ def «ExecuteTheScriptElement» : Alg :=
         .if_ 0x0601 (.is (.field (.var n%"el") n%"type") (.lit (.string u%"classic")))
           [
             .let_ 0x060101 n%"oldCurrentScript" (.field (.var n%"document") n%"currentScript"),
-            .if_ 0x060102 (.not (.isA (.call n%"Root" [.var n%"el"]) (.record n%"shadow root")))
+            .if_ 0x060102 (.not (.isA (.call n%"Root" [.var n%"el"]) (.withSlot n%"ShadowRoot")))
               [.set 0x06010200 (.field (.var n%"document") n%"currentScript") (.var n%"el")]
               [.set 0x06010200 (.field (.var n%"document") n%"currentScript") (.lit .null)],
-            .perform 0x060103 (.call n%"RunAClassicScript" [.field (.var n%"el") n%"result"]),
+            .perform 0x060103
+              (.call n%"Completion" [.call n%"RunAClassicScript" [.field (.var n%"el") n%"result"]]),
             .set 0x060104 (.field (.var n%"document") n%"currentScript") (.var n%"oldCurrentScript")]
           [
             .if_ 0x0602 (.is (.field (.var n%"el") n%"type") (.lit (.string u%"module")))
               [
                 .assert 0x060201 (.is (.field (.var n%"document") n%"currentScript") (.lit .null)),
-                .perform 0x060202 (.call n%"RunAModuleScript" [.field (.var n%"el") n%"result"])]
+                .perform 0x060202
+                  (.call n%"Completion"
+                    [.call n%"RunAModuleScript" [.field (.var n%"el") n%"result"]])]
               [
                 .if_ 0x0603 (.is (.field (.var n%"el") n%"type") (.lit (.string u%"importmap")))
                   [

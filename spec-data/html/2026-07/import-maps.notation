@@ -1,0 +1,272 @@
+# Import maps (§8.1.4.8, §8.1.5.2, §8.1.5.3) and how a module specifier becomes a URL (§8.1.5.1).
+
+# The data (§8.1.4.8, §8.1.5.3).
+
+helper import-map-parse-result: “An import map or null.”
+
+  fields import map parse result
+    [[import map]]: (null | import map) default null
+
+helper import-map-parse-result: “A JavaScript value representing an error that will prevent using this import map, when non-null.”
+
+  fields import map parse result
+    [[error to rethrow]]: anything default null
+
+prose concept-import-map-imports: imports, a module specifier map;
+
+  fields import map
+    [[imports]]: ordered map default MapOf()
+
+prose concept-import-map-scopes: scopes, an ordered map of URLs to module specifier maps; and
+
+  fields import map
+    [[scopes]]: ordered map default MapOf()
+
+prose concept-import-map-integrity: integrity, a module integrity map.
+
+  fields import map
+    [[integrity]]: ordered map default MapOf()
+
+prose specifier-resolution-record-serialized-base-url: A serialized base URL
+
+  fields specifier resolution record
+    [[serialized base URL]]: (null | String)
+
+prose specifier-resolution-record-specifier: A specifier
+
+  fields specifier resolution record
+    [[specifier]]: String
+
+prose specifier-resolution-record-as-url: A specifier as a URL
+
+  fields specifier resolution record
+    [[specifier as a URL]]: (null | URL)
+
+prose concept-global-import-map: A global object has an import map, initially an empty import map.
+
+  fields Window
+    [[import map]]: import map default new import map { }
+
+prose resolved-module-set: A global object has a resolved module set, a set of specifier resolution records, initially empty.
+
+  fields Window
+    [[resolved module set]]: List of specifier resolution record default « »
+
+# The result for a `script` element (§8.1.4.8).
+
+clause create-an-import-map-parse-result: To create an import map parse result given a string _input_ and a URL _baseURL_:
+
+  operation CreateAnImportMapParseResult(input, baseURL)
+    let result = new import map parse result { [[import map]]: null, [[error to rethrow]]: null }
+    let parsed = ParseAnImportMapString(input, baseURL); if parsed is a throw then set result.[[error to rethrow]] = parsed.[[Value]] else set result.[[import map]] = parsed.[[Value]]
+    return result
+
+clause register-an-import-map: To register an import map given a `Window` _global_ and an import map parse result _result_:
+
+  operation RegisterAnImportMap(global, result)
+    if result.[[error to rethrow]] is not null then perform ReportAnException(result.[[error to rethrow]], global); return ~unused~
+    perform MergeExistingAndNewImportMaps(global, result.[[import map]])
+
+# Resolving (§8.1.5.1).
+
+clause resolve-a-module-specifier: To resolve a module specifier given a script-or-null _referringScript_ and a string _specifier_:
+
+  operation ResolveAModuleSpecifier(referringScript, specifier): normal(URL) | throw
+    let settingsObject = null; let baseURL = null
+    if referringScript is not null then
+      set settingsObject = referringScript.[[settings object]]
+      set baseURL = referringScript.[[base URL]]
+    else
+      assert #currentRealm() is not undefined
+      set settingsObject = TheCurrentSettingsObject()
+      set baseURL = settingsObject.[[API base URL]].()
+    let importMap = new import map { }
+    if GlobalObjectOf(settingsObject) is an Object with slot [[Window]] then set importMap = GlobalObjectOf(settingsObject).[[import map]]
+    let serializedBaseURL = URLSerializer(baseURL)
+    let asURL = ResolveAURLLikeModuleSpecifier(specifier, baseURL)
+    if asURL is not null then let normalizedSpecifier = URLSerializer(asURL) else let normalizedSpecifier = specifier
+    let result = null
+    for each (scopePrefix, scopeImports) in importMap.[[scopes]]
+      if scopePrefix is serializedBaseURL or EndsWith(scopePrefix, ConcatenationOf(« <U+002F (/)> »)) is true and IsCodeUnitPrefix(scopePrefix, serializedBaseURL) is true then
+        let scopeImportsMatch = ? ResolveAnImportsMatch(normalizedSpecifier, asURL, scopeImports)
+        if scopeImportsMatch is not null then set result = scopeImportsMatch; break
+    if result is null then set result = ? ResolveAnImportsMatch(normalizedSpecifier, asURL, importMap.[[imports]])
+    if result is null then set result = asURL
+    if result is not null then
+      perform AddModuleToResolvedModuleSet(settingsObject, serializedBaseURL, normalizedSpecifier, asURL)
+      return result
+    throw TypeError
+
+clause resolving-an-imports-match: To resolve an imports match, given a string _normalizedSpecifier_, a URL-or-null _asURL_, and a module specifier map _specifierMap_:
+
+  operation ResolveAnImportsMatch(normalizedSpecifier, asURL, specifierMap): normal(null | URL) | throw
+    for each (specifierKey, resolutionResult) in specifierMap
+      if specifierKey is normalizedSpecifier then
+        if resolutionResult is null then throw TypeError
+        assert resolutionResult is a URL
+        return resolutionResult
+      if EndsWith(specifierKey, ConcatenationOf(« <U+002F (/)> »)) is true and IsCodeUnitPrefix(specifierKey, normalizedSpecifier) is true and (asURL is null or IsSpecial(asURL) is true) then
+        if resolutionResult is null then throw TypeError
+        assert resolutionResult is a URL
+        let afterPrefix = CodeUnitSubstringToTheEnd(normalizedSpecifier, StringLength(specifierKey))
+        assert EndsWith(URLSerializer(resolutionResult), ConcatenationOf(« <U+002F (/)> »)) is true
+        let url = URLParser(afterPrefix, resolutionResult)
+        if url is ~failure~ then throw TypeError
+        assert url is a URL
+        if IsCodeUnitPrefix(URLSerializer(resolutionResult), URLSerializer(url)) is false then throw TypeError
+        return url
+    return null
+
+clause resolving-a-url-like-module-specifier: To resolve a URL-like module specifier, given a string _specifier_ and a URL _baseURL_:
+
+  operation ResolveAURLLikeModuleSpecifier(specifier, baseURL)
+    if StartsWith(specifier, "/") is true or StartsWith(specifier, "./") is true or StartsWith(specifier, "../") is true then
+      let url = URLParser(specifier, baseURL)
+      if url is ~failure~ then return null
+      return url
+    let url = URLParser(specifier)
+    if url is ~failure~ then return null
+    return url
+
+clause add-module-to-resolved-module-set: To add module to resolved module set given an environment settings object _settingsObject_, a string _serializedBaseURL_, a string _normalizedSpecifier_, and a URL-or-null _asURL_:
+
+  operation AddModuleToResolvedModuleSet(settingsObject, serializedBaseURL, normalizedSpecifier, asURL)
+    let global = GlobalObjectOf(settingsObject)
+    if global is not an Object with slot [[Window]] then return ~unused~
+    let record = new specifier resolution record { [[serialized base URL]]: serializedBaseURL, [[specifier]]: normalizedSpecifier, [[specifier as a URL]]: asURL }
+    #append(record, global.[[resolved module set]])
+
+# Reading and merging (§8.1.5.3).
+
+clause parse-an-import-map-string: To parse an import map string, given a string _input_ and a URL _baseURL_:
+
+  operation ParseAnImportMapString(input, baseURL): normal(import map) | throw
+    let parsed = ? ParseAJSONStringToAnInfraValue(input)
+    if parsed is not an ordered map then throw TypeError
+    let sortedAndNormalizedImports = MapOf()
+    if Exists(parsed, "imports") is true then
+      if parsed["imports"] is not an ordered map then throw TypeError
+      set sortedAndNormalizedImports = SortAndNormalizeAModuleSpecifierMap(parsed["imports"], baseURL)
+    let sortedAndNormalizedScopes = MapOf()
+    if Exists(parsed, "scopes") is true then
+      if parsed["scopes"] is not an ordered map then throw TypeError
+      set sortedAndNormalizedScopes = ? SortAndNormalizeScopes(parsed["scopes"], baseURL)
+    let normalizedIntegrity = MapOf()
+    if Exists(parsed, "integrity") is true then
+      if parsed["integrity"] is not an ordered map then throw TypeError
+      set normalizedIntegrity = NormalizeAModuleIntegrityMap(parsed["integrity"], baseURL)
+    if HasAKeyOtherThan(parsed, « "imports", "scopes", "integrity" ») is true then perform ReportAWarningToTheConsole("an invalid top-level key was present in the import map")
+    return new import map { [[imports]]: sortedAndNormalizedImports, [[scopes]]: sortedAndNormalizedScopes, [[integrity]]: normalizedIntegrity }
+
+clause merge-module-specifier-maps: To merge module specifier maps, given a module specifier map _newMap_ and a module specifier map _oldMap_:
+
+  operation MergeModuleSpecifierMaps(newMap, oldMap)
+    let mergedMap = CloneOf(oldMap)
+    for each (specifier, url) in newMap
+      if Exists(oldMap, specifier) is true then
+        perform ReportAWarningToTheConsole("a rule was ignored")
+        continue
+      set mergedMap[specifier] = url
+    return mergedMap
+
+clause merge-existing-and-new-import-maps: To merge existing and new import maps, given a global object _global_ and an import map _newImportMap_:
+
+  operation MergeExistingAndNewImportMaps(global, newImportMap)
+    let newImportMapScopes = ACopyOfTheScopes(newImportMap)
+    let oldImportMap = global.[[import map]]
+    let newImportMapImports = CloneOf(newImportMap.[[imports]])
+    for each (scopePrefix, scopeImports) in newImportMapScopes
+      for each record in global.[[resolved module set]]
+        if scopePrefix is record.[[serialized base URL]] or EndsWith(scopePrefix, ConcatenationOf(« <U+002F (/)> »)) is true and IsCodeUnitPrefix(scopePrefix, record.[[serialized base URL]]) is true then
+          for each (specifierKey, resolutionResult) in scopeImports
+            if specifierKey is record.[[specifier]] or EndsWith(specifierKey, ConcatenationOf(« <U+002F (/)> »)) is true and IsCodeUnitPrefix(specifierKey, record.[[specifier]]) is true and (record.[[specifier as a URL]] is null or IsSpecial(record.[[specifier as a URL]]) is true) then
+              perform ReportAWarningToTheConsole("a rule was ignored")
+              perform MapRemove(scopeImports, specifierKey)
+      if Exists(oldImportMap.[[scopes]], scopePrefix) is true then set oldImportMap.[[scopes]][scopePrefix] = MergeModuleSpecifierMaps(scopeImports, oldImportMap.[[scopes]][scopePrefix])
+      else set oldImportMap.[[scopes]][scopePrefix] = scopeImports
+    for each (url, integrity) in newImportMap.[[integrity]]
+      if Exists(oldImportMap.[[integrity]], url) is true then
+        perform ReportAWarningToTheConsole("a rule was ignored")
+        continue
+      set oldImportMap.[[integrity]][url] = integrity
+    for each record in global.[[resolved module set]]
+      for each (specifier, url) in newImportMapImports
+        if StartsWith(specifier, record.[[specifier]]) is true then
+          perform ReportAWarningToTheConsole("a rule was ignored")
+          perform MapRemove(newImportMapImports, specifier)
+    set oldImportMap.[[imports]] = MergeModuleSpecifierMaps(newImportMapImports, oldImportMap.[[imports]])
+
+helper merge-existing-and-new-import-maps: “a deep copy of _newImportMap_'s scopes”: the maps in it are changed by these steps, and the URLs in those are not
+
+  operation ACopyOfTheScopes(importMap)
+    let scopes = MapOf()
+    for each (scopePrefix, scopeImports) in importMap.[[scopes]]
+      set scopes[scopePrefix] = CloneOf(scopeImports)
+    return scopes
+
+clause sorting-and-normalizing-a-module-specifier-map: To sort and normalize a module specifier map, given an ordered map _originalMap_ and a URL _baseURL_:
+
+  operation SortAndNormalizeAModuleSpecifierMap(originalMap, baseURL)
+    let normalized = MapOf()
+    for each (specifierKey, value) in originalMap
+      let normalizedSpecifierKey = NormalizeASpecifierKey(specifierKey, baseURL)
+      if normalizedSpecifierKey is null then continue
+      if value is not a String then
+        perform ReportAWarningToTheConsole("addresses need to be strings")
+        set normalized[normalizedSpecifierKey] = null
+        continue
+      let addressURL = ResolveAURLLikeModuleSpecifier(value, baseURL)
+      if addressURL is null then
+        perform ReportAWarningToTheConsole("the address was invalid")
+        set normalized[normalizedSpecifierKey] = null
+        continue
+      if EndsWith(specifierKey, ConcatenationOf(« <U+002F (/)> »)) is true and EndsWith(URLSerializer(addressURL), ConcatenationOf(« <U+002F (/)> »)) is false then
+        perform ReportAWarningToTheConsole("an invalid address was given for the specifier key")
+        set normalized[normalizedSpecifierKey] = null
+        continue
+      set normalized[normalizedSpecifierKey] = addressURL
+    return InDescendingOrderOfItsKeys(normalized)
+
+helper sorting-and-normalizing-a-module-specifier-map: “the result of sorting in descending order _normalized_, with an entry _a_ being less than an entry _b_ if _a_'s key is code unit less than _b_'s key”
+
+  operation InDescendingOrderOfItsKeys(map)
+    return SortAMapInDescendingOrder(map, steps(given a, b: return IsCodeUnitLessThan(a.[[key]], b.[[key]])))
+
+clause sorting-and-normalizing-scopes: To sort and normalize scopes, given an ordered map _originalMap_ and a URL _baseURL_:
+
+  operation SortAndNormalizeScopes(originalMap, baseURL): normal(ordered map) | throw
+    let normalized = MapOf()
+    for each (scopePrefix, potentialSpecifierMap) in originalMap
+      if potentialSpecifierMap is not an ordered map then throw TypeError
+      let scopePrefixURL = URLParser(scopePrefix, baseURL)
+      if scopePrefixURL is ~failure~ then
+        perform ReportAWarningToTheConsole("the scope prefix URL was not parseable")
+        continue
+      let normalizedScopePrefix = URLSerializer(scopePrefixURL)
+      set normalized[normalizedScopePrefix] = SortAndNormalizeAModuleSpecifierMap(potentialSpecifierMap, baseURL)
+    return InDescendingOrderOfItsKeys(normalized)
+
+clause normalizing-a-module-integrity-map: To normalize a module integrity map, given an ordered map _originalMap_:
+
+  operation NormalizeAModuleIntegrityMap(originalMap)
+    let normalized = MapOf()
+    for each (key, value) in originalMap
+      let resolvedURL = ResolveAURLLikeModuleSpecifier(key, baseURL)
+      if resolvedURL is null then
+        perform ReportAWarningToTheConsole("the key failed to resolve")
+        continue
+      if value is not a String then
+        perform ReportAWarningToTheConsole("integrity metadata values need to be strings")
+        continue
+      set normalized[URLSerializer(resolvedURL)] = value
+    return normalized
+
+clause normalizing-a-specifier-key: To normalize a specifier key, given a string _specifierKey_ and a URL _baseURL_:
+
+  operation NormalizeASpecifierKey(specifierKey, baseURL)
+    if specifierKey is "" then
+      perform ReportAWarningToTheConsole("specifier keys may not be the empty string")
+      return null
+    let url = ResolveAURLLikeModuleSpecifier(specifierKey, baseURL)
+    if url is not null then return URLSerializer(url)
+    return specifierKey

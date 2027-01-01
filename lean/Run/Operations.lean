@@ -49,6 +49,9 @@ def ownSlots : List (Name × List Member) :=
 def step (id : Name) (params : List Name) (steps : List Step) : Alg :=
   { operation id params (steps ++ [.return_ 99 unused]) (completion := (id.toString.splitOn ".").head? ∈ [some "Element", some "Document"]) with quantities := true }
 
+/-- The tasks that wait. -/
+def tasks : Expr := .field Host.Test.agentRecord n%"tasks of the shell"
+
 /-- The steps of the stand-ins. -/
 def ownSteps : List Alg := [
   /- `svg(markup)`: the root element of a new document with these elements. -/
@@ -69,15 +72,23 @@ def ownSteps : List Alg := [
     .forEach 1 n%"document" (.call n%"Operations.TheDocuments" []) [
       .forEach 0x0101 n%"timeline" (at_ n%"document" n%"animation timelines") [.perform 0x010101 (.call n%"SampleTheTimeline" [var n%"timeline"])]],
     .perform 2 (.call n%"PerformAMicrotaskCheckpoint" []),
-    .return_ 3 (.lit .undefined)],
+    .if_ 3 (.hasField Host.Test.agentRecord n%"tasks of the shell") [
+      .while_ 0x0301 (.not (.pred .isEmpty [tasks])) [
+        .let_ 0x030101 n%"steps" (.prim .first [tasks]),
+        .act 0x030102 .removeFirst [tasks],
+        .perform 0x030103 (.apply (var n%"steps") []),
+        .perform 0x030104 (.call n%"PerformAMicrotaskCheckpoint" [])]] [],
+    .return_ 4 (.lit .undefined)],
   /- There is no network here: what an element refers to in another file is asked for, and never arrives. -/
   step n%"CreateAPotentialCORSRequest" [n%"url", n%"destination", n%"corsAttributeState"] [.return_ 1 (.record n%"request" [n%"URL", n%"destination", n%"client", n%"origin"] [var n%"url", var n%"destination", null, null])],
   step n%"ShouldRequestBeBlockedByContentSecurityPolicy" [n%"request"] [.return_ 1 (.lit (.enum n%"allowed"))],
   step n%"Operations.Fetch" [n%"request", n%"processRequestBodyChunkLength", n%"processRequestEndOfBody", n%"processEarlyHintsResponse", n%"processResponse", n%"processResponseEndOfBody", n%"processResponseConsumeBody"] [.return_ 1 unused],
   /- What `navigator.languages` gives in the browsers that answer. -/
   step n%"Operations.TheLanguagePreferencesOfTheUser" [n%"document"] [.return_ 1 (.list [.lit (.string u%"en-US"), .lit (.string u%"en")])],
-  /- HTML's tasks wait where the microtasks of a page do: a script that runs here has no other ones. -/
-  step n%"Operations.QueueAnElementTask" [n%"source", n%"element", n%"steps"] [.perform 1 (.call n%"QueueAMicrotask" [var n%"steps", null])],
+  /- HTML's tasks wait in one list, whatever their source, until the page waits (`wait()`). Behind each comes a microtask checkpoint (HTML §8.1.7.3). -/
+  step n%"Operations.QueueAnElementTask" [n%"source", n%"element", n%"steps"] [
+    .if_ 1 (.hasField Host.Test.agentRecord n%"tasks of the shell") [] [.set 0x0100 tasks (.list [])],
+    .act 2 .append [var n%"steps", tasks]],
   step n%"Operations.Built" [n%"tree", n%"parent", n%"document"] [
     .if_ 1 (.hasField (var n%"tree") n%"data") [
       .let_ 0x0101 n%"text" (.call n%"CreateANode" [.call n%"TheInterface" [str u%"Text"], var n%"document"]),

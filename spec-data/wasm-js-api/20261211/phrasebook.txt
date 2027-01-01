@@ -98,9 +98,6 @@ perform ! SetIntegrityLevel(exportsObject, ~frozen~)
 return ! ToString(#toNumber(index))
   Return ! ToString(_index_).
 
-[callers]
-ParseAWebAssemblyModule: html#creating-a-webassembly-module-script
-
 [definitions]
 towebassemblyvalue: operation ToWebAssemblyValue(v, type): normal(anything) | throw
 tojsvalue: operation ToJSValue(w)

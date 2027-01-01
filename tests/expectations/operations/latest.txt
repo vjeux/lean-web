@@ -30,6 +30,7 @@ run masks
 run paints
 run pointers
 run reflecting
+run scripts
 run shapes
 run smil
 run speculation

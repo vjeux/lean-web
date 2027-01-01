@@ -1,0 +1,304 @@
+# What the steps say on scripts: how they are fetched, made and run, and what nothing caught (§2.5, §8.1.4); import maps and module specifiers (§8.1.4.8, §8.1.5); and what ECMA-262 asks for modules (§8.1.6.7).
+
+[definitions]
+parse-an-import-map-string: operation ParseAnImportMapString(input, baseURL): normal(import map) | throw
+resolving-an-imports-match: operation ResolveAnImportsMatch(normalizedSpecifier, asURL, specifierMap): normal(null | URL) | throw
+resolve-a-module-specifier: operation ResolveAModuleSpecifier(referringScript, specifier): normal(URL) | throw
+sorting-and-normalizing-scopes: operation SortAndNormalizeScopes(originalMap, baseURL): normal(ordered map) | throw
+
+[line]
+let result = new import map parse result { [[import map]]: null, [[error to rethrow]]: null }
+  Let _result_ be an import map parse result whose import map is null and whose error to rethrow is null.
+if result.[[error to rethrow]] is not null then perform ReportAnException(result.[[error to rethrow]], global); return ~unused~
+  If _result_'s error to rethrow is not null, then report an exception given by _result_'s error to rethrow for _global_ and return.
+assert #currentRealm() is not undefined
+  Assert: there is a current settings object.
+let importMap = new import map { }
+  Let _importMap_ be an empty import map.
+if asURL is not null then let normalizedSpecifier = URLSerializer(asURL) else let normalizedSpecifier = specifier
+  Let _normalizedSpecifier_ be the serialization of _asURL_, if _asURL_ is non-null; otherwise, _specifier_.
+let result = null
+  Let _result_ be a URL-or-null, initially null.
+if scopePrefix is serializedBaseURL or EndsWith(scopePrefix, ConcatenationOf(« <U+002F (/)> »)) is true and IsCodeUnitPrefix(scopePrefix, serializedBaseURL) is true then
+  If _scopePrefix_ is _serializedBaseURL_, or if _scopePrefix_ ends with U+002F (/) and _scopePrefix_ is a code unit prefix of _serializedBaseURL_:
+throw TypeError
+  Throw a `TypeError` indicating that _specifier_ was a bare specifier, but was not remapped to anything by _importMap_.
+if resolutionResult is null then throw TypeError
+  If _resolutionResult_ is null, then throw a `TypeError` indicating that resolution of _specifierKey_ was blocked by a null entry.
+if resolutionResult is null then throw TypeError
+  If _resolutionResult_ is null, then throw a `TypeError` indicating that the resolution of _specifierKey_ was blocked by a null entry.
+let afterPrefix = CodeUnitSubstringToTheEnd(normalizedSpecifier, StringLength(specifierKey))
+  Let _afterPrefix_ be the portion of _normalizedSpecifier_ after the initial _specifierKey_ prefix.
+assert EndsWith(URLSerializer(resolutionResult), ConcatenationOf(« <U+002F (/)> »)) is true
+  Assert: _resolutionResult_, serialized, ends with U+002F (/), as enforced during parsing.
+if url is ~failure~ then throw TypeError
+  If _url_ is failure, then throw a `TypeError` indicating that resolution of _normalizedSpecifier_ was blocked since the _afterPrefix_ portion could not be URL-parsed relative to the _resolutionResult_ mapped to by the _specifierKey_ prefix.
+if IsCodeUnitPrefix(URLSerializer(resolutionResult), URLSerializer(url)) is false then throw TypeError
+  If the serialization of _resolutionResult_ is not a code unit prefix of the serialization of _url_, then throw a `TypeError` indicating that the resolution of _normalizedSpecifier_ was blocked due to it backtracking above its prefix _specifierKey_.
+if StartsWith(specifier, "/") is true or StartsWith(specifier, "./") is true or StartsWith(specifier, "../") is true then
+  If _specifier_ starts with *"/"*, *"./"*, or *"../"*:
+let url = URLParser(specifier)
+  Let _url_ be the result of URL parsing _specifier_ (with no base URL).
+let record = new specifier resolution record { [[serialized base URL]]: serializedBaseURL, [[specifier]]: normalizedSpecifier, [[specifier as a URL]]: asURL }
+  Let _record_ be a new specifier resolution record, with serialized base URL set to _serializedBaseURL_, specifier set to _normalizedSpecifier_, and specifier as a URL set to _asURL_.
+#append(record, global.[[resolved module set]])
+  Append _record_ to _global_'s resolved module set.
+if parsed is not an ordered map then throw TypeError
+  If _parsed_ is not an ordered map, then throw a `TypeError` indicating that the top-level value needs to be a JSON object.
+if parsed["imports"] is not an ordered map then throw TypeError
+  If _parsed_[*"imports"*] is not an ordered map, then throw a `TypeError` indicating that the value for the *"imports"* top-level key needs to be a JSON object.
+if parsed["scopes"] is not an ordered map then throw TypeError
+  If _parsed_[*"scopes"*] is not an ordered map, then throw a `TypeError` indicating that the value for the *"scopes"* top-level key needs to be a JSON object.
+if parsed["integrity"] is not an ordered map then throw TypeError
+  If _parsed_[*"integrity"*] is not an ordered map, then throw a `TypeError` indicating that the value for the *"integrity"* top-level key needs to be a JSON object.
+set normalizedIntegrity = NormalizeAModuleIntegrityMap(parsed["integrity"], baseURL)
+  Set _normalizedIntegrity_ to the result of normalizing a module integrity map given _parsed_[*"integrity"*] and _baseURL_.
+if HasAKeyOtherThan(parsed, « "imports", "scopes", "integrity" ») is true then perform ReportAWarningToTheConsole("an invalid top-level key was present in the import map")
+  If _parsed_'s keys contains any items besides *"imports"*, *"scopes"*, or *"integrity"*, then the user agent should report a warning to the console indicating that an invalid top-level key was present in the import map.
+return new import map { [[imports]]: sortedAndNormalizedImports, [[scopes]]: sortedAndNormalizedScopes, [[integrity]]: normalizedIntegrity }
+  Return an import map whose imports are _sortedAndNormalizedImports_, whose scopes are _sortedAndNormalizedScopes_, and whose integrity are _normalizedIntegrity_.
+let mergedMap = CloneOf(oldMap)
+  Let _mergedMap_ be a deep copy of _oldMap_.
+if Exists(oldMap, specifier) is true then
+  If _specifier_ exists in _oldMap_:
+let newImportMapScopes = ACopyOfTheScopes(newImportMap)
+  Let _newImportMapScopes_ be a deep copy of _newImportMap_'s scopes.
+let newImportMapImports = CloneOf(newImportMap.[[imports]])
+  Let _newImportMapImports_ be a deep copy of _newImportMap_'s imports.
+if scopePrefix is record.[[serialized base URL]] or EndsWith(scopePrefix, ConcatenationOf(« <U+002F (/)> »)) is true and IsCodeUnitPrefix(scopePrefix, record.[[serialized base URL]]) is true then
+  If _scopePrefix_ is _record_'s serialized base URL, or if _scopePrefix_ ends with U+002F (/) and _scopePrefix_ is a code unit prefix of _record_'s serialized base URL:
+if specifierKey is record.[[specifier]] or EndsWith(specifierKey, ConcatenationOf(« <U+002F (/)> »)) is true and IsCodeUnitPrefix(specifierKey, record.[[specifier]]) is true and (record.[[specifier as a URL]] is null or IsSpecial(record.[[specifier as a URL]]) is true) then
+  If _specifierKey_ is _record_'s specifier, or if all of the following conditions are true: • _specifierKey_ ends with U+002F (/); • _specifierKey_ is a code unit prefix of _record_'s specifier; • either _record_'s specifier as a URL is null or is special, then:
+if Exists(oldImportMap.[[scopes]], scopePrefix) is true then set oldImportMap.[[scopes]][scopePrefix] = MergeModuleSpecifierMaps(scopeImports, oldImportMap.[[scopes]][scopePrefix])
+  If _scopePrefix_ exists in _oldImportMap_'s scopes, then set _oldImportMap_'s scopes[_scopePrefix_] to the result of merging module specifier maps, given _scopeImports_ and _oldImportMap_'s scopes[_scopePrefix_].
+if Exists(oldImportMap.[[integrity]], url) is true then
+  If _url_ exists in _oldImportMap_'s integrity:
+if StartsWith(specifier, record.[[specifier]]) is true then
+  If _specifier_ starts with _record_'s specifier:
+perform ReportAWarningToTheConsole("addresses need to be strings")
+  The user agent may report a warning to the console indicating that addresses need to be strings.
+perform ReportAWarningToTheConsole("the address was invalid")
+  The user agent may report a warning to the console indicating that the address was invalid.
+perform ReportAWarningToTheConsole("an invalid address was given for the specifier key")
+  The user agent may report a warning to the console indicating that an invalid address was given for the specifier key _specifierKey_; since _specifierKey_ ends with a slash, the address needs to as well.
+return InDescendingOrderOfItsKeys(normalized)
+  Return the result of sorting in descending order _normalized_, with an entry _a_ being less than an entry _b_ if _a_'s key is code unit less than _b_'s key.
+if potentialSpecifierMap is not an ordered map then throw TypeError
+  If _potentialSpecifierMap_ is not an ordered map, then throw a `TypeError` indicating that the value of the scope with prefix _scopePrefix_ needs to be a JSON object.
+perform ReportAWarningToTheConsole("the scope prefix URL was not parseable")
+  The user agent may report a warning to the console that the scope prefix URL was not parseable.
+perform ReportAWarningToTheConsole("the key failed to resolve")
+  The user agent may report a warning to the console indicating that the key failed to resolve.
+perform ReportAWarningToTheConsole("integrity metadata values need to be strings")
+  The user agent may report a warning to the console indicating that integrity metadata values need to be strings.
+perform ReportAWarningToTheConsole("specifier keys may not be the empty string")
+  The user agent may report a warning to the console indicating that specifier keys may not be the empty string.
+let parsed = ParseAnImportMapString(input, baseURL); if parsed is a throw then set result.[[error to rethrow]] = parsed.[[Value]] else set result.[[import map]] = parsed.[[Value]]
+  Parse an import map string given _input_ and _baseURL_, catching any exceptions. If this threw an exception, then set _result_'s error to rethrow to that exception. Otherwise, set _result_'s import map to the return value.
+perform ReportAWarningToTheConsole("a rule was ignored")
+  The user agent may report a warning to the console indicating the ignored rule. They may choose to avoid reporting if the rule is identical to an existing one.
+if scopeImportsMatch is not null then set result = scopeImportsMatch; break
+  If _scopeImportsMatch_ is not null, then set _result_ to _scopeImportsMatch_, and break.
+
+if corsAttributeState is ~No CORS~ then let mode = "no-cors" else let mode = "cors"
+  Let _mode_ be *"no-cors"* if _corsAttributeState_ is No CORS, and *"cors"* otherwise.
+if sameOriginFallbackFlag is present and sameOriginFallbackFlag is true and mode is "no-cors" then set mode = "same-origin"
+  If same-origin fallback flag is set and _mode_ is *"no-cors"*, set _mode_ to *"same-origin"*.
+if corsAttributeState is "anonymous" then set credentialsMode = "same-origin"
+  If _corsAttributeState_ is Anonymous, set _credentialsMode_ to *"same-origin"*.
+return new request { [[URL]]: url, [[destination]]: destination, [[mode]]: mode, [[credentials mode]]: credentialsMode, [[use-URL-credentials flag]]: true }
+  Return a new request whose URL is _url_, destination is _destination_, mode is _mode_, credentials mode is _credentialsMode_, and whose use-URL-credentials flag is set.
+if state is one of (~No CORS~, "anonymous") then
+  If the attribute's state is No CORS or Anonymous:
+else if state is "use-credentials" then
+  Otherwise, if the attribute's state is Use Credentials:
+if HasNoBodyToRead(response, bodyBytes) is true then perform onComplete.(null); return ~unused~
+  If any of the following are true: • _bodyBytes_ is null or failure; or • _response_'s status is not an ok status, then run _onComplete_ given null, and abort these steps.
+let potentialMIMETypeForEncoding = ExtractAMIMEType(response.[[header list]])
+  Let _potentialMIMETypeForEncoding_ be the result of extracting a MIME type given _response_'s header list.
+let sourceText = DecodeInEncoding(bodyBytes, encoding)
+  Let _sourceText_ be the result of decoding _bodyBytes_ to Unicode, using _encoding_ as the fallback encoding.
+let request = new request { [[URL]]: url, [[client]]: fetchClient, [[destination]]: destination, [[initiator type]]: "other", [[mode]]: "same-origin", [[credentials mode]]: "same-origin", [[parser metadata]]: "not parser-inserted", [[use-URL-credentials flag]]: true }
+  Let _request_ be a new request whose URL is _url_, client is _fetchClient_, destination is _destination_, initiator type is *"other"*, mode is *"same-origin"*, credentials mode is *"same-origin"*, parser metadata is *"not parser-inserted"*, and whose use-URL-credentials flag is set.
+if IsAnHTTPSScheme(URLOfAResponse(response).[[scheme]]) is true and IsAJavaScriptMIMEType(ExtractAMIMEType(response.[[header list]])) is false then perform onComplete.(null); return ~unused~
+  If all of the following are true: • _response_'s URL's scheme is an HTTP(S) scheme; and • the result of extracting a MIME type from _response_'s header list is not a JavaScript MIME type, then run _onComplete_ given null, and abort these steps.
+let script = CreateAClassicScript(sourceText, settingsObject, URLOfAResponse(response), TheDefaultScriptFetchOptions())
+  Let _script_ be the result of creating a classic script using _sourceText_, _settingsObject_, _response_'s URL, and the default script fetch options.
+let request = new request { [[URL]]: url, [[client]]: settingsObject, [[destination]]: "script", [[initiator type]]: "other", [[parser metadata]]: "not parser-inserted", [[use-URL-credentials flag]]: true }
+  Let _request_ be a new request whose URL is _url_, client is _settingsObject_, destination is *"script"*, initiator type is *"other"*, parser metadata is *"not parser-inserted"*, and whose use-URL-credentials flag is set.
+perform PauseUntil(steps(if response is not null then return true else return false))
+  Pause until _response_ is not null.
+if HasNoBodyToRead(response, bodyBytes) is true or IsAJavaScriptMIMEType(ExtractAMIMEType(response.[[header list]])) is false then return ThrowCompletion(NewDOMException("NetworkError"))
+  If any of the following are true: • _bodyBytes_ is null or failure; • _response_'s status is not an ok status; or • the result of extracting a MIME type from _response_'s header list is not a JavaScript MIME type, then throw a *"NetworkError"* `DOMException`.
+let script = CreateAClassicScript(sourceText, settingsObject, URLOfAResponse(response), TheDefaultScriptFetchOptions(), mutedErrors)
+  Let _script_ be the result of creating a classic script given _sourceText_, _settingsObject_, _response_'s URL, the default script fetch options, and _mutedErrors_.
+perform FetchASingleModuleScript(url, settingsObject, "script", options, settingsObject, "client", ~not given~, true, closure(result))
+  Fetch a single module script given _url_, _settingsObject_, *"script"*, _options_, _settingsObject_, *"client"*, true, and with the following steps given _result_:
+perform FetchASingleModuleScript(url, settingsObject, destination, options, settingsObject, "client", ~not given~, true, closure(result))
+  Fetch a single module script given _url_, _settingsObject_, _destination_, _options_, _settingsObject_, *"client"*, true, and with the following steps given _result_:
+if result is not null and DoesTheUserAgentPreloadDescendants() is true then perform FetchTheDescendantsOfAndLink(result, settingsObject, destination, steps(given script: return ~unused~))
+  If _result_ is not null, optionally fetch the descendants of and link _result_ given _settingsObject_, _destination_, and an empty algorithm.
+perform FetchAWorkletModuleWorkerScriptGraph(url, fetchClient, destination, credentialsMode, settingsObject, onComplete)
+  , fetch a worklet/module worker script graph given _url_, _fetchClient_, _destination_, _credentialsMode_, _settingsObject_, and _onComplete_.
+let options = new script fetch options { [[cryptographic nonce]]: "", [[integrity metadata]]: "", [[parser metadata]]: "not-parser-inserted", [[credentials mode]]: credentialsMode, [[referrer policy]]: "", [[fetch priority]]: "auto" }
+  Let _options_ be a script fetch options whose cryptographic nonce is the empty string, integrity metadata is the empty string, parser metadata is *"not-parser-inserted"*, credentials mode is _credentialsMode_, referrer policy is the empty string, and fetch priority is *"auto"*.
+if performFetch is present and performFetch is not null then set state.[[PerformFetch]] = performFetch
+  If _performFetch_ was given, set _state_.[[PerformFetch]] to _performFetch_.
+let loadingPromise = record.LoadRequestedModules(state)
+  Let _loadingPromise_ be _record_.LoadRequestedModules(_state_).
+perform ! UponFulfillmentRun(loadingPromise, closure())
+  Upon fulfillment of _loadingPromise_, run the following steps:
+perform ! UponRejectionRun(loadingPromise, closure())
+  Upon rejection of _loadingPromise_, run the following steps:
+let moduleMap = settingsObject.[[module map]].()
+  Let _moduleMap_ be _settingsObject_'s module map.
+if Exists(moduleMap, TheKeyInAModuleMap(url, moduleType)) is true and moduleMap[TheKeyInAModuleMap(url, moduleType)] is a (null | module script) then perform onComplete.(moduleMap[TheKeyInAModuleMap(url, moduleType)]); return ~unused~
+  If _moduleMap_[(_url_, _moduleType_)] is a module script or null, run _onComplete_ given _moduleMap_[(_url_, _moduleType_)], and return.
+if Exists(moduleMap, TheKeyInAModuleMap(url, moduleType)) is true and moduleMap[TheKeyInAModuleMap(url, moduleType)] is a List then #append(onComplete, moduleMap[TheKeyInAModuleMap(url, moduleType)]); return ~unused~
+  If _moduleMap_[(_url_, _moduleType_)] is a list, append _onComplete_ to _moduleMap_[(_url_, _moduleType_)], and return.
+if HasNoBodyToRead(response, bodyBytes) is true then
+  If any of the following are true: • _bodyBytes_ is null or failure; or • _response_'s status is not an ok status, then:
+let mimeType = ExtractAMIMEType(response.[[header list]])
+  Let _mimeType_ be the result of extracting a MIME type from _response_'s header list.
+if TheEssenceOf(mimeType) is "application/wasm" and moduleType is "javascript-or-wasm" then set moduleScript = CreateAWebAssemblyModuleScript(bodyBytes, settingsObject, URLOfAResponse(response), options)
+  If _mimeType_'s essence is *"application/wasm"* and _moduleType_ is *"javascript-or-wasm"*, then set _moduleScript_ to the result of creating a WebAssembly module script given _bodyBytes_, _settingsObject_, _response_'s URL, and _options_.
+if TheEssenceOf(mimeType) is "text/css" and moduleType is "css" then set moduleScript = CreateACSSModuleScript(sourceText, settingsObject)
+  If the MIME type essence of _mimeType_ is *"text/css"* and _moduleType_ is *"css"*, then set _moduleScript_ to the result of creating a CSS module script given _sourceText_ and _settingsObject_.
+assert not some entry in moduleRequest.[[Attributes]] satisfies (entry.[[Key]] is not "type")
+  Assert: _moduleRequest_.[[Attributes]] does not contain any Record _entry_ such that _entry_.[[Key]] is not *"type"*, because we only asked for *"type"* attributes in HostGetSupportedImportAttributes.
+if mutedErrors is true then set baseURL = URLParser("about:blank")
+  If _mutedErrors_ is true, then set _baseURL_ to `about:blank`.
+let script = new classic script { }
+  Let _script_ be a new classic script that this algorithm will subsequently initialize.
+set script.[[parse error]] = null; set script.[[error to rethrow]] = null
+  Set _script_'s parse error and error to rethrow to null.
+let result = ParseScript(StringToCodePoints(source), RealmOf(settings), script)
+  Let _result_ be ParseScript(_source_, _settings_'s realm, _script_).
+if result is a List then
+  If _result_ is a list of errors:
+let script = new module script { }
+  Let _script_ be a new module script that this algorithm will subsequently initialize.
+let result = ParseModule(StringToCodePoints(source), RealmOf(settings), script)
+  Let _result_ be ParseModule(_source_, _settings_'s realm, _script_).
+if IsScriptingDisabled(settings) is true then set bodyBytes = « 0x00, 0x61, 0x73, 0x6D, 0x01, 0x00, 0x00, 0x00 »
+  If scripting is disabled for _settings_, then set _bodyBytes_ to the byte sequence 0x00 0x61 0x73 0x6D 0x01 0x00 0x00 0x00.
+let parsed = Completion(ParseAWebAssemblyModule(bodyBytes, RealmOf(settings), script)); if parsed is a throw then let error = parsed.[[Value]] else let result = parsed.[[Value]]
+  Let _result_ be the result of parsing a WebAssembly module given _bodyBytes_, _settings_'s realm, and _script_.
+if parsed is a throw then
+  If the previous step threw an error _error_:
+set script.[[base URL]] = null; set script.[[fetch options]] = null
+  Set _script_'s base URL and fetch options to null.
+let sheet = CreateAConstructedCSSStyleSheet(MapOf())
+  Let _sheet_ be the result of running the steps to create a constructed `CSSStyleSheet` with an empty dictionary as the argument.
+set script.[[record]] = CreateDefaultExportSyntheticModule(sheet)
+  Set _script_'s record to the result of CreateDefaultExportSyntheticModule(_sheet_).
+for each entry in moduleRequest.[[Attributes]] satisfying (entry.[[Key]] is "type")
+  If _moduleRequest_.[[Attributes]] has a Record _entry_ such that _entry_.[[Key]] is *"type"*:
+if moduleType is "css" and IsExposed(TheInterface("CSSStyleSheet"), RealmOf(settings)) is false then return false
+  If _moduleType_ is *"css"* and the `CSSStyleSheet` interface is not exposed in _settings_'s realm, then return false.
+assert moduleScript.[[base URL]] is not null
+  Assert: _moduleScript_'s base URL is not null, as _moduleScript_ is a JavaScript module script.
+if (GlobalObjectOf(settingsObject) is an Object with slot [[WorkletGlobalScope]] or GlobalObjectOf(settingsObject) is an Object with slot [[ServiceWorkerGlobalScope]]) and loadState is undefined then
+  If _settingsObject_'s global object implements `WorkletGlobalScope` or `ServiceWorkerGlobalScope` and _loadState_ is undefined:
+let originalFetchOptions = TheDefaultScriptFetchOptions()
+  Let _originalFetchOptions_ be the default script fetch options.
+if referrer is a (Script Record | Cyclic Module Record) then
+  If _referrer_ is a Script Record or a Cyclic Module Record:
+if referrer is a Cyclic Module Record and ModuleRequestsEqual(moduleRequest, referrer.[[RequestedModules]][0]) is true then
+  If _referrer_ is a Cyclic Module Record and _moduleRequest_ is equal to the first element of _referrer_.[[RequestedModules]]:
+for each requested in referrer.[[RequestedModules]]
+  For each ModuleRequest record _requested_ of _referrer_.[[RequestedModules]]:
+if some entry in requested.[[Attributes]] satisfies (entry.[[Key]] is not "type") then
+  If _requested_.[[Attributes]] contains a Record _entry_ such that _entry_.[[Key]] is not *"type"*:
+if resolved is a throw then
+  If the previous step threw an exception:
+if evaluationStatus is an abrupt then
+  If _evaluationStatus_ is an abrupt completion:
+if evaluationStatus is a normal then return evaluationStatus
+  If _evaluationStatus_ is a normal completion, then return _evaluationStatus_.
+if preventErrorReporting is false then perform ? UponRejection(evaluationPromise, steps(given reason: perform ReportAnException(reason, GlobalObjectOf(script.[[settings object]]))))
+  If _preventErrorReporting_ is false, then upon rejection of _evaluationPromise_ with _reason_, report an exception given by _reason_ for _script_'s settings object's global object.
+if GlobalObjectOf(settings) is an Object with slot [[Window]] and IsFullyActive(GlobalObjectOf(settings).[[associated Document]]) is false then return "do not run"
+  If the global object specified by _settings_ is a `Window` object whose `Document` object is not fully active, then return *"do not run"*.
+let attributes = MapOf()
+  Let _attributes_ be an empty map keyed by IDL attributes.
+perform DescribeTheError(exception, attributes)
+  Set _attributes_[`message`], _attributes_[`filename`], _attributes_[`lineno`], and _attributes_[`colno`] to implementation-defined values derived from _exception_.
+if IsAClassicScript(script) is true and script.[[muted errors]] is true then set errorInfo["error"] = null; set errorInfo["message"] = "Script error."; set errorInfo["filename"] = ""; set errorInfo["lineno"] = 0; set errorInfo["colno"] = 0
+  If _script_ is a classic script and _script_'s muted errors is true, then set _errorInfo_[`error`] to null, _errorInfo_[`message`] to *"Script error."*, _errorInfo_[`filename`] to the empty string, _errorInfo_[`lineno`] to 0, and _errorInfo_[`colno`] to 0.
+if global.[[in error reporting mode]] is false then
+  If _global_ is not in error reporting mode:
+if global is an Object with slot [[EventTarget]] then set notHandled = FireAnErrorEvent(global, errorInfo)
+  If _global_ implements `EventTarget`, then set _notHandled_ to the result of firing an event named `error` at _global_, using `ErrorEvent`, with the `cancelable` attribute initialized to true, and additional attributes initialized according to _errorInfo_.
+if global is an Object with slot [[DedicatedWorkerGlobalScope]] then perform QueueAGlobalTask(~DOM manipulation task source~, TheWorkerOf(global).[[Realm]].[[GlobalObject]], closure())
+  If _global_ implements `DedicatedWorkerGlobalScope`, queue a global task on the DOM manipulation task source with the _global_'s associated `Worker`'s relevant global object to run these steps:
+let workerObject = TheWorkerOf(global)
+  Let _workerObject_ be the `Worker` object associated with _global_.
+set notHandled = FireAnErrorEvent(workerObject, errorInfo)
+  Set _notHandled_ to the result of firing an event named `error` at _workerObject_, using `ErrorEvent`, with the `cancelable` attribute initialized to true, and additional attributes initialized according to _errorInfo_.
+if notHandled is true then perform ReportAnException(exception, workerObject.[[Realm]].[[GlobalObject]], true)
+  If _notHandled_ is true, then report _exception_ for _workerObject_'s relevant global object with _omitError_ set to true.
+else perform ReportToADeveloperConsole(~exception~, exception)
+  Otherwise, the user agent may report _exception_ to a developer console.
+let resolved = ResolveAModuleSpecifier(referencingScript, requested.[[Specifier]]); if resolved is a throw then let resolutionError = resolved.[[Value]]
+  Resolve a module specifier given _referencingScript_ and _requested_.[[Specifier]], catching any exceptions. If they throw an exception, let _resolutionError_ be the thrown exception.
+let resolved = ResolveAModuleSpecifier(referencingScript, moduleRequest.[[Specifier]]); if resolved is a throw then let resolutionError = resolved.[[Value]] else let url = resolved.[[Value]]
+  Let _url_ be the result of resolving a module specifier given _referencingScript_ and _moduleRequest_.[[Specifier]], catching any exceptions. If they throw an exception, let _resolutionError_ be the thrown exception.
+perform FetchASingleImportedModuleScript(url, fetchClient, destination, fetchOptions, settingsObject, fetchReferrer, moduleRequest, closure(moduleScript), TheHookOf(loadState))
+  Fetch a single imported module script given _url_, _fetchClient_, _destination_, _fetchOptions_, _settingsObject_, _fetchReferrer_, _moduleRequest_, and _onSingleFetchComplete_ as defined below. If _loadState_ is not undefined and _loadState_.[[PerformFetch]] is not null, pass _loadState_.[[PerformFetch]] along as well. _onSingleFetchComplete_ given _moduleScript_ is the following algorithm:
+if CheckIfWeCanRunScript(settings) is "do not run" then return NormalCompletion(~empty~)
+  Check if we can run script with _settings_. If this returns *"do not run"*, then return NormalCompletion(empty).
+else set evaluationStatus = Completion(ScriptEvaluation(script.[[record]]))
+  Otherwise, set _evaluationStatus_ to ScriptEvaluation(_script_'s record). If ScriptEvaluation does not complete because the user agent has aborted the running script, leave _evaluationStatus_ as null.
+else
+  Otherwise, _rethrowErrors_ is false. Perform the following steps:
+return ThrowCompletion(ANewQuotaExceededError())
+  If we've reached this point, _evaluationStatus_ was left as null because the script was aborted prematurely during evaluation. Return ThrowCompletion(a new `QuotaExceededError`).
+if CheckIfWeCanRunScript(settings) is "do not run" then return ? APromiseResolvedWith(undefined, #currentRealm())
+  Check if we can run script with _settings_. If this returns *"do not run"*, then return a promise resolved with undefined.
+set evaluationPromise = ThePromiseOf(record.Evaluate())
+  Set _evaluationPromise_ to _record_.Evaluate(). If Evaluate fails to complete as a result of the user agent aborting the running script, then set _evaluationPromise_ to a promise rejected with a new `QuotaExceededError`.
+let script = TheScriptThatThrew()
+  Let _script_ be a script found in an implementation-defined way, or null. This should usually be the running script (most notably during run a classic script).
+let requestURL = URLSerializer(request.[[URL]])
+  Let _requestURL_ be _request_'s URL.
+if Exists(moduleResponsesMap, requestURL) is true and moduleResponsesMap[requestURL] is "fetching" then perform WaitInParallelUntil(steps(if moduleResponsesMap[requestURL] is not "fetching" then return true else return false), ~networking task source~, rest()); return ~unused~
+  If _moduleResponsesMap_[_requestURL_] is *"fetching"*, wait in parallel until that entry's value changes, then queue a task on the networking task source to proceed with running the following steps.
+set script.[[record]] = result
+  Set _script_'s record to _result_.
+perform FetchByTheHook(request, true, closure(response, bodyBytes), performFetch)
+  If _performFetch_ was given, run _performFetch_ with _request_, true, and with _processResponseConsumeBody_ as defined below. Otherwise, fetch _request_ with processResponseConsumeBody set to _processResponseConsumeBody_ as defined below. In both cases, let _processResponseConsumeBody_ given response _response_ and null, failure, or a byte sequence _bodyBytes_ be the following algorithm:
+perform FetchByTheHook(request, isTopLevel, closure(res, bb), performFetch)
+  If _performFetch_ was given, run _performFetch_ with _request_, _isTopLevel_, and with _processResponseConsumeBody_ as defined below. Otherwise, fetch _request_ with processResponseConsumeBody set to _processResponseConsumeBody_ as defined below. In both cases, let _processResponseConsumeBody_ given response _res_ and null, failure, or a byte sequence _bb_ be the following algorithm:
+perform FetchASingleModuleScript(url, fetchClient, destination, options, settingsObject, "client", ~not given~, true, closure(result), performFetch)
+  Fetch a single module script given _url_, _fetchClient_, _destination_, _options_, _settingsObject_, *"client"*, true, and _onSingleFetchComplete_ as defined below. If _performFetch_ was given, pass it along as well. _onSingleFetchComplete_ given _result_ is the following algorithm:
+perform FetchTheDescendantsOfAndLink(result, fetchClient, destination, onComplete, performFetch)
+  Fetch the descendants of and link _result_ given _fetchClient_, _destination_, and _onComplete_. If _performFetch_ was given, pass it along as well.
+let linked = Completion(record.Link()); if linked is a throw then set moduleScript.[[error to rethrow]] = linked.[[Value]]
+  Perform _record_.Link(). If this throws an exception, catch it, and set _moduleScript_'s error to rethrow to that exception.
+assert ModuleTypeAllowed(moduleType, settingsObject) is true
+  Assert: the result of running the module type allowed steps given _moduleType_ and _settingsObject_ is true. Otherwise, we would not have reached this point because a failure would have been raised when inspecting _moduleRequest_.[[Attributes]] in HostLoadImportedModule or fetch a single imported module script.
+perform FetchByTheHook(request, isTopLevel, closure(response, bodyBytes), performFetch)
+  If _performFetch_ was given, run _performFetch_ with _request_, _isTopLevel_, and with _processResponseConsumeBody_ as defined below. Otherwise, fetch _request_ with processResponseConsumeBody set to _processResponseConsumeBody_ as defined below. In both cases, let _processResponseConsumeBody_ given response _response_ and null, failure, or a byte sequence _bodyBytes_ be the following algorithm:
+perform FetchASingleModuleScript(url, fetchClient, destination, options, settingsObject, referrer, moduleRequest, false, onComplete, performFetch)
+  Fetch a single module script given _url_, _fetchClient_, _destination_, _options_, _settingsObject_, _referrer_, _moduleRequest_, false, and _onComplete_. If _performFetch_ was given, pass it along as well.
+let replaced = Completion(SynchronouslyReplaceTheRulesOfACSSStyleSheet(sheet, source)); if replaced is a throw then set script.[[parse error]] = replaced.[[Value]]; return script
+  Run the steps to synchronously replace the rules of a `CSSStyleSheet` on _sheet_ given _source_. If this throws an exception, catch it, and set _script_'s parse error to that exception, and return _script_.
+let parsed = Completion(ParseJSONModule(source)); if parsed is a throw then set script.[[parse error]] = parsed.[[Value]]; return script else let result = parsed.[[Value]]
+  Let _result_ be ParseJSONModule(_source_). If this throws an exception, catch it, and set _script_'s parse error to that exception, and return _script_.
+perform Fetch(request, null, null, null, null, null, closure(response, bodyBytes))
+  Fetch _request_, with processResponseConsumeBody set to the following steps given response _response_ and null, failure, or a byte sequence _bodyBytes_:
+if Exists(map.[[integrity]], URLSerializer(url)) is false then return ""
+  If _map_'s integrity[_url_] does not exist, then return the empty string.
+return map.[[integrity]][URLSerializer(url)]
+  Return _map_'s integrity[_url_].
+set moduleMap[TheKeyInAModuleMap(url, moduleType)] = « onComplete »
+  Set _moduleMap_[(_url_, _moduleType_)] to « _onComplete_ ».
+let callbacks = moduleMap[TheKeyInAModuleMap(url, moduleType)]
+  Let _callbacks_ be _moduleMap_[(_url_, _moduleType_)].
+perform MapRemove(moduleMap, TheKeyInAModuleMap(url, moduleType))
+  Remove _moduleMap_[(_url_, _moduleType_)].
+if moduleScript is null then perform MapRemove(moduleMap, TheKeyInAModuleMap(url, moduleType)) else set moduleMap[TheKeyInAModuleMap(url, moduleType)] = moduleScript
+  If _moduleScript_ is null, then remove _moduleMap_[(_url_, _moduleType_)]; otherwise set _moduleMap_[(_url_, _moduleType_)] to _moduleScript_.
+set normalized[URLSerializer(resolvedURL)] = value
+  Set _normalized_[_resolvedURL_] to _value_.

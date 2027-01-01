@@ -166,6 +166,14 @@ clause respond-to-base-url-changes: To respond to base URL changes for a `Docume
         perform UpdateSpeculationRules(descendant.[[Realm]].[[GlobalObject]], oldResult, newResult)
     perform ConsiderSpeculativeLoads(document)
 
+open respond-to-base-url-changes#1: The user agent should update any user interface elements which are displaying affected URLs, or data derived from such URLs, to the user.
+  chosen: nothing is shown to a user that a program doesn't ask for, so nothing has to be brought up to date
+  ignores document: it is so for all
+
+  operation UpdateUserInterfaceElementsWithAffectedURLs(document)
+    return ~unused~
+
+
 # Hyperlinks (§4.6.3).
 
 prose concept-hyperlink-url: A hyperlink element has an associated url (null or a URL). It is initially null.

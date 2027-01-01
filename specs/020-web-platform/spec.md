@@ -104,7 +104,7 @@ Each text at the version a version set pins (spec 003 FR7, FR12): for a WHATWG s
 | FR21 | `TODO suite wpt/html/semantics` | conformance |
 | FR22 | `TODO suite wpt/html/interaction`, `TODO suite wpt/html/user-activation`, `TODO suite wpt/close-watcher`; `TODO theorem Web.activation_gated` | conformance, proof |
 | FR23 | `TODO suite wpt/html/browsers`, `TODO suite wpt/navigation-api` | conformance |
-| FR24 | `TODO suite wpt/html/webappapis/scripting`, `TODO suite wpt/import-maps` | conformance |
+| FR24 | `suite operations/scripts`; `TODO suite wpt/html/webappapis/scripting`, `TODO suite wpt/import-maps` | conformance |
 | FR25 | `TODO suite wpt/xhr`, `TODO suite wpt/fetch/http-cache`, `TODO suite wpt/cors` | conformance |
 | FR26 | `TODO suite wpt/performance-timeline`, `TODO suite wpt/resource-timing`, `TODO suite wpt/scheduler` | conformance |
 | FR27 | `TODO suite wpt/fullscreen`, `TODO suite wpt/pointerlock`, `TODO suite wpt/web-locks`, `TODO suite wpt/urlpattern` | conformance |

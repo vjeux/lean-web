@@ -1,0 +1,153 @@
+# Running scripts, and what becomes of what they throw (§8.1.4.4 to §8.1.4.6).
+
+clause run-a-classic-script: To run a classic script given a classic script _script_ and an optional boolean _rethrowErrors_ (default false):
+
+  operation RunAClassicScript(script, optional rethrowErrors = false): normal(anything) | throw
+    let settings = script.[[settings object]]
+    if CheckIfWeCanRunScript(settings) is "do not run" then return NormalCompletion(~empty~)
+    perform RecordClassicScriptExecutionStartTime(script)
+    perform PrepareToRunScript(settings)
+    let evaluationStatus = null
+    if script.[[error to rethrow]] is not null then set evaluationStatus = ThrowCompletion(script.[[error to rethrow]])
+    else set evaluationStatus = Completion(ScriptEvaluation(script.[[record]]))
+    if evaluationStatus is an abrupt then
+      if rethrowErrors is true and script.[[muted errors]] is false then
+        perform CleanUpAfterRunningScript(settings)
+        return ThrowCompletion(evaluationStatus.[[Value]])
+      if rethrowErrors is true and script.[[muted errors]] is true then
+        perform CleanUpAfterRunningScript(settings)
+        return ThrowCompletion(NewDOMException("NetworkError"))
+      else
+        perform ReportAnException(evaluationStatus.[[Value]], GlobalObjectOf(script.[[settings object]]))
+        perform CleanUpAfterRunningScript(settings)
+        return evaluationStatus
+    perform CleanUpAfterRunningScript(settings)
+    if evaluationStatus is a normal then return evaluationStatus
+    return ThrowCompletion(ANewQuotaExceededError())
+
+clause run-a-module-script: To run a module script given a module script _script_ and an optional boolean _preventErrorReporting_ (default false):
+
+  operation RunAModuleScript(script, optional preventErrorReporting = false): normal(anything) | throw
+    let settings = script.[[settings object]]
+    if CheckIfWeCanRunScript(settings) is "do not run" then return ? APromiseResolvedWith(undefined, #currentRealm())
+    perform RecordModuleScriptExecutionStartTime(script)
+    perform PrepareToRunScript(settings)
+    let evaluationPromise = null
+    if script.[[error to rethrow]] is not null then set evaluationPromise = ? APromiseRejectedWith(script.[[error to rethrow]], #currentRealm())
+    else
+      let record = script.[[record]]
+      set evaluationPromise = ThePromiseOf(record.Evaluate())
+    if preventErrorReporting is false then perform ? UponRejection(evaluationPromise, steps(given reason: perform ReportAnException(reason, GlobalObjectOf(script.[[settings object]]))))
+    perform CleanUpAfterRunningScript(settings)
+    return evaluationPromise
+
+helper run-a-module-script: a `Promise` object that ECMA-262's steps made as an IDL value of a promise type, which Web IDL has as a PromiseCapability Record (§3.2.24). Nobody calls the two functions in it, and “react” asks the first one for its realm
+
+  operation ThePromiseOf(promise)
+    let capability = ! NewPromiseCapability(#currentRealm().[[Intrinsics]].[[%Promise%]])
+    set capability.[[Promise]] = promise
+    return capability
+
+helper run-a-classic-script: “a new `QuotaExceededError`”, whose quota and requested nobody says
+
+  operation ANewQuotaExceededError()
+    let error = NewObjectImplementing(TheInterface("QuotaExceededError"), #currentRealm())
+    set error.[[name]] = "QuotaExceededError"
+    set error.[[message]] = ""
+    set error.[[quota]] = null
+    set error.[[requested]] = null
+    return error
+
+clause check-if-we-can-run-script: The steps to check if we can run script with an environment settings object _settings_ are as follows. They return either *"run"* or *"do not run"*.
+
+  operation CheckIfWeCanRunScript(settings)
+    if GlobalObjectOf(settings) is an Object with slot [[Window]] and IsFullyActive(GlobalObjectOf(settings).[[associated Document]]) is false then return "do not run"
+    if IsScriptingDisabled(settings) is true then return "do not run"
+    return "run"
+
+# What nothing caught (§8.1.4.6).
+
+prose in-error-reporting-mode: A global object has an in error reporting mode boolean, which is initially false.
+
+  fields WindowOrWorkerGlobalScope
+    [[in error reporting mode]]: Boolean default false
+
+helper in-error-reporting-mode: a worklet's global object has one, too
+
+  fields WorkletGlobalScope
+    [[in error reporting mode]]: Boolean default false
+
+clause extract-error: To extract error information from a JavaScript value _exception_:
+
+  operation ExtractErrorInformation(exception)
+    let attributes = MapOf()
+    set attributes["error"] = exception
+    perform DescribeTheError(exception, attributes)
+    return attributes
+
+open extract-error#3: Set _attributes_[`message`], _attributes_[`filename`], _attributes_[`lineno`], and _attributes_[`colno`] to implementation-defined values derived from _exception_.
+  chosen: the message is that of Node and Chromium without their “Uncaught ”, and as WebKit has it: the name and the message of an error, and the String of a value that is no object. Nothing knows the place of a value yet, so the file's name is empty and the line and the column are 0, as WebKit has them for what is no error
+
+  operation DescribeTheError(exception, attributes)
+    set attributes["message"] = WhatIsSaidOf(exception)
+    set attributes["filename"] = ""
+    set attributes["lineno"] = 0
+    set attributes["colno"] = 0
+
+helper extract-error: what a message says of a value, without running any of a script's code
+
+  operation WhatIsSaidOf(value)
+    if value is a Symbol then return SymbolDescriptiveString(value)
+    if value is not an Object then return ! ToString(value)
+    if value has no slot [[ErrorData]] then return "[object Object]"
+    let name = TheDataPropertyOf(value, "name"); let message = TheDataPropertyOf(value, "message")
+    if name is undefined then set name = "Error" else if name is not a String then set name = WhatIsSaidOf(name)
+    if message is undefined then set message = "" else if message is not a String then set message = WhatIsSaidOf(message)
+    if name is "" then return message
+    if message is "" then return name
+    return #stringConcat(name, #stringConcat(": ", message))
+
+helper extract-error: the value of a property of an object or of one of its prototypes, as far as no code of a script runs for it
+
+  operation TheDataPropertyOf(object, name)
+    if object is a Proxy exotic object then return undefined
+    let property = OrdinaryGetOwnProperty(object, name)
+    if property is not undefined and IsDataDescriptor(property) is true then return property.[[Value]]
+    if property is not undefined or object has no slot [[Prototype]] or object.[[Prototype]] is null then return undefined
+    return TheDataPropertyOf(object.[[Prototype]], name)
+
+clause report-an-exception: To report an exception _exception_ which is a JavaScript value, for a particular global object _global_ and optional boolean _omitError_ (default false):
+
+  operation ReportAnException(exception, global, optional omitError = false)
+    let notHandled = true
+    let errorInfo = ExtractErrorInformation(exception)
+    let script = TheScriptThatThrew()
+    if IsAClassicScript(script) is true and script.[[muted errors]] is true then set errorInfo["error"] = null; set errorInfo["message"] = "Script error."; set errorInfo["filename"] = ""; set errorInfo["lineno"] = 0; set errorInfo["colno"] = 0
+    if omitError is true then set errorInfo["error"] = null
+    if global.[[in error reporting mode]] is false then
+      set global.[[in error reporting mode]] = true
+      if global is an Object with slot [[EventTarget]] then set notHandled = FireAnErrorEvent(global, errorInfo)
+      set global.[[in error reporting mode]] = false
+    if notHandled is true then
+      set errorInfo["error"] = null
+      if global is an Object with slot [[DedicatedWorkerGlobalScope]] then perform QueueAGlobalTask(~DOM manipulation task source~, TheWorkerOf(global).[[Realm]].[[GlobalObject]], closure())
+        let workerObject = TheWorkerOf(global)
+        set notHandled = FireAnErrorEvent(workerObject, errorInfo)
+        if notHandled is true then perform ReportAnException(exception, workerObject.[[Realm]].[[GlobalObject]], true)
+      else perform ReportToADeveloperConsole(~exception~, exception)
+
+open report-an-exception#3: Let _script_ be a script found in an implementation-defined way, or null.
+  chosen: the running script, as the text says it usually is
+
+  operation TheScriptThatThrew()
+    return TheRunningScript()
+
+helper report-an-exception#6.2: “firing an event named `error` at _global_, using `ErrorEvent`, with the `cancelable` attribute initialized to true, and additional attributes initialized according to _errorInfo_”
+
+  operation FireAnErrorEvent(target, errorInfo)
+    return FireAnEvent("error", target, TheInterface("ErrorEvent"), Record { [[cancelable]]: true, [[message]]: errorInfo["message"], [[filename]]: errorInfo["filename"], [[lineno]]: errorInfo["lineno"], [[colno]]: errorInfo["colno"], [[error]]: errorInfo["error"] })
+
+prose dom-reporterror: The `reportError`(_e_) method steps are to report an exception _e_ for this.
+
+  operation WindowOrWorkerGlobalScope.reportError(thisObject, e)
+    perform ReportAnException(e, thisObject)

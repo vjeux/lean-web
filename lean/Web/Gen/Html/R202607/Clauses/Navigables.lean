@@ -331,6 +331,13 @@ def «RespondToBaseURLChanges» : Alg :=
         .perform 0x04 (.call n%"ConsiderSpeculativeLoads" [.var n%"document"]),
         .return_ 0x05 (.lit (.enum n%"unused"))] }
 
+def «UpdateUserInterfaceElementsWithAffectedURLs» : Alg :=
+  { id := n%"UpdateUserInterfaceElementsWithAffectedURLs",
+    clause := n%"respond-to-base-url-changes#1",
+    params := [{ name := n%"document" }],
+    quantities := true,
+    body := .steps [.return_ 0x01 (.lit (.enum n%"unused"))] }
+
 def «SetTheUrlOfAHyperlink» : Alg :=
   { id := n%"SetTheUrlOfAHyperlink",
     clause := n%"api-for-a-and-area-elements:concept-hyperlink-url-set-2",

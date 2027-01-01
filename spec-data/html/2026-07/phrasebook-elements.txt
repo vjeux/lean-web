@@ -425,9 +425,9 @@ else perform ExecuteTheScriptElement(el)
   Otherwise, immediately execute the script element _el_, even if other scripts are already executing.
 let oldCurrentScript = document.[[currentScript]]
   Let _oldCurrentScript_ be the value to which _document_'s `currentScript` object was most recently set.
-perform RunAClassicScript(el.[[result]])
+perform Completion(RunAClassicScript(el.[[result]]))
   Run the classic script given by _el_'s result.
-perform RunAModuleScript(el.[[result]])
+perform Completion(RunAModuleScript(el.[[result]]))
   Run the module script given by _el_'s result.
 if el.[[from an external file]] is true or el.[[type]] is "module" then set document.[[ignore-destructive-writes counter]] = document.[[ignore-destructive-writes counter]] - 1
   Decrement the ignore-destructive-writes counter of _document_, if it was incremented in the earlier step.
@@ -514,7 +514,7 @@ perform TheLoadHasStarted(el)
   Either way, once _el_ becomes connected, the load must have started as described in this step.
 set el.[[steps to run when the result is ready]] = steps(set el.[[ready to be parser-executed]] = true)
   Set _el_'s steps to run when the result is ready to the following: set _el_'s ready to be parser-executed to true.
-if Root(el) is not a shadow root then set document.[[currentScript]] = el
+if Root(el) is not an Object with slot [[ShadowRoot]] then set document.[[currentScript]] = el
   If _el_'s root is not a shadow root, then set _document_'s `currentScript` attribute to _el_.
 let newDocument = CreateADocument(TheInterface("Document"), document.[[Realm]])
   Let _newDocument_ be the result of creating a document that implements `Document`, given _document_'s relevant realm; its browsing context is null.

@@ -1,0 +1,89 @@
+# What ECMA-262 asks its host for a module (§8.1.6.7), and the map in which a document or a worker keeps its modules.
+
+prose module-map: A module map is a map keyed by tuples consisting of a URL record and a string.
+
+  operation ANewModuleMap()
+    return MapOf()
+
+prose concept-document-module-map: Each `Document` has a module map, which is a module map, initially empty.
+
+  fields Document
+    [[module map]]: ordered map default ANewModuleMap()
+
+prose concept-workerglobalscope-module-map: A `WorkerGlobalScope` object has an associated module map. It is a module map, initially empty.
+
+  fields WorkerGlobalScope
+    [[module map]]: ordered map default ANewModuleMap()
+
+clause hostgetimportmetaproperties:implementation-defined: JavaScript contains an implementation-defined HostGetImportMetaProperties abstract operation. User agents must use the following implementation:
+
+  definition HostGetImportMetaProperties(moduleRecord)
+    let moduleScript = moduleRecord.[[HostDefined]]
+    assert moduleScript.[[base URL]] is not null
+    let urlString = URLSerializer(moduleScript.[[base URL]])
+    let steps = closure(specifier)
+      set specifier = ? ToString(specifier)
+      let url = ? ResolveAModuleSpecifier(moduleScript, specifier)
+      return URLSerializer(url)
+    let resolveFunction = ! CreateBuiltinFunction(steps, 1, "resolve", « »)
+    return « Record { [[Key]]: "url", [[Value]]: urlString }, Record { [[Key]]: "resolve", [[Value]]: resolveFunction } »
+
+clause hostloadimportedmodule:implementation-defined: JavaScript contains an implementation-defined HostLoadImportedModule abstract operation. User agents must use the following implementation:
+
+  definition HostLoadImportedModule(referrer, moduleRequest, loadState, payload)
+    let settingsObject = TheCurrentSettingsObject()
+    if (GlobalObjectOf(settingsObject) is an Object with slot [[WorkletGlobalScope]] or GlobalObjectOf(settingsObject) is an Object with slot [[ServiceWorkerGlobalScope]]) and loadState is undefined then
+      perform FinishLoadingImportedModule(referrer, moduleRequest, payload, ThrowCompletion(#newError(~TypeError~)))
+      return ~unused~
+    let referencingScript = null
+    let originalFetchOptions = TheDefaultScriptFetchOptions()
+    let fetchReferrer = "client"
+    if referrer is a (Script Record | Cyclic Module Record) then
+      set referencingScript = referrer.[[HostDefined]]
+      set settingsObject = referencingScript.[[settings object]]
+      set fetchReferrer = referencingScript.[[base URL]]
+      set originalFetchOptions = referencingScript.[[fetch options]]
+    if referrer is a Cyclic Module Record and ModuleRequestsEqual(moduleRequest, referrer.[[RequestedModules]][0]) is true then
+      for each requested in referrer.[[RequestedModules]]
+        if some entry in requested.[[Attributes]] satisfies (entry.[[Key]] is not "type") then
+          let error = #newError(~SyntaxError~)
+          if loadState is not undefined and loadState.[[ErrorToRethrow]] is null then set loadState.[[ErrorToRethrow]] = error
+          perform FinishLoadingImportedModule(referrer, moduleRequest, payload, ThrowCompletion(error))
+          return ~unused~
+        let resolved = ResolveAModuleSpecifier(referencingScript, requested.[[Specifier]]); if resolved is a throw then let resolutionError = resolved.[[Value]]
+        if resolved is a throw then
+          if loadState is not undefined and loadState.[[ErrorToRethrow]] is null then set loadState.[[ErrorToRethrow]] = resolutionError
+          perform FinishLoadingImportedModule(referrer, moduleRequest, payload, ThrowCompletion(resolutionError))
+          return ~unused~
+        let moduleType = ModuleTypeFromModuleRequest(requested)
+        if ModuleTypeAllowed(moduleType, settingsObject) is false then
+          let error = #newError(~TypeError~)
+          if loadState is not undefined and loadState.[[ErrorToRethrow]] is null then set loadState.[[ErrorToRethrow]] = error
+          perform FinishLoadingImportedModule(referrer, moduleRequest, payload, ThrowCompletion(error))
+          return ~unused~
+    let resolved = ResolveAModuleSpecifier(referencingScript, moduleRequest.[[Specifier]]); if resolved is a throw then let resolutionError = resolved.[[Value]] else let url = resolved.[[Value]]
+    if resolved is a throw then
+      if loadState is not undefined and loadState.[[ErrorToRethrow]] is null then set loadState.[[ErrorToRethrow]] = resolutionError
+      perform FinishLoadingImportedModule(referrer, moduleRequest, payload, ThrowCompletion(resolutionError))
+      return ~unused~
+    let fetchOptions = GetTheDescendantScriptFetchOptions(originalFetchOptions, url, settingsObject)
+    let destination = "script"
+    let fetchClient = settingsObject
+    if loadState is not undefined then
+      set destination = loadState.[[Destination]]
+      set fetchClient = loadState.[[FetchClient]]
+    perform FetchASingleImportedModuleScript(url, fetchClient, destination, fetchOptions, settingsObject, fetchReferrer, moduleRequest, closure(moduleScript), TheHookOf(loadState))
+      let completion = null
+      if moduleScript is null then set completion = ThrowCompletion(#newError(~TypeError~))
+      else if moduleScript.[[parse error]] is not null then
+        let parseError = moduleScript.[[parse error]]
+        set completion = ThrowCompletion(parseError)
+        if loadState is not undefined and loadState.[[ErrorToRethrow]] is null then set loadState.[[ErrorToRethrow]] = parseError
+      else set completion = NormalCompletion(moduleScript.[[record]])
+      perform FinishLoadingImportedModule(referrer, moduleRequest, payload, completion)
+
+helper hostloadimportedmodule: “If _loadState_ is not undefined and _loadState_.[[PerformFetch]] is not null, pass _loadState_.[[PerformFetch]] along as well.” Null is none
+
+  operation TheHookOf(loadState)
+    if loadState is undefined then return null
+    return loadState.[[PerformFetch]]

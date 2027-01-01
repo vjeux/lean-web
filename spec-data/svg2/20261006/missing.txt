@@ -4,7 +4,6 @@
 
 [operations]
 ContentDocument: TheDocumentReferencedBy
-CreateAPotentialCORSRequest: IsAccessPrevented, TheRequestFor
 FollowTheHyperlink: WhenALinkIsActivated
 GetTrustedTypeCompliantString: set SVGAnimatedString.baseVal
 HasDecodingErrors: TheDecodedImageOf

@@ -31,6 +31,23 @@ def «a new agent of html» : Alg :=
               (.call n%"a new event loop" [.record n%"event loop" [] []])] [],
         .return_ 0x02 (.var n%"given")] }
 
+def «a new classic script» : Alg :=
+  { id := n%"a new classic script",
+    clause := n%"settings-object",
+    params := [{ name := n%"given" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.not (.hasField (.var n%"given") n%"record"))
+          [.set 0x0100 (.field (.var n%"given") n%"record") (.lit .null)] [],
+        .if_ 0x02 (.not (.hasField (.var n%"given") n%"parse error"))
+          [.set 0x0200 (.field (.var n%"given") n%"parse error") (.lit .null)] [],
+        .if_ 0x03 (.not (.hasField (.var n%"given") n%"error to rethrow"))
+          [.set 0x0300 (.field (.var n%"given") n%"error to rethrow") (.lit .null)] [],
+        .if_ 0x04 (.not (.hasField (.var n%"given") n%"muted errors"))
+          [.set 0x0400 (.field (.var n%"given") n%"muted errors") (.lit (.bool false))] [],
+        .return_ 0x05 (.var n%"given")] }
+
 def «a new cross origin prefetch IP anonymization policy» : Alg :=
   { id := n%"a new cross origin prefetch IP anonymization policy",
     clause := n%"cross-origin-prefetch-ip-anonymization-policy",
@@ -167,6 +184,49 @@ def «a new event loop» : Alg :=
               (.list [])] [],
         .return_ 0x04 (.var n%"given")] }
 
+def «a new import map» : Alg :=
+  { id := n%"a new import map",
+    clause := n%"concept-import-map-imports",
+    params := [{ name := n%"given" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.not (.hasField (.var n%"given") n%"imports"))
+          [.set 0x0100 (.field (.var n%"given") n%"imports") (.call n%"MapOf" [])] [],
+        .if_ 0x02 (.not (.hasField (.var n%"given") n%"scopes"))
+          [.set 0x0200 (.field (.var n%"given") n%"scopes") (.call n%"MapOf" [])] [],
+        .if_ 0x03 (.not (.hasField (.var n%"given") n%"integrity"))
+          [.set 0x0300 (.field (.var n%"given") n%"integrity") (.call n%"MapOf" [])] [],
+        .return_ 0x04 (.var n%"given")] }
+
+def «a new import map parse result» : Alg :=
+  { id := n%"a new import map parse result",
+    clause := n%"import-map-parse-result",
+    params := [{ name := n%"given" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.not (.hasField (.var n%"given") n%"import map"))
+          [.set 0x0100 (.field (.var n%"given") n%"import map") (.lit .null)] [],
+        .if_ 0x02 (.not (.hasField (.var n%"given") n%"error to rethrow"))
+          [.set 0x0200 (.field (.var n%"given") n%"error to rethrow") (.lit .null)] [],
+        .return_ 0x03 (.var n%"given")] }
+
+def «a new module script» : Alg :=
+  { id := n%"a new module script",
+    clause := n%"settings-object",
+    params := [{ name := n%"given" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.not (.hasField (.var n%"given") n%"record"))
+          [.set 0x0100 (.field (.var n%"given") n%"record") (.lit .null)] [],
+        .if_ 0x02 (.not (.hasField (.var n%"given") n%"parse error"))
+          [.set 0x0200 (.field (.var n%"given") n%"parse error") (.lit .null)] [],
+        .if_ 0x03 (.not (.hasField (.var n%"given") n%"error to rethrow"))
+          [.set 0x0300 (.field (.var n%"given") n%"error to rethrow") (.lit .null)] [],
+        .return_ 0x04 (.var n%"given")] }
+
 def «a new prefetch candidate» : Alg :=
   { id := n%"a new prefetch candidate",
     clause := n%"sl-candidate-url",
@@ -212,6 +272,34 @@ def «a new reflected IDL attribute» : Alg :=
           [.set 0x0A00 (.field (.var n%"given") n%"clampedMax") (.lit (.math 0 1))] [],
         .return_ 0x0B (.var n%"given")] }
 
+set_option exponentiation.threshold 16777216 in
+def «a new script fetch options» : Alg :=
+  { id := n%"a new script fetch options",
+    clause := n%"concept-script-fetch-options-nonce",
+    params := [{ name := n%"given" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.not (.hasField (.var n%"given") n%"cryptographic nonce"))
+          [.set 0x0100 (.field (.var n%"given") n%"cryptographic nonce") (.lit (.string u%""))] [],
+        .if_ 0x02 (.not (.hasField (.var n%"given") n%"integrity metadata"))
+          [.set 0x0200 (.field (.var n%"given") n%"integrity metadata") (.lit (.string u%""))] [],
+        .if_ 0x03 (.not (.hasField (.var n%"given") n%"parser metadata"))
+          [
+            .set 0x0300 (.field (.var n%"given") n%"parser metadata")
+              (.lit (.string u%"not-parser-inserted"))] [],
+        .if_ 0x04 (.not (.hasField (.var n%"given") n%"credentials mode"))
+          [
+            .set 0x0400 (.field (.var n%"given") n%"credentials mode")
+              (.lit (.string u%"same-origin"))] [],
+        .if_ 0x05 (.not (.hasField (.var n%"given") n%"referrer policy"))
+          [.set 0x0500 (.field (.var n%"given") n%"referrer policy") (.lit (.string u%""))] [],
+        .if_ 0x06 (.not (.hasField (.var n%"given") n%"render-blocking"))
+          [.set 0x0600 (.field (.var n%"given") n%"render-blocking") (.lit (.bool false))] [],
+        .if_ 0x07 (.not (.hasField (.var n%"given") n%"fetch priority"))
+          [.set 0x0700 (.field (.var n%"given") n%"fetch priority") (.lit (.string u%"auto"))] [],
+        .return_ 0x08 (.var n%"given")] }
+
 def «a new similar-origin window agent of html» : Alg :=
   { id := n%"a new similar-origin window agent of html",
     clause := n%"custom-element-reactions-stack",
@@ -233,6 +321,13 @@ def «a new similar-origin window agent of html» : Alg :=
         .if_ 0x04 (.not (.hasField (.var n%"given") n%"navigables"))
           [.set 0x0400 (.field (.var n%"given") n%"navigables") (.list [])] [],
         .return_ 0x05 (.var n%"given")] }
+
+def «a new specifier resolution record» : Alg :=
+  { id := n%"a new specifier resolution record",
+    clause := n%"specifier-resolution-record-serialized-base-url",
+    params := [{ name := n%"given" }],
+    quantities := true,
+    body := .steps [.return_ 0x01 (.var n%"given")] }
 
 def «a new speculation rule» : Alg :=
   { id := n%"a new speculation rule",

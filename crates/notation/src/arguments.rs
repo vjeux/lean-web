@@ -5,8 +5,8 @@
 //! calls:
 //!
 //! - It gives as many arguments as that takes.
-//! - What returns a Completion Record is called with `?` or `!`, or something looks at the completion: “If _nextResult_ is an abrupt completion”.
-//!   Without that, a record stands where a value is meant.
+//! - What returns a Completion Record is called with `?` or `!`, or something looks at the completion: “If _nextResult_ is an abrupt completion”, or
+//!   an operation that takes one: “FinishLoadingImportedModule(…, ThrowCompletion(_error_))”. Without that, a record stands where a value is meant.
 //! - `?` and `!` stand in front of nothing else.
 //! - A List has no item at a Number: _index_ of “Let _index_ be ! ToUint32(_P_)” is one, and the items of a List are counted by mathematical values.
 //! - A primitive is one that there is, and stands where it can: `#isEmpty(xs)` is true or false and `#append(x, xs)` is a step, so neither is a value.
@@ -82,6 +82,10 @@ fn alias(term: &Term) -> Option<&str> {
     }
 }
 
+fn is_call_of(term: &Term, name: &str) -> bool {
+    matches!(term, Term::Node("call", parts) if parts[0].text() == name)
+}
+
 fn is_number(term: &Term) -> bool {
     match term {
         Term::Node("try" | "bang", parts) => is_number(&parts[0]),
@@ -109,6 +113,12 @@ impl<'a> Checker<'a> {
             }
             Term::Node("call", parts) if parts[0].text() == "Completion" => {
                 self.asked.extend(parts[1].parts().iter().filter_map(alias));
+            }
+            // An operation that takes a completion looks at the one that an alias has.
+            Term::Node("call", parts) => {
+                let takes = self.takes_completions(parts[0].text());
+                let given = parts[1].parts().iter().zip(takes).filter(|(_, takes)| *takes);
+                self.asked.extend(given.filter_map(|(argument, _)| alias(argument)));
             }
             Term::Node("let", parts) => self.gives(parts[0].text(), &parts[1]),
             Term::Node("set", parts) => {
@@ -159,13 +169,21 @@ impl<'a> Checker<'a> {
             Term::Node("letorjump", _) => at == 1,
             // `if f(x) throws e then`
             Term::Node("ifthrows", _) => at == 0,
+            // `perform Completion(f(x))`: the text calls it and goes on, whatever comes of it
+            Term::Node("perform", parts) => at == 0 && is_call_of(&parts[0], "Completion"),
             _ => false,
         };
         let looks: Vec<bool> = (0..term.parts().len()).map(looks).collect();
-        let is_completion = matches!(term, Term::Node("call", parts) if parts[0].text() == "Completion");
+        let takes = match term {
+            Term::Node("call", parts) => self.takes_completions(parts[0].text()),
+            _ => Vec::new(),
+        };
+        let is_completion = is_call_of(term, "Completion");
         for (part, looks) in term.parts().iter().zip(looks) {
             match part {
-                Term::List(items) => items.iter().for_each(|item| self.term(item, is_completion)),
+                Term::List(items) => items.iter().enumerate().for_each(|(at, item)| {
+                    self.term(item, is_completion || takes.get(at).copied().unwrap_or(false));
+                }),
                 part => self.term(part, looks),
             }
         }
@@ -177,6 +195,12 @@ impl<'a> Checker<'a> {
             let mark = if term.is("try") { '?' } else { '!' };
             self.wrong.insert(format!("`{mark} {}(…)`: it returns no Completion Record", called[0].text()));
         }
+    }
+
+    /// Which of its parameters an operation says that they are Completion Records: `result: normal(Module Record) | throw`.
+    fn takes_completions(&self, name: &str) -> Vec<bool> {
+        let Some(header) = self.headers.get(name) else { return Vec::new() };
+        header.params.iter().map(|param| program::is_completion(&param.parts()[2])).collect()
     }
 
     fn primitive(&mut self, kind: &str, name: &str) {
@@ -255,7 +279,7 @@ mod tests {
 
     /// What is wrong with the steps of the last algorithm.
     fn found(text: &str) -> Vec<String> {
-        let headers = "clause a\n\n  operation Two(x, optional y)\n    return x\n\n  operation Throws(x): normal(anything) | throw\n    return x\n\n";
+        let headers = "clause a\n\n  operation Two(x, optional y)\n    return x\n\n  operation Throws(x): normal(anything) | throw\n    return x\n\n  operation Finish(x, result: normal(anything) | throw)\n    return x\n\n";
         let clauses =
             file::parse(&format!("{headers}  operation Last(P, list)\n{text}")).expect("the notation reads");
         let items: Vec<&Item> = clauses.iter().flat_map(|clause| &clause.items).collect();
@@ -291,6 +315,7 @@ mod tests {
             "    let x = ! Throws(P)\n    return x\n",
             "    let x = Throws(P)\n    if x is a throw then return x\n    return x.[[Value]]\n",
             "    let x = Completion(Throws(P))\n    return Two(1)\n",
+            "    perform Completion(Throws(P))\n",
         ] {
             assert!(found(steps).is_empty(), "{steps}");
         }
@@ -299,6 +324,15 @@ mod tests {
         assert_eq!(found("    perform Throws(P)\n"), is_lost);
         assert_eq!(found("    return Two(Throws(P))\n"), is_lost);
         assert_eq!(found("    return ? Two(P)\n"), ["`? Two(…)`: it returns no Completion Record"]);
+    }
+
+    /// spec 020 FR1: an operation whose parameter is a Completion Record looks at the one that it is given, and at no other argument.
+    #[test]
+    fn an_operation_looks_at_the_completion_that_it_takes() {
+        assert_eq!(found("    perform Finish(P, Throws(P))\n"), [""; 0]);
+        assert_eq!(found("    let x = Throws(P)\n    perform Finish(P, x)\n"), [""; 0]);
+        let is_lost = ["`Throws(P)`: it returns a Completion Record, and nothing looks at it"];
+        assert_eq!(found("    perform Finish(Throws(P), Throws(P))\n"), is_lost);
     }
 
     /// spec 020 FR1: the items of a List are counted by mathematical values, and ToUint32 returns a Number.

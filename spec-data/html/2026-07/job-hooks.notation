@@ -1,27 +1,6 @@
 # What ECMA-262 leaves to its host (§8.1.6), as far as it is about jobs and promises, and promises that are rejected and that nobody handles (§8.1.4.7).
 
-# Which script runs (§8.1.3.3.2, §8.1.4.1), and what a script is: “All scripts have” the first six of these, and a classic script the seventh.
-
-helper concept-script: “All scripts have: a settings object, a record, a parse error, an error to rethrow, fetch options, a base URL”, and a classic script has muted errors beside them
-
-  fields classic script
-    [[settings object]]: environment settings object
-    [[record]]: (null | Script Record) default null
-    [[parse error]]: anything default null
-    [[error to rethrow]]: anything default null
-    [[fetch options]]: (null | Record) default null
-    [[base URL]]: (null | URL) default null
-    [[muted errors]]: Boolean default false
-
-helper module-script: “A module script is another type of script. It has no additional items.”
-
-  fields module script
-    [[settings object]]: environment settings object
-    [[record]]: (null | Module Record) default null
-    [[parse error]]: anything default null
-    [[error to rethrow]]: anything default null
-    [[fetch options]]: (null | Record) default null
-    [[base URL]]: (null | URL) default null
+# Which script runs (§8.1.3.3.2, §8.1.4.1). What a script is stands in fetching-scripts.notation.
 
 clause active-script: The active script is determined by the following algorithm:
 

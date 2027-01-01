@@ -252,16 +252,22 @@ def tables : NameMap (List (Lit × Lit)) :=
 
 /-- What the Records of a schema, the objects of a kind, properties, execution contexts and interfaces have. -/
 def members : NameMap (List Member) :=
-  .node n%"URLSearchParams"
+  .node n%"blob URL entry"
     [
-      { name := n%"list",
-        type := .listOf (.kind .record),
-        steps := some n%"the first list of URLSearchParams" },
-      { name := n%"URL object", type := .either [.null, .withSlot n%"URL"], default := some .null }]
+      { name := n%"object", type := .object },
+      { name := n%"environment", type := .record n%"environment settings object" }]
     (.node n%"URL"
       [
         { name := n%"URL", type := .record n%"URL" },
-        { name := n%"query object", type := .withSlot n%"URLSearchParams" }] .leaf .leaf) .leaf
+        { name := n%"query object", type := .withSlot n%"URLSearchParams" }] .leaf .leaf)
+    (.node n%"URLSearchParams"
+      [
+        { name := n%"list",
+          type := .listOf (.kind .record),
+          steps := some n%"the first list of URLSearchParams" },
+        { name := n%"URL object",
+          type := .either [.null, .withSlot n%"URL"],
+          default := some .null }] .leaf .leaf)
 
 /-- The abstract methods of the Records of a schema. -/
 def abstractMethods : NameMap (List Name) :=
