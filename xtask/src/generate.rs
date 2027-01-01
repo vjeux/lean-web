@@ -1021,7 +1021,7 @@ pub fn checks(
     repo: &Repo,
     programs: &Programs,
     these: Option<&BTreeSet<String>>,
-) -> Result<Vec<(String, Command)>> {
+) -> Result<Vec<(String, u64, Command)>> {
     let lacking = lacking(repo)?;
     let is_asked =
         |package: &String| these.is_none_or(|these| these.contains(package)) && !lacking.has(package);
@@ -1031,7 +1031,7 @@ pub fn checks(
         let mut command = programs.command(&generator.package);
         command.args(["gen", "--check"]);
         remembered::say_of_tried(&mut command, remembered::tried(repo, &tree, generator.own())?.as_deref());
-        Ok((generator.package, command))
+        Ok((generator.package, generator.needs.megabytes, command))
     };
     own.map(command).collect()
 }

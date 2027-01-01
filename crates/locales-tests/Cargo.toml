@@ -10,6 +10,7 @@ publish.workspace = true
 # A landing looks at a few locales, and the cycle at all of them: half a minute each for the dates.
 [package.metadata.suites.locales]
 runner = "lean-web-locales"
+together = 3_900
 subsystem = "Intl"
 inputs = ["cldr"]
 seconds = 600

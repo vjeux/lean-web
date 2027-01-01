@@ -24,13 +24,21 @@ const TOTAL: [&str; 2] = ["Ecma", "EcmaEngine"];
 
 pub fn axioms(repo: &Repo, args: &Args) -> Result<Verdict> {
     let libraries: Vec<&str> = args.positional.iter().map(String::as_str).collect();
-    check_libraries(repo, &libraries, args.flag("summary"))
+    check_libraries(repo, &libraries, args.flag("summary"), !args.flag("no-stock"))
 }
 
 /// Check every module of these libraries, or of all without one, built first; `summary` counts the theorems
 /// instead of naming them.
-pub fn check_libraries(repo: &Repo, libraries: &[&str], summary: bool) -> Result<Verdict> {
-    let Built { stock, directory, modules } = stock::built(repo, libraries)?;
+pub fn check_libraries(repo: &Repo, libraries: &[&str], summary: bool, by_stock: bool) -> Result<Verdict> {
+    let Built { stock, directory, modules } = match by_stock {
+        true => stock::built(repo, libraries)?,
+        false => {
+            println!(
+                "axioms: of what slean has built, which judges nothing: a landing looks at stock Lean's build"
+            );
+            stock::built_by_slean(repo, libraries)?
+        }
+    };
     let (facts, sizes) = facts(repo, &stock, &directory, &modules)?;
     let paths: BTreeMap<&str, &str> = modules.iter().map(|m| (m.name.as_str(), m.path.as_str())).collect();
     let mut findings = not_total(&modules);

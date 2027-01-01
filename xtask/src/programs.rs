@@ -153,11 +153,22 @@ impl Programs {
         if let Some(keeper) = keeper() {
             return Programs::kept_of(&keeper, repo, packages);
         }
+        // Who has started this step has built all of them (`are_there`).
+        let own = Programs { root: repo.root.clone(), kept: BTreeMap::new() };
+        let there = std::env::var_os(THERE);
+        if own.are_built_for(there.as_deref().map(Path::new), packages) {
+            return Ok(own);
+        }
         let mut build = repo::cargo(repo);
         only(&mut build, &all(&Tree::load(repo)?)?, packages.iter());
         room::said(&mut build, room::A_BUILD)
             .context("the generators and the readers of the texts do not build")?;
-        Ok(Programs { root: repo.root.clone(), kept: BTreeMap::new() })
+        Ok(own)
+    }
+
+    /// Whether `there` is this checkout, in which somebody has just built everything, and has all of these programs.
+    fn are_built_for(&self, there: Option<&Path>, packages: &BTreeSet<String>) -> bool {
+        there == Some(&self.root) && packages.iter().all(|package| self.path(package).is_file())
     }
 
     /// These programs, wherever they are, to be started at the root of another checkout.
@@ -434,6 +445,19 @@ mod tests {
         std::fs::create_dir_all(program.parent().unwrap()).unwrap();
         std::fs::write(&program, "program").unwrap();
         assert_eq!(of(Some(&repo.root)), (program, 0));
+        // The generators and the readers of the texts too: all that are asked for, or cargo looks.
+        let own = Programs::as_they_are(repo);
+        let packages = |names: &[&str]| names.iter().map(ToString::to_string).collect::<BTreeSet<String>>();
+        let has = |there: Option<&Path>, names: &[&str]| own.are_built_for(there, &packages(names));
+        assert!(!has(Some(&repo.root), &["a-gen"]));
+        std::fs::create_dir_all(own.path("a-gen").parent().unwrap()).unwrap();
+        std::fs::write(own.path("a-gen"), "program").unwrap();
+        assert!(has(Some(&repo.root), &["a-gen"]));
+        assert!(
+            !has(Some(&repo.root), &["a-gen", "b-gen"])
+                && !has(None, &["a-gen"])
+                && !has(Some(&other), &["a-gen"])
+        );
         assert_eq!((of(None), of(Some(&other))), (by_cargo.clone(), by_cargo));
         let mut command = Command::new("x");
         let said = are_there(repo, &mut command)

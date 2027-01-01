@@ -20,46 +20,30 @@ use crate::steps::{self, Ended, Job, Memory, Share, Steps};
 use crate::suites::{self, Settings};
 use crate::tree::{self, Tree};
 use crate::{
-    commits, counts, coverage, cycle, deps, fetch, files, generate, going, lake, large, layout, processes,
-    public_check, readmes, spec_check, specs, stops, units_first, words,
+    commits, counts, coverage, cycle, fetch, files, generate, going, lake, large, layout, processes,
+    public_check, readmes, spec_check, specs, stops, units_first,
 };
 
-/// `cargo xtask pre-push`: everything fast, and a type check of every target. What a landing refuses in the words of a commit and in what was written for it is refused here: a landing has the commits of
-/// many lanes, and one that is wrong keeps all others from `main`.
+/// What is different between the checks of a landing and those before a hand-off.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum For {
+    /// What goes to `main` when all of it passes: where every input is, in five minutes.
+    Landing,
+    /// What a lane gives to who lands it. It is the same list of steps, by the same plan, so that a landing finds nothing that could have been seen before: of 23 landings in an evening 14 failed, nearly all at a step that nobody had run
+    /// (Dec 31 2026). Only what stock Lean judges is left to the landing, for its second build of everything takes as long as all the rest; and what needs an input that is not here, which is named.
+    HandOff,
+}
+
+/// `cargo xtask pre-push`: what the landing of these commits will run, on the machine where they were made. A landing has the commits of many lanes, and one that is wrong keeps all others from `main`.
 pub fn pre_push(repo: &Repo, args: &Args) -> Result<Verdict> {
     let base = base(repo, args)?;
     let mut steps = Steps::start();
-    steps.step("format", || format(repo));
-    files_and_specs(repo, &base, &mut steps);
-    // Before `deps`: what is generated imports too.
-    steps.step("gen", || written(repo));
-    steps.step("deps --external", || deps::check_present(repo));
     if args.flag("no-public-check") {
         println!("== public-check: NOT RUN, as asked; whoever pushes the branch runs it");
     } else {
         steps.step("public-check", || public_check::check_since(repo, &base));
     }
-    steps.step("words", || words::check(repo, &base).map(said_without));
-    steps.step("rust: every target checks", || clippy(repo));
-    // They read the specs, the pages, the modules and the manifests, so that a list which lacks something new is found here.
-    steps.step("rust: tests of the tools", || tests_of_tools(repo));
-    steps.step("lean: every library builds", || lake::build_all(repo));
-    // They need what is built. As in a landing, but of a text that is not here nobody can say more here.
-    let changed = reach::since(repo, &base, changed(repo, &base)?)?;
-    let (tree, modules) = (Tree::load(repo)?, modules::present(repo)?);
-    let generated = generate::not_committed(&tree, &changed.generators, &modules)?;
-    let plan = Map::load(repo)?.plan(&changed, &generated, &modules)?;
-    let examples = readmes::of_plan(&tree, &changed, &|module| plan.reaches(module));
-    if !examples.is_empty() {
-        steps.step("readmes", || readmes::hold(repo, &tree, &examples, false));
-    }
-    Ok(steps.finish("pre-push", None))
-}
-
-/// The verdict of `words`, once it has said which texts it went without.
-fn said_without((verdict, without): (Verdict, Option<String>)) -> Verdict {
-    without.into_iter().for_each(|without| println!("{without}"));
-    verdict
+    checks(repo, &base, versions::DEFAULT_SET, For::HandOff, steps)
 }
 
 /// The checks that only read what is committed.
@@ -93,30 +77,11 @@ fn base(repo: &Repo, args: &Args) -> Result<String> {
     args.value("base").map_or_else(|| repo.merge_base(), |rev| Ok(rev.to_string()))
 }
 
-fn cargo(repo: &Repo, args: &[&str]) -> Result<Verdict> {
-    Ok(Verdict::pass_if(repo::run(repo::cargo(repo).args(args))?))
-}
-
 pub const FORMAT: &[&str] = &["fmt", "--all", "--check"];
 pub const CLIPPY: &[&str] = &["clippy", "--quiet", "--workspace", "--all-targets", "--", "-D", "warnings"];
 pub const TESTS: &[&str] = &["tests"];
 /// Those of `cargo xtask` read the specs, the pages, the modules and everything else of the repository, so that no file is without them.
 const TESTS_OF_TOOLS: &[&str] = &["tests", "xtask"];
-
-fn format(repo: &Repo) -> Result<Verdict> {
-    cargo(repo, FORMAT)
-}
-
-fn clippy(repo: &Repo) -> Result<Verdict> {
-    cargo(repo, CLIPPY)
-}
-
-/// The tests of `cargo xtask`, as a landing runs them when no crate is another one.
-fn tests_of_tools(repo: &Repo) -> Result<Verdict> {
-    let mut command = Command::new(std::env::current_exe().context("finding this program")?);
-    command.args(TESTS_OF_TOOLS).current_dir(&repo.root).env("CARGO_MANIFEST_DIR", repo.path("xtask"));
-    Ok(Verdict::pass_if(repo::run(&mut command)?))
-}
 
 /// The longest everything a landing waits for may take (spec 002 FR10).
 const LANDING_LIMIT: Duration = Duration::from_secs(5 * 60);
@@ -138,14 +103,22 @@ pub fn full_check(repo: &Repo, args: &Args) -> Result<Verdict> {
 
 /// `cargo xtask full-check --landing`: what the change can affect, in under five minutes.
 fn landing(repo: &Repo, args: &Args) -> Result<Verdict> {
-    let base = base(repo, args)?;
+    let set = args.value("versions").unwrap_or(versions::DEFAULT_SET);
+    checks(repo, &base(repo, args)?, set, For::Landing, Steps::start())
+}
+
+/// The steps for what a change since this commit can affect.
+fn checks(repo: &Repo, base: &str, set: &str, what: For, mut steps: Steps) -> Result<Verdict> {
     let map = Map::load(repo)?;
-    let changed = reach::since(repo, &base, changed(repo, &base)?)?;
-    let mut steps = Steps::start();
-    files_and_specs(repo, &base, &mut steps);
+    let changed = reach::since(repo, base, changed(repo, base)?)?;
+    let finish = |steps: Steps| match what {
+        For::Landing => steps.finish("full-check --landing", Some(LANDING_LIMIT)),
+        For::HandOff => steps.finish("pre-push", None),
+    };
+    files_and_specs(repo, base, &mut steps);
     // Before `deps`, and before what a change reaches: what is generated imports too, and whatever comes after looks at what stands there now.
     if steps.step("gen", || written(repo)) != Ended::Passed {
-        return Ok(steps.finish("full-check --landing", Some(LANDING_LIMIT)));
+        return Ok(finish(steps));
     }
     let plan = if changed.files.is_empty() {
         println!("nothing changed since {base}: every check of {MAP} runs");
@@ -161,7 +134,7 @@ fn landing(repo: &Repo, args: &Args) -> Result<Verdict> {
     if let Some(without) = lacking.says() {
         // What is only reached is checked where the text is. What the change is about would be checked by nobody.
         let changed = lacking.of_change(&Tree::load(repo)?, &changed)?;
-        if !changed.is_empty() {
+        if !changed.is_empty() && what == For::Landing {
             steps.step("texts", || lacking.refuse(&changed).map(|()| Verdict::Pass));
         }
         steps.go_without(without);
@@ -170,13 +143,16 @@ fn landing(repo: &Repo, args: &Args) -> Result<Verdict> {
     let own = own_suites::of_plan(&tree, &changed, plan.reached.as_ref())?;
     let (own, left): (Vec<_>, Vec<_>) = own.into_iter().partition(OwnSuite::is_in_landings);
     let versions = Versions::load(&repo.root)?;
-    let set = args.value("versions").unwrap_or(versions::DEFAULT_SET);
     // Before the builds: the program of one that cannot run here may be one that cannot be built.
     let mut there = Vec::new();
     for suite in own {
         match suite.without(&tree, &versions, set, &lacking)? {
             Some(why) => steps.go_without(why),
-            None => there.push(suite),
+            // A lane has the inputs of its own texts, and a landing has all: there one that is missing is an error of the suite.
+            None => match lacks(&versions, set, suite.inputs())?.filter(|_| what == For::HandOff) {
+                Some(why) => steps.go_without(format!("without {}: {why}", suite.name)),
+                None => there.push(suite),
+            },
         }
     }
     let own = there;
@@ -195,27 +171,60 @@ fn landing(repo: &Repo, args: &Args) -> Result<Verdict> {
             .step("programs of the suites", || Ok(Verdict::pass_if(programs::build_for(repo, &of_steps)?)))
             != Ended::Passed
     {
-        return Ok(steps.finish("full-check --landing", Some(LANDING_LIMIT)));
+        return Ok(finish(steps));
     }
     let all = Share { processors: processors::all(), megabytes: processes::free_memory() };
     let has_room = has_room(all);
-    let jobs = Jobs { repo, programs, plan: &plan, tree: &tree, own: &own, base: &base, set, has_room };
+    let mut plan = plan;
+    if what == For::HandOff {
+        // What a landing asks real engines and test262 is asked here where they are.
+        for (check, inputs) in [(Check::Profiles, OF_PROFILES), (Check::TestKnowledge, &[])] {
+            let inputs: Vec<String> = inputs.iter().map(ToString::to_string).collect();
+            if let Some(why) = lacks(&versions, set, &inputs)?.filter(|_| plan.checks.contains(&check)) {
+                steps.go_without(format!("without {check:?}: {why}"));
+                plan.checks.remove(&check);
+            }
+        }
+        if let Some(why) =
+            lacks(&versions, set, &["test262".to_string()])?.filter(|_| !plan.test262.is_empty())
+        {
+            steps.go_without(format!("without test262: {why}"));
+            plan.test262.clear();
+        }
+    }
+    let jobs = Jobs { repo, programs, plan: &plan, tree: &tree, own: &own, base, set, has_room, what };
     let jobs = jobs.all(&changed)?;
     steps.at_once(jobs, all, &repo.path(LOGS))?;
     if !left.is_empty() {
         let left: Vec<&str> = left.iter().map(|suite| suite.name.as_str()).collect();
         println!("left to the cycle, which the change reaches too: {}", left.join(", "));
     }
-    println!("public-check is not part of this: whoever pushes the change runs it (spec 006 FR10)");
-    let verdict = steps.finish("full-check --landing", Some(LANDING_LIMIT));
+    if what == For::Landing {
+        println!("public-check is not part of this: whoever pushes the change runs it (spec 006 FR10)");
+    } else if plan.has_lean() {
+        println!("left to the landing: stock Lean's build of these modules, and `replay`");
+    }
+    let verdict = finish(steps);
     // Whoever takes this commit needs what it has of its texts, and nobody has to think of giving it away. Of a machine that takes others' counts it is no landing.
     if verdict == Verdict::Pass
+        && what == For::Landing
         && counts::is_own()
         && let Some(what) = coverage::share_kept(repo, &coverage::said_here)?
     {
         println!("{what}: push it with the commit, `git push <the hub> counts`");
     }
     Ok(verdict)
+}
+
+/// What the comparison of the profiles asks: the engines and the locale data.
+const OF_PROFILES: &[&str] = &["node", "cldr"];
+
+/// What is not here of these inputs, with what to do to have it.
+fn lacks(versions: &Versions, set: &str, inputs: &[String]) -> Result<Option<String>> {
+    let set = versions.set(set)?;
+    let missing: Vec<String> =
+        inputs.iter().filter_map(|input| set.directory(input).err()).map(|why| format!("{why:#}")).collect();
+    Ok((!missing.is_empty()).then(|| missing.join("; ")))
 }
 
 /// Have the generated Lean be what the generators make of what is here, and hold what is committed to that: git has what they write, and nothing else in their place (spec 003 FR8).
@@ -298,8 +307,7 @@ mod takes {
     /// The counts: the reader of ECMA-262 and of the web's texts alone takes 5.5 GB, and a machine that lands asks each reader twice, where it can open everything and where it cannot, and each of the base's too
     /// when that has other ones: 30 GB for everything anew, measured on Dec 31 2026.
     pub const COUNTS: u64 = 31_000;
-    /// A generator's check, which writes everything twice, and that of ECMA-262 and the web, which holds both to their texts at the same time.
-    pub const GENERATOR: u64 = 5_000;
+    /// The check of ECMA-262 and the web, which holds both to their texts at the same time. Those of other generators take what their manifests say (`takes`).
     pub const NOTATION: u64 = 7_000;
     /// Compilers, and then the programs of the tests.
     pub const TESTS: u64 = 10_000;
@@ -309,11 +317,16 @@ mod takes {
     pub const EXAMPLES: u64 = 8_000;
     /// All that is built here in one process, and a process for each program.
     pub const CALLERS: u64 = 18_000;
-    /// Suites with an engine for each case.
+    /// The runner of test262 for each of many processors, and what looks at all that is built.
     pub const ENGINES: u64 = 6_500;
-    /// Both builds together, and `replay`: with more than this neither is quicker.
+    /// A suite whose manifest does not say what all of it takes (`together`).
+    pub const SUITE: u64 = 3_000;
+    /// The texts of all tests, and what all modules say.
+    pub const KNOWLEDGE: u64 = 4_000;
+    /// Both builds together: with more than this they are not quicker.
     pub const MOST_OF_BUILDS: u64 = 130_000;
-    pub const MOST_OF_REPLAY: u64 = 140_000;
+    /// `replay` of everything, all modules of which take 405 GB one after the other (Jan 1 2027): with 140 GB in all it takes 107 s and with 70 it takes 116, and everything else waits for what it keeps.
+    pub const MOST_OF_REPLAY: u64 = 75_000;
 }
 
 /// The steps of a landing after its first ones. Each is a command that somebody can run again by hand, and reads what is there: what is generated
@@ -327,13 +340,15 @@ struct Jobs<'a> {
     base: &'a str,
     set: &'a str,
     has_room: bool,
+    what: For,
 }
 
 impl Jobs<'_> {
     /// What others wait for comes first, and then what takes longest. The number of each says how many processors it can keep busy: with the double of
     /// them it is hardly quicker (measured on Dec 30 2026, with everything built).
     fn all(&self, changed: &Differences) -> Result<Vec<Job>> {
-        let Jobs { repo, programs, plan, tree, own, base, set, has_room } = *self;
+        let Jobs { repo, programs, plan, tree, own, base, set, has_room, what } = *self;
+        let is_landing = what == For::Landing;
         let has = |check: Check| plan.checks.contains(&check);
         let of_memory =
             |name: &str, command: Command, after: &[&'static str], processors: usize, memory: Memory| {
@@ -353,7 +368,11 @@ impl Jobs<'_> {
             // slean's build is what runs, and stock Lean's what the theorems are judged by (spec 005 FR11). When no module is another one, only
             // what is asked for by name is built.
             let also: Vec<&str> = also.iter().flat_map(|target| ["--also", target.as_str()]).collect();
-            let none = if plan.has_lean() { &[][..] } else { &["--no-library"] };
+            let none = match (plan.has_lean(), is_landing) {
+                (false, _) => &["--no-library"][..],
+                (true, true) => &[],
+                (true, false) => &["--no-stock"],
+            };
             let build = self.xtask(&[&["build", "--both"], none, &also[..], &libraries[..]].concat())?;
             // Each of the two gets half. Stock Lean, with a process for each module, takes 189 s with a thread for each of 174 processors, 139 s
             // with 87, and 144 s with 58.
@@ -378,14 +397,14 @@ impl Jobs<'_> {
             let callers = self.xtask(&["callers", "--base", base])?;
             jobs.push(job(CALLERS, callers, &[BUILDS], 16, takes::CALLERS).behind(COUNTS));
         }
-        for (package, command) in plan
+        for (package, needs, command) in plan
             .generators()
             .map(|these| generate::checks(repo, programs, these))
             .transpose()?
             .into_iter()
             .flatten()
         {
-            let memory = if package == "notation" { takes::NOTATION } else { takes::GENERATOR };
+            let memory = if package == "notation" { takes::NOTATION } else { needs };
             jobs.push(job(&format!("gen --check: {package}"), command, &[], 16, memory));
         }
         if has(Check::Rust) {
@@ -401,13 +420,17 @@ impl Jobs<'_> {
         }
         jobs.push(job("words", self.xtask(&["words", "--base", base])?, &[], 12, takes::LITTLE));
         if has(Check::TestKnowledge) {
-            let knowledge = self.xtask(&["test-knowledge", "--versions", set])?;
-            jobs.push(job("test-knowledge", knowledge, &[], 8, takes::TESTS));
+            let here = if is_landing { &[][..] } else { &["--here"] };
+            let knowledge = self.xtask(&[&["test-knowledge", "--versions", set], here].concat())?;
+            jobs.push(job("test-knowledge", knowledge, &[], 8, takes::KNOWLEDGE));
         }
         jobs.push(job("deps --external", self.xtask(&["deps", "--external"])?, &[], 1, takes::LITTLE));
         if plan.has_lean() {
-            let axioms = self.xtask(&[&["axioms", "--summary"], &libraries[..]].concat())?;
+            let of_slean = if is_landing { &[][..] } else { &["--no-stock"] };
+            let axioms = self.xtask(&[&["axioms", "--summary"], of_slean, &libraries[..]].concat())?;
             jobs.push(job("lean: axioms", axioms, &[BUILDS], 2, takes::ENGINES));
+        }
+        if plan.has_lean() && is_landing {
             let mut replay = self.xtask(&["replay"])?;
             let modules = modules::present(repo)?.into_iter().map(|module| module.name);
             let reached: Vec<String> = modules.filter(|module| plan.reaches(module)).collect();
@@ -444,7 +467,7 @@ impl Jobs<'_> {
         }
         for own in own {
             let run = self.xtask(&[&suite[..], &[&own.name]].concat())?;
-            jobs.push(job(&own.name, run, &[BUILDS], 32, own.together().unwrap_or(takes::ENGINES)));
+            jobs.push(job(&own.name, run, &[BUILDS], 32, own.together().unwrap_or(takes::SUITE)));
         }
         Ok(jobs)
     }
@@ -912,7 +935,8 @@ mod tests {
         let own: Vec<OwnSuite> = own.into_iter().filter(OwnSuite::is_in_landings).collect();
         let with = |plan: &Plan, own: &[OwnSuite], changed: &Differences, has_room: bool| -> Vec<Job> {
             let (repo, programs, tree) = (&repo, &programs, &tree);
-            let jobs = Jobs { repo, programs, plan, tree, own, base: "HEAD", set: "latest", has_room };
+            let what = For::Landing;
+            let jobs = Jobs { repo, programs, plan, tree, own, base: "HEAD", set: "latest", has_room, what };
             jobs.all(changed).unwrap()
         };
         let words = |command: &Command| -> Vec<String> {
@@ -1006,6 +1030,55 @@ mod tests {
         assert!(build.iter().any(|word| word.starts_with('+')), "{build:?}");
         let names: Vec<&str> = steps.iter().map(|(name, ..)| name.as_str()).collect();
         assert!(names.contains(&"readmes") && !names.contains(&"lean: replay"), "{names:?}");
+    }
+
+    /// spec 004 FR10, spec 003 FR6: whoever hands something over has run every step of its landing, by the same plan, but for what stock Lean judges: its build and `replay`. Each is a command that is there.
+    #[test]
+    fn a_hand_off_runs_what_its_landing_runs() {
+        let repo = Repo::find().unwrap();
+        let (tree, programs) = (Tree::load(&repo).unwrap(), Programs::as_they_are(&repo));
+        let own = own_suites::all(&tree).unwrap();
+        let steps = |plan: &Plan, what: For| -> Vec<(String, Vec<String>)> {
+            let (repo, programs, tree, own) = (&repo, &programs, &tree, &own[..]);
+            let changed = Differences { files: vec!["README.md".to_string()], ..Differences::default() };
+            let jobs =
+                Jobs { repo, programs, plan, tree, own, base: "HEAD", set: "latest", has_room: true, what };
+            let words = |command: &Command| {
+                command.get_args().map(|arg| arg.to_string_lossy().into_owned()).collect()
+            };
+            jobs.all(&changed).unwrap().iter().map(|job| (job.name.clone(), words(&job.command))).collect()
+        };
+        let everything = committed_map().everything();
+        let of_a_library = Plan { reached: Some(set(&["Protocol.Json"])), ..Plan::default() };
+        for plan in [everything, of_a_library] {
+            let (landing, hand_off) = (steps(&plan, For::Landing), steps(&plan, For::HandOff));
+            let names = |steps: &[(String, Vec<String>)]| {
+                steps.iter().map(|(name, _)| name.clone()).collect::<Vec<_>>()
+            };
+            let without_replay: Vec<String> =
+                names(&landing).into_iter().filter(|name| name != "lean: replay").collect();
+            assert_eq!(names(&hand_off), without_replay);
+            assert!(without_replay.len() + 1 == landing.len());
+            // Nothing here waits for stock Lean, and what of them differs says so.
+            for ((name, here), there) in hand_off
+                .iter()
+                .zip(landing.iter().filter(|(name, _)| name != "lean: replay").map(|(_, words)| words))
+            {
+                let more: Vec<&String> = here.iter().filter(|word| !there.contains(word)).collect();
+                let expected = match name.as_str() {
+                    BUILDS | "lean: axioms" => vec!["--no-stock"],
+                    "test-knowledge" => vec!["--here"],
+                    _ => vec![],
+                };
+                assert_eq!(more, expected, "{name}");
+                if !expected.is_empty() {
+                    assert!(
+                        matches!(crate::cli::parse(crate::COMMANDS, here), Ok(crate::cli::Request::Run(..))),
+                        "{here:?}"
+                    );
+                }
+            }
+        }
     }
 
     /// spec 004 FR10, spec 002 FR10: what later steps run is built while stock Lean still builds: the runner of test262 when one of

@@ -10,6 +10,7 @@ publish.workspace = true
 # The scripts of the core specification, with every module and every command in them.
 [package.metadata.suites.core]
 runner = "lean-web-wasm"
+together = 6_500
 inputs = ["wasm"]
 
 # Custom sections, names and branch hints, as annotations of a text and in the bytes of a module.

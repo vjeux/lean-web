@@ -9,7 +9,7 @@ Lane: tooling. Order of work; each task names the requirements it serves and the
 5. **`external.toml`, `versions.toml`, `crates/versions`, `fetch`** (FR7, FR12). Shown by `versions_toml_has_latest`, `cli_takes_versions_flag`, `cargo xtask fetch --verify`, `cargo xtask fetch --latest`.
 6. **`axioms` and `replay`**: [plan of spec 005](../005-trust-and-soundness/plan.md).
 7. **The test262 runner**: [plan of spec 004](../004-testing-and-conformance/plan.md).
-8. **`pre-push`** (FR6, spec 002 FR2, FR7, FR9) and **`full-check --landing`** (spec 002 FR10, spec 004 FR10). Shown by unit tests of the commit message and file rules, and by the wall time it prints.
+8. **`pre-push`** (FR6, spec 002 FR2, FR7, FR9) and **`full-check --landing`** (spec 002 FR10, spec 004 FR10), which are one list of steps (`For` in `gates.rs`). Shown by unit tests of the commit message and file rules, by `a_hand_off_runs_what_its_landing_runs`, and by the wall time it prints.
 
 ## Decisions
 

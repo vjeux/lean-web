@@ -45,6 +45,7 @@ inputs = ["t88"]
 # The codestreams of JPEG 2000 with the pictures and the errors that T.803 allows, and its files.
 [package.metadata.suites.jpx]
 runner = "lean-web-pdf"
+together = 6_000
 inputs = ["t803", "t803-files", "adobe-glyph-list", "adobe-core14-metrics", "encoding"]
 seconds = 60
 

@@ -39,10 +39,17 @@ pub fn build(repo: &Repo, args: &Args) -> Result<Verdict> {
         // Without a library, nothing is judged, and only what is asked for by name is built.
         return match args.flag("no-library") {
             true => lake(repo, STRICT, &also.into_iter().collect::<Vec<_>>()),
+            false if args.flag("no-stock") => {
+                let targets = with_programs(repo, &targets, &also)?;
+                lake(repo, STRICT, &targets.iter().map(String::as_str).collect::<Vec<_>>())
+            }
             false => build_both(repo, &targets, &also),
         };
     }
-    ensure!(also.is_empty() && !args.flag("no-library"), "`--also` and `--no-library` are for `--both`");
+    ensure!(
+        also.is_empty() && !args.flag("no-library") && !args.flag("no-stock"),
+        "`--also`, `--no-library` and `--no-stock` are for `--both`"
+    );
     let options: &[&str] = if args.flag("allow-warnings") { &[] } else { &["--wfail"] };
     lake(repo, options, &targets)
 }

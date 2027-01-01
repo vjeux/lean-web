@@ -60,6 +60,7 @@ megabytes = 2048
 # What the texts themselves print in ASN.1, read by `asn1-gen` and by the library (spec 063 FR8).
 [package.metadata.suites.modules]
 runner = "lean-web-crypto"
+together = 6_500
 inputs = [
   "adobe-core14-metrics", "adobe-glyph-list", "encoding", "rfc-errata", "pkcs3", "sec1", "sec2", "x501", "x509", "x520",
   "rfc1320", "rfc1321", "rfc2315", "rfc2630", "rfc2985", "rfc3217", "rfc3279", "rfc3281", "rfc3394", "rfc3713", "rfc3739",

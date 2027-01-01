@@ -13,6 +13,7 @@ inputs = ["rfc7692", "zlib", "brotli", "wuffs", "zstd", "node"]
 
 [package.metadata.suites.encoders]
 runner = "lean-web-compression"
+together = 5_200
 inputs = ["node"]
 
 [package.metadata.suites.corpora]

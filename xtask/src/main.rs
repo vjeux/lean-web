@@ -324,7 +324,13 @@ pub const COMMANDS: &[Command] = &[
         name: "test-knowledge",
         summary: "Refuse a library module that has a test's name, input or answer in it, unless xtask/literals.toml says from where.",
         serves: &[Req(2, 17)],
-        args: &[VERSIONS],
+        args: &[
+            VERSIONS,
+            Arg::Flag {
+                name: "here",
+                help: "go without the suites and texts that are not here, and name them: for a machine that has those of one lane",
+            },
+        ],
         run: test_knowledge::test_knowledge,
     },
     Command {
@@ -469,6 +475,10 @@ pub const COMMANDS: &[Command] = &[
                 help: "with `--both`: what slean builds too, a program or `+` with a module; it can be there more than once",
             },
             Arg::Flag { name: "no-library", help: "with `--both`: only that" },
+            Arg::Flag {
+                name: "no-stock",
+                help: "with `--both`: without stock Lean's, as before a hand-off, whose landing has it",
+            },
             Arg::Positional {
                 name: "target",
                 help: "Lake targets, such as `Ecma` or `Ecma.Machine.Step`; all libraries without one",
@@ -526,6 +536,10 @@ pub const COMMANDS: &[Command] = &[
         serves: &[Req(5, 2), Req(5, 5), Req(5, 6), Req(2, 16), Req(4, 9)],
         args: &[
             Arg::Flag { name: "summary", help: "count the theorems instead of naming them" },
+            Arg::Flag {
+                name: "no-stock",
+                help: "look at what slean builds, as before a hand-off: what lands is judged by stock Lean's build",
+            },
             Arg::Positional {
                 name: "library",
                 help: "libraries to look at; all without one",

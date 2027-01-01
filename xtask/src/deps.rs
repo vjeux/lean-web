@@ -88,11 +88,6 @@ pub fn deps(repo: &Repo, args: &Args) -> Result<Verdict> {
     check(repo, &modules::after(repo, generate::write)?, args.flag("external"))
 }
 
-/// Check the modules there are now, for a caller that has written the generated ones or changed none.
-pub fn check_present(repo: &Repo) -> Result<Verdict> {
-    check(repo, &modules::present(repo)?, true)
-}
-
 /// Check modules and the lakefile; `external` adds spec 003 FR4 to FR2.
 fn check(repo: &Repo, modules: &[Module], external: bool) -> Result<Verdict> {
     let tree = Tree::load(repo)?;

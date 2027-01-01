@@ -241,13 +241,15 @@ struct Corpus {
     made_from_them: BTreeSet<String>,
     /// The names of the suites.
     suites: BTreeSet<String>,
+    /// The inputs that are not here, on a machine that has those of one lane.
+    gone: BTreeSet<String>,
     /// The strings of our own programs, each by its path.
     programs: Vec<(String, BTreeSet<String>)>,
 }
 
 pub fn test_knowledge(repo: &Repo, args: &Args) -> Result<Verdict> {
     let modules = modules::after(repo, generate::write)?;
-    check(repo, args.value("versions").unwrap_or(versions::DEFAULT_SET), &modules)
+    check(repo, args.value("versions").unwrap_or(versions::DEFAULT_SET), &modules, args.flag("here"))
 }
 
 /// The modules but for those of the libraries whose text is not here, and the names of these. Git has what is made from a text that it does not have, and there nobody can say where something comes from
@@ -259,12 +261,19 @@ fn whose_texts_are_here(modules: &[Module], without_text: &BTreeSet<String>) -> 
     (there, libraries.into_iter().collect())
 }
 
-fn check(repo: &Repo, set: &str, modules: &[Module]) -> Result<Verdict> {
+fn check(repo: &Repo, set: &str, modules: &[Module], is_of_what_is_here: bool) -> Result<Verdict> {
     let text = std::fs::read_to_string(repo.path(LIST)).with_context(|| format!("reading {LIST}"))?;
     let mut listed = Listed::read(&text).with_context(|| format!("reading {LIST}"))?;
     let lacking = generate::lacking(repo)?;
-    listed.is_whole = lacking.says().is_none();
-    let corpus = Corpus::load(repo, set)?;
+    let corpus = Corpus::load(repo, set, is_of_what_is_here)?;
+    // Without a suite, what it has is seen nowhere else, and what the list says of it cannot be held to it.
+    listed.is_whole = lacking.says().is_none() && corpus.gone.is_empty();
+    if !corpus.gone.is_empty() {
+        let gone = corpus.gone.iter().cloned().collect::<Vec<_>>().join(", ");
+        println!(
+            "without these, which are not here, so that a landing can still find something of them: {gone}"
+        );
+    }
     let tree = Tree::load(repo)?;
     let (generators, mut findings) = of_generators(&tree)?;
     let (known, without) = whose_texts_are_here(modules, &lacking.without_text);
@@ -879,7 +888,7 @@ fn words_of_a_name(text: &str, extensions: &HashSet<&str>) -> Option<Vec<Word>> 
 impl Corpus {
     /// What there is in a version set, of the inputs that commands read, and in our own `tests/`. `spec-data/` is neither
     /// a test nor a text: what is generated from it is a library, and what it has from a standard is in the standard.
-    fn load(repo: &Repo, set: &str) -> Result<Corpus> {
+    fn load(repo: &Repo, set: &str, is_of_what_is_here: bool) -> Result<Corpus> {
         let versions = Versions::load(&repo.root)?;
         let set = versions.set(set)?;
         let mut corpus = Corpus::default();
@@ -904,7 +913,18 @@ impl Corpus {
                 continue;
             }
             let before = corpus.texts.len();
-            for directory in std::iter::once(set.directory(name)?).chain(set.others_of_profiles(name)?) {
+            let directories = || -> Result<Vec<PathBuf>> {
+                Ok(std::iter::once(set.directory(name)?).chain(set.others_of_profiles(name)?).collect())
+            };
+            let directories = match directories() {
+                Ok(there) => there,
+                Err(_) if is_of_what_is_here => {
+                    corpus.gone.insert(name.to_string());
+                    continue;
+                }
+                Err(why) => return Err(why),
+            };
+            for directory in directories {
                 corpus.add(name, &directory, tests, texts)?;
             }
             if is_by_hand {
@@ -1446,7 +1466,7 @@ mod tests {
             std::fs::create_dir_all(&repo.root).unwrap();
             std::fs::write(repo.path("external.toml"), external).unwrap();
             std::fs::write(repo.path("versions.toml"), format!("[latest]\n{name} = \"1\"\n")).unwrap();
-            Corpus::load(&repo, "latest")
+            Corpus::load(&repo, "latest", false)
         };
         let corpus = load("opentype").unwrap();
         assert!(corpus.tests.is_empty() && corpus.texts.is_empty() && corpus.suites.is_empty());
@@ -1487,7 +1507,7 @@ mod tests {
             std::fs::write(versions::stamp_path(&input), &hash).unwrap();
             std::fs::write(repo.path("external.toml"), external).unwrap();
             std::fs::write(repo.path("versions.toml"), format!("[latest]\n{name} = \"1\"\n")).unwrap();
-            let corpus = Corpus::load(&repo, "latest").unwrap();
+            let corpus = Corpus::load(&repo, "latest", false).unwrap();
             (corpus.suites.contains(name), corpus.texts.len())
         };
         assert_eq!((of("encoding", "gen"), of("unicode", "gen")), ((false, 1), (true, 1)));

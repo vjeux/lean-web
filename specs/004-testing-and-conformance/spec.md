@@ -336,6 +336,10 @@ A sub-project's comparisons are in its spec: `unicode/<engine>` and `unicode/<br
 
 `public-check` is not among them: whoever pushes runs it, with the private list (spec 006 FR10).
 
+What is built before they start: the programs of the suites that run and the one that asks the engines, in one call, because cargo lets one process at a time look whether something is to be built; `clippy` keeps what it finds in a directory of its own for the same reason. Some generators change each word that they read for `gen --check`, one after the other, and look whether they would write something else: that is kept as long as the generator, its data and its texts are the same, and the cycle, which asks for `--all`, has it done again.
+
+**Before a hand-off** `pre-push` runs the same steps by the same plan, without what stock Lean judges and without what needs an input that is not here, each of which it names (Jan 1 2027: of 23 landings in an evening 14 failed, nearly all at a step that nobody had run before).
+
 **A cycle** is about a commit, so it refuses a checkout with changes. It runs, and for each check that passes it moves the reference `refs/cycle/<check>` to the commit:
 
 1. `fetch --verify`; `files`; `spec-check`; `gen --check --all`; `deps --external`; `words`; Rust's format, `clippy` and tests;

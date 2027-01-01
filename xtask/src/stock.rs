@@ -353,6 +353,14 @@ pub fn directory(repo: &Repo) -> PathBuf {
     repo.path(OUTPUT).join(BUILD).join(lake::MODULES)
 }
 
+/// What slean has built of these libraries, for whoever only wants to know soon what stock Lean would say.
+pub fn built_by_slean(repo: &Repo, libraries: &[&str]) -> Result<Built> {
+    let stock = Stock::find(repo)?;
+    let mut modules = modules::after(repo, |repo| lake::build_libraries(repo, libraries))?;
+    modules.retain(|module| libraries.is_empty() || libraries.contains(&module.library()));
+    Ok(Built { stock, directory: repo.path(lake::BUILD).join(lake::MODULES), modules })
+}
+
 /// Have stock Lean build these libraries, or all of them without one, and say what it has built.
 pub fn built(repo: &Repo, libraries: &[&str]) -> Result<Built> {
     let stock = Stock::find(repo)?;
