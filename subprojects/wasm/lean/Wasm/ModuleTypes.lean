@@ -91,6 +91,28 @@ theorem group_types {C : Context} : {sts : List SubType} → {x : Idx} → Spec.
       obtain ⟨y, l, ok⟩ := group_types rest j st (by simpa using e)
       exact ⟨y, by rw [l, uN.mk?_eq_some.mp next]; omega, ok⟩
 
+/-- A group ends before the last index that there is. -/
+theorem group_ends {C : Context} : {sts : List SubType} → {x : Idx} → Spec.Rectype_ok C (.REC sts) (.OK x) → x.toNat + sts.length < 2 ^ 32
+  | [], x, _ => x.isLt
+  | s :: sts, x, h => by
+    generalize r : RecType.REC (s :: sts) = rt at h
+    cases h with
+    | empty => cases r
+    | @cons _ sts' _ _ _ next rest =>
+      obtain ⟨_, rfl⟩ : s = _ ∧ sts = sts' := by simpa using r
+      have := group_ends rest
+      rw [uN.mk?_eq_some.mp next] at this
+      simp only [List.length_cons]; omega
+
+/-- And the other way round: where each type of a group is accepted, the group is. -/
+theorem group_of_types {C : Context} : {sts : List SubType} → {x : Idx} → x.toNat + sts.length < 2 ^ 32 → (∀ (j : Nat) (st : SubType), sts[j]? = some st → ∀ y : Idx, y.toNat = x.toNat + j → Spec.Subtype_ok C st (.OK y)) →
+    Spec.Rectype_ok C (.REC sts) (.OK x)
+  | [], _, _, _ => .empty
+  | s :: sts, x, l, h => by
+    simp only [List.length_cons] at l
+    have next : (BitVec.ofNat 32 (x.toNat + 1)).toNat = x.toNat + 1 := by rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
+    exact .cons (h 0 s rfl x rfl) (uN.mk?_eq_some.mpr next) (group_of_types (by omega) fun j st e y at_ => h (j + 1) st e y (by omega))
+
 /-! ## Sizes
 
 A group that is rolled names older types, and a definition that is equal to one of its own can't be among them: closed, it would be a proper part of itself. So inside of the group two types are the same exactly if they
@@ -121,13 +143,21 @@ theorem roll_new {x n : Nat} {y : TypeIdx} (l : x ≤ y.toNat) (l' : y.toNat < x
 theorem roll_old {x n : Nat} {y : TypeIdx} (l : y.toNat < x) : (TypeUse.IDX y).subst (rolling x n) = .IDX y := by
   simp only [TypeUse.subst, rolling, Nat.not_le.mpr l, false_and, ite_false]
 
-/-- What the check of a written definition says: it has one supertype at most, one before it that is not final, and is below that. -/
-structure Checked (E : Context) (y : Nat) (xs : List Idx) (ct : CompType) : Prop where
+/-- The supertype at an index is not final, and is a structure, an array or a function like this type. -/
+def IsLike (E : Context) (z : Idx) (ct : CompType) : Prop := ∃ d us ct', E.TYPES[z.toNat]? = some d ∧ Spec.unrolldt d = some (.SUB none us ct') ∧ shapeOf ct = shapeOf ct'
+
+/-- The supertype at an index is not final, and this type is below it. -/
+def IsUnder (E : Context) (z : Idx) (ct : CompType) : Prop := ∃ d us ct', E.TYPES[z.toNat]? = some d ∧ Spec.unrolldt d = some (.SUB none us ct') ∧ Spec.Comptype_sub E ct ct'
+
+theorem IsUnder.like {E : Context} {z : Idx} {ct : CompType} (h : IsUnder E z ct) : IsLike E z ct := have ⟨d, us, ct', t, u, s⟩ := h; ⟨d, us, ct', t, u, shape_of_sub s⟩
+
+/-- What is known of a written definition: it has one supertype at most, which stands before it, and `R` holds of the two. The check finds that step by step: first nothing more, then that both are alike, then that the one is below the other. -/
+structure Checked (R : Idx → CompType → Prop) (E : Context) (y : Nat) (xs : List Idx) (ct : CompType) : Prop where
   one : xs.length ≤ 1
   ok : Spec.Comptype_ok E ct
-  supers : ∀ z ∈ xs, z.toNat < y ∧ ∃ d us ct', E.TYPES[z.toNat]? = some d ∧ Spec.unrolldt d = some (.SUB none us ct') ∧ Spec.Comptype_sub E ct ct'
+  supers : ∀ z ∈ xs, z.toNat < y ∧ R z ct
 
-theorem checked {E : Context} {st : SubType} {y : Idx} (h : Spec.Subtype_ok E st (.OK y)) : ∃ f xs ct, st = .SUB f (xs.map .IDX) ct ∧ Checked E y.toNat xs ct := by
+theorem checked {E : Context} {st : SubType} {y : Idx} (h : Spec.Subtype_ok E st (.OK y)) : ∃ f xs ct, st = .SUB f (xs.map .IDX) ct ∧ Checked (IsUnder E) E y.toNat xs ct := by
   cases h with
   | @mk xs ct _ cts uss f one before len len' unroll ok sub =>
     refine ⟨f, xs, ct, rfl, one, ok, fun z m => ⟨before z m, ?_⟩⟩
@@ -139,6 +169,17 @@ theorem checked {E : Context} {st : SubType} {y : Idx} (h : Spec.Subtype_ok E st
       obtain ⟨d, td, un⟩ := unroll ct₀ z us₀ (by simp)
       exact ⟨d, us₀, ct₀, td, un, sub ct₀ (by simp)⟩
     · simp at one
+
+/-- What the rule asks for is no more. -/
+theorem Checked.accepted {E : Context} {y : Idx} {f : Option Final} {xs : List Idx} {ct : CompType} (c : Checked (IsUnder E) E y.toNat xs ct) : Spec.Subtype_ok E (.SUB f (xs.map .IDX) ct) (.OK y) := by
+  rcases xs with _ | ⟨z, _ | ⟨_, _⟩⟩
+  · exact .mk (xs := []) (comptype's := []) (yyss := []) (by simp) (by simp) rfl rfl (by simp) c.ok (by simp)
+  · obtain ⟨l, d, us, ct', td, un, sub⟩ := c.supers z (by simp)
+    refine .mk (xs := [z]) (comptype's := [ct']) (yyss := [us]) (by simp) (fun w m => by rw [List.mem_singleton.mp m]; exact l) rfl rfl (fun a b c' m => ?_) c.ok fun a m => by rw [List.mem_singleton.mp m]; exact sub
+    simp only [List.zip_cons_cons, List.zip_nil_right, List.mem_singleton, Prod.mk.injEq] at m
+    obtain ⟨rfl, rfl, rfl⟩ := m
+    exact ⟨d, td, un⟩
+  · have := c.one; simp at this
 
 theorem IsWritten.rolled {x n : Nat} {ht : HeapType} (h : IsWritten (x + n) ht) : IsRolled x n (ht.subst (rolling x n)) := by
   rcases h with a | ⟨y, rfl, l⟩
@@ -225,7 +266,7 @@ theorem unrolled_size {rt : RecType} {k : Nat} {f : Option Final} {us : List Typ
 /-! ## A group behind other types -/
 
 /-- A group of types behind those of `C`, which have the closures `cs`: `E` has them all, and in `D` the group is the recursive type around. -/
-structure Group (C D E : Context) (sts : List SubType) (cs : List DefType) : Prop where
+structure Group (R : Idx → CompType → Prop) (C D E : Context) (sts : List SubType) (cs : List DefType) : Prop where
   valid : ValidTypes C
   own : AsInAModule C
   closed : Closures C cs
@@ -235,27 +276,32 @@ structure Group (C D E : Context) (sts : List SubType) (cs : List DefType) : Pro
   all : E.TYPES = C.TYPES ++ defined C.TYPES.length sts
   alone : C.RECS = []
   alone' : E.RECS = []
-  ok : ∀ (j : Nat) (st : SubType), sts[j]? = some st → ∃ f xs ct, st = .SUB f (xs.map .IDX) ct ∧ Checked E (C.TYPES.length + j) xs ct ∧ ct.Every (IsWritten (C.TYPES.length + sts.length))
+  ok : ∀ (j : Nat) (st : SubType), sts[j]? = some st → ∃ f xs ct, st = .SUB f (xs.map .IDX) ct ∧ Checked R E (C.TYPES.length + j) xs ct ∧ ct.Every (IsWritten (C.TYPES.length + sts.length))
 
 section
-variable {C D E : Context} {sts : List SubType} {cs : List DefType}
+variable {R : Idx → CompType → Prop} {C D E : Context} {sts : List SubType} {cs : List DefType}
 
-theorem Group.at_old (g : Group C D E sts cs) {y : Nat} (l : y < C.TYPES.length) : E.TYPES[y]? = C.TYPES[y]? := by rw [g.all, List.getElem?_append_left l]
+theorem Group.imp {R' : Idx → CompType → Prop} (g : Group R C D E sts cs) (h : ∀ z ct, R z ct → R' z ct) : Group R' C D E sts cs :=
+  { g with ok := fun j st e => have ⟨f, xs, ct, e', c, w⟩ := g.ok j st e; ⟨f, xs, ct, e', ⟨c.one, c.ok, fun z m => ⟨(c.supers z m).1, h z ct (c.supers z m).2⟩⟩, w⟩ }
 
-theorem Group.at_new (g : Group C D E sts cs) {j : Nat} (l : j < sts.length) : E.TYPES[C.TYPES.length + j]? = some ⟨.REC (rolled C.TYPES.length sts), j⟩ := by
+theorem Group.like (g : Group (IsUnder E) C D E sts cs) : Group (IsLike E) C D E sts cs := g.imp fun _ _ => IsUnder.like
+
+theorem Group.at_old (g : Group R C D E sts cs) {y : Nat} (l : y < C.TYPES.length) : E.TYPES[y]? = C.TYPES[y]? := by rw [g.all, List.getElem?_append_left l]
+
+theorem Group.at_new (g : Group R C D E sts cs) {j : Nat} (l : j < sts.length) : E.TYPES[C.TYPES.length + j]? = some ⟨.REC (rolled C.TYPES.length sts), j⟩ := by
   rw [g.all, List.getElem?_append_right (Nat.le_add_right _ _), Nat.add_sub_cancel_left, defined_get l]
 
 /-- A definition of the rolled group, with what the check said of the one that is written. -/
-theorem Group.rolled_at (g : Group C D E sts cs) {j : Nat} {st : SubType} (e : D.RECS[j]? = some st) : j < sts.length ∧ ∃ f xs ct,
+theorem Group.rolled_at (g : Group R C D E sts cs) {j : Nat} {st : SubType} (e : D.RECS[j]? = some st) : j < sts.length ∧ ∃ f xs ct,
     st = .SUB f (xs.map fun z => (TypeUse.IDX z).subst (rolling C.TYPES.length sts.length)) (ct.subst (rolling C.TYPES.length sts.length)) ∧
-      Checked E (C.TYPES.length + j) xs ct ∧ ct.Every (IsWritten (C.TYPES.length + sts.length)) := by
+      Checked R E (C.TYPES.length + j) xs ct ∧ ct.Every (IsWritten (C.TYPES.length + sts.length)) := by
   rw [g.recs, rolled, List.getElem?_map] at e
   obtain ⟨st₀, e₀, rfl⟩ := Option.map_eq_some_iff.mp e
   obtain ⟨f, xs, ct, rfl, c, w⟩ := g.ok j st₀ e₀
   exact ⟨(List.getElem?_eq_some_iff.mp e₀).1, f, xs, ct, by simp only [SubType.subst, usesSubst_eq, List.map_map]; rfl, c, w⟩
 
 /-- What the rolled group names is rolled. -/
-theorem Group.names (g : Group C D E sts cs) : RolledGroup C.TYPES.length sts.length (rolled C.TYPES.length sts) := by
+theorem Group.names (g : Group R C D E sts cs) : RolledGroup C.TYPES.length sts.length (rolled C.TYPES.length sts) := by
   intro f tus ct m
   obtain ⟨j, e⟩ := List.getElem?_of_mem m
   obtain ⟨l, f', xs, ct', e', c, w⟩ := g.rolled_at (g.recs ▸ e)
@@ -272,41 +318,41 @@ theorem Group.names (g : Group C D E sts cs) : RolledGroup C.TYPES.length sts.le
 /-- The closures of all types. -/
 def closures' (x : Nat) (sts : List SubType) (cs : List DefType) : List DefType := cs ++ (defined x sts).map (·.subst (closing cs))
 
-theorem Group.cs_length (g : Group C D E sts cs) : cs.length = C.TYPES.length := by rw [g.closed.each]; simp
+theorem Group.cs_length (g : Group R C D E sts cs) : cs.length = C.TYPES.length := by rw [g.closed.each]; simp
 
-theorem Group.new_agree (g : Group C D E sts cs) : ∀ d ∈ defined C.TYPES.length sts, ∀ σ τ, Subst.Agree C.TYPES.length σ τ → d.subst σ = d.subst τ := by
+theorem Group.new_agree (g : Group R C D E sts cs) : ∀ d ∈ defined C.TYPES.length sts, ∀ σ τ, Subst.Agree C.TYPES.length σ τ → d.subst σ = d.subst τ := by
   intro d m σ τ a
   obtain ⟨i, _, rfl⟩ := List.mem_map.mp m
   simp only [DefType.subst, g.names.agree a]
 
 /-- The closures of all types are those of the types before, and of the group by the same substitution. -/
-theorem Group.closures (g : Group C D E sts cs) : Closures E (closures' C.TYPES.length sts cs) where
+theorem Group.closures (g : Group R C D E sts cs) : Closures E (closures' C.TYPES.length sts cs) where
   small := by have := g.small; simp [closures', g.cs_length, defined]; omega
   clos := by rw [g.all]; exact clos_append g.closed.clos g.cs_length _ (by have := g.small; simp [defined]; omega) g.new_agree
   each := by rw [g.all]; exact closing_append g.closed.each (names_before g.valid) _ g.new_agree
 
-theorem Group.agree (g : Group C D E sts cs) : Subst.Agree C.TYPES.length (closing cs) (closing (closures' C.TYPES.length sts cs)) :=
+theorem Group.agree (g : Group R C D E sts cs) : Subst.Agree C.TYPES.length (closing cs) (closing (closures' C.TYPES.length sts cs)) :=
   ⟨fun y l => by simp [closing, closures', List.getElem?_append_left (g.cs_length ▸ l)], fun _ => rfl⟩
 
 /-- The types before the group are the closures of `D`, too. -/
-theorem Group.closures_inner (g : Group C D E sts cs) : Closures D cs := ⟨g.closed.small, by rw [g.types]; exact g.closed.clos, by rw [g.types]; exact g.closed.each⟩
+theorem Group.closures_inner (g : Group R C D E sts cs) : Closures D cs := ⟨g.closed.small, by rw [g.types]; exact g.closed.clos, by rw [g.types]; exact g.closed.each⟩
 
 /-- The closed group. -/
 def closedGroup (x : Nat) (sts : List SubType) (cs : List DefType) : RecType := (RecType.REC (rolled x sts)).subst (closing cs)
 
-theorem Group.close_new (g : Group C D E sts cs) {y : TypeIdx} (l : C.TYPES.length ≤ y.toNat) (l' : y.toNat < C.TYPES.length + sts.length) :
+theorem Group.close_new (g : Group R C D E sts cs) {y : TypeIdx} (l : C.TYPES.length ≤ y.toNat) (l' : y.toNat < C.TYPES.length + sts.length) :
     closeAt (closures' C.TYPES.length sts cs) (.IDX y) = .DEF (closedGroup C.TYPES.length sts cs) (y.toNat - C.TYPES.length) := by
   have : (closures' C.TYPES.length sts cs)[y.toNat]? = some ⟨closedGroup C.TYPES.length sts cs, y.toNat - C.TYPES.length⟩ := by
     rw [closures', List.getElem?_append_right (by rw [g.cs_length]; exact l), g.cs_length, List.getElem?_map, defined_get (by omega)]
     rfl
   simp only [closeAt, HeapType.subst, closing, this, Option.map_some, Option.getD_some]; rfl
 
-theorem Group.close_old (g : Group C D E sts cs) {y : TypeIdx} (l : y.toNat < C.TYPES.length) : closeAt (closures' C.TYPES.length sts cs) (.IDX y) = closeAt cs (.IDX y) :=
+theorem Group.close_old (g : Group R C D E sts cs) {y : TypeIdx} (l : y.toNat < C.TYPES.length) : closeAt (closures' C.TYPES.length sts cs) (.IDX y) = closeAt cs (.IDX y) :=
   (congrArg TypeUse.toHeapType (g.agree.1 y l)).symm
 
 /-! ### Chains in the larger context -/
 
-theorem Group.extends_ (g : Group C D E sts cs) : Extends E C := by
+theorem Group.extends_ (g : Group R C D E sts cs) : Extends E C := by
   intro ht st e
   cases ht with
   | IDX y =>
@@ -318,10 +364,10 @@ theorem Group.extends_ (g : Group C D E sts cs) : Extends E C := by
   | DEF _ _ => exact e
   | _ => cases e
 
-theorem Group.chained_old (g : Group C D E sts cs) {y : Nat} {d : DefType} (e : C.TYPES[y]? = some d) : Chained E d.toHeapType := ((chainedContext g.valid).types y d e).mono g.extends_
+theorem Group.chained_old (g : Group R C D E sts cs) {y : Nat} {d : DefType} (e : C.TYPES[y]? = some d) : Chained E d.toHeapType := ((chainedContext g.valid).types y d e).mono g.extends_
 
 /-- A definition of the group is valid beside the others: it has one supertype at most, which is an older type or one of the group before it. -/
-theorem Group.good (g : Group C D E sts cs) : ∀ (j : Nat) (st : SubType), D.RECS[j]? = some st → HasGoodSupers D j st := by
+theorem Group.good (g : Group (IsLike E) C D E sts cs) : ∀ (j : Nat) (st : SubType), D.RECS[j]? = some st → HasGoodSupers D j st := by
   intro j st e
   obtain ⟨l, f, xs, ct, rfl, c, w⟩ := g.rolled_at e
   refine ⟨by simpa using c.one, fun tu m => ?_⟩
@@ -329,7 +375,7 @@ theorem Group.good (g : Group C D E sts cs) : ∀ (j : Nat) (st : SubType), D.RE
   obtain ⟨before, d, us, ct', td, un, sub⟩ := c.supers z m'
   by_cases old : z.toNat < C.TYPES.length
   · rw [roll_old old]
-    refine ⟨rfl, us, ct', ?_, by rw [shapeOf_subst, shape_of_sub sub]⟩
+    refine ⟨rfl, us, ct', ?_, by rw [shapeOf_subst, sub]⟩
     show D.TYPES[z.toNat]?.bind Spec.unrolldt = _
     rw [g.types, ← g.at_old old, td]; exact un
   · obtain ⟨k, e'⟩ : ∃ k, z.toNat = C.TYPES.length + k := ⟨z.toNat - C.TYPES.length, by omega⟩
@@ -341,16 +387,16 @@ theorem Group.good (g : Group C D E sts cs) : ∀ (j : Nat) (st : SubType), D.RE
     obtain ⟨⟨f₀, us₀, ct₀⟩, get, e₀⟩ := Option.map_eq_some_iff.mp un
     simp only [SubType.subst, usesSubst_eq, SubType.SUB.injEq] at e₀
     obtain ⟨rfl, rfl, rfl⟩ := e₀
-    refine ⟨by simp [Spec.before]; omega, us₀, ct₀, ?_, by rw [shapeOf_subst, shape_of_sub sub, shapeOf_subst]⟩
+    refine ⟨by simp [Spec.before]; omega, us₀, ct₀, ?_, by rw [shapeOf_subst, sub, shapeOf_subst]⟩
     show D.RECS[z.toNat - C.TYPES.length]? = _
     rw [g.recs, show z.toNat - C.TYPES.length = k by omega]; exact get
 
 /-- No defined type is among the supertypes that the group names. -/
-theorem Group.no_defined (g : Group C D E sts cs) {j : Nat} {f : Option Final} {tus : List TypeUse} {ct : CompType} (e : D.RECS[j]? = some (.SUB f tus ct)) (d : DefType) : d.toTypeUse ∉ tus := by
+theorem Group.no_defined (g : Group R C D E sts cs) {j : Nat} {f : Option Final} {tus : List TypeUse} {ct : CompType} (e : D.RECS[j]? = some (.SUB f tus ct)) (d : DefType) : d.toTypeUse ∉ tus := by
   intro m
   rcases (g.names f tus ct (List.mem_of_getElem? (g.recs ▸ e))).1 _ m with h | ⟨_, h, _⟩ | ⟨_, h, _⟩ <;> cases d <;> cases h
 
-theorem Group.chained_inner_old (g : Group C D E sts cs) {y : Nat} {d : DefType} (e : D.TYPES[y]? = some d) : Chained D d.toHeapType := by
+theorem Group.chained_inner_old (g : Group R C D E sts cs) {y : Nat} {d : DefType} (e : D.TYPES[y]? = some d) : Chained D d.toHeapType := by
   have c := (chainedContext g.valid).types y d (g.types ▸ e)
   refine c.mono fun ht st u => ?_
   cases ht with
@@ -360,11 +406,11 @@ theorem Group.chained_inner_old (g : Group C D E sts cs) {y : Nat} {d : DefType}
   | _ => cases u
 
 /-- Inside of the group every type is chained. -/
-theorem Group.chained_inner (g : Group C D E sts cs) : ChainedContext D :=
+theorem Group.chained_inner (g : Group (IsLike E) C D E sts cs) : ChainedContext D :=
   ⟨fun _ _ e => g.chained_inner_old e, chained_recs_of (fun _ _ e => g.chained_inner_old e) g.good fun _ _ _ _ e d m => absurd m (g.no_defined e d)⟩
 
 /-- And so is each of its definitions outside. -/
-theorem Group.chained_new (g : Group C D E sts cs) {j : Nat} (l : j < sts.length) : Chained E (.DEF (.REC (rolled C.TYPES.length sts)) j) := by
+theorem Group.chained_new (g : Group (IsLike E) C D E sts cs) {j : Nat} (l : j < sts.length) : Chained E (.DEF (.REC (rolled C.TYPES.length sts)) j) := by
   refine chained_of_group (C' := D) (R := []) (fun y d e => ?_) (by rw [g.recs, List.append_nil]) (fun y d e => g.chained_old (g.types ▸ e)) (fun k st e => g.good k st (by rw [g.recs]; exact e))
     (fun f tus ct m d md => ?_) j (by rw [rolled_length]; exact l)
   · have l := (List.getElem?_eq_some_iff.mp (g.types ▸ e)).1
@@ -372,7 +418,7 @@ theorem Group.chained_new (g : Group C D E sts cs) {j : Nat} (l : j < sts.length
   · obtain ⟨k, e⟩ := List.getElem?_of_mem m
     exact absurd md (g.no_defined (g.recs ▸ e) d)
 
-theorem Group.chained_outer (g : Group C D E sts cs) (y : Nat) (d : DefType) (e : E.TYPES[y]? = some d) : Chained E d.toHeapType := by
+theorem Group.chained_outer (g : Group (IsLike E) C D E sts cs) (y : Nat) (d : DefType) (e : E.TYPES[y]? = some d) : Chained E d.toHeapType := by
   by_cases l : y < C.TYPES.length
   · exact g.chained_old (g.at_old l ▸ e)
   · obtain ⟨k, rfl⟩ : ∃ k, y = C.TYPES.length + k := ⟨y - C.TYPES.length, by omega⟩
@@ -395,7 +441,7 @@ inductive Beside (C : Context) (sts : List SubType) (cs : List DefType) : HeapTy
   | new {j : Nat} (l : j < sts.length) : Beside C sts cs (.DEF (.REC (rolled C.TYPES.length sts)) j) (.REC j)
 
 /-- What an older definition names when it is unrolled is older, and as small. -/
-theorem Group.old_parts (g : Group C D E sts cs) {z : Nat} {rt : RecType} {i : Nat} (at_ : C.TYPES[z]? = some ⟨rt, i⟩) (small : sizeOf (rt.subst (closing cs)) < sizeOf (closedGroup C.TYPES.length sts cs))
+theorem Group.old_parts (g : Group R C D E sts cs) {z : Nat} {rt : RecType} {i : Nat} (at_ : C.TYPES[z]? = some ⟨rt, i⟩) (small : sizeOf (rt.subst (closing cs)) < sizeOf (closedGroup C.TYPES.length sts cs))
     {f : Option Final} {tus : List TypeUse} {ct : CompType} (un : Spec.unrolldt ⟨rt, i⟩ = some (.SUB f tus ct)) :
     (∀ tu ∈ tus, Beside C sts cs tu.toHeapType tu.toHeapType) ∧ ct.Every fun ht => Beside C sts cs ht ht := by
   obtain ⟨x, own, i', e', here, l, each, names⟩ := g.own z _ at_
@@ -433,7 +479,7 @@ theorem Group.old_parts (g : Group C D E sts cs) {z : Nat} {rt : RecType} {i : N
   · exact CompType.Every.of_subst ((types.and sizes'.to_subst.to_subst).imp fun ht ⟨r, size⟩ => one ht r size)
 
 /-- What the rolled group names, unrolled outside and as it is inside. -/
-theorem Group.new_parts (g : Group C D E sts cs) {f : Option Final} {tus : List TypeUse} {ct : CompType} (m : SubType.SUB f tus ct ∈ rolled C.TYPES.length sts) :
+theorem Group.new_parts (g : Group R C D E sts cs) {f : Option Final} {tus : List TypeUse} {ct : CompType} (m : SubType.SUB f tus ct ∈ rolled C.TYPES.length sts) :
     (∀ tu ∈ tus, Beside C sts cs (tu.toHeapType.subst (unrolling (.REC (rolled C.TYPES.length sts)) sts.length)) tu.toHeapType) ∧
       ct.Every fun ht => Beside C sts cs (ht.subst (unrolling (.REC (rolled C.TYPES.length sts)) sts.length)) ht := by
   obtain ⟨uses, types⟩ := g.names f tus ct m
@@ -458,7 +504,7 @@ theorem Group.new_parts (g : Group C D E sts cs) {f : Option Final} {tus : List 
     simp only [closedGroup]; omega
 
 /-- Where the one stands for a definition, so does the other one, and what the two name stands beside each other, too. -/
-theorem Beside.unroll (g : Group C D E sts cs) {a b : HeapType} (h : Beside C sts cs a b) {f : Option Final} {tus : List TypeUse} {ct : CompType} (e : Spec.unrollht_ D b = some (.SUB f tus ct)) :
+theorem Beside.unroll (g : Group R C D E sts cs) {a b : HeapType} (h : Beside C sts cs a b) {f : Option Final} {tus : List TypeUse} {ct : CompType} (e : Spec.unrollht_ D b = some (.SUB f tus ct)) :
     ∃ tus' ct', Spec.unrollht_ E a = some (.SUB f tus' ct') ∧ shapeOf ct' = shapeOf ct ∧
       ((a = b ∧ tus' = tus ∧ ct' = ct ∧ (∀ tu ∈ tus, Beside C sts cs tu.toHeapType tu.toHeapType) ∧ ct.Every fun ht => Beside C sts cs ht ht) ∨
         (tus' = tus.map (·.subst (unrolling (.REC (rolled C.TYPES.length sts)) sts.length)) ∧ ct' = ct.subst (unrolling (.REC (rolled C.TYPES.length sts)) sts.length) ∧
@@ -492,7 +538,7 @@ theorem Beside.unroll (g : Group C D E sts cs) {a b : HeapType} (h : Beside C st
     exact ⟨_, _, new l e, shapeOf_subst _ _, .inr ⟨rfl, rfl, g.new_parts (List.mem_of_getElem? (g.recs ▸ e))⟩⟩
 
 /-- Two that are the same outside are the same inside, and the other way round: a definition of the group is none that the group names, for that is smaller when both are closed. -/
-theorem Beside.key (g : Group C D E sts cs) {a b a' b' : HeapType} (h : Beside C sts cs a b) (h' : Beside C sts cs a' b') :
+theorem Beside.key (g : Group R C D E sts cs) {a b a' b' : HeapType} (h : Beside C sts cs a b) (h' : Beside C sts cs a' b') :
     (keys g.closures).key a = (keys g.closures).key a' ↔ (keys g.closures_inner).key b = (keys g.closures_inner).key b' := by
   show closeAt _ a = closeAt _ a' ↔ closeAt cs b = closeAt cs b'
   -- what each is, closed: outside a definition of the group or the same as inside
@@ -530,7 +576,7 @@ theorem Beside.key (g : Group C D E sts cs) {a b a' b' : HeapType} (h : Beside C
   · rw [e, f, e', f']
     exact ⟨fun h => by cases h; rfl, fun h => by cases h; rfl⟩
 
-theorem Beside.known (g : Group C D E sts cs) {a b : HeapType} (h : Beside C sts cs a b) : Known E a ∧ Known D b := by
+theorem Beside.known (g : Group (IsLike E) C D E sts cs) {a b : HeapType} (h : Beside C sts cs a b) : Known E a ∧ Known D b := by
   cases h with
   | abstract_ h => exact ⟨.inl h, .inl h⟩
   | @index y old small =>
@@ -554,7 +600,7 @@ theorem Beside.known (g : Group C D E sts cs) {a b : HeapType} (h : Beside C sts
 theorem Beside.abstract_iff {a b : HeapType} (h : Beside C sts cs a b) : (isAbstract a = true ∧ a = b) ∨ (isAbstract a = false ∧ isAbstract b = false) := by
   cases h <;> first | exact .inr ⟨rfl, rfl⟩ | (rename_i h; exact .inl ⟨h, rfl⟩)
 
-theorem Beside.shape (g : Group C D E sts cs) {a b : HeapType} (h : Beside C sts cs a b) : shape? E a = shape? D b := by
+theorem Beside.shape (g : Group (IsLike E) C D E sts cs) {a b : HeapType} (h : Beside C sts cs a b) : shape? E a = shape? D b := by
   cases e : Spec.unrollht_ D b with
   | none =>
     rcases h.abstract_iff with ⟨h', rfl⟩ | ⟨_, h'⟩
@@ -567,7 +613,7 @@ theorem Beside.shape (g : Group C D E sts cs) {a b : HeapType} (h : Beside C sts
     rw [shape_of e, shape_of e', s]
 
 /-- A chain of supertypes outside is one inside. -/
-theorem Beside.reaches (g : Group C D E sts cs) {a a' : HeapType} (r : Reaches (keys g.closures) a a') : ∀ {b b' : HeapType}, Beside C sts cs a b → Beside C sts cs a' b' →
+theorem Beside.reaches (g : Group (IsLike E) C D E sts cs) {a a' : HeapType} (r : Reaches (keys g.closures) a a') : ∀ {b b' : HeapType}, Beside C sts cs a b → Beside C sts cs a' b' →
     Reaches (keys g.closures_inner) b b' := by
   induction r with
   | same k => exact fun h h' => .same ((h.key g h').mp k)
@@ -586,7 +632,7 @@ theorem Beside.reaches (g : Group C D E sts cs) {a a' : HeapType} (r : Reaches (
         exact .step u m₀ (ih (by rw [← TypeUse.toHeapType_subst]; exact uses tu₀ m₀) h')
 
 /-- spec 016 FR9: of two heap types that a group names, the one is below the other inside of the group if it is outside. -/
-theorem Beside.below (g : Group C D E sts cs) {a a' b b' : HeapType} (h : Beside C sts cs a b) (h' : Beside C sts cs a' b') (k : Below (keys g.closures) a a') : Below (keys g.closures_inner) b b' := by
+theorem Beside.below (g : Group (IsLike E) C D E sts cs) {a a' b b' : HeapType} (h : Beside C sts cs a b) (h' : Beside C sts cs a' b') (k : Below (keys g.closures) a a') : Below (keys g.closures_inner) b b' := by
   -- an abstract type is the same on both sides
   have same {a b : HeapType} (h : Beside C sts cs a b) (n : isAbstract a = true) : b = a := by rcases h.abstract_iff with ⟨_, e⟩ | ⟨e, _⟩; exact e.symm; rw [n] at e; cases e
   cases k with
@@ -616,7 +662,7 @@ theorem IsWritten.beside {ht : HeapType} (w : IsWritten (C.TYPES.length + sts.le
       exact .newIndex (by omega) l
 
 /-- A rolled heap type that stands beside one outside is valid inside. -/
-theorem Beside.ok (g : Group C D E sts cs) {a b : HeapType} (h : Beside C sts cs a b) (n : ∀ rt i, b ≠ .DEF rt i) : Spec.Heaptype_ok D b := by
+theorem Beside.ok (g : Group R C D E sts cs) {a b : HeapType} (h : Beside C sts cs a b) (n : ∀ rt i, b ≠ .DEF rt i) : Spec.Heaptype_ok D b := by
   cases h with
   | abstract_ h => exact abstract_ok h
   | @index y old _ => exact .typeuse (typeuse := .IDX y) (.typeidx (dt := C.TYPES[y.toNat]) (by rw [g.types, List.getElem?_eq_getElem old]))
@@ -629,10 +675,10 @@ theorem Beside.ok (g : Group C D E sts cs) {a b : HeapType} (h : Beside C sts cs
 theorem rolled_defined {x n : Nat} {ht : HeapType} (w : IsWritten (x + n) ht) (rt : RecType) (i : Nat) : ht.subst (rolling x n) ≠ .DEF rt i := by
   rcases w.rolled with h | ⟨y, h, _⟩ | ⟨j, h, _⟩ <;> intro e <;> rw [e] at h <;> cases h
 
-theorem Group.chained_all (g : Group C D E sts cs) : ChainedContext E := ⟨g.chained_outer, fun i st e => by simp [g.alone'] at e⟩
+theorem Group.chained_all (g : Group (IsLike E) C D E sts cs) : ChainedContext E := ⟨g.chained_outer, fun i st e => by simp [g.alone'] at e⟩
 
 /-- The supertypes of a rolled group are valid in it, and stand before. -/
-theorem Group.goodRecs (g : Group C D E sts cs) : GoodRecs D := by
+theorem Group.goodRecs (g : Group (IsLike E) C D E sts cs) : GoodRecs D := by
   constructor <;> intro i f tus ct e tu m
   · rcases (g.names f tus ct (List.mem_of_getElem? (g.recs ▸ e))).1 tu m with h | ⟨y, h, l⟩ | ⟨j, h, l⟩
     · cases tu <;> cases h
@@ -643,15 +689,15 @@ theorem Group.goodRecs (g : Group C D E sts cs) : GoodRecs D := by
   · exact ((g.good i _ e).2 tu m).1
 
 /-- spec 016 FR9: each definition of a group that was checked as it is written is valid in the rolled group. -/
-theorem Group.subtype_ok (g : Group C D E sts cs) (j : Nat) (st : SubType) (e : D.RECS[j]? = some st) : Spec.Subtype_ok2 D st (.OK j) := by
+theorem Group.subtype_ok (g : Group (IsUnder E) C D E sts cs) (j : Nat) (st : SubType) (e : D.RECS[j]? = some st) : Spec.Subtype_ok2 D st (.OK j) := by
   obtain ⟨l, f, xs, ct, rfl, c, w⟩ := g.rolled_at e
   have m := List.mem_of_getElem? (g.recs ▸ e)
-  obtain ⟨one, all⟩ := g.good j _ e
+  obtain ⟨one, all⟩ := g.like.good j _ e
   obtain ⟨_, sizes⟩ := named_size m cs
   have own : ct.Every fun ht => Beside C sts cs ht (ht.subst (rolling C.TYPES.length sts.length)) :=
     (w.and sizes.to_subst).imp fun ht ⟨w, size⟩ => w.beside fun rt i e => by rw [e, HeapType.DEF.sizeOf_spec] at size; simp only [closedGroup]; omega
-  have chained := g.chained_inner
-  have outer : ∀ ht, Beside C sts cs ht (ht.subst (rolling C.TYPES.length sts.length)) → Known E ht := fun ht b => (b.known g).1
+  have chained := g.like.chained_inner
+  have outer : ∀ ht, Beside C sts cs ht (ht.subst (rolling C.TYPES.length sts.length)) → Known E ht := fun ht b => (b.known g.like).1
   -- the definition itself
   have ok : Spec.Comptype_ok D (ct.subst (rolling C.TYPES.length sts.length)) :=
     comptype_of_every (CompType.Every.of_subst ((own.and w).imp fun ht ⟨b, w⟩ => b.ok g (rolled_defined w)))
@@ -678,7 +724,7 @@ theorem Group.subtype_ok (g : Group C D E sts cs) (j : Nat) (st : SubType) (e : 
           Carries E D P Q σ τ σ' τ' := fun p q hp' hq' s =>
         have b := hp p hp'
         have b' := hq q hq'
-        sub_of_below chained g.goodRecs (b.below g b' (below_of_sub s _ g.chained_all (b.known g).1 (b'.known g).1)) (b.known g).2 (b'.known g).2
+        sub_of_below chained g.like.goodRecs (b.below g.like b' (below_of_sub s _ g.like.chained_all (b.known g.like).1 (b'.known g.like).1)) (b.known g.like).2 (b'.known g.like).2
       have wz : IsWritten (C.TYPES.length + sts.length) (.IDX z) := .inr ⟨z, rfl, by omega⟩
       have bz : Beside C sts cs (.IDX z) ((HeapType.IDX z).subst (rolling C.TYPES.length sts.length)) := wz.beside fun rt i e => by
         have := (named_size m cs).1 _ (List.mem_map_of_mem (f := fun z => (TypeUse.IDX z).subst (rolling C.TYPES.length sts.length)) (by simp : z ∈ [z]))
@@ -701,14 +747,109 @@ theorem Group.subtype_ok (g : Group C D E sts cs) (j : Nat) (st : SubType) (e : 
         rwa [CompType.subst_id] at this
   · have := c.one; simp at this
 
+/-- A definition of the group as the group is written, and as it stands for itself: rolled and unrolled. -/
+theorem Group.unrolled (g : Group R C D E sts cs) {j : Nat} (l : j < sts.length) : ∃ f xs ct, sts[j]? = some (.SUB f (xs.map .IDX) ct) ∧ Checked R E (C.TYPES.length + j) xs ct ∧ ct.Every (IsWritten (C.TYPES.length + sts.length)) ∧
+    Spec.unrolldt ⟨.REC (rolled C.TYPES.length sts), j⟩ = some (.SUB f (xs.map fun z => ((TypeUse.IDX z).subst (rolling C.TYPES.length sts.length)).subst (unrolling (.REC (rolled C.TYPES.length sts)) sts.length))
+      ((ct.subst (rolling C.TYPES.length sts.length)).subst (unrolling (.REC (rolled C.TYPES.length sts)) sts.length))) := by
+  have e : sts[j]? = some sts[j] := List.getElem?_eq_getElem l
+  obtain ⟨f, xs, ct, e', c, w⟩ := g.ok j _ e
+  refine ⟨f, xs, ct, e' ▸ e, c, w, ?_⟩
+  rw [unrolldt_map, rolled_length, rolled, List.getElem?_map, e, e']
+  simp only [Option.map_some, SubType.subst, usesSubst_eq, List.map_map]
+  rfl
+
+/-- Closed, a written type of the group is the same whether it is rolled and unrolled before or not. -/
+theorem Group.close_rolled (g : Group R C D E sts cs) {ht : HeapType} (w : IsWritten (C.TYPES.length + sts.length) ht) :
+    ((ht.subst (rolling C.TYPES.length sts.length)).subst (unrolling (.REC (rolled C.TYPES.length sts)) sts.length)).subst (closing (closures' C.TYPES.length sts cs)) = ht.subst (closing (closures' C.TYPES.length sts cs)) := by
+  rcases w with a | ⟨y, rfl, l⟩
+  · rw [abstract_subst a, abstract_subst a]
+  · by_cases old : y.toNat < C.TYPES.length
+    · rw [show (HeapType.IDX y).subst (rolling C.TYPES.length sts.length) = .IDX y from congrArg TypeUse.toHeapType (roll_old old),
+        show (HeapType.IDX y).subst (unrolling (.REC (rolled C.TYPES.length sts)) sts.length) = .IDX y from congrArg TypeUse.toHeapType (unrolling_idx _ _ _)]
+    · have new := g.close_new (y := y) (by omega) l
+      rw [show (HeapType.IDX y).subst (rolling C.TYPES.length sts.length) = .REC (y.toNat - C.TYPES.length) from congrArg TypeUse.toHeapType (roll_new (by omega) l),
+        show (HeapType.REC (y.toNat - C.TYPES.length)).subst (unrolling (.REC (rolled C.TYPES.length sts)) sts.length) = .DEF (.REC (rolled C.TYPES.length sts)) (y.toNat - C.TYPES.length) by
+          simp only [HeapType.subst, unrolling_rec, show y.toNat - C.TYPES.length < sts.length by omega, ite_true, TypeUse.toHeapType]]
+      refine Eq.trans ?_ new.symm
+      simp only [HeapType.subst, closedGroup, g.names.agree g.agree]
+
+/-- More of each definition and its supertype. -/
+theorem Group.strengthen {R' : Idx → CompType → Prop} (g : Group R C D E sts cs) (h : ∀ (j : Nat) (f : Option Final) (xs : List Idx) (ct : CompType), sts[j]? = some (.SUB f (xs.map .IDX) ct) → ∀ z ∈ xs, R' z ct) : Group R' C D E sts cs :=
+  { g with ok := fun j st e => have ⟨f, xs, ct, e', c, w⟩ := g.ok j st e; ⟨f, xs, ct, e', ⟨c.one, c.ok, fun z m => ⟨(c.supers z m).1, h j f xs ct (e' ▸ e) z m⟩⟩, w⟩ }
+
+theorem Group.new_index (g : Group R C D E sts cs) {x : Nat} {d : DefType} (e : E.TYPES[x]? = some d) (l : ¬x < C.TYPES.length) : ∃ k, x = C.TYPES.length + k ∧ k < sts.length ∧ d = ⟨.REC (rolled C.TYPES.length sts), k⟩ := by
+  have l' : x - C.TYPES.length < sts.length := by
+    have := (List.getElem?_eq_some_iff.mp e).1
+    rw [g.all, List.length_append] at this; simp [defined] at this; omega
+  have : x = C.TYPES.length + (x - C.TYPES.length) := by omega
+  rw [this, g.at_new l'] at e
+  exact ⟨_, this, l', (Option.some.inj e).symm⟩
+
+/-- No chain of a group that is being checked is too long: each supertype stands before its type. -/
+theorem Group.short (g : Group R C D E sts cs) (x : Nat) : ∀ d, E.TYPES[x]? = some d → EndsWithin E x d.toHeapType := by
+  induction x using Nat.strongRecOn with
+  | ind x ih =>
+    intro d e
+    by_cases l : x < C.TYPES.length
+    · have e' : C.TYPES[x]? = some d := g.at_old l ▸ e
+      exact (short_chains g.valid g.own x d e').more g.extends_ (.inr ((chainedContext g.valid).types x d e'))
+    · obtain ⟨k, rfl, l', rfl⟩ := g.new_index e l
+      obtain ⟨f, xs, ct, _, c, w, un⟩ := g.unrolled l'
+      have before : ∀ f' tus ct', Spec.unrollht_ E (DefType.toHeapType ⟨.REC (rolled C.TYPES.length sts), k⟩) = some (.SUB f' tus ct') → ∀ tu ∈ tus, ∃ y < C.TYPES.length + k, EndsWithin E y tu.toHeapType := by
+        intro f' tus ct' u tu m
+        cases un.symm.trans u
+        obtain ⟨z, mz, rfl⟩ := List.mem_map.mp m
+        have lz := (c.supers z mz).1
+        refine ⟨z.toNat, lz, ?_⟩
+        by_cases old : z.toNat < C.TYPES.length
+        · rw [roll_old old, show (TypeUse.IDX z).subst (unrolling (.REC (rolled C.TYPES.length sts)) sts.length) = .IDX z from unrolling_idx _ _ _]
+          have here : E.TYPES[z.toNat]? = some C.TYPES[z.toNat] := by rw [g.at_old old]; exact List.getElem?_eq_getElem old
+          have same : Spec.unrollht_ E (DefType.toHeapType C.TYPES[z.toNat]) = Spec.unrollht_ E (TypeUse.IDX z).toHeapType := (shape_index here).symm
+          exact (ih _ lz _ here).congr same
+        · rw [roll_new (by omega) (by omega), show (TypeUse.REC (z.toNat - C.TYPES.length)).subst (unrolling (.REC (rolled C.TYPES.length sts)) sts.length) = .DEF (.REC (rolled C.TYPES.length sts)) (z.toNat - C.TYPES.length) by
+            simp only [TypeUse.subst, unrolling_rec, show z.toNat - C.TYPES.length < sts.length by omega, ite_true]]
+          exact ih _ lz _ (by rw [show z.toNat = C.TYPES.length + (z.toNat - C.TYPES.length) by omega]; exact g.at_new (by omega))
+      generalize C.TYPES.length + k = x at ih before
+      cases x with
+      | zero => intro f tus ct u; exact List.eq_nil_iff_forall_not_mem.mpr fun tu m => by obtain ⟨y, l, _⟩ := before f tus ct u tu m; omega
+      | succ x => intro f tus ct u tu m; obtain ⟨y, l, h⟩ := before f tus ct u tu m; exact h.mono (by omega)
+
+/-- So matching can be asked about the types of a group as soon as each is like its supertype. -/
+theorem Group.comparable (g : Group (IsLike E) C D E sts cs) : Comparable E := ⟨g.chained_all, ⟨fun i f tus ct e => by simp [g.alone'] at e, fun i f tus ct e => by simp [g.alone'] at e⟩⟩
+
+theorem Group.fit (g : Group (IsLike E) C D E sts cs) (y : Nat) (d : DefType) (e : E.TYPES[y]? = some d) : Fit E d.toHeapType := by
+  have size : y ≤ longest := by
+    have small := g.closures.small
+    rw [g.closures.each, List.length_map] at small
+    exact Nat.le_of_lt (Nat.lt_of_lt_of_le (List.getElem?_eq_some_iff.mp e).1 small)
+  have apart : ∀ i, d.toHeapType ≠ .REC i := fun i h => by cases d; cases h
+  exact ⟨.inr (g.chained_all.types y d e), apart, y, size, g.short y d e⟩
+
+/-- What the unrolled definition of a type names: abstract types, and types of the context by their indices or as themselves. -/
+theorem unrolled_names {E : Context} (own : AsInAModule E) {z : Nat} {d : DefType} (e : E.TYPES[z]? = some d) {f : Option Final} {us : List TypeUse} {ct : CompType} (un : Spec.unrolldt d = some (.SUB f us ct)) {P : HeapType → Prop}
+    (abs : ∀ ht, isAbstract ht = true → P ht) (index : ∀ (y : TypeIdx) d, E.TYPES[y.toNat]? = some d → P (.IDX y)) (itself : ∀ (y : Nat) d, E.TYPES[y]? = some d → P d.toHeapType) : ct.Every P := by
+  obtain ⟨x, sts, i, rfl, here, l, group, names⟩ := own z d e
+  rw [unrolldt_map] at un
+  obtain ⟨⟨f₀, us₀, ct₀⟩, get, e₀⟩ := Option.map_eq_some_iff.mp un
+  simp only [SubType.subst, SubType.SUB.injEq] at e₀
+  obtain ⟨_, _, rfl⟩ := e₀
+  have bound := (List.getElem?_eq_some_iff.mp e).1
+  refine CompType.Every.of_subst ((names _ _ _ (List.mem_of_getElem? get)).2.imp fun ht r => ?_)
+  rcases r with a | ⟨y, rfl, ly⟩ | ⟨j, rfl, lj⟩
+  · rw [abstract_subst a]; exact abs ht a
+  · rw [show (HeapType.IDX y).subst (unrolling (.REC sts) sts.length) = .IDX y from congrArg TypeUse.toHeapType (unrolling_idx _ _ _)]
+    exact index y _ (List.getElem?_eq_getElem (by omega))
+  · rw [show (HeapType.REC j).subst (unrolling (.REC sts) sts.length) = .DEF (.REC sts) j by simp only [HeapType.subst, unrolling_rec, lj, ite_true, TypeUse.toHeapType]]
+    exact itself _ _ (group j lj)
+
 /-- The defined types that a group gives are valid beside the types before it. -/
-theorem Group.defined_ok (g : Group C D E sts cs) {C' : Context} (t : C'.TYPES = C.TYPES) (r : C'.RECS = []) {j : Nat} (l : j < sts.length) : Spec.Deftype_ok C' ⟨.REC (rolled C.TYPES.length sts), j⟩ := by
+theorem Group.defined_ok (g : Group (IsUnder E) C D E sts cs) {C' : Context} (t : C'.TYPES = C.TYPES) (r : C'.RECS = []) {j : Nat} (l : j < sts.length) : Spec.Deftype_ok C' ⟨.REC (rolled C.TYPES.length sts), j⟩ := by
   refine .mk (n := (rolled C.TYPES.length sts).length) rfl (group_of_all _ 0 fun k st e => ?_) rfl (by rw [rolled_length]; exact l)
   rw [Nat.zero_add]
   exact subtype_ok_congr (g.subtype_ok k st (by rw [g.recs]; exact e)) _ ⟨t.trans g.types.symm, by rw [g.recs]; simp [r]⟩
 
 /-- spec 016 FR9: the types with a checked group behind them are valid again. -/
-theorem Group.valid_all (g : Group C D E sts cs) : ValidTypes E where
+theorem Group.valid_all (g : Group (IsUnder E) C D E sts cs) : ValidTypes E where
   types := fun i d e => by
     by_cases l : i < C.TYPES.length
     · obtain ⟨C', m, le, t, r, ok⟩ := g.valid.types i d (g.at_old l ▸ e)
@@ -723,7 +864,7 @@ theorem Group.valid_all (g : Group C D E sts cs) : ValidTypes E where
   recs := ⟨E, ⟨rfl, rfl⟩, fun i st e => by simp [g.alone'] at e⟩
 
 /-- And they stand as those of a module do. -/
-theorem Group.own_all (g : Group C D E sts cs) : AsInAModule E := by
+theorem Group.own_all (g : Group R C D E sts cs) : AsInAModule E := by
   intro y d e
   by_cases l : y < C.TYPES.length
   · obtain ⟨x, own, i, rfl, here, li, each, names⟩ := g.own y d (g.at_old l ▸ e)
@@ -758,41 +899,37 @@ theorem typed_empty {C : Context} (t : C.TYPES = []) (r : C.RECS = []) : Typed C
 /-- What a heap type of a module can be as it is written: it is abstract, or an index. The other two are for the semantics alone (`typeuse/sem` of the source), and neither the binary format nor the text has them. -/
 def SyntaxOnly (ht : HeapType) : Prop := isAbstract ht = true ∨ ∃ y : TypeIdx, ht = .IDX y
 
-/-- spec 016 FR9: a group of types that is valid (`Spec.Type_ok`) goes behind typed ones, and all are typed again. -/
+/-- What the rules accept as a group is one, and has less than 2^32 types with those before it: an index has to be there behind the last one, too. -/
+theorem group_of_ok {C : Context} {cs : List DefType} (h : Typed C cs) {sts : List SubType} {dts : List DefType} (ok : Spec.Type_ok C (.TYPE (.REC sts)) dts)
+    (written : ∀ f tus ct, SubType.SUB f tus ct ∈ sts → ct.Every SyntaxOnly) :
+    dts = defined C.TYPES.length sts ∧ C.TYPES.length + sts.length < 2 ^ 32 ∧
+      ∀ E : Context, E.TYPES = C.TYPES ++ dts → E.RECS = [] → Group (IsUnder E) C { C with RECS := rolled C.TYPES.length sts } E sts cs := by
+  cases ok with
+  | @mk _ _ x at_ roll ok =>
+    have small : C.TYPES.length + sts.length < 2 ^ 32 := by rw [← at_]; exact group_ends ok
+    rw [rolldt_eq, at_, ite_eq_left (.inr (Nat.le_of_lt small))] at roll
+    obtain rfl : dts = defined C.TYPES.length sts := (Option.some.inj roll).symm
+    refine ⟨rfl, small, fun E t r => ⟨h.valid, h.own, h.closed, Nat.le_of_lt small, rfl, rfl, t, h.alone, r, fun j st e => ?_⟩⟩
+    obtain ⟨y, l, ok⟩ := group_types ok j st e
+    obtain ⟨f, xs, ct, rfl, c⟩ := checked ok
+    have c : Checked (IsUnder E) E (C.TYPES.length + j) xs ct := by
+      rw [l, at_] at c
+      have same : SameTypes E { C with TYPES := C.TYPES ++ defined C.TYPES.length sts } := ⟨t, by rw [r]; exact h.alone.symm⟩
+      exact ⟨c.one, comptype_ok_congr c.ok _ same, fun z m => have ⟨b, d, us, ct', td, un, s⟩ := c.supers z m; ⟨b, d, us, ct', by rw [same.1]; exact td, un, comptype_sub_congr s _ same⟩⟩
+    refine ⟨f, xs, ct, rfl, c, ((comptype_every c.ok).and (written _ _ _ (List.mem_of_getElem? e))).imp fun ht ⟨ok, w⟩ => ?_⟩
+    rcases w with w | ⟨y, rfl⟩
+    · exact .inl w
+    · refine .inr ⟨y, rfl, ?_⟩
+      have : Spec.Typeuse_ok E (.IDX y) := use_of_heap (tu := .IDX y) ok
+      cases this with
+      | typeidx e => have := (List.getElem?_eq_some_iff.mp e).1; rw [t] at this; simpa [defined] using this
+
+/-- spec 016 FR9: with a group that the rules accept behind them, the types of a module are such again. -/
 theorem typed_group {C : Context} {cs : List DefType} (h : Typed C cs) {sts : List SubType} {dts : List DefType} (ok : Spec.Type_ok C (.TYPE (.REC sts)) dts)
     (written : ∀ f tus ct, SubType.SUB f tus ct ∈ sts → ct.Every SyntaxOnly) :
     dts = defined C.TYPES.length sts ∧ C.TYPES.length + sts.length ≤ 2 ^ 32 ∧ ∀ E : Context, E.TYPES = C.TYPES ++ dts → E.RECS = [] → Typed E (closures' C.TYPES.length sts cs) := by
-  cases ok with
-  | @mk _ _ x at_ roll ok =>
-    rw [rolldt_eq] at roll
-    split at roll
-    · rename_i small
-      have e : dts = defined C.TYPES.length sts := by rw [← at_]; exact (Option.some.inj roll).symm
-      have small : C.TYPES.length + sts.length ≤ 2 ^ 32 := by
-        rcases small with rfl | l
-        · have := h.closed.small
-          have len : cs.length = C.TYPES.length := by rw [h.closed.each]; simp
-          simp; omega
-        · omega
-      refine ⟨e, small, fun E t r => ?_⟩
-      subst e
-      let D : Context := { C with RECS := rolled C.TYPES.length sts }
-      have g : Group C D E sts cs := ⟨h.valid, h.own, h.closed, small, rfl, rfl, t, h.alone, r, fun j st e => by
-        obtain ⟨y, l, ok⟩ := group_types ok j st e
-        obtain ⟨f, xs, ct, rfl, c⟩ := checked ok
-        have c : Checked E (C.TYPES.length + j) xs ct := by
-          rw [l, at_] at c
-          have same : SameTypes E { C with TYPES := C.TYPES ++ defined C.TYPES.length sts } := ⟨t, by rw [r]; exact h.alone.symm⟩
-          exact ⟨c.one, comptype_ok_congr c.ok _ same, fun z m => have ⟨b, d, us, ct', td, un, s⟩ := c.supers z m; ⟨b, d, us, ct', by rw [same.1]; exact td, un, comptype_sub_congr s _ same⟩⟩
-        refine ⟨f, xs, ct, rfl, c, ((comptype_every c.ok).and (written _ _ _ (List.mem_of_getElem? e))).imp fun ht ⟨ok, w⟩ => ?_⟩
-        rcases w with w | ⟨y, rfl⟩
-        · exact .inl w
-        · refine .inr ⟨y, rfl, ?_⟩
-          have : Spec.Typeuse_ok E (.IDX y) := use_of_heap (tu := .IDX y) ok
-          cases this with
-          | typeidx e => have := (List.getElem?_eq_some_iff.mp e).1; rw [t] at this; simpa [defined] using this⟩
-      exact ⟨g.valid_all, g.own_all, g.closures, r⟩
-    · cases roll
+  obtain ⟨e, small, group⟩ := group_of_ok h ok written
+  exact ⟨e, Nat.le_of_lt small, fun E t r => have g := group E t r; ⟨g.valid_all, g.own_all, g.closures, r⟩⟩
 
 /-! ## What runs makes the same closures -/
 

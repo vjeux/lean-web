@@ -55,7 +55,7 @@ theorem plain_call_ref (s : Stands C cs K) {x : TypeIdx} {ts' us' : List ValType
     exact ⟨_, (functype_ok s).mpr ⟨d, ts, us, here, p, rfl, rfl⟩, _, (refTo_ok s).mpr ⟨⟨d, here⟩, rfl⟩, by rw [pure_ok]; simp⟩
 
 theorem ref_sub_iff (r : Ready C cs) {n n' : Option Null} {a b : HeapType} (ha : GoodHeap C a) (hb : GoodHeap C b) :
-    matchesRef (.REF n (a.subst (closing cs))) (.REF n' (b.subst (closing cs))) = true ↔ Spec.Reftype_sub C (.REF n a) (.REF n' b) := ref_iff r.valid r.closed ha.2 hb.2
+    matchesRef (.REF n (a.subst (closing cs))) (.REF n' (b.subst (closing cs))) = true ↔ Spec.Reftype_sub C (.REF n a) (.REF n' b) := ref_iff r.valid.comparable r.closed ha.2 hb.2
 
 theorem plain_call_indirect (s : Stands C cs K) {x : TableIdx} {y : TypeIdx} {ts' us' : List ValType} : plain K (.CALL_INDIRECT x (.IDX y)) = .ok (ts', us') ↔
     ∃ at_ lim rt d ts us, C.TABLES[x.toNat]? = some ⟨at_, lim, rt⟩ ∧ Spec.Reftype_sub C rt (.REF (some .NULL) .FUNC) ∧ C.TYPES[y.toNat]? = some d ∧ Parts C cs d ts us ∧

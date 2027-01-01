@@ -420,7 +420,7 @@ theorem step_if (s : Stands C cs K) {bt : BlockType} {is is' : List Instr} (w : 
 theorem catching_ok (s : Stands C cs K) (c : Catch) : catching K c = .ok () ↔ Spec.Catch_ok C c := by
   have r := s.ready
   have all {ts us : List ValType} (gt : ∀ t ∈ ts, Good C t) (gu : ∀ t ∈ us, Good C t) : matchesAll (ts.map (close cs)) (us.map (close cs)) = true ↔ Spec.Resulttype_sub C ts us := by
-    have := all_iff r.valid r.closed (fun t m => (gt t m).fit) fun t m => (gu t m).fit
+    have := all_iff r.valid.comparable r.closed (fun t m => (gt t m).fit) fun t m => (gu t m).fit
     rwa [valuesSubst_eq, valuesSubst_eq] at this
   have exn : ∀ t ∈ [ValType.REF none .EXN], Good C t := good_one (good_abs rfl)
   -- the types that a clause gives, and its label

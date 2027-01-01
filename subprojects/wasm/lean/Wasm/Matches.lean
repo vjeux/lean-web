@@ -44,6 +44,19 @@ structure Fit (C : Context) (a : HeapType) : Prop where
   apart : ∀ i, a ≠ .REC i
   short : ∃ n ≤ longest, EndsWithin C n a
 
+/-- A chain is the same one in a context that has more. -/
+theorem EndsWithin.more {C' : Context} (e : Extends C' C) {n : Nat} : ∀ {a : HeapType}, Known C a → EndsWithin C n a → EndsWithin C' n a := by
+  have same {a : HeapType} (h : Known C a) : Spec.unrollht_ C' a = Spec.unrollht_ C a := by
+    rcases h with a' | ⟨un, _⟩
+    · cases a <;> first | rfl | cases a'
+    · rw [un, e _ _ un]
+  induction n with
+  | zero => intro a h w f tus ct u; exact w f tus ct (same h ▸ u)
+  | succ n ih =>
+    intro a h w f tus ct u tu m
+    rw [same h] at u
+    exact ih (.inr (by obtain ⟨un, _, supers, _⟩ := known_chained h u; cases un.symm.trans u; exact supers tu m)) (w f tus ct u tu m)
+
 theorem closed_def {cs : List DefType} (k : Closures C cs) {a : HeapType} (c : Chained C a) (n : ∀ i, a ≠ .REC i) : ∃ d : DefType, closeAt cs a = d.toHeapType := by
   obtain ⟨un, _⟩ := c
   cases a with
@@ -187,16 +200,23 @@ theorem matchesHeap_iff {cs : List DefType} (k : Closures C cs) {a b : HeapType}
       | down _ h => subst h; exact (no_shape_bottom sa).elim
       | reaches _ _ r => exact r
 
-theorem heap_iff (v : ValidTypes C) {cs : List DefType} (k : Closures C cs) {a b : HeapType} (ha : Fit C a) (hb : Fit C b) :
+/-- What matching asks of a context: chains of supertypes that end, of one shape each. Valid types are so; a group that is being checked has to be so before it is known to be valid. -/
+structure Comparable (C : Context) : Prop where
+  chained : ChainedContext C
+  recs : GoodRecs C
+
+theorem ValidTypes.comparable (v : ValidTypes C) : Comparable C := ⟨chainedContext v, goodRecs v⟩
+
+theorem heap_iff (v : Comparable C) {cs : List DefType} (k : Closures C cs) {a b : HeapType} (ha : Fit C a) (hb : Fit C b) :
     matchesHeap (a.subst (closing cs)) (b.subst (closing cs)) = true ↔ Spec.Heaptype_sub C a b :=
   (matchesHeap_iff k ha hb).trans
-    ⟨fun h => sub_of_below (chainedContext v) (goodRecs v) h ha.known hb.known, fun h => below_of_sub h _ (chainedContext v) ha.known hb.known⟩
+    ⟨fun h => sub_of_below v.chained v.recs h ha.known hb.known, fun h => below_of_sub h _ v.chained ha.known hb.known⟩
 
 /-! ## Types made of heap types -/
 
 theorem numtype_sub_iff (a b : NumType) : Spec.Numtype_sub C a b ↔ a = b := ⟨fun h => by cases h; rfl, fun h => h ▸ .mk⟩
 
-theorem ref_iff (v : ValidTypes C) {cs : List DefType} (k : Closures C cs) {n n' : Option Null} {a b : HeapType} (ha : Fit C a) (hb : Fit C b) :
+theorem ref_iff (v : Comparable C) {cs : List DefType} (k : Closures C cs) {n n' : Option Null} {a b : HeapType} (ha : Fit C a) (hb : Fit C b) :
     matchesRef (.REF n (a.subst (closing cs))) (.REF n' (b.subst (closing cs))) = true ↔ Spec.Reftype_sub C (.REF n a) (.REF n' b) := by
   simp only [matchesRef, Bool.and_eq_true, heap_iff v k ha hb]
   constructor
@@ -228,7 +248,7 @@ def FitComp (C : Context) : CompType → Prop
   | .ARRAY ft => FitField C ft
   | .FUNC ts us => (∀ t ∈ ts, FitVal C t) ∧ ∀ t ∈ us, FitVal C t
 
-theorem val_iff (v : ValidTypes C) {cs : List DefType} (k : Closures C cs) {a b : ValType} (ha : FitVal C a) (hb : FitVal C b) :
+theorem val_iff (v : Comparable C) {cs : List DefType} (k : Closures C cs) {a b : ValType} (ha : FitVal C a) (hb : FitVal C b) :
     matchesVal (a.subst (closing cs)) (b.subst (closing cs)) = true ↔ Spec.Valtype_sub C a b := by
   -- the rules give three kinds of pairs, and `BOT` below everything
   have refs {n ht t} (h : Spec.Valtype_sub C (.REF n ht) t) : ∃ n' ht', t = .REF n' ht' ∧ Spec.Reftype_sub C (.REF n ht) (.REF n' ht') := by
@@ -277,13 +297,13 @@ theorem zip_all_iff {α : Type} {f : α → α} {q : α × α → Bool} {R : α 
       · exact r a' b' m
     · exact fun h => ⟨h a b (.inl ⟨rfl, rfl⟩), fun a' b' m => h a' b' (.inr m)⟩
 
-theorem all_iff (v : ValidTypes C) {cs : List DefType} (k : Closures C cs) {as bs : List ValType} (ha : ∀ t ∈ as, FitVal C t) (hb : ∀ t ∈ bs, FitVal C t) :
+theorem all_iff (v : Comparable C) {cs : List DefType} (k : Closures C cs) {as bs : List ValType} (ha : ∀ t ∈ as, FitVal C t) (hb : ∀ t ∈ bs, FitVal C t) :
     matchesAll (valuesSubst as (closing cs)) (valuesSubst bs (closing cs)) = true ↔ Spec.Resulttype_sub C as bs := by
   have zip := zip_all_iff (f := fun t : ValType => t.subst (closing cs)) (q := fun (a, b) => matchesVal a b) as bs fun a m b m' => val_iff v k (ha a m) (hb b m')
   simp only [matchesAll, valuesSubst_eq, Bool.and_eq_true, beq_iff_eq, List.length_map, zip]
   exact ⟨fun ⟨l, h⟩ => .mk l h, fun h => by cases h with | mk l h => exact ⟨l, h⟩⟩
 
-theorem storage_iff (v : ValidTypes C) {cs : List DefType} (k : Closures C cs) {a b : StorageType} (ha : FitStorage C a) (hb : FitStorage C b) :
+theorem storage_iff (v : Comparable C) {cs : List DefType} (k : Closures C cs) {a b : StorageType} (ha : FitStorage C a) (hb : FitStorage C b) :
     matchesStorage (a.subst (closing cs)) (b.subst (closing cs)) = true ↔ Spec.Storagetype_sub C a b := by
   -- a packed type is related to itself alone, and the others are value types
   have value (t : StorageType) (h : FitStorage C t) : (∃ u : ValType, t = u.toStorageType ∧ FitVal C u) ∨ t = .I8 ∨ t = .I16 := by
@@ -324,7 +344,7 @@ theorem storage_iff (v : ValidTypes C) {cs : List DefType} (k : Closures C cs) {
   · exact Iff.trans (by simp [StorageType.subst, matchesStorage, PackType.toStorageType]) (packed .I16 _).1.symm
   · exact ⟨fun _ => .pack (packtype_1 := .I16) .mk, fun _ => rfl⟩
 
-theorem field_iff (v : ValidTypes C) {cs : List DefType} (k : Closures C cs) {a b : FieldType} (ha : FitField C a) (hb : FitField C b) :
+theorem field_iff (v : Comparable C) {cs : List DefType} (k : Closures C cs) {a b : FieldType} (ha : FitField C a) (hb : FitField C b) :
     matchesField (a.subst (closing cs)) (b.subst (closing cs)) = true ↔ Spec.Fieldtype_sub C a b := by
   obtain ⟨m, a⟩ := a
   obtain ⟨m', b⟩ := b
@@ -337,7 +357,7 @@ theorem field_iff (v : ValidTypes C) {cs : List DefType} (k : Closures C cs) {a 
   · exact ⟨fun ⟨h, h'⟩ => .var h h', fun h => by cases h with | var h h' => exact ⟨h, h'⟩⟩
 
 /-- spec 016 FR9: matching of composite types answers what the rules say, of closures. -/
-theorem comp_iff (v : ValidTypes C) {cs : List DefType} (k : Closures C cs) {a b : CompType} (ha : FitComp C a) (hb : FitComp C b) :
+theorem comp_iff (v : Comparable C) {cs : List DefType} (k : Closures C cs) {a b : CompType} (ha : FitComp C a) (hb : FitComp C b) :
     matchesComp (a.subst (closing cs)) (b.subst (closing cs)) = true ↔ Spec.Comptype_sub C a b := by
   cases a with
   | STRUCT as => cases b with
@@ -403,13 +423,13 @@ theorem limits_iff (a b : Limits) : matchesLimits a b = true ↔ Spec.Limits_sub
         · cases e
 
 /-- Two defined types by the rule for them alone: `Heaptype_sub` says no more of them. -/
-theorem def_iff (v : ValidTypes C) {cs : List DefType} (k : Closures C cs) {a b : DefType} (ha : Fit C a.toHeapType) (hb : Fit C b.toHeapType) :
+theorem def_iff (v : Comparable C) {cs : List DefType} (k : Closures C cs) {a b : DefType} (ha : Fit C a.toHeapType) (hb : Fit C b.toHeapType) :
     matchesDef (a.subst (closing cs)) (b.subst (closing cs)) = true ↔ Spec.Deftype_sub C a b := by
   have own : matchesDef (a.subst (closing cs)) (b.subst (closing cs)) = matchesHeap (a.toHeapType.subst (closing cs)) (b.toHeapType.subst (closing cs)) := by
     obtain ⟨⟩ := a; obtain ⟨⟩ := b; simp only [DefType.toHeapType, HeapType.subst, DefType.subst, matchesHeap]
   rw [own, heap_iff v k ha hb]
   refine ⟨fun h => ?_, .def_⟩
-  have below := below_of_sub h (keys k) (chainedContext v) ha.known hb.known
+  have below := below_of_sub h (keys k) (v.chained) ha.known hb.known
   have chained (d : DefType) (h : Known C d.toHeapType) : ∃ s, shape? C d.toHeapType = some s := by obtain ⟨un, _⟩ := known_def h; exact ⟨_, shape_of un⟩
   obtain ⟨s, sa⟩ := chained a ha.known
   obtain ⟨s', sb⟩ := chained b hb.known
@@ -425,7 +445,7 @@ theorem def_iff (v : ValidTypes C) {cs : List DefType} (k : Closures C cs) {a b 
       obtain ⟨un', _, sup, _, _⟩ := known_def ha.known
       cases un.symm.trans un'
       obtain ⟨j, get⟩ := List.getElem?_of_mem m
-      exact .super un get (sub_of_reaches_def (goodRecs v) r hb.known (.inr (sup _ m)))
+      exact .super un get (sub_of_reaches_def (v.recs) r hb.known (.inr (sup _ m)))
 
 /-- An external type that matching can be asked about: the types of functions and tags are defined types, as they are in a module type. -/
 def FitExtern (C : Context) : ExternType → Prop
@@ -437,7 +457,7 @@ def FitExtern (C : Context) : ExternType → Prop
 theorem as_deftype_subst (d : DefType) (σ : Subst) : Spec.as_deftype (d.toTypeUse.subst σ) = some (d.subst σ) := by obtain ⟨rt, i⟩ := d; rfl
 
 /-- spec 016 FR9: matching of external types answers what the rules say, of closures. -/
-theorem extern_iff (v : ValidTypes C) {cs : List DefType} (k : Closures C cs) {a b : ExternType} (ha : FitExtern C a) (hb : FitExtern C b) :
+theorem extern_iff (v : Comparable C) {cs : List DefType} (k : Closures C cs) {a b : ExternType} (ha : FitExtern C a) (hb : FitExtern C b) :
     matchesExtern (a.subst (closing cs)) (b.subst (closing cs)) = true ↔ Spec.Externtype_sub C a b := by
   have use {a b : DefType} (h : a.toTypeUse = b.toTypeUse) : a = b := by obtain ⟨⟩ := a; obtain ⟨⟩ := b; cases h; rfl
   cases a with
@@ -583,13 +603,13 @@ open Types
 closed exactly if the one is a subtype of the other there. -/
 theorem matches_spec {C : Context} (v : ValidTypes C) {cs : List DefType} (k : Closures C cs) {a b : ValType} (ha : FitVal C a) (hb : FitVal C b) :
     (∃ a' b', closeVal cs.toArray a = some a' ∧ closeVal cs.toArray b = some b' ∧ matchesVal a' b' = true) ↔ Spec.Valtype_sub C a b := by
-  rw [← val_iff v k ha hb, closeVal_eq k ha, closeVal_eq k hb]
+  rw [← val_iff v.comparable k ha hb, closeVal_eq k ha, closeVal_eq k hb]
   exact ⟨fun ⟨_, _, e, e', h⟩ => by cases e; cases e'; exact h, fun h => ⟨_, _, rfl, rfl, h⟩⟩
 
 /-- spec 016 FR9: the same of external types, by which imports are linked. -/
 theorem matches_extern_spec {C : Context} (v : ValidTypes C) {cs : List DefType} (k : Closures C cs) {a b : ExternType} (ha : FitExtern C a) (hb : FitExtern C b) :
     (∃ a' b', closeExtern cs.toArray a = some a' ∧ closeExtern cs.toArray b = some b' ∧ matchesExtern a' b' = true) ↔ Spec.Externtype_sub C a b := by
-  rw [← extern_iff v k ha hb, closeExtern_eq k ha, closeExtern_eq k hb]
+  rw [← extern_iff v.comparable k ha hb, closeExtern_eq k ha, closeExtern_eq k hb]
   exact ⟨fun ⟨_, _, e, e', h⟩ => by cases e; cases e'; exact h, fun h => ⟨_, _, rfl, rfl, h⟩⟩
 
 end Wasm

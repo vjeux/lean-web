@@ -30,23 +30,9 @@ theorem empty_extends (C : Wasm.Context) : Extends C Embed.empty := by
   | REC i => simp [Spec.unrollht_, Embed.empty] at e
   | _ => cases e
 
-/-- In the empty context only defined types have definitions, so that a chain there is the same one in every context. -/
-theorem ends_within (C : Wasm.Context) : {n : Nat} → {a : HeapType} → Known Embed.empty a → EndsWithin Embed.empty n a → EndsWithin C n a := by
-  have same {a : HeapType} (h : Known Embed.empty a) : Spec.unrollht_ C a = Spec.unrollht_ Embed.empty a := by
-    rcases h with a' | ⟨un, _⟩
-    · cases a <;> first | rfl | cases a'
-    · rw [un, empty_extends C _ _ un]
-  intro n
-  induction n with
-  | zero => intro a h e f tus ct u; exact e f tus ct (same h ▸ u)
-  | succ n ih =>
-    intro a h e f tus ct u tu m
-    rw [same h] at u
-    exact ih (.inr (by obtain ⟨un, _, supers, _⟩ := known_chained h u; cases un.symm.trans u; exact supers tu m)) (e f tus ct u tu m)
-
 theorem fit_here {a : HeapType} (h : Fit Embed.empty a) : Fit C a := by
   obtain ⟨known, apart, n, le, short⟩ := h
-  exact ⟨known.imp id fun c => c.mono (empty_extends C), apart, n, le, ends_within C known short⟩
+  exact ⟨known.imp id fun c => c.mono (empty_extends C), apart, n, le, short.more (empty_extends C) known⟩
 
 /-- A heap type that validation has: closed, valid in the context of the module, and one that matching can be asked about. -/
 structure Closed (C : Wasm.Context) (cs : List DefType) (a : HeapType) : Prop where
@@ -94,17 +80,17 @@ theorem ClosedVal.fit {t : ValType} (h : ClosedVal C cs t) : FitVal C t := by
 
 /-- Matching as it runs, of two closed types. -/
 theorem matches_iff (r : Ready C cs) {a b : ValType} (ha : ClosedVal C cs a) (hb : ClosedVal C cs b) : matchesVal a b = true ↔ Spec.Valtype_sub C a b := by
-  have := val_iff r.valid r.closed ha.fit hb.fit
+  have := val_iff r.valid.comparable r.closed ha.fit hb.fit
   rwa [ha.stays, hb.stays] at this
 
 theorem matchesAll_iff (r : Ready C cs) {as bs : List ValType} (ha : ∀ t ∈ as, ClosedVal C cs t) (hb : ∀ t ∈ bs, ClosedVal C cs t) : matchesAll as bs = true ↔ Spec.Resulttype_sub C as bs := by
-  have := all_iff r.valid r.closed (fun t m => (ha t m).fit) fun t m => (hb t m).fit
+  have := all_iff r.valid.comparable r.closed (fun t m => (ha t m).fit) fun t m => (hb t m).fit
   have same {ts : List ValType} (h : ∀ t ∈ ts, ClosedVal C cs t) : valuesSubst ts (closing cs) = ts := by
     rw [valuesSubst_each (fun t => t) ts fun t m => (h t m).stays, List.map_id']
   rwa [same ha, same hb] at this
 
 theorem matchesRef_iff (r : Ready C cs) {n n' : Option Null} {a b : HeapType} (ha : Closed C cs a) (hb : Closed C cs b) : matchesRef (.REF n a) (.REF n' b) = true ↔ Spec.Reftype_sub C (.REF n a) (.REF n' b) := by
-  have := ref_iff r.valid r.closed (n := n) (n' := n') ha.fit hb.fit
+  have := ref_iff r.valid.comparable r.closed (n := n) (n' := n') ha.fit hb.fit
   rwa [ha.stays, hb.stays] at this
 
 /-- Subtypes of subtypes: the type between has to be valid. -/

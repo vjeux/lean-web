@@ -109,12 +109,12 @@ open Types
 
 /-- spec 016 FR9, FR15: `match_valtype` as it runs answers what the document says of it, for closed types. -/
 theorem match_valtype_iff {a b : ValType} (ha : FitVal Embed.empty a) (hb : FitVal Embed.empty b) : match_valtype a b = true ↔ Embed.match_valtype a b := by
-  have := val_iff valid_empty closures_empty ha hb
+  have := val_iff valid_empty.comparable closures_empty ha hb
   rwa [closing_nil, ValType.subst_id, ValType.subst_id] at this
 
 /-- spec 016 FR9, FR15: `match_externtype` as it runs answers what the document says of it, for closed types. -/
 theorem match_externtype_iff {a b : ExternType} (ha : FitExtern Embed.empty a) (hb : FitExtern Embed.empty b) : match_externtype a b = true ↔ Embed.match_externtype a b := by
-  have := extern_iff valid_empty closures_empty ha hb
+  have := extern_iff valid_empty.comparable closures_empty ha hb
   rwa [closing_nil, Types.ExternType.subst_id, Types.ExternType.subst_id] at this
 
 end Embedding

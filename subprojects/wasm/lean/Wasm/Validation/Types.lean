@@ -190,13 +190,9 @@ where
     | .REF _ ht => some ht
     | _ => none
 
-/-- `Type_ok`: the context with the types of a recursive type. -/
-def addTypes (C : Context) (rt : RecType) : V Context := do
-  let .REC sts := rt
-  let first := C.types.size
-  let size := first + sts.length
-  -- Every index that a group names is one before its end.
-  sts.zipIdx.forM fun (.SUB _ supers ct, i) => do
+/-- What a type of a group names is there: every index is one before the group's end. And it has one supertype at most, which stands before it. -/
+def names (first size i : Nat) : SubType → V Unit
+  | .SUB _ supers ct => do
     (heapsOf ct).forM fun
       | .IDX x => if x.toNat < size then pure () else throw (.unknown "type" x.toNat)
       | _ => pure ()
@@ -204,18 +200,30 @@ def addTypes (C : Context) (rt : RecType) : V Context := do
     supers.forM fun
       | .IDX x => if size ≤ x.toNat then throw (.unknown "type" x.toNat) else if x.toNat < first + i then pure () else throw (.forward x.toNat)
       | _ => pure ()
+
+/-- The type `y` is one of its supertype, which is not final. -/
+def below (types : Array DefType) (shapes : Array CompType) (y : Nat) : SubType → V Unit
+  | .SUB _ supers _ => supers.forM fun
+    | .IDX x => match types[x.toNat]?.bind Spec.unrolldt, shapes[y]?, shapes[x.toNat]? with
+      | some (.SUB none _ _), some a, some b => if matchesComp a b then pure () else throw (.subtype y)
+      | _, _, _ => throw (.subtype y)
+    | _ => pure ()
+
+/-- `Type_ok`: the context with the types of a recursive type. -/
+def addTypes (C : Context) (rt : RecType) : V Context := do
+  let .REC sts := rt
+  let first := C.types.size
+  let size := first + sts.length
+  -- An index has 32 bits, and the rule for a group has one behind its last type, too.
+  if 2 ^ 32 ≤ size then throw (.unknown "type" size)
+  sts.zipIdx.forM fun (st, i) => names first size i st
   match addType C.types rt with
   | none => throw (.unknown "type" size)
   | some types => match (types.extract first types.size).mapM expand with
     | none => throw (.unknown "type" size)
     | some shapes =>
       let shapes := C.shapes ++ shapes
-      -- A type is one of its supertype, which is not final.
-      sts.zipIdx.forM fun (.SUB _ supers _, i) => supers.forM fun
-        | .IDX x => match types[x.toNat]?.bind Spec.unrolldt, shapes[first + i]?, shapes[x.toNat]? with
-          | some (.SUB none _ _), some a, some b => if matchesComp a b then pure () else throw (.subtype (first + i))
-          | _, _, _ => throw (.subtype (first + i))
-        | _ => pure ()
+      sts.zipIdx.forM fun (st, i) => below types shapes (first + i) st
       pure { C with types := types, shapes := shapes }
 
 /-! ## External types -/

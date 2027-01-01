@@ -68,7 +68,7 @@ theorem tail_ok (s : Stands C cs K) {us : List ValType} (g : ∀ t ∈ us, Good 
   | some rs' =>
     obtain ⟨rs, here, gr, rfl⟩ := (results_ok s).mp e
     have m : matchesAll (us.map (close cs)) (rs.map (close cs)) = true ↔ Spec.Resulttype_sub C us rs := by
-      have := all_iff s.ready.valid s.ready.closed (fun t m => (g t m).fit) fun t m => (gr t m).fit
+      have := all_iff s.ready.valid.comparable s.ready.closed (fun t m => (g t m).fit) fun t m => (gr t m).fit
       rwa [valuesSubst_eq, valuesSubst_eq] at this
     show (if matchesAll (us.map (close cs)) (rs.map (close cs)) = true then pure () else throw _) = _ ↔ _
     rw [if_ok, m]

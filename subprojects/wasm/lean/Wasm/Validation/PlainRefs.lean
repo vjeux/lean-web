@@ -461,7 +461,7 @@ theorem storage_elem {rt rt' : RefType} (h : Spec.Reftype_sub C rt rt') : Spec.S
 
 theorem elem_matches (s : Stands C cs K) {rt : RefType} {zt : StorageType} (g : GoodHeap C rt.heaptype) (g' : zt.Every (GoodHeap C)) :
     matchesStorage (RefType.REF rt.null? (rt.heaptype.subst (closing cs))).toStorageType (zt.subst (closing cs)) = true ↔ Spec.Storagetype_sub C rt.toStorageType zt := by
-  rw [← toStorage_subst]; exact storage_iff s.ready.valid s.ready.closed (good_storage_ref g).1 (fit_storage g')
+  rw [← toStorage_subst]; exact storage_iff s.ready.valid.comparable s.ready.closed (good_storage_ref g).1 (fit_storage g')
 
 theorem plain_array_new_elem (s : Stands C cs K) (x : TypeIdx) (y : ElemIdx) : Plain C cs K (.ARRAY_NEW_ELEM x y) := by
   intro ts' us'
@@ -610,7 +610,7 @@ theorem plain_array_copy (s : Stands C cs K) (x y : TypeIdx) : Plain C cs K (.AR
         obtain ⟨_, rfl⟩ := (refTo_ok s).mp e'
         obtain ⟨_, rfl⟩ := (refTo_ok s).mp e''
         cases pure_ok.mp p
-        exact ⟨_, _, .array_copy t ex t' ex' ((storage_iff s.ready.valid s.ready.closed (fit_storage g'.1) (fit_storage g.1)).mp a),
+        exact ⟨_, _, .array_copy t ex t' ex' ((storage_iff s.ready.valid.comparable s.ready.closed (fit_storage g'.1) (fit_storage g.1)).mp a),
           good_cons (good_index s.ready t) (good_cons trivial (good_cons (good_index s.ready t') (good_two trivial trivial))), good_none, rfl, rfl⟩
       · rw [throw_ok] at p; cases p
   · rintro ⟨_, _, o, _, _, rfl, rfl⟩
@@ -620,7 +620,7 @@ theorem plain_array_copy (s : Stands C cs K) (x y : TypeIdx) : Plain C cs K (.AR
       have g' := array_of s t' e'
       refine ⟨_, (arraytype_ok s).mpr ⟨_, _, t, e, g, rfl⟩, _, (arraytype_ok s).mpr ⟨_, _, t', e', g', rfl⟩, ?_⟩
       simp only [closeField, FieldType.subst]
-      rw [ite_eq_left ((storage_iff s.ready.valid s.ready.closed (fit_storage g'.1) (fit_storage g.1)).mpr sub)]
+      rw [ite_eq_left ((storage_iff s.ready.valid.comparable s.ready.closed (fit_storage g'.1) (fit_storage g.1)).mpr sub)]
       simp only [do_ok]
       exact ⟨_, (refTo_ok s).mpr ⟨⟨_, t⟩, rfl⟩, _, (refTo_ok s).mpr ⟨⟨_, t'⟩, rfl⟩, rfl⟩
 
