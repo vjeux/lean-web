@@ -1,5 +1,6 @@
 import Pdf.Adobe.Collections
 import Pdf.Adobe.Names
+import Pdf.Compatibility
 import Pdf.Graphics.Picture
 import Pdf.Graphics.Program
 import Pdf.Graphics.Screen
@@ -14,7 +15,8 @@ on it is transparent (annex Q), and its pixels on an sRGB screen. `"resolution"`
 file, `"occasion"` is `view`, `print` or `export`, and `"middles"` asks for shapes that paint only the pixels whose middle they have, and
 not each one that they touch (10.7.4). A page is shown without its annotations for `"bare"`, and `"textOnly"` leaves out the pixels, for
 which no program of a font is needed.
-`"indexes"` asks for several pages at once.
+`"indexes"` asks for several pages at once, and `"told"` says beside them which of their errors a user is told: all but those for what is not known here, of which
+only the first one is (I.2). `"intents"` shows a page as on the device of its output intent (14.11.5).
 -/
 
 namespace Pdf.Run
@@ -114,11 +116,14 @@ def answerFor (file : File) (index : Nat) (request : Json) (occasion : OptionalC
 def answer (request : Json) : Except String (IO Json) := do
   let file ← fileOf request
   let occasion ← occasionOf (request.field? "occasion")
-  let reading ← readingOf request
+  let reading := { (← readingOf request) with followsIntents := has request "intents" }
   let one (index : Nat) (file : File) : Json := orStop id (answerFor file index request occasion reading)
   return do match ← file, request.field? "indexes", request.field? "index" with
     | .error stop, _, _ => return ofStop stop
-    | .ok file, some (.arr indexes), _ => return .obj [("pages", .arr ((indexes.filterMap Json.nat?).map (one · file)))]
+    | .ok file, some (.arr indexes), _ =>
+      let all := (indexes.filterMap Json.nat?).map fun index => answerFor file index request occasion reading
+      let told := all.foldl (init := ({} : Told)) fun told own => match own with | .ok _ => told | .error stop => told.after stop
+      return .obj [("pages", .arr (all.map (orStop id))), ("told", .arr (told.errors.map ofStop))]
     | .ok file, _, some (.num index) => return one index.toNat file
     | .ok file, _, _ => return one 0 file
 

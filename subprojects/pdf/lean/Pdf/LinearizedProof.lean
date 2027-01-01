@@ -339,7 +339,7 @@ def sharedOf (hints : Hints) (index : Nat) : List Group :=
 def wanted (hints : Hints) (index : Nat) : List (Nat × Nat) :=
   let parameters := hints.parameters
   let place := placeOf parameters index
-  let entries (number count : Nat) : Nat × Nat := (parameters.mainTable + 1 + 20 * number, 20 * count)
+  let entries := parameters.entries
   (pagePlaces parameters hints.pages)[place]?.toList
     ++ (match (firstObjects hints.pages parameters.firstPage)[place]?, hints.pages.pages[place]? with
       | some number, some page => [entries number page.objects]

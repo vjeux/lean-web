@@ -123,6 +123,9 @@ structure Reading where
   pairing : Pairing := .nested
   /-- Who shows it, for all else that the viewers of browsers do in ways of their own (spec 070 FR17). -/
   profile : Profile := .standard
+  /-- The page is shown as on the device of its output intent, whoever shows it: a program can choose to (14.11.5, 0xbb3bc879; 11.4.7, 0xfbf624a5; P,
+  0x7709416f), and no viewer of a browser does. -/
+  followsIntents : Bool := false
   hasImages : Bool := true
   limits : Limits := {}
 
@@ -187,6 +190,17 @@ structure Sheet where
   width : Nat
   height : Nat
 
+/-- The space of the device that the output intents describe (14.11.5): that of the first one with a profile, of the page itself or else of the document
+(0xbb3bc879). The space is the profile's (table 401, 0x5c81e1e1), so colors can be mixed in it. -/
+def intendedSpace? (page : Page) (file : File) (limits : Limits) : Except Stop (Option ColorSpace) := do
+  let place := file.place
+  let profiles (entries : Dictionary) : List Object := match (place.find? entries "OutputIntents").map place.follow with
+    | some (.array items) => items.filterMap fun item => place.find? (place.follow item).entries "DestOutputProfile"
+    | _ => []
+  match profiles page.entries ++ profiles file.catalog with
+  | [] => return none
+  | profile :: _ => (ColorSpace.read place [] (.array [.name "ICCBased", profile]) limits).map some
+
 /-- A page as a sheet. With `asPixels` it is asked for its pixels as the text turns shapes into them (`Target.asPixels`). `more` are marks on
 its content, such as those of its annotations, for what the content has left of the budget. -/
 def sheet (page : Page) (file : File) (reading : Reading) (device : Device) (pixelsPerPoint : Rat) (asPixels : Bool := false)
@@ -197,9 +211,13 @@ def sheet (page : Page) (file : File) (reading : Reading) (device : Device) (pix
   let (machine, context, marks, left) ← page.marks file reading matrix clip
   let (others, left) ← more matrix clip machine context left
   let group ← Machine.groupOf context context.resources (page.get file Gen.Page.Group)
+  -- A group that says no space has that of the device, or of the one that an output intent describes (P, 0x7709416f).
+  let space ← match group.bind (·.2.2) with
+    | some own => pure (some own)
+    | none => if reading.followsIntents then page.intendedSpace? file reading.limits else pure none
   return {
     layers := (← Layer.ofMarks context reading.limits.depth left (marks ++ others)).1, isKnockout := (group.map (·.2.1)).getD false
-    space := group.bind (·.2.2)
+    space
     target := { device, place := context.place, limits := reading.limits, asPixels }, width := width.ceil.toNat, height := height.ceil.toNat }
 
 /-- The color of a point of the device, or of the pixel that has it. -/
@@ -319,7 +337,7 @@ def Sheet.workAt (sheet : Sheet) (ownTransfer : List Tone) (ownScreen : Halftone
   let name := device.components.getD component ""
   let functionOf (tones : List Tone) (halftone : Halftone) (isGray : Bool) : Tone := match halftone.forInk name with
     | .one _ (some transfer) => transfer
-    | _ => if isGray && device.space.size = 4 then transferFor tones 1 0 else transferFor tones device.space.size component
+    | _ => if isGray && device.space.size = 4 && component < 4 then transferFor tones 1 0 else transferFor tones device.space.size component
   match ← sheet.workerAt? approach p component with
   | some one =>
     let halftone ← match one.look.halftone with

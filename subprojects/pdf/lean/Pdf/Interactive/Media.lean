@@ -204,9 +204,10 @@ def meetsCriteria (place : Place) (system : System) (rendition : Dictionary) : B
       match versions with
       | [] => true
       | first :: rest => !(compare system.version first).isLT && rest.all fun last => !(compare system.version last).isGT
+    -- The same tag, or only a language here that one of them begins with (0x50770ae4): `en` fits `en-US`, and `en-US` doesn't fit `en`.
     | "L", _ => list.isEmpty || list.any fun item =>
-      let wanted := (textOf? (some (place.follow item))).getD ""
-      wanted == system.language || !wanted.toList.contains '-' && (system.language.splitOn "-").head? == some wanted
+      let (wanted, own) := (((textOf? (some (place.follow item))).getD "").toLower, system.language.toLower)
+      wanted == own || !own.contains '-' && OptionalContent.primaryOf wanted == own
     | _, _ => !isRequired
   required.all (is true) && (wished.filter fun (key, _) => (required.lookup key).isNone).all (is false)
 
@@ -246,22 +247,25 @@ def _root_.Pdf.File.renditions (file : File) : Except Fault (List (String × Obj
 
 /-! ## Clips (13.2.4) -/
 
-/-- A place in something that plays (13.2.6.2: 0x1bd61a60, 0x5a12f873; tables 296 to 300: 0x771b58a5, 0x450410b9, 0x3493a117, 0x85ab38ad,
-0x16662d8d, 0x9b32e836, 0xce771a65; 13.2.6.3, 0xae17e207). -/
+/-- How long a timespan is, in seconds (13.2.6.3, 0xae17e207; table 300: 0x85ab38ad, 0x16662d8d, 0x9b32e836, 0xce771a65): nothing for one of a type that nobody
+knows, and for one below 0, so that what has to have it can't be played (0x01280c7f). -/
+def seconds? (place : Place) (span : Dictionary) : Option Rat := do
+  guard (nameIn (Gen.Timespan.get place span Gen.Timespan.S) == "S")
+  let time ← (Gen.Timespan.get place span Gen.Timespan.V).bind Object.number?
+  if 0 ≤ time then some time else none
+
+/-- A place in something that plays (13.2.6.2: 0x1bd61a60, 0x5a12f873; tables 296 to 299: 0x771b58a5, 0x450410b9, 0x3493a117). -/
 inductive Offset where
   | seconds (time : Rat)
   | frame (frame : Nat)
   | marker (name : String)
 deriving Repr, DecidableEq
 
+/-- An offset, or nothing for one of a type that nobody knows and for one with a timespan that is none (tables 296 and 297: 0x01280c7f, 0xd4ba1ca4). -/
 def Offset.read? (place : Place) (object : Option Object) : Option Offset := do
   let entries := (place.follow (← object)).entries
   match nameIn (Gen.MediaOffset.get place entries Gen.MediaOffset.S) with
-  | "T" => do
-    let span := (← Gen.MediaOffsetTime.get place entries Gen.MediaOffsetTime.T).entries
-    guard (nameIn (Gen.Timespan.get place span Gen.Timespan.S) == "S")
-    let time ← (Gen.Timespan.get place span Gen.Timespan.V).bind Object.number?
-    if 0 ≤ time then some (.seconds time) else none
+  | "T" => return .seconds (← seconds? place (← Gen.MediaOffsetTime.get place entries Gen.MediaOffsetTime.T).entries)
   | "F" => match Gen.MediaOffsetFrame.get place entries Gen.MediaOffsetFrame.F with
     | some (.integer n) => if 0 ≤ n then some (.frame n.toNat) else none
     | _ => none
@@ -308,7 +312,7 @@ def clipRow (place : Place) (object : Object) : Except Fault (List Object) :=
   place.chain (fun entries => if nameIn (Gen.MediaClip.get place entries Gen.MediaClip.S) == "MCS" then some "D" else none) (some object)
 
 /-- The clip that an object leads to, by the sections before it, the innermost first (13.2.4.3, 0xc487eeed, 0x2266be32). What `MH` has in
-one of them is as strict for all that are nearer to the data. -/
+one of them is as strict for all that are nearer to the data, and a beginning or an end there that nobody knows can't be played (13.2.2, 0x084418ad). -/
 def clip? (place : Place) (object : Object) : Except Fault (Option Clip) := do
   return go false false [] ((← clipRow place object).map fun one => (place.follow one).entries)
 where
@@ -321,7 +325,7 @@ where
         let one (key : String) (strict : Bool) : Option (Offset × Bool) := (all.find? (·.key == key)).bind fun choice =>
           (Offset.read? place (some choice.value)).map (·, choice.isRequired || strict)
         let (start, stop) := (one "B" strictStart, one "E" strictStop)
-        if isViable ["B", "E"] (fun _ => true) all then
+        if isViable ["B", "E"] (fun choice => (Offset.read? place (some choice.value)).isSome) all then
           go (strictStart || start.any (·.2)) (strictStop || stop.any (·.2)) ((start, stop) :: sections) rest
         else none
       | _ => none
@@ -406,6 +410,15 @@ structure Playback where
   repeats : Rat
 deriving Repr, DecidableEq
 
+/-- How long something is to be played (table 292: 0x22d014be, 0xcb690066, 0xc29018e7): `I` as long as it is itself, `F` for ever, and `T` for so many seconds.
+Nothing for a type that nobody knows, and for a timespan that is none. -/
+def duration? (place : Place) (entries : Dictionary) : Option (Option (Option Rat)) :=
+  match nameIn ((place.find? entries "S").map place.follow) with
+  | "I" => some none
+  | "F" => some (some none)
+  | "T" => (((place.find? entries "T").map place.follow).bind fun span => seconds? place span.entries).map (some ∘ some)
+  | _ => none
+
 /-- The parameters of a rendition, or nothing where it can't be played with them. -/
 def Playback.read? (place : Place) (entries : Dictionary) : Option Playback := do
   let all := choices place entries
@@ -414,7 +427,7 @@ def Playback.read? (place : Place) (entries : Dictionary) : Option Playback := d
     | "F", .integer n => 0 ≤ n && n ≤ 5
     | "F", _ => false
     | "C", .boolean _ | "A", .boolean _ => true
-    | "D", value => ["I", "F", "T"].contains (nameIn ((place.find? value.entries "S").map place.follow))
+    | "D", value => (duration? place value.entries).isSome
     | _, _ => false
   guard (isViable ["V", "C", "F", "D", "A", "RC"] isKnown all)
   let table := Gen.MediaPlayParametersMhBe
@@ -423,13 +436,7 @@ def Playback.read? (place : Place) (entries : Dictionary) : Option Playback := d
     | _ => none
   let number (key : String) : Rat := (number? all key <|> (table.default? key).bind Object.number?).getD 0
   let isOn (key : String) : Bool := match value? all key with | some (.boolean b) => b | _ => flagOf (table.default? key)
-  let duration := match (value? all "D").map Object.entries with
-    | some own => match nameIn ((place.find? own "S").map place.follow) with
-      | "F" => some none
-      | "T" => ((((place.find? own "T").map place.follow).map Object.entries).bind fun span =>
-        (Gen.Timespan.get place span Gen.Timespan.V).bind Object.number?).bind fun t => if 0 ≤ t then some (some t) else none
-      | _ => none
-    | none => none
+  let duration := ((value? all "D").bind fun own => duration? place own.entries).join
   return { volume := max 0 (number "V"), showsControls := isOn "C", fit := (mode (value? all "F") <|> mode (table.default? "F")).getD 0
            duration, playsAtOnce := isOn "A", repeats := max 0 (number "RC") }
 

@@ -199,14 +199,12 @@ namespace Stroked
 
 /-- The stroke of a path (`Pen.strokes`), or nothing for a transformation that has no way back. -/
 def of? (pen : Pen) (matrix : Transform) (path : Raster.Path) : Option Stroked :=
-  let pieces := Thunk.mk fun _ => match pen.pieces? matrix path with
-    | none => ([], [])
-    | some (_, matrix, all) => (all.filterMap fun | .polygon corners => some (.ofPolygon (corners.map matrix.apply)) | .disk _ => none,
-      all.filterMap fun | .polygon _ => none | .disk center => some center)
-  let make (pen : Pen) (matrix back : Transform) (path : Raster.Path) : Stroked :=
-    { pen, back, traces := path.flatMap (Stroke.traces pen matrix), pieces }
-  if pen.width = 0 then some (make { pen with width := 1 } {} {} path)
-  else (Matrix.inverse? matrix).map fun back => make pen matrix back (path.transform back)
+  (pen.traced? matrix path).map fun (pen, space, back, traces) =>
+    { pen, back, traces
+      pieces := Thunk.mk fun _ =>
+        let all := traces.flatMap (·.pieces pen)
+        (all.filterMap fun | .polygon corners => some (.ofPolygon (corners.map space.apply)) | .disk _ => none,
+          all.filterMap fun | .polygon _ => none | .disk center => some center) }
 
 def has (stroked : Stroked) (p : Point) : Bool := let q := stroked.back.apply p; stroked.traces.any (·.has stroked.pen q)
 

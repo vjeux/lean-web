@@ -73,7 +73,8 @@ def numbers (data : ByteArray) (size : Nat) : List Nat :=
   (List.range (data.size / size)).map fun i => (data.extract (i * size) ((i + 1) * size)).toList.foldl (fun n c => 256 * n + c.toNat) 0
 
 /-- The halftone that a dictionary or a stream describes (10.6.5.1: 0x335cbe5c, 0x0ca8cca0; table 127). Those with a halftone's name can be
-one of the device by that name, which is the device's (table 128). -/
+one of the device by that name, which is the device's (table 128). With a name nothing else has to be there, not even the type (0x78fe53e0), and then it
+is what the device does by itself (0x0ba9d6d3, 0xaa76bee3). -/
 def read (place : Place) (limits : Limits) : (depth : Nat) → Object → Except Stop Halftone
   | 0, _ => .error (.limit "halftones in each other")
   | depth + 1, object => do
@@ -136,6 +137,7 @@ def read (place : Place) (limits : Limits) : (depth : Nat) → Object → Except
         return .one (.thresholds (first :: second) 65535)
             (← readTransfer place (Gen.Type16Halftone.get place entries Gen.Type16Halftone.TransferFunction) limits)
       else throw wrong
+    | none, _ => if ((place.find? entries "HalftoneName").map place.follow).any (· matches .string _ | .name _) then return .default else throw wrong
     | _, _ => throw wrong
 
 /-- The halftone for an ink or a component (`Cyan`, `Gray`, …). -/

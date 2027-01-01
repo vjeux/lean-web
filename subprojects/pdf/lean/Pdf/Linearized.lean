@@ -2,6 +2,7 @@ import Pdf.Document
 import Pdf.FileSpecification
 import Pdf.Gen.Data.Syntax
 import Pdf.Gen.Linearized
+import Pdf.Reach
 
 /-!
 # Files for a slow way (ISO 32000-2, annexes F and G)
@@ -39,7 +40,15 @@ structure Parameters where
   pages : Nat
   /-- The place of the entry for the object 0 in the other table, or of its stream. -/
   mainTable : Nat
+  /-- The file has streams in place of both tables (F.3.1, 0x24d86615), as what stands behind this object says. -/
+  hasStreams : Bool := false
 deriving Repr, DecidableEq, Inhabited
+
+/-- Which bytes have the entries of some objects in the other table: 20 for each, one behind the other (0xd303496d). A stream of them can only be read as a whole,
+and is the last part of the file (F.3.11; table F.1, 0x257d0e27), so all of it is asked for. -/
+def Parameters.entries (parameters : Parameters) (number count : Nat) : Nat × Nat :=
+  if parameters.hasStreams then (parameters.mainTable, parameters.length - parameters.mainTable)
+  else (parameters.mainTable + 1 + 20 * number, 20 * count)
 
 /-- The parameters of a file, whose dictionary is the first object and ends in its first 1024 bytes (F.3.2, 0xcd281807; F.3.3: 0x8243dd6b,
 0x25d42dbb), or nothing for a file that is not in this order. That is so as well where bytes were put behind it and its length is another
@@ -48,7 +57,7 @@ def parameters? (bytes : ByteArray) (size : Nat := bytes.size) : Option Paramete
   let head := bytes.extract 0 1024
   let from' ← (List.range head.size).find? fun i => head[i]?.any (fun c => 48 ≤ c && c ≤ 57)
       && (i = 0 || head[i - 1]?.any fun c => c = 10 || c = 13) && !(head[0]? = some 37 && i = 0)
-  let (definition, _) ← (definitionAt head from').toOption
+  let (definition, next) ← (definitionAt head from').toOption
   let entries := definition.value.entries
   let natural (entry : Entry) : Option Nat := match entry.key with
     | .name key => match entries.lookup key with | some (.integer n) => if 0 ≤ n then some n.toNat else none | _ => none
@@ -63,7 +72,7 @@ def parameters? (bytes : ByteArray) (size : Nat := bytes.size) : Option Paramete
   return { number := definition.number, length := size, hints, firstPage := ← natural Gen.Linearization.O
            firstPageEnd := ← natural Gen.Linearization.E, firstIndex := (natural Gen.Linearization.P).getD 0
            pages := ← natural Gen.Linearization.N
-           mainTable := ← natural Gen.Linearization.T }
+           mainTable := ← natural Gen.Linearization.T, hasStreams := !isAt head (skip head head.size next) "xref" }
 
 /-! ## Tables of bits (F.4.1) -/
 
@@ -334,14 +343,13 @@ def ranges_together : Bool := merged [(50, 10), (0, 20), (20, 5), (22, 1)] == [(
 #guard ranges_together
 
 /-- All that a page needs (G.4, 0x89eb6e57), as ranges of bytes for one request: its own objects, the entries of the other table for these,
-the shared ones that it uses, and the entries for those. The first page has nothing to ask for, since it comes by itself (G.2, 0x5286a5a2).
-An entry has 20 bytes. -/
+the shared ones that it uses, and the entries for those. The first page has nothing to ask for, since it comes by itself (G.2, 0x5286a5a2). -/
 def rangesFor (hints : Hints) (index : Nat) : List (Nat × Nat) :=
   let parameters := hints.parameters
   let place := placeOf parameters index
   if place = 0 then [(0, parameters.firstPageEnd)]
   else
-    let entries (number count : Nat) : Nat × Nat := (parameters.mainTable + 1 + 20 * number, 20 * count)
+    let entries := parameters.entries
     let own := (pagePlaces parameters hints.pages)[place]?
     let page := hints.pages.pages[place]?
     let first := (firstObjects hints.pages parameters.firstPage)[place]?
@@ -382,11 +390,27 @@ end Linearized
 
 /-! ## Whether a file is in this order (F.3) -/
 
+/-- What the page object of the first page leads to, and with it the catalog: all that belongs to the first group beside what is needed to open the document
+(F.3.1, 0xf4bf566c; F.3.7, 0x6cb029eb). Nodes of the tree of pages, other pages and the parts of the document are none of it, nor what they lead to. -/
+def File.firstGroup (file : File) (firstPage : Page) : List Nat :=
+  let place := file.place
+  let isElsewhere (entries : Dictionary) : Bool := match (place.find? entries "Type").map place.follow with
+    | some (.name type) => ["Pages", "Page", "DPart", "DPartRoot", "Catalog"].contains type
+    | _ => false
+  let own := firstPage.entries.filterMap fun (key, object) => if key == "Parent" then none else some ((), object)
+  let found := (place.visit (fun _ entries _ => if isElsewhere entries then none else some ()) own).filterMap fun (_, object) =>
+    if isElsewhere (place.follow object).entries then none else (place.identifier? object).map (·.1)
+  let root := match file.trailer.lookup "Root" with | some (.reference number _) => [number] | _ => []
+  (root ++ [firstPage.identifier.1] ++ found).eraseDups
+
 /-- What is wrong with a file that says that it is linearized: its groups of objects (F.3.1: 0xf4bf566c, 0x2eab9162, 0xdde70b13, 0x239bf9fe,
 0xdc4ac503, 0x30ca4cca), its two tables (F.3.4: 0x654b0e59, 0x677e867c, 0x79a58cd2, 0x6185e17f; F.3.11: 0xdaebab86, 0xad22d4dc, 0xd2e72d08,
-0xebcd9e81), references to the parameters and to the tables of hints (F.3.3, 0xd502fefa; F.3.6: 0x1c690f8c, 0x71174627, 0x1b0f336f), its
+0xebcd9e81), references to the parameters and to the tables of hints, and their entries (F.3.3, 0xd502fefa; F.3.6: 0x1c690f8c, 0x71174627, 0x1b0f336f), its
 first page (F.3.7: 0xcb0ecdf6, 0x95ab7a06, 0x9c80321f), pages that have something from a node above them (7.7.3.4, 0x7d744caf), and what may
-be in no object stream (F.3.1: 0x479ddf69, 0x10427be3): the parameters, the catalog and the pages. -/
+be in no object stream (F.3.1: 0x479ddf69, 0x10427be3): the parameters, the catalog and the pages.
+
+The streams of hints have the last numbers of all. The first page begins with its page object: no other object that is in the first table and that the
+catalog and the document don't need stands between what comes before this part and that one. -/
 def File.linearizationProblems (file : File) (parameters : Linearized.Parameters) : Except Fault (List String) := do
   let numbers := file.objects.toList.map (·.1)
   let first := file.sections.head?
@@ -397,8 +421,22 @@ def File.linearizationProblems (file : File) (parameters : Linearized.Parameters
   let say (name : String) (isWrong : Bool) : List String := if isWrong then [name] else []
   let isAlone (number : Nat) : Bool := number = parameters.number || pages.any (·.identifier.1 = number)
     || (match file.trailer.lookup "Root" with | some (.reference root _) => number = root | _ => false)
+  let inFirst : List (Nat × Location) := (first.map (·.locations.toList)).getD []
+  let placeOf (number : Nat) : Option Nat := match inFirst.lookup number with | some (.inFile place _) => some place | _ => none
+  -- The streams of hints, by where they begin.
+  let hints := inFirst.filter fun (_, location) => match location with
+    | .inFile place _ => parameters.hints.any (·.1 = place)
+    | _ => false
+  let group := (firstPage.map file.firstGroup).getD []
+  -- What is painted or used on the first page, and stands in front of its page object though it is none of what opens the document.
+  let opens : List Nat := ["ViewerPreferences", "PageMode", "Threads", "OpenAction", "AcroForm"].flatMap fun key =>
+    ((file.catalog.lookup key).bind Object.reference?).toList.map (·.1)
+  let isBefore := match placeOf parameters.firstPage with
+    | none => false
+    | some start => group.any fun number => !isAlone number && !opens.contains number && (placeOf number).any (· < start)
   return say "F.3.1: generations" (numbers.any (·.2 != 0))
     ++ say "F.3.1: sections" (file.sections.length != 2)
+    ++ say "F.3.1: first group" (group.any isMain)
     ++ say "F.3.1: object streams" ((locations file.sections).toList.any fun (number, location) =>
       match location with | .inStream .. => isAlone number | _ => false)
     ++ say "F.3.4: numbers" ((first.map fun one => one.locations.keys.any isMain).getD true)
@@ -409,8 +447,13 @@ def File.linearizationProblems (file : File) (parameters : Linearized.Parameters
         || (page.entries.lookup "MediaBox").isNone)
     ++ say "7.7.3.4: inheritance" (pages.any (·.inheritsSomething file))
     ++ say "F.3.7: index" (pages.findIdx? (·.identifier = (parameters.firstPage, 0)) != some parameters.firstIndex)
+    ++ say "F.3.7: page object" isBefore
     ++ say "F.3.3: references" (file.objects.toList.any fun (_, object) =>
       (referencesIn [object]).contains (parameters.number, 0))
+    ++ say "F.3.3: entry" (!(placeOf parameters.number).isSome)
+    ++ say "F.3.6: references" (file.objects.toList.any fun (_, object) => (referencesIn [object]).any fun (number, _) => (hints.lookup number).isSome)
+    ++ say "F.3.6: numbers" (hints.length != parameters.hints.length
+      || inFirst.any fun (number, _) => (hints.lookup number).isNone && hints.any fun (hint, _) => hint < number)
 where
   /-- All references in some objects. -/
   referencesIn (waiting : List Object) : List (Nat × Nat) := match waiting with

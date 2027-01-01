@@ -57,6 +57,7 @@
 6.2 reader
 6.3.1 reader
 6.3.2.1/5 4bc94492 reader
+6.3.2.1/6 d73d3c14 Pdf.Security.of?, Pdf.Security.permits
 6.3.2.1/7 77574af1 reader
 
 # 7
@@ -1723,7 +1724,7 @@ Figure_63 Pdf.Gen.fontFlags
 10.5/2 1056c045 head
 10.5/6 06c99ddb Pdf.GraphicsState.apply
 10.5/7 60073bc3 Pdf.Halftone.readTransfer
-10.5/8 95624ef1 Pdf.Render.colorOf
+10.5/8 95624ef1 Pdf.transferFor
 10.5/14 e5725c5f Pdf.Render.colorOf
 10.5/21 2f2959c4 out it is for whoever writes a file, and a reader takes any
 10.5/23 7c6cd9a1 Pdf.cmykOfGray
@@ -3206,9 +3207,9 @@ Figure_104 Pdf.Model.commentState
 13.6.7.3.5/9 12b1ea4a Pdf.Model.Measurement.read?
 13.6.7.3.5/10 8648eccd Pdf.Model.Measurement.read?
 13.6.7.3.5/11 1617b1ad Pdf.Model.Measurement.read?
-13.6.7.3.5/12 cd654372 Pdf.Model.Measurement.read?
+13.6.7.3.5/12 cd654372 Pdf.Model.Measurement.extension
 13.6.7.3.5/13 f1860a8b Pdf.Model.Measurement.read?
-13.6.7.3.5/14 ff4811ae Pdf.Model.Measurement.read?
+13.6.7.3.5/14 ff4811ae Pdf.Model.TextPoint
 13.6.7.3.5/15 e1e5137b Pdf.Model.Measurement.read?
 13.6.7.3.5/16 0437f85e Pdf.Model.Measurement.read?
 13.6.7.3.5/17 ff9be67b reader
@@ -3258,7 +3259,7 @@ Figure_104 Pdf.Model.commentState
 13.7.2.2.6/8 eba70543 head
 13.7.2.2.6/9 7f38baba Pdf.Model.richWindow
 13.7.2.2.6/11 c975e431 head
-13.7.2.2.6/12 842272aa Pdf.Model.richWindow
+13.7.2.2.6/12 842272aa Pdf.isRightToLeft
 13.7.2.2.6/13 d522636e Pdf.Model.richWindow
 13.7.2.2.6/14 999d6540 Pdf.Model.richWindow
 13.7.2.2.6/15 bf548601 Pdf.Model.richWindow
@@ -3493,6 +3494,7 @@ Figure_104 Pdf.Model.commentState
 14.8.4.3/4 e7b9467b reader
 14.8.4.3/6 2b5e04b2 reader
 14.8.4.3/7 b510c4d6 reader
+14.8.4.3/8 390bd0ff Pdf.Structure.Tree.mixesHeadings
 14.8.4.3/9 a324f8fc head
 14.8.4.3/10 fc949ec2 reader
 14.8.4.4 Pdf.Gen.groupingStructureTypes
@@ -3535,6 +3537,7 @@ Figure_104 Pdf.Model.commentState
 14.8.5.3/7 8e5f96c4 Pdf.Structure.Tree.attribute?
 14.8.5.3/8 4e89199d Pdf.Structure.Tree.attribute?
 14.8.5.3/9 fc8b1ba0 Pdf.Structure.Tree.attribute?
+14.8.5.3/10 c8264d17 Pdf.Structure.Tree.attribute?
 14.8.5.3/11 d0a2d38c Pdf.Structure.Tree.attribute?
 14.8.5.3/12 84776254 reader
 14.8.5.3/13 9ccdcba6 reader
@@ -3942,6 +3945,7 @@ F.2/14 1246db8a reader
 F.2/15 24bc6aa2 reader
 F.2/16 ef3c579b reader
 F.2/17 1115bb91 reader
+F.3.1/2 f4bf566c Pdf.File.firstGroup, Pdf.File.linearizationProblems
 F.3.1/4 7d775d5c reader
 F.3.1/8 af8bb01e reader
 F.3.1/10 cd2e0f93 reader
@@ -4104,7 +4108,7 @@ G.3/24 e4595328 reader
 G.4/1 a53c4cef Pdf.Linearized.rangesFor
 G.4/3 8818b599 Pdf.Linearized.rangesFor
 G.4/4 2d4d4e63 Pdf.Linearized.rangesFor
-G.4/5 d303496d Pdf.Linearized.rangesFor
+G.4/5 d303496d Pdf.Linearized.Parameters.entries
 G.4/6 285d4fad Pdf.Linearized.rangesFor
 G.4/7 391c01b3 Pdf.Linearized.rangesFor
 G.4/8 d7ce1243 reader
@@ -4172,6 +4176,7 @@ I.2/6 014598cb reader
 I.2/7 47c373be Pdf.File.place
 I.2/8 72a9659d Pdf.File.place
 I.2/9 bf099265 reader
+I.2/12 ef4143b3 Pdf.Told.after
 I.2/17 17969338 reader
 I.3 reader
 
@@ -4254,9 +4259,13 @@ N.3/22 687aa856 reader
 O.1 head
 O.2.1 Pdf.Gen.fragmentIdentifiers
 P Pdf.Mixing.below, Pdf.Mixing.standsFor, Pdf.Render.pageAt
+
+# P
+P/5 7709416f Pdf.Page.intendedSpace?
 Figure_P.1 Pdf.Mixing.below, Pdf.Mixing.standsFor, Pdf.Render.pageAt
 
 # Q
+Q.2/1 464be948 Pdf.Page.isTransparent
 Q.2/2 02b1c939 Pdf.Page.isTransparent
 Q.2/3 20309313 Pdf.Page.isTransparent
 Q.2/4 d57489cf Pdf.Page.isTransparent
@@ -5966,7 +5975,7 @@ table_276/5 ea2baee0 reader
 table_276/6 924fd2fa Pdf.File.requirements
 table_277/1 d3eae4e4 Pdf.Media.chosen
 table_277/2 7a7d07b5 Pdf.Media.chosen
-table_277/3 01280c7f Pdf.Media.chosen, Pdf.Media.Offset.read?
+table_277/3 01280c7f Pdf.Media.chosen, Pdf.Media.Offset.read?, Pdf.Media.seconds?, Pdf.Media.clip?
 table_277/4 8985f791 Pdf.Media.chosen
 table_278/1 558e4d67 Pdf.Media.meetsCriteria
 table_278/2 b7b44be4 Pdf.Media.meetsCriteria
@@ -6010,8 +6019,9 @@ table_291/20 869f4552 Pdf.Media.Playback.read?
 table_292/1 1e5e9ce3 Pdf.Media.Playback.read?
 table_292/2 5210d2fa Pdf.Media.Playback.read?
 table_292/3 e39f0a76 Pdf.Media.Playback.read?
-table_292/5 22d014be Pdf.Media.Playback.read?
+table_292/5 22d014be Pdf.Media.duration?
 table_292/6 2e80cc56 Pdf.Media.Playback.read?
+table_292/7 c29018e7 Pdf.Media.seconds?
 table_294/2 235d79a2 Pdf.Media.Screen.read?
 table_294/3 b1f1ebcc Pdf.Media.Screen.read?
 table_294/4 8b0f4174 Pdf.Media.Screen.read?
@@ -6044,12 +6054,13 @@ table_296/1 835f8ee1 Pdf.Media.Offset.read?
 table_296/2 c92a8166 Pdf.Media.Offset.read?
 table_296/3 0b2e105b Pdf.Media.Offset.read?
 table_296/4 9cec9e06 Pdf.Media.Offset.read?
-table_296/5 01280c7f Pdf.Media.chosen, Pdf.Media.Offset.read?
+table_296/5 01280c7f Pdf.Media.chosen, Pdf.Media.Offset.read?, Pdf.Media.seconds?, Pdf.Media.clip?
+table_297/2 450410b9 Pdf.Media.seconds?
 table_297/3 d4ba1ca4 Pdf.Media.Offset.read?
 table_298/2 6098884a Pdf.Media.Offset.read?
 table_299/1 03ce44eb Pdf.Media.Offset.read?
 table_300/1 8056b2ae Pdf.Media.Offset.read?
-table_300/3 01280c7f Pdf.Media.chosen, Pdf.Media.Offset.read?
+table_300/3 01280c7f Pdf.Media.chosen, Pdf.Media.Offset.read?, Pdf.Media.seconds?, Pdf.Media.clip?
 table_300/4 a15636e6 Pdf.Media.Offset.read?
 table_300/8 0fe7725a reader
 table_301/2 a927ca2b Pdf.Media.isPlayerAllowed
@@ -6127,7 +6138,7 @@ table_311/19 275f95fe choice
 table_312/2 3ae0cf2f Pdf.Model.Motion.read
 table_312/4 691199ea Pdf.Model.Motion.read
 table_312/9 9d95c809 Pdf.Model.Motion.read
-table_313/5 b86ef6b8 Pdf.Model.Motion.at?
+table_313/5 b86ef6b8 issue pdf-linear-animation-off-its-line
 table_313/6 b72dd5f2 Pdf.Model.Motion.at?
 table_313/8 8539f8ed Pdf.Model.Motion.at?
 table_314/1 32fa38de Pdf.Model.Scene.read?
@@ -6220,11 +6231,15 @@ table_324/1 7214f23f Pdf.Model.commentState
 table_324/4 becc1d51 Pdf.Model.commentState
 table_324/5 1ad3ff8a Pdf.Model.commentState
 table_325/1 f6cc6753 Pdf.Model.unitsOf
+table_325/2 7a809adc issue pdf-scales-of-two-units; Pdf.Model.unitsOf
 table_325/3 115a9f51 Pdf.Model.unitsOf
+table_325/4 66b0b86f issue pdf-scales-of-two-units; Pdf.Model.unitsOf
 table_325/5 c5244c2c Pdf.Model.unitsOf
 table_325/6 651a8456 Pdf.Model.unitsOf
 table_325/7 8d1ee4f4 Pdf.Model.unitsOf
+table_325/8 bc6a321a issue pdf-scales-of-two-units; Pdf.Model.unitsOf
 table_325/9 c1340c10 Pdf.Model.unitsOf
+table_325/10 7e52f544 issue pdf-scales-of-two-units; Pdf.Model.unitsOf
 table_325/11 d889c7be Pdf.Model.unitsOf
 table_325/12 651a8456 Pdf.Model.unitsOf
 table_325/13 17695b6f Pdf.Model.unitsOf
@@ -6329,7 +6344,7 @@ table_330/13 64986407 head
 table_330/14 bb19d782 Pdf.Model.Measurement.read?
 table_330/15 a1996d2b Pdf.Model.Measurement.read?
 table_330/16 a495d9d0 Pdf.Model.Measurement.read?
-table_330/17 6d91d275 Pdf.Model.Measurement.read?
+table_330/17 6d91d275 Pdf.Model.Measurement.extension
 table_330/18 75ae8c85 Pdf.Model.Measurement.read?
 table_330/20 fc17ece9 Pdf.Model.Measurement.read?
 table_330/21 b4408ce5 Pdf.Model.Measurement.read?
@@ -6716,14 +6731,16 @@ table_378/45 8d34e8ca Pdf.Structure.Tree.layout
 table_378/47 9ef5ad98 Pdf.Structure.Tree.layout
 table_378/48 f22d8cba Pdf.Structure.Tree.layout
 table_378/49 0a64bf3e Pdf.Structure.Tree.layout
+table_378/50 db3c094f Pdf.Structure.borderStyleOf, Pdf.Structure.Tree.layout
 table_378/52 9b513dda Pdf.Structure.Tree.layout
 table_378/53 f64010a9 Pdf.Structure.Tree.layout
 table_378/54 9ef5ad98 Pdf.Structure.Tree.layout
 table_378/55 a6dbff96 Pdf.Structure.Tree.layout
+table_378/56 db3c094f Pdf.Structure.borderStyleOf, Pdf.Structure.Tree.layout
 table_378/57 08cf3dec Pdf.Structure.Tree.layout
 table_378/58 cf6bfc90 Pdf.Structure.Tree.layout
-table_378/59 43b853e6 Pdf.Structure.Tree.layout
-table_378/60 0ab4b99b Pdf.Structure.Tree.layout
+table_378/59 43b853e6 Pdf.Structure.thicknessOf
+table_378/60 0ab4b99b Pdf.Structure.thicknessOf
 table_378/61 57baf045 Pdf.Structure.Tree.layout
 table_378/62 272da78f Pdf.Structure.Tree.layout
 table_378/63 a37dd8b8 Pdf.Structure.Tree.layout
@@ -6737,6 +6754,7 @@ table_378/72 08f95c05 Pdf.Structure.Tree.layout
 table_378/74 9ef5ad98 Pdf.Structure.Tree.layout
 table_378/75 4d1f3d3a Pdf.Structure.Tree.layout
 table_378/76 28798e76 Pdf.Structure.Tree.layout
+table_378/77 db3c094f Pdf.Structure.borderStyleOf, Pdf.Structure.Tree.layout
 table_378/78 9c96ea77 Pdf.Structure.Tree.layout
 table_378/79 e35285da Pdf.Structure.Tree.layout
 table_378/80 9ef5ad98 Pdf.Structure.Tree.layout
@@ -6815,7 +6833,7 @@ table_382/10 6eb6edf8 Pdf.Structure.listLabel
 table_382/11 fe63c8ab Pdf.Structure.listLabel
 table_382/12 e200655e Pdf.Structure.listLabel
 table_382/13 7c0f986c Pdf.Structure.listLabel
-table_382/15 33f87f99 Pdf.Structure.listLabel
+table_382/15 33f87f99 Pdf.Structure.alphabetOf, Pdf.Structure.listLabel
 table_382/16 ab784e49 Pdf.Structure.Tree.continued?
 table_382/17 87b24b62 Pdf.Structure.Tree.continued?
 table_382/18 fa7a06c3 Pdf.Structure.Tree.continued?
@@ -7154,6 +7172,7 @@ table_F.1/15 f0519264 Pdf.Linearized.parameters?
 table_F.1/16 a2e0d454 Pdf.Linearized.parameters?
 table_F.1/17 5c23162c Pdf.Linearized.parameters?
 table_F.1/19 8acdd4f9 reader
+table_F.1/20 257d0e27 Pdf.Linearized.Parameters.entries
 table_F.1/21 cf8c29bb Pdf.Linearized.parameters?
 table_F.2 Pdf.Linearized.hints?
 table_F.2/1 78a15f77 Pdf.Linearized.hints?
@@ -7258,7 +7277,7 @@ remark_1452 Pdf.Class.all, Pdf.Calculator.programAt
 remark_14706 Pdf.Model.Scene.read?, Pdf.Model.View.read
 remark_1892 Pdf.File.withCompressed, Pdf.File.compressed
 remark_4014 Pdf.OpenPair, Pdf.Machine.setState, Pdf.Level.after
-remark_4134 Pdf.Machine.paintGlyphs, Pdf.Limits
+remark_4134 Pdf.Machine.paintGlyphs, Pdf.Context.glyphs
 remark_4852 Pdf.navigate
 remark_4856 Pdf.navigate
 remark_5423 Pdf.File.baseUri?, Pdf.Action.uriAt

@@ -1,3 +1,4 @@
+import Pdf.Compatibility
 import Pdf.Graphics.Halftone
 
 /-!
@@ -41,5 +42,26 @@ def cells_become_white_in_order : Bool :=
     && (match Halftone.isWhite (screen "{ pop pop 0 0 div }") 4 (1 / 2) 0 0 with | .error .undefinedResult => true | _ => false)
 
 #guard cells_become_white_in_order
+
+/-- spec 070 FR14: a halftone that has a name needs nothing else, not even its type (10.6.5.1), and is the device's own then, also as one of several for inks. Without a
+name it has to have a type. -/
+def halftones_can_have_only_a_name : Bool :=
+  let read (entries : Dictionary) : Option Bool := match Halftone.read { version := ⟨2, 0⟩ } {} 5 (.dictionary entries) with
+    | .ok .default => some true
+    | .ok (.each [("Cyan", .default)] .default) => some false
+    | _ => none
+  let named : Dictionary := [("HalftoneName", .string "Fine".toUTF8)]
+  read named == some true && read (("Type", .name "Halftone") :: named) == some true && read [] == none && read [("HalftoneType", .integer 7)] == none
+    && read [("HalftoneType", .integer 5), ("Cyan", .dictionary named), ("Default", .dictionary named)] == some false
+
+#guard halftones_can_have_only_a_name
+
+/-- spec 070 FR26: of what nobody here knows a user is told once (I.2), and of all else that fails each time. -/
+def unknown_things_are_told_once : Bool :=
+  let (first, second, lost) := (Stop.unsupported "a", Stop.unsupported "b", Stop.password)
+  let told := [lost, first, second, lost, first].foldl Told.after {}
+  told.errors == [lost, first, lost] && told.hasUnknown && !([lost, lost].foldl Told.after {}).hasUnknown
+
+#guard unknown_things_are_told_once
 
 end Pdf.HalftoneTest

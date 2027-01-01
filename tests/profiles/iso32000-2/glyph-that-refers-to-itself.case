@@ -1,0 +1,7 @@
+# A glyph of a Type 3 font that is a square and shows itself again beside that. The text leaves the result to the implementation (9.6.4, with its corrections). Both viewers paint the square once.
+
+page 1 0 obj <</Pages 2 0 R/Type/Catalog>> endobj 2 0 obj <</Count 1/Kids[3 0 R]/Type/Pages>> endobj 3 0 obj <</MediaBox[0 0 4 2]/Parent 2 0 R/Type/Page/Contents 4 0 R/Resources<</Font<</F 5 0 R>>>>>> endobj 4 0 obj <</Length 51>> stream BT /F 2.5 Tf 1 1 Td (a) Tj ET 0 0 1 rg 3 0 1 1 re f endstream endobj 5 0 obj <</Subtype/Type3/Type/Font/FontBBox[0 0 1000 1000]/FontMatrix[.001 0 0 .001 0 0]/CharProcs<</a 6 0 R>>/Encoding<</Differences[97/a]>>/FirstChar 97/LastChar 97/Widths[500]/Resources<</Font<</F 5 0 R>>>>>> endobj 6 0 obj <</Length 64>> stream 500 0 d0 1 0 0 rg 0 0 400 400 re f BT /F 1 Tf 500 0 Td (a) Tj ET endstream endobj
+
+standard, chromium, firefox:
+.r..
+...b

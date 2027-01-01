@@ -17,17 +17,18 @@ namespace WebCapture
 
 /-! ## Names for what was captured (14.10.3) -/
 
-/-- `.` and `..` in a path (RFC 3986, 5.2.4). -/
+/-- `.` and `..` in a path (RFC 3986, 5.2.4): `..` takes the part before it away, but nothing that stands before the path. What ends in one of them
+ends in a `/`, and a path that begins with one always does so. -/
 def withoutDots (path : String) : String :=
-  let parts := path.splitOn "/"
+  let isAbsolute := path.startsWith "/"
   let rec go : List String → List String → List String
     | [], out => out
     | ["."], out => "" :: out
     | [".."], out => "" :: out.drop 1
     | "." :: rest, out => go rest out
-    | ".." :: rest, out => go rest (if out.length ≤ 1 then out else out.drop 1)
+    | ".." :: rest, out => go rest (out.drop 1)
     | part :: rest, out => go rest (part :: out)
-  "/".intercalate (go parts []).reverse
+  (if isAbsolute then "/" else "") ++ "/".intercalate (go ((path.splitOn "/").drop (if isAbsolute then 1 else 0)) []).reverse
 
 /-- A URL as a key of the tree `URLS` (14.10.3.2: 0x19828dbe, 0x2aeeb64e): absolute (0x5f8bc3e7: `resolve` makes it so), without its
 fragment (0x5dec71f7), the scheme and the host in small letters (0x4713a71d, 0x53b487a4), without a host that is this one (0xb6a62df1),
@@ -56,6 +57,9 @@ def canonical (resolve : String → String) (url : String) : String :=
 /-- spec 070 FR25: URLs in their canonical form (14.10.3.2). -/
 def canonical_urls : Bool := canonical id "HTTP://WWW.Example.COM:80/a/../B/./c.html#top" == "http://www.example.com/B/c.html"
     && canonical id "FILE://LocalHost/x/y" == "file:///x/y" && canonical id "ftp://h:21/" == "ftp://h/"
+    && canonical id "HTTP://Example.COM:80/a/../..#x" == "http://example.com/" && canonical id "http://h" == "http://h"
+    && ["/..", "/a/b/../../..", "/a/..", "/a/./b/.", "/../a", "/a/b/c/./../../g", "/", "a/../b", "/a//..", ""].map withoutDots
+      == ["/", "/", "/", "/a/b/", "/a", "/a/g", "/", "b", "/a/", ""]
 
 #guard canonical_urls
 

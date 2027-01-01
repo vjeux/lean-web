@@ -48,7 +48,7 @@ def extentOf : List Mark → Option Rectangle
     let own := match mark with
       | .object shape _ look => inside look.clip (match shape with
         | .fill _ path => pathExtent? path
-        | .stroke pen matrix path => (look.adjusted pen matrix).extent? matrix path
+        | .stroke pen matrix path => let (pen, path) := look.adjusted pen matrix path; pen.extent? matrix path
         | .image _ matrix | .stencil _ matrix => square matrix
         | .shading .. => look.clip.extent?)
       | .group _ _ _ marks look => inside look.clip (extentOf marks)

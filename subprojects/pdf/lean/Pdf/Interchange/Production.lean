@@ -120,7 +120,8 @@ structure TrapNetwork where
   modified : Option Date
   objects : Option (List (Nat × Nat))
   states : List (Option String)
-  /-- The process whose inks it was made for, and all inks (table 404, 0x38cb8255). -/
+  /-- The process whose inks it was made for, and all inks: those of the process are there by themselves, with those that are named (table 404: 0x4ecdf9a9,
+  0x38cb8255). -/
   process : String
   inks : List String
   regions : List Object
@@ -146,10 +147,8 @@ def TrapNetwork.read? (place : Place) (annotation : Annotation) (form : Dictiona
       states := (list (of Gen.TrapNetworkAnnotation.AnnotStates)).map fun item => match place.follow item with
         | .name name => some name
         | _ => none
-      process, inks := match (list (get Gen.TrapNetworkAppearance.SeparationColorNames)).map fun item =>
-        nameIn (some (place.follow item)) with
-        | [] => implied
-        | names => names
+      process, inks := (implied ++ (list (get Gen.TrapNetworkAppearance.SeparationColorNames)).map fun item =>
+        nameIn (some (place.follow item))).eraseDups
       regions := list (get Gen.TrapNetworkAppearance.TrapRegions)
       replaced := (list (of Gen.TrapNetworkAnnotation.FontFauxing)).filterMap place.identifier?
       description := (textOf? (get Gen.TrapNetworkAppearance.TrapStyles)).getD "" }

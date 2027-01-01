@@ -134,6 +134,50 @@ def masks_in_data_are_of_jpeg_2000 : Bool :=
 
 #guard masks_in_data_are_of_jpeg_2000
 
+/-- spec 070 FR13: what is hidden makes a page not transparent (Q.2), for only what is rendered counts. -/
+def hidden_content_is_not_transparent : Bool :=
+  let own (isOff : Bool) : Option Bool := do
+    let case : Case := { draws := "/OC /P BDC /G gs 0 g 0 0 10 10 re f EMC", others := [.dictionary [("Type", name "OCG"), ("Name", .string "a".toUTF8)]]
+                         resources := [("Properties", .dictionary [("P", .reference 5 0)]), ("ExtGState", .dictionary [("G", .dictionary [("ca",
+                           .real (1 / 2))])])]
+                         catalog := [("OCProperties", .dictionary [("OCGs", .array [.reference 5 0]),
+                           ("D", .dictionary (if isOff then [("OFF", .array [.reference 5 0])] else []))])] }
+    let file ← (File.read case.bytes).toOption
+    ((← (← file.pages.toOption).head?).hasTransparency file reading []).toOption
+  own false == some true && own true == some false
+
+#guard hidden_content_is_not_transparent
+
+/-- spec 070 FR13: a single transfer function is for the components of the device's own space (10.5); an ink beside them has one only from a halftone. -/
+def spot_inks_have_functions_of_their_own : Bool :=
+  let press := { press with inks := ["Gold"] }
+  let given (state : Dictionary) (color : String := "0.1 0.1 0.1 0.1 k") : Option (List Rat) := do
+    ((← sheet? (halves state (draws := s!"/G gs {color} 50 0 50 100 re f")) press).toDevice [Except.ok] ⟨75, 50⟩ [1 / 4, 1 / 4, 1 / 4, 1 / 4, 1 / 4]).toOption
+  let halftone (more : Dictionary) : Object := .dictionary ([("Type", name "Halftone"), ("HalftoneType", .integer 1), ("Frequency", .integer 10),
+    ("Angle", .integer 0), ("SpotFunction", name "Round")] ++ more)
+  let several : Object := .dictionary [("Type", name "Halftone"), ("HalftoneType", .integer 5), ("Gold", halftone [("TransferFunction", turned)]),
+    ("Default", halftone [])]
+  given [("TR", turned)] == some [3 / 4, 3 / 4, 3 / 4, 3 / 4, 1 / 4] && given [("HT", several)] == some [1 / 4, 1 / 4, 1 / 4, 1 / 4, 3 / 4]
+    -- A gray is one component of four inks, and none of the others.
+    && given [("TR", turned)] "0.5 g" == some [1 / 4, 1 / 4, 1 / 4, 3 / 4, 1 / 4]
+
+#guard spot_inks_have_functions_of_their_own
+
+/-- spec 070 FR13: a page whose group says no space has its colors mixed in that of the device, or in that of its output intent for whoever asks for that (annex P):
+the page's own before that of the document. -/
+def pages_follow_their_intent : Bool :=
+  let intent (n : Nat) : Object := .array [.dictionary [("Type", name "OutputIntent"), ("S", name "GTS_PDFX"), ("DestOutputProfile", .reference n 0)]]
+  let profile (n : Int) : Object := .stream [("N", .integer n)] ⟨#[0]⟩
+  let size (page catalog : Dictionary) (followsIntents : Bool) : Option (Option Nat) := do
+    (← sheet? { draws := "", page, catalog, others := [profile 4, profile 1] } screen 1 { reading with followsIntents }).space.map (some ·.size)
+      <|> some none
+  let group := ("Group", Object.dictionary [("S", name "Transparency"), ("CS", name "DeviceRGB")])
+  size [] [("OutputIntents", intent 5)] true == some (some 4) && size [] [("OutputIntents", intent 5)] false == some none && size [] [] true == some none
+    && size [("OutputIntents", intent 6)] [("OutputIntents", intent 5)] true == some (some 1)
+    && size [group] [("OutputIntents", intent 5)] true == some (some 3)
+
+#guard pages_follow_their_intent
+
 /-- spec 070 FR14: by the scan conversion of the text itself a shape paints every pixel that it touches, be it ever so little, and a clip
 leaves every pixel that it touches (10.7.4); an image is asked for at the middle of a pixel alone. A line is a shape as well, with its joins
 and its round ends, and a region that only ends at the side of a pixel doesn't touch it. Of two clips that share no point none is left,

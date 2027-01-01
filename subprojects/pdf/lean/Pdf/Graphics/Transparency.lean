@@ -32,7 +32,9 @@ def isTransparent (context : Context) (depth budget : Nat) : List Mark → Excep
           | _, _ => pure (false, budget)
       -- A group that a text object or a fill with a stroke makes is none of the document (9.3.8, 11.7.4.4).
       | .group _ _ _ marks look => if isMixed look then pure (true, budget) else isTransparent context depth budget marks
-      | .part (.xobject _ entries) _ marks => do
+      -- What is hidden is not rendered, so nothing of it counts (Q.2, 0x464be948).
+      | .part _ false _ => pure (false, budget)
+      | .part (.xobject _ entries) true marks => do
         let group := (((context.place.find? entries "Group").map context.place.follow).map Object.entries).getD []
         let isGroup := (context.place.find? group "S").map context.place.follow == some (.name "Transparency")
         -- Only the data of JPEG 2000 can have a mask in them (table 87, `SMaskInData`).
@@ -41,7 +43,7 @@ def isTransparent (context : Context) (depth budget : Nat) : List Mark → Excep
           | some (.integer n) => (context.place.find? entries "Subtype").map context.place.follow == some (.name "Image") && 0 < n
           | _ => false
         if isGroup || hasMask then pure (true, budget) else isTransparent context depth budget marks
-      | .part _ _ marks => isTransparent context depth budget marks
+      | .part _ true marks => isTransparent context depth budget marks
     if own then return (true, budget) else isTransparent context depth budget rest
 termination_by marks => (depth, sizeOf marks)
 

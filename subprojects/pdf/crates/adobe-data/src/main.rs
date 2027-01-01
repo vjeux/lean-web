@@ -3,9 +3,13 @@
 //! Adobe Glyph List and that of ITC Zapf Dingbats, by which the name of a glyph is a
 //! character (9.10.2), and how wide the glyphs of the 14 standard fonts are, which a viewer has to have (9.6.2.2).
 //!
+//! What the standard leaves to whoever knows languages is Unicode's, from its Common Locale Data: the letters by which a list is numbered (table 382), and which
+//! languages are read from right to left (13.7.2.2.6).
+//!
 //! `adobe-data gen [--check]` writes `Pdf.Adobe.Gen`, or says what of it is another one.
 
 mod cmaps;
+mod languages;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -21,6 +25,7 @@ const GLYPHS: &str = "adobe-glyph-list";
 const METRICS: &str = "adobe-core14-metrics";
 const MAPS: &str = "cmap-resources";
 const UNICODE: &str = "mapping-resources-pdf";
+const LOCALES: &str = "cldr";
 
 fn main() -> ExitCode {
     let arguments: Vec<String> = std::env::args().skip(1).collect();
@@ -66,6 +71,10 @@ fn made() -> Result<generated::Files> {
     let mut modules = cmaps::modules(&set.directory(MAPS)?, &set.directory(UNICODE)?)?;
     modules.push(("Glyphs.lean".to_string(), lists));
     modules.push(("Metrics.lean".to_string(), metrics(&fonts, &notice)?));
+    modules.push((
+        "Languages.lean".to_string(),
+        languages::module(&set.directory(LOCALES)?, set.version(LOCALES)?)?,
+    ));
     generated::files(modules)
 }
 

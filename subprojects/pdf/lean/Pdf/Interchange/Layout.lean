@@ -114,6 +114,15 @@ structure Layout where
   gaps : List Rat
   widths : List Rat
 
+/-- The style of a border (table 378): `null` is an edge that is not drawn (0xdb3c094f). -/
+def borderStyleOf : Object → String
+  | .null => "None"
+  | object => nameIn (some object)
+
+/-- How thick a border is beside its style: one that has none, or is hidden, has no thickness, whatever `BorderThickness` says (table 378: 0x43b853e6,
+0x0ab4b99b). -/
+def thicknessOf (style : String) (width : Rat) : Rat := if style == "None" || style == "Hidden" then 0 else width
+
 /-- What the attributes say of an element (14.8.5.4.3, 0xae8ddfd8), which is a block or not by its type and what it is in. Those that only a
 cell or a picture has are not there for others (0x0fccbcd6, 0x1bd5500b, 0x26039739), and a cell's own come before those of its table
 (0x68aab7e0, 0x788bb59e, 0x054d543e). Tables 378 and 380, 0x710959aa: colors are red, green and blue. -/
@@ -132,20 +141,24 @@ def Tree.layout (tree : Tree) (forFormat : List String) (above : List Element) (
     | none => []
   let isCell := type == "TH" || type == "TD"
   let isSized := isCell || ["Figure", "Formula", "Form", "Table"].contains type
-  let name (object : Object) : String := nameIn (some object)
+
   let own (key : String) : Bool := (tree.attribute? forFormat "Layout" key above element).isSome
   let placement := match general Gen.LayoutAttributes.Placement with
     | some (.name name) => name
     | _ => if isBlock then "Block" else "Inline"
+  let borderStyle : Edges String := if isCell && !own "BorderStyle" then
+      .read place borderStyleOf "None" (blocks Gen.BlockLayoutAttributes.TBorderStyle)
+    else .read place borderStyleOf "None" (general Gen.LayoutAttributes.BorderStyle)
+  let thickness : Edges Rat := .read place number 0 (general Gen.LayoutAttributes.BorderThickness)
   { placement
     mode := directionsOf (nameIn (general Gen.LayoutAttributes.WritingMode))
     background := (general Gen.LayoutAttributes.BackgroundColor).bind color
     borderColor := match general Gen.LayoutAttributes.BorderColor with
       | none => ⟨none, none, none, none⟩
       | object => .read place (fun one => some (color one)) none object (fun all => all.all (·.number?.isSome))
-    borderStyle := if isCell && !own "BorderStyle" then .read place name "None" (blocks Gen.BlockLayoutAttributes.TBorderStyle)
-      else .read place name "None" (general Gen.LayoutAttributes.BorderStyle)
-    borderWidth := .read place number 0 (general Gen.LayoutAttributes.BorderThickness)
+    borderStyle
+    borderWidth := ⟨thicknessOf borderStyle.before thickness.before, thicknessOf borderStyle.after thickness.after,
+      thicknessOf borderStyle.start thickness.start, thicknessOf borderStyle.stop thickness.stop⟩
     padding := if isCell && !own "Padding" then .read place number 0 (blocks Gen.BlockLayoutAttributes.TPadding)
       else .read place number 0 (general Gen.LayoutAttributes.Padding)
     color := (general Gen.LayoutAttributes.Color).bind color, spaceBefore :=

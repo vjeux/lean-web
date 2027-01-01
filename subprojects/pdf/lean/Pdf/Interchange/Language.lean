@@ -1,3 +1,4 @@
+import Pdf.Adobe.Gen.Languages
 import Pdf.TextString
 
 /-!
@@ -67,5 +68,15 @@ def isLanguageTag (text : String) : Bool :=
 /-- The language that an entry `Lang` says, which is the empty text where nobody knows it: for one that says so itself (0xcf417eaf), and for
 one that is no language (table 29, 0xddd11856). -/
 def languageIn (text : String) : String := if isLanguageTag text then text else ""
+
+/-- Whether a language is read from right to left, by its tag (13.7.2.2.6, 0x842272aa): by the script in it, and without one by the script that the language is
+likely written in there. An unknown one is not. -/
+def isRightToLeft (tag : String) : Bool :=
+  match tag.toLower.splitOn "-" with
+  | [] => false
+  | language :: rest => match rest.find? (LanguageTag.isLetters · 4 4) with
+    | some script => Adobe.Gen.backwardScripts.contains script
+    | none => Adobe.Gen.backwardLanguages.contains language
+        || rest.head?.any fun region => Adobe.Gen.backwardLanguages.contains s!"{language}-{region}"
 
 end Pdf

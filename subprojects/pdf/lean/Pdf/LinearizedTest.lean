@@ -79,28 +79,28 @@ def packed (all : List (Nat × Nat)) : List UInt8 :=
 /-- An entry of a table for an object that begins there (7.5.4). -/
 def entry (place : Nat) : String := s!"{FileTest.digits 10 place} 00000 n \n"
 
-/-- A document of three pages in the order of annex F, whose second page comes first. That one has the objects 11 and 12. The first page has 1
+/-- A document of three pages in the order of annex F, whose second page comes first. That one has the objects 10 and 11. The first page has 1
 and 2, the third 3, 4 and 5, and both use 6; behind them stands the tree of pages, 7. `known` is the same file as it was made before, since
-places stand in front of what is there. -/
+places stand in front of what is there. The stream of hints has the last number (F.3.6). -/
 def threePages (known : Made) : Made :=
   let (place, stop) := (known.place, known.stop)
-  let hint := stop 10 - place 10
+  let hint := stop 12 - place 12
   -- The places in the tables are those of a file without them (F.4.1).
-  let bare (at' : Nat) : Nat := if place 10 < at' then at' - hint else at'
+  let bare (at' : Nat) : Nat := if place 12 < at' then at' - hint else at'
   -- The pages in the order of the file: the first and the last object of each, and its content.
-  let pages := [(11, 12, 12), (1, 2, 2), (3, 5, 4)]
+  let pages := [(10, 11, 11), (1, 2, 2), (3, 5, 4)]
   let least (all : List Nat) : Nat := all.foldl min (all.headD 0)
   let (lengths, offsets, contents) := (pages.map fun (first, last, _) => stop last - place first,
     pages.map fun (first, _, content) => place content - place first, pages.map fun (_, _, content) => stop content - place content)
   let column (width : Nat) (all : List Nat) : List UInt8 := packed (all.map (width, ·))
   let more (all : List Nat) : List UInt8 := column 8 (all.map (· - least all))
   -- Tables F.3 and F.4: 2, 2 and 3 objects; the last two pages use the third group, an eighth and three eighths behind the beginning.
-  let ofPages := packed [(32, 2), (32, bare (place 11)), (16, 1), (32, least lengths), (16, 8), (32, least offsets), (16, 8),
+  let ofPages := packed [(32, 2), (32, bare (place 10)), (16, 1), (32, least lengths), (16, 8), (32, least offsets), (16, 8),
     (32, least contents),
       (16, 8), (16, 1), (16, 2), (16, 4), (16, 8)]
     ++ column 1 [0, 0, 1] ++ more lengths ++ column 1 [0, 1, 1] ++ column 2 [2, 2] ++ column 4 [1, 3] ++ more offsets ++ more contents
   -- Tables F.5 and F.6: the two objects of the first page, and the one that is shared, which alone has a signature.
-  let groups := [11, 12, 6].map fun number => stop number - place number
+  let groups := [10, 11, 6].map fun number => stop number - place number
   let ofShared := packed [(32, 6), (32, bare (place 6)), (32, 2), (32, 3), (16, 1), (32, least groups), (16, 8)]
     ++ more groups ++ column 1 [0, 0, 1] ++ column 128 [7] ++ column 1 [0, 0, 0]
   let hints : ByteArray := ⟨(ofPages ++ ofShared).toArray⟩
@@ -110,19 +110,19 @@ def threePages (known : Made) : Made :=
   let content (n : Nat) : ByteArray := s!"<</Length {FileTest.digits 2 n}>>\nstream\n{String.ofList (List.replicate n 'n')}\nendstream".toUTF8
   let font := "/Font<</F 6 0 R>>"
   let made : Made := ({ bytes := "%PDF-1.4\n".toUTF8 } : Made).object 8
-    (s!"<</Linearized 1/L {number known.bytes.size}/H[{number (place 10)} "
-    ++ s!"{number hint}]/O 11/E {number (stop 12)}/N 3/P 1/T {number (known.tables.2 + 8)}>>").toUTF8
+    (s!"<</Linearized 1/L {number known.bytes.size}/H[{number (place 12)} "
+    ++ s!"{number hint}]/O 10/E {number (stop 11)}/N 3/P 1/T {number (known.tables.2 + 8)}>>").toUTF8
   let first := made.bytes.size
   let made := made.add (s!"xref\n8 5\n{String.join ([8, 9, 10, 11, 12].map fun n => entry (place n))}"
     ++ s!"trailer\n<</Size 13/Root 9 0 R/Prev {number known.tables.2}>>\nstartxref\n0\n%%EOF\n").toUTF8
-  let made := (made.object 9 "<</Type/Catalog/Pages 7 0 R>>".toUTF8).object 10
+  let made := (made.object 9 "<</Type/Catalog/Pages 7 0 R>>".toUTF8).object 12
     (s!"<</S {number ofPages.length}/Length {number hints.size}>>\nstream\n".toUTF8 ++ hints ++ "\nendstream".toUTF8)
-  let made := (made.object 11 (page "" "12 0 R")).object 12 (content 10)
+  let made := (made.object 10 (page "" "11 0 R")).object 11 (content 10)
   let made := ((((made.object 1 (page font "2 0 R")).object 2 (content 20)).object 3 (page font "[4 0 R 5 0 R]")).object 4
     (content 30)).object
     5 (content 40)
   let made := (made.object 6 "<</BaseFont/Helvetica/Type/Font/Subtype/Type1>>".toUTF8).object 7
-    "<</Type/Pages/Kids[1 0 R 11 0 R 3 0 R]/Count 3>>".toUTF8
+    "<</Type/Pages/Kids[1 0 R 10 0 R 3 0 R]/Count 3>>".toUTF8
   let last := made.bytes.size
   { made.add (s!"xref\n0 8\n0000000000 65535 f \n{String.join ([1, 2, 3, 4, 5, 6, 7].map fun n => entry (place n))}"
     ++ s!"trailer\n<</Size 8>>\nstartxref\n{number first}\n%%EOF\n").toUTF8 with tables := (first, last) }
@@ -145,14 +145,67 @@ def hint_tables_are_read : Bool :=
   match (File.read file).toOption, parameters? file, hints? file with
   | some read, some parameters, some hints =>
     read.faults.isEmpty && (read.linearizationProblems parameters).toOption == some [] && parameters.firstIndex == 1
-      && rangesFor hints 1 == [(0, linearized.stop 12)] && needs hints 0 [1, 2, 6] && needs hints 2 [3, 4, 5, 6]
+      && rangesFor hints 1 == [(0, linearized.stop 11)] && needs hints 0 [1, 2, 6] && needs hints 2 [3, 4, 5, 6]
       && hints.pages.pages.map (·.shared) == [[], [(2, 1 / 8)], [(2, 3 / 8)]] && hints.shared.map (·.signature) == [none, none, some 7]
-      && [[4], [2], [6], [12], [7]].map (unchanged hints) == [[0, 1], [1, 2], [1], [0, 2], [0, 1, 2]]
+      && [[4], [2], [6], [11], [7]].map (unchanged hints) == [[0, 1], [1, 2], [1], [0, 2], [0, 1, 2]]
       -- One byte more, and the tables say nothing until somebody has looked (table F.1, `L`).
       && (parameters? (file.push 10)).isNone
   | _, _, _ => false
 
 #guard hint_tables_are_read
+
+/-- A document of one page for a slow way, whose objects stand there in this order: 1 is its tree of pages, and the others belong to the first group. `hint` is the
+number of the stream of hints, which has nothing in it here. -/
+def onePage (own : List (Nat × String)) (hint : Nat) (linearization : Nat := 2) : Option (List String) := do
+  let draft := (own.foldl (init := ({} : Draft)) fun draft (number, value) => draft.object number value).object 1 "<</Count 1/Kids[3 0 R]/Type/Pages>>"
+  let places := draft.places
+  let first := (own.map (·.1)).mergeSort (· ≤ ·)
+  let rows (numbers : List Nat) : String := String.join (numbers.map fun n => entry ((places.lookup n).getD 0))
+  let main := draft.bytes.size
+  let bytes := draft.bytes ++ s!"xref\n0 2\n0000000000 65535 f \n{rows [1]}trailer\n<</Size 2>>\nstartxref\n0\n%%EOF\n".toUTF8
+  let start := bytes.size
+  let bytes := bytes ++ (s!"xref\n{first.headD 0} {first.length}\n{rows first}trailer\n<</Root 4 0 R/Prev {main}/Size {first.length + 2}>>\n"
+    ++ s!"startxref\n{start}\n%%EOF\n").toUTF8
+  let file ← (File.read bytes).toOption
+  (file.linearizationProblems { number := linearization, length := bytes.size, hints := [((places.lookup hint).getD 0, 10)], firstPage := 3
+                                firstPageEnd := 0, firstIndex := 0, pages := 1, mainTable := main }).toOption
+
+/-- spec 070 FR1: what annex F says of the two groups, of the streams of hints and of the first page, each with a file that breaks it. In the right one 2 has the
+parameters, 3 is the page, 4 the catalog, 5 its content, 6 a font, and 7 the stream of hints. -/
+def linearized_files_have_their_order : Bool :=
+  let catalog := (4, "<</Pages 1 0 R/Type/Catalog>>")
+  let page (content : Nat := 5) := (3, s!"<</MediaBox[0 0 9 9]/Contents {content} 0 R/Parent 1 0 R/Type/Page/Resources<</Font<</F 6 0 R>>>>>>")
+  let (content, font, hints) := ((5, "<</Length 1>>stream\nq\nendstream"), (6, "<</BaseFont/Helvetica/Type/Font/Subtype/Type1>>"),
+    (7, "<</Length 1>>stream\nh\nendstream"))
+  let parameters := (2, "<</Linearized 1>>")
+  onePage [parameters, catalog, hints, page, content, font] 7 == some []
+    -- The content stands in front of its page (F.3.7).
+    && onePage [parameters, catalog, hints, content, page, font] 7 == some ["F.3.7: page object"]
+    -- An action that the document opens with can stand there (F.3.5), though the page has it too.
+    && onePage [parameters, (4, "<</Pages 1 0 R/Type/Catalog/OpenAction 5 0 R>>"), hints, content, page, font] 7 == some []
+    -- The stream of hints has a number in front of others, and something refers to it (F.3.6).
+    && onePage [parameters, catalog, content, page, font, hints] 5 == some ["F.3.7: page object", "F.3.6: references", "F.3.6: numbers"]
+    && onePage [parameters, (4, "<</Pages 1 0 R/Type/Catalog/Hints 7 0 R>>"), hints, page, content, font] 7 == some ["F.3.6: references"]
+    -- There is no such stream in the first table, and no entry for the parameters (F.3.3).
+    && onePage [parameters, catalog, page, content, font] 7 == some ["F.3.6: numbers"]
+    -- The parameters have the number 9, which would put all others into the second group.
+    && onePage [parameters, catalog, hints, page, content, font] 7 9 == some ["F.3.1: first group", "F.3.4: numbers", "F.3.3: entry"]
+
+#guard linearized_files_have_their_order
+
+/-- spec 070 FR1: where the entries are a stream, all of it is asked for once for the entries of any page (G.4, table F.1), and what stands behind the
+parameters says that it is so. -/
+def streams_of_entries_are_asked_for_whole : Bool :=
+  let hasStreams (behind : String) : Option Bool :=
+    let head := "%PDF-1.5\n1 0 obj\n<</Linearized 1/L 150/H [1 80]/O 4/E 100/N 1/T 110>>\nendobj\n" ++ behind
+    (parameters? (head ++ String.ofList (List.replicate (150 - head.length) ' ')).toUTF8).map (·.hasStreams)
+  let asked := (hints? linearized.bytes).map fun hints =>
+    let parameters := { hints.parameters with hasStreams := true }
+    (parameters, (rangesFor { hints with parameters } 0).filter fun (start, _) => parameters.mainTable ≤ start)
+  hasStreams "xref\n" == some false && hasStreams "2 0 obj\n" == some true
+    && asked.any (fun (parameters, ranges) => ranges == [(parameters.mainTable, parameters.length - parameters.mainTable)])
+
+#guard streams_of_entries_are_asked_for_whole
 
 /-- spec 070 FR1: negative `/H` hint offsets/lengths are rejected instead of clamping to `0` (table F.1). -/
 def negative_linearized_hints_are_rejected : Bool :=

@@ -146,6 +146,8 @@ structure Context where
   profile : Profile := .standard
   /-- Whether images are painted. Who only wants to know what a page says needs none. -/
   hasImages : Bool := true
+  /-- The glyphs that are content streams and are being painted now, by their objects: one that refers to itself is not painted in itself (remark 4134). -/
+  glyphs : List (Nat × Nat) := []
   /-- The fonts of the document by their objects, each read when the first string is shown in it, and only once. -/
   fonts : Std.HashMap (Nat × Nat) (Thunk (Except Stop (Font × Program))) := {}
 

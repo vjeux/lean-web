@@ -59,19 +59,70 @@ inductive Masking where
 
 end
 
-/-- How much of a stroke is adjusted (10.7.5: 0x8a74c705, 0xb4478d60, 0x39a52f62, 0x725cbac1): with it a line is as wide as the nearest
-whole number of pixels, and never less than one. Its place on the grid of pixels is left to whoever draws (`docs/open-points.md`). -/
-def Look.adjusted (look : Look) (pen : Pen) (matrix : Transform) : Pen :=
-  if !look.adjustsStrokes then pen
+namespace Stroke
+
+/-- Where the middle of a line goes that is a whole number of pixels thick, so that both of its sides are sides of pixels: to the nearest such place. -/
+def onGrid (pixels x : Rat) : Rat := (x - pixels / 2 + 1 / 2).floor + pixels / 2
+
+/-- spec 070 FR14: a line on the grid has the sides of pixels at both of its own, so it has something of exactly as many pixels as it is thick, and it is not
+farther than half a pixel from where it was. -/
+theorem sides_are_on_the_grid (pixels : Nat) (x : Rat) :
+    ∃ first : Int, onGrid pixels x - pixels / 2 = first ∧ onGrid pixels x + pixels / 2 = ((first + pixels : Int) : Rat) ∧
+      onGrid pixels x - x ≤ 1 / 2 ∧ x - onGrid pixels x < 1 / 2 := by
+  refine ⟨(x - (pixels : Rat) / 2 + 1 / 2).floor, ?_, ?_, ?_, ?_⟩
+  · simp only [onGrid]; grind
+  · simp only [onGrid, Rat.intCast_add, Rat.intCast_natCast]; grind
+  · have := Rat.floor_le (x - (pixels : Rat) / 2 + 1 / 2); simp only [onGrid]; grind
+  · have := Rat.lt_floor_add_one (x - (pixels : Rat) / 2 + 1 / 2); simp only [onGrid]; grind
+
+/-- Whether a part of a path is a straight line up or down, or along a row of pixels: only these can be as thick everywhere. -/
+def runs (p : Point) : Raster.Segment → Bool × Bool
+  | .line q => (p ≠ q && p.x = q.x, p ≠ q && p.y = q.y)
+  | _ => (false, false)
+
+/-- A contour on the device whose straight lines along the rows and the columns of pixels lie on the grid, for the thickness of those that go up and of those
+that go along. What is between them goes with its ends. -/
+def contourOnGrid (up along : Rat) (contour : Raster.Contour) : Raster.Contour :=
+  let stops := contour.segments.map Raster.Segment.stop
+  let last := stops.getLast?.getD contour.start
+  let own := ((contour.start :: stops).zip contour.segments).map fun (p, segment) => runs p segment
+  -- The line that closes it, or its other end where that is the first point again.
+  let (before, behind) : (Bool × Bool) × (Bool × Bool) :=
+    if !contour.closed then ((false, false), (false, false))
+    else if last = contour.start then (own.getLast?.getD (false, false), own.head?.getD (false, false))
+    else let closing := runs last (.line contour.start); (closing, closing)
+  let moves := ((contour.start :: stops).zip ((before :: own).zip (own ++ [behind]))).map fun (p, one, other) =>
+    (⟨if one.1 || other.1 then onGrid up p.x - p.x else 0, if one.2 || other.2 then onGrid along p.y - p.y else 0⟩ : Point)
+  let plus (p by' : Point) : Point := ⟨p.x + by'.x, p.y + by'.y⟩
+  { contour with
+    start := plus contour.start (moves.headD ⟨0, 0⟩)
+    segments := (contour.segments.zip (moves.zip (moves.drop 1))).map fun (segment, first, last) => match segment with
+      | .line p => .line (plus p last)
+      | .quad c p => .quad (plus c ⟨(first.x + last.x) / 2, (first.y + last.y) / 2⟩) (plus p last)
+      | .cubic c₁ c₂ p => .cubic (plus c₁ first) (plus c₂ last) (plus p last) }
+
+end Stroke
+
+/-- A stroke with its width and its coordinates adjusted (10.7.5: 0x8a74c705, 0xb4478d60, 0x39a52f62, 0x725cbac1): a line is as thick as the nearest whole
+number of pixels, and never less than one, and one that goes along a row or a column of them has its sides where they have theirs. Nothing says how the
+coordinates are adjusted (`docs/open-points.md`). -/
+def Look.adjusted (look : Look) (pen : Pen) (matrix : Transform) (path : Raster.Path) : Pen × Raster.Path :=
+  if !look.adjustsStrokes then (pen, path)
   else
-    let area := matrix.a * matrix.d - matrix.b * matrix.c
-    let scale := Function.root (if area < 0 then -area else area)
-    if scale = 0 then pen else { pen with width := max 1 (pen.width * scale + 1 / 2).floor / scale }
+    -- How thick a line is that goes up, and one that goes along a row: a little more where that is no fraction, so that no side is beyond its pixels.
+    let size (a b : Rat) : Rat :=
+      let square := a * a + b * b
+      let root := Function.root square
+      pen.width * if root * root = square then root else root * (1 + 1 / 2 ^ 200)
+    let (up, along) := (size matrix.a matrix.c, size matrix.b matrix.d)
+    let pixels (size : Rat) : Rat := max 1 (size + 1 / 2).floor
+    let stretch (size : Rat) : Rat := if size = 0 then 1 else pixels size / size
+    ({ pen with stretch := (stretch up, stretch along) }, path.map (Stroke.contourOnGrid (pixels up) (pixels along)))
 
 /-- A shape with what asking it takes. -/
 def Shape.placed (look : Look) : Shape → Placed
   | .fill rule path => .fill (.ofFill rule path)
-  | .stroke pen matrix path => .stroke (Stroked.of? (look.adjusted pen matrix) matrix path)
+  | .stroke pen matrix path => let (pen, path) := look.adjusted pen matrix path; .stroke (Stroked.of? pen matrix path)
   | .image own matrix => .image own matrix
   | .stencil own matrix => .stencil own matrix
   | .shading own matrix => .shading own matrix

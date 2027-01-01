@@ -1355,36 +1355,64 @@ theorem default_pen_values :
 
 theorem strokes_empty_path (pen : Pen) (matrix : Transform) (x : Point) :
     pen.strokes matrix [] x = false := by
+  have nothing : ∀ own, pen.traced? matrix [] = some own → own.2.2.2 = [] := by
+    intro own h
+    simp only [Pen.traced?, Option.map_eq_some_iff] at h
+    obtain ⟨back, _, rfl⟩ := h
+    dsimp only
+    split <;> simp [Raster.Path.transform]
   unfold Pen.strokes
   split
   · rfl
-  · cases Matrix.inverse? matrix <;> simp [Raster.Path.transform]
+  · rename_i h
+    have none' := nothing _ h
+    dsimp only at none' ⊢
+    rw [none']
+    rfl
 
 theorem strokes_singular_matrix_pos_width (pen : Pen) (matrix : Transform)
     (path : Raster.Path) (x : Point) (hw : pen.width ≠ 0) (hm : Matrix.inverse? matrix = none) :
     pen.strokes matrix path x = false := by
-  simp [Pen.strokes, hw, hm]
+  have none' : Matrix.inverse? (pen.inOwnSpace matrix).2 = none := by
+    have flat : matrix.a * matrix.d - matrix.b * matrix.c = 0 := by
+      simp only [Matrix.inverse?] at hm
+      split at hm
+      · assumption
+      · cases hm
+    simp only [Pen.inOwnSpace, hw, ite_false, Matrix.inverse?]
+    rw [ite_eq_left]
+    grind
+  simp [Pen.strokes, Pen.traced?, none']
 
-/-- A zero-width pen strokes as a 1-pixel device hairline independently of the CTM (Clause 8.4.3.2). -/
+/-- What a pen without a width and without dashes follows: it is one pixel wide in the space of the device itself. -/
+private theorem traced?_zero_width (pen : Pen) (matrix : Transform) (path : Raster.Path) (hw : pen.width = 0) (hd : pen.dashes = []) :
+    pen.traced? matrix path = some ({ pen with width := 1 }, {}, {}, path.flatMap (Stroke.traces { pen with width := 1 } {})) := by
+  simp [Pen.traced?, Pen.inOwnSpace, hw, hd, rat_inv_transform_id, rat_transform_id_path]
+
+/-- A zero-width pen without dashes strokes as a 1-pixel device hairline independently of the CTM (Clause 8.4.3.2). -/
 theorem strokes_zero_width_eq_unit (pen : Pen) (matrix : Transform) (path : Raster.Path)
-    (x : Point) (hw : pen.width = 0) :
+    (x : Point) (hw : pen.width = 0) (hd : pen.dashes = []) (hs : pen.stretch = (1, 1)) :
     pen.strokes matrix path x = ({ pen with width := 1 } : Pen).strokes {} path x := by
-  have hw1 : ({ pen with width := 1 } : Pen).width ≠ 0 := by
-    simp only
-    decide
-  simp [Pen.strokes, hw, hw1, rat_inv_transform_id, rat_transform_id_path, rat_transform_id_apply]
+  have own : ({ pen with width := 1 } : Pen).traced? {} path
+      = some ({ pen with width := 1 }, {}, {}, path.flatMap (Stroke.traces { pen with width := 1 } {})) := by
+    have same : ({ a := 1 * 1, b := 1 * 0, c := 1 * 0, d := 1 * 1, e := 0, f := 0 } : Transform) = {} := by decide +kernel
+    have one : (1 : Rat) ≠ 0 := by decide
+    simp [Pen.traced?, Pen.inOwnSpace, hd, hs, one, rat_inv_transform_id, rat_transform_id_path]
+  simp only [Pen.strokes, traced?_zero_width pen matrix path hw hd, own]
 
-/-- spec 070 FR12: a line of the width 0 is as thin on every page, whatever its transformation is. -/
+/-- spec 070 FR12: a line of the width 0 is as thin on every page, whatever its transformation is. Its dashes are another matter: these are lengths of user
+space. -/
 theorem strokes_zero_width_ignores_matrix (pen : Pen) (m₁ m₂ : Transform)
-    (path : Raster.Path) (x : Point) (hw : pen.width = 0) :
+    (path : Raster.Path) (x : Point) (hw : pen.width = 0) (hd : pen.dashes = []) :
     pen.strokes m₁ path x = pen.strokes m₂ path x := by
-  simp [Pen.strokes, hw]
+  simp only [Pen.strokes, traced?_zero_width pen _ path hw hd]
 
 theorem pieces?_zero_width_eq_unit (pen : Pen) (matrix : Transform) (path : Raster.Path)
-    (hw : pen.width = 0) :
+    (hw : pen.width = 0) (hd : pen.dashes = []) :
     pen.pieces? matrix path =
       some ({ pen with width := 1 }, {}, path.flatMap (Stroke.contourPieces { pen with width := 1 } {})) := by
-  simp [Pen.pieces?, hw, rat_inv_transform_id, rat_transform_id_path]
+  simp only [Pen.pieces?, traced?_zero_width pen matrix path hw hd, Option.map_some, List.flatMap_assoc]
+  rfl
 
 theorem contourHas_single_point_open (pen : Pen) (matrix : Transform) (p : Point) (x : Point) :
     contourHas pen matrix { start := p, segments := [], closed := false } x = false := by
@@ -1397,15 +1425,15 @@ theorem contourHas_single_point_closed (pen : Pen) (matrix : Transform) (p : Poi
 
 theorem contourPieces_single_point_open (pen : Pen) (matrix : Transform) (p : Point) :
     contourPieces pen matrix { start := p, segments := [], closed := false } = [] := by
-  simp [contourPieces, pointsOf_no_segments]
+  simp [contourPieces, traces, pointsOf_no_segments]
 
 theorem contourPieces_single_point_closed_round (pen : Pen) (matrix : Transform) (p : Point) (hcap : pen.cap = .round) :
     contourPieces pen matrix { start := p, segments := [], closed := true } = [.disk p] := by
-  simp [contourPieces, pointsOf_no_segments, hcap]
+  simp [contourPieces, traces, Trace.pieces, pointsOf_no_segments, hcap]
 
 theorem contourPieces_single_point_closed_nonround (pen : Pen) (matrix : Transform) (p : Point) (hcap : pen.cap ≠ .round) :
     contourPieces pen matrix { start := p, segments := [], closed := true } = [] := by
-  simp [contourPieces, pointsOf_no_segments, hcap]
+  simp [contourPieces, traces, Trace.pieces, pointsOf_no_segments, hcap]
 
 theorem capPieces_butt (half : Rat) (p outwards : Point) :
     capPieces .butt half p outwards = [] := rfl

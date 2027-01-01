@@ -9,7 +9,7 @@ publish.workspace = true
 
 [package.metadata.gen]
 writes = "lean/Pdf/Adobe/Gen/"
-reads = ["adobe-core14-metrics", "adobe-glyph-list", "cmap-resources", "mapping-resources-pdf"]
+reads = ["adobe-core14-metrics", "adobe-glyph-list", "cldr", "cmap-resources", "mapping-resources-pdf"]
 
 [dependencies]
 anyhow.workspace = true

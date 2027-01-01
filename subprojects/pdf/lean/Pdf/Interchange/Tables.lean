@@ -1,4 +1,6 @@
+import Pdf.Adobe.Gen.Languages
 import Pdf.Interchange.Layout
+import Unicode.Casing.Text
 
 /-!
 # Tables, lists and fields of a tagged document (ISO 32000-2, 14.8.4.8 and 14.8.5.5 to 14.8.5.8)
@@ -125,16 +127,28 @@ def tracks (count : Nat) (sizes : List (Nat × Nat × Rat)) : List Rat :=
 
 /-! ## Lists (tables 370 and 382) -/
 
+/-- The capital letters of a language in their order (table 382, 0x33f87f99), by its tag as far as there are letters for that: those of
+`zh-Hant-HK` are those of `zh-Hant`. A language without any, and none at all, has those of English. -/
+def alphabetOf (language : String) : List String :=
+  let of (tag : String) : Option String := Adobe.Gen.alphabets.lookup tag
+  let parts := language.toLower.splitOn "-"
+  let own := ((List.range parts.length).map fun cut => "-".intercalate (parts.take (parts.length - cut))).findSome? of
+  ((own <|> of "en").getD "").splitOn " "
+
+/-- A number in letters: `A` to `Z` and then `AA` to `ZZ`, as the labels of pages have them (table 161), with as many letters as a language has. -/
+def lettered (letters : List String) (n : Nat) : String :=
+  if n = 0 || letters.isEmpty then "" else String.join (List.replicate ((n - 1) / letters.length + 1) (letters.getD ((n - 1) % letters.length) ""))
+
 /-- Whether a list is in an order (0xc86c69b7 of table 382), and the label of an item where the list itself has none: a number or a letter,
-or a mark. -/
-def listLabel (numbering : String) (index : Nat) : Bool × String :=
+or a mark. The letters are those of the language that holds there (0x33f87f99). -/
+def listLabel (numbering language : String) (index : Nat) : Bool × String :=
   let n := index + 1
   match numbering with
   | "Decimal" => (true, toString n)
   | "UpperRoman" => (true, numeral (some "R") n)
   | "LowerRoman" => (true, numeral (some "r") n)
-  | "UpperAlpha" => (true, numeral (some "A") n)
-  | "LowerAlpha" => (true, numeral (some "a") n)
+  | "UpperAlpha" => (true, lettered (alphabetOf language) n)
+  | "LowerAlpha" => (true, Unicode.String.lowercase (lettered (alphabetOf language) n) (language.toLower.splitOn "-").head?)
   | "Ordered" => (true, toString n)
   | "Disc" => (false, "•")
   | "Circle" => (false, "◦")

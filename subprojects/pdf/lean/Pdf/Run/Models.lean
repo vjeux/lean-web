@@ -49,6 +49,10 @@ def ofMeasurement (one : Measurement) : Json :=
     ("lines", .arr (one.lines.map fun (p, q) => .arr [ofVector p, ofVector q])),
     ("arcs", .arr (one.arcs.map fun (center, p, q) => .arr [ofVector center, ofVector p, ofVector q])),
     ("at", ofVector one.textAt), ("right", ofVector one.textRight), ("up", ofVector one.textUp), ("size", .str (near one.textSize)),
+    ("extension", .str (near one.extension)), ("stands", match one.textPoint with
+      | .lowerLeft => .str "lower left"
+      | .leftMiddle => .str "left"
+      | .nearestTo p => .arr [.str "nearest to", ofVector p]),
     ("box", orNull (fun (n, m) => .arr [.num n, .num m]) one.textBox), ("nodes", words one.nodes), ("name", orNull .str one.name),
     ("comment", ofIdentifier one.comment)]
 
@@ -124,6 +128,7 @@ def models (request : Json) (file : File) (page : Page) : Json :=
     let (isSeen, isSame) := commentState place data one (view.bind (·.identifier)) model
     return .arr [.str (other.contents place), .bool isSeen, orNull .bool isSame])
   let scenes := all.filterMap fun one => if one.type == "3D" then Scene.read? place one else none
+  let language := (textOf? (Gen.Catalog.get place file.catalog Gen.Catalog.Lang)).getD ""
   let isWhole := !has request "hidden"
   let states (activation : Activation) : Json := .arr ([(true, true, false, false), (true, false, false, false), (true, true, true, false),
     (true, true, false, true)].map fun (isOpen, isSeen, isAsked, isPrinting) => .bool (activation.isActive isOpen isSeen isAsked isPrinting))
@@ -159,7 +164,7 @@ def models (request : Json) (file : File) (page : Page) : Json :=
         ("earth", orNull ofPlaces (modelPlaces? place annotation.entries)),
         ("starts", .str media.starts), ("stops", .str media.stops), ("motion", ofMotion media.motion times),
         ("window", if media.isWindowed then
-          ofRectangle (richWindow place presentation ⟨0, 0, 1000, 1000⟩ file.preferences.isRightToLeft) else .null),
+          ofRectangle (richWindow place presentation ⟨0, 0, 1000, 1000⟩ (isRightToLeft language)) else .null),
         -- What the parts answer that a view has something for, which is their state in a view that is made now.
         ("parts", .arr ((stateFor (media.parts.map (·.1)) fun part => asked.lookup part).map fun ((number, _), state) =>
           .arr [.num number, .str state]))]

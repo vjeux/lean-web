@@ -36,9 +36,22 @@ def classOf (name : String) : NameClass :=
 theorem classes_of_names : classOf "ADBE_Extn" = .second "ADBE" ∧ classOf "GTS_PDFX" = .second "GTS" ∧ classOf "XXmine" = .third
     ∧ classOf "FlateDecode" = .first := by decide +kernel
 
+/-- What a user has been told while a document was shown. -/
+structure Told where
+  /-- What stopped something, in the order in which it came. -/
+  errors : List Stop := []
+  /-- Something that nobody here knows was among it, and the user knows that no more of that is told. -/
+  hasUnknown : Bool := false
+deriving Repr
+
+/-- Something has stopped (I.2): the first thing that is not known here is told, with that no more such errors will be, and later ones are not (0xef4143b3). All
+else is always told, such as a file that can't be read or a command that failed (0x432599bd). Whatever it was, the rest goes on (0x1d782a1b). -/
+def Told.after (told : Told) (stop : Stop) : Told := match stop with
+  | .unsupported _ => if told.hasUnknown then told else { errors := told.errors ++ [stop], hasUnknown := true }
+  | _ => { told with errors := told.errors ++ [stop] }
+
 /-- What a viewer tells its user about a file before it shows it (I.2, 0x375523cc): that its version is a later one than the viewer's, which
-developers have added to it, and which of its requirements the viewer does not meet. The first thing that it does not know is told, too, and
-later ones of the same kind are not (0xef4143b3); what fails by itself, such as a file that can't be read, always is (0x432599bd). -/
+developers have added to it, and which of its requirements the viewer does not meet. -/
 structure Warning where
   version : Option Version
   extensions : List Extension

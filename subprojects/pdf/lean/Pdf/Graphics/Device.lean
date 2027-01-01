@@ -73,10 +73,11 @@ def transferred (transfer : Tone) (isInk : Bool) (x : Rat) : Except FunctionFail
 
 /-- The functions of the graphics state: one that holds for every component (0x050addaa), or four, which are those of a screen's three
 lights with the gray behind them, or those of the four inks (0x74257d6e; table 57, 0x1c28def5). A device with three components takes the
-first three of them, and one with gray the last (0xcbe2c0f6). -/
+first three of them, and one with gray the last (0xcbe2c0f6). An ink that the device has beside those of its space gets none of them: only a halftone
+can have one for it (0x95624ef1). -/
 def transferFor (functions : List Tone) (components place : Nat) : Tone :=
   match functions with
-  | [one] => one
+  | [one] => if place < components then one else Except.ok
   | [r, g, b, gray] => if components = 1 then gray else ([r, g, b, gray][place]?).getD Except.ok
   | _ => Except.ok
 

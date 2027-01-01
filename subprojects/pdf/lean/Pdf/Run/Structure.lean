@@ -120,12 +120,13 @@ def ofElement (file : File) (tree : Tree) (formats : List String) (pages : List 
   let list : List (String × Json) := if role == "L" then
     let numbering := tree.numbering above element
     let items := (element.kids.filter fun | .inl kid => (tree.role kid).1 == "LI" | .inr _ => false).length
-    let (isOrdered, _) := listLabel numbering 0
+    let language := tree.languageAt (((textOf? (Gen.Catalog.get file.place file.catalog Gen.Catalog.Lang)).map languageIn).getD "") above element
+    let (isOrdered, _) := listLabel numbering language 0
     let beside := match above.head? with
       | some parent => parent.kids.filterMap fun | .inl kid => some kid | .inr _ => none
       | none => tree.elements
     [("numbering", .str numbering), ("ordered", .bool isOrdered),
-      ("labels", words ((List.range items).map fun i => (listLabel numbering i).2)),
+      ("labels", words ((List.range items).map fun i => (listLabel numbering language i).2)),
       ("continues", orFault ofIdentifier (tree.continued? beside element))] else []
   let field : List (String × Json) := (tree.printedField? element).toList.map fun one =>
     ("field", .obj [("role", .str one.role), ("state", .str one.state), ("description", .str one.description)])

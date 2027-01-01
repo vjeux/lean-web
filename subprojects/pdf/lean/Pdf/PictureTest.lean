@@ -91,13 +91,69 @@ def contents_reach_as_far_as_they_are_painted : Bool :=
     [("ExtGState", .dictionary [("A", .dictionary [("SA", .boolean true)])])])
   let isUpTo20 (own : Option (Option Rectangle)) : Bool := own.any (·.any fun r =>
     r.left == 0 && r.bottom == 0 && r.right == 40 && decide (20 - 1 / 64 ≤ r.top) && decide (r.top ≤ 20))
-  line "" == some (some ⟨5, 1995 / 100, 30, 2005 / 100⟩) && line "/A gs" == some (some ⟨5, 195 / 10, 30, 205 / 10⟩)
+  line "" == some (some ⟨5, 1995 / 100, 30, 2005 / 100⟩) && line "/A gs" == some (some ⟨5, 20, 30, 21⟩)
     && isUpTo20 (box (small s!"0 g {flat} f")) && isUpTo20 (box (small s!"{flat} W n 0 g 0 0 40 40 re f"))
     -- Up to the 38 columns that `steep` is above 0 in, and a line of the width 1 along `flat`.
     && (box (small s!"0 g {steep} f")).any (·.any fun r => decide (20 - 1 / 64 ≤ r.top) && decide (r.top ≤ 20))
     && (box (small s!"0 G 1 w {flat} S")).any (·.any fun r => decide (205 / 10 - 1 / 64 ≤ r.top) && decide (r.top ≤ 206 / 10))
 
 #guard contents_reach_as_far_as_they_are_painted
+
+/-- spec 070 FR14: with stroke adjustment a line along the pixels has the same thickness wherever it stands (10.7.5): the nearest whole number of them, and one for
+what is thinner. Without it that goes by its place. A corner of two such lines has both, a slanted line stays where it is, and under a transformation that stretches
+one axis each of the two directions has its own thickness. -/
+def adjusted_lines_are_as_thick_everywhere : Bool :=
+  let painted (draws : String) (x y : Int) (isAcross : Bool) : Option Nat := do
+    let sheet ← (sheet (small draws [("ExtGState", .dictionary [("A", .dictionary [("SA", .boolean true)])])]) true).toOption
+    let colors ← ((List.range 40).mapM fun (i : Nat) => if isAcross then sheet.pixelColor i y else sheet.pixelColor x i).toOption
+    return (colors.filter (· != white)).length
+  -- The pixels of a row that a line up through this place has, and those of a column that one along this row has.
+  let up (before : String) (place : String) : Option Nat := painted s!"{before} 0 0 0 RG {place} 2 m {place} 38 l S" 0 20 true
+  let along (before : String) (place : String) : Option Nat := painted s!"{before} 0 0 0 RG 2 {place} m 38 {place} l S" 20 0 false
+  let places := ["10", "10.3", "10.5", "10.75"]
+  (places.map fun place => up "0.1 w" place) == [some 2, some 1, some 1, some 1] && (places.map fun place => up "3 w" place) == [some 4, some 4, some 3, some 4]
+    && (places.all fun place => up "/A gs 0.1 w" place == some 1 && along "/A gs 0.1 w" place == some 1)
+    && (places.all fun place => up "/A gs 3 w" place == some 3 && along "/A gs 3.4 w" place == some 3 && along "/A gs 2.5 w" place == some 3)
+    -- The pen is 3 wide and 1 high on the device: 1.6 by 0.4 in units of 2 and of a half.
+    && up "/A gs 1.6 w 2 0 0 0.5 0 10 cm" "5.1" == some 3 && along "/A gs 1.6 w 2 0 0 0.5 0 10 cm" "5.1" == some 1
+    -- The sides of a rectangle, and a line that is none of both.
+    && painted "/A gs 1.2 w 0 0 0 RG 5.3 5.3 20.4 20.4 re S" 0 20 true == some 2 && painted "/A gs 1.2 w 0 0 0 RG 5.3 5.3 20.4 20.4 re S" 15 0 false == some 2
+    -- The side at 5.3 is in the row 34 from above, from the pixel 5 to the pixel 25.
+    && painted "/A gs 1.2 w 0 0 0 RG 5.3 5.3 20.4 20.4 re S" 0 34 true == some 21 && painted "/A gs 1 w 0 0 0 RG 0 0 m 40 40 l S" 0 20 true == some 3
+    && painted "/A gs 1 w 0 0 0 RG 10.3 2 m 10.3 20 l 15 25 20 30 25.3 30 c 38 30 l S" 0 29 true == some 1
+
+#guard adjusted_lines_are_as_thick_everywhere
+
+/-- spec 070 FR12: a glyph that shows itself, by its own text or by a form that it paints, has nothing in that place, and all else of it is painted
+(`docs/open-points.md`, 9.6.4). -/
+def glyphs_are_not_in_themselves : Bool :=
+  let stream (draws : String) (more : Dictionary := []) : Object := .stream more draws.toUTF8
+  let font : Dictionary := [("Font", .dictionary [("F", .reference 5 0)])]
+  let painted (glyph : String) (others : List Object := []) : Option Nat := do
+    let sheet ← (sheet (small "BT /F 10 Tf 2 2 Td (a) Tj ET" font ([.dictionary [("Type", name "Font"), ("Subtype", name "Type3"),
+      ("FontBBox", integers [0, 0, 1000, 1000]), ("FontMatrix", .array [.real (1 / 1000), .integer 0, .integer 0, .real (1 / 1000), .integer 0, .integer 0]),
+      ("CharProcs", .dictionary [("a", .reference 6 0)]), ("Encoding", .dictionary [("Differences", .array [.integer 97, name "a"])]),
+      ("FirstChar", .integer 97), ("LastChar", .integer 97), ("Widths", integers [500]),
+      ("Resources", .dictionary (font ++ [("XObject", .dictionary [("X", .reference 7 0)])]))], stream glyph] ++ others)) true).toOption
+    let colors ← ((List.range 1600).mapM fun (i : Nat) => sheet.pixelColor (i % 40 : Nat) (i / 40 : Nat)).toOption
+    return (colors.filter (· != white)).length
+  let square := "500 0 0 0 400 400 d1 0 0 400 400 re f"
+  let form := stream "BT /F 1 Tf 500 0 Td (a) Tj ET" [("Subtype", name "Form"), ("BBox", integers [0, 0, 1000, 1000]), ("Resources", .dictionary font)]
+  painted square [form] == some 16 && painted s!"{square} BT /F 1 Tf 500 0 Td (a) Tj ET" [form] == some 16 && painted s!"{square} /X Do" [form] == some 16
+    && painted s!"{square} 500 500 400 400 re f" [form] == some 32
+
+#guard glyphs_are_not_in_themselves
+
+/-- spec 070 FR12: the dashes of a line without a width are lengths of user space, as those of any other (8.4.3.6): in units of 4 pixels a dash of 2 and a gap of 1
+are 8 pixels and 4. -/
+def thin_lines_have_dashes_of_user_space : Bool :=
+  let row (width : String) : Option (List Bool) := do
+    let sheet ← (sheet (small s!"{width} w 0 0 0 RG [2 1] 0 d 4 0 0 4 0 0 cm 0 2.6 m 10 2.6 l S") false).toOption
+    ((List.range 30).mapM fun (x : Nat) => (sheet.pixelColor x 29).map (· != white)).toOption
+  let wanted : List Bool := (List.range 30).map fun x => x % 12 < 8
+  row "0" == some wanted && row "0.25" == some wanted
+
+#guard thin_lines_have_dashes_of_user_space
 
 /-- spec 070 FR15: the page has one budget, for a picture as for its sheet: five shapes whose pattern has a cell of 600 operators are over a
 limit of 2,000, and one is not. -/

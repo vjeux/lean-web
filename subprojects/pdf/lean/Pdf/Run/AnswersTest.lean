@@ -486,7 +486,7 @@ def bytes_are_asked_about : Bool :=
   let file := (file? [("ACME_Extra", .integer 1), ("Names", .reference 10 0)] [] [dict [("a", .integer 1)], dict [("a", .integer 1)]]).map (with' "two")
   let later := file.map (with' "three")
   says (about other (Written.bytes (.obj [("changed", nats [2])]))) [("linearized.pages", .num 3), ("linearized.first", .num 1),
-      ("linearized.problems", .arr []), ("linearized.needs.1", .arr [nats [0, LinearizedTest.linearized.stop 12]]),
+      ("linearized.problems", .arr []), ("linearized.needs.1", .arr [nats [0, LinearizedTest.linearized.stop 11]]),
       ("linearized.unchanged", nats [1, 2]), ("linearized.steps.0", texts ["links", "contents", "annotations", "fonts"])]
     && says (about file (Written.bytes (.obj [("same", .bool true)]))) [("copies", .arr [nats [11, 10]]), ("linearized", .null),
       ("private", .arr [texts ["ACME_Extra", "ACME"]]), ("identifiers", texts ["6f6e65", "74776f"])]

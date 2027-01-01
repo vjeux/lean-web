@@ -430,7 +430,8 @@ theorem budget_le_all (depth : Nat) :
                 · cases hg
               | content stream matrix =>
                 dsimp only at hg
-                by_cases hm : (decide (machine.state.text.mode = 3) || decide (machine.state.text.mode = 7)) = true
+                by_cases hm : (decide (machine.state.text.mode = 3) || decide (machine.state.text.mode = 7)
+                    || (context.place.identifier? stream).any context.glyphs.contains) = true
                 · simp only [hm, ↓reduceIte, Except.ok.injEq, Prod.mk.injEq] at hg; omega
                 · simp only [hm, Bool.false_eq_true, ↓reduceIte] at hg
                   cases hst : context.place.follow stream with
@@ -840,6 +841,9 @@ theorem isTransparent_ok_budget_le (context : Context) (helse : context.Elsewher
             · cases hf
             · exact inner marks (by simp; omega) _ ‹_› hf
         | part part isVisible marks =>
+          cases isVisible with
+          | false => exact goes false budget (Nat.le_refl _) (by simpa using h)
+          | true =>
           cases part with
           | xobject identifier entries =>
             simp only at h

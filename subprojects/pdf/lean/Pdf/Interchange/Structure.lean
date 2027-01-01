@@ -343,6 +343,12 @@ def Tree.isOneLink (tree : Tree) (link : Element) : Bool :=
     | _ => none
   !link.kids.any (fun | .inl kid => (tree.role kid).1 == "Link" | .inr _ => false) && goals.all fun own => some own == goals.head?
 
+/-- Whether the headings of a logical document are of two kinds, `H` and `Hn` (14.8.4.3, 0x390bd0ff): those in another document in it have their own. -/
+def Tree.mixesHeadings (tree : Tree) (document : Element) : Bool :=
+  let isDocument (one : Element) : Bool := ["Document", "DocumentFragment"].contains (tree.role one).1
+  let own := (document.all.filter fun (_, above) => !(above.dropLast.any isDocument)).map fun (one, _) => (tree.role one).1
+  own.contains "H" && own.any fun type => (headingLevel? type).isSome
+
 /-- All elements of a tree that are not where they can be, or whose namespace is none of those that the root lists (table 354, 0x96a22134),
 each with what is wrong. -/
 def Tree.problems (tree : Tree) : List (Element × List String) :=
@@ -359,7 +365,8 @@ def Tree.problems (tree : Tree) : List (Element × List String) :=
     let unknown := if tree.isTagged && !isStandard (tree.role element).2 own then [own] else []
     let space := if element.namespace'.all listed.contains then [] else ["NS"]
     let link := if own != "Link" || tree.isOneLink element then [] else ["Link"]
-    let all := (unknown ++ wrong ++ kidProblems own plain ++ space ++ link).eraseDups
+    let headings := if ["Document", "DocumentFragment"].contains own && tree.mixesHeadings element then ["H"] else []
+    let all := (unknown ++ wrong ++ kidProblems own plain ++ space ++ link ++ headings).eraseDups
     if all.isEmpty then none else some (element, all)
 
 /-! ## Attributes (14.7.6) -/

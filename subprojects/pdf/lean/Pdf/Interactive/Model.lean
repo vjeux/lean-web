@@ -475,7 +475,8 @@ def Motion.read (place : Place) (entries : Dictionary) (isRich : Bool) : Motion 
     speed := match speed.bind Object.number? with | some s => if 0 < s then s else 1 | none => 1 }
 
 /-- The place on the timeline from `r₀` to `r₁` at a second since it was started (table 313: 0x123e031d, 0xed598715, 0x20931966, 0x8bfb0fe9,
-0x867cbf8d), or nothing where it does not move or has ended. `cosine` takes radians, and `pi` is half of a turn. -/
+0x867cbf8d), or nothing where it does not move or has ended. `cosine` takes radians, and `pi` is half of a turn. Where `Linear` begins elsewhere
+than at 0 see `docs/spec-issues/pdf-linear-animation-off-its-line.md`. -/
 def Motion.at? (motion : Motion) (cosine : Rat → Rat) (pi r₀ r₁ time : Rat) : Option Rat :=
   let length := r₁ - r₀
   if length ≤ 0 then none
@@ -655,7 +656,7 @@ def commentState (place : Place) (data : Dictionary) (annotation : Annotation) (
 
 /-- The units of a model (13.6.7.2: 0x6555aa5e, 0xba4bd30a, 0x3cff9c6f, 0x54f81be7, 0x49833f2b, 0xf52bf682, 0xbd231647, 0x69365794; table
 325: 0x7a809adc, 0x66b0b86f, 0xbc6a321a, 0x7e52f544, 0xc1aec477, 0xd7bcb8e2): their name, and by what a length of the model is multiplied.
-Numbers without a name say nothing. -/
+Numbers without a name say nothing. Where a user's unit has no scale of its own see `docs/spec-issues/pdf-scales-of-two-units.md`. -/
 def unitsOf (place : Place) (entries : Dictionary) : String × Rat :=
   let get := Gen.Units3D.get place entries
   let text (entry : Entry) : Option String := textOf? (get entry)
@@ -669,6 +670,15 @@ def unitsOf (place : Place) (entries : Dictionary) : String × Rat :=
   let own := set first (text Gen.Units3D.UU) (number Gen.Units3D.USm) (number Gen.Units3D.USn) false
   let (name, m, n) := set own (text Gen.Units3D.DU) (number Gen.Units3D.DSm) (number Gen.Units3D.DSn) true
   (name, if n = 0 then 0 else m / n)
+
+/-- Which point of a text or its box stands where a measurement has it: the corner at its left and below (13.6.7.3.2, 0xd51f0988; 13.6.7.3.3, 0xa34fc769;
+13.6.7.3.4, 0xbe106e8a), the middle of its left side (13.6.7.3.5, 0xff4811ae), or that corner which is nearest to a point as the model is seen just now
+(13.6.7.3.6, 0x061ccf67). -/
+inductive TextPoint where
+  | lowerLeft
+  | leftMiddle
+  | nearestTo (point : Vector)
+deriving Repr, DecidableEq
 
 /-- A measurement of a view, which is only seen in it (13.6.7.1: 0xd0544791, 0xe3861be9; table 326, 0x7952bf4f): what is drawn for it in the
 space of the model, and its text (0x92c92a21, 0x896dcfc5; table 327, 0x131be79a). -/
@@ -685,8 +695,13 @@ structure Measurement where
   textAt : Vector
   textRight : Vector
   textUp : Vector
+  /-- What of the text stands there. -/
+  textPoint : TextPoint := .lowerLeft
   /-- In points of the page, however large the model is there. -/
   textSize : Rat
+  /-- How far the text is from `textAt` along `textRight`, in points of the page as its size, with a line to there (table 330, 0x6d91d275; 13.6.7.3.5:
+  0xcd654372, 0xf1860a8b). -/
+  extension : Rat := 0
   /-- For a comment: how many characters its first line has, and how many lines there are (table 331: 0x9a636884, 0x13a52207). How the text
   runs in them is the viewer's. -/
   textBox : Option (Nat × Nat) := none
@@ -775,8 +790,6 @@ def Measurement.read? (place : Place) (entries : Dictionary) : Option Measuremen
     let radius := (q.minus center).length
     let way := at'.minus center
     let tip := if way.length = 0 then q else center.plus (way.times (radius / way.length))
-    let right := (vector "TX").getD ⟨1, 0, 0⟩
-    let ending := if right.length = 0 then at' else at'.plus (right.times (((number "EL").getD 0) / right.length))
     let isRadius := flagOf (get "R")
     let shows := flagOf (get "SC")
     -- Where the arrow points beside the arc that is measured, another one leads there from its nearer end (Figure 113): the arc is on the
@@ -787,12 +800,12 @@ def Measurement.read? (place : Place) (entries : Dictionary) : Option Measuremen
         let isNearFirst := (tip.minus first).dot (tip.minus first) ≤ (tip.minus last).dot (tip.minus last)
         if side tip * side q < 0 then [(center, if isNearFirst then first else last, tip)] else []
       | _, _ => []
-    some { base with points := [], lines := [(at', tip), (at', ending)], textAt := ending
+    some { base with points := [], lines := [(at', tip)], textPoint := .leftMiddle, extension := (number "EL").getD 0
                      text := (if isRadius then "R" else "⌀") ++ said (text "U")
                      arcs := (if shows then [(center, (vector "A3").getD q, (vector "A4").getD q)] else []) ++ beside }
   | "3DC" =>
     let p ← vector "A1"
-    some { base with points := [p], lines := [(p, at')], text := text "UT"
+    some { base with points := [p], lines := [(p, at')], text := text "UT", textPoint := .nearestTo p
                      textBox := match (get "TB").bind (Function.numbers? place) with
                        | some [x, y] => some (x.floor.toNat, y.floor.toNat)
                        | _ => none }
@@ -876,7 +889,8 @@ where
 
 /-- The window of rich media (13.7.2.2.6: 0x0ecd18c6, 0x8d1bc857, 0xd7adf10c, 0xf1f526f5; table 339: 0x23d7da53, 0xbd8a4983; table 340:
 0x784ef0db, 0x6d91f75c, 0x23232591, 0xb396f71b): a rectangle in a part of the screen with y downwards, in units of the page that never grow
-or turn with it. For a language that is read from the right the near side is the right one. -/
+or turn with it. For a language that is read from the right, by the `Lang` of the catalog, the near side is the right one (0x842272aa, 0xd522636e, 0x999d6540,
+0xbf548601, 0x24b2555b). -/
 def richWindow (place : Place) (presentation : Dictionary) (area : Rectangle) (isRightToLeft : Bool) : Rectangle :=
   let part (entries : Dictionary) (key : String) : Dictionary := (((place.find? entries key).map place.follow).map Object.entries).getD []
   let window := part presentation "Window"

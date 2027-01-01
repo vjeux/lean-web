@@ -101,6 +101,11 @@ not that of what is around (`languageIn`). -/
 def languageOf (place : Place) (entries : Dictionary) (around : String) : String :=
   (((place.find? entries "Lang").bind fun object => textOf? (some (place.follow object))).map languageIn).getD around
 
+/-- The language that holds for an element: the one that is said nearest, by itself or by what it is in, and at last that of the document (14.9.2.3: 0x28558143,
+0xe0e09b98). -/
+def Tree.languageAt (tree : Tree) (ofDocument : String) (above : List Element) (element : Element) : String :=
+  (element :: above).reverse.foldl (init := ofDocument) fun around one => languageOf tree.place one.entries around
+
 /-- The text of content in the order of its stream (14.8.2.5.1, 0x44089262; 14.8.2.6.2: 0x39ee6c96, 0xaf6b7705), without what is no content
 (14.8.2.2) and without what a tree has by itself, which `isOwned` knows by its number. `Span` can say a language and other text (14.9.2.3,
 0x6bd67b86), and nothing else does. -/
